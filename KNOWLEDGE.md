@@ -343,13 +343,16 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
     + `vertexHC(x, z, colors, i)` chung → cao độ + màu giống hệt (logic màu công viên/nước/cảng giữ nguyên).
     Gốc tấm thô chọn `cx0 = −LOCAL_HALF − ceil(...)·SC` để ±2000 rơi đúng lên đường lưới thô, SC là BỘI của bước
     local (15×13,33 / 20×20) → mép 2 lưới trùng khít từng đỉnh. Dải 5 m hồ Tam Bạc / hồ Sen giữ nguyên; hộp của
-    chúng khai báo ở `FINE_BOXES`, lưới local trong hộp dìm 1 m (quy tắc chung: lưới THÔ hơn nằm dưới lưới MỊN
-    hơn ≥1 m). Bỏ hẳn đoạn dìm hành lang hồ −3 trên tấm thô (không còn cần).
-    **KQ đo (Chrome headless d3d11 trên 890M, 1600×1000, ?quality=full):** ground 340.000 → 86.900 + 180.000 =
-    266.900 tam giác; tổng main pass spawn 7,59M → 7,52M, calls +1, object +1; LITE ground 79k → 21,8k + 80k =
-    101,8k. Build (node, chỉ phần gọi `groundHeightNoDeck`): FULL 171k lần ~31-49 ms → 134k lần ~23-28 ms;
-    LITE 40k → 51k lần 7,8 → 8,7 ms. Thời gian tới `__hp` trong browser dao động 18-48 s giữa các lần chạy CÙNG
-    code → không dùng làm thước đo. `diag()` vẫn chỉ dòng boat0 quen thuộc; 0 pageerror FULL + LITE.
+    chúng khai báo ở `FINE_BOXES`, lưới local trong hộp dìm 1 m — CHỈ các đỉnh cách mép hộp ≥ 1 ô (quy tắc chung:
+    lưới THÔ hơn nằm dưới lưới MỊN hơn ≥1 m, và dốc dìm→h phải nằm TRỌN dưới lưới mịn). Bỏ hẳn đoạn dìm hành
+    lang hồ −3 trên tấm thô (không còn cần).
+    **KQ đo (2026-09-07, Chrome headless d3d11 trên 890M, 1600×1000, ?quality=full, base = 93aedd5):** ground
+    340.000 → 86.900 + 180.000 = 266.900 tam giác (−73,1k); main pass spawn 7.588.390 → 7.515.290, hồ 5.474.354 →
+    5.401.254, bảo tàng 4.985.258 → 4.912.158 (đúng −73.100 ở cả 3 điểm; calls +1 = mesh ground_local); LITE ground
+    79k → 21,8k + 80k = 101,8k. Build (node, chỉ phần gọi `groundHeightNoDeck`, median 5 lần): FULL 171k lần
+    36,8 ms → 134k lần 28,5 ms; LITE 40k lần 9,2 ms → 52k lần 10,4 ms. Thời gian tới `__hp` trong browser dao
+    động 18-63 s giữa các lần chạy CÙNG code → không dùng làm thước đo. `diag()` vẫn chỉ dòng boat0 quen thuộc;
+    0 pageerror FULL + LITE. Ảnh spawn/hồ/bảo tàng trước–sau giống hệt.
     **Ảnh vệ tinh `__hp.aerial`:** kênh Hạ Lý (tâm (−800,−750) và (−1050,−950), half 300) trước = các mảng đa giác
     rời rạc, sau = kênh liền mạch bờ mượt; bờ sông Cấm/Bến Bính hết răng cưa 110 m; hồ Tam Bạc y nguyên.
     LƯU Ý: toạ độ "Hạ Lý (−1100,−400)" trong đề bài lệch — kênh R3 thật chạy (−650,−705)→(−930,−738)→(−1133,−1125).
@@ -360,6 +363,13 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
     near 0.1 → độ phân giải depth ở d mét ≈ d²/1,68e6 (2 km ≈ 2,4 m!) → thêm `polygonOffset(1, 4)` cho tấm thô
     để nó luôn thua lưới mịn/đường ở xa. `lake_ground`/`hosen_ground` vẫn bị merge vào `mrg10_*` như trước
     (skip merge chỉ khớp /^ground/ + water). Kiểm cú pháp world.js: copy sang .mjs rồi `node --check`.
+    **BẪY 3 (2026-09-07, đã sửa):** dìm 1 m MỌI đỉnh lưới local trong `FINE_BOXES` tạo RÃNH NGOÀI hộp: đỉnh dìm
+    sát mép (h−1) nội suy với đỉnh ngoài hộp (h+0.03) → mặt đất trũng tới ~1 m trên 1 ô (13 m) phía ngoài hộp,
+    nơi dải 5 m không phủ (đo bằng ray thẳng xuống mỗi 4 m dọc 8 cạnh hộp: 6/8 cạnh có 0 điểm ground* thấp hơn h
+    >0.15 m sau khi sửa; 2 cạnh tây/nam Tam Bạc còn vài điểm là dốc bờ sông thật bị ô 13 m làm tròn, base còn tệ hơn:
+    3,04 m). Cách đúng: chỉ dìm đỉnh cách mép hộp ≥ 1 STEP → dốc nằm trọn dưới dải 5 m. **BẪY 4 (đo đạc):** chạy 2
+    Chrome song song trên cùng iGPU → autoQuality của 1 phiên co sương 220-1300 m → `__hp.aerial` (cao 1200 m)
+    trắng xoá; chụp vệ tinh phải chạy TUẦN TỰ hoặc đặt lại `scene.fog.near/far = 600/4200` trước khi chụp.
     **Chưa làm:** `tools/diag.mjs`/`waterbfs.mjs` dùng chromium Linux path nên không chạy trên Windows — thay
     bằng `__hp.diag()` trong phiên Playwright; dải dốc 1800-2000 m (ngoài vùng chơi ≥212 m) bờ nước vẫn thô
     như cũ (lưới local bám dốc tấm thô ở đó — chấp nhận, không nhìn thấy từ vùng chơi).

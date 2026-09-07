@@ -664,9 +664,13 @@ export function buildWorld(scene) {
   // (2) lưới local: FULL N=300 → 13,3 m, 180k tam giác (trần 180k của ngân sách W2; 10 m sẽ là 320k > trần);
   // LITE N=200 → 20 m, 80k (tổng LITE 102k ≈ 79k trước). Kênh 55 m = 4 ô FULL / 2,75 ô LITE, bờ 28 m ≥ 1,4 ô.
   {
-    const N = LITE ? 200 : 300;
-    const local = gridGeometry(-LOCAL_HALF, -LOCAL_HALF, N, N, (2 * LOCAL_HALF) / N, (x, z, h) => {
-      for (const [x1, x2, z1, z2] of FINE_BOXES) if (x > x1 && x < x2 && z > z1 && z < z2) return h - 1;
+    const N = LITE ? 200 : 300, STEP = (2 * LOCAL_HALF) / N;
+    const local = gridGeometry(-LOCAL_HALF, -LOCAL_HALF, N, N, STEP, (x, z, h) => {
+      // Dìm 1 m CHỈ đỉnh cách mép hộp ≥ 1 ô: dốc dìm→h khi đó nằm TRỌN dưới dải 5 m. Dìm cả đỉnh sát mép
+      // thì nó nội suy với đỉnh ngoài hộp → rãnh sâu tới 1 m, rộng 1 ô, nằm NGOÀI hộp, không gì che (đã đo).
+      for (const [x1, x2, z1, z2] of FINE_BOXES) {
+        if (x > x1 + STEP && x < x2 - STEP && z > z1 + STEP && z < z2 - STEP) return h - 1;
+      }
       return Math.max(h, coarse.yAt(x, z)) + 0.03;
     });
     const groundLocal = new THREE.Mesh(local.geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
