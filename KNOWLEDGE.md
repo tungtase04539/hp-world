@@ -336,8 +336,14 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
     xuống thì giữ hướng cũ). `bias −0.0006 → −0.0002`, **`normalBias 0.03`** (hết vệt acne răng cưa trên mặt tiền
     nhà ống lúc nắng xiên — thấy rõ ở ảnh cũ góc museum), `radius 2` (chỉ có tác dụng khi đổi sang PCFShadowMap).
     Làm mới bóng (`main.js`): trần đồng hồ như cũ (0.22 s FULL / 0.5 s TIER 2) **+ làm mới sớm khi đi >2 m hoặc quay
-    >0.15 rad** (`dayNight.shadowMoved()`/`markShadow()`), **sàn 0.1 s / 0.25 s** để kéo chuột không bắn shadow pass
-    mỗi khung. A/B cùng phiên: trigger theo chuyển động tốn ≤4% fps (38.9 → 40.4 khi tắt) — trong nhiễu đo.
+    >0.15 rad** (`dayNight.shadowMoved()`/`markShadow()`), **sàn = tốc độ tối đa khi kéo chuột: FULL 0.15 s, TIER 2
+    sàn = trần 0.5 s** (iGPU giữ nguyên 2 Hz của Đợt 1). **BẪY (đo 2026-09-07, A/B cùng phiên, bóng ép bật map 2048,
+    890M ép FULL):** sàn 0.1 s từng làm kéo chuột + đi bộ **35 → 12,5 fps, p90 34 → 149 ms, 53 khung >50 ms/6 s** —
+    xoay camera liên tục bắn shadow pass 2048² ~9 Hz; hệ quả phụ: autoQuality hạ map 1024 ngay trong cảnh intro ở
+    MỌI phiên đo "after" (baseline 2048). Timer 4.5 Hz cũ (baseline) đo cùng điều kiện: 37,5 fps, p90 38,5 ms.
+    Trigger chỉ đáng giá khi pass bóng rẻ (GPU rời) → sàn 0.15 s chỉ ở TIER 3. Đo lại cùng điều kiện với sàn 0.15 s
+    (thứ tự B-A-B): trigger bật 33,5 fps / p90 41,6 ms / 8 khung >50 ms, tắt 41,2 fps / p90 27,8 ms — còn ~19% trên
+    iGPU ép FULL (trường hợp xấu nhất, người dùng tự chọn), TIER 2 tự động không đổi so với Đợt 1.
     **(b) Nước** (`world.js` waterMat): normal map THỦ TỤC 256² lặp được (value-noise 3 tầng lưới 8/16/32 bọc mép →
     cao độ → pháp tuyến ×6 → RGB; `CanvasTexture` trực tiếp, KHÔNG qua makeTex vì normal map phải colorSpace tuyến
     tính), `repeat W/9 × D/9` (ô 9 m), `normalScale 0.35`, offset trôi `(t·0.017, t·0.011) % 1`; `shininess 3 → 75`,
@@ -353,15 +359,24 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
     (0x9a9a94..0xb3b0a6) + **lan can `_parapet(w,d,0.55,0.2)`** (BufferGeometry tự dựng: 4 mặt ngoài màu tường + 4 mặt
     trên bê tông = 16 tam giác = giá 1 mái chóp; PHẢI có attribute `uv` rỗng thì `mergeGeometries` mới nhận chung với
     Box/Cylinder; winding tự lật theo pháp tuyến) + bể inox 1.3 m ở 35% nhà (12 tam giác). Tam giác block_infill
-    125.084 → 148.492 (+19%, ~4.800 nhà trong R1600; tổng main 7,59 → 7,69 M). Vệ tinh: từ "thảm đỏ" thành xám/trắng
-    điểm đỏ như ảnh thật.
+    (đếm bằng counter chèn vào `m.name = 'block_infill_'` qua Playwright route, TRƯỚC freezeStatic — merge nuốt tên nên
+    không đếm được từ scene sống): **1.560.800 → 1.852.712 (+18,7%, 46 tile 450 m, ~60k nhà; mái chóp và lan can đều
+    16 tam giác, phần tăng là bể nước 12 × 35%)**; pass chính ở spawn 7,59 → 7,69 M tri (+1,3%), 1.175 → 1.153 call.
+    Vệ tinh: từ "thảm đỏ" thành xám/trắng điểm đỏ như ảnh thật.
     **(e) Mép sương:** FULL `Fog 600→4200` thành **700→2600**, `camera.far 6000 → 3200` (TIER ≥ 2; LITE giữ nguyên vì
     main.js tự đặt 400/2200 hoặc 220/1300). Dải đồng trống ngoài BUILD_RADIUS tan ở góc nhìn cao từ trung tâm; đứng
     sát mép cảng nhìn ra vẫn thấy đồng (không sương nào che được vật cách 30 m — muốn hết phải tô màu sương cho
     ground ngoài r=1450, việc của nhánh ground).
     **BẪY ĐO:** máy chạy nhiều agent/Chrome song song (cổng 8211–8216) → fps cùng build dao động 24–52; chỉ tin A/B
     TRONG CÙNG PHIÊN (toggle rồi đo lại), không tin 2 phiên khác nhau. Góc chụp `teleport(0,-450)` (museum) và
-    `(91,-440)` nằm TRONG khối nhà ống → ảnh vô dụng, chọn góc khác khi cần soi bảo tàng.
+    `(91,-440)` nằm TRONG khối nhà ống → ảnh vô dụng, chọn góc khác khi cần soi bảo tàng. **Kiểm chứng lại 2026-09-07
+    (4 phiên FULL đầy đủ + 3 phiên bóng, 0 pageerror, diag chỉ dòng boat0 cũ):** (1) autoQuality bước 2 TẮT
+    `castShadow` giữa phiên khi máy quá tải → ảnh "mất bóng" là giả; muốn so bóng phải ép
+    `sun.castShadow = true; shadowMap.needsUpdate = true` ngay trước mỗi ảnh và ghi lại trạng thái SAU ảnh. (2) Bóng
+    nhà/người ở góc đại lộ `teleport(0,200,π,0.18,45)` và vỉa hè `(-20,70,0,0.75,6)` có ở CẢ 2 build (crop phóng 2× mới
+    thấy — gạch pastel cũ che tương phản). (3) Mép nước Bến Bính thật ở z≈−1232 (dò `__hp.gh(-24,z)<0`), thuyền boat0
+    ở z=−883 là vì thế; camera bờ nhìn bắc: `teleport(-24,-1277,0,0.2,60)`. (4) Vệ tinh `aerial(0,-200,300)` phải tắt
+    sương lúc chụp (camera 1200 m → sương 700/2600 nuốt trắng cả ô).
 - **2026-09-05 (dg)** [KIỂM TOÁN TOÀN REPO + ĐỢT 1: PHÂN TIER THEO GPU, HIỆN GLB KHÔNG KHỰNG, ASSETS_LITE LÊN CDN]:
     Kiểm toán 12 lăng kính (147 phát hiện, 16 phản biện đối kháng, số đo GPU thật) — báo cáo đầy đủ là artifact
     "Kiểm toán Hải Phòng 3D" (link trong memory `audit-report-2026-09`). **GỐC CỦA CẢ 2 PHÀN NÀN ("đồ hoạ chưa

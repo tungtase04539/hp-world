@@ -597,10 +597,11 @@ function animate() {
     // (PCFSoft 2048² từng tốn ~745 draw call + ~2M tam giác PHỤ mỗi khung)
     if (renderer.shadowMap.enabled && dayNight.sun.castShadow) {
       shadowTimer += dt;
-      // Trần theo đồng hồ (4.5 Hz FULL / 2 Hz TIER 2 — mỗi lần làm mới bóng là 1 khung +20 ms trên 890M) + làm mới
-      // SỚM khi đã đi >2 m hoặc quay >0.15 rad (hộp bóng bám hướng nhìn, đứng yên thì không tốn gì); sàn 0.1/0.25 s
-      // để kéo chuột xoay camera không bắn shadow pass mỗi khung.
-      const cap = TIER === 2 ? 0.5 : 0.22, floor = TIER === 2 ? 0.25 : 0.1;
+      // Trần theo đồng hồ (4.5 Hz FULL / 2 Hz TIER 2 — Đợt 1: mỗi lần làm mới bóng là 1 khung +20 ms trên 890M) + làm
+      // mới SỚM khi đã đi >2 m hoặc quay >0.15 rad (hộp bóng bám hướng nhìn). SÀN = tốc độ tối đa khi kéo chuột:
+      // FULL 0.15 s (GPU rời, pass bóng vài ms); TIER 2 sàn = trần → iGPU giữ nguyên ngân sách 2 Hz của Đợt 1
+      // (đo 890M ép FULL, map 2048, sàn 0.1 s: kéo chuột 35 → 12,5 fps, p90 34 → 149 ms — autoQuality hạ cấp ngay).
+      const cap = TIER === 2 ? 0.5 : 0.22, floor = TIER === 2 ? cap : 0.15;
       if (shadowTimer > cap || (shadowTimer > floor && dayNight.shadowMoved())) {
         shadowTimer = 0; dayNight.markShadow(); renderer.shadowMap.needsUpdate = true;
       }
