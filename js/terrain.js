@@ -135,28 +135,81 @@ export function hoSenSD(x, z) {
 // Tra cứu: lưới ô WB m; mỗi ô giữ các cạnh cách ô ≤ WMARGIN (|sd| chính xác tới WMARGIN, xa hơn kẹp) và
 // cờ "tâm ô nằm trong polygon i" (ray-casting đầy đủ 1 lần lúc nạp) → lúc chạy chỉ đếm số lần đoạn
 // tâm-ô→điểm cắt các cạnh trong ô (chẵn/lẻ) — chính xác tuyệt đối, ~0.5 µs/lần.
+// Khoảng cách tính tới biên của HỢP các polygon: cạnh nằm trên biên chung / trong lòng polygon khác (cửa Tam Bạc,
+// Hạ Lý đổ vào sông Cấm; 2 mảnh Tam Bạc) là cạnh "trong" — vẫn đếm chẵn/lẻ nhưng KHÔNG tính khoảng cách
+// (nếu tính, sd = 0 dọc biên chung → gờ đất 1.5 m chắn ngang lòng sông, chặn thuyền).
 export const R_POLY = 1750, R_POLY_END = 1950;
 const WPOLYS = WATER.map((w) => (w.n === 'Hồ Tam Bạc' ? LAKE_POLY : w.pts));
 const WB = 100, WMARGIN = 40;
 const WG = Math.ceil((R_POLY_END + WMARGIN) / WB) * WB;   // nửa cạnh lưới (m), lưới phủ [-WG, WG]²
 const WN = (2 * WG) / WB;
 const NP = WPOLYS.length;
-const wSegs = Array.from({ length: WN * WN }, () => []);   // [ax, az, bx, bz, polygonIdx]
+const wSegs = Array.from({ length: WN * WN }, () => []);   // [ax, az, bx, bz, polygonIdx, cạnh trong?]
 const wIn = new Uint8Array(WN * WN * NP);                   // tâm ô nằm trong polygon i
 const wInList = Array.from({ length: WN * WN }, () => []);  // các polygon chứa tâm ô
+const wParity = new Uint8Array(NP);
+// khoảng cách có dấu tới HỢP các polygon, bỏ qua polygon `skip` (−1 = không bỏ) — lõi của waterSD
+function unionSD(x, z, skip) {
+  const cx = Math.floor((x + WG) / WB), cz = Math.floor((z + WG) / WB);
+  if (cx < 0 || cx >= WN || cz < 0 || cz >= WN) return WMARGIN;
+  const cell = cz * WN + cx, segs = wSegs[cell];
+  const mx = -WG + (cx + 0.5) * WB, mz = -WG + (cz + 0.5) * WB;   // tâm ô
+  const dx = x - mx, dz = z - mz;
+  let bd = WMARGIN, inside = false;
+  for (let k = 0; k < segs.length; k++) {
+    const s = segs[k], ax = s[0], az = s[1], bx = s[2], bz = s[3];
+    if (s[4] === skip) continue;
+    if (!s[5]) { const d = distToSeg(x, z, ax, az, bx, bz); if (d < bd) bd = d; }   // cạnh trong: không phải biên hợp
+    // đoạn tâm-ô→điểm cắt cạnh (a,b)? quy ước nửa-mở (>0) để đỉnh chung 2 cạnh chỉ đếm 1 lần
+    const ex = bx - ax, ez = bz - az;
+    if ((ex * (mz - az) - ez * (mx - ax) > 0) === (ex * (z - az) - ez * (x - ax) > 0)) continue;
+    if ((dx * (az - mz) - dz * (ax - mx) > 0) !== (dx * (bz - mz) - dz * (bx - mx) > 0)) wParity[s[4]] ^= 1;
+  }
+  // trong nước ⇔ với polygon nào đó: (tâm ô nằm trong) XOR (số lần cắt lẻ)
+  const inList = wInList[cell];
+  for (let k = 0; k < inList.length; k++) if (inList[k] !== skip && !wParity[inList[k]]) inside = true;
+  for (let k = 0; k < segs.length; k++) {
+    const pi = segs[k][4];
+    if (wParity[pi]) { if (!wIn[cell * NP + pi]) inside = true; wParity[pi] = 0; }
+  }
+  return inside ? -bd : bd;
+}
+export function waterSD(x, z) { return unionSD(x, z, -1); }
+// cắt cạnh a→b thành mảnh [x0, z0, x1, z1, pi, trong?] theo mẫu ≤ 5 m; "trong" = mẫu nằm trong / cách ≤ 0.1 m biên
+// polygon KHÁC (tra bằng chính lưới ô đã nạp cạnh nguyên). Cạnh thuần trong/ngoài → 1 mảnh nguyên.
+function edgePieces(ax, az, bx, bz, pi) {
+  const K = Math.max(3, Math.ceil(Math.hypot(bx - ax, bz - az) / 5));
+  const cls = [];
+  for (let k = 0; k < K; k++) { const t = (k + 0.5) / K; cls.push(unionSD(ax + (bx - ax) * t, az + (bz - az) * t, pi) < 0.1 ? 1 : 0); }
+  const pieces = [];
+  for (let s = 0, k = 1; k <= K; k++) {
+    if (k < K && cls[k] === cls[s]) continue;
+    const t0 = s / K, t1 = k / K;   // đầu/cuối cạnh giữ ĐÚNG toạ độ đỉnh (quy ước nửa-mở của phép đếm cắt)
+    pieces.push([s ? ax + (bx - ax) * t0 : ax, s ? az + (bz - az) * t0 : az, k < K ? ax + (bx - ax) * t1 : bx, k < K ? az + (bz - az) * t1 : bz, pi, cls[s]]);
+    s = k;
+  }
+  return pieces;
+}
 {
   const ci = (v) => Math.floor((v + WG) / WB);
+  const addSeg = (s) => {
+    const ix1 = ci(Math.min(s[0], s[2]) - WMARGIN), ix2 = ci(Math.max(s[0], s[2]) + WMARGIN);
+    const iz1 = ci(Math.min(s[1], s[3]) - WMARGIN), iz2 = ci(Math.max(s[1], s[3]) + WMARGIN);
+    for (let cz = Math.max(0, iz1); cz <= Math.min(WN - 1, iz2); cz++) {
+      for (let cx = Math.max(0, ix1); cx <= Math.min(WN - 1, ix2); cx++) wSegs[cz * WN + cx].push(s);
+    }
+  };
+  // 1) cạnh nguyên vào lưới + cờ "tâm ô nằm trong polygon"
+  const edges = [];
   WPOLYS.forEach((poly, pi) => {
     let x1 = 1e9, x2 = -1e9, z1 = 1e9, z2 = -1e9;
     for (const [x, z] of poly) { x1 = Math.min(x1, x); x2 = Math.max(x2, x); z1 = Math.min(z1, z); z2 = Math.max(z2, z); }
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
       const [ax, az] = poly[j], [bx, bz] = poly[i];
-      const ix1 = ci(Math.min(ax, bx) - WMARGIN), ix2 = ci(Math.max(ax, bx) + WMARGIN);
-      const iz1 = ci(Math.min(az, bz) - WMARGIN), iz2 = ci(Math.max(az, bz) + WMARGIN);
-      if (ix2 < 0 || ix1 >= WN || iz2 < 0 || iz1 >= WN) continue;
-      for (let cz = Math.max(0, iz1); cz <= Math.min(WN - 1, iz2); cz++) {
-        for (let cx = Math.max(0, ix1); cx <= Math.min(WN - 1, ix2); cx++) wSegs[cz * WN + cx].push([ax, az, bx, bz, pi]);
-      }
+      // cạnh nằm hẳn ngoài lưới: bỏ (không được kẹp chỉ số — sẽ nhét vào ô mép)
+      if (Math.max(ax, bx) < -WG - WMARGIN || Math.min(ax, bx) > WG + WMARGIN || Math.max(az, bz) < -WG - WMARGIN || Math.min(az, bz) > WG + WMARGIN) continue;
+      const s = [ax, az, bx, bz, pi, 0];
+      edges.push(s); addSeg(s);
     }
     const ix1 = ci(x1), ix2 = ci(x2), iz1 = ci(z1), iz2 = ci(z2);
     if (ix2 < 0 || ix1 >= WN || iz2 < 0 || iz1 >= WN) return;
@@ -166,32 +219,11 @@ const wInList = Array.from({ length: WN * WN }, () => []);  // các polygon ch�
       }
     }
   });
-}
-const wParity = new Uint8Array(NP);
-export function waterSD(x, z) {
-  const cx = Math.floor((x + WG) / WB), cz = Math.floor((z + WG) / WB);
-  if (cx < 0 || cx >= WN || cz < 0 || cz >= WN) return WMARGIN;
-  const cell = cz * WN + cx, segs = wSegs[cell];
-  const mx = -WG + (cx + 0.5) * WB, mz = -WG + (cz + 0.5) * WB;   // tâm ô
-  const dx = x - mx, dz = z - mz;
-  let bd = WMARGIN, inside = false;
-  for (let k = 0; k < segs.length; k++) {
-    const s = segs[k], ax = s[0], az = s[1], bx = s[2], bz = s[3];
-    const d = distToSeg(x, z, ax, az, bx, bz);
-    if (d < bd) bd = d;
-    // đoạn tâm-ô→điểm cắt cạnh (a,b)? quy ước nửa-mở (>0) để đỉnh chung 2 cạnh chỉ đếm 1 lần
-    const ex = bx - ax, ez = bz - az;
-    if ((ex * (mz - az) - ez * (mx - ax) > 0) === (ex * (z - az) - ez * (x - ax) > 0)) continue;
-    if ((dx * (az - mz) - dz * (ax - mx) > 0) !== (dx * (bz - mz) - dz * (bx - mx) > 0)) wParity[s[4]] ^= 1;
-  }
-  // trong nước ⇔ với polygon nào đó: (tâm ô nằm trong) XOR (số lần cắt lẻ)
-  const inList = wInList[cell];
-  for (let k = 0; k < inList.length; k++) if (!wParity[inList[k]]) inside = true;
-  for (let k = 0; k < segs.length; k++) {
-    const pi = segs[k][4];
-    if (wParity[pi]) { if (!wIn[cell * NP + pi]) inside = true; wParity[pi] = 0; }
-  }
-  return inside ? -bd : bd;
+  // 2) phân loại cạnh trong/ngoài (tra polygon khác qua lưới vừa dựng) rồi nạp lại lưới bằng các mảnh
+  const pieces = [];
+  for (const [ax, az, bx, bz, pi] of edges) pieces.push(...edgePieces(ax, az, bx, bz, pi));
+  for (const c of wSegs) c.length = 0;
+  for (const s of pieces) addSeg(s);
 }
 // trọng số mô hình polygon: 1 trong R_POLY, 0 ngoài R_POLY_END
 function polyWeight(x, z) { return 1 - smoothstep(R_POLY, R_POLY_END, Math.hypot(x, z)); }

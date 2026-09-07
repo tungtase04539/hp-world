@@ -104,7 +104,15 @@ với `ang = atan2(Δx, Δz)` của 2 đầu way thật.
   - Tra cứu `waterSD`: lưới ô 100 m phủ [−2000, 2000]², mỗi ô giữ các cạnh cách ô ≤ 40 m (|sd| chính xác tới 40,
     xa hơn kẹp ±40) + cờ "tâm ô nằm trong polygon i" (ray-casting đủ lúc nạp); lúc chạy đếm số lần đoạn
     tâm-ô→điểm cắt cạnh trong ô (chẵn/lẻ, XOR với cờ tâm, HỢP của mọi polygon). Đo: 0.10 µs/lần, `groundHeightNoDeck`
-    0.25 µs (cũ 0.22); đối chiếu brute-force 300k điểm: 0 sai dấu, 0 sai khoảng cách.
+    0.27 µs (cũ 0.22); đối chiếu brute-force 300k điểm: 0 sai dấu, 0 sai khoảng cách.
+  - **Khoảng cách là tới biên của HỢP, không phải từng polygon:** polygon OSM kề nhau chia sẻ cạnh (cửa Tam Bạc & Hạ Lý
+    đổ vào sông Cấm, 2 mảnh Tam Bạc tại (−1207,103)); nếu tính khoảng cách tới cạnh chung thì sd = 0 dọc cửa sông →
+    `h` vọt lên 1.7 thành **gờ đất 1.5 m chắn ngang lòng sông** (`waterbfs` lưới 40 m KHÔNG bắt được). Lúc nạp, mỗi cạnh
+    lấy mẫu ≤ 5 m: mẫu nằm trong/trên biên (≤ 0.1 m) polygon khác → cạnh "trong" (cờ `s[5]`): vẫn đếm chẵn/lẻ, bỏ khỏi
+    khoảng cách; cạnh vừa trong vừa ngoài bị cắt theo mẫu. Phân loại tra polygon khác bằng CHÍNH lưới ô vừa nạp cạnh
+    nguyên (`unionSD(x,z,skip)`, lõi của `waterSD`) nên nạp terrain.js không đổi (~45 ms cả mapdata; brute-force
+    `polySD` 27 polygon cho ~6000 mẫu từng tốn +250 ms). Điều kiện tiên quyết: `process_osm` GIỮ mọi đỉnh dùng chung
+    khi simplify (`simplifyKeep`) để biên chung trùng khít 0,00 m hai bên.
   - `hoSenSD`/`HOSEN_POLY` = polygon OSM "Hồ Sen" lấy từ WATER (bbox nhanh +30 m); `lakeSD`/`LAKE_POLY` giữ nguyên.
 - **Mặt cầu** `deckHeight`: với mỗi cầu `dx=x−b.x, dz=z−b.zc`;
   `along = dx·sin(ang)+dz·cos(ang)`; `across = dx·cos(ang)−dz·sin(ang)`;
@@ -259,7 +267,9 @@ node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm t
 - Mục 11 (nước) từ 2026-09-06 lấy cả `rel["natural"="water"]` (sông có đảo là multipolygon, tag nằm trên relation);
   process_osm §6b2 ghép member outer thành vòng kín. File `osm_water_dt.json` hiện có (tải 2026-07) CHƯA có relation
   (81 way) — lần fetch sau tự có. Xuất `WATER` phải giữ mọi export khác BYTE-IDENTICAL (sidewalks.js khoá theo
-  index ROADS_DT): `diff` mapdata cũ/mới chỉ được khác đúng dòng `WATER`.
+  index ROADS_DT): `diff` mapdata cũ/mới chỉ được khác đúng dòng `WATER`. Simplify polygon nước bằng `simplifyKeep`:
+  đỉnh (lat,lon) xuất hiện ở ≥ 2 vòng là đỉnh chung của 2 polygon kề nhau → PHẢI giữ, nếu không biên chung lệch tới
+  1.5 m thành khe đất trong lòng sông (terrain.waterSD hợp polygon theo cạnh chung trùng khít).
 
 ## 8. Kiểm thử tự động (chạy trước MỌI lần push thay đổi thế giới)
 
@@ -387,6 +397,15 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
     chỉ số sẽ nhét nó vào ô mép. (4) `deckHeight` từng gate bằng `riverFactor > 0.03` → kênh polygon không có cầu phẳng;
     giờ gate bằng cờ `polyWet` (+ polyline). (5) mapdata regen trên Windows ra LF, file commit CRLF — so byte phải
     normalize; `git diff` mới là thước đo. (6) `node --check` mapdata/terrain phải qua bản `.mjs` (bẫy cũ, vẫn đúng).
+    **(7) 2026-09-07 — GỜ BIÊN CHUNG (phát hiện khi rà lại, bản đầu bỏ sót):** quét pháp tuyến qua cửa Tam Bạc/Hạ Lý
+    vào sông Cấm và chỗ nối 2 mảnh Tam Bạc (−1207,103) thấy `~~~~###~~~~` — dải "đất" 1.5 m (h 1.7–2.0) chắn ngang
+    lòng sông vì waterSD lấy khoảng cách tới cạnh chung của 2 polygon kề nhau (sd = 0 tại cửa sông). `waterbfs` 5/5
+    vẫn qua vì lưới 40 m bước qua dải; lưới fidelity 10 m cũng gần như không bắt. Sửa: `process_osm` giữ đỉnh dùng
+    chung khi simplify (1260 → 1272 đỉnh; cạnh chung trùng 0,00 m), terrain.js phân loại cạnh "trong" (trên biên/trong
+    polygon khác, mẫu ≤ 5 m) → không tính khoảng cách, vẫn đếm chẵn/lẻ (§4). Sau sửa: 4 cửa sông quét ±6 m toàn nước,
+    fidelity R1600 nước giả 0,0 / thiếu 1,0 ha, brute-force biên hợp 300k điểm 0 sai, waterSD 0.07 µs / NoDeck 0.22 µs,
+    nạp terrain.js 45 ms (= trước). Bài học: (a) kiểm tra nước phải có phép quét MỊN (≤ 0.5 m) qua mọi chỗ 2 polygon
+    chạm nhau — lưới thô luôn "đạt"; (b) đo thời gian nạp/µs PHẢI chạy đơn lẻ (chạy song song 4 node → số đo gấp 3–5).
 - **2026-09-05 (dg)** [KIỂM TOÁN TOÀN REPO + ĐỢT 1: PHÂN TIER THEO GPU, HIỆN GLB KHÔNG KHỰNG, ASSETS_LITE LÊN CDN]:
     Kiểm toán 12 lăng kính (147 phát hiện, 16 phản biện đối kháng, số đo GPU thật) — báo cáo đầy đủ là artifact
     "Kiểm toán Hải Phòng 3D" (link trong memory `audit-report-2026-09`). **GỐC CỦA CẢ 2 PHÀN NÀN ("đồ hoạ chưa

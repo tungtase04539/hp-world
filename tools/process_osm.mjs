@@ -73,6 +73,15 @@ function simplify(pts, tol) {
   }
   return pts.filter((_, i) => keep[i]);
 }
+// simplify nhưng GIỮ các đỉnh keep[i]=true (DP chạy riêng từng đoạn giữa 2 đỉnh phải giữ)
+function simplifyKeep(pts, tol, keep) {
+  const idx = [0];
+  for (let i = 1; i < pts.length - 1; i++) if (keep[i]) idx.push(i);
+  idx.push(pts.length - 1);
+  const out = [pts[0]];
+  for (let k = 1; k < idx.length; k++) out.push(...simplify(pts.slice(idx[k - 1], idx[k] + 1), tol).slice(1));
+  return out;
+}
 const rnd = (pts) => pts.map(([x, z]) => [Math.round(x), Math.round(z)]);
 const plLen = (pts) => { let L = 0; for (let i = 0; i < pts.length - 1; i++) L += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); return L; };
 
@@ -537,10 +546,17 @@ const WATER = [];
       }
     }
   }
+  // Đỉnh dùng chung giữa ≥2 vòng (node chung của 2 polygon kề nhau: cửa Tam Bạc/Hạ Lý vào sông Cấm, 2 mảnh
+  // Tam Bạc) phải GIỮ khi simplify để biên chung trùng khít 2 bên — lệch dù 1.5 m là thành khe "đất" giữa lòng
+  // sông (terrain.waterSD hợp các polygon và bỏ cạnh biên chung khỏi khoảng cách).
+  const keyOf = (g) => g.lat.toFixed(7) + ',' + g.lon.toFixed(7);
+  const useCnt = new Map();
+  for (const { geo } of rings) for (let i = 0; i < geo.length - 1; i++) useCnt.set(keyOf(geo[i]), (useCnt.get(keyOf(geo[i])) || 0) + 1);
   for (const { n, geo } of rings) {
     let pts = geo.map((g) => toXZ(g.lon, g.lat));
     if (!pts.some(([x, z]) => Math.hypot(x, z) < WR)) continue;
-    pts = simplify(pts, 1.5).slice(0, -1);   // giữ vòng kín khi simplify rồi bỏ điểm cuối trùng điểm đầu
+    const keep = geo.map((g) => useCnt.get(keyOf(g)) > 1);
+    pts = simplifyKeep(pts, 1.5, keep).slice(0, -1);   // giữ vòng kín khi simplify rồi bỏ điểm cuối trùng điểm đầu
     if (pts.length < 3) continue;
     let area = 0;
     for (let i = 0; i < pts.length; i++) { const [x1, z1] = pts[i], [x2, z2] = pts[(i + 1) % pts.length]; area += x1 * z2 - x2 * z1; }
