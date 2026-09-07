@@ -354,7 +354,9 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
     `orientLong` + LM_FACE override 'Phố Lương Khánh Thiện (Phố Ga)' → mặt tiền (local +Z: biển GA HẢI PHÒNG +
     đồng hồ) quay TÂY-BẮC ra quảng trường ga; nhóm ray/tàu/mái sân ga đặt tại node, `rotation.y = thGa` (local X dọc
     ray, ray ở local −Z = sau lưng, cách tâm toà ~22m ≈ dải ray yard thật 26m). Trước: GLB ở node+25m nam, rot 0
-    (quay nam ra bãi ray), tàu chắn giữa nhà ga và phố.
+    (quay nam ra bãi ray), tàu chắn giữa nhà ga và phố. Biển thông tin `landmarks.js` P.station: offset cũ (+42,+8)
+    từ node rơi vào bãi ray sau lưng toà nhà (player phải đi trên ray mới "khám phá" được) → dời về
+    `LM.station_bldg + LM_FACE·30` (557,145): trước mặt tiền, ngoài collider r27, cách footprint nhà gần nhất 3.5m.
     **(3) Triển lãm**: `addWay('trienlam', 240463140, LM.lechan)` (footprint 57×10m trục bắc-nam, tâm (-295,170));
     `buildTrienLam` lấy W/D từ LM_SIZE, mặt dài quay ĐÔNG ra tượng Lê Chân (pano_037 h270 thấy "mặt tiền dài, biển
     TRUNG TÂM TRIỂN LÃM" khi nhìn tây). Bỏ 2 bản trùng: hộp 16×9 cạnh tượng (-250,168) và khối PANO-LOOP V2

@@ -21,7 +21,9 @@ const P = {
   cathedral: [LM.cathedral[0] + LM_FACE.cathedral[0] * 42, LM.cathedral[1] + LM_FACE.cathedral[1] * 42],
   postoffice: [LM.postoffice[0] + LM_FACE.postoffice[0] * 40, LM.postoffice[1] + LM_FACE.postoffice[1] * 40],
   museum: [LM.museum[0] + LM_FACE.museum[0] * 32, LM.museum[1] + LM_FACE.museum[1] * 32],
-  station: [LM.station[0] + 42, LM.station[1] + 8],
+  // trước mặt tiền toà ga (LM.station_bldg + LM_FACE·30, ngoài collider r27) — offset cũ (+42,+8) từ node ga
+  // rơi vào bãi ray SAU LƯNG toà nhà sau khi ga quay mặt tây-bắc ra quảng trường (W6)
+  station: [LM.station_bldg[0] + LM_FACE.station_bldg[0] * 30, LM.station_bldg[1] + LM_FACE.station_bldg[1] * 30],
   bridge: [hvtEnd[0] + 22, hvtEnd[1] + 20],
   binhbridge: [binhEnd[0] + 22, binhEnd[1] + 20],
   port: [LM.port[0] - 320, LM.port[1] + 120],
