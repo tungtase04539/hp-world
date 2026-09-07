@@ -380,6 +380,20 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
     chứa shadow; phải `info.autoReset=false` + `info.reset()` tay. (e) `?quality=full` trên máy này vẫn chạy WebGL
     trên 890M (tier 3 chỉ vì ép tay) — số đo là số CPU-bound, so trước/sau cùng máy mới có nghĩa.
     Chẩn đoán trong game: `(await import('./js/assets.js')).assetLodStats()` → {pairs:[{name,d,far,cast,lite}]}.
+    **KIỂM LẠI ĐỘC LẬP 2026-09-07 (cùng nhánh, lần chạy 3 — code KHÔNG đổi so với 39c0260):** đo lại A/B bằng
+    `scratchpad/w3v/probe.mjs` (baseline = `git archive 93aedd5` + junction assets; TIER 3 ép `?quality=full`,
+    1600×1000, trưa; chuẩn hoá PR 1 / bóng 2048 / bloom bật TRƯỚC mỗi phép đo vì autoQuality có thể hạ giữa chừng):
+    main tri spawn 7,59M→4,67M, hồ 5,47M→3,90M, bảo tàng 4,99M→3,58M, 400 m nam Nhà hát 9,81M→7,27M; shadow spawn
+    4,29M→3,08M (góc khác ±0,1 %); cây hero trong frustum spawn 2,55M→0,48M (13→3 ô), hồ 1,92M→0,51M (14→3 ô), bảo
+    tàng 1,04M→0,09M; heap sau GC 593–597→623–627 MB (+30 MB), texture ước tính +128 MB (24×1024² + 13×64²); 17/17
+    cặp gốc↔twin, không bao giờ cùng visible; trễ 30 m đúng (253 m giữ trạng thái đang có, 234 m gốc, 289 m twin);
+    caster ở spawn chỉ Quán hoa gần nhất (48 m) + Nhà hát (64 m), Lê Chân 242 m không; ảnh spawn/hồ/bảo tàng lệch
+    0,01–0,03 % pixel (NPC/cánh hoa), góc 400 m 0,44 % (twin), gốc vs twin cùng khung 1,1–1,4 % (chỉ bên trong
+    silhouette, không lệch vị trí); lỗi JS 0 ở cả full lẫn `?quality=lite`; `tools/check_assets.mjs` ĐỦ 17/17 gốc +
+    lite ở SHA 8b8e42c; file lite lớn nhất 5,7 MB (< 20 MB jsDelivr). **BẪY (nhiều agent đo song song):** port được
+    giao (8213) đã bị server baseline của agent khác chiếm (worktree `base93`, md5 `js/assets.js` khác) — trước khi đo
+    PHẢI `curl <port>/.git` (worktree có `.git` là FILE ghi gitdir) hoặc so md5 `js/assets.js` với file trong worktree;
+    đo nhầm port là so sánh nhầm nhánh mà không có lỗi nào báo.
 - **2026-09-05 (dg)** [KIỂM TOÁN TOÀN REPO + ĐỢT 1: PHÂN TIER THEO GPU, HIỆN GLB KHÔNG KHỰNG, ASSETS_LITE LÊN CDN]:
     Kiểm toán 12 lăng kính (147 phát hiện, 16 phản biện đối kháng, số đo GPU thật) — báo cáo đầy đủ là artifact
     "Kiểm toán Hải Phòng 3D" (link trong memory `audit-report-2026-09`). **GỐC CỦA CẢ 2 PHÀN NÀN ("đồ hoạ chưa
