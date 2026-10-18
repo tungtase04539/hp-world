@@ -66,18 +66,21 @@ if (profile === 'edit') {
 }
 ensureConfig();
 const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
+// --model flash (mặc định: deepseek-flash, 1M ngữ cảnh, nhanh/rẻ) | pro (deepseek-v4-pro: mạnh hơn, chậm/đắt hơn ~4×, không ảnh)
+const MAIN_MODEL = arg('model', 'flash') === 'pro' ? 'deepseek-v4-pro' : 'deepseek-flash[1m]';
 
 // môi trường sạch: bỏ mọi ANTHROPIC_*/CLAUDE*/DEEPSEEK* của phiên Claude hiện tại
 const env = {};
 for (const [k, v] of Object.entries(process.env)) if (!/^(ANTHROPIC_|CLAUDE|DEEPSEEK|HPWORLD_GPU_LOCK)/i.test(k)) env[k] = v;
 Object.assign(env, {
   ANTHROPIC_BASE_URL: 'https://api.deepseek.com/anthropic', ANTHROPIC_AUTH_TOKEN: key,
-  ANTHROPIC_MODEL: 'deepseek-flash[1m]', ANTHROPIC_DEFAULT_OPUS_MODEL: 'deepseek-flash[1m]', ANTHROPIC_DEFAULT_SONNET_MODEL: 'deepseek-flash[1m]',
+  ANTHROPIC_MODEL: MAIN_MODEL, ANTHROPIC_DEFAULT_OPUS_MODEL: MAIN_MODEL, ANTHROPIC_DEFAULT_SONNET_MODEL: MAIN_MODEL,
   ANTHROPIC_DEFAULT_HAIKU_MODEL: 'deepseek-flash', CLAUDE_CODE_SUBAGENT_MODEL: 'deepseek-flash', CLAUDE_CODE_EFFORT_LEVEL: 'max',
   CLAUDE_CODE_AUTO_COMPACT_WINDOW: '786432', CLAUDE_CONFIG_DIR: CFG, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_TELEMETRY: '1', DISABLE_AUTOUPDATER: '1',
 });
 const args = ['-p', task, '--output-format', 'json', '--max-turns', String(maxTurns), '--permission-mode', 'default',
-  '--setting-sources', 'user', '--strict-mcp-config', '--allowedTools', PROFILES[profile].join(','), '--disallowedTools', DENY.join(',')];
+  '--setting-sources', 'user', '--strict-mcp-config', '--allowedTools', PROFILES[profile].join(','), '--disallowedTools', [...DENY, ...(arg('deny') ? arg('deny').split(';').filter(Boolean) : [])].join(',')];
+// --deny "Read(//c/Users/Admin/hp-world/**);Bash(git log:*)" — luật cấm thêm cho từng lần chạy (vd. bài thi: không cho xem đáp án)
 if (addDir) args.push('--add-dir', addDir);
 const budget = arg('budget'); if (budget) args.push('--max-budget-usd', budget);
 
