@@ -2,12 +2,15 @@
 // Rút từ bộ đo C:/Users/Admin/hp-world-work/collab/bench/lib.mjs (đã chạy thật 27 lần, 18/10/2026). Xem docs/ai/PHOI_HOP.md.
 //  - runDsCc(): MỘT lần DeepSeek chạy trong Claude Code (tools/ai/ds_cc.mjs), LUÔN --model flash (DeepSeek-V4.1-Flash; chủ dự
 //    án chỉ cho dùng bản này). Script ds_cc thay được bằng opts.dsCc hoặc env DS_CC_SCRIPT (test dùng bản giả, không mạng).
-//  - pool(): chạy song song có trần. prepWorkdir(): bản sao riêng (copy hoặc git worktree) cho hồ sơ edit.
+//  - Đề gửi DeepSeek LUÔN qua ds_min.guardText (lá chắn bí mật) trước khi spawn; lá chắn báo → việc hỏng, KHÔNG gửi.
+//  - pool(): chạy song song có trần. prepWorkdir(): bản sao riêng (git worktree MẶC ĐỊNH, hoặc copy chỉ tệp git theo dõi)
+//    cho hồ sơ edit; TỪ CHỐI nếu bản sao sẽ chứa bí mật (secretPath).
 //  - extractJson(), usageFromCc(), costUsd(), diffStat(), tapSummary(), runCmd(), splitCmd(), parseArgs().
 import fs from 'fs';
 import path from 'path';
 import { spawn, execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { guardText } from './ds_min.mjs';
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DS_CC = path.join(HERE, 'ds_cc.mjs');
@@ -138,20 +141,82 @@ export function tapSummary(out) {
 }
 
 // ---- bản sao làm việc riêng cho mỗi lần DeepSeek sửa mã ----
-// mode 'copy': chép cả thư mục src (kể cả .git → diff được). mode 'worktree': git worktree add --detach dest ref (nhẹ với
-// repo lớn) rồi chép thêm copyPaths (vd. server/node_modules — bản chép THẬT, không junction: DeepSeek không đụng được bản gốc).
+// BẪY (phản biện 19/10): bản sao edit chạy được "node --test <tệp DeepSeek viết>" → tệp đó đọc được MỌI thứ trong cây
+// (deny Read của Claude Code không áp cho tiến trình con). Vì vậy bản sao KHÔNG BAO GIỜ được chứa bí mật:
+//  - mode 'worktree' (MẶC ĐỊNH): git worktree add --detach dest ref → chỉ tệp đã commit ở ref (.env, server/data thật đều
+//    bị gitignore nên không có). copyPaths (vd. server/node_modules) chép THẬT, không junction.
+//  - mode 'copy': repo git → chỉ tệp `git ls-files --cached --others --exclude-standard` (bỏ mọi tệp bị gitignore) + thư mục
+//    .git (để diff được) + copyPaths; thư mục không phải git → chép cả cây. src có .git là TỆP (worktree/submodule) → từ chối
+//    (chép .git dạng tệp sẽ trỏ bản sao về index của src).
+//  - Mọi mode: liệt kê TRƯỚC, gặp đường dẫn secretPath() → NÉM LỖI, chưa tạo gì. exclude: tiền tố tương đối bỏ qua.
 // Không bao giờ ghi đè: dest đã tồn tại → lỗi. Không có hàm xoá (dọn tay khi cần).
-export function prepWorkdir({ src, dest, mode = 'copy', ref = 'HEAD', copyPaths = [], exclude = [] }) {
+
+// secretPath(rel) → lý do (chuỗi) nếu đường dẫn là bí mật/dữ liệu người chơi, ngược lại null. Ngoại lệ có chủ đích:
+// .env.example/.env.sample (mẫu), server/data/filter/ (danh sách từ lọc ĐÃ commit), node_modules/ (chứng chỉ test của gói).
+export function secretPath(rel) {
+  const p = String(rel).replace(/\\/g, '/').replace(/^\.\//, '');
+  if (/(^|\/)node_modules\//i.test(p)) return null;
+  if (/(^|\/)\.env(\.[^/]*)?$/i.test(p) && !/(^|\/)\.env\.(example|sample)$/i.test(p)) return '.env';
+  if (/(^|\/)server\/data\//i.test(p) && !/(^|\/)server\/data\/filter\//i.test(p)) return 'server/data';
+  if (/\.(pem|key|p12|pfx)$/i.test(p)) return 'khoá/chứng chỉ';
+  if (/(^|\/)id_(rsa|ed25519|ecdsa|dsa)(\.|$)/i.test(p)) return 'khoá ssh';
+  return null;
+}
+const posix = (p) => String(p).replace(/\\/g, '/');
+function walk(root, rel = '') {   // mọi tệp dưới root/rel (tương đối theo root, dạng a/b); bỏ .git; không theo symlink
+  const abs = rel ? path.join(root, rel) : root;
+  if (!fs.lstatSync(abs).isDirectory()) return [posix(rel)];
+  const out = [];
+  for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
+    if (e.name === '.git') continue;
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) out.push(...walk(root, r)); else out.push(posix(r));
+  }
+  return out;
+}
+function assertNoSecrets(files, where) {
+  const bad = files.map((f) => [f, secretPath(f)]).filter(([, why]) => why);
+  if (bad.length) {
+    const list5 = bad.slice(0, 5).map(([f, w]) => `${f} [${w}]`).join(', ');
+    throw new Error(`prepWorkdir: bản sao sẽ chứa bí mật (${where}): ${list5}${bad.length > 5 ? ` … (+${bad.length - 5})` : ''} — dùng exclude hoặc mode 'worktree'`);
+  }
+}
+export function prepWorkdir({ src, dest, mode = 'worktree', ref = 'HEAD', copyPaths = [], exclude = [] }) {
   if (!src || !dest) throw new Error('prepWorkdir: thiếu src/dest');
   if (fs.existsSync(dest)) throw new Error(`prepWorkdir: đã tồn tại ${dest}`);
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  const cps = (copyPaths || []).map((p) => posix(p).replace(/^\.\//, '').replace(/\/+$/, '')).filter(Boolean);
+  const exPre = (exclude || []).map((e) => posix(e).replace(/^\.\//, '').replace(/\/+$/, '').toLowerCase()).filter(Boolean);
+  const kept = (f) => !exPre.some((e) => f.toLowerCase() === e || f.toLowerCase().startsWith(e + '/'));
+  // copyPaths: liệt kê để kiểm (đường dẫn trong node_modules được secretPath coi là an toàn → khỏi duyệt hàng nghìn tệp)
+  const extra = cps.filter((p) => kept(p) && fs.existsSync(path.join(src, p)) && !/(^|\/)node_modules(\/|$)/i.test(p))
+    .flatMap((p) => walk(src, p)).filter(kept);
+  const git = (...a) => execFileSync('git', ['-C', src, ...a], { encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'ignore'] });
   if (mode === 'worktree') {
+    const tracked = git('ls-tree', '-r', '-z', '--name-only', ref).split('\0').filter(Boolean);
+    assertNoSecrets([...tracked, ...extra], `worktree ${ref}`);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
     execFileSync('git', ['-C', src, 'worktree', 'add', '--detach', dest, ref], { stdio: 'ignore' });
-    for (const p of copyPaths) { const from = path.join(src, p); if (fs.existsSync(from)) fs.cpSync(from, path.join(dest, p), { recursive: true }); }
   } else if (mode === 'copy') {
-    const ex = new Set(exclude.map((e) => path.resolve(src, e).toLowerCase()));
-    fs.cpSync(src, dest, { recursive: true, filter: (p) => !ex.has(path.resolve(p).toLowerCase()) });
+    const dotGit = path.join(src, '.git');
+    const isGit = fs.existsSync(dotGit);
+    if (isGit && !fs.statSync(dotGit).isDirectory()) throw new Error(`prepWorkdir: ${src} là git worktree/submodule (.git là tệp) — dùng mode 'worktree'`);
+    const files = isGit
+      ? git('ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0').filter(Boolean)
+        .filter((f) => kept(f) && fs.existsSync(path.join(src, f)))
+      : walk(src).filter(kept);
+    assertNoSecrets([...files, ...extra], 'copy');
+    fs.mkdirSync(dest, { recursive: true });
+    if (isGit) fs.cpSync(dotGit, path.join(dest, '.git'), { recursive: true });
+    for (const f of files) {
+      const to = path.join(dest, f);
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      fs.copyFileSync(path.join(src, f), to);
+    }
   } else throw new Error(`prepWorkdir: mode lạ ${mode}`);
+  for (const p of cps) {
+    const from = path.join(src, p);
+    if (kept(p) && fs.existsSync(from)) fs.cpSync(from, path.join(dest, p), { recursive: true });
+  }
   return dest;
 }
 export const headSha = (dir) => execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -182,10 +247,16 @@ export async function runDsCc(o) {
   const base = path.join(path.dirname(path.resolve(o.cwd)), slug(o.tag || path.basename(o.cwd)));
   const taskFile = o.taskFile || `${base}.task.md`;      // CẠNH thư mục làm việc, không nằm trong repo
   const out = o.out || `${base}.ds.json`;
-  if (o.task != null) { fs.mkdirSync(path.dirname(taskFile), { recursive: true }); fs.writeFileSync(taskFile, o.task); }
+  // lá chắn: đề (finding nguyên văn, spec, brief) có thể trích URL tunnel / mã mời / khoá → ném lỗi, KHÔNG gỡ-rồi-gửi.
+  // guardText chỉ che IP nội bộ (192.168/10.x); mọi bí mật khác làm việc hỏng (fanout bắt lỗi → việc đó error).
+  const raw = o.task != null ? String(o.task) : fs.readFileSync(taskFile, 'utf8');
+  const safe = guardText(raw, `đề ${o.tag || path.basename(o.cwd)}`);
+  let sendFile = taskFile;   // tệp có sẵn của người gọi: KHÔNG ghi đè; bản đã che IP ghi ra tệp riêng cạnh đó
+  if (o.task != null) { fs.mkdirSync(path.dirname(taskFile), { recursive: true }); fs.writeFileSync(taskFile, safe); }
+  else if (safe !== raw) { sendFile = `${base}.guarded.task.md`; fs.writeFileSync(sendFile, safe); }
   const deny = Array.isArray(o.deny) ? o.deny.join(';') : (o.deny || '');
   const script = o.dsCc || process.env.DS_CC_SCRIPT || DS_CC;
-  const args = [script, '--profile', o.profile, '--cwd', o.cwd, '--task-file', taskFile, '--model', 'flash', '--out', out,
+  const args = [script, '--profile', o.profile, '--cwd', o.cwd, '--task-file', sendFile, '--model', 'flash', '--out', out,
     '--max-turns', String(o.maxTurns || 60), '--tag', o.tag || 'ds'];
   if (deny) args.push('--deny', deny);
   if (o.noLessons) args.push('--no-lessons');
@@ -197,7 +268,7 @@ export async function runDsCc(o) {
   const usage = usageFromCc(full);
   return {
     ok: !!line?.ok && !r.timedOut, code: r.code, timedOut: r.timedOut, wallMs: r.ms, turns: full?.result?.num_turns ?? line?.turns ?? null,
-    usage, usd: costUsd(usage, startedAt), peak: isPeak(new Date(startedAt)), startedAt, out, taskFile,
+    usage, usd: costUsd(usage, startedAt), peak: isPeak(new Date(startedAt)), startedAt, out, taskFile: sendFile,
     text: full?.result?.result ?? '', permissionDenials: (full?.result?.permission_denials || []).length,
     stderrTail: r.code ? r.out.slice(-1500) : undefined,
   };

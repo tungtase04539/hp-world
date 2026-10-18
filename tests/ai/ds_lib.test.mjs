@@ -75,8 +75,10 @@ test('prepWorkdir copy/worktree + diffStat; không ghi đè', (t) => {
   const src = gitRepo(path.join(d, 'src'), { 'a.js': 'export const a = 1;\n', '.gitignore': 'nm/\nbig/\n' });
   fs.mkdirSync(path.join(src, 'nm')); fs.writeFileSync(path.join(src, 'nm/m.js'), '1');   // bị ignore (kiểu node_modules)
   fs.mkdirSync(path.join(src, 'big')); fs.writeFileSync(path.join(src, 'big/skip.txt'), 'x');
-  const c = prepWorkdir({ src, dest: path.join(d, 'c1'), mode: 'copy', exclude: ['big'] });
+  const c = prepWorkdir({ src, dest: path.join(d, 'c1'), mode: 'copy', exclude: ['big'], copyPaths: ['nm', 'big'] });
   assert.ok(fs.existsSync(path.join(c, 'a.js')) && fs.existsSync(path.join(c, 'nm/m.js')) && !fs.existsSync(path.join(c, 'big')));
+  const c0 = prepWorkdir({ src, dest: path.join(d, 'c0'), mode: 'copy' });   // copy = chỉ tệp git theo dõi: tệp bị gitignore không vào
+  assert.ok(fs.existsSync(path.join(c0, 'a.js')) && !fs.existsSync(path.join(c0, 'nm')) && !fs.existsSync(path.join(c0, 'big')));
   assert.throws(() => prepWorkdir({ src, dest: c }), /đã tồn tại/);
   const base = headSha(c);
   fs.writeFileSync(path.join(c, 'a.js'), 'export const a = 2;\n');

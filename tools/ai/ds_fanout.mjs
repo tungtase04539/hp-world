@@ -56,7 +56,7 @@ async function runOne(job, ctx) {
       dir = prepWorkdir({
         src: job.src,
         dest: path.join(workRoot, slug(job.id)),
-        mode: job.mode || 'copy',
+        mode: job.mode || 'worktree',   // worktree = chỉ tệp đã commit (không .env/server/data); xem ds_lib.prepWorkdir
         ref: job.ref,
         copyPaths: job.copyPaths,
         exclude: job.exclude,

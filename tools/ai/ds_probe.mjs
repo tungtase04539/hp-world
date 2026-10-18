@@ -13,7 +13,7 @@ const res = {};
 for (const [k, o] of Object.entries({
   flash_nothink: { model: 'deepseek-flash', thinking: false },
   flash_think: { model: 'deepseek-flash', thinking: true },
-  pro_think: { model: 'deepseek-v4-pro', thinking: true },
+  // pro_think (deepseek-v4-pro) đã bỏ: chủ dự án chỉ cho dùng Flash (số đo cũ 18/10 ở PHOI_HOP §1.1).
 })) {
   try { res[k] = await timed({ ...o, messages: [{ role: 'user', content: TASK }], maxTokens: 64000, tag: `probe:${k}` }); } catch (e) { res[k] = { error: e.message.slice(0, 200) }; }
 }

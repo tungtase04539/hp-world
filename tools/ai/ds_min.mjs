@@ -53,7 +53,9 @@ function cost(model, u) {
 }
 
 // chat({messages, model, json, maxTokens, thinking, tag}) → {text, reasoning, usage, usd}
+// CHỈ deepseek-flash (DeepSeek-V4.1-Flash; chủ dự án chốt 19/10). Mô hình khác → ném lỗi, trừ khi chủ dự án đặt HPW_OWNER_ALLOW_PRO=1.
 export async function chat({ messages, model = 'deepseek-flash', json = false, maxTokens = 96000, thinking = true, tag = '' }) {
+  if (model !== 'deepseek-flash' && process.env.HPW_OWNER_ALLOW_PRO !== '1') throw new Error(`ds_min: chỉ dùng deepseek-flash (DeepSeek-V4.1-Flash); nhận "${model}" — chủ dự án cấm bản khác`);
   for (const m of messages) guardText(typeof m.content === 'string' ? m.content : JSON.stringify(m.content), `tin ${m.role} ${tag}`);
   const body = { model, messages, stream: true, stream_options: { include_usage: true }, max_tokens: maxTokens };
   if (json) body.response_format = { type: 'json_object' };

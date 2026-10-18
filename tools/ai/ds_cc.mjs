@@ -15,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawn, execFileSync } from 'child_process';
 import { appendLessons, lessonsFromText } from './logbook.mjs';
+import { guardText } from './ds_min.mjs';
 
 const MAIN = 'C:/Users/Admin/hp-world';
 const CFG = 'C:/Users/Admin/.claude-ds';
@@ -55,12 +56,18 @@ function ensureConfig() {
 function arg(name, def) { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; }
 const profile = arg('profile', 'read');
 const cwd = path.resolve(arg('cwd', MAIN));
-const task = arg('task-file') ? fs.readFileSync(arg('task-file'), 'utf8') : arg('task');
+// CHỈ DeepSeek-V4.1-Flash (chủ dự án chốt 19/10). Mô hình khác → thoát lỗi, trừ khi CHỦ DỰ ÁN tự đặt HPW_OWNER_ALLOW_PRO=1.
+const MODEL_ARG = arg('model', 'flash');
+if (MODEL_ARG !== 'flash' && process.env.HPW_OWNER_ALLOW_PRO !== '1') { console.error(`ds_cc: chỉ dùng --model flash (DeepSeek-V4.1-Flash); nhận "${MODEL_ARG}" — chủ dự án cấm bản khác`); process.exit(2); }
+const task0 = arg('task-file') ? fs.readFileSync(arg('task-file'), 'utf8') : arg('task');
 const maxTurns = arg('max-turns', '60');
 const out = arg('out', path.join(OUTDIR, `${new Date().toISOString().replace(/[:.]/g, '-')}.json`));
 const addDir = arg('add-dir');
 if (!PROFILES[profile]) throw new Error(`hồ sơ lạ: ${profile}`);
-if (!task) throw new Error('thiếu --task / --task-file');
+if (!task0) throw new Error('thiếu --task / --task-file');
+// lá chắn: đề gửi DeepSeek KHÔNG được chứa bí mật (URL tunnel, mã mời, khoá…). Báo → thoát lỗi, KHÔNG gỡ-rồi-gửi.
+let task;
+try { task = guardText(task0, `đề ds_cc ${arg('tag', profile)}`); } catch (e) { console.error(`ds_cc: ${e.message}`); process.exit(3); }
 if (profile === 'edit') {
   if (path.resolve(cwd).toLowerCase() === path.resolve(MAIN).toLowerCase()) throw new Error('hồ sơ edit không được chạy trong checkout chính — dùng git worktree riêng');
   const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' }).trim();
@@ -68,8 +75,8 @@ if (profile === 'edit') {
 }
 ensureConfig();
 const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
-// --model flash (mặc định: deepseek-flash, 1M ngữ cảnh, nhanh/rẻ) | pro (deepseek-v4-pro: mạnh hơn, chậm/đắt hơn ~4×, không ảnh)
-const MAIN_MODEL = arg('model', 'flash') === 'pro' ? 'deepseek-v4-pro' : 'deepseek-flash[1m]';
+// --model flash (deepseek-flash, 1M ngữ cảnh). pro (deepseek-v4-pro) bị CẤM — chỉ chạy được khi chủ dự án đặt HPW_OWNER_ALLOW_PRO=1.
+const MAIN_MODEL = MODEL_ARG === 'pro' ? 'deepseek-v4-pro' : 'deepseek-flash[1m]';
 
 // môi trường sạch: bỏ mọi ANTHROPIC_*/CLAUDE*/DEEPSEEK* của phiên Claude hiện tại
 const env = {};

@@ -10,15 +10,19 @@ Số liệu gốc: `C:/Users/Admin/hp-world-work/collab/` (bench, `results.md`, 
 
 ## 0. Mười quy tắc (đọc cái này nếu không có thời gian đọc phần còn lại)
 1. **Sửa lỗi: giao DeepSeek một mình (F1) là mặc định.** 5/6 lỗi thật được sửa đúng, mỗi lỗi $0,01–0,06, DeepSeek chạy 1–10 phút.
-2. **Lỗi khó hoặc đã sửa trượt một lần: Opus viết SPEC + KIỂM THỬ CHẤP NHẬN trước** (F4). Lỗi khó nhất trong bộ đo chỉ được sửa khi có spec của Opus.
-3. **Không tin test do chính fixer viết.** Ở cả 18/18 lần sửa, test tự viết và suite đều xanh, kể cả 5 lần sửa SAI. Thứ phân biệt đúng/sai là một kiểm thử độc lập do Opus viết.
+2. **Lỗi khó hoặc đã sửa trượt một lần: chạy hai ĐỀ khác nhau song song (F1 ∥ F1 + spec, `ds_bestof --diverse`) và chấm bằng kiểm thử chấp nhận viết TRƯỚC khi biết bản sửa — đây là GIẢ THUYẾT (F4), CHƯA đo trên lỗi game thật** (§1.4).
+   - Bằng chứng duy nhất cho spec là net4, n = 1, và **bị nhiễm đáp án**: spec viết lúc 00:17 ngày 19/10, SAU khi đã có bộ đo và kiểm thử ẩn. Danh sách hồi quy của spec trùng các kịch bản của kiểm thử ẩn, cách sửa (cửa sổ dài) trùng bản sửa thật. Spec cũng gây ra một ca trượt mà F1 không trượt (so2).
+3. **Không tin test do chính fixer viết.** 30/30 ứng viên (6 F1 + 18 F2 + 6 F3) có test tự viết xanh, kể cả 5 ứng viên SAI (thuộc 3/18 lần chạy: F1 net4, F2 net4, F3 so2).
+   - Trong bộ đo, thứ phân biệt đúng/sai là **kiểm thử ẩn lấy từ commit sửa thật**, không phải test do Opus viết. Opus có viết được kiểm thử chấp nhận phân biệt như vậy trước khi biết bản sửa hay không thì CHƯA đo.
 4. **Không chạy best-of-k cùng một đề (F2).** Tốn gấp 3,2 lần và không cứu được ca nào: khi mô hình hiểu sai nguyên nhân gốc thì cả 3 bản đều sai giống nhau. Muốn đa dạng thì đổi ĐỀ (có spec / không spec), đừng chỉ bốc lại.
-5. **Phản biện mã: dùng hội đồng 3 lăng kính chạy song song (`ds_panel`)** để BỔ SUNG cho phản biện của Opus, không thay thế. Hội đồng bắt được 29 % lỗi Opus tìm ra, cộng thêm 19 lỗi thật mà Opus bỏ sót. Độ chính xác 86 %.
-6. **Brief của Opus không được thu hẹp phạm vi phản biện.** Khi một người phản biện nhận brief, recall rơi từ 22 % xuống 10 %. Brief chỉ là danh sách soi THÊM (`ds_panel` đã viết sẵn như vậy).
+5. **(TẠM THỜI) Phản biện mã: hội đồng 3 lăng kính chạy song song (`ds_panel`)** để BỔ SUNG cho phản biện của Opus, không thay thế. Hội đồng bắt được 12/41 = 29 % lỗi Opus tìm ra (R1: 9/41), cộng 19 lỗi thật ngoài danh sách; precision 86 % (R1: 95 %).
+   - Chỉ n = 3 đợt, mỗi giao thức MỘT lần chạy mỗi đợt; chênh 3 lỗi. Ở mp1, R1 hơn R2 (7 so với 4 khớp). Chưa tách được "3 lăng kính" khỏi "gấp 3 lượng tính toán". Kế hoạch đo đối chứng ở §1.4.
+6. **(TẠM THỜI) Brief của Opus không được thu hẹp phạm vi phản biện.** R3 (1 người + brief kiểu "vùng rủi ro, bất biến") có recall 10 % so với 22 % của R1 — mỗi đợt một lần chạy.
+   - `ds_panel` dùng brief viết lại thành danh sách soi THÊM; cấu hình "hội đồng + brief soi THÊM" này CHƯA được đo (R2 trong bộ đo không có brief).
 7. **Song song gần như miễn phí**: 16 lời gọi API cùng lúc tốn thời gian như 1 lời gọi (3,1 s so với 3,0 s). Bộ đo đã chạy 12 tiến trình Claude Code + DeepSeek cùng lúc mà không lỗi.
 8. **Giới hạn phạm vi và số lượt.** Việc "rà cả repo" sẽ tiêu hết lượt. Mỗi việc phải nêu tệp hoặc vùng cụ thể, kèm cách tự kiểm. Đặt max-turns 120 cho việc sửa, 150 cho phản biện. Một lần chạy không có JSON cuối được 0 điểm.
 9. **Opus chỉ đọc kết quả ngắn và kiểm bằng máy**: một dòng JSON, test, diff. Không đọc lại toàn bộ những gì DeepSeek đã đọc.
-10. **Không bao giờ gửi bí mật hay dữ liệu người chơi.** Lá chắn (`ds_min.guardText` và deny của `ds_cc`) chặn những thứ này. Nếu lá chắn báo, KHÔNG được lách.
+10. **Không bao giờ gửi bí mật hay dữ liệu người chơi.** Ba lớp: `ds_min.guardText` chạy trên MỌI đề gửi đi (`ds_min.chat`, `ds_lib.runDsCc`, `ds_cc` — finding/spec/brief nguyên văn cũng qua lá chắn); deny Read của `ds_cc`; bản sao làm việc không chứa bí mật (`prepWorkdir` mặc định worktree và TỪ CHỐI khi gặp `.env*`, `server/data`, khoá). Nếu lá chắn báo, KHÔNG được lách hay gỡ-rồi-gửi: sửa đề.
 
 ---
 
@@ -31,7 +35,7 @@ Số liệu gốc: `C:/Users/Admin/hp-world-work/collab/` (bench, `results.md`, 
 | Tốc độ ra, có suy luận | 282 token/s, nhưng 12.174/14.293 token là suy luận nên mất 50,7 s; $0,0086 | Suy luận làm chậm khoảng 7,7 lần cho cùng một đầu ra. Chỉ bật khi việc cần suy nghĩ |
 | 16 lời gọi song song | 3,1 s, so với 2,95 s cho 1 lời gọi | Chia việc ra song song không tốn thêm thời gian |
 | Cache (lặp lại tiền tố 82 nghìn token) | Lần 2: $0,00046, rẻ hơn 27 lần so với lần 1 ($0,0124) | Đặt phần chung (sổ tay, tài liệu) ở ĐẦU đề. Claude Code tự hưởng cache: 95–98 % token vào là cache hit |
-| Pro (chỉ để tham khảo, KHÔNG dùng) | 112 token/s, $0,036 | Chủ dự án đã chọn Flash |
+| Pro (`deepseek-v4-pro`) | **CẤM** (chủ dự án chỉ cho Flash). Số đo cũ 18/10: 112 token/s, $0,036 | `ds_cc` thoát lỗi và `ds_min.chat` ném lỗi với mọi mô hình khác flash (trừ khi chủ dự án tự đặt `HPW_OWNER_ALLOW_PRO=1`) |
 
 ### 1.2 Bộ đo phối hợp (27 lần chạy thật trên 3 đợt mã MP-1/MP-2/MP-2b; `collab/results.md`)
 **Sửa lỗi** (6 lỗi thật, có kiểm thử ẩn lấy từ commit sửa thật):
@@ -40,10 +44,11 @@ Số liệu gốc: `C:/Users/Admin/hp-world-work/collab/` (bench, `results.md`, 
 |---|---|---|---|---|
 | F1: DeepSeek một mình + finding | **5/6** | $0,18 | 4,5 phút (1,1–10,4) | Trượt ca KHÓ (net4: lỗi gốc là 1 m dư được cấp lại mỗi giây) |
 | F2: best-of-3 cùng đề, chọn bằng test tự viết, suite, diff | 5/6 | $0,57 (×3,2) | 7,8 phút | Không cứu ca nào. Ở net4 cả 3 bản đều sai |
-| F3: DeepSeek + spec của Opus | **5/6** | $0,18 | 5,6 phút | Sửa được net4. Trượt so2-phone vì SPEC đặt tên mã lý do mới (`phone_split`), trong khi hợp đồng cần `phone` |
-| F1 ∪ F3 | **6/6** | $0,36 | | Hai đề KHÁC nhau bù cho nhau |
+| F3: DeepSeek + spec của Opus | **5/6** | $0,18 | 5,6 phút | Sửa được net4 (**nhiễm đáp án, n = 1**, xem dưới). Trượt so2-phone vì SPEC đặt tên mã lý do mới (`phone_split`), trong khi hợp đồng cần `phone` |
+| F1 ∪ F3 | 6/6 (có net4 nhiễm) | $0,36 | | Hai đề KHÁC nhau bù cho nhau — chỉ có ý nghĩa nếu spec net4 viết được mà không biết đáp án |
 
-Cả 18/18 lần chạy đều có test tự viết xanh và suite không lỗi mới, kể cả những lần sửa sai. Số lượt: 20–58. Mỗi lần có 0–5 lệnh bị từ chối.
+- 30/30 ứng viên (6 F1 + 18 F2 + 6 F3) có test tự viết xanh và suite không lỗi mới, kể cả 5 ứng viên sai (3/18 lần chạy). Bộ phân biệt đúng/sai là kiểm thử ẩn lấy từ commit sửa thật. Số lượt: 20–58. Mỗi lần có 0–5 lệnh bị từ chối.
+- **net4 bị nhiễm đáp án:** `bench/fix/mp1-net4-residual/spec.md` viết lúc 00:17 ngày 19/10, sau khi bộ đo và `hidden/net4_residual.test.mjs` (23:39 ngày 18/10, lấy từ commit sửa a4bd5e3, commit đưa vào `MOVE.LONG_MS`) đã có. Danh sách hồi quy của spec trùng kịch bản kiểm thử ẩn (7·1,2+0,9 m/s trong 60 s → SPEED + CORRECT, trung bình ~8,6; đồng hồ 1,1× → có CORRECT; đi/chạy/xe máy trung thực 15/30 Hz trong 5 phút → 0 vi phạm), và cách sửa (cửa sổ dài) trùng bản sửa thật. Vì vậy "F3 sửa được net4" KHÔNG đo được Opus viết spec tốt đến đâu khi chưa biết bản sửa.
 
 **Phản biện** (Opus làm trọng tài, đối chiếu 41 lỗi đã biết; `judgments` trong bộ đo):
 
@@ -54,13 +59,21 @@ Cả 18/18 lần chạy đều có test tự viết xanh và suite không lỗi 
 | R3: 1 người + brief của Opus | 4/41 = 10 % | 11 % | 4 | 1/8 | 88 % | $0,44 | 17–23 phút |
 | Hợp cả ba | 17/41 = 41 % | | | | | | |
 
-- Lỗi về hình ảnh (bố cục điện thoại) và vận hành/tài liệu gần như không bắt được: chỉ 1/5 lỗi hình ảnh. Những lỗi này vẫn là việc của Opus và của ảnh chụp thật.
+- **Cỡ mẫu nhỏ:** n = 3 đợt, mỗi giao thức MỘT lần chạy mỗi đợt. Số khớp theo từng đợt (số cuối là mp1): R1 0/2/7, R2 3/5/4, R3 0/1/3 — ở mp1 R1 hơn R2, và R2 mp1 còn mất một lăng kính. Recall bị thổi nhẹ: SEC-1 và NET-12 là MỘT lỗi được đếm hai lần ở mọi giao thức; OPS-NONPROGRAMMER-STEP1 của R2 chỉ khớp một phần. Mọi kết luận phản biện ở tài liệu này là TẠM THỜI.
+- Lỗi về hình ảnh (bố cục điện thoại) và vận hành/tài liệu gần như không bắt được: **1/4 lỗi hình ảnh; 2/6 lỗi ngoài mã (gồm 1 khớp một phần)** — chỉ R2 bắt MOB-2 và khớp một phần OPS-NONPROGRAMMER-STEP1. Những lỗi này vẫn là việc của Opus và của ảnh chụp thật.
 - Mức nặng ≥ 3 trong MP-1: R1 bắt 3/11, R2 bắt 2/11. DeepSeek chưa đủ để làm cổng an toàn duy nhất.
 - Mỗi người phản biện mất 16–28 phút dù việc đơn giản, vì phải đọc nhiều. Hội đồng chạy song song nên wall vẫn như một người.
 - mp1 R2: một lăng kính (correctness) hết lượt mà không ra JSON nên mất trắng. Vì vậy `ds_panel` có bước cứu JSON.
 
 ### 1.3 Những năng lực đã kiểm chứng trước đó (DS-0, 18/10; chi tiết ở SO_TAY §3)
 Hiểu app (tra mã): 30/31 câu đúng, có file:dòng. Câu bẫy: 4/4. Viết test bắt lỗi: giết 4/4 lỗi cài vào. Soát XSS: đúng, và không bị mồi giả lừa. Rà lệch hằng số: đạt khi phạm vi hẹp, TRƯỢT khi rà cả repo.
+
+### 1.4 CHƯA đo — giả thuyết và kế hoạch đo (phản biện 19/10)
+| Giả thuyết đang dùng tạm | Vì sao chưa chắc | Cách đo |
+|---|---|---|
+| F4 (spec + kiểm thử chấp nhận của Opus) tốt hơn F1 ở lỗi khó | net4 là ca duy nhất và spec nhiễm đáp án (chạy lại 19/10: F1 trượt lần 2, spec nhiễm đạt — vẫn nhiễm, §8); dogfood 3/3 là cài CÔNG CỤ từ spec, không phải sửa lỗi game | Chọn 3–5 lỗi khó đã có commit sửa; Opus viết spec + kiểm thử chấp nhận MÙ (chỉ đọc finding và mã TRƯỚC sửa, không xem commit sửa / kiểm thử ẩn); chạy F1 và F3/F4 qua `ds_bestof`; chấm bằng kiểm thử ẩn từ commit sửa |
+| Hội đồng 3 lăng kính (R2) hơn 1 người (R1) | Chênh 3/41, một lần chạy mỗi đợt, R1 thắng ở mp1; R2 tốn ~3× tính toán | Cùng chi phí: hợp của 3 lần R1 chung chung so với R2; `ds_panel` có và không có brief soi THÊM; mỗi cấu hình ≥ 2 lần mỗi đợt |
+| Brief kiểu "soi THÊM" không làm hẹp recall | Chỉ đo brief kiểu "vùng rủi ro, bất biến" (R3) | Như trên (cặp có/không brief) |
 
 ---
 
@@ -69,9 +82,9 @@ Hiểu app (tra mã): 30/31 câu đúng, có file:dòng. Câu bẫy: 4/4. Viết
 | Loại việc | Ai lập kế hoạch | Ai làm | Song song | Suy luận | Hồ sơ / công cụ | Lượt | Kiểm thế nào (rẻ nhất trước) | Số đo |
 |---|---|---|---|---|---|---|---|---|
 | **Sửa lỗi đã rõ** (finding có file:dòng, mức ≤ 3, trong 1–2 module) | Finding của người phản biện, nguyên văn | DeepSeek (F1) | 1 việc/lỗi; nhiều lỗi thì fan-out mỗi lỗi một bản sao | Bật (ds_cc mặc định effort max) | `ds_bestof --k 1 --finding f.md`, hồ sơ edit | 120 | Dòng JSON → suite → Opus đọc diff (thường < 50 dòng) | 5/6, $0,01–0,06, 1–10 phút |
-| **Sửa lỗi khó** (nguyên nhân gốc chưa rõ, nhiều module, netcode hoặc thời gian, đã trượt một lần) | **Opus: SPEC nguyên nhân gốc + cách sửa + HỢP ĐỒNG + kiểm thử chấp nhận** | DeepSeek (F4) | Có thể chạy thêm F1 song song làm ứng viên thứ hai | Bật | `ds_bestof --spec s.md --accept … --accept-file …` | 120 | Kiểm thử chấp nhận của Opus (fixer không thấy) → suite → diff | net4 chỉ đạt khi có spec; dogfood 3/3 công cụ đạt |
-| **Mức 4 / an toàn trẻ em / chống gian lận** | Opus: kiểm thử chấp nhận BẮT BUỘC | DeepSeek: F1 và F4 song song (2 đề khác nhau) | 2 | Bật | Hai lần `ds_bestof --k 1` cùng `--accept`, chạy song song | 120 | Chấp nhận → suite → Opus phản biện diff → (nếu có) Chrome hoặc abuse dưới khoá GPU | F1 ∪ F3 = 6/6 |
-| **Phản biện một đợt mã** | Opus: tiêu đề, phạm vi, danh sách soi THÊM | DeepSeek: hội đồng 3 lăng kính | 3 (thêm lăng kính riêng nếu cần: perf, tests) | Bật | `ds_panel` (hồ sơ test) | 150 | Opus chấm: mỗi phát hiện mở đúng file:dòng (≤ 30 s mỗi cái), loại nhiễu, rồi giao sửa | 29 % recall + 19 lỗi thật thêm, precision 86 %, $0,4/đợt, 27 phút |
+| **Sửa lỗi khó** (nguyên nhân gốc chưa rõ, nhiều module, netcode hoặc thời gian, đã trượt một lần) | Opus: SPEC nguyên nhân gốc + cách sửa + HỢP ĐỒNG + kiểm thử chấp nhận, viết TRƯỚC khi biết bản sửa | DeepSeek: F1 ∥ F1 + spec (`--diverse`) — **giả thuyết F4, chưa đo** | 2 đề khác nhau | Bật | `ds_bestof --diverse --finding f.md --spec s.md --accept … --accept-file …` | 120 | Kiểm thử chấp nhận của Opus (tự động bị cấm đọc với fixer) → suite → diff | CHƯA đo (§1.4). net4 F3 đạt nhưng spec nhiễm đáp án (n = 1); dogfood 3/3 là cài công cụ, không phải sửa lỗi |
+| **Mức 4 / an toàn trẻ em / chống gian lận** | Opus: kiểm thử chấp nhận BẮT BUỘC (viết mù) | DeepSeek: F1 và F1 + spec song song (2 đề khác nhau) | 2 | Bật | `ds_bestof --diverse --k 2` cùng `--accept` | 120 | Chấp nhận → suite → Opus phản biện diff → (nếu có) Chrome hoặc abuse dưới khoá GPU | Giả thuyết. F1 ∪ F3 = 6/6 nhưng ca net4 nhiễm; Opus vẫn phản biện diff vì chưa có số đo |
+| **Phản biện một đợt mã** | Opus: tiêu đề, phạm vi, danh sách soi THÊM | DeepSeek: hội đồng 3 lăng kính (TẠM THỜI) | 3 (thêm lăng kính riêng nếu cần: perf, tests) | Bật | `ds_panel` (hồ sơ test) | 150 | Opus chấm: mỗi phát hiện mở đúng file:dòng (≤ 30 s mỗi cái), loại nhiễu, rồi giao sửa | n = 3 đợt × 1 lần: 29 % recall (R1 22 %) + 19 lỗi thật thêm, precision 86 %, $0,4/đợt, 27 phút. Chưa có đối chứng cùng chi phí (§1.4) |
 | **Viết test** (module thuần, hằng số, giao thức) | Opus: phạm vi + giá trị kỳ vọng VIẾT TAY | DeepSeek | Mỗi module một việc | Bật | `ds_fanout`, hồ sơ edit | 60–120 | **Cài lỗi**: Opus sửa 3–5 chỗ trong mã, test phải đỏ hết | 44 test, giết 4/4, ~4 phút |
 | **Bản đồ mã / hỏi đáp / tra cứu** | Opus: câu hỏi cụ thể, yêu cầu file:dòng | DeepSeek | Mỗi câu hoặc vùng một việc | Bật | `ds_fanout`, hồ sơ read | 30–60 | Lấy mẫu 2–3 file:dòng để mở xem; tin câu trả lời "chưa có" | 30/31, 4/4 bẫy |
 | **Rà lệch hằng số / tài liệu** | Opus: nhóm hằng số + tệp | DeepSeek | Mỗi nhóm một việc | Bật | hồ sơ test (để chạy drift test) | 60 | Drift test, grep đối chiếu | Đạt trong 58 s khi phạm vi hẹp; TRƯỢT khi rà cả repo |
@@ -84,6 +97,7 @@ Hiểu app (tra mã): 30/31 câu đúng, có file:dòng. Câu bẫy: 4/4. Viết
 **Khi nào Opus PHẢI viết spec hoặc brief trước:**
 - Spec sửa lỗi: khi nguyên nhân gốc nằm ở tương tác nhiều phần (cửa sổ thời gian, đồng hồ, trạng thái), khi một lần sửa trước đã trượt, khi lỗi ở mức 4, hoặc khi kết quả có TÊN quan sát được (mã lý do, dạng JSON trả về, tên hàm export).
   - Spec phải ghi HỢP ĐỒNG bằng test chấp nhận, đừng chỉ viết bằng lời. Bài học so2: spec bằng lời đặt tên `phone_split` mới, trong khi test của hợp đồng thật cần `phone`.
+  - Spec và kiểm thử chấp nhận phải viết MÙ: chỉ từ finding + mã trước sửa, không xem commit sửa hay kiểm thử ẩn (bài học net4: spec viết sau khi có đáp án nên kết quả không dùng làm bằng chứng được).
 - Brief phản biện: luôn được phép, nhưng CHỈ để soi THÊM. Không bao giờ để thay phạm vi.
 - KHÔNG cần spec: lỗi đã có file:dòng và cách sửa trong finding, như các lỗi mức 2–3 ở một hàm.
 
@@ -97,15 +111,17 @@ Hiểu app (tra mã): 30/31 câu đúng, có file:dòng. Câu bẫy: 4/4. Viết
 | `ds_lib.mjs` | Thư viện chung: `runDsCc` (luôn flash), `pool`, `prepWorkdir` (copy hoặc worktree), `extractJson`, `diffStat`, `tapSummary`, `costUsd`… | (thư viện) |
 | **`ds_fanout.mjs`** | N việc song song có trần. Việc edit chạy trong bản sao riêng. Trả MỘT JSON (usage, usd, diff, lessons) | `node tools/ai/ds_fanout.mjs --jobs jobs.json --concurrency 6 --json-key summary` |
 | **`ds_panel.mjs`** | Hội đồng phản biện nhiều lăng kính → gộp + khử trùng → D1…Dn. Cứu JSON khi một người hết lượt | `node tools/ai/ds_panel.mjs --cwd <bản chụp> --title "MP-3" --scope server/src,js/shared --brief b.md` |
-| **`ds_bestof.mjs`** | k fixer → chấm bằng kiểm thử chấp nhận (ẩn với fixer), suite, test tự viết, diff → chọn ứng viên + `selected.patch` | `node tools/ai/ds_bestof.mjs --src <repo> --finding f.md [--spec s.md] --k 1 --accept "node --test _acc/x.test.mjs" --accept-file C:/…/x.test.mjs=_acc/x.test.mjs --suite "node --test --test-concurrency=1 server/test/"` |
+| **`ds_bestof.mjs`** | k fixer → chấm bằng kiểm thử chấp nhận, suite, test tự viết, diff → chọn ứng viên + `selected.patch`. Bản sao mặc định `--mode worktree` (chỉ tệp đã commit). Tệp `--accept-file` và thư mục của nó TỰ ĐỘNG bị cấm Read với fixer (`acceptDeny`) và chỉ chép vào lúc chấm | `node tools/ai/ds_bestof.mjs --src <repo> --finding f.md [--spec s.md] --k 1 --copy-paths server/node_modules --accept "node --test _acc/x.test.mjs" --accept-file C:/…/x.test.mjs=_acc/x.test.mjs --suite "node --test --test-concurrency=1 server/test/"` |
 | `logbook.mjs` | Hộp chờ duyệt của sổ tay (`inbox`, `add`, `size`) | `node tools/ai/logbook.mjs add --from claude --task X "bài học"` |
 
-Test offline (không mạng, dùng ds_cc giả `tests/ai/fixtures/fake_ds_cc.mjs`): `node --test --test-concurrency=1 "tests/ai/*.test.mjs"` (30 test, ~26 s).
+Test offline (không mạng, dùng ds_cc giả `tests/ai/fixtures/fake_ds_cc.mjs`): `node --test --test-concurrency=1 "tests/ai/*.test.mjs"` (39 test, ~34 s; `ds_safety.test.mjs` kiểm cách ly và lá chắn).
 
 **Nơi làm việc:** bản sao và nhật ký mặc định nằm ở `C:/Users/Admin/hp-world-work/collab/{fanout,panel,bestof}/<thời điểm>/`.
 - KHÔNG đặt trong %TEMP%, vì thư mục tạm của phiên từng bị xoá sạch.
 - Công cụ không bao giờ xoá thư mục. Khi cần, dọn tay những thư mục mình đã tạo.
-- Repo lớn (hp-world có audit/ nặng 1,85 GB): dùng `mode: 'worktree'` + `copyPaths: ['server/node_modules']`. Bản chép là bản thật, không phải junction, nên DeepSeek không đụng được node_modules của checkout chính.
+- **Bản sao mặc định là `mode: 'worktree'`** (`git worktree add --detach`, chỉ tệp đã commit) + `copyPaths: ['server/node_modules']` khi cần chạy suite máy chủ. Bản chép là bản thật, không phải junction, nên DeepSeek không đụng được node_modules của checkout chính.
+  - `mode: 'copy'` chỉ chép tệp git theo dõi (`git ls-files --cached --others --exclude-standard`) + `.git` + `copyPaths`; KHÔNG chép tệp bị gitignore. src là git worktree (`.git` là tệp) thì copy bị từ chối.
+  - Mọi mode: `prepWorkdir` liệt kê trước và TỪ CHỐI (không tạo gì) nếu bản sao sẽ chứa `.env*` (trừ `.env.example`), `server/data/` (trừ `server/data/filter/` đã commit), `*.pem`/`*.key`/`*.p12`/`*.pfx`, khoá ssh. `node_modules/` được miễn (chứng chỉ test của gói).
 
 ---
 
@@ -173,7 +189,7 @@ Opus (đọc JSON + diff ngắn, chấm phát hiện, chốt) ──► áp patc
 1. Opus tạo bản chụp, viết brief (10–20 dòng: thay đổi gì, bất biến, chỗ rủi ro).
 2. Sonnet chạy `ds_panel` (~27 phút). Song song với việc đó, Opus tự phản biện những vùng khó (hình ảnh, vận hành, an toàn trẻ em).
 3. Opus chấm D1…Dn theo §6, gộp với phát hiện của mình, chọn danh sách phải sửa.
-4. Với mỗi lỗi: lỗi mức ≤ 3 và đã rõ → `ds_bestof --k 1 --finding`; lỗi khó hoặc mức 4 → Opus viết spec và test chấp nhận, rồi chạy F1 ∥ F4. Tất cả chạy song song qua `ds_fanout`, hoặc nhiều lần `ds_bestof` trong một sóng.
+4. Với mỗi lỗi: lỗi mức ≤ 3 và đã rõ → `ds_bestof --k 1 --finding`; lỗi khó hoặc mức 4 → Opus viết spec và test chấp nhận (MÙ), rồi chạy `ds_bestof --diverse` (F1 ∥ F1 + spec; giả thuyết F4, chưa đo). Tất cả chạy song song qua `ds_fanout`, hoặc nhiều lần `ds_bestof` trong một sóng.
 5. Sonnet chạy suite đầy đủ và các cổng của dự án (diag, waterbfs, tour) trên nhánh tích hợp. Opus đọc diff và chốt.
 
 ---
@@ -198,14 +214,16 @@ Thứ tự từ rẻ đến đắt; dừng ngay khi đủ bằng chứng.
 | Suy luận ăn hết `max_tokens` | Nội dung rỗng; 24.000/24.000 token đều là suy luận | `maxTokens ≥ 96000`; `ds_min` báo lỗi rõ khi gặp; việc trích xuất hoặc nội dung thì `thinking:false` |
 | Phạm vi rộng nên hết lượt | Không có JSON cuối (mp2b R1 lần đầu: max-turns 80 → mất $0,098; mp1 R2 correctness: 78 lượt, không JSON) | Phạm vi theo tệp; max-turns 150/120; quy tắc "viết JSON trước khi hết lượt"; `ds_panel` cứu JSON từ văn bản (ds_min, tắt suy luận) |
 | Lặp lại lệnh bị cấm | 1–10 lần từ chối mỗi lần chạy (`cd …`, `node --import`, grep qua Bash) | Đề ghi rõ: "đã ở gốc repo, không cd; bị từ chối thì đọc mã" |
-| Test tự viết luôn xanh | 18/18 xanh, kể cả 5 lần sửa sai | Kiểm thử chấp nhận độc lập (`ds_bestof --accept`, chép vào chỉ lúc chấm) |
+| Test tự viết luôn xanh | 30/30 ứng viên xanh, kể cả 5 ứng viên sai (3/18 lần chạy) | Kiểm thử chấp nhận độc lập (`ds_bestof --accept`, chép vào chỉ lúc chấm). Bộ đo dùng kiểm thử ẩn từ commit sửa thật; kiểm thử Opus viết mù chưa được đo |
+| Fixer đọc được kiểm thử chấp nhận | Tệp `--accept-file` nằm ở chỗ Read của fixer với tới (vd. trong hp-world-work) | `ds_bestof` tự thêm deny Read cho từng tệp nguồn + thư mục của nó (`acceptDeny`, cả dạng `//c/…` và `//C:/…`; Claude Code áp luật Read cho cả Grep/Glob). Vẫn để tệp chấp nhận NGOÀI repo nguồn, vì test fixer tự viết chạy bằng `node --test` không bị deny |
 | Best-of-k cùng đề sai giống nhau | net4: 0/3 | Đa dạng bằng ĐỀ (spec / không spec), không bằng bốc lại |
 | Spec viết bằng lời lệch hợp đồng | so2 F3: `phone_split` ≠ `phone` | Hợp đồng ghi bằng test chấp nhận; spec nói "giữ tên/mã lý do hiện có" |
 | Brief làm hẹp phản biện | R3: recall 10 % so với 22 % | Brief = danh sách soi THÊM (`ds_panel`) |
 | Ghi sổ tay song song | Nhiều tiến trình đọc-sửa-ghi cùng tệp, dòng đè nhau | `--no-lessons`, gom lessons trong JSON, Opus ghi một lần |
 | `node --test` lồng trong `node --test` | Tiến trình con thoát 0 dù test hỏng, do biến `NODE_TEST_CONTEXT` (phát hiện khi dogfood) | `ds_lib.runCmd` luôn bỏ biến này |
 | Lá chắn báo bí mật | `lá chắn: phát hiện …` | KHÔNG lách. Bỏ tệp hoặc đoạn đó ra khỏi đề |
-| Lỗ còn lại của cách ly | `node --test` trên tệp do DeepSeek viết có thể đọc mọi tệp trên đĩa (deny của Claude Code chỉ áp cho công cụ của nó) | Không để bí mật trong cây làm việc; bản sao không có `.env`; repo nháp nằm trong hp-world-work |
+| Lỗ còn lại của cách ly | `node --test` trên tệp do DeepSeek viết có thể đọc mọi tệp trên đĩa (deny của Claude Code chỉ áp cho công cụ của nó) | Bản sao không chứa bí mật: `prepWorkdir` mặc định worktree, copy chỉ chép tệp git theo dõi, và từ chối khi gặp `.env*`/`server/data`/khoá (`tests/ai/ds_safety.test.mjs`). Tệp NGOÀI bản sao (vd. `C:/Users/Admin/hp-world/server/.env`) vẫn đọc được bằng đường dẫn tuyệt đối từ test tự viết — chỉ giảm được bằng cách chạy test tự viết dưới người dùng/hộp cát riêng (chưa làm) |
+| Đề trích bí mật | Finding/spec/brief nguyên văn có URL tunnel hoặc mã mời | `runDsCc` và `ds_cc` chạy `guardText` trên đề trước khi spawn; báo → việc hỏng, không gửi |
 | Đếm lượt sai khi DeepSeek dùng subagent Task | mp1 R1: báo 3 lượt nhưng tốn $0,66 | Đọc `usd` và `usage`, đừng chỉ đọc `turns` |
 | Wall của một lần sửa gồm cả thời gian chấm | Suite máy chủ mất 2–2,5 phút mỗi ứng viên | Chấm tuần tự; chỉ chạy suite liên quan khi chọn ứng viên, suite đầy đủ chạy một lần trên bản chọn |
 | Chép repo lớn | Mỗi cây ~145 MB, chép mất vài giây; hp-world đầy đủ có audit/ 1,85 GB | `mode: 'worktree'` + `copyPaths`, hoặc `exclude: ['audit']` |
@@ -232,10 +250,16 @@ Opus tự viết những phần sau: `ds_lib.mjs` (~220 dòng, chủ yếu chép
 - Khi viết test cho thư viện, Opus phát hiện bẫy `NODE_TEST_CONTEXT`. Nếu không biết bẫy này, phần chấm của `ds_bestof` sẽ báo xanh sai khi chạy bên trong test.
 - Bài học: SPEC + test chấp nhận của Opus chính là "hợp đồng". Lỗi còn sót lại nằm ở chỗ SPEC im lặng hoặc sai (thụt lề, toàn văn so với đuôi), không nằm ở khả năng viết mã của DeepSeek.
   - Vì vậy cần đọc kỹ `specGaps` mà DeepSeek trả về.
-  - Phù hợp nhất cho mẫu F4: công cụ, script, module có ranh giới rõ.
+  - Phù hợp nhất cho mẫu spec + test: công cụ, script, module có ranh giới rõ. Đây KHÔNG phải số đo F4 cho sửa lỗi game.
 
 **Chạy thật end-to-end (`collab/dogfood/smoke_bestof.mjs`):** `ds_bestof --diverse --k 2` trên ca mp2-ux1-tf của bộ đo.
 - Kiểm thử ẩn của bộ đo được dùng làm kiểm thử chấp nhận (chỉ chép vào lúc chấm); suite là `tools/qa/mp2_c1_unit.mjs`; cách ly theo DENY của bộ đo.
 - Kết quả: **cả 2 ứng viên đạt** chấp nhận, suite và test tự viết. Ứng viên được chọn là c1 (không spec, 10 dòng ngoài test), xếp trên c2 (có spec, 19 dòng).
 - Wall 89 s (DeepSeek 88 s, chấm 2 s); $0,026; 31 và 35 lượt; 2–3 lệnh bị từ chối.
 - Thư mục `_hidden` đã được gỡ khỏi cả hai bản sao; `selected.patch` đã ghi ra. Toàn bộ đường ống chạy đúng với DeepSeek thật.
+
+**Chạy thật end-to-end trên ca KHÓ net4 (19/10, `collab/dogfood/e2e_net4.mjs`, log `e2e_net4.log`):** `ds_bestof --diverse --k 2`, DeepSeek-V4.1-Flash, kiểm thử ẩn của bộ đo làm kiểm thử chấp nhận, cách ly theo DENY của bộ đo.
+- c1 (không spec): test tự viết xanh, **trượt** kiểm thử ẩn (client đồng hồ thật ở vmax·1,2 + 0,9 m/s vẫn không bị giữ lại), 48 dòng ngoài test, 50 lượt, $0,055.
+- c2 (spec net4 — **nhiễm đáp án**): đạt kiểm thử ẩn, 55 dòng, 48 lượt, $0,068. Được chọn đúng nhờ kiểm thử chấp nhận; nếu chỉ dựa test tự viết thì cả hai đều xanh.
+- Wall 491 s (DeepSeek 490 s, chấm 2 s); tổng $0,123; 1 lệnh bị từ chối mỗi ứng viên.
+- Ý nghĩa: đường ống `--diverse` + kiểm thử chấp nhận chạy đúng trên ca khó và lặp lại mẫu cũ (F1 trượt net4 lần thứ 2). KHÔNG phải bằng chứng cho F4 vì spec vẫn là bản viết sau khi có đáp án (§1.4).

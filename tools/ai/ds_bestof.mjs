@@ -37,6 +37,25 @@ FINAL message: exactly one JSON object, no prose after it:
 `;
 }
 
+// ---- cách ly kiểm thử chấp nhận: fixer KHÔNG được đọc hợp đồng mình bị chấm ----
+// Luật cấm Read cho từng tệp nguồn acceptFiles[].src VÀ thư mục chứa nó, ở cả hai dạng đường dẫn tuyệt đối ds_cc dùng
+// (//c/... và //C:/...). Claude Code áp luật Read cho cả Grep/Glob. Lỗ còn lại: test DeepSeek tự viết chạy bằng node --test
+// vẫn đọc được đĩa → để tệp chấp nhận NGOÀI repo nguồn và ngoài thư mục bản sao.
+export function acceptDeny(acceptFiles = []) {
+  const rules = new Set();
+  for (const f of acceptFiles || []) {
+    if (!f?.src) continue;
+    const abs = path.resolve(f.src).replace(/\\/g, '/');
+    const m = abs.match(/^([A-Za-z]):(\/.*)$/);
+    const forms = m ? [`//${m[1].toLowerCase()}${m[2]}`, `//${m[1].toUpperCase()}:${m[2]}`] : [`/${abs}`];
+    for (const p of forms) {
+      rules.add(`Read(${p})`);
+      rules.add(`Read(${p.slice(0, p.lastIndexOf('/'))}/**)`);
+    }
+  }
+  return [...rules];
+}
+
 // ---- chấm điểm ----
 const tailOf = (r) => (r.code !== 0 ? { tail: String(r.out || '').slice(-1500) } : {});
 
@@ -184,7 +203,7 @@ export async function bestOf(opts = {}) {
     profile: 'edit',
     src: opts.src,
     ref: opts.ref ?? 'HEAD',
-    mode: opts.mode ?? 'copy',
+    mode: opts.mode ?? 'worktree',   // chỉ tệp đã commit: bản sao không có .env / server/data (ds_lib.prepWorkdir)
     copyPaths: opts.copyPaths,
     exclude: opts.exclude,
     task: tasks[i],
@@ -195,7 +214,7 @@ export async function bestOf(opts = {}) {
   const fo = await fanout(jobs, {
     concurrency: opts.concurrency ?? k,
     workRoot,
-    deny: opts.deny,
+    deny: [...list(opts.deny), ...acceptDeny(opts.acceptFiles)],
     dsCc: opts.dsCc,
     timeoutMin: opts.timeoutMin ?? 45,
   });
@@ -326,7 +345,7 @@ if (isMain(import.meta.url)) {
       acceptFiles,
       suite: list(args.suite),
       own: !args['no-own'],
-      mode: str(args.mode) ?? 'copy',
+      mode: str(args.mode) ?? 'worktree',
       ref: str(args.ref) ?? 'HEAD',
       copyPaths: csv(args['copy-paths']),
       exclude: csv(args.exclude),

@@ -600,10 +600,11 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
-  - Có spec của Opus (F3): 5/6, và sửa được ca khó. F1 ∪ F3 = 6/6.
+  - Có spec của Opus (F3): 5/6; sửa được ca khó net4 nhưng spec đó viết SAU khi có kiểm thử ẩn → nhiễm đáp án (n = 1). F4 (spec + kiểm thử chấp nhận viết mù) là giả thuyết chưa đo (PHOI_HOP §1.4).
   - Best-of-3 cùng đề: +0, tốn gấp 3,2 lần.
-  - Test tự viết của fixer xanh ở 18/18 lần, kể cả bản sai.
-  - Hội đồng phản biện: recall 29 % lỗi Opus tìm ra, cộng 19 lỗi thật ngoài danh sách, precision 86 %, ~$0,4 và 27 phút mỗi đợt. Brief làm HẸP thì recall còn 10 %.
+  - Test tự viết của fixer xanh ở 30/30 ứng viên, kể cả 5 ứng viên sai (3/18 lần chạy); bộ phân biệt là kiểm thử ẩn từ commit sửa thật.
+  - Hội đồng phản biện (TẠM THỜI, n = 3 đợt × 1 lần): recall 29 % (R1 22 %) lỗi Opus tìm ra, cộng 19 lỗi thật ngoài danh sách, precision 86 %, ~$0,4 và 27 phút mỗi đợt. Brief làm HẸP thì recall còn 10 %.
+  - An toàn: bản sao edit mặc định là git worktree (chỉ tệp đã commit); `prepWorkdir` từ chối khi bản sao chứa `.env*`/`server/data` (trừ filter)/khoá; mọi đề qua `guardText`; `ds_bestof` tự cấm Read tệp chấp nhận; `ds_cc`/`ds_min` từ chối mô hình khác flash.
 - **BẪY:**
   1. `node --test` chạy BÊN TRONG `node --test`: biến `NODE_TEST_CONTEXT` làm tiến trình con thoát 0 dù có test hỏng. `ds_lib.runCmd` bỏ biến này.
   2. `node --test tests/ai/` (truyền thư mục) bị lỗi trên Node 24. Phải dùng glob `"tests/ai/*.test.mjs"`.
