@@ -12,6 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 import { spawn, execFileSync } from 'child_process';
+import { appendLessons, lessonsFromText } from './logbook.mjs';
 
 const MAIN = 'C:/Users/Admin/hp-world';
 const CFG = 'C:/Users/Admin/.claude-ds';
@@ -90,5 +91,7 @@ child.on('close', (code) => {
   let j = null; try { j = JSON.parse(so); } catch {}
   fs.writeFileSync(out, JSON.stringify({ profile, cwd, code, ms: Date.now() - t0, result: j, stderr: se.slice(-4000), raw: j ? undefined : so.slice(-20000) }, null, 2));
   const res = j?.result ?? so.slice(-1500);
-  console.log(JSON.stringify({ ok: code === 0 && !j?.is_error, turns: j?.num_turns, ms: Date.now() - t0, chars: String(res).length, out, head: String(res).slice(0, 300) }));
+  // sổ tay chung: bài học DeepSeek tự ghi (trường "lessons") → hộp chờ duyệt (Claude duyệt sau)
+  let lessons = 0; try { lessons = appendLessons(arg('tag', profile), 'deepseek', lessonsFromText(res)); } catch {}
+  console.log(JSON.stringify({ ok: code === 0 && !j?.is_error, turns: j?.num_turns, ms: Date.now() - t0, chars: String(res).length, lessons, out, head: String(res).slice(0, 300) }));
 });

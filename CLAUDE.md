@@ -12,3 +12,4 @@ Quy tắc nhanh:
 - Cảm ứng KHÔNG phải máy yếu: chất lượng theo `TIER` (js/device.js), cảm ứng chỉ cho UI. Mọi phép đo perf ghi `__hp.tier` + `__hp.gpu`.
 - Có kiến thức/kỹ thuật/công thức mới → CẬP NHẬT `KNOWLEDGE.md` trong cùng commit.
 - KHÔNG commit API key.
+- Làm cùng DeepSeek (trợ thủ): đọc `docs/ai/SO_TAY_CHUNG.md` trước; giao việc qua `tools/ai/ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ quyền) hoặc `tools/ai/ds_min.mjs`; mọi kết quả phải kiểm; cuối việc duyệt §6 "Hộp chờ duyệt" của sổ. KHÔNG gửi bí mật/dữ liệu người chơi.
