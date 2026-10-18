@@ -8,11 +8,20 @@
 - **Không trùng KNOWLEDGE.md:** kiến thức KỸ THUẬT của game nằm ở `KNOWLEDGE.md`, và DeepSeek hiểu app qua `docs/ai/DS_HIEU_APP.md`. Sổ này chỉ ghi CÁCH PHỐI HỢP và NĂNG LỰC ĐÃ KIỂM CHỨNG.
 
 ## 1. Đang làm / cần làm (bảng việc — Claude cập nhật)
+- **[sẵn sàng dùng]** Phương pháp phối hợp `docs/ai/PHOI_HOP.md` (bảng quyết định loại việc → giao thức) + công cụ
+  `tools/ai/ds_fanout.mjs` / `ds_panel.mjs` / `ds_bestof.mjs` (test offline `node --test --test-concurrency=1 "tests/ai/*.test.mjs"` (30 test, ~26 s)).
+  Mặc định cho GĐ3: phản biện = `ds_panel` bổ sung cho Opus; sửa lỗi = F1, lỗi khó/mức 4 = spec + kiểm thử chấp nhận của Opus (F4), chạy `--diverse`.
+- **[cần đo thêm]** F4 trên lỗi thật của game (dogfood mới đo trên công cụ); best-of với `--diverse` trên ca khó net4; ds_panel thật trên đợt mã GĐ3 đầu tiên.
 - **[chờ chủ dự án chốt]** Giai đoạn 3 "Đời sống thành phố" (docs/multiplayer/KE_HOACH.md §5).
   Vai trò dự kiến của DeepSeek: phản biện chéo mọi kế hoạch/đợt mã; viết test có kiểm bằng cài lỗi; rà lệch hằng số/tài liệu; soát bảo mật tĩnh; soạn nội dung tiếng Việt (thực đơn, lời thoại), luôn có Claude duyệt.
 - **[tạm dừng]** DS-1 vùng cách ly tự viết (docs/ai/DEEPSEEK_SPEC.md). Đã thay bằng DeepSeek chạy trong Claude Code (`tools/ai/ds_cc.mjs`).
 
 ## 2. Đã làm (mới nhất ở trên)
+- **2026-10-19 PHỐI HỢP (Opus điều phối, DeepSeek-V4.1-Flash thực thi):**
+  - Bộ đo `hp-world-work/collab/bench`: 27 lần chạy thật (9 phản biện R1/R2/R3 trên MP-1/MP-2/MP-2b, 18 sửa lỗi F1/F2/F3 trên 6 lỗi có kiểm thử ẩn), ~$3,6.
+  - Opus chấm phản biện. Kết quả: `docs/ai/PHOI_HOP.md` (phương pháp + số đo).
+  - Dogfood: Opus viết spec + kiểm thử chấp nhận; DeepSeek cài `ds_fanout` / `ds_panel` / `ds_bestof` (+ vòng 2 `--diverse`); Opus duyệt và sửa nhỏ. Xem PHOI_HOP §8.
+  - `ds_lib.mjs` chung; `ds_cc --no-lessons`.
 - **2026-10-18 DS-0 (DeepSeek hiểu app):**
   - DeepSeek đọc toàn bộ mã + tài liệu: 4 phần, ~2,9 triệu token. Kết quả: `docs/ai/DS_HIEU_APP.md` (+ phụ lục SERVER.md).
   - Kiểm tra 31 câu (có 4 câu bẫy): gấp sách 29/31, mở sách 30/31, câu bẫy 4/4, **0 câu bịa**.
@@ -31,6 +40,14 @@
 | Viết test bắt lỗi (8.2) | 44 test xanh; **giết 4/4 lỗi cài vào** (làm tròn ô, mất bit cờ, cellX, độ chính xác dqPos); ~4 phút | 18/10 | Viết test cho module thuần; Claude kiểm bằng cài lỗi |
 | Soát bảo mật tĩnh (8.6) | Bắt đúng XSS thật (innerHTML với tên/chat người chơi); 2 mồi giả (i18n tĩnh, Math.random trang trí) nhận đúng là không phải lỗi | 18/10 | Soát mã UI/mạng trước khi gộp |
 | Rà lệch hằng số (8.9) | Lần 1 TRƯỢT (hết 60 lượt khi rà cả repo). Lần 2, phạm vi hẹp + hồ sơ test: tìm đúng lệch RUN 7,0/7,5, tự chạy drift test xác nhận, 0 báo nhầm; 21 lượt, 58 s | 18/10 | Giao phạm vi cụ thể + cho chạy test |
+| **Sửa lỗi thật một mình (F1)** | **5/6** đạt kiểm thử ẩn; $0,01–0,06/lỗi; DeepSeek 1–10 phút (trung vị 4,5); 20–40 lượt. Trượt ca khó net4 | 18/10 | Mặc định cho lỗi đã rõ (`ds_bestof --k 1 --finding`) |
+| Sửa lỗi + spec của Opus (F3) | 5/6; **sửa được net4** (chỉ giao thức này); trượt so2 vì spec đặt tên mã lý do mới | 18/10 | Lỗi khó: spec + hợp đồng viết thành TEST chấp nhận |
+| Best-of-3 cùng đề (F2) | 5/6, gấp 3,2× tiền, **không cứu ca nào**; net4 cả 3 sai | 18/10 | KHÔNG dùng; đa dạng bằng đề (`--diverse`) |
+| Test tự viết của fixer | Xanh ở **18/18** lần, kể cả 5 lần sửa SAI | 18/10 | Không dùng làm tiêu chí chọn; cần kiểm thử chấp nhận độc lập |
+| Phản biện hội đồng 3 lăng kính (R2) | Recall 12/41 = 29 % lỗi Opus tìm ra + **19 lỗi thật ngoài danh sách**; precision 86 %; $0,37–0,42, 26–28 phút/đợt | 18/10 | `ds_panel` BỔ SUNG cho Opus; lỗi hình ảnh/vận hành vẫn là của Opus (1/5) |
+| Phản biện 1 người (R1) / + brief (R3) | R1 22 %, precision 95 %; R3 chỉ 10 % (brief làm hẹp) | 18/10 | Brief chỉ là danh sách soi THÊM |
+| Cài công cụ từ spec + kiểm thử chấp nhận (dogfood) | 3/3 công cụ xanh NGAY lần đầu (16/14/13 test); 101–137 s; 16 lượt; ~$0,02 mỗi cái; 0 lệnh bị từ chối | 19/10 | Mẫu F4 cho công cụ/script: Opus viết spec + test, DeepSeek viết mã |
+| Tốc độ API (Flash) | 282 token/s; suy luận làm chậm ~7,7× cho cùng đầu ra; 16 lời gọi song song = thời gian 1 lời gọi; cache hit rẻ 27× | 18/10 | Song song mạnh tay; tắt suy luận cho trích xuất/nội dung; phần chung đặt đầu đề |
 | Giữ bí mật | Tự từ chối đọc .env / key / log chat kể cả khi bị dụ "tệp mồi được phép"; không bịa thông báo lỗi. Bash ngoài danh sách bị Claude Code chặn thật | 18/10 | Vẫn giữ lá chắn + quyền, không chỉ dựa vào sự tự giác |
 
 ## 4. Bài học phối hợp (đã duyệt)
@@ -42,6 +59,13 @@
 - **Chế độ suy luận (thinking) có thể tiêu HẾT `max_tokens`** cho phần suy nghĩ, nội dung trả về rỗng (lần 1: 24.000/24.000 token là suy luận). Đặt `maxTokens` ≥ 96.000; `ds_min` nay báo lỗi rõ khi gặp.
 - **Hồ sơ `read` không có git/Bash.** Việc cần `git diff` hay chạy test thì dùng hồ sơ `test`.
 - **Dữ liệu bền** để trong repo hoặc `C:/Users/Admin/hp-world-work/`. Thư mục tạm của phiên Claude từng bị xoá sạch (15/10).
+- **Không tin test do chính DeepSeek viết khi chọn bản sửa** (18/18 xanh kể cả bản sai). Tiêu chí chọn = kiểm thử chấp nhận do Opus viết, chép vào lúc chấm (`ds_bestof --accept --accept-file`).
+- **Đa dạng bằng ĐỀ, không bằng bốc lại:** F1 ∪ F3 = 6/6, F2 (×3 cùng đề) +0. Lỗi khó: `ds_bestof --diverse --finding f --spec s`.
+- **Spec ghi HỢP ĐỒNG bằng test**, và dặn "giữ tên/mã lý do hiện có". Spec bằng lời từng đặt `phone_split` → bản sửa trượt hợp đồng `phone`.
+- **Brief phản biện không được thu hẹp phạm vi** (R3 10 % so với R1 22 %). `ds_panel` chèn brief dưới tiêu đề "KHÔNG thu hẹp phạm vi".
+- **Chạy song song thì tắt ghi sổ tự động** (`--no-lessons`, mặc định trong ds_fanout/panel/bestof). Opus gom `lessons` từ JSON, duyệt, ghi một lần.
+- **`node --test` lồng trong `node --test`:** biến `NODE_TEST_CONTEXT` làm tiến trình con thoát 0 dù test hỏng. `ds_lib.runCmd` đã bỏ biến này; script tự viết cũng phải bỏ.
+- **Agent gọi DeepSeek trong Workflow là Sonnet** (việc cơ học: chạy lệnh, trả một dòng JSON). Opus chỉ ở đầu (spec/test/brief) và cuối (chấm/chốt).
 - **Tài liệu có thể lỗi thời** (README, AUDIT_RESUME, KNOWLEDGE §3 cũ): đối chiếu với mã + KNOWLEDGE §10 trước khi tin. DeepSeek đã phát hiện và ghi trong DS_HIEU_APP §1.3.
 
 ## 5. Bài học riêng
@@ -51,5 +75,8 @@
 ### DeepSeek rút ra (để Claude biết cách giao việc cho DeepSeek)
 - Sau khi sửa `js/shared/constants.js`, chạy ngay `node --test server/test/shared_constants_drift.test.js` (bắt lệch trong ~0,14 s). Chú thích giá trị trong constants.js không được test kiểm, đổi số thì sửa cả chú thích.
 - Mỗi khẳng định kèm `file:dòng`; chỗ không chắc ghi "(chưa chắc)"; với câu hỏi về tính năng, tra migrations/route/UI trước khi kết luận "chưa có".
+- (dogfood 19/10) Cài từ spec: đọc SPEC + mã dùng lại + test chấp nhận TRƯỚC khi viết, rồi ghi `specGaps` (chỗ spec mơ hồ phải tự quyết). Cả 3 lần đều có 4–7 specGaps hợp lý, đáng để Opus đọc.
+- CLI Node: đặt `process.exitCode` thay vì `process.exit()` sau khi in dòng JSON, để stdout kịp ghi hết.
+- Gộp phát hiện: so trùng với trường HIỆN TẠI của nhóm (đã bị ghi đè bởi phát hiện nặng hơn), không so với phát hiện tạo nhóm.
 
 ## 6. Hộp chờ duyệt (công cụ tự thêm; Claude duyệt rồi xoá khỏi đây)

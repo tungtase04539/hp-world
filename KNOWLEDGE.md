@@ -588,6 +588,29 @@ chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/m
   Kiểm: `node --test tests/net/interp.test.mjs`, `node --import ./tests/net/register.mjs --test tests/net/remote_avatars.test.mjs`
   (three thật + world/device giả), trong game `tools/qa/mp_c2_avatars.mjs` (giả lập máy chủ + mạng trong trang, KHÔNG sửa main.js).
 
+## 8d. PHỐI HỢP CLAUDE ⇄ DEEPSEEK (từ 2026-10-19)
+
+Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, chấm, chốt); DeepSeek-V4.1-Flash (`deepseek-flash`, KHÔNG dùng pro) THỰC THI.
+- **Phương pháp + số đo:** `docs/ai/PHOI_HOP.md`. Bảng quyết định ở §2 của tài liệu đó: loại việc → ai lập kế hoạch, ai làm, song song, suy luận, hồ sơ quyền, số lượt, cách kiểm.
+- **Sổ tay sống:** `docs/ai/SO_TAY_CHUNG.md`, gồm năng lực đã kiểm chứng và bài học.
+- **Công cụ** (`tools/ai/`, test offline: `node --test --test-concurrency=1 "tests/ai/*.test.mjs"`, dùng ds_cc giả):
+  - `ds_fanout.mjs`: N việc song song có trần; việc edit chạy trong bản sao riêng; trả một JSON.
+  - `ds_panel.mjs`: hội đồng phản biện nhiều lăng kính, gộp + khử trùng, cứu JSON khi một người phản biện hết lượt.
+  - `ds_bestof.mjs`: k fixer; chấm bằng kiểm thử chấp nhận của Opus (chỉ chép vào lúc chấm), suite, test tự viết, diff; `--diverse` cho ứng viên có và không có spec.
+  - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`), `ds_min.mjs` (API trực tiếp + lá chắn).
+- **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
+  - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
+  - Có spec của Opus (F3): 5/6, và sửa được ca khó. F1 ∪ F3 = 6/6.
+  - Best-of-3 cùng đề: +0, tốn gấp 3,2 lần.
+  - Test tự viết của fixer xanh ở 18/18 lần, kể cả bản sai.
+  - Hội đồng phản biện: recall 29 % lỗi Opus tìm ra, cộng 19 lỗi thật ngoài danh sách, precision 86 %, ~$0,4 và 27 phút mỗi đợt. Brief làm HẸP thì recall còn 10 %.
+- **BẪY:**
+  1. `node --test` chạy BÊN TRONG `node --test`: biến `NODE_TEST_CONTEXT` làm tiến trình con thoát 0 dù có test hỏng. `ds_lib.runCmd` bỏ biến này.
+  2. `node --test tests/ai/` (truyền thư mục) bị lỗi trên Node 24. Phải dùng glob `"tests/ai/*.test.mjs"`.
+  3. Nhiều tiến trình cùng ghi sổ tay thì đè nhau. Dùng `--no-lessons`; Opus gom bài học và ghi một lần.
+  4. Thinking có thể ăn hết `max_tokens`. Đặt `maxTokens ≥ 96000`.
+- Không gửi bí mật hay dữ liệu người chơi. Không chạy Chrome/GPU qua DeepSeek.
+
 ## 9. Deploy
 
 - Workflow `.github/workflows/deploy-pages.yml`: push nhánh làm việc → mirror sang `gh-pages` (force).
@@ -596,6 +619,17 @@ chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/m
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
+  - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).
+  - Công cụ mới: `tools/ai/ds_lib.mjs`, `ds_fanout.mjs`, `ds_panel.mjs`, `ds_bestof.mjs` (+ `ds_cc --no-lessons`). Test offline `tests/ai/`: 30/30, có ds_cc giả.
+  - DOGFOOD: Opus viết spec + kiểm thử chấp nhận trước; DeepSeek cài trong repo nháp `C:/Users/Admin/hp-world-work/collab/dogfood/`.
+    - Cả 3 công cụ xanh ngay lần đầu: 91–137 s, 16–21 lượt, ~$0,02 mỗi cái, 0 lệnh bị từ chối.
+    - Vòng 2 `--diverse` cũng xanh lần đầu.
+    - Opus sửa 3 tiểu tiết: thụt lề đề, cứu JSON bằng toàn văn thay vì đuôi 2.000 ký tự, `headSha` in "fatal" ra stderr.
+    - Chạy thật `ds_bestof --diverse --k 2` trên ca mp2-ux1-tf của bộ đo: 2/2 đạt kiểm thử ẩn (dùng làm kiểm thử chấp nhận), 89 s, $0,026.
+  - BẪY mới: `NODE_TEST_CONTEXT` khi lồng `node --test`; Node 24 không nhận thư mục làm đối số của `node --test`.
+  - SO_TAY §1–§5 cập nhật.
 
 - **2026-10-15 (MP-2b FIXER vòng 1 — 6 phát hiện phản biện, SERVER.md §9.10):** (1) EXPLOIT-MOUNT-TOGGLE (4): bật WALK↔MOTO
     mỗi STATE chạy 120 m/s không bị bắt → cửa sổ 4 s đi qua lên/xuống xe, bù ≤ 2 × 9 m (`move.js MOUNT_SLACK_MAX`); lớp abuse

@@ -1,6 +1,8 @@
 // ds_cc.mjs — chạy Claude Code (CLI `claude`) với mô hình DeepSeek, cấu hình TÁCH RIÊNG + hồ sơ quyền.
 //   node tools/ai/ds_cc.mjs --profile read|research|test|edit --cwd <thư mục> --task "<việc>" | --task-file <tệp>
-//        [--max-turns 60] [--budget 2] [--out <tệp JSON đầy đủ>] [--add-dir <thư mục chỉ đọc thêm>]
+//        [--max-turns 60] [--budget 2] [--out <tệp JSON đầy đủ>] [--add-dir <thư mục chỉ đọc thêm>] [--no-lessons]
+//   --no-lessons: KHÔNG tự ghi bài học vào hộp chờ của sổ tay (ds_fanout/ds_panel/ds_bestof dùng khi chạy song song —
+//   nhiều tiến trình cùng ghi một tệp sẽ đè nhau; công cụ gom bài học vào JSON kết quả, Claude duyệt rồi ghi một lần).
 // In ra stdout MỘT dòng JSON ngắn {ok, result, turns, ms, out}. Kết quả đầy đủ ở --out
 // (mặc định C:/Users/Admin/hp-world-work/deepseek/cc/<thời điểm>.json).
 // An toàn (owner: "đảm bảo an toàn 100% cho máy tôi"):
@@ -95,6 +97,6 @@ child.on('close', (code) => {
   fs.writeFileSync(out, JSON.stringify({ profile, cwd, code, ms: Date.now() - t0, result: j, stderr: se.slice(-4000), raw: j ? undefined : so.slice(-20000) }, null, 2));
   const res = j?.result ?? so.slice(-1500);
   // sổ tay chung: bài học DeepSeek tự ghi (trường "lessons") → hộp chờ duyệt (Claude duyệt sau)
-  let lessons = 0; try { lessons = appendLessons(arg('tag', profile), 'deepseek', lessonsFromText(res)); } catch {}
+  let lessons = 0; if (!process.argv.includes('--no-lessons')) try { lessons = appendLessons(arg('tag', profile), 'deepseek', lessonsFromText(res)); } catch {}
   console.log(JSON.stringify({ ok: code === 0 && !j?.is_error, turns: j?.num_turns, ms: Date.now() - t0, chars: String(res).length, lessons, out, head: String(res).slice(0, 300) }));
 });
