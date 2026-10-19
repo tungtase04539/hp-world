@@ -485,6 +485,20 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   bản trên MỘT pano, hay ngưỡng tuyệt đối "≥ 80 %" (chưa có mẫu ≥ 62 %) — kiểm bằng mắt / Opus.
 - BẪY: chữ tên phố Google vẽ đè lên mặt đường ("P. Tam Bạc") bị model coi là sơn đường (42 lỗi giả/160 view ở đề v1) — đề v3
   ghi luật "đường không có chữ sơn" → 1/160. Không bật suy luận: 33/160 view trả danh sách lỗi rỗng (v1) và nhiễu 4,9 %/view.
+- **Kết quả chạy đủ 4.408 view (19/10/2026, `docs/audit/SO_SANH_PANO_2026-10.md`, dữ liệu `hp-world-work/pano_full/report/`):**
+  4.385 view ảnh thật dùng được, TB 54,4 % (trung vị 56, max 73), pano TB 54,4 % (max 64,3); **0 view / 0 pano ≥ 80 %**.
+  Opus chấm mù-thứ-tự 40 view (15 tệ, 15 ngẫu nhiên, 10 tốt): r 0,96 / Spearman 0,95 trên toàn dải, nhưng trong dải giữa
+  chỉ r 0,69; ánh xạ hiệu chuẩn CAO hơn Opus ~0,5 điểm (DS cho điểm "bố cục đường đúng" khi mặt tiền gần sai hẳn).
+  Hồi quy matchPct theo tổng mức lỗi từng nhóm (R² 0,49): hệ số chặn 80 → kể cả sửa HẾT mọi lỗi liệt kê, thang này ~80.
+- **Công cụ thống kê/gom cụm (không cần GPU):** `tools/qa/pano_stats.py` (phân bố, ≥ ngưỡng, thành phần, ô 250 m, hệ × mức,
+  `map.png` qua `tools/qa/pano_mapbg.mjs`), `tools/ai/ds_pano_cluster.mjs` (DeepSeek: taxonomy theo mảnh 1M ngữ cảnh → phân
+  loại TỪNG lỗi, lô 300, suy luận tắt → hợp nhất; ~$1,2 cho 30,7 k lỗi), `tools/qa/pano_groups.py` (đếm lại + hồi quy điểm mất),
+  `tools/qa/pano_geom_check.mjs` (tia từ camera pano tới footprint RB gần nhất). BẪY gom cụm: DeepSeek đọc DS_HIEU_APP nhưng
+  hay bảo "chưa có lớp X" trong khi lớp đó ĐÃ có bằng chứng pano (xe đỗ `PROPS_EVIDENCE`, vật liệu vỉa hè `ROAD_PAVE_EVIDENCE`
+  530 điểm, loài cây treemap) — luôn grep mã trước khi nhận nguyên nhân; bước reduce bỏ sót 7/101 cụm → gán tay (pano_groups).
+- **Camera dí tường:** dữ liệu RB không còn nhà nào chứa camera pano (citygen panoHit + cắt offline), nhưng 195 view (4,4 %) có
+  mặt nhà RB < 6 m ngay giữa khung (TB 47 % so với 56 % khi ≥ 20 m); một số view tệ nhất (pano_182 h225, pano_383 h045) bị
+  khối KHÔNG thuộc RB che (khối đặt tay/landmark — xem engulf 07/2026) → cần dò bằng raycast trong game, không chỉ dữ liệu RB.
 
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
