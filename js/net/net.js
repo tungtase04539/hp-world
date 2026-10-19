@@ -24,7 +24,10 @@ import { dayTAt } from '../shared/clock.js';
 
 // bố cục gói SNAPSHOT từ worker (js/net/net_worker.js — sửa cả hai)
 const SNAP_HDR = 11, ENTER_F = 9, UPD_F = 7;
-// REJOIN_SNAP_M (constants.js, 12 m): vào lại sau khi mất máy chủ: lệch vị trí đã lưu hơn thế → về vị trí máy chủ
+// REJOIN_SNAP_M (constants.js, 12 m): vào lại sau khi mất máy chủ, lệch quá mức này → về vị trí máy chủ + báo
+// "máy chủ đưa bạn về". Từ NET-REJOIN-TAKEOVER-NO-FIRST-SAMPLE: phiên mới (không resume) LUÔN snap khi lệch
+// > REJOIN_KEEP_M, vì WELCOME không cho biết đó là spawn mới (bonus 15 m) hay takeover (không bonus).
+const REJOIN_KEEP_M = 0.5;     // m: lệch dưới mức này thì giữ chỗ cũ, first STATE vẫn nằm sát anchor
 const RECON_MS = 2000;         // keyframe: chậm nhất sau chừng này mọi người còn thấy đã được ENTER lại (rải 24/snapshot)
 // Khách trên GitHub Pages nhận bản mới NGAY, còn máy chủ Docker chỉ đổi khi chủ máy chủ khởi động lại. Khi máy chủ CŨ hơn
 // trang đang chạy, tải lại trang không thể giúp gì → chơi Khám phá và thử lại thưa (§dưới: showServerOld).
@@ -563,7 +566,12 @@ function build(deps) {
     const sp = pendingSpawn; pendingSpawn = null;
     const p = G.pState.mounted ? G.pState.mounted.pos : G.pState.pos;
     const d = Math.hypot(p.x - sp.x, p.z - sp.z);
-    if (sp.rejoin && d <= REJOIN_SNAP_M) return;     // vào lại gần chỗ cũ → giữ nguyên (không giật)
+    // NET-REJOIN-TAKEOVER-NO-FIRST-SAMPLE: WELCOME không nói đây là spawn mới hay TAKEOVER. Takeover (entity còn
+    // inWorld trong 60 s limbo) neo ĐÚNG chỗ avatar đang sống và máy chủ KHÔNG tặng bonus first-sample
+    // (gateway.js reset(..., !e.inWorld) → false; move.js first = 0), nên giữ dù chỉ vài mét lệch cũng làm STATE đầu
+    // vượt allowance 1 bước → 3 STATE liền = SPEED 1+2+3 > 5 → CORRECT oan. Vì không phân biệt được, snap mọi lệch
+    // đáng kể; chỉ còn giật khi gần như trùng khít. Toast "máy chủ đưa bạn về" giữ ngưỡng cũ REJOIN_SNAP_M.
+    if (sp.rejoin && d <= REJOIN_KEEP_M) return;     // vào lại gần như đúng chỗ cũ → giữ nguyên (không giật)
     // NET-REJOIN-MOUNTED-FALSE-TELEPORT: G.place = main.js placePlayer có thể xuống xe (forceDismount → net.onDismount).
     // STATE "gửi ngay" của onDismount lúc đó còn mang vị trí NGƯỜI LÁI CŨ: phiên máy chủ mới neo ở spawn → TELEPORT
     // (cờ cứng → CORRECT ngay) hoặc SPEED. Chặn STATE sự kiện trong lúc đặt; STATE thường của preFrame sau đó đi từ
@@ -571,7 +579,7 @@ function build(deps) {
     placing = true;
     try { G.place(sp.x, sp.z, sp.yaw); } finally { placing = false; }
     resetVel();
-    if (sp.rejoin) ui.toast(t('mpMoved'), 3500);
+    if (sp.rejoin && d > REJOIN_SNAP_M) ui.toast(t('mpMoved'), 3500);
   }
 
   function onSnap(b) {
