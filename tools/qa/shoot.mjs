@@ -66,11 +66,12 @@ if (RESUME) console.error(`[shoot] resume: ${ALL_VIEWS.length - TODO.length}/${A
 
 async function session(VIEWS, ci) {
   let releaseGpu = () => {};
-  if (USE_GPU) { const { acquireGpu } = await import('./gpulock.mjs'); releaseGpu = await acquireGpu('shoot ' + OUT + (chunks.length > 1 ? ` #${ci + 1}/${chunks.length}` : '')); }
+  let GPU_ARGS = [];   // HPW_GPU=dgpu → RTX 4060, mặc định Radeon 890M (gpulock.mjs: mỗi GPU một khoá)
+  if (USE_GPU) { const g = await import('./gpulock.mjs'); releaseGpu = await g.acquireGpu('shoot ' + OUT + (chunks.length > 1 ? ` #${ci + 1}/${chunks.length}` : '')); GPU_ARGS = g.gpuChromeArgs(); }
   const br = await chromium.launch({
     executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     headless: true,
-    args: [...(USE_GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+    args: [...(USE_GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...GPU_ARGS] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
       '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...EXTRA_ARGS],
   });
   try {
