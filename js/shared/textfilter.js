@@ -169,7 +169,15 @@ function tokenize(display) {
     i += n;
   }
   flush();
+  // TF-LEET-EDGE: in a token that has letters, a run of digits / leet symbols BEFORE the first letter or AFTER the last
+  // one is a word EDGE. Today such a run was turned into letters ("địt!" → "địti", "chó1" → "chói"), which changed the
+  // token key and let one punctuation mark hide a banned word. Two readings are kept:
+  //   main — edge runs are separators: 'địt!', 'chó1', 'Lồn1' → 'địt', 'chó', 'lồn' (not marked evasive: 'đi!' stays 'đi')
+  //   alt  — edge runs become letters as before ('5ex' → 'sex', '$ex', 'đi7' → 'đit'), except '!' / '¡' which are
+  //          sentence punctuation at a word edge. alt is only built when it differs from the main reading.
   const toks = [];
+  const altToks = [];
+  let altAny = false;
   for (const r of raw) {
     const u = r.units;
     // trim leading / trailing non-letters that are not leet (punctuation around a word)
@@ -179,46 +187,58 @@ function tokenize(display) {
     while (b > a && !isWordish(u[b - 1], b - 1)) b--;
     if (a >= b) continue;
     const hasLetter = u.slice(a, b).some((x) => x.cls === 'L');
-    let acc = '', evasive = false, conf = false, star = false;
-    for (let k = a; k < b; k++) {
-      const x = u[k];
-      if (x.conf) conf = true;
-      if (x.cls === 'L') acc += x.s;
-      else if (x.cls === 'D') {
-        if (hasLetter && LEET[x.s] !== undefined) { acc += LEET[x.s]; evasive = true; } else acc += x.s;
-      } else if (x.cls === 'S') {
-        if (hasLetter) { acc += LEET[x.s]; evasive = true; }
-      } else if (x.cls === 'P') {
-        if (x.s === '*' && hasLetter) { acc += '*'; star = true; evasive = true; } else if (hasLetter) evasive = true;
-      }
-    }
-    if (!acc) continue;
     const start = u[a].at, end = u[b - 1].at + u[b - 1].len;
-    const word = hasLetter;
-    acc = acc.normalize('NFC');
-    toks.push({ acc, start, end, evasive: evasive || conf, conf, star, word, letters: [...acc.replace(/\*/g, '')].length });
+    if (!hasLetter) {
+      const m = accumulate(u, a, b, false, false);
+      if (!m.acc) continue;
+      const acc = m.acc.normalize('NFC');
+      const t = { acc, start, end, evasive: m.evasive || m.conf, conf: m.conf, star: m.star, word: false, letters: [...acc.replace(/\*/g, '')].length };
+      toks.push(t); altToks.push(t);
+      continue;
+    }
+    let firstL = a, lastL = b - 1;
+    while (u[firstL].cls !== 'L') firstL++;
+    while (u[lastL].cls !== 'L') lastL--;
+    const core = accumulate(u, firstL, lastL + 1, true, false);
+    const acc = core.acc.normalize('NFC');
+    const t = { acc, start: u[firstL].at, end: u[lastL].at + u[lastL].len, evasive: core.evasive || core.conf, conf: core.conf, star: core.star, word: true, letters: [...acc.replace(/\*/g, '')].length };
+    toks.push(t);
+    if (firstL > a || lastL + 1 < b) {
+      const lead = accumulate(u, a, firstL, true, true);
+      const trail = accumulate(u, lastL + 1, b, true, true);
+      const alt = { acc: (lead.acc + core.acc + trail.acc).normalize('NFC'), start, end,
+        evasive: lead.evasive || core.evasive || trail.evasive || lead.conf || core.conf || trail.conf,
+        conf: lead.conf || core.conf || trail.conf, star: lead.star || core.star || trail.star, word: true };
+      alt.letters = [...alt.acc.replace(/\*/g, '')].length;
+      if (alt.acc !== acc) { altAny = true; alt.edge = true; altToks.push(alt); } else altToks.push(t);
+    } else altToks.push(t);
   }
   // join runs of single-letter tokens ("đ m", "c ặ c", "d i t m e"). The unjoined stream is kept too (out.split):
   // patterns that spell a one-letter pronoun ("nhà e ở đâu", "m ở quận nào") are matched against it as well
   // (fixer round 1, SO-6c: "e ở" used to be joined into one token "eở" and never matched).
-  const out = [];
-  let joinedAny = false;
-  for (let i = 0; i < toks.length;) {
-    if (toks[i].word && toks[i].letters === 1 && !toks[i].star) {
-      let j = i;
-      while (j + 1 < toks.length && toks[j + 1].word && toks[j + 1].letters === 1 && !toks[j + 1].star) j++;
-      if (j > i) {
-        let acc = '';
-        for (let k = i; k <= j; k++) acc += toks[k].acc;
-        out.push({ acc: acc.normalize('NFC'), start: toks[i].start, end: toks[j].end, evasive: true, conf: toks.slice(i, j + 1).some((t) => t.conf), star: false, word: true, joined: true });
-        joinedAny = true;
-        i = j + 1;
-        continue;
+  const joined = (list) => {
+    const arr = [];
+    let joinedAny = false;
+    for (let i = 0; i < list.length;) {
+      if (list[i].word && list[i].letters === 1 && !list[i].star) {
+        let j = i;
+        while (j + 1 < list.length && list[j + 1].word && list[j + 1].letters === 1 && !list[j + 1].star) j++;
+        if (j > i) {
+          let acc = '';
+          for (let k = i; k <= j; k++) acc += list[k].acc;
+          arr.push({ acc: acc.normalize('NFC'), start: list[i].start, end: list[j].end, evasive: true, conf: list.slice(i, j + 1).some((t) => t.conf), star: false, word: true, joined: true, edge: list.slice(i, j + 1).some((t) => t.edge) });
+          joinedAny = true;
+          i = j + 1;
+          continue;
+        }
       }
+      arr.push(list[i]);
+      i++;
     }
-    out.push(toks[i]);
-    i++;
-  }
+    return { arr, joinedAny };
+  };
+  const main = joined(toks);
+  const out = main.arr;
   const fin = (arr) => {
     for (const t of arr) {
       if (t.base !== undefined) continue;
@@ -231,8 +251,30 @@ function tokenize(display) {
     return arr;
   };
   fin(out);
-  out.split = joinedAny ? fin(toks.map((t) => ({ ...t }))) : null;
+  out.split = main.joinedAny ? fin(toks.map((t) => ({ ...t }))) : null;
+  if (altAny) {
+    const alt = joined(altToks);
+    out.alt = fin(alt.arr);
+  }
   return out;
+}
+// acc of units [from, to). skipBang drops '!' / '¡' (sentence punctuation when they sit at a word edge).
+function accumulate(u, from, to, hasLetter, skipBang) {
+  let acc = '', evasive = false, conf = false, star = false;
+  for (let k = from; k < to; k++) {
+    const x = u[k];
+    if (x.conf) conf = true;
+    if (x.cls === 'L') acc += x.s;
+    else if (x.cls === 'D') {
+      if (hasLetter && LEET[x.s] !== undefined) { acc += LEET[x.s]; evasive = true; } else acc += x.s;
+    } else if (x.cls === 'S') {
+      if (skipBang && (x.s === '!' || x.s === '¡')) continue;
+      if (hasLetter) { acc += LEET[x.s]; evasive = true; }
+    } else if (x.cls === 'P') {
+      if (x.s === '*' && hasLetter) { acc += '*'; star = true; evasive = true; } else if (hasLetter) evasive = true;
+    }
+  }
+  return { acc, evasive, conf, star };
 }
 function hasLetterNear(u, k) {
   return (k > 0 && (u[k - 1].cls === 'L' || u[k - 1].cls === 'D')) || (k + 1 < u.length && (u[k + 1].cls === 'L' || u[k + 1].cls === 'D'));
@@ -657,9 +699,14 @@ export function analyzeChat(text, opts = {}) {
   const flat = flatForUrl(display);
   if (URL_RES.some((re) => re.test(flat)) || EMAIL_RE.test(flat)) add('url', 'block', 'url');
   if (detectPhone(display)) add('phone', 'block', 'phone');
-  if (detectHandle(toks, flat, display)) add('handle', 'block', 'handle');
+  if (detectHandle(toks, flat, display) || (toks.alt && detectHandle(toks.alt, flat, display))) add('handle', 'block', 'handle');
   for (const h of findHits(toks, ctx)) add(h.p.reason, h.p.action, h.p.term, h.i, h.j);
   if (toks.split) for (const h of findHits(toks.split, ctx)) hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.split });
+  // alt hits on tokens that kept their main reading repeat a main hit — keep only matches that touch an edge-stripped token
+  if (toks.alt) for (const h of findHits(toks.alt, ctx)) {
+    if (!toks.alt.slice(h.i, h.j).some((tk) => tk.edge)) continue;
+    hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.alt });
+  }
   if (toks.some((tk) => tk.conf && tk.word)) reasons.push('mixed_script');
 
   let action = 'pass', flag = false, support = false;

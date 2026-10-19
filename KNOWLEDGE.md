@@ -621,6 +621,12 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-19 (G1 bộ lọc chat dùng chung — `js/shared/textfilter.js`; Opus điều phối, DeepSeek-Flash sửa qua `ds_bestof --diverse`):**
+  - TF-LEET-EDGE (mức 4): ký tự leet/chữ số ở MÉP từ (`địt!`, `Lồn1`, `tự tử!`) từng bị đổi thành chữ cái nên khoá từ lệch và lọt lọc.
+    Nay tokenizer giữ HAI cách đọc: chính = mép là dấu phân cách (không đánh dấu lách, nên `đi!` không còn bị bắt nhầm là `đĩ`);
+    phụ `toks.alt` = mép thành chữ như cũ (trừ `!`/`¡`) để vẫn bắt `5ex`, `$ex`, `đi7`. Hit của luồng phụ chỉ tính khi chạm token có mép;
+    `detectHandle` chạy cả luồng phụ (token chính đã bị cắt mép nên mất chữ số của id kiểu `abc123`). Test: `server/test/safety_filter_edge.test.js` + corpus.
+
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).
   - Công cụ mới: `tools/ai/ds_lib.mjs`, `ds_fanout.mjs`, `ds_panel.mjs`, `ds_bestof.mjs` (+ `ds_cc --no-lessons`). Test offline `tests/ai/`: 30/30, có ds_cc giả.
