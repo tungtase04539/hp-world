@@ -630,6 +630,8 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     gì) khi `.env` đã có bí mật khác mà thiếu `DB_PASSWORD`; `.env` không có bí mật nào (chép `.env.example`) vẫn coi như lần
     đầu; thoát hiểm `HPWORLD_ALLOW_DB_PASSWORD_REGENERATE=1` (chỉ cho DB mới, phải xoá volume cũ). Tiêu đề `.env` sinh ra +
     dòng chú thích ngay trên `DB_PASSWORD` + `.env.example` + VAN_HANH §1 đều ghi ngoại lệ. Test `server/test/ops_env_db_password.test.js`.
+  - DOC-TAG-PRIORITY-DEAD-INPUTS: ưu tiên bảng tên "bạn ×0,25" (`ra.setFriends` — 0 nơi gọi) và "huy hiệu 1 ×0,5" (máy chủ luôn
+    `badge = 0`) là móc CHƯA NỐI (GĐ3: danh sách bạn, huy hiệu chủ/điều hành); SERVER.md §9.6/§9.9 ghi rõ, mã giữ nguyên.
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).

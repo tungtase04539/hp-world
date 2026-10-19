@@ -1310,7 +1310,7 @@ const snapClock = createSnapClock();                                      // 1 c
 //           KEYFRAME: (tuỳ chọn) ra.keep(netIdsTrongKeyframe) — bỏ người không còn trong AOI; ENTER lại cùng netId giữ quỹ đạo
 // NAMES:    ra.names(msg.names)                                          // [{netId, name, badge}] — tên giữ qua leave/enter
 // mỗi khung (main.js trước traffic.update): ra.frame(dt, clock.serverNow(), camera.position)
-// minimap (main.js drawMinimap 10 Hz): drawMinimap(px, pz, yaw, ra.markers())   // [] ở GĐ1 (người lạ ẩn); ra.setFriends(ids)
+// minimap (main.js drawMinimap 10 Hz): drawMinimap(px, pz, yaw, ra.markers())   // [] ở GĐ1 (người lạ ẩn); ra.setFriends(ids) (chưa nối — GĐ3: danh sách bạn)
 // thoát online / về chế độ Khám phá: ra.dispose()  (hoặc ra.setEnabled(false) khi rớt mạng tạm)
 ```
 
@@ -1332,7 +1332,8 @@ const snapClock = createSnapClock();                                      // 1 c
   `y` = `world.surfaceY(x, z, yBảnGhi)` (mặt cầu theo tầng) + `ROAD_TOP`.
 - **Ngoại hình 8 byte** (ENTER): b0 hạt giống màu · b1 mũ (0-4 không, 5 nón lá, 6-7 mũ lưỡi trai) / tóc dài / khẩu trang / túi ·
   b2 áo · b3 sơn xe · b5 chiều cao 0,94–1,06 · b6 quần short / áo dài tay · b7 phiên bản. Byte ngẫu nhiên (máy chủ tự sinh) luôn
-  ra người hợp lý. `huy hiệu` (NAMES badge) 1 = viền + chữ vàng.
+  ra người hợp lý. `huy hiệu` (NAMES badge) 1 = viền + chữ vàng — **chưa nối** (GĐ3: huy hiệu chủ/điều hành); máy chủ chỉ gửi
+  `badge = 0`.
 - **Bảng tên**: atlas canvas 1024² (ô 256×64, LRU 60 ô, ≤ 8 ô vẽ mới/khung, tải lại texture ≤ 10 lần/s), chuỗi NFC, font hệ thống
   có dấu tiếng Việt, co chữ cho vừa ô; 24 người gần nhất trong 25 m, cỡ 0,26 + 0,011·d m, mờ dần 17→25 m (4 mức vẽ sẵn).
 
@@ -1525,6 +1526,8 @@ máy chủ, `main.js`, `net.js`.
 
 **Cách làm.** `remote_avatars` đưa MỌI người có tên trong 25 m (≥ 2,5 m) vào `tags.tagA()` theo THỨ TỰ ƯU TIÊN = khoảng cách
 × 0,7 nếu bảng đang hiện × 0,25 nếu là bạn (`setFriends`) / × 0,5 nếu huy hiệu 1 (sắp xếp chèn trên mảng tái dùng).
+Hai mức ưu tiên bạn/huy hiệu **chưa nối** (GĐ3: danh sách bạn, huy hiệu chủ/điều hành): `setFriends` chưa có nơi gọi và máy chủ
+luôn gửi `badge = 0`, nên hiện chỉ mức "bảng đang hiện" là có tác dụng.
 `nametags` chiếu từng bảng ra hình chữ nhật màn hình (đơn vị nửa-chiều-cao NDC, từ R/UP/F của camera — không cần cỡ canvas)
 và xếp chỗ THAM LAM: chỗ gốc trên đầu trống → giữ; bị chiếm → thử 1 NẤC XẾP CHỒNG (nâng đúng 1 bảng); vẫn không → ẩn; ≤ 24
 chỗ. Chống nháy: (1) trễ không gian — bảng đang hiện thử va chạm với hình thu 85 % (chấp nhận chồng ≤ ~7 % bề rộng), bảng đang
