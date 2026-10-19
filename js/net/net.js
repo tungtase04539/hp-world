@@ -63,6 +63,7 @@ function build(deps) {
   let netId = -1, dayEpoch = NaN, dayLength = 1440, clockOff = NaN;
   let corrEpoch = 0, seq = 0;
   let pendingSpawn = null;     // {x, z, yaw, rejoin}
+  let placing = false;         // máy chủ đang ĐẶT người chơi (applySpawn → G.place): chặn STATE sự kiện của lên/xuống xe
   let everLive = false, lostShown = false, joinBusy = false, joinTimer = 0, joinBackoff = 2000, noRejoin = false;
   // Đường link TẠM (*.trycloudflare.com) không bao giờ quay lại sau khi chủ máy chủ bật lại tunnel (VAN_HANH §16.5): mất
   // > 30 s thì nói thật "có thể đã đổi link" thay vì "đang nối lại…" mãi (vòng sửa 1 MP-2b). Vẫn tự thử nối lại như cũ.
@@ -519,7 +520,12 @@ function build(deps) {
     const p = G.pState.mounted ? G.pState.mounted.pos : G.pState.pos;
     const d = Math.hypot(p.x - sp.x, p.z - sp.z);
     if (sp.rejoin && d <= REJOIN_SNAP_M) return;     // vào lại gần chỗ cũ → giữ nguyên (không giật)
-    G.place(sp.x, sp.z, sp.yaw);
+    // NET-REJOIN-MOUNTED-FALSE-TELEPORT: G.place = main.js placePlayer có thể xuống xe (forceDismount → net.onDismount).
+    // STATE "gửi ngay" của onDismount lúc đó còn mang vị trí NGƯỜI LÁI CŨ: phiên máy chủ mới neo ở spawn → TELEPORT
+    // (cờ cứng → CORRECT ngay) hoặc SPEED. Chặn STATE sự kiện trong lúc đặt; STATE thường của preFrame sau đó đi từ
+    // đúng vị trí spawn. try/finally: G.place ném lỗi cũng không được kẹt cờ.
+    placing = true;
+    try { G.place(sp.x, sp.z, sp.yaw); } finally { placing = false; }
     resetVel();
     if (sp.rejoin) ui.toast(t('mpMoved'), 3500);
   }
@@ -646,6 +652,9 @@ function build(deps) {
     const now = performance.now();
     const ps = G.pState, p = ps.mounted ? ps.mounted.pos : ps.pos;
     vx = 0; vz = 0;
+    // Đang được máy chủ đặt lại (applySpawn): vị trí trong biến cố này là chỗ CŨ → không gửi event STATE.
+    // Vẫn cập nhật mốc ước lượng vận tốc; applySpawn gọi resetVel() ngay sau đó.
+    if (placing) { lx = p.x; lz = p.z; lastT = now; return; }
     if (now - lastSentAt >= MOUNT_STATE_GAP_MS) sendState(now);
     else nextStateAt = lastSentAt + MOUNT_STATE_GAP_MS;
     lx = p.x; lz = p.z; lastT = now;
