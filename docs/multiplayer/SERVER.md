@@ -1427,12 +1427,15 @@ draw call trung vị 24 góc 374 → 374, tam giác 3,49 M → 3,49 M; fps trung
 = nhiễu; 0 lỗi JS. `mp2_nonet` full + lite: 0 WebSocket, 0 request API.
 
 **Việc còn mở (sau tích hợp):**
-- Chặn chỉ ẩn CHAT; hình + bảng tên người bị chặn vẫn hiện (máy chủ vẫn gửi trong snapshot). Nên ẩn phía client (`ra.hide(netId)`)
-  hoặc máy chủ lọc — quyết định sản phẩm (chống bám theo quấy rối).
+- ~~Chặn chỉ ẩn CHAT; hình + bảng tên người bị chặn vẫn hiện (máy chủ vẫn gửi trong snapshot). Nên ẩn phía client (`ra.hide(netId)`)
+  hoặc máy chủ lọc — quyết định sản phẩm (chống bám theo quấy rối).~~ → ĐÃ SỬA SAFE-3: ẩn hình + vòng sáng + bảng tên + chấm minimap phía
+  client (`ra.hide(netId)`; `net.js` `onBlock` và ENTER lại trong snapshot). Máy chủ vẫn gửi snapshot — quyết định sản phẩm: ẩn phía client.
 - ~~Đám đông dày (96 người trong bán kính 13 m) → bảng tên chồng nhau trên màn hình~~ → ĐÃ SỬA §9.9 (gỡ chồng trên màn hình).
 - Bot S4 nhận 11–13 CORRECT lý do 1 (SPEED) mỗi lượt khi chạy xe máy tới (C1 đã báo) — phía bot/move.js, trình duyệt không bị
   (trình duyệt chỉ nhận đúng 1 CORRECT: lý do 5 TELEPORT của bước cố ý).
-- Chưa đo trên điện thoại thật / qua tunnel `wss://` thật.
+- ~~Chưa đo trên điện thoại thật / qua tunnel `wss://` thật.~~ → ĐÃ ĐO MỘT PHẦN: tunnel `wss://` THẬT (Cloudflare quick tunnel) + 30 bot
+  + 1 Chrome + 2 điện thoại GIẢ LẬP (dọc 375×812, ngang 812×375): RTT p50 60–62 / p95 66–71 ms, máy tính 20/20, điện thoại 14/15
+  (KNOWLEDGE.md §8c; VAN_HANH §16). Còn mở: đo trên **điện thoại THẬT** (chưa làm).
 
 ### 9.7 Fixer vòng 1 sau phản biện (15/10/2026) — sửa tận gốc + số đo lại
 

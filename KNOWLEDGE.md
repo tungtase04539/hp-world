@@ -621,6 +621,11 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-19 (G7 vận hành / tài liệu — Opus điều phối, DeepSeek-V4.1-Flash sửa, `ds_bestof --k 1` + kiểm thử chấp nhận Opus viết mù):**
+  - DOC-SERVER-MD-STALE-OPEN-ITEMS: SERVER.md §9.6 "Việc còn mở" — mục "chặn chỉ ẩn CHAT" gạch bỏ → ĐÃ SỬA SAFE-3 (`ra.hide`,
+    ẩn lại khi ENTER); mục tunnel → ĐÃ ĐO MỘT PHẦN (quick tunnel `wss://` + 30 bot + Chrome + 2 điện thoại giả lập, §8c / VAN_HANH
+    §16); còn mở: điện thoại THẬT.
+
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).
   - Công cụ mới: `tools/ai/ds_lib.mjs`, `ds_fanout.mjs`, `ds_panel.mjs`, `ds_bestof.mjs` (+ `ds_cc --no-lessons`). Test offline `tests/ai/`: 30/30, có ds_cc giả.
