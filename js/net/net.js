@@ -342,6 +342,7 @@ function build(deps) {
     if (mode !== 'online') return;
     if (r.ok && r.ticket) {
       queueInfo = null;
+      if (!started) setErr('');    // vào được: xoá lời báo cũ (hàng chờ / lỗi) còn trên màn tiêu đề
       if (conn !== 'lost') conn = 'connecting';
       wpost({ t: 'connect', url: cfg.ws, ticket: r.ticket, tier });
       renderPill();
@@ -350,7 +351,10 @@ function build(deps) {
     if (r.ok && r.queue) {
       queueInfo = r.queue;
       conn = 'queue';
-      if (!lostShown) ui.toast(tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30, t, tf) }), 6000);
+      const qtxt = tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30, t, tf) });
+      if (!lostShown) ui.toast(qtxt, 6000);
+      // chưa onStart: màn tiêu đề (z-index 50) che toast (30) và CHƯA có chat → hiện luôn trên ô lỗi của tiêu đề
+      if (!started) setErr(qtxt);
       retryJoin(Math.max(2, Math.min(30, r.queue.retryAfterS || 5)) * 1000);
       renderPill();
       return;
@@ -360,7 +364,15 @@ function build(deps) {
     log('join lỗi', code, r.status || '');
     if (code === 'proto_mismatch') { conn = 'closed'; noRejoin = true; showReload(); }
     else if (code === 'banned' || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused' || code === 'origin_not_allowed') {
-      conn = 'closed'; noRejoin = true; ui.toast(errText(r), 8000); if (chat) chat.system(errText(r), 'error');
+      conn = 'closed'; noRejoin = true;
+      const txt = errText(r);
+      ui.toast(txt, 8000); if (chat) chat.system(txt, 'error');
+      // chưa onStart: màn tiêu đề che toast + chat chưa tồn tại → người chơi không thấy lý do, tưởng chơi một mình.
+      if (!started) {
+        setErr(txt);
+        // mất phiên / vé bị dùng lại → mở sẵn ô nhập mã khôi phục (như earlyRefresh)
+        if (code === 'refresh_reused' || code === 'unauthorized' || code === 'no_account') $('mpRecBox').classList.remove('hidden');
+      }
     } else {
       if (!started && conn !== 'lost') setErr(errText(r));
       enterExplore();
