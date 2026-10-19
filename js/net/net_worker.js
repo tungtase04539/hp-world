@@ -25,6 +25,14 @@ const W = new Writer(2048);
 const eNow = () => performance.timeOrigin + performance.now();
 const post = (m, tr) => { try { tr ? self.postMessage(m, tr) : self.postMessage(m); } catch (e) { /* luồng chính đóng */ } };
 
+// NET-NO-PONG-WATCHDOG: trên điện thoại đường mạng hay chết kiểu half-open (Wi-Fi/4G rớt KHÔNG có FIN/RST) — socket không
+// đóng, PING/STATE rơi vào khoảng không và không bao giờ có onLost → không RESUME, HUD vẫn báo online, người khác đứng im.
+// Ghi giờ khung ĐẾN gần nhất (mọi opcode); vòng PING (~1 Hz khi live) thấy im lặng quá RX_TIMEOUT_MS thì đóng socket bằng
+// mã CỤC BỘ rồi chạy onLost y như close thật. Snapshot tới vài lần/giây nên 5 s là chắc chắn chết, mà vẫn thừa thời gian cho
+// khoảng lặng WELCOME → KEYFRAME đầu sau RESUME.
+const RX_TIMEOUT_MS = 5000;
+const RX_TIMEOUT_CODE = 4000;   // mã đóng cục bộ (máy chủ không gửi mã này): onLost → scheduleReconnect → RESUME
+
 // ---------------------------------------------------------------------------------------------------------------------
 let url = '', tier = 0;
 let ws = null;
@@ -37,6 +45,7 @@ let backoffMs = 1000;
 let serverBackoffMs = 0;       // SYSTEM BACKOFF arg
 let reconnectTimer = 0;
 let helloAt = 0, liveAt = 0;
+let lastRx = 0;                // eNow() của khung VÀO gần nhất (mọi opcode) — watchdog nhận tin, 0 = chưa nhận
 let readyWanted = false, readySent = false;
 let netId = -1, tickMs = 50;
 const clock = new ClockSync();
@@ -74,7 +83,7 @@ function open(ticket) {
   sock.onopen = () => {
     if (ws !== sock) return;
     phase = 'hello';
-    helloAt = eNow();
+    helloAt = lastRx = eNow();     // mốc đầu của watchdog: từ đây WELCOME phải tới trong RX_TIMEOUT_MS sau khi live
     send(encodeHello(W, { proto: PROTO_VERSION, worldVersion: 0, tier, ticket: useResume ? '' : ticket, resumeToken: useResume ? resumeToken : null }));
   };
   sock.onmessage = (ev) => { if (ws === sock) onMessage(ev.data); };
@@ -126,12 +135,25 @@ function scheduleReconnect(code) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Watchdog nhận tin: đường half-open không đóng socket → không onLost. Đóng cục bộ rồi đi đúng đường onLost/RESUME.
+function rxTimeout() {
+  const sock = ws;
+  ws = null;
+  try {
+    if (sock) { sock.onopen = sock.onclose = sock.onerror = sock.onmessage = null; sock.close(RX_TIMEOUT_CODE, 'rx timeout'); }
+  } catch (e) { }
+  onLost(RX_TIMEOUT_CODE);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // PING + đồng bộ đồng hồ (2 Hz trong 10 s đầu, rồi 1 Hz)
 function startPings() {
   stopPings();
   const loop = () => {
     if (phase !== 'live') return;
     const now = eNow();
+    // NET-NO-PONG-WATCHDOG: quá RX_TIMEOUT_MS không nhận khung nào → đường đã chết, dù socket còn 'open'.
+    if (now - lastRx > RX_TIMEOUT_MS) { rxTimeout(); return; }
     const ct = Math.floor(performance.now()) >>> 0;
     pings.set(ct, now);
     if (pings.size > 16) pings.delete(pings.keys().next().value);
@@ -153,6 +175,7 @@ function postClock(rtt) {
 // ---------------------------------------------------------------------------------------------------------------------
 // giải mã
 function onMessage(data) {
+  lastRx = eNow();                    // mọi khung vào (SNAPSHOT, PONG, SYSTEM RESUMED…) = đường mạng còn sống
   if (!(data instanceof ArrayBuffer)) return;
   st.rx += data.byteLength;
   const m = decodeS2C(new Uint8Array(data), pool);
@@ -186,6 +209,7 @@ function onMessage(data) {
 
 function onWelcome(m) {
   const now = eNow();
+  lastRx = now;                     // WELCOME (kể cả RESUMED) mở lại cửa sổ watchdog; snapshot/keyframe đầu tới ngay sau
   if (helloAt) clock.addSample(helloAt, m.serverTime, now);   // mẫu đồng hồ đầu (RTT gồm cả thời gian xử lý HELLO)
   const wasResume = resuming;
   resuming = false;
