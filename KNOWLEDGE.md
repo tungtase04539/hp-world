@@ -474,6 +474,18 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 - Endpoint tunnel chịu tải kém với payload ảnh lớn: nén game PNG→JPEG 640px q68 trước khi gửi;
   lỗi trả về cả trang HTML (không phải JSON) → parse phải bọc try/catch + retry.
 
+### Giám khảo DeepSeek-V4.1-Flash vision (pano_full, hiệu chuẩn 19/10/2026)
+- `tools/ai/ds_pano_compare.mjs` (đề `tools/ai/pano_compare_prompt.md`, ảnh qua `ds_min.chat` dạng phần `image_url` data: —
+  lá chắn chỉ quét phần chữ). Đầu vào = ảnh ghép `tools/qa/pano_pair.py`; công cụ tách REAL/GAME + phóng ×1,75 vì API cắt
+  ~1.000 token ảnh MỖI ảnh (ảnh ghép 1928×498 chỉ ~575 token cho cả cặp). Chạy tiếp được, trần 48 song song, CSV tổng hợp.
+- Đo trên 20 pano × 4 hướng × OLD/NEW so với Opus (TB 2 người chấm): theo pano r = 0,77, Spearman 0,71, MAE 0,36 điểm sau
+  ánh xạ `opus10 ≈ 0,093·matchPct + 0,23` (≈ %/10; chỉ trong khoảng 38–62 %); 6 pano giữ riêng r 0,63. Lặp lại SD 3,5 %/view.
+  Danh sách lỗi ~95 % đúng (Opus xem 10 cặp). Chiều OLD→NEW đúng 7/8 pano Opus thấy khác ≥ 0,25.
+- **Dùng cho:** xếp hạng / lọc view tệ, danh sách lỗi + hệ cần sửa. **Không dùng cho:** chênh nhỏ (< ~0,5 điểm Opus) giữa hai
+  bản trên MỘT pano, hay ngưỡng tuyệt đối "≥ 80 %" (chưa có mẫu ≥ 62 %) — kiểm bằng mắt / Opus.
+- BẪY: chữ tên phố Google vẽ đè lên mặt đường ("P. Tam Bạc") bị model coi là sơn đường (42 lỗi giả/160 view ở đề v1) — đề v3
+  ghi luật "đường không có chữ sơn" → 1/160. Không bật suy luận: 33/160 view trả danh sách lỗi rỗng (v1) và nhiễu 4,9 %/view.
+
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
 - v3 (sau 7 fix): trên nhóm so sánh được +0.4~0.5 điểm (+23%); pano khu Ga +0.6.
@@ -633,7 +645,8 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 - **Docker Desktop sập lúc mở (lỗi lặp lại trên máy chủ dự án, 09–10/2026):** log `%LOCALAPPDATA%\Docker\log\host\com.docker.backend.exe.log` có
   `backend crashed … initializing Inference manager / Secrets Engine: listening on unix://…\dockerInference | engine.sock: remove …: The file
   cannot be accessed by the system` — tệp socket AF_UNIX cũ kẹt, không xoá được (kể cả khi tắt EnableDockerAI). Sửa: tắt hết tiến trình Docker,
-  ĐỔI TÊN `%LOCALAPPDATA%\Dockerun` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở lại → máy chủ Docker lên sau ~10 s.
+  ĐỔI TÊN `%LOCALAPPDATA%\Docker
+un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở lại → máy chủ Docker lên sau ~10 s.
   Công cụ cho chủ dự án: `server/ops/sua-docker.cmd` (VAN_HANH §15). Đừng đổi cài đặt Docker để "sửa" — không có tác dụng.
 
 ## 9. Deploy

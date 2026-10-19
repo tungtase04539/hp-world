@@ -42,6 +42,33 @@ export function guardText(text, where = '') {
   return text;
 }
 
+// ---- ảnh (vision) ----
+// Nội dung tin có thể là chuỗi HOẶC mảng phần kiểu OpenAI: {type:'text', text} | {type:'image_url', image_url:{url:'data:image/jpeg;base64,…'}}.
+// Lá chắn CHỈ quét phần chữ (base64 của ảnh không phải văn bản; quét nó vừa tốn vừa có thể báo nhầm). Ảnh chỉ nhận data: URL
+// jpeg/png/webp (không cho URL http — tránh DeepSeek tự tải thứ ta không thấy). Nội dung ẢNH là trách nhiệm người gọi: chỉ gửi
+// ảnh chụp game / ảnh Street View công khai, KHÔNG gửi ảnh chụp màn hình có bí mật hay dữ liệu người chơi.
+const IMG_MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+export function imagePart(file) {
+  const g = guardPath(file); if (g) throw new Error(`lá chắn: ${g}`);
+  const mime = IMG_MIME[path.extname(file).toLowerCase()];
+  if (!mime) throw new Error(`imagePart: chỉ nhận .jpg/.png/.webp, nhận ${file}`);
+  return { type: 'image_url', image_url: { url: `data:${mime};base64,${fs.readFileSync(file).toString('base64')}` } };
+}
+export function messageText(m) {
+  if (typeof m.content === 'string') return m.content;
+  if (!Array.isArray(m.content)) return JSON.stringify(m.content ?? '');
+  const out = [];
+  for (const part of m.content) {
+    if (typeof part === 'string') out.push(part);
+    else if (part?.type === 'text') out.push(String(part.text ?? ''));
+    else if (part?.type === 'image_url') {
+      const url = String(part.image_url?.url ?? '');
+      if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url)) throw new Error('lá chắn: phần ảnh phải là data:image/(jpeg|png|webp);base64 — không nhận URL ngoài');
+    } else out.push(JSON.stringify(part));   // phần lạ: quét như văn bản
+  }
+  return out.join('\n');
+}
+
 function peak(d = new Date()) {   // cao điểm: 01–04 và 06–10 UTC, thứ Hai–Sáu
   const h = d.getUTCHours(), wd = d.getUTCDay();
   return wd >= 1 && wd <= 5 && ((h >= 1 && h < 4) || (h >= 6 && h < 10));
@@ -56,7 +83,7 @@ function cost(model, u) {
 // CHỈ deepseek-flash (DeepSeek-V4.1-Flash; chủ dự án chốt 19/10). Mô hình khác → ném lỗi, trừ khi chủ dự án đặt HPW_OWNER_ALLOW_PRO=1.
 export async function chat({ messages, model = 'deepseek-flash', json = false, maxTokens = 96000, thinking = true, tag = '' }) {
   if (model !== 'deepseek-flash' && process.env.HPW_OWNER_ALLOW_PRO !== '1') throw new Error(`ds_min: chỉ dùng deepseek-flash (DeepSeek-V4.1-Flash); nhận "${model}" — chủ dự án cấm bản khác`);
-  for (const m of messages) guardText(typeof m.content === 'string' ? m.content : JSON.stringify(m.content), `tin ${m.role} ${tag}`);
+  for (const m of messages) guardText(messageText(m), `tin ${m.role} ${tag}`);
   const body = { model, messages, stream: true, stream_options: { include_usage: true }, max_tokens: maxTokens };
   if (json) body.response_format = { type: 'json_object' };
   if (!thinking) body.thinking = { type: 'disabled' };
