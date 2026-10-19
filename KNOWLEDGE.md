@@ -651,6 +651,24 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
   - AUTH-REFRESH-TOKEN-GROWTH: `/v1/auth/refresh` thêm giới hạn theo TÀI KHOẢN `LIMITS.refreshAccount [1/30 s, 5]`, gọi SAU mọi nhánh từ chối (unknown/revoked/refresh_reused/refresh_race/expired/banned) và TRƯỚC giao dịch xoay → 429 không làm mất token, không che phát hiện dùng lại. `AUTH.REUSE_RETENTION_DAYS = 14`: job `refresh_purge` (`purgeRefreshTokens(db)`, giờ DB) xoá thêm hàng `revoked_at` quá 14 ngày (dùng lại token xoay < 14 ngày vẫn ra 401 `refresh_reused`; quá 14 ngày → 401 unauthorized). Migration `012_refresh_purge_idx.sql`: chỉ mục `rotated_from` (EXISTS kế nhiệm + FK `ON DELETE SET NULL` trước đây quét tuần tự → xoá hàng loạt bậc hai) + chỉ mục một phần `revoked_at`.
   - Test: `server/test/fix_auth_refresh_growth.test.js` (kiểm thử chấp nhận Opus viết mù; dời `Date.now` để mô phỏng 31 s; chạy job purge qua bọc `app.timers.every` của feature `api/auth`) + `_own` của DeepSeek.
   - PERSIST-FLUSH-LOSS: `session.js flush()` — ghi DB lỗi thì các hàng (giờ chơi, vị trí, hàng cuối của phiên đã kết thúc) vào hàng chờ `retry` (Map theo accountId, tối đa 10 000, gộp: cộng play, vị trí mới nhất thắng). Lần ghi KẾ TIẾP trong chuỗi `flushing` nhận `retry` NGAY LÚC GHI (không phải lúc dựng lô) → hàng của lô sau luôn mới hơn, vị trí cũ không đè vị trí mới; mỗi lô ≤ 1 hàng/tài khoản (Postgres từ chối `ON CONFLICT DO UPDATE` trùng khoá trong một câu). Log lỗi 1 lần/chuỗi lỗi + `persist flush recovered`. Sau `stopped` không ghi gì nữa. Test `fix_persist_flush_retry.test.js` (chấp nhận, db giả) + `_own`.
+- **2026-10-19 (G4 máy chủ di chuyển/gateway — Opus điều phối, DeepSeek-Flash sửa, PHOI_HOP §2):**
+  - GW-CORRECT-LOG-QUOTA-SHARED (1): nhật ký validator của gateway có HAI hạn mức riêng mỗi phiên — `s.corrLogN` (dòng info
+    `correct`, 40) và `s.violLogN` (dòng debug `violation`, 40). Trước đây 40 dòng `violation` ở LOG_LEVEL=debug ăn hết hạn
+    mức nên mọi dòng `correct` sau đó của phiên bị nuốt. Trường `n` của mỗi dòng là bộ đếm của LOẠI dòng đó.
+  - MOVE-BUSY-MOUNT-MODE-POINT (2): bấm E trên cyclo/thuyền DÙNG CHUNG người khác đang giữ — client lên xe lạc quan nên
+    STATE CYCLO/BOAT + ref gửi trong 1 RTT trước BUSY bị chấm MV.MODE (+1 mỗi cái), cú xuống xe cạnh xe thêm SPEED. Đo
+    trên dot3: 10 lần bấm/10 s → 19 CORRECT rồi BỊ KICK (nặng hơn finding). Sửa (gateway.js + validate.js VAL.BUSY_* +
+    move.js): STATE có ref do phiên KHÁC giữ, trong grace 1 s sau ACTION MOUNT→BUSY (hoặc claim hỏng đầu tiên, một lần),
+    bị BỎ trước Validator (không điểm, không ghi, không nhận), tối đa `BUSY_DROP_MAX`=6 mẫu/đợt; BUSY chỉ gia hạn grace sắp
+    hết và ≤ 1 lần/750 ms → kẻ giả xe bận vẫn bị chấm/kéo về. STATE đi bộ kế tiếp (≤ 2 s) được chấm như MỘT lần lên/xuống
+    xe: cờ mới `MCF.MOUNT_CHANGE` → `MOUNT_SLACK_M` + đánh dấu ring `mk` để cửa sổ 1 s/300 ms sau dừng ở đó; cửa sổ 4 s vẫn
+    đếm vào `MOUNT_SLACK_MAX` (farm BUSY nhảy 8 m/s vẫn bị kéo về). BẪY: chỉ cộng slack cho bước xuống xe là CHƯA đủ — cửa
+    sổ của các mẫu sau vẫn với qua cú nhảy → chuỗi SPEED. Test: `move_busy_mount_acc.test.js` (kiểm thử chấp nhận viết mù,
+    đồng hồ giả `app.nowMs`), `gw_busy_mount.test.js`, core_session cập nhật có chủ đích. Abuse 200 bot (9430/9431,
+    HPMP_TEST=1): mọi tiêu chí PASS, bot trung thực 0 CORRECT. ds_bestof --diverse: bản KHÔNG spec trượt (thả mẫu bận vô
+    hạn → kẻ giả không bao giờ bị chấm), bản CÓ spec đạt.
+  - Mẹo test: đồng hồ máy chủ giả trong test tích hợp = gán `s.app.nowMs = () => T` sau khi kết nối (gateway đọc
+    `app.nowMs()` mỗi lần); nhịp thật ≥ 45 ms/tin để không chạm token bucket STATE 25/s.
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).

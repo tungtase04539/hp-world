@@ -29,6 +29,21 @@ export const VAL = Object.freeze({
   PILLION_STALE_MAX_S: 2,   // … plus vmax × (age of both last accepted samples, ≤ 2 s): a stalled driver (TCP hiccup)
                             //   freezes on the server while the honest passenger keeps moving (NET-7)
   SPEED_STREAK_MAX: 3,      // points of the k-th consecutive speed violation = min(k, 3)
+  // MOVE-BUSY-MOUNT-MODE-POINT: an honest client mounts a shared vehicle optimistically (js/main.js sets pState.mounted
+  // before js/net/net.js sends ACTION MOUNT), so until the BUSY reply arrives (≤ 1 RTT) its STATEs carry CYCLO/BOAT +
+  // the ref another session holds. Those samples are DROPPED (never scored, never recorded, never accepted) for this
+  // long after the BUSY (or after the first failed claim when the ACTION was lost), and at most BUSY_DROP_MAX per
+  // episode (an honest 15 Hz client sends the immediate mount STATE + 1–2 cadence STATES; a spammer past the cap is
+  // scored exactly as before, so spoofing a busy vehicle still earns MODE points).
+  BUSY_GRACE_MS: 1000,
+  BUSY_DROP_MAX: 6,
+  // A BUSY may refresh a grace that is about to expire (an honest E press lands a little under 1/s), but a grace can
+  // start at most once per BUSY_START_MIN_MS: ACTION MOUNT spam (5/s bucket) still leaves most spoofed STATEs scored.
+  BUSY_RENEW_MS: 250,
+  BUSY_START_MIN_MS: 750,
+  // … the client then force-dismounts beside the vehicle (≤ 5 m from its last accepted walking position). The next
+  // on-foot STATE within this window is judged as the mount change it visually was (one per dropped-busy episode).
+  BUSY_MOUNT_GRANT_MS: 2000,
 });
 
 // result object reused per call (read immediately)
@@ -59,12 +74,15 @@ export class Validator {
     this.pointsT = now;
   }
   // A STATE whose corrEpoch matches the session's. vehicleOk: the server confirmed the mounted vehicle (or N/A).
-  onState(clientMs, x, z, mode, now, vehicleOk) {
+  // mountChange: a dropped busy-mount episode stands in for a mount/dismount (MOVE-BUSY-MOUNT-MODE-POINT) — the sample
+  // gets the same MOUNT_SLACK_M and window boundary a real WALK↔vehicle change gets.
+  onState(clientMs, x, z, mode, now, vehicleOk, mountChange = false) {
     const r = this.r;
     r.accepted = false; r.violation = 0; r.correct = 0; r.kick = false; r.hard = false;
     this.pending = false; this.resends = 0;
     this._decay(now);
-    const v = this.mc.check(clientMs, x, z, mode, now, (vehicleOk ? MCF.VEHICLE_OK : 0) | this.extraFlags);
+    const flags = (vehicleOk ? MCF.VEHICLE_OK : 0) | (mountChange ? MCF.MOUNT_CHANGE : 0) | this.extraFlags;
+    const v = this.mc.check(clientMs, x, z, mode, now, flags);
     if (v === MV.OK) { r.accepted = true; this.accepted++; this.speedStreak = 0; return r; }
     r.violation = v; r.hard = this.mc.hard;
     this.counts[v]++;

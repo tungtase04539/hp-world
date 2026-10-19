@@ -14,9 +14,9 @@
 import { Writer, decodeC2S, encodePong, encodeSystem, encodeWelcome, encodeWorld, encodeCorrect, encodeEvent, encodeChatS } from '../../../js/shared/codec.js';
 import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND } from '../../../js/shared/protocol.js';
 import { RATE, NET, CHAT, MODE, LAND_H, SFLAG } from '../../../js/shared/constants.js';
-import { vmaxOf, clampY } from '../../../js/shared/move.js';
+import { vmaxOf, clampY, isMountedMode } from '../../../js/shared/move.js';
 import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
-import { vehicleAllowed, MV_NAMES } from './validate.js';
+import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
 import { chooseSpawn } from './spawn.js';
 
@@ -255,8 +255,45 @@ export function register(app) {
       return;
     }
     const mode = m.mode;
-    const vOk = vehicleAllowed(V.vehicles, S.world, s, mode, m.vehicleRef, t);
-    const r = s.v.onState(m.clientMs, m.x, m.z, mode, t, vOk);
+    const ref = (m.vehicleRef || 0) & 0xffff;
+    // MOVE-BUSY-MOUNT-MODE-POINT: a shared vehicle ref held by ANOTHER session makes the claim fail. The honest client
+    // mounts optimistically (pState.mounted is set before ACTION MOUNT is sent), so its immediate mount STATE and the
+    // cadence STATES until the BUSY reply arrives all carry CYCLO/BOAT/shared MOTO + that ref. Drop them instead of
+    // scoring MV.MODE (+1 point each → CORRECT/kick after a few honest E presses): nothing is recorded, the entity and
+    // the window keep their last accepted pose, so the distance budget is still judged from there with real time.
+    // The grace is started by the ACTION MOUNT → BUSY reply (below) and lasts BUSY_GRACE_MS; the first failed claim in
+    // a STATE may start it too (an ACTION that never arrived), once. Repeated STATEs never extend it; a BUSY can refresh
+    // only a nearly-expired grace and at most once per BUSY_START_MIN_MS, so a client that keeps spoofing a busy ref
+    // (with or without ACTION MOUNT spam, up to the 5/s action bucket) is scored as before once the grace/cap runs out.
+    if (ref && mode !== MODE.PILLION && isMountedMode(mode)) {
+      const holder = V.vehicles.holder(ref);
+      if (holder && holder !== s) {
+        if (s.busyRef === undefined) {   // no ACTION BUSY was ever seen: the first failed claim may start the grace
+          s.busyRef = ref; s.busyStartT = t; s.busyUntil = t + VAL.BUSY_GRACE_MS; s.busyDrops = 0;
+        }
+        if (s.busyRef === ref && t < s.busyUntil) {
+          if (s.busyDrops < VAL.BUSY_DROP_MAX) {
+            s.busyDrops++;
+            // remember the drop for the dismount that follows (at most one mount-change allowance per episode)
+            s.busyDropRef = ref; s.busyDropAt = t;
+            return;
+          }
+          // past the episode cap: score the spoofed sample exactly as today (MV.MODE)
+        }
+        // no grace for this ref (or it has expired): score it exactly as today too
+      }
+    }
+    // the client force-dismounts beside the vehicle after BUSY (≤ 5 m from its last accepted walking position, so with
+    // no recorded CYCLO sample it would look like a WALK step of up to 5 m). Judge the next on-foot STATE as the mount
+    // change it visually was: MOUNT_SLACK_M once and a window boundary for later samples; the 4 s window still reaches
+    // back across it with MOUNT_SLACK_MAX, exactly like a real WALK↔vehicle change.
+    let mountChange = false;
+    if (!isMountedMode(mode) && s.busyDropRef && t - s.busyDropAt <= VAL.BUSY_MOUNT_GRANT_MS) {
+      mountChange = true;
+      s.busyDropRef = 0; s.busyDropAt = 0;
+    }
+    const vOk = vehicleAllowed(V.vehicles, S.world, s, mode, ref, t);
+    const r = s.v.onState(m.clientMs, m.x, m.z, mode, t, vOk, mountChange);
     if (r.accepted) {
       const e = s.entity;
       let spd = Math.sqrt(m.vx * m.vx + m.vz * m.vz);
@@ -284,18 +321,24 @@ export function register(app) {
   }
   // Validator log (owner runbook: "who got pulled back and why"): one line per CORRECT with what the window saw. Honest
   // players should produce none; a cheater is kicked after a handful, so the volume is bounded — still capped per
-  // session (CORRECT_LOG_MAX) so a reconnect loop cannot flood the disk.
+  // session so a reconnect loop cannot flood the disk.
+  // The debug 'violation' line (every rejected STATE at LOG_LEVEL=debug) has its OWN counter and cap: sharing the
+  // CORRECT quota let 40 sparse rejects silence every later CORRECT line of that session, which is exactly the mode
+  // used to diagnose pull-backs (GW-CORRECT-LOG-QUOTA-SHARED).
   const CORRECT_LOG_MAX = 40;
+  const VIOLATION_LOG_MAX = 40;
   function logCorrect(s, r, m, t, msg = 'correct') {
-    s.corrLogN = (s.corrLogN || 0) + 1;
-    if (s.corrLogN > CORRECT_LOG_MAX) return;
+    const isViolation = msg !== 'correct';
+    const key = isViolation ? 'violLogN' : 'corrLogN';
+    const n = (s[key] = (s[key] || 0) + 1);
+    if (n > (isViolation ? VIOLATION_LOG_MAX : CORRECT_LOG_MAX)) return;
     const mc = s.v.mc, e = s.entity;
     const rd = (v) => Math.round(v * 100) / 100;
     (msg === 'correct' ? log.info : log.debug)(msg, {
       netId: s.netId, account: s.accountId, reason: MV_NAMES[r.violation] || r.violation, hard: r.hard,
       mode: m.mode, prevMode: mc.lastMode, dist: rd(mc.lastDist), limit: rd(mc.lastLimit), win: mc.lastWin, spanMs: rd(mc.lastSpan),
       dtS: rd(mc.lastDt), points: rd(s.v.points), lead: rd(mc.base - (mc.lastServerMs - mc.clientT)), clamped: rd(mc.clientT - mc.effT),
-      from: [rd(e.x), rd(e.z)], to: [rd(m.x), rd(m.z)], spd: rd(Math.hypot(m.vx, m.vz)), n: s.corrLogN,
+      from: [rd(e.x), rd(e.z)], to: [rd(m.x), rd(m.z)], spd: rd(Math.hypot(m.vx, m.vz)), n,
     });
   }
 
@@ -308,7 +351,18 @@ export function register(app) {
       case ACTION.MOUNT: {
         const ref = m.target & 0xffff;
         if (!ref) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
-        actionResult(s, m.reqId, V2.claim(s, ref) ? ACTION_RESULT.OK : ACTION_RESULT.BUSY);
+        const claimed = V2.claim(s, ref);
+        if (!claimed) {
+          // BUSY starts the drop grace for the STATEs the optimistic client already has in flight (onState). A BUSY
+          // may refresh only a nearly-expired grace (an honest E press lands a little under 1/s), at most once per
+          // BUSY_START_MIN_MS — otherwise a spoofer spamming ACTION MOUNT (5/s action bucket) would never run out of
+          // grace. Dropped STATEs never extend it: at most BUSY_DROP_MAX per episode, the rest are scored as before.
+          const t = now();
+          if (t >= (s.busyUntil || 0) - VAL.BUSY_RENEW_MS && t - (s.busyStartT || 0) >= VAL.BUSY_START_MIN_MS) {
+            s.busyRef = ref; s.busyStartT = t; s.busyUntil = t + VAL.BUSY_GRACE_MS; s.busyDrops = 0;
+          }
+        }
+        actionResult(s, m.reqId, claimed ? ACTION_RESULT.OK : ACTION_RESULT.BUSY);
         return;
       }
       case ACTION.DISMOUNT: V2.release(s); actionResult(s, m.reqId, ACTION_RESULT.OK); return;
