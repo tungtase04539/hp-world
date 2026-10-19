@@ -16,7 +16,9 @@
 //   chat.report(reporterSession, targetAccountId, reason, chatRef) → Promise<{ ok, code, reportId? }>   (REPORT_CODE)
 //   chat.isMuted(accountId) → boolean (sync, cached)
 //   chat.nicknameCheck(name) → { ok, reason }   (textfilter + brands + reserved names)
-//   chat.blocks(accountId) → Set<accountId> | null   recipients whose set contains the sender get nothing
+//   chat.blocks(accountId) → Set<accountId> | null   recipients whose set contains the sender get nothing.
+//       FAIL CLOSED while the list is unknown (load pending or failed): a Set-like whose has() is always true, so
+//       the gateway's isBlocked() drops every line. null only for non-UUID ids and when there is no DB (no blocks).
 //   additive: isBanned, sanctionOf, loadAccount, forget, setBlock, listBlocks, sanction, revokeSanction, recent,
 //             context, systemLine, reloadLists, saveList, purge, flush, stats, POLICY
 //
@@ -53,6 +55,8 @@ export const POLICY = Object.freeze({
   CONTEXT_RADIUS_M: 60,
   CONTEXT_WINDOW_MS: 15 * MIN,
   FLAG_COOLDOWN_MS: 10 * MIN,      // one filter-flag report per account per 10 min; later hits are APPENDED to it
+  SELFHARM_COOLDOWN_MS: 30 * MIN,  // one open self-harm report per account; later self-harm lines are APPENDED to it
+  SELFHARM_REALERT_HITS: 10,       // hit count of that report that earns the one further owner alert (max 2 per report)
   GROOMING_ALERT_HITS: 2,          // personal-info probing hits by one account in the cooldown window → owner alert
   // a player report counts toward the automatic mute only with evidence + a trusted reporter (fixer round 1, SEC-2/SO-5):
   //   evidence  the target said something the reporter could have seen in the last EVIDENCE_MS (the chatRef line, or a
@@ -87,6 +91,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const lastReport = new Map();   // reporter → at
   const digitBuf = new Map();     // accountId → [{d, at}] digits of recent digit-heavy lines (split phone numbers)
   const lastFlag = new Map();     // accountId → {at, id (open filter report), probe (personal-info hits), cats}
+  const shFlag = new Map();       // accountId → {at, id, hits, alerts, cats, idPromise (open self-harm report)}
   let flushing = null;
 
   const m = metrics ? {
@@ -172,7 +177,11 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     text: r.text, raw: r.raw, action: r.action, reasons: r.reasons || [], flagged: r.flagged, x: r.x, z: r.z });
 
   async function context(targetId, chatRef, reporterId) {
-    const anchor = await lineByRef(chatRef);
+    // chatRef is client-supplied: it anchors the context (and gets `mark`) ONLY when the target itself said that line
+    // recently. A reporter's own line, a bystander's line or an old line must not become the highlighted "evidence" or
+    // shift the window away from the target's recent chat (same rule as hasEvidence below).
+    const raw = await lineByRef(chatRef);
+    const anchor = raw && raw.accountId === targetId && Math.abs(now() - raw.at) <= POLICY.EVIDENCE_MS ? raw : null;
     const T = anchor ? anchor.at : now();
     const W = POLICY.CONTEXT_WINDOW_MS;
     let lines = ring.filter((l) => Math.abs(l.at - T) <= W);
@@ -267,23 +276,70 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   // filter flag → owner queue (report with source 'filter')
   // Within FLAG_COOLDOWN_MS one account gets ONE open filter report; every later flagged line is appended to it (hit
   // count, reasons, the line itself) instead of being dropped — a grooming escalation (age → address → photo → home
-  // alone) shows up in full in the owner's queue (fixer round 1, SO-1). Self-harm always gets its own report + alert.
+  // alone) shows up in full in the owner's queue (fixer round 1, SO-1).
+  // Self-harm is folded the same way but over its own longer window: ONE open report per account per
+  // SELFHARM_COOLDOWN_MS, later lines appended, and at most two owner alerts (the first, then one when the report
+  // reaches SELFHARM_REALERT_HITS). Without this every self-harm line would page the owner at chat rate.
   const lineJson = (l, who) => ({ ref: l.ref, at: new Date(l.at).toISOString(), name: l.name, accountId: l.accountId, text: l.text,
     raw: l.raw || undefined, action: l.action, reasons: l.reasons?.length ? l.reasons : undefined, who, mark: true });
+  const appendFlag = (id, cats, line) => db.query(
+    `UPDATE reports SET hits = hits + 1, detail = $2, context = context || $3::jsonb WHERE id = $1`,
+    [id, [...cats].join(','), JSON.stringify([lineJson(line, 'target')])]);
+  const selfHarmAlert = (id, hits) => alerts?.send('selfharm', hits > 1
+    ? `Một người chơi vẫn tiếp tục nhắc tới chuyện tự hại trong chat (báo cáo #${id}, ${hits} lần). Hãy xem ngay trang quản trị.`
+    : `Một người chơi vừa nhắc tới chuyện tự hại trong chat (báo cáo #${id}). Hãy xem trang quản trị.`).catch(() => {});
+
+  async function selfHarmReport(session, line, f, t) {
+    const acc = session.accountId;
+    const open = shFlag.get(acc);
+    const st = open && t - open.at < POLICY.SELFHARM_COOLDOWN_MS ? open : null;
+    if (st) {
+      // a concurrent line of this account may still be waiting for the INSERT to hand back the report id
+      let id = st.id;
+      if (id == null) { try { id = await st.idPromise; } catch { id = null; } }
+      if (!id) return null;   // the INSERT failed and dropped the state; the next line opens a fresh report
+      st.hits += 1;
+      for (const r of f.reasons) st.cats.add(r);
+      try { await appendFlag(id, st.cats, line); } catch (e) { log?.warn('selfharm append failed', { err: e.message }); }
+      if (st.hits >= POLICY.SELFHARM_REALERT_HITS && st.alerts < 2) { st.alerts = 2; selfHarmAlert(id, st.hits); }
+      return id;
+    }
+    // open one report for this cooldown window. Publish the state (with the id promise) BEFORE awaiting the INSERT so
+    // another self-harm line of the same account appends to this report instead of inserting a second one.
+    const state = { at: t, id: null, hits: 1, alerts: 0, cats: new Set(f.reasons), idPromise: null };
+    shFlag.set(acc, state);
+    state.idPromise = (async () => {
+      try {
+        const ctx = await context(acc, line.ref, null);
+        const r = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, chat_ref, context, at)
+          VALUES ('filter', $1, $2, 0, $3, $4, $5, $6) RETURNING id, at`, [acc, session.displayName || null, f.reasons.join(','), line.ref, JSON.stringify(ctx), new Date(t)]);
+        state.id = r.id;
+        m?.reports.inc(1, { source: 'filter' });
+        bus?.emit('report:new', { report: { id: r.id, source: 'filter', targetId: acc, targetName: session.displayName, detail: f.reasons.join(',') } });
+        state.alerts = 1;
+        selfHarmAlert(r.id, 1);
+        return r.id;
+      } catch (e) {
+        log?.warn('flag report failed', { err: e.message });
+        if (shFlag.get(acc) === state) shFlag.delete(acc);
+        return null;
+      }
+    })();
+    return state.idPromise;
+  }
+
   async function flagReport(session, line, f) {
     const acc = session.accountId;
     const t = now();
+    if (!db) return null;
+    if (f.support) return selfHarmReport(session, line, f, t);
     const probe = f.reasons.includes('personal_info');
     let st = lastFlag.get(acc);
     if (st && t - st.at >= POLICY.FLAG_COOLDOWN_MS) st = null;
-    if (!db) return null;
-    if (st && st.id && !f.support) {
+    if (st && st.id) {
       st.probe += probe ? 1 : 0;
       for (const r of f.reasons) st.cats.add(r);
-      try {
-        await db.query(`UPDATE reports SET hits = hits + 1, detail = $2, context = context || $3::jsonb WHERE id = $1`,
-          [st.id, [...st.cats].join(','), JSON.stringify([lineJson(line, 'target')])]);
-      } catch (e) { log?.warn('flag append failed', { err: e.message }); }
+      try { await appendFlag(st.id, st.cats, line); } catch (e) { log?.warn('flag append failed', { err: e.message }); }
       if (probe && st.probe >= POLICY.GROOMING_ALERT_HITS && !st.alerted) {
         st.alerted = true;
         alerts?.send('grooming', `Một người chơi hỏi thông tin cá nhân nhiều lần liên tiếp (tuổi / nhà / ảnh…) — báo cáo #${st.id}. Hãy xem ngay trang quản trị.`).catch(() => {});
@@ -296,10 +352,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         VALUES ('filter', $1, $2, 0, $3, $4, $5, $6) RETURNING id, at`, [acc, session.displayName || null, f.reasons.join(','), line.ref, JSON.stringify(ctx), new Date(t)]);
       m?.reports.inc(1, { source: 'filter' });
       bus?.emit('report:new', { report: { id: r.id, source: 'filter', targetId: acc, targetName: session.displayName, detail: f.reasons.join(',') } });
-      if (!f.support) lastFlag.set(acc, { at: t, id: r.id, probe: probe ? 1 : 0, cats: new Set(f.reasons), alerted: false });
-      else if (!st) lastFlag.set(acc, { at: t, id: null, probe: 0, cats: new Set(), alerted: false });
-      if (f.support) alerts?.send('selfharm', `Một người chơi vừa nhắc tới chuyện tự hại trong chat (báo cáo #${r.id}). Hãy xem trang quản trị.`).catch(() => {});
-      else if (f.reasons.includes('hate')) alerts?.send('flag', `Chat có lời miệt thị / đe doạ bị chặn (báo cáo #${r.id}).`).catch(() => {});
+      lastFlag.set(acc, { at: t, id: r.id, probe: probe ? 1 : 0, cats: new Set(f.reasons), alerted: false });
+      if (f.reasons.includes('hate')) alerts?.send('flag', `Chat có lời miệt thị / đe doạ bị chặn (báo cáo #${r.id}).`).catch(() => {});
       return r.id;
     } catch (e) { log?.warn('flag report failed', { err: e.message }); return null; }
   }
@@ -320,13 +374,61 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   }
 
   // ---- blocks -------------------------------------------------------------------------------------------------------
-  async function loadBlocks(acc) {
-    if (!db || !isUuid(acc)) return null;
-    const rows = (await db.query(`SELECT target_id AS id FROM social_blocks WHERE account_id = $1
-      UNION SELECT account_id AS id FROM social_blocks WHERE target_id = $1 AND kind = 'block'`, [acc])).rows;
-    const set = new Set(rows.map((r) => r.id));
-    blockCache.set(acc, set);
-    return set;
+  // CHAT-BLOCK-FAIL-OPEN: an account whose block list is not in the cache yet (join preload still running, or the DB
+  // query failed) used to answer null → the gateway treats that as "not blocked" → the blocked person's chat was
+  // delivered, possibly for the whole session (player:join has no retry). Fail closed instead: while unknown, has()
+  // answers true for everyone, so isBlocked() drops the line. The preload is kicked off (or retried) lazily.
+  const UNKNOWN_BLOCKS = Object.freeze({
+    size: 0,
+    has: () => true,                       // every sender is treated as blocked until social_blocks has been read
+    [Symbol.iterator]: function* () {},
+  });
+  const BLOCK_RETRY_MS = [1000, 2000, 5000];   // then every BLOCK_RETRY_MAX_MS, for as long as the account is cached
+  const BLOCK_RETRY_MAX_MS = 30_000;
+  const blockLoads = new Map();          // acc → { attempts, failed, nextAt, timer, inflight } — deleted once loaded
+
+  function blockRetryDelay(attempts) {
+    return attempts <= BLOCK_RETRY_MS.length ? BLOCK_RETRY_MS[attempts - 1] : BLOCK_RETRY_MAX_MS;
+  }
+
+  function scheduleBlockRetry(acc, st, delay) {
+    if (st.timer || blockLoads.get(acc) !== st) return;
+    st.timer = setTimeout(() => { st.timer = null; loadBlocks(acc); }, delay);
+    st.timer.unref?.();                  // a pending retry must not keep the process alive
+  }
+
+  // Never rejects: a failed load leaves the account fail-closed, logs ONE warn for that failure and schedules the next
+  // attempt (1 s → 2 s → 5 s → every 30 s), coalescing concurrent calls. blocks() also retries on demand.
+  function loadBlocks(acc) {
+    if (!db || !isUuid(acc)) return Promise.resolve(null);
+    const st = blockLoads.get(acc) || { attempts: 0, failed: false, nextAt: 0, timer: null, inflight: null };
+    blockLoads.set(acc, st);
+    if (st.inflight) return st.inflight;
+    st.attempts += 1;
+    st.inflight = (async () => {
+      try {
+        const rows = (await db.query(`SELECT target_id AS id FROM social_blocks WHERE account_id = $1
+          UNION SELECT account_id AS id FROM social_blocks WHERE target_id = $1 AND kind = 'block'`, [acc])).rows;
+        if (blockLoads.get(acc) !== st) return null;      // forget() ran while the query was in flight
+        const set = new Set(rows.map((r) => r.id));
+        blockCache.set(acc, set);
+        blockLoads.delete(acc);
+        if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+        return set;
+      } catch (e) {
+        // a failed RE-load (setBlock) must not keep serving the stale list: closed until the retry succeeds
+        if (blockLoads.get(acc) === st) blockCache.delete(acc);
+        st.failed = true;
+        const delay = blockRetryDelay(st.attempts);
+        st.nextAt = now() + delay;
+        log?.warn('loadBlocks failed — chat fails closed until the block list loads', { accountId: acc, attempt: st.attempts, err: e.message });
+        scheduleBlockRetry(acc, st, delay);
+        return null;
+      } finally {
+        st.inflight = null;
+      }
+    })();
+    return st.inflight;
   }
 
   // ---- the service --------------------------------------------------------------------------------------------------
@@ -334,6 +436,26 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     m?.rej.inc(1, { reason });
     return { ok: false, deliverText: '', shadow: false, reason, code, ref: 0, flagged: false, support: false, retryAfterMs, ...extra };
   };
+
+  // A line that is rejected by a gate (muted / too long / rate / slow mode / duplicate) but carries self-harm words
+  // still needs the support line and the owner's report — a distressed player must not be dropped just because they
+  // are muted, typing fast or repeating themselves. Record it like the blocked path (action 'block', never delivered)
+  // and fold it into the account's open self-harm report. An ordinary rejected line is unchanged: nothing is recorded
+  // and the plain reject() is returned. No strike, no digit buffer, no duplicate-history push and no extra rate token
+  // is spent here (CHAT-SELFHARM-REJECT-LOST).
+  function rejectSupport(session, channel, analysis, gateReason, reason, code, retryAfterMs, t) {
+    if (!analysis?.support) return reject(reason, code, retryAfterMs);
+    const pos = posOf(session);
+    const reasons = analysis.reasons.filter((r) => r !== 'control');
+    if (!reasons.includes(gateReason)) reasons.push(gateReason);
+    const line = {
+      ref: newRef(), at: t, accountId: session.accountId, netId: session.netId ?? null, name: session.displayName || null,
+      channel, text: analysis.text, raw: null, action: 'block', reasons, flagged: true, shadow: false, x: pos?.x, z: pos?.z,
+    };
+    record(line);
+    flagReport(session, line, analysis).catch(() => {});
+    return reject(reason, code, retryAfterMs, { ref: line.ref, flagged: true, support: true });
+  }
 
   const chat = {
     POLICY,
@@ -345,20 +467,26 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const t = now();
       const banLeft = remaining(acc, 'ban', t);
       if (banLeft > 0) return reject('banned', CHAT_CODE.MUTED, Math.min(banLeft, 0x7fffffff));
-      const muteLeft = remaining(acc, 'mute', t);
-      if (muteLeft > 0) return reject('muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff));
+      // analyse BEFORE the mute gate: a self-harm line from a muted player still gets the support line and the report
       const t0 = performance.now();
       const f = analyzeChat(text);
       m?.filterMs.observe(performance.now() - t0);
+      // analyzeChat exits early for too_long, so the self-harm check runs on the first MAX_CHARS code points. The
+      // result is used by the gate that rejects the line (mute can come first) and by the too_long return itself.
+      const cut = f.reasons[0] === 'too_long'
+        ? analyzeChat([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''))
+        : null;
+      const muteLeft = remaining(acc, 'mute', t);
+      if (muteLeft > 0) return rejectSupport(session, channel, cut?.support ? cut : f, 'muted', 'muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff), t);
       if (f.reasons[0] === 'empty') return reject('empty', CHAT_CODE.EMPTY);
-      if (f.reasons[0] === 'too_long') return reject('too_long', CHAT_CODE.TOO_LONG);
+      if (cut) return rejectSupport(session, channel, cut, 'too_long', 'too_long', CHAT_CODE.TOO_LONG, 0, t);
       // rate: 1 / 2 s burst 3; slow mode 1 / 5 s for accounts with < 10 min of play
       const slow = (Number(session.playSeconds) || 0) < CHAT.SLOW_MODE_PLAY_S;
       const bk = acc + (slow ? '|s' : '');
       let b = buckets.get(bk);
       if (!b) buckets.set(bk, (b = slow ? new Bucket(CHAT.SLOW_RATE_PER_S, 1, t) : new Bucket(CHAT.RATE_PER_S, CHAT.BURST, t)));
       const wait = b.take(t);
-      if (wait) return reject(slow ? 'slow_mode' : 'rate', slow ? CHAT_CODE.SLOW_MODE : CHAT_CODE.RATE, wait);
+      if (wait) return rejectSupport(session, channel, f, slow ? 'slow_mode' : 'rate', slow ? 'slow_mode' : 'rate', slow ? CHAT_CODE.SLOW_MODE : CHAT_CODE.RATE, wait, t);
       // duplicate / near-duplicate within 30 s (Levenshtein ≤ 2 on the normalised text; short lines: exact)
       const key = dupKey(f.text);
       const hist = (recentKeys.get(acc) || []).filter((h) => t - h.at < CHAT.DUP_WINDOW_S * 1000);
@@ -366,7 +494,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         const short = Math.max(h.key.length, key.length) < 6;
         if (h.key === key || (!short && levenshtein(h.key, key, CHAT.DUP_LEVENSHTEIN) <= CHAT.DUP_LEVENSHTEIN)) {
           recentKeys.set(acc, hist);
-          return reject('duplicate', CHAT_CODE.DUPLICATE);
+          return rejectSupport(session, channel, f, 'duplicate', 'duplicate', CHAT_CODE.DUPLICATE, 0, t);
         }
       }
       hist.push({ key, at: t });
@@ -462,9 +590,28 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       return out;
     },
     nicknameCheck: (name) => checkNickname(name),
-    blocks: (accountId) => blockCache.get(accountId) || null,
-    async loadAccount(accountId) { if (isUuid(accountId)) await loadBlocks(accountId); return chat.blocks(accountId); },
-    forget(accountId) { blockCache.delete(accountId); },
+    blocks(accountId) {
+      // no persistent blocks at all (no DB) or not an account id → nothing to enforce
+      if (!db || !isUuid(accountId)) return null;
+      const set = blockCache.get(accountId);
+      if (set) return set;
+      const st = blockLoads.get(accountId);
+      // first ask (preload not started yet) or retry after a failure once the backoff has elapsed
+      if (!st) loadBlocks(accountId);
+      else if (st.failed && !st.inflight && now() >= st.nextAt) loadBlocks(accountId);
+      return UNKNOWN_BLOCKS;
+    },
+    async loadAccount(accountId) {
+      if (!db || !isUuid(accountId)) return null;
+      await loadBlocks(accountId);
+      return chat.blocks(accountId);
+    },
+    forget(accountId) {
+      blockCache.delete(accountId);
+      const st = blockLoads.get(accountId);
+      if (st?.timer) clearTimeout(st.timer);
+      blockLoads.delete(accountId);
+    },
     async setBlock(accountId, targetId, on = true, kind = 'block') {
       if (!isUuid(accountId) || !isUuid(targetId) || accountId === targetId || !['mute', 'block'].includes(kind)) return { ok: false };
       if (!db) return { ok: false };
@@ -473,7 +620,12 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
           ON CONFLICT (account_id, target_id) DO UPDATE SET kind = EXCLUDED.kind, created_at = now()`, [accountId, targetId, kind]);
         else await db.query('DELETE FROM social_blocks WHERE account_id = $1 AND target_id = $2', [accountId, targetId]);
       } catch (e) { log?.warn('setBlock failed', { err: e.message }); return { ok: false }; }
-      for (const a of [accountId, targetId]) if (blockCache.has(a)) await loadBlocks(a);
+      for (const a of [accountId, targetId]) {
+        // a read still in flight may predate this write: drop it (its result is discarded) and read again
+        const st = blockLoads.get(a);
+        if (st) { if (st.timer) clearTimeout(st.timer); blockLoads.delete(a); }
+        if (st || blockCache.has(a)) await loadBlocks(a);
+      }
       return { ok: true };
     },
     async listBlocks(accountId) {
@@ -572,6 +724,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       for (const [k, d] of digitBuf) if (!d.length || t - d[d.length - 1].at > 60_000) digitBuf.delete(k);
       for (const [k, v] of lastReport) if (t - v > POLICY.REPORT_DUP_MS) lastReport.delete(k);
       for (const [k, v] of lastFlag) if (t - v.at > POLICY.FLAG_COOLDOWN_MS) lastFlag.delete(k);
+      for (const [k, v] of shFlag) if (t - v.at > POLICY.SELFHARM_COOLDOWN_MS) shFlag.delete(k);
       for (const [k, e] of sanc) if (e.mute <= t && e.shadow <= t && e.ban <= t) sanc.delete(k);
     },
     stats() {

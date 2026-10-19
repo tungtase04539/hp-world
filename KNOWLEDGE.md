@@ -636,6 +636,17 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     đúng luồng token của hit. Test: `server/test/safety_selfharm_incitement.test.js` + corpus.
   - Bài học điều phối: kiểm thử chấp nhận viết mù có thể SAI (lấy nguyên 'chó1' → block từ đề, nhưng `chó` một mình không phải mẫu) —
     khi mọi ứng viên trượt cùng một ca, kiểm lại ca đó trên mã gốc trước khi kết luận fixer sai.
+- **2026-10-19 (G2 — máy chủ chat an toàn, `server/src/chat/index.js`; Opus điều phối, DeepSeek-V4.1-Flash sửa):**
+  - CHAT-SELFHARM-REJECT-LOST (3): dòng tự hại bị từ chối vì mute / quá dài / rate / slow mode / trùng vẫn có
+    `support:true` (gateway gửi SUPPORT_LINE), được ghi vào log (action `block`, không gửi ai) và vào báo cáo tự hại.
+    `analyzeChat` chạy TRƯỚC cổng mute; quá dài → quét tự hại trên `MAX_CHARS` ký tự đầu. Thứ tự cổng, mã lý do, CHAT_CODE giữ nguyên.
+  - CHAT-SELFHARM-REPORT-FLOOD (2): một báo cáo tự hại mở / tài khoản / `POLICY.SELFHARM_COOLDOWN_MS` (30 phút), dòng sau
+    nối vào (hits, context, detail); ≤ 2 cảnh báo (`SELFHARM_REALERT_HITS` = 10). Trạng thái ghi TRƯỚC khi chờ INSERT (chống đua).
+  - CHAT-BLOCK-FAIL-OPEN (2): `chat.blocks(acc)` ĐÓNG khi chưa biết (Set giả `has()` = true) và tự nạp lại 1 s → 2 s → 5 s → 30 s;
+    null chỉ cho id không UUID / không DB. Hệ quả cần biết: vài ms đầu sau `player:join` người chơi chưa nhận chat của ai.
+  - CHAT-REPORT-ANCHOR (2): `context()` chỉ lấy chatRef làm mốc/mark khi là dòng của CHÍNH target và ≤ `EVIDENCE_MS`.
+  - Kiểm thử chấp nhận Opus viết MÙ trước (đỏ trên dot3): `server/test/fix_chat_{selfharm_reject,selfharm_flood,block_failopen,report_anchor}.test.js`.
+    Ngoài phạm vi (G4, gateway.js): xô truyền tải `s.bChat` vẫn bỏ dòng trước `chat.handle` (dòng tự hại khi spam quá nhanh).
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).

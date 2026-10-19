@@ -206,7 +206,8 @@ test('filter flags: personal-info probing and self-harm are delivered AND queued
 test('blocks / mutes between players; nickname check; purge after 30 days; msgRef survives a restart', async () => {
   const { chat } = await fresh();
   const a = await makeAccount(db), b = await makeAccount(db), c = await makeAccount(db);
-  assert.equal(chat.blocks(a), null);
+  // CHAT-BLOCK-FAIL-OPEN: a UUID account with a DB is never null while the list is unknown — it fails closed
+  assert.ok(chat.blocks(a).has(b), 'unknown block list → fail closed');
   assert.deepEqual(await chat.setBlock(a, b, true, 'block'), { ok: true });
   assert.deepEqual(await chat.setBlock(a, c, true, 'mute'), { ok: true });
   assert.equal((await chat.setBlock(a, a, true)).ok, false);
@@ -218,7 +219,7 @@ test('blocks / mutes between players; nickname check; purge after 30 days; msgRe
   assert.ok(!chat.blocks(a).has(b) && !chat.blocks(b).has(a));
   assert.equal((await chat.listBlocks(a)).length, 1);
   chat.forget(a);
-  assert.equal(chat.blocks(a), null);
+  assert.ok(chat.blocks(a).has(b), 'forgotten cache → unknown → fail closed');
 
   assert.deepEqual(chat.nicknameCheck('Tùng Hải Phòng'), { ok: true, reason: null });
   assert.equal(chat.nicknameCheck('Admin').reason, 'reserved');
