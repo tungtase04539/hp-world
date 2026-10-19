@@ -126,6 +126,7 @@ export const LIMITS = Object.freeze({
   guestIp: [30 / H, 30],          // … per IP (lenient; CGNAT)
   refreshIp: [10, 200],           // refresh calls per IP
   refreshToken: [1, 5],           // per refresh-token hash (hammering one token)
+  refreshAccount: [1 / 30, 5],    // refresh calls per account (a rotation chain gets a fresh token hash every time)
   recoverIp: [20 / H, 10],        // recovery attempts per IP
   recoverDevice: [5 / H, 5],      // … per device
   recoverGlobal: [300 / H, 100],  // … whole server: ALERT ONLY (never refuses — SEC-4; codes are 59-bit + peppered)

@@ -13,7 +13,9 @@
 //   aud 'hp-world-play', sub = account id, claims dn (display name), k (kind).
 // - Refresh: 256-bit random (base64url, 43 chars), only sha256 stored, rotated on every use (rotated_from chain),
 //   180 days. Re-using a rotated token revokes every refresh token of the account (theft signal), except within
-//   REFRESH_RACE_S of the rotation (double-submit) → 409 refresh_race.
+//   REFRESH_RACE_S of the rotation (double-submit) → 409 refresh_race. A successful rotation also draws from a
+//   per-account limiter (LIMITS.refreshAccount), so a chain cannot mint new token hashes (and new limiter buckets)
+//   without bound. Revoked rows are purged after REUSE_RETENTION_DAYS (the window in which reuse is still detected).
 // - Recovery code: 12 chars from an unambiguous alphabet (no I L O 0 1), shown ONCE as XXXX-XXXX-XXXX, only
 //   HMAC-SHA256(RECOVERY_PEPPER, normalised code) stored (accounts.recovery_hash, recovery_hash_v = 2). The pepper is a
 //   secret in server/.env, never in the DB, so a leaked dump alone cannot be brute-forced offline (fixer round 1,
@@ -39,6 +41,7 @@ export const AUTH = Object.freeze({
   ACCESS_S: 15 * 60,
   REFRESH_DAYS: 180,
   REFRESH_RACE_S: 30,
+  REUSE_RETENTION_DAYS: 14,       // rotated/revoked rows kept this long for reuse detection, then purged
   CODE_ALPHABET: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
   RECOVERY_LEN: 12,
   INVITE_LEN: 10,
@@ -126,6 +129,19 @@ export function createAuth({ config, db }) {
     accessToken: await issueAccess(acc), accessExpiresIn: AUTH.ACCESS_S, ...refresh, account: accountJson(acc),
   });
   return { issueAccess, verifyAccess, newRefresh, session, pub, kid, publicJwk: async () => ({ ...(await exportJWK(pub)), kid, alg: 'EdDSA', use: 'sig' }) };
+}
+
+// Housekeeping for refresh_tokens (the hourly 'refresh_purge' timer below):
+// - expired rows: kept 7 days past expiry (the old rule), then deleted;
+// - revoked rows (rotated away, or revoked by reuse detection): kept REUSE_RETENTION_DAYS so presenting an old token
+//   still answers refresh_reused and revokes the account's live tokens, then deleted. Deleting a rotated row also sets
+//   its successor's rotated_from to NULL (FK ON DELETE SET NULL); that edge only matters while the old row exists, so
+//   the successor (which may still be the live token) is unaffected.
+export async function purgeRefreshTokens(db) {
+  // DB clock on both arms (revoked_at is written with the DB's now())
+  const r = await db.query(`DELETE FROM refresh_tokens WHERE expires_at < now() - interval '7 days'
+      OR revoked_at < now() - ($1::integer * interval '1 day')`, [AUTH.REUSE_RETENTION_DAYS]);
+  return r.rowCount;
 }
 
 export function register(app) {
@@ -223,6 +239,10 @@ export function register(app) {
     }
     if (new Date(row.expires_at).getTime() <= Date.now()) { m.inc(1, { r: 'refresh_expired' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
     if (row.status !== 'active') { m.inc(1, { r: 'refresh_banned' }); throw httpError(403, AUTH_ERR.BANNED); }
+    // Per ACCOUNT, after every rejection path above: a chain presenting its newly returned token each time would
+    // otherwise get a fresh refreshToken bucket every call. A 429 must not rotate or consume the presented token — the
+    // client retries the same token once the bucket refills. Reuse detection is never masked by this limit.
+    limit('refreshAccount', row.account_id);
     const refresh = await db.tx(async (q) => {
       const upd = await q.query('UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL RETURNING id', [row.id]);
       if (!upd.rows.length) throw httpError(409, AUTH_ERR.REFRESH_RACE);
@@ -265,10 +285,8 @@ export function register(app) {
     return auth.session({ ...row, displayName: row.display_name }, refresh);
   }, { rateLimit: ipLimit('recoverIp') });
 
-  // housekeeping: expired refresh tokens (kept 7 days after expiry for the reuse signal)
+  // housekeeping: expired rows (kept 7 days after expiry) and revoked rows past the reuse-detection retention
   app.bus.on('start', () => {
-    app.timers.every(3600 * 1000, 'refresh_purge', async () => {
-      await db.query(`DELETE FROM refresh_tokens WHERE expires_at < now() - interval '7 days'`);
-    });
+    app.timers.every(3600 * 1000, 'refresh_purge', () => purgeRefreshTokens(db));
   });
 }

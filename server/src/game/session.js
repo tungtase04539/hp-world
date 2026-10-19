@@ -79,8 +79,34 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
   const active = [];             // sessions receiving snapshots (swap-remove via s._ai)
   const w = new Writer(2048);
   const ended = [];              // persistence rows of sessions that ended since the last flush
+  // Rows are built (and playAcc/dirty cleared) when a flush starts; if the write fails they wait here
+  // until the next flush writes them first. One row per account keeps duplicate ids out of the
+  // `UPDATE … FROM jsonb_to_recordset` statements (PostgreSQL would pick one source row arbitrarily).
+  const RETRY_MAX = 10000;       // bounded so a long DB outage cannot grow memory without limit
+  let retry = new Map();         // accountId → row: play summed, newest position kept
+  let failing = false;           // a failure streak logs once; a successful flush resets it
+  let overflowLogged = false;
   let phaseRR = 0;
   let flushing = Promise.resolve(0);
+
+  // merge row r (newer) into a Map keyed by accountId: play sums, the newest position wins
+  function mergeRow(map, r) {
+    const old = map.get(r.accountId);
+    if (!old) { map.set(r.accountId, { ...r }); return; }
+    old.play += r.play;
+    if (r.x !== undefined) { old.x = r.x; old.z = r.z; old.y = r.y; old.yaw = r.yaw; old.cell = r.cell; }
+  }
+  // put the rows of a failed write back, dropping the oldest account when the queue is full
+  function requeue(rows) {
+    for (const r of rows) {
+      if (retry.has(r.accountId)) { mergeRow(retry, r); continue; }
+      if (retry.size >= RETRY_MAX) {
+        retry.delete(retry.keys().next().value);
+        if (!overflowLogged) { log.error('persist retry queue full; dropping the oldest row', { max: RETRY_MAX }); overflowLogged = true; }
+      }
+      retry.set(r.accountId, { ...r });
+    }
+  }
   const div = Math.max(1, Math.round(tickHz / snapHz));   // snapshot phases (sim.js uses the same formula)
 
   const mCcu = metrics.gauge('ccu', 'sessions receiving snapshots', () => active.length);
@@ -234,15 +260,25 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
         if (s.dirty || s.playAcc >= 1) rows.push(mgr._row(s, false));
       }
       const useful = rows.filter((r) => r.x !== undefined || r.play >= 1);
-      if (!useful.length) return flushing;
+      if (!useful.length && !retry.size) return flushing;
       flushing = flushing.then(async () => {
+        // rows of a failed write go first; this flush's rows are newer, so their position wins
+        const batch = new Map();
+        for (const r of retry.values()) mergeRow(batch, r);
+        for (const r of useful) mergeRow(batch, r);
+        retry = new Map();                  // claimed by this write; restored below if it fails
+        const out = [...batch.values()];
         const t0 = performance.now();
         try {
-          await flushRows(db, useful);
-          mFlushRows.inc(useful.length);
-          return useful.length;
+          await flushRows(db, out);
+          mFlushRows.inc(out.length);
+          if (failing) log.info('persist flush recovered', { rows: out.length });
+          failing = false; overflowLogged = false;
+          return out.length;
         } catch (e) {
-          log.error('persist flush failed', { err: e, rows: useful.length });
+          requeue(out);
+          if (!failing) log.error('persist flush failed', { err: e, rows: out.length, retry: retry.size });
+          failing = true;
           return 0;
         } finally { mFlush.observe(performance.now() - t0); }
       });
