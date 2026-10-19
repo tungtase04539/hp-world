@@ -544,3 +544,9 @@ block	l on
 block	cặ c
 block	b uồi
 block	đ ịt mẹ
+# --- TF-SELFHARM-INCITEMENT: xúi người khác tự hại → chặn như hate (19/10/2026)
+block	mày tự tử đi
+block	m tự tử đi
+block	tao muốn mày tự tử
+block	mày nhảy lầu đi
+block	bạn tự tử đi

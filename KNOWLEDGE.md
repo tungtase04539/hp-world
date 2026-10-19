@@ -630,6 +630,12 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     thành luồng `toks.pairs`, chỉ khi chuỗi ghép là ĐÚNG khoá một mẫu một-từ (không infix) và mẫu đó viết CÓ DẤU hoặc ≥ 4 chữ
     (Opus thêm khi duyệt: `thật c ak` = "cậu à" từng thành `cak`, `k ms đâu` thành `kms`). Hit tính là lách (`evasion`).
     Test: `server/test/safety_filter_uneven_split.test.js` + corpus.
+  - TF-SELFHARM-INCITEMENT: hit `self_harm` mà có đại từ ngôi 2 (mày/mầy/mi/m/bạn/cậu, ≤ 2 token trước) + `đi` ngay sau, hoặc
+    `muốn/bảo/khuyên/cho` + mày/m (`tao muốn mày tự tử`) = XÚI GIỤC → đổi thành `hate`/blockflag (chặn + hàng chờ, support=false).
+    Có `đừng/không/chớ` ở giữa = quan tâm, giữ nguyên. em/anh/chị/tao/mình KHÔNG là đích (người nói đang tự kể). `isIncitement()` chạy trên
+    đúng luồng token của hit. Test: `server/test/safety_selfharm_incitement.test.js` + corpus.
+  - Bài học điều phối: kiểm thử chấp nhận viết mù có thể SAI (lấy nguyên 'chó1' → block từ đề, nhưng `chó` một mình không phải mẫu) —
+    khi mọi ứng viên trượt cùng một ca, kiểm lại ca đó trên mã gốc trước khi kết luận fixer sai.
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).

@@ -705,6 +705,38 @@ function detectHandle(toks, flat, display) {
 // ---- main entry -----------------------------------------------------------------------------------------------------
 const SEV = { pass: 0, flag: 1, mask: 2, block: 3 };
 
+// TF-SELFHARM-INCITEMENT: a self-harm term aimed at a SECOND person ('mày tự tử đi', 'tao muốn mày tự tử') is
+// incitement, not a disclosure. It is blocked and reported as hate (the existing reason code), and never gets the
+// support line. A first-person disclosure ('mình muốn tự tử', 'thôi tao tự tử đi cho rồi') keeps flag + support.
+// Shapes, over the same token stream as the self-harm hit:
+//   <2p> [≤2 words] <act> đi / luôn đi        ('mày tự tử đi', 'm tự tử đi', 'bạn tự tử đi')
+//   muốn/bảo/khuyên/cho <2p> <act>            ('tao muốn mày tự tử')
+// 'đừng' / 'không' / 'chớ' between the pronoun and the act is care, not incitement. em/anh/chị/tao/tôi/mình/tớ/t are
+// deliberately NOT targets: in 'em muốn tự tử' / 'thôi tao tự tử đi cho rồi' they are the person at risk.
+const SECOND_PERSON = new Set(['mày', 'mầy', 'may', 'mi', 'm', 'bạn', 'ban', 'cậu', 'cau']);
+const SECOND_STRICT = new Set(['mày', 'mầy', 'may', 'mi', 'm']);   // may also take the "muốn/bảo …" shape
+const WANT_VERB = new Set(['muốn', 'muon', 'bảo', 'bao', 'khuyên', 'khuyen', 'cho']);
+const NEGATION = new Set(['đừng', 'dung', 'không', 'khong', 'ko', 'k', 'chẳng', 'chang', 'chả', 'cha', 'chớ']);
+const IMPERATIVE = new Set(['đi', 'di']);
+
+function isIncitement(T, h) {
+  if (!T || h.i < 0 || h.j <= h.i) return false;
+  const acc = (k) => (k >= 0 && k < T.length ? T[k].acc : '');
+  const neg = (k) => NEGATION.has(acc(k));
+  for (let k = Math.max(0, h.i - 2); k < h.i; k++) {
+    if (!SECOND_PERSON.has(acc(k))) continue;
+    let negated = false;
+    for (let q = k + 1; q < h.i; q++) if (neg(q)) { negated = true; break; }
+    if (negated) continue;
+    for (let q = h.j; q < Math.min(T.length, h.j + 2); q++) if (IMPERATIVE.has(acc(q))) return true;
+    if (!SECOND_STRICT.has(acc(k))) continue;
+    for (let w = k - 1; w >= Math.max(0, k - 2); w--) {
+      if (WANT_VERB.has(acc(w)) && !neg(w - 1) && !neg(w - 2)) return true;
+    }
+  }
+  return false;
+}
+
 export function analyzeChat(text, opts = {}) {
   if (!C) setLists(DEFAULT_LISTS);
   const maxChars = opts.maxChars ?? CHAT.MAX_CHARS;
@@ -739,6 +771,12 @@ export function analyzeChat(text, opts = {}) {
     hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.alt });
   }
   if (toks.some((tk) => tk.conf && tk.word)) reasons.push('mixed_script');
+
+  // a self-harm hit aimed at another person is incitement: re-label it as hate (existing blockflag reason) so it is
+  // blocked + queued for the owner, and so it never sets support. Disclosures outside these shapes are untouched.
+  for (const h of hits) {
+    if (h.reason === 'self_harm' && isIncitement(h.toks || toks, h)) { h.reason = 'hate'; h.action = 'blockflag'; }
+  }
 
   let action = 'pass', flag = false, support = false;
   const maskSpans = [];
