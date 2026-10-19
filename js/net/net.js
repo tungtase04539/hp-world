@@ -32,6 +32,12 @@ const RECON_MS = 2000;         // keyframe: chậm nhất sau chừng này mọi
 // Khách trên GitHub Pages nhận bản mới NGAY, còn máy chủ Docker chỉ đổi khi chủ máy chủ khởi động lại. Khi máy chủ CŨ hơn
 // trang đang chạy, tải lại trang không thể giúp gì → chơi Khám phá và thử lại thưa (§dưới: showServerOld).
 const SERVER_OLD_RETRY_MS = 60000;
+// NET-NEVER-LIVE-STUCK: đã có vé nhưng WELCOME không bao giờ tới (worker 404 / script lỗi, /play bị chặn, sai URL ws,
+// vòng AUTH: vé bị từ chối liên tiếp) → trước đây conn kẹt 'connecting'/'joining' mãi, HUD "Đang kết nối…", người chơi
+// thực ra đang ở một mình. Đồng hồ tính từ lần ĐẦU vào chuỗi chưa-live và KHÔNG reset theo từng lần thử (vòng auth nhanh
+// sẽ đẩy hạn ra mãi); hết hạn → Khám phá + báo MỘT lần + tiếp tục thử lại theo joinBackoff. Worker không tự làm được
+// việc này: NET-NO-PONG-WATCHDOG chỉ chạy khi phase 'live' (chưa WELCOME thì chưa có vòng PING).
+const CONNECT_TIMEOUT_MS = 15000;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Thời hạn trong gói: EVENT SANCTION args là i32 (shared/protocol.js:81,94), nên sentinel "vĩnh viễn" 0xFFFFFFFF bị máy
@@ -71,6 +77,8 @@ function build(deps) {
   let pendingSpawn = null;     // {x, z, yaw, rejoin}
   let placing = false;         // máy chủ đang ĐẶT người chơi (applySpawn → G.place): chặn STATE sự kiện của lên/xuống xe
   let everLive = false, lostShown = false, joinBusy = false, joinTimer = 0, joinBackoff = 2000, noRejoin = false;
+  // NET-NEVER-LIVE-STUCK: connectAt = mốc đầu chuỗi chưa-live (0 = không chờ); connectTimer = hạn WELCOME đang treo.
+  let connectAt = 0, connectTimer = 0, connectFailShown = false;
   let serverOld = false;       // máy chủ đang chạy PROTO_VERSION cũ hơn trang này → đã báo riêng, KHÔNG nhắc tải lại
   // Đường link TẠM (*.trycloudflare.com) không bao giờ quay lại sau khi chủ máy chủ bật lại tunnel (VAN_HANH §16.5): mất
   // > 30 s thì nói thật "có thể đã đổi link" thay vì "đang nối lại…" mãi (vòng sửa 1 MP-2b). Vẫn tự thử nối lại như cũ.
@@ -318,7 +326,17 @@ function build(deps) {
     if (worker) return worker;
     worker = new Worker(new URL('./net_worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = (ev) => { try { onWorker(ev.data); } catch (e) { console.warn('[net] lỗi xử lý tin:', e); } };
-    worker.onerror = (e) => { console.warn('[net] worker lỗi:', e.message || e); };
+    worker.onerror = (e) => {
+      console.warn('[net] worker lỗi:', e.message || e);
+      // NET-NEVER-LIVE-STUCK: script worker 404 / lỗi nạp (index.html sai đường dẫn, CSP…) → worker câm vĩnh viễn:
+      // không status, không welcome. Trước đây chỉ console.warn → HUD "Đang kết nối…" mãi. Báo Khám phá (một lần) + thử lại.
+      try {
+        if (mode !== 'online' || noRejoin || conn === 'live' || conn === 'closed' || conn === 'off' || conn === 'queue') return;
+        enterExplore();
+        notifyConnectFail();
+        if (!joinTimer && !joinBusy) { retryJoin(joinBackoff); joinBackoff = Math.min(15000, joinBackoff * 2); }
+      } catch (err) { }
+    };
     return worker;
   }
   const wpost = (m) => { try { if (worker) worker.postMessage(m); } catch (e) { } };
@@ -332,6 +350,7 @@ function build(deps) {
   }
   function goSolo() {
     mode = 'solo';
+    stopConnectWatch();
     if (worker) wpost({ t: 'close' });
     if (ra) { try { ra.dispose(); } catch (e) { } ra = null; }   // một mình: không giữ nhóm vẽ người khác
     conn = 'off';
@@ -353,6 +372,7 @@ function build(deps) {
       clearServerOld();            // máy chủ đã cùng phiên bản → bỏ lời báo "máy chủ cũ" (nếu có)
       if (!started) setErr('');    // vào được: xoá lời báo cũ (hàng chờ / lỗi) còn trên màn tiêu đề
       if (conn !== 'lost') conn = 'connecting';
+      startConnectWatch();         // hạn WELCOME: hết hạn mà chưa live → Khám phá (NET-NEVER-LIVE-STUCK)
       wpost({ t: 'connect', url: cfg.ws, ticket: r.ticket, tier });
       renderPill();
       return;
@@ -360,6 +380,7 @@ function build(deps) {
     if (r.ok && r.queue) {
       queueInfo = r.queue;
       conn = 'queue';
+      stopConnectWatch();          // chưa mở WS: hàng chờ có nhịp thử lại riêng, không phải "chờ WELCOME"
       const qtxt = tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30, t, tf) });
       if (!lostShown) ui.toast(qtxt, 6000);
       // chưa onStart: màn tiêu đề (z-index 50) che toast (30) và CHƯA có chat → hiện luôn trên ô lỗi của tiêu đề
@@ -379,10 +400,11 @@ function build(deps) {
         showServerOld();
         enterExplore();
         retryJoin(SERVER_OLD_RETRY_MS);
-      } else { conn = 'closed'; noRejoin = true; showReload(); }
+      } else { conn = 'closed'; noRejoin = true; stopConnectWatch(); showReload(); }
     }
     else if (code === 'banned' || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused' || code === 'origin_not_allowed') {
       conn = 'closed'; noRejoin = true;
+      stopConnectWatch();
       const txt = errText(r);
       ui.toast(txt, 8000); if (chat) chat.system(txt, 'error');
       // chưa onStart: màn tiêu đề che toast + chat chưa tồn tại → người chơi không thấy lý do, tưởng chơi một mình.
@@ -400,6 +422,40 @@ function build(deps) {
     renderPill();
   }
   function retryJoin(ms) { clearTimeout(joinTimer); joinTimer = setTimeout(() => { joinTimer = 0; doJoin(); }, ms + Math.random() * 1000); }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // NET-NEVER-LIVE-STUCK — đồng hồ WELCOME (chạy ở luồng chính; worker chỉ có watchdog khi đã 'live')
+  // Đặt hạn MỘT lần cho cả chuỗi chưa-live: các lần thử lại nhanh (auth/expired) không được đẩy hạn ra mãi.
+  function startConnectWatch() {
+    if (connectTimer || mode !== 'online') return;
+    connectAt = performance.now();
+    connectTimer = setTimeout(onConnectTimeout, CONNECT_TIMEOUT_MS);
+  }
+  function stopConnectWatch() { clearTimeout(connectTimer); connectTimer = 0; connectAt = 0; }
+  function connectWatchExpired() { return connectAt > 0 && performance.now() - connectAt >= CONNECT_TIMEOUT_MS; }
+  function onConnectTimeout() {
+    connectTimer = 0;
+    if (mode !== 'online' || noRejoin || conn === 'live' || conn === 'closed' || conn === 'queue' || conn === 'off') { connectAt = 0; return; }
+    log(`không có WELCOME sau ${CONNECT_TIMEOUT_MS} ms (conn=${conn}) — chuyển Khám phá, vẫn thử lại`);
+    enterExplore();                // 'connecting'/'joining' → 'lost'; pill "Khám phá · Đang nối lại…"
+    notifyConnectFail();
+    // đã có lần thử hẹn sẵn (needTicket 'auth' → retryJoin) thì KHÔNG hẹn lại: hẹn lại mỗi 15 s với độ trễ ≥ 15 s sẽ đẩy
+    // lần thử ra mãi, không bao giờ join nữa (Opus duyệt: harness verify_clear, 3 lần join rồi dừng hẳn)
+    if (!joinTimer && !joinBusy) { retryJoin(joinBackoff); joinBackoff = Math.min(15000, joinBackoff * 2); }
+    // Cửa sổ cho lần thử kế: socket treo tiếp (không close, không needTicket) thì vẫn có nhịp thử lại.
+    connectAt = performance.now();
+    connectTimer = setTimeout(onConnectTimeout, CONNECT_TIMEOUT_MS);
+  }
+  // Người chơi CHƯA từng vào thành phố: màn tiêu đề (z-index 50) che toast → ghi cả ô lỗi; chỉ báo MỘT lần.
+  function notifyConnectFail() {
+    if (everLive || connectFailShown) return;
+    connectFailShown = true;
+    const txt = t('mpLost');
+    ui.toast(txt, 5000);
+    if (chat) chat.system(txt, 'error');
+    if (!started && !serverOld) setErr(txt);
+    renderPill();
+  }
 
   // mất máy chủ → chế độ Khám phá (người khác biến mất, game chạy một mình), tự nối lại. Rớt NGẮN (RESUME < 3 s) chỉ đổi
   // biểu tượng trạng thái: không báo, không xoá người khác (khung KEYFRAME sau resume tự khớp lại) → không nhấp nháy.
@@ -459,6 +515,7 @@ function build(deps) {
   // vào chế độ Khám phá và hẹn thử lại thưa (doJoin xếp lịch). Nút trên pill vẫn cho thử ngay.
   function showServerOld() {
     serverOld = true;
+    stopConnectWatch();           // hẹn thử lại riêng 60 s (doJoin) — đồng hồ WELCOME 15 s không được chen vào
     if (!document.getElementById('mpServerOld')) {
       const b = document.createElement('div');
       b.id = 'mpServerOld';
@@ -505,6 +562,8 @@ function build(deps) {
         log('cần vé mới:', m.reason);
         if (m.reason === 'resume_rejected' || m.reason === 'expired') tel.inc('rejoins');
         if (conn === 'live') enterExplore();
+        // Chưa từng live mà đồng hồ WELCOME đã hết hạn (timer có thể bị trình duyệt hoãn ở tab nền) → Khám phá + báo.
+        else if ((conn === 'connecting' || conn === 'joining') && connectWatchExpired()) { enterExplore(); notifyConnectFail(); }
         // máy chủ bảo lùi (SYSTEM BACKOFF) hoặc vé bị từ chối liên tiếp ('auth') → chờ, không vòng join → HELLO tức thì
         const wait = Math.max(m.backoffMs || 0, m.reason === 'auth' ? joinBackoff : 0);
         if (m.reason === 'auth') joinBackoff = Math.min(15000, joinBackoff * 2);
@@ -520,8 +579,11 @@ function build(deps) {
   function onStatus(m) {
     if (m.s === 'wait' || m.s === 'resuming') {
       if (conn === 'live') { tel.inc('reconnects'); enterExplore(); }
+      // NET-NEVER-LIVE-STUCK: worker 'wait' trước WELCOME mà đồng hồ đã hết hạn → đang ở một mình, phải nói cho người chơi.
+      else if ((conn === 'connecting' || conn === 'joining') && connectWatchExpired()) { enterExplore(); notifyConnectFail(); }
     } else if (m.s === 'closed') {
-      if (m.code === CLOSE.NORMAL && mode !== 'online') { conn = 'off'; renderPill(); return; }
+      if (m.code === CLOSE.NORMAL && mode !== 'online') { conn = 'off'; stopConnectWatch(); renderPill(); return; }
+      stopConnectWatch();          // worker đã đóng hẳn; nhánh máy-chủ-cũ bên dưới tự hẹn 60 s
       conn = 'closed';
       // CLOSE.PROTO ngay sau SYS.RELOAD của máy chủ CŨ: đã báo "máy chủ cũ" + hẹn thử lại ở trên → không khoá
       // nối lại và không hiện banner tải lại (bấm tải lại chỉ quay lại đúng bản client này).
@@ -542,6 +604,10 @@ function build(deps) {
     if (!Number.isFinite(clockOff) && Number.isFinite(m.serverTime)) clockOff = m.serverTime - (performance.timeOrigin + performance.now());
     const wasLost = conn === 'lost' || lostShown;   // (thông báo "đã nối lại" chỉ khi đã báo mất)
     conn = 'live';
+    stopConnectWatch();                               // WELCOME tới → hết chờ (NET-NEVER-LIVE-STUCK)
+    // lần join đã hẹn (hạn WELCOME có thể chạy TRƯỚC tin welcome khi luồng chính bị khoá lúc dựng thế giới) không còn
+    // cần: để nó chạy sẽ xin vé mới và worker mở socket mới, đá chính phiên đang sống
+    clearTimeout(joinTimer); joinTimer = 0;
     joinBackoff = 2000;
     tel.offline(false);
     if (ra) ra.self(netId);
