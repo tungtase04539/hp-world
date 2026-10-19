@@ -33,11 +33,12 @@ fs.mkdirSync(OUT, { recursive: true });
 // chỉ dùng độ phân giải nhỏ, perf vô nghĩa).
 const USE_GPU = !A.includes('--swiftshader');
 let releaseGpu = () => {};
-if (USE_GPU) { const { acquireGpu } = await import('./gpulock.mjs'); releaseGpu = await acquireGpu('shoot ' + OUT); }
+let GPU_ARGS = [];   // HPW_GPU=dgpu → RTX 4060, mặc định Radeon 890M (gpulock.mjs: mỗi GPU một khoá)
+if (USE_GPU) { const g = await import('./gpulock.mjs'); releaseGpu = await g.acquireGpu('shoot ' + OUT); GPU_ARGS = g.gpuChromeArgs(); }
 const br = await chromium.launch({
   executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
-  args: [...(USE_GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+  args: [...(USE_GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...GPU_ARGS] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...EXTRA_ARGS],
 });
 const pg = await br.newPage({ viewport: { width: W, height: H } });

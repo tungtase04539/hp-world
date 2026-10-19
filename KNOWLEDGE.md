@@ -375,6 +375,12 @@ node tools/qa/clearance.mjs --port 8177 --out <x.json> [--src] [--eval f.js] [--
   `%LOCALAPPDATA%\hpworld\`).
 - **playwright-core cho công cụ QA:** `cd tools/qa && npm ci` (1.48.2, node_modules không commit). Mọi công cụ lấy đường dẫn qua
   `tools/qa/pw.mjs` (PW_PATH → tools/qa/node_modules của checkout đang chạy → của checkout chính) — không còn trỏ vào thư mục tạm.
+- **HAI GPU (2026-10-19):** máy chủ dự án có Radeon 890M (iGPU, Chrome mặc định) + **RTX 4060 Laptop (dGPU)**. Mỗi GPU một khoá
+  (`hpworld_gpu.lock` = iGPU, `hpworld_gpu_dgpu.lock` = dGPU) và tối đa 1 Chrome GPU MỖI GPU (watchdog đếm theo cờ `--hpw-slot=`).
+  Chọn GPU: env `HPW_GPU=dgpu` (hoặc `gpulock.mjs run --gpu dgpu -- …`); Chrome nhận `gpuChromeArgs()`: `--force_high_performance_gpu`
+  (→ WebGL renderer "NVIDIA GeForce RTX 4060") / `--force_low_power_gpu` (→ Radeon 890M). Đo 19/10: cùng 24 góc shoot.mjs song song —
+  RTX 4060 68 s (2,8 s/góc), 890M 158 s (6,6 s/góc), 0 lỗi JS, 0 lỗi driver trong Event Log; ảnh hai GPU khác ~5 % điểm ảnh (người đi bộ
+  chuyển động). Việc chụp lớn: chia views làm 2 phần (~70 % cho dGPU) chạy song song. Số đo perf luôn ghi rõ GPU nào.
 - **DỮ LIỆU BỀN KHÔNG ĐỂ Ở THƯ MỤC TẠM (bài học 2026-10-15):** thư mục scratchpad của phiên Claude (trong %TEMP%) bị xoá sạch
   lúc 00:12 → mất 3.306 tệp ghi chú trích từ ảnh pano (fp_json) mà `tools/gen_herokit.mjs` cần → herokit chỉ còn đường
   `tools/rekey_herokit.mjs`. Mọi đầu ra tốn công tạo lại (trích xuất bằng agent, spec, công cụ QA) phải COMMIT vào repo

@@ -11,6 +11,18 @@ import path from 'path';
 import { spawn } from 'child_process';
 
 const LOCK = path.join(os.tmpdir(), 'hpworld_gpu.lock');
+// HAI GPU (2026-10-19, chủ dự án: "máy có 2 GPU, tận dụng cả 2"): Radeon 890M (iGPU, mặc định) + RTX 4060 Laptop (dGPU).
+// MỖI GPU MỘT KHOÁ, MỖI GPU TỐI ĐA 1 CHROME (8 Chrome dồn trên 1 GPU từng BSOD 0x133). Chọn GPU bằng env HPW_GPU=igpu|dgpu
+// (hoặc `gpulock.mjs run --gpu dgpu -- …`); Chrome phải được mở với gpuChromeArgs() — `--force_high_performance_gpu` chọn
+// RTX 4060 (đo: WebGL renderer 'NVIDIA GeForce RTX 4060 Laptop GPU'), `--force_low_power_gpu` giữ Radeon 890M;
+// cờ đánh dấu `--hpw-slot=` cho tools/qa/gpu_watchdog.ps1 đếm Chrome theo từng GPU.
+export const GPU_SLOT = () => (String(process.env.HPW_GPU || '').toLowerCase() === 'dgpu' ? 'dgpu' : 'igpu');
+const LOCK_DGPU = path.join(os.tmpdir(), 'hpworld_gpu_dgpu.lock');
+const lockFor = (slot) => (slot === 'dgpu' ? LOCK_DGPU : LOCK);
+const envFor = (slot) => (slot === 'dgpu' ? 'HPWORLD_GPU_LOCK_DGPU' : 'HPWORLD_GPU_LOCK');
+export function gpuChromeArgs(slot = GPU_SLOT()) {
+  return slot === 'dgpu' ? ['--force_high_performance_gpu', '--hpw-slot=dgpu'] : ['--force_low_power_gpu', '--hpw-slot=igpu'];
+}
 const STALE_MS = 20 * 60 * 1000;     // khoá không có nhịp tim quá 20 phút (chủ treo/chết) thì cướp
 const BEAT_MS = 60 * 1000;           // chủ khoá chạm mtime thư mục khoá mỗi phút (nhịp tim)
 // BÀI HỌC 2026-10-14: bản cũ cướp theo TUỔI khoá (> 20 phút) kể cả khi chủ còn sống → lượt chụp 480 ảnh (~60 phút) bị
@@ -65,25 +77,29 @@ async function waitServerIdle(who, timeoutMs) {
   }
 }
 
-export async function acquireGpu(who = 'unknown', timeoutMs = 3 * 60 * 60 * 1000) {
+export async function acquireGpu(who = 'unknown', timeoutMs = 3 * 60 * 60 * 1000, slot = GPU_SLOT()) {
   await waitServerIdle(who, timeoutMs);
   // TÁI NHẬP CÓ KIỂM: `gpulock.mjs run -- …` đặt HPWORLD_GPU_LOCK=<pid chủ khoá> cho tiến trình con (xin lại khoá
   // thường sẽ chờ chính tiến trình cha). Chỉ tái nhập khi owner.txt đúng pid đó VÀ còn sống — env cũ/sai thì xin khoá
   // thường. Tái nhập vẫn phải lấy KHOÁ CON `<LOCK>/child`: 2 hậu duệ chạy SONG SONG (`run -- bash -c "a & b"`) không
   // được mở 2 Chrome GPU cùng lúc; nối tiếp (`a; b`) thì lần lượt vào. Cha nhả khoá → khoá con mất theo.
-  const env = +(process.env.HPWORLD_GPU_LOCK || 0);
-  if (env && pidOf(LOCK) === env && alive(env)) return acquireDir(path.join(LOCK, 'child'), who, timeoutMs);
-  return acquireDir(LOCK, who, timeoutMs);
+  const L = lockFor(slot);
+  const env = +(process.env[envFor(slot)] || 0);
+  if (env && pidOf(L) === env && alive(env)) return acquireDir(path.join(L, 'child'), who, timeoutMs);
+  return acquireDir(L, who, timeoutMs);
 }
 
 // CLI: node tools/qa/gpulock.mjs run -- <cmd> [args...]
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))) {
   const i = process.argv.indexOf('--');
-  if (process.argv[2] !== 'run' || i < 0) { console.error('usage: node tools/qa/gpulock.mjs run -- <cmd> [args]'); process.exit(2); }
+  if (process.argv[2] !== 'run' || i < 0) { console.error('usage: node tools/qa/gpulock.mjs run [--gpu igpu|dgpu] -- <cmd> [args]'); process.exit(2); }
+  const gi = process.argv.indexOf('--gpu');
+  if (gi > 0 && gi < i) process.env.HPW_GPU = process.argv[gi + 1];
+  const slot = GPU_SLOT();
   const [cmd, ...args] = process.argv.slice(i + 1);
-  const rel = await acquireGpu(`cli ${cmd} ${args.join(' ').slice(0, 80)}`);
+  const rel = await acquireGpu(`cli[${slot}] ${cmd} ${args.join(' ').slice(0, 80)}`, undefined, slot);
   // spawn BẤT ĐỒNG BỘ (không spawnSync): vòng sự kiện phải chạy để nhịp tim giữ khoá trong lúc lệnh con chạy lâu
-  const child = spawn(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, HPWORLD_GPU_LOCK: String(process.pid) } });
+  const child = spawn(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, HPW_GPU: slot, [envFor(slot)]: String(process.pid) } });
   const code = await new Promise((res) => { child.on('exit', (c) => res(c ?? 1)); child.on('error', () => res(1)); });
   rel();
   process.exit(code);

@@ -22,11 +22,11 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
   const { chromium } = await import(PW);
   // KHOÁ GPU TOÀN MÁY (tools/qa/gpulock.mjs — SPEC Đợt 3 §2.0: nhiều Chrome GPU song song từng làm máy BSOD 0x133).
   // Giữ tới g.close() (hoặc tới khi tiến trình thoát). Chạy dưới `gpulock.mjs run --` thì tái nhập, không chờ.
-  const { acquireGpu } = await import('./gpulock.mjs');
+  const { acquireGpu, gpuChromeArgs } = await import('./gpulock.mjs');   // HPW_GPU=dgpu → RTX 4060 (khoá riêng)
   const releaseGpu = await acquireGpu(`launch :${port} ${quality || ''}${mobile ? ' mobile' : ''}`);
   const br = await chromium.launch({
     executablePath: CHROME, headless: true,
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader=false',
+    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader=false', ...gpuChromeArgs(),
       '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
       ...chromeArgs],   // vd. ['--disable-gpu-vsync', '--disable-frame-rate-limit'] → fps không kẹp 60 (đo A/B MP-2)
   });
