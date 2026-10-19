@@ -243,11 +243,14 @@ export function stepAllowance(modeA, modeB, dtS) {
 //                                                   sample gets FIRST_RADIUS_M + FIRST_RTT_S (fresh spawn only — a
 //                                                   takeover starts exactly at the live avatar, NET-1)
 //   const r = mc.check(clientMs16, x, z, mode, serverMs, flags)
-//       flags: bit 1 = vehicleOk (the server confirmed the mounted vehicle), bit 2 = skipSurface (tests)
+//       flags: bit 1 = vehicleOk (the server confirmed the mounted vehicle), bit 2 = skipSurface (tests),
+//              bit 4 = mountChange (the server dropped a busy-mount STATE: this sample is the dismount that follows,
+//                      judged like a real WALK↔vehicle change — MOUNT_SLACK_M once and a window boundary for later
+//                      samples; MOVE-BUSY-MOUNT-MODE-POINT)
 //       r === MV.OK → sample accepted and recorded; else violation code (sample NOT recorded); mc.hard is true for
 //       hard flags (teleport, far outside the disc). mc.lastDist / mc.lastLimit describe the failed window check.
 //   mc.correctTo(x, z, mode)                        after a CORRECT: next samples are judged from here
-export const MCF = Object.freeze({ VEHICLE_OK: 1, SKIP_SURFACE: 2 });
+export const MCF = Object.freeze({ VEHICLE_OK: 1, SKIP_SURFACE: 2, MOUNT_CHANGE: 4 });
 
 export class MoveCheck {
   constructor() {
@@ -256,6 +259,8 @@ export class MoveCheck {
     this.x = new Float64Array(n);
     this.z = new Float64Array(n);
     this.m = new Uint8Array(n);
+    this.mk = new Uint8Array(n);        // 1 = this sample was judged as a mount change (busy-mount drop, MCF.MOUNT_CHANGE):
+                                        //     the 1 s / 300 ms windows of later samples stop before it, like a real change
     this.allow = new Float64Array(n);   // cumulative allowance (m) up to this sample
     this.head = -1; this.count = 0;
     this.reset(0, 0, MODE.WALK, 0);
@@ -285,11 +290,12 @@ export class MoveCheck {
   get lastZ() { return this.count ? this.z[this.head] : this.az; }
   get lastMode() { return this.count ? this.m[this.head] : this.amode; }
 
-  _push(t, x, z, mode, add) {
+  _push(t, x, z, mode, add, mount = 0) {
     const n = MOVE.RING;
     const prevAllow = this.count ? this.allow[this.head] : 0;
     this.head = (this.head + 1) % n;
     this.t[this.head] = t; this.x[this.head] = x; this.z[this.head] = z; this.m[this.head] = mode;
+    this.mk[this.head] = mount;
     this.allow[this.head] = prevAllow + add;
     if (this.count < n) this.count++;
   }
@@ -390,7 +396,10 @@ export class MoveCheck {
     const sx = x - px, sz = z - pz;
     const step = Math.sqrt(sx * sx + sz * sz);
     const segAllow = stepAllowance(pmode, mode, dt);
-    const mountChange = isMountedMode(pmode) !== isMountedMode(mode);
+    // a real WALK↔vehicle transition, or a server-dropped busy-mount STATE standing in for one (MCF.MOUNT_CHANGE):
+    // the honest client force-dismounts beside a vehicle another session holds, which visually was a mount + dismount
+    const forcedMount = (flags & MCF.MOUNT_CHANGE) !== 0;
+    const mountChange = forcedMount || isMountedMode(pmode) !== isMountedMode(mode);
     let stepLim = segAllow * MOVE.SLACK_MUL + MOVE.SLACK_ADD_M + (mountChange ? MOVE.MOUNT_SLACK_M : 0);
     const first = this.count === 0 && this.bonus ? MOVE.FIRST_RADIUS_M : 0;
     stepLim += first;
@@ -420,7 +429,9 @@ export class MoveCheck {
         const j = (il - 1 + n) % n;
         const age = t - this.t[j];
         if (age > MOVE.LONG_MS) break;
-        if (isMountedMode(this.m[j]) !== isMountedMode(this.m[il])) { crossed = true; changes++; }
+        // a real mode change, or a sample judged as a mount change by the server (busy-mount drop): both stop the
+        // 1 s / 300 ms windows there and count once toward MOUNT_SLACK_MAX in the 4 s window
+        if (this.mk[il] || isMountedMode(this.m[j]) !== isMountedMode(this.m[il])) { crossed = true; changes++; }
         il = j; k++;
         if (!crossed) {
           if (age <= MOVE.WINDOW_MS) i = j;
@@ -451,7 +462,7 @@ export class MoveCheck {
       else if (!landOk(x, z)) return MV.WATER;
     }
 
-    this._push(t, x, z, mode, segAllow);
+    this._push(t, x, z, mode, segAllow, forcedMount ? 1 : 0);
     this.anchored = false;
     this.accepted++;
     return MV.OK;

@@ -267,9 +267,20 @@ test('movement over the wire: teleport → CORRECT (epoch 1), stale epoch ignore
     await sleep(100);
     assert.equal(sess.entity.mode, MODE.MOTO);
     assert.equal(sess.v.counts[6] || 0, 0);
+    // MOVE-BUSY-MOUNT-MODE-POINT: this is exactly what an honest optimistic mount sends while the BUSY reply is in
+    // flight (immediate STATE at the seat). It is now DROPPED — not scored, not recorded, not accepted — because the
+    // claim fails only for the ref another session holds and it is within the grace started by the BUSY above. The bus
+    // was never granted to A: the entity keeps the accepted personal-moto pose/mode and there is no MODE point.
     A.c.state({ clientMs: t1 + 66, x: OPERA.x + 0.5, z: OPERA.z, corrEpoch: 1, state: MODE.CYCLO, vehicleRef: 5 });
     await sleep(100);
-    assert.equal(sess.v.counts[6], 1, 'MODE violation for a vehicle held by someone else');
+    assert.equal(sess.v.counts[6] || 0, 0, 'optimistic mount STATE after BUSY is dropped, not scored');
+    assert.equal(sess.entity.mode, MODE.MOTO, 'a busy vehicle is never granted');
+    assert.ok(Math.abs(sess.entity.x - (OPERA.x + 0.4)) < 0.1, 'the dropped STATE never moved the entity');
+    // outside the grace the same spoof is scored exactly as before (a cheater gains nothing from the drop window)
+    await sleep(1100);
+    A.c.state({ clientMs: t1 + 1166, x: OPERA.x + 0.6, z: OPERA.z, corrEpoch: 1, state: MODE.CYCLO, vehicleRef: 5 });
+    await sleep(100);
+    assert.equal(sess.v.counts[6], 1, 'MODE violation for a vehicle held by someone else (after the grace)');
   } finally { await s.app.stop(); }
 });
 

@@ -625,6 +625,20 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
   - GW-CORRECT-LOG-QUOTA-SHARED (1): nhật ký validator của gateway có HAI hạn mức riêng mỗi phiên — `s.corrLogN` (dòng info
     `correct`, 40) và `s.violLogN` (dòng debug `violation`, 40). Trước đây 40 dòng `violation` ở LOG_LEVEL=debug ăn hết hạn
     mức nên mọi dòng `correct` sau đó của phiên bị nuốt. Trường `n` của mỗi dòng là bộ đếm của LOẠI dòng đó.
+  - MOVE-BUSY-MOUNT-MODE-POINT (2): bấm E trên cyclo/thuyền DÙNG CHUNG người khác đang giữ — client lên xe lạc quan nên
+    STATE CYCLO/BOAT + ref gửi trong 1 RTT trước BUSY bị chấm MV.MODE (+1 mỗi cái), cú xuống xe cạnh xe thêm SPEED. Đo
+    trên dot3: 10 lần bấm/10 s → 19 CORRECT rồi BỊ KICK (nặng hơn finding). Sửa (gateway.js + validate.js VAL.BUSY_* +
+    move.js): STATE có ref do phiên KHÁC giữ, trong grace 1 s sau ACTION MOUNT→BUSY (hoặc claim hỏng đầu tiên, một lần),
+    bị BỎ trước Validator (không điểm, không ghi, không nhận), tối đa `BUSY_DROP_MAX`=6 mẫu/đợt; BUSY chỉ gia hạn grace sắp
+    hết và ≤ 1 lần/750 ms → kẻ giả xe bận vẫn bị chấm/kéo về. STATE đi bộ kế tiếp (≤ 2 s) được chấm như MỘT lần lên/xuống
+    xe: cờ mới `MCF.MOUNT_CHANGE` → `MOUNT_SLACK_M` + đánh dấu ring `mk` để cửa sổ 1 s/300 ms sau dừng ở đó; cửa sổ 4 s vẫn
+    đếm vào `MOUNT_SLACK_MAX` (farm BUSY nhảy 8 m/s vẫn bị kéo về). BẪY: chỉ cộng slack cho bước xuống xe là CHƯA đủ — cửa
+    sổ của các mẫu sau vẫn với qua cú nhảy → chuỗi SPEED. Test: `move_busy_mount_acc.test.js` (kiểm thử chấp nhận viết mù,
+    đồng hồ giả `app.nowMs`), `gw_busy_mount.test.js`, core_session cập nhật có chủ đích. Abuse 200 bot (9430/9431,
+    HPMP_TEST=1): mọi tiêu chí PASS, bot trung thực 0 CORRECT. ds_bestof --diverse: bản KHÔNG spec trượt (thả mẫu bận vô
+    hạn → kẻ giả không bao giờ bị chấm), bản CÓ spec đạt.
+  - Mẹo test: đồng hồ máy chủ giả trong test tích hợp = gán `s.app.nowMs = () => T` sau khi kết nối (gateway đọc
+    `app.nowMs()` mỗi lần); nhịp thật ≥ 45 ms/tin để không chạm token bucket STATE 25/s.
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).
