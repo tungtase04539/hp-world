@@ -169,7 +169,15 @@ function tokenize(display) {
     i += n;
   }
   flush();
+  // TF-LEET-EDGE: in a token that has letters, a run of digits / leet symbols BEFORE the first letter or AFTER the last
+  // one is a word EDGE. Today such a run was turned into letters ("địt!" → "địti", "chó1" → "chói"), which changed the
+  // token key and let one punctuation mark hide a banned word. Two readings are kept:
+  //   main — edge runs are separators: 'địt!', 'chó1', 'Lồn1' → 'địt', 'chó', 'lồn' (not marked evasive: 'đi!' stays 'đi')
+  //   alt  — edge runs become letters as before ('5ex' → 'sex', '$ex', 'đi7' → 'đit'), except '!' / '¡' which are
+  //          sentence punctuation at a word edge. alt is only built when it differs from the main reading.
   const toks = [];
+  const altToks = [];
+  let altAny = false;
   for (const r of raw) {
     const u = r.units;
     // trim leading / trailing non-letters that are not leet (punctuation around a word)
@@ -179,46 +187,58 @@ function tokenize(display) {
     while (b > a && !isWordish(u[b - 1], b - 1)) b--;
     if (a >= b) continue;
     const hasLetter = u.slice(a, b).some((x) => x.cls === 'L');
-    let acc = '', evasive = false, conf = false, star = false;
-    for (let k = a; k < b; k++) {
-      const x = u[k];
-      if (x.conf) conf = true;
-      if (x.cls === 'L') acc += x.s;
-      else if (x.cls === 'D') {
-        if (hasLetter && LEET[x.s] !== undefined) { acc += LEET[x.s]; evasive = true; } else acc += x.s;
-      } else if (x.cls === 'S') {
-        if (hasLetter) { acc += LEET[x.s]; evasive = true; }
-      } else if (x.cls === 'P') {
-        if (x.s === '*' && hasLetter) { acc += '*'; star = true; evasive = true; } else if (hasLetter) evasive = true;
-      }
-    }
-    if (!acc) continue;
     const start = u[a].at, end = u[b - 1].at + u[b - 1].len;
-    const word = hasLetter;
-    acc = acc.normalize('NFC');
-    toks.push({ acc, start, end, evasive: evasive || conf, conf, star, word, letters: [...acc.replace(/\*/g, '')].length });
+    if (!hasLetter) {
+      const m = accumulate(u, a, b, false, false);
+      if (!m.acc) continue;
+      const acc = m.acc.normalize('NFC');
+      const t = { acc, start, end, evasive: m.evasive || m.conf, conf: m.conf, star: m.star, word: false, letters: [...acc.replace(/\*/g, '')].length };
+      toks.push(t); altToks.push(t);
+      continue;
+    }
+    let firstL = a, lastL = b - 1;
+    while (u[firstL].cls !== 'L') firstL++;
+    while (u[lastL].cls !== 'L') lastL--;
+    const core = accumulate(u, firstL, lastL + 1, true, false);
+    const acc = core.acc.normalize('NFC');
+    const t = { acc, start: u[firstL].at, end: u[lastL].at + u[lastL].len, evasive: core.evasive || core.conf, conf: core.conf, star: core.star, word: true, letters: [...acc.replace(/\*/g, '')].length };
+    toks.push(t);
+    if (firstL > a || lastL + 1 < b) {
+      const lead = accumulate(u, a, firstL, true, true);
+      const trail = accumulate(u, lastL + 1, b, true, true);
+      const alt = { acc: (lead.acc + core.acc + trail.acc).normalize('NFC'), start, end,
+        evasive: lead.evasive || core.evasive || trail.evasive || lead.conf || core.conf || trail.conf,
+        conf: lead.conf || core.conf || trail.conf, star: lead.star || core.star || trail.star, word: true };
+      alt.letters = [...alt.acc.replace(/\*/g, '')].length;
+      if (alt.acc !== acc) { altAny = true; alt.edge = true; altToks.push(alt); } else altToks.push(t);
+    } else altToks.push(t);
   }
   // join runs of single-letter tokens ("đ m", "c ặ c", "d i t m e"). The unjoined stream is kept too (out.split):
   // patterns that spell a one-letter pronoun ("nhà e ở đâu", "m ở quận nào") are matched against it as well
   // (fixer round 1, SO-6c: "e ở" used to be joined into one token "eở" and never matched).
-  const out = [];
-  let joinedAny = false;
-  for (let i = 0; i < toks.length;) {
-    if (toks[i].word && toks[i].letters === 1 && !toks[i].star) {
-      let j = i;
-      while (j + 1 < toks.length && toks[j + 1].word && toks[j + 1].letters === 1 && !toks[j + 1].star) j++;
-      if (j > i) {
-        let acc = '';
-        for (let k = i; k <= j; k++) acc += toks[k].acc;
-        out.push({ acc: acc.normalize('NFC'), start: toks[i].start, end: toks[j].end, evasive: true, conf: toks.slice(i, j + 1).some((t) => t.conf), star: false, word: true, joined: true });
-        joinedAny = true;
-        i = j + 1;
-        continue;
+  const joined = (list) => {
+    const arr = [];
+    let joinedAny = false;
+    for (let i = 0; i < list.length;) {
+      if (list[i].word && list[i].letters === 1 && !list[i].star) {
+        let j = i;
+        while (j + 1 < list.length && list[j + 1].word && list[j + 1].letters === 1 && !list[j + 1].star) j++;
+        if (j > i) {
+          let acc = '';
+          for (let k = i; k <= j; k++) acc += list[k].acc;
+          arr.push({ acc: acc.normalize('NFC'), start: list[i].start, end: list[j].end, evasive: true, conf: list.slice(i, j + 1).some((t) => t.conf), star: false, word: true, joined: true, edge: list.slice(i, j + 1).some((t) => t.edge) });
+          joinedAny = true;
+          i = j + 1;
+          continue;
+        }
       }
+      arr.push(list[i]);
+      i++;
     }
-    out.push(toks[i]);
-    i++;
-  }
+    return { arr, joinedAny };
+  };
+  const main = joined(toks);
+  const out = main.arr;
   const fin = (arr) => {
     for (const t of arr) {
       if (t.base !== undefined) continue;
@@ -231,8 +251,60 @@ function tokenize(display) {
     return arr;
   };
   fin(out);
-  out.split = joinedAny ? fin(toks.map((t) => ({ ...t }))) : null;
+  out.split = main.joinedAny ? fin(toks.map((t) => ({ ...t }))) : null;
+  // TF-UNEVEN-SPLIT: the joiner above rebuilds a word only when EVERY piece is a single letter, so an uneven split
+  // ('c ặc', 'đ ịt', 'l ồn', 'cặ c') leaves tokens whose keys match no pattern. Glue each adjacent uneven pair (word
+  // tokens of 1-3 letters, exactly one side single) and keep the glue only when the result is EXACTLY a one-word
+  // pattern key (no infix, no phrase) accepted as an evasion: 'c ac' matches 'cặc' like 'c ặ c', while the
+  // differently-accented 'c ác' ('các') still does not. Pairs of two single letters stay with the joiner above.
+  // Opus review: only patterns written WITH diacritics or of >= 4 letters — short bare teencode keys glue by accident
+  // in ordinary chat ('thật c ak' = "cậu à" → 'cak', 'k ms đâu' → 'kms').
+  const pairs = new Map();
+  for (let i = 0; i + 1 < toks.length; i++) {
+    const a = toks[i], b = toks[i + 1];
+    if (!a.word || !b.word || a.star || b.star || a.letters > 3 || b.letters > 3) continue;
+    if ((a.letters === 1) === (b.letters === 1)) continue;
+    const t = { acc: (a.acc + b.acc).normalize('NFC'), start: a.start, end: b.end, evasive: true, conf: a.conf || b.conf,
+      star: false, word: true, joined: true, pair: true, edge: a.edge || b.edge };
+    fin([t]);
+    const cand = C.index.get(t.key);
+    if (cand && cand.some((p) => p.toks.length === 1 && !p.infix &&
+      p.toks[0].alts.some((al) => (al.marked || al.key.length >= 4) && tokMatch(t, al, 1, { accented: false, allow: false })))) pairs.set(i, t);
+  }
+  if (pairs.size) {
+    const arr = [];
+    for (let i = 0; i < toks.length;) {
+      if (pairs.has(i)) { arr.push(pairs.get(i)); i += 2; continue; }
+      const t = { ...toks[i] };
+      fin([t]);
+      arr.push(t);
+      i++;
+    }
+    out.pairs = arr;
+  }
+  if (altAny) {
+    const alt = joined(altToks);
+    out.alt = fin(alt.arr);
+  }
   return out;
+}
+// acc of units [from, to). skipBang drops '!' / '¡' (sentence punctuation when they sit at a word edge).
+function accumulate(u, from, to, hasLetter, skipBang) {
+  let acc = '', evasive = false, conf = false, star = false;
+  for (let k = from; k < to; k++) {
+    const x = u[k];
+    if (x.conf) conf = true;
+    if (x.cls === 'L') acc += x.s;
+    else if (x.cls === 'D') {
+      if (hasLetter && LEET[x.s] !== undefined) { acc += LEET[x.s]; evasive = true; } else acc += x.s;
+    } else if (x.cls === 'S') {
+      if (skipBang && (x.s === '!' || x.s === '¡')) continue;
+      if (hasLetter) { acc += LEET[x.s]; evasive = true; }
+    } else if (x.cls === 'P') {
+      if (x.s === '*' && hasLetter) { acc += '*'; star = true; evasive = true; } else if (hasLetter) evasive = true;
+    }
+  }
+  return { acc, evasive, conf, star };
 }
 function hasLetterNear(u, k) {
   return (k > 0 && (u[k - 1].cls === 'L' || u[k - 1].cls === 'D')) || (k + 1 < u.length && (u[k + 1].cls === 'L' || u[k + 1].cls === 'D'));
@@ -633,6 +705,38 @@ function detectHandle(toks, flat, display) {
 // ---- main entry -----------------------------------------------------------------------------------------------------
 const SEV = { pass: 0, flag: 1, mask: 2, block: 3 };
 
+// TF-SELFHARM-INCITEMENT: a self-harm term aimed at a SECOND person ('mày tự tử đi', 'tao muốn mày tự tử') is
+// incitement, not a disclosure. It is blocked and reported as hate (the existing reason code), and never gets the
+// support line. A first-person disclosure ('mình muốn tự tử', 'thôi tao tự tử đi cho rồi') keeps flag + support.
+// Shapes, over the same token stream as the self-harm hit:
+//   <2p> [≤2 words] <act> đi / luôn đi        ('mày tự tử đi', 'm tự tử đi', 'bạn tự tử đi')
+//   muốn/bảo/khuyên/cho <2p> <act>            ('tao muốn mày tự tử')
+// 'đừng' / 'không' / 'chớ' between the pronoun and the act is care, not incitement. em/anh/chị/tao/tôi/mình/tớ/t are
+// deliberately NOT targets: in 'em muốn tự tử' / 'thôi tao tự tử đi cho rồi' they are the person at risk.
+const SECOND_PERSON = new Set(['mày', 'mầy', 'may', 'mi', 'm', 'bạn', 'ban', 'cậu', 'cau']);
+const SECOND_STRICT = new Set(['mày', 'mầy', 'may', 'mi', 'm']);   // may also take the "muốn/bảo …" shape
+const WANT_VERB = new Set(['muốn', 'muon', 'bảo', 'bao', 'khuyên', 'khuyen', 'cho']);
+const NEGATION = new Set(['đừng', 'dung', 'không', 'khong', 'ko', 'k', 'chẳng', 'chang', 'chả', 'cha', 'chớ']);
+const IMPERATIVE = new Set(['đi', 'di']);
+
+function isIncitement(T, h) {
+  if (!T || h.i < 0 || h.j <= h.i) return false;
+  const acc = (k) => (k >= 0 && k < T.length ? T[k].acc : '');
+  const neg = (k) => NEGATION.has(acc(k));
+  for (let k = Math.max(0, h.i - 2); k < h.i; k++) {
+    if (!SECOND_PERSON.has(acc(k))) continue;
+    let negated = false;
+    for (let q = k + 1; q < h.i; q++) if (neg(q)) { negated = true; break; }
+    if (negated) continue;
+    for (let q = h.j; q < Math.min(T.length, h.j + 2); q++) if (IMPERATIVE.has(acc(q))) return true;
+    if (!SECOND_STRICT.has(acc(k))) continue;
+    for (let w = k - 1; w >= Math.max(0, k - 2); w--) {
+      if (WANT_VERB.has(acc(w)) && !neg(w - 1) && !neg(w - 2)) return true;
+    }
+  }
+  return false;
+}
+
 export function analyzeChat(text, opts = {}) {
   if (!C) setLists(DEFAULT_LISTS);
   const maxChars = opts.maxChars ?? CHAT.MAX_CHARS;
@@ -657,10 +761,22 @@ export function analyzeChat(text, opts = {}) {
   const flat = flatForUrl(display);
   if (URL_RES.some((re) => re.test(flat)) || EMAIL_RE.test(flat)) add('url', 'block', 'url');
   if (detectPhone(display)) add('phone', 'block', 'phone');
-  if (detectHandle(toks, flat, display)) add('handle', 'block', 'handle');
+  if (detectHandle(toks, flat, display) || (toks.alt && detectHandle(toks.alt, flat, display))) add('handle', 'block', 'handle');
   for (const h of findHits(toks, ctx)) add(h.p.reason, h.p.action, h.p.term, h.i, h.j);
   if (toks.split) for (const h of findHits(toks.split, ctx)) hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.split });
+  if (toks.pairs) for (const h of findHits(toks.pairs, ctx)) hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.pairs });
+  // alt hits on tokens that kept their main reading repeat a main hit — keep only matches that touch an edge-stripped token
+  if (toks.alt) for (const h of findHits(toks.alt, ctx)) {
+    if (!toks.alt.slice(h.i, h.j).some((tk) => tk.edge)) continue;
+    hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.alt });
+  }
   if (toks.some((tk) => tk.conf && tk.word)) reasons.push('mixed_script');
+
+  // a self-harm hit aimed at another person is incitement: re-label it as hate (existing blockflag reason) so it is
+  // blocked + queued for the owner, and so it never sets support. Disclosures outside these shapes are untouched.
+  for (const h of hits) {
+    if (h.reason === 'self_harm' && isIncitement(h.toks || toks, h)) { h.reason = 'hate'; h.action = 'blockflag'; }
+  }
 
   let action = 'pass', flag = false, support = false;
   const maskSpans = [];

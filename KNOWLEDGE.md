@@ -621,6 +621,22 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-19 (G1 bộ lọc chat dùng chung — `js/shared/textfilter.js`; Opus điều phối, DeepSeek-Flash sửa qua `ds_bestof --diverse`):**
+  - TF-LEET-EDGE (mức 4): ký tự leet/chữ số ở MÉP từ (`địt!`, `Lồn1`, `tự tử!`) từng bị đổi thành chữ cái nên khoá từ lệch và lọt lọc.
+    Nay tokenizer giữ HAI cách đọc: chính = mép là dấu phân cách (không đánh dấu lách, nên `đi!` không còn bị bắt nhầm là `đĩ`);
+    phụ `toks.alt` = mép thành chữ như cũ (trừ `!`/`¡`) để vẫn bắt `5ex`, `$ex`, `đi7`. Hit của luồng phụ chỉ tính khi chạm token có mép;
+    `detectHandle` chạy cả luồng phụ (token chính đã bị cắt mép nên mất chữ số của id kiểu `abc123`). Test: `server/test/safety_filter_edge.test.js` + corpus.
+  - TF-UNEVEN-SPLIT: tách không đều (`c ặc`, `đ ịt`, `l ồn`, `cặ c`) nay được ghép từng CẶP token liền nhau (1–3 chữ, đúng một bên 1 chữ)
+    thành luồng `toks.pairs`, chỉ khi chuỗi ghép là ĐÚNG khoá một mẫu một-từ (không infix) và mẫu đó viết CÓ DẤU hoặc ≥ 4 chữ
+    (Opus thêm khi duyệt: `thật c ak` = "cậu à" từng thành `cak`, `k ms đâu` thành `kms`). Hit tính là lách (`evasion`).
+    Test: `server/test/safety_filter_uneven_split.test.js` + corpus.
+  - TF-SELFHARM-INCITEMENT: hit `self_harm` mà có đại từ ngôi 2 (mày/mầy/mi/m/bạn/cậu, ≤ 2 token trước) + `đi` ngay sau, hoặc
+    `muốn/bảo/khuyên/cho` + mày/m (`tao muốn mày tự tử`) = XÚI GIỤC → đổi thành `hate`/blockflag (chặn + hàng chờ, support=false).
+    Có `đừng/không/chớ` ở giữa = quan tâm, giữ nguyên. em/anh/chị/tao/mình KHÔNG là đích (người nói đang tự kể). `isIncitement()` chạy trên
+    đúng luồng token của hit. Test: `server/test/safety_selfharm_incitement.test.js` + corpus.
+  - Bài học điều phối: kiểm thử chấp nhận viết mù có thể SAI (lấy nguyên 'chó1' → block từ đề, nhưng `chó` một mình không phải mẫu) —
+    khi mọi ứng viên trượt cùng một ca, kiểm lại ca đó trên mã gốc trước khi kết luận fixer sai.
+
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).
   - Công cụ mới: `tools/ai/ds_lib.mjs`, `ds_fanout.mjs`, `ds_panel.mjs`, `ds_bestof.mjs` (+ `ds_cc --no-lessons`). Test offline `tests/ai/`: 30/30, có ds_cc giả.
