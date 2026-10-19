@@ -487,8 +487,11 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   ghi luật "đường không có chữ sơn" → 1/160. Không bật suy luận: 33/160 view trả danh sách lỗi rỗng (v1) và nhiễu 4,9 %/view.
 - **Kết quả chạy đủ 4.408 view (19/10/2026, `docs/audit/SO_SANH_PANO_2026-10.md`, dữ liệu `hp-world-work/pano_full/report/`):**
   4.385 view ảnh thật dùng được, TB 54,4 % (trung vị 56, max 73), pano TB 54,4 % (max 64,3); **0 view / 0 pano ≥ 80 %**.
-  Opus chấm mù-thứ-tự 40 view (15 tệ, 15 ngẫu nhiên, 10 tốt): r 0,96 / Spearman 0,95 trên toàn dải, nhưng trong dải giữa
-  chỉ r 0,69; ánh xạ hiệu chuẩn CAO hơn Opus ~0,5 điểm (DS cho điểm "bố cục đường đúng" khi mặt tiền gần sai hẳn).
+  Opus chấm mù-thứ-tự 40 view (15 tệ, 15 ngẫu nhiên, 10 tốt) + 10 view rải dải giữa: con số ĐẠI DIỆN là nhóm ngẫu nhiên
+  r 0,69 (r 0,96 toàn dải bị thổi phồng vì mẫu dựng quanh hai đầu); ở dải 45–65 % (~80 % view) ánh xạ hiệu chuẩn CAO hơn Opus
+  **+0,8–0,9 điểm** (25 view ngẫu nhiên+rải: +0,94) → TB 54,4 % ≈ Opus 4,4–4,5 (DS cho điểm "bố cục đường đúng" khi mặt tiền
+  gần sai hẳn). Vân tay mặt tiền đã phủ 92 % nhà mặt phố ≤ 20 m quanh pano (70 % ở ≤ 40 m) — chỗ hở mặt tiền là mã DỰNG, không
+  phải thiếu fp. Lốm đốm (G23): nghi trần mip `MGP` (citygen.js:396/460) + lọc mip trên alpha phân lớp (:571–573), chưa A/B.
   Hồi quy matchPct theo tổng mức lỗi từng nhóm (R² 0,49): hệ số chặn 80 → kể cả sửa HẾT mọi lỗi liệt kê, thang này ~80.
 - **Công cụ thống kê/gom cụm (không cần GPU):** `tools/qa/pano_stats.py` (phân bố, ≥ ngưỡng, thành phần, ô 250 m, hệ × mức,
   `map.png` qua `tools/qa/pano_mapbg.mjs`), `tools/ai/ds_pano_cluster.mjs` (DeepSeek: taxonomy theo mảnh 1M ngữ cảnh → phân
