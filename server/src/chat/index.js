@@ -16,7 +16,9 @@
 //   chat.report(reporterSession, targetAccountId, reason, chatRef) → Promise<{ ok, code, reportId? }>   (REPORT_CODE)
 //   chat.isMuted(accountId) → boolean (sync, cached)
 //   chat.nicknameCheck(name) → { ok, reason }   (textfilter + brands + reserved names)
-//   chat.blocks(accountId) → Set<accountId> | null   recipients whose set contains the sender get nothing
+//   chat.blocks(accountId) → Set<accountId> | null   recipients whose set contains the sender get nothing.
+//       FAIL CLOSED while the list is unknown (load pending or failed): a Set-like whose has() is always true, so
+//       the gateway's isBlocked() drops every line. null only for non-UUID ids and when there is no DB (no blocks).
 //   additive: isBanned, sanctionOf, loadAccount, forget, setBlock, listBlocks, sanction, revokeSanction, recent,
 //             context, systemLine, reloadLists, saveList, purge, flush, stats, POLICY
 //
@@ -368,13 +370,61 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   }
 
   // ---- blocks -------------------------------------------------------------------------------------------------------
-  async function loadBlocks(acc) {
-    if (!db || !isUuid(acc)) return null;
-    const rows = (await db.query(`SELECT target_id AS id FROM social_blocks WHERE account_id = $1
-      UNION SELECT account_id AS id FROM social_blocks WHERE target_id = $1 AND kind = 'block'`, [acc])).rows;
-    const set = new Set(rows.map((r) => r.id));
-    blockCache.set(acc, set);
-    return set;
+  // CHAT-BLOCK-FAIL-OPEN: an account whose block list is not in the cache yet (join preload still running, or the DB
+  // query failed) used to answer null → the gateway treats that as "not blocked" → the blocked person's chat was
+  // delivered, possibly for the whole session (player:join has no retry). Fail closed instead: while unknown, has()
+  // answers true for everyone, so isBlocked() drops the line. The preload is kicked off (or retried) lazily.
+  const UNKNOWN_BLOCKS = Object.freeze({
+    size: 0,
+    has: () => true,                       // every sender is treated as blocked until social_blocks has been read
+    [Symbol.iterator]: function* () {},
+  });
+  const BLOCK_RETRY_MS = [1000, 2000, 5000];   // then every BLOCK_RETRY_MAX_MS, for as long as the account is cached
+  const BLOCK_RETRY_MAX_MS = 30_000;
+  const blockLoads = new Map();          // acc → { attempts, failed, nextAt, timer, inflight } — deleted once loaded
+
+  function blockRetryDelay(attempts) {
+    return attempts <= BLOCK_RETRY_MS.length ? BLOCK_RETRY_MS[attempts - 1] : BLOCK_RETRY_MAX_MS;
+  }
+
+  function scheduleBlockRetry(acc, st, delay) {
+    if (st.timer || blockLoads.get(acc) !== st) return;
+    st.timer = setTimeout(() => { st.timer = null; loadBlocks(acc); }, delay);
+    st.timer.unref?.();                  // a pending retry must not keep the process alive
+  }
+
+  // Never rejects: a failed load leaves the account fail-closed, logs ONE warn for that failure and schedules the next
+  // attempt (1 s → 2 s → 5 s → every 30 s), coalescing concurrent calls. blocks() also retries on demand.
+  function loadBlocks(acc) {
+    if (!db || !isUuid(acc)) return Promise.resolve(null);
+    const st = blockLoads.get(acc) || { attempts: 0, failed: false, nextAt: 0, timer: null, inflight: null };
+    blockLoads.set(acc, st);
+    if (st.inflight) return st.inflight;
+    st.attempts += 1;
+    st.inflight = (async () => {
+      try {
+        const rows = (await db.query(`SELECT target_id AS id FROM social_blocks WHERE account_id = $1
+          UNION SELECT account_id AS id FROM social_blocks WHERE target_id = $1 AND kind = 'block'`, [acc])).rows;
+        if (blockLoads.get(acc) !== st) return null;      // forget() ran while the query was in flight
+        const set = new Set(rows.map((r) => r.id));
+        blockCache.set(acc, set);
+        blockLoads.delete(acc);
+        if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+        return set;
+      } catch (e) {
+        // a failed RE-load (setBlock) must not keep serving the stale list: closed until the retry succeeds
+        if (blockLoads.get(acc) === st) blockCache.delete(acc);
+        st.failed = true;
+        const delay = blockRetryDelay(st.attempts);
+        st.nextAt = now() + delay;
+        log?.warn('loadBlocks failed — chat fails closed until the block list loads', { accountId: acc, attempt: st.attempts, err: e.message });
+        scheduleBlockRetry(acc, st, delay);
+        return null;
+      } finally {
+        st.inflight = null;
+      }
+    })();
+    return st.inflight;
   }
 
   // ---- the service --------------------------------------------------------------------------------------------------
@@ -510,9 +560,28 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       return out;
     },
     nicknameCheck: (name) => checkNickname(name),
-    blocks: (accountId) => blockCache.get(accountId) || null,
-    async loadAccount(accountId) { if (isUuid(accountId)) await loadBlocks(accountId); return chat.blocks(accountId); },
-    forget(accountId) { blockCache.delete(accountId); },
+    blocks(accountId) {
+      // no persistent blocks at all (no DB) or not an account id → nothing to enforce
+      if (!db || !isUuid(accountId)) return null;
+      const set = blockCache.get(accountId);
+      if (set) return set;
+      const st = blockLoads.get(accountId);
+      // first ask (preload not started yet) or retry after a failure once the backoff has elapsed
+      if (!st) loadBlocks(accountId);
+      else if (st.failed && !st.inflight && now() >= st.nextAt) loadBlocks(accountId);
+      return UNKNOWN_BLOCKS;
+    },
+    async loadAccount(accountId) {
+      if (!db || !isUuid(accountId)) return null;
+      await loadBlocks(accountId);
+      return chat.blocks(accountId);
+    },
+    forget(accountId) {
+      blockCache.delete(accountId);
+      const st = blockLoads.get(accountId);
+      if (st?.timer) clearTimeout(st.timer);
+      blockLoads.delete(accountId);
+    },
     async setBlock(accountId, targetId, on = true, kind = 'block') {
       if (!isUuid(accountId) || !isUuid(targetId) || accountId === targetId || !['mute', 'block'].includes(kind)) return { ok: false };
       if (!db) return { ok: false };
@@ -521,7 +590,12 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
           ON CONFLICT (account_id, target_id) DO UPDATE SET kind = EXCLUDED.kind, created_at = now()`, [accountId, targetId, kind]);
         else await db.query('DELETE FROM social_blocks WHERE account_id = $1 AND target_id = $2', [accountId, targetId]);
       } catch (e) { log?.warn('setBlock failed', { err: e.message }); return { ok: false }; }
-      for (const a of [accountId, targetId]) if (blockCache.has(a)) await loadBlocks(a);
+      for (const a of [accountId, targetId]) {
+        // a read still in flight may predate this write: drop it (its result is discarded) and read again
+        const st = blockLoads.get(a);
+        if (st) { if (st.timer) clearTimeout(st.timer); blockLoads.delete(a); }
+        if (st || blockCache.has(a)) await loadBlocks(a);
+      }
       return { ok: true };
     },
     async listBlocks(accountId) {
