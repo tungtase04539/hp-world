@@ -689,6 +689,19 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     chấp nhận Opus viết mù + harness net.js (DOM/Worker/fetch giả, placePlayer trích từ main.js, Validator thật):
     `C:/Users/Admin/hp-world-work/sweep/g5net/acc/`. Chrome e2e `mp2_c1_e2e` (khoá GPU, máy chủ HPMP_TEST=1 cổng 9440,
     20 bot) 18/18 ĐẠT (RESUME, tắt máy chủ → Khám phá, bật lại → tự vào lại); server `npm test` 166/0; `mp2_c1_unit` 284/0.
+- **2026-10-19 (G6 — giao diện cảm ứng: chat + bảng tên; Opus điều phối, DeepSeek-V4.1-Flash F1 sửa):**
+  - **`body.touch`** (js/input.js `showTouch`): móc CSS cho "điều khiển cảm ứng đang hiện" — dùng cho bố cục cảm ứng thay vì
+    đoán theo bề rộng. Máy tính bảng (≥ 1001 px, hoặc 901–1000 px cao ≥ 501 px) trước đây lọt khe giữa các media query điện
+    thoại → ô chat nằm dưới joystick (z 21). Nay `body.touch #chatBox { left: 168px }` CHỈ trong khe đó (để không đè luật
+    điện thoại MP-2b/MOB-3: `body.touch #chatBox` thắng `#chatBox` trong media query vì độ ưu tiên cao hơn).
+  - Nút tên trong chat (`.chatLine.say .chatName`, lối vào Báo cáo/Chặn) trên cảm ứng: đệm 7 px + lề âm 7 px → vùng chạm
+    32,8–34,3 px, nhịp dòng giữ 18,8/20,3 px; máy để bàn không đổi.
+  - `js/net/nametags.js`: phép thử trong-màn-hình theo chiều dọc BẤT ĐỐI XỨNG (nấc chồng chỉ nâng lên):
+    `sy − hh0 < 1 && sy + hh0 + ls·MAX_LIFT > −1`. Bảng trọn phía trên không còn ăn suất maxTags / chặn bảng sát mép trên.
+  - `tools/qa/mp_mobile_hud.mjs` mở rộng: 5 cấu hình (doc 375×812, ngang 812×375, ipad 1024×768, ipadpro 1180×820, desk
+    1280×720 không cảm ứng), đo #joystick/#touchButtons, vùng chạm tên chat (elementFromPoint ±14 px), `--baseline` so bố cục
+    cũ ±2 px, `--only`. dot3: 22/30 (ĐỎ đúng 8 bước) → sau sửa 33/33.
+  - Còn mở (chưa sửa, ngoài phạm vi): ở ipad/ipadpro nút cảm ứng (#touchButtons) đè lên bản đồ nhỏ (#minimap) góc phải dưới.
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).

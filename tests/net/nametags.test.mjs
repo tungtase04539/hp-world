@@ -166,6 +166,57 @@ test('trễ: bảng bị chiếm chỉ ẩn sau HIDE_S, hiện lại sau SHOW_S;
   nt.dispose();
 });
 
+test('bảng tên nằm TRỌN trên màn hình không chiếm chỗ: maxTags 1 vẫn vẽ bảng ở giữa khung', () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.3, 3000);
+  camera.position.set(0, 2, 10); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
+  const nt = createNameTags({ scene, maxTags: 1 });
+  const frame = (aboveY, midY) => {
+    nt.begin(camera, 1 / 60);
+    const above = aboveY === null ? false : nt.tag(1, 'Trên Đầu#0001', 0, 0, aboveY, 0, 10, false, 17, 25);
+    const mid = nt.tag(2, 'Giữa Khung#0002', 0, 0, midY, 0, 10, false, 17, 25);
+    nt.end(); nt.mesh.onBeforeRender(fakeRenderer);
+    return { above, mid, tags: nt.stats().tags };
+  };
+  // làm nóng: mờ dần vào 0,2 s + ô atlas mới vẽ xong mới sẵn sàng ở khung sau
+  for (let i = 0; i < 10; i++) frame(null, 3);
+  assert.equal(frame(null, 3).mid, true, 'bảng giữa khung hiện khi đứng một mình');
+  // camera (0,2,10) fov 55 nhìn (0,2,0), z=0: world y 7,46 → sy ≈ 1,10, hh0 ≈ 0,036 → mép dưới ≈ 1,06 > 1
+  // (TRỌN trên màn hình; nấc chồng nâng thêm ls ≈ 0,08 vẫn ở trên mép: 1,10 + 0,036 + 0,08 > 1)
+  let last;
+  for (let i = 0; i < 90; i++) last = frame(7.46, 3);
+  assert.equal(last.above, false, 'bảng trọn trên màn hình không được vẽ');
+  assert.equal(last.mid, true, 'bảng giữa khung vẫn được vẽ dù maxTags = 1');
+  assert.equal(last.tags, 1);
+  nt.dispose();
+});
+
+test('bảng ngay DƯỚI mép dưới vẫn được NÂNG nấc vào khung (phép thử dọc không chặn nhầm phía dưới)', () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.3, 3000);
+  camera.position.set(0, 2, 10); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
+  const nt = createNameTags({ scene, maxTags: 2 });
+  // world y −3,735 → sy ≈ −1,05: nấc gốc [−1,086, −1,015] trọn dưới khung, nấc chồng sy+ls ≈ −0,97 nhô vào khung
+  const belowY = -3.735;
+  const frame = (withBlocker) => {
+    nt.begin(camera, 1 / 60);
+    const base = withBlocker ? nt.tag(1, 'Chắn Nấc#0001', 0, 0, belowY, 0, 10, false, 17, 25) : false;
+    const lifted = nt.tag(2, 'Nâng Nấc#0002', 0, 0, belowY, 0, 10, false, 17, 25);
+    nt.end(); nt.mesh.onBeforeRender(fakeRenderer);
+    return { base, lifted };
+  };
+  for (let i = 0; i < 10; i++) frame(false);   // làm nóng: mờ dần vào + ô atlas
+  assert.equal(frame(false).lifted, true, 'bảng dưới mép hiện khi đứng một mình');
+  // bảng chắn gọi TRƯỚC chiếm nấc gốc → bảng sau phải nâng lên nấc chồng (nhô vào khung) và vẫn được vẽ
+  let last;
+  for (let i = 0; i < 60; i++) last = frame(true);
+  assert.equal(last.base, true);
+  assert.equal(last.lifted, true, 'nấc chồng nhô vào khung vẫn được vẽ');
+  assert.equal(nt.stats().lifted, 1, 'bảng thứ hai nằm ở nấc chồng');
+  assert.equal(nt.stats().tags, 2);
+  nt.dispose();
+});
+
 test('ưu tiên: bạn bè thắng người lạ gần hơn khi tranh cùng chỗ', () => {
   const { ra, camera } = setup(3, [0, 2.2, 12], [0, 2, 0]);
   ra.names([{ netId: 1, name: 'Người Lạ#0001' }, { netId: 2, name: 'Bạn Thân#0002' }, { netId: 3, name: 'Chặn Nấc#0003' }]);
