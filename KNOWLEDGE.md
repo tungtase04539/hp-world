@@ -621,6 +621,11 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-19 (G4 máy chủ di chuyển/gateway — Opus điều phối, DeepSeek-Flash sửa, PHOI_HOP §2):**
+  - GW-CORRECT-LOG-QUOTA-SHARED (1): nhật ký validator của gateway có HAI hạn mức riêng mỗi phiên — `s.corrLogN` (dòng info
+    `correct`, 40) và `s.violLogN` (dòng debug `violation`, 40). Trước đây 40 dòng `violation` ở LOG_LEVEL=debug ăn hết hạn
+    mức nên mọi dòng `correct` sau đó của phiên bị nuốt. Trường `n` của mỗi dòng là bộ đếm của LOẠI dòng đó.
+
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).
   - Công cụ mới: `tools/ai/ds_lib.mjs`, `ds_fanout.mjs`, `ds_panel.mjs`, `ds_bestof.mjs` (+ `ds_cc --no-lessons`). Test offline `tests/ai/`: 30/30, có ds_cc giả.
