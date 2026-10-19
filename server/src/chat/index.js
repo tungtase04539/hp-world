@@ -53,6 +53,8 @@ export const POLICY = Object.freeze({
   CONTEXT_RADIUS_M: 60,
   CONTEXT_WINDOW_MS: 15 * MIN,
   FLAG_COOLDOWN_MS: 10 * MIN,      // one filter-flag report per account per 10 min; later hits are APPENDED to it
+  SELFHARM_COOLDOWN_MS: 30 * MIN,  // one open self-harm report per account; later self-harm lines are APPENDED to it
+  SELFHARM_REALERT_HITS: 10,       // hit count of that report that earns the one further owner alert (max 2 per report)
   GROOMING_ALERT_HITS: 2,          // personal-info probing hits by one account in the cooldown window → owner alert
   // a player report counts toward the automatic mute only with evidence + a trusted reporter (fixer round 1, SEC-2/SO-5):
   //   evidence  the target said something the reporter could have seen in the last EVIDENCE_MS (the chatRef line, or a
@@ -87,6 +89,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const lastReport = new Map();   // reporter → at
   const digitBuf = new Map();     // accountId → [{d, at}] digits of recent digit-heavy lines (split phone numbers)
   const lastFlag = new Map();     // accountId → {at, id (open filter report), probe (personal-info hits), cats}
+  const shFlag = new Map();       // accountId → {at, id, hits, alerts, cats, idPromise (open self-harm report)}
   let flushing = null;
 
   const m = metrics ? {
@@ -267,23 +270,70 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   // filter flag → owner queue (report with source 'filter')
   // Within FLAG_COOLDOWN_MS one account gets ONE open filter report; every later flagged line is appended to it (hit
   // count, reasons, the line itself) instead of being dropped — a grooming escalation (age → address → photo → home
-  // alone) shows up in full in the owner's queue (fixer round 1, SO-1). Self-harm always gets its own report + alert.
+  // alone) shows up in full in the owner's queue (fixer round 1, SO-1).
+  // Self-harm is folded the same way but over its own longer window: ONE open report per account per
+  // SELFHARM_COOLDOWN_MS, later lines appended, and at most two owner alerts (the first, then one when the report
+  // reaches SELFHARM_REALERT_HITS). Without this every self-harm line would page the owner at chat rate.
   const lineJson = (l, who) => ({ ref: l.ref, at: new Date(l.at).toISOString(), name: l.name, accountId: l.accountId, text: l.text,
     raw: l.raw || undefined, action: l.action, reasons: l.reasons?.length ? l.reasons : undefined, who, mark: true });
+  const appendFlag = (id, cats, line) => db.query(
+    `UPDATE reports SET hits = hits + 1, detail = $2, context = context || $3::jsonb WHERE id = $1`,
+    [id, [...cats].join(','), JSON.stringify([lineJson(line, 'target')])]);
+  const selfHarmAlert = (id, hits) => alerts?.send('selfharm', hits > 1
+    ? `Một người chơi vẫn tiếp tục nhắc tới chuyện tự hại trong chat (báo cáo #${id}, ${hits} lần). Hãy xem ngay trang quản trị.`
+    : `Một người chơi vừa nhắc tới chuyện tự hại trong chat (báo cáo #${id}). Hãy xem trang quản trị.`).catch(() => {});
+
+  async function selfHarmReport(session, line, f, t) {
+    const acc = session.accountId;
+    const open = shFlag.get(acc);
+    const st = open && t - open.at < POLICY.SELFHARM_COOLDOWN_MS ? open : null;
+    if (st) {
+      // a concurrent line of this account may still be waiting for the INSERT to hand back the report id
+      let id = st.id;
+      if (id == null) { try { id = await st.idPromise; } catch { id = null; } }
+      if (!id) return null;   // the INSERT failed and dropped the state; the next line opens a fresh report
+      st.hits += 1;
+      for (const r of f.reasons) st.cats.add(r);
+      try { await appendFlag(id, st.cats, line); } catch (e) { log?.warn('selfharm append failed', { err: e.message }); }
+      if (st.hits >= POLICY.SELFHARM_REALERT_HITS && st.alerts < 2) { st.alerts = 2; selfHarmAlert(id, st.hits); }
+      return id;
+    }
+    // open one report for this cooldown window. Publish the state (with the id promise) BEFORE awaiting the INSERT so
+    // another self-harm line of the same account appends to this report instead of inserting a second one.
+    const state = { at: t, id: null, hits: 1, alerts: 0, cats: new Set(f.reasons), idPromise: null };
+    shFlag.set(acc, state);
+    state.idPromise = (async () => {
+      try {
+        const ctx = await context(acc, line.ref, null);
+        const r = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, chat_ref, context, at)
+          VALUES ('filter', $1, $2, 0, $3, $4, $5, $6) RETURNING id, at`, [acc, session.displayName || null, f.reasons.join(','), line.ref, JSON.stringify(ctx), new Date(t)]);
+        state.id = r.id;
+        m?.reports.inc(1, { source: 'filter' });
+        bus?.emit('report:new', { report: { id: r.id, source: 'filter', targetId: acc, targetName: session.displayName, detail: f.reasons.join(',') } });
+        state.alerts = 1;
+        selfHarmAlert(r.id, 1);
+        return r.id;
+      } catch (e) {
+        log?.warn('flag report failed', { err: e.message });
+        if (shFlag.get(acc) === state) shFlag.delete(acc);
+        return null;
+      }
+    })();
+    return state.idPromise;
+  }
+
   async function flagReport(session, line, f) {
     const acc = session.accountId;
     const t = now();
+    if (!db) return null;
+    if (f.support) return selfHarmReport(session, line, f, t);
     const probe = f.reasons.includes('personal_info');
     let st = lastFlag.get(acc);
     if (st && t - st.at >= POLICY.FLAG_COOLDOWN_MS) st = null;
-    if (!db) return null;
-    if (st && st.id && !f.support) {
+    if (st && st.id) {
       st.probe += probe ? 1 : 0;
       for (const r of f.reasons) st.cats.add(r);
-      try {
-        await db.query(`UPDATE reports SET hits = hits + 1, detail = $2, context = context || $3::jsonb WHERE id = $1`,
-          [st.id, [...st.cats].join(','), JSON.stringify([lineJson(line, 'target')])]);
-      } catch (e) { log?.warn('flag append failed', { err: e.message }); }
+      try { await appendFlag(st.id, st.cats, line); } catch (e) { log?.warn('flag append failed', { err: e.message }); }
       if (probe && st.probe >= POLICY.GROOMING_ALERT_HITS && !st.alerted) {
         st.alerted = true;
         alerts?.send('grooming', `Một người chơi hỏi thông tin cá nhân nhiều lần liên tiếp (tuổi / nhà / ảnh…) — báo cáo #${st.id}. Hãy xem ngay trang quản trị.`).catch(() => {});
@@ -296,10 +346,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         VALUES ('filter', $1, $2, 0, $3, $4, $5, $6) RETURNING id, at`, [acc, session.displayName || null, f.reasons.join(','), line.ref, JSON.stringify(ctx), new Date(t)]);
       m?.reports.inc(1, { source: 'filter' });
       bus?.emit('report:new', { report: { id: r.id, source: 'filter', targetId: acc, targetName: session.displayName, detail: f.reasons.join(',') } });
-      if (!f.support) lastFlag.set(acc, { at: t, id: r.id, probe: probe ? 1 : 0, cats: new Set(f.reasons), alerted: false });
-      else if (!st) lastFlag.set(acc, { at: t, id: null, probe: 0, cats: new Set(), alerted: false });
-      if (f.support) alerts?.send('selfharm', `Một người chơi vừa nhắc tới chuyện tự hại trong chat (báo cáo #${r.id}). Hãy xem trang quản trị.`).catch(() => {});
-      else if (f.reasons.includes('hate')) alerts?.send('flag', `Chat có lời miệt thị / đe doạ bị chặn (báo cáo #${r.id}).`).catch(() => {});
+      lastFlag.set(acc, { at: t, id: r.id, probe: probe ? 1 : 0, cats: new Set(f.reasons), alerted: false });
+      if (f.reasons.includes('hate')) alerts?.send('flag', `Chat có lời miệt thị / đe doạ bị chặn (báo cáo #${r.id}).`).catch(() => {});
       return r.id;
     } catch (e) { log?.warn('flag report failed', { err: e.message }); return null; }
   }
@@ -572,6 +620,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       for (const [k, d] of digitBuf) if (!d.length || t - d[d.length - 1].at > 60_000) digitBuf.delete(k);
       for (const [k, v] of lastReport) if (t - v > POLICY.REPORT_DUP_MS) lastReport.delete(k);
       for (const [k, v] of lastFlag) if (t - v.at > POLICY.FLAG_COOLDOWN_MS) lastFlag.delete(k);
+      for (const [k, v] of shFlag) if (t - v.at > POLICY.SELFHARM_COOLDOWN_MS) shFlag.delete(k);
       for (const [k, e] of sanc) if (e.mute <= t && e.shadow <= t && e.ban <= t) sanc.delete(k);
     },
     stats() {
