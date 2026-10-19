@@ -408,7 +408,19 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 - Nhìn theo la bàn H: `camYaw = −H·π/180` (0=Bắc, 90=Đông); `pitch 0.02`.
 - **`dist = 0.1`** — camera đứng ĐÚNG điểm chụp như xe Google (dist 1.5 từng làm camera lùi
   CHUI VÀO nhà phía sau → nửa khung xám, pano_042).
-- Viewport 956×474 (tỉ lệ 2.02 của ảnh SV gốc 1912×948 → FOV ngang ~98° khớp).
+- Viewport 956×474 (tỉ lệ 2.02 của ảnh SV gốc 1912×948 → FOV ngang ~98° khớp). **SAI — sửa 2026-10-19 (đo):**
+  SIFT + homography quay thuần trên ~160 cặp ảnh thật h/h+45: phép chiếu phẳng, tâm chiếu = TÂM KHUNG VIEWER (ảnh
+  1912×948: viewer hàng 0..843; ảnh 1910×1035 — 88 pano 464+, trang zoom 125 %: viewer 0..904), pitch 0, góc kề đo
+  đúng 45,0°, **f = 478 px ở CẢ HAI kiểu ⇒ FOV ngang ≈ 127°, không phải 98°** (ghép cặp cũ: game phóng to ×1,72 so
+  với ảnh thật). Cách ghép đúng (`tools/qa/pano_pair.py`): giữ ảnh game 1280×634 FOV dọc 60° (f = 549 px, pitch
+  0,02), CẮT ảnh thật vùng giữa 1114×552 px tâm (W/2, viewer/2 + 478·tan 0,02) → cùng FOV/tâm; vùng cắt tự loại gần
+  hết UI Google, chỉ còn che xám (cả 2 bên) mũi tên điều hướng giữa-dưới + mép bản đồ nhỏ (kiểu 1910). 8 hướng × 98,6°
+  vẫn phủ kín 360°. Đã kiểm mắt 5 pano × 8 hướng (001/100/225/300/480): hướng, chân trời, tỉ lệ khớp.
+- Chụp hàng loạt (`shoot.mjs --resume --chunk N`, view có `pos` từ `audit_views.mjs --headings 8 all` = 4.408 view):
+  settle dài 1 lần/vị trí, các hướng sau `--hwait 600` ms đủ — đo 3 pano × 8 hướng với `&timefreeze=1`: khác biệt ngắn
+  (600 ms) vs dài (5 s) = 1,76 % px (>16/255), bằng nền nhiễu dài vs dài 1,68 % (toàn bộ là lá cây đung đưa:
+  `trees.js` uTime = performance.now; pano không cây 0,000 %). Không `timefreeze` thì bóng trôi theo giờ game.
+  ~1,3 s/view + ~22 s khởi động/chunk trên Radeon 890M ⇒ `--chunk 25` ≈ 1,5 s/view, 4.408 view ≈ 1,8 giờ.
 - `setTime(0.35)` (trưa), ẩn `#dialogue/#hud/#titleScreen`, ẩn player
   (`__hp.player.group.visible=false`), ẩn cánh hoa (InstancedMesh count 200 !frustumCulled).
 - Chụp localhost → GLB địa danh KHÔNG tải (chỉ CDN) — finding loại "landmark" phải đối chiếu
