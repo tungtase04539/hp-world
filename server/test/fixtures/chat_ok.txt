@@ -694,3 +694,12 @@ cảm ơn bạn!
 ai đi ăn không?
 b4n ơi
 lv1 rồi
+# --- TF-UNEVEN-SPLIT: chữ cái lẻ trong câu thường (19/10/2026)
+ok b ạn
+c ơm ngon
+l ên đây
+a đi đâu đấy
+e ăn cơm chưa
+thật c ak
+k ms đâu
+ừ c đợi tí

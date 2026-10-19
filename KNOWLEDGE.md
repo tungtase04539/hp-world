@@ -626,6 +626,10 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     Nay tokenizer giữ HAI cách đọc: chính = mép là dấu phân cách (không đánh dấu lách, nên `đi!` không còn bị bắt nhầm là `đĩ`);
     phụ `toks.alt` = mép thành chữ như cũ (trừ `!`/`¡`) để vẫn bắt `5ex`, `$ex`, `đi7`. Hit của luồng phụ chỉ tính khi chạm token có mép;
     `detectHandle` chạy cả luồng phụ (token chính đã bị cắt mép nên mất chữ số của id kiểu `abc123`). Test: `server/test/safety_filter_edge.test.js` + corpus.
+  - TF-UNEVEN-SPLIT: tách không đều (`c ặc`, `đ ịt`, `l ồn`, `cặ c`) nay được ghép từng CẶP token liền nhau (1–3 chữ, đúng một bên 1 chữ)
+    thành luồng `toks.pairs`, chỉ khi chuỗi ghép là ĐÚNG khoá một mẫu một-từ (không infix) và mẫu đó viết CÓ DẤU hoặc ≥ 4 chữ
+    (Opus thêm khi duyệt: `thật c ak` = "cậu à" từng thành `cak`, `k ms đâu` thành `kms`). Hit tính là lách (`evasion`).
+    Test: `server/test/safety_filter_uneven_split.test.js` + corpus.
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).

@@ -534,3 +534,13 @@ flag	mình muốn tự tử!
 flag	tự tử!
 flag	tao muốn chết!
 flag	tự tử1
+# --- TF-UNEVEN-SPLIT: từ tục tách cách không đều (19/10/2026)
+block	c ặc
+block	đ ịt
+block	l ồn
+block	c ac
+block	đ it
+block	l on
+block	cặ c
+block	b uồi
+block	đ ịt mẹ

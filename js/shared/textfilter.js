@@ -252,6 +252,36 @@ function tokenize(display) {
   };
   fin(out);
   out.split = main.joinedAny ? fin(toks.map((t) => ({ ...t }))) : null;
+  // TF-UNEVEN-SPLIT: the joiner above rebuilds a word only when EVERY piece is a single letter, so an uneven split
+  // ('c ặc', 'đ ịt', 'l ồn', 'cặ c') leaves tokens whose keys match no pattern. Glue each adjacent uneven pair (word
+  // tokens of 1-3 letters, exactly one side single) and keep the glue only when the result is EXACTLY a one-word
+  // pattern key (no infix, no phrase) accepted as an evasion: 'c ac' matches 'cặc' like 'c ặ c', while the
+  // differently-accented 'c ác' ('các') still does not. Pairs of two single letters stay with the joiner above.
+  // Opus review: only patterns written WITH diacritics or of >= 4 letters — short bare teencode keys glue by accident
+  // in ordinary chat ('thật c ak' = "cậu à" → 'cak', 'k ms đâu' → 'kms').
+  const pairs = new Map();
+  for (let i = 0; i + 1 < toks.length; i++) {
+    const a = toks[i], b = toks[i + 1];
+    if (!a.word || !b.word || a.star || b.star || a.letters > 3 || b.letters > 3) continue;
+    if ((a.letters === 1) === (b.letters === 1)) continue;
+    const t = { acc: (a.acc + b.acc).normalize('NFC'), start: a.start, end: b.end, evasive: true, conf: a.conf || b.conf,
+      star: false, word: true, joined: true, pair: true, edge: a.edge || b.edge };
+    fin([t]);
+    const cand = C.index.get(t.key);
+    if (cand && cand.some((p) => p.toks.length === 1 && !p.infix &&
+      p.toks[0].alts.some((al) => (al.marked || al.key.length >= 4) && tokMatch(t, al, 1, { accented: false, allow: false })))) pairs.set(i, t);
+  }
+  if (pairs.size) {
+    const arr = [];
+    for (let i = 0; i < toks.length;) {
+      if (pairs.has(i)) { arr.push(pairs.get(i)); i += 2; continue; }
+      const t = { ...toks[i] };
+      fin([t]);
+      arr.push(t);
+      i++;
+    }
+    out.pairs = arr;
+  }
   if (altAny) {
     const alt = joined(altToks);
     out.alt = fin(alt.arr);
@@ -702,6 +732,7 @@ export function analyzeChat(text, opts = {}) {
   if (detectHandle(toks, flat, display) || (toks.alt && detectHandle(toks.alt, flat, display))) add('handle', 'block', 'handle');
   for (const h of findHits(toks, ctx)) add(h.p.reason, h.p.action, h.p.term, h.i, h.j);
   if (toks.split) for (const h of findHits(toks.split, ctx)) hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.split });
+  if (toks.pairs) for (const h of findHits(toks.pairs, ctx)) hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.pairs });
   // alt hits on tokens that kept their main reading repeat a main hit — keep only matches that touch an edge-stripped token
   if (toks.alt) for (const h of findHits(toks.alt, ctx)) {
     if (!toks.alt.slice(h.i, h.j).some((tk) => tk.edge)) continue;
