@@ -37,6 +37,7 @@ export const TAG_LEVELS = [1, 0.75, 0.5, 0.25];
 const FONT = '"Segoe UI", "Noto Sans", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 const UPLOAD_MS = 100;
 const MAX_DRAW_PER_FRAME = 8;
+const MAX_LIFT = 1;                   // nấc xếp chồng cao nhất (slot 0 → 1): nấc chỉ nâng LÊN, không hạ xuống
 const PILL = (CH - 20) / CH;          // viên thuốc chiếm 44/64 chiều cao ô
 // gỡ chồng (giây / đơn vị nửa-chiều-cao màn hình)
 export const DECLUTTER = {
@@ -393,7 +394,10 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
       const k = depth > 0.3 ? 1 / (depth * tanH) : 0;
       const sx = (vx * R.x + vy * R.y + vz * R.z) * k, sy = (vx * UP.x + vy * UP.y + vz * UP.z) * k;
       const hw0 = (w / 2) * k, hh0 = rh * k, ls = r.step * k;
-      if (k === 0 || !(Math.abs(sx) - hw0 < aspect && Math.abs(sy) - hh0 - ls < 1)) {   // sau lưng / ngoài màn hình: không giữ chỗ, hiện ngay khi vào lại
+      // Tầm nhìn dọc BẤT ĐỐI XỨNG (nấc chồng chỉ nâng LÊN): mép trên xa nhất = sy + hh0 + ls·MAX_LIFT (nấc chồng),
+      // mép dưới thấp nhất = sy − hh0 (nấc gốc). Dùng |sy| như trước coi bảng nằm TRỌN TRÊN màn hình là còn thấy
+      // → nó chiếm 1 chỗ maxTags + 1 hình chữ nhật ACC và che bảng thật ở mép trên.
+      if (k === 0 || !(Math.abs(sx) - hw0 < aspect && sy - hh0 < 1 && sy + hh0 + ls * MAX_LIFT > -1)) {   // sau lưng / ngoài màn hình: không giữ chỗ, hiện ngay khi vào lại
         r.f = 0; r.vis = false; r.wasBlocked = false; r.lift = 0; r.liftTo = 0;
         return false;
       }
