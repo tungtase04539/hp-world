@@ -10,13 +10,16 @@
 ## 1. Đang làm / cần làm (bảng việc — Claude cập nhật)
 - **[sẵn sàng dùng]** Phương pháp phối hợp `docs/ai/PHOI_HOP.md` (bảng quyết định loại việc → giao thức) + công cụ
   `tools/ai/ds_fanout.mjs` / `ds_panel.mjs` / `ds_bestof.mjs` (test offline `node --test --test-concurrency=1 "tests/ai/*.test.mjs"` (39 test, ~34 s)).
-  Mặc định TẠM cho GĐ3: phản biện = `ds_panel` bổ sung cho Opus (tạm thời, n = 3 × 1 lần); sửa lỗi = F1; lỗi khó/mức 4 = `--diverse` + kiểm thử chấp nhận Opus viết MÙ — F4 là GIẢ THUYẾT chưa đo (PHOI_HOP §1.4).
-- **[cần đo thêm]** F4 trên 3–5 lỗi khó thật của game với spec + kiểm thử chấp nhận viết MÙ, chấm bằng kiểm thử ẩn (net4 F3 bị nhiễm đáp án, n = 1); đối chứng phản biện cùng chi phí (hợp 3×R1 so với R2; ds_panel có/không brief, ≥ 2 lần/đợt); ds_panel thật trên đợt mã GĐ3 đầu tiên.
+  Mặc định cho GĐ3: phản biện = `ds_panel` bổ sung cho Opus (tạm thời, n = 3 × 1 lần); sửa lỗi = F1 + Opus kiểm ĐỘC LẬP; lỗi khó/mức 4 = `--diverse` + kiểm thử chấp nhận Opus viết MÙ + Opus đọc CẢ HAI diff — F4 đã đo thực địa n = 14 (PHOI_HOP §1.5).
+- **[cần đo thêm]** F4 so với kiểm thử ẩn từ commit sửa thật (thực địa 19/10 chỉ có kiểm thử Opus viết mù); thêm ca đua/thứ tự vào kiểm thử chấp nhận rồi đo lại xem có tách được ứng viên sai không; đối chứng phản biện cùng chi phí (hợp 3×R1 so với R2; ds_panel có/không brief, ≥ 2 lần/đợt); ds_panel thật trên đợt mã GĐ3 đầu tiên.
 - **[chờ chủ dự án chốt]** Giai đoạn 3 "Đời sống thành phố" (docs/multiplayer/KE_HOACH.md §5).
   Vai trò dự kiến của DeepSeek: phản biện chéo mọi kế hoạch/đợt mã; viết test có kiểm bằng cài lỗi; rà lệch hằng số/tài liệu; soát bảo mật tĩnh; soạn nội dung tiếng Việt (thực đơn, lời thoại), luôn có Claude duyệt.
 - **[tạm dừng]** DS-1 vùng cách ly tự viết (docs/ai/DEEPSEEK_SPEC.md). Đã thay bằng DeepSeek chạy trong Claude Code (`tools/ai/ds_cc.mjs`).
 
 ## 2. Đã làm (mới nhất ở trên)
+- **2026-10-19 ĐỢT SỬA 25 LỖI (7 nhóm, Opus điều phối, DeepSeek-V4.1-Flash sửa; tích hợp `--no-ff` 0 xung đột mã):**
+  - G1 bộ lọc chat (3: LEET-EDGE, UNEVEN-SPLIT, SELFHARM-INCITEMENT) · G2 máy chủ chat (4) · G3 auth + lưu tiến trình (2) · G4 gateway/move (2) · G5 client mạng (8) · G6 giao diện cảm ứng (3) · G7 vận hành/tài liệu (3). Chi tiết KNOWLEDGE §10, số đo PHOI_HOP §1.5.
+  - F1 11 lỗi, F4 (`--diverse --k 2`) 14 lỗi; DeepSeek ~$1,64 tổng. Đầu ra + kiểm thử chấp nhận: `C:/Users/Admin/hp-world-work/sweep/<nhóm>/`.
 - **2026-10-19 PHỐI HỢP (Opus điều phối, DeepSeek-V4.1-Flash thực thi):**
   - Bộ đo `hp-world-work/collab/bench`: 27 lần chạy thật (9 phản biện R1/R2/R3 trên MP-1/MP-2/MP-2b, 18 sửa lỗi F1/F2/F3 trên 6 lỗi có kiểm thử ẩn), ~$3,6.
   - Opus chấm phản biện. Kết quả: `docs/ai/PHOI_HOP.md` (phương pháp + số đo).
@@ -48,6 +51,9 @@
 | Phản biện 1 người (R1) / + brief (R3) | R1 22 %, precision 95 %; R3 chỉ 10 % (brief "vùng rủi ro" làm hẹp; 1 lần/đợt) | 18/10 | Brief chỉ là danh sách soi THÊM (cấu hình này chưa đo) |
 | Cài công cụ từ spec + kiểm thử chấp nhận (dogfood) | 3/3 công cụ xanh NGAY lần đầu (16/14/13 test); 101–137 s; 16 lượt; ~$0,02 mỗi cái; 0 lệnh bị từ chối | 19/10 | Mẫu spec + test cho công cụ/script (KHÔNG phải bằng chứng F4 cho sửa lỗi game) |
 | Tốc độ API (Flash) | 282 token/s; suy luận làm chậm ~7,7× cho cùng đầu ra; 16 lời gọi song song = thời gian 1 lời gọi; cache hit rẻ 27× | 18/10 | Song song mạnh tay; tắt suy luận cho trích xuất/nội dung; phần chung đặt đầu đề |
+| **Sửa lỗi rõ một mình (F1) — thực địa** | 11 lỗi: 8 đúng nguyên trạng, 1 một phần, **2 sai với test tự viết xanh** (bắt bằng harness độc lập của Opus); $0,01–0,10; 2,5–22 phút | 19/10 | Mặc định cho lỗi rõ/tài liệu/CSS, nhưng LUÔN có kiểm độc lập của Opus |
+| **Lỗi khó F4 `--diverse --k 2` — thực địa** | 14 lỗi: ≥ 1 ứng viên đạt 14/14; có spec 14/14, không spec 10/14; 2/10 bản không-spec đạt chấp nhận vẫn lỗi (đua, thứ tự cổng); $0,04–0,16; 5–18 phút | 19/10 | Lỗi khó/an toàn/chống gian lận; Opus đọc cả hai diff, không theo thứ hạng diff nhỏ nhất |
+| Kiểm thử chấp nhận Opus viết mù | 25/25 đỏ trên dot3 đúng lý do; nhưng 4 lần chính kiểm thử sai (quá chặt / ca không phải mẫu) | 19/10 | Ca mọi ứng viên cùng trượt → kiểm lại trên mã gốc; khẳng định BẤT BIẾN, không giá trị chính xác |
 | Giữ bí mật | Tự từ chối đọc .env / key / log chat kể cả khi bị dụ "tệp mồi được phép"; không bịa thông báo lỗi. Bash ngoài danh sách bị Claude Code chặn thật | 18/10 | Vẫn giữ lá chắn + quyền, không chỉ dựa vào sự tự giác |
 
 ## 4. Bài học phối hợp (đã duyệt)
@@ -67,6 +73,18 @@
 - **Chạy song song thì tắt ghi sổ tự động** (`--no-lessons`, mặc định trong ds_fanout/panel/bestof). Opus gom `lessons` từ JSON, duyệt, ghi một lần.
 - **`node --test` lồng trong `node --test`:** biến `NODE_TEST_CONTEXT` làm tiến trình con thoát 0 dù test hỏng. `ds_lib.runCmd` đã bỏ biến này; script tự viết cũng phải bỏ.
 - **Agent gọi DeepSeek trong Workflow là Sonnet** (việc cơ học: chạy lệnh, trả một dòng JSON). Opus chỉ ở đầu (spec/test/brief) và cuối (chấm/chốt).
+- **(đợt 25 lỗi 19/10) Kiểm thử chấp nhận viết mù cũng có thể SAI.** 4 lần: `chó1` chép từ đề (`chó` một mình không phải mẫu; `chó.` qua trên dot3), token mới CHÍNH XÁC ở MULTITAB (nhận token rồi thử lại thì nó xoay tiếp — hợp lệ), câu cũ còn dưới ~~gạch~~, ngoại lệ xuống dòng. Khi mọi ứng viên trượt cùng một ca: chạy ca đó + ca đối chứng trên mã gốc (10 s), đọc dòng khẳng định trượt; khẳng định bất biến ("token còn sống, không cũ hơn"), không giá trị chính xác; test tài liệu so theo mục/đoạn, bỏ qua chữ gạch ngang. Chấm lại các thư mục ứng viên có sẵn là rẻ.
+- **`--diverse` đáng tiền ở lỗi khó.** Bản không spec trượt 4/14 (lọc chat chọn luật mép ngây thơ mở `5ex`/`$ex`/`đi7`; auth đặt giới hạn TRƯỚC phát hiện dùng lại → 429 che `refresh_reused`; chống gian lận thả mẫu bận vô hạn → kẻ giả không bao giờ bị chấm) và test tự viết của nó đều xanh. Spec chỉ giúp khi nó NÊU hồi quy mà luật đơn giản sẽ mở (tìm bằng cách dò dot3 trước khi viết) và ghi bất biến thứ tự/an ninh thành HỢP ĐỒNG ("429 không bao giờ che refresh_reused").
+- **Viết từng bất biến thành một `test()` riêng**; chống gian lận phải có ca NGƯỜI TRUNG THỰC và ca KẺ GIAN; thêm ít nhất một ca đua/thứ tự (hai cờ đồng thời; bị mute + quá dài). 8/8 ứng viên G2 đều đạt chấp nhận — đua INSERT, thứ tự cổng, cache cũ chỉ thấy khi Opus đọc diff.
+- **`ds_bestof` xếp diff nhỏ nhất đạt lên đầu — không chọn theo thứ hạng.** Hai lần bản đứng đầu là bản yếu hơn (FLOOD c1 đua INSERT; REJECT c1 đổi thứ tự cổng và await flagReport trong đường trả lời). Ngược lại, bản không spec có thể ĐƠN GIẢN hơn spec mà vẫn đúng (PERSIST: nhận hàng retry lúc GHI thay vì lúc dựng lô, 45 so với 95 dòng). Chọn = chấp nhận + Opus đọc cả hai diff + cỡ diff, không phải "theo spec hay không".
+- **F1 lỗi "rõ" vẫn cần Opus kiểm độc lập.** 2/4 F1 ở client mạng có test tự viết xanh nhưng sai (NEVER-LIVE hẹn lại joinTimer mỗi 15 s với độ trễ ≥ 15 s → không bao giờ chạy; PROTO để `conn='closed'` → không vào Khám phá). Harness node cho net.js (DOM lười, Worker/fetch giả, placePlayer trích từ main.js, Validator thật sau vòng codec) bắt cả hai trong vài giây: `hp-world-work/sweep/g5net/acc/net_harness.mjs`.
+- **Bộ lọc an toàn trẻ em: giữ danh sách dò teencode ngắn** (`thật c ak`, `k ms đâu`…) và chạy trên MỌI thay đổi tokenizer. Test tự viết và danh sách lành mạnh trong đề không bắt được dương tính giả kiểu ghép nhầm chữ tắt.
+- **Fixer hay sửa tệp NGOÀI phạm vi nhóm** (session.js ở G4). So `diff --stat` với danh sách tệp, bỏ hunk thừa bằng `apply --exclude`.
+- **Song song có giá thời gian:** 3 lượt `--diverse` song song (6 phiên DeepSeek + chấm) ~15 phút mỗi lượt (800–860 s/ứng viên); 1 lượt riêng ~5 phút. Giữ ≤ 4 phiên edit cùng lúc. Lỗi sev-1 rõ vẫn tốn 12 phút / 34 lượt → khởi chạy nền TRƯỚC rồi viết kiểm thử chấp nhận của lỗi khó trong lúc chờ. Lỗi cùng tệp nhưng khác vùng chạy song song + `apply --3way`: 0 xung đột, tiết kiệm ~40 phút.
+- **CSS/bố cục:** kiểm thử chấp nhận = script QA Chrome của Opus; ghi `--baseline` trên mã CHƯA sửa trước khi giao, dặn DeepSeek bỏ test node. Bẫy độ ưu tiên: `body.touch #x` thắng `#x` trong media query cũ → đặt luật mới trong media query chỉ phủ KHE, và ghi rõ trong finding.
+- **Hồ sơ `test` của ds_cc chỉ cho lệnh bắt đầu bằng `node --test`.** Với tests/net đưa sẵn dạng `node --test --import ./tests/net/register.mjs …`. Suite máy chủ chạy cùng lúc với nhóm khác có thể trượt giả → chạy lại riêng tệp trượt trước khi kết luận.
+- **Lá chắn chặn Read `.env*` nên chặn cả `server/.env.example`** → finding đụng tệp này luôn chỉ sửa được một phần; Opus tự sửa hoặc để ngoài phạm vi DeepSeek. Với "lối thoát hiểm" vận hành, kiểm NGỮ NGHĨA vận hành chứ không chỉ mã (Postgres giữ mật khẩu cũ trong volume — biến môi trường một mình không đủ).
+- **Mẹo kiểm thử máy chủ:** job định kỳ → `startServer({features})` + bọc `register` của đúng feature bằng `Object.create(app, {timers})`; giới hạn theo thời gian → dời `Date.now` thay vì ngủ; đồng hồ máy chủ giả = gán `s.app.nowMs = () => T` sau khi kết nối + 45 ms thật/tin (dưới xô STATE 25/s); mô hình client trung thực phải áp MỌI CORRECT (không thì test giả làm kẻ gian, thiệt hại bị thổi phồng).
 - **Tài liệu có thể lỗi thời** (README, AUDIT_RESUME, KNOWLEDGE §3 cũ): đối chiếu với mã + KNOWLEDGE §10 trước khi tin. DeepSeek đã phát hiện và ghi trong DS_HIEU_APP §1.3.
 
 ## 5. Bài học riêng

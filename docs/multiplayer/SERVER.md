@@ -184,7 +184,8 @@ Kiểm nhanh: `curl http://127.0.0.1:9100/healthz` → `{"ok":true,"transport":"
 - **Refresh**: 256 bit ngẫu nhiên, DB chỉ giữ sha256, **xoay vòng mỗi lần dùng** (`rotated_from`), 180 ngày. Dùng lại
   token đã xoay: trong 30 s = gửi trùng (`409 refresh_race`, không thu hồi gì); sau 30 s = dấu hiệu bị lộ → thu hồi MỌI
   refresh token của tài khoản (`401 refresh_reused`). Token bị thu hồi (không có token con) → 401. Token hết hạn > 7 ngày
-  được dọn mỗi giờ.
+  được dọn mỗi giờ; từ 19/10/2026 (§9.11) job `refresh_purge` (`purgeRefreshTokens`, giờ DB) dọn cả hàng `revoked_at` quá
+  `AUTH.REUSE_RETENTION_DAYS` 14 ngày (dùng lại token xoay < 14 ngày vẫn `refresh_reused`), migration 012 thêm chỉ mục `rotated_from`.
 - **Mã khôi phục**: 12 ký tự bảng chữ không nhầm `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (không I L O 0 1), hiện **một lần**
   dạng `XXXX-XXXX-XXXX`, lưu sha256 của mã đã chuẩn hoá (`accounts.recovery_hash`); gõ thường/hoa/có cách đều được; vẫn
   dùng được về sau (là chìa khoá tài khoản trên máy mới).
@@ -282,7 +283,7 @@ quá 60 s ─► LEAVE cho người xem, netId được nhả, bus `player:leave
 | Đối tượng | Giới hạn |
 |---|---|
 | Mỗi phiên | STATE 25/s · ACTION 5/s · CHAT 2/s burst 6 (chính sách thật ở S3) · PING 2/s burst 4 · REPORT 1/10 s; > 500 tin bị bỏ trong 10 s → SYSTEM BACKOFF + close 4006; 10 tin hỏng → 1008 |
-| Tài khoản / thiết bị | guest 5/giờ/thiết bị · recover 5/giờ/thiết bị (300/giờ toàn máy chủ: chỉ CẢNH BÁO từ vòng sửa 1) · join 0,5/s burst 10 (**1 chỗ giữ/tài khoản**) · HELLO **và RESUME** 1/s burst 10 · refresh 1/s mỗi token |
+| Tài khoản / thiết bị | guest 5/giờ/thiết bị · recover 5/giờ/thiết bị (300/giờ toàn máy chủ: chỉ CẢNH BÁO từ vòng sửa 1) · join 0,5/s burst 10 (**1 chỗ giữ/tài khoản**) · HELLO **và RESUME** 1/s burst 10 · refresh 1/s mỗi token + **`refreshAccount` 1/30 s burst 5 mỗi tài khoản** (sau mọi nhánh từ chối, trước khi xoay — 429 không che `refresh_reused`) |
 | IP (lỏng vì CGNAT) | guest 30/giờ (/48) · recover 20/giờ (/48) · refresh 10/s · join 50/s · kết nối WS mới 20/s burst 300 · socket chưa HELLO ≤ 64/IP (/48 với IPv6), ≤ 5.000 toàn máy; tin đầu không phải PING/HELLO → đóng 1008 ngay |
 | Miễn trừ theo IP | loopback, 10/8, 172.16/12, 192.168/16, fc00::/7, fe80::/10 (bot cùng máy, đường Docker host); người thật qua tunnel có IP công khai từ `CF-Connecting-IP` |
 
@@ -423,11 +424,11 @@ Tên nền tảng mạng xã hội nằm trong mã dò nick (chỉ để chặn,
 | Bị chặn | tin không gửi, vẫn ghi `chat_log` (action block) cho chủ dự án; mỗi lần chặn = 1 điểm (tình dục / miệt thị / lừa đảo = 2); ≥ 5 điểm trong 10 phút → khoá tự động |
 | Thang khoá tự động | theo số lần khoá chat / khoá ẩn trong 30 ngày: 10 phút → 1 giờ → 24 giờ → **khoá ẩn 7 ngày** (tái phạm) |
 | Báo cáo | REPORT 1 / 10 s / người báo; cùng người báo cùng đối tượng trong 10 phút → DUPLICATE; ≥ 3 người khác nhau báo trong 10 phút (không tính báo cáo đã bỏ qua) → khoá tự động theo thang |
-| Ngữ cảnh báo cáo | ≤ 20 dòng do MÁY CHỦ lấy (không nhận từ client): quanh dòng `chatRef` (hoặc lúc báo), ±15 phút, chỉ dòng của người bị báo, người báo, hệ thống và người trong 60 m; dòng bị báo có `mark`; lưu bản sao trong `reports.context` (dọn chat_log không làm mất) |
-| Đánh dấu của bộ lọc | dòng `flag` / `blockflag` → `reports` nguồn `filter` (≤ 1 / người / 10 phút, tự hại luôn ghi) |
+| Ngữ cảnh báo cáo | ≤ 20 dòng do MÁY CHỦ lấy (không nhận từ client): quanh dòng `chatRef` (chỉ khi là dòng của CHÍNH người bị báo và ≤ `EVIDENCE_MS`; không thì quanh dòng mới nhất của họ, không `mark`), ±15 phút, chỉ dòng của người bị báo, người báo, hệ thống và người trong 60 m; dòng bị báo có `mark`; lưu bản sao trong `reports.context` (dọn chat_log không làm mất) |
+| Đánh dấu của bộ lọc | dòng `flag` / `blockflag` → `reports` nguồn `filter` (≤ 1 / người / 10 phút); tự hại: MỘT báo cáo mở / tài khoản / `SELFHARM_COOLDOWN_MS` 30 phút, dòng sau nối vào, ≤ 2 cảnh báo (`SELFHARM_REALERT_HITS` 10); dòng tự hại bị cổng mute/quá dài/rate/slow/trùng từ chối vẫn `support:true` + báo cáo (§9.11). Xúi người khác tự hại (`mày tự tử đi`) = `hate`/blockflag, không support |
 | Khoá ẩn | `handle` trả `ok:true, shadow:true` → gateway chỉ gửi lại cho người gửi; người bị khoá ẩn không bao giờ được báo |
 | Cấm | `isBanned()`; cấm vĩnh viễn còn đặt `accounts.status='banned'` (gỡ → `active`) |
-| Chặn / tắt tiếng | `social_blocks`: `block` hai chiều, `mute` một chiều; `blocks(id)` = tập người không trao đổi chat với `id` (nạp khi `player:join`, bỏ khi `player:leave`) |
+| Chặn / tắt tiếng | `social_blocks`: `block` hai chiều, `mute` một chiều; `blocks(id)` = tập người không trao đổi chat với `id` (nạp khi `player:join`, bỏ khi `player:leave`); chưa nạp xong / nạp lỗi → tập ĐÓNG (`has()` luôn true, thử lại 1 s → 2 s → 5 s → 30 s) |
 | Nhật ký | vòng nhớ 2.000 dòng + ghi lô vào `chat_log` mỗi 1 s; giữ 30 ngày (`CHAT_LOG_DAYS`), xoá mỗi 6 giờ |
 | msgRef | u32 tăng dần, nối tiếp sau khởi động lại (đọc `chat_log` mới nhất) |
 
@@ -1606,3 +1607,20 @@ PASS, bot trung thực 0 CORRECT; `mp_qagate` 3/3; `mp_mobile_hud` 10/10 (2 lư�
 (lên/xuống dồn dập) 0 CORRECT, máy chủ 0 dòng correct / 0 violation (LOG_LEVEL=debug), 0 lỗi JS — C/D chưa tới dốc HVT vì tài xế
 tự động kẹt ở điểm xuất phát ngẫu nhiên (lỗi công cụ, lượt đủ 720 s đã dừng giữa chừng); một mình: diag full + lite "TẤT CẢ THỰC
 THỂ OK — 0 lỗi JS", `mp2_nonet` full + lite (0 request lạ, 0 WebSocket, 0 lỗi), mobile 0 lỗi JS, waterbfs đạt, check_assets ĐỦ.
+
+### 9.11 Đợt sửa 25 lỗi (19/10/2026) — hành vi máy chủ/client đổi (chi tiết + test: KNOWLEDGE §10 các mục G1–G7 và mục TÍCH HỢP)
+
+| Vùng | Đổi gì | Test |
+|---|---|---|
+| Bộ lọc `textfilter.js` (G1) | Tokenizer đọc HAI cách: mép chữ số/leet = phân cách (luồng chính, `đi!` không còn bắt nhầm), luồng phụ `toks.alt` đổi mép thành chữ (trừ `!`/`¡`) để vẫn bắt `5ex`/`$ex`/`đi7`; ghép cặp tách không đều `toks.pairs` (chỉ khoá ĐÚNG một mẫu một-từ có dấu hoặc ≥ 4 chữ); hit `self_harm` mang đại từ ngôi 2 + `đi` hoặc `muốn/bảo/khuyên/cho` + mày/m = XÚI GIỤC → `hate`/blockflag, không support | `safety_filter_edge`, `safety_filter_uneven_split`, `safety_selfharm_incitement` + corpus |
+| Chat `chat/index.js` (G2) | Dòng tự hại bị cổng mute/quá dài/rate/slow/trùng từ chối vẫn `support:true, flagged:true` (thứ tự cổng + mã giữ nguyên); một báo cáo tự hại mở / tài khoản / 30 phút, ≤ 2 cảnh báo; `blocks()` ĐÓNG khi chưa nạp/nạp lỗi (thử lại 1/2/5/30 s) — vài ms đầu sau `player:join` chưa nhận chat; `context()` chỉ neo chatRef của chính target ≤ `EVIDENCE_MS` | `fix_chat_{selfharm_reject,selfharm_flood,block_failopen,report_anchor}` |
+| Auth + lưu tiến trình (G3) | `LIMITS.refreshAccount` [1/30 s, 5] sau mọi nhánh từ chối; `purgeRefreshTokens` dọn `revoked_at` > 14 ngày; migration 012 (chỉ mục `rotated_from` + một phần `revoked_at`); `flush()` lỗi → hàng chờ retry theo tài khoản (≤ 10 000), gộp lúc GHI lần sau | `fix_auth_refresh_growth`, `fix_persist_flush_retry` (+ `_own`) |
+| Gateway / move (G4) | Hạn mức log riêng `corrLogN`/`violLogN` (40 mỗi loại); STATE có ref xe dùng chung do phiên khác giữ trong grace 1 s sau BUSY bị bỏ trước Validator (≤ 6/đợt), STATE đi bộ kế tiếp mang `MCF.MOUNT_CHANGE` | `gw_correct_log_quota`, `gw_busy_mount`, `move_busy_mount_acc`, `core_session` |
+| Client mạng (G5) | Kho refresh nhiều tab (đọc lại trước mỗi refresh, Web Locks `hp3d-refresh`); watchdog nhận tin 5 s ở worker (mã 4000); chưa-live 15 s → Khám phá; lỗi join hiện ở màn tiêu đề; máy chủ CŨ → `#mpServerOld` + thử lại 60 s; vào lại snap > 0,5 m; cờ `placing` chặn STATE của forceDismount; khoá vĩnh viễn hiện "vĩnh viễn" | `tests/net/*` (8 tệp mới) |
+| Giao diện (G6) | `body.touch` (input.js); chat tablet tránh joystick; nút tên chat vùng chạm ≥ 32 px; bảng tên thử trong-màn-hình dọc bất đối xứng | `mp_mobile_hud` 33/33, `tests/net/nametags` |
+| Vận hành (G7) | `ensureEnvFile` không sinh lại `DB_PASSWORD` khi `.env` đã có bí mật khác (thoát hiểm `HPWORLD_ALLOW_DB_PASSWORD_REGENERATE=1` + xoá volume) | `ops_env_db_password` |
+
+**Còn mở sau đợt này.** (1) `server/bots/lib/bot.mjs _rejoin` vẫn giữ vị trí ≤ `REJOIN_SNAP_M` khi takeover (client đã snap > 0,5 m).
+(2) Xô truyền tải `s.bChat` của gateway (2 tin/s) bỏ dòng TRƯỚC `chat.handle` → dòng tự hại khi spam quá nhanh không có SUPPORT_LINE.
+(3) ipad/ipadpro: `#touchButtons` đè `#minimap` góc phải dưới. (4) Flush lúc tắt máy chủ mà lỗi DB thì hàng vẫn mất.
+(5) `#mpServerOld` dùng style nội tuyến chép từ `#mpReload` — nên chuyển vào css. (6) Tách không đều `s ex`, `j av`, `x xx` vẫn lọt (như dot3).

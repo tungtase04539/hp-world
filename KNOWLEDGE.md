@@ -600,7 +600,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
-  - Có spec của Opus (F3): 5/6; sửa được ca khó net4 nhưng spec đó viết SAU khi có kiểm thử ẩn → nhiễm đáp án (n = 1). F4 (spec + kiểm thử chấp nhận viết mù) là giả thuyết chưa đo (PHOI_HOP §1.4).
+  - Có spec của Opus (F3): 5/6; sửa được ca khó net4 nhưng spec đó viết SAU khi có kiểm thử ẩn → nhiễm đáp án (n = 1). F4 (spec + kiểm thử chấp nhận viết mù) ĐO THỰC ĐỊA 19/10 trên 14 lỗi khó (PHOI_HOP §1.5, không có kiểm thử ẩn): có spec đạt 14/14, không spec 10/14; F1 trên 11 lỗi rõ: 2 bản SAI dù test tự viết xanh → Opus luôn kiểm độc lập.
   - Best-of-3 cùng đề: +0, tốn gấp 3,2 lần.
   - Test tự viết của fixer xanh ở 30/30 ứng viên, kể cả 5 ứng viên sai (3/18 lần chạy); bộ phân biệt là kiểm thử ẩn từ commit sửa thật.
   - Hội đồng phản biện (TẠM THỜI, n = 3 đợt × 1 lần): recall 29 % (R1 22 %) lỗi Opus tìm ra, cộng 19 lỗi thật ngoài danh sách, precision 86 %, ~$0,4 và 27 phút mỗi đợt. Brief làm HẸP thì recall còn 10 %.
@@ -621,6 +621,21 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-19 (TÍCH HỢP đợt sửa 25 lỗi G1–G7, integrator; Opus điều phối, DeepSeek-V4.1-Flash sửa):** 7 nhánh nhóm gộp
+  `--no-ff` vào dot3 theo thứ tự G1→G7: **0 xung đột mã** (chỉ §10 tự gộp; các nhóm không chung tệp mã — G4 đã bỏ hunk
+  session.js của fixer). Migration mới `012_refresh_purge_idx.sql` (G3) là số duy nhất, `migrate.js` áp theo từng phiên bản
+  thiếu nên DB cũ (đã có 020–030) vẫn nhận 012. Kiểm sau gộp: server `npm test` 227/0 (+1 bỏ qua); `tests/net` + `tests/ds`
+  110/0 (`node --test --import ./tests/net/register.mjs "tests/net/*.test.mjs" "tests/ds/*.test.mjs"` — truyền THƯ MỤC thì
+  Node 24 báo hỏng, như bẫy §8d.2); `tests/ai` 39/0; `mp2_c1_unit` 284/0; diag full + lite "TẤT CẢ THỰC THỂ OK — 0 lỗi JS";
+  `mobile.mjs` 0 lỗi JS; `mp2_nonet` full + lite (0 request lạ, 0 WebSocket, 0 lỗi); `mp2_int_e2e` 96 bot (máy chủ native
+  HPMP_TEST=1 9480/9481, tĩnh 8848, 1 Chrome dưới khoá GPU, Radeon 890M TIER 3) **27/27 ĐẠT**, 0 lỗi JS (1 dòng console 403 =
+  bước mã mời sai cố ý, có cả ở lượt G5). **`npm run test:pg` CHƯA chạy**: Docker Desktop bật lên nhưng engine không
+  trả lời sau ~30 phút (pipe `dockerDesktopLinuxEngine` mất) — migration 012 + purge mới chỉ chạy trên PGlite; chạy lại
+  `PG_TEST_PORT=… npm run test:pg` trước khi đưa lên máy chủ thật. SERVER.md cập nhật: refresh theo tài khoản + dọn token thu hồi 14 ngày, báo cáo tự hại
+  gộp + support khi bị cổng từ chối + xúi giục = hate, `blocks()` đóng khi chưa nạp, mốc ngữ cảnh báo cáo, §9.11 tổng hợp.
+  Số đo phối hợp: PHOI_HOP §1.5 + SO_TAY_CHUNG §2–§4. Còn mở (ghi ở §9.11 SERVER.md): `server/bots/lib/bot.mjs _rejoin` vẫn
+  giữ vị trí ≤ REJOIN_SNAP_M (client đã snap > 0,5 m); xô `s.bChat` của gateway bỏ dòng tự hại khi spam trước `chat.handle`;
+  ipad/ipadpro #touchButtons đè #minimap; flush lúc tắt máy lỗi vẫn mất hàng; banner #mpServerOld dùng style nội tuyến.
 - **2026-10-19 (G1 bộ lọc chat dùng chung — `js/shared/textfilter.js`; Opus điều phối, DeepSeek-Flash sửa qua `ds_bestof --diverse`):**
   - TF-LEET-EDGE (mức 4): ký tự leet/chữ số ở MÉP từ (`địt!`, `Lồn1`, `tự tử!`) từng bị đổi thành chữ cái nên khoá từ lệch và lọt lọc.
     Nay tokenizer giữ HAI cách đọc: chính = mép là dấu phân cách (không đánh dấu lách, nên `đi!` không còn bị bắt nhầm là `đĩ`);
