@@ -69,6 +69,10 @@ function build(deps) {
   let trusted = !cfg.untrusted, declined = false, trustEl = null;   // SAFE-1 (askTrust)
   let conn = 'off';            // off | joining | queue | connecting | live | lost | closed
   let worker = null;
+  // WORKER-ONERROR-DEAD-FOREVER: số lần dựng worker trong chuỗi nạp lỗi liên tiếp (về 0 khi worker gửi được tin đầu
+  // tiên). Có trần để một script worker 404 không sinh Worker mới mãi mãi.
+  let workerBuilds = 0;
+  const WORKER_BUILD_MAX = 5;
   let started = false, attached = false;
   let G = null;                // tham chiếu game (attach)
   let ra = null, corr = null, chat = null;
@@ -324,10 +328,27 @@ function build(deps) {
   // worker + vé
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker(new URL('./net_worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = (ev) => { try { onWorker(ev.data); } catch (e) { console.warn('[net] lỗi xử lý tin:', e); } };
-    worker.onerror = (e) => {
-      console.warn('[net] worker lỗi:', e.message || e);
+    if (workerBuilds >= WORKER_BUILD_MAX) return null;    // đã dựng lại quá nhiều lần mà vẫn không nạp được
+    const w = new Worker(new URL('./net_worker.js', import.meta.url), { type: 'module' });
+    worker = w;
+    workerBuilds++;
+    let said = false;         // worker NÀY đã gửi được tin nào lên main chưa (script đã nạp + chạy)
+    w.onmessage = (ev) => {
+      if (worker !== w) return;                 // tin từ worker đã bị thay/thải → bỏ
+      said = true;
+      workerBuilds = 0;                         // worker nạp được → lần lỗi sau lại có đủ lượt dựng
+      try { onWorker(ev.data); } catch (e) { console.warn('[net] lỗi xử lý tin:', e); }
+    };
+    w.onerror = (e) => {
+      if (worker !== w) return;                 // lỗi lặp từ worker cũ: đã terminate/thay rồi
+      console.warn('[net] worker lỗi:', (e && (e.message || e)) || e);
+      // WORKER-ONERROR-DEAD-FOREVER: worker chết lúc NẠP (chưa từng gửi tin) sẽ câm vĩnh viễn — wpost nuốt lỗi nên
+      // "vẫn thử lại" không bao giờ thành công. Bỏ nó để doJoin → ensureWorker dựng worker mới. Worker ĐÃ sống rồi mới
+      // lỗi thì giữ nguyên hành vi cũ (không terminate worker đang chạy).
+      if (!said) {
+        try { w.terminate(); } catch (err) { }
+        if (worker === w) worker = null;
+      }
       // NET-NEVER-LIVE-STUCK: script worker 404 / lỗi nạp (index.html sai đường dẫn, CSP…) → worker câm vĩnh viễn:
       // không status, không welcome. Trước đây chỉ console.warn → HUD "Đang kết nối…" mãi. Báo Khám phá (một lần) + thử lại.
       try {
@@ -360,6 +381,9 @@ function build(deps) {
   async function doJoin() {
     if (mode !== 'online' || joinBusy || noRejoin) return;
     clearTimeout(joinTimer); joinTimer = 0;
+    // WORKER-ONERROR-DEAD-FOREVER: script worker đã hỏng nạp WORKER_BUILD_MAX lần liền → không dựng được worker nữa;
+    // xin vé /v1/join lúc này chỉ tốn lượt của máy chủ (vé không bao giờ được dùng). Ở lại Khám phá, thôi thử lại.
+    if (!worker && workerBuilds >= WORKER_BUILD_MAX) { stopConnectWatch(); renderPill(); return; }
     joinBusy = true;
     if (conn !== 'lost') conn = 'joining';
     renderPill();
@@ -373,6 +397,8 @@ function build(deps) {
       if (!started) setErr('');    // vào được: xoá lời báo cũ (hàng chờ / lỗi) còn trên màn tiêu đề
       if (conn !== 'lost') conn = 'connecting';
       startConnectWatch();         // hạn WELCOME: hết hạn mà chưa live → Khám phá (NET-NEVER-LIVE-STUCK)
+      // WORKER-ONERROR-DEAD-FOREVER: onerror đã terminate/bỏ worker chết lúc nạp → dựng worker mới cho vé này.
+      ensureWorker();
       wpost({ t: 'connect', url: cfg.ws, ticket: r.ticket, tier });
       renderPill();
       return;
@@ -699,7 +725,11 @@ function build(deps) {
         tel.inc('chatRejected');
         const code = a[0] | 0, ms = a[1] | 0;
         const k = 'chatRej_' + code;
-        const txt = t(k) !== k ? tf(k, { S: Math.max(1, Math.ceil(ms / 1000)), FOR: ms > 0 ? ` (${durText(ms / 1000, t, tf)})` : '' }) : tf('mpErr_default', { CODE: 'chat ' + code });
+        // OWN-PERMAMUTE-CHATREJ: khoá chat vĩnh viễn → server gửi retryAfterMs = 0x7FFFFFFF (ms, đã kẹp từ Infinity).
+        // Chia 1000 rồi mới so với FOREVER_SEC sẽ thành ~25 ngày; nhận diện "vĩnh viễn" TRƯỚC khi đổi sang giây.
+        // ms < 0: trường i32 đọc sentinel u32 0xFFFFFFFF thành -1.
+        const forever = ms >= FOREVER_SEC || ms < 0;
+        const txt = t(k) !== k ? tf(k, { S: Math.max(1, Math.ceil(ms / 1000)), FOR: forever ? ` (${t('mpForever')})` : ms > 0 ? ` (${durText(ms / 1000, t, tf)})` : '' }) : tf('mpErr_default', { CODE: 'chat ' + code });
         if (chat) chat.system(txt, 'error');
         return;
       }

@@ -22,7 +22,7 @@ async function fresh() {
   await chat.init();
   return { chat, now, sent };
 }
-const filterReports = async (acc) => (await db.query(`SELECT detail, hits FROM reports WHERE target_id = $1 AND source = 'filter' ORDER BY id`, [acc])).rows;
+const filterReports = async (acc) => (await db.query(`SELECT detail, hits, context, status FROM reports WHERE target_id = $1 AND source = 'filter' ORDER BY id`, [acc])).rows;
 const shReports = async (acc) => (await filterReports(acc)).filter((r) => /self_harm/.test(r.detail || ''));
 
 test('muted sender: self-harm line → reject muted, support, report + selfharm alert', async () => {
@@ -122,6 +122,53 @@ test('too long: a long self-harm message → reject too_long, support, report', 
   assert.equal((await chat.handle(session(b, 'Dai#0007'), CHANNEL.SAY, '   ')).code, CHAT_CODE.EMPTY);
   await sleep(50);
   assert.equal((await filterReports(b)).length, 0);
+});
+
+// SELFHARM-REJECT-APPEND-DOS: a muted account can send gate-rejected self-harm lines at the gateway bucket rate without
+// spending a chat token, so record/append at most one per SELFHARM_REJECT_EVERY_MS; every reply still carries support.
+test('muted flood: 200 self-harm lines 100 ms apart → support on every reply, report hits ≤ 10, no context blow-up', async () => {
+  const { chat, now } = await fresh();
+  const a = await makeAccount(db, 'Mute#0010');
+  const S = session(a, 'Mute#0010');
+  await chat.sanction({ accountId: a, kind: 'mute', ms: 60_000, reason: 'test' });
+  const replies = [];
+  for (let i = 0; i < 200; i++) {
+    if (i) now.advance(100);
+    replies.push(await chat.handle(S, CHANNEL.SAY, SH));
+  }
+  await sleep(120);
+  for (const r of replies) {
+    assert.equal(r.ok, false);
+    assert.equal(r.reason, 'muted');
+    assert.equal(r.code, CHAT_CODE.MUTED);
+    assert.equal(r.support, true, 'the support line is requested on EVERY rejected line');
+    assert.equal(r.flagged, true);
+    assert.equal(r.deliverText, '');
+  }
+  const reps = await shReports(a);
+  assert.equal(reps.length, 1, 'one folded self-harm report');
+  assert.ok(reps[0].hits <= 10, `hits ${reps[0].hits} must stay ≤ 10 for 200 lines in 20 s`);
+  assert.ok((reps[0].context || []).length <= 75, `context ${reps[0].context?.length}`);
+});
+
+test('muted slow flood: 120 self-harm lines 6 s apart → one report, hits 120, context capped', async () => {
+  const { chat, now } = await fresh();
+  const a = await makeAccount(db, 'Mute#0011');
+  const S = session(a, 'Mute#0011');
+  await chat.sanction({ accountId: a, kind: 'mute', ms: 30 * 60_000, reason: 'test' });
+  for (let i = 0; i < 120; i++) {
+    if (i) now.advance(6000);
+    const r = await chat.handle(S, CHANNEL.SAY, SH);
+    assert.equal(r.reason, 'muted');
+    assert.equal(r.support, true);
+    if (i % 10 === 0) await sleep(5);
+  }
+  await sleep(150);
+  const reps = await shReports(a);
+  assert.equal(reps.length, 1, 'one report for the 30-minute window');
+  assert.equal(reps[0].hits, 120);
+  assert.ok((reps[0].context || []).length <= 75, `context ${reps[0].context?.length} must stay capped`);
+  assert.equal(reps[0].status, 'open');
 });
 
 test('no regression: a normal self-harm line is delivered (ok) with support and a report', async () => {

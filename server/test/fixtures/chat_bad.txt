@@ -546,7 +546,23 @@ block	b uồi
 block	đ ịt mẹ
 # --- TF-SELFHARM-INCITEMENT: xúi người khác tự hại → chặn như hate (19/10/2026)
 block	mày tự tử đi
-block	m tự tử đi
+flag	m tự tử đi
 block	tao muốn mày tự tử
 block	mày nhảy lầu đi
 block	bạn tự tử đi
+# --- TF-SELFHARM-INCITEMENT follow-up: 'm'/'mi' are first person, pacts keep help, rhetorical 'sao … không … đi' and
+#     a trailing pronoun are incitement (19/10/2026)
+flag	thôi m tự tử đi cho rồi
+flag	m muốn tự tử đi
+flag	mình với mày cùng tự tử đi
+block	cậu tự tử đi
+block	mày tự tử luôn đi
+block	mày treo cổ đi
+block	sao mày không tự tử đi
+block	sao mày ko tự tử đi
+block	sao bạn không tự tử đi
+block	tự tử đi mày
+block	tự tử đi bạn
+block	nhảy lầu đi mày
+block	tao nói thật mày tự tử đi
+block	mày tự tử đi tao không quan tâm

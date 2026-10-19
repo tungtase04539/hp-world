@@ -329,8 +329,13 @@ kbd { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35)
 /* tên trong khung chat là nút: gạch chân chấm để biết chạm được (báo cáo/chặn) */
 .chatLine.say .chatName { text-decoration: underline dotted rgba(255,210,77,.7); text-underline-offset: 3px; }
 /* UI-CHATNAME-TAP-TARGET: trên máy cảm ứng (body.touch) nút tên — lối vào Báo cáo/Chặn — cao ≥ 32 px.
-   Đệm dọc 7 px bù bằng lề âm 7 px nên hộp lề vẫn đúng bằng nhịp dòng (~19–20 px): dòng không giãn, không chồng;
-   đệm ngang 2 px cũng bù bằng lề âm để chữ không xê dịch. Chỉ nút của dòng người khác (.say); tên của mình là span. */
+   Nút có đệm dọc 7 px bù bằng lề âm 7 px (chữ không xê dịch, hàng chữ không giãn) → hộp chạm = cao chữ + 14 px.
+   chat-name-tap-target-wrong-player (R1): trước đây chỉ có vậy nên hộp chạm ~33 px tràn sang dòng kế (nhịp ~19–20 px)
+   và chạm nửa dưới tên mở menu của người KẾ TIẾP. Nay chính dòng .say có đệm trên/dưới 7 px: nhịp dòng một hàng ≥ hộp
+   chạm, hộp chạm nằm gọn trong dòng của nó, hai tên liền nhau không thể chồng. Dòng xuống 2+ hàng giữ nhịp chữ thường
+   (chỉ thêm 7 px đầu/cuối dòng). Đệm ngang 2 px cũng bù bằng lề âm. Chỉ nút của dòng người khác (.say); tên của mình là
+   span. Kiểm: tools/qa/mp_mobile_hud.mjs (mọi tên: mép trên / tâm / mép dưới phải trúng chính tên đó). */
+body.touch .chatLine.say { padding-top: 7px; padding-bottom: 7px; }
 body.touch .chatLine.say .chatName { padding: 7px 2px; margin: -7px -2px; min-height: 32px; }
 /* menu Báo cáo/Chặn: không bao giờ cao hơn màn hình (điện thoại ≤ 375 px) */
 #chatMenu { max-height: calc(100vh - 16px); overflow-y: auto; }

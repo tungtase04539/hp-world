@@ -139,12 +139,26 @@ Trên trang quản trị (`http://127.0.0.1:9101/admin`):
   từ **3 mạng Internet khác nhau**. Đủ thì khoá chat 10 phút; tái phạm 1 giờ, rồi 24 giờ — **báo cáo không bao giờ tự đẩy
   lên "ẩn tin"**, việc đó chỉ anh hoặc bộ lọc quyết. Báo cáo không đủ điều kiện **vẫn vào hàng chờ** cho anh xem (có nhãn
   "không tính tự khoá"). Bấm **Bỏ qua** một báo cáo thì khoá tự động do nó gây ra cũng được gỡ.
-- Gửi liên tiếp nhiều câu bị chặn cũng bị tự khoá (10 phút → 1 giờ → 24 giờ → ẩn tin 7 ngày). Câu có ý **tự hại** thì
-  không bao giờ bị tính lỗi, kể cả khi có chữ tục: người chơi luôn nhận lời nhắn đường dây hỗ trợ.
+- Gửi liên tiếp nhiều câu bị chặn cũng bị tự khoá (10 phút → 1 giờ → 24 giờ → ẩn tin 7 ngày).
+- **Tự hại — hai trường hợp khác nhau** (cập nhật 19/10/2026):
+  - Người chơi **nói về chính mình** ("mình muốn tự tử", "thôi m tự tử đi cho rồi" — "m" ở đây là "mình", "mình với mày
+    cùng tự tử đi"): **không bao giờ bị tính lỗi**, kể cả khi có chữ tục hay đang bị khoá chat. Người đó luôn nhận lời
+    nhắn đường dây hỗ trợ, câu vẫn gửi đi, và anh nhận báo cáo "tự hại". Câu nào không rõ là nói về mình hay xúi người
+    khác thì máy chủ coi là nói về mình (không để mất lời hỗ trợ).
+  - Người chơi **xúi người khác** tự hại ("mày tự tử đi", "sao mày không tự tử đi", "tự tử đi mày", "tao muốn mày tự
+    tử"): câu **bị chặn như lời miệt thị / đe doạ** (nhãn "hate"), **bị tính lỗi** (có thể dẫn tới tự khoá chat), người
+    gửi KHÔNG nhận lời hỗ trợ, và báo cáo vào hàng chờ của anh với nhãn miệt thị chứ không phải "tự hại".
+  - Báo cáo "tự hại" được **gộp theo người chơi trong 30 phút**: các câu sau được thêm vào cùng một báo cáo (nhãn "N lần
+    bị đánh dấu"). Telegram báo anh ở câu **đầu tiên** và một lần nữa ở câu **thứ 10**. Nếu anh đã **Bỏ qua** hoặc **xử
+    lý** báo cáo đó mà đứa trẻ lại nhắc tới chuyện tự hại, máy chủ **mở báo cáo MỚI** (hiện lại trong hàng chờ) và báo
+    Telegram lại ngay — không bao giờ ghi lặng lẽ vào báo cáo đã đóng. Một báo cáo giữ tối đa khoảng 70 dòng chat; sau đó
+    chỉ tăng số lần. Người đang bị khoá chat mà gõ liên tục câu tự hại vẫn nhận lời hỗ trợ mỗi lần, nhưng máy chủ chỉ ghi
+    tối đa một câu mỗi 5 giây vào báo cáo.
 - **An toàn trẻ em — xem trước tiên**: các cờ "tự hại" và "dò hỏi thông tin cá nhân" (tuổi, nhà, trường, ảnh, ở nhà một
   mình…) luôn nằm **đầu danh sách** báo cáo với nhãn đỏ. Một người hỏi nhiều câu như vậy liên tiếp thì các câu được **gộp
   vào cùng một báo cáo** (nhãn "N lần bị đánh dấu"), và từ câu thứ 2 Telegram báo ngay cho anh. Xử phạt một người vì lý do
-  khác (ví dụ chửi bậy) **không** đóng các cờ an toàn này — anh phải tự xem và đóng.
+  khác (ví dụ chửi bậy) **không** đóng các cờ an toàn này — anh phải tự xem và đóng. Đã **Bỏ qua**/xử lý một cờ mà người
+  đó lại hỏi tiếp thì máy chủ mở **báo cáo mới** trong hàng chờ (không ghi lặng lẽ vào báo cáo đã đóng).
 - Người bị **cấm** có hạn (ví dụ 1 ngày) bị ngắt ngay và không vào lại được tới khi hết hạn. Cấm vĩnh viễn khoá luôn tài
   khoản. Gỡ xử phạt: tab **Người chơi** → mở người đó → nút **Gỡ**.
   Muốn **rút ngắn** một khoá đang có (ví dụ khoá tự động 24 giờ → 10 phút): bấm **Gỡ** trước rồi khoá lại; khoá mới

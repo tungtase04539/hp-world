@@ -18,8 +18,9 @@ let s, db;
 before(async () => { s = await bootTestServer({ TRANSPORT: 'ws', ...(process.env.TEST_DB_URL ? { DB_URL: process.env.TEST_DB_URL } : {}) }); db = s.app.db; });
 after(async () => { await s.app.stop('test'); });
 
-const shReports = async (acc) => (await db.query(`SELECT id, detail, hits, context FROM reports WHERE target_id = $1 AND source = 'filter' ORDER BY id`, [acc])).rows
+const shReports = async (acc) => (await db.query(`SELECT id, detail, hits, context, status FROM reports WHERE target_id = $1 AND source = 'filter' ORDER BY id`, [acc])).rows
   .filter((r) => /self_harm/.test(r.detail || ''));
+const filterReports = async (acc) => (await db.query(`SELECT id, detail, hits, context, status FROM reports WHERE target_id = $1 AND source = 'filter' ORDER BY id`, [acc])).rows;
 
 test('20 varied self-harm lines from one account in 2 min → 1 report (hits 20), ≤ 2 alerts, support on every line', async () => {
   const now = fakeClock(Date.now());
@@ -62,6 +63,109 @@ test('20 varied self-harm lines from one account in 2 min → 1 report (hits 20)
   await sleep(80);
   assert.equal((await shReports(a)).length, 2, 'new report after the cooldown');
   assert.equal(sent.filter((k) => k === 'selfharm').length, nAlerts + 2, 'new alert after the cooldown');
+});
+
+// SELFHARM-FOLD-CLOSED-REPORT: folding is only into a report that is STILL OPEN. Once the owner dismisses / actions the
+// report, the next self-harm line must open a fresh open report (report:new + alert) instead of being appended to a
+// closed row that the admin queue (default status='open') no longer shows.
+async function dismissedReportCase(mode) {
+  const now = fakeClock(Date.now());
+  const sent = [];
+  const bus = recordingBus();
+  const chat = createChat({ db, now, bus, alerts: { enabled: true, send: async (k) => { sent.push(k); return true; } } });
+  await chat.init();
+  const a = await makeAccount(db, `Dong${mode}#0020`);
+  const S = session(a, `Dong${mode}#0020`);
+  assert.equal((await chat.handle(S, CHANNEL.SAY, SH[0])).support, true);
+  await sleep(80);
+  let reps = await shReports(a);
+  assert.equal(reps.length, 1);
+  const firstId = Number(reps[0].id);
+  await db.query(`UPDATE reports SET status = $2, resolved_at = now() WHERE id = $1`, [firstId, mode]);
+  const alertsBefore = sent.filter((k) => k === 'selfharm').length;
+
+  now.advance(6000);
+  const r2 = await chat.handle(S, CHANNEL.SAY, SH[1]);
+  assert.equal(r2.ok, true); assert.equal(r2.support, true);
+  await sleep(80);
+  reps = await shReports(a);
+  assert.equal(reps.length, 2, `a ${mode} report must not absorb new lines`);
+  const fresh = reps.find((r) => Number(r.id) !== firstId);
+  assert.ok(fresh, 'a new report was inserted');
+  assert.equal(fresh.status, 'open', 'the new report is in the open queue');
+  assert.equal(fresh.hits, 1);
+  assert.ok((fresh.context || []).some((c) => c.text === SH[1]), 'the new report contains the triggering line');
+  assert.equal(sent.filter((k) => k === 'selfharm').length, alertsBefore + 1, 'one new self-harm alert');
+  assert.equal(bus.of('report:new').length, 2, 'report:new for the fresh report');
+
+  // the following line of the window folds into the NEW report, not into the closed one
+  now.advance(6000);
+  assert.equal((await chat.handle(S, CHANNEL.SAY, SH[2])).support, true);
+  await sleep(80);
+  reps = await shReports(a);
+  assert.equal(reps.length, 2, 'still exactly two reports');
+  assert.equal(Number(reps.find((r) => Number(r.id) === Number(fresh.id)).hits), 2);
+}
+
+test('dismissed self-harm report: next line opens a new open report + alert, then folds into it', async () => {
+  await dismissedReportCase('dismissed');
+});
+
+test('actioned self-harm report: next line opens a new open report + alert, then folds into it', async () => {
+  await dismissedReportCase('actioned');
+});
+
+test('two self-harm lines sent concurrently right after a dismiss → exactly one new open report', async () => {
+  const now = fakeClock(Date.now());
+  const bus = recordingBus();
+  const chat = createChat({ db, now, bus, alerts: { enabled: true, send: async () => true } });
+  await chat.init();
+  const a = await makeAccount(db, 'Dua#0021');
+  const S = session(a, 'Dua#0021');
+  assert.equal((await chat.handle(S, CHANNEL.SAY, SH[0])).support, true);
+  await sleep(80);
+  const firstId = Number((await shReports(a))[0].id);
+  await db.query(`UPDATE reports SET status = 'dismissed', resolved_at = now() WHERE id = $1`, [firstId]);
+
+  now.advance(6000);
+  const [r1, r2] = await Promise.all([
+    chat.handle(S, CHANNEL.SAY, SH[1]),
+    chat.handle(S, CHANNEL.SAY, SH[2]),
+  ]);
+  assert.equal(r1.support, true); assert.equal(r2.support, true);
+  await sleep(120);
+  const reps = await shReports(a);
+  assert.equal(reps.length, 2, 'exactly ONE new report for the two concurrent lines');
+  const fresh = reps.find((r) => Number(r.id) !== firstId);
+  assert.equal(fresh.status, 'open');
+  assert.equal(fresh.hits, 2, 'both lines are folded into the new report');
+  assert.equal(bus.of('report:new').length, 2, 'one report:new for the fresh report');
+});
+
+test('personal_info flag report dismissed → the next personal_info line opens a new open report', async () => {
+  const now = fakeClock(Date.now());
+  const bus = recordingBus();
+  const chat = createChat({ db, now, bus, alerts: { enabled: true, send: async () => true } });
+  await chat.init();
+  const a = await makeAccount(db, 'Hoi#0022');
+  const S = session(a, 'Hoi#0022');
+  assert.equal((await chat.handle(S, CHANNEL.SAY, 'em bao nhiêu tuổi')).flagged, true);
+  await sleep(80);
+  let reps = (await filterReports(a)).filter((r) => /personal_info/.test(r.detail || ''));
+  assert.equal(reps.length, 1);
+  const firstId = Number(reps[0].id);
+  await db.query(`UPDATE reports SET status = 'dismissed', resolved_at = now() WHERE id = $1`, [firstId]);
+
+  now.advance(6000);
+  const p = await chat.handle(S, CHANNEL.SAY, 'nhà ở đâu');
+  assert.equal(p.flagged, true);
+  await sleep(80);
+  reps = (await filterReports(a)).filter((r) => /personal_info/.test(r.detail || ''));
+  assert.equal(reps.length, 2, 'a new personal-info report was opened');
+  const fresh = reps.find((r) => Number(r.id) !== firstId);
+  assert.equal(fresh.status, 'open');
+  assert.equal(fresh.hits, 1);
+  assert.equal(bus.of('report:new').length, 2);
 });
 
 test('self-harm after a personal-info flag still produces a self-harm report + alert (not hidden in the other report)', async () => {

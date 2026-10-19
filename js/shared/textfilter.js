@@ -708,30 +708,84 @@ const SEV = { pass: 0, flag: 1, mask: 2, block: 3 };
 // TF-SELFHARM-INCITEMENT: a self-harm term aimed at a SECOND person ('mày tự tử đi', 'tao muốn mày tự tử') is
 // incitement, not a disclosure. It is blocked and reported as hate (the existing reason code), and never gets the
 // support line. A first-person disclosure ('mình muốn tự tử', 'thôi tao tự tử đi cho rồi') keeps flag + support.
-// Shapes, over the same token stream as the self-harm hit:
-//   <2p> [≤2 words] <act> đi / luôn đi        ('mày tự tử đi', 'm tự tử đi', 'bạn tự tử đi')
-//   muốn/bảo/khuyên/cho <2p> <act>            ('tao muốn mày tự tử')
-// 'đừng' / 'không' / 'chớ' between the pronoun and the act is care, not incitement. em/anh/chị/tao/tôi/mình/tớ/t are
-// deliberately NOT targets: in 'em muốn tự tử' / 'thôi tao tự tử đi cho rồi' they are the person at risk.
-const SECOND_PERSON = new Set(['mày', 'mầy', 'may', 'mi', 'm', 'bạn', 'ban', 'cậu', 'cau']);
-const SECOND_STRICT = new Set(['mày', 'mầy', 'may', 'mi', 'm']);   // may also take the "muốn/bảo …" shape
+// The rule is deliberately narrow: only an unambiguous second-person target relabels the hit. Any ambiguity (a
+// first-person marker, a pact 'cùng/với/nhau', teencode 'm'/'mi' without an explicit speaker) keeps the self-harm
+// disclosure, because losing the support line for a child is worse than delivering one ambiguous line (the owner
+// still gets the self_harm report).
+// Shapes, over the same token stream as the self-harm hit (the act; 'đi' may follow up to two fillers):
+//   I1 <strong 2p> [no neg/want/first/pact] <act> đi        ('mày tự tử đi', 'bạn tự tử đi')
+//   I2 sao <strong 2p> [không/ko/chưa ≤2] <act> đi          ('sao mày không tự tử đi': rhetorical, not care)
+//   I3 <act> đi <strong 2p>                                 ('tự tử đi mày'), unless a first-person precedes the act
+//   W  muốn/bảo/khuyên/cho <2p> <act>                       ('tao muốn mày tự tử'); 'm'/'mi' only with an explicit
+//                                                           first-person speaker ('tao muốn m tự tử')
+// 'đừng' / 'chớ' are always care. em/anh/chị/tao/tôi/mình/tớ/t are deliberately NOT targets: in 'em muốn tự tử' /
+// 'thôi tao tự tử đi cho rồi' they are the person at risk. In teencode 'm' is usually 'mình' (I), so it is never an
+// imperative target; only the want/order shape may use it, and only with an explicit 'tao/tôi/…' speaker.
+const STRONG_2P = new Set(['mày', 'mầy', 'may', 'bạn', 'ban', 'cậu', 'cau']);   // unambiguous "you"
+const WANT_2P = new Set(['mày', 'mầy', 'may', 'm', 'mi']);                       // allowed in the WANT shape only
+const FIRST_P = new Set(['tao', 'tôi', 'toi', 'mình', 'minh', 'tớ', 'em', 't', 'cháu', 'chau', 'ta', 'tui', 'chúng']);
+const PACT = new Set(['cùng', 'với', 'voi', 'và', 'chung', 'nhau']);             // speaker joins the act
+const CARE_NEG = new Set(['đừng', 'dung', 'chớ']);                              // care, never incitement
+const PLAIN_NEG = new Set(['không', 'khong', 'ko', 'k', 'chẳng', 'chang', 'chả', 'cha']);
+const RHE_NEG = new Set([...PLAIN_NEG, 'chưa', 'chua']);                         // allowed after 'sao'
+const DESIRE = new Set(['muốn', 'muon']);
+const FILLER = new Set(['luôn', 'luon', 'ngay', 'mẹ', 'quách', 'nhanh', 'sớm', 'som']);
 const WANT_VERB = new Set(['muốn', 'muon', 'bảo', 'bao', 'khuyên', 'khuyen', 'cho']);
-const NEGATION = new Set(['đừng', 'dung', 'không', 'khong', 'ko', 'k', 'chẳng', 'chang', 'chả', 'cha', 'chớ']);
 const IMPERATIVE = new Set(['đi', 'di']);
 
 function isIncitement(T, h) {
   if (!T || h.i < 0 || h.j <= h.i) return false;
   const acc = (k) => (k >= 0 && k < T.length ? T[k].acc : '');
-  const neg = (k) => NEGATION.has(acc(k));
+  const has = (set, k) => set.has(acc(k));
+  // guard: the speaker joins the act ('mình với mày cùng tự tử đi', 'tao với mày cùng tự tử đi') → keep help
+  for (let k = 0; k < h.i; k++) if (has(PACT, k)) return false;
+  // 'đi' that closes the act: right after it, or after one or two fillers ('tự tử luôn đi'). 'quá đi' / 'cho rồi đi'
+  // do not count.
+  let imp = -1;
+  for (let k = h.j, extra = 0; extra <= 2; k++, extra++) {
+    if (has(IMPERATIVE, k)) { imp = k; break; }
+    if (extra === 2 || !has(FILLER, k)) break;
+  }
+  if (imp >= 0) {
+    // I1: imperative with an unambiguous 'you' right before the act
+    for (let k = Math.max(0, h.i - 2); k < h.i; k++) {
+      if (!has(STRONG_2P, k)) continue;
+      let stop = false;
+      for (let q = k + 1; q < h.i; q++) {
+        if (has(CARE_NEG, q) || has(PLAIN_NEG, q) || has(DESIRE, q) || has(FIRST_P, q) || has(PACT, q)) { stop = true; break; }
+      }
+      if (!stop) return true;
+    }
+    // I2: rhetorical 'sao (mày) không … đi' — 'không' here is not care
+    for (let k = Math.max(0, h.i - 3); k < h.i; k++) {
+      if (!has(STRONG_2P, k)) continue;
+      if (acc(k - 1) !== 'sao' && acc(k - 2) !== 'sao') continue;
+      let ok = true, n = 0;
+      for (let q = k + 1; q < h.i; q++) {
+        if (++n > 2 || !has(RHE_NEG, q)) { ok = false; break; }
+      }
+      if (ok) return true;
+    }
+    // I3: imperative with the 'you' right after 'đi' ('tự tử đi mày'); a first-person before the act makes it ambiguous
+    if (has(STRONG_2P, imp + 1)) {
+      let firstP = false;
+      for (let q = 0; q < h.i; q++) if (has(FIRST_P, q)) { firstP = true; break; }
+      let desire = false;
+      for (let q = Math.max(0, h.i - 3); q < h.i; q++) if (has(DESIRE, q)) { desire = true; break; }
+      if (!firstP && !desire) return true;
+    }
+  }
+  // W: want/order shape 'tao muốn mày tự tử' ('m'/'mi' need an explicit first-person speaker: 'tao muốn m tự tử')
   for (let k = Math.max(0, h.i - 2); k < h.i; k++) {
-    if (!SECOND_PERSON.has(acc(k))) continue;
-    let negated = false;
-    for (let q = k + 1; q < h.i; q++) if (neg(q)) { negated = true; break; }
-    if (negated) continue;
-    for (let q = h.j; q < Math.min(T.length, h.j + 2); q++) if (IMPERATIVE.has(acc(q))) return true;
-    if (!SECOND_STRICT.has(acc(k))) continue;
+    if (!has(WANT_2P, k)) continue;
     for (let w = k - 1; w >= Math.max(0, k - 2); w--) {
-      if (WANT_VERB.has(acc(w)) && !neg(w - 1) && !neg(w - 2)) return true;
+      if (!has(WANT_VERB, w)) continue;
+      if (has(CARE_NEG, w - 1) || has(PLAIN_NEG, w - 1) || has(CARE_NEG, w - 2) || has(PLAIN_NEG, w - 2)) continue;
+      const target = acc(k);
+      if ((target === 'm' || target === 'mi') && !has(FIRST_P, w - 1)) continue;
+      let stop = false;
+      for (let q = k + 1; q < h.i; q++) if (has(FIRST_P, q) || has(PACT, q)) { stop = true; break; }
+      if (!stop) return true;
     }
   }
   return false;

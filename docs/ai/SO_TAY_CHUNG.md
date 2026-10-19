@@ -17,6 +17,11 @@
 - **[tạm dừng]** DS-1 vùng cách ly tự viết (docs/ai/DEEPSEEK_SPEC.md). Đã thay bằng DeepSeek chạy trong Claude Code (`tools/ai/ds_cc.mjs`).
 
 ## 2. Đã làm (mới nhất ở trên)
+- **2026-10-19 R1 VÒNG SỬA PHẢN BIỆN (9 phát hiện sau tích hợp G1–G7; `hp-world-work/sweep/r1fix/`):** F1 ×3 (net, session, css) +
+  F4 `--diverse --k 2` ×2 (lọc chat mức 4 + báo cáo tự hại); tài liệu VAN_HANH do Opus viết. DeepSeek ~$0,47, 3–5 phút mỗi lần chạy.
+  F4: cả hai lần chọn bản CÓ spec (lọc chat: bản không spec trượt chấp nhận; báo cáo tự hại: cả hai đạt, chọn spec vì đúng hợp đồng
+  trả lời `{ref:0, flagged:true}` + thử lại có trần). F1: 3/3 đúng theo kiểm độc lập, nhưng Opus sửa thêm 2 chỗ (net: hết trần
+  dựng worker vẫn xin vé mãi; css: `line-height` 34 px làm giãn mọi hàng của dòng xuống hàng → thay bằng đệm dòng). KNOWLEDGE §10.
 - **2026-10-19 ĐỢT SỬA 25 LỖI (7 nhóm, Opus điều phối, DeepSeek-V4.1-Flash sửa; tích hợp `--no-ff` 0 xung đột mã):**
   - G1 bộ lọc chat (3: LEET-EDGE, UNEVEN-SPLIT, SELFHARM-INCITEMENT) · G2 máy chủ chat (4) · G3 auth + lưu tiến trình (2) · G4 gateway/move (2) · G5 client mạng (8) · G6 giao diện cảm ứng (3) · G7 vận hành/tài liệu (3). Chi tiết KNOWLEDGE §10, số đo PHOI_HOP §1.5.
   - F1 11 lỗi, F4 (`--diverse --k 2`) 14 lỗi; DeepSeek ~$1,64 tổng. Đầu ra + kiểm thử chấp nhận: `C:/Users/Admin/hp-world-work/sweep/<nhóm>/`.
@@ -86,6 +91,13 @@
 - **Lá chắn chặn Read `.env*` nên chặn cả `server/.env.example`** → finding đụng tệp này luôn chỉ sửa được một phần; Opus tự sửa hoặc để ngoài phạm vi DeepSeek. Với "lối thoát hiểm" vận hành, kiểm NGỮ NGHĨA vận hành chứ không chỉ mã (Postgres giữ mật khẩu cũ trong volume — biến môi trường một mình không đủ).
 - **Mẹo kiểm thử máy chủ:** job định kỳ → `startServer({features})` + bọc `register` của đúng feature bằng `Object.create(app, {timers})`; giới hạn theo thời gian → dời `Date.now` thay vì ngủ; đồng hồ máy chủ giả = gán `s.app.nowMs = () => T` sau khi kết nối + 45 ms thật/tin (dưới xô STATE 25/s); mô hình client trung thực phải áp MỌI CORRECT (không thì test giả làm kẻ gian, thiệt hại bị thổi phồng).
 - **Tài liệu có thể lỗi thời** (README, AUDIT_RESUME, KNOWLEDGE §3 cũ): đối chiếu với mã + KNOWLEDGE §10 trước khi tin. DeepSeek đã phát hiện và ghi trong DS_HIEU_APP §1.3.
+
+- **(R1 19/10) F1 "đúng" vẫn có thể chưa đủ:** bản sửa đạt finding nhưng bỏ sót hệ quả kề bên (trần dựng worker đạt nhưng vòng xin vé
+  vẫn chạy mãi; CSS đúng hình học nhưng xấu ở dòng xuống hàng). Opus đọc diff hỏi "còn đường nào chạy tiếp sau nhánh vừa sửa?" và
+  xem ẢNH QA, không chỉ số ĐẠT.
+- **(R1) Bộ lọc an toàn: khi finding đề xuất luật rộng ("không bao giờ đổi nhãn nếu có ngôi 1 ở bất kỳ đâu"), dò HEAD với câu xúi
+  giục rõ có ngôi 1 ở chỗ khác** (`tao nói thật mày tự tử đi`) trước khi viết spec — luật rộng sẽ thả chúng. Spec chọn phạm vi hẹp
+  (ngôi 1 GIỮA đại từ và hành vi, hoặc lời hẹn với/cùng) và ghi cả hai phía thành kiểm thử chấp nhận.
 
 ## 5. Bài học riêng
 ### Claude rút ra (để DeepSeek biết cách Claude làm việc)

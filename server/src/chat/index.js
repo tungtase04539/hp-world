@@ -57,6 +57,9 @@ export const POLICY = Object.freeze({
   FLAG_COOLDOWN_MS: 10 * MIN,      // one filter-flag report per account per 10 min; later hits are APPENDED to it
   SELFHARM_COOLDOWN_MS: 30 * MIN,  // one open self-harm report per account; later self-harm lines are APPENDED to it
   SELFHARM_REALERT_HITS: 10,       // hit count of that report that earns the one further owner alert (max 2 per report)
+  REPORT_CONTEXT_MAX: 70,          // context entries kept on one report (CONTEXT_LINES 20 + 50 appended lines)
+  SELFHARM_REJECT_EVERY_MS: 5000,  // gate-rejected self-harm lines: at most one recorded/appended per account per 5 s
+                                   // (the reply still carries the support line; stops O(n²) JSONB rewrites — SEC chat DoS)
   GROOMING_ALERT_HITS: 2,          // personal-info probing hits by one account in the cooldown window → owner alert
   // a player report counts toward the automatic mute only with evidence + a trusted reporter (fixer round 1, SEC-2/SO-5):
   //   evidence  the target said something the reporter could have seen in the last EVIDENCE_MS (the chatRef line, or a
@@ -92,6 +95,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const digitBuf = new Map();     // accountId → [{d, at}] digits of recent digit-heavy lines (split phone numbers)
   const lastFlag = new Map();     // accountId → {at, id (open filter report), probe (personal-info hits), cats}
   const shFlag = new Map();       // accountId → {at, id, hits, alerts, cats, idPromise (open self-harm report)}
+  const lastSupportReject = new Map(); // accountId → at of the last gate-rejected self-harm line that was recorded/appended
   let flushing = null;
 
   const m = metrics ? {
@@ -282,14 +286,20 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   // reaches SELFHARM_REALERT_HITS). Without this every self-harm line would page the owner at chat rate.
   const lineJson = (l, who) => ({ ref: l.ref, at: new Date(l.at).toISOString(), name: l.name, accountId: l.accountId, text: l.text,
     raw: l.raw || undefined, action: l.action, reasons: l.reasons?.length ? l.reasons : undefined, who, mark: true });
-  const appendFlag = (id, cats, line) => db.query(
-    `UPDATE reports SET hits = hits + 1, detail = $2, context = context || $3::jsonb WHERE id = $1`,
-    [id, [...cats].join(','), JSON.stringify([lineJson(line, 'target')])]);
+  // Appends to a report ONLY while it is still open, and only while its context is below REPORT_CONTEXT_MAX; hits and
+  // detail always move. Returns the UPDATE rowCount: 0 means the owner (or anything else) closed the report, so the
+  // in-memory fold state is stale. The context cap keeps one report at O(REPORT_CONTEXT_MAX) instead of letting every
+  // rejected line rewrite an ever-growing JSONB value.
+  const appendFlag = async (id, cats, line) => (await db.query(
+    `UPDATE reports SET hits = hits + 1, detail = $2,
+       context = CASE WHEN jsonb_array_length(context) < $4 THEN context || $3::jsonb ELSE context END
+     WHERE id = $1 AND status = 'open'`,
+    [id, [...cats].join(','), JSON.stringify([lineJson(line, 'target')]), POLICY.REPORT_CONTEXT_MAX])).rowCount || 0;
   const selfHarmAlert = (id, hits) => alerts?.send('selfharm', hits > 1
     ? `Một người chơi vẫn tiếp tục nhắc tới chuyện tự hại trong chat (báo cáo #${id}, ${hits} lần). Hãy xem ngay trang quản trị.`
     : `Một người chơi vừa nhắc tới chuyện tự hại trong chat (báo cáo #${id}). Hãy xem trang quản trị.`).catch(() => {});
 
-  async function selfHarmReport(session, line, f, t) {
+  async function selfHarmReport(session, line, f, t, retried = false) {
     const acc = session.accountId;
     const open = shFlag.get(acc);
     const st = open && t - open.at < POLICY.SELFHARM_COOLDOWN_MS ? open : null;
@@ -300,9 +310,19 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (!id) return null;   // the INSERT failed and dropped the state; the next line opens a fresh report
       st.hits += 1;
       for (const r of f.reasons) st.cats.add(r);
-      try { await appendFlag(id, st.cats, line); } catch (e) { log?.warn('selfharm append failed', { err: e.message }); }
-      if (st.hits >= POLICY.SELFHARM_REALERT_HITS && st.alerts < 2) { st.alerts = 2; selfHarmAlert(id, st.hits); }
-      return id;
+      let n = -1;             // -1 = DB error (keep today's behaviour: log + keep the state)
+      try { n = await appendFlag(id, st.cats, line); } catch (e) { log?.warn('selfharm append failed', { err: e.message }); }
+      if (n !== 0) {
+        if (st.hits >= POLICY.SELFHARM_REALERT_HITS && st.alerts < 2) { st.alerts = 2; selfHarmAlert(id, st.hits); }
+        return id;
+      }
+      // rowCount 0: the report was dismissed / actioned / deleted — the in-memory state is stale. Drop it and open a
+      // fresh report for THIS line (below), so it reaches the owner's open queue with a 'report:new' and an alert.
+      if (shFlag.get(acc) === st) shFlag.delete(acc);
+      // race: another concurrent line may already have published a fresh state while this append was in flight — fold
+      // into that one instead of inserting a second report.
+      const cur = shFlag.get(acc);
+      if (!retried && cur && cur !== st) return selfHarmReport(session, line, f, t, true);
     }
     // open one report for this cooldown window. Publish the state (with the id promise) BEFORE awaiting the INSERT so
     // another self-harm line of the same account appends to this report instead of inserting a second one.
@@ -339,12 +359,17 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     if (st && st.id) {
       st.probe += probe ? 1 : 0;
       for (const r of f.reasons) st.cats.add(r);
-      try { await appendFlag(st.id, st.cats, line); } catch (e) { log?.warn('flag append failed', { err: e.message }); }
-      if (probe && st.probe >= POLICY.GROOMING_ALERT_HITS && !st.alerted) {
-        st.alerted = true;
-        alerts?.send('grooming', `Một người chơi hỏi thông tin cá nhân nhiều lần liên tiếp (tuổi / nhà / ảnh…) — báo cáo #${st.id}. Hãy xem ngay trang quản trị.`).catch(() => {});
+      let n = -1;             // -1 = DB error (keep today's behaviour: log + keep the state)
+      try { n = await appendFlag(st.id, st.cats, line); } catch (e) { log?.warn('flag append failed', { err: e.message }); }
+      if (n !== 0) {
+        if (probe && st.probe >= POLICY.GROOMING_ALERT_HITS && !st.alerted) {
+          st.alerted = true;
+          alerts?.send('grooming', `Một người chơi hỏi thông tin cá nhân nhiều lần liên tiếp (tuổi / nhà / ảnh…) — báo cáo #${st.id}. Hãy xem ngay trang quản trị.`).catch(() => {});
+        }
+        return st.id;
       }
-      return st.id;
+      // rowCount 0: that report is no longer open — the fold state is stale; open a fresh report for this line below
+      if (lastFlag.get(acc) === st) lastFlag.delete(acc);
     }
     const ctx = await context(acc, line.ref, null);
     try {
@@ -445,6 +470,15 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   // is spent here (CHAT-SELFHARM-REJECT-LOST).
   function rejectSupport(session, channel, analysis, gateReason, reason, code, retryAfterMs, t) {
     if (!analysis?.support) return reject(reason, code, retryAfterMs);
+    const acc = session.accountId;
+    // SELFHARM-REJECT-APPEND-DOS: a muted / rate-limited player can send self-harm lines faster than the chat rate and no
+    // chat token is spent on a rejected line, so every line must NOT rewrite the report JSONB. Record/append at most one
+    // such line per account per SELFHARM_REJECT_EVERY_MS; the reply still carries the support line on every line.
+    const last = lastSupportReject.get(acc);
+    if (last != null && t - last < POLICY.SELFHARM_REJECT_EVERY_MS) {
+      return reject(reason, code, retryAfterMs, { ref: 0, flagged: true, support: true });
+    }
+    lastSupportReject.set(acc, t);
     const pos = posOf(session);
     const reasons = analysis.reasons.filter((r) => r !== 'control');
     if (!reasons.includes(gateReason)) reasons.push(gateReason);
@@ -725,6 +759,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       for (const [k, v] of lastReport) if (t - v > POLICY.REPORT_DUP_MS) lastReport.delete(k);
       for (const [k, v] of lastFlag) if (t - v.at > POLICY.FLAG_COOLDOWN_MS) lastFlag.delete(k);
       for (const [k, v] of shFlag) if (t - v.at > POLICY.SELFHARM_COOLDOWN_MS) shFlag.delete(k);
+      for (const [k, v] of lastSupportReject) if (t - v >= POLICY.SELFHARM_REJECT_EVERY_MS) lastSupportReject.delete(k);
       for (const [k, e] of sanc) if (e.mute <= t && e.shadow <= t && e.ban <= t) sanc.delete(k);
     },
     stats() {

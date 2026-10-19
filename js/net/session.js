@@ -17,7 +17,8 @@ const TIMEOUT_MS = 10000;
 const REFRESH_LOCK = 'hp3d-refresh';             // khoá liên tab (Web Locks) quanh mỗi lần xoay vòng token
 
 function readStore() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
-function writeStore(o) { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { } }
+// Trả true chỉ khi setItem thành công: kho đầy/bị chặn thì bản trong RAM vẫn dùng được nhưng kho KHÔNG được coi là nguồn chuẩn.
+function writeStore(o) { try { localStorage.setItem(STORE, JSON.stringify(o)); return true; } catch (e) { return false; } }
 
 // Chạy fn trong khoá liên tab nếu trình duyệt có Web Locks; không có/không dùng được thì chạy thẳng (im lặng).
 async function withRefreshLock(fn) {
@@ -61,19 +62,26 @@ export function createSession(cfg) {
   let saved = readStore()[key] || null;           // {refreshToken, account}
   let access = null;                              // {token, exp (performance.now ms)}
   let refreshing = null;
+  // Token cuối cùng tab này BIẾT là kho đang giữ: đọc lúc tạo, ghi thành công, hoặc nhận từ tab khác.
+  // Nếu lần ghi của ta thất bại (kho đầy/bị chặn) thì kho vẫn giữ bản CŨ này — nó không phải bản "mới hơn".
+  let storeSeen = saved && saved.refreshToken ? saved.refreshToken : null;
 
   // Nhận bản ghi trong kho làm chuẩn (tab khác vừa xoay vòng token / đổi tài khoản).
   function adopt(cur) {
     const oldId = saved && saved.account ? saved.account.id : null;
     const newId = cur.account ? cur.account.id : null;
     saved = cur;
+    if (cur.refreshToken) storeSeen = cur.refreshToken;
     if (oldId !== newId) access = null;           // đổi tài khoản → bỏ access token của tài khoản cũ
   }
   // Kho localStorage là nguồn chuẩn DÙNG CHUNG cho mọi tab: đọc lại trước mỗi lần gọi mạng.
+  // Chỉ nhận giá trị kho khi nó khác CẢ RAM lẫn bản kho ta đã biết (tức tab khác vừa ghi); nếu lần ghi
+  // của ta thất bại, giá trị kho trùng storeSeen là bản cũ — nhận nó sẽ gửi lại token đã xoay vòng.
   // Kho trống mà RAM còn token thì giữ RAM (hành vi cũ; ví dụ localStorage bị chặn).
   function syncFromStore() {
     const cur = readStore()[key] || null;
-    if (cur && cur.refreshToken && (!saved || cur.refreshToken !== saved.refreshToken)) { adopt(cur); return true; }
+    const curRt = cur && cur.refreshToken ? cur.refreshToken : null;
+    if (curRt && (!saved || curRt !== saved.refreshToken) && curRt !== storeSeen) { adopt(cur); return true; }
     return false;
   }
 
@@ -81,7 +89,7 @@ export function createSession(cfg) {
     const all = readStore();
     if (rt) { saved = { refreshToken: rt, account: account || (saved && saved.account) || null }; all[key] = saved; }
     else { saved = null; delete all[key]; }
-    writeStore(all);
+    if (writeStore(all)) storeSeen = rt || null;  // ghi hỏng → giữ storeSeen cũ để không nhận lại bản cũ
   }
 
   async function post(path, body) {
@@ -122,9 +130,14 @@ export function createSession(cfg) {
         // Tab khác vừa xoay vòng: chờ rồi đọc lại kho ở vòng sau (KHÔNG gửi lại token cũ đã bị thu hồi).
         if (r.error === 'refresh_race') { await new Promise((res) => setTimeout(res, 800)); continue; }
         if (r.status === 401) {
-          // Chỉ xoá kho nếu kho VẪN giữ đúng token vừa hỏng; nếu tab khác đã ghi token mới hơn thì nhận rồi thử lại.
+          // Chỉ xoá kho nếu chính token vừa hỏng là bản mới nhất ta biết; nếu tab khác đã ghi token mới hơn
+          // thì nhận rồi thử lại. Kho chỉ "mới hơn" khi khác token vừa gửi VÀ khác bản kho ta đã biết
+          // (tab khác vừa ghi), hoặc đã được nhận vào RAM trong lúc request đang bay. Bản trùng storeSeen
+          // sau một lần ghi thất bại là token CŨ, không phải mới hơn — nhận nó sẽ gửi lại token đã xoay vòng.
           const cur = readStore()[key] || null;
-          if (cur && cur.refreshToken && cur.refreshToken !== used) { adopt(cur); continue; }
+          const curRt = cur && cur.refreshToken ? cur.refreshToken : null;
+          const ramRt = saved && saved.refreshToken ? saved.refreshToken : null;
+          if (curRt && curRt !== used && (curRt !== storeSeen || curRt === ramRt)) { adopt(cur); continue; }
           // refresh hỏng hẳn (bị thu hồi / dùng lại / hết hạn) → tài khoản trên máy này mất: cần mã khôi phục
           save(null);
         }

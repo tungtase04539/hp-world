@@ -192,11 +192,21 @@ try {
         const up = document.elementFromPoint(cx, cy - 14), dn = document.elementFromPoint(cx, cy + 14);
         tapHit = { up: !!up && up === last, down: !!dn && dn === last };
       }
-      return { names, lineOverlap, lineH: lines.map((l) => +(l.bottom - l.top).toFixed(1)), tapHit };
+      // chat-name-tap-target-wrong-player: MỌI tên i — chạm ở mép trên, tâm và mép dưới hộp của nó phải trúng CHÍNH tên i
+      // (trước đây hộp chạm 32 px của tên i chồng sang tên i+1 khi nhịp dòng ~20 px → mở Báo cáo/Chặn nhầm người)
+      const wrongHit = [];
+      e.forEach((el, i) => {
+        const r = el.getBoundingClientRect(), cx = r.left + Math.min(20, r.width / 2);
+        for (const [tag, y] of [['top', r.top + 2], ['mid', r.top + r.height / 2], ['bottom', r.bottom - 2]]) {
+          const hit = document.elementFromPoint(cx, y);
+          if (!hit || (hit !== el && !el.contains(hit))) wrongHit.push({ i, tag, y: +y.toFixed(1), got: hit ? (hit.className || hit.tagName) : null });
+        }
+      });
+      return { names, lineOverlap, lineH: lines.map((l) => +(l.bottom - l.top).toFixed(1)), tapHit, wrongHit };
     });
     rec.chatName = nm;
     const minH = nm.names.length ? Math.min(...nm.names.map((n) => n.h)) : 0;
-    const tapOk = !touch || (minH >= 32 && nm.tapHit && nm.tapHit.up && nm.tapHit.down);
+    const tapOk = !touch || (minH >= 32 && nm.tapHit && nm.tapHit.up && nm.tapHit.down && nm.wrongHit.length === 0);
     step(`${tag} ${w}×${h}: tên người chơi trong chat ${touch ? 'cao ≥ 32 px (chạm được)' : '(máy để bàn — chỉ ghi số đo)'}, dòng chat không chồng nhau`,
       nm.names.length === 2 && tapOk && nm.lineOverlap === 0, { minH, ...nm });
     await pg.evaluate(() => window.__hp.net.closeChat());

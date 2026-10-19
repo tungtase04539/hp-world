@@ -621,6 +621,40 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
+  9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).
+  - **OWN-INCITE-M-FIRSTPERSON (mức 4) + TF-INCITE-NEGATION-BYPASS** (`js/shared/textfilter.js` `isIncitement`, F4 `--diverse`,
+    chọn bản CÓ spec; bản không spec vẫn coi `m tự tử đi` là xúi giục → trượt chấp nhận): xúi giục chỉ khi nhắm RÕ người khác —
+    I1 `mày/bạn/cậu` (≤ 2 token trước) + hành vi + `đi` (ngay sau, hoặc sau ≤ 2 từ đệm luôn/ngay/mẹ/quách/nhanh/sớm — `quá đi`
+    KHÔNG tính; `mày chán sống quá đi` trước đây bị bắt nhầm); I2 `sao mày không/ko/chưa … đi` (sau `sao`, `không` là mỉa mai,
+    chỉ `đừng/chớ` là quan tâm); I3 `… đi mày/bạn` (không có ngôi 1 trước hành vi); W `muốn/bảo/khuyên/cho` + mày/m/mi (m/mi chỉ
+    khi có người nói ngôi 1 ngay trước: `tao muốn m tự tử`). Chặn mọi dạng khi có `với/cùng/và/chung/nhau` trước hành vi (lời hẹn
+    cùng chết) hoặc ngôi 1 xen giữa. `m`/`mi` KHÔNG bao giờ là đích của dạng mệnh lệnh (teencode `m` = mình). Hợp đồng đổi:
+    `m tự tử đi` nay là tự hại + support (fixture `chat_bad.txt` `flag`). Mơ hồ ⇒ giữ lời hỗ trợ. Còn lọt (ngoài phạm vi):
+    `sao mày không chết đi` (`chết` một mình không có trong danh sách), `tao nói với mày tự tử đi` (có `với` ⇒ coi như hẹn).
+  - **SELFHARM-FOLD-CLOSED-REPORT + SELFHARM-REJECT-APPEND-DOS** (`server/src/chat/index.js`, F4, chọn bản CÓ spec): `appendFlag`
+    = `UPDATE … WHERE id=$1 AND status='open'` trả rowCount; 0 ⇒ bỏ trạng thái nhớ (shFlag / lastFlag), mở báo cáo MỚI +
+    `report:new` + cảnh báo; hai dòng đồng thời sau khi Bỏ qua ⇒ đúng MỘT báo cáo mới (kiểm lại shFlag, thử lại 1 lần). Áp cho cả
+    cờ lọc thường (dò thông tin cá nhân). `context` ≤ `POLICY.REPORT_CONTEXT_MAX` 70 mục (`CASE WHEN jsonb_array_length(context) <
+    $4`), quá thì chỉ tăng hits. `rejectSupport` ghi/nối ≤ 1 dòng / tài khoản / `SELFHARM_REJECT_EVERY_MS` 5 s; dòng thừa vẫn trả
+    `{support:true, flagged:true, ref:0}`. Admin KHÔNG đổi — sửa dựa trên trạng thái hàng DB nên đúng với mọi cách đóng báo cáo.
+  - **OWN-PERMAMUTE-CHATREJ** (`js/net/net.js` CHAT_REJECTED): `ms ≥ 0x7FFFFFFF` hoặc `< 0` ⇒ "vĩnh viễn" TRƯỚC khi chia 1000.
+  - **WORKER-ONERROR-DEAD-FOREVER** (`net.js`): worker lỗi khi CHƯA gửi tin nào ⇒ `terminate()` + `worker=null`, lần join kế dựng
+    worker mới; worker đã nói chuyện rồi mới lỗi thì giữ. Trần `WORKER_BUILD_MAX` 5 lần dựng liên tiếp (về 0 khi worker gửi tin);
+    hết trần ⇒ `doJoin` thôi xin vé /v1/join (Opus thêm khi duyệt — bản DeepSeek vẫn xin vé mãi).
+  - **REFRESH-STALE-STORE-LOGOUT** (`js/net/session.js`): `writeStore` trả bool; `storeSeen` = token kho mà tab này BIẾT (đọc lúc
+    tạo / ghi thành công / nhận từ tab khác). Chỉ nhận token kho khi khác cả RAM lẫn `storeSeen` (tab khác vừa ghi); nhánh 401 cũng
+    vậy. setItem ném lỗi (đầy) ⇒ tab giữ token RAM, không gửi lại token đã xoay (trước đây ⇒ `refresh_reused` ⇒ mất tài khoản).
+  - **chat-name-tap-target-wrong-player** (`css/style.css`): `body.touch .chatLine.say { padding-top/bottom: 7px }` — nhịp dòng
+    một hàng 32,8 (điện thoại) / 34,3 px (máy tính bảng) ≥ hộp chạm tên, hai tên liền nhau không còn chồng. Opus thay bản DeepSeek
+    (`line-height: 34px` cho MỌI hàng chữ của dòng .say → dòng xuống hàng giãn gấp đôi). QA `tools/qa/mp_mobile_hud.mjs` thêm kiểm
+    MỌI tên: mép trên / tâm / mép dưới phải trúng chính tên đó (bản nền: TRƯỢT 4 cấu hình cảm ứng, tên 0 đáy trúng tên 1).
+  - **vanhanh-selfharm-strike-doc-stale**: VAN_HANH §6 tách "tự kể" (không tính lỗi, luôn hỗ trợ) / "xúi người khác" (chặn như
+    miệt thị, tính lỗi, không hỗ trợ), gộp 30 phút + cảnh báo câu 1 và câu 10, Bỏ qua rồi ⇒ báo cáo mới. SERVER.md bảng an toàn + G1.
+  - Kiểm: server `npm test` 233/0 (+1 bỏ qua); `tests/net` + `tests/ds` 120/0; `mp2_c1_unit` 284/0; kiểm thử chấp nhận Opus viết MÙ
+    (đỏ trên HEAD đúng lý do): lọc chat 8/8, báo cáo tự hại 6/6, net 4/4 + session 8/8 (harness G5); `mp_mobile_hud` 33/33 (bản nền
+    26/30); diag full + lite "TẤT CẢ THỰC THỂ OK — 0 lỗi JS" (overlap giao thông 1 ở (259,110) như cũ); `mp2_nonet` full + lite ok.
+    `npm run test:pg` và `mp2_int_e2e` CHƯA chạy ở vòng này.
 - **2026-10-19 (TÍCH HỢP đợt sửa 25 lỗi G1–G7, integrator; Opus điều phối, DeepSeek-V4.1-Flash sửa):** 7 nhánh nhóm gộp
   `--no-ff` vào dot3 theo thứ tự G1→G7: **0 xung đột mã** (chỉ §10 tự gộp; các nhóm không chung tệp mã — G4 đã bỏ hunk
   session.js của fixer). Migration mới `012_refresh_purge_idx.sql` (G3) là số duy nhất, `migrate.js` áp theo từng phiên bản
