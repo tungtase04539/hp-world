@@ -177,7 +177,11 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     text: r.text, raw: r.raw, action: r.action, reasons: r.reasons || [], flagged: r.flagged, x: r.x, z: r.z });
 
   async function context(targetId, chatRef, reporterId) {
-    const anchor = await lineByRef(chatRef);
+    // chatRef is client-supplied: it anchors the context (and gets `mark`) ONLY when the target itself said that line
+    // recently. A reporter's own line, a bystander's line or an old line must not become the highlighted "evidence" or
+    // shift the window away from the target's recent chat (same rule as hasEvidence below).
+    const raw = await lineByRef(chatRef);
+    const anchor = raw && raw.accountId === targetId && Math.abs(now() - raw.at) <= POLICY.EVIDENCE_MS ? raw : null;
     const T = anchor ? anchor.at : now();
     const W = POLICY.CONTEXT_WINDOW_MS;
     let lines = ring.filter((l) => Math.abs(l.at - T) <= W);
