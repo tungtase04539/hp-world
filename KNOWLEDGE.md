@@ -612,6 +612,12 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
   4. Thinking có thể ăn hết `max_tokens`. Đặt `maxTokens ≥ 96000`.
 - Không gửi bí mật hay dữ liệu người chơi. Không chạy Chrome/GPU qua DeepSeek.
 
+- **Docker Desktop sập lúc mở (lỗi lặp lại trên máy chủ dự án, 09–10/2026):** log `%LOCALAPPDATA%\Docker\log\host\com.docker.backend.exe.log` có
+  `backend crashed … initializing Inference manager / Secrets Engine: listening on unix://…\dockerInference | engine.sock: remove …: The file
+  cannot be accessed by the system` — tệp socket AF_UNIX cũ kẹt, không xoá được (kể cả khi tắt EnableDockerAI). Sửa: tắt hết tiến trình Docker,
+  ĐỔI TÊN `%LOCALAPPDATA%\Dockerun` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở lại → máy chủ Docker lên sau ~10 s.
+  Công cụ cho chủ dự án: `server/ops/sua-docker.cmd` (VAN_HANH §15). Đừng đổi cài đặt Docker để "sửa" — không có tác dụng.
+
 ## 9. Deploy
 
 - Workflow `.github/workflows/deploy-pages.yml`: push nhánh làm việc → mirror sang `gh-pages` (force).

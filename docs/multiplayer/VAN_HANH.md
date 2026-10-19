@@ -398,6 +398,7 @@ Cùng một cấu hình Docker chạy được cả trên máy nhà lẫn VPS. K
 | Hiện tượng | Cách xử lý |
 |---|---|
 | `mo-may-chu.ps1` báo "Docker chưa sẵn sàng" | Mở Docker Desktop, đợi biểu tượng cá voi ở khay đồng hồ đứng yên (1–2 phút), rồi chạy lại |
+| **Docker Desktop mở lên rồi tự tắt / hiện bảng lỗi** ("backend crashed … The file cannot be accessed by the system") — lỗi đã gặp hơn 10 lần trên máy này | **Nhấp đúp `server\ops\sua-docker.cmd`**: tự tắt hẳn Docker, gỡ các tệp kết nối cũ bị kẹt (đổi tên thư mục, không xoá gì), mở lại Docker và chờ tới khi chạy (khoảng 10–60 giây). Báo [OK] là mở máy chủ được. Vẫn lỗi: khởi động lại máy rồi chạy lại tệp này |
 | Báo "Cần Node.js 24" | Cài Node.js 24 từ nodejs.org. Chỉ cần cho lần đầu |
 | "Máy chủ game không trả lời ... sau 150 giây" | Chạy `tat-may-chu.ps1` rồi `mo-may-chu.ps1`. Vẫn lỗi thì mở PowerShell trong thư mục dự án, gõ `docker compose -p hpworld -f server\docker-compose.yml logs game --tail 50` và gửi kết quả cho lập trình viên. Đừng gửi file `.env` |
 | Lỗi "port is already allocated" | Có chương trình khác đang dùng cổng 9100/9101, thường là máy chủ cũ chưa tắt. Chạy `tat-may-chu.ps1` rồi mở lại |
