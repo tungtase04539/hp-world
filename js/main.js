@@ -501,9 +501,11 @@ function forceDismount() {
 }
 // MP-2: đặt người chơi ở điểm máy chủ trả (WELCOME) — camera vòng ra SAU lưng (cam.yaw = yaw + π, xem updateCamera)
 function placePlayer(x, z, yaw) {
-  if (pState.mounted) forceDismount();
+  // Đặt vị trí TRƯỚC khi xuống xe: forceDismount → net.onDismount có thể gửi STATE ngay; STATE đó phải mang vị trí
+  // máy chủ vừa đặt, không phải chỗ người lái cũ (NET-REJOIN-MOUNTED-FALSE-TELEPORT — phòng thủ thêm cho net.js).
   pState.pos.set(x, Math.max(spawnY(x, z), 0), z);
   pState.vy = 0; pState.onGround = true;
+  if (pState.mounted) forceDismount();
   if (Number.isFinite(yaw)) { pState.yaw = yaw; cam.yaw = yaw + Math.PI; }
   cam.snap = true;
   player.group.position.copy(pState.pos);

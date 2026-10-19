@@ -16,7 +16,7 @@ import { createCorrector } from './correct.js';
 import { createTelemetry } from './telemetry.js';
 import { createRemoteAvatars } from './remote_avatars.js';   // C2: người chơi khác instanced (≤ 5 draw call, bảng tên, vòng sáng)
 import { createChat } from '../ui/chat.js';
-import { SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG } from '../shared/protocol.js';
+import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG } from '../shared/protocol.js';
 import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../shared/constants.js';
 import { qaAllowed } from '../qagate.js';
 import { packState } from '../shared/quant.js';
@@ -24,9 +24,33 @@ import { dayTAt } from '../shared/clock.js';
 
 // bố cục gói SNAPSHOT từ worker (js/net/net_worker.js — sửa cả hai)
 const SNAP_HDR = 11, ENTER_F = 9, UPD_F = 7;
-// REJOIN_SNAP_M (constants.js, 12 m): vào lại sau khi mất máy chủ: lệch vị trí đã lưu hơn thế → về vị trí máy chủ
+// REJOIN_SNAP_M (constants.js, 12 m): vào lại sau khi mất máy chủ, lệch quá mức này → về vị trí máy chủ + báo
+// "máy chủ đưa bạn về". Từ NET-REJOIN-TAKEOVER-NO-FIRST-SAMPLE: phiên mới (không resume) LUÔN snap khi lệch
+// > REJOIN_KEEP_M, vì WELCOME không cho biết đó là spawn mới (bonus 15 m) hay takeover (không bonus).
+const REJOIN_KEEP_M = 0.5;     // m: lệch dưới mức này thì giữ chỗ cũ, first STATE vẫn nằm sát anchor
 const RECON_MS = 2000;         // keyframe: chậm nhất sau chừng này mọi người còn thấy đã được ENTER lại (rải 24/snapshot)
+// Khách trên GitHub Pages nhận bản mới NGAY, còn máy chủ Docker chỉ đổi khi chủ máy chủ khởi động lại. Khi máy chủ CŨ hơn
+// trang đang chạy, tải lại trang không thể giúp gì → chơi Khám phá và thử lại thưa (§dưới: showServerOld).
+const SERVER_OLD_RETRY_MS = 60000;
+// NET-NEVER-LIVE-STUCK: đã có vé nhưng WELCOME không bao giờ tới (worker 404 / script lỗi, /play bị chặn, sai URL ws,
+// vòng AUTH: vé bị từ chối liên tiếp) → trước đây conn kẹt 'connecting'/'joining' mãi, HUD "Đang kết nối…", người chơi
+// thực ra đang ở một mình. Đồng hồ tính từ lần ĐẦU vào chuỗi chưa-live và KHÔNG reset theo từng lần thử (vòng auth nhanh
+// sẽ đẩy hạn ra mãi); hết hạn → Khám phá + báo MỘT lần + tiếp tục thử lại theo joinBackoff. Worker không tự làm được
+// việc này: NET-NO-PONG-WATCHDOG chỉ chạy khi phase 'live' (chưa WELCOME thì chưa có vòng PING).
+const CONNECT_TIMEOUT_MS = 15000;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Thời hạn trong gói: EVENT SANCTION args là i32 (shared/protocol.js:81,94), nên sentinel "vĩnh viễn" 0xFFFFFFFF bị máy
+// chủ kẹp còn 0x7FFFFFFF khi gửi (server/src/game/gateway.js:509). Vì vậy CẢ 0x7FFFFFFF lẫn 0xFFFFFFFF đều là vĩnh viễn;
+// SYS.BANNED/MUTED đi qua u32 nên có thể tới nguyên 0xFFFFFFFF, còn nếu đọc i32 thì thành -1 — nhánh sec < 0 bắt trường hợp đó.
+const FOREVER_SEC = 0x7fffffff;
+export function durText(sec, t, tf) {   // t/tf: i18n (deps.i18n trong build; test truyền thẳng)
+  if (sec >= FOREVER_SEC || sec < 0) return t('mpForever');
+  if (sec < 90) return tf('mpSec', { N: Math.max(1, Math.round(sec)) });
+  if (sec < 5400) return tf('mpMin', { N: Math.round(sec / 60) });
+  if (sec < 172800) return tf('mpHour', { N: Math.round(sec / 3600) });
+  return tf('mpDay', { N: Math.round(sec / 86400) });
+}
 
 // deps: { cfg (config.parseServer), ui, i18n: {t, tf, onLangChange}, input: {input, releaseKeys, onChatKey},
 //         audioGesture(), tier }
@@ -51,7 +75,11 @@ function build(deps) {
   let netId = -1, dayEpoch = NaN, dayLength = 1440, clockOff = NaN;
   let corrEpoch = 0, seq = 0;
   let pendingSpawn = null;     // {x, z, yaw, rejoin}
+  let placing = false;         // máy chủ đang ĐẶT người chơi (applySpawn → G.place): chặn STATE sự kiện của lên/xuống xe
   let everLive = false, lostShown = false, joinBusy = false, joinTimer = 0, joinBackoff = 2000, noRejoin = false;
+  // NET-NEVER-LIVE-STUCK: connectAt = mốc đầu chuỗi chưa-live (0 = không chờ); connectTimer = hạn WELCOME đang treo.
+  let connectAt = 0, connectTimer = 0, connectFailShown = false;
+  let serverOld = false;       // máy chủ đang chạy PROTO_VERSION cũ hơn trang này → đã báo riêng, KHÔNG nhắc tải lại
   // Đường link TẠM (*.trycloudflare.com) không bao giờ quay lại sau khi chủ máy chủ bật lại tunnel (VAN_HANH §16.5): mất
   // > 30 s thì nói thật "có thể đã đổi link" thay vì "đang nối lại…" mãi (vòng sửa 1 MP-2b). Vẫn tự thử nối lại như cũ.
   const QUICK_LINK = /\.trycloudflare\.com(:\d+)?$/i.test(String(cfg.label || ''));
@@ -268,13 +296,6 @@ function build(deps) {
     document.body.appendChild(ov);
   }
 
-  function durText(sec) {
-    if (sec >= 0xffffffff || sec < 0) return t('mpForever');
-    if (sec < 90) return tf('mpSec', { N: Math.max(1, Math.round(sec)) });
-    if (sec < 5400) return tf('mpMin', { N: Math.round(sec / 60) });
-    if (sec < 172800) return tf('mpHour', { N: Math.round(sec / 3600) });
-    return tf('mpDay', { N: Math.round(sec / 86400) });
-  }
   function errText(r) {
     const code = r.error || 'network';
     if (code === 'nickname_invalid' && r.reason) { const k = 'mpErr_nick_' + r.reason; if (t(k) !== k) return t(k); }
@@ -305,7 +326,17 @@ function build(deps) {
     if (worker) return worker;
     worker = new Worker(new URL('./net_worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = (ev) => { try { onWorker(ev.data); } catch (e) { console.warn('[net] lỗi xử lý tin:', e); } };
-    worker.onerror = (e) => { console.warn('[net] worker lỗi:', e.message || e); };
+    worker.onerror = (e) => {
+      console.warn('[net] worker lỗi:', e.message || e);
+      // NET-NEVER-LIVE-STUCK: script worker 404 / lỗi nạp (index.html sai đường dẫn, CSP…) → worker câm vĩnh viễn:
+      // không status, không welcome. Trước đây chỉ console.warn → HUD "Đang kết nối…" mãi. Báo Khám phá (một lần) + thử lại.
+      try {
+        if (mode !== 'online' || noRejoin || conn === 'live' || conn === 'closed' || conn === 'off' || conn === 'queue') return;
+        enterExplore();
+        notifyConnectFail();
+        if (!joinTimer && !joinBusy) { retryJoin(joinBackoff); joinBackoff = Math.min(15000, joinBackoff * 2); }
+      } catch (err) { }
+    };
     return worker;
   }
   const wpost = (m) => { try { if (worker) worker.postMessage(m); } catch (e) { } };
@@ -319,6 +350,7 @@ function build(deps) {
   }
   function goSolo() {
     mode = 'solo';
+    stopConnectWatch();
     if (worker) wpost({ t: 'close' });
     if (ra) { try { ra.dispose(); } catch (e) { } ra = null; }   // một mình: không giữ nhóm vẽ người khác
     conn = 'off';
@@ -337,7 +369,10 @@ function build(deps) {
     if (mode !== 'online') return;
     if (r.ok && r.ticket) {
       queueInfo = null;
+      clearServerOld();            // máy chủ đã cùng phiên bản → bỏ lời báo "máy chủ cũ" (nếu có)
+      if (!started) setErr('');    // vào được: xoá lời báo cũ (hàng chờ / lỗi) còn trên màn tiêu đề
       if (conn !== 'lost') conn = 'connecting';
+      startConnectWatch();         // hạn WELCOME: hết hạn mà chưa live → Khám phá (NET-NEVER-LIVE-STUCK)
       wpost({ t: 'connect', url: cfg.ws, ticket: r.ticket, tier });
       renderPill();
       return;
@@ -345,7 +380,11 @@ function build(deps) {
     if (r.ok && r.queue) {
       queueInfo = r.queue;
       conn = 'queue';
-      if (!lostShown) ui.toast(tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30) }), 6000);
+      stopConnectWatch();          // chưa mở WS: hàng chờ có nhịp thử lại riêng, không phải "chờ WELCOME"
+      const qtxt = tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30, t, tf) });
+      if (!lostShown) ui.toast(qtxt, 6000);
+      // chưa onStart: màn tiêu đề (z-index 50) che toast (30) và CHƯA có chat → hiện luôn trên ô lỗi của tiêu đề
+      if (!started) setErr(qtxt);
       retryJoin(Math.max(2, Math.min(30, r.queue.retryAfterS || 5)) * 1000);
       renderPill();
       return;
@@ -353,9 +392,27 @@ function build(deps) {
     tel.inc('joinErrors');
     const code = r.error;
     log('join lỗi', code, r.status || '');
-    if (code === 'proto_mismatch') { conn = 'closed'; noRejoin = true; showReload(); }
+    if (code === 'proto_mismatch') {
+      // 409 body.serverProto cho biết máy chủ đang ở bản nào. Máy chủ CŨ hơn → tải lại vô ích: báo bản cũ,
+      // chơi Khám phá, hẹn thử lại 60 s. Máy chủ mới hơn / không rõ → nhắc tải lại như cũ.
+      if (isOlderServer(r.body && r.body.serverProto)) {
+        noRejoin = false;                // conn 'joining' → enterExplore: 'lost' (Khám phá · đang nối lại)
+        showServerOld();
+        enterExplore();
+        retryJoin(SERVER_OLD_RETRY_MS);
+      } else { conn = 'closed'; noRejoin = true; stopConnectWatch(); showReload(); }
+    }
     else if (code === 'banned' || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused' || code === 'origin_not_allowed') {
-      conn = 'closed'; noRejoin = true; ui.toast(errText(r), 8000); if (chat) chat.system(errText(r), 'error');
+      conn = 'closed'; noRejoin = true;
+      stopConnectWatch();
+      const txt = errText(r);
+      ui.toast(txt, 8000); if (chat) chat.system(txt, 'error');
+      // chưa onStart: màn tiêu đề che toast + chat chưa tồn tại → người chơi không thấy lý do, tưởng chơi một mình.
+      if (!started) {
+        setErr(txt);
+        // mất phiên / vé bị dùng lại → mở sẵn ô nhập mã khôi phục (như earlyRefresh)
+        if (code === 'refresh_reused' || code === 'unauthorized' || code === 'no_account') $('mpRecBox').classList.remove('hidden');
+      }
     } else {
       if (!started && conn !== 'lost') setErr(errText(r));
       enterExplore();
@@ -365,6 +422,40 @@ function build(deps) {
     renderPill();
   }
   function retryJoin(ms) { clearTimeout(joinTimer); joinTimer = setTimeout(() => { joinTimer = 0; doJoin(); }, ms + Math.random() * 1000); }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // NET-NEVER-LIVE-STUCK — đồng hồ WELCOME (chạy ở luồng chính; worker chỉ có watchdog khi đã 'live')
+  // Đặt hạn MỘT lần cho cả chuỗi chưa-live: các lần thử lại nhanh (auth/expired) không được đẩy hạn ra mãi.
+  function startConnectWatch() {
+    if (connectTimer || mode !== 'online') return;
+    connectAt = performance.now();
+    connectTimer = setTimeout(onConnectTimeout, CONNECT_TIMEOUT_MS);
+  }
+  function stopConnectWatch() { clearTimeout(connectTimer); connectTimer = 0; connectAt = 0; }
+  function connectWatchExpired() { return connectAt > 0 && performance.now() - connectAt >= CONNECT_TIMEOUT_MS; }
+  function onConnectTimeout() {
+    connectTimer = 0;
+    if (mode !== 'online' || noRejoin || conn === 'live' || conn === 'closed' || conn === 'queue' || conn === 'off') { connectAt = 0; return; }
+    log(`không có WELCOME sau ${CONNECT_TIMEOUT_MS} ms (conn=${conn}) — chuyển Khám phá, vẫn thử lại`);
+    enterExplore();                // 'connecting'/'joining' → 'lost'; pill "Khám phá · Đang nối lại…"
+    notifyConnectFail();
+    // đã có lần thử hẹn sẵn (needTicket 'auth' → retryJoin) thì KHÔNG hẹn lại: hẹn lại mỗi 15 s với độ trễ ≥ 15 s sẽ đẩy
+    // lần thử ra mãi, không bao giờ join nữa (Opus duyệt: harness verify_clear, 3 lần join rồi dừng hẳn)
+    if (!joinTimer && !joinBusy) { retryJoin(joinBackoff); joinBackoff = Math.min(15000, joinBackoff * 2); }
+    // Cửa sổ cho lần thử kế: socket treo tiếp (không close, không needTicket) thì vẫn có nhịp thử lại.
+    connectAt = performance.now();
+    connectTimer = setTimeout(onConnectTimeout, CONNECT_TIMEOUT_MS);
+  }
+  // Người chơi CHƯA từng vào thành phố: màn tiêu đề (z-index 50) che toast → ghi cả ô lỗi; chỉ báo MỘT lần.
+  function notifyConnectFail() {
+    if (everLive || connectFailShown) return;
+    connectFailShown = true;
+    const txt = t('mpLost');
+    ui.toast(txt, 5000);
+    if (chat) chat.system(txt, 'error');
+    if (!started && !serverOld) setErr(txt);
+    renderPill();
+  }
 
   // mất máy chủ → chế độ Khám phá (người khác biến mất, game chạy một mình), tự nối lại. Rớt NGẮN (RESUME < 3 s) chỉ đổi
   // biểu tượng trạng thái: không báo, không xoá người khác (khung KEYFRAME sau resume tự khớp lại) → không nhấp nháy.
@@ -416,6 +507,34 @@ function build(deps) {
     btn.addEventListener('click', () => location.reload());
     document.body.appendChild(b);
   }
+  // PROTO_VERSION của MÁY CHỦ: SYS.RELOAD arg (shared/protocol.js:55) hoặc body.serverProto của 409 /v1/join
+  // (server/src/api/join.js:26). Chỉ số nguyên ≥ 0 (0 là bản cũ hợp lệ khi PROTO_VERSION = 1); thiếu/không rõ → như cũ.
+  function serverProtoOf(v) { return Number.isInteger(v) && v >= 0 ? v : null; }
+  function isOlderServer(v) { const p = serverProtoOf(v); return p !== null && p < PROTO_VERSION; }
+  // Máy chủ cũ hơn trang (đã có bản client mới): tải lại chỉ quay lại đúng bản này → báo thật, không nút tải lại,
+  // vào chế độ Khám phá và hẹn thử lại thưa (doJoin xếp lịch). Nút trên pill vẫn cho thử ngay.
+  function showServerOld() {
+    serverOld = true;
+    stopConnectWatch();           // hẹn thử lại riêng 60 s (doJoin) — đồng hồ WELCOME 15 s không được chen vào
+    if (!document.getElementById('mpServerOld')) {
+      const b = document.createElement('div');
+      b.id = 'mpServerOld';
+      b.setAttribute('role', 'status');
+      // cùng dáng với #mpReload (css/style.css) nhưng KHÔNG có nút: bấm tải lại không sửa được máy chủ cũ
+      b.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:58;background:#3a1f12;'
+        + 'color:#fff;border:1px solid #ff9c3f;border-radius:14px;padding:12px 18px;max-width:94vw;';
+      const p = document.createElement('p');
+      p.textContent = t('mpServerOld');
+      b.appendChild(p);
+      document.body.appendChild(b);
+    }
+    if (!started) setErr(t('mpServerOld'));   // màn tiêu đề (z 50) che banner, nhưng ô lỗi của nó thì thấy
+  }
+  function clearServerOld() {
+    serverOld = false;
+    const b = document.getElementById('mpServerOld');
+    if (b && b.parentNode) b.parentNode.removeChild(b);
+  }
 
   // ---------------------------------------------------------------------------------------------------------------
   // tin từ worker
@@ -443,6 +562,8 @@ function build(deps) {
         log('cần vé mới:', m.reason);
         if (m.reason === 'resume_rejected' || m.reason === 'expired') tel.inc('rejoins');
         if (conn === 'live') enterExplore();
+        // Chưa từng live mà đồng hồ WELCOME đã hết hạn (timer có thể bị trình duyệt hoãn ở tab nền) → Khám phá + báo.
+        else if ((conn === 'connecting' || conn === 'joining') && connectWatchExpired()) { enterExplore(); notifyConnectFail(); }
         // máy chủ bảo lùi (SYSTEM BACKOFF) hoặc vé bị từ chối liên tiếp ('auth') → chờ, không vòng join → HELLO tức thì
         const wait = Math.max(m.backoffMs || 0, m.reason === 'auth' ? joinBackoff : 0);
         if (m.reason === 'auth') joinBackoff = Math.min(15000, joinBackoff * 2);
@@ -458,9 +579,15 @@ function build(deps) {
   function onStatus(m) {
     if (m.s === 'wait' || m.s === 'resuming') {
       if (conn === 'live') { tel.inc('reconnects'); enterExplore(); }
+      // NET-NEVER-LIVE-STUCK: worker 'wait' trước WELCOME mà đồng hồ đã hết hạn → đang ở một mình, phải nói cho người chơi.
+      else if ((conn === 'connecting' || conn === 'joining') && connectWatchExpired()) { enterExplore(); notifyConnectFail(); }
     } else if (m.s === 'closed') {
-      if (m.code === CLOSE.NORMAL && mode !== 'online') { conn = 'off'; renderPill(); return; }
+      if (m.code === CLOSE.NORMAL && mode !== 'online') { conn = 'off'; stopConnectWatch(); renderPill(); return; }
+      stopConnectWatch();          // worker đã đóng hẳn; nhánh máy-chủ-cũ bên dưới tự hẹn 60 s
       conn = 'closed';
+      // CLOSE.PROTO ngay sau SYS.RELOAD của máy chủ CŨ: đã báo "máy chủ cũ" + hẹn thử lại ở trên → không khoá
+      // nối lại và không hiện banner tải lại (bấm tải lại chỉ quay lại đúng bản client này).
+      if (m.code === CLOSE.PROTO && serverOld) { conn = 'lost'; enterExplore(); clearRemotes(); tel.offline(true); renderPill(); return; }
       if (m.code === CLOSE.KICKED || m.code === CLOSE.BANNED || m.code === CLOSE.DUPLICATE || m.code === CLOSE.PROTO) noRejoin = true;
       if (m.code === CLOSE.PROTO) showReload();
       clearRemotes();
@@ -477,6 +604,10 @@ function build(deps) {
     if (!Number.isFinite(clockOff) && Number.isFinite(m.serverTime)) clockOff = m.serverTime - (performance.timeOrigin + performance.now());
     const wasLost = conn === 'lost' || lostShown;   // (thông báo "đã nối lại" chỉ khi đã báo mất)
     conn = 'live';
+    stopConnectWatch();                               // WELCOME tới → hết chờ (NET-NEVER-LIVE-STUCK)
+    // lần join đã hẹn (hạn WELCOME có thể chạy TRƯỚC tin welcome khi luồng chính bị khoá lúc dựng thế giới) không còn
+    // cần: để nó chạy sẽ xin vé mới và worker mở socket mới, đá chính phiên đang sống
+    clearTimeout(joinTimer); joinTimer = 0;
     joinBackoff = 2000;
     tel.offline(false);
     if (ra) ra.self(netId);
@@ -501,10 +632,20 @@ function build(deps) {
     const sp = pendingSpawn; pendingSpawn = null;
     const p = G.pState.mounted ? G.pState.mounted.pos : G.pState.pos;
     const d = Math.hypot(p.x - sp.x, p.z - sp.z);
-    if (sp.rejoin && d <= REJOIN_SNAP_M) return;     // vào lại gần chỗ cũ → giữ nguyên (không giật)
-    G.place(sp.x, sp.z, sp.yaw);
+    // NET-REJOIN-TAKEOVER-NO-FIRST-SAMPLE: WELCOME không nói đây là spawn mới hay TAKEOVER. Takeover (entity còn
+    // inWorld trong 60 s limbo) neo ĐÚNG chỗ avatar đang sống và máy chủ KHÔNG tặng bonus first-sample
+    // (gateway.js reset(..., !e.inWorld) → false; move.js first = 0), nên giữ dù chỉ vài mét lệch cũng làm STATE đầu
+    // vượt allowance 1 bước → 3 STATE liền = SPEED 1+2+3 > 5 → CORRECT oan. Vì không phân biệt được, snap mọi lệch
+    // đáng kể; chỉ còn giật khi gần như trùng khít. Toast "máy chủ đưa bạn về" giữ ngưỡng cũ REJOIN_SNAP_M.
+    if (sp.rejoin && d <= REJOIN_KEEP_M) return;     // vào lại gần như đúng chỗ cũ → giữ nguyên (không giật)
+    // NET-REJOIN-MOUNTED-FALSE-TELEPORT: G.place = main.js placePlayer có thể xuống xe (forceDismount → net.onDismount).
+    // STATE "gửi ngay" của onDismount lúc đó còn mang vị trí NGƯỜI LÁI CŨ: phiên máy chủ mới neo ở spawn → TELEPORT
+    // (cờ cứng → CORRECT ngay) hoặc SPEED. Chặn STATE sự kiện trong lúc đặt; STATE thường của preFrame sau đó đi từ
+    // đúng vị trí spawn. try/finally: G.place ném lỗi cũng không được kẹt cờ.
+    placing = true;
+    try { G.place(sp.x, sp.z, sp.yaw); } finally { placing = false; }
     resetVel();
-    if (sp.rejoin) ui.toast(t('mpMoved'), 3500);
+    if (sp.rejoin && d > REJOIN_SNAP_M) ui.toast(t('mpMoved'), 3500);
   }
 
   function onSnap(b) {
@@ -558,7 +699,7 @@ function build(deps) {
         tel.inc('chatRejected');
         const code = a[0] | 0, ms = a[1] | 0;
         const k = 'chatRej_' + code;
-        const txt = t(k) !== k ? tf(k, { S: Math.max(1, Math.ceil(ms / 1000)), FOR: ms > 0 ? ` (${durText(ms / 1000)})` : '' }) : tf('mpErr_default', { CODE: 'chat ' + code });
+        const txt = t(k) !== k ? tf(k, { S: Math.max(1, Math.ceil(ms / 1000)), FOR: ms > 0 ? ` (${durText(ms / 1000, t, tf)})` : '' }) : tf('mpErr_default', { CODE: 'chat ' + code });
         if (chat) chat.system(txt, 'error');
         return;
       }
@@ -573,9 +714,9 @@ function build(deps) {
       case EVENT.SANCTION: {
         const kind = a[0] | 0, sec = a[1] >>> 0;
         let txt = null;
-        if (kind === SANCTION_KIND.MUTE) txt = sec > 0 ? tf('chatMuted', { FOR: durText(sec) }) : t('chatUnmuted');
+        if (kind === SANCTION_KIND.MUTE) txt = sec > 0 ? tf('chatMuted', { FOR: durText(sec, t, tf) }) : t('chatUnmuted');
         else if (kind === SANCTION_KIND.WARN) txt = t('chatWarned');
-        else if (kind === SANCTION_KIND.BAN) txt = tf('chatBanned', { FOR: durText(sec) });
+        else if (kind === SANCTION_KIND.BAN) txt = tf('chatBanned', { FOR: durText(sec, t, tf) });
         if (txt) { if (chat) chat.system(txt, 'error'); ui.banner(txt, 5000); }
         return;
       }
@@ -595,9 +736,21 @@ function build(deps) {
       case SYS.RESTART_IN: { const txt = tf('mpSys_restart', { S: arg }); ui.banner(txt, 5000); if (chat) chat.system(txt); return; }
       case SYS.QUEUE_POS: case SYS.SERVER_FULL:
         queueInfo = { position: code === SYS.QUEUE_POS ? arg : '?', etaS: code === SYS.SERVER_FULL ? arg : 30 }; renderPill(); return;
-      case SYS.RELOAD: noRejoin = true; showReload(); return;
-      case SYS.BANNED: { noRejoin = true; const txt = tf('chatBanned', { FOR: durText(arg) }); ui.banner(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
-      case SYS.MUTED: { const txt = tf('mpSys_muted', { FOR: durText(arg) }); if (chat) chat.system(txt, 'error'); return; }
+      case SYS.RELOAD: {
+        // arg = PROTO_VERSION của máy chủ (shared/protocol.js:55). Máy chủ CŨ hơn → báo riêng, Khám phá, hẹn 60 s;
+        // máy chủ mới hơn / không rõ arg → nhắc tải lại như cũ.
+        if (isOlderServer(arg)) {
+          if (mode === 'online') {
+            noRejoin = false;
+            showServerOld();
+            enterExplore();
+            retryJoin(SERVER_OLD_RETRY_MS);
+          }
+        } else { noRejoin = true; showReload(); }
+        return;
+      }
+      case SYS.BANNED: { noRejoin = true; const txt = tf('chatBanned', { FOR: durText(arg, t, tf) }); ui.banner(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
+      case SYS.MUTED: { const txt = tf('mpSys_muted', { FOR: durText(arg, t, tf) }); if (chat) chat.system(txt, 'error'); return; }
       case SYS.DUPLICATE_SESSION: { noRejoin = true; const txt = t('mpSys_duplicate'); ui.banner(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
       case SYS.RESUMED: return;
       default: return;
@@ -629,6 +782,9 @@ function build(deps) {
     const now = performance.now();
     const ps = G.pState, p = ps.mounted ? ps.mounted.pos : ps.pos;
     vx = 0; vz = 0;
+    // Đang được máy chủ đặt lại (applySpawn): vị trí trong biến cố này là chỗ CŨ → không gửi event STATE.
+    // Vẫn cập nhật mốc ước lượng vận tốc; applySpawn gọi resetVel() ngay sau đó.
+    if (placing) { lx = p.x; lz = p.z; lastT = now; return; }
     if (now - lastSentAt >= MOUNT_STATE_GAP_MS) sendState(now);
     else nextStateAt = lastSentAt + MOUNT_STATE_GAP_MS;
     lx = p.x; lz = p.z; lastT = now;
@@ -732,7 +888,14 @@ function build(deps) {
     });
   }
 
-  onLangChange(() => { try { labelTitle(); renderPill(); if (chat) chat.relabel(); } catch (e) { } });
+  onLangChange(() => {
+    try {
+      labelTitle(); renderPill();
+      const b = document.getElementById('mpServerOld');
+      if (b) { const p = b.querySelector('p'); if (p) p.textContent = t('mpServerOld'); }
+      if (chat) chat.relabel();
+    } catch (e) { }
+  });
 
   // ---------------------------------------------------------------------------------------------------------------
   // API cho main.js (không bao giờ ném)

@@ -669,6 +669,26 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     hạn → kẻ giả không bao giờ bị chấm), bản CÓ spec đạt.
   - Mẹo test: đồng hồ máy chủ giả trong test tích hợp = gán `s.app.nowMs = () => T` sau khi kết nối (gateway đọc
     `app.nowMs()` mỗi lần); nhịp thật ≥ 45 ms/tin để không chạm token bucket STATE 25/s.
+- **2026-10-19 (G5 Client mạng — 8 lỗi, Opus điều phối / DeepSeek-V4.1-Flash sửa, PHOI_HOP §2):**
+  - `session.js` NHIỀU TAB: kho `hp3d.mp.v1` là nguồn chuẩn — đọc lại token trước MỖI refresh (và sau 409 refresh_race),
+    chỉ xoá kho khi kho còn giữ đúng token vừa hỏng; Web Locks `hp3d-refresh` khi có; sự kiện `storage`. Trước: tab cũ dùng
+    lại token đã xoay > 30 s → máy chủ thu hồi CẢ tài khoản + tab xoá kho chung.
+  - `net_worker.js` watchdog nhận tin: không khung VÀO > `RX_TIMEOUT_MS` 5 s khi live (đường nửa mở trên điện thoại, không
+    onclose) → đóng mã cục bộ 4000 + onLost → RESUME. PONG (máy chủ trả cả trước READY) giữ nhịp khi thế giới đang dựng.
+  - `net.js`: chưa bao giờ live → `CONNECT_TIMEOUT_MS` 15 s tính từ lần ĐẦU (không reset theo lần thử) → Khám phá + báo
+    một lần, vẫn thử lại (không hẹn lại join khi đã có lần chờ — nếu không vòng AUTH dừng hẳn); onWelcome huỷ joinTimer treo.
+    Lỗi join (cấm / không được phép / mất phiên / hàng chờ) trước onStart → ô lỗi màn tiêu đề (toast nằm DƯỚI màn tiêu đề).
+    proto_mismatch / SYS.RELOAD với máy chủ CŨ hơn (serverProto < PROTO_VERSION) → banner #mpServerOld không nút tải lại,
+    Khám phá, thử lại 60 s. `durText`: ≥ 0x7FFFFFFF = vĩnh viễn (EVENT arg là i32).
+  - VÀO LẠI (non-resume WELCOME): luôn về spawn khi lệch > 0,5 m (takeover KHÔNG có bonus mẫu đầu — WELCOME không phân
+    biệt được); toast "đưa bạn về" chỉ khi > REJOIN_SNAP_M. Cờ `placing` quanh `G.place` chặn STATE sự kiện của
+    forceDismount (trước: STATE ở chỗ người lái cũ → TELEPORT oan); `main.js placePlayer` đặt vị trí trước forceDismount.
+    CÒN LẠI cho G4: `server/bots/lib/bot.mjs _rejoin` vẫn giữ vị trí ≤ REJOIN_SNAP_M (cùng rủi ro takeover).
+  - Test: `tests/net/{durtext,session_multitab,rx_watchdog,join_error_title,proto_mismatch_direction,never_live_stuck,
+    mounted_rejoin_spawn,takeover_rejoin_snap}.test.mjs` (chạy `node --import ./tests/net/register.mjs --test`). Kiểm thử
+    chấp nhận Opus viết mù + harness net.js (DOM/Worker/fetch giả, placePlayer trích từ main.js, Validator thật):
+    `C:/Users/Admin/hp-world-work/sweep/g5net/acc/`. Chrome e2e `mp2_c1_e2e` (khoá GPU, máy chủ HPMP_TEST=1 cổng 9440,
+    20 bot) 18/18 ĐẠT (RESUME, tắt máy chủ → Khám phá, bật lại → tự vào lại); server `npm test` 166/0; `mp2_c1_unit` 284/0.
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).
