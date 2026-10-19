@@ -28,6 +28,18 @@ const SNAP_HDR = 11, ENTER_F = 9, UPD_F = 7;
 const RECON_MS = 2000;         // keyframe: chậm nhất sau chừng này mọi người còn thấy đã được ENTER lại (rải 24/snapshot)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Thời hạn trong gói: EVENT SANCTION args là i32 (shared/protocol.js:81,94), nên sentinel "vĩnh viễn" 0xFFFFFFFF bị máy
+// chủ kẹp còn 0x7FFFFFFF khi gửi (server/src/game/gateway.js:509). Vì vậy CẢ 0x7FFFFFFF lẫn 0xFFFFFFFF đều là vĩnh viễn;
+// SYS.BANNED/MUTED đi qua u32 nên có thể tới nguyên 0xFFFFFFFF, còn nếu đọc i32 thì thành -1 — nhánh sec < 0 bắt trường hợp đó.
+const FOREVER_SEC = 0x7fffffff;
+export function durText(sec, t, tf) {   // t/tf: i18n (deps.i18n trong build; test truyền thẳng)
+  if (sec >= FOREVER_SEC || sec < 0) return t('mpForever');
+  if (sec < 90) return tf('mpSec', { N: Math.max(1, Math.round(sec)) });
+  if (sec < 5400) return tf('mpMin', { N: Math.round(sec / 60) });
+  if (sec < 172800) return tf('mpHour', { N: Math.round(sec / 3600) });
+  return tf('mpDay', { N: Math.round(sec / 86400) });
+}
+
 // deps: { cfg (config.parseServer), ui, i18n: {t, tf, onLangChange}, input: {input, releaseKeys, onChatKey},
 //         audioGesture(), tier }
 export function createNet(deps) {
@@ -268,13 +280,6 @@ function build(deps) {
     document.body.appendChild(ov);
   }
 
-  function durText(sec) {
-    if (sec >= 0xffffffff || sec < 0) return t('mpForever');
-    if (sec < 90) return tf('mpSec', { N: Math.max(1, Math.round(sec)) });
-    if (sec < 5400) return tf('mpMin', { N: Math.round(sec / 60) });
-    if (sec < 172800) return tf('mpHour', { N: Math.round(sec / 3600) });
-    return tf('mpDay', { N: Math.round(sec / 86400) });
-  }
   function errText(r) {
     const code = r.error || 'network';
     if (code === 'nickname_invalid' && r.reason) { const k = 'mpErr_nick_' + r.reason; if (t(k) !== k) return t(k); }
@@ -345,7 +350,7 @@ function build(deps) {
     if (r.ok && r.queue) {
       queueInfo = r.queue;
       conn = 'queue';
-      if (!lostShown) ui.toast(tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30) }), 6000);
+      if (!lostShown) ui.toast(tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30, t, tf) }), 6000);
       retryJoin(Math.max(2, Math.min(30, r.queue.retryAfterS || 5)) * 1000);
       renderPill();
       return;
@@ -558,7 +563,7 @@ function build(deps) {
         tel.inc('chatRejected');
         const code = a[0] | 0, ms = a[1] | 0;
         const k = 'chatRej_' + code;
-        const txt = t(k) !== k ? tf(k, { S: Math.max(1, Math.ceil(ms / 1000)), FOR: ms > 0 ? ` (${durText(ms / 1000)})` : '' }) : tf('mpErr_default', { CODE: 'chat ' + code });
+        const txt = t(k) !== k ? tf(k, { S: Math.max(1, Math.ceil(ms / 1000)), FOR: ms > 0 ? ` (${durText(ms / 1000, t, tf)})` : '' }) : tf('mpErr_default', { CODE: 'chat ' + code });
         if (chat) chat.system(txt, 'error');
         return;
       }
@@ -573,9 +578,9 @@ function build(deps) {
       case EVENT.SANCTION: {
         const kind = a[0] | 0, sec = a[1] >>> 0;
         let txt = null;
-        if (kind === SANCTION_KIND.MUTE) txt = sec > 0 ? tf('chatMuted', { FOR: durText(sec) }) : t('chatUnmuted');
+        if (kind === SANCTION_KIND.MUTE) txt = sec > 0 ? tf('chatMuted', { FOR: durText(sec, t, tf) }) : t('chatUnmuted');
         else if (kind === SANCTION_KIND.WARN) txt = t('chatWarned');
-        else if (kind === SANCTION_KIND.BAN) txt = tf('chatBanned', { FOR: durText(sec) });
+        else if (kind === SANCTION_KIND.BAN) txt = tf('chatBanned', { FOR: durText(sec, t, tf) });
         if (txt) { if (chat) chat.system(txt, 'error'); ui.banner(txt, 5000); }
         return;
       }
@@ -596,8 +601,8 @@ function build(deps) {
       case SYS.QUEUE_POS: case SYS.SERVER_FULL:
         queueInfo = { position: code === SYS.QUEUE_POS ? arg : '?', etaS: code === SYS.SERVER_FULL ? arg : 30 }; renderPill(); return;
       case SYS.RELOAD: noRejoin = true; showReload(); return;
-      case SYS.BANNED: { noRejoin = true; const txt = tf('chatBanned', { FOR: durText(arg) }); ui.banner(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
-      case SYS.MUTED: { const txt = tf('mpSys_muted', { FOR: durText(arg) }); if (chat) chat.system(txt, 'error'); return; }
+      case SYS.BANNED: { noRejoin = true; const txt = tf('chatBanned', { FOR: durText(arg, t, tf) }); ui.banner(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
+      case SYS.MUTED: { const txt = tf('mpSys_muted', { FOR: durText(arg, t, tf) }); if (chat) chat.system(txt, 'error'); return; }
       case SYS.DUPLICATE_SESSION: { noRejoin = true; const txt = t('mpSys_duplicate'); ui.banner(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
       case SYS.RESUMED: return;
       default: return;
