@@ -437,6 +437,26 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     return { ok: false, deliverText: '', shadow: false, reason, code, ref: 0, flagged: false, support: false, retryAfterMs, ...extra };
   };
 
+  // A line that is rejected by a gate (muted / too long / rate / slow mode / duplicate) but carries self-harm words
+  // still needs the support line and the owner's report — a distressed player must not be dropped just because they
+  // are muted, typing fast or repeating themselves. Record it like the blocked path (action 'block', never delivered)
+  // and fold it into the account's open self-harm report. An ordinary rejected line is unchanged: nothing is recorded
+  // and the plain reject() is returned. No strike, no digit buffer, no duplicate-history push and no extra rate token
+  // is spent here (CHAT-SELFHARM-REJECT-LOST).
+  function rejectSupport(session, channel, analysis, gateReason, reason, code, retryAfterMs, t) {
+    if (!analysis?.support) return reject(reason, code, retryAfterMs);
+    const pos = posOf(session);
+    const reasons = analysis.reasons.filter((r) => r !== 'control');
+    if (!reasons.includes(gateReason)) reasons.push(gateReason);
+    const line = {
+      ref: newRef(), at: t, accountId: session.accountId, netId: session.netId ?? null, name: session.displayName || null,
+      channel, text: analysis.text, raw: null, action: 'block', reasons, flagged: true, shadow: false, x: pos?.x, z: pos?.z,
+    };
+    record(line);
+    flagReport(session, line, analysis).catch(() => {});
+    return reject(reason, code, retryAfterMs, { ref: line.ref, flagged: true, support: true });
+  }
+
   const chat = {
     POLICY,
 
@@ -447,20 +467,26 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const t = now();
       const banLeft = remaining(acc, 'ban', t);
       if (banLeft > 0) return reject('banned', CHAT_CODE.MUTED, Math.min(banLeft, 0x7fffffff));
-      const muteLeft = remaining(acc, 'mute', t);
-      if (muteLeft > 0) return reject('muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff));
+      // analyse BEFORE the mute gate: a self-harm line from a muted player still gets the support line and the report
       const t0 = performance.now();
       const f = analyzeChat(text);
       m?.filterMs.observe(performance.now() - t0);
+      // analyzeChat exits early for too_long, so the self-harm check runs on the first MAX_CHARS code points. The
+      // result is used by the gate that rejects the line (mute can come first) and by the too_long return itself.
+      const cut = f.reasons[0] === 'too_long'
+        ? analyzeChat([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''))
+        : null;
+      const muteLeft = remaining(acc, 'mute', t);
+      if (muteLeft > 0) return rejectSupport(session, channel, cut?.support ? cut : f, 'muted', 'muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff), t);
       if (f.reasons[0] === 'empty') return reject('empty', CHAT_CODE.EMPTY);
-      if (f.reasons[0] === 'too_long') return reject('too_long', CHAT_CODE.TOO_LONG);
+      if (cut) return rejectSupport(session, channel, cut, 'too_long', 'too_long', CHAT_CODE.TOO_LONG, 0, t);
       // rate: 1 / 2 s burst 3; slow mode 1 / 5 s for accounts with < 10 min of play
       const slow = (Number(session.playSeconds) || 0) < CHAT.SLOW_MODE_PLAY_S;
       const bk = acc + (slow ? '|s' : '');
       let b = buckets.get(bk);
       if (!b) buckets.set(bk, (b = slow ? new Bucket(CHAT.SLOW_RATE_PER_S, 1, t) : new Bucket(CHAT.RATE_PER_S, CHAT.BURST, t)));
       const wait = b.take(t);
-      if (wait) return reject(slow ? 'slow_mode' : 'rate', slow ? CHAT_CODE.SLOW_MODE : CHAT_CODE.RATE, wait);
+      if (wait) return rejectSupport(session, channel, f, slow ? 'slow_mode' : 'rate', slow ? 'slow_mode' : 'rate', slow ? CHAT_CODE.SLOW_MODE : CHAT_CODE.RATE, wait, t);
       // duplicate / near-duplicate within 30 s (Levenshtein ≤ 2 on the normalised text; short lines: exact)
       const key = dupKey(f.text);
       const hist = (recentKeys.get(acc) || []).filter((h) => t - h.at < CHAT.DUP_WINDOW_S * 1000);
@@ -468,7 +494,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         const short = Math.max(h.key.length, key.length) < 6;
         if (h.key === key || (!short && levenshtein(h.key, key, CHAT.DUP_LEVENSHTEIN) <= CHAT.DUP_LEVENSHTEIN)) {
           recentKeys.set(acc, hist);
-          return reject('duplicate', CHAT_CODE.DUPLICATE);
+          return rejectSupport(session, channel, f, 'duplicate', 'duplicate', CHAT_CODE.DUPLICATE, 0, t);
         }
       }
       hist.push({ key, at: t });
