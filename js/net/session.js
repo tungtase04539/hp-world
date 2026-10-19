@@ -6,15 +6,31 @@
 //   → {ticket, spawnHint} | {queue: {position, etaS, retryAfterS}}.
 // Lưu trên máy người chơi (localStorage, KHÔNG BAO GIỜ commit/ghi log): `hp3d.device` (mã thiết bị ngẫu nhiên) và
 // `hp3d.mp.v1` = { [gốc máy chủ]: {refreshToken, account} }. Access token chỉ trong RAM (15 phút).
+// NHIỀU TAB dùng chung một kho: token xoay vòng mỗi lần refresh, nên kho là nguồn chuẩn — đọc lại trước mỗi lần gọi
+// mạng, chỉ xoá kho khi nó vẫn giữ đúng token vừa hỏng (xem refresh()).
 // Mọi hàm KHÔNG ném lỗi: trả {ok:false, error:<mã API | 'network' | 'timeout'>, ...}.
 import { PROTO_VERSION } from '../shared/protocol.js';
 
 const STORE = 'hp3d.mp.v1';
 const DEVICE = 'hp3d.device';
 const TIMEOUT_MS = 10000;
+const REFRESH_LOCK = 'hp3d-refresh';             // khoá liên tab (Web Locks) quanh mỗi lần xoay vòng token
 
 function readStore() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
 function writeStore(o) { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { } }
+
+// Chạy fn trong khoá liên tab nếu trình duyệt có Web Locks; không có/không dùng được thì chạy thẳng (im lặng).
+async function withRefreshLock(fn) {
+  const locks = (typeof navigator !== 'undefined' && navigator && navigator.locks) || null;
+  if (!locks || typeof locks.request !== 'function') return fn();
+  let ran = false;
+  try {
+    return await locks.request(REFRESH_LOCK, async () => { ran = true; return fn(); });
+  } catch (e) {
+    if (ran) throw e;                            // lỗi từ fn — không chạy lại
+    return fn();                                 // khoá không dùng được → chạy không khoá
+  }
+}
 
 function randomId(n) {
   const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -46,6 +62,21 @@ export function createSession(cfg) {
   let access = null;                              // {token, exp (performance.now ms)}
   let refreshing = null;
 
+  // Nhận bản ghi trong kho làm chuẩn (tab khác vừa xoay vòng token / đổi tài khoản).
+  function adopt(cur) {
+    const oldId = saved && saved.account ? saved.account.id : null;
+    const newId = cur.account ? cur.account.id : null;
+    saved = cur;
+    if (oldId !== newId) access = null;           // đổi tài khoản → bỏ access token của tài khoản cũ
+  }
+  // Kho localStorage là nguồn chuẩn DÙNG CHUNG cho mọi tab: đọc lại trước mỗi lần gọi mạng.
+  // Kho trống mà RAM còn token thì giữ RAM (hành vi cũ; ví dụ localStorage bị chặn).
+  function syncFromStore() {
+    const cur = readStore()[key] || null;
+    if (cur && cur.refreshToken && (!saved || cur.refreshToken !== saved.refreshToken)) { adopt(cur); return true; }
+    return false;
+  }
+
   function save(rt, account) {
     const all = readStore();
     if (rt) { saved = { refreshToken: rt, account: account || (saved && saved.account) || null }; all[key] = saved; }
@@ -76,23 +107,31 @@ export function createSession(cfg) {
   }
 
   async function refresh() {
-    if (!saved || !saved.refreshToken) return { ok: false, error: 'no_account' };
     if (refreshing) return refreshing;
-    refreshing = (async () => {
+    refreshing = withRefreshLock(async () => {
       for (let attempt = 0; attempt < 3; attempt++) {
-        const r = await post('/v1/auth/refresh', { refreshToken: saved.refreshToken });
+        syncFromStore();                           // tab khác có thể đã xoay vòng token trong lúc ta chờ khoá
+        if (!saved || !saved.refreshToken) return { ok: false, error: 'no_account' };
+        const used = saved.refreshToken;           // token THỰC SỰ gửi đi (để kiểm tra trước khi xoá kho)
+        const r = await post('/v1/auth/refresh', { refreshToken: used });
         if (r.ok) {
           keepAccess(r.body);
-          save(r.body.refreshToken || saved.refreshToken, r.body.account || saved.account);
+          save(r.body.refreshToken || used, r.body.account || saved.account);
           return { ok: true, account: saved.account };
         }
+        // Tab khác vừa xoay vòng: chờ rồi đọc lại kho ở vòng sau (KHÔNG gửi lại token cũ đã bị thu hồi).
         if (r.error === 'refresh_race') { await new Promise((res) => setTimeout(res, 800)); continue; }
-        // refresh hỏng hẳn (bị thu hồi / dùng lại / hết hạn) → tài khoản trên máy này mất: cần mã khôi phục
-        if (r.status === 401) save(null);
+        if (r.status === 401) {
+          // Chỉ xoá kho nếu kho VẪN giữ đúng token vừa hỏng; nếu tab khác đã ghi token mới hơn thì nhận rồi thử lại.
+          const cur = readStore()[key] || null;
+          if (cur && cur.refreshToken && cur.refreshToken !== used) { adopt(cur); continue; }
+          // refresh hỏng hẳn (bị thu hồi / dùng lại / hết hạn) → tài khoản trên máy này mất: cần mã khôi phục
+          save(null);
+        }
         return r;
       }
       return { ok: false, error: 'refresh_race' };
-    })();
+    });
     try { return await refreshing; } finally { refreshing = null; }
   }
 
@@ -102,10 +141,20 @@ export function createSession(cfg) {
     return r.ok ? { ok: true, token: access.token } : r;
   }
 
+  // Tab khác ghi token mới vào kho → cập nhật bản trong RAM ngay (không đụng access token nếu cùng tài khoản).
+  try {
+    if (typeof window !== 'undefined' && window && typeof window.addEventListener === 'function') {
+      window.addEventListener('storage', (e) => {
+        if (e && e.key != null && e.key !== STORE) return;
+        try { syncFromStore(); } catch (err) { }
+      });
+    }
+  } catch (e) { }
+
   return {
-    get hasAccount() { return !!(saved && saved.refreshToken); },
-    get account() { return saved ? saved.account : null; },
-    get displayName() { return saved && saved.account ? saved.account.displayName : ''; },
+    get hasAccount() { syncFromStore(); return !!(saved && saved.refreshToken); },
+    get account() { syncFromStore(); return saved ? saved.account : null; },
+    get displayName() { syncFromStore(); return saved && saved.account ? saved.account.displayName : ''; },
     get hasAccess() { return !!(access && access.exp - performance.now() > 60000); },
     // Tạo tài khoản khách (biệt danh + mã mời). Trả recoveryCode — CHỈ hiện một lần.
     async guest(nickname, inviteCode) {
