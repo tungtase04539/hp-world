@@ -621,6 +621,10 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-19 (G3 máy chủ: xác thực + lưu tiến trình; Opus điều phối, DeepSeek-V4.1-Flash sửa qua `ds_bestof --diverse --k 2`):**
+  - AUTH-REFRESH-TOKEN-GROWTH: `/v1/auth/refresh` thêm giới hạn theo TÀI KHOẢN `LIMITS.refreshAccount [1/30 s, 5]`, gọi SAU mọi nhánh từ chối (unknown/revoked/refresh_reused/refresh_race/expired/banned) và TRƯỚC giao dịch xoay → 429 không làm mất token, không che phát hiện dùng lại. `AUTH.REUSE_RETENTION_DAYS = 14`: job `refresh_purge` (`purgeRefreshTokens(db)`, giờ DB) xoá thêm hàng `revoked_at` quá 14 ngày (dùng lại token xoay < 14 ngày vẫn ra 401 `refresh_reused`; quá 14 ngày → 401 unauthorized). Migration `012_refresh_purge_idx.sql`: chỉ mục `rotated_from` (EXISTS kế nhiệm + FK `ON DELETE SET NULL` trước đây quét tuần tự → xoá hàng loạt bậc hai) + chỉ mục một phần `revoked_at`.
+  - Test: `server/test/fix_auth_refresh_growth.test.js` (kiểm thử chấp nhận Opus viết mù; dời `Date.now` để mô phỏng 31 s; chạy job purge qua bọc `app.timers.every` của feature `api/auth`) + `_own` của DeepSeek.
+
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).
   - Công cụ mới: `tools/ai/ds_lib.mjs`, `ds_fanout.mjs`, `ds_panel.mjs`, `ds_bestof.mjs` (+ `ds_cc --no-lessons`). Test offline `tests/ai/`: 30/30, có ds_cc giả.
