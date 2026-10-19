@@ -702,6 +702,17 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     1280×720 không cảm ứng), đo #joystick/#touchButtons, vùng chạm tên chat (elementFromPoint ±14 px), `--baseline` so bố cục
     cũ ±2 px, `--only`. dot3: 22/30 (ĐỎ đúng 8 bước) → sau sửa 33/33.
   - Còn mở (chưa sửa, ngoài phạm vi): ở ipad/ipadpro nút cảm ứng (#touchButtons) đè lên bản đồ nhỏ (#minimap) góc phải dưới.
+- **2026-10-19 (G7 vận hành / tài liệu — Opus điều phối, DeepSeek-V4.1-Flash sửa, `ds_bestof --k 1` + kiểm thử chấp nhận Opus viết mù):**
+  - DOC-SERVER-MD-STALE-OPEN-ITEMS: SERVER.md §9.6 "Việc còn mở" — mục "chặn chỉ ẩn CHAT" gạch bỏ → ĐÃ SỬA SAFE-3 (`ra.hide`,
+    ẩn lại khi ENTER); mục tunnel → ĐÃ ĐO MỘT PHẦN (quick tunnel `wss://` + 30 bot + Chrome + 2 điện thoại giả lập, §8c / VAN_HANH
+    §16); còn mở: điện thoại THẬT.
+  - OPS-ENV-DB-PASSWORD-REGEN (LUẬT): `DB_PASSWORD` KHÔNG được sinh lại — Postgres chỉ áp `POSTGRES_PASSWORD` lúc tạo volume
+    pgdata; mật khẩu mới = game + sao lưu "password authentication failed". `ensureEnvFile` nay NÉM lỗi tiếng Việt (không ghi
+    gì) khi `.env` đã có bí mật khác mà thiếu `DB_PASSWORD`; `.env` không có bí mật nào (chép `.env.example`) vẫn coi như lần
+    đầu; thoát hiểm `HPWORLD_ALLOW_DB_PASSWORD_REGENERATE=1` (chỉ cho DB mới, phải xoá volume cũ). Tiêu đề `.env` sinh ra +
+    dòng chú thích ngay trên `DB_PASSWORD` + `.env.example` + VAN_HANH §1 đều ghi ngoại lệ. Test `server/test/ops_env_db_password.test.js`.
+  - DOC-TAG-PRIORITY-DEAD-INPUTS: ưu tiên bảng tên "bạn ×0,25" (`ra.setFriends` — 0 nơi gọi) và "huy hiệu 1 ×0,5" (máy chủ luôn
+    `badge = 0`) là móc CHƯA NỐI (GĐ3: danh sách bạn, huy hiệu chủ/điều hành); SERVER.md §9.6/§9.9 ghi rõ, mã giữ nguyên.
 
 - **2026-10-19 (PHỐI HỢP Claude ⇄ DeepSeek, §8d):**
   - `docs/ai/PHOI_HOP.md`: phương pháp rút từ bộ đo 27 lần chạy thật (DeepSeek-V4.1-Flash; Opus chấm phản biện).

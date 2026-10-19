@@ -1310,7 +1310,7 @@ const snapClock = createSnapClock();                                      // 1 c
 //           KEYFRAME: (tuỳ chọn) ra.keep(netIdsTrongKeyframe) — bỏ người không còn trong AOI; ENTER lại cùng netId giữ quỹ đạo
 // NAMES:    ra.names(msg.names)                                          // [{netId, name, badge}] — tên giữ qua leave/enter
 // mỗi khung (main.js trước traffic.update): ra.frame(dt, clock.serverNow(), camera.position)
-// minimap (main.js drawMinimap 10 Hz): drawMinimap(px, pz, yaw, ra.markers())   // [] ở GĐ1 (người lạ ẩn); ra.setFriends(ids)
+// minimap (main.js drawMinimap 10 Hz): drawMinimap(px, pz, yaw, ra.markers())   // [] ở GĐ1 (người lạ ẩn); ra.setFriends(ids) (chưa nối — GĐ3: danh sách bạn)
 // thoát online / về chế độ Khám phá: ra.dispose()  (hoặc ra.setEnabled(false) khi rớt mạng tạm)
 ```
 
@@ -1332,7 +1332,8 @@ const snapClock = createSnapClock();                                      // 1 c
   `y` = `world.surfaceY(x, z, yBảnGhi)` (mặt cầu theo tầng) + `ROAD_TOP`.
 - **Ngoại hình 8 byte** (ENTER): b0 hạt giống màu · b1 mũ (0-4 không, 5 nón lá, 6-7 mũ lưỡi trai) / tóc dài / khẩu trang / túi ·
   b2 áo · b3 sơn xe · b5 chiều cao 0,94–1,06 · b6 quần short / áo dài tay · b7 phiên bản. Byte ngẫu nhiên (máy chủ tự sinh) luôn
-  ra người hợp lý. `huy hiệu` (NAMES badge) 1 = viền + chữ vàng.
+  ra người hợp lý. `huy hiệu` (NAMES badge) 1 = viền + chữ vàng — **chưa nối** (GĐ3: huy hiệu chủ/điều hành); máy chủ chỉ gửi
+  `badge = 0`.
 - **Bảng tên**: atlas canvas 1024² (ô 256×64, LRU 60 ô, ≤ 8 ô vẽ mới/khung, tải lại texture ≤ 10 lần/s), chuỗi NFC, font hệ thống
   có dấu tiếng Việt, co chữ cho vừa ô; 24 người gần nhất trong 25 m, cỡ 0,26 + 0,011·d m, mờ dần 17→25 m (4 mức vẽ sẵn).
 
@@ -1427,12 +1428,15 @@ draw call trung vị 24 góc 374 → 374, tam giác 3,49 M → 3,49 M; fps trung
 = nhiễu; 0 lỗi JS. `mp2_nonet` full + lite: 0 WebSocket, 0 request API.
 
 **Việc còn mở (sau tích hợp):**
-- Chặn chỉ ẩn CHAT; hình + bảng tên người bị chặn vẫn hiện (máy chủ vẫn gửi trong snapshot). Nên ẩn phía client (`ra.hide(netId)`)
-  hoặc máy chủ lọc — quyết định sản phẩm (chống bám theo quấy rối).
+- ~~Chặn chỉ ẩn CHAT; hình + bảng tên người bị chặn vẫn hiện (máy chủ vẫn gửi trong snapshot). Nên ẩn phía client (`ra.hide(netId)`)
+  hoặc máy chủ lọc — quyết định sản phẩm (chống bám theo quấy rối).~~ → ĐÃ SỬA SAFE-3: ẩn hình + vòng sáng + bảng tên + chấm minimap phía
+  client (`ra.hide(netId)`; `net.js` `onBlock` và ENTER lại trong snapshot). Máy chủ vẫn gửi snapshot — quyết định sản phẩm: ẩn phía client.
 - ~~Đám đông dày (96 người trong bán kính 13 m) → bảng tên chồng nhau trên màn hình~~ → ĐÃ SỬA §9.9 (gỡ chồng trên màn hình).
 - Bot S4 nhận 11–13 CORRECT lý do 1 (SPEED) mỗi lượt khi chạy xe máy tới (C1 đã báo) — phía bot/move.js, trình duyệt không bị
   (trình duyệt chỉ nhận đúng 1 CORRECT: lý do 5 TELEPORT của bước cố ý).
-- Chưa đo trên điện thoại thật / qua tunnel `wss://` thật.
+- ~~Chưa đo trên điện thoại thật / qua tunnel `wss://` thật.~~ → ĐÃ ĐO MỘT PHẦN: tunnel `wss://` THẬT (Cloudflare quick tunnel) + 30 bot
+  + 1 Chrome + 2 điện thoại GIẢ LẬP (dọc 375×812, ngang 812×375): RTT p50 60–62 / p95 66–71 ms, máy tính 20/20, điện thoại 14/15
+  (KNOWLEDGE.md §8c; VAN_HANH §16). Còn mở: đo trên **điện thoại THẬT** (chưa làm).
 
 ### 9.7 Fixer vòng 1 sau phản biện (15/10/2026) — sửa tận gốc + số đo lại
 
@@ -1522,6 +1526,8 @@ máy chủ, `main.js`, `net.js`.
 
 **Cách làm.** `remote_avatars` đưa MỌI người có tên trong 25 m (≥ 2,5 m) vào `tags.tagA()` theo THỨ TỰ ƯU TIÊN = khoảng cách
 × 0,7 nếu bảng đang hiện × 0,25 nếu là bạn (`setFriends`) / × 0,5 nếu huy hiệu 1 (sắp xếp chèn trên mảng tái dùng).
+Hai mức ưu tiên bạn/huy hiệu **chưa nối** (GĐ3: danh sách bạn, huy hiệu chủ/điều hành): `setFriends` chưa có nơi gọi và máy chủ
+luôn gửi `badge = 0`, nên hiện chỉ mức "bảng đang hiện" là có tác dụng.
 `nametags` chiếu từng bảng ra hình chữ nhật màn hình (đơn vị nửa-chiều-cao NDC, từ R/UP/F của camera — không cần cỡ canvas)
 và xếp chỗ THAM LAM: chỗ gốc trên đầu trống → giữ; bị chiếm → thử 1 NẤC XẾP CHỒNG (nâng đúng 1 bảng); vẫn không → ẩn; ≤ 24
 chỗ. Chống nháy: (1) trễ không gian — bảng đang hiện thử va chạm với hình thu 85 % (chấp nhận chồng ≤ ~7 % bề rộng), bảng đang
