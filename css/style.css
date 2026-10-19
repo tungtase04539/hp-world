@@ -377,5 +377,15 @@ kbd { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35)
   #chatBox.open { width: calc(100vw - 24px); }
   body:has(#chatBox.open) #minimap, body:has(#chatBox.open) #questPanel { visibility: hidden; }
 }
+/* UI-CHAT-UNDER-JOYSTICK-TABLET: màn cảm ứng KHÔNG bị các media query điện thoại phủ — tablet rộng ≥ 1001 px, hoặc
+   901-1000 px và cao > 500 px (iPad, iPad Pro, laptop cảm ứng) — joystick 130 px ở góc trái dưới (z 21) đè lên ô chat
+   (HUD z 20): chạm vào đó là điều khiển nhân vật thay vì gõ chữ. showTouch() (js/input.js) thêm body.touch, luật dưới
+   đẩy khung chat sang phải joystick (22 + 130 + 16 = 168 px) ở đúng vùng này; điện thoại dọc (≤ 900 px) và MOB-3
+   nằm ngang (≤ 1000 px, cao ≤ 500 px) KHÔNG khớp media query nên giữ nguyên bố cục. Bề rộng khung chat không đổi;
+   168 + min(420px, 46vw) luôn còn cách cụm nút phải (2 nút 64 px + khe 14 = 142 px, cách mép 22 px) ≥ 150 px.
+   Kiểm: tools/qa/mp_mobile_hud.mjs (ipad 1024×768, ipadpro 1180×820). */
+@media (min-width: 1001px), (min-width: 901px) and (min-height: 501px) {
+  body.touch #chatBox { left: 168px; bottom: 12px; }
+}
 /* hộp "Máy chủ lạ" là việc PHẢI làm trước: lời gợi ý xoay ngang (z 60) không được phủ lên nó (z 56) */
 body:has(#mpTrust) #rotateHint { display: none !important; }

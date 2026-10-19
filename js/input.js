@@ -108,7 +108,8 @@ export function initInput() {
 
   // Hiện điều khiển cảm ứng khi CON TRỎ CHÍNH là ngón tay (điện thoại/tablet). Laptop có màn cảm ứng nhưng
   // dùng chuột: chỉ hiện khi có touchstart THẬT (joystick từng che góc màn laptop + prompt E thành ✦).
-  const showTouch = () => { input.isTouch = true; document.getElementById('touchControls').classList.remove('hidden'); };
+  // body.touch: CSS đẩy khung chat ra khỏi joystick trên tablet (UI-CHAT-UNDER-JOYSTICK-TABLET, css/style.css).
+  const showTouch = () => { input.isTouch = true; document.body.classList.add('touch'); document.getElementById('touchControls').classList.remove('hidden'); };
   const coarsePrimary = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
   if (IS_MOBILE || coarsePrimary) showTouch();
   else if (HAS_TOUCH) window.addEventListener('touchstart', showTouch, { once: true, passive: true });
