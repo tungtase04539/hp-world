@@ -18,6 +18,9 @@ export const VERSION = PKG.version;
 // Keys generated on first run (secrets). Optional integrations stay empty until the owner fills them.
 export const SECRET_KEYS = ['JWT_PRIVATE_KEY', 'JWT_KID', 'TICKET_HMAC_KEY', 'ADMIN_TOKEN', 'DB_PASSWORD', 'RECOVERY_PEPPER'];
 export const OPTIONAL_SECRET_KEYS = ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'TURNSTILE_SECRET', 'TUNNEL_TOKEN'];
+// Escape hatch: DB_PASSWORD is NOT regenerated automatically (see ensureEnvFile). Setting this to 1 means
+// "I really am starting a brand-new database and accept that the old data volume can no longer be opened".
+export const ALLOW_DB_PASSWORD_REGEN_ENV = 'HPWORLD_ALLOW_DB_PASSWORD_REGENERATE';
 
 // ---- .env parsing ---------------------------------------------------------------------------------------------------
 export function parseEnv(text) {
@@ -52,21 +55,49 @@ export function generateSecrets() {
 
 // Create server/.env with random secrets if it does not exist; append any missing secret keys if it does.
 // Returns { path, created, added: [keys] }. The file is written with mode 0600 (best effort on Windows).
-export function ensureEnvFile(file = DEFAULT_ENV_FILE) {
+//
+// DB_PASSWORD is special: Postgres reads POSTGRES_PASSWORD only when it initialises the pgdata volume, so a fresh
+// random password silently breaks the app AND the backup job against the existing volume ("password authentication
+// failed"). Therefore: never regenerate it automatically for an existing .env that already holds other secrets.
+// A file with none of the secrets (e.g. copied from .env.example) is still treated as a fresh file.
+export function ensureEnvFile(file = DEFAULT_ENV_FILE, { env = process.env } = {}) {
   const exists = fs.existsSync(file);
   const cur = exists ? parseEnv(fs.readFileSync(file, 'utf8')) : {};
-  const gen = generateSecrets();
-  const missing = SECRET_KEYS.filter((k) => !cur[k]);
-  if (exists && missing.length === 0) return { path: file, created: false, added: [] };
-  let text = '';
-  if (!exists) {
-    text += '# server/.env — SINH TỰ ĐỘNG lần chạy đầu (bí mật ngẫu nhiên). KHÔNG commit, KHÔNG gửi cho ai.\n';
-    text += '# Xem server/.env.example để biết mọi biến. Xoá một dòng bí mật rồi chạy lại để sinh khoá mới.\n';
-    text += `# Tạo lúc ${new Date().toISOString()}\n\n`;
-  } else {
-    text += `\n# Bổ sung tự động ${new Date().toISOString()}\n`;
+  const present = SECRET_KEYS.filter((k) => cur[k]);
+  const fresh = !exists || present.length === 0;   // no secrets at all = first run (or a copied .env.example)
+  const allowRegen = /^(1|true|yes|on)$/i.test(String(env[ALLOW_DB_PASSWORD_REGEN_ENV] ?? ''));
+  if (!fresh && !cur.DB_PASSWORD && !allowRegen) {
+    throw new Error(
+      `Không thấy DB_PASSWORD trong ${file} — KHÔNG tự sinh mật khẩu cơ sở dữ liệu mới.\n` +
+      'Postgres chỉ nhận mật khẩu này lúc tạo ổ dữ liệu lần đầu; sinh mật khẩu mới sẽ làm máy chủ game và việc sao lưu ' +
+      'không đăng nhập được vào dữ liệu cũ ("password authentication failed").\n' +
+      'Cách sửa: mở file .env và chép lại đúng dòng DB_PASSWORD=... từ bản sao lưu (USB) hoặc từ file .env cũ, rồi chạy lại.\n' +
+      'Nếu đã mất mật khẩu cũ, xoay mật khẩu đúng cách rồi ghi mật khẩu mới vào .env:\n' +
+      '  docker compose -p hpworld -f server/docker-compose.yml exec db psql -U hp -d hp -c "ALTER USER hp PASSWORD \'<mật khẩu mới>\'"\n' +
+      `Chỉ khi thật sự tạo cơ sở dữ liệu MỚI (đã xoá ổ dữ liệu pgdata cũ = mất toàn bộ dữ liệu; nhờ lập trình viên) mới đặt ` +
+      `${ALLOW_DB_PASSWORD_REGEN_ENV}=1 rồi chạy lại — biến này KHÔNG đổi mật khẩu trong ổ dữ liệu cũ.`
+    );
   }
-  for (const k of missing) text += `${k}=${gen[k]}\n`;
+  const missing = SECRET_KEYS.filter((k) => !cur[k]);
+  if (!fresh && missing.length === 0) return { path: file, created: false, added: [] };
+  const gen = generateSecrets();
+  let text = '';
+  if (exists) {
+    text += `\n# Bổ sung tự động ${new Date().toISOString()}\n`;
+  } else {
+    text += '# server/.env — SINH TỰ ĐỘNG lần chạy đầu (bí mật ngẫu nhiên). KHÔNG commit, KHÔNG gửi cho ai.\n';
+    text += '# Xem server/.env.example để biết mọi biến. Xoá một dòng bí mật rồi chạy lại để sinh khoá mới (TRỪ DB_PASSWORD).\n';
+    text += '# TRỪ DB_PASSWORD: mật khẩu cơ sở dữ liệu — KHÔNG BAO GIỜ xoá/đổi sau lần chạy đầu,\n';
+    text += '#   nếu không Postgres cũ sẽ từ chối đăng nhập (máy chủ game không mở được) và bản sao lưu sẽ lỗi.\n';
+    text += `# Tạo lúc ${new Date().toISOString()}\n\n`;
+  }
+  for (const k of missing) {
+    if (k === 'DB_PASSWORD') {
+      text += '# DB_PASSWORD: mật khẩu cơ sở dữ liệu — KHÔNG BAO GIỜ xoá/đổi sau lần chạy đầu ' +
+        '(Postgres chỉ nhận mật khẩu này khi tạo ổ dữ liệu lần đầu).\n';
+    }
+    text += `${k}=${gen[k]}\n`;
+  }
   if (!exists) {
     text += '\n# Tuỳ chọn (để trống = tắt)\n';
     for (const k of OPTIONAL_SECRET_KEYS) text += `${k}=\n`;

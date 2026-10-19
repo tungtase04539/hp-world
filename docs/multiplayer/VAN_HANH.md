@@ -67,6 +67,12 @@ Trang quản trị: **http://127.0.0.1:9101/admin**. Trang này chỉ mở đư�
    dùng được** (dòng `RECOVERY_PEPPER`); và mật khẩu cơ sở dữ liệu mới sinh ra không khớp dữ liệu cũ nên máy chủ không mở
    được — khi đó chép lại file `.env` từ USB. (Không có bản USB: nhờ lập trình viên đặt lại mật khẩu bằng
    `docker compose -p hpworld -f server\docker-compose.yml exec db psql -U hp -d hp -c "ALTER USER hp PASSWORD '<DB_PASSWORD mới>'"`.)
+   **Tuyệt đối KHÔNG xoá hoặc sửa dòng `DB_PASSWORD=`** sau lần chạy đầu tiên. Cơ sở dữ liệu chỉ nhận mật khẩu này khi
+   tạo ổ dữ liệu lần đầu; nếu mật khẩu trong `.env` khác mật khẩu cũ trong ổ dữ liệu thì máy chủ game và việc sao lưu
+   báo "password authentication failed" và không mở được dữ liệu. Nếu lỡ xoá dòng đó, chép lại **đúng dòng cũ** từ USB
+   hoặc bản `.env` sao lưu — script sẽ **dừng lại và báo lỗi**, không tự sinh mật khẩu mới. (Các dòng bí mật KHÁC xoá đi
+   thì script vẫn tự sinh lại như cũ.) Muốn bỏ toàn bộ dữ liệu cũ và làm cơ sở dữ liệu mới: **nhờ lập trình viên** — phải
+   xoá ổ dữ liệu cũ VÀ đặt `HPWORLD_ALLOW_DB_PASSWORD_REGENERATE=1`; chỉ đặt biến này thì vẫn lỗi như trên.
 
 ---
 
@@ -388,6 +394,7 @@ Cùng một cấu hình Docker chạy được cả trên máy nhà lẫn VPS. K
 | Máy ngủ, người chơi bị ngắt | Cắm sạc. Chỉnh "Khi đóng nắp máy (đang cắm sạc): Không làm gì". Chạy `trang-thai.ps1` xem "Đang giữ máy không ngủ" |
 | `trang-thai.ps1` báo sao lưu lỗi | Chạy `sao-luu.ps1` để xem lỗi. Kiểm tra ổ đĩa còn trống. Báo lập trình viên nếu vẫn lỗi |
 | Quên mã quản trị | Mở `server\.env` bằng Notepad, dòng `ADMIN_TOKEN=` |
+| Báo lỗi có chữ "Không thấy DB_PASSWORD trong ..." | File `.env` thiếu dòng mật khẩu cơ sở dữ liệu. Chép lại **đúng dòng `DB_PASSWORD=`** từ USB hoặc bản `.env` sao lưu vào file rồi chạy lại. **Không xoá/đổi dòng này**, không tạo mật khẩu mới (xem mục 1) |
 | Nghi máy bị tấn công / mạng nhà nghẽn | Chạy ngay `khoa-khan-cap.ps1`, rồi báo lập trình viên |
 | Bạn bè gặp lại lỗi "đã sửa" (bị kéo giật về khi lên/xuống xe, bảng tên đè nhau…) | Chạy `trang-thai.cmd`, xem mục **"Phiên bản"**: dòng [CHÚ Ý] "BẢN CŨ" → (lúc vắng người) `tat-may-chu.cmd` rồi `mo-may-chu-tam-thoi.cmd`; "chưa có version.json" / "KHÁC mã trên máy" → nhờ lập trình viên đưa bản mới lên GitHub Pages (mục 16.1 bước 6) |
 | Công cụ đồ hoạ của lập trình viên "chờ máy chủ tắt" mãi | Máy chủ đang mở là đúng. Tắt máy chủ bằng `tat-may-chu.ps1` khi không còn ai chơi |
