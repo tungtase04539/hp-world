@@ -708,6 +708,8 @@ có ≥ 2 chữ số VÀ ≥ 2 chữ cái — đếm trên ký tự GỐC (việ
 hơn). Phía máy chủ (D1-7) ánh xạ `'code'` vào `CHAT_CODE.PERSONAL_INFO` như `phone/handle/url/address/school`. Corpus test của bộ lọc: thêm
 ≥ 10 câu chặn (mã có/không gạch, chữ thường, `l/o` thay `1/0`, "nhập mã …", "meet=…") và ≥ 10 câu phải qua (cả 44 câu soạn sẵn,
 "HAIPHONG", "đi chơi không", "hẹn 7 giờ 30 nhé"); mọi câu đang qua trong corpus cũ vẫn qua.
+**Opus chốt (sóng A, 22/10):** dạng (a) mà một nửa TOÀN chữ cái gốc và nửa kia TOÀN chữ số ("2026 khai", "Minh2005") KHÔNG là mã;
+bộ sinh mã D1-9 loại đúng dạng đó. Chặn nhầm còn lại có chủ ý: "lv99 boss", biệt danh "HaiPhong99".
 **Kiểm tự làm:** mọi bảng §2.3/§2.4 khớp nguyên văn; `trustFor` theo từng bước §2.2 (ít nhất 25 ca, gồm biên bằng nhau `ageS == l2.ageS`,
 chế tài đang hiệu lực, van tải ghế đá); `canFreeDm`/`teaInviteAllowed` đủ bảng nhóm × mức; màu trang phục so `BRAND_COLORS`; nhãn qua
 `brandWatchHit` = null.
@@ -896,7 +898,8 @@ xuất `friends.matrixBlocked()` cho D1-25. Hiện diện: `social.onAdmit` (phi
 `social.onLeave` → OFFLINE; `social.onCaps` → gửi cho chính kết nối đó ONLINE của mọi bạn đang online + hiện diện; nạp cache bạn bè + prefs ở
 `onAdmit`. Bus `block:set` (on = true, kind bất kỳ) → `remove` + `EVENT FRIEND REMOVED` cho bên online. Bus `account:age_band` (hạ) → §2.8.
 Bus `account:deleted` (D0-15) → bỏ cache. Mã kết bạn và link: bảng Crockford (`0123456789ABCDEFGHJKMNPQRSTVWXYZ`), `crypto.randomInt`, bốc
-lại tới khi có ≥ 2 chữ số và ≥ 2 chữ cái, lưu `sha256`. Dọn `friend_codes` hết hạn > 1 ngày mỗi 6 giờ. Chế tài của người tạo/nhập mã: hỏi
+lại tới khi có ≥ 2 chữ số và ≥ 2 chữ cái **và** mã 8 ký tự KHÔNG có dạng "4 ký tự toàn chữ + 4 ký tự toàn số" (hay ngược lại) — bộ dò
+của D1-1 miễn đúng dạng đó (Opus chốt sóng A 22/10: "2026 khai", "Minh2005"), lưu `sha256`. Dọn `friend_codes` hết hạn > 1 ngày mỗi 6 giờ. Chế tài của người tạo/nhập mã: hỏi
 `chat.sanctionOf(accountId)` / `isMuted` / `isBanned` (Đợt 0).
 **Biên:** hai lời mời chéo cùng lúc (A mời B, B mời A) → nhận một cái là đủ, cái kia thành `INVALID` khi trả lời (đã là bạn). Đua tạo
 bạn (hai tab) → khoá dòng + `ON CONFLICT DO NOTHING` → 409 `friend_exists`. fno không bao giờ dùng lại (friend_seq tăng). Trần bạn nhỏ
