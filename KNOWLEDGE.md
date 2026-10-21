@@ -503,6 +503,21 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   mặt nhà RB < 6 m ngay giữa khung (TB 47 % so với 56 % khi ≥ 20 m); một số view tệ nhất (pano_182 h225, pano_383 h045) bị
   khối KHÔNG thuộc RB che (khối đặt tay/landmark — xem engulf 07/2026) → cần dò bằng raycast trong game, không chỉ dữ liệu RB.
 
+### Đọc ảnh thật → dữ liệu (Đợt 6, 21/10/2026; `tools/ai/ds_pano_read.mjs` + `tools/ai/pano_read_prompt.md` đề r3)
+- DeepSeek-V4.1-Flash vision đọc MỘT ảnh/view: vùng giữa ảnh Street View cắt đúng FOV/tâm camera game (hộp cắt + che xám của
+  `pano_pair.py`, cắt từ gốc 1114×552 rồi phóng 1680×833) ⇒ x0..x1 khớp khung ảnh game (nửa FOV ngang 49,4°). Ra
+  `audit/pano_read_v1/<pano>_hHHH.json` (+ `_index.json/.csv`): loại cảnh + camera trên đường công cộng + viewContent, vạch sơn,
+  MỌI mặt tiền (trường fp_json W4-A ⇒ `collectFP` đọc thẳng; `notes` cho `gen_herokit`), cây (loài/tán/số), đời sống phố, đất
+  trống/tường/rào (KHÔNG gồm lòng đường/vỉa hè), thời tiết. Bỏ 23 view ảnh hỏng (BAD_VIEWS). Ghi chú qua bộ lọc: xoá đoạn trong
+  nháy + mọi token `js/brands.js BRAND_WATCH` (đếm `norm.brandScrub`). Chạy tiếp được, trần 48; ~$0,01/view giờ cao điểm
+  (≈ 7–15 k token ra vì suy luận) ⇒ chạy đủ 4.385 view vào giờ THẤP ĐIỂM (04–06 hoặc sau 10 UTC) ≈ $22.
+- Lặp đề 2 lần trên 20 view ngẫu nhiên: r1 nhét lòng đường/vỉa hè vào openGround (19/47) → r2 cấm (3/22); r2 thêm viewContent,
+  luật "nhìn ngang từ phố vẫn là open_street"; r3 thêm mẹo loài cây (cây non chống cọc ≠ gốc cụt, phượng ≠ cọ), tim vàng mờ,
+  biển khung trên mái. Opus kiểm 20 view r3 (mở ảnh): độ đúng scene 0,98 · onPublicRoad 1,0 · tim đường 0,93 · vạch mép 0,68
+  (YẾU: hay sót, lật giữa các lượt) · recall mặt tiền gần/giữa 0,96 · khung x 1,0 · tầng (±1) 0,75 (đếm THIẾU khi đỉnh nhà bị
+  cắt) · màu tường 0,99 · kiểu 0,93 · có biển 0,96 · trệt 0,99 · số cây 0,95 · loài cây 0,80 (cây non chống cọc/phượng hay sai) ·
+  xe máy đỗ 0,96 · sạp/ô 1,0 · openGround 0,89. Nhiễu lượt-lượt: số nhà ±20 %, tim/mép có thể lật ⇒ dùng theo NHIỀU view/pano.
+
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
 - v3 (sau 7 fix): trên nhóm so sánh được +0.4~0.5 điểm (+23%); pano khu Ga +0.6.
@@ -675,6 +690,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (Đợt 6 — đọc ảnh thật):** `tools/ai/ds_pano_read.mjs` + đề `tools/ai/pano_read_prompt.md` r3, dữ liệu `audit/pano_read_v1/` (lượt thử 20 view ngẫu nhiên; chạy đủ 4.385 view để giờ thấp điểm). Chất lượng từng trường: §8b "Đọc ảnh thật".
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
   9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).
   - **OWN-INCITE-M-FIRSTPERSON (mức 4) + TF-INCITE-NEGATION-BYPASS** (`js/shared/textfilter.js` `isIncitement`, F4 `--diverse`,
