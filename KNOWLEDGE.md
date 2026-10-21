@@ -697,14 +697,26 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     **TỪ CHỐI** khi: tệp > 25 MiB, > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
     node_modules .git .github *.md .env* khoá *secret* *credential*; tools/ và ảnh raster chỉ miễn khi ghi ĐÍCH DANH trong include;
     + `deny` của manifest), import/`new URL(…, import.meta.url)`/src/href tương đối trỏ tới tệp không có trong bản dựng.
+    **Lưới NỘI DUNG** (`checkContent`, mọi tệp không phải GLB — luật đường dẫn không đủ vì `js/**/*.js` nhận mọi tệp sinh): khoá
+    (AIza…, sk-…, ghp_/github_pat_, xox?-, AKIA…, PRIVATE KEY), ảnh base64 ≥ 1024 ký tự (ảnh thử AVIF 1×1 của GLTFLoader ~430 qua),
+    máy chủ ảnh Google (googleusercontent/ggpht/maps.googleapis/streetviewpixels/khms/mt*.google/earth.google), `C:/Users/…`, chữ
+    biển `js/shopsigns.js` ngoài từ chung (`tools/pano_loop/sign_generic.mjs` `isAllowedSignText`), và chữ `audit/` / Street View /
+    Google Earth ở tệp KHÔNG có trong manifest `provenanceAcknowledged` → TỪ CHỐI. Tệp trong `provenanceAcknowledged` (8 tệp:
+    facade_evidence, props_evidence, treemap, sidewalks, world, citygen, roadnet, daynight) = dữ liệu/ghi chú DẪN XUẤT từ pano Street
+    View vẫn phát hành, CHỜ CHỦ DỰ ÁN QUYẾT — mỗi lần dựng in CẢNH BÁO (+ `provenance` trong `dist.build.json`). Không thêm tệp
+    vào danh sách khi chưa được chủ dự án duyệt.
     Bản 21/10: 114 tệp, 114,7 MB (97 mã 7,2 MB + 14 GLB 107,5 MB), lớn nhất `assets/nhatho.glb` 19,1 MB.
   - `node tools/deploy_pages.mjs [--project haiphong3d] [--dry-run]`: `wrangler whoami` (chưa đăng nhập → in bước cho chủ dự án,
     thoát 2, KHÔNG tự login) → build → tạo dự án nếu chưa có → `wrangler pages deploy <dist> --project-name … --branch main` →
-    đọc lại `version.json`. Wrangler qua env `HPW_WRANGLER` (mặc định `npx --yes wrangler@4`; test dùng `tests/pages/stub_wrangler.mjs`).
+    lấy TÊN MIỀN THẬT (`parseProjectDomain`: cột Project Domains của `pages project list`; dự phòng `parseDeployDomain` từ địa chỉ
+    bản xem trước) → đọc `version.json` ở đó. Tên đã có người dùng thì Cloudflare cấp `<tên>-xxx.pages.dev` và
+    `https://<tên>.pages.dev/` là site NGƯỜI KHÁC: khác `url` trong manifest → "ĐÃ LÊN … NHƯNG manifest còn ghi …", thoát 3, không
+    bao giờ kiểm/gợi ý ALLOWED_ORIGINS theo url manifest; không đọc được tên miền → thoát 3. Wrangler qua env `HPW_WRANGLER` (mặc định `npx --yes wrangler@4`; test dùng `tests/pages/stub_wrangler.mjs`).
   - **Nguồn GLB** (`js/assets.js` `ASSET_SRC`, MỘT quy tắc theo hostname — PRELOAD_HINT tải ngay lúc nạp module nên phải biết
-    đồng bộ, không chờ version.json được): `*.pages.dev` → `'pages'` = cùng origin + `?v=<ASSETS_SHA>` (tên tệp không đổi qua các
-    lần đổi asset mà `_headers` cache bất biến 1 năm → khoá cache theo SHA; `sw.js` cache-first cho URL này); localhost →
-    `'local'`; host khác (mirror `*.github.io`) → `'cdn'` (jsDelivr/raw như cũ). Tên miền riêng sau này: thêm vào `PAGES_HOST`.
+    đồng bộ, không chờ version.json được): CHỈ `*.github.io` (mirror cũ) → `'cdn'` (jsDelivr/raw); localhost → `'local'`; MỌI host
+    khác (`*.pages.dev`, tên miền riêng, IP LAN, dist tự host) → `'pages'` = cùng origin + `?v=<ASSETS_SHA>` (tên tệp không đổi qua
+    các lần đổi asset mà `_headers` cache bất biến 1 năm → khoá cache theo SHA; `sw.js` cache-first cho URL này). Trước 21/10 (vòng
+    sửa) mặc định là `'cdn'` → host lạ sau khi repo riêng tư sẽ không có GLB nào; tên miền riêng KHÔNG cần sửa mã.
     Kiểm thử trên localhost: `?assetsrc=pages|cdn` (host khác bỏ qua cờ). `HPW_QA_EXTRA='&assetsrc=pages'` nối vào URL của mọi
     công cụ dùng `openGame` (diag/mobile/tour/perf) và `mp2_nonet`.
   - `node tools/qa/pages_net.mjs --port <p> --runs pages:full,cdn:full,pages:lite,pages:mobile,pages:full:server` (khoá GPU, chặn
@@ -713,17 +725,39 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     (raw.githubusercontent không còn được gọi vì 3 bản gốc OVERSIZE đều nằm trong IP_REMOVED). Hợp 106 tệp cùng origin ở chế độ
     pages ⊂ dist; tệp có trong dist mà headless không gọi: `js/net/net_worker.js` + `js/shared/codec.js` (chỉ khi nối máy chủ thật),
     `sw.js` (chỉ https), `manifest.json`, `netprobe.html`, `version.json` (main.js chỉ đọc trên `*.github.io`).
-  - Máy chủ game: `ALLOWED_ORIGINS` (server/.env) phải có `https://haiphong3d.pages.dev` (code đã đọc env, không sửa code).
+  - Máy chủ game: `ALLOWED_ORIGINS` (server/.env) phải có địa chỉ deploy_pages in ra (thường `https://haiphong3d.pages.dev`; code
+    đã đọc env, không sửa code). `server/.env` do `ensureEnvFile` sinh KHÔNG có dòng này (chỉ khoá bí mật) → máy chủ dùng
+    `DEFAULT_ORIGINS` trong `server/src/config.js` (github.io + localhost); chủ dự án phải THÊM NGUYÊN DÒNG (VAN_HANH 17 bước 4).
+  - **Repo riêng tư KHÔNG gỡ bản sao jsDelivr**: URL ghim commit (`@<ASSETS_SHA>`) jsDelivr giữ lâu dài kể cả khi repo riêng
+    tư/xoá (raw.githubusercontent thì ngừng ngay). `node tools/check_cdn_gone.mjs` (SAU khi repo riêng tư — tự kiểm GitHub API
+    404, công khai/không rõ → dừng mã 2, vì hỏi jsDelivr lúc repo còn công khai làm nó lưu thêm bản sao) HEAD mọi GLB
+    assets/+assets_lite/ ở mọi ASSETS_SHA từng có trong lịch sử js/assets.js (+ `@assets-storage`); còn phát → mã 1 + danh sách
+    để gửi yêu cầu gỡ cho jsDelivr. `--list` chỉ in URL (96 URL ngày 21/10).
+  - **Chữ biển hiệu**: `js/shopsigns.js` giữ VỊ TRÍ từ catalog pano nhưng CHỮ = từ chung theo loại (`sign_generic.mjs`
+    `genericSign`: luật từ khoá → ~80 từ chung; không nhận ra → từ chung theo băm FNV; ngoại lệ `LANDMARK_SIGNS` = công trình/cơ
+    quan công cộng như GA HẢI PHÒNG, CHỢ TAM BẠC). Trước 21/10: 974 chuỗi đọc từ biển thật (tên cửa hàng, tên người) phát hành.
+    `gen_shopsigns.mjs` khử trùng theo chữ GỐC rồi mới đổi chữ → 1154 biển, toạ độ y hệt, 95 chuỗi khác nhau.
     `server/ops` so `version.json` của mọi site `"active": true` trong `tools/pages_manifest.json` `sites` (hoặc `-PagesUrl`,
     env `HPMP_PAGES_URL`, nhiều địa chỉ cách dấu phẩy). Thứ tự chuyển đổi cho chủ dự án: VAN_HANH mục 17.
-- Workflow `.github/workflows/deploy-pages.yml`: push nhánh làm việc → mirror sang `gh-pages` (force). Tắt sau khi repo riêng tư
-  (VAN_HANH mục 17 bước 7).
+- Workflow `.github/workflows/deploy-pages.yml`: push nhánh làm việc → mirror sang `gh-pages` (force). Bỏ server/ audit/ tools/
+  docs/ tests/ proto/ .claude, `**/*.md`, ảnh raster (pathspec `:(glob)`; thử bằng `GIT_INDEX_FILE=<tạm> git read-tree HEAD` +
+  cùng lệnh `git rm --cached`); commit mirror KHÔNG có cha (trước: `-p HEAD` kéo cả lịch sử gồm blob audit/ vào gh-pages). Tắt sau
+  khi repo riêng tư (VAN_HANH mục 17 bước 7).
 - `.nojekyll` bắt buộc (tên file có ký tự đặc biệt làm Jekyll fail).
 - GitHub Pages cache `max-age=600` → bảo người dùng Ctrl+Shift+R, đợi ~10 phút.
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (Cloudflare Pages — vòng sửa 1 sau phản biện):** (1) biển hiệu: `js/shopsigns.js` sinh lại với CHỮ CHUNG theo loại
+  (`tools/pano_loop/sign_generic.mjs`; 974 tên đọc từ biển thật → 95 từ chung, toạ độ giữ nguyên); (2) `build_pages` thêm lưới NỘI
+  DUNG (khoá, ảnh base64, máy chủ ảnh Google, `C:/Users`, chữ biển, dấu vết audit/Street View ngoài `provenanceAcknowledged`);
+  (3) `deploy_pages` lấy tên miền THẬT của dự án (tên trùng → `<tên>-xxx.pages.dev`, không kiểm site người khác); (4) `ASSET_SRC`
+  đảo mặc định: chỉ `*.github.io` → cdn, mọi host khác → cùng origin; (5) `tools/check_cdn_gone.mjs` (jsDelivr giữ bản sao sau khi
+  repo riêng tư); (6) mirror github.io bỏ tools/ docs/ *.md ảnh, commit không cha; (7) màn chờ ghi công Meshy + Wikimedia Commons
+  (chung — tên tác giả từng ảnh chưa có); (8) VAN_HANH 17: bước 4 thêm nguyên dòng ALLOWED_ORIGINS khi .env tự sinh không có, bước
+  6b jsDelivr, nhãn "bản xxxxxxx" chưa hiện trên pages.dev (main.js chỉ đọc trên github.io — xem version.json), mục "Chưa sạch hẳn"
+  (CHỜ CHỦ DỰ ÁN: dữ liệu dẫn xuất pano vẫn phát hành; chân dung pikvip trong nhahat.glb — bản Commons 1946 ở assets-storage 7eeb5fc).
 - **2026-10-21 (Cloudflare Pages thay GitHub Pages — repo sắp RIÊNG TƯ vì ảnh Google trong `audit/`):** `tools/build_pages.mjs`
   (dựng từ object git, danh sách cho phép `tools/pages_manifest.json`, GLB từ ASSETS_SHA trừ IP_REMOVED, `_headers` + `404.html` +
   `version.json`, từ chối tệp cấm / > 25 MiB / > 20.000 tệp / import thiếu), `tools/deploy_pages.mjs` (wrangler; chưa đăng nhập →

@@ -15,6 +15,10 @@
 //     trang HTML và sw.js cache nó).
 //  4. TỪ CHỐI dựng khi: tệp > 25 MiB, tổng > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng + manifest), một import/Worker/
 //     src/href tương đối trỏ tới tệp không có trong bản dựng, GLB thiếu ở ASSETS_SHA.
+//     TỪ CHỐI cả khi NỘI DUNG một tệp văn bản (không phải GLB) có: khoá/token, ảnh raster nhúng base64, máy chủ ảnh Google
+//     (googleusercontent/ggpht/maps.googleapis/streetviewpixels…), đường dẫn máy cá nhân (C:/Users/…), chữ biển hiệu không phải
+//     từ chung (js/shopsigns.js — tools/pano_loop/sign_generic.mjs), hoặc dấu vết nguồn audit/ / Street View / Google Earth ở tệp
+//     KHÔNG có trong manifest "provenanceAcknowledged" (danh sách tệp đã biết, chờ chủ dự án quyết — in cảnh báo mỗi lần dựng).
 //  5. In bảng tóm tắt (số tệp, MB, tệp lớn nhất).
 // Thư mục --out chỉ bị xoá/ghi đè khi có tệp đánh dấu <out>.build.json do chính công cụ này ghi (không xoá thư mục lạ).
 import fs from 'node:fs';
@@ -22,6 +26,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { collectGlbUrls, parseAssetsSha, parseIpRemoved, liteOf } from './asset_urls.mjs';
+import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 const MiB = 1024 * 1024;
@@ -85,7 +90,8 @@ export function compileRules(manifest) {
   // manifest không được NỚI giới hạn của Cloudflare Pages (25 MiB/tệp, 20.000 tệp)
   limits.maxFileBytes = Math.min(limits.maxFileBytes, 25 * MiB);
   limits.maxFiles = Math.min(limits.maxFiles, 20000);
-  return { include, exclude, deny, exact, limits };
+  const provenanceAck = new Set((manifest.provenanceAcknowledged || []).map((r) => r.path));
+  return { include, exclude, deny, exact, limits, provenanceAck };
 }
 
 // Lý do cấm (chuỗi) hoặc null.
@@ -126,6 +132,44 @@ export function checkOutput(entries, rules) {
     if (why) errs.push(`${e.path}: khớp danh sách cấm (${why})`);
   }
   return errs;
+}
+
+// ---------- Lưới NỘI DUNG (luật đường dẫn không đủ: một tệp js/ sinh tự động có thể mang dữ liệu/khoá/ảnh) ----------
+export const CONTENT_DENY = [
+  { re: /AIza[0-9A-Za-z_-]{35}/, why: 'khoá Google API' },
+  { re: /(?<![A-Za-z0-9])sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}/, why: 'khoá API dạng sk-…' },
+  { re: /\bgh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}/, why: 'token GitHub' },
+  { re: /\bxox[abpr]-[A-Za-z0-9-]{10,}/, why: 'token Slack' },
+  { re: /\bAKIA[0-9A-Z]{16}\b/, why: 'khoá AWS' },
+  { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, why: 'khoá riêng' },
+  { re: /data:image\/(?:png|jpe?g|webp|gif|avif|bmp|tiff?);base64,[A-Za-z0-9+/=]{1024,}/i, why: 'ảnh raster nhúng base64 (≥ 1024 ký tự; ảnh thử 1×1 của GLTFLoader ~430 ký tự được qua)' },
+  { re: /googleusercontent\.com|ggpht\.com|maps\.googleapis\.com|streetviewpixels|khms\d*\.google|\bmt\d\.google\.com|earth\.google\.com/i, why: 'máy chủ ảnh Google' },
+  { re: /\b[A-Za-z]:[\\/]+Users[\\/]/, why: 'đường dẫn máy cá nhân (C:/Users/…)' },
+];
+// Dấu vết nguồn dữ liệu nội bộ: chỉ cho qua ở tệp đã ghi đích danh trong manifest "provenanceAcknowledged".
+export const PROVENANCE = /\baudit\/|street ?view|google ?earth/i;
+const lineOf = (src, idx) => src.slice(0, idx).split('\n').length;
+// p: đường dẫn, src: nội dung văn bản → { errors: [], provenance: bool }
+export function checkContent(p, src, rules) {
+  const errors = [];
+  for (const d of CONTENT_DENY) {
+    const m = d.re.exec(src);
+    if (m) errors.push(`${p}:${lineOf(src, m.index)}: nội dung bị CẤM (${d.why})`);
+  }
+  const pm = PROVENANCE.exec(src);
+  const ack = (rules.provenanceAck || new Set()).has(p);
+  if (pm && !ack) errors.push(`${p}:${lineOf(src, pm.index)}: nhắc '${pm[0]}' (dữ liệu/ghi chú từ ảnh Google nội bộ) — tệp này KHÔNG có trong pages_manifest.json "provenanceAcknowledged" (bỏ dữ liệu đó khỏi tệp phát hành, hoặc chủ dự án duyệt rồi mới thêm)`);
+  if (p === 'js/shopsigns.js') {
+    const m = src.match(/SHOP_SIGNS\s*=\s*(\[[\s\S]*\])\s*;/);
+    let arr = null;
+    try { arr = m && JSON.parse(m[1]); } catch (e) { arr = null; }
+    if (!Array.isArray(arr)) errors.push(`${p}: không đọc được SHOP_SIGNS (đổi dạng? cập nhật build_pages checkContent)`);
+    else {
+      const bad = [...new Set(arr.map((e) => e[3]).filter((t) => !isAllowedSignText(t)))];
+      if (bad.length) errors.push(`${p}: ${bad.length} chữ biển hiệu KHÔNG phải từ chung (tên kinh doanh thật?): ${bad.slice(0, 5).join(' | ')} — chạy lại node tools/pano_loop/gen_shopsigns.mjs`);
+    }
+  }
+  return { errors, provenance: !!pm && ack };
 }
 
 // ---------- Đồ thị tham chiếu (import / Worker / src / href) ----------
@@ -299,14 +343,22 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
 
   // 5. tham chiếu tương đối phải có trong bản dựng
   const all = new Set(plan.map((e) => e.path));
-  const text = new Map();
-  for (const e of plan) if (/\.(js|html)$/.test(e.path)) text.set(e.path, e.content != null ? e.content : gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'));
+  const text = new Map(), provenance = [];
+  for (const e of plan) {
+    if (e.kind === 'glb') continue;
+    const src = e.content != null ? e.content : gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8');
+    if (/\.(js|html)$/.test(e.path)) text.set(e.path, src);
+    // 6. lưới nội dung trên MỌI tệp không phải GLB (mã, css, json, tệp sinh)
+    const c = checkContent(e.path, src, rules);
+    errors.push(...c.errors);
+    if (c.provenance) provenance.push(e.path);
+  }
   const refs = checkRefs(text, all);
   errors.push(...refs.missing);
   // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
   const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
 
-  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, unreferenced, rules };
+  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, unreferenced, provenance, rules };
 }
 
 export function summarize(plan) {
@@ -347,7 +399,7 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
   fs.renameSync(tmp, out);
   fs.rmSync(path.join(out, '.hpw_pages_tmp'));
   const summary = summarize(p.plan);
-  fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
+  fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, provenance: p.provenance, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
   return { ...p, out, summary };
 }
 
@@ -358,7 +410,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT) });
     const s = r.summary;
-    if (argv.includes('--json')) console.log(JSON.stringify({ sha: r.sha, out: r.out, ...s, skippedIp: r.skippedIp }, null, 1));
+    if (argv.includes('--json')) console.log(JSON.stringify({ sha: r.sha, out: r.out, ...s, skippedIp: r.skippedIp, provenance: r.provenance }, null, 1));
     else {
       console.log(`Bản dựng Cloudflare Pages: ${r.out}`);
       console.log(`  commit ${r.sha.slice(0, 7)} · GLB từ ASSETS_SHA ${(r.assetsSha || '').slice(0, 7)}`);
@@ -366,6 +418,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.log(`  TỔNG  ${String(s.files).padStart(5)} tệp  ${s.totalMB.toFixed(1).padStart(7)} MB · lớn nhất ${s.largest.path} ${s.largest.MB} MB`);
       console.log(`  bỏ (IP_REMOVED, không phát hành): ${r.skippedIp.map((u) => path.posix.basename(u)).join(', ') || '—'}`);
       if (r.unreferenced.length) console.log(`  (thông tin) .js không thấy ai import: ${r.unreferenced.join(', ')}`);
+      if (r.provenance.length) console.log(`  CẢNH BÁO (chờ chủ dự án quyết, KNOWLEDGE §9): ${r.provenance.length} tệp phát hành mang dữ liệu/ghi chú dẫn xuất từ ảnh Street View/Google Earth nội bộ: ${r.provenance.join(', ')}`);
     }
   } catch (e) {
     console.error(e.message);

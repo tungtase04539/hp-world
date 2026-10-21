@@ -134,9 +134,9 @@ test('deploy_pages: chưa đăng nhập Cloudflare → in hướng dẫn cho ch�
   assert.match(bad.stderr, /không hợp lệ/);
 });
 
-test('js/assets.js ASSET_SRC: *.pages.dev → pages; github.io/host lạ → cdn (cờ ?assetsrc bị bỏ qua); localhost → local, cờ chỉ có tác dụng ở đây', () => {
+test('js/assets.js ASSET_SRC: github.io → cdn; *.pages.dev / tên miền riêng / IP LAN / host lạ → pages (cùng origin; cờ ?assetsrc bị bỏ qua); localhost → local, cờ chỉ có tác dụng ở đây', () => {
   const isLocal = assetsJs.match(/^const IS_LOCAL = .*$/m)[0];
-  const block = assetsJs.slice(assetsJs.indexOf('const PAGES_HOST'), assetsJs.indexOf('})();', assetsJs.indexOf('export const ASSET_SRC')) + 5)
+  const block = assetsJs.slice(assetsJs.indexOf('const CDN_HOST'), assetsJs.indexOf('})();', assetsJs.indexOf('export const ASSET_SRC')) + 5)
     .replace('export const ASSET_SRC', 'const ASSET_SRC');
   const decide = (href) => {
     const u = new URL(href);
@@ -147,10 +147,111 @@ test('js/assets.js ASSET_SRC: *.pages.dev → pages; github.io/host lạ → cdn
   assert.equal(decide('https://abc123.haiphong3d.pages.dev/?assetsrc=cdn'), 'pages');
   assert.equal(decide('https://tungtase04539.github.io/hp-world/'), 'cdn');
   assert.equal(decide('https://tungtase04539.github.io/hp-world/?assetsrc=pages'), 'cdn');
-  assert.equal(decide('https://evil.example/?assetsrc=pages'), 'cdn');
-  assert.equal(decide('https://pages.dev.evil.example/'), 'cdn');
+  assert.equal(decide('https://evil.example/?assetsrc=cdn'), 'pages');
+  assert.equal(decide('https://game.haiphong3d.vn/'), 'pages', 'tên miền riêng: GLB cùng origin, không cần sửa mã');
+  assert.equal(decide('http://192.168.1.20:8080/'), 'pages', 'điện thoại thử qua LAN');
+  assert.equal(decide('https://github.io.evil.example/'), 'pages');
+  assert.equal(decide('https://abc.github.io/hp-world/?assetsrc=local'), 'cdn');
   assert.equal(decide('http://127.0.0.1:8471/index.html'), 'local');
   assert.equal(decide('http://127.0.0.1:8471/index.html?assetsrc=pages'), 'pages');
   assert.equal(decide('http://localhost:8471/?assetsrc=cdn'), 'cdn');
   assert.match(assetsJs, /ASSET_SRC === 'pages' \? u \+ '\?v=' \+ ASSETS_SHA/);
+});
+
+// ---------- vòng sửa 1 (phản biện 21/10/2026) ----------
+import { checkContent } from '../../tools/build_pages.mjs';
+import { genericSign, isAllowedSignText, FALLBACK_SIGNS, LANDMARK_SIGNS } from '../../tools/pano_loop/sign_generic.mjs';
+import { parseProjectDomain, parseDeployDomain, resolveSite } from '../../tools/deploy_pages.mjs';
+import { checkGone, cdnUrls } from '../../tools/check_cdn_gone.mjs';
+
+test('lưới nội dung: khoá / ảnh base64 / máy chủ ảnh Google / C:/Users → cấm; ảnh thử 1×1 nhỏ thì qua', () => {
+  const bad = {
+    'js/a.js': "const k = 'AIza" + 'x'.repeat(35) + "';",
+    'js/b.js': "const k = 'sk-ant-" + 'a'.repeat(30) + "';",
+    'js/c.js': "const t = 'ghp_" + 'A'.repeat(36) + "';",
+    'js/d.js': 'const img = "data:image/jpeg;base64,' + 'A'.repeat(2000) + '";',
+    'js/e.js': "fetch('https://lh5.googleusercontent.com/p/x=w800')",
+    'js/f.js': "// nguồn: https://streetviewpixels-pa.googleapis.com/v1/thumbnail",
+    'js/g.js': '// bảng ở ' + ['C:', 'Users', 'Admin', 'hp-world-work', 'x.json'].join(String.fromCharCode(92)),
+    'js/g2.js': '// bảng ở C:/Users/Admin/hp-world-work/x.json',
+    'css/h.css': '-----BEGIN RSA PRIVATE KEY-----',
+  };
+  for (const [p, src] of Object.entries(bad)) assert.ok(checkContent(p, src, rules).errors.length, `phải cấm: ${p}`);
+  const ok = { 'js/a.js': "image.src = 'data:image/avif;base64," + 'A'.repeat(430) + "';", 'js/b.js': "const desk-top = 1; const task = 'sk-1';" };
+  for (const [p, src] of Object.entries(ok)) assert.deepEqual(checkContent(p, src, rules).errors, [], p);
+});
+
+test('lưới nội dung: dấu vết audit/ / Street View chỉ qua ở tệp đã ghi trong provenanceAcknowledged (và được đánh dấu)', () => {
+  const src = '// GENERATED từ audit/audit_enriched.json (551 pano Street View)\nexport const X = 1;';
+  assert.match(checkContent('js/new_table.js', src, rules).errors[0], /provenanceAcknowledged/);
+  const c = checkContent('js/facade_evidence.js', src, rules);
+  assert.deepEqual(c.errors, []);
+  assert.equal(c.provenance, true);
+  assert.equal(checkContent('js/facade_evidence.js', 'export const X = 1;', rules).provenance, false);
+});
+
+test('biển hiệu: tên kinh doanh / tên người → từ chung theo loại; địa danh công cộng giữ; js/shopsigns.js chỉ có từ chung', () => {
+  assert.equal(genericSign('PHỞ QUANG TRUNG'), 'PHỞ');
+  assert.equal(genericSign('PHÒNG RĂNG MINH QUANG'), 'NHA KHOA');
+  assert.equal(genericSign('PHÚC TRUNG HAIR DESIGNER'), 'SALON TÓC');
+  assert.equal(genericSign('TOẢN AUTO'), 'Ô TÔ');
+  assert.equal(genericSign('BƯU ĐIỆN VIỆT NAM'), 'BƯU ĐIỆN');
+  assert.equal(genericSign('CÀ PHÊ SƠN HÀ'), 'CÀ PHÊ');
+  assert.equal(genericSign('TÀO PHỚ CÔ VÀNG'), 'CHÈ');
+  assert.ok(FALLBACK_SIGNS.includes(genericSign('KIM THANH')), 'tên người trần → từ chung dự phòng');
+  assert.equal(genericSign('KIM THANH'), genericSign('KIM THANH'), 'ổn định giữa các lần sinh');
+  assert.equal(genericSign('GA HẢI PHÒNG'), 'GA HẢI PHÒNG');
+  for (const t of LANDMARK_SIGNS) assert.ok(!/SHOP|HAIR|COFFEE|NHÀ THUỐC|SALON/.test(t), `LANDMARK_SIGNS chỉ là công trình công cộng: ${t}`);
+  const shopsigns = fs.readFileSync(path.join(ROOT, 'js/shopsigns.js'), 'utf8');
+  assert.deepEqual(checkContent('js/shopsigns.js', shopsigns, rules).errors, []);
+  const named = shopsigns.replace('"TẠP HÓA"', '"PHỞ QUANG TRUNG"');
+  assert.match(checkContent('js/shopsigns.js', named, rules).errors.join('\n'), /KHÔNG phải từ chung/);
+  assert.ok(!isAllowedSignText('THẨM MỸ MẮT ĐẸP BS. CHIẾN'));
+});
+
+test('deploy_pages: tên miền THẬT của dự án (tên trùng → có đuôi), không kiểm theo url manifest khi không biết', () => {
+  const table = [
+    '┌──────────────┬───────────────────────────────┬──────────────┬───────────────┐',
+    '│ Project Name │ Project Domains               │ Git Provider │ Last Modified │',
+    '├──────────────┼───────────────────────────────┼──────────────┼───────────────┤',
+    '│ haiphong3d-x │ haiphong3d-x.pages.dev        │ No           │ 1 day ago     │',
+    '│ haiphong3d   │ haiphong3d-7ux.pages.dev, game.example.vn │ No │ 1 minute ago │',
+    '└──────────────┴───────────────────────────────┴──────────────┴───────────────┘',
+  ].join('\n');
+  assert.equal(parseProjectDomain(table, 'haiphong3d'), 'haiphong3d-7ux.pages.dev');
+  assert.equal(parseProjectDomain(table, 'khac'), null);
+  assert.equal(parseProjectDomain('| haiphong3d | haiphong3d.pages.dev | No |', 'haiphong3d'), 'haiphong3d.pages.dev');
+  assert.equal(parseDeployDomain('✨ Deployment complete! Take a peek over at https://1a2b3c4d.haiphong3d-7ux.pages.dev'), 'haiphong3d-7ux.pages.dev');
+  assert.equal(parseDeployDomain('không có địa chỉ'), null);
+  assert.deepEqual(resolveSite('https://haiphong3d.pages.dev/', 'haiphong3d.pages.dev'), { url: 'https://haiphong3d.pages.dev/', mismatch: false });
+  assert.deepEqual(resolveSite('https://haiphong3d.pages.dev/', 'haiphong3d-7ux.pages.dev'), { url: 'https://haiphong3d-7ux.pages.dev/', mismatch: true });
+  assert.deepEqual(resolveSite('https://haiphong3d.pages.dev/', null), { url: null, mismatch: false });
+});
+
+test('check_cdn_gone: repo công khai / không rõ → không hỏi jsDelivr; riêng tư → báo URL còn phát', async () => {
+  const urls = ['https://cdn.jsdelivr.net/gh/a/b@1234567/assets/x.glb', 'https://cdn.jsdelivr.net/gh/a/b@1234567/assets/y.glb'];
+  const mk = (apiStatus, served) => { const seen = []; return { seen, f: async (u) => { seen.push(u); return { status: u.includes('api.github.com') ? apiStatus : (served.includes(u) ? 200 : 404) }; } }; };
+  let m = mk(200, []);
+  let r = await checkGone({ urls, fetchImpl: m.f });
+  assert.equal(r.publicRepo, true); assert.equal(m.seen.length, 1, 'repo công khai: không hỏi jsDelivr');
+  m = mk(403, []);
+  r = await checkGone({ urls, fetchImpl: m.f });
+  assert.equal(r.unknown, true); assert.equal(m.seen.length, 1, 'GitHub API 403: không đoán là riêng tư');
+  m = mk(404, [urls[1]]);
+  r = await checkGone({ urls, fetchImpl: m.f });
+  assert.deepEqual(r.served, [urls[1]]);
+  assert.equal(r.publicRepo, false);
+  if (haveAssets) {
+    const all = cdnUrls(ROOT, [parseAssetsSha(assetsJs)]);
+    assert.ok(all.some((u) => /@[0-9a-f]{7}\/assets\/baotang\.glb$/.test(u)), 'gồm cả GLB IP_REMOVED (đã phát qua jsDelivr trước đây)');
+    assert.ok(all.some((u) => /assets_lite\//.test(u)));
+  }
+});
+
+test('mirror GitHub Pages: bỏ tools/ docs/ tests/ *.md ảnh; commit mirror không có cha', () => {
+  const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy-pages.yml'), 'utf8');
+  assert.match(yml, /git rm -r -q --cached --ignore-unmatch -- tools docs tests proto \.claude/);
+  assert.match(yml, /:\(glob\)\*\*\/\*\.md/);
+  assert.match(yml, /:\(glob\)\*\*\/\*\.\[jJ\]\[pP\]\[gG\]/);
+  assert.ok(!/commit-tree "\$TREE" -p HEAD/.test(yml), 'không kéo lịch sử (blob audit/) vào gh-pages');
 });

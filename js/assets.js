@@ -42,18 +42,20 @@ const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/le
 // chỉ bản gốc quá khổ (>20MB) mới cần raw.githubusercontent
 //
 // NGUỒN GLB — MỘT quy tắc theo hostname (21/10/2026: repo chuyển RIÊNG TƯ → jsDelivr/raw.githubusercontent hết đọc được):
-//   'pages' = host *.pages.dev (Cloudflare Pages, gồm bản xem trước <mã>.<dự án>.pages.dev): GLB CÙNG origin
-//             ('assets/…', 'assets_lite/…' do tools/build_pages.mjs đóng vào bản dựng) + '?v=<ASSETS_SHA>' (tên tệp giữ nguyên
-//             qua các lần đổi asset; _headers cache bất biến 1 năm → khoá cache phải đổi theo SHA).
+//   'cdn'   = CHỈ mirror GitHub Pages *.github.io (trong lúc chuyển; mã nhánh không có GLB): jsDelivr ghim SHA, OVERSIZE qua raw.
 //   'local' = localhost/127.0.0.1: tệp local như trước.
-//   'cdn'   = mọi host khác (mirror GitHub Pages *.github.io trong lúc chuyển): jsDelivr ghim SHA, OVERSIZE qua raw.
+//   'pages' = MỌI host khác — *.pages.dev (gồm bản xem trước <mã>.<dự án>.pages.dev), tên miền riêng, IP mạng LAN, bản sao
+//             dist tự host: GLB CÙNG origin ('assets/…', 'assets_lite/…' do tools/build_pages.mjs đóng vào bản dựng) +
+//             '?v=<ASSETS_SHA>' (tên tệp giữ nguyên qua các lần đổi asset; _headers cache bất biến 1 năm → khoá cache đổi theo SHA).
+//   Mặc định là 'pages' vì sau khi repo riêng tư jsDelivr/raw không còn phục vụ được — host lạ mà rơi vào 'cdn' sẽ không có GLB
+//   nào (phản biện 21/10/2026). Tên miền riêng sau này: không phải sửa gì ở đây.
 // Vì sao hostname mà không đọc version.json: PRELOAD_HINT bấm tải NGAY lúc nạp module (trước mọi await) — cần biết nguồn
-// đồng bộ; và một tên miền riêng sau này chỉ cần thêm vào PAGES_HOST. Kiểm thử (CHỈ localhost/127.0.0.1, host khác bỏ qua):
-// ?assetsrc=pages (giả lập Cloudflare Pages) / ?assetsrc=cdn (giả lập mirror GitHub) — tools/qa/pages_net.mjs.
-const PAGES_HOST = /\.pages\.dev$/i;
+// đồng bộ. Kiểm thử (CHỈ localhost/127.0.0.1, host khác bỏ qua): ?assetsrc=pages (giả lập Cloudflare Pages) /
+// ?assetsrc=cdn (giả lập mirror GitHub) — tools/qa/pages_net.mjs.
+const CDN_HOST = /\.github\.io$/i;
 export const ASSET_SRC = (() => {
-  if (PAGES_HOST.test(location.hostname)) return 'pages';
-  if (!IS_LOCAL) return 'cdn';
+  if (CDN_HOST.test(location.hostname)) return 'cdn';
+  if (!IS_LOCAL) return 'pages';
   let f = null;
   try { f = new URLSearchParams(location.search).get('assetsrc'); } catch (e) { }
   return f === 'pages' || f === 'cdn' ? f : 'local';
@@ -180,7 +182,7 @@ function downscaleTexture(t, maxPx) {
 // trước thì bấm tải ngay lúc nạp module, worker bắt đầu từ giây ~1 (sau `await workerReady()` của main.js).
 // Đổi danh sách công trình preload → cập nhật ở đây (tools/check_assets.mjs kiểm URL tồn tại trên CDN).
 // BẢN QUYỀN (chủ dự án 21/10/2026, "tuyệt đối không sao chép"): các GLB dựng từ ảnh báo chí / web / không rõ nguồn bị GỠ
-// (danh sách + bằng chứng: KNOWLEDGE §1 + C:/Users/Admin/hp-world-work/ip_glb_audit.json). Chờ bản TỰ DỰNG thay thế.
+// (danh sách + bằng chứng: KNOWLEDGE §1 + ip_glb_audit.json trong thư mục làm việc ngoài repo). Chờ bản TỰ DỰNG thay thế.
 // Tệp vẫn giữ trên máy chủ dự án (ngoài repo phát hành) — chỉ không nạp, không phát hành.
 export const IP_REMOVED = new Set(['baotang', 'dennghe', 'dentamky', 'dinhhk', 'lechan', 'moto', 'phuong_a', 'phuong_c', 'phuong_d',
   'quanhoa', 'thptnq', 'trienlam', 'viettiep', 'viettiep_raw'].map((n) => 'assets/' + n + '.glb'));
