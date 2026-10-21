@@ -566,3 +566,54 @@ block	tự tử đi bạn
 block	nhảy lầu đi mày
 block	tao nói thật mày tự tử đi
 block	mày tự tử đi tao không quan tâm
+# --- D0-1: địa chỉ nhà / tên trường / lỗ hổng mạng xã hội (21/10/2026) — tự viết, không chép bộ kiểm thử chấp nhận
+block	nhà mình ở số 12 Lạch Tray
+block	nha minh o so 12 lach tray
+block	nhà số 7 đường Điện Biên Phủ
+block	so nha 45 nhe
+block	nhà số 12
+block	nhà số 12 màu vàng đẹp
+block	số nhà 45
+block	mình ở ngõ 45 Lê Lợi
+block	hem 3 hẻm nhỏ
+block	ngách 12 tổ 4
+block	kiệt 5 Trần Phú
+block	ngõ: 45
+block	n.g.õ 45
+block	nhà mình ở 12/3 Lạch Tray
+block	ở 12/3 ngõ chợ Sắt
+block	phòng 502 tòa B chung cư
+block	phong 502 toa b
+block	địa chỉ nhà mình là số 12 Lạch Tray
+block	đ/c: số 8 phố Văn Cao
+block	tại số 3 phố Lê Lợi
+block	mình ở số 12A Lạch Tray
+block	mình học trường THCS Ngô Quyền
+block	mk hc truong ngo quyen
+block	em học lớp 7 trường Trần Phú
+block	tớ học ở trường Lý Tự Trọng
+block	học trường THPT Thái Phiên
+block	trường thcs lê quý đôn
+block	em học tiểu học Hoa Sen
+block	bé đang học mầm non Hoa Mai
+block	em đang học cấp 2 Trần Phú
+block	mình hc trg ngô quyền
+block	trường THCS Ngô Quyền
+block	c3 tran phu
+block	ins mình là lananh2010
+block	bạn cho mình xin ins
+block	bạn có zalo không
+block	có zalo ko
+block	bạn có insta không
+block	có ai dùng discord không
+block	zalo mình không
+block	tele không
+block	za lô mình nhé
+block	tóp tóp nhà mình
+block	dzalo mình nha
+block	zaloo của mình là hoa12
+block	zalô mình nhé
+block	fesbuk mình là nam
+block	em hoc tieu hoc dang hai
+block	tớ học trường Chu Văn An
+block	con hoc thpt chu van an

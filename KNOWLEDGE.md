@@ -526,6 +526,15 @@ chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/m
 leo thang báo cáo đêm đầu, hạn xoá nhật ký 14 ngày, vỏ app). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`, mốc dot3:
 42/48 trượt đúng lý do). Đo trên dot3: bộ lọc hiện LỌT 100 % câu địa chỉ nhà ("nhà mình ở số 12 Lạch Tray") và tên trường ("mình học trường THCS …"),
 cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
+- **D0-1 bộ lọc thông tin cá nhân (21/10/2026, `js/shared/textfilter.js` + `server/test/safety_filter_personal.test.js`):** thêm mã `address`, `school`
+  (action `block` + flag → gộp vào báo cáo lọc 10 phút sẵn có) và lý do biệt danh `personal`; bộ dò viết bằng mã trên văn bản đã gập (bỏ dấu/đ→d, teencode),
+  không thêm dòng vào `server/data/filter/*.txt`. Địa chỉ: `nhà số|số nhà N`, `ngõ|ngách|hẻm|kiệt (+ số) N`, `N/M` + tên/đường, ngữ cảnh `ở|tại|nhà|địa chỉ|đ/c`
+  ≤ 3 từ trước số nhà + bằng chứng sau (từ chỉ đường / tên viết hoa / ≥ 2 từ không phải thời gian–đại từ), `phòng N + tòa|tầng|chung cư|nhà`. Trường: bậc học
+  (`THCS|THPT|PTTH|PTCS|tiểu học|mầm non|cấp 1–3|c1–c3`) + tên, `học (ở|tại)? trường|trg` + tên, `trường` thường giữa câu + tên viết hoa (bỏ qua quảng/thị/môi/chiến
+  trường, trường hợp/kỳ/thọ, Trường Sa). MXH: thêm `ins`, câu hỏi `có zalo không|ko|k|hông|hok|chưa`, cặp tách có dấu `za lô`/`phây búc`/`tóp tóp`, respelling
+  `dzalo|zaloo|zalô|fesbuk`. Đo: corpus 748 câu ok (746 qua; 2 dương tính giả `vl`/`cl` có từ trước), 586 câu xấu (575 bắt, recall 98,12 %), p99 vẫn < 1 ms.
+  Bẫy: `phải` và `phây` cùng khóa `fai` → luật respelling chỉ áp cho khóa ≥ 4 chữ và token không dấu thanh; cặp có dấu chỉ khớp đúng chính tả chuẩn (nên "phải bực" không bị bắt).
+  Bẫy 2 (Opus duyệt): tên trường gõ không dấu đụng từ dừng ("thcs chu van an", "tieu hoc dang giang") → tên = từ không phải hư từ/đại từ (dạng bỏ dấu) và không phải từ thường gõ CÓ dấu ("đang", "gần", "rồi"…).
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.

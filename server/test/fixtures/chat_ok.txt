@@ -251,7 +251,7 @@ mua 2 lon nước
 có 10 người đang ở quảng trường
 xếp hàng số 5 nha
 tầng 3 có view đẹp
-nhà số 12 màu vàng đẹp
+ngôi nhà màu vàng đẹp ghê
 mình đứng cạnh cột đèn
 đợi ở ngã tư nhé
 rẽ trái ở ngã ba
@@ -703,3 +703,57 @@ e ăn cơm chưa
 thật c ak
 k ms đâu
 ừ c đợi tí
+# --- D0-1: địa chỉ / trường học / mạng xã hội — câu BÌNH THƯỜNG phải qua (21/10/2026).
+#     "nhà số 12 màu vàng đẹp" (dòng cũ) nay là dạng địa chỉ của D0-1 → đã chuyển sang chat_bad.txt.
+đi ra Lạch Tray chơi không
+đường Lạch Tray đông quá
+mình ở quận Lê Chân
+ngõ này tối quá
+ở ngõ chợ Sắt có quán ngon
+còn 5 phút nữa thôi
+có 3 người đang chờ
+giá 125.000 đồng một chiếc
+đội mình số 1 luôn
+quán số 7 bán bánh đa cua
+bus số 12 đi Đồ Sơn
+lên tầng 2 Nhà hát lớn
+nhà mình có 3 người
+nhà cách đây 2 km thôi
+ở đây 2 tiếng nữa mới xong
+nhà 2 tầng đẹp ghê
+nhà 3 người ở đủ vui
+mình ngồi bàn số 4 nha
+tuyến xe số 7 chạy chậm ghê
+sinh nhật mình 12/3
+hẹn 20/11 nhé
+lúc 19:00 mình vào game
+trường hợp này khó ghê
+thị trường đông vui
+môi trường sạch đẹp
+chiến trường trong game ác liệt
+ra trường rồi đi làm
+trường mình hôm nay nghỉ
+anh Trường chơi hay ghê
+đi Trường Sa không
+sân trường đông quá
+trường tiểu học gần đây
+học bài xong rồi
+mai nghỉ học đi chơi không
+mầm non gần nhà
+em học lớp 7
+mình đang học cấp 2
+lên cấp 3 rồi
+c1 rồi nha
+mình mới lên c2
+đội bóng trường mình thắng
+mình đang đứng ở cổng trường
+cô giáo dạy văn
+mình xem tiktok thấy Hải Phòng đẹp lắm
+mình không dùng zalo
+bạn ơi mình không có fb
+hôm nay mình lên facebook xem ảnh
+nghe nhạc trên youtube
+mình thích xem youtube
+lên cấp 3 đang vui lắm
+học cấp 2 mệt quá
+trường tiểu học gần nhà mình
