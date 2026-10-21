@@ -1,4 +1,7 @@
 // Song ngữ Việt - Anh
+// Đợt 1 (D1-2): chuỗi "Thấy nhau" nằm RIÊNG trong js/i18n_dot1.js (WP sau không sửa tệp i18n) rồi gộp vào
+// từ điển dưới đây — t()/tf() nhìn thấy mọi khoá mới như khoá cũ.
+import { VI as VI_DOT1, EN as EN_DOT1 } from './i18n_dot1.js';
 export let lang = 'vi';
 
 // Chữ trong từ điển có thể chứa biến {N} {F}... (số địa danh/hoa thật của giai đoạn — quests.js đặt qua setVars).
@@ -458,6 +461,11 @@ const dict = {
     mpKick_9: ' (account deleted on request)',
   },
 };
+
+// Đợt 1: gộp một lần, ngay sau khi từ điển Đợt 0 được khai báo. Khoá Đợt 1 không trùng tên khoá Đợt 0 (đã rà
+// toàn bộ §3 với i18n.js); nếu sau này trùng thì bản Đợt 1 thắng — đúng ý "D1-2 viết một lần".
+Object.assign(dict.vi, VI_DOT1);
+Object.assign(dict.en, EN_DOT1);
 
 export function t(key) {
   return fill((dict[lang] && dict[lang][key]) ?? dict.vi[key] ?? key);

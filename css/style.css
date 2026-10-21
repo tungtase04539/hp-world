@@ -124,6 +124,13 @@ kbd { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35)
   background: rgba(10,26,40,.72); color: #fff; font-size: 16px; cursor: pointer;
 }
 #topRight button:hover { background: rgba(40,70,100,.85); }
+/* Đợt 1 (D1-2): hai ô HUD đặt sẵn cạnh 💬/👥 — #btnWardrobe (D1-17b) và #btnShare (D1-20). Vùng chạm
+   ≥ 48 × 48 px (Material 48 dp), không co giãn (flex: 0 0 auto) nên không chồng nhau khi #topRight xuống
+   dòng ở màn 390 px; #topRight đã né safe-area. Ẩn mặc định bằng .hidden — WP sau chỉ gắn sự kiện + bỏ hidden. */
+#topRight #btnWardrobe, #topRight #btnShare {
+  width: 48px; height: 48px; min-width: 48px; min-height: 48px;
+  padding: 0; font-size: 20px; flex: 0 0 auto;
+}
 
 #minimap {
   position: absolute; right: max(12px, var(--sa-right, env(safe-area-inset-right)));

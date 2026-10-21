@@ -1039,6 +1039,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   ("2026 khai", "Minh2005") — bộ sinh mã D1-9 phải loại đúng dạng đó. Còn chặn nhầm có chủ ý: "lv99 boss", biệt danh "HaiPhong99"
   (10 ký tự Crockford liền, ≥ 2 số + ≥ 2 chữ). Trong `checkNickname` bộ dò chạy SAU reserved/brand/contact (giữ lý do cũ của
   "TheAdmin99") và các lượt kiểm chuỗi ghép ("Lan Anh 99" → "LanAnh99") bỏ qua lý do `code`.
+- **D1-2 khung client:** `tests/net/mounted_rejoin_spawn` + `takeover_rejoin_snap` CẮT NGUYÊN VĂN `forceDismount`/`placePlayer` khỏi
+  `js/main.js` rồi chạy bằng `new Function` — lời gọi biến module mới trong hai hàm đó phải bọc `typeof x !== 'undefined'`. Móc Đợt 1:
+  `js/gamehooks.js` (frame/prompt/camera/mount/worldReady, provider tương tác + tư thế) và bộ nạp `js/dot1.js`; chuỗi Đợt 1 ở `js/i18n_dot1.js`.
 
 ## 9. Deploy
 
