@@ -538,6 +538,11 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
 - **D0-2 (mã dùng chung, 21/10/2026):** `js/shared/protocol.js` thêm mã EVENT/CHAT_CODE/KICK_REASON/API_ERR của Đợt 0 (`PROTO_VERSION` giữ 1);
   `js/shared/safety.js` có nhóm tuổi + `chatModeFor` (chính sách cổng chat: xét đúng thứ tự §2.2, đầu vào lạ thì đóng — chỉ `freeTextEnabled === true` mới mở);
   `js/shared/quickchat.js` 44 câu soạn sẵn vi/en (không import textfilter). Test: `server/test/shared_safety.test.js` (15 test).
+- **D0-10 (font + safe-area, 21/10/2026):** Be Vietnam Pro tự host trong `assets/fonts/` — 9 woff2 (400/600/700 × vietnamese/latin-ext/latin)
+  + `OFL.txt`, `@font-face` trong `css/style.css` có `unicode-range` đúng bộ và `font-display: swap`; KHÔNG gọi fonts.googleapis.com (không gửi IP
+  trẻ em cho bên thứ ba, font cùng gốc với trang). `index.html` thêm `viewport-fit=cover`; các lớp UI dùng `env(safe-area-inset-*)` với
+  `max(giá trị cũ, …)` (HUD, joystick/nút, chat, màn tiêu đề, gợi ý xoay, hộp phủ) — env = 0 trên máy tính nên bố cục không đổi.
+  `sw.js` chỉ cache GLB/HDR/BIN (không có danh sách app-shell) nên không thêm font vào precache. Atlas bảng tên canvas giữ nguyên.
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
