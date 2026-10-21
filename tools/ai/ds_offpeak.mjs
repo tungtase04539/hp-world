@@ -7,7 +7,8 @@
 //   node tools/ai/ds_offpeak.mjs run -- <lệnh> [tham số]   → chờ thấp điểm, chạy lệnh; tới giờ cao điểm thì DỪNG lệnh và chạy
 //                                                            LẠI ở khung thấp điểm sau (lệnh PHẢI resumable: bỏ qua việc đã xong)
 //   import { isPeak, nextOffPeak, waitOffPeak } from './ds_offpeak.mjs'
-// Việc nhỏ, tương tác (một vài lời gọi) không cần chờ. Việc lớn (ước tính > ~$1 ở giá cao điểm) PHẢI qua đây.
+// Từ 21/10/2026 MỌI lời gọi DeepSeek tự chờ thấp điểm (ds_min.chat, ds_cc). Việc lớn, dài (> ~$1) vẫn chạy qua `run` để tự
+// DỪNG trước giờ cao điểm và chạy tiếp khung sau (lời gọi đang dở lúc sang cao điểm vẫn tính giá cao điểm).
 import { spawn } from 'child_process';
 import path from 'path';
 
@@ -23,11 +24,33 @@ function scan(d, wantPeak) {   // phút đầu tiên (từ d) có isPeak === wan
 }
 export const nextOffPeak = (d = new Date()) => (isPeak(d) ? scan(d, false) : d);
 export const nextPeak = (d = new Date()) => scan(d, true);
-export async function waitOffPeak(log = console.error) {
-  while (isPeak()) {
-    const t = nextOffPeak(); log(`[offpeak] đang giờ cao điểm — chờ tới ${t.toISOString()}`);
-    await new Promise((r) => setTimeout(r, Math.min(10 * 60 * 1000, Math.max(5000, t - Date.now()))));
+// Số ms phải chờ để được gọi DeepSeek lúc d: 0 nếu đang thấp điểm VÀ còn ≥ minRunMin phút tới cao điểm kế tiếp.
+export function offPeakDelay(d = new Date(), minRunMin = 0) {
+  let t = new Date(d);
+  for (let i = 0; i < 4; i++) {
+    if (isPeak(t)) { t = nextOffPeak(t); continue; }
+    const p = nextPeak(t);
+    if (minRunMin > 0 && p && p - t < minRunMin * 60 * 1000) { t = nextOffPeak(p); continue; }
+    return Math.max(0, t - d);
   }
+  return Math.max(0, t - d);
+}
+// Chờ tới khi được gọi. Các lời gọi song song dùng chung một lần chờ (không in log 64 lần).
+// Chủ dự án 21/10/2026: MỌI việc DeepSeek (kể cả nhỏ) chỉ chạy giờ thấp điểm — Claude và chủ dự án chờ được.
+// Ngoại lệ duy nhất: chủ dự án tự đặt HPW_DS_ALLOW_PEAK=1. Claude/tác tử KHÔNG tự đặt biến này.
+export const peakAllowed = () => process.env.HPW_DS_ALLOW_PEAK === '1';
+const waiting = new Map();
+export function waitOffPeak(log = console.error, minRunMin = 0) {
+  if (peakAllowed() || offPeakDelay(new Date(), minRunMin) === 0) return Promise.resolve();
+  if (!waiting.has(minRunMin)) waiting.set(minRunMin, (async () => {
+    let ms;
+    while ((ms = offPeakDelay(new Date(), minRunMin)) > 0) {
+      log(`[offpeak] DeepSeek chỉ chạy giờ thấp điểm — chờ tới ${new Date(Date.now() + ms).toISOString()}`);
+      await new Promise((r) => setTimeout(r, Math.min(10 * 60 * 1000, Math.max(5000, ms))));
+    }
+    waiting.delete(minRunMin);
+  })());
+  return waiting.get(minRunMin);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))) {

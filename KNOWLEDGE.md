@@ -647,6 +647,9 @@ chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/m
 ## 8d. PHỐI HỢP CLAUDE ⇄ DEEPSEEK (từ 2026-10-19)
 
 Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, chấm, chốt); DeepSeek-V4.1-Flash (`deepseek-flash`, KHÔNG dùng pro) THỰC THI.
+- **Chỉ giờ thấp điểm (chủ dự án 21/10/2026, mọi việc kể cả nhỏ):** `ds_min.chat` và `ds_cc` tự chờ (`tools/ai/ds_offpeak.mjs`:
+  `offPeakDelay`, `waitOffPeak`); `ds_cc` cần ≥ 20 phút trước cao điểm kế tiếp. Vượt chốt chỉ khi CHỦ DỰ ÁN đặt `HPW_DS_ALLOW_PEAK=1`.
+  Hệ quả: lệnh DeepSeek gọi trong giờ cao điểm sẽ TREO tới 04:00/10:00 UTC → chạy ở nền tách rời, đừng chạy tiền cảnh với timeout ngắn.
 - **Phương pháp + số đo:** `docs/ai/PHOI_HOP.md`. Bảng quyết định ở §2 của tài liệu đó: loại việc → ai lập kế hoạch, ai làm, song song, suy luận, hồ sơ quyền, số lượt, cách kiểm.
 - **Sổ tay sống:** `docs/ai/SO_TAY_CHUNG.md`, gồm năng lực đã kiểm chứng và bài học.
 - **Công cụ** (`tools/ai/`, test offline: `node --test --test-concurrency=1 "tests/ai/*.test.mjs"`, dùng ds_cc giả):
@@ -684,6 +687,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (DeepSeek chỉ chạy giờ thấp điểm):** chủ dự án: "ds cứ chạy ở giờ thấp điểm, claude và tôi chờ được, tối ưu tối đa
+  tiền cả Claude và DS nhưng không ảnh hưởng chất lượng". Chốt cài vào `ds_min.chat` (chờ trước mỗi lần gọi mạng, sau lá chắn) và
+  `ds_cc` (chờ tới khung còn ≥ 20 phút); test `tests/ai/ds_offpeak.test.mjs`, bộ `tests/ai` 59/59. Xem §8d, PHOI_HOP §0b.
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
   9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).
   - **OWN-INCITE-M-FIRSTPERSON (mức 4) + TF-INCITE-NEGATION-BYPASS** (`js/shared/textfilter.js` `isIncitement`, F4 `--diverse`,

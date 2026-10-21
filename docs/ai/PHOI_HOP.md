@@ -27,8 +27,14 @@ Số liệu gốc: `C:/Users/Admin/hp-world-work/collab/` (bench, `results.md`, 
 
 ## 0b. Giờ thấp điểm — xếp lịch việc DeepSeek (21/10/2026)
 - Cao điểm 01:00–04:00 + 06:00–10:00 UTC, thứ Hai–Sáu (= 08–11 + 13–17 giờ VN), giá ×2. Thấp điểm: mọi giờ khác + cuối tuần.
-- Việc lớn (đọc/chấm hàng nghìn ảnh, quét nghiên cứu, fan-out > ~$1): BẮT BUỘC `node tools/ai/ds_offpeak.mjs run -- <lệnh resumable>` — tự chờ,
-  tự dừng trước giờ cao điểm 30 s và chạy tiếp ở khung rẻ sau (`status` xem giờ). Việc nhỏ tương tác thì chạy luôn.
+- **Từ 21/10/2026 (chủ dự án): MỌI việc DeepSeek, kể cả nhỏ, chỉ chạy giờ thấp điểm; Claude và chủ dự án chờ được.** Đã cài vào mã:
+  `ds_min.chat` chờ thấp điểm trước mỗi lần gọi mạng (lỗi lá chắn vẫn ném ngay); `ds_cc` chỉ bắt đầu khi còn ≥ 20 phút tới cao điểm kế
+  tiếp; ngoại lệ duy nhất `HPW_DS_ALLOW_PEAK=1` do CHỦ DỰ ÁN đặt. Test: `tests/ai/ds_offpeak.test.mjs`.
+- Việc lớn (đọc/chấm hàng nghìn ảnh, quét nghiên cứu, fan-out > ~$1): chạy qua `node tools/ai/ds_offpeak.mjs run -- <lệnh resumable>` — tự chờ,
+  tự dừng trước giờ cao điểm 30 s và chạy tiếp ở khung rẻ sau (`status` xem giờ).
+- Tiết kiệm phía Claude khi chờ: không giữ tác tử Claude sống chỉ để đợi thấp điểm. Khởi chạy DeepSeek TÁCH RỜI khỏi tác tử
+  (detached, có tệp trạng thái `_status.json`, như bộ hẹn giờ đọc ảnh đợt 6) để tiến trình vẫn sống khi tác tử kết thúc — nhớ bài học
+  bên dưới: tiến trình nền KHÔNG tách rời sẽ chết theo tác tử. Opus quay lại kiểm khi tệp trạng thái báo xong.
 - Thứ tự hợp lý: trong giờ cao điểm làm phần KHÔNG cần DeepSeek (Claude thiết kế/review, code, chụp GPU, test); chuẩn bị đề + công cụ
   để khi vào thấp điểm chỉ việc bấm chạy. Ví dụ đợt 6: dựng/kiểm pipeline trên mẫu 20 ảnh lúc cao điểm, đọc đủ 4.385 ảnh lúc 04:00 UTC.
 - Bài học 21/10: tác tử Sonnet chạy ds_fanout nền rồi TRẢ KẾT QUẢ SỚM → tiến trình nền bị giết, cả 8 việc nghiên cứu mất trắng.

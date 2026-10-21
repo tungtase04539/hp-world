@@ -16,6 +16,7 @@ import path from 'path';
 import { spawn, execFileSync } from 'child_process';
 import { appendLessons, lessonsFromText } from './logbook.mjs';
 import { guardText } from './ds_min.mjs';
+import { waitOffPeak } from './ds_offpeak.mjs';
 
 const MAIN = 'C:/Users/Admin/hp-world';
 const CFG = 'C:/Users/Admin/.claude-ds';
@@ -93,6 +94,8 @@ const args = ['-p', task, '--output-format', 'json', '--max-turns', String(maxTu
 if (addDir) args.push('--add-dir', addDir);
 const budget = arg('budget'); if (budget) args.push('--max-budget-usd', budget);
 
+// Giờ thấp điểm (chủ dự án 21/10/2026): chỉ bắt đầu khi đang thấp điểm và còn ≥ 20 phút tới cao điểm kế tiếp.
+await waitOffPeak((m) => console.error(m), 20);
 const t0 = Date.now();
 const CLI = process.platform === 'win32' ? 'C:/Users/Admin/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe' : 'claude';
 const child = spawn(CLI, args, { cwd, env, shell: false, windowsHide: true });
