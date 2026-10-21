@@ -1,0 +1,28 @@
+{
+ "id": "pano_346_h180",
+ "x": -5.6,
+ "z": -870.9,
+ "near": {
+  "d": 3.53,
+  "name": "bridge_group_under",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.01,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "partly",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 3.5,
+ "confidence": 0.55,
+ "note": "Bridge parapet with glass/metal railing ~3.5 m ahead fills centre band; distant city visible beyond.",
+ "usd": 0.004043471999999999
+}

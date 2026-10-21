@@ -1,0 +1,28 @@
+{
+ "id": "pano_525_h315",
+ "x": 479.6,
+ "z": -370.1,
+ "near": {
+  "d": 4.97,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": -20,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.6,
+ "note": "Arcade underside with pink pillar and shuttered shop front ~5-7 m ahead; road only at right edge.",
+ "usd": 0.0018966719999999999
+}

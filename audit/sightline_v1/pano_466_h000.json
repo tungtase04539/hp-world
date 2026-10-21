@@ -1,0 +1,28 @@
+{
+ "id": "pano_466_h000",
+ "x": 75,
+ "z": 272.4,
+ "near": {
+  "d": 6.41,
+  "name": "fab#5029",
+  "kind": "fab",
+  "b": 5029,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.86,
+  "off": 20,
+  "el": -3,
+  "fpAt": 5029,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "construction",
+ "realNearDistM": 6.5,
+ "confidence": 0.82,
+ "note": "Blue construction hoarding/fence and building front fill centre at ~6 m; street continues left.",
+ "usd": 0.003731772
+}

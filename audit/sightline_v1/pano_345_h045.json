@@ -1,0 +1,28 @@
+{
+ "id": "pano_345_h045",
+ "x": 334.4,
+ "z": 709.3,
+ "near": {
+  "d": 6.31,
+  "name": "fab#31240",
+  "kind": "fab",
+  "b": 31240,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.87,
+  "off": 20,
+  "el": -3,
+  "fpAt": 31240,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.78,
+ "note": "Centre band is filled by the green cosmetics shop front (41-43 Hang Kenh) across a narrow sidewalk, ~6-8 m away.",
+ "usd": 0.001086372
+}

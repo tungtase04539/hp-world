@@ -1,0 +1,28 @@
+{
+ "id": "pano_522_h045",
+ "x": 383.6,
+ "z": 804.1,
+ "near": {
+  "d": 3.24,
+  "name": "fab#7389",
+  "kind": "fab",
+  "b": 7389,
+  "flags": "MS|PANO|EDIT",
+  "y": 2.03,
+  "off": -20,
+  "el": -3,
+  "fpAt": 7389,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.75,
+ "note": "Narrow alley; shopfronts with glass door and metal gate fill centre at ~5 m, lane continues to the right.",
+ "usd": 0.001995972
+}

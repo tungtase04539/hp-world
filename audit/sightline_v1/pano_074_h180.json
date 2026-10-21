@@ -1,0 +1,28 @@
+{
+ "id": "pano_074_h180",
+ "x": -387.2,
+ "z": -497.6,
+ "near": {
+  "d": 1.72,
+  "name": "bridge_group_deck2",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.11,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "yes",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.6,
+ "note": "Low white bridge railing ~2-3 m ahead; beyond it an open road intersection, with buildings 25-40 m away.",
+ "usd": 0.006837372
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_141_h315",
+ "x": -97.6,
+ "z": 465.9,
+ "near": {
+  "d": 6.63,
+  "name": "ln_congthu_phap",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 3.37,
+  "off": 20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 12,
+ "confidence": 0.6,
+ "note": "Real centre band shows shop fronts with roller shutters and awning ~12 m away, road/sidewalk in front.",
+ "usd": 0.002075772
+}

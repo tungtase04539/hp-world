@@ -1,0 +1,28 @@
+{
+ "id": "pano_434_h000",
+ "x": -262.3,
+ "z": -140,
+ "near": {
+  "d": 3.12,
+  "name": "fab#2750",
+  "kind": "fab",
+  "b": 2750,
+  "flags": "MS|PANO|EDIT",
+  "y": 2.04,
+  "off": 20,
+  "el": -3,
+  "fpAt": 2750,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.8,
+ "note": "Shop front with sign and blue canopy/tarp fills the centre band about 3-5 m away.",
+ "usd": 0.001073172
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_441_h090",
+ "x": -204.4,
+ "z": -795.5,
+ "near": {
+  "d": 7.5,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.52,
+  "off": 2,
+  "el": 10,
+  "fpAt": 11324,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7.5,
+ "confidence": 0.85,
+ "note": "Real shows a shophouse front with roll-up shutters, awnings and signage ~7-8 m ahead filling the centre band.",
+ "usd": 0.000839172
+}

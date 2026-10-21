@@ -1,0 +1,28 @@
+{
+ "id": "pano_248_h315",
+ "x": -588.5,
+ "z": 904.3,
+ "near": {
+  "d": 4.31,
+  "name": "fab#33545",
+  "kind": "fab",
+  "b": 33545,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.97,
+  "off": 14,
+  "el": -3,
+  "fpAt": 33545,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.3,
+ "confidence": 0.95,
+ "note": "Real centre is the Bình Auto shopfront/garage opening, facade within about 4 m; no open lane visible.",
+ "usd": 0.000979572
+}

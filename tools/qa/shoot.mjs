@@ -2,7 +2,7 @@
 // Server tĩnh: python -m http.server <port> (chạy ở gốc repo/worktree). Mỗi agent dùng 1 cổng riêng.
 // usage: node shoot.mjs --port 8177 --out <dir> --views <views.json> [--quality full] [--w 1280 --h 720] [--perf] [--swiftshader]
 //        [--traffic on|off] [--gl1] [--args "--flag1 --flag2"] [--qs "&time=21"]
-//        [--resume] [--chunk N] [--wait ms] [--hwait ms] [--stable on|off]
+//        [--resume] [--chunk N] [--wait ms] [--hwait ms] [--stable on|off] [--pin audit/pano_gpu_pin_v1.json]
 //        --gl1 = getContext('webgl2') trả null (init script; cờ Chrome --disable-es3-apis KHÔNG có tác dụng ở headless
 //        mới — đo 2026-10-04) → three r160 lùi WebGL1: kiểm nhánh dự phòng shader, kết quả ghi webgl2:false;
 //        --args = cờ Chrome thêm; --qs = query thêm vào URL game
@@ -28,7 +28,16 @@ const A = process.argv.slice(2);
 const arg = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? A[i + 1] : d; };
 const PORT = arg('port', '8177');
 const OUT = arg('out', 'shots');
-const ALL_VIEWS = JSON.parse(fs.readFileSync(arg('views'), 'utf8'));
+let ALL_VIEWS = JSON.parse(fs.readFileSync(arg('views'), 'utf8'));
+// --pin <manifest {id: 'dgpu'|'igpu'}> (phản biện Đợt 6 MEASUREMENT-GPU-CONFOUND): chỉ chụp view GHIM vào GPU của tiến trình này
+// (env HPW_GPU) — chạy 2 tiến trình (HPW_GPU=dgpu / igpu) cùng --views đủ + cùng --pin ⇒ mỗi view chụp trên ĐÚNG GPU của bản nền.
+// RTX 4060 cho mặt nhà nhiều lốm đốm hơn 890M (đo: view đổi GPU 890M→RTX −0,40 điểm giám khảo) ⇒ so trước/sau PHẢI cùng GPU.
+// Bản nền pano_full (19/10): audit/pano_gpu_pin_v1.json (2.288 dgpu / 2.120 igpu, suy từ thứ tự chụp + _chunks.jsonl, kiểm bằng độ lốm đốm).
+if (arg('pin')) {
+  const PIN = JSON.parse(fs.readFileSync(arg('pin'), 'utf8')), me = String(process.env.HPW_GPU || '').toLowerCase() === 'dgpu' ? 'dgpu' : 'igpu';
+  const n0 = ALL_VIEWS.length; ALL_VIEWS = ALL_VIEWS.filter((v) => (PIN[v.id] || 'igpu') === me);
+  console.error(`[shoot] --pin ${me}: ${ALL_VIEWS.length}/${n0} view ghim vào GPU này`);
+}
 const Q = arg('quality', 'full');
 const W = +arg('w', 1280), H = +arg('h', 720);
 const PERF = A.includes('--perf');

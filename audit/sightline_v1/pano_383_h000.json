@@ -1,0 +1,28 @@
+{
+ "id": "pano_383_h000",
+ "x": -459.8,
+ "z": -951.6,
+ "near": {
+  "d": 3.07,
+  "name": "fab#117",
+  "kind": "fab",
+  "b": 117,
+  "flags": "MS|PANO|EDIT",
+  "y": 2.04,
+  "off": -16,
+  "el": -3,
+  "fpAt": 117,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 60,
+ "confidence": 0.62,
+ "note": "Centre band shows overgrown yard/nursery, laundry and trees; no close building or wall ahead.",
+ "usd": 0.0054849
+}

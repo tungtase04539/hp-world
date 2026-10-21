@@ -1,0 +1,28 @@
+{
+ "id": "pano_200_h270",
+ "x": -256,
+ "z": -291.7,
+ "near": {
+  "d": 3.2,
+  "name": "v1_kedong_cabinet",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.03,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "riverside",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.9,
+ "note": "Promenade railing then open lake water; far shore buildings are well over 25 m away.",
+ "usd": 0.001072272
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_107_h000",
+ "x": -569.1,
+ "z": -143.2,
+ "near": {
+  "d": 5.86,
+  "name": "tree@-568.0,-149.3",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.89,
+  "off": 10,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.55,
+ "note": "Centre shows a tiled shop-house facade and utility pole ~5 m away, with a narrow alley mouth just right of centre.",
+ "usd": 0.001790772
+}

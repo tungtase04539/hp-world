@@ -1,0 +1,28 @@
+{
+ "id": "pano_130_h180",
+ "x": -269.6,
+ "z": 42.4,
+ "near": {
+  "d": 6.88,
+  "name": "fab#22198",
+  "kind": "fab",
+  "b": 22198,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.84,
+  "off": -8,
+  "el": -3,
+  "fpAt": 22198,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Real centre band shows a shopfront facade with glass doors at about 6 m, matching the game building blocker.",
+ "usd": 0.001127772
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_228_h090",
+ "x": 474.2,
+ "z": -89.5,
+ "near": {
+  "d": 6.67,
+  "name": "fab#3168",
+  "kind": "fab",
+  "b": 3168,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.85,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3168,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 11,
+ "confidence": 0.6,
+ "note": "Shopfronts (Phuc Lo, red K-mart) across the sidewalk fill centre band about 10-12 m away.",
+ "usd": 0.001824972
+}

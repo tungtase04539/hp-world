@@ -1,0 +1,28 @@
+{
+ "id": "pano_071_h090",
+ "x": -390.8,
+ "z": -923.6,
+ "near": {
+  "d": 3.55,
+  "name": "fab#203",
+  "kind": "fab",
+  "b": 203,
+  "flags": "OSM|PANO|BIG|EDIT",
+  "y": 2.01,
+  "off": 8,
+  "el": -3,
+  "fpAt": 203,
+  "fpAtFlags": "OSM|PANO|BIG|EDIT"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.5,
+ "note": "Near brick wall on right fills band edge ~6 m; old two-storey facade centre-left ~15 m; road and bridge visible left.",
+ "usd": 0.003998772
+}

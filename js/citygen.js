@@ -165,7 +165,7 @@ const SETS = {
   // hiếm quảng cáo sơn — KHÔNG bao giờ "trơn cả mặt" (nhà ống HP: tường hồi có ô thoáng/cửa sổ nhỏ/cục nóng)
   XP: ['S_EXP1', 'S_EXP1', 'S_WIN', 'S_WIN', 'S_BACK', 'U_AC', 'S_EXP0', 'S_EXP0', 'S_PLAIN2', 'S_EXP2'],
   // W4-A VÂN TAY: bộ mô-đun THEO QUAN SÁT THẬT của từng nhà (D.fp, mục RBF1) — FGk tầng trệt (fpGround), FUk tầng trên
-  // (fpUpper). aFp.w = FG (4 bit) | FU << 4; 0 = theo thống kê như cũ.
+  // (fpUpper). aFp.w = FG (4 bit thấp; bit thứ 5 của bộ trệt gs ở aFp.z bit 7 — W6-C, FG16..FG26) | FU << 4; 0 = theo thống kê như cũ.
   FG1: ['G_SHOP0', 'G_SHOP1', 'G_SHOP0', 'G_SHOP3', 'G_MOTO', 'G_ELEC', 'G_HARD', 'G_OPEN0', 'G_OPEN1', 'G_OPEN2'],   // cửa hàng mở — 2026-10-15 (336 h0): G_SHOP2 (quán ăn tối, bảng thực đơn) → G_SHOP0 tạp hoá: ảnh 'shop_open' là cửa hàng bày hàng, quán ăn có FG11 riêng
   FG2: ['G_OLD', 'G_OPEN0', 'G_SHOP1', 'G_OPEN2', 'G_OLD', 'G_COL'],                                                 // cửa hàng mở, phố cũ/Pháp
   FG3: ['G_SHUT0', 'G_SHUT1', 'G_SHUT0'],                                                                             // cửa cuốn
@@ -190,8 +190,49 @@ const SETS = {
   FG12: ['G_LOBBY'],                                                    // ngân hàng: sảnh kính trụ đá, KHÔNG dải chữ cửa hàng (biển 3D 'NGÂN HÀNG' của herokit)
   FG13: ['G_LOBBY'],                                                    // sảnh văn phòng / khách sạn / hàng cột
   FG14: ['G_OPEN1', 'G_STORE0', 'G_OPEN1', 'G_STORE0'],                 // showroom / siêu thị / thời trang: kính cả mặt — SỬA HỒI QUY W5 (166 h0/h90/h180): bỏ G_SHOW (nội thất trắng sáng) + G_STORE2 (khung poster màu) = "mặt kính trắng ô màu giữ chỗ"; ma-nơ-canh / giá quần áo / điện máy
+  // W6-C NGÀNH TRỆT THEO ẢNH (D.fp.gsub — ghi chú đọc 4.385 ảnh Street View, tools/gen_facade_fp.mjs GSUB): nhà có ngành rõ dùng
+  // ĐÚNG mô-đun của ngành đó thay vì bốc hash trong bộ chung FG1/FG4/FG11. gs 5 bit: aFp.w (4 bit thấp) + aFp.z bit 7.
+  FG15: ['G_MOTO'],                                                     // sửa xe máy / lốp
+  FG16: ['G_ELEC'],                                                     // điện thoại — cửa mở
+  FG17: ['G_STORE2'],                                                   // điện thoại / kính mắt — mặt kính
+  FG18: ['G_ELEC'],                                                     // điện máy / điện
+  FG19: ['G_HARD'],                                                     // điện nước / vật liệu
+  FG20: ['G_SHOP1', 'G_OPEN1'],                                         // quần áo / vải / giày — cửa mở
+  FG21: ['G_STORE0'],                                                   // thời trang — mặt kính
+  FG22: ['G_OPEN0', 'G_SHOP2', 'G_OPEN0'],                              // cà phê / giải khát
+  FG23: ['G_FOOD', 'G_FOOD', 'G_OPEN0'],                                // quán ăn
+  FG24: ['G_SHOP3'],                                                    // nhà thuốc / phòng khám
+  FG25: ['G_OPEN2'],                                                    // đồ gỗ / nội thất / đồ thờ / đệm
+  FG26: ['G_SHOP0'],                                                    // tạp hoá / bách hoá — cửa mở
+  FG27: ['G_STORE1'],                                                   // ngân hàng / ATM (vân tay, không phải hero)
+  FG28: ['G_SHOW'],                                                     // showroom
+  FG29: ['G_STORE0'],                                                   // vàng bạc / cầm đồ
+  FG30: ['G_SHOP3'],                                                    // minimart / cửa hàng tiện lợi — mặt kính (cùng mô-đun nhà thuốc, chữ khác)
 };
-const N_FG = 14, N_FU = 9;
+const N_FG = 30, N_FU = 9;
+// W6-C: CHỮ dải biển trệt theo ngành (chỉ số WORDS của js/facade_atlas.js = si 0..19) — trước: bốc hash, nên dãy quần áo hiện
+// 'NHÀ THUỐC' (pano_008 h0). Nhiều chữ = chọn theo hạt giống NHÀ (mọi bay cùng chữ). Thiếu = giữ chữ hash (ngân hàng, showroom:
+// WORDS không có chữ hợp → −2 = dải biển màu KHÔNG chữ: ảnh thật là logo/tên hiệu, chữ hash sai ngành tệ hơn — pano_023 h90
+// showroom phụ kiện ô tô hiện 'NHÀ THUỐC'). 0 CÀ PHÊ 1 TẠP HOÁ 2 PHỞ BÒ 3 SỬA XE MÁY 4 NHÀ THUỐC 5 THỜI TRANG 6 ĐIỆN THOẠI
+// 7 BÁNH MÌ 8 VÀNG BẠC 9 NỘI THẤT 11 KÍNH MẮT 12 CƠM VĂN PHÒNG 13 ĐIỆN NƯỚC 14 BIA HƠI 15 GIÀY DÉP 16 BÁNH ĐA CUA 18 HẢI SẢN 19 ĐIỆN MÁY
+const FG_WORD = { 15: [3], 16: [6], 17: [6, 6, 11], 18: [19], 19: [13], 20: [5, 5, 15], 21: [5], 22: [0, 0, 14], 23: [2, 7, 12, 16, 18],
+  24: [4], 25: [9], 26: [1], 27: [-2], 28: [-2], 29: [8], 30: [1] };
+const FG_WORD_GLSL = (() => {
+  const f = (w) => `${w}.0`;
+  const pick = (L) => L.length === 1 ? f(L[0]) : L.slice(0, -1).reduceRight((acc, w, i) => `(wq < ${((i + 1) / L.length).toFixed(4)} ? ${f(w)} : ${acc})`, f(L[L.length - 1]));
+  return `if (fpG > 14.5) { float wq = h21(vec2(seed * 5.3, 8.8)), fw = -1.0;\n` +
+    Object.entries(FG_WORD).map(([g, L]) => `      if (abs(fpG - ${g}.0) < 0.5) fw = ${pick(L)};`).join('\n') +
+    `\n      if (fw > -0.5) si = fw; fpNoTxt = fw < -1.5; }`;
+})();
+// W6-C: gsub (GSUB) → bộ FG theo trệt quan sát (gs 1/2 mở, 4 kính, 10 chợ, 11 quán ăn). −1 = giữ bộ chung
+const GSUB_FG = (gsub, gs) => {
+  if (!(gsub > 0 && gsub < 255)) return -1;
+  const k = FP_ENUMS.gsub[gsub], glass = gs === 4;   // khoá theo TÊN ngành (FP_ENUMS.gsub dùng chung với tools/gen_facade_fp.mjs)
+  if (gs === 11) return k === 'cafe' ? 22 : k === 'food' ? 23 : -1;   // quán ăn: chỉ phân cà phê / quán ăn
+  if (gs !== 1 && gs !== 2 && gs !== 4 && gs !== 10) return -1;
+  return ({ moto: 15, phone: glass ? 17 : 16, electro: 18, hardware: 19, clothes: glass ? 21 : 20, cafe: 22, food: 23, pharmacy: 24, furniture: 25,
+    grocery: glass ? 30 : 26, bank: 27, showroom: 28, gold: 29 })[k] ?? -1;
+};
 // ---------- W4-A VÂN TAY MẶT TIỀN: D.fp (mục RBF1 của buildings_real.js) → kiểu dựng/tuổi/biển/bộ mô-đun/màu TỪNG NHÀ ----------
 // Nhà không có vân tay (D.fpE[b] < 0) giữ nguyên hành vi thống kê cũ. 255 = trường không rõ.
 const FP_NONE = [0, 0, 0, 0];
@@ -256,6 +297,7 @@ function fpBuild(D, b, rs) {
     else if (gnd === FPV.gnd.wall) gs = rs === RS.NEO ? 8 : rs === RS.COL ? 9 : 7;
     else if (gnd === FPV.gnd.market) gs = (rs === STYLE.GLASS || rs === RS.TOWER || rs === STYLE.CIVIC || rs === RS.NEO) ? 4 : 10;   // sửa hồi quy W4 (515 h270): toà văn phòng/thương mại "market" = sảnh kính, không sạp chợ
     else if (gnd === FPV.gnd.restaurant) gs = 11;
+    const gf = GSUB_FG(F.gsub ? F.gsub[e] : 255, gs); if (gf > 0) gs = gf;
   }
   let us = 0;
   if (rs === STYLE.TUBE || rs === STYLE.OLD || rs === RS.MODERN || rs === STYLE.KTT || rs === RS.TEN) {
@@ -271,7 +313,7 @@ function fpBuild(D, b, rs) {
     // (ban công vòm + lan can con tiện) dựng thành khối thuộc địa 3 tầng; theo cửa sổ thật: nhôm kính / cửa sổ nhỏ / song sắt
     us = win === FPV.win.aluminum ? 1 : win === FPV.win.small ? 9 : 7;
   }
-  const bytes = [bg565 & 255, bg565 >> 8, mode | (fg << 3) | ((span >= 2 ? 1 : 0) << 5) | ((wallK ? 1 : 0) << 6), gs | (us << 4)];
+  const bytes = [bg565 & 255, bg565 >> 8, mode | (fg << 3) | ((span >= 2 ? 1 : 0) << 5) | ((wallK ? 1 : 0) << 6) | ((gs >> 4) << 7), (gs & 15) | (us << 4)];
   const wall = wallK ? lin((F.wallR[e] << 16) | (F.wallG[e] << 8) | F.wallB[e]) : null;
   return { e, bytes, wall, mode, gs, size, span, bal, awn: F.awning[e] };
 }
@@ -487,9 +529,9 @@ float fabAO = 1.0;
   float age = mod(zHi, 4.0), bigSign = mod(floor(zHi / 4.0), 2.0), hasBalc = step(7.5, zHi);
   // W4-A VÂN TAY (aFp): x,y = màu nền biển RGB565 (sRGB) | z = chế độ biển (3 bit: 0 không vân tay, 1 KHÔNG biển, 2 biển màu
   // thật, 3 biển BẢNG LỚN tầng 1(-2), 4 vân tay nhưng biển không rõ) + màu chữ (2 bit) + phủ tầng 2 (1 bit) + biết màu tường (1 bit)
-  // | w = bộ trệt FG (4 bit) + bộ tầng trên FU (4 bit)
-  float fpMode = mod(vFp.z, 8.0), fpFgI = mod(floor(vFp.z / 8.0), 4.0), fpSpan2 = mod(floor(vFp.z / 32.0), 2.0), fpWallK = floor(vFp.z / 64.0);
-  float fpG = mod(vFp.w, 16.0), fpU = floor(vFp.w / 16.0);
+  // | w = bộ trệt FG (4 bit thấp — gs 5 bit: bit cao ở aFp.z bit 7, W6-C) + bộ tầng trên FU (4 bit)
+  float fpMode = mod(vFp.z, 8.0), fpFgI = mod(floor(vFp.z / 8.0), 4.0), fpSpan2 = mod(floor(vFp.z / 32.0), 2.0), fpWallK = mod(floor(vFp.z / 64.0), 2.0);
+  float fpG = mod(vFp.w, 16.0) + 16.0 * floor(vFp.z / 128.0), fpU = floor(vFp.w / 16.0);   // W6-C: bộ trệt 5 bit (z bit 7 = bit cao)
   vec3 fpBg = pow(vec3(floor(vFp.y / 8.0) / 31.0, (mod(vFp.y, 8.0) * 8.0 + floor(vFp.x / 32.0)) / 63.0, mod(vFp.x, 32.0) / 31.0), vec3(2.2));
   vec3 fpFg = fpFgI < 0.5 ? vec3(1.0) : fpFgI < 1.5 ? vec3(0.015) : fpFgI < 2.5 ? vec3(0.62, 0.02, 0.02) : vec3(0.95, 0.62, 0.03);
   bool fpSign = fpMode > 1.5 && fpMode < 3.5;
@@ -586,6 +628,8 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
   if (isG > 0.5 && sW + tW > 0.02) {           // dải biển hiệu: phủ chữ từ SIGN_CELLS×4 dải (ô SIGN0..)
     float fvS = clamp((hh - 2.95) / 0.9, 0.0, 0.999);
     float si = floor(signSeed * ${(SIGN_CELLS * 4 - 0.01).toFixed(2)});
+    bool fpNoTxt = false;
+    ${FG_WORD_GLSL}
     float sm = ${MOD.SIGN0}.0 + floor(si / 4.0);
     // W3-C: dải biển HẸP (G_OLD 0,5-3,5 m) → kéo chữ vừa dải (trước: lấy giữa 75% chữ → "ƠM VĂN PHÒN")
     bool narrowS = abs(m - ${MOD.G_OLD}.0) < 0.5;
@@ -595,6 +639,8 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
     float a2 = t2.a;
     float sW2 = hat(a2, 0.25, 0.125), tW2 = clamp((0.125 - a2) / 0.125, 0.0, 1.0), kW2 = hat(a2, 0.5, 0.125);
     vec3 sc = (sW2 * t2.rgb * signCol * 1.15 + tW2 * textCol + kW2 * t2.rgb) / max(sW2 + tW2 + kW2, 1e-3);
+    // W6-C dải KHÔNG chữ: tô phẳng màu biển + viền tối 5 cm (lấy mẫu ô chữ để lại bóng chữ khử răng cưa + dòng SĐT màu giữ)
+    if (fpNoTxt) sc = (fvS < 0.05 || fvS > 0.95 || su < 0.0125 || su > 0.9875) ? vec3(0.04) : signCol * 0.9;
     float ss = sW + tW;
     tx.rgb = mix(tx.rgb, sc, ss); sW = 0.0; tW = 0.0; kW += ss;
     // ĐÊM: biển tự sáng nhưng TRẦN độ chói (W2-F): nền trắng/vàng nhạt × 0,45 từng loá qua bloom, chữ không đọc được;
@@ -1437,7 +1483,7 @@ export function buildRealFabric(scene, ctx) {
       const hb = (FPB ? FPB.bytes : FP_NONE).slice(), gsH = heroGs(HPg, rs), acc = heroAccent(HI), wl = heroWall(HI);
       // SỬA HỒI QUY W5 (166 h0/h90): cửa hàng có bộ trệt ĐO TỪ ẢNH (vân tay: mở/cuốn/nhà ở…) giữ bộ đó — FG14 showroom chỉ khi ảnh
       // không nói gì (FG14 trên nhà ống = "mặt kính trắng ô màu giữ chỗ")
-      if (gsH && !(HPg === HP.STORE && FPB && FPB.gs && FPB.gs !== 4)) { hb[3] = (hb[3] & 0xf0) | gsH; fpG = gsH; }   // vân tay 'kính' (FG4: G_SHOW trắng) → FG14
+      if (gsH && !(HPg === HP.STORE && FPB && FPB.gs && FPB.gs !== 4)) { hb[3] = (hb[3] & 0xf0) | gsH; hb[2] &= 0x7f; fpG = gsH; }   // vân tay 'kính' (FG4: G_SHOW trắng) → FG14
       if (acc >= 0 && (HPg === HP.BANK || HPg === HP.STORE || HPg === HP.PETROL || HPg === HP.HOTEL)) {
         const r = (acc >> 16) & 255, g = (acc >> 8) & 255, bb = acc & 255, c565 = ((r >> 3) << 11) | ((g >> 2) << 5) | (bb >> 3);
         const fg = 0.2126 * r + 0.7152 * g + 0.0722 * bb > 150 ? 1 : 0;   // nền sáng → chữ đen
@@ -1572,7 +1618,8 @@ export function buildRealFabric(scene, ctx) {
           //      (thùng/bao/rổ/két) sát tường một bên cửa, chừa lối vào giữa; vân tay "cửa hàng mở/chợ/quán ăn" → dày hơn ----
           // review: thùng hàng trước bay ĐÓNG/tối + đè chậu cây góc phố → chỉ khi vân tay là cửa hàng mở/chợ/quán (80%) hoặc nhà
           // thống kê KHÔNG vân tay trên phố chính/nhỏ (30%); cách 2 đầu mặt tiền ≥ 0,7 m (đạo cụ góc phố), sâu ≤ 0,5 m, thấp ≤ 0,9 m.
-          const fpOpen = fpG === 1 || fpG === 2 || fpG === 10 || fpG === 11;
+          // FG16 điện thoại cửa mở + FG18 điện máy (G_ELEC, cửa mở) thêm 21/10 (phản biện Đợt 6: trước bị sót)
+          const fpOpen = fpG === 1 || fpG === 2 || fpG === 10 || fpG === 11 || fpG === 15 || fpG === 16 || fpG === 18 || fpG === 19 || fpG === 20 || fpG === 22 || fpG === 23 || fpG === 25 || fpG === 26;
           if (NT && !HPg && (fpOpen || (!FPB && rc <= 1))) {   // tích hợp W5: hero (W5-A) tự dựng mặt trệt — không hàng bày thống kê
             const bw = L / nb, ex = dx / L, ez = dz / L, pG = fpOpen ? 0.8 : 0.3;
             for (let k = 0; k < nb; k++) {

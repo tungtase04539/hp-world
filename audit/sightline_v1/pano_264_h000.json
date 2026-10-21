@@ -1,0 +1,28 @@
+{
+ "id": "pano_264_h000",
+ "x": -191.4,
+ "z": 388,
+ "near": {
+  "d": 6,
+  "name": "fab#5540",
+  "kind": "fab",
+  "b": 5540,
+  "flags": "MS|EDIT",
+  "y": 1.89,
+  "off": -4,
+  "el": -3,
+  "fpAt": 5540,
+  "fpAtFlags": "MS|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "covered",
+ "gameBlockerInReal": "yes",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 2.5,
+ "confidence": 0.75,
+ "note": "Camera is inside a photo/stationery shop; shelving and wall of frames fill the centre band within ~2-3 m.",
+ "usd": 0.0011898719999999998
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_441_h135",
+ "x": -204.4,
+ "z": -795.5,
+ "near": {
+  "d": 6.12,
+  "name": "tree@-201.6,-789.7",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.88,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.9,
+ "note": "Centre band is open road; tree trunks on sidewalk near the game blocker, no building or wall within 25 m.",
+ "usd": 0.005195172
+}

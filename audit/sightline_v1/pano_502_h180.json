@@ -1,0 +1,28 @@
+{
+ "id": "pano_502_h180",
+ "x": 142.5,
+ "z": -562.8,
+ "near": {
+  "d": 3.06,
+  "name": "fab#13650",
+  "kind": "fab",
+  "b": 13650,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 2.04,
+  "off": -2,
+  "el": -3,
+  "fpAt": 13650,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.8,
+ "note": "Closed roller-shutter tea/coffee shop front fills centre band ~7 m away across wide sidewalk; road in foreground, no lane opening.",
+ "usd": 0.001268172
+}

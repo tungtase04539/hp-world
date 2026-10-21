@@ -1,0 +1,28 @@
+{
+ "id": "pano_129_h000",
+ "x": -350.3,
+ "z": 56.9,
+ "near": {
+  "d": 6.5,
+  "name": "fab#21162",
+  "kind": "fab",
+  "b": 21162,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.86,
+  "off": -10,
+  "el": -3,
+  "fpAt": 21162,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.85,
+ "note": "Shopfront facades with glass doors and signage fill the centre band about 5-7 m away.",
+ "usd": 0.0008208719999999999
+}

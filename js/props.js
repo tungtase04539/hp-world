@@ -28,6 +28,7 @@ import { claimAt } from './claims.js';
 import { motorbikeGeometry, motorbikeFarGeometry, carGeometry, carFarGeometry, carFar2Geometry, CAR_FAR_SCALE, pedestrianGeometry, pedestrianFarGeometry, kitMaterial, shared, KIT_U, OPT, optWord } from './models_kit.js';
 import { onCarriage, onCarriageFast, clearPt, clearDisc, nearPano } from './clearance.js';   // Đợt 3 W2-A: lòng đường thật (biết khe đường đôi/nút giao) + 3 m quanh camera pano
 import { PROPS_MARKETS } from './props_evidence.js';
+import { HAS_VIEW_EV, evDensity, evLife, EV_BIKE, EV_CAR } from './viewev.js';   // Đợt 6 W6-D: đời sống phố theo TỪNG VIEW ảnh thật
 import { trunkInSq } from './trees.js';   // Đ3-W5-C (phản biện): thân cây xuyên tán ô vuông hiên quán
 import { SHOP_SIGNS } from './shopsigns.js';
 // Đợt 3 W3-E (STREET LIFE): chợ dân sinh, hàng tràn hè theo biển hiệu, cờ treo nhà, băng rôn, cổng chào + mô hình xe khách,
@@ -605,6 +606,34 @@ function makeEvidence() {
     return best;
   };
 }
+// Đợt 6 W6-D: BẰNG CHỨNG THEO VIEW (js/viewev.js — ảnh Street View thật đọc thành số) phủ lên dòng pano thô ở MỌI chỗ một view
+// thấy điểm (≤ 40 m): mức xe máy/ô tô từ MẬT ĐỘ của nửa khung chứa điểm (xe máy ≥ 0,6/m → 3 · ≥ 0,25 → 2 · > 0,03 → 1 · còn 0;
+// ô tô ≥ 0,1/m → 2 · > 0,02 → 1), cột/dây (dense_tangle hoặc many + ≥ 2 cột → búi 2 · có dây/cột → 1 · không dây không cột → 0),
+// chợ (cảnh "market" hoặc ≥ 8 sạp → 3 · ≥ 3 → 2 · ≥ 1 → 1 · 0 → 0), quán ghế nhựa (bit 8) / ô dù (bit 1) / đông người (deco 2048:
+// ≥ 10 người; ≤ 2 người → bỏ). Trả BẢN SAO (dòng gốc dùng chung giữa các ô). Không có view → dòng gốc y nguyên.
+export const EV_BIKE_ROW = 0.5;   // xe máy thực đặt trên 1 m hàng kín (đo tools/qa/life_count.mjs — KNOWLEDGE §10 W6-D)
+export const EV_CAR_K = 3.0;      // hệ số bù ô tô thực đặt ÷ mật độ ảnh
+function withViewEvidence(base) {
+  return (x, z, R = 60) => {
+    const e = base(x, z, R);
+    if (!e) return e;
+    const L = evLife(x, z, 40), b = evDensity(x, z, EV_BIKE), c = evDensity(x, z, EV_CAR);
+    if (!L && b < 0 && c < 0) return e;
+    const r = e.slice();
+    if (b >= 0) { r[2] = b >= 0.6 ? 3 : b >= 0.25 ? 2 : b > 0.03 ? 1 : 0; if (b < 0.25) r[8] &= ~16; }   // ảnh thưa xe → không dãy xe trưng bày
+    if (c >= 0) r[3] = c >= 0.1 ? 2 : c > 0.02 ? 1 : 0;
+    if (L) {
+      r[4] = L.wires >= 3 || (L.wires === 2 && L.poles >= 2) ? 2 : L.wires >= 1 || L.poles > 0 ? 1 : 0;
+      r[7] = L.scene === 8 || L.stalls >= 8 ? 3 : L.stalls >= 3 ? 2 : L.stalls >= 1 ? 1 : 0;
+      // evLife trả TRUNG BÌNH TRỌNG SỐ (số thực, phản biện Đợt 6 W6D-EVLIFE) ⇒ "không ô dù" = umb < 0,5. spill 8 (dù/bàn ghế quán) +
+      // 2048 (hiên quán) chỉ gỡ khi ảnh không ghế nhựa VÀ không ô dù (ô dù quán vẫn có thể có bàn ghế) — giữ có chủ đích (panel D3 bác)
+      if (L.stools) r[8] |= 8; else if (L.umb < 0.5) r[8] &= ~(8 | 2048);
+      if (L.umb >= 2) r[8] |= 1; else if (L.umb < 0.5) r[8] &= ~1;
+      if (L.people >= 10) r[9] |= 2048; else if (L.people <= 2) r[9] &= ~2048;
+    }
+    return r;
+  };
+}
 function makeCircleGrid(cell = 8) {
   const map = new Map(), key = (i, j) => (i + 8192) * 16384 + (j + 8192);
   return {
@@ -752,7 +781,7 @@ export function buildProps(ctx) {
   const vergeAt = typeof ctx.vergeAt === 'function' ? ctx.vergeAt : null;   // Đ3-W5 r2: lề bãi đỗ dải bờ (riverbank.js)
   stats.reject = rej;
   const roadIdx = makeRoadIndex(ROADS_DT, ROAD_HW, SIDEWALK_W);
-  const evAt = makeEvidence();
+  const evAt = HAS_VIEW_EV ? withViewEvidence(makeEvidence()) : makeEvidence();
   // FEATURED_CLEAR → lưới (1.687 vòng tròn quét tuyến tính từng là điểm nóng). Vòng FC là vùng cấm NHÀ infill (bán kính
   // = khối nhà + lề rộng, phủ cả vỉa hè trước mặt) → với đồ vỉa hè chỉ lấy LÕI 60% bán kính (đo: dùng nguyên vòng
   // loại 7.749/48k ô mặt phố — cả dãy vỉa hè trước công trình dựng tay mất xe máy).
@@ -1415,9 +1444,30 @@ export function buildProps(ctx) {
   placeClusters(true);   // lượt 1: ô "đông người" trước hàng xe máy
   for (const S of sides) {
     let k = 0;
+    // Đợt 6 W6-D: mật độ xe máy ảnh thật từng ô (−1 = không view nào thấy) — hàng KHÔNG bằng chứng dừng ở ô có bằng chứng
+    // (hàng mức cũ dài tới 16 ô từng tràn 30-48 m vào vùng ảnh thấy vỉa trống: pano_371/509)
+    if (HAS_VIEW_EV) { S.vb = new Float32Array(S.n).fill(-1); for (let q = 0; q < S.n; q++) if (S.ok[q]) { const [qx, qz] = cellPos(S, q, XS(S).park); S.vb[q] = evDensity(qx, qz, EV_BIKE); } }
     while (k < S.n) {
       if (!S.ok[k] || S.fore[k]) { k++; continue; }
       const [x, z] = cellPos(S, k, XS(S).park);
+      // Đợt 6 W6-D: ô có view ảnh thật thấy (dải xe máy 3–40 m) → SỐ xe theo ảnh: phủ tỉ lệ f = ρ ÷ EV_BIKE_ROW của dải bằng các
+      // KHÚC lô 1–3 ô (3–9 m, bật theo băm < f) — cụm không đều thay lưới khởi hàng theo mức; KHÔNG giảm phía công viên (nửa khung
+      // nhìn dọc phố = đúng vỉa đó: pano_238 ảnh thật 12-14 xe dọc vỉa vườn hoa — bản ×0,3 chỉ còn 5 ô xe); hàng bằng chứng xuyên ô
+      // đồ cửa hàng khi f ≥ 0,25 và không bị lấy mẫu ngân sách
+      const vb = S.vb ? S.vb[k] : -1;
+      if (vb >= 0) {
+        const f = vb / EV_BIKE_ROW;
+        const blen = 1 + ((hash3(x, z, 141) * 3) | 0);
+        if (f > 0 && hash3(x, z, 142) < f) {
+          const thru = f >= 0.25;
+          let k1 = k;
+          while (k1 < S.n && k1 - k < blen && S.ok[k1] && (thru || !(S.occ[k1] & OCC_SHOP)) && !S.fore[k1]) k1++;
+          if (k1 > k) { bikeRows.push({ S, k0: k, k1, x, z, evf: f }); for (let q = k; q < k1; q++) S.occ[q] |= OCC_BIKE; }
+          k = Math.max(k1, k + 1);
+        } else k += blen;
+        stats.evBikeCells = (stats.evBikeCells || 0) + 1;
+        continue;
+      }
       const e = S.ev[k];
       let lv = e ? e[2] : defLevel(x, z);
       if (lv > 0 && openSpace(x, z)) lv = 0;
@@ -1428,13 +1478,13 @@ export function buildProps(ctx) {
       if (hash3(x, z, 81) >= pStart) { k++; continue; }
       const want = nMin + ((hash3(x, z, 82) * (nMax - nMin + 1)) | 0);
       let k1 = k;
-      while (k1 < S.n && k1 - k < want && S.ok[k1] && (thru || !(S.occ[k1] & OCC_SHOP)) && !S.fore[k1]) k1++;
+      while (k1 < S.n && k1 - k < want && S.ok[k1] && (thru || !(S.occ[k1] & OCC_SHOP)) && !S.fore[k1] && !(S.vb && S.vb[k1] >= 0)) k1++;
       if (k1 > k) { bikeRows.push({ S, k0: k, k1, x, z }); for (let q = k; q < k1; q++) S.occ[q] |= OCC_BIKE; }
       k = k1 + (lv === 3 && hash3(x, z, 79) < 0.65 ? 0 : 1);
     }
   }
   // Đ3-W5-C: VỈA RỘNG (≥ 3,4 m) mức 3 → HAI DẢI xe (ảnh 088/083/267: hàng xiên sát bó vỉa + hàng sát mặt tiền) — ước lượng ×2
-  const twoLanes = (S, R) => { const X = XS(S); if (X.sw < 3.4) return false; const e = S.ev[R.k0]; return !!(e && e[2] >= 3 && Math.hypot(e[0] - R.x, e[1] - R.z) < 60) && !(S.c === 'p'); };
+  const twoLanes = (S, R) => { const X = XS(S); if (R.evf !== undefined) return R.evf > 1.15 && S.c !== 'p' && X.sw >= 3.0; if (X.sw < 3.4) return false; const e = S.ev[R.k0]; return !!(e && e[2] >= 3 && Math.hypot(e[0] - R.x, e[1] - R.z) < 60) && !(S.c === 'p'); };
   for (const R of bikeRows) R.two = twoLanes(R.S, R);
   // đếm chiếc dự kiến (~ ô×CELL/0.72) → lấy mẫu đều theo hash hàng nếu vượt ngân sách
   let estBikes = bikeDisplay.length; for (const R of bikeRows) estBikes += (R.k1 - R.k0) * CELL / 0.72 * (R.two ? 1.6 : 1);
@@ -1473,12 +1523,14 @@ export function buildProps(ctx) {
   };
   for (const R of bikeRows) {
     const { S } = R;
-    if (hash3(R.x, R.z, 83) > keepRow) { for (let q = R.k0; q < R.k1; q++) S.occ[q] &= ~OCC_BIKE; continue; }
+    if (R.evf === undefined && hash3(R.x, R.z, 83) > keepRow) { for (let q = R.k0; q < R.k1; q++) S.occ[q] &= ~OCC_BIKE; continue; }
     // vỉa ≤ 2 m (phố r: 1,5 m nhánh này / 2,0 m sau WP1) → xe xiên 55-70° sát bó vỉa, không vuông góc chạm mặt tiền
     const X = XS(S), narrow = X.sw <= 2.0;
     // W4-B: dải SÁT BÓ VỈA (xe xiên 45-58°) khi dải đỗ giữa vỉa bị hàng hoá/sạp/chậu chiếm (phố chợ 492/124/446: ảnh thật xe
     // máy đỗ ngoài, hàng trong) — chỉ vỉa ≥ 2,2 m
-    const latC = X.curb + 0.82, curbOK = !narrow && X.sw >= 2.2;
+    // Đợt 6 W6-D: hàng BẰNG CHỨNG (ảnh thấy xe) — dải sát bó vỉa được thử từ vỉa ≥ 1,8 m (đo life_count: chỗ ảnh 8-15 xe/nửa khung,
+    // game chỉ ~3-6 vì sạp/ô/ghế quán do chính ảnh đó nâng mức chợ chiếm dải giữa → xe bị loại vì vật cản)
+    const latC = X.curb + 0.82, curbOK = R.evf !== undefined ? X.sw >= 1.8 && !narrow : !narrow && X.sw >= 2.2;
     const e0 = R.ev || S.ev[R.k0];
     const pCov = (e0 && (e0[9] & 1024) && Math.hypot(e0[0] - R.x, e0[1] - R.z) < 40) ? 0.16 : S.c === 'r' ? 0.03 : 0.012;
     const t1 = S.off + R.k1 * CELL - 0.35;
@@ -1623,6 +1675,10 @@ export function buildProps(ctx) {
     // W3-E: mức lấp tính TẠI TỪNG Ô ĐỖ theo pano gần nhất (≤ 60 m) — trước: 1 pano ở GIỮA đoạn polyline cho cả đoạn
     // (Quang Trung = 1 đoạn thẳng 858 m: pano giữa đoạn "không ô tô" → 0,04 suốt phố, pano_005 ảnh thật 2 xe sát camera)
     const fillAt = (x, z) => {
+      // Đợt 6 W6-D: view ảnh thật thấy chỗ đỗ → tỉ lệ lấp từ MẬT ĐỘ ô tô ρ của nửa khung: đi dọc phố lấp được = xe ~6 m (dài +
+      // khe 0,7–2,3), trượt = ~11 m ⇒ ρ = f/(6f + 11(1−f)) ⇒ f = 11ρ/(1 + 5ρ)
+      // (tra ở DẢI ĐỖ curb − 0,95, không ở tim đường: tim đường nằm ngay trục nhìn dọc phố → nửa khung trái/phải lật ngẫu nhiên)
+      if (HAS_VIEW_EV) { const la = XS(S).curb - 0.95, q = evDensity(x + S.nx * la, z + S.nz * la, EV_CAR); if (q >= 0) { const r = q * EV_CAR_K; return Math.min(0.95, 11 * r / (1 + 5 * r)); } }
       const e = evAt(x, z), lvl = e ? e[3] : (Math.hypot(x, z) < 900 ? 1 : 0);
       const f = S.c === 'r' ? (e ? [0.0, 0.4, 0.75][lvl] : [0.0, 0.15, 0.15][lvl]) : [e ? 0.04 : 0.2, 0.42, 0.78][lvl];
       return S.c === 'p' && !(e && e[3] >= 1) ? f * 0.7 : f;   // đại lộ: bớt 30% — trừ khi pano thấy ô tô đỗ
@@ -1641,7 +1697,9 @@ export function buildProps(ctx) {
       let mi = mu < 0.32 ? 0 : mu < 0.54 ? 1 : mu < 0.72 ? 2 : mu < 0.83 ? 5 : mu < 0.91 ? 3 : 4;
       // W3-E: dãy XE KHÁCH (pano ≤ 40 m "xe khách đỗ nối đuôi" — Bến Bính 441, bến Tam Bạc…) thay ô tô ở phố s/t/p
       const ex = evAt(x0, z0, 40);
-      if (!roll && ex && (ex[9] & 32) && hash3(x0, z0, 109) < 0.7) mi = 6;
+      // (W6-D: chỗ ảnh thật thấy dải đỗ — có số ô tô theo view — KHÔNG đổi thành xe khách: số đếm ảnh là ô tô con; pano_273_h180 cả
+      // dãy xe khách trắng nơi ảnh thật là sedan)
+      if (!roll && ex && (ex[9] & 32) && hash3(x0, z0, 109) < 0.7 && !(HAS_VIEW_EV && evDensity(x0 + S.nx * (XS(S).curb - 0.95), z0 + S.nz * (XS(S).curb - 0.95), EV_CAR) >= 0)) mi = 6;
       const len = mi === 6 ? 11.4 : CAR_LEN[mi];
       if (hc >= fillAt(x0, z0)) { s += len + 2 + hash3(x0, z0, 104) * 9; continue; }
       const sc = s + len / 2;
@@ -1677,7 +1735,10 @@ export function buildProps(ctx) {
         : (panoNear(x, z, rc) || panoNear(x + hx, z + hz, rp) || panoNear(x - hx, z - hz, rp)) ? 5 : 0;
       // nút giao: không đỗ trong 12 m tính từ LÒNG phố p/s cắt ngang (t/r 6,6 m); ngõ h/w (không vỉa) 4,5 m như cũ (pano 065/193/327:
       // ô tô đỗ chắn làn rẽ ở miệng giao lộ)
-      if (!why) for (const dd of [-len / 2 - 0.5, 0, len / 2 + 0.5]) { if (roadIdx.nearCross(x + S.ux * dd, z + S.uz * dd, S.ri, 12, 4.5)) { why = 6; break; } }
+      // Đợt 6 W6-D: ảnh thật thấy ô tô đỗ ở đây (mật độ view > 0) → nút giao chỉ cấm 7 m (ảnh: xe đỗ sát miệng giao lộ là thường;
+      // 12 m từng loại 1.341 ứng viên quanh 32 pano đọc ảnh — ô tô game chỉ ~0,5 số ảnh)
+      const xr = HAS_VIEW_EV && evDensity(x, z, EV_CAR) > 0 ? 7 : 12;
+      if (!why) for (const dd of [-len / 2 - 0.5, 0, len / 2 + 0.5]) { if (roadIdx.nearCross(x + S.ux * dd, z + S.uz * dd, S.ri, xr, 4.5)) { why = 6; break; } }
       if (!why && obst.hit(x, z, mi === 6 ? 1.2 : 0.9)) why = 7;
       // phản biện W3-E: cả THÂN xe (không chỉ tâm) — 25 xe đỗ từng trùm hàng chợ lấn lòng đường / cọc bạt / cán ô cách tâm
       // 1-2,5 m dọc thân (353, 518, 125). Vòng tròn trong obst (cột, gốc cây, cọc) + hình chữ nhật THẬT của hàng lấn lòng đường

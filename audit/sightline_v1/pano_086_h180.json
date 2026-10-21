@@ -1,0 +1,28 @@
+{
+ "id": "pano_086_h180",
+ "x": 767.8,
+ "z": -117.8,
+ "near": {
+  "d": 7.05,
+  "name": "fab#19770",
+  "kind": "fab",
+  "b": 19770,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 3.44,
+  "off": -20,
+  "el": 10,
+  "fpAt": 19770,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 10,
+ "confidence": 0.6,
+ "note": "Shopfront row with awnings and trees recedes obliquely ~10 m ahead; road borders right edge of centre band.",
+ "usd": 0.002343372
+}

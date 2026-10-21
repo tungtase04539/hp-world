@@ -1,0 +1,28 @@
+{
+ "id": "pano_118_h180",
+ "x": -991,
+ "z": 188.3,
+ "near": {
+  "d": 4.12,
+  "name": "fab#23782",
+  "kind": "fab",
+  "b": 23782,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.98,
+  "off": -18,
+  "el": -3,
+  "fpAt": 23782,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 3,
+ "confidence": 0.72,
+ "note": "Striped shopfront awning of a bolt shop fills the centre band a few metres away, gold shop to the right.",
+ "usd": 0.001245972
+}

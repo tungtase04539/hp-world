@@ -1,0 +1,28 @@
+{
+ "id": "pano_445_h180",
+ "x": -659.6,
+ "z": -127.4,
+ "near": {
+  "d": 6.07,
+  "name": "fab#3058",
+  "kind": "fab",
+  "b": 3058,
+  "flags": "SYNTH|PANO",
+  "y": 1.88,
+  "off": -10,
+  "el": -3,
+  "fpAt": 3058,
+  "fpAtFlags": "SYNTH|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "construction",
+ "realNearDistM": 12,
+ "confidence": 0.62,
+ "note": "Centre shows a dirt construction gap and container; rear building wall about 12 m ahead, not a facade at 6 m.",
+ "usd": 0.016548072
+}

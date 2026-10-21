@@ -1,0 +1,28 @@
+{
+ "id": "pano_194_h270",
+ "x": 712.2,
+ "z": -83.3,
+ "near": {
+  "d": 5.65,
+  "name": "w4_lkt_arcade",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.9,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 11,
+ "confidence": 0.45,
+ "note": "Centre band mostly tree foliage, parked cars and open sidewalk; nearby shophouse facade with gate sits further left/back.",
+ "usd": 0.0022329719999999997
+}

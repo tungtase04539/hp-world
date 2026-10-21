@@ -1,0 +1,28 @@
+{
+ "id": "pano_466_h045",
+ "x": 75,
+ "z": 272.4,
+ "near": {
+  "d": 5.32,
+  "name": "fab#24718",
+  "kind": "fab",
+  "b": 24718,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.92,
+  "off": -2,
+  "el": -3,
+  "fpAt": 24718,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.9,
+ "note": "Shop front with blue 'DN TN VANG PHUONG THAO' sign fills centre; gold-jewelry display entrance directly ahead ~5 m.",
+ "usd": 0.0009771720000000001
+}

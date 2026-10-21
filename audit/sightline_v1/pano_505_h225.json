@@ -1,0 +1,28 @@
+{
+ "id": "pano_505_h225",
+ "x": 448.6,
+ "z": -604.9,
+ "near": {
+  "d": 6.66,
+  "name": "fab#802",
+  "kind": "fab",
+  "b": 802,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.85,
+  "off": -20,
+  "el": -3,
+  "fpAt": 802,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.82,
+ "note": "Real shows nearby shophouse facade and cafe filling centre-left; road continues to the right.",
+ "usd": 0.0022029719999999997
+}

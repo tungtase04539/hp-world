@@ -1,0 +1,28 @@
+{
+ "id": "pano_396_h135",
+ "x": 13,
+ "z": -455.9,
+ "near": {
+  "d": 6.52,
+  "name": "w1_phapbao396",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.86,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.82,
+ "note": "Shop-house facade with red doors and signboard fills the centre band about 5 m away; road lies to the left.",
+ "usd": 0.001016172
+}

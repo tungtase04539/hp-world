@@ -1,0 +1,28 @@
+{
+ "id": "pano_539_h225",
+ "x": 206.6,
+ "z": -397.7,
+ "near": {
+  "d": 5.01,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.08,
+  "off": 20,
+  "el": 10,
+  "fpAt": 15207,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.86,
+ "note": "REAL centre band is dominated by closed shopfronts and roller shutters about 5 m away, with motorbikes parked in front.",
+ "usd": 0.001311972
+}

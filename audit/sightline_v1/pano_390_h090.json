@@ -1,0 +1,28 @@
+{
+ "id": "pano_390_h090",
+ "x": -49.3,
+ "z": -537.1,
+ "near": {
+  "d": 6.96,
+  "name": "tb_arcade_hvt",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.84,
+  "off": -14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.85,
+ "note": "Centre band shows café umbrellas and chairs in front of a building facade about 7 m away.",
+ "usd": 0.0032349719999999996
+}

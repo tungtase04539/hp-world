@@ -36,6 +36,7 @@ import * as THREE from 'three';
 import { TIER } from './device.js';
 import { PANO_VEG, PANO_VEG_STRIDE } from './treemap.js';
 import { PANO_CAM } from './panoclear.js';
+import { HAS_VIEW_EV, evTree, evHasSpecies } from './viewev.js';   // Đợt 6 W6-D: cây theo TỪNG VIEW ảnh thật (số cây/loài/tán mỗi nửa khung)
 import { ROAD_HW, treePitLine, SIDEWALK_TOP, roadHW } from './xsection.js';
 export { treePitLine };   // world.js dùng qua veg.treePitLine (khỏi thêm import xsection vào world.js — tránh xung đột gộp)
 import { LM_POLY, LM_CENTROID } from './landmark_polys.js';
@@ -744,6 +745,7 @@ function genKit(d, far, seed) {
 // 3) HÀNG ĐỢI TRỒNG + CHỌN LOÀI theo pano / vùng
 // =====================================================================================================
 const Q = [];                          // cây đã xếp hàng
+let _palmEv = 0;                       // W6-D: cau đổi thành cây bóng mát vì ảnh thật không thấy cau (QA)
 const _trunkGrid = new Map();          // ô 4 m → [x,z] (chống trồng chồng)
 const tkey = (x, z) => Math.floor(x / 4) * 100003 + Math.floor(z / 4);
 function addTrunk(x, z) { const k = tkey(x, z); let a = _trunkGrid.get(k); if (!a) _trunkGrid.set(k, (a = [])); a.push(x, z); }
@@ -975,6 +977,18 @@ function resolveSpecies(x, z, mode, ri = -1, park = false) {
   if (sp !== SP.CAU && hp < V.pollard) sp = cutSpecies(x, z, V.polLvl);
   else if (sp !== SP.CAU && hy < V.young) sp = SP.NON;
   return { sp, V };
+}
+// Đợt 6 W6-D: loài từ NHÓM cây ảnh thật (js/view_evidence.js TREE_SP) → loài kit. Cây tán xanh chung / tre / thông / khác → cây
+// bóng mát theo vùng+pano (xà cừ/bàng/sấu — không phượng/cau); gốc cắt cụt → LOP/CATCUT theo mức cắt pano (≥ 5); cây non chống cọc
+// → NON; cau/cọ chỉ khi ẢNH thấy cau đúng góc đó.
+// EV_TREE_K: hệ số bù số cây đặt được ÷ số ảnh đếm (đo bằng tools/qa/life_count.mjs trên 32 pano — xem KNOWLEDGE §10 W6-D)
+const EV_TREE_K = 1.4;
+const EV_SP = [-1, SP.SAU, SP.BANG, SP.PHUONG, SP.CAU, -2, SP.NON, -1, -1, -1, -1];
+function evSpecies(E, x, z, ri, V) {
+  const m = E.sp >= 0 ? EV_SP[E.sp] : -1;
+  if (m === -2) return cutSpecies(x, z, Math.max(5, V.polLvl));
+  if (m >= 0) return m;
+  return resolveSpecies(x, z, 'shade', ri).sp;
 }
 
 // =====================================================================================================
@@ -1287,6 +1301,31 @@ export function plantStreetTrees(ctx) {
           // W3-G: bằng chứng THEO ĐOẠN PHỐ (pano trên chính phố này ≤ 50 m), không theo pano gần nhất chim bay
           const V = vegAt(tx, tz, ri);
           const hj = hxz(tx, tz, 11);
+          // Đợt 6 W6-D: ẢNH THẬT ĐỌC THEO VIEW thấy điểm này (js/viewev.js) → mật độ cây của NỬA KHUNG chứa điểm (số cây near+mid ÷
+          // dải hố cây nhìn thấy), loài + cỡ tán của NHÓM cây ở đúng góc nhìn. Thay toàn bộ luật mật độ mô tả (dens/vòm/thưa 1 bên/
+          // khe 9%) — nhịp = 1/ρ ±30 % (không đều), sàn 4,6 m; ảnh không có cây (ρ < 0,012/m) → bỏ. Ứng viên trượt +1,6/+3,2 m khi
+          // vướng (nút giao/lối vào/camera) để số cây thực đặt bám số đếm. Chỗ chưa đọc ảnh: luật cũ bên dưới.
+          const E = HAS_VIEW_EV ? evTree(tx, tz, hxz(tx, tz, 131)) : null;
+          if (E) {
+            st.ev = (st.ev || 0) + 1;
+            if (E.rho < 0.012) { acc += 5 + hj * 4; rej('ev-none'); continue; }
+            const stepE = clamp(1 / (E.rho * EV_TREE_K), 4.6, 48) * (0.7 + 0.6 * hj);
+            if (nearHero(tx, tz)) { acc += stepE; rej('hero'); continue; }
+            let px0 = tx, pz0 = tz, okE = false;
+            for (const sh of [0, 1.6, 3.2]) {
+              if (sh && acc + sh >= L) break;
+              const qx = tx + ux * sh, qz = tz + uz * sh;
+              if (ok(qx, qz, ri, i, c)) { px0 = qx; pz0 = qz; okE = true; break; }
+            }
+            if (okE) {
+              const sp = evSpecies(E, px0, pz0, ri, V);
+              plant(SP_NAME[sp], px0, pz0, { pit: c === 'r' ? 0 : 1, wash: hxz(px0, pz0, 22) < V.wash ? 1 : 0, sz, ri, cs: E.cs >= 0 ? E.cs : undefined, exact: E.sp >= 0 ? 1 : 0, src: 3 });
+              ctx.addCollider && ctx.addCollider(px0, pz0, sp === SP.CAU ? 0.45 : 0.55);
+              st.planted++; st.evPlanted = (st.evPlanted || 0) + 1;
+            }
+            acc += stepE;
+            continue;
+          }
           // W3-G: nhịp KHÔNG ĐỀU (±25%, trước ±15%) + 9% hố trống (cây chết/bị chặt) — AUDIT3 TREEDENS "đều 10 m cả 2 bên" 276/313/317
           let step = base * (0.75 + hj * 0.5);
           // Đ3-W4-B: mật độ THĂNG GIÁNG theo khúc ~40 m (nhiễu giá trị trơn dọc phố: đoạn dày ×0,72 ↔ đoạn thưa ×1,28 — ảnh pano:
@@ -1727,6 +1766,9 @@ export function buildTrees(scene, ctx = {}) {
     // mọi luật bằng chứng đổi loài/cắt/vòm/nghiêng kè (palm→shade, non→shade, →TOPI, →cắt cụt/LOP, tun, tilt)
     const ex = !!o.exact;
     if (!ex && sp === SP.CAU && e.kind === 'cau' && !o.median && palmUnseen(x, z)) { sp = resolveSpecies(x, z, 'shade', ri, park).sp; ev.palm = 1; }
+    // Đợt 6 W6-D: CAU/CỌ CHỈ NƠI ẢNH THẤY — ≥ 2 view ảnh thật thấy chỗ này (tầm cây 4–60 m) mà không view nào có nhóm cau/cọ ở đúng
+    // góc/nửa khung/tầm (±6°) → cây bóng mát theo vùng (mọi nguồn: helper đích danh, cây vườn/công viên, dải phân cách)
+    if (!ex && sp === SP.CAU && HAS_VIEW_EV) { const h = evHasSpecies(x, z, 4); if (h.views >= 2 && !h.hit) { sp = resolveSpecies(x, z, 'shade', ri, park).sp; ev.palm = 1; _palmEv++; } }
     // W3-G: CÂY NON đích danh (helper cells) nơi pano gần nói hàng cây LỚN/RỢP mà không nhắc cây non (239/271/501 "cây cổ thụ")
     if (!ex && sp === SP.NON && e.kind === 'non' && V.near && V.young <= 0.03 && (V.tunnel || V.dens === 3)) { sp = resolveSpecies(x, z, 'shade', ri, park).sp; ev.young = 1; }
     // W3-G: ĐẢO GIAO THÔNG có cây cảnh cắt tỉa tròn (pano_304 nút HVT: "topiary và bonsai thế trên đảo & dải phân cách, hàng
@@ -1748,13 +1790,16 @@ export function buildTrees(scene, ctx = {}) {
     // W3-G: VÒM CÂY (o.tun từ plantStreetTrees / pano gần nói "rợp, che kín phố"): cây LỚN (u ≥ 0,45), tán ×1,35 vươn ra
     // lòng đường, mép tán thấp hơn 0,7 m, không tỉa trơ, kín tán (AUDIT3 TREEDENS 166/111/129/138/492: "tán 10-14 m giao nhau")
     const tun = !NOCUT && sp !== SP.CATCUT && sp !== SP.LOP && (o.tun || (V.tunnel && (e.kind === 'street' || e.kind === 'shade')));
-    const T = SPX[sp], u = tun ? 0.45 + 0.55 * hxz(x, z, 42) : o.big ? 0.8 + 0.2 * hxz(x, z, 42) : hxz(x, z, 42), s = u ** 1.25, szf = tun ? 1 : o.sz || 1;
+    // Đợt 6 W6-D: cỡ TÁN đọc từ ảnh thật (o.cs: 0 nhỏ < 3 m · 1 vừa 3–7 m · 2 lớn > 7 m) → khoảng u riêng (nhỏ 0–0,4 · vừa 0,3–0,75 ·
+    // lớn 0,65–1 + tán ×1,12)
+    const T = SPX[sp], u = tun ? 0.45 + 0.55 * hxz(x, z, 42) : o.big ? 0.8 + 0.2 * hxz(x, z, 42) : o.cs !== undefined ? [0, 0.3, 0.65][o.cs] + [0.4, 0.45, 0.35][o.cs] * hxz(x, z, 42) : hxz(x, z, 42), s = u ** 1.25, szf = tun ? 1 : o.sz || 1;
     let H = lerp(T[0], T[1], s) * szf;
     let B = Math.max(lerp(T[2], T[3], clamp(0.55 * s + 0.45 * hxz(x, z, 48), 0, 1)) * (0.92 + 0.08 * szf), T[2] * 0.95);
     let Rr = lerp(T[4], T[5], clamp(0.65 * s + 0.35 * hxz(x, z, 49), 0, 1)) * (0.75 + 0.25 * szf);
     if (o.h) H = clamp(lerp(H, o.h, 0.5), T[0] * 0.8, T[1] * 1.12);
     if (o.r) Rr = clamp(lerp(Rr, o.r, 0.5), T[4] * 0.8, T[5] * 1.1);
     if (tun) { Rr = Math.min(Rr * 1.35, T[5] * 1.3); B = Math.max(T[2] * 0.8, B - 0.7); }
+    if (o.cs === 2 && !tun) { Rr = Math.min(Rr * 1.12, T[5] * 1.15); B = Math.max(T[2] * 0.85, B - 0.4); }
     // cây HERO đích danh (o.big): đúng cao/tán đo trên ảnh, tán RŨ THẤP (đa/me cổ thụ: mép tán ~4 m — phiên 3: trộn 50% với cỡ
     // ngẫu nhiên + mép 5,2 m ⇒ tán đa 400 bắt đầu ~7,5 m, kéo dài lên 20 m → ra ngoài khung pano, chỉ thấy thân)
     if (o.big) { if (o.h) H = o.h; if (o.r) Rr = o.r; B = T[2]; }
@@ -2230,7 +2275,7 @@ export function buildTrees(scene, ctx = {}) {
   };
   const bySp = {}; for (const r of recs) bySp[SP_NAME[r.sp]] = (bySp[SP_NAME[r.sp]] || 0) + 1;
   const info = {
-    trees: N, fix, fit, heroSpots: _heroDbg, cut: recs.reduce((a, r) => a + r.cut, 0), bySpecies: bySp,
+    trees: N, fix, fit, heroSpots: _heroDbg, palmEv: _palmEv, cut: recs.reduce((a, r) => a + r.cut, 0), bySpecies: bySp,
     // W3-G: số cây theo luật bằng chứng — vòm (tun), kè hồ nghiêng (tilt) / thân mảnh (slim), hero đích danh (big)
     ev: { tun: recs.reduce((a, r) => a + r.tun, 0), tilt: recs.reduce((a, r) => a + (!r.wallTilt && (r.tiltX || r.tiltZ) ? 1 : 0), 0), wallTilt: recs.reduce((a, r) => a + (r.wallTilt ? 1 : 0), 0), amp: +(recs.reduce((a, r) => a + (r.amp || 0), 0) / Math.max(1, recs.length)).toFixed(3), slim: recs.reduce((a, r) => a + r.slim, 0), big: recs.reduce((a, r) => a + r.big, 0) }, heroes: heroList.map((l) => l.length), pits: pitIdx.length,
     kitTris: nearKits.map((k, i) => k && [SP_NAME[KIT_DEFS[i].sp] + i, k.tris]).filter(Boolean),
@@ -2272,6 +2317,8 @@ export function buildTrees(scene, ctx = {}) {
     if (lastDayT > 0.85 && t < 0.15) { doy = doy % 365 + 1; if (seasonOverride == null) applySeason(); }
     lastDayT = t;
   };
+  // hook QA chỉ khi trình duyệt tự động (navigator.webdriver) hoặc ?qa=1 — không phát hành cho người chơi thật (phản biện Đợt 6)
+  if (typeof window !== 'undefined' && (() => { try { return navigator.webdriver === true || /[?&]qa=1/.test(location.search); } catch (e) { return false; } })()) window.__hpTreeRecs = () => recs.map((r) => [+r.x.toFixed(1), +r.z.toFixed(1), r.sp, r.src || 0]);   // QA W6-D (tools/qa/life_count.mjs)
   _built = { setHeroModel, onHeroSeason, bloomNear, stats, setSeason, setDate, getDate, uniforms: U, recs };
   // lưới gốc dựng lại theo vị trí CUỐI (sau dời/bỏ) → hệ chạy sau buildTrees (đạo cụ WP7…) vẫn tra được trunkNear
   Q.length = 0; _trunkGrid.clear(); for (const r of recs) addTrunk(r.x, r.z);

@@ -1,0 +1,28 @@
+{
+ "id": "pano_069_h045",
+ "x": -345.6,
+ "z": -808.8,
+ "near": {
+  "d": 6.01,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.26,
+  "off": 14,
+  "el": 10,
+  "fpAt": 11288,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Real centre band is the shop-house facade with shuttered frontage and large banner sign ~6 m away.",
+ "usd": 0.000959172
+}

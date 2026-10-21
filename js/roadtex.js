@@ -2,7 +2,7 @@
 // vạch kẻ cho TOÀN BỘ mạng đường (roadnet.js): nhựa, bê tông ngõ, 4 kiểu vỉa hè (theo SIDEWALK_BY_ROAD), bó vỉa, nắp
 // cống/song chắn rác, lớp "macro" (vết nứt, vá, dầu). Tất cả 1 draw call / ô / loại mesh.
 //
-// HỢP ĐỒNG ĐỈNH (roadnet.js): position, normal, uv, aSurf=(lớp, mã vạch kẻ MK|seed<<13, hw, d cách bó vỉa), aZeb=(u đầu, u cuối)
+// HỢP ĐỒNG ĐỈNH (roadnet.js): position, normal, uv, aSurf=(lớp, mã vạch kẻ MK|seed<<13|MỜ<<21, hw, d cách bó vỉa), aZeb=(u đầu, u cuối)
 // - Lớp 0 nhựa: màu lấy theo TOẠ ĐỘ THẾ GIỚI (dải ↔ đa giác nút giao liền mạch), vạch kẻ theo (u dọc, v ngang) của dải.
 // - Vỉa hè: (u, d) của dải hoặc thế giới (cờ WUV) → ô gạch chạy dọc bó vỉa; d < 0,24 m = viên bó vỉa.
 // - Vì sao Phong chứ không Lambert: freezeStatic (world.js) chỉ GỘP MeshLambertMaterial — gộp lượt 1 xoá uv + đổi material
@@ -269,7 +269,8 @@ const MAIN = /* glsl */`
     int Ly = vCode.x;
     int P = vCode.y;
     int MKb = P & 8191;
-    float seed = float(P >> 13);
+    float seed = float((P >> 13) & 255);
+    bool faded = ((P >> 21) & 1) != 0;   // Đợt 6 W6-B: tim đường MỜ theo ảnh thật (roadnet MK.FADED, bit 21 — trên seed 13..20)
     float hw = vSurf.x, dcurb = vSurf.y;
     vec2 wxz = vWP.xz;
     vec2 gW = vec2(length(vec2(dFdx(wxz.x), dFdy(wxz.x))), length(vec2(dFdx(wxz.y), dFdy(wxz.y))));
@@ -345,13 +346,13 @@ const MAIN = /* glsl */`
         bool z0 = (MKb & 2048) != 0, z1 = (MKb & 4096) != 0;
         float lim0 = z0 ? 5.6 : 1.2, lim1 = z1 ? 5.6 : 1.2;
         float lineOn = step(lim0, ds) * step(lim1, de);
-        float paintW = 0.0, paintY = 0.0;
+        float paintW = 0.0, paintY = 0.0, paintC = 0.0;   // paintC = riêng TIM TRẮNG đứt (để 'mờ' chỉ làm phai tim, không phai mép/làn/dừng)
         if ((MKb & 2) != 0) paintY = max(paintY, max(rnLine(v, -0.11, 0.12, aaV), rnLine(v, 0.11, 0.12, aaV)));
         if ((MKb & 1) != 0) paintY = max(paintY, rnLine(v, 0.0, 0.15, aaV) * rnDash(u, 8.0, 3.0, aaU));
-        if ((MKb & 16) != 0) paintW = max(paintW, rnLine(v, 0.0, 0.13, aaV) * rnDash(u, 9.0, 3.0, aaU));
+        if ((MKb & 16) != 0) paintC = rnLine(v, 0.0, 0.13, aaV) * rnDash(u, 9.0, 3.0, aaU);
         if ((MKb & 8) != 0) paintW = max(paintW, max(rnLine(v, -lane, 0.12, aaV), rnLine(v, lane, 0.12, aaV)) * rnDash(u + 2.0, 9.0, 3.0, aaU));
         if ((MKb & 4) != 0) paintW = max(paintW, max(rnLine(v, -(hw - 0.5), 0.15, aaV), rnLine(v, hw - 0.5, 0.15, aaV)));
-        paintW *= lineOn; paintY *= lineOn;
+        paintW *= lineOn; paintY *= lineOn; paintC *= lineOn;
         // zebra 3 m (sọc 0,5 m song song tim) + vạch dừng 0,4 m nửa phải làn tới
         float zb = 0.0;
         if (z0 && ds > 0.8 && ds < 3.8) zb = 1.0;
@@ -366,8 +367,15 @@ const MAIN = /* glsl */`
         float wear = smoothstep(0.08, 0.55, textureGrad(tRoad, vec3(wxz * 0.9, 0.0), dWx * 0.9, dWy * 0.9).a * 0.6 + mac.a * 0.6);
 #endif
         float pw = paintW * (0.55 + 0.45 * wear), py = paintY * (0.5 + 0.5 * wear);
+        // sơn MỜ (ảnh thật: tim vàng phai màu kem/đất, loang — pano_004/154/257/381; model đọc ảnh nói 'mờ' ở ~80 % tim nên tác
+        // động giữ NHẸ): tim vàng còn ~70 % + ngả kem, tim trắng ~75 %; zebra/vạch dừng/mép không đổi
+        vec3 yCol = vec3(0.78, 0.48, 0.035);
+        // tim TRẮNG mờ ×0,75 riêng (phản biện Đợt 6 panel D2: bản cũ nhân cả mặt nạ trắng gộp ⇒ mép/làn/vạch dừng cũng phai)
+        float pc = paintC * (0.55 + 0.45 * wear);
+        if (faded) { py *= 0.7; yCol = vec3(0.74, 0.56, 0.22); if (zb == 0.0) pc *= 0.75; }
+        pw = max(pw, pc);
         col = mix(col, vec3(0.80, 0.80, 0.77), pw);
-        col = mix(col, vec3(0.78, 0.48, 0.035), py);
+        col = mix(col, yCol, py);
         rnSpec = mix(rnSpec, 0.6, max(pw, py));
       }
     } else if (Ly == 1) {

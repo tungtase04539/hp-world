@@ -1,0 +1,28 @@
+{
+ "id": "pano_336_h090",
+ "x": -400.7,
+ "z": -688.1,
+ "near": {
+  "d": 4.02,
+  "name": "fab#577",
+  "kind": "fab",
+  "b": 577,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.99,
+  "off": -20,
+  "el": -3,
+  "fpAt": 577,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.95,
+ "note": "Shop-house facade and open doorway fill the centre band at close range.",
+ "usd": 0.0014745720000000002
+}

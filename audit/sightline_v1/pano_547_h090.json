@@ -1,0 +1,28 @@
+{
+ "id": "pano_547_h090",
+ "x": -595.6,
+ "z": -216.2,
+ "near": {
+  "d": 6.47,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.86,
+  "off": 6,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.9,
+ "note": "A solid concrete boundary wall fills the centre band, with plants and utility poles in front.",
+ "usd": 0.0011814719999999998
+}

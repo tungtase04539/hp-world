@@ -1,0 +1,28 @@
+{
+ "id": "pano_485_h000",
+ "x": 1.1,
+ "z": 285.2,
+ "near": {
+  "d": 4.24,
+  "name": "fab#5007",
+  "kind": "fab",
+  "b": 5007,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.98,
+  "off": -20,
+  "el": -3,
+  "fpAt": 5007,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.9,
+ "note": "Real shows a shopfront with awning and goods filling the centre band at close range, with street to the right.",
+ "usd": 0.0015864719999999998
+}

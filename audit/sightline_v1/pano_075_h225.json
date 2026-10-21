@@ -1,0 +1,28 @@
+{
+ "id": "pano_075_h225",
+ "x": -426.5,
+ "z": -490,
+ "near": {
+  "d": 1.72,
+  "name": "bridge_group_deck2",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.11,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.9,
+ "note": "Real centre band shows an open multi-lane road continuing to distant buildings; no near bridge or wall.",
+ "usd": 0.0014565720000000002
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_104_h135",
+ "x": -364.6,
+ "z": -296.3,
+ "near": {
+  "d": 7.5,
+  "name": "v1_neu_showroom",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.81,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.8,
+ "note": "Real centre band shows shophouse facades and doorway across a narrow sidewalk, roughly 5-7 m away.",
+ "usd": 0.002284572
+}

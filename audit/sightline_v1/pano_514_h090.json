@@ -1,0 +1,28 @@
+{
+ "id": "pano_514_h090",
+ "x": 474.1,
+ "z": -669.1,
+ "near": {
+  "d": 6.6,
+  "name": "fab#636",
+  "kind": "fab",
+  "b": 636,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.85,
+  "off": -2,
+  "el": -3,
+  "fpAt": 636,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.9,
+ "note": "Real centre band is filled by a blue two-storey house facade with lattice doors at roughly 7 m; no open lane.",
+ "usd": 0.001433772
+}

@@ -44,6 +44,7 @@ export const MK = {
   BACK: 1024,    // mặt đứng mép LƯNG vỉa hè (tối hơn)
   ZEB0: 2048,    // zebra ở đầu dải (u − aZeb.x ∈ [0,8; 3,8])
   ZEB1: 4096,    // zebra ở cuối dải
+  FADED: 1 << 21, // Đợt 6 W6-B: tim đường MỜ (nhãn ảnh 256) — trên seed (bit 13..20); shader roadtex.js giải mã (P >> 21) & 1
   PAINT: 2048,   // (vỉa hè/mặt đứng) bó vỉa sơn sọc ĐỎ-TRẮNG — trên cầu (pano_074 cầu qua sông Tam Bạc)
   // bit 13+: seed của đoạn chạy (nắp cống/vá đường không lặp giữa các phố)
 };
@@ -183,6 +184,7 @@ export function buildRoadNet(ROADS_DT, deps) {
   const MEDIANS = deps.MEDIANS || [], MARKS = deps.MARKS || [];
   // W3-D: bằng chứng vạch kẻ — nhãn nhìn ảnh pano (tim Y/D/W/N), node OSM đèn tín hiệu / vạch qua đường (js/roadmarks.js)
   const LABELS = deps.LABELS || [], OSM_SIG = deps.OSM_SIGNALS || [], OSM_X = deps.OSM_CROSSINGS || [], PAVE = deps.PAVE || [];
+  const LAB_R = 250;   // Đợt 6 W6-B: tầm lan nhãn ảnh dọc way (m) — xem emitRun
   const PARKS = deps.PARKS || [];   // đa giác công viên/vườn hoa (mapdata PARKS): ô vỉa hè giáp vườn lấy lớp "phía công viên" (PAVE[3])
   const gh = (x, z) => Math.max(ghN(x, z), LAND_H);
   const stats = { tsnap: 0, tsnapIns: 0, xcross: 0, nodes: 0, junctions: 0, miters: 0, driveways: 0, deadEnds: 0, signals: 0, zebraArms: 0, runs: 0, waterGaps: 0, chordCorners: 0,
@@ -667,7 +669,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       const d = Math.hypot(px - ax - dx * tt, pz - az - dz * tt), gap = d - wHW(w0) - wHW(o);
       if (d > 20 || gap <= -0.5 || gap >= 8) return;
       got.add(wj);
-      const F = [L[0], L[1], L[2]]; F.far = true;
+      const F = [L[0], L[1], L[2], L[3]]; F.far = true;
       (o.labels ||= []).push(F);
       stats.labFar = (stats.labFar || 0) + 1;
     });
@@ -795,14 +797,21 @@ export function buildRoadNet(ROADS_DT, deps) {
     for (const Pv of parkEv[k]) { const d = (Pv[0] - mx) ** 2 + (Pv[1] - mz) ** 2; if (d < bd) { bd = d; best = Pv[3]; } }
     return best;
   };
-  const armSwLayer = (a, probe) => {
-    const w = ways[a.wi];
-    if (probe) {
-      const pl = parkLayer(probe[0], probe[1], probe[2], probe[3]);
-      if (pl != null) { stats.pavePark = (stats.pavePark || 0) + 1; return pl > 0 ? pl : SW_LAYER[a.swType] ?? RL.GACH_XAM; }
+  // LỚP GÓC vỉa hè nút giao giữa nhánh a và b (sửa 21/10/2026): bản cũ luôn lấy nhánh a (armSwLayer(a): bằng chứng 8 m dọc a / mặc định a) ⇒ góc giữa phố có bằng
+  // chứng ca-rô (ven hồ Tam Bạc) và phố nhánh mặc định gạch xám ra XÁM/đỏ (97 + 9 tam giác trong 30 m quanh hồ — lệch màu ở góc
+  // bo). Nay: phía công viên như cũ; rồi bằng chứng pano (≤ 120 m) GẦN GÓC NHẤT của 2 nhánh; không nhánh nào có → mặc định của
+  // nhánh HẠNG cao hơn (bằng hạng: a như cũ).
+  const cornerSwLayer = (a, b, probe) => {
+    const pl = parkLayer(probe[0], probe[1], probe[2], probe[3]);
+    if (pl != null) { stats.pavePark = (stats.pavePark || 0) + 1; return pl > 0 ? pl : SW_LAYER[a.swType] ?? RL.GACH_XAM; }
+    let best = null, bd = 120 * 120;
+    for (const arm of [a, b]) {
+      const w = ways[arm.wi]; if (!w || !w.pave) continue;
+      for (const Pv of w.pave) { const d = (Pv[0] - probe[0]) ** 2 + (Pv[1] - probe[1]) ** 2; if (d < bd) { bd = d; best = Pv[2]; } }
     }
-    if (w && w.pave) { const v = paveAt(w, a.O[0] + a.d[0] * 8, a.O[1] + a.d[1] * 8); if (v != null) return v; }
-    return SW_LAYER[a.swType] ?? RL.GACH_XAM;
+    if (best != null) { stats.cornerEv = (stats.cornerEv || 0) + 1; return best; }
+    const m = RANK[b.c] > RANK[a.c] ? b : a;
+    return SW_LAYER[m.swType] ?? RL.GACH_XAM;
   };
 
   stats.tNodes = Math.round(_now() - t0);
@@ -1170,19 +1179,54 @@ export function buildRoadNet(ROADS_DT, deps) {
     if (street) {
       const wid = deps.widthOf ? deps.widthOf(w.ri, w.c) : (ROADS_DT[w.ri] && ROADS_DT[w.ri].w) || 2 * hw;
       const dual = w.c !== 'p' && dualRun(w, P, cum);
-      if (w.c === 'p') pat = MK.CDBL | MK.EDGE | MK.LANES | MK.GUTTER;
+      const gut = w.c === 'p' || w.c === 's' ? MK.GUTTER : 0;
+      // Đợt 6 W6-B: tim mặc định theo THỐNG KÊ ĐỌC ẢNH toàn thành phố (ROAD_MARK_DEFAULT, khoá cấp + lòng ≥ 8 m: mã tim phổ biến
+      // nhất trên 549 pano) thay cho luật cứng. Kết quả đọc 21/10: p≥8 vàng đôi 69 %, s≥8 vàng đứt 56 % (không 20 %), t≥8 vàng đứt
+      // 72 %, r≥8 vàng đứt 50 % (n 12), s/t < 8 m + r + h phần lớn KHÔNG vạch ⇒ gần trùng luật cũ (G11 "t nên không vạch" KHÔNG
+      // đúng với ảnh); cái thiếu là ĐỘ PHỦ nhãn (nay mọi pano + lan 250 m). Lớp ít mẫu (null) → luật cũ.
+      const DF = deps.MARK_DEFAULT && deps.MARK_DEFAULT[w.c + (wid >= 8 ? 1 : 0)];
+      if (DF) {
+        const c = DF.c;
+        // mép: theo cấp như cũ (p, s lòng ≥ 8 m) — model đọc ảnh SÓT vạch mép nên tỉ lệ DF.edge không dùng (gen_roadmarks)
+        pat = (c & 2 ? MK.CDBL : c & 1 ? MK.CDY : c & 4 ? MK.CDW : 0) | (w.c === 'p' || (w.c === 's' && wid >= 8) ? MK.EDGE : 0) | gut;
+        if (dual && (pat & MK.CDY)) pat = (pat & ~MK.CDY) | MK.CDW;   // 1 dải của đường đôi: tim trắng đứt (như mặc định cũ)
+        if (w.c === 'p' && (pat & MK.CDBL)) pat |= MK.LANES;
+        stats.marks.dfData = (stats.marks.dfData || 0) + 1;
+      } else if (w.c === 'p') pat = MK.CDBL | MK.EDGE | MK.LANES | MK.GUTTER;
       else if (w.c === 's') pat = wid >= 8 ? ((dual ? MK.CDW : MK.CDY) | MK.EDGE | MK.GUTTER) : MK.GUTTER;
       else if (w.c === 't') pat = wid >= 8 ? (dual ? MK.CDW : MK.CDY) : 0;
       if (dual) stats.marks.dual++;
-      // nhãn ảnh gần nhất trên way này (khoảng cách tới đa tuyến đoạn chạy ≤ 150 m; nhãn lan từ dải đối diện +40 m)
-      let lab = 0, lbd = 150;
-      if (w.labels) for (const Lb of w.labels) { const d = distToPolyline([Lb[0], Lb[1]], P) + (Lb.far ? 40 : 0); if (d < lbd) { lbd = d; lab = Lb[2]; } }
+      // nhãn ảnh gần nhất trên way này (khoảng cách tới đa tuyến đoạn chạy ≤ LAB_R; nhãn lan từ dải đối diện +40 m). Đợt 6 W6-B:
+      // nhãn ở MỌI pano (đọc ảnh) → tầm 150 → 250 m: đoạn giữa 2 pano cùng way (cách ≤ 500 m) lấy nhãn pano gần hơn thay vì mặc định
+      // Nhiều pano nằm TRÊN cùng một đoạn chạy (d ≈ 0–2 m) → chọn nhãn gần nhất là ngẫu nhiên (Lạch Tray 408–413: 1 pano đọc
+      // sai 'vàng liền' từng kẻ vàng đôi cả đoạn) ⇒ BỎ PHIẾU giữa các nhãn trong (gần nhất + 20 m): tim theo đa số (nhãn người ×2,
+      // nhãn lan từ dải đối diện ×0,5; hoà → nhãn gần nhất), mép (64) / mờ (256) theo đa số trọng số.
+      let lab = 0, lbd = LAB_R;
+      if (w.labels) {
+        const C = [];
+        for (const Lb of w.labels) { const d = distToPolyline([Lb[0], Lb[1]], P) + (Lb.far ? 40 : 0); if (d < LAB_R) C.push([d, Lb]); if (d < lbd) { lbd = d; lab = Lb[2]; } }
+        if (C.length > 1) {
+          const vt = new Map(); let wsum = 0, we = 0, wf = 0;
+          for (const [d, Lb] of C) {
+            if (d > lbd + 20) continue;
+            const wt = (Lb[3] ? 2 : 1) * (Lb.far ? 0.5 : 1), c = Lb[2] & 39;
+            vt.set(c, (vt.get(c) || 0) + wt); wsum += wt; if (Lb[2] & 64) we += wt; if (Lb[2] & 256) wf += wt;
+          }
+          let bc = lab & 39, bv = vt.get(bc) || 0;
+          for (const [c, v] of vt) if (v > bv) { bv = v; bc = c; }
+          lab = bc | (we * 2 >= wsum ? 64 : 0) | (wf * 2 >= wsum ? 256 : 0);
+          if (vt.size > 1) stats.marks.vote = (stats.marks.vote || 0) + 1;
+        }
+      }
       if (lab) {
-        const edge = w.c === 'p' || w.c === 's' ? MK.EDGE | MK.GUTTER : 0;
-        if (lab & 32) pat = w.c === 'p' ? MK.EDGE | MK.GUTTER : w.c === 's' ? MK.GUTTER : 0;
+        // vạch mép: nhãn ảnh 64 = THẤY mép (cả phố t/r); không bit → như trước (p/s có mép; tim 'không vạch' thì chỉ p)
+        const eb = lab & 64 ? MK.EDGE : (w.c === 'p' || w.c === 's' ? MK.EDGE : 0);
+        const edge = eb | gut;
+        if (lab & 32) pat = (lab & 64 || w.c === 'p' ? MK.EDGE : 0) | gut;
         else if (lab & 2) pat = MK.CDBL | edge | (w.c === 'p' ? MK.LANES : 0);
         else if (lab & 1) pat = MK.CDY | edge;
         else if (lab & 4) pat = MK.CDW | edge;
+        if ((lab & 256) && !(lab & 32)) { pat |= MK.FADED; stats.marks.faded = (stats.marks.faded || 0) + 1; }
         stats.marks.lab++;
       } else {
         let ev = 0, bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
@@ -1198,7 +1242,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       }
       // Đ3-W5-D: lòng < 6 m (ngõ Tam Bạc bắc 5,5 m — ghi đè pano street_fit) không có vạch tim/làn: nhãn ảnh lan ≤ 150 m từ
       // đầu nút rộng (221) từng kẻ tim vàng giữa ngõ (ảnh 520/336: mặt ngõ trơn)
-      if (wid < 6) pat &= ~(MK.CDY | MK.CDBL | MK.CDW | MK.LANES);
+      if (wid < 6) pat &= ~(MK.CDY | MK.CDBL | MK.CDW | MK.LANES | MK.FADED);
       if (!(pat & (MK.CDY | MK.CDBL | MK.CDW))) stats.marks.none++;
     }
     // mặt nhựa nâng theo cấp (+4 mm/cấp): 2 dải chồng nhau (đường đôi/nhánh song song) → dải cấp cao thắng, không z-fight
@@ -1391,7 +1435,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       if (!back || back.length < 1 || curb.length < 2) continue;
       // mép ngoài góc (giữa polyline lưng) đẩy ra xa tâm nút → kiểm phía công viên
       const bm = back[back.length >> 1], bdx = bm[0] - J.x, bdz = bm[1] - J.z, bdl = Math.hypot(bdx, bdz) || 1;
-      const swL = armSwLayer(a, [bm[0], bm[1], bdx / bdl, bdz / bdl]);
+      const swL = cornerSwLayer(a, b, [bm[0], bm[1], bdx / bdl, bdz / bdl]);
       const V = [];
       for (const p of curb) V.push([p[0], ys, p[1], p[0], p[1], 0]);
       for (const p of back) V.push([p[0], ys, p[1], p[0], p[1], Math.min(4, distToPolyline(p, curb))]);

@@ -1,0 +1,28 @@
+{
+ "id": "pano_114_h180",
+ "x": -1042.9,
+ "z": -82.1,
+ "near": {
+  "d": 6.05,
+  "name": "fab#20180",
+  "kind": "fab",
+  "b": 20180,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -16,
+  "el": -3,
+  "fpAt": 20180,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.88,
+ "note": "Large blank grey building wall fills centre band; parked car and rubble in front, wall roughly 6-8 m away.",
+ "usd": 0.001100172
+}

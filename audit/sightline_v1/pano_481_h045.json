@@ -1,0 +1,28 @@
+{
+ "id": "pano_481_h045",
+ "x": 26.2,
+ "z": 879.6,
+ "near": {
+  "d": 6.55,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.35,
+  "off": 20,
+  "el": 10,
+  "fpAt": 7617,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.82,
+ "note": "Café Sơn Hà canvas awning/shop front fills centre band a few metres ahead; sidewalk and street left.",
+ "usd": 0.005598371999999999
+}

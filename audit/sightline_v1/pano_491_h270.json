@@ -1,0 +1,28 @@
+{
+ "id": "pano_491_h270",
+ "x": -725.8,
+ "z": 66.9,
+ "near": {
+  "d": 6.08,
+  "name": "fab#3963",
+  "kind": "fab",
+  "b": 3963,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.88,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3963,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.86,
+ "note": "Centre band shows the street continuing straight into the distance, lined by buildings and stalls; no near facade blocks the view.",
+ "usd": 0.0012864719999999997
+}

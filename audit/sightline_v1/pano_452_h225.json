@@ -1,0 +1,28 @@
+{
+ "id": "pano_452_h225",
+ "x": -546.8,
+ "z": 487,
+ "near": {
+  "d": 7.05,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.44,
+  "off": 6,
+  "el": 10,
+  "fpAt": 5788,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.9,
+ "note": "Shop facades and signs (MOT DEP) fill the centre band at about 7 m.",
+ "usd": 0.000955572
+}

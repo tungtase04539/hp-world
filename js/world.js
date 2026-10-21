@@ -59,12 +59,13 @@ import { buildProps, layRoadSurfaceY } from './props.js';                 // Đ�
 import { furnitureLine } from './xsection.js';
 // Mạng đường thật (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa + vạch kẻ trong shader
 import { buildRoadNet } from './roadnet.js';
+import { buildLakeRibbon, walkPolyline } from './paving.js';   // 21/10/2026: dải lát liền kè hồ / dải dạo sông (1 màu ca-rô, góc bo quạt)
 import { hedgeGeometry, hedgeMaterial } from './hedges.js';   // Đợt 3 W3-D: bụi cắt tỉa lổn nhổn (vườn hoa, dải phân cách)
 // Đợt 3 W3-D: màu THẢM CỎ cell (đảo giao thông, vườn parterre, sân UBND, công viên ĐBP, nút Lạc Long) = xanh ô liu XỈN
 // như ảnh pano 10/2024 (cỏ nắng ~(100-125,115-135,60-80)); bản cũ 0x6f9a4f/0x5a8f43/0x5d8c45/#4e7a3a = "neon lawn" AUDIT3 PARK.
 const LAWN_OLIVE = 0x6a7b48;
 import { makeRoadMaterial } from './roadtex.js';
-import { ROAD_MARK_EVIDENCE, ROAD_MARK_LABELS, OSM_SIGNALS, OSM_CROSSINGS, ROAD_PAVE_EVIDENCE } from './roadmarks.js';
+import { ROAD_MARK_EVIDENCE, ROAD_MARK_LABELS, ROAD_MARK_DEFAULT, OSM_SIGNALS, OSM_CROSSINGS, ROAD_PAVE_EVIDENCE } from './roadmarks.js';
 import { ROAD_W as XS_ROAD_W, roadHW as XS_HW, facadeLine as XS_FL, sidewalkW as XS_SW, SIDEWALK_W } from './xsection.js';   // W3-A: XS_HW(way) = nửa lòng RIÊNG từng phố
 import { CB_WALLS, cbFitFence } from './anchorwalls.js';   // W3-A r2: tường mỏ neo Hải quân dùng chung với process_buildings
 
@@ -299,7 +300,7 @@ function sidewalkMaterial(type) {
       for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
         const rr = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453, rv = rr - Math.floor(rr);
         const red = ((x + y) & 1) === 0 ? rv > 0.04 : rv < 0.04;
-        const hv = Math.sin(x * 7.13 + y * 3.71 + 1.3) * 9187.31, l = (hv - Math.floor(hv) - 0.5) * 18, c = red ? [184, 138, 122] : [166, 163, 157];   // tông viên TẤT ĐỊNH
+        const hv = Math.sin(x * 7.13 + y * 3.71 + 1.3) * 9187.31, l = (hv - Math.floor(hv) - 0.5) * 18, c = red ? [176, 140, 130] : [170, 167, 161];   // tông viên TẤT ĐỊNH = roadtex lớp 3 CARO (W3-D g; bản (184,138,122) lệch tông hè phố)
         g.fillStyle = `rgb(${(c[0] + l) | 0},${(c[1] + l) | 0},${(c[2] + l) | 0})`;
         g.fillRect(x * bw, y * bh, bw, bh);
       }
@@ -1065,6 +1066,7 @@ export async function buildWorld(scene, prog = () => {}) {
       skipWay: (ri) => ELEVATED_RI.has(ri) && !DECK_RI.has(ri), deckGapAt,
       swTypeOf: (ri) => SIDEWALK_BY_ROAD[ri] || SIDEWALK_DEFAULT, MARKS: ROAD_MARK_EVIDENCE,
       LABELS: ROAD_MARK_LABELS, OSM_SIGNALS, OSM_CROSSINGS, PAVE: ROAD_PAVE_EVIDENCE,   // W3-D: vạch/zebra/đèn/vật liệu vỉa hè theo BẰNG CHỨNG
+      MARK_DEFAULT: ROAD_MARK_DEFAULT,   // Đợt 6 W6-B: vạch mặc định theo thống kê đọc ảnh toàn thành phố (cấp + lòng ≥ 8 m)
       PARKS,   // W3-D: ô vỉa hè giáp vườn hoa lấy lớp 'phía công viên' (không lấy chữ phía nhà)
     });
     const rmat = makeRoadMaterial(THREE, { size: LITE ? 256 : 512, anisotropy: LITE ? 4 : 8, lite: LITE });
@@ -1102,6 +1104,7 @@ export async function buildWorld(scene, prog = () => {}) {
     hw: (x) => XS_HW(x), sw: (x) => XS_SW(x), keClear: (x) => Math.max(7, XS_HW(x) + XS_SW(x) + 2.5),
     roadSurfaceAt: world.roadNet && world.roadNet.surfaceAt, lampGlow: sharedMats.lampGlow, addCollider, panoCams: PANO_CAM,
     deckAt: (x, z) => DECKS.covers(x, z, 1.5), waterY: waterLevelAt,
+    paveMat: world.roadNet && world.roadNet.material,   // 21/10/2026: dải dạo lát bằng material vỉa hè roadnet (lớp 3 CARO) — 1 màu với hè hồ/phố
   });
   console.log('[world] W3-F bờ kè sông:', JSON.stringify(world.riverbank.stats));
   // W3-F: claim 'bridge' dưới mặt cầu nâng (hộp ~12 m dọc way, rộng w + 2 m) → citygen giết footprint "nhà" Overture/OSM vốn là
@@ -1302,7 +1305,7 @@ export async function buildWorld(scene, prog = () => {}) {
     // Bám theo MÉP POLYGON hồ thật (LAKE_POLY, terrain.js) — kè/vỉa hè/rào theo đúng hình hồ
     // thực địa (2 đầu, bờ cong), KHÔNG còn xấp xỉ trục thẳng. Thứ tự từ nước ra:
     // RÀO (mép kè, gờ 0.5m) → mặt lát caro liền → mép nhựa đường. User chốt chuẩn này.
-    const OFF_RAIL = -0.1, OFF_LAMP = 3.2, OFF_BENCH = 5.2;          // m tính từ mép nước ra ngoài
+    const OFF_LAMP = 3.2, OFF_BENCH = 5.2;                          // m tính từ mép nước ra ngoài (lan can: −0,1 — paving.js rail)
     const _sd = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz; let t = l2 ? ((px - ax) * dx + (pz - az) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (ax + t * dx), pz - (az + t * dz)); };
     const parSegs = [];   // MỌI đoạn đường gần hồ (kể cả đập 'r') — mốc lát vỉa hè kè tới MÉP NHỰA
     for (const r of ROADS_DT) {
@@ -1314,9 +1317,9 @@ export async function buildWorld(scene, prog = () => {}) {
         if (sd > -4 && sd < 60) parSegs.push([x1, z1, x2, z2, XS_HW(r)]);
       }
     }
-    const railG = [], benchG = [], lampPostG = [], globeG = [], caroG = [];
+    const railG = [], benchG = [], lampPostG = [], globeG = [];
     // LẤY MẪU CHU VI đều 2.6m — đi XUYÊN QUA GÓC polygon (bước dư cạnh này chuyển sang cạnh
-    // sau) → rào/mặt lát liên tục quanh hồ kể cả 2 đầu ngắn, không đứt tại đỉnh góc
+    // sau) → ghế/đèn/pergola/thùng rác liên tục quanh hồ kể cả 2 đầu ngắn
     const samples = [];
     {
       let next = 1.3;
@@ -1332,72 +1335,84 @@ export async function buildWorld(scene, prog = () => {}) {
         next = t - L;
       }
     }
-    // ĐĨA LÁT BO GÓC: tại đỉnh gãy >20° lát đĩa caro phủ nêm hở giữa 2 dải cạnh (cao hơn 1.5cm)
-    for (let e = 0; e < LAKE_POLY.length; e++) {
-      const [px0, pz0] = LAKE_POLY[(e + LAKE_POLY.length - 1) % LAKE_POLY.length];
-      const [cx1, cz1] = LAKE_POLY[e];
-      const [qx0, qz0] = LAKE_POLY[(e + 1) % LAKE_POLY.length];
-      const d1x = cx1 - px0, d1z = cz1 - pz0, l1 = Math.hypot(d1x, d1z);
-      const d2x = qx0 - cx1, d2z = qz0 - cz1, l2 = Math.hypot(d2x, d2z);
-      const dot = (d1x * d2x + d1z * d2z) / (l1 * l2);
-      if (dot > 0.94) continue;                                       // gần thẳng → dải cạnh tự phủ
-      let bnx = -(d1z / l1 + d2z / l2), bnz = (d1x / l1 + d2x / l2);
-      const bl = Math.hypot(bnx, bnz) || 1; bnx /= bl; bnz /= bl;
-      if (lakeSD(cx1 + bnx * 3, cz1 + bnz * 3) < 0) { bnx = -bnx; bnz = -bnz; }  // phân giác ra ngoài
-      const ccx = cx1 + bnx * 2.2, ccz = cz1 + bnz * 2.2;
-      if (Math.abs(groundHeightNoDeck(ccx, ccz) - LAND_H) > 0.5) continue;
-      const disc = new THREE.CylinderGeometry(3.6, 3.6, 0.24, 20);
-      disc.translate(ccx, groundHeight(ccx, ccz) + 0.135, ccz);
-      const dp = disc.attributes.position, duv = new Float32Array(dp.count * 2), DS = 1 / 1.6;
-      for (let k = 0; k < dp.count; k++) { duv[k * 2] = dp.getX(k) * DS; duv[k * 2 + 1] = dp.getZ(k) * DS; }
-      disc.setAttribute('uv', new THREE.BufferAttribute(duv, 2));
-      caroG.push(disc);
+    // VỈA HÈ CARO KÈ HỒ = MỘT DẢI LIỀN (js/paving.js, sửa 21/10/2026 — chủ dự án: "gạch chưa thống nhất 1 màu", "góc bo lỗi").
+    // Bản cũ: 655 HỘP 2,75 m vuông góc từng cạnh (lệch cao 0/5/10 mm theo cạnh) + 6 ĐĨA bo góc r 3,6 m, mặt trên 2,24-2,25 ≡ vỉa
+    // hè roadnet 2,25 ⇒ z-fight 6.434 m² với vỉa hè phố (2 texture ca-rô khác tông), nêm hở 302 m² ngoài mọi khúc lồi, đĩa chồm
+    // 1-1,4 m ra mặt nước ngoài lan can, mép ngoài lấn 0,3 m lên nhựa. Nay: dải liền dọc LAKE_POLY (khung vát ở khúc lõm, QUẠT bo
+    // tròn ở khúc lồi), mép trong −0,6 (dưới gờ lan can), mép ngoài = mép nhựa thật (roadNet.surfaceAt) − 0,24 viên bó vỉa, làm
+    // mượt; MỘT cao độ = mặt vỉa hè + 2 cm; vật liệu = CHÍNH material vỉa hè roadnet lớp 3 CARO (cùng màu/ánh sáng với hè phố và
+    // dải dạo bờ sông). ĐẦU ĐÔNG (x > −480) là QUẢNG TRƯỜNG: lát rộng tới 42 m (user đối chiếu thực địa); bờ dài ≤ 22 m (bó vỉa
+    // phố ven hồ cách mép nước 8-19 m; bản cũ chặn 16 m + 0,3 m lấn nhựa).
+    const PAVE_Y = LAND_H + 0.27;                                     // mặt lát kè (vỉa hè roadnet 2,25 + 2 cm)
+    let lakeRail = null;
+    {
+      const rn = world.roadNet;
+      const R = buildLakeRibbon(LAKE_POLY, {
+        lakeSD, groundHeightNoDeck, LAND_H, y: PAVE_Y, yBot: LAND_H - 0.05, dIn: -0.6,
+        surfaceAt: rn && rn.surfaceAt ? rn.surfaceAt : () => 0,
+        capAt: (x) => (x > -480 ? 42 : 22),
+        roadDist: (x, z) => { let d = 1e9; for (const s of parSegs) d = Math.min(d, _sd(x, z, s[0], s[1], s[2], s[3])); return d; },
+      });
+      const g = R.geo, geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(g.position, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
+      if (rn && rn.material) {
+        geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
+        geo.setAttribute('aSurf', new THREE.BufferAttribute(g.aSurf, 4));
+        geo.setAttribute('aZeb', new THREE.BufferAttribute(g.aZeb, 2));
+      } else {   // không có roadnet (không xảy ra trong game): canvas ca-rô cùng màu lớp 3, ô 1,6 m
+        const uv = new Float32Array(g.uv.length); for (let i = 0; i < uv.length; i++) uv[i] = g.uv[i] / 1.6;
+        geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      }
+      geo.setIndex(new THREE.BufferAttribute(g.index, 1));
+      geo.computeBoundingSphere();
+      const pm = new THREE.Mesh(geo, rn && rn.material ? rn.material : sidewalkMaterial('caro_do_xam'));
+      pm.name = 'lake_promenade'; pm.receiveShadow = true; pm.castShadow = false;
+      scene.add(pm);
+      world.lakePromenade = { tris: g.tris, loops: g.loopsO + g.loopsI, outerMin: Math.min(...R.dOut), outerMax: Math.max(...R.dOut) };
+      lakeRail = R.rail;
+    }
+    // LAN CAN gang xanh theo MÉP NƯỚC (−0,1 m, khúc lồi vát theo phân giác — không cắt dây cung như thanh 2,62 m xoay từng cạnh
+    // cũ): trụ mỗi 2,6 m + collider r 1,6 (tường liền), 2 thanh ngang gộp theo đoạn thẳng
+    {
+      walkPolyline(lakeRail, 2.6, (x, z, ux, uz, ok) => {
+        if (!ok) return;
+        addCollider(x, z, 1.6);                                       // RÀO CHẶN THẬT: người/xe không lao ra hồ
+        const post = new THREE.BoxGeometry(0.07, 0.95, 0.07); post.translate(x, PAVE_Y + 0.48, z); railG.push(post);
+      }, { closed: true, start: 1.3 });
+      const n = lakeRail.length;
+      let run = null;
+      const flushBar = () => {
+        if (!run) return;
+        const [ax, az] = run.a, [bx, bz] = run.b, L = Math.hypot(bx - ax, bz - az);
+        if (L > 0.05) for (const ry of [0.9, 0.5]) {
+          const r2 = new THREE.BoxGeometry(L + 0.03, 0.06, 0.05); r2.rotateY(-Math.atan2(bz - az, bx - ax)); r2.translate((ax + bx) / 2, PAVE_Y + ry, (az + bz) / 2); railG.push(r2);
+        }
+        run = null;
+      };
+      for (let k = 0; k < n; k++) {
+        const a = lakeRail[k], b = lakeRail[(k + 1) % n];
+        if (a[2] === false || b[2] === false) { flushBar(); continue; }
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-3) continue;
+        const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+        if (run && run.ux * ux + run.uz * uz > 0.99995 && Math.abs(run.b[0] - a[0]) + Math.abs(run.b[1] - a[1]) < 1e-3) { run.b = b; continue; }
+        flushBar(); run = { a, b, ux, uz };
+      }
+      flushBar();
     }
     {
       let tAcc = 0;
-      for (const [cx0, cz0, ux, uz, nx, nz, eIdx] of samples) {
+      for (const [cx0, cz0, ux, uz, nx, nz] of samples) {
         tAcc += 2.6;
-        const yJit = (eIdx % 3) * 0.005;   // lệch 5mm giữa dải các cạnh kề — chống z-fight nơi giao nhau
-        const barAng = Math.atan2(ux, uz) + Math.PI / 2;              // thanh/ghế nằm dọc theo bờ
-        const alongAng = Math.atan2(ux, uz);
-        // VỈA HÈ CARO KÈ HỒ: lát LIỀN từ mép nước tới MÉP NHỰA của đường ven hồ (phủ luôn
-        // dải vỉa hè bám-tim-đường bên dưới, cao hơn 6cm) — một mặt caro liền
-        {
-          const qx = cx0 + nx * 2, qz = cz0 + nz * 2;
-          let roadD = 1e9, eOff = 3.25;
-          for (const s of parSegs) { const d = _sd(qx, qz, s[0], s[1], s[2], s[3]); if (d < roadD) { roadD = d; eOff = s[4]; } }
-          // ĐẦU ĐÔNG hồ (x>-480) là QUẢNG TRƯỜNG: caro lát liền góc vuông tới tận mép nhựa
-          // các đường bao (user đối chiếu thực địa) → cho lát rộng tới 42m; bờ dài giữ 16m
-          const capW = cx0 > -480 ? 42 : 16;
-          let outer = roadD > 60 ? 5 : 2 + roadD - eOff + 0.3;        // m từ mép nước ra tới mép nhựa
-          outer = Math.max(Math.min(outer, capW), 2.6);
-          const inner = -0.6;                                          // chớm ra mép nước (gờ kè)
-          const mid = (inner + outer) / 2, wAcross = outer - inner;
-          const sx = cx0 + nx * mid, sz = cz0 + nz * mid;
-          if (Math.abs(groundHeightNoDeck(sx, sz) - LAND_H) < 0.5) {
-            const pg = new THREE.BoxGeometry(2.75, 0.24, wAcross);
-            pg.rotateY(barAng); pg.translate(sx, groundHeight(sx, sz) + 0.12 + yJit, sz);
-            // UV ca-rô chạy thẳng theo hướng bờ (khớp hoa văn vỉa hè của đường ven hồ)
-            const pp = pg.attributes.position, puv = new Float32Array(pp.count * 2), S = 1 / 1.6;
-            const sinR = Math.sin(alongAng), cosR = Math.cos(alongAng);
-            for (let k = 0; k < pp.count; k++) { const vx = pp.getX(k), vz = pp.getZ(k); puv[k * 2] = (vx * sinR + vz * cosR) * S; puv[k * 2 + 1] = (vx * cosR - vz * sinR) * S; }
-            pg.setAttribute('uv', new THREE.BufferAttribute(puv, 2));
-            caroG.push(pg);
-          }
-        }
-        const ox = cx0 + nx * OFF_RAIL, oz = cz0 + nz * OFF_RAIL;
-        // rào ở mép nước (trên gờ kè) → kiểm tra ĐẤT tại lòng vỉa hè (+2m), cao độ theo mặt lát
+        const barAng = Math.atan2(ux, uz) + Math.PI / 2;              // ghế nằm dọc theo bờ
+        // kiểm tra ĐẤT tại lòng vỉa hè (+2m) — phải là đất kè chuẩn
         const gx2 = cx0 + nx * 2, gz2 = cz0 + nz * 2;
-        if (Math.abs(groundHeightNoDeck(gx2, gz2) - LAND_H) > 0.4) continue;  // phải là đất kè chuẩn
-        const gy = groundHeight(gx2, gz2) + 0.24;                     // đứng TRÊN mặt lát caro (+0.12 tâm, dày 0.24)
-        addCollider(ox, oz, 1.6);                                     // RÀO CHẶN THẬT: người/xe không lao ra hồ (mỗi 2.6m, r1.6 → tường liền)
-        const post = new THREE.BoxGeometry(0.07, 0.95, 0.07); post.translate(ox, gy + 0.48, oz); railG.push(post);
-        for (const ry of [0.9, 0.5]) { const r2 = new THREE.BoxGeometry(2.62, 0.06, 0.05); r2.rotateY(barAng); r2.translate(ox, gy + ry, oz); railG.push(r2); }
-        // ghế đá mỗi ~26m (TRÊN vỉa hè caro sau lan can, quay mặt ra hồ) + đèn đôi mỗi ~31m
+        if (Math.abs(groundHeightNoDeck(gx2, gz2) - LAND_H) > 0.4) continue;
+        // ghế đá mỗi ~26m (TRÊN vỉa hè caro sau lan can, quay mặt ra hồ) + đèn đôi mỗi ~31m — đứng trên mặt lát PAVE_Y
         if (Math.round(tAcc) % 26 < 2.6) {
           const bx = cx0 + nx * OFF_BENCH, bz = cz0 + nz * OFF_BENCH;
           if (Math.abs(groundHeightNoDeck(bx, bz) - LAND_H) < 0.4) {
-            const by = groundHeight(bx, bz) + 0.24;
+            const by = PAVE_Y;
             const seat = new THREE.BoxGeometry(1.7, 0.12, 0.5); seat.rotateY(barAng); seat.translate(bx, by + 0.46, bz); benchG.push(seat);
             for (const s of [-0.7, 0.7]) { const lg = new THREE.BoxGeometry(0.14, 0.42, 0.5); lg.rotateY(barAng); lg.translate(bx + ux * s, by + 0.21, bz + uz * s); benchG.push(lg); }
           }
@@ -1405,7 +1420,7 @@ export async function buildWorld(scene, prog = () => {}) {
         if (Math.round(tAcc) % 31 < 2.6) {
           const lx = cx0 + nx * OFF_LAMP, lz = cz0 + nz * OFF_LAMP;
           if (Math.abs(groundHeightNoDeck(lx, lz) - LAND_H) < 0.4) {
-            const ly = groundHeight(lx, lz) + 0.24;
+            const ly = PAVE_Y;
             const pole = new THREE.CylinderGeometry(0.07, 0.11, 3.6, 8); pole.translate(lx, ly + 1.8, lz); lampPostG.push(pole);
             const arm = new THREE.BoxGeometry(1.5, 0.07, 0.07); arm.rotateY(barAng); arm.translate(lx, ly + 3.55, lz); lampPostG.push(arm);
             for (const s of [-0.62, 0.62]) { const gl = new THREE.SphereGeometry(0.17, 8, 6); gl.translate(lx + ux * s, ly + 3.72, lz + uz * s); globeG.push(gl); }
@@ -1413,7 +1428,6 @@ export async function buildWorld(scene, prog = () => {}) {
         }
       }
     }
-    if (caroG.length) addMerged(caroG, sidewalkMaterial('caro_do_xam'), 'lake_promenade'); // vỉa hè caro kè hồ
     if (railG.length) addMerged(railG, mat(0x2e5e46), 'lake_railing');          // lan can gang xanh
     if (benchG.length) addMerged(benchG, mat(0xd6d2c6), 'lake_benches');        // ghế đá granite
     if (lampPostG.length) addMerged(lampPostG, mat(0x23282b), 'lake_lampposts'); // trụ gang đen
@@ -1427,7 +1441,7 @@ export async function buildWorld(scene, prog = () => {}) {
       const dryLand = (x, z) => Math.abs(groundHeightNoDeck(x, z) - LAND_H) < 0.4;
       const roadClear = (x, z) => { for (const s of parSegs) if (_sd(x, z, s[0], s[1], s[2], s[3]) < s[4] + 1.0) return false; return true; };
       const okSpot = (x, z) => dryLand(x, z) && lakeSD(x, z) > 0.8 && roadClear(x, z);
-      const SLAB = 0.24;                                              // vật đứng TRÊN mặt lát caro kè
+      const SLAB = 0.27;                                              // vật đứng TRÊN mặt lát caro kè (PAVE_Y − nền)
       const perG = [], binGreen = [], binBlue = [], bikeG = [], postRed = [], postWhite = [];
       // pergola 10×3m gỗ đỏ: 4 cột + 2 dầm dọc + thanh chớp — tâm cách đèn ≥13m (chu kỳ 31, tâm ≡15.5 mod 124)
       const pergolaAt = (cx, cz, barAng, ux, uz, nx2, nz2) => {
@@ -8660,7 +8674,7 @@ const tsStripe = (a, b) => new THREE.MeshLambertMaterial({ // bạt sọc (xanh-
 const tsCaroMat = (() => { // gạch caro đỏ-xám kè sông (pano_204/208 h000 — ảnh đã xem)
   const t = makeTex(128, 128, (g) => {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      g.fillStyle = (i + j) % 2 ? '#b8897a' : '#a4a29d'; g.fillRect(i * 32, j * 32, 32, 32);
+      g.fillStyle = (i + j) % 2 ? '#b08c82' : '#aaa7a1'; g.fillRect(i * 32, j * 32, 32, 32);   // = roadtex lớp 3 CARO (176,140,130)/(170,167,161) — mã dự phòng khi riverbank tắt
     }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.25, 0.25);
@@ -13193,7 +13207,7 @@ const v1caro = () => {                                  // gạch caro đỏ-xá
     for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
       const rr = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453, rv = rr - Math.floor(rr);
       const red = ((x + y) & 1) === 0 ? rv > 0.04 : rv < 0.04;
-      const hv = Math.sin(x * 7.13 + y * 3.71 + 1.3) * 9187.31, l = (hv - Math.floor(hv) - 0.5) * 18, c = red ? [184, 138, 122] : [166, 163, 157];   // tông viên TẤT ĐỊNH
+      const hv = Math.sin(x * 7.13 + y * 3.71 + 1.3) * 9187.31, l = (hv - Math.floor(hv) - 0.5) * 18, c = red ? [176, 140, 130] : [170, 167, 161];   // tông viên TẤT ĐỊNH = roadtex lớp 3 CARO (W3-D g; bản (184,138,122) lệch tông hè phố)
       g.fillStyle = `rgb(${(c[0] + l) | 0},${(c[1] + l) | 0},${(c[2] + l) | 0})`; g.fillRect(x * bw, y * bh, bw, bh);
     }
     g.strokeStyle = 'rgba(40,30,25,.30)'; g.lineWidth = 2;
@@ -14256,7 +14270,7 @@ const w3Pole = (x, z) => {
   const snx = -0.998, snz = -0.059;                            // pháp tuyến RA SÔNG (tây)
   const barAng = Math.atan2(ux, uz) + Math.PI / 2;
   const caroMat = new THREE.MeshLambertMaterial({ map: makeTex(64, 64, (g, w, h) => {
-    const s = w / 4; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const rr = Math.sin(x * 12.99 + y * 78.23) * 43758.5, rv = rr - Math.floor(rr); g.fillStyle = rv < 0.72 ? '#9e523a' : rv < 0.88 ? '#8e4632' : '#a09888'; g.fillRect(x * s, y * s, s, s); }
+    const s = w / 4; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const rr = Math.sin(x * 12.99 + y * 78.23) * 43758.5, rv = rr - Math.floor(rr); g.fillStyle = ((x + y) & 1) === 0 ? (rv < 0.04 ? '#aaa7a1' : '#b08c82') : (rv < 0.04 ? '#b08c82' : '#aaa7a1'); g.fillRect(x * s, y * s, s, s); }   // = roadtex lớp 3 CARO (dự phòng khi riverbank tắt)
     g.strokeStyle = 'rgba(40,20,12,.28)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, h); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke(); }
   }) });
   const caroG = [], railG = [], poleG = [], globeG = [], bougG = [];   // (cây: Đợt 3 WP4 → js/trees.js)
@@ -22082,13 +22096,15 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       for (let t = 1.3; t < L; t += 2.6) {
         const cx0 = ax + ux * t + nx * 1.2, cz0 = az + uz * t + nz * 1.2;
         if (Math.abs(groundHeightNoDeck(cx0, cz0) - LAND_H) > 0.5 || onCarriageDisc(cx0, cz0, 1.0)) continue;   // W2-A: lan can không chắn lòng đường ven hồ
-        const post = new THREE.CylinderGeometry(0.06, 0.07, 1.1, 5); post.translate(cx0, LAND_H + 0.55, cz0); railG.push(post);
-        for (const ry of [0.55, 0.95]) { const bar = new THREE.BoxGeometry(0.06, 0.06, 2.7); bar.rotateY(barAng + Math.PI / 2); bar.translate(cx0, LAND_H + ry, cz0); railG.push(bar); }
+        // chân trụ trên MẶT THẬT (21/10/2026): trụ đứng trên vỉa hè roadnet (+0,25) từng chìm 25 cm (lan can còn 0,85 m)
+        const by = LAND_H + Math.max(0, world.roadNet && world.roadNet.surfaceAt ? world.roadNet.surfaceAt(cx0, cz0) : 0);
+        const post = new THREE.CylinderGeometry(0.06, 0.07, 1.1, 5); post.translate(cx0, by + 0.55, cz0); railG.push(post);
+        for (const ry of [0.55, 0.95]) { const bar = new THREE.BoxGeometry(0.06, 0.06, 2.7); bar.rotateY(barAng + Math.PI / 2); bar.translate(cx0, by + ry, cz0); railG.push(bar); }
         acc += 2.6; archAcc += 2.6;
         if (archAcc >= 35 && cx0 < -30) {   // nhịp vòm thép TRẮNG bờ TÂY mỗi ~35m
           archAcc = 0;
           const arc = new THREE.TorusGeometry(1.9, 0.09, 6, 16, Math.PI);
-          arc.rotateY(barAng + Math.PI / 2); arc.translate(cx0, LAND_H + 1.0, cz0); archG.push(arc);
+          arc.rotateY(barAng + Math.PI / 2); arc.translate(cx0, by + 1.0, cz0); archG.push(arc);
         }
         if (cx0 > 18 && acc >= 20) { acc = 0; const tx2 = cx0 + nx * 3.5, tz2 = cz0 + nz * 3.5;
           if (Math.abs(groundHeightNoDeck(tx2, tz2) - LAND_H) < 0.4) phuongTree(tx2, tz2); }   // phượng bờ ĐÔNG
@@ -22276,7 +22292,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       for (const c of cand) { cx0 = Math.min(cx0, c.x - c.r); cx1 = Math.max(cx1, c.x + c.r); cz0 = Math.min(cz0, c.z - c.r); cz1 = Math.max(cz1, c.z + c.r); }
       // nhà citygen (fab_*: ô 450 m, 10 k+ tam giác) → hỏi lưới va chạm footprint (fabricHit) thay vì duyệt tam giác; mặt phẳng sát
       // đất (lòng/vỉa/vạch/lối/đất — như _noCast của freezeStatic) không bao giờ ở tầm thân → bỏ
-      const FLAT = /^(roads|dashes|paths|rails|railballast|aerial_road_ribbon|caro_do_xam|lake_promenade|hd_cleared)(_|$)|^sidewalk|^ground|^fab_/;
+      const FLAT = /^(roads|dashes|paths|rails|railballast|aerial_road_ribbon|caro_do_xam|lake_promenade|riverbank_promenade|hd_cleared)(_|$)|^sidewalk|^ground|^fab_/;
       const ms = [], sph = new THREE.Sphere();
       scene.traverse((o) => {
         if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry || !o.geometry.attributes.position || FLAT.test(o.name)) return;
@@ -22494,7 +22510,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // Gán bóng TRƯỚC merge (main.js từng làm sau — nhưng merge nuốt tên roads_*/sidewalk_* nên phải làm ở đây):
     // mesh phẳng sát đất không cast (bóng phẳng-trên-phẳng vô hình), còn lại cast+receive.
     if (shadowOn) {
-      const _noCast = /^(roads|dashes|paths|rails|railballast|aerial_road_ribbon|caro_do_xam|lake_promenade)(_|$)|^sidewalk/;
+      const _noCast = /^(roads|dashes|paths|rails|railballast|aerial_road_ribbon|caro_do_xam|lake_promenade|riverbank_promenade)(_|$)|^sidewalk/;
       scene.traverse((o) => {
         if (!o.isMesh || /^ground/.test(o.name) || o.name === 'water') return;
         if (o.material && o.material.transparent) return;

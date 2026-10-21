@@ -1,0 +1,28 @@
+{
+ "id": "pano_075_h180",
+ "x": -426.5,
+ "z": -490,
+ "near": {
+  "d": 1.72,
+  "name": "bridge_group_deck2",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.11,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 20,
+ "confidence": 0.8,
+ "note": "Real centre band shows a low hedge, then road and shop-house facades about 20 m away; no near structure.",
+ "usd": 0.004838172
+}

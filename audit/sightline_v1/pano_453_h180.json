@@ -1,0 +1,28 @@
+{
+ "id": "pano_453_h180",
+ "x": 606.3,
+ "z": -447.2,
+ "near": {
+  "d": 6.5,
+  "name": "fab#1489",
+  "kind": "fab",
+  "b": 1489,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.86,
+  "off": 10,
+  "el": -3,
+  "fpAt": 1489,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.5,
+ "confidence": 0.9,
+ "note": "A shop front (Bridges) fills the centre band about 6-8 m ahead, matching the game building blocker.",
+ "usd": 0.001215672
+}

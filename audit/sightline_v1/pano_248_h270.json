@@ -1,0 +1,28 @@
+{
+ "id": "pano_248_h270",
+ "x": -588.5,
+ "z": 904.3,
+ "near": {
+  "d": 5.3,
+  "name": "fab#33538",
+  "kind": "fab",
+  "b": 33538,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.92,
+  "off": 20,
+  "el": -3,
+  "fpAt": 33538,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.75,
+ "note": "Real centre band is filled by the green-awning shopfront and adjacent facades about 8 m ahead; sidewalk and road lie left.",
+ "usd": 0.007833972
+}

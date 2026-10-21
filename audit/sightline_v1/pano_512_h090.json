@@ -1,0 +1,28 @@
+{
+ "id": "pano_512_h090",
+ "x": 473,
+ "z": -749.8,
+ "near": {
+  "d": 7.72,
+  "name": "fab#12007",
+  "kind": "fab",
+  "b": 12007,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.8,
+  "off": 2,
+  "el": -3,
+  "fpAt": 12007,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7.7,
+ "confidence": 0.9,
+ "note": "Shopfront facades and a tree directly ahead; building wall fills the centre band at about 7-8 m.",
+ "usd": 0.0010905720000000002
+}

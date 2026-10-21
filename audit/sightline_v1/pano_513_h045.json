@@ -1,0 +1,28 @@
+{
+ "id": "pano_513_h045",
+ "x": 473.6,
+ "z": -709.5,
+ "near": {
+  "d": 6.59,
+  "name": "fab#641",
+  "kind": "fab",
+  "b": 641,
+  "flags": "MS|PANO",
+  "y": 1.85,
+  "off": 20,
+  "el": -3,
+  "fpAt": 641,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.6,
+ "confidence": 0.9,
+ "note": "Shop-house facade with closed roller door and brick pillar fills the centre band at close range.",
+ "usd": 0.0014793719999999998
+}

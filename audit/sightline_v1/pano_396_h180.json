@@ -1,0 +1,28 @@
+{
+ "id": "pano_396_h180",
+ "x": 13,
+ "z": -455.9,
+ "near": {
+  "d": 5.93,
+  "name": "w1_phapbao396",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.89,
+  "off": -6,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Real centre band shows a yellow shopfront facade with glass door directly across the pavement, about 6 m away.",
+ "usd": 0.000975372
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_533_h180",
+ "x": -602.4,
+ "z": -307.2,
+ "near": {
+  "d": 7.75,
+  "name": "beboi_haly",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.79,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.62,
+ "note": "Yellow building wall with barred windows fills centre-right at ~5-7 m; street with parked cars to the left.",
+ "usd": 0.0016692719999999999
+}

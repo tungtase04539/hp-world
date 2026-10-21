@@ -1,0 +1,28 @@
+{
+ "id": "pano_431_h045",
+ "x": 203.5,
+ "z": -121.4,
+ "near": {
+  "d": 5.12,
+  "name": "fab#3159",
+  "kind": "fab",
+  "b": 3159,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.93,
+  "off": -20,
+  "el": -3,
+  "fpAt": 3159,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.62,
+ "note": "Centre band is open street beyond the tree; a near open-front cafe/awning sits at the left edge, not a solid centre blocker.",
+ "usd": 0.014868372
+}

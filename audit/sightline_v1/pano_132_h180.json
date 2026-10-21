@@ -1,0 +1,28 @@
+{
+ "id": "pano_132_h180",
+ "x": -113.7,
+ "z": 12.1,
+ "near": {
+  "d": 6.06,
+  "name": "fab#21259",
+  "kind": "fab",
+  "b": 21259,
+  "flags": "SYNTH|PANO",
+  "y": 1.88,
+  "off": -12,
+  "el": -3,
+  "fpAt": 21259,
+  "fpAtFlags": "SYNTH|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "construction",
+ "realNearDistM": 20,
+ "confidence": 0.72,
+ "note": "Striped tarp over dirt/construction gap; no building at 6 m, mid-rise facade about 20 m behind.",
+ "usd": 0.0026652719999999998
+}

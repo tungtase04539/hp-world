@@ -1,0 +1,28 @@
+{
+ "id": "pano_182_h225",
+ "x": -7.6,
+ "z": 183.2,
+ "near": {
+  "d": 5.57,
+  "name": "ln_mykingdom",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.91,
+  "off": 10,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.82,
+ "note": "Shopfronts with roller shutters fill the centre band about 9-10 m across the street; parked vehicles in foreground.",
+ "usd": 0.0024039
+}

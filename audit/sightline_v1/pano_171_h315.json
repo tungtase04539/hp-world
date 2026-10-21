@@ -1,0 +1,28 @@
+{
+ "id": "pano_171_h315",
+ "x": -544.2,
+ "z": 785.8,
+ "near": {
+  "d": 6.42,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.33,
+  "off": 20,
+  "el": 10,
+  "fpAt": 7249,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.8,
+ "note": "Shop-house facade with closed roller shutter and signage directly ahead, tree and parked bikes in front.",
+ "usd": 0.0012015720000000001
+}

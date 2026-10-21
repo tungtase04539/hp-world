@@ -1,0 +1,28 @@
+{
+ "id": "pano_539_h270",
+ "x": 206.6,
+ "z": -397.7,
+ "near": {
+  "d": 4.86,
+  "name": "fab#15207",
+  "kind": "fab",
+  "b": 15207,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.95,
+  "off": -2,
+  "el": -3,
+  "fpAt": 15207,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.95,
+ "note": "Closed shop shutters and tiled shophouse facade fill the centre band about 5 m away.",
+ "usd": 0.001012572
+}

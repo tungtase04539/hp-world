@@ -1,0 +1,28 @@
+{
+ "id": "pano_206_h045",
+ "x": -616.3,
+ "z": -7.1,
+ "near": {
+  "d": 5.61,
+  "name": "fab#21088",
+  "kind": "fab",
+  "b": 21088,
+  "flags": "GOOGLE|PANO|LOT|EDIT",
+  "y": 1.91,
+  "off": -20,
+  "el": -3,
+  "fpAt": 21088,
+  "fpAtFlags": "GOOGLE|PANO|LOT|EDIT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "riverside",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.86,
+ "note": "Real shows open riverside promenade with railing, trees, and river; no close building in centre.",
+ "usd": 0.006324672000000001
+}

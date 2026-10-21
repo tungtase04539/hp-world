@@ -1,0 +1,28 @@
+{
+ "id": "pano_121_h180",
+ "x": -833.2,
+ "z": 154.8,
+ "near": {
+  "d": 6.94,
+  "name": "fab#22970",
+  "kind": "fab",
+  "b": 22970,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.84,
+  "off": 12,
+  "el": -3,
+  "fpAt": 22970,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Shop-house facade with roller shutters and awnings fills the centre band, roughly 5-7 m across the lane.",
+ "usd": 0.0010827719999999999
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_099_h090",
+ "x": -822.9,
+ "z": -386.7,
+ "near": {
+  "d": 4.46,
+  "name": "fab#-1",
+  "kind": "fab",
+  "b": -1,
+  "flags": "",
+  "y": 1.97,
+  "off": -12,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.65,
+ "note": "Vine-covered wall/fence with gate posts and tree fill centre at ~5 m; yellow building behind.",
+ "usd": 0.0013368719999999998
+}

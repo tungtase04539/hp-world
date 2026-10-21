@@ -1,0 +1,28 @@
+{
+ "id": "pano_097_h045",
+ "x": -824.6,
+ "z": -313,
+ "near": {
+  "d": 6.37,
+  "name": "tramyte_haly",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.87,
+  "off": 16,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.85,
+ "note": "Centre band shows the health-station facade with roller shutter ~7 m away; street opens only at left edge.",
+ "usd": 0.001016172
+}

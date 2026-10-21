@@ -1,0 +1,28 @@
+{
+ "id": "pano_113_h180",
+ "x": -1013.4,
+ "z": -88.4,
+ "near": {
+  "d": 5.76,
+  "name": "fab#3285",
+  "kind": "fab",
+  "b": 3285,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.9,
+  "off": -8,
+  "el": -3,
+  "fpAt": 3285,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.88,
+ "note": "Closed shopfront, utility pillar, and awning building fill the centre band at about 6 m.",
+ "usd": 0.0023241720000000002
+}

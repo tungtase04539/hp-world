@@ -1,0 +1,28 @@
+{
+ "id": "pano_311_h225",
+ "x": -177.8,
+ "z": -888.7,
+ "near": {
+  "d": 2.45,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.07,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 2.5,
+ "confidence": 0.85,
+ "note": "Real shows concrete parapet with framed glass panels ~2.5 m ahead, open low skyline beyond.",
+ "usd": 0.001080672
+}
