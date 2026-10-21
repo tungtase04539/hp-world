@@ -807,6 +807,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   74/74, chấp nhận 21/21, chạy thử trên khung thật đợt 6 (9 view × 2 mẫu, stub) chạy lại bỏ qua 18/18. **BẪY ds_bestof:** đề
   truyền qua dòng lệnh `claude -p` → đề > ~32 k ký tự (spec 25 k + ghi chú) làm ds_cc chết ngay (0 lượt, không lỗi in ra) trên
   Windows; đặt spec dài vào tệp ngoài repo + `--add-dir`, đề chỉ trỏ tới tệp. Hiệu chuẩn (null + hướng đã biết) chưa chạy.
+  **ĐÃ SỬA cùng ngày:** `tools/ai/ds_cc.mjs` gửi đề qua STDIN (`claude -p` không kèm đối số đọc stdin), không còn giới hạn dòng
+  lệnh — thử đề 36 nghìn ký tự: chạy đúng (1 lượt, 3,5 s); khi thất bại, dòng JSON in thêm `code` + `stderrTail`. tests/ai 59/59.
 
 - **2026-10-21 (biển world.js — vòng sửa 1 sau phản biện):** thêm chỗ sót: `w2Row name: 'anhtran design'` → NỘI THẤT (mã `anhtran`
   giữ cho cellsink), `v6Board 'Fan Shop'` → THỜI TRANG, `rowP p541 'MẸ 81'` → MẸ & BÉ, `lnBoard 'A B 3'` → CỬA HÀNG, khẩu hiệu
