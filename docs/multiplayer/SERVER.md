@@ -171,12 +171,12 @@ Kiểm nhanh: `curl http://127.0.0.1:9100/healthz` → `{"ok":true,"transport":"
 
 | Đường | Vào | Ra (200) | Lỗi |
 |---|---|---|---|
-| `POST /v1/auth/guest` | `{nickname, deviceId, inviteCode, appearance?}` (`deviceId` 8–64 ký tự `[A-Za-z0-9_-]`, `appearance` 16 hex) | `{accessToken, accessExpiresIn: 900, refreshToken, refreshExpiresAt, recoveryCode, account}` | 400 `bad_request` / `device_invalid` / `nickname_invalid {reason}`; 403 `invite_required` / `invite_invalid`; 409 `nickname_taken`; 429 |
+| `POST /v1/auth/guest` | `{nickname, deviceId, inviteCode, appearance?, ageBand}` (`deviceId` 8–64 ký tự `[A-Za-z0-9_-]`, `appearance` 16 hex; **Đợt 0: `ageBand` bắt buộc**) | `{accessToken, accessExpiresIn: 900, refreshToken, refreshExpiresAt, recoveryCode, account}` | 400 `bad_request` / `device_invalid` / `nickname_invalid {reason}` / `age_band_required` / `bad_age_band`; 403 `invite_required` / `invite_invalid` / `age_blocked`; 409 `nickname_taken`; 429 |
 | `POST /v1/auth/refresh` | `{refreshToken}` | như trên trừ `recoveryCode` | 401 `unauthorized` / `refresh_reused`; 403 `banned`; 409 `refresh_race`; 429 |
 | `POST /v1/auth/recover` | `{code, deviceId}` | như refresh | 401 `recovery_invalid`; 403 `banned`; 429 |
-| `POST /v1/join` | `{accessToken, proto, tier, worldVersion?}` | `{wsUrl, ticket, ticketExpiresIn: 60, spawnHint{x,z,yaw,id}, proto, serverTime}` **hoặc** `{queue: {position, etaS, retryAfterS}}` | 409 `proto_mismatch {serverProto}`; 401; 403 `banned`; 429 |
+| `POST /v1/join` | `{accessToken, proto, tier, worldVersion?}` | `{wsUrl, ticket, ticketExpiresIn: 60, spawnHint{x,z,yaw,id}, proto, serverTime}` **hoặc** `{queue: {position, etaS, retryAfterS}}` | 409 `proto_mismatch {serverProto}`; 401 (kể cả tài khoản đã xoá); 403 `banned` / `age_blocked` / `playtime_over {retryAfterS, resetAt}`; 429 |
 
-`account = {id, kind, nickname, discriminator, displayName}`, `displayName = "Nick#1234"` (4 số, duy nhất theo
+`account = {id, kind, nickname, discriminator, displayName, ageBand}` (`ageBand` = chuỗi hoặc `null` = chưa khai), `displayName = "Nick#1234"` (4 số, duy nhất theo
 `lower(nickname)`). Tên kiểm bằng `chat.nicknameCheck` (S3: textfilter + thương hiệu + tên dành riêng + dài 3–16).
 
 - **Access JWT**: EdDSA (Ed25519, `JWT_PRIVATE_KEY`), header `kid = JWT_KID`, `iss hp-world`, `aud hp-world-play`,
@@ -219,7 +219,8 @@ quá 60 s ─► LEAVE cho người xem, netId được nhả, bus `player:leave
 - **ACTION** → `EVENT ACTION_RESULT [reqId, code]`; `code` 0 OK, 1 UNSUPPORTED, 2 BUSY (xe đã có người), 3 INVALID,
   4 DENIED (`ACTION_RESULT` export từ `game/gateway.js`). Đã làm: MOUNT/DISMOUNT (giữ chỗ xe dùng chung theo `target` =
   vehicleRef ≠ 0), CALL_MOTO, EMOTE, BLOCK_PLAYER/UNBLOCK_PLAYER (`target` = netId; gọi `chat.block(session, accountId)` /
-  `chat.unblock` nếu S3 có, không thì danh sách chặn trong RAM của phiên). Loại khác → UNSUPPORTED.
+  `chat.unblock` nếu S3 có, không thì danh sách chặn trong RAM của phiên). Loại khác → UNSUPPORTED. **Đợt 0:** `GIVE` (13)
+  không còn UNSUPPORTED — `TRADE_P2P=false` (mặc định) → DENIED, bật → UNSUPPORTED (chưa cài; §10.4).
 - **CHAT** → `chat.handle(session, channel, text)` (S3) → ok: SAY tới mọi người **active trong 40 m** (kể cả người gửi
   để biết `msgRef`), bỏ người nhận đã chặn người gửi (`chat.blocks(recipientAccountId)`); `shadow` → chỉ người gửi;
   không ok → `EVENT CHAT_REJECTED [code, retryAfterMs]`. Bus `chat:message {session, channel, text, shadow, flagged,
@@ -337,7 +338,7 @@ qua mạng. (Trước khi tối ưu AOI — sort toàn bộ ứng viên mỗi sn
 |---|---|
 | `js/shared/textfilter.js` | bộ lọc tiếng Việt (client + server + bot dùng chung), bản nhúng danh sách mặc định |
 | `server/data/filter/*.txt` + `README.txt` | danh sách từ chủ dự án sửa được: profanity, mild, sexual, hate, scam, probe, selfharm, allow, ambiguous, reserved |
-| `server/src/chat/index.js` | dịch vụ `chat` (giới hạn tần suất, chống lặp, lọc, khoá chat, báo cáo, chặn, nhật ký, dọn 30 ngày) |
+| `server/src/chat/index.js` | dịch vụ `chat` (giới hạn tần suất, chống lặp, lọc, khoá chat, báo cáo, chặn, nhật ký, dọn theo hạn xoá §10.7) |
 | `server/src/chat/lists.js`, `util.js` | đọc danh sách từ đĩa; token bucket, Levenshtein, vị trí phiên, biến môi trường S3 |
 | `server/src/alerts.js` | dịch vụ `alerts` (Telegram, giới hạn tần suất, gộp) + nối bus |
 | `server/src/admin/{index,security,invites,live,netprobe}.js` | cổng quản trị: lớp an ninh, API, mã mời, số liệu trực tiếp, đo mạng |
@@ -423,13 +424,13 @@ Tên nền tảng mạng xã hội nằm trong mã dò nick (chỉ để chặn,
 | Lặp | trong 30 s: trùng sau chuẩn hoá (bỏ dấu, viết thường, chỉ chữ/số) hoặc Levenshtein ≤ 2; câu < 6 ký tự chỉ so trùng hẳn |
 | Bị chặn | tin không gửi, vẫn ghi `chat_log` (action block) cho chủ dự án; mỗi lần chặn = 1 điểm (tình dục / miệt thị / lừa đảo = 2); ≥ 5 điểm trong 10 phút → khoá tự động |
 | Thang khoá tự động | theo số lần khoá chat / khoá ẩn trong 30 ngày: 10 phút → 1 giờ → 24 giờ → **khoá ẩn 7 ngày** (tái phạm) |
-| Báo cáo | REPORT 1 / 10 s / người báo; cùng người báo cùng đối tượng trong 10 phút → DUPLICATE; ≥ 3 người khác nhau báo trong 10 phút (không tính báo cáo đã bỏ qua) → khoá tự động theo thang |
+| Báo cáo | REPORT 1 / 10 s / người báo; cùng người báo cùng đối tượng trong 10 phút → DUPLICATE; ≥ 3 người khác nhau (khác tài khoản VÀ khác IP công cộng) có **bằng chứng** trong 10 phút (không tính báo cáo đã bỏ qua) → khoá tự động. **Đợt 0 đổi:** người báo cáo MỚI có bằng chứng cũng được tính; có ≥ 1 người báo cáo tin cậy → thang cũ (tối đa mute 24 h), KHÔNG ai tin cậy → chỉ bậc 1 (10 phút) + đưa báo cáo lên đầu hàng chờ (§10.4, §10.7) |
 | Ngữ cảnh báo cáo | ≤ 20 dòng do MÁY CHỦ lấy (không nhận từ client): quanh dòng `chatRef` (chỉ khi là dòng của CHÍNH người bị báo và ≤ `EVIDENCE_MS`; không thì quanh dòng mới nhất của họ, không `mark`), ±15 phút, chỉ dòng của người bị báo, người báo, hệ thống và người trong 60 m; dòng bị báo có `mark`; lưu bản sao trong `reports.context` (dọn chat_log không làm mất) |
 | Đánh dấu của bộ lọc | dòng `flag` / `blockflag` → `reports` nguồn `filter` (≤ 1 / người / 10 phút); tự hại: MỘT báo cáo mở / tài khoản / `SELFHARM_COOLDOWN_MS` 30 phút, dòng sau nối vào, ≤ 2 cảnh báo (`SELFHARM_REALERT_HITS` 10); dòng tự hại bị cổng mute/quá dài/rate/slow/trùng từ chối vẫn `support:true` + báo cáo (§9.11), nhưng chỉ GHI/nối ≤ 1 dòng / tài khoản / `SELFHARM_REJECT_EVERY_MS` 5 s (dòng thừa: `support:true`, `ref:0`, không ghi). Gộp (tự hại và cờ lọc thường) chỉ vào báo cáo còn `status='open'`: `UPDATE … AND status='open'` trả rowCount 0 (chủ đã Bỏ qua / xử lý) → bỏ trạng thái nhớ, mở báo cáo MỚI + `report:new` + cảnh báo. `context` một báo cáo ≤ `REPORT_CONTEXT_MAX` 70 mục (quá thì chỉ tăng `hits`). Xúi người khác tự hại (`mày tự tử đi`, `sao mày không tự tử đi`, `tự tử đi mày`) = `hate`/blockflag, không support; `m`/`mi` (teencode = mình), lời hẹn cùng (`với/cùng/nhau`) hay ngôi 1 xen giữa → giữ tự hại + support |
 | Khoá ẩn | `handle` trả `ok:true, shadow:true` → gateway chỉ gửi lại cho người gửi; người bị khoá ẩn không bao giờ được báo |
 | Cấm | `isBanned()`; cấm vĩnh viễn còn đặt `accounts.status='banned'` (gỡ → `active`) |
 | Chặn / tắt tiếng | `social_blocks`: `block` hai chiều, `mute` một chiều; `blocks(id)` = tập người không trao đổi chat với `id` (nạp khi `player:join`, bỏ khi `player:leave`); chưa nạp xong / nạp lỗi → tập ĐÓNG (`has()` luôn true, thử lại 1 s → 2 s → 5 s → 30 s) |
-| Nhật ký | vòng nhớ 2.000 dòng + ghi lô vào `chat_log` mỗi 1 s; giữ 30 ngày (`CHAT_LOG_DAYS`), xoá mỗi 6 giờ |
+| Nhật ký | vòng nhớ 2.000 dòng + ghi lô vào `chat_log` mỗi 1 s; giữ **14 ngày** (`CHAT_LOG_DAYS`, mặc định 14 — Đợt 0 đổi từ 30), xoá mỗi 6 giờ (§10.7) |
 | msgRef | u32 tăng dần, nối tiếp sau khởi động lại (đọc `chat_log` mới nhất) |
 
 Kết quả `handle()` (thêm vào hợp đồng, không phá): `ref` (msgRef cho S2C CHAT), `flagged`, `support`, `retryAfterMs`.
@@ -510,7 +511,9 @@ vòng chơi 1.588 m + chấm người chơi, phóng to / kéo / bấm chấm m�
 che / khoá ẩn / hệ thống), Báo cáo (ngữ cảnh 20 dòng + nút một chạm), Người chơi (tìm, chi tiết, lịch sử xử phạt có nút
 Gỡ), Mã mời (tạo lô, hiện mã MỘT lần, sao chép), Thông báo (phát toàn server, báo khởi động lại, trạng thái Telegram),
 Bộ lọc chat (thử câu, sửa / lưu từng danh sách, nạp lại, lịch sử), Mạng (netprobe theo nhà mạng), Nhật ký. Sáng / tối
-theo hệ điều hành; chạy được ở bề ngang điện thoại.
+theo hệ điều hành; chạy được ở bề ngang điện thoại. **Đợt 0 (§10.3):** thêm tab **Xoá tài khoản** (hàng chờ yêu cầu xoá),
+cột nhóm tuổi + "Hôm nay N phút" và ô **Đặt nhóm tuổi** ở Người chơi, thẻ công tắc gõ chữ tự do ở tab Thông báo, pill
+"⚠ tự khoá" ở Báo cáo.
 
 **Sửa danh sách lọc**: `PUT /admin/api/filter/:list` kiểm cú pháp rồi ghi vào `<DATA_DIR>/filter/<list>.txt` (ghi tạm +
 đổi tên) và nạp lại; khi nạp, mỗi danh sách lấy từ `<DATA_DIR>/filter/` nếu có, ngược lại từ `server/data/filter/`
@@ -854,6 +857,10 @@ Luồng người chơi: `POST /v1/auth/guest` (mã mời) → access JWT 15' + r
 | S→C | 0x89 | CORRECT {x, z, y, yaw, epoch, reason} | lý do: SPEED 1 · TIME 2 · WATER 3 · OUT_OF_BOUNDS 4 · TELEPORT 5 · MODE 6 · SERVER_MOVE 8 |
 | S→C | 0x8a | WORLD {lịch thời tiết} | |
 
+**Đợt 0 (§10.1):** chỉ THÊM giá trị mã, `PROTO_VERSION` giữ **1**: `EVENT.PLAYTIME = 8`, `EVENT.CHAT_MODE = 9`,
+`CHAT_CODE.PRESET_ONLY = 9`, `CHAT_CODE.PERSONAL_INFO = 10`, `KICK_REASON.PLAYTIME = 8`, `KICK_REASON.ACCOUNT_DELETED = 9`;
+`SYSTEM KICK` mang thêm arg 8 / 9, bố cục byte không đổi.
+
 Mã đóng WS: 1008 tin hỏng · 1009 quá cỡ · 4001 vé/resume sai · 4002 phiên trùng · 4003 cấm · 4004 lệch proto · 4005 đầy ·
 4006 spam · 4007 không HELLO/READY · 4009 bị đuổi · 1001 tắt máy chủ (sau SYSTEM BACKOFF). Lỗi HTTP: `API_ERR` +
 `AUTH_ERR` (§2.2).
@@ -1017,12 +1024,14 @@ chỗ; tài khoản khác vẫn vào.
 
 ### 7.6 An ninh (SEC-2..7)
 
-- **Báo cáo hùa (SEC-2 = SO-5)**: báo cáo `counts` (tính vào tự khoá) chỉ khi có **bằng chứng** (dòng `chatRef` của người bị
-  báo cáo trong 10 phút, hoặc một dòng đã giao, không ẩn, trong 60 m quanh người báo cáo trong 10 phút) VÀ người báo cáo
-  **đáng tin** (tài khoản ≥ 1 ngày, ≥ 30 phút chơi); đếm người khác nhau theo tài khoản VÀ theo IP công khai (/64; IP
-  riêng/loopback không gộp). Mọi báo cáo vẫn vào hàng chờ. Thang tự động từ báo cáo dừng ở mute 24 h (không bao giờ ẩn tin).
-  "Bỏ qua" một báo cáo gỡ luôn khoá tự động mà nó gây ra. Migration `024_report_evidence.sql` (`evidence`, `counts`,
-  `reporter_ip`, `hits`, `purged_at`).
+- **Báo cáo hùa (SEC-2 = SO-5)**: báo cáo `counts` (tính vào tự khoá) khi có **bằng chứng** (dòng `chatRef` của người bị
+  báo cáo trong 10 phút, hoặc một dòng đã giao, không ẩn, trong 60 m quanh người báo cáo trong 10 phút); đếm người khác nhau
+  theo tài khoản VÀ theo IP công khai (/64; IP riêng/loopback không gộp). **Đợt 0 D0-6 đổi:** người báo cáo MỚI (< 1 ngày /
+  < 30 phút chơi) có bằng chứng nay ĐƯỢC TÍNH (cột `reporter_trusted` ghi ai tin cậy theo định nghĩa cũ); trong số người
+  được tính có ≥ 1 người tin cậy → thang cũ (tối đa mute 24 h, không bao giờ ẩn tin), KHÔNG ai tin cậy → LUÔN chỉ bậc 1
+  (mute 10 phút) và mọi báo cáo được tính của đích đặt `escalated = true` (lên đầu hàng chờ + Telegram). Mọi báo cáo vẫn
+  vào hàng chờ. "Bỏ qua" một báo cáo gỡ luôn khoá tự động mà nó gây ra. Migration `024_report_evidence.sql` (`evidence`,
+  `counts`, `reporter_ip`, `hits`, `purged_at`).
 - **Mạng của container game (SEC-3)**: game chỉ còn trên mạng internal (`edge`, `backend`, `adminlink` mới). Container
   **portal** (`server/ops/portal.mjs`, cùng ảnh nhưng chỉ chạy bộ chuyển TCP tối giản, read-only, non-root, 1 CPU / 128 MB /
   64 pid, restart no) là container DUY NHẤT trên `hostlink`: giữ `127.0.0.1:9100/9101` và một lối ra cố định
@@ -1033,8 +1042,10 @@ chỗ; tài khoản khác vẫn vào.
 - **Mã khôi phục (SEC-5)**: lưu `HMAC-SHA256(RECOVERY_PEPPER, mã)` (`recovery_hash_v = 2`, migration `011_recovery_pepper.sql`);
   `RECOVERY_PEPPER` là bí mật mới trong `server/.env` (tự sinh; `chung.ps1` kiểm). Dòng cũ (sha256 trần) được nâng cấp ở lần
   khôi phục thành công kế tiếp. Bản sao lưu chép sang thư mục khác: cảnh báo khi trông giống thư mục đám mây; VAN_HANH §8.
-- **Giữ dữ liệu (SEC-6)**: job purge (6 giờ/lần) xoá `context` (bản chép chat) của báo cáo đã xử lý/bỏ qua quá
-  `CHAT_LOG_DAYS`, xoá báo cáo bỏ qua quá 90 ngày; báo cáo đang mở giữ nguyên.
+- **Giữ dữ liệu (SEC-6)**: job purge (6 giờ/lần, thêm một lần 10 s sau khởi động) xoá theo bảng §10.7: `chat_log` quá 14 ngày
+  (`CHAT_LOG_DAYS`); `context` của báo cáo đã xử lý/bỏ qua quá `max(CHAT_LOG_DAYS, 30)` ngày; `context` của MỌI báo cáo —
+  kể cả đang mở — quá 90 ngày (`purged_at`); báo cáo bỏ qua quá 90 ngày; báo cáo đã xử lý quá 365 ngày (chỉ còn siêu dữ
+  liệu); `sanctions` giữ (không có chữ chat). `playtime_daily` quá 30 ngày do dịch vụ `playtime` dọn.
 - **IPv6 / socket chưa HELLO (SEC-7)**: `ipKey` mở rộng IPv6 đầy đủ (`net.isIPv6` + phân tích; IPv4-mapped → IPv4) rồi
   gộp theo /64 (mặc định) hoặc /48 (pool socket chưa HELLO, recover, guest, /probe); socket chưa HELLO gửi bất kỳ tin nào
   ngoài PING/HELLO bị đóng 1008 ngay. **Chưa làm**: "connect token" HMAC trong `Sec-WebSocket-Protocol` để chỉ tài khoản đã
@@ -1624,3 +1635,269 @@ THỂ OK — 0 lỗi JS", `mp2_nonet` full + lite (0 request lạ, 0 WebSocket, 
 (2) Xô truyền tải `s.bChat` của gateway (2 tin/s) bỏ dòng TRƯỚC `chat.handle` → dòng tự hại khi spam quá nhanh không có SUPPORT_LINE.
 (3) ipad/ipadpro: `#touchButtons` đè `#minimap` góc phải dưới. (4) Flush lúc tắt máy chủ mà lỗi DB thì hàng vẫn mất.
 (5) `#mpServerOld` dùng style nội tuyến chép từ `#mpReload` — nên chuyển vào css. (6) Tách không đều `s ex`, `j av`, `x xx` vẫn lọt (như dot3).
+
+---
+
+## 10. Đợt 0 — tuân thủ + an toàn trẻ em (21–22/10/2026)
+
+Đợt 0 gồm **15 gói việc** (D0-1 … D0-15; đặc tả: `docs/multiplayer/DOT0_SPEC.md`), đã gộp vào nhánh `dot0` / bản này và
+**CHƯA triển khai lên máy chủ thật của chủ dự án**. Mọi con số dưới đây đọc từ mã đã gộp; nơi nào ghi "đổi" là đổi so với
+hành vi trước Đợt 0. Thứ tự triển khai (spec §0.4): **trang client (Pages) TRƯỚC, máy chủ SAU** — client mới gửi thêm
+`ageBand` khi tạo tài khoản (máy chủ cũ bỏ qua trường lạ), còn máy chủ mới BẮT BUỘC `ageBand` nên client cũ sẽ bị 400
+nếu làm ngược thứ tự.
+
+### 10.1 Mã giao thức mới (`js/shared/protocol.js`)
+
+`PROTO_VERSION` giữ **1**; chỉ thêm giá trị mã, không đổi bố cục byte nào. Client cũ bỏ qua EVENT lạ (`net.js onEvent`
+`default: return`) và coi `CLOSE.KICKED` là "không nối lại".
+
+| Mã | Giá trị | Nghĩa |
+|---|---|---|
+| `EVENT.PLAYTIME` | 8 | args `[PLAYTIME_KIND, usedMinToday, limitMin (0 = không giới hạn), minutesUntilReset]` |
+| `EVENT.CHAT_MODE` | 9 | args `[CHAT_MODE, CHAT_MODE_REASON, waitMin (0 = không áp dụng)]` |
+| `CHAT_CODE.PRESET_ONLY` | 9 | tài khoản đang ở chế độ câu soạn sẵn gửi chữ tự do |
+| `CHAT_CODE.PERSONAL_INFO` | 10 | bị chặn vì thông tin cá nhân (SĐT, link, tên MXH, địa chỉ nhà, tên trường) |
+| `KICK_REASON.PLAYTIME` | 8 | hết giờ chơi hôm nay |
+| `KICK_REASON.ACCOUNT_DELETED` | 9 | tài khoản bị xoá theo yêu cầu (D0-15) |
+| `PLAYTIME_KIND` | 1/2/3 | `REMINDER` / `WARN` / `OVER` |
+| `CHAT_MODE` | 0/1 | `PRESET` / `FREE` |
+| `CHAT_MODE_REASON` | 0–6 | `NONE`, `AGE`, `NEW_ACCOUNT`, `PLAY_TIME`, `SANCTION`, `SWITCH_OFF`, `UNKNOWN_AGE` |
+| `API_ERR` mới | chuỗi | `age_band_required`, `bad_age_band`, `age_blocked`, `age_change_denied`, `playtime_over` |
+
+### 10.2 HTTP API — người chơi
+
+| Đường | Vào | Ra / lỗi |
+|---|---|---|
+| `POST /v1/auth/guest` | `{nickname, deviceId, inviteCode?, appearance?, ageBand}` | 200 như cũ + `account.ageBand`; 400 `age_band_required` (thiếu `ageBand`), 400 `bad_age_band` (sai chuỗi), 403 `age_blocked` (`u12`) |
+| `POST /v1/account/age` | `{accessToken, ageBand}` | 200 `{account}`; 400 `bad_age_band`; 401 `unauthorized`; 403 `age_change_denied` (nâng nhóm sau khi đã khai); 403 `banned`; 403 `age_blocked` (đặt `u12`: VẪN lưu rồi từ chối); 429 `rate_limited {retryAfterS}` |
+| `POST /v1/join` | `{accessToken, proto, tier, worldVersion?}` | xem thứ tự kiểm dưới đây |
+| `POST /v1/account/delete-request` | `{accessToken}` — **mọi trường khác bị bỏ qua, không lưu, không ghi log** | 200 `{request: {id, status: 'pending', requestedAt: ISO}, already}`; 401 `unauthorized`; 429 `rate_limited {retryAfterS}` |
+
+**Tạo tài khoản (D0-3).** Chỉ lưu **NHÓM TUỔI** (`accounts.age_band` + `age_set_at`); mọi trường lạ trong body (ví dụ
+`birthYear`) bị bỏ qua. Thứ tự thực tế trong `server/src/api/auth.js`: kiểm hình dạng `nickname`/`deviceId`/`inviteCode` →
+kiểm `ageBand` (thiếu/sai/`u12` → từ chối) → hạn mức `guestDevice` → kiểm biệt danh → mã mời → MỘT giao dịch CSDL. Nhờ vậy
+một khai báo bị từ chối **không tạo gì** (không account, không character, không tiêu mã mời) và không tiêu hạn mức thiết bị.
+
+**Đổi nhóm tuổi (D0-3).** Người chơi chỉ được GIỮ hoặc **HẠ** nhóm; nâng nhóm phải qua trang quản trị (§10.3). Lần khai đầu
+tiên từ `NULL` được chọn bất kỳ nhóm. Câu `UPDATE … FROM (SELECT …) prev` so nhóm mới với chính dòng nó khoá, nên hai tab
+đua nhau không thể nâng nhóm. Đổi nhóm **có hiệu lực ở lần vào sau**, trừ khi HẠ: phiên đang chạy áp ngay (`live.ageBand` +
+bus `account:age_band`). Đặt `u12` thì lưu xong kết thúc phiên đang chạy bằng `SYS KICK(ADMIN=1)` + đóng `4009`.
+Hạn mức: `ageAccount` 5/giờ/tài khoản; route còn có hạn mức IP `refreshIp`.
+
+**`/v1/join` (D0-3, D0-4, D0-15S)** — thứ tự kiểm trong `server/src/api/join.js`:
+`proto` (409 `proto_mismatch`) → access token (401) → hạn mức `joinAccount` (429) → đọc dòng tài khoản: không có **hoặc
+`status='deleted'` → 401 `unauthorized`** → cấm → 403 `banned` → `u12` → 403 `age_blocked` → **dưới 18 (kể cả `NULL`) đã
+hết giờ hôm nay → 403 `playtime_over {retryAfterS, resetAt}`** → hàng chờ. Nhóm tuổi đọc từ CSDL, KHÔNG từ JWT hay body
+(token không mang tuổi). `retryAfterS = ceil(msUntilVnMidnight/1000)`; `resetAt` = ISO của 0 giờ Việt Nam kế tiếp (luôn
+`17:00:00.000Z` vì Việt Nam là UTC+7 cả năm). Người lớn không tra bảng giờ chơi.
+
+**Yêu cầu xoá tài khoản (D0-15S).** Chỉ là YÊU CẦU: không xoá gì, không chặn chơi. Route cố ý KHÔNG đi qua `/v1/join`, nên
+tài khoản bị cấm, dưới 12 hay hết giờ vẫn gửi được. Thứ tự: xác thực token → đọc `status` (không có/`deleted` → 401) → hạn
+mức theo TÀI KHOẢN `deleteRequestAccount` 5/giờ (kiểm SAU xác thực, TRƯỚC khi ghi; cả lần `already` cũng tiêu hạn mức) →
+`INSERT … ON CONFLICT DO NOTHING` dựa vào chỉ mục một phần `deletion_requests_pending_idx`, rồi đọc lại dòng đang chờ:
+hai tab gửi cùng lúc vẫn chỉ MỘT dòng, tab sau nhận `already: true` cùng `id`. Lần đầu gửi `alerts.send('delete_request', …)`
+(không kèm biệt danh/mã tài khoản; lỗi gửi tin không làm hỏng yêu cầu). Route có hạn mức IP `refreshIp` như route tuổi.
+
+**Sau khi tài khoản bị xoá (bia mộ `status='deleted'`):** `/v1/auth/refresh` với refresh token cũ → 401 `unauthorized`;
+`/v1/auth/recover` với mã khôi phục cũ → 401 `recovery_invalid` (hash đã xoá); `/v1/join` với access token còn hạn → **401
+`unauthorized`** (KHÔNG phải 403 `banned`); `/v1/account/age` → 401 `unauthorized` (tài khoản bị cấm vẫn 403 như cũ).
+
+### 10.3 HTTP API — trang quản trị (`server/src/admin/index.js`)
+
+Mọi route dưới đây nằm sau lớp an ninh + xác thực như các route `/admin/api/*` khác (§3.6). Nhãn trên trang:
+tab **"Tổng quan"**, **"Báo cáo"**, **"Xoá tài khoản"**, **"Người chơi"**, **"Mã mời"**, **"Thông báo"**, **"Bộ lọc chat"**,
+**"Mạng"**, **"Nhật ký"**.
+
+| Đường | Vào | Ra |
+|---|---|---|
+| `GET /admin/api/players` · `GET /admin/api/players/:id` (D0-13) | như cũ | thêm `ageBand` (`null` = "chưa khai") và `todayMin = floor(playtime.usedTodayS(accountId)/60)`; thiếu dịch vụ `playtime` hoặc lỗi CSDL → `todayMin: null`, danh sách vẫn tải |
+| `POST /admin/api/players/:id/age` (D0-13) | `{ageBand}` | 200 `{ok, ageBand, previous}`; 400 `bad_request` (id sai) / `bad_age_band`; 404 `not_found`. Chủ dự án đặt MỌI nhóm kể cả NÂNG, một câu `UPDATE … FROM (SELECT …) prev`, ghi `admin_audit` `age_set {from, to}`; phiên đang chạy nhận `live.ageBand` + bus `account:age_band`, đặt `u12` thì `sessions.kick(KICK_REASON.ADMIN)` |
+| `GET /admin/api/safety` (D0-13) | — | `{chatFreeText, configChatFreeText, overridden}` |
+| `POST /admin/api/safety` (D0-13) | `{chatFreeText: boolean}` | 200 cùng hình dạng; 400 `bad_request` nếu không phải boolean. Ghi `admin_audit` `chat_free_text {from,to}`, phát bus `safety:switch` (mọi phiên đang chạy nhận `EVENT CHAT_MODE` NGAY). Đặt bằng đúng giá trị trong tệp cấu hình = BỎ ghi đè. Ghi đè chỉ trong RAM — **mất khi khởi động lại** |
+| `GET /admin/api/deletions?status=pending\|done\|all` (D0-15S) | mặc định `pending`; giá trị khác → 400 `bad_request` | `{requests: [...], pending: <số đang chờ>}`; mỗi phần tử `{id, accountId, status, requestedAt, doneAt, doneBy, displayName, waitH, online}` — `displayName` = tên hiện tại (`null` sau khi xoá), `waitH` = số giờ đã chờ làm tròn xuống (với `done`: từ lúc yêu cầu tới lúc xoá), `online` = đang có phiên. `pending` xếp CŨ NHẤT trước; `done`/`all` mới nhất trước; tối đa 200 dòng |
+| `POST /admin/api/deletions/:id/erase` (D0-15S) | body JSON `{}` | 200 `{ok: true, already, accountId, erased: {chatLog, playtimeDays, refreshTokens, identities, blocks, character, reportsAsReporter}}`; 400 `bad_request` (id không phải số nguyên dương); 404 `not_found`. Yêu cầu đã `done` chạy lại → `already: true`, mọi bước là no-op, không lỗi, không vỡ FK. Ghi `admin_audit` `account_erase`, `target` = accountId, `detail = {requestId, already}` — KHÔNG biết danh |
+
+### 10.4 WebSocket (`server/src/game/gateway.js`, `playtime.js`, `chat/index.js`)
+
+**CHAT_MODE (D0-5).** Máy chủ tính chế độ từ CSDL: `age_band`, `accounts.created_at`, `play_seconds` và
+`max(starts_at)` của mute/shadow/ban CHƯA thu hồi (kick/warn không tính), rồi gọi `chatModeFor()`
+(`js/shared/safety.js`) — KHÔNG tin bất cứ gì client gửi. Phiên mới mặc định `chatMode='preset'` (đóng khi chưa biết).
+`EVENT CHAT_MODE [mode, reason, waitMin]` gửi một lần sau **READY** và sau **RESUMED**; gửi lại mỗi khi chế độ HOẶC lý do
+đổi: trước mỗi tin chat, vòng quét 10 s/lần, bus `sanction` (EVENT SANCTION đi trước; thu hồi → đọc lại chế tài còn hiệu lực
+từ CSDL), bus `account:age_band` (hạ nhóm áp ngay) và bus `safety:switch` (công tắc khẩn). `waitMin = ceil(waitS/60)`.
+Lỗi CSDL khi đọc chế tài lúc HELLO → `SYSTEM BACKOFF` + đóng 1001, không bao giờ vào phiên với trạng thái chế tài chưa biết.
+Thứ tự xét của `chatModeFor`: `SWITCH_OFF` → `UNKNOWN_AGE` (band `NULL`) → `AGE` (không phải 16-17/18+) → `SANCTION`
+(chế tài trong `CHAT_FREE_CLEAN_DAYS` ngày) → `NEW_ACCOUNT` (thiếu tuổi tài khoản HOẶC thiếu giờ chơi; `waitS` = mức thiếu
+LỚN HƠN) → `PLAY_TIME` → `FREE`.
+
+**Giờ chơi (D0-4).** `game/playtime.js` đếm giây chơi theo TÀI KHOẢN + ngày Việt Nam bằng đồng hồ máy chủ; bộ đếm trong RAM
+đọc `playtime_daily` MỘT lần mỗi ngày (thoát vào lại/đổi máy không reset; khởi động lại máy chủ mất ≤ 30 s chưa ghi). Chỉ
+phiên `active` có socket mới đếm. `EVENT PLAYTIME`:
+- `REMINDER` cho MỌI tài khoản mỗi khi số giây chơi hôm nay vượt `k × PLAYTIME_REMINDER_S` (k = 1, 2, …; người lớn
+  `limitMin = 0`);
+- `WARN` MỘT lần cho tài khoản dưới 18 (kể cả `NULL`) khi còn ≤ `PLAYTIME_WARN_BEFORE_S` và chưa hết giờ;
+- `OVER` MỘT lần khi đã dùng hết hạn mức; sau `PLAYTIME_KICK_GRACE_MS` (mặc định 3 s): `SYS KICK(KICK_REASON.PLAYTIME=8)`
+  + đóng `CLOSE.KICKED` (4009); phiên KẾT THÚC (không limbo, không RESUME được), vị trí đã được lưu. Nếu qua 0 giờ VN
+  trước lúc hết ân hạn thì không đá (quỹ ngày mới). HELLO bằng vé xin trước khi hết giờ nhưng tới sau → cũng
+  `SYS KICK(8)` + 4009 và không tạo phiên.
+- `PLAYTIME_ENFORCE=false`: vẫn đếm + gửi `REMINDER`, nhưng KHÔNG `WARN`/`OVER`/đá/chặn vào.
+- Qua 0 giờ VN: bộ đếm về 0, cờ WARN/REMINDER reset, `sessions.flush()` chạy một lần để phần trước 0 giờ không dồn sang ngày mới.
+- Nhóm tuổi đọc lại từ phiên ở MỖI nhịp đếm (`TICK_MS` = 1 s) → HẠ nhóm áp ngay cả hạn mức ngày.
+
+**CHAT (D0-5, D0-1).** Phiên ở chế độ `preset` gửi chữ không khớp `presetId(text)` → `EVENT CHAT_REJECTED [9, 0]`, không ai
+nhận. Nếu chữ đó có từ TỰ HẠI → vẫn gửi `EVENT SUPPORT_LINE` trước và vẫn vào báo cáo tự hại (đường `rejectSupport` sẵn có).
+44 câu soạn sẵn đi qua ĐỦ các cổng cũ (tốc độ, trùng lặp, bộ lọc, mute). Tin bị chặn mà MỌI lý do chặn thuộc
+`{url, phone, handle, address, school}` → `CHAT_REJECTED [10, 0]`; có thêm tục/tình dục/thù ghét/lừa đảo → `[5, 0]` như cũ.
+Bộ lọc (D0-1) thêm mã `address` (số nhà, ngõ/ngách/hẻm/kiệt, N/M + tên, phòng + tòa/tầng/chung cư) và `school` (bậc học +
+tên, "học trường" + tên, "trường" + tên riêng), bịt lỗ hổng tên mạng xã hội (`ins`, "có zalo không", "za lô", "dzalo"); biệt
+danh có thêm lý do `personal` (địa chỉ/trường). Bộ dò viết bằng MÃ trong `js/shared/textfilter.js` — không thêm dòng vào
+`server/data/filter/*.txt`.
+
+**Mua bán (D0-7).** `ACTION.GIVE` (13) khi `config.safety.tradeP2P = false` → `ACTION_RESULT.DENIED` (4) (Đợt 0 đổi từ
+`UNSUPPORTED`); bật → `UNSUPPORTED` (chưa cài đặt). Mọi ACTION khác giữ câu trả lời cũ.
+
+**Leo thang báo cáo (D0-6).** Một báo cáo của người chơi được tính vào tự khoá khi có **bằng chứng** (dòng `chatRef` của
+người bị báo cáo trong 10 phút, hoặc một dòng đã giao, không ẩn, trong 60 m quanh người báo cáo trong 10 phút). Đếm người
+báo cáo khác nhau theo tài khoản VÀ theo IP công cộng (/64; IP riêng/loopback không gộp). **Người báo cáo MỚI (< 1 ngày /
+< 30 phút chơi) có bằng chứng VẪN ĐƯỢC TÍNH**; cột `reporter_trusted` chỉ ghi ai tin cậy theo định nghĩa cũ. Đủ
+`REPORT_THRESHOLD = 3` người trong `REPORT_WINDOW_MS` = 10 phút và đích chưa bị mute/shadow:
+- có ≥ 1 người báo cáo tin cậy → `autoSanction` theo thang cũ (10 phút → 1 giờ → 24 giờ; báo cáo không bao giờ đẩy lên
+  `shadow`);
+- KHÔNG ai tin cậy (đêm đầu) → LUÔN chỉ `mute` bậc 1 (**10 phút**) + một alert `automute`, không leo thang.
+
+Trước khi phát sanction, mọi báo cáo được tính của đích trong cửa sổ đặt `escalated = true` → hàng chờ quản trị xếp
+`(status='open' AND escalated) DESC` lên đầu (rồi cờ an toàn trẻ em, rồi mới nhất). Các lần kiểm ngưỡng của CÙNG một đích
+chạy NỐI TIẾP (chuỗi promise theo đích) — hai báo cáo đồng thời chỉ ra MỘT lệnh khoá. Lỗi trong phần leo thang chỉ ghi warn;
+báo cáo của người chơi vẫn trả OK. "Bỏ qua" một báo cáo gỡ khoá tự động do nó gây ra (cơ chế sẵn có).
+
+### 10.5 Cấu hình mới (`server/src/config.js`, nhóm `safety`)
+
+Đọc bằng `g.*` như các khoá khác; giá trị ngoài biên → `loadConfig` ném lỗi. Trong Docker, container game đọc `server/.env`
+(`docker-compose.yml` `env_file`) — chủ dự án sửa khoá trong `server\.env` rồi `tat-may-chu` + `mo-may-chu`.
+
+| Khoá env | Mặc định | Biên | Nghĩa / dùng ở |
+|---|---|---|---|
+| `PLAYTIME_ENFORCE` | `true` | bool | công tắc giờ chơi (D0-4) |
+| `PLAYTIME_MINOR_DAILY_S` | `3600` | prod [600, 86400]; dev/test [1, 86400] | 60 phút/ngày cho dưới 18 |
+| `PLAYTIME_REMINDER_S` | `1800` | prod [300, 86400]; dev/test [1, 86400] | nhắc sức khoẻ mỗi 30 phút |
+| `PLAYTIME_WARN_BEFORE_S` | `300` | [0, 3600] | báo "còn 5 phút" |
+| `PLAYTIME_KICK_GRACE_MS` | `3000` | [0, 30000] | từ `OVER` tới lúc đóng 4009 |
+| `CHAT_FREE_TEXT` | `true` | bool | công tắc khẩn: tắt = mọi người chỉ câu soạn sẵn (D0-5) |
+| `CHAT_FREE_MIN_PLAY_S` | `3600` | [0, 864000] | giờ chơi tối thiểu để gõ chữ tự do |
+| `CHAT_FREE_MIN_ACCOUNT_AGE_H` | `24` | [0, 720] | tuổi tài khoản tối thiểu, TÍNH BẰNG GIỜ; `config.safety.chatFreeMinAccountAgeS` lưu bằng GIÂY (×3600) |
+| `CHAT_FREE_CLEAN_DAYS` | `7` | [0, 90] | không có mute/shadow/ban mới trong N ngày |
+| `TRADE_P2P` | `false` | bool | Điều 57 Nghị định 147; chỉ bật lại khi luật sư cho phép (D0-7) |
+| `CHAT_LOG_DAYS` | `14` | số ngày > 0 | hạn `chat_log`. KHÔNG nằm trong `config.js`: `server/src/chat/index.js register()` đọc qua `extraEnv` (process.env hoặc `server/.env`); vắng → `POLICY.RETENTION_DAYS = 14` |
+
+`config.safety` đông cứng gồm `{playtimeEnforce, minorDailyS, reminderS, warnBeforeS, kickGraceMs, chatFreeText,
+chatFreeMinPlayS, chatFreeMinAccountAgeS, chatFreeCleanDays, tradeP2P}`. **Biên prod** của `PLAYTIME_MINOR_DAILY_S` (≥ 600 s)
+và `PLAYTIME_REMINDER_S` (≥ 300 s) là mức sàn thật — dev/test cho phép 1 s để test nhanh. `server/test/core_util.mjs
+bootCore()` đặt thêm `CHAT_FREE_MIN_PLAY_S: '0', CHAT_FREE_MIN_ACCOUNT_AGE_H: '0'` cho các test chat cũ;
+`helpers/client.mjs bootTestServer` KHÔNG đặt, nên kiểm thử chấp nhận dùng mặc định thật.
+
+### 10.6 CSDL — migration 040, 041
+
+Migration chạy tự động lúc máy chủ khởi động (`server/src/db/migrate.js`, chỉ tiến, mỗi tệp một giao dịch, ghi
+`schema_migrations` + sha256; sửa tệp đã áp chỉ ghi cảnh báo).
+
+**`040_dot0_safety.sql`** (D0-3, D0-6):
+
+| Thay đổi | Chi tiết |
+|---|---|
+| `accounts.age_band` | `text CHECK (age_band IN ('u12','12-13','14-15','16-17','18+'))`; `NULL` = chưa khai (mọi tài khoản trước Đợt 0). KHÔNG backfill |
+| `accounts.age_set_at` | `timestamptz` — lần khai/hạ gần nhất (đồng hồ máy chủ) |
+| `reports.reporter_trusted` | `boolean NOT NULL DEFAULT false` — người báo cáo đủ định nghĩa tin cậy cũ (≥ 1 ngày, ≥ 30 phút chơi) |
+| `reports.escalated` | `boolean NOT NULL DEFAULT false` — báo cáo được tính vào một lần tự khoá (lên đầu hàng chờ) |
+| `reports_escalated_idx` | `CREATE INDEX … ON reports (escalated, at) WHERE status = 'open'` |
+
+`accounts.birth_year` có sẵn từ migration 001 nhưng **KHÔNG BAO GIỜ được ghi** (luôn `NULL`); chưa xoá cột — để đợt sau khi
+có luật sư.
+
+**`041_account_delete.sql`** (D0-15S):
+
+| Thay đổi | Chi tiết |
+|---|---|
+| `accounts.deleted_at` | `timestamptz` — lúc chủ dự án xoá (`status = 'deleted'` đã có trong CHECK của 001) |
+| `deletion_requests` | `id bigserial PK`, `account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE`, `requested_at timestamptz NOT NULL DEFAULT now()`, `status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done'))`, `done_at timestamptz`, `done_by text` |
+| `deletion_requests_pending_idx` | UNIQUE một phần trên `(account_id) WHERE status = 'pending'` → ≤ 1 yêu cầu chờ/tài khoản |
+| `deletion_requests_status_idx` | `(status, requested_at)` |
+
+Bảng KHÔNG có cột chữ tự do: không email, không điện thoại, không lý do, không IP.
+
+### 10.7 Hạn xoá dữ liệu (spec §0.1)
+
+| Dữ liệu | Hạn | Ai dọn |
+|---|---|---|
+| `chat_log` | **14 ngày** (`CHAT_LOG_DAYS`, mặc định 14 — trước là 30) | `chat.purge()`, mỗi 6 giờ + một lần 10 s sau khởi động |
+| `context` (bản chép chat) của báo cáo ĐÃ xử lý/bỏ qua | `max(CHAT_LOG_DAYS, 30)` ngày | `chat.purge()` |
+| `context` của MỌI báo cáo — kể cả đang mở | **90 ngày** (`CONTEXT_MAX_DAYS`, đặt `purged_at`) | `chat.purge()` |
+| Báo cáo đã BỎ QUA | 90 ngày (`DISMISSED_KEEP_DAYS`) | `chat.purge()` |
+| Báo cáo ĐÃ XỬ LÝ (chỉ còn siêu dữ liệu) | 365 ngày (`ACTIONED_KEEP_DAYS`) | `chat.purge()` |
+| `playtime_daily` | 30 ngày (`KEEP_DAYS`) | `playtime.purge()`, mỗi 6 giờ + một lần 10 s sau khởi động |
+| `sanctions`, `admin_audit` | giữ (không có chữ chat / nhật ký hành động của chủ dự án) | — |
+| Dòng `deletion_requests` đã xong | giữ (chỉ còn id bia mộ + mốc thời gian + ai xoá) | — |
+
+Báo cáo tự chụp 20 dòng ngữ cảnh lúc báo cáo (tối đa 70 mục), nên nhật ký thô 14 ngày vẫn đủ cho báo cáo đến muộn. Báo cáo
+về một tài khoản ĐÃ XOÁ giữ nguyên `target_name`/`context` theo đúng các hạn trên — đó là hồ sơ an toàn của NGƯỜI KHÁC.
+
+### 10.8 Xoá tài khoản — `eraseAccount` (`server/src/admin/erase.js`)
+
+Thứ tự BẮT BUỘC (đổi thứ tự là sai):
+
+1. `sessions.kick(accountId, KICK_REASON.ACCOUNT_DELETED)` → phiên đang chạy HOẶC đang limbo nhận `SYS KICK(9)` + đóng
+   `4009`, phiên kết thúc (không limbo/RESUME). Dòng lưu cuối (vị trí + giờ chơi) được xếp hàng.
+2. `chat.eraseAccount(accountId)` — bỏ khỏi RAM mọi dòng của tài khoản trong `ring`, `byRef` và hàng đợi `pending` CHƯA ghi
+   CSDL, cùng trạng thái RAM theo tài khoản (bucket tốc độ, chống trùng, strikes, chữ số tách, cờ lọc, cờ tự hại, cache
+   chặn, cache chế tài). Tập `gone` chặn luôn một dòng đang xử lý dở lúc xoá được ghi lại sau đó.
+3. `await sessions.flush()` rồi `await chat.flush()` — mọi lần ghi đang bay land TRƯỚC giao dịch dưới. Mỗi bước bọc
+   try/catch: lỗi ghi không chặn việc xoá.
+4. MỘT `db.tx`, đúng thứ tự: `DELETE social_blocks WHERE account_id = $1 OR target_id = $1` → `chat_log` → `playtime_daily`
+   → `refresh_tokens` → `identities` → `characters` → `UPDATE reports SET reporter_id/reporter_name/reporter_ip = NULL
+   WHERE reporter_id = $1` → bia mộ `accounts`: `status='deleted'`, `deleted_at = COALESCE(deleted_at, now())`,
+   `recovery_hash = NULL`, `age_band = NULL`, `age_set_at = NULL`, `last_seen = NULL`, `play_seconds = 0`,
+   `invite_id = NULL`, `birth_year = NULL`, `verified_phone_at = NULL`, `locale = 'vi'` → `deletion_requests` đang chờ:
+   `status='done'`, `done_at = now()`, `done_by = <actor>`.
+5. Phòng hờ: `server/src/game/persist.js flushRows` lọc `status <> 'deleted'` NGAY TRONG câu SQL (JOIN `accounts`), nên
+   hàng retry `playtime_daily` / `play_seconds` / `last_seen` không làm dữ liệu sống lại.
+
+**XOÁ:** biệt danh, nhân vật + ngoại hình + vị trí, nhóm tuổi, giờ chơi, mã khôi phục, refresh token, danh tính thiết bị
+(`identities`), danh sách chặn hai chiều, nhật ký chat, tên trên các báo cáo tài khoản này ĐÃ GỬI.
+**GIỮ:** báo cáo người khác gửi VỀ tài khoản này (kể cả `context`/`target_name`, theo hạn §10.7), `sanctions`, `admin_audit`
+(thêm một dòng `account_erase` không biệt danh), các dòng `deletion_requests` (bia mộ + mốc thời gian).
+**KHÔNG BAO GIỜ `DELETE FROM accounts`:** `reports.target_id` là `NOT NULL … ON DELETE CASCADE`, xoá dòng sẽ xoá luôn báo
+cáo NGƯỜI KHÁC gửi về tài khoản đó — kẻ quấy rối tự xoá tài khoản để xoá bằng chứng. Bia mộ không còn dữ liệu cá nhân,
+FK vẫn đúng. Chạy lại lần hai: mọi bước no-op, trả `already: true`, không vỡ FK.
+
+### 10.9 Hạn mức mới (`server/src/game/ratelimit.js`)
+
+| Tên | Giá trị | Dùng ở |
+|---|---|---|
+| `ageAccount` | 5/giờ, burst 5 | `POST /v1/account/age` theo tài khoản |
+| `deleteRequestAccount` | 5/giờ, burst 5 | `POST /v1/account/delete-request` theo tài khoản (mọi lần gọi hợp lệ đều tiêu) |
+| `guestDevice` | 5/giờ, burst 5 | `POST /v1/auth/guest` theo thiết bị (Đợt 0 kiểm `ageBand` TRƯỚC hạn mức này) |
+| `refreshIp` | 10/s, burst 200 | hạn mức IP của `/v1/account/age` và `/v1/account/delete-request` |
+| `joinAccount` | 0,5/s, burst 10 | `/v1/join` theo tài khoản (hỏi hàng chờ cách ≥ 2 s) |
+
+### 10.10 Kiểm thử của Đợt 0
+
+Máy chủ (`npm test` trong `server/`, PGlite): `shared_safety`, `age_band`, `playtime`, `chat_gate`, `report_escalation`,
+`trade_switch`, `admin_dot0`, `account_delete`, `safety_filter_personal` (`server/test/*.test.js`). Client (`tests/net/`):
+`session_age`, `age_playtime_ui`, `quickpanel`, `reloadloop`, `icons`, `delete_request` (chạy kèm loader
+`--import ./tests/net/register.mjs` như các tệp khác). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`)
+do Opus giữ; người triển khai chạy `npm test` trước khi đưa lên máy chủ thật.
+
+### 10.11 Còn mở sau Đợt 0
+
+- **Chưa triển khai:** mã đã gộp nhưng máy chủ thật chưa cập nhật; làm đúng thứ tự client → máy chủ (§10 đầu mục). Migration
+  040/041 chưa chạy trên dữ liệu thật (tự chạy khi khởi động phiên bản mới).
+- **Đợt 1 (spec §5):** thang tin cậy đầy đủ thay bộ ngưỡng tạm; bánh xe câu; hoạt ảnh cử chỉ (39–44 hiện chỉ là chữ); kết bạn
+  trà đá + DM; link chia sẻ an toàn (máy chủ tạo, dưới 16 không kèm toạ độ); điều khiển chạm thế hệ 2, gõ Telex/VNI; UPS +
+  trang bảo trì. Trước khi mở rộng: mã phụ huynh, OTP, luật sư.
+- **Giới hạn đã biết:** tuổi TỰ KHAI và tài khoản thứ hai (cần mã mời mới) là lách được — thiện chí, chưa phải tuân thủ;
+  tài khoản bị CẤM vĩnh viễn không lấy được access token mới nên không tự gửi được yêu cầu xoá (chưa có đường khác — chủ dự
+  án quyết định 21/10 không có liên hệ công khai; xem lại khi có đăng nhập Google/OTP); công tắc chữ tự do trên trang quản
+  trị mất khi khởi động lại (phải đặt `CHAT_FREE_TEXT=false` trong `server/.env` nếu muốn lâu dài); khởi động lại máy chủ
+  mất ≤ 30 s giờ chơi chưa ghi; `birth_year` vẫn còn cột (luôn NULL) chờ luật sư.
+- **`server/.env.example` vẫn ghi `CHAT_LOG_DAYS=30`** và chưa liệt kê các khoá `safety` mới (spec §0.3 cấm gói việc sửa `.env*`;
+  `ensureEnvFile` chỉ sinh khoá bí mật nên `server/.env` thật không chép dòng này). Ai chép `.env.example` thành `server/.env` sẽ giữ
+  chat 30 ngày, trái §0.1 — chủ dự án sửa mẫu thành `14` (VAN_HANH §17.7).

@@ -521,9 +521,14 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 
 Kế hoạch cho chủ dự án: `docs/multiplayer/KE_HOACH.md`. Kỹ thuật như đã xây: `docs/multiplayer/SERVER.md`. Sổ tay vận hành cho
 chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/multiplayer/MP1_SPEC.md`.
-**LỆCH QUYẾT ĐỊNH 21/10/2026:** chủ dự án đã duyệt chat **mở dần theo mức tin cậy**, nhãn 12+, 60 phút/ngày cho dưới 18 tuổi, tắt mua bán giữa người chơi (`docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0). Máy chủ hiện tại VẪN cho mọi người gõ tự do trong 40 m và chưa có nhóm tuổi; sửa ở Đợt 0–1 của lộ trình §4.1 trước khi mời thêm người.
-**Đợt 0 (spec 21/10/2026): `docs/multiplayer/DOT0_SPEC.md`** — 14 gói việc (nhóm tuổi, 60 phút/ngày, cổng chat câu soạn sẵn, lọc địa chỉ/trường,
-leo thang báo cáo đêm đầu, hạn xoá nhật ký 14 ngày, vỏ app). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`, mốc dot3:
+**ĐÃ KHỚP (Đợt 0, nhánh `dot0`, CHƯA triển khai lên máy chủ thật):** chủ dự án đã duyệt chat **mở dần theo mức tin cậy**
+(`docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0); Đợt 0 đã làm phần tối thiểu khớp quyết định: nhóm tuổi tự khai + chặn dưới 12,
+60 phút/ngày cho dưới 18, cổng chat tạm thời (chữ tự do chỉ 16+ đủ 24 giờ + 60 phút chơi + 7 ngày không chế tài; còn lại 44 câu soạn sẵn),
+mua bán giữa người chơi tắt (`TRADE_P2P=false`), nhật ký chat 14 ngày, leo thang báo cáo đêm đầu. Thứ tự triển khai:
+trang client (Pages) trước, máy chủ sau. Còn mở cho Đợt 1 (spec §5): thang tin cậy đầy đủ, bánh xe câu, hoạt ảnh cử chỉ,
+kết bạn trà đá + DM, link chia sẻ an toàn, điều khiển chạm thế hệ 2, gõ Telex/VNI; trước khi mở rộng: mã phụ huynh, OTP, luật sư.
+**Đợt 0 (spec 21/10/2026): `docs/multiplayer/DOT0_SPEC.md`** — **15 gói việc** (nhóm tuổi, 60 phút/ngày, cổng chat câu soạn sẵn, lọc địa chỉ/trường,
+leo thang báo cáo đêm đầu, hạn xoá nhật ký 14 ngày, vỏ app; D0-15 thêm 21/10: nút "Yêu cầu xoá tài khoản" trong game → hàng chờ ở trang quản trị → xoá/ẩn danh). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`, mốc dot3:
 42/48 trượt đúng lý do). Đo trên dot3: bộ lọc hiện LỌT 100 % câu địa chỉ nhà ("nhà mình ở số 12 Lạch Tray") và tên trường ("mình học trường THCS …"),
 cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
 - **D0-1 bộ lọc thông tin cá nhân (21/10/2026, `js/shared/textfilter.js` + `server/test/safety_filter_personal.test.js`):** thêm mã `address`, `school`
@@ -650,6 +655,11 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   `SYS KICK(9)` → `session.forget()` + hộp `#mpGone` (đóng → `labelTitle()` về ô tạo tài khoản mới). `js/ui/chat.js` nhận tham số
   `onDeleteRequest` → nút chân bảng 👥 (chỉ gắn khi có hàm). `privacy.html` mục 8 viết lại đúng luồng (không email/điện thoại/mailto).
   Test `tests/net/delete_request.test.mjs` (8 test, fetch giả).
+- **Đợt 0 — tổng kết (15 gói việc, 21–22/10/2026):** mã đã gộp, **CHƯA triển khai lên máy chủ thật** (thứ tự §0.4: trang client trước,
+  máy chủ sau). Tài liệu: giao thức + API + cấu hình + CSDL + hạn xoá + xoá tài khoản ở `docs/multiplayer/SERVER.md` §10; sổ tay chủ dự án ở
+  `docs/multiplayer/VAN_HANH.md` §17; đặc tả ở `docs/multiplayer/DOT0_SPEC.md`. Giới hạn đã biết nằm trong từng dòng D0-x ở trên (tuổi tự khai
+  và tài khoản thứ hai lách được; tài khoản bị cấm vĩnh viễn không gửi được yêu cầu xoá; công tắc chữ tự do mất khi khởi động lại; Đợt 1 thay
+  thang tin cậy). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`), Opus đọc cả hai diff ở các gói F4.
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
@@ -743,7 +753,8 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   dù mọi lớp CACHED → TẠO LẠI container game = ngắt mọi người ~10 s; `mo-may-chu.ps1` nay KHÔNG `--build` khi game + portal
   đang chạy và /healthz ok ("giữ nguyên") — chạy lại để mở tunnel không còn khởi động lại máy chủ. (4) Tài khoản bot tạo qua
   127.0.0.1 (miễn giới hạn IP) rồi nối qua tunnel bằng refresh token — tạo qua tunnel thì `guestIp` 30/giờ/IP chặn. (5) Tối
-  đầu tiên mọi tài khoản < 1 ngày → báo cáo luôn "không tính tự khoá", chủ phải tự xem tab Báo cáo. (6) Điện thoại dọc: lớp
+  đầu tiên mọi tài khoản < 1 ngày → báo cáo luôn "không tính tự khoá", chủ phải tự xem tab Báo cáo. **(Đợt 0 đổi: từ D0-6,
+  người báo cáo mới CÓ bằng chứng vẫn được tính → đêm đầu vẫn có thể tự khoá 10 phút; xem D0-6 ở trên.)** (6) Điện thoại dọc: lớp
   `#rotateHint` phủ TRÊN hộp "Máy chủ lạ" (phải bấm "Vẫn chơi màn hình dọc" hoặc xoay ngang trước). Kịch bản:
   `C:/Users/Admin/hp-world-work/mp2b/tun/playtest.mjs` (`--mobile` chỉ phần điện thoại); khoá GPU lấy TRƯỚC khi bật tunnel
   (chờ khoá sau khi bật thì đồng hồ 15 phút của tunnel chạy không), watchdog `docker rm -f` mỗi tunnel sau 15 phút.
@@ -812,6 +823,15 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (Đợt 0 — tuân thủ + an toàn trẻ em, 15 gói việc; Opus điều phối, DeepSeek-V4.1-Flash thực thi qua `ds_bestof` — gói F4
+  k = 2 (đề spec ∥ đề spec + ghi chú cài đặt của Opus), gói F1 k = 1; Opus đọc mọi diff, tự sửa phần nhỏ):** nhóm tuổi tự khai + chặn dưới 12; 60 phút/ngày cho dưới 18 theo ngày Việt Nam (máy chủ đếm);
+  cổng chat tạm thời (chữ tự do chỉ 16+ đủ 24 giờ + 60 phút chơi + 7 ngày không chế tài, còn lại 44 câu soạn sẵn); lọc địa chỉ nhà, tên trường,
+  tên mạng xã hội trong chat + biệt danh; leo thang báo cáo đêm đầu; nhật ký chat 14 ngày; mua bán giữa người chơi tắt; vỏ như app (safe-area,
+  font tự host), biểu tượng PNG tự vẽ, chống vòng lặp tải lại + trang chính sách dữ liệu; trang quản trị (nhóm tuổi, giờ chơi hôm nay, công tắc
+  chữ tự do, báo cáo tự khoá lên đầu); nút "Yêu cầu xoá tài khoản" trong game → hàng chờ quản trị → xoá/ẩn danh (bia mộ, không bao giờ
+  `DELETE FROM accounts`). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`); `npm test` máy chủ ≈ 308 test
+  (xanh ở các lần gộp WP), `tests/net` xanh. Tài liệu: `SERVER.md` §10, `VAN_HANH.md` §17. **CHƯA triển khai lên máy chủ thật**; Đợt 1: thang tin cậy đầy đủ,
+  bánh xe câu, hoạt ảnh cử chỉ, DM, link chia sẻ an toàn.
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
   9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).
   - **OWN-INCITE-M-FIRSTPERSON (mức 4) + TF-INCITE-NEGATION-BYPASS** (`js/shared/textfilter.js` `isIncitement`, F4 `--diverse`,
