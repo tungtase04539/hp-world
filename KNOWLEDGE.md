@@ -552,6 +552,12 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   trẻ em cho bên thứ ba, font cùng gốc với trang). `index.html` thêm `viewport-fit=cover`; các lớp UI dùng `env(safe-area-inset-*)` với
   `max(giá trị cũ, …)` (HUD, joystick/nút, chat, màn tiêu đề, gợi ý xoay, hộp phủ) — env = 0 trên máy tính nên bố cục không đổi.
   `sw.js` chỉ cache GLB/HDR/BIN (không có danh sách app-shell) nên không thêm font vào precache. Atlas bảng tên canvas giữ nguyên.
+- **D0-11 (biểu tượng PNG tự vẽ, 21/10/2026):** `tools/gen_icons.mjs` dựng hoa phượng bằng đa giác tự viết (5 cánh thìa mép gợn:
+  4 cánh cam-đỏ viền sẫm, đầu cánh bo tròn, cánh trên vàng có vệt đỏ dọc cánh, 10 nhị cong + bao phấn sẫm, nền `#c62828`), rasterize thuần JS (`node:zlib`,
+  siêu mẫu 4×4, PNG RGBA lọc 0) — không emoji/font/Chrome. `node tools/gen_icons.mjs` ghi `assets/icons/` 5 PNG (192, 512, maskable 512,
+  apple-touch-icon 180, favicon 32) + `icon.svg`, cùng đầu vào → cùng byte; bản maskable thu 0,92 để hình gọn trong vòng an toàn 80 %.
+  `manifest.json` bỏ data-URI emoji → 3 mục PNG (192 any, 512 any, 512 maskable) + SVG tự vẽ; `index.html` favicon 32 PNG + apple-touch-icon.
+  Test `tests/net/icons.test.mjs` (9 test: CRC/IHDR, pixel nền/cánh/tâm, vòng an toàn, khử răng cưa, tất định, chạy script).
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
