@@ -65,10 +65,12 @@ Quyết định gốc (đã duyệt, không bàn lại): `docs/research/NGHIEN_C
 | D0-11 | Biểu tượng PNG tự vẽ + manifest + apple-touch-icon | F1 | S | D0-10 (cùng `index.html`) | `a10_shell.test.mjs` |
 | D0-12 | Phát hiện vòng lặp tải lại (iOS) + trang "Chính sách dữ liệu" | F1 | S–M | D0-11 (cùng `index.html`) | `a10_shell.test.mjs` |
 | D0-13 | Trang quản trị: cột nhóm tuổi, giờ chơi hôm nay, đặt lại nhóm tuổi, công tắc chữ tự do, báo cáo `escalated` lên đầu | F1 | S | D0-3, D0-4, D0-6 | (Opus kiểm tay + `a6`) |
-| D0-14 | Tài liệu cuối đợt: `KNOWLEDGE.md` §8c (bỏ dòng "LỆCH QUYẾT ĐỊNH" khi đã khớp), `SERVER.md` (giao thức + cấu hình mới), `VAN_HANH.md` (khoá cấu hình cho chủ dự án) | F1 | S | tất cả | — (Opus đọc) |
+| D0-14 | Tài liệu cuối đợt: `KNOWLEDGE.md` §8c (bỏ dòng "LỆCH QUYẾT ĐỊNH" khi đã khớp), `SERVER.md` (giao thức + cấu hình mới), `VAN_HANH.md` (khoá cấu hình cho chủ dự án) — gồm cả D0-15 | F1 | S | tất cả | — (Opus đọc) |
+| D0-15 | Nút "Yêu cầu xoá tài khoản" trong game → hàng chờ ở trang quản trị → xoá/ẩn danh dữ liệu cá nhân (quyết định chủ dự án 21/10, thêm sau khi viết spec). Hai phần chạy song song: **D0-15S** máy chủ + trang quản trị, **D0-15C** client + `privacy.html` | **F4** | M | D0-3, D0-6, D0-12, D0-13 | `a15_delete_request.test.mjs` |
 
 **Sóng chạy song song (không đụng tệp nhau):** Sóng A = D0-1 ∥ D0-2 ∥ D0-10. Sóng B = D0-3 ∥ D0-11. Sóng C = D0-4 ∥ D0-12. Sóng D = D0-5.
-Sóng E = D0-6 ∥ D0-8. Sóng F = D0-7 ∥ D0-9 ∥ D0-13. Sóng G = D0-14. Gộp theo thứ tự WP; mỗi lần gộp chạy `npm test` + kiểm thử chấp nhận.
+Sóng E = D0-6 ∥ D0-8. Sóng F = D0-7 ∥ D0-9 ∥ D0-13. Sóng F2 = D0-15 (D0-15S ∥ D0-15C). Sóng G = D0-14. Gộp theo thứ tự WP; mỗi lần gộp
+chạy `npm test` + kiểm thử chấp nhận.
 
 **Kích cỡ:** XS < 50 dòng, S 50–200, M 200–500.
 **F4** = Opus spec này + kiểm thử chấp nhận mù, `ds_bestof --diverse --k 2` (F1 ∥ F1+spec), Opus đọc CẢ HAI diff (an toàn trẻ em / chống lách).
@@ -429,7 +431,8 @@ Kiểm: `tools/qa/mp2_c1_unit.mjs`, `tools/qa/clearance.mjs` (route `**/js/main.
 **`privacy.html`** (tiếng Việt dễ hiểu, tự viết; liên kết từ màn tiêu đề và hộp khai tuổi): lưu gì (biệt danh, nhóm tuổi, giờ chơi theo ngày, vị trí nhân vật,
 nhật ký chat, báo cáo, mã thiết bị ngẫu nhiên, IP rút gọn trong báo cáo); KHÔNG lưu gì (ngày sinh, số điện thoại, ảnh, email); giữ bao lâu (§0.1 bảng);
 để làm gì; xoá tài khoản thế nào (liên hệ chủ dự án — ghi cách liên hệ do chủ dự án điền, để chỗ trống `[liên hệ]`); trẻ dưới 12 không được chơi; đây là
-bản thử kín phi thương mại.
+bản thử kín phi thương mại. **Đã thay (quyết định chủ dự án 21/10):** KHÔNG in email, điện thoại hay liên hệ công khai nào — xoá tài khoản CHỈ qua nút
+"Yêu cầu xoá tài khoản" trong game (D0-15 nối nút và viết lại mục xoá tài khoản của trang).
 
 ### D0-13 — Trang quản trị (F1, S)
 **Tệp:** `server/src/admin/index.js`, `server/admin/admin.js`, `server/admin/index.html`, `server/admin/admin.css`.
@@ -439,7 +442,151 @@ Danh sách người chơi: cột "Nhóm tuổi" (chưa khai = "chưa khai"), "H�
 
 ### D0-14 — Tài liệu cuối đợt (F1, S)
 **Tệp:** `KNOWLEDGE.md` (§8c + dòng nhật ký §10), `docs/multiplayer/SERVER.md` (mã giao thức §2.1, API §2.6–§2.7, cấu hình §2.4, hạn xoá §0.1),
-`docs/multiplayer/VAN_HANH.md` (chủ dự án: cách tắt gõ chữ khẩn cấp, cách đặt lại nhóm tuổi, ý nghĩa "⚠ tự khoá"). Chỉ ghi điều đã gộp và đã kiểm.
+`docs/multiplayer/VAN_HANH.md` (chủ dự án: cách tắt gõ chữ khẩn cấp, cách đặt lại nhóm tuổi, ý nghĩa "⚠ tự khoá", **cách xử lý hàng chờ "Xoá tài khoản"
+của D0-15 và những gì còn lại sau khi xoá**). `SERVER.md` ghi cả route + migration + mã KICK của D0-15. Chỉ ghi điều đã gộp và đã kiểm.
+
+### D0-15 — Yêu cầu xoá tài khoản trong game (F4, M) — thêm 21/10 theo quyết định chủ dự án
+**Quyết định chủ dự án (21/10, ghi đè chỗ `[liên hệ]` của D0-12):** yêu cầu xoá tài khoản CHỈ đi qua một nút trong game — không email, không số điện thoại,
+không liên hệ công khai nào. Người chơi (hoặc cha mẹ dùng chính máy của con) bấm nút → hộp xác nhận tiếng Việt → máy chủ ghi yêu cầu → trang quản trị có
+hàng chờ → chủ dự án bấm một nút để XOÁ/ẨN DANH thật dữ liệu cá nhân → người chơi thấy lời báo rõ ràng.
+Chia hai phần chạy SONG SONG (không chung tệp), cùng hợp đồng dưới đây: **D0-15S** (máy chủ + trang quản trị) và **D0-15C** (client + `privacy.html`).
+Mã dây duy nhất mới, đã thêm sẵn cùng spec này: `KICK_REASON.ACCOUNT_DELETED = 9` trong `js/shared/protocol.js` (chỉ thêm, `PROTO_VERSION` giữ 1;
+client cũ coi `CLOSE.KICKED` là thôi nối lại).
+
+**Quyết định Opus (có lý do):**
+| Câu hỏi | Chốt | Vì sao |
+|---|---|---|
+| Xoá hẳn dòng `accounts` hay giữ bia mộ? | GIỮ một dòng "bia mộ": `status = 'deleted'`, `deleted_at`, mọi cột cá nhân về NULL/mặc định. | `reports.target_id` là `NOT NULL … ON DELETE CASCADE`: xoá hẳn tài khoản sẽ XOÁ LUÔN báo cáo người khác gửi về người đó (kẻ quấy rối tự xoá tài khoản để xoá bằng chứng). Bia mộ không còn dữ liệu cá nhân, FK vẫn đúng. |
+| Báo cáo về người bị xoá (`target_id`) | Giữ NGUYÊN (kể cả `context`, `target_name`), theo đúng hạn §0.1 (ngữ cảnh ≤ 30/90 ngày, dòng xoá sau 90/365 ngày). | Đó là hồ sơ an toàn của NGƯỜI KHÁC; hạn xoá §0.1 đã là "ngắn nhất đủ dùng". |
+| Báo cáo người bị xoá đã gửi (`reporter_id`) | Giữ báo cáo (về người khác), đặt `reporter_id`, `reporter_name`, `reporter_ip` = NULL. Ngữ cảnh giữ theo hạn §0.1. | Báo cáo về kẻ quấy rối phải còn; danh tính người báo cáo (thường là trẻ) thì xoá. |
+| `sanctions` của người bị xoá | Giữ (không có nội dung chat; là hồ sơ quyết định của chủ dự án, nối với báo cáo). | Như D0-6: chế tài không chứa chữ chat. |
+| `admin_audit` | Giữ (nhật ký hành động của chủ dự án) + thêm một dòng `account_erase` (không ghi biệt danh). | Trách nhiệm giải trình. |
+| Người chơi đang chơi lúc bị xoá | `SYS KICK(ACCOUNT_DELETED = 9)` + đóng 4009, phiên KẾT THÚC (không limbo/RESUME). | Mã đóng sẵn có; client cũ hiểu là thôi nối lại. |
+| Khi nào xoá | Chủ dự án bấm trên trang quản trị (không tự động). Hàng chờ tô đỏ yêu cầu chờ > 48 giờ; mỗi yêu cầu mới gửi một tin báo (không biệt danh). | Chủ dự án quyết; nhắc để xử lý trong vài ngày (NĐ 13/2023 có hạn xử lý yêu cầu xoá — cần luật sư xác nhận con số, không in hạn cam kết cho người chơi). |
+| Người chơi bị cấm / dưới 12 / hết giờ hôm nay | Endpoint nhận mọi tài khoản `status <> 'deleted'` có access token hợp lệ; KHÔNG đi qua `/v1/join` nên `age_blocked`/`playtime_over` không chặn việc yêu cầu xoá. | Quyền xoá dữ liệu không phụ thuộc quyền chơi. (Tài khoản bị cấm vĩnh viễn không lấy được access token mới — giới hạn đã biết, ghi `KNOWLEDGE`.) |
+
+**Lược đồ — `server/src/db/migrations/041_account_delete.sql` (MỚI):**
+```sql
+ALTER TABLE accounts ADD COLUMN deleted_at timestamptz;   -- lúc chủ dự án xoá (status = 'deleted' đã có trong CHECK của 001)
+CREATE TABLE deletion_requests (
+  id            bigserial PRIMARY KEY,
+  account_id    uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  requested_at  timestamptz NOT NULL DEFAULT now(),
+  status        text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done')),
+  done_at       timestamptz,
+  done_by       text
+);
+CREATE UNIQUE INDEX deletion_requests_pending_idx ON deletion_requests (account_id) WHERE status = 'pending';  -- ≤ 1 yêu cầu chờ / tài khoản
+CREATE INDEX deletion_requests_status_idx ON deletion_requests (status, requested_at);
+```
+Bảng KHÔNG có cột chữ tự do: không email, không điện thoại, không lý do, không IP.
+
+**HTTP người chơi (D0-15S, trong `server/src/api/auth.js`, cùng chỗ `/v1/account/age`):**
+- `POST /v1/account/delete-request {accessToken}` →
+  - 200 `{request: {id: number, status: 'pending', requestedAt: ISO}, already: false}` lần đầu (tạo một dòng `pending`);
+  - 200 cùng `request` (cùng `id`) với `already: true` khi đã có yêu cầu đang chờ — KHÔNG tạo dòng thứ hai (kể cả hai tab gửi cùng lúc: dựa vào chỉ mục
+    duy nhất `deletion_requests_pending_idx`, `INSERT … ON CONFLICT DO NOTHING` rồi đọc dòng đang chờ; không đọc-rồi-ghi);
+  - 401 `{error:'unauthorized'}`: token sai/hết hạn, tài khoản không còn, hoặc `status = 'deleted'`;
+  - 429 `{error:'rate_limited', retryAfterS}`: hạn mức theo TÀI KHOẢN `LIMITS.deleteRequestAccount = [5 / H, 5]` (`server/src/game/ratelimit.js`),
+    kiểm SAU khi xác thực, TRƯỚC khi ghi CSDL; mọi lần gọi hợp lệ (cả lần `already`) đều tiêu hạn mức. Route vẫn có hạn mức IP như route tuổi (`refreshIp`).
+  - Mọi trường khác trong body (email, phone, reason, nickname…) bị BỎ QUA, không lưu, không ghi log.
+  - Lần đầu (không phải `already`): `alerts.send('delete_request', 'Có yêu cầu xoá tài khoản mới. Mở trang quản trị → thẻ "Xoá tài khoản" để xử lý.')`
+    — không kèm biệt danh/mã tài khoản; lỗi gửi tin báo không làm hỏng yêu cầu (bắt lỗi, không chờ).
+- Sau khi xoá, các route cũ phải trả lời đúng: `/v1/auth/refresh` với refresh token cũ → 401 `unauthorized` (token đã xoá); `/v1/auth/recover` với mã
+  khôi phục cũ → 401 `recovery_invalid` (hash đã xoá); `/v1/join` với access token còn hạn → **401 `unauthorized`** (KHÔNG phải 403 `banned`: sửa
+  `server/src/api/join.js` để `status = 'deleted'` → 401); `/v1/account/age` → 401 `unauthorized` (sửa nhánh lỗi: `deleted` → 401, `banned` vẫn 403).
+
+**HTTP quản trị (D0-15S, `server/src/admin/index.js`, sau xác thực như mọi route `/admin/api/*`):**
+- `GET /admin/api/deletions?status=pending|done|all` (mặc định `pending`; giá trị khác → 400 `bad_request`) → `{requests: [...], pending: <số yêu cầu đang chờ>}`;
+  mỗi phần tử `{id, accountId, status, requestedAt, doneAt, doneBy, displayName, waitH, online}` — `displayName` = tên hiện tại (`null` sau khi xoá),
+  `waitH` = số giờ đã chờ (làm tròn xuống; với `done` = giờ từ lúc yêu cầu tới lúc xoá), `online` = đang có phiên. `pending` xếp CŨ NHẤT trước;
+  `done`/`all` mới nhất trước; tối đa 200 dòng.
+- `POST /admin/api/deletions/:id/erase` (body JSON `{}`) → 200 `{ok: true, already: boolean, accountId, erased: {chatLog, playtimeDays, refreshTokens,
+  identities, blocks, character, reportsAsReporter}}` (số dòng bị xoá/sửa); `already: true` khi yêu cầu đã `done` (vẫn chạy lại toàn bộ bước dọn — mọi
+  bước là no-op, không lỗi, không vỡ FK); id không phải số nguyên dương → 400 `bad_request`; không có → 404 `not_found`. Ghi `admin_audit`
+  `account_erase`, `target` = accountId, `detail` = `{requestId, already}` (KHÔNG biệt danh).
+
+**Thao tác xoá — `eraseAccount` trong tệp MỚI `server/src/admin/erase.js`** (hàm xuất, test gọi được; `admin/index.js` chỉ gọi nó). Thứ tự bắt buộc:
+1. Phiên đang chạy (cả `limbo`): `sessions.kick(accountId, KICK_REASON.ACCOUNT_DELETED)` → `SYS KICK(9)` + đóng `CLOSE.KICKED` (4009), phiên kết thúc.
+2. `chat.eraseAccount(accountId)` (phương thức MỚI của dịch vụ chat, `server/src/chat/index.js`): bỏ khỏi RAM mọi dòng của tài khoản trong `ring`,
+   `byRef` và hàng đợi `pending` CHƯA ghi CSDL (dòng nói ngay trước khi bị xoá không được quay lại `chat_log` sau đó), cùng mọi trạng thái RAM theo tài
+   khoản (bucket tốc độ, chống trùng, strikes, chữ số tách, cờ lọc, cờ tự hại, cache chặn, cache chế tài). Không đụng dòng của người khác.
+3. `await` lần ghi cuối của phiên (`sessions.flush()`; nó xếp sau lần ghi đang bay) rồi `await chat.flush()`. Mỗi bước bọc try/catch: lỗi ghi không chặn
+   việc xoá.
+4. MỘT giao dịch CSDL (`db.tx`):
+   `DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1` · `DELETE FROM chat_log WHERE account_id = $1` ·
+   `DELETE FROM playtime_daily WHERE account_id = $1` · `DELETE FROM refresh_tokens WHERE account_id = $1` · `DELETE FROM identities WHERE account_id = $1` ·
+   `DELETE FROM characters WHERE account_id = $1` (biệt danh, ngoại hình, vị trí; tên#số được giải phóng) ·
+   `UPDATE reports SET reporter_id = NULL, reporter_name = NULL, reporter_ip = NULL WHERE reporter_id = $1` ·
+   `UPDATE accounts SET status = 'deleted', deleted_at = COALESCE(deleted_at, now()), recovery_hash = NULL, age_band = NULL, age_set_at = NULL,
+   last_seen = NULL, play_seconds = 0, invite_id = NULL, birth_year = NULL, verified_phone_at = NULL, locale = 'vi' WHERE id = $1` ·
+   `UPDATE deletion_requests SET status = 'done', done_at = now(), done_by = <actor> WHERE account_id = $1 AND status = 'pending'`.
+   GIỮ NGUYÊN: báo cáo có `target_id = $1`, `sanctions`, `admin_audit`, các dòng `deletion_requests` (chỉ còn id bia mộ + mốc thời gian).
+5. Phòng hờ (một lần ghi thất bại được thử lại 30 s sau): `server/src/game/persist.js flushRows` KHÔNG ghi `playtime_daily` và KHÔNG cộng
+   `play_seconds`/`last_seen` cho tài khoản `status = 'deleted'` (lọc trong chính câu SQL, ví dụ JOIN `accounts` với `status <> 'deleted'`).
+`birth_year` không bao giờ được ghi giá trị khác NULL (§0.7). Không đổi `PROTO_VERSION`, không đổi bố cục byte.
+
+**Trang quản trị (D0-15S, `server/admin/admin.js`, `server/admin/index.html`, `server/admin/admin.css` nếu cần):** thẻ mới "Xoá tài khoản" (badge = số
+yêu cầu đang chờ, cập nhật khi mở trang/thẻ và sau mỗi lần xoá). Bảng yêu cầu đang chờ: "Yêu cầu lúc", "Người chơi" (tên#số, bấm mở trang người chơi như
+thẻ Người chơi), "Đã chờ" (giờ; > 48 giờ tô đỏ), "Đang chơi", nút "Xoá dữ liệu tài khoản". Bấm nút → `confirm()` tiếng Việt nói rõ: sẽ xoá biệt danh,
+nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, phiên đăng nhập, mã thiết bị, danh sách chặn, nhật ký chat, tên trên báo cáo đã gửi; người đang chơi
+bị đưa ra; GIỮ báo cáo người khác gửi về người này (theo hạn xoá) và lịch sử chế tài; KHÔNG hoàn tác được. Bên dưới: "Đã xử lý" (50 yêu cầu `done` gần
+nhất: lúc yêu cầu, lúc xoá, ai xoá). Mọi chữ người chơi chèn bằng `textContent` (hàm `h()` sẵn có), không `innerHTML`.
+
+**Client (D0-15C): `js/net/session.js`, `js/net/net.js`, `js/ui/chat.js`, `js/i18n.js`, `css/style.css`, `privacy.html`, test `tests/net/delete_request.test.mjs`.**
+- `session.requestDeletion()` → `ensureAccess()` rồi `POST /v1/account/delete-request` với body ĐÚNG `{accessToken}` (không gì khác); 401 → bỏ access,
+  làm mới một lần rồi thử lại (như `setAgeBand`); trả `{ok: true, already, request}` hoặc đối tượng lỗi chuẩn của `post()` (`{ok:false, error, status,
+  retryAfterS}`; không ném lỗi). Không xoá kho tài khoản (yêu cầu chỉ là yêu cầu).
+- **Nút ở màn tiêu đề:** `<button id="mpDelete" class="mp-link">` chữ `delBtn`, đặt NGOÀI `#mpPanel` (sau dòng máy chủ / dòng khoá "Chơi một mình")
+  để hộp chặn tuổi (`applyAgeGate` ẩn panel) KHÔNG ẩn nó; hiện khi và chỉ khi `session.hasAccount` (và người chơi không từ chối máy chủ lạ), cập nhật
+  trong `labelTitle()`. Cha mẹ bấm được ngay ở màn đầu, không cần vào thành phố, kể cả khi con đã hết giờ hoặc tài khoản đã khai dưới 12.
+- **Nút trong game:** bảng "👥 Người chơi quanh đây" của `js/ui/chat.js` có thêm nút chân bảng `<button id="ppDelete">` chữ `delBtn` CHỈ khi `createChat`
+  nhận tham số mới `onDeleteRequest` (hàm); bấm → đóng bảng rồi gọi `onDeleteRequest()`. `net.js makeChat()` truyền `onDeleteRequest: openDeleteBox`.
+  Giữ chat.js đúng bộ API DOM nó đang dùng (các test cũ dựng DOM giả tối thiểu).
+- **Hộp xác nhận `#mpDel`** (`role="dialog"`, `aria-modal="true"`, dựng lại thẻ `.mpCodeCard` sẵn có): tiêu đề `delTitle`; đoạn `delBody` với `{NAME}` =
+  `session.displayName` (chèn bằng `textContent`, không `innerHTML` với dữ liệu); dòng nhỏ `delNote`; hai nút `delCancel` (mặc định có focus, đóng hộp,
+  không gửi gì) và `delConfirm` (màu cảnh báo). Bấm `delConfirm` → khoá hai nút, chữ `delSending` → `session.requestDeletion()`:
+  thành công `already = false` → nội dung thành `delDone`; `already = true` → `delAlready` với `{AT}` = `requestedAt` theo giờ máy (HH:MM ngày DD/MM/YYYY,
+  chỉ để hiển thị); cả hai chỉ còn một nút `delOk` (đóng). Lỗi → dòng `role="alert"` trong hộp: `network`/`timeout` → `delErr_network`, `rate_limited` →
+  `delErr_rate_limited`, 401 / `unauthorized` / `no_account` → `delErr_unauthorized`, còn lại → `delErr`; mở lại hai nút để thử lại. Một hộp tại một thời
+  điểm (mở lần hai khi đang mở → không mở chồng). Hộp vừa màn 390×844 dọc lẫn 1280×720, nút cao ≥ 44 px, không cuộn ngang, giữ safe-area (D0-10).
+- **Bị xoá khi đang chơi:** `SYS KICK` với arg `KICK_REASON.ACCOUNT_DELETED` → như mọi KICK (thôi nối lại, banner `mpSys_kick` với `mpKick_9`) VÀ
+  `session.forget()` + hộp `#mpGone` chữ `delGone` + nút `delOk` (đóng → `labelTitle()`: màn đầu trở về ô tạo tài khoản mới).
+- **QA** (chỉ localhost / `?qa=1`, như các hook QA sẵn có): `net.qa.openDeleteBox()`, `net.qa.deleteGone()` (hiện hộp `#mpGone` không cần máy chủ).
+- **Chữ (vi + en trong `js/i18n.js`, chép NGUYÊN VĂN bản vi):**
+  | khoá | vi | en |
+  |---|---|---|
+  | `delBtn` | Yêu cầu xoá tài khoản | Request account deletion |
+  | `delTitle` | Yêu cầu xoá tài khoản | Request account deletion |
+  | `delBody` | Tài khoản {NAME} cùng biệt danh, nhân vật, nhóm tuổi, giờ chơi, mã khôi phục và nhật ký chat sẽ bị xoá vĩnh viễn, không lấy lại được, kể cả bằng mã khôi phục. | The account {NAME} with its nickname, character, age group, play time, recovery code and chat log will be deleted for good and cannot be restored, not even with the recovery code. |
+  | `delNote` | Không cần email hay số điện thoại. Cha mẹ có thể bấm nút này trên máy của con. Trong lúc chờ xử lý, bạn vẫn chơi bình thường. | No email or phone number needed. Parents can press this button on their child's device. You can keep playing while the request is waiting. |
+  | `delConfirm` | Gửi yêu cầu xoá | Send deletion request |
+  | `delCancel` | Thôi, giữ tài khoản | No, keep my account |
+  | `delSending` | Đang gửi… | Sending… |
+  | `delDone` | Đã gửi yêu cầu xoá tài khoản. Chủ dự án sẽ xử lý sớm; khi xoá xong, bạn sẽ được đưa ra khỏi thành phố và tài khoản này không vào lại được nữa. | Your deletion request has been sent. The project owner will handle it soon; once the account is deleted you will leave the city and this account can no longer be used. |
+  | `delAlready` | Bạn đã gửi yêu cầu xoá lúc {AT}. Yêu cầu đang chờ chủ dự án xử lý, không cần gửi lại. | You already sent a deletion request at {AT}. It is waiting for the project owner; there is no need to send it again. |
+  | `delOk` | Đã hiểu | Got it |
+  | `delErr` | Chưa gửi được yêu cầu. Hãy thử lại sau. | The request could not be sent. Please try again later. |
+  | `delErr_network` | Không gửi được yêu cầu. Hãy kiểm tra mạng rồi thử lại. | The request could not be sent. Check your connection and try again. |
+  | `delErr_rate_limited` | Bạn vừa gửi nhiều lần. Hãy thử lại sau ít phút. | You have sent this several times. Please try again in a few minutes. |
+  | `delErr_unauthorized` | Máy chủ không còn tài khoản này (có thể đã được xoá). | The server no longer has this account (it may already be deleted). |
+  | `delGone` | Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Hải Phòng 3D! | Your account has been deleted as requested. Thank you for playing Hai Phong 3D! |
+  | `mpKick_9` | ` (tài khoản đã được xoá theo yêu cầu)` | ` (account deleted on request)` |
+- **`privacy.html` mục "8. Xoá tài khoản"** viết lại cho ĐÚNG luồng trên (chép nguyên văn ý, câu chữ tự nhiên): bấm nút **Yêu cầu xoá tài khoản** trong
+  game — ở màn hình đầu ngay dưới lời chào, hoặc trong bảng 👥 Người chơi quanh đây khi đang chơi; cha mẹ có thể bấm trên máy của con; trò chơi hỏi lại
+  một lần rồi gửi yêu cầu; không cần email, số điện thoại hay giấy tờ; trong lúc chờ vẫn chơi được. Chủ dự án xem danh sách yêu cầu trên trang quản trị và
+  xoá: biệt danh và nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, mã đăng nhập, mã thiết bị, danh sách chặn, nhật ký chat của bạn và tên bạn trên
+  các báo cáo bạn đã gửi; đang chơi thì bị đưa ra khỏi thành phố và thấy thông báo; sau đó không lấy lại được kể cả bằng mã khôi phục. Còn lại: báo cáo
+  người khác gửi về bạn và báo cáo bạn đã gửi về người khác (không còn tên bạn) — hồ sơ an toàn của người chơi khác, có thể chứa vài dòng chat lúc báo cáo,
+  giữ đúng thời hạn ở mục 4 rồi tự xoá; lịch sử xử lý vi phạm (không có nội dung chat); một dòng ghi nhận yêu cầu đã được xử lý (không có thông tin cá
+  nhân). Trang KHÔNG chứa email, số điện thoại, `mailto:` hay chỗ trống `[liên hệ]`. Cập nhật dòng "Cập nhật:" và mục mở đầu nếu cần cho khớp.
+
+**Test của WP (fixer viết):** D0-15S `server/test/account_delete.test.js` (yêu cầu + idempotent + hạn mức + bỏ trường lạ; hàng chờ quản trị; xoá đủ bảng,
+bia mộ, báo cáo giữ/ẩn danh đúng, phiên đang chơi nhận KICK 9 + 4009, dòng chat nói ngay trước khi xoá không quay lại sau 1,5 s, giờ chơi không quay lại;
+xoá lần hai `already`; refresh/recover/join/age sau khi xoá trả 401). D0-15C `tests/net/delete_request.test.mjs` (fetch giả: `requestDeletion` gửi đúng
+`{accessToken}`, 401 → làm mới một lần; ánh xạ lỗi → khoá chữ; đủ khoá vi có dấu + en).
+**Kiểm thử chấp nhận mù:** `a15_delete_request.test.mjs`. **Ảnh (Opus, dưới khoá GPU):** màn đầu có nút + hộp xác nhận + hộp "đã gửi" ở 1280×720 và
+390×844; thẻ "Xoá tài khoản" của trang quản trị trước/sau khi xoá.
 
 ---
 

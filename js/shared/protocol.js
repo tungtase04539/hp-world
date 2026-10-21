@@ -67,6 +67,7 @@ export const SYS = Object.freeze({
 export const KICK_REASON = Object.freeze({
   ADMIN: 1, CHEAT: 2, ABUSE: 3, IDLE: 4, SHUTDOWN: 5, PROTOCOL: 6, BACKPRESSURE: 7,
   PLAYTIME: 8,          // out of play time for today (see PLAYTIME_KIND.OVER)
+  ACCOUNT_DELETED: 9,   // the owner erased this account on the player's request (Đợt 0 D0-15, DOT0_SPEC §3 D0-15)
 });
 export const AUTH_REASON = Object.freeze({ BAD_TICKET: 1, EXPIRED: 2, REUSED: 3, BAD_RESUME: 4, NO_HELLO: 5 });
 
