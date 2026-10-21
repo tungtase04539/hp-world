@@ -28,6 +28,42 @@
     {
       "glob": "netprobe.html",
       "why": "trang đo mạng gửi cho người thử (docs/multiplayer/VAN_HANH.md §12); import js/shared/codec.js, protocol.js, clock.js"
+    },
+    {
+      "glob": "privacy.html",
+      "why": "Đợt 0 (D0-12): trang chính sách dữ liệu / quyền riêng tư — index.html (chân màn tiêu đề) + js/net/net.js (hộp khai tuổi, hàng chờ xoá tài khoản) mở"
+    },
+    {
+      "glob": "assets/fonts/*.woff2",
+      "why": "Đợt 0 (D0-11): phông Be Vietnam Pro (SIL OFL 1.1, tự lưu — không tải Google Fonts) — css/style.css + privacy.html @font-face; tên tệp cố định, /assets/* cache bất biến 1 năm ⇒ đổi phông = đổi tên tệp"
+    },
+    {
+      "glob": "assets/fonts/OFL.txt",
+      "why": "giấy phép SIL OFL 1.1 của Be Vietnam Pro — OFL buộc phát hành kèm phông"
+    },
+    {
+      "glob": "assets/icons/icon.svg",
+      "why": "Đợt 0 (D0-11): biểu tượng vector — manifest.json icons"
+    },
+    {
+      "glob": "assets/icons/icon-32.png",
+      "why": "Đợt 0 (D0-11): favicon PNG — index.html <link rel=icon> (ảnh tự vẽ bằng tools/gen_icons.mjs, không phải ảnh chụp)"
+    },
+    {
+      "glob": "assets/icons/apple-touch-icon.png",
+      "why": "Đợt 0 (D0-11): biểu tượng màn hình chính iOS — index.html <link rel=apple-touch-icon> (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "assets/icons/icon-192.png",
+      "why": "Đợt 0 (D0-11): biểu tượng PWA — manifest.json (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "assets/icons/icon-512.png",
+      "why": "Đợt 0 (D0-11): biểu tượng PWA — manifest.json (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "assets/icons/icon-maskable-512.png",
+      "why": "Đợt 0 (D0-11): biểu tượng PWA maskable — manifest.json (tools/gen_icons.mjs)"
     }
   ],
   "exclude": [
