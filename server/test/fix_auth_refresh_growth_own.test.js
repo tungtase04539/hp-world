@@ -12,7 +12,8 @@ import { bootCore, post, guest } from './core_util.mjs';
 import { AUTH, hashToken, purgeRefreshTokens } from '../src/api/auth.js';
 
 const SESSION_KEYS = ['accessToken', 'accessExpiresIn', 'refreshToken', 'refreshExpiresAt', 'account'];
-const ACCOUNT_KEYS = ['discriminator', 'displayName', 'id', 'kind', 'nickname'];
+// Đợt 0 (DOT0_SPEC §2.6): account JSON now includes the self-declared age band (string or null).
+const ACCOUNT_KEYS = ['ageBand', 'discriminator', 'displayName', 'id', 'kind', 'nickname'];
 
 // Timestamps for the limiter's own clock (checkHttp uses Date.now()); always increasing so successive calls really do
 // simulate time passing, without sleeping 30 s in the test.

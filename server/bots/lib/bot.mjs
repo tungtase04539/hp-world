@@ -108,7 +108,7 @@ export class Bot {
     }
     if (!access) {
       const nick = NICKS[this.s.idx % NICKS.length] + (this.s.idx % 10000);
-      const r = await this._http('/v1/auth/guest', { nickname: nick, deviceId: this.s.deviceId, inviteCode: this.s.invite || undefined });
+      const r = await this._http('/v1/auth/guest', { nickname: nick, deviceId: this.s.deviceId, inviteCode: this.s.invite || undefined, ageBand: '18+' });
       if (r.status !== 200 && r.status !== 201) {
         const ra = +(r.headers.get('retry-after') || 0);
         throw Object.assign(new Error(`guest ${r.status} ${r.body.error || ''}`), { code: 'guest_' + r.status, retryAfterS: ra });

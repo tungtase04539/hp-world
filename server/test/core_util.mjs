@@ -20,11 +20,17 @@ export async function bootCore(over = {}) {
 export const deviceId = () => 'dev_' + crypto.randomBytes(8).toString('hex');
 
 export async function post(s, path, body, headers = {}) {
-  return getJson(s.game + path, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', ...headers } });
+  // Đợt 0 (D0-3): new guests must declare an age band. Requests to the guest route that do not set the field get
+  // '18+' so the older tests keep their meaning; a test that wants the "missing ageBand" path passes
+  // `{ ageBand: undefined }` explicitly (an own property — JSON.stringify then drops it, so the server sees it missing).
+  let out = body;
+  if (path === '/v1/auth/guest' && body && typeof body === 'object' && !Array.isArray(body)
+      && !Object.prototype.hasOwnProperty.call(body, 'ageBand')) out = { ...body, ageBand: '18+' };
+  return getJson(s.game + path, { method: 'POST', body: JSON.stringify(out), headers: { 'content-type': 'application/json', ...headers } });
 }
 
 export async function guest(s, nickname = 'Khach', extra = {}) {
-  const r = await post(s, '/v1/auth/guest', { nickname, deviceId: deviceId(), ...extra });
+  const r = await post(s, '/v1/auth/guest', { nickname, deviceId: deviceId(), ageBand: '18+', ...extra });
   if (r.status !== 200) throw new Error(`guest ${r.status} ${JSON.stringify(r.body)}`);
   return r.body;
 }

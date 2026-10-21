@@ -6,15 +6,17 @@
 export const VN_OFFSET_MS = 7 * 3600 * 1000;
 export const vnDay = (t = Date.now()) => new Date(t + VN_OFFSET_MS).toISOString().slice(0, 10);
 
-// → {account: {id, kind, status, play_seconds}, character: {...} | null} | null
+// → {account: {id, kind, status, play_seconds, age_band, created_at}, character: {...} | null} | null
+// age_band (string | null) and created_at (Date for timestamptz, as returned by the driver) let later WPs apply the
+// age/play-time/chat-gate rules from the DB clock — never from the token or the client.
 export async function loadPlayer(db, accountId) {
   const r = await db.one(
-    `SELECT a.id, a.kind, a.status, a.play_seconds, c.id AS char_id, c.nickname, c.discriminator, c.display_name,
+    `SELECT a.id, a.kind, a.status, a.play_seconds, a.age_band, a.created_at, c.id AS char_id, c.nickname, c.discriminator, c.display_name,
             c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw
        FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [accountId]);
   if (!r) return null;
   return {
-    account: { id: r.id, kind: r.kind, status: r.status, play_seconds: Number(r.play_seconds) || 0 },
+    account: { id: r.id, kind: r.kind, status: r.status, play_seconds: Number(r.play_seconds) || 0, age_band: r.age_band, created_at: r.created_at },
     character: r.char_id ? {
       id: r.char_id, nickname: r.nickname, discriminator: r.discriminator, displayName: r.display_name,
       appearance: r.appearance ? new Uint8Array(r.appearance) : null,

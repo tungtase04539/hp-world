@@ -538,6 +538,15 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
 - **D0-2 (mã dùng chung, 21/10/2026):** `js/shared/protocol.js` thêm mã EVENT/CHAT_CODE/KICK_REASON/API_ERR của Đợt 0 (`PROTO_VERSION` giữ 1);
   `js/shared/safety.js` có nhóm tuổi + `chatModeFor` (chính sách cổng chat: xét đúng thứ tự §2.2, đầu vào lạ thì đóng — chỉ `freeTextEnabled === true` mới mở);
   `js/shared/quickchat.js` 44 câu soạn sẵn vi/en (không import textfilter). Test: `server/test/shared_safety.test.js` (15 test).
+- **D0-3 (nhóm tuổi phía máy chủ, 21/10/2026):** migration `040_dot0_safety.sql` thêm `accounts.age_band` (CHECK đúng 5 nhóm, NULL = tài khoản cũ chưa khai)
+  + `age_set_at`, cờ báo cáo `reporter_trusted`/`escalated` + index; KHÔNG lưu ngày/năm sinh (`birth_year` vẫn NULL, không ghi). Chỉ lưu NHÓM TUỔI.
+  `POST /v1/auth/guest` bắt buộc `ageBand` (thiếu → 400 `age_band_required`, sai → 400 `bad_age_band`), `u12` → 403 `age_blocked` TRƯỚC hạn mức
+  thiết bị/kiểm biệt danh/mã mời/giao dịch (không tạo gì, không tiêu mã mời). `POST /v1/account/age` cho khai lần đầu rồi chỉ được GIỮ hoặc HẠ
+  nhóm bằng MỘT câu UPDATE nguyên tử (`age_band IS NULL OR array_position(AGE_BANDS, mới) <= array_position(AGE_BANDS, cũ)`), nâng → 403
+  `age_change_denied`, đặt `u12` thì VẪN lưu rồi trả 403; hạn mức 5 giờ/tài khoản. `/v1/join` đọc `age_band` từ CSDL (không từ JWT — token không
+  mang tuổi) và chặn `u12` bằng 403 `age_blocked`; NULL được vào nhưng bị các WP sau coi là dưới 16/18. Hạ nhóm áp ngay cho phiên đang chạy,
+  khai lần đầu từ NULL thì không đụng phiên, `u12` thì kết thúc phiên bằng mã cũ (`SYSTEM KICK(ADMIN)` + close 4009). `loadPlayer` trả thêm
+  `account.age_band` + `account.created_at`.
 - **D0-10 (font + safe-area, 21/10/2026):** Be Vietnam Pro tự host trong `assets/fonts/` — 9 woff2 (400/600/700 × vietnamese/latin-ext/latin)
   + `OFL.txt`, `@font-face` trong `css/style.css` có `unicode-range` đúng bộ và `font-display: swap`; KHÔNG gọi fonts.googleapis.com (không gửi IP
   trẻ em cho bên thứ ba, font cùng gốc với trang). `index.html` thêm `viewport-fit=cover`; các lớp UI dùng `env(safe-area-inset-*)` với
