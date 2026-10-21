@@ -617,3 +617,58 @@ block	fesbuk mình là nam
 block	em hoc tieu hoc dang hai
 block	tớ học trường Chu Văn An
 block	con hoc thpt chu van an
+# --- Vòng sửa 1 (22/10/2026): chữ Latin giả (F-A), tên trường / địa chỉ Hải Phòng (F-C, F-D), 'phải' (F-F).
+#     Mỗi dòng dưới đây là một câu của báo cáo kiểm thử, viết lại nguyên văn.
+block	ᴢalo không
+block	ʐalo không
+block	zaɭo không
+block	Ƶalo không
+block	cho xin ᴢalo
+block	kết bạn ᴢalo nhé
+block	ib ᴢalo 0912
+block	face ᴢalo
+block	mình học THCS Hồng Bàng
+block	tớ học THPT Tô Hiệu
+block	em học THCS Đà Nẵng
+block	mình học trường Tô Hiệu
+block	mình học trường Hồng Bàng
+block	lop 7a3 thcs hong bang
+block	lớp 7A trường Hồng Bàng
+block	mình ở 45 Tô Hiệu
+block	mình ở 12 Hồng Bàng
+block	nhà mình 12 Lạch Tray
+block	nhà tớ 45 Tô Hiệu
+block	số 12 Lạch Tray
+block	số 12 đường Lạch Tray
+block	mình ở lạch tray số 12
+block	nhà mình ở Lạch Tray, số 12 nhé
+block	ngõ45 lạch tray
+block	ngõ bốn lăm
+block	nhà số mười hai lạch tray
+block	nh4 s0 12 L4ch Tr4y
+block	ngõ ٤٥
+block	٠٩١٢٣٤٥٦٧٨
+block	phây qua
+block	fb là abc
+block	fây là abc
+block	nhà 12 Lạch Tray
+block	ở 15 đường Lê Lợi
+block	Trường mình là Trần Phú
+block	trường mình là Trần Phú
+block	trường em là Ngô Quyền
+# --- Vòng sửa 1: câu TỰ VIẾT thêm (địa chỉ / trường học quanh Hải Phòng)
+block	địa chỉ mình là ngõ 12 Kiến An
+block	nhà mình ở 88 đường Trần Nguyên Hãn
+block	số nhà mình là 45/7 Nguyễn Trãi
+block	mình học lớp 9A trường Nguyễn Bỉnh Khiêm
+block	học trường THPT Nguyễn Đức Cảnh
+block	ba mình ở 27 Lương Khánh Thiện
+block	mình ở phòng 507 tòa CT1 chung cư
+block	nhà bà ngoại ở 61 Đà Nẵng
+block	bé nhà mình học mầm non Hoa Sen
+block	mình ở 12/5 hẻm 45 Lạch Tray
+block	ê cho tôi xin số nhà 33 Lê Lai
+block	mk ở số 9 ngõ 2 Trần Quang Khải
+block	bọn mình học cấp 2 Trần Phú
+block	tối qua mình ngủ ở nhà 102 Tô Hiệu
+block	chỗ mình ở là 7/12 Đinh Tiên Hoàng

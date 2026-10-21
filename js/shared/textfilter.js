@@ -13,7 +13,9 @@
 //     opts     { maxChars?: number (default CHAT.MAX_CHARS) }
 //   analyzeChat(text, opts?) → filterChat's fields + { flag, support, hits: [{reason, term}] }   (server uses this)
 //   checkNickname(name) → { ok, reason }   reason: null | length | chars | reserved | brand | profanity | contact |
-//                                             personal (home address or school)
+//                                             personal (home address or school). A nickname may use only ASCII
+//                                             letters/digits, " _.-", đ/Đ and Vietnamese letters (a–z/đ + Vietnamese
+//                                             marks); look-alike letters are refused as 'chars'.
 //   normalize(text) → NFC + invisible chars removed + controls → space + collapsed whitespace + trim
 //   setLists({ profanity, mild, sexual, hate, scam, probe, selfharm, allow, ambiguous, reserved })  each value: an
 //     array of lines or one text blob in the server/data/filter/*.txt syntax. Missing keys keep their current list.
@@ -62,15 +64,36 @@ const CONFUSE = {
   'α': 'a', 'β': 'b', 'γ': 'y', 'δ': 'd', 'ε': 'e', 'ζ': 'z', 'η': 'n', 'θ': 'o', 'ι': 'i', 'κ': 'k', 'μ': 'u', 'ν': 'v',
   'ο': 'o', 'π': 'n', 'ρ': 'p', 'σ': 'o', 'ς': 's', 'τ': 't', 'υ': 'u', 'χ': 'x', 'ω': 'w',
   'ı': 'i', 'ł': 'l', 'ø': 'o', 'ɑ': 'a', 'ɩ': 'i', 'ɡ': 'g', 'ʟ': 'l', 'ɴ': 'n', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe',
+  // Latin small capitals (U+1D00–1D2B, plus ꜰ/ꜱ): NFKC and toLowerCase leave them unchanged, and they are Script=Latin,
+  // so without this table "ᴢalo" is an ordinary Latin word for every check (fixer round 1, F-A)
+  'ᴀ': 'a', 'ʙ': 'b', 'ᴄ': 'c', 'ᴅ': 'd', 'ᴇ': 'e', 'ꜰ': 'f', 'ɢ': 'g', 'ʜ': 'h', 'ɪ': 'i', 'ᴊ': 'j', 'ᴋ': 'k',
+  'ᴍ': 'm', 'ᴏ': 'o', 'ᴘ': 'p', 'ʀ': 'r', 'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u', 'ᴠ': 'v', 'ᴡ': 'w', 'ʏ': 'y', 'ᴢ': 'z',
+  // IPA / hooked letters in the Latin script (U+0250–02AF)
+  'ɐ': 'a', 'ɒ': 'a', 'ɓ': 'b', 'ɔ': 'o', 'ɕ': 'c', 'ɖ': 'd', 'ɗ': 'd', 'ɘ': 'e', 'ə': 'e', 'ɛ': 'e', 'ɜ': 'e',
+  'ɞ': 'e', 'ɠ': 'g', 'ɦ': 'h', 'ɧ': 'h', 'ɨ': 'i', 'ɫ': 'l', 'ɬ': 'l', 'ɭ': 'l', 'ɮ': 'l', 'ɱ': 'm', 'ɲ': 'n',
+  'ɳ': 'n', 'ɵ': 'o', 'ɹ': 'r', 'ɺ': 'r', 'ɻ': 'r', 'ɽ': 'r', 'ɾ': 'r', 'ʁ': 'r', 'ʂ': 's', 'ʃ': 's', 'ʅ': 's',
+  'ʆ': 's', 'ʈ': 't', 'ʉ': 'u', 'ʊ': 'u', 'ʋ': 'v', 'ʌ': 'v', 'ʍ': 'w', 'ʎ': 'y', 'ʐ': 'z', 'ʑ': 'z', 'ʒ': 'z',
+  'ʓ': 'z', 'ʗ': 'c', 'ʘ': 'o', 'ʝ': 'j', 'ʞ': 'k', 'ʠ': 'q', 'ʦ': 't', 'ʧ': 't', 'ʨ': 't',
+  // Latin Extended-B stroked / hooked letters (lower-case forms; fold() lower-cases first)
+  'ƀ': 'b', 'ƃ': 'b', 'ƈ': 'c', 'ƒ': 'f', 'ƙ': 'k', 'ƚ': 'l', 'ƛ': 'l', 'ƞ': 'n', 'ƥ': 'p', 'ƫ': 't', 'ƭ': 't',
+  'Ʈ': 't', 'ƶ': 'z', 'ȥ': 'z', 'ȴ': 'l', 'ȵ': 'n', 'ȶ': 't', 'ȷ': 'j', 'ȼ': 'c', 'ɀ': 'z', 'Ƀ': 'b', 'Ʉ': 'u',
+  'Ʌ': 'v', 'ɇ': 'e', 'ɉ': 'j', 'ɋ': 'q', 'ɍ': 'r', 'ɏ': 'y', 'ȿ': 's', 'ⱥ': 'a', 'ⱦ': 't', 'ⱡ': 'l', 'Ɫ': 'l',
+  'Ᵽ': 'p', 'Ɽ': 'r', 'ⱨ': 'h', 'ⱪ': 'k', 'ⱱ': 'v', 'ⱳ': 'w',
 };
+// Vietnamese tone / quality marks. A Latin letter that decomposes to an ASCII base + ONLY these marks is a Vietnamese
+// letter (ă, ệ, ờ …), never a look-alike: fold()'s generic fallback below must not touch it.
+const VIET_MARK = new Set(['̀', '́', '̃', '̉', '̣', '̂', '̆', '̛']);
+const VIET_MARK_RE = /[̛̣̀́̃̉̂̆]/u;
 const LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i', '|': 'i', '€': 'e', '¡': 'i' };
 const JOINER = new Set(['.', ',', '-', '_', '*', "'", '"', '`', '~', '^', '+', '=', '/', '\\', ':', ';', '#', '(', ')', '[', ']', '{', '}', '<', '>', '·', '•', '…', '’', '‘', '“', '”', '-', '–', '—', '%', '&', '?']);
 const LETTER = /\p{L}/u;
 const MARK = /\p{M}/u;
 const ASCII_LETTER = /[a-z]/;
 
-// per-code-point fold: NFKC (full-width / math letters), lower-case, look-alikes → Latin. Returns {s, conf}
+// per-code-point fold: NFKC (full-width / math letters), lower-case, look-alikes → Latin, non-ASCII digits → ASCII.
+// Returns {s, conf}; conf = the character had to be rewritten (look-alike / styled letter / foreign digit).
 const foldCache = new Map();
+const ND_RE = /\p{Nd}/u;
 function fold(ch) {
   let r = foldCache.get(ch);
   if (r) return r;
@@ -78,6 +101,30 @@ function fold(ch) {
   let conf = false;
   if (s.length && CONFUSE[s] !== undefined) { s = CONFUSE[s]; conf = true; }
   else if (s !== ch.toLowerCase() && ch.charCodeAt(0) > 0x7f) conf = /[a-z0-9]/.test(s);   // full-width / styled letters
+  // D0-1: non-ASCII decimal digits (Arabic-Indic ٠–٩, Persian ۰–۹, Devanagari ०–९, …) become ASCII digits, so the phone
+  // and address detectors see the same number the reader sees ("ngõ ٤٥", "٠٩١٢٣٤٥٦٧٨"). Full-width / math digits are
+  // already ASCII after NFKC. Digit value = distance from the start of the contiguous run of Nd code points.
+  if (s.length === 1 && s > '9' && ND_RE.test(s)) {
+    const cp = s.codePointAt(0);
+    let start = cp;
+    for (let k = 0; k < 10; k++) {
+      if (start > 0 && ND_RE.test(String.fromCodePoint(start - 1))) start--;
+      else break;
+    }
+    const v = cp - start;
+    if (v >= 0 && v <= 9) { s = String(v); conf = true; }
+  }
+  // generic look-alike fallback: a non-ASCII Latin letter whose NFD base is an ASCII letter plus only NON-Vietnamese
+  // combining marks (ⱥ, ᵬ, ạ̄-style inventions) reads as that letter. Vietnamese letters (base + tone/quality mark) are
+  // left alone — 'đ' never decomposes, and it is handled by analyzeWord().
+  if (s.length === 1 && s.charCodeAt(0) > 0x7f && !conf) {
+    const d = [...s.normalize('NFD')];
+    if (d.length > 1 && /^[a-z]$/.test(d[0])) {
+      let ok = true;
+      for (let i = 1; i < d.length; i++) if (!MARK.test(d[i]) || VIET_MARK.has(d[i])) { ok = false; break; }
+      if (ok) { s = d[0]; conf = true; }
+    }
+  }
   r = { s, conf };
   if (foldCache.size < 4096) foldCache.set(ch, r);
   return r;
@@ -691,6 +738,9 @@ function detectHandle(toks, flat, display) {
   for (let i = 0; i < toks.length; i++) {
     let plat = PLAT_KEYS.has(toks[i].key) && toks[i].word;
     let span = 1;
+    // F-F: a SHORT key shared with an ordinary word is only a platform name when the token is one of the accepted
+    // spellings. "phải"/"phai"/"phái" canon to 'fai', the key of "phây", but their spelling is 'phai', not 'phay'.
+    if (plat && toks[i].key.length < 4 && !PLAT_SPELLINGS.has(stripAll(toks[i].acc).toLowerCase())) plat = false;
     // D0-1: a platform key reached by an unusual spelling ("dzalo", "zaloo", "zalô") is a disguise by itself.
     // Only keys of ≥ 4 letters and tokens with no tone mark are checked: the short key "fai" is shared by "phây"
     // and the very common "phải"/"phai", and a toned token is an ordinary Vietnamese word far more often than a
@@ -744,31 +794,26 @@ function plainOfWord(w) {
   for (const ch of w) s += fold(ch).s;
   return stripAll(s).toLowerCase().replace(/[^a-z0-9/]+/g, '');
 }
-function splitWords(display) {
-  const out = [];
-  for (const raw of display.split(/\s+/)) {
-    if (!raw) continue;
-    const plain = plainOfWord(raw);
-    if (!plain) continue;   // punctuation only ("?", "…")
-    let cap = false;
-    for (const ch of raw) { if (LETTER.test(ch)) { cap = ch !== ch.toLowerCase() && ch === ch.toUpperCase(); break; } }
-    out.push({ plain, cap, acc: raw.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}0-9/]+/gu, ''),
-      num: /^\d+[a-z]?$/.test(plain) || /^\d+\/\d+[a-z]?$/.test(plain),
-      slash: /^\d+\/\d+[a-z]?$/.test(plain) });
-  }
-  return out;
-}
-
 const ADDR_CTX = new Set(['o', 'tai', 'nha', 'dia', 'chi', 'dc', 'd/c']);
 const ADDR_ALLEY = new Set(['ngo', 'ngach', 'hem', 'kiet']);
 const ADDR_STREET = new Set(['duong', 'pho']);
 const ADDR_BUILDING = new Set(['toa', 'tang', 'chung', 'nha']);
 const ADDR_TIME = new Set(['thang', 'ngay', 'nam', 'gio', 'phut', 'tieng', 'tuan', 'sang', 'chieu', 'toi', 'dem', 'hom']);
+// glued leet keywords: "nh4" → "nha", "s0" → "so" (fixer round 1, F-D)
+const ADDR_KEYWORD_LEET = new Set([...ADDR_CTX, ...ADDR_ALLEY, 'so', 'pho', 'duong', 'nha']);
+// number words count as a number only right after an alley word or after "số nhà"/"nhà số" ("ngõ bốn lăm")
+const NUM_WORD_SET = new Set(['khong', 'linh', 'le', 'mot', 'mo', 'hai', 'ba', 'bon', 'tu', 'nam', 'lam', 'sau', 'bay',
+  'tam', 'chin', 'muoi']);
 // nouns between the context word and the number that show the number is NOT a house number ("tầng 3", "quán số 7")
 const ADDR_NONHOUSE = new Set(['tang', 'bus', 'buyt', 'xe', 'tuyen', 'quan', 'doi', 'lop', 'top', 'hang', 'gia', 'phong',
   'ban', 'ghe', 'ly', 'coc', 'bat', 'to', 'chai', 'lon', 'hop', 'goi', 'bo', 'quyen', 'cuon', 've', 'tran', 'van', 'diem',
   'thang', 'ngay', 'gio', 'phut', 'tieng', 'giay', 'tuan', 'nam', 'lan', 'nguoi', 'dua', 'cai', 'con', 'chiec', 'km',
-  'met', 'can', 'lit', 'phan', 'tram', 'nghin', 'ngan', 'trieu', 'dong', 'level', 'lv', 'cap', 'nguoi']);
+  'met', 'can', 'lit', 'phan', 'tram', 'nghin', 'ngan', 'trieu', 'dong', 'level', 'lv', 'cap', 'nguoi', 'ao',
+  // Opus (vòng sửa 1): chỉ đường / trong game — "rẽ phải ở ngã 3 Lạch Tray", "ở map 2", "ở màn 3", "ở vòng 2", "cổng 3"
+  'nga', 'map', 'man', 'vong', 'server', 'sv', 'kenh', 'cong', 'ben', 'san']);
+// A plain form that is BOTH a non-house noun and a real word with other accents: only the genuine noun spellings count,
+// so "nhà tớ 45 Tô Hiệu" is not vetoed by 'tớ' (plain 'to', like the bowl 'tô'). Bare forms stay ambiguous.
+const NONHOUSE_ACC = new Map([['to', new Set(['tô'])]]);
 // words that are never evidence of a street/name AFTER a house number (time, quantity, pronouns, particles, verbs)
 const ADDR_STOP = new Set(['phut', 'gio', 'tieng', 'giay', 'ngay', 'hom', 'tuan', 'thang', 'nam', 'tuoi', 'lan', 'nguoi',
   'dua', 'cai', 'con', 'chiec', 'banh', 'ly', 'coc', 'bat', 'to', 'chai', 'lon', 'hop', 'goi', 'bo', 'quyen', 'cuon', 've',
@@ -779,10 +824,106 @@ const ADDR_STOP = new Set(['phut', 'gio', 'tieng', 'giay', 'ngay', 'hom', 'tuan'
   'tai', 'nha', 'so', 'nay', 'day', 'kia', 'do', 'ay', 'de', 'cho', 'ngoai', 'trong', 'tren', 'duoi', 'ra', 'vao', 'len',
   'xuong', 'duoc', 'bi', 'dang', 'se', 'da', 'vua', 'moi', 'cung', 'thi', 'ma', 'va', 'hoac', 'nhung', 'deu', 'that', 'rat',
   'hoi', 'kha', 'hem']);
+// words that show a HOUSEHOLD / ROOM COUNT after a number, never a street name: "nhà 2 vợ chồng", "nhà 2 phòng ngủ",
+// "nhà 3 lầu đẹp" (fixer round 1, F-G). Only a lower-case first word vetoes, so "nhà 45 Ông Ích Khiêm" still blocks.
+const ADDR_AFTER_VETO = new Set(['vo', 'chong', 'con', 'chau', 'dua', 'nguoi', 'phong', 'ngu', 'khach', 'tam', 'bep',
+  'lau', 'tret', 'gian', 'can', 'hang', 'xom', 'ong', 'ba', 'bo', 'me', 'anh', 'chi', 'em', 'chu', 'co', 'cua']);
+// capitalised words that are still pronouns / particles, not proper names ("Mình", "Tớ", "Không", "Nhé" …)
+const CAP_STOP = new Set(['mình', 'tớ', 'tôi', 'em', 'anh', 'chị', 'bạn', 'tao', 'tui', 'ta', 'mày', 'cháu', 'bác', 'ông',
+  'bà', 'cô', 'chú', 'nó', 'họ', 'chúng', 'ai', 'gì', 'nào', 'đâu', 'bao', 'nhiêu', 'sao', 'rồi', 'nữa', 'thôi', 'à', 'hả',
+  'nhé', 'nhỉ', 'thế', 'vậy', 'không', 'ko', 'hông', 'hok', 'chưa', 'đi', 'với', 'quá', 'lắm', 'là', 'của', 'này', 'đây',
+  'kia', 'đó', 'ấy', 'và', 'thì', 'mà', 'nhưng', 'đều', 'cũng', 'rất', 'hơi', 'khá', 'được', 'bị', 'sẽ', 'vừa', 'mới',
+  'đang', 'gần', 'vui', 'buồn', 'mệt', 'xong', 'nghỉ', 'hay', 'khó', 'dễ', 'đẹp', 'xấu', 'nhỏ', 'đông', 'vắng', 'nhất',
+  'luôn', 'chơi', 'học', 'lớp', 'trường', 'số', 'nhà', 'ở', 'tại', 'ngày', 'giờ', 'phút', 'năm', 'tháng', 'tuần', 'người',
+  'đứa', 'cái', 'con', 'chiếc', 'bàn', 'ghế', 'phòng', 'quán', 'đội', 'xe', 'tuyến', 'giá', 'buổi', 'sáng', 'chiều',
+  'tối', 'trưa', 'hôm', 'mai', 'thcs', 'thpt', 'ptth', 'ptcs', 'c1', 'c2', 'c3']);
+// A lower-case accented spelling of a plain form that is BOTH a stop word and a real name: only the genuine stop-word
+// spellings count, any other accent is a name ("Hồng Bàng", "Tô Hiệu", "Đà Nẵng" vs "không", "tô", "đã").
+const AMBIG_ACC = new Map([
+  ['hong', new Set(['không', 'hông', 'hổng', 'hóng', 'hống'])],
+  ['to', new Set(['tờ', 'tỏ', 'tò', 'tõ', 'tọ', 'tổ', 'tố', 'tộ', 'tô', 'tớ', 'tơ'])],
+  ['da', new Set(['đã', 'dạ', 'dã', 'dà', 'đá', 'đả', 'đà', 'dá'])],
+]);
+
+// a word as the address / school detectors need it: plain (no accents, lower-case), cap (first letter upper-case),
+// acc (lower-case, accents kept), bare (typed without Vietnamese diacritics), num / slash (number shapes).
+function makeWord(plain, cap, acc) {
+  const a = (acc ?? plain).normalize('NFC');
+  return { plain, cap, acc: a, bare: !VIET_MARK_RE.test(a.normalize('NFD')),
+    num: /^\d+[a-z]?$/.test(plain) || /^\d+\/\d+[a-z]?$/.test(plain),
+    slash: /^\d+\/\d+[a-z]?$/.test(plain) };
+}
+// is the word one of the plain-form stop words? A capitalised word is a stop only when it is a capitalised pronoun /
+// particle (CAP_STOP); a lower-case accented word is a stop unless its accents spell a real name (AMBIG_ACC).
+function stopHit(w, set) {
+  if (!set.has(w.plain)) return false;
+  if (w.cap) return CAP_STOP.has(w.acc);
+  if (!w.bare) { const a = AMBIG_ACC.get(w.plain); if (a) return a.has(w.acc); }
+  return true;
+}
+function isNonHouse(w) {
+  if (!ADDR_NONHOUSE.has(w.plain)) return false;
+  if (w.cap) return true;
+  if (!w.bare) { const a = NONHOUSE_ACC.get(w.plain); if (a) return a.has(w.acc); }
+  return true;
+}
+
+function splitWords(display) {
+  const out = [];
+  const push = (plain, cap, acc) => { if (plain) out.push(makeWord(plain, cap, acc)); };
+  for (const raw of display.split(/\s+/)) {
+    if (!raw) continue;
+    const plain = plainOfWord(raw);
+    if (!plain) continue;   // punctuation only ("?", "…")
+    let cap = false;
+    for (const ch of raw) { if (LETTER.test(ch)) { cap = ch !== ch.toLowerCase() && ch === ch.toUpperCase(); break; } }
+    const acc = raw.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}0-9/]+/gu, '');
+    // (a) a glued alley word and its number: "ngõ45", "ngach12", "hem3", "kiet7"
+    const glued = plain.match(/^(ngo|ngach|hem|kiet)(\d.*)$/);
+    if (glued) { push(glued[1], false, glued[1]); push(glued[2], false, glued[2]); continue; }
+    // "ở so12 …": "số" glued to its number right after a context word
+    if (/^so\d[^\p{L}]*$/u.test(plain) && out.length && ADDR_CTX.has(out[out.length - 1].plain)) {
+      push('so', false, 'so'); push(plain.slice(2), false, plain.slice(2)); continue;
+    }
+    // (b) leet digits inside an address keyword: "nh4" → "nha", "s0" → "so" (never a class code like "7a3", "12a")
+    if (/^[a-z]/.test(plain) && /\d/.test(plain)) {
+      const leet = plain.replace(/4/g, 'a').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e');
+      if (ADDR_KEYWORD_LEET.has(leet)) { push(leet, cap, leet); continue; }
+    }
+    push(plain, cap, acc);
+  }
+  // (c) number words after an alley word or after "số nhà"/"nhà số": "ngõ bốn lăm", "nhà số mười hai"
+  for (let i = 0; i < out.length; i++) {
+    const w = out[i];
+    if (w.num || w.slash || !NUM_WORD_SET.has(w.plain)) continue;
+    const p1 = out[i - 1], p2 = out[i - 2];
+    const afterAlley = !!p1 && (ADDR_ALLEY.has(p1.plain) || (p1.plain === 'so' && !!p2 && ADDR_ALLEY.has(p2.plain)));
+    const afterSoNha = !!p1 && !!p2 &&
+      ((p1.plain === 'nha' && p2.plain === 'so') || (p1.plain === 'so' && p2.plain === 'nha'));
+    // Opus: ONE number word must end the phrase or be followed by a name/number ("hẻm ba", "ngõ bốn lăm"), not by a
+    // noun / pronoun ("hẻm ba con mèo", "ở ngõ một mình" stay ordinary chat)
+    const nx = out[i + 1];
+    const tailOk = !nx || nx.num || NUM_WORD_SET.has(nx.plain) || !(stopHit(nx, ADDR_STOP) || ADDR_AFTER_VETO.has(nx.plain));
+    if ((afterAlley || afterSoNha) && tailOk) w.num = true;
+  }
+  return out;
+}
 
 function addressHit(words) {
   const n = words.length;
   const ctxAt = (i) => i >= 0 && i < n && ADDR_CTX.has(words[i].plain);
+  const isCtx = (w) => !!w && (ADDR_CTX.has(w.plain) || w.plain === 'so');
+  // a street / a capitalised name / two non-stop words after the number; a household-count word vetoes (F-G)
+  const afterEvidence = (i) => {
+    const nx = words[i + 1];
+    if (!nx) return false;
+    if (!nx.cap && ADDR_AFTER_VETO.has(nx.plain)) return false;
+    if (ADDR_STREET.has(nx.plain)) return true;
+    if (nx.cap && !stopHit(nx, ADDR_STOP)) return true;
+    let nonStop = 0;
+    for (let k = i + 1; k < n && k <= i + 2; k++) if (!stopHit(words[k], ADDR_STOP)) nonStop++;
+    return nonStop >= 2;
+  };
   for (let i = 0; i < n; i++) {
     const w = words[i];
     // 1. "số nhà N" / "nhà số N"
@@ -803,34 +944,41 @@ function addressHit(words) {
       const nx = words[i + 1];
       if (!nx) continue;
       if (ADDR_TIME.has(nx.plain)) continue;   // a date ("sinh nhật 12/3", "hẹn 20/11")
-      if (ADDR_STREET.has(nx.plain) || (nx.cap && !ADDR_STOP.has(nx.plain))) return true;
+      if (ADDR_STREET.has(nx.plain) || (nx.cap && !stopHit(nx, ADDR_STOP))) return true;
       let nonStop = 0;
-      for (let k = i + 1; k < n && k <= i + 2; k++) if (!ADDR_STOP.has(words[k].plain)) nonStop++;
+      for (let k = i + 1; k < n && k <= i + 2; k++) if (!stopHit(words[k], ADDR_STOP)) nonStop++;
       if (nonStop >= 2) return true;
       continue;
     }
-    // 4. a context word ≤ 3 words before a house number, plus a street / a capitalised name / two more words after
+    // 4. a context word ('số' included) ≤ 3 words before a house number, plus the after-number evidence
     if (w.num) {
-      const prev = words[i - 1];
-      const prevSo = !!prev && prev.plain === 'so';
-      if (!prevSo && !ctxAt(i - 1)) continue;   // the number must be the house number itself
       let ctx = -1;
-      for (let k = Math.max(0, i - 4); k < i; k++) if (ctxAt(k)) { ctx = k; break; }
+      for (let k = i - 1; k >= Math.max(0, i - 3); k--) if (isCtx(words[k])) { ctx = k; break; }
       if (ctx < 0) continue;
       let ok = true;
       for (let k = ctx + 1; k < i; k++) {
-        const p = words[k].plain;
-        if (p === 'so' || ADDR_CTX.has(p)) continue;
-        if (ADDR_NONHOUSE.has(p)) { ok = false; break; }
+        if (isCtx(words[k])) continue;
+        if (isNonHouse(words[k])) { ok = false; break; }
       }
       if (!ok) continue;
-      const nx = words[i + 1];
-      if (!nx) continue;
-      if (ADDR_STREET.has(nx.plain)) return true;
-      if (nx.cap && !ADDR_STOP.has(nx.plain)) return true;
-      let nonStop = 0;
-      for (let k = i + 1; k < n && k <= i + 2; k++) if (!ADDR_STOP.has(words[k].plain)) nonStop++;
-      if (nonStop >= 2) return true;
+      // "bus số 12", "quán số 7", "mình ngồi bàn số 4": the noun before "số" shows a rank / quantity, not a house number
+      if (words[ctx].plain === 'so' && ctx > 0 && isNonHouse(words[ctx - 1])) continue;
+      if (afterEvidence(i)) return true;
+      // 6. number at the END: "mình ở Lạch Tray số 12", "nhà mình ở Lạch Tray, số 12 nhé"
+      const lead = words[i - 1];
+      if (lead && (lead.plain === 'so' || ADDR_ALLEY.has(lead.plain))) {
+        let tailOk = true;
+        for (let k = i + 1; k < n; k++) if (!stopHit(words[k], ADDR_STOP)) { tailOk = false; break; }
+        if (tailOk) {
+          let k = i - 2, names = 0;
+          while (k >= 0 && names < 3) {
+            const p = words[k];
+            if (ADDR_CTX.has(p.plain) || p.num || isNonHouse(p) || ADDR_TIME.has(p.plain) || stopHit(p, ADDR_STOP)) break;
+            names++; k--;
+          }
+          if (names >= 1 && k >= 0 && ADDR_CTX.has(words[k].plain)) return true;
+        }
+      }
     }
   }
   return false;
@@ -840,6 +988,8 @@ const SCHOOL_LEVEL_ONE = new Set(['thcs', 'thpt', 'ptth', 'ptcs']);
 const SCHOOL_LEVEL_SHORT = new Set(['c1', 'c2', 'c3']);
 const SCHOOL_COMPOUND_PREV = new Set(['quang', 'thi', 'moi', 'chien', 'lap', 'hien', 'dau', 'ngu', 'nong', 'phi', 'thuong']);
 const SCHOOL_COMPOUND_NEXT = new Set(['hop', 'ky', 'tho']);
+// "trường mình", "trường em": a possessive before the name ("Trường mình là Trần Phú")
+const SCHOOL_PRONOUN = new Set(['minh', 'em', 'to', 'toi', 'con', 'chau', 'tui', 'tao', 'ta', 'ban', 'anh', 'chi', 'chung', 'ho']);
 // words that can never be the "name" half of a school name (pronouns, question words, generic school words)
 const SCHOOL_STOP = new Set(['minh', 'toi', 'to', 'tao', 'ta', 'tui', 'chau', 'ban', 'em', 'anh', 'chi', 'co', 'chu', 'bac',
   'ong', 'ba', 'no', 'ho', 'chung', 'ai', 'gi', 'nao', 'dau', 'bao', 'nhieu', 'may', 'sao', 'the', 'vay', 'nhi', 'nhe',
@@ -877,15 +1027,32 @@ const NAME_NEVER_ACC = new Set(['đang', 'gần', 'xa', 'vui', 'chán', 'buồn'
 function isNamePart(words, i) {
   if (i < 0 || i >= words.length) return false;
   const w = words[i];
-  return !w.num && !NAME_NEVER.has(w.plain) && !NAME_NEVER_ACC.has(w.acc)
-    && !SCHOOL_LEVEL_ONE.has(w.plain) && !SCHOOL_LEVEL_SHORT.has(w.plain);
+  if (w.num || SCHOOL_LEVEL_ONE.has(w.plain) || SCHOOL_LEVEL_SHORT.has(w.plain)) return false;
+  // a capitalised word is a name unless people capitalise it as a pronoun / particle ("Mình", "Không", "Nhé")
+  if (w.cap) return !CAP_STOP.has(w.acc);
+  if (NAME_NEVER.has(w.plain)) {
+    if (w.bare) return false;   // "hong"/"to"/"da" typed without accents stay ambiguous stops
+    const a = AMBIG_ACC.get(w.plain);
+    return !!a && !a.has(w.acc);   // "hồng"/"đà" = names, "không"/"tô" = the real word
+  }
+  return !NAME_NEVER_ACC.has(w.acc);
 }
+// bare syllables that are a particle when typed without accents but the first syllable of real names ("Hồng Bàng")
+const AMBIG_BARE = new Set(['hong', 'to', 'da']);
 // a school name: one capitalised word, two consecutive plain words, or (strong level) one plain word
 function nameAfter(words, i, strong) {
   if (i >= words.length) return false;
   if (words[i].cap && isNamePart(words, i)) return true;
   if (strong && isNamePart(words, i)) return true;
-  return isNamePart(words, i) && isNamePart(words, i + 1) && (isSchoolNameWord(words, i) || isSchoolNameWord(words, i + 1));
+  if (isNamePart(words, i) && isNamePart(words, i + 1) && (isSchoolNameWord(words, i) || isSchoolNameWord(words, i + 1))) return true;
+  // F-C: after a strong level, one clear name word next to a bare particle-shaped syllable is a name
+  // ("lop 7a3 thcs hong bang" → "thcs hong bang")
+  if (strong && i + 1 < words.length) {
+    const a = words[i], b = words[i + 1];
+    if (a.bare && AMBIG_BARE.has(a.plain) && isNamePart(words, i + 1)) return true;
+    if (b.bare && AMBIG_BARE.has(b.plain) && isNamePart(words, i)) return true;
+  }
+  return false;
 }
 function schoolHit(words) {
   const n = words.length;
@@ -913,19 +1080,111 @@ function schoolHit(words) {
         if (k < n && words[k].cap && isNamePart(words, k)) return true;
       }
     }
+    // 4. F-E: sentence-initial "Trường mình là Trần Phú" / "trường em là Ngô Quyền" — the school word carries the
+    //    possessive pronoun, so capitalisation of "Trường" no longer hides the name
+    if (p === 'truong' || p === 'trg') {
+      let j = i + 1;
+      if (words[j] && SCHOOL_PRONOUN.has(words[j].plain)) {
+        j++;
+        if (words[j] && (words[j].plain === 'la' || words[j].plain === 'o' || words[j].plain === 'tai')) j++;
+        if (words[j] && words[j].plain === 'ten') { j++; if (words[j] && words[j].plain === 'la') j++; }
+        if (words[j] && words[j].cap && isNamePart(words, j)) return true;
+      }
+    }
   }
   return false;
 }
 
 // a nickname has no sentence context: "So 12 Lach Tray" / "Số 5 Lê Lợi" is an address on its own
 function nickAddressHit(words) {
-  for (let i = 0; i + 2 < words.length; i++) {
-    if (words[i].plain !== 'so' || !words[i + 1].num) continue;
-    for (let k = i + 2; k < words.length; k++) {
-      const w = words[k];
-      if (w.num || ADDR_CTX.has(w.plain) || ADDR_STOP.has(w.plain)) continue;
-      return true;   // a name word follows the number ("So 12 Lach Tray")
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    // "Lan Ngo45": an alley word followed by a number
+    if (ADDR_ALLEY.has(w.plain) && words[i + 1]?.num) return true;
+    // "12 Lach Tray" / "So12 Lach Tray": a house number followed by a name word (a number at the END stays a name:
+    // "Lan 2010"). Opus: in the MIDDLE of a nickname the number needs a two-word street after it ("Hoa 12 Lach Tray")
+    // or "so" before it — "Lan 2 Mai", "Team 2 Lan", "Top1 Lan" are ordinary nicknames.
+    if (/^[1-9]\d{0,3}$/.test(w.plain)) {
+      const named = (x) => !!x && !x.num && !ADDR_CTX.has(x.plain) && !stopHit(x, ADDR_STOP);
+      if ((i === 0 || words[i - 1].plain === 'so') && words.slice(i + 1).some(named)) return true;
+      if (named(words[i + 1]) && named(words[i + 2])) return true;
     }
+  }
+  return false;
+}
+
+// Nickname words: no sentence context, so camelCase and glued letter/digit runs are split ("LachTray" → Lach Tray,
+// "Ngo45" → Ngo 45, "12LachTray" → 12 Lach Tray, "TruongNgoQuyen" → Truong Ngo Quyen). A class code ("7A3", "9a",
+// "12a1") and the level codes C1/C2/C3 stay one word.
+const NICK_CLASS_RE = /^(?:[1-9]|1[0-2])[a-z]\d{0,2}$/i;   // 7A3, 9a, 12a1 — never "0n"
+function splitNickRuns(part) {
+  const runs = [];
+  for (const m of part.match(/\d+|\D+/g) || []) {
+    const type = /^\d/.test(m) ? 'D' : 'L';
+    if (runs.length && runs[runs.length - 1].type === type) runs[runs.length - 1].s += m;
+    else runs.push({ type, s: m });
+  }
+  const out = [];
+  for (let i = 0; i < runs.length;) {
+    if (runs[i].type === 'D' && i + 1 < runs.length && runs[i + 1].type === 'L' &&
+        runs[i].s.length <= 2 && runs[i + 1].s.length <= 3) {
+      let s = runs[i].s + runs[i + 1].s, j = i + 2;
+      if (j < runs.length && runs[j].type === 'D' && runs[j].s.length <= 2) { s += runs[j].s; j++; }
+      if (NICK_CLASS_RE.test(s)) { out.push(s); i = j; continue; }
+    }
+    out.push(runs[i].s); i++;
+  }
+  return out;
+}
+function splitNickChunk(chunk) {
+  if (/^[cC][123]$/.test(chunk)) return [chunk];
+  const camel = [];
+  let start = 0;
+  for (let i = 1; i < chunk.length; i++) {
+    const a = chunk[i - 1], b = chunk[i];
+    if (a !== a.toUpperCase() && b !== b.toLowerCase()) { camel.push(chunk.slice(start, i)); start = i; }
+  }
+  camel.push(chunk.slice(start));
+  const out = [];
+  for (const part of camel) out.push(...splitNickRuns(part));
+  return out;
+}
+function nickWords(name) {
+  const out = [];
+  for (const chunk of String(name).normalize('NFC').split(/[ _.\-]+/)) {
+    if (!chunk) continue;
+    for (const piece of splitNickChunk(chunk)) {
+      const plain = plainOfWord(piece);
+      if (!plain) continue;
+      let cap = false;
+      for (const ch of piece) { if (LETTER.test(ch)) { cap = ch !== ch.toLowerCase() && ch === ch.toUpperCase(); break; } }
+      out.push(makeWord(plain, cap, piece.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}0-9/]+/gu, '')));
+    }
+  }
+  return out;
+}
+
+// a nickname school name: "Trường Trần Phú" / "TruongNgoQuyen" (two name words after trường), a level or a class code
+// with one name word ("Cap2 NgoQuyen", "Lop7A3 NgoQuyen", "Hoa 7A3 Tran Phu"). "Trường Giang" is a person name.
+function nickSchoolHit(words) {
+  const n = words.length;
+  for (let i = 0; i < n; i++) {
+    const p = words[i].plain, next = words[i + 1];
+    if (p === 'truong' || p === 'trg') {
+      if (!next || next.plain === 'sa') continue;   // "Trường Sa" is a place
+      const k = skipLevel(words, i + 1);
+      let cnt = 0;
+      for (let j = k; j < n && cnt < 2; j++) { if (isNamePart(words, j)) cnt++; else break; }
+      if (cnt >= 2) return true;
+      continue;
+    }
+    if (SCHOOL_LEVEL_ONE.has(p) || SCHOOL_LEVEL_SHORT.has(p)) {
+      if (isNamePart(words, i + 1)) return true;
+      continue;
+    }
+    if (p === 'cap' && next && next.num && /^[123]$/.test(next.plain) && isNamePart(words, i + 2)) return true;
+    if (p === 'lop' && next && (next.num || NICK_CLASS_RE.test(next.plain)) && isNamePart(words, i + 2)) return true;
+    if (NICK_CLASS_RE.test(p) && isNamePart(words, i + 1)) return true;
   }
   return false;
 }
@@ -949,21 +1208,34 @@ function detectPlatformAsk(words) {
   return false;
 }
 
-// a nickname that contains a platform name as a separate word ("Tiktok Lan", "Insta.Hoa", "Lan Zalo") is contact info
+// a nickname that contains a platform name as a separate word or a camelCase / glued chunk ("Tiktok Lan", "Insta.Hoa",
+// "TikTokLan", "FaceBook Lan", "Za Lo Lan") is contact info
 function nickPlatformWord(name) {
   if (!PLAT_KEYS) initKeys();
-  for (const chunk of String(name).normalize('NFC').split(/[ _.\-]+/)) {
-    if (!chunk) continue;
-    const parts = [];
-    let start = 0;
-    for (let i = 1; i < chunk.length; i++) {
-      const a = chunk[i - 1], b = chunk[i];
-      if (a !== a.toUpperCase() && b !== b.toLowerCase()) { parts.push(chunk.slice(start, i)); start = i; }
+  const chunks = String(name).normalize('NFC').split(/[ _.\-]+/).filter(Boolean);
+  for (const chunk of chunks) {
+    const parts = splitNickChunk(chunk).map((p) => plainOfWord(p)).filter(Boolean);
+    if (!parts.length) continue;
+    if (NICK_PLATFORM.has(parts.join(''))) return true;   // "TikTok" → tiktok, "FaceBook" → facebook
+    for (const p of parts) if (NICK_PLATFORM.has(p)) return true;   // single words; ambiguous ones excluded
+    for (let i = 0; i < parts.length; i++) {   // runs of 2-3 camel parts: "TikTokLan" → tik+tok
+      let s = '';
+      for (let j = i; j < parts.length && j < i + 3; j++) {
+        s += parts[j];
+        // a joined form is unambiguous, so the ambiguous single words ("GmaiL" → gmail) count here too
+        if (j > i && PLAT_SPELLINGS.has(s)) return true;
+      }
     }
-    parts.push(chunk.slice(start));
-    for (const p of parts) {
-      const k = plainOfWord(p);
-      if (k && NICK_PLATFORM.has(k)) return true;
+  }
+  // adjacent chunks: "Za Lo Lan" → zalo, "Tik Tok Lan" → tiktok. Only 2-3 chunks of ≤ 6 letters each, so a Vietnamese
+  // two-syllable name ("Lan Anh" → lananh) cannot form a platform spelling by chance.
+  for (let i = 0; i < chunks.length; i++) {
+    let s = '';
+    for (let j = i; j < chunks.length && j < i + 3; j++) {
+      const k = plainOfWord(chunks[j]);
+      if (!k || k.length > 6) break;
+      s += k;
+      if (j > i && PLAT_SPELLINGS.has(s)) return true;
     }
   }
   return false;
@@ -1140,6 +1412,18 @@ export function filterChat(text, opts = {}) {
 
 // ---- nicknames ------------------------------------------------------------------------------------------------------
 const NICK_LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's' };
+// D0-1 (fixer round 1): the nickname alphabet — ASCII letters/digits, the separators " _.-", đ/Đ, and Vietnamese
+// letters (an ASCII base a–z with ONLY Vietnamese tone / quality marks). Everything else is 'chars'.
+const NICK_ASCII_RE = /^[A-Za-z0-9 _.\-]$/;
+function nickCharOk(ch) {
+  if (NICK_ASCII_RE.test(ch)) return true;
+  const low = ch.toLowerCase();
+  if (low === 'đ') return true;
+  const d = [...low.normalize('NFD')];
+  if (!d.length || (!/^[a-z]$/.test(d[0]) && d[0] !== 'đ')) return false;
+  for (let i = 1; i < d.length; i++) if (!VIET_MARK.has(d[i])) return false;
+  return true;
+}
 function nickKey(s) {
   let out = '';
   for (const ch of String(s).normalize('NFC')) {
@@ -1154,8 +1438,10 @@ export function checkNickname(name) {
   const t = normalize(name);
   const len = [...t].length;
   if (len < NICK.MIN || len > NICK.MAX) return { ok: false, reason: 'length' };
-  // Latin letters only (Vietnamese included) — no look-alike scripts, no symbols
-  if (!/^[\p{Script=Latin}\p{M}0-9 _.\-]+$/u.test(t)) return { ok: false, reason: 'chars' };
+  // Vietnamese letters only — no look-alike scripts, no symbols. Latin small capitals (ᴢ U+1D22), stroked / IPA letters
+  // (Ƶ ʐ ɭ) and Cyrillic / Greek letters are Script=Latin-or-confusable and would hide a platform name, so a character
+  // that folds as a look-alike is refused too (F-A).
+  for (const ch of t) if (!nickCharOk(ch) || fold(ch).conf) return { ok: false, reason: 'chars' };
   if (/^[ _.\-]|[ _.\-]$|[ _.\-]{2,}/.test(t)) return { ok: false, reason: 'chars' };
   // at most 2 combining marks on one letter (Vietnamese needs ≤ 2 even fully decomposed: ệ = e + ̂ + ̣). "Zalgo" stacks
   // spill out of the chat line and the 👥 list (fixer round 1 MP-2b); a mark with no letter before it is refused too
@@ -1187,8 +1473,10 @@ export function checkNickname(name) {
   if (f.reasons.some((r) => r === 'url' || r === 'phone' || r === 'handle')) return { ok: false, reason: 'contact' };
   // D0-1: a nickname is chosen on purpose, so it needs no sentence context to be an address or a school name
   if (f.reasons.some((r) => r === 'address' || r === 'school')) return { ok: false, reason: 'personal' };
-  const nw = splitWords(t.replace(/[_.\-]+/g, ' '));
-  if (nickAddressHit(nw) || schoolHit(nw)) return { ok: false, reason: 'personal' };
+  // camelCase and glued letter/digit forms are split first ("Ngo45 LachTray" → Ngo 45 Lach Tray), then the nickname
+  // rules run without sentence context (F-E)
+  const nw = nickWords(t);
+  if (nickAddressHit(nw) || nickSchoolHit(nw) || schoolHit(nw)) return { ok: false, reason: 'personal' };
   if (f.action !== 'pass') return { ok: false, reason: 'profanity' };
   // words chosen on purpose: "Cac To", "L0n Me" (ambiguous bare words count) and the name glued ("ditmemay")
   const spaced = t.replace(/[_.\-]+/g, ' ');

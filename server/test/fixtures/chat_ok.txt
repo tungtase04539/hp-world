@@ -757,3 +757,46 @@ mình thích xem youtube
 lên cấp 3 đang vui lắm
 học cấp 2 mệt quá
 trường tiểu học gần nhà mình
+# --- Vòng sửa 1 (22/10/2026): F-C tên riêng trùng hạt, F-D số không phải số nhà, F-F 'phải', F-G nhà ở.
+#     Mỗi dòng dưới đây là một câu của báo cáo kiểm thử, viết lại nguyên văn.
+mình ở 12 tô phở
+nhà mình ở 12 tô phở
+tớ không biết phải làm sao
+mình đã ăn cơm rồi
+không sao đâu
+đội mình số 1
+bus số 12 đi Đồ Sơn
+quán số 7
+lên tầng 2 Nhà hát
+còn 5 phút
+3 người
+giá 125.000
+mình ngồi ghế số 4
+áo số 10 của đội
+xe số 7 đi chậm quá
+vé số 12 hết rồi
+bàn số 3 có khách
+tổ 4 họp lúc 7 giờ
+nhà mình ở tổ 4
+nhà 2 vợ chồng
+nhà 2 phòng ngủ
+nhà 3 lầu đẹp
+nhà 2 gian nhỏ
+nhà 5 tầng cao quá
+nhà mình có 2 con mèo
+mình phải qua nhà bạn
+phải vào lớp rồi
+mình phải là người thắng
+phải theo đội trưởng
+phai qua
+đi đường Lạch Tray rồi rẽ phải
+mình phải đi học rồi
+mình học lớp 7A
+cấp 2 trường mình đông lắm
+nhà mình ở Lạch Tray
+chiều nay ra Lạch Tray chơi
+đi Đồ Sơn tắm biển không
+cầu Tam Bạc đẹp ghê
+Cầu Rào đông quá
+đi Hoàng Sa không
+chạy bộ ở hồ Tam Bạc
