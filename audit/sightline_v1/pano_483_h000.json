@@ -1,0 +1,28 @@
+{
+ "id": "pano_483_h000",
+ "x": -97.4,
+ "z": 296.1,
+ "near": {
+  "d": 4.04,
+  "name": "fab#4979",
+  "kind": "fab",
+  "b": 4979,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.99,
+  "off": -8,
+  "el": -3,
+  "fpAt": 4979,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.9,
+ "note": "Shopfront, striped awning and clothing stall fill centre band at close range.",
+ "usd": 0.001005672
+}

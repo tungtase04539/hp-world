@@ -1,0 +1,28 @@
+{
+ "id": "pano_287_h000",
+ "x": -1080.1,
+ "z": -0.7,
+ "near": {
+  "d": 7.74,
+  "name": "fab#20155",
+  "kind": "fab",
+  "b": 20155,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.79,
+  "off": -18,
+  "el": -3,
+  "fpAt": 20155,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.9,
+ "note": "Centre band shows open road receding well beyond 25 m; buildings and parked motorbikes sit at the sides, not blocking the centre.",
+ "usd": 0.001362972
+}

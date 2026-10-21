@@ -1,0 +1,28 @@
+{
+ "id": "pano_494_h000",
+ "x": -245.3,
+ "z": -766,
+ "near": {
+  "d": 7.37,
+  "name": "bs_congso_phap494",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.81,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.85,
+ "note": "Two-storey facade with arched windows behind a low iron fence fills the whole centre band.",
+ "usd": 0.001098972
+}

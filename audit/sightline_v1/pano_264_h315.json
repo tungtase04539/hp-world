@@ -1,0 +1,28 @@
+{
+ "id": "pano_264_h315",
+ "x": -191.4,
+ "z": 388,
+ "near": {
+  "d": 3.4,
+  "name": "fab#26334",
+  "kind": "fab",
+  "b": 26334,
+  "flags": "MS|EDIT",
+  "y": 2.02,
+  "off": -20,
+  "el": -3,
+  "fpAt": 26334,
+  "fpAtFlags": "MS|EDIT"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "covered",
+ "gameBlockerInReal": "yes",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 3.5,
+ "confidence": 0.92,
+ "note": "Interior shop: shelves, black cabinet and decorated wall fill centre at about 3-4 m; no street opening.",
+ "usd": 0.0028794719999999997
+}

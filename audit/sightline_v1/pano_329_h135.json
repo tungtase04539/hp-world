@@ -1,0 +1,28 @@
+{
+ "id": "pano_329_h135",
+ "x": -109.5,
+ "z": -869.8,
+ "near": {
+  "d": 4.89,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.94,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.72,
+ "note": "Concrete parapet with glass/metal railing ~4-5 m ahead; beyond it open city skyline.",
+ "usd": 0.0017106719999999999
+}

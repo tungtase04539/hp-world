@@ -1,0 +1,28 @@
+{
+ "id": "pano_119_h180",
+ "x": -947.4,
+ "z": 179,
+ "near": {
+  "d": 6.93,
+  "name": "fab#4620",
+  "kind": "fab",
+  "b": 4620,
+  "flags": "MS|PANO",
+  "y": 1.84,
+  "off": -10,
+  "el": -3,
+  "fpAt": 4620,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.78,
+ "note": "Shop-house fronts with blue signs directly ahead, facade about 6-8 m away; white truck parked in foreground.",
+ "usd": 0.0009465719999999999
+}

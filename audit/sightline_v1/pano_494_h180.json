@@ -1,0 +1,28 @@
+{
+ "id": "pano_494_h180",
+ "x": -245.3,
+ "z": -766,
+ "near": {
+  "d": 4.57,
+  "name": "#Plane:ffffff:4",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.52,
+  "off": 10,
+  "el": 4,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "no",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 7,
+ "confidence": 0.72,
+ "note": "Real centre shows an open paved yard with food stalls and a yellow boundary wall about 7 m away, not a close wall at 4.6 m.",
+ "usd": 0.004196472
+}

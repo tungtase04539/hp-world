@@ -1,0 +1,28 @@
+{
+ "id": "pano_482_h045",
+ "x": -185.9,
+ "z": 312.1,
+ "near": {
+  "d": 6.95,
+  "name": "v5_dennghe_wall",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 20,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "junction",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 12,
+ "confidence": 0.5,
+ "note": "Centre band shows tree trunk, wide pavement and road; yellow shop-house corner and brick temple wall about 10-15 m away.",
+ "usd": 0.0036078720000000002
+}

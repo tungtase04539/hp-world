@@ -1,0 +1,28 @@
+{
+ "id": "pano_493_h000",
+ "x": -851.5,
+ "z": 109.8,
+ "near": {
+  "d": 6.08,
+  "name": "fab#21998",
+  "kind": "fab",
+  "b": 21998,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -20,
+  "el": -3,
+  "fpAt": 21998,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.85,
+ "note": "Metal folding shop gate (No. 354) fills the centre band about 5 m ahead; row houses line a narrow lane.",
+ "usd": 0.0009993719999999999
+}

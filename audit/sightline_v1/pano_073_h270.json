@@ -1,0 +1,28 @@
+{
+ "id": "pano_073_h270",
+ "x": -348,
+ "z": -505.3,
+ "near": {
+  "d": 4.54,
+  "name": "bridge_group_under",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3,
+  "off": -20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.85,
+ "note": "Bridge roadway continues straight ahead; railings flank only the sides, centre band is unobstructed road.",
+ "usd": 0.0008898719999999999
+}

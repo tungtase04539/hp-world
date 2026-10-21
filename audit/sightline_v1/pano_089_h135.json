@@ -1,0 +1,28 @@
+{
+ "id": "pano_089_h135",
+ "x": 913.6,
+ "z": -258.3,
+ "near": {
+  "d": 6.08,
+  "name": "fab#18063",
+  "kind": "fab",
+  "b": 18063,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 4,
+  "el": -3,
+  "fpAt": 18063,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.9,
+ "note": "Real centre band shows a Samsung shopfront facade across the street, about 8 m away.",
+ "usd": 0.0025125720000000002
+}

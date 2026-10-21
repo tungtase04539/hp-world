@@ -1,0 +1,28 @@
+{
+ "id": "pano_150_h270",
+ "x": -541.1,
+ "z": 517,
+ "near": {
+  "d": 6.77,
+  "name": "fab#6105",
+  "kind": "fab",
+  "b": 6105,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.84,
+  "off": 8,
+  "el": -3,
+  "fpAt": 6105,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.9,
+ "note": "Row of shophouse facades with closed roller doors and awning fills the centre band about 7 m away.",
+ "usd": 0.000872772
+}

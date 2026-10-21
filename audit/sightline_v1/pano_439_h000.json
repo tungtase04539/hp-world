@@ -1,0 +1,28 @@
+{
+ "id": "pano_439_h000",
+ "x": -314.2,
+ "z": -743.3,
+ "near": {
+  "d": 6.12,
+  "name": "fab#443",
+  "kind": "fab",
+  "b": 443,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 20,
+  "el": -3,
+  "fpAt": 443,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.82,
+ "note": "Centre band shows open road receding straight; low yellow wall and trees on right, no close building facade.",
+ "usd": 0.0028341719999999994
+}

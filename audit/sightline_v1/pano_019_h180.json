@@ -1,0 +1,28 @@
+{
+ "id": "pano_019_h180",
+ "x": 343.5,
+ "z": -808.3,
+ "near": {
+  "d": 6.18,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.88,
+  "off": -10,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "square_or_park",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.78,
+ "note": "Black metal fence on low wall ~8 m ahead, with large yellow institutional building behind; tree/sign foreground not structure.",
+ "usd": 0.003510672
+}

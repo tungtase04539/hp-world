@@ -1,0 +1,28 @@
+{
+ "id": "pano_153_h135",
+ "x": 576.7,
+ "z": -447.7,
+ "near": {
+  "d": 6.46,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.34,
+  "off": 20,
+  "el": 10,
+  "fpAt": 15271,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.85,
+ "note": "Shop fronts with signs and awnings fill centre band roughly 6-8 m ahead; wide road only at far left.",
+ "usd": 0.0009699719999999999
+}

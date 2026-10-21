@@ -24,7 +24,7 @@
 //      — chỉ nơi có BẰNG CHỨNG CỤC BỘ (nhà thật trong ±10 m, tỉ lệ nhà thật ±16 m ≥ 30%, không thuộc "đất trống mở")
 //   9. chữ nhật hoá (mã RBR1 19 byte/nhà), nở lấp khe mái, khép khe 3-80 cm giữa nhà kề, cắt chồng lấn còn sót,
 //      CHỐT cuối: hành lang phố p/s/t/r (cả mũ khúc cua/chỗ nối way), camera pano (sinh 3 m / thật 1 m), địa danh (sinh
-//      3 m); kiểm hợp lệ trên TOẠ ĐỘ ĐÃ LÀM TRÒN như file (đơn chặt, tường-ra-ngoài, ≥ 6 m², bề hẹp ≥ 1,2 m)
+//      3 m), TẦM NHÌN THÔNG theo ảnh Street View (9c3, tools/pano_loop/sightline_open.json — Đợt 6 W6-A); kiểm hợp lệ trên TOẠ ĐỘ ĐÃ LÀM TRÒN như file (đơn chặt, tường-ra-ngoài, ≥ 6 m², bề hẹp ≥ 1,2 m)
 //  10. mặt tiền cuối + ghép quan sát pano (tầng/màu/kiểu: tia la bàn từ pano, nhà đầu tiên trong 26 m)
 //  11. thuộc tính: kiểu (phố cũ thời Pháp, cảng, OSM class, chữ pano), tầng (OSM > pano > phân bố pano địa phương,
 //      làm trơn ±2), mái + màu mái (hiệu chỉnh theo vệ tinh), màu tường (chữ màu pano → WALL_PALETTE), INFO (cấp phố,
@@ -285,10 +285,10 @@ function waterFrac(P) {
 // cùng chiều gradient waterSD, cos ≥ 0,7), có đỉnh chạm nước (waterSD < 0,5 — nhà đè lên kè) và khoảng mép lòng phố → mép nước qua tâm < BANK_GAP m (không đủ chỗ vỉa hè + nhà).
 const BANK_GAP = 12;
 const RIVER_POLYS = WATER.filter((w) => /^(Sông|Kênh)/.test(w.n || ''));
-function bankStrip(P) {
+function bankStrip(P, touch = true) {   // touch=false: W6-A bước 9c3 (dải dạo ảnh thật xác nhận thông — không cần chạm nước)
   const [cx, cz] = centroid(P), sd = waterSD(cx, cz);
   if (sd >= 12) return false;
-  if (!P.some(([x, z]) => waterSD(x, z) < 0.5)) return false;   // chỉ nhà CHẠM/chìa ra nước (đè lên tường kè + dải dạo)
+  if (touch && !P.some(([x, z]) => waterSD(x, z) < 0.5)) return false;   // chỉ nhà CHẠM/chìa ra nước (đè lên tường kè + dải dạo)
   const gx = waterSD(cx + 1, cz) - waterSD(cx - 1, cz), gz = waterSD(cx, cz + 1) - waterSD(cx, cz - 1), gl = Math.hypot(gx, gz);
   if (gl < 1e-6) return false;
   // chỉ SÔNG/KÊNH (mép bị §6b3 đẩy) — hồ có kè/ki-ốt riêng, không đụng
@@ -1928,6 +1928,92 @@ function camGuard(b) {
   grid = rebuildGrid();
   ST.cbwall_clip = nClip; ST.cbwall_drop = nDrop; ST.cbwall_in = nBehind;
   lap(`tường mỏ neo Hải quân: cắt ${nClip}, bỏ ${nDrop}, trong khuôn viên ${nBehind}`);
+}
+// 9c3. TẦM NHÌN THÔNG THEO ẢNH (Đợt 6 W6-A): tools/pano_loop/sightline_open.json (tools/gen_sightline.mjs ← audit/sightline_v1:
+//      đầu dò tia tools/qa/pano_blockers.mjs thấy nhà game chắn < 8 m giữa khung, DeepSeek vision + Opus xem ảnh: ảnh Street View
+//      THÔNG — ngõ đi tiếp, dải dạo ven sông, lô trống/công trường, sân, ngã tư). Hình quạt từ camera theo la bàn h, ±SL_HALF,
+//      bán kính `clear`: nhà SINH chạm quạt → bỏ; nhà THẬT (Overture lệch/ML nhận nhầm/kéo mặt tiền) → cắt theo nửa mặt phẳng giữ
+//      PHẦN LỚN NHẤT trong 3 cách (sau vòng cung bán kính clear ⟂ hướng nhìn | ngoài cạnh trái quạt | ngoài cạnh phải quạt);
+//      còn < max(8 m², 30 %) → bỏ. Không đụng nhà ô dựng tay / địa danh (không thuộc RB).
+{
+  const SL_HALF = 14 * Math.PI / 180;
+  let SL = [];
+  try { SL = JSON.parse(fs.readFileSync(new URL('./pano_loop/sightline_open.json', import.meta.url), 'utf8')).views; }
+  catch (e) { missingInput('pano_loop/sightline_open.json', 'bỏ bước tầm nhìn thông theo ảnh', e); }
+  // tia (cx,cz)+t·(dx,dz) cắt đa giác: t nhỏ nhất > 0 (Infinity nếu không)
+  const rayPoly = (P, cx, cz, dx, dz) => {
+    let best = Infinity;
+    for (let k = 0; k < P.length; k++) {
+      const [ax, az] = P[k], [bx, bz] = P[(k + 1) % P.length], ex = bx - ax, ez = bz - az, den = dx * ez - dz * ex;
+      if (Math.abs(den) < 1e-12) continue;
+      const t = ((ax - cx) * ez - (az - cz) * ex) / den, u = ((ax - cx) * dz - (az - cz) * dx) / den;
+      if (t > 0 && u >= 0 && u <= 1 && t < best) best = t;
+    }
+    return best;
+  };
+  const inSector = (P, cx, cz, h, R) => {
+    if (pointInPoly(P, cx, cz)) return true;
+    for (let a = -SL_HALF; a <= SL_HALF + 1e-9; a += SL_HALF / 14) if (rayPoly(P, cx, cz, Math.sin(h + a), -Math.cos(h + a)) <= R) return true;
+    return P.some(([x, z]) => { const L = Math.hypot(x - cx, z - cz); if (L > R || L < 1e-6) return L < 1e-6; let da = Math.atan2(x - cx, -(z - cz)) - h; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) <= SL_HALF; });
+  };
+  let nDrop = 0, nClip = 0, nHit = 0, nHoard = 0, nBank = 0;
+  for (const s of SL) {
+    const h = s.h * Math.PI / 180, R = s.clear, dx = Math.sin(h), dz = -Math.cos(h);
+    const q = [s.x - R - 1, s.z - R - 1, s.x + R + 1, s.z + R + 1];
+    const cand = [];
+    grid.query(q, (j) => { const b = B[j]; if (!b.dead && inSector(b.pts, s.x, s.z, h, R)) cand.push(b); });
+    // ảnh thật thấy NƯỚC (dải dạo ven sông): mọi nhà ML (không OSM) trong 40 m quanh camera đứng trên DẢI BỜ giữa phố và sông
+    // (luật bankStrip, bỏ điều kiện chạm nước) cũng bỏ — lượt 1 còn sót nhà ngoài quạt ở 204 h270 / 211 h045 (ảnh: dải dạo trống)
+    if (s.ground === 'water') grid.query([s.x - 40, s.z - 40, s.x + 40, s.z + 40], (j) => {
+      const b = B[j]; if (b.dead || b.src === 'OSM' || cand.includes(b)) return;
+      const [cx, cz] = centroid(b.pts); if (Math.hypot(cx - s.x, cz - s.z) > 40) return;
+      if (bankStrip(b.pts, false)) { b.dead = 'sight'; nDrop++; nBank++; }
+    });
+    if (cand.length) nHit++;
+    for (const b of cand) {
+      if (b.synth) {
+        b.dead = 'sight'; nDrop++;
+        // ảnh thật thấy RÀO/BẠT QUÂY công trường-lô trống ở đây (s.hoard, Opus xem ảnh) → rào tôn (WALL.HOARD, màu 8 như lô trống bước 7) dọc cạnh nhà sinh nhìn về
+        // camera (≥ 3,5 m như tường bước 7); thứ tự a→b để phía TRONG lô ở pháp tuyến trái (−uz, ux) như WallSet mong đợi
+        if (s.hoard) {
+          const P = b.pts, [cx, cz] = centroid(P); let e = null;
+          for (let k = 0; k < P.length; k++) {
+            const a = P[k], c = P[(k + 1) % P.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 2) continue;
+            const d = segDist(s.x, s.z, a[0], a[1], c[0], c[1]);
+            const mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2, nx = (cx - mx), nz = (cz - mz);
+            if ((s.x - mx) * nx + (s.z - mz) * nz >= 0) continue;   // cạnh không nhìn về camera
+            if (!e || d < e.d) e = { a, c, d };
+          }
+          if (e && e.d >= 3.5) {
+            let [a, c] = [e.a, e.c]; const ux = c[0] - a[0], uz = c[1] - a[1];
+            if ((-uz) * (cx - a[0]) + ux * (cz - a[1]) < 0) [a, c] = [c, a];
+            PWALLS.add(WALL.HOARD, 8, a.slice(), c.slice(), `sight|${s.id}|${nHoard}`, null, 1); nHoard++;
+          }
+        }
+        continue;
+      }
+      // ảnh thật thấy MẶT NƯỚC ở dải giữa (dải dạo ven sông Tam Bạc 204/206/211): nhà ML đứng giữa camera và sông là nhận nhầm
+      // (mái bạt/ki-ốt/cây) — cắt quạt để lại mẩu nhà trên dải dạo (lượt 1: 204 h270, 211 h045) → bỏ cả nhà (trừ OSM)
+      if (s.ground === 'water' && b.src !== 'OSM') { b.dead = 'sight'; nDrop++; continue; }
+      const A0 = b.area, opts = [[dx, dz, dx * s.x + dz * s.z + R]];
+      for (const sg of [-1, 1]) {   // cạnh quạt h ± SL_HALF; pháp tuyến hướng RA NGOÀI quạt, giữ phía đó (+0,2 m)
+        const ex = Math.sin(h + sg * SL_HALF), ez = -Math.cos(h + sg * SL_HALF);
+        let nx = -ez, nz = ex; if (nx * dx + nz * dz > 0) { nx = -nx; nz = -nz; }
+        opts.push([nx, nz, nx * s.x + nz * s.z + 0.2]);
+      }
+      let best = null;
+      for (const [nx, nz, c] of opts) {
+        const parts = clipHalf(b.pts, nx, nz, c).map((Q) => outward(cleanPoly(Q))).filter((Q) => Q.length >= 3);
+        for (const Q of parts) if (!best || absArea(Q) > absArea(best)) best = Q;
+      }
+      if (!best || absArea(best) < Math.max(8, 0.3 * A0)) { b.dead = 'sight'; nDrop++; continue; }
+      setRectOrPoly(b, best); b.guard = 1; nClip++;
+    }
+  }
+  B = B.filter((b) => !b.dead);
+  grid = rebuildGrid();
+  ST.sight_views = SL.length; ST.sight_hit = nHit; ST.sight_clip = nClip; ST.sight_drop = nDrop; ST.sight_hoard = nHoard; ST.sight_bank = nBank;
+  lap(`tầm nhìn thông theo ảnh: ${nHit}/${SL.length} view chạm nhà — cắt ${nClip}, bỏ ${nDrop} (dải bờ ${nBank}), rào tôn ${nHoard}`);
 }
 // 9d. KIỂM HỢP LỆ trên TOẠ ĐỘ ĐÃ LÀM TRÒN như file (đa giác: lưới 0,1 m; chữ nhật: x0/z0 0,1 m, góc u16, w/d cm — y hệt
 //     encodeRB/decodeRB): làm tròn → bỏ đỉnh gai (2 cạnh kề quay ngược > 162°) → cleanPoly → đơn CHẶT (strictSimple),

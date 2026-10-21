@@ -1,0 +1,28 @@
+{
+ "id": "pano_337_h000",
+ "x": -379.1,
+ "z": -654.3,
+ "near": {
+  "d": 5.91,
+  "name": "tree@-379.3,-660.5",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.89,
+  "off": -2,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "vacant_lot",
+ "realNearDistM": 60,
+ "confidence": 0.62,
+ "note": "Centre band has roadside trees, a low chain-link fence and open vacant lot beyond; no near building blocks eye-level view.",
+ "usd": 0.007190772
+}

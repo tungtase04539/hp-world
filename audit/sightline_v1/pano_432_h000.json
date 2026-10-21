@@ -1,0 +1,28 @@
+{
+ "id": "pano_432_h000",
+ "x": -184.2,
+ "z": -104.7,
+ "near": {
+  "d": 6.51,
+  "name": "#Box:33383d:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.86,
+  "off": 2,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "partly",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 6,
+ "confidence": 0.6,
+ "note": "Centre shows a metal gate with red banner, opened onto a wide paved clinic yard beyond.",
+ "usd": 0.002219172
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_423_h000",
+ "x": -11.3,
+ "z": -777.4,
+ "near": {
+  "d": 4.54,
+  "name": "fab#315",
+  "kind": "fab",
+  "b": 315,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.96,
+  "off": 8,
+  "el": -3,
+  "fpAt": 315,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.86,
+ "note": "Real centre band shows a bakery/shop facade and closed shutter about 5 m away.",
+ "usd": 0.001452372
+}

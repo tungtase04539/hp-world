@@ -1,0 +1,28 @@
+{
+ "id": "pano_075_h135",
+ "x": -426.5,
+ "z": -490,
+ "near": {
+  "d": 1.72,
+  "name": "bridge_group_deck2",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.11,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "parking",
+ "realNearDistM": 20,
+ "confidence": 0.6,
+ "note": "Centre shows hedge and parked cars, then shop-house facades across a wide road ~20 m away; no railing/deck close in front.",
+ "usd": 0.002069772
+}

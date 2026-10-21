@@ -1,0 +1,28 @@
+{
+ "id": "pano_438_h270",
+ "x": -282.3,
+ "z": -667.7,
+ "near": {
+  "d": 5.11,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.1,
+  "off": -20,
+  "el": 10,
+  "fpAt": 579,
+  "fpAtFlags": "OSM|PANO|BIG|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.1,
+ "confidence": 0.92,
+ "note": "Shop-front signs and car-wash facade fill the centre band about 5 m away.",
+ "usd": 0.001107972
+}

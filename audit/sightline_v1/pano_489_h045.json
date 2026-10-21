@@ -1,0 +1,28 @@
+{
+ "id": "pano_489_h045",
+ "x": -218.9,
+ "z": -423.3,
+ "near": {
+  "d": 6.17,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.29,
+  "off": 20,
+  "el": 10,
+  "fpAt": 1397,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.2,
+ "confidence": 0.82,
+ "note": "Shopfronts, rolled shutters, signs and a parked van fill the centre; building facade is about 6 m away behind the van.",
+ "usd": 0.001934772
+}

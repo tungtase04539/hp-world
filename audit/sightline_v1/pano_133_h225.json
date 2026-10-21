@@ -1,0 +1,28 @@
+{
+ "id": "pano_133_h225",
+ "x": -73.4,
+ "z": 4,
+ "near": {
+  "d": 6.42,
+  "name": "tree@-78.4,8.5",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.86,
+  "off": 4,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.72,
+ "note": "Centre band shows open sidewalk/street receding far past trees and parked bikes; nearest shopfront is to the left, no near facade.",
+ "usd": 0.0017523719999999999
+}

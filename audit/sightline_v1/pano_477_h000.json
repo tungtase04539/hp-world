@@ -1,0 +1,28 @@
+{
+ "id": "pano_477_h000",
+ "x": -185.4,
+ "z": -397.2,
+ "near": {
+  "d": 4.16,
+  "name": "fab#15119",
+  "kind": "fab",
+  "b": 15119,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.98,
+  "off": -2,
+  "el": -3,
+  "fpAt": 15119,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.85,
+ "note": "Shop front with blue awning and open doorway fills centre band ~4-5 m ahead; narrow side alley at left edge.",
+ "usd": 0.001051272
+}

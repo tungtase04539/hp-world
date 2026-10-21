@@ -1,0 +1,28 @@
+{
+ "id": "pano_127_h135",
+ "x": -510.3,
+ "z": 90.2,
+ "near": {
+  "d": 5.94,
+  "name": "fab#4006",
+  "kind": "fab",
+  "b": 4006,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.89,
+  "off": 20,
+  "el": -3,
+  "fpAt": 4006,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.85,
+ "note": "Shop front (129 Phan Boi Chau sign) with clothing racks fills the centre band a few metres away.",
+ "usd": 0.001068372
+}

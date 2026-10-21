@@ -1,0 +1,28 @@
+{
+ "id": "pano_106_h135",
+ "x": -398.1,
+ "z": -225,
+ "near": {
+  "d": 5.04,
+  "name": "fab#2354",
+  "kind": "fab",
+  "b": 2354,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.94,
+  "off": 20,
+  "el": -3,
+  "fpAt": 2354,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "construction",
+ "realNearDistM": 6,
+ "confidence": 0.78,
+ "note": "Unfinished concrete building under construction fills the centre, open ground-floor bay with scaffolding ~5-7 m away.",
+ "usd": 0.001100172
+}

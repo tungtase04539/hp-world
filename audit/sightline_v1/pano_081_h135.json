@@ -1,0 +1,28 @@
+{
+ "id": "pano_081_h135",
+ "x": 562.6,
+ "z": 78,
+ "near": {
+  "d": 6.06,
+  "name": "fab#4149",
+  "kind": "fab",
+  "b": 4149,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -8,
+  "el": -3,
+  "fpAt": 4149,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.76,
+ "note": "Shopfront row with closed shutters lies behind a large tree in centre band; facade about 8-10 m away.",
+ "usd": 0.002328972
+}

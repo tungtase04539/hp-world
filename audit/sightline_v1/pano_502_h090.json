@@ -1,0 +1,28 @@
+{
+ "id": "pano_502_h090",
+ "x": 142.5,
+ "z": -562.8,
+ "near": {
+  "d": 5.53,
+  "name": "fab#938",
+  "kind": "fab",
+  "b": 938,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.91,
+  "off": 12,
+  "el": -3,
+  "fpAt": 938,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.62,
+ "note": "Tree-lined street recedes far; right shuttered shopfront ~8-10 m sits at band edge, not blocking centre.",
+ "usd": 0.0018483719999999998
+}

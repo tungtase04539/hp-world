@@ -1,0 +1,28 @@
+{
+ "id": "pano_095_h270",
+ "x": -828.2,
+ "z": -234.3,
+ "near": {
+  "d": 5.41,
+  "name": "lhp_gate",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.92,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 5.5,
+ "confidence": 0.85,
+ "note": "School entrance: solid gate and brick pillars fill centre band at ~5 m; schoolyard visible through bars.",
+ "usd": 0.001031472
+}

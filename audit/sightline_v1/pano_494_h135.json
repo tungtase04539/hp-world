@@ -1,0 +1,28 @@
+{
+ "id": "pano_494_h135",
+ "x": -245.3,
+ "z": -766,
+ "near": {
+  "d": 5.05,
+  "name": "#Plane:ffffff:4",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.55,
+  "off": -18,
+  "el": 4,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.72,
+ "note": "Yellow boundary wall with awning and food stall fills centre band ~5 m away; road only at left edge.",
+ "usd": 0.001346472
+}

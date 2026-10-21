@@ -1,0 +1,28 @@
+{
+ "id": "pano_023_h225",
+ "x": 487.2,
+ "z": 51.5,
+ "near": {
+  "d": 5.85,
+  "name": "fab#4116",
+  "kind": "fab",
+  "b": 4116,
+  "flags": "MS|PANO",
+  "y": 1.89,
+  "off": 2,
+  "el": -3,
+  "fpAt": 4116,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.95,
+ "note": "Centre band shows a shopfront facade about 5-6 m away: repair-shop doorway and computer shop.",
+ "usd": 0.0011289719999999998
+}

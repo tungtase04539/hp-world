@@ -1,0 +1,28 @@
+{
+ "id": "pano_489_h315",
+ "x": -218.9,
+ "z": -423.3,
+ "near": {
+  "d": 6.14,
+  "name": "fab#1399",
+  "kind": "fab",
+  "b": 1399,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -20,
+  "el": -3,
+  "fpAt": 1399,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Real centre band shows shophouse facades and roller shutters about 5-6 m ahead; street opens only to the right.",
+ "usd": 0.0042525720000000005
+}

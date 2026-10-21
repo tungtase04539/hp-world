@@ -1,0 +1,28 @@
+{
+ "id": "pano_099_h045",
+ "x": -822.9,
+ "z": -386.7,
+ "near": {
+  "d": 4.89,
+  "name": "fab#-1",
+  "kind": "fab",
+  "b": -1,
+  "flags": "",
+  "y": 3.06,
+  "off": 20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.82,
+ "note": "Yellow building facade and vine-covered fence/wall about 5 m ahead; tarp-covered object in foreground.",
+ "usd": 0.0033924719999999997
+}

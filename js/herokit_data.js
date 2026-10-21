@@ -4,7 +4,7 @@
 //            điểm tiêu x·10, z·10 (nơi tia quan sát chạm mặt nhà: sảnh/mái che/biển đặt ở đoạn mặt tiền đó)]
 // KHOÁ LẠI bởi tools/rekey_herokit.mjs (phân loại đóng băng — ghi chú fp_json đã mất 2026-10-15; HERO_META.rekey).
 export const HERO_PROG = ["none","pagoda","petrol","market","school","bank","hotel","store","office","colonnade"];
-export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":43372,"rbHash":"900eb8db","obs":15934,"sameObsAsFacadeFP":true,"hits":19124,"n":407,"prog":{"colonnade":28,"office":112,"bank":61,"hotel":47,"petrol":2,"pagoda":12,"store":99,"school":42,"market":4},"dropped":{"weak":115,"minority":238,"small":127,"far":17},"rekey":{"tool":"tools/rekey_herokit.mjs","genRbHash":"52ff1208","from":"52ff1208","matched":407,"moved":0,"unmatched":0,"ambiguous":0,"collide":0}};
+export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":43343,"rbHash":"a5b4036d","obs":15934,"sameObsAsFacadeFP":true,"hits":19124,"n":407,"prog":{"colonnade":28,"office":112,"bank":61,"hotel":47,"petrol":2,"pagoda":12,"store":99,"school":42,"market":4},"dropped":{"weak":115,"minority":238,"small":127,"far":17},"rekey":{"tool":"tools/rekey_herokit.mjs","genRbHash":"52ff1208","from":"900eb8db","matched":407,"moved":3,"unmatched":0,"ambiguous":0,"collide":0}};
 export const HERO = [
 [-10385,1802,9,15525590,15921906,64,-10361,1874],
 [-9828,4029,8,11120048,2771610,0,-9935,3836],
@@ -31,7 +31,7 @@ export const HERO = [
 [-8146,3442,7,14736596,1710626,256,-8145,3388],
 [-8109,-3956,4,14727272,-1,2,-8154,-3903],
 [-8088,3440,7,15062453,1910344,256,-8096,3374],
-[-8083,-4282,6,15255728,15255696,0,-8179,-4288],
+[-8052,-4283,6,15255728,15255696,0,-8179,-4288],
 [-8036,-828,8,4867136,8010272,0,-7962,-748],
 [-8002,-4513,8,3824266,2444442,0,-8018,-4559],
 [-7861,-815,8,4867136,8010272,0,-7909,-767],
@@ -167,7 +167,7 @@ export const HERO = [
 [-931,-8556,8,14212320,-1,0,-971,-8595],
 [-909,9986,4,14731408,-1,3,-780,9951],
 [-901,-2509,6,13350553,-1,0,-930,-2587],
-[-836,183,6,14733472,2775706,16,-819,132],
+[-836,184,6,14733472,2775706,16,-819,132],
 [-800,6706,7,13158596,8947848,0,-768,6783],
 [-767,-8012,8,1916832,-1,0,-712,-8100],
 [-762,6680,7,13158596,8947848,0,-747,6779],
@@ -217,7 +217,7 @@ export const HERO = [
 [412,-8556,6,15262936,-1,19,431,-8580],
 [454,-8557,6,15262936,-1,19,461,-8618],
 [492,6439,5,16053488,6990040,40,511,6522],
-[517,-1991,4,14209216,13115434,66,442,-2062],
+[513,-1975,4,14209216,13115434,66,442,-2062],
 [542,6431,8,16053488,6990040,32,561,6518],
 [552,-89,5,14608097,1797832,0,497,-104],
 [604,-3913,8,10111546,-1,1,575,-3882],

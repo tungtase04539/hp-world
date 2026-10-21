@@ -1,0 +1,28 @@
+{
+ "id": "pano_490_h270",
+ "x": -345.5,
+ "z": -37.6,
+ "near": {
+  "d": 3.27,
+  "name": "fab#3307",
+  "kind": "fab",
+  "b": 3307,
+  "flags": "GOOGLE|PANO|LOT|EDIT",
+  "y": 2.03,
+  "off": -20,
+  "el": -3,
+  "fpAt": 3307,
+  "fpAtFlags": "GOOGLE|PANO|LOT|EDIT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "junction",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.72,
+ "note": "Shop front with awning and seating ~4 m ahead; pavement, scooters and street corner visible right of centre.",
+ "usd": 0.0019038719999999998
+}

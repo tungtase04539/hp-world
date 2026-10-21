@@ -1,0 +1,28 @@
+{
+ "id": "pano_489_h270",
+ "x": -218.9,
+ "z": -423.3,
+ "near": {
+  "d": 6.06,
+  "name": "fab#1399",
+  "kind": "fab",
+  "b": 1399,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 16,
+  "el": -3,
+  "fpAt": 1399,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.85,
+ "note": "Shop fronts with roller shutter and open stall fill the centre band at about 5-6 m; a tree trunk stands in front.",
+ "usd": 0.0009057719999999999
+}

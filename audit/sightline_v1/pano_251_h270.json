@@ -1,0 +1,28 @@
+{
+ "id": "pano_251_h270",
+ "x": -41.1,
+ "z": -24.6,
+ "near": {
+  "d": 7.59,
+  "name": "fab#20360",
+  "kind": "fab",
+  "b": 20360,
+  "flags": "GOOGLE|PANO|LOT|EDIT",
+  "y": 1.8,
+  "off": -2,
+  "el": -3,
+  "fpAt": 20360,
+  "fpAtFlags": "GOOGLE|PANO|LOT|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7.6,
+ "confidence": 0.96,
+ "note": "Bank facade with stone wall, windows, and cafe umbrellas fills the centre band within about 8 m.",
+ "usd": 0.000961872
+}

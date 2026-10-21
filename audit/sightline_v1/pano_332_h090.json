@@ -1,0 +1,28 @@
+{
+ "id": "pano_332_h090",
+ "x": -529.8,
+ "z": -867.4,
+ "near": {
+  "d": 4.45,
+  "name": "fab#10955",
+  "kind": "fab",
+  "b": 10955,
+  "flags": "SYNTH|PANO",
+  "y": 1.97,
+  "off": -20,
+  "el": -3,
+  "fpAt": 10955,
+  "fpAtFlags": "SYNTH|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.92,
+ "note": "Real centre band is filled by a shopfront facade with blue banner and plants about 4-5 m away.",
+ "usd": 0.001162872
+}

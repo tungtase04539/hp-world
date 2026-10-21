@@ -1,0 +1,28 @@
+{
+ "id": "pano_070_h270",
+ "x": -382.9,
+ "z": -889.6,
+ "near": {
+  "d": 7.64,
+  "name": "bs_khophap_ccl",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.8,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.85,
+ "note": "Centre band filled by shophouse facade with green shutters and blue canopy tents, roughly 6-8 m away.",
+ "usd": 0.000881772
+}

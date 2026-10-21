@@ -1,0 +1,28 @@
+{
+ "id": "pano_192_h225",
+ "x": 347,
+ "z": 881.3,
+ "near": {
+  "d": 6.15,
+  "name": "fab#7951",
+  "kind": "fab",
+  "b": 7951,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 20,
+  "el": -3,
+  "fpAt": 7951,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Closed roller-shutter shopfront fills the centre band about 5-7 m away.",
+ "usd": 0.001440972
+}

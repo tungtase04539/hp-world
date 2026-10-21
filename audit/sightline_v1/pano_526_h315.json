@@ -1,0 +1,28 @@
+{
+ "id": "pano_526_h315",
+ "x": 482.2,
+ "z": -281.2,
+ "near": {
+  "d": 6.08,
+  "name": "tree@478.9,-286.7",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.88,
+  "off": 14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.82,
+ "note": "Real centre band shows a nearby yellow shopfront facade with closed shutters, partly screened by a tree trunk.",
+ "usd": 0.004916772
+}

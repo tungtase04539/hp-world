@@ -1,0 +1,28 @@
+{
+ "id": "pano_487_h090",
+ "x": 735.9,
+ "z": 461.5,
+ "near": {
+  "d": 3.99,
+  "name": "fab#27578",
+  "kind": "fab",
+  "b": 27578,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.99,
+  "off": -6,
+  "el": -3,
+  "fpAt": 27578,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.95,
+ "note": "Real shows the glass shopfront and red sign directly ahead at about 4 m, matching the game building blocker.",
+ "usd": 0.0008595719999999999
+}

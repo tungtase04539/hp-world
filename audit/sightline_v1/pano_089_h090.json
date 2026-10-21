@@ -1,0 +1,28 @@
+{
+ "id": "pano_089_h090",
+ "x": 913.6,
+ "z": -258.3,
+ "near": {
+  "d": 6.71,
+  "name": "tree@920.5,-259.7",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.85,
+  "off": -12,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 15,
+ "confidence": 0.45,
+ "note": "Centre band shows tree trunks and the shop-house row about 12-18 m off; road recedes open at far left.",
+ "usd": 0.0044295720000000005
+}

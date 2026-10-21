@@ -1,0 +1,28 @@
+{
+ "id": "pano_100_h045",
+ "x": -822,
+ "z": -425.5,
+ "near": {
+  "d": 4.6,
+  "name": "fab#1307",
+  "kind": "fab",
+  "b": 1307,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.96,
+  "off": 20,
+  "el": -3,
+  "fpAt": 1307,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.9,
+ "note": "Shop front and potted plants fill the centre band; facade about 5 m away.",
+ "usd": 0.0010728719999999999
+}

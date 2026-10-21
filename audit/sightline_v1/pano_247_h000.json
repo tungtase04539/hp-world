@@ -1,0 +1,28 @@
+{
+ "id": "pano_247_h000",
+ "x": -555.6,
+ "z": 884.3,
+ "near": {
+  "d": 5.49,
+  "name": "fab#7568",
+  "kind": "fab",
+  "b": 7568,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.91,
+  "off": -4,
+  "el": -3,
+  "fpAt": 7568,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.86,
+ "note": "Centre band shows a closed metal shopfront/gate under a striped awning, about 5-6 m away; scooters are incidental.",
+ "usd": 0.001904472
+}

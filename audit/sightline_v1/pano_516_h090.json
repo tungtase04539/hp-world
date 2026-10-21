@@ -1,0 +1,28 @@
+{
+ "id": "pano_516_h090",
+ "x": 477.4,
+ "z": -498.1,
+ "near": {
+  "d": 7.82,
+  "name": "#Box:c9a860:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.75,
+  "off": -2,
+  "el": 4,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7.5,
+ "confidence": 0.85,
+ "note": "Decorative anchor-motif wall ~7-8 m ahead fills centre band; trees and poles in front, towers behind.",
+ "usd": 0.0010935720000000001
+}

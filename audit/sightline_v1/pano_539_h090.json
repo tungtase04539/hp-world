@@ -1,0 +1,28 @@
+{
+ "id": "pano_539_h090",
+ "x": 206.6,
+ "z": -397.7,
+ "near": {
+  "d": 5.79,
+  "name": "w5_cdc17a",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.9,
+  "off": -14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.85,
+ "note": "Cafe shop front with roller shutters fills centre band at close range, opposite a narrow sidewalk.",
+ "usd": 0.000900972
+}

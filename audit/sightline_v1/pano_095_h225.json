@@ -1,0 +1,28 @@
+{
+ "id": "pano_095_h225",
+ "x": -828.2,
+ "z": -234.3,
+ "near": {
+  "d": 5.97,
+  "name": "lhp_gate",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.89,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 13,
+ "confidence": 0.5,
+ "note": "Low boundary wall with metal railings ~13 m ahead; compound gate house sits to the right of centre.",
+ "usd": 0.003529872
+}

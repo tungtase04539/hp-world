@@ -1,0 +1,28 @@
+{
+ "id": "pano_282_h135",
+ "x": 73.6,
+ "z": -897,
+ "near": {
+  "d": 3.52,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.02,
+  "off": -12,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.78,
+ "note": "Elevated bridge view over a wide corrugated rooftop toward open sky and distant city blocks; only a low parapet in the foreground.",
+ "usd": 0.001240272
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_239_h315",
+ "x": -88.3,
+ "z": 464.4,
+ "near": {
+  "d": 7.4,
+  "name": "ln_congthu_phap",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 3.5,
+  "off": 14,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.86,
+ "note": "Shopfronts with red CẦM ĐỒ sign and closed shutters fill the centre band, roughly 8 m away.",
+ "usd": 0.002544972
+}

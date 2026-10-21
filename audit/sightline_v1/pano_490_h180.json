@@ -1,0 +1,28 @@
+{
+ "id": "pano_490_h180",
+ "x": -345.5,
+ "z": -37.6,
+ "near": {
+  "d": 5.11,
+  "name": "fab#3307",
+  "kind": "fab",
+  "b": 3307,
+  "flags": "GOOGLE|PANO|LOT|EDIT",
+  "y": 1.93,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3307,
+  "fpAtFlags": "GOOGLE|PANO|LOT|EDIT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 5.1,
+ "confidence": 0.76,
+ "note": "Real shows shopfront building and awnings on the right about 5 m away, with street/sidewalk and a pole in the centre band.",
+ "usd": 0.004483872000000001
+}

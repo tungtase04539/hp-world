@@ -1,0 +1,28 @@
+{
+ "id": "pano_282_h090",
+ "x": 73.6,
+ "z": -897,
+ "near": {
+  "d": 3.62,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.01,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.5,
+ "note": "From bridge deck, view passes over long warehouse roofs to river and distant city; parapet sits low.",
+ "usd": 0.002823072
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_266_h315",
+ "x": 354.9,
+ "z": -273.8,
+ "near": {
+  "d": 6.33,
+  "name": "tree@350.2,-278.4",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.87,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.78,
+ "note": "Real centre band looks down open street past small tree and traffic-light pole; building facade sits left edge.",
+ "usd": 0.004609572
+}

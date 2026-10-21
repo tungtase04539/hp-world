@@ -1,0 +1,28 @@
+{
+ "id": "pano_457_h000",
+ "x": 33.6,
+ "z": 836.6,
+ "near": {
+  "d": 6.15,
+  "name": "fab#32856",
+  "kind": "fab",
+  "b": 32856,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -4,
+  "el": -3,
+  "fpAt": 32856,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.86,
+ "note": "Shop front with open doorway and stacked goods fills centre at about 4-5 m; no lane visible centrally.",
+ "usd": 0.0032913720000000003
+}

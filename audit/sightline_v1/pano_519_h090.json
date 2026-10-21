@@ -1,0 +1,28 @@
+{
+ "id": "pano_519_h090",
+ "x": -450.6,
+ "z": -751.9,
+ "near": {
+  "d": 3.9,
+  "name": "fab#11827",
+  "kind": "fab",
+  "b": 11827,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 2,
+  "off": -20,
+  "el": -3,
+  "fpAt": 11827,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.85,
+ "note": "Real shows white shop-front facade with lattice gate filling centre band at ~4 m; street opens to the right.",
+ "usd": 0.0009477719999999999
+}

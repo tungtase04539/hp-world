@@ -1,0 +1,28 @@
+{
+ "id": "pano_300_h315",
+ "x": -363.9,
+ "z": -213.6,
+ "near": {
+  "d": 7.42,
+  "name": "fab#17821",
+  "kind": "fab",
+  "b": 17821,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.81,
+  "off": 0,
+  "el": -3,
+  "fpAt": 17821,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.9,
+ "note": "Ornate shopfront facade with roller shutter fills the centre band about 6-8 m away.",
+ "usd": 0.0011553719999999998
+}

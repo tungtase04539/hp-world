@@ -1,0 +1,28 @@
+{
+ "id": "pano_506_h090",
+ "x": 203.8,
+ "z": -479.5,
+ "near": {
+  "d": 7.5,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.52,
+  "off": -2,
+  "el": 10,
+  "fpAt": 1116,
+  "fpAtFlags": "GOOGLE|PANO"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 7,
+ "confidence": 0.55,
+ "note": "Metal fence and open gate ~7 m ahead lead into paved cafe yard with red umbrellas and trees.",
+ "usd": 0.002161572
+}
