@@ -533,6 +533,16 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 - Chi phí: dòng trạng thái + `_cost.jsonl` có `usdPerCall` (ước triptych ~$0,0024, 2 khung đợt 6 đo $0,00163). Lượt lớn qua
   `ds_offpeak.mjs run --`. Hiệu chuẩn CHƯA chạy (null 100 view + hướng đã biết bằng `make_triptych.py degrade --desat 0.35 --flatten`
   — `--flatten` chỉ là proxy "xoá dải biển") → chưa dùng kết quả A/B để chấp nhận WP nào trước khi hiệu chuẩn đạt.
+### Màu tường fabric `COL_V7` (WP7-B gọn, 22/10/2026 — `docs/wave7/WP7-B.md`)
+- MỌI hằng số màu/phong hoá tường của shader fabric ở khối `COL_V7` đầu `js/citygen.js`; `?fabv=6` = bộ cũ (khoá chương trình cũ, chụp
+  A/B); `?fabcol=k:v,…` đè tạm để hiệu chỉnh bằng `fb_probe` không sửa tệp. Tường vàng/kem nâng sắc ×1,5 (giữ độ chói), đỏ/cam/xanh
+  ×0,9 + trần thấp hơn 0,15; trần 0,70 − 0,04·tuổi; xám toàn tường còn 0,02 + 0,06·ag + 0,12·blot·ag (tường màu ảnh: chỉ mảng ẩm);
+  `wallGain` tường 1,70 (mái/chi tiết GIỮ 1,25 — hệ số này từng áp mọi kind); dãy gộp 30 % bay bảng màu, còn lại màu nhà ± 6 % V.
+  Khi WP7-A A2 nâng sắc trong DỮ LIỆU: đặt `chromaFp` 0 (tránh nhân đôi) rồi đo lại.
+- **fb_probe tách dải con** (100 view `e_val/ids_fb100.json`): mặt nhà (trên chân trời) S game = thật (0,160) sau COL_V7, V 0,404 vs
+  0,488; dải DƯỚI (trệt/biển/hàng) S 0,137 vs 0,197 ⇒ thiếu sắc của dải chung nằm ở TRỆT, không phải tường. V thiếu là ÁNH SÁNG (mặt
+  khuất nắng chỉ đèn bán cầu; `wallGain` 1,25 → 1,8 chỉ +0,036 V) — đòn bẩy là phơi sáng/đèn bán cầu, không phải màu tường.
+
 ### Đọc ảnh thật → dữ liệu (Đợt 6, 21/10/2026; `tools/ai/ds_pano_read.mjs` + `tools/ai/pano_read_prompt.md` đề r3)
 - DeepSeek-V4.1-Flash vision đọc MỘT ảnh/view: vùng giữa ảnh Street View cắt đúng FOV/tâm camera game (hộp cắt + che xám của
   `pano_pair.py`, cắt từ gốc 1114×552 rồi phóng 1680×833) ⇒ x0..x1 khớp khung ảnh game (nửa FOV ngang 49,4°). Ra
@@ -966,6 +976,15 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (WP7-B gọn — màu tường B1 + dãy gộp B2; Opus; nhánh `w7b`):** chỉ `js/citygen.js` (shader fabric): khối `COL_V7`
+  (`?fabv=6` = bộ cũ để chụp A/B, `?fabcol=` hiệu chỉnh), nâng sắc vàng/kem ×1,5 giữ độ chói, đỏ/cam ×0,9 + trần −0,15, trần 0,70 −
+  0,04·tuổi (chỉ tường), xám toàn tường 0,05+0,18ag+0,22·blot·ag → 0,02+0,06ag+0,12·blot·ag (tường màu ảnh: chỉ mảng ẩm), `wallGain`
+  tường 1,25 → 1,70 (mái/chi tiết giữ 1,25), vệt mép sàn ×1,2, chân tường tối chỉ 0,9 m, sàn phong hoá 0,75; dãy gộp 75 % → 30 % bay
+  bảng màu, còn lại màu nhà ± 6 % V ± 0,02 vòng màu. fb_probe 100 view (RTX 4060): dải S 0,134 → 0,143 (thật 0,171), V 0,383 → 0,401
+  (0,456); mặt nhà (trên chân trời) S 0,148 → 0,160 = thật, V 0,382 → 0,404 (0,488); đỏ-cam đậm không tăng. ±5 % trên cả dải KHÔNG đạt:
+  S thiếu ở TRỆT (dải dưới −30 %, B5/B7/C1), V thiếu do ÁNH SÁNG (§8b "Màu tường COL_V7"). Perf cùng phiên: call ±0,2 %, tam giác
+  −0,06 %, hpReady +0,13 s RTX / +0,21 s 890M (nhiễu SD 0,6 s). Cổng: diag full + lite, mobile, tour 27 ảnh, `--gl1`, waterbfs,
+  tests/pages — 0 lỗi JS. Chi tiết `docs/wave7/WP7-B.md`.
 - **2026-10-21 (WP7-E — bộ đo ghép cặp A/B cho đợt 7, F4 DeepSeek):** thêm `tools/ai/ds_pano_ab.mjs`, `tools/ai/pano_ab_prompt.md`
   (v3-ab), `tools/qa/make_triptych.py`, `tools/qa/ab_select.mjs`, `tools/qa/fb_probe.py`, `tests/ai/ds_pano_ab.test.mjs`,
   `docs/wave7/WP7-E.md` (§8b mục "Giám khảo GHÉP CẶP"). Cách làm F4: Opus viết spec + 21 kiểm thử chấp nhận MÙ (ngoài repo), 2 ứng
