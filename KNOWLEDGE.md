@@ -509,8 +509,12 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   `audit/pano_read_v1/<pano>_hHHH.json` (+ `_index.json/.csv`): loại cảnh + camera trên đường công cộng + viewContent, vạch sơn,
   MỌI mặt tiền (trường fp_json W4-A ⇒ `collectFP` đọc thẳng; `notes` cho `gen_herokit`), cây (loài/tán/số), đời sống phố, đất
   trống/tường/rào (KHÔNG gồm lòng đường/vỉa hè), thời tiết. Bỏ 23 view ảnh hỏng (BAD_VIEWS). Ghi chú qua bộ lọc: xoá đoạn trong
-  nháy + mọi token `js/brands.js BRAND_WATCH` (đếm `norm.brandScrub`). Chạy tiếp được, trần 48; ~$0,01/view giờ cao điểm
-  (≈ 7–15 k token ra vì suy luận) ⇒ chạy đủ 4.385 view vào giờ THẤP ĐIỂM (04–06 hoặc sau 10 UTC) ≈ $22.
+  nháy + mọi token `js/brands.js BRAND_WATCH` (đếm `norm.brandScrub`). Chạy tiếp được, trần 64 song song; ~$0,01/view giờ cao điểm
+  (≈ 7–15 k token ra vì suy luận) ⇒ chạy đủ 4.385 view vào giờ THẤP ĐIỂM ≈ $22. **Cao điểm DeepSeek (giá ×2): 01–04 và 06–10 UTC,
+  T2–T6.** `--stop-at <ISO>` dừng ÊM (không nhận view mới sau mốc, trạng thái `paused` + `--next-start`); tiến độ `<out>/_status.json`
+  {done,total,failed,state: waiting|running|paused|finished, nextStartUtc, usd}. Lịch thấp điểm cho lượt đủ: bộ hẹn giờ
+  `C:/Users/Admin/hp-world-work/wave6/launch_full_w6c.mjs --resume` (04:00:30 → 05:57, rồi 10:00:30 → hết; khoá `pano_read_full.LOCK`).
+  Ở ~64 song song: ~90–150 view/phút.
 - Lặp đề 2 lần trên 20 view ngẫu nhiên: r1 nhét lòng đường/vỉa hè vào openGround (19/47) → r2 cấm (3/22); r2 thêm viewContent,
   luật "nhìn ngang từ phố vẫn là open_street"; r3 thêm mẹo loài cây (cây non chống cọc ≠ gốc cụt, phượng ≠ cọ), tim vàng mờ,
   biển khung trên mái. Opus kiểm 20 view r3 (mở ảnh): độ đúng scene 0,98 · onPublicRoad 1,0 · tim đường 0,93 · vạch mép 0,68
@@ -560,6 +564,68 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 - BẪY: ví DeepSeek hết tiền giữa chừng ⇒ HTTP 429 "concurrency limit … based on your remaining balance" (trần song song tụt 48 →
   9–12) rồi số dư âm (`GET https://api.deepseek.com/user/balance` → `is_available:false`): mọi lệnh ds_* hỏng. Kiểm số dư TRƯỚC
   lượt lớn.
+### Dùng dữ liệu đọc ảnh cho nhà (W6-C, 21/10/2026)
+- **TRẠNG THÁI (W6-C commit, 21/10/2026): dữ liệu CAM KẾT là tệp LAI v 3.** Lượt đọc đủ 4.385 view dừng ở 554 view (DeepSeek
+  **HTTP 402 hết số dư** từ 04:00 UTC; `C:/Users/Admin/hp-world-work/wave6/pano_read_full/_status.json` state `blocked`;
+  ds_pano_read nay DỪNG cả lượt ở 402). Để KHÔNG tụt độ phủ (554 view một mình chỉ phủ 805 nhà, v1 phủ 4.738):
+  `gen_facade_fp --collect audit/pano_read_v1 audit/fp_plan.json --merge-v1 <facade_fp v1> --min-views 6` → `audit/facade_fp.json`
+  **v: 3**: pano có ≥ 6 view đọc (67 pano, pano_001…~070) dùng quan sát đọc ảnh (src 2), 484 pano còn lại giữ quan sát W4-A
+  (src 1); cột `src` quyết định FOV (49 / 49,4°), cửa sổ độ sâu, ngưỡng near của lấp khe, FP_PIN; phủ quyết theo ảnh chỉ dùng
+  view src 2. Kết quả: 4.825 nhà vân tay (v1 4.738), 3 lô SINH bị phủ quyết, 134 nhà có ngành trệt. Hero: `rekey_herokit` (hero
+  cũ → footprint mới) rồi `gen_herokit audit/pano_read_v1 audit/fp_plan.json --min-views 6 --keep <hero đã rekey>`: hero từ ghi
+  chú ảnh trong vùng đọc; hero cũ GIỮ trừ khi chính nhà đó được ảnh mới quan sát (tổng trọng số ≥ 0,1) mà không có phiếu
+  nào cho chương trình cũ (28 hero cũ bị thay, 331 giữ, 421 tổng; luật "trong 60 m pano đọc" bỏ nhầm 61/101 → không dùng).
+  **Sau khi chủ dự án nạp tiền:** `node C:/Users/Admin/hp-world-work/wave6/launch_full_w6c.mjs --resume` (tự chờ khung thấp
+  điểm 04–06 / sau 10 UTC), chép `pano_*.json` vào `audit/pano_read_v1/` + `ds_pano_read --index-only`, rồi CÙNG các lệnh trên
+  (mọi pano ≥ 6 view ⇒ v1 = 0, hero cũ chỉ còn ở nhà không ai nhìn thấy) → process_buildings → gen_herokit → check_herokit →
+  diag full/lite → chụp + chấm A/B.
+- **Vân tay v2:** `node tools/gen_facade_fp.mjs --collect <thư mục đọc ảnh> audit/fp_plan.json` nhận ra tệp ds_pano_read (có
+  `promptVersion`) → `audit/facade_fp.json` **v: 2**: nửa FOV 49,4° (W4-A dùng 49), bỏ view `usable:false`, thêm `open[]`
+  (openGround theo `openCols` pano/heading/x0/x1/depth/kind/heightM, `enums.openKind`) và cột `gsub`. Một thư mục TRỘN tệp
+  fp_json W4-A với tệp đọc ảnh ⇒ lỗi (hai FOV khác nhau). `audit/fp_plan.json` (X,Z từng pano) đã cam kết. Đầu vào thay
+  hẳn v1 (v1 = 3.306 ảnh W4-A, 15.934 quan sát); ghim `FP_PIN` khoá theo (x0,x1) của v1 nên KHÔNG áp cho v2 (`FP_PIN_V2`).
+- **Cửa sổ độ sâu v2** (`mapFacadeFP`; đề r3: near < 20 m, mid 20–60, far > 60 theo mắt model): đo tia tâm quan sát →
+  footprint đầu tiên trên 456 view: near p05/p50/p95 = 8/14/32 m, mid 11/28/71, far 17/61/88 ⇒ near [0,32], mid [9,72],
+  far [16,90], không rõ [3,70] (v1 giữ [0,26]/[5,52]/[15,90]/[3,60]). `process_buildings` ủng hộ lấp khe: near ≤ 30 m (v1 22).
+- **Ngành tầng trệt `gsub`** (`FP_ENUMS.gsub` trong `js/buildings_data.js`, 14 mục, dùng chung cho bộ sinh + citygen):
+  `groundSub(note)` khớp regex tiếng Anh theo thứ tự hẹp → rộng. Bẫy đã gặp trên ghi chú thật: 'far/opposite bank' = BỜ sông
+  (`BANK_RX`, 151/456 view đầu khớp nhầm); 'security grilles' ≠ quán nướng; 'gold lettering/statues' ≠ tiệm vàng; 'utility
+  cabinet' ≠ đồ gỗ; 'motorbikes parked' ≠ tiệm xe; 'showroom' trơn để CUỐI (showroom thời trang/điện thoại → ngành đó, chỉ
+  'car showroom/dealership' đứng sớm); cụm nhà bên cạnh 'left of/right of/next to/beside/adjacent to/across from + ≤ 2 từ'
+  bị bỏ trước khi khớp ('behind/near' KHÔNG bỏ: hầu hết là 'behind street trees'). 'pharmacy' gồm cả phòng khám/nha khoa;
+  minimart/cửa hàng tiện lợi/siêu thị nhỏ = 'grocery'. Mỗi nhà: phiếu theo trọng số trong các quan sát có trệt CỬA HÀNG
+  (shop_open/glass_store/restaurant/market), nhận ngành khi ≥ 25 % (đa số ghi chú không nói ngành ⇒ 0 = bộ chung như cũ).
+  Kiểm mẫu: `node C:/Users/Admin/hp-world-work/wave6/w6c/gsub_check.mjs <worktree> <thư mục đọc ảnh>`.
+- **Render ngành** (`js/citygen.js` `GSUB_FG`, khoá theo TÊN ngành): FG15–29 mỗi bộ đúng mô-đun ngành (sửa xe G_MOTO, điện
+  thoại G_ELEC / kính G_STORE2, điện máy G_ELEC, vật liệu G_HARD, quần áo G_SHOP1+G_OPEN1 / kính G_STORE0, cà phê, quán ăn
+  G_FOOD, thuốc G_SHOP3, đồ gỗ G_OPEN2, tạp hoá G_SHOP0 / minimart kính FG30 G_SHOP3, ngân hàng G_STORE1, showroom G_SHOW,
+  vàng G_STORE0); chỉ khi trệt vân tay là mở/kính/chợ/quán (gs 1/2/4/10/11). **Chữ dải biển trệt theo ngành** (`FG_WORD` →
+  GLSL ngay sau `si`): sửa xe 'SỬA XE MÁY', quần áo 'THỜI TRANG'/'GIÀY DÉP', quán ăn PHỞ BÒ/BÁNH MÌ/CƠM VĂN PHÒNG/BÁNH ĐA
+  CUA/HẢI SẢN theo hạt giống NHÀ (mọi bay cùng chữ)…; ngân hàng/showroom (WORDS không có chữ hợp) = dải biển màu KHÔNG chữ
+  (`fpNoTxt`) — trước đó chữ bốc hash nên dãy quần áo pano_008 h0 và showroom ô tô pano_023 h90 hiện 'NHÀ THUỐC'. gs thành 5 bit: aFp.w 4 bit thấp + **aFp.z bit 7** (shader `fpG = mod(w,16) +
+  16·floor(z/128)`, `fpWallK = mod(floor(z/64),2)`); hero ghi đè bộ trệt thì xoá bit 7. Tệp `buildings_real` cũ không có mảng
+  gsub ⇒ bộ giải mã điền 255 ⇒ không đổi gì (chỉ đúng khi mục RBF là mục CUỐI của tệp).
+- **Phủ quyết nhà SINH theo ảnh** (`process_buildings` bước 9e, `photoContra` trong gen_facade_fp): 48 tia/view rải đều khung
+  (x 0,03–0,97) từ camera pano; nhà SINH là vật đầu tiên tia chạm (2–45 m) ⇒ tia đó ỦNG HỘ nếu ảnh có quan sát nhà (kiểu ≠
+  chợ/khác/lán) ở độ sâu hợp tia; PHẢN BÁC mạnh nếu ảnh thấy đất trống/bãi/công trường/vườn/quảng trường/nước/kè/sân thể
+  thao/rào tôn, hoặc chỉ thấy nhà XA hẳn (far khi tia < 25 m, mid khi < 9 m — "nhìn xuyên"), hoặc tường/rào sắt/cổng mà tia
+  < 15 m và không có nhà near; phản bác YẾU (0,5) khi hướng đó ảnh không liệt kê gì và tia < 20 m (model sót nhà gần ~4 %).
+  Bỏ lô khi ≥ 3 tia, phản bác ≥ 60 %, ≥ 2 tia mạnh, tia ủng hộ ≤ max(2, 15 %) (luật cuối giữ khối SINH lớn chỉ một phần đè
+  lên vườn — pano_036 h000: 81 tia, 17 tia đúng chỗ nhà trắng thật). Danh sách bỏ: `--dump x.json` → `x_photoveto.json`.
+  Đã kiểm mắt: pano_015 h045 (bãi gạch vụn → khối be 2 T), pano_057 h000 (rào tôn đỏ + quán cóc → nhà vàng 2 T), pano_272
+  h315 (cổng sắt + sân → tường vàng 2 T sát hè). Nhà THẬT (Overture) không bị phủ quyết ở đây.
+- **Hero kit sinh lại được** (`node tools/gen_herokit.mjs <thư mục đọc ảnh> audit/fp_plan.json`): ghi chú tiếng Anh ⇒ ngân hàng
+  qua `BANK_RX` và loại 'adjacent to/next to/… bank' (`bankNeighbour`); công sở thêm từ Anh (ward/people's committee,
+  administrative, municipal, police, tax office, customs…); văn phòng KÍNH chỉ khi kiểu glass_office hoặc ghi chú có
+  glass/glazed/curtain/tower ('utility office … roller shutter' không còn thành tháp kính); 'gate'/'cổng' trên quan sát > 2 tầng
+  không thành chùa (pano_049 h45 cổng kiểu đình trên khối 5 T).
+- **Tầng đọc từ ảnh** (421 nhà có cả quan sát floorsSure true và false, 554 view): sure near/mid/far − trung vị sure = −0,30 /
+  −0,02 / +0,39; unsure − sure = near +0,20, mid +0,55, far +0,95 (trung vị 0, p90 +2/+2/+6) ⇒ quan sát không chắc đếm DƯ ở
+  xa; tầng game hiện tại − sure (near/mid) trung bình +0,24, trung vị 0. Logic tầng W4-A (trọng số sure) giữ nguyên.
+- **Nhà ảnh thấy mà game thiếu** (quan sát near/mid kiểu nhà, < 2/5 tia chạm nhà game trong cửa sổ độ sâu): 221/2.315 trên
+  554 view; 16 footprint Overture gốc nằm đúng chỗ, gần hết ở dải Hoàng Diệu pano_016–019 (game là bãi đất, ảnh có dãy nhà
+  1–3 T đứng sót trước bãi phá dỡ, vd pano_016 h0). Chưa khôi phục: cả dải nằm trong `clearedZone` (bãi giải toả Hoàng Diệu,
+  bỏ MỌI footprint cách tim > 7 m) — cần quyết định riêng; script `C:/Users/Admin/hp-world-work/wave6/w6c/missing.mjs`.
 
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
@@ -767,6 +833,15 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   phiên A/B/A): tam giác + draw call góc ổn định không đổi (lưới đường giữ nguyên 10.968 đỉnh dải — chỉ đổi bit), khởi động 9,3/11,6 s
   (mới) vs 11,2 s (cũ) = nhiễu. Cổng: node --check, waterbfs 5/5, check_assets ĐỦ (8b8e42c), check_herokit 407/407 (900eb8db, không
   đổi buildings_real), diag full + lite "TẤT CẢ THỰC THỂ OK — 0 lỗi JS" (overlap 1 cũ (259,110)).
+- **2026-10-21 (Đợt 6 W6-C — dữ liệu đọc ảnh → nhà; CODE xong, DỮ LIỆU chờ lượt đọc đủ):** §8b "Dùng dữ liệu đọc ảnh cho nhà".
+  `gen_facade_fp --collect` đọc thẳng `ds_pano_read` → `facade_fp.json` v2 (FOV 49,4°, `open[]`, cột `gsub`, cửa sổ độ sâu mới);
+  `process_buildings` 9e phủ quyết nhà SINH theo ảnh (554 view: 4 lô, cả 4 kiểm mắt đúng); ngành trệt `gsub` → `citygen` FG15–30
+  + chữ dải biển đúng ngành / dải không chữ (ngân hàng, showroom) — kiểm A/B WebGL2 + WebGL1: pano_008 h0 'NHÀ THUỐC' → 'THỜI
+  TRANG' trên dãy quần áo, pano_010 h270 minimart 'TẠP HOÁ', pano_023 h90 showroom dải trơn; `gen_herokit` sinh lại được từ ghi
+  chú tiếng Anh (bank/bờ sông, công sở, văn phòng kính, cổng đình). Lượt đọc đủ dừng 554/4.385: **DeepSeek HTTP 402 hết số dư**
+  (04:00 UTC) — `ds_pano_read` nay dừng ở 402, launcher không còn coi lượt lỗi là xong. Dữ liệu cam kết = v1 (code mới + v1 =
+  giải mã y hệt HEAD; diag 0 lỗi JS RTX 4060, waterbfs, check_assets, check_herokit 407/407).
+
 - **2026-10-21 (Đợt 6 — đọc ảnh thật):** `tools/ai/ds_pano_read.mjs` + đề `tools/ai/pano_read_prompt.md` r3, dữ liệu `audit/pano_read_v1/` (lượt thử 20 view ngẫu nhiên; chạy đủ 4.385 view để giờ thấp điểm). Chất lượng từng trường: §8b "Đọc ảnh thật".
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
   9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).

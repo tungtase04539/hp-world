@@ -150,12 +150,12 @@ repo/
 | `js/treemap.js` | `tools/gen_treemap.mjs` | Loài cây + kích thước thật theo pano |
 | `js/roadmarks.js` | `tools/gen_roadmarks.mjs` | Vạch kẻ, nhãn ảnh (`LABELS`) |
 | `js/props_evidence.js` | `tools/gen_props_evidence.mjs` | Bằng chứng xe đỗ/đồ phố |
-| `js/herokit_data.js` | `tools/gen_herokit.mjs` **hoặc** `tools/rekey_herokit.mjs` | Công trình đặc trưng theo pano (`HERO`) — **không regenerate được từ đầu** (mất `keep/fp_json` + `fp_plan.json` 15/10) |
+| `js/herokit_data.js` | `tools/gen_herokit.mjs` **hoặc** `tools/rekey_herokit.mjs` | Công trình đặc trưng theo pano (`HERO`) — sinh lại từ `audit/pano_read_v1` + `audit/fp_plan.json` (W6-C 21/10); `rekey_herokit` khi chỉ cần giữ phân loại cũ |
 | `js/landuse_data.js` | `tools/gen_landuse.mjs` | Raster sử dụng đất 2048²×2 m, nén trong worker |
 | `js/shopsigns.js` | `tools/pano_loop/gen_shopsigns.mjs` | `SHOP_SIGNS` — chữ biển thật (~**1.154** — còn tranh cãi 954, xem §7) |
 | `js/landmark_polys.js` | `tools/gen_landmark_polys.mjs` | Đa giác địa danh |
 | `js/sidewalks.js`, `panosides.js`, `panoclear.js`, `housemap.js` | các `tools/gen_*` tương ứng (chưa chắc đủ tên) | Vỉa hè, hướng nhà, camera pano bị che, bằng chứng nhà theo pano |
-| `audit/facade_fp.json` | `tools/gen_facade_fp.mjs --collect` | "Vân tay mặt tiền" W4-A |
+| `audit/facade_fp.json` | `tools/gen_facade_fp.mjs --collect audit/pano_read_v1 audit/fp_plan.json` | "Vân tay mặt tiền" — v2 từ 4.385 ảnh đọc (W6-C 21/10): + `open[]` đất trống/tường/rào, + cột `gsub` ngành trệt |
 
 > **Luật:** mọi tệp trong bảng trên **cấm sửa tay**; sửa generator rồi chạy lại. `js/anchorwalls.js` (`CB_WALLS`) không rõ sinh hay tay — nếu đổi phải chạy lại `process_buildings.mjs`.
 
@@ -178,7 +178,8 @@ repo/
 | **Bản đồ** | `fetch_osm.sh` → `osm_*.json` → `process_osm.mjs` → `street_fit.mjs` (đo mặt cắt + dịch tim theo 551 pano, `WIDTH_OVERRIDES`) → `js/mapdata.js` → `terrain.js` / `world.js` / `landmarks.js` |
 | **Nhà** | `fetch_overture.py` → `ov_buildings.csv` (~21 MB, **gitignore nhưng cần**) → `process_buildings.mjs` (12 bước: dịch nguồn, lọc nước/bãi, khử trùng, cắt hành lang `facadeLine` **dùng `flR = min(facadeLine way, facadeLine cấp)`**, kéo mặt tiền ≤1,5 m, chia lô 3,8–6 m, kéo sâu ≤~20 m, lấp khe `SYNTH` có bằng chứng, lõi `COV_TARGET=0.77`, chữ nhật hoá, chồng lấn, kiểm hợp lệ, gắn pano, chọn kiểu/tầng/mái/màu, PCA edges) → `encodeRB` (kiểm `strictSimple` + diện tích ≥5,9 m²) → `js/buildings_real.js` + `RB_PARCELS` |
 | **Pano → chi tiết** | `audit/audit_enriched.json` → `gen_facade_evidence` / `gen_shopsigns` / `gen_roadmarks` / `gen_treemap` / `gen_props_evidence` / `process_buildings` (bước 10/10b) |
-| **Hero** | `audit/facade_fp.json` → `gen_herokit` → `herokit_data.js`; khi `buildings_real` đổi → `rekey_herokit.mjs` → `check_herokit.mjs` (diag gọi trước khi mở trình duyệt; chặn nếu `rbHash` lệch) |
+| **Đọc ảnh** | `ds_pano_read.mjs` (giờ thấp điểm) → `audit/pano_read_v1/` → `gen_facade_fp --collect` → `audit/facade_fp.json` v2 → `process_buildings` (vân tay, ngành trệt, bước 9e phủ quyết nhà SINH theo ảnh) |
+| **Hero** | `audit/pano_read_v1` + `audit/fp_plan.json` → `gen_herokit` → `herokit_data.js`; khi `buildings_real` đổi → `rekey_herokit.mjs` → `check_herokit.mjs` (diag gọi trước khi mở trình duyệt; chặn nếu `rbHash` lệch) |
 
 ### 3.3 Dựng hình chi tiết
 - **`citygen.buildRealFabric(scene, ctx)`** — "trái tim dựng phố":
@@ -363,7 +364,7 @@ repo/
 - Đổi asset/`ASSETS_SHA` → `node tools/check_assets.mjs` (mọi URL GLB phải có cả gốc lẫn `assets_lite/` ở SHA ghim; `assets_lite/*.glb` **phải có** trên `assets-storage`).
 - Đổi `SIDEWALK_W`/`ROAD_W`/`ROADS_DT` → chạy lại generator.
 - `tools/ov_buildings.csv` (~21 MB, gitignore nhưng **cần**) — thiếu phải `HP_ALLOW_MISSING_INPUTS=1` (sinh dữ liệu **KHÁC** bản commit).
-- `tools/gen_herokit.mjs` **không chạy lại được** (mất `keep/fp_json` + `fp_plan.json` 15/10 00:12).
+- `tools/gen_herokit.mjs` chạy lại được TỪ 21/10 (W6-C): `node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json` (ghi chú ảnh đề r3 đã cam kết; bản fp_json cũ mất 15/10).
 - **Dữ liệu bền không nằm ở `%TEMP%`**: scratchpad bị xoá sạch 15/10 → mất 3.306 tệp `fp_json`. Đầu ra tốn công phải **commit** (`audit/`, `tools/qa/`, `docs/`); ảnh QA lớn để `C:/Users/Admin/hp-world-work/`.
 
 ### 6.5 Luật bất di bất dịch của chủ dự án
@@ -405,7 +406,7 @@ repo/
 1. **Pháp lý NĐ147/2024** — xác thực số điện thoại, quản lý game; chưa hỏi luật sư; đang thử kín phi thương mại. Đây là rủi ro **số 1** theo `research_netcode.md`.
 2. **Hạn mức Claude là tài nguyên khan hiếm** — mọi việc đọc khối lớn phải giao DeepSeek; kết quả vẫn phải kiểm.
 3. **Tick/lag p99** ở 1.000–1.200 CCU trên máy chủ nhà — giới hạn thực tế Windows + nhiễu máy.
-4. **`gen_herokit` không tái sinh được** từ đầu — nếu phân loại hero mới phải trích lại ảnh + commit `audit/fp_json/` + `audit/fp_plan.json`.
+4. ~~`gen_herokit` không tái sinh được~~ — ĐÃ GỠ 21/10 (W6-C): ghi chú ảnh `audit/pano_read_v1/` + `audit/fp_plan.json` đã cam kết.
 5. **Bot worker crash `0xC0000409`** — lỗi harness, chưa fix.
 6. **GitHub Pages chỉ deploy khi push đúng nhánh** trong workflow — nhánh khác không tự deploy.
 7. **Máy chủ phải luôn cắm sạc + không ngủ**, đúng Giờ hoạt động — nếu không, mất mạng.

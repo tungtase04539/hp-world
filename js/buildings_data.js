@@ -38,7 +38,8 @@ export const RB_MAGIC = 0x31304252;
 export const RBR_MAGIC = 0x31524252;
 export const RBF_MAGIC = 0x31464252;
 export const FP_FIELDS = ['wallR', 'wallG', 'wallB', 'bgR', 'bgG', 'bgB', 'fgR', 'fgG', 'fgB', 'style', 'balcony', 'windows', 'ground',
-  'size', 'span', 'awning', 'roof', 'age', 'floors', 'conf'];
+  'size', 'span', 'awning', 'roof', 'age', 'floors', 'conf', 'gsub'];
+// W6-C: + 'gsub' (ngành trệt từ ghi chú ảnh — GSUB của tools/gen_facade_fp.mjs) ở CUỐI; tệp cũ thiếu mảng này ⇒ bộ giải mã điền 255
 export const FP_ENUMS = {
   style: ['tube', 'tube_old', 'colonial', 'neoclassical', 'villa', 'apartment', 'glass_office', 'hotel_tower', 'shed', 'civic', 'construction', 'temple', 'market', 'other'],
   balcony: ['none', 'iron', 'concrete', 'glass', 'cage', 'mixed'],
@@ -48,6 +49,8 @@ export const FP_ENUMS = {
   awning: ['none', 'blue_tin', 'red_tin', 'tarp_blue', 'tarp_stripe', 'tarp_red', 'tarp_other', 'concrete'],
   roof: ['flat', 'tile', 'tin', 'unknown'],
   age: ['new', 'mid', 'old', 'very_old'],
+  // W6-C: NGÀNH tầng trệt rút từ ghi chú ảnh (tools/gen_facade_fp.mjs groundSub) — js/citygen.js GSUB_FG khoá theo TÊN
+  gsub: ['none', 'moto', 'phone', 'electro', 'hardware', 'clothes', 'cafe', 'food', 'pharmacy', 'furniture', 'grocery', 'bank', 'showroom', 'gold'],
 };
 
 export const EDGE = { SIDE: 0, FRONT: 1, BACK: 2, PARTY: 3 };
@@ -179,7 +182,9 @@ export function decodeRB(bytesOrB64) {
     const nF = dv.getUint32(endOff + 4, true); let o = endOff + 8;
     const idx = new Uint32Array(buf, o, nF); o += 4 * nF;
     fp = { n: nF, idx };
-    for (const k of FP_FIELDS) { fp[k] = new Uint8Array(buf, o, nF); o += al(nF); }
+    // tệp sinh trước khi thêm trường đuôi (vd 'gsub' W6-C) hết byte trước → trường đó = 255 (không rõ). CHỈ đúng khi mục RBF
+    // là mục CUỐI của tệp — thêm mục mới sau RBF thì phải đọc số trường theo phiên bản, không theo độ dài bộ đệm
+    for (const k of FP_FIELDS) { if (o + nF <= buf.byteLength) { fp[k] = new Uint8Array(buf, o, nF); o += al(nF); } else fp[k] = new Uint8Array(nF).fill(255); }
     fpE = new Int32Array(nB).fill(-1);
     for (let i = 0; i < nF; i++) if (idx[i] < nB) fpE[idx[i]] = i;
   }
