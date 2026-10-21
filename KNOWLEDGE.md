@@ -662,6 +662,29 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   554 view; 16 footprint Overture gốc nằm đúng chỗ, gần hết ở dải Hoàng Diệu pano_016–019 (game là bãi đất, ảnh có dãy nhà
   1–3 T đứng sót trước bãi phá dỡ, vd pano_016 h0). Chưa khôi phục: cả dải nằm trong `clearedZone` (bãi giải toả Hoàng Diệu,
   bỏ MỌI footprint cách tim > 7 m) — cần quyết định riêng; script `C:/Users/Admin/hp-world-work/wave6/w6c/missing.mjs`.
+### Dữ liệu nhà theo ảnh — đợt 7 WP7-A (22/10/2026; `docs/wave7/WP7-A.md`)
+- **Tách dãy gộp (bước 10c `splitRows` + `tools/row_split.mjs`):** dãy mà luật `partial` của applyFP bắn (mặt phố > max(2·widthM,
+  widthM + 6)) — trước đây XOÁ màu/trệt/biển/ban công cả dãy — nay cắt theo dải vuông góc trục mặt phố ở trung điểm giữa 2 quan
+  sát liền kề KHÁC nhau (tường ΔRGB ≥ 40 / số tầng / trệt) cách ≥ 3 m; siết lô có quan sát về widthM (+ ≤ 3 m); lô ≥ 3 m; bắt đỉnh
+  ≤ 0,5 m; lô có quan sát ánh xạ ảnh LẠI (vân tay riêng), lô dư giữ vân tay dãy ở chế độ partial (`b.fpForce`). Mảnh qua đúng
+  phép làm tròn bước 9d (`normPiece`) — thiếu là footprint tự cắt sau encode. Nhà KHÔNG có cạnh mặt phố (đa số dãy partial: lùi
+  > 1,5 m) dùng cạnh DÀI nhận nhiều điểm chạm tia nhất (`mapFacadeFP(…, {keepPts})` → `per`).
+- **BẪY thước đo nhiễu đọc ảnh:** nhà ĐƠN hẹp (≤ 8 m) có ≥ 2 quan sát: 79,6 % ≥ 2 màu phân biệt (ΔRGB ≥ 40), 80,2 % ≥ 2 số tầng ⇒
+  "% dãy còn ≥ 2 màu" không xuống dưới ~80 % dù tách đúng. Dùng ĐỘ THUẦN (trọng số cụm màu trội / số tầng phổ biến) so với mốc nhà
+  đơn: `RB_META.stats.fp_split_purity`.
+- **Sắc độ tường ảnh (A2):** x = 1,45·S rồi gối mềm (x ≤ 0,75·trần giữ, trên đó nén về ≤ 0,95·trần W3-C) — kẹp cứng dồn 10 % tường
+  ở ĐÚNG trần. Dãy rộng (≥ 3 bay, ≤ 5 T) không màu ảnh: mode màu ảnh cùng phố–cùng phía ≤ 80 m (trọng số 1 − d/80).
+- **Khối ma cao tầng = tia "cao ốc" chạm KHO:** pano_283 h090 "cao ốc 10 T" chạm footprint OSM "Kho hàng cảng" ở 58 m ⇒ kho 170×40 m
+  thành tháp 10 T (pano_282/312). Luật: tia quan sát ≥ 6 T đi QUA kho/xưởng (tên `kho|xưởng`, lớp industrial/warehouse).
+- **Phủ quyết nhà THẬT theo ảnh (bước 9e2, `photoVetoReal`):** KHÔNG lọc "nhà đã được gán quan sát" — tia tới lô trống chạm footprint
+  ma TRƯỚC nên quan sát nhà phía sau lô bị gán cho nó (lọc đó bỏ 97 % ứng viên). Ngưỡng: đất mở (không tường/rào/tôn) ≥ 60 % và ≥ 4
+  tia ≤ 32 m, và (0 tia ủng hộ & ≥ 2 view) hoặc (≤ max(2, 10 %) tia ủng hộ & ≥ 2 pano); ≤ 600 m²; trần 150.
+- **Tường rào / cổng theo ảnh (bước 13b):** openGround tường xây / rào sắt / cổng → điểm tia cắt facadeLine + 0,3 m của phố camera
+  đứng → bắn tiếp ≤ 30 m tìm nhà thật lùi 2–25 m; ≥ 2 view ⇒ dãy tường dọc bề ngang nhà + cổng ở điểm tia 'gate'
+  (`WallSet.gateHints`, áp cả tường bước 7). Luật "bỏ tường bước 7 nơi ≥ 2 view thấy nhà gần" chỉ ĐẾM — người đọc ảnh tả nhà SAU
+  cổng là "near" mà không ghi cổng (pano_084 h135 hỏng). Cổng MONUMENT (kiểu 4,
+  js/parcels.js) theo cột `mono` mới của facade_fp (1 = quân đội/tượng đài/khải hoàn/nghi lễ/ngôi sao; 2 = trang trí — chỉ khi nhà
+  sau là công sở). BẪY: 'gatehouse' = chòi gác trường thường, không phải cổng trang trọng.
 ### Bằng chứng theo view: cây + đời sống phố (Đợt 6 W6-D, 21/10/2026)
 - **Chuỗi:** `audit/pano_read_v1/*.json` → `node tools/gen_view_evidence.mjs` → `js/view_evidence.js` (SINH, đừng sửa tay) →
   `js/viewev.js` → `js/trees.js` `plantStreetTrees` + `js/props.js`. Đọc thêm view (ds_pano_read) ⇒ chạy lại gen (≈ 0,4 s / 275 view,
@@ -965,6 +988,21 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (WP7-A — dữ liệu nhà theo ảnh, đợt 7 bản GỌN; Opus + F4 DeepSeek):** (1) **Tách dãy gộp** (bước 10c, mới
+  `tools/row_split.mjs` planRowCuts/splitPolyAtCuts — F4: 2 đề DeepSeek, 18 kiểm thử chấp nhận mù, cả hai đạt sau khi sửa 1 ca sai CỦA
+  kiểm thử, 20.000 dãy ngẫu nhiên cho kết quả giống hệt; $0,13): 608 dãy → 1.384 lô, độ thuần màu lô 0,702 = mốc nhà đơn 0,704 (dãy
+  trước 0,652). (2) **Sắc độ tường ảnh** ×1,45 gối mềm: S trung vị 0,087 → 0,128, 0 % ở trần; dãy rộng không màu ảnh lấy mode màu
+  ảnh cùng phố. (3) **Kiểm kê:** khối ma 10 T chân cầu Hoàng Văn Thụ = tia "cao ốc" pano_283 chạm kho cảng OSM ⇒ tia đi qua kho/xưởng;
+  regex 'kho' trơn khớp "Đa KHOa" (3 bệnh viện thành kho) và "Kho bạc" ⇒ `KHO_RX`; ki-ốt 1 T (264); mái tôn theo ảnh (191); cổng
+  cao ốc xa nới; **phủ quyết nhà THẬT theo ảnh** (`photoVetoReal`, F4 $0,05) 9 nhà, 9/9 xác nhận trên ảnh. (4) **Tường/cổng theo
+  ảnh** +132 dãy, cổng 147 → 206, cổng MONUMENT (`js/parcels.js` kiểu 4, cột `mono` mới ở đuôi obs/open của facade_fp). Nhà 43.292 →
+  44.059; hero 685 → 694 (34 keep mất vì tâm nhà dời). Chuỗi sinh lại 2 lần md5 bằng nhau (facade_fp 401b9b7b, buildings_real
+  2305fdd8, herokit a0abe31a, view_evidence 46e68907). fb_probe 112 view đổi: khoảng S −19,7 %, V −5,6 % (chỉ tiêu −40 % cần B1).
+  Perf A/B cùng phiên: lệnh vẽ ≤ +1,2 %, tam giác ≤ +2,0 % (4060 + 890M), hpReady trung bình 5 cặp −0,03 s nhưng bước fabric +0,17 s.
+  Cổng: waterbfs, check_assets, check_herokit 694/694, paving_check --strict, evlife_check, tests/ai + tests/wave7_data 119/119, diag
+  full (RTX 4060, tier 3) + lite (890M, tier 1) 0 lỗi JS, tour 27 ảnh 0 lỗi JS (3 ảnh sát tường giống hệt lượt trước). Chi tiết +
+  bẫy: §8b "Dữ liệu nhà theo ảnh — đợt 7", `docs/wave7/WP7-A.md`.
 
 - **2026-10-21 (WP7-E — bộ đo ghép cặp A/B cho đợt 7, F4 DeepSeek):** thêm `tools/ai/ds_pano_ab.mjs`, `tools/ai/pano_ab_prompt.md`
   (v3-ab), `tools/qa/make_triptych.py`, `tools/qa/ab_select.mjs`, `tools/qa/fb_probe.py`, `tests/ai/ds_pano_ab.test.mjs`,

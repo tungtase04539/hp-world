@@ -38,6 +38,9 @@ export const LU_WALL = { [LU.CAMPUS]: 1, [LU.TEMPLE]: 0, [LU.DIRT]: 2, [LU.TURF]
 // hàng), 'shop', 'vacant' (đất trống/công trường/lô quây tôn), 'market' (chợ, sạp), '' (không rõ)
 // Kiểu TƯỜNG (wall): 0 tường rào xây trát, 1 hàng rào sắt trên tường lửng (+ trụ), 2 rào tôn, 3 tường gạch/bê tông lô đất trống
 export const WALL = { MASONRY: 0, FENCE: 1, HOARD: 2, LOTWALL: 3 };
+// W7-A (A4): kiểu CỔNG trong RB_PARCELS.gates[4] — 0..3 = kiểu tường của dãy (cổng sắt 2 trụ), 4 = cổng TRANG TRỌNG (2 trụ lớn +
+// dầm/vòm, js/parcels.js) khi ghi chú ảnh tả cổng quân đội/vòm lớn/trụ biểu (gen_facade_fp MONO_RX)
+export const GATE_MONUMENT = 4;
 // (chú ý: \b của JS không hiểu chữ có dấu — "chợ\b" không bao giờ khớp; dùng ranh giới tường minh)
 // ĐẤT TRỐNG = lô không có nhà (rào tôn/tường lô/bãi/giải toả). "đang xây/thi công/phá dỡ/đổ nát" là NHÀ (vỏ công trình —
 // W3-C), không phải lô trống.
@@ -286,7 +289,17 @@ export function zoneAt(x, z, nameAt) {
 // ---------- tập tường/rào mặt phố → RB_PARCELS ----------
 // đoạn: {kind, col, h, a:[x,z], b:[x,z], key} — gộp đoạn nối tiếp (cùng phố/phía/kiểu, đầu chạm ≤ 0,6 m) thành polyline
 export class WallSet {
-  constructor() { this.segs = []; this.gates = []; this.yards = []; }
+  constructor() { this.segs = []; this.gates = []; this.yards = []; this.gateHints = []; }
+  // W7-A (A4): gợi ý cổng theo ảnh [x, z, mono] gần đoạn a→b (≤ 1,2 m ngang) → { s, mono } (s dọc đoạn, gần tâm đoạn nhất)
+  hintOn(a, b, bl) {
+    const ux = (b[0] - a[0]) / bl, uz = (b[1] - a[1]) / bl; let best = null;
+    for (const [x, z, mono] of this.gateHints) {
+      const s = (x - a[0]) * ux + (z - a[1]) * uz, v = Math.abs((x - a[0]) * -uz + (z - a[1]) * ux);
+      if (v > 1.2 || s < 0 || s > bl) continue;
+      if (!best || Math.abs(s - bl / 2) < Math.abs(best.s - bl / 2)) best = { s, mono: !!mono, booth: false, hint: true };
+    }
+    return best;
+  }
   // sg: phía của phố (như SEGS: +1 = trong ô ở pháp tuyến TRÁI n=(−uz,ux) của hướng đoạn) — dãy ra được ĐẢO cho mọi dãy có
   // phía trong (sân) ở bên TRÁI hướng polyline: renderer lấy pháp tuyến vào sân = (−uz, ux)
   add(kind, col, a, b, key, yardPoly, sg = 1) {
@@ -319,15 +332,19 @@ export class WallSet {
       const L = len(r.pts);
       if (L < 3) continue;
       out.push(r);
-      if ((r.kind === WALL.FENCE || r.kind === WALL.MASONRY) && L >= 10) {
+      if ((r.kind === WALL.FENCE || r.kind === WALL.MASONRY) && L >= 6) {
         // đoạn polyline dài nhất mang cổng
         let k = 0, bl = 0; for (let i = 0; i + 1 < r.pts.length; i++) { const l = Math.hypot(r.pts[i + 1][0] - r.pts[i][0], r.pts[i + 1][1] - r.pts[i][1]); if (l > bl) { bl = l; k = i; } }
         const a = r.pts[k], b = r.pts[k + 1], ux = (b[0] - a[0]) / bl, uz = (b[1] - a[1]) / bl;
-        const gw = Math.min(5.5, Math.max(3.6, L * 0.15));
+        // W7-A (A4): gợi ý cổng THEO ẢNH (this.gateHints: điểm tia quan sát 'gate' cắt dãy) thắng gateOn chữ audit; dãy 6–10 m chỉ
+        // mang cổng khi ảnh thấy cổng; cổng trang trọng rộng 5,5–7 m
+        const h = this.hintOn(a, b, bl);
+        if (L < 10 && !h) continue;
+        const gw = h && h.mono ? Math.min(7, Math.max(5.5, L * 0.2)) : Math.min(5.5, Math.max(3.6, L * 0.15));
         if (bl < gw + 3) continue;
-        const g = gateOn ? gateOn(a, b) : null;
+        const g = h || (gateOn ? gateOn(a, b) : null);
         const t = Math.max(gw / 2 + 1.2, Math.min(bl - gw / 2 - 1.2, g ? g.s : bl / 2));
-        gates.push({ x: a[0] + ux * t, z: a[1] + uz * t, ang: Math.atan2(uz, ux), w: gw, kind: r.kind, col: r.col, booth: !!(g && g.booth), run: out.length - 1, ev: !!g });
+        gates.push({ x: a[0] + ux * t, z: a[1] + uz * t, ang: Math.atan2(uz, ux), w: gw, kind: h && h.mono ? GATE_MONUMENT : r.kind, col: r.col, booth: !!(g && g.booth), run: out.length - 1, ev: !!g });
       }
     }
     return { runs: out, gates };
