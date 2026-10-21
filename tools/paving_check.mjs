@@ -5,7 +5,7 @@
 //  hồ:  gap (đất 0..12 m quanh hồ không lát/vỉa hè/lòng đường), water (lát quá −0,65 m vào nước), road (lát lên nhựa),
 //       self (≥ 2 lớp dải chồng nhau), y (mặt lát − vỉa hè bên dưới, phải ≥ 1,5 cm), góc nút giao trong 30 m (theo lớp);
 //  sông: wild trên ri 82 (bờ nam cạnh hồ), gap ở bờ 'prom', self, water, road; so sánh phân loại có trễ ↔ ngưỡng cũ toàn TP.
-// --strict: thoát 1 nếu vượt ngưỡng (gap ≤ 2 m², water/road/self ≤ 1 m², wild ri82 = 0, loops 0).
+// --strict: thoát 1 nếu vượt ngưỡng (gap ≤ 2 m², water/road/self ≤ 1 m², wild ri82 = 0, loops 0, uv mặt trên |Δu|/m ≤ 20 — đường nối u).
 import fs from 'fs';
 import * as THREE from 'three';
 import * as T from '../js/terrain.js';
@@ -86,6 +86,19 @@ function rastMesh(G, geo, cnt, yTop) {
 }
 const m2 = (n, G) => +(n * G.C * G.C).toFixed(1);
 const top = (o, G) => Object.entries(o).filter(([, v]) => v * G.C * G.C > 0.5).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + ':' + m2(v, G));
+// uv mặt trên liên tục: max |Δu|/độ dài cạnh trên tam giác mặt trên (dải thường ≈ 1-2, chỗ mép ngoài dồn ở khúc lõm ≤ ~6; vòng kín khép u = F.len — phản biện vòng 1:
+// đoạn khép vòng từng nhảy u 1700 → 0 trên 2 m ⇒ dải trơn mip nhỏ nhất; paving_check chỉ đo hình học nên không thấy)
+function uJump(geo) {
+  const P = geo.position, N = geo.normal, U = geo.uv, I = geo.index; let mx = 0;
+  for (let k = 0; k < I.length; k += 3) {
+    if (N[I[k] * 3 + 1] < 0.9) continue;
+    for (let e = 0; e < 3; e++) {
+      const a = I[k + e], b = I[k + (e + 1) % 3], L = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2]);
+      if (L > 0.05) mx = Math.max(mx, Math.abs(U[a * 2] - U[b * 2]) / L);
+    }
+  }
+  return +mx.toFixed(2);
+}
 const report = { tNetMs: Math.round(tNet) };
 
 // ================= HỒ =================
@@ -130,6 +143,7 @@ const report = { tNetMs: Math.round(tNet) };
     loops: R.geo.loopsO + R.geo.loopsI, outer: [+Math.min(...R.dOut).toFixed(2), +Math.max(...R.dOut).toFixed(2)], outerJumps06: dj.length,
     gapM2: m2(gap, G), waterM2: m2(water, G), onRoadM2: m2(onRoad, G), selfM2: m2(self, G), overSidewalkM2: m2(overSw, G),
     yAboveSidewalkMin: +yMin.toFixed(3),
+    uJumpPerM: uJump(R.geo),
     uncoveredSidewalkM2ByLayer_sd25: Object.fromEntries(Object.entries(swOnly).map(([k, v]) => [k, m2(v, G)])),
     gapTop: top(gapCells, G), roadTop: top(roadCells, G), selfTop: top(selfCells, G),
     junctionCornerTrisByLayer_30m: cornerLayers(G, (x, z) => { const d = T.lakeSD(x, z); return d > 0 && d < 30; }),
@@ -183,7 +197,7 @@ const report = { tNetMs: Math.round(tNet) };
     else cur = null;
   });
   report.river = {
-    stats: rb.stats, gapM2_prom: m2(gap, G), waterM2: m2(water, G), onRoadM2: m2(onRoad, G), selfM2: m2(self, G),
+    stats: rb.stats, uJumpPerM: uJump({ position: ga.position.array, normal: ga.normal.array, uv: ga.uv.array, index: pm.geometry.index.array }), gapM2_prom: m2(gap, G), waterM2: m2(water, G), onRoadM2: m2(onRoad, G), selfM2: m2(self, G),
     ri82: { promM: Math.round(sum(ri82, (s) => s.mode === 'prom')), wildM: Math.round(sum(ri82, (s) => s.mode === 'wild' && !s.bridge)), bridgeM: Math.round(sum(ri82, (s) => s.bridge)) },
     gapTop: top(gapCells, G), selfTop: top(selfCells, G), roadTop: top(roadCells, G),
     modeChangesCity: changed.filter((c) => c.m >= 4).map((c) => `${c.from}→${c.to} ri${c.ri} (${c.x0.toFixed(0)},${c.z0.toFixed(0)})→(${c.x1.toFixed(0)},${c.z1.toFixed(0)}) ${c.m.toFixed(0)}m ${c.poly}`),
@@ -198,6 +212,8 @@ if (process.argv.includes('--strict')) {
   if (L.onRoadM2 > 1) bad.push('lake onRoad ' + L.onRoadM2);
   if (L.selfM2 > 1) bad.push('lake self ' + L.selfM2);
   if (L.yAboveSidewalkMin < 0.015) bad.push('lake y ' + L.yAboveSidewalkMin);
+  if (L.uJumpPerM > 20) bad.push('lake uv jump ' + L.uJumpPerM);
+  if (Rv.uJumpPerM > 20) bad.push('river uv jump ' + Rv.uJumpPerM);
   if (Rv.ri82.wildM > 0) bad.push('ri82 wild ' + Rv.ri82.wildM);
   if (Rv.selfM2 > 1) bad.push('river self ' + Rv.selfM2);
   if (Rv.onRoadM2 > 1) bad.push('river onRoad ' + Rv.onRoadM2);

@@ -162,14 +162,16 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
   const segs = closed ? n : n - 1;
   // mặt trên: dải thường (u = s) dùng chung đỉnh theo khung; quạt: đỉnh riêng, u cực quanh tâm quạt
   let last = -1, lastI = -1, lastO = -1;
-  const stripVerts = (i) => {
-    if (last === i) return [lastI, lastO];
-    const f = F[i];
-    lastI = vert(I[i][0], y, I[i][1], UP, f.s, dIn, TOP); lastO = vert(O[i][0], y, O[i][1], UP, f.s, dOut[i], TOP); last = i;
+  // wrap: đoạn KHÉP VÒNG (k = n−1 → khung 0) — đỉnh khung 0 nhân đôi với u = F.len (không dùng lại u = 0): u nhảy ~1700 → 0 trên 2 m
+  // làm đạo hàm uv nổ ⇒ shader lấy mip nhỏ nhất ⇒ dải trơn nâu ~2 m ngang lối dạo (phản biện vòng 1, hồ Tam Bạc (−1166,7; 300)).
+  const stripVerts = (i, wrap = false) => {
+    if (last === i && !wrap) return [lastI, lastO];
+    const f = F[i], u = wrap ? F.len : f.s;
+    lastI = vert(I[i][0], y, I[i][1], UP, u, dIn, TOP); lastO = vert(O[i][0], y, O[i][1], UP, u, dOut[i], TOP); last = wrap ? -1 : i;
     return [lastI, lastO];
   };
   for (let k = 0; k < segs; k++) {
-    const i = k, j = (k + 1) % n, a = F[i], b = F[j];
+    const i = k, j = (k + 1) % n, a = F[i], b = F[j], wrap = closed && j === 0;
     if (a.fan >= 0 && a.fan === b.fan) {
       // tam giác quạt: tâm = điểm vát mép trong (chung), cung ngoài bán kính dOut
       const um = a.s, pm = a.th / 2;
@@ -180,7 +182,7 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
       last = -1;
       continue;
     }
-    const [i0, o0] = stripVerts(i), [i1, o1] = stripVerts(j);
+    const [i0, o0] = stripVerts(i), [i1, o1] = stripVerts(j, wrap);
     tri(i0, o0, o1, UP); tri(i0, o1, i1, UP);
   }
   // mặt đứng: quad dọc đa tuyến Q (mép), pháp tuyến ngang hướng ra ngoài dải (sgn: +1 = phía mx)

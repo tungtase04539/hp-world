@@ -381,13 +381,20 @@ export function buildRiverbanks(scene, deps) {
         for (let q = k + 1; q < R.length && c[q] - c[k] <= BAND; q++) w.push(R[q].gapW);
         w.sort((a, b) => a - b); return w[w.length >> 1] > GAP_WILD;
       });
-      // các quãng 'wild' liền: < WILD_MIN m → prom; ≤ FILL_MAX m kẹp giữa 2 mẫu prom cùng phố → prom
+      // các quãng 'wild' liền KẸP GIỮA 2 mẫu prom của đoạn: < WILD_MIN m → prom; ≤ FILL_MAX m cùng phố → prom. Quãng < WILD_MIN chạm
+      // ĐẦU MÚT đoạn (bờ hết phố dọc / đổi polygon) chỉ lật khi CẢ quãng sát ngưỡng (khe ≤ GAP_WILD + 1 m — nhiễu quanh 7 m, vd. mũi
+      // hợp lưu ri 82 (−1196,154) khe 7,0-7,3); không thì ngưỡng cũ từng mẫu (gapW > 7). Phản biện vòng 1, Sông Cấm ri 359
+      // (−210…−238, −972): đoạn 18 m toàn khe 12-23 m (bãi cỏ công viên) từng bị lật prom vì "< 20 m" ⇒ quạt lát 90° chồm 10 m vào
+      // bãi cỏ + dải cỏ 6 m cắt ngang 2 dải lát; đuôi 8 m khe 7-9 m nối dài dải lát về phía cỏ (ri 290 (−1535,452) 14 m khe 17-23 cùng lỗi).
       for (let a = 0; a < R.length;) {
         if (!wild[a]) { a++; continue; }
         let b = a; while (b + 1 < R.length && wild[b + 1]) b++;
-        const len = c[b] - c[a] + (R[a].L + R[b].L) / 2;
-        const fill = len < WILD_MIN || (len <= FILL_MAX && a > 0 && b < R.length - 1 && riOf(R[a - 1]) === riOf(R[b + 1]));
-        if (fill) for (let q = a; q <= b; q++) wild[q] = false;
+        const len = c[b] - c[a] + (R[a].L + R[b].L) / 2, inner = a > 0 && b < R.length - 1;
+        if (inner && (len < WILD_MIN || (len <= FILL_MAX && riOf(R[a - 1]) === riOf(R[b + 1])))) for (let q = a; q <= b; q++) wild[q] = false;
+        else if (!inner && len < WILD_MIN) {
+          let mx = 0; for (let q = a; q <= b; q++) mx = Math.max(mx, R[q].gapW);
+          for (let q = a; q <= b; q++) wild[q] = mx > GAP_WILD + 1 && R[q].gapW > GAP_WILD;
+        }
         a = b + 1;
       }
       R.forEach((s, k) => { s.mode = wild[k] ? 'wild' : 'prom'; });

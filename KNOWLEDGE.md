@@ -351,7 +351,7 @@ node tools/diag.mjs --port 8177       # 0 lỗi JS + __hp.diag() (thực thể t
                                       # ngã tư) + nhiệm vụ; thoát mã 1 nếu có vấn đề
 node tools/waterbfs.mjs               # flood-fill nước: thuyền đi được từ Bến Bính tới mọi bến (node thuần, 0,4 s)
 node --import ./tests/net/register.mjs tools/paving_check.mjs --strict   # (21/10/2026) hình học dải lát kè hồ Tam Bạc + dải dạo
-                                      # sông (js/paving.js) trên roadnet thật: hở/chồng/lấn nước/lấn nhựa/cao độ, góc nút giao, 'wild' ri 82
+                                      # sông (js/paving.js) trên roadnet thật: hở/chồng/lấn nước/lấn nhựa/cao độ, nối uv, góc nút giao, 'wild' ri 82
 node tools/tour.mjs --port 8177 --out <dir>    # ~26 ảnh: mỗi địa danh trong vùng chơi nhìn từ 1 điểm pano thật
                                       # (raycast chọn điểm không bị che) + giao thông + đêm + vệ tinh — XEM BẰNG MẮT
 node tools/perf.mjs --port 8177 [--quality lite]   # fps/p50/p95, draw call+tam giác (gồm shadow), ms CPU/khung,
@@ -827,6 +827,20 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-21 (Tam Bạc sửa vòng 1 theo phản biện; Opus; nhánh `tambac`):** (1) **Đường nối u ở dải lát VÒNG KÍN** (`paving.js`
+  `ribbonGeometry`): đoạn khép vòng k = n−1 → khung 0 dùng lại đỉnh khung 0 (u = 0) trong khi khung n−1 có u ≈ F.len − 2 ⇒ u nhảy
+  ~1.700 → 0 trên 2 m ⇒ đạo hàm uv nổ, shader lấy mip nhỏ nhất ⇒ DẢI TRƠN NÂU ~2 m ngang cả lối dạo hồ Tam Bạc ở đỉnh 0 LAKE_POLY
+  (−1166,7; 300) — đúng triệu chứng "gạch không 1 màu" tại 1 chỗ, FULL lẫn LITE. Sửa: đỉnh khung 0 NHÂN ĐÔI với u = F.len cho đoạn khép
+  vòng (`stripVerts(j, wrap)`). Áp mọi dải `closed` (hiện chỉ kè hồ; dải dạo sông là đa tuyến hở). BẪY CHUNG: lưới uv lặp (RepeatWrapping)
+  trên vòng kín luôn cần 1 cột đỉnh trùng vị trí khác u ở chỗ khép. `paving_check` thêm `uJumpPerM` (max |Δu|/m cạnh mặt trên; ngưỡng
+  strict 20): bản lỗi 886,8, sửa 1,5 hồ / 5,9 sông (chỗ mép ngoài dồn ở khúc lõm). (2) **Trễ phân loại bờ lật nhầm quãng ĐẦU MÚT**
+  (`riverbank.js`): luật "quãng 'wild' < 20 m → prom" áp cả quãng chạm đầu đoạn bờ liên tục (bờ hết phố dọc) ⇒ Sông Cấm ri 359
+  (−222…−238, −972) đoạn 18 m toàn khe 12-23 m (bãi cỏ công viên) thành dải dạo: quạt lát 90° chồm ~10 m vào cỏ ở góc kè, dải cỏ 6 m cắt
+  giữa 2 dải lát; đuôi 8 m khe 7-9 m (−210…−216); ri 290 (−1535,452) 14 m khe 17-23 cùng lỗi. Sửa: < 20 m / ≤ 70 m cùng phố chỉ lật khi KẸP
+  GIỮA 2 mẫu prom; quãng chạm đầu mút < 20 m chỉ lật khi CẢ quãng sát ngưỡng (khe ≤ 8 m — giữ mũi hợp lưu ri 82 (−1196,154) khe
+  7,0-7,3), không thì ngưỡng cũ từng mẫu. Đổi phân loại so với ngưỡng cũ toàn TP nay CHỈ còn ri 82 (Tam Bạc cạnh hồ) + ri 161 4 m; prom
+  3.677 → 3.636 m, dải lát 12 → 10. paving_check --strict PASS (ri 82 wild 0, sông/hồ chồng 0, lấn nhựa 0).
 
 - **2026-10-21 (Tam Bạc: hè hồ 1 màu, góc bo, bờ sông; Opus; nhánh `tambac` từ e4669c3):** chủ dự án chơi bản live: "vỉa hè quanh hồ Tam
   Bạc gạch chưa thống nhất 1 màu", "các góc bo tròn ở vỉa hè hồ bị lỗi", "vỉa (bờ) sông cạnh hồ chưa chuẩn". NGUYÊN NHÂN (đo node,
