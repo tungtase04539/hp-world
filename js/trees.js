@@ -62,7 +62,7 @@ const NEAR_R = LOW ? 110 : 180;
 const FAR_R = LOW ? 520 : 1000;
 const HERO_R = 150;
 const CARD_Q = LOW ? 0.55 : 1;          // tỉ lệ số thẻ lá kit gần (LITE: + không cành cấp 3 / ít cạnh ống)
-const ATLAS_S = TIER >= 2 ? 512 : 256;  // cỡ 1 ô atlas (8×4 ô)
+const ATLAS_S = TIER >= 2 ? 512 : 256;  // cỡ 1 ô atlas (8×3 ô)
 // TIER ≥ 2 có MSAA (composer samples 4): alpha-to-coverage + làm sắc alpha (Golus) → mép lá mịn thay vì răng cưa
 // alpha-test; TIER ≤ 1 (không MSAA) giữ alpha-test 0,5.
 const A2C = TIER >= 2;
@@ -88,7 +88,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 //    (ô-liu/vàng-xanh), S 0,34, V 0,345 — game cũ 96,5° / 0,39 / 0,235 ⇒ tem lá hue 72–84°, sáng hơn, mỗi LÁ một độ sáng
 //    (±15 %) + lệch hue (±5°) = "pháp tuyến giả từng lá" (thật: lá li ti lấp lánh nắng/bóng, chi tiết mịn 0,026 vs 0,017).
 // =====================================================================================================
-const AT_C = 8, AT_R = 4;
+// vòng 2 (phản biện VRAM): 24 ô dùng hết 3 hàng — hàng thứ 4 TRỐNG bỏ ⇒ atlas 4096×1536 (TIER ≥ 2; LITE 2048×768): −11,2 MB VRAM
+// (mip) / −8,4 MB canvas CPU giữ cho khôi phục ngữ cảnh. NPOT: WebGL2 mip bình thường; WebGL1 (dự phòng) three tự thu về
+// 4096×1024 (lũy thừa 2 sàn) — chỉ mờ dọc hơn, không vỡ (cổng gl1)
+const AT_C = 8, AT_R = 3;
 const CELL = { XACU_A: 0, XACU_B: 1, SAU: 2, DA: 3, BANG_A: 4, BANG_B: 5, BL_LEAF: 6, SHOOT: 7, PH_A: 8, PH_B: 9, PH_FLOWER: 10, BL_FLOWER: 11,
   BARK: 12, WASH: 13, PALM: 14, FROND: 15, FAN: 16, TWIG: 17, EDGE: 18, EDGE_PH: 19, EDGE_BANG: 20, GRATE: 21, FAN_TRUNK: 22, HEDGE: 23 };
 // ô i → toạ độ uv (flipY: hàng canvas 0 = v cao)
@@ -113,9 +116,11 @@ const leafPal = (r, n, h, s, vL, vD) => Array.from({ length: n }, () => {
   return [hsv(h + dh, s * ds, vL * dv * 1.06), hsv(h + dh + 5, s * ds * 1.06, vD * dv * 0.92)];
 });
 // MÀU NỀN LÁ theo loài (h, S, V sáng, V tối) — hiệu chỉnh A/B bằng colour.py (xem KNOWLEDGE §10 "cây thật")
+// vòng 2 (phản biện "thẻ vuông xanh chanh" — probe pick: đúng ô CHỒI NON, kit cắt cụt 19 sát camera): shoot 84°/S 0,36/V 0,58 →
+// 89°/0,28/0,50 (vẫn non hơn xà cừ: S cao hơn, hue vàng hơn 4°, nhưng không còn chanh)
 const LEAF_HSV = {
   xacu: [93, 0.27, 0.57, 0.31], sau: [89, 0.27, 0.61, 0.35], da: [96, 0.29, 0.51, 0.28], bang: [87, 0.29, 0.61, 0.35],
-  bl: [94, 0.25, 0.57, 0.32], shoot: [84, 0.36, 0.58, 0.37], ph: [85, 0.29, 0.63, 0.4], palm: [92, 0.27, 0.55, 0.33], hedge: [98, 0.29, 0.5, 0.27],
+  bl: [94, 0.25, 0.57, 0.32], shoot: [89, 0.28, 0.5, 0.33], ph: [85, 0.29, 0.63, 0.4], palm: [92, 0.27, 0.55, 0.33], hedge: [98, 0.29, 0.5, 0.27],
 };
 
 function buildAtlasCanvas() {
@@ -125,7 +130,13 @@ function buildAtlasCanvas() {
   const xy = (i) => [(i % AT_C) * S, ((i / AT_C) | 0) * S];
   const begin = (i, pad) => { const [x, y] = xy(i); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(x + pad, y + pad, S - 2 * pad, S - 2 * pad); g.clip(); return [x, y]; };
   const end = () => { g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); };
-  const stampAt = (st, x, y, ang, sc) => { const c = Math.cos(ang) * sc, s = Math.sin(ang) * sc; g.setTransform(c, s, -s, c, x, y); g.drawImage(st, 0, -st.height / 2); };
+  // keep(x, y): lá (đo tại 0,6 chiều dài tem) ngoài ĐƯỜNG BAO THÙY của ô thì bỏ — ô lá dày (xà cừ/sấu/đa) trước phủ tới khung cắt
+  // ô ⇒ mép thẻ thẳng = "thẻ vuông" (rõ khi mip + bù phủ alpha làm khối lá đặc lại ở xa) — vòng 2
+  let keep = null;
+  const stampAt = (st, x, y, ang, sc) => { const c = Math.cos(ang) * sc, s = Math.sin(ang) * sc; if (keep && !keep(x + c * st.width * 0.6, y + s * st.width * 0.6)) return; g.setTransform(c, s, -s, c, x, y); g.drawImage(st, 0, -st.height / 2); };
+  // đường bao thùy ngẫu nhiên quanh tâm ô: bán kính 0,30-0,54 S (2 + 3 + 5 + 8 sóng — lệch/thuôn, không thành "đĩa tròn";
+  // khung cắt ô 0,49 S)
+  const lobedKeep = (r, cx, cy) => { const p0 = r() * 6.28, p1 = r() * 6.28, p2 = r() * 6.28, p3 = r() * 6.28; return (x, y) => { const a = Math.atan2(y - cy, x - cx); return Math.hypot(x - cx, y - cy) < S * (0.425 + 0.05 * Math.sin(2 * a + p0) + 0.035 * Math.sin(3 * a + p1) + 0.022 * Math.sin(5 * a + p2) + 0.012 * Math.sin(8 * a + p3)); }; };
   const mk = (w, h, draw) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.ceil(w)); c.height = Math.max(2, Math.ceil(h)); draw(c.getContext('2d'), c.width, c.height); return c; };
   // phiến lá (gốc ở trái-giữa, mũi ở phải)
   const leafPath = (c, L, Wd, shape) => {
@@ -150,6 +161,7 @@ function buildAtlasCanvas() {
   };
   // lá kép lông chim 1 lần (xà cừ, sấu): cuống chính + n cặp lá chét
   const compound = (r, x, y, ang, L, pairs, sts, rach) => {
+    if (keep && !keep(x, y)) return;   // gốc lá kép ngoài đường bao thùy → bỏ cả lá (không để cuống trơ chĩa ra mép ô)
     twig(x, y, ang, L, 1.3 * k, rach, (r() - 0.5) * 0.3);
     for (let p = 0; p < pairs; p++) {
       const t = 0.28 + 0.72 * (p + 0.5) / pairs, px = x + Math.cos(ang) * L * t, py = y + Math.sin(ang) * L * t;
@@ -177,7 +189,9 @@ function buildAtlasCanvas() {
   for (const [ci, seed] of [[CELL.XACU_A, 11], [CELL.XACU_B, 12]]) {
     const r = rng(seed), [x0, y0] = begin(ci, 5 * k), cx = x0 + S / 2, cy = y0 + S / 2;
     for (let t = 0; t < 9; t++) twig(cx + (r() - 0.5) * S * 0.2, cy + (r() - 0.5) * S * 0.2, r() * 6.28, S * (0.22 + r() * 0.18), 2.2 * k, '#3f362c');
-    lobedPts(r, cx, cy, S * 0.46, 120, (x, y, a) => compound(r, x, y, a + (r() - 0.5) * 1.5, (46 + r() * 40) * k, 4, xcSt, '#4c5b2e'));
+    keep = lobedKeep(r, cx, cy);
+    lobedPts(r, cx, cy, S * 0.46, 150, (x, y, a) => compound(r, x, y, a + (r() - 0.5) * 1.5, (46 + r() * 40) * k, 4, xcSt, '#4c5b2e'));
+    keep = null;
     holes(r, x0, y0, 16);
     end();
   }
@@ -185,14 +199,18 @@ function buildAtlasCanvas() {
   const sauSt = stamps(902, 7, 'sau', 34 * k, 11 * k, 'narrow', null);
   { const r = rng(21), [x0, y0] = begin(CELL.SAU, 5 * k), cx = x0 + S / 2, cy = y0 + S / 2;
     for (let t = 0; t < 8; t++) twig(cx + (r() - 0.5) * S * 0.2, cy + (r() - 0.5) * S * 0.2, r() * 6.28, S * (0.2 + r() * 0.2), 2 * k, '#43392d');
-    lobedPts(r, cx, cy, S * 0.46, 100, (x, y, a) => compound(r, x, y, a + (r() - 0.5) * 1.4, (60 + r() * 36) * k, 5, sauSt, '#5a6634'));
+    keep = lobedKeep(r, cx, cy);
+    lobedPts(r, cx, cy, S * 0.46, 125, (x, y, a) => compound(r, x, y, a + (r() - 0.5) * 1.4, (60 + r() * 36) * k, 5, sauSt, '#5a6634'));
+    keep = null;
     holes(r, x0, y0, 12);
     end(); }
   // ---- đa/si (lá đơn bầu dục dày, xanh thẫm) ----
   const daSt = stamps(903, 7, 'da', 30 * k, 15 * k, 'ell', '#7f9a5c');
   { const r = rng(31), [x0, y0] = begin(CELL.DA, 5 * k), cx = x0 + S / 2, cy = y0 + S / 2;
     for (let t = 0; t < 10; t++) twig(cx, cy, r() * 6.28, S * (0.25 + r() * 0.15), 2.4 * k, '#43392e');
-    lobedPts(r, cx, cy, S * 0.44, 400, (x, y, a) => stampAt(daSt[(r() * daSt.length) | 0], x, y, a + (r() - 0.5) * 2.2, 0.75 + r() * 0.45), 6);
+    keep = lobedKeep(r, cx, cy);
+    lobedPts(r, cx, cy, S * 0.44, 460, (x, y, a) => stampAt(daSt[(r() * daSt.length) | 0], x, y, a + (r() - 0.5) * 2.2, 0.75 + r() * 0.45), 6);
+    keep = null;
     holes(r, x0, y0, 10);
     end(); }
   // ---- bàng (lá to hình trứng ngược, CHÙM HOA THỊ đầu cành; ít lá vàng/đỏ) ----
@@ -446,7 +464,12 @@ class Geo {
 // phiên 4: tâm thẻ lá kit gần cách điểm cành neo ≤ 1,15 m + 0,4 cạnh (probe thẻ "bay" → 0). "Cây thật" (thẻ nhỏ ×0,94, lấp
 // vỏ tán) phản biện vòng 1: trần tính theo KHE HỞ mép thẻ ↔ gỗ: tâm ≤ CARD_TETHER + 0,5 cạnh nhỏ nhất (khe ≤ ~0,7 m; tua mép
 // CARD_TETHER_EDGE — ô tua vẽ sẵn cuống rủ) — đo review/cardprobe.mjs (SwiftShader, chỉ hình học)
-const CARD_TETHER = 0.7, CARD_TETHER_EDGE = 0.9;
+// Phản biện vòng 2 ("thẻ vẫn bay" pano_006_h180 — probe kit KHÔNG thấy): (1) instance KÉO GIÃN tán không đều (cs·sxz ngang, sy
+// dọc; xà cừ trung vị ×1,45) ⇒ khe 0,7 m trong kit thành ~1-1,3 m ngoài đời → trần đo theo hệ số giãn THẬT của kit (def.st =
+// [ngang, dọc] phân vị 75 % trên mọi cây của game, đo review/r2/recdump.mjs; mặc định [1,1]) — khe THẾ GIỚI ≤ CARD_TETHER;
+// (2) neo vào gỗ THẤY ĐƯỢC: chỉ điểm gỗ bán kính ≥ TETHER_RMIN (cành cấp 2 đầu mút cũ 0,012 = 1 px ở 15 m, xa hơn là vô hình →
+// thẻ cạnh nó vẫn đọc như "bay"); mút cành cấp 2 nay 0,016. Đo: tools/qa/treeprobe.mjs (game thật, sau biến hình instance)
+const CARD_TETHER = 0.7, CARD_TETHER_EDGE = 0.6, TETHER_RMIN = 0.016;
 // gốc quét vôi: đoạn ống vôi −0,4..WASH_H (vôi thực 0,8-1,5 m — mép vôi dời trong shader theo từng cây); WASH_TOP = trên
 // mức đó — đoạn thân kéo giãn khi nâng tán bắt đầu từ đây
 const WASH_H = 1.65, WASH_TOP = 1.7;
@@ -517,36 +540,36 @@ const norm3 = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, 
 // CÀNH TRƠ trong lòng tán dưới; thẻ lá NHỎ (cardS ×LEAF_S) NHIỀU (cards ×LEAF_N) hướng NGẪU NHIÊN, pháp tuyến cầu, tua mép
 // (`edge` ô). cards = số thẻ danh nghĩa (nhân LEAF_N · CARD_Q).
 const KIT_DEFS = [
-  { sp: SP.XACU, form: 'round', H: 14, trunkH: 5.0, r0: 0.23, r1: 0.16, lean: 0.015, curv: 0.07, leader: 0.72, limbs: 6, limbAng: [0.3, 0.95], limbLen: 5.0, sub: 3, cy: 9.9, rx: 4.6, ry: 4.1, cards: 76, cardS: [1.25, 1.9], cells: [CELL.XACU_A, CELL.XACU_B], edge: CELL.EDGE, bark: [0.95, 0.93, 0.9] },
-  { sp: SP.XACU, form: 'round', H: 12.5, trunkH: 4.0, r0: 0.25, r1: 0.17, lean: 0.035, curv: 0.1, leader: 0.5, limbs: 6, limbAng: [0.45, 1.1], limbLen: 5.6, sub: 3, cy: 8.7, rx: 5.7, ry: 3.4, cards: 80, cardS: [1.25, 1.9], cells: [CELL.XACU_A, CELL.XACU_B], edge: CELL.EDGE, bark: [0.93, 0.9, 0.86] },
-  { sp: SP.BANG, form: 'tier', H: 10.5, r0: 0.18, curv: 0.06, tiers: [[3.6, 5.2], [5.6, 4.9], [7.5, 3.9], [9.1, 2.3]], branches: 5, cards: 94, cardS: [1.35, 1.95], cells: [CELL.BANG_A, CELL.BANG_B], edge: CELL.EDGE_BANG, bark: [0.82, 0.78, 0.74] },
+  { sp: SP.XACU, form: 'round', st: [1.49, 1.41], H: 14, trunkH: 5.0, r0: 0.23, r1: 0.16, lean: 0.015, curv: 0.07, leader: 0.72, limbs: 6, limbAng: [0.3, 0.95], limbLen: 5.0, sub: 3, cy: 9.9, rx: 4.6, ry: 4.1, cards: 76, cardS: [1.25, 1.9], cells: [CELL.XACU_A, CELL.XACU_B], edge: CELL.EDGE, bark: [0.95, 0.93, 0.9] },
+  { sp: SP.XACU, form: 'round', st: [1.22, 1.76], H: 12.5, trunkH: 4.0, r0: 0.25, r1: 0.17, lean: 0.035, curv: 0.1, leader: 0.5, limbs: 6, limbAng: [0.45, 1.1], limbLen: 5.6, sub: 3, cy: 8.7, rx: 5.7, ry: 3.4, cards: 80, cardS: [1.25, 1.9], cells: [CELL.XACU_A, CELL.XACU_B], edge: CELL.EDGE, bark: [0.93, 0.9, 0.86] },
+  { sp: SP.BANG, form: 'tier', st: [1.01, 1.04], H: 10.5, r0: 0.18, curv: 0.06, tiers: [[3.6, 5.2], [5.6, 4.9], [7.5, 3.9], [9.1, 2.3]], branches: 5, cards: 94, cardS: [1.35, 1.95], cells: [CELL.BANG_A, CELL.BANG_B], edge: CELL.EDGE_BANG, bark: [0.82, 0.78, 0.74] },
   { sp: SP.BANG, form: 'tier', H: 11, r0: 0.2, curv: 0.09, tiers: [[3.2, 6.2], [5.5, 5.7], [7.8, 4.3], [9.6, 2.2]], branches: 6, cards: 98, cardS: [1.4, 2.0], cells: [CELL.BANG_A, CELL.BANG_B], edge: CELL.EDGE_BANG, bark: [0.82, 0.78, 0.74] },
-  { sp: SP.PHUONG, form: 'umbrella', H: 9.8, trunkH: 2.9, r0: 0.21, r1: 0.16, lean: 0.03, curv: 0.14, leader: 0, limbs: 5, limbAng: [0.75, 1.15], limbLen: 5.4, sub: 3, cy: 7.4, rx: 5.9, ry: 2.3, cards: 70, cardS: [1.3, 1.9], cells: [CELL.PH_A, CELL.PH_B], edge: CELL.EDGE_PH, flowerCell: CELL.PH_FLOWER, flowers: 40, bark: [0.98, 0.95, 0.92] },
-  { sp: SP.PHUONG, form: 'umbrella', H: 10.6, trunkH: 3.5, r0: 0.22, r1: 0.17, lean: 0.08, curv: 0.18, leader: 0, limbs: 5, limbAng: [0.6, 1.05], limbLen: 5.6, sub: 4, cy: 8.2, rx: 5.3, ry: 2.7, cards: 68, cardS: [1.3, 1.9], cells: [CELL.PH_A, CELL.PH_B], edge: CELL.EDGE_PH, flowerCell: CELL.PH_FLOWER, flowers: 36, bark: [0.98, 0.95, 0.92] },
-  { sp: SP.SAU, form: 'round', H: 12, trunkH: 3.8, r0: 0.2, r1: 0.14, lean: 0.02, curv: 0.12, leader: 0.55, limbs: 6, limbAng: [0.35, 1.0], limbLen: 4.4, sub: 3, cy: 8.2, rx: 4.7, ry: 3.9, cards: 80, cardS: [1.2, 1.8], cells: [CELL.SAU], edge: CELL.EDGE, bark: [0.86, 0.82, 0.78] },
-  { sp: SP.BANGLANG, form: 'round', H: 9, trunkH: 2.6, r0: 0.15, r1: 0.11, lean: 0.02, curv: 0.12, leader: 0.25, limbs: 5, limbAng: [0.3, 0.7], limbLen: 3.4, sub: 2, cy: 6.3, rx: 3.5, ry: 3.0, cards: 60, cardS: [1.1, 1.55], cells: [CELL.BL_LEAF], edge: CELL.EDGE, flowerCell: CELL.BL_FLOWER, flowers: 28, bark: [1.0, 0.96, 0.92] },
+  { sp: SP.PHUONG, form: 'umbrella', st: [1.02, 1.1], H: 9.8, trunkH: 2.9, r0: 0.21, r1: 0.16, lean: 0.03, curv: 0.14, leader: 0, limbs: 5, limbAng: [0.75, 1.15], limbLen: 5.4, sub: 3, cy: 7.4, rx: 5.9, ry: 2.3, cards: 70, cardS: [1.3, 1.9], cells: [CELL.PH_A, CELL.PH_B], edge: CELL.EDGE_PH, flowerCell: CELL.PH_FLOWER, flowers: 40, bark: [0.98, 0.95, 0.92] },
+  { sp: SP.PHUONG, form: 'umbrella', st: [1.03, 1], H: 10.6, trunkH: 3.5, r0: 0.22, r1: 0.17, lean: 0.08, curv: 0.18, leader: 0, limbs: 5, limbAng: [0.6, 1.05], limbLen: 5.6, sub: 4, cy: 8.2, rx: 5.3, ry: 2.7, cards: 68, cardS: [1.3, 1.9], cells: [CELL.PH_A, CELL.PH_B], edge: CELL.EDGE_PH, flowerCell: CELL.PH_FLOWER, flowers: 36, bark: [0.98, 0.95, 0.92] },
+  { sp: SP.SAU, form: 'round', st: [1.27, 1.38], H: 12, trunkH: 3.8, r0: 0.2, r1: 0.14, lean: 0.02, curv: 0.12, leader: 0.55, limbs: 6, limbAng: [0.35, 1.0], limbLen: 4.4, sub: 3, cy: 8.2, rx: 4.7, ry: 3.9, cards: 80, cardS: [1.2, 1.8], cells: [CELL.SAU], edge: CELL.EDGE, bark: [0.86, 0.82, 0.78] },
+  { sp: SP.BANGLANG, form: 'round', st: [1.14, 1.05], H: 9, trunkH: 2.6, r0: 0.15, r1: 0.11, lean: 0.02, curv: 0.12, leader: 0.25, limbs: 5, limbAng: [0.3, 0.7], limbLen: 3.4, sub: 2, cy: 6.3, rx: 3.5, ry: 3.0, cards: 60, cardS: [1.1, 1.55], cells: [CELL.BL_LEAF], edge: CELL.EDGE, flowerCell: CELL.BL_FLOWER, flowers: 28, bark: [1.0, 0.96, 0.92] },
   { sp: SP.CAU, form: 'palm', H: 13.5, trunkH: 11.2, r0: 0.27, r1: 0.2, shaft: 1.7, fronds: 15, frondL: 4.6, frondW: 1.5 },
-  { sp: SP.CATCUT, form: 'pollard', H: 7, trunkH: 4.0, r0: 0.22, r1: 0.18, lean: 0.03, curv: 0.08, stubs: 4, stubLen: [1.1, 2.3], shoots: 5, cardS: [0.75, 1.15], cells: [CELL.SHOOT], bark: [0.9, 0.87, 0.83] },
-  { sp: SP.CATCUT, form: 'pollard', H: 8, trunkH: 4.5, r0: 0.21, r1: 0.17, lean: 0.06, curv: 0.1, stubs: 5, stubLen: [1.4, 2.7], shoots: 10, cardS: [0.8, 1.3], cells: [CELL.SHOOT, CELL.SHOOT, CELL.XACU_A], bark: [0.9, 0.87, 0.83] },
-  { sp: SP.DA, form: 'round', H: 14, trunkH: 3.2, r0: 0.8, r1: 0.5, lean: 0, curv: 0.1, leader: 0.2, limbs: 8, limbAng: [0.75, 1.3], limbLen: 7.6, sub: 3, cy: 8.8, rx: 9.0, ry: 4.0, cards: 130, cardS: [1.5, 2.2], cells: [CELL.DA], edge: CELL.EDGE, bark: [0.82, 0.8, 0.76], stems: 4, roots: 30 },
-  { sp: SP.NON, form: 'round', H: 4.6, trunkH: 2.2, r0: 0.065, r1: 0.045, lean: 0.01, curv: 0.04, leader: 0.6, limbs: 4, limbAng: [0.35, 0.8], limbLen: 1.1, sub: 1, cy: 3.4, rx: 1.3, ry: 1.15, cards: 20, cardS: [0.7, 1.0], cells: [CELL.XACU_A, CELL.SAU], bark: [0.9, 0.86, 0.8], stakes: true },
+  { sp: SP.CATCUT, form: 'pollard', st: [1.47, 1], H: 7, trunkH: 4.0, r0: 0.22, r1: 0.18, lean: 0.03, curv: 0.08, stubs: 4, stubLen: [1.1, 2.3], shoots: 5, cardS: [0.75, 1.15], cells: [CELL.SHOOT], bark: [0.9, 0.87, 0.83] },
+  { sp: SP.CATCUT, form: 'pollard', st: [1.44, 1.19], H: 8, trunkH: 4.5, r0: 0.21, r1: 0.17, lean: 0.06, curv: 0.1, stubs: 5, stubLen: [1.4, 2.7], shoots: 10, cardS: [0.8, 1.3], cells: [CELL.SHOOT, CELL.SHOOT, CELL.XACU_A], bark: [0.9, 0.87, 0.83] },
+  { sp: SP.DA, form: 'round', st: [1.1, 1.36], H: 14, trunkH: 3.2, r0: 0.8, r1: 0.5, lean: 0, curv: 0.1, leader: 0.2, limbs: 8, limbAng: [0.75, 1.3], limbLen: 7.6, sub: 3, cy: 8.8, rx: 9.0, ry: 4.0, cards: 130, cardS: [1.5, 2.2], cells: [CELL.DA], edge: CELL.EDGE, bark: [0.82, 0.8, 0.76], stems: 4, roots: 30 },
+  { sp: SP.NON, form: 'round', st: [1.24, 1.46], H: 4.6, trunkH: 2.2, r0: 0.065, r1: 0.045, lean: 0.01, curv: 0.04, leader: 0.6, limbs: 4, limbAng: [0.35, 0.8], limbLen: 1.1, sub: 1, cy: 3.4, rx: 1.3, ry: 1.15, cards: 20, cardS: [0.7, 1.0], cells: [CELL.XACU_A, CELL.SAU], bark: [0.9, 0.86, 0.8], stakes: true },
   // ---- W3-G ----
   // cây cảnh CẮT TỈA TRÒN (2-3 khối cầu lá dày chồng nhau) / CÂY THẾ (thân cong, các "đĩa" lá phẳng tỉa) — đảo giao thông
   // nút HVT (pano_304). "Cây thật": ô lá HEDGE (lá nhỏ dày bóng) thay lá đa/xà cừ phóng to
   { sp: SP.TOPI, form: 'topiary', H: 2.6, trunkH: 0.7, r0: 0.08, r1: 0.06, balls: [[0, 1.25, 0, 0.78], [0.12, 2.05, -0.05, 0.56]], cards: 64, cardS: [0.42, 0.62], cells: [CELL.HEDGE], bark: [0.9, 0.86, 0.8] },
   { sp: SP.TOPI, form: 'topiary', H: 3.0, trunkH: 0.9, r0: 0.1, r1: 0.07, bend: 0.5, pads: [[0.35, 1.15, 0.1, 0.85], [-0.3, 1.75, -0.15, 0.7], [0.2, 2.35, 0.1, 0.55], [0, 2.85, 0, 0.36]], cards: 60, cardS: [0.42, 0.6], cells: [CELL.HEDGE], bark: [0.88, 0.82, 0.75] },
   // ME TÂY / MUỒNG ("rain tree"): tán DÙ rất rộng (Ø 16-22 m), cành lớn vươn gần ngang từ thân thấp, lá kép mịn — hero pano_001
-  { sp: SP.ME, form: 'umbrella', H: 16, trunkH: 3.2, r0: 0.4, r1: 0.3, lean: 0.02, curv: 0.18, leader: 0, limbs: 8, limbAng: [0.85, 1.25], limbLen: 8.2, sub: 5, cy: 10.4, rx: 10.2, ry: 3.4, cards: 170, cardS: [1.4, 2.0], cells: [CELL.XACU_A, CELL.XACU_B], edge: CELL.EDGE, bark: [0.86, 0.83, 0.8] },
+  { sp: SP.ME, form: 'umbrella', st: [1.14, 2.0], H: 16, trunkH: 3.2, r0: 0.4, r1: 0.3, lean: 0.02, curv: 0.18, leader: 0, limbs: 8, limbAng: [0.85, 1.25], limbLen: 8.2, sub: 5, cy: 10.4, rx: 10.2, ry: 3.4, cards: 170, cardS: [1.4, 2.0], cells: [CELL.XACU_A, CELL.XACU_B], edge: CELL.EDGE, bark: [0.86, 0.83, 0.8] },
   // CÂY CẮT TRỤI "BỘ XƯƠNG" (pano_001_h090/152/400/515 tháng 10/2024 sau bão Yagi): thân 3-4,5 m + 4-6 cành lớn ngóc 25-45°
   // bị cưa cụt (mặt cắt sáng + U SẸO), mỗi cành chẻ 2 nhánh cụt, chồi non mọc thành BÚI DỌC cành (chồi bất định — ảnh 028)
-  { sp: SP.LOP, form: 'lopped', H: 9.2, trunkH: 3.4, r0: 0.21, r1: 0.17, lean: 0.02, curv: 0.1, limbs: 5, limbAng: [0.55, 0.95], limbLen: 3.7, subLen: 2.4, shoots: 42, cardS: [0.6, 1.0], cells: [CELL.SHOOT], bark: [0.9, 0.87, 0.83] },
-  { sp: SP.LOP, form: 'lopped', H: 10, trunkH: 3.9, r0: 0.23, r1: 0.18, lean: 0.04, curv: 0.12, limbs: 4, limbAng: [0.45, 0.8], limbLen: 4.2, subLen: 2.6, shoots: 36, cardS: [0.6, 0.95], cells: [CELL.SHOOT], bark: [0.88, 0.85, 0.8] },
+  { sp: SP.LOP, form: 'lopped', st: [1.48, 1.41], H: 9.2, trunkH: 3.4, r0: 0.21, r1: 0.17, lean: 0.02, curv: 0.1, limbs: 5, limbAng: [0.55, 0.95], limbLen: 3.7, subLen: 2.4, shoots: 42, cardS: [0.6, 1.0], cells: [CELL.SHOOT], bark: [0.9, 0.87, 0.83] },
+  { sp: SP.LOP, form: 'lopped', st: [1.48, 1.69], H: 10, trunkH: 3.9, r0: 0.23, r1: 0.18, lean: 0.04, curv: 0.12, limbs: 4, limbAng: [0.45, 0.8], limbLen: 4.2, subLen: 2.6, shoots: 36, cardS: [0.6, 0.95], cells: [CELL.SHOOT], bark: [0.88, 0.85, 0.8] },
   // ---- Đ3-W4-B (thêm CUỐI bảng — giữ chỉ số kit cũ) ----
   // CÂY NON TRỒNG BÙ sau bão Yagi trong KHUNG KIỀNG 4 cọc + 2 tầng thanh giằng (pano_055/056/249/345)
-  { sp: SP.NON, form: 'round', H: 5.4, trunkH: 2.7, r0: 0.06, r1: 0.04, lean: 0.03, curv: 0.05, leader: 0.6, limbs: 4, limbAng: [0.3, 0.75], limbLen: 1.25, sub: 1, cy: 4.1, rx: 1.15, ry: 1.25, cards: 17, cardS: [0.65, 0.95], cells: [CELL.SAU, CELL.SHOOT], bark: [0.86, 0.82, 0.76], stakes: 'frame' },
+  { sp: SP.NON, form: 'round', st: [1.48, 1.35], H: 5.4, trunkH: 2.7, r0: 0.06, r1: 0.04, lean: 0.03, curv: 0.05, leader: 0.6, limbs: 4, limbAng: [0.3, 0.75], limbLen: 1.25, sub: 1, cy: 4.1, rx: 1.15, ry: 1.25, cards: 17, cardS: [0.65, 0.95], cells: [CELL.SAU, CELL.SHOOT], bark: [0.86, 0.82, 0.76], stakes: 'frame' },
   // ---- Đ3-W5-C (thêm CUỐI) ----
   // GỐC CƯA TRỤI "CỘT" (graders 152/225/400): thân to xù xì 4-5 m, vài mẩu cành cưa cụt ngắn ngóc lên, chồi non lưa thưa
-  { sp: SP.CATCUT, form: 'pollard', H: 6.4, trunkH: 4.3, r0: 0.3, r1: 0.25, lean: 0.05, curv: 0.06, stubs: 4, stubLen: [0.7, 1.4], shoots: 6, cardS: [0.7, 1.1], cells: [CELL.SHOOT], bark: [0.84, 0.8, 0.75] },
+  { sp: SP.CATCUT, form: 'pollard', st: [1.64, 1.11], H: 6.4, trunkH: 4.3, r0: 0.3, r1: 0.25, lean: 0.05, curv: 0.06, stubs: 4, stubLen: [0.7, 1.4], shoots: 6, cardS: [0.7, 1.1], cells: [CELL.SHOOT], bark: [0.84, 0.8, 0.75] },
   // ---- "CÂY THẬT" (thêm CUỐI) ----
   // CỌ QUẠT (Livistona — công viên, khuôn viên, vườn biệt thự; ảnh 003/014/230): thân nâu xám 4-8 m còn bẹ cũ, 16-22 lá QUẠT
   // tròn trên cuống dài toả đều + vài lá già rủ nâu
@@ -565,8 +588,8 @@ function genKit(d, seed) {
   const G = new Geo(), r = rng(seed);
   // điểm GỖ trong tán (mẫu dày ~0,5 m dọc mọi cành + leader) — thẻ "lấp vỏ tán" neo vào điểm gỗ GẦN NHẤT (phản biện vòng 1:
   // neo chỉ vào điểm neo đầu/giữa cành với trần 1,6 m làm thẻ lấp treo giữa trời)
-  const limbPts = [];
-  const addLP = (P) => { for (let i = 0; i + 1 < P.length; i++) { const A = P[i], B = P[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), m = Math.max(1, Math.ceil(L / 0.5)); for (let j = i ? 1 : 0; j <= m; j++) { const t = j / m; limbPts.push([lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)]); } } };
+  const limbPts = [], skel = [];
+  const addLP = (P) => { for (let i = 0; i + 1 < P.length; i++) { const A = P[i], B = P[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), m = Math.max(1, Math.ceil(L / 0.5)); skel.push(A[0], A[1], A[2], A[3], 1, B[0], B[1], B[2], B[3], 1); for (let j = i ? 1 : 0; j <= m; j++) { const t = j / m; limbPts.push([lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t), lerp(A[3], B[3], t)]); } } };
   // gốc quét vôi: dải GIỮA ô WASH (0,25..0,75) — shader dời v theo từng cây ⇒ vôi cao 0,8-1,5 m (xem patchShader)
   const rectBark = cellRect(CELL.BARK, 2), rectWash = subRect(cellRect(CELL.WASH, 2), 0, 0.25, 1, 0.75);
   const barkC = d.bark || [0.9, 0.88, 0.85];
@@ -591,6 +614,7 @@ function genKit(d, seed) {
     const nseg = LOW ? 2 : 4;
     for (let s = 1; s <= nseg; s++) { const y = lerp(WASH_H, top, s / nseg), [x, z] = axis(y, ox, oz); pts.push([x, y, z, lerp(r0, r1, (s / nseg) ** 0.8)]); }
     tube(G, pts, sidesT, rectBark, 0, woodAO, woodSway);
+    for (let i = 0; i + 1 < pts.length; i++) skel.push(...pts[i], 0, ...pts[i + 1], 0);   // thân: chỉ cho probe (không neo thẻ tán)
     return axis(top, ox, oz);
   };
   // ---- cành cong: bend = hiệu góc mỗi đoạn (+ ngóc lên, − rủ xuống); wob = lắc phương vị ngẫu nhiên ----
@@ -623,6 +647,10 @@ function genKit(d, seed) {
     const wsum = anchors.reduce((a, q) => a + (q[4] || 1), 0), cum = []; let acc = 0; for (const q of anchors) { acc += (q[4] || 1) / wsum; cum.push(acc); }
     const aR = anchors.map(() => r()), aT = anchors.map(() => (r() - 0.5) * 2);
     const spr = (0.5 + 0.22 * Math.min(2, rx / 4)) * (o.spread || 1);
+    // hệ số giãn instance (ngang, dọc) của kit — trần neo tính theo khe THẾ GIỚI (xem CARD_TETHER)
+    const stX = Math.max(1, (d.st || [1, 1])[0]), stY = Math.max(1, (d.st || [1, 1])[1]), stC = Math.sqrt(stX * stY);
+    // điểm gỗ THẤY ĐƯỢC gần nhất (bán kính ≥ TETHER_RMIN) — đo theo metric giãn của instance
+    const woodNear = (x, y, z) => { let bd = 1e18, bp = null; for (const L of limbPts) { if (L[3] < TETHER_RMIN - 1e-4) continue; const dd = ((L[0] - x) * stX) ** 2 + ((L[1] - y) * stY) ** 2 + ((L[2] - z) * stX) ** 2; if (dd < bd) { bd = dd; bp = L; } } return bp; };
     for (let i = 0; i < n; i++) {
       const pick = r(); let ai = 0; while (ai < cum.length - 1 && cum[ai] < pick) ai++;
       let tp = anchors[ai];
@@ -638,14 +666,15 @@ function genKit(d, seed) {
         px = cx + sq * Math.cos(a) * rx * f; py = cy + u * ry * f; pz = cz + sq * Math.sin(a) * rx * f;
         let bd = 1e9; for (let q = 0; q < anchors.length; q++) { const A = anchors[q], dd = (A[0] - px) ** 2 + (A[1] - py) ** 2 + (A[2] - pz) ** 2; if (dd < bd) { bd = dd; ai = q; } }
         tp = anchors[ai];
-        for (const L of limbPts) { const dd = (L[0] - px) ** 2 + (L[1] - py) ** 2 + (L[2] - pz) ** 2; if (dd < bd) { bd = dd; tp = L; } }
       }
       if (edge) { const k2 = 0.35 + 0.45 * r(); px += gx0 * k2 * 1.2; pz += gz0 * k2 * 1.2; py += (o.upEdge ? 0.1 : -0.3 - 0.3 * r()); }
       let ex = (px - cx) / rx, ey = (py - cy) / ry, ez = (pz - cz) / rx, e = Math.hypot(ex, ey, ez);
       const emax = edge ? 1.15 : 1.02;
       if (e > emax) { const kk = emax / e; px = cx + (px - cx) * kk; py = cy + (py - cy) * kk; pz = cz + (pz - cz) * kk; ex *= kk; ey *= kk; ez *= kk; e = emax; }
-      { // neo thẻ ≤ CARD_TETHER + 0,5 cạnh nhỏ nhất quanh điểm cành (thẻ không "bay" khỏi cành)
-        const lim = (edge ? CARD_TETHER_EDGE + 0.6 * sMin : CARD_TETHER + 0.5 * sMin), dx = px - tp[0], dy = py - tp[1], dz = pz - tp[2], dl = Math.hypot(dx, dy, dz);
+      { // neo thẻ: khe THẾ GIỚI (sau giãn instance) mép thẻ ↔ gỗ THẤY ĐƯỢC ≤ CARD_TETHER (tua mép CARD_TETHER_EDGE) — điểm neo
+        // = gỗ thấy được gần nhất (mọi thẻ: chùm, lấp vỏ, tua); kit không có cành (thẻ bám thân) giữ điểm neo cũ
+        const wp = limbPts.length && !o.trunk ? woodNear(px, py, pz) : null; if (wp) tp = wp;
+        const lim = (edge ? CARD_TETHER_EDGE + 0.6 * sMin * stC : CARD_TETHER + 0.5 * sMin * stC), dx = px - tp[0], dy = py - tp[1], dz = pz - tp[2], dl = Math.hypot(dx * stX, dy * stY, dz * stX);
         if (dl > lim) { const kk = lim / dl; px = tp[0] + dx * kk; py = tp[1] + dy * kk; pz = tp[2] + dz * kk; ex = (px - cx) / rx; ey = (py - cy) / ry; ez = (pz - cz) / rx; e = Math.hypot(ex, ey, ez); }
       }
       const [gx, gy, gz] = norm3(ex / rx, ey / ry, ez / rx);
@@ -662,7 +691,9 @@ function genKit(d, seed) {
       const sw = clamp(0.35 + 0.65 * (py - tH) / Math.max(1, H - tH), 0.25, 1) * (0.55 + 0.45 * Math.min(e, 1)) * (edge ? 1.25 : 1);
       // độ kín: chùm 65 % + thẻ 35 % (trước 50/50 — phản biện vòng 1: cây thưa còn THẺ LẺ của chùm đã bỏ, nhìn như mảng lá bay;
       // lỗ trời li ti đã có trong ô atlas — holes())
-      const rnd = fill ? aR[ai] * 0.75 + r() * 0.25 : aR[ai] * 0.65 + r() * 0.35;
+      // vòng 2: chùm 85 % + thẻ 15 % (lấp vỏ 90/10) — 65/35 vẫn để lại THẺ LẺ sống sót của chùm đã bỏ (probe: thẻ "bay" pano_006
+      // = thẻ cô lập, không chồng thẻ nào)
+      const rnd = fill ? aR[ai] * 0.9 + r() * 0.1 : aR[ai] * 0.85 + r() * 0.15;
       const sz = lerp(sMin, sMax, r()) * (0.85 + 0.25 * Math.min(e, 1)) * (edge ? 0.85 : 1);
       const rect = kind === 3 ? cellRect(o.cell, 3) : edge ? cellRect(edgeCell, 3) : leafCell(cells);
       const rot = edge ? (r() - 0.5) * 1.4 : r() * 6.283;   // tua mép: ô vẽ cành rủ từ mép trên → gần chiều đứng (±40°)
@@ -702,7 +733,8 @@ function genKit(d, seed) {
     if (!d.leader) {   // chạc LỆCH TẦNG: đoạn thân ngắn 0,7 m thuộc TÁN trên chạc — cành cấp 1 mọc rải trên đoạn này (≥ chạc ⇒ nâng tán không tách cành khỏi thân)
       G.crown = true;
       const [x1, z1] = axis(tH + 0.75);
-      tube(G, [[top[0], tH, top[1], d.r1], [x1, tH + 0.75, z1, d.r1 * 0.8]], sidesT, rectBark, 0, woodAO, woodSway);
+      const P = [[top[0], tH, top[1], d.r1], [x1, tH + 0.75, z1, d.r1 * 0.8]];
+      tube(G, P, sidesT, rectBark, 0, woodAO, woodSway); addLP(P);
     }
     if (d.leader) {
       G.crown = true;
@@ -735,7 +767,7 @@ function genKit(d, seed) {
         const tp = 0.32 + 0.58 * (s + 0.3 + r() * 0.4) / n2, Q0 = along(P, tp);
         const az2 = az + (s % 2 ? 1 : -1) * (0.55 + r() * 0.5), th2 = clamp(th + (um ? 0.25 : -0.05) + (r() - 0.4) * 0.5, 0.2, 1.6);
         const len2 = Math.max(0.6, len * (1 - tp) * (0.7 + r() * 0.4) + 0.5);
-        const Q = limb(Q0[0], Q0[1], Q0[2], az2, th2, len2, Math.max(0.018, Q0[3] * 0.6), 0.012, sidesS, um ? -0.12 : 0.08, 2, 0.15);
+        const Q = limb(Q0[0], Q0[1], Q0[2], az2, th2, len2, Math.max(0.02, Q0[3] * 0.6), TETHER_RMIN, sidesS, um ? -0.12 : 0.08, 2, 0.15);
         const q = Q[Q.length - 1]; anchors.push([q[0], q[1], q[2], 0, 1.0]);
         { const m = Q[1]; anchors.push([m[0], m[1], m[2], 0, 0.6]); if (m[1] < cy + d.ry * 0.1) twigPts.push(m); }
       }
@@ -773,7 +805,7 @@ function genKit(d, seed) {
     { // trục trên (thuộc tán): từ tầng 1 tới ngọn
       const P = []; const y0 = d.tiers[0][0] - 0.3, y1 = H * 0.94, ns = LOW ? 2 : 4;
       for (let s = 0; s <= ns; s++) { const y = lerp(y0, y1, s / ns), [x, z] = axis(y); P.push([x, y, z, lerp(d.r0 * 0.6, 0.03, s / ns)]); }
-      tube(G, P, Math.max(5, sidesT - 2), rectBark, 0, woodAO, woodSway);
+      tube(G, P, Math.max(5, sidesT - 2), rectBark, 0, woodAO, woodSway); addLP(P);
     }
     let wsum = 0; for (const [, R] of d.tiers) wsum += R * R;
     const nCards = d.cards * CARD_Q * LEAF_N * 1.25, twigPts = [];
@@ -786,7 +818,7 @@ function genKit(d, seed) {
         const e = P[P.length - 1]; anchors.push([e[0], e[1], e[2], 0, 1]);
         for (const tq of [0.45, 0.72]) { const m = along(P, tq); anchors.push([m[0], m[1], m[2], 0, 0.6]); }
         if (!LOW) { // cấp 2: nhánh ngang ngắn chẻ đôi đầu cành (bàng "phân cành kiểu chùa": mỗi cành chẻ 2-3 nhánh ở đầu)
-          for (const sg of [-1, 1]) { const Q0 = along(P, 0.62 + r() * 0.2), Q = limb(Q0[0], Q0[1], Q0[2], az + sg * (0.6 + r() * 0.4), 1.35 + r() * 0.15, R * (0.25 + r() * 0.15), Q0[3] * 0.6, 0.012, sidesS, 0.06, 2, 0.1); const q = Q[Q.length - 1]; anchors.push([q[0], q[1], q[2], 0, 1]); }
+          for (const sg of [-1, 1]) { const Q0 = along(P, 0.62 + r() * 0.2), Q = limb(Q0[0], Q0[1], Q0[2], az + sg * (0.6 + r() * 0.4), 1.35 + r() * 0.15, R * (0.25 + r() * 0.15), Math.max(0.02, Q0[3] * 0.6), TETHER_RMIN, sidesS, 0.06, 2, 0.1); const q = Q[Q.length - 1]; anchors.push([q[0], q[1], q[2], 0, 1]); }
           if (ti < 2) twigPts.push(along(P, 0.5));
         }
       }
@@ -812,7 +844,7 @@ function genKit(d, seed) {
     const nC = Math.round((d.shoots * d.stubs + 3) * CARD_Q * 1.4 + 3);
     leafCards(top[0], d.trunkH + 0.4, top[1], d.stubLen[1] + 0.8, 1.6, anchors, nC, d.cardS[0], d.cardS[1], d.cells, null, { spread: 0.75, crossF: 0.1 });
     // chồi bám thân: THÂN (không co/nâng theo tán)
-    leafCards(0, d.trunkH * 0.6, 0, d.r0 + 1.2, d.trunkH * 0.5, trunkAnch, Math.round(5 * CARD_Q + 1), d.cardS[0] * 0.8, d.cardS[1] * 0.8, d.cells, null, { spread: 0.45, crossF: 0, crown: false });
+    leafCards(0, d.trunkH * 0.6, 0, d.r0 + 1.2, d.trunkH * 0.5, trunkAnch, Math.round(5 * CARD_Q + 1), d.cardS[0] * 0.8, d.cardS[1] * 0.8, d.cells, null, { spread: 0.45, crossF: 0, crown: false, trunk: true });
   } else if (d.form === 'lopped') {
     // CẮT TRỤI "BỘ XƯƠNG": thân + cành lớn ngóc lên bị cưa cụt (u sẹo), mỗi cành chẻ 2 nhánh cụt, CHỒI BẤT ĐỊNH mọc BÚI DỌC
     // cành lớn/nhánh và quanh mặt cắt (ảnh 028/001/400 — không chỉ "cờ lá" ở mút)
@@ -927,7 +959,11 @@ function genKit(d, seed) {
   for (let i = 0; i < G.nv; i++) { const y = G.p[i * 3 + 1], h = Math.hypot(G.p[i * 3], G.p[i * 3 + 2]); if (y > top) top = y; if (y > 0 && h > radMax) radMax = h; if (G.k[i] >= 2 && G.k[i] < 3) { ly.push(y); lr.push(h); } }
   ly.sort((a, b) => a - b); lr.sort((a, b) => a - b);
   const base = ly.length ? ly[Math.floor(ly.length * 0.08)] : tH, rad = lr.length ? lr[Math.floor(lr.length * 0.85)] : kitR(d);
-  return { geo, def: d, R: kitR(d), tris: G.i.length / 3, base, top, fork, rad, radMax };
+  // skel: đoạn GỖ [ax,ay,az,ar,aHt, bx,by,bz,br,bHt] (bán kính kit; aHt như thuộc tính shader: tán 3, thân 0..1) — chỉ cho
+  // probe thẻ "bay" sau biến hình instance (tools/qa/treeprobe.mjs); vài chục KB/kit
+  const spanS = Math.max(0.5, fork - WASH_TOP);
+  for (let i = 0; i < skel.length; i += 5) skel[i + 4] = skel[i + 4] ? 3 : !Number.isFinite(fork) ? 0 : clamp((skel[i + 1] - WASH_TOP) / spanS, 0, 1);
+  return { geo, def: d, R: kitR(d), tris: G.i.length / 3, base, top, fork, rad, radMax, skel: new Float32Array(skel) };
 }
 
 // =====================================================================================================
@@ -2687,6 +2723,11 @@ export function buildTrees(scene, ctx = {}) {
     kitTris: nearKits.map((k, i) => k && [SP_NAME[KIT_DEFS[i].sp] + i, k.tris]).filter(Boolean),
     farTris: impG ? [['impostor', 6]] : [],
     atlasMs: +atlasMs.toFixed(1), recsMs: +recsMs.toFixed(1), kitMs: +kitMs.toFixed(1), buildMs: +(performance.now() - t0).toFixed(1), drawGroups: groups.length + (pitG ? 1 : 0), impAtlas: IMP_S * 8,
+    // bộ nhớ ƯỚC TÍNH (byte → MB): texture GPU RGBA8 + mip (×4/3) — atlas lá, đích impostor; canvas CPU atlas (giữ để nạp lại khi mất
+    // ngữ cảnh); hình học kit gần (1 bản/kit — instance chung) + impostor. tools/perf.mjs không đo được VRAM ⇒ ghi số này
+    mem: { atlasMB: +(ATLAS_S * AT_C * ATLAS_S * AT_R * 4 * 4 / 3 / 1e6).toFixed(1), impMB: impG ? +((IMP_S * 8) ** 2 * 4 * 4 / 3 / 1e6).toFixed(1) : 0,
+      canvasMB: +(ATLAS_S * AT_C * ATLAS_S * AT_R * 4 / 1e6).toFixed(1),
+      kitGeoMB: +(nearKits.reduce((a, k) => a + (k ? Object.values(k.geo.attributes).reduce((b, at) => b + at.array.byteLength, 0) + (k.geo.index ? k.geo.index.array.byteLength : 0) : 0), 0) / 1e6).toFixed(1) },
   };
   console.log('[trees] dựng:', JSON.stringify(info));
   const stats = () => {
@@ -2725,7 +2766,7 @@ export function buildTrees(scene, ctx = {}) {
   };
   // hook QA chỉ khi trình duyệt tự động (navigator.webdriver) hoặc ?qa=1 — không phát hành cho người chơi thật (phản biện Đợt 6)
   if (typeof window !== 'undefined' && (() => { try { return navigator.webdriver === true || /[?&]qa=1/.test(location.search); } catch (e) { return false; } })()) window.__hpTreeRecs = () => recs.map((r) => [+r.x.toFixed(1), +r.z.toFixed(1), r.sp, r.src || 0]);   // QA W6-D (tools/qa/life_count.mjs)
-  _built = { setHeroModel, onHeroSeason, bloomNear, stats, setSeason, setDate, getDate, uniforms: U, recs };
+  _built = { setHeroModel, onHeroSeason, bloomNear, stats, setSeason, setDate, getDate, uniforms: U, recs, kits: nearKits };
   // lưới gốc dựng lại theo vị trí CUỐI (sau dời/bỏ) → hệ chạy sau buildTrees (đạo cụ WP7…) vẫn tra được trunkNear
   Q.length = 0; _trunkGrid.clear(); for (const r of recs) addTrunk(r.x, r.z);
   return _built;
