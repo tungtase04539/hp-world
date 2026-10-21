@@ -179,12 +179,12 @@ async function makeHarness() {
 
   globalThis.document = makeDocument();
   globalThis.localStorage = makeStorage({
-    'hp3d.mp.v1': JSON.stringify({ 'http://test.local': { refreshToken: 'rt-1', account: { displayName: 'Tester' } } }),
+    'hp3d.mp.v1': JSON.stringify({ 'http://test.local': { refreshToken: 'rt-1', account: { displayName: 'Tester', ageBand: '18+' } } }),
   });
   // fetch giả: refresh + join đều thành công → doJoin đưa conn tới 'connecting' rồi nhận WELCOME
   globalThis.fetch = async (url) => {
     const body = String(url).includes('/v1/auth/refresh')
-      ? { accessToken: 'at-test', accessExpiresIn: 900, refreshToken: 'rt-2', account: { displayName: 'Tester' } }
+      ? { accessToken: 'at-test', accessExpiresIn: 900, refreshToken: 'rt-2', account: { displayName: 'Tester', ageBand: '18+' } }
       : { ticket: 'ticket-test', spawnHint: null };
     return { ok: true, status: 200, headers: { get: () => null }, json: async () => body };
   };

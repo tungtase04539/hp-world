@@ -586,6 +586,15 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   thêm `RESOLVED_CONTEXT_DAYS = 30` / `CONTEXT_MAX_DAYS = 90` / `ACTIONED_KEEP_DAYS = 365`: `purge()` xoá `chat_log` > 14 ngày,
   ngữ cảnh báo cáo đã xử lý > 30 ngày, ngữ cảnh MỌI báo cáo (kể cả `open`) > 90 ngày, `dismissed` > 90 ngày, `actioned` > 365 ngày;
   `sanctions` giữ nguyên (FK `report_id` ON DELETE SET NULL). Test `server/test/report_escalation.test.js` (10 test).
+- **D0-8 (client khai tuổi + giờ chơi, 21/10/2026):** `js/net/session.js` thêm `guest(nick, invite, ageBand)` (chỉ gửi ĐÚNG nhóm
+  tuổi trong body, không ngày/năm sinh) và `setAgeBand(band)` → `POST /v1/account/age {accessToken, ageBand}` rồi lưu account mới vào
+  kho (401 → làm mới access một lần rồi thử lại). `js/net/net.js`: hộp `#mpAge` 5 nút nhỏ → lớn, KHÔNG chọn sẵn (+ nút "Quay lại", không ép chọn); "Dưới 12" không gọi
+  guest, ghi `hp3d.ageGate {blockedAt}` 24 giờ (màn tiêu đề chỉ còn lời chặn + "Chơi một mình"); tài khoản cũ `ageBand == null` làm mới
+  token trước (refresh mang nhóm về) rồi hỏi một lần + `setAgeBand` (u12 vẫn gửi — máy chủ lưu rồi trả 403). `EVENT PLAYTIME`: REMINDER →
+  toast 6 s + dòng chat, WARN → banner 8 s, OVER → hộp phủ `ptOver` (nút "Đã hiểu") + `hp3d.playtimeOver = now + resetMin·60000`, khoá
+  "Chơi một mình" tới mốc; `/v1/join` 403 `playtime_over`/`age_blocked` → `noRejoin`, hiện lời, KHÔNG tự thử lại. QA `net.qa.showAgeBox()`
+  / `net.qa.playtimeEvent(kind, usedMin, limitMin, resetMin)` chỉ trên localhost/`?qa=1`. Test `tests/net/session_age.test.mjs` (8) +
+  `tests/net/age_playtime_ui.test.mjs` (15); 5 test net cũ chỉ thêm `ageBand: '18+'` vào tài khoản giả (hình dạng mới, không nới kỳ vọng).
 - **D0-12 (vòng lặp tải lại iOS + chính sách dữ liệu, 21/10/2026):** `js/reloadloop.js` (thuần) giữ các mốc khởi động trong
   `(now − 180 s, now]` (`RELOAD_LOOP.MAX=3`, `STABLE_MS=120 s`, khoá `hp3d.boots`), không sửa mảng vào; `js/bootguard.js` thay
   `js/main.js` trong `index.html` — đọc/ghi `sessionStorage` (try/catch), đủ 3 lần trong 3 phút thì KHÔNG nạp main.js mà hiện hộp

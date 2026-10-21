@@ -85,8 +85,14 @@ export function createSession(cfg) {
     return false;
   }
 
-  function save(rt, account) {
+  function save(rt, account, keepNewerStoreToken) {
     const all = readStore();
+    // Tab khác vừa xoay vòng token cho CÙNG tài khoản trong lúc request đang bay (vd. setAgeBand): giữ token MỚI
+    // của kho, đừng ghi đè bằng token cũ trong RAM — lần refresh sau sẽ gửi lại token đã bị thu hồi.
+    if (rt && keepNewerStoreToken) {
+      const cur = all[key];
+      if (cur && cur.refreshToken && cur.refreshToken !== rt && cur.account && account && cur.account.id === account.id) rt = cur.refreshToken;
+    }
     if (rt) { saved = { refreshToken: rt, account: account || (saved && saved.account) || null }; all[key] = saved; }
     else { saved = null; delete all[key]; }
     if (writeStore(all)) storeSeen = rt || null;  // ghi hỏng → giữ storeSeen cũ để không nhận lại bản cũ
@@ -169,16 +175,36 @@ export function createSession(cfg) {
     get account() { syncFromStore(); return saved ? saved.account : null; },
     get displayName() { syncFromStore(); return saved && saved.account ? saved.account.displayName : ''; },
     get hasAccess() { return !!(access && access.exp - performance.now() > 60000); },
-    // Tạo tài khoản khách (biệt danh + mã mời). Trả recoveryCode — CHỈ hiện một lần.
-    async guest(nickname, inviteCode) {
+    // Tạo tài khoản khách (biệt danh + mã mời + NHÓM TUỔI). Trả recoveryCode — CHỈ hiện một lần.
+    // Chỉ gửi đúng nhóm tuổi (D0-8): KHÔNG BAO GIỜ gửi ngày/năm sinh hay số liệu tuổi khác.
+    async guest(nickname, inviteCode, ageBand) {
       const body = { nickname: String(nickname || '').trim(), deviceId: deviceId(), appearance: randomAppearance() };
       const inv = String(inviteCode || '').trim();
       if (inv) body.inviteCode = inv;
+      if (ageBand != null) body.ageBand = String(ageBand);
       const r = await post('/v1/auth/guest', body);
       if (!r.ok) return r;
       keepAccess(r.body);
       save(r.body.refreshToken, r.body.account);
       return { ok: true, recoveryCode: r.body.recoveryCode, account: r.body.account };
+    },
+    // Khai / HẠ nhóm tuổi (D0-8). Máy chủ là nơi quyết định: nó lưu rồi trả account mới; client chỉ gửi nhóm.
+    // Trả {ok:true, account} hoặc {ok:false, error, status, ...} (age_change_denied / age_blocked / unauthorized…).
+    async setAgeBand(ageBand) {
+      const band = String(ageBand);
+      let a = await ensureAccess();
+      if (!a.ok) return a;
+      let r = await post('/v1/account/age', { accessToken: a.token, ageBand: band });
+      if (!r.ok && r.status === 401) {           // access hết hạn sớm → làm mới một lần rồi thử lại (như join)
+        access = null;
+        a = await ensureAccess();
+        if (!a.ok) return a;
+        r = await post('/v1/account/age', { accessToken: a.token, ageBand: band });
+      }
+      if (!r.ok) return r;
+      const account = (r.body && r.body.account) || (saved && saved.account) || null;
+      if (saved && saved.refreshToken) save(saved.refreshToken, account, true);   // giữ token mới hơn nếu tab khác vừa xoay vòng
+      return { ok: true, account };
     },
     async recover(code) {
       const r = await post('/v1/auth/recover', { code: String(code || ''), deviceId: deviceId() });
