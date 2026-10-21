@@ -76,7 +76,7 @@ const COL_V6 = { satTube: 0.58, satTubeAge: 0.05, satOther: 0.62, grey0: 0.05, g
   dirt0: 0.05, dirtAg: 0.12, widePal: 0.25, wideJitV: 0.0, wideJitH: 0.0, wallGain: 1.25, chromaYel: 1.0, chromaRed: 1.0, chromaFp: 1.0, redCut: 0.0 };
 const COL_V7 = { satTube: 0.70, satTubeAge: 0.04, satOther: 0.70, grey0: 0.02, greyAg: 0.06, greyBlot: 0.12, fpGreyBlotOnly: 1,
   baseH: 0.9, baseHAg: 0.0, wBase0: 0.07, wBaseAg: 0.2, sK: 0.36, bK: 0.2, dripK: 1.2, drip0: 0.07, dripAg: 0.25, wMin: 0.75,
-  dirt0: 0.05, dirtAg: 0.12, widePal: 0.70, wideJitV: 0.06, wideJitH: 0.02, wallGain: 1.70, chromaYel: 1.5, chromaRed: 0.9, chromaFp: 1.0, redCut: 0.15 };
+  dirt0: 0.05, dirtAg: 0.12, widePal: 0.70, wideJitV: 0.06, wideJitH: 0.02, wallGain: 1.70, chromaYel: 1.5, chromaRed: 0.9, chromaFp: 0.0, redCut: 0.15 };   // tích hợp đợt 7: A2 đã nâng sắc tường ảnh trong DỮ LIỆU ⇒ chromaFp 0 (fb_probe: mặt nhà S 0,177 → 0,164, thật 0,160)
 const COL = FABV6 ? COL_V6 : { ...COL_V7 };
 // hiệu chỉnh khi đo (fb_probe, không sửa tệp): ?fabcol=satTube:0.72,grey0:0.03 — chỉ đè khoá có sẵn, số hữu hạn
 try { for (const kv of (new URLSearchParams(location.search).get('fabcol') || '').split(',')) {

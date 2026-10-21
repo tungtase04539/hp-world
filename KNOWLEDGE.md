@@ -539,6 +539,10 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   ×0,9 + trần thấp hơn 0,15; trần 0,70 − 0,04·tuổi; xám toàn tường còn 0,02 + 0,06·ag + 0,12·blot·ag (tường màu ảnh: chỉ mảng ẩm);
   `wallGain` tường 1,70 (mái/chi tiết GIỮ 1,25 — hệ số này từng áp mọi kind); dãy gộp 30 % bay bảng màu, còn lại màu nhà ± 6 % V.
   Khi WP7-A A2 nâng sắc trong DỮ LIỆU: đặt `chromaFp` 0 (tránh nhân đôi) rồi đo lại.
+- **Tích hợp A2 × B1 (w7int, 22/10/2026):** A2 (sắc tường ảnh ×1,45 trong `buildings_real.js`) + B1 `chromaFp` 1 NHÂN ĐÔI: fb_probe
+  100 view (RTX 4060) mặt nhà S 0,177 vs thật 0,160 (+11 %, quá bão hoà). `chromaFp` 0 ⇒ mặt nhà S 0,164 (+2,5 %), V 0,405 (thật 0,488);
+  cả dải S 0,147 (−14 %, dot3 −21 %), V 0,401 (−12 %). Cả dải với `chromaFp` 1 trông "gần hơn" (−8,5 %) chỉ vì tường bù cho trệt thiếu
+  sắc — KHÔNG chọn. Ngăn tông: xám 0,475 (dot3 0,516, thật 0,407), vàng 0,053 (0,073), kem 0,219 (0,191). Đã chốt `chromaFp: 0.0`.
 - **fb_probe tách dải con** (100 view `e_val/ids_fb100.json`): mặt nhà (trên chân trời) S game = thật (0,160) sau COL_V7, V 0,404 vs
   0,488; dải DƯỚI (trệt/biển/hàng) S 0,137 vs 0,197 ⇒ thiếu sắc của dải chung nằm ở TRỆT, không phải tường. V thiếu là ÁNH SÁNG (mặt
   khuất nắng chỉ đèn bán cầu; `wallGain` 1,25 → 1,8 chỉ +0,036 V) — đòn bẩy là phơi sáng/đèn bán cầu, không phải màu tường.
@@ -998,6 +1002,19 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (TÍCH HỢP đợt 7 bản GỌN — nhánh `w7int` từ dot3 1b821a8; Opus):** gộp `--no-ff` w7a (58a003c, WP7-A A1–A4) rồi w7b
+  (f73f26d, WP7-B B1 + B2); không xung đột mã (KNOWLEDGE tự gộp). Hiệu chỉnh màu chung: `COL_V7.chromaFp` 1 → 0 (A2 đã nâng sắc tường ảnh
+  trong dữ liệu; §8b "Màu tường COL_V7") — fb_probe 100 view RTX 4060: cả dải S 0,134 → 0,147 (thật 0,171; −21 % → −14 %), V 0,383 →
+  0,401 (0,456); mặt nhà S 0,164 (thật 0,160), V 0,405 (0,488); đỏ-cam đậm 0,035 = dot3. Chuỗi sinh lại 2 lần md5 bằng nhau và bằng w7a
+  (facade_fp 401b9b7b, buildings_real 2305fdd8, herokit a0abe31a, view_evidence 46e68907). Perf A/B cùng phiên (perf.mjs 5 góc, 3 lượt
+  xen kẽ, dot3 :8261 vs w7int :8262): RTX 4060 tier 3 full — lệnh vẽ 1.866 → 1.868 (+0,1 %; lượt 1 dot3 1.969/14,6 M tam giác là lượt
+  lệch, bỏ), tam giác 13,58 M → 13,70 M (+0,9 %), hpReady TB 11,91 → 11,56 s; Radeon 890M tier 1 lite — lệnh vẽ +0,1 %, tam giác 7,69 M →
+  7,80 M (+1,35 %), hpReady 9,68 → 9,24 s; p95 trong nhiễu (vsync 60). Cổng: node --check, waterbfs, check_assets (8b8e42c), check_herokit
+  694/694, paving_check --strict, evlife_check, tests/ai + wave7_data 119/119, tests/pages 24/24, diag full (RTX 4060 t3) + lite (890M
+  t1) "TẤT CẢ THỰC THỂ OK — 0 lỗi JS", mobile OK, tour 27 ảnh 0 lỗi JS (museum/ubnd/port sát tường như trước), mp2_nonet full + lite ok.
+  CHƯA: giám khảo ghép cặp A/B §3 (k = 2 đảo thứ tự) trên w7int; còn mở từ WP: 34 hero keep mất (WP7-D), cổng pano_153 (anchorwalls),
+  Pullman phủ dãy Trần Phú, 16 footprint Hoàng Diệu chờ chủ dự án, V thiếu là ánh sáng (WP riêng). Script/số đo: `hp-world-work/wave7/int_work/`.
 
 - **2026-10-22 (WP7-A — dữ liệu nhà theo ảnh, đợt 7 bản GỌN; Opus + F4 DeepSeek):** (1) **Tách dãy gộp** (bước 10c, mới
   `tools/row_split.mjs` planRowCuts/splitPolyAtCuts — F4: 2 đề DeepSeek, 18 kiểm thử chấp nhận mù, cả hai đạt sau khi sửa 1 ca sai CỦA

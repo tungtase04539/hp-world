@@ -67,3 +67,8 @@ Không thêm chương trình shader (1 chương trình fabric; `?fabv=6` chỉ �
 build_pages 24/24, diag full (RTX 4060 tier 3) + lite (890M tier 1) "TẤT CẢ THỰC THỂ OK — 0 lỗi JS", mobile OK 0 lỗi JS, tour 27 ảnh
 0 lỗi JS, `shoot --gl1` 12 view 0 lỗi (WebGL1: mặt nhà đúng; vạch đường khác là nhánh GL1 của shader đường, có từ trước).
 Ảnh REAL | OLD | NEW 12 view: `hp-world-work/wave7/b_work/tri12_a.jpg`, `tri12_b.jpg`; dữ liệu đo `b_work/fb_*.json`, `sub*.log`, `tune.log`.
+
+## Tích hợp (w7int, 22/10/2026)
+
+A2 của WP7-A đã nâng sắc tường ảnh trong dữ liệu ⇒ `COL_V7.chromaFp` 1 → 0 (với 1: mặt nhà S 0,177 vs thật 0,160, quá bão hoà;
+với 0: 0,164). Số đo đầy đủ: KNOWLEDGE §8b "Màu tường COL_V7", §10; dữ liệu `hp-world-work/wave7/int_work/fb_int*.json`.
