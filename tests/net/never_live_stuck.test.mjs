@@ -169,12 +169,12 @@ function setup(handler) {
     removeItem: (k) => mem.delete(k),
   };
   // đã có tài khoản trên máy này → bấm "Vào thành phố" đi thẳng vào goOnline()/doJoin()
-  mem.set('hp3d.mp.v1', JSON.stringify({ [ORIGIN]: { refreshToken: 'rt0', account: { displayName: 'An' } } }));
+  mem.set('hp3d.mp.v1', JSON.stringify({ [ORIGIN]: { refreshToken: 'rt0', account: { displayName: 'An', ageBand: '18+' } } }));
 
   let joinCalls = 0;
   globalThis.fetch = async (url) => {
     const path = new URL(String(url)).pathname;
-    if (path === '/v1/auth/refresh') return respond(200, { accessToken: 'at1', accessExpiresIn: 900, refreshToken: 'rt1', account: { displayName: 'An' } });
+    if (path === '/v1/auth/refresh') return respond(200, { accessToken: 'at1', accessExpiresIn: 900, refreshToken: 'rt1', account: { displayName: 'An', ageBand: '18+' } });
     if (path === '/v1/join') {
       joinCalls++;
       return respond(200, { ticket: 'tk' + joinCalls, spawnHint: { x: 0, z: 0, yaw: 0 }, serverTime: 0 });

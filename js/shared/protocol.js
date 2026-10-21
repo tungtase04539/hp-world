@@ -64,7 +64,11 @@ export const SYS = Object.freeze({
   NOT_IMPLEMENTED: 13,  // stub server answered (development only)
 });
 
-export const KICK_REASON = Object.freeze({ ADMIN: 1, CHEAT: 2, ABUSE: 3, IDLE: 4, SHUTDOWN: 5, PROTOCOL: 6, BACKPRESSURE: 7 });
+export const KICK_REASON = Object.freeze({
+  ADMIN: 1, CHEAT: 2, ABUSE: 3, IDLE: 4, SHUTDOWN: 5, PROTOCOL: 6, BACKPRESSURE: 7,
+  PLAYTIME: 8,          // out of play time for today (see PLAYTIME_KIND.OVER)
+  ACCOUNT_DELETED: 9,   // the owner erased this account on the player's request (Đợt 0 D0-15, DOT0_SPEC §3 D0-15)
+});
 export const AUTH_REASON = Object.freeze({ BAD_TICKET: 1, EXPIRED: 2, REUSED: 3, BAD_RESUME: 4, NO_HELLO: 5 });
 
 // ---- CORRECT reasons ------------------------------------------------------------------------------------------------
@@ -87,6 +91,16 @@ export const EVENT = Object.freeze({
   PLAYER_AWAY: 5,       // args: [netId, away 0|1]
   WEATHER_WARN: 6,      // args: [kind, startsInS]
   SANCTION: 7,          // args: [kind, seconds]
+  PLAYTIME: 8,          // args: [PLAYTIME_KIND, usedMinToday, limitMin (0 = no limit), minutesUntilReset]
+  CHAT_MODE: 9,         // args: [CHAT_MODE, CHAT_MODE_REASON, waitMin (0 = not applicable)]
+});
+
+// EVENT PLAYTIME args[0]
+export const PLAYTIME_KIND = Object.freeze({ REMINDER: 1, WARN: 2, OVER: 3 });
+// EVENT CHAT_MODE args[0] / args[1]
+export const CHAT_MODE = Object.freeze({ PRESET: 0, FREE: 1 });
+export const CHAT_MODE_REASON = Object.freeze({
+  NONE: 0, AGE: 1, NEW_ACCOUNT: 2, PLAY_TIME: 3, SANCTION: 4, SWITCH_OFF: 5, UNKNOWN_AGE: 6,
 });
 
 // EVENT ACTION_RESULT args[1] (integration 15/10/2026: moved here from server/src/game/gateway.js)
@@ -96,6 +110,8 @@ export const SANCTION_KIND = Object.freeze({ MUTE: 1, BAN: 2, KICK: 3, WARN: 4 }
 
 export const CHAT_CODE = Object.freeze({
   OK: 0, RATE: 1, DUPLICATE: 2, TOO_LONG: 3, EMPTY: 4, BLOCKED: 5, MUTED: 6, SLOW_MODE: 7, CHANNEL: 8,
+  PRESET_ONLY: 9,       // free text sent while the account may only use preset phrases
+  PERSONAL_INFO: 10,    // personal details: phone number, link, social handle, home address, school name
 });
 export const REPORT_CODE = Object.freeze({ OK: 0, RATE: 1, UNKNOWN_TARGET: 2, SELF: 3, DUPLICATE: 4 });
 export const REPORT_REASON = Object.freeze({ CHAT_ABUSE: 1, HARASSMENT: 2, CHEATING: 3, SPAM: 4, BAD_NAME: 5, OTHER: 6 });
@@ -141,4 +157,9 @@ export const API_ERR = Object.freeze({
   INTERNAL: 'internal',
   PAYLOAD_TOO_LARGE: 'payload_too_large',
   ORIGIN: 'origin_not_allowed',
+  AGE_BAND_REQUIRED: 'age_band_required',
+  BAD_AGE_BAND: 'bad_age_band',
+  AGE_BLOCKED: 'age_blocked',
+  AGE_CHANGE_DENIED: 'age_change_denied',
+  PLAYTIME_OVER: 'playtime_over',
 });

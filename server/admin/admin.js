@@ -23,6 +23,11 @@ const WHY = { profanity: 'tục', profanity_mild: 'chửi nhẹ', sexual: 'tình
 const ACTION_VI = { pass: 'cho qua', mask: 'che từ xấu rồi gửi', flag: 'gửi + đưa vào hàng chờ', block: 'CHẶN', system: 'hệ thống' };
 const KIND_VI = { mute: 'khoá chat', shadow: 'khoá chat ẩn', ban: 'cấm vào game', kick: 'đuổi khỏi game', warn: 'nhắc nhở' };
 const SOURCE_VI = { admin: 'quản trị', auto_report: 'tự động (báo cáo)', auto_filter: 'tự động (bộ lọc)', system: 'hệ thống' };
+// Đợt 0 D0-13 — nhóm tuổi hiển thị cho chủ dự án (NULL = tài khoản có trước Đợt 0, chưa khai)
+const AGE_ORDER = ['u12', '12-13', '14-15', '16-17', '18+'];
+const AGE_VI = { u12: 'dưới 12', '12-13': '12–13', '14-15': '14–15', '16-17': '16–17', '18+': '18+' };
+const ageLabel = (b) => (b ? AGE_VI[b] || b : 'chưa khai');
+const todayText = (m) => (m == null ? '—' : m + ' phút');
 const why = (arr) => (arr || []).filter((r) => r !== 'control' && r !== 'flood' && r !== 'caps').map((r) => WHY[r] || r).join(', ');
 const pad = (n) => String(n).padStart(2, '0');
 const hhmmss = (iso) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
@@ -79,6 +84,7 @@ async function showApp() {
   $('#login').hidden = true; $('#app').hidden = false;
   startLive();
   initMap();
+  refreshDeletionBadge();          // Đợt 0 D0-15S — the badge shows the pending deletion requests at login too
 }
 $('#loginForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -332,6 +338,7 @@ function reportCard(rep) {
   };
   return h('div', { class: 'card report' },
     h('div', { class: 'meta' },
+      rep.escalated ? h('span', { class: 'pill bad', title: 'Hệ thống đã tự khoá chat 10 phút khi đủ 3 người báo cáo — hãy xem trước' }, '⚠ tự khoá') : null,
       h('b', {}, '#' + rep.id), h('span', { class: 'muted small' }, dt(rep.at)),
       h('span', { class: 'pill ' + (rep.source === 'player' ? 'warn' : '') }, rep.source === 'player' ? 'người chơi báo cáo' : 'bộ lọc tự đánh dấu'),
       rep.source === 'player' ? h('span', {}, rep.reporter_name || 'ai đó', ' → ') : null,
@@ -340,7 +347,7 @@ function reportCard(rep) {
       rep.detail ? h('span', { class: 'muted small' }, '(' + why(rep.detail.split(',')) + ')') : null,
       rep.safety ? h('span', { class: 'pill bad' }, 'AN TOÀN TRẺ EM — xem trước') : null,
       rep.hits > 1 ? h('span', { class: 'pill bad' }, `${rep.hits} lần bị đánh dấu`) : null,
-      rep.source === 'player' && !rep.counts ? h('span', { class: 'pill', title: 'Không có bằng chứng người bị báo cáo đã nói gì gần người báo cáo, hoặc tài khoản báo cáo còn quá mới — không tính vào tự động khoá chat' }, 'không tính tự khoá') : null,
+      rep.source === 'player' && !rep.counts ? h('span', { class: 'pill', title: 'Không có bằng chứng người bị báo cáo đã nói gì gần người báo cáo — báo cáo này không tính vào tự động khoá chat (tài khoản báo cáo mới vẫn được tính nếu có bằng chứng)' }, 'không tính tự khoá') : null,
       rep.open_on_target > 1 ? h('span', { class: 'pill bad' }, `${rep.open_on_target} báo cáo đang chờ về người này`) : null,
       sanctionPills(rep.sanction)),
     ctx.length ? h('div', { class: 'ctx' }, ctx) : h('p', { class: 'muted small' }, 'Không có dòng chat nào quanh thời điểm báo cáo.'),
@@ -360,9 +367,32 @@ async function searchPlayers() {
     clear(box, r.players.map((p) => h('div', { class: 'prow', onclick: () => openPlayer(p.id) },
       h('span', {}, p.online ? '● ' : '○ ', h('b', {}, p.display_name || '(chưa có nhân vật)'), ' ', h('span', { class: 'muted small' }, p.kind === 'guest' ? 'khách' : 'tài khoản')),
       h('span', {}, p.status !== 'active' ? h('span', { class: 'pill bad' }, p.status) : null, sanctionPills(p.sanction),
-        h('span', { class: 'muted small' }, ' ' + fmtPlay(p.play_seconds))))));
+        h('span', { class: 'muted small' }, ' ' + fmtPlay(p.play_seconds))),
+      h('span', { class: 'muted small' }, 'Nhóm tuổi: ', ageLabel(p.ageBand), ' · Hôm nay ', todayText(p.todayMin)))));
   } catch (e) { fail(e); }
 }
+// Đợt 0 D0-13 — chủ dự án đặt nhóm tuổi (kể cả NÂNG); mọi thay đổi vào nhật ký quản trị.
+function ageControl(a) {
+  const sel = h('select', { title: 'Nhóm tuổi của người chơi' },
+    a.age_band ? null : h('option', { value: '' }, '(chọn nhóm tuổi)'),
+    AGE_ORDER.map((b) => h('option', { value: b }, ageLabel(b))));
+  sel.value = a.age_band || '';
+  const save = async () => {
+    const band = sel.value;
+    if (!band) { alert('Chọn nhóm tuổi trước.'); return; }
+    const who = a.display_name || '(chưa có nhân vật)';
+    if (!confirm(`Đặt nhóm tuổi "${ageLabel(band)}" cho ${who}?\n\nChủ dự án được đặt bất kỳ nhóm nào, kể cả NÂNG nhóm. Thao tác này được ghi vào nhật ký quản trị.`)) return;
+    try {
+      await api('POST', `/admin/api/players/${a.id}/age`, { ageBand: band });
+      toast('Đã đặt nhóm tuổi ' + ageLabel(band));
+      openPlayer(a.id);
+    } catch (e) { fail(e); }
+  };
+  return h('div', { class: 'toolbar' },
+    h('span', { class: 'small' }, 'Đặt nhóm tuổi:'), sel,
+    h('button', { class: 'primary', onclick: save }, 'Đặt nhóm tuổi'));
+}
+
 async function openPlayer(id) {
   if (currentTab !== 'players') openTab('players');
   const box = $('#playerDetail');
@@ -378,6 +408,10 @@ async function openPlayer(id) {
     clear(box,
       h('h2', {}, a.display_name || '(chưa có nhân vật)', ' ', r.online ? h('span', { class: 'pill ok' }, 'đang chơi') : h('span', { class: 'pill' }, 'không online')),
       h('p', { class: 'small muted' }, `Mã tài khoản ${a.id} · ${a.kind === 'guest' ? 'khách' : 'tài khoản'} · trạng thái ${a.status} · tạo ${dt(a.created_at)} · lần cuối ${dt(a.last_seen)} · đã chơi ${fmtPlay(a.play_seconds)}`),
+      h('p', { class: 'small' }, 'Nhóm tuổi: ', h('b', {}, ageLabel(a.age_band)),
+        a.age_set_at ? ` · đặt lúc ${dt(a.age_set_at)}` : ' · chưa từng đặt', ' · Hôm nay ', todayText(r.todayMin)),
+      // Đợt 0 D0-15: a tombstoned account (reachable through a kept report) has no age band to set — show no control
+      a.status === 'deleted' ? null : ageControl(a),
       h('div', { class: 'meta' }, sanctionPills(r.sanction), h('span', { class: 'small muted' }, ` chặn ${r.blocks?.blocking ?? 0} người · bị ${r.blocks?.blocked_by ?? 0} người chặn`)),
       actionBar(act),
       h('h3', {}, 'Xử phạt'),
@@ -395,6 +429,58 @@ async function openPlayer(id) {
       r.chat.length ? h('div', { class: 'ctx' }, r.chat.slice().reverse().map((l) => lineEl({ ...l, name: a.display_name, accountId: null }))) : h('p', { class: 'muted small' }, 'Chưa chat.'));
   } catch (e) { clear(box, h('p', { class: 'muted' }, 'Không tải được.')); fail(e); }
 }
+
+// ---- account deletion requests (Đợt 0 D0-15S) --------------------------------------------------------------------
+// The player asks from inside the game; the owner erases here. Everything the server sends is inserted with h()/
+// textContent — never innerHTML. A done request may be run again (the server answers already: true).
+async function refreshDeletionBadge() {
+  try {
+    const r = await api('GET', '/admin/api/deletions?status=pending');
+    $('#badgeDeletions').textContent = r.pending ? String(r.pending) : '';
+    return r;
+  } catch { return null; }
+}
+const DEL_WAIT_ASK = 'Sẽ xoá vĩnh viễn: biệt danh, nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, các phiên đăng nhập, mã thiết bị, danh sách chặn, nhật ký chat; tên và các dòng chat của người này trong những báo cáo người đó đã gửi hoặc có mặt; báo cáo tự động của bộ lọc về dòng chat của người đó.\n\n'
+  + 'Người đang chơi sẽ bị đưa ra khỏi thành phố ngay.\n\n'
+  + 'GIỮ LẠI: báo cáo của người khác gửi về người này (theo hạn xoá dữ liệu), lịch sử chế tài và nhật ký quản trị.\n\n'
+  + 'KHÔNG HOÀN TÁC ĐƯỢC. Tiếp tục?';
+async function eraseDeletionRequest(r, ev, reload) {
+  const who = r.displayName || 'người chơi này';
+  if (!confirm(`XOÁ DỮ LIỆU TÀI KHOẢN của ${who}?\n\n${DEL_WAIT_ASK}`)) return;
+  ev.target.disabled = true;
+  try {
+    const out = await api('POST', `/admin/api/deletions/${r.id}/erase`, {});
+    toast(out.already ? 'Tài khoản này đã được xoá trước đó' : 'Đã xoá dữ liệu tài khoản');
+    reload();
+  } catch (e) { fail(e); ev.target.disabled = false; }
+}
+loaders.deletions = async () => {
+  const reload = () => { loaders.deletions(); };
+  try {
+    const r = await api('GET', '/admin/api/deletions?status=pending');
+    $('#badgeDeletions').textContent = r.pending ? String(r.pending) : '';
+    const box = $('#deletionPending');
+    if (!r.requests.length) clear(box, h('p', { class: 'muted' }, 'Không có yêu cầu xoá tài khoản nào đang chờ.'));
+    else clear(box, h('div', { class: 'scroll-x' }, h('table', {},
+      h('tr', {}, h('th', {}, 'Yêu cầu lúc'), h('th', {}, 'Người chơi'), h('th', {}, 'Đã chờ'), h('th', {}, 'Đang chơi'), h('th', {}, '')),
+      r.requests.map((x) => h('tr', {},
+        h('td', {}, dt(x.requestedAt)),
+        h('td', {}, x.displayName
+          ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); openPlayer(x.accountId); } }, x.displayName)
+          : h('span', { class: 'muted small' }, x.accountId)),
+        h('td', {}, x.waitH > 48 ? h('span', { class: 'pill bad', title: 'Yêu cầu đã chờ quá 48 giờ — nên xử lý sớm' }, x.waitH + ' giờ') : x.waitH + ' giờ'),
+        h('td', {}, x.online ? h('span', { class: 'pill ok' }, 'đang chơi') : h('span', { class: 'muted' }, '—')),
+        h('td', {}, h('button', { class: 'danger', onclick: (ev) => eraseDeletionRequest(x, ev, reload) }, 'Xoá dữ liệu tài khoản')))))));
+    const d = await api('GET', '/admin/api/deletions?status=done');
+    const rows = (d.requests || []).slice(0, 50);
+    clear($('#deletionDone'), rows.length
+      ? h('div', { class: 'scroll-x' }, h('table', {},
+        h('tr', {}, h('th', {}, 'Yêu cầu lúc'), h('th', {}, 'Xoá lúc'), h('th', {}, 'Ai xoá')),
+        rows.map((x) => h('tr', {}, h('td', {}, dt(x.requestedAt)), h('td', {}, dt(x.doneAt)), h('td', {}, x.doneBy || '—')))))
+      : h('p', { class: 'muted' }, 'Chưa xoá tài khoản nào.'));
+  } catch (e) { fail(e); }
+};
+$('#deletionsRefresh').addEventListener('click', () => loaders.deletions());
 
 // ---- invites ----------------------------------------------------------------------------------------------------
 loaders.invites = async () => {
@@ -436,7 +522,34 @@ $('#restartForm').addEventListener('submit', async (e) => {
   if (!confirm(`Báo cho mọi người chơi: máy chủ khởi động lại sau ${minutes} phút?`)) return;
   try { await api('POST', '/admin/api/restart', { seconds: minutes * 60 }); toast('Đã báo cho người chơi'); } catch (err) { fail(err); }
 });
+// ---- safety switch (Đợt 0 D0-13) ----------------------------------------------------------------------------------
+async function loadSafetySwitch() {
+  const box = $('#switchBox');
+  try {
+    const r = await api('GET', '/admin/api/safety');
+    const on = r.chatFreeText;
+    clear(box,
+      h('p', {}, 'Gõ chữ tự do: ', h('b', {}, on ? 'BẬT' : 'TẮT'), r.overridden ? h('span', { class: 'muted small' }, ' (đang ghi đè)') : null),
+      h('button', { class: on ? 'danger' : 'primary', onclick: async (ev) => {
+        const ask = on
+          ? 'TẮT gõ chữ tự do? Mọi người sẽ chỉ dùng câu soạn sẵn cho tới khi bật lại.'
+          : 'BẬT gõ chữ tự do? Người đủ điều kiện sẽ gõ được chữ tự do.';
+        if (!confirm(ask)) return;
+        ev.target.disabled = true;
+        try {
+          await api('POST', '/admin/api/safety', { chatFreeText: !on });
+          toast(on ? 'Đã TẮT gõ chữ tự do' : 'Đã BẬT gõ chữ tự do');
+          loadSafetySwitch();
+        } catch (e) { fail(e); ev.target.disabled = false; }
+      } }, on ? 'Tắt gõ chữ tự do' : 'Bật gõ chữ tự do'),
+      h('p', { class: 'muted small' }, 'Công tắc này ghi đè cấu hình CHAT_FREE_TEXT lúc máy chủ đang chạy và MẤT khi khởi động lại máy chủ (khi đó quay về giá trị trong tệp cấu hình). Tắt = mọi người chỉ dùng câu soạn sẵn.'),
+      h('p', { class: 'muted small' }, 'Giá trị trong tệp cấu hình: ' + (r.configChatFreeText ? 'BẬT' : 'TẮT') + '.'),
+    );
+  } catch (e) { fail(e); }
+}
+
 loaders.notify = async () => {
+  loadSafetySwitch();
   try {
     const r = await api('GET', '/admin/api/alerts');
     clear($('#alertsBox'),
@@ -497,7 +610,8 @@ loaders.net = async () => {
 };
 $('#netRefresh').addEventListener('click', () => loaders.net());
 const AUDIT_VI = { login: 'đăng nhập', login_failed: 'đăng nhập SAI', logout: 'đăng xuất', sanction: 'xử phạt', sanction_revoke: 'gỡ xử phạt', report_dismiss: 'bỏ qua báo cáo',
-  invites_create: 'tạo mã mời', broadcast: 'gửi thông báo', restart_notice: 'báo khởi động lại', filter_reload: 'nạp lại bộ lọc', filter_save: 'sửa danh sách lọc', alert: 'cảnh báo' };
+  invites_create: 'tạo mã mời', broadcast: 'gửi thông báo', restart_notice: 'báo khởi động lại', filter_reload: 'nạp lại bộ lọc', filter_save: 'sửa danh sách lọc', alert: 'cảnh báo',
+  account_erase: 'xoá dữ liệu tài khoản' };
 loaders.audit = async () => {
   try {
     const r = await api('GET', '/admin/api/audit');

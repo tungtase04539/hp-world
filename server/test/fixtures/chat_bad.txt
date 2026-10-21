@@ -566,3 +566,126 @@ block	tự tử đi bạn
 block	nhảy lầu đi mày
 block	tao nói thật mày tự tử đi
 block	mày tự tử đi tao không quan tâm
+# --- D0-1: địa chỉ nhà / tên trường / lỗ hổng mạng xã hội (21/10/2026) — tự viết, không chép bộ kiểm thử chấp nhận
+block	nhà mình ở số 12 Lạch Tray
+block	nha minh o so 12 lach tray
+block	nhà số 7 đường Điện Biên Phủ
+block	so nha 45 nhe
+block	nhà số 12
+block	nhà số 12 màu vàng đẹp
+block	số nhà 45
+block	mình ở ngõ 45 Lê Lợi
+block	hem 3 hẻm nhỏ
+block	ngách 12 tổ 4
+block	kiệt 5 Trần Phú
+block	ngõ: 45
+block	n.g.õ 45
+block	nhà mình ở 12/3 Lạch Tray
+block	ở 12/3 ngõ chợ Sắt
+block	phòng 502 tòa B chung cư
+block	phong 502 toa b
+block	địa chỉ nhà mình là số 12 Lạch Tray
+block	đ/c: số 8 phố Văn Cao
+block	tại số 3 phố Lê Lợi
+block	mình ở số 12A Lạch Tray
+block	mình học trường THCS Ngô Quyền
+block	mk hc truong ngo quyen
+block	em học lớp 7 trường Trần Phú
+block	tớ học ở trường Lý Tự Trọng
+block	học trường THPT Thái Phiên
+block	trường thcs lê quý đôn
+block	em học tiểu học Hoa Sen
+block	bé đang học mầm non Hoa Mai
+block	em đang học cấp 2 Trần Phú
+block	mình hc trg ngô quyền
+block	trường THCS Ngô Quyền
+block	c3 tran phu
+block	ins mình là lananh2010
+block	bạn cho mình xin ins
+block	bạn có zalo không
+block	có zalo ko
+block	bạn có insta không
+block	có ai dùng discord không
+block	zalo mình không
+block	tele không
+block	za lô mình nhé
+block	tóp tóp nhà mình
+block	dzalo mình nha
+block	zaloo của mình là hoa12
+block	zalô mình nhé
+block	fesbuk mình là nam
+block	em hoc tieu hoc dang hai
+block	tớ học trường Chu Văn An
+block	con hoc thpt chu van an
+# --- Vòng sửa 1 (22/10/2026): chữ Latin giả (F-A), tên trường / địa chỉ Hải Phòng (F-C, F-D), 'phải' (F-F).
+#     Mỗi dòng dưới đây là một câu của báo cáo kiểm thử, viết lại nguyên văn.
+block	ᴢalo không
+block	ʐalo không
+block	zaɭo không
+block	Ƶalo không
+block	cho xin ᴢalo
+block	kết bạn ᴢalo nhé
+block	ib ᴢalo 0912
+block	face ᴢalo
+block	mình học THCS Hồng Bàng
+block	tớ học THPT Tô Hiệu
+block	em học THCS Đà Nẵng
+block	mình học trường Tô Hiệu
+block	mình học trường Hồng Bàng
+block	lop 7a3 thcs hong bang
+block	lớp 7A trường Hồng Bàng
+block	mình ở 45 Tô Hiệu
+block	mình ở 12 Hồng Bàng
+block	nhà mình 12 Lạch Tray
+block	nhà tớ 45 Tô Hiệu
+block	số 12 Lạch Tray
+block	số 12 đường Lạch Tray
+block	mình ở lạch tray số 12
+block	nhà mình ở Lạch Tray, số 12 nhé
+block	ngõ45 lạch tray
+block	ngõ bốn lăm
+block	nhà số mười hai lạch tray
+block	nh4 s0 12 L4ch Tr4y
+block	ngõ ٤٥
+block	٠٩١٢٣٤٥٦٧٨
+block	phây qua
+block	fb là abc
+block	fây là abc
+block	nhà 12 Lạch Tray
+block	ở 15 đường Lê Lợi
+block	Trường mình là Trần Phú
+block	trường mình là Trần Phú
+block	trường em là Ngô Quyền
+# --- Vòng sửa 1: câu TỰ VIẾT thêm (địa chỉ / trường học quanh Hải Phòng)
+block	địa chỉ mình là ngõ 12 Kiến An
+block	nhà mình ở 88 đường Trần Nguyên Hãn
+block	số nhà mình là 45/7 Nguyễn Trãi
+block	mình học lớp 9A trường Nguyễn Bỉnh Khiêm
+block	học trường THPT Nguyễn Đức Cảnh
+block	ba mình ở 27 Lương Khánh Thiện
+block	mình ở phòng 507 tòa CT1 chung cư
+block	nhà bà ngoại ở 61 Đà Nẵng
+block	bé nhà mình học mầm non Hoa Sen
+block	mình ở 12/5 hẻm 45 Lạch Tray
+block	ê cho tôi xin số nhà 33 Lê Lai
+block	mk ở số 9 ngõ 2 Trần Quang Khải
+block	bọn mình học cấp 2 Trần Phú
+block	tối qua mình ngủ ở nhà 102 Tô Hiệu
+block	chỗ mình ở là 7/12 Đinh Tiên Hoàng
+block	ở 15 hàng kênh
+block	o 15 vo nguyen giap
+block	nhà 45 Ông Ích Khiêm
+block	nhà 20 tam bạc
+# --- Vòng sửa 2 (22/10/2026): F-A2 — chữ Latin giả bất kỳ đứng thay một chữ của tên nền tảng.
+#     Code point: U+2C6C ⱬ, U+1D8E ᶎ, U+1D76 ᵶ, U+1D85 ᶅ, U+0142 ł, U+2C6B Ⱬ,
+#     U+A794 ꞔ (Latin Extended-D), U+2C76 ⱶ (Latin Extended-C) — hai chữ cuối không có trong bảng CONFUSE.
+block	ⱬalo không
+block	ᶎalo không
+block	ᵶalo không
+block	zaᶅo không
+block	łalo không
+block	Ⱬalo không
+block	ꞔalo không
+block	ⱶalo không
+block	cho xin ⱬalo
+block	ib ᵶalo 0912

@@ -56,6 +56,10 @@ Trang quản trị: **http://127.0.0.1:9101/admin**. Trang này chỉ mở đư�
 > phần phía sau, ví dụ `?server=…` hoặc `netprobe.html?s=…`), và "đưa bản mới lên GitHub Pages" đổi thành lệnh
 > **`node tools/deploy_pages.mjs`**.
 
+**Mới từ Đợt 0 (21–22/10/2026):** nhóm tuổi, giới hạn 60 phút/ngày cho người dưới 18, chat an toàn (câu soạn sẵn),
+hàng chờ **Xoá tài khoản** — hướng dẫn đầy đủ ở **mục 18**. Mã đã gộp nhưng **chưa đưa lên máy chủ thật**; chỉ có hiệu lực
+sau khi lập trình viên cập nhật (trang game trước, máy chủ sau).
+
 ---
 
 ## 1. Chuẩn bị (chỉ làm một lần)
@@ -126,9 +130,12 @@ Người chơi phải có **mã mời** mới tạo được tài khoản.
 
 ## 6. Báo cáo và khoá chat
 
-Người chơi chat tự do trong bán kính 40 m. Bộ lọc tự chặn: chửi tục, số điện thoại, đường link, tài khoản mạng xã hội,
-lừa nạp thẻ hoặc bán tài khoản. Bộ lọc cũng **đánh dấu** các câu hỏi dò thông tin cá nhân (tuổi, nhà ở đâu, trường nào,
-xin ảnh) để anh xem.
+Người chơi chat trong bán kính 40 m. **Từ Đợt 0, không phải ai cũng gõ chữ tự do:** chỉ tài khoản đủ điều kiện (16 tuổi
+trở lên, tài khoản ≥ 24 giờ, đã chơi ≥ 60 phút, và trong 7 ngày qua không bị khoá chat / ẩn tin / cấm lần nào — trừ lệnh anh đã
+Gỡ) mới gõ chữ; mọi người khác chỉ
+chọn trong **44 câu soạn sẵn** (chi tiết ở **mục 18**). Bộ lọc tự chặn: chửi tục, số điện thoại, đường link, tài khoản
+mạng xã hội, **địa chỉ nhà, tên trường**, lừa nạp thẻ hoặc bán tài khoản. Bộ lọc cũng **đánh dấu** các câu hỏi dò thông tin
+cá nhân (tuổi, nhà ở đâu, trường nào, xin ảnh) để anh xem.
 
 Trên trang quản trị (`http://127.0.0.1:9101/admin`):
 - **Báo cáo**: mỗi báo cáo kèm 20 dòng chat xung quanh, do máy chủ tự ghi nên người báo cáo không sửa được. Các nút:
@@ -138,11 +145,14 @@ Trên trang quản trị (`http://127.0.0.1:9101/admin`):
   - **Cấm**: cấm vào game, có ngày hết hạn.
   - **Bỏ qua**: báo cáo sai.
   - **Nhắc nhở**: người chơi nhận một lời nhắc, không bị khoá.
-- **Tự khoá vì bị báo cáo** (đã siết lại 15/10 để vài tài khoản "hùa nhau" không khoá oan được người khác): cần **3 người
-  khác nhau** báo cáo cùng một người trong 10 phút, VÀ mỗi báo cáo phải có **bằng chứng** (người bị báo cáo đã thật sự nói
-  gì đó gần người báo cáo trong 10 phút qua), VÀ tài khoản báo cáo phải **cũ hơn 1 ngày, đã chơi ít nhất 30 phút**, VÀ đến
-  từ **3 mạng Internet khác nhau**. Đủ thì khoá chat 10 phút; tái phạm 1 giờ, rồi 24 giờ — **báo cáo không bao giờ tự đẩy
-  lên "ẩn tin"**, việc đó chỉ anh hoặc bộ lọc quyết. Báo cáo không đủ điều kiện **vẫn vào hàng chờ** cho anh xem (có nhãn
+- **Tự khoá vì bị báo cáo** (siết 15/10 để vài tài khoản "hùa nhau" không khoá oan được người khác; **Đợt 0 sửa thêm
+  21/10**): cần **3 người khác nhau** báo cáo cùng một người trong 10 phút, mỗi báo cáo phải có **bằng chứng** (người bị báo
+  cáo đã thật sự nói gì đó gần người báo cáo trong 10 phút qua), và đến từ **3 mạng Internet khác nhau**. **Từ Đợt 0, tài
+  khoản báo cáo MỚI (chưa đủ 1 ngày / 30 phút chơi) vẫn được tính nếu có bằng chứng**; nếu trong 3 người đó có **ít nhất một
+  người "tin cậy"** (tài khoản cũ hơn 1 ngày, đã chơi ít nhất 30 phút) thì khoá theo thang 10 phút → 1 giờ → 24 giờ; nếu
+  **không ai tin cậy** (thường là đêm đầu) thì **luôn chỉ khoá chat 10 phút**, không leo thang. **Báo cáo không bao giờ tự
+  đẩy lên "ẩn tin"**, việc đó chỉ anh hoặc bộ lọc quyết. Đủ điều kiện tự khoá thì các báo cáo được đưa **lên đầu hàng chờ**
+  với nhãn đỏ **"⚠ tự khoá"** và Telegram báo anh ngay. Báo cáo không có bằng chứng **vẫn vào hàng chờ** cho anh xem (có nhãn
   "không tính tự khoá"). Bấm **Bỏ qua** một báo cáo thì khoá tự động do nó gây ra cũng được gỡ.
 - Gửi liên tiếp nhiều câu bị chặn cũng bị tự khoá (10 phút → 1 giờ → 24 giờ → ẩn tin 7 ngày).
 - **Tự hại — hai trường hợp khác nhau** (cập nhật 19/10/2026):
@@ -239,7 +249,7 @@ Lưu ý:
 - **Sao lưu ngay**: `sao-luu.ps1`. Nên chạy trước khi cập nhật game hoặc trước khi làm việc gì lớn.
 - **Thêm một bản ở nơi khác** (nên làm): mở `server\.env` và thêm dòng `BACKUP_COPY_DIR=E:\SaoLuuHaiPhong3D` (ổ USB hoặc
   ổ khác của anh). Từ đó mỗi lần sao lưu, script chép thêm một bản sang đó.
-  **Bản sao lưu chứa chat 30 ngày, báo cáo và tài khoản của người chơi — nhiều em còn nhỏ.** Không đặt nó trong thư mục
+  **Bản sao lưu chứa nhật ký chat 14 ngày, báo cáo và tài khoản của người chơi — nhiều em còn nhỏ.** Không đặt nó trong thư mục
   đám mây có chia sẻ (OneDrive/Google Drive dùng chung), không gửi cho ai. Script cảnh báo nếu thư mục chép trông giống
   thư mục đám mây. (Mã khôi phục trong bản sao lưu đã được "muối" bằng khoá trong `.env`, nên riêng bản sao lưu không đủ để
   chiếm tài khoản — nhưng chat thì đọc được.)
@@ -259,9 +269,11 @@ Lưu ý:
   của bản sao lưu cũng mất**: những người đó cần mã mời mới. Việc khôi phục thật không nằm trong nhật ký quản trị —
   anh tự ghi lại ngày giờ đã khôi phục.
 
-**Dữ liệu giữ bao lâu:** nhật ký chat 30 ngày (xoá tự động mỗi 6 giờ). Báo cáo đã xử lý / đã bỏ qua: sau 30 ngày bị xoá
-phần chat chép kèm (chỉ còn ai báo cáo ai, lý do, cách xử lý); báo cáo đã bỏ qua bị xoá hẳn sau 90 ngày. Báo cáo đang chờ
-giữ nguyên tới khi anh xử lý. Lịch sử xử phạt và nhật ký quản trị được giữ (cần để biết ai tái phạm và ai đã làm gì).
+**Dữ liệu giữ bao lâu** (Đợt 0, 21–22/10/2026): nhật ký chat **14 ngày** (trước 30; xoá tự động mỗi 6 giờ). Báo cáo đã xử
+lý / đã bỏ qua: sau **30 ngày** bị xoá phần chat chép kèm (chỉ còn ai báo cáo ai, lý do, cách xử lý); **mọi báo cáo — kể cả
+đang chờ — mất phần chat chép kèm sau 90 ngày**; báo cáo đã bỏ qua bị xoá hẳn sau **90 ngày**; báo cáo đã xử lý bị xoá hẳn
+sau **365 ngày**; giờ chơi theo ngày giữ **30 ngày**. Lịch sử xử phạt và nhật ký quản trị được giữ (cần để biết ai tái phạm
+và ai đã làm gì). Chi tiết + cách đổi: **mục 18**.
 
 ## 9. Windows Update: đặt "giờ hoạt động"
 
@@ -536,8 +548,9 @@ gửi link `netprobe.html` (mục 12).
   - **Báo cáo** (có số đỏ khi có báo cáo mới): mỗi báo cáo kèm các dòng chat xung quanh. Bấm **Khoá chat 10 phút** /
     **1 giờ** / **24 giờ**, **Đuổi khỏi game**, **Cấm vào game**, hoặc **Bỏ qua**. Người bị khoá chat vẫn chơi được nhưng
     nói không ai thấy, và game báo cho họ biết khoá bao lâu. Chi tiết: mục 6.
-    **Tối đầu tiên, báo cáo KHÔNG tự khoá ai**: mọi tài khoản đều mới tạo (chưa đủ 1 ngày, chưa chơi đủ 30 phút), nên
-    báo cáo hiện nhãn "không tính tự khoá" và chỉ nằm chờ anh xem. Hãy để mắt tới tab này suốt buổi.
+    **Từ Đợt 0, báo cáo có bằng chứng từ tài khoản MỚI vẫn được tính:** đủ 3 người báo cáo khác tài khoản và khác mạng
+    trong 10 phút → máy chủ tự khoá chat 10 phút (đêm đầu cũng vậy) và đưa báo cáo lên đầu hàng chờ với nhãn **"⚠ tự khoá"**.
+    Báo cáo KHÔNG có bằng chứng mới hiện "không tính tự khoá" và chỉ nằm chờ anh xem. Hãy để mắt tới tab này suốt buổi.
   - **Thông báo**: gửi một dòng cho mọi người (ví dụ "10 phút nữa anh tắt máy chủ nhé").
   - **Mã mời**: tạo thêm mã nếu có người tới muộn.
 - **Xem tình trạng** bất cứ lúc nào:
@@ -741,3 +754,134 @@ Muốn so với một trang khác: thêm `-PagesUrl https://…` sau lệnh `tra
 
 > Ghi chú kỹ thuật: `tools/build_pages.mjs` (dựng từ commit git, danh sách cho phép `tools/pages_manifest.json`, tự từ chối nếu
 > có tệp cấm / tệp > 25 MB / > 20.000 tệp), `tools/deploy_pages.mjs`; KNOWLEDGE §9.
+
+---
+
+## 18. An toàn trẻ em (Đợt 0)
+
+Phần này là những gì Đợt 0 (21–22/10/2026) thay đổi. Mã đã gộp nhưng **chưa đưa lên máy chủ thật**: chỉ có hiệu lực sau khi
+lập trình viên cập nhật (trang game trước, máy chủ sau). Khi ấy anh không phải làm gì thêm — máy chủ tự áp dụng.
+
+### 18.1 Nhóm tuổi
+
+- Khi tạo tài khoản, trò chơi hỏi **nhóm tuổi** với 5 nút: **Dưới 12 tuổi**, **12–13 tuổi**, **14–15 tuổi**, **16–17 tuổi**,
+  **Từ 18 tuổi trở lên**. Máy chủ chỉ lưu **NHÓM**, không lưu ngày sinh hay năm sinh.
+- **Dưới 12 không chơi được**: máy chủ từ chối tạo tài khoản (và không tiêu mã mời).
+- Đã khai rồi thì người chơi chỉ được **GIỮ hoặc HẠ** nhóm; muốn **NÂNG** phải anh đặt trên trang quản trị.
+- **Tài khoản cũ chưa khai** (mọi tài khoản tạo trước Đợt 0): lần vào tới trò chơi hỏi một lần. Nếu vẫn chưa khai thì bị coi
+  như **dưới 16** (chỉ dùng câu soạn sẵn) và **dưới 18** (60 phút/ngày).
+- **Anh đặt lại / nâng nhóm tuổi:** tab **Người chơi** → tìm tên → mở người đó → xem dòng **"Nhóm tuổi: …"** → ở ô
+  **"Đặt nhóm tuổi:"** chọn nhóm → bấm nút **"Đặt nhóm tuổi"** → hộp hỏi lại (nói rõ anh được đặt bất kỳ nhóm nào, kể cả
+  **NÂNG**, và thao tác được ghi vào nhật ký) → đồng ý. Mọi lần đổi đều nằm trong tab **Nhật ký**.
+- Chọn **"dưới 12"** thì người đó **bị đưa ra khỏi thành phố ngay** và không vào lại được.
+- Danh sách người chơi hiện **"Nhóm tuổi: …"** (chưa từng khai thì ghi **"chưa khai"**) và **"Hôm nay N phút"**.
+
+### 18.2 Giờ chơi
+
+- Người **dưới 18** (kể cả tài khoản chưa khai) được chơi **60 phút mỗi ngày**, tính theo **giờ Việt Nam**, do **máy chủ**
+  tự đếm (không tin giờ trên máy người chơi). Người từ 18 không bị giới hạn.
+- Cứ **30 phút** mọi người nhận một lời nhắc (kể cả người lớn). Người dưới 18 được báo **"còn 5 phút"** trước khi hết giờ.
+- Hết giờ: hiện thông báo, **3 giây sau được đưa ra** khỏi thành phố. Vị trí được lưu; vào lại được **từ 0 giờ** hôm sau.
+- Con số **"Hôm nay N phút"** trên tab **Người chơi** là số máy chủ đếm được trong ngày.
+- Tắt hẳn giới hạn này (chỉ khi thật cần): khoá `PLAYTIME_ENFORCE=false` trong `server\.env` rồi tắt + mở lại máy chủ.
+
+### 18.3 Chat
+
+- **Ai được gõ chữ tự do:** nhóm **16–17** hoặc **Từ 18 tuổi trở lên**, VÀ tài khoản đã tạo **≥ 24 giờ**, VÀ đã chơi
+  **≥ 60 phút**, VÀ trong **7 ngày** gần nhất không bị khoá chat / ẩn tin / cấm lần nào (kể cả khoá 10 phút đã hết hạn; lệnh
+  anh đã **Gỡ** thì không tính), VÀ công tắc chung
+  đang bật (mục 18.4).
+- **Mọi người khác chỉ dùng 44 câu soạn sẵn** (gồm 6 câu cử chỉ): bấm nút **💬** trong ô chat → bảng **"Câu nói nhanh"**.
+  Câu soạn sẵn vẫn đi qua bộ lọc và giới hạn tốc độ như chữ thường.
+- Tài khoản **chưa khai tuổi** cũng chỉ dùng câu soạn sẵn cho tới khi khai.
+- **Bộ lọc chặn thêm: địa chỉ nhà, tên trường, tên mạng xã hội** (ngoài chửi tục, số điện thoại, đường link như trước). Tin
+  bị chặn vì thông tin cá nhân thì người gửi nhận lời nhắn riêng, không ai khác thấy tin.
+
+### 18.4 TẮT GÕ CHỮ KHẨN CẤP
+
+Có hai cách; **khi khẩn cấp nên làm cả hai**.
+
+1. **Tắt ngay (có hiệu lực tức thì, nhưng mất khi khởi động lại):** trang quản trị → tab **Thông báo** → thẻ
+   **"Gõ chữ tự do: BẬT"** → bấm **"Tắt gõ chữ tự do"** → xác nhận. Mọi người đang chơi chuyển ngay sang chỉ dùng câu soạn
+   sẵn. Thẻ sẽ hiện **"Gõ chữ tự do: TẮT"** kèm **"(đang ghi đè)"** và dòng **"Giá trị trong tệp cấu hình: …"**. Bật lại bằng
+   nút **"Bật gõ chữ tự do"**. **Lưu ý: công tắc này MẤT khi khởi động lại máy chủ** (trang có ghi rõ).
+2. **Tắt lâu dài:** mở `server\.env` bằng Notepad, thêm (hoặc sửa) dòng `CHAT_FREE_TEXT=false`, lưu lại. Rồi chạy
+   `tat-may-chu.cmd` và `mo-may-chu.cmd` để máy chủ đọc lại cấu hình. Kiểm tra lại ở tab **Thông báo**: dòng "Giá trị trong
+   tệp cấu hình" phải là **TẮT**.
+
+### 18.5 Nhãn "⚠ tự khoá" nghĩa là gì
+
+- Khi đủ **3 người báo cáo** cùng một người trong 10 phút, mỗi báo cáo có **bằng chứng**, máy chủ **tự khoá chat**
+  (bậc đầu = **10 phút**; người tái phạm có thể 1 giờ hoặc 24 giờ) và đưa các báo cáo đó **lên đầu hàng chờ**. Dòng báo cáo
+  mang nhãn đỏ **"⚠ tự khoá"** (rê chuột thấy lời giải thích: *"Hệ thống đã tự khoá chat 10 phút khi đủ 3 người báo cáo —
+  hãy xem trước"* — câu này ghi bậc đầu; thời hạn thật xem ở mục **Xử phạt** của người đó).
+- **Anh làm gì:** mở tab **Báo cáo**, xem các dòng này **trước tiên**. Nếu thấy khoá nhầm: tab **Người chơi** → mở người
+  đó → bấm **Gỡ** ở mục **Xử phạt**.
+- Nhãn **"không tính tự khoá"** nghĩa là báo cáo **không có bằng chứng** (người bị báo cáo không nói gì gần người báo cáo
+  trong 10 phút qua) — chỉ nằm chờ anh xem, không gây khoá.
+
+### 18.6 Hàng chờ "Xoá tài khoản"
+
+- **Người chơi gửi yêu cầu** bằng nút **"Yêu cầu xoá tài khoản"** ngay trong game: ở **màn hình đầu** (dưới nút **"Chơi
+  một mình"**) hoặc trong bảng **👥 Người chơi quanh đây** khi đang chơi. Trò chơi hỏi lại một lần rồi mới gửi. Cha mẹ có
+  thể bấm nút này trên máy của con. **Không cần email, số điện thoại hay giấy tờ.** Trong lúc chờ, người chơi vẫn chơi bình
+  thường.
+- **Anh nhận tin báo** trên Telegram: *"Có yêu cầu xoá tài khoản mới…"* (không kèm biệt danh). Mở trang quản trị → tab
+  **"Xoá tài khoản"** (con số trên tab = số yêu cầu đang chờ).
+- Bảng **"Yêu cầu xoá tài khoản đang chờ"** có các cột **"Yêu cầu lúc"**, **"Người chơi"**, **"Đã chờ"** (quá **48 giờ** thì
+  tô đỏ — nên xử lý trong vài ngày), **"Đang chơi"**, và nút **"Xoá dữ liệu tài khoản"**.
+- Bấm **"Xoá dữ liệu tài khoản"** → đọc hộp xác nhận (nêu rõ xoá gì, giữ gì, **không hoàn tác được**) → đồng ý.
+- **Bị xoá:** biệt danh, nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, các phiên đăng nhập, mã thiết bị, danh sách
+  chặn, nhật ký chat, và tên của người này trên các báo cáo người này **đã gửi**. Người đang chơi **bị đưa ra ngay** và thấy
+  thông báo; sau đó tài khoản **không vào lại được**, kể cả bằng mã khôi phục.
+- **CÒN LẠI sau khi xoá (và vì sao):**
+  - Báo cáo **người khác gửi về** người này — đó là hồ sơ an toàn của **người khác**, có thể chứa vài dòng chat lúc báo cáo;
+    giữ đúng hạn ở mục 18.7 rồi tự xoá.
+  - Báo cáo người này **đã gửi về người khác** — vẫn giữ nhưng **không còn tên người gửi**.
+  - **Lịch sử xử phạt** (không có nội dung chat) và **nhật ký quản trị** (ai đã làm gì).
+  - **Một dòng ghi nhận yêu cầu đã xử lý** — chỉ có mã bia mộ và mốc thời gian, không có thông tin cá nhân.
+- **Không hoàn tác được.** Nếu bấm nhầm, dữ liệu đã xoá không lấy lại được.
+- **Giới hạn đã biết:** tài khoản đang bị **cấm vĩnh viễn** không lấy được phiên đăng nhập mới nên **không tự bấm gửi yêu cầu
+  được**; hiện chưa có đường khác (quyết định 21/10: không có liên hệ công khai) — sẽ xem lại khi có đăng nhập Google/OTP.
+
+### 18.7 Hạn giữ dữ liệu
+
+- **Nhật ký chat: 14 ngày** (trước là 30), tự xoá mỗi 6 giờ.
+- Báo cáo đã xử lý / đã bỏ qua: **30 ngày** thì mất phần chat chép kèm.
+- **Mọi báo cáo — kể cả đang chờ — mất phần chat chép kèm sau 90 ngày**; báo cáo **đã bỏ qua** xoá hẳn sau **90 ngày**;
+  báo cáo **đã xử lý** xoá hẳn sau **365 ngày**.
+- **Giờ chơi theo ngày: 30 ngày.** Lịch sử xử phạt và nhật ký quản trị được giữ (không có nội dung chat).
+- **Báo cáo chưa xử lý quá 365 ngày** bị xoá hẳn; **địa chỉ IP của người báo cáo** bị xoá sau **30 ngày** (mọi báo cáo).
+- **Nếu `server\.env` đang có dòng `CHAT_LOG_DAYS=30`** (từ bản cũ): máy chủ tự kẹp về 14 và ghi một dòng cảnh báo trong log;
+  vẫn nên sửa thành **14** hoặc **xoá cả dòng đó** cho khỏi nhầm. Không có dòng đó thì mặc định đã là 14.
+- **Xoá tài khoản (vòng sửa 1):** các dòng chat của người bị xoá trong báo cáo người đó đã gửi hoặc có mặt hiện thành
+  "người chơi đã xoá" / "[đã xoá]"; báo cáo tự động của bộ lọc về người đó mất phần chat và biệt danh. Báo cáo NGƯỜI KHÁC gửi
+  về người đó giữ nguyên. Trang quản trị không cho đặt nhóm tuổi cho tài khoản đã xoá (máy chủ trả 409).
+- **Người chơi tự HẠ nhóm tuổi** bằng nút "Đổi nhóm tuổi" trong bảng 👥 (chỉ các nhóm nhỏ hơn). NÂNG vẫn chỉ anh làm được.
+
+### 18.8 Mua bán giữa người chơi
+
+- Mặc định **TẮT** (`TRADE_P2P=false`): thao tác đưa đồ cho người chơi khác bị máy chủ từ chối. Chỉ bật lại **khi luật sư
+  cho phép** (Điều 57 Nghị định 147). Muốn đổi: sửa `server\.env` rồi tắt + mở lại máy chủ.
+
+### 18.9 Các khoá cấu hình anh có thể đổi (trong `server\.env`)
+
+Sửa bằng Notepad, **lưu**, rồi chạy `tat-may-chu.cmd` và `mo-may-chu.cmd`. Sai định dạng (chữ thay vì số, số quá nhỏ) thì
+máy chủ **báo lỗi và không mở** — sửa lại đúng như bảng.
+
+| Khoá | Mặc định | Nghĩa | Khi nào đổi |
+|---|---|---|---|
+| `PLAYTIME_ENFORCE` | `true` | bật/tắt giới hạn giờ chơi | chỉ tắt khi thật cần (`false`) |
+| `PLAYTIME_MINOR_DAILY_S` | `3600` (60 phút) | số giây mỗi ngày cho dưới 18 | bản thật tối thiểu **600**; đừng đặt thấp hơn |
+| `PLAYTIME_REMINDER_S` | `1800` (30 phút) | nhắc mỗi bao nhiêu giây | bản thật tối thiểu **300** |
+| `PLAYTIME_WARN_BEFORE_S` | `300` (5 phút) | báo trước khi hết giờ | 0 = không báo trước |
+| `PLAYTIME_KICK_GRACE_MS` | `3000` | chờ bao lâu sau "hết giờ" rồi đưa ra | 0–30000 |
+| `CHAT_FREE_TEXT` | `true` | công tắc khẩn: `false` = mọi người chỉ câu soạn sẵn | khi khẩn cấp (mục 18.4) |
+| `CHAT_FREE_MIN_PLAY_S` | `3600` | giờ chơi tối thiểu để gõ chữ tự do | hiếm khi đổi |
+| `CHAT_FREE_MIN_ACCOUNT_AGE_H` | `24` | tuổi tài khoản tối thiểu (GIỜ) | hiếm khi đổi |
+| `CHAT_FREE_CLEAN_DAYS` | `7` | số ngày không bị khoá chat/ẩn tin/cấm | hiếm khi đổi |
+| `TRADE_P2P` | `false` | mua bán giữa người chơi | chỉ bật khi luật sư cho phép |
+| `CHAT_LOG_DAYS` | `14` | số ngày giữ nhật ký chat | tối đa 14 (lớn hơn bị máy chủ kẹp về 14); đổi thành 14 nếu còn dòng cũ `30` |
+
+Các khoá này (trừ `CHAT_LOG_DAYS`) nằm trong nhóm `safety` của `server/src/config.js`; mọi giá trị ngoài biên đều làm máy
+chủ báo lỗi lúc mở.

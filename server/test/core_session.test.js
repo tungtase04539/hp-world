@@ -259,9 +259,10 @@ test('movement over the wire: teleport → CORRECT (epoch 1), stale epoch ignore
     // shared vehicle: B claims cyclo #5 via ACTION MOUNT, A's STATE as cyclo #5 is refused (MODE), personal moto is fine
     const B = await connectPlayer(s, 'Rong', { auth: await placed(s, 'Rong', OPERA.x + 4, OPERA.z) });
     B.c.action(1, ACTION.MOUNT, 5);
-    assert.deepEqual((await B.c.wait((m) => m.op === S2C.EVENT)).args, [1, 0]);
+    // D0-5: READY now also sends EVENT CHAT_MODE — wait for the ACTION_RESULT itself, not just any EVENT
+    assert.deepEqual((await B.c.wait((m) => m.op === S2C.EVENT && m.type === EVENT.ACTION_RESULT)).args, [1, 0]);
     A.c.action(2, ACTION.MOUNT, 5);
-    assert.deepEqual((await A.c.wait((m) => m.op === S2C.EVENT)).args, [2, 2]);   // BUSY
+    assert.deepEqual((await A.c.wait((m) => m.op === S2C.EVENT && m.type === EVENT.ACTION_RESULT)).args, [2, 2]);   // BUSY
     const t1 = clk();
     A.c.state({ clientMs: t1, x: OPERA.x + 0.4, z: OPERA.z, corrEpoch: 1, state: MODE.MOTO, vehicleRef: 0 });
     await sleep(100);

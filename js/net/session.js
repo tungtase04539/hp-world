@@ -41,6 +41,60 @@ function randomId(n) {
   for (let i = 0; i < n; i++) s += A[b[i] % A.length];
   return s;
 }
+// D0-15C: khoá i18n cho lỗi gửi yêu cầu xoá tài khoản. Hàm THUẦN (không DOM, không mạng) để test chạy thẳng.
+export function deletionErrorKey(r) {
+  const code = r && r.error;
+  const status = r && r.status;
+  if (code === 'network' || code === 'timeout') return 'delErr_network';
+  if (code === 'rate_limited' || status === 429) return 'delErr_rate_limited';
+  // C-9: tài khoản bị CẤM vĩnh viễn không lấy được access token mới (refresh trả 403 banned) → thử lại không bao
+  // giờ thành công; nói đúng lý do thay vì "Hãy thử lại sau". Route xoá cũng chỉ trả 403 cho trường hợp bị cấm.
+  if (code === 'banned' || status === 403) return 'delErr_banned';
+  if (status === 401 || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused') return 'delErr_unauthorized';
+  return 'delErr';
+}
+
+// D0-15C fix (C-6): nhớ trên MÁY NÀY rằng người chơi ĐÃ GỬI yêu cầu xoá {accountId, at}. Nếu chủ dự án xoá tài
+// khoản lúc người chơi ngoại tuyến, lần làm mới token sau trả 401 — có mốc này thì hiện lời "tài khoản đã được xoá
+// theo yêu cầu" (#mpGone) thay vì "phiên hết hạn — nhập mã khôi phục" (mã cũ đã bị xoá, nhập cũng vô ích).
+export const DEL_REQUESTED_KEY = 'hp3d.delRequested';
+
+export function readDeletionMarker() {
+  try {
+    const o = JSON.parse(localStorage.getItem(DEL_REQUESTED_KEY) || 'null');
+    if (!o || typeof o !== 'object') return null;
+    const at = Number(o.at);
+    if (!Number.isFinite(at) || at <= 0) return null;
+    return { accountId: o.accountId == null ? null : String(o.accountId), at };
+  } catch (e) { return null; }
+}
+export function clearDeletionMarker() {
+  try { localStorage.removeItem(DEL_REQUESTED_KEY); } catch (e) { }
+}
+function writeDeletionMarker(accountId) {
+  try {
+    localStorage.setItem(DEL_REQUESTED_KEY, JSON.stringify({ accountId: accountId == null ? null : String(accountId), at: Date.now() }));
+  } catch (e) { }
+}
+// Hàm THUẦN: 401 lúc làm mới/ensureAccess + có mốc yêu cầu xoá → đây là tài khoản vừa bị xoá (không phải phiên
+// hết hạn thường). Mốc của tài khoản cũ bị xoá bằng cách tạo tài khoản mới / khôi phục (guest/recover xoá mốc).
+export function deletionGone(r, marker) {
+  if (!marker) return false;
+  const code = r && r.error;
+  const status = r && r.status;
+  return status === 401 || code === 'unauthorized' || code === 'no_account';
+}
+
+// D0-15C: 'HH:MM DD/MM/YYYY' theo giờ MÁY (chỉ để hiển thị lại mốc yêu cầu; máy chủ vẫn là nguồn chuẩn).
+// Không có "ngày" trong chuỗi để câu tiếng Anh đọc tự nhiên; hỏng/thiếu → ''.
+export function formatRequestedAt(iso) {
+  if (iso == null) return '';
+  const d = new Date(String(iso));
+  if (!Number.isFinite(d.getTime())) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
 export function deviceId() {
   try {
     let d = localStorage.getItem(DEVICE);
@@ -85,8 +139,14 @@ export function createSession(cfg) {
     return false;
   }
 
-  function save(rt, account) {
+  function save(rt, account, keepNewerStoreToken) {
     const all = readStore();
+    // Tab khác vừa xoay vòng token cho CÙNG tài khoản trong lúc request đang bay (vd. setAgeBand): giữ token MỚI
+    // của kho, đừng ghi đè bằng token cũ trong RAM — lần refresh sau sẽ gửi lại token đã bị thu hồi.
+    if (rt && keepNewerStoreToken) {
+      const cur = all[key];
+      if (cur && cur.refreshToken && cur.refreshToken !== rt && cur.account && account && cur.account.id === account.id) rt = cur.refreshToken;
+    }
     if (rt) { saved = { refreshToken: rt, account: account || (saved && saved.account) || null }; all[key] = saved; }
     else { saved = null; delete all[key]; }
     if (writeStore(all)) storeSeen = rt || null;  // ghi hỏng → giữ storeSeen cũ để không nhận lại bản cũ
@@ -169,22 +229,62 @@ export function createSession(cfg) {
     get account() { syncFromStore(); return saved ? saved.account : null; },
     get displayName() { syncFromStore(); return saved && saved.account ? saved.account.displayName : ''; },
     get hasAccess() { return !!(access && access.exp - performance.now() > 60000); },
-    // Tạo tài khoản khách (biệt danh + mã mời). Trả recoveryCode — CHỈ hiện một lần.
-    async guest(nickname, inviteCode) {
+    // Tạo tài khoản khách (biệt danh + mã mời + NHÓM TUỔI). Trả recoveryCode — CHỈ hiện một lần.
+    // Chỉ gửi đúng nhóm tuổi (D0-8): KHÔNG BAO GIỜ gửi ngày/năm sinh hay số liệu tuổi khác.
+    async guest(nickname, inviteCode, ageBand) {
       const body = { nickname: String(nickname || '').trim(), deviceId: deviceId(), appearance: randomAppearance() };
       const inv = String(inviteCode || '').trim();
       if (inv) body.inviteCode = inv;
+      if (ageBand != null) body.ageBand = String(ageBand);
       const r = await post('/v1/auth/guest', body);
       if (!r.ok) return r;
       keepAccess(r.body);
       save(r.body.refreshToken, r.body.account);
+      clearDeletionMarker();   // C-6: máy này đã sang tài khoản KHÁC → mốc yêu cầu xoá cũ không còn nghĩa
       return { ok: true, recoveryCode: r.body.recoveryCode, account: r.body.account };
+    },
+    // Khai / HẠ nhóm tuổi (D0-8). Máy chủ là nơi quyết định: nó lưu rồi trả account mới; client chỉ gửi nhóm.
+    // Trả {ok:true, account} hoặc {ok:false, error, status, ...} (age_change_denied / age_blocked / unauthorized…).
+    async setAgeBand(ageBand) {
+      const band = String(ageBand);
+      let a = await ensureAccess();
+      if (!a.ok) return a;
+      let r = await post('/v1/account/age', { accessToken: a.token, ageBand: band });
+      if (!r.ok && r.status === 401) {           // access hết hạn sớm → làm mới một lần rồi thử lại (như join)
+        access = null;
+        a = await ensureAccess();
+        if (!a.ok) return a;
+        r = await post('/v1/account/age', { accessToken: a.token, ageBand: band });
+      }
+      if (!r.ok) return r;
+      const account = (r.body && r.body.account) || (saved && saved.account) || null;
+      if (saved && saved.refreshToken) save(saved.refreshToken, account, true);   // giữ token mới hơn nếu tab khác vừa xoay vòng
+      return { ok: true, account };
+    },
+    // D0-15C: gửi yêu cầu xoá tài khoản (chỉ là YÊU CẦU — không đăng xuất, không xoá kho trên máy). Body ĐÚNG
+    // {accessToken}: không email, không số điện thoại, không lý do. 401 → bỏ access, làm mới MỘT lần rồi thử lại.
+    // Trả {ok:true, already, request} | đối tượng lỗi chuẩn của post() ({ok:false, error, status, retryAfterS}).
+    async requestDeletion() {
+      let a = await ensureAccess();
+      if (!a.ok) return a;
+      let r = await post('/v1/account/delete-request', { accessToken: a.token });
+      if (!r.ok && r.status === 401) {
+        access = null;
+        a = await ensureAccess();
+        if (!a.ok) return a;
+        r = await post('/v1/account/delete-request', { accessToken: a.token });
+      }
+      if (!r.ok) return r;
+      // C-6: yêu cầu ĐÃ gửi (kể cả 'already') → ghi mốc {accountId, at} để lần 401 sau đó hiện lời "đã bị xoá".
+      writeDeletionMarker(saved && saved.account ? saved.account.id : null);
+      return { ok: true, already: !!(r.body && r.body.already), request: (r.body && r.body.request) || null };
     },
     async recover(code) {
       const r = await post('/v1/auth/recover', { code: String(code || ''), deviceId: deviceId() });
       if (!r.ok) return r;
       keepAccess(r.body);
       save(r.body.refreshToken, r.body.account);
+      clearDeletionMarker();   // C-6: khôi phục được tài khoản → mốc "đã xin xoá" không còn đúng
       return { ok: true, account: r.body.account };
     },
     refresh, ensureAccess,

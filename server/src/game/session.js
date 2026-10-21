@@ -1,7 +1,9 @@
 // game/session.js — OWNER: S2. Session objects (one per connected account) and the session manager:
 // netId allocation (world.js), per-client AOI state, lastSeq / corrEpoch, one-session-per-account, the 60 s resume
 // window ("limbo": the avatar stays, flagged AWAY), staggered snapshot phases, persistence rows (dirty flush every
-// 30 s + on disconnect + on shutdown) and play time.
+// 30 s + on disconnect + on shutdown) and play time. Play-time rows are stamped with the Vietnam day their seconds
+// were EARNED in (R-2): at 00:00 VN the pre-midnight whole seconds become a row of the OLD day before the new day's
+// tick is added, and rows are merged/written per (account, day) — a delayed flush can never bill yesterday to today.
 //
 // Service 'sessions' (also used by S3's admin page):
 //   load()                       live + resumable sessions (capacity accounting)
@@ -19,7 +21,7 @@ import { NET, RATE, SFLAG, TICK_HZ, SNAP_HZ } from '../../../js/shared/constants
 import { World } from './world.js';
 import { AoiState } from './aoi.js';
 import { TokenBucket } from './ratelimit.js';
-import { flushRows } from './persist.js';
+import { flushRows, vnDay } from './persist.js';
 
 export const SESSION = Object.freeze({
   LIMBO_MS: NET.RESUME_S * 1000,
@@ -56,6 +58,14 @@ export class Session {
     this.blocked = null;           // Set of accountIds this player blocked (fallback when chat has no block API)
     this.lastMsgRef = 0;
     this.rateDrops = 0; this.rateDropT = 0;
+    // Đợt 0 D0-5 — the interim chat gate. 'preset' until the gateway has computed the mode from the DB row: a session
+    // that never went through admit() must fail closed (only the 44 quick phrases), never open free text.
+    this.chatMode = 'preset';      // 'preset' | 'free' (the chat gate in chat.handle reads exactly 'preset')
+    this.chatReason = -1;          // last CHAT_MODE_REASON sent (-1 = none yet)
+    this.chatModeAt = 0;           // last periodic re-evaluation (gateway sweep, §2.7 ≤ 60 s)
+    this.ageBand = null;           // copied from accounts.age_band at admit (game/playtime.js also reads it)
+    this.accountCreatedMs = 0;     // accounts.created_at as epoch ms (0 only until admit() fills it in)
+    this.lastSanctionMs = 0;       // newest mute/shadow/ban starts_at, 0 = never sanctioned
     const t = performance.now();
     this.bState = new TokenBucket(RATE.STATE[0], RATE.STATE[1], t);
     this.bAction = new TokenBucket(RATE.ACTION[0], RATE.ACTION[1], t);
@@ -80,32 +90,68 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
   const w = new Writer(2048);
   const ended = [];              // persistence rows of sessions that ended since the last flush
   // Rows are built (and playAcc/dirty cleared) when a flush starts; if the write fails they wait here
-  // until the next flush writes them first. One row per account keeps duplicate ids out of the
-  // `UPDATE … FROM jsonb_to_recordset` statements (PostgreSQL would pick one source row arbitrarily).
+  // until the next flush writes them first. At most one row per (account, Vietnam day) keeps duplicate ids out of
+  // each `UPDATE … FROM jsonb_to_recordset` statement (PostgreSQL would pick one source row arbitrarily).
   const RETRY_MAX = 10000;       // bounded so a long DB outage cannot grow memory without limit
-  let retry = new Map();         // accountId → row: play summed, newest position kept
+  // R-2: rows are keyed by ACCOUNT + VIETNAM DAY. Two days of one account are two rows (their seconds are never
+  // summed), while a second row of the same day merges as before (play sums, the newest position wins).
+  const dayOf = (r) => r.day || vnDay(now());
+  const rowKey = (r) => `${r.accountId}\u0000${dayOf(r)}`;
+  let retry = new Map();         // rowKey → row: play summed per day, newest position kept
   let failing = false;           // a failure streak logs once; a successful flush resets it
   let overflowLogged = false;
   let phaseRR = 0;
   let flushing = Promise.resolve(0);
+  // The Vietnam day the whole seconds sitting in playAcc were earned in. Advanced by sweep() (and by flush(), so a
+  // flush that beats the next sweep cannot bill pre-midnight seconds to the new day).
+  let playDay = vnDay(now());
 
-  // merge row r (newer) into a Map keyed by accountId: play sums, the newest position wins
+  // merge row r (newer) into a Map keyed by accountId + day: play sums per day, the newest position wins.
   function mergeRow(map, r) {
-    const old = map.get(r.accountId);
-    if (!old) { map.set(r.accountId, { ...r }); return; }
+    const key = rowKey(r);
+    const old = map.get(key);
+    if (!old) {
+      // The position follows the NEWEST row: one account must appear at most once in the position UPDATE … FROM
+      // jsonb_to_recordset (PostgreSQL would otherwise pick a source row arbitrarily). Yesterday's row stays a
+      // play-only row, today's carries the avatar.
+      if (r.x !== undefined) {
+        for (const o of map.values()) {
+          if (o.accountId === r.accountId && o.x !== undefined) {
+            delete o.x; delete o.z; delete o.y; delete o.yaw; delete o.cell;
+          }
+        }
+      }
+      map.set(key, { ...r, day: dayOf(r) });
+      return;
+    }
     old.play += r.play;
     if (r.x !== undefined) { old.x = r.x; old.z = r.z; old.y = r.y; old.yaw = r.yaw; old.cell = r.cell; }
   }
-  // put the rows of a failed write back, dropping the oldest account when the queue is full
+  // put the rows of a failed write back, dropping the oldest (account, day) when the queue is full
   function requeue(rows) {
     for (const r of rows) {
-      if (retry.has(r.accountId)) { mergeRow(retry, r); continue; }
+      const key = rowKey(r);
+      if (retry.has(key)) { mergeRow(retry, r); continue; }
       if (retry.size >= RETRY_MAX) {
         retry.delete(retry.keys().next().value);
         if (!overflowLogged) { log.error('persist retry queue full; dropping the oldest row', { max: RETRY_MAX }); overflowLogged = true; }
       }
-      retry.set(r.accountId, { ...r });
+      retry.set(key, { ...r, day: dayOf(r) });
     }
+  }
+  // 00:00 VN while sessions are playing: the whole seconds accumulated in playAcc were EARNED before midnight, so
+  // they are queued as a row stamped with the OLD day (exactly like an `ended` row) before the new day's seconds are
+  // added. Every session is visited (a just-taken-over/welcomed one may still hold unflushed whole seconds).
+  // Idempotent: playDay only moves forward when a caller reports a different Vietnam day.
+  function rollPlayDay(day) {
+    if (day === playDay) return;
+    for (const s of byAccount.values()) {
+      const play = Math.floor(s.playAcc);
+      if (play < 1) continue;
+      s.playAcc -= play;
+      ended.push({ accountId: s.accountId, day: playDay, play });
+    }
+    playDay = day;
   }
   const div = Math.max(1, Math.round(tickHz / snapHz));   // snapshot phases (sim.js uses the same formula)
 
@@ -233,6 +279,8 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     // per-second housekeeping: play time, limbo expiry
     sweep(dtS) {
       const t = now();
+      // R-2: attribute the seconds already accumulated to the day they were earned in, then count this tick.
+      rollPlayDay(vnDay(t));
       for (const s of active) { s.playAcc += dtS; s.playSeconds += dtS; }
       for (const s of [...byAccount.values()]) {
         if (s.state === 'limbo' && t >= s.limboUntil) mgr.end(s, 'limbo_expired');
@@ -240,10 +288,15 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
       }
     },
     _row(s, final) {
+      // R-2: if 00:00 VN has passed since the last sweep (a kick/quit can land between the midnight flush and the
+      // next tick), move the whole pre-midnight seconds first so they are stamped with the day they were earned in.
+      rollPlayDay(vnDay(now()));
       const e = s.entity;
       const play = Math.floor(s.playAcc);
       s.playAcc -= play;
-      const row = { accountId: s.accountId, play };
+      // The row is stamped with the Vietnam day at the moment it is built; persist.flushRows writes it to THAT
+      // day's playtime_daily row even if the write itself lands after midnight.
+      const row = { accountId: s.accountId, play, day: vnDay(now()) };
       if ((s.dirty || final) && s.ready) {
         row.x = e.x; row.z = e.z; row.y = e.y; row.yaw = e.yaw; row.cell = e.cell >= 0 ? e.cell : null;
       }
@@ -253,6 +306,9 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     // write dirty characters + play time. only: list of sessions (disconnect) or undefined = all dirty
     flush(only) {
       if (mgr.stopped) return flushing;     // shutdown: the final flush already ran, the DB is closing
+      // R-2: a flush can run between 00:00 and the next sweep; roll the day here too so the last pre-midnight chunk
+      // is queued for yesterday before _row() takes today's stamp.
+      rollPlayDay(vnDay(now()));
       const rows = ended.splice(0);
       const list = only || byAccount.values();
       for (const s of list) {

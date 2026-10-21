@@ -709,7 +709,168 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 
 Kế hoạch cho chủ dự án: `docs/multiplayer/KE_HOACH.md`. Kỹ thuật như đã xây: `docs/multiplayer/SERVER.md`. Sổ tay vận hành cho
 chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/multiplayer/MP1_SPEC.md`.
-**LỆCH QUYẾT ĐỊNH 21/10/2026:** chủ dự án đã duyệt chat **mở dần theo mức tin cậy**, nhãn 12+, 60 phút/ngày cho dưới 18 tuổi, tắt mua bán giữa người chơi (`docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0). Máy chủ hiện tại VẪN cho mọi người gõ tự do trong 40 m và chưa có nhóm tuổi; sửa ở Đợt 0–1 của lộ trình §4.1 trước khi mời thêm người.
+**ĐÃ KHỚP (Đợt 0, nhánh `dot0`, CHƯA triển khai lên máy chủ thật):** chủ dự án đã duyệt chat **mở dần theo mức tin cậy**
+(`docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0); Đợt 0 đã làm phần tối thiểu khớp quyết định: nhóm tuổi tự khai + chặn dưới 12,
+60 phút/ngày cho dưới 18, cổng chat tạm thời (chữ tự do chỉ 16+ đủ 24 giờ + 60 phút chơi + 7 ngày không chế tài; còn lại 44 câu soạn sẵn),
+mua bán giữa người chơi tắt (`TRADE_P2P=false`), nhật ký chat 14 ngày, leo thang báo cáo đêm đầu. Thứ tự triển khai:
+trang client (Pages) trước, máy chủ sau. Còn mở cho Đợt 1 (spec §5): thang tin cậy đầy đủ, bánh xe câu, hoạt ảnh cử chỉ,
+kết bạn trà đá + DM, link chia sẻ an toàn, điều khiển chạm thế hệ 2, gõ Telex/VNI; trước khi mở rộng: mã phụ huynh, OTP, luật sư.
+**Đợt 0 (spec 21/10/2026): `docs/multiplayer/DOT0_SPEC.md`** — **15 gói việc** (nhóm tuổi, 60 phút/ngày, cổng chat câu soạn sẵn, lọc địa chỉ/trường,
+leo thang báo cáo đêm đầu, hạn xoá nhật ký 14 ngày, vỏ app; D0-15 thêm 21/10: nút "Yêu cầu xoá tài khoản" trong game → hàng chờ ở trang quản trị → xoá/ẩn danh). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`, mốc dot3:
+42/48 trượt đúng lý do). Đo trên dot3: bộ lọc hiện LỌT 100 % câu địa chỉ nhà ("nhà mình ở số 12 Lạch Tray") và tên trường ("mình học trường THCS …"),
+cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
+- **D0-1 bộ lọc thông tin cá nhân (21/10/2026, `js/shared/textfilter.js` + `server/test/safety_filter_personal.test.js`):** thêm mã `address`, `school`
+  (action `block` + flag → gộp vào báo cáo lọc 10 phút sẵn có) và lý do biệt danh `personal`; bộ dò viết bằng mã trên văn bản đã gập (bỏ dấu/đ→d, teencode),
+  không thêm dòng vào `server/data/filter/*.txt`. Địa chỉ: `nhà số|số nhà N`, `ngõ|ngách|hẻm|kiệt (+ số) N`, `N/M` + tên/đường, ngữ cảnh `ở|tại|nhà|địa chỉ|đ/c`
+  ≤ 3 từ trước số nhà + bằng chứng sau (từ chỉ đường / tên viết hoa / ≥ 2 từ không phải thời gian–đại từ), `phòng N + tòa|tầng|chung cư|nhà`. Trường: bậc học
+  (`THCS|THPT|PTTH|PTCS|tiểu học|mầm non|cấp 1–3|c1–c3`) + tên, `học (ở|tại)? trường|trg` + tên, `trường` thường giữa câu + tên viết hoa (bỏ qua quảng/thị/môi/chiến
+  trường, trường hợp/kỳ/thọ, Trường Sa). MXH: thêm `ins`, câu hỏi `có zalo không|ko|k|hông|hok|chưa`, cặp tách có dấu `za lô`/`phây búc`/`tóp tóp`, respelling
+  `dzalo|zaloo|zalô|fesbuk`. Đo: corpus 748 câu ok (746 qua; 2 dương tính giả `vl`/`cl` có từ trước), 586 câu xấu (575 bắt, recall 98,12 %), p99 vẫn < 1 ms.
+  Bẫy: `phải` và `phây` cùng khóa `fai` → luật respelling chỉ áp cho khóa ≥ 4 chữ và token không dấu thanh; cặp có dấu chỉ khớp đúng chính tả chuẩn (nên "phải bực" không bị bắt).
+  Bẫy 2 (Opus duyệt): tên trường gõ không dấu đụng từ dừng ("thcs chu van an", "tieu hoc dang giang") → tên = từ không phải hư từ/đại từ (dạng bỏ dấu) và không phải từ thường gõ CÓ dấu ("đang", "gần", "rồi"…).
+- **D0-2 (mã dùng chung, 21/10/2026):** `js/shared/protocol.js` thêm mã EVENT/CHAT_CODE/KICK_REASON/API_ERR của Đợt 0 (`PROTO_VERSION` giữ 1);
+  `js/shared/safety.js` có nhóm tuổi + `chatModeFor` (chính sách cổng chat: xét đúng thứ tự §2.2, đầu vào lạ thì đóng — chỉ `freeTextEnabled === true` mới mở);
+  `js/shared/quickchat.js` 44 câu soạn sẵn vi/en (không import textfilter). Test: `server/test/shared_safety.test.js` (15 test).
+- **D0-3 (nhóm tuổi phía máy chủ, 21/10/2026):** migration `040_dot0_safety.sql` thêm `accounts.age_band` (CHECK đúng 5 nhóm, NULL = tài khoản cũ chưa khai)
+  + `age_set_at`, cờ báo cáo `reporter_trusted`/`escalated` + index; KHÔNG lưu ngày/năm sinh (`birth_year` vẫn NULL, không ghi). Chỉ lưu NHÓM TUỔI.
+  `POST /v1/auth/guest` bắt buộc `ageBand` (thiếu → 400 `age_band_required`, sai → 400 `bad_age_band`), `u12` → 403 `age_blocked` TRƯỚC hạn mức
+  thiết bị/kiểm biệt danh/mã mời/giao dịch (không tạo gì, không tiêu mã mời). `POST /v1/account/age` cho khai lần đầu rồi chỉ được GIỮ hoặc HẠ
+  nhóm bằng MỘT câu UPDATE nguyên tử (`age_band IS NULL OR array_position(AGE_BANDS, mới) <= array_position(AGE_BANDS, cũ)`), nâng → 403
+  `age_change_denied`, đặt `u12` thì VẪN lưu rồi trả 403; hạn mức 5 giờ/tài khoản. `/v1/join` đọc `age_band` từ CSDL (không từ JWT — token không
+  mang tuổi) và chặn `u12` bằng 403 `age_blocked`; NULL được vào nhưng bị các WP sau coi là dưới 16/18. Hạ nhóm áp ngay cho phiên đang chạy,
+  khai lần đầu từ NULL thì không đụng phiên, `u12` thì kết thúc phiên bằng mã cũ (`SYSTEM KICK(ADMIN)` + close 4009). `loadPlayer` trả thêm
+  `account.age_band` + `account.created_at`.
+- **D0-10 (font + safe-area, 21/10/2026):** Be Vietnam Pro tự host trong `assets/fonts/` — 9 woff2 (400/600/700 × vietnamese/latin-ext/latin)
+  + `OFL.txt`, `@font-face` trong `css/style.css` có `unicode-range` đúng bộ và `font-display: swap`; KHÔNG gọi fonts.googleapis.com (không gửi IP
+  trẻ em cho bên thứ ba, font cùng gốc với trang). `index.html` thêm `viewport-fit=cover`; các lớp UI dùng `env(safe-area-inset-*)` với
+  `max(giá trị cũ, …)` (HUD, joystick/nút, chat, màn tiêu đề, gợi ý xoay, hộp phủ) — env = 0 trên máy tính nên bố cục không đổi.
+  `sw.js` chỉ cache GLB/HDR/BIN (không có danh sách app-shell) nên không thêm font vào precache. Atlas bảng tên canvas giữ nguyên.
+- **D0-11 (biểu tượng PNG tự vẽ, 21/10/2026):** `tools/gen_icons.mjs` dựng hoa phượng bằng đa giác tự viết (5 cánh thìa mép gợn:
+  4 cánh cam-đỏ viền sẫm, đầu cánh bo tròn, cánh trên vàng có vệt đỏ dọc cánh, 10 nhị cong + bao phấn sẫm, nền `#c62828`), rasterize thuần JS (`node:zlib`,
+  siêu mẫu 4×4, PNG RGBA lọc 0) — không emoji/font/Chrome. `node tools/gen_icons.mjs` ghi `assets/icons/` 5 PNG (192, 512, maskable 512,
+  apple-touch-icon 180, favicon 32) + `icon.svg`, cùng đầu vào → cùng byte; bản maskable thu 0,92 để hình gọn trong vòng an toàn 80 %.
+  `manifest.json` bỏ data-URI emoji → 3 mục PNG (192 any, 512 any, 512 maskable) + SVG tự vẽ; `index.html` favicon 32 PNG + apple-touch-icon.
+  Test `tests/net/icons.test.mjs` (9 test: CRC/IHDR, pixel nền/cánh/tâm, vòng an toàn, khử răng cưa, tất định, chạy script).
+- **D0-4 (đồng hồ giờ chơi, 21/10/2026):** dịch vụ `game/playtime.js` (`usedTodayS`/`blocked`/`purge`) đếm giây chơi theo TÀI KHOẢN + ngày VN
+  bằng đồng hồ máy chủ, bộ đếm giữ trong RAM và chỉ đọc `playtime_daily` MỘT lần khi gặp tài khoản trong ngày (thoát vào lại / đổi máy không
+  reset; máy chủ khởi động lại mất ≤ 30 s chưa ghi — chấp nhận). Chỉ phiên `active` mới đếm; mọi người nhận `EVENT PLAYTIME [REMINDER]`
+  mỗi `PLAYTIME_REMINDER_S`, dưới 18 (kể cả NULL) thêm `[WARN]` rồi `[OVER]` + `SYSTEM KICK(PLAYTIME=8)` + close 4009 sau `PLAYTIME_KICK_GRACE_MS`
+  (không limbo, không RESUME được, vị trí đã lưu); `/v1/join` trả 403 `playtime_over {retryAfterS, resetAt}` tới 0 giờ VN; qua 0 giờ VN bộ đếm
+  về 0, cờ WARN/REMINDER reset và `sessions.flush()` chạy một lần. `PLAYTIME_ENFORCE=false` vẫn đếm + nhắc nhưng không WARN/OVER/đá/chặn.
+  **Hạn chế đã biết:** tuổi tự khai, tạo tài khoản thứ hai (cần mã mời mới) là lách được — thiện chí, chưa phải tuân thủ.
+- **D0-5 (cổng chat tạm thời, 21/10/2026):** `game/gateway.js` tính `s.chatMode` lúc admit từ CSDL (`age_band`, `accounts.created_at`,
+  `play_seconds`, `max(starts_at)` của mute/shadow/ban CHƯA thu hồi) bằng `chatModeFor()` (`js/shared/safety.js`), gửi
+  `EVENT CHAT_MODE [mode, reason, waitMin]` một lần sau READY/RESUMED rồi mỗi khi đổi (mỗi tin chat + quét 10 s/lần; mute qua bus
+  `sanction`, hạ nhóm qua bus `account:age_band`); phiên mới mặc định `chatMode='preset'` (đóng khi chưa biết). `chat/index.js` chặn
+  chữ tự do của phiên preset bằng `presetId(text)` → `CHAT_REJECTED [9, 0]` TRƯỚC cổng tốc độ (mute vẫn thắng; câu tự hại vẫn qua
+  `rejectSupport` → SUPPORT_LINE + báo cáo), và mã 10 `PERSONAL_INFO` khi MỌI lý do chặn là phone/handle/url/address/school (còn lại 5).
+  Bốn khoá `CHAT_FREE_TEXT`, `CHAT_FREE_MIN_PLAY_S`, `CHAT_FREE_MIN_ACCOUNT_AGE_H` (đọc giờ, lưu giây), `CHAT_FREE_CLEAN_DAYS` trong
+  `config.safety`; `bootCore` đặt hai ngưỡng chờ về 0 cho test chat cũ, `bootTestServer` giữ mặc định thật. Test `server/test/chat_gate.test.js`.
+  Đợt 1 thay bằng thang tin cậy; DM chưa có. Lỗi CSDL khi đọc chế tài lúc HELLO → BACKOFF + đóng 1001 (như `loadPlayer`), không bao giờ
+  vào phiên với trạng thái chế tài chưa biết. Theo spec §0.1, khoá chat ẩn (shadow) CŨNG tính là chế tài → người bị khoá ẩn nhận
+  `CHAT_MODE [PRESET, SANCTION]` (biết mình bị hạn chế, nhưng vẫn không biết tin của mình không ai thấy) — cân nhắc lại ở thang Đợt 1.
+- **D0-6 (leo thang báo cáo + hạn xoá nhật ký, 21/10/2026):** `chat.report` ghi `counts = evidence` (bỏ điều kiện người báo cáo
+  tin cậy) + cột `reporter_trusted`; đủ 3 người báo cáo khác nhau (tài khoản VÀ IP công cộng) trong 10 phút → có ≥ 1 người tin cậy
+  thì `autoSanction` theo thang cũ (không bao giờ shadow), KHÔNG ai tin cậy thì LUÔN bậc 1 (`mute` 10 phút) + đúng một alert
+  `automute`; mọi báo cáo được tính của đích đặt `escalated` TRƯỚC khi phát `sanction` để hàng chờ quản trị thấy ngay
+  (`ORDER BY (status='open' AND escalated) DESC` đứng đầu). Chống đua: các lần kiểm ngưỡng của CÙNG một đích chạy NỐI TIẾP (chuỗi promise
+  theo đích trong `createChat`) — hai báo cáo đồng thời chỉ ra MỘT lệnh khoá, và báo cáo quyết định tới khi lần kiểm trước đang chạy
+  KHÔNG bị bỏ qua (bỏ qua kiểu "đang bận thì thôi" làm mất lệnh khoá khi lần kiểm trước đã đếm xong trước khi dòng báo cáo mới có); lỗi trong phần leo thang chỉ ghi warn, báo cáo của người chơi vẫn trả OK. `POLICY.RETENTION_DAYS = 14`,
+  thêm `RESOLVED_CONTEXT_DAYS = 30` / `CONTEXT_MAX_DAYS = 90` / `ACTIONED_KEEP_DAYS = 365`: `purge()` xoá `chat_log` > 14 ngày,
+  ngữ cảnh báo cáo đã xử lý > 30 ngày, ngữ cảnh MỌI báo cáo (kể cả `open`) > 90 ngày, `dismissed` > 90 ngày, `actioned` > 365 ngày;
+  `sanctions` giữ nguyên (FK `report_id` ON DELETE SET NULL). Test `server/test/report_escalation.test.js` (10 test).
+- **D0-8 (client khai tuổi + giờ chơi, 21/10/2026):** `js/net/session.js` thêm `guest(nick, invite, ageBand)` (chỉ gửi ĐÚNG nhóm
+  tuổi trong body, không ngày/năm sinh) và `setAgeBand(band)` → `POST /v1/account/age {accessToken, ageBand}` rồi lưu account mới vào
+  kho (401 → làm mới access một lần rồi thử lại). `js/net/net.js`: hộp `#mpAge` 5 nút nhỏ → lớn, KHÔNG chọn sẵn (+ nút "Quay lại", không ép chọn); "Dưới 12" không gọi
+  guest, ghi `hp3d.ageGate {blockedAt}` 24 giờ (màn tiêu đề chỉ còn lời chặn + "Chơi một mình"); tài khoản cũ `ageBand == null` làm mới
+  token trước (refresh mang nhóm về) rồi hỏi một lần + `setAgeBand` (u12 vẫn gửi — máy chủ lưu rồi trả 403). `EVENT PLAYTIME`: REMINDER →
+  toast 6 s + dòng chat, WARN → banner 8 s, OVER → hộp phủ `ptOver` (nút "Đã hiểu") + `hp3d.playtimeOver = now + resetMin·60000`, khoá
+  "Chơi một mình" tới mốc; `/v1/join` 403 `playtime_over`/`age_blocked` → `noRejoin`, hiện lời, KHÔNG tự thử lại. QA `net.qa.showAgeBox()`
+  / `net.qa.playtimeEvent(kind, usedMin, limitMin, resetMin)` chỉ trên localhost/`?qa=1`. Test `tests/net/session_age.test.mjs` (8) +
+  `tests/net/age_playtime_ui.test.mjs` (15); 5 test net cũ chỉ thêm `ageBand: '18+'` vào tài khoản giả (hình dạng mới, không nới kỳ vọng).
+- **D0-9 (bảng 44 câu soạn sẵn, 21/10/2026):** `js/ui/chat.js` dựng `#chatPhrases` TRONG `#chatBox` (ngay trên ô nhập) — 7 nhóm
+  `PHRASE_GROUPS` ([1,8] … [39,44]), 44 nút cao ≥ 44 px, lưới tự xuống cột, cuộn DỌC; chạm một câu = `onSend(vi)` đúng đường chữ gõ
+  (máy tính gửi xong đóng chat, điện thoại giữ mở). Chế độ do MÁY CHỦ quyết: `EVENT CHAT_MODE` → `chat.setMode('free'|'preset', reason,
+  waitMin)`, mặc định PRESET tới khi nhận event (ẩn `#chatInput`/`#chatSendBtn`, mở chat là mở thẳng bảng câu + dòng `#chatModeNote`
+  `chatMode_<reason>`), `resetBlocks()` đưa về PRESET; `CHAT_REJECTED[PRESET_ONLY=9]` → `forcePreset()` (giữ lời giải thích cuối).
+  Câu soạn sẵn nhận được hiện bản `en` khi giao diện tiếng Anh; chữ gốc giữ ở `dataset.text` để `relabel()` đổi tại chỗ (báo cáo vẫn
+  dùng `msgRef`). Hàm thuần `PHRASE_GROUPS`/`displayText`/`modeNoteKey`; QA `net.qa.chatMode/openPhrases/chatModeState` chỉ localhost,
+  `?qa=1`. Test `tests/net/quickpanel.test.mjs` (7 test).
+- **D0-12 (vòng lặp tải lại iOS + chính sách dữ liệu, 21/10/2026):** `js/reloadloop.js` (thuần) giữ các mốc khởi động trong
+  `(now − 180 s, now]` (`RELOAD_LOOP.MAX=3`, `STABLE_MS=120 s`, khoá `hp3d.boots`), không sửa mảng vào; `js/bootguard.js` thay
+  `js/main.js` trong `index.html` — đọc/ghi `sessionStorage` (try/catch), đủ 3 lần trong 3 phút thì KHÔNG nạp main.js mà hiện hộp
+  "Trang bị tải lại nhiều lần…" với nút Thử lại (xoá khoá) / Dùng chất lượng Nhẹ (`localStorage hp3d.quality='lite'` + `history.replaceState`
+  khi URL có `?quality=`, vì URL thắng localStorage trong `js/device.js`); hẹn xoá khoá sau `STABLE_MS` tính từ lúc BẮT ĐẦU import
+  (main.js có top-level await 17–35 s). `privacy.html` tự chứa (CSS nội tuyến, không dịch vụ ngoài), nêu đúng dữ liệu máy chủ lưu/không lưu,
+  thời hạn §0.1 và nút "Yêu cầu xoá tài khoản" (nối ở D0-15); link ở màn tiêu đề qua `data-i18n="privacyLink"`. Test `tests/net/reloadloop.test.mjs` (11 test).
+- **D0-7 (công tắc mua bán + luật toạ độ, 21/10/2026):** `config.safety.tradeP2P` đọc khoá `TRADE_P2P` bằng `g.bool` (mặc định
+  `false`; Điều 57 Nghị định 147 — chỉ bật lại khi luật sư cho phép). `game/gateway.js` thêm `case ACTION.GIVE` (13) →
+  `ACTION_RESULT.DENIED` (4) khi tắt, `UNSUPPORTED` (1) khi bật (chưa cài đặt); mọi ACTION khác giữ nguyên câu trả lời cũ.
+  Chưa có chia sẻ vị trí/link `#at=`; luật Đợt 1 ghi ở `GAMEDESIGN.md` §4.7: MÁY CHỦ tạo link, `canShareExactLocation(band)` false
+  → chỉ link tới khu công cộng gần nhất trong `js/shared/spawns.js`, không bao giờ kèm toạ độ. Test `server/test/trade_switch.test.js` (4 test).
+- **D0-13 (trang quản trị, 21/10/2026):** `GET /admin/api/players` và `/players/:id` thêm `ageBand` (NULL = "chưa khai") + `todayMin`
+  = `floor(playtime.usedTodayS/60)` (thiếu dịch vụ hoặc lỗi CSDL → `null`, danh sách vẫn tải); `POST /admin/api/players/:id/age {ageBand}`
+  cho chủ dự án đặt MỌI nhóm kể cả NÂNG — MỘT câu `UPDATE … FROM (SELECT id, age_band …) prev` + `admin_audit` `age_set {from,to}`; phiên
+  đang chạy nhận `live.ageBand` + bus `account:age_band`, còn 'u12' thì `sessions.kick(id, KICK_REASON.ADMIN)` (SYS KICK(1) + 4009).
+  Công tắc "Gõ chữ tự do" nằm trong `server/src/admin/index.js`: `app.provide('safetySwitch', { chatFreeText })` đọc `chatFreeOverride
+  ?? config.safety.chatFreeText` (dùng `??`, không phải `||`, để override `false` không bị nuốt; mất khi khởi động lại, trang ghi rõ),
+  `GET/POST /admin/api/safety`, mỗi lần đổi ghi `admin_audit` `chat_free_text {from,to}` rồi bus `safety:switch`; `game/gateway.js` đọc
+  service trong `refreshChatMode` (thiếu service / ném lỗi → `false` = đóng, fail-closed) và nghe `safety:switch` để mọi phiên đang chạy
+  nhận EVENT CHAT_MODE NGAY (không đợi vòng quét 10 s). Trang: cột nhóm tuổi + "Hôm nay N phút", ô đặt nhóm (confirm, nói rõ được NÂNG
+  và có ghi nhật ký), pill "⚠ tự khoá" đứng đầu dòng meta của báo cáo `escalated` (giữ nguyên thứ tự máy chủ), thẻ công tắc ở tab
+  Thông báo. Test `server/test/admin_dot0.test.js` (5 test).
+- **D0-15S (xoá tài khoản — máy chủ + trang quản trị, 21/10/2026):** migration `041_account_delete.sql` (`accounts.deleted_at` + `deletion_requests`
+  KHÔNG có cột chữ tự do; `deletion_requests_pending_idx` một phần = ≤ 1 yêu cầu chờ/tài khoản). `POST /v1/account/delete-request {accessToken}` → 200
+  `{request:{id,status,requestedAt}, already}` bằng `INSERT … ON CONFLICT DO NOTHING` rồi đọc lại dòng chờ (2 tab đua vẫn một dòng), 401 khi token sai /
+  không còn tài khoản / đã xoá, 429 `LIMITS.deleteRequestAccount` 5/giờ kiểm SAU xác thực TRƯỚC ghi CSDL; trường body khác bị bỏ qua, lần đầu báo Telegram
+  không kèm biệt danh. `eraseAccount` (`server/src/admin/erase.js`): `sessions.kick(KICK_REASON.ACCOUNT_DELETED=9)` (SYS KICK + close 4009, không limbo) →
+  `chat.eraseAccount` bỏ dòng của tài khoản khỏi `ring`/`byRef`/`pending` trong RAM → `await sessions.flush(); await chat.flush()` (lần ghi đang bay lên trước)
+  → MỘT `db.tx` xoá social_blocks/chat_log/playtime_daily/refresh_tokens/identities/characters, ẩn danh báo cáo do tài khoản GỬI, GIỮ báo cáo VỀ tài khoản +
+  sanctions + admin_audit, đặt bia mộ `status='deleted'` (recovery_hash/age_band/birth_year… NULL, play_seconds 0) và đóng yêu cầu.
+  KHÔNG bao giờ `DELETE FROM accounts` (CASCADE sẽ xoá bằng chứng của người khác). `flushRows` lọc `status <> 'deleted'` trong chính câu SQL nên dòng retry
+  không làm giờ chơi quay lại; `/v1/join` + `/v1/account/age` trả 401 cho tài khoản đã xoá (banned vẫn 403). Trang quản trị: thẻ "Xoá tài khoản" (badge đếm
+  yêu cầu chờ, quá 48 giờ tô đỏ, confirm nêu rõ giữ/xoá/không hoàn tác). **Hạn chế đã biết:** tài khoản bị CẤM vĩnh viễn không lấy được access token mới nên
+  không tự gửi yêu cầu được (chưa có đường nào khác — chủ dự án quyết định 21/10 không có liên hệ công khai; xem lại khi có đăng nhập Google/OTP).
+  Test `server/test/account_delete.test.js` (8 test). Opus thêm chặn `gone` trong dịch vụ chat (lấy từ ứng viên c1): một tin đang xử lý dở lúc xoá không
+  được ghi lại vào `ring`/`pending` sau `eraseAccount`.
+- **D0-15C (yêu cầu xoá tài khoản — client + privacy.html, 22/10/2026):** `session.requestDeletion()` → `POST /v1/account/delete-request`
+  body ĐÚNG `{accessToken}` (401 → bỏ access, làm mới MỘT lần rồi thử lại; không lưu/forget gì — yêu cầu không phải đăng xuất), trả
+  `{ok, already, request}` hoặc lỗi chuẩn của `post()`; hai hàm THUẦN xuất ra để test chạy thẳng: `deletionErrorKey(r)` (network/timeout →
+  `delErr_network`, rate_limited/429 → `delErr_rate_limited`, 401/unauthorized/no_account/refresh_reused → `delErr_unauthorized`, còn lại
+  `delErr`) và `formatRequestedAt(iso)` = `HH:MM DD/MM/YYYY` theo giờ MÁY (chỉ hiển thị; máy chủ vẫn là nguồn chuẩn). `net.js`: nút
+  `#mpDelete` NGOÀI `#mpPanel` (cha mẹ bấm được khi hộp chặn tuổi ẩn panel; hiện theo `session.hasAccount && !declined`), hộp `#mpDel`
+  (một hộp tại một thời điểm, focus mặc định ở nút HUỶ, gửi xong CÙNG nút thành "Đã hiểu" — cờ `done`, không xếp thêm listener),
+  `SYS KICK(9)` → `session.forget()` + hộp `#mpGone` (đóng → `labelTitle()` về ô tạo tài khoản mới). `js/ui/chat.js` nhận tham số
+  `onDeleteRequest` → nút chân bảng 👥 (chỉ gắn khi có hàm). `privacy.html` mục 8 viết lại đúng luồng (không email/điện thoại/mailto).
+  Test `tests/net/delete_request.test.mjs` (8 test, fetch giả).
+- **Đợt 0 — vòng sửa 1 sau phản biện (22/10/2026, 25 phát hiện, 4 commit trên `dot0`):** bộ lọc — chữ Latin giả (chữ hoa nhỏ
+  U+1D00–1D2B, chữ IPA, Latin Extended-B) gập về chữ Latin + `mixed_script`, MỌI chữ số `\p{Nd}` gập về ASCII (cả số điện thoại),
+  biệt danh chỉ nhận bảng chữ tiếng Việt; từ "dừng" so theo DẤU (`stopHit`: "Hồng/Tô/Đà" là tên, "hông/tớ/đã" là hạt; chữ hoa chỉ là
+  hạt khi trong `CAP_STOP`); địa chỉ: ngữ cảnh/"số" trong 3 từ trước số nhà, "… số 12" cuối câu, "ngõ45", số bằng chữ, leet; danh từ
+  phủ quyết trước số (bus/quán/đội/ngã/map/màn…) và từ hộ gia đình sau số ("nhà 2 vợ chồng"); khoá nền tảng < 4 chữ cái chỉ tính khi
+  đúng cách viết ("phải" ≠ "phây"). Máy chủ — xoá tài khoản ẩn danh dòng chat của người đó trong ngữ cảnh báo cáo (trừ báo cáo VỀ
+  người đó), xoá báo cáo bộ lọc về người đó, chặn báo cáo đang bay, kick lần hai; gateway đọc lại tài khoản sau lần `await` cuối;
+  dòng giờ chơi mang NGÀY KIẾM ĐƯỢC (qua 0 giờ VN không tính nhầm sang ngày mới); `CHAT_LOG_DAYS` kẹp ≤ 14; `reporter_ip` xoá sau
+  30 ngày, báo cáo mở xoá sau 365 ngày; trang quản trị trả 409 khi đặt nhóm tuổi cho bia mộ. Client — chỉ hỏi tuổi khi máy chủ gửi
+  trường `ageBand` (máy chủ cũ trả 404 → vẫn vào), hết 60 phút → hộp phủ + "Đã hiểu" tải lại trang, mốc `hp3d.navIntent` cho điều
+  hướng có chủ ý (không tính vào vòng lặp tải lại), nút chat ≥ 44 px, nút "Đổi nhóm tuổi" (chỉ hạ), mốc `hp3d.delRequested` → báo
+  "đã xoá" khi tài khoản bị xoá lúc ngoại tuyến. `privacy.html` sửa cho đúng (vị trí trong nhật ký chat, báo cáo tự động, IP 30 ngày,
+  dữ liệu trên máy, tài khoản bị cấm). Bài học: lệnh chấm chạy kiểm thử máy chủ trong bản sao ứng viên phải tạo junction
+  `server/node_modules` (`harness/acc15.mjs` có, `harness/acc.mjs` thì không → a4/a5 "trượt" giả lúc chấm).
+- **Đợt 0 — vòng sửa 2 (22/10/2026):** chữ Latin giả nay theo LUẬT CHUNG chứ không theo bảng: `fold()` đánh `conf` cho MỌI chữ
+  `\p{Script=Latin}` ngoài ASCII không phải chữ Việt (đ, hoặc NFD = a–z + chỉ dấu Việt) ⇒ chat luôn có `mixed_script`; token mang thêm
+  chuỗi `wild` (mỗi chữ `conf` = một '?') và `detectHandle` cho '?' khớp BẤT KỲ chữ nào của tên nền tảng cùng độ dài (`PLAT_WILD`, cần
+  ≥ 1 '?' và ≥ một nửa chữ thật; "line" vẫn cần ngữ cảnh) ⇒ "ⱬalo", "ᶎalo", "zaᶅo", "łalo" là `handle` dù bảng `CONFUSE` không có chữ đó;
+  tokenizer đọc chữ ngoài BMP theo code point. Test `server/test/safety_filter_round2.test.js` duyệt hết 1.176 chữ Latin U+0080–U+1FFFF.
+  Địa chỉ: phủ quyết từ hộ gia đình sau số nhà (`householdAfter`) chỉ tự đứng khi viết có dấu mà không phố nào bắt đầu (`HH_SURE`: vợ,
+  phòng, lầu…); "vo", "hàng", "bà", "anh"… cần từ thứ hai cũng là từ hộ/mô tả (`HH_NEXT`) ⇒ "ở 15 hàng kênh" lại bị chặn, "nhà 2 hàng
+  xóm" qua; danh xưng hoa + tên hoa sau số ("nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu") là địa chỉ; "bạc" (Tam Bạc) là tên. Còn mở: tên phố
+  viết thường bắt đầu bằng đại từ ("ở 7 anh dũng", "ở 15 chu văn an") — cả hai từ là từ dừng, lọt từ trước vòng 1.
+- **Đợt 0 — tổng kết (15 gói việc, 21–22/10/2026):** mã đã gộp, **CHƯA triển khai lên máy chủ thật** (thứ tự §0.4: trang client trước,
+  máy chủ sau). Tài liệu: giao thức + API + cấu hình + CSDL + hạn xoá + xoá tài khoản ở `docs/multiplayer/SERVER.md` §10; sổ tay chủ dự án ở
+  `docs/multiplayer/VAN_HANH.md` §18; đặc tả ở `docs/multiplayer/DOT0_SPEC.md`. Giới hạn đã biết nằm trong từng dòng D0-x ở trên (tuổi tự khai
+  và tài khoản thứ hai lách được; tài khoản bị cấm vĩnh viễn không gửi được yêu cầu xoá; công tắc chữ tự do mất khi khởi động lại; Đợt 1 thay
+  thang tin cậy). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`), Opus đọc cả hai diff ở các gói F4.
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
@@ -803,7 +964,8 @@ chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/m
   dù mọi lớp CACHED → TẠO LẠI container game = ngắt mọi người ~10 s; `mo-may-chu.ps1` nay KHÔNG `--build` khi game + portal
   đang chạy và /healthz ok ("giữ nguyên") — chạy lại để mở tunnel không còn khởi động lại máy chủ. (4) Tài khoản bot tạo qua
   127.0.0.1 (miễn giới hạn IP) rồi nối qua tunnel bằng refresh token — tạo qua tunnel thì `guestIp` 30/giờ/IP chặn. (5) Tối
-  đầu tiên mọi tài khoản < 1 ngày → báo cáo luôn "không tính tự khoá", chủ phải tự xem tab Báo cáo. (6) Điện thoại dọc: lớp
+  đầu tiên mọi tài khoản < 1 ngày → báo cáo luôn "không tính tự khoá", chủ phải tự xem tab Báo cáo. **(Đợt 0 đổi: từ D0-6,
+  người báo cáo mới CÓ bằng chứng vẫn được tính → đêm đầu vẫn có thể tự khoá 10 phút; xem D0-6 ở trên.)** (6) Điện thoại dọc: lớp
   `#rotateHint` phủ TRÊN hộp "Máy chủ lạ" (phải bấm "Vẫn chơi màn hình dọc" hoặc xoay ngang trước). Kịch bản:
   `C:/Users/Admin/hp-world-work/mp2b/tun/playtest.mjs` (`--mobile` chỉ phần điện thoại); khoá GPU lấy TRƯỚC khi bật tunnel
   (chờ khoá sau khi bật thì đồng hồ 15 phút của tunnel chạy không), watchdog `docker rm -f` mỗi tunnel sau 15 phút.
@@ -1060,6 +1222,31 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   (SwiftShader, ồn) 67 → 79 ms (neo theo gỗ gần nhất cho MỌI thẻ). Cổng: diag full RTX + lite 890M 0 lỗi JS, mobile, tour 27 ảnh,
   WebGL1 (0 lỗi, gốc vôi/vỏ đúng ô), waterbfs, check_assets, check_herokit 688/688, evlife_check.
 
+- **2026-10-22 (GỘP Đợt 0 → dot3 mới, nhánh `dot0merge`; Opus integrator):** `dot0` (3c84f0e, cắt từ dot3 cũ 0603ebb) gộp
+  `--no-ff` lên dot3 1b821a8 (đợt hình ảnh 6, Cloudflare Workers, BV Việt Tiệp, dải vườn hoa, cảnh báo GPU phần mềm, WP7-E).
+  Chỉ 5 tệp hai bên cùng sửa; xung đột thật DUY NHẤT `docs/multiplayer/VAN_HANH.md`: hai bên cùng thêm "§17" → giữ §17 Cloudflare
+  của dot3 (đã triển khai, nhiều chỗ trỏ tới), mục An toàn trẻ em của Đợt 0 thành **§18 (18.1…18.9)**; sửa mọi tham chiếu của
+  Đợt 0 (đầu sổ, chat, hạn giữ dữ liệu, 18.4/18.7 nội bộ, `SERVER.md` "VAN_HANH §18.7", KNOWLEDGE §8c/§10 dòng Đợt 0). Tự gộp
+  sạch: `css/style.css` (token/phông/safe-area Đợt 0 + `.gpu-warn` dot3), `js/i18n.js` (khoá cả hai: `gpuSoftWarn` + 27+ khoá
+  tuổi/giờ chơi/câu soạn sẵn/xoá tài khoản), `docs/ai/SO_TAY_CHUNG.md`; KNOWLEDGE: 2 dòng §10 Đợt 0 (22/10) chuyển lên đúng thứ
+  tự ngày. **Cổng Cloudflare** (`tools/build_pages.mjs`) bắt 3 tham chiếu thiếu (`privacy.html`, `assets/icons/icon-32.png`,
+  `apple-touch-icon.png`) → `tools/pages_manifest.json` include thêm `privacy.html`, `assets/fonts/*.woff2` + `OFL.txt` (OFL
+  buộc kèm phông), `assets/icons/icon.svg` và 5 PNG ghi ĐÍCH DANH (cổng ảnh raster `exceptExactIncludes` giữ nguyên, không
+  glob PNG). `tests/pages` từng khẳng định "không PNG nào" → thay bằng điều kiện CHẶT HƠN theo đối tượng: không jpg/webp/gif/…;
+  PNG chỉ được là `assets/icons/*.png` ghi đích danh trong manifest VÀ trùng TỪNG BYTE bản `tools/gen_icons.mjs` vẽ lại lúc test
+  (bộ sinh tất định). Cổng chữ biển (sign-literal) KHÔNG vấp chuỗi Việt nào của Đợt 0 → signTextAllowed không đổi. BẪY cache:
+  `_headers` đặt `/assets/*` bất biến 1 năm ⇒ phông/biểu tượng Đợt 0 cũng vậy — đổi hình/phông thì ĐỔI TÊN TỆP. BẪY QA: hai
+  Chrome (tour dgpu + mobile igpu) cùng nạp từ `python -m http.server` → backlog 5 tràn → ERR_CONNECTION_REFUSED/TIMEOUT
+  `__hp` (bootguard báo "không nạp được main.js") — dùng ThreadingHTTPServer `request_queue_size=256`. Kiểm: server `npm test`
+  343/345 + 1 bỏ qua (chỉ SO-9 sua-docker.ps1 đã biết), chấp nhận ẩn Đợt 0 52/52 (DOT0_WT = merge_wt), `tests/ai` 74/74,
+  `tests/pages` 24/24, `tests/net`+`tests/ds` 212/212, `node --check` mọi js/, waterbfs, check_assets (8b8e42c khớp), check_herokit
+  685/685; dưới gpulock: diag full RTX 4060 + lite 890M 0 lỗi JS, mobile 0 lỗi, tour 27 ảnh 0 lỗi, mp2_nonet ok (0 ws, 0 hỏng);
+  ảnh màn tiêu đề/hộp tuổi/bảng câu soạn sẵn 1280×720 + 390×844 (GPU) và màn tiêu đề SwiftShader (hiện cảnh báo CPU cạnh
+  giao diện Đợt 0); `node tools/build_pages.mjs` dựng sạch. CHƯA push/deploy (trưởng nhóm deploy). GHI CHÚ bố cục: màn tiêu đề
+  Đợt 0 cao hơn (liên kết chính sách, nút xoá tài khoản) nhưng nay CUỘN ĐƯỢC (`overflow-y: auto`; dot3 cũ `visible` → nội dung
+  thừa bị cắt hẳn). Cảnh báo CPU nằm cuối màn: chơi một mình 1280×720 đỉnh cảnh báo ở y≈633 (thấy dòng ⚠ đầu, phần sau phải
+  cuộn; dot3 trước gộp 603–716 vừa khít); có bảng nhiều người (`?server=`) thì nằm dưới mép (y≈727) — cân nhắc đưa cảnh báo
+  lên gần nút bắt đầu nếu muốn chắc người chơi thấy.
 - **2026-10-21 (WP7-E — bộ đo ghép cặp A/B cho đợt 7, F4 DeepSeek):** thêm `tools/ai/ds_pano_ab.mjs`, `tools/ai/pano_ab_prompt.md`
   (v3-ab), `tools/qa/make_triptych.py`, `tools/qa/ab_select.mjs`, `tools/qa/fb_probe.py`, `tests/ai/ds_pano_ab.test.mjs`,
   `docs/wave7/WP7-E.md` (§8b mục "Giám khảo GHÉP CẶP"). Cách làm F4: Opus viết spec + 21 kiểm thử chấp nhận MÙ (ngoài repo), 2 ứng
@@ -1073,6 +1260,18 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   **ĐÃ SỬA cùng ngày:** `tools/ai/ds_cc.mjs` gửi đề qua STDIN (`claude -p` không kèm đối số đọc stdin), không còn giới hạn dòng
   lệnh — thử đề 36 nghìn ký tự: chạy đúng (1 lượt, 3,5 s); khi thất bại, dòng JSON in thêm `code` + `stderrTail`. tests/ai 59/59.
 
+- **2026-10-22 (Đợt 0 — vòng sửa 1 sau phản biện, 25 phát hiện):** 4 gói `ds_bestof` song song chia theo tệp (bộ lọc F4 k=2 chọn
+  bản có ghi chú; xoá tài khoản/hạn giữ báo cáo; đua lúc vào game + giờ chơi qua 0 giờ VN; client) + `privacy.html`/tài liệu do Opus viết.
+  Chi tiết §8c "Đợt 0 — vòng sửa 1". Chấp nhận mù 52/52, suite máy chủ 334 test 0 trượt mới. DeepSeek vòng này ~$0,56.
+- **2026-10-22 (Đợt 0 — tuân thủ + an toàn trẻ em, 15 gói việc; Opus điều phối, DeepSeek-V4.1-Flash thực thi qua `ds_bestof` — gói F4
+  k = 2 (đề spec ∥ đề spec + ghi chú cài đặt của Opus), gói F1 k = 1; Opus đọc mọi diff, tự sửa phần nhỏ):** nhóm tuổi tự khai + chặn dưới 12; 60 phút/ngày cho dưới 18 theo ngày Việt Nam (máy chủ đếm);
+  cổng chat tạm thời (chữ tự do chỉ 16+ đủ 24 giờ + 60 phút chơi + 7 ngày không chế tài, còn lại 44 câu soạn sẵn); lọc địa chỉ nhà, tên trường,
+  tên mạng xã hội trong chat + biệt danh; leo thang báo cáo đêm đầu; nhật ký chat 14 ngày; mua bán giữa người chơi tắt; vỏ như app (safe-area,
+  font tự host), biểu tượng PNG tự vẽ, chống vòng lặp tải lại + trang chính sách dữ liệu; trang quản trị (nhóm tuổi, giờ chơi hôm nay, công tắc
+  chữ tự do, báo cáo tự khoá lên đầu); nút "Yêu cầu xoá tài khoản" trong game → hàng chờ quản trị → xoá/ẩn danh (bia mộ, không bao giờ
+  `DELETE FROM accounts`). Kiểm thử chấp nhận viết mù NGOÀI repo (`hp-world-work/dot0/acceptance/`); `npm test` máy chủ ≈ 308 test
+  (xanh ở các lần gộp WP), `tests/net` xanh. Tài liệu: `SERVER.md` §10, `VAN_HANH.md` §18. **CHƯA triển khai lên máy chủ thật**; Đợt 1: thang tin cậy đầy đủ,
+  bánh xe câu, hoạt ảnh cử chỉ, DM, link chia sẻ an toàn.
 - **2026-10-22 (DẢI VƯỜN HOA — vòng sửa 1 sau phản biện; Opus):** (1) **Lề 4 m quanh công viên chỉ cấm nhà SINH.** Vòng trước ghi lề vào
   OCC=3 ⇒ chặn cả NỚI nhà THẬT (8a `boxFree`, 9a `edgeReach`): footprint Google/MS sát vườn hoa nhỏ teo (rb39591 (543, 1272) 79 → 22 m²
   4 T, rb38687 62 → 28, rb30366, rb31972, rb31933; 0 % diện tích trong cỏ) + dải lát xám giữa dãy nhà và mép cỏ (Hồ Sen, vườn (530, 1240)).
