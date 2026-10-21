@@ -964,7 +964,11 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   23 nhà SINH quanh (−1150..−1080, 395..422), 43.350 → 43.349 — dot3 chưa sinh lại): gen_facade_fp → process_buildings → gen_herokit →
   check_herokit → gen_view_evidence, 2 lần md5 bằng nhau (facade_fp 4d6dad0c, buildings_real a4f337be, herokit 5b3ae944, view_evidence
   ba47e863; `hp-world-work/wave6/fix1/chain.sh`). Cổng node: --check mọi js/tools, waterbfs, check_assets ĐỦ, check_herokit 688/688,
-  paving_check --strict PASS, evlife_check 0. Đo GPU/giám khảo: mục kế tiếp. BÀI HỌC ds_cc: `--budget` tính theo GIÁ CLAUDE (mô hình
+  paving_check --strict PASS, evlife_check 0. Đo GPU/giám khảo: mục kế tiếp. Bổ sung: `HERO_META.keep` chỉ ghi TÊN tệp
+  (`herokit_keep_v1.json`; check_herokit tìm ở audit/) — cổng build_pages cấm chữ 'audit/' trong js phát hành. `shoot.mjs --pin
+  audit/pano_gpu_pin_v1.json` (MỚI): mỗi tiến trình (HPW_GPU=dgpu/igpu) chỉ chụp view ghim vào GPU của nó theo bản nền pano_full
+  (2.288 RTX / 2.120 890M — suy từ thứ tự danh sách + Σn `_chunks.jsonl`; kiểm bằng độ lốm đốm: view 890M→RTX lốm đốm gấp đôi 116/664,
+  RTX→890M giảm nửa 59/624). BÀI HỌC ds_cc: `--budget` tính theo GIÁ CLAUDE (mô hình
   lạ) ⇒ `--budget 1` dừng sau 18 lượt (thực chi DeepSeek vài xu) — đặt --budget ≥ 5 cho việc sửa.
 - **2026-10-21 (Đợt 6 W6-C HOÀN TẤT DỮ LIỆU — lượt đọc đủ 4.385 view; Opus):** lượt đọc ảnh đủ xong (4.385/4.385, 0 lỗi, $4,62);
   `audit/pano_read_v1` nay 4.385 view (chép `cp -n`, 231 view W6-D giữ bản cũ), sinh lại KHÔNG `--merge-v1` (share W4-A = 0) theo thứ tự

@@ -105,6 +105,11 @@
 - **(R1) Bộ lọc an toàn: khi finding đề xuất luật rộng ("không bao giờ đổi nhãn nếu có ngôi 1 ở bất kỳ đâu"), dò HEAD với câu xúi
   giục rõ có ngôi 1 ở chỗ khác** (`tao nói thật mày tự tử đi`) trước khi viết spec — luật rộng sẽ thả chúng. Spec chọn phạm vi hẹp
   (ngôi 1 GIỮA đại từ và hành vi, hoặc lời hẹn với/cùng) và ghi cả hai phía thành kiểm thử chấp nhận.
+- **(21/10, phản biện Đợt 6) Hội đồng `ds_panel` trên diff > 100 KB:** lượt 1 ($0,59) cả 3 người hết max-turns, KHÔNG JSON; lượt 2 ghi
+  NGÂN SÁCH lời gọi tường minh (35 lời gọi) + danh sách tệp từng lăng kính + `--max-turns 50` ⇒ $0,22, 7 phát hiện (Opus xét: 3 nhận,
+  2 đúng nhưng nhẹ, 2 bác). Phát hiện panel vẫn phải kiểm mã: D3 đọc nhầm bit 2048 của r[8] (hiên quán, hợp lệ) thành bit đông người.
+- **(21/10) `ds_cc --budget` tính theo GIÁ CLAUDE** (Claude Code không biết giá deepseek-flash) ⇒ `--budget 1` dừng sau 18 lượt
+  (`error_max_budget_usd`) dù thực chi DeepSeek vài xu. Việc sửa: `--budget 5` trở lên; giới hạn thật bằng `--max-turns`.
 
 ## 5. Bài học riêng
 ### Claude rút ra (để DeepSeek biết cách Claude làm việc)

@@ -31,8 +31,9 @@ export async function checkHerokit() {
   if (!HERO_META.keepHash) out.push(`herokit: HERO_META thiếu keepHash (sinh bằng gen_herokit cũ / phụ thuộc đầu ra trước)${fix}`);
   else if (HERO_META.keep !== 'none') {
     let kh = null;
-    try { kh = rbHash(JSON.stringify(parseHeroKeep(fs.readFileSync(new URL('../' + HERO_META.keep, import.meta.url), 'utf8')))); }
-    catch (e) { out.push(`herokit: không đọc được tệp keep ${HERO_META.keep}: ${e.message}${fix}`); }
+    // keep = tên tệp trong audit/ (đầu vào CAM KẾT — keep ngoài repo thì không tái tạo được ⇒ báo lỗi)
+    try { kh = rbHash(JSON.stringify(parseHeroKeep(fs.readFileSync(new URL('../audit/' + HERO_META.keep, import.meta.url), 'utf8')))); }
+    catch (e) { out.push(`herokit: không đọc được tệp keep audit/${HERO_META.keep} (keep phải là tệp cam kết trong audit/): ${e.message}${fix}`); }
     if (kh && kh !== HERO_META.keepHash) out.push(`herokit: băm tệp keep ${HERO_META.keep} ${kh} ≠ HERO_META.keepHash ${HERO_META.keepHash}${fix}`);
   }
   if (HERO_META.rb !== D.nB) out.push(`herokit: HERO_META.rb ${HERO_META.rb} ≠ buildings_real ${D.nB} nhà${fix}`);

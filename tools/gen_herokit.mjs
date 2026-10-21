@@ -237,7 +237,8 @@ OUT.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 const meta = { v: 2, generator: 'tools/gen_herokit.mjs', rb: D.nB, rbHash: rbHash(RB_B64), obs: FP.obs.length, sameObsAsFacadeFP: sameObs, hits: R.hits.length, n: OUT.length,
   ...(MINV ? { minViews: MINV, panosRead: usedPano.size, keptOld: kept } : {}), ...stat,
   // đầu vào keep TƯỜNG MINH (phản biện Đợt 6 HEROKIT-PATH-DEPENDENT-REGEN): tệp + băm FNV-1a của JSON.stringify(heroes) — check_herokit so lại
-  keep: keepPath, keepHash, keepN, kept };
+  // CHỈ tên tệp (không đường dẫn): cổng phát hành build_pages cấm chữ 'audit/' trong js phát hành; check_herokit tìm ở audit/<tên>
+  keep: keepPath === 'none' ? 'none' : path.basename(keepPath), keepHash, keepN, kept };
 const txt = '// js/herokit_data.js — SINH TỰ ĐỘNG bởi tools/gen_herokit.mjs (Đợt 3 W5-A HERO-KIT). ĐỪNG SỬA TAY.\n'
   + '// HERO[i] = [cx·10, cz·10 (tâm diện tích footprint, dm), chương trình (HERO_PROG), màu tường sRGB | −1, màu nhấn (biển) sRGB | −1,\n'
   + '//            cờ: 1 mái ngói · 2 rào/cổng · 4 mái che sảnh · 8 bậc thang · 16 cửa vòm · 32 khối cong · 64 hàng cột · 128 điện máy · 256 thời trang · 512 điện thoại,\n'
