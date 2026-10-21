@@ -1,0 +1,28 @@
+{
+ "id": "pano_014_h225",
+ "x": 653.9,
+ "z": -869.4,
+ "near": {
+  "d": 7.19,
+  "name": "hd_showroom",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.82,
+  "off": 14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.72,
+ "note": "Construction building wrapped in black mesh netting with sand pile fills the centre band ~7 m ahead.",
+ "usd": 0.0011514719999999997
+}

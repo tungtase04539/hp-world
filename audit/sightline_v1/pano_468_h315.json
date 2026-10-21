@@ -1,0 +1,28 @@
+{
+ "id": "pano_468_h315",
+ "x": 306.1,
+ "z": 180.8,
+ "near": {
+  "d": 5.93,
+  "name": "#Cone:dad2c4:43",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 18,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.9,
+ "note": "Centre band shows open market street; stalls and umbrellas line the sides, road continues well beyond 25 m.",
+ "usd": 0.001361772
+}

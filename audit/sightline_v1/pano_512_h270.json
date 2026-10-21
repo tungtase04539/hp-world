@@ -1,0 +1,28 @@
+{
+ "id": "pano_512_h270",
+ "x": 473,
+ "z": -749.8,
+ "near": {
+  "d": 7.06,
+  "name": "fab#11999",
+  "kind": "fab",
+  "b": 11999,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.83,
+  "off": -2,
+  "el": -3,
+  "fpAt": 11999,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.88,
+ "note": "Row of shop-houses directly across the street; shuttered storefront fills centre band ~7 m away.",
+ "usd": 0.0008031719999999999
+}

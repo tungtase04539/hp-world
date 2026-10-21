@@ -1,0 +1,28 @@
+{
+ "id": "pano_282_h180",
+ "x": 73.6,
+ "z": -897,
+ "near": {
+  "d": 4.38,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.97,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.82,
+ "note": "Bridge concrete parapet with glass noise panels crosses centre band ~4-5 m away; road curves beyond.",
+ "usd": 0.0011562719999999999
+}

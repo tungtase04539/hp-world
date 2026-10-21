@@ -1,0 +1,28 @@
+{
+ "id": "pano_153_h225",
+ "x": 576.7,
+ "z": -447.7,
+ "near": {
+  "d": 6.37,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.32,
+  "off": -20,
+  "el": 10,
+  "fpAt": 15272,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Black shopfront 'Tiệm hoa Rêu Pi' with glass doors fills the centre band at close range; sidewalk and trees nearby, road to right.",
+ "usd": 0.0016347719999999998
+}

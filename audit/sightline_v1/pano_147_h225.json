@@ -1,0 +1,28 @@
+{
+ "id": "pano_147_h225",
+ "x": -581.1,
+ "z": 323.2,
+ "near": {
+  "d": 4.61,
+  "name": "fab#25321",
+  "kind": "fab",
+  "b": 25321,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.96,
+  "off": 20,
+  "el": -3,
+  "fpAt": 25321,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.6,
+ "confidence": 0.95,
+ "note": "Centre band shows a nearby shop front and red signage, matching the game building block.",
+ "usd": 0.000858972
+}

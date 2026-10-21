@@ -1,0 +1,28 @@
+{
+ "id": "pano_471_h225",
+ "x": 265.9,
+ "z": 122,
+ "near": {
+  "d": 4.28,
+  "name": "fab#4434",
+  "kind": "fab",
+  "b": 4434,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.98,
+  "off": -20,
+  "el": -3,
+  "fpAt": 4434,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.86,
+ "note": "Shop front with striped awning and sign fills centre band behind tree at about 5 m.",
+ "usd": 0.002007672
+}

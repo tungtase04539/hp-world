@@ -1,0 +1,28 @@
+{
+ "id": "pano_423_h135",
+ "x": -11.3,
+ "z": -777.4,
+ "near": {
+  "d": 6.42,
+  "name": "thatkhe_phap_-16",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 3.33,
+  "off": 20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 13,
+ "confidence": 0.55,
+ "note": "Centre band shows sidewalk trees and the yellow shop-house facade with roll-doors about 12-15 m on, road at left; no structure at 6 m.",
+ "usd": 0.0024285719999999995
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_535_h090",
+ "x": 217.2,
+ "z": -35.6,
+ "near": {
+  "d": 5.4,
+  "name": "s4_giabao_thd",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.92,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "square_or_park",
+ "lanesInCentre": "street",
+ "realOpenGround": "park",
+ "realNearDistM": 60,
+ "confidence": 0.25,
+ "note": "Real frame is essentially black/unreadable; no structure discernible in the centre band.",
+ "usd": 0.001574172
+}

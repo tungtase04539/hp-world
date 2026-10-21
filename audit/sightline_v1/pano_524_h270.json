@@ -1,0 +1,28 @@
+{
+ "id": "pano_524_h270",
+ "x": 479.2,
+ "z": -411,
+ "near": {
+  "d": 5.8,
+  "name": "real_shop_signs_2",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.22,
+  "off": -10,
+  "el": 10,
+  "fpAt": 1483,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Shop front with large BÚN sign and awning directly ahead, about 6 m away.",
+ "usd": 0.0013815720000000002
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_211_h000",
+ "x": -1030,
+ "z": 72.2,
+ "near": {
+  "d": 6.09,
+  "name": "fab#21940",
+  "kind": "fab",
+  "b": 21940,
+  "flags": "GOOGLE|LOT|EDIT",
+  "y": 1.88,
+  "off": 4,
+  "el": -3,
+  "fpAt": 21940,
+  "fpAtFlags": "GOOGLE|LOT|EDIT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "riverside",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.88,
+ "note": "Riverside promenade: low railing, open water, buildings on far bank ~35 m away.",
+ "usd": 0.001035372
+}

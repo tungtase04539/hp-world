@@ -1,0 +1,28 @@
+{
+ "id": "pano_470_h225",
+ "x": 340.8,
+ "z": 230.4,
+ "near": {
+  "d": 3.48,
+  "name": "fab#24050",
+  "kind": "fab",
+  "b": 24050,
+  "flags": "MS|PANO|EDIT",
+  "y": 2.02,
+  "off": 10,
+  "el": -3,
+  "fpAt": 24050,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 3.5,
+ "confidence": 0.86,
+ "note": "Shop stall merchandise and shop front fill the centre band under a tarp awning, about 3–4 m away.",
+ "usd": 0.003840372
+}

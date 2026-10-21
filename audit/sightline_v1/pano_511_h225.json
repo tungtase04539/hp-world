@@ -1,0 +1,28 @@
+{
+ "id": "pano_511_h225",
+ "x": 355.9,
+ "z": -243,
+ "near": {
+  "d": 6.1,
+  "name": "tree@353.2,-237.2",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.88,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.78,
+ "note": "Real centre shows café seating, a large tree trunk, and shop facade 'DUY DANG' about 9 m away.",
+ "usd": 0.005106372
+}

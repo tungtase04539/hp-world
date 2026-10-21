@@ -1,0 +1,28 @@
+{
+ "id": "pano_113_h000",
+ "x": -1013.4,
+ "z": -88.4,
+ "near": {
+  "d": 5.86,
+  "name": "fab#2999",
+  "kind": "fab",
+  "b": 2999,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.89,
+  "off": -8,
+  "el": -3,
+  "fpAt": 2999,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Close shophouse facade fills centre; narrow alley gap visible between buildings.",
+ "usd": 0.0013392719999999999
+}

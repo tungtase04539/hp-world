@@ -1,0 +1,28 @@
+{
+ "id": "pano_453_h135",
+ "x": 606.3,
+ "z": -447.2,
+ "near": {
+  "d": 7.04,
+  "name": "tree@612.9,-444.4",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.83,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.62,
+ "note": "Real centre shows a tree plus a low yellow wall/gate and shopfront about 9-10 m away.",
+ "usd": 0.017453172
+}

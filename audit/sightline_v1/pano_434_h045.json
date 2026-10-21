@@ -1,0 +1,28 @@
+{
+ "id": "pano_434_h045",
+ "x": -262.3,
+ "z": -140,
+ "near": {
+  "d": 3.11,
+  "name": "fab#2750",
+  "kind": "fab",
+  "b": 2750,
+  "flags": "MS|PANO|EDIT",
+  "y": 2.04,
+  "off": -20,
+  "el": -3,
+  "fpAt": 2750,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Shop front with metal shutter and signage fills centre; facade roughly 5-7 m ahead across pavement.",
+ "usd": 0.000905172
+}

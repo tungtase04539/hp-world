@@ -1,0 +1,28 @@
+{
+ "id": "pano_430_h135",
+ "x": 38.5,
+ "z": -208.2,
+ "near": {
+  "d": 4.91,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.07,
+  "off": -20,
+  "el": 10,
+  "fpAt": 2786,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.82,
+ "note": "Kindergarten gate/fence with cartoon panels and blue sign fills the centre at about 4-5 m.",
+ "usd": 0.0017787719999999999
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_145_h090",
+ "x": -138,
+ "z": 641.7,
+ "near": {
+  "d": 7.08,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.45,
+  "off": -6,
+  "el": 10,
+  "fpAt": 6749,
+  "fpAtFlags": "OSM|PANO|BIG"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7.1,
+ "confidence": 0.86,
+ "note": "Centre band shows shop fronts and signs across the street, with a white canopy in front.",
+ "usd": 0.0011103719999999999
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_468_h045",
+ "x": 306.1,
+ "z": 180.8,
+ "near": {
+  "d": 6.76,
+  "name": "#Cone:c86fa8:35",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": -12,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.8,
+ "confidence": 0.8,
+ "note": "Shop front with awnings and tarps fills the centre band within about 6-8 m; street-side stall.",
+ "usd": 0.001578672
+}

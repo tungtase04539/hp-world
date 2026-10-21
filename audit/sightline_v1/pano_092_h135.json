@@ -1,0 +1,28 @@
+{
+ "id": "pano_092_h135",
+ "x": -824.6,
+ "z": -107.6,
+ "near": {
+  "d": 4.17,
+  "name": "fab#3030",
+  "kind": "fab",
+  "b": 3030,
+  "flags": "MS|PANO",
+  "y": 1.98,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3030,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.85,
+ "note": "Shop fronts with roller shutters and a white metal gate fill the centre band a few metres away.",
+ "usd": 0.0009225719999999999
+}

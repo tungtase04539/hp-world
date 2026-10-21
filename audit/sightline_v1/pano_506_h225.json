@@ -1,0 +1,28 @@
+{
+ "id": "pano_506_h225",
+ "x": 203.8,
+ "z": -479.5,
+ "near": {
+  "d": 5.83,
+  "name": "fab#1114",
+  "kind": "fab",
+  "b": 1114,
+  "flags": "GOOGLE|PANO|LOT|EDIT",
+  "y": 1.89,
+  "off": 20,
+  "el": -3,
+  "fpAt": 1114,
+  "fpAtFlags": "GOOGLE|PANO|LOT|EDIT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "junction",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "White lounge/cafe shopfront with arches, tree and umbrella fills centre band at about 6 m; street junction off to the left.",
+ "usd": 0.0012798719999999998
+}

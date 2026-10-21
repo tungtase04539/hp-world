@@ -1,0 +1,28 @@
+{
+ "id": "pano_308_h180",
+ "x": -534.8,
+ "z": -673.6,
+ "near": {
+  "d": 4.57,
+  "name": "fab#572",
+  "kind": "fab",
+  "b": 572,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.96,
+  "off": 20,
+  "el": -3,
+  "fpAt": 572,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.86,
+ "note": "Green shopfront and yellow boundary wall fill the centre band at roughly 5-7 m.",
+ "usd": 0.001959372
+}

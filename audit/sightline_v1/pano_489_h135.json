@@ -1,0 +1,28 @@
+{
+ "id": "pano_489_h135",
+ "x": -218.9,
+ "z": -423.3,
+ "near": {
+  "d": 6.03,
+  "name": "tree@-213.8,-419.5",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.88,
+  "off": -8,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.62,
+ "note": "Shopfronts fill the centre band within about 10 m; no close tree trunk, with street visible to the right.",
+ "usd": 0.016571172
+}

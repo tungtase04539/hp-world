@@ -1,0 +1,28 @@
+{
+ "id": "pano_103_h270",
+ "x": -370.5,
+ "z": -365.8,
+ "near": {
+  "d": 5.71,
+  "name": "fab#15904",
+  "kind": "fab",
+  "b": 15904,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.9,
+  "off": -18,
+  "el": -3,
+  "fpAt": 15904,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.92,
+ "note": "Real image shows a row of shopfront facades directly across the street, filling the centre band within about 6 m.",
+ "usd": 0.0008472719999999999
+}

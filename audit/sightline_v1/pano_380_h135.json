@@ -1,0 +1,28 @@
+{
+ "id": "pano_380_h135",
+ "x": 1011.5,
+ "z": 1.6,
+ "near": {
+  "d": 6.08,
+  "name": "fab#21524",
+  "kind": "fab",
+  "b": 21524,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 0,
+  "el": -3,
+  "fpAt": 21524,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.9,
+ "note": "Shop-front facades directly across the street fill the centre band within about 7 m.",
+ "usd": 0.0011373719999999998
+}

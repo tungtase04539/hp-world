@@ -1,0 +1,28 @@
+{
+ "id": "pano_484_h000",
+ "x": -57.2,
+ "z": 292.5,
+ "near": {
+  "d": 4.42,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.98,
+  "off": -2,
+  "el": 10,
+  "fpAt": 4994,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.9,
+ "note": "Shop front with red Vu Hong sign and roller shutter/gate fills the centre band at about 4-5 m.",
+ "usd": 0.000822372
+}

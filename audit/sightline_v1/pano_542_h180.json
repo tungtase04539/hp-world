@@ -1,0 +1,28 @@
+{
+ "id": "pano_542_h180",
+ "x": 185,
+ "z": 94.5,
+ "near": {
+  "d": 6.35,
+  "name": "tree@186.0,101.1",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.87,
+  "off": -8,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 10,
+ "confidence": 0.86,
+ "note": "Centre band shows a shop-house facade across the street; no tree trunk at 6.3 m.",
+ "usd": 0.002966772
+}

@@ -518,6 +518,22 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   cắt) · màu tường 0,99 · kiểu 0,93 · có biển 0,96 · trệt 0,99 · số cây 0,95 · loài cây 0,80 (cây non chống cọc/phượng hay sai) ·
   xe máy đỗ 0,96 · sạp/ô 1,0 · openGround 0,89. Nhiễu lượt-lượt: số nhà ±20 %, tim/mép có thể lật ⇒ dùng theo NHIỀU view/pano.
 
+### Vật chắn gần camera ↔ ảnh thật (Đợt 6 W6-A, 21/10/2026)
+- Đầu dò tia `tools/qa/pano_blockers.mjs` (W6 đọc ảnh) thấy 795/4.408 view có vật < 8 m chắn ≥ 25 % dải giữa ±20° (TB DS 49,8 %
+  so với 55,2 %). `tools/ai/ds_sightline.mjs` (DeepSeek vision, suy luận BẬT, REAL + GAME + sự kiện đo được; $1,19/536 view) hỏi
+  "ảnh thật có vật đó không, thông tới đâu, camera đứng ở đâu" → `audit/sightline_v1/`. KẾT QUẢ: **407/536 vật chắn CÓ THẬT**
+  (nhà mặt phố bên kia phố hẹp ~5–8 m, nhìn ngang) — "khối dí camera" phần lớn ĐÚNG hình học; điểm thấp ở đó là do mặt tiền,
+  không phải do chắn. 40 view "cầu" là GIẢ DƯƠNG của đầu dò (tia ngẩng −3° chạm chính mặt cầu dưới chân; pano_330 thì sai tầng
+  của nút xoắn — việc của bridges.js). Chỉ 38 view (nhà SINH/ML trên dải dạo ven sông, lô SINH bít ngõ/công trường, khối dí < 4 m)
+  là chắn SAI → `tools/gen_sightline.mjs` (luật + Opus loại 13 view sau khi xem ảnh) → `tools/pano_loop/sightline_open.json` →
+  process_buildings bước 9c3 (quạt ±14°, bán kính ≤ min(thông−2, chắn+6, 15) m: nhà SINH bỏ; nhà thật cắt nửa mặt phẳng giữ phần lớn
+  nhất / bỏ nếu < 30 %; ảnh thấy NƯỚC → bỏ cả nhà ML + mọi nhà ML trên DẢI BỜ giữa phố và sông trong 40 m (bankStrip không cần
+  chạm nước); rào tôn chỉ khi Opus thấy bạt/rào quây thật). Opus xem REAL|TRƯỚC|SAU: 19 tốt hơn / 19 như cũ / 0 tệ hơn trên 38 view
+  đích + 16 view kề tốt hơn, 1 kề hơi tệ (`audit/sightline_v1/_opus_review.json`). Lợi lớn nhất: dải dạo Tam Bạc 204–211.
+- BÀI HỌC: **dọn vật chắn chỉ có lợi khi PHÍA SAU khớp ảnh.** pano_383 h000 (vườn cây rậm + sạp): bỏ nhà MS lộ ra bãi nhựa trống
+  tới tận kè → DS 34 → 18; pano_499 (camera game đứng trên vỉa sát dãy nhà vì phố lệch): dọn lộ tường kế tiếp + mẩu cột. Những chỗ đó
+  cần cây/đồ thật hoặc sửa mặt cắt phố, không phải xoá nhà. Luôn xem REAL | TRƯỚC | SAU (`hp-world-work/wave6/w6a/ba.py`).
+
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
 - v3 (sau 7 fix): trên nhóm so sánh được +0.4~0.5 điểm (+23%); pano khu Ga +0.6.
@@ -690,6 +706,25 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (Đợt 6 W6-A — vật chắn gần camera theo ảnh thật; Opus điều phối, DeepSeek vision đọc ảnh):** đầu vào là đầu dò
+  `tools/qa/pano_blockers.mjs` (W6 đọc ảnh, 795/4.408 view chắn < 8 m). Mới: `tools/ai/ds_sightline.mjs` (DeepSeek-V4.1-Flash vision,
+  suy luận bật, REAL+GAME+sự kiện đo; 536 view fab/cellKept/obj/tree, $1,19) → `audit/sightline_v1/` (+ `_opus_review.json`);
+  `tools/gen_sightline.mjs` → `tools/pano_loop/sightline_open.json` (38 view; luật + 13 view Opus loại sau khi xem ảnh);
+  `tools/process_buildings.mjs` bước **9c3** (quạt ±14°: nhà SINH bỏ, nhà thật cắt nửa mặt phẳng/bỏ < 30 %, ảnh thấy nước → bỏ nhà ML
+  + nhà ML trên dải bờ trong 40 m; rào tôn 1 chỗ Opus thấy bạt quây — pano_132) → `js/buildings_real.js` 43.372 → 43.343 nhà (bỏ 29,
+  cắt 20, `sight_*` trong RB_META.stats); `rekey_herokit` 407/407 (dời tâm 3), check_herokit OK (a5b4036d).
+  Kết quả: **407/536 vật chắn có thật** (dí camera chủ yếu ĐÚNG; 40 view cầu là giả dương đầu dò); đầu dò lại 360 view (45 pano):
+  chắn 115 → 85, view đích 38 → 14 (còn lại: tủ điện/ô chợ/cây/biển chữ đặt tay — không thuộc RB). Opus xem REAL|TRƯỚC|SAU: 19 tốt hơn
+  / 19 như cũ / 0 tệ hơn + 16 view kề tốt hơn (dải dạo Tam Bạc 204–211 hết dãy nhà ML đứng trên dải dạo). Hoàn tác sau xem: 383 h000
+  (lộ bãi nhựa trống, ảnh là vườn cây — DS 34→18), 499 h225/h270 (camera lệch phố), 229 h090 (khe trống giữa dãy). DeepSeek HẾT SỐ DƯ
+  (HTTP 402) sau 48/440 view chấm lại → chưa có số DS sau cho phần lớn view (48 view: đích n4 −1,5 gồm 383 đã hoàn tác; đối chứng n16
+  −0,6 là nhiễu — cảnh đối chứng lệch pixel trung vị 1,3 %). Cổng: node --check, waterbfs, check_assets ĐỦ (8b8e42c), diag full + lite
+  "TẤT CẢ THỰC THỂ OK — 0 lỗi JS" (890M; overlap 1 cũ 259,110), shoot 0 lỗi JS (RTX 4060). Perf A/B cùng phiên 890M tier 3, 5 cặp:
+  draw call 1.991 → 1.989, tam giác 19,69 M = 19,69 M (5 góc perf.mjs), hpReady TB 7,36 → 7,61 s (+0,25 s, nhiễu ±0,6 s/lần).
+  CHƯA dựng (ghi thật): ngõ trong ảnh nằm trên phố ROADS_DT (chỉ 3 camera đứng trên ngõ OSM ngoài ROADS_DT, đều đã có lớp h) — lệch là
+  bề rộng/mặt cắt (G15, street_fit); lối có mái/xuyên nhà (158, 345, 104 phần mái), trong cổng trường (430), xóm thuyền (333/334),
+  vườn cây rậm (383), nút xoắn sai tầng (330), nhà ô tay đứng lấn phố (182 ln_mykingdom, 527 tb_congso) — cần cây/đồ/bridges/world.js.
+  Ước theo chữ lỗi DS nền: ~680 view (TB 51 %) tả chỗ kiểu ngõ/lối có mái/trong cổng/lô trống/thuyền.
 - **2026-10-21 (Đợt 6 — đọc ảnh thật):** `tools/ai/ds_pano_read.mjs` + đề `tools/ai/pano_read_prompt.md` r3, dữ liệu `audit/pano_read_v1/` (lượt thử 20 view ngẫu nhiên; chạy đủ 4.385 view để giờ thấp điểm). Chất lượng từng trường: §8b "Đọc ảnh thật".
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
   9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).

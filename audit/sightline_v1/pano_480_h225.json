@@ -1,0 +1,28 @@
+{
+ "id": "pano_480_h225",
+ "x": -11.7,
+ "z": 780.3,
+ "near": {
+  "d": 5.25,
+  "name": "fab#32035",
+  "kind": "fab",
+  "b": 32035,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.92,
+  "off": -20,
+  "el": -3,
+  "fpAt": 32035,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.86,
+ "note": "Left shopfront with closed rolling gate is close in centre band; narrow lane continues to right.",
+ "usd": 0.003554472
+}

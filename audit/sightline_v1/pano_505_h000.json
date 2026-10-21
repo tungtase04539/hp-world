@@ -1,0 +1,28 @@
+{
+ "id": "pano_505_h000",
+ "x": 448.6,
+ "z": -604.9,
+ "near": {
+  "d": 7.24,
+  "name": "fab#13114",
+  "kind": "fab",
+  "b": 13114,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.82,
+  "off": -6,
+  "el": -3,
+  "fpAt": 13114,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.65,
+ "note": "Red-roofed gate with sign and pillars ~7 m ahead, open metal doors showing narrow alley behind.",
+ "usd": 0.001179972
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_148_h270",
+ "x": -566.2,
+ "z": 396.2,
+ "near": {
+  "d": 4.4,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.98,
+  "off": 2,
+  "el": 10,
+  "fpAt": 5498,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.4,
+ "confidence": 0.95,
+ "note": "Shop front with awning, signs and central tree trunk fills the centre band within about 4-5 m.",
+ "usd": 0.001035972
+}

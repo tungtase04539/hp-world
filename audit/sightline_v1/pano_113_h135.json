@@ -1,0 +1,28 @@
+{
+ "id": "pano_113_h135",
+ "x": -1013.4,
+ "z": -88.4,
+ "near": {
+  "d": 6.01,
+  "name": "fab#3285",
+  "kind": "fab",
+  "b": 3285,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.89,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3285,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.55,
+ "note": "Centre shows a blank grey gable wall and dark building facade behind planted fence, no open lane.",
+ "usd": 0.002292972
+}

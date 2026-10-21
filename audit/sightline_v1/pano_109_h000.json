@@ -1,0 +1,28 @@
+{
+ "id": "pano_109_h000",
+ "x": -698.7,
+ "z": -124,
+ "near": {
+  "d": 7.27,
+  "name": "mamnon_cong",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.71,
+  "off": -6,
+  "el": 4,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 4,
+ "confidence": 0.75,
+ "note": "Brick gate pillar and metal school fence close in centre; paved kindergarten yard and school building beyond.",
+ "usd": 0.002876172
+}

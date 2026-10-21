@@ -1,0 +1,28 @@
+{
+ "id": "pano_219_h315",
+ "x": -61.2,
+ "z": -769.3,
+ "near": {
+  "d": 6.86,
+  "name": "fab#11944",
+  "kind": "fab",
+  "b": 11944,
+  "flags": "SYNTH",
+  "y": 1.84,
+  "off": -20,
+  "el": -3,
+  "fpAt": 11944,
+  "fpAtFlags": "SYNTH"
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 18,
+ "confidence": 0.68,
+ "note": "Centre band shows the brown Time Coffee building about 18-20 m away across an open paved plaza; no close shopfront.",
+ "usd": 0.008757972
+}

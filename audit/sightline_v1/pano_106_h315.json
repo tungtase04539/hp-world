@@ -1,0 +1,28 @@
+{
+ "id": "pano_106_h315",
+ "x": -398.1,
+ "z": -225,
+ "near": {
+  "d": 7.42,
+  "name": "fab#17795",
+  "kind": "fab",
+  "b": 17795,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.81,
+  "off": -2,
+  "el": -3,
+  "fpAt": 17795,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Row of shophouses with awnings and gated fronts directly facing camera at ~5-7 m.",
+ "usd": 0.000788472
+}

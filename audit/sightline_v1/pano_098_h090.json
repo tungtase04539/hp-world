@@ -1,0 +1,28 @@
+{
+ "id": "pano_098_h090",
+ "x": -824.1,
+ "z": -345.6,
+ "near": {
+  "d": 6.1,
+  "name": "#Box:c9a54b:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.88,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Yellow solid wall fills centre band about 5-7 m ahead, behind a tree; paved yard foreground.",
+ "usd": 0.001000272
+}

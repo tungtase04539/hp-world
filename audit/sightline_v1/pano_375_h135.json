@@ -1,0 +1,28 @@
+{
+ "id": "pano_375_h135",
+ "x": 1016.9,
+ "z": -3.3,
+ "near": {
+  "d": 6.13,
+  "name": "fab#3817",
+  "kind": "fab",
+  "b": 3817,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -18,
+  "el": -3,
+  "fpAt": 3817,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.78,
+ "note": "Shop fronts (grey roller shutter, Queen Moda glass front) fill centre at ~5-6 m; narrow alley gap at left edge of band.",
+ "usd": 0.001125372
+}

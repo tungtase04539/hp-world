@@ -1,0 +1,28 @@
+{
+ "id": "pano_491_h315",
+ "x": -725.8,
+ "z": 66.9,
+ "near": {
+  "d": 3.55,
+  "name": "fab#3962",
+  "kind": "fab",
+  "b": 3962,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 2.01,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3962,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.9,
+ "note": "Real centre band shows a close shopfront/wall with green door and hanging clothes, about 4 m away; foreground umbrella and pole ignored.",
+ "usd": 0.0014808719999999998
+}

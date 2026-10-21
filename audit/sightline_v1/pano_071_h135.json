@@ -1,0 +1,28 @@
+{
+ "id": "pano_071_h135",
+ "x": -390.8,
+ "z": -923.6,
+ "near": {
+  "d": 4.51,
+  "name": "fab#203",
+  "kind": "fab",
+  "b": 203,
+  "flags": "OSM|PANO|BIG|EDIT",
+  "y": 1.96,
+  "off": -20,
+  "el": -3,
+  "fpAt": 203,
+  "fpAtFlags": "OSM|PANO|BIG|EDIT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "vacant_lot",
+ "lanesInCentre": "street",
+ "realOpenGround": "vacant_lot",
+ "realNearDistM": 5,
+ "confidence": 0.72,
+ "note": "Centre band shows the derelict building corner close on the left, with a street/truck opening on the right; foreground is rubble vacant land.",
+ "usd": 0.005607972
+}

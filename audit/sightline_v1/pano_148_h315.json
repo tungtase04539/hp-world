@@ -1,0 +1,28 @@
+{
+ "id": "pano_148_h315",
+ "x": -566.2,
+ "z": 396.2,
+ "near": {
+  "d": 5.26,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.13,
+  "off": -20,
+  "el": 10,
+  "fpAt": 5498,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.84,
+ "note": "Shop front and signs on left within ~5 m; road continues to the right.",
+ "usd": 0.004523172000000001
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_507_h225",
+ "x": 206.4,
+ "z": -407.9,
+ "near": {
+  "d": 5.35,
+  "name": "fab#15207",
+  "kind": "fab",
+  "b": 15207,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.92,
+  "off": 20,
+  "el": -3,
+  "fpAt": 15207,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.3,
+ "confidence": 0.86,
+ "note": "Teal shophouse facade with metal gate and parked motorbikes fills the centre band within about 5 m.",
+ "usd": 0.001895772
+}

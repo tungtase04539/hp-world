@@ -1,0 +1,28 @@
+{
+ "id": "pano_433_h045",
+ "x": -193.1,
+ "z": -107.2,
+ "near": {
+  "d": 4.69,
+  "name": "#Box:33383d:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.95,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.78,
+ "note": "Striped shop awning and storefront facade fill the centre band about 5 m away; road visible only at right.",
+ "usd": 0.001104372
+}

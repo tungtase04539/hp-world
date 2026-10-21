@@ -1,0 +1,28 @@
+{
+ "id": "pano_190_h045",
+ "x": 374.6,
+ "z": 998.6,
+ "near": {
+  "d": 5.47,
+  "name": "fab#34786",
+  "kind": "fab",
+  "b": 34786,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.91,
+  "off": 20,
+  "el": -3,
+  "fpAt": 34786,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Shop fronts, including ANVP Coffee, fill the centre band about 5-6 m away; sidewalk and street foreground.",
+ "usd": 0.0010068719999999998
+}

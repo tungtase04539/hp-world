@@ -1,0 +1,28 @@
+{
+ "id": "pano_329_h180",
+ "x": -109.5,
+ "z": -869.8,
+ "near": {
+  "d": 4.76,
+  "name": "bridge_group_deck",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.04,
+  "off": 20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.62,
+ "note": "Elevated bridge with low glass railing; open view over city rooftops continues well beyond 25 m.",
+ "usd": 0.001383072
+}

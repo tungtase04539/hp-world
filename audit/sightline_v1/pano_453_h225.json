@@ -1,0 +1,28 @@
+{
+ "id": "pano_453_h225",
+ "x": 606.3,
+ "z": -447.2,
+ "near": {
+  "d": 7.02,
+  "name": "fab#1489",
+  "kind": "fab",
+  "b": 1489,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.83,
+  "off": -20,
+  "el": -3,
+  "fpAt": 1489,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.8,
+ "note": "Shop fronts with sale signage fill the centre band ~7 m away, sidewalk and trees in front",
+ "usd": 0.0011724719999999997
+}

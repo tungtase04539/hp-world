@@ -1,0 +1,28 @@
+{
+ "id": "pano_433_h000",
+ "x": -193.1,
+ "z": -107.2,
+ "near": {
+  "d": 3.94,
+  "name": "#Box:9c3b2a:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.99,
+  "off": 10,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.82,
+ "note": "Real shows a shopfront facade with closed shutters and awning at close range, filling the centre band.",
+ "usd": 0.001189272
+}

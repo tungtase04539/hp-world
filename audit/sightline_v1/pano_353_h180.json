@@ -1,0 +1,28 @@
+{
+ "id": "pano_353_h180",
+ "x": -113.6,
+ "z": -269.4,
+ "near": {
+  "d": 7.22,
+  "name": "#Cone:3f6fb0:35",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 18,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 12,
+ "confidence": 0.6,
+ "note": "Paved market forecourt; centre band mostly open, nearest shopfront/stalls around 12 m.",
+ "usd": 0.005246471999999999
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_522_h135",
+ "x": 383.6,
+ "z": 804.1,
+ "near": {
+  "d": 4.46,
+  "name": "fab#32172",
+  "kind": "fab",
+  "b": 32172,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.97,
+  "off": 20,
+  "el": -3,
+  "fpAt": 32172,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.95,
+ "note": "Real centre band is a shop front with metal rolling shutter about 4–5 m away, matching the game building block.",
+ "usd": 0.000870972
+}

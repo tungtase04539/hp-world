@@ -1,0 +1,28 @@
+{
+ "id": "pano_434_h090",
+ "x": -262.3,
+ "z": -140,
+ "near": {
+  "d": 4.53,
+  "name": "fab#2750",
+  "kind": "fab",
+  "b": 2750,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.96,
+  "off": -20,
+  "el": -3,
+  "fpAt": 2750,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.82,
+ "note": "Centre band shows open tree-lined street receding far; shop front sits left of frame, not centre.",
+ "usd": 0.0011343719999999998
+}

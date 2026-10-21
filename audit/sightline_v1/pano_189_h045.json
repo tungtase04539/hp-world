@@ -1,0 +1,28 @@
+{
+ "id": "pano_189_h045",
+ "x": -494,
+ "z": 884,
+ "near": {
+  "d": 4.44,
+  "name": "s2_duhang150_a",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.97,
+  "off": -2,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.88,
+ "note": "Shop fronts (Kim Nail, gated house) fill centre band directly across the narrow street, ~5 m away",
+ "usd": 0.0008205719999999999
+}

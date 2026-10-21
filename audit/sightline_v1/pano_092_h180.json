@@ -1,0 +1,28 @@
+{
+ "id": "pano_092_h180",
+ "x": -824.6,
+ "z": -107.6,
+ "near": {
+  "d": 3.89,
+  "name": "fab#3030",
+  "kind": "fab",
+  "b": 3030,
+  "flags": "MS|PANO",
+  "y": 2,
+  "off": -4,
+  "el": -3,
+  "fpAt": 3030,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.9,
+ "note": "Closed roller shutter and metal gate of a shop-house fill the centre band a few metres away, pharmacy to the right.",
+ "usd": 0.000846972
+}

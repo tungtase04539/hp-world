@@ -1,0 +1,28 @@
+{
+ "id": "pano_242_h000",
+ "x": 109.8,
+ "z": 425.8,
+ "near": {
+  "d": 6.4,
+  "name": "tree@112.3,419.7",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.86,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.78,
+ "note": "Shopfronts 'Nail-Mi' and 'Ngoc Tram' fill the centre band ~8 m away; a tree trunk stands at similar distance but off to the right.",
+ "usd": 0.001280772
+}

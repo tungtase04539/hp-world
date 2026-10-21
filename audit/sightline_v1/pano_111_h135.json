@@ -1,0 +1,28 @@
+{
+ "id": "pano_111_h135",
+ "x": -894.8,
+ "z": -100.5,
+ "near": {
+  "d": 4.22,
+  "name": "fab#19374",
+  "kind": "fab",
+  "b": 19374,
+  "flags": "GOOGLE|PANO|LOT|EDIT",
+  "y": 1.98,
+  "off": 20,
+  "el": -3,
+  "fpAt": 19374,
+  "fpAtFlags": "GOOGLE|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.85,
+ "note": "Centre band shows a shuttered shop front with dark marble wall/grille about 4-5 m away.",
+ "usd": 0.000881472
+}

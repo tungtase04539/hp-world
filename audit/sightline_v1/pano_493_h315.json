@@ -1,0 +1,28 @@
+{
+ "id": "pano_493_h315",
+ "x": -851.5,
+ "z": 109.8,
+ "near": {
+  "d": 6.08,
+  "name": "fab#3945",
+  "kind": "fab",
+  "b": 3945,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 12,
+  "el": -3,
+  "fpAt": 3945,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.95,
+ "note": "Shop-house facade with rolling grilles fills the centre band about 5-6 m ahead.",
+ "usd": 0.001034172
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_093_h270",
+ "x": -826.8,
+ "z": -153.5,
+ "near": {
+  "d": 6.3,
+  "name": "fab#18549",
+  "kind": "fab",
+  "b": 18549,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.87,
+  "off": 0,
+  "el": -3,
+  "fpAt": 18549,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "narrow_alley",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.55,
+ "note": "Two rows of shop-houses about 7 m away frame a dark narrow alley gap at the centre.",
+ "usd": 0.003232572
+}

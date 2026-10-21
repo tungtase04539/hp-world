@@ -1,0 +1,28 @@
+{
+ "id": "pano_468_h180",
+ "x": 306.1,
+ "z": 180.8,
+ "near": {
+  "d": 4.89,
+  "name": "#Cone:4f8a5c:35",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": -14,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.6,
+ "note": "Market street recedes far; centre band has stalls/umbrellas and two pedestrians, no solid wall within ~10 m.",
+ "usd": 0.001490772
+}

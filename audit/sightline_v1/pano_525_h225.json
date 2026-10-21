@@ -1,0 +1,28 @@
+{
+ "id": "pano_525_h225",
+ "x": 479.6,
+ "z": -370.1,
+ "near": {
+  "d": 4.98,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 16,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "construction",
+ "realNearDistM": 6,
+ "confidence": 0.65,
+ "note": "Low metal fence/gate and construction parcel boundary at about 5-7 m; open street visible to the left.",
+ "usd": 0.017308272
+}

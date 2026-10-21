@@ -1,0 +1,28 @@
+{
+ "id": "pano_264_h225",
+ "x": -191.4,
+ "z": 388,
+ "near": {
+  "d": 3.34,
+  "name": "fab#26334",
+  "kind": "fab",
+  "b": 26334,
+  "flags": "MS|EDIT",
+  "y": 2.02,
+  "off": 20,
+  "el": -3,
+  "fpAt": 26334,
+  "fpAtFlags": "MS|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "covered",
+ "gameBlockerInReal": "partly",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 2,
+ "confidence": 0.62,
+ "note": "Inside a stationery shop; shelves of notebooks fill the whole centre band a couple of metres away.",
+ "usd": 0.001193472
+}

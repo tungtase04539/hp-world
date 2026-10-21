@@ -1,0 +1,28 @@
+{
+ "id": "pano_511_h270",
+ "x": 355.9,
+ "z": -243,
+ "near": {
+  "d": 6.35,
+  "name": "fab#17949",
+  "kind": "fab",
+  "b": 17949,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.87,
+  "off": -4,
+  "el": -3,
+  "fpAt": 17949,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 11,
+ "confidence": 0.75,
+ "note": "Real centre shows a paved café courtyard, gate/fence and building set back about 10-12 m.",
+ "usd": 0.007126571999999999
+}
