@@ -16,7 +16,7 @@ import { createCorrector } from './correct.js';
 import { createTelemetry } from './telemetry.js';
 import { createRemoteAvatars } from './remote_avatars.js';   // C2: người chơi khác instanced (≤ 5 draw call, bảng tên, vòng sáng)
 import { createChat } from '../ui/chat.js';
-import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND } from '../shared/protocol.js';
+import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
 import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../shared/constants.js';
 import { qaAllowed } from '../qagate.js';
@@ -85,6 +85,9 @@ function build(deps) {
   let started = false, attached = false;
   let G = null;                // tham chiếu game (attach)
   let ra = null, corr = null, chat = null;
+  // D0-9: chế độ chat MÁY CHỦ gửi (EVENT CHAT_MODE). Mặc định PRESET tới khi nhận event — "đóng khi chưa biết".
+  // Chat được tạo trong onStart (sau WELCOME), còn event có thể tới trước → nhớ lại và áp lúc makeChat().
+  let chatModePending = { mode: 'preset', reason: 0, waitMin: 0 };
   let netId = -1, dayEpoch = NaN, dayLength = 1440, clockOff = NaN;
   let corrEpoch = 0, seq = 0;
   let pendingSpawn = null;     // {x, z, yaw, rejoin}
@@ -690,8 +693,19 @@ function build(deps) {
   }
   function resetBlocks() {
     if (chat) chat.resetBlocked();
+    // D0-9: phiên MỚI → quay về "đóng khi chưa biết" (PRESET) tới khi máy chủ gửi CHAT_MODE cho phiên này.
+    chatModePending = { mode: 'preset', reason: 0, waitMin: 0 };
+    if (chat) chat.setMode('preset', 0, 0);
     if (ra) for (const id of blockedIds) ra.hide(id, false);
     blockedIds.clear();
+  }
+  // EVENT CHAT_MODE [mode, reason, waitMin] — máy chủ là trọng tài; client chỉ đổi cách HIỂN THỊ.
+  function applyChatMode(m, reason, waitMin) {
+    const mm = (m === CHAT_MODE.FREE || m === 'free' || m === 1) ? 'free' : 'preset';
+    const r = Math.max(0, Number(reason) | 0);
+    const w = Math.max(0, Number(waitMin) | 0);
+    chatModePending = { mode: mm, reason: r, waitMin: w };
+    if (chat) chat.setMode(mm, r, w);
   }
   function finishRecon() {
     const r = recon; recon = null;
@@ -896,9 +910,18 @@ function build(deps) {
         if (p) { pendingAct.delete(a[0]); try { p.cb(a[1]); } catch (e) { } }
         return;
       }
+      case EVENT.CHAT_MODE: {
+        // D0-9: [CHAT_MODE, CHAT_MODE_REASON, waitMin]. Máy chủ gửi sau READY/RESUMED và mỗi khi đổi.
+        if (!a || typeof a.length !== 'number') return;
+        applyChatMode(a[0], a[1], a[2]);
+        return;
+      }
       case EVENT.CHAT_REJECTED: {
         tel.inc('chatRejected');
         const code = a[0] | 0, ms = a[1] | 0;
+        // Trạng thái cũ (client tưởng FREE nhưng máy chủ đang PRESET): hiện lại PRESET NGAY, giữ lời giải thích cuối;
+        // event CHAT_MODE kế tiếp của máy chủ vẫn là nơi chốt lại.
+        if (code === CHAT_CODE.PRESET_ONLY && chat) chat.forcePreset();
         const k = 'chatRej_' + code;
         // OWN-PERMAMUTE-CHATREJ: khoá chat vĩnh viễn → server gửi retryAfterMs = 0x7FFFFFFF (ms, đã kẹp từ Infinity).
         // Chia 1000 rồi mới so với FOREVER_SEC sẽ thành ~25 ngày; nhận diện "vĩnh viễn" TRƯỚC khi đổi sang giây.
@@ -1124,6 +1147,8 @@ function build(deps) {
         return rows;
       },
     });
+    // CHAT_MODE có thể tới trước khi chat được tạo (onStart) → áp giá trị đã nhớ; chưa có event thì PRESET.
+    chat.setMode(chatModePending.mode, chatModePending.reason, chatModePending.waitMin);
     deps.input.onChatKey(() => {
       // mở được cả khi đang có hội thoại NPC/bảng thông tin (chat không khoá điều khiển); không mở chồng lên menu chat
       if (mode !== 'online' || !started || !chat || chat.menuOpen) return false;
@@ -1264,6 +1289,13 @@ function build(deps) {
       // y như máy chủ gửi (đi qua đúng onPlaytime).
       showAgeBox: () => { openAgeBox(null); return true; },
       playtimeEvent: (kind, usedMin, limitMin, resetMin) => { onPlaytime([kind | 0, usedMin | 0, limitMin | 0, resetMin | 0]); return true; },
+      // D0-9: bơm một EVENT CHAT_MODE y như máy chủ gửi (đi qua đúng applyChatMode); mở chat + bảng câu; đọc trạng thái.
+      chatMode: (m, reason, waitMin) => { applyChatMode(m, reason, waitMin); return true; },
+      openPhrases: () => { if (!chat) return false; chat.open(); chat.showPhrases(); return true; },
+      chatModeState: () => (chat ? chat.modeState() : {
+        mode: chatModePending.mode, reason: chatModePending.reason, waitMin: chatModePending.waitMin,
+        inputVisible: false, phrasesOpen: false,
+      }),
     },
   };
   return api;

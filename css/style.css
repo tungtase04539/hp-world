@@ -443,6 +443,48 @@ body.touch .chatLine.say { padding-top: 7px; padding-bottom: 7px; }
 body.touch .chatLine.say .chatName { padding: 7px 2px; margin: -7px -2px; min-height: 32px; }
 /* menu Báo cáo/Chặn: không bao giờ cao hơn màn hình (điện thoại ≤ 375 px) */
 #chatMenu { max-height: calc(100vh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom))); overflow-y: auto; }
+
+/* ---------- D0-9: bảng 44 câu soạn sẵn + dòng giải thích chế độ chat ----------
+   Bảng nằm TRONG #chatBox (ngay trên ô nhập) nên thừa hưởng mọi luật đặt chỗ sẵn có: điện thoại dọc/ngang và
+   body.touch đều đẩy khung chat ra khỏi joystick (bottom ≥ 170 px / left ≥ 168 px) — bảng không bao giờ đè #joystick.
+   Cuộn DỌC trong bảng (overflow-x hidden) → không sinh thanh cuộn ngang cho cả trang. */
+#chatPhrases { display: flex; flex-direction: column; gap: 4px; min-height: 0;
+  max-height: min(46vh, 340px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(8,22,36,.92); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 8px; }
+#chatPhrases.hidden { display: none; }
+#chatBox:not(.open) #chatPhrases { display: none; }
+#chatPhrasesTitle { position: sticky; top: -8px; z-index: 1; margin: -8px -8px 2px; padding: 8px 10px 6px;
+  background: rgba(8,22,36,.98); font-weight: 800; font-size: 13px; color: #ffd24d; }
+.chatPhraseGroup { display: flex; flex-direction: column; gap: 4px; }
+.chatPhraseGroup h4 { font-size: 11.5px; line-height: 1.3; font-weight: 700; color: #9fbfd8; margin: 4px 2px 0; }
+.chatPhraseGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; }
+/* nút câu: hộp chạm ≥ 44 px (ngón tay), chữ tự xuống dòng, không tràn ngang */
+.chatPhraseBtn { min-height: 44px; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 13px; line-height: 1.25;
+  text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.chatPhraseBtn:hover { background: rgba(255,255,255,.18); }
+.chatPhraseBtn:active { background: rgba(255,210,77,.28); }
+#chatPhraseBtn { border: 1px solid rgba(255,255,255,.35); border-radius: 12px; padding: 0 10px; background: rgba(8,22,36,.88);
+  color: #fff; font-size: 16px; cursor: pointer; }
+#chatPhraseBtn.on { border-color: rgba(255,210,77,.8); background: rgba(255,210,77,.18); }
+#chatModeNote { font-size: 12px; line-height: 1.4; color: #ffe3a3; background: rgba(8,22,36,.9);
+  border: 1px solid rgba(255,210,77,.35); border-radius: 10px; padding: 6px 9px; }
+#chatModeNote.hidden { display: none; }
+#chatBox:not(.open) #chatModeNote { display: none; }
+/* bảng câu mở: bớt chỗ của nhật ký chat để cả hai vừa màn hình */
+#chatBox:has(#chatPhrases:not(.hidden)) #chatLog { max-height: 22vh; }
+@media (max-width: 900px) {
+  #chatPhrases { max-height: min(40vh, 260px); }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #chatPhrases { max-height: min(44vh, 300px); }
+  .chatPhraseGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-height: 500px) and (max-width: 1000px) {
+  #chatPhrases { max-height: calc(100vh - 240px); }
+  .chatPhraseGrid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
 /* biểu tượng kết nối: chữ đầy đủ ở màn rộng, màn hẹp chỉ chấm màu + 👥 N (MOB-2) */
 #netStatus .npN { display: none; }
 @media (max-width: 520px) {

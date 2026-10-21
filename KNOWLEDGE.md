@@ -595,6 +595,14 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   "Chơi một mình" tới mốc; `/v1/join` 403 `playtime_over`/`age_blocked` → `noRejoin`, hiện lời, KHÔNG tự thử lại. QA `net.qa.showAgeBox()`
   / `net.qa.playtimeEvent(kind, usedMin, limitMin, resetMin)` chỉ trên localhost/`?qa=1`. Test `tests/net/session_age.test.mjs` (8) +
   `tests/net/age_playtime_ui.test.mjs` (15); 5 test net cũ chỉ thêm `ageBand: '18+'` vào tài khoản giả (hình dạng mới, không nới kỳ vọng).
+- **D0-9 (bảng 44 câu soạn sẵn, 21/10/2026):** `js/ui/chat.js` dựng `#chatPhrases` TRONG `#chatBox` (ngay trên ô nhập) — 7 nhóm
+  `PHRASE_GROUPS` ([1,8] … [39,44]), 44 nút cao ≥ 44 px, lưới tự xuống cột, cuộn DỌC; chạm một câu = `onSend(vi)` đúng đường chữ gõ
+  (máy tính gửi xong đóng chat, điện thoại giữ mở). Chế độ do MÁY CHỦ quyết: `EVENT CHAT_MODE` → `chat.setMode('free'|'preset', reason,
+  waitMin)`, mặc định PRESET tới khi nhận event (ẩn `#chatInput`/`#chatSendBtn`, mở chat là mở thẳng bảng câu + dòng `#chatModeNote`
+  `chatMode_<reason>`), `resetBlocks()` đưa về PRESET; `CHAT_REJECTED[PRESET_ONLY=9]` → `forcePreset()` (giữ lời giải thích cuối).
+  Câu soạn sẵn nhận được hiện bản `en` khi giao diện tiếng Anh; chữ gốc giữ ở `dataset.text` để `relabel()` đổi tại chỗ (báo cáo vẫn
+  dùng `msgRef`). Hàm thuần `PHRASE_GROUPS`/`displayText`/`modeNoteKey`; QA `net.qa.chatMode/openPhrases/chatModeState` chỉ localhost,
+  `?qa=1`. Test `tests/net/quickpanel.test.mjs` (7 test).
 - **D0-12 (vòng lặp tải lại iOS + chính sách dữ liệu, 21/10/2026):** `js/reloadloop.js` (thuần) giữ các mốc khởi động trong
   `(now − 180 s, now]` (`RELOAD_LOOP.MAX=3`, `STABLE_MS=120 s`, khoá `hp3d.boots`), không sửa mảng vào; `js/bootguard.js` thay
   `js/main.js` trong `index.html` — đọc/ghi `sessionStorage` (try/catch), đủ 3 lần trong 3 phút thì KHÔNG nạp main.js mà hiện hộp
