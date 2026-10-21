@@ -710,7 +710,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     `charset: 'utf8'` giữ chữ có dấu; số in gọn kiểu `-.785`). lib/: `legalComments: 'inline'` (giữ `@license`/`/*!` của three.js),
     lưới kiểm trên bản gỡ cả giấy phép; js/, sw.js, Worker, CSS: gỡ hết; HTML (`stripHtml`, quét tuần tự): bỏ `<!-- -->`, nội
     dung `<script>`/`<style>` qua esbuild, importmap/JSON giữ nguyên. esbuild ghim `0.28.2` trong `tools/qa/package.json`
-    (`cd tools/qa && npm ci`; thiếu → build báo rõ). Bản dựng 21/10: mã 7,2 → ~6 MB. Sau khi gỡ, chữ `audit/`, `Street View`,
+    (`cd tools/qa && npm ci`; thiếu → build báo rõ). Bản dựng 21/10: mã 7,2 → 5,2 MB (115 tệp, 112,7 MB). Sau khi gỡ, chữ `audit/`, `Street View`,
     `Google` (mọi dạng hoa/thường) ở BẤT KỲ tệp phát hành nào → TỪ CHỐI; ngoại lệ DUY NHẤT là CỤM CHỮ đích danh trong manifest
     `provenanceAcknowledged` (`{path, tokens:[{text, maxHits}]}`; mỗi lần nhắc phải nằm trong một cụm, đếm ≤ maxHits): ghi công
     giấy phép "Google Open Buildings" (CC BY 4.0, bắt buộc ghi) trong i18n.js ×2, cờ nguồn footprint `GOOGLE:` (buildings_data.js)
@@ -782,7 +782,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   (bỏ bước project create/list), địa chỉ thật đọc từ đầu ra deploy; manifest/VAN_HANH 17/.env.example đổi sang
   `https://haiphong3d.legendarytvst-d1d.workers.dev/`. Cùng đợt (chủ dự án 21/10): `X-Robots-Tag: noindex, nofollow` + `robots.txt Disallow: /` (thử kín);
   build_pages GỠ MỌI CHÚ THÍCH bằng esbuild (giữ giấy phép lib/), lưới cấm "audit/"/"Street View"/"Google" ở mọi tệp phát hành
-  (ngoại lệ: cụm ghi công giấy phép đích danh), baseline biển 840 → 763; giữ chân dung màu nhahat.glb (chủ dự án chấp nhận rủi ro).
+  (ngoại lệ: cụm ghi công giấy phép đích danh), baseline biển 840 → 763; giữ chân dung màu nhahat.glb (chủ dự án chấp nhận rủi ro). Kiểm dist đã gỡ: dựng 2 lần giống hệt từng byte (trừ version.json); diag full RTX 4060 + lite 890M (gpulock, ?assetsrc=pages) 0 lỗi JS; pages_net full/lite/mobile/server: CDN 0, hỏng 0, 404 = 0.
   Xem §9.
 - **2026-10-21 (Cloudflare Pages — vòng sửa 2 sau phản biện):** (1) phát hiện `js/world.js` vẫn PHÁT HÀNH ~200+ tên cửa hàng/người
   thật đọc từ pano (dlSign/w5Sign/hbSign/lnBoard, SHOWROOMS, ROW; 236/974 tên gốc còn trong dist) — world.js đang bị việc khác sửa nên
