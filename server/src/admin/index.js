@@ -182,10 +182,11 @@ export function register(app) {
     const params = [intParam(req.queryObj.limit, 50, 1, 200)];
     let where = '';
     if (st !== 'all') { if (!['open', 'actioned', 'dismissed'].includes(st)) throw httpError(400, 'bad_request'); params.push(st); where = 'WHERE r.status = $2'; }
-    // child-safety flags (self-harm, personal-info probing) always sort first (SO-4)
+    // an auto-escalated open report (D0-6) sorts first, then child-safety flags (self-harm, personal-info probing, SO-4)
     const rows = (await app.db.query(`SELECT r.*, (SELECT count(*)::int FROM reports x WHERE x.target_id = r.target_id AND x.status = 'open') AS open_on_target,
         (r.source = 'filter' AND (r.detail LIKE '%self_harm%' OR r.detail LIKE '%personal_info%')) AS safety
-      FROM reports r ${where} ORDER BY (r.status = 'open' AND r.source = 'filter' AND (r.detail LIKE '%self_harm%' OR r.detail LIKE '%personal_info%')) DESC, r.at DESC LIMIT $1`, params)).rows;
+      FROM reports r ${where} ORDER BY (r.status = 'open' AND r.escalated) DESC,
+        (r.status = 'open' AND r.source = 'filter' AND (r.detail LIKE '%self_harm%' OR r.detail LIKE '%personal_info%')) DESC, r.at DESC LIMIT $1`, params)).rows;
     return { reports: rows.map((x) => ({ ...x, sanction: chat().sanctionOf(x.target_id) })) };
   }, A);
 

@@ -340,7 +340,7 @@ function reportCard(rep) {
       rep.detail ? h('span', { class: 'muted small' }, '(' + why(rep.detail.split(',')) + ')') : null,
       rep.safety ? h('span', { class: 'pill bad' }, 'AN TOÀN TRẺ EM — xem trước') : null,
       rep.hits > 1 ? h('span', { class: 'pill bad' }, `${rep.hits} lần bị đánh dấu`) : null,
-      rep.source === 'player' && !rep.counts ? h('span', { class: 'pill', title: 'Không có bằng chứng người bị báo cáo đã nói gì gần người báo cáo, hoặc tài khoản báo cáo còn quá mới — không tính vào tự động khoá chat' }, 'không tính tự khoá') : null,
+      rep.source === 'player' && !rep.counts ? h('span', { class: 'pill', title: 'Không có bằng chứng người bị báo cáo đã nói gì gần người báo cáo — báo cáo này không tính vào tự động khoá chat (tài khoản báo cáo mới vẫn được tính nếu có bằng chứng)' }, 'không tính tự khoá') : null,
       rep.open_on_target > 1 ? h('span', { class: 'pill bad' }, `${rep.open_on_target} báo cáo đang chờ về người này`) : null,
       sanctionPills(rep.sanction)),
     ctx.length ? h('div', { class: 'ctx' }, ctx) : h('p', { class: 'muted small' }, 'Không có dòng chat nào quanh thời điểm báo cáo.'),

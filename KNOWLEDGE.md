@@ -576,6 +576,16 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   Đợt 1 thay bằng thang tin cậy; DM chưa có. Lỗi CSDL khi đọc chế tài lúc HELLO → BACKOFF + đóng 1001 (như `loadPlayer`), không bao giờ
   vào phiên với trạng thái chế tài chưa biết. Theo spec §0.1, khoá chat ẩn (shadow) CŨNG tính là chế tài → người bị khoá ẩn nhận
   `CHAT_MODE [PRESET, SANCTION]` (biết mình bị hạn chế, nhưng vẫn không biết tin của mình không ai thấy) — cân nhắc lại ở thang Đợt 1.
+- **D0-6 (leo thang báo cáo + hạn xoá nhật ký, 21/10/2026):** `chat.report` ghi `counts = evidence` (bỏ điều kiện người báo cáo
+  tin cậy) + cột `reporter_trusted`; đủ 3 người báo cáo khác nhau (tài khoản VÀ IP công cộng) trong 10 phút → có ≥ 1 người tin cậy
+  thì `autoSanction` theo thang cũ (không bao giờ shadow), KHÔNG ai tin cậy thì LUÔN bậc 1 (`mute` 10 phút) + đúng một alert
+  `automute`; mọi báo cáo được tính của đích đặt `escalated` TRƯỚC khi phát `sanction` để hàng chờ quản trị thấy ngay
+  (`ORDER BY (status='open' AND escalated) DESC` đứng đầu). Chống đua: các lần kiểm ngưỡng của CÙNG một đích chạy NỐI TIẾP (chuỗi promise
+  theo đích trong `createChat`) — hai báo cáo đồng thời chỉ ra MỘT lệnh khoá, và báo cáo quyết định tới khi lần kiểm trước đang chạy
+  KHÔNG bị bỏ qua (bỏ qua kiểu "đang bận thì thôi" làm mất lệnh khoá khi lần kiểm trước đã đếm xong trước khi dòng báo cáo mới có); lỗi trong phần leo thang chỉ ghi warn, báo cáo của người chơi vẫn trả OK. `POLICY.RETENTION_DAYS = 14`,
+  thêm `RESOLVED_CONTEXT_DAYS = 30` / `CONTEXT_MAX_DAYS = 90` / `ACTIONED_KEEP_DAYS = 365`: `purge()` xoá `chat_log` > 14 ngày,
+  ngữ cảnh báo cáo đã xử lý > 30 ngày, ngữ cảnh MỌI báo cáo (kể cả `open`) > 90 ngày, `dismissed` > 90 ngày, `actioned` > 365 ngày;
+  `sanctions` giữ nguyên (FK `report_id` ON DELETE SET NULL). Test `server/test/report_escalation.test.js` (10 test).
 - **D0-12 (vòng lặp tải lại iOS + chính sách dữ liệu, 21/10/2026):** `js/reloadloop.js` (thuần) giữ các mốc khởi động trong
   `(now − 180 s, now]` (`RELOAD_LOOP.MAX=3`, `STABLE_MS=120 s`, khoá `hp3d.boots`), không sửa mảng vào; `js/bootguard.js` thay
   `js/main.js` trong `index.html` — đọc/ghi `sessionStorage` (try/catch), đủ 3 lần trong 3 phút thì KHÔNG nạp main.js mà hiện hộp

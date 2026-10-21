@@ -67,10 +67,12 @@ export const POLICY = Object.freeze({
   SELFHARM_REJECT_EVERY_MS: 5000,  // gate-rejected self-harm lines: at most one recorded/appended per account per 5 s
                                    // (the reply still carries the support line; stops O(n²) JSONB rewrites — SEC chat DoS)
   GROOMING_ALERT_HITS: 2,          // personal-info probing hits by one account in the cooldown window → owner alert
-  // a player report counts toward the automatic mute only with evidence + a trusted reporter (fixer round 1, SEC-2/SO-5):
+  // a player report counts toward the automatic mute with evidence alone (Đợt 0 D0-6; fixer round 1, SEC-2/SO-5):
   //   evidence  the target said something the reporter could have seen in the last EVIDENCE_MS (the chatRef line, or a
   //             delivered line within EVIDENCE_RADIUS_M of the reporter)
-  //   trusted   the reporter's account is ≥ REPORTER_MIN_AGE_MS old with ≥ REPORTER_MIN_PLAY_S of play
+  //   trusted   the reporter's account is ≥ REPORTER_MIN_AGE_MS old with ≥ REPORTER_MIN_PLAY_S of play; with NO trusted
+  //             counted reporter the escalation stops at the first rung (10 min) and the reports are flagged for the
+  //             owner instead of climbing the ladder
   //   distinct  reporters are counted by account AND by public IP (/64 for IPv6)
   // Every report still reaches the owner's queue. Report-driven sanctions never go beyond a 24 h mute (shadow = owner
   // or filter only).
@@ -78,8 +80,11 @@ export const POLICY = Object.freeze({
   EVIDENCE_RADIUS_M: 60,
   REPORTER_MIN_AGE_MS: DAY,
   REPORTER_MIN_PLAY_S: 30 * 60,
-  RETENTION_DAYS: 30,
-  DISMISSED_KEEP_DAYS: 90,         // dismissed reports are deleted after this (resolved ones lose their chat copy at RETENTION_DAYS)
+  RETENTION_DAYS: 14,              // chat_log rows; reports snapshot their own context so raw lines are short-lived (§0.1)
+  RESOLVED_CONTEXT_DAYS: 30,       // a resolved (actioned / dismissed) report loses its chat copy after this …
+  CONTEXT_MAX_DAYS: 90,            // … and EVERY report (open ones too) loses it after this
+  DISMISSED_KEEP_DAYS: 90,         // dismissed reports are deleted after this
+  ACTIONED_KEEP_DAYS: 365,         // actioned reports (only metadata is left by then) are deleted after this
   FLUSH_MS: 1000,
 });
 
@@ -109,6 +114,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const lastFlag = new Map();     // accountId → {at, id (open filter report), probe (personal-info hits), cats}
   const shFlag = new Map();       // accountId → {at, id, hits, alerts, cats, idPromise (open self-harm report)}
   const lastSupportReject = new Map(); // accountId → at of the last gate-rejected self-harm line that was recorded/appended
+  const escalating = new Map();   // targetId → tail of its serialized threshold checks (concurrent reports must not sanction twice)
   let flushing = null;
 
   const m = metrics ? {
@@ -616,10 +622,10 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const ip = reporterSession.ip && !isExemptIp(reporterSession.ip) ? ipKey(reporterSession.ip) : null;
       let row;
       try {
-        row = await db.one(`INSERT INTO reports (source, reporter_id, reporter_name, target_id, target_name, reason, chat_ref, context, at, evidence, counts, reporter_ip)
-          VALUES ('player', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id, at`,
+        row = await db.one(`INSERT INTO reports (source, reporter_id, reporter_name, target_id, target_name, reason, chat_ref, context, at, evidence, counts, reporter_ip, reporter_trusted)
+          VALUES ('player', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id, at`,
         [rep, reporterSession.displayName || null, targetAccountId, targetName, rsn, chatRef ? chatRef >>> 0 : null, JSON.stringify(ctx), new Date(t),
-          evidence, evidence && trusted, ip]);
+          evidence, evidence, ip, trusted]);
       } catch (e) {
         if (/foreign key|violates/i.test(e.message)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
         throw e;
@@ -627,14 +633,43 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       m?.reports.inc(1, { source: 'player' });
       bus?.emit('report:new', { report: { id: row.id, source: 'player', reporterId: rep, targetId: targetAccountId, targetName, reason: rsn } });
       alerts?.send('report', `Báo cáo mới #${row.id}: ${reporterSession.displayName || 'người chơi'} báo cáo ${targetName || 'một người chơi'} (${REASON_VI[rsn]}).`).catch(() => {});
-      // ≥ 3 distinct trusted reporters with evidence (distinct accounts AND distinct public IPs) in 10 min → automatic mute
-      const c = await db.one(`SELECT count(DISTINCT reporter_id)::int AS n, count(DISTINCT COALESCE(reporter_ip, reporter_id::text))::int AS nip
-        FROM reports WHERE target_id = $1 AND source = 'player' AND counts AND status <> 'dismissed' AND at > $2`,
-      [targetAccountId, new Date(t - POLICY.REPORT_WINDOW_MS)]);
-      const n = Math.min(c.n, c.nip);
-      if (n >= POLICY.REPORT_THRESHOLD && remaining(targetAccountId, 'mute') === 0 && remaining(targetAccountId, 'shadow') === 0) {
-        await autoSanction(targetAccountId, 'auto_report', `${n} người báo cáo trong 10 phút`, row.id);
-      }
+      // Đợt 0 D0-6 (§0.1) — escalation. Evidence alone counts now (reporter_trusted records who was trusted); trust
+      // decides HOW FAR we go: ≥ 1 trusted counted reporter → the old ladder (never shadow); none trusted → ALWAYS the
+      // first rung (10 min) and every counted report of this target is marked `escalated` so it sorts to the top of the
+      // owner's queue. The threshold checks of one target are SERIALIZED (a per-target promise chain): remaining() only
+      // changes once sanction() has inserted its row, so two concurrent checks could both sanction (and push the target up
+      // the ladder later); simply SKIPPING a check while another is in flight would instead lose the deciding report when
+      // the in-flight check counted before that report's row existed. The report row is already queued: an escalation
+      // failure must not turn the player's report into an error.
+      const check = async () => {
+        // ≥ 3 distinct reporters with evidence (distinct accounts AND distinct public IPs) in 10 min → automatic mute
+        const c = await db.one(`SELECT count(DISTINCT reporter_id)::int AS n,
+            count(DISTINCT COALESCE(reporter_ip, reporter_id::text))::int AS nip,
+            COALESCE(bool_or(reporter_trusted), false) AS trusted
+          FROM reports WHERE target_id = $1 AND source = 'player' AND counts AND status <> 'dismissed' AND at > $2`,
+        [targetAccountId, new Date(t - POLICY.REPORT_WINDOW_MS)]);
+        const n = Math.min(c.n, c.nip);
+        if (n >= POLICY.REPORT_THRESHOLD && remaining(targetAccountId, 'mute') === 0 && remaining(targetAccountId, 'shadow') === 0) {
+          // mark BEFORE the sanction: its bus event reaches the player synchronously and the owner queue must already
+          // show these reports at the top by then
+          await db.query(`UPDATE reports SET escalated = true WHERE target_id = $1 AND source = 'player' AND counts
+            AND status <> 'dismissed' AND at > $2`, [targetAccountId, new Date(t - POLICY.REPORT_WINDOW_MS)]);
+          const why = `${n} người báo cáo trong 10 phút`;
+          if (c.trusted) {
+            await autoSanction(targetAccountId, 'auto_report', why, row.id);
+          } else {
+            // no trusted reporter among them (the first-night case): temporary 10-minute lock only, never the ladder
+            await sanction({ accountId: targetAccountId, kind: 'mute', ms: POLICY.LADDER[0].ms, reason: why, source: 'auto_report', reportId: row.id, actor: 'system' });
+            alerts?.send('automute', `Tự động khoá chat tạm thời 10 phút một người chơi (${why}) do báo cáo từ người báo cáo mới. Các báo cáo đã được đưa lên đầu hàng chờ quản trị — hãy xem ngay.`).catch(() => {});
+          }
+        }
+      };
+      const run = (escalating.get(targetAccountId) || Promise.resolve()).then(check).catch((e) => {
+        log?.warn('report escalation failed', { targetId: targetAccountId, reportId: row.id, err: e.message });
+      });
+      escalating.set(targetAccountId, run);
+      await run;
+      if (escalating.get(targetAccountId) === run) escalating.delete(targetAccountId);
       return { ok: true, code: REPORT_CODE.OK, reportId: row.id };
     },
 
@@ -750,17 +785,28 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     },
     listsVersion,
     getLists,
-    // retention (SPEC §3.3 "chat log 30 days", SEC-6): chat_log rows, AND the chat copies inside reports — a resolved
-    // report loses its context lines (bystanders' text, names, account ids) after `days`; dismissed reports are deleted
-    // after DISMISSED_KEEP_DAYS. Open reports keep their context until the owner decides.
+    // retention (Đợt 0 D0-6 / §0.1, SEC-6): chat_log keeps `days` (default 14); the chat copy inside a report follows
+    // its own clock — a resolved report loses it after max(days, RESOLVED_CONTEXT_DAYS), EVERY report (open ones too)
+    // after CONTEXT_MAX_DAYS; dismissed reports are deleted after DISMISSED_KEEP_DAYS and actioned ones (only metadata
+    // is left by then) after ACTIONED_KEEP_DAYS. Sanctions are kept: they carry no chat text and the ladder needs them.
     async purge(days = retentionDays) {
       if (!db) return 0;
+      // 1) raw chat lines older than `days` (reports that arrive later use their own snapshot)
       const r = await db.query('DELETE FROM chat_log WHERE at < now() - make_interval(days => $1)', [days]);
       if (r.rowCount) log?.info('chat_log purged', { rows: r.rowCount, days });
+      // 2) resolved reports: the chat copy is cleared after max(days, RESOLVED_CONTEXT_DAYS)
       const c = await db.query(`UPDATE reports SET context = '[]'::jsonb, purged_at = now() WHERE status <> 'open' AND purged_at IS NULL
-        AND at < now() - make_interval(days => $1)`, [days]);
+        AND at < now() - make_interval(days => $1)`, [Math.max(days, POLICY.RESOLVED_CONTEXT_DAYS)]);
+      // 3) EVERY report — still open ones included — loses its chat copy after CONTEXT_MAX_DAYS
+      const o = await db.query(`UPDATE reports SET context = '[]'::jsonb, purged_at = now() WHERE purged_at IS NULL
+        AND at < now() - make_interval(days => $1)`, [POLICY.CONTEXT_MAX_DAYS]);
+      // 4) dismissed reports
       const d = await db.query(`DELETE FROM reports WHERE status = 'dismissed' AND at < now() - make_interval(days => $1)`, [Math.max(days, POLICY.DISMISSED_KEEP_DAYS)]);
-      if (c.rowCount || d.rowCount) log?.info('reports purged', { contextCleared: c.rowCount, deleted: d.rowCount, days });
+      // 5) actioned reports (sanctions.report_id is ON DELETE SET NULL, so the sanction history survives)
+      const a = await db.query(`DELETE FROM reports WHERE status = 'actioned' AND at < now() - make_interval(days => $1)`, [Math.max(days, POLICY.ACTIONED_KEEP_DAYS)]);
+      if (c.rowCount || o.rowCount || d.rowCount || a.rowCount) {
+        log?.info('reports purged', { contextCleared: (c.rowCount || 0) + (o.rowCount || 0), deleted: (d.rowCount || 0) + (a.rowCount || 0), days });
+      }
       return r.rowCount || 0;
     },
     flush,
