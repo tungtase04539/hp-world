@@ -166,6 +166,7 @@ test('erase: kick 9 + 4009, no RAM line resurfaces, personal tables gone, tombst
   const G = await connectPlayer(s, 'BiXoa');
   const g = G.tokens;
   const other = await guest(s, 'NguoiBaoCao');
+  const third = await guest(s, 'NguoiChungKien');
   const db = s.app.db;
 
   // a line said right before the erase (still in the RAM ring/pending at this point, or in an in-flight batch)
@@ -174,12 +175,34 @@ test('erase: kick 9 + 4009, no RAM line resurfaces, personal tables gone, tombst
 
   await db.query('INSERT INTO playtime_daily (account_id, day, seconds) VALUES ($1, $2::date, 600) ON CONFLICT (account_id, day) DO UPDATE SET seconds = 600', [g.account.id, vnDayKey(Date.now())]);
   await db.query(`INSERT INTO social_blocks (account_id, target_id, kind) VALUES ($1, $2, 'block'), ($2, $1, 'mute')`, [g.account.id, other.account.id]);
+  const T0 = new Date().toISOString();
+  const json = (v) => JSON.stringify(v);
+  // the report G sent about another player: its context holds G's own line (who 'reporter') + the target's line
   const byG = await db.one(`INSERT INTO reports (source, reporter_id, reporter_name, target_id, target_name, reason, context, reporter_ip)
       VALUES ('player', $1, $2, $3, $4, 1, $5::jsonb, '203.0.113.9') RETURNING id`,
-    [g.account.id, g.account.displayName, other.account.id, other.account.displayName, JSON.stringify([{ ref: 7, at: new Date().toISOString(), name: 'ai đó', text: 'xin chào' }])]);
+    [g.account.id, g.account.displayName, other.account.id, other.account.displayName, json([
+      { ref: 7, at: T0, name: other.account.displayName, accountId: other.account.id, text: 'xin chào', who: 'target', mark: true },
+      { ref: 9, at: T0, name: g.account.displayName, accountId: g.account.id, text: 'câu của G', raw: 'cau cua G', reasons: ['flag'], who: 'reporter' },
+    ])]);
+  // a report between two OTHER players where G's line is only a bystander
+  const bystander = await db.one(`INSERT INTO reports (source, reporter_id, reporter_name, target_id, target_name, reason, context)
+      VALUES ('player', $1, $2, $3, $4, 2, $5::jsonb) RETURNING id`,
+    [other.account.id, other.account.displayName, third.account.id, third.account.displayName, json([
+      { ref: 10, at: T0, name: third.account.displayName, accountId: third.account.id, text: 'câu của người bị báo cáo', who: 'target' },
+      { ref: 11, at: T0, name: g.account.displayName, accountId: g.account.id, text: 'G nói xen vào' },
+    ])]);
+  // the report ABOUT G is the other player's safety record: it must stay exactly as it is
   const aboutG = await db.one(`INSERT INTO reports (source, reporter_id, reporter_name, target_id, target_name, reason, context)
       VALUES ('player', $1, $2, $3, $4, 2, $5::jsonb) RETURNING id`,
-    [other.account.id, other.account.displayName, g.account.id, g.account.displayName, JSON.stringify([{ ref: 8, at: new Date().toISOString(), name: g.account.displayName, text: 'câu bị báo cáo' }])]);
+    [other.account.id, other.account.displayName, g.account.id, g.account.displayName, json([
+      { ref: 8, at: T0, name: g.account.displayName, accountId: g.account.id, text: 'câu bị báo cáo', who: 'target', mark: true },
+    ])]);
+  // a filter report about G built from G's OWN blocked line (address / self-harm): its snapshot is personal data
+  const filterG = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, context)
+      VALUES ('filter', $1, $2, 0, 'self_harm,address', $3::jsonb) RETURNING id`,
+    [g.account.id, g.account.displayName, json([
+      { ref: 12, at: T0, name: g.account.displayName, accountId: g.account.id, text: 'nhà mình ở số 1 đường ABC', action: 'block' },
+    ])]);
   await db.query(`INSERT INTO sanctions (account_id, kind, until, reason, source) VALUES ($1, 'mute', now() + interval '1 hour', 'thử', 'admin')`, [g.account.id]);
 
   const req = await requestDeletion(g);
@@ -192,13 +215,16 @@ test('erase: kick 9 + 4009, no RAM line resurfaces, personal tables gone, tombst
   assert.equal(r.json.already, false);
   assert.equal(r.json.accountId, g.account.id);
   const e = r.json.erased;
-  assert.deepEqual(Object.keys(e).sort(), ['blocks', 'character', 'chatLog', 'identities', 'playtimeDays', 'refreshTokens', 'reportsAsReporter']);
+  assert.deepEqual(Object.keys(e).sort(), ['blocks', 'character', 'chatLog', 'contextRedacted', 'filterReportsCleared',
+    'identities', 'playtimeDays', 'refreshTokens', 'reportsAsReporter']);
   assert.equal(e.character, 1);
   assert.ok(e.identities >= 1, 'device identity removed');
   assert.ok(e.refreshTokens >= 1, 'refresh tokens removed');
   assert.equal(e.playtimeDays, 1);
   assert.equal(e.blocks, 2, 'both directions');
   assert.equal(e.reportsAsReporter, 1);
+  assert.equal(e.contextRedacted, 2, 'the report G sent + the bystander report');
+  assert.equal(e.filterReportsCleared, 1, 'the filter report about G');
 
   // 1) the live socket: SYS KICK(arg 9) then CLOSE.KICKED (4009); no limbo / resume
   const kick = await G.c.wait((m) => m.op === S2C.SYSTEM && m.code === SYS.KICK, 3000);
@@ -233,20 +259,53 @@ test('erase: kick 9 + 4009, no RAM line resurfaces, personal tables gone, tombst
   assert.equal(tomb.verified_phone_at, null);
   assert.equal(tomb.locale, 'vi');
 
-  // 5) reports: the one ABOUT G is untouched (evidence for others); the one G sent keeps only the report
+  // 5) reports: the one ABOUT G is untouched (evidence for others); in the ones G SENT or merely appears in, every
+  //    line of G is redacted; a filter report about G loses its snapshot and nickname entirely (D0-15 decisions 1-2)
   const keptAbout = await db.one('SELECT * FROM reports WHERE id = $1', [aboutG.id]);
   assert.ok(keptAbout, 'report about the erased account is kept');
   assert.equal(keptAbout.target_id, g.account.id);
   assert.equal(keptAbout.target_name, g.account.displayName);
   assert.equal(keptAbout.context.length, 1, 'its context is kept (retention §0.1 applies later)');
   assert.equal(keptAbout.reporter_id, other.account.id);
+  assert.deepEqual(keptAbout.context[0], {
+    ref: 8, at: T0, name: g.account.displayName, accountId: g.account.id, text: 'câu bị báo cáo', who: 'target', mark: true,
+  }, 'the target’s own report context is unchanged');
+  const redactedEl = (el) => {
+    assert.equal(el.erased, true);
+    assert.equal(el.name, 'người chơi đã xoá');
+    assert.equal(el.text, '[đã xoá]');
+    assert.equal(Object.hasOwn(el, 'accountId'), false, 'the account id is gone');
+    assert.equal(Object.hasOwn(el, 'raw'), false, 'the raw text is gone');
+    assert.equal(Object.hasOwn(el, 'reasons'), false);
+  };
   const keptBy = await db.one('SELECT * FROM reports WHERE id = $1', [byG.id]);
   assert.ok(keptBy, 'report the erased account sent is kept too');
   assert.equal(keptBy.reporter_id, null);
   assert.equal(keptBy.reporter_name, null);
   assert.equal(keptBy.reporter_ip, null);
   assert.equal(keptBy.target_id, other.account.id);
-  assert.equal(keptBy.context.length, 1, 'its context follows the §0.1 clock');
+  assert.equal(keptBy.context.length, 2, 'order and length are unchanged — the evidence order must survive');
+  assert.equal(keptBy.context[0].accountId, other.account.id, 'the other player’s line is untouched');
+  assert.equal(keptBy.context[0].text, 'xin chào');
+  redactedEl(keptBy.context[1]);
+  assert.equal(keptBy.context[1].who, 'reporter', 'who/ref/at/action/mark are kept');
+  assert.equal(keptBy.context[1].ref, 9);
+  assert.equal(keptBy.context[1].at, T0);
+  const keptBystander = await db.one('SELECT * FROM reports WHERE id = $1', [bystander.id]);
+  assert.ok(keptBystander, 'a report between two other players is kept');
+  assert.equal(keptBystander.context[0].accountId, third.account.id, 'the target line stays');
+  redactedEl(keptBystander.context[1]);
+  // no context of those reports names the erased account any more
+  for (const id of [byG.id, bystander.id]) {
+    const left = await db.one(`SELECT count(*)::int AS n FROM reports r WHERE r.id = $1
+      AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.context) e WHERE e->>'accountId' = $2)`, [id, g.account.id]);
+    assert.equal(left.n, 0, `report ${id} still names the erased account in its context`);
+  }
+  const keptFilter = await db.one('SELECT * FROM reports WHERE id = $1', [filterG.id]);
+  assert.ok(keptFilter, 'the filter report row is kept for the record');
+  assert.deepEqual(keptFilter.context, [], 'the filter snapshot (address / self-harm line) is cleared');
+  assert.equal(keptFilter.target_name, null, 'the nickname is gone');
+  assert.ok(keptFilter.purged_at, 'purged_at is stamped');
 
   // 6) the sanction history stays
   assert.equal(await count('sanctions', 'account_id = $1', [g.account.id]), 1);
@@ -290,9 +349,13 @@ test('erase: kick 9 + 4009, no RAM line resurfaces, personal tables gone, tombst
   const r2 = await api('POST', `/admin/api/deletions/${reqId}/erase`, {});
   assert.equal(r2.status, 200);
   assert.equal(r2.json.already, true);
-  assert.deepEqual(r2.json.erased, { blocks: 0, chatLog: 0, playtimeDays: 0, refreshTokens: 0, identities: 0, character: 0, reportsAsReporter: 0 });
+  assert.deepEqual(r2.json.erased, {
+    blocks: 0, chatLog: 0, playtimeDays: 0, refreshTokens: 0, identities: 0, character: 0,
+    reportsAsReporter: 0, contextRedacted: 0, filterReportsCleared: 0,
+  });
   assert.ok(await db.one('SELECT id FROM reports WHERE id = $1', [aboutG.id]));
   assert.ok(await db.one('SELECT id FROM reports WHERE id = $1', [byG.id]));
+  assert.ok(await db.one('SELECT id FROM reports WHERE id = $1', [filterG.id]));
   const audit2 = await db.one(`SELECT detail FROM admin_audit WHERE action = 'account_erase' AND target = $1 ORDER BY id DESC LIMIT 1`, [g.account.id]);
   assert.deepEqual(audit2.detail, { requestId: reqId, already: true });
 

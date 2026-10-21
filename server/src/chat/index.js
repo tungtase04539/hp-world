@@ -85,8 +85,17 @@ export const POLICY = Object.freeze({
   CONTEXT_MAX_DAYS: 90,            // … and EVERY report (open ones too) loses it after this
   DISMISSED_KEEP_DAYS: 90,         // dismissed reports are deleted after this
   ACTIONED_KEEP_DAYS: 365,         // actioned reports (only metadata is left by then) are deleted after this
+  OPEN_KEEP_DAYS: 365,             // an OPEN report nobody resolved is deleted after this too (metadata only by then)
   FLUSH_MS: 1000,
 });
+
+// CHAT_LOG_DAYS is an owner knob, but the published retention is POLICY.RETENTION_DAYS (privacy.html): a larger value
+// is clamped, a missing / invalid one falls back to the published 14 days, a smaller positive one is allowed.
+export function chatLogDays(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return POLICY.RETENTION_DAYS;
+  return Math.min(n, POLICY.RETENTION_DAYS);
+}
 
 const REASON_VI = { 1: 'chửi bới', 2: 'quấy rối', 3: 'gian lận', 4: 'spam', 5: 'tên xấu', 6: 'khác' };
 
@@ -322,6 +331,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
 
   async function selfHarmReport(session, line, f, t, retried = false) {
     const acc = session.accountId;
+    if (gone.has(acc)) return null;   // erased (D0-15): a line still in flight must not open a report afterwards
     const open = shFlag.get(acc);
     const st = open && t - open.at < POLICY.SELFHARM_COOLDOWN_MS ? open : null;
     if (st) {
@@ -352,8 +362,14 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     state.idPromise = (async () => {
       try {
         const ctx = await context(acc, line.ref, null);
+        if (gone.has(acc)) return null;   // erased while this report was being built (D0-15, in-flight INSERT)
+        // the INSERT itself refuses a tombstoned target: the account is the target of its own filter report, so a row
+        // committing after the erase must not resurrect the child's nickname + line (S-3)
         const r = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, chat_ref, context, at)
-          VALUES ('filter', $1, $2, 0, $3, $4, $5, $6) RETURNING id, at`, [acc, session.displayName || null, f.reasons.join(','), line.ref, JSON.stringify(ctx), new Date(t)]);
+          SELECT 'filter', $1::uuid, $2::text, 0, $3::text, $4::bigint, $5::jsonb, $6::timestamptz
+          WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE id = $1::uuid AND status = 'deleted')
+          RETURNING id, at`, [acc, session.displayName || null, f.reasons.join(','), line.ref, JSON.stringify(ctx), new Date(t)]);
+        if (!r) { if (shFlag.get(acc) === state) shFlag.delete(acc); return null; }
         state.id = r.id;
         m?.reports.inc(1, { source: 'filter' });
         bus?.emit('report:new', { report: { id: r.id, source: 'filter', targetId: acc, targetName: session.displayName, detail: f.reasons.join(',') } });
@@ -371,6 +387,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
 
   async function flagReport(session, line, f) {
     const acc = session.accountId;
+    if (gone.has(acc)) return null;   // erased (D0-15): never open a filter report for a tombstoned account
     const t = now();
     if (!db) return null;
     if (f.support) return selfHarmReport(session, line, f, t);
@@ -393,9 +410,14 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (lastFlag.get(acc) === st) lastFlag.delete(acc);
     }
     const ctx = await context(acc, line.ref, null);
+    if (gone.has(acc)) return null;   // erased while this report was being built (D0-15, in-flight INSERT)
     try {
+      // atomic tombstone check too: a row committing after the erase must not keep the child's nickname + line (S-3)
       const r = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, chat_ref, context, at)
-        VALUES ('filter', $1, $2, 0, $3, $4, $5, $6) RETURNING id, at`, [acc, session.displayName || null, f.reasons.join(','), line.ref, JSON.stringify(ctx), new Date(t)]);
+        SELECT 'filter', $1::uuid, $2::text, 0, $3::text, $4::bigint, $5::jsonb, $6::timestamptz
+        WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE id = $1::uuid AND status = 'deleted')
+        RETURNING id, at`, [acc, session.displayName || null, f.reasons.join(','), line.ref, JSON.stringify(ctx), new Date(t)]);
+      if (!r) return null;
       m?.reports.inc(1, { source: 'filter' });
       bus?.emit('report:new', { report: { id: r.id, source: 'filter', targetId: acc, targetName: session.displayName, detail: f.reasons.join(',') } });
       lastFlag.set(acc, { at: t, id: r.id, probe: probe ? 1 : 0, cats: new Set(f.reasons), alerted: false });
@@ -605,6 +627,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     async report(reporterSession, targetAccountId, reason, chatRef = 0) {
       const rep = reporterSession?.accountId;
       if (!rep || !isUuid(targetAccountId)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
+      if (gone.has(rep)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };   // erased account (D0-15)
       if (targetAccountId === rep) return { ok: false, code: REPORT_CODE.SELF };
       const t = now();
       const last = lastReport.get(rep);
@@ -623,16 +646,24 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const play = Math.max(Number(ra?.play_seconds) || 0, Number(reporterSession.playSeconds) || 0);
       const trusted = !!ra && t - new Date(ra.created_at).getTime() >= POLICY.REPORTER_MIN_AGE_MS && play >= POLICY.REPORTER_MIN_PLAY_S;
       const ip = reporterSession.ip && !isExemptIp(reporterSession.ip) ? ipKey(reporterSession.ip) : null;
+      // D0-15 (in-flight report): the INSERT itself refuses a reporter whose account was tombstoned while this report
+      // was being built — checking `gone` alone races with an erase that commits between the check and the INSERT.
+      if (gone.has(rep)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
       let row;
       try {
         row = await db.one(`INSERT INTO reports (source, reporter_id, reporter_name, target_id, target_name, reason, chat_ref, context, at, evidence, counts, reporter_ip, reporter_trusted)
-          VALUES ('player', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id, at`,
+          SELECT 'player', $1::uuid, $2::text, $3::uuid, $4::text, $5::smallint, $6::bigint, $7::jsonb, $8::timestamptz,
+                 $9::boolean, $10::boolean, $11::text, $12::boolean
+          WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE id = $1::uuid AND status = 'deleted')
+          RETURNING id, at`,
         [rep, reporterSession.displayName || null, targetAccountId, targetName, rsn, chatRef ? chatRef >>> 0 : null, JSON.stringify(ctx), new Date(t),
           evidence, evidence, ip, trusted]);
       } catch (e) {
         if (/foreign key|violates/i.test(e.message)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
         throw e;
       }
+      if (!row) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };   // reporter erased meanwhile → no row
+
       m?.reports.inc(1, { source: 'player' });
       bus?.emit('report:new', { report: { id: row.id, source: 'player', reporterId: rep, targetId: targetAccountId, targetName, reason: rsn } });
       alerts?.send('report', `Báo cáo mới #${row.id}: ${reporterSession.displayName || 'người chơi'} báo cáo ${targetName || 'một người chơi'} (${REASON_VI[rsn]}).`).catch(() => {});
@@ -812,7 +843,9 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     // retention (Đợt 0 D0-6 / §0.1, SEC-6): chat_log keeps `days` (default 14); the chat copy inside a report follows
     // its own clock — a resolved report loses it after max(days, RESOLVED_CONTEXT_DAYS), EVERY report (open ones too)
     // after CONTEXT_MAX_DAYS; dismissed reports are deleted after DISMISSED_KEEP_DAYS and actioned ones (only metadata
-    // is left by then) after ACTIONED_KEEP_DAYS. Sanctions are kept: they carry no chat text and the ladder needs them.
+    // is left by then) after ACTIONED_KEEP_DAYS; an open report nobody resolved goes after OPEN_KEEP_DAYS and every
+    // reporter_ip is cleared after RESOLVED_CONTEXT_DAYS (it is only used in the 10-minute escalation window).
+    // Sanctions are kept: they carry no chat text and the ladder needs them.
     async purge(days = retentionDays) {
       if (!db) return 0;
       // 1) raw chat lines older than `days` (reports that arrive later use their own snapshot)
@@ -828,8 +861,15 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const d = await db.query(`DELETE FROM reports WHERE status = 'dismissed' AND at < now() - make_interval(days => $1)`, [Math.max(days, POLICY.DISMISSED_KEEP_DAYS)]);
       // 5) actioned reports (sanctions.report_id is ON DELETE SET NULL, so the sanction history survives)
       const a = await db.query(`DELETE FROM reports WHERE status = 'actioned' AND at < now() - make_interval(days => $1)`, [Math.max(days, POLICY.ACTIONED_KEEP_DAYS)]);
-      if (c.rowCount || o.rowCount || d.rowCount || a.rowCount) {
-        log?.info('reports purged', { contextCleared: (c.rowCount || 0) + (o.rowCount || 0), deleted: (d.rowCount || 0) + (a.rowCount || 0), days });
+      // 6) reporter_ip is only needed inside the 10-minute distinct-reporter window: clear it after 30 days, open too
+      //    (fixed constant, never the caller's `days`)
+      const i = await db.query(`UPDATE reports SET reporter_ip = NULL WHERE reporter_ip IS NOT NULL
+        AND at < now() - make_interval(days => $1)`, [POLICY.RESOLVED_CONTEXT_DAYS]);
+      // 7) an OPEN report nobody resolved in a year is deleted like an actioned one (only metadata is left by then)
+      const k = await db.query(`DELETE FROM reports WHERE status = 'open' AND at < now() - make_interval(days => $1)`, [POLICY.OPEN_KEEP_DAYS]);
+      if (c.rowCount || o.rowCount || d.rowCount || a.rowCount || i.rowCount || k.rowCount) {
+        log?.info('reports purged', { contextCleared: (c.rowCount || 0) + (o.rowCount || 0), deleted: (d.rowCount || 0) + (a.rowCount || 0) + (k.rowCount || 0),
+          openDeleted: k.rowCount || 0, reporterIpsCleared: i.rowCount || 0, days });
       }
       return r.rowCount || 0;
     },
@@ -874,7 +914,13 @@ export function fmtDur(ms) {
 
 export async function register(app) {
   const log = app.log.child({ mod: 'chat' });
-  const days = Number(extraEnv(app, 'CHAT_LOG_DAYS')) > 0 ? Number(extraEnv(app, 'CHAT_LOG_DAYS')) : POLICY.RETENTION_DAYS;
+  // the published retention is 14 days (privacy.html): a larger CHAT_LOG_DAYS is clamped, never honoured
+  const asked = Number(extraEnv(app, 'CHAT_LOG_DAYS'));
+  const days = chatLogDays(asked);
+  if (Number.isFinite(asked) && asked > POLICY.RETENTION_DAYS) {
+    log.warn('CHAT_LOG_DAYS above the published 14 days — clamped', { asked, days });
+  }
+  log.info('chat retention', { days });
   // owner overrides (written by the admin page) live in <dataDir>/filter; the committed lists are the fallback
   const dataFilter = path.join(app.config.dataDir, 'filter');
   const dirs = path.resolve(dataFilter) === path.resolve(DEFAULT_FILTER_DIR) ? [DEFAULT_FILTER_DIR] : [dataFilter, DEFAULT_FILTER_DIR];

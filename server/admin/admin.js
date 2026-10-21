@@ -410,7 +410,8 @@ async function openPlayer(id) {
       h('p', { class: 'small muted' }, `Mã tài khoản ${a.id} · ${a.kind === 'guest' ? 'khách' : 'tài khoản'} · trạng thái ${a.status} · tạo ${dt(a.created_at)} · lần cuối ${dt(a.last_seen)} · đã chơi ${fmtPlay(a.play_seconds)}`),
       h('p', { class: 'small' }, 'Nhóm tuổi: ', h('b', {}, ageLabel(a.age_band)),
         a.age_set_at ? ` · đặt lúc ${dt(a.age_set_at)}` : ' · chưa từng đặt', ' · Hôm nay ', todayText(r.todayMin)),
-      ageControl(a),
+      // Đợt 0 D0-15: a tombstoned account (reachable through a kept report) has no age band to set — show no control
+      a.status === 'deleted' ? null : ageControl(a),
       h('div', { class: 'meta' }, sanctionPills(r.sanction), h('span', { class: 'small muted' }, ` chặn ${r.blocks?.blocking ?? 0} người · bị ${r.blocks?.blocked_by ?? 0} người chặn`)),
       actionBar(act),
       h('h3', {}, 'Xử phạt'),
@@ -439,9 +440,9 @@ async function refreshDeletionBadge() {
     return r;
   } catch { return null; }
 }
-const DEL_WAIT_ASK = 'Sẽ xoá vĩnh viễn: biệt danh, nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, các phiên đăng nhập, mã thiết bị, danh sách chặn, nhật ký chat và tên của người này trên các báo cáo đã gửi.\n\n'
+const DEL_WAIT_ASK = 'Sẽ xoá vĩnh viễn: biệt danh, nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, các phiên đăng nhập, mã thiết bị, danh sách chặn, nhật ký chat; tên và các dòng chat của người này trong những báo cáo người đó đã gửi hoặc có mặt; báo cáo tự động của bộ lọc về dòng chat của người đó.\n\n'
   + 'Người đang chơi sẽ bị đưa ra khỏi thành phố ngay.\n\n'
-  + 'GIỮ LẠI: báo cáo của người khác gửi về người này (theo hạn xoá dữ liệu) và lịch sử chế tài.\n\n'
+  + 'GIỮ LẠI: báo cáo của người khác gửi về người này (theo hạn xoá dữ liệu), lịch sử chế tài và nhật ký quản trị.\n\n'
   + 'KHÔNG HOÀN TÁC ĐƯỢC. Tiếp tục?';
 async function eraseDeletionRequest(r, ev, reload) {
   const who = r.displayName || 'người chơi này';

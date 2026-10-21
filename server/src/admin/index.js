@@ -300,9 +300,16 @@ export function register(app) {
     if (typeof ageBand !== 'string' || !isAgeBand(ageBand)) throw httpError(400, 'bad_age_band');
     const row = await app.db.one(`UPDATE accounts a SET age_band = $2, age_set_at = now()
         FROM (SELECT id, age_band FROM accounts WHERE id = $1) prev
-       WHERE a.id = prev.id
+       WHERE a.id = prev.id AND a.status <> 'deleted'
       RETURNING a.id, a.age_band, prev.age_band AS old_band`, [id, ageBand]);
-    if (!row) throw httpError(404, 'not_found');
+    if (!row) {
+      // a tombstoned account keeps no age band (D0-15): the player page stays reachable through a kept report, but
+      // the owner must not write personal data back onto the tombstone. No audit row in either failure case.
+      const cur = await app.db.one('SELECT status FROM accounts WHERE id = $1', [id]);
+      if (!cur) throw httpError(404, 'not_found');
+      if (cur.status === 'deleted') throw httpError(409, 'account_deleted');
+      throw httpError(404, 'not_found');
+    }
     await audit(req, 'age_set', id, { from: row.old_band, to: ageBand });
     const sessions = app.has('sessions') ? app.get('sessions') : null;
     const liveSession = sessions ? sessions.get(id) : null;
