@@ -7,14 +7,19 @@ import { Writer, encodeHello, encodeReady, encodeState, encodeChat, encodePing, 
 import { S2C, PROTO_VERSION } from '../../js/shared/protocol.js';
 
 // TEST_DB_URL set (node test/core_pg.mjs) → the same tests run on Docker Postgres 17 with a fresh schema per boot
+//
+// Đợt 0 D0-5: the old chat tests type free text from accounts created a moment earlier. bootCore therefore opts them
+// out of the interim chat gate (CHAT_FREE_MIN_PLAY_S / CHAT_FREE_MIN_ACCOUNT_AGE_H = 0, §2.4); a test that needs the
+// real thresholds passes them explicitly. bootTestServer itself (helpers/client.mjs) keeps the real defaults.
+const CORE_OVER = { INVITE_REQUIRED: 'false', CHAT_FREE_MIN_PLAY_S: '0', CHAT_FREE_MIN_ACCOUNT_AGE_H: '0' };
 export async function bootCore(over = {}) {
   const url = process.env.TEST_DB_URL;
   if (url) {
     const db = await createDb({ driver: 'pg', url, poolMax: 2 });
     try { await db.exec('DROP SCHEMA public CASCADE; CREATE SCHEMA public;'); } finally { await db.close(); }
-    return bootTestServer({ INVITE_REQUIRED: 'false', DB_URL: url, DB_DRIVER: 'pg', ...over });
+    return bootTestServer({ ...CORE_OVER, DB_URL: url, DB_DRIVER: 'pg', ...over });
   }
-  return bootTestServer({ INVITE_REQUIRED: 'false', ...over });
+  return bootTestServer({ ...CORE_OVER, ...over });
 }
 
 export const deviceId = () => 'dev_' + crypto.randomBytes(8).toString('hex');

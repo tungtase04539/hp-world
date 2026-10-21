@@ -13,6 +13,11 @@
 //       flagged      the line went to the owner's queue                                             [additive]
 //       support      self-harm words: also send EVENT SUPPORT_LINE to the sender                    [additive]
 //       retryAfterMs for RATE / SLOW_MODE / MUTED (EVENT CHAT_REJECTED args[1])                     [additive]
+//   Đợt 0 D0-5 — the interim chat gate: when session.chatMode === 'preset' (set by the gateway from the DB row, never
+//   by the client) a line that is not exactly one of the 44 quick phrases (js/shared/quickchat.js presetId) is rejected
+//   with reason 'preset_only' / CHAT_CODE.PRESET_ONLY (9), before the rate gate; mute still wins. `session.chatMode`
+//   absent (bare unit-test objects) keeps the old behaviour. A line blocked only for personal details (address, school,
+//   phone, handle, url) is CHAT_CODE.PERSONAL_INFO (10); any coarser category keeps CHAT_CODE.BLOCKED (5).
 //   chat.report(reporterSession, targetAccountId, reason, chatRef) → Promise<{ ok, code, reportId? }>   (REPORT_CODE)
 //   chat.isMuted(accountId) → boolean (sync, cached)
 //   chat.nicknameCheck(name) → { ok, reason }   (textfilter + brands + reserved names)
@@ -25,6 +30,7 @@
 // Bus: listens to 'player:join' (preload blocks) / 'player:leave'; emits 'sanction' {accountId, kind, until, seconds,
 // reason, source, id, revoked?} (S2: mute → EVENT SANCTION, kick / ban → close the socket) and 'report:new' {report}.
 import { analyzeChat, checkNickname, normalize, setLists, getLists, listsVersion, isPhoneDigits } from '../../../js/shared/textfilter.js';
+import { presetId } from '../../../js/shared/quickchat.js';
 import { CHANNEL, CHAT_CODE, REPORT_CODE, REPORT_REASON } from '../../../js/shared/protocol.js';
 import { CHAT } from '../../../js/shared/constants.js';
 import { Bucket, levenshtein, dupKey, posOf, isUuid, extraEnv } from './util.js';
@@ -78,6 +84,13 @@ export const POLICY = Object.freeze({
 });
 
 const REASON_VI = { 1: 'chửi bới', 2: 'quấy rối', 3: 'gian lận', 4: 'spam', 5: 'tên xấu', 6: 'khác' };
+
+// DOT0_SPEC §2.7 / D0-5 — CHAT_REJECTED code for a blocked line. f.reasons mixes category reasons with annotations
+// ('flag', 'split', 'evasion', 'mixed_script', 'control', 'caps', 'flood') and non-blocking hits ('personal_info'
+// probe and 'self_harm' only flag; 'profanity_mild' masks). Only a line whose blocking reasons are ALL personal
+// details gets CHAT_CODE.PERSONAL_INFO; anything coarser (swearing, sexual, hate, scam) stays CHAT_CODE.BLOCKED.
+const BLOCKING_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school', 'profanity', 'sexual', 'hate', 'scam']);
+const PERSONAL_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school']);
 
 export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now(), filterDirs, retentionDays = POLICY.RETENTION_DAYS } = {}) {
   const dirs = filterDirs || [DEFAULT_FILTER_DIR];
@@ -514,6 +527,13 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (muteLeft > 0) return rejectSupport(session, channel, cut?.support ? cut : f, 'muted', 'muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff), t);
       if (f.reasons[0] === 'empty') return reject('empty', CHAT_CODE.EMPTY);
       if (cut) return rejectSupport(session, channel, cut, 'too_long', 'too_long', CHAT_CODE.TOO_LONG, 0, t);
+      // Đợt 0 D0-5 — the interim chat gate (§0.1, §2.2): a 'preset' session may send ONLY the 44 quick phrases. Exactly
+      // 'preset' on purpose: a bare session object without the field (old unit tests) keeps the old behaviour; the
+      // gateway always sets it. A refused line still gets the support line + the self-harm report through
+      // rejectSupport, and a valid phrase then passes every old gate below (rate, duplicate, filter, strikes, shadow).
+      if (session.chatMode === 'preset' && presetId(text) === 0) {
+        return rejectSupport(session, channel, f, 'preset_only', 'preset_only', CHAT_CODE.PRESET_ONLY, 0, t);
+      }
       // rate: 1 / 2 s burst 3; slow mode 1 / 5 s for accounts with < 10 min of play
       const slow = (Number(session.playSeconds) || 0) < CHAT.SLOW_MODE_PLAY_S;
       const bk = acc + (slow ? '|s' : '');
@@ -564,7 +584,10 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
           strikes.delete(acc);
           autoSanction(acc, 'auto_filter', 'nhiều tin nhắn bị chặn liên tiếp').catch((e) => log?.warn('auto sanction failed', { err: e.message }));
         }
-        return reject('blocked', CHAT_CODE.BLOCKED, 0, { ref: line.ref, flagged: f.flag, support: !!f.support, reasons: f.reasons });
+        // personal details only → CHAT_CODE.PERSONAL_INFO (10); any coarser category → CHAT_CODE.BLOCKED (5)
+        const br = f.reasons.filter((r) => BLOCKING_REASONS.has(r));
+        const code = br.length && br.every((r) => PERSONAL_REASONS.has(r)) ? CHAT_CODE.PERSONAL_INFO : CHAT_CODE.BLOCKED;
+        return reject('blocked', code, 0, { ref: line.ref, flagged: f.flag, support: !!f.support, reasons: f.reasons });
       }
       if (f.flag) flagReport(session, line, f).catch(() => {});
       return { ok: true, deliverText: f.text, shadow, reason: null, code: CHAT_CODE.OK, ref: line.ref, flagged: f.flag, support: f.support, retryAfterMs: 0 };

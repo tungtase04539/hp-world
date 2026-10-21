@@ -226,6 +226,12 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       reminderS: g.int('PLAYTIME_REMINDER_S', 1800, nodeEnv === 'production' ? 300 : 1, 86400),
       warnBeforeS: g.int('PLAYTIME_WARN_BEFORE_S', 300, 0, 3600),
       kickGraceMs: g.int('PLAYTIME_KICK_GRACE_MS', 3000, 0, 30000),
+      // D0-5 — the interim chat gate (§0.1, §2.2): who may type free text until the trust ladder of Đợt 1. The
+      // account-age key is read in HOURS (as named) and stored in SECONDS (what chatModeFor() expects).
+      chatFreeText: g.bool('CHAT_FREE_TEXT', true),                       // owner's emergency switch: off = preset only
+      chatFreeMinPlayS: g.int('CHAT_FREE_MIN_PLAY_S', 3600, 0, 864000),
+      chatFreeMinAccountAgeS: g.int('CHAT_FREE_MIN_ACCOUNT_AGE_H', 24, 0, 720) * 3600,
+      chatFreeCleanDays: g.int('CHAT_FREE_CLEAN_DAYS', 7, 0, 90),
     },
   };
   return deepFreeze(cfg);

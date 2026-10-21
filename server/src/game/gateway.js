@@ -8,6 +8,9 @@
 //   ticket asked before the account lowered itself) → SYSTEM KICK(ADMIN) + close 4009; over the daily limit →
 //   SYSTEM KICK(PLAYTIME) + close 4009, no session created. The live session stores the band in s.ageBand, which
 //   game/playtime.js re-reads every second (a lowering applies at once).
+//   D0-5: the session's chat mode ('preset' | 'free') is computed at admit from the DB (band, accounts.created_at,
+//   play_seconds, newest un-revoked mute/shadow/ban) with the shared chatModeFor(); EVENT CHAT_MODE goes out once
+//   after READY / RESUMED and again whenever it changes (each chat line, a 10 s sweep, the sanction and age buses).
 //   STATE → validation (game/validate.js) → accepted pose / CORRECT / kick. ACTION: MOUNT/DISMOUNT/CALL_MOTO/
 //   BLOCK_PLAYER/UNBLOCK_PLAYER/EMOTE (EVENT ACTION_RESULT [reqId, ACTION_RESULT]). CHAT → chat.handle() → SAY within
 //   40 m (shadow-mute → sender only; recipients' block lists respected). REPORT → chat.report(). PING → PONG.
@@ -16,14 +19,14 @@
 //
 // Service 'gateway' (tests / bench): { handlers: {open, message, close}, stats() }
 import { Writer, decodeC2S, encodePong, encodeSystem, encodeWelcome, encodeWorld, encodeCorrect, encodeEvent, encodeChatS } from '../../../js/shared/codec.js';
-import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND } from '../../../js/shared/protocol.js';
+import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND, CHAT_MODE } from '../../../js/shared/protocol.js';
 import { RATE, NET, CHAT, MODE, LAND_H, SFLAG } from '../../../js/shared/constants.js';
 import { vmaxOf, clampY, isMountedMode } from '../../../js/shared/move.js';
 import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
 import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
 import { chooseSpawn } from './spawn.js';
-import { canPlay } from '../../../js/shared/safety.js';
+import { canPlay, chatModeFor } from '../../../js/shared/safety.js';
 
 // EVENT ACTION_RESULT args[1] — the constant lives in js/shared/protocol.js since the integration (re-exported here)
 export { ACTION_RESULT };
@@ -70,6 +73,42 @@ export function register(app) {
   };
   const send = (conn, bytes) => { bytesOut.inc(bytes.length); return conn.send(bytes); };
   const now = () => app.nowMs();
+
+  // ---- Đợt 0 D0-5 — the interim chat gate (§2.2, §2.7) ----------------------------------------------------------
+  // The server decides who may type free text; the client only displays it. chatModeFor() is the shared policy —
+  // this file only feeds it the session's state from the DB (never from the ticket/JWT/client) and sends the event.
+  //   quiet  the socket is not READY yet (fresh HELLO / takeover): store the mode, send nothing.
+  //   force  READY / RESUMED: a new client knows nothing, so it always gets one CHAT_MODE event.
+  function refreshChatMode(s, { force = false, quiet = false } = {}) {
+    const r = chatModeFor({
+      band: s.ageBand ?? null,
+      accountCreatedMs: s.accountCreatedMs,
+      playSeconds: s.playSeconds,
+      lastSanctionMs: s.lastSanctionMs,
+      freeTextEnabled: config.safety.chatFreeText,
+      minPlayS: config.safety.chatFreeMinPlayS,
+      minAccountAgeS: config.safety.chatFreeMinAccountAgeS,
+      cleanDays: config.safety.chatFreeCleanDays,
+    }, Date.now());
+    const mode = r.mode === CHAT_MODE.FREE ? 'free' : 'preset';
+    const changed = mode !== s.chatMode || r.reason !== s.chatReason;
+    s.chatMode = mode;
+    if (quiet) return r;
+    if ((changed || force) && s.conn) {
+      s.chatReason = r.reason;
+      // args [CHAT_MODE, CHAT_MODE_REASON, waitMin (0 = not applicable)] — i32 on the wire
+      send(s.conn, encodeEvent(w, EVENT.CHAT_MODE, [r.mode, r.reason, Math.ceil(r.waitS / 60)]));
+    }
+    return r;
+  }
+  // Newest mute/shadow/ban that has not been revoked (kick / warn are history only, §0.1). A DB failure must never
+  // start a session with an unknown sanction state — the caller reacts like a failed loadPlayer.
+  async function latestSanctionMs(accountId) {
+    const row = await app.db.one(`SELECT max(starts_at) AS at FROM sanctions WHERE account_id = $1 AND revoked_at IS NULL
+      AND kind IN ('mute','shadow','ban')`, [accountId]);
+    const t = row && row.at ? new Date(row.at).getTime() : 0;
+    return Number.isFinite(t) ? t : 0;
+  }
 
   function bad(conn) {
     decErr.inc();
@@ -121,6 +160,7 @@ export function register(app) {
       if (s.aoi) { s.aoi.namesSent.clear(); s.aoi.pendingNames.length = 0; }
       send(conn, encodeSystem(w, SYS.RESUMED, e.netId));
       S.activate(s);
+      refreshChatMode(s, { force: true });     // §2.7: one CHAT_MODE after RESUMED too (the client may be a new page)
       if (s.v.pending) sendCorrect(s, CORRECT_REASON.SERVER_MOVE, false);
       mHello.inc(1, { r: 'resumed' });
     } else {
@@ -248,6 +288,19 @@ export function register(app) {
       conn.close(CLOSE.KICKED, 'playtime');
       return;
     }
+    // Đợt 0 D0-5: the chat gate needs accounts.created_at and the newest un-revoked mute/shadow/ban. Read BEFORE the
+    // takeover/create branch so a fresh session and a takeover are judged alike. A DB error ends this HELLO: a session
+    // must never start with an unknown sanction state (that could open free text for a sanctioned account).
+    let lastSanctionMs;
+    try { lastSanctionMs = await latestSanctionMs(v.accountId); } catch (e) {
+      log.error('hello: loading the chat-gate sanctions failed', { err: e });
+      send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+      conn.close(CLOSE.GOING_AWAY, 'db');
+      return;
+    }
+    if (conn.closed) return;
+    // NaN (an unparseable created_at) is left as is on purpose: chatModeFor treats it as "created just now" → preset.
+    const accountCreatedMs = p.account.created_at != null ? new Date(p.account.created_at).getTime() : NaN;
     let s = S.get(v.accountId);
     if (s) {
       // one session per account: the newest connection wins, the avatar (netId, position) is kept
@@ -262,6 +315,11 @@ export function register(app) {
       R.revoke(s);
       s.tier = tier; s.worldVersion = wv;
       s.ageBand = band;                       // a new join reads the band again ("effective at the next join")
+      s.accountCreatedMs = accountCreatedMs;
+      s.lastSanctionMs = lastSanctionMs;
+      // a takeover keeps the live playSeconds (the newer value). Quiet: the new socket is not READY yet — the READY
+      // handler sends the one CHAT_MODE event a new client needs.
+      refreshChatMode(s, { quiet: true });
       mHello.inc(1, { r: 'takeover' });
       attach(conn, s, { resumed: false });
       return;
@@ -277,6 +335,9 @@ export function register(app) {
     const c = p.character;
     s.characterId = c.id; s.nickname = c.nickname; s.displayName = c.displayName; s.kind = p.account.kind;
     s.playSeconds = p.account.play_seconds; s.tier = tier; s.worldVersion = wv;
+    s.accountCreatedMs = accountCreatedMs;
+    s.lastSanctionMs = lastSanctionMs;
+    refreshChatMode(s, { quiet: true });       // the READY handler sends the event (§2.7)
     s.v = V.createValidator();
     const e = s.entity;
     e.name = c.displayName;
@@ -472,6 +533,9 @@ export function register(app) {
       send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.RATE, s.bChat.retryAfterMs(performance.now())]));
       return;
     }
+    // D0-5: judge every line on the CURRENT state — play seconds grow every second, a mute may have just landed. The
+    // mode event (only when something changed) goes out before the chat reply; chat.handle() then applies the gate.
+    refreshChatMode(s, {});
     let res;
     try { res = await chat().handle(s, channel, text); } catch (e) { log.error('chat.handle threw', { err: e }); return; }
     if (s.state !== 'active' || !s.conn) return;
@@ -549,9 +613,14 @@ export function register(app) {
       // allowed to PING and send HELLO, so it cannot sit in the pre-auth pool doing anything else)
       if (!s) { if (d.st === 'hello') { decErr.inc(); conn.close(CLOSE.POLICY, 'hello first'); } return; }
       switch (m.op) {
-        case C2S.READY:
-          if (s.state === 'welcomed') S.activate(s);
+        case C2S.READY: {
+          // Đợt 0 D0-5: a brand-new client knows nothing about its chat mode → always one CHAT_MODE event after READY
+          // (§2.7). A repeated READY on an already active session must not repeat it.
+          const first = s.state === 'welcomed';
+          if (first) S.activate(s);
+          if (first) refreshChatMode(s, { force: true });
           return;
+        }
         case C2S.STATE: onState(conn, s, m); return;
         case C2S.ACTION: onAction(conn, s, m); return;
         case C2S.CHAT: onChat(conn, s, m).catch((e) => log.error('chat failed', { err: e })); return;
@@ -596,6 +665,14 @@ export function register(app) {
           s.conn.close(CLOSE.HELLO_TIMEOUT, 'ready timeout');
         }
       }
+      // Đợt 0 D0-5: re-evaluate the chat gate at least every 10 s for live sessions (§2.7 requires ≤ 60 s). The event
+      // goes out only on a real change, so a session that crosses CHAT_FREE_MIN_PLAY_S opens free text by itself.
+      for (const s of S.active) {
+        if (!s.conn) continue;
+        if (t - (s.chatModeAt || 0) < 10_000) continue;
+        s.chatModeAt = t;
+        refreshChatMode(s, {});
+      }
     });
   });
   // sanctions from the moderation side (S3, SERVER.md §3.3 item 5): kick → SYSTEM KICK(ADMIN) + close 4009;
@@ -617,6 +694,28 @@ export function register(app) {
     } else if (kind === 'warn' && s.conn && !revoked) {
       send(s.conn, encodeEvent(w, EVENT.SANCTION, [SANCTION_KIND.WARN, 0]));
     }
+    // Đợt 0 D0-5: a mute / shadow / ban starts the clean window of the chat gate (§2.2 step 4); the SANCTION event
+    // above always goes out first. Revoking does not clear the gate blindly — another live sanction may remain — so
+    // the newest un-revoked one is read again; on a DB error the old value is kept (stays preset).
+    if (kind === 'mute' || kind === 'shadow' || kind === 'ban') {
+      if (!revoked) {
+        s.lastSanctionMs = Date.now();
+        refreshChatMode(s, {});
+      } else {
+        latestSanctionMs(s.accountId).then((at) => {
+          if (S.get(s.accountId) !== s || s.state === 'closed') return;
+          s.lastSanctionMs = at;
+          refreshChatMode(s, {});
+        }, (e) => log.warn('chat mode: sanction reload failed — keeping the old state', { err: e.message }));
+      }
+    }
+  });
+  // D0-5: a lowering through POST /v1/account/age applies to the live chat gate at once (api/auth.js already updated
+  // live.ageBand and emitted this). Raising a band can never happen through that route.
+  app.bus.on('account:age_band', ({ accountId } = {}) => {
+    if (!S || !accountId) return;
+    const s = S.get(accountId);
+    if (s) refreshChatMode(s, {});
   });
   // owner broadcast (admin page) → S2C CHAT on the SYSTEM channel from netId 0; restart notice → SYSTEM RESTART_IN
   app.bus.on('admin:broadcast', ({ text, ref } = {}) => { if (S && text) S.broadcastChat(text, CHANNEL.SYSTEM, ref >>> 0); });

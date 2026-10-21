@@ -565,6 +565,17 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   (không limbo, không RESUME được, vị trí đã lưu); `/v1/join` trả 403 `playtime_over {retryAfterS, resetAt}` tới 0 giờ VN; qua 0 giờ VN bộ đếm
   về 0, cờ WARN/REMINDER reset và `sessions.flush()` chạy một lần. `PLAYTIME_ENFORCE=false` vẫn đếm + nhắc nhưng không WARN/OVER/đá/chặn.
   **Hạn chế đã biết:** tuổi tự khai, tạo tài khoản thứ hai (cần mã mời mới) là lách được — thiện chí, chưa phải tuân thủ.
+- **D0-5 (cổng chat tạm thời, 21/10/2026):** `game/gateway.js` tính `s.chatMode` lúc admit từ CSDL (`age_band`, `accounts.created_at`,
+  `play_seconds`, `max(starts_at)` của mute/shadow/ban CHƯA thu hồi) bằng `chatModeFor()` (`js/shared/safety.js`), gửi
+  `EVENT CHAT_MODE [mode, reason, waitMin]` một lần sau READY/RESUMED rồi mỗi khi đổi (mỗi tin chat + quét 10 s/lần; mute qua bus
+  `sanction`, hạ nhóm qua bus `account:age_band`); phiên mới mặc định `chatMode='preset'` (đóng khi chưa biết). `chat/index.js` chặn
+  chữ tự do của phiên preset bằng `presetId(text)` → `CHAT_REJECTED [9, 0]` TRƯỚC cổng tốc độ (mute vẫn thắng; câu tự hại vẫn qua
+  `rejectSupport` → SUPPORT_LINE + báo cáo), và mã 10 `PERSONAL_INFO` khi MỌI lý do chặn là phone/handle/url/address/school (còn lại 5).
+  Bốn khoá `CHAT_FREE_TEXT`, `CHAT_FREE_MIN_PLAY_S`, `CHAT_FREE_MIN_ACCOUNT_AGE_H` (đọc giờ, lưu giây), `CHAT_FREE_CLEAN_DAYS` trong
+  `config.safety`; `bootCore` đặt hai ngưỡng chờ về 0 cho test chat cũ, `bootTestServer` giữ mặc định thật. Test `server/test/chat_gate.test.js`.
+  Đợt 1 thay bằng thang tin cậy; DM chưa có. Lỗi CSDL khi đọc chế tài lúc HELLO → BACKOFF + đóng 1001 (như `loadPlayer`), không bao giờ
+  vào phiên với trạng thái chế tài chưa biết. Theo spec §0.1, khoá chat ẩn (shadow) CŨNG tính là chế tài → người bị khoá ẩn nhận
+  `CHAT_MODE [PRESET, SANCTION]` (biết mình bị hạn chế, nhưng vẫn không biết tin của mình không ai thấy) — cân nhắc lại ở thang Đợt 1.
 - **D0-12 (vòng lặp tải lại iOS + chính sách dữ liệu, 21/10/2026):** `js/reloadloop.js` (thuần) giữ các mốc khởi động trong
   `(now − 180 s, now]` (`RELOAD_LOOP.MAX=3`, `STABLE_MS=120 s`, khoá `hp3d.boots`), không sửa mảng vào; `js/bootguard.js` thay
   `js/main.js` trong `index.html` — đọc/ghi `sessionStorage` (try/catch), đủ 3 lần trong 3 phút thì KHÔNG nạp main.js mà hiện hộp
