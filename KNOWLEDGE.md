@@ -54,6 +54,7 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 | `js/footprints.js` | Tra cứu footprint nhà thật ĐANG VẼ (world.rbData/rbGrid của WP2, không có thì chỉ địa danh LM_POLY) cho gameplay: camera chống xuyên tường, chỗ xuống xe, người đi bộ |
 | `js/trees.js` | HỆ CÂY instanced (Đợt 3 WP4): `plant/plantLocal` (mọi helper cây chỉ xếp hàng), `plantStreetTrees` (trồng theo dữ liệu dọc phố), `buildTrees` (atlas lá + kit 12 loài — W3-G thêm cây cảnh TOPI, me tây ME, cắt trụi "bộ xương" LOP + LOD gần/xa/hero GLB) — xem §10 (WP4-trees, W2-B, W3-G) |
 | `js/treemap.js` | **SINH TỰ ĐỘNG** bởi `tools/gen_treemap.mjs` từ `audit/audit_enriched.json` (thảm cây 551 pano, 23 số/pano — W3-G 21, Đ3-W5-C thêm garden/vines — đọc bằng `PANO_VEG_STRIDE`) — KHÔNG sửa tay |
+| `js/view_evidence.js` + `js/viewev.js` | Đợt 6 W6-D: `view_evidence.js` **SINH TỰ ĐỘNG** bởi `tools/gen_view_evidence.mjs` từ ảnh Street View đọc thành số (`audit/pano_read_v1`) — mỗi view: mật độ cây/xe máy/ô tô trên 1 m dải phố NHÌN THẤY của từng nửa khung + sạp/ô/quán/người/dây; nhóm cây (góc, nửa, tầm, số, loài, tán). `viewev.js` (không three): view nào thấy điểm (nêm ±48,4°), `evDensity/evTree/evLife/evHasSpecies` — trees.js + props.js dùng (§8b "Bằng chứng theo view") |
 | `js/roadnet.js` / `js/roadtex.js` / `js/roadmarks.js` | Mạng đường (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa theo `xsection.js`; 1 material Phong + DataArrayTexture (worker) + vạch kẻ trong shader; bằng chứng vạch kẻ/đèn từ pano (SINH bởi `tools/gen_roadmarks.mjs`) |
 | `js/xsection.js` | MẶT CẮT PHỐ — nguồn duy nhất cho lòng/bó vỉa/vỉa hè/hố cây/xe đỗ/mặt tiền. Từ Đợt 3 W3-A mọi hàm nhận CẤP hoặc WAY `{c, w?, sw?}` (`roadHW/roadW/sidewalkW/curbLine/facadeLine/treePitLine/parkingLine/furnitureLine`) — truyền WAY để dùng bề rộng thật từng phố (`ROADS_DT[i].w/.sw`, SINH bởi `tools/street_fit.mjs` qua process_osm) |
 | `js/anchorwalls.js` | TƯỜNG RÀO MỎ NEO Hải quân (Đợt 3 W3-A): `CB_WALLS` (polyline LTT/ĐBP/THĐ) + `cbFitFence` (đẩy đỉnh ra sau `facadeLine(way)` + 0,35) + `cbWallSegments` — NGUỒN DUY NHẤT cho world.js `cbWallRun` VÀ `tools/process_buildings.mjs` §9c2 (cắt nhà nhô trước tường, cờ `cbIn` khuôn viên). Không import three. Sửa `CB_WALLS` → chạy lại process_buildings |
@@ -518,6 +519,32 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   cắt) · màu tường 0,99 · kiểu 0,93 · có biển 0,96 · trệt 0,99 · số cây 0,95 · loài cây 0,80 (cây non chống cọc/phượng hay sai) ·
   xe máy đỗ 0,96 · sạp/ô 1,0 · openGround 0,89. Nhiễu lượt-lượt: số nhà ±20 %, tim/mép có thể lật ⇒ dùng theo NHIỀU view/pano.
 
+### Bằng chứng theo view: cây + đời sống phố (Đợt 6 W6-D, 21/10/2026)
+- **Chuỗi:** `audit/pano_read_v1/*.json` → `node tools/gen_view_evidence.mjs` → `js/view_evidence.js` (SINH, đừng sửa tay) →
+  `js/viewev.js` → `js/trees.js` `plantStreetTrees` + `js/props.js`. Đọc thêm view (ds_pano_read) ⇒ chạy lại gen (≈ 0,4 s / 275 view,
+  thuần node, dùng `ROADS_DT` + `xsection` + `rbGrid` — đổi nhà thật/phố ⇒ chạy lại để cập nhật phép che).
+- **Hình học:** la bàn H (0 = Bắc = −z, 90 = Đông = +x), trục nhìn f = (sin H, −cos H), trục PHẢI r = (cos H, sin H); θ = atan2(d·r, d·f);
+  ảnh x → θ = atan((2x−1)·tan 49,4°); nêm dùng ±48,4°. Nửa khung = dấu θ (KHÔNG phải bên đường): nhìn dọc phố thì trùng vỉa trái/phải,
+  nhìn ngang thì cả hai nửa là cùng một vỉa — "ahead" chia đôi.
+- **Mật độ = số đếm ÷ chiều dài dải NHÌN THẤY** của nửa khung (gen lấy mẫu 2 m mọi phố p/s/t/r cả 2 bên, tia không qua nhà thật):
+  cây ở hố cây 4–60 m (nhóm near+mid, bỏ `shrub_potted`), xe máy ở dải đỗ 3–40 m, ô tô ở dải curb − 0,95 4–45 m; sàn chiều dài
+  8/6/8 m (`--floor-t/-b/-c`; thử 12/12/15: sai số đếm 6,76 → 6,72, không đáng kể). Điểm do nhiều view thấy ⇒ TB các view.
+- **Cây:** điểm có view → nhịp = 1/(ρ·`EV_TREE_K` 1,4) kẹp 4,6–48 m × (0,7–1,3), ρ < 0,012/m ⇒ không cây; trượt +1,6/+3,2 m khi `ok()`
+  hỏng; loài từ NHÓM cây ở đúng góc (±4°)/nửa/tầm (near < 26, mid 14–66, far > 50 m) theo trọng số số cây — `broadleaf/other` → cây
+  bóng mát theo vùng, `pruned_stump` → LOP/CATCUT, `young_staked` → NON, `palm` → CAU; `exact` (bỏ luật cắt/đổi loài của mô tả);
+  tán `o.cs` 0/1/2 → khoảng u nhỏ/vừa/lớn (+12 % bán kính tán lớn). **Cau CHỈ nơi ảnh thấy:** ≥ 2 view thấy chỗ cây cau (mọi nguồn)
+  mà không view nào có nhóm palm ở đúng góc (±6°) ⇒ cây bóng mát (`stats.palmEv`; pano_320_h135 hết hàng cau).
+- **Đời sống phố:** `evAt` của props bọc `withViewEvidence` (bản sao dòng PROPS_EVIDENCE): mức xe máy/ô tô từ mật độ, dây/cột
+  (wires + poles), chợ (sạp ≥ 1/3/8 hoặc cảnh market), quán ghế nhựa/ô dù/đông người. Xe máy: ô có view → khúc 1–3 ô bật theo băm
+  < f = ρ/`EV_BIKE_ROW` 0,5 (đo: hàng kín thực đặt ~0,6 xe/m mọi mức f — dbg_rows), 2 dải khi f > 1,15 và vỉa ≥ 3 m, không lấy mẫu
+  ngân sách; hàng mức cũ DỪNG ở ô có view (từng tràn 30–48 m vào chỗ ảnh thấy vỉa trống). Ô tô: f = 11ρ'/(1+5ρ') (ρ' = ρ·`EV_CAR_K` 3)
+  — tra ở DẢI ĐỖ không ở tim đường (tim nằm trên trục nhìn → nửa khung lật); có view thấy ô tô ⇒ nút giao cấm 7 m (thay 12 m), không
+  đổi thành xe khách.
+- **Đo không cần giám khảo:** `node tools/qa/life_count.mjs --port P --out x.json [--ids ids.json]` (cần hook `window.__hpTreeRecs`):
+  đếm cây/xe máy/ô tô game trong đúng nêm/nửa/tầm/phép che như gen, so với ảnh → tổng, MAE, r theo view-nửa. Số đo §10 W6-D.
+- **Giới hạn còn lại:** chỗ ảnh 8–15+ xe/nửa khung game chỉ ~3–6 (sức chứa vỉa + sạp/ô chiếm dải giữa); ô tô ~0,6 số ảnh (camera/
+  nút giao/vật cản loại); xe/người trong ảnh là TẠM THỜI ⇒ không bao giờ khớp 100 %.
+
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
 - v3 (sau 7 fix): trên nhóm so sánh được +0.4~0.5 điểm (+23%); pano khu Ga +0.6.
@@ -689,6 +716,30 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-21 (Đợt 6 W6-D — cây + đời sống phố theo ảnh thật từng view; Opus):** đọc thêm 256 view (32 pano × 8 hướng: 24 pano
+  nặng lỗi cây/đời sống nhất theo nhóm G05/G17/G04/G12/G14/G07/G13/G16 + 8 ngẫu nhiên — `hp-world-work/wave6/w6d/panos.json`) vào
+  `audit/pano_read_v1` ($2,86). Mới `tools/gen_view_evidence.mjs` → `js/view_evidence.js`, `js/viewev.js`, `tools/qa/life_count.mjs`;
+  sửa `js/trees.js` (nhịp/loài/tán theo view, cau chỉ nơi ảnh thấy, hook QA `__hpTreeRecs`), `js/props.js` (`withViewEvidence`, hàng
+  xe máy theo mật độ ảnh, ô tô theo mật độ, nút giao 7 m, không xe khách chỗ có view). Chi tiết §8b "Bằng chứng theo view".
+  - **Đo đếm (life_count, 512 view-nửa, cùng phiên; vị trí đặt tất định — RTX 4060 và 890M ra y hệt):** cây MAE 2,50 → 1,81, r 0,39 →
+    0,59, tổng game/ảnh 1,18 → 0,96 · xe máy MAE 7,46 → 2,91, r 0,07 → 0,46, tỉ lệ 2,05 → 0,71 · ô tô MAE 0,87 → 0,70, r 0,19 → 0,42,
+    tỉ lệ 0,68 → 0,63. Sai số đếm có trọng số/view 11,2 → 6,8 (195 view tốt hơn / 39 tệ hơn / 22 như cũ; 8 pano ngẫu nhiên 11,8 → 8,2).
+  - **Giám khảo DeepSeek:** BEFORE chấm lại cùng đề v3, `--samples 2` = 53,5 % trên 256 view (lượt 19/10: 53,3). **AFTER CHƯA chấm:
+    DeepSeek trả HTTP 402 Insufficient Balance từ ~03:05 UTC 21/10** (cả `ds_panel` phản biện mã cũng chết vì 402). Ảnh ghép sẵn:
+    `hp-world-work/wave6/w6d/pairs_final` (256, ảnh chụp mã cuối: 216 RTX 4060 + 40 Radeon 890M đúng phân GPU của lượt 19/10) —
+    nạp tiền rồi chạy `node tools/ai/ds_pano_compare.mjs --pairs C:/Users/Admin/hp-world-work/wave6/w6d/pairs_final --out
+    C:/Users/Admin/hp-world-work/wave6/w6d/ds_after C:/Users/Admin/hp-world-work/wave6/w6d/view_ids.json --concurrency 32 --samples 2`
+    (~$1,4) và so với `ds_before/_summary.csv`.
+  - **Opus chấm mù A/B 16 view ngẫu nhiên** (REAL / X / Y xáo, chỉ cây + đời sống phố; `w6d/blind_result.json`): AFTER 8 · BEFORE 3 ·
+    hoà 5. Xem tay 10 view lợi nhất / 10 view thiệt nhất theo sai số đếm (`w6d/tri_final/`): lợi = bỏ hàng cau sai (320_h135), bỏ dãy
+    xe máy trắng kín vỉa nơi ảnh thưa xe (503_h270, 273_h180, 433_h090), thêm cây theo nhóm ảnh; thiệt = chỗ ảnh nhiều xe + sạp (188_h135
+    ảnh 10/14 xe, game 0/1: sạp/ô do ảnh nâng mức chợ chiếm dải giữa), hàng xe 6–8 chiếc nơi ảnh 2 (164_h135, 371_h225), ô tô đỗ sát
+    camera nơi ảnh trống (503_h225), vài chỗ tán to quá (044_h315).
+  - **Perf (Radeon 890M, cùng phiên, 2 lượt, base = b77c36b):** draw call phẳng (cam_spawn 398 → 397, street 557 → 556, high_center
+    405 → 405, lake 279 → 280; junction 482 → 395 là nhiễu streaming GLB), tam giác phẳng/thấp hơn; hpReady 7,86 → 7,98 s (+0,12 s), bước
+    nature +44 ms. Cổng: node --check, waterbfs, check_assets ĐỦ, check_herokit 407/407 (buildings_real không đổi), diag full + lite 0 lỗi
+    JS, 256 ảnh chụp 0 lỗi JS.
 
 - **2026-10-21 (Đợt 6 — đọc ảnh thật):** `tools/ai/ds_pano_read.mjs` + đề `tools/ai/pano_read_prompt.md` r3, dữ liệu `audit/pano_read_v1/` (lượt thử 20 view ngẫu nhiên; chạy đủ 4.385 view để giờ thấp điểm). Chất lượng từng trường: §8b "Đọc ảnh thật".
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
