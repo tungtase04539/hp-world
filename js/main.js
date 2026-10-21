@@ -167,7 +167,10 @@ let net = null;
     const w = document.createElement('div');
     w.className = 'gpu-warn'; w.setAttribute('role', 'alert'); w.setAttribute('data-i18n', 'gpuSoftWarn');
     w.innerHTML = t('gpuSoftWarn');
-    gpuEl.insertAdjacentElement('afterend', w);
+    // Đặt NGAY TRÊN nút Bắt đầu (22/10/2026: sau Đợt 0 màn tiêu đề cao hơn — để cạnh dòng GPU ở cuối thì hộp rơi dưới mép
+    // màn 1280×720, có ?server= thì khuất hẳn).
+    const startBtn = document.getElementById('startBtn');
+    if (startBtn) startBtn.insertAdjacentElement('beforebegin', w); else gpuEl.insertAdjacentElement('afterend', w);
   }
   // Bản đang chạy (vòng sửa 1 MP-2b, DEPLOY-VERSION-GAP): version.json chỉ có trên GitHub Pages (deploy-pages.yml ghi) —
   // bạn bè đọc được "bản xxxxxxx" cho chủ máy chủ so với mo-may-chu.ps1. Máy dev không có tệp → không hỏi (không 404).

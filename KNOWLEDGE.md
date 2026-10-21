@@ -1128,6 +1128,12 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
+  cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
+  **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào
+  GỠ worktree nhánh đó (`git worktree remove --force` + `git worktree prune`), gỡ ứng viên ds_bestof sau khi chọn, giữ ổ trống > 50 GB;
+  worktree tác tử không cần ảnh thì sparse-checkout bỏ `audit/`. Phát hành máy chủ Đợt 0: sao lưu Postgres TRƯỚC (migration 040 chạy khi
+  khởi động), client lên Cloudflare trước, máy chủ sau trong cùng ngày (client mới với máy chủ cũ: chỉ câu soạn sẵn, nút xoá tài khoản báo lỗi chung).
 - **2026-10-22 ("CÂY THẬT" — yêu cầu chủ dự án 21/10 "cây cối trong game làm thật hơn nhé"; Opus, nhánh `trees` từ dot3 ea2fb6e):**
   chẩn đoán + công cụ ở `hp-world-work/trees/` (diagnose.md, colour.py/calib.py, probe2.mjs, kitshot.mjs, triptych.py). Chỉ sửa
   `js/trees.js` + `tools/qa/trees.html`. (1) **ATLAS 8×4 ô** (4096×2048 TIER ≥ 2 / 2048×1024 LITE): màu tem lá HIỆU CHUẨN theo ảnh
