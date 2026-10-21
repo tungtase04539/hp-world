@@ -1337,6 +1337,12 @@ const COV_TARGET = 0.77;
 const RS = 0.5, RH = 1760, RN = Math.ceil((2 * RH) / RS);   // 7040² ô
 const OCC = new Uint8Array(RN * RN);   // 0 trống, 1 nhà thật, 4 nhà sinh, 2 đường/hè (rào ô phố), 3 cấm
 let ROADM = null;                      // bản sao OCC chỉ có đường (2) + vùng cấm (3), chụp trước khi tô nhà
+// LỀ 4 m quanh đất công viên (21/10/2026, vòng sửa 1): CHỈ cấm nhà SINH (hạt/mọc lõi ô 8, nở 9a của nhà sinh) — KHÔNG ghi 3 vào
+// OCC vì OCC=3 cũng chặn NỚI nhà THẬT (8a boxFree, 9a edgeReach): footprint Google/MS sát vườn hoa nhỏ từng teo (rb39591
+// 79 → 22 m² 4 T, rb38687 62 → 28 m², Hồ Sen) để lại dải lát xám giữa dãy nhà và mép cỏ. Ô lề không tính là 'trống' trong
+// mọi phép đếm phủ ô (giữ quyết định nhà sinh như vòng 1). Lòng đa giác công viên THÔ (pad 0) vẫn là 3: nhà thật cũng không nở vào cỏ.
+const PMARG = new Uint8Array(RN * RN);
+const isFree = (o) => OCC[o] === 0 && PMARG[o] === 0;
 const ri = (x) => Math.floor((x + RH) / RS);
 function fillPoly(P, val, pad = 0, onlyFree = false) {
   const bb = bbox(P);
@@ -1374,11 +1380,16 @@ function fillSeg(s, w, val) {
     const x = -RH + (i + 2) * RS, z = -RH + (j + 2) * RS;
     let bl = Math.hypot(x, z) > R_SYN + 2 || waterSD(x, z) < 1 || noSynZone(x, z);
     if (!bl) bl = inPolyList(PARK_POLYS, x, z);
-    if (!bl && (inRawPark(x, z, 4) || inPolyList(PARK_POLYS, x, z, 4))) { bl = true; stat('park_margin_cells'); }   // 21/10: lề 4 m quanh vườn hoa (≈ lề PARKS lùi sau vỉa)
+    if (!bl && inRawPark(x, z)) { bl = true; stat('raw_park_cells'); }   // 21/10: lòng mảnh cỏ/vườn OSM gốc (ngoài PARKS)
     if (!bl && LU_VETO.has(luAt(x, z))) { bl = true; stat('lu_veto_cells'); }   // W3-B: sân trường/viện/chùa, chợ, bãi, công trường, cỏ (OSM)
     if (bl) for (let jj = j; jj < Math.min(RN, j + 4); jj++) OCC.fill(3, jj * RN + i, jj * RN + Math.min(RN, i + 4));
+    else if (inRawPark(x, z, 4) || inPolyList(PARK_POLYS, x, z, 4)) {   // 21/10: lề 4 m quanh vườn hoa — chỉ nhà SINH (PMARG)
+      stat('park_margin_cells');
+      for (let jj = j; jj < Math.min(RN, j + 4); jj++) PMARG.fill(1, jj * RN + i, jj * RN + Math.min(RN, i + 4));
+    }
   }
   for (const o of LM_POLYS) fillPoly(o.p, 3, 3);
+  for (const r of RAW_PARKS) fillPoly(r.p, 3);   // lòng mảnh cỏ OSM gốc ĐÚNG 0,5 m (lưới thô 2 m ở trên lọt ≤ 1 m mép: nhà thật nở 8a/9a vào cỏ)
   for (const [ax, az, bx, bz, w] of RAILS) fillSeg({ ax, az, bx, bz }, w, 3);
   for (const [x, z] of PANO_CAM) fillPoly([[x - 3, z - 3], [x + 3, z - 3], [x + 3, z + 3], [x - 3, z + 3]], 3);
   for (const Y of PWALLS.yards) fillPoly(Y, 3);   // W3-B: sân khuôn viên / lô trống sau tường rào-rào tôn / sân chợ (bước 7)
@@ -1400,7 +1411,7 @@ const blocks = [];
     let nReal = 0, nSyn = 0, nFree = 0;
     while (sp) {
       const o = stack[--sp];
-      const v = OCC[o]; if (v === 1) nReal++; else if (v === 4) nSyn++; else if (v === 0) nFree++;
+      const v = OCC[o]; if (v === 1) nReal++; else if (v === 4) nSyn++; else if (v === 0 && !PMARG[o]) nFree++;
       const i = o % RN;
       if (i > 0 && LAB[o - 1] === -1 && OCC[o - 1] !== 2) { LAB[o - 1] = id; stack[sp++] = o - 1; }
       if (i < RN - 1 && LAB[o + 1] === -1 && OCC[o + 1] !== 2) { LAB[o + 1] = id; stack[sp++] = o + 1; }
@@ -1426,7 +1437,7 @@ let nInterior = 0;
   const R = rng(1234567);
   const cand = [];
   for (let j = 2; j < RN - 2; j += 5) for (let i = 2; i < RN - 2; i += 5) {   // lưới thưa 2,5 m
-    const o = j * RN + i; if (OCC[o] !== 0) continue;
+    const o = j * RN + i; if (!isFree(o)) continue;
     const bl = blocks[LAB[o]]; if (!bl || bl.nReal + bl.nSyn + bl.nFree < 600) continue;
     if (bl.nReal / (bl.nReal + bl.nSyn + bl.nFree) < 0.18) continue;   // ô gần như trống nhà thật: không bịa
     cand.push(o);
@@ -1442,6 +1453,7 @@ let nInterior = 0;
   // Ô trong hình chữ nhật cục bộ [a0,a1]×[b0,b1] quanh (cx,cz) (trục a = (ux,uz), b = (−uz,ux)) đều trống; viền `gap`
   // quanh nó không được là đường/vùng cấm (nhà khác OK → nhà mới được áp tường chung vào nhà cũ như phố thật)
   let openTest = null;   // 8b: hàm (x,z) → đất trống mở (lõi nhà sinh không được mọc vào), gán sau khi tính OPEN
+  let boxSyn = true;     // hộp cho nhà SINH: lề công viên PMARG cũng chặn (8a nới nhà THẬT đặt false)
   const boxFree = (cx, cz, ux, uz, a0, a1, b0, b1, gap) => {
     const vx = -uz, vz = ux;
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -1455,6 +1467,7 @@ let nInterior = 0;
       const a = x * ux + z * uz, b = x * vx + z * vz;
       if (a < a0 - gap || a > a1 + gap || b < b0 - gap || b > b1 + gap) continue;
       const v = OCC[j * RN + i];
+      if (boxSyn && PMARG[j * RN + i]) return false;                   // lề công viên: lõi lẫn viền (như vùng cấm cũ)
       if (v === 0) { if (openTest && a >= a0 && a <= a1 && b >= b0 && b <= b1 && openTest(x + cx, z + cz)) return false; continue; }
       if (a >= a0 && a <= a1 && b >= b0 && b <= b1) return false;   // lõi: phải trống hẳn
       if (v === 2 || v === 3) return false;                            // viền: không sát đường/vùng cấm
@@ -1467,6 +1480,7 @@ let nInterior = 0;
   // 8a. NỚI nhà THẬT trong lõi ô (footprint ML nông/vỡ — thật là nhà ống 4-8 × 10-18 m): mọc từng cạnh 0,5 m vào chỗ
   //     trống (không thêm nhà → không tốn byte), dừng khi vướng hoặc tới kích thước nhà ống / ô đạt COV_TARGET
   let nGrow = 0, growA = 0;
+  boxSyn = false;
   {
     const R = rng(7654321);
     const ids = [];
@@ -1514,6 +1528,7 @@ let nInterior = 0;
       grid.update(bi, (b.bb = bbox(P)));
     }
   }
+  boxSyn = true;
   ST.grown = nGrow; ST.grown_m2 = Math.round(growA);
   lap(`nới nhà thật lõi ô: ${nGrow} (+${Math.round(growA)} m²) → phủ ${coverage('after_grow')}%`);
   // 8b. BẰNG CHỨNG CỤC BỘ cho nhà sinh lõi ô (review: dải đất giải toả đường sắt ~200 m không có footprint nào từng bị rải
@@ -1525,7 +1540,7 @@ let nInterior = 0;
   const IR = new Int32Array(CW * CW), IFR = new Int32Array(CW * CW);
   {
     const cr = new Int32Array(CN * CN), cf = new Int32Array(CN * CN);
-    for (let j = 0; j < RN; j++) { const rc = ((j / CS) | 0) * CN; for (let i = 0; i < RN; i++) { const v = OCC[j * RN + i]; if (v === 1) cr[rc + ((i / CS) | 0)]++; else if (v === 0) cf[rc + ((i / CS) | 0)]++; } }
+    for (let j = 0; j < RN; j++) { const rc = ((j / CS) | 0) * CN; for (let i = 0; i < RN; i++) { const v = OCC[j * RN + i]; if (v === 1) cr[rc + ((i / CS) | 0)]++; else if (v === 0 && !PMARG[j * RN + i]) cf[rc + ((i / CS) | 0)]++; } }
     for (let j = 0; j < CN; j++) for (let i = 0; i < CN; i++) {
       const o = (j + 1) * CW + i + 1;
       IR[o] = cr[j * CN + i] + IR[o - CW] + IR[o - 1] - IR[o - CW - 1];
@@ -1590,7 +1605,7 @@ let nInterior = 0;
   const isOpen = (x, z) => { const c = RS * CS, i = Math.floor((x + RH) / c), j = Math.floor((z + RH) / c); return i >= 0 && j >= 0 && i < CN && j < CN && OPEN[j * CN + i] === 1; };
   openTest = isOpen;
   for (const o of cand) {
-    if (OCC[o] !== 0) continue;
+    if (!isFree(o)) continue;
     const bl = blocks[LAB[o]];
     if (blkCov(bl) >= COV_TARGET) continue;
     const i = o % RN, j = (o - i) / RN;
@@ -1691,7 +1706,7 @@ ST.rects = nRect;
 //     Cạnh mặt tiền đã nằm trên facadeLine nên tự đứng yên. Trần nở mỗi cạnh: nhà thật 1,5 m, nhà sinh 2,5 m.
 // ======================================================================================================
 function edgeReach(bi, k, maxE) {
-  const P = B[bi].pts, n = P.length, a = P[k], c = P[(k + 1) % n];
+  const P = B[bi].pts, n = P.length, a = P[k], c = P[(k + 1) % n], syn = !!B[bi].synth;
   const L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 1) return 0;
   const ex = (c[0] - a[0]) / L, ez = (c[1] - a[1]) / L, nx = -ez, nz = ex;
   const t0 = ex * a[0] + ez * a[1], s0 = nx * a[0] + nz * a[1];
@@ -1703,7 +1718,7 @@ function edgeReach(bi, k, maxE) {
       const x = px + nx * s, z = pz + nz * s, i = ri(x), j = ri(z);
       if (i < 0 || j < 0 || i >= RN || j >= RN) { best = Math.min(best, s - 0.25); break; }
       const o = j * RN + i, v = ROADM[o];
-      if (v === 2 || v === 3 || OCC[o] === 3) { best = Math.min(best, s - 0.25); break; }
+      if (v === 2 || v === 3 || OCC[o] === 3 || (syn && PMARG[o])) { best = Math.min(best, s - 0.25); break; }
     }
   }
   if (best <= 0.05) return 0;
@@ -2111,14 +2126,14 @@ function exactCoverage(onlyReal) {
   for (const k of blocks) { k.nReal = 0; k.nSyn = 0; k.nFree = 0; }
   for (let o = 0; o < RN * RN; o++) {
     const l = LAB[o]; if (l < 0) continue; const k = blocks[l], v = OCC[o];
-    if (v === 1) k.nReal++; else if (v === 4) k.nSyn++; else if (v === 0) k.nFree++;
+    if (v === 1) k.nReal++; else if (v === 4) k.nSyn++; else if (v === 0 && !PMARG[o]) k.nFree++;
   }
 }
 { // độ phủ của footprint Overture gốc trên cùng lưới ô phố
   for (let o = 0; o < RN * RN; o++) if (OCC[o] === 1 || OCC[o] === 4) OCC[o] = 0;
   for (const P of RAW0) fillPoly(P, 1);
   let nb = 0, nf = 0;
-  for (let o = 0; o < RN * RN; o++) { const l = LAB[o]; if (l < 0) continue; const k = blocks[l]; if (k.nReal + k.nSyn + k.nFree < 400) continue; if (OCC[o] === 1) nb++; else if (OCC[o] === 0) nf++; }
+  for (let o = 0; o < RN * RN; o++) { const l = LAB[o]; if (l < 0) continue; const k = blocks[l]; if (k.nReal + k.nSyn + k.nFree < 400) continue; if (OCC[o] === 1) nb++; else if (isFree(o)) nf++; }
   ST.coverage_overture_raw = +(100 * nb / Math.max(1, nb + nf)).toFixed(1);
   console.log('  phủ mái ô phố (Overture gốc) %:', ST.coverage_overture_raw);
 }
@@ -2577,6 +2592,25 @@ for (const b of B) {
     break;
   }
 }
+// 11c. (21/10/2026, vòng sửa 1) CHÒI VƯỜN HOA THẬT TRONG PARKS: footprint OSM có GHI num_floors 1-2, ≤ 200 m², tâm trong đa giác
+//      PARKS = công trình vườn hoa thật (chòi/đình nghỉ/ki-ốt) — runtime claimPoly(PARKS,'park') từng GIẾT nó như mọi nhà trong
+//      công viên ⇒ quảng trường Kim Đồng mất chòi mái ngói đỏ tường kem (OSM a7e8212c, 121 m², 1 T; ảnh pano_341 h090/h135,
+//      pano_230 h270/h315, pano_195 h000, pano_342 h090 — 4 camera giao đúng tâm (587,5; −284,9)). Footprint ML (Google/MS) trong
+//      công viên KHÔNG được giữ (hay là bồn cây/vòm/bóng cây). Kiểu: biệt thự mái ngói chóp, tường kem, không biển hàng.
+//      Xuất RB_PARK_KEEP (tâm) → citygen miễn claim 'park'/'plaza' (claim khác: địa danh, clear… vẫn giết).
+const PARK_KEEP = [];
+for (const b of B) {
+  if (b.synth || b.src !== 'OSM' || !(b.nfl >= 1 && b.nfl <= 2) || b.area > 200) continue;
+  const [cx, cz] = centroid(b.pts);
+  if (!inPolyList(PARK_POLYS, cx, cz)) continue;
+  b.floors = Math.min(b.nfl, 2); b.style = STYLE.VILLA; b.fixed = 1; b.wall = 0;
+  b.roofType = ROOF.HIP_TILE; b.roofColor = pickPair(rng(hash32(b.id + 'pav'))(), ROOFC[ROOF.HIP_TILE]);
+  b.info = (b.info & ~INFO.USE_MASK) | (INFO.USE_HOME << INFO.USE_SHIFT);
+  // vân tay ảnh: bỏ tầng trệt/biển/mái hiên (chữ 'shrine/kiosk' từng thành 2 bay cửa hàng bày hàng — ảnh: tường kem kín + cửa gỗ)
+  if (b.fp) b.fp = { ...b.fp, ground: -1, gsub: -1, size: -1, span: 0, awning: -1, bgR: 255, bgG: 255, bgB: 255, fgR: 255, fgG: 255, fgB: 255 };
+  PARK_KEEP.push([+cx.toFixed(1), +cz.toFixed(1)]);
+  stat('park_pavilion_keep'); console.log('   chòi trong PARKS (giữ):', b.id, cx.toFixed(1) + ',' + cz.toFixed(1), b.floors + ' T', Math.round(b.area) + ' m²');
+}
 lap('thuộc tính');
 
 // ======================================================================================================
@@ -2679,7 +2713,8 @@ fs.writeFileSync(new URL('../js/buildings_real.js', import.meta.url),
   '// + nhà SINH (FLAG.SYNTH) lấp khe mặt phố / lõi ô phố theo bằng chứng footprint thật + pano.\n' +
   `export const RB_META = ${JSON.stringify(meta)};\n` +
   `export const RB_B64 = "${b64}";\n` +
-  `export const RB_PARCELS = ${JSON.stringify(RB_PARCELS)};\n`);
+  `export const RB_PARCELS = ${JSON.stringify(RB_PARCELS)};\n` +
+  `export const RB_PARK_KEEP = ${JSON.stringify(PARK_KEEP)};\n`);
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_gap.json'), JSON.stringify(GAPDBG));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_front.json'), JSON.stringify(FRONTDBG));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_panoveto.json'), JSON.stringify(PANOVETO));

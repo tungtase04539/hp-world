@@ -950,6 +950,24 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (DẢI VƯỜN HOA — vòng sửa 1 sau phản biện; Opus):** (1) **Lề 4 m quanh công viên chỉ cấm nhà SINH.** Vòng trước ghi lề vào
+  OCC=3 ⇒ chặn cả NỚI nhà THẬT (8a `boxFree`, 9a `edgeReach`): footprint Google/MS sát vườn hoa nhỏ teo (rb39591 (543, 1272) 79 → 22 m²
+  4 T, rb38687 62 → 28, rb30366, rb31972, rb31933; 0 % diện tích trong cỏ) + dải lát xám giữa dãy nhà và mép cỏ (Hồ Sen, vườn (530, 1240)).
+  Nay lề = mảng riêng `PMARG` (bước 8 `process_buildings`): chặn hạt/mọc lõi ô (`boxFree` khi `boxSyn`), nở 9a của nhà SINH, và KHÔNG tính
+  là ô trống trong mọi phép đếm phủ ô (ô phố, IFR/OPEN, exactCoverage) ⇒ quyết định nhà sinh như vòng trước; 8a đặt `boxSyn=false`. Lòng
+  mảnh cỏ OSM gốc vẫn 3, nay tô ĐÚNG 0,5 m (`fillPoly(RAW_PARKS)`; lưới thô 2 m lọt ≤ 1 m mép ⇒ nhà thật nở vào cỏ, vd (397, −173) mũi
+  tây nam Nguyễn Du 8 % trong cỏ). 5 nhà ví dụ về đúng hình bản 8a6f18a. (2) **Bước 11c MỚI — chòi vườn hoa THẬT trong PARKS:** footprint
+  OSM có GHI num_floors 1-2, ≤ 200 m², tâm trong PARKS ⇒ giữ (VILLA mái ngói chóp, tường kem `wall 0`, USE_HOME, vân tay ảnh bỏ trệt/biển/
+  mái hiên) + xuất `RB_PARK_KEEP` (tâm) trong buildings_real.js ⇒ `citygen.buildRealFabric` miễn claim 'park'/'plaza' cho nhà đó (claims.js
+  `claimAt/claimOverlapFrac(…, skip)`); claim khác vẫn giết. Trước đây `claimPoly(PARKS,'park')` giết MỌI nhà trong công viên ⇒ quảng
+  trường Kim Đồng mất chòi mái ngói đỏ (OSM a7e8212c (587,5; −284,9) 121 m² 1 T; 4 camera giao đúng: pano_341 h090/h135, 230 h270/h315,
+  195 h000, 342 h090). Chỉ 1 nhà khớp luật (shelter OSM (1488, −678)/(1507, −613) không ghi số tầng, không ảnh ⇒ không giữ). Footprint ML
+  trong công viên (MS (575,8; −292,8), (573,2; −270,4)) KHÔNG giữ. **gen_herokit:** nhà RB_PARK_KEEP không hero (chữ ảnh "shrine" ⇒ 'chùa'
+  dựng CỔNG TAM QUAN ở mép phố qua 25 m sân lát — ảnh không có) ⇒ hero 686 → 685. Nhà 43.294 → 43.292 (xếp lại lô SINH quanh nhà thật
+  nở lại: so vòng trước +10/−12 SINH, 0 nhà sinh mới trong 3 m công viên). Chuỗi sinh lại 2 lần md5 bằng nhau: facade_fp 4d6dad0c, buildings_real
+  cfdf6b04, herokit 5d931152, view_evidence e616e82c. Cổng: waterbfs, check_assets ĐỦ, check_herokit 685/685, evlife_check 0, paving_check
+  --strict PASS, tests/ai 59/59, diag full (RTX 4060, tier 3) + lite (890M, tier 1) 0 lỗi JS, tour 27 ảnh 0 lỗi JS; ảnh `hp-world-work/parks/
+  f1/pairs` (+ `central_sheet.jpg`). Còn: sân Kim Đồng trong game là CỎ (ảnh: lát đá + vòm trắng) — lớp đất PARKS, việc riêng.
 - **2026-10-21 khuya (DẢI VƯỜN HOA TRUNG TÂM — hết nhà mọc trên công viên; Opus; chủ dự án: "nhiều nhà mọc trên dãy công viên
   thành phố"):** nguồn đúng = đa giác OSM `tools/osm_parks.json` + ảnh pano thật (đọc `audit/pano_read_v1`, cặp `hp-world-work/wave6/
   pairs_after`). **Gốc lỗi:** (a) PARKS (mapdata) simplify 5 m + BỎ đa giác < 600 m² ⇒ mép vườn + mảnh cỏ nhỏ lọt mọi phủ quyết; quảng

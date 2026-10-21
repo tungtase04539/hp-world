@@ -19,7 +19,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { collectFP, mapFacadeFP, FP_COLS, FP_ENUMS, BANK_RX } from './gen_facade_fp.mjs';
-import { RB_B64 } from '../js/buildings_real.js';
+import * as RBM from '../js/buildings_real.js';
+const { RB_B64 } = RBM;
 import { decodeRB } from '../js/buildings_data.js';
 import { rbHash, parseHeroKeep } from './check_herokit.mjs';
 
@@ -170,8 +171,14 @@ function avgCol(list) {   // trung bình tuyến tính có trọng số quanh m�
 const OUT_B = new Set();   // chỉ số nhà đã có hero (mới hoặc keep) — keep khớp lân cận không được thành hero THỨ HAI của cùng nhà
 const OUT = [], stat = { prog: {}, dropped: { weak: 0, minority: 0, small: 0, far: 0 }, keepGone: 0 };
 const MIN_V = 0.05;
+// (21/10/2026, vòng sửa 1) CHÒI VƯỜN HOA THẬT (process_buildings 11c, RB_PARK_KEEP): KHÔNG hero — chương trình 'chùa' (chữ ảnh
+// "shrine/pavilion") dựng CỔNG TAM QUAN ở mép phố qua 20-30 m quảng trường (pano_341 h090/h135: ảnh là sân lát + vòm trắng, không
+// cổng) + mái nâu sẫm; nhà giữ kiểu biệt thự mái ngói chóp đỏ tường kem của 11c (khớp ảnh)
+const PKEEP = RBM.RB_PARK_KEEP || [];
+const parkKeep = (bi) => PKEEP.some(([x, z]) => Math.abs(CX[bi] - x) < 1.5 && Math.abs(CZ[bi] - z) < 1.5);
 for (const bi of [...per.keys()].sort((a, b) => a - b)) {
   const r = per.get(bi);
+  if (parkKeep(bi)) { stat.parkPavilion = (stat.parkPavilion || 0) + 1; continue; }
   let best = 0, bv = 0; for (let p = 1; p < PROG.length; p++) if (r.votes[p] > bv) { bv = r.votes[p]; best = p; }
   if (!best) continue;
   if (bv < MIN_V) { stat.dropped.weak++; continue; }
@@ -222,6 +229,7 @@ if (OLD) {
     }
     // tâm hero keep KHÔNG còn khớp nhà nào trong buildings_real HIỆN TẠI ⇒ BỎ (trước đây vẫn đẩy vào OUT ⇒ check_herokit báo "không khớp")
     if (bi === undefined) { stat.keepGone++; continue; }
+    if (parkKeep(bi)) { stat.parkPavilion = (stat.parkPavilion || 0) + 1; continue; }
     // (21/10/2026) nhà đã có hero MỚI (tâm lệch ≤ 0,6 m so với keep — nhà dịch nhẹ khi sinh lại) ⇒ bỏ keep: trước đây cả hai cùng vào
     // OUT, runtime heroAt chỉ trả 1 ⇒ check_herokit "2/688 không khớp" (Hồ Sen (−125, 776) sau khi lề vườn hoa đổi lô quanh đó)
     if (OUT_B.has(bi)) { stat.keepDupBuilding = (stat.keepDupBuilding || 0) + 1; continue; }
