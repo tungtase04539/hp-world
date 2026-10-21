@@ -513,6 +513,23 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   mặt nhà RB < 6 m ngay giữa khung (TB 47 % so với 56 % khi ≥ 20 m); một số view tệ nhất (pano_182 h225, pano_383 h045) bị
   khối KHÔNG thuộc RB che (khối đặt tay/landmark — xem engulf 07/2026) → cần dò bằng raycast trong game, không chỉ dữ liệu RB.
 
+### Giám khảo GHÉP CẶP A/B (WP7-E, 21/10/2026 — `docs/wave7/WP7-E.md`)
+- Vì sao: giám khảo tuyệt đối v3 nhiễu SD ~5 điểm/view (chấm lại cặp y hệt) → mức +1..2 điểm của một đợt sửa mặt tiền không
+  thấy được trên từng view. Thay bằng phép so CẶP trong CÙNG một lời gọi: REAL | IMAGE X | IMAGE Y (BEFORE/AFTER thứ tự ngẫu nhiên).
+- Chuỗi công cụ: `tools/qa/ab_select.mjs` (view có khung đổi > 2 % trong mask toà nhà — mask = `--mask` từ lượt render phân đoạn,
+  nếu không thì hàng `y < horizon + 0,15·H` với `horizon = H/2 − (H/2)/tan30°·tan0,02`, trừ pixel trời ở CẢ HAI khung; trần 600
+  phân tầng theo quận + 150 đối chứng không đổi) → `tools/ai/ds_pano_ab.mjs run` (dựng ảnh ba khung bằng `tools/qa/make_triptych.py`,
+  đề `tools/ai/pano_ab_prompt.md` v3-ab, k = 2, mẫu 2 luôn ĐẢO thứ tự) → `ds_pano_ab.mjs summary`. Đo miễn phí trước:
+  `tools/qa/fb_probe.py` (dải mặt tiền: S/V trung vị, tỉ lệ có màu, speckle = phương sai Laplacian sau blur 2 px, ngăn màu tường).
+- Thứ tự X/Y suy lại được: `b = sha256("<seed>:<id>")[0]`, mẫu 1 X = AFTER nếu `b & 1`; khoá CHỈ ở `<out>/trip/_key.json`;
+  tệp gọi `calls/*.json`, tên tệp, đề, tin user không bao giờ chứa thứ tự / before / after / đường dẫn.
+- Quyết định (mỗi thành phần chính facades, buildings): `improved` khi AFTER ≥ 55 % số view không hoà VÀ cận dưới Wilson 95 % > 0,5;
+  `regressed` đối xứng; đối chứng: CI Wilson chứa 0,5 (quy tắc điểm "50 ± 5 %" trượt vì nhiễu dưới ~400 view không hoà — vẫn báo
+  `controlDev`); không tầng nào (≥ 20 không hoà) < 45 %. `orderBias` cờ khi p < 0,01 và |P(X) − 0,5| > 0,1.
+- Chi phí: dòng trạng thái + `_cost.jsonl` có `usdPerCall` (ước triptych ~$0,0024, 2 khung đợt 6 đo $0,00163). Lượt lớn qua
+  `ds_offpeak.mjs run --`. Hiệu chuẩn CHƯA chạy (null 100 view + hướng đã biết bằng `make_triptych.py degrade --desat 0.35 --flatten`
+  — `--flatten` chỉ là proxy "xoá dải biển") → chưa dùng kết quả A/B để chấp nhận WP nào trước khi hiệu chuẩn đạt.
+
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
 - v3 (sau 7 fix): trên nhóm so sánh được +0.4~0.5 điểm (+23%); pano khu Ga +0.6.
@@ -779,6 +796,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-21 (WP7-E — bộ đo ghép cặp A/B cho đợt 7, F4 DeepSeek):** thêm `tools/ai/ds_pano_ab.mjs`, `tools/ai/pano_ab_prompt.md`
+  (v3-ab), `tools/qa/make_triptych.py`, `tools/qa/ab_select.mjs`, `tools/qa/fb_probe.py`, `tests/ai/ds_pano_ab.test.mjs`,
+  `docs/wave7/WP7-E.md` (§8b mục "Giám khảo GHÉP CẶP"). Cách làm F4: Opus viết spec + 21 kiểm thử chấp nhận MÙ (ngoài repo), 2 ứng
+  viên DeepSeek (v1 = spec nguyên văn, v2 = spec + ghi chú cài đặt của Opus) ~15 phút, ~$0,14 mỗi bản. v1 16/21 (sets phẳng
+  thay vì `{n, components}` — chỗ spec mơ hồ), v2 20/21 → chọn v2; ca trượt AB-11 là lỗi CỦA KIỂM THỬ (trễ stub 60 ms < thời gian
+  tách ảnh bằng Python nên hai lời gọi chỉ chồng nhau ngẫu nhiên) → sửa test 400 ms. Opus sửa thêm: token pano chỉ lấy hướng có khung
+  ở cả hai thư mục; `make_triptych` chạy tiếp không mở lại ảnh khi mọi mẫu đã có; `fb_probe --out` tạo thư mục. Kiểm: tests/ai
+  74/74, chấp nhận 21/21, chạy thử trên khung thật đợt 6 (9 view × 2 mẫu, stub) chạy lại bỏ qua 18/18. **BẪY ds_bestof:** đề
+  truyền qua dòng lệnh `claude -p` → đề > ~32 k ký tự (spec 25 k + ghi chú) làm ds_cc chết ngay (0 lượt, không lỗi in ra) trên
+  Windows; đặt spec dài vào tệp ngoài repo + `--add-dir`, đề chỉ trỏ tới tệp. Hiệu chuẩn (null + hướng đã biết) chưa chạy.
 
 - **2026-10-21 (biển world.js — vòng sửa 1 sau phản biện):** thêm chỗ sót: `w2Row name: 'anhtran design'` → NỘI THẤT (mã `anhtran`
   giữ cho cellsink), `v6Board 'Fan Shop'` → THỜI TRANG, `rowP p541 'MẸ 81'` → MẸ & BÉ, `lnBoard 'A B 3'` → CỬA HÀNG, khẩu hiệu
