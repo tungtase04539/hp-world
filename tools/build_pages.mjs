@@ -323,10 +323,8 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
   if (p.errors.length) { const e = new Error('TỪ CHỐI DỰNG:\n  - ' + p.errors.join('\n  - ')); e.errors = p.errors; throw e; }
   out = path.resolve(out);
   const marker = out + '.build.json';
-  if (fs.existsSync(out)) {
-    if (!fs.existsSync(marker)) throw new Error(`${out} đã có nhưng không do build_pages tạo (thiếu ${marker}) — không xoá. Chọn --out khác.`);
-    fs.rmSync(out, { recursive: true, force: true });
-  }
+  if (fs.existsSync(out) && !fs.existsSync(marker)) throw new Error(`${out} đã có nhưng không do build_pages tạo (thiếu ${marker}) — không xoá. Chọn --out khác.`);
+  // Dựng vào <out>.tmp TRƯỚC, chỉ khi xong mới thay bản cũ — bản cũ không bị mất nếu dựng lỗi giữa chừng.
   const tmp = out + '.tmp';
   if (fs.existsSync(tmp)) {
     if (!fs.existsSync(path.join(tmp, '.hpw_pages_tmp'))) throw new Error(`${tmp} đã có nhưng không do build_pages tạo — không xoá.`);
@@ -341,8 +339,13 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
     if (buf.length !== e.size) throw new Error(`${e.path}: cỡ ${buf.length} ≠ ${e.size}`);
     fs.writeFileSync(dst, buf);
   }
-  fs.rmSync(path.join(tmp, '.hpw_pages_tmp'));
+  if (fs.existsSync(out)) {
+    // Windows: thư mục đang là thư mục làm việc của tiến trình khác (vd. `python -m http.server` chạy TRONG dist) → EPERM.
+    try { fs.rmSync(out, { recursive: true, force: true }); }
+    catch (e) { throw new Error(`Không xoá được bản cũ ${out} (${e.code}) — tắt chương trình đang dùng thư mục này (vd. http.server chạy trong dist; dùng: python -m http.server <cổng> --directory <dist>) rồi chạy lại. Bản mới nằm ở ${tmp}.`); }
+  }
   fs.renameSync(tmp, out);
+  fs.rmSync(path.join(out, '.hpw_pages_tmp'));
   const summary = summarize(p.plan);
   fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
   return { ...p, out, summary };

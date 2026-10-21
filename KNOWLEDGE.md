@@ -732,7 +732,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `HPW_QA_EXTRA`, `server/ops` so version.json mọi site trong manifest (`-PagesUrl`), `.env.example` ví dụ origin pages.dev.
   Kiểm trên dist (python http.server): diag full (RTX 4060) + lite (890M) 0 lỗi JS, mobile.mjs OK, mp2_nonet full/lite ok,
   pages_net 7 lượt (pages full/lite/mobile/±?server=, cdn full/lite): pages 0 request CDN, cdn vẫn gọi jsDelivr; `tests/pages`
-  12/12. Chưa deploy, chưa đổi visibility — chủ dự án làm theo VAN_HANH mục 17. Xem §9.
+  12/12. Chưa deploy, chưa đổi visibility — chủ dự án làm theo VAN_HANH mục 17. Xem §9. BẪY Windows: `python -m http.server`
+  chạy TRONG dist giữ thư mục → dựng lại bị EPERM khi xoá bản cũ; phục vụ bằng `--directory <dist>` (build_pages giờ dựng xong
+  vào `<out>.tmp` rồi mới thay bản cũ, lỗi thì bản cũ còn nguyên phần chưa xoá + báo rõ).
 
 - **2026-10-21 (DeepSeek chỉ chạy giờ thấp điểm):** chủ dự án: "ds cứ chạy ở giờ thấp điểm, claude và tôi chờ được, tối ưu tối đa
   tiền cả Claude và DS nhưng không ảnh hưởng chất lượng". Chốt cài vào `ds_min.chat` (chờ trước mỗi lần gọi mạng, sau lá chắn) và
