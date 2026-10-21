@@ -29,6 +29,11 @@ jobs:
           if git ls-tree -d --name-only HEAD server | grep -qx server; then
             git rm -r -q --cached server
           fi
+          # BẢN QUYỀN (chủ dự án 21/10/2026): audit/ chứa ảnh chụp Google Street View / Google Earth chỉ dùng để
+          # đối chiếu nội bộ trên máy chủ dự án — KHÔNG phát công khai. Game không đọc audit/ lúc chạy.
+          if git ls-tree -d --name-only HEAD audit | grep -qx audit; then
+            git rm -r -q --cached audit
+          fi
           printf '{"sha":"%s","date":"%s"}' "${GITHUB_SHA}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > version.json
           git add -f version.json
           TREE=$(git write-tree)
