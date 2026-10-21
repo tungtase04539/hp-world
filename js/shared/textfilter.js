@@ -79,14 +79,41 @@ const CONFUSE = {
   'Ʈ': 't', 'ƶ': 'z', 'ȥ': 'z', 'ȴ': 'l', 'ȵ': 'n', 'ȶ': 't', 'ȷ': 'j', 'ȼ': 'c', 'ɀ': 'z', 'Ƀ': 'b', 'Ʉ': 'u',
   'Ʌ': 'v', 'ɇ': 'e', 'ɉ': 'j', 'ɋ': 'q', 'ɍ': 'r', 'ɏ': 'y', 'ȿ': 's', 'ⱥ': 'a', 'ⱦ': 't', 'ⱡ': 'l', 'Ɫ': 'l',
   'Ᵽ': 'p', 'Ɽ': 'r', 'ⱨ': 'h', 'ⱪ': 'k', 'ⱱ': 'v', 'ⱳ': 'w',
+  // F-A2 (round 2): the NON-decomposing letters of Latin-1 / Extended-A / Extended-B / Extended-C / Extended Additional
+  // that used to stay unmapped (the catch-all in fold() already marks them; the table lets the profanity lists see
+  // through them too). Keys are the LOWER-CASE code points, because fold() lower-cases first. A wrong entry would be
+  // worse than none, so only well-known shapes are listed; any letter missing here is still caught by the catch-all.
+  'ð': 'd', 'þ': 'p', 'ħ': 'h', 'ŋ': 'n', 'ĸ': 'k', 'ŧ': 't', 'ƌ': 'd', 'ƨ': 's', 'ⱬ': 'z',   // U+2C6C ⱬ
+  // Phonetic Extensions (U+1D6C–U+1D76, middle-tilde letters)
+  'ᵬ': 'b', 'ᵭ': 'd', 'ᵮ': 'f', 'ᵯ': 'm', 'ᵰ': 'n', 'ᵱ': 'p', 'ᵲ': 'r',
+  'ᵳ': 'r', 'ᵴ': 's', 'ᵵ': 't', 'ᵶ': 'z',
+  // Phonetic Extensions Supplement (U+1D80–U+1D8E, palatal hook; U+1D8F–U+1D9A, retroflex hook)
+  'ᶀ': 'b', 'ᶁ': 'd', 'ᶂ': 'f', 'ᶃ': 'g', 'ᶄ': 'k', 'ᶅ': 'l', 'ᶆ': 'm',
+  'ᶇ': 'n', 'ᶈ': 'p', 'ᶉ': 'r', 'ᶊ': 's', 'ᶋ': 's', 'ᶌ': 'v', 'ᶍ': 'x',
+  'ᶎ': 'z',
+  'ᶏ': 'a', 'ᶐ': 'a', 'ᶑ': 'd', 'ᶒ': 'e', 'ᶓ': 'e', 'ᶔ': 'e', 'ᶕ': 'e',
+  'ᶖ': 'i', 'ᶗ': 'o', 'ᶘ': 's', 'ᶙ': 'u', 'ᶚ': 'z',
+  // Latin Extended Additional, non-decomposing letters
+  'ẜ': 's', 'ẝ': 's', 'ỻ': 'l', 'ỽ': 'v', 'ỿ': 'y',
 };
 // Vietnamese tone / quality marks. A Latin letter that decomposes to an ASCII base + ONLY these marks is a Vietnamese
 // letter (ă, ệ, ờ …), never a look-alike: fold()'s generic fallback below must not touch it.
 const VIET_MARK = new Set(['̀', '́', '̃', '̉', '̣', '̂', '̆', '̛']);
 const VIET_MARK_RE = /[̛̣̀́̃̉̂̆]/u;
+// F-A2 (round 2): "Vietnamese letter" = đ, or an ASCII base a–z followed by Vietnamese marks only. This is the same
+// definition the nickname alphabet uses; it is written once here and once in the round-2 test on purpose.
+function isVietChar(ch) {
+  const low = ch.toLowerCase();
+  if (low === 'đ') return true;
+  const d = [...low.normalize('NFD')];
+  if (!d.length || d[0] < 'a' || d[0] > 'z') return false;
+  for (let i = 1; i < d.length; i++) if (!VIET_MARK.has(d[i])) return false;
+  return true;
+}
 const LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i', '|': 'i', '€': 'e', '¡': 'i' };
 const JOINER = new Set(['.', ',', '-', '_', '*', "'", '"', '`', '~', '^', '+', '=', '/', '\\', ':', ';', '#', '(', ')', '[', ']', '{', '}', '<', '>', '·', '•', '…', '’', '‘', '“', '”', '-', '–', '—', '%', '&', '?']);
 const LETTER = /\p{L}/u;
+const LATIN_SCRIPT = /\p{Script=Latin}/u;
 const MARK = /\p{M}/u;
 const ASCII_LETTER = /[a-z]/;
 
@@ -125,6 +152,15 @@ function fold(ch) {
       if (ok) { s = d[0]; conf = true; }
     }
   }
+  // F-A2 (round 2), GENERAL catch-all: every OTHER letter of the Latin script above U+007F is a look-alike, whether or
+  // not the CONFUSE table (or NFKC/NFD) knows it. Latin Extended-C/D/E, Phonetic Extensions Supplement and the
+  // supplementary Latin blocks have too many letters to enumerate; a hand-written list always leaves a gap, and a
+  // single unmapped letter used to hide a whole platform name. `conf` alone is enough: the tokenizer marks the token
+  // and the handle detector lets a look-alike stand for any letter. `s` is deliberately left as it is when no table
+  // maps the letter (the D0-1 round-2 decision). Vietnamese letters are excluded, so ordinary Vietnamese chat is
+  // untouched. The ORIGINAL character is tested (ch), not `s`: some letters lower-case/NFKC to several code points
+  // ('İ' → 'i' + U+0307, 'ŉ' → 'ʼn') and `s` may already be plain ASCII.
+  if (!conf && ch.charCodeAt(0) > 0x7f && LATIN_SCRIPT.test(ch) && LETTER.test(ch) && !isVietChar(ch)) conf = true;
   r = { s, conf };
   if (foldCache.size < 4096) foldCache.set(ch, r);
   return r;
@@ -206,7 +242,10 @@ function tokenize(display) {
     const s = f.s;
     let cls;
     if (!s) { i += n; continue; }
-    const c0 = s[0];
+    // first code POINT, not code unit: supplementary-plane Latin letters (U+10780–107BF, U+1DF00–1DFFF) must be
+    // classified as letters (F-A2), and an astral char is two UTF-16 units.
+    const u0 = s.charCodeAt(0);
+    const c0 = u0 >= 0xd800 && u0 <= 0xdbff && s.length > 1 ? s.slice(0, 2) : s[0];
     if (LETTER.test(c0) || MARK.test(c0)) cls = 'L';
     else if (c0 >= '0' && c0 <= '9') cls = 'D';
     else if (LEET[c0] !== undefined) cls = 'S';
@@ -242,7 +281,7 @@ function tokenize(display) {
       const m = accumulate(u, a, b, false, false);
       if (!m.acc) continue;
       const acc = m.acc.normalize('NFC');
-      const t = { acc, start, end, evasive: m.evasive || m.conf, conf: m.conf, star: m.star, word: false, letters: [...acc.replace(/\*/g, '')].length };
+      const t = { acc, wild: m.wild, start, end, evasive: m.evasive || m.conf, conf: m.conf, star: m.star, word: false, letters: [...acc.replace(/\*/g, '')].length };
       toks.push(t); altToks.push(t);
       continue;
     }
@@ -251,12 +290,12 @@ function tokenize(display) {
     while (u[lastL].cls !== 'L') lastL--;
     const core = accumulate(u, firstL, lastL + 1, true, false);
     const acc = core.acc.normalize('NFC');
-    const t = { acc, start: u[firstL].at, end: u[lastL].at + u[lastL].len, evasive: core.evasive || core.conf, conf: core.conf, star: core.star, word: true, letters: [...acc.replace(/\*/g, '')].length };
+    const t = { acc, wild: core.wild, start: u[firstL].at, end: u[lastL].at + u[lastL].len, evasive: core.evasive || core.conf, conf: core.conf, star: core.star, word: true, letters: [...acc.replace(/\*/g, '')].length };
     toks.push(t);
     if (firstL > a || lastL + 1 < b) {
       const lead = accumulate(u, a, firstL, true, true);
       const trail = accumulate(u, lastL + 1, b, true, true);
-      const alt = { acc: (lead.acc + core.acc + trail.acc).normalize('NFC'), start, end,
+      const alt = { acc: (lead.acc + core.acc + trail.acc).normalize('NFC'), wild: (lead.wild + core.wild + trail.wild).normalize('NFC'), start, end,
         evasive: lead.evasive || core.evasive || trail.evasive || lead.conf || core.conf || trail.conf,
         conf: lead.conf || core.conf || trail.conf, star: lead.star || core.star || trail.star, word: true };
       alt.letters = [...alt.acc.replace(/\*/g, '')].length;
@@ -274,9 +313,9 @@ function tokenize(display) {
         let j = i;
         while (j + 1 < list.length && list[j + 1].word && list[j + 1].letters === 1 && !list[j + 1].star) j++;
         if (j > i) {
-          let acc = '';
-          for (let k = i; k <= j; k++) acc += list[k].acc;
-          arr.push({ acc: acc.normalize('NFC'), start: list[i].start, end: list[j].end, evasive: true, conf: list.slice(i, j + 1).some((t) => t.conf), star: false, word: true, joined: true, edge: list.slice(i, j + 1).some((t) => t.edge) });
+          let acc = '', wild = '';
+          for (let k = i; k <= j; k++) { acc += list[k].acc; wild += list[k].wild ?? list[k].acc; }
+          arr.push({ acc: acc.normalize('NFC'), wild: wild.normalize('NFC'), start: list[i].start, end: list[j].end, evasive: true, conf: list.slice(i, j + 1).some((t) => t.conf), star: false, word: true, joined: true, edge: list.slice(i, j + 1).some((t) => t.edge) });
           joinedAny = true;
           i = j + 1;
           continue;
@@ -314,7 +353,8 @@ function tokenize(display) {
     const a = toks[i], b = toks[i + 1];
     if (!a.word || !b.word || a.star || b.star || a.letters > 3 || b.letters > 3) continue;
     if ((a.letters === 1) === (b.letters === 1)) continue;
-    const t = { acc: (a.acc + b.acc).normalize('NFC'), start: a.start, end: b.end, evasive: true, conf: a.conf || b.conf,
+    const t = { acc: (a.acc + b.acc).normalize('NFC'), wild: ((a.wild ?? a.acc) + (b.wild ?? b.acc)).normalize('NFC'),
+      start: a.start, end: b.end, evasive: true, conf: a.conf || b.conf,
       star: false, word: true, joined: true, pair: true, edge: a.edge || b.edge };
     fin([t]);
     const cand = C.index.get(t.key);
@@ -339,22 +379,25 @@ function tokenize(display) {
   return out;
 }
 // acc of units [from, to). skipBang drops '!' / '¡' (sentence punctuation when they sit at a word edge).
+// `wild` is built exactly like `acc`, except that a look-alike letter (conf = true) contributes ONE '?' no matter what
+// it folds to (even when its fold is two letters, 'ß' → 'ss', or two code points, 'İ' → 'i' + U+0307). The handle
+// detector uses it to let a look-alike stand for ANY letter of a platform name (D0-1 round 2, F-A2).
 function accumulate(u, from, to, hasLetter, skipBang) {
-  let acc = '', evasive = false, conf = false, star = false;
+  let acc = '', wild = '', evasive = false, conf = false, star = false;
   for (let k = from; k < to; k++) {
     const x = u[k];
     if (x.conf) conf = true;
-    if (x.cls === 'L') acc += x.s;
+    if (x.cls === 'L') { acc += x.s; wild += x.conf ? '?' : x.s; }
     else if (x.cls === 'D') {
-      if (hasLetter && LEET[x.s] !== undefined) { acc += LEET[x.s]; evasive = true; } else acc += x.s;
+      if (hasLetter && LEET[x.s] !== undefined) { acc += LEET[x.s]; wild += LEET[x.s]; evasive = true; } else { acc += x.s; wild += x.s; }
     } else if (x.cls === 'S') {
       if (skipBang && (x.s === '!' || x.s === '¡')) continue;
-      if (hasLetter) { acc += LEET[x.s]; evasive = true; }
+      if (hasLetter) { acc += LEET[x.s]; wild += LEET[x.s]; evasive = true; }
     } else if (x.cls === 'P') {
-      if (x.s === '*' && hasLetter) { acc += '*'; star = true; evasive = true; } else if (hasLetter) evasive = true;
+      if (x.s === '*' && hasLetter) { acc += '*'; wild += '*'; star = true; evasive = true; } else if (hasLetter) evasive = true;
     }
   }
-  return { acc, evasive, conf, star };
+  return { acc, wild, evasive, conf, star };
 }
 function hasLetterNear(u, k) {
   return (k > 0 && (u[k - 1].cls === 'L' || u[k - 1].cls === 'D')) || (k + 1 < u.length && (u[k + 1].cls === 'L' || u[k + 1].cls === 'D'));
@@ -717,7 +760,7 @@ const PLATFORM_PAIRS = [['za', 'lo'], ['tik', 'tok'], ['tóp', 'tóp'], ['top', 
 const CONTACT = ['kb', 'ket', 'add', 'addfr', 'ib', 'inbox', 'nhắn', 'nhan', 'nt', 'liên', 'lien', 'lh', 'follow', 'fl', 'flw', 'xin',
   'gửi', 'gui', 'id', 'nick', 'nik', 'acc', 'tìm', 'tim', 'sdt', 'sđt', 'link', 'qua', 'là', 'kết', 'sub', 'đăng', 'dang', 'theo', 'vô', 'vào', 'tên', 'nhóm', 'kênh'];
 let PLAT_KEYS = null, CONTACT_KEYS = null, PAIR_KEYS = null, PAIR_ACC = null, PAIR_MARKED = null, PAIR_MARK_A = null, PAIR_MARK_B = null;
-let PLAT_ACC = null, PLAT_SPELLINGS = null, NICK_PLATFORM = null;
+let PLAT_ACC = null, PLAT_SPELLINGS = null, NICK_PLATFORM = null, PLAT_WILD = null;
 // "line", "face", "mail" … are ordinary English words: a nickname word alone is not a contact share
 const NICK_PLAT_AMBIG = new Set(['line', 'signal', 'face', 'mail', 'mess', 'snap', 'tele', 'gmail', 'email']);
 function initKeys() {
@@ -731,6 +774,36 @@ function initKeys() {
   PLAT_ACC = new Set(PLATFORMS.map((w) => w.normalize('NFC')));
   PLAT_SPELLINGS = new Set(PLATFORMS.map((w) => plainOfWord(w)));
   NICK_PLATFORM = new Set([...PLAT_SPELLINGS].filter((p) => !NICK_PLAT_AMBIG.has(p)));
+  // F-A2 (round 2): every platform spelling, accents stripped and de-duplicated, grouped by length. The handle detector
+  // lets a look-alike letter ('?' in a token's `wild` spelling) stand for ANY letter of one of these, so a disguised
+  // platform name is caught even when the CONFUSE table does not know the letter. Built once, module-level.
+  const wild = new Map();
+  for (const w of [...PLATFORMS, ...PLAT_SPELLINGS]) {
+    const s = stripAll(String(w).toLowerCase()).replace(/[^a-z]/g, '');
+    if (!s) continue;
+    let arr = wild.get(s.length);
+    if (!arr) wild.set(s.length, (arr = []));
+    if (!arr.some((x) => x.s === s)) arr.push({ s, line: s === 'line' });
+  }
+  PLAT_WILD = wild;
+}
+// F-A2: does the token's wild spelling match a platform name, with '?' standing for any one letter? At least one
+// look-alike letter and at least half of the letters real, so "?" / "??" never match a short spelling like "fb"/"ig".
+// Returns 'plat' (contact by itself), 'line' (the English word: still needs context) or null.
+function wildPlatformHit(tok) {
+  if (!PLAT_WILD) initKeys();
+  const s = stripAll(String(tok.wild ?? tok.acc ?? '')).toLowerCase();
+  let q = 0;
+  for (let i = 0; i < s.length; i++) if (s[i] === '?') q++;
+  if (q < 1 || q * 2 > s.length) return null;
+  const cands = PLAT_WILD.get(s.length);
+  if (!cands) return null;
+  for (const c of cands) {
+    let ok = true;
+    for (let i = 0; i < s.length; i++) if (s[i] !== '?' && s[i] !== c.s[i]) { ok = false; break; }
+    if (ok) return c.line ? 'line' : 'plat';
+  }
+  return null;
 }
 function detectHandle(toks, flat, display) {
   if (HANDLE_RE.test(flat)) return true;
@@ -750,6 +823,15 @@ function detectHandle(toks, flat, display) {
       if (!PLAT_SPELLINGS.has(spell)) return true;
       if (toks[i].hasQual && !PLAT_ACC.has(toks[i].acc)) return true;
     }
+    // F-A2: a platform name with a look-alike letter in ANY position is a contact share by itself (like "za.lo").
+    // Only tokens that actually carry a look-alike (conf) take this path, so ordinary chat pays nothing; "line" stays
+    // an English word that needs contact context.
+    let wildLine = false;
+    if (!plat && toks[i].word && toks[i].conf) {
+      const w = wildPlatformHit(toks[i]);
+      if (w === 'line') wildLine = true;
+      else if (w) return true;
+    }
     if (!plat && i + 1 < toks.length) {
       for (let pi = 0; pi < PAIR_KEYS.length; pi++) {
         if (toks[i].key !== PAIR_KEYS[pi][0] || toks[i + 1].key !== PAIR_KEYS[pi][1]) continue;
@@ -765,9 +847,10 @@ function detectHandle(toks, flat, display) {
         plat = true; span = 2; break;
       }
     }
-    if (!plat) continue;
-    // a disguised platform name ("za.lo", "z@lo", "ph4y") is a contact share by itself (SO-6)
-    if (span === 1 && toks[i].trick && toks[i].key !== 'line') return true;
+    if (!plat && !wildLine) continue;
+    // a disguised platform name ("za.lo", "z@lo", "ph4y") is a contact share by itself (SO-6). A wildcard "line"
+    // reached through a look-alike letter is the exception: like plain "line" it needs context.
+    if (span === 1 && !wildLine && toks[i].trick && toks[i].key !== 'line') return true;
     // "line" is an English word: needs a contact verb or an id
     for (let k = Math.max(0, i - 3); k < Math.min(toks.length, i + span + 3); k++) {
       if (k >= i && k < i + span) continue;

@@ -17,6 +17,22 @@
 - **[tạm dừng]** DS-1 vùng cách ly tự viết (docs/ai/DEEPSEEK_SPEC.md). Đã thay bằng DeepSeek chạy trong Claude Code (`tools/ai/ds_cc.mjs`).
 
 ## 2. Đã làm (mới nhất ở trên)
+- **2026-10-22 ĐỢT 0 — VÒNG SỬA 2 (2 phát hiện còn sót sau vòng 1; nhánh `dot0`, chưa triển khai):** (a) chữ Latin giả mức 4 — vòng 1 vá
+  bằng bảng liệt kê nên "ⱬalo", "ᶎalo", "zaᶅo" vẫn lọt chat: nay luật CHUNG theo thuộc tính Unicode (mọi chữ `Script=Latin` ngoài
+  ASCII không phải chữ Việt ⇒ `mixed_script`, và đứng thay được BẤT KỲ chữ nào khi so với tên nền tảng ⇒ `handle`), test duyệt hết
+  1.176 chữ Latin U+0080–U+1FFFF (F4 `ds_bestof` k=2, chọn c2 = đề có ghi chú; cả hai đạt chấm, c2 có chặn "?"/"??" khớp "fb" và giữ
+  ngoại lệ "line" đúng ghi chú); (b) phủ quyết "nhà 2 vợ chồng" của vòng 1 che tên phố viết thường ("ở 15 hàng kênh") — Opus tự sửa
+  (~35 dòng). Suite máy chủ + chấp nhận mù a1–a8, a10, a15 xanh. **DeepSeek cả Đợt 0: $2,02 (15 gói) + $0,56 (vòng 1) + $0,17 (vòng 2)
+  = ~$2,75** (deepseek-flash, chỉ giờ thấp điểm). Bài học phối hợp:
+  1. **Lỗi "thiếu một mục trong danh sách" phải sửa bằng THUỘC TÍNH, kèm test DUYỆT HẾT miền:** đề vòng 1 chỉ nêu ví dụ ⇒ DeepSeek thêm
+     đúng các ví dụ vào bảng, phản biện tìm ngay chữ kế bên. Đề vòng 2 ghi "tính chất bắt buộc" + "test liệt kê mọi code point" ⇒ cả hai
+     ứng viên làm luật chung, chạy < 3 s.
+  2. **Sửa một dương tính giả an toàn trẻ em phải kèm câu "vẫn phải chặn" cùng TIỀN TỐ:** phủ quyết "vợ/hàng/bà…" vòng 1 không có test
+     nào với tên phố bắt đầu bằng chính các từ đó ("hàng kênh", "võ nguyên giáp") — nay mỗi từ phủ quyết có cặp câu qua/chặn.
+  3. **Xếp hạng tự động của `ds_bestof` (cùng đạt) không thay được việc đọc diff:** công cụ chọn c1 (rẻ hơn), Opus chọn c2 vì c1 thiếu
+     hai chặn biên ghi trong đề (khớp "??" với tên 2 chữ, "line" cần ngữ cảnh) mà kiểm thử ẩn không đo.
+  4. **Việc ≤ ~30 dòng mà Opus đã đọc mã thì Opus tự làm song song lúc DeepSeek chạy** (khác vùng mã, `git apply --3way`): tiết kiệm một
+     lần chấm suite ~6 phút/ứng viên; xung đột chỉ ở đuôi tệp fixture, gộp tay giữ cả hai phía.
 - **2026-10-22 ĐỢT 0 — TUÂN THỦ + AN TOÀN TRẺ EM (nhánh `dot0`, chưa triển khai; `hp-world-work/dot0/`):** 15 gói việc (D0-1…D0-15:
   nhóm tuổi tự khai + chặn dưới 12, 60 phút/ngày cho dưới 18, cổng chat tạm thời + 44 câu soạn sẵn, lọc địa chỉ/trường, leo thang báo
   cáo đêm đầu + hạn xoá, tắt mua bán, vỏ app + biểu tượng, trang chính sách, trang quản trị, yêu cầu xoá tài khoản trong game) rồi

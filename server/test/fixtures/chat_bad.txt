@@ -676,3 +676,16 @@ block	ở 15 hàng kênh
 block	o 15 vo nguyen giap
 block	nhà 45 Ông Ích Khiêm
 block	nhà 20 tam bạc
+# --- Vòng sửa 2 (22/10/2026): F-A2 — chữ Latin giả bất kỳ đứng thay một chữ của tên nền tảng.
+#     Code point: U+2C6C ⱬ, U+1D8E ᶎ, U+1D76 ᵶ, U+1D85 ᶅ, U+0142 ł, U+2C6B Ⱬ,
+#     U+A794 ꞔ (Latin Extended-D), U+2C76 ⱶ (Latin Extended-C) — hai chữ cuối không có trong bảng CONFUSE.
+block	ⱬalo không
+block	ᶎalo không
+block	ᵶalo không
+block	zaᶅo không
+block	łalo không
+block	Ⱬalo không
+block	ꞔalo không
+block	ⱶalo không
+block	cho xin ⱬalo
+block	ib ᵶalo 0912

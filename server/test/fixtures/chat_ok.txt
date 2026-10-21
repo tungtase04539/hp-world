@@ -804,3 +804,26 @@ nhà 2 hàng xóm
 nha 2 vo chong
 nhà 2 gian nhỏ
 nhà 3 anh em
+# --- Vòng sửa 2 (22/10/2026): F-A2 — chữ Việt (có dấu / không dấu) không được coi là chữ Latin giả.
+xin chào bạn
+đường Lạch Tray đông quá
+Nguyễn Văn Đức
+café sữa đá ngon
+đi Đồ Sơn không
+phải
+mình phải qua nhà bạn
+trường mình hôm nay nghỉ
+quảng trường đông vui
+anh Trường đá bóng giỏi
+học bài xong rồi
+nghỉ học hôm nay
+môi trường sạch đẹp
+chiến trường xưa giờ yên bình
+trường hợp này hiếm
+ra trường năm sau
+ban oi di choi khong
+toi thich an banh da cua
+chuc moi nguoi buoi toi vui ve
+quang truong dong nguoi
+truong minh hom nay nghi
+cai nay hay qua

@@ -669,6 +669,15 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   "đã xoá" khi tài khoản bị xoá lúc ngoại tuyến. `privacy.html` sửa cho đúng (vị trí trong nhật ký chat, báo cáo tự động, IP 30 ngày,
   dữ liệu trên máy, tài khoản bị cấm). Bài học: lệnh chấm chạy kiểm thử máy chủ trong bản sao ứng viên phải tạo junction
   `server/node_modules` (`harness/acc15.mjs` có, `harness/acc.mjs` thì không → a4/a5 "trượt" giả lúc chấm).
+- **Đợt 0 — vòng sửa 2 (22/10/2026):** chữ Latin giả nay theo LUẬT CHUNG chứ không theo bảng: `fold()` đánh `conf` cho MỌI chữ
+  `\p{Script=Latin}` ngoài ASCII không phải chữ Việt (đ, hoặc NFD = a–z + chỉ dấu Việt) ⇒ chat luôn có `mixed_script`; token mang thêm
+  chuỗi `wild` (mỗi chữ `conf` = một '?') và `detectHandle` cho '?' khớp BẤT KỲ chữ nào của tên nền tảng cùng độ dài (`PLAT_WILD`, cần
+  ≥ 1 '?' và ≥ một nửa chữ thật; "line" vẫn cần ngữ cảnh) ⇒ "ⱬalo", "ᶎalo", "zaᶅo", "łalo" là `handle` dù bảng `CONFUSE` không có chữ đó;
+  tokenizer đọc chữ ngoài BMP theo code point. Test `server/test/safety_filter_round2.test.js` duyệt hết 1.176 chữ Latin U+0080–U+1FFFF.
+  Địa chỉ: phủ quyết từ hộ gia đình sau số nhà (`householdAfter`) chỉ tự đứng khi viết có dấu mà không phố nào bắt đầu (`HH_SURE`: vợ,
+  phòng, lầu…); "vo", "hàng", "bà", "anh"… cần từ thứ hai cũng là từ hộ/mô tả (`HH_NEXT`) ⇒ "ở 15 hàng kênh" lại bị chặn, "nhà 2 hàng
+  xóm" qua; danh xưng hoa + tên hoa sau số ("nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu") là địa chỉ; "bạc" (Tam Bạc) là tên. Còn mở: tên phố
+  viết thường bắt đầu bằng đại từ ("ở 7 anh dũng", "ở 15 chu văn an") — cả hai từ là từ dừng, lọt từ trước vòng 1.
 - **Đợt 0 — tổng kết (15 gói việc, 21–22/10/2026):** mã đã gộp, **CHƯA triển khai lên máy chủ thật** (thứ tự §0.4: trang client trước,
   máy chủ sau). Tài liệu: giao thức + API + cấu hình + CSDL + hạn xoá + xoá tài khoản ở `docs/multiplayer/SERVER.md` §10; sổ tay chủ dự án ở
   `docs/multiplayer/VAN_HANH.md` §17; đặc tả ở `docs/multiplayer/DOT0_SPEC.md`. Giới hạn đã biết nằm trong từng dòng D0-x ở trên (tuổi tự khai
