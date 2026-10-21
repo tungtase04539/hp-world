@@ -98,6 +98,38 @@ const PARK_POLYS = PARKS.map((p) => ({ p, bb: bbox(p) }));
 const LM_POLYS = Object.entries(LM_POLY).map(([k, p]) => ({ k, p, bb: bbox(p) }));
 const inPolyList = (L, x, z, pad = 0) => L.some((o) => x >= o.bb[0] - pad && x <= o.bb[2] + pad && z >= o.bb[1] - pad && z <= o.bb[3] + pad &&
   (pointInPoly(o.p, x, z) || (pad > 0 && polyNear(o.p, x, z, pad))));
+// ĐẤT CÔNG VIÊN THÔ (21/10/2026, chủ dự án: "nhiều nhà mọc trên dãy công viên thành phố"): PARKS (mapdata) là bản simplify 5 m
+// và BỎ đa giác < 600 m² ⇒ mép vườn hoa + các mảnh cỏ nhỏ OSM (mũi tây nam Nguyễn Du 1296056651/1295994214/1295994215, mảnh
+// 680099861/680099863 cạnh tượng Lê Chân) lọt khỏi mọi phủ quyết công viên ⇒ nhà SINH mọc sát/trên cỏ (rb23871 cạnh Triển lãm,
+// rb17986/17987 đầu tây nam Kim Đồng). RAW_PARKS = đa giác GỐC tools/osm_parks.json (park/garden/grass, không simplify, không
+// ngưỡng diện tích) trong R_SYN. inParkLand = PARKS ∪ RAW_PARKS (± pad) ∪ raster cỏ (LU.GRASS). KHÔNG gộp LU.PLAZA ở đây: raster
+// quảng trường bờ bắc sông Cấm (z −1400…−1530) phủ 60+ nhà thật (thử 21/10) — PLAZA chỉ dùng ở phép đo vòng quanh lô (bước 7/8).
+// Bỏ đa giác OSM SAI theo ảnh: 962486870 (cạnh cầu HVT) — pano_304_h270 / pano_311_h225 thấy chung cư 5-6 T thật, không có cỏ.
+const RAW_PARK_SKIP = new Set([962486870]);
+const RAW_PARKS = [];
+for (const e of JSON.parse(fs.readFileSync(new URL('./osm_parks.json', import.meta.url), 'utf8')).elements || []) {
+  const t = e.tags || {};
+  if (!e.geometry || e.geometry.length < 4 || RAW_PARK_SKIP.has(e.id)) continue;
+  if (!(t.leisure === 'park' || t.leisure === 'garden' || t.landuse === 'grass')) continue;
+  const p = e.geometry.map((g) => [(g.lon - LON0) * UX, -(g.lat - LAT0) * UZ]);
+  if (p.length > 3 && Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) < 0.01) p.pop();
+  const bb = bbox(p);
+  if (Math.hypot(Math.max(bb[0], 0, -bb[2]), Math.max(bb[1], 0, -bb[3])) > R_SYN + 50) continue;   // điểm bbox gần gốc nhất ngoài R_SYN
+  RAW_PARKS.push({ id: e.id, p, bb, area: absArea(p), inParks: false });
+}
+// mảnh cỏ có trong PARKS (≥ 600 m² sau simplify) hay không — luật nhà thật bước 11b chỉ áp cho mảnh KHÔNG có trong PARKS
+for (const r of RAW_PARKS) { const [cx, cz] = centroid(r.p); r.inParks = inPolyList(PARK_POLYS, cx, cz); }
+const inRawPark = (x, z, pad = 0) => inPolyList(RAW_PARKS, x, z, pad);
+const inParkLand = (x, z, pad = 0) => inPolyList(PARK_POLYS, x, z, pad) || inRawPark(x, z, pad) || luAt(x, z) === LU.GRASS;
+// khoảng cách đa giác Q tới đa giác công viên thô gần nhất (∞ nếu > lim)
+function rawParkDist(Q, lim) {
+  const bb = bbox(Q); let d = Infinity;
+  for (const r of RAW_PARKS) {
+    if (r.bb[0] > bb[2] + lim || r.bb[2] < bb[0] - lim || r.bb[1] > bb[3] + lim || r.bb[3] < bb[1] - lim) continue;
+    d = Math.min(d, polyDist(Q, r.p)); if (d === 0) break;
+  }
+  return d;
+}
 function polyNear(P, x, z, d) { for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (segDist(x, z, a[0], a[1], b[0], b[1]) < d) return true; } return false; }
 // giao 2 đoạn (kể cả chạm) — cho polyDist
 function segCross(a, b, c, d) {
@@ -202,7 +234,7 @@ function nearCamSyn(x, z) {
   camGrid.query([x - SYN_CAM, z - SYN_CAM, x + SYN_CAM, z + SYN_CAM], (i) => { if (!h && Math.hypot(PANO_CAM[i][0] - x, PANO_CAM[i][1] - z) < camNeed(i)) h = true; });
   return h;
 }
-const synBlocked = (x, z) => waterSD(x, z) < 1.5 || inPolyList(PARK_POLYS, x, z) || inPolyList(LM_POLYS, x, z, 3) || noSynZone(x, z) || nearRail(x, z) ||
+const synBlocked = (x, z) => waterSD(x, z) < 1.5 || inParkLand(x, z, 3) || inPolyList(LM_POLYS, x, z, 3) || noSynZone(x, z) || nearRail(x, z) ||
   nearCamSyn(x, z) || Math.hypot(x, z) > R_SYN;
 // W3-B Ô ĐẤT (tools/parcels_ev.mjs): bằng chứng kiểu ô từ pano (khuôn viên/nhà ở/cửa hàng/đất trống/chợ theo NÓN nhìn của
 // từng quan sát) + lớp sử dụng đất OSM (js/landuse_data.js) + tên phố (OSM thô) → bỏ phiếu theo phố. Dùng ở: bước 4 (không
@@ -925,7 +957,12 @@ function forecourt(Q) {
   return hit;
 }
 // mặt ven công viên/vườn hoa: công viên trong 16 m phía sau facadeLine → để thoáng (dải vườn hoa HP, quảng trường)
-function parkfront(x, z, nx, nz) { for (const d of [2, 6, 10, 16]) if (inPolyList(PARK_POLYS, x + nx * d, z + nz * d)) return true; return false; }
+// 21/10/2026: dò thêm đất công viên THÔ (RAW_PARKS + raster cỏ) và quảng trường lát (LU.PLAZA) — dải vườn hoa trung tâm có quảng
+// trường Nhà hát–Quán Hoa–NVT, sân Triển lãm… không nằm trong PARKS
+function parkfront(x, z, nx, nz) {
+  for (const d of [2, 6, 10, 16]) { const px = x + nx * d, pz = z + nz * d; if (inParkLand(px, pz) || luAt(px, pz) === LU.PLAZA) return true; }
+  return false;
+}
 // quan sát pano (audit) ỦNG HỘ lô: tia từ pano theo hướng quan sát cắt hình chữ nhật lô ở cự ly 3-22 m
 const AUD0 = JSON.parse(fs.readFileSync(new URL('../audit/audit_enriched.json', import.meta.url), 'utf8'));
 // Chỉ quan sát NHÀ ỐNG/NHÀ DÂN (≤ 6 tầng, chữ không tả công trình công cộng/cao ốc) và tia không chạm đa giác địa danh
@@ -1337,6 +1374,7 @@ function fillSeg(s, w, val) {
     const x = -RH + (i + 2) * RS, z = -RH + (j + 2) * RS;
     let bl = Math.hypot(x, z) > R_SYN + 2 || waterSD(x, z) < 1 || noSynZone(x, z);
     if (!bl) bl = inPolyList(PARK_POLYS, x, z);
+    if (!bl && (inRawPark(x, z, 4) || inPolyList(PARK_POLYS, x, z, 4))) { bl = true; stat('park_margin_cells'); }   // 21/10: lề 4 m quanh vườn hoa (≈ lề PARKS lùi sau vỉa)
     if (!bl && LU_VETO.has(luAt(x, z))) { bl = true; stat('lu_veto_cells'); }   // W3-B: sân trường/viện/chùa, chợ, bãi, công trường, cỏ (OSM)
     if (bl) for (let jj = j; jj < Math.min(RN, j + 4); jj++) OCC.fill(3, jj * RN + i, jj * RN + Math.min(RN, i + 4));
   }
@@ -1582,6 +1620,17 @@ let nInterior = 0;
     const vx = -uz, vz = ux;
     const W = (a, b) => [cx + ux * a + vx * b, cz + uz * a + vz * b];
     const P = outward([W(a0, b0), W(a0, b1), W(a1, b1), W(a1, b0)]);
+    // 21/10/2026 (dải vườn hoa trung tâm): lô lõi ô ven đất thoáng công cộng — vòng 12 điểm cách tâm 8 m có ≥ 5 điểm cỏ/quảng
+    // trường/công viên thô, hoặc lô cách đa giác công viên thô < 6 m ⇒ không mọc nhà (rb17983 trước pano_338 h000 quảng trường
+    // cây xanh + ki-ốt 1 T; rb23871 bãi cỏ cạnh Triển lãm pano_001 h270; rb17986/87 đầu tây nam Kim Đồng pano_230 h270)
+    {
+      let nOpen = 0; const [qx, qz] = centroid(P);
+      for (let a = 0; a < 12; a++) {
+        const x = qx + Math.cos((a * Math.PI) / 6) * 8, z = qz + Math.sin((a * Math.PI) / 6) * 8, c = luAt(x, z);
+        if (c === LU.GRASS || c === LU.PLAZA || inRawPark(x, z) || inPolyList(PARK_POLYS, x, z)) nOpen++;
+      }
+      if (nOpen >= 5 || rawParkDist(P, 6) < 6) { stat('interior_veto_parkland'); continue; }
+    }
     if (panoOpenVeto(P)) { stat('interior_veto_pano'); continue; }
     const nb = { id: `syn_in_${o}`, src: 'SYN', cls: '', sub: '', name: '', nfl: 0, hgt: 0, pts: P, area: absArea(P), synth: 1, interior: 1 };
     classify(nb);
@@ -2084,6 +2133,9 @@ console.log('  phủ mái ô phố THẬT (cuối) %:', coverage('final'), '— 
 //     Chạy SAU 9d (hình học cuối), TRƯỚC mặt tiền/vân tay/thuộc tính/cạnh chung — chỉ XOÁ, không đổi hình nhà khác.
 // ------------------------------------------------------------------------------------------------------
 const PHOTO_VETO = [];
+// pano_338 h000: ảnh = ngã ba rộng hàng cây, biệt thự trắng sau cây + ki-ốt ngân hàng 1 T; game từng dựng khối SINH 4 T (lõi ô,
+// rb17983 bản 8a6f18a) ngay giữa khung
+const PHOTO_VETO_HAND = [{ view: 'pano_338_h000', at: [499.3, -266.8], r: 4 }];
 {
   const F2 = loadFacadeFP();
   const cand = new Set(); B.forEach((b, i) => { if (b.synth) cand.add(i); });
@@ -2097,6 +2149,14 @@ const PHOTO_VETO = [];
         views: [...r.views].map((k) => F2.panos[Math.floor(k / 1000)][0] + '_h' + String(k % 1000).padStart(3, '0')) });
     }
     ST.photo_seen_synth = R.res.size;
+    // (21/10/2026, dải vườn hoa trung tâm) phủ quyết TAY theo ảnh đã kiểm mắt — nhà SINH có tâm trong r m quanh điểm: tia
+    // photoContra không tới (camera cách lô ~25 m sau hàng cây), panoOpenVeto không bắn (chữ audit không tả "mặt thoáng")
+    for (const v of PHOTO_VETO_HAND) for (const b of B) {
+      if (b.dead || !b.synth) continue; const [cx, cz] = centroid(b.pts);
+      if (Math.hypot(cx - v.at[0], cz - v.at[1]) >= v.r) continue;
+      b.dead = true; stat('photo_veto_hand');
+      PHOTO_VETO.push({ id: b.id, c: [+cx.toFixed(1), +cz.toFixed(1)], area: Math.round(absArea(b.pts)), why: 'hand', views: [v.view] });
+    }
     B = B.filter((b) => !b.dead);
     grid = rebuildGrid();
     exactCoverage(false);
@@ -2499,6 +2559,23 @@ for (let pass = 0; pass < 2; pass++) for (let bi = 0; bi < B.length; bi++) {
   });
   if (lo > hi) continue;
   if (b.floors < lo) b.floors = lo; else if (b.floors > hi && !b.spike) b.floors = hi;
+}
+// 11b. (21/10/2026) NHÀ THẬT nhỏ trên MẢNH CỎ OSM KHÔNG có trong PARKS (< 600 m² / ngoài simplify): là chòi/ki-ốt vườn hoa,
+//      không phải nhà ống — pano_404_h135 (mũi tây nam Nguyễn Du, mảnh cỏ 1296056651): chòi 2 T mái ngói cam + dãy nhà thấp
+//      mái ngói đỏ, footprint Google rb2803/rb18883 từng thành nhà 3-4 T. Giữ hình, hạ ≤ 2 T (< 40 m²: 1 T), kiểu biệt thự
+//      mái ngói, không biển hàng. Nhà trong đa giác PARKS: runtime claimPoly(PARKS) quyết định như cũ.
+for (const b of B) {
+  if (b.synth || b.area > 400) continue;
+  const bb = bbox(b.pts);
+  for (const r of RAW_PARKS) {
+    if (r.inParks || r.bb[0] > bb[2] || r.bb[2] < bb[0] || r.bb[1] > bb[3] || r.bb[3] < bb[1]) continue;
+    if (overlapArea(b.pts, r.p, 0.5) < 0.5 * b.area) continue;
+    b.floors = Math.min(b.floors, b.area < 40 ? 1 : 2); b.style = STYLE.VILLA; b.fixed = 1;
+    b.roofType = ROOF.HIP_TILE; b.roofColor = pickPair(rng(hash32(b.id + 'pav'))(), ROOFC[ROOF.HIP_TILE]);
+    b.info = (b.info & ~INFO.USE_MASK) | (INFO.USE_HOME << INFO.USE_SHIFT);
+    stat('park_pavilion'); console.log('   chòi vườn hoa:', b.id, centroid(b.pts).map((v) => v.toFixed(1)).join(','), b.floors + ' T', 'OSM', r.id);
+    break;
+  }
 }
 lap('thuộc tính');
 

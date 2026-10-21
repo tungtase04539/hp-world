@@ -74,6 +74,9 @@ import { CB_WALLS, cbFitFence } from './anchorwalls.js';   // W3-A r2: tường 
 export { groundHeight, groundHeightNoDeck, isWater, landAt, WORLD_BOUNDS, LM, LM_DIR, LM_FACE, EXTRAS };
 
 const LAND_H = 2;
+// Tháp ngân hàng nút Minh Khai–Trần Phú (pano_021 h135/h180) — khớp footprint OSM 757 m² góc đông-nam nút giao (cạnh ngắn 21,9 m
+// nhìn tây-bắc ra nút, sâu 34,5 m); rot theo quy ước three.js (local Z = mặt tiền → (sin, cos) = (−0,658, −0,753))
+const EXIM_TOWER = { x: 412.2, z: -6.5, w: 21, d: 33.5, rot: Math.atan2(-0.658, -0.753) };
 // ---- Đợt 3 W3-F: MẶT CẦU NÂNG (js/bridges.js) — tra cao độ CÓ THAM CHIẾU (nút xoắn HVT 2 tầng, cầu vượt trên phố) ----
 // groundHeight(x,z) KHÔNG gồm mặt cầu nâng (đặt cây/prop/nhà vẫn ở mặt đất bên dưới). Người chơi/xe/giao thông/camera dùng:
 //   surfaceY(x, z, yRef) = max(mặt đất, mặt cầu cao nhất ≤ yRef + 1,2 m) — giữ đúng tầng đang đi, lên cầu bằng dốc
@@ -1962,8 +1965,12 @@ export async function buildWorld(scene, prog = () => {}) {
     // Biệt thự Vietcombank (pano_020 h180): 2 tầng + trụ cổng + rào sắt
     { const g = bandTower(300.5, -783.5, 16, 12, 2, 3.6, 0xf2ead2, 'vcb_villa', 'NGÂN HÀNG', '#0f6a38');
       if (g) g.rotation.y = ang - Math.PI / 2; }
-    // Nút giao Minh Khai–Trần Phú (pano_021): tháp EximBank 12 tầng + cao ốc kính 15 tầng
-    { const g = bandTower(391.9, -40.3, 17, 15, 12, 3.3, 0xdfe4e8, 'eximbank_tower', 'NGÂN HÀNG', '#1c56a0'); if (g) g.rotation.y = 0; }
+    // Nút giao Minh Khai–Trần Phú (pano_021): tháp ngân hàng 12 tầng + cao ốc kính 15 tầng
+    // (21/10/2026, chủ dự án: nhà mọc trên dải vườn hoa) tháp ngân hàng từng đứng ở (391.9, −40.3) = mũi đông Vườn hoa Nguyễn
+    // Bỉnh Khiêm (pano_021 h225/h270/h315: ảnh là bãi cỏ + ki-ốt 1 T mái ngói). Ảnh pano_021 h135/h180 thấy tháp ở góc ĐÔNG-NAM
+    // nút giao (la bàn ~150-178°, 20-45 m) = đúng footprint OSM rb21260 (bản 8a6f18a) → dời vào footprint đó (mặt tiền nhìn
+    // tây-bắc ra nút giao); claim 'landmark' eximbank_tower ở khối claims giết footprint 2 T cũ.
+    { const g = bandTower(EXIM_TOWER.x, EXIM_TOWER.z, EXIM_TOWER.w, EXIM_TOWER.d, 12, 3.3, 0xdfe4e8, 'eximbank_tower', 'NGÂN HÀNG', '#1c56a0'); if (g) g.rotation.y = EXIM_TOWER.rot; }
     { const g = bandTower(428.2, -61.4, 26, 18, 15, 3.3, 0xc9d4dc, 'caooc_minhkhai', null, null); if (g) g.rotation.y = 0.2; }
   }
   // texture mặt tiền TT Hội nghị (vàng kem cửa vòm) — helper nhỏ dùng 1 lần
@@ -11310,11 +11317,23 @@ const LNP = {
 // đặt landmark theo pano: at(pano, sd, along, D, yard) → [bx,bz,ry]
 const at = (p, sd, along, D, yard = 0) => { const a = LNP[p]; return lnAt(a[0], a[1], a[2], a[3], a[4], sd, along, D, yard); };
 // dãy shophouse liền kề NGẮN quanh 1 pano (a0..a1 nhỏ ⇒ bám đường cong)
+// (21/10/2026, chủ dự án: "nhiều nhà mọc trên dãy công viên") dãy TỰ ĐỘNG không đứng trong / sát (≤ 5 m) vườn hoa PARKS:
+// cellsink 3b chỉ gỡ khi ≥ 30 % ô nằm TRONG đa giác (lùi ~4,6 m sau vỉa) ⇒ nhà mép vườn sót (039 bờ bắc (−59, 156): pano_039_h045
+// ảnh là vườn An Biên + ki-ốt mái ngói đỏ). Nhà đích danh (lnOK trơn) không đổi.
+const lnParkNear = (x, z, d) => {
+  if (world.inPark(x, z)) return true;
+  for (const P of PARKS) for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const ax = P[j][0], az = P[j][1], dx = P[i][0] - ax, dz = P[i][1] - az, l2 = dx * dx + dz * dz || 1e-9;
+    let t = ((x - ax) * dx + (z - az) * dz) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    if (Math.hypot(x - ax - t * dx, z - az - t * dz) < d) return true;
+  }
+  return false;
+};
 const rowP = (p, sd, a0, a1, step, Dv, signs) => {
   const a = LNP[p], ux = a[2], uz = a[3], half = a[4];
   for (let s = a0; s <= a1; s += step) {
     const [bx, bz, ry] = lnAt(a[0], a[1], ux, uz, half, sd, s, Dv);
-    if (!lnOK(bx, bz) || nearFeatured(bx, bz)) continue;
+    if (!lnOK(bx, bz) || nearFeatured(bx, bz) || lnParkNear(bx, bz, 5)) continue;
     const seed = Math.abs(Math.floor(bx * 7.1 + bz * 13.3));
     const FL = 2 + seed % 3, FH = 3.3, H = FL * FH, W = step - 0.5, D = Dv;
     const g = lnMk(bx, bz, ry);
@@ -11606,7 +11625,9 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
   { const [bx, bz, ry] = at('p541', 1, 0, 9);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 2 * 3.6; lnBody(g, W, H, D, lnFacade('#e3d3ad', '#7a6a48', 4, 2, true)); lnHip(g, W, D, 0x8a5a3a, H + 0.5); for (let bx2 = -W / 2 + 0.6; bx2 < W / 2; bx2 += 0.7) { const bl = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.7, 6), mat(0xf0e6c8)); bl.position.set(bx2, H - 3.2, D / 2 + 0.32); g.add(bl); } lnBoard(g, 'BÁNH MÌ', '#c1201a', '#ffe08a', W, D, 3.2, 26); lnFin(g, 'ln_phap_tranphu', bx, bz, 5, 9); } }
   for (const p of ['p039', 'p038']) { rowP(p, 1, -18, 18, 6.2, 9, ['GIÀY DÉP', 'ĐỒ THỂ THAO', 'THỜI TRANG', 'NGÂN HÀNG']); rowP(p, -1, -18, 18, 6.2, 9, ['THỜI TRANG', 'GIÀY DÉP', 'ĐỒNG HỒ']); }
-  rowP('p541', 1, -18, 18, 6.2, 9, ['BÁNH MÌ', 'MẸ & BÉ', 'CAFE']); rowP('p541', -1, -18, 18, 6.2, 9, ['CÀ PHÊ', 'TẠP HÓA']);
+  // 541 bờ BẮC (sd −1) KHÔNG có dãy: đó là quảng trường lát Nhà hát–Quán Hoa–vườn hoa NVT (raster OSM PLAZA; pano_056 h225/
+  // h270/h315 + pano_407_h090: sân lát trống, chậu cây cảnh) — 6 nhà 2-4 T từng đứng giữa sân (4..35, 137..144), 21/10/2026
+  rowP('p541', 1, -18, 18, 6.2, 9, ['BÁNH MÌ', 'MẸ & BÉ', 'CAFE']);
 }
 
 // ============================================================================
@@ -17885,6 +17906,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     fc(LM.dennghe[0] - LM_FACE.dennghe[0] * 9, LM.dennghe[1] - LM_FACE.dennghe[1] * 9, 14, 'dennghe_glb');
     fc(LM.nhaken[0], LM.nhaken[1], 12, 'nhaken');
     claimBox(947, 800, 30, 27, 0, 'civic', 'cvh_thanhnien');
+    claimBox(EXIM_TOWER.x, EXIM_TOWER.z, EXIM_TOWER.w / 2 + 0.5, EXIM_TOWER.d / 2 + 0.5, EXIM_TOWER.rot, 'landmark', 'eximbank_tower');
     // (3) không gian mở thật (tập con openSpace: công viên, vườn hoa, quảng trường, kè, hành lang ray)
     // (GARDENS = bbox TRỤC THẲNG của chính các đa giác PARKS — dải vườn hoa trung tâm chạy CHÉO nên bbox nuốt cả
     //  ~110 nhà thật hai bên phố → chỉ dùng đa giác PARKS)

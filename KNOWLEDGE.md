@@ -950,6 +950,35 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 khuya (DẢI VƯỜN HOA TRUNG TÂM — hết nhà mọc trên công viên; Opus; chủ dự án: "nhiều nhà mọc trên dãy công viên
+  thành phố"):** nguồn đúng = đa giác OSM `tools/osm_parks.json` + ảnh pano thật (đọc `audit/pano_read_v1`, cặp `hp-world-work/wave6/
+  pairs_after`). **Gốc lỗi:** (a) PARKS (mapdata) simplify 5 m + BỎ đa giác < 600 m² ⇒ mép vườn + mảnh cỏ nhỏ lọt mọi phủ quyết; quảng
+  trường lát của dải (Nhà hát–Quán Hoa–NVT) không phải park OSM và claim runtime 'plaza' đăng ký SAU khi dựng dãy ln; (b) khối dựng tay
+  khối 'đặc trưng' + dãy `rowP` không qua bộ lọc công viên. **Sửa ở BỘ SINH** (`tools/process_buildings.mjs`): `RAW_PARKS` = đa giác
+  GỐC park/garden/grass trong R_SYN (bỏ 962486870 cạnh cầu HVT — pano_304_h270/311_h225 thấy chung cư 5-6 T thật), `inParkLand(x,z,pad)`
+  = PARKS ∪ RAW_PARKS ∪ raster LU.GRASS (KHÔNG gộp PLAZA: raster quảng trường bờ bắc sông Cấm phủ 60+ nhà thật). Dùng ở: `synBlocked`
+  (pad 3 m), lưới chiếm chỗ bước 8 (lề 4 m quanh RAW_PARKS/PARKS ⇒ ô cấm, `park_margin_cells` 12.037), `parkfront` (dò thêm
+  inParkLand + LU.PLAZA ở 2/6/10/16 m), veto lõi ô MỚI `interior_veto_parkland` (≥ 5/12 điểm vòng 8 m quanh tâm lô là cỏ/quảng trường/
+  công viên thô, hoặc lô cách đa giác thô < 6 m; 155 lần), phủ quyết tay theo ảnh `PHOTO_VETO_HAND` (pano_338_h000: quảng trường hàng
+  cây + ki-ốt 1 T, khối SINH 4 T giữa khung — tia photoContra không tới vì camera cách ~25 m sau hàng cây). Bước 11b MỚI: nhà THẬT ≤ 400 m²
+  nằm ≥ 50 % trong mảnh cỏ OSM KHÔNG có trong PARKS = chòi/ki-ốt vườn hoa ⇒ GIỮ hình, hạ ≤ 2 T (< 40 m²: 1 T), VILLA mái ngói, không
+  biển hàng (`park_pavilion` 2: mũi tây nam Nguyễn Du, pano_404_h135 chòi 2 T mái ngói cam). Kết quả: nhà 43.349 → 43.294 (SINH lõi
+  8.523 → 8.478, lô khe 3.368 → 3.358, nhà THẬT không đổi số); gỡ đúng các nhà ảnh phản bác rb23871 (cỏ cạnh Triển lãm), rb17986/17987
+  (đầu tây nam Kim Đồng), rb17983 (pano_338); rb23097 (pano_004_h045, bằng chứng yếu) giữ. Phần còn lại là lô SINH lấn mép công viên
+  khắp thành phố (Tam Bạc, Hồ Sen, Phân khu Paris, Việt Tiệp, Đông Khê…) + xếp lại lô lõi ô quanh đó; rào/sân khuôn viên ven công viên
+  bớt (parcels runs 346 → 340, rào loại 1 −125 m, sân 1.089 → 1.041). **gen_herokit:** keep khớp lân cận ≤ 0,6 m tới nhà ĐÃ có hero mới
+  ⇒ bỏ (`keepDupBuilding`; trước đây cả hai vào HERO, runtime chỉ trả 1 ⇒ check_herokit "2/688 không khớp" ở Hồ Sen (−125, 776)); hero
+  688 → 686. **Runtime (`js/world.js`):** tháp ngân hàng 12 T dời từ mũi đông Vườn hoa Nguyễn Bỉnh Khiêm (391.9, −40.3; sweep dời tới
+  (383.4, −48.8) — TRONG công viên, pano_021 h225-h315 ảnh là cỏ + ki-ốt) vào ĐÚNG footprint OSM góc đông-nam nút Minh Khai–Trần Phú
+  (`EXIM_TOWER` 21 × 33,5 m, mặt tiền nhìn tây-bắc; pano_021 h135/h180) + claimBox 'landmark' giết footprint 2 T cũ ở đó; `rowP` thêm
+  `lnParkNear` (trong/≤ 5 m vòng PARKS — dãy TỰ ĐỘNG, nhà đích danh không đổi) và bỏ dãy p541 bờ BẮC (quảng trường lát pano_056 h225-
+  h315/407_h090) ⇒ 7 ln_row trên sân/mép vườn biến mất ((4..35, 137..144) + (−59, 156)). Đo trước freeze (clearance --eval
+  `hp-world-work/parks/fix/eval_rt.js`, base 8a6f18a ↔ sau): nhóm cao > 5 m có tâm trong PARKS/claim quảng trường (ngoài danh sách giữ: đèn, tượng Lê Chân, Nhà Kèn, đài phun Kim Đồng, biệt thự bãi Cầu Đất) 7 → 0;
+  RB sống ở 7 điểm mục tiêu: chỉ còn 2 chòi (2 T/1 T); meshes 4.497 → 4.449, tam giác camera 2,013 M → 2,011 M. Chuỗi sinh lại (gen_facade_fp
+  → process_buildings → gen_herokit → check_herokit → gen_view_evidence) 2 lần md5 bằng nhau: facade_fp 4d6dad0c (không đổi),
+  buildings_real 6914b414, herokit 24beee48, view_evidence e616e82c. Cổng: waterbfs, check_assets, check_herokit 686/686, evlife_check 0,
+  paving_check --strict PASS, tests/ai 59/59, diag full (RTX 4060, tier 3) + lite (890M, tier 1) 0 lỗi JS, tour 27 ảnh 0 lỗi JS; ảnh 15 view
+  `hp-world-work/parks/fix/shots_new` (+ `sheet_new.jpg`). Còn thiếu (không xoá thêm): ki-ốt 1 T góc NBK (pano_021_h270), MB pano_338.
 - **2026-10-21 khuya (Đợt 6 — ĐO vòng sửa 1+2 sau phản biện; Opus):** chụp lại ĐỦ 4.408 view mỗi vòng (mọi view đổi quyết định cây/đời
   sống: node đo 4.408/4.408) trên ĐÚNG GPU bản nền (`shoot.mjs --pin audit/pano_gpu_pin_v1.json`), cùng giám khảo v3 + pano_pair
   (thấp điểm, $7,1/vòng). Dữ liệu: `hp-world-work/wave6/fix1/` (game_r1/r2, pairs_r1/r2, ds_r1/r2, report_r1/r2, cap/*.py).

@@ -167,6 +167,7 @@ function avgCol(list) {   // trung bình tuyến tính có trọng số quanh m�
   const s = acc.map((v) => Math.max(0, Math.min(255, toS(v / ws))));
   return (s[0] << 16) | (s[1] << 8) | s[2];
 }
+const OUT_B = new Set();   // chỉ số nhà đã có hero (mới hoặc keep) — keep khớp lân cận không được thành hero THỨ HAI của cùng nhà
 const OUT = [], stat = { prog: {}, dropped: { weak: 0, minority: 0, small: 0, far: 0 }, keepGone: 0 };
 const MIN_V = 0.05;
 for (const bi of [...per.keys()].sort((a, b) => a - b)) {
@@ -202,7 +203,7 @@ for (const bi of [...per.keys()].sort((a, b) => a - b)) {
     else if (/điện thoại|phone|mobile/i.test(nt)) flags |= 512;
     if (o[C.floors] > 0) { fl += o[C.floors] * q.w; flw += q.w; }
   }
-  OUT.push([Math.round(CX[bi] * 10), Math.round(CZ[bi] * 10), best, avgCol(walls), avgCol(accents), flags, Math.round((fx / fw) * 10), Math.round((fz / fw) * 10)]);
+  OUT.push([Math.round(CX[bi] * 10), Math.round(CZ[bi] * 10), best, avgCol(walls), avgCol(accents), flags, Math.round((fx / fw) * 10), Math.round((fz / fw) * 10)]); OUT_B.add(bi);
   stat.prog[PROG[best]] = (stat.prog[PROG[best]] || 0) + 1;
 }
 let kept = 0; const REPLACED = [];
@@ -221,6 +222,9 @@ if (OLD) {
     }
     // tâm hero keep KHÔNG còn khớp nhà nào trong buildings_real HIỆN TẠI ⇒ BỎ (trước đây vẫn đẩy vào OUT ⇒ check_herokit báo "không khớp")
     if (bi === undefined) { stat.keepGone++; continue; }
+    // (21/10/2026) nhà đã có hero MỚI (tâm lệch ≤ 0,6 m so với keep — nhà dịch nhẹ khi sinh lại) ⇒ bỏ keep: trước đây cả hai cùng vào
+    // OUT, runtime heroAt chỉ trả 1 ⇒ check_herokit "2/688 không khớp" (Hồ Sen (−125, 776) sau khi lề vườn hoa đổi lô quanh đó)
+    if (OUT_B.has(bi)) { stat.keepDupBuilding = (stat.keepDupBuilding || 0) + 1; continue; }
     const pr = per.get(bi);
     if (pr && pr.tot >= KEEP_W && !(pr.votes[r[2]] >= 0.08)) {   // ảnh mới vẫn có phiếu cho CHÍNH chương trình cũ (dưới ngưỡng đa số) → giữ
       stat.replacedOld = (stat.replacedOld || 0) + 1;
@@ -228,7 +232,7 @@ if (OLD) {
         notes: R.hits.filter((h) => h[1] === bi).sort((p, q) => q[3] - p[3]).slice(0, 3).map((h) => FP.panos[FP.obs[h[0]][C.pano]][0] + '_h' + FP.obs[h[0]][C.heading] + ' ' + FP_ENUMS.style[FP.obs[h[0]][C.style]] + ' ' + (FP.notes[h[0]] || '').slice(0, 90)) });
       continue;
     }
-    OUT.push(r); kept++; stat.prog[PROG[r[2]]] = (stat.prog[PROG[r[2]]] || 0) + 1;
+    OUT.push(r); OUT_B.add(bi); kept++; stat.prog[PROG[r[2]]] = (stat.prog[PROG[r[2]]] || 0) + 1;
   }
 }
 OUT.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
