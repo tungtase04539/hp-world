@@ -1046,6 +1046,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   trộn kiểu sau thì ở 3–5 m/s nghiêng ≈ 0 mà lái xe đạp đã tắt → xe máy gần như không cua được. Trần `|ω·v| ≤ latMax` chỉ áp khi đã vào
   mô hình nghiêng (áp cho xích lô, leanMax 0,04 → 0,39 m/s², là khoá lái). Thuyền: mặt phẳng 4 phao giải sẵn (bình phương bé nhất),
   `latMax` danh định theo xe máy (FEEL.boat không có g/leanMax — bản đầu ra NaN).
+- **D1-4 `js/roadprobe.js`:** tâm ổ gà phải CHIẾU vào tim phố nhỏ rồi mới lệch băm (băm một điểm trong ô 8 m thì phố hẹp hw 1,5–1,75 m
+  gần như không có ổ); tâm có thể lệch sang ô bên nên `pothole`/`potholesNear` quét 3×3 ô 8 m. Lưới 16 m + 3×3 ô: dựng `ROADS_DT` thật
+  ~12 ms, `at` ~0,4 µs, `pothole` ≤ 2 µs. `opts.skip` nhận Set/mảng chỉ số way hoặc hàm (truyền `ELEVATED_RI` của terrain).
 
 ## 9. Deploy
 
