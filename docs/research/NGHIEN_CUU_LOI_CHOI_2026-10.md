@@ -1,6 +1,6 @@
 # Nghiên cứu lối chơi từ các game thành công: đề xuất cho Hải Phòng 3D (21/10/2026)
 
-**Viết cho:** chủ dự án. Mục đích là để anh **duyệt và chọn phương án** cho 7 hệ thống: Vật lý; Sinh tồn; Nhập vai, nghề và kinh tế; Cộng đồng và sự kiện; Cốt truyện và nhiệm vụ; UI/UX từ PC tới điện thoại; Nền tảng web và phát hành.
+**Viết cho:** chủ dự án. **Đã duyệt 21/10/2026, xem §0.** Mục đích là để anh **duyệt và chọn phương án** cho 7 hệ thống: Vật lý; Sinh tồn; Nhập vai, nghề và kinh tế; Cộng đồng và sự kiện; Cốt truyện và nhiệm vụ; UI/UX từ PC tới điện thoại; Nền tảng web và phát hành.
 
 **Cách làm và độ tin cậy.** Bản quét tự động của DeepSeek **lỗi hết, không ra phát hiện nào** (`hp-world-work/research/sweep/run/out1.json` rỗng). Vì vậy Opus tự tra và tự kiểm toàn bộ 8 chủ đề: hơn 140 khẳng định, mỗi khẳng định gắn nguồn và mức tin cậy. Ghi chú gốc nằm ở `C:/Users/Admin/hp-world-work/research/verified/` (8 tệp). Đã sửa hoặc bỏ khoảng 25 khẳng định sai hay lỗi thời. Ví dụ: "SA-MP di động rất phổ biến ở Việt Nam" là sai (máy chủ Việt lớn nhất chỉ đạt đỉnh 544 người), và "dưới 18 tuổi chỉ được chơi 60 phút/ngày" là cách nói chưa chặt (các bài tóm tắt đọc là 60 phút **mỗi game mỗi ngày** và tổng 180 phút mỗi ngày). **Hệ quả cho mình:** Hải Phòng 3D là *một* game, nên người dưới 18 tuổi trên thực tế chỉ được chơi **60 phút/ngày trong game này**; mốc 180 phút gần như không liên quan (xem ✖ ở §3.7).
 
@@ -22,6 +22,32 @@ Công sức tính cho **1 lập trình viên cùng các agent AI**. Mọi đề 
 > **Nguyên tắc bản quyền (chủ dự án 21/10/2026):** các game nêu trong báo cáo CHỈ để tham khảo NGUYÊN LÝ thiết kế (vì sao một cơ chế
 > hiệu quả). Hải Phòng 3D không sao chép tên, nhân vật, cốt truyện, lời thoại, đồ hoạ, giao diện, âm thanh hay biểu tượng của bất kỳ game nào;
 > mọi nội dung sẽ tự sáng tạo, gắn với Hải Phòng thật. Cách gọi "kiểu Yakuza", "kiểu Brookhaven"… trong báo cáo chỉ để mô tả nguyên lý.
+
+## 0. Quyết định của chủ dự án (21/10/2026): DUYỆT TOÀN BỘ phương án ĐỀ XUẤT
+
+Chủ dự án chọn trực tiếp 3 câu gây tranh cãi và duyệt 13 câu còn lại theo đề xuất. **Đây là quyết định hiện hành**; chỗ nào trong
+`KE_HOACH.md` / `GAMEDESIGN.md` nói khác thì theo mục này (hai tài liệu đó đã ghi chú lại cùng ngày).
+
+| Câu | Quyết định | Mã | Làm ở đợt (§4.1) |
+|---|---|---|---|
+| Chat | **Mở dần theo mức tin cậy** (thay quyết định 14/10 "ai cũng gõ tự do trong 40 m"): người mới dùng khoảng 40 câu soạn sẵn + cử chỉ; gõ chữ tự do mở sau một thời gian chơi sạch và **từ 16 tuổi**; tin riêng chỉ giữa bạn bè; kết bạn bằng mời trà đá, ghế đá trò chuyện | CĐ-1 | 1 |
+| Nhãn tuổi | **12+, chặn dưới 12 tuổi** ở màn khai tuổi; chế độ Nhẹ nhàng cho khách và 12–13 tuổi | NT-1 | 0 |
+| Mua bán giữa người chơi | **Tắt, giữ công tắc** (Điều 57 Nghị định 147): chỉ bán cho NPC hoặc tặng nhau; bật lại chỉ khi luật sư cho phép. Sạp chợ đêm giữa người chơi chờ theo | — | 3 |
+| Vật lý làm trước | Xe máy lái "đã tay" trên mô hình arcade hiện có (nghiêng trước cua, chúi khi phanh, nhún ổ gà, trơn khi mưa, tiếng máy, thuyền chồm sóng); không tăng dung lượng tải | VL-A | 1 (sau khi Đợt 3 gộp) |
+| Vật lý bổ sung | Thêm cả ba vào lộ trình: giao thông NPC kiểu phố Việt, thời tiết + bão, xe người chơi khác mượt | VL-F, VL-G, VL-H | 2 và 5 |
+| Sinh tồn | Thưởng khi no + 3 chế độ sống (Nhẹ nhàng / Đời thường / Khắc nghiệt) + đo dòng tiền + ngất có người cứu | SS-1 | 3 |
+| Nhập vai, nghề | Vai tự do (lớp 1) + 2 nghề có lương Shipper, Xe ôm (lớp 2) + tình nguyện viên phường (lớp 3) | NV-1 | 1, 3, 5 |
+| An toàn phố thật | Đủ 4 biện pháp ngay: dưới 16 tuổi không gửi được toạ độ chính xác; lọc địa chỉ, tên trường, số điện thoại, tên mạng xã hội (kể cả không dấu, teencode); không đặt nhà người chơi ở địa chỉ nhà dân thật; câu soạn sẵn không hỏi nhà, trường | CĐ-1 | 0 |
+| Giờ chơi | Người dưới 18 tuổi **60 phút mỗi game mỗi ngày**; mọi vòng chơi chính vừa trong 60 phút (lõi sự kiện 30–45 phút); sửa GAMEDESIGN §4.8 | NT-1 | 0 |
+| Cốt truyện | Truyện ngắn ở phố thật ("Chuyện phố Cảng", 5–10 phút, tự sáng tác) + việc ngày linh hoạt + NPC có giờ giấc | CT-1 | 4 |
+| Ký ức | Duyệt **bản rẻ** (ẩn vật thể đời sau 1955 + thẻ tư liệu có nguồn); chương 1946 chờ người duyệt sử | CT-2 | 5 |
+| UI/UX | Điều khiển chạm mới + cài như app + chữ và gõ tiếng Việt (Be Vietnam Pro, Telex/VNI) | UI-1 | 0 (phần nhẹ), 1 |
+| Nền tảng | Thử kín, làm sẵn phần tuân thủ rẻ + mở link là chơi; tự cứu vòng lặp tải lại trên iPhone | NT-1 | 0, 2 |
+| Kênh dự phòng | **Đồng ý**: "Kênh 2, Kênh 3" chỉ tự mở khi quá tải, có nút "Theo bạn" | — | 2 |
+| Lịch lễ hội | Chợ đêm tối thứ Bảy; Hoa Phượng Đỏ, Trung thu, Tết, đua thuyền, lễ Lê Chân. **Bỏ chọi trâu** | CĐ-1 | 4–5 |
+| Kiểm duyệt, luật sư | Tìm người kiểm duyệt tình nguyện (người lớn, anh duyệt từng người, chỉ được khoá chat 1 giờ) + hỏi luật sư một buổi **trước khi thử kín lan rộng** | NT-3 | trước khi mở rộng |
+
+Mọi nội dung tự sáng tạo theo nguyên tắc bản quyền bên trên; tên game khác trong báo cáo chỉ để mô tả nguyên lý.
 
 ## 1. Tóm tắt: 10 bài học lớn nhất
 

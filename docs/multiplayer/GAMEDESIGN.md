@@ -435,6 +435,8 @@ Tất cả xe chung **giới hạn tốc độ server 16 m/s** (công bằng và
 Phụ kiện: thùng hàng (+1 ô, 400k), áo mưa trùm xe (300k), đèn sáng (200k, đêm và sương mù: tầm nhìn bản đồ +), lốp bám (500k, trơn mưa −50%), sơn (100-300k), mũ bảo hiểm mẫu (50-250k; đội mũ bảo hiểm là **tự động bắt buộc** khi lên xe).
 
 ### 2.8 Giao dịch giữa người chơi và sạp chợ
+> **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** mua bán vật phẩm giữa người chơi **TẮT** (Điều 57 Nghị định 147 cấm, không thấy miễn trừ cho thử kín). Chỉ bán cho NPC hoặc tặng nhau (tặng vẫn theo trần và điều kiện ở (c)); (a), (d) và sạp chợ đêm là công tắc tắt, chỉ bật khi luật sư cho phép.
+
 - **Không có lệnh chuyển tiền tự do.** Chỉ có: (a) mua món từ hàng rong người chơi (giá trong dải), (b) trả cước xe ôm người chơi, (c) cửa sổ trao đổi đồ giữa bạn bè (cả hai đã liên kết Google, kết bạn ≥ 24 giờ thật, trần 200.000₫ giá trị/ngày), (d) sạp chợ đêm.
 - **Sạp chợ đêm (player shops, có giới hạn):** ở vùng định sẵn: phố đi bộ ven hồ Tam Bạc (có trong pano **[ĐO]**), sân chợ Sắt, quảng trường Nhà hát lớn tối thứ Bảy, Chủ nhật. Thuê sạp theo giờ thật (40.000₫/giờ), bán: món nấu (hàng rong), hải sản câu được, đồ thủ công từ nhiệm vụ (hoa giấy, đèn lồng Trung thu tự làm). Giá trong dải 50-150% giá tham chiếu; không bán mỹ phẩm độc quyền nhiệm vụ.
 - Không có đấu giá, không có sàn giao dịch toàn server ở bản đầu (khó cân bằng, dễ thành mua bán tiền thật).
@@ -763,6 +765,8 @@ Thưởng nhóm: cộng 10%/thành viên tới tối đa +30%, **chỉ khi thàn
 ## 4. Xã hội cho hơn 1.000 người chơi
 
 ### 4.1 Kênh chat
+> **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** chat **mở dần theo mức tin cậy**: người mới chỉ dùng câu soạn sẵn + cử chỉ; gõ chữ tự do mở sau một thời gian chơi sạch và từ 16 tuổi; tin riêng chỉ giữa bạn bè. Bộ lọc chặn thêm địa chỉ nhà, tên trường, số điện thoại, tên mạng xã hội (kể cả không dấu, teencode).
+
 
 | Kênh | Phạm vi | Ai được dùng | Giới hạn |
 |---|---|---|---|
@@ -787,6 +791,8 @@ Kỹ thuật: bong bóng chat và bảng tên dùng atlas canvas chung (không d
 Kết bạn hai chiều, tối đa 200 bạn. Trạng thái online, vị trí theo **khu (phường)**, không theo tọa độ chính xác trừ khi đang chung nhóm. Chặn: ẩn chat, bong bóng, lời mời, không gặp trong ghép đoàn. Danh sách người chơi gần (≤ 30 người gần nhất) để báo cáo, chặn, mời.
 
 ### 4.4 Sạp người chơi
+> **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** sạp người chơi **chưa mở** (theo §2.8 mới); điểm hẹn chợ đêm thứ Bảy vẫn giữ với hàng NPC.
+
 Có, giới hạn như §2.8. Lý do: tạo điểm hẹn xã hội về đêm ở phố đi bộ Tam Bạc, quảng trường Nhà hát lớn; giá trong dải nên không thành thị trường đầu cơ.
 
 ### 4.5 Cộng đồng và vinh danh
@@ -803,9 +809,11 @@ Có, giới hạn như §2.8. Lý do: tạo điểm hẹn xã hội về đêm �
 - **Xe dùng chung** (xích lô, thuyền thuê): server cấp quyền khi lên xe, nhả khi xuống hoặc mất kết nối 60 s.
 
 ### 4.7 An toàn cho trẻ vị thành niên và rủi ro pháp lý
+> **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** nhãn **12+**, chặn dưới 12 tuổi ở màn khai tuổi; người dưới 18 tuổi **60 phút mỗi game mỗi ngày** (sửa cách đọc cũ "60 phút mỗi lượt"); mọi vòng chơi chính vừa trong 60 phút. Dưới 16 tuổi không gửi được toạ độ chính xác; không đặt nhà người chơi ở địa chỉ nhà dân thật.
+
 - **Chế độ an toàn mặc định** cho mọi tài khoản khách và tài khoản khai < 16 tuổi: chỉ chat nhanh và biểu cảm; không tin riêng với người lạ; lời mời kết bạn chỉ chấp nhận qua nhóm/nhiệm vụ co-op; ẩn khu vực của bản thân; không giao dịch.
 - **Không có nhắn tin riêng giữa người lớn và trẻ em chưa là bạn**; tài khoản tự khai < 18 tuổi không nhận tin riêng từ tài khoản ≥ 18 tuổi trừ khi có mã kết bạn trao tay (kiểu "mã gia đình").
-- **Nhắc giờ chơi:** cảnh báo sức khỏe mỗi 30 phút, "nghỉ mắt" mỗi 60 phút. Nếu áp dụng nghĩa vụ G1 theo Nghị định 147/2024/NĐ-CP: người dưới 18 tuổi tối đa 60 phút mỗi lượt và 180 phút mỗi ngày, xác thực tài khoản bằng số điện thoại Việt Nam (tóm tắt thứ cấp trong `research_netcode.md` §11.2, **phải hỏi luật sư**). Thiết kế đã sẵn cờ "đã xác thực" để bật bắt buộc mà không đổi giao thức; giờ chơi dưới 18 được server đếm, hết giờ thì nhân vật tự về nhà nghỉ "nghỉ ngơi" (không mất gì).
+- **Nhắc giờ chơi:** cảnh báo sức khỏe mỗi 30 phút, "nghỉ mắt" mỗi 60 phút. Nếu áp dụng nghĩa vụ G1 theo Nghị định 147/2024/NĐ-CP: người dưới 18 tuổi tối đa 60 phút mỗi game mỗi ngày (tổng 180 phút mỗi ngày trên mọi game; bản cũ ghi nhầm "60 phút mỗi lượt"), xác thực tài khoản bằng số điện thoại Việt Nam (tóm tắt thứ cấp trong `research_netcode.md` §11.2, **phải hỏi luật sư**). Thiết kế đã sẵn cờ "đã xác thực" để bật bắt buộc mà không đổi giao thức; giờ chơi dưới 18 được server đếm, hết giờ thì nhân vật tự về nhà nghỉ "nghỉ ngơi" (không mất gì).
 - **Không yếu tố cờ bạc**: không vé số (dù có thật ngoài phố), không hộp quà ngẫu nhiên trả tiền, không cược trong đua xe. Câu cá có may rủi nhẹ nhưng không dùng tiền thật.
 - **Không cồn, không thuốc lá** cho nhân vật người chơi (§1.6.2). Thông điệp "đã uống rượu bia không lái xe" ở quán bia.
 - **Báo cáo và xử lý**: nút báo cáo ở mọi tên người chơi; hàng chờ quản trị viên; nhật ký lưu theo chính sách lưu trữ.

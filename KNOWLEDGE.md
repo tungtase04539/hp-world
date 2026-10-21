@@ -521,6 +521,7 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 
 Kế hoạch cho chủ dự án: `docs/multiplayer/KE_HOACH.md`. Kỹ thuật như đã xây: `docs/multiplayer/SERVER.md`. Sổ tay vận hành cho
 chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/multiplayer/MP1_SPEC.md`.
+**LỆCH QUYẾT ĐỊNH 21/10/2026:** chủ dự án đã duyệt chat **mở dần theo mức tin cậy**, nhãn 12+, 60 phút/ngày cho dưới 18 tuổi, tắt mua bán giữa người chơi (`docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0). Máy chủ hiện tại VẪN cho mọi người gõ tự do trong 40 m và chưa có nhóm tuổi; sửa ở Đợt 0–1 của lộ trình §4.1 trước khi mời thêm người.
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
