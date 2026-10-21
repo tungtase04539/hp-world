@@ -45,42 +45,80 @@ export function evDensity(x, z, kind) {
   viewsSeeing(x, z, d0, d1, (v, half) => { const r = VIEW_EV[v * VS + 4 + kind * 2 + half]; if (r >= 0) { s += r; n++; } });
   return n ? s / n / 1000 : -1;
 }
+// MỖI CAMERA MỘT PHIẾU (phản biện Đợt 6 W6D-TREE/EVLIFE, 21/10/2026): các hướng của cùng pano chồng nêm nhau (8 hướng × ±48,4°)
+// ⇒ lấy view có |θ| nhỏ nhất (điểm nằm GIỮA khung nhất) của mỗi camera; ok(v, half) lọc view có số dùng được. Hai pano TRÙNG toạ độ
+// (550 pano có cặp đọc 2 lần cùng chỗ, vd. view 3527/719) cùng hướng ⇒ cả hai vào vs, chia đều trọng số (ảnh đọc khác nhau → trung bình).
+// Trả mảng {vs: [view…], half, th, d} xếp theo d tăng dần.
+function camVotes(x, z, d0, d1, ok) {
+  const best = new Map();
+  viewsSeeing(x, z, d0, d1, (v, half, th, d) => {
+    if (ok && !ok(v, half)) return;
+    const o = v * VS, k = VIEW_EV[o] * 100003 + VIEW_EV[o + 1], b = best.get(k);
+    if (b && Math.abs(Math.abs(th) - Math.abs(b.th)) < 1e-6 && half === b.half) b.vs.push(v);
+    else if (!b || Math.abs(th) < Math.abs(b.th)) best.set(k, { vs: [v], half, th, d });
+  });
+  return [...best.values()].sort((a, b) => a.d - b.d);
+}
+// Trọng số theo khoảng cách: camera GẦN (d < near) quyết một mình (ảnh đứng ngay đó thấy rõ nhất, view xa không được ghi đè);
+// còn lại trung bình trọng số 1/max(d, 6)² — view xa 40 m nặng bằng 1/16 view 10 m.
+const W_D = (d) => 1 / Math.max(d, 6) ** 2;
+function weighted(cams, near) {
+  let out;
+  if (cams.length && cams[0].d < near) out = [{ c: cams[0], w: 1 }];
+  else { let W = 0; out = cams.map((c) => { const w = W_D(c.d); W += w; return { c, w }; }); for (const q of out) q.w /= W; }
+  const flat = [];   // {v, half, th, d, w} — view trùng chỗ chia đều trọng số camera
+  for (const { c, w } of out) for (const v of c.vs) flat.push({ v, half: c.half, th: c.th, d: c.d, w: w / c.vs.length });
+  return flat;
+}
 // cây tại điểm: mật độ + loài/tán của NHÓM cây (cùng nửa khung hoặc "ahead", góc θ trong khoảng nhóm ±4°, tầm hợp với
-// near < 26 m / mid 14–66 m / far > 50 m) — chọn theo trọng số số cây (u ∈ [0,1) do người gọi băm). sp −1 = không nhóm nào.
+// near < 26 m / mid 14–66 m / far > 50 m) — chọn theo số cây × trọng số camera (u ∈ [0,1) do người gọi băm). sp −1 = không nhóm nào.
+// Mật độ: camera gần nhất (< EV_TREE_NEAR m) quyết, xa hơn thì trung bình 1/d². Trước 21/10 là trung bình ĐỀU mọi view 4–60 m
+// ⇒ view xa ghi đè camera đứng ngay đó (pano_108_h315 thêm 3 cây giữa khung, 335_h090 / 109_h270 mất cây gần).
+// Chỉ view có ρ ≥ 0 (dải hố cây nhìn thấy + ĐÃ ĐỌC nhóm cây — gen_view_evidence ghi −1 khi chưa đọc) được bỏ phiếu, kể cả phiếu "không cây".
 const DEPTH_OK = [(d) => d < 26, (d) => d > 14 && d < 66, (d) => d > 50];
+export const EV_TREE_NEAR = 20, EV_LIFE_NEAR = 15;
 export function evTree(x, z, u = 0.5) {
-  let s = 0, n = 0;
+  const cams = camVotes(x, z, RANGE[0][0], RANGE[0][1], (v, half) => VIEW_EV[v * VS + 4 + half] >= 0);
+  if (!cams.length) return null;
+  const W = weighted(cams, EV_TREE_NEAR);
+  let rho = 0;
   const cand = [];
-  viewsSeeing(x, z, RANGE[0][0], RANGE[0][1], (v, half, th, d) => {
-    const r = VIEW_EV[v * VS + 4 + half]; if (r >= 0) { s += r; n++; }
+  for (const { v, half, th, d, w } of W) {
+    rho += w * VIEW_EV[v * VS + 4 + half];
     for (const o of GROUPS.get(v) || []) {
       const gh = VIEW_TREES[o + 3], sp = VIEW_TREES[o + 6];
       if (sp === 8 || (gh !== 2 && gh !== half)) continue;   // bụi/chậu không phải cây phố
       if (th < VIEW_TREES[o + 1] / 10 - 4 || th > VIEW_TREES[o + 2] / 10 + 4 || !DEPTH_OK[VIEW_TREES[o + 4]](d)) continue;
-      cand.push(o);
+      cand.push([o, w * VIEW_TREES[o + 5]]);
     }
-  });
-  if (!n) return null;
+  }
   let sp = -1, cs = -1;
   if (cand.length) {
-    let tot = 0; for (const o of cand) tot += VIEW_TREES[o + 5];
+    let tot = 0; for (const [, q] of cand) tot += q;
     let t = u * tot;
-    for (const o of cand) { t -= VIEW_TREES[o + 5]; if (t < 0) { sp = VIEW_TREES[o + 6]; cs = VIEW_TREES[o + 7]; break; } }
-    if (sp < 0) { const o = cand[cand.length - 1]; sp = VIEW_TREES[o + 6]; cs = VIEW_TREES[o + 7]; }
+    for (const [o, q] of cand) { t -= q; if (t < 0) { sp = VIEW_TREES[o + 6]; cs = VIEW_TREES[o + 7]; break; } }
+    if (sp < 0) { const o = cand[cand.length - 1][0]; sp = VIEW_TREES[o + 6]; cs = VIEW_TREES[o + 7]; }
   }
-  return { rho: s / n / 1000, sp, cs, views: n };
+  return { rho: rho / 1000, sp, cs, views: W.length, dNear: cams[0].d };
 }
-// đời sống phố (không theo nửa khung) của các view thấy điểm trong dMax: lớn nhất mỗi trường; null = không view nào
+// đời sống phố (số đếm CẢ KHUNG — ảnh đọc không cho vị trí/độ sâu sạp) tại điểm, từ các camera thấy điểm trong dMax. Trước 21/10 lấy
+// LỚN NHẤT mọi view ⇒ sạp một camera thấy sát mình lan 40 m theo mọi nêm chồng lên, đè view gần của camera khác báo 0 sạp (pano_071:
+// sạp bạt đen + sạp trái cây từ pano_070 cách 38 m; 63 % điểm 6/10 m trước view 0 sạp bị gán ≥ 1 sạp). Nay: camera gần nhất
+// < EV_LIFE_NEAR m quyết một mình (nó báo 0 ⇒ 0); xa hơn: trung bình trọng số 1/d² (số thực — props.js so ngưỡng), cờ ghế nhựa /
+// vỉa hè kín / cảnh 'market' theo đa số trọng số. null = không view nào. tools/qa/evlife_check.mjs giữ bất biến.
 export function evLife(x, z, dMax = 40) {
-  let L = null;
-  viewsSeeing(x, z, 0, dMax, (v) => {
+  const cams = camVotes(x, z, 0, dMax);
+  if (!cams.length) return null;
+  const W = weighted(cams, EV_LIFE_NEAR);
+  const L = { n: W.length, stalls: 0, umb: 0, stools: 0, people: 0, wires: 0, poles: 0, scene: VIEW_EV[W[0].v * VS + 3], occ: 0, dNear: cams[0].d };
+  let st = 0, oL = 0, oR = 0, mk = 0;
+  for (const { v, w } of W) {
     const o = v * VS;
-    if (!L) L = { n: 0, stalls: 0, umb: 0, stools: 0, people: 0, wires: 0, poles: 0, scene: VIEW_EV[o + 3], occ: 0 };
-    L.n++;
-    L.stalls = Math.max(L.stalls, VIEW_EV[o + 10]); L.umb = Math.max(L.umb, VIEW_EV[o + 11]); L.stools |= VIEW_EV[o + 12];
-    L.people = Math.max(L.people, VIEW_EV[o + 13]); L.wires = Math.max(L.wires, VIEW_EV[o + 14]); L.poles = Math.max(L.poles, VIEW_EV[o + 15]);
-    L.occ |= VIEW_EV[o + 16]; if (VIEW_EV[o + 3] === 8) L.scene = 8;
-  });
+    L.stalls += w * VIEW_EV[o + 10]; L.umb += w * VIEW_EV[o + 11]; L.people += w * VIEW_EV[o + 13];
+    L.wires += w * VIEW_EV[o + 14]; L.poles += w * VIEW_EV[o + 15];
+    st += w * VIEW_EV[o + 12]; oL += w * (VIEW_EV[o + 16] & 1); oR += w * ((VIEW_EV[o + 16] >> 1) & 1); if (VIEW_EV[o + 3] === 8) mk += w;
+  }
+  L.stools = st >= 0.5 ? 1 : 0; L.occ = (oL >= 0.5 ? 1 : 0) | (oR >= 0.5 ? 2 : 0); if (mk >= 0.5) L.scene = 8;
   return L;
 }
 // có NHÓM cây loài sp (TREE_SP) phủ điểm không? → {views: số view thấy điểm (tầm cây 4–60 m), hit: số view có nhóm sp ở đúng góc/
@@ -88,6 +126,7 @@ export function evLife(x, z, dMax = 40) {
 export function evHasSpecies(x, z, sp) {
   let views = 0, hit = 0;
   viewsSeeing(x, z, RANGE[0][0], RANGE[0][1], (v, half, th, d) => {
+    if (!(VIEW_EV[v * VS + 16] & 4)) return;   // view CHƯA đọc nhóm cây (cờ treesRead) không bỏ phiếu "không thấy cau"
     views++;
     for (const o of GROUPS.get(v) || []) {
       const gh = VIEW_TREES[o + 3];

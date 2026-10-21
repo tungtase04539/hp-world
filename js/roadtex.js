@@ -346,13 +346,13 @@ const MAIN = /* glsl */`
         bool z0 = (MKb & 2048) != 0, z1 = (MKb & 4096) != 0;
         float lim0 = z0 ? 5.6 : 1.2, lim1 = z1 ? 5.6 : 1.2;
         float lineOn = step(lim0, ds) * step(lim1, de);
-        float paintW = 0.0, paintY = 0.0;
+        float paintW = 0.0, paintY = 0.0, paintC = 0.0;   // paintC = riêng TIM TRẮNG đứt (để 'mờ' chỉ làm phai tim, không phai mép/làn/dừng)
         if ((MKb & 2) != 0) paintY = max(paintY, max(rnLine(v, -0.11, 0.12, aaV), rnLine(v, 0.11, 0.12, aaV)));
         if ((MKb & 1) != 0) paintY = max(paintY, rnLine(v, 0.0, 0.15, aaV) * rnDash(u, 8.0, 3.0, aaU));
-        if ((MKb & 16) != 0) paintW = max(paintW, rnLine(v, 0.0, 0.13, aaV) * rnDash(u, 9.0, 3.0, aaU));
+        if ((MKb & 16) != 0) paintC = rnLine(v, 0.0, 0.13, aaV) * rnDash(u, 9.0, 3.0, aaU);
         if ((MKb & 8) != 0) paintW = max(paintW, max(rnLine(v, -lane, 0.12, aaV), rnLine(v, lane, 0.12, aaV)) * rnDash(u + 2.0, 9.0, 3.0, aaU));
         if ((MKb & 4) != 0) paintW = max(paintW, max(rnLine(v, -(hw - 0.5), 0.15, aaV), rnLine(v, hw - 0.5, 0.15, aaV)));
-        paintW *= lineOn; paintY *= lineOn;
+        paintW *= lineOn; paintY *= lineOn; paintC *= lineOn;
         // zebra 3 m (sọc 0,5 m song song tim) + vạch dừng 0,4 m nửa phải làn tới
         float zb = 0.0;
         if (z0 && ds > 0.8 && ds < 3.8) zb = 1.0;
@@ -370,7 +370,10 @@ const MAIN = /* glsl */`
         // sơn MỜ (ảnh thật: tim vàng phai màu kem/đất, loang — pano_004/154/257/381; model đọc ảnh nói 'mờ' ở ~80 % tim nên tác
         // động giữ NHẸ): tim vàng còn ~70 % + ngả kem, tim trắng ~75 %; zebra/vạch dừng/mép không đổi
         vec3 yCol = vec3(0.78, 0.48, 0.035);
-        if (faded) { py *= 0.7; yCol = vec3(0.74, 0.56, 0.22); if ((MKb & 16) != 0 && zb == 0.0) pw *= 0.75; }
+        // tim TRẮNG mờ ×0,75 riêng (phản biện Đợt 6 panel D2: bản cũ nhân cả mặt nạ trắng gộp ⇒ mép/làn/vạch dừng cũng phai)
+        float pc = paintC * (0.55 + 0.45 * wear);
+        if (faded) { py *= 0.7; yCol = vec3(0.74, 0.56, 0.22); if (zb == 0.0) pc *= 0.75; }
+        pw = max(pw, pc);
         col = mix(col, vec3(0.80, 0.80, 0.77), pw);
         col = mix(col, yCol, py);
         rnSpec = mix(rnSpec, 0.6, max(pw, py));

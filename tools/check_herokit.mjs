@@ -4,8 +4,17 @@
 //   1. HERO_META.rb == số nhà RB, HERO_META.rbHash == FNV-1a(RB_B64)  (dữ liệu sinh trên ĐÚNG bản buildings_real này)
 //   2. mọi HERO[i] khớp đúng 1 nhà (heroOfPoly, ≤ 0,6 m)
 // usage: node tools/check_herokit.mjs   (thoát 1 nếu lệch) — tools/diag.mjs gọi checkHerokit() trước khi mở trình duyệt.
+import fs from 'fs';
 import { pathToFileURL } from 'url';
 
+// tệp keep (audit/herokit_keep_v1.json {heroes:[…]} hoặc .js cũ 'export const HERO = [') → mảng hero
+export function parseHeroKeep(txt) {
+  const t = txt.trimStart();
+  if (t.startsWith('{')) { const j = JSON.parse(t); if (!Array.isArray(j.heroes)) throw new Error('thiếu mảng heroes'); return j.heroes; }
+  const p = txt.split('export const HERO = [');
+  if (p.length < 2) throw new Error("không thấy 'export const HERO = ['");
+  return JSON.parse('[' + p[1].split('];')[0] + ']');
+}
 export function rbHash(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); }
 
 export async function checkHerokit() {
@@ -16,7 +25,16 @@ export async function checkHerokit() {
   const D = decodeRB(RB_B64), out = [];
   // W6-C (21/10/2026): ghi chú tự do đã CÓ LẠI trong repo (audit/pano_read_v1, đọc 4.385 ảnh) ⇒ đường chuẩn = sinh lại từ ảnh;
   // rekey_herokit vẫn dùng được khi chỉ cần giữ phân loại cũ theo footprint mới
-  const fix = ' → chạy: node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json (hoặc node tools/rekey_herokit.mjs để giữ phân loại cũ — KNOWLEDGE §10 W6-C)';
+  // Lệnh DUY NHẤT tất định (keep mặc định = audit/herokit_keep_v1.json cam kết). rekey_herokit chỉ dùng để DỰNG LẠI tệp keep khi
+  // buildings_real đổi hình nhà hero cũ (KNOWLEDGE §10 W6-C) — không phải cách sửa lỗi ở đây.
+  const fix = ' → chạy: node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json';
+  if (!HERO_META.keepHash) out.push(`herokit: HERO_META thiếu keepHash (sinh bằng gen_herokit cũ / phụ thuộc đầu ra trước)${fix}`);
+  else if (HERO_META.keep !== 'none') {
+    let kh = null;
+    try { kh = rbHash(JSON.stringify(parseHeroKeep(fs.readFileSync(new URL('../' + HERO_META.keep, import.meta.url), 'utf8')))); }
+    catch (e) { out.push(`herokit: không đọc được tệp keep ${HERO_META.keep}: ${e.message}${fix}`); }
+    if (kh && kh !== HERO_META.keepHash) out.push(`herokit: băm tệp keep ${HERO_META.keep} ${kh} ≠ HERO_META.keepHash ${HERO_META.keepHash}${fix}`);
+  }
   if (HERO_META.rb !== D.nB) out.push(`herokit: HERO_META.rb ${HERO_META.rb} ≠ buildings_real ${D.nB} nhà${fix}`);
   const h = rbHash(RB_B64);
   if (HERO_META.rbHash !== h) out.push(`herokit: băm buildings_real ${h} ≠ HERO_META.rbHash ${HERO_META.rbHash}${fix}`);

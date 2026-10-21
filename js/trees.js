@@ -2317,7 +2317,8 @@ export function buildTrees(scene, ctx = {}) {
     if (lastDayT > 0.85 && t < 0.15) { doy = doy % 365 + 1; if (seasonOverride == null) applySeason(); }
     lastDayT = t;
   };
-  if (typeof window !== 'undefined') window.__hpTreeRecs = () => recs.map((r) => [+r.x.toFixed(1), +r.z.toFixed(1), r.sp, r.src || 0]);   // QA W6-D (tools/qa/life_count.mjs)
+  // hook QA chỉ khi trình duyệt tự động (navigator.webdriver) hoặc ?qa=1 — không phát hành cho người chơi thật (phản biện Đợt 6)
+  if (typeof window !== 'undefined' && (() => { try { return navigator.webdriver === true || /[?&]qa=1/.test(location.search); } catch (e) { return false; } })()) window.__hpTreeRecs = () => recs.map((r) => [+r.x.toFixed(1), +r.z.toFixed(1), r.sp, r.src || 0]);   // QA W6-D (tools/qa/life_count.mjs)
   _built = { setHeroModel, onHeroSeason, bloomNear, stats, setSeason, setDate, getDate, uniforms: U, recs };
   // lưới gốc dựng lại theo vị trí CUỐI (sau dời/bỏ) → hệ chạy sau buildTrees (đạo cụ WP7…) vẫn tra được trunkNear
   Q.length = 0; _trunkGrid.clear(); for (const r of recs) addTrunk(r.x, r.z);

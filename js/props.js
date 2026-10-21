@@ -625,8 +625,10 @@ function withViewEvidence(base) {
     if (L) {
       r[4] = L.wires >= 3 || (L.wires === 2 && L.poles >= 2) ? 2 : L.wires >= 1 || L.poles > 0 ? 1 : 0;
       r[7] = L.scene === 8 || L.stalls >= 8 ? 3 : L.stalls >= 3 ? 2 : L.stalls >= 1 ? 1 : 0;
-      if (L.stools) r[8] |= 8; else if (!L.umb) r[8] &= ~(8 | 2048);
-      if (L.umb >= 2) r[8] |= 1; else if (!L.umb) r[8] &= ~1;
+      // evLife trả TRUNG BÌNH TRỌNG SỐ (số thực, phản biện Đợt 6 W6D-EVLIFE) ⇒ "không ô dù" = umb < 0,5. spill 8 (dù/bàn ghế quán) +
+      // 2048 (hiên quán) chỉ gỡ khi ảnh không ghế nhựa VÀ không ô dù (ô dù quán vẫn có thể có bàn ghế) — giữ có chủ đích (panel D3 bác)
+      if (L.stools) r[8] |= 8; else if (L.umb < 0.5) r[8] &= ~(8 | 2048);
+      if (L.umb >= 2) r[8] |= 1; else if (L.umb < 0.5) r[8] &= ~1;
       if (L.people >= 10) r[9] |= 2048; else if (L.people <= 2) r[9] &= ~2048;
     }
     return r;

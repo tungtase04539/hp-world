@@ -1958,7 +1958,7 @@ function camGuard(b) {
     for (let a = -SL_HALF; a <= SL_HALF + 1e-9; a += SL_HALF / 14) if (rayPoly(P, cx, cz, Math.sin(h + a), -Math.cos(h + a)) <= R) return true;
     return P.some(([x, z]) => { const L = Math.hypot(x - cx, z - cz); if (L > R || L < 1e-6) return L < 1e-6; let da = Math.atan2(x - cx, -(z - cz)) - h; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) <= SL_HALF; });
   };
-  let nDrop = 0, nClip = 0, nHit = 0, nHoard = 0, nBank = 0;
+  let nDrop = 0, nClip = 0, nHit = 0, nHoard = 0, nBank = 0, nBankFar = 0; const bankList = [];
   for (const s of SL) {
     const h = s.h * Math.PI / 180, R = s.clear, dx = Math.sin(h), dz = -Math.cos(h);
     const q = [s.x - R - 1, s.z - R - 1, s.x + R + 1, s.z + R + 1];
@@ -1966,10 +1966,15 @@ function camGuard(b) {
     grid.query(q, (j) => { const b = B[j]; if (!b.dead && inSector(b.pts, s.x, s.z, h, R)) cand.push(b); });
     // ảnh thật thấy NƯỚC (dải dạo ven sông): mọi nhà ML (không OSM) trong 40 m quanh camera đứng trên DẢI BỜ giữa phố và sông
     // (luật bankStrip, bỏ điều kiện chạm nước) cũng bỏ — lượt 1 còn sót nhà ngoài quạt ở 204 h270 / 211 h045 (ảnh: dải dạo trống)
+    // CÙNG BỜ với camera (phản biện Đợt 6 W6A-WATER-BANK, 21/10/2026): đoạn camera → tâm nhà không được cắt qua mặt nước (lấy mẫu
+    // 1 m, waterSD < 0) — sông Tam Bạc/Lạch Tray hẹp, nhà bờ BÊN KIA trong 40 m không phải dải dạo ảnh đang thấy. Danh sách bỏ ghi vào
+    // RB_META.stats.sight_bank_list (soát lại trên ảnh ghép), số nhà bờ kia được tha: sight_bank_far.
     if (s.ground === 'water') grid.query([s.x - 40, s.z - 40, s.x + 40, s.z + 40], (j) => {
       const b = B[j]; if (b.dead || b.src === 'OSM' || cand.includes(b)) return;
-      const [cx, cz] = centroid(b.pts); if (Math.hypot(cx - s.x, cz - s.z) > 40) return;
-      if (bankStrip(b.pts, false)) { b.dead = 'sight'; nDrop++; nBank++; }
+      const [cx, cz] = centroid(b.pts), L = Math.hypot(cx - s.x, cz - s.z); if (L > 40) return;
+      if (!bankStrip(b.pts, false)) return;
+      for (let t = 0; t <= L; t += 1) if (waterSD(s.x + (cx - s.x) * t / L, s.z + (cz - s.z) * t / L) < 0) { nBankFar++; return; }
+      b.dead = 'sight'; nDrop++; nBank++; bankList.push([s.id || '', Math.round(cx * 10) / 10, Math.round(cz * 10) / 10]);
     });
     if (cand.length) nHit++;
     for (const b of cand) {
@@ -2014,7 +2019,7 @@ function camGuard(b) {
   }
   B = B.filter((b) => !b.dead);
   grid = rebuildGrid();
-  ST.sight_views = SL.length; ST.sight_hit = nHit; ST.sight_clip = nClip; ST.sight_drop = nDrop; ST.sight_hoard = nHoard; ST.sight_bank = nBank;
+  ST.sight_views = SL.length; ST.sight_hit = nHit; ST.sight_clip = nClip; ST.sight_drop = nDrop; ST.sight_hoard = nHoard; ST.sight_bank = nBank; ST.sight_bank_far = nBankFar; ST.sight_bank_list = bankList;
   lap(`tầm nhìn thông theo ảnh: ${nHit}/${SL.length} view chạm nhà — cắt ${nClip}, bỏ ${nDrop} (dải bờ ${nBank}), rào tôn ${nHoard}`);
 }
 // 9d. KIỂM HỢP LỆ trên TOẠ ĐỘ ĐÃ LÀM TRÒN như file (đa giác: lưới 0,1 m; chữ nhật: x0/z0 0,1 m, góc u16, w/d cm — y hệt

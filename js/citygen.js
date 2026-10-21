@@ -165,7 +165,7 @@ const SETS = {
   // hiếm quảng cáo sơn — KHÔNG bao giờ "trơn cả mặt" (nhà ống HP: tường hồi có ô thoáng/cửa sổ nhỏ/cục nóng)
   XP: ['S_EXP1', 'S_EXP1', 'S_WIN', 'S_WIN', 'S_BACK', 'U_AC', 'S_EXP0', 'S_EXP0', 'S_PLAIN2', 'S_EXP2'],
   // W4-A VÂN TAY: bộ mô-đun THEO QUAN SÁT THẬT của từng nhà (D.fp, mục RBF1) — FGk tầng trệt (fpGround), FUk tầng trên
-  // (fpUpper). aFp.w = FG (4 bit) | FU << 4; 0 = theo thống kê như cũ.
+  // (fpUpper). aFp.w = FG (4 bit thấp; bit thứ 5 của bộ trệt gs ở aFp.z bit 7 — W6-C, FG16..FG26) | FU << 4; 0 = theo thống kê như cũ.
   FG1: ['G_SHOP0', 'G_SHOP1', 'G_SHOP0', 'G_SHOP3', 'G_MOTO', 'G_ELEC', 'G_HARD', 'G_OPEN0', 'G_OPEN1', 'G_OPEN2'],   // cửa hàng mở — 2026-10-15 (336 h0): G_SHOP2 (quán ăn tối, bảng thực đơn) → G_SHOP0 tạp hoá: ảnh 'shop_open' là cửa hàng bày hàng, quán ăn có FG11 riêng
   FG2: ['G_OLD', 'G_OPEN0', 'G_SHOP1', 'G_OPEN2', 'G_OLD', 'G_COL'],                                                 // cửa hàng mở, phố cũ/Pháp
   FG3: ['G_SHUT0', 'G_SHUT1', 'G_SHUT0'],                                                                             // cửa cuốn
@@ -529,7 +529,7 @@ float fabAO = 1.0;
   float age = mod(zHi, 4.0), bigSign = mod(floor(zHi / 4.0), 2.0), hasBalc = step(7.5, zHi);
   // W4-A VÂN TAY (aFp): x,y = màu nền biển RGB565 (sRGB) | z = chế độ biển (3 bit: 0 không vân tay, 1 KHÔNG biển, 2 biển màu
   // thật, 3 biển BẢNG LỚN tầng 1(-2), 4 vân tay nhưng biển không rõ) + màu chữ (2 bit) + phủ tầng 2 (1 bit) + biết màu tường (1 bit)
-  // | w = bộ trệt FG (4 bit) + bộ tầng trên FU (4 bit)
+  // | w = bộ trệt FG (4 bit thấp — gs 5 bit: bit cao ở aFp.z bit 7, W6-C) + bộ tầng trên FU (4 bit)
   float fpMode = mod(vFp.z, 8.0), fpFgI = mod(floor(vFp.z / 8.0), 4.0), fpSpan2 = mod(floor(vFp.z / 32.0), 2.0), fpWallK = mod(floor(vFp.z / 64.0), 2.0);
   float fpG = mod(vFp.w, 16.0) + 16.0 * floor(vFp.z / 128.0), fpU = floor(vFp.w / 16.0);   // W6-C: bộ trệt 5 bit (z bit 7 = bit cao)
   vec3 fpBg = pow(vec3(floor(vFp.y / 8.0) / 31.0, (mod(vFp.y, 8.0) * 8.0 + floor(vFp.x / 32.0)) / 63.0, mod(vFp.x, 32.0) / 31.0), vec3(2.2));
@@ -1618,7 +1618,8 @@ export function buildRealFabric(scene, ctx) {
           //      (thùng/bao/rổ/két) sát tường một bên cửa, chừa lối vào giữa; vân tay "cửa hàng mở/chợ/quán ăn" → dày hơn ----
           // review: thùng hàng trước bay ĐÓNG/tối + đè chậu cây góc phố → chỉ khi vân tay là cửa hàng mở/chợ/quán (80%) hoặc nhà
           // thống kê KHÔNG vân tay trên phố chính/nhỏ (30%); cách 2 đầu mặt tiền ≥ 0,7 m (đạo cụ góc phố), sâu ≤ 0,5 m, thấp ≤ 0,9 m.
-          const fpOpen = fpG === 1 || fpG === 2 || fpG === 10 || fpG === 11 || fpG === 15 || fpG === 19 || fpG === 20 || fpG === 22 || fpG === 23 || fpG === 25 || fpG === 26;
+          // FG16 điện thoại cửa mở + FG18 điện máy (G_ELEC, cửa mở) thêm 21/10 (phản biện Đợt 6: trước bị sót)
+          const fpOpen = fpG === 1 || fpG === 2 || fpG === 10 || fpG === 11 || fpG === 15 || fpG === 16 || fpG === 18 || fpG === 19 || fpG === 20 || fpG === 22 || fpG === 23 || fpG === 25 || fpG === 26;
           if (NT && !HPg && (fpOpen || (!FPB && rc <= 1))) {   // tích hợp W5: hero (W5-A) tự dựng mặt trệt — không hàng bày thống kê
             const bw = L / nb, ex = dx / L, ez = dz / L, pG = fpOpen ? 0.8 : 0.3;
             for (let k = 0; k < nb; k++) {

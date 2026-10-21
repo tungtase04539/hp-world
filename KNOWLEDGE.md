@@ -587,9 +587,10 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   2. `node tools/gen_facade_fp.mjs --collect audit/pano_read_v1 audit/fp_plan.json` (KHÔNG `--min-views`: pano_263 chỉ có 1 view,
      pano_535 6, 4 pano 7 — vẫn dùng);
   3. `node tools/process_buildings.mjs`;
-  4. `rekey_herokit --from <buildings_real TRƯỚC bước 3>` chạy trên `herokit_data.js` TRƯỚC bước 3 (BẪY: chạy lần 2 mà không chép
-     lại herokit cũ → rekey bản đã sinh theo footprint mới → md5 lệch), rồi `gen_herokit audit/pano_read_v1 audit/fp_plan.json
-     --keep <hero đã rekey>` (KHÔNG `--min-views`) → `check_herokit`;
+  4. `node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json` → `check_herokit` (TỪ 21/10 tối, phản biện Đợt 6: hero cũ
+     đã rekey CAM KẾT ở `audit/herokit_keep_v1.json` = keep MẶC ĐỊNH, băm vào `HERO_META.keepHash`, check_herokit so lại ⇒ không còn
+     phụ thuộc đầu ra trước của chính nó. Lịch sử: trước đó phải `rekey_herokit --from <buildings_real cũ>` trên herokit cũ rồi
+     `--keep <bản rekey ngoài repo>` — làm theo gợi ý "không --keep" mất hero cũ mà check vẫn qua);
   5. `node tools/gen_view_evidence.mjs` (đọc mọi view trong `audit/pano_read_v1` ⇒ bằng chứng cây/đời sống phố cả 4.385 view).
   Kết quả: **6.008 nhà vân tay** (W4-A v1 4.738, LAI 4.825; 33.422 quan sát, 27.023 gán được), 1.204 nhà có ngành trệt (LAI 134),
   **29 lô SINH bị phủ quyết theo ảnh** (thấy 1.856 lô SINH; LAI 3), nhà 43.350; hero 688 (429 hero cũ rekey → 175 giữ nguyên ở nhà ảnh
@@ -654,7 +655,14 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   nhìn ngang thì cả hai nửa là cùng một vỉa — "ahead" chia đôi.
 - **Mật độ = số đếm ÷ chiều dài dải NHÌN THẤY** của nửa khung (gen lấy mẫu 2 m mọi phố p/s/t/r cả 2 bên, tia không qua nhà thật):
   cây ở hố cây 4–60 m (nhóm near+mid, bỏ `shrub_potted`), xe máy ở dải đỗ 3–40 m, ô tô ở dải curb − 0,95 4–45 m; sàn chiều dài
-  8/6/8 m (`--floor-t/-b/-c`; thử 12/12/15: sai số đếm 6,76 → 6,72, không đáng kể). Điểm do nhiều view thấy ⇒ TB các view.
+  8/6/8 m (`--floor-t/-b/-c`; thử 12/12/15: sai số đếm 6,76 → 6,72, không đáng kể). Điểm do nhiều view thấy: xe máy/ô tô ⇒ TB đều
+  các view (đã hiệu chuẩn life_count); **cây + đời sống phố (sửa 21/10 tối, phản biện) ⇒ MỖI CAMERA MỘT PHIẾU** (view của camera đó
+  có |θ| nhỏ nhất; 2 pano trùng toạ độ cùng hướng chia đều), **camera gần nhất quyết một mình** khi gần hơn 20 m (cây) / 15 m (đời
+  sống), xa hơn thì TB trọng số 1/max(d,6)². Bản cũ: cây TB đều mọi view 4–60 m (view xa đè camera tại chỗ), đời sống LẤY MAX mọi view
+  ≤ 40 m ⇒ sạp một camera thấy sát mình lan 40 m theo mọi nêm (63 % điểm 6/10 m trước view 0 sạp bị gán sạp; nay 0,3 % — chỉ nơi camera
+  khác gần hơn). Bất biến: `node tools/qa/evlife_check.mjs` (thoát 1 nếu view 0 sạp bị gán sạp/ô dù trước mặt; ρ cây cạnh camera = ρ
+  view của chính camera). Số đếm sạp/ô dù/người là CẢ KHUNG (đề r3 không cho vị trí/độ sâu) — muốn tách nửa/tầm phải đọc lại ảnh.
+  Cờ `treesRead` (bit 4 trường 16): view chưa đọc nhóm cây ⇒ ρ cây −1, không bỏ phiếu "không cây"/"không cau" (hiện 0/4.385 view).
 - **Cây:** điểm có view → nhịp = 1/(ρ·`EV_TREE_K` 1,4) kẹp 4,6–48 m × (0,7–1,3), ρ < 0,012/m ⇒ không cây; trượt +1,6/+3,2 m khi `ok()`
   hỏng; loài từ NHÓM cây ở đúng góc (±4°)/nửa/tầm (near < 26, mid 14–66, far > 50 m) theo trọng số số cây — `broadleaf/other` → cây
   bóng mát theo vùng, `pruned_stump` → LOP/CATCUT, `young_staked` → NON, `palm` → CAU; `exact` (bỏ luật cắt/đổi loài của mô tả);
@@ -938,6 +946,26 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 tối (Đợt 6 — vòng sửa 1 sau phản biện Opus + hội đồng DeepSeek; Opus):** gộp dot3 ee10d8d (25 commit, không xung
+  đột). **(1) Đời sống phố hết lan theo nêm:** `evLife` bỏ LẤY MAX mọi view ≤ 40 m — mỗi camera một phiếu (view có |θ| nhỏ nhất,
+  pano trùng toạ độ chia đều), camera gần nhất < 15 m quyết một mình, xa hơn TB 1/max(d,6)²; đo `tools/qa/evlife_check.mjs` (MỚI):
+  điểm 6/10 m trước 1.824 view 0 sạp bị gán ≥ 1 sạp 63,1 % → 0 (còn 50 điểm do camera khác gần hơn quyết); pano_071 (+3,−4 m)
+  {stalls 4, umb 5} → {0, 0}; props.js "không ô dù" = umb < 0,5 (giá trị nay là số thực). **(2) Cây:** `evTree` cùng luật (gần < 20 m
+  quyết, 1/d²), nhóm loài theo số cây × trọng số camera; cờ `treesRead` (bit 4) — view chưa đọc nhóm cây không bỏ phiếu "không cây"/
+  "không cau" (0/4.385 view hiện thiếu). Chi phí tra ~2,6 µs (cũ 2,2). **(3) Hero tất định:** `audit/herokit_keep_v1.json` (429 hero
+  cũ đã rekey) là keep MẶC ĐỊNH của gen_herokit, băm vào `HERO_META.keepHash`, check_herokit so lại; keep không còn nhà ≤ 0,6 m ⇒ bỏ
+  (`keepGone`); lệnh duy nhất `node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json` tái tạo ĐÚNG mảng HERO cam kết
+  (688; giữ cũ thực tế 78, không phải 175 như ghi trước). **(4) 9c3 bờ nước:** nhà bị xoá do view 'water' phải CÙNG BỜ camera (đoạn
+  camera→tâm không cắt nước); `RB_META.stats.sight_bank_list` ghi 5 nhà (204×3, 206, 211 — đều cùng bờ, `sight_bank_far` 0 ⇒ panel
+  D1 không gây sai thực tế). **(5) Nhỏ:** roadtex 'mờ' chỉ phai TIM trắng (paintC riêng; bản cũ phai cả mép/làn/vạch dừng — D2);
+  paving.js chỉ số Uint16 khi < 65.536 đỉnh (D6); fpOpen thêm FG16/FG18 (cửa hàng điện thoại/điện máy mở); chú thích gs 5 bit;
+  `window.__hpTreeRecs` chỉ khi webdriver/?qa=1. Panel D3 BÁC: spill 2048 trên r[8] là HIÊN QUÁN (hợp lệ), giữ bit 8 khi có ô dù là
+  chủ ý; D4 bác (paving_check --strict PASS). **Chuỗi sinh lại sau gộp** (dot3 thêm đa giác BV Việt Tiệp ⇒ process_buildings bỏ/đổi
+  23 nhà SINH quanh (−1150..−1080, 395..422), 43.350 → 43.349 — dot3 chưa sinh lại): gen_facade_fp → process_buildings → gen_herokit →
+  check_herokit → gen_view_evidence, 2 lần md5 bằng nhau (facade_fp 4d6dad0c, buildings_real a4f337be, herokit 5b3ae944, view_evidence
+  ba47e863; `hp-world-work/wave6/fix1/chain.sh`). Cổng node: --check mọi js/tools, waterbfs, check_assets ĐỦ, check_herokit 688/688,
+  paving_check --strict PASS, evlife_check 0. Đo GPU/giám khảo: mục kế tiếp. BÀI HỌC ds_cc: `--budget` tính theo GIÁ CLAUDE (mô hình
+  lạ) ⇒ `--budget 1` dừng sau 18 lượt (thực chi DeepSeek vài xu) — đặt --budget ≥ 5 cho việc sửa.
 - **2026-10-21 (Đợt 6 W6-C HOÀN TẤT DỮ LIỆU — lượt đọc đủ 4.385 view; Opus):** lượt đọc ảnh đủ xong (4.385/4.385, 0 lỗi, $4,62);
   `audit/pano_read_v1` nay 4.385 view (chép `cp -n`, 231 view W6-D giữ bản cũ), sinh lại KHÔNG `--merge-v1` (share W4-A = 0) theo thứ tự
   gen_facade_fp → process_buildings → rekey_herokit (từ hero/nhà bản LAI) + gen_herokit --keep → check_herokit → gen_view_evidence; chạy

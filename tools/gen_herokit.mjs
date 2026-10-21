@@ -2,23 +2,53 @@
 // văn phòng kính, khách sạn, showroom/siêu thị, cây xăng, nhà chợ, trường/công sở thuộc địa, chùa, nhà cột tân cổ điển)
 // từ QUAN SÁT ẢNH PANO THẬT (fp_json: kiểu + GHI CHÚ tự do của agent trích xuất) + thẻ OSM (amenity/shop/tourism/religion).
 //
-// usage: node tools/gen_herokit.mjs <fp_json dir> <fp_plan.json> [--dump out.json]
+// usage: node tools/gen_herokit.mjs <fp_json dir> <fp_plan.json> [--keep <tệp> | --no-keep] [--dump out.json]
 //   W6-C (21/10/2026): đầu vào chuẩn = node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json (ghi chú tiếng Anh đề r3,
 //   ĐÃ CAM KẾT trong repo — không còn mất như fp_json 15/10; FOV lấy FP.halfFov 49,4°)
+//   KEEP MẶC ĐỊNH = audit/herokit_keep_v1.json (đã CAM KẾT: {v, about, keyedRbHash, n, heroes:[[...]]} — cùng cột HERO) ⇒ lệnh
+//   chuẩn KHÔNG cần --keep. `--keep <tệp>` ghi đè (nhận .json trên hoặc .js cũ 'export const HERO = [...]'); `--no-keep` = không giữ
+//   (MẤT ~175 hero ở nhà mà ảnh mới không phân loại lại). Tệp keep chỉ DỰNG LẠI khi js/buildings_real.js đổi, bằng
+//   tools/rekey_herokit.mjs (KNOWLEDGE §10 W6-C) — không phải cách sửa lỗi check_herokit.
 //   → js/herokit_data.js (SINH TỰ ĐỘNG — đừng sửa tay). Đầu vào ảnh/JSON gốc nằm ngoài repo như --collect của
-//   tools/gen_facade_fp.mjs (ghi chú tự do không vào audit/facade_fp.json). Tất định: cùng đầu vào → cùng byte.
+//   tools/gen_facade_fp.mjs (ghi chú tự do không vào audit/facade_fp.json). Tất định: cùng đầu vào + cùng tệp keep → cùng byte.
 //
 // ÁNH XẠ ảnh → nhà = mapFacadeFP của W4-A (cùng tia, cùng trọng số) trên footprint HIỆN TẠI của js/buildings_real.js.
 // Khoá runtime = TÂM DIỆN TÍCH footprint (dm) — js/herokit.js khớp lân cận ≤ 0,6 m ⇒ ai sinh lại buildings_real.js mà nhà
 // không đổi hình vẫn khớp; nhà đổi hình thì mất chương trình (không lỗi) → chạy lại tool này sau process_buildings.
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { collectFP, mapFacadeFP, FP_COLS, FP_ENUMS, BANK_RX } from './gen_facade_fp.mjs';
 import { RB_B64 } from '../js/buildings_real.js';
 import { decodeRB } from '../js/buildings_data.js';
-import { rbHash } from './check_herokit.mjs';
+import { rbHash, parseHeroKeep } from './check_herokit.mjs';
 
 const A = process.argv.slice(2);
-if (A.length < 2) { console.error('usage: node tools/gen_herokit.mjs <fp_json dir> <fp_plan.json> [--dump out.json]'); process.exit(1); }
+if (A.length < 2) { console.error('usage: node tools/gen_herokit.mjs <fp_json dir> <fp_plan.json> [--keep <tệp> | --no-keep] [--dump out.json]'); process.exit(1); }
+const optA = (k) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : null; };
+
+// ---- tệp KEEP (hero CŨ): mặc định bản đã CAM KẾT trong repo; đọc SỚM để thiếu tệp là báo lỗi ngay, không âm thầm bỏ qua ----
+const KEEP_DEFAULT = 'audit/herokit_keep_v1.json';
+const ROOT_DIR = fileURLToPath(new URL('..', import.meta.url));
+const NO_KEEP = A.includes('--no-keep');
+if (NO_KEEP && A.includes('--keep')) { console.error('chọn MỘT: --keep <tệp> hoặc --no-keep'); process.exit(1); }
+if (!NO_KEEP && A.includes('--keep') && !optA('--keep')) { console.error('--keep cần <tệp>'); process.exit(1); }
+let OLD = null, keepPath = 'none';
+if (!NO_KEEP) {
+  const arg = optA('--keep');
+  const keepFile = arg ? path.resolve(arg) : path.join(ROOT_DIR, KEEP_DEFAULT);
+  keepPath = arg ? path.relative(ROOT_DIR, keepFile).split(path.sep).join('/') : KEEP_DEFAULT;
+  let txtK;
+  try { txtK = fs.readFileSync(keepFile, 'utf8'); }
+  catch (e) {
+    console.error(`không đọc được tệp keep ${keepPath} (${keepFile}): ${e.message}`
+      + (arg ? '' : ` — tệp cam kết phải có trong repo; dựng lại bằng tools/rekey_herokit.mjs hoặc dùng --no-keep`));
+    process.exit(1);
+  }
+  try { OLD = parseHeroKeep(txtK); }
+  catch (e) { console.error(`tệp keep ${keepPath} không hợp lệ: ${e.message}`); process.exit(1); }
+}
+const keepHash = rbHash(JSON.stringify(OLD || [])), keepN = OLD ? OLD.length : 0;
 const C = Object.fromEntries(FP_COLS.map((k, i) => [k, i]));
 const SI = Object.fromEntries(FP_ENUMS.style.map((v, i) => [v, i]));
 const GI = Object.fromEntries(FP_ENUMS.ground.map((v, i) => [v, i]));
@@ -61,8 +91,7 @@ const RX = {
 const fpDir = A[0], planFile = A[1];
 const FP = collectFP(fpDir, planFile, { notes: true });
 // W6-C LAI (khi lượt đọc ảnh chưa đủ): --min-views N = chỉ dùng pano có ≥ N view đọc (cùng luật mergeV1 của audit/facade_fp.json v 3);
-// --keep <herokit_data.js đã rekey> = giữ hero CŨ ở ngoài vùng đó (tâm cách MỌI camera pano dùng được > KEEP_R m, không trùng khoá)
-const optA = (k) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : null; };
+// keep (mặc định audit/herokit_keep_v1.json, ghi đè bằng --keep <tệp>, tắt bằng --no-keep) = giữ hero CŨ ở nhà ảnh mới không phân loại lại
 const MINV = optA('--min-views') ? +optA('--min-views') : 0, KEEP_R = 60;
 const usedPano = new Set();
 if (MINV && FP.stats.viewsByPano) {
@@ -138,7 +167,7 @@ function avgCol(list) {   // trung bình tuyến tính có trọng số quanh m�
   const s = acc.map((v) => Math.max(0, Math.min(255, toS(v / ws))));
   return (s[0] << 16) | (s[1] << 8) | s[2];
 }
-const OUT = [], stat = { prog: {}, dropped: { weak: 0, minority: 0, small: 0, far: 0 } };
+const OUT = [], stat = { prog: {}, dropped: { weak: 0, minority: 0, small: 0, far: 0 }, keepGone: 0 };
 const MIN_V = 0.05;
 for (const bi of [...per.keys()].sort((a, b) => a - b)) {
   const r = per.get(bi);
@@ -177,9 +206,7 @@ for (const bi of [...per.keys()].sort((a, b) => a - b)) {
   stat.prog[PROG[best]] = (stat.prog[PROG[best]] || 0) + 1;
 }
 let kept = 0; const REPLACED = [];
-if (optA('--keep')) {
-  const txtK = fs.readFileSync(optA('--keep'), 'utf8');
-  const OLD = JSON.parse('[' + txtK.split('export const HERO = [')[1].split('];')[0] + ']');
+if (OLD) {
   const have = new Set(OUT.map((r) => r[0] + ',' + r[1]));
   // hero cũ BỊ THAY chỉ khi chính nhà đó được ảnh đọc mới QUAN SÁT đủ (tổng trọng số ≥ KEEP_W) — ảnh mới có cơ hội phân loại;
   // nhà không ai nhìn thấy trong vùng đọc (khoảng cách tới pano đọc không đủ) giữ hero cũ. (Luật "trong 60 m pano đọc" bỏ
@@ -188,7 +215,13 @@ if (optA('--keep')) {
   for (let b = 0; b < D.nB; b++) byC.set(Math.round(CX[b] * 10) + ',' + Math.round(CZ[b] * 10), b);
   for (const r of OLD) {
     if (have.has(r[0] + ',' + r[1])) continue;
-    const bi = byC.get(r[0] + ',' + r[1]); const pr = bi !== undefined ? per.get(bi) : null;
+    let bi = byC.get(r[0] + ',' + r[1]);
+    if (bi === undefined) {   // khớp lân cận ≤ 0,6 m như runtime js/herokit.js (nhà dịch nhẹ khi sinh lại vẫn giữ)
+      let bd = 36; for (let b = 0; b < D.nB; b++) { const d2 = (CX[b] * 10 - r[0]) ** 2 + (CZ[b] * 10 - r[1]) ** 2; if (d2 <= bd) { bd = d2; bi = b; } }
+    }
+    // tâm hero keep KHÔNG còn khớp nhà nào trong buildings_real HIỆN TẠI ⇒ BỎ (trước đây vẫn đẩy vào OUT ⇒ check_herokit báo "không khớp")
+    if (bi === undefined) { stat.keepGone++; continue; }
+    const pr = per.get(bi);
     if (pr && pr.tot >= KEEP_W && !(pr.votes[r[2]] >= 0.08)) {   // ảnh mới vẫn có phiếu cho CHÍNH chương trình cũ (dưới ngưỡng đa số) → giữ
       stat.replacedOld = (stat.replacedOld || 0) + 1;
       REPLACED.push({ old: PROG[r[2]], c: [r[0] / 10, r[1] / 10], tot: +pr.tot.toFixed(2), votes: pr.votes.map((v, i) => (v > 0 ? PROG[i] + ':' + v.toFixed(2) : '')).filter(Boolean).join(' '),
@@ -202,7 +235,9 @@ OUT.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 // KHOÁ CHỐNG DỮ LIỆU CŨ (phản biện W5-A): số nhà + băm FNV-1a của RB_B64 — tools/check_herokit.mjs (diag gọi) báo lỗi nếu
 // js/buildings_real.js đã sinh lại mà chưa chạy lại tool này (nhà đổi hình mất chương trình KHÔNG lỗi lúc chạy)
 const meta = { v: 2, generator: 'tools/gen_herokit.mjs', rb: D.nB, rbHash: rbHash(RB_B64), obs: FP.obs.length, sameObsAsFacadeFP: sameObs, hits: R.hits.length, n: OUT.length,
-  ...(MINV ? { minViews: MINV, panosRead: usedPano.size, keptOld: kept } : {}), ...stat };
+  ...(MINV ? { minViews: MINV, panosRead: usedPano.size, keptOld: kept } : {}), ...stat,
+  // đầu vào keep TƯỜNG MINH (phản biện Đợt 6 HEROKIT-PATH-DEPENDENT-REGEN): tệp + băm FNV-1a của JSON.stringify(heroes) — check_herokit so lại
+  keep: keepPath, keepHash, keepN, kept };
 const txt = '// js/herokit_data.js — SINH TỰ ĐỘNG bởi tools/gen_herokit.mjs (Đợt 3 W5-A HERO-KIT). ĐỪNG SỬA TAY.\n'
   + '// HERO[i] = [cx·10, cz·10 (tâm diện tích footprint, dm), chương trình (HERO_PROG), màu tường sRGB | −1, màu nhấn (biển) sRGB | −1,\n'
   + '//            cờ: 1 mái ngói · 2 rào/cổng · 4 mái che sảnh · 8 bậc thang · 16 cửa vòm · 32 khối cong · 64 hàng cột · 128 điện máy · 256 thời trang · 512 điện thoại,\n'

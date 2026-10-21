@@ -203,7 +203,7 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
   if (faceOut) face(O, 1, MK.BACK);
   return {
     position: new Float32Array(P), normal: new Float32Array(Nn), uv: new Float32Array(U), aSurf: new Float32Array(S), aZeb: new Float32Array(Z),
-    index: new Uint32Array(X), tris: X.length / 3, outer: O, inner: I, loopsO, loopsI,
+    index: P.length / 3 < 65536 ? new Uint16Array(X) : new Uint32Array(X), tris: X.length / 3, outer: O, inner: I, loopsO, loopsI,
   };
 }
 
