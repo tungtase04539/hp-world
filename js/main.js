@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
 import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, spawnY } from './world.js';
-import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, setQualityPref, IGPU_ON_BIG_MACHINE, GFX } from './device.js';
+import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { createTraffic } from './traffic.js';
 import { makeHumanoid } from './character.js';
 import { createVehicles } from './vehicles.js';
@@ -162,9 +162,16 @@ let net = null;
 { // Nút chọn chất lượng + tên GPU trên màn chờ (kiểm toán 2026-09-05: người chơi phải THẤY mình đang ở tier nào).
   const gpuEl = document.getElementById('gpuName');
   if (gpuEl) gpuEl.textContent = `${GPU_NAME || 'GPU ?'} · ${['tier 0', 'LITE', 'iGPU', 'FULL'][TIER]}`;
+  // WebGL chạy bằng CPU (SwiftShader/Basic Render…): người chơi thấy NGAY lý do giật + cách bật tăng tốc phần cứng.
+  if (gpuEl && SOFTWARE_GL) {
+    const w = document.createElement('div');
+    w.className = 'gpu-warn'; w.setAttribute('role', 'alert'); w.setAttribute('data-i18n', 'gpuSoftWarn');
+    w.innerHTML = t('gpuSoftWarn');
+    gpuEl.insertAdjacentElement('afterend', w);
+  }
   // Bản đang chạy (vòng sửa 1 MP-2b, DEPLOY-VERSION-GAP): version.json chỉ có trên GitHub Pages (deploy-pages.yml ghi) —
   // bạn bè đọc được "bản xxxxxxx" cho chủ máy chủ so với mo-may-chu.ps1. Máy dev không có tệp → không hỏi (không 404).
-  if (gpuEl && /\.github\.io$/.test(location.hostname)) {
+  if (gpuEl && /\.(github\.io|workers\.dev|pages\.dev)$/.test(location.hostname)) {
     fetch('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((v) => {
       if (v && /^[0-9a-f]{7,40}$/.test(v.sha || '')) gpuEl.textContent += ` · bản ${v.sha.slice(0, 7)}`;
     }).catch(() => {});

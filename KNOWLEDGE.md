@@ -774,6 +774,15 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (FPS rất thấp ở máy MẠNH = trình duyệt vẽ WebGL bằng CPU):** chủ dự án chơi ở máy quán net i5-12400F + RTX 5060,
+  "rất giật, chọn Nhẹ chỉ nhanh hơn chút". `chrome://gpu`: "WebGL: Software only, hardware acceleration unavailable", GPU0
+  `DRIVER_VENDOR=SwANGLE` (SwiftShader) — Chrome tắt tăng tốc phần cứng; bật lại "Sử dụng tính năng tăng tốc đồ hoạ khi khả dụng" → MƯỢT
+  (chủ dự án xác nhận). Game đã tự hạ TIER 0 (`RE_SOFT` trong js/device.js) nhưng người chơi không biết vì sao. Nay `SOFTWARE_GL`
+  (device.js) → màn tiêu đề hiện hộp `.gpu-warn` (i18n `gpuSoftWarn`, vi + en) giải thích + cách bật lại; kiểm bằng Chrome
+  `--use-angle=swiftshader` (hộp hiện, dòng GPU "SwiftShader driver · tier 0") và GPU thật (không hiện). Nhãn "bản xxxxxxx" trên màn
+  tiêu đề nay đọc version.json cả trên `*.workers.dev`/`*.pages.dev`. BÀI HỌC chẩn đoán: hỏi dòng GPU cuối màn tiêu đề hoặc
+  `chrome://gpu` TRƯỚC khi đo/sửa hiệu năng (lần này đã chạy nhầm 2 quy trình theo giả thuyết iGPU màn 4K rồi CPU yếu).
+  Kiểm: diag full (RTX 4060) + lite (890M) 0 lỗi JS, mobile OK, waterbfs.
 - **2026-10-21 (wrangler 4.15x: `pages` commands delegate to Workers static assets):** `wrangler pages project create haiphong3d`
   (wrangler 4.151.3) in "Delegating to the latest version of Cloudflare Pages, now part of Cloudflare Workers" rồi đưa thư mục lên
   thành WORKER có static assets — địa chỉ `https://haiphong3d.<subdomain tài khoản>.workers.dev`, KHÔNG có `haiphong3d.pages.dev`.

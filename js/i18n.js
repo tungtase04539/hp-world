@@ -18,6 +18,9 @@ const dict = {
     ctlCam: 'Kéo chuột (vuốt) xoay camera · lăn chuột (chụm 2 ngón) để zoom · Esc đóng bảng',
     quests: 'Nhiệm vụ',
     quality: 'Chất lượng đồ hoạ', qAuto: 'Tự động', qFull: 'Đầy đủ', qLite: 'Nhẹ',
+    gpuSoftWarn: '⚠️ Trình duyệt đang vẽ đồ hoạ bằng <b>CPU</b> (tăng tốc phần cứng đang tắt), nên game sẽ rất giật dù máy có card mạnh.<br>' +
+      'Cách sửa: <b>Cài đặt trình duyệt → Hệ thống → bật “Sử dụng tính năng tăng tốc đồ hoạ khi khả dụng”</b> → khởi động lại trình duyệt. ' +
+      'Kiểm tra ở <b>chrome://gpu</b>: dòng WebGL phải là “Hardware accelerated”.',
     dlgNext: 'E / Chạm để tiếp tục ▸ · Esc bỏ qua',
     q1: 'Cánh phượng rơi', q1d: 'Nhặt {F} bông phượng phát sáng quanh trung tâm',
     q2: 'Hương vị đất Cảng', q2d: 'Nấu bánh đa cua cùng Cô Ba',
@@ -176,6 +179,9 @@ const dict = {
     ctlCam: 'Drag (swipe) to rotate camera · scroll (pinch) to zoom · Esc closes panels',
     quests: 'Quests',
     quality: 'Graphics quality', qAuto: 'Auto', qFull: 'Full', qLite: 'Lite',
+    gpuSoftWarn: '⚠️ Your browser is drawing graphics on the <b>CPU</b> (hardware acceleration is off), so the game will stutter even with a strong graphics card.<br>' +
+      'Fix: <b>browser Settings → System → turn on “Use graphics acceleration when available”</b> → restart the browser. ' +
+      'Check <b>chrome://gpu</b>: the WebGL line should say “Hardware accelerated”.',
     dlgNext: 'E / Tap to continue ▸ · Esc to skip',
     q1: 'Falling Petals', q1d: 'Collect {F} glowing flamboyant flowers downtown',
     q2: 'Taste of the Port', q2d: 'Cook banh da cua with Ms. Ba',

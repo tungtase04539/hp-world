@@ -51,6 +51,9 @@ export function setQualityPref(v) {
 
 // GPU phần mềm (headless/máy ảo/driver hỏng) → TIER 0
 const RE_SOFT = /SwiftShader|llvmpipe|Software|Basic Render|Microsoft Basic|Mesa OffScreen/i;
+// Trình duyệt đang vẽ WebGL bằng CPU (tăng tốc phần cứng tắt/không dùng được) — màn tiêu đề cảnh báo + hướng dẫn bật lại.
+// Đo 21/10/2026: máy i5-12400F + RTX 5060 (quán net), Chrome 155 "WebGL: Software only" (SwANGLE) → fps rất thấp kể cả Nhẹ.
+export const SOFTWARE_GL = RE_SOFT.test(GPU_NAME);
 // GPU rời mạnh → TIER 3 (Radeon RX/Pro/VII là card rời; "Radeon(TM) 890M Graphics" là iGPU → KHÔNG khớp)
 const RE_DGPU = /NVIDIA|GeForce|\bRTX\b|Radeon (RX|Pro|VII)|Radeon\(TM\) (RX|Pro)|Apple (M\d|GPU)|Arc\(TM\) [AB]\d{3}|Intel.*Arc/i;
 // GPU di động/iGPU cũ thật sự yếu → TIER 1
