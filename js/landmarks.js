@@ -366,6 +366,11 @@ export const LANDMARKS = [
   {
     // nội dung TỰ VIẾT (21/10/2026); mốc 1905 + tên cũ "Bệnh viện Tiệp Khắc" đối chiếu nhiều nguồn báo/lịch sử địa phương
     id: 'bvviettiep', x: P.bvviettiep[0], z: P.bvviettiep[1],
+    // nhãn tên nổi KHÔNG đặt trên cột (cột sát cổng, sprite 4,6 m cắt ngang xà + biển tên cổng 5,15 m, nửa chữ chui vào khối
+    // 1019670892 cao 15 m): đặt (x, z) giữa khe nhìn thấy từ Nhà Thương (trên phòng thường trực 1 tầng, giữa dãy 3 tầng phía bắc
+    // và khối 4 tầng phía nam; sát vạch cổng, TRƯỚC cây trong ngõ — đặt sâu 7 m thì tán cây che giữa chữ), cao h = 9 m trên nền
+    // — dải chữ 8,3–9,7 m, trên đỉnh trụ cổng 6,25 m. Phản biện vòng 2, KNOWLEDGE §10.
+    label: { x: -992.5, z: 543.0, h: 9.0 },
     name: { vi: 'Bệnh viện Hữu nghị Việt Tiệp', en: 'Viet Tiep Friendship Hospital' },
     text: {
       vi: 'Bệnh viện đa khoa tuyến cuối của thành phố, cổng chính ở số 1 phố Nhà Thương. Khởi đầu từ một nhà thương thời Pháp năm 1905 — con phố trước cổng mang luôn cái tên ấy. Các dãy nhà thấp mái ngói cũ nằm xen khối mới, bãi xe phía bắc rợp bóng cây.',
@@ -385,6 +390,10 @@ export function buildLandmarkSigns(scene, world) {
     const ds = LANDMARKS.find((l) => l.id === 'doson');
     ds.x = world.dosonSign[0]; ds.z = world.dosonSign[1];
   }
+  // canvas nhãn makeTextSprite rộng 512 px, chữ đậm 44 px căn giữa → tên dài (VD "Bệnh viện Hữu nghị Việt Tiệp" ~650 px) bị CẮT hai
+  // đầu ("nh viện Hữu ng"). Đo bằng CÙNG phông world.makeTextSprite (giữ đồng bộ nếu đổi phông ở đó) → thu cỡ chữ cho vừa 488 px.
+  const _mc = document.createElement('canvas').getContext('2d');
+  const labelSize = (t) => { _mc.font = "bold 44px 'Segoe UI', sans-serif"; const w = _mc.measureText(t).width; return w > 488 ? Math.max(24, Math.floor(44 * 488 / w)) : 44; };
   const signs = [];
   for (const lm of LANDMARKS) {
     // ĐỢT 3: phố nhà THẬT (citygen) — biển nằm trong footprint thì dời ra chỗ trống gần nhất (minimap/quest dùng chung lm)
@@ -415,14 +424,16 @@ export function buildLandmarkSigns(scene, world) {
     // (world.updateFarHide nhịp 0,5 s; nhãn sprite tên địa danh vẫn hiện từ xa). Vòng sửa 1 BV Việt Tiệp — KNOWLEDGE §10.
     if (world.farHideList) for (const m of [post, board, icon]) world.farHideList.push([m, lm.x, lm.z]);
 
-    let sprite = world.makeTextSprite(tx(lm.name), { color: '#ffe9b8' });
-    sprite.position.set(lm.x, y + 4.6, lm.z);
+    // nhãn tên: mặc định 4,6 m trên cột; lm.label {x, z, h} = chỗ/độ cao riêng (cột sát cổng/tường — vd BV Việt Tiệp)
+    const L = lm.label, lx = L ? L.x : lm.x, lz = L ? L.z : lm.z, ly = L ? world.groundHeight(lx, lz) + L.h : y + 4.6;
+    let sprite = world.makeTextSprite(tx(lm.name), { color: '#ffe9b8', size: labelSize(tx(lm.name)) });
+    sprite.position.set(lx, ly, lz);
     scene.add(sprite);
     signs.push({ lm, sprite, y });
   }
   onLangChange(() => {
     for (const s of signs) {
-      const ns = world.makeTextSprite(tx(s.lm.name), { color: '#ffe9b8' });
+      const ns = world.makeTextSprite(tx(s.lm.name), { color: '#ffe9b8', size: labelSize(tx(s.lm.name)) });
       ns.position.copy(s.sprite.position);
       scene.remove(s.sprite);
       s.sprite.material.map.dispose();

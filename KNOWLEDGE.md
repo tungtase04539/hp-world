@@ -833,6 +833,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   khoảng cách) → đẩy vào farHideList (ẩn > 350 m; nhãn sprite vẫn hiện xa). A/B cùng phiên RTX 4060 tier 3, 3 lượt/bên (base 18b7ad9):
   cam_spawn 400→380, street_s482 552→519, junction_quanhoa 387→376, high_center 399→384, lake 238→230 (góc lake có 2 chế độ 238/317 ở
   CẢ HAI bên — so cùng chế độ: 317→309); tam giác ±0,3 %. Ảnh: hp-world-work/viettiep/fix1/shots1 (y90 = từ Nhà Thương thấy cổng + biển).
+- **2026-10-21 (BV Việt Tiệp vòng sửa 2 — nhãn tên nổi cắt ngang biển cổng):** sprite tên địa danh (landmarks.js, 16 × 4 m, tâm
+  y nền + 4,6 m trên CỘT) đứng 3,6 m sau cổng → cùng độ cao xà + biển tên (5,15 m): từ Nhà Thương chữ trắng thò dưới/quanh biển xanh
+  (tên hiện 2 lần, rối), từ trong sân đè kín khung cổng; nửa sprite còn chui vào khối 1019670892 (4 tầng, 15,2 m). Thêm nữa: canvas
+  nhãn 512 px, chữ đậm 44 px → tên dài ("Bệnh viện Hữu nghị Việt Tiệp" ~650 px) bị CẮT 2 đầu ("nh viện Hữu ng"). Sửa (chỉ landmarks.js,
+  world.js không đổi): (1) trường MỚI `label: {x, z, h}` trên mục LANDMARKS = chỗ/độ cao nhãn riêng (cột, minimap, vùng E/khám phá vẫn
+  theo lm.x/z); BV: (−992,5; 543,0), h 9 m — sát vạch cổng trên phòng thường trực 1 tầng, giữa dãy 3 tầng và khối 4 tầng, TRƯỚC cây
+  trong ngõ (thử đặt sâu 7 m: tán cây che giữa chữ từ phố); dải chữ 8,3–9,7 m > đỉnh trụ 6,25 m. (2) `labelSize(t)` đo bằng CÙNG phông
+  makeTextSprite, thu cỡ chữ cho vừa 488 px (tối thiểu 24) — mọi địa danh, tên ngắn giữ 44 px; đổi phông makeTextSprite thì sửa cả đây.
+  Perf: 0 (vẫn 1 sprite). Ảnh RTX 4060 tier 3: hp-world-work/viettiep/fix2/s2 (e_close: biển cổng sạch, nhãn ra ngoài khung trên;
+  e_front/e_obl_s/night: nhãn đủ chữ phía trên cổng), 0 lỗi JS; diag full (RTX 4060) + lite (890M) 0 lỗi JS (chạy ở toạ độ thử
+  −997 — bản cuối chỉ khác x); waterbfs OK.
 
 - **2026-10-21 (FPS rất thấp ở máy MẠNH = trình duyệt vẽ WebGL bằng CPU):** chủ dự án chơi ở máy quán net i5-12400F + RTX 5060,
   "rất giật, chọn Nhẹ chỉ nhanh hơn chút". `chrome://gpu`: "WebGL: Software only, hardware acceleration unavailable", GPU0
