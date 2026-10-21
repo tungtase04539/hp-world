@@ -423,8 +423,9 @@ export function repoRoot() {
   return gitText(path.dirname(fileURLToPath(import.meta.url)), ['rev-parse', '--show-toplevel']);
 }
 
-// tools/pages_sign_baseline.json: { files: { "js/world.js": ["<sha1 12 hex>", …] } } — chữ giống biển hiệu ĐÃ BIẾT (chưa phải
-// từ chung, gồm tên cửa hàng thật chờ gỡ khỏi world.js). Chỉ lưu BĂM (không chép lại tên thật). Chỉ được THU NHỎ.
+// tools/pages_sign_baseline.json: { files: { "js/brands.js": ["<sha1 12 hex>", …] } } — chữ giống biển hiệu ĐÃ BIẾT (chưa phải
+// từ chung). 21/10/2026: tên thật trong world.js đã gỡ hết → chỉ còn token thương hiệu của DANH SÁCH CHẶN js/brands.js (dùng để
+// PHÁT HIỆN, không vẽ lên biển). Chỉ lưu BĂM (không chép lại tên thật). Chỉ được THU NHỎ.
 export const SIGN_BASELINE_PATH = 'tools/pages_sign_baseline.json';
 export function parseSignBaseline(j) {
   const m = new Map();
@@ -584,7 +585,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const p = planBuild({ repo, commit: get('commit', 'HEAD'), signBaseline: { files: {} } });
       const files = nextSignBaseline(old, p.signLiterals);
       const n = (o) => Object.values(o || {}).reduce((a, x) => a + x.length, 0);
-      fs.writeFileSync(fp, JSON.stringify({ _doc: 'Chữ giống biển hiệu ĐÃ BIẾT trong mã phát hành (tools/build_pages.mjs signFindings): BĂM sha1 12 hex của chuỗi (không chép tên thật). Gồm tên cửa hàng/người thật đọc từ ảnh pano trong js/world.js — CHỜ GỠ (VAN_HANH mục 17). Chỉ được THU NHỎ: node tools/build_pages.mjs --sign-baseline (giao với mã hiện tại). KHÔNG thêm băm bằng tay — chữ mới phải là từ chung (sign_generic.mjs) hoặc chủ dự án duyệt vào pages_manifest.json signTextAllowed.', files }, null, 1) + '\n');
+      fs.writeFileSync(fp, JSON.stringify({ _doc: 'Chữ giống biển hiệu ĐÃ BIẾT trong mã phát hành (tools/build_pages.mjs signFindings): BĂM sha1 12 hex của chuỗi (không chép tên thật). 21/10/2026: tên cửa hàng/người thật trong js/world.js đã đổi hết sang từ chung; chỉ còn token thương hiệu của DANH SÁCH CHẶN js/brands.js (phát hiện, không vẽ lên biển). Chỉ được THU NHỎ: node tools/build_pages.mjs --sign-baseline (giao với mã hiện tại). KHÔNG thêm băm bằng tay — chữ mới phải là từ chung (sign_generic.mjs) hoặc chủ dự án duyệt vào pages_manifest.json signTextAllowed.', files }, null, 1) + '\n');
       console.log(`${SIGN_BASELINE_PATH}: ${old ? n(old.files) : 0} → ${n(files)} băm${old ? ' (chỉ thu nhỏ)' : ' (khởi tạo)'}`);
       process.exit(0);
     }
@@ -600,7 +601,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (r.unreferenced.length) console.log(`  (thông tin) .js không thấy ai import: ${r.unreferenced.join(', ')}`);
       if (r.provenance.length) console.log(`  (thông tin) cụm chữ đã duyệt trong provenanceAcknowledged (ghi công giấy phép bộ dữ liệu): ${r.provenance.map((f) => `${f} ${r.provenanceHits[f]}`).join(", ")}`);
       const sk = Object.entries(r.signKnown);
-      if (sk.length) console.log(`  CẢNH BÁO (quy tắc 21/10: biển chỉ từ chung): ${sk.reduce((a, [, n]) => a + n, 0)} chữ giống biển hiệu CHƯA phải từ chung (đã biết, gồm tên cửa hàng thật — chờ gỡ, VAN_HANH mục 17): ${sk.map(([f, n]) => `${f} ${n}`).join(', ')}`);
+      if (sk.length) console.log(`  CẢNH BÁO (quy tắc 21/10: biển chỉ từ chung): ${sk.reduce((a, [, n]) => a + n, 0)} chữ giống biển hiệu CHƯA phải từ chung (đã biết — js/brands.js là danh sách CHẶN thương hiệu, không vẽ lên biển): ${sk.map(([f, n]) => `${f} ${n}`).join(', ')}`);
     }
   } catch (e) {
     console.error(e.message);

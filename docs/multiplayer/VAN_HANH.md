@@ -629,12 +629,14 @@ chỗ tải mô hình 3D mới (raw.githubusercontent, jsDelivr) **ngừng chạ
 phục vụ tệp tĩnh — Cloudflare đã gộp "Pages" vào "Workers"): game và mô hình 3D nằm chung một chỗ,
 **`https://haiphong3d.legendarytvst-d1d.workers.dev/`**. Bản đưa lên chỉ gồm đúng các tệp game cần khi chạy — không
 có ảnh `audit/`, mã máy chủ, tài liệu, khoá bí mật, không có các mô hình đã gỡ vì bản quyền. Bảng biển hiệu tự sinh
-(`js/shopsigns.js`) chỉ còn từ chung theo loại, **nhưng biển vẽ tay trong `js/world.js` vẫn còn tên cửa hàng thật** (xem "Chưa
-sạch hẳn" ngay dưới). Công cụ dựng tự từ chối nếu thấy khoá, ảnh nhúng, địa chỉ ảnh Google, hoặc chữ biển hiệu **mới** không phải
-từ chung; tên thật cũ trong `world.js` thì nó chỉ **cảnh báo** (đếm số) cho tới khi được gỡ.
+(`js/shopsigns.js`) chỉ còn từ chung theo loại, và **từ 21/10 tối biển vẽ tay trong `js/world.js` cũng chỉ còn từ chung**
+(nhánh `signs` — chờ gộp + đưa lên; bản đang chạy trên mạng vẫn là bản cũ cho tới lần đưa lên sau). Công cụ dựng tự từ chối nếu
+thấy khoá, ảnh nhúng, địa chỉ ảnh Google, hoặc chữ biển hiệu không phải từ chung.
 
 > **Chưa sạch hẳn — anh cần quyết** (phản biện 21/10/2026):
-> - **Tên cửa hàng / tên người THẬT trên biển vẫn còn** trong `js/world.js` (khoảng 200+ tên đọc từ ảnh pano, vd. biển xe ô tô,
+> - ~~**Tên cửa hàng / tên người THẬT trên biển vẫn còn** trong `js/world.js`~~ **ĐÃ GỠ 21/10 tối** (nhánh `signs`: mọi biển
+>   world.js đổi sang từ chung; cổng dựng còn 26 băm = danh sách CHẶN thương hiệu `js/brands.js`, không vẽ lên biển). Cần GỘP +
+>   ĐƯA LÊN lại thì bản trên mạng mới sạch. (Ghi chép cũ: khoảng 200+ tên đọc từ ảnh pano, vd. biển xe ô tô,
 >   kính mắt, nhà thuốc, quán trà sữa, salon tóc, có cả số nhà) — trái quy tắc 21/10 "biển chỉ từ chung". Có ở **cả** bản
 >   `haiphong3d.legendarytvst-d1d.workers.dev` lẫn trang `github.io` cũ. Tệp `world.js` đang được việc khác sửa nên chưa gỡ được ngay; gỡ xong
 >   lập trình viên chạy `node tools/build_pages.mjs --sign-baseline`. Trong lúc chờ: công cụ dựng in **CẢNH BÁO** số tên còn lại

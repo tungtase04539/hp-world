@@ -724,9 +724,13 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     `node tools/build_pages.mjs --sign-baseline` (giao với mã ở HEAD; chưa có tệp mới khởi tạo). Khởi tạo 21/10: 840 băm / 18 tệp
     (sau khi gỡ chú thích: 763),
     world.js 683 — gồm ~200+ tên cửa hàng/người THẬT đọc từ pano vẽ bằng `dlSign`/`w5Sign`/`hbSign`/`lnBoard` và bảng
-    `SHOWROOMS`/`ROW` (vd. world.js:1837, 7191, 15053–15055): world.js đang bị việc khác sửa nên CHƯA gỡ — mỗi lần dựng in CẢNH
-    BÁO "N chữ giống biển hiệu CHƯA phải từ chung" (`signKnown` trong `dist.build.json`). Bản Pages và mirror github.io VẪN có các
-    tên này cho tới khi gỡ (VAN_HANH 17 "Chưa sạch hẳn"); gỡ xong chạy `--sign-baseline` để thu nhỏ.
+    `SHOWROOMS`/`ROW`. **ĐÃ GỠ 21/10 tối (nhánh signs): baseline 763 → 26, world.js 0** — mọi tên cửa hàng/người/thương hiệu/SĐT
+    trên biển world.js đổi sang TỪ CHUNG của `sign_generic.mjs` (bảng quyết định + quy tắc ở §10 cùng ngày); 347 cụm còn lại
+    (từ chung nhiều chữ, khẩu hiệu cổ động, địa chỉ phố, tên cơ quan/trường/chợ/đền công cộng) vào manifest `signTextAllowed`.
+    26 băm còn lại đều ở `js/brands.js` = DANH SÁCH CHẶN thương hiệu (regex/token để `cellsink.js` + bộ sinh biển PHÁT HIỆN và
+    thay; không bao giờ vẽ lên biển) — hợp lệ, test `tests/pages` khoá: baseline chỉ còn brands.js, world.js không có băm nào.
+    Lưu ý cổng chỉ bắt chuỗi IN HOA có dấu/khoảng trắng: tên ASCII một từ (`'KOKO'`, `'D&G'`) và chữ hoa-thường lẫn
+    (`'Le Jardin'`) KHÔNG bị bắt — rà bằng tay khi thêm biển (đợt 21/10 đã rà cả hai loại).
     Bản 21/10: 114 tệp, 114,7 MB (97 mã 7,2 MB + 14 GLB 107,5 MB), lớn nhất `assets/nhatho.glb` 19,1 MB.
   - `node tools/deploy_pages.mjs [--project haiphong3d] [--dry-run]`: `wrangler whoami` (chưa đăng nhập → in bước cho chủ dự án,
     thoát 2, KHÔNG tự login; không in đầu ra whoami) → build → ghi `<cha của dist>/wrangler.jsonc` (`wranglerConfig`: name = dự án,
@@ -773,6 +777,21 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-21 (biển vẽ tay world.js → TỪ CHUNG, quy tắc bản quyền chủ dự án):** gỡ MỌI tên cửa hàng/người/thương hiệu thật và
+  SĐT trên biển `js/world.js` (~520 chuỗi: `SHOWROOMS`, `ROW`, `rowP([...])`, `w2Row name:`, `v3Shop sign:`, `xxSign('…')`…).
+  Quy tắc: chuỗi có tên riêng/thương hiệu/SĐT/số hiệu riêng ('AUTO 568', 'NHÀ THUỐC 69') → THAY CẢ CHUỖI bằng một từ chung
+  của `tools/pano_loop/sign_generic.mjs` (GENERIC_SIGN_WORDS) hoặc cụm chung ngắn hơn ('BÁNH CUỐN NÓNG', 'ĐÓNG VÀ SỬA CHỮA TÀU');
+  GIỮ: từ chung nhiều chữ, khẩu hiệu cổ động, địa chỉ phố/ngõ không kèm tên, tên CƠ QUAN/TRƯỜNG CÔNG/CHỢ/ĐỀN/SVĐ công cộng
+  (UBND, Chi cục thuế, TTYT, THPT Lê Hồng Phong, Chợ Con, Chợ Tam Bạc, SVĐ Lạch Tray, Nhà khách Thành phố, Nhà máy X46 Hải quân…)
+  → manifest `signTextAllowed` (347). Ngờ là khẩu hiệu thương hiệu ('AN TÂM VỮNG BƯỚC', 'TƯƠI NGON MỖI NGÀY') → thay. Trường
+  mầm non tư (NGÔI SAO 2, SAO MAI), "Công ty Điện lực HP" (doanh nghiệp) → từ chung. Chỉ đổi CHỮ: hình/màu/bố cục giữ nguyên;
+  mọi hàm biển dùng `fillText(txt, …, maxWidth)` nên chữ dài hơn tự co. Duy nhất một chỗ mã so chuỗi (`txt === 'NHÀ THUỐC 69'`
+  → mặt cong kính) đổi sang cờ thứ 9 `curved` trong `ROW`. Tên đối tượng (`g.name` như `hbt_bichhao`, `v3_kimthanh`) GIỮ —
+  không hiển thị, `cellsink.js` phân loại theo token tên nên đổi sẽ đổi kết quả gỡ/giữ nhà. Chuỗi tên thật chỉ còn trong CHÚ
+  THÍCH (không phát hành). Kiểm: `node --check`, `build_pages` khô (baseline 763 → 26 = chỉ danh sách chặn `brands.js`, world.js
+  0, `--sign-baseline`), `node --test tests/pages/*.test.mjs` 23/23 (test mới khoá world.js không còn băm). Ảnh tour/diag chưa
+  chạy (máy chủ multiplayer đang chạy trên máy → GPU tools chờ) — cần chạy trước khi push.
 
 - **2026-10-21 (FPS rất thấp ở máy MẠNH = trình duyệt vẽ WebGL bằng CPU):** chủ dự án chơi ở máy quán net i5-12400F + RTX 5060,
   "rất giật, chọn Nhẹ chỉ nhanh hơn chút". `chrome://gpu`: "WebGL: Software only, hardware acceleration unavailable", GPU0

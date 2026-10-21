@@ -107,7 +107,8 @@ try { execFileSync('git', ['-C', ROOT, 'cat-file', '-e', parseAssetsSha(assetsJs
 test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD', { skip: !haveAssets && 'thiếu ASSETS_SHA ở local (git fetch origin assets-storage)' }, () => {
   const p = planBuild({ repo: ROOT, commit: 'HEAD', manifest: MANIFEST });
   assert.deepEqual(p.errors, []);
-  assert.ok((p.signKnown['js/world.js'] || 0) > 0, 'tên biển thật đã biết trong world.js phải được ĐẾM và cảnh báo (chờ gỡ)');
+  assert.ok(!('js/world.js' in p.signKnown), 'world.js không còn tên biển thật đã biết (đã đổi sang từ chung 21/10/2026)');
+  assert.deepEqual(Object.keys(p.signKnown), ['js/brands.js'], 'chỉ danh sách chặn thương hiệu brands.js còn được đếm');
   assert.equal(p.provenanceHits['js/i18n.js'], 2, 'chỉ cụm ghi công giấy phép đã duyệt');
   assert.ok(!('js/world.js' in p.provenanceHits) && !('js/facade_evidence.js' in p.provenanceHits));
   assert.equal(p.plan.find((e) => e.path === 'robots.txt').content, ROBOTS_TXT);
@@ -275,12 +276,14 @@ test('chữ giống biển hiệu trong MỌI tệp mã: tên cửa hàng thật
   assert.deepEqual(checkContent('manifest.json', '{"name": "HẢI PHÒNG QUÁN"}', rules).errors, []);
 });
 
-test('pages_sign_baseline.json: chỉ BĂM (không chép tên thật), chỉ THU NHỎ, có tên thật đã biết của world.js', () => {
+test('pages_sign_baseline.json: chỉ BĂM (không chép tên thật), chỉ THU NHỎ; world.js SẠCH, chỉ còn danh sách chặn brands.js', () => {
   const j = JSON.parse(fs.readFileSync(path.join(ROOT, SIGN_BASELINE_PATH), 'utf8'));
   const all = Object.values(j.files).flat();
-  assert.ok(all.length > 0);
   for (const h of all) assert.match(h, /^[0-9a-f]{12}$/);
-  assert.ok(new Set(j.files['js/world.js']).has(signHash('TOẢN AUTO')), 'tên thật world.js:1837 phải nằm trong danh sách ĐÃ BIẾT (cảnh báo), không bị coi là sạch');
+  // 21/10/2026: mọi tên cửa hàng/người/thương hiệu thật trên biển world.js đã đổi sang từ chung → không còn băm nào của world.js
+  // (thêm lại = lùi bước). Còn lại DUY NHẤT js/brands.js: danh sách CHẶN thương hiệu (regex/token để phát hiện), không vẽ lên biển.
+  assert.deepEqual(Object.keys(j.files), ['js/brands.js'], 'chỉ brands.js (danh sách chặn) còn trong baseline');
+  assert.ok(new Set(j.files['js/brands.js']).has(signHash('LOUIS VUITTON')));
   assert.ok(!Object.values(j.files).flat().includes(signHash('PHỞ')), 'từ chung không vào baseline');
   const old = { files: { 'js/a.js': [signHash('A B'), signHash('C D')] } };
   assert.deepEqual(nextSignBaseline(old, { 'js/a.js': ['C D', 'E F'], 'js/b.js': ['G H'] }), { 'js/a.js': [signHash('C D')] }, 'không bao giờ thêm');
@@ -288,7 +291,10 @@ test('pages_sign_baseline.json: chỉ BĂM (không chép tên thật), chỉ THU
   // mã nguồn hiện tại ⊆ baseline (nếu không, build từ chối — test ở planBuild HEAD)
   const world = fs.readFileSync(path.join(ROOT, 'js/world.js'), 'utf8');
   const sf = signFindings('js/world.js', world, { ...rules, signBaseline: parseSignBaseline(j) });
-  assert.ok(sf.known.includes('TOẢN AUTO'));
+  assert.deepEqual(sf.known, [], 'world.js không còn chữ biển "đã biết" (tên thật)');
+  // (chữ MỚI trong bản PHÁT HÀNH — đã gỡ chú thích — được kiểm ở test planBuild HEAD: p.errors rỗng)
+  for (const t of ['TOẢN AUTO', 'GARA ĐẠI PHÁT', 'NHÀ THUỐC HOA ĐIỆP — BS. ĐIỆP', 'PHÒNG KHÁM 253 — PGS.TS KHÚC THỊ NHỤN', 'PATE CỘT ĐÈN'])
+    assert.ok(!world.includes(`'${t}'`), `tên thật '${t}' không được quay lại world.js`);
 });
 
 test('ghi công trong game: không nói "ghi công các tác giả" khi chưa có tên tác giả; không nói mọi mô hình từ Commons', () => {
