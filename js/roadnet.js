@@ -797,14 +797,21 @@ export function buildRoadNet(ROADS_DT, deps) {
     for (const Pv of parkEv[k]) { const d = (Pv[0] - mx) ** 2 + (Pv[1] - mz) ** 2; if (d < bd) { bd = d; best = Pv[3]; } }
     return best;
   };
-  const armSwLayer = (a, probe) => {
-    const w = ways[a.wi];
-    if (probe) {
-      const pl = parkLayer(probe[0], probe[1], probe[2], probe[3]);
-      if (pl != null) { stats.pavePark = (stats.pavePark || 0) + 1; return pl > 0 ? pl : SW_LAYER[a.swType] ?? RL.GACH_XAM; }
+  // LỚP GÓC vỉa hè nút giao giữa nhánh a và b (sửa 21/10/2026): bản cũ luôn lấy nhánh a (armSwLayer(a): bằng chứng 8 m dọc a / mặc định a) ⇒ góc giữa phố có bằng
+  // chứng ca-rô (ven hồ Tam Bạc) và phố nhánh mặc định gạch xám ra XÁM/đỏ (97 + 9 tam giác trong 30 m quanh hồ — lệch màu ở góc
+  // bo). Nay: phía công viên như cũ; rồi bằng chứng pano (≤ 120 m) GẦN GÓC NHẤT của 2 nhánh; không nhánh nào có → mặc định của
+  // nhánh HẠNG cao hơn (bằng hạng: a như cũ).
+  const cornerSwLayer = (a, b, probe) => {
+    const pl = parkLayer(probe[0], probe[1], probe[2], probe[3]);
+    if (pl != null) { stats.pavePark = (stats.pavePark || 0) + 1; return pl > 0 ? pl : SW_LAYER[a.swType] ?? RL.GACH_XAM; }
+    let best = null, bd = 120 * 120;
+    for (const arm of [a, b]) {
+      const w = ways[arm.wi]; if (!w || !w.pave) continue;
+      for (const Pv of w.pave) { const d = (Pv[0] - probe[0]) ** 2 + (Pv[1] - probe[1]) ** 2; if (d < bd) { bd = d; best = Pv[2]; } }
     }
-    if (w && w.pave) { const v = paveAt(w, a.O[0] + a.d[0] * 8, a.O[1] + a.d[1] * 8); if (v != null) return v; }
-    return SW_LAYER[a.swType] ?? RL.GACH_XAM;
+    if (best != null) { stats.cornerEv = (stats.cornerEv || 0) + 1; return best; }
+    const m = RANK[b.c] > RANK[a.c] ? b : a;
+    return SW_LAYER[m.swType] ?? RL.GACH_XAM;
   };
 
   stats.tNodes = Math.round(_now() - t0);
@@ -1428,7 +1435,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       if (!back || back.length < 1 || curb.length < 2) continue;
       // mép ngoài góc (giữa polyline lưng) đẩy ra xa tâm nút → kiểm phía công viên
       const bm = back[back.length >> 1], bdx = bm[0] - J.x, bdz = bm[1] - J.z, bdl = Math.hypot(bdx, bdz) || 1;
-      const swL = armSwLayer(a, [bm[0], bm[1], bdx / bdl, bdz / bdl]);
+      const swL = cornerSwLayer(a, b, [bm[0], bm[1], bdx / bdl, bdz / bdl]);
       const V = [];
       for (const p of curb) V.push([p[0], ys, p[1], p[0], p[1], 0]);
       for (const p of back) V.push([p[0], ys, p[1], p[0], p[1], Math.min(4, distToPolyline(p, curb))]);

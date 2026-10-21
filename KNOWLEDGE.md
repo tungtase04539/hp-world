@@ -56,6 +56,7 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 | `js/treemap.js` | **SINH TỰ ĐỘNG** bởi `tools/gen_treemap.mjs` từ `audit/audit_enriched.json` (thảm cây 551 pano, 23 số/pano — W3-G 21, Đ3-W5-C thêm garden/vines — đọc bằng `PANO_VEG_STRIDE`) — KHÔNG sửa tay |
 | `js/view_evidence.js` + `js/viewev.js` | Đợt 6 W6-D: `view_evidence.js` **SINH TỰ ĐỘNG** bởi `tools/gen_view_evidence.mjs` từ ảnh Street View đọc thành số (`audit/pano_read_v1`) — mỗi view: mật độ cây/xe máy/ô tô trên 1 m dải phố NHÌN THẤY của từng nửa khung + sạp/ô/quán/người/dây; nhóm cây (góc, nửa, tầm, số, loài, tán). `viewev.js` (không three): view nào thấy điểm (nêm ±48,4°), `evDensity/evTree/evLife/evHasSpecies` — trees.js + props.js dùng (§8b "Bằng chứng theo view") |
 | `js/roadnet.js` / `js/roadtex.js` / `js/roadmarks.js` | Mạng đường (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa theo `xsection.js`; 1 material Phong + DataArrayTexture (worker) + vạch kẻ trong shader; bằng chứng vạch kẻ/đèn từ pano (SINH bởi `tools/gen_roadmarks.mjs`) |
+| `js/paving.js` | (21/10/2026) DẢI LÁT LIỀN ven mép nước: `ribbonFrames` (vát ở khúc lõm, QUẠT bo tròn ở khúc lồi), `marchToKerb` (đo tới mép nhựa thật qua `roadNet.surfaceAt` − 0,24 bó vỉa), `smoothOuter` (trung vị hạ gai + bao dưới dốc 0,25), `ribbonGeometry` (hợp đồng đỉnh roadnet ⇒ vẽ bằng `world.roadNet.material`), `buildLakeRibbon` (kè hồ + đường lan can). Thuần JS — kiểm bằng `tools/paving_check.mjs` |
 | `js/xsection.js` | MẶT CẮT PHỐ — nguồn duy nhất cho lòng/bó vỉa/vỉa hè/hố cây/xe đỗ/mặt tiền. Từ Đợt 3 W3-A mọi hàm nhận CẤP hoặc WAY `{c, w?, sw?}` (`roadHW/roadW/sidewalkW/curbLine/facadeLine/treePitLine/parkingLine/furnitureLine`) — truyền WAY để dùng bề rộng thật từng phố (`ROADS_DT[i].w/.sw`, SINH bởi `tools/street_fit.mjs` qua process_osm) |
 | `js/anchorwalls.js` | TƯỜNG RÀO MỎ NEO Hải quân (Đợt 3 W3-A): `CB_WALLS` (polyline LTT/ĐBP/THĐ) + `cbFitFence` (đẩy đỉnh ra sau `facadeLine(way)` + 0,35) + `cbWallSegments` — NGUỒN DUY NHẤT cho world.js `cbWallRun` VÀ `tools/process_buildings.mjs` §9c2 (cắt nhà nhô trước tường, cờ `cbIn` khuôn viên). Không import three. Sửa `CB_WALLS` → chạy lại process_buildings |
 | `js/traffic.js` / `js/vehicles.js` / `js/npc.js` / `js/quests.js`... | Giao thông, xe cưỡi được, NPC, nhiệm vụ |
@@ -349,6 +350,8 @@ node tools/diag.mjs --port 8177       # 0 lỗi JS + __hp.diag() (thực thể t
                                       # không ngược chiều đường đôi; người đi bộ không trong nhà/giữa lòng đường ngoài
                                       # ngã tư) + nhiệm vụ; thoát mã 1 nếu có vấn đề
 node tools/waterbfs.mjs               # flood-fill nước: thuyền đi được từ Bến Bính tới mọi bến (node thuần, 0,4 s)
+node --import ./tests/net/register.mjs tools/paving_check.mjs --strict   # (21/10/2026) hình học dải lát kè hồ Tam Bạc + dải dạo
+                                      # sông (js/paving.js) trên roadnet thật: hở/chồng/lấn nước/lấn nhựa/cao độ, góc nút giao, 'wild' ri 82
 node tools/tour.mjs --port 8177 --out <dir>    # ~26 ảnh: mỗi địa danh trong vùng chơi nhìn từ 1 điểm pano thật
                                       # (raycast chọn điểm không bị che) + giao thông + đêm + vệ tinh — XEM BẰNG MẮT
 node tools/perf.mjs --port 8177 [--quality lite]   # fps/p50/p95, draw call+tam giác (gồm shadow), ms CPU/khung,
@@ -824,6 +827,42 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-21 (Tam Bạc: hè hồ 1 màu, góc bo, bờ sông; Opus; nhánh `tambac` từ e4669c3):** chủ dự án chơi bản live: "vỉa hè quanh hồ Tam
+  Bạc gạch chưa thống nhất 1 màu", "các góc bo tròn ở vỉa hè hồ bị lỗi", "vỉa (bờ) sông cạnh hồ chưa chuẩn". NGUYÊN NHÂN (đo node,
+  `tools/paving_check.mjs` + `hp-world-work/tambac/research.md`): (1) kè hồ = 655 HỘP 2,75 m vuông góc từng cạnh LAKE_POLY, mặt trên
+  2,240/2,245/2,250 (yJit 5 mm/cạnh) ≡ vỉa hè roadnet 2,250 (từ khi SIDEWALK_TOP = 0,11 + 0,14 chú thích "cao hơn 6 cm" đã sai) ⇒
+  Z-FIGHT 6.434 m² giữa 2 texture ca-rô khác tông (canvas (184,138,122) Lambert ↔ roadtex lớp 3 (176,140,130) Phong); 1.411 m² hộp
+  chồng hộp; mép ngoài lấn 0,3 m lên nhựa. 4 bản "ca-rô" cho cùng 1 gạch (sidewalkMaterial, roadtex, riverbank `caroTexture` ô vuông
+  sẫm ~25 %, v1caro/w3_199/tsCaroMat chết). (2) Khúc lồi → NÊM HỞ ≈ rộng·sin(góc rẽ) (302 m²); 6 "đĩa bo góc" r 3,6 m chồm 1-1,4 m ra
+  mặt nước NGOÀI lan can, chỉ phủ 0-5,8 m, cao hơn dải 0,5-1,5 cm, UV theo trục thế giới. (3) Dải dạo sông: quad MỖI MẪU (nêm ở 13 đỉnh
+  rẽ 4-28° cạnh hồ), phân loại `gapW > 7 ? 'wild'` TỪNG mẫu ⇒ ri 82 (bờ nam Tam Bạc cạnh hồ, gapW 7-9,3) đứt 60 + 38 + 16 m (không
+  lát/lan can/đèn); góc nút giao roadnet luôn lấy lớp nhánh a (97 tam giác xám + 9 đỏ trong 30 m quanh hồ).
+  SỬA (tại nguồn, chung): **`js/paving.js`** (mới) — dải lát LIỀN dọc đa tuyến mép nước: khung vát (1/cos(θ/2) chặn 2) ở khúc
+  lõm/thẳng, QUẠT bo tròn (bước ≤ 7,5°, mép trong chung điểm vát) ở khúc lồi > 3°; mép ngoài đi theo pháp tuyến tới mép NHỰA thật
+  (`roadNet.surfaceAt` 0,05-0,2, chia đôi 7 lần) − 0,24 viên bó vỉa, đi quá cap thêm 1 bó vỉa (nhựa ngay sau cap vẫn thấy); làm mượt =
+  min(thô, trung vị 5) rồi BAO DƯỚI dốc ≤ 0,25 m/m (không bao giờ lấn nhựa); gỡ "đuôi én" khúc lõm; phát theo HỢP ĐỒNG ĐỈNH roadnet
+  (aSurf lớp 3 CARO, uv = (u dọc mép, d ngang); quạt: u cực quanh tâm, mạch đồng tâm) ⇒ vẽ bằng **CHÍNH `world.roadNet.material`** —
+  cùng texture/ánh sáng/macro với hè phố. Hồ (`world.js` "KÈ HỒ TAM BẠC"): `buildLakeRibbon` mép trong −0,6, y = LAND_H + 0,27 (vỉa hè
+  + 2 cm, đè vỉa hè roadnet bên dưới — không z-fight), cap 22 m bờ dài (bó vỉa cách nước 8-19 m) / 42 m quảng trường đầu đông; mặt
+  đứng 2 mép (FACE|BACK); bỏ hộp + đĩa + yJit. LAN CAN theo mép trong −0,1 (vát ở góc, không cắt dây cung): trụ mỗi 2,6 m + collider
+  r 1,6 như cũ, 2 thanh gộp theo đoạn thẳng; ghế/đèn/pergola/thùng rác/áp phích đứng PAVE_Y (SLAB 0,24 → 0,27). Sông
+  (`riverbank.js`): mẫu 'prom' gom theo nối đầu-cuối + NỐI NHÓM CHUNG ĐẦU MÚT (điểm đầu vòng polygon / mũi đất hợp lưu −1229,31 và
+  −1196,154 từng chồng 6-7 m²) → cùng dải liền, mép ngoài tới bó vỉa (−0,24, bản cũ −0,15 phủ 9 cm bó vỉa), y = TOP + 0,02 (= gờ
+  kè), vật liệu `deps.paveMat` = roadnet material; `caroTexture()` dự phòng đổi về màu lớp 3 + viên 40×20. Phân loại CÓ TRỄ: trung
+  vị gapW ±10 m trên đoạn bờ liên tục có phố; 'wild' chỉ khi > 7 m trên ≥ 20 m; khe 'wild' ≤ 70 m kẹp giữa 2 'prom' CÙNG way → 'prom'
+  (thử ngưỡng 9 m: lật thêm ~500 m bờ ngoại vi không pano đối chiếu — ri 290/236/196 — nên GIỮ 7). Roadnet: `cornerSwLayer(a, b)` —
+  góc nút giao lấy bằng chứng pano GẦN GÓC NHẤT của 2 nhánh (≤ 120 m), không có → mặc định nhánh HẠNG cao hơn (công viên như cũ);
+  toàn TP 1.055/7.995 tam giác góc đổi lớp (2→3 512, 2→4 94, 4→2 92, 3→2 86, 4→3 83…). Phụ: sidewalkMaterial/v1caro/tsCaroMat/w3_199
+  về màu lớp 3; kè HỒ SEN: trụ/thanh/vòm lan can đứng trên mặt thật (+ roadNet.surfaceAt — trên vỉa hè từng chìm 25 cm).
+  SỐ ĐO (node, roadnet thật): hồ — hở 0 m² (cũ 302), lấn nước 0 (đĩa cũ 1-1,4 m), lấn nhựa 0 (cũ 447), tự chồng 0 (cũ 1.411), mặt lát
+  − vỉa hè ≥ 0,020 m (cũ 0 ⇒ z-fight), 13 quạt, 916 khung, 5.325 tam giác (hộp+đĩa cũ ~8,3 k; lan can ~23,6 k → ~9,4 k); góc nút giao
+  ≤ 30 m quanh hồ: 203 ca-rô / 10 xám (đầu tây ri 1 không bằng chứng); sông — ri 82 'wild' 0 m (trừ 12 m đầu cầu), prom TP 3.553 →
+  3.677 m, tự chồng 0, lấn nhựa 0, 7.470 tam giác lát (12 dải). Draw call: lake_promenade/riverbank_promenade nay 1 mesh mỗi cái (Phong
+  roadnet, không vào gộp lượt 2 — trước đây tách theo ô 450 m mỗi cái vài lệnh vẽ); tên thêm vào _noCast/FLAT. KHÔNG nhánh TIER (cùng
+  hình học; LITE chỉ khác texture roadtex 256). Cổng không GPU: node --check, waterbfs, check_assets ĐỦ, check_herokit 433/433,
+  tests/ai 56/56, tests/net 76/76, `paving_check --strict` PASS; gen_roadmarks chạy lại 2 lần = bản commit (chỉ khác CRLF), không tệp
+  sinh nào phụ thuộc mã đã sửa. Ảnh GPU (diag/tour/pano) chờ bước Verify (máy chủ playtest đang chạy).
 
 - **2026-10-21 (Đợt 6 TÍCH HỢP W6-A + B + C + D; Opus):** gốc b77c36b, merge --no-ff theo thứ tự A → B → C → D. Xung đột: `process_buildings`
   (giữ cả 9c3 W6-A lẫn 9e W6-C — 9c3 chạy trước 9d, 9e sau 9d), 25 view đọc ảnh trùng C/D (pano_021/044/065 × 8, 070 h315: giữ bản
