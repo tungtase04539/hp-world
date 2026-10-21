@@ -615,6 +615,14 @@ Vì lý do này, trong buổi thử **chỉ ngắt khi thật cần**, và đừ
 
 ## 17. Chuyển sang Cloudflare (Workers, trang tĩnh) + repo riêng tư
 
+> **TRẠNG THÁI 21/10/2026 — ĐÃ CHUYỂN XONG.** Game chạy ở `https://haiphong3d.legendarytvst-d1d.workers.dev/` (chủ dự án chơi thử:
+> mượt sau khi bật tăng tốc phần cứng của trình duyệt). Repo `tungtase04539/hp-world` đã **riêng tư**; workflow `deploy-pages.yml`
+> đã tắt; `https://tungtase04539.github.io/hp-world/` trả 404; site GitHub trong `tools/pages_manifest.json` = `active: false`.
+> `server\.env` đã có dòng `ALLOWED_ORIGINS=https://haiphong3d.legendarytvst-d1d.workers.dev,http://localhost:*,http://127.0.0.1:*`
+> (có hiệu lực lần mở máy chủ tới). Còn lại: jsDelivr vẫn phát 18/96 GLB cũ đã lưu đệm (`node tools/check_cdn_gone.mjs`) → chủ dự
+> án gửi yêu cầu gỡ cho jsDelivr (bước 6b); tên cửa hàng thật trong `js/world.js` đổi sang từ chung sau khi đợt hình ảnh 6 gộp.
+> Phát hành bản mới: `node tools/deploy_pages.mjs` (từ thư mục repo, nhánh dot3).
+
 **Vì sao.** Kho mã trên GitHub có ảnh Google Street View chỉ dùng để đối chiếu nội bộ (thư mục `audit/`), nên kho phải chuyển
 sang **riêng tư**. Khi kho riêng tư thì trang chơi `https://tungtase04539.github.io/hp-world/` (GitHub Pages miễn phí) **và**
 chỗ tải mô hình 3D mới (raw.githubusercontent, jsDelivr) **ngừng chạy**. Thay bằng **Cloudflare** (miễn phí; Worker chỉ

@@ -149,8 +149,8 @@
     {
       "name": "GitHub Pages (mirror cũ)",
       "url": "https://tungtase04539.github.io/hp-world/",
-      "active": true,
-      "_doc": "Sau khi repo chuyển riêng tư và tắt workflow deploy-pages.yml: đổi active thành false (VAN_HANH mục 17)."
+      "active": false,
+      "_doc": "ĐÃ TẮT 21/10/2026: repo chuyển riêng tư, workflow deploy-pages.yml đã disable, github.io trả 404 (VAN_HANH mục 17)."
     }
   ]
 }
