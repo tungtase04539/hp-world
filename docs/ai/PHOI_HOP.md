@@ -32,6 +32,11 @@ Số liệu gốc: `C:/Users/Admin/hp-world-work/collab/` (bench, `results.md`, 
   tiếp; ngoại lệ duy nhất `HPW_DS_ALLOW_PEAK=1` do CHỦ DỰ ÁN đặt. Test: `tests/ai/ds_offpeak.test.mjs`.
 - Việc lớn (đọc/chấm hàng nghìn ảnh, quét nghiên cứu, fan-out > ~$1): chạy qua `node tools/ai/ds_offpeak.mjs run -- <lệnh resumable>` — tự chờ,
   tự dừng trước giờ cao điểm 30 s và chạy tiếp ở khung rẻ sau (`status` xem giờ).
+- **Suy luận (thinking) là phần tiền lớn nhất khi đọc ảnh** (21/10: đọc ảnh có suy luận ~8.600 token ra/ảnh; 19,52 USD trong 48 phút,
+  100 % giá cao điểm, do 4 tác tử đợt 6 chạy song song trước khi có luật thấp điểm). **Chủ dự án duyệt 21/10: lần ĐỌC ảnh hàng loạt TỚI thử
+  tắt suy luận.** Cách làm: thử A/B trên ~30 góc đã có kết quả bật suy luận (`ds_pano_read.mjs --no-thinking`, thư mục ra riêng), Opus so
+  từng trường với ảnh thật (tầng, màu tường, kiểu, ngành trệt, cây/xe…); không kém thì chạy cả đợt với `--no-thinking`, kém thì giữ bật và
+  ghi số đo vào §3 SO_TAY_CHUNG. KHÔNG đổi cấu hình GIÁM KHẢO (`ds_pano_compare` v3) giữa chừng một chiến dịch đo — điểm trước/sau phải cùng cấu hình.
 - Tiết kiệm phía Claude khi chờ: không giữ tác tử Claude sống chỉ để đợi thấp điểm. Khởi chạy DeepSeek TÁCH RỜI khỏi tác tử
   (detached, có tệp trạng thái `_status.json`, như bộ hẹn giờ đọc ảnh đợt 6) để tiến trình vẫn sống khi tác tử kết thúc — nhớ bài học
   bên dưới: tiến trình nền KHÔNG tách rời sẽ chết theo tác tử. Opus quay lại kiểm khi tệp trạng thái báo xong.
