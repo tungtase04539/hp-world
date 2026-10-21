@@ -12,8 +12,10 @@
 // previous socket (still in flight) cannot double-count. A restart loses at most the last ~30 s that was not flushed
 // yet (accepted, §2.7: sessions flush every 30 s).
 //
-// Midnight (00:00 UTC+7, fixed): the next tick sees a new vnDayKey, resets the day counter/flags lazily and calls
-// sessions.flush() ONCE so the last chunk before midnight is written right away instead of drifting into the new day.
+// Midnight (00:00 UTC+7, fixed): the next tick sees a new vnDayKey, resets the day counter/flags and calls
+// sessions.flush() ONCE. The session manager stamps each row with the day its seconds were earned in (R-2), so the
+// last pre-midnight chunk lands on YESTERDAY's playtime_daily row whatever the write time; this service's RAM counter
+// still starts the new day at 0.
 // Only ACTIVE sessions (READY/resumed, socket attached) are counted — limbo and world-building sessions are not.
 // PLAYTIME_ENFORCE=false still counts and sends REMINDER, but never WARN/OVER/kicks/blocked joins (an OVER without a
 // kick would make the client show "time is over" and stop reconnecting for nothing).
@@ -119,8 +121,9 @@ export function createPlaytime({ log = null, db, safety, config = null, now, get
     if (day !== lastDay) {
       lastDay = day;
       // New Vietnam day: a continuously-playing account starts from 0 (§2.7). Its record is installed here instead of
-      // being re-read from playtime_daily — the midnight flush may still be in flight and land the last pre-midnight
-      // chunk on the new day's row, which must not be billed to the new day. Accounts with no session are dropped
+      // being re-read from playtime_daily — the midnight flush may still be in flight, and the session manager stamps
+      // its rows with the day the seconds were earned in (R-2), which must never be billed to the new day. Accounts
+      // with no session are dropped
       // (keeps the Map bounded); usedTodayS/blocked of such accounts read the new day's row lazily when needed.
       try {
         for (const [id, rec] of records) {

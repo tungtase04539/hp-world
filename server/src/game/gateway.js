@@ -7,7 +7,9 @@
 //   Đợt 0: the age band and the daily play-time budget are read from the DB row (never the ticket/JWT): 'u12' (a
 //   ticket asked before the account lowered itself) → SYSTEM KICK(ADMIN) + close 4009; over the daily limit →
 //   SYSTEM KICK(PLAYTIME) + close 4009, no session created. The live session stores the band in s.ageBand, which
-//   game/playtime.js re-reads every second (a lowering applies at once).
+//   game/playtime.js re-reads every second (a lowering applies at once). R-1: after the last await before the
+//   takeover/create branch the account is read ONE more time — an erase or age change committed meanwhile answers
+//   SYSTEM KICK(ACCOUNT_DELETED)/KICK(ADMIN) + 4009 instead of starting a session from stale data.
 //   D0-5: the session's chat mode ('preset' | 'free') is computed at admit from the DB (band, accounts.created_at,
 //   play_seconds, newest un-revoked mute/shadow/ban) with the shared chatModeFor(); EVENT CHAT_MODE goes out once
 //   after READY / RESUMED and again whenever it changes (each chat line, a 10 s sweep, the sanction and age buses).
@@ -257,7 +259,18 @@ export function register(app) {
       return;
     }
     if (conn.closed) return;
-    if (!p || !p.character) { authFail(conn, AUTH_REASON.BAD_TICKET); return; }
+    if (!p) { authFail(conn, AUTH_REASON.BAD_TICKET); return; }
+    // Đợt 0 D0-15S: a tombstone is gone for the player. This check MUST come before the character test — the erase
+    // deleted the character row, so a HELLO with a ticket issued before the erase would otherwise answer AUTH_FAILED
+    // (or BANNED) instead of SYSTEM KICK(ACCOUNT_DELETED) + 4009 (§0.1, D0-15).
+    if (p.account.status === 'deleted') {
+      mHello.inc(1, { r: 'deleted' });
+      send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ACCOUNT_DELETED));
+      conn.data.kicked = true;
+      conn.close(CLOSE.KICKED, 'deleted');
+      return;
+    }
+    if (!p.character) { authFail(conn, AUTH_REASON.BAD_TICKET); return; }
     const banLeft = banSecondsLeft(v.accountId);
     if (p.account.status !== 'active' || banLeft) {
       mHello.inc(1, { r: 'banned' });
@@ -304,6 +317,61 @@ export function register(app) {
       return;
     }
     if (conn.closed) return;
+    // R-1: everything above may have waited on the DB (loadPlayer → playtime.blocked → latestSanctionMs). The owner's
+    // erase (and POST /v1/account/age) commit in between, so the row read at the start can be stale by now: a session
+    // created here would show an erased account in the city, or one that has just declared 'u12', under the old rules.
+    // ONE last read after the last await decides; from here to S.create/attach there is no await (except the optional
+    // play-time re-check of a band that changed), so nothing can commit in between.
+    let fresh;
+    try {
+      fresh = await app.db.one('SELECT status, age_band FROM accounts WHERE id = $1', [v.accountId]);
+    } catch (e) {
+      log.error('hello: re-reading the account failed', { err: e });
+      send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+      conn.close(CLOSE.GOING_AWAY, 'db');
+      return;
+    }
+    if (conn.closed) return;
+    if (!fresh || fresh.status === 'deleted') {
+      mHello.inc(1, { r: 'deleted' });
+      send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ACCOUNT_DELETED));
+      conn.data.kicked = true;
+      conn.close(CLOSE.KICKED, 'deleted');
+      return;
+    }
+    if (fresh.status !== 'active' || banLeft) {
+      mHello.inc(1, { r: 'banned' });
+      send(conn, encodeSystem(w, SYS.BANNED, banLeft || GW.BAN_FOREVER));
+      conn.close(CLOSE.BANNED, 'banned');
+      return;
+    }
+    // The FRESH band is the one the session runs with (a lowering between loadPlayer and here applies at once).
+    const freshBand = fresh.age_band ?? null;
+    if (!canPlay(freshBand)) {
+      mHello.inc(1, { r: 'age' });
+      send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
+      conn.data.kicked = true;
+      conn.close(CLOSE.KICKED, 'kicked');
+      return;
+    }
+    if (freshBand !== band) {
+      // The play-time answer above was computed for the old band (e.g. 18+ = no limit). Ask again for the fresh one:
+      // an account that lowered itself to a minor band must not enter with a full budget it no longer has.
+      try { pt = await app.get('playtime').blocked(v.accountId, freshBand); } catch (e) {
+        log.error('hello: play-time re-check failed', { err: e });
+        send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+        conn.close(CLOSE.GOING_AWAY, 'db');
+        return;
+      }
+      if (conn.closed) return;
+      if (pt.blocked) {
+        mHello.inc(1, { r: 'playtime' });
+        send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.PLAYTIME));
+        conn.data.kicked = true;
+        conn.close(CLOSE.KICKED, 'playtime');
+        return;
+      }
+    }
     // NaN (an unparseable created_at) is left as is on purpose: chatModeFor treats it as "created just now" → preset.
     const accountCreatedMs = p.account.created_at != null ? new Date(p.account.created_at).getTime() : NaN;
     let s = S.get(v.accountId);
@@ -319,7 +387,7 @@ export function register(app) {
       }
       R.revoke(s);
       s.tier = tier; s.worldVersion = wv;
-      s.ageBand = band;                       // a new join reads the band again ("effective at the next join")
+      s.ageBand = freshBand;                  // a new join reads the band again ("effective at the next join")
       s.accountCreatedMs = accountCreatedMs;
       s.lastSanctionMs = lastSanctionMs;
       // a takeover keeps the live playSeconds (the newer value). Quiet: the new socket is not READY yet — the READY
@@ -336,7 +404,7 @@ export function register(app) {
       return;
     }
     s = S.create(v.accountId);
-    s.ageBand = band;                         // read by game/playtime.js every tick; null = legacy/undeclared
+    s.ageBand = freshBand;                    // read by game/playtime.js every tick; null = legacy/undeclared
     const c = p.character;
     s.characterId = c.id; s.nickname = c.nickname; s.displayName = c.displayName; s.kind = p.account.kind;
     s.playSeconds = p.account.play_seconds; s.tier = tier; s.worldVersion = wv;

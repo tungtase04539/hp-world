@@ -343,18 +343,22 @@ export function register(app) {
     }
     const acc = await db.one(`SELECT a.id, a.kind, a.age_band, c.nickname, c.discriminator, c.display_name
         FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [accountId]);
-    // A running session keeps its cached band until the next join — except a real lowering, which applies now.
+    // A running session keeps its cached band until the next join — except a real lowering, which applies now. The
+    // lookup happens AFTER the UPDATE (R-1) and kick() looks the session up again itself, so a session created by a
+    // HELLO that was in flight during the UPDATE is still ended. The kick is UNCONDITIONAL: it must also fire when
+    // this was the account's first declaration (old_band null), and when no session exists yet (kick → no-op; the
+    // gateway's own re-check then refuses the HELLO with the stored band).
     const sessions = app.has('sessions') ? app.get('sessions') : null;
     const live = sessions ? sessions.get(accountId) : null;
+    if (!canPlay(ageBand)) {
+      // 'u12' IS stored (the UPDATE above already ran), then the player is refused everywhere; end any live session.
+      if (sessions) sessions.kick(accountId, KICK_REASON.ADMIN);
+      m.inc(1, { r: 'age_blocked' });
+      throw httpError(403, API_ERR.AGE_BLOCKED);
+    }
     if (live && r.old_band != null) {
       live.ageBand = ageBand;                                   // read by the chat gate (D0-5)
       app.bus.emit('account:age_band', { accountId, band: ageBand });
-    }
-    if (!canPlay(ageBand)) {
-      // 'u12' IS stored (the UPDATE above already ran), then the player is refused everywhere; end any live session.
-      if (live) sessions.kick(accountId, KICK_REASON.ADMIN);
-      m.inc(1, { r: 'age_blocked' });
-      throw httpError(403, API_ERR.AGE_BLOCKED);
     }
     m.inc(1, { r: 'age_ok' });
     log.info('age band updated', { account: accountId, band: ageBand });
