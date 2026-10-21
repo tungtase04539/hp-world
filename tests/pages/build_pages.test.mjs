@@ -101,6 +101,8 @@ try { execFileSync('git', ['-C', ROOT, 'cat-file', '-e', parseAssetsSha(assetsJs
 test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD', { skip: !haveAssets && 'thiếu ASSETS_SHA ở local (git fetch origin assets-storage)' }, () => {
   const p = planBuild({ repo: ROOT, commit: 'HEAD', manifest: MANIFEST });
   assert.deepEqual(p.errors, []);
+  assert.ok((p.signKnown['js/world.js'] || 0) > 0, 'tên biển thật đã biết trong world.js phải được ĐẾM và cảnh báo (chờ gỡ)');
+  assert.equal(p.provenanceHits['js/world.js'], rules.provenanceAck.get('js/world.js'));
   const paths = p.plan.map((e) => e.path);
   for (const x of paths) assert.equal(denyReason(x, rules), null, x);
   assert.ok(!paths.some((x) => /^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpg|png)$/i.test(x)));
@@ -184,10 +186,72 @@ test('lưới nội dung: khoá / ảnh base64 / máy chủ ảnh Google / C:/Us
 test('lưới nội dung: dấu vết audit/ / Street View chỉ qua ở tệp đã ghi trong provenanceAcknowledged (và được đánh dấu)', () => {
   const src = '// GENERATED từ audit/audit_enriched.json (551 pano Street View)\nexport const X = 1;';
   assert.match(checkContent('js/new_table.js', src, rules).errors[0], /provenanceAcknowledged/);
-  const c = checkContent('js/facade_evidence.js', src, rules);
+  const c = checkContent('js/facade_evidence.js', src.replace(' (551 pano Street View)', ''), rules);   // maxHits 1
   assert.deepEqual(c.errors, []);
-  assert.equal(c.provenance, true);
-  assert.equal(checkContent('js/facade_evidence.js', 'export const X = 1;', rules).provenance, false);
+  assert.equal(c.provenance, 1);
+  assert.equal(checkContent('js/facade_evidence.js', 'export const X = 1;', rules).provenance, 0);
+});
+
+// ---------- vòng sửa 2 (phản biện 21/10/2026) ----------
+import { signLikeLiterals, signFindings, signHash, nextSignBaseline, parseSignBaseline, SIGN_BASELINE_PATH } from '../../tools/build_pages.mjs';
+
+test('provenanceAcknowledged theo SỐ LẦN NHẮC (maxHits), không miễn cả tệp: thêm ghi chú Street View mới vào world.js → từ chối', () => {
+  for (const r of MANIFEST.provenanceAcknowledged) assert.ok(Number.isInteger(r.maxHits) && r.maxHits >= 1, `${r.path}: thiếu maxHits`);
+  const max = rules.provenanceAck.get('js/world.js');
+  const at = (n) => Array.from({ length: n }, (_, i) => `// ${i}: đối chiếu Street View`).join('\n');
+  const ok = checkContent('js/world.js', at(max), rules);
+  assert.deepEqual(ok.errors, []);
+  assert.equal(ok.provenance, max);
+  assert.match(checkContent('js/world.js', at(max + 1), rules).errors.join('\n'), /maxHits/);
+  // manifest cũ không ghi maxHits → coi là 0 → mọi lần nhắc bị chặn
+  const r0 = compileRules({ ...MANIFEST, provenanceAcknowledged: [{ path: 'js/world.js' }] });
+  assert.match(checkContent('js/world.js', at(1), r0).errors.join('\n'), /maxHits 0/);
+});
+
+test('chữ giống biển hiệu trong MỌI tệp mã: tên cửa hàng thật MỚI → từ chối; từ chung / đã biết / được duyệt → qua', () => {
+  const src = [
+    "s.add(dlSign('PHỞ QUANG TRUNG', '#b3241c', '#ffd54a', 40));",
+    "s.add(dlSign('PHỞ', '#b3241c', '#ffd54a', 40));",
+    "const SHOWROOMS = ['TOẢN AUTO', 'Ô TÔ'];",
+    "const k = 'DEPTH_TEST', u = 'Xin chào', t = `${name} AUTO`, e = 'HTTP';",
+  ].join('\n');
+  assert.deepEqual(signLikeLiterals(src), ['PHỞ QUANG TRUNG', 'PHỞ', 'TOẢN AUTO', 'Ô TÔ']);
+  const r1 = checkContent('js/new_district.js', src, rules);
+  assert.match(r1.errors.join('\n'), /2 chữ MỚI giống chữ biển hiệu.*'PHỞ QUANG TRUNG' \| 'TOẢN AUTO'/);
+  // đã biết (baseline băm, theo TỪNG tệp) → không lỗi, đếm vào cảnh báo
+  const rb = { ...rules, signBaseline: parseSignBaseline({ files: { 'js/new_district.js': [signHash('PHỞ QUANG TRUNG'), signHash('TOẢN AUTO')] } }) };
+  const r2 = checkContent('js/new_district.js', src, rb);
+  assert.deepEqual(r2.errors, []);
+  assert.equal(r2.signKnown, 2);
+  assert.ok(checkContent('js/other.js', src, rb).errors.length, 'baseline của tệp khác không miễn cho tệp này');
+  // chủ dự án duyệt cụm từ chung / khẩu hiệu
+  const ra = compileRules({ ...MANIFEST, signTextAllowed: ['PHỞ QUANG TRUNG', 'TOẢN  AUTO'] });
+  assert.deepEqual(checkContent('js/new_district.js', src, ra).errors, []);
+  // tệp không phải mã (.json, .css) không quét chữ biển
+  assert.deepEqual(checkContent('manifest.json', '{"name": "HẢI PHÒNG QUÁN"}', rules).errors, []);
+});
+
+test('pages_sign_baseline.json: chỉ BĂM (không chép tên thật), chỉ THU NHỎ, có tên thật đã biết của world.js', () => {
+  const j = JSON.parse(fs.readFileSync(path.join(ROOT, SIGN_BASELINE_PATH), 'utf8'));
+  const all = Object.values(j.files).flat();
+  assert.ok(all.length > 0);
+  for (const h of all) assert.match(h, /^[0-9a-f]{12}$/);
+  assert.ok(new Set(j.files['js/world.js']).has(signHash('TOẢN AUTO')), 'tên thật world.js:1837 phải nằm trong danh sách ĐÃ BIẾT (cảnh báo), không bị coi là sạch');
+  assert.ok(!Object.values(j.files).flat().includes(signHash('PHỞ')), 'từ chung không vào baseline');
+  const old = { files: { 'js/a.js': [signHash('A B'), signHash('C D')] } };
+  assert.deepEqual(nextSignBaseline(old, { 'js/a.js': ['C D', 'E F'], 'js/b.js': ['G H'] }), { 'js/a.js': [signHash('C D')] }, 'không bao giờ thêm');
+  assert.deepEqual(nextSignBaseline(null, { 'js/a.js': ['E F'] }), { 'js/a.js': [signHash('E F')] }, 'khởi tạo');
+  // mã nguồn hiện tại ⊆ baseline (nếu không, build từ chối — test ở planBuild HEAD)
+  const world = fs.readFileSync(path.join(ROOT, 'js/world.js'), 'utf8');
+  const sf = signFindings('js/world.js', world, { ...rules, signBaseline: parseSignBaseline(j) });
+  assert.ok(sf.known.includes('TOẢN AUTO'));
+});
+
+test('ghi công trong game: không nói "ghi công các tác giả" khi chưa có tên tác giả; không nói mọi mô hình từ Commons', () => {
+  const i18n = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
+  assert.ok(!/ghi công các tác giả ảnh|credit to the photo authors/.test(i18n));
+  assert.match(i18n, /phần lớn từ Wikimedia Commons/);
+  assert.match(i18n, /mostly from Wikimedia Commons/);
 });
 
 test('biển hiệu: tên kinh doanh / tên người → từ chung theo loại; địa danh công cộng giữ; js/shopsigns.js chỉ có từ chung', () => {

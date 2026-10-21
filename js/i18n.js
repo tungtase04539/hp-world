@@ -57,7 +57,7 @@ const dict = {
       Trời sẽ tối dần — ngắm hoàng hôn trên sông Cấm nhé!
       <p style="margin-top:10px;font-size:11px;color:#8fb8d8">Dữ liệu bản đồ © OpenStreetMap contributors (ODbL) ·
       footprint nhà: Overture Maps (OSM ODbL, Microsoft ML Buildings ODbL, Google Open Buildings CC BY 4.0) ·
-      mô hình địa danh: Meshy AI dựng từ ảnh Wikimedia Commons (CC BY-SA, ghi công các tác giả ảnh)</p>`,
+      mô hình địa danh: Meshy AI dựng từ ảnh, phần lớn từ Wikimedia Commons (giấy phép theo từng ảnh) — danh sách tác giả và giấy phép từng ảnh đang được bổ sung</p>`,
     time: 'Giờ',
     // ---- MP-2 C1: màn tiêu đề online, trạng thái mạng, chat (js/net/net.js, js/ui/chat.js) ----
     mpNickPh: 'Biệt danh (3–16 ký tự, gõ có dấu được)',
@@ -215,7 +215,7 @@ const dict = {
       flamboyant flowers lie along downtown streets. Time passes — enjoy the sunset over the Cam river!
       <p style="margin-top:10px;font-size:11px;color:#8fb8d8">Map data © OpenStreetMap contributors (ODbL) ·
       building footprints: Overture Maps (OSM ODbL, Microsoft ML Buildings ODbL, Google Open Buildings CC BY 4.0) ·
-      landmark models: Meshy AI from Wikimedia Commons photos (CC BY-SA, credit to the photo authors)</p>`,
+      landmark models: Meshy AI from photos, mostly from Wikimedia Commons (licence per photo) — the list of photo authors and licences is being compiled</p>`,
     time: 'Time',
     // ---- MP-2 C1 ----
     mpNickPh: 'Nickname (3–16 characters)',

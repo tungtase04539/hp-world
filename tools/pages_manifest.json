@@ -34,16 +34,18 @@
     { "glob": "**/*.{jpg,jpeg,png,webp,gif,bmp,tif,tiff,heic,avif}", "why": "ảnh raster: game không dùng ảnh rời — chặn mọi đường lọt ảnh Google", "exceptExactIncludes": true }
   ],
   "provenanceAcknowledged": [
-    { "path": "js/facade_evidence.js", "why": "bảng quan sát mặt tiền SINH từ audit/audit_enriched.json (đọc 551 pano Street View)" },
-    { "path": "js/props_evidence.js", "why": "đếm vật thể đường phố SINH từ audit/audit_enriched.json" },
-    { "path": "js/treemap.js", "why": "cây SINH từ phân loại pano" },
-    { "path": "js/sidewalks.js", "why": "loại vỉa hè SINH từ phân loại 551 pano Street View" },
-    { "path": "js/world.js", "why": "mã game: chú thích + bảng màu/tầng/biển đối chiếu ảnh pano (audit/audit_done.json)" },
-    { "path": "js/citygen.js", "why": "chú thích nhắc Street View" },
-    { "path": "js/roadnet.js", "why": "chú thích nhắc Street View" },
-    { "path": "js/daynight.js", "why": "chú thích nhắc Google Earth (đối chiếu màu trời)" }
+    { "path": "js/facade_evidence.js", "maxHits": 1, "why": "bảng quan sát mặt tiền SINH từ audit/audit_enriched.json (đọc 551 pano Street View)" },
+    { "path": "js/props_evidence.js", "maxHits": 1, "why": "đếm vật thể đường phố SINH từ audit/audit_enriched.json" },
+    { "path": "js/treemap.js", "maxHits": 1, "why": "cây SINH từ phân loại pano" },
+    { "path": "js/sidewalks.js", "maxHits": 1, "why": "loại vỉa hè SINH từ phân loại 551 pano Street View" },
+    { "path": "js/world.js", "maxHits": 11, "why": "mã game: chú thích + bảng màu/tầng/biển đối chiếu ảnh pano (audit/audit_done.json)" },
+    { "path": "js/citygen.js", "maxHits": 1, "why": "chú thích nhắc Street View" },
+    { "path": "js/roadnet.js", "maxHits": 1, "why": "chú thích nhắc Street View" },
+    { "path": "js/daynight.js", "maxHits": 1, "why": "chú thích nhắc Google Earth (đối chiếu màu trời)" }
   ],
-  "_provenanceDoc": "CHỜ CHỦ DỰ ÁN QUYẾT (phản biện 21/10/2026): các tệp trên vẫn PHÁT HÀNH dữ liệu/ghi chú dẫn xuất từ ảnh Google Street View/Earth nội bộ (không có ảnh, nhưng điều khoản Google hạn chế cả nội dung dẫn xuất). build_pages in cảnh báo mỗi lần dựng; tệp KHÁC mang dấu vết audit/ / Street View / Google Earth → TỪ CHỐI dựng. Không thêm tệp vào đây khi chưa được chủ dự án duyệt. KNOWLEDGE §9.",
+  "_provenanceDoc": "CHỜ CHỦ DỰ ÁN QUYẾT (phản biện 21/10/2026): maxHits = số lần nhắc audit/ / Street View / Google Earth ĐÃ DUYỆT trong tệp (đếm 21/10/2026); nhiều hơn → TỪ CHỐI dựng (thêm chú thích/bảng mới từ ảnh Google vào tệp đã duyệt KHÔNG lọt theo tệp); ít hơn → hạ maxHits cho khớp. Lưới này chỉ thấy dữ liệu CÓ ghi nguồn — bảng số dẫn xuất không ghi nguồn thì không máy nào nhận ra được. các tệp trên vẫn PHÁT HÀNH dữ liệu/ghi chú dẫn xuất từ ảnh Google Street View/Earth nội bộ (không có ảnh, nhưng điều khoản Google hạn chế cả nội dung dẫn xuất). build_pages in cảnh báo mỗi lần dựng; tệp KHÁC mang dấu vết audit/ / Street View / Google Earth → TỪ CHỐI dựng. Không thêm tệp vào đây khi chưa được chủ dự án duyệt. KNOWLEDGE §9.",
+  "signTextAllowed": [],
+  "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật.",
   "limits": {
     "maxFileBytes": 26214400,
     "maxFiles": 20000

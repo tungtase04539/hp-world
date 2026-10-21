@@ -703,8 +703,19 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     biển `js/shopsigns.js` ngoài từ chung (`tools/pano_loop/sign_generic.mjs` `isAllowedSignText`), và chữ `audit/` / Street View /
     Google Earth ở tệp KHÔNG có trong manifest `provenanceAcknowledged` → TỪ CHỐI. Tệp trong `provenanceAcknowledged` (8 tệp:
     facade_evidence, props_evidence, treemap, sidewalks, world, citygen, roadnet, daynight) = dữ liệu/ghi chú DẪN XUẤT từ pano Street
-    View vẫn phát hành, CHỜ CHỦ DỰ ÁN QUYẾT — mỗi lần dựng in CẢNH BÁO (+ `provenance` trong `dist.build.json`). Không thêm tệp
-    vào danh sách khi chưa được chủ dự án duyệt.
+    View vẫn phát hành, CHỜ CHỦ DỰ ÁN QUYẾT — mỗi lần dựng in CẢNH BÁO (+ `provenance`, `provenanceHits` trong `dist.build.json`).
+    Không thêm tệp vào danh sách khi chưa được chủ dự án duyệt. Duyệt theo **SỐ LẦN NHẮC** chứ không miễn cả tệp: mỗi dòng có
+    `maxHits` (đếm 21/10: world.js 11, 7 tệp kia 1); nhiều hơn → TỪ CHỐI (chú thích/bảng MỚI từ ảnh Google thêm vào world.js… không
+    lọt theo tệp); thiếu `maxHits` = 0. Giới hạn: bảng số dẫn xuất KHÔNG ghi nguồn thì không lưới nào nhận ra.
+    **Chữ giống biển hiệu ở MỌI tệp .js/.html** (`signLikeLiterals`: chuỗi ≥ 3 chữ cái, không chữ thường, có chữ ngoài ASCII hoặc
+    khoảng trắng, không phải template `${}`; quét theo dòng, gồm cả chú thích vì chú thích cũng phát hành) phải là từ chung/địa danh
+    (`isAllowedSignText`), cụm chủ dự án duyệt (manifest `signTextAllowed`), hoặc có BĂM trong `tools/pages_sign_baseline.json`
+    (sha1 12 hex THEO TỪNG TỆP — danh sách ĐÃ BIẾT chờ gỡ, không chép lại tên thật); chuỗi MỚI khác → TỪ CHỐI. Baseline chỉ THU NHỎ:
+    `node tools/build_pages.mjs --sign-baseline` (giao với mã ở HEAD; chưa có tệp mới khởi tạo). Khởi tạo 21/10: 840 băm / 18 tệp,
+    world.js 683 — gồm ~200+ tên cửa hàng/người THẬT đọc từ pano vẽ bằng `dlSign`/`w5Sign`/`hbSign`/`lnBoard` và bảng
+    `SHOWROOMS`/`ROW` (vd. world.js:1837, 7191, 15053–15055): world.js đang bị việc khác sửa nên CHƯA gỡ — mỗi lần dựng in CẢNH
+    BÁO "N chữ giống biển hiệu CHƯA phải từ chung" (`signKnown` trong `dist.build.json`). Bản Pages và mirror github.io VẪN có các
+    tên này cho tới khi gỡ (VAN_HANH 17 "Chưa sạch hẳn"); gỡ xong chạy `--sign-baseline` để thu nhỏ.
     Bản 21/10: 114 tệp, 114,7 MB (97 mã 7,2 MB + 14 GLB 107,5 MB), lớn nhất `assets/nhatho.glb` 19,1 MB.
   - `node tools/deploy_pages.mjs [--project haiphong3d] [--dry-run]`: `wrangler whoami` (chưa đăng nhập → in bước cho chủ dự án,
     thoát 2, KHÔNG tự login) → build → tạo dự án nếu chưa có → `wrangler pages deploy <dist> --project-name … --branch main` →
@@ -748,6 +759,15 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-21 (Cloudflare Pages — vòng sửa 2 sau phản biện):** (1) phát hiện `js/world.js` vẫn PHÁT HÀNH ~200+ tên cửa hàng/người
+  thật đọc từ pano (dlSign/w5Sign/hbSign/lnBoard, SHOWROOMS, ROW; 236/974 tên gốc còn trong dist) — world.js đang bị việc khác sửa nên
+  chưa gỡ; sửa tài liệu VAN_HANH 17 (bỏ câu "không tên cửa hàng thật", thêm vào "Chưa sạch hẳn"); (2) `build_pages` quét chữ giống
+  biển hiệu ở MỌI tệp .js/.html: chuỗi mới không phải từ chung → TỪ CHỐI, chuỗi đã biết nằm trong `tools/pages_sign_baseline.json`
+  (băm, chỉ thu nhỏ, `--sign-baseline`) → CẢNH BÁO kèm số đếm; (3) `provenanceAcknowledged` có `maxHits` theo tệp (vượt → từ chối)
+  thay vì miễn cả tệp; (4) màn chờ: ghi công mô hình địa danh "phần lớn từ Wikimedia Commons (giấy phép theo từng ảnh) — danh sách
+  tác giả đang được bổ sung" (trước ghi "CC BY-SA, ghi công các tác giả" khi chưa có tên tác giả nào, và bao cả chân dung pikvip
+  trong nhahat.glb). tests/pages thêm 4 bài. Xem §9.
 
 - **2026-10-21 (Cloudflare Pages — vòng sửa 1 sau phản biện):** (1) biển hiệu: `js/shopsigns.js` sinh lại với CHỮ CHUNG theo loại
   (`tools/pano_loop/sign_generic.mjs`; 974 tên đọc từ biển thật → 95 từ chung, toạ độ giữ nguyên); (2) `build_pages` thêm lưới NỘI

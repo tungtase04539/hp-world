@@ -619,18 +619,26 @@ Vì lý do này, trong buổi thử **chỉ ngắt khi thật cần**, và đừ
 sang **riêng tư**. Khi kho riêng tư thì trang chơi `https://tungtase04539.github.io/hp-world/` (GitHub Pages miễn phí) **và**
 chỗ tải mô hình 3D mới (raw.githubusercontent, jsDelivr) **ngừng chạy**. Thay bằng **Cloudflare Pages** (miễn phí): game và
 mô hình 3D nằm chung một chỗ, **`https://haiphong3d.pages.dev/`**. Bản đưa lên chỉ gồm đúng các tệp game cần khi chạy — không
-có ảnh `audit/`, mã máy chủ, tài liệu, khoá bí mật, không có các mô hình đã gỡ vì bản quyền, và chữ biển hiệu chỉ là từ chung
-theo loại (không tên cửa hàng thật). Công cụ dựng tự từ chối nếu thấy khoá, ảnh nhúng, địa chỉ ảnh Google hay tên biển thật.
+có ảnh `audit/`, mã máy chủ, tài liệu, khoá bí mật, không có các mô hình đã gỡ vì bản quyền. Bảng biển hiệu tự sinh
+(`js/shopsigns.js`) chỉ còn từ chung theo loại, **nhưng biển vẽ tay trong `js/world.js` vẫn còn tên cửa hàng thật** (xem "Chưa
+sạch hẳn" ngay dưới). Công cụ dựng tự từ chối nếu thấy khoá, ảnh nhúng, địa chỉ ảnh Google, hoặc chữ biển hiệu **mới** không phải
+từ chung; tên thật cũ trong `world.js` thì nó chỉ **cảnh báo** (đếm số) cho tới khi được gỡ.
 
 > **Chưa sạch hẳn — anh cần quyết** (phản biện 21/10/2026):
+> - **Tên cửa hàng / tên người THẬT trên biển vẫn còn** trong `js/world.js` (khoảng 200+ tên đọc từ ảnh pano, vd. biển xe ô tô,
+>   kính mắt, nhà thuốc, quán trà sữa, salon tóc, có cả số nhà) — trái quy tắc 21/10 "biển chỉ từ chung". Có ở **cả** bản
+>   `haiphong3d.pages.dev` lẫn trang `github.io` cũ. Tệp `world.js` đang được việc khác sửa nên chưa gỡ được ngay; gỡ xong
+>   lập trình viên chạy `node tools/build_pages.mjs --sign-baseline`. Trong lúc chờ: công cụ dựng in **CẢNH BÁO** số tên còn lại
+>   mỗi lần dựng và **từ chối** mọi tên mới. Anh quyết: chờ gỡ xong rồi mới đưa lên, hay đưa lên trước.
 > - Bản đưa lên **vẫn có dữ liệu dẫn xuất từ ảnh Street View** (không có ảnh, nhưng có bảng số liệu đọc từ 551 ảnh pano: mặt
 >   tiền, số tầng, màu tường, cây, vỉa hè, vật thể đường phố, vị trí biển). Điều khoản Google hạn chế cả nội dung dẫn xuất từ
 >   ảnh của họ. Danh sách tệp: `tools/pages_manifest.json` mục `provenanceAcknowledged`; mỗi lần dựng in **CẢNH BÁO**. Muốn bỏ
 >   hẳn thì phải dựng lại các bảng đó từ nguồn khác (OSM, ảnh anh tự chụp) — việc lớn, cần anh duyệt.
 > - Mô hình **Nhà hát lớn** (`nhahat.glb`) có chân dung lấy từ pikvip.com, **không rõ giấy phép** (rủi ro trung bình). Bản
 >   trước trên nhánh assets (commit `7eeb5fc`) dùng ảnh 1946 chính thức trên Wikimedia Commons; đổi về bản đó cần anh đồng ý.
-> - Các mô hình dựng từ ảnh Wikimedia Commons (CC BY-SA) mới ghi công chung trên màn chờ; ghi đúng tên tác giả từng ảnh cần
->   tra lại trang Commons của từng ảnh gốc (chưa lưu trong tài liệu).
+> - Màn chờ ghi: mô hình địa danh "dựng từ ảnh, phần lớn từ Wikimedia Commons (giấy phép theo từng ảnh) — danh sách tác giả và
+>   giấy phép từng ảnh đang được bổ sung". Ghi đúng tên tác giả + giấy phép từng ảnh (điều kiện của CC BY-SA) cần tra lại trang
+>   Commons của từng ảnh gốc (chưa lưu trong tài liệu).
 > - jsDelivr **giữ bản sao** các mô hình game đã tải trước đây (kể cả mô hình đã gỡ vì bản quyền), kể cả sau khi kho riêng tư —
 >   xem bước 6b.
 
