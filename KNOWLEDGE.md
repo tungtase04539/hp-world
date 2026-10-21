@@ -1032,6 +1032,14 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở lại → máy chủ Docker lên sau ~10 s.
   Công cụ cho chủ dự án: `server/ops/sua-docker.cmd` (VAN_HANH §15). Đừng đổi cài đặt Docker để "sửa" — không có tác dụng.
 
+### Đợt 1 (từ 22/10/2026; D1-26 gom)
+- **D1-1 hợp đồng dùng chung:** thêm khoá vào enum giao thức làm hỏng mọi test `deepEqual` cả object (`server/test/shared_safety.test.js`
+  so nguyên `CHAT_MODE_REASON`) — cập nhật kỳ vọng cho khoá MỚI, không đổi giá trị cũ. Bộ dò mã trao tay (`textfilter.js`
+  `handoverCodeHit`): đếm chữ số/chữ cái trên ký tự GỐC (trước I/L→1, O→0); Opus chốt miễn dạng 4+4 "một nửa toàn chữ + một nửa toàn số"
+  ("2026 khai", "Minh2005") — bộ sinh mã D1-9 phải loại đúng dạng đó. Còn chặn nhầm có chủ ý: "lv99 boss", biệt danh "HaiPhong99"
+  (10 ký tự Crockford liền, ≥ 2 số + ≥ 2 chữ). Trong `checkNickname` bộ dò chạy SAU reserved/brand/contact (giữ lý do cũ của
+  "TheAdmin99") và các lượt kiểm chuỗi ghép ("Lan Anh 99" → "LanAnh99") bỏ qua lý do `code`.
+
 ## 9. Deploy
 
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm

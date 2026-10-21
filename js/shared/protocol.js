@@ -45,7 +45,12 @@ export const SNAP_FLAG = Object.freeze({
 });
 
 // ---- chat channels --------------------------------------------------------------------------------------------------
-export const CHANNEL = Object.freeze({ SAY: 0, SYSTEM: 1, PARTY: 2 });   // PARTY reserved (GĐ4)
+export const CHANNEL = Object.freeze({
+  SAY: 0, SYSTEM: 1, PARTY: 2,   // PARTY reserved (GĐ4)
+  DM: 3,        // Đợt 1: private message to the friend picked with ACTION DM_OPEN; S2C from = the fno the RECIPIENT uses
+  BENCH: 4,     // Đợt 1: everyone sitting on the same bench; S2C from = netId (the sender sees their own line, like SAY)
+  DM_SELF: 5,   // Đợt 1: S2C only — my own copy of a private message; from = the fno I use for the recipient
+});
 
 // ---- SYSTEM codes (S2C SYSTEM {code u8, arg u32}) -------------------------------------------------------------------
 export const SYS = Object.freeze({
@@ -80,6 +85,14 @@ export const CORRECT_REASON = Object.freeze({
 export const ACTION = Object.freeze({
   INTERACT: 1, BUY: 2, EAT: 3, DRINK: 4, MOUNT: 5, DISMOUNT: 6, JOB_ACCEPT: 7, JOB_PICKUP: 8, JOB_DELIVER: 9,
   EMOTE: 10, TALK: 11, CLAIM_PICKUP: 12, GIVE: 13, INVITE: 14, BLOCK_PLAYER: 15, UNBLOCK_PLAYER: 16, CALL_MOTO: 17,
+  CAPS: 18,        // arg = CAPS bitmask (SOCIAL1); sent after READY and after every RESUMED — see §0.5
+  TEA_INVITE: 19,  // target = netId of the person invited for iced tea
+  TEA_ANSWER: 20,  // target = inviteId, arg = 1 accept / 0 later
+  DM_OPEN: 21,     // target = fno (my friend number); later C2S CHAT on CHANNEL.DM goes to that friend
+  SIT: 22,         // target = bench index + 1 (js/shared/benches.js), arg = seat index
+  STAND: 23,
+  OUTFIT: 24,      // arg = outfit id (0 = everyday clothes)
+  PROP: 25,        // arg = held prop id (0 = empty hands)
 });
 
 // ---- EVENT types (S2C EVENT {type u16, args i32[≤ 8]}) — codes + params, the client localises with i18n.t() --------
@@ -93,6 +106,12 @@ export const EVENT = Object.freeze({
   SANCTION: 7,          // args: [kind, seconds]
   PLAYTIME: 8,          // args: [PLAYTIME_KIND, usedMinToday, limitMin (0 = no limit), minutesUntilReset]
   CHAT_MODE: 9,         // args: [CHAT_MODE, CHAT_MODE_REASON, waitMin (0 = not applicable)]
+  EMOTE: 10,            // args: [netId, emoteId] (emoteId 0 = stop a looping emote)
+  LOOK: 11,             // args: [netId, lo, hi] — 8 appearance bytes: lo = b0|b1<<8|b2<<16|b3<<24, hi = b4|b5<<8|b6<<16|b7<<24
+  TEA: 12,              // args: [TEA_KIND, netId of the other person, inviteId]
+  FRIEND: 13,           // args: [FRIEND_KIND, fno, arg] — ADDED arg = 0 tea / 1 code; ONLINE/AREA arg = SPAWNS index + 1 (0 = hidden)
+  BENCH: 14,            // args: [BENCH_KIND, benchIdx + 1, seat, freeHere 0|1, netId (JOINED/LEFT_OTHER) or 0]
+  TRUST: 15,            // args: [level, nextLevel (−1 = none), waitS, needPlayS, needAgeS, reason, capsBits]
 });
 
 // EVENT PLAYTIME args[0]
@@ -101,10 +120,28 @@ export const PLAYTIME_KIND = Object.freeze({ REMINDER: 1, WARN: 2, OVER: 3 });
 export const CHAT_MODE = Object.freeze({ PRESET: 0, FREE: 1 });
 export const CHAT_MODE_REASON = Object.freeze({
   NONE: 0, AGE: 1, NEW_ACCOUNT: 2, PLAY_TIME: 3, SANCTION: 4, SWITCH_OFF: 5, UNKNOWN_AGE: 6,
+  BACKLOG: 7,     // Đợt 1: the moderation backlog doubles the threshold for accounts that never reached the level
+  REPORTS: 8,     // Đợt 1: a confirmed report keeps level 2 away for 30 days
+  OWNER_CAP: 9,   // Đợt 1: the owner's trust_cap holds the account below level 2
 });
 
+// ---- Đợt 1 (DOT1_SPEC §2.1) — capability handshake and social kinds ---------------------------------------------------
+export const CAPS = Object.freeze({ SOCIAL1: 1 });
+export const TEA_KIND = Object.freeze({ INVITE: 1, ACCEPTED: 2, DECLINED: 3, EXPIRED: 4 });
+export const FRIEND_KIND = Object.freeze({ ADDED: 1, REMOVED: 2, ONLINE: 3, OFFLINE: 4, AREA: 5 });
+export const BENCH_KIND = Object.freeze({ SEATED: 1, LEFT: 2, JOINED: 3, LEFT_OTHER: 4 });
+export const TRUST_LEVEL = Object.freeze({ NEW: 0, KNOWN: 1, LOCAL: 2 });
+// One bit per grant computed by trustFor(); the EVENT TRUST capsBits field is the OR of the bits that are on.
+export const TRUST_CAP_BIT = Object.freeze({ FREE_SAY: 1, FREE_BENCH: 2, READ_FREE: 4, TEA_INVITE: 8, DM: 16, FREE_DM: 32,
+  EXACT_SHARE: 64, FRIEND_CODE: 128 });
+
 // EVENT ACTION_RESULT args[1] (integration 15/10/2026: moved here from server/src/game/gateway.js)
-export const ACTION_RESULT = Object.freeze({ OK: 0, UNSUPPORTED: 1, BUSY: 2, INVALID: 3, DENIED: 4 });
+export const ACTION_RESULT = Object.freeze({
+  OK: 0, UNSUPPORTED: 1, BUSY: 2, INVALID: 3, DENIED: 4,
+  RATE: 5,      // Đợt 1: too many requests of this kind (tea invite, outfit change …)
+  TOO_FAR: 6,   // Đợt 1: the target/bench is out of reach
+  ALREADY: 7,   // Đợt 1: already seated / already friends
+});
 // EVENT SANCTION args[0] (args[1] = seconds left; 0xFFFFFFFF = permanent). A shadow mute is never sent to the player.
 export const SANCTION_KIND = Object.freeze({ MUTE: 1, BAN: 2, KICK: 3, WARN: 4 });
 
@@ -112,6 +149,10 @@ export const CHAT_CODE = Object.freeze({
   OK: 0, RATE: 1, DUPLICATE: 2, TOO_LONG: 3, EMPTY: 4, BLOCKED: 5, MUTED: 6, SLOW_MODE: 7, CHANNEL: 8,
   PRESET_ONLY: 9,       // free text sent while the account may only use preset phrases
   PERSONAL_INFO: 10,    // personal details: phone number, link, social handle, home address, school name
+  NOT_FRIEND: 11,       // Đợt 1: CHANNEL.DM used without a friendship picked through DM_OPEN
+  DM_DENIED: 12,        // Đợt 1: the DM gate refused this pair / this content
+  OFFLINE: 13,          // Đợt 1: the friend is not online (or hides their online state)
+  NOT_SEATED: 14,       // Đợt 1: CHANNEL.BENCH used without sitting on a bench
 });
 export const REPORT_CODE = Object.freeze({ OK: 0, RATE: 1, UNKNOWN_TARGET: 2, SELF: 3, DUPLICATE: 4 });
 export const REPORT_REASON = Object.freeze({ CHAT_ABUSE: 1, HARASSMENT: 2, CHEATING: 3, SPAM: 4, BAD_NAME: 5, OTHER: 6 });
@@ -162,4 +203,12 @@ export const API_ERR = Object.freeze({
   AGE_BLOCKED: 'age_blocked',
   AGE_CHANGE_DENIED: 'age_change_denied',
   PLAYTIME_OVER: 'playtime_over',
+  FRIEND_CODE_INVALID: 'friend_code_invalid',
+  FRIEND_LIMIT: 'friend_limit',
+  FRIEND_EXISTS: 'friend_exists',
+  FRIEND_DENIED: 'friend_denied',
+  MEET_NOT_FOUND: 'meet_not_found',
+  NOT_IN_WORLD: 'not_in_world',
+  BAD_PLACE: 'bad_place',
+  FRIEND_CONFIRM: 'friend_confirm',
 });
