@@ -124,7 +124,21 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   assert.ok(w.size < fs.statSync(path.join(ROOT, 'js/world.js')).size * 0.9 && !w.content.includes('// '), 'world.js đã gỡ chú thích');
   const paths = p.plan.map((e) => e.path);
   for (const x of paths) assert.equal(denyReason(x, rules), null, x);
-  assert.ok(!paths.some((x) => /^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpg|png)$/i.test(x)));
+  assert.ok(!paths.some((x) => /^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x)));
+  // PNG duy nhất được phát hành: biểu tượng PWA của Đợt 0 (D0-11) — ghi ĐÍCH DANH trong manifest, nằm ở assets/icons/, và
+  // TỪNG BYTE trùng bản tools/gen_icons.mjs vẽ lại ngay bây giờ (hình tự dựng bằng đa giác, không phải ảnh chụp/ảnh Google).
+  const pngs = paths.filter((x) => /\.png$/i.test(x));
+  if (pngs.length) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-icons-'));
+    try {
+      execFileSync(process.execPath, [path.join(ROOT, 'tools/gen_icons.mjs'), tmp]);
+      for (const x of pngs) {
+        assert.ok(/^assets\/icons\/[^/]+\.png$/.test(x) && rules.exact.has(x.toLowerCase()), `PNG ngoài danh sách biểu tượng đích danh: ${x}`);
+        const shipped = execFileSync('git', ['-C', ROOT, 'show', `HEAD:${x}`], { maxBuffer: 1 << 26 });
+        assert.ok(shipped.equals(fs.readFileSync(path.join(tmp, path.basename(x)))), `${x} không phải bản tools/gen_icons.mjs sinh ra`);
+      }
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  }
   const ip = parseIpRemoved(assetsJs);
   assert.ok(ip && ip.size > 0);
   const glbs = paths.filter((x) => x.endsWith('.glb'));

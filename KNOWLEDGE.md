@@ -1128,6 +1128,31 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (GỘP Đợt 0 → dot3 mới, nhánh `dot0merge`; Opus integrator):** `dot0` (3c84f0e, cắt từ dot3 cũ 0603ebb) gộp
+  `--no-ff` lên dot3 1b821a8 (đợt hình ảnh 6, Cloudflare Workers, BV Việt Tiệp, dải vườn hoa, cảnh báo GPU phần mềm, WP7-E).
+  Chỉ 5 tệp hai bên cùng sửa; xung đột thật DUY NHẤT `docs/multiplayer/VAN_HANH.md`: hai bên cùng thêm "§17" → giữ §17 Cloudflare
+  của dot3 (đã triển khai, nhiều chỗ trỏ tới), mục An toàn trẻ em của Đợt 0 thành **§18 (18.1…18.9)**; sửa mọi tham chiếu của
+  Đợt 0 (đầu sổ, chat, hạn giữ dữ liệu, 18.4/18.7 nội bộ, `SERVER.md` "VAN_HANH §18.7", KNOWLEDGE §8c/§10 dòng Đợt 0). Tự gộp
+  sạch: `css/style.css` (token/phông/safe-area Đợt 0 + `.gpu-warn` dot3), `js/i18n.js` (khoá cả hai: `gpuSoftWarn` + 27+ khoá
+  tuổi/giờ chơi/câu soạn sẵn/xoá tài khoản), `docs/ai/SO_TAY_CHUNG.md`; KNOWLEDGE: 2 dòng §10 Đợt 0 (22/10) chuyển lên đúng thứ
+  tự ngày. **Cổng Cloudflare** (`tools/build_pages.mjs`) bắt 3 tham chiếu thiếu (`privacy.html`, `assets/icons/icon-32.png`,
+  `apple-touch-icon.png`) → `tools/pages_manifest.json` include thêm `privacy.html`, `assets/fonts/*.woff2` + `OFL.txt` (OFL
+  buộc kèm phông), `assets/icons/icon.svg` và 5 PNG ghi ĐÍCH DANH (cổng ảnh raster `exceptExactIncludes` giữ nguyên, không
+  glob PNG). `tests/pages` từng khẳng định "không PNG nào" → thay bằng điều kiện CHẶT HƠN theo đối tượng: không jpg/webp/gif/…;
+  PNG chỉ được là `assets/icons/*.png` ghi đích danh trong manifest VÀ trùng TỪNG BYTE bản `tools/gen_icons.mjs` vẽ lại lúc test
+  (bộ sinh tất định). Cổng chữ biển (sign-literal) KHÔNG vấp chuỗi Việt nào của Đợt 0 → signTextAllowed không đổi. BẪY cache:
+  `_headers` đặt `/assets/*` bất biến 1 năm ⇒ phông/biểu tượng Đợt 0 cũng vậy — đổi hình/phông thì ĐỔI TÊN TỆP. BẪY QA: hai
+  Chrome (tour dgpu + mobile igpu) cùng nạp từ `python -m http.server` → backlog 5 tràn → ERR_CONNECTION_REFUSED/TIMEOUT
+  `__hp` (bootguard báo "không nạp được main.js") — dùng ThreadingHTTPServer `request_queue_size=256`. Kiểm: server `npm test`
+  343/345 + 1 bỏ qua (chỉ SO-9 sua-docker.ps1 đã biết), chấp nhận ẩn Đợt 0 52/52 (DOT0_WT = merge_wt), `tests/ai` 74/74,
+  `tests/pages` 24/24, `tests/net`+`tests/ds` 212/212, `node --check` mọi js/, waterbfs, check_assets (8b8e42c khớp), check_herokit
+  685/685; dưới gpulock: diag full RTX 4060 + lite 890M 0 lỗi JS, mobile 0 lỗi, tour 27 ảnh 0 lỗi, mp2_nonet ok (0 ws, 0 hỏng);
+  ảnh màn tiêu đề/hộp tuổi/bảng câu soạn sẵn 1280×720 + 390×844 (GPU) và màn tiêu đề SwiftShader (hiện cảnh báo CPU cạnh
+  giao diện Đợt 0); `node tools/build_pages.mjs` dựng sạch. CHƯA push/deploy (trưởng nhóm deploy). GHI CHÚ bố cục: màn tiêu đề
+  Đợt 0 cao hơn (liên kết chính sách, nút xoá tài khoản) nhưng nay CUỘN ĐƯỢC (`overflow-y: auto`; dot3 cũ `visible` → nội dung
+  thừa bị cắt hẳn). Cảnh báo CPU nằm cuối màn: chơi một mình 1280×720 đỉnh cảnh báo ở y≈633 (thấy dòng ⚠ đầu, phần sau phải
+  cuộn; dot3 trước gộp 603–716 vừa khít); có bảng nhiều người (`?server=`) thì nằm dưới mép (y≈727) — cân nhắc đưa cảnh báo
+  lên gần nút bắt đầu nếu muốn chắc người chơi thấy.
 - **2026-10-21 (WP7-E — bộ đo ghép cặp A/B cho đợt 7, F4 DeepSeek):** thêm `tools/ai/ds_pano_ab.mjs`, `tools/ai/pano_ab_prompt.md`
   (v3-ab), `tools/qa/make_triptych.py`, `tools/qa/ab_select.mjs`, `tools/qa/fb_probe.py`, `tests/ai/ds_pano_ab.test.mjs`,
   `docs/wave7/WP7-E.md` (§8b mục "Giám khảo GHÉP CẶP"). Cách làm F4: Opus viết spec + 21 kiểm thử chấp nhận MÙ (ngoài repo), 2 ứng
