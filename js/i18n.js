@@ -164,6 +164,12 @@ const dict = {
     chatSupport: '💛 Nếu bạn đang buồn hay gặp chuyện khó khăn, bạn không phải một mình. Hãy nói với người lớn bạn tin tưởng, hoặc gọi Tổng đài quốc gia bảo vệ trẻ em 111 (miễn phí, 24/7).',
     chatOffline: 'Chưa kết nối máy chủ — tin chưa gửi được.',
     vehicleBusy: '🛵 Xe này đang có người dùng.',
+    // ---- Đợt 0 D0-12: chính sách dữ liệu + hộp chặn vòng lặp tải lại (js/bootguard.js) ----
+    privacyLink: 'Chính sách dữ liệu',
+    reloadLoopTitle: 'Tải lại nhiều lần',
+    reloadLoopBody: 'Trang bị tải lại nhiều lần, có thể máy đang thiếu bộ nhớ. Hãy đóng bớt tab và ứng dụng khác rồi thử lại.',
+    reloadLoopRetry: 'Thử lại',
+    reloadLoopLite: 'Dùng chất lượng Nhẹ',
   },
   en: {
     title: 'Hai Phong 3D',
@@ -321,6 +327,12 @@ const dict = {
     chatSupport: '💛 If you feel sad or are going through something hard, you are not alone. Talk to an adult you trust, or call Vietnam\'s national child protection hotline 111 (free, 24/7).',
     chatOffline: 'Not connected — message not sent.',
     vehicleBusy: '🛵 Someone is using this vehicle.',
+    // ---- D0-12: data policy + reload-loop dialog (js/bootguard.js) ----
+    privacyLink: 'Privacy & data',
+    reloadLoopTitle: 'Reloading again and again',
+    reloadLoopBody: 'This page has been reloaded several times — your device may be low on memory. Close some tabs and other apps, then try again.',
+    reloadLoopRetry: 'Try again',
+    reloadLoopLite: 'Use Lite quality',
   },
 };
 

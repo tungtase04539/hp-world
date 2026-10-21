@@ -51,6 +51,10 @@
       <button class="qualityPick" data-q="lite" data-i18n="qLite">Nhẹ</button>
     </div>
     <div id="gpuName" class="gpu-name"></div>
+    <p id="privacyRow" style="margin:14px 0 0">
+      <a id="privacyLink" href="privacy.html" data-i18n="privacyLink"
+         style="color:#bfe3ff;font-size:13px;text-decoration:underline">Chính sách dữ liệu</a>
+    </p>
   </div>
 </div>
 
@@ -123,6 +127,7 @@
 </div>
 
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/jsm/" } }</script>
-<script type="module" src="js/main.js"></script>
+<!-- D0-12: cổng chặn vòng lặp tải lại (iOS) — tự import ./main.js khi máy không ở vòng lặp. Importmap phải đứng trước. -->
+<script type="module" src="js/bootguard.js"></script>
 </body>
 </html>

@@ -565,6 +565,13 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   (không limbo, không RESUME được, vị trí đã lưu); `/v1/join` trả 403 `playtime_over {retryAfterS, resetAt}` tới 0 giờ VN; qua 0 giờ VN bộ đếm
   về 0, cờ WARN/REMINDER reset và `sessions.flush()` chạy một lần. `PLAYTIME_ENFORCE=false` vẫn đếm + nhắc nhưng không WARN/OVER/đá/chặn.
   **Hạn chế đã biết:** tuổi tự khai, tạo tài khoản thứ hai (cần mã mời mới) là lách được — thiện chí, chưa phải tuân thủ.
+- **D0-12 (vòng lặp tải lại iOS + chính sách dữ liệu, 21/10/2026):** `js/reloadloop.js` (thuần) giữ các mốc khởi động trong
+  `(now − 180 s, now]` (`RELOAD_LOOP.MAX=3`, `STABLE_MS=120 s`, khoá `hp3d.boots`), không sửa mảng vào; `js/bootguard.js` thay
+  `js/main.js` trong `index.html` — đọc/ghi `sessionStorage` (try/catch), đủ 3 lần trong 3 phút thì KHÔNG nạp main.js mà hiện hộp
+  "Trang bị tải lại nhiều lần…" với nút Thử lại (xoá khoá) / Dùng chất lượng Nhẹ (`localStorage hp3d.quality='lite'` + `history.replaceState`
+  khi URL có `?quality=`, vì URL thắng localStorage trong `js/device.js`); hẹn xoá khoá sau `STABLE_MS` tính từ lúc BẮT ĐẦU import
+  (main.js có top-level await 17–35 s). `privacy.html` tự chứa (CSS nội tuyến, không dịch vụ ngoài), nêu đúng dữ liệu máy chủ lưu/không lưu,
+  thời hạn §0.1 và nút "Yêu cầu xoá tài khoản" (nối ở D0-15); link ở màn tiêu đề qua `data-i18n="privacyLink"`. Test `tests/net/reloadloop.test.mjs` (11 test).
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.

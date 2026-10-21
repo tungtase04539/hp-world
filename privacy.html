@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c62828">
+<title>Chính sách dữ liệu — Hải Phòng 3D</title>
+<meta name="description" content="Hải Phòng 3D lưu những gì, để làm gì, giữ bao lâu và cách yêu cầu xoá tài khoản.">
+<!-- Trang tự chứa: CSS nội tuyến, phông chữ tự lưu trong assets/fonts/ (cùng trang), không ảnh/script/dịch vụ bên ngoài. -->
+<style>
+  @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2") format("woff2"); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+  @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("assets/fonts/be-vietnam-pro-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2") format("woff2"); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+  @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("assets/fonts/be-vietnam-pro-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #f5f7fa;
+    color: #1d2a36;
+    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  a { color: #a3221c; }
+  a:hover { color: #c62828; }
+  h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.25; color: #10304e; }
+  h2 { margin: 28px 0 8px; font-size: 19px; line-height: 1.35; color: #10304e; }
+  p, li { margin: 8px 0; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  .lead { font-size: 17px; color: #33485c; }
+  .crumb { margin: 0 0 10px; font-size: 14px; }
+  .updated { margin-top: 0; color: #5b6b7a; font-size: 14px; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: #fff; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border: 1px solid #d7dfe7; }
+  th { background: #eaf0f5; color: #10304e; white-space: nowrap; }
+  .note {
+    margin: 14px 0;
+    padding: 12px 14px;
+    border-left: 4px solid #c62828;
+    border-radius: 6px;
+    background: #fff;
+  }
+  .back { margin-top: 34px; padding-top: 16px; border-top: 1px solid #d7dfe7; }
+  @media (max-width: 420px) {
+    body { font-size: 15.5px; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 18px; }
+    th, td { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="crumb"><a href="index.html">← Về trang chơi</a></p>
+  <h1>Chính sách dữ liệu</h1>
+  <p class="updated">Cập nhật: 21/10/2026</p>
+
+  <p class="lead">Hải Phòng 3D là một trò chơi khám phá thành phố, đang chạy <b>bản thử kín phi thương mại</b>.
+  Trang này nói rõ trò chơi lưu những gì, để làm gì, giữ trong bao lâu và bạn xoá tài khoản bằng cách nào.
+  Chúng tôi chỉ lưu những gì thật sự cần để trò chơi chạy và để giữ an toàn cho người chơi.</p>
+
+  <h2>1. Ai được chơi</h2>
+  <p>Khi vào chơi lần đầu, bạn chọn nhóm tuổi của mình. <b>Trẻ dưới 12 tuổi không được chơi.</b> Người chơi dưới 18 tuổi
+  chỉ được chơi tối đa <b>60 phút mỗi ngày</b> và máy chủ tự đếm giờ. Người chơi dưới 16 tuổi, tài khoản chưa khai nhóm tuổi
+  và tài khoản mới (chưa đủ một ngày hoặc chưa chơi đủ 60 phút) chỉ dùng được các câu chat soạn sẵn.</p>
+
+  <h2>2. Trò chơi lưu gì trên máy chủ</h2>
+  <ul>
+    <li><b>Biệt danh</b> (kèm 4 chữ số, dạng <i>Nick#1234</i>) và <b>ngoại hình nhân vật</b> bạn chọn.</li>
+    <li><b>Vị trí cuối của nhân vật</b> — để lần sau vào lại đúng chỗ.</li>
+    <li><b>Nhóm tuổi bạn tự khai</b> (một trong 5 nhóm: dưới 12, 12–13, 14–15, 16–17, 18 trở lên) và thời điểm khai.
+      Trò chơi <b>không</b> lưu ngày sinh hay năm sinh.</li>
+    <li><b>Giờ chơi</b>: tổng số giây đã chơi và số giây chơi theo từng ngày.</li>
+    <li><b>Mã thiết bị ngẫu nhiên</b> do trò chơi tự tạo trên máy bạn (không phải mã định danh phần cứng),
+      <b>mã đăng nhập</b> và <b>mã khôi phục</b> — máy chủ chỉ giữ bản băm một chiều của mã đăng nhập và mã khôi phục.</li>
+    <li><b>Mã mời</b> bạn đã dùng.</li>
+    <li><b>Nhật ký chat</b>: mọi dòng chat máy chủ xử lý, kể cả dòng bị chặn.</li>
+    <li><b>Báo cáo</b>: người báo cáo, người bị báo cáo, lý do, 20 dòng chat xung quanh được chụp lại lúc báo cáo,
+      và <b>địa chỉ IP công cộng</b> của người báo cáo (IPv4: địa chỉ đầy đủ; IPv6: rút gọn còn 64 bit đầu).
+      Địa chỉ IP chỉ dùng để đếm số người báo cáo khác nhau, chống lạm dụng.</li>
+    <li><b>Lịch sử xử lý vi phạm</b> (khoá chat, cấm vào…) — để tái phạm bị xử lý nặng hơn. Trong đó không có nội dung chat.</li>
+  </ul>
+
+  <h2>3. Trò chơi KHÔNG lưu</h2>
+  <p>Ngày sinh, năm sinh, số điện thoại, ảnh, email, tên thật, địa chỉ nhà và vị trí GPS.</p>
+  <p class="note">Không có quảng cáo. Dữ liệu của bạn không được bán và không được chia sẻ cho ai ngoài những việc nêu ở trang này.</p>
+
+  <h2>4. Giữ trong bao lâu</h2>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Dữ liệu</th><th>Thời hạn</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Nhật ký chat</td><td>14 ngày</td></tr>
+        <tr><td>Số giây chơi theo từng ngày</td><td>30 ngày</td></tr>
+        <tr><td>Ngữ cảnh (20 dòng chat) của báo cáo đã xử lý</td><td>xoá sau 30 ngày</td></tr>
+        <tr><td>Ngữ cảnh của mọi báo cáo, kể cả báo cáo còn mở</td><td>xoá muộn nhất sau 90 ngày</td></tr>
+        <tr><td>Báo cáo bị bỏ qua</td><td>xoá hoàn toàn sau 90 ngày</td></tr>
+        <tr><td>Báo cáo đã xử lý (chỉ còn siêu dữ liệu)</td><td>xoá sau 365 ngày</td></tr>
+        <tr><td>Tài khoản và dữ liệu gắn với tài khoản</td><td>giữ cho tới khi bạn yêu cầu xoá tài khoản</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>5. Dùng để làm gì</h2>
+  <ul>
+    <li><b>Chạy trò chơi</b>: vào lại đúng chỗ, giữ biệt danh và nhân vật của bạn.</li>
+    <li><b>Giữ an toàn</b>: lọc chat, xử lý báo cáo, khoá người quấy rối.</li>
+    <li><b>Giới hạn 60 phút mỗi ngày</b> cho người dưới 18 tuổi — máy chủ đếm, không tin đồng hồ trên máy bạn.</li>
+    <li><b>Chặn trẻ dưới 12 tuổi.</b></li>
+  </ul>
+  <p>Người dưới 18 tuổi và tài khoản chưa khai tuổi: 60 phút mỗi ngày. Hết giờ thì nhân vật về nhà nghỉ và hôm sau
+  chơi tiếp; vị trí đã được lưu nên không mất gì.</p>
+
+  <h2>6. Trên máy của bạn</h2>
+  <p>Trình duyệt lưu trên máy bạn: cài đặt (ngôn ngữ, chất lượng đồ hoạ), tiến độ nhiệm vụ, mã thiết bị và mã đăng nhập.
+  Trong phiên đang mở còn có một bộ đếm số lần tải lại trang (để phát hiện máy đang thiếu bộ nhớ). Bạn xoá được các dữ liệu
+  này bằng cách xoá dữ liệu trang trong trình duyệt; khi đó hãy dùng mã khôi phục để lấy lại tài khoản.</p>
+
+  <h2>7. Máy chủ và đường truyền</h2>
+  <p>Trang và các tệp 3D của trò chơi được giao bởi một dịch vụ lưu trữ và mạng phân phối nội dung. Như mọi trang web,
+  dịch vụ đó thấy địa chỉ IP của người tải tệp khi tệp được gửi xuống. Phông chữ của trò chơi được lưu ngay trên cùng
+  trang, không gọi dịch vụ phông chữ bên ngoài.</p>
+  <p>Khi có báo cáo, khi máy chủ tự khoá chat một người chơi hoặc phát hiện tin nhắn đáng lo ngại, máy chủ gửi một tin báo ngắn tới điện thoại của chủ dự án
+  qua một dịch vụ nhắn tin (có thể gồm biệt danh của người báo cáo và người bị báo cáo, cùng lý do) để xử lý kịp thời.
+  Nội dung chat không nằm trong tin báo đó.</p>
+
+  <h2>8. Xoá tài khoản</h2>
+  <p>Mở trò chơi và bấm nút Yêu cầu xoá tài khoản trong game. Chủ dự án sẽ xử lý yêu cầu và xoá tài khoản
+  cùng dữ liệu gắn với tài khoản. Một số bản ghi an toàn có thể còn lại tới hết thời hạn ở mục 4 (ví dụ báo cáo đã xử lý
+  chỉ còn siêu dữ liệu), sau đó cũng bị xoá.</p>
+
+  <h2>9. Thay đổi</h2>
+  <p>Đây là bản thử kín phi thương mại. Nếu cách lưu dữ liệu thay đổi, trang này sẽ được cập nhật trước.</p>
+
+  <p class="back"><a href="index.html">← Về trang chơi</a></p>
+</main>
+</body>
+</html>
