@@ -1042,6 +1042,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - **D1-2 khung client:** `tests/net/mounted_rejoin_spawn` + `takeover_rejoin_snap` CẮT NGUYÊN VĂN `forceDismount`/`placePlayer` khỏi
   `js/main.js` rồi chạy bằng `new Function` — lời gọi biến module mới trong hai hàm đó phải bọc `typeof x !== 'undefined'`. Móc Đợt 1:
   `js/gamehooks.js` (frame/prompt/camera/mount/worldReady, provider tương tác + tư thế) và bộ nạp `js/dot1.js`; chuỗi Đợt 1 ở `js/i18n_dot1.js`.
+- **D1-3 `js/vehfeel.js`:** trộn lái theo `s(v)` (0 dưới `minLeanSpeed` → thuần xe đạp, 1 từ 8 m/s), KHÔNG theo `v/minLeanSpeed`:
+  trộn kiểu sau thì ở 3–5 m/s nghiêng ≈ 0 mà lái xe đạp đã tắt → xe máy gần như không cua được. Trần `|ω·v| ≤ latMax` chỉ áp khi đã vào
+  mô hình nghiêng (áp cho xích lô, leanMax 0,04 → 0,39 m/s², là khoá lái). Thuyền: mặt phẳng 4 phao giải sẵn (bình phương bé nhất),
+  `latMax` danh định theo xe máy (FEEL.boat không có g/leanMax — bản đầu ra NaN).
 
 ## 9. Deploy
 
