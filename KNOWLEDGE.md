@@ -535,6 +535,9 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   `dzalo|zaloo|zalô|fesbuk`. Đo: corpus 748 câu ok (746 qua; 2 dương tính giả `vl`/`cl` có từ trước), 586 câu xấu (575 bắt, recall 98,12 %), p99 vẫn < 1 ms.
   Bẫy: `phải` và `phây` cùng khóa `fai` → luật respelling chỉ áp cho khóa ≥ 4 chữ và token không dấu thanh; cặp có dấu chỉ khớp đúng chính tả chuẩn (nên "phải bực" không bị bắt).
   Bẫy 2 (Opus duyệt): tên trường gõ không dấu đụng từ dừng ("thcs chu van an", "tieu hoc dang giang") → tên = từ không phải hư từ/đại từ (dạng bỏ dấu) và không phải từ thường gõ CÓ dấu ("đang", "gần", "rồi"…).
+- **D0-2 (mã dùng chung, 21/10/2026):** `js/shared/protocol.js` thêm mã EVENT/CHAT_CODE/KICK_REASON/API_ERR của Đợt 0 (`PROTO_VERSION` giữ 1);
+  `js/shared/safety.js` có nhóm tuổi + `chatModeFor` (chính sách cổng chat: xét đúng thứ tự §2.2, đầu vào lạ thì đóng — chỉ `freeTextEnabled === true` mới mở);
+  `js/shared/quickchat.js` 44 câu soạn sẵn vi/en (không import textfilter). Test: `server/test/shared_safety.test.js` (15 test).
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
