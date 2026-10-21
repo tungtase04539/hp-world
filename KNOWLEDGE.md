@@ -797,9 +797,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   1390922496, Nhà E, Nhà M (2 hình chữ nhật con theo chỉ số đỉnh OSM); còn lại mái bằng lan can. Tầng (CHƯA KIỂM CHỨNG — OSM/Overture
   không có levels; vệ tinh + pano: thấp tầng): A 3, B/C/I 3, H/D/896/892 4, cũ mái ngói 2, nhỏ 2–3, phòng thường trực 1 — TODO theo ảnh chủ
   dự án tự chụp. Rào kem 0,6 m + song sắt xanh lá 1,45 m (1 quad alphaTest 2 mặt) + trụ ≤ 3 m dọc mép nhìn ra phố p/s/t/r (≤ 8 m sau
-  vỉa hè; hở ở ngõ/nhà sát mép/cổng); mép bãi xe = bồn granite 0,75 m + hàng rào cây cắt xén (hedges.js). 3 cổng: CHÍNH (−987,547) khe
-  giữa phòng thường trực 1390922497 và khối 1019670892 trên Nhà Thương, đầu trục way 934160145 — ngõ trục chạy sát nhà thường trực nên
-  trụ phía bắc BỎ (xà gác vào tường nhà), xà 1,7 m mang biển **"BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP"** (chữ trắng nền #1d4f91, 2 đầu **chữ thập
+  vỉa hè; hở ở ngõ/nhà sát mép/cổng); mép bãi xe = bồn granite 0,75 m + hàng rào cây cắt xén (hedges.js). 3 cổng: CHÍNH (−989,6, 547,7 —
+  vòng sửa 1) khe giữa phòng thường trực 1390922497 và khối 1019670892 trên Nhà Thương, đầu trục way 934160145 — ngõ trục chạy sát nhà
+  thường trực nên trụ phía bắc là trụ MẢNH áp tường (vòng sửa 1), xà 1,7 m mang biển **"BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP"** (chữ trắng nền #1d4f91, 2 đầu **chữ thập
   XANH LÁ** trên ô trắng — KHÔNG chữ thập đỏ: biểu tượng được bảo hộ), cánh xếp inox; BÃI XE (−1009,429) trụ thấp + barie đỏ-trắng; PHỤ
   Hai Bà Trưng (−1027,641) + biển nhỏ cùng chữ. "Cổng số 1" thật là cổng nào chưa xác nhận (không có pano trên Nhà Thương). Bảng tin đỏ
   cột đen không chữ ở góc bãi xe. Bãi xe: ô tô đỗ vuông góc 2 bên ngõ nội bộ (≤ 40, `world.bvvtLotCars` → `buildProps ctx.lotCars` →
@@ -815,6 +815,24 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   (OSM 1019670903 2T → thật ~15–18T có bãi trực thăng, 1019670902 1T → ~6–8T, RB 26052 7T → ~10T) — sửa ở process_buildings (wave-6).
   Kiểm (không GPU — server thử nghiệm đang chạy): node --check/parse ESM, gen_landmark_polys ×2 md5 bằng nhau, waterbfs, check_assets,
   check_herokit 407/407, tests/pages 23/23, quét chữ biển world.js không thêm chuỗi mới. Ảnh/diag GPU ở pha Verify.
+- **2026-10-21 (BV Việt Tiệp vòng sửa 1 — cổng chính MẤT, rào lệch, perf 'lake'):** đo trong game (RTX 4060, tier 3) khác hẳn probe8:
+  cổng chính lệch 5,01 m vào phòng thường trực (2 trụ bị bỏ, xà + biển tên chui trong nhà — từ Nhà Thương không thấy cổng/biển), rào
+  204,6 m. NGUYÊN NHÂN: `lmOffStreet` lấy độ lùi MAX theo cạnh; đầu ngõ trục 934160145 gần VUÔNG GÓC cạnh Nhà Thương → điểm mẫu sát mép
+  ngõ đi dọc ngõ ~8 m vẫn "trên phố" (< CAP 10) → CẢ cạnh 82 m lùi 8,3 m vào trong nhà. BÀI HỌC: đa giác lớn có ngõ cắt vào → gọi
+  `lmOffStreet(P, m, onFn)` (tham số MỚI, mặc định giữ nguyên hành vi cũ) với onFn chỉ tính PHỐ CHÍNH: `onRoad && streetD < 0,6`,
+  streetD tới mép sau vỉa hè theo `facadeLine(way)` RIÊNG từng phố (Nhà Thương 7,4 m, không phải 4,75 m theo cấp 'r'). Sau sửa cạnh
+  Nhà Thương lùi 3,2 m (cạnh OSM thẳng, phố cong — đúng). Toạ độ cổng đặt SẴN trên đường rào: CHÍNH (−989,6, 547,7), PHỤ (−1027,3, 637,4)
+  → lệch 0,02/0,31/0,04 m; tự kiểm `console.warn` khi cổng lệch > 1 m. Trụ rơi xuống mặt ngõ (ngõ cách tường nhà thường trực ~0,8 m) →
+  trụ MẢNH 0,8 m áp tường thay vì bỏ trụ: cổng chính đủ 2 trụ + xà + biển (`world.bvviettiep.mainBeam` = mép xà theo trục cổng).
+  Rào 245,4 m (Nhà Thương phần lớn là nhà sát vỉa hè → ít rào là ĐÚNG), bồn 156,2 m. Cột LANDMARKS dời (−993,0, 551,3) sát tường khối
+  1019670892, sau trụ nam — hết đứng giữa lối vào. PERF: góc 'lake' (cách ~700 m) khuôn viên +13 draw (6 vật liệu khối + rào/song/biển/
+  bụi + 3 mesh cột biển). Sửa: (a) `userData.farHide = {x, z, r, far}` (+ `noMerge`) — freezeStatic đưa vào `world.farHideList` với bán
+  kính riêng; `far: true` = mesh THAY THẾ chỉ hiện khi xa (updateFarHide e[3] = r², e[4] = đảo); BV: > 400 m tâm khuôn viên ẩn rào/song/
+  biển/bụi, 4 mái (ngói/ngói sẫm/tôn/bê tông) → 1 mesh màu đỉnh `lm_bvviettiep_far` (màu vật liệu × TB texture 32×32, sRGB→tuyến tính);
+  tường GIỮ (cửa sổ phát sáng đêm). (b) cột + bảng + icon biển MỌI địa danh (landmarks.js dựng SAU freezeStatic, 3 draw/địa danh ở mọi
+  khoảng cách) → đẩy vào farHideList (ẩn > 350 m; nhãn sprite vẫn hiện xa). A/B cùng phiên RTX 4060 tier 3, 3 lượt/bên (base 18b7ad9):
+  cam_spawn 400→380, street_s482 552→519, junction_quanhoa 387→376, high_center 399→384, lake 238→230 (góc lake có 2 chế độ 238/317 ở
+  CẢ HAI bên — so cùng chế độ: 317→309); tam giác ±0,3 %. Ảnh: hp-world-work/viettiep/fix1/shots1 (y90 = từ Nhà Thương thấy cổng + biển).
 
 - **2026-10-21 (FPS rất thấp ở máy MẠNH = trình duyệt vẽ WebGL bằng CPU):** chủ dự án chơi ở máy quán net i5-12400F + RTX 5060,
   "rất giật, chọn Nhẹ chỉ nhanh hơn chút". `chrome://gpu`: "WebGL: Software only, hardware acceleration unavailable", GPU0

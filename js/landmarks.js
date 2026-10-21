@@ -44,9 +44,9 @@ const P = {
   rap78: [LM.rap78[0] + LM_FACE.rap78[0] * 35, LM.rap78[1] + LM_FACE.rap78[1] * 35],
   nhaken: [LM.nhaken[0] + LM_FACE.nhaken[0] * 14, LM.nhaken[1] + LM_FACE.nhaken[1] * 14],
   // BV Hữu nghị Việt Tiệp (khoá 'bvviettiep', KHÔNG phải Cung VH 'viettiep' ở Lạch Tray): ngay TRONG cổng chính phố Nhà Thương — sân
-  // giữa phòng thường trực (OSM 1390922497) và khối 1019670892, phía nam trục vào (way 934160145); vỉa hè Nhà Thương (phố r) chỉ
-  // 2 m, sát nhà → biển đặt sau rào. world.js khối 'bvviettiep' dựng cổng tại (−986, 547) quay đông.
-  bvviettiep: [-991.5, 549.5],
+  // giữa phòng thường trực (OSM 1390922497) và khối 1019670892; world.js khối 'bvviettiep' dựng cổng tại (−989,6, 547,7) quay đông.
+  // Cột đặt SÁT TƯỜNG khối 1019670892 (~1,6 m), sau trụ nam cổng — KHÔNG giữa lối vào (ngõ trục way 934160145 chạy sát nhà thường trực).
+  bvviettiep: [-993.0, 551.3],
 };
 
 // 15 địa danh đặc trưng — tọa độ thật từ dữ liệu OpenStreetMap (đã qua phép chiếu 1:10 + kính lúp trung tâm)
@@ -411,6 +411,9 @@ export function buildLandmarkSigns(scene, world) {
     );
     icon.position.set(lm.x, y + 2.4, lm.z + 0.09);
     scene.add(icon);
+    // cột + bảng + icon dựng SAU freezeStatic (không gộp) = 3 draw call/địa danh ở MỌI khoảng cách → ẩn > 350 m như biển lẻ
+    // (world.updateFarHide nhịp 0,5 s; nhãn sprite tên địa danh vẫn hiện từ xa). Vòng sửa 1 BV Việt Tiệp — KNOWLEDGE §10.
+    if (world.farHideList) for (const m of [post, board, icon]) world.farHideList.push([m, lm.x, lm.z]);
 
     let sprite = world.makeTextSprite(tx(lm.name), { color: '#ffe9b8' });
     sprite.position.set(lm.x, y + 4.6, lm.z);

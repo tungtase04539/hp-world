@@ -19193,10 +19193,12 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // ĐA GIÁC NÉ PHỐ: đẩy từng cạnh vào trong (bước 0,25 m) tới khi mọi điểm lấy mẫu (1 m) của cạnh ra ngoài lòng đường + VỈA HÈ
   // (roadNet.surfaceAt > 0,02) rồi thêm lề m; đỉnh mới = giao 2 đường cạnh liền kề. ring.off[i] = độ lùi cạnh i (0 = không chạm phố).
   // Khối/tường rào thủ tục dựng trong đa giác này → không đứng trên vỉa hè game (đa giác OSM thường lấn vỉa hè rộng của game).
-  function lmOffStreet(P, m = 0.5) {
+  // onFn (tuỳ chọn) thay phép thử "trên phố": vd. chỉ tính phố chính, bỏ NGÕ — ngõ gần VUÔNG GÓC cạnh (đầu ngõ vào cổng) làm điểm
+  // mẫu sát mép ngõ đi dọc ngõ tới gần CAP → cả cạnh dài lùi ~8 m (BV Việt Tiệp: rào/cổng chính chui vào nhà, KNOWLEDGE §10).
+  function lmOffStreet(P, m = 0.5, onFn = null) {
     const RN = world.roadNet, n = P.length, off = new Array(n).fill(0);
     if (!RN || !RN.surfaceAt) { const R = P.slice(); R.off = off; return R; }
-    const on = (x, z) => RN.surfaceAt(x, z) > 0.02;
+    const on = onFn || ((x, z) => RN.surfaceAt(x, z) > 0.02);
     let moved = false;
     // mỗi điểm mẫu: độ lùi nhỏ nhất (≤ CAP) để ra khỏi phố; điểm KHÔNG ra được trong CAP = nằm trong dải phố VUÔNG GÓC chạy dọc
     // vào trong (góc 2 phố — vỉa hè phố kia lấn dọc cạnh này) → bỏ qua, cạnh kia tự lùi. Cạnh lùi = max các điểm.
@@ -19446,10 +19448,24 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   if (LM_POLY.bvviettiep && LM_PARTS && LM_PARTS.bvviettiep) {
     const P = LM_POLY.bvviettiep, K = 'bvviettiep', G = lmGeo(), t0 = performance.now();
     const RN = world.roadNet, onRoad = (x, z) => !!(RN && RN.surfaceAt && RN.surfaceAt(x, z) > 0.02);
-    const Pos = lmOffStreet(P, 0.4);                    // khuôn viên lùi khỏi lòng + vỉa hè game (rào đứng ở mép sau vỉa hè)
+    const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1e-9; let t = ((x - ax) * dx + (z - az) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+    // phố chính p/s/t/r quanh khuôn viên: khoảng cách tới MÉP SAU VỈA HÈ (facadeLine RIÊNG từng phố — Nhà Thương 7,4 m, không phải 4,75 m theo cấp)
+    const STRS = [];
+    for (const r of ROADS_DT) {
+      if (!'pstr'.includes(r.c)) continue;
+      const back = XS_FL(r);
+      for (let i = 0; i + 1 < r.pts.length; i++) {
+        const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1];
+        if (Math.max(ax, bx) < -1230 || Math.min(ax, bx) > -900 || Math.max(az, bz) < 320 || Math.min(az, bz) > 720) continue;
+        STRS.push([ax, az, bx, bz, back]);
+      }
+    }
+    const streetD = (x, z) => { let d = 1e9; for (const s of STRS) d = Math.min(d, segD(x, z, s[0], s[1], s[2], s[3]) - s[4]); return d; };
+    // khuôn viên lùi khỏi lòng + vỉa hè PHỐ CHÍNH (rào đứng ở mép sau vỉa hè); ngõ bỏ qua — đầu ngõ 934160145 gần vuông góc cạnh
+    // Nhà Thương từng kéo cả cạnh lùi 8,3 m vào trong nhà (cổng chính lệch 5 m vào phòng thường trực, rào Nhà Thương mất)
+    const Pos = lmOffStreet(P, 0.4, (x, z) => onRoad(x, z) && streetD(x, z) < 0.6);
     const LOT = (LM_LOTS && LM_LOTS.bvviettiep && LM_LOTS.bvviettiep[0]) || null;   // bãi xe rợp cây phía bắc (OSM parking 241801953)
     const aAbs = (R) => { let s = 0; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s / 2); };
-    const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1e-9; let t = ((x - ax) * dx + (z - az) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(x - ax - dx * t, z - az - dz * t); };
     const ringD = (x, z, R) => { let d = 1e9; for (let i = 0, j = R.length - 1; i < R.length; j = i++) d = Math.min(d, segD(x, z, R[j][0], R[j][1], R[i][0], R[i][1])); return _lmIn(x, z, R) ? -d : d; };
     // ---- (1) KHỐI NHÀ theo footprint OSM thật: f tầng × storeyH kiểu; roof 'tile'/'maroon'/'tin' = mái hông trên OBB (footprint gần chữ
     //      nhật) hoặc các hình chữ nhật con rects (chỉ số đỉnh OSM); không roof = mái bằng bê tông + lan can
@@ -19489,20 +19505,37 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     }
     const nearPart = (x, z, r) => parts.some((R) => ringD(x, z, R) < r);
     const trisB = G.flush('lm_bvviettiep');
+    // ẨN XA theo người chơi (world.farHideList, nhịp 0,5 s): > 400 m tâm khuôn viên (≥ ~250 m từ mép) → rào/song/biển/bụi ẩn, 4 mái
+    // (ngói/ngói sẫm/tôn/bê tông — 4 vật liệu, 4 draw) thay bằng 1 mesh màu đỉnh (màu vật liệu × trung bình texture). Tường giữ
+    // nguyên (cửa sổ phát sáng ban đêm). Đo góc 'lake' (cách ~700 m): khuôn viên +13 draw call → +2 (vòng sửa 1, KNOWLEDGE §10).
+    const bbP = P.reduce((a, [x, z]) => [Math.min(a[0], x), Math.max(a[1], x), Math.min(a[2], z), Math.max(a[3], z)], [1e9, -1e9, 1e9, -1e9]);
+    const FARH = { x: (bbP[0] + bbP[1]) / 2, z: (bbP[2] + bbP[3]) / 2, r: 400 };
+    const farTag = (m, far = false) => { m.userData.noMerge = true; m.userData.farHide = { ...FARH, far }; return m; };
+    {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      const avg = (map) => {   // màu TB texture (sRGB → tuyến tính); lỗi/không ảnh → trắng
+        const im = map && map.image; if (!im || !(im.width > 0)) return [1, 1, 1];
+        try {
+          cx.clearRect(0, 0, 32, 32); cx.drawImage(im, 0, 0, 32, 32); const d = cx.getImageData(0, 0, 32, 32).data; let r = 0, g = 0, b = 0;
+          for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+          const c = new THREE.Color().setRGB(r / 261120, g / 261120, b / 261120, THREE.SRGBColorSpace); return [c.r, c.g, c.b];
+        } catch { return [1, 1, 1]; }
+      };
+      const roofs = scene.children.filter((o) => o.isMesh && o.name === 'lm_bvviettiep' && !o.material.emissiveMap), FG = [];
+      for (const o of roofs) {
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), m = o.material, t = avg(m.map), n = g.attributes.position.count, col = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { col[i * 3] = m.color.r * t[0]; col[i * 3 + 1] = m.color.g * t[1]; col[i * 3 + 2] = m.color.b * t[2]; }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.deleteAttribute('uv'); FG.push(g); farTag(o);
+      }
+      if (FG.length) {
+        const fm = new THREE.Mesh(mergeGeometries(FG), new THREE.MeshLambertMaterial({ vertexColors: true })); FG.forEach((q) => q.dispose());
+        fm.name = 'lm_bvviettiep_far'; fm.castShadow = false; fm.receiveShadow = true; fm.visible = false; scene.add(farTag(fm, true));
+      }
+    }
 
     // ---- (2) RÀO + CỔNG ----
     // mép khuôn viên nhìn ra phố p/s/t/r (≤ 8 m sau mép sau vỉa hè) → rào; ngõ cắt qua (mặt phố roadNet) / nhà sát mép / khe cổng → hở
-    const STRS = [];
-    for (const r of ROADS_DT) {
-      if (!'pstr'.includes(r.c)) continue;
-      const back = XS_ROAD_W[r.c] / 2 + (SIDEWALK_W[r.c] || 0);
-      for (let i = 0; i + 1 < r.pts.length; i++) {
-        const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1];
-        if (Math.max(ax, bx) < -1230 || Math.min(ax, bx) > -900 || Math.max(az, bz) < 320 || Math.min(az, bz) > 720) continue;
-        STRS.push([ax, az, bx, bz, back]);
-      }
-    }
-    const streetD = (x, z) => { let d = 1e9; for (const s of STRS) d = Math.min(d, segD(x, z, s[0], s[1], s[2], s[3]) - s[4]); return d; };
     // điểm gần nhất trên vòng Pos: {x, z, u (dọc cạnh), n (pháp tuyến NGOÀI)}
     const onPos = (px, pz) => {
       let best = null;
@@ -19514,11 +19547,14 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       }
       return best;
     };
-    // 3 cổng (toạ độ từ OSM): CHÍNH = khe giữa phòng thường trực 1390922497 và khối 1019670892 trên Nhà Thương, đầu trục nội bộ
-    // way 934160145 (lọt lòng 7,2 m + 2 trụ 1,2 m = khe 9,6 m giữa 2 nhà); BÃI XE = đầu way 1189133633 trên Nhà Thương; PHỤ = way 934160146 ra Hai Bà Trưng.
+    // 3 cổng (toạ độ từ OSM, đặt SẴN trên đường rào Pos — mép sau vỉa hè phố chính + 0,4 m): CHÍNH = khe 9,2 m giữa phòng thường
+    // trực 1390922497 và khối 1019670892 trên Nhà Thương, đầu trục nội bộ way 934160145 (lọt lòng 7,2 m); BÃI XE = đầu way 1189133633
+    // trên Nhà Thương; PHỤ = way 934160146 ra Hai Bà Trưng. Cạnh Nhà Thương thẳng của OSM lệch phố cong → rào lùi ~3 m sau vỉa hè ở đây.
     // "Cổng số 1" thật là cổng nào chưa xác nhận (không có pano trên Nhà Thương) — chủ dự án chụp ảnh rồi chỉnh.
-    const GATES = [['main', -986.4, 547.0, 7.2], ['lot', -1009.0, 428.6, 8.0], ['south', -1026.7, 640.4, 8.0]]
+    const GATES = [['main', -989.6, 547.7, 7.2], ['lot', -1009.0, 428.6, 8.0], ['south', -1027.3, 637.4, 8.0]]
       .map(([kind, x, z, w]) => ({ kind, w, ...onPos(x, z) }));
+    // tự kiểm: cổng phải nằm trên mép khuôn viên gần điểm OSM (lệch > 1 m = vòng Pos hỏng → cổng chui vào nhà, như vòng sửa 1)
+    for (const g of GATES) if (g.d > 1) console.warn('[landmarks] BV Việt Tiệp: cổng', g.kind, 'lệch', g.d.toFixed(2), 'm khỏi điểm OSM');
     const inGate = (x, z) => GATES.some((g) => { const a = (x - g.x) * g.ux + (z - g.z) * g.uz, b = (x - g.x) * g.nx + (z - g.z) * g.nz; return Math.abs(a) < g.w / 2 + 0.6 && Math.abs(b) < 3; });
     const LOTX = LOT ? lmShrink(LOT, -2.5) : null;      // bãi xe nở 2,5 m: mép bãi → bồn granite + bụi cắt xén thay rào sắt
     // hình hộp tô màu theo đỉnh (MỌI chi tiết đặc của rào/cổng/chòi/bảng tin gộp 1 mesh, 1 material)
@@ -19584,17 +19620,20 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     for (const g of GATES) {
       const rot = Math.atan2(-g.uz, g.ux), y0 = lmBase([[g.x, g.z]]), hw = g.w / 2;
       if (g.kind === 'main') {        // trụ kem 1,2 × 6 m, xà 1,7 m mang biển tên (lọt lòng 4,3 m cho xe cứu thương), cánh xếp inox mở sát trụ
-        // khe cổng kẹp giữa 2 nhà OSM; ngõ trục (way 934160145) chạy SÁT phòng thường trực phía bắc → bên nào trụ rơi xuống mặt ngõ /
-        // không đủ chỗ thì BỎ trụ, xà gác thẳng vào tường nhà (nhà thường trực làm trụ cổng)
+        // khe cổng kẹp giữa 2 nhà OSM; ngõ trục (way 934160145) chạy SÁT phòng thường trực phía bắc → trụ 1,2 m rơi xuống mặt ngõ thì
+        // thay bằng trụ MẢNH 0,8 m áp tường nhà (mép ngõ cách tường ~0,8 m); vẫn không chỗ thì bỏ trụ, xà gác vào tường
         const reach = (s) => { for (let a = 0.5; a < hw + 2.5; a += 0.1) { const [x, z] = gAt(g, s * a, -0.6); if (nearPart(x, z, 0.1)) return a; } return hw + 2.5; };
         const ends = [];
         for (const s of [-1, 1]) {
-          const r = reach(s), pa = Math.min(hw + 0.6, r - 0.65), [px, pz] = gAt(g, s * pa, 0);
+          const r = reach(s);
+          let pa = Math.min(hw + 0.6, r - 0.65), pw = 1.2, [px, pz] = gAt(g, s * pa, 0);
+          if (onRoad(px, pz) && r < hw + 2.5) { pa = r - 0.45; pw = 0.8; [px, pz] = gAt(g, s * pa, 0); }
           if (pa < 2 || onRoad(px, pz)) { ends.push(s * Math.min(r, hw + 1.2)); continue; }
-          vbox(1.2, 6.0, 1.2, px, y0 + 3.0, pz, rot, CREAM); vbox(1.45, 0.25, 1.45, px, y0 + 6.12, pz, rot, WHITE); addCollider(px, pz, 0.8);
+          vbox(pw, 6.0, pw, px, y0 + 3.0, pz, rot, CREAM); vbox(pw + 0.25, 0.25, pw + 0.25, px, y0 + 6.12, pz, rot, WHITE); addCollider(px, pz, pw * 0.67);
           const [fx, fz] = gAt(g, s * (pa - 1.5), -0.7); if (!onRoad(fx, fz)) { vbox(1.8, 1.7, 0.45, fx, y0 + 0.85, fz, rot, STEEL); addCollider(fx, fz, 0.5); }
-          ends.push(s * (pa + 0.6));
+          ends.push(s * (pa + pw / 2));
         }
+        g.pillars = ends;
         const lc = (ends[0] + ends[1]) / 2, lw = ends[1] - ends[0], [lx, lz] = gAt(g, lc, 0);
         vbox(lw, 1.7, 0.7, lx, y0 + 5.15, lz, rot, CREAM);
         signPlane({ ...g, x: lx, z: lz }, Math.min(lw - 0.6, 1.4 * SR), y0 + 5.15, 0.36);
@@ -19616,7 +19655,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       for (let k = 0; k < 6; k++) { const [px, pz] = localPt(bx, bz, 0, 0.035, th); vbox(0.95, 0.035, 0.01, px, y0 + 1.35 + k * 0.2, pz, th, 0xf3efe6); }
       addCollider(bx, bz, 0.7);
     }
-    const _mesh = (geo, m, name, cast = true) => { const me = new THREE.Mesh(geo, m); me.name = name; me.castShadow = cast; me.receiveShadow = true; scene.add(me); return me; };
+    const _mesh = (geo, m, name, cast = true) => { const me = new THREE.Mesh(geo, m); me.name = name; me.castShadow = cast; me.receiveShadow = true; scene.add(farTag(me)); return me; };
     let trisX = 0;
     if (VC.length) { const g = mergeGeometries(VC); VC.forEach((q) => q.dispose()); trisX += g.index ? g.index.count / 3 : g.attributes.position.count / 3; _mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }), 'lm_bvviettiep_wall'); }
     if (railP.length) {
@@ -19707,7 +19746,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     for (const [x, z] of trees) { veg.plant('shade', x, z, {}); addCollider(x, z, 0.55); }
     world.bvvtLotCars = cars;   // → buildProps ctx.lotCars (props.js: cùng kit ô tô đỗ instanced, 0 draw call thêm)
     world.bvviettiep = { blocks: parts.length, trisBlocks: trisB, trisExtra: Math.round(trisX), wallM: +wallLen.toFixed(1), planterM: +planterLen.toFixed(1),
-      gates: GATES.map((g) => [g.kind, +g.x.toFixed(1), +g.z.toFixed(1), +g.d.toFixed(2)]), trees: trees.length, cars: cars.length, ms: +(performance.now() - t0).toFixed(1) };
+      gates: GATES.map((g) => [g.kind, +g.x.toFixed(1), +g.z.toFixed(1), +g.d.toFixed(2)]), mainBeam: (GATES[0].pillars || []).map((v) => +v.toFixed(2)), trees: trees.length, cars: cars.length, ms: +(performance.now() - t0).toFixed(1) };
     console.info('[landmarks] BV Hữu nghị Việt Tiệp', JSON.stringify(world.bvviettiep));
   }
 
@@ -22419,8 +22458,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     _farHideAt = now;
     const L = world.farHideList, R2 = FAR_HIDE * FAR_HIDE;
     for (let i = 0; i < L.length; i++) {
-      const e = L[i], dx = e[1] - px, dz = e[2] - pz;
-      e[0].visible = dx * dx + dz * dz < R2;
+      const e = L[i], dx = e[1] - px, dz = e[2] - pz, near = dx * dx + dz * dz < (e[3] || R2);
+      e[0].visible = e[4] ? !near : near;   // e[3] = bán kính² riêng, e[4] = mesh THAY THẾ XA (hiện khi xa) — userData.farHide
     }
   };
 
@@ -22572,6 +22611,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       const L = world.farHideList; L.length = 0;
       scene.traverse((o) => {
         if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.layers.mask !== 1) return;
+        // địa danh tự khai {x, z, r, far} (đi kèm userData.noMerge): ẩn ngoài r quanh (x, z), hoặc far = mesh thay thế chỉ hiện ngoài r
+        const fh = o.userData.farHide; if (fh) { L.push([o, fh.x, fh.z, fh.r * fh.r, !!fh.far]); return; }
         if (/^ground/.test(o.name) || o.name === 'water' || skipStatic(o)) return;
         if (/_-?\d+,-?\d+$/.test(o.name)) return;   // ô tile do nearCull (main.js) chỉnh visible — không chỉnh 2 nơi
         const m = o.material, g = o.geometry;
