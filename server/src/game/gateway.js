@@ -80,12 +80,17 @@ export function register(app) {
   //   quiet  the socket is not READY yet (fresh HELLO / takeover): store the mode, send nothing.
   //   force  READY / RESUMED: a new client knows nothing, so it always gets one CHAT_MODE event.
   function refreshChatMode(s, { force = false, quiet = false } = {}) {
+    // D0-13: the owner's runtime switch (admin page) overrides the frozen config value. Anything unexpected in that
+    // service means "closed": an unknown switch state must never open free text (§0.1 fail-closed).
+    let freeTextEnabled = false;
+    try { freeTextEnabled = app.has('safetySwitch') ? app.get('safetySwitch').chatFreeText() : config.safety.chatFreeText; }
+    catch (e) { log.warn('safety switch threw — keeping chat preset-only', { err: e.message }); }
     const r = chatModeFor({
       band: s.ageBand ?? null,
       accountCreatedMs: s.accountCreatedMs,
       playSeconds: s.playSeconds,
       lastSanctionMs: s.lastSanctionMs,
-      freeTextEnabled: config.safety.chatFreeText,
+      freeTextEnabled,
       minPlayS: config.safety.chatFreeMinPlayS,
       minAccountAgeS: config.safety.chatFreeMinAccountAgeS,
       cleanDays: config.safety.chatFreeCleanDays,
@@ -719,6 +724,12 @@ export function register(app) {
     if (!S || !accountId) return;
     const s = S.get(accountId);
     if (s) refreshChatMode(s, {});
+  });
+  // D0-13: the owner flipped "Gõ chữ tự do" on the admin page — every live player learns the new mode AT ONCE (the
+  // 10 s sweep would get there too, but a switch-off must close the gate immediately, not seconds later).
+  app.bus.on('safety:switch', () => {
+    if (!S) return;
+    for (const s of S.active) if (s.conn) refreshChatMode(s, {});
   });
   // owner broadcast (admin page) → S2C CHAT on the SYSTEM channel from netId 0; restart notice → SYSTEM RESTART_IN
   app.bus.on('admin:broadcast', ({ text, ref } = {}) => { if (S && text) S.broadcastChat(text, CHANNEL.SYSTEM, ref >>> 0); });

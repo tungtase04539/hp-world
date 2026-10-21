@@ -11,7 +11,8 @@ import path from 'node:path';
 import { createRouter, httpError } from '../http/router.js';
 import { publicConfig } from '../config.js';
 import { analyzeChat } from '../../../js/shared/textfilter.js';
-import { REPORT_REASON } from '../../../js/shared/protocol.js';
+import { REPORT_REASON, KICK_REASON } from '../../../js/shared/protocol.js';
+import { isAgeBand, canPlay } from '../../../js/shared/safety.js';
 import { SEC_HEADERS, safeEqual, createIpAllow, createHostAllow, createSessions, cookieValue } from './security.js';
 import { createInviteBatch, listInviteBatches, normalizeInviteCode, hashInviteCode, generateInviteCode } from './invites.js';
 import { createLive } from './live.js';
@@ -48,6 +49,13 @@ export function register(app) {
     return cache.get(p);
   };
   const chat = () => app.get('chat');
+
+  // Đợt 0 D0-13 — the runtime "Gõ chữ tự do" switch. app.config is deep-frozen, so the override lives HERE instead of
+  // in the config object; the gateway reads it through this service (a missing service / a throw = closed, see
+  // gateway.js). The override is deliberately NOT persisted: it is lost when the server restarts (the page says so).
+  let chatFreeOverride = null;
+  const chatFreeText = () => (chatFreeOverride ?? app.config.safety.chatFreeText);
+  app.provide('safetySwitch', { chatFreeText });
 
   app.provide('invites', { normalize: normalizeInviteCode, hash: hashInviteCode, generate: generateInviteCode,
     createBatch: (o) => createInviteBatch(app.db, o), listBatches: () => listInviteBatches(app.db) });
@@ -229,22 +237,38 @@ export function register(app) {
   }, A);
 
   // ---- players -----------------------------------------------------------------------------------------------------
+  // Đợt 0 D0-13: "Hôm nay" comes from the playtime service (server clock, Vietnam day). A missing service or a DB
+  // error makes that one player's number null — the list must still load.
+  // resolved per call (not at register time): the module order in main.js FEATURES must not decide whether it works
+  const todayMin = async (accountId) => {
+    const playtime = app.has('playtime') ? app.get('playtime') : null;
+    if (!playtime) return null;
+    try { return Math.floor((await playtime.usedTodayS(accountId)) / 60); } catch (e) {
+      log.warn('playtime read failed for the player list', { err: e.message, account: accountId });
+      return null;
+    }
+  };
+
   r.get('/admin/api/players', async (req) => {
     const q = String(req.queryObj.q || '').trim().slice(0, 64);
     const online = new Map(live.players().map((p) => [p.accountId, p]));
     let rows;
     if (!q) {
       const ids = [...online.keys()].filter(isUuid).slice(0, 200);
-      rows = (await app.db.query(`SELECT a.id, a.kind, a.status, a.created_at, a.last_seen, a.play_seconds, c.display_name, c.nickname
+      rows = (await app.db.query(`SELECT a.id, a.kind, a.status, a.created_at, a.last_seen, a.play_seconds, a.age_band, c.display_name, c.nickname
         FROM accounts a LEFT JOIN characters c ON c.account_id = a.id
         WHERE a.id = ANY($1::uuid[]) OR a.last_seen > now() - interval '1 day' ORDER BY a.last_seen DESC NULLS LAST LIMIT 100`, [ids])).rows;
     } else {
       const like = '%' + q.replace(/[%_\\]/g, '\\$&') + '%';
-      rows = (await app.db.query(`SELECT a.id, a.kind, a.status, a.created_at, a.last_seen, a.play_seconds, c.display_name, c.nickname
+      rows = (await app.db.query(`SELECT a.id, a.kind, a.status, a.created_at, a.last_seen, a.play_seconds, a.age_band, c.display_name, c.nickname
         FROM accounts a LEFT JOIN characters c ON c.account_id = a.id
         WHERE c.display_name ILIKE $1 OR c.nickname ILIKE $1 OR a.id::text = $2 ORDER BY a.last_seen DESC NULLS LAST LIMIT 50`, [like, q.toLowerCase()])).rows;
     }
-    return { players: rows.map((p) => ({ ...p, online: online.has(p.id), netId: online.get(p.id)?.netId ?? null, sanction: chat().sanctionOf(p.id) })) };
+    const players = await Promise.all(rows.map(async (p) => ({
+      ...p, ageBand: p.age_band, online: online.has(p.id), netId: online.get(p.id)?.netId ?? null,
+      sanction: chat().sanctionOf(p.id), todayMin: await todayMin(p.id),
+    })));
+    return { players };
   }, A);
 
   r.get('/admin/api/players/:id', async (req) => {
@@ -253,14 +277,41 @@ export function register(app) {
     const acc = await app.db.one(`SELECT a.*, c.display_name, c.nickname, c.pos_x, c.pos_z FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [id]);
     if (!acc) throw httpError(404, 'not_found');
     delete acc.recovery_hash;
-    const [sanctions, reports, lines, blocks] = await Promise.all([
+    const [sanctions, reports, lines, blocks, today] = await Promise.all([
       app.db.query('SELECT * FROM sanctions WHERE account_id = $1 ORDER BY starts_at DESC LIMIT 50', [id]),
       app.db.query(`SELECT id, at, source, reporter_name, reason, detail, status, resolution FROM reports WHERE target_id = $1 ORDER BY at DESC LIMIT 30`, [id]),
       app.db.query('SELECT id, ref, at, text, raw, action, reasons, flagged, shadow FROM chat_log WHERE account_id = $1 ORDER BY id DESC LIMIT 50', [id]),
       app.db.query(`SELECT (SELECT count(*)::int FROM social_blocks WHERE account_id = $1) AS blocking, (SELECT count(*)::int FROM social_blocks WHERE target_id = $1) AS blocked_by`, [id]),
+      todayMin(id),
     ]);
     const on = live.players().find((p) => p.accountId === id) || null;
-    return { account: acc, online: on, sanction: chat().sanctionOf(id), sanctions: sanctions.rows, reports: reports.rows, chat: lines.rows, blocks: blocks.rows[0] };
+    return { account: acc, online: on, sanction: chat().sanctionOf(id), sanctions: sanctions.rows, reports: reports.rows, chat: lines.rows, blocks: blocks.rows[0], todayMin: today };
+  }, A);
+
+  // Đợt 0 D0-13 — the owner sets ANY age band, raising included (the player route /v1/account/age only lets a player
+  // lower one). ONE statement: `prev` is the row version the UPDATE locks, so the audit row names the band that was
+  // really replaced even under a race. A running session applies the change at once — raising OR lowering — because
+  // the owner's decision is final; 'u12' may not play, so a live session is kicked (§2.7 codes, KICK_REASON.ADMIN).
+  r.post('/admin/api/players/:id/age', async (req) => {
+    const id = req.params.id;
+    if (!isUuid(id)) throw httpError(400, 'bad_request');
+    const ageBand = body(req).ageBand;
+    if (typeof ageBand !== 'string' || !isAgeBand(ageBand)) throw httpError(400, 'bad_age_band');
+    const row = await app.db.one(`UPDATE accounts a SET age_band = $2, age_set_at = now()
+        FROM (SELECT id, age_band FROM accounts WHERE id = $1) prev
+       WHERE a.id = prev.id
+      RETURNING a.id, a.age_band, prev.age_band AS old_band`, [id, ageBand]);
+    if (!row) throw httpError(404, 'not_found');
+    await audit(req, 'age_set', id, { from: row.old_band, to: ageBand });
+    const sessions = app.has('sessions') ? app.get('sessions') : null;
+    const liveSession = sessions ? sessions.get(id) : null;
+    if (liveSession) {
+      liveSession.ageBand = ageBand;                       // read by the chat gate and by game/playtime.js
+      app.bus.emit('account:age_band', { accountId: id, band: ageBand });
+      if (!canPlay(ageBand)) sessions.kick(id, KICK_REASON.ADMIN);
+    }
+    log.info('age band set by the owner', { account: id, from: row.old_band, to: ageBand });
+    return { ok: true, ageBand: row.age_band, previous: row.old_band };
   }, A);
 
   r.post('/admin/api/players/:id/sanction', async (req) => {
@@ -275,6 +326,24 @@ export function register(app) {
     if (!out) throw httpError(404, 'not_found');
     await audit(req, 'sanction_revoke', out.accountId, { id, kind: out.kind });
     return { ok: true, ...out };
+  }, A);
+
+  // ---- safety switch (Đợt 0 D0-13) ---------------------------------------------------------------------------------
+  // Runtime override of the CHAT_FREE_TEXT config knob (see chatFreeText above). Setting the value that the config
+  // already has clears the override (back to "not overridden"). Every change is audited and broadcast on the bus so
+  // the gateway re-evaluates every live session at once.
+  r.get('/admin/api/safety', () => ({
+    chatFreeText: chatFreeText(), configChatFreeText: app.config.safety.chatFreeText, overridden: chatFreeOverride !== null,
+  }), A);
+  r.post('/admin/api/safety', async (req) => {
+    const b = body(req);
+    if (typeof b.chatFreeText !== 'boolean') throw httpError(400, 'bad_request');
+    const from = chatFreeText();
+    chatFreeOverride = b.chatFreeText === app.config.safety.chatFreeText ? null : b.chatFreeText;
+    const to = chatFreeText();
+    await audit(req, 'chat_free_text', null, { from, to });
+    app.bus.emit('safety:switch', {});
+    return { ok: true, chatFreeText: to, configChatFreeText: app.config.safety.chatFreeText, overridden: chatFreeOverride !== null };
   }, A);
 
   // ---- invites -----------------------------------------------------------------------------------------------------

@@ -615,6 +615,17 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   `ACTION_RESULT.DENIED` (4) khi tắt, `UNSUPPORTED` (1) khi bật (chưa cài đặt); mọi ACTION khác giữ nguyên câu trả lời cũ.
   Chưa có chia sẻ vị trí/link `#at=`; luật Đợt 1 ghi ở `GAMEDESIGN.md` §4.7: MÁY CHỦ tạo link, `canShareExactLocation(band)` false
   → chỉ link tới khu công cộng gần nhất trong `js/shared/spawns.js`, không bao giờ kèm toạ độ. Test `server/test/trade_switch.test.js` (4 test).
+- **D0-13 (trang quản trị, 21/10/2026):** `GET /admin/api/players` và `/players/:id` thêm `ageBand` (NULL = "chưa khai") + `todayMin`
+  = `floor(playtime.usedTodayS/60)` (thiếu dịch vụ hoặc lỗi CSDL → `null`, danh sách vẫn tải); `POST /admin/api/players/:id/age {ageBand}`
+  cho chủ dự án đặt MỌI nhóm kể cả NÂNG — MỘT câu `UPDATE … FROM (SELECT id, age_band …) prev` + `admin_audit` `age_set {from,to}`; phiên
+  đang chạy nhận `live.ageBand` + bus `account:age_band`, còn 'u12' thì `sessions.kick(id, KICK_REASON.ADMIN)` (SYS KICK(1) + 4009).
+  Công tắc "Gõ chữ tự do" nằm trong `server/src/admin/index.js`: `app.provide('safetySwitch', { chatFreeText })` đọc `chatFreeOverride
+  ?? config.safety.chatFreeText` (dùng `??`, không phải `||`, để override `false` không bị nuốt; mất khi khởi động lại, trang ghi rõ),
+  `GET/POST /admin/api/safety`, mỗi lần đổi ghi `admin_audit` `chat_free_text {from,to}` rồi bus `safety:switch`; `game/gateway.js` đọc
+  service trong `refreshChatMode` (thiếu service / ném lỗi → `false` = đóng, fail-closed) và nghe `safety:switch` để mọi phiên đang chạy
+  nhận EVENT CHAT_MODE NGAY (không đợi vòng quét 10 s). Trang: cột nhóm tuổi + "Hôm nay N phút", ô đặt nhóm (confirm, nói rõ được NÂNG
+  và có ghi nhật ký), pill "⚠ tự khoá" đứng đầu dòng meta của báo cáo `escalated` (giữ nguyên thứ tự máy chủ), thẻ công tắc ở tab
+  Thông báo. Test `server/test/admin_dot0.test.js` (5 test).
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
