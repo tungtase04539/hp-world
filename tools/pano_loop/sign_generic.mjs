@@ -107,6 +107,7 @@ export const LANDMARK_SIGNS = new Set([
   'GA HẢI PHÒNG', 'CẢNG HẢI PHÒNG', 'CHỢ TAM BẠC', 'CHÙA PHỔ NHI', 'BƯU ĐIỆN TRUNG TÂM', 'UBND TP HẢI PHÒNG',
   'BỆNH VIỆN PHỤ SẢN HẢI PHÒNG', 'ỦY BAN NHÂN DÂN QUẬN HỒNG BÀNG', 'ỦY BAN NHÂN DÂN QUẬN LÊ CHÂN', 'UBND QUẬN NGÔ QUYỀN',
   'CẢNG VỤ HÀNG HẢI HẢI PHÒNG', 'SỞ GIÁO DỤC & ĐÀO TẠO HẢI PHÒNG', 'SỞ TƯ PHÁP',
+  'BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP',   // bệnh viện công tuyến cuối thành phố — biển cổng địa danh 'bvviettiep' (world.js)
 ]);
 
 // Không nhận ra loại (tên riêng trần như "KIM THANH", mảnh chữ như "TRUNG") → từ chung chọn ổn định theo băm của chữ gốc.

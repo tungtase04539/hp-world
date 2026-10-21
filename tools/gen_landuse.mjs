@@ -185,6 +185,7 @@ try {
 } catch (e) { stats.parkPaths = 'no osm_alleys.json'; }
 
 // (3) sân trước địa danh: đệm 10 m quanh LM_POLY các công trình dân sự lớn = đá lát (nếu đang là nền phố URB)
+// 'viettiep' = Cung VH LĐ Việt Tiệp (Lạch Tray) — KHÔNG phải BV Việt Tiệp ('bvviettiep', không có sân trước lát đá)
 const FORECOURT = ['opera', 'postoffice', 'museum', 'ubnd', 'nhnn', 'station', 'station_bldg', 'rap78', 'trienlam', 'viettiep', 'nhaken'];
 for (const k of FORECOURT) {
   const P = LM_POLY[k]; if (!P) continue;
@@ -203,8 +204,12 @@ for (const k of FORECOURT) {
 // chùa Hàng: cả khuôn viên 74×61 m tô gạch thành "thảm đỏ" (phản biện) → VIỀN đá lát 6 m + LÕI sân gạch (đa giác thu về tâm).
 const LM_AREA = { square: C.PLAZA, thptnq: C.CAMPUS, thcsnq: C.CAMPUS, thcstp: C.CAMPUS, chuahang: C.PLAZA };
 const LM_CORE = { chuahang: [C.TEMPLE, 6] };
+// KHÔNG nướng: 'bvviettiep' = khuôn viên BV Việt Tiệp + bãi xe — raster đã có CAMPUS/PARKING từ chính đa giác OSM amenity=hospital/
+// parking (mục 1); nhà bên trong là khối thủ tục (LM_PARTS), không phải 1 thân công trình
+const LM_SKIP = new Set(['bvviettiep']);
 let nb = 0;
 for (const k of Object.keys(LM_POLY)) {
+  if (LM_SKIP.has(k)) continue;
   const P = LM_POLY[k];
   nb += fillRings([P], LM_AREA[k] ?? C.BLD);
   if (LM_CORE[k]) {
