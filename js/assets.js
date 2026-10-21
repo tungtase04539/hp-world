@@ -44,7 +44,7 @@ const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/le
 // NGUỒN GLB — MỘT quy tắc theo hostname (21/10/2026: repo chuyển RIÊNG TƯ → jsDelivr/raw.githubusercontent hết đọc được):
 //   'cdn'   = CHỈ mirror GitHub Pages *.github.io (trong lúc chuyển; mã nhánh không có GLB): jsDelivr ghim SHA, OVERSIZE qua raw.
 //   'local' = localhost/127.0.0.1: tệp local như trước.
-//   'pages' = MỌI host khác — *.pages.dev (gồm bản xem trước <mã>.<dự án>.pages.dev), tên miền riêng, IP mạng LAN, bản sao
+//   'pages' = MỌI host khác — Cloudflare <tên>.<subdomain>.workers.dev (bản chính, 21/10/2026), *.pages.dev, tên miền riêng, IP LAN, bản sao
 //             dist tự host: GLB CÙNG origin ('assets/…', 'assets_lite/…' do tools/build_pages.mjs đóng vào bản dựng) +
 //             '?v=<ASSETS_SHA>' (tên tệp giữ nguyên qua các lần đổi asset; _headers cache bất biến 1 năm → khoá cache đổi theo SHA).
 //   Mặc định là 'pages' vì sau khi repo riêng tư jsDelivr/raw không còn phục vụ được — host lạ mà rơi vào 'cdn' sẽ không có GLB

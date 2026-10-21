@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import { ROBOTS_TXT, releaseText, stripHtml } from '../../tools/build_pages.mjs';
 import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -92,6 +94,10 @@ test('_headers: GLB cache dài, index/version.json không cache, không có CSP/
   assert.match(h, /\/version\.json\n {2}Cache-Control: no-store/);
   assert.ok(!/Content-Security-Policy|Cross-Origin-Embedder-Policy/.test(h));
   assert.match(h, /X-Content-Type-Options: nosniff/);
+  // thử kín: không lập chỉ mục — X-Robots-Tag trong khối /* (mọi đường dẫn) + robots.txt chặn hết
+  const all = h.split('\n/assets/*')[0];
+  assert.ok(all.startsWith('/*\n') && all.includes('\n  X-Robots-Tag: noindex, nofollow'), all);
+  assert.equal(ROBOTS_TXT, 'User-agent: *\nDisallow: /\n');
 });
 
 const assetsJs = fs.readFileSync(path.join(ROOT, 'js/assets.js'), 'utf8');
@@ -102,7 +108,19 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   const p = planBuild({ repo: ROOT, commit: 'HEAD', manifest: MANIFEST });
   assert.deepEqual(p.errors, []);
   assert.ok((p.signKnown['js/world.js'] || 0) > 0, 'tên biển thật đã biết trong world.js phải được ĐẾM và cảnh báo (chờ gỡ)');
-  assert.equal(p.provenanceHits['js/world.js'], rules.provenanceAck.get('js/world.js'));
+  assert.equal(p.provenanceHits['js/i18n.js'], 2, 'chỉ cụm ghi công giấy phép đã duyệt');
+  assert.ok(!('js/world.js' in p.provenanceHits) && !('js/facade_evidence.js' in p.provenanceHits));
+  assert.equal(p.plan.find((e) => e.path === 'robots.txt').content, ROBOTS_TXT);
+  assert.match(p.plan.find((e) => e.path === '_headers').content, /X-Robots-Tag: noindex, nofollow/);
+  // bản phát hành đã GỠ CHÚ THÍCH: không còn chữ cấm (trừ cụm đã duyệt; lib/ trừ chú thích giấy phép), lib/ còn giấy phép three.js
+  for (const e of p.plan.filter((x) => x.kind === 'code')) {
+    let t = (rules.provenanceAck.get(e.path) || []).reduce((a, k) => a.split(k.text).join(''), e.content);
+    if (e.path.startsWith('lib/')) t = t.replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.ok(!/\baudit\/|street ?view|google|[A-Za-z]:[\\/]+Users[\\/]/i.test(t), e.path);
+  }
+  assert.match(p.plan.find((e) => e.path === 'lib/three.module.js').content, /@license/);
+  const w = p.plan.find((e) => e.path === 'js/world.js');
+  assert.ok(w.size < fs.statSync(path.join(ROOT, 'js/world.js')).size * 0.9 && !w.content.includes('// '), 'world.js đã gỡ chú thích');
   const paths = p.plan.map((e) => e.path);
   for (const x of paths) assert.equal(denyReason(x, rules), null, x);
   assert.ok(!paths.some((x) => /^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpg|png)$/i.test(x)));
@@ -112,7 +130,7 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   assert.ok(glbs.length > 0);
   for (const g of glbs) assert.ok(!ip.has(g.replace(/^assets_lite\//, 'assets/')), `GLB gỡ vì bản quyền lọt vào: ${g}`);
   for (const g of glbs.filter((x) => x.startsWith('assets/'))) assert.ok(paths.includes(g.replace(/^assets\//, 'assets_lite/')), `thiếu lite của ${g}`);
-  for (const must of ['index.html', 'js/main.js', 'js/assets.js', 'lib/three.module.js', 'css/style.css', 'sw.js', 'netprobe.html', 'version.json', '_headers', '404.html']) assert.ok(paths.includes(must), must);
+  for (const must of ['index.html', 'js/main.js', 'js/assets.js', 'lib/three.module.js', 'css/style.css', 'sw.js', 'netprobe.html', 'version.json', '_headers', '404.html', 'robots.txt']) assert.ok(paths.includes(must), must);
   const v = JSON.parse(p.plan.find((e) => e.path === 'version.json').content);
   assert.equal(v.sha, execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
   assert.match(v.date, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
@@ -136,7 +154,7 @@ test('deploy_pages: chưa đăng nhập Cloudflare → in hướng dẫn cho ch�
   assert.match(bad.stderr, /không hợp lệ/);
 });
 
-test('js/assets.js ASSET_SRC: github.io → cdn; *.pages.dev / tên miền riêng / IP LAN / host lạ → pages (cùng origin; cờ ?assetsrc bị bỏ qua); localhost → local, cờ chỉ có tác dụng ở đây', () => {
+test('js/assets.js ASSET_SRC: github.io → cdn; *.workers.dev / *.pages.dev / tên miền riêng / IP LAN / host lạ → pages (cùng origin; cờ ?assetsrc bị bỏ qua); localhost → local, cờ chỉ có tác dụng ở đây', () => {
   const isLocal = assetsJs.match(/^const IS_LOCAL = .*$/m)[0];
   const block = assetsJs.slice(assetsJs.indexOf('const CDN_HOST'), assetsJs.indexOf('})();', assetsJs.indexOf('export const ASSET_SRC')) + 5)
     .replace('export const ASSET_SRC', 'const ASSET_SRC');
@@ -145,6 +163,7 @@ test('js/assets.js ASSET_SRC: github.io → cdn; *.pages.dev / tên miền riên
     // eslint-disable-next-line no-new-func
     return new Function('location', `${isLocal}\n${block}\nreturn ASSET_SRC;`)({ hostname: u.hostname, search: u.search });
   };
+  assert.equal(decide('https://haiphong3d.legendarytvst-d1d.workers.dev/'), 'pages');
   assert.equal(decide('https://haiphong3d.pages.dev/'), 'pages');
   assert.equal(decide('https://abc123.haiphong3d.pages.dev/?assetsrc=cdn'), 'pages');
   assert.equal(decide('https://tungtase04539.github.io/hp-world/'), 'cdn');
@@ -163,7 +182,7 @@ test('js/assets.js ASSET_SRC: github.io → cdn; *.pages.dev / tên miền riên
 // ---------- vòng sửa 1 (phản biện 21/10/2026) ----------
 import { checkContent } from '../../tools/build_pages.mjs';
 import { genericSign, isAllowedSignText, FALLBACK_SIGNS, LANDMARK_SIGNS } from '../../tools/pano_loop/sign_generic.mjs';
-import { parseProjectDomain, parseDeployDomain, resolveSite } from '../../tools/deploy_pages.mjs';
+import { wranglerConfig, parseDeployHosts, resolveSite, COMPAT_DATE } from '../../tools/deploy_pages.mjs';
 import { checkGone, cdnUrls } from '../../tools/check_cdn_gone.mjs';
 
 test('lưới nội dung: khoá / ảnh base64 / máy chủ ảnh Google / C:/Users → cấm; ảnh thử 1×1 nhỏ thì qua', () => {
@@ -183,30 +202,55 @@ test('lưới nội dung: khoá / ảnh base64 / máy chủ ảnh Google / C:/Us
   for (const [p, src] of Object.entries(ok)) assert.deepEqual(checkContent(p, src, rules).errors, [], p);
 });
 
-test('lưới nội dung: dấu vết audit/ / Street View chỉ qua ở tệp đã ghi trong provenanceAcknowledged (và được đánh dấu)', () => {
-  const src = '// GENERATED từ audit/audit_enriched.json (551 pano Street View)\nexport const X = 1;';
-  assert.match(checkContent('js/new_table.js', src, rules).errors[0], /provenanceAcknowledged/);
-  const c = checkContent('js/facade_evidence.js', src.replace(' (551 pano Street View)', ''), rules);   // maxHits 1
+test('lưới nội dung: SAU khi gỡ chú thích "audit/" / Street View / Google bị cấm ở MỌI tệp; chỉ cụm ghi công đã duyệt qua', () => {
+  for (const src of ['export const SRC = "audit/x.json";', 'export const K = { streetView: 1 };', 'const t = "Google Earth";', 'export const FLAG = { GOOGLE: 4 };'])
+    assert.match(checkContent('js/new_table.js', src, rules).errors.join('\n'), /SAU khi gỡ chú thích/, src);
+  // cụm ghi công giấy phép đã duyệt → qua, đếm; thêm "Google" ngoài cụm hoặc vượt maxHits → từ chối
+  const i18n = 'const a = "Overture Maps (Google Open Buildings CC BY 4.0)", b = "Google Open Buildings";';
+  const c = checkContent('js/i18n.js', i18n, rules);
   assert.deepEqual(c.errors, []);
-  assert.equal(c.provenance, 1);
-  assert.equal(checkContent('js/facade_evidence.js', 'export const X = 1;', rules).provenance, 0);
+  assert.equal(c.provenance, 2);
+  assert.match(checkContent('js/i18n.js', i18n + ' const x = "Google Earth";', rules).errors.join('\n'), /SAU khi gỡ chú thích/);
+  assert.match(checkContent('js/i18n.js', i18n + ' const y = "Google Open Buildings";', rules).errors.join('\n'), /maxHits 2/);
+  for (const r of MANIFEST.provenanceAcknowledged) for (const t of r.tokens) assert.ok(Number.isInteger(t.maxHits) && t.maxHits >= 1 && t.text, r.path);
+  assert.ok(!MANIFEST.provenanceAcknowledged.some((r) => r.tokens.some((t) => /street ?view|earth|audit/i.test(t.text))), 'không bao giờ duyệt ghi chú nguồn Street View/Earth');
+});
+
+test('gỡ chú thích bằng esbuild: js gỡ hết (giữ chuỗi giống chú thích), lib/ giữ giấy phép, HTML gỡ <!-- --> + chú thích script/style nội tuyến', () => {
+  const js = [
+    '// đối chiếu Street View pano_014',
+    'import { A } from "./a.js"; /* Google Earth */',
+    "export const S = \"// không phải chú thích\", U = '/* chuỗi */', G = `${A} // x`;",
+    '/*! giữ-hay-bỏ */',
+    'export const N = [1, -0.785];',
+  ].join('\n');
+  const r = releaseText('js/x.js', js);
+  assert.ok(!/Street View|Google Earth|giữ-hay-bỏ/.test(r.out), r.out);
+  assert.ok(r.out.includes('"// không phải chú thích"'));
+  assert.ok(r.out.includes('/* chuỗi */'));
+  assert.ok(r.out.includes('${A} // x'));
+  assert.match(r.out, /from\s*"\.\/a\.js"/);
+  assert.equal(r.check, r.out);
+  const lib = releaseText('lib/three.module.js', ['/**', ' * @license', ' * Copyright 2010-2026 Three.js Authors', ' * SPDX-License-Identifier: MIT', ' */', '// ghi chú thường', 'export const R = 1;'].join('\n'));
+  assert.match(lib.out, /@license[\s\S]*MIT/);
+  assert.ok(!lib.out.includes('ghi chú thường'));
+  assert.ok(!lib.check.includes('@license'), 'lưới nội dung kiểm lib/ trên bản đã gỡ cả giấy phép');
+  const html = '<!DOCTYPE html><!-- Street View --><html><head><style>/* Google */ body{color:red}</style>'
+    + '<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script></head>'
+    + '<body><script type="module">// pano audit/x\nimport "./js/main.js";</script><p>xin chào</p></body></html>';
+  const h = stripHtml('index.html', html);
+  assert.ok(!/Street View|Google|audit\//.test(h), h);
+  assert.ok(h.includes('{ "imports": { "three": "./lib/three.module.js" } }'), 'importmap giữ nguyên');
+  assert.match(h, /import\s*"\.\/js\/main\.js"/);
+  assert.ok(h.includes('<p>xin chào</p>'));
+  assert.throws(() => releaseText('js/bad.js', 'export const = ;'), /esbuild không đọc được/);
+  // chữ biển chỉ còn trong CHÚ THÍCH → không tính (đã gỡ khỏi bản phát hành)
+  const orig = "// biển cũ: 'PHỞ QUANG TRUNG'\nexport const B = 'TOẢN AUTO';";
+  assert.deepEqual(signLikeLiterals(orig, releaseText('js/n.js', orig).out), ['TOẢN AUTO']);
 });
 
 // ---------- vòng sửa 2 (phản biện 21/10/2026) ----------
 import { signLikeLiterals, signFindings, signHash, nextSignBaseline, parseSignBaseline, SIGN_BASELINE_PATH } from '../../tools/build_pages.mjs';
-
-test('provenanceAcknowledged theo SỐ LẦN NHẮC (maxHits), không miễn cả tệp: thêm ghi chú Street View mới vào world.js → từ chối', () => {
-  for (const r of MANIFEST.provenanceAcknowledged) assert.ok(Number.isInteger(r.maxHits) && r.maxHits >= 1, `${r.path}: thiếu maxHits`);
-  const max = rules.provenanceAck.get('js/world.js');
-  const at = (n) => Array.from({ length: n }, (_, i) => `// ${i}: đối chiếu Street View`).join('\n');
-  const ok = checkContent('js/world.js', at(max), rules);
-  assert.deepEqual(ok.errors, []);
-  assert.equal(ok.provenance, max);
-  assert.match(checkContent('js/world.js', at(max + 1), rules).errors.join('\n'), /maxHits/);
-  // manifest cũ không ghi maxHits → coi là 0 → mọi lần nhắc bị chặn
-  const r0 = compileRules({ ...MANIFEST, provenanceAcknowledged: [{ path: 'js/world.js' }] });
-  assert.match(checkContent('js/world.js', at(1), r0).errors.join('\n'), /maxHits 0/);
-});
 
 test('chữ giống biển hiệu trong MỌI tệp mã: tên cửa hàng thật MỚI → từ chối; từ chung / đã biết / được duyệt → qua', () => {
   const src = [
@@ -273,23 +317,42 @@ test('biển hiệu: tên kinh doanh / tên người → từ chung theo loại;
   assert.ok(!isAllowedSignText('THẨM MỸ MẮT ĐẸP BS. CHIẾN'));
 });
 
-test('deploy_pages: tên miền THẬT của dự án (tên trùng → có đuôi), không kiểm theo url manifest khi không biết', () => {
-  const table = [
-    '┌──────────────┬───────────────────────────────┬──────────────┬───────────────┐',
-    '│ Project Name │ Project Domains               │ Git Provider │ Last Modified │',
-    '├──────────────┼───────────────────────────────┼──────────────┼───────────────┤',
-    '│ haiphong3d-x │ haiphong3d-x.pages.dev        │ No           │ 1 day ago     │',
-    '│ haiphong3d   │ haiphong3d-7ux.pages.dev, game.example.vn │ No │ 1 minute ago │',
-    '└──────────────┴───────────────────────────────┴──────────────┴───────────────┘',
+test('deploy_pages: cấu hình wrangler cạnh dist + địa chỉ THẬT trong đầu ra wrangler deploy (workers.dev / tên miền riêng)', () => {
+  const wc = wranglerConfig('haiphong3d', 'C:/x/pages/dist');
+  assert.equal(path.resolve(wc.file), path.resolve('C:/x/pages/wrangler.jsonc'));
+  assert.deepEqual(wc.config, { name: 'haiphong3d', compatibility_date: COMPAT_DATE, observability: { enabled: false }, workers_dev: true,
+    assets: { directory: './dist', not_found_handling: '404-page' } });
+  const out = [
+    'Uploaded haiphong3d (3.10 sec)', 'Deployed haiphong3d triggers (0.80 sec)',
+    '  https://haiphong3d.legendarytvst-d1d.workers.dev', 'Current Version ID: 1234',
+    'Version Preview URL: https://ab12cd34-haiphong3d.legendarytvst-d1d.workers.dev',
   ].join('\n');
-  assert.equal(parseProjectDomain(table, 'haiphong3d'), 'haiphong3d-7ux.pages.dev');
-  assert.equal(parseProjectDomain(table, 'khac'), null);
-  assert.equal(parseProjectDomain('| haiphong3d | haiphong3d.pages.dev | No |', 'haiphong3d'), 'haiphong3d.pages.dev');
-  assert.equal(parseDeployDomain('✨ Deployment complete! Take a peek over at https://1a2b3c4d.haiphong3d-7ux.pages.dev'), 'haiphong3d-7ux.pages.dev');
-  assert.equal(parseDeployDomain('không có địa chỉ'), null);
-  assert.deepEqual(resolveSite('https://haiphong3d.pages.dev/', 'haiphong3d.pages.dev'), { url: 'https://haiphong3d.pages.dev/', mismatch: false });
-  assert.deepEqual(resolveSite('https://haiphong3d.pages.dev/', 'haiphong3d-7ux.pages.dev'), { url: 'https://haiphong3d-7ux.pages.dev/', mismatch: true });
-  assert.deepEqual(resolveSite('https://haiphong3d.pages.dev/', null), { url: null, mismatch: false });
+  assert.deepEqual(parseDeployHosts(out, 'haiphong3d'), ['haiphong3d.legendarytvst-d1d.workers.dev'], 'bỏ địa chỉ xem trước');
+  assert.deepEqual(parseDeployHosts(out, 'khac'), []);
+  assert.deepEqual(parseDeployHosts(out + '\n  game.example.vn (custom domain)', 'haiphong3d'), ['game.example.vn', 'haiphong3d.legendarytvst-d1d.workers.dev']);
+  assert.deepEqual(parseDeployHosts('không có địa chỉ', 'haiphong3d'), []);
+  const W = 'haiphong3d.legendarytvst-d1d.workers.dev';
+  assert.deepEqual(resolveSite('https://' + W + '/', [W]), { url: 'https://' + W + '/', mismatch: false });
+  assert.deepEqual(resolveSite('https://' + W + '/', ['game.example.vn', W]), { url: 'https://' + W + '/', mismatch: false }, 'manifest trùng host đã in');
+  assert.deepEqual(resolveSite('https://' + W + '/', ['haiphong3d.moi.workers.dev']), { url: 'https://haiphong3d.moi.workers.dev/', mismatch: true }, 'đổi subdomain');
+  assert.deepEqual(resolveSite(null, [W]), { url: 'https://' + W + '/', mismatch: true }, 'manifest không mô tả dự án này');
+  assert.deepEqual(resolveSite('https://' + W + '/', []), { url: null, mismatch: false });
+  assert.equal(MANIFEST.sites.find((x) => x.project).url, 'https://' + W + '/');
+  assert.ok(!MANIFEST.sites.some((x) => /pages\.dev/.test(x.url)), 'manifest không còn pages.dev');
+  const dp = fs.readFileSync(path.join(ROOT, 'tools/deploy_pages.mjs'), 'utf8');
+  assert.ok(!/'pages',\s*'(?:project|deploy)'/.test(dp), 'không còn wrangler pages project create / pages deploy');
+});
+
+test('stub wrangler deploy: đọc cấu hình, in địa chỉ workers.dev mà deploy_pages đọc được', () => {
+  const stub = path.join(ROOT, 'tests/pages/stub_wrangler.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hpw-dp-'));
+  try {
+    const wc = wranglerConfig('haiphong3d', path.join(dir, 'dist'));
+    fs.writeFileSync(wc.file, JSON.stringify(wc.config));
+    const r = spawnSync(process.execPath, [stub, 'deploy', '--config', wc.file], { encoding: 'utf8', env: { ...process.env, STUB_SUBDOMAIN: 'abc-d1d' } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(parseDeployHosts(r.stdout, 'haiphong3d'), ['haiphong3d.abc-d1d.workers.dev']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('check_cdn_gone: repo công khai / không rõ → không hỏi jsDelivr; riêng tư → báo URL còn phát', async () => {

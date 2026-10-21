@@ -51,8 +51,8 @@ mời) rồi mới đóng.
 Trang quản trị: **http://127.0.0.1:9101/admin**. Trang này chỉ mở được trên chính máy này. Mã đăng nhập là dòng
 `ADMIN_TOKEN=` trong file `server\.env`.
 
-> **Trang chơi chuyển sang Cloudflare Pages (mục 17).** Sau khi làm xong mục 17, mọi link
-> `https://tungtase04539.github.io/hp-world/…` trong sổ tay này đổi thành **`https://haiphong3d.pages.dev/…`** (giữ nguyên
+> **Trang chơi chuyển sang Cloudflare (mục 17).** Sau khi làm xong mục 17, mọi link
+> `https://tungtase04539.github.io/hp-world/…` trong sổ tay này đổi thành **`https://haiphong3d.legendarytvst-d1d.workers.dev/…`** (giữ nguyên
 > phần phía sau, ví dụ `?server=…` hoặc `netprobe.html?s=…`), và "đưa bản mới lên GitHub Pages" đổi thành lệnh
 > **`node tools/deploy_pages.mjs`**.
 
@@ -454,8 +454,8 @@ PowerShell trong thư mục dự án (`C:\Users\Admin\hp-world` → thanh địa
    `Máy chủ chạy đúng bản mã trên máy (xxxxxxx)` và `Trang chơi của bạn bè (GitHub Pages) có đủ bản này (xxxxxxx)`.
    Thấy dòng **[CHÚ Ý]** "BẢN CŨ" / "chưa có version.json" / "KHÁC mã trên máy" thì làm đúng việc dòng đó ghi. Trên màn tiêu
    đề của game (trang GitHub Pages), dòng chữ nhỏ dưới cùng ghi `… · bản xxxxxxx` — đó là bản bạn bè đang chơi.
-   **Trên trang Cloudflare (`*.pages.dev`, mục 17) dòng `· bản xxxxxxx` chưa hiện** (màn tiêu đề hiện chỉ đọc bản ở trang
-   GitHub): xem bản bạn bè đang chơi bằng cách mở `https://haiphong3d.pages.dev/version.json` (dòng `"sha"`, 7 ký tự đầu) hoặc
+   **Trên trang Cloudflare (`*.workers.dev`, mục 17) dòng `· bản xxxxxxx` chưa hiện** (màn tiêu đề hiện chỉ đọc bản ở trang
+   GitHub): xem bản bạn bè đang chơi bằng cách mở `https://haiphong3d.legendarytvst-d1d.workers.dev/version.json` (dòng `"sha"`, 7 ký tự đầu) hoặc
    mục **"Phiên bản"** của `trang-thai.cmd`.
 
 ### 16.2 Khoảng 30 phút trước giờ hẹn: mở máy chủ với đường link tạm
@@ -613,12 +613,13 @@ Vì lý do này, trong buổi thử **chỉ ngắt khi thật cần**, và đừ
 
 ---
 
-## 17. Chuyển sang Cloudflare Pages + repo riêng tư
+## 17. Chuyển sang Cloudflare (Workers, trang tĩnh) + repo riêng tư
 
 **Vì sao.** Kho mã trên GitHub có ảnh Google Street View chỉ dùng để đối chiếu nội bộ (thư mục `audit/`), nên kho phải chuyển
 sang **riêng tư**. Khi kho riêng tư thì trang chơi `https://tungtase04539.github.io/hp-world/` (GitHub Pages miễn phí) **và**
-chỗ tải mô hình 3D mới (raw.githubusercontent, jsDelivr) **ngừng chạy**. Thay bằng **Cloudflare Pages** (miễn phí): game và
-mô hình 3D nằm chung một chỗ, **`https://haiphong3d.pages.dev/`**. Bản đưa lên chỉ gồm đúng các tệp game cần khi chạy — không
+chỗ tải mô hình 3D mới (raw.githubusercontent, jsDelivr) **ngừng chạy**. Thay bằng **Cloudflare** (miễn phí; Worker chỉ
+phục vụ tệp tĩnh — Cloudflare đã gộp "Pages" vào "Workers"): game và mô hình 3D nằm chung một chỗ,
+**`https://haiphong3d.legendarytvst-d1d.workers.dev/`**. Bản đưa lên chỉ gồm đúng các tệp game cần khi chạy — không
 có ảnh `audit/`, mã máy chủ, tài liệu, khoá bí mật, không có các mô hình đã gỡ vì bản quyền. Bảng biển hiệu tự sinh
 (`js/shopsigns.js`) chỉ còn từ chung theo loại, **nhưng biển vẽ tay trong `js/world.js` vẫn còn tên cửa hàng thật** (xem "Chưa
 sạch hẳn" ngay dưới). Công cụ dựng tự từ chối nếu thấy khoá, ảnh nhúng, địa chỉ ảnh Google, hoặc chữ biển hiệu **mới** không phải
@@ -627,52 +628,67 @@ từ chung; tên thật cũ trong `world.js` thì nó chỉ **cảnh báo** (đ�
 > **Chưa sạch hẳn — anh cần quyết** (phản biện 21/10/2026):
 > - **Tên cửa hàng / tên người THẬT trên biển vẫn còn** trong `js/world.js` (khoảng 200+ tên đọc từ ảnh pano, vd. biển xe ô tô,
 >   kính mắt, nhà thuốc, quán trà sữa, salon tóc, có cả số nhà) — trái quy tắc 21/10 "biển chỉ từ chung". Có ở **cả** bản
->   `haiphong3d.pages.dev` lẫn trang `github.io` cũ. Tệp `world.js` đang được việc khác sửa nên chưa gỡ được ngay; gỡ xong
+>   `haiphong3d.legendarytvst-d1d.workers.dev` lẫn trang `github.io` cũ. Tệp `world.js` đang được việc khác sửa nên chưa gỡ được ngay; gỡ xong
 >   lập trình viên chạy `node tools/build_pages.mjs --sign-baseline`. Trong lúc chờ: công cụ dựng in **CẢNH BÁO** số tên còn lại
 >   mỗi lần dựng và **từ chối** mọi tên mới. Anh quyết: chờ gỡ xong rồi mới đưa lên, hay đưa lên trước.
-> - Bản đưa lên **vẫn có dữ liệu dẫn xuất từ ảnh Street View** (không có ảnh, nhưng có bảng số liệu đọc từ 551 ảnh pano: mặt
->   tiền, số tầng, màu tường, cây, vỉa hè, vật thể đường phố, vị trí biển). Điều khoản Google hạn chế cả nội dung dẫn xuất từ
->   ảnh của họ. Danh sách tệp: `tools/pages_manifest.json` mục `provenanceAcknowledged`; mỗi lần dựng in **CẢNH BÁO**. Muốn bỏ
->   hẳn thì phải dựng lại các bảng đó từ nguồn khác (OSM, ảnh anh tự chụp) — việc lớn, cần anh duyệt.
-> - Mô hình **Nhà hát lớn** (`nhahat.glb`) có chân dung lấy từ pikvip.com, **không rõ giấy phép** (rủi ro trung bình). Bản
->   trước trên nhánh assets (commit `7eeb5fc`) dùng ảnh 1946 chính thức trên Wikimedia Commons; đổi về bản đó cần anh đồng ý.
+> - Bản đưa lên **vẫn có dữ liệu dẫn xuất từ ảnh pano** (không có ảnh; chỉ số liệu: mặt tiền, số tầng, màu tường, cây, vỉa
+>   hè, vật thể đường phố, vị trí biển) — **chủ dự án chọn giữ (21/10)** vì đó là sự kiện, không phải ảnh. Công cụ dựng **gỡ
+>   mọi chú thích** khỏi mã phát hành (giữ chú thích giấy phép của thư viện three.js) và **từ chối** nếu tệp phát hành còn chữ
+>   "Street View", "Google", "audit/" hay đường dẫn máy cá nhân — ngoại lệ duy nhất là dòng ghi công giấy phép bộ dữ liệu nhà
+>   "Google Open Buildings" (CC BY 4.0, bắt buộc ghi). Danh sách ngoại lệ: `tools/pages_manifest.json` mục
+>   `provenanceAcknowledged`; không thêm khi chưa được anh duyệt.
+> - Trong lúc **thử kín**, trang báo máy tìm kiếm **không lập chỉ mục** (`robots.txt` chặn hết + header `X-Robots-Tag: noindex,
+>   nofollow`). Khi mở công khai, báo lập trình viên bỏ.
+> - Mô hình **Nhà hát lớn** (`nhahat.glb`) có chân dung MÀU lấy từ pikvip.com, **không rõ giấy phép** (rủi ro trung bình) —
+>   **chủ dự án chọn giữ (21/10)**, chấp nhận rủi ro. (Phương án dự phòng nếu sau này phải đổi: bản trên nhánh assets commit
+>   `7eeb5fc` dùng ảnh 1946 trên Wikimedia Commons.)
 > - Màn chờ ghi: mô hình địa danh "dựng từ ảnh, phần lớn từ Wikimedia Commons (giấy phép theo từng ảnh) — danh sách tác giả và
 >   giấy phép từng ảnh đang được bổ sung". Ghi đúng tên tác giả + giấy phép từng ảnh (điều kiện của CC BY-SA) cần tra lại trang
 >   Commons của từng ảnh gốc (chưa lưu trong tài liệu).
 > - jsDelivr **giữ bản sao** các mô hình game đã tải trước đây (kể cả mô hình đã gỡ vì bản quyền), kể cả sau khi kho riêng tư —
 >   xem bước 6b.
 
-Làm **đúng thứ tự** dưới đây, một lần, khoảng 30 phút. Mở PowerShell trong `C:\Users\Admin\hp-world` như mục 0 (cách 3).
+Làm **đúng thứ tự** dưới đây, một lần, khoảng 30 phút. Mở PowerShell trong `C:UsersAdminhp-world` như mục 0 (cách 3).
 
-1. **Đăng nhập Cloudflare (chỉ một lần trên máy này).** Dán:
-   `npx --yes wrangler@4 login`
-   → trình duyệt mở trang Cloudflare → đăng nhập **tài khoản Cloudflare của anh** (cùng tài khoản dùng cho tunnel) → bấm
-   **Allow**. PowerShell báo đăng nhập thành công. (Lệnh này chỉ anh chạy, trên máy anh; không gửi ai kết quả của nó.)
-2. **Đưa game lên.** Dán:
+> **Đã làm (21/10/2026):** `wrangler login` trên máy này **đã xong**, và **lần đưa lên đầu tiên đã xong** — trang chạy ở
+> **`https://haiphong3d.legendarytvst-d1d.workers.dev/`**. Không cần tạo "dự án Pages" nào: wrangler 4.15x tự chuyển lệnh `pages` sang **Worker có tệp tĩnh**
+> tên `haiphong3d`; `node tools/deploy_pages.mjs` giờ dùng thẳng `wrangler deploy`.
+>
+> **Về địa chỉ:** phần `legendarytvst-d1d` là **subdomain workers.dev của tài khoản Cloudflare** (mang tên tài khoản của anh,
+> ai mở link cũng thấy). Muốn đổi: dash.cloudflare.com → **Workers & Pages** → bên phải mục **Subdomain** (subdomain
+> `*.workers.dev` của tài khoản) → **Change**. Hoặc sau này gắn **tên miền riêng**: Workers & Pages → Worker `haiphong3d` →
+> **Settings → Domains & Routes → Add → Custom domain**. Đổi theo cách nào thì cũng: (a) báo lập trình viên sửa `"url"` của site
+> Cloudflare trong `tools/pages_manifest.json`, (b) sửa `ALLOWED_ORIGINS` trong `server.env` (bước 4) sang địa chỉ mới, rồi
+> (c) gửi bạn bè link mới. Lệnh `deploy_pages` in rõ khi địa chỉ thật khác manifest (thoát mã 3).
+
+1. **Đăng nhập Cloudflare** — **đã xong** trên máy này. Chỉ làm lại khi `deploy_pages` báo **"CHƯA ĐĂNG NHẬP Cloudflare"**:
+   dán `npx --yes wrangler@4 login` → trình duyệt mở trang Cloudflare → đăng nhập **tài khoản Cloudflare của anh** → bấm
+   **Allow**. (Lệnh này chỉ anh chạy, trên máy anh; không gửi ai kết quả của nó.)
+2. **Đưa game lên** (lần đầu đã xong; chạy lại mỗi khi có bản mới). Dán:
    `node tools/deploy_pages.mjs`
-   Lần đầu mất vài phút (tải khoảng 115 MB lên). Cuối cùng phải thấy:
-   **`XONG: https://haiphong3d.pages.dev/ đang chạy bản xxxxxxx.`**
-   - Thấy **"CHƯA ĐĂNG NHẬP Cloudflare"** → làm lại bước 1.
-   - Thấy **"CHÚ Ý … chưa báo bản"** → đợi 2 phút rồi chạy lại lệnh (trang mới cần ít phút để có tên miền).
-   - Thấy **"ĐÃ LÊN: https://haiphong3d-xxxx.pages.dev/ … NHƯNG tools/pages_manifest.json còn ghi …"** (tên `haiphong3d` đã
-     có người khác dùng, Cloudflare cấp địa chỉ có đuôi) → **ghi lại đúng địa chỉ in sau chữ "ĐÃ LÊN"**, báo lập trình viên sửa
-     `tools/pages_manifest.json`; ở **mọi** bước sau dùng địa chỉ đó thay cho `haiphong3d.pages.dev`. Khi đó
-     `https://haiphong3d.pages.dev/` là trang của **người khác**: đừng mở, đừng gửi, **đừng** thêm vào `ALLOWED_ORIGINS`.
-   - Thấy **"KHÔNG đọc được tên miền"** → xem địa chỉ trong dash.cloudflare.com → Workers & Pages → dự án, báo lập trình viên.
-3. **Kiểm tra trang mới.** Mở `https://haiphong3d.pages.dev/` trên máy tính **và** trên điện thoại: màn chờ hiện, bấm **Bắt
+   Mất vài phút (tải khoảng 115 MB lên; tệp không đổi thì không tải lại). Cuối cùng phải thấy:
+   **`XONG: https://haiphong3d.legendarytvst-d1d.workers.dev/ đang chạy bản xxxxxxx.`**
+   - Thấy **"CHƯA ĐĂNG NHẬP Cloudflare"** → làm bước 1.
+   - Thấy **"CHÚ Ý … chưa báo bản"** → đợi 2 phút rồi chạy lại lệnh.
+   - Thấy **"ĐÃ LÊN: https://… NHƯNG tools/pages_manifest.json còn ghi …"** (anh vừa đổi subdomain / thêm tên miền riêng) →
+     **ghi lại đúng địa chỉ in sau chữ "ĐÃ LÊN"**, báo lập trình viên sửa `tools/pages_manifest.json`; ở **mọi** bước sau dùng
+     địa chỉ đó.
+   - Thấy **"KHÔNG đọc được địa chỉ"** → xem địa chỉ trong dash.cloudflare.com → Workers & Pages → Worker `haiphong3d`, báo
+     lập trình viên.
+3. **Kiểm tra trang mới.** Mở `https://haiphong3d.legendarytvst-d1d.workers.dev/` trên máy tính **và** trên điện thoại: màn chờ hiện, bấm **Bắt
    đầu**, đi lại gần **Nhà hát lớn** thấy mô hình 3D đầy đủ. Bấm nút **LITE** trên màn chờ, thử lại một lần.
 4. **Cho máy chủ game nhận trang mới.** Dùng **đúng địa chỉ dòng "XONG:" ở bước 2 in ra** (thường là
-   `https://haiphong3d.pages.dev`; bỏ dấu `/` ở cuối). Mở `server\.env` bằng Notepad, tìm dòng bắt đầu bằng `ALLOWED_ORIGINS=`:
+   `https://haiphong3d.legendarytvst-d1d.workers.dev`; bỏ dấu `/` ở cuối). Mở `server\.env` bằng Notepad, tìm dòng bắt đầu bằng `ALLOWED_ORIGINS=`:
    - **Có dòng đó** → thêm địa chỉ trên và một dấu phẩy **ngay sau dấu `=`**.
    - **Không có dòng đó** (thường gặp: `server\.env` tự sinh lần đầu chỉ có các khoá bí mật, máy chủ đang dùng danh sách mặc
      định trong mã) → xuống **cuối tệp**, thêm **nguyên một dòng mới** như ví dụ dưới (giữ nguyên phần sau địa chỉ của anh).
-   Ví dụ (khi địa chỉ là `https://haiphong3d.pages.dev`):
-   `ALLOWED_ORIGINS=https://haiphong3d.pages.dev,https://tungtase04539.github.io,http://localhost:*,http://127.0.0.1:*`
+   Ví dụ (khi địa chỉ là `https://haiphong3d.legendarytvst-d1d.workers.dev`):
+   `ALLOWED_ORIGINS=https://haiphong3d.legendarytvst-d1d.workers.dev,https://tungtase04539.github.io,http://localhost:*,http://127.0.0.1:*`
    Chỉ có **một** dòng `ALLOWED_ORIGINS=` trong tệp.
    Lưu tệp, nhấp đúp `tat-may-chu.cmd`, rồi mở lại máy chủ như mọi khi (`mo-may-chu-tam-thoi.cmd` hoặc `mo-may-chu.ps1`).
-   Kiểm tra: mở `https://haiphong3d.pages.dev/?server=<địa chỉ máy chủ>` → vào được chơi chung.
-5. **Đổi link gửi bạn bè.** Từ nay gửi `https://haiphong3d.pages.dev/?server=<địa chỉ máy chủ>` (thay cho link `github.io`);
-   trang đo mạng: `https://haiphong3d.pages.dev/netprobe.html?s=<địa chỉ máy chủ>`. Với trình duyệt, đây là **trang mới**:
+   Kiểm tra: mở `https://haiphong3d.legendarytvst-d1d.workers.dev/?server=<địa chỉ máy chủ>` → vào được chơi chung.
+5. **Đổi link gửi bạn bè.** Từ nay gửi `https://haiphong3d.legendarytvst-d1d.workers.dev/?server=<địa chỉ máy chủ>` (thay cho link `github.io`);
+   trang đo mạng: `https://haiphong3d.legendarytvst-d1d.workers.dev/netprobe.html?s=<địa chỉ máy chủ>`. Với trình duyệt, đây là **trang mới**:
    lần đầu bạn bè được hỏi lại hộp **"Máy chủ lạ"** và phải nhập **mã khôi phục** một lần (như mục 16.5) — dặn họ giữ mã;
    lựa chọn chất lượng/ngôn ngữ về mặc định.
 6. **CHỈ SAU KHI bước 2–5 đã xong**, chuyển kho sang riêng tư. Dán:
@@ -701,7 +717,7 @@ Muốn so với một trang khác: thêm `-PagesUrl https://…` sau lệnh `tra
 |---|---|
 | Chuyển kho riêng tư (bước 6) **trước** khi trang Cloudflare chạy (bước 2–3) | Link `github.io` chết ngay, mô hình 3D không tải được → bạn bè **không vào được** cho tới khi làm xong bước 1–3 |
 | Quên bước 4 (`ALLOWED_ORIGINS`) | Trang Cloudflare chơi một mình được nhưng **không vào được máy chủ** (máy chủ từ chối trang lạ) |
-| Thêm `https://haiphong3d.pages.dev` vào `ALLOWED_ORIGINS` khi bước 2 báo địa chỉ **khác** | Cho trang của **người lạ** nối vào máy chủ của anh — chỉ thêm đúng địa chỉ bước 2 in ra |
+| Đổi subdomain workers.dev / thêm tên miền riêng mà không sửa `ALLOWED_ORIGINS` + manifest | Trang mới **không vào được máy chủ**; `trang-thai` so phiên bản với địa chỉ cũ — chỉ dùng đúng địa chỉ bước 2 in ra |
 | Để lâu giữa bước 2 và bước 6 | Kho + trang `github.io` vẫn công khai (lịch sử kho còn ảnh `audit/`) — làm bước 6 **trong cùng ngày** |
 | Bỏ qua bước 6b | Mô hình cũ (kể cả mô hình đã gỡ vì bản quyền) có thể vẫn tải được từ jsDelivr |
 | Gửi link mới (bước 5) trước bước 4 | Bạn bè mở link mới bị báo lỗi kết nối máy chủ |

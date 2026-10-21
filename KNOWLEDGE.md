@@ -279,7 +279,7 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Nhánh mồ côi **`assets-storage`** chứa `assets/*.glb`; game tải qua
   `https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/` (CORS *, giới hạn 100MB/file).
 - `js/assets.js`: `ASSET_BASE` = '' khi localhost (dùng assets/ local), ngược lại = raw CDN.
-  **Từ 21/10/2026:** `ASSET_SRC` — `*.pages.dev` (Cloudflare Pages) tải GLB CÙNG origin (`assets/…?v=<ASSETS_SHA>`, đóng vào bản
+  **Từ 21/10/2026:** `ASSET_SRC` — Cloudflare (`*.workers.dev`, `*.pages.dev`, tên miền riêng) tải GLB CÙNG origin (`assets/…?v=<ASSETS_SHA>`, đóng vào bản
   dựng bởi `tools/build_pages.mjs`); jsDelivr/raw chỉ còn cho mirror GitHub Pages trong lúc chuyển (§9).
 - `.gitignore` có `assets/*.glb` trên nhánh code. Khi thêm model mới:
   1) để file vào `assets/` local để test; 2) commit file đó vào nhánh `assets-storage` và push;
@@ -686,46 +686,60 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 9. Deploy
 
-- **CLOUDFLARE PAGES (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
-  chết GitHub Pages (gói free), jsDelivr và raw.githubusercontent ⇒ game + GLB phục vụ CÙNG origin `https://haiphong3d.pages.dev/`.
+- **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
+  chết GitHub Pages (gói free), jsDelivr và raw.githubusercontent ⇒ game + GLB phục vụ CÙNG origin **`https://haiphong3d.legendarytvst-d1d.workers.dev/`**
+  (Worker `haiphong3d` CHỈ có static assets — wrangler 4.15x không còn tạo dự án Pages, xem §10; `legendarytvst-d1d` = subdomain
+  workers.dev của tài khoản Cloudflare, chủ dự án đổi được ở dashboard → khi đổi/thêm tên miền riêng: sửa `url` site Cloudflare
+  trong `tools/pages_manifest.json` + `ALLOWED_ORIGINS`). Tên công cụ giữ `*_pages` cho ổn định.
   - `node tools/build_pages.mjs [--commit <rev>] [--out <dir>]` → `C:/Users/Admin/hp-world-work/pages/dist` (+ `dist.build.json`
     = dấu "do build_pages tạo", danh sách tệp). Đọc **object git của commit** (`git ls-tree`/`cat-file`), KHÔNG đọc cây làm việc.
     Chép CHỈ tệp khớp `tools/pages_manifest.json` `include` (trừ `exclude`: js/shared chỉ máy chủ dùng, addon three không ai
     import). GLB: tập URL `tools/asset_urls.mjs` (chung với `check_assets.mjs`) **TRỪ IP_REMOVED**, cả `assets/` lẫn
-    `assets_lite/`, lấy từ object git của ASSETS_SHA (không tải từ GitHub). Sinh `version.json` {sha,date}, `_headers`, `404.html`
-    (**bắt buộc**: thiếu 404.html thì Pages coi là SPA, tệp thiếu trả index.html 200 → GLB lite "tải được" HTML, sw.js cache nó).
+    `assets_lite/`, lấy từ object git của ASSETS_SHA (không tải từ GitHub). Sinh `version.json` {sha,date}, `_headers` (+ `X-Robots-Tag: noindex, nofollow` mọi đường dẫn — thử kín), `robots.txt`
+    (`Disallow: /`), `404.html` (**bắt buộc**; Worker dùng `not_found_handling: 404-page` — thiếu 404.html thì coi là SPA, tệp thiếu trả index.html 200 → GLB lite "tải được" HTML, sw.js cache nó).
     **TỪ CHỐI** khi: tệp > 25 MiB, > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
     node_modules .git .github *.md .env* khoá *secret* *credential*; tools/ và ảnh raster chỉ miễn khi ghi ĐÍCH DANH trong include;
     + `deny` của manifest), import/`new URL(…, import.meta.url)`/src/href tương đối trỏ tới tệp không có trong bản dựng.
     **Lưới NỘI DUNG** (`checkContent`, mọi tệp không phải GLB — luật đường dẫn không đủ vì `js/**/*.js` nhận mọi tệp sinh): khoá
     (AIza…, sk-…, ghp_/github_pat_, xox?-, AKIA…, PRIVATE KEY), ảnh base64 ≥ 1024 ký tự (ảnh thử AVIF 1×1 của GLTFLoader ~430 qua),
     máy chủ ảnh Google (googleusercontent/ggpht/maps.googleapis/streetviewpixels/khms/mt*.google/earth.google), `C:/Users/…`, chữ
-    biển `js/shopsigns.js` ngoài từ chung (`tools/pano_loop/sign_generic.mjs` `isAllowedSignText`), và chữ `audit/` / Street View /
-    Google Earth ở tệp KHÔNG có trong manifest `provenanceAcknowledged` → TỪ CHỐI. Tệp trong `provenanceAcknowledged` (8 tệp:
-    facade_evidence, props_evidence, treemap, sidewalks, world, citygen, roadnet, daynight) = dữ liệu/ghi chú DẪN XUẤT từ pano Street
-    View vẫn phát hành, CHỜ CHỦ DỰ ÁN QUYẾT — mỗi lần dựng in CẢNH BÁO (+ `provenance`, `provenanceHits` trong `dist.build.json`).
-    Không thêm tệp vào danh sách khi chưa được chủ dự án duyệt. Duyệt theo **SỐ LẦN NHẮC** chứ không miễn cả tệp: mỗi dòng có
-    `maxHits` (đếm 21/10: world.js 11, 7 tệp kia 1); nhiều hơn → TỪ CHỐI (chú thích/bảng MỚI từ ảnh Google thêm vào world.js… không
-    lọt theo tệp); thiếu `maxHits` = 0. Giới hạn: bảng số dẫn xuất KHÔNG ghi nguồn thì không lưới nào nhận ra.
+    biển `js/shopsigns.js` ngoài từ chung (`tools/pano_loop/sign_generic.mjs` `isAllowedSignText`) → TỪ CHỐI.
+    **GỠ CHÚ THÍCH (chủ dự án 21/10/2026: giữ dữ liệu dẫn xuất từ pano — số tầng, màu tường, cây, vật thể theo góc nhìn, là SỰ
+    KIỆN không phải ảnh — nhưng KHÔNG phát hành ghi chú nguồn):** `releaseText` chạy esbuild `transformSync` TỪNG tệp (ESM vào → ESM
+    ra, không gộp, không đổi tên biến; `minifyWhitespace` vì esbuild KHÔNG minify vẫn giữ một số chú thích trong biểu thức/object;
+    `charset: 'utf8'` giữ chữ có dấu; số in gọn kiểu `-.785`). lib/: `legalComments: 'inline'` (giữ `@license`/`/*!` của three.js),
+    lưới kiểm trên bản gỡ cả giấy phép; js/, sw.js, Worker, CSS: gỡ hết; HTML (`stripHtml`, quét tuần tự): bỏ `<!-- -->`, nội
+    dung `<script>`/`<style>` qua esbuild, importmap/JSON giữ nguyên. esbuild ghim `0.28.2` trong `tools/qa/package.json`
+    (`cd tools/qa && npm ci`; thiếu → build báo rõ). Bản dựng 21/10: mã 7,2 → ~6 MB. Sau khi gỡ, chữ `audit/`, `Street View`,
+    `Google` (mọi dạng hoa/thường) ở BẤT KỲ tệp phát hành nào → TỪ CHỐI; ngoại lệ DUY NHẤT là CỤM CHỮ đích danh trong manifest
+    `provenanceAcknowledged` (`{path, tokens:[{text, maxHits}]}`; mỗi lần nhắc phải nằm trong một cụm, đếm ≤ maxHits): ghi công
+    giấy phép "Google Open Buildings" (CC BY 4.0, bắt buộc ghi) trong i18n.js ×2, cờ nguồn footprint `GOOGLE:` (buildings_data.js)
+    và khoá thống kê `"google":`/`"google_lot":` (buildings_real.js, SINH bởi process_buildings). Trước 21/10 tối: 8 tệp miễn theo
+    số lần nhắc trong CHÚ THÍCH — nay chú thích không còn phát hành. Mã pano (`pano_014`, `PANO_CAM`…) là dữ liệu, vẫn phát hành.
     **Chữ giống biển hiệu ở MỌI tệp .js/.html** (`signLikeLiterals`: chuỗi ≥ 3 chữ cái, không chữ thường, có chữ ngoài ASCII hoặc
-    khoảng trắng, không phải template `${}`; quét theo dòng, gồm cả chú thích vì chú thích cũng phát hành) phải là từ chung/địa danh
+    khoảng trắng, không phải template `${}`; quét theo dòng trên MÃ GỐC rồi chỉ giữ chuỗi CÒN trong bản phát hành đã gỡ chú thích —
+    quét thẳng bản một dòng dễ ghép nhầm dấu nháy qua regex kiểu `/MCDONALD'?S/`) phải là từ chung/địa danh
     (`isAllowedSignText`), cụm chủ dự án duyệt (manifest `signTextAllowed`), hoặc có BĂM trong `tools/pages_sign_baseline.json`
     (sha1 12 hex THEO TỪNG TỆP — danh sách ĐÃ BIẾT chờ gỡ, không chép lại tên thật); chuỗi MỚI khác → TỪ CHỐI. Baseline chỉ THU NHỎ:
-    `node tools/build_pages.mjs --sign-baseline` (giao với mã ở HEAD; chưa có tệp mới khởi tạo). Khởi tạo 21/10: 840 băm / 18 tệp,
+    `node tools/build_pages.mjs --sign-baseline` (giao với mã ở HEAD; chưa có tệp mới khởi tạo). Khởi tạo 21/10: 840 băm / 18 tệp
+    (sau khi gỡ chú thích: 763),
     world.js 683 — gồm ~200+ tên cửa hàng/người THẬT đọc từ pano vẽ bằng `dlSign`/`w5Sign`/`hbSign`/`lnBoard` và bảng
     `SHOWROOMS`/`ROW` (vd. world.js:1837, 7191, 15053–15055): world.js đang bị việc khác sửa nên CHƯA gỡ — mỗi lần dựng in CẢNH
     BÁO "N chữ giống biển hiệu CHƯA phải từ chung" (`signKnown` trong `dist.build.json`). Bản Pages và mirror github.io VẪN có các
     tên này cho tới khi gỡ (VAN_HANH 17 "Chưa sạch hẳn"); gỡ xong chạy `--sign-baseline` để thu nhỏ.
     Bản 21/10: 114 tệp, 114,7 MB (97 mã 7,2 MB + 14 GLB 107,5 MB), lớn nhất `assets/nhatho.glb` 19,1 MB.
   - `node tools/deploy_pages.mjs [--project haiphong3d] [--dry-run]`: `wrangler whoami` (chưa đăng nhập → in bước cho chủ dự án,
-    thoát 2, KHÔNG tự login) → build → tạo dự án nếu chưa có → `wrangler pages deploy <dist> --project-name … --branch main` →
-    lấy TÊN MIỀN THẬT (`parseProjectDomain`: cột Project Domains của `pages project list`; dự phòng `parseDeployDomain` từ địa chỉ
-    bản xem trước) → đọc `version.json` ở đó. Tên đã có người dùng thì Cloudflare cấp `<tên>-xxx.pages.dev` và
-    `https://<tên>.pages.dev/` là site NGƯỜI KHÁC: khác `url` trong manifest → "ĐÃ LÊN … NHƯNG manifest còn ghi …", thoát 3, không
-    bao giờ kiểm/gợi ý ALLOWED_ORIGINS theo url manifest; không đọc được tên miền → thoát 3. Wrangler qua env `HPW_WRANGLER` (mặc định `npx --yes wrangler@4`; test dùng `tests/pages/stub_wrangler.mjs`).
+    thoát 2, KHÔNG tự login; không in đầu ra whoami) → build → ghi `<cha của dist>/wrangler.jsonc` (`wranglerConfig`: name = dự án,
+    `compatibility_date` 2026-10-19, `workers_dev: true`, `assets.directory: ./dist`, `not_found_handling: 404-page`, observability
+    tắt; NGOÀI dist nên không bị phát hành) → `wrangler deploy --config <tệp đó>` (cwd = thư mục cha: `.wrangler/` không rơi vào
+    repo) → đọc ĐỊA CHỈ THẬT trong đầu ra (`parseDeployHosts`: dòng `<host> (custom domain)` trước, rồi
+    `https://<tên>.<sub>.workers.dev` — bỏ địa chỉ xem trước `<phiên bản>-<tên>.<sub>…`) → `resolveSite`: manifest trùng một host đã
+    in → kiểm ở đó; khác (đổi subdomain/tên miền riêng, hoặc `--project` khác manifest) → in rõ "ĐÃ LÊN … NHƯNG manifest còn ghi …",
+    thoát 3; không đọc được địa chỉ → thoát 3 → đọc `version.json` (12 × 10 s) so sha. Wrangler qua env `HPW_WRANGLER` (mặc định
+    `npx --yes wrangler@4`; test dùng `tests/pages/stub_wrangler.mjs` — whoami + `deploy --config` in đầu ra kiểu 4.151).
   - **Nguồn GLB** (`js/assets.js` `ASSET_SRC`, MỘT quy tắc theo hostname — PRELOAD_HINT tải ngay lúc nạp module nên phải biết
     đồng bộ, không chờ version.json được): CHỈ `*.github.io` (mirror cũ) → `'cdn'` (jsDelivr/raw); localhost → `'local'`; MỌI host
-    khác (`*.pages.dev`, tên miền riêng, IP LAN, dist tự host) → `'pages'` = cùng origin + `?v=<ASSETS_SHA>` (tên tệp không đổi qua
+    khác (`*.workers.dev`, `*.pages.dev`, tên miền riêng, IP LAN, dist tự host) → `'pages'` = cùng origin + `?v=<ASSETS_SHA>` (tên tệp không đổi qua
     các lần đổi asset mà `_headers` cache bất biến 1 năm → khoá cache theo SHA; `sw.js` cache-first cho URL này). Trước 21/10 (vòng
     sửa) mặc định là `'cdn'` → host lạ sau khi repo riêng tư sẽ không có GLB nào; tên miền riêng KHÔNG cần sửa mã.
     Kiểm thử trên localhost: `?assetsrc=pages|cdn` (host khác bỏ qua cờ). `HPW_QA_EXTRA='&assetsrc=pages'` nối vào URL của mọi
@@ -736,7 +750,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     (raw.githubusercontent không còn được gọi vì 3 bản gốc OVERSIZE đều nằm trong IP_REMOVED). Hợp 106 tệp cùng origin ở chế độ
     pages ⊂ dist; tệp có trong dist mà headless không gọi: `js/net/net_worker.js` + `js/shared/codec.js` (chỉ khi nối máy chủ thật),
     `sw.js` (chỉ https), `manifest.json`, `netprobe.html`, `version.json` (main.js chỉ đọc trên `*.github.io`).
-  - Máy chủ game: `ALLOWED_ORIGINS` (server/.env) phải có địa chỉ deploy_pages in ra (thường `https://haiphong3d.pages.dev`; code
+  - Máy chủ game: `ALLOWED_ORIGINS` (server/.env) phải có địa chỉ deploy_pages in ra (hiện `https://haiphong3d.legendarytvst-d1d.workers.dev`; code
     đã đọc env, không sửa code). `server/.env` do `ensureEnvFile` sinh KHÔNG có dòng này (chỉ khoá bí mật) → máy chủ dùng
     `DEFAULT_ORIGINS` trong `server/src/config.js` (github.io + localhost); chủ dự án phải THÊM NGUYÊN DÒNG (VAN_HANH 17 bước 4).
   - **Repo riêng tư KHÔNG gỡ bản sao jsDelivr**: URL ghim commit (`@<ASSETS_SHA>`) jsDelivr giữ lâu dài kể cả khi repo riêng
@@ -760,6 +774,16 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (wrangler 4.15x: `pages` commands delegate to Workers static assets):** `wrangler pages project create haiphong3d`
+  (wrangler 4.151.3) in "Delegating to the latest version of Cloudflare Pages, now part of Cloudflare Workers" rồi đưa thư mục lên
+  thành WORKER có static assets — địa chỉ `https://haiphong3d.<subdomain tài khoản>.workers.dev`, KHÔNG có `haiphong3d.pages.dev`.
+  `_headers` (cache GLB immutable, index no-cache, version.json no-store, header bảo mật) và `404.html` (`not_found_handling:
+  404-page`) vẫn chạy như Pages; audit/ server/ .md tools/ .env → 404. `deploy_pages.mjs` chuyển hẳn sang `wrangler deploy --config`
+  (bỏ bước project create/list), địa chỉ thật đọc từ đầu ra deploy; manifest/VAN_HANH 17/.env.example đổi sang
+  `https://haiphong3d.legendarytvst-d1d.workers.dev/`. Cùng đợt (chủ dự án 21/10): `X-Robots-Tag: noindex, nofollow` + `robots.txt Disallow: /` (thử kín);
+  build_pages GỠ MỌI CHÚ THÍCH bằng esbuild (giữ giấy phép lib/), lưới cấm "audit/"/"Street View"/"Google" ở mọi tệp phát hành
+  (ngoại lệ: cụm ghi công giấy phép đích danh), baseline biển 840 → 763; giữ chân dung màu nhahat.glb (chủ dự án chấp nhận rủi ro).
+  Xem §9.
 - **2026-10-21 (Cloudflare Pages — vòng sửa 2 sau phản biện):** (1) phát hiện `js/world.js` vẫn PHÁT HÀNH ~200+ tên cửa hàng/người
   thật đọc từ pano (dlSign/w5Sign/hbSign/lnBoard, SHOWROOMS, ROW; 236/974 tên gốc còn trong dist) — world.js đang bị việc khác sửa nên
   chưa gỡ; sửa tài liệu VAN_HANH 17 (bỏ câu "không tên cửa hàng thật", thêm vào "Chưa sạch hẳn"); (2) `build_pages` quét chữ giống

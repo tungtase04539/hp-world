@@ -1,47 +1,62 @@
-// tools/deploy_pages.mjs — DỰNG + ĐƯA GAME LÊN Cloudflare Pages (*.pages.dev). Chủ dự án chạy; xem
-// docs/multiplayer/VAN_HANH.md mục 17.
+// tools/deploy_pages.mjs — DỰNG + ĐƯA GAME LÊN Cloudflare (Worker chỉ có tài sản tĩnh, địa chỉ *.workers.dev). Chủ dự án chạy;
+// xem docs/multiplayer/VAN_HANH.md mục 17.
 //
 //   node tools/deploy_pages.mjs [--project haiphong3d] [--commit HEAD] [--out <thư mục>] [--dry-run]
-//     --project  tên dự án Pages (mặc định: "project" của site Cloudflare trong tools/pages_manifest.json)
-//     --dry-run  chỉ dựng + kiểm đăng nhập, in lệnh deploy, KHÔNG đưa lên
+//     --project  tên Worker (mặc định: "project" của site Cloudflare trong tools/pages_manifest.json)
+//     --dry-run  chỉ dựng + kiểm đăng nhập + ghi cấu hình wrangler, in lệnh deploy, KHÔNG đưa lên
 //
+// Vì sao không còn `wrangler pages …`: từ wrangler 4.15x lệnh `pages project create` in "Delegating to the latest version of
+// Cloudflare Pages, now part of Cloudflare Workers" rồi đưa thư mục lên thành WORKER có static assets (KNOWLEDGE §10).
 // Các bước: (1) `wrangler whoami` — chưa đăng nhập → in hướng dẫn một lần cho chủ dự án, thoát mã 2 (KHÔNG tự `wrangler login`);
-// (2) tools/build_pages.mjs (từ object git của commit, không từ cây làm việc); (3) tạo dự án nếu chưa có;
-// (4) `wrangler pages deploy <dist> --project-name <tên> --branch main`; (5) lấy TÊN MIỀN THẬT Cloudflare cấp cho dự án (cột
-// "Project Domains" của `wrangler pages project list`, dự phòng: địa chỉ bản xem trước trong đầu ra deploy) rồi đọc version.json
-// trên đó để xác nhận đúng commit. Tên `haiphong3d` đã có người dùng thì Cloudflare cấp `haiphong3d-xxx.pages.dev`; khi đó
-// https://haiphong3d.pages.dev/ là site của NGƯỜI KHÁC — không bao giờ kiểm/báo thành công/gợi ý ALLOWED_ORIGINS theo nó.
-// KHÔNG in token: chỉ in kết quả có/không đăng nhập. Wrangler: env HPW_WRANGLER (mặc định "npx --yes wrangler@4").
+// (2) tools/build_pages.mjs (từ object git của commit, không từ cây làm việc); (3) ghi <thư mục cha của dist>/wrangler.jsonc
+// (name = dự án, assets.directory = dist, not_found_handling 404-page, workers_dev, tắt observability); (4) `wrangler deploy
+// --config <tệp đó>` (cwd = thư mục cha → .wrangler/ không rơi vào repo); (5) đọc ĐỊA CHỈ THẬT trong đầu ra deploy
+// (https://<tên>.<subdomain tài khoản>.workers.dev và/hoặc tên miền riêng) rồi đọc version.json ở đó để xác nhận đúng commit.
+// Địa chỉ khác "url" của site Cloudflare trong tools/pages_manifest.json (chủ dự án đổi subdomain / thêm tên miền riêng) → in rõ,
+// thoát 3. KHÔNG in token / đầu ra whoami: chỉ in có/không đăng nhập. Wrangler: env HPW_WRANGLER (mặc định "npx --yes wrangler@4").
 import path from 'node:path';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildPages, DEFAULT_OUT, repoRoot } from './build_pages.mjs';
 
-// ---------- Tên miền thật của dự án (thuần, có kiểm thử) ----------
-// Đầu ra `wrangler pages project list` (bảng │ hoặc |): dòng có ô đầu = tên dự án → tên miền *.pages.dev đầu tiên trong dòng.
-export function parseProjectDomain(listOut, project) {
-  for (const line of String(listOut || '').split(/\r?\n/)) {
-    const cells = line.split(/[│|]/).map((c) => c.trim()).filter(Boolean);
-    if (!cells.length || cells[0] !== project) continue;
-    const m = line.match(/\b([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.pages\.dev\b/i);
-    if (m) return m[1].toLowerCase() + '.pages.dev';
+export const COMPAT_DATE = '2026-10-19';
+
+// ---------- cấu hình wrangler (thuần, có kiểm thử) ----------
+// distDir → { file: <thư mục cha>/wrangler.jsonc, config }; assets.directory tương đối với tệp cấu hình (wrangler hiểu như vậy).
+export function wranglerConfig(project, distDir) {
+  const abs = path.resolve(distDir);
+  return {
+    file: path.join(path.dirname(abs), 'wrangler.jsonc'),
+    config: {
+      name: project, compatibility_date: COMPAT_DATE, observability: { enabled: false }, workers_dev: true,
+      assets: { directory: './' + path.basename(abs), not_found_handling: '404-page' },
+    },
+  };
+}
+
+// ---------- địa chỉ thật trong đầu ra `wrangler deploy` (thuần, có kiểm thử) ----------
+// Danh sách host theo ưu tiên: tên miền riêng (dòng "<host> (custom domain)") trước, rồi <tên>.<sub>.workers.dev.
+// workers.dev chỉ nhận khi nhãn đầu ĐÚNG tên dự án (bỏ địa chỉ xem trước <phiên bản>-<tên>.<sub>.workers.dev).
+export function parseDeployHosts(deployOut, project) {
+  const out = String(deployOut || '');
+  const custom = [], workers = [];
+  for (const line of out.split(/\r?\n/)) {
+    const c = line.match(/^\s*(?:https?:\/\/)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,})\/?\s*\(custom domain\)/i);
+    if (c && !/\.workers\.dev$/i.test(c[1])) custom.push(c[1].toLowerCase());
   }
-  return null;
+  const re = /https:\/\/([a-z0-9-]+)\.([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.workers\.dev\b/gi;
+  for (let m; (m = re.exec(out));) if (m[1].toLowerCase() === project) workers.push(`${project}.${m[2].toLowerCase()}.workers.dev`);
+  return [...new Set([...custom, ...workers])];
 }
-// Đầu ra `wrangler pages deploy`: "https://<mã>.<tên miền dự án>.pages.dev" → "<tên miền dự án>.pages.dev".
-export function parseDeployDomain(deployOut) {
-  const m = String(deployOut || '').match(/https:\/\/[a-z0-9-]+\.([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.pages\.dev\b/i);
-  return m ? m[1].toLowerCase() + '.pages.dev' : null;
-}
-// manifestUrl: url trong tools/pages_manifest.json; domain: tên miền thật (hoặc null) →
-// { url: chỗ kiểm version.json (null = không biết → KHÔNG kiểm theo manifest), mismatch: bool }
-export function resolveSite(manifestUrl, domain) {
-  if (!domain) return { url: null, mismatch: false };
-  const url = `https://${domain}/`;
+// manifestUrl: url site Cloudflare trong tools/pages_manifest.json (null = manifest không mô tả dự án này); hosts: parseDeployHosts →
+// { url: chỗ kiểm version.json (null = không đọc được địa chỉ), mismatch: bool }. Manifest trùng một host đã in → dùng host đó.
+export function resolveSite(manifestUrl, hosts) {
+  if (!hosts || !hosts.length) return { url: null, mismatch: false };
   let mHost = null;
   try { mHost = new URL(manifestUrl).hostname.toLowerCase(); } catch (e) { }
-  return { url, mismatch: mHost !== domain };
+  if (mHost && hosts.includes(mHost)) return { url: `https://${mHost}/`, mismatch: false };
+  return { url: `https://${hosts[0]}/`, mismatch: true };
 }
 
 async function main() {
@@ -55,13 +70,13 @@ const manifest = JSON.parse(fs.readFileSync(path.join(here, 'pages_manifest.json
 const cfSite = (manifest.sites || []).find((s) => s.project) || {};
 const project = get('project', cfSite.project || 'haiphong3d');
 if (!/^[a-z0-9][a-z0-9-]{0,56}[a-z0-9]$/.test(project)) { console.error(`Tên dự án không hợp lệ: "${project}" (chỉ a-z, 0-9, dấu -)`); process.exit(1); }
-const manifestUrl = (get('project') ? `https://${project}.pages.dev/` : (cfSite.url || `https://${project}.pages.dev/`)).replace(/\/?$/, '/');
+const manifestUrl = project === cfSite.project && cfSite.url ? cfSite.url.replace(/\/?$/, '/') : null;
 
 // Chạy wrangler; KHÔNG in đầu ra thô của whoami (có email/ID tài khoản). Đối số chỉ gồm giá trị đã kiểm (tên dự án, đường dẫn).
 const q = (s) => (/^[A-Za-z0-9_\-./:@=]+$/.test(s) ? s : '"' + String(s).replace(/"/g, '') + '"');
-function wrangler(args, { show = false } = {}) {
+function wrangler(args, { cwd } = {}) {
   const cmd = WRANGLER + ' ' + args.map(q).join(' ');
-  const r = spawnSync(cmd, { shell: true, encoding: 'utf8', stdio: show ? 'inherit' : 'pipe', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+  const r = spawnSync(cmd, { shell: true, cwd, encoding: 'utf8', stdio: 'pipe', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
   return { code: r.status == null ? 1 : r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
@@ -87,58 +102,50 @@ try { r = buildPages({ repo: repoRoot(), commit: get('commit', 'HEAD'), out: get
 catch (e) { console.error(e.message); process.exit(1); }
 console.log(`Đã dựng ${r.out}: ${r.summary.files} tệp, ${r.summary.totalMB} MB (lớn nhất ${r.summary.largest.path} ${r.summary.largest.MB} MB), commit ${r.sha.slice(0, 7)}`);
 
-const deployArgs = ['pages', 'deploy', r.out, '--project-name', project, '--branch', 'main',
-  '--commit-hash', r.sha, '--commit-message', 'hp-world ' + r.sha.slice(0, 7), '--commit-dirty=true'];
+// 3. cấu hình wrangler CẠNH dist (không nằm trong dist → không bị phát hành)
+const wc = wranglerConfig(project, r.out);
+fs.writeFileSync(wc.file, JSON.stringify(wc.config, null, 2) + '\n');
+console.log(`Cấu hình wrangler: ${wc.file} (Worker "${project}", tài sản tĩnh ${wc.config.assets.directory})`);
+const deployArgs = ['deploy', '--config', wc.file, '--message', 'hp-world ' + r.sha.slice(0, 7)];
 if (DRY || !loggedIn) {
   console.log('[--dry-run] sẽ chạy: ' + WRANGLER + ' ' + deployArgs.map(q).join(' '));
   process.exit(loggedIn ? 0 : 2);
 }
 
-// 3. dự án có chưa?
-const list = wrangler(['pages', 'project', 'list']);
-if (list.code !== 0) { console.error('Không liệt kê được dự án Pages (mạng? quyền?).'); process.exit(1); }
-if (!new RegExp(`(^|[\\s│|])${project}([\\s│|]|$)`, 'm').test(list.out)) {
-  console.log(`Tạo dự án Pages "${project}" (nhánh chính: main)…`);
-  const c = wrangler(['pages', 'project', 'create', project, '--production-branch', 'main'], { show: true });
-  if (c.code !== 0) { console.error(`Không tạo được dự án "${project}" (tên đã có người dùng? thử --project ${project}-hp)`); process.exit(1); }
-}
-
-// 4. đưa lên (đầu ra được in lại — không có bí mật — và giữ để đọc địa chỉ bản xem trước)
-const d = wrangler(deployArgs);
+// 4. đưa lên (đầu ra deploy không có bí mật — in lại và giữ để đọc địa chỉ)
+const d = wrangler(deployArgs, { cwd: path.dirname(wc.file) });
 process.stdout.write(d.out);
-if (d.code !== 0) { console.error('wrangler pages deploy THẤT BẠI.'); process.exit(1); }
+if (d.code !== 0) { console.error('wrangler deploy THẤT BẠI.'); process.exit(1); }
 
-// 5. tên miền THẬT của dự án → xác nhận version.json ở ĐÓ
-const domain = parseProjectDomain(wrangler(['pages', 'project', 'list']).out, project) || parseDeployDomain(d.out);
-const site = resolveSite(manifestUrl, domain);
+// 5. địa chỉ THẬT → xác nhận version.json ở ĐÓ
+const site = resolveSite(manifestUrl, parseDeployHosts(d.out, project));
 if (!site.url) {
-  console.log(`CHÚ Ý: đã đưa lên dự án "${project}" nhưng KHÔNG đọc được tên miền Cloudflare cấp cho nó.`);
-  console.log('  Mở dash.cloudflare.com → Workers & Pages → dự án này để xem địa chỉ *.pages.dev, báo lập trình viên sửa');
-  console.log('  tools/pages_manifest.json. KHÔNG thêm địa chỉ nào vào ALLOWED_ORIGINS khi chưa thấy tận mắt trong tài khoản của anh.');
+  console.log(`CHÚ Ý: đã đưa lên Worker "${project}" nhưng KHÔNG đọc được địa chỉ trong đầu ra wrangler.`);
+  console.log('  Mở dash.cloudflare.com → Workers & Pages → Worker này để xem địa chỉ *.workers.dev / tên miền riêng, báo lập trình viên');
+  console.log('  sửa tools/pages_manifest.json. KHÔNG thêm địa chỉ nào vào ALLOWED_ORIGINS khi chưa thấy tận mắt trong tài khoản của anh.');
   process.exit(3);
 }
 const siteUrl = site.url;
 if (site.mismatch) {
-  console.log(`CHÚ Ý: Cloudflare cấp cho dự án "${project}" địa chỉ ${siteUrl} — KHÁC ${manifestUrl} trong tools/pages_manifest.json`);
-  console.log(`  (tên đã có người dùng: ${manifestUrl} là trang của NGƯỜI KHÁC — đừng mở, đừng thêm vào ALLOWED_ORIGINS).`);
+  console.log(`CHÚ Ý: Cloudflare phục vụ Worker "${project}" ở ${siteUrl} — KHÁC ${manifestUrl || '(manifest không có site cho dự án này)'} trong tools/pages_manifest.json.`);
 }
 let seen = null;
 for (let i = 0; i < 12 && seen !== r.sha; i++) {
   try {
     const res = await fetch(siteUrl + 'version.json?t=' + Date.now(), { cache: 'no-store' });
     if (res.ok) seen = (await res.json()).sha || null;
-  } catch (e) { /* DNS/SSL của dự án mới có thể mất 1-2 phút */ }
+  } catch (e) { /* địa chỉ mới có thể mất 1-2 phút */ }
   if (seen !== r.sha) await new Promise((ok) => setTimeout(ok, 10000));
 }
 if (seen === r.sha && !site.mismatch) console.log(`XONG: ${siteUrl} đang chạy bản ${r.sha.slice(0, 7)}.`);
 else if (seen === r.sha) {
-  console.log(`ĐÃ LÊN: ${siteUrl} đang chạy bản ${r.sha.slice(0, 7)} — NHƯNG tools/pages_manifest.json còn ghi ${manifestUrl}.`);
-  console.log(`  Báo lập trình viên sửa "url" của site Cloudflare thành ${siteUrl} rồi commit. Ở VAN_HANH mục 17 (bước 3-5 và`);
-  console.log(`  ALLOWED_ORIGINS) dùng ${siteUrl.replace(/\/$/, '')} thay cho haiphong3d.pages.dev.`);
+  console.log(`ĐÃ LÊN: ${siteUrl} đang chạy bản ${r.sha.slice(0, 7)} — NHƯNG tools/pages_manifest.json còn ghi ${manifestUrl || '(không có)'}.`);
+  console.log(`  Báo lập trình viên sửa "url" của site Cloudflare thành ${siteUrl} rồi commit; ở VAN_HANH mục 17 và`);
+  console.log(`  ALLOWED_ORIGINS (server/.env) dùng ${siteUrl.replace(/\/$/, '')} thay cho địa chỉ cũ.`);
   process.exitCode = 3;
 } else {
   console.log(`CHÚ Ý: ${siteUrl}version.json chưa báo bản ${r.sha.slice(0, 7)} (đọc được: ${seen || 'không'}).`);
-  console.log('  Dự án mới cần 1-2 phút cho DNS: đợi rồi chạy lại lệnh.');
+  console.log('  Địa chỉ mới cần 1-2 phút: đợi rồi chạy lại lệnh.');
   process.exitCode = 3;
 }
 }

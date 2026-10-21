@@ -1,19 +1,52 @@
 {
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
-    { "glob": "index.html", "why": "trang game (importmap three → lib/, nạp js/main.js, css/style.css, manifest.json)" },
-    { "glob": "css/**/*.css", "why": "css/style.css — index.html <link rel=stylesheet>" },
-    { "glob": "js/**/*.js", "why": "toàn bộ mã game: import tĩnh từ js/main.js + import động js/net/*.js, js/ui/chat.js (khi có ?server=), Worker module js/facade_atlas_worker.js, js/net/net_worker.js; netprobe.html dùng js/shared/*.js" },
-    { "glob": "lib/**/*.js", "why": "three.module.js + lib/jsm/** (importmap 'three' và 'three/addons/')" },
-    { "glob": "manifest.json", "why": "PWA manifest — index.html <link rel=manifest>" },
-    { "glob": "sw.js", "why": "Service Worker cache GLB — js/main.js đăng ký './sw.js' trên https" },
-    { "glob": "netprobe.html", "why": "trang đo mạng gửi cho người thử (docs/multiplayer/VAN_HANH.md §12); import js/shared/codec.js, protocol.js, clock.js" }
+    {
+      "glob": "index.html",
+      "why": "trang game (importmap three → lib/, nạp js/main.js, css/style.css, manifest.json)"
+    },
+    {
+      "glob": "css/**/*.css",
+      "why": "css/style.css — index.html <link rel=stylesheet>"
+    },
+    {
+      "glob": "js/**/*.js",
+      "why": "toàn bộ mã game: import tĩnh từ js/main.js + import động js/net/*.js, js/ui/chat.js (khi có ?server=), Worker module js/facade_atlas_worker.js, js/net/net_worker.js; netprobe.html dùng js/shared/*.js"
+    },
+    {
+      "glob": "lib/**/*.js",
+      "why": "three.module.js + lib/jsm/** (importmap 'three' và 'three/addons/')"
+    },
+    {
+      "glob": "manifest.json",
+      "why": "PWA manifest — index.html <link rel=manifest>"
+    },
+    {
+      "glob": "sw.js",
+      "why": "Service Worker cache GLB — js/main.js đăng ký './sw.js' trên https"
+    },
+    {
+      "glob": "netprobe.html",
+      "why": "trang đo mạng gửi cho người thử (docs/multiplayer/VAN_HANH.md §12); import js/shared/codec.js, protocol.js, clock.js"
+    }
   ],
   "exclude": [
-    { "glob": "js/shared/{grid,move,spawns,textfilter}.js", "why": "chỉ máy chủ/bot dùng (AOI, kiểm di chuyển, điểm hồi sinh, lọc chat phía máy chủ) — trình duyệt không import" },
-    { "glob": "lib/jsm/environments/RoomEnvironment.js", "why": "không còn ai import (daynight.js nướng PMREM bầu trời thay)" },
-    { "glob": "lib/jsm/postprocessing/{OutputPass,RenderPass}.js", "why": "post.js không dùng" },
-    { "glob": "lib/jsm/shaders/OutputShader.js", "why": "chỉ OutputPass dùng" }
+    {
+      "glob": "js/shared/{grid,move,spawns,textfilter}.js",
+      "why": "chỉ máy chủ/bot dùng (AOI, kiểm di chuyển, điểm hồi sinh, lọc chat phía máy chủ) — trình duyệt không import"
+    },
+    {
+      "glob": "lib/jsm/environments/RoomEnvironment.js",
+      "why": "không còn ai import (daynight.js nướng PMREM bầu trời thay)"
+    },
+    {
+      "glob": "lib/jsm/postprocessing/{OutputPass,RenderPass}.js",
+      "why": "post.js không dùng"
+    },
+    {
+      "glob": "lib/jsm/shaders/OutputShader.js",
+      "why": "chỉ OutputPass dùng"
+    }
   ],
   "glb": {
     "_doc": "GLB KHÔNG nằm trên nhánh code: lấy từ object git của commit ASSETS_SHA (js/assets.js, nhánh assets-storage) — không tải từ GitHub. Tập URL = tools/asset_urls.mjs collectGlbUrls (y như tools/check_assets.mjs) TRỪ IP_REMOVED (gỡ vì bản quyền, không phát hành). Mỗi URL chép cả assets/x.glb lẫn assets_lite/x.glb.",
@@ -23,27 +56,82 @@
     ]
   },
   "deny": [
-    { "glob": "audit/**", "why": "ảnh Google Street View/Earth — CHỈ đối chiếu nội bộ (bản quyền 21/10/2026)" },
-    { "glob": "server/**", "why": "máy chủ multiplayer chạy riêng; có cấu hình/vận hành" },
-    { "glob": "docs/**", "why": "tài liệu nội bộ" },
-    { "glob": "tools/**", "why": "công cụ dev (game không đọc lúc chạy)", "exceptExactIncludes": true },
-    { "glob": "tests/**", "why": "kiểm thử" },
-    { "glob": "proto/**", "why": "nguyên mẫu dev" },
-    { "glob": "**/*.md", "why": "tài liệu" },
-    { "glob": "**/*.log", "why": "nhật ký đo" },
-    { "glob": "**/*.{jpg,jpeg,png,webp,gif,bmp,tif,tiff,heic,avif}", "why": "ảnh raster: game không dùng ảnh rời — chặn mọi đường lọt ảnh Google", "exceptExactIncludes": true }
+    {
+      "glob": "audit/**",
+      "why": "ảnh Google Street View/Earth — CHỈ đối chiếu nội bộ (bản quyền 21/10/2026)"
+    },
+    {
+      "glob": "server/**",
+      "why": "máy chủ multiplayer chạy riêng; có cấu hình/vận hành"
+    },
+    {
+      "glob": "docs/**",
+      "why": "tài liệu nội bộ"
+    },
+    {
+      "glob": "tools/**",
+      "why": "công cụ dev (game không đọc lúc chạy)",
+      "exceptExactIncludes": true
+    },
+    {
+      "glob": "tests/**",
+      "why": "kiểm thử"
+    },
+    {
+      "glob": "proto/**",
+      "why": "nguyên mẫu dev"
+    },
+    {
+      "glob": "**/*.md",
+      "why": "tài liệu"
+    },
+    {
+      "glob": "**/*.log",
+      "why": "nhật ký đo"
+    },
+    {
+      "glob": "**/*.{jpg,jpeg,png,webp,gif,bmp,tif,tiff,heic,avif}",
+      "why": "ảnh raster: game không dùng ảnh rời — chặn mọi đường lọt ảnh Google",
+      "exceptExactIncludes": true
+    }
   ],
   "provenanceAcknowledged": [
-    { "path": "js/facade_evidence.js", "maxHits": 1, "why": "bảng quan sát mặt tiền SINH từ audit/audit_enriched.json (đọc 551 pano Street View)" },
-    { "path": "js/props_evidence.js", "maxHits": 1, "why": "đếm vật thể đường phố SINH từ audit/audit_enriched.json" },
-    { "path": "js/treemap.js", "maxHits": 1, "why": "cây SINH từ phân loại pano" },
-    { "path": "js/sidewalks.js", "maxHits": 1, "why": "loại vỉa hè SINH từ phân loại 551 pano Street View" },
-    { "path": "js/world.js", "maxHits": 11, "why": "mã game: chú thích + bảng màu/tầng/biển đối chiếu ảnh pano (audit/audit_done.json)" },
-    { "path": "js/citygen.js", "maxHits": 1, "why": "chú thích nhắc Street View" },
-    { "path": "js/roadnet.js", "maxHits": 1, "why": "chú thích nhắc Street View" },
-    { "path": "js/daynight.js", "maxHits": 1, "why": "chú thích nhắc Google Earth (đối chiếu màu trời)" }
+    {
+      "path": "js/i18n.js",
+      "tokens": [
+        {
+          "text": "Google Open Buildings",
+          "maxHits": 2
+        }
+      ],
+      "why": "ghi công giấy phép bộ dữ liệu nhà Overture Maps (Google Open Buildings CC BY 4.0 — giấy phép BẮT BUỘC ghi tên nguồn); vi + en"
+    },
+    {
+      "path": "js/buildings_data.js",
+      "tokens": [
+        {
+          "text": "GOOGLE:",
+          "maxHits": 1
+        }
+      ],
+      "why": "cờ nguồn footprint FLAG.GOOGLE = nhà từ Google Open Buildings (bộ dữ liệu có giấy phép, qua Overture) — tên mã, không phải ảnh"
+    },
+    {
+      "path": "js/buildings_real.js",
+      "tokens": [
+        {
+          "text": "\"google\":",
+          "maxHits": 1
+        },
+        {
+          "text": "\"google_lot\":",
+          "maxHits": 1
+        }
+      ],
+      "why": "RB_META.stats.by_src: số nhà theo nguồn footprint (Google Open Buildings) — SINH bởi tools/process_buildings.mjs"
+    }
   ],
-  "_provenanceDoc": "CHỜ CHỦ DỰ ÁN QUYẾT (phản biện 21/10/2026): maxHits = số lần nhắc audit/ / Street View / Google Earth ĐÃ DUYỆT trong tệp (đếm 21/10/2026); nhiều hơn → TỪ CHỐI dựng (thêm chú thích/bảng mới từ ảnh Google vào tệp đã duyệt KHÔNG lọt theo tệp); ít hơn → hạ maxHits cho khớp. Lưới này chỉ thấy dữ liệu CÓ ghi nguồn — bảng số dẫn xuất không ghi nguồn thì không máy nào nhận ra được. các tệp trên vẫn PHÁT HÀNH dữ liệu/ghi chú dẫn xuất từ ảnh Google Street View/Earth nội bộ (không có ảnh, nhưng điều khoản Google hạn chế cả nội dung dẫn xuất). build_pages in cảnh báo mỗi lần dựng; tệp KHÁC mang dấu vết audit/ / Street View / Google Earth → TỪ CHỐI dựng. Không thêm tệp vào đây khi chưa được chủ dự án duyệt. KNOWLEDGE §9.",
+  "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",
   "signTextAllowed": [],
   "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật.",
   "limits": {
@@ -52,11 +140,11 @@
   },
   "sites": [
     {
-      "name": "Cloudflare Pages",
-      "url": "https://haiphong3d.pages.dev/",
+      "name": "Cloudflare (Worker tài sản tĩnh)",
+      "url": "https://haiphong3d.legendarytvst-d1d.workers.dev/",
       "project": "haiphong3d",
       "active": true,
-      "_doc": "tools/deploy_pages.mjs lấy tên dự án mặc định ở đây; server/ops (chung.ps1) so version.json của mọi site active. Nếu Cloudflare cấp tên khác (tên đã có người dùng) thì sửa cả url lẫn project."
+      "_doc": "tools/deploy_pages.mjs lấy tên Worker mặc định ở đây và so địa chỉ wrangler deploy in ra với url này (khác → thoát 3); server/ops (chung.ps1) so version.json của mọi site active. Subdomain workers.dev mang tên tài khoản Cloudflare: chủ dự án đổi subdomain hoặc thêm tên miền riêng → sửa url ở đây + ALLOWED_ORIGINS (VAN_HANH mục 17)."
     },
     {
       "name": "GitHub Pages (mirror cũ)",
