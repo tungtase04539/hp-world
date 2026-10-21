@@ -4,6 +4,7 @@
 //   (= 08:00–11:00 và 13:00–17:00 giờ Việt Nam). Mọi giờ khác + cuối tuần là thấp điểm. (Ngày lễ TQ cũng thấp điểm — bỏ qua.)
 // Dùng:
 //   node tools/ai/ds_offpeak.mjs status                    → JSON {peak, now, nextOffPeak, nextPeak}
+//   node tools/ai/ds_offpeak.mjs ready [N]                 → exit 0 nếu gọi được ngay và còn ≥ N phút tới cao điểm, không thì 1
 //   node tools/ai/ds_offpeak.mjs run -- <lệnh> [tham số]   → chờ thấp điểm, chạy lệnh; tới giờ cao điểm thì DỪNG lệnh và chạy
 //                                                            LẠI ở khung thấp điểm sau (lệnh PHẢI resumable: bỏ qua việc đã xong)
 //   import { isPeak, nextOffPeak, waitOffPeak } from './ds_offpeak.mjs'
@@ -58,6 +59,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   if (cmd === 'status') {
     const now = new Date();
     console.log(JSON.stringify({ now: now.toISOString(), peak: isPeak(now), nextOffPeak: nextOffPeak(now).toISOString(), nextPeak: nextPeak(now)?.toISOString() }));
+  } else if (cmd === 'ready') {
+    // exit 0 nếu được gọi DeepSeek ngay VÀ còn ≥ N phút tới cao điểm kế tiếp (vòng chờ rẻ: until node … ready 40; do sleep 60; done)
+    const n = Number(process.argv[3] || 0);
+    const ms = offPeakDelay(new Date(), n);
+    console.log(JSON.stringify({ ready: peakAllowed() || ms === 0, waitMin: Math.ceil(ms / 60000) }));
+    process.exit(peakAllowed() || ms === 0 ? 0 : 1);
   } else if (cmd === 'run') {
     const i = process.argv.indexOf('--');
     if (i < 0) { console.error('usage: node tools/ai/ds_offpeak.mjs run -- <cmd> [args]'); process.exit(2); }
