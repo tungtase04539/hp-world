@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { makeCellSink, realBuildings } from './cellsink.js';
 import { initClearance, sweepAssemblies, flushClearance, releaseClearance, onCarriageDisc, nearPano as clrNearPano, nudgeDisc as clrNudge, corridorPen as clrCorridorPen } from './clearance.js';   // Đợt 3 W2-A: khoảng trống phố/camera pano
 import { FLAG as RB_FLAG } from './buildings_data.js';
-import { registerModel, shrinkTexturesForMobile, assetURL } from './assets.js';
+import { registerModel, shrinkTexturesForMobile, assetURL, IP_REMOVED } from './assets.js';
 import { IS_MOBILE, LITE } from './device.js';
 import {
   WORLD_BOUNDS, LM, LM_DIR, LM_FACE, EXTRAS, TREES, PARKS, RAIL, DT_BOX, ROADS_DT, BRIDGES, BUILDINGS,
@@ -20444,7 +20444,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // đổi) chỉ hiện trong 150 m quanh camera + lọc frustum từng cây mỗi khung + ĐỔ BÓNG; xa hơn là phượng thủ tục
   // nở hoa cùng cao/cùng độ xoè tán. Vị trí hero: chọn đều theo hash trong dải trung tâm (veg.plantStreetTrees)
   // + mỗi cây thứ 10 quanh vườn hoa.
-  const HERO_FILES = ['phuong_a.glb', 'phuong_c.glb', 'phuong_d.glb'];
+  // BẢN QUYỀN 21/10/2026: 3 GLB phượng dựng từ ảnh không rõ nguồn → gỡ (IP_REMOVED); phượng thủ tục vẫn nở như cũ.
+  const HERO_FILES = ['phuong_a.glb', 'phuong_c.glb', 'phuong_d.glb'].filter((f) => !IP_REMOVED.has('assets/' + f));
   const fracH = (v) => { const t = Math.abs(v); return t - Math.floor(t); };
   // W2-B: hero chỉ thành GLB khi ≤ 120 m quanh Nhà hát (trees.js HERO_SHOW_R, ≤ 3 GLB vẽ cùng lúc) — xa hơn là phượng
   // thủ tục nở theo LỊCH

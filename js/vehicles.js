@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { shrinkTexturesForMobile } from './assets.js';
+import { shrinkTexturesForMobile, IP_REMOVED } from './assets.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { WORLD_BOUNDS, waterLevelAt } from './terrain.js';
 
@@ -37,6 +37,8 @@ function makeMotoFallback() {   // dự phòng khi GLB lỗi mạng — khối t
   return p;
 }
 (function loadMoto() {
+  // BẢN QUYỀN 21/10/2026: moto.glb dựng từ ảnh sản phẩm có thương hiệu → gỡ; dùng xe tự dựng (chờ bản thủ tục đẹp hơn).
+  if (IP_REMOVED.has('assets/moto.glb')) { motoTemplate = makeMotoFallback(); for (const outer of motoPending) outer.add(motoTemplate.clone(true)); motoPending.length = 0; return; }
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.load(ASSET_BASE + 'moto.glb', (gltf) => {
     shrinkTexturesForMobile(gltf.scene);

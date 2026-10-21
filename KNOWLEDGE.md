@@ -21,6 +21,14 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 6. **KHÔNG BAO GIỜ commit API key** (Meshy key do chủ dự án đưa qua chat, chỉ dùng trong phiên).
 7. Giữ attribution: OSM (ODbL), ảnh Wikimedia Commons (CC BY-SA), Meshy AI — trong README.md.
 
+**BẢN QUYỀN (chủ dự án 21/10/2026 — bắt buộc):** không sao chép bất cứ gì có bản quyền; game khác chỉ để THAM KHẢO, mọi thứ tự sáng tạo.
+- Ảnh Google Street View / Google Earth / Google Images: CHỈ đối chiếu nội bộ trên máy chủ dự án (giữ ở `audit/`, không phát hành — deploy-pages.yml bỏ `audit/` khỏi Pages).
+- Mô hình/texture: chỉ từ ảnh chủ dự án TỰ CHỤP (`tools/meshy_input/CAPTURE_SPEC.md`) hoặc nguồn giấy phép rõ (Wikimedia PD/CC BY/CC BY-SA + ghi công trong game).
+  21/10/2026 GỠ 11 GLB dựng từ ảnh báo chí/web/không rõ nguồn: baotang, dennghe, dentamky, dinhhk, lechan, moto, phuong_a/c/d, quanhoa, thptnq
+  (+ trienlam, viettiep vốn không nạp) — `js/assets.js IP_REMOVED`; bản kiểm kê: `C:/Users/Admin/hp-world-work/ip_glb_audit.json`. Chờ ảnh chủ dự án chụp → Meshy.
+- Biển hiệu cửa hàng: TỪ CHUNG theo loại (PHỞ, CÀ PHÊ…), không tên kinh doanh thật. Tên địa danh/công trình biểu tượng thành phố GIỮ NGUYÊN.
+- Dữ liệu bản đồ: giữ ghi công OSM (ODbL), Overture, Microsoft ML Buildings, Google Open Buildings (CC BY 4.0) trong game.
+
 ## 2. Kiến trúc code
 
 | File | Vai trò |

@@ -159,10 +159,15 @@ function downscaleTexture(t, maxPx) {
 // GỢI Ý TẢI SỚM: registerModel chỉ chạy ở CUỐI buildWorld (đo: giây ~40 của 53 s dựng) — cụm trung tâm biết
 // trước thì bấm tải ngay lúc nạp module, worker bắt đầu từ giây ~1 (sau `await workerReady()` của main.js).
 // Đổi danh sách công trình preload → cập nhật ở đây (tools/check_assets.mjs kiểm URL tồn tại trên CDN).
+// BẢN QUYỀN (chủ dự án 21/10/2026, "tuyệt đối không sao chép"): các GLB dựng từ ảnh báo chí / web / không rõ nguồn bị GỠ
+// (danh sách + bằng chứng: KNOWLEDGE §1 + C:/Users/Admin/hp-world-work/ip_glb_audit.json). Chờ bản TỰ DỰNG thay thế.
+// Tệp vẫn giữ trên máy chủ dự án (ngoài repo phát hành) — chỉ không nạp, không phát hành.
+export const IP_REMOVED = new Set(['baotang', 'dennghe', 'dentamky', 'dinhhk', 'lechan', 'moto', 'phuong_a', 'phuong_c', 'phuong_d',
+  'quanhoa', 'thptnq', 'trienlam', 'viettiep', 'viettiep_raw'].map((n) => 'assets/' + n + '.glb'));
 const PRELOAD_HINT = ['assets/nhahat.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb',
   'assets/baotang.glb', 'assets/ga.glb', 'assets/thptnq.glb', 'assets/dennghe.glb', 'assets/nhnn.glb'];
 const _hinted = new Map();
-for (const u of (IS_MOBILE ? PRELOAD_HINT.slice(0, 3) : PRELOAD_HINT)) {
+for (const u of (IS_MOBILE ? PRELOAD_HINT.slice(0, 3) : PRELOAD_HINT).filter((x) => !IP_REMOVED.has(x))) {
   const p = fetchBuffer(assetURL(u, false));
   p.catch(() => { });
   _hinted.set(u, p);
@@ -179,6 +184,7 @@ export function attachRenderer(renderer, camera, scene, compileRT) {
 
 // def: { url, name, x, z, radius, preload, place(gltfScene) }
 export function registerModel(def) {
+  if (IP_REMOVED.has(def.url)) { console.info('[asset] gỡ vì bản quyền, chờ bản tự dựng:', def.url); return; }
   const isCentral = (def.x * def.x + def.z * def.z) < PRELOAD_RADIUS * PRELOAD_RADIUS;
   const d = { ...def, state: 'idle', preload: def.preload || isCentral, buf: null };
   if (d.preload) {                 // bấm nút tải NGAY (worker) — buildWorld đang bận nhưng mạng thì rảnh

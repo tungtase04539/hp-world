@@ -12,4 +12,5 @@ Quy tắc nhanh:
 - Cảm ứng KHÔNG phải máy yếu: chất lượng theo `TIER` (js/device.js), cảm ứng chỉ cho UI. Mọi phép đo perf ghi `__hp.tier` + `__hp.gpu`.
 - Có kiến thức/kỹ thuật/công thức mới → CẬP NHẬT `KNOWLEDGE.md` trong cùng commit.
 - KHÔNG commit API key.
+- BẢN QUYỀN (chủ dự án 21/10/2026, Việt Nam rất gắt): TUYỆT ĐỐI không sao chép nội dung có bản quyền. Game khác CHỈ để tham khảo; mọi nội dung, tên gọi, hình ảnh, cốt truyện, giao diện phải TỰ SÁNG TẠO. Mô hình/texture chỉ từ ảnh chủ dự án tự chụp hoặc nguồn có giấy phép rõ (Wikimedia PD/CC + ghi công). Ảnh Google (Street View/Earth/Images) chỉ đối chiếu nội bộ trên máy, KHÔNG phát hành. Biển hiệu: từ chung theo loại, không tên kinh doanh thật. Tên địa danh/công trình biểu tượng của thành phố GIỮ NGUYÊN.
 - Làm cùng DeepSeek (trợ thủ): đọc `docs/ai/SO_TAY_CHUNG.md` trước; giao việc qua `tools/ai/ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ quyền) hoặc `tools/ai/ds_min.mjs`; mọi kết quả phải kiểm; cuối việc duyệt §6 "Hộp chờ duyệt" của sổ. KHÔNG gửi bí mật/dữ liệu người chơi.
