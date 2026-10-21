@@ -60,7 +60,7 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 | `js/models_kit.js` | BỘ MÔ HÌNH NGƯỜI & XE DÙNG CHUNG (wave 2 W2-C): người 7,5 đầu (dáng đi/ngồi trong vertex shader), người lái IK, 3 xe máy, 6 ô tô (thân loft + hốc bánh thật), LOD xa, `kitMaterial` (kênh màu/cổng phụ kiện theo instance), `humanoidGeometry` (SkinnedMesh nhân vật chơi/NPC) — dùng bởi traffic.js, props.js, character.js. Xem trang `tools/qa/models.html` |
 | `js/streetlife.js` | ĐỜI SỐNG PHỐ (Đợt 3 W3-E, gọi từ props.js): chợ dân sinh (ô dù/bạt/sạp/mẹt/người bán), hàng tràn hè theo biển hiệu + bằng chứng pano, chậu cây, cờ treo nhà, băng rôn, cổng chào ngõ, xe ba gác + mô hình xe khách/ô tô phủ bạt/trạm biến áp kiốt/đèn gang 2-5 cầu. Dữ liệu: props_evidence.js cột 7-9 + PROPS_MARKETS (tools/gen_props_evidence.mjs) |
 | `js/footprints.js` | Tra cứu footprint nhà thật ĐANG VẼ (world.rbData/rbGrid của WP2, không có thì chỉ địa danh LM_POLY) cho gameplay: camera chống xuyên tường, chỗ xuống xe, người đi bộ |
-| `js/trees.js` | HỆ CÂY instanced (Đợt 3 WP4): `plant/plantLocal` (mọi helper cây chỉ xếp hàng), `plantStreetTrees` (trồng theo dữ liệu dọc phố), `buildTrees` (atlas lá + kit 12 loài — W3-G thêm cây cảnh TOPI, me tây ME, cắt trụi "bộ xương" LOP + LOD gần/xa/hero GLB) — xem §10 (WP4-trees, W2-B, W3-G) |
+| `js/trees.js` | HỆ CÂY instanced (Đợt 3 WP4): `plant/plantLocal` (mọi helper cây chỉ xếp hàng), `plantStreetTrees` (trồng theo dữ liệu dọc phố), `buildTrees` (atlas lá 8×4 ô + kit 13 loài — W3-G thêm cây cảnh TOPI, me tây ME, cắt trụi "bộ xương" LOP; "cây thật" 22/10/2026: bộ xương nhiều cấp, cọ quạt CO, xa = IMPOSTOR nướng từ kit gần — 1 nhóm, 6 tam giác/cây) + LOD gần/impostor/hero GLB) — xem §10 (WP4-trees, W2-B, W3-G, "cây thật") |
 | `js/treemap.js` | **SINH TỰ ĐỘNG** bởi `tools/gen_treemap.mjs` từ `audit/audit_enriched.json` (thảm cây 551 pano, 23 số/pano — W3-G 21, Đ3-W5-C thêm garden/vines — đọc bằng `PANO_VEG_STRIDE`) — KHÔNG sửa tay |
 | `js/view_evidence.js` + `js/viewev.js` | Đợt 6 W6-D: `view_evidence.js` **SINH TỰ ĐỘNG** bởi `tools/gen_view_evidence.mjs` từ ảnh Street View đọc thành số (`audit/pano_read_v1`) — mỗi view: mật độ cây/xe máy/ô tô trên 1 m dải phố NHÌN THẤY của từng nửa khung + sạp/ô/quán/người/dây; nhóm cây (góc, nửa, tầm, số, loài, tán). `viewev.js` (không three): view nào thấy điểm (nêm ±48,4°), `evDensity/evTree/evLife/evHasSpecies` — trees.js + props.js dùng (§8b "Bằng chứng theo view") |
 | `js/roadnet.js` / `js/roadtex.js` / `js/roadmarks.js` | Mạng đường (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa theo `xsection.js`; 1 material Phong + DataArrayTexture (worker) + vạch kẻ trong shader; bằng chứng vạch kẻ/đèn từ pano (SINH bởi `tools/gen_roadmarks.mjs`) |
@@ -965,6 +965,45 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 ("CÂY THẬT" — yêu cầu chủ dự án 21/10 "cây cối trong game làm thật hơn nhé"; Opus, nhánh `trees` từ dot3 ea2fb6e):**
+  chẩn đoán + công cụ ở `hp-world-work/trees/` (diagnose.md, colour.py/calib.py, probe2.mjs, kitshot.mjs, triptych.py). Chỉ sửa
+  `js/trees.js` + `tools/qa/trees.html`. (1) **ATLAS 8×4 ô** (4096×2048 TIER ≥ 2 / 2048×1024 LITE): màu tem lá HIỆU CHUẨN theo ảnh
+  (`LEAF_HSV`: hue 84-98°, S 0,25-0,33 — đo trên ảnh render, không đoán: hue ảnh render ≈ hue tem − 2..3°, S render ≈ 1,2 × S tem),
+  mỗi lá V ±25 %/hue ±5° + nửa sáng/nửa tối (pháp tuyến giả), lá lẻ ngoài thùy (mép chùm tơi, hết "cắt giấy"), lỗ trời nhỏ khoét
+  trong chùm; ô MỚI: lá cọ quạt, thân cọ, chùm cành trơ, 3 ô tua mép (thường/phượng/bàng), nắp hố GANG, lá bụi. Vỏ xám-nâu sẫm
+  #787064. Bẫy: `vMapUv.x -= 1/AT_C` (gốc không vôi → ô vỏ kề trái) — đổi số cột atlas phải đổi theo. (2) **BỘ XƯƠNG** (`genKit`
+  viết lại): thân mảnh ~0,72× + loe gốc, cong chữ S (`curv`) + nghiêng; LEADER xuyên tán (`leader` — xà cừ/sấu) với cành cấp 1 mọc
+  RẢI dọc trục; phượng/me/bằng lăng: đoạn thân 0,75 m thuộc TÁN trên chạc, cành mọc lệch tầng (BẪY: cành mọc DƯỚI chạc mà là đỉnh
+  tán ⇒ nâng tán aShape.x tách cành khỏi thân — mọi cành phải mọc ≥ chạc); cấp 2 + thẻ CÀNH TRƠ cấp 3 (kind 0, không nhuộm/không bỏ
+  theo độ kín); cắt cụt/cắt trụi: U SẸO ở mặt cắt + búi chồi DỌC cành. Bề dày thân THEO TỪNG CÂY `(H/kit.H)^0,45 × (0,75..1,15)`,
+  trần 1,12. Vôi cao 0,8-1,5 m mỗi cây (phần lẻ `aInst.y` dời v trong ô WASH: nửa trên vỏ/nửa dưới vôi; `mod(aInst.y,2) < 1` =
+  không vôi). (3) **TÁN**: thẻ NHỎ hơn (cardS × 0,94) NHIỀU hơn (× 2,7; LITE × 0,55), hướng NGẪU NHIÊN (bỏ ngửa +0,45), 18 % thẻ
+  CHÉO, 9 % TUA MÉP, 30 % LẤP VỎ TÁN (điểm trên vỏ e 0,62-1, neo cành gần nhất ≤ 1,6 m, độ kín theo chùm của neo — 2,2 m/độ kín
+  riêng thì thẻ lẻ "bay" lại xuất hiện); pháp tuyến chiếu sáng = 0,75 cầu tán + 0,25 thẻ; sắc theo chùm ±5-8 %; độ kín 50/50 chùm/thẻ.
+  (4) **SHADER**: xuyên sáng theo HƯỚNG NHÌN (ngược nắng × viền), làm sắc alpha chỉ ≤ 30-60 m, sắc cây ±10 % V/±6° hue (bỏ tối đều
+  0,8-1,02 của W3-G — đi sai hướng), bàng ngả vàng 18 % → 10 % nhẹ; LITE `uLeafDim` 0,68 (không bóng/AO ⇒ lá sáng hơn ảnh ~40 %).
+  (5) **IMPOSTOR XA** thay 12 nhóm kit xa: 1 InstancedMesh `trees_far_imp`, 6 tam giác/cây (tấm đứng quay theo camera 3 hàng đỉnh gốc/
+  mép tán/ngọn — khớp mép tán thật từng cây qua `SHPI` + tấm ngang cho nhìn từ cao), atlas 8×8 ô (256 px; LITE 128) NƯỚNG 1 lần ở
+  khung vẽ đầu trong `scene.onBeforeRender` (renderer r160 cho render lồng: stack state; lưu/khôi phục RT + clear color) từ chính
+  kit gần (RawShaderMaterial GLSL1 — chạy cả WebGL1), mỗi kit ô ngang + ô trên (+ cặp ô nở hoa cho phượng/bằng lăng, shader chọn theo
+  lịch); pháp tuyến CẦU dựng lại trong fragment. Chuyển gần↔xa bằng DITHER bù nhau (IGN theo điểm ảnh, dải NEAR_R−16..NEAR_R, gán
+  nhóm ± IMP_PAD 10 m). (6) **Cọ quạt** SP.CO (kit 20): chỗ còn là cau sau luật bằng chứng → 45 % ở công viên/vườn/sân (src 6), 12 %
+  hè phố (`isPalm` thay mọi `=== SP.CAU` mang nghĩa "cây cau"). (7) Hố cây: nắp GANG (ô GRATE, pit material giải sRGB tay).
+  **Đo màu** (calib.py, nửa trên khung, 10 view nhiều cây RTX 4060 TIER 3, REAL/CŨ/MỚI): phủ lá 0,341/0,282/0,365, hue 84,6/100,5/
+  84,2°, S 0,292/0,415/0,340, V 0,314/0,229/0,316, chi tiết mịn 0,0213/0,0125/0,0147; LITE 890M 4 view: hue 88/96,5/82, V 0,31/0,33/
+  0,35, phủ 0,45/0,19/0,23. Triptych REAL|CŨ|MỚI: `hp-world-work/trees/tri_final_d`, `tri_final_l`, `tri_final_sheet.jpg`.
+  **Perf A/B cùng phiên** (`perf_ab2/`, probe2 = 3 góc chuẩn + 3 view nhiều cây 001_h225/002_h090/006_h180, 2 lượt xen kẽ): kit gần
+  1,0-2,8 k tam giác (xà cừ ~1,1 k), nhóm vẽ cây 33 → 23 (call −8..−11/góc mọi tier). TIER 3 (RTX 4060 = 890M, cùng nội dung): tam
+  giác cây LƯỢT CHÍNH cam_spawn 567 k → 381 k, street 393 → 150 k, lake 381 → 314 k, view cây 439/519/369 → 369/373/320 k; LƯỢT BÓNG
+  (chỉ khung cập nhật bóng — autoUpdate false) 234 → 362 k / 74 → 134 / 168 → 302 ⇒ khung có bóng: lake +67 k (+3,5 %), 006 +74 k
+  (+4,8 %), cam_spawn −58 k. perf.mjs RTX: tris −2..−8 %, call −8..−11, CPU/khung 8,1→8,1 / 8,7→7,6 / 7,7→6,7. ms khung (vsync tắt)
+  RTX: 7,65→6,35 cam / 5,05→4,24 lake / 8,9→5,8 002; 890M TIER 3: −0,9 cam, +1,2 street, +1,7 lake, +1,5 001, −0,2 002/006 (overdraw
+  thẻ alpha nhiều hơn; nhiễu ±1 ms giữa lượt). TIER 1 (890M lite): tam giác cây chính −45..−74 % (cam 195 → 92 k), bóng −10 %, tổng
+  khung −5 %. JS cây/khung 0,02-0,07 ms (không đổi). buildTrees ~+0..25 ms (atlas +15-30, kit +10-20), hpReady trong nhiễu (perf.mjs
+  RTX 8,17 → 8,13 s, 890M 10,14 → 10,18 s, lite 8,80 → 9,00 s). **CHƯA làm** (bước 6 kế hoạch, đo riêng): nới PANO_CLEAR 6 m theo nhóm
+  cây gần của ảnh (thiếu cây cạnh camera — mức 3,51), bụi/chậu từ nhóm `shrub_potted`, lim xẹt; giám khảo v3 A/B ~440 view (DeepSeek
+  giờ thấp điểm) chưa chạy.
 
 - **2026-10-21 (WP7-E — bộ đo ghép cặp A/B cho đợt 7, F4 DeepSeek):** thêm `tools/ai/ds_pano_ab.mjs`, `tools/ai/pano_ab_prompt.md`
   (v3-ab), `tools/qa/make_triptych.py`, `tools/qa/ab_select.mjs`, `tools/qa/fb_probe.py`, `tests/ai/ds_pano_ab.test.mjs`,

@@ -7,7 +7,7 @@
 <script type="module">
 // tools/qa/trees.html — xem KIT cây của js/trees.js tách khỏi game (atlas lá, dáng, LOD, bóng lốm đốm).
 // ?row=all|<loài> &dist=<m> &h=<cao camera> &fov=<độ> &yaw=<rad> &date=6-1 | 2026-06-01 (lịch hoa, mặc định 4/10) &far=1 (đặt cây cách 250 m để thấy kit XA)
-// &atlas=1 (hiện atlas lá thay vì cảnh). Phục vụ tools/qa/shoot-tree (playwright) — window.__ready khi vẽ xong.
+// &atlas=1 (hiện atlas lá thay vì cảnh) &imp=1 (hiện atlas IMPOSTOR nướng). "Cây thật": + co (cọ quạt); far=1 = impostor. Phục vụ tools/qa/shoot-tree (playwright) — window.__ready khi vẽ xong.
 import * as THREE from 'three';
 import * as veg from '../../js/trees.js';
 const Q = new URLSearchParams(location.search);
@@ -26,15 +26,15 @@ scene.add(sun); scene.add(sun.target);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshLambertMaterial({ color: 0xb9b2a2 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 // W3-G: + topi (cây cảnh cắt tỉa: cầu lá / cây thế), me (me tây hero), lop (cắt trụi "bộ xương")
-const kinds = ['xacu', 'xacu', 'bang', 'bang', 'phuong', 'phuong', 'sau', 'banglang', 'cau', 'catcut', 'catcut', 'da', 'non', 'topi', 'topi', 'me', 'lop', 'lop'];
-const vari = [0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1];
+const kinds = ['xacu', 'xacu', 'bang', 'bang', 'phuong', 'phuong', 'sau', 'banglang', 'cau', 'co', 'catcut', 'catcut', 'da', 'non', 'topi', 'topi', 'me', 'lop', 'lop'];
+const vari = [0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1];
 const row = Q.get('row') || 'all', far = Q.get('far') === '1';
 const z0 = far ? -260 : 0;
 let n = 0;
 kinds.forEach((k, i) => {
   if (row !== 'all' && row !== k) return;
   const x = (n++) * (k === 'da' || k === 'me' ? 22 : 14) - (row === 'all' ? 84 : 0) + (k === 'da' || k === 'me' ? 5 : 0);
-  veg.plant(k, x, z0, { variant: vari[i], wash: i % 2, pit: 1, yaw: 0.3 + i, h: undefined, median: 1 });   // median: bỏ kiểm nhà/camera pano (trang QA đặt cây ở gốc toạ độ = Nhà hát)
+  veg.plant(k, x, z0, { variant: vari[i], wash: i % 2, pit: 1, yaw: 0.3 + i, h: undefined, median: 1, exact: 1 });   // median: bỏ kiểm nhà/camera pano (trang QA đặt cây ở gốc toạ độ = Nhà hát)
 });
 const sys = veg.buildTrees(scene, { groundHeight: () => 0, R: 5000, facade: false });
 if (Q.get("date")) { const p = Q.get("date").split("-").map(Number); sys.setDate(...(p.length >= 3 ? p.slice(1) : p)); }   // YYYY-MM-DD hoặc M-D
@@ -45,8 +45,9 @@ const cx = +(Q.get('cx') || 0);
 cam.position.set(cx + Math.sin(yaw) * dist, ch, Math.cos(yaw) * dist + z0 * 0);
 cam.lookAt(cx, +(Q.get('ly') || 6), z0);
 cam.updateMatrixWorld();
-if (Q.get('atlas') === '1') {
-  const tex = sys.recs && scene.children.find((o) => o.isInstancedMesh && o.material.map).material.map;
+if (Q.get('atlas') === '1' || Q.get('imp') === '1') {
+  if (Q.get('imp') === '1') renderer.render(scene, cam);   // khung đầu nướng atlas impostor
+  const tex = Q.get('imp') === '1' ? scene.getObjectByName('trees_far_imp').material.map : scene.children.find((o) => o.isInstancedMesh && o.material.map).material.map;
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
   const s2 = new THREE.Scene(); s2.background = new THREE.Color(0x777777); s2.add(q);
   const oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2); oc.position.z = 1;
