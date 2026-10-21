@@ -42,6 +42,10 @@ q '[out:json][timeout:60];way(id:1124706318,868234608,240394078,236830096,961921
 #     Triển lãm 240463140 đã nằm sẵn trong osm_buildings.json — process_osm lấy từ đó)
 q '[out:json][timeout:60];way(id:961958396);out geom;' osm_lm3_geom.json
 
+# 7d. BV Hữu nghị Việt Tiệp (số 1 Nhà Thương — KHÁC Cung VH Việt Tiệp ở 7c): khuôn viên amenity=hospital 240457737 + bãi xe
+#     rợp cây phía bắc amenity=parking 241801953 (chung cạnh) → gen_landmark_polys.mjs LM_POLY.bvviettiep (hợp 2 way) + LM_PARTS
+q '[out:json][timeout:60];way(id:240457737,241801953);out geom;' osm_lm4_geom.json
+
 # 8. Cây thật (node natural=tree) trung tâm
 q '[out:json][timeout:90];node["natural"="tree"](20.845,106.652,20.884,106.712);out;' osm_trees.json
 

@@ -163,8 +163,14 @@ export function buildParcels(scene, ctx = {}) {
   });
   const keptGrid = new Map(); kept.forEach((k, i) => gridAdd(keptGrid, k.x0, k.z0, k.x1, k.z1, i));
   const pip = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xi, zi] = R[i], [xj, zj] = R[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
-  const st = { runs: 0, gates: 0, booths: 0, len: [0, 0, 0, 0], cutLive: 0, cutCell: 0, cutWater: 0, cutThin: 0, cutClaim: 0, cutRoad: 0, thin: 0, tris: 0 };
+  const st = { runs: 0, gates: 0, booths: 0, len: [0, 0, 0, 0], cutLive: 0, cutCell: 0, cutWater: 0, cutThin: 0, cutClaim: 0, cutRoad: 0, cutSkip: 0, thin: 0, tris: 0 };
   const surf = ctx.surfaceAt || null;
+  // vùng ĐỊA DANH tự dựng tường rào + cổng riêng (ctx.skipRings — vd khuôn viên BV Việt Tiệp, world.js khối 'bvviettiep'): bỏ
+  // tường/cổng dữ liệu RB_PARCELS trong đó (rào địa danh dựng SAU lượt quét "thin" nên không tự né được → tường đôi)
+  const skip = (ctx.skipRings || []).filter((R) => R && R.length >= 3).map((ring) => {
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    return { ring, x0, z0, x1, z1 };
+  });
   // ô 16 m có tường dữ liệu đi qua (lọc nhanh khi quét cảnh)
   const wallCells = new Set();
   for (const w of P.walls || []) for (let i = 2; i + 1 < w.length; i += 2) {
@@ -218,6 +224,7 @@ export function buildParcels(scene, ctx = {}) {
   const LAND = ctx.landH ?? 2, maxR = ctx.maxR || 1e9;
   function blocked(x, z) {
     if (x * x + z * z > maxR * maxR) return 1;
+    for (const R of skip) if (x >= R.x0 && x <= R.x1 && z >= R.z0 && z <= R.z1 && pip(R.ring, x, z)) { st.cutSkip++; return 8; }
     if (G && D) { const b = G.at(x, z); if (b >= 0 && !(D.dead && D.dead[b])) { st.cutLive++; return 2; } }
     const ka = gridGet(keptGrid, x, z);
     if (ka) for (const i of ka) { const k = kept[i]; if (x >= k.x0 && x <= k.x1 && z >= k.z0 && z <= k.z1 && pip(k.hull, x, z)) { st.cutCell++; return 3; } }

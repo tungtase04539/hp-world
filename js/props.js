@@ -1734,6 +1734,14 @@ export function buildProps(ctx) {
     if (roll) for (let q = C.k0; q <= C.k1; q++) S.occ[q] |= OCC_CAR;   // người đi bộ phố r không xuyên xe
     nCars++;
   }
+  // ô tô đỗ trong BÃI XE của địa danh (world.js khối 'bvviettiep' → ctx.lotCars {x, z, heading, y, mi?, col?}; collider do world.js
+  // đặt) — vào cùng kit carI (instanced gần/vừa/xa) → 0 draw call thêm; ngoài BUDGET.cars (không bớt xe đỗ ven phố)
+  let nLotCars = 0;
+  for (const c of (ctx.lotCars || [])) {
+    const mi = c.mi >= 0 && c.mi < 6 ? c.mi : 0;
+    carI[mi].push({ x: c.x, z: c.z, heading: c.heading, roll: 0, yo: 0, y: c.y, col: c.col ?? pick(CAR_COLS, hash3(c.x, c.z, 106)), len: CAR_LEN[mi] });
+    nLotCars++;
+  }
   const tCars = performance.now();
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -2088,7 +2096,7 @@ export function buildProps(ctx) {
   Object.assign(stats, {
     ms: Math.round(T1 - T0),
     msBreak: { sample: Math.round(tPoles - T0), cables: Math.round(tCables - tPoles), shops: Math.round(tShops - tCables), bikes: Math.round(tBikes - tShops), cars: Math.round(tCars - tBikes), peds: Math.round(tPeds - tCars), inst: Math.round(tInst - tPeds) },
-    bikes: nBikes, bikeRows: bikeRows.length, bikeKeep: +keepRow.toFixed(3), cars: nCars, carCand: carCand.length, carKeep: +keepCar.toFixed(3),
+    bikes: nBikes, bikeRows: bikeRows.length, bikeKeep: +keepRow.toFixed(3), cars: nCars, lotCars: nLotCars, carCand: carCand.length, carKeep: +keepCar.toFixed(3),
     poles: poleI.length + poleLampI.length, trafos: trafoI.length, spans: spans.length, cables: nCables, cableVerts,
     lampsCobra: cobraI.length, lampsOrnate: ornI.length, lampsOnPole: poleLampI.length, flags: flagI.length,
     ornate2: ornI.filter((o) => o.globes === 2).length, ornate5: ornI.filter((o) => o.globes === 5).length, kiosks: kioskI.length,

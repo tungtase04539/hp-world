@@ -505,7 +505,7 @@ const LM_FACE_OVERRIDE = {
   dinhhk: [0, 1],                                // đình quay NAM ra ao đình; phố lớn gần nhất (Hàng Kênh 132m) ở phía đông — sai
   dennghe: 'Phố Lê Chân',                        // node OSM = cổng đền trên vỉa hè Lê Chân (9m), không phải Mê Linh (35m)
   station_bldg: 'Phố Lương Khánh Thiện (Phố Ga)', // mặt tiền ga quay ra quảng trường ga / LKT (tây-bắc), ray ở sau lưng
-  viettiep: 'Phố Lạch Tray',                     // 53 Lạch Tray — quảng trường phía trước, Lạch Tray cách 135m (đúng thực địa)
+  viettiep: 'Phố Lạch Tray',                     // Cung VH LĐ (KHÔNG phải BV Việt Tiệp) 53 Lạch Tray — quảng trường phía trước, Lạch Tray cách 135m (đúng thực địa)
 };
 // Mặt tiền nằm ở ĐẦU HỒI (pháp tuyến ∥ LM_DIR) → world.js dùng orientFace(LM_FACE) thay orientLong.
 // museum: OSM cạnh đơn dài nhất là hông tây 29m nhưng mặt tiền thật là cạnh nam 36m ra Điện Biên Phủ.
@@ -531,7 +531,8 @@ for (const e of bldWays) if (e.id === 241081956 || e.id === 240463140) lmGeom[e.
 for (const e of load('osm_lm3_geom.json')) lmGeom[e.id] = e;
 addWay('station_bldg', 241081956, null);   // toà Ga Hải Phòng (building=train_station, dải 118×21m dọc ray, trục 225°)
 addWay('trienlam', 240463140, LM.lechan);  // TT Triển lãm & Mỹ thuật (1 Nguyễn Đức Cảnh) — mặt dài quay ĐÔNG ra tượng Lê Chân (pano_037)
-addWay('viettiep', 961958396, null);       // Cung VH Lao động Hữu nghị Việt Tiệp (way ngoài relation 19780771)
+addWay('viettiep', 961958396, null);       // Cung VH Lao động Hữu nghị Việt Tiệp (way ngoài relation 19780771) — KHÔNG phải
+// BỆNH VIỆN Hữu nghị Việt Tiệp (số 1 Nhà Thương): bệnh viện là khoá 'bvviettiep' CHỈ trong js/landmark_polys.js (gen_landmark_polys.mjs)
 
 for (const key of ['cathedral', 'postoffice', 'museum', 'market', 'thptnq', 'thcsnq', 'thcstp', 'ubnd', 'rap78', 'dinhhk', 'chuahang', 'dentamky', 'dennghe', 'nhaken', 'nhnn', 'station_bldg', 'viettiep']) {
   const [cx, cz] = LM[key];

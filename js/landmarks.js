@@ -43,6 +43,10 @@ const P = {
   ubnd: [LM.ubnd[0] + LM_FACE.ubnd[0] * 26, LM.ubnd[1] + LM_FACE.ubnd[1] * 26],
   rap78: [LM.rap78[0] + LM_FACE.rap78[0] * 35, LM.rap78[1] + LM_FACE.rap78[1] * 35],
   nhaken: [LM.nhaken[0] + LM_FACE.nhaken[0] * 14, LM.nhaken[1] + LM_FACE.nhaken[1] * 14],
+  // BV Hữu nghị Việt Tiệp (khoá 'bvviettiep', KHÔNG phải Cung VH 'viettiep' ở Lạch Tray): ngay TRONG cổng chính phố Nhà Thương — sân
+  // giữa phòng thường trực (OSM 1390922497) và khối 1019670892, phía nam trục vào (way 934160145); vỉa hè Nhà Thương (phố r) chỉ
+  // 2 m, sát nhà → biển đặt sau rào. world.js khối 'bvviettiep' dựng cổng tại (−986, 547) quay đông.
+  bvviettiep: [-991.5, 549.5],
 };
 
 // 15 địa danh đặc trưng — tọa độ thật từ dữ liệu OpenStreetMap (đã qua phép chiếu 1:10 + kính lúp trung tâm)
@@ -357,6 +361,19 @@ export const LANDMARKS = [
     fact: {
       vi: '💡 "Nhà Kèn" — cái tên dân dã có từ tiếng kèn đồng vang mỗi chiều chủ nhật xưa.',
       en: '💡 Its folk name means "Horn House", from the brass tunes of old Sunday afternoons.',
+    },
+  },
+  {
+    // nội dung TỰ VIẾT (21/10/2026); mốc 1905 + tên cũ "Bệnh viện Tiệp Khắc" đối chiếu nhiều nguồn báo/lịch sử địa phương
+    id: 'bvviettiep', x: P.bvviettiep[0], z: P.bvviettiep[1],
+    name: { vi: 'Bệnh viện Hữu nghị Việt Tiệp', en: 'Viet Tiep Friendship Hospital' },
+    text: {
+      vi: 'Bệnh viện đa khoa tuyến cuối của thành phố, cổng chính ở số 1 phố Nhà Thương. Khởi đầu từ một nhà thương thời Pháp năm 1905 — con phố trước cổng mang luôn cái tên ấy. Các dãy nhà thấp mái ngói cũ nằm xen khối mới, bãi xe phía bắc rợp bóng cây.',
+      en: 'The top-level general hospital of the city, main gate at No. 1 Nha Thuong street. It began as a French-era infirmary in 1905 — the street outside is still named after it ("Nha Thuong" = infirmary). Old tiled-roof wards stand among newer blocks, with a tree-shaded car park to the north.',
+    },
+    fact: {
+      vi: '💡 Chữ "Tiệp" là Tiệp Khắc: bệnh viện từng mang tên Bệnh viện Tiệp Khắc nhờ chuyên gia và thiết bị nước bạn giúp xây dựng. Đừng nhầm với Cung Văn hoá Lao động Hữu nghị Việt Tiệp bên Lạch Tray!',
+      en: '💡 "Tiep" stands for Czechoslovakia (Tiep Khac): it was once called the Czechoslovak Hospital after that country helped build and equip it. Not to be confused with the Viet Tiep Workers Cultural Palace on Lach Tray street!',
     },
   },
 ];

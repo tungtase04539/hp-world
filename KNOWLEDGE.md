@@ -774,6 +774,48 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (BV Việt Tiệp ≠ Cung VH Việt Tiệp — chủ dự án "Bệnh viện Việt Tiệp đang bị sai"):** khoá địa danh `viettiep` (và GLB
+  đã gỡ viettiep.glb/viettiep_raw.glb) xưa nay là **Cung Văn hoá Lao động Hữu nghị Việt Tiệp** (53 Lạch Tray, relation 19780771, tâm
+  (1054,1032)) — đúng chỗ, GIỮ NGUYÊN. **Bệnh viện Hữu nghị Việt Tiệp** (số 1 phố Nhà Thương, tâm ≈ (−1069,535), cách 2,2 km) chưa từng là
+  địa danh: khuôn viên là 54 nhà RB generic (CIVIC/TUBE/KTT mái bằng 2–6T + ~30 footprint máy học MS/Google dựng thành nhà ống có tầng
+  trệt cửa hàng giữa sân/bãi xe), bãi xe rợp cây = sân lát trống, 0 cây, không rào/cổng/biển (pano_025 h180 ds "bare paved plaza …
+  invented shophouse row" sev 4). Không có tên/mô hình nào bị tráo — chỉ cùng chữ "Việt Tiệp". Nay khoá MỚI `bvviettiep`:
+  (1) **Dữ liệu** (sinh bằng generator): `fetch_osm.sh` mục 7d → `tools/osm_lm4_geom.json` (gitignore: way amenity=hospital 240457737 +
+  amenity=parking 241801953 — bãi xe phía bắc chung 4 nút với khuôn viên, thẻ removed:amenity=prison). `gen_landmark_polys.mjs`
+  HỢP 2 way theo NÚT CHUNG (`unionWays`: bỏ cạnh đi 2 chiều) → `LM_POLY.bvviettiep` 26 đỉnh 3,76 ha; export MỚI `LM_PARTS` (nhà OSM
+  có tâm diện tích trong khuôn viên: 25 khối — 13 building=hospital Nhà A/B/C/D/E/H/I/M/N + 12 yes, có Căng tin) và `LM_LOTS` (vòng bãi
+  xe). 19 khoá cũ giữ nguyên từng byte; chạy 2 lần md5 bằng nhau. KHÔNG sinh lại buildings_real/mapdata/landuse_data (wave-6):
+  claim `LM_POLY.bvviettiep` giết 51 RB trong khuôn viên lúc chạy; khoá này **KHÔNG đệm 3 m** (world.js khối FABRIC) — đệm 3 m giết
+  thêm 8 nhà dân NGOÀI vòng (ô dân cư khoét tây-bắc, dãy Trần Nguyên Hãn; đo `hp-world-work/viettiep/probe7.mjs`); còn 1 footprint MS
+  5762 (167 m², 48% nằm trong khuôn viên) chết theo luật >20% chồng claim chung. `gen_landuse` bỏ qua `bvviettiep` (`LM_SKIP`: raster
+  đã có CAMPUS/PARKING từ chính đa giác OSM; không nướng thành BLD khi sinh lại). `trees.js` LM_OPEN + `bvviettiep` (tán vươn qua rào),
+  `footprints.js` LM_H dự phòng 12. Rào dữ liệu RB_PARCELS trong `expandPoly(P, 7)` bị bỏ (`buildParcels ctx.skipRings` mới —
+  rào địa danh dựng SAU lượt quét "thin" nên không tự né → tường đôi).
+  (2) **Builder** world.js (ngay sau khối Cung VH): 25 khối đúng footprint (`lmOffStreet` lùi khỏi vỉa hè/ngõ game), kiểu LM_STYLE MỚI
+  `hospital` (kem trắng #ece7da, dải kính xanh nhạt, 3,6 m/tầng) và `hospital_old` (vàng kem, chớp xanh lá, 4,2 m/tầng); LM_ROOF MỚI
+  `maroon` (Nhà A mái chóp ngói đỏ-nâu sẫm), `tin` (tôn sóng xanh xám — căng tin + Nhà N); mái hông ngói đỏ: dãy dài 97 m
+  1390922496, Nhà E, Nhà M (2 hình chữ nhật con theo chỉ số đỉnh OSM); còn lại mái bằng lan can. Tầng (CHƯA KIỂM CHỨNG — OSM/Overture
+  không có levels; vệ tinh + pano: thấp tầng): A 3, B/C/I 3, H/D/896/892 4, cũ mái ngói 2, nhỏ 2–3, phòng thường trực 1 — TODO theo ảnh chủ
+  dự án tự chụp. Rào kem 0,6 m + song sắt xanh lá 1,45 m (1 quad alphaTest 2 mặt) + trụ ≤ 3 m dọc mép nhìn ra phố p/s/t/r (≤ 8 m sau
+  vỉa hè; hở ở ngõ/nhà sát mép/cổng); mép bãi xe = bồn granite 0,75 m + hàng rào cây cắt xén (hedges.js). 3 cổng: CHÍNH (−987,547) khe
+  giữa phòng thường trực 1390922497 và khối 1019670892 trên Nhà Thương, đầu trục way 934160145 — ngõ trục chạy sát nhà thường trực nên
+  trụ phía bắc BỎ (xà gác vào tường nhà), xà 1,7 m mang biển **"BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP"** (chữ trắng nền #1d4f91, 2 đầu **chữ thập
+  XANH LÁ** trên ô trắng — KHÔNG chữ thập đỏ: biểu tượng được bảo hộ), cánh xếp inox; BÃI XE (−1009,429) trụ thấp + barie đỏ-trắng; PHỤ
+  Hai Bà Trưng (−1027,641) + biển nhỏ cùng chữ. "Cổng số 1" thật là cổng nào chưa xác nhận (không có pano trên Nhà Thương). Bảng tin đỏ
+  cột đen không chữ ở góc bãi xe. Bãi xe: ô tô đỗ vuông góc 2 bên ngõ nội bộ (≤ 40, `world.bvvtLotCars` → `buildProps ctx.lotCars` →
+  cùng kit ô tô instanced của props.js, 0 draw call thêm; stats `lotCars`) + lưới cây bóng mát 8 m (≤ 55, `veg.plant('shade')`) giữa
+  các hàng xe; ≤ 12 cây lẻ giữa các khối. Biển tên được quét biển hiệu cho qua vì thêm vào `LANDMARK_SIGNS` (sign_generic.mjs — tên cơ quan
+  công cộng). (3) **LANDMARKS** `bvviettiep` "Bệnh viện Hữu nghị Việt Tiệp / Viet Tiep Friendship Hospital" — biển TRONG cổng chính
+  (−991,5, 549,5) (vỉa hè Nhà Thương phố r chỉ 2 m sát nhà); nội dung tự viết (mốc 1905 nhà thương thời Pháp + tên cũ "Bệnh viện Tiệp
+  Khắc" đối chiếu nhiều nguồn; "đừng nhầm với Cung VH ở Lạch Tray"). LANDMARK_GOAL tự +1 (cách gốc 1134 m < PLAY_R) — người đã đủ N cũ
+  sẽ thấy N/N+1. QA: `world.bvviettiep` {blocks, trisBlocks, trisExtra, wallM, planterM, gates, trees, cars, ms} + console
+  "[landmarks] BV Hữu nghị Việt Tiệp". Mô phỏng node `hp-world-work/viettiep/probe8.mjs` (surfaceAt xấp xỉ): rào ~381 m, bồn ~155 m,
+  40 xe, 55 + 12 cây. Perf ước: −51 RB (nhà ống/khối generic), +~10 draw call chỉ quanh khuôn viên (khối 6 material lm + 1 vertex-colour
+  + rào + biển + bụi), ≈ 0 ở spawn (cách 1,1 km). CHƯA LÀM (hỏi chủ dự án): cụm BV QUỐC TẾ tư nhân bờ đông Nhà Thương dựng quá thấp
+  (OSM 1019670903 2T → thật ~15–18T có bãi trực thăng, 1019670902 1T → ~6–8T, RB 26052 7T → ~10T) — sửa ở process_buildings (wave-6).
+  Kiểm (không GPU — server thử nghiệm đang chạy): node --check/parse ESM, gen_landmark_polys ×2 md5 bằng nhau, waterbfs, check_assets,
+  check_herokit 407/407, tests/pages 23/23, quét chữ biển world.js không thêm chuỗi mới. Ảnh/diag GPU ở pha Verify.
+
 - **2026-10-21 (FPS rất thấp ở máy MẠNH = trình duyệt vẽ WebGL bằng CPU):** chủ dự án chơi ở máy quán net i5-12400F + RTX 5060,
   "rất giật, chọn Nhẹ chỉ nhanh hơn chút". `chrome://gpu`: "WebGL: Software only, hardware acceleration unavailable", GPU0
   `DRIVER_VENDOR=SwANGLE` (SwiftShader) — Chrome tắt tăng tốc phần cứng; bật lại "Sử dụng tính năng tăng tốc đồ hoạ khi khả dụng" → MƯỢT
@@ -4384,7 +4426,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     `buildTrienLam` lấy W/D từ LM_SIZE, mặt dài quay ĐÔNG ra tượng Lê Chân (pano_037 h270 thấy "mặt tiền dài, biển
     TRUNG TÂM TRIỂN LÃM" khi nhìn tây). Bỏ 2 bản trùng: hộp 16×9 cạnh tượng (-250,168) và khối PANO-LOOP V2
     (-302,172) — trước đây CÓ 3 Triển lãm cách nhau <20m. FEATURED_CLEAR trỏ LM.trienlam.
-    **(4) Việt Tiệp**: OSM là RELATION 19780771 (multipolygon) → lấy way ngoài 961958396 qua Overpass
+    **(4) Việt Tiệp** (= CUNG VĂN HOÁ LAO ĐỘNG Hữu nghị Việt Tiệp, KHÔNG phải Bệnh viện Hữu nghị Việt Tiệp ở số 1 Nhà Thương —
+    bệnh viện là khoá `bvviettiep` từ 21/10/2026, xem §10 "BV Việt Tiệp ≠ Cung VH Việt Tiệp"): OSM là RELATION 19780771 (multipolygon) → lấy way ngoài 961958396 qua Overpass
     (`fetch_osm.sh` mục 7c → `osm_lm3_geom.json`, KHÔNG có trong osm_buildings.json). Footprint 76×75m tâm (1054,1032),
     mặt tiền quay 246° ra Lạch Tray CÁCH 135m — đúng thực địa (quảng trường + công viên "Cung Hữu nghị Việt Tiệp"
     phía trước); gợi ý audit "dời tới 45m từ Lạch Tray" là SAI, và vector `[-0.91,-0.41]` của audit sai dấu z.
