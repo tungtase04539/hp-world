@@ -14,8 +14,9 @@ export async function checkHerokit() {
   const { HERO, HERO_META } = await import('../js/herokit_data.js');
   const { heroOfPoly } = await import('../js/herokit.js');
   const D = decodeRB(RB_B64), out = [];
-  // fp_json (ghi chú tự do) đã MẤT 2026-10-15 ⇒ gen_herokit không chạy lại được; đường chuẩn = khoá lại theo hình học footprint
-  const fix = ' → chạy: node tools/rekey_herokit.mjs (khoá lại hero theo footprint mới; gen_herokit chỉ khi có lại fp_json — KNOWLEDGE §10 2026-10-15)';
+  // W6-C (21/10/2026): ghi chú tự do đã CÓ LẠI trong repo (audit/pano_read_v1, đọc 4.385 ảnh) ⇒ đường chuẩn = sinh lại từ ảnh;
+  // rekey_herokit vẫn dùng được khi chỉ cần giữ phân loại cũ theo footprint mới
+  const fix = ' → chạy: node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json (hoặc node tools/rekey_herokit.mjs để giữ phân loại cũ — KNOWLEDGE §10 W6-C)';
   if (HERO_META.rb !== D.nB) out.push(`herokit: HERO_META.rb ${HERO_META.rb} ≠ buildings_real ${D.nB} nhà${fix}`);
   const h = rbHash(RB_B64);
   if (HERO_META.rbHash !== h) out.push(`herokit: băm buildings_real ${h} ≠ HERO_META.rbHash ${HERO_META.rbHash}${fix}`);

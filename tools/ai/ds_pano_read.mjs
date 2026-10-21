@@ -5,10 +5,11 @@
 // Ảnh gửi = VÙNG GIỮA ảnh thật cắt ĐÚNG FOV/tâm camera game (hộp cắt + che xám của tools/qa/pano_pair.py → x của model khớp
 // x trên ảnh game 1280×634, nửa FOV ngang 49,4°), cắt từ ảnh gốc (1114×552 px) rồi phóng lên --w (mặc định 1680 → ~900 token
 // ảnh; API cắt ~1.000 token/ảnh). Mỗi view → <out>/<pano>_hHHH.json (gọn, không suy luận); tổng hợp <out>/_index.json + _index.csv.
-// Chạy tiếp được: view đã có JSON cùng cấu hình bỏ qua (trừ --force). Trần song song 48. View ảnh hỏng (stats.json excluded
+// Chạy tiếp được: view đã có JSON cùng cấu hình bỏ qua (trừ --force). Trần song song 64. Tiến độ: <out>/_status.json
+// {done, total, failed, startedAt, finishedAt, usd} ghi lúc bắt đầu, mỗi 25 view và lúc xong (agent khác thăm dò tệp này). View ảnh hỏng (stats.json excluded
 // của lượt so sánh 19/10, 23 view) bỏ qua; --include-bad để đọc cả.
 //
-// usage: node tools/ai/ds_pano_read.mjs --out audit/pano_read_v1 [ids… | all | ids.json] [--concurrency 48] [--force]
+// usage: node tools/ai/ds_pano_read.mjs --out audit/pano_read_v1 [ids… | all | ids.json] [--concurrency 64] [--force]
 //          [--prompt tools/ai/pano_read_prompt.md] [--w 1680] [--no-thinking] [--limit N] [--index-only] [--dump-crop dir]
 //        id = pano_100_h090 | pano_100 (8 hướng) | 100 ; mặc định all (mọi pano_XXX_hHHH_p0.jpg trong audit/550_pano_…).
 // In MỘT dòng JSON trạng thái: {ok, done, skipped, failed, usd, rows, out}.
@@ -25,7 +26,7 @@ import { BRAND_WATCH } from '../../js/brands.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 export const REAL_DIR = path.join(ROOT, 'audit', '550_pano_dai_trung_tam_hai_phong');
-export const MAX_CONC = 48;
+export const MAX_CONC = 64;   // 21/10: 64 song song đã duyệt (DeepSeek chịu được); chạy lô lớn CHỈ giờ thấp điểm (--stop-at, KNOWLEDGE §8b)
 // 23 view ảnh thật hỏng (hp-world-work/pano_full/report/stats.json → excluded, docs/audit/SO_SANH_PANO_2026-10.md §2)
 export const BAD_VIEWS = ['pano_001_h000', 'pano_001_h315', 'pano_002_h000', 'pano_263_h000', 'pano_263_h045', 'pano_263_h090', 'pano_263_h180',
   'pano_263_h225', 'pano_263_h270', 'pano_263_h315', 'pano_264_h000', 'pano_264_h045', 'pano_264_h090', 'pano_264_h135', 'pano_264_h180',
@@ -246,7 +247,7 @@ export function writeIndex(outDir) {
 
 async function main() {
   const a = parseArgs();
-  if (!a.out) { console.error('usage: node tools/ai/ds_pano_read.mjs --out <dir> [ids…|all|ids.json] [--concurrency 48] [--force] [--w 1680] [--no-thinking] [--limit N] [--index-only]'); process.exitCode = 2; return; }
+  if (!a.out) { console.error('usage: node tools/ai/ds_pano_read.mjs --out <dir> [ids…|all|ids.json] [--concurrency 64] [--force] [--w 1680] [--no-thinking] [--limit N] [--index-only]'); process.exitCode = 2; return; }
   const outDir = path.resolve(a.out);
   if (/[\\/]Temp[\\/]/i.test(outDir)) console.error('CẢNH BÁO: --out nằm trong %TEMP% — dữ liệu bền phải ở repo (audit/…) hoặc C:/Users/Admin/hp-world-work/');
   fs.mkdirSync(outDir, { recursive: true });
@@ -279,20 +280,37 @@ async function main() {
   if (a.limit) todo.splice(+a.limit);
   let done = 0, usd = 0; const failed = [];
   const t0 = Date.now();
+  const startedAt = new Date().toISOString();
+  // --stop-at <ISO>: DỪNG ÊM (không nhận view mới sau mốc — giờ cao điểm DeepSeek giá ×2), trạng thái 'paused' + --next-start
+  const stopAt = a['stop-at'] ? Date.parse(a['stop-at']) : Infinity; let deferred = 0;
+  // HTTP 402 (hết số dư DeepSeek — 21/10 04:00 UTC: 3.831 view lỗi trong 4 phút) = DỪNG cả lượt, các view còn lại để lượt sau
+  // (state 'paused' + blocked = lý do); chỉ chủ dự án nạp tiền được
+  let blocked = null;
+  const status = (fin) => fs.writeFileSync(path.join(outDir, '_status.json'), JSON.stringify({ done: skipped.length + done, total: skipped.length + todo.length,
+    failed: failed.length, state: !fin ? 'running' : deferred ? 'paused' : 'finished', nextStartUtc: fin && deferred ? (a['next-start'] || null) : null,
+    blocked, startedAt, finishedAt: fin ? new Date().toISOString() : null, usd: +usd.toFixed(3), prompt: prompt.version + '/' + prompt.hash, conc }));
+  status(false);
   await pool(todo, conc, async (v) => {
+    if (blocked || Date.now() >= stopAt) { deferred++; return; }
     try {
       const r = await readView(v, { prompt, outW, thinking, tag: a.tag || 'read', dumpDir });
       r.cfg = cfg; r.promptVersion = prompt.version; r.at = new Date().toISOString();
       fs.writeFileSync(path.join(outDir, v + '.json'), JSON.stringify(r));
       usd += r.usd; done++;
       if (done % 50 === 0) console.error(`… ${done}/${todo.length} (${Math.round((Date.now() - t0) / 1000)} s, $${usd.toFixed(3)})`);
-    } catch (e) { failed.push({ id: v, error: String(e?.message || e).slice(0, 300) }); }
+      if (done % 25 === 0) status(false);
+    } catch (e) {
+      const msg = String(e?.message || e);
+      if (/HTTP 402|Insufficient Balance/i.test(msg)) { if (!blocked) { blocked = 'HTTP 402 hết số dư DeepSeek'; console.error('DỪNG: ' + msg.slice(0, 200)); } deferred++; return; }
+      failed.push({ id: v, error: msg.slice(0, 300) });
+    }
   });
   const ix = writeIndex(outDir);
+  status(true);
   if (failed.length) fs.writeFileSync(path.join(outDir, '_failed.json'), JSON.stringify(failed, null, 1));
-  console.log(JSON.stringify({ ok: failed.length === 0, done, skipped: skipped.length, failed: failed.length, usd: +usd.toFixed(4), totalUsd: +ix.usd.toFixed(3),
+  console.log(JSON.stringify({ ok: failed.length === 0 && !blocked, done, skipped: skipped.length, deferred, blocked, failed: failed.length, usd: +usd.toFixed(4), totalUsd: +ix.usd.toFixed(3),
     rows: ix.rows, sec: Math.round((Date.now() - t0) / 1000), out: outDir, prompt: prompt.version + '/' + prompt.hash }));
-  if (failed.length) process.exitCode = 1;
+  if (failed.length || blocked) process.exitCode = 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

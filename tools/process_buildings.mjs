@@ -25,6 +25,7 @@
 //   9. chữ nhật hoá (mã RBR1 19 byte/nhà), nở lấp khe mái, khép khe 3-80 cm giữa nhà kề, cắt chồng lấn còn sót,
 //      CHỐT cuối: hành lang phố p/s/t/r (cả mũ khúc cua/chỗ nối way), camera pano (sinh 3 m / thật 1 m), địa danh (sinh
 //      3 m); kiểm hợp lệ trên TOẠ ĐỘ ĐÃ LÀM TRÒN như file (đơn chặt, tường-ra-ngoài, ≥ 6 m², bề hẹp ≥ 1,2 m)
+//  9e. (W6-C) phủ quyết nhà SINH mà ảnh Street View cùng hướng phản bác (đất trống/rào tôn/nhìn xuyên — gen_facade_fp photoContra)
 //  10. mặt tiền cuối + ghép quan sát pano (tầng/màu/kiểu: tia la bàn từ pano, nhà đầu tiên trong 26 m)
 //  11. thuộc tính: kiểu (phố cũ thời Pháp, cảng, OSM class, chữ pano), tầng (OSM > pano > phân bố pano địa phương,
 //      làm trơn ±2), mái + màu mái (hiệu chỉnh theo vệ tinh), màu tường (chữ màu pano → WALL_PALETTE), INFO (cấp phố,
@@ -45,7 +46,7 @@ import {
   minRect, Grid, overlapArea, hash32, rng, pickW, polyEdgeDist,
 } from './bgeom.mjs';
 import { LU, luAt, LU_VETO, LU_WALL, WALL, RX_FUEL, classifyObs, makeEvidence, makeNameIndex, zoneAt, ZONES, WallSet } from './parcels_ev.mjs';
-import { loadFacadeFP, mapFacadeFP, FP_ENUMS } from './gen_facade_fp.mjs';
+import { loadFacadeFP, mapFacadeFP, photoContra, obsV2, obsHalfFov, FP_ENUMS } from './gen_facade_fp.mjs';
 import { WALL_PALETTE } from '../js/buildings_data.js';
 
 const T0 = Date.now();
@@ -1114,7 +1115,7 @@ function pkSupport(F, um) {
 // từng là "quảng trường" trống. Bỏ kiểu market/construction (sạp/công trường không phải nhà).
 const FPGAP = (() => {
   const F = loadFacadeFP(); if (!F) return null;
-  const byP = new Map(), T = Math.tan((F.halfFov || 49) * Math.PI / 180);
+  const byP = new Map();   // W6-C: FOV + ngưỡng near theo NGUỒN từng quan sát (tệp lai v 3)
   const ci = Object.fromEntries(F.cols.map((k, i) => [k, i])), stx = F.enums.style;
   const bad = new Set([stx.indexOf('market'), stx.indexOf('construction'), stx.indexOf('other')]);
   const shed = stx.indexOf('shed');
@@ -1122,11 +1123,12 @@ const FPGAP = (() => {
     const dep = o[ci.depth];
     const kind = bad.has(o[ci.style]) ? 2 : o[ci.style] === shed ? 1 : 0;   // 0 nhà, 1 lán, 2 sạp/công trường/khác (rào, ki-ốt…)
     const x0 = o[ci.x0], x1 = o[ci.x1], m = 0.12 * (x1 - x0);
+    const T = Math.tan(obsHalfFov(F, o) * Math.PI / 180), nm = obsV2(F, o) ? 30 : 22;   // đề r3 near < 20 m mắt người ⇒ tia đo p90 25 m
     const br = (x) => (o[ci.heading] + Math.atan((x - 0.5) * 2 * T) * 180 / Math.PI);
     const l = byP.get(o[ci.pano]) || byP.set(o[ci.pano], []).get(o[ci.pano]);
-    l.push([br(x0 + m), br(x1 - m), dep, kind]);
+    l.push([br(x0 + m), br(x1 - m), dep, kind, nm]);
   }
-  return { panos: F.panos, byP };
+  return { panos: F.panos, byP };   // W6-C: đề r3 near < 20 m mắt người ⇒ tia đo p90 25 m
 })();
 // Phản biện W5-D (109 h180: lô 6 T cách 13 m giữa khung, ảnh thật là bãi đất rào tôn — 1 quan sát near "7 T" phủ rộng
 // x 0-0,4 khung h180 trong khi khung h135 CÙNG pano thấy near 'other' 1 T = rào): một pano ủng hộ lô khi MỌI điểm kiểm
@@ -1146,12 +1148,12 @@ function fpPointOK(L, px, pz, x, z) {
   const d = Math.hypot(x - px, z - pz); if (d > 40 || d < 2) return false;
   const bt = Math.atan2(x - px, -(z - pz)) * 180 / Math.PI;
   let sup = false;
-  for (const [b0, b1, dep, kind] of L) {
+  for (const [b0, b1, dep, kind, nearMax] of L) {
     let u = bt; while (u < b0 - 180) u += 360; while (u > b0 + 180) u -= 360;
     if (u < b0 || u > b1) continue;
     if (dep === 0 && kind === 2) return false;          // near rào/ki-ốt/sạp
     if (dep >= 1 && d < 10) return false;               // nhìn xuyên tới nhà xa
-    if (kind !== 2 && (dep === 0 ? d <= 22 : dep === 1 && d >= 10)) sup = true;
+    if (kind !== 2 && (dep === 0 ? d <= nearMax : dep === 1 && d >= 10)) sup = true;
   }
   return sup;
 }
@@ -1982,6 +1984,34 @@ function exactCoverage(onlyReal) {
 }
 exactCoverage(false);
 console.log('  phủ mái ô phố THẬT (cuối) %:', coverage('final'), '— trong đó nhà thật', ST.coverage_real_final + '%');
+// ------------------------------------------------------------------------------------------------------
+// 9e. W6-C PHỦ QUYẾT NHÀ SINH THEO ẢNH THẬT (audit/facade_fp.json v2 — đọc 4.385 ảnh Street View, đề r3): nhà SINH là vật
+//     ĐẦU TIÊN tia camera pano chạm (2–45 m) mà ảnh CÙNG hướng thấy đất trống/bãi/công trường/vườn/nước/rào tôn, hoặc chỉ thấy
+//     nhà XA hơn hẳn (nhìn xuyên), hoặc tường/cổng sát mà không nhà gần — ≥ 60% tia phản bác, ≥ 2 tia phản bác mạnh, tia ủng hộ
+//     ≤ max(2, 15%) ⇒ bỏ lô SINH (tools/gen_facade_fp.mjs photoContra). Ví dụ pano_015 h045 (bãi gạch vụn Hoàng Diệu → khối
+//     be 2 T), pano_057 h000 (rào tôn đỏ + quán cóc → nhà vàng 2 T), pano_272 h315 (cổng sắt + sân → tường vàng 2 T sát hè).
+//     Chạy SAU 9d (hình học cuối), TRƯỚC mặt tiền/vân tay/thuộc tính/cạnh chung — chỉ XOÁ, không đổi hình nhà khác.
+// ------------------------------------------------------------------------------------------------------
+const PHOTO_VETO = [];
+{
+  const F2 = loadFacadeFP();
+  const cand = new Set(); B.forEach((b, i) => { if (b.synth) cand.add(i); });
+  const R = photoContra(B.map((b) => b.pts), cand, F2);
+  if (R) {
+    for (const [bi, r] of [...R.res.entries()].sort((p, q) => p[0] - q[0])) {
+      if (!R.veto(r)) continue;
+      const b = B[bi]; b.dead = true; stat('photo_veto_synth');
+      const [cx, cz] = centroid(b.pts);
+      PHOTO_VETO.push({ id: b.id, c: [+cx.toFixed(1), +cz.toFixed(1)], area: Math.round(absArea(b.pts)), rays: r.rays, contra: r.contra, why: r.why,
+        views: [...r.views].map((k) => F2.panos[Math.floor(k / 1000)][0] + '_h' + String(k % 1000).padStart(3, '0')) });
+    }
+    ST.photo_seen_synth = R.res.size;
+    B = B.filter((b) => !b.dead);
+    grid = rebuildGrid();
+    exactCoverage(false);
+  } else ST.photo_veto_skipped = 1;
+  lap(`phủ quyết nhà SINH theo ảnh: ${PHOTO_VETO.length} lô (thấy ${ST.photo_seen_synth || 0})`);
+}
 
 // ======================================================================================================
 // 10. MẶT TIỀN THẬT + PANO: cạnh mặt phố cuối, ghép quan sát pano (tầng/màu/kiểu) vào nhà
@@ -2181,6 +2211,11 @@ function applyFP(b, fr) {
     else if (sure && big && !(fr.flAgree >= 0.75 && fr.flNM >= 2)) stat('fp_floors_sure_kept');
     else if (big && fr.flNM < 2) stat('fp_floors_single_kept');   // đổi > 3 tầng từ ≤ 1 quan sát gần/vừa (#13078 2 → 15 từ 1 quan sát 41 m)
     else { if (Math.abs(nf - b.floors) >= 4) stat('fp_floors_big'); b.floors = nf; b.fixed = true; b.pano = 1; }
+  } else if (fr.floors >= 8 && fr.n >= 3 && fr.flAgree >= 0.6 && !b.synth && !(b.nfl > 0 || b.hgt > 0) && b.area >= Math.max(9 * fr.floors, 300)
+    && fr.floors > b.floors + 2) {
+    // W6-C: CAO ỐC ở xa (mid/far, trọng số < FP_FLOORS_W vì độ sâu far 0,25 × ít tia) mà ≥ 3 quan sát từ các ảnh ĐỒNG THUẬN ≥ 8 tầng
+    // trên footprint lớn chưa có số tầng nguồn → nâng (giám khảo hay chê "tháp 20+ tầng cuối phố bị thiếu, đường chân trời thấp")
+    b.floors = Math.min(40, fr.floors); b.fixed = true; b.pano = 1; stat('fp_floors_tall_far');
   }
   // Sửa hồi quy W4 (pano_519 h90): quan sát 'shed' (lán/quán tạm mái tôn 1 tầng DỰNG SÁT nhà thật) trúng footprint nhà 3 tầng
   // mà tầng vân tay (1) không áp được → khối 3 tầng màu tôn nâu + kiểu KHO/sạp chợ = "tháp gỗ nâu" thay căn nhà góc trắng.
@@ -2220,7 +2255,7 @@ function applyFP(b, fr) {
   let fLmax = 0; const P = b.pts;
   for (let k = 0; k < P.length; k++) { if (b.fronts.length && !b.fronts.some((f) => f.k === k)) continue; const a = P[k], c = P[(k + 1) % P.length]; fLmax = Math.max(fLmax, Math.hypot(c[0] - a[0], c[1] - a[1])); }
   const partial = fr.widthM > 0 && fLmax > Math.max(2 * fr.widthM, fr.widthM + 6);
-  if (partial) { stat('fp_partial'); fr = { ...fr, ground: -1, sign: { size: -1 }, awning: -1, balcony: -1, windows: -1, wall: -1 }; }   // windows −1: không ép 1 bộ FU cho mọi bay của dãy
+  if (partial) { stat('fp_partial'); fr = { ...fr, ground: -1, sign: { size: -1 }, awning: -1, balcony: -1, windows: -1, wall: -1, gsub: -1 }; }   // windows −1: không ép 1 bộ FU cho mọi bay của dãy
   const use = FP_USE.get(fr.ground);
   if (use !== undefined && !b.cbIn && b.fronts.length) b.info = (b.info & ~INFO.USE_MASK) | (use << INFO.USE_SHIFT);
   else if (!b.cbIn && b.fronts.length && (fr.style === FPS('glass_office') || fr.style === FPS('hotel_tower')) && fr.ground < 0) b.info = (b.info & ~INFO.USE_MASK) | (INFO.USE_OFFICE << INFO.USE_SHIFT);
@@ -2232,7 +2267,8 @@ function applyFP(b, fr) {
   const W = fr.wall >= 0 ? u(wr, wg, wb) : [255, 255, 255], BG = sg.size > 0 && sg.bg >= 0 ? u(br, bg, bb) : [255, 255, 255], FG = sg.size > 0 && sg.fg >= 0 ? u(fr2, fg2, fb2) : [255, 255, 255];
   b.fp = { wallR: W[0], wallG: W[1], wallB: W[2], bgR: BG[0], bgG: BG[1], bgB: BG[2], fgR: FG[0], fgG: FG[1], fgB: FG[2],
     style: fr.style, balcony: fr.balcony, windows: fr.windows, ground: fr.ground, size: sg.size, span: sg.span || 0, awning: fr.awning,
-    roof: fr.roof, age: fr.age, floors: fr.floors, conf: Math.min(254, Math.round(fr.w * 40)) };
+    roof: fr.roof, age: fr.age, floors: fr.floors, conf: Math.min(254, Math.round(fr.w * 40)), gsub: fr.gsub ?? -1 };
+  if (fr.gsub > 0) stat('fp_gsub');
   stat('fp_applied'); if (b.style !== st0) stat('fp_style_changed'); if (b.floors !== fl0) stat('fp_floors_changed');
 }
 for (const b of B) {
@@ -2479,6 +2515,7 @@ fs.writeFileSync(new URL('../js/buildings_real.js', import.meta.url),
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_gap.json'), JSON.stringify(GAPDBG));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_front.json'), JSON.stringify(FRONTDBG));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_panoveto.json'), JSON.stringify(PANOVETO));
+if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_photoveto.json'), JSON.stringify(PHOTO_VETO, null, 1));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_intdbg.json'), JSON.stringify(INTDBG));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_inv.json'), JSON.stringify(INVDBG));
 if (DUMP) fs.writeFileSync(DUMP, JSON.stringify(outS.map((o) => ({ p: o.pts.map(([x, z]) => [+x.toFixed(2), +z.toFixed(2)]), f: o.flags, rc: o.roofColor, rt: o.roofType,

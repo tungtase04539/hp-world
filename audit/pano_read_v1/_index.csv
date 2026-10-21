@@ -1,7 +1,541 @@
 id,usable,scene,onPublicRoad,viewContent,roadWidth,centreLine,crossing,edgeLines,noPaint,surface,nBuildings,nNear,medFloorsNear,nSigns,trees,bikes,cars,stalls,umbrellas,people,wires,nOpen,openKinds,weather,confidence,prompt
+pano_001_h045,true,open_street,true,mixed,wide_12_20m,white_dashed,false,true,false,asphalt,8,3,3,6,8,5,1,1,1,2,many,1,park_green,hazy,0.55,r3
+pano_001_h090,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,8,3,4,3,33,3,0,1,1,1,few,1,park_green,sunny,0.78,r3
 pano_001_h135,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,5,0,,4,34,5,0,0,0,3,few,2,park_green,sunny,0.63,r3
+pano_001_h180,true,open_street,true,mixed,wide_12_20m,white_dashed,true,true,false,asphalt,5,0,,3,18,4,5,0,0,4,few,2,park_green,sunny,0.62,r3
+pano_001_h225,true,open_street,true,mixed,boulevard_gt20m,none,false,false,false,asphalt,6,0,,3,11,9,1,0,0,3,few,2,park_green,hazy,0.58,r3
+pano_001_h270,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,8,3,3,6,12,8,3,2,3,3,many,1,park_green,hazy,0.62,r3
+pano_002_h045,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,12,3,3,7,7,14,0,2,2,5,few,1,park_green,sunny,0.62,r3
+pano_002_h090,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,10,7,2,7,10,10,3,3,1,4,many,1,plaza_paved,sunny,0.64,r3
+pano_002_h135,true,open_street,true,open_ground,medium_7_12m,none,true,true,false,asphalt,4,0,,1,13,1,9,0,0,1,few,2,park_green plaza_paved,sunny,0.62,r3
+pano_002_h180,true,plaza,true,mixed,none,none,false,true,false,asphalt,2,0,,1,4,0,5,0,0,1,none,1,plaza_paved,sunny,0.78,r3
+pano_002_h225,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,5,0,,3,7,4,4,2,1,5,few,1,park_green,hazy,0.68,r3
+pano_002_h270,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,11,4,2,7,10,9,0,2,1,5,many,2,wall_masonry plaza_paved,hazy,0.55,r3
+pano_002_h315,true,open_street,true,mixed,medium_7_12m,none,true,true,false,asphalt,12,1,3,7,9,13,0,7,2,8,many,0,,hazy,0.55,r3
+pano_003_h000,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,8,8,3,4,1,4,0,2,1,3,few,0,,hazy,0.62,r3
+pano_003_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,5,3,4,7,4,2,3,1,5,few,1,park_green,hazy,0.62,r3
+pano_003_h090,true,open_street,true,mixed,medium_7_12m,yellow_dashed,true,true,false,asphalt,9,2,4,3,13,5,2,2,0,3,many,1,plaza_paved,hazy,0.62,r3
+pano_003_h135,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,2,0,,1,14,3,2,0,0,2,few,1,park_green,hazy,0.58,r3
+pano_003_h180,true,open_street,true,open_ground,medium_7_12m,none,false,true,false,asphalt,7,0,,0,18,1,0,0,0,1,none,2,plaza_paved park_green,hazy,0.62,r3
+pano_003_h225,true,open_street,true,mixed,wide_12_20m,none,true,false,false,asphalt,6,2,6,3,15,1,1,0,0,1,few,2,plaza_paved park_green,hazy,0.52,r3
+pano_003_h270,true,open_street,true,road_vista,wide_12_20m,none,true,true,false,asphalt,7,2,3,6,7,3,1,2,1,3,few,2,plaza_paved park_green,hazy,0.63,r3
+pano_003_h315,true,open_street,true,buildings,medium_7_12m,none,true,false,false,asphalt,12,4,3,4,1,5,0,2,1,3,few,0,,hazy,0.62,r3
+pano_004_h000,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,7,3,5,3,5,0,3,0,0,few,1,wall_masonry,sunny,0.55,r3
+pano_004_h045,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,10,3,4,4,13,8,1,2,0,7,few,1,plaza_paved,sunny,0.55,r3
+pano_004_h090,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,7,3,3,4,11,9,7,2,1,5,few,1,plaza_paved,sunny,0.72,r3
+pano_004_h135,true,open_street,true,open_ground,medium_7_12m,none,false,true,false,asphalt,4,0,,1,11,1,8,0,0,2,few,4,plaza_paved fence_iron water,sunny,0.45,r3
+pano_004_h180,true,plaza,true,mixed,none,none,false,false,true,asphalt,6,0,,5,12,7,5,0,0,2,few,4,plaza_paved fence_iron water wall_masonry,sunny,0.55,r3
+pano_004_h225,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,2,0,,1,13,6,2,0,0,3,few,3,embankment water hoarding_tin,hazy,0.55,r3
+pano_004_h270,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,7,1,4,5,12,7,1,2,2,2,many,2,wall_masonry park_green,hazy,0.55,r3
+pano_004_h315,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,10,2,2,8,4,3,0,3,2,2,few,0,,sunny,0.62,r3
+pano_005_h000,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,6,3,3,2,2,2,2,0,0,many,0,,sunny,0.65,r3
+pano_005_h045,true,open_street,true,buildings,wide_12_20m,none,false,true,false,asphalt,12,3,3,7,9,7,3,3,1,8,many,1,park_green,sunny,0.62,r3
+pano_005_h090,true,open_street,true,road_vista,medium_7_12m,none,false,true,false,asphalt,10,5,4,7,12,16,1,2,1,6,many,2,wall_masonry park_green,sunny,0.62,r3
+pano_005_h135,true,riverside,true,vegetation,medium_7_12m,none,false,false,true,asphalt,4,0,,2,8,6,1,0,0,3,few,4,wall_masonry plaza_paved fence_iron water,sunny,0.58,r3
+pano_005_h180,true,riverside,true,vegetation,medium_7_12m,none,false,false,true,asphalt,9,0,,5,10,0,0,0,0,0,few,2,fence_iron water,sunny,0.55,r3
+pano_005_h225,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,11,1,7,9,11,3,1,1,1,2,few,2,fence_iron water,hazy,0.62,r3
+pano_005_h270,true,open_street,true,road_vista,wide_12_20m,none,true,true,false,asphalt,9,5,4,8,16,4,0,0,0,2,few,1,park_green,sunny,0.62,r3
+pano_005_h315,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,10,1,2,5,4,3,1,1,0,1,many,0,,sunny,0.7,r3
+pano_006_h000,true,open_street,true,buildings,medium_7_12m,yellow_dashed,false,true,false,asphalt,6,1,3,4,3,12,0,10,2,3,many,0,,overcast,0.58,r3
+pano_006_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,7,3,1,3,12,12,2,7,1,4,few,0,,hazy,0.55,r3
+pano_006_h090,true,open_street,true,road_vista,medium_7_12m,white_dashed,false,true,false,asphalt,10,3,2,6,14,8,2,4,2,3,many,2,fence_iron water,overcast,0.62,r3
+pano_006_h135,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,9,0,,6,12,3,2,0,0,2,few,1,water,hazy,0.5,r3
+pano_006_h180,true,riverside,true,mixed,medium_7_12m,none,false,false,true,asphalt,12,1,1,4,19,0,2,0,0,0,none,1,water,hazy,0.76,r3
+pano_006_h225,true,riverside,true,mixed,wide_12_20m,none,true,true,false,asphalt,4,0,,3,11,3,2,1,0,3,few,2,water embankment,hazy,0.55,r3
+pano_006_h270,true,open_street,true,road_vista,medium_7_12m,none,true,true,false,asphalt,6,2,3,5,13,10,1,3,0,1,few,1,water,hazy,0.64,r3
+pano_006_h315,true,open_street,true,buildings,medium_7_12m,none,true,false,false,asphalt,11,1,3,7,7,13,2,3,2,2,many,0,,hazy,0.62,r3
+pano_007_h000,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,7,7,3,6,3,5,0,4,0,1,many,0,,sunny,0.74,r3
+pano_007_h045,true,open_street,true,mixed,wide_12_20m,none,false,false,false,asphalt,10,5,3,2,10,7,0,3,2,3,many,1,park_green,hazy,0.62,r3
+pano_007_h090,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,9,4,4,7,11,8,0,3,2,4,few,1,water,sunny,0.62,r3
+pano_007_h135,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,6,0,,2,21,1,0,0,0,2,few,2,water embankment,sunny,0.62,r3
+pano_007_h180,true,riverside,true,mixed,medium_7_12m,none,false,false,true,asphalt,10,0,,4,13,1,0,0,0,1,few,4,plaza_paved embankment water,hazy,0.55,r3
+pano_007_h225,true,riverside,true,mixed,medium_7_12m,white_dashed,true,false,false,asphalt,7,1,4,5,10,10,2,3,1,6,few,2,water fence_iron,hazy,0.55,r3
+pano_007_h270,true,open_street,true,mixed,medium_7_12m,none,true,false,false,asphalt,10,3,2,6,10,12,1,3,2,8,many,3,embankment plaza_paved park_green,hazy,0.62,r3
+pano_007_h315,true,open_street,true,buildings,medium_7_12m,none,true,false,false,asphalt,10,4,3,7,2,6,1,3,0,2,many,0,,hazy,0.72,r3
+pano_008_h000,true,open_street,true,buildings,medium_7_12m,none,false,false,false,asphalt,7,7,2,2,3,4,0,8,0,2,many,0,,hazy,0.78,r3
+pano_008_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,10,4,3,5,9,8,1,3,1,4,many,1,park_green,hazy,0.68,r3
+pano_008_h090,true,open_street,true,mixed,medium_7_12m,yellow_dashed,true,true,false,asphalt,10,5,3,6,9,11,0,3,1,3,few,1,water,overcast,0.57,r3
+pano_008_h135,true,riverside,true,mixed,medium_7_12m,none,true,true,false,asphalt,5,0,,5,15,8,0,0,0,1,none,1,water,sunny,0.72,r3
+pano_008_h180,true,riverside,true,mixed,medium_7_12m,none,false,false,true,asphalt,10,0,,5,12,2,2,0,0,6,few,1,water,hazy,0.55,r3
+pano_008_h225,true,riverside,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,7,0,,6,17,4,6,0,0,2,none,2,water fence_iron,hazy,0.62,r3
+pano_008_h270,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,2,3,8,12,11,4,4,2,4,many,2,embankment water,hazy,0.62,r3
+pano_008_h315,true,open_street,true,buildings,medium_7_12m,yellow_dashed,false,true,false,asphalt,12,5,3,6,7,9,1,3,1,5,few,0,,overcast,0.72,r3
+pano_009_h000,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,8,8,3,8,1,3,1,1,1,0,many,1,other,hazy,0.56,r3
+pano_009_h045,true,open_street,true,mixed,boulevard_gt20m,yellow_dashed,false,true,false,asphalt,9,4,4,8,8,3,1,1,1,1,many,1,park_green,hazy,0.74,r3
+pano_009_h090,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,10,6,4,7,16,7,3,2,0,3,few,1,water,hazy,0.62,r3
+pano_009_h135,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,5,0,,3,10,0,0,0,0,0,none,2,water other,hazy,0.62,r3
+pano_009_h180,true,riverside,true,mixed,medium_7_12m,none,false,false,true,asphalt,6,0,,0,10,1,0,0,0,1,none,3,plaza_paved fence_iron water,hazy,0.55,r3
+pano_009_h225,true,riverside,true,mixed,wide_12_20m,none,false,true,false,asphalt,5,0,,3,9,3,1,0,0,2,few,3,plaza_paved water fence_iron,hazy,0.62,r3
+pano_009_h270,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,9,3,4,5,9,8,2,2,2,4,many,2,plaza_paved park_green,hazy,0.55,r3
+pano_009_h315,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,12,4,3,8,4,5,1,2,0,4,few,0,,hazy,0.62,r3
+pano_010_h000,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,4,4,3,4,10,0,0,2,1,1,many,0,,overcast,0.68,r3
+pano_010_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,6,1,4,5,9,4,1,4,2,3,many,1,fence_iron,overcast,0.62,r3
+pano_010_h090,true,open_street,true,road_vista,wide_12_20m,none,true,true,false,asphalt,9,1,4,6,13,6,1,1,0,3,many,3,plaza_paved water hoarding_tin,overcast,0.6,r3
+pano_010_h135,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,1,0,,0,10,4,0,0,0,1,none,3,fence_iron water,overcast,0.78,r3
+pano_010_h180,true,open_street,true,vegetation,medium_7_12m,none,false,true,false,asphalt,1,0,,0,8,0,0,0,0,0,few,4,plaza_paved fence_iron water,hazy,0.55,r3
+pano_010_h225,true,riverside,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,4,0,,2,14,4,3,1,1,2,few,3,park_green water fence_iron,hazy,0.62,r3
+pano_010_h270,true,open_street,true,road_vista,medium_7_12m,none,false,true,false,asphalt,6,2,4,4,16,8,2,3,1,2,many,2,park_green fence_iron,hazy,0.55,r3
+pano_010_h315,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,6,1,3,5,12,5,0,2,1,0,many,0,,hazy,0.76,r3
+pano_011_h000,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,6,6,3,6,3,3,1,3,0,0,many,0,,sunny,0.74,r3
+pano_011_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,5,3,7,11,12,3,2,1,3,few,1,park_green,hazy,0.6,r3
+pano_011_h090,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,11,6,3,6,12,6,3,3,2,3,many,2,fence_iron water,hazy,0.62,r3
+pano_011_h135,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,2,1,1,0,7,2,0,0,0,0,none,2,plaza_paved water,overcast,0.78,r3
+pano_011_h180,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,3,1,1,1,5,3,0,0,0,0,none,2,water plaza_paved,hazy,0.74,r3
+pano_011_h225,true,riverside,true,mixed,wide_12_20m,none,false,true,false,asphalt,7,0,,7,14,1,0,0,0,2,few,2,water fence_iron,hazy,0.55,r3
+pano_011_h270,true,open_street,true,road_vista,wide_12_20m,white_dashed,false,true,false,asphalt,7,3,4,3,9,12,0,2,2,2,many,2,water plaza_paved,hazy,0.62,r3
+pano_011_h315,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,5,2,4,4,6,8,0,6,0,0,many,0,,overcast,0.76,r3
+pano_012_h000,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,6,6,4,4,2,1,0,0,2,0,many,0,,overcast,0.7,r3
+pano_012_h045,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,7,4,4,6,12,3,1,3,4,1,many,1,wall_masonry,overcast,0.6,r3
+pano_012_h090,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,10,5,2,8,13,4,0,4,5,8,many,1,water,hazy,0.62,r3
+pano_012_h135,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,7,0,,5,19,0,3,0,0,2,none,1,water,hazy,0.74,r3
+pano_012_h180,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,5,0,,2,7,0,0,0,0,1,none,2,water fence_iron,overcast,0.55,r3
+pano_012_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,5,0,,3,11,2,2,2,1,2,few,3,wall_masonry water fence_iron,hazy,0.45,r3
+pano_012_h270,true,riverside,true,mixed,medium_7_12m,none,false,false,true,asphalt,6,3,3,5,14,7,0,3,3,2,few,3,water park_green,hazy,0.55,r3
+pano_012_h315,true,open_street,true,buildings,medium_7_12m,white_solid,false,false,false,asphalt,8,2,4,5,3,7,0,4,4,2,many,1,park_green,hazy,0.55,r3
+pano_013_h000,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,6,6,3,3,2,3,0,1,0,0,few,0,,hazy,0.55,r3
+pano_013_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,10,4,3,8,10,6,0,3,2,2,few,1,park_green,overcast,0.55,r3
+pano_013_h090,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,10,4,3,9,11,14,0,6,2,3,many,2,park_green fence_iron,overcast,0.62,r3
+pano_013_h135,true,riverside,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,2,0,,0,12,3,3,0,0,3,none,1,water,overcast,0.74,r3
+pano_013_h180,true,riverside,true,mixed,medium_7_12m,none,true,true,false,asphalt,3,0,,0,15,1,0,0,0,1,none,3,water fence_iron park_green,hazy,0.62,r3
+pano_013_h225,true,open_street,true,mixed,boulevard_gt20m,none,false,true,false,asphalt,2,0,,0,14,1,3,0,0,1,none,2,water hoarding_tin,hazy,0.7,r3
+pano_013_h270,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,true,true,false,asphalt,2,2,2,1,6,2,0,0,1,1,few,2,embankment hoarding_tin,hazy,0.66,r3
+pano_013_h315,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,7,4,3,5,4,3,0,1,1,0,many,2,hoarding_tin other,hazy,0.62,r3
+pano_014_h000,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,5,0,,3,9,4,0,1,2,3,dense_tangle,1,wall_masonry,overcast,0.77,r3
+pano_014_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,5,1,1,2,14,4,1,0,0,6,dense_tangle,2,gate park_green,overcast,0.78,r3
+pano_014_h090,true,open_street,true,road_vista,boulevard_gt20m,yellow_dashed,false,false,false,asphalt,9,0,,4,21,7,1,0,1,4,many,3,park_green wall_masonry,overcast,0.62,r3
+pano_014_h135,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,1,0,,1,18,6,1,0,0,6,dense_tangle,1,park_green,overcast,0.62,r3
+pano_014_h180,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,5,2,4,0,9,12,0,1,0,7,dense_tangle,2,park_green construction_site,overcast,0.62,r3
+pano_014_h225,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,5,3,3,1,7,11,1,2,2,10,dense_tangle,1,wall_masonry,hazy,0.52,r3
+pano_014_h270,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,6,1,5,3,9,10,1,3,3,12,dense_tangle,3,construction_site wall_masonry,overcast,0.62,r3
+pano_014_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,4,0,,3,10,3,0,2,3,10,many,2,park_green wall_masonry,overcast,0.68,r3
+pano_015_h000,true,open_street,true,open_ground,medium_7_12m,none,false,true,false,asphalt,7,0,,0,6,0,1,0,0,0,few,2,rubble wall_masonry,hazy,0.62,r3
+pano_015_h045,true,open_street,true,mixed,boulevard_gt20m,none,false,true,false,asphalt,6,0,,1,14,5,1,2,3,4,many,2,rubble other,sunny,0.52,r3
+pano_015_h090,true,open_street,true,road_vista,wide_12_20m,none,true,false,false,asphalt,9,1,4,1,13,5,0,2,3,5,many,2,rubble wall_masonry,sunny,0.62,r3
+pano_015_h135,true,open_street,true,buildings,wide_12_20m,yellow_solid,false,false,false,asphalt,3,2,4,2,9,1,3,0,0,1,dense_tangle,1,fence_iron,sunny,0.62,r3
+pano_015_h180,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,6,5,2,1,3,2,7,0,0,0,dense_tangle,1,wall_masonry,hazy,0.62,r3
+pano_015_h225,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,11,5,1,1,11,4,4,0,0,4,many,1,other,hazy,0.55,r3
+pano_015_h270,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,10,2,2,1,8,1,2,0,0,1,many,2,rubble construction_site,sunny,0.55,r3
+pano_015_h315,true,open_street,true,open_ground,medium_7_12m,none,false,true,false,asphalt,8,0,,0,2,0,1,0,0,0,few,3,construction_site hoarding_tin,hazy,0.55,r3
+pano_016_h000,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,9,3,1,1,3,1,0,0,0,2,many,1,rubble,sunny,0.62,r3
+pano_016_h045,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,8,2,2,0,11,2,0,1,0,3,dense_tangle,3,wall_masonry vacant_lot fence_iron,sunny,0.62,r3
+pano_016_h090,true,open_street,true,road_vista,medium_7_12m,yellow_dashed,false,true,false,asphalt,8,1,2,3,13,5,2,0,0,4,many,2,rubble vacant_lot,sunny,0.62,r3
+pano_016_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,2,4,3,12,1,1,0,0,2,dense_tangle,1,fence_iron,sunny,0.78,r3
+pano_016_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,5,3,2,4,4,1,2,0,0,1,dense_tangle,1,gate,sunny,0.58,r3
+pano_016_h225,true,open_street,true,road_vista,medium_7_12m,yellow_dashed,false,true,false,asphalt,10,3,3,5,7,3,3,0,0,2,many,2,parking_lot fence_iron,sunny,0.72,r3
+pano_016_h270,true,open_street,true,road_vista,boulevard_gt20m,yellow_dashed,false,true,false,asphalt,8,1,2,4,11,4,6,1,1,3,dense_tangle,2,park_green rubble,sunny,0.62,r3
+pano_016_h315,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,8,2,2,1,6,0,0,0,0,1,many,1,rubble,hazy,0.62,r3
+pano_017_h000,true,open_street,true,open_ground,medium_7_12m,none,false,false,true,concrete,7,2,4,0,5,0,0,0,0,0,many,4,wall_masonry rubble gate,sunny,0.72,r3
+pano_017_h045,true,open_street,true,mixed,wide_12_20m,yellow_solid,false,false,false,asphalt,7,0,,2,8,3,0,0,0,2,many,3,rubble wall_masonry vacant_lot,sunny,0.55,r3
+pano_017_h090,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,2,2,4,9,5,6,0,0,1,many,2,other vacant_lot,sunny,0.72,r3
+pano_017_h135,true,open_street,true,buildings,medium_7_12m,yellow_dashed,false,false,false,asphalt,8,2,3,3,9,8,5,0,0,1,many,0,,sunny,0.7,r3
+pano_017_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,5,0,,1,3,2,3,0,0,1,dense_tangle,1,wall_masonry,sunny,0.6,r3
+pano_017_h225,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,2,3,1,7,6,1,0,0,1,many,1,fence_iron,sunny,0.57,r3
+pano_017_h270,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,2,5,0,12,1,1,0,0,1,many,2,fence_iron construction_site,hazy,0.58,r3
+pano_017_h315,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,8,1,1,0,5,1,0,0,0,1,many,3,vacant_lot wall_masonry construction_site,sunny,0.62,r3
+pano_018_h000,true,open_street,true,open_ground,medium_7_12m,none,false,true,false,asphalt,9,0,,0,9,0,1,0,0,0,dense_tangle,2,rubble wall_masonry,sunny,0.55,r3
+pano_018_h045,true,open_street,true,mixed,wide_12_20m,yellow_solid,false,true,false,asphalt,9,0,,1,15,0,2,0,0,0,many,2,construction_site wall_masonry,sunny,0.62,r3
+pano_018_h090,true,open_street,true,road_vista,wide_12_20m,yellow_solid,false,true,false,asphalt,10,2,6,1,11,1,2,0,0,1,many,2,wall_masonry vacant_lot,sunny,0.62,r3
+pano_018_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,4,3,6,2,6,1,2,0,0,1,few,1,gate,sunny,0.78,r3
+pano_018_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,3,3,4,2,1,1,1,0,0,1,few,0,,sunny,0.82,r3
+pano_018_h225,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,false,false,asphalt,9,4,3,5,14,4,1,0,0,3,many,1,wall_masonry,sunny,0.55,r3
+pano_018_h270,true,open_street,true,mixed,medium_7_12m,yellow_solid,false,false,false,asphalt,11,3,3,4,15,6,1,0,0,2,dense_tangle,2,wall_masonry rubble,sunny,0.62,r3
+pano_018_h315,true,open_street,true,mixed,wide_12_20m,yellow_solid,false,true,false,asphalt,6,0,,1,11,1,0,0,0,1,dense_tangle,2,rubble wall_masonry,sunny,0.74,r3
+pano_019_h000,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,5,0,,0,8,0,0,0,0,1,many,2,fence_iron vacant_lot,sunny,0.72,r3
+pano_019_h045,true,open_street,true,mixed,wide_12_20m,yellow_solid,false,true,false,asphalt,5,0,,2,11,0,1,0,0,0,few,4,wall_masonry vacant_lot construction_site,sunny,0.62,r3
+pano_019_h090,true,open_street,true,road_vista,wide_12_20m,yellow_solid,false,true,false,asphalt,6,0,,2,13,0,1,0,0,0,many,4,rubble vacant_lot wall_masonry fence_iron,sunny,0.62,r3
+pano_019_h135,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,3,0,,0,13,0,1,0,0,0,dense_tangle,2,gate fence_iron,sunny,0.72,r3
+pano_019_h180,true,plaza,true,buildings,none,none,false,false,false,not_visible,5,0,,1,7,4,1,0,0,2,few,3,gate fence_iron construction_site,sunny,0.55,r3
+pano_019_h225,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,4,1,5,1,27,2,1,0,0,2,many,2,fence_iron park_green,sunny,0.55,r3
+pano_019_h270,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,true,true,false,asphalt,3,1,3,2,23,0,1,0,0,0,many,2,construction_site fence_iron,sunny,0.78,r3
+pano_019_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,4,0,,1,17,0,0,0,0,1,few,3,fence_iron wall_masonry construction_site,sunny,0.68,r3
+pano_020_h000,true,open_street,true,buildings,wide_12_20m,none,false,true,false,asphalt,4,0,,1,18,0,1,0,0,2,none,4,wall_masonry plaza_paved park_green,overcast,0.82,r3
+pano_020_h045,true,open_street,true,mixed,wide_12_20m,yellow_solid,false,false,false,asphalt,3,1,5,0,21,0,1,0,0,2,few,2,wall_masonry plaza_paved,overcast,0.62,r3
+pano_020_h090,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,3,0,,1,19,2,3,1,1,2,many,2,plaza_paved fence_iron,overcast,0.62,r3
+pano_020_h135,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,4,0,,1,7,5,3,0,1,2,many,1,fence_iron,hazy,0.55,r3
+pano_020_h180,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,4,0,,1,6,1,0,0,0,5,dense_tangle,4,fence_iron gate,hazy,0.62,r3
+pano_020_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,3,0,,2,11,6,0,0,0,6,many,3,fence_iron gate park_green,overcast,0.55,r3
+pano_020_h270,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,4,2,4,3,19,3,3,0,0,2,many,3,fence_iron plaza_paved water,hazy,0.62,r3
+pano_020_h315,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,3,0,,1,21,0,2,0,0,3,none,3,park_green plaza_paved,overcast,0.72,r3
+pano_021_h000,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,6,0,,1,33,5,7,0,0,4,few,2,plaza_paved park_green,sunny,0.76,r3
+pano_021_h045,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,4,0,,0,20,1,3,0,0,3,few,1,park_green,sunny,0.52,r3
+pano_021_h090,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,7,0,,0,16,4,3,0,1,3,few,1,fence_iron,sunny,0.68,r3
+pano_021_h135,true,open_street,true,mixed,wide_12_20m,none,true,false,false,asphalt,10,1,10,4,9,6,3,0,0,3,few,2,park_green fence_iron,sunny,0.72,r3
+pano_021_h180,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,9,0,,3,11,10,4,0,5,3,many,0,,sunny,0.8,r3
+pano_021_h225,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,6,3,2,5,8,21,1,1,4,3,few,1,park_green,sunny,0.62,r3
+pano_021_h270,true,open_street,true,vegetation,wide_12_20m,none,true,false,false,asphalt,3,0,,1,16,4,0,1,1,3,few,2,park_green plaza_paved,sunny,0.62,r3
+pano_021_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,4,0,,0,23,1,7,0,0,1,few,3,park_green fence_iron,sunny,0.62,r3
+pano_022_h000,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,6,1,4,2,10,2,7,0,0,2,dense_tangle,2,park_green fence_iron,sunny,0.62,r3
+pano_022_h045,true,open_street,true,buildings,medium_7_12m,none,false,false,false,asphalt,1,0,,1,3,4,1,1,1,4,dense_tangle,3,park_green gate,sunny,0.75,r3
+pano_022_h090,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,7,2,4,3,7,19,3,1,0,5,dense_tangle,1,wall_masonry,sunny,0.55,r3
+pano_022_h135,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,14,9,3,10,6,31,5,2,1,7,dense_tangle,0,,sunny,0.62,r3
+pano_022_h180,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,8,1,4,5,7,14,4,3,4,5,dense_tangle,1,hoarding_tin,sunny,0.72,r3
+pano_022_h225,true,market,true,mixed,narrow_4_7m,none,false,false,true,concrete,4,3,4,2,1,7,0,6,5,12,dense_tangle,1,hoarding_tin,sunny,0.7,r3
+pano_022_h270,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,12,5,3,7,7,8,3,3,4,7,dense_tangle,1,other,sunny,0.6,r3
+pano_022_h315,true,open_street,true,mixed,medium_7_12m,white_dashed,false,false,false,asphalt,12,4,3,7,11,15,6,2,2,5,many,1,park_green,sunny,0.62,r3
+pano_023_h000,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,10,7,4,5,9,10,4,3,2,3,dense_tangle,0,,sunny,0.62,r3
+pano_023_h045,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,7,3,3,1,14,1,0,0,1,dense_tangle,0,,sunny,0.62,r3
+pano_023_h090,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,7,3,3,6,5,20,1,1,1,3,dense_tangle,0,,sunny,0.72,r3
 pano_023_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,16,5,4,12,6,17,5,2,1,4,dense_tangle,0,,sunny,0.55,r3
+pano_023_h180,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,8,2,2,5,10,9,4,0,1,2,dense_tangle,0,,sunny,0.78,r3
+pano_023_h225,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,8,8,3,3,2,6,1,0,1,1,many,1,fence_iron,sunny,0.62,r3
+pano_023_h270,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,6,5,4,4,3,3,3,1,3,1,dense_tangle,0,,sunny,0.64,r3
+pano_023_h315,true,open_street,true,buildings,narrow_4_7m,yellow_dashed,false,true,false,asphalt,17,6,4,5,10,13,4,3,3,5,dense_tangle,0,,sunny,0.62,r3
+pano_024_h000,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,false,false,asphalt,8,2,4,5,6,18,3,0,1,3,dense_tangle,0,,sunny,0.72,r3
+pano_024_h045,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,4,0,,4,1,22,1,1,1,3,dense_tangle,0,,sunny,0.55,r3
+pano_024_h090,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,5,1,4,3,5,16,0,0,0,3,many,1,park_green,sunny,0.62,r3
+pano_024_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,12,5,4,9,7,10,1,1,0,3,many,1,wall_masonry,sunny,0.62,r3
+pano_024_h180,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,8,2,4,5,6,7,2,3,4,4,many,2,wall_masonry other,sunny,0.62,r3
+pano_024_h225,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,4,4,3,3,1,10,1,0,1,1,dense_tangle,0,,hazy,0.78,r3
+pano_024_h270,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,4,4,3,5,9,1,0,1,0,dense_tangle,0,,sunny,0.72,r3
+pano_024_h315,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,false,false,asphalt,13,4,4,6,6,11,5,2,2,3,many,0,,sunny,0.62,r3
+pano_025_h000,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,4,0,,1,11,2,0,1,1,1,few,3,water fence_iron hoarding_tin,sunny,0.55,r3
+pano_025_h045,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,3,0,,1,10,8,7,2,2,3,none,2,water fence_iron,hazy,0.55,r3
+pano_025_h090,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,4,2,6,2,10,5,4,1,1,2,few,3,park_green plaza_paved other,hazy,0.62,r3
+pano_025_h135,true,open_street,true,buildings,medium_7_12m,white_dashed,false,false,false,asphalt,6,0,,2,13,4,3,0,0,1,few,3,wall_masonry plaza_paved gate,sunny,0.55,r3
+pano_025_h180,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,2,1,5,2,9,2,9,0,0,0,none,2,park_green parking_lot,sunny,0.72,r3
+pano_025_h225,true,open_street,true,mixed,boulevard_gt20m,none,false,false,true,asphalt,2,0,,0,22,5,18,2,1,6,few,3,parking_lot plaza_paved park_green,sunny,0.55,r3
+pano_025_h270,true,riverside,true,road_vista,medium_7_12m,yellow_dashed,false,true,false,asphalt,7,0,,3,15,4,9,1,1,3,few,5,parking_lot construction_site embankment water,sunny,0.62,r3
+pano_025_h315,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,6,1,1,3,12,0,0,0,0,1,none,2,hoarding_tin water,sunny,0.62,r3
+pano_026_h000,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,16,0,,6,15,0,0,0,0,0,few,3,plaza_paved water fence_iron,hazy,0.62,r3
+pano_026_h045,true,riverside,true,mixed,wide_12_20m,none,false,true,false,asphalt,8,1,8,4,9,3,2,0,0,2,few,2,park_green water,hazy,0.62,r3
+pano_026_h090,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,9,2,6,4,9,5,5,1,1,4,few,2,park_green water,hazy,0.55,r3
+pano_026_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,0,,4,4,2,6,0,0,2,few,2,other plaza_paved,hazy,0.62,r3
+pano_026_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,6,3,4,1,1,4,1,1,0,few,0,,hazy,0.78,r3
+pano_026_h225,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,7,3,4,3,8,4,8,1,1,3,many,1,hoarding_tin,sunny,0.62,r3
+pano_026_h270,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,6,2,7,2,11,7,5,0,0,1,few,2,hoarding_tin embankment,hazy,0.62,r3
+pano_026_h315,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,7,0,,5,14,2,0,0,0,2,few,1,water,hazy,0.6,r3
+pano_027_h000,true,riverside,true,water,medium_7_12m,none,false,true,false,asphalt,7,0,,2,25,0,2,0,0,3,few,3,plaza_paved water embankment,sunny,0.78,r3
+pano_027_h045,true,riverside,true,mixed,wide_12_20m,none,false,true,false,asphalt,10,2,5,2,15,3,1,1,2,4,few,2,water fence_iron,sunny,0.62,r3
+pano_027_h090,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,5,1,6,4,10,6,2,0,0,2,few,1,water,hazy,0.6,r3
+pano_027_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,2,4,5,2,3,2,0,0,2,few,1,parking_lot,hazy,0.55,r3
+pano_027_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,5,5,5,2,2,3,3,1,1,1,few,1,parking_lot,sunny,0.55,r3
+pano_027_h225,true,open_street,true,mixed,wide_12_20m,none,false,false,false,asphalt,6,2,3,6,8,5,9,1,1,2,few,1,park_green,hazy,0.62,r3
+pano_027_h270,true,riverside,true,mixed,wide_12_20m,none,false,true,false,asphalt,8,4,5,4,16,3,8,2,1,7,few,1,water,sunny,0.72,r3
+pano_027_h315,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,9,0,,1,18,0,0,0,0,3,none,1,water,sunny,0.78,r3
+pano_028_h000,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,6,0,,1,14,0,0,0,0,0,none,2,fence_iron water,hazy,0.66,r3
+pano_028_h045,true,riverside,true,mixed,,none,false,true,false,asphalt,7,0,,4,12,6,9,1,0,3,few,1,water,hazy,0.64,r3
+pano_028_h090,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,6,2,5,5,9,3,5,0,0,3,few,2,water park_green,sunny,0.62,r3
+pano_028_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,12,4,2,8,4,6,1,1,0,3,many,1,other,hazy,0.55,r3
+pano_028_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,10,10,3,7,2,2,3,0,0,1,many,0,,overcast,0.78,r3
+pano_028_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,10,3,3,6,6,4,5,0,0,1,few,1,water,sunny,0.8,r3
+pano_028_h270,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,11,4,4,9,12,6,6,2,1,3,many,1,water,sunny,0.62,r3
+pano_028_h315,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,7,0,,1,11,0,0,0,0,0,few,2,water embankment,sunny,0.68,r3
+pano_029_h000,true,riverside,true,mixed,none,none,false,false,false,not_visible,2,0,,1,15,0,0,0,0,2,none,2,water embankment,hazy,0.76,r3
+pano_029_h045,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,8,0,,5,10,3,6,0,0,2,few,2,water embankment,hazy,0.6,r3
+pano_029_h090,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,9,3,4,6,11,4,5,0,0,3,none,2,park_green water,hazy,0.62,r3
+pano_029_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,12,4,3,7,5,5,3,1,0,3,many,1,other,hazy,0.45,r3
+pano_029_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,7,7,3,6,1,6,1,3,0,2,many,1,other,overcast,0.78,r3
+pano_029_h225,true,open_street,true,mixed,wide_12_20m,white_dashed,false,true,false,asphalt,8,5,3,5,9,9,7,2,0,5,many,0,,sunny,0.62,r3
+pano_029_h270,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,10,5,3,4,13,4,11,0,0,5,few,2,fence_iron water,sunny,0.62,r3
+pano_029_h315,true,riverside,true,water,medium_7_12m,none,false,true,false,asphalt,5,0,,0,15,1,0,0,0,0,none,2,fence_iron water,sunny,0.62,r3
+pano_030_h000,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,11,0,,2,6,0,0,0,0,0,none,2,fence_iron water,hazy,0.6,r3
+pano_030_h045,true,riverside,true,mixed,wide_12_20m,white_dashed,false,false,false,asphalt,9,0,,3,9,8,2,0,0,2,few,1,water,hazy,0.55,r3
+pano_030_h090,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,12,5,3,9,12,9,2,1,0,2,few,2,embankment water,hazy,0.6,r3
+pano_030_h135,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,13,3,3,10,3,9,2,1,0,2,few,1,gate,hazy,0.62,r3
+pano_030_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,6,0,,3,3,8,2,1,0,3,few,1,other,hazy,0.6,r3
+pano_030_h225,true,open_street,true,mixed,boulevard_gt20m,none,false,true,false,asphalt,10,3,4,8,11,4,2,0,0,2,few,1,park_green,sunny,0.8,r3
+pano_030_h270,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,11,2,4,6,15,5,6,1,0,3,few,2,fence_iron water,hazy,0.62,r3
+pano_030_h315,true,riverside,true,mixed,medium_7_12m,none,true,true,false,asphalt,11,0,,3,14,4,1,0,0,1,none,3,other fence_iron water,hazy,0.62,r3
+pano_031_h000,true,riverside,true,mixed,medium_7_12m,none,false,false,true,asphalt,8,0,,5,12,1,2,0,0,0,none,1,water,overcast,0.74,r3
+pano_031_h045,true,open_street,true,mixed,medium_7_12m,none,true,true,false,asphalt,9,0,,5,8,5,0,3,3,2,many,2,water fence_iron,hazy,0.62,r3
+pano_031_h090,true,open_street,true,mixed,wide_12_20m,none,true,false,false,asphalt,7,2,4,5,10,7,1,1,0,5,few,2,park_green,hazy,0.62,r3
+pano_031_h135,true,open_street,true,buildings,medium_7_12m,white_dashed,false,false,false,asphalt,9,6,3,8,4,7,0,0,0,4,many,1,wall_masonry,hazy,0.62,r3
+pano_031_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,7,2,6,2,1,0,1,0,3,many,0,,overcast,0.82,r3
+pano_031_h225,true,open_street,true,mixed,boulevard_gt20m,yellow_dashed,false,true,false,asphalt,8,3,3,7,9,1,0,1,0,3,many,1,park_green,sunny,0.78,r3
+pano_031_h270,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,10,2,6,7,14,1,2,0,0,2,few,2,fence_iron water,hazy,0.62,r3
+pano_031_h315,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,5,0,,2,17,6,2,0,0,4,few,1,water,overcast,0.72,r3
+pano_032_h000,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,9,0,,4,16,1,1,0,0,4,none,4,plaza_paved fence_iron water embankment,overcast,0.55,r3
+pano_032_h045,true,riverside,true,mixed,medium_7_12m,yellow_dashed,true,true,false,asphalt,10,1,5,8,9,15,1,1,0,10,few,1,water,overcast,0.62,r3
+pano_032_h090,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,8,4,3,8,10,13,2,1,0,8,few,2,embankment park_green,hazy,0.62,r3
+pano_032_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,8,1,4,7,6,17,1,2,0,5,few,0,,hazy,0.74,r3
+pano_032_h180,true,open_street,true,buildings,medium_7_12m,none,true,false,false,asphalt,5,3,4,4,2,14,0,1,0,4,many,0,,overcast,0.76,r3
+pano_032_h225,true,open_street,true,mixed,wide_12_20m,white_dashed,true,false,false,asphalt,8,1,4,6,7,13,2,1,0,7,few,0,,hazy,0.62,r3
+pano_032_h270,true,open_street,true,mixed,medium_7_12m,yellow_dashed,true,false,false,asphalt,10,4,3,7,10,10,2,2,1,10,many,2,embankment water,overcast,0.62,r3
+pano_032_h315,true,riverside,true,mixed,medium_7_12m,yellow_dashed,false,false,false,asphalt,8,0,,7,13,1,0,0,0,4,none,2,fence_iron water,overcast,0.55,r3
+pano_033_h000,true,riverside,true,mixed,medium_7_12m,none,false,false,true,asphalt,11,0,,5,13,1,0,0,0,2,none,3,water fence_iron embankment,hazy,0.62,r3
+pano_033_h045,true,riverside,true,mixed,boulevard_gt20m,none,false,true,false,asphalt,9,0,,3,10,2,5,0,0,3,few,3,water fence_iron embankment,sunny,0.55,r3
+pano_033_h090,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,9,1,4,8,9,4,5,1,0,4,few,2,park_green fence_iron,hazy,0.62,r3
+pano_033_h135,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,9,1,3,8,5,3,3,0,0,3,few,0,,hazy,0.62,r3
+pano_033_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,6,3,4,2,9,0,1,0,3,few,0,,overcast,0.75,r3
+pano_033_h225,true,open_street,true,mixed,wide_12_20m,none,false,false,false,asphalt,7,3,3,4,8,13,3,2,0,6,many,1,park_green,overcast,0.55,r3
+pano_033_h270,true,riverside,true,mixed,wide_12_20m,none,true,false,false,asphalt,14,2,3,9,9,9,3,0,2,3,many,2,fence_iron water,sunny,0.55,r3
+pano_033_h315,true,riverside,true,mixed,medium_7_12m,none,true,true,false,asphalt,10,0,,1,14,1,3,0,0,2,none,3,plaza_paved water embankment,hazy,0.62,r3
+pano_034_h000,true,riverside,true,mixed,medium_7_12m,none,false,true,false,asphalt,15,0,,3,21,2,3,0,0,3,none,1,water,hazy,0.62,r3
+pano_034_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,14,0,,7,13,3,6,0,0,3,few,2,fence_iron water,hazy,0.62,r3
+pano_034_h090,true,open_street,true,road_vista,medium_7_12m,none,false,false,true,asphalt,8,2,4,5,10,4,6,0,0,2,few,2,embankment plaza_paved,hazy,0.55,r3
+pano_034_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,13,3,2,5,4,2,3,0,2,2,many,0,,hazy,0.74,r3
+pano_034_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,6,3,3,3,2,1,0,2,5,few,0,,overcast,0.72,r3
+pano_034_h225,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,11,4,4,8,10,6,4,1,1,5,few,1,park_green,hazy,0.62,r3
+pano_034_h270,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,12,4,3,10,14,6,4,2,0,7,many,1,water,sunny,0.62,r3
+pano_034_h315,true,riverside,true,mixed,wide_12_20m,none,false,true,false,asphalt,12,0,,6,7,2,3,0,0,1,none,2,water embankment,sunny,0.6,r3
+pano_035_h000,true,plaza,true,open_ground,wide_12_20m,none,true,true,false,asphalt,9,0,,3,22,3,3,0,0,5,few,3,plaza_paved fence_iron park_green,,,r3
+pano_035_h045,true,open_street,true,mixed,boulevard_gt20m,yellow_dashed,true,true,false,asphalt,10,0,,4,20,9,6,0,0,3,few,1,park_green,hazy,0.58,r3
+pano_035_h090,true,open_street,true,road_vista,wide_12_20m,none,false,false,true,asphalt,9,3,4,6,15,11,0,2,0,5,few,2,park_green other,hazy,0.55,r3
+pano_035_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,3,4,5,4,7,0,2,0,3,many,0,,hazy,0.55,r3
+pano_035_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,6,6,3,5,3,8,0,1,0,1,many,0,,overcast,0.76,r3
+pano_035_h225,true,open_street,true,mixed,wide_12_20m,white_dashed,true,true,false,asphalt,9,1,4,7,15,9,0,1,0,1,many,1,embankment,sunny,0.82,r3
+pano_035_h270,true,riverside,true,mixed,wide_12_20m,none,true,true,false,asphalt,10,3,5,8,13,10,1,1,1,6,few,1,fence_iron,sunny,0.55,r3
+pano_035_h315,true,open_street,true,mixed,medium_7_12m,none,true,true,false,asphalt,2,0,,1,10,2,2,0,0,3,none,2,plaza_paved fence_iron,sunny,0.76,r3
+pano_036_h000,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,7,0,,4,15,0,2,0,1,0,few,3,park_green wall_masonry,hazy,0.62,r3
+pano_036_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,4,0,,1,13,1,2,0,1,1,few,1,park_green,hazy,0.6,r3
+pano_036_h090,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,6,2,2,1,12,3,3,1,3,2,few,3,plaza_paved park_green,hazy,0.55,r3
+pano_036_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,4,2,2,2,2,3,1,0,1,1,many,1,hoarding_tin,sunny,0.68,r3
+pano_036_h180,true,open_street,true,buildings,wide_12_20m,none,false,false,false,not_visible,5,5,3,4,2,1,0,2,2,1,few,2,hoarding_tin other,hazy,0.55,r3
+pano_036_h225,true,open_street,true,mixed,wide_12_20m,white_dashed,false,false,false,asphalt,7,3,2,4,8,3,1,2,1,2,many,0,,hazy,0.6,r3
+pano_036_h270,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,13,3,3,7,12,1,0,1,0,3,few,1,plaza_paved,sunny,0.62,r3
+pano_036_h315,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,7,0,,1,22,1,2,0,0,1,few,2,plaza_paved park_green,sunny,0.72,r3
+pano_037_h000,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,2,0,,1,23,0,0,0,0,1,none,2,park_green,sunny,0.72,r3
+pano_037_h045,true,open_street,true,mixed,boulevard_gt20m,yellow_solid,false,true,false,asphalt,7,0,,4,19,7,0,0,0,2,few,2,park_green plaza_paved,hazy,0.62,r3
+pano_037_h090,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,6,1,3,2,20,3,0,0,0,3,many,3,park_green wall_masonry,sunny,0.72,r3
+pano_037_h135,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,6,1,3,2,3,3,0,1,0,3,few,1,park_green,hazy,0.63,r3
+pano_037_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,3,0,,1,2,0,0,0,0,0,few,1,wall_masonry,sunny,0.78,r3
+pano_037_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,6,3,3,2,9,2,0,0,2,4,few,2,wall_masonry gate,hazy,0.72,r3
+pano_037_h270,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,6,1,3,2,15,6,2,1,1,2,few,2,plaza_paved park_green,sunny,0.62,r3
+pano_037_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,2,0,,1,23,4,5,1,1,2,few,4,park_green parking_lot plaza_paved,sunny,0.72,r3
+pano_038_h000,true,open_street,true,vegetation,wide_12_20m,none,false,false,true,asphalt,6,0,,4,23,0,1,0,0,0,none,1,park_green,sunny,0.62,r3
+pano_038_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,2,4,5,25,9,3,3,0,5,many,1,park_green,sunny,0.72,r3
+pano_038_h090,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,3,2,6,16,12,2,0,0,5,many,1,park_green,sunny,0.74,r3
+pano_038_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,5,1,5,4,1,6,3,1,0,3,many,0,,sunny,0.75,r3
+pano_038_h180,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,4,4,3,4,1,3,1,0,0,1,few,0,,sunny,0.74,r3
 pano_038_h225,true,open_street,true,mixed,wide_12_20m,none,false,false,false,asphalt,8,4,4,7,8,15,3,0,0,3,few,0,,sunny,0.62,r3
+pano_038_h270,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,12,6,3,8,17,9,3,1,1,4,few,3,other park_green,sunny,0.62,r3
+pano_038_h315,true,open_street,true,vegetation,wide_12_20m,none,false,true,false,asphalt,11,0,,4,15,5,3,1,0,3,few,1,park_green,hazy,0.5,r3
+pano_039_h000,true,open_street,true,vegetation,wide_12_20m,none,false,true,false,asphalt,4,0,,0,14,12,1,6,8,5,none,1,park_green,sunny,0.78,r3
+pano_039_h045,true,open_street,true,road_vista,boulevard_gt20m,yellow_dashed,false,true,false,asphalt,6,1,1,2,13,15,2,6,6,8,few,2,park_green,hazy,0.62,r3
+pano_039_h090,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,3,3,4,15,6,0,2,0,4,few,1,park_green,sunny,0.62,r3
+pano_039_h135,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,11,4,3,10,2,3,0,0,0,2,many,0,,sunny,0.78,r3
+pano_039_h180,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,7,3,6,2,4,1,0,0,1,few,0,,sunny,0.62,r3
+pano_039_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,8,3,4,7,15,13,4,1,0,3,many,1,park_green,sunny,0.62,r3
+pano_039_h270,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,5,3,7,24,16,6,2,0,7,many,1,park_green,sunny,0.72,r3
+pano_039_h315,true,open_street,true,vegetation,medium_7_12m,yellow_dashed,false,true,false,asphalt,4,0,,0,24,0,0,0,0,3,few,2,park_green,sunny,0.55,r3
+pano_040_h000,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,2,0,,1,13,1,2,0,0,1,few,2,park_green other,sunny,0.62,r3
+pano_040_h045,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,5,2,2,1,12,1,1,0,0,2,many,2,park_green other,sunny,0.68,r3
+pano_040_h090,true,open_street,true,buildings,none,none,false,false,false,not_visible,5,3,2,1,4,0,0,0,0,0,few,2,plaza_paved wall_masonry,sunny,0.62,r3
+pano_040_h135,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,6,3,2,0,8,0,1,0,0,0,few,2,plaza_paved park_green,sunny,0.62,r3
+pano_040_h180,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,7,1,1,2,24,0,1,0,0,2,few,2,hoarding_tin park_green,sunny,0.55,r3
+pano_040_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,5,0,,0,31,0,0,0,0,0,none,2,park_green wall_masonry,sunny,0.72,r3
+pano_040_h270,true,open_street,true,mixed,medium_7_12m,none,false,false,false,asphalt,6,0,,0,25,0,0,0,0,0,none,3,park_green wall_masonry,sunny,0.62,r3
+pano_040_h315,true,open_street,true,mixed,boulevard_gt20m,yellow_dashed,false,true,false,asphalt,4,0,,0,18,0,0,0,0,0,none,2,park_green,sunny,0.62,r3
+pano_041_h000,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,7,0,,1,20,4,1,0,1,1,none,2,park_green plaza_paved,sunny,0.55,r3
+pano_041_h045,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,6,0,,1,16,0,7,0,1,0,few,3,wall_masonry parking_lot park_green,sunny,0.62,r3
+pano_041_h090,true,open_street,true,buildings,wide_12_20m,none,false,false,true,paver_brick,4,0,,1,15,0,6,0,0,0,none,3,gate parking_lot park_green,sunny,0.74,r3
+pano_041_h135,true,open_street,true,mixed,wide_12_20m,white_solid,false,true,false,asphalt,5,2,6,1,18,0,2,0,3,2,none,4,park_green plaza_paved,sunny,0.68,r3
+pano_041_h180,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,6,1,6,1,16,0,1,0,4,2,none,2,park_green,sunny,0.72,r3
+pano_041_h225,true,open_street,true,mixed,boulevard_gt20m,none,false,true,false,asphalt,5,0,,0,28,0,3,0,0,0,none,2,park_green,sunny,0.84,r3
+pano_041_h270,true,open_street,true,vegetation,wide_12_20m,none,false,false,true,asphalt,5,0,,0,35,0,0,0,0,0,none,1,park_green,sunny,0.72,r3
+pano_041_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,3,0,,0,18,0,0,0,0,1,few,1,park_green,sunny,0.62,r3
+pano_042_h000,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,3,0,,1,32,1,2,0,0,2,none,3,park_green wall_masonry,sunny,0.72,r3
+pano_042_h045,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,3,1,5,1,20,0,2,0,3,2,none,3,park_green plaza_paved other,sunny,0.72,r3
+pano_042_h090,true,plaza,true,buildings,none,none,false,false,false,not_visible,3,0,,0,10,0,0,0,6,0,none,3,park_green other wall_masonry,sunny,0.76,r3
+pano_042_h135,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,6,1,4,1,18,0,2,0,2,0,many,2,wall_masonry fence_iron,sunny,0.74,r3
+pano_042_h180,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,false,false,asphalt,7,2,6,2,22,2,2,0,0,1,few,4,wall_masonry fence_iron gate park_green,sunny,0.62,r3
+pano_042_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,5,0,,0,24,0,4,0,0,0,few,2,park_green plaza_paved,sunny,0.62,r3
+pano_042_h270,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,6,0,,0,21,0,0,0,0,0,none,2,park_green plaza_paved,sunny,0.6,r3
+pano_042_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,6,0,,0,23,0,0,0,0,2,none,3,park_green other,sunny,0.55,r3
+pano_043_h000,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,6,2,5,3,22,1,2,0,0,1,none,4,park_green plaza_paved fence_iron gate,sunny,0.72,r3
+pano_043_h045,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,5,2,4,4,9,1,1,0,0,1,few,3,wall_masonry fence_iron gate,sunny,0.62,r3
+pano_043_h090,true,open_street,true,buildings,none,none,false,false,false,not_visible,8,6,3,4,3,1,0,1,0,0,few,1,fence_iron,sunny,0.55,r3
+pano_043_h135,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,8,4,3,5,7,2,3,1,0,1,many,1,hoarding_tin,sunny,0.62,r3
+pano_043_h180,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,11,4,4,4,17,4,2,2,0,2,few,2,hoarding_tin park_green,sunny,0.62,r3
+pano_043_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,9,0,,2,22,2,5,0,0,2,none,3,park_green plaza_paved parking_lot,sunny,0.62,r3
+pano_043_h270,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,7,0,,1,21,0,1,0,0,0,none,3,park_green plaza_paved wall_masonry,sunny,0.6,r3
+pano_043_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,5,0,,1,21,0,4,0,0,1,few,3,park_green parking_lot wall_masonry,sunny,0.55,r3
+pano_044_h000,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,2,3,3,23,16,3,1,1,2,few,1,park_green,sunny,0.62,r3
+pano_044_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,5,2,3,4,11,18,2,1,0,2,many,0,,sunny,0.55,r3
+pano_044_h090,true,open_street,true,buildings,medium_7_12m,none,false,false,true,concrete,6,3,3,3,4,12,0,0,0,1,many,2,other fence_iron,sunny,0.58,r3
+pano_044_h135,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,10,3,1,5,7,3,2,3,3,2,many,3,gate other wall_masonry,sunny,0.66,r3
+pano_044_h180,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,8,5,1,3,15,7,2,2,1,4,few,2,gate park_green,sunny,0.7,r3
+pano_044_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,13,0,,3,21,2,3,0,0,4,few,2,plaza_paved park_green,sunny,0.58,r3
+pano_044_h270,true,open_street,true,vegetation,medium_7_12m,none,false,true,false,asphalt,8,0,,0,23,0,0,0,0,0,none,2,park_green,sunny,0.55,r3
+pano_044_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,3,0,,0,14,0,0,0,0,1,few,1,park_green,sunny,0.62,r3
+pano_045_h000,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,7,2,2,5,17,3,3,1,0,1,few,2,plaza_paved park_green,sunny,0.62,r3
+pano_045_h045,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,10,2,3,9,11,2,5,1,0,1,few,0,,sunny,0.55,r3
+pano_045_h090,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,2,2,3,2,2,0,1,0,0,0,few,2,other gate,sunny,0.7,r3
+pano_045_h135,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,5,4,3,2,4,0,1,0,0,0,few,1,wall_masonry,sunny,0.82,r3
+pano_045_h180,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,6,3,3,0,11,2,2,0,0,4,few,1,park_green,sunny,0.74,r3
+pano_045_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,7,0,,2,23,6,1,2,1,8,few,1,park_green,sunny,0.63,r3
+pano_045_h270,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,20,0,,0,35,0,0,0,0,0,none,2,park_green plaza_paved,sunny,0.72,r3
+pano_045_h315,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,9,0,,0,27,0,0,0,0,1,few,4,plaza_paved park_green,sunny,0.62,r3
+pano_046_h000,true,open_street,true,road_vista,medium_7_12m,none,true,true,false,asphalt,6,1,5,3,11,2,1,0,0,1,few,1,fence_iron,sunny,0.68,r3
+pano_046_h045,true,open_street,true,mixed,wide_12_20m,yellow_solid,true,true,false,asphalt,4,0,,1,17,0,0,0,0,0,few,1,fence_iron,sunny,0.78,r3
+pano_046_h090,true,open_street,true,buildings,wide_12_20m,none,true,false,false,asphalt,10,2,3,7,15,5,0,0,0,3,dense_tangle,2,fence_iron gate,sunny,0.62,r3
+pano_046_h135,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,12,1,4,9,10,14,0,3,2,2,dense_tangle,1,rubble,sunny,0.62,r3
+pano_046_h180,true,open_street,true,mixed,medium_7_12m,yellow_dashed,true,true,false,asphalt,7,2,3,5,11,26,7,1,1,4,dense_tangle,0,,sunny,0.72,r3
+pano_046_h225,true,open_street,true,mixed,boulevard_gt20m,yellow_dashed,false,true,false,asphalt,12,0,,6,10,27,6,2,2,3,dense_tangle,0,,sunny,0.72,r3
+pano_046_h270,true,open_street,true,road_vista,wide_12_20m,none,true,true,false,asphalt,10,2,5,8,4,8,1,1,0,3,dense_tangle,0,,sunny,0.62,r3
+pano_046_h315,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,9,0,,6,10,6,2,0,0,5,few,0,,sunny,0.72,r3
+pano_047_h000,true,open_street,true,road_vista,wide_12_20m,none,true,true,false,asphalt,10,4,2,6,13,15,4,1,1,2,many,0,,sunny,0.58,r3
+pano_047_h045,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,6,3,6,9,7,0,2,0,2,many,0,,sunny,0.76,r3
+pano_047_h090,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,4,4,2,4,3,5,0,1,0,0,few,0,,sunny,0.78,r3
+pano_047_h135,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,8,3,2,3,5,16,0,1,1,3,many,0,,sunny,0.62,r3
+pano_047_h180,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,10,4,3,6,7,15,5,2,3,4,few,0,,sunny,0.68,r3
+pano_047_h225,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,false,false,asphalt,4,1,3,4,5,12,5,1,2,4,many,0,,sunny,0.74,r3
+pano_047_h270,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,3,1,2,3,4,22,2,0,2,2,many,1,parking_lot,sunny,0.72,r3
+pano_047_h315,true,open_street,true,buildings,medium_7_12m,none,true,false,false,asphalt,9,4,3,6,8,22,4,2,3,4,many,0,,sunny,0.62,r3
+pano_048_h000,true,open_street,true,mixed,medium_7_12m,white_dashed,false,false,false,asphalt,12,3,5,8,8,22,6,3,3,5,many,0,,sunny,0.55,r3
+pano_048_h045,true,open_street,true,mixed,medium_7_12m,white_dashed,false,false,false,asphalt,13,2,3,4,9,18,2,2,2,3,many,0,,sunny,0.62,r3
+pano_048_h090,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,5,5,3,3,3,19,0,2,1,10,few,0,,sunny,0.62,r3
+pano_048_h135,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,6,3,2,3,5,15,0,3,1,9,few,0,,sunny,0.62,r3
+pano_048_h180,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,10,5,3,7,16,20,9,2,1,3,many,0,,sunny,0.62,r3
+pano_048_h225,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,9,1,4,6,11,16,9,1,1,4,many,1,wall_masonry,sunny,0.62,r3
+pano_048_h270,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,6,6,2,2,5,10,3,1,0,0,few,0,,sunny,0.74,r3
+pano_048_h315,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,6,3,5,5,4,2,5,1,1,4,few,1,park_green,sunny,0.62,r3
+pano_049_h000,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,15,6,3,7,12,9,8,1,1,4,few,2,wall_masonry gate,sunny,0.62,r3
+pano_049_h045,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,9,2,3,3,16,11,6,2,1,3,few,1,gate,sunny,0.55,r3
+pano_049_h090,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,5,5,4,4,12,1,0,2,1,1,few,2,gate,sunny,0.62,r3
+pano_049_h135,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,8,4,4,4,4,4,0,1,0,1,many,0,,sunny,0.72,r3
+pano_049_h180,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,8,3,4,5,9,7,9,2,1,3,many,0,,sunny,0.62,r3
+pano_049_h225,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,9,2,3,1,10,5,7,0,0,2,few,0,,sunny,0.55,r3
+pano_049_h270,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,5,5,3,0,2,0,3,0,0,0,few,0,,sunny,0.62,r3
+pano_049_h315,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,9,3,3,4,6,3,7,1,2,1,few,1,park_green,sunny,0.62,r3
+pano_050_h000,true,open_street,true,road_vista,wide_12_20m,white_dashed,true,true,false,asphalt,9,4,3,6,14,10,7,2,0,0,few,1,wall_masonry,sunny,0.62,r3
+pano_050_h045,true,open_street,true,mixed,medium_7_12m,none,true,true,false,asphalt,8,4,4,6,21,11,5,1,1,3,many,0,,sunny,0.55,r3
+pano_050_h090,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,8,8,4,7,5,15,0,1,0,0,few,0,,sunny,0.62,r3
+pano_050_h135,true,open_street,true,buildings,wide_12_20m,none,true,false,false,asphalt,8,5,3,5,8,11,1,1,1,2,many,1,park_green,sunny,0.62,r3
+pano_050_h180,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,12,6,4,6,14,6,4,2,1,2,many,1,wall_masonry,sunny,0.66,r3
+pano_050_h225,true,open_street,true,mixed,medium_7_12m,none,true,true,false,asphalt,8,1,2,5,9,3,4,1,1,2,few,3,wall_masonry gate plaza_paved,sunny,0.72,r3
+pano_050_h270,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,4,2,3,2,7,0,2,0,0,0,few,1,wall_masonry,sunny,0.78,r3
+pano_050_h315,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,3,0,,1,7,0,7,0,0,0,none,1,fence_iron,sunny,0.55,r3
+pano_051_h000,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,7,4,4,5,14,6,5,1,2,2,few,1,plaza_paved,sunny,0.62,r3
+pano_051_h045,true,open_street,true,buildings,wide_12_20m,none,false,true,false,asphalt,6,1,5,4,15,4,6,2,2,3,many,0,,sunny,0.72,r3
+pano_051_h090,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,1,1,3,6,2,3,1,2,2,many,0,,sunny,0.62,r3
+pano_051_h135,true,open_street,true,buildings,wide_12_20m,none,false,false,false,asphalt,8,3,3,6,10,7,6,2,2,5,many,2,other park_green,sunny,0.62,r3
+pano_051_h180,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,12,3,3,6,13,11,3,2,1,2,few,0,,sunny,0.62,r3
+pano_051_h225,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,7,2,4,6,7,4,6,1,1,2,few,0,,sunny,0.55,r3
+pano_051_h270,true,open_street,true,buildings,medium_7_12m,none,false,false,false,not_visible,5,5,4,5,3,1,0,1,0,0,few,0,,sunny,0.78,r3
+pano_051_h315,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,7,3,3,4,8,1,7,1,1,3,few,0,,sunny,0.55,r3
+pano_052_h000,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,false,false,asphalt,10,1,4,5,7,5,0,1,0,2,many,1,fence_iron,sunny,0.55,r3
+pano_052_h045,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,false,false,asphalt,7,2,3,6,5,4,0,1,2,2,few,0,,sunny,0.6,r3
+pano_052_h090,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,3,0,,3,2,0,1,1,1,0,many,1,wall_masonry,sunny,0.6,r3
+pano_052_h135,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,7,2,6,3,5,4,0,0,0,1,many,1,hoarding_tin,sunny,0.74,r3
+pano_052_h180,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,8,4,3,4,10,6,1,2,1,3,many,2,hoarding_tin fence_iron,sunny,0.62,r3
+pano_052_h225,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,3,0,,0,11,0,8,0,0,0,none,1,fence_iron,hazy,0.86,r3
+pano_052_h270,true,open_street,true,buildings,none,none,false,false,true,paver_brick,4,0,,0,11,2,12,0,0,2,few,3,fence_iron park_green parking_lot,sunny,0.72,r3
+pano_052_h315,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,6,0,,0,6,2,3,0,0,2,few,1,fence_iron,sunny,0.62,r3
+pano_053_h000,true,open_street,true,mixed,medium_7_12m,white_dashed,false,true,false,asphalt,9,4,3,5,8,3,3,0,0,2,few,3,fence_iron hoarding_tin,sunny,0.72,r3
+pano_053_h045,true,open_street,true,buildings,wide_12_20m,white_dashed,false,false,false,asphalt,8,2,4,5,11,0,1,0,2,1,many,2,gate hoarding_tin,sunny,0.6,r3
+pano_053_h090,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,6,6,3,4,4,1,0,0,2,1,few,1,hoarding_tin,sunny,0.62,r3
+pano_053_h135,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,9,4,4,7,4,1,0,0,0,1,few,0,,hazy,0.62,r3
+pano_053_h180,true,open_street,true,mixed,medium_7_12m,white_dashed,false,true,false,asphalt,9,5,3,3,8,1,0,0,0,1,few,1,plaza_paved,hazy,0.55,r3
+pano_053_h225,true,open_street,true,mixed,boulevard_gt20m,none,false,true,false,asphalt,5,0,,1,14,2,0,0,1,0,none,2,plaza_paved fence_iron,sunny,0.78,r3
+pano_053_h270,true,plaza,false,mixed,none,none,false,false,false,not_visible,3,0,,1,7,6,3,0,1,0,none,2,wall_masonry fence_iron,sunny,0.72,r3
+pano_053_h315,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,4,0,,0,12,6,3,0,0,1,few,1,fence_iron,sunny,0.55,r3
+pano_054_h000,true,open_street,true,road_vista,medium_7_12m,white_dashed,false,true,false,asphalt,10,1,3,7,10,7,2,1,1,2,few,1,wall_masonry,sunny,0.62,r3
+pano_054_h045,true,open_street,true,buildings,medium_7_12m,white_dashed,false,false,false,asphalt,11,3,3,8,8,5,0,1,0,2,few,0,,sunny,0.62,r3
+pano_054_h090,true,open_street,true,mixed,medium_7_12m,none,true,false,false,asphalt,3,3,2,2,8,7,0,1,0,2,few,1,park_green,sunny,0.67,r3
+pano_054_h135,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,3,1,3,2,17,9,1,0,0,2,many,1,park_green,hazy,0.58,r3
+pano_054_h180,true,open_street,true,road_vista,boulevard_gt20m,none,false,false,false,asphalt,4,0,,0,18,0,0,0,0,0,none,3,park_green plaza_paved,sunny,0.68,r3
+pano_054_h225,true,open_street,true,mixed,boulevard_gt20m,none,false,true,false,asphalt,7,0,,2,16,8,4,0,0,6,none,1,plaza_paved,sunny,0.55,r3
+pano_054_h270,true,open_street,true,mixed,boulevard_gt20m,none,true,true,false,asphalt,7,0,,2,17,4,6,0,0,6,none,2,park_green wall_masonry,sunny,0.63,r3
+pano_054_h315,true,plaza,true,open_ground,wide_12_20m,none,true,true,false,asphalt,7,0,,3,13,3,4,0,0,3,few,2,plaza_paved,sunny,0.62,r3
+pano_055_h000,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,10,0,,4,17,12,5,2,2,6,few,3,plaza_paved park_green,sunny,0.62,r3
+pano_055_h045,true,plaza,true,vegetation,medium_7_12m,none,false,true,false,asphalt,10,0,,6,20,7,1,1,1,4,many,1,park_green,sunny,0.82,r3
+pano_055_h090,true,open_street,true,vegetation,medium_7_12m,none,false,true,false,asphalt,4,0,,2,28,2,0,0,0,2,few,2,plaza_paved park_green,sunny,0.62,r3
+pano_055_h135,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,true,false,asphalt,6,0,,0,17,3,2,2,3,6,few,2,plaza_paved park_green,sunny,0.42,r3
+pano_055_h180,true,open_street,true,mixed,medium_7_12m,white_dashed,false,true,false,asphalt,9,0,,2,25,2,0,0,0,1,few,1,plaza_paved,sunny,0.72,r3
+pano_055_h225,true,plaza,true,open_ground,medium_7_12m,none,false,false,true,asphalt,10,0,,4,19,2,0,0,0,2,none,2,plaza_paved other,sunny,0.62,r3
+pano_055_h270,true,plaza,true,open_ground,wide_12_20m,none,false,true,false,asphalt,14,0,,3,22,3,7,0,0,4,few,1,plaza_paved,sunny,0.68,r3
+pano_055_h315,true,plaza,true,mixed,wide_12_20m,none,true,true,false,asphalt,9,0,,2,15,3,10,0,0,4,many,1,plaza_paved,sunny,0.78,r3
+pano_056_h000,true,open_street,true,mixed,wide_12_20m,white_dashed,true,true,false,asphalt,8,0,,1,29,1,3,0,0,3,none,3,parking_lot plaza_paved park_green,sunny,0.62,r3
+pano_056_h045,true,open_street,true,mixed,medium_7_12m,none,true,true,false,asphalt,5,0,,4,12,7,2,2,3,4,many,1,park_green,sunny,0.74,r3
+pano_056_h090,true,open_street,true,mixed,medium_7_12m,yellow_dashed,true,true,false,asphalt,9,0,,7,12,4,0,5,7,4,few,2,wall_masonry,sunny,0.62,r3
+pano_056_h135,true,open_street,true,buildings,wide_12_20m,none,true,true,false,asphalt,8,0,,5,5,16,1,4,11,6,many,1,other,sunny,0.62,r3
+pano_056_h180,true,open_street,true,buildings,wide_12_20m,yellow_dashed,false,false,false,asphalt,13,0,,9,7,20,1,3,6,7,few,0,,sunny,0.62,r3
+pano_056_h225,true,open_street,true,mixed,wide_12_20m,yellow_dashed,true,true,false,asphalt,14,6,2,12,17,17,1,2,2,4,few,1,plaza_paved,sunny,0.72,r3
+pano_056_h270,true,open_street,true,mixed,wide_12_20m,white_dashed,true,false,false,asphalt,10,0,,6,28,6,2,2,1,5,few,1,plaza_paved,sunny,0.7,r3
+pano_056_h315,true,open_street,true,mixed,medium_7_12m,none,true,true,false,asphalt,5,0,,2,26,0,0,2,2,3,few,2,plaza_paved park_green,sunny,0.62,r3
+pano_057_h000,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,12,0,,7,10,3,1,2,3,4,few,2,fence_iron hoarding_tin,sunny,0.58,r3
+pano_057_h045,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,4,3,4,0,9,0,1,3,5,6,few,3,hoarding_tin vacant_lot,sunny,0.62,r3
+pano_057_h090,true,open_street,true,road_vista,boulevard_gt20m,yellow_solid,false,false,false,asphalt,10,1,1,2,9,4,3,2,3,4,many,2,parking_lot hoarding_tin,hazy,0.62,r3
+pano_057_h135,true,open_street,true,road_vista,wide_12_20m,yellow_double_solid,false,false,false,asphalt,11,5,3,4,7,11,5,2,1,3,few,1,fence_iron,sunny,0.62,r3
+pano_057_h180,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,12,0,,3,3,7,4,3,3,5,few,2,plaza_paved fence_iron,sunny,0.55,r3
+pano_057_h225,true,open_street,true,buildings,boulevard_gt20m,none,false,false,true,concrete,11,3,1,4,3,5,10,2,2,3,few,3,gate parking_lot other,sunny,0.58,r3
+pano_057_h270,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,10,1,1,5,6,4,9,1,1,5,few,2,wall_masonry parking_lot,sunny,0.62,r3
+pano_057_h315,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,false,false,asphalt,13,3,5,9,4,4,3,2,0,5,many,1,wall_masonry,sunny,0.58,r3
+pano_058_h000,true,open_street,true,mixed,wide_12_20m,yellow_solid,false,true,false,asphalt,11,2,3,8,13,6,1,3,3,9,many,1,hoarding_tin,hazy,0.55,r3
+pano_058_h045,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,1,4,2,6,4,2,3,3,2,few,1,hoarding_tin,sunny,0.62,r3
+pano_058_h090,true,open_street,true,mixed,boulevard_gt20m,none,false,false,true,asphalt,5,2,3,2,5,4,2,1,1,3,many,0,,hazy,0.62,r3
+pano_058_h135,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,false,false,asphalt,9,3,3,2,11,12,7,0,0,3,few,3,wall_masonry fence_iron,hazy,0.6,r3
+pano_058_h180,true,open_street,true,buildings,wide_12_20m,none,false,true,false,asphalt,8,2,2,2,8,4,5,1,0,3,many,1,parking_lot,hazy,0.72,r3
+pano_058_h225,true,open_street,true,buildings,wide_12_20m,none,true,false,false,asphalt,7,5,2,2,0,9,0,1,1,3,many,2,construction_site fence_iron,sunny,0.72,r3
+pano_058_h270,true,open_street,true,mixed,boulevard_gt20m,yellow_double_solid,true,true,false,asphalt,12,6,2,4,2,4,0,1,1,3,many,2,wall_masonry gate,sunny,0.55,r3
+pano_058_h315,true,open_street,true,road_vista,wide_12_20m,yellow_double_solid,false,true,false,asphalt,14,3,1,4,7,10,2,3,3,5,many,2,fence_iron hoarding_tin,sunny,0.72,r3
+pano_059_h000,true,open_street,true,mixed,wide_12_20m,none,false,false,false,asphalt,10,3,3,7,8,5,0,0,0,5,many,2,fence_iron gate,sunny,0.72,r3
+pano_059_h045,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,8,6,2,5,5,4,0,1,0,0,many,1,gate,sunny,0.72,r3
+pano_059_h090,true,open_street,true,buildings,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,3,2,5,10,7,1,2,1,2,few,1,gate,hazy,0.62,r3
+pano_059_h135,true,open_street,true,road_vista,boulevard_gt20m,white_dashed,false,true,false,asphalt,16,6,3,8,10,7,3,3,1,3,many,1,wall_masonry,sunny,0.62,r3
+pano_059_h180,true,open_street,true,mixed,wide_12_20m,none,false,false,false,asphalt,12,3,2,2,11,7,2,3,1,12,many,1,park_green,sunny,0.58,r3
+pano_059_h225,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,1,1,3,3,10,2,2,2,14,few,1,wall_masonry,sunny,0.72,r3
+pano_059_h270,true,open_street,true,mixed,boulevard_gt20m,none,false,false,true,asphalt,11,2,2,4,4,12,5,1,1,4,few,0,,sunny,0.62,r3
+pano_059_h315,true,open_street,true,road_vista,wide_12_20m,none,false,true,false,asphalt,14,4,2,9,8,20,8,2,1,8,few,3,wall_masonry gate,sunny,0.62,r3
+pano_060_h000,true,open_street,true,mixed,wide_12_20m,white_dashed,false,false,false,asphalt,11,3,3,8,11,9,5,2,0,3,many,3,fence_iron gate wall_masonry,sunny,0.62,r3
+pano_060_h045,true,open_street,true,mixed,wide_12_20m,none,false,false,false,asphalt,4,0,,0,5,2,4,1,0,1,none,5,wall_masonry gate fence_iron,sunny,0.72,r3
+pano_060_h090,true,open_street,true,road_vista,boulevard_gt20m,yellow_dashed,true,true,false,asphalt,7,1,1,0,9,1,3,0,0,1,few,2,wall_masonry fence_iron,hazy,0.62,r3
+pano_060_h135,true,open_street,true,road_vista,wide_12_20m,white_dashed,true,true,false,asphalt,11,2,5,6,8,7,1,2,1,3,many,2,fence_iron,hazy,0.62,r3
+pano_060_h180,true,open_street,true,mixed,wide_12_20m,none,false,true,false,asphalt,9,1,3,6,11,9,2,2,4,10,many,1,fence_iron,sunny,0.62,r3
+pano_060_h225,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,6,0,,3,14,5,2,3,3,8,few,3,fence_iron gate,sunny,0.62,r3
+pano_060_h270,true,open_street,true,mixed,boulevard_gt20m,yellow_dashed,false,true,false,asphalt,7,0,,0,16,1,4,0,0,2,few,2,fence_iron wall_masonry,sunny,0.78,r3
+pano_060_h315,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,1,1,5,14,5,5,2,1,3,few,3,fence_iron hoarding_tin wall_masonry,sunny,0.68,r3
+pano_061_h000,true,open_street,true,road_vista,boulevard_gt20m,yellow_double_solid,false,true,false,asphalt,6,0,,3,18,0,6,0,0,4,few,2,fence_iron other,sunny,0.72,r3
+pano_061_h045,true,open_street,true,buildings,wide_12_20m,none,false,false,true,asphalt,3,1,2,0,5,1,1,0,0,2,few,2,fence_iron sports_field,sunny,0.72,r3
+pano_061_h090,true,open_street,true,mixed,wide_12_20m,yellow_dashed,false,false,false,asphalt,6,0,,4,8,3,3,0,0,5,few,1,fence_iron,sunny,0.68,r3
+pano_061_h135,true,open_street,true,road_vista,wide_12_20m,yellow_double_solid,false,false,false,asphalt,14,7,2,7,7,12,2,0,0,4,many,0,,sunny,0.62,r3
+pano_061_h180,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,11,2,2,8,12,8,0,1,0,3,many,1,park_green,hazy,0.62,r3
+pano_061_h225,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,7,7,3,6,1,4,1,0,0,1,many,0,,sunny,0.83,r3
+pano_061_h270,true,open_street,true,mixed,boulevard_gt20m,yellow_dashed,false,true,false,asphalt,8,4,4,4,9,6,1,1,1,4,few,1,wall_masonry,sunny,0.72,r3
+pano_061_h315,true,open_street,true,road_vista,wide_12_20m,yellow_double_solid,false,true,false,asphalt,5,1,4,1,16,8,7,1,1,3,few,3,other gate fence_iron,sunny,0.62,r3
+pano_062_h000,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,6,0,,1,24,0,0,0,0,2,none,2,fence_iron park_green,sunny,0.62,r3
+pano_062_h045,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,false,false,asphalt,6,0,,0,17,0,0,0,0,2,none,3,fence_iron park_green,sunny,0.62,r3
+pano_062_h090,true,open_street,true,mixed,boulevard_gt20m,none,false,true,false,asphalt,4,0,,0,20,0,0,0,0,0,few,4,park_green fence_iron,sunny,0.62,r3
+pano_062_h135,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,6,0,,0,19,0,0,0,0,0,none,3,park_green fence_iron,sunny,0.55,r3
+pano_062_h270,true,bridge,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,0,,2,14,0,0,0,0,0,none,2,park_green,sunny,0.72,r3
+pano_062_h315,true,open_street,true,mixed,wide_12_20m,yellow_solid,false,false,false,asphalt,4,0,,0,17,0,0,0,0,1,none,2,embankment fence_iron,sunny,0.62,r3
+pano_063_h000,true,open_street,true,mixed,wide_12_20m,white_dashed,false,false,false,asphalt,7,3,4,2,14,2,6,0,0,2,many,3,wall_masonry gate park_green,sunny,0.68,r3
+pano_063_h045,true,open_street,true,buildings,medium_7_12m,white_dashed,false,false,false,asphalt,9,2,4,2,9,2,3,0,0,3,many,1,fence_iron,sunny,0.62,r3
+pano_063_h090,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,5,2,4,0,4,0,1,0,0,0,dense_tangle,2,fence_iron gate,sunny,0.66,r3
+pano_063_h135,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,7,3,2,2,10,2,1,0,0,2,dense_tangle,4,wall_masonry construction_site park_green,sunny,0.62,r3
+pano_063_h180,true,open_street,true,road_vista,boulevard_gt20m,none,true,true,false,asphalt,4,0,,0,14,3,0,0,0,3,many,3,hoarding_tin park_green fence_iron,sunny,0.62,r3
+pano_063_h225,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,4,0,,0,15,0,1,0,0,1,many,3,park_green wall_masonry,sunny,0.68,r3
+pano_063_h270,true,open_street,true,mixed,medium_7_12m,none,false,false,false,asphalt,4,0,,0,4,0,0,0,0,0,none,1,fence_iron,sunny,0.78,r3
+pano_063_h315,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,4,1,3,0,10,2,1,0,0,2,few,1,wall_masonry,sunny,0.68,r3
+pano_064_h000,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,2,0,,0,8,0,1,0,0,0,many,2,fence_iron park_green,sunny,0.82,r3
+pano_064_h045,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,4,1,3,0,10,1,0,0,0,2,few,3,park_green fence_iron hoarding_tin,sunny,0.68,r3
+pano_064_h090,true,open_street,true,road_vista,wide_12_20m,none,true,true,false,asphalt,6,0,,1,17,2,0,0,0,2,dense_tangle,1,park_green,sunny,0.72,r3
+pano_064_h135,true,open_street,true,vegetation,wide_12_20m,none,true,true,false,asphalt,3,0,,0,16,1,0,0,0,1,dense_tangle,4,hoarding_tin fence_iron park_green,sunny,0.58,r3
+pano_064_h180,true,open_street,true,vegetation,medium_7_12m,none,false,false,true,asphalt,0,0,,0,12,1,1,0,0,1,few,3,fence_iron park_green wall_masonry,sunny,0.78,r3
+pano_064_h225,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,2,0,,2,14,2,2,1,3,2,few,3,park_green fence_iron wall_masonry,sunny,0.62,r3
+pano_064_h270,true,open_street,true,mixed,wide_12_20m,none,false,false,true,asphalt,3,0,,1,12,5,2,2,2,12,many,2,park_green gate,sunny,0.72,r3
+pano_064_h315,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,4,2,3,1,4,12,0,1,1,10,many,2,fence_iron other,sunny,0.68,r3
+pano_065_h000,true,open_street,true,buildings,medium_7_12m,none,true,true,false,asphalt,6,3,3,2,9,2,2,0,0,2,few,3,hoarding_tin fence_iron parking_lot,sunny,0.68,r3
+pano_065_h045,true,open_street,true,mixed,wide_12_20m,none,true,false,false,asphalt,7,2,3,1,12,3,2,0,0,1,few,3,fence_iron gate hoarding_tin,sunny,0.62,r3
+pano_065_h090,true,open_street,true,road_vista,wide_12_20m,none,true,true,false,asphalt,6,1,3,2,12,4,3,0,0,1,few,1,park_green,sunny,0.72,r3
+pano_065_h135,true,open_street,true,vegetation,wide_12_20m,none,false,true,false,asphalt,5,0,,0,18,0,1,0,0,0,many,2,park_green fence_iron,sunny,0.68,r3
+pano_065_h180,true,open_street,true,vegetation,wide_12_20m,none,false,false,true,asphalt,2,0,,0,12,0,0,0,0,0,many,2,fence_iron park_green,sunny,0.65,r3
+pano_065_h225,true,open_street,true,mixed,wide_12_20m,none,true,true,false,asphalt,4,2,3,2,18,3,1,1,1,2,many,1,park_green,sunny,0.72,r3
+pano_065_h270,true,open_street,true,mixed,wide_12_20m,none,true,false,false,asphalt,2,0,,1,13,4,2,1,1,3,many,2,fence_iron park_green,sunny,0.74,r3
+pano_066_h000,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,7,1,1,1,12,0,0,0,1,2,dense_tangle,4,construction_site fence_iron wall_masonry,sunny,0.62,r3
+pano_066_h045,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,5,1,3,0,4,0,0,0,0,0,few,2,fence_iron,sunny,0.72,r3
+pano_066_h090,true,open_street,true,buildings,medium_7_12m,none,false,true,false,asphalt,3,0,,0,6,0,0,0,0,0,none,3,fence_iron gate wall_masonry,sunny,0.55,r3
+pano_066_h135,true,open_street,true,mixed,medium_7_12m,yellow_dashed,true,true,false,asphalt,5,3,3,0,12,0,1,0,0,1,many,2,fence_iron rubble,sunny,0.68,r3
+pano_066_h180,true,open_street,true,mixed,medium_7_12m,yellow_dashed,true,true,false,asphalt,3,1,3,0,8,0,0,0,0,1,many,2,gate park_green,sunny,0.72,r3
+pano_066_h225,true,open_street,true,buildings,medium_7_12m,none,false,false,true,paver_brick,3,1,3,0,5,0,1,0,0,0,dense_tangle,3,rubble fence_iron wall_masonry,sunny,0.6,r3
+pano_066_h315,true,open_street,true,road_vista,wide_12_20m,yellow_dashed,false,true,false,asphalt,8,4,3,1,10,3,2,0,1,2,many,2,fence_iron,sunny,0.62,r3
+pano_067_h000,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,6,2,3,1,10,8,4,3,3,8,many,2,wall_masonry gate,sunny,0.68,r3
+pano_067_h045,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,5,0,,0,4,0,1,0,0,0,many,4,wall_masonry gate,sunny,0.6,r3
+pano_067_h090,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,4,2,0,5,0,1,0,0,0,many,2,gate wall_masonry,sunny,0.6,r3
+pano_067_h135,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,8,3,2,2,9,6,2,2,1,2,many,2,gate wall_masonry,sunny,0.62,r3
+pano_067_h180,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,9,3,2,4,9,2,1,1,1,2,dense_tangle,2,park_green wall_masonry,sunny,0.55,r3
+pano_067_h225,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,5,2,3,1,7,0,2,1,1,1,dense_tangle,2,gate wall_masonry,sunny,0.62,r3
+pano_067_h315,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,6,2,3,1,7,7,2,2,2,5,dense_tangle,2,other wall_masonry,sunny,0.62,r3
+pano_068_h180,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,8,0,,0,6,0,1,0,0,0,dense_tangle,2,wall_masonry vacant_lot,sunny,0.55,r3
+pano_068_h315,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,8,2,3,5,11,7,5,2,2,3,dense_tangle,2,wall_masonry hoarding_tin,sunny,0.58,r3
+pano_069_h045,true,open_street,true,buildings,medium_7_12m,none,false,false,true,asphalt,6,4,3,4,3,2,1,1,3,1,dense_tangle,1,construction_site,sunny,0.55,r3
+pano_069_h315,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,8,2,4,2,8,4,2,1,1,2,many,1,fence_iron,sunny,0.52,r3
+pano_070_h315,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,3,1,3,2,2,3,0,4,2,9,dense_tangle,1,construction_site,sunny,0.62,r3
+pano_071_h000,true,vacant_lot,false,open_ground,none,none,false,false,true,dirt_gravel,0,0,,0,0,0,0,0,0,0,few,3,vacant_lot rubble water,sunny,0.76,r3
+pano_071_h180,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,7,2,4,2,7,4,0,2,0,3,dense_tangle,2,rubble wall_masonry,sunny,0.62,r3
+pano_071_h315,true,open_street,true,mixed,wide_12_20m,none,false,false,true,mixed,2,1,3,1,3,1,1,0,0,0,few,2,other rubble,sunny,0.62,r3
+pano_072_h045,true,bridge,true,road_vista,wide_12_20m,yellow_dashed,false,false,false,asphalt,4,0,,0,12,2,0,1,2,2,few,2,park_green,sunny,0.58,r3
 pano_083_h180,true,open_street,true,mixed,medium_7_12m,none,false,true,false,asphalt,8,2,3,7,7,15,1,2,2,8,dense_tangle,1,gate,hazy,0.62,r3
 pano_091_h045,true,open_street,true,mixed,medium_7_12m,yellow_dashed,false,true,false,asphalt,11,5,3,8,10,13,1,2,0,3,dense_tangle,0,,hazy,0.63,r3
 pano_097_h135,true,open_street,true,mixed,medium_7_12m,none,false,false,true,asphalt,6,2,3,3,6,9,0,2,2,4,dense_tangle,0,,overcast,0.63,r3
