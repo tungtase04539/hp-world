@@ -569,20 +569,25 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   9–12) rồi số dư âm (`GET https://api.deepseek.com/user/balance` → `is_available:false`): mọi lệnh ds_* hỏng. Kiểm số dư TRƯỚC
   lượt lớn.
 ### Dùng dữ liệu đọc ảnh cho nhà (W6-C, 21/10/2026)
-- **TRẠNG THÁI (W6-C commit, 21/10/2026): dữ liệu CAM KẾT là tệp LAI v 3.** Lượt đọc đủ 4.385 view dừng ở 554 view (DeepSeek
-  **HTTP 402 hết số dư** từ 04:00 UTC; `C:/Users/Admin/hp-world-work/wave6/pano_read_full/_status.json` state `blocked`;
-  ds_pano_read nay DỪNG cả lượt ở 402). Để KHÔNG tụt độ phủ (554 view một mình chỉ phủ 805 nhà, v1 phủ 4.738):
-  `gen_facade_fp --collect audit/pano_read_v1 audit/fp_plan.json --merge-v1 <facade_fp v1> --min-views 6` → `audit/facade_fp.json`
-  **v: 3**: pano có ≥ 6 view đọc (67 pano, pano_001…~070) dùng quan sát đọc ảnh (src 2), 484 pano còn lại giữ quan sát W4-A
-  (src 1); cột `src` quyết định FOV (49 / 49,4°), cửa sổ độ sâu, ngưỡng near của lấp khe, FP_PIN; phủ quyết theo ảnh chỉ dùng
-  view src 2. Kết quả: 4.825 nhà vân tay (v1 4.738), 3 lô SINH bị phủ quyết, 134 nhà có ngành trệt. Hero: `rekey_herokit` (hero
-  cũ → footprint mới) rồi `gen_herokit audit/pano_read_v1 audit/fp_plan.json --min-views 6 --keep <hero đã rekey>`: hero từ ghi
-  chú ảnh trong vùng đọc; hero cũ GIỮ trừ khi chính nhà đó được ảnh mới quan sát (tổng trọng số ≥ 0,1) mà không có phiếu
-  nào cho chương trình cũ (28 hero cũ bị thay, 331 giữ, 421 tổng; luật "trong 60 m pano đọc" bỏ nhầm 61/101 → không dùng).
-  **Sau khi chủ dự án nạp tiền:** `node C:/Users/Admin/hp-world-work/wave6/launch_full_w6c.mjs --resume` (tự chờ khung thấp
-  điểm 04–06 / sau 10 UTC), chép `pano_*.json` vào `audit/pano_read_v1/` + `ds_pano_read --index-only`, rồi CÙNG các lệnh trên
-  (mọi pano ≥ 6 view ⇒ v1 = 0, hero cũ chỉ còn ở nhà không ai nhìn thấy) → process_buildings → gen_herokit → check_herokit →
-  diag full/lite → chụp + chấm A/B.
+- **TRẠNG THÁI (W6-C hoàn tất dữ liệu, 21/10/2026): lượt đọc ĐỦ 4.385/4.385 view (0 lỗi, $4,62), dữ liệu cam kết = v 2 THUẦN đọc
+  ảnh (không còn `--merge-v1`, share W4-A = 0).** Chuỗi sinh lại (thứ tự phụ thuộc, chạy 2 lần md5 bằng nhau — kịch bản
+  `C:/Users/Admin/hp-world-work/wave6/w6c/full/chain.sh`):
+  1. chép `pano_*.json` của lượt đủ vào `audit/pano_read_v1/` **KHÔNG ghi đè** (`cp -n`: 231 view W6-D đọc riêng trước đó giữ
+     nguyên bản đã cam kết — W6-D đo life_count trên đúng bản đó), rồi `node tools/ai/ds_pano_read.mjs --out audit/pano_read_v1 --index-only`;
+  2. `node tools/gen_facade_fp.mjs --collect audit/pano_read_v1 audit/fp_plan.json` (KHÔNG `--min-views`: pano_263 chỉ có 1 view,
+     pano_535 6, 4 pano 7 — vẫn dùng);
+  3. `node tools/process_buildings.mjs`;
+  4. `rekey_herokit --from <buildings_real TRƯỚC bước 3>` chạy trên `herokit_data.js` TRƯỚC bước 3 (BẪY: chạy lần 2 mà không chép
+     lại herokit cũ → rekey bản đã sinh theo footprint mới → md5 lệch), rồi `gen_herokit audit/pano_read_v1 audit/fp_plan.json
+     --keep <hero đã rekey>` (KHÔNG `--min-views`) → `check_herokit`;
+  5. `node tools/gen_view_evidence.mjs` (đọc mọi view trong `audit/pano_read_v1` ⇒ bằng chứng cây/đời sống phố cả 4.385 view).
+  Kết quả: **6.008 nhà vân tay** (W4-A v1 4.738, LAI 4.825; 33.422 quan sát, 27.023 gán được), 1.204 nhà có ngành trệt (LAI 134),
+  **29 lô SINH bị phủ quyết theo ảnh** (thấy 1.856 lô SINH; LAI 3), nhà 43.350; hero 688 (429 hero cũ rekey → 175 giữ nguyên ở nhà ảnh
+  mới không phân loại lại, 90 bị thay; mới chủ yếu store 316 / office 119 / bank 102). Opus kiểm mắt 12 lô phủ quyết trên ảnh ghép
+  pano_full/pairs (`w6c/full/veto_check/`): 11 đúng (rào tôn/đất trống pano_216/218/299, sân tường rào pano_494/509/537/411, cây/sân
+  pano_310, trạm điện pano_100, ngã ba/công trường pano_228/212); 1 SAI: pano_422 h270/h315 (Thất Khê) — nhà 2 T cửa cuốn xám sát hè
+  có thật mà DeepSeek ghi 'through/empty' (chỉ 6 tia, 4 phản bác) ⇒ ngưỡng ≥ 2 tia mạnh còn lỏng với lô nhỏ ít tia.
+  (Lịch sử: trước khi đọc đủ, tệp cam kết là LAI v 3 = `--merge-v1 <facade_fp v1> --min-views 6`, 554 view đọc + W4-A cho phần còn lại.)
 - **Vân tay v2:** `node tools/gen_facade_fp.mjs --collect <thư mục đọc ảnh> audit/fp_plan.json` nhận ra tệp ds_pano_read (có
   `promptVersion`) → `audit/facade_fp.json` **v: 2**: nửa FOV 49,4° (W4-A dùng 49), bỏ view `usable:false`, thêm `open[]`
   (openGround theo `openCols` pano/heading/x0/x1/depth/kind/heightM, `enums.openKind`) và cột `gsub`. Một thư mục TRỘN tệp
@@ -828,6 +833,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (Đợt 6 W6-C HOÀN TẤT DỮ LIỆU — lượt đọc đủ 4.385 view; Opus):** lượt đọc ảnh đủ xong (4.385/4.385, 0 lỗi, $4,62);
+  `audit/pano_read_v1` nay 4.385 view (chép `cp -n`, 231 view W6-D giữ bản cũ), sinh lại KHÔNG `--merge-v1` (share W4-A = 0) theo thứ tự
+  gen_facade_fp → process_buildings → rekey_herokit (từ hero/nhà bản LAI) + gen_herokit --keep → check_herokit → gen_view_evidence; chạy
+  3 lần md5 bằng nhau (BẪY rekey ghi ở §8b). `audit/facade_fp.json` v 2 (33.422 quan sát), **vân tay 6.008 nhà** (v1 4.738, LAI 4.825),
+  ngành trệt 1.204, **phủ quyết 29 lô SINH** (Opus kiểm 12/29 trên ảnh: 11 đúng, 1 sai pano_422 — §8b), nhà 43.350, hero 688/688
+  (fdc6216a), view_evidence 4.385 view. Cổng: node --check, waterbfs, check_assets ĐỦ, check_herokit, diag full (RTX 4060, tier 3) +
+  lite (890M, tier 1) 0 lỗi JS, tour 26 ảnh 0 lỗi JS (cathedral đổi điểm đứng: nhà (−114,−290) 3 → 4 T theo vân tay mới che tia giữa
+  từ điểm cũ — lỗi chọn điểm của tour.mjs như museum/port/ubnd, không phải hồi quy). **Perf A/B cùng phiên RTX 4060, tier 3, 2 lượt
+  mỗi bên, chỉ đổi 3 tệp sinh (buildings_real/herokit_data/view_evidence) so bản LAI e4669c3:** tổng draw call 5 góc 2.103,5 → 2.096,5
+  (−0,33 %), tam giác −1,89 %; lake 272 → 310,5 call (+14 %: cây/đời sống phố theo bằng chứng view mới), junction 432,5 → 384
+  (streaming GLB); hpReady 8,0 → 7,5 s (nhiễu). Số liệu/ảnh: `C:/Users/Admin/hp-world-work/wave6/w6c/full/`.
 - **2026-10-21 (Tam Bạc sửa vòng 1 theo phản biện; Opus; nhánh `tambac`):** (1) **Đường nối u ở dải lát VÒNG KÍN** (`paving.js`
   `ribbonGeometry`): đoạn khép vòng k = n−1 → khung 0 dùng lại đỉnh khung 0 (u = 0) trong khi khung n−1 có u ≈ F.len − 2 ⇒ u nhảy
   ~1.700 → 0 trên 2 m ⇒ đạo hàm uv nổ, shader lấy mip nhỏ nhất ⇒ DẢI TRƠN NÂU ~2 m ngang cả lối dạo hồ Tam Bạc ở đỉnh 0 LAKE_POLY
