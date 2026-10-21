@@ -10,12 +10,12 @@
 // preFrame() (CORRECT + STATE 15 Hz đi / 2 Hz đứng) và frame() (người khác + ngày/đêm + HUD).
 // Rớt mạng: worker RESUME trong 60 s (backoff 1-2-4-8 s); quá hạn/máy chủ khởi động lại → vé mới. Trong lúc mất máy
 // chủ: chế độ "Khám phá" (game chạy như chơi một mình) + biểu tượng trạng thái, tự nối lại.
-import { createSession, deletionErrorKey, formatRequestedAt } from './session.js';
+import { createSession, deletionErrorKey, formatRequestedAt, deletionGone, readDeletionMarker, clearDeletionMarker } from './session.js';
 import { trustServer, forgetServer } from './config.js';
 import { createCorrector } from './correct.js';
 import { createTelemetry } from './telemetry.js';
 import { createRemoteAvatars } from './remote_avatars.js';   // C2: người chơi khác instanced (≤ 5 draw call, bảng tên, vòng sáng)
-import { createChat } from '../ui/chat.js';
+import { createChat, lowerAgeBands } from '../ui/chat.js';
 import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
 import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../shared/constants.js';
@@ -93,6 +93,7 @@ function build(deps) {
   let pendingSpawn = null;     // {x, z, yaw, rejoin}
   let placing = false;         // máy chủ đang ĐẶT người chơi (applySpawn → G.place): chặn STATE sự kiện của lên/xuống xe
   let everLive = false, lostShown = false, joinBusy = false, joinTimer = 0, joinBackoff = 2000, noRejoin = false;
+  let playtimeKicked = false;   // D0-8 fix (C-2): phiên này đã bị KICK vì hết giờ → đóng 4009 không được hiện banner chung
   // NET-NEVER-LIVE-STUCK: connectAt = mốc đầu chuỗi chưa-live (0 = không chờ); connectTimer = hạn WELCOME đang treo.
   let connectAt = 0, connectTimer = 0, connectFailShown = false;
   let serverOld = false;       // máy chủ đang chạy PROTO_VERSION cũ hơn trang này → đã báo riêng, KHÔNG nhắc tải lại
@@ -292,23 +293,37 @@ function build(deps) {
     soloLockEl.textContent = locked ? t('ptSoloLocked') : '';
     soloLockEl.classList.toggle('hidden', !locked);
   }
+  let ageBoxCfg = null;   // {titleKey, noteKey} của hộp đang mở — để đổi ngôn ngữ cập nhật đúng biến thể
   function closeAgeBox() {
-    const ov = ageBoxEl; ageBoxEl = null;
+    const ov = ageBoxEl; ageBoxEl = null; ageBoxCfg = null;
     if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
   }
-  // Hộp chọn nhóm tuổi: 5 nút, thứ tự nhỏ → lớn, KHÔNG nút nào được chọn sẵn. Trả qua onPick(band); nút "Quay lại"
+  // Hộp chọn nhóm tuổi: các nút thứ tự nhỏ → lớn, KHÔNG nút nào được chọn sẵn. Trả qua onPick(band); nút "Quay lại"
   // trả onPick(null) — không ép phải chọn (người chơi vẫn quay về màn tiêu đề / "Chơi một mình").
-  function openAgeBox(onPick) {
+  // opts (C-8): {titleKey, noteKey, bands} — biến thể "Đổi nhóm tuổi" chỉ hiện các nhóm NHỎ HƠN nhóm hiện tại.
+  // C-7: dưới lời ghi chú luôn có liên kết tới trang chính sách dữ liệu (mở tab mới, vùng chạm ≥ 44 px trên CSS).
+  function openAgeBox(onPick, opts) {
     if (ageBoxEl) return ageBoxEl;
+    const o = opts || {};
+    const titleKey = o.titleKey || 'ageTitle';
+    const noteKey = o.noteKey || 'ageNote';
+    const bands = Array.isArray(o.bands) ? o.bands : AGE_BANDS;
+    ageBoxCfg = { titleKey, noteKey };
     const ov = document.createElement('div');
     ov.id = 'mpAge';
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div class="mpCodeCard mpAgeCard"><h3></h3><p class="mpCodeBody mpAgeNote"></p><div class="mpAgeBtns"></div>'
+    ov.innerHTML = '<div class="mpCodeCard mpAgeCard"><h3></h3><p class="mpCodeBody mpAgeNote"></p>'
+      + '<a class="mpAgePrivacy" href="privacy.html" target="_blank" rel="noopener"></a><div class="mpAgeBtns"></div>'
       + '<div class="mpCodeBtns"><button type="button" class="mpCopy mpAgeBack"></button></div></div>';
-    ov.querySelector('h3').textContent = t('ageTitle');
-    ov.querySelector('.mpAgeNote').textContent = t('ageNote');
+    ov.querySelector('h3').textContent = t(titleKey);
+    ov.querySelector('.mpAgeNote').textContent = t(noteKey);
+    const privacy = ov.querySelector('.mpAgePrivacy');
+    if (privacy) {
+      privacy.href = 'privacy.html'; privacy.target = '_blank'; privacy.rel = 'noopener';
+      privacy.textContent = t('privacyLink');
+    }
     const wrap = ov.querySelector('.mpAgeBtns');
-    for (const band of AGE_BANDS) {
+    for (const band of bands) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'mpAgeBtn';
       b.dataset.band = band;
@@ -329,6 +344,38 @@ function build(deps) {
     ageBlockedRamUntil = Date.now() + AGE_GATE_MS;
     writeAgeGate();
     applyAgeGate();
+  }
+  // D0-8 fix (C-8): HẠ nhóm tuổi ngay trong game (bảng 👥). Máy chủ vẫn là trọng tài: POST /v1/account/age chỉ
+  // cho giữ nguyên hoặc hạ; nâng nhóm phải nhờ chủ dự án. Chỉ hiện các nhóm NHỎ HƠN nhóm hiện tại (lowerAgeBands).
+  function openAgeChangeBox() {
+    const acc = session.account;
+    const bands = lowerAgeBands(acc ? acc.ageBand : null);
+    if (!bands.length) return false;              // chưa khai / đã là nhỏ nhất → không có gì để hạ
+    openAgeBox((band) => { if (band) changeAgeBand(band); }, { titleKey: 'ageChangeTitle', noteKey: 'ageChangeNote', bands });
+    return true;
+  }
+  async function changeAgeBand(band) {
+    let r;
+    try { r = await session.setAgeBand(band); } catch (e) { r = { ok: false, error: 'network' }; }
+    if (r && r.ok) {
+      labelTitle();                               // kho (đã cập nhật trong session) là nguồn chuẩn cho lần mở bảng sau
+      const txt = t('ageChanged');
+      ui.toast(txt, 4000);
+      if (chat) chat.system(txt, 'system');
+      return;
+    }
+    if (r && r.error === 'age_blocked') {
+      // Hạ xuống "Dưới 12": máy chủ VẪN lưu rồi trả 403 — chặn như luồng tạo mới; máy chủ cũng đưa phiên ra.
+      noRejoin = true;
+      enterAgeBlocked();
+      const txt = t('ageBlocked');
+      ui.toast(txt, 8000);
+      if (chat) chat.system(txt, 'error');
+      return;
+    }
+    const txt = errText(r || { error: 'network' });
+    ui.toast(txt, 6000);
+    if (chat) chat.system(txt, 'error');
   }
   labelTitle();
   // ô nhập trên màn tiêu đề: phím không lọt vào game (input.js typing()), Enter = bấm "Vào thành phố"
@@ -364,6 +411,9 @@ function build(deps) {
     if (session.hasAccount) {
       const acc = session.account;
       // Tài khoản cũ (trước Đợt 0) chưa có nhóm tuổi: hỏi MỘT lần trước khi vào (refresh mang nhóm mới về trước).
+      // C-1 (Opus): thiếu trường hoặc null → qua startOnlineFromTitle, nơi làm mới token TRƯỚC rồi mới quyết bằng dữ
+      // liệu máy chủ vừa gửi ('ageBand' in acc): máy chủ cũ không gửi trường → vào thẳng; máy chủ mới gửi null → hỏi.
+      // (Kiểm 'in' ngay ở đây sẽ bỏ qua câu hỏi khi tài khoản trong kho còn từ client trước Đợt 0.)
       if (acc && acc.ageBand == null) { e.stopPropagation(); e.preventDefault(); startOnlineFromTitle(); return; }
       goOnline(); return;
     }
@@ -436,22 +486,34 @@ function build(deps) {
       try {
         const a = await session.ensureAccess();
         if (!a.ok) {
+          if (deletionNoticeFor(a)) return;   // C-6: tài khoản đã bị xoá → lời báo xoá, không mở ô mã khôi phục
           setErr(errText(a));
           if (a.error === 'no_account' || a.status === 401 || a.error === 'refresh_reused' || a.error === 'unauthorized') $('mpRecBox').classList.remove('hidden');
           return;
         }
         const acc = session.account;
-        if (!acc || acc.ageBand != null) { goOnline(); proceedStart(); return; }   // refresh đã mang nhóm về
+        // C-1: chỉ hỏi khi máy chủ ĐÃ GỬI trường ageBand (null); không có trường = client/máy chủ cũ → vào thẳng.
+        if (!acc || !('ageBand' in acc) || acc.ageBand != null) { goOnline(); proceedStart(); return; }
         const band = await askAgeBand();
         if (!band) return;
         const r = await session.setAgeBand(band);
         if (r.ok) { labelTitle(); goOnline(); proceedStart(); return; }
         if (r.error === 'age_change_denied') { goOnline(); proceedStart(); return; }  // máy chủ đã có nhóm → máy chủ quyết
         if (r.error === 'age_blocked') { enterAgeBlocked(); return; }
+        // C-1: máy chủ CŨ chưa có /v1/account/age (triển khai client trước máy chủ — §0.4) → 404/405. Không chặn
+        // người chơi cũ ở ngoài thành phố; máy chủ cũ không có giới hạn tuổi nên vào là an toàn như trước Đợt 0.
+        if (oldServerNoAgeRoute(r)) { goOnline(); proceedStart(); return; }
         setErr(errText(r));
       } catch (e) { console.warn('[net] khai tuổi lỗi:', e); }
       finally { ageAskBusy = false; }
     })();
+  }
+  // C-1: máy chủ chưa có route tuổi. 404 {error:'not_found'} là dạng Finding ghi nhận; 405 phòng khi route tồn tại
+  // nhưng khác phương thức. Không dựa vào thông báo lỗi của trang.
+  function oldServerNoAgeRoute(r) {
+    if (!r) return false;
+    return r.status === 404 || r.status === 405
+      || r.error === 'not_found' || r.error === 'method_not_allowed' || r.error === 'http_404' || r.error === 'http_405';
   }
 
   function showRecoveryCode(code, name, done) {
@@ -484,11 +546,26 @@ function build(deps) {
     return tf('mpErr_default', { CODE: code });
   }
 
+  // C-6: nếu máy này ĐÃ gửi yêu cầu xoá và lần làm mới token trả 401 thì tài khoản đã bị chủ dự án xoá (mã khôi
+  // phục cũng đã xoá) → hiện hộp "tài khoản đã được xoá" (#mpGone) thay cho lời "phiên hết hạn — nhập mã khôi phục".
+  // Xoá mốc sau khi báo (chỉ báo một lần). Trả true khi đã xử lý.
+  function deletionNoticeFor(r) {
+    let marker = null;
+    try { marker = readDeletionMarker(); } catch (e) { marker = null; }
+    if (!deletionGone(r, marker)) return false;
+    try { clearDeletionMarker(); } catch (e) { }
+    try { session.forget(); } catch (e) { }      // kho trên máy đã hết hiệu lực — màn đầu về ô tạo tài khoản mới
+    showAccountGone();
+    labelTitle();
+    return true;
+  }
+
   // tạo phiên sớm: làm mới access token song song với dựng thế giới (luồng chính nhường ở các bước của boot)
   function earlyRefresh() {
     if (!session.hasAccount) return;
     session.ensureAccess().then((r) => {
       if (!r.ok && (r.status === 401 || r.error === 'no_account' || r.error === 'refresh_reused' || r.error === 'unauthorized')) {
+        if (deletionNoticeFor(r)) return;          // C-6: tài khoản bị xoá lúc ngoại tuyến
         labelTitle(); setErr(errText(r));
         $('mpRecBox').classList.remove('hidden');   // lời báo bảo nhập mã khôi phục → mở sẵn ô nhập
       } else if (!r.ok && r.error === 'banned') setErr(errText(r));
@@ -603,13 +680,15 @@ function build(deps) {
     else if (code === 'banned' || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused' || code === 'origin_not_allowed') {
       conn = 'closed'; noRejoin = true;
       stopConnectWatch();
-      const txt = errText(r);
+      // C-6: tài khoản bị xoá trong lúc ngoại tuyến (hoặc ngay lúc xin vé) → lời báo xoá, KHÔNG mở ô mã khôi phục.
+      const gone = deletionNoticeFor(r);
+      const txt = gone ? t('delGone') : errText(r);
       ui.toast(txt, 8000); if (chat) chat.system(txt, 'error');
       // chưa onStart: màn tiêu đề che toast + chat chưa tồn tại → người chơi không thấy lý do, tưởng chơi một mình.
       if (!started) {
         setErr(txt);
         // mất phiên / vé bị dùng lại → mở sẵn ô nhập mã khôi phục (như earlyRefresh)
-        if (code === 'refresh_reused' || code === 'unauthorized' || code === 'no_account') $('mpRecBox').classList.remove('hidden');
+        if (!gone && (code === 'refresh_reused' || code === 'unauthorized' || code === 'no_account')) $('mpRecBox').classList.remove('hidden');
       }
     }
     else if (code === 'age_blocked' || code === 'playtime_over') {
@@ -813,6 +892,9 @@ function build(deps) {
       // nối lại và không hiện banner tải lại (bấm tải lại chỉ quay lại đúng bản client này).
       if (m.code === CLOSE.PROTO && serverOld) { conn = 'lost'; enterExplore(); clearRemotes(); tel.offline(true); renderPill(); return; }
       if (m.code === CLOSE.KICKED || m.code === CLOSE.BANNED || m.code === CLOSE.DUPLICATE || m.code === CLOSE.PROTO) noRejoin = true;
+      // C-2: cửa sổ hiếm khi SYS KICK(8) không tới trước (hoặc tới sau khi hộp bị gỡ): đóng 4009 sau OVER vẫn
+      // phải để hộp "hết giờ chơi" phủ màn hình, không im lặng trả người chơi về thế giới 3D một mình.
+      if (m.code === CLOSE.KICKED && playtimeKicked) showPlaytimeOver();
       if (m.code === CLOSE.PROTO) showReload();
       clearRemotes();
       tel.offline(true);
@@ -981,12 +1063,15 @@ function build(deps) {
     } else if (kind === PLAYTIME_KIND.OVER) {
       // Hết giờ: phiên sắp bị máy chủ KICK(8) + đóng 4009; không nối lại, và khoá "Chơi một mình" tới 0 giờ VN.
       noRejoin = true;
+      playtimeKicked = true;
       setPlaytimeOverUntil(Date.now() + resetMin * 60000);
       showPlaytimeOver();
       if (chat) chat.system(t('ptOver'), 'system');
     }
   }
-  // Hộp phủ "hết giờ chơi" — cùng dáng .mpCodeCard với hộp mã khôi phục.
+  // Hộp phủ "hết giờ chơi" — cùng dáng .mpCodeCard với hộp mã khôi phục. C-2: phủ KÍN màn hình (chặn joystick/
+  // bàn phím bên dưới) và "Đã hiểu" TẢI LẠI TRANG — màn tiêu đề mở lại với nút "Chơi một mình" đã bị khoá bởi
+  // hp3d.playtimeOver. Gỡ hộp tại chỗ sẽ để trẻ chơi tiếp trong thế giới 3D ("chơi một mình") sau khi hết giờ.
   function showPlaytimeOver() {
     if (document.getElementById('mpOver')) return;
     const ov = document.createElement('div');
@@ -995,7 +1080,7 @@ function build(deps) {
     ov.innerHTML = '<div class="mpCodeCard mpOverCard"><p class="mpCodeBody mpOverBody"></p><div class="mpCodeBtns"><button type="button" class="mpOk"></button></div></div>';
     ov.querySelector('.mpOverBody').textContent = t('ptOver');
     const ok = ov.querySelector('.mpOk'); ok.textContent = t('ptOk');
-    ok.addEventListener('click', () => { ov.remove(); labelTitle(); });
+    ok.addEventListener('click', () => { try { location.reload(); } catch (e) { } });
     document.body.appendChild(ov);
   }
 
@@ -1088,6 +1173,13 @@ function build(deps) {
     switch (code) {
       case SYS.KICK: {
         noRejoin = true;
+        // C-2: KICK vì HẾT GIỜ CHƠI không hiện banner chung "bị mời ra khỏi máy chủ … Chuyển sang chơi một mình"
+        // (câu đó trái với ptOver và mời trẻ chơi tiếp ngoại tuyến). Giữ/hiện hộp phủ #mpOver; nút "Đã hiểu" tải lại.
+        if ((Number(arg) | 0) === KICK_REASON.PLAYTIME) {
+          playtimeKicked = true;
+          showPlaytimeOver();
+          return;
+        }
         const k = 'mpKick_' + arg;
         const txt = tf('mpSys_kick', { WHY: t(k) !== k ? t(k) : '' });
         ui.banner(txt, 6000); if (chat) chat.system(txt, 'error');
@@ -1220,6 +1312,9 @@ function build(deps) {
       nameOf,
       // D0-15C: nút chân bảng 👥 — người chơi đang trong thành phố cũng yêu cầu xoá được (đóng bảng rồi mở hộp).
       onDeleteRequest: () => openDeleteBox(),
+      // D0-8 fix (C-8): "Đổi nhóm tuổi" cạnh nút xoá — chỉ hiện khi tài khoản đã khai nhóm lớn hơn 'u12'.
+      onChangeAge: () => { openAgeChangeBox(); },
+      ageBandOf: () => { const acc = session.account; return acc ? acc.ageBand : null; },
       onSend(text) {
         if (conn !== 'live') { chat.system(t('chatOffline'), 'error'); return false; }
         wpost({ t: 'chat', channel: CHANNEL.SAY, text });
@@ -1274,8 +1369,10 @@ function build(deps) {
         const ok = gone.querySelector('.mpOk'); if (ok) ok.textContent = t('delOk');
       }
       if (ageBoxEl) {
-        const h = ageBoxEl.querySelector('h3'); if (h) h.textContent = t('ageTitle');
-        const n = ageBoxEl.querySelector('.mpAgeNote'); if (n) n.textContent = t('ageNote');
+        const c = ageBoxCfg || {};
+        const h = ageBoxEl.querySelector('h3'); if (h) h.textContent = t(c.titleKey || 'ageTitle');
+        const n = ageBoxEl.querySelector('.mpAgeNote'); if (n) n.textContent = t(c.noteKey || 'ageNote');
+        const pr = ageBoxEl.querySelector('.mpAgePrivacy'); if (pr) pr.textContent = t('privacyLink');   // C-7
         const bs = ageBoxEl.querySelectorAll ? ageBoxEl.querySelectorAll('.mpAgeBtn') : [];
         for (const bb of bs) bb.textContent = t(AGE_OPT_KEY[bb.dataset.band] || 'ageOpt_18');
         const bk = ageBoxEl.querySelector('.mpAgeBack'); if (bk) bk.textContent = t('ageBack');

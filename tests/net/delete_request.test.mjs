@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createSession, deletionErrorKey, formatRequestedAt } from '../../js/net/session.js';
+import { createSession, deletionErrorKey, formatRequestedAt, deletionGone, readDeletionMarker, clearDeletionMarker, DEL_REQUESTED_KEY } from '../../js/net/session.js';
 import { t, tf, setLang } from '../../js/i18n.js';
 
 const ORIGIN = 'https://hp.test';
@@ -164,6 +164,69 @@ test('deletionErrorKey ánh xạ đúng lỗi → khoá chữ', () => {
   assert.equal(deletionErrorKey({ error: 'bad_request', status: 400 }), 'delErr');
   assert.equal(deletionErrorKey(null), 'delErr');
   assert.equal(deletionErrorKey(undefined), 'delErr');
+  // C-9: tài khoản bị cấm — refresh trả 403 banned, thử lại không bao giờ thành công → nói đúng lý do.
+  assert.equal(deletionErrorKey({ error: 'banned', status: 403 }), 'delErr_banned');
+  assert.equal(deletionErrorKey({ error: 'banned' }), 'delErr_banned');
+  assert.equal(deletionErrorKey({ status: 403 }), 'delErr_banned');
+  assert.equal(deletionErrorKey({ error: 'forbidden', status: 403 }), 'delErr_banned');
+});
+
+// ---- C-6: mốc "đã gửi yêu cầu xoá" trên máy ---------------------------------------------------------------------
+test('C-6: requestDeletion thành công ghi mốc hp3d.delRequested {accountId, at}', async () => {
+  mem.clear(); seed();
+  installFetch((path) => {
+    if (path === '/v1/auth/refresh') return refreshOk(1);
+    if (path === '/v1/account/delete-request') return { status: 200, body: { request: REQUEST, already: false } };
+    return { status: 404, body: { error: 'not_found' } };
+  });
+  const s = createSession({ http: ORIGIN, origin: ORIGIN });
+  const before = Date.now();
+  const r = await s.requestDeletion();
+  assert.equal(r.ok, true);
+  const raw = JSON.parse(mem.get(DEL_REQUESTED_KEY));
+  assert.deepEqual(Object.keys(raw).sort(), ['accountId', 'at'], 'mốc chỉ gồm accountId + at');
+  assert.equal(raw.accountId, 'acc-1');
+  assert.ok(raw.at >= before && raw.at <= Date.now());
+  const m = readDeletionMarker();
+  assert.deepEqual(m, raw);
+});
+
+test('C-6: deletionGone chỉ đúng với 401/unauthorized/no_account VÀ có mốc', () => {
+  const marker = { accountId: 'acc-1', at: Date.now() };
+  assert.equal(deletionGone({ status: 401, error: 'unauthorized' }, marker), true);
+  assert.equal(deletionGone({ error: 'unauthorized' }, marker), true);
+  assert.equal(deletionGone({ error: 'no_account' }, marker), true);
+  assert.equal(deletionGone({ status: 401 }, marker), true);
+  assert.equal(deletionGone({ status: 403, error: 'banned' }, marker), false, 'bị cấm không phải bị xoá');
+  assert.equal(deletionGone({ status: 500 }, marker), false);
+  assert.equal(deletionGone({ status: 401, error: 'unauthorized' }, null), false, 'không có mốc → luồng cũ');
+  assert.equal(deletionGone(null, marker), false);
+});
+
+test('C-6: mốc hỏng/thiếu at → readDeletionMarker trả null (rơi về luồng "phiên hết hạn" cũ)', () => {
+  mem.delete(DEL_REQUESTED_KEY);
+  assert.equal(readDeletionMarker(), null);
+  for (const bad of ['garbage', '{}', 'null', JSON.stringify({ accountId: 'x' }), JSON.stringify({ accountId: 'x', at: 'no' }), JSON.stringify({ accountId: 'x', at: 0 })]) {
+    mem.set(DEL_REQUESTED_KEY, bad);
+    assert.equal(readDeletionMarker(), null, `mốc ${bad} phải bị bỏ`);
+  }
+  mem.set(DEL_REQUESTED_KEY, JSON.stringify({ accountId: 'acc-1', at: 123 }));
+  assert.deepEqual(readDeletionMarker(), { accountId: 'acc-1', at: 123 });
+  clearDeletionMarker();
+  assert.equal(mem.has(DEL_REQUESTED_KEY), false);
+});
+
+test('C-6: khôi phục tài khoản (recover) thành công xoá mốc yêu cầu xoá cũ', async () => {
+  mem.clear(); seed();
+  mem.set(DEL_REQUESTED_KEY, JSON.stringify({ accountId: 'acc-1', at: Date.now() }));
+  installFetch((path) => {
+    if (path === '/v1/auth/recover') return refreshOk(1);
+    return { status: 404, body: { error: 'not_found' } };
+  });
+  const s = createSession({ http: ORIGIN, origin: ORIGIN });
+  const r = await s.recover('CODE-123');
+  assert.equal(r.ok, true);
+  assert.equal(mem.has(DEL_REQUESTED_KEY), false, 'máy này đã về tài khoản cũ → mốc không còn nghĩa');
 });
 
 test('formatRequestedAt: HH:MM DD/MM/YYYY theo giờ máy, hỏng/thiếu → chuỗi rỗng', () => {
@@ -177,7 +240,7 @@ test('formatRequestedAt: HH:MM DD/MM/YYYY theo giờ máy, hỏng/thiếu → ch
 
 // ---- chuỗi cho người chơi: ĐỦ ở cả vi và en, bản vi đúng nguyên văn + có dấu ----
 const DEL_KEYS = ['delBtn', 'delTitle', 'delBody', 'delNote', 'delConfirm', 'delCancel', 'delSending', 'delDone',
-  'delAlready', 'delOk', 'delErr', 'delErr_network', 'delErr_rate_limited', 'delErr_unauthorized', 'delGone', 'mpKick_9'];
+  'delAlready', 'delOk', 'delErr', 'delErr_network', 'delErr_rate_limited', 'delErr_unauthorized', 'delErr_banned', 'delGone', 'mpKick_9'];
 const VI = {
   delBtn: 'Yêu cầu xoá tài khoản',
   delTitle: 'Yêu cầu xoá tài khoản',
@@ -193,6 +256,7 @@ const VI = {
   delErr_network: 'Không gửi được yêu cầu. Hãy kiểm tra mạng rồi thử lại.',
   delErr_rate_limited: 'Bạn vừa gửi nhiều lần. Hãy thử lại sau ít phút.',
   delErr_unauthorized: 'Máy chủ không còn tài khoản này (có thể đã được xoá).',
+  delErr_banned: 'Tài khoản này đang bị cấm chơi nên hiện chưa gửi được yêu cầu xoá từ trong game.',
   delGone: 'Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Hải Phòng 3D!',
   mpKick_9: ' (tài khoản đã được xoá theo yêu cầu)',
 };
@@ -227,5 +291,6 @@ test('i18n: đủ khoá D0-15C ở CẢ vi và en; bản vi đúng nguyên văn,
   assert.match(t('delAlready'), /\{AT\}/);
   assert.equal(t('mpKick_9'), ' (account deleted on request)');
   assert.equal(t('delOk'), 'Got it');
+  assert.equal(t('delErr_banned'), 'This account is banned, so the deletion request cannot be sent from the game for now.');
   setLang('vi');
 });

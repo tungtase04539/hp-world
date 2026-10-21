@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
-import { t, tf, onLangChange } from '../../js/i18n.js';
+import { t, tf, setLang, onLangChange } from '../../js/i18n.js';
 
 globalThis.Worker = class {
   constructor() { this.onmessage = null; this.onerror = null; }
@@ -99,7 +99,9 @@ function makeDocument() {
 
 globalThis.document = makeDocument();
 globalThis.window = { addEventListener() { }, removeEventListener() { }, innerWidth: 1280, innerHeight: 720 };
-globalThis.location = { search: '', hostname: 'localhost' };
+// DECISIONS C-2: "Đã hiểu" của hộp hết giờ gọi location.reload() — đếm lại để test.
+let reloads = 0;
+globalThis.location = { search: '', hostname: 'localhost', reload() { reloads++; } };
 register('./loader.mjs', import.meta.url);
 const { createNet } = await import('../../js/net/net.js');
 
@@ -184,6 +186,22 @@ test('qa.showAgeBox: 5 nút nhỏ → lớn, không nút nào chọn sẵn, đ�
   for (const b of bs) assert.equal(b.classList.contains('selected'), false, 'không được chọn sẵn nhóm nào');
   assert.ok(ov.textContent.includes(t('ageTitle')));
   assert.ok(ov.textContent.includes(t('ageNote')));
+});
+
+test('C-7: hộp khai tuổi có liên kết Chính sách dữ liệu (privacy.html, tab mới, noopener) và đổi được ngôn ngữ', () => {
+  const { doc, net } = setup();
+  assert.equal(net.qa.showAgeBox(), true);
+  const a = doc.getElementById('mpAge').querySelector('.mpAgePrivacy');
+  assert.ok(a, 'hộp khai tuổi phải có liên kết .mpAgePrivacy (D0-12)');
+  assert.equal(a.href, 'privacy.html');
+  assert.equal(a.target, '_blank');
+  assert.equal(a.rel, 'noopener');
+  assert.equal(a.textContent, t('privacyLink'));
+  setLang('en');
+  assert.equal(a.textContent, 'Privacy & data (in Vietnamese)', 'đổi ngôn ngữ phải cập nhật liên kết');
+  assert.equal(doc.getElementById('mpAge').querySelector('.mpAgeNote').textContent, t('ageNote'), 'lời ghi chú cũng theo ngôn ngữ mới');
+  setLang('vi');
+  assert.equal(a.textContent, 'Chính sách dữ liệu');
 });
 
 test('tài khoản mới chọn "Dưới 12": KHÔNG gửi tạo tài khoản, hiện lời chặn + ghi hp3d.ageGate 24 giờ', async () => {
@@ -379,8 +397,12 @@ test('EVENT PLAYTIME OVER → hộp phủ ptOver + "Đã hiểu", lưu hp3d.play
   assert.equal(doc.getElementById('mpSolo').disabled, true, 'nút "Chơi một mình" phải bị khoá');
   assert.equal(doc.getElementById('mpSoloLock').classList.contains('hidden'), false);
   assert.equal(doc.getElementById('mpSoloLock').textContent, t('ptSoloLocked'));
+  // DECISIONS C-2 (đổi hành vi cũ "gỡ hộp"): "Đã hiểu" TẢI LẠI TRANG — màn tiêu đề trở lại với nút
+  // "Chơi một mình" đã bị khoá bởi hp3d.playtimeOver. Hộp phủ vẫn còn cho tới lúc trang nạp lại.
+  const beforeReload = reloads;
   ok.click();
-  assert.equal(doc.getElementById('mpOver'), null, 'bấm "Đã hiểu" phải đóng hộp');
+  assert.equal(reloads, beforeReload + 1, 'bấm "Đã hiểu" phải gọi location.reload()');
+  assert.ok(doc.getElementById('mpOver'), 'hộp phủ còn nguyên cho tới khi trang tải lại');
 });
 
 test('hp3d.playtimeOver đã qua mốc: mở trang lại thì nút "Chơi một mình" mở, khoá bị xoá', () => {

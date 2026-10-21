@@ -47,8 +47,42 @@ export function deletionErrorKey(r) {
   const status = r && r.status;
   if (code === 'network' || code === 'timeout') return 'delErr_network';
   if (code === 'rate_limited' || status === 429) return 'delErr_rate_limited';
+  // C-9: tài khoản bị CẤM vĩnh viễn không lấy được access token mới (refresh trả 403 banned) → thử lại không bao
+  // giờ thành công; nói đúng lý do thay vì "Hãy thử lại sau". Route xoá cũng chỉ trả 403 cho trường hợp bị cấm.
+  if (code === 'banned' || status === 403) return 'delErr_banned';
   if (status === 401 || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused') return 'delErr_unauthorized';
   return 'delErr';
+}
+
+// D0-15C fix (C-6): nhớ trên MÁY NÀY rằng người chơi ĐÃ GỬI yêu cầu xoá {accountId, at}. Nếu chủ dự án xoá tài
+// khoản lúc người chơi ngoại tuyến, lần làm mới token sau trả 401 — có mốc này thì hiện lời "tài khoản đã được xoá
+// theo yêu cầu" (#mpGone) thay vì "phiên hết hạn — nhập mã khôi phục" (mã cũ đã bị xoá, nhập cũng vô ích).
+export const DEL_REQUESTED_KEY = 'hp3d.delRequested';
+
+export function readDeletionMarker() {
+  try {
+    const o = JSON.parse(localStorage.getItem(DEL_REQUESTED_KEY) || 'null');
+    if (!o || typeof o !== 'object') return null;
+    const at = Number(o.at);
+    if (!Number.isFinite(at) || at <= 0) return null;
+    return { accountId: o.accountId == null ? null : String(o.accountId), at };
+  } catch (e) { return null; }
+}
+export function clearDeletionMarker() {
+  try { localStorage.removeItem(DEL_REQUESTED_KEY); } catch (e) { }
+}
+function writeDeletionMarker(accountId) {
+  try {
+    localStorage.setItem(DEL_REQUESTED_KEY, JSON.stringify({ accountId: accountId == null ? null : String(accountId), at: Date.now() }));
+  } catch (e) { }
+}
+// Hàm THUẦN: 401 lúc làm mới/ensureAccess + có mốc yêu cầu xoá → đây là tài khoản vừa bị xoá (không phải phiên
+// hết hạn thường). Mốc của tài khoản cũ bị xoá bằng cách tạo tài khoản mới / khôi phục (guest/recover xoá mốc).
+export function deletionGone(r, marker) {
+  if (!marker) return false;
+  const code = r && r.error;
+  const status = r && r.status;
+  return status === 401 || code === 'unauthorized' || code === 'no_account';
 }
 
 // D0-15C: 'HH:MM DD/MM/YYYY' theo giờ MÁY (chỉ để hiển thị lại mốc yêu cầu; máy chủ vẫn là nguồn chuẩn).
@@ -206,6 +240,7 @@ export function createSession(cfg) {
       if (!r.ok) return r;
       keepAccess(r.body);
       save(r.body.refreshToken, r.body.account);
+      clearDeletionMarker();   // C-6: máy này đã sang tài khoản KHÁC → mốc yêu cầu xoá cũ không còn nghĩa
       return { ok: true, recoveryCode: r.body.recoveryCode, account: r.body.account };
     },
     // Khai / HẠ nhóm tuổi (D0-8). Máy chủ là nơi quyết định: nó lưu rồi trả account mới; client chỉ gửi nhóm.
@@ -240,6 +275,8 @@ export function createSession(cfg) {
         r = await post('/v1/account/delete-request', { accessToken: a.token });
       }
       if (!r.ok) return r;
+      // C-6: yêu cầu ĐÃ gửi (kể cả 'already') → ghi mốc {accountId, at} để lần 401 sau đó hiện lời "đã bị xoá".
+      writeDeletionMarker(saved && saved.account ? saved.account.id : null);
       return { ok: true, already: !!(r.body && r.body.already), request: (r.body && r.body.request) || null };
     },
     async recover(code) {
@@ -247,6 +284,7 @@ export function createSession(cfg) {
       if (!r.ok) return r;
       keepAccess(r.body);
       save(r.body.refreshToken, r.body.account);
+      clearDeletionMarker();   // C-6: khôi phục được tài khoản → mốc "đã xin xoá" không còn đúng
       return { ok: true, account: r.body.account };
     },
     refresh, ensureAccess,

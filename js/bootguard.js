@@ -6,7 +6,7 @@
 //
 // Chất lượng đồ hoạ vẫn do js/device.js chọn theo TIER — module này KHÔNG đọc/đo WebGL, chỉ đọc lựa chọn
 // người chơi đã lưu (URL ?quality=… thắng localStorage hp3d.quality, đúng như device.js).
-import { RELOAD_LOOP, recordBoot } from './reloadloop.js';
+import { RELOAD_LOOP, recordBoot, NAV_INTENT_KEY, intentFresh } from './reloadloop.js';
 
 // Chữ dự phòng khi không nạp được js/i18n.js (trùng khoá reloadLoop* trong từ điển vi).
 const FALLBACK = {
@@ -27,6 +27,39 @@ function writeStarts(starts) {
 }
 function clearKey() {
   try { sessionStorage.removeItem(RELOAD_LOOP.KEY); } catch (e) { }
+}
+
+// D0-12 fix (C-3): đánh dấu "người chơi CHỦ ĐỘNG điều hướng trong cùng tab". Ghi ngay lúc bấm, TRƯỚC khi
+// trang cũ bị gỡ; lượt nạp kế đọc rồi xoá mốc này. Lỗi kho (chế độ riêng tư) → bỏ qua, hành vi cũ giữ nguyên.
+function markNavIntent() {
+  try { sessionStorage.setItem(NAV_INTENT_KEY, String(Date.now())); } catch (e) { }
+}
+function takeNavIntent() {
+  try {
+    const v = sessionStorage.getItem(NAV_INTENT_KEY);
+    sessionStorage.removeItem(NAV_INTENT_KEY);
+    return v;
+  } catch (e) { return null; }
+}
+// Bắt ở pha CAPTURE để chắc chắn thấy cú bấm dù handler của trang gọi stopPropagation.
+// - .qualityPick / #privacyLink: luôn là điều hướng có ý định (chính chủ trang này).
+// - a[href] cùng gốc: mở trang khác của game rồi quay lại cũng là điều hướng có ý định.
+// - target="_blank" của #privacyLink: không nạp lại tab này, nhưng đánh dấu vô hại (mốc bị xoá ở lượt nạp sau).
+function installNavIntentWatcher() {
+  if (typeof document === 'undefined' || !document.addEventListener) return;
+  document.addEventListener('click', (e) => {
+    try {
+      const node = e && e.target;
+      if (!node || typeof node.closest !== 'function') return;
+      if (node.closest('.qualityPick')) { markNavIntent(); return; }   // #privacyLink mở tab mới (target=_blank)
+      const a = node.closest('a[href]');
+      if (!a || a.target === '_blank') return;   // tab mới: tab này không nạp lại — đừng để mốc nằm chờ (Opus)
+      const href = a.getAttribute('href');
+      if (!href) return;
+      const u = new URL(href, location.href);
+      if (u.origin === new URL(location.href).origin) markNavIntent();
+    } catch (err) { }
+  }, true);
 }
 
 // Đúng thứ tự ưu tiên của js/device.js: ?quality=full|lite|auto trên URL thắng localStorage; giá trị lạ ở URL
@@ -127,7 +160,15 @@ function showLoopDialog() {
 
 // Mọi lượt đọc/ghi sessionStorage đều có try/catch riêng (chế độ riêng tư chặn kho, hoặc getter ném lỗi).
 if (typeof document !== 'undefined') {
-  const { starts, loop } = recordBoot(readStarts(), Date.now());
-  writeStarts(starts);
-  if (loop) showLoopDialog(); else loadGame();
+  installNavIntentWatcher();
+  // ĐIỀU HƯỚNG CÓ Ý ĐỊNH (C-3): đọc + XOÁ mốc TRƯỚC recordBoot. Còn hạn → đây không phải một lần khởi động
+  // đáng ngờ: giữ nguyên các mốc cũ trong sessionStorage và nạp game luôn. Mốc quá cũ/rác → tính như cũ.
+  const nav = takeNavIntent();
+  if (intentFresh(nav, Date.now())) {
+    loadGame();
+  } else {
+    const { starts, loop } = recordBoot(readStarts(), Date.now());
+    writeStarts(starts);
+    if (loop) showLoopDialog(); else loadGame();
+  }
 }

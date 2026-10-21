@@ -187,6 +187,11 @@ const dict = {
     ptSoloLocked: 'Hôm nay đã hết giờ chơi. Hẹn bạn ngày mai nhé!',
     ptOk: 'Đã hiểu',
     ageBack: 'Quay lại',
+    // C-8: hạ nhóm tuổi trong game (bảng 👥) — chỉ các nhóm nhỏ hơn nhóm hiện tại.
+    ageChangeBtn: 'Đổi nhóm tuổi',
+    ageChangeTitle: 'Đổi nhóm tuổi',
+    ageChangeNote: 'Bạn chỉ có thể chọn nhóm tuổi nhỏ hơn nhóm hiện tại. Muốn đổi lên nhóm lớn hơn thì không tự đổi được trong trò chơi.',
+    ageChanged: 'Đã đổi nhóm tuổi.',
     chatRej_9: 'Bạn đang dùng câu soạn sẵn. Chọn một câu trong bảng 💬 nhé.',
     chatRej_10: 'Để an toàn, đừng chia sẻ địa chỉ nhà, tên trường, số điện thoại hay tài khoản mạng xã hội trong game nhé.',
     // ---- Đợt 0 D0-9: bảng câu soạn sẵn (giao diện làm ở D0-9; chuỗi đặt sẵn ở đây) ----
@@ -220,6 +225,7 @@ const dict = {
     delErr_network: 'Không gửi được yêu cầu. Hãy kiểm tra mạng rồi thử lại.',
     delErr_rate_limited: 'Bạn vừa gửi nhiều lần. Hãy thử lại sau ít phút.',
     delErr_unauthorized: 'Máy chủ không còn tài khoản này (có thể đã được xoá).',
+    delErr_banned: 'Tài khoản này đang bị cấm chơi nên hiện chưa gửi được yêu cầu xoá từ trong game.',
     delGone: 'Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Hải Phòng 3D!',
     mpKick_9: ' (tài khoản đã được xoá theo yêu cầu)',
   },
@@ -402,6 +408,10 @@ const dict = {
     ptSoloLocked: 'Play time is over for today. See you tomorrow!',
     ptOk: 'OK',
     ageBack: 'Back',
+    ageChangeBtn: 'Change age group',
+    ageChangeTitle: 'Change age group',
+    ageChangeNote: 'You can only choose an age group younger than your current one. To move to an older group, you cannot change it yourself in the game.',
+    ageChanged: 'Age group changed.',
     chatRej_9: 'You are using preset phrases. Pick one from the 💬 panel.',
     chatRej_10: 'To stay safe, please do not share home addresses, school names, phone numbers or social media accounts in the game.',
     // ---- D0-9: preset phrases panel (UI ships in D0-9; strings live here) ----
@@ -415,7 +425,7 @@ const dict = {
     chatMode_5: 'Typing is temporarily turned off on the server; everyone is using preset phrases.',
     chatMode_6: 'Declare your age group on the main screen to use the full chat features.',
     // ---- D0-12: data policy + reload-loop dialog (js/bootguard.js) ----
-    privacyLink: 'Privacy & data',
+    privacyLink: 'Privacy & data (in Vietnamese)',
     reloadLoopTitle: 'Reloading again and again',
     reloadLoopBody: 'This page has been reloaded several times — your device may be low on memory. Close some tabs and other apps, then try again.',
     reloadLoopRetry: 'Try again',
@@ -435,6 +445,7 @@ const dict = {
     delErr_network: 'The request could not be sent. Check your connection and try again.',
     delErr_rate_limited: 'You have sent this several times. Please try again in a few minutes.',
     delErr_unauthorized: 'The server no longer has this account (it may already be deleted).',
+    delErr_banned: 'This account is banned, so the deletion request cannot be sent from the game for now.',
     delGone: 'Your account has been deleted as requested. Thank you for playing Hai Phong 3D!',
     mpKick_9: ' (account deleted on request)',
   },

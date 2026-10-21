@@ -21,9 +21,18 @@
 // - Nhận tin là câu soạn sẵn mà giao diện đang tiếng Anh → hiện bản `en` (giữ chữ gốc trong dataset để đổi ngôn ngữ
 //   tại chỗ). Báo cáo vẫn dùng msgRef của dòng — không đổi.
 import { QUICK_PHRASES, presetId, phraseText } from '../shared/quickchat.js';
+import { AGE_BANDS } from '../shared/safety.js';
 import { lang } from '../i18n.js';
 
 const MAX_LINES = 50;
+
+// D0-8 fix (C-8): các nhóm tuổi NHỎ HƠN nhóm hiện tại (giữ đúng thứ tự nhỏ → lớn), gồm cả 'u12'. Nhóm hiện tại
+// null/không rõ → không có lựa chọn nào (máy chủ cũng không cho "hạ" từ trạng thái chưa khai — phải khai trước).
+// Hàm THUẦN để test bằng node: đây là bộ lọc của hộp "Đổi nhóm tuổi".
+export function lowerAgeBands(current) {
+  const i = AGE_BANDS.indexOf(current);
+  return i > 0 ? AGE_BANDS.slice(0, i) : [];
+}
 
 // 7 nhóm câu soạn sẵn: [id đầu, id cuối] — đúng thứ tự bảng trong DOT0_SPEC §D0-9 (Chào hỏi … Cử chỉ).
 export const PHRASE_GROUPS = Object.freeze([
@@ -47,7 +56,7 @@ export function modeNoteKey(mode, reason) {
   return 'chatMode_' + r;
 }
 
-export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, nameOf, isTouch, listPlayers, onDeleteRequest }) {
+export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, nameOf, isTouch, listPlayers, onDeleteRequest, onChangeAge, ageBandOf }) {
   const hud = document.getElementById('hud') || document.body;
   const box = document.createElement('div');
   box.id = 'chatBox';
@@ -98,9 +107,27 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
   pp.className = 'hidden';
   pp.setAttribute('role', 'dialog');
   pp.innerHTML = '<button class="closeX" type="button">✕</button><h3></h3><div id="ppList"></div><h4></h4><div id="ppBlocked"></div>'
+    + '<button id="ppAge" type="button" class="ppAge hidden"></button>'
     + '<button id="ppDelete" type="button" class="ppDel hidden"></button>';
   document.body.appendChild(pp);
   pp.querySelector('.closeX').addEventListener('click', () => hidePlayers());
+  // D0-8 fix (C-8): "Đổi nhóm tuổi" — chỉ hiện khi net.js truyền hàm xử lý VÀ tài khoản đã khai nhóm lớn hơn 'u12'
+  // (ageBandOf đọc nhóm hiện tại mỗi lần mở bảng). Bấm → đóng bảng rồi mở hộp #mpAge (chỉ các nhóm nhỏ hơn).
+  const ppAge = pp.querySelector('#ppAge');
+  function refreshAgeBtn() {
+    if (!ppAge) return;
+    let show = false;
+    try { show = typeof onChangeAge === 'function' && typeof ageBandOf === 'function' && AGE_BANDS.indexOf(ageBandOf()) > 0; }
+    catch (e) { show = false; }
+    ppAge.classList.toggle('hidden', !show);
+  }
+  if (ppAge && typeof onChangeAge === 'function') {
+    ppAge.addEventListener('click', (e) => {
+      try { e.stopPropagation(); } catch (err) { }
+      hidePlayers();
+      try { onChangeAge(); } catch (err) { }
+    });
+  }
   // D0-15C: chân bảng 👥 — "Yêu cầu xoá tài khoản" (chỉ khi net.js truyền hàm xử lý). Đóng bảng rồi mới mở hộp xác nhận.
   const ppDel = pp.querySelector('#ppDelete');
   if (ppDel && typeof onDeleteRequest === 'function') {
@@ -211,6 +238,7 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
     peopleBtn.title = t('ppTitle'); peopleBtn.setAttribute('aria-label', t('ppTitle'));
     pp.querySelector('h3').textContent = t('ppTitle');
     pp.querySelector('h4').textContent = t('ppBlocked');
+    if (ppAge) ppAge.textContent = t('ageChangeBtn');
     if (ppDel) ppDel.textContent = t('delBtn');
     // D0-9: bảng câu — dựng một lần, đổi ngôn ngữ chỉ thay chữ
     phrasesTitle.textContent = t('chatPresetTitle');
@@ -345,6 +373,7 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
       listEl.appendChild(b);
     }
     pp.querySelector('h4').classList.toggle('hidden', !blocked.size);
+    refreshAgeBtn();
     for (const id of blocked) {
       const row = document.createElement('div'); row.className = 'ppRow ppBl';
       const nm = document.createElement('span'); nm.className = 'ppName'; nm.textContent = blockedNames.get(id) || ('#' + id);

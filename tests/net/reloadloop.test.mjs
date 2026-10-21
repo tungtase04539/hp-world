@@ -3,7 +3,8 @@
 // Thuần JS (không DOM, không sessionStorage) nên không cần loader/DOM giả.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RELOAD_LOOP, recordBoot } from '../../js/reloadloop.js';
+import { readFileSync } from 'node:fs';
+import { RELOAD_LOOP, recordBoot, NAV_INTENT_KEY, NAV_INTENT_MS, intentFresh } from '../../js/reloadloop.js';
 
 const NOW = 1_700_000_000_000;
 
@@ -88,4 +89,43 @@ test('bốn lần liên tiếp: lần 3 bật cờ, lần 4 vẫn bật', () => 
   }
   assert.deepEqual(flags, [false, false, true, true]);
   assert.deepEqual(starts, [NOW, NOW + 1000, NOW + 2000, NOW + 3000]);
+});
+
+// ---- C-3: điều hướng CÓ Ý ĐỊNH trong cùng tab không phải là một lần khởi động đáng ngờ --------------------------
+test('C-3: khoá + cửa sổ của dấu điều hướng', () => {
+  assert.equal(NAV_INTENT_KEY, 'hp3d.navIntent');
+  assert.equal(NAV_INTENT_MS, 15000);
+});
+
+test('C-3: intentFresh — mốc ≤ 15 giây là điều hướng có ý định, cũ hơn/tương lai/rác thì không', () => {
+  assert.equal(intentFresh(String(NOW), NOW), true, 'ghi rồi nạp lại ngay');
+  assert.equal(intentFresh(String(NOW - 1), NOW), true);
+  assert.equal(intentFresh(String(NOW - NAV_INTENT_MS), NOW), true, 'đúng biên 15 giây vẫn tính (≤)');
+  assert.equal(intentFresh(String(NOW - NAV_INTENT_MS - 1), NOW), false, 'quá 15 giây → tính là khởi động thật');
+  assert.equal(intentFresh(String(NOW + 1000), NOW), false, 'mốc tương lai (đồng hồ bị chỉnh) không tin');
+  assert.equal(intentFresh(NOW, NOW), true, 'chấp nhận cả số');
+  for (const bad of [null, undefined, '', '   ', 'garbage', 'NaN', '0', 0, -5, {}, []]) {
+    assert.equal(intentFresh(bad, NOW), false, `raw=${JSON.stringify(bad)} phải là false`);
+  }
+  assert.equal(intentFresh(String(NOW), NaN), false, 'nowMs không hợp lệ');
+});
+
+test('C-3: bootguard đọc + XOÁ dấu điều hướng TRƯỚC recordBoot và chỉ nạp game khi dấu còn hạn', () => {
+  const src = readFileSync(new URL('../../js/bootguard.js', import.meta.url), 'utf8');
+  assert.match(src, /import\s*\{[^}]*intentFresh[^}]*\}\s*from\s*'\.\/reloadloop\.js'/, 'phải dùng intentFresh của reloadloop');
+  assert.match(src, /addEventListener\('click'/, 'phải bắt cú bấm điều hướng');
+  assert.match(src, /\},\s*true\)/, 'listener phải ở pha capture');
+  assert.match(src, /\.qualityPick/, 'phải nhận .qualityPick');
+  assert.match(src, /#privacyLink/, 'phải nhận #privacyLink');
+  assert.match(src, /a\[href\]/, 'phải nhận liên kết cùng gốc');
+  const takeAt = src.indexOf('takeNavIntent()');
+  const recordAt = src.indexOf('recordBoot(readStarts()');
+  assert.ok(takeAt >= 0 && recordAt >= 0, 'phải có takeNavIntent + recordBoot');
+  assert.ok(takeAt < recordAt, 'phải đọc/xoá dấu TRƯỚC khi ghi nhận lần khởi động');
+  assert.match(src, /if\s*\(intentFresh\(nav, Date\.now\(\)\)\)/, 'dấu còn hạn → không recordBoot');
+  // Mô phỏng đúng quyết định: 2 mốc cũ + một lượt nạp do điều hướng → các mốc GIỮ NGUYÊN, không thành vòng lặp.
+  const starts = [NOW - 50_000, NOW - 100_000];
+  const nav = String(NOW - 1000);
+  const after = intentFresh(nav, NOW) ? starts : recordBoot(starts, NOW).starts;
+  assert.deepEqual(after, starts, 'lượt nạp do điều hướng không được thêm mốc');
 });

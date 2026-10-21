@@ -19,3 +19,19 @@ export function recordBoot(starts, nowMs, opts = RELOAD_LOOP) {
   const next = kept.concat(nowMs);   // mảng MỚI — không bao giờ sửa mảng người gọi
   return { starts: next, loop: next.length >= max };
 }
+
+// D0-12 fix (C-3): KHÔNG phải lần "khởi động" nào cũng là dấu hiệu thiếu bộ nhớ. Người chơi tự bấm một liên kết
+// cùng tab (đổi chất lượng, mở trang chính sách rồi quay lại) cũng làm cả trang nạp lại. bootguard.js ghi mốc
+// Date.now() vào sessionStorage NGAY LÚC BẤM (trước khi trang cũ bị gỡ); lượt nạp kế đọc mốc đó: còn ≤ 15 giây thì
+// đây là điều hướng CÓ Ý ĐỊNH — không tính vào bộ đếm vòng lặp. Mốc cũ/rác/thiếu → vẫn tính như trước.
+// Tách THUẦN để test bằng node (không DOM, không sessionStorage): raw là chuỗi/whatever đọc từ khoá.
+export const NAV_INTENT_KEY = 'hp3d.navIntent';
+export const NAV_INTENT_MS = 15000;
+
+export function intentFresh(raw, nowMs) {
+  if (raw == null || !Number.isFinite(nowMs)) return false;
+  const at = typeof raw === 'number' ? raw : Number(String(raw).trim());
+  if (!Number.isFinite(at) || at <= 0) return false;
+  const age = nowMs - at;              // mốc ở TƯƠNG LAI (đồng hồ bị chỉnh) không được coi là ý định
+  return age >= 0 && age <= NAV_INTENT_MS;
+}

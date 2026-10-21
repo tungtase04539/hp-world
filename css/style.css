@@ -339,12 +339,22 @@ kbd { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35)
 /* nút chạm ≥ 44 px trên điện thoại (Quay lại của hộp tuổi, Đã hiểu của hộp hết giờ) */
 .mpAgeCard .mpCodeBtns button, .mpOverCard .mpCodeBtns button { min-height: 44px; min-width: 120px; }
 .mpAgeCard .mpCodeBtns { margin-top: 14px; }
+/* C-7: liên kết Chính sách dữ liệu ngay dưới lời ghi chú của hộp khai tuổi — vùng chạm ≥ 44 px trên điện thoại. */
+.mpAgePrivacy { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 2px;
+  padding: 0 12px; color: #bfe3ff; font-size: 13px; text-decoration: underline; }
 .mpOverCard { max-height: calc(100vh - max(32px, env(safe-area-inset-top)) - max(32px, env(safe-area-inset-bottom)));
   overflow-y: auto; }
 
 /* ---------- Đợt 0 D0-15C: yêu cầu xoá tài khoản (js/net/net.js) ---------- */
 /* nút ở màn đầu, NGOÀI #mpPanel → hộp chặn tuổi / hết giờ không ẩn được (cha mẹ bấm trên máy của con) */
 #mpDelete { margin-top: 8px; min-height: 44px; padding: 6px 12px; }   /* vùng chạm ≥ 44 px trên điện thoại */
+/* C-7/C-10: liên kết chính sách dữ liệu ở màn tiêu đề — chạm được thật (≥ 44 px cao), không chỉ 16 px chữ. */
+#privacyLink { display: inline-block; min-height: 44px; padding: 12px 10px; line-height: 20px; box-sizing: border-box; }
+/* C-8: "Đổi nhóm tuổi" ở chân bảng 👥, cùng dáng với nút yêu cầu xoá tài khoản. */
+#playersPanel .ppAge { width: 100%; margin-top: 10px; min-height: 44px; padding: 8px 10px;
+  border: 1px solid rgba(255,255,255,.22); border-radius: 12px; background: rgba(255,255,255,.06);
+  color: #ffd9a0; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+#playersPanel .ppAge:hover { background: rgba(255,255,255,.14); }
 .mpDelCard, .mpGoneCard { max-height: calc(100vh - max(32px, env(safe-area-inset-top)) - max(32px, env(safe-area-inset-bottom)));
   overflow-y: auto; }
 .mpDelNote { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #9fbfd8; text-align: center; }
@@ -389,6 +399,9 @@ kbd { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35)
 .chatLine.admin { color: #ffe08a; font-weight: 600; }
 .chatLine.support { color: #ffe6f0; background: rgba(160,60,110,.55); border-radius: 8px; padding: 4px 8px; }
 #chatForm { display: flex; gap: 6px; }
+/* C-4: ở chế độ PRESET ô nhập + nút Gửi bị ẩn; trước đây chiều cao của 👥/💬 lấy từ #chatInput nên tụt còn 23 px.
+   Mọi nút trong thanh chat giữ vùng chạm ≥ 44 × 44 px dù ô nhập có hiện hay không. */
+#chatForm > button { min-height: 44px; min-width: 44px; }
 #chatInput { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.35);
   background: rgba(8,22,36,.88); color: #fff; font: inherit; font-size: 15px; outline: none; }
 #chatSendBtn { border: none; border-radius: 12px; padding: 0 14px; background: #ff4d3d; color: #fff; font-weight: 700; cursor: pointer; }
@@ -492,6 +505,9 @@ body.touch .chatLine.say .chatName { padding: 7px 2px; margin: -7px -2px; min-he
 #chatBox:not(.open) #chatModeNote { display: none; }
 /* bảng câu mở: bớt chỗ của nhật ký chat để cả hai vừa màn hình */
 #chatBox:has(#chatPhrases:not(.hidden)) #chatLog { max-height: 22vh; }
+/* C-5: trên máy tính (≥ 901 px) khung chat mở + bảng câu cao ~590 px đè lên #questPanel góc trên trái (y 12–190).
+   Trước đây chỉ media query điện thoại ẩn bảng nhiệm vụ; nay ẩn ở MỌI khổ màn hình khi bảng câu đang mở. */
+body:has(#chatBox.open #chatPhrases:not(.hidden)) #questPanel { visibility: hidden; }
 @media (max-width: 900px) {
   #chatPhrases { max-height: min(40vh, 260px); }
 }
