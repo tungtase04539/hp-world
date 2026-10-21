@@ -2,7 +2,7 @@
 // vạch kẻ cho TOÀN BỘ mạng đường (roadnet.js): nhựa, bê tông ngõ, 4 kiểu vỉa hè (theo SIDEWALK_BY_ROAD), bó vỉa, nắp
 // cống/song chắn rác, lớp "macro" (vết nứt, vá, dầu). Tất cả 1 draw call / ô / loại mesh.
 //
-// HỢP ĐỒNG ĐỈNH (roadnet.js): position, normal, uv, aSurf=(lớp, mã vạch kẻ MK|seed<<13, hw, d cách bó vỉa), aZeb=(u đầu, u cuối)
+// HỢP ĐỒNG ĐỈNH (roadnet.js): position, normal, uv, aSurf=(lớp, mã vạch kẻ MK|seed<<13|MỜ<<21, hw, d cách bó vỉa), aZeb=(u đầu, u cuối)
 // - Lớp 0 nhựa: màu lấy theo TOẠ ĐỘ THẾ GIỚI (dải ↔ đa giác nút giao liền mạch), vạch kẻ theo (u dọc, v ngang) của dải.
 // - Vỉa hè: (u, d) của dải hoặc thế giới (cờ WUV) → ô gạch chạy dọc bó vỉa; d < 0,24 m = viên bó vỉa.
 // - Vì sao Phong chứ không Lambert: freezeStatic (world.js) chỉ GỘP MeshLambertMaterial — gộp lượt 1 xoá uv + đổi material
@@ -269,7 +269,8 @@ const MAIN = /* glsl */`
     int Ly = vCode.x;
     int P = vCode.y;
     int MKb = P & 8191;
-    float seed = float(P >> 13);
+    float seed = float((P >> 13) & 255);
+    bool faded = ((P >> 21) & 1) != 0;   // Đợt 6 W6-B: tim đường MỜ theo ảnh thật (roadnet MK.FADED, bit 21 — trên seed 13..20)
     float hw = vSurf.x, dcurb = vSurf.y;
     vec2 wxz = vWP.xz;
     vec2 gW = vec2(length(vec2(dFdx(wxz.x), dFdy(wxz.x))), length(vec2(dFdx(wxz.y), dFdy(wxz.y))));
@@ -366,8 +367,12 @@ const MAIN = /* glsl */`
         float wear = smoothstep(0.08, 0.55, textureGrad(tRoad, vec3(wxz * 0.9, 0.0), dWx * 0.9, dWy * 0.9).a * 0.6 + mac.a * 0.6);
 #endif
         float pw = paintW * (0.55 + 0.45 * wear), py = paintY * (0.5 + 0.5 * wear);
+        // sơn MỜ (ảnh thật: tim vàng phai màu kem/đất, loang — pano_004/154/257/381; model đọc ảnh nói 'mờ' ở ~80 % tim nên tác
+        // động giữ NHẸ): tim vàng còn ~70 % + ngả kem, tim trắng ~75 %; zebra/vạch dừng/mép không đổi
+        vec3 yCol = vec3(0.78, 0.48, 0.035);
+        if (faded) { py *= 0.7; yCol = vec3(0.74, 0.56, 0.22); if ((MKb & 16) != 0 && zb == 0.0) pw *= 0.75; }
         col = mix(col, vec3(0.80, 0.80, 0.77), pw);
-        col = mix(col, vec3(0.78, 0.48, 0.035), py);
+        col = mix(col, yCol, py);
         rnSpec = mix(rnSpec, 0.6, max(pw, py));
       }
     } else if (Ly == 1) {

@@ -518,6 +518,34 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   cắt) · màu tường 0,99 · kiểu 0,93 · có biển 0,96 · trệt 0,99 · số cây 0,95 · loài cây 0,80 (cây non chống cọc/phượng hay sai) ·
   xe máy đỗ 0,96 · sạp/ô 1,0 · openGround 0,89. Nhiễu lượt-lượt: số nhà ±20 %, tim/mép có thể lật ⇒ dùng theo NHIỀU view/pano.
 
+### Vạch sơn đọc ảnh mọi pano (Đợt 6 W6-B, 21/10/2026; `tools/ai/ds_pano_marks.mjs` + đề `tools/ai/pano_marks_prompt.md` m3)
+- Đề NGẮN chỉ hỏi mặt đường của con đường camera đứng (tim / phân làn / mép trái-phải / zebra / dừng / dải phân cách / mặt lát
+  vỉa hè 2 bên), 2 view/pano nhìn DỌC trục way gần nhất (ROADS_DT ≤ 20 m, lệch ≤ 30°) = 1.098 view, suy luận BẬT, $3,79 (giờ cao
+  điểm). Ra `audit/pano_marks_v1/` (+ `_index.json/.csv` gộp theo pano). `node tools/gen_roadmarks.mjs` đọc `_index.json`.
+- **ẢNH: nửa DƯỚI khung viewer rộng ~110° (`cropLow`), KHÔNG dùng hộp cắt FOV game** — FOV dọc 60° cắt mất mặt đường 0–6 m sát
+  camera (pano_214 h000: tim vàng chỉ ở hàng 700–800/843 → trả 'none'). KHÔNG che xám mũi tên điều hướng: hộp ARROWS 300 px của
+  `pano_pair.py` phủ đúng tim đường sát camera; đề dặn bỏ qua mũi tên. Thử 40 pano có nhãn người: FOV game 0,68–0,78 → nửa dưới
+  0,78–0,85; suy luận tắt rẻ ×7 nhưng khớp từng view kém hơn (0,66 vs 0,71).
+- Kiểm 169 nhãn người (`mark_labels.json`): tim khớp **0,86** sau 2 luật gộp: (1) 'none' CHỈ khi MỌI view nói none (none khi view
+  kia thấy vạch đúng 4/18; none cả 2 view đúng 28/38); (2) 'none' + laneLines ⇒ tim trắng (model xếp vạch trắng đứt của đường 1
+  chiều vào laneLines — pano_349). 'yellow_solid' đúng D 0/3 ⇒ Y (riêng cấp p ⇒ D); 'double_yellow' đúng D 5/6. Lệch còn lại có
+  phần do NHÃN NGƯỜI sai (pano_257/381 ảnh có tim vàng đứt MỜ, nhãn ghi N).
+- **Vạch mép: model SÓT nhiều** (Opus xem 5 view phố s "không mép": 4 có vạch mép trắng sát bó vỉa) — chỉ dùng bằng chứng DƯƠNG
+  (bit 64, pano_178 Cầu Đất: đúng, cả 2 bên); không có bit "không mép". 'Mờ' (centreFaded) model nói ở ~80 % tim ⇒ hiệu ứng nhẹ.
+- Mặt lát vỉa hè đọc ảnh khớp `ROAD_PAVE_EVIDENCE` (chữ) 57 % (507 pano), lệch chính "chữ caro đỏ-xám → ảnh gạch xám" 135;
+  Opus xem 5 ca: 2 chữ đúng, 2 ảnh đúng, 1 lẫn ⇒ KHÔNG thay lớp vỉa hè bằng dữ liệu này.
+- Thống kê toàn thành phố (549 pano, `ROAD_MARK_DEFAULT`): p≥8 m vàng đôi 69 % · s≥8 vàng đứt 56 % (không 20 %, trắng 18 %) ·
+  t≥8 vàng đứt 72 % · r≥8 vàng đứt 50 % (n 12) · s/t < 8 m, r, h phần lớn không vạch ⇒ luật mặc định cũ GẦN ĐÚNG (G11 "đường t nên
+  không vạch" KHÔNG đúng với ảnh); lỗi G11 chủ yếu do ĐỘ PHỦ nhãn (169 → 549 pano, lan 150 → 250 m, bỏ phiếu khi nhiều pano
+  cùng đoạn chạy).
+- `tools/qa/mark_probe.mjs`: đọc mã vạch THỰC VẼ quanh 551 pano từ chính mesh `roads_*` (aSurf.y & 31) — chạy trên 2 bản, so tệp
+  ⇒ chỉ chụp/chấm lại view bị ảnh hưởng. dot3 → W6-B: 113 pano đổi mẫu vạch (899 view × 8 hướng) + 219 pano chỉ đổi "mờ".
+- BẪY: SỬA js/ trong lúc `shoot.mjs --chunk` đang chạy ⇒ mỗi phiên Chrome mới nạp bản js MỚI ⇒ lô ảnh trộn 2 bản (W6-B lần 1 phải
+  bỏ cả lô). Đóng băng js/ tới khi chụp xong (A/B perf đổi tệp js cũng vậy).
+- BẪY: ví DeepSeek hết tiền giữa chừng ⇒ HTTP 429 "concurrency limit … based on your remaining balance" (trần song song tụt 48 →
+  9–12) rồi số dư âm (`GET https://api.deepseek.com/user/balance` → `is_available:false`): mọi lệnh ds_* hỏng. Kiểm số dư TRƯỚC
+  lượt lớn.
+
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
 - v3 (sau 7 fix): trên nhóm so sánh được +0.4~0.5 điểm (+23%); pano khu Ga +0.6.
@@ -690,6 +718,21 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (Đợt 6 W6-B — vạch kẻ đường theo ảnh thật mọi pano; Opus điều phối, DeepSeek-V4.1-Flash đọc ảnh):**
+  `tools/ai/ds_pano_marks.mjs` + đề `tools/ai/pano_marks_prompt.md` m3 → `audit/pano_marks_v1/` (549 pano, 1.098 view, $3,79; tim
+  khớp 169 nhãn người 0,86). `tools/gen_roadmarks.mjs`: ROAD_MARK_LABELS = nhãn người + đọc ảnh mọi pano (tim; bit 64 CÓ mép, 256
+  tim mờ, phần tử 4 = nhãn người), `ROAD_MARK_DEFAULT` (tim phổ biến nhất theo cấp + lòng ≥ 8 m). `js/roadnet.js`: mặc định tim
+  theo ROAD_MARK_DEFAULT (mép giữ luật cấp — model sót mép), tầm lan nhãn 150 → 250 m, BỎ PHIẾU giữa các nhãn trên cùng đoạn chạy
+  (người ×2), mép theo bit 64 cả phố t/r, `MK.FADED` (bit 21, trên seed). `js/roadtex.js`: seed `(P >> 13) & 255`, tim mờ nhẹ (vàng
+  ×0,7 ngả kem, tim trắng ×0,75). `js/world.js` truyền MARK_DEFAULT. `tools/qa/mark_probe.mjs` (vạch thực vẽ quanh pano).
+  Kết luận dữ liệu: luật mặc định cũ GẦN ĐÚNG với ảnh (G11 "đường t không vạch" sai: t ≥ 8 m vàng đứt 72 %); lỗi là độ phủ nhãn.
+  **Kiểm:** chụp lại 1.465 view bị ảnh hưởng (2 GPU, 0 lỗi JS, `hp-world-work/wave6/w6b/game_after`, cặp `pairs_after`); DeepSeek
+  HẾT TIỀN giữa lượt chấm (1.091/1.465 view "trước" chấm lại, "sau" CHƯA chấm) ⇒ Opus xem 24 view phân tầng REAL|dot3|W6-B (vạch):
+  9 tốt hơn (bỏ tim vàng/trắng ở phố không vạch 047/050/069/128/164, thêm mép thật 191/201/216, vàng đôi → vàng đứt 540), 1 kém
+  (525 thêm tim trắng), 2 lẫn (515 mép đúng/tim sai màu, 067 mép), 12 không thấy khác trong khung. Perf (RTX 4060, tier 3, cùng
+  phiên A/B/A): tam giác + draw call góc ổn định không đổi (lưới đường giữ nguyên 10.968 đỉnh dải — chỉ đổi bit), khởi động 9,3/11,6 s
+  (mới) vs 11,2 s (cũ) = nhiễu. Cổng: node --check, waterbfs 5/5, check_assets ĐỦ (8b8e42c), check_herokit 407/407 (900eb8db, không
+  đổi buildings_real), diag full + lite "TẤT CẢ THỰC THỂ OK — 0 lỗi JS" (overlap 1 cũ (259,110)).
 - **2026-10-21 (Đợt 6 — đọc ảnh thật):** `tools/ai/ds_pano_read.mjs` + đề `tools/ai/pano_read_prompt.md` r3, dữ liệu `audit/pano_read_v1/` (lượt thử 20 view ngẫu nhiên; chạy đủ 4.385 view để giờ thấp điểm). Chất lượng từng trường: §8b "Đọc ảnh thật".
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
   9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).
