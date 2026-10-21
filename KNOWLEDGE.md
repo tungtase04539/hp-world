@@ -360,6 +360,8 @@ node tools/qa/clearance.mjs --port 8177 --out <x.json> [--src] [--eval f.js] [--
                                       # KHOẢNG TRỐNG: 551 camera pano (< 3 m / lấp khung trong 6 m), vật tĩnh trên NHỰA đã
                                       # vẽ, khối lấn vỉa hè; SwiftShader ~10 s, chạy TRƯỚC freezeStatic (--nohold: chạy tiếp
                                       # qua freeze để bắt lỗi gộp; --eval: hàm (scene, world) dò thêm) — xem §10 W2-A
+node tools/qa/pano_blockers.mjs --port 8177   # (Đợt 6) VẬT CHẮN < 8 m trước 4.408 view pano (tia ±20°, 25 m) + ghép
+                                      # pano_read_v1 / DS nền → audit/pano_read_v1/blockers.json (~30 s, CPU; --merge = chỉ ghép lại)
 ```
 - **KHOÁ GPU TOÀN MÁY** (`tools/qa/gpulock.mjs`): mọi tool trên (launch.mjs `openGame` giữ khoá tới `g.close()`,
   shoot.mjs giữ tới khi xong) xếp hàng — chỉ 1 Chrome GPU trên cả máy (8 Chrome GPU song song từng làm máy BSOD
@@ -690,6 +692,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (Đợt 6 — dò vật chắn camera pano):** `tools/qa/pano_blockers.mjs` + `tools/qa/pano_blockers_page.js` → `audit/pano_read_v1/blockers.json`. Giữ trang TRƯỚC `freezeStatic` (cùng móc clearance.mjs), bắn tia từ mắt 2,2 m tại pano_index × 8 hướng, quét ±20° (bước 2°, ngẩng −3/0/4/10°), vật gần nhất ≤ 25 m: `fab#<b>` + cờ RB01 (SYNTH/OSM/GOOGLE/MS/PANO/BIG/LOT/EDIT), cellKept, prop, tree (CHỈ thân), `lm:` (đa giác OSM đùn 30 m — GLB địa danh nạp SAU freeze), obj. Một lượt 4.408 view (RTX 4060, HPW_GPU=dgpu): 31 s tường (18,5 M tam giác thu 4,7 s, 370 k tia 19,1 s, CPU). **blocked** (gần nhất < 8 m và ≥ 25 % tia ngang chạm < 8 m) = 795/4.408 view: fab 324 (nhà ML MS/GOOGLE có PANO|EDIT nhiều nhất, SYNTH|PANO|LOT 86), prop 260 (props_market_over 174!), obj 153 (biển hiệu real_shop_signs 56, bridge_group 39, parcel_walls 14), cellKept 37, tree 21. Ghép ảnh thật (pano_read_v1, 20 view thử): 2 cờ, Opus xem cặp ảnh — ĐÚNG cả 2 (pano_383_h000 hộp nhà fab#117 MS|PANO|EDIT 3 m chỗ ảnh là vườn; pano_097_h135 cột + tường nhà chỗ ảnh là ngã ba). Gợi ý chữ từ phán quyết DS nền (vùng giữa "GAME camera sits against…/fills the frame" + REAL thông): 30 view — chưa kiểm từng cái. Ghép lại khi có đủ pano_read (không bắn tia lại): `--merge audit/pano_read_v1/blockers.json`. Thô: `hp-world-work/wave6/pano_blockers_raw_dgpu.json`. Worktree mới thiếu GLB → hard-link `assets/*.glb` + `assets_lite/*.glb` từ checkout chính trước khi chạy (không thì pageerror khi dựng thế giới).
 - **2026-10-21 (Đợt 6 — đọc ảnh thật):** `tools/ai/ds_pano_read.mjs` + đề `tools/ai/pano_read_prompt.md` r3, dữ liệu `audit/pano_read_v1/` (lượt thử 20 view ngẫu nhiên; chạy đủ 4.385 view để giờ thấp điểm). Chất lượng từng trường: §8b "Đọc ảnh thật".
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
   9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).
