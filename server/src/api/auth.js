@@ -1,12 +1,22 @@
-// api/auth.js — OWNER: S2. Guest accounts with invite codes, refresh-token rotation, recovery codes (SPEC §3.1).
-//   POST /v1/auth/guest   {nickname, deviceId, inviteCode, appearance?} → 200 {accessToken, accessExpiresIn,
+// api/auth.js — OWNER: S2. Guest accounts with invite codes, refresh-token rotation, recovery codes (SPEC §3.1),
+// plus the self-declared age band (Đợt 0 / DOT0_SPEC §2.6, D0-3).
+//   POST /v1/auth/guest   {nickname, deviceId, inviteCode, appearance?, ageBand} → 200 {accessToken, accessExpiresIn,
 //                         refreshToken, refreshExpiresAt, recoveryCode, account}
 //   POST /v1/auth/refresh {refreshToken}                    → 200 {accessToken, accessExpiresIn, refreshToken, refreshExpiresAt, account}
 //   POST /v1/auth/recover {code, deviceId}                  → 200 {accessToken, accessExpiresIn, refreshToken, refreshExpiresAt, account}
-//   account = {id, kind, nickname, discriminator, displayName}      displayName = "Nick#1234"
-// Errors: JSON {error: code}: 400 bad_request | device_invalid | nickname_invalid {reason} ; 403 invite_required |
-//   invite_invalid | banned ; 401 unauthorized | refresh_reused | recovery_invalid ; 409 refresh_race | nickname_taken ;
-//   429 rate_limited {retryAfterS}.
+//   POST /v1/account/age  {accessToken, ageBand}            → 200 {account} · 400 bad_age_band · 401 unauthorized ·
+//                         403 age_change_denied (raise after a declaration) · 403 age_blocked (u12: stored, then refused)
+//   POST /v1/account/delete-request {accessToken}           → 200 {request: {id, status, requestedAt}, already} ·
+//                         401 unauthorized · 429 rate_limited {retryAfterS}   (Đợt 0 D0-15S: only a request — the owner
+//                         erases from the admin page; every other body field is ignored, never stored or logged)
+//   account = {id, kind, nickname, discriminator, displayName, ageBand}      displayName = "Nick#1234"
+// Errors: JSON {error: code}: 400 bad_request | device_invalid | nickname_invalid {reason} | age_band_required |
+//   bad_age_band ; 403 invite_required | invite_invalid | banned | age_blocked | age_change_denied ; 401 unauthorized |
+//   refresh_reused | recovery_invalid ; 409 refresh_race | nickname_taken ; 429 rate_limited {retryAfterS}.
+// Age band: NEW guests must declare one (5 exact bands of js/shared/safety.js); 'u12' is refused before anything is
+// created. Only the BAND is stored (accounts.age_band + age_set_at) — never a birth date/year. A player may only keep
+// or LOWER the band; raising needs the owner's admin page. The band is read from the DB at every decision, never from
+// the JWT (see issueAccess: the token carries no age claim).
 //
 // Tokens
 // - Access: JWT EdDSA (Ed25519 key config.secrets.jwtPrivateKey, header kid = jwtKid), 15 min, iss 'hp-world',
@@ -25,13 +35,15 @@
 //   atomically inside the account-creation transaction. Helpers for the admin page (S3): generateInviteCode,
 //   normalizeCode, hashCode, createInviteBatch.
 // Google link = GĐ2: identities.provider 'google' is ready; linkIdentity() is the "link, never merge" extension point
-// (no route yet).
+// (no route yet). "Link, never merge" keeps the same accounts.id, so the age band, play time and sanction history
+// follow the account unchanged when a Google identity is attached (D0-3).
 //
 // Service 'auth': { issueAccess(account) → Promise<string>, verifyAccess(token) → Promise<claims | null>,
 //                   publicJwk() → JWK of the verification key, createInviteBatch(opts) }
 import crypto from 'node:crypto';
 import { SignJWT, jwtVerify, exportJWK } from 'jose';
-import { API_ERR } from '../../../js/shared/protocol.js';
+import { API_ERR, KICK_REASON } from '../../../js/shared/protocol.js';
+import { AGE_BANDS, isAgeBand, canPlay } from '../../../js/shared/safety.js';
 import { normalize as normalizeText, checkNickname } from '../../../js/shared/textfilter.js';
 import { httpError } from '../http/router.js';
 
@@ -88,6 +100,8 @@ export async function createInviteBatch(db, { count = 1, uses = 1, expiresAt = n
 
 // GĐ2 extension point ("link, never merge"): attach provider/subject to accountId. Returns {ok} or {ok: false,
 // conflictAccountId} when the identity already belongs to another account (the UI asks which progress to keep).
+// D0-3 note: because a link never merges accounts, accounts.id (and therefore age_band, play time and the sanction
+// history) stays exactly the same when a Google identity is attached — no age question is asked again.
 export async function linkIdentity(db, accountId, provider, subject, email = null) {
   const cur = await db.one('SELECT account_id FROM identities WHERE provider = $1 AND subject = $2', [provider, subject]);
   if (cur && cur.account_id !== accountId) return { ok: false, conflictAccountId: cur.account_id };
@@ -96,7 +110,10 @@ export async function linkIdentity(db, accountId, provider, subject, email = nul
 }
 
 function accountJson(r) {
-  return { id: r.id, kind: r.kind, nickname: r.nickname, discriminator: r.discriminator, displayName: r.display_name };
+  return {
+    id: r.id, kind: r.kind, nickname: r.nickname, discriminator: r.discriminator, displayName: r.display_name,
+    ageBand: r.age_band ?? null,   // NULL = legacy account that never declared a band (treated as a minor)
+  };
 }
 
 export function createAuth({ config, db }) {
@@ -169,6 +186,12 @@ export function register(app) {
     const invite = b.inviteCode == null ? '' : str(b.inviteCode, 64);
     if (nickRaw === null || invite === null) { m.inc(1, { r: 'guest_bad' }); throw httpError(400, API_ERR.BAD_REQUEST); }
     if (!deviceId || !DEVICE_RE.test(deviceId)) { m.inc(1, { r: 'guest_bad' }); throw httpError(400, AUTH_ERR.DEVICE_INVALID); }
+    // Age band FIRST (DOT0_SPEC §2.6): before the device limiter, the nickname/invite checks and the DB transaction,
+    // so a refused declaration creates nothing and never spends an invite code.
+    const ageBand = b.ageBand;
+    if (ageBand === undefined || ageBand === null) { m.inc(1, { r: 'guest_age_required' }); throw httpError(400, API_ERR.AGE_BAND_REQUIRED); }
+    if (typeof ageBand !== 'string' || !isAgeBand(ageBand)) { m.inc(1, { r: 'guest_age_bad' }); throw httpError(400, API_ERR.BAD_AGE_BAND); }
+    if (!canPlay(ageBand)) { m.inc(1, { r: 'guest_age_blocked' }); throw httpError(403, API_ERR.AGE_BLOCKED); }
     limit('guestDevice', deviceId);
     const nickname = normalizeText(nickRaw);
     const chat = app.has('chat') ? app.get('chat') : null;
@@ -191,8 +214,10 @@ export function register(app) {
             if (!inv) throw httpError(403, API_ERR.INVITE_INVALID);
             inviteId = inv.id;
           }
-          const acc = await q.one(`INSERT INTO accounts (kind, invite_id, recovery_hash, recovery_hash_v, last_seen) VALUES ('guest', $1, $2, 2, now())
-              RETURNING id, kind`, [inviteId, recoveryHash(recovery)]);
+          // Only the age BAND is stored; every other field of the body (birthYear, phone, …) is ignored, never logged.
+          const acc = await q.one(`INSERT INTO accounts (kind, invite_id, recovery_hash, recovery_hash_v, last_seen, age_band, age_set_at)
+              VALUES ('guest', $1, $2, 2, now(), $3, now())
+              RETURNING id, kind, age_band`, [inviteId, recoveryHash(recovery), ageBand]);
           await q.query(`INSERT INTO identities (provider, subject, account_id) VALUES ('device', $1, $2) ON CONFLICT DO NOTHING`, [deviceId, acc.id]);
           const taken = await q.query('SELECT discriminator FROM characters WHERE lower(nickname) = lower($1)', [nickname]);
           if (taken.rows.length >= 10000) throw httpError(409, AUTH_ERR.NICK_TAKEN);
@@ -203,7 +228,7 @@ export function register(app) {
           await q.query(`INSERT INTO characters (account_id, nickname, discriminator, display_name, appearance) VALUES ($1, $2, $3, $4, $5)`,
             [acc.id, nickname, d, dn, appearance]);
           const refresh = await newRefresh(q, acc.id, deviceId);
-          return { acc: { id: acc.id, kind: acc.kind, nickname, discriminator: d, display_name: dn, displayName: dn }, refresh };
+          return { acc: { id: acc.id, kind: acc.kind, nickname, discriminator: d, display_name: dn, displayName: dn, age_band: acc.age_band }, refresh };
         });
         m.inc(1, { r: 'guest_ok' });
         log.info('guest account created', { account: out.acc.id, name: out.acc.display_name });
@@ -223,7 +248,7 @@ export function register(app) {
     if (!tok) throw httpError(400, API_ERR.BAD_REQUEST);
     const h = hashToken(tok);
     limit('refreshToken', h.toString('hex'));
-    const row = await db.one(`SELECT rt.id, rt.account_id, rt.device_id, rt.expires_at, rt.revoked_at, a.status, a.kind,
+    const row = await db.one(`SELECT rt.id, rt.account_id, rt.device_id, rt.expires_at, rt.revoked_at, a.status, a.kind, a.age_band,
           c.nickname, c.discriminator, c.display_name,
           EXISTS (SELECT 1 FROM refresh_tokens x WHERE x.rotated_from = rt.id) AS rotated
         FROM refresh_tokens rt JOIN accounts a ON a.id = rt.account_id LEFT JOIN characters c ON c.account_id = a.id
@@ -250,7 +275,7 @@ export function register(app) {
     });
     await db.query('UPDATE accounts SET last_seen = now() WHERE id = $1', [row.account_id]);
     m.inc(1, { r: 'refresh_ok' });
-    return auth.session({ id: row.account_id, kind: row.kind, nickname: row.nickname, discriminator: row.discriminator, display_name: row.display_name, displayName: row.display_name }, refresh);
+    return auth.session({ id: row.account_id, kind: row.kind, nickname: row.nickname, discriminator: row.discriminator, display_name: row.display_name, displayName: row.display_name, age_band: row.age_band }, refresh);
   }, { rateLimit: ipLimit('refreshIp') });
 
   // ---- POST /v1/auth/recover --------------------------------------------------------------------------------------
@@ -267,7 +292,7 @@ export function register(app) {
       if (app.has('alerts')) app.get('alerts').send('recover_flood', 'Có rất nhiều lần thử mã khôi phục sai trong giờ qua (có thể bị dò mã). Máy chủ vẫn chạy bình thường.').catch(() => {});
     }
     const hv2 = recoveryHash(code), hv1 = hashCode(code);
-    const row = await db.one(`SELECT a.id, a.kind, a.status, a.recovery_hash_v, c.nickname, c.discriminator, c.display_name
+    const row = await db.one(`SELECT a.id, a.kind, a.status, a.recovery_hash_v, a.age_band, c.nickname, c.discriminator, c.display_name
         FROM accounts a LEFT JOIN characters c ON c.account_id = a.id
         WHERE a.recovery_hash = $1 OR (a.recovery_hash = $2 AND a.recovery_hash_v = 1)`, [hv2, hv1]);
     if (!row) { m.inc(1, { r: 'recover_bad' }); throw httpError(401, AUTH_ERR.RECOVERY_INVALID); }
@@ -284,6 +309,96 @@ export function register(app) {
     log.info('account recovered with recovery code', { account: row.id });
     return auth.session({ ...row, displayName: row.display_name }, refresh);
   }, { rateLimit: ipLimit('recoverIp') });
+
+  // ---- POST /v1/account/age — self-declared age band (Đợt 0, DOT0_SPEC §2.6) --------------------------------------
+  // A legacy account (age_band NULL) may declare a band once; afterwards it may only keep or LOWER it (raising needs
+  // the owner's admin page). Check and write are ONE statement, so two tabs racing can never raise the band: each
+  // statement compares its new band with the row version it locks. The change applies to a running session at the next
+  // join, except a lowering, which applies immediately; declaring 'u12' ends the session (existing wire codes only).
+  app.http.post('/v1/account/age', async (req) => {
+    const b = req.json && typeof req.json === 'object' ? req.json : {};
+    const ageBand = b.ageBand;
+    if (typeof ageBand !== 'string' || !isAgeBand(ageBand)) { m.inc(1, { r: 'age_bad' }); throw httpError(400, API_ERR.BAD_AGE_BAND); }
+    const claims = await auth.verifyAccess(b.accessToken);
+    if (!claims) { m.inc(1, { r: 'age_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    const accountId = claims.sub;
+    limit('ageAccount', accountId);
+    // `prev` is the row version read when the UPDATE starts (old band, for the session logic). array_position($3, …) is
+    // the index in AGE_BANDS (youngest → oldest), so "new <= old" means same band or a lowering; NULL (never declared)
+    // allows any band. The condition reads a.age_band — the row the UPDATE locks and re-checks under contention — so
+    // two racing lowerings can never raise the stored band.
+    const r = await db.one(`UPDATE accounts a SET age_band = $2, age_set_at = now()
+          FROM (SELECT id, age_band FROM accounts WHERE id = $1) prev
+         WHERE a.id = prev.id AND a.status = 'active'
+           AND (a.age_band IS NULL OR array_position($3::text[], $2) <= array_position($3::text[], a.age_band))
+        RETURNING a.id, a.kind, a.age_band, prev.age_band AS old_band`, [accountId, ageBand, AGE_BANDS]);
+    if (!r) {
+      // Nothing was written. Read the row once only to choose the right error. An erased account (tombstone,
+      // status = 'deleted', D0-15S) is gone for the player: 401 like a missing row — a banned account stays 403.
+      const cur = await db.one('SELECT status FROM accounts WHERE id = $1', [accountId]);
+      if (!cur || cur.status === 'deleted') { m.inc(1, { r: 'age_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+      if (cur.status !== 'active') { m.inc(1, { r: 'age_banned' }); throw httpError(403, AUTH_ERR.BANNED); }
+      m.inc(1, { r: 'age_denied' });
+      throw httpError(403, API_ERR.AGE_CHANGE_DENIED);
+    }
+    const acc = await db.one(`SELECT a.id, a.kind, a.age_band, c.nickname, c.discriminator, c.display_name
+        FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [accountId]);
+    // A running session keeps its cached band until the next join — except a real lowering, which applies now. The
+    // lookup happens AFTER the UPDATE (R-1) and kick() looks the session up again itself, so a session created by a
+    // HELLO that was in flight during the UPDATE is still ended. The kick is UNCONDITIONAL: it must also fire when
+    // this was the account's first declaration (old_band null), and when no session exists yet (kick → no-op; the
+    // gateway's own re-check then refuses the HELLO with the stored band).
+    const sessions = app.has('sessions') ? app.get('sessions') : null;
+    const live = sessions ? sessions.get(accountId) : null;
+    if (!canPlay(ageBand)) {
+      // 'u12' IS stored (the UPDATE above already ran), then the player is refused everywhere; end any live session.
+      if (sessions) sessions.kick(accountId, KICK_REASON.ADMIN);
+      m.inc(1, { r: 'age_blocked' });
+      throw httpError(403, API_ERR.AGE_BLOCKED);
+    }
+    if (live && r.old_band != null) {
+      live.ageBand = ageBand;                                   // read by the chat gate (D0-5)
+      app.bus.emit('account:age_band', { accountId, band: ageBand });
+    }
+    m.inc(1, { r: 'age_ok' });
+    log.info('age band updated', { account: accountId, band: ageBand });
+    return { account: accountJson(acc) };
+  }, { rateLimit: ipLimit('refreshIp') });
+
+  // ---- POST /v1/account/delete-request — ask the owner to erase this account (Đợt 0 D0-15S) ----------------------
+  // A request only: it never deletes anything and never blocks play. Deliberately NOT behind /v1/join, so a banned,
+  // under-12 or out-of-play-time account can still exercise its deletion right. Authentication, then the per-ACCOUNT
+  // limiter, then one INSERT arbitrated by deletion_requests_pending_idx (two tabs racing → one row; the loser reads the
+  // pending row back and answers already: true). Every body field except accessToken is ignored — never stored, never
+  // logged (no e-mail, no phone, no reason).
+  app.http.post('/v1/account/delete-request', async (req) => {
+    const b = req.json && typeof req.json === 'object' ? req.json : {};
+    const claims = await auth.verifyAccess(b.accessToken);
+    if (!claims) { m.inc(1, { r: 'delreq_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    const accountId = claims.sub;
+    const cur = await db.one('SELECT status FROM accounts WHERE id = $1', [accountId]);
+    if (!cur || cur.status === 'deleted') { m.inc(1, { r: 'delreq_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    limit('deleteRequestAccount', accountId);       // after auth, before any write; an `already` call spends one too
+    const ins = await db.one(`INSERT INTO deletion_requests (account_id) VALUES ($1) ON CONFLICT DO NOTHING
+        RETURNING id, status, requested_at`, [accountId]);
+    let row = ins;
+    let already = false;
+    if (!row) {
+      row = await db.one(`SELECT id, status, requested_at FROM deletion_requests WHERE account_id = $1 AND status = 'pending'`, [accountId]);
+      already = true;
+      if (!row) { m.inc(1, { r: 'delreq_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }   // erased meanwhile
+    }
+    if (!already && app.has('alerts')) {
+      // fire-and-forget: a missing/failing alert channel must never fail the request (async OR synchronous throw)
+      try {
+        const p = app.get('alerts').send('delete_request', 'Có yêu cầu xoá tài khoản mới. Mở trang quản trị → thẻ "Xoá tài khoản" để xử lý.');
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch { /* ignore */ }
+    }
+    m.inc(1, { r: already ? 'delreq_already' : 'delreq_ok' });
+    log.info('account deletion requested', { account: accountId, already });
+    return { request: { id: Number(row.id), status: row.status, requestedAt: new Date(row.requested_at).toISOString() }, already };
+  }, { rateLimit: ipLimit('refreshIp') });
 
   // housekeeping: expired rows (kept 7 days after expiry) and revoked rows past the reuse-detection retention
   app.bus.on('start', () => {

@@ -251,7 +251,7 @@ mua 2 lon nước
 có 10 người đang ở quảng trường
 xếp hàng số 5 nha
 tầng 3 có view đẹp
-nhà số 12 màu vàng đẹp
+ngôi nhà màu vàng đẹp ghê
 mình đứng cạnh cột đèn
 đợi ở ngã tư nhé
 rẽ trái ở ngã ba
@@ -703,3 +703,127 @@ e ăn cơm chưa
 thật c ak
 k ms đâu
 ừ c đợi tí
+# --- D0-1: địa chỉ / trường học / mạng xã hội — câu BÌNH THƯỜNG phải qua (21/10/2026).
+#     "nhà số 12 màu vàng đẹp" (dòng cũ) nay là dạng địa chỉ của D0-1 → đã chuyển sang chat_bad.txt.
+đi ra Lạch Tray chơi không
+đường Lạch Tray đông quá
+mình ở quận Lê Chân
+ngõ này tối quá
+ở ngõ chợ Sắt có quán ngon
+còn 5 phút nữa thôi
+có 3 người đang chờ
+giá 125.000 đồng một chiếc
+đội mình số 1 luôn
+quán số 7 bán bánh đa cua
+bus số 12 đi Đồ Sơn
+lên tầng 2 Nhà hát lớn
+nhà mình có 3 người
+nhà cách đây 2 km thôi
+ở đây 2 tiếng nữa mới xong
+nhà 2 tầng đẹp ghê
+nhà 3 người ở đủ vui
+mình ngồi bàn số 4 nha
+tuyến xe số 7 chạy chậm ghê
+sinh nhật mình 12/3
+hẹn 20/11 nhé
+lúc 19:00 mình vào game
+trường hợp này khó ghê
+thị trường đông vui
+môi trường sạch đẹp
+chiến trường trong game ác liệt
+ra trường rồi đi làm
+trường mình hôm nay nghỉ
+anh Trường chơi hay ghê
+đi Trường Sa không
+sân trường đông quá
+trường tiểu học gần đây
+học bài xong rồi
+mai nghỉ học đi chơi không
+mầm non gần nhà
+em học lớp 7
+mình đang học cấp 2
+lên cấp 3 rồi
+c1 rồi nha
+mình mới lên c2
+đội bóng trường mình thắng
+mình đang đứng ở cổng trường
+cô giáo dạy văn
+mình xem tiktok thấy Hải Phòng đẹp lắm
+mình không dùng zalo
+bạn ơi mình không có fb
+hôm nay mình lên facebook xem ảnh
+nghe nhạc trên youtube
+mình thích xem youtube
+lên cấp 3 đang vui lắm
+học cấp 2 mệt quá
+trường tiểu học gần nhà mình
+# --- Vòng sửa 1 (22/10/2026): F-C tên riêng trùng hạt, F-D số không phải số nhà, F-F 'phải', F-G nhà ở.
+#     Mỗi dòng dưới đây là một câu của báo cáo kiểm thử, viết lại nguyên văn.
+mình ở 12 tô phở
+nhà mình ở 12 tô phở
+tớ không biết phải làm sao
+mình đã ăn cơm rồi
+không sao đâu
+đội mình số 1
+bus số 12 đi Đồ Sơn
+quán số 7
+lên tầng 2 Nhà hát
+còn 5 phút
+3 người
+giá 125.000
+mình ngồi ghế số 4
+áo số 10 của đội
+xe số 7 đi chậm quá
+vé số 12 hết rồi
+bàn số 3 có khách
+tổ 4 họp lúc 7 giờ
+nhà mình ở tổ 4
+nhà 2 vợ chồng
+nhà 2 phòng ngủ
+nhà 3 lầu đẹp
+nhà 2 gian nhỏ
+nhà 5 tầng cao quá
+nhà mình có 2 con mèo
+mình phải qua nhà bạn
+phải vào lớp rồi
+mình phải là người thắng
+phải theo đội trưởng
+phai qua
+đi đường Lạch Tray rồi rẽ phải
+mình phải đi học rồi
+mình học lớp 7A
+cấp 2 trường mình đông lắm
+nhà mình ở Lạch Tray
+chiều nay ra Lạch Tray chơi
+đi Đồ Sơn tắm biển không
+cầu Tam Bạc đẹp ghê
+Cầu Rào đông quá
+đi Hoàng Sa không
+chạy bộ ở hồ Tam Bạc
+nhà 2 hàng xóm
+nha 2 vo chong
+nhà 2 gian nhỏ
+nhà 3 anh em
+# --- Vòng sửa 2 (22/10/2026): F-A2 — chữ Việt (có dấu / không dấu) không được coi là chữ Latin giả.
+xin chào bạn
+đường Lạch Tray đông quá
+Nguyễn Văn Đức
+café sữa đá ngon
+đi Đồ Sơn không
+phải
+mình phải qua nhà bạn
+trường mình hôm nay nghỉ
+quảng trường đông vui
+anh Trường đá bóng giỏi
+học bài xong rồi
+nghỉ học hôm nay
+môi trường sạch đẹp
+chiến trường xưa giờ yên bình
+trường hợp này hiếm
+ra trường năm sau
+ban oi di choi khong
+toi thich an banh da cua
+chuc moi nguoi buoi toi vui ve
+quang truong dong nguoi
+truong minh hom nay nghi
+cai nay hay qua

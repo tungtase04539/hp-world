@@ -6,15 +6,17 @@
 export const VN_OFFSET_MS = 7 * 3600 * 1000;
 export const vnDay = (t = Date.now()) => new Date(t + VN_OFFSET_MS).toISOString().slice(0, 10);
 
-// → {account: {id, kind, status, play_seconds}, character: {...} | null} | null
+// → {account: {id, kind, status, play_seconds, age_band, created_at}, character: {...} | null} | null
+// age_band (string | null) and created_at (Date for timestamptz, as returned by the driver) let later WPs apply the
+// age/play-time/chat-gate rules from the DB clock — never from the token or the client.
 export async function loadPlayer(db, accountId) {
   const r = await db.one(
-    `SELECT a.id, a.kind, a.status, a.play_seconds, c.id AS char_id, c.nickname, c.discriminator, c.display_name,
+    `SELECT a.id, a.kind, a.status, a.play_seconds, a.age_band, a.created_at, c.id AS char_id, c.nickname, c.discriminator, c.display_name,
             c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw
        FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [accountId]);
   if (!r) return null;
   return {
-    account: { id: r.id, kind: r.kind, status: r.status, play_seconds: Number(r.play_seconds) || 0 },
+    account: { id: r.id, kind: r.kind, status: r.status, play_seconds: Number(r.play_seconds) || 0, age_band: r.age_band, created_at: r.created_at },
     character: r.char_id ? {
       id: r.char_id, nickname: r.nickname, discriminator: r.discriminator, displayName: r.display_name,
       appearance: r.appearance ? new Uint8Array(r.appearance) : null,
@@ -23,7 +25,12 @@ export async function loadPlayer(db, accountId) {
   };
 }
 
-// rows: [{accountId, x?, z?, y?, yaw?, cell?, play}]  (rows without x only add play time)
+// rows: [{accountId, day?, x?, z?, y?, yaw?, cell?, play}]  (rows without x only add play time)
+//
+// R-2: every row carries the Vietnam day its seconds were EARNED in (`day`, from session.js). The row is written to
+// that day's playtime_daily row whatever the wall clock says at write time — a flush queued just before 00:00 VN and
+// landing just after can no longer bill yesterday's seconds to today. A row without `day` (older callers/tests)
+// falls back to the write-time Vietnam day.
 export async function flushRows(db, rows, now = Date.now()) {
   if (!rows.length) return 0;
   const pos = rows.filter((r) => r.x !== undefined);
@@ -38,14 +45,37 @@ export async function flushRows(db, rows, now = Date.now()) {
         [JSON.stringify(pos.map((r) => ({ id: r.accountId, x: r.x, z: r.z, y: r.y, yaw: r.yaw, cell: r.cell })))]);
     }
     if (play.length) {
-      const js = JSON.stringify(play.map((r) => ({ id: r.accountId, s: Math.floor(r.play) })));
+      // One playtime_daily row per (account, day): two days of one account are never summed. The day comes from the
+      // row (jsonb "d"); a row without one falls back to the write-time Vietnam day. Rows of the same (account, day)
+      // are summed HERE as well, so a caller mixing a dated row with an undated one can never make PostgreSQL update
+      // the same target row twice in one statement ("ON CONFLICT DO UPDATE command cannot affect row a second time").
+      const dailyMap = new Map();
+      const lifetime = new Map();
+      for (const r of play) {
+        const s = Math.floor(r.play);
+        const d = r.day || vnDay(now);
+        const key = `${r.accountId}\u0000${d}`;
+        const row = dailyMap.get(key);
+        if (row) row.s += s; else dailyMap.set(key, { id: r.accountId, s, d });
+        // accounts.play_seconds is a lifetime counter: the same account may have a row per day in one batch, so this
+        // JSON is aggregated per account (two source rows for one id would make PostgreSQL pick one arbitrarily).
+        const cur = lifetime.get(r.accountId);
+        if (cur) cur.s += s; else lifetime.set(r.accountId, { id: r.accountId, s });
+      }
+      const daily = JSON.stringify([...dailyMap.values()]);
+      const acc = JSON.stringify([...lifetime.values()]);
+      // Đợt 0 D0-15S: a row restored from `retry` after the owner erased the account must NOT bring play time back.
+      // The filter lives in the statement itself (JOIN accounts … status <> 'deleted'), so a write that was already in
+      // flight when the erase transaction ran is still a no-op afterwards.
       await q.query(
         `INSERT INTO playtime_daily (account_id, day, seconds)
-           SELECT v.id, $2::date, v.s FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer) WHERE v.s > 0
-         ON CONFLICT (account_id, day) DO UPDATE SET seconds = playtime_daily.seconds + EXCLUDED.seconds`, [js, vnDay(now)]);
+           SELECT v.id, COALESCE(v.d::date, $2::date), v.s FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer, d text)
+           JOIN accounts a ON a.id = v.id AND a.status <> 'deleted'
+          WHERE v.s > 0
+         ON CONFLICT (account_id, day) DO UPDATE SET seconds = playtime_daily.seconds + EXCLUDED.seconds`, [daily, vnDay(now)]);
       await q.query(
         `UPDATE accounts a SET play_seconds = a.play_seconds + v.s, last_seen = now()
-           FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer) WHERE a.id = v.id`, [js]);
+           FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer) WHERE a.id = v.id AND a.status <> 'deleted'`, [acc]);
     }
   });
   return rows.length;

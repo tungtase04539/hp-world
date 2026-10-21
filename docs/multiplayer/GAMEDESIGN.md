@@ -435,7 +435,7 @@ Tất cả xe chung **giới hạn tốc độ server 16 m/s** (công bằng và
 Phụ kiện: thùng hàng (+1 ô, 400k), áo mưa trùm xe (300k), đèn sáng (200k, đêm và sương mù: tầm nhìn bản đồ +), lốp bám (500k, trơn mưa −50%), sơn (100-300k), mũ bảo hiểm mẫu (50-250k; đội mũ bảo hiểm là **tự động bắt buộc** khi lên xe).
 
 ### 2.8 Giao dịch giữa người chơi và sạp chợ
-> **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** mua bán vật phẩm giữa người chơi **TẮT** (Điều 57 Nghị định 147 cấm, không thấy miễn trừ cho thử kín). Chỉ bán cho NPC hoặc tặng nhau (tặng vẫn theo trần và điều kiện ở (c)); (a), (d) và sạp chợ đêm là công tắc tắt, chỉ bật khi luật sư cho phép.
+> **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** mua bán vật phẩm giữa người chơi **TẮT** (Điều 57 Nghị định 147 cấm, không thấy miễn trừ cho thử kín). Chỉ bán cho NPC hoặc tặng nhau (tặng vẫn theo trần và điều kiện ở (c)); (a), (d) và sạp chợ đêm là công tắc tắt, chỉ bật khi luật sư cho phép. Công tắc là khoá máy chủ `TRADE_P2P` (`config.safety`, mặc định `false`); khi tắt, lệnh `ACTION.GIVE` (13) trả `ACTION_RESULT.DENIED` (4) — bật lên vẫn `UNSUPPORTED` vì chưa cài đặt.
 
 - **Không có lệnh chuyển tiền tự do.** Chỉ có: (a) mua món từ hàng rong người chơi (giá trong dải), (b) trả cước xe ôm người chơi, (c) cửa sổ trao đổi đồ giữa bạn bè (cả hai đã liên kết Google, kết bạn ≥ 24 giờ thật, trần 200.000₫ giá trị/ngày), (d) sạp chợ đêm.
 - **Sạp chợ đêm (player shops, có giới hạn):** ở vùng định sẵn: phố đi bộ ven hồ Tam Bạc (có trong pano **[ĐO]**), sân chợ Sắt, quảng trường Nhà hát lớn tối thứ Bảy, Chủ nhật. Thuê sạp theo giờ thật (40.000₫/giờ), bán: món nấu (hàng rong), hải sản câu được, đồ thủ công từ nhiệm vụ (hoa giấy, đèn lồng Trung thu tự làm). Giá trong dải 50-150% giá tham chiếu; không bán mỹ phẩm độc quyền nhiệm vụ.
@@ -810,6 +810,8 @@ Có, giới hạn như §2.8. Lý do: tạo điểm hẹn xã hội về đêm �
 
 ### 4.7 An toàn cho trẻ vị thành niên và rủi ro pháp lý
 > **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** nhãn **12+**, chặn dưới 12 tuổi ở màn khai tuổi; người dưới 18 tuổi **60 phút mỗi game mỗi ngày** (sửa cách đọc cũ "60 phút mỗi lượt"); mọi vòng chơi chính vừa trong 60 phút. Dưới 16 tuổi không gửi được toạ độ chính xác; không đặt nhà người chơi ở địa chỉ nhà dân thật.
+
+- **Chia sẻ vị trí (chưa có; luật cho Đợt 1):** hiện chưa có tính năng chia sẻ vị trí hay link `#at=`; khi thêm "link chia sẻ an toàn", MÁY CHỦ tạo link và nếu `canShareExactLocation(band)` là false thì link chỉ tới khu công cộng gần nhất trong danh sách điểm xuất hiện (`js/shared/spawns.js`), không bao giờ kèm toạ độ.
 
 - **Chế độ an toàn mặc định** cho mọi tài khoản khách và tài khoản khai < 16 tuổi: chỉ chat nhanh và biểu cảm; không tin riêng với người lạ; lời mời kết bạn chỉ chấp nhận qua nhóm/nhiệm vụ co-op; ẩn khu vực của bản thân; không giao dịch.
 - **Không có nhắn tin riêng giữa người lớn và trẻ em chưa là bạn**; tài khoản tự khai < 18 tuổi không nhận tin riêng từ tài khoản ≥ 18 tuổi trừ khi có mã kết bạn trao tay (kiểu "mã gia đình").

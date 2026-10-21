@@ -1,0 +1,99 @@
+// admin/erase.js — Đợt 0 D0-15S (DOT0_SPEC §3 D0-15): erase one account's personal data at the owner's click.
+//
+//   eraseAccount(app, accountId, { actor = 'owner' }) → {chatLog, playtimeDays, refreshTokens, identities, blocks,
+//                                                       character, reportsAsReporter, contextRedacted, filterReportsCleared}
+//
+// The order IS the correctness:
+//   1. kick a live OR limbo session (SYS KICK(ACCOUNT_DELETED=9) + CLOSE.KICKED 4009, no limbo, no resume). Its final
+//      persistence row (position + play time) is queued by the session manager.
+//   2. chat.eraseAccount(): RAM lines of the account leave ring/byRef/pending BEFORE anything is written, so a line said
+//      seconds before the erase can never reach chat_log afterwards.
+//   3. await the writes already in flight (sessions.flush() chains after the kick's write; chat.flush() lands a batch
+//      that had left `pending` before step 2) so the transaction below sees and removes them. A write error never
+//      blocks the erase.
+//   4. ONE db.tx: only personal data goes. NEVER `DELETE FROM accounts`: reports.target_id is ON DELETE CASCADE, so
+//      deleting the row would also delete the reports OTHER players filed about this account (their safety record).
+//      The account stays as a tombstone (status = 'deleted'), reports about it and sanctions are kept, reports it sent
+//      lose the reporter's identity, every CHAT LINE it wrote inside a report context is redacted to an anonymous
+//      placeholder (D0-15: the child's own words must not survive inside the reports it sent or appears in), and the
+//      filter's automatic reports about it are cleared. The deletion_requests row keeps only the tombstone id + stamps.
+//   5. the anonymising statements run ONCE MORE in a short second transaction (a report INSERT that was in flight
+//      during step 4 may have committed after it) and the account is kicked once more (a session that slipped into the
+//      window between step 1 and the tombstone must leave too). Both are idempotent.
+// Idempotent: the second run deletes/updates nothing, touches no FK and answers the same counts (all zero).
+import { KICK_REASON } from '../../../js/shared/protocol.js';
+
+// reports the account SENT about others are kept (their safety record for the OTHER player); the reporter's identity
+// and everything it wrote in the snapshot context go. `who`, `ref`, `at`, `action`, `mark` stay so the evidence order
+// of a report is unchanged.
+const REPORTER_SQL = `UPDATE reports SET reporter_id = NULL, reporter_name = NULL, reporter_ip = NULL WHERE reporter_id = $1`;
+const CONTEXT_SQL = `UPDATE reports r SET context = COALESCE((
+    SELECT jsonb_agg(
+      CASE WHEN e.value->>'accountId' = $1::text THEN
+        (e.value - 'name' - 'accountId' - 'raw' - 'reasons')
+          || jsonb_build_object('name', 'người chơi đã xoá', 'text', '[đã xoá]', 'erased', true)
+      ELSE e.value END
+      ORDER BY e.ordinality)
+    FROM jsonb_array_elements(r.context) WITH ORDINALITY AS e(value, ordinality)
+  ), '[]'::jsonb)
+  WHERE r.target_id IS DISTINCT FROM $2::uuid
+    AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.context) AS x(elem) WHERE x.elem->>'accountId' = $1::text)`;
+// the filter's own reports are built from the account's blocked lines (address, school, phone, self-harm): those
+// lines are the child's personal data, so the whole snapshot and the nickname go (D0-15 decision).
+const FILTER_SQL = `UPDATE reports SET context = '[]'::jsonb, target_name = NULL, purged_at = COALESCE(purged_at, now())
+  WHERE target_id = $1 AND source = 'filter'
+    AND (target_name IS NOT NULL OR context <> '[]'::jsonb OR purged_at IS NULL)`;
+
+// The idempotent anonymising half of the erase; used by the main transaction and again right after it (in-flight rows).
+async function anonymiseReports(q, accountId, out) {
+  const rep = await q.query(REPORTER_SQL, [accountId]);
+  const ctx = await q.query(CONTEXT_SQL, [accountId, accountId]);
+  const fil = await q.query(FILTER_SQL, [accountId]);
+  out.reportsAsReporter = (out.reportsAsReporter || 0) + (Number(rep.rowCount) || 0);
+  out.contextRedacted = (out.contextRedacted || 0) + (Number(ctx.rowCount) || 0);
+  out.filterReportsCleared = (out.filterReportsCleared || 0) + (Number(fil.rowCount) || 0);
+  return out;
+}
+
+export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
+  const sessions = app.has('sessions') ? app.get('sessions') : null;
+  const chat = app.has('chat') ? app.get('chat') : null;
+
+  // 1) the player leaves the city now — live or waiting-to-resume, same path
+  try { if (sessions) sessions.kick(accountId, KICK_REASON.ACCOUNT_DELETED); } catch { /* no live session */ }
+
+  // 2) RAM first (see header)
+  try { if (chat && typeof chat.eraseAccount === 'function') chat.eraseAccount(accountId); } catch { /* ignore */ }
+
+  // 3) writes already in flight land BEFORE the transaction deletes/zeroes them
+  try { if (sessions) await sessions.flush(); } catch { /* a failed write must not block the erase */ }
+  try { if (chat) await chat.flush(); } catch { /* idem */ }
+
+  // 4) one transaction, fixed statement order (social_blocks → chat_log → playtime_daily → refresh_tokens →
+  //    identities → characters → reports as reporter → filter reports → accounts tombstone → deletion_requests)
+  const out = await app.db.tx(async (q) => {
+    const o = {};
+    o.blocks = Number((await q.query('DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1', [accountId])).rowCount) || 0;
+    o.chatLog = Number((await q.query('DELETE FROM chat_log WHERE account_id = $1', [accountId])).rowCount) || 0;
+    o.playtimeDays = Number((await q.query('DELETE FROM playtime_daily WHERE account_id = $1', [accountId])).rowCount) || 0;
+    o.refreshTokens = Number((await q.query('DELETE FROM refresh_tokens WHERE account_id = $1', [accountId])).rowCount) || 0;
+    o.identities = Number((await q.query('DELETE FROM identities WHERE account_id = $1', [accountId])).rowCount) || 0;
+    o.character = Number((await q.query('DELETE FROM characters WHERE account_id = $1', [accountId])).rowCount) || 0;
+    // reports the account sent about others are kept; the reporter's identity (and its chat lines in every report
+    // snapshot that is not ABOUT the account itself) is removed here
+    await anonymiseReports(q, accountId, o);
+    // tombstone + every personal column back to NULL/default. birth_year is NEVER written with a value (§0.7).
+    await q.query(`UPDATE accounts SET status = 'deleted', deleted_at = COALESCE(deleted_at, now()), recovery_hash = NULL,
+        age_band = NULL, age_set_at = NULL, last_seen = NULL, play_seconds = 0, invite_id = NULL, birth_year = NULL,
+        verified_phone_at = NULL, locale = 'vi' WHERE id = $1`, [accountId]);
+    await q.query(`UPDATE deletion_requests SET status = 'done', done_at = now(), done_by = $2
+        WHERE account_id = $1 AND status = 'pending'`, [accountId, actor]);
+    return o;
+  });
+
+  // 5) an in-flight report may have committed between the statement above and COMMIT: run the anonymising statements
+  //    once more (all idempotent) and kick again (a session may have joined while the tombstone was being written).
+  try { await app.db.tx((q) => anonymiseReports(q, accountId, out)); } catch (e) { app.log?.warn?.('erase second pass failed', { err: e.message }); }
+  try { if (sessions) sessions.kick(accountId, KICK_REASON.ACCOUNT_DELETED); } catch { /* already gone */ }
+  return out;
+}

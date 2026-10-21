@@ -31,6 +31,7 @@
   <nav class="tabs" id="tabs" role="tablist">
     <button data-tab="overview" class="active" role="tab">Tổng quan</button>
     <button data-tab="reports" role="tab">Báo cáo <span class="badge" id="badgeReports"></span></button>
+    <button data-tab="deletions" role="tab">Xoá tài khoản <span class="badge" id="badgeDeletions"></span></button>
     <button data-tab="players" role="tab">Người chơi</button>
     <button data-tab="invites" role="tab">Mã mời</button>
     <button data-tab="notify" role="tab">Thông báo</button>
@@ -62,6 +63,16 @@
         <span class="muted small">Mỗi báo cáo kèm 20 dòng chat xung quanh do máy chủ tự lưu. Một quyết định đóng mọi báo cáo đang chờ về cùng người.</span>
       </div>
       <div id="reportList" class="list"></div>
+    </section>
+
+    <section id="tab-deletions" class="tab">
+      <div class="card">
+        <div class="card-head"><h2>Yêu cầu xoá tài khoản đang chờ</h2><button id="deletionsRefresh">Tải lại</button></div>
+        <p class="muted small">Người chơi gửi yêu cầu bằng nút trong game (màn hình đầu hoặc bảng Người chơi quanh đây). Bấm
+          “Xoá dữ liệu tài khoản” để xoá thật — <b>không hoàn tác được</b>. Yêu cầu chờ quá 48 giờ được tô đỏ.</p>
+        <div id="deletionPending"></div>
+      </div>
+      <div class="card"><div class="card-head"><h2>Đã xử lý</h2><span class="muted small">50 yêu cầu gần nhất</span></div><div id="deletionDone"></div></div>
     </section>
 
     <section id="tab-players" class="tab">
@@ -105,6 +116,7 @@
         <button type="submit">Báo cho người chơi</button>
         <p class="muted small">Chỉ gửi lời báo. Việc tắt / bật máy chủ làm bằng script "tat-may-chu" / "mo-may-chu".</p>
       </form>
+      <div class="card"><h2>Gõ chữ tự do</h2><div id="switchBox"></div></div>
       <div class="card"><h2>Cảnh báo về điện thoại (Telegram)</h2><div id="alertsBox"></div></div>
     </section>
 

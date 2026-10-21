@@ -2,9 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Hải Phòng 3D — Thành phố Hoa Phượng Đỏ</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌺</text></svg>">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="description" content="Khám phá trung tâm Hải Phòng dựng 1:1 từ bản đồ thật — Nhà hát lớn, Quán hoa, tượng Nữ tướng Lê Chân, Đền Nghè, chợ Sắt và hàng trăm con phố.">
 <meta name="theme-color" content="#c62828">
 <!-- Chia sẻ mạng xã hội (Facebook/Zalo/X): trước đây dán link ra chỉ hiện URL trơ -->
@@ -50,6 +51,10 @@
       <button class="qualityPick" data-q="lite" data-i18n="qLite">Nhẹ</button>
     </div>
     <div id="gpuName" class="gpu-name"></div>
+    <p id="privacyRow" style="margin:4px 0 0">
+      <a id="privacyLink" href="privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink"
+         style="color:#bfe3ff;font-size:13px;text-decoration:underline">Chính sách dữ liệu</a>
+    </p>
   </div>
 </div>
 
@@ -122,6 +127,7 @@
 </div>
 
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/jsm/" } }</script>
-<script type="module" src="js/main.js"></script>
+<!-- D0-12: cổng chặn vòng lặp tải lại (iOS) — tự import ./main.js khi máy không ở vòng lặp. Importmap phải đứng trước. -->
+<script type="module" src="js/bootguard.js"></script>
 </body>
 </html>

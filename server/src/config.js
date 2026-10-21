@@ -217,6 +217,24 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     logLevel: g.oneOf('LOG_LEVEL', nodeEnv === 'test' ? 'warn' : 'info', ['debug', 'info', 'warn', 'error', 'silent']),
     logFormat: g.oneOf('LOG_FORMAT', 'json', ['json', 'pretty']),
     dataDir: g.str('DATA_DIR', path.join(SERVER_ROOT, 'data')),
+    // Đợt 0 child-safety knobs (DOT0_SPEC §2.4). Later WPs add their keys to this same object.
+    // Dev/test accept a 1-second limit so a test can cross it quickly; production's stricter minimums are the real
+    // floor the owner must never go under by accident.
+    safety: {
+      playtimeEnforce: g.bool('PLAYTIME_ENFORCE', true),
+      minorDailyS: g.int('PLAYTIME_MINOR_DAILY_S', 3600, nodeEnv === 'production' ? 600 : 1, 86400),
+      reminderS: g.int('PLAYTIME_REMINDER_S', 1800, nodeEnv === 'production' ? 300 : 1, 86400),
+      warnBeforeS: g.int('PLAYTIME_WARN_BEFORE_S', 300, 0, 3600),
+      kickGraceMs: g.int('PLAYTIME_KICK_GRACE_MS', 3000, 0, 30000),
+      // D0-5 — the interim chat gate (§0.1, §2.2): who may type free text until the trust ladder of Đợt 1. The
+      // account-age key is read in HOURS (as named) and stored in SECONDS (what chatModeFor() expects).
+      chatFreeText: g.bool('CHAT_FREE_TEXT', true),                       // owner's emergency switch: off = preset only
+      chatFreeMinPlayS: g.int('CHAT_FREE_MIN_PLAY_S', 3600, 0, 864000),
+      chatFreeMinAccountAgeS: g.int('CHAT_FREE_MIN_ACCOUNT_AGE_H', 24, 0, 720) * 3600,
+      chatFreeCleanDays: g.int('CHAT_FREE_CLEAN_DAYS', 7, 0, 90),
+      // D0-7 — Điều 57 Nghị định 147 cấm mua bán vật phẩm giữa người chơi; chỉ bật lại khi luật sư cho phép.
+      tradeP2P: g.bool('TRADE_P2P', false),
+    },
   };
   return deepFreeze(cfg);
 }
