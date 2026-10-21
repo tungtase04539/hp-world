@@ -602,6 +602,11 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   khi URL có `?quality=`, vì URL thắng localStorage trong `js/device.js`); hẹn xoá khoá sau `STABLE_MS` tính từ lúc BẮT ĐẦU import
   (main.js có top-level await 17–35 s). `privacy.html` tự chứa (CSS nội tuyến, không dịch vụ ngoài), nêu đúng dữ liệu máy chủ lưu/không lưu,
   thời hạn §0.1 và nút "Yêu cầu xoá tài khoản" (nối ở D0-15); link ở màn tiêu đề qua `data-i18n="privacyLink"`. Test `tests/net/reloadloop.test.mjs` (11 test).
+- **D0-7 (công tắc mua bán + luật toạ độ, 21/10/2026):** `config.safety.tradeP2P` đọc khoá `TRADE_P2P` bằng `g.bool` (mặc định
+  `false`; Điều 57 Nghị định 147 — chỉ bật lại khi luật sư cho phép). `game/gateway.js` thêm `case ACTION.GIVE` (13) →
+  `ACTION_RESULT.DENIED` (4) khi tắt, `UNSUPPORTED` (1) khi bật (chưa cài đặt); mọi ACTION khác giữ nguyên câu trả lời cũ.
+  Chưa có chia sẻ vị trí/link `#at=`; luật Đợt 1 ghi ở `GAMEDESIGN.md` §4.7: MÁY CHỦ tạo link, `canShareExactLocation(band)` false
+  → chỉ link tới khu công cộng gần nhất trong `js/shared/spawns.js`, không bao giờ kèm toạ độ. Test `server/test/trade_switch.test.js` (4 test).
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.

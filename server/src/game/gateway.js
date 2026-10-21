@@ -481,6 +481,9 @@ export function register(app) {
       }
       case ACTION.DISMOUNT: V2.release(s); actionResult(s, m.reqId, ACTION_RESULT.OK); return;
       case ACTION.CALL_MOTO: case ACTION.EMOTE: actionResult(s, m.reqId, ACTION_RESULT.OK); return;
+      // D0-7 — player-to-player trade is off (Điều 57 Nghị định 147). DENIED (not UNSUPPORTED) tells an honest client
+      // the action exists but is switched off; with TRADE_P2P=true there is still no implementation → UNSUPPORTED.
+      case ACTION.GIVE: actionResult(s, m.reqId, config.safety.tradeP2P ? ACTION_RESULT.UNSUPPORTED : ACTION_RESULT.DENIED); return;
       case ACTION.BLOCK_PLAYER: case ACTION.UNBLOCK_PLAYER: {
         const target = S.world.accountOf(m.target & 0xffff);
         if (!target || target === s.accountId) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }

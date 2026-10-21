@@ -232,6 +232,8 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       chatFreeMinPlayS: g.int('CHAT_FREE_MIN_PLAY_S', 3600, 0, 864000),
       chatFreeMinAccountAgeS: g.int('CHAT_FREE_MIN_ACCOUNT_AGE_H', 24, 0, 720) * 3600,
       chatFreeCleanDays: g.int('CHAT_FREE_CLEAN_DAYS', 7, 0, 90),
+      // D0-7 — Điều 57 Nghị định 147 cấm mua bán vật phẩm giữa người chơi; chỉ bật lại khi luật sư cho phép.
+      tradeP2P: g.bool('TRADE_P2P', false),
     },
   };
   return deepFreeze(cfg);

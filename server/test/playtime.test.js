@@ -154,10 +154,11 @@ test('usedTodayS/blocked read the daily row; purge keeps 30 days', async () => {
 
 test('config: PLAYTIME_* defaults and NODE_ENV-dependent bounds', () => {
   const cfg = loadConfig({ env: {}, envFile: null, overrides: { NODE_ENV: 'test' } });
-  // D0-5 adds the CHAT_FREE_* keys to the same group; the playtime defaults below are unchanged.
+  // D0-5 adds the CHAT_FREE_* keys, D0-7 adds TRADE_P2P — the playtime defaults below are unchanged.
   assert.deepEqual(cfg.safety, {
     playtimeEnforce: true, minorDailyS: 3600, reminderS: 1800, warnBeforeS: 300, kickGraceMs: 3000,
     chatFreeText: true, chatFreeMinPlayS: 3600, chatFreeMinAccountAgeS: 86400, chatFreeCleanDays: 7,
+    tradeP2P: false,
   });
   // dev/test accept a 1-second limit so a test can cross it without waiting 10 minutes
   const dev = loadConfig({ env: {}, envFile: null, overrides: { NODE_ENV: 'test', PLAYTIME_MINOR_DAILY_S: '1', PLAYTIME_REMINDER_S: '1' } });
