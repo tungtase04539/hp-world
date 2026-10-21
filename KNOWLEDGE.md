@@ -657,10 +657,14 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   cây ở hố cây 4–60 m (nhóm near+mid, bỏ `shrub_potted`), xe máy ở dải đỗ 3–40 m, ô tô ở dải curb − 0,95 4–45 m; sàn chiều dài
   8/6/8 m (`--floor-t/-b/-c`; thử 12/12/15: sai số đếm 6,76 → 6,72, không đáng kể). Điểm do nhiều view thấy: xe máy/ô tô ⇒ TB đều
   các view (đã hiệu chuẩn life_count); **cây + đời sống phố (sửa 21/10 tối, phản biện) ⇒ MỖI CAMERA MỘT PHIẾU** (view của camera đó
-  có |θ| nhỏ nhất; 2 pano trùng toạ độ cùng hướng chia đều), **camera gần nhất quyết một mình** khi gần hơn 20 m (cây) / 15 m (đời
-  sống), xa hơn thì TB trọng số 1/max(d,6)². Bản cũ: cây TB đều mọi view 4–60 m (view xa đè camera tại chỗ), đời sống LẤY MAX mọi view
-  ≤ 40 m ⇒ sạp một camera thấy sát mình lan 40 m theo mọi nêm (63 % điểm 6/10 m trước view 0 sạp bị gán sạp; nay 0,3 % — chỉ nơi camera
-  khác gần hơn). Bất biến: `node tools/qa/evlife_check.mjs` (thoát 1 nếu view 0 sạp bị gán sạp/ô dù trước mặt; ρ cây cạnh camera = ρ
+  có |θ| nhỏ nhất; 2 pano trùng toạ độ cùng hướng chia đều). **Cây:** camera gần nhất quyết một mình khi < 20 m, xa hơn TB trọng số
+  1/max(d,6)² (bản cũ TB đều mọi view 4–60 m — view xa đè camera tại chỗ). **Đời sống phố (vòng sửa 2):** từng trường, camera gần nhất
+  < 15 m báo 0 ⇒ 0; còn lại LỚN NHẤT các camera "gần ngang" (d ≤ gần nhất + 15 m). Bản W6-D LẤY MAX mọi view ≤ 40 m ⇒ sạp một camera
+  thấy sát mình lan 40 m theo mọi nêm (63 % điểm 6/10 m trước view 0 sạp bị gán sạp; nay 0,3 % — chỉ nơi camera khác gần hơn). BẪY
+  (vòng sửa 1 đo bằng giám khảo): TRUNG BÌNH 1/d² cho số đếm/mức thứ bậc PHA LOÃNG đúng chỗ ảnh đông (ngưỡng trên trung bình ⇒ tụt
+  mức): streetlife −1,2 trên 4.385 view, view ảnh ≥ 3 sạp / dây chằng chịt −2,4. Đo nhanh không GPU (giữ mức ảnh đông trong khung
+  chính view đó — MAX / TB / luật hiện tại): sạp ≥ 3 73,9 / 57,2 / 69,1 %, dây chằng chịt 91,0 / 71,1 / 88,2 %; phân bố mức trên lưới
+  mẫu sát tỉ lệ view ảnh thật (dây chằng chịt 63 % / ảnh 59 %, không sạp 38 % / 42 %; MAX cũ 80 % / 19 %). Bất biến: `node tools/qa/evlife_check.mjs` (thoát 1 nếu view 0 sạp bị gán sạp/ô dù trước mặt; ρ cây cạnh camera = ρ
   view của chính camera). Số đếm sạp/ô dù/người là CẢ KHUNG (đề r3 không cho vị trí/độ sâu) — muốn tách nửa/tầm phải đọc lại ảnh.
   Cờ `treesRead` (bit 4 trường 16): view chưa đọc nhóm cây ⇒ ρ cây −1, không bỏ phiếu "không cây"/"không cau" (hiện 0/4.385 view).
 - **Cây:** điểm có view → nhịp = 1/(ρ·`EV_TREE_K` 1,4) kẹp 4,6–48 m × (0,7–1,3), ρ < 0,012/m ⇒ không cây; trượt +1,6/+3,2 m khi `ok()`
@@ -946,6 +950,27 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 khuya (Đợt 6 — ĐO vòng sửa 1+2 sau phản biện; Opus):** chụp lại ĐỦ 4.408 view mỗi vòng (mọi view đổi quyết định cây/đời
+  sống: node đo 4.408/4.408) trên ĐÚNG GPU bản nền (`shoot.mjs --pin audit/pano_gpu_pin_v1.json`), cùng giám khảo v3 + pano_pair
+  (thấp điểm, $7,1/vòng). Dữ liệu: `hp-world-work/wave6/fix1/` (game_r1/r2, pairs_r1/r2, ds_r1/r2, report_r1/r2, cap/*.py).
+  **GPU nhiễu đo:** bản nền chụp RTX 2.288 / 890M 2.120 (suy từ thứ tự danh sách + Σn `_chunks.jsonl`; phản biện tính nhầm 1.480/
+  2.928 vì danh sách `views_igpu2` chỉ chụp 800 đầu). Lượt 4db6 đổi GPU HAI CHIỀU: 890M→RTX 678 view Δ −0,39, RTX→890M 712 view
+  Δ +0,50 ⇒ gần triệt tiêu: 4db6 TB +0,12, chỉ view cùng GPU +0,14 (n 2.994). Lốm đốm RTX (G23) có thật, chỉ trên RTX 4060 — việc riêng.
+  **Kết quả (4.385 view sạch, cùng GPU bản nền):** nền 54,39 → vòng 1 54,31 (−0,08) → **vòng 2 54,41 (+0,02)**; trung vị 56; pano ≥ 60 %
+  25 → 26; thành phần vòng 2: thảm cây +0,78, vạch +0,44, bố cục +0,25, **đời sống phố −1,06** (4db6 −0,60, vòng 1 −1,19). Theo nội dung
+  ảnh (view cùng GPU cả 4db6, n 2.994; Δ streetlife 4db6 / v1 / v2): ảnh 0 sạp 0,00 / −0,33 / −0,32; ≥ 3 sạp −1,05 / −2,55 / −2,03;
+  dây chằng chịt −1,38 / −2,50 / −2,04; ≥ 10 người −0,72 / −2,96 / −1,59 ⇒ (a) bỏ lan sạp đúng (view 0 sạp: mức khớp +0,14) nhưng số đếm
+  CẢ KHUNG không định vị được ⇒ view ảnh đông thiếu đồ hơn bản MAX; (b) còn ~−0,3 ĐỀU mọi nhóm chưa quy được (nghi gộp dot3 biển từ
+  chung/xe — cần A/B riêng). 10 view hồi quy tệ nhất của 4db6: TB 50,1 (nền) → 29,8 (4db6) → 41,8 (vòng 2); pano_071_h000 12 → 30
+  (hết sạp bạt đen + sạp trái cây), 108_h315 38 → 55 (hết 3 cây giữa khung; còn 1 xe/ô bán hàng NGẪU NHIÊN thưa — pFood/pCart props.js
+  không xét view), 119_h180 28 → 43 (890M: hết lốm đốm), 335_h090 30 → 34 (lỗi còn lại là NHÀ: hiệu thuốc nơi ảnh là cổng sắt).
+  life_count (41 pano, RTX 4060, cùng phiên 4db6 ↔ vòng 1): cây MAE 2,06 → 1,95, r 0,530 → 0,539, khớp-0 0,662 → 0,672; xe máy MAE
+  2,77 → 2,68; ô tô 0,73 → 0,72. **Perf A/B/A/B cùng phiên dot3 ee10d8d ↔ đầu nhánh (4 lượt mỗi GPU, tuần tự, tier 3):** RTX 4060
+  call −0,93 %, tam giác −4,28 %, hpReady −0,18 s, startReady trung vị +0,62 s (TB −0,11; base 15,2–18,9 s — nhiễu); Radeon 890M
+  call −0,95 %, tam giác −4,29 %, hpReady −0,18 s, startReady −0,49 s ⇒ trong ngân sách (+5 % / +0,4 s); `nature` +56..68 ms (evTree),
+  `code` +10 ms (view_evidence.js 598 KB) ⇒ KHÔNG cần mảng có kiểu. BẪY: 2 Chrome cùng nạp từ MỘT `python -m http.server` ⇒ đôi khi
+  ERR_CONNECTION_REFUSED (1 chunk chụp 0 ảnh, diag TIMEOUT) — chạy lại `--resume`/chạy riêng. Cổng: diag full (RTX 4060, tier 3) +
+  lite (890M, tier 1) 0 lỗi JS, tour 27 ảnh 0 lỗi JS, build_pages (dot3) 118 tệp ĐẠT, tests/ai 59/59, evlife_check 0.
 - **2026-10-21 tối (Đợt 6 — vòng sửa 1 sau phản biện Opus + hội đồng DeepSeek; Opus):** gộp dot3 ee10d8d (25 commit, không xung
   đột). **(1) Đời sống phố hết lan theo nêm:** `evLife` bỏ LẤY MAX mọi view ≤ 40 m — mỗi camera một phiếu (view có |θ| nhỏ nhất,
   pano trùng toạ độ chia đều), camera gần nhất < 15 m quyết một mình, xa hơn TB 1/max(d,6)²; đo `tools/qa/evlife_check.mjs` (MỚI):
