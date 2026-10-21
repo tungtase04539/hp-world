@@ -251,7 +251,7 @@ test('gỡ chú thích bằng esbuild: js gỡ hết (giữ chuỗi giống chú
 });
 
 // ---------- vòng sửa 2 (phản biện 21/10/2026) ----------
-import { signLikeLiterals, signFindings, signHash, nextSignBaseline, parseSignBaseline, SIGN_BASELINE_PATH } from '../../tools/build_pages.mjs';
+import { signLikeLiterals, signCallLiterals, signFindings, signHash, nextSignBaseline, parseSignBaseline, SIGN_BASELINE_PATH } from '../../tools/build_pages.mjs';
 
 test('chữ giống biển hiệu trong MỌI tệp mã: tên cửa hàng thật MỚI → từ chối; từ chung / đã biết / được duyệt → qua', () => {
   const src = [
@@ -274,6 +274,22 @@ test('chữ giống biển hiệu trong MỌI tệp mã: tên cửa hàng thật
   assert.deepEqual(checkContent('js/new_district.js', src, ra).errors, []);
   // tệp không phải mã (.json, .css) không quét chữ biển
   assert.deepEqual(checkContent('manifest.json', '{"name": "HẢI PHÒNG QUÁN"}', rules).errors, []);
+});
+
+test('vòng sửa 1 (21/10): chữ THƯỜNG/ASCII đưa vào hàm vẽ biển cũng bị quét (Fan Shop, anhtran design, A B 3)', () => {
+  const src = [
+    "v6Board(g, 'Fan Shop', '#22252a', '#ffffff', 6, 8, 4.4, 30);",
+    "lnBoard(g, 'A B 3', '#ffffff', '#1c4a5a', W, D, H, 40);",
+    "x.w2Sign(\"anhtran design\", c); dlSign('#fff'); dlSign(`${n} 1`);",
+    "v2Sign('Ngõ 20 Cát Cụt', '#fff'); s1Sign('LỐP XE', '#000'); foo('Fan Shop2');",
+  ].join('\n');
+  assert.deepEqual(signCallLiterals(src), ['Fan Shop', 'A B 3', 'anhtran design', 'Ngõ 20 Cát Cụt', 'LỐP XE']);
+  const ra = compileRules({ ...MANIFEST, signTextAllowed: ['NGÕ 20 CÁT CỤT'] });
+  const sf = signFindings('js/new_district.js', src, ra);
+  assert.deepEqual(sf.fresh.sort(), ['A B 3', 'Fan Shop', 'anhtran design'], 'từ chung / dạng IN HOA được duyệt → qua');
+  const world = fs.readFileSync(path.join(ROOT, 'js/world.js'), 'utf8');
+  for (const t of ['Fan Shop', 'anhtran design', 'A B 3', 'MẸ 81', 'LỐP XE HÀNG HIỆU CỦA ĐỨC', 'Chiang Mai', 'Tea-Coffee', 'NASV'])
+    assert.ok(!world.includes(`'${t}'`), `tên thật '${t}' không được quay lại world.js`);
 });
 
 test('pages_sign_baseline.json: chỉ BĂM (không chép tên thật), chỉ THU NHỎ; world.js SẠCH, chỉ còn danh sách chặn brands.js', () => {

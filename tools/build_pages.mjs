@@ -189,13 +189,35 @@ export function signLikeLiterals(src, shipped = null) {
   }
   return out;
 }
+// Chữ đưa THẲNG vào hàm vẽ biển (tên hàm kết thúc Sign/Board/Band/Banner: dlSign, w2Sign, v6Board, lnBoard, s3Band…; đối số
+// chuỗi đầu tiên, có thể sau một biến như `g`) — quét MỌI kiểu chữ: 'Fan Shop', 'anhtran design', 'A B 3' lọt quy tắc in hoa ở
+// trên (vòng sửa 1, 21/10/2026). Bỏ mã màu '#…', template có ${}, < 2 chữ cái. Chấp nhận cả dạng IN HOA của chữ (biển vẽ in hoa).
+const SIGN_CALL_RE = /\b[A-Za-z0-9_$]*(?:Sign|Board|Band|Banner)\s*\(\s*(?:[A-Za-z_$][\w$.]*\s*,\s*)?(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g;
+export function signCallLiterals(src, shipped = null) {
+  const out = [];
+  for (const line of src.split('\n')) {
+    for (const m of line.matchAll(SIGN_CALL_RE)) {
+      if (shipped != null && !shipped.includes(m[2].replace(/\\(['"`\\])/g, '$1'))) continue;
+      const t = normSign(m[2]);
+      if (t.includes('${') || t.startsWith('#')) continue;
+      if ((t.match(/\p{L}/gu) || []).length < 2) continue;
+      out.push(t);
+    }
+  }
+  return out;
+}
 const signOk = (t, rules) => isAllowedSignText(t) || (rules.signTextAllowed || new Set()).has(t);
+const signCallOk = (t, rules) => signOk(t, rules) || signOk(t.toLocaleUpperCase('vi'), rules);
 // Chuỗi giống chữ biển chưa duyệt của MỘT tệp → { known: [chuỗi có trong baseline], fresh: [chuỗi mới] } (không trùng)
 export function signFindings(p, src, rules, shipped = null) {
   const base = (rules.signBaseline || new Map()).get(p) || new Set();
   const known = new Set(), fresh = new Set();
   for (const t of signLikeLiterals(src, shipped)) {
     if (signOk(t, rules)) continue;
+    (base.has(signHash(t)) ? known : fresh).add(t);
+  }
+  for (const t of signCallLiterals(src, shipped)) {
+    if (known.has(t) || signCallOk(t, rules)) continue;
     (base.has(signHash(t)) ? known : fresh).add(t);
   }
   return { known: [...known], fresh: [...fresh] };

@@ -729,8 +729,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     (từ chung nhiều chữ, khẩu hiệu cổ động, địa chỉ phố, tên cơ quan/trường/chợ/đền công cộng) vào manifest `signTextAllowed`.
     26 băm còn lại đều ở `js/brands.js` = DANH SÁCH CHẶN thương hiệu (regex/token để `cellsink.js` + bộ sinh biển PHÁT HIỆN và
     thay; không bao giờ vẽ lên biển) — hợp lệ, test `tests/pages` khoá: baseline chỉ còn brands.js, world.js không có băm nào.
-    Lưu ý cổng chỉ bắt chuỗi IN HOA có dấu/khoảng trắng: tên ASCII một từ (`'KOKO'`, `'D&G'`) và chữ hoa-thường lẫn
-    (`'Le Jardin'`) KHÔNG bị bắt — rà bằng tay khi thêm biển (đợt 21/10 đã rà cả hai loại).
+    Quy tắc in hoa trên KHÔNG bắt tên ASCII một từ / chữ hoa-thường lẫn → từ vòng sửa 1 (21/10) có thêm `signCallLiterals`: đối số
+    chuỗi ĐẦU TIÊN của mọi lời gọi hàm tên kết thúc `Sign|Board|Band|Banner` (có thể sau một biến, vd. `v6Board(g, 'Fan Shop'…)`)
+    bị quét ở MỌI kiểu chữ (≥ 2 chữ cái, bỏ mã màu `#…` và template `${}`); qua khi bản thân chuỗi HOẶC dạng IN HOA (`vi`) của nó là
+    từ chung / `signTextAllowed`. Mảng/bảng (`rowP([...])`, `w2Row name:`, `ROW`) vẫn chỉ qua quy tắc in hoa — rà tay chữ thường ở đó.
     Bản 21/10: 114 tệp, 114,7 MB (97 mã 7,2 MB + 14 GLB 107,5 MB), lớn nhất `assets/nhatho.glb` 19,1 MB.
   - `node tools/deploy_pages.mjs [--project haiphong3d] [--dry-run]`: `wrangler whoami` (chưa đăng nhập → in bước cho chủ dự án,
     thoát 2, KHÔNG tự login; không in đầu ra whoami) → build → ghi `<cha của dist>/wrangler.jsonc` (`wranglerConfig`: name = dự án,
@@ -777,6 +779,19 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-21 (biển world.js — vòng sửa 1 sau phản biện):** thêm chỗ sót: `w2Row name: 'anhtran design'` → NỘI THẤT (mã `anhtran`
+  giữ cho cellsink), `v6Board 'Fan Shop'` → THỜI TRANG, `rowP p541 'MẸ 81'` → MẸ & BÉ, `lnBoard 'A B 3'` → CỬA HÀNG, khẩu hiệu
+  hãng lốp (`s1Sign`) → LỐP XE, bảng 4 tên thành phố của quán Thái → QUÁN ĂN/LẨU/QUÁN NƯỚNG/HẢI SẢN, `'CÁ KHÔNG CAY'` → QUÁN ĂN,
+  `hbSign 'TÓC NAM — Combo…'` (khẩu hiệu chuỗi tóc) → SALON TÓC, `'Tea-Coffee'` → TRÀ, `txSign 'SỐ 106'` → CỬA HÀNG, graffiti
+  chép từ ảnh → HẢI PHÒNG. Bỏ SỐ NHÀ cạnh từ chung (chỉ đến một cửa hàng thật): VIỄN THÔNG — 119 Hạ Lý / 114 Tô Hiệu → VIỄN THÔNG,
+  chăm sóc xe — 15 Lô 10 Thế Lữ → SỬA XE, RAU CỦ QUẢ · 19 THĐ → RAU CỦ QUẢ (giữ tiền tố cho nhánh `startsWith('RAU')`), MẸ & BÉ ·
+  32 Cát Cụt → MẸ & BÉ, 'HÀNG CHUYỂN SANG 34 LÃN ÔNG' → CỬA HÀNG, TRỤ SỞ CƠ QUAN — 45 LKT → CƠ QUAN; manifest bỏ 5 cụm cũ, thêm
+  từ chung/địa danh công cộng mà cổng mới bắt (HOTEL, ATM, CYBER, SHOWROOM, LOUNGE, HCDC = TT kiểm soát bệnh tật TP, ngõ, UBND…).
+  Cổng `build_pages` + `signCallLiterals` (§9): quét đối số chữ của `…Sign/…Board/…Band/…Banner(` ở mọi kiểu chữ. Còn sót có
+  chủ đích: TÊN MÃ nhà (`g.name`/id như `v3_…`, `ln_…`) mang tên thật — không vẽ, nhưng có trong mã phát hành; đổi ở việc riêng
+  (so cellsink trước/sau), ghi VAN_HANH §17. Kiểm: `node --check`, quét cổng trên cây làm việc 0 chữ mới, `tests/pages` (+1).
+  Ảnh tour/diag chưa chạy (máy chủ multiplayer đang chạy → GPU chờ).
 
 - **2026-10-21 (biển vẽ tay world.js → TỪ CHUNG, quy tắc bản quyền chủ dự án):** gỡ MỌI tên cửa hàng/người/thương hiệu thật và
   SĐT trên biển `js/world.js` (~520 chuỗi: `SHOWROOMS`, `ROW`, `rowP([...])`, `w2Row name:`, `v3Shop sign:`, `xxSign('…')`…).

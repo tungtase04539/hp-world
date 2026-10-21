@@ -641,6 +641,10 @@ thấy khoá, ảnh nhúng, địa chỉ ảnh Google, hoặc chữ biển hiệ
 >   `haiphong3d.legendarytvst-d1d.workers.dev` lẫn trang `github.io` cũ. Tệp `world.js` đang được việc khác sửa nên chưa gỡ được ngay; gỡ xong
 >   lập trình viên chạy `node tools/build_pages.mjs --sign-baseline`. Trong lúc chờ: công cụ dựng in **CẢNH BÁO** số tên còn lại
 >   mỗi lần dựng và **từ chối** mọi tên mới. Anh quyết: chờ gỡ xong rồi mới đưa lên, hay đưa lên trước.
+> - **Còn sót (21/10, vòng sửa 1):** chữ trên biển đã sạch, nhưng **tên mã nội bộ** của vài nhà trong `js/world.js` vẫn mang
+>   tên cửa hàng/người thật (vd. mã khối kiểu `w1_…513`, `v3_…`, `ln_…`; không vẽ lên biển, nhưng vẫn đọc được trong mã phát
+>   hành). Chưa đổi vì `js/cellsink.js` xếp loại nhà theo các mã này — sẽ đổi trong một việc riêng (so kết quả cellsink
+>   trước/sau). Cổng dựng nay quét cả chữ thường/ASCII đưa vào hàm vẽ biển (`…Sign/…Board/…Band(`).
 > - Bản đưa lên **vẫn có dữ liệu dẫn xuất từ ảnh pano** (không có ảnh; chỉ số liệu: mặt tiền, số tầng, màu tường, cây, vỉa
 >   hè, vật thể đường phố, vị trí biển) — **chủ dự án chọn giữ (21/10)** vì đó là sự kiện, không phải ảnh. Công cụ dựng **gỡ
 >   mọi chú thích** khỏi mã phát hành (giữ chú thích giấy phép của thư viện three.js) và **từ chối** nếu tệp phát hành còn chữ
