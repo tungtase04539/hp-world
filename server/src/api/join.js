@@ -1,17 +1,20 @@
 // api/join.js — OWNER: S2. POST /v1/join {accessToken, proto, tier, worldVersion?}
 //   → 200 {wsUrl, ticket, ticketExpiresIn: 60, spawnHint: {x, z, yaw, id}, proto, serverTime}
 //   → 200 {queue: {position, etaS, retryAfterS}}   when the server is at capacity (or degrade L4): poll again later
-//   → 409 {error: 'proto_mismatch', serverProto} · 401 unauthorized · 403 banned · 403 age_blocked · 429 rate_limited
+//   → 409 {error: 'proto_mismatch', serverProto} · 401 unauthorized · 403 banned · 403 age_blocked ·
+//     403 playtime_over {retryAfterS, resetAt} · 429 rate_limited
 // Age (Đợt 0, DOT0_SPEC §2.6): the band is read from the DB row, never from the token or the client. 'u12' may not
 // enter the world; an undeclared band (NULL, legacy account) may play under the restricted defaults of later WPs.
 // Order: proto → token → banned → age_blocked → playtime_over (D0-4) → queue.
+// playtime_over (D0-4): under-18 (NULL included) who used up today's budget; retryAfterS = seconds to 00:00 VN and
+// resetAt = that instant as ISO (always 17:00:00.000Z — Vietnam is UTC+7 all year). Adults skip the lookup.
 // The ticket (HMAC, 60 s, single use — game/tickets.js) goes in the FIRST WebSocket message (HELLO), never in the URL.
 // A ticket reserves a capacity slot until it is used or expires. An account that already has a live or resumable
 // session always gets a ticket (the new connection replaces the old one: one session per account).
 //
 // Service 'tickets': the ticketer {issue, verify, consume, sweep} used by game/gateway.js.
 import { PROTO_VERSION, API_ERR } from '../../../js/shared/protocol.js';
-import { canPlay } from '../../../js/shared/safety.js';
+import { canPlay, isMinor, msUntilVnMidnight } from '../../../js/shared/safety.js';
 import { httpError } from '../http/router.js';
 import { createTicketer } from '../game/tickets.js';
 import { chooseSpawn } from '../game/spawn.js';
@@ -45,7 +48,19 @@ export function register(app) {
     // Đợt 0: u12 may not enter the world (undeclared/NULL is a legacy account and may still join). The band comes from
     // the DB row above, not from the request or the JWT.
     if (!canPlay(row.age_band)) { m.inc(1, { r: 'age' }); throw httpError(403, API_ERR.AGE_BLOCKED); }
-    // Đợt 0 D0-4 will add the daily play-time check here (403 playtime_over) before the queue.
+    // Đợt 0 D0-4: under-18 accounts that used up today's budget (Vietnam day) cannot join until 00:00 VN. The server
+    // clock and the RAM counter/DB row decide; adults skip the lookup.
+    if (isMinor(row.age_band)) {
+      const b = await app.get('playtime').blocked(accountId, row.age_band);
+      if (b.blocked) {
+        m.inc(1, { r: 'playtime' });
+        const now = Date.now();
+        throw httpError(403, API_ERR.PLAYTIME_OVER, {
+          retryAfterS: b.retryAfterS,
+          resetAt: new Date(now + msUntilVnMidnight(now)).toISOString(),   // exactly 17:00:00.000Z
+        });
+      }
+    }
 
     const sessions = app.get('sessions');
     const live = sessions.get(accountId);

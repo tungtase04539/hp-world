@@ -4,6 +4,10 @@
 //   Resume within 60 s (HELLO_FLAG.RESUME + the 16-byte token from WELCOME): same netId/state, SYSTEM RESUMED, keyframe
 //   immediately (no READY needed). Proto mismatch → SYSTEM RELOAD + close 4004. Bad / expired / replayed ticket →
 //   SYSTEM AUTH_FAILED(reason) + close 4001. Banned → SYSTEM BANNED + close 4003.
+//   Đợt 0: the age band and the daily play-time budget are read from the DB row (never the ticket/JWT): 'u12' (a
+//   ticket asked before the account lowered itself) → SYSTEM KICK(ADMIN) + close 4009; over the daily limit →
+//   SYSTEM KICK(PLAYTIME) + close 4009, no session created. The live session stores the band in s.ageBand, which
+//   game/playtime.js re-reads every second (a lowering applies at once).
 //   STATE → validation (game/validate.js) → accepted pose / CORRECT / kick. ACTION: MOUNT/DISMOUNT/CALL_MOTO/
 //   BLOCK_PLAYER/UNBLOCK_PLAYER/EMOTE (EVENT ACTION_RESULT [reqId, ACTION_RESULT]). CHAT → chat.handle() → SAY within
 //   40 m (shadow-mute → sender only; recipients' block lists respected). REPORT → chat.report(). PING → PONG.
@@ -19,6 +23,7 @@ import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
 import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
 import { chooseSpawn } from './spawn.js';
+import { canPlay } from '../../../js/shared/safety.js';
 
 // EVENT ACTION_RESULT args[1] — the constant lives in js/shared/protocol.js since the integration (re-exported here)
 export { ACTION_RESULT };
@@ -151,6 +156,24 @@ export function register(app) {
           mHello.inc(1, { r: 'rate' });
           return;
         }
+        // Đợt 0 D0-4: the grace timer normally ends an over-budget session, but a session that dropped into limbo
+        // during the grace must not resume (same reaction: SYSTEM KICK(PLAYTIME) + 4009, the session ends for good).
+        let pt;
+        try { pt = await app.get('playtime').blocked(s.accountId, s.ageBand ?? null); } catch (e) {
+          log.error('resume: play-time check failed', { err: e });
+          send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+          conn.close(CLOSE.GOING_AWAY, 'db');
+          return;
+        }
+        if (conn.closed) return;
+        if (pt.blocked) {
+          mHello.inc(1, { r: 'playtime' });
+          send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.PLAYTIME));
+          conn.data.kicked = true;
+          conn.close(CLOSE.KICKED, 'playtime');
+          S.kick(s, KICK_REASON.PLAYTIME);   // no limbo, resume token revoked, final row saved
+          return;
+        }
         if (s.conn && s.conn !== conn) {     // half-open old socket: replace it
           const old = s.conn;
           S.unsetActive(s);
@@ -197,6 +220,34 @@ export function register(app) {
       conn.close(CLOSE.BANNED, 'banned');
       return;
     }
+    // Đợt 0 age gate: the band comes from the DB row, never the ticket or the JWT. A ticket asked before the account
+    // lowered itself to 'u12' still lives 60 s → refuse it here exactly like auth.js does for a live session.
+    const band = p.account.age_band ?? null;
+    if (!canPlay(band)) {
+      mHello.inc(1, { r: 'age' });
+      send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
+      conn.data.kicked = true;
+      conn.close(CLOSE.KICKED, 'kicked');
+      return;
+    }
+    // Đợt 0 D0-4: the daily play-time budget. Awaiting blocked() also loads the account's counter before the session
+    // starts counting. Checked BEFORE the takeover/create branch: a ticket asked before the limit ("HELLO with a
+    // ticket asked before") gets SYSTEM KICK(PLAYTIME) + 4009 and no session is created.
+    let pt;
+    try { pt = await app.get('playtime').blocked(v.accountId, band); } catch (e) {
+      log.error('hello: play-time check failed', { err: e });
+      send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+      conn.close(CLOSE.GOING_AWAY, 'db');
+      return;
+    }
+    if (conn.closed) return;
+    if (pt.blocked) {
+      mHello.inc(1, { r: 'playtime' });
+      send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.PLAYTIME));
+      conn.data.kicked = true;
+      conn.close(CLOSE.KICKED, 'playtime');
+      return;
+    }
     let s = S.get(v.accountId);
     if (s) {
       // one session per account: the newest connection wins, the avatar (netId, position) is kept
@@ -210,6 +261,7 @@ export function register(app) {
       }
       R.revoke(s);
       s.tier = tier; s.worldVersion = wv;
+      s.ageBand = band;                       // a new join reads the band again ("effective at the next join")
       mHello.inc(1, { r: 'takeover' });
       attach(conn, s, { resumed: false });
       return;
@@ -221,6 +273,7 @@ export function register(app) {
       return;
     }
     s = S.create(v.accountId);
+    s.ageBand = band;                         // read by game/playtime.js every tick; null = legacy/undeclared
     const c = p.character;
     s.characterId = c.id; s.nickname = c.nickname; s.displayName = c.displayName; s.kind = p.account.kind;
     s.playSeconds = p.account.play_seconds; s.tier = tier; s.worldVersion = wv;

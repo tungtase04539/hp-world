@@ -25,6 +25,7 @@ import * as validate from './game/validate.js';
 import * as aoi from './game/aoi.js';
 import * as encoder from './game/encoder.js';
 import * as session from './game/session.js';
+import * as playtime from './game/playtime.js';
 import * as resume from './game/resume.js';
 import * as queue from './game/queue.js';
 import * as sim from './game/sim.js';
@@ -45,6 +46,7 @@ export const FEATURES = Object.freeze([
   ['game/aoi', aoi],
   ['game/encoder', encoder],
   ['game/session', session],
+  ['game/playtime', playtime],
   ['game/resume', resume],
   ['game/queue', queue],
   ['game/sim', sim],

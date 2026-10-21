@@ -217,6 +217,16 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     logLevel: g.oneOf('LOG_LEVEL', nodeEnv === 'test' ? 'warn' : 'info', ['debug', 'info', 'warn', 'error', 'silent']),
     logFormat: g.oneOf('LOG_FORMAT', 'json', ['json', 'pretty']),
     dataDir: g.str('DATA_DIR', path.join(SERVER_ROOT, 'data')),
+    // Đợt 0 child-safety knobs (DOT0_SPEC §2.4). Later WPs add their keys to this same object.
+    // Dev/test accept a 1-second limit so a test can cross it quickly; production's stricter minimums are the real
+    // floor the owner must never go under by accident.
+    safety: {
+      playtimeEnforce: g.bool('PLAYTIME_ENFORCE', true),
+      minorDailyS: g.int('PLAYTIME_MINOR_DAILY_S', 3600, nodeEnv === 'production' ? 600 : 1, 86400),
+      reminderS: g.int('PLAYTIME_REMINDER_S', 1800, nodeEnv === 'production' ? 300 : 1, 86400),
+      warnBeforeS: g.int('PLAYTIME_WARN_BEFORE_S', 300, 0, 3600),
+      kickGraceMs: g.int('PLAYTIME_KICK_GRACE_MS', 3000, 0, 30000),
+    },
   };
   return deepFreeze(cfg);
 }

@@ -175,7 +175,9 @@ test('live session: a lowering applies at once, a first declaration from NULL do
     await s.app.db.query('UPDATE accounts SET age_band = NULL WHERE id = $1', [account.id]);
     let r = await age('14-15');
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(live().ageBand, undefined);
+    // D0-4: every session now carries the band it joined with (the play-time clock reads it each second). A first
+    // declaration from NULL must still leave that running value alone — it only takes effect at the next join.
+    assert.equal(live().ageBand, '18+');
     // a real lowering applies to the running session immediately
     r = await age('12-13');
     assert.equal(r.status, 200);

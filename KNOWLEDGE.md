@@ -558,6 +558,13 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   apple-touch-icon 180, favicon 32) + `icon.svg`, cùng đầu vào → cùng byte; bản maskable thu 0,92 để hình gọn trong vòng an toàn 80 %.
   `manifest.json` bỏ data-URI emoji → 3 mục PNG (192 any, 512 any, 512 maskable) + SVG tự vẽ; `index.html` favicon 32 PNG + apple-touch-icon.
   Test `tests/net/icons.test.mjs` (9 test: CRC/IHDR, pixel nền/cánh/tâm, vòng an toàn, khử răng cưa, tất định, chạy script).
+- **D0-4 (đồng hồ giờ chơi, 21/10/2026):** dịch vụ `game/playtime.js` (`usedTodayS`/`blocked`/`purge`) đếm giây chơi theo TÀI KHOẢN + ngày VN
+  bằng đồng hồ máy chủ, bộ đếm giữ trong RAM và chỉ đọc `playtime_daily` MỘT lần khi gặp tài khoản trong ngày (thoát vào lại / đổi máy không
+  reset; máy chủ khởi động lại mất ≤ 30 s chưa ghi — chấp nhận). Chỉ phiên `active` mới đếm; mọi người nhận `EVENT PLAYTIME [REMINDER]`
+  mỗi `PLAYTIME_REMINDER_S`, dưới 18 (kể cả NULL) thêm `[WARN]` rồi `[OVER]` + `SYSTEM KICK(PLAYTIME=8)` + close 4009 sau `PLAYTIME_KICK_GRACE_MS`
+  (không limbo, không RESUME được, vị trí đã lưu); `/v1/join` trả 403 `playtime_over {retryAfterS, resetAt}` tới 0 giờ VN; qua 0 giờ VN bộ đếm
+  về 0, cờ WARN/REMINDER reset và `sessions.flush()` chạy một lần. `PLAYTIME_ENFORCE=false` vẫn đếm + nhắc nhưng không WARN/OVER/đá/chặn.
+  **Hạn chế đã biết:** tuổi tự khai, tạo tài khoản thứ hai (cần mã mời mới) là lách được — thiện chí, chưa phải tuân thủ.
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
