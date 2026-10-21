@@ -54,3 +54,8 @@ test('C-8: nút "Đổi nhóm tuổi" trong bảng 👥 cao ≥ 44 px', () => {
   assert.ok(m, 'thiếu luật #playersPanel .ppAge');
   assert.match(m[1], /min-height:\s*44px/);
 });
+
+test('Opus: màn tiêu đề cuộn được và tràn thì bắt đầu từ trên (1280×720 không đẩy link chính sách ra ngoài màn hình)', () => {
+  const m = /#titleScreen\s*\{\s*overflow-y:\s*auto;\s*align-items:\s*safe center;\s*\}/.exec(css);
+  assert.ok(m, 'thiếu #titleScreen { overflow-y: auto; align-items: safe center; }');
+});

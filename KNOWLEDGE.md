@@ -655,6 +655,20 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   `SYS KICK(9)` → `session.forget()` + hộp `#mpGone` (đóng → `labelTitle()` về ô tạo tài khoản mới). `js/ui/chat.js` nhận tham số
   `onDeleteRequest` → nút chân bảng 👥 (chỉ gắn khi có hàm). `privacy.html` mục 8 viết lại đúng luồng (không email/điện thoại/mailto).
   Test `tests/net/delete_request.test.mjs` (8 test, fetch giả).
+- **Đợt 0 — vòng sửa 1 sau phản biện (22/10/2026, 25 phát hiện, 4 commit trên `dot0`):** bộ lọc — chữ Latin giả (chữ hoa nhỏ
+  U+1D00–1D2B, chữ IPA, Latin Extended-B) gập về chữ Latin + `mixed_script`, MỌI chữ số `\p{Nd}` gập về ASCII (cả số điện thoại),
+  biệt danh chỉ nhận bảng chữ tiếng Việt; từ "dừng" so theo DẤU (`stopHit`: "Hồng/Tô/Đà" là tên, "hông/tớ/đã" là hạt; chữ hoa chỉ là
+  hạt khi trong `CAP_STOP`); địa chỉ: ngữ cảnh/"số" trong 3 từ trước số nhà, "… số 12" cuối câu, "ngõ45", số bằng chữ, leet; danh từ
+  phủ quyết trước số (bus/quán/đội/ngã/map/màn…) và từ hộ gia đình sau số ("nhà 2 vợ chồng"); khoá nền tảng < 4 chữ cái chỉ tính khi
+  đúng cách viết ("phải" ≠ "phây"). Máy chủ — xoá tài khoản ẩn danh dòng chat của người đó trong ngữ cảnh báo cáo (trừ báo cáo VỀ
+  người đó), xoá báo cáo bộ lọc về người đó, chặn báo cáo đang bay, kick lần hai; gateway đọc lại tài khoản sau lần `await` cuối;
+  dòng giờ chơi mang NGÀY KIẾM ĐƯỢC (qua 0 giờ VN không tính nhầm sang ngày mới); `CHAT_LOG_DAYS` kẹp ≤ 14; `reporter_ip` xoá sau
+  30 ngày, báo cáo mở xoá sau 365 ngày; trang quản trị trả 409 khi đặt nhóm tuổi cho bia mộ. Client — chỉ hỏi tuổi khi máy chủ gửi
+  trường `ageBand` (máy chủ cũ trả 404 → vẫn vào), hết 60 phút → hộp phủ + "Đã hiểu" tải lại trang, mốc `hp3d.navIntent` cho điều
+  hướng có chủ ý (không tính vào vòng lặp tải lại), nút chat ≥ 44 px, nút "Đổi nhóm tuổi" (chỉ hạ), mốc `hp3d.delRequested` → báo
+  "đã xoá" khi tài khoản bị xoá lúc ngoại tuyến. `privacy.html` sửa cho đúng (vị trí trong nhật ký chat, báo cáo tự động, IP 30 ngày,
+  dữ liệu trên máy, tài khoản bị cấm). Bài học: lệnh chấm chạy kiểm thử máy chủ trong bản sao ứng viên phải tạo junction
+  `server/node_modules` (`harness/acc15.mjs` có, `harness/acc.mjs` thì không → a4/a5 "trượt" giả lúc chấm).
 - **Đợt 0 — tổng kết (15 gói việc, 21–22/10/2026):** mã đã gộp, **CHƯA triển khai lên máy chủ thật** (thứ tự §0.4: trang client trước,
   máy chủ sau). Tài liệu: giao thức + API + cấu hình + CSDL + hạn xoá + xoá tài khoản ở `docs/multiplayer/SERVER.md` §10; sổ tay chủ dự án ở
   `docs/multiplayer/VAN_HANH.md` §17; đặc tả ở `docs/multiplayer/DOT0_SPEC.md`. Giới hạn đã biết nằm trong từng dòng D0-x ở trên (tuổi tự khai
@@ -823,6 +837,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (Đợt 0 — vòng sửa 1 sau phản biện, 25 phát hiện):** 4 gói `ds_bestof` song song chia theo tệp (bộ lọc F4 k=2 chọn
+  bản có ghi chú; xoá tài khoản/hạn giữ báo cáo; đua lúc vào game + giờ chơi qua 0 giờ VN; client) + `privacy.html`/tài liệu do Opus viết.
+  Chi tiết §8c "Đợt 0 — vòng sửa 1". Chấp nhận mù 52/52, suite máy chủ 334 test 0 trượt mới. DeepSeek vòng này ~$0,56.
 - **2026-10-22 (Đợt 0 — tuân thủ + an toàn trẻ em, 15 gói việc; Opus điều phối, DeepSeek-V4.1-Flash thực thi qua `ds_bestof` — gói F4
   k = 2 (đề spec ∥ đề spec + ghi chú cài đặt của Opus), gói F1 k = 1; Opus đọc mọi diff, tự sửa phần nhỏ):** nhóm tuổi tự khai + chặn dưới 12; 60 phút/ngày cho dưới 18 theo ngày Việt Nam (máy chủ đếm);
   cổng chat tạm thời (chữ tự do chỉ 16+ đủ 24 giờ + 60 phút chơi + 7 ngày không chế tài, còn lại 44 câu soạn sẵn); lọc địa chỉ nhà, tên trường,

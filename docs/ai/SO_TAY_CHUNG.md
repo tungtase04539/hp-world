@@ -17,6 +17,23 @@
 - **[tạm dừng]** DS-1 vùng cách ly tự viết (docs/ai/DEEPSEEK_SPEC.md). Đã thay bằng DeepSeek chạy trong Claude Code (`tools/ai/ds_cc.mjs`).
 
 ## 2. Đã làm (mới nhất ở trên)
+- **2026-10-22 ĐỢT 0 — TUÂN THỦ + AN TOÀN TRẺ EM (nhánh `dot0`, chưa triển khai; `hp-world-work/dot0/`):** 15 gói việc (D0-1…D0-15:
+  nhóm tuổi tự khai + chặn dưới 12, 60 phút/ngày cho dưới 18, cổng chat tạm thời + 44 câu soạn sẵn, lọc địa chỉ/trường, leo thang báo
+  cáo đêm đầu + hạn xoá, tắt mua bán, vỏ app + biểu tượng, trang chính sách, trang quản trị, yêu cầu xoá tài khoản trong game) rồi
+  **vòng sửa 1** cho 25 phát hiện phản biện (4 lần `ds_bestof` SONG SONG chia theo TỆP: bộ lọc F4 k=2, xoá tài khoản/báo cáo F1,
+  đua lúc vào game + giờ chơi qua 0 giờ F1, client F1; Opus tự viết `privacy.html` + tài liệu). Kiểm thử chấp nhận mù 52/52, suite
+  máy chủ 334 test 0 trượt mới, test client 168. **DeepSeek: ~$2,02 cho 15 gói + $0,56 vòng sửa 1 = ~$2,58** (deepseek-flash, chỉ giờ
+  thấp điểm). Bài học phối hợp:
+  1. **Chứng minh lệnh chấm trên bản sao chưa sửa, đủ cả PHẦN DỰNG** — không chỉ kiểm `DOT0_WT` trỏ đúng bản sao. `harness/acc.mjs`
+     không tạo junction `server/node_modules` mà `_lib.mjs` cần ⇒ a4/a5 "trượt" giả lúc chấm (2 lần chạy); chạy lại trong worktree mới thấy
+     xanh. Lệnh chấm test máy chủ dùng chung một script có junction (`acc15.mjs`).
+  2. **Chia việc theo TỆP, không theo phát hiện:** 25 phát hiện gom thành 4 phạm vi không chung tệp (mỗi đề ghi rõ "KHÔNG sửa …, người khác
+     đang sửa") ⇒ chạy song song ~45 phút, gộp `git apply --3way` 0 xung đột. Tài liệu + trang chính sách để Opus viết sau cùng (câu chữ
+     phụ thuộc quyết định của mọi nhánh).
+  3. **Khối DECISIONS trong đề** (quyết định Opus ghi đè spec, kèm câu "phải chặn / phải qua" nguyên văn) cho F1 k=1 đạt ngay ở cả 3 gói
+     (0 lần chạy sửa lại); ghi chú v2 đúng gốc ("so stop-word theo DẤU", phủ quyết danh từ trước "số") làm bản k=2 có ghi chú tốt hơn rõ.
+  4. **Vẫn phải tự dò câu thật sau khi test xanh:** cả hai ứng viên bộ lọc đều chặn nhầm "rẽ phải ở ngã 3 Lạch Tray", "ở map 2 …",
+     "hẻm ba con mèo" (luật mới mở rộng cửa sổ ngữ cảnh) vì corpus không có câu chỉ đường/trong game — Opus thêm phủ quyết + test.
 - **2026-10-19 R1 VÒNG SỬA PHẢN BIỆN (9 phát hiện sau tích hợp G1–G7; `hp-world-work/sweep/r1fix/`):** F1 ×3 (net, session, css) +
   F4 `--diverse --k 2` ×2 (lọc chat mức 4 + báo cáo tự hại); tài liệu VAN_HANH do Opus viết. DeepSeek ~$0,47, 3–5 phút mỗi lần chạy.
   F4: cả hai lần chọn bản CÓ spec (lọc chat: bản không spec trượt chấp nhận; báo cáo tự hại: cả hai đạt, chọn spec vì đúng hợp đồng

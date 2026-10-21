@@ -66,6 +66,9 @@ input, textarea, select, button { font-family: "Be Vietnam Pro", "Segoe UI", sys
   color: #fff; text-align: center;
 }
 .title-inner { max-width: 560px; padding: 24px; }
+/* Vòng sửa 1 (Opus): màn 1280×720 có tài khoản + nút xoá + link chính sách 44 px cao hơn khung → nội dung tràn cả trên lẫn dưới
+   (căn giữa) và link "Chính sách dữ liệu" nằm ngoài màn hình. Cuộn được + "safe center" (tràn thì bắt đầu từ trên). */
+#titleScreen { overflow-y: auto; align-items: safe center; }
 .title-flower { font-size: 52px; animation: sway 3s ease-in-out infinite; }
 @keyframes sway { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(8deg)} }
 #titleScreen h1 { font-size: 52px; letter-spacing: 2px; text-shadow: 0 4px 18px rgba(0,0,0,.4); }

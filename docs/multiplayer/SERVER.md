@@ -1787,7 +1787,7 @@ báo cáo của người chơi vẫn trả OK. "Bỏ qua" một báo cáo gỡ k
 | `CHAT_FREE_MIN_ACCOUNT_AGE_H` | `24` | [0, 720] | tuổi tài khoản tối thiểu, TÍNH BẰNG GIỜ; `config.safety.chatFreeMinAccountAgeS` lưu bằng GIÂY (×3600) |
 | `CHAT_FREE_CLEAN_DAYS` | `7` | [0, 90] | không có mute/shadow/ban mới trong N ngày |
 | `TRADE_P2P` | `false` | bool | Điều 57 Nghị định 147; chỉ bật lại khi luật sư cho phép (D0-7) |
-| `CHAT_LOG_DAYS` | `14` | số ngày > 0 | hạn `chat_log`. KHÔNG nằm trong `config.js`: `server/src/chat/index.js register()` đọc qua `extraEnv` (process.env hoặc `server/.env`); vắng → `POLICY.RETENTION_DAYS = 14` |
+| `CHAT_LOG_DAYS` | `14` | số ngày > 0, **tối đa 14** | hạn `chat_log`. KHÔNG nằm trong `config.js`: `server/src/chat/index.js register()` đọc qua `extraEnv` (process.env hoặc `server/.env`) bằng `chatLogDays(raw)`: vắng/sai → `POLICY.RETENTION_DAYS = 14`; **> 14 bị kẹp về 14** + `log.warn` (vòng sửa 1 — hạn đã công bố ở `privacy.html`); khởi động luôn ghi `log.info('chat retention', {days})` |
 
 `config.safety` đông cứng gồm `{playtimeEnforce, minorDailyS, reminderS, warnBeforeS, kickGraceMs, chatFreeText,
 chatFreeMinPlayS, chatFreeMinAccountAgeS, chatFreeCleanDays, tradeP2P}`. **Biên prod** của `PLAYTIME_MINOR_DAILY_S` (≥ 600 s)
@@ -1833,12 +1833,16 @@ Bảng KHÔNG có cột chữ tự do: không email, không điện thoại, kh�
 | `context` của MỌI báo cáo — kể cả đang mở | **90 ngày** (`CONTEXT_MAX_DAYS`, đặt `purged_at`) | `chat.purge()` |
 | Báo cáo đã BỎ QUA | 90 ngày (`DISMISSED_KEEP_DAYS`) | `chat.purge()` |
 | Báo cáo ĐÃ XỬ LÝ (chỉ còn siêu dữ liệu) | 365 ngày (`ACTIONED_KEEP_DAYS`) | `chat.purge()` |
+| Báo cáo còn MỞ (chưa ai xử lý) | xoá sau 365 ngày (`OPEN_KEEP_DAYS`, vòng sửa 1) | `chat.purge()` |
+| `reports.reporter_ip` (mọi báo cáo, kể cả đang mở) | NULL sau 30 ngày (`RESOLVED_CONTEXT_DAYS`; IP chỉ dùng trong cửa sổ leo thang 10 phút) | `chat.purge()` |
 | `playtime_daily` | 30 ngày (`KEEP_DAYS`) | `playtime.purge()`, mỗi 6 giờ + một lần 10 s sau khởi động |
 | `sanctions`, `admin_audit` | giữ (không có chữ chat / nhật ký hành động của chủ dự án) | — |
 | Dòng `deletion_requests` đã xong | giữ (chỉ còn id bia mộ + mốc thời gian + ai xoá) | — |
 
 Báo cáo tự chụp 20 dòng ngữ cảnh lúc báo cáo (tối đa 70 mục), nên nhật ký thô 14 ngày vẫn đủ cho báo cáo đến muộn. Báo cáo
-về một tài khoản ĐÃ XOÁ giữ nguyên `target_name`/`context` theo đúng các hạn trên — đó là hồ sơ an toàn của NGƯỜI KHÁC.
+NGƯỜI KHÁC gửi (`source = 'player'`) về một tài khoản ĐÃ XOÁ giữ nguyên `target_name`/`context` theo đúng các hạn trên — đó là
+hồ sơ an toàn của NGƯỜI KHÁC. Báo cáo tự động của bộ lọc (`source = 'filter'`) về tài khoản đó bị xoá ngữ cảnh + biệt danh
+ngay lúc xoá tài khoản (§10.8).
 
 ### 10.8 Xoá tài khoản — `eraseAccount` (`server/src/admin/erase.js`)
 
@@ -1853,15 +1857,23 @@ Thứ tự BẮT BUỘC (đổi thứ tự là sai):
    try/catch: lỗi ghi không chặn việc xoá.
 4. MỘT `db.tx`, đúng thứ tự: `DELETE social_blocks WHERE account_id = $1 OR target_id = $1` → `chat_log` → `playtime_daily`
    → `refresh_tokens` → `identities` → `characters` → `UPDATE reports SET reporter_id/reporter_name/reporter_ip = NULL
-   WHERE reporter_id = $1` → bia mộ `accounts`: `status='deleted'`, `deleted_at = COALESCE(deleted_at, now())`,
+   WHERE reporter_id = $1` → ẩn danh mọi phần tử ngữ cảnh có `accountId = $1` trong báo cáo mà tài khoản KHÔNG phải đích
+   (`{name: 'người chơi đã xoá', text: '[đã xoá]', erased: true}`, bỏ `accountId/raw/reasons`, giữ `who/ref/at/action/mark` và
+   thứ tự — `jsonb_array_elements WITH ORDINALITY` + `jsonb_agg`) → báo cáo `source = 'filter'` về tài khoản: `context = '[]'`,
+   `target_name = NULL`, `purged_at` → bia mộ `accounts`: `status='deleted'`, `deleted_at = COALESCE(deleted_at, now())`,
    `recovery_hash = NULL`, `age_band = NULL`, `age_set_at = NULL`, `last_seen = NULL`, `play_seconds = 0`,
    `invite_id = NULL`, `birth_year = NULL`, `verified_phone_at = NULL`, `locale = 'vi'` → `deletion_requests` đang chờ:
    `status='done'`, `done_at = now()`, `done_by = <actor>`.
 5. Phòng hờ: `server/src/game/persist.js flushRows` lọc `status <> 'deleted'` NGAY TRONG câu SQL (JOIN `accounts`), nên
    hàng retry `playtime_daily` / `play_seconds` / `last_seen` không làm dữ liệu sống lại.
+6. (Vòng sửa 1) Sau commit: chạy lại ba câu ẩn danh báo cáo (idempotent) trong một giao dịch ngắn thứ hai — bắt INSERT báo cáo
+   đang bay đã commit giữa chừng — rồi `sessions.kick(ACCOUNT_DELETED)` thêm một lần. Ngoài ra `chat.report/flagReport/
+   selfHarmReport` dừng khi tài khoản ở tập `gone` và INSERT có `WHERE NOT EXISTS (… status = 'deleted')`; gateway `admit()`
+   đọc lại `status, age_band` sau lần `await` cuối (đã xoá → `KICK(9)` + 4009; u12 → `KICK(ADMIN)`; nhóm đổi → dùng nhóm mới).
 
 **XOÁ:** biệt danh, nhân vật + ngoại hình + vị trí, nhóm tuổi, giờ chơi, mã khôi phục, refresh token, danh tính thiết bị
-(`identities`), danh sách chặn hai chiều, nhật ký chat, tên trên các báo cáo tài khoản này ĐÃ GỬI.
+(`identities`), danh sách chặn hai chiều, nhật ký chat, tên + dòng chat trong các báo cáo tài khoản này ĐÃ GỬI hoặc có mặt
+(đứng gần), ngữ cảnh + biệt danh của báo cáo tự động của bộ lọc về tài khoản này.
 **GIỮ:** báo cáo người khác gửi VỀ tài khoản này (kể cả `context`/`target_name`, theo hạn §10.7), `sanctions`, `admin_audit`
 (thêm một dòng `account_erase` không biệt danh), các dòng `deletion_requests` (bia mộ + mốc thời gian).
 **KHÔNG BAO GIỜ `DELETE FROM accounts`:** `reports.target_id` là `NOT NULL … ON DELETE CASCADE`, xoá dòng sẽ xoá luôn báo
@@ -1899,5 +1911,5 @@ do Opus giữ; người triển khai chạy `npm test` trước khi đưa lên m
   trị mất khi khởi động lại (phải đặt `CHAT_FREE_TEXT=false` trong `server/.env` nếu muốn lâu dài); khởi động lại máy chủ
   mất ≤ 30 s giờ chơi chưa ghi; `birth_year` vẫn còn cột (luôn NULL) chờ luật sư.
 - **`server/.env.example` vẫn ghi `CHAT_LOG_DAYS=30`** và chưa liệt kê các khoá `safety` mới (spec §0.3 cấm gói việc sửa `.env*`;
-  `ensureEnvFile` chỉ sinh khoá bí mật nên `server/.env` thật không chép dòng này). Ai chép `.env.example` thành `server/.env` sẽ giữ
-  chat 30 ngày, trái §0.1 — chủ dự án sửa mẫu thành `14` (VAN_HANH §17.7).
+  `ensureEnvFile` chỉ sinh khoá bí mật nên `server/.env` thật không chép dòng này). Từ vòng sửa 1 máy chủ KẸP giá trị > 14 về 14
+  (ghi cảnh báo trong log), nên dòng cũ không còn kéo dài hạn giữ — chủ dự án vẫn nên sửa mẫu thành `14` cho khỏi nhầm (VAN_HANH §17.7).

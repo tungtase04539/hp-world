@@ -712,8 +712,13 @@ Có hai cách; **khi khẩn cấp nên làm cả hai**.
 - **Mọi báo cáo — kể cả đang chờ — mất phần chat chép kèm sau 90 ngày**; báo cáo **đã bỏ qua** xoá hẳn sau **90 ngày**;
   báo cáo **đã xử lý** xoá hẳn sau **365 ngày**.
 - **Giờ chơi theo ngày: 30 ngày.** Lịch sử xử phạt và nhật ký quản trị được giữ (không có nội dung chat).
-- **Nếu `server\.env` đang có dòng `CHAT_LOG_DAYS=30`** (từ bản cũ): sửa thành **14** hoặc **xoá cả dòng đó**, lưu lại rồi
-  tắt + mở lại máy chủ. Không có dòng đó thì mặc định đã là 14.
+- **Báo cáo chưa xử lý quá 365 ngày** bị xoá hẳn; **địa chỉ IP của người báo cáo** bị xoá sau **30 ngày** (mọi báo cáo).
+- **Nếu `server\.env` đang có dòng `CHAT_LOG_DAYS=30`** (từ bản cũ): máy chủ tự kẹp về 14 và ghi một dòng cảnh báo trong log;
+  vẫn nên sửa thành **14** hoặc **xoá cả dòng đó** cho khỏi nhầm. Không có dòng đó thì mặc định đã là 14.
+- **Xoá tài khoản (vòng sửa 1):** các dòng chat của người bị xoá trong báo cáo người đó đã gửi hoặc có mặt hiện thành
+  "người chơi đã xoá" / "[đã xoá]"; báo cáo tự động của bộ lọc về người đó mất phần chat và biệt danh. Báo cáo NGƯỜI KHÁC gửi
+  về người đó giữ nguyên. Trang quản trị không cho đặt nhóm tuổi cho tài khoản đã xoá (máy chủ trả 409).
+- **Người chơi tự HẠ nhóm tuổi** bằng nút "Đổi nhóm tuổi" trong bảng 👥 (chỉ các nhóm nhỏ hơn). NÂNG vẫn chỉ anh làm được.
 
 ### 17.8 Mua bán giữa người chơi
 
@@ -737,7 +742,7 @@ máy chủ **báo lỗi và không mở** — sửa lại đúng như bảng.
 | `CHAT_FREE_MIN_ACCOUNT_AGE_H` | `24` | tuổi tài khoản tối thiểu (GIỜ) | hiếm khi đổi |
 | `CHAT_FREE_CLEAN_DAYS` | `7` | số ngày không bị khoá chat/ẩn tin/cấm | hiếm khi đổi |
 | `TRADE_P2P` | `false` | mua bán giữa người chơi | chỉ bật khi luật sư cho phép |
-| `CHAT_LOG_DAYS` | `14` | số ngày giữ nhật ký chat | đổi thành 14 nếu còn dòng cũ `30`; đừng tăng |
+| `CHAT_LOG_DAYS` | `14` | số ngày giữ nhật ký chat | tối đa 14 (lớn hơn bị máy chủ kẹp về 14); đổi thành 14 nếu còn dòng cũ `30` |
 
 Các khoá này (trừ `CHAT_LOG_DAYS`) nằm trong nhóm `safety` của `server/src/config.js`; mọi giá trị ngoài biên đều làm máy
 chủ báo lỗi lúc mở.
