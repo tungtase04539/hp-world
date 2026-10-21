@@ -1,8 +1,8 @@
 // api/join.js — OWNER: S2. POST /v1/join {accessToken, proto, tier, worldVersion?}
 //   → 200 {wsUrl, ticket, ticketExpiresIn: 60, spawnHint: {x, z, yaw, id}, proto, serverTime}
 //   → 200 {queue: {position, etaS, retryAfterS}}   when the server is at capacity (or degrade L4): poll again later
-//   → 409 {error: 'proto_mismatch', serverProto} · 401 unauthorized · 403 banned · 403 age_blocked ·
-//     403 playtime_over {retryAfterS, resetAt} · 429 rate_limited
+//   → 409 {error: 'proto_mismatch', serverProto} · 401 unauthorized (also an erased account, status = 'deleted') ·
+//     403 banned · 403 age_blocked · 403 playtime_over {retryAfterS, resetAt} · 429 rate_limited
 // Age (Đợt 0, DOT0_SPEC §2.6): the band is read from the DB row, never from the token or the client. 'u12' may not
 // enter the world; an undeclared band (NULL, legacy account) may play under the restricted defaults of later WPs.
 // Order: proto → token → banned → age_blocked → playtime_over (D0-4) → queue.
@@ -40,6 +40,9 @@ export function register(app) {
     const row = await app.db.one(`SELECT a.status, a.age_band, c.pos_x, c.pos_z, c.yaw FROM accounts a LEFT JOIN characters c ON c.account_id = a.id
         WHERE a.id = $1`, [accountId]);
     if (!row) { m.inc(1, { r: 'unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    // Đợt 0 D0-15S: an erased account (tombstone) is gone for the player — 401, NOT 403 banned. Checked before the ban
+    // test, which would otherwise answer 403 for status <> 'active'.
+    if (row.status === 'deleted') { m.inc(1, { r: 'unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
     // permanent bans set accounts.status; timed bans live in S3's sanctions (cached in the chat service)
     const chat = app.has('chat') ? app.get('chat') : null;
     if (row.status !== 'active' || (chat && typeof chat.isBanned === 'function' && chat.isBanned(accountId))) {

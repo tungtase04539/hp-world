@@ -84,6 +84,7 @@ async function showApp() {
   $('#login').hidden = true; $('#app').hidden = false;
   startLive();
   initMap();
+  refreshDeletionBadge();          // Đợt 0 D0-15S — the badge shows the pending deletion requests at login too
 }
 $('#loginForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -428,6 +429,58 @@ async function openPlayer(id) {
   } catch (e) { clear(box, h('p', { class: 'muted' }, 'Không tải được.')); fail(e); }
 }
 
+// ---- account deletion requests (Đợt 0 D0-15S) --------------------------------------------------------------------
+// The player asks from inside the game; the owner erases here. Everything the server sends is inserted with h()/
+// textContent — never innerHTML. A done request may be run again (the server answers already: true).
+async function refreshDeletionBadge() {
+  try {
+    const r = await api('GET', '/admin/api/deletions?status=pending');
+    $('#badgeDeletions').textContent = r.pending ? String(r.pending) : '';
+    return r;
+  } catch { return null; }
+}
+const DEL_WAIT_ASK = 'Sẽ xoá vĩnh viễn: biệt danh, nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, các phiên đăng nhập, mã thiết bị, danh sách chặn, nhật ký chat và tên của người này trên các báo cáo đã gửi.\n\n'
+  + 'Người đang chơi sẽ bị đưa ra khỏi thành phố ngay.\n\n'
+  + 'GIỮ LẠI: báo cáo của người khác gửi về người này (theo hạn xoá dữ liệu) và lịch sử chế tài.\n\n'
+  + 'KHÔNG HOÀN TÁC ĐƯỢC. Tiếp tục?';
+async function eraseDeletionRequest(r, ev, reload) {
+  const who = r.displayName || 'người chơi này';
+  if (!confirm(`XOÁ DỮ LIỆU TÀI KHOẢN của ${who}?\n\n${DEL_WAIT_ASK}`)) return;
+  ev.target.disabled = true;
+  try {
+    const out = await api('POST', `/admin/api/deletions/${r.id}/erase`, {});
+    toast(out.already ? 'Tài khoản này đã được xoá trước đó' : 'Đã xoá dữ liệu tài khoản');
+    reload();
+  } catch (e) { fail(e); ev.target.disabled = false; }
+}
+loaders.deletions = async () => {
+  const reload = () => { loaders.deletions(); };
+  try {
+    const r = await api('GET', '/admin/api/deletions?status=pending');
+    $('#badgeDeletions').textContent = r.pending ? String(r.pending) : '';
+    const box = $('#deletionPending');
+    if (!r.requests.length) clear(box, h('p', { class: 'muted' }, 'Không có yêu cầu xoá tài khoản nào đang chờ.'));
+    else clear(box, h('div', { class: 'scroll-x' }, h('table', {},
+      h('tr', {}, h('th', {}, 'Yêu cầu lúc'), h('th', {}, 'Người chơi'), h('th', {}, 'Đã chờ'), h('th', {}, 'Đang chơi'), h('th', {}, '')),
+      r.requests.map((x) => h('tr', {},
+        h('td', {}, dt(x.requestedAt)),
+        h('td', {}, x.displayName
+          ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); openPlayer(x.accountId); } }, x.displayName)
+          : h('span', { class: 'muted small' }, x.accountId)),
+        h('td', {}, x.waitH > 48 ? h('span', { class: 'pill bad', title: 'Yêu cầu đã chờ quá 48 giờ — nên xử lý sớm' }, x.waitH + ' giờ') : x.waitH + ' giờ'),
+        h('td', {}, x.online ? h('span', { class: 'pill ok' }, 'đang chơi') : h('span', { class: 'muted' }, '—')),
+        h('td', {}, h('button', { class: 'danger', onclick: (ev) => eraseDeletionRequest(x, ev, reload) }, 'Xoá dữ liệu tài khoản')))))));
+    const d = await api('GET', '/admin/api/deletions?status=done');
+    const rows = (d.requests || []).slice(0, 50);
+    clear($('#deletionDone'), rows.length
+      ? h('div', { class: 'scroll-x' }, h('table', {},
+        h('tr', {}, h('th', {}, 'Yêu cầu lúc'), h('th', {}, 'Xoá lúc'), h('th', {}, 'Ai xoá')),
+        rows.map((x) => h('tr', {}, h('td', {}, dt(x.requestedAt)), h('td', {}, dt(x.doneAt)), h('td', {}, x.doneBy || '—')))))
+      : h('p', { class: 'muted' }, 'Chưa xoá tài khoản nào.'));
+  } catch (e) { fail(e); }
+};
+$('#deletionsRefresh').addEventListener('click', () => loaders.deletions());
+
 // ---- invites ----------------------------------------------------------------------------------------------------
 loaders.invites = async () => {
   try {
@@ -556,7 +609,8 @@ loaders.net = async () => {
 };
 $('#netRefresh').addEventListener('click', () => loaders.net());
 const AUDIT_VI = { login: 'đăng nhập', login_failed: 'đăng nhập SAI', logout: 'đăng xuất', sanction: 'xử phạt', sanction_revoke: 'gỡ xử phạt', report_dismiss: 'bỏ qua báo cáo',
-  invites_create: 'tạo mã mời', broadcast: 'gửi thông báo', restart_notice: 'báo khởi động lại', filter_reload: 'nạp lại bộ lọc', filter_save: 'sửa danh sách lọc', alert: 'cảnh báo' };
+  invites_create: 'tạo mã mời', broadcast: 'gửi thông báo', restart_notice: 'báo khởi động lại', filter_reload: 'nạp lại bộ lọc', filter_save: 'sửa danh sách lọc', alert: 'cảnh báo',
+  account_erase: 'xoá dữ liệu tài khoản' };
 loaders.audit = async () => {
   try {
     const r = await api('GET', '/admin/api/audit');

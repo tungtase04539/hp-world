@@ -626,6 +626,30 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   nhận EVENT CHAT_MODE NGAY (không đợi vòng quét 10 s). Trang: cột nhóm tuổi + "Hôm nay N phút", ô đặt nhóm (confirm, nói rõ được NÂNG
   và có ghi nhật ký), pill "⚠ tự khoá" đứng đầu dòng meta của báo cáo `escalated` (giữ nguyên thứ tự máy chủ), thẻ công tắc ở tab
   Thông báo. Test `server/test/admin_dot0.test.js` (5 test).
+- **D0-15S (xoá tài khoản — máy chủ + trang quản trị, 21/10/2026):** migration `041_account_delete.sql` (`accounts.deleted_at` + `deletion_requests`
+  KHÔNG có cột chữ tự do; `deletion_requests_pending_idx` một phần = ≤ 1 yêu cầu chờ/tài khoản). `POST /v1/account/delete-request {accessToken}` → 200
+  `{request:{id,status,requestedAt}, already}` bằng `INSERT … ON CONFLICT DO NOTHING` rồi đọc lại dòng chờ (2 tab đua vẫn một dòng), 401 khi token sai /
+  không còn tài khoản / đã xoá, 429 `LIMITS.deleteRequestAccount` 5/giờ kiểm SAU xác thực TRƯỚC ghi CSDL; trường body khác bị bỏ qua, lần đầu báo Telegram
+  không kèm biệt danh. `eraseAccount` (`server/src/admin/erase.js`): `sessions.kick(KICK_REASON.ACCOUNT_DELETED=9)` (SYS KICK + close 4009, không limbo) →
+  `chat.eraseAccount` bỏ dòng của tài khoản khỏi `ring`/`byRef`/`pending` trong RAM → `await sessions.flush(); await chat.flush()` (lần ghi đang bay lên trước)
+  → MỘT `db.tx` xoá social_blocks/chat_log/playtime_daily/refresh_tokens/identities/characters, ẩn danh báo cáo do tài khoản GỬI, GIỮ báo cáo VỀ tài khoản +
+  sanctions + admin_audit, đặt bia mộ `status='deleted'` (recovery_hash/age_band/birth_year… NULL, play_seconds 0) và đóng yêu cầu.
+  KHÔNG bao giờ `DELETE FROM accounts` (CASCADE sẽ xoá bằng chứng của người khác). `flushRows` lọc `status <> 'deleted'` trong chính câu SQL nên dòng retry
+  không làm giờ chơi quay lại; `/v1/join` + `/v1/account/age` trả 401 cho tài khoản đã xoá (banned vẫn 403). Trang quản trị: thẻ "Xoá tài khoản" (badge đếm
+  yêu cầu chờ, quá 48 giờ tô đỏ, confirm nêu rõ giữ/xoá/không hoàn tác). **Hạn chế đã biết:** tài khoản bị CẤM vĩnh viễn không lấy được access token mới nên
+  không tự gửi yêu cầu được (chưa có đường nào khác — chủ dự án quyết định 21/10 không có liên hệ công khai; xem lại khi có đăng nhập Google/OTP).
+  Test `server/test/account_delete.test.js` (8 test). Opus thêm chặn `gone` trong dịch vụ chat (lấy từ ứng viên c1): một tin đang xử lý dở lúc xoá không
+  được ghi lại vào `ring`/`pending` sau `eraseAccount`.
+- **D0-15C (yêu cầu xoá tài khoản — client + privacy.html, 22/10/2026):** `session.requestDeletion()` → `POST /v1/account/delete-request`
+  body ĐÚNG `{accessToken}` (401 → bỏ access, làm mới MỘT lần rồi thử lại; không lưu/forget gì — yêu cầu không phải đăng xuất), trả
+  `{ok, already, request}` hoặc lỗi chuẩn của `post()`; hai hàm THUẦN xuất ra để test chạy thẳng: `deletionErrorKey(r)` (network/timeout →
+  `delErr_network`, rate_limited/429 → `delErr_rate_limited`, 401/unauthorized/no_account/refresh_reused → `delErr_unauthorized`, còn lại
+  `delErr`) và `formatRequestedAt(iso)` = `HH:MM DD/MM/YYYY` theo giờ MÁY (chỉ hiển thị; máy chủ vẫn là nguồn chuẩn). `net.js`: nút
+  `#mpDelete` NGOÀI `#mpPanel` (cha mẹ bấm được khi hộp chặn tuổi ẩn panel; hiện theo `session.hasAccount && !declined`), hộp `#mpDel`
+  (một hộp tại một thời điểm, focus mặc định ở nút HUỶ, gửi xong CÙNG nút thành "Đã hiểu" — cờ `done`, không xếp thêm listener),
+  `SYS KICK(9)` → `session.forget()` + hộp `#mpGone` (đóng → `labelTitle()` về ô tạo tài khoản mới). `js/ui/chat.js` nhận tham số
+  `onDeleteRequest` → nút chân bảng 👥 (chỉ gắn khi có hàm). `privacy.html` mục 8 viết lại đúng luồng (không email/điện thoại/mailto).
+  Test `tests/net/delete_request.test.mjs` (8 test, fetch giả).
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.

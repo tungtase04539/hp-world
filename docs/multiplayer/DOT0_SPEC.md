@@ -573,7 +573,7 @@ nhất: lúc yêu cầu, lúc xoá, ai xoá). Mọi chữ người chơi chèn b
   | `delGone` | Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Hải Phòng 3D! | Your account has been deleted as requested. Thank you for playing Hai Phong 3D! |
   | `mpKick_9` | ` (tài khoản đã được xoá theo yêu cầu)` | ` (account deleted on request)` |
 - **`privacy.html` mục "8. Xoá tài khoản"** viết lại cho ĐÚNG luồng trên (chép nguyên văn ý, câu chữ tự nhiên): bấm nút **Yêu cầu xoá tài khoản** trong
-  game — ở màn hình đầu ngay dưới lời chào, hoặc trong bảng 👥 Người chơi quanh đây khi đang chơi; cha mẹ có thể bấm trên máy của con; trò chơi hỏi lại
+  game — ở màn hình đầu (dưới nút "Chơi một mình"), hoặc trong bảng 👥 Người chơi quanh đây khi đang chơi; cha mẹ có thể bấm trên máy của con; trò chơi hỏi lại
   một lần rồi gửi yêu cầu; không cần email, số điện thoại hay giấy tờ; trong lúc chờ vẫn chơi được. Chủ dự án xem danh sách yêu cầu trên trang quản trị và
   xoá: biệt danh và nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, mã đăng nhập, mã thiết bị, danh sách chặn, nhật ký chat của bạn và tên bạn trên
   các báo cáo bạn đã gửi; đang chơi thì bị đưa ra khỏi thành phố và thấy thông báo; sau đó không lấy lại được kể cả bằng mã khôi phục. Còn lại: báo cáo

@@ -24,8 +24,8 @@
 //   chat.blocks(accountId) → Set<accountId> | null   recipients whose set contains the sender get nothing.
 //       FAIL CLOSED while the list is unknown (load pending or failed): a Set-like whose has() is always true, so
 //       the gateway's isBlocked() drops every line. null only for non-UUID ids and when there is no DB (no blocks).
-//   additive: isBanned, sanctionOf, loadAccount, forget, setBlock, listBlocks, sanction, revokeSanction, recent,
-//             context, systemLine, reloadLists, saveList, purge, flush, stats, POLICY
+//   additive: isBanned, sanctionOf, loadAccount, forget, eraseAccount, setBlock, listBlocks, sanction, revokeSanction,
+//             recent, context, systemLine, reloadLists, saveList, purge, flush, stats, POLICY
 //
 // Bus: listens to 'player:join' (preload blocks) / 'player:leave'; emits 'sanction' {accountId, kind, until, seconds,
 // reason, source, id, revoked?} (S2: mute → EVENT SANCTION, kick / ban → close the socket) and 'report:new' {report}.
@@ -115,6 +115,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const shFlag = new Map();       // accountId → {at, id, hits, alerts, cats, idPromise (open self-harm report)}
   const lastSupportReject = new Map(); // accountId → at of the last gate-rejected self-harm line that was recorded/appended
   const escalating = new Map();   // targetId → tail of its serialized threshold checks (concurrent reports must not sanction twice)
+  const gone = new Set();         // accounts erased by the owner (Đợt 0 D0-15): a line still being handled is never recorded
   let flushing = null;
 
   const m = metrics ? {
@@ -149,6 +150,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
 
   // ---- chat log (ring + batched DB insert) -------------------------------------------------------------------------
   function record(line) {
+    if (line.accountId && gone.has(line.accountId)) return line;   // D0-15: erased while this line was in flight
     line.seq = ++seq;
     ring.push(line);
     if (line.ref != null) byRef.set(line.ref, line);
@@ -516,6 +518,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     async handle(session, channel, text) {
       const acc = session?.accountId;
       if (!acc) return reject('no_account', CHAT_CODE.BLOCKED);
+      if (gone.has(acc)) return reject('no_account', CHAT_CODE.BLOCKED);   // erased (D0-15): nothing may be recorded
       if (channel !== CHANNEL.SAY) return reject('channel', CHAT_CODE.CHANNEL);
       const t = now();
       const banLeft = remaining(acc, 'ban', t);
@@ -703,6 +706,27 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const st = blockLoads.get(accountId);
       if (st?.timer) clearTimeout(st.timer);
       blockLoads.delete(accountId);
+    },
+    // Đợt 0 D0-15S — the owner erases an account: drop every RAM trace of it. Its lines leave `ring` IN PLACE (admin
+    // feed, report context), `byRef` and the not-yet-written `pending` queue, so a line said just before the erase can
+    // never land in chat_log afterwards; the per-account state (rate bucket, duplicate history, strikes, cached
+    // sanctions, block list, digit buffer, filter/self-harm fold state) goes with it. Other accounts' lines and
+    // `escalating` (keyed by the TARGET of a report, not the reporter) are untouched. Returns the ring lines removed.
+    eraseAccount(accountId) {
+      if (!accountId) return 0;
+      gone.add(accountId);
+      let removed = 0;
+      for (let i = ring.length - 1; i >= 0; i--) {
+        const l = ring[i];
+        if (l.accountId !== accountId) continue;
+        if (l.ref != null && byRef.get(l.ref) === l) byRef.delete(l.ref);
+        ring.splice(i, 1);
+        removed++;
+      }
+      for (let i = pending.length - 1; i >= 0; i--) if (pending[i].accountId === accountId) pending.splice(i, 1);
+      for (const map of [buckets, recentKeys, strikes, sanc, blockCache, digitBuf, lastFlag, shFlag, lastSupportReject]) map.delete(accountId);
+      chat.forget(accountId);
+      return removed;
     },
     async setBlock(accountId, targetId, on = true, kind = 'block') {
       if (!isUuid(accountId) || !isUuid(targetId) || accountId === targetId || !['mute', 'block'].includes(kind)) return { ok: false };

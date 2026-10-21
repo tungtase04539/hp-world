@@ -41,6 +41,26 @@ function randomId(n) {
   for (let i = 0; i < n; i++) s += A[b[i] % A.length];
   return s;
 }
+// D0-15C: khoá i18n cho lỗi gửi yêu cầu xoá tài khoản. Hàm THUẦN (không DOM, không mạng) để test chạy thẳng.
+export function deletionErrorKey(r) {
+  const code = r && r.error;
+  const status = r && r.status;
+  if (code === 'network' || code === 'timeout') return 'delErr_network';
+  if (code === 'rate_limited' || status === 429) return 'delErr_rate_limited';
+  if (status === 401 || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused') return 'delErr_unauthorized';
+  return 'delErr';
+}
+
+// D0-15C: 'HH:MM DD/MM/YYYY' theo giờ MÁY (chỉ để hiển thị lại mốc yêu cầu; máy chủ vẫn là nguồn chuẩn).
+// Không có "ngày" trong chuỗi để câu tiếng Anh đọc tự nhiên; hỏng/thiếu → ''.
+export function formatRequestedAt(iso) {
+  if (iso == null) return '';
+  const d = new Date(String(iso));
+  if (!Number.isFinite(d.getTime())) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
 export function deviceId() {
   try {
     let d = localStorage.getItem(DEVICE);
@@ -205,6 +225,22 @@ export function createSession(cfg) {
       const account = (r.body && r.body.account) || (saved && saved.account) || null;
       if (saved && saved.refreshToken) save(saved.refreshToken, account, true);   // giữ token mới hơn nếu tab khác vừa xoay vòng
       return { ok: true, account };
+    },
+    // D0-15C: gửi yêu cầu xoá tài khoản (chỉ là YÊU CẦU — không đăng xuất, không xoá kho trên máy). Body ĐÚNG
+    // {accessToken}: không email, không số điện thoại, không lý do. 401 → bỏ access, làm mới MỘT lần rồi thử lại.
+    // Trả {ok:true, already, request} | đối tượng lỗi chuẩn của post() ({ok:false, error, status, retryAfterS}).
+    async requestDeletion() {
+      let a = await ensureAccess();
+      if (!a.ok) return a;
+      let r = await post('/v1/account/delete-request', { accessToken: a.token });
+      if (!r.ok && r.status === 401) {
+        access = null;
+        a = await ensureAccess();
+        if (!a.ok) return a;
+        r = await post('/v1/account/delete-request', { accessToken: a.token });
+      }
+      if (!r.ok) return r;
+      return { ok: true, already: !!(r.body && r.body.already), request: (r.body && r.body.request) || null };
     },
     async recover(code) {
       const r = await post('/v1/auth/recover', { code: String(code || ''), deviceId: deviceId() });

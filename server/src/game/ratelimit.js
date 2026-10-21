@@ -131,6 +131,7 @@ export const LIMITS = Object.freeze({
   recoverDevice: [5 / H, 5],      // … per device
   recoverGlobal: [300 / H, 100],  // … whole server: ALERT ONLY (never refuses — SEC-4; codes are 59-bit + peppered)
   ageAccount: [5 / H, 5],         // POST /v1/account/age per account (5 per hour: no band-guessing loop)
+  deleteRequestAccount: [5 / H, 5],   // POST /v1/account/delete-request per account (every valid call spends one)
   joinAccount: [0.5, 10],         // /v1/join per account (queue polling ≥ 2 s apart)
   joinIp: [50, 300],              // /v1/join per IP
   wsNewIp: [20, 300],             // new WebSocket connections per IP

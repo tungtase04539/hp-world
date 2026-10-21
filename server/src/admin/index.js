@@ -16,6 +16,7 @@ import { isAgeBand, canPlay } from '../../../js/shared/safety.js';
 import { SEC_HEADERS, safeEqual, createIpAllow, createHostAllow, createSessions, cookieValue } from './security.js';
 import { createInviteBatch, listInviteBatches, normalizeInviteCode, hashInviteCode, generateInviteCode } from './invites.js';
 import { createLive } from './live.js';
+import { eraseAccount } from './erase.js';
 import { netprobeSummary } from './netprobe.js';
 import { isUuid, extraEnv } from '../chat/util.js';
 import { LIST_FILES } from '../chat/lists.js';
@@ -344,6 +345,57 @@ export function register(app) {
     await audit(req, 'chat_free_text', null, { from, to });
     app.bus.emit('safety:switch', {});
     return { ok: true, chatFreeText: to, configChatFreeText: app.config.safety.chatFreeText, overridden: chatFreeOverride !== null };
+  }, A);
+
+  // ---- account deletion requests (Đợt 0 D0-15S) ---------------------------------------------------------------------
+  // The queue behind the in-game "Yêu cầu xoá tài khoản" button. The table has NO free-text column (no e-mail, phone,
+  // reason or IP): the only personal field the page shows is the CURRENT display name from characters, which is NULL
+  // once the account has been erased. pending → oldest first; done/all → newest first; at most 200 rows per answer.
+  r.get('/admin/api/deletions', async (req) => {
+    const st = req.queryObj.status || 'pending';
+    if (!['pending', 'done', 'all'].includes(st)) throw httpError(400, 'bad_request');
+    const params = [];
+    let where = '';
+    if (st !== 'all') { params.push(st); where = 'WHERE d.status = $1'; }
+    const rows = (await app.db.query(`SELECT d.id, d.account_id, d.status, d.requested_at, d.done_at, d.done_by, c.display_name
+        FROM deletion_requests d LEFT JOIN characters c ON c.account_id = d.account_id
+        ${where} ORDER BY d.requested_at ${st === 'pending' ? 'ASC' : 'DESC'} LIMIT 200`, params)).rows;
+    const pend = await app.db.one(`SELECT count(*)::int AS n FROM deletion_requests WHERE status = 'pending'`);
+    const sessions = app.has('sessions') ? app.get('sessions') : null;
+    const onlineIds = new Set(live.players().map((p) => p.accountId));
+    const now = typeof app.nowMs === 'function' ? app.nowMs() : Date.now();
+    return {
+      requests: rows.map((x) => {
+        const t0 = new Date(x.requested_at).getTime();
+        const end = x.done_at ? new Date(x.done_at).getTime() : now;
+        return {
+          id: Number(x.id), accountId: x.account_id, status: x.status,
+          requestedAt: new Date(x.requested_at).toISOString(),
+          doneAt: x.done_at ? new Date(x.done_at).toISOString() : null,
+          doneBy: x.done_by ?? null,
+          displayName: x.display_name ?? null,
+          waitH: Math.max(0, Math.floor((end - t0) / 3_600_000)),
+          online: sessions ? !!sessions.get(x.account_id) : onlineIds.has(x.account_id),
+        };
+      }),
+      pending: Number(pend && pend.n) || 0,
+    };
+  }, A);
+
+  // Erase one account (D0-15S, admin/erase.js). A done request can be run again: every step is then a no-op and the
+  // answer says already: true. The audit row names the request and the account, never the nickname.
+  r.post('/admin/api/deletions/:id/erase', async (req) => {
+    const raw = String(req.params.id ?? '');
+    if (!/^\d+$/.test(raw)) throw httpError(400, 'bad_request');
+    const id = Number(raw);
+    if (!Number.isSafeInteger(id) || id <= 0) throw httpError(400, 'bad_request');
+    const row = await app.db.one('SELECT id, account_id, status FROM deletion_requests WHERE id = $1', [id]);
+    if (!row) throw httpError(404, 'not_found');
+    const already = row.status === 'done';
+    const erased = await eraseAccount(app, row.account_id, { actor: req.admin?.actor || 'owner' });
+    await audit(req, 'account_erase', row.account_id, { requestId: Number(row.id), already });
+    log.info('account erased on request', { account: row.account_id, requestId: Number(row.id), already });
+    return { ok: true, already, accountId: row.account_id, erased };
   }, A);
 
   // ---- invites -----------------------------------------------------------------------------------------------------

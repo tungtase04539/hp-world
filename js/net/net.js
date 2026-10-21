@@ -10,13 +10,13 @@
 // preFrame() (CORRECT + STATE 15 Hz đi / 2 Hz đứng) và frame() (người khác + ngày/đêm + HUD).
 // Rớt mạng: worker RESUME trong 60 s (backoff 1-2-4-8 s); quá hạn/máy chủ khởi động lại → vé mới. Trong lúc mất máy
 // chủ: chế độ "Khám phá" (game chạy như chơi một mình) + biểu tượng trạng thái, tự nối lại.
-import { createSession } from './session.js';
+import { createSession, deletionErrorKey, formatRequestedAt } from './session.js';
 import { trustServer, forgetServer } from './config.js';
 import { createCorrector } from './correct.js';
 import { createTelemetry } from './telemetry.js';
 import { createRemoteAvatars } from './remote_avatars.js';   // C2: người chơi khác instanced (≤ 5 draw call, bảng tên, vòng sáng)
 import { createChat } from '../ui/chat.js';
-import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE } from '../shared/protocol.js';
+import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
 import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../shared/constants.js';
 import { qaAllowed } from '../qagate.js';
@@ -218,13 +218,19 @@ function build(deps) {
   ageBlockedEl.id = 'mpBlocked'; ageBlockedEl.className = 'hidden';
   const soloLockEl = document.createElement('div');
   soloLockEl.id = 'mpSoloLock'; soloLockEl.className = 'hidden';
+  // D0-15C: "Yêu cầu xoá tài khoản" ở màn ĐẦU, NGOÀI #mpPanel — hộp chặn tuổi (applyAgeGate ẩn panel) không ẩn nó,
+  // để cha mẹ bấm được ngay cả khi con đã hết giờ chơi hoặc tài khoản khai dưới 12. Hiện khi có tài khoản (labelTitle).
+  const delBtn = document.createElement('button');
+  delBtn.id = 'mpDelete'; delBtn.type = 'button'; delBtn.className = 'mp-link hidden';
   if (startBtn && startBtn.parentNode) {
     startBtn.parentNode.insertBefore(panel, startBtn);
     startBtn.parentNode.insertBefore(ageBlockedEl, startBtn);
     startBtn.parentNode.insertBefore(soloBtn, startBtn.nextSibling);
     soloBtn.parentNode.insertBefore(srvLabel, soloBtn.nextSibling);
     soloBtn.parentNode.insertBefore(soloLockEl, srvLabel.nextSibling);
+    soloBtn.parentNode.insertBefore(delBtn, soloLockEl.nextSibling);
   }
+  delBtn.addEventListener('click', () => { try { openDeleteBox(); } catch (e) { } });
   const $ = (id) => document.getElementById(id);
   const errEl = $('mpErr');
   function setErr(msg, ok = false) { errEl.textContent = msg || ''; errEl.classList.toggle('ok', !!ok); }
@@ -237,6 +243,9 @@ function build(deps) {
     $('mpRecHost').textContent = tf('mpRecHost', { HOST: cfg.label });   // SAFE-1: mã khôi phục gửi tới ĐÂU — thấy rõ
     soloBtn.textContent = t('mpSolo');
     srvLabel.textContent = tf('mpServer', { HOST: cfg.label });
+    // D0-15C: nút xoá tài khoản chỉ hiện khi máy này có tài khoản và người chơi không từ chối máy chủ lạ.
+    delBtn.textContent = t('delBtn');
+    delBtn.classList.toggle('hidden', !(session.hasAccount && !declined));
     const who = $('mpWho');
     if (session.hasAccount) {
       who.innerHTML = tf('mpHello', { NAME: esc(session.displayName) });
@@ -990,6 +999,91 @@ function build(deps) {
     document.body.appendChild(ov);
   }
 
+  // ---- D0-15C: yêu cầu xoá tài khoản (hộp xác nhận + hộp "đã bị xoá") ---------------------------------------------
+  // Một hộp tại một thời điểm: mở lần hai khi đang mở → trả hộp cũ, không mở chồng. Mọi chữ chèn bằng textContent,
+  // {NAME} là dữ liệu người chơi → KHÔNG bao giờ innerHTML với dữ liệu.
+  let delBoxEl = null;
+  function closeDeleteBox() {
+    const ov = delBoxEl; delBoxEl = null;
+    if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+  }
+  function openDeleteBox() {
+    if (delBoxEl) return delBoxEl;
+    const ov = document.createElement('div');
+    ov.id = 'mpDel';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="mpCodeCard mpDelCard"><h3></h3><p class="mpCodeBody mpDelBody"></p><p class="mpDelNote"></p>'
+      + '<div class="mpDelErr" role="alert"></div><div class="mpCodeBtns">'
+      + '<button type="button" class="mpCopy mpDelCancel"></button>'
+      + '<button type="button" class="mpDelConfirm"></button></div></div>';
+    const delTitleEl = ov.querySelector('h3');
+    const delBodyEl = ov.querySelector('.mpDelBody');
+    const delNoteEl = ov.querySelector('.mpDelNote');
+    const delErrEl = ov.querySelector('.mpDelErr');
+    const delCancelEl = ov.querySelector('.mpDelCancel');
+    const delConfirmEl = ov.querySelector('.mpDelConfirm');
+    delTitleEl.textContent = t('delTitle');
+    delBodyEl.textContent = tf('delBody', { NAME: session.displayName || '' });
+    delNoteEl.textContent = t('delNote');
+    delCancelEl.textContent = t('delCancel');
+    delConfirmEl.textContent = t('delConfirm');
+    let done = false, sending = false;
+    delCancelEl.addEventListener('click', () => { if (!sending) closeDeleteBox(); });
+    delConfirmEl.addEventListener('click', async () => {
+      // Gửi xong thì CÙNG nút này là "Đã hiểu" (đóng hộp). Cờ `done` — không xếp thêm listener, không gửi lại.
+      if (done) { closeDeleteBox(); return; }
+      if (sending) return;
+      sending = true;
+      try {
+        delCancelEl.disabled = true; delConfirmEl.disabled = true;
+        delConfirmEl.textContent = t('delSending');
+        const r = await session.requestDeletion();
+        if (delBoxEl !== ov) return;             // hộp đã bị đóng trong lúc chờ → thẻ đã gỡ, không đụng nữa
+        sending = false;
+        if (r && r.ok) {
+          done = true;
+          delBodyEl.textContent = r.already
+            ? tf('delAlready', { AT: formatRequestedAt(r.request && r.request.requestedAt) })
+            : t('delDone');
+          delErrEl.textContent = '';
+          delNoteEl.classList.add('hidden');
+          delCancelEl.classList.add('hidden');
+          delConfirmEl.textContent = t('delOk');
+          delConfirmEl.disabled = false;
+          // nút giờ chỉ là "Đã hiểu": bỏ màu cảnh báo đỏ, dùng kiểu nút OK chung (.mpOk)
+          delConfirmEl.classList.remove('mpDelConfirm'); delConfirmEl.classList.add('mpOk');
+        } else {
+          delErrEl.textContent = t(deletionErrorKey(r));
+          delCancelEl.disabled = false; delConfirmEl.disabled = false;
+          delConfirmEl.textContent = t('delConfirm');
+        }
+      } catch (e) {
+        if (delBoxEl !== ov) return;
+        sending = false;
+        delErrEl.textContent = t('delErr');
+        delCancelEl.disabled = false; delConfirmEl.disabled = false;
+        delConfirmEl.textContent = t('delConfirm');
+      }
+    });
+    delBoxEl = ov;
+    document.body.appendChild(ov);
+    try { delCancelEl.focus(); } catch (e) { }   // mặc định focus nút AN TOÀN (không gửi gì)
+    return ov;
+  }
+  // Tài khoản bị xoá trong lúc đang chơi (SYS KICK 9): cùng dáng hộp "hết giờ chơi", chỉ một hộp.
+  function showAccountGone() {
+    if (document.getElementById('mpGone')) return;
+    const ov = document.createElement('div');
+    ov.id = 'mpGone';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="mpCodeCard mpGoneCard"><p class="mpCodeBody mpGoneBody"></p>'
+      + '<div class="mpCodeBtns"><button type="button" class="mpOk"></button></div></div>';
+    ov.querySelector('.mpGoneBody').textContent = t('delGone');
+    const ok = ov.querySelector('.mpOk'); ok.textContent = t('delOk');
+    ok.addEventListener('click', () => { ov.remove(); labelTitle(); });
+    document.body.appendChild(ov);
+  }
+
   function onSystem(code, arg) {
     switch (code) {
       case SYS.KICK: {
@@ -997,6 +1091,12 @@ function build(deps) {
         const k = 'mpKick_' + arg;
         const txt = tf('mpSys_kick', { WHY: t(k) !== k ? t(k) : '' });
         ui.banner(txt, 6000); if (chat) chat.system(txt, 'error');
+        // D0-15C: chủ dự án vừa xoá tài khoản theo yêu cầu → quên tài khoản trên MÁY NÀY + hộp báo rõ. Đóng hộp
+        // xong labelTitle() đưa màn đầu về ô tạo tài khoản mới (không còn tài khoản để khôi phục).
+        if (Number(arg) === KICK_REASON.ACCOUNT_DELETED) {
+          try { session.forget(); } catch (e) { }
+          showAccountGone();
+        }
         return;
       }
       case SYS.RESTART_IN: { const txt = tf('mpSys_restart', { S: arg }); ui.banner(txt, 5000); if (chat) chat.system(txt); return; }
@@ -1118,6 +1218,8 @@ function build(deps) {
       ui, t, tf, releaseKeys: deps.input.releaseKeys,
       isTouch: () => !!deps.input.input.isTouch,
       nameOf,
+      // D0-15C: nút chân bảng 👥 — người chơi đang trong thành phố cũng yêu cầu xoá được (đóng bảng rồi mở hộp).
+      onDeleteRequest: () => openDeleteBox(),
       onSend(text) {
         if (conn !== 'live') { chat.system(t('chatOffline'), 'error'); return false; }
         wpost({ t: 'chat', channel: CHANNEL.SAY, text });
@@ -1165,6 +1267,11 @@ function build(deps) {
       if (ov) {
         const p = ov.querySelector('.mpOverBody'); if (p) p.textContent = t('ptOver');
         const ok = ov.querySelector('.mpOk'); if (ok) ok.textContent = t('ptOk');
+      }
+      const gone = document.getElementById('mpGone');
+      if (gone) {
+        const p = gone.querySelector('.mpGoneBody'); if (p) p.textContent = t('delGone');
+        const ok = gone.querySelector('.mpOk'); if (ok) ok.textContent = t('delOk');
       }
       if (ageBoxEl) {
         const h = ageBoxEl.querySelector('h3'); if (h) h.textContent = t('ageTitle');
@@ -1292,6 +1399,9 @@ function build(deps) {
       // D0-9: bơm một EVENT CHAT_MODE y như máy chủ gửi (đi qua đúng applyChatMode); mở chat + bảng câu; đọc trạng thái.
       chatMode: (m, reason, waitMin) => { applyChatMode(m, reason, waitMin); return true; },
       openPhrases: () => { if (!chat) return false; chat.open(); chat.showPhrases(); return true; },
+      // D0-15C: mở hộp xoá tài khoản / hiện hộp "tài khoản đã bị xoá" — không cần máy chủ (chụp màn hình QA).
+      openDeleteBox: () => { try { openDeleteBox(); return true; } catch (e) { return false; } },
+      deleteGone: () => { try { showAccountGone(); return true; } catch (e) { return false; } },
       chatModeState: () => (chat ? chat.modeState() : {
         mode: chatModePending.mode, reason: chatModePending.reason, waitMin: chatModePending.waitMin,
         inputVisible: false, phrasesOpen: false,

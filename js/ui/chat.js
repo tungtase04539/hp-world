@@ -47,7 +47,7 @@ export function modeNoteKey(mode, reason) {
   return 'chatMode_' + r;
 }
 
-export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, nameOf, isTouch, listPlayers }) {
+export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, nameOf, isTouch, listPlayers, onDeleteRequest }) {
   const hud = document.getElementById('hud') || document.body;
   const box = document.createElement('div');
   box.id = 'chatBox';
@@ -97,9 +97,20 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
   pp.id = 'playersPanel';
   pp.className = 'hidden';
   pp.setAttribute('role', 'dialog');
-  pp.innerHTML = '<button class="closeX" type="button">✕</button><h3></h3><div id="ppList"></div><h4></h4><div id="ppBlocked"></div>';
+  pp.innerHTML = '<button class="closeX" type="button">✕</button><h3></h3><div id="ppList"></div><h4></h4><div id="ppBlocked"></div>'
+    + '<button id="ppDelete" type="button" class="ppDel hidden"></button>';
   document.body.appendChild(pp);
   pp.querySelector('.closeX').addEventListener('click', () => hidePlayers());
+  // D0-15C: chân bảng 👥 — "Yêu cầu xoá tài khoản" (chỉ khi net.js truyền hàm xử lý). Đóng bảng rồi mới mở hộp xác nhận.
+  const ppDel = pp.querySelector('#ppDelete');
+  if (ppDel && typeof onDeleteRequest === 'function') {
+    ppDel.classList.remove('hidden');
+    ppDel.addEventListener('click', (e) => {
+      try { e.stopPropagation(); } catch (err) { }
+      hidePlayers();
+      try { onDeleteRequest(); } catch (err) { }
+    });
+  }
 
   const blocked = new Set();
   const blockedNames = new Map();   // netId → tên lúc chặn (cho mục "Đã chặn")
@@ -200,6 +211,7 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
     peopleBtn.title = t('ppTitle'); peopleBtn.setAttribute('aria-label', t('ppTitle'));
     pp.querySelector('h3').textContent = t('ppTitle');
     pp.querySelector('h4').textContent = t('ppBlocked');
+    if (ppDel) ppDel.textContent = t('delBtn');
     // D0-9: bảng câu — dựng một lần, đổi ngôn ngữ chỉ thay chữ
     phrasesTitle.textContent = t('chatPresetTitle');
     phraseBtn.title = t('chatPresetTitle');

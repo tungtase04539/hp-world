@@ -6,6 +6,9 @@
 //   POST /v1/auth/recover {code, deviceId}                  → 200 {accessToken, accessExpiresIn, refreshToken, refreshExpiresAt, account}
 //   POST /v1/account/age  {accessToken, ageBand}            → 200 {account} · 400 bad_age_band · 401 unauthorized ·
 //                         403 age_change_denied (raise after a declaration) · 403 age_blocked (u12: stored, then refused)
+//   POST /v1/account/delete-request {accessToken}           → 200 {request: {id, status, requestedAt}, already} ·
+//                         401 unauthorized · 429 rate_limited {retryAfterS}   (Đợt 0 D0-15S: only a request — the owner
+//                         erases from the admin page; every other body field is ignored, never stored or logged)
 //   account = {id, kind, nickname, discriminator, displayName, ageBand}      displayName = "Nick#1234"
 // Errors: JSON {error: code}: 400 bad_request | device_invalid | nickname_invalid {reason} | age_band_required |
 //   bad_age_band ; 403 invite_required | invite_invalid | banned | age_blocked | age_change_denied ; 401 unauthorized |
@@ -330,9 +333,10 @@ export function register(app) {
            AND (a.age_band IS NULL OR array_position($3::text[], $2) <= array_position($3::text[], a.age_band))
         RETURNING a.id, a.kind, a.age_band, prev.age_band AS old_band`, [accountId, ageBand, AGE_BANDS]);
     if (!r) {
-      // Nothing was written. Read the row once only to choose the right error.
+      // Nothing was written. Read the row once only to choose the right error. An erased account (tombstone,
+      // status = 'deleted', D0-15S) is gone for the player: 401 like a missing row — a banned account stays 403.
       const cur = await db.one('SELECT status FROM accounts WHERE id = $1', [accountId]);
-      if (!cur) { m.inc(1, { r: 'age_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+      if (!cur || cur.status === 'deleted') { m.inc(1, { r: 'age_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
       if (cur.status !== 'active') { m.inc(1, { r: 'age_banned' }); throw httpError(403, AUTH_ERR.BANNED); }
       m.inc(1, { r: 'age_denied' });
       throw httpError(403, API_ERR.AGE_CHANGE_DENIED);
@@ -355,6 +359,41 @@ export function register(app) {
     m.inc(1, { r: 'age_ok' });
     log.info('age band updated', { account: accountId, band: ageBand });
     return { account: accountJson(acc) };
+  }, { rateLimit: ipLimit('refreshIp') });
+
+  // ---- POST /v1/account/delete-request — ask the owner to erase this account (Đợt 0 D0-15S) ----------------------
+  // A request only: it never deletes anything and never blocks play. Deliberately NOT behind /v1/join, so a banned,
+  // under-12 or out-of-play-time account can still exercise its deletion right. Authentication, then the per-ACCOUNT
+  // limiter, then one INSERT arbitrated by deletion_requests_pending_idx (two tabs racing → one row; the loser reads the
+  // pending row back and answers already: true). Every body field except accessToken is ignored — never stored, never
+  // logged (no e-mail, no phone, no reason).
+  app.http.post('/v1/account/delete-request', async (req) => {
+    const b = req.json && typeof req.json === 'object' ? req.json : {};
+    const claims = await auth.verifyAccess(b.accessToken);
+    if (!claims) { m.inc(1, { r: 'delreq_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    const accountId = claims.sub;
+    const cur = await db.one('SELECT status FROM accounts WHERE id = $1', [accountId]);
+    if (!cur || cur.status === 'deleted') { m.inc(1, { r: 'delreq_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    limit('deleteRequestAccount', accountId);       // after auth, before any write; an `already` call spends one too
+    const ins = await db.one(`INSERT INTO deletion_requests (account_id) VALUES ($1) ON CONFLICT DO NOTHING
+        RETURNING id, status, requested_at`, [accountId]);
+    let row = ins;
+    let already = false;
+    if (!row) {
+      row = await db.one(`SELECT id, status, requested_at FROM deletion_requests WHERE account_id = $1 AND status = 'pending'`, [accountId]);
+      already = true;
+      if (!row) { m.inc(1, { r: 'delreq_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }   // erased meanwhile
+    }
+    if (!already && app.has('alerts')) {
+      // fire-and-forget: a missing/failing alert channel must never fail the request (async OR synchronous throw)
+      try {
+        const p = app.get('alerts').send('delete_request', 'Có yêu cầu xoá tài khoản mới. Mở trang quản trị → thẻ "Xoá tài khoản" để xử lý.');
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch { /* ignore */ }
+    }
+    m.inc(1, { r: already ? 'delreq_already' : 'delreq_ok' });
+    log.info('account deletion requested', { account: accountId, already });
+    return { request: { id: Number(row.id), status: row.status, requestedAt: new Date(row.requested_at).toISOString() }, already };
   }, { rateLimit: ipLimit('refreshIp') });
 
   // housekeeping: expired rows (kept 7 days after expiry) and revoked rows past the reuse-detection retention

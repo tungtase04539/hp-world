@@ -41,13 +41,18 @@ export async function flushRows(db, rows, now = Date.now()) {
     }
     if (play.length) {
       const js = JSON.stringify(play.map((r) => ({ id: r.accountId, s: Math.floor(r.play) })));
+      // Đợt 0 D0-15S: a row restored from `retry` after the owner erased the account must NOT bring play time back.
+      // The filter lives in the statement itself (JOIN accounts … status <> 'deleted'), so a write that was already in
+      // flight when the erase transaction ran is still a no-op afterwards.
       await q.query(
         `INSERT INTO playtime_daily (account_id, day, seconds)
-           SELECT v.id, $2::date, v.s FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer) WHERE v.s > 0
+           SELECT v.id, $2::date, v.s FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer)
+           JOIN accounts a ON a.id = v.id AND a.status <> 'deleted'
+          WHERE v.s > 0
          ON CONFLICT (account_id, day) DO UPDATE SET seconds = playtime_daily.seconds + EXCLUDED.seconds`, [js, vnDay(now)]);
       await q.query(
         `UPDATE accounts a SET play_seconds = a.play_seconds + v.s, last_seen = now()
-           FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer) WHERE a.id = v.id`, [js]);
+           FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer) WHERE a.id = v.id AND a.status <> 'deleted'`, [js]);
     }
   });
   return rows.length;
