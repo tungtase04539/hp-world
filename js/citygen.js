@@ -36,6 +36,7 @@ import {
   refreshPartyEdges, INFO, FP_ENUMS,
 } from './buildings_data.js';
 import { claimAt, claimOverlapFrac } from './claims.js';
+import * as RBM from './buildings_real.js';   // RB_PARK_KEEP (namespace: thiếu export → undefined)
 import { buildFacadeAtlas, MOD, ATLAS_N, ATLAS_ROWS, SIGN_CELLS, SIGN_EXT, SIGN_Y, PANEL_CELLS, BLADE_CELLS, BILL_CELLS } from './facade_atlas.js';
 import { FEF, FEZ, FE_OBS, FE_PANO } from './facade_evidence.js';
 import { TIER } from './device.js';
@@ -1350,6 +1351,9 @@ export function buildRealFabric(scene, ctx) {
     return false;
   };
   const maxR2 = ctx.maxR ? ctx.maxR * ctx.maxR : 0;
+  // chòi vườn hoa THẬT trong PARKS (process_buildings 11c, RB_PARK_KEEP = tâm): miễn claim mở 'park'/'plaza', claim khác vẫn giết
+  const PKEEP = RBM.RB_PARK_KEEP || [], OPEN_KINDS = ['park', 'plaza'];
+  const parkKeep = (x, z) => { for (const [kx, kz] of PKEEP) if (Math.abs(kx - x) < 1.5 && Math.abs(kz - z) < 1.5) return true; return false; };
   for (let b = 0; b < D.nB; b++) {
     const s = D.vStart[b], e = D.vStart[b + 1], n = e - s;
     // tâm diện tích + bbox
@@ -1364,9 +1368,11 @@ export function buildRealFabric(scene, ctx) {
     if (maxR2 && cx * cx + cz * cz > maxR2) { D.dead[b] = 1; st.deadFar++; continue; }
     if (ctx.reject && ctx.reject(cx, cz)) { D.dead[b] = 1; st.deadZone++; continue; }
     if (panoHit(s, n, x0, z0, x1, z1)) { D.dead[b] = 1; st.deadPano++; continue; }
-    if (claimAt(cx, cz)) { D.dead[b] = 1; st.deadClaim++; continue; }
+    const skipK = PKEEP.length && parkKeep(cx, cz) ? OPEN_KINDS : null;
+    if (claimAt(cx, cz, null, skipK)) { D.dead[b] = 1; st.deadClaim++; continue; }
     pts.length = n; for (let i = 0; i < n; i++) pts[i] = [D.x[s + i], D.z[s + i]];
-    if (claimOverlapFrac(pts) > 0.2) { D.dead[b] = 1; st.deadClaim++; continue; }
+    if (claimOverlapFrac(pts, null, skipK) > 0.2) { D.dead[b] = 1; st.deadClaim++; continue; }
+    if (skipK) st.parkKeep = (st.parkKeep || 0) + 1;
     if (gh(cx, cz) < LAND_H - 1.2) { D.dead[b] = 1; st.deadWater++; continue; }
   }
   // TƯỜNG CHUNG sau khi giết nhà (hợp đồng WP1 v1, js/buildings_data.js): cạnh PARTY của nhà SỐNG mà láng giềng che đã
