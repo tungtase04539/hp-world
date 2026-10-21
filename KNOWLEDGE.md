@@ -825,6 +825,26 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-21 (Đợt 6 TÍCH HỢP W6-A + B + C + D; Opus):** gốc b77c36b, merge --no-ff theo thứ tự A → B → C → D. Xung đột: `process_buildings`
+  (giữ cả 9c3 W6-A lẫn 9e W6-C — 9c3 chạy trước 9d, 9e sau 9d), 25 view đọc ảnh trùng C/D (pano_021/044/065 × 8, 070 h315: giữ bản
+  W6-C; `ds_pano_read --index-only` → 785 view), tệp sinh. **Thứ tự sinh lại** (`hp-world-work/wave6/integ/regen.sh`, chạy 2 lần md5
+  BẰNG nhau): `gen_roadmarks` · `gen_sightline` · `gen_facade_fp --collect audit/pano_read_v1 audit/fp_plan.json --merge-v1 <facade_fp
+  b77c36b> --min-views 6` → `process_buildings` → herokit (bản b77c36b → `rekey_herokit --from <buildings_real b77c36b>` → `gen_herokit
+  … --min-views 6 --keep <đã rekey>`) → `gen_view_evidence` (phép che `rbGrid` theo nhà MỚI — luôn chạy SAU process_buildings).
+  Kết quả: roadmarks/sightline_open y hệt WP; vân tay v3 nay 96 pano đọc ảnh (W6-C 67: thêm 32 pano W6-D) + 455 pano W4-A; nhà 43.341
+  (9c3: 27/38 view chạm, cắt 20, bỏ 29, rào tôn 2; 9e: 6 lô SINH bị ảnh phủ quyết / 333 thấy; vân tay 4.955, ngành trệt 234); hero 433
+  (rekey 406/407, giữ 294, thay 47), check_herokit 433/433 (c065f1a0); view_evidence 785 view/116 pano; mapdata không đổi (ROADS_DT
+  giữ chỉ số). Cổng: node --check, waterbfs, check_assets ĐỦ (8b8e42c), tests/ai 56/56, diag full (RTX 4060, tier 3) + lite (890M, tier 1)
+  "TẤT CẢ THỰC THỂ OK — 0 lỗi JS", mobile OK, tour 26 ảnh 0 lỗi JS, mp2_nonet ok (0 ws, 0 request xấu).
+  **Perf A/B cùng phiên RTX 4060 vs dot3 (538a181):** draw call/tam giác = TRUNG VỊ 15 khung/góc (`integ/perf_med.mjs`), 5 góc perf.mjs
+  × 2 lượt: tier 3 call 3.990 → 4.005 (+0,38 %), tam giác 39,41 → 39,19 M (−0,55 %); tier 1 (lite) call +0,37 %, tam giác +0,74 %;
+  khởi động 6 cặp xen kẽ hpReady trung vị 6,57 → 6,60 s (TB +0,08 s); fps 60 (vsync) cả hai. **BẪY perf.mjs:** cả dot3 lẫn bản mới có
+  KHUNG ĐỊNH KỲ ~500 call / +1,4 M tam giác (đo 1 khung/giây: 2/16 khung) — perf.mjs đo 1 khung nên cam_spawn ra 398 (dot3) vs 501 (mới)
+  thuần do lệch pha; so call/tam giác phải lấy trung vị nhiều khung. **Tour:** museum/port/rap78/ubnd ảnh tường y như dot3 (lỗi chọn điểm
+  của tour.mjs); nhaken/nhnn bản mới chọn điểm VÒNG DỰ PHÒNG nằm trong nhà (523,−71 blocked = true) vì điểm pano cũ có tia bên chạm
+  cây/ô mới (W6-D) — đứng đúng điểm cũ ở bản mới: Nhà Kèn + NHNN thông, đẹp (`integ/pts_ab.jpg`). Việc sau: tour.mjs lọc vòng dự phòng.
+  **CHƯA chấm giám khảo DeepSeek** (HTTP 402 hết số dư từ ~03:05 UTC) — nạp tiền rồi: lượt đọc đủ 4.385 view (W6-C post_read, sau đó
+  chạy lại regen.sh), chụp lại 4.408 view bản tích hợp + `ds_pano_compare` so 54,4 %.
 - **2026-10-21 (Đợt 6 W6-A — vật chắn gần camera theo ảnh thật; Opus điều phối, DeepSeek vision đọc ảnh):** đầu vào là đầu dò
   `tools/qa/pano_blockers.mjs` (W6 đọc ảnh, 795/4.408 view chắn < 8 m). Mới: `tools/ai/ds_sightline.mjs` (DeepSeek-V4.1-Flash vision,
   suy luận bật, REAL+GAME+sự kiện đo; 536 view fab/cellKept/obj/tree, $1,19) → `audit/sightline_v1/` (+ `_opus_review.json`);
