@@ -25,6 +25,15 @@ Số liệu gốc: `C:/Users/Admin/hp-world-work/collab/` (bench, `results.md`, 
 9. **Opus chỉ đọc kết quả ngắn và kiểm bằng máy**: một dòng JSON, test, diff. Không đọc lại toàn bộ những gì DeepSeek đã đọc.
 10. **Không bao giờ gửi bí mật hay dữ liệu người chơi.** Ba lớp: `ds_min.guardText` chạy trên MỌI đề gửi đi (`ds_min.chat`, `ds_lib.runDsCc`, `ds_cc` — finding/spec/brief nguyên văn cũng qua lá chắn); deny Read của `ds_cc`; bản sao làm việc không chứa bí mật (`prepWorkdir` mặc định worktree và TỪ CHỐI khi gặp `.env*`, `server/data`, khoá). Nếu lá chắn báo, KHÔNG được lách hay gỡ-rồi-gửi: sửa đề.
 
+## 0b. Giờ thấp điểm — xếp lịch việc DeepSeek (21/10/2026)
+- Cao điểm 01:00–04:00 + 06:00–10:00 UTC, thứ Hai–Sáu (= 08–11 + 13–17 giờ VN), giá ×2. Thấp điểm: mọi giờ khác + cuối tuần.
+- Việc lớn (đọc/chấm hàng nghìn ảnh, quét nghiên cứu, fan-out > ~$1): BẮT BUỘC `node tools/ai/ds_offpeak.mjs run -- <lệnh resumable>` — tự chờ,
+  tự dừng trước giờ cao điểm 30 s và chạy tiếp ở khung rẻ sau (`status` xem giờ). Việc nhỏ tương tác thì chạy luôn.
+- Thứ tự hợp lý: trong giờ cao điểm làm phần KHÔNG cần DeepSeek (Claude thiết kế/review, code, chụp GPU, test); chuẩn bị đề + công cụ
+  để khi vào thấp điểm chỉ việc bấm chạy. Ví dụ đợt 6: dựng/kiểm pipeline trên mẫu 20 ảnh lúc cao điểm, đọc đủ 4.385 ảnh lúc 04:00 UTC.
+- Bài học 21/10: tác tử Sonnet chạy ds_fanout nền rồi TRẢ KẾT QUẢ SỚM → tiến trình nền bị giết, cả 8 việc nghiên cứu mất trắng.
+  Tác tử điều phối PHẢI đợi việc nền xong (vòng chờ có giới hạn) trước khi trả kết quả.
+
 ---
 
 ## 1. Số đo nền (DeepSeek-V4.1-Flash, giờ thấp điểm, 18/10/2026)
