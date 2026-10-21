@@ -1004,6 +1004,27 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   RTX 8,17 → 8,13 s, 890M 10,14 → 10,18 s, lite 8,80 → 9,00 s). **CHƯA làm** (bước 6 kế hoạch, đo riêng): nới PANO_CLEAR 6 m theo nhóm
   cây gần của ảnh (thiếu cây cạnh camera — mức 3,51), bụi/chậu từ nhóm `shrub_potted`, lim xẹt; giám khảo v3 A/B ~440 view (DeepSeek
   giờ thấp điểm) chưa chạy.
+  **Vòng sửa 1 (phản biện, 22/10)** — đồ nghề `hp-world-work/trees/review/` (ctxloss.mjs, cardprobe.mjs, r1/): (a) **MẤT NGỮ CẢNH
+  WebGL → impostor rỗng vĩnh viễn** (mọi cây > NEAR_R biến mất cả phiên; tái hiện 890M: 639.620 px alpha → 0 sau
+  `WEBGL_lose_context`): `buildTrees` nghe `'webglcontextrestored'` trên `renderer.domElement` → `impBaked = false` ⇒ nướng lại khung
+  kế (đo lại: 642.704 → 642.704 px, TIER 3 và LITE). BẪY CHUNG: mọi dữ liệu CHỈ-GPU (render target nướng, buffer đã nhả `.array`)
+  phải tự dựng lại khi khôi phục — three chỉ tự tải lại texture/buffer còn nguồn CPU. (b) **VRAM**: rt impostor bền KHÔNG còn bộ
+  đệm sâu (−16 MB TIER 3 / −4 MB LITE): nướng vào đích TẠM có sâu, chép texel↔texel (RawShader NoBlending, Nearest) sang rt bền
+  (mip tự sinh) rồi `dispose` đích tạm. Canvas atlas 4096×2048 GIỮ (three cần `.image` để tải lại sau mất ngữ cảnh). (c) **THẺ LÁ
+  "BAY"**: neo theo KHE HỞ mép thẻ↔gỗ: tâm ≤ `CARD_TETHER` 0,7 + 0,5 × cạnh nhỏ nhất (tua mép `CARD_TETHER_EDGE` 0,9 + 0,6×); thẻ
+  LẤP VỎ TÁN neo vào điểm GỖ gần nhất (`limbPts`: mẫu 0,5 m dọc mọi cành + leader, gom trong `limb()`) thay vì chỉ điểm neo đầu/giữa
+  cành với trần 1,6 m. Probe hình học (`cardprobe.mjs`, SwiftShader — không GPU; khe = khoảng cách tâm thẻ → đỉnh gỗ gần nhất − nửa
+  cạnh): thẻ khe > 0,8 m TIER 3 216/2.911 (7,4 %) → 14 (0,5 %; dot3 0,3 %), p99 0,99 → 0,73 m; LITE 18/1.608 (1,1 %). Độ kín thẻ
+  chùm 50/50 → 65/35 chùm/thẻ (cây thưa bớt thẻ LẺ của chùm đã bỏ). (d) **CAU → CỌ** chỉ ở công viên/vườn/sân (src 6), không đổi
+  cây cau trồng ≥ 9 m và chỗ view ảnh quanh đó THẤY cau/cọ (`evHasSpecies(x,z,4).hit`) — hè phố không còn cọ quạt (A/B mù
+  pano_062_h315 thua vì cau vua cao → cọ thấp); cọ toàn TP 29 → 2. (e) **XUYÊN SÁNG** nhân theo độ sáng điểm ảnh lá
+  (`smoothstep(0,03; 0,17; lum)`) + rim chặn 0,45-0,75 (trước 0,3-1,0 đều cả thẻ ⇒ "ô vuông xanh chanh"); lá bàng đỏ 2,5 → 0,6 %,
+  vàng 4,5 → 2,4 % ("chấm cam" tháng 10); ô CHỒI non V 0,67 → 0,58. **Đo** (A/B cùng phiên với dot3, `review/r1/`): tam giác cây
+  probe2 RTX = vòng trước ±0,6 % (cọ ít hơn), nhóm vẽ không đổi; perf.mjs RTX call −9..−97, tam giác −3..−27 %, hpReady 8,53 →
+  8,21 s; 890M TIER 3 (2 lượt — call/tam giác cam_spawn/lake LẬT ±90 call giữa các lượt của CÙNG bản: nhiễu nạp ô, không phải cây)
+  lượt 2 call −9..−11, hpReady 6,88 → 7,16 s (lượt 1 7,40 → 8,10: `fabric` +276 ms, ngoài cây); LITE call −7..−9, tam giác −5..−7 %,
+  hpReady 7,09 → 6,73 s. JS cây/khung 0,03 ms. Cổng: diag full RTX + lite 890M 0 lỗi JS, mobile, tour 27 ảnh, WebGL1, waterbfs,
+  check_assets, check_herokit 688/688, evlife_check.
 
 - **2026-10-21 (WP7-E — bộ đo ghép cặp A/B cho đợt 7, F4 DeepSeek):** thêm `tools/ai/ds_pano_ab.mjs`, `tools/ai/pano_ab_prompt.md`
   (v3-ab), `tools/qa/make_triptych.py`, `tools/qa/ab_select.mjs`, `tools/qa/fb_probe.py`, `tests/ai/ds_pano_ab.test.mjs`,
