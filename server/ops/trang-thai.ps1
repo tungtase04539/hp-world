@@ -1,8 +1,10 @@
 ﻿# server/ops/trang-thai.ps1 — XEM TÌNH TRẠNG MÁY CHỦ: đang chạy không, bao nhiêu người, sao lưu gần nhất, tunnel,
 # và AN TOÀN: cổng nào đang mở ở địa chỉ nào (chỉ được là 127.0.0.1 — tức là chỉ máy này).
 #   powershell -ExecutionPolicy Bypass -File server\ops\trang-thai.ps1        (-TestMode cho bản thử)
-param([switch]$TestMode)
+#   ... -PagesUrl <địa chỉ>  so phiên bản với trang chơi này thay cho danh sách "sites" trong tools/pages_manifest.json
+param([switch]$TestMode, [string]$PagesUrl)
 . "$PSScriptRoot\chung.ps1"
+if ($PagesUrl) { $env:HPMP_PAGES_URL = $PagesUrl }
 $s = Get-HpSettings -TestMode:$TestMode
 $bad = 0
 Write-Host ''

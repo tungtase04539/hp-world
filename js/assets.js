@@ -40,7 +40,27 @@ const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/le
 // assets-storage 2026-09-05 — trước đó chưa bao giờ được đẩy nên mọi máy LITE gặp 404 rồi tải lại bản gốc).
 // LITE giờ = TIER ≤ 1 (device.js) — laptop cảm ứng KHÔNG còn bị đưa vào đây. Lite lỗi → forceFull thử lại NGAY.
 // chỉ bản gốc quá khổ (>20MB) mới cần raw.githubusercontent
-const cdnURL = (u) => (IS_LOCAL ? u : (OVERSIZE.has(u) ? RAWGH : JSDELIVR) + u);
+//
+// NGUỒN GLB — MỘT quy tắc theo hostname (21/10/2026: repo chuyển RIÊNG TƯ → jsDelivr/raw.githubusercontent hết đọc được):
+//   'pages' = host *.pages.dev (Cloudflare Pages, gồm bản xem trước <mã>.<dự án>.pages.dev): GLB CÙNG origin
+//             ('assets/…', 'assets_lite/…' do tools/build_pages.mjs đóng vào bản dựng) + '?v=<ASSETS_SHA>' (tên tệp giữ nguyên
+//             qua các lần đổi asset; _headers cache bất biến 1 năm → khoá cache phải đổi theo SHA).
+//   'local' = localhost/127.0.0.1: tệp local như trước.
+//   'cdn'   = mọi host khác (mirror GitHub Pages *.github.io trong lúc chuyển): jsDelivr ghim SHA, OVERSIZE qua raw.
+// Vì sao hostname mà không đọc version.json: PRELOAD_HINT bấm tải NGAY lúc nạp module (trước mọi await) — cần biết nguồn
+// đồng bộ; và một tên miền riêng sau này chỉ cần thêm vào PAGES_HOST. Kiểm thử (CHỈ localhost/127.0.0.1, host khác bỏ qua):
+// ?assetsrc=pages (giả lập Cloudflare Pages) / ?assetsrc=cdn (giả lập mirror GitHub) — tools/qa/pages_net.mjs.
+const PAGES_HOST = /\.pages\.dev$/i;
+export const ASSET_SRC = (() => {
+  if (PAGES_HOST.test(location.hostname)) return 'pages';
+  if (!IS_LOCAL) return 'cdn';
+  let f = null;
+  try { f = new URLSearchParams(location.search).get('assetsrc'); } catch (e) { }
+  return f === 'pages' || f === 'cdn' ? f : 'local';
+})();
+const cdnURL = (u) => (ASSET_SRC === 'local' ? u
+  : ASSET_SRC === 'pages' ? u + '?v=' + ASSETS_SHA
+  : (OVERSIZE.has(u) ? RAWGH : JSDELIVR) + u);
 export const assetURL = (url, forceFull) => cdnURL((LITE && !forceFull) ? url.replace(/^assets\//, 'assets_lite/') : url);
 // Bản lite của CÙNG model (twin LOD xa cho tier ≥ 2): luôn assets_lite/ — OVERSIZE chỉ áp cho tên bản gốc.
 export const assetLiteURL = (url) => cdnURL(url.replace(/^assets\//, 'assets_lite/'));

@@ -1,0 +1,55 @@
+{
+  "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
+  "include": [
+    { "glob": "index.html", "why": "trang game (importmap three → lib/, nạp js/main.js, css/style.css, manifest.json)" },
+    { "glob": "css/**/*.css", "why": "css/style.css — index.html <link rel=stylesheet>" },
+    { "glob": "js/**/*.js", "why": "toàn bộ mã game: import tĩnh từ js/main.js + import động js/net/*.js, js/ui/chat.js (khi có ?server=), Worker module js/facade_atlas_worker.js, js/net/net_worker.js; netprobe.html dùng js/shared/*.js" },
+    { "glob": "lib/**/*.js", "why": "three.module.js + lib/jsm/** (importmap 'three' và 'three/addons/')" },
+    { "glob": "manifest.json", "why": "PWA manifest — index.html <link rel=manifest>" },
+    { "glob": "sw.js", "why": "Service Worker cache GLB — js/main.js đăng ký './sw.js' trên https" },
+    { "glob": "netprobe.html", "why": "trang đo mạng gửi cho người thử (docs/multiplayer/VAN_HANH.md §12); import js/shared/codec.js, protocol.js, clock.js" }
+  ],
+  "exclude": [
+    { "glob": "js/shared/{grid,move,spawns,textfilter}.js", "why": "chỉ máy chủ/bot dùng (AOI, kiểm di chuyển, điểm hồi sinh, lọc chat phía máy chủ) — trình duyệt không import" },
+    { "glob": "lib/jsm/environments/RoomEnvironment.js", "why": "không còn ai import (daynight.js nướng PMREM bầu trời thay)" },
+    { "glob": "lib/jsm/postprocessing/{OutputPass,RenderPass}.js", "why": "post.js không dùng" },
+    { "glob": "lib/jsm/shaders/OutputShader.js", "why": "chỉ OutputPass dùng" }
+  ],
+  "glb": {
+    "_doc": "GLB KHÔNG nằm trên nhánh code: lấy từ object git của commit ASSETS_SHA (js/assets.js, nhánh assets-storage) — không tải từ GitHub. Tập URL = tools/asset_urls.mjs collectGlbUrls (y như tools/check_assets.mjs) TRỪ IP_REMOVED (gỡ vì bản quyền, không phát hành). Mỗi URL chép cả assets/x.glb lẫn assets_lite/x.glb.",
+    "dirs": [
+      "assets/",
+      "assets_lite/"
+    ]
+  },
+  "deny": [
+    { "glob": "audit/**", "why": "ảnh Google Street View/Earth — CHỈ đối chiếu nội bộ (bản quyền 21/10/2026)" },
+    { "glob": "server/**", "why": "máy chủ multiplayer chạy riêng; có cấu hình/vận hành" },
+    { "glob": "docs/**", "why": "tài liệu nội bộ" },
+    { "glob": "tools/**", "why": "công cụ dev (game không đọc lúc chạy)", "exceptExactIncludes": true },
+    { "glob": "tests/**", "why": "kiểm thử" },
+    { "glob": "proto/**", "why": "nguyên mẫu dev" },
+    { "glob": "**/*.md", "why": "tài liệu" },
+    { "glob": "**/*.log", "why": "nhật ký đo" },
+    { "glob": "**/*.{jpg,jpeg,png,webp,gif,bmp,tif,tiff,heic,avif}", "why": "ảnh raster: game không dùng ảnh rời — chặn mọi đường lọt ảnh Google", "exceptExactIncludes": true }
+  ],
+  "limits": {
+    "maxFileBytes": 26214400,
+    "maxFiles": 20000
+  },
+  "sites": [
+    {
+      "name": "Cloudflare Pages",
+      "url": "https://haiphong3d.pages.dev/",
+      "project": "haiphong3d",
+      "active": true,
+      "_doc": "tools/deploy_pages.mjs lấy tên dự án mặc định ở đây; server/ops (chung.ps1) so version.json của mọi site active. Nếu Cloudflare cấp tên khác (tên đã có người dùng) thì sửa cả url lẫn project."
+    },
+    {
+      "name": "GitHub Pages (mirror cũ)",
+      "url": "https://tungtase04539.github.io/hp-world/",
+      "active": true,
+      "_doc": "Sau khi repo chuyển riêng tư và tắt workflow deploy-pages.yml: đổi active thành false (VAN_HANH mục 17)."
+    }
+  ]
+}

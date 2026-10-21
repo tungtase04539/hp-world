@@ -51,6 +51,11 @@ mời) rồi mới đóng.
 Trang quản trị: **http://127.0.0.1:9101/admin**. Trang này chỉ mở được trên chính máy này. Mã đăng nhập là dòng
 `ADMIN_TOKEN=` trong file `server\.env`.
 
+> **Trang chơi chuyển sang Cloudflare Pages (mục 17).** Sau khi làm xong mục 17, mọi link
+> `https://tungtase04539.github.io/hp-world/…` trong sổ tay này đổi thành **`https://haiphong3d.pages.dev/…`** (giữ nguyên
+> phần phía sau, ví dụ `?server=…` hoặc `netprobe.html?s=…`), và "đưa bản mới lên GitHub Pages" đổi thành lệnh
+> **`node tools/deploy_pages.mjs`**.
+
 ---
 
 ## 1. Chuẩn bị (chỉ làm một lần)
@@ -602,3 +607,64 @@ Vì lý do này, trong buổi thử **chỉ ngắt khi thật cần**, và đừ
 4. **Những người đã từng chơi bằng link tạm**: trình duyệt của họ còn nhớ địa chỉ `...trycloudflare.com` cũ, nhưng game
    **bỏ địa chỉ tạm đã nhớ** khi đã có máy chủ mặc định (js/net/config.js) — mở link thường là vào máy chủ mới. Lần đầu trên
    địa chỉ mới họ nhập mã khôi phục một lần (như 16.5).
+
+---
+
+## 17. Chuyển sang Cloudflare Pages + repo riêng tư
+
+**Vì sao.** Kho mã trên GitHub có ảnh Google Street View chỉ dùng để đối chiếu nội bộ (thư mục `audit/`), nên kho phải chuyển
+sang **riêng tư**. Khi kho riêng tư thì trang chơi `https://tungtase04539.github.io/hp-world/` (GitHub Pages miễn phí) **và**
+chỗ tải mô hình 3D (jsDelivr, raw.githubusercontent) đều **ngừng chạy**. Thay bằng **Cloudflare Pages** (miễn phí): game và
+mô hình 3D nằm chung một chỗ, **`https://haiphong3d.pages.dev/`**. Bản đưa lên chỉ gồm đúng các tệp game cần khi chạy — không
+có ảnh `audit/`, mã máy chủ, tài liệu, khoá bí mật, và không có các mô hình đã gỡ vì bản quyền.
+
+Làm **đúng thứ tự** dưới đây, một lần, khoảng 30 phút. Mở PowerShell trong `C:\Users\Admin\hp-world` như mục 0 (cách 3).
+
+1. **Đăng nhập Cloudflare (chỉ một lần trên máy này).** Dán:
+   `npx --yes wrangler@4 login`
+   → trình duyệt mở trang Cloudflare → đăng nhập **tài khoản Cloudflare của anh** (cùng tài khoản dùng cho tunnel) → bấm
+   **Allow**. PowerShell báo đăng nhập thành công. (Lệnh này chỉ anh chạy, trên máy anh; không gửi ai kết quả của nó.)
+2. **Đưa game lên.** Dán:
+   `node tools/deploy_pages.mjs`
+   Lần đầu mất vài phút (tải khoảng 115 MB lên). Cuối cùng phải thấy:
+   **`XONG: https://haiphong3d.pages.dev/ đang chạy bản xxxxxxx.`**
+   - Thấy **"CHƯA ĐĂNG NHẬP Cloudflare"** → làm lại bước 1.
+   - Thấy **"CHÚ Ý … chưa báo bản"** → đợi 2 phút rồi chạy lại lệnh (trang mới cần ít phút để có tên miền).
+   - Cloudflare in ra một địa chỉ **khác** `haiphong3d.pages.dev` (tên đã có người dùng) → ghi lại địa chỉ đó, báo lập trình
+     viên sửa `tools/pages_manifest.json`; ở các bước sau dùng địa chỉ đó thay cho `haiphong3d.pages.dev`.
+3. **Kiểm tra trang mới.** Mở `https://haiphong3d.pages.dev/` trên máy tính **và** trên điện thoại: màn chờ hiện, bấm **Bắt
+   đầu**, đi lại gần **Nhà hát lớn** thấy mô hình 3D đầy đủ. Bấm nút **LITE** trên màn chờ, thử lại một lần.
+4. **Cho máy chủ game nhận trang mới.** Mở `server\.env` bằng Notepad, tìm dòng bắt đầu bằng `ALLOWED_ORIGINS=` và thêm
+   `https://haiphong3d.pages.dev,` **ngay sau dấu `=`** (không có dấu `/` ở cuối), ví dụ:
+   `ALLOWED_ORIGINS=https://haiphong3d.pages.dev,https://tungtase04539.github.io,http://localhost:*,http://127.0.0.1:*`
+   Lưu tệp, nhấp đúp `tat-may-chu.cmd`, rồi mở lại máy chủ như mọi khi (`mo-may-chu-tam-thoi.cmd` hoặc `mo-may-chu.ps1`).
+   Kiểm tra: mở `https://haiphong3d.pages.dev/?server=<địa chỉ máy chủ>` → vào được chơi chung.
+5. **Đổi link gửi bạn bè.** Từ nay gửi `https://haiphong3d.pages.dev/?server=<địa chỉ máy chủ>` (thay cho link `github.io`);
+   trang đo mạng: `https://haiphong3d.pages.dev/netprobe.html?s=<địa chỉ máy chủ>`. Với trình duyệt, đây là **trang mới**:
+   lần đầu bạn bè được hỏi lại hộp **"Máy chủ lạ"** và phải nhập **mã khôi phục** một lần (như mục 16.5) — dặn họ giữ mã;
+   lựa chọn chất lượng/ngôn ngữ về mặc định.
+6. **CHỈ SAU KHI bước 2–5 đã xong**, chuyển kho sang riêng tư. Dán:
+   `gh repo edit tungtase04539/hp-world --visibility private --accept-visibility-change-consequences`
+7. **Tắt GitHub Pages.** Dán:
+   `gh workflow disable deploy-pages.yml -R tungtase04539/hp-world`
+   rồi nhờ lập trình viên đổi `"active": true` thành `"active": false` ở mục **GitHub Pages (mirror cũ)** trong
+   `tools/pages_manifest.json` (để `trang-thai` thôi so phiên bản với trang cũ đã tắt).
+
+**Từ đó về sau:** mỗi lần có bản game mới, lập trình viên (hoặc anh) chạy `node tools/deploy_pages.mjs` — không còn "đẩy lên
+GitHub Pages". `trang-thai.cmd` và `mo-may-chu` tự so phiên bản với trang Cloudflare: trong lúc còn chạy cả hai trang (giữa
+bước 2 và bước 7), mục **"Phiên bản"** có **3** dòng [OK] (máy chủ + 2 trang chơi); sau bước 7 còn **2** dòng.
+Muốn so với một trang khác: thêm `-PagesUrl https://…` sau lệnh `trang-thai.ps1` / `mo-may-chu.ps1`.
+
+**Làm sai thứ tự thì hỏng gì:**
+
+| Làm sai | Hậu quả |
+|---|---|
+| Chuyển kho riêng tư (bước 6) **trước** khi trang Cloudflare chạy (bước 2–3) | Link `github.io` chết ngay, mô hình 3D không tải được → bạn bè **không vào được** cho tới khi làm xong bước 1–3 |
+| Quên bước 4 (`ALLOWED_ORIGINS`) | Trang Cloudflare chơi một mình được nhưng **không vào được máy chủ** (máy chủ từ chối trang lạ) |
+| Gửi link mới (bước 5) trước bước 4 | Bạn bè mở link mới bị báo lỗi kết nối máy chủ |
+| Tắt workflow (bước 7) trước bước 6 | Không hỏng, nhưng trang `github.io` đứng ở bản cũ |
+| Quên đổi `"active": false` (bước 7) | `trang-thai` cảnh báo mãi "GitHub Pages … bản cũ" |
+| Chạy `deploy_pages` khi chưa đăng nhập | Không hỏng gì: lệnh dừng và in lại hướng dẫn bước 1 |
+
+> Ghi chú kỹ thuật: `tools/build_pages.mjs` (dựng từ commit git, danh sách cho phép `tools/pages_manifest.json`, tự từ chối nếu
+> có tệp cấm / tệp > 25 MB / > 20.000 tệp), `tools/deploy_pages.mjs`; KNOWLEDGE §9.

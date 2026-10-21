@@ -279,6 +279,8 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Nhánh mồ côi **`assets-storage`** chứa `assets/*.glb`; game tải qua
   `https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/` (CORS *, giới hạn 100MB/file).
 - `js/assets.js`: `ASSET_BASE` = '' khi localhost (dùng assets/ local), ngược lại = raw CDN.
+  **Từ 21/10/2026:** `ASSET_SRC` — `*.pages.dev` (Cloudflare Pages) tải GLB CÙNG origin (`assets/…?v=<ASSETS_SHA>`, đóng vào bản
+  dựng bởi `tools/build_pages.mjs`); jsDelivr/raw chỉ còn cho mirror GitHub Pages trong lúc chuyển (§9).
 - `.gitignore` có `assets/*.glb` trên nhánh code. Khi thêm model mới:
   1) để file vào `assets/` local để test; 2) commit file đó vào nhánh `assets-storage` và push;
   3) code chỉ cần `registerModel(url:'assets/xxx.glb')`.
@@ -684,12 +686,53 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 9. Deploy
 
-- Workflow `.github/workflows/deploy-pages.yml`: push nhánh làm việc → mirror sang `gh-pages` (force).
+- **CLOUDFLARE PAGES (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
+  chết GitHub Pages (gói free), jsDelivr và raw.githubusercontent ⇒ game + GLB phục vụ CÙNG origin `https://haiphong3d.pages.dev/`.
+  - `node tools/build_pages.mjs [--commit <rev>] [--out <dir>]` → `C:/Users/Admin/hp-world-work/pages/dist` (+ `dist.build.json`
+    = dấu "do build_pages tạo", danh sách tệp). Đọc **object git của commit** (`git ls-tree`/`cat-file`), KHÔNG đọc cây làm việc.
+    Chép CHỈ tệp khớp `tools/pages_manifest.json` `include` (trừ `exclude`: js/shared chỉ máy chủ dùng, addon three không ai
+    import). GLB: tập URL `tools/asset_urls.mjs` (chung với `check_assets.mjs`) **TRỪ IP_REMOVED**, cả `assets/` lẫn
+    `assets_lite/`, lấy từ object git của ASSETS_SHA (không tải từ GitHub). Sinh `version.json` {sha,date}, `_headers`, `404.html`
+    (**bắt buộc**: thiếu 404.html thì Pages coi là SPA, tệp thiếu trả index.html 200 → GLB lite "tải được" HTML, sw.js cache nó).
+    **TỪ CHỐI** khi: tệp > 25 MiB, > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
+    node_modules .git .github *.md .env* khoá *secret* *credential*; tools/ và ảnh raster chỉ miễn khi ghi ĐÍCH DANH trong include;
+    + `deny` của manifest), import/`new URL(…, import.meta.url)`/src/href tương đối trỏ tới tệp không có trong bản dựng.
+    Bản 21/10: 114 tệp, 114,7 MB (97 mã 7,2 MB + 14 GLB 107,5 MB), lớn nhất `assets/nhatho.glb` 19,1 MB.
+  - `node tools/deploy_pages.mjs [--project haiphong3d] [--dry-run]`: `wrangler whoami` (chưa đăng nhập → in bước cho chủ dự án,
+    thoát 2, KHÔNG tự login) → build → tạo dự án nếu chưa có → `wrangler pages deploy <dist> --project-name … --branch main` →
+    đọc lại `version.json`. Wrangler qua env `HPW_WRANGLER` (mặc định `npx --yes wrangler@4`; test dùng `tests/pages/stub_wrangler.mjs`).
+  - **Nguồn GLB** (`js/assets.js` `ASSET_SRC`, MỘT quy tắc theo hostname — PRELOAD_HINT tải ngay lúc nạp module nên phải biết
+    đồng bộ, không chờ version.json được): `*.pages.dev` → `'pages'` = cùng origin + `?v=<ASSETS_SHA>` (tên tệp không đổi qua các
+    lần đổi asset mà `_headers` cache bất biến 1 năm → khoá cache theo SHA; `sw.js` cache-first cho URL này); localhost →
+    `'local'`; host khác (mirror `*.github.io`) → `'cdn'` (jsDelivr/raw như cũ). Tên miền riêng sau này: thêm vào `PAGES_HOST`.
+    Kiểm thử trên localhost: `?assetsrc=pages|cdn` (host khác bỏ qua cờ). `HPW_QA_EXTRA='&assetsrc=pages'` nối vào URL của mọi
+    công cụ dùng `openGame` (diag/mobile/tour/perf) và `mp2_nonet`.
+  - `node tools/qa/pages_net.mjs --port <p> --runs pages:full,cdn:full,pages:lite,pages:mobile,pages:full:server` (khoá GPU, chặn
+    Service Worker để fetch trong Worker cũng được ghi): mọi request cùng origin + host ngoài theo từng chế độ. Đo 21/10 trên
+    dist: chế độ pages 0 request jsDelivr/raw, 0 lỗi JS, 0 404 (log http.server); chế độ cdn vẫn gọi cdn.jsdelivr.net
+    (raw.githubusercontent không còn được gọi vì 3 bản gốc OVERSIZE đều nằm trong IP_REMOVED). Hợp 106 tệp cùng origin ở chế độ
+    pages ⊂ dist; tệp có trong dist mà headless không gọi: `js/net/net_worker.js` + `js/shared/codec.js` (chỉ khi nối máy chủ thật),
+    `sw.js` (chỉ https), `manifest.json`, `netprobe.html`, `version.json` (main.js chỉ đọc trên `*.github.io`).
+  - Máy chủ game: `ALLOWED_ORIGINS` (server/.env) phải có `https://haiphong3d.pages.dev` (code đã đọc env, không sửa code).
+    `server/ops` so `version.json` của mọi site `"active": true` trong `tools/pages_manifest.json` `sites` (hoặc `-PagesUrl`,
+    env `HPMP_PAGES_URL`, nhiều địa chỉ cách dấu phẩy). Thứ tự chuyển đổi cho chủ dự án: VAN_HANH mục 17.
+- Workflow `.github/workflows/deploy-pages.yml`: push nhánh làm việc → mirror sang `gh-pages` (force). Tắt sau khi repo riêng tư
+  (VAN_HANH mục 17 bước 7).
 - `.nojekyll` bắt buộc (tên file có ký tự đặc biệt làm Jekyll fail).
 - GitHub Pages cache `max-age=600` → bảo người dùng Ctrl+Shift+R, đợi ~10 phút.
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-21 (Cloudflare Pages thay GitHub Pages — repo sắp RIÊNG TƯ vì ảnh Google trong `audit/`):** `tools/build_pages.mjs`
+  (dựng từ object git, danh sách cho phép `tools/pages_manifest.json`, GLB từ ASSETS_SHA trừ IP_REMOVED, `_headers` + `404.html` +
+  `version.json`, từ chối tệp cấm / > 25 MiB / > 20.000 tệp / import thiếu), `tools/deploy_pages.mjs` (wrangler; chưa đăng nhập →
+  hướng dẫn chủ dự án, thoát 2), `js/assets.js` `ASSET_SRC` (`*.pages.dev` → GLB cùng origin `?v=<ASSETS_SHA>`; mirror github.io
+  giữ jsDelivr), `sw.js` cache-first cho GLB `?v=`, `tools/asset_urls.mjs` (chung với check_assets), `tools/qa/pages_net.mjs`,
+  `HPW_QA_EXTRA`, `server/ops` so version.json mọi site trong manifest (`-PagesUrl`), `.env.example` ví dụ origin pages.dev.
+  Kiểm trên dist (python http.server): diag full (RTX 4060) + lite (890M) 0 lỗi JS, mobile.mjs OK, mp2_nonet full/lite ok,
+  pages_net 7 lượt (pages full/lite/mobile/±?server=, cdn full/lite): pages 0 request CDN, cdn vẫn gọi jsDelivr; `tests/pages`
+  12/12. Chưa deploy, chưa đổi visibility — chủ dự án làm theo VAN_HANH mục 17. Xem §9.
 
 - **2026-10-21 (DeepSeek chỉ chạy giờ thấp điểm):** chủ dự án: "ds cứ chạy ở giờ thấp điểm, claude và tôi chờ được, tối ưu tối đa
   tiền cả Claude và DS nhưng không ảnh hưởng chất lượng". Chốt cài vào `ds_min.chat` (chờ trước mỗi lần gọi mạng, sau lá chắn) và
