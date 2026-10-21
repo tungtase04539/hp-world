@@ -1,0 +1,33 @@
+{
+ "_doc": "Chữ giống biển hiệu ĐÃ BIẾT trong mã phát hành (tools/build_pages.mjs signFindings): BĂM sha1 12 hex của chuỗi (không chép tên thật). 21/10/2026: tên cửa hàng/người thật trong js/world.js đã đổi hết sang từ chung; chỉ còn token thương hiệu của DANH SÁCH CHẶN js/brands.js (phát hiện, không vẽ lên biển). Chỉ được THU NHỎ: node tools/build_pages.mjs --sign-baseline (giao với mã hiện tại). KHÔNG thêm băm bằng tay — chữ mới phải là từ chung (sign_generic.mjs) hoặc chủ dự án duyệt vào pages_manifest.json signTextAllowed.",
+ "files": {
+  "js/brands.js": [
+   "034d6fb533c3",
+   "056810bf8adc",
+   "08381c824b8a",
+   "1386cb806f66",
+   "1ebe260b78a5",
+   "2237c4f38a6a",
+   "287c9e300dbe",
+   "353ae40fbee3",
+   "3b4fb5526ba2",
+   "3eb7be2f7ae7",
+   "566c28e955fd",
+   "6733a3529af5",
+   "6867a02e4e90",
+   "7617a33a1f68",
+   "79c4be5a7d39",
+   "89b5be6ff56b",
+   "91a9a9412ebc",
+   "a2e82c7e2fd1",
+   "a8ed494e656e",
+   "ab4484d41ed9",
+   "d6c4283cf8fd",
+   "edfc848f139d",
+   "ee68a6bf7fcc",
+   "f75ac792ebe2",
+   "f7e281242dcd",
+   "fdb0b983c64e"
+  ]
+ }
+}

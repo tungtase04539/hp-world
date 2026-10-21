@@ -7,6 +7,7 @@
 #   HPMP_PROJECT           tên bộ Docker (mặc định hpworld)
 #   HPMP_GAME_PORT         cổng game trên máy (mặc định 9100)
 #   HPMP_ADMIN_PORT        cổng trang quản trị (mặc định 9101)
+#   HPMP_PAGES_URL         địa chỉ trang chơi để so version.json (mặc định: "sites" trong tools/pages_manifest.json)
 #   HPMP_EDGE_SUBNET / HPMP_BACKEND_SUBNET / HPMP_IMAGE / HPMP_TUNNEL_IMAGE   (xem docker-compose.yml)
 
 $ErrorActionPreference = 'Continue'
@@ -216,23 +217,41 @@ function Get-RepoBuild {
   return [pscustomobject]@{ Full = $full; Short = $short; Dirty = $dirty }
 }
 
-# Trang chơi bạn bè mở (GitHub Pages): version.json do .github/workflows/deploy-pages.yml ghi khi đưa bản lên.
-function Get-PagesBuild([object]$s) {
-  $base = 'https://tungtase04539.github.io/hp-world/'
-  if ($env:HPMP_PAGES_URL) { $base = $env:HPMP_PAGES_URL } elseif ($s.Test) { return $null }
-  if (-not $base.EndsWith('/')) { $base += '/' }
+# Các trang chơi bạn bè mở: Cloudflare Pages (tools/deploy_pages.mjs) và mirror GitHub Pages cũ (.github/workflows/deploy-pages.yml)
+# — cả hai ghi version.json {sha, date} khi đưa bản lên. Danh sách lấy từ tools/pages_manifest.json ("sites", "active": true): MỘT
+# nơi cấu hình cho cả công cụ dựng lẫn script vận hành. Đè lên (thử nghiệm / địa chỉ khác): tham số -PagesUrl của mo-may-chu.ps1,
+# trang-thai.ps1, hoặc env HPMP_PAGES_URL — nhiều địa chỉ cách nhau dấu phẩy.
+function Get-PagesSites([object]$s) {
+  if ($env:HPMP_PAGES_URL) {
+    return @($env:HPMP_PAGES_URL -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object { [pscustomobject]@{ Name = $_; Url = $_ } })
+  }
+  if ($s.Test) { return @() }
+  $f = Join-Path $script:RepoDir 'tools\pages_manifest.json'
   try {
-    $v = Invoke-RestMethod -Uri ($base + 'version.json?t=' + [DateTime]::UtcNow.Ticks) -TimeoutSec 8 -UseBasicParsing -Headers @{ 'Cache-Control' = 'no-cache' }
-    if ($v -and $v.sha -match '^[0-9a-f]{7,40}$') { return [pscustomobject]@{ Ok = $true; Sha = [string]$v.sha; Url = $base } }
-    return [pscustomobject]@{ Ok = $false; Sha = $null; Url = $base; Why = 'không đọc được' }
+    $m = Get-Content -LiteralPath $f -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
+    return @($m.sites | Where-Object { $_.active -and $_.url } | ForEach-Object { [pscustomobject]@{ Name = [string]$_.name; Url = [string]$_.url } })
   } catch {
-    $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch { }
-    if ($code -eq 404) { return [pscustomobject]@{ Ok = $false; Sha = $null; Url = $base; Why = 'bản cũ, chưa có version.json' } }
-    return $null   # không có mạng / GitHub chậm: không kết luận gì
+    Write-Dong ('Không đọc được danh sách trang chơi (' + $f + ') — bỏ qua so phiên bản trang chơi.')
+    return @()
   }
 }
 
-# So 3 bản: mã trên máy ($repo), máy chủ đang chạy (/healthz "build"), trang chơi trên GitHub Pages. Trả về số cảnh báo.
+function Get-PagesBuild([object]$site) {
+  $base = [string]$site.Url
+  if (-not $base.EndsWith('/')) { $base += '/' }
+  $name = [string]$site.Name
+  try {
+    $v = Invoke-RestMethod -Uri ($base + 'version.json?t=' + [DateTime]::UtcNow.Ticks) -TimeoutSec 8 -UseBasicParsing -Headers @{ 'Cache-Control' = 'no-cache' }
+    if ($v -and $v.sha -match '^[0-9a-f]{7,40}$') { return [pscustomobject]@{ Ok = $true; Sha = [string]$v.sha; Url = $base; Name = $name } }
+    return [pscustomobject]@{ Ok = $false; Sha = $null; Url = $base; Name = $name; Why = 'không đọc được' }
+  } catch {
+    $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch { }
+    if ($code -eq 404) { return [pscustomobject]@{ Ok = $false; Sha = $null; Url = $base; Name = $name; Why = 'bản cũ, chưa có version.json' } }
+    return $null   # không có mạng / trang chậm / tên miền chưa có: không kết luận gì
+  }
+}
+
+# So 3 bản: mã trên máy ($repo), máy chủ đang chạy (/healthz "build"), MỖI trang chơi (Get-PagesSites). Trả về số cảnh báo.
 function Test-BuildVersions([object]$s, [object]$health, [object]$repo) {
   $warn = 0
   if (-not $repo) { Write-Dong 'Không đọc được phiên bản mã nguồn (không có git) — bỏ qua so phiên bản.'; return 0 }
@@ -241,18 +260,20 @@ function Test-BuildVersions([object]$s, [object]$health, [object]$repo) {
     Write-Canh ("Máy chủ đang chạy BẢN CŨ ({0}); mã trên máy là bản {1}. Để dùng bản mới: TRƯỚC buổi chơi chạy tat-may-chu.ps1 rồi mo-may-chu.ps1 (mọi người đang chơi bị ngắt ~10 giây)." -f $srv, $repo.Short)
     $warn++
   } elseif ($srv) { Write-Tot ("Máy chủ chạy đúng bản mã trên máy ({0})." -f $srv) }
-  $pg = Get-PagesBuild $s
-  if ($pg -and -not $pg.Ok) {
-    Write-Canh ("Trang chơi của bạn bè ({0}) là {1} — nhờ lập trình viên ĐƯA BẢN MỚI LÊN GITHUB PAGES trước buổi chơi." -f $pg.Url, $pg.Why)
-    $warn++
-  } elseif ($pg) {
-    $same = $repo.Full.StartsWith($pg.Sha) -or $pg.Sha.StartsWith($repo.Full)
-    $ahead = $false
-    if (-not $same) { $a = Get-CmdOutput 'git' @('-C', $script:RepoDir, 'merge-base', '--is-ancestor', $repo.Full, $pg.Sha); $ahead = ($a.Code -eq 0) }
-    if ($same -or $ahead) { Write-Tot ("Trang chơi của bạn bè (GitHub Pages) có đủ bản này ({0})." -f $pg.Sha.Substring(0, 7)) }
-    else {
-      Write-Canh ("Trang chơi của bạn bè (GitHub Pages) là bản {0}, KHÁC mã trên máy ({1}) — nhờ lập trình viên đưa bản mới lên GitHub Pages trước buổi chơi." -f $pg.Sha.Substring(0, 7), $repo.Short)
+  foreach ($site in (Get-PagesSites $s)) {
+    $pg = Get-PagesBuild $site
+    if ($pg -and -not $pg.Ok) {
+      Write-Canh ("Trang chơi của bạn bè — {0} ({1}) — là {2}: nhờ lập trình viên ĐƯA BẢN MỚI LÊN trước buổi chơi (Cloudflare Pages: node tools/deploy_pages.mjs)." -f $pg.Name, $pg.Url, $pg.Why)
       $warn++
+    } elseif ($pg) {
+      $same = $repo.Full.StartsWith($pg.Sha) -or $pg.Sha.StartsWith($repo.Full)
+      $ahead = $false
+      if (-not $same) { $a = Get-CmdOutput 'git' @('-C', $script:RepoDir, 'merge-base', '--is-ancestor', $repo.Full, $pg.Sha); $ahead = ($a.Code -eq 0) }
+      if ($same -or $ahead) { Write-Tot ("Trang chơi của bạn bè — {0} — có đủ bản này ({1})." -f $pg.Name, $pg.Sha.Substring(0, 7)) }
+      else {
+        Write-Canh ("Trang chơi của bạn bè — {0} — là bản {1}, KHÁC mã trên máy ({2}): nhờ lập trình viên đưa bản mới lên trước buổi chơi (Cloudflare Pages: node tools/deploy_pages.mjs)." -f $pg.Name, $pg.Sha.Substring(0, 7), $repo.Short)
+        $warn++
+      }
     }
   }
   return $warn

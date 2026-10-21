@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { makeCellSink, realBuildings } from './cellsink.js';
 import { initClearance, sweepAssemblies, flushClearance, releaseClearance, onCarriageDisc, nearPano as clrNearPano, nudgeDisc as clrNudge, corridorPen as clrCorridorPen } from './clearance.js';   // Đợt 3 W2-A: khoảng trống phố/camera pano
 import { FLAG as RB_FLAG } from './buildings_data.js';
-import { registerModel, shrinkTexturesForMobile, assetURL } from './assets.js';
+import { registerModel, shrinkTexturesForMobile, assetURL, IP_REMOVED } from './assets.js';
 import { IS_MOBILE, LITE } from './device.js';
 import {
   WORLD_BOUNDS, LM, LM_DIR, LM_FACE, EXTRAS, TREES, PARKS, RAIL, DT_BOX, ROADS_DT, BRIDGES, BUILDINGS,
@@ -54,7 +54,7 @@ function propLineShift(x, z, front = 0.5) {
   const k = Math.max(0, s.fl + 0.3 + front - s.d); return [s.nx * k, s.nz * k];
 }
 import { claimPoly, claimBox, claimCircle, claimAt } from './claims.js';
-import { LM_POLY, LM_CENTROID } from './landmark_polys.js';
+import { LM_POLY, LM_CENTROID, LM_PARTS, LM_LOTS } from './landmark_polys.js';
 import { buildProps, layRoadSurfaceY } from './props.js';                 // Đợt 3 WP7: đồ đạc phố (xe máy/ô tô/cột điện/đèn/người)
 import { furnitureLine } from './xsection.js';
 // Mạng đường thật (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa + vạch kẻ trong shader
@@ -1848,7 +1848,7 @@ export async function buildWorld(scene, prog = () => {}) {
     }
 
     // 2) DÃY SHOWROOM/GARA Ô TÔ phía NAM đường (Toản Auto, Tùng Lâm... — biển đỏ/đen chữ to)
-    const SHOWROOMS = ['TOẢN AUTO', 'TÙNG LÂM AUTO', 'LIÊU NHÂN AUTO', 'QUỐC TOÀN', 'BẢO HIỂM Ô TÔ', 'AUTO 568', 'GARA ĐẠI PHÁT', 'SALON Ô TÔ HP'];
+    const SHOWROOMS = ['Ô TÔ', 'GARA Ô TÔ', 'SỬA CHỮA', 'LỐP XE', 'BẢO HIỂM Ô TÔ', 'Ô TÔ', 'GARA Ô TÔ', 'SALON Ô TÔ HP'];
     const srBg = ['#b91c1c', '#111318', '#1c56a0', '#b91c1c', '#0f6a38', '#111318', '#b06010', '#1c56a0'];
     // W3-C vòng 2 (AUDIT3 FP-3 #1 "tường trống ra phố", pano_014 h180 KHUNG CHUẨN): hồi nhà showroom là tường kem TRƠN 14 × 5-7 m
     // nhìn sát 8-10 m → phủ mặt hông: vệt ố chảy, bẩn chân tường, cửa sổ nhỏ có song + cục nóng (1 hay 2 tầng). Xác định.
@@ -2211,7 +2211,7 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
   }
 }
 
-// === (2) HP BBQ / LẨU & ẨM THỰC THÁI + billboard "ĐẠI DƯƠNG - HP SEAFOOD"
+// === (2) HP BBQ / LẨU & ẨM THỰC THÁI + billboard "HẢI SẢN"
 //     (góc TÂY-NAM nút Điện Biên Phủ × Đinh Tiên Hoàng; pano_046 h180 v6+v7 +
 //     pano_047 h270 v6+v7 = 4 fix sev3, score 2.3-3.1. Audit_046 h225: "2T đỏ đô
 //     W~15, biển HP BBQ + Lẩu Thái + billboard Đại Dương HP Seafood trên mái";
@@ -2227,12 +2227,12 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     // kính tầng trệt + dải biển đỏ-cam phủ mặt tiền tầng 2
     const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.85, 2.6, 0.12), sharedMats.window);
     glass.position.set(0, 1.5, D / 2 + 0.05); g.add(glass);
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.94, 1.7), lmSign('HP BBQ — BUFFET LẨU NƯỚNG', '#c2410c', '#ffe9b0'));
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.94, 1.7), lmSign('QUÁN NƯỚNG', '#c2410c', '#ffe9b0'));
     s1.position.set(0, H - 1.1, D / 2 + 0.08); g.add(s1);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.8, 1.1), lmSign('LẨU & ẨM THỰC THÁI', '#8e1f24', '#ffd21a', 44));
     s2.position.set(0, 3.6, D / 2 + 0.08); g.add(s2);
     // billboard trên mái (đích danh fix v6 pano_046: "billboard Đại Dương trên mái")
-    const bbPan = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.6), lmSign('ĐẠI DƯƠNG — HP SEAFOOD', '#0e5a8a'));
+    const bbPan = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.6), lmSign('HẢI SẢN', '#0e5a8a'));
     bbPan.position.set(0, H + 2.6, 1); g.add(bbPan);
     for (const sx of [-3.4, 3.4]) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.8, 6), mat(0x8a8f92));
@@ -2287,7 +2287,7 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     const s = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, 1.3), lmSign('SỞ VH&TT — TT VĂN HÓA TP HẢI PHÒNG', '#1c56a0', '#ffffff', 38));
     s.position.set(0, H - 0.9, D / 2 + 0.08); g.add(s);
     // áp phích tuyển sinh trước sân + 2 trụ cổng
-    const ap = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), lmSign('TUYỂN SINH LỚP QUỐC TẾ VŨ', '#f3e9d8', '#1c56a0', 34));
+    const ap = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), lmSign('TRUNG TÂM NGOẠI NGỮ', '#f3e9d8', '#1c56a0', 34));
     ap.position.set(-4, 1.6, D / 2 + 2.6); g.add(ap);
     for (const sx of [-5.5, 5.5]) {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.7), mat(0xd9d0bd));
@@ -2448,15 +2448,15 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
 {
   const ry = -2.937;                            // cả dãy mặt quay BẮC ra NĐC/hồ
   const ROW = [
-    // [tên biển, bx, bz, W, FL, màu tường, nền biển, chữ]
+    // [tên biển, bx, bz, W, FL, màu tường, nền biển, chữ, mặt cong kính]
     ['THỜI TRANG NAM', -575.2, 291.1, 5, 2, 0x2a6db5, '#1c56a0', '#ffffff'],
     ['THỜI TRANG NỮ', -567.9, 289.6, 10, 2, 0xf4f2ec, '#22252a', '#ffffff'],
-    ['NHÀ THUỐC 116', -559.5, 287.9, 7, 4, 0x1553a0, '#1050c8', '#ffffff'],
-    ['NHÀ THUỐC 69', -553.2, 286.6, 6, 3, 0x8f959b, '#c1201a', '#ffffff'],
-    ['ĐÔNG MẬN — TRÁI CÂY NHẬP KHẨU', -547.3, 285.3, 6, 4, 0xe8c85a, '#d97706', '#ffffff'],
-    ['NHÀ THUỐC 70', -596.2, 295.4, 6, 4, 0x1553a0, '#1050c8', '#ffffff'], // tây giao lộ (pano_031)
+    ['NHÀ THUỐC', -559.5, 287.9, 7, 4, 0x1553a0, '#1050c8', '#ffffff'],
+    ['NHÀ THUỐC', -553.2, 286.6, 6, 3, 0x8f959b, '#c1201a', '#ffffff', true],
+    ['TRÁI CÂY NHẬP KHẨU', -547.3, 285.3, 6, 4, 0xe8c85a, '#d97706', '#ffffff'],
+    ['NHÀ THUỐC', -596.2, 295.4, 6, 4, 0x1553a0, '#1050c8', '#ffffff'], // tây giao lộ (pano_031)
   ];
-  for (const [txt, bx, bz, W, FL, wall, bg, fg] of ROW) {
+  for (const [txt, bx, bz, W, FL, wall, bg, fg, curved] of ROW) {
     if (!lmOK(bx, bz)) continue;
     const g = new THREE.Group(); g.position.set(bx, groundHeight(bx, bz), bz); g.rotation.y = ry;
     const FH = 3.3, H = FL * FH, D = 10;
@@ -2465,13 +2465,13 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
       const win = new THREE.Mesh(new THREE.BoxGeometry(W * 0.8, 1.4, 0.12), sharedMats.window);
       win.position.set(0, f * FH + FH * 0.62, D / 2 + 0.05); g.add(win);
     }
-    // NHÀ THUỐC 69: mặt cong kính nhô (audit "mặt tiền bo cong lắp kính")
-    if (txt === 'NHÀ THUỐC 69') {
+    // nhà thuốc giữa dãy (curved): mặt cong kính nhô (audit "mặt tiền bo cong lắp kính")
+    if (curved) {
       const curve = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.45, W * 0.45, H - 3.3, 14, 1, false, -Math.PI / 2, Math.PI), sharedMats.window);
       curve.scale.z = 0.45; curve.position.set(0, 3.3 + (H - 3.3) / 2, D / 2); g.add(curve);
     }
     const s = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(W * 0.94, 4.6), 1.1), lmSign(txt, bg, fg, 40));
-    s.position.set(0, 3.5, D / 2 + (txt === 'NHÀ THUỐC 69' ? W * 0.45 * 0.45 + 0.15 : 0.1)); g.add(s);
+    s.position.set(0, 3.5, D / 2 + (curved ? W * 0.45 * 0.45 + 0.15 : 0.1)); g.add(s);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 0.4, D + 0.4), mat(0xb8b2a2)); roof.position.y = H + 0.2; g.add(roof);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'ndc_shop_' + txt.slice(0, 8); scene.add(g);
     addCollider(bx, bz, Math.max(W, D) * 0.5);
@@ -2549,7 +2549,7 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     const W = 12, D = 10, FL = 4, FH = 3.3, H = FL * FH;
     const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), lmFacade('#f4f2ec', '#3f5a6b', 3, 4));
     body.position.y = H / 2; g.add(body);
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.94, 1.4), lmSign('TT ĐIỆN MÁY DUNG HƯNG — 10-12-14 PHẠM NGŨ LÃO', '#c1201a', '#ffe9b0', 32));
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.94, 1.4), lmSign('ĐIỆN MÁY', '#c1201a', '#ffe9b0', 32));
     s1.position.set(0, 3.2, D / 2 + 0.1); g.add(s1);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.1), lmSign('ĐIỆN LẠNH', '#c1201a'));
     s2.position.set(-3, H - 1.4, D / 2 + 0.1); g.add(s2);
@@ -2768,7 +2768,7 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     }
     const cornice = new THREE.Mesh(new THREE.BoxGeometry(W + 0.9, 0.5, D + 0.9), mat(0xf6f1e2));
     cornice.position.y = H + 0.25; g.add(cornice);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.2), lmSign('FIVE STAR', '#c01822', '#ffe9b0'));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.2), lmSign('KHÁCH SẠN', '#c01822', '#ffe9b0'));
     s.position.set(0, H - 1, D / 2 + 0.08); g.add(s);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'fivestar_hosen'; scene.add(g);
     addCollider(fx, fz, 7); FEATURED_CLEAR.push([fx, fz, 12]);
@@ -2785,7 +2785,7 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
   if (g) {
     const pod = new THREE.Mesh(new THREE.BoxGeometry(15, 6.4, 9), mat(0x6e3428));
     pod.position.set(-2, 3.2, 12); pod.castShadow = true; g.add(pod);   // podium nâu đỏ phía hồ
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), lmSign('NEW SCHOOL', '#191919', '#e8c35a'));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), lmSign('TRUNG TÂM NGOẠI NGỮ', '#191919', '#e8c35a'));
     s.position.set(0, 8 * 3.2 - 1.4, 8.08); g.add(s);
     const led = new THREE.Mesh(new THREE.BoxGeometry(12, 2.2, 0.3), sharedMats.window);
     led.position.set(0, 8 * 3.2 + 1.8, 2); g.add(led);                  // khung LED trên nóc
@@ -2915,7 +2915,7 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     glass.position.set(0, 1.45, D / 2 + 0.05); g.add(glass);
     const s = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.2), lmSign('SIÊU THỊ', '#c8102e', '#ffffff', 52));
     s.position.set(0, H - 0.7, D / 2 + 0.08); g.add(s);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 0.7), lmSign('TƯƠI NGON MỖI NGÀY', '#f2b705', '#7a1420', 30));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 0.7), lmSign('THỰC PHẨM TƯƠI', '#f2b705', '#7a1420', 30));
     s2.position.set(0, H - 1.75, D / 2 + 0.08); g.add(s2);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'winmart_tohieu'; scene.add(g);
     addCollider(bx, bz, 6); FEATURED_CLEAR.push([bx, bz, 11]);
@@ -2933,8 +2933,8 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     const g = new THREE.Group(); g.position.set(bx, groundHeight(bx, bz), bz); g.rotation.y = ry;
     const homes = [                              // [tâmX cục bộ, W, tầng, màu tường, biển, nền biển]
       [-8, 8, 3, '#eef1f4', 'NHÀ THUỐC', '#1550a0'],
-      [-1, 6, 2, '#f4ece0', 'ĐỒNG HỒ – KÍNH MẮT HỒNG NGÀ', '#c01822'],
-      [7, 10, 3, '#e8edf2', 'HÒA DIỆP — XE MÁY 50CC', '#123c78'],
+      [-1, 6, 2, '#f4ece0', 'KÍNH MẮT', '#c01822'],
+      [7, 10, 3, '#e8edf2', 'XE MÁY', '#123c78'],
     ];
     const D = 10;
     for (const [lx, W, FL, css, txt, bg] of homes) {
@@ -3036,7 +3036,7 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
   const bx = 33.5, bz = 859.1;
   const g = lmTower(bx, bz, -1.508, 10, 9, 4, 3.2, mat(0xe3ded2), 'vinhvy_hotel'); // quay TÂY ra hồ
   if (g) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.1), lmSign('VĨNH VY HOTEL', '#191919', '#e8c35a', 44));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.1), lmSign('KHÁCH SẠN', '#191919', '#e8c35a', 44));
     s.position.set(0, 4 * 3.2 - 0.9, 4.6); g.add(s);
   }
 }
@@ -3132,8 +3132,8 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
 //      CAM ' (-771.1,617.8) lọt vào trong khối BCC/TMH → tự khuất) ===
 {
   // BỜ NAM (lẻ 227-231, đông→tây)
-  hbShop(236.5, 1, 5, 9, 4, 0xf2efe6, ['TAI - MŨI - HỌNG • NỘI SOI • 227', '#1c56a0', '#ffffff', 34], 'hbt_tmh227');       // (-763.3,615.1)
-  const bcc = hbShop(242, 1, 5, 8, 2, 0xe8b823, ['BÚN CÁ CAY — 229 HAI BÀ TRƯNG', '#c62828', '#ffe066', 34], 'hbt_buncacay229'); // (-768.8,615.7)
+  hbShop(236.5, 1, 5, 9, 4, 0xf2efe6, ['PHÒNG KHÁM', '#1c56a0', '#ffffff', 34], 'hbt_tmh227');       // (-763.3,615.1)
+  const bcc = hbShop(242, 1, 5, 8, 2, 0xe8b823, ['BÚN', '#c62828', '#ffe066', 34], 'hbt_buncacay229'); // (-768.8,615.7)
   if (bcc) { // biển đứng vàng đặc sản (ảnh h180: cạnh đông mặt tiền)
     const v = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 3.2), hbVSign('ĐẶC SẢN HẢI PHÒNG', '#e8b823', '#c62828'));
     v.position.set(-2.7, 3.4, 4 + 0.12); bcc.add(v);
@@ -3144,7 +3144,7 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
     v.position.set(3.6, 9.2, 5 + 0.12); mp.add(v);
   }
   // BỜ BẮC (chẵn, đông→tây): Giang Pháo — Apollo — Koji
-  hbShop(233.5, -1, 5, 8, 3, 0xf4f2ec, ['GIANG PHÁO — HAIR PROFESSIONAL', '#26262c', '#ffffff', 32], 'hbt_giangphao');     // (-765.0,591.9)
+  hbShop(233.5, -1, 5, 8, 3, 0xf4f2ec, ['SALON TÓC', '#26262c', '#ffffff', 32], 'hbt_giangphao');     // (-765.0,591.9)
   const ap = hbShop(241, -1, 8, 10, 3, 0x1d5fa8, ['ANH NGỮ', '#1d5fa8', '#ffffff', 56], 'hbt_apollo');                       // (-772.6,592.4)
   if (ap) { // CẦU THANG SẮT XANH NGOÀI TRỜI 2 vế + chiếu nghỉ (fix sev3 h0, ảnh h000/h270)
     const stMat = mat(0x1b4f9e);
@@ -3169,11 +3169,11 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
 //      (-809.9,625.1) lọt vào khối TBV → tự khuất) ===
 {
   // BỜ BẮC
-  hbShop(254.5, -1, 4, 8, 2, 0xd9b23a, ['BÍCH HẢO', '#a8842c', '#ffffff', 46], 'hbt_bichhao');                              // (-785.6,596.1)
-  hbShop(258.5, -1, 4.5, 8, 2, 0xf4ece0, ['Smile Coffee', '#3c2f26', '#ffd98a', 42], 'hbt_smilecoffee');                    // (-789.5,596.9)
+  hbShop(254.5, -1, 4, 8, 2, 0xd9b23a, ['TẠP HÓA', '#a8842c', '#ffffff', 46], 'hbt_bichhao');                              // (-785.6,596.1)
+  hbShop(258.5, -1, 4.5, 8, 2, 0xf4ece0, ['CÀ PHÊ', '#3c2f26', '#ffd98a', 42], 'hbt_smilecoffee');                    // (-789.5,596.9)
   const sh = hbShop(264, -1, 6, 9, 3, 0x1e63b0, ['TÓC NAM', '#123f8f', '#ffffff', 40], 'hbt_30shine');           // (-795.0,597.5)
   if (sh) { // billboard lớn phủ tầng 2 (ảnh h000: hình người cắt tóc khổ lớn)
-    const bb = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.4), hbSign('TÓC NAM — Combo Cắt Gội Massage', '#0d2f6b', '#9fd3ff', 30));
+    const bb = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.4), hbSign('SALON TÓC', '#0d2f6b', '#9fd3ff', 30));
     bb.position.set(0, 6.6, 4.5 + 0.12); sh.add(bb);
   }
   const nx = hbShop(280.5, -1, 6, 9, 3, 0xe8d9a0, ['ĐỒ GIA DỤNG', '#1c56a0', '#ffe066', 30], 'hbt_nhaxinh'); // (-811.1,600.8)
@@ -3182,8 +3182,8 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
     v.position.set(2.7, 4.6, 4.5 + 0.12); nx.add(v);
   }
   // BỜ NAM
-  hbShop(276, 1, 6, 9, 3, 0x35383d, ['MAX SHOP 233 — EST 2015', '#26262c', '#ffffff', 38], 'hbt_maxshop233');               // (-802.0,623.0)
-  hbShop(284, 1, 8, 9, 3, 0x2e8b4a, ['ỐNG NHỰA — CTY TM BÍCH VÂN', '#1f7a3c', '#ffffff', 30], 'hbt_tambichvan');     // (-809.8,624.6)
+  hbShop(276, 1, 6, 9, 3, 0x35383d, ['THỜI TRANG', '#26262c', '#ffffff', 38], 'hbt_maxshop233');               // (-802.0,623.0)
+  hbShop(284, 1, 8, 9, 3, 0x2e8b4a, ['ỐNG NHỰA', '#1f7a3c', '#ffffff', 30], 'hbt_tambichvan');     // (-809.8,624.6)
   hbShop(290.5, 1, 4.5, 8, 2, 0xf2efe6, ['CHUYÊN SỬA HÀNG HIỆU', '#1c56a0', '#ffffff', 36], 'hbt_suahanghieu');             // (-816.3,625.5)
 }
 
@@ -3192,7 +3192,7 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
 //      h0 "cổng ngõ chợ: khung sắt, băng rôn đỏ lớn, hàng cơm/mì tại miệng ngõ" +
 //      h180 "phòng khám PGS.TS Khúc Thị Nhụn 3T ~6m, cửa cuốn, biển xanh, LED đỏ".
 //      Audit_280 + ảnh h000: băng rôn 'UBND PHƯỜNG CÁT DÀI TỔ 3-5-8' / 'TOÀN DÂN
-//      ĐOÀN KẾT...'; trong ngõ bạt sọc xanh-trắng + ô dù + 'MÌ CHỢ KỲ ĐỒNG' +
+//      ĐOÀN KẾT...'; trong ngõ bạt sọc xanh-trắng + ô dù + 'QUÁN ĂN' +
 //      'CƠM RANG THẬP CẨM'. Bearing: cổng 20/PKNhi 320 (h0) — PK253 170 (h180).
 //      Biển catalog 'PHÒNG KHÁM CHUYÊN KHOA N'/'NHÀ THUỐC HOA ĐIỆP' (-848,604.1)
 //      lọt vào khối PKNhi → tự khuất. Ngõ chợ KHÔNG có trong ROADS_DT → chừa
@@ -3208,7 +3208,7 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
       const fl = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.1, 0.85), mat(0xd9cba8));
       fl.position.set(0, fy + 0.1, 5 + 0.3); nhi.add(fl);
     }
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.9), hbSign('NHÀ THUỐC HOA ĐIỆP — BS. ĐIỆP', '#1f7a3c', '#ffe066', 32));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.9), hbSign('NHÀ THUỐC', '#1f7a3c', '#ffe066', 32));
     s2.position.set(0, 2.45, 5 + 0.1); nhi.add(s2);
   }
   // CỔNG NGÕ CHỢ KỲ ĐỒNG (miệng ngõ s∈[313,320], khung sắt + 2 băng rôn đỏ)
@@ -3245,16 +3245,16 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
     const um = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.9, 8), mat(0xc23b3b)); um.position.set(ux, uy + 2.2, uz); um.castShadow = true; g.add(um);
     const up = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 5), mat(0x777777)); up.position.set(ux, uy + 1.1, uz); g.add(up);
     const [s1x, s1z] = hbPt(312.6, -8.6);
-    const ms = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.6), hbSign('MÌ CHỢ KỲ ĐỒNG', '#c62828', '#ffe066', 40));
+    const ms = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.6), hbSign('QUÁN ĂN', '#c62828', '#ffe066', 40));
     ms.position.set(s1x, groundHeight(s1x, s1z) + 1.5, s1z); ms.rotation.y = HB_RYN - 0.5; g.add(ms); // quay ra phố, chếch về pano
     const [s2x, s2z] = hbPt(320.4, -8.6);
     const cs = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.6), hbSign('CƠM RANG THẬP CẨM', '#e8b823', '#7a2d12', 36));
     cs.position.set(s2x, groundHeight(s2x, s2z) + 1.5, s2z); cs.rotation.y = HB_RYN + 0.5; g.add(cs);
   }
   // BỜ NAM: PK 253 PGS.TS Khúc Thị Nhụn + Ô TÔ TỰ LÁI
-  const pk = hbShop(320.5, 1, 6, 9, 3, 0xe9e6df, ['PHÒNG KHÁM 253 — PGS.TS KHÚC THỊ NHỤN', '#1c56a0', '#ffffff', 28], 'hbt_pk253nhun'); // (-845.6,632.0)
+  const pk = hbShop(320.5, 1, 6, 9, 3, 0xe9e6df, ['PHÒNG KHÁM', '#1c56a0', '#ffffff', 28], 'hbt_pk253nhun'); // (-845.6,632.0)
   if (pk) { // bảng LED chạy chữ ĐỎ gắn mặt tiền (fix: bỏ biển placeholder treo rời)
-    const led = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.5), hbSign('KHÚC THỊ NHỤN — NỘI SOI', '#1a0505', '#ff3b30', 34));
+    const led = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.5), hbSign('PHÒNG KHÁM', '#1a0505', '#ff3b30', 34));
     led.position.set(0, 2.5, 4.5 + 0.12); pk.add(led);
   }
   hbShop(328, 1, 5, 8, 2, 0xf4f2ec, ['Ô TÔ TỰ LÁI', '#f4f2ec', '#c62828', 46], 'hbt_otutulai');                             // (-853.0,633.0)
@@ -3265,7 +3265,7 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
 //      Ngõ 326, số 326" + h270 "dãy shophouse THIẾT BỊ Y TẾ 4-5T, gắn biển 326 +
 //      ĐIỆN THOẠI 0912 lên mặt tiền". Audit_281 + ảnh h000/h270: góc TÂY ngõ =
 //      TRUNG QUÂN THIẾT BỊ Y TẾ 326 trắng-kem 5T (OMRON, số 326 đỏ, LED
-//      'ĐIỆN THOẠI 0912.045.496'), góc ĐÔNG = nhà cam 4T; trong ngõ nhà ống
+//      'ĐIỆN THOẠI'), góc ĐÔNG = nhà cam 4T; trong ngõ nhà ống
 //      trắng 4-5T hai bên. Bearing: TrungQuân 310 (h270) — NhàCam 36 (h0).
 //      GAP miệng ngõ s=[353.5,364.5]; biển catalog '326'/'ĐIỆN THOẠI 0912' đang
 //      nằm GIỮA LÒNG ĐƯỜNG (-902.3,625.7) → PLAN.md đề nghị xóa khỏi shopsigns.js.
@@ -3275,13 +3275,13 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
   const [mx, mz] = hbPt(359, -10);
   FEATURED_CLEAR.push([mx, mz, 9]);              // (-887.7,618.4) giữ miệng + lòng ngõ quang
   // góc TÂY ngõ: TRUNG QUÂN 5T + biển chồng tầng
-  const tq = hbShopAt(...hbPt(368, -11.8), HB_RYN, 5.5, 9, 5, 0xf2efe6, ['TRUNG QUÂN — THIẾT BỊ Y TẾ', '#1f7a3c', '#ffffff', 32], 'hbt_trungquan326'); // (-896.9,618.4)
+  const tq = hbShopAt(...hbPt(368, -11.8), HB_RYN, 5.5, 9, 5, 0xf2efe6, ['THIẾT BỊ Y TẾ', '#1f7a3c', '#ffffff', 32], 'hbt_trungquan326'); // (-896.9,618.4)
   if (tq) {
     const om = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55), hbSign('THIẾT BỊ Y TẾ', '#ffffff', '#1c56a0', 44));
     om.position.set(-1.4, 4.6, 4.5 + 0.1); tq.add(om);
     const n326 = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.0), hbSign('326', '#ffffff', '#c62828', 64));
     n326.position.set(1.5, 5.8, 4.5 + 0.1); tq.add(n326);
-    const led = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.5), hbSign('ĐIỆN THOẠI 0912.045.496', '#1a0505', '#ff3b30', 30));
+    const led = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.5), hbSign('ĐIỆN THOẠI', '#1a0505', '#ff3b30', 30));
     led.position.set(0, 7.6, 4.5 + 0.1); tq.add(led);
   }
   // dãy y tế thứ 2 phía tây (fix h270 "dãy shophouse y tế", bearing 292)
@@ -3542,7 +3542,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
       c.textAlign = 'center'; c.font = 'bold 40px system-ui';
       c.fillText('NHÀ MÁY X46 - HẢI QUÂN', w / 2, 46, w - 20);
       c.font = 'bold 28px system-ui'; c.fillText('CÔNG TY TNHH MTV', w / 2, 92, w - 20);
-      c.fillText('ĐÓNG VÀ SỬA CHỮA TÀU HẢI LONG', w / 2, 130, w - 20);
+      c.fillText('ĐÓNG VÀ SỬA CHỮA TÀU', w / 2, 130, w - 20);
     }) });
     const base = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.5, 0.5), mat(0x8e3b2e));
     base.position.set(13, 0.25, 0.35); g.add(base);
@@ -3682,7 +3682,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
     win.position.set(1.6, 7.0, D / 2 + 0.06); g.add(win);
     const door = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.1), sharedMats.window);
     door.position.set(1.4, 1.25, D / 2 + 0.06); g.add(door);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.85), bcSign("Bon's House", '#232120', '#d8d4c8', 46));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.85), bcSign("CÀ PHÊ", '#232120', '#d8d4c8', 46));
     sign.position.set(-2.1, 7.7, D / 2 + 0.16); g.add(sign);
     const apron = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.08, 2.4), mat(0x9e4a3a)); // nền gạch đỏ
     apron.position.set(0, 0.04, D / 2 + 1.3); g.add(apron);
@@ -3736,7 +3736,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
       c.fillStyle = '#6d4c2f'; c.beginPath();               // cánh buồm
       c.moveTo(500, h - 30); c.lineTo(540, 18); c.lineTo(548, h - 30); c.fill();
       c.fillStyle = '#c8281e'; c.font = 'bold 64px system-ui'; c.textAlign = 'left';
-      c.fillText('BƠI HẠ LÝ', 30, 70);
+      c.fillText('BỂ BƠI', 30, 70);
     }) });
     const wall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.5, 24), muralTex);
     wall.position.set(-600, gy + 1.25, -308); g.add(wall);
@@ -3748,7 +3748,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.0, 5.0), mat(0x7d8489));
     mesh.position.set(-600, gy + 1.1, -323.2); g.add(mesh);
     const ban = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.95),
-      bcSign('BỂ BƠI HẠ LÝ TƯNG BỪNG KHAI TRƯƠNG', '#c22020', '#ffd21a', 40));
+      bcSign('BỂ BƠI TƯNG BỪNG KHAI TRƯƠNG', '#c22020', '#ffd21a', 40));
     ban.position.set(-599.6, gy + 3.5, -323.2); ban.rotation.y = Math.PI / 2; g.add(ban);
     // lều bạt xám che lối vào + bốt bảo vệ trắng (ảnh 533/548)
     const shed = new THREE.Mesh(new THREE.BoxGeometry(6, 2.5, 4), mat(0x8f9296));
@@ -3765,7 +3765,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
     const tf = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.0), mat(0x5f6266));
     tf.position.set(-590.8, gy + 6.2, -295.5); g.add(tf);
     // biển Hikawa/NGON xanh lá (ảnh 548 phải)
-    const hik = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.6), bcSign('PHÂN PHỐI ĐIỀU HÒA — TÚ LƯU', '#1f7a4c', '#eef4ea', 34));
+    const hik = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.6), bcSign('ĐIỀU HÒA', '#1f7a4c', '#eef4ea', 34));
     hik.position.set(-589.5, gy + 2.2, -299); hik.rotation.y = -Math.PI / 2; g.add(hik);
     // hàng cau vua dọc tường + khối tập thể 5T xanh ghi mái tôn xanh phía sau
     for (const pz of [-318, -311, -304, -297]) {
@@ -3817,7 +3817,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
       c.fillStyle = '#9a9891'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#8a877e'; c.fillRect(0, h - 34, w, 34);
       c.fillStyle = '#b23a2a'; c.font = 'bold 36px system-ui'; c.textAlign = 'left';
-      c.fillText('BÁN ĐẤT 09I4 999...', 18, 52);
+      c.fillText('BÁN ĐẤT', 18, 52);
       c.fillStyle = '#3a5f9e'; c.font = 'bold 26px system-ui';
       c.fillText('CẤM ĐỔ RÁC', 300, 96);
     }) });
@@ -3918,7 +3918,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
       col.position.set(sx, 2.8, 12.2); g.add(col);
     }
     const ent = new THREE.Mesh(new THREE.BoxGeometry(10, 1.3, 4.4), mat(0xf4f2ec)); ent.position.set(0, 6.2, 11.4); g.add(ent);
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 1.05), bcSign('THANG LONG HOTEL', '#f4f2ec', '#8a7635', 52));
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 1.05), bcSign('KHÁCH SẠN', '#f4f2ec', '#8a7635', 52));
     s1.position.set(0, 7.4, 13.6); g.add(s1);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(8, 0.6), bcSign('SỐ 2 HOÀNG VĂN THỤ - HẢI PHÒNG', '#f4f2ec', '#7a7d80', 30));
     s2.position.set(0, 8.25, 13.6); g.add(s2);
@@ -3937,7 +3937,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
     const g = new THREE.Group(); g.position.set(tx, groundHeight(tx, tz), tz); g.rotation.y = Math.PI / 2;
     const body = new THREE.Mesh(new THREE.BoxGeometry(12, 6.8, 10), mat(0x7e3b2c)); body.position.y = 3.4; g.add(body);
     const aw = new THREE.Mesh(new THREE.BoxGeometry(11, 0.1, 2), mat(0x4c4f52)); aw.position.set(0, 3.1, 6); aw.rotation.x = 0.3; g.add(aw);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 1.0), bcSign('TIME COFFEE', '#2a2724', '#e8b64a', 52));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 1.0), bcSign('CÀ PHÊ', '#2a2724', '#e8b64a', 52));
     s.position.set(0, 6.0, 5.08); g.add(s);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     g.name = 'time_coffee'; scene.add(g);
@@ -3971,7 +3971,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
   if (bcOK(gx2, gz2)) {
     const g = new THREE.Group(); g.position.set(gx2, groundHeight(gx2, gz2), gz2); g.rotation.y = -Math.PI / 2;
     const body = new THREE.Mesh(new THREE.BoxGeometry(14, 4.4, 10), mat(0xe3ddcf)); body.position.y = 2.2; g.add(body);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.2), bcSign('SĂM LỐP — TRẦN KIÊN', '#f2c21a', '#20242a', 52));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.2), bcSign('LỐP XE', '#f2c21a', '#20242a', 52));
     s.position.set(0, 3.9, 5.08); g.add(s);
     const aw = new THREE.Mesh(new THREE.BoxGeometry(12, 0.1, 2.2), mat(0x2f6db5)); aw.position.set(0, 2.6, 6.1); aw.rotation.x = 0.32; g.add(aw);
     for (let i = 0; i < 3; i++) {                            // chồng lốp trước cửa
@@ -4006,7 +4006,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
     const deck = new THREE.Mesh(new THREE.BoxGeometry(23, 0.6, 15), mat(0x33373c)); deck.position.y = 7.1; g.add(deck);
     const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7.5, 0.5), mat(0x8a8f92)); pylon.position.set(12.2, 3.75, 6); g.add(pylon);
     const py1 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.1), bcSign('LỐP XE', '#1f4e9e', '#ffffff', 56)); py1.position.set(12.2, 6.4, 6.3); g.add(py1);
-    const py2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.1), bcSign('OTO XANH', '#f2c21a', '#20242a', 56)); py2.position.set(12.2, 5.1, 6.3); g.add(py2);
+    const py2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.1), bcSign('Ô TÔ', '#f2c21a', '#20242a', 56)); py2.position.set(12.2, 5.1, 6.3); g.add(py2);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     g.name = 'michelin_otoxanh'; scene.add(g);
     for (const lx of [-7, 7]) { const [cx, cz] = localPt(bx, bz, lx, 0, Math.PI / 2); addCollider(cx, cz, 7); }
@@ -4043,7 +4043,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
     const balu = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 0.5, 0.25), mat(0xf5f2ea)); // lan can trắng hành lang T2
     balu.position.set(0, 4.4, D / 2 + 0.15); g.add(balu);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 1.6, 1.0, D + 1.6), mat(0x9fc4d8)); roof.position.y = H + 0.5; g.add(roof);
-    const rs = new THREE.Mesh(new THREE.PlaneGeometry(17, 1.7), bcSign('V I N A S H I P', '#9fc4d8', '#ffffff', 60));
+    const rs = new THREE.Mesh(new THREE.PlaneGeometry(17, 1.7), bcSign('V Ậ N   T Ả I   B I Ể N', '#9fc4d8', '#ffffff', 60));
     rs.position.set(0, H + 1.35, D / 2 - 1.2); rs.rotation.x = -0.5; g.add(rs);   // chữ trên mái nghiêng về phố
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     g.name = 'vinaship'; scene.add(g);
@@ -4279,8 +4279,8 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
   }
   // bờ bắc: 3 shopfront nhỏ (Phở Bò vàng, Ami xanh đậm, nhà xám)
   const shops = [
-    [-14, -786.5, 'PHỞ BÒ HÀ NỘI — ĐT 0373 758 555', '#f2c21a', '#8e1f24', 0xefe9d8],
-    [-6, -786.1, 'Ami BAKERY — Số 6 Thất Khê', '#1d3a6e', '#ffffff', 0xe3ddcf],
+    [-14, -786.5, 'PHỞ', '#f2c21a', '#8e1f24', 0xefe9d8],
+    [-6, -786.1, 'TIỆM BÁNH', '#1d3a6e', '#ffffff', 0xe3ddcf],
     [1.5, -785.8, 'CÀ PHÊ — SINH TỐ', '#2e7d4f', '#ffffff', 0xc9c4b8],
   ];
   for (const [bx, bz, txt, bg, fg, col] of shops) {
@@ -4498,7 +4498,7 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
   const ryE = -0.8768;                             // mặt tiền quay TÂY ra đại lộ
   // Trung tâm tiếng Nhật Higashi — 3T trắng, ban công con tiện, biển xám nhạt
   const g1 = dgShop(1033.1, 166.4, ryE, 10, 10, 3, 3.3, mat(0xf2f3f0), 'lqd_higashi',
-    'TRUNG TÂM TIẾNG NHẬT HIGASHI', '#e8e6e0', '#374151');
+    'TRUNG TÂM NGOẠI NGỮ', '#e8e6e0', '#374151');
   if (g1) {
     for (let f = 1; f < 3; f++) {                  // ban công lan can con tiện trắng
       const bal = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.95, 0.5), mat(0xffffff));
@@ -4511,7 +4511,7 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.5, 5), mat(0x9aa0a6));
       pole.position.set(px, 1.25, pz); g1.add(pole);
     }
-    const chao = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.9, 0.1), dgSign('CHÁO LÒNG Anh', '#f5e9c8', '#a01c1c', 60));
+    const chao = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.9, 0.1), dgSign('CHÁO', '#f5e9c8', '#a01c1c', 60));
     chao.position.set(4.2, 1.15, 7.4); chao.rotation.y = -0.2; g1.add(chao);
     const [tx, tz] = localPt(1033.1, 166.4, -1.5, 8.6, ryE); addCollider(tx, tz, 2.6);
   }
@@ -4521,7 +4521,7 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
   if (g2) g2.children[1].visible = false;          // thô chưa lắp kính trệt
   // STRONGFIT GYM & PILATES — 3T kính, biển xanh lá nhạt (ảnh 478_h180)
   const g3 = dgShop(1053.7, 189.6, ryE, 10, 12, 3, 3.4, dgFacade('#dfe4e6', '#3d5a66', 4, 3),
-    'lqd_strongfit', 'STRONGFIT GYM & PILATES', '#e9f5ee', '#1f6b45');
+    'lqd_strongfit', 'THỂ THAO', '#e9f5ee', '#1f6b45');
   if (g3) {
     const glass2 = new THREE.Mesh(new THREE.BoxGeometry(8.6, 2.2, 0.12), sharedMats.window);
     glass2.position.set(0, 5.6, 6.05); g3.add(glass2);  // kính suốt tầng 2 (gym)
@@ -4635,7 +4635,7 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
     const wall = new THREE.Mesh(new THREE.BoxGeometry(36, 0.9, 0.25), mat(0xcfd4cd));
     wall.position.set(924, groundHeight(924, -451.2) + 0.45, -451.2); wall.rotation.y = -0.0232;
     wall.receiveShadow = true; scene.add(wall);
-    const ads = ['BẢO HIỂM SỨC KHỎE', 'BẢO HIỂM NHÀ TƯ NHÂN', 'BẢO HIỂM Ô TÔ', 'BẢO HIỂM TÀU BIỂN', 'AN TÂM VỮNG BƯỚC'];
+    const ads = ['BẢO HIỂM SỨC KHỎE', 'BẢO HIỂM NHÀ TƯ NHÂN', 'BẢO HIỂM Ô TÔ', 'BẢO HIỂM TÀU BIỂN', 'BẢO HIỂM'];
     ads.forEach((t, i) => {
       const p = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.5), dgSign(t, '#eef4fb', '#0b5ea8', 40));
       const gx = 909.5 + i * 7.2, gz = -451.05 + (924 - gx) * 0.0232;
@@ -4647,16 +4647,16 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
 
 // === (6) MẶT NAM nút Bảo Việt: KÍNH MẮT THẾ HỆ MỚI + ACB 7T + XỔ SỐ HẢI PHÒNG
 //     (pano_410 h180 fix sev3. Ảnh 410_h180: nhà 4T gạch đỏ-trắng biển đỏ
-//     "THẾ HỆ MỚI KÍNH MẮT", tòa ACB 7T kem cờ dây, biển xanh dài "CÔNG TY TNHH
+//     "KÍNH MẮT", tòa ACB 7T kem cờ dây, biển xanh dài "CÔNG TY TNHH
 //     MTV XỔ SỐ..." trên rào sắt + bãi xe sau rào. Bearing: kính mắt 230, ACB 167,
 //     xổ số 122 — trải trọn bucket h135-225) ===
 {
   const ryS = 3.1184;                              // mặt tiền quay BẮC ra ĐBP
   // Kính Mắt Thế Hệ Mới — 4T gạch đỏ, biển đỏ 2 tầng biển
   const g1 = dgShop(916.7, -431.6, ryS, 10, 10, 4, 3.2, dgFacade('#b5533c', '#e8e2d4', 3, 4),
-    'dbp_kinhmat', 'THẾ HỆ MỚI KÍNH MẮT', '#c62828', '#ffffff');
+    'dbp_kinhmat', 'KÍNH MẮT', '#c62828', '#ffffff');
   if (g1) {
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.2), dgSign('ĐỒN — KÍNH MẮT', '#c62828', '#fff59d', 44));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.2), dgSign('KÍNH MẮT', '#c62828', '#fff59d', 44));
     s2.position.set(0, 6.7, 5.1); g1.add(s2);
   }
   // ACB 7 tầng kem — băng biển xanh dương ACB trệt + logo mái
@@ -4718,8 +4718,8 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
     'dbp_nhaco_binhminh', null, null);
   if (g2) {
     const roof = new THREE.Mesh(new THREE.BoxGeometry(33.5, 1.7, 11.5), mat(0x9c4a34)); roof.position.y = 2 * 3.4 + 0.7; g2.add(roof);
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), dgSign('BÌNH MINH FLOWER', '#f3ede0', '#b0403a', 44)); s1.position.set(-9, 3.9, 5.1); g2.add(s1);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.1), dgSign('BÁNH CUỐN NÓNG — 28 ĐIỆN BIÊN PHỦ', '#c62828', '#ffe082', 30)); s2.position.set(4, 3.9, 5.1); g2.add(s2);
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), dgSign('HOA TƯƠI', '#f3ede0', '#b0403a', 44)); s1.position.set(-9, 3.9, 5.1); g2.add(s1);
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.1), dgSign('BÁNH CUỐN NÓNG', '#c62828', '#ffe082', 30)); s2.position.set(4, 3.9, 5.1); g2.add(s2);
   }
 }
 
@@ -4741,9 +4741,9 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
   // Tường Tây — cưới hỏi trọn gói (biển đen) + Tường Tây Flower 25 ĐBP (biển kem)
   // (dịch 814 tránh chạm mép VOSA W22; bearing từ 413 = 152° vẫn lọt cụm h135-180)
   const g2 = dgShop(814, -434.5, ryS, 11, 9, 3, 3.3, dgFacade('#e8e4dc', '#4f5c64', 4, 3),
-    'dbp_tuongtay', 'TƯỜNG TÂY — CƯỚI HỎI TRỌN GÓI', '#26262c', '#f5f0e6');
+    'dbp_tuongtay', 'ÁO CƯỚI', '#26262c', '#f5f0e6');
   if (g2) {
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 2.2), dgSign('Tường Tây Flower — 25 ĐBP', '#efe6d2', '#8a5a28', 34));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 2.2), dgSign('HOA TƯƠI', '#efe6d2', '#8a5a28', 34));
     s2.position.set(3.2, 6.8, 4.6); g2.add(s2);
   }
   // WinMart+ — 2T, băng biển đỏ đặc trưng
@@ -4820,7 +4820,7 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
   }
   // Trầm hương Thiên Địa Bảo — 3T biển ĐỎ (kèm Toàn Thắng)
   dgShop(923, -285.9, ryW, 6, 9, 3, 3.2, dgFacade('#efe6cf', '#5a6a70', 2, 3),
-    'lkt_thiendiabao', 'TRẦM HƯƠNG THIÊN ĐỊA BẢO', '#b71c1c', '#ffe082');
+    'lkt_thiendiabao', 'ĐỒ THỜ', '#b71c1c', '#ffe082');
 }
 
 // === (11) CỤM ĐIỆN MÁY GREE/SONY CẢNH LOAN + ĐIỆN LẠNH DUY HÀO — pano_091 &
@@ -4839,7 +4839,7 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
     }
     const s1 = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.2), dgSign('ĐIỀU HÒA', '#c62828', '#ffffff', 40)); s1.position.set(-9, 3.9, D / 2 + 0.08); g.add(s1);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 1.1), dgSign('ĐIỀU HÒA CHUYÊN NGHIỆP', '#10467e', '#ffffff', 32)); s2.position.set(0, 3.8, D / 2 + 0.08); g.add(s2);
-    const s3 = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), dgSign('ĐIỆN LẠNH DUY HÀO', '#1769aa', '#ffe082', 44)); s3.position.set(9, 3.8, D / 2 + 0.08); g.add(s3);
+    const s3 = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), dgSign('ĐIỆN LẠNH', '#1769aa', '#ffe082', 44)); s3.position.set(9, 3.8, D / 2 + 0.08); g.add(s3);
     const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 2.3, 0.12), sharedMats.window); glass.position.set(0, 1.45, D / 2 + 0.04); g.add(glass);
     // đống thùng carton điều hòa trước cửa (SPECIAL 444)
     for (const [lx, lz2, n] of [[-7, D / 2 + 1.6, 3], [-4.5, D / 2 + 1.3, 2]]) {
@@ -4864,9 +4864,9 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
   const ryW = 0.7996, ryE = -2.3416;               // bờ TÂY BẮC quay ĐN / bờ ĐN quay TB
   // Dũng Vân — 2T vàng cũ ban công con tiện, biển xanh dương lớn kín tầng 2
   const g1 = dgShop(860.9, 135.2, ryW, 12, 9, 2, 3.4, dgFacade('#e5c86a', '#6b5a34', 4, 2),
-    'lloi_dungvan', 'XE ĐẠP ĐIỆN DŨNG VÂN — 178 LÊ LỢI', '#1565c0', '#ffffff');
+    'lloi_dungvan', 'XE ĐẠP ĐIỆN', '#1565c0', '#ffffff');
   if (g1) {
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.0), dgSign('XE ĐẠP TRỢ ĐIỆN NHẬT — XE ĐẠP THỐNG NHẤT', '#0d47a1', '#ffe082', 28));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.0), dgSign('XE ĐẠP ĐIỆN', '#0d47a1', '#ffe082', 28));
     s2.position.set(0, 5.6, 4.6); g1.add(s2);
     // ô dù + dãy xe đạp bày kín vỉa hè (SPECIAL 162)
     for (const [lx, col] of [[-3.5, 0xd8d8d8], [0.5, 0xc2554a], [4, 0xd8cfc0]]) {
@@ -4882,13 +4882,13 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
   }
   // Thống Nhất/GIANT — 4T trắng-xám biển xanh (audit 162 h0 W25)
   dgShop(852.6, 143.7, ryW, 10, 9, 4, 3.2, dgFacade('#eceff1', '#4a5a62', 3, 4),
-    'lloi_giant', 'XE ĐẠP THỐNG NHẤT — GIANT', '#1565c0', '#ffffff');
+    'lloi_giant', 'XE ĐẠP', '#1565c0', '#ffffff');
   // Bạc Hải Yến — 3T đen, biển trắng chữ đen gắn mặt tiền (fix sign h0)
   dgShop(880, 115.5, ryW, 8, 9, 3, 3.2, mat(0x26262a),
-    'lloi_bachaiyen', 'BẠC HẢI YẾN', '#f2f0ea', '#1c1c1e');
+    'lloi_bachaiyen', 'VÀNG BẠC', '#f2f0ea', '#1c1c1e');
   // Huy Luxury — 3T đen số 203, băng rôn SALE OFF (bờ đối diện)
   const g4 = dgShop(893.7, 135.2, ryE, 9, 9, 3, 3.2, mat(0x2a2a2e),
-    'lloi_huyluxury', 'HUY LUXURY — THỜI TRANG CAO CẤP', '#17181b', '#e8c96a');
+    'lloi_huyluxury', 'THỜI TRANG', '#17181b', '#e8c96a');
   if (g4) {
     const sale = new THREE.Mesh(new THREE.PlaneGeometry(2, 3.6), dgSign('SALE OFF', '#c62828', '#ffffff', 54));
     sale.rotation.z = Math.PI / 2; sale.position.set(3.2, 4.6, 4.65); g4.add(sale);
@@ -5258,7 +5258,7 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
 // === (TB8) CỔNG TRƯỜNG MẦM NON HOÀNG VĂN THỤ + CHỢ HOA QUẢ VỈA HÈ + NHÀ GÓC BO
 //     (pano_355 = 1.0đ h0 — ảnh 355_h000: cổng VÒM XANH LÁ cong chữ 'TRƯỜNG MẦM
 //     NON HOÀNG VĂN THỤ' + hoa, villa kem 3T mái đỏ trong sân; TRƯỚC cổng = chợ
-//     hoa quả: dù đủ màu, sạp, sọt trái cây, ghế đỏ, biển 'HOA QUẢ CÔ CHÁ';
+//     hoa quả: dù đủ màu, sạp, sọt trái cây, ghế đỏ, biển 'HOA QUẢ';
 //     fix s2 "nhà góc bo tròn 3T + khối mái tôn xanh sau chợ". Bearing:
 //     355→cổng(70,-277)=1°✓h0. Tim TQK z=-268.1@x70 → cổng 8.9m, dù 5.5-6.5m
 //     (TRÊN vỉa hè, không lấn lòng — nửa lòng t=4)) ===
@@ -5288,7 +5288,7 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
       const stall = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.75, 1.3), mat(0x8a6b4a)); stall.position.set(ux, gy2 + 0.38, uz); stall.castShadow = true; scene.add(stall);
       const fruit = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.28, 1.0), mat(i % 2 ? 0xd97b2f : 0x6fae4e)); fruit.position.set(ux, gy2 + 0.9, uz); scene.add(fruit);
     }
-    const bs = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.7), tbSign('HOA QUẢ CÔ CHÁ', '#1c67b5', '#ffe9b0', 40));
+    const bs = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.7), tbSign('HOA QUẢ', '#1c67b5', '#ffe9b0', 40));
     bs.position.set(52, groundHeight(52, -275) + 3.0, -275); scene.add(bs);   // mặt +z (nam) về phố
     // nhà góc bo tròn 3T tây chợ + khối mái tôn xanh sau
     const gy3 = groundHeight(49.5, -281);
@@ -5357,9 +5357,9 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
         br.position.set(sx + a * 1.2, 6.2, 8.6); br.rotation.z = a; g.add(br);
       }
     }
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), tbSign('BAZAAR food garden', '#141414', '#d8b23f', 44));
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), tbSign('QUÁN ĂN', '#141414', '#d8b23f', 44));
     s1.position.set(4, 5.6, 8.15); g.add(s1);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), tbSign('BAZAAR beer garden', '#3a3d40', '#d8b23f', 40));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), tbSign('BIA RƯỢU', '#3a3d40', '#d8b23f', 40));
     s2.position.set(-10.5, 1.9, 8.4); g.add(s2);
     g.rotation.y = Math.PI;                                                    // mặt về BẮC ra TQK (local +Z → thế giới -z)
     g.name = 'tb_bazaar'; tbDone(g, -107, -250, 0, 18);
@@ -5462,7 +5462,7 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
   }
   if (tbOK(-56.5, -283)) {                         // Bắc Nam Tailor — góc vát
     const g = tbBlockM(-56.5, -283, Math.PI / 2, 14, 7.6, 10, tbFacade('#f0ede4', '#3c4348', 4, 2), 'tb_bacnam');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 0.95), tbSign('BẮC NAM TAILOR — THỜI TRANG THIẾT KẾ MAY ĐO', '#f0ede4', '#7a4a1e', 24));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 0.95), tbSign('MAY ĐO', '#f0ede4', '#7a4a1e', 24));
     s.position.set(0, 5.4, 5.15); g.add(s);
     const win = new THREE.Mesh(new THREE.BoxGeometry(9, 2.4, 0.15), sharedMats.window); win.position.set(0, 1.5, 5.1); g.add(win);
     tbDone(g, -56.5, -283, 8, 13);
@@ -5513,13 +5513,13 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
   }
   if (tbOK(-33, -357)) {                           // Nha khoa Sing 3T hẹp
     const g = tbBlockM(-33, -357, -Math.PI / 2, 9, 9.9, 11, tbFacade('#eef2f4', '#2f6fa8', 3, 3), 'tb_nhakhoa_sing');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.9), tbSign('NHA KHOA SING', '#1c67b5', '#ffffff', 44));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.9), tbSign('NHA KHOA', '#1c67b5', '#ffffff', 44));
     s.position.set(0, 8.9, 5.65); g.add(s);
     tbDone(g, -33, -357, 6, 10);
   }
   if (tbOK(-59, -368)) {                           // nhà sách Đức Mẹ / Caritas — kem loang 2T dài
     const g = tbBlockM(-59, -368, Math.PI / 2, 26, 7.6, 11, tbFacade('#e2d3ac', '#6a5f4a', 8, 2, true), 'tb_nhasach_ducme');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.9), tbSign('NHÀ SÁCH ĐỨC MẸ — CARITAS', '#2a5c9a', '#fff3c4', 30));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.9), tbSign('NHÀ SÁCH', '#2a5c9a', '#fff3c4', 30));
     s.position.set(0, 6.6, 5.65); g.add(s);
     tbDone(g, -59, -368, 0, 17);
     addCollider(-59, -360, 7); addCollider(-59, -376, 7);
@@ -5545,7 +5545,7 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
     const wing = tbBlockM(-66, -413, Math.PI / 2, 12, 7.2, 9, tbFacade('#4a4d4a', '#8fae74', 4, 2), 'tb_fiin_wing');
     tbDone(wing, -66, -413, 8, 12);
     addCollider(-61, -409, 7);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.9), tbSign('FiiN coffee', '#2e3130', '#e8e5da', 48));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.9), tbSign('CÀ PHÊ', '#2e3130', '#e8e5da', 48));
     s.position.set(-56.5, gy + 5.6, -406.5); s.rotation.y = Math.PI / 4; scene.add(s);
     const can = new THREE.Mesh(new THREE.CylinderGeometry(7.9, 7.9, 0.18, 14, 1, false, 0, Math.PI / 2), mat(0x6d6f6c));
     can.position.set(-61, gy + 3.9, -409); scene.add(can);    // mái hiên bo tròn
@@ -5557,7 +5557,7 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
   }
   if (tbOK(-33, -405)) {                           // Diamond Bridge & Poker — đen, biển nóc khung thép
     const g = tbBlockM(-33, -405, -Math.PI / 2, 20, 7.8, 12, tbFacade('#2c2f33', '#4a5560', 6, 2), 'tb_diamond_poker');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(15, 1.9), tbSign('DIAMOND BRIDGE & POKER', '#101214', '#e8e2c8', 40));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(15, 1.9), tbSign('BI-A', '#101214', '#e8e2c8', 40));
     s.position.set(0, 9.3, 4); g.add(s);
     for (const sx of [-6, 6]) {
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 6), mat(0x6a6f74)); p.position.set(sx, 8.6, 4); g.add(p);
@@ -5577,19 +5577,19 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
   }
   if (tbOK(-63, -539)) {                           // biệt thự teal Cơm Việt
     const g = tbBlockM(-63, -539, Math.PI / 2, 14, 7.6, 11, tbFacade('#3e7d78', '#e8e5da', 4, 2), 'tb_comviet');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.8), tbSign('CƠM VIỆT', '#2a5c58', '#ffe9b0', 48));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.8), tbSign('CƠM', '#2a5c58', '#ffe9b0', 48));
     s.position.set(0, 6.4, 5.65); g.add(s);
     tbDone(g, -63, -539, 8, 13);
   }
   if (tbOK(-62.5, -554)) {                         // TAKE OUT CAFE 3T
     const g = tbBlockM(-62.5, -554, Math.PI / 2, 10, 9.9, 10, tbFacade('#e8e2d2', '#3c4348', 3, 3), 'tb_takeout');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.85), tbSign('TAKE OUT CAFE', '#17181a', '#e8b64a', 40));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.85), tbSign('CÀ PHÊ', '#17181a', '#e8b64a', 40));
     s.position.set(0, 8.9, 5.15); g.add(s);
     tbDone(g, -62.5, -554, 6.5, 11);
   }
   if (tbOK(-36.5, -577)) {                         // nhà Bắc Kinh kem ố 2T ~12m
     const g = tbBlockM(-36.5, -577, -Math.PI / 2, 12, 7.2, 10, tbFacade('#e0d0a2', '#5d6a70', 4, 2), 'tb_backinh');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.9), tbSign('NHÀ HÀNG BẮC KINH', '#9a2c2c', '#ffe9b0', 38));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.9), tbSign('NHÀ HÀNG', '#9a2c2c', '#ffe9b0', 38));
     s.position.set(0, 6.1, 5.15); g.add(s);
     tbDone(g, -36.5, -577, 7.5, 12);
   }
@@ -5649,7 +5649,7 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
     const wing = tbBlockM(-28, -479, Math.PI, 14, 7.4, 9, tbFacade('#efe6d2', '#6a5f4a', 5, 2), 'tb_antra_wing');
     tbDone(wing, -28, -479, 8, 13);
     addCollider(-24, -474, 6.5);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.9), tbSign('AN TRÀ', '#3f6e50', '#fff3c4', 52));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.9), tbSign('TRÀ', '#3f6e50', '#fff3c4', 52));
     s.position.set(-24, gy + 5.9, -468.2); scene.add(s);
     FEATURED_CLEAR.push([-25, -476, 11]);
   }
@@ -5955,7 +5955,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     const th = twGrp(-814.4, -438.5, -Math.PI / 2, 'thanhhuyen_apt');
     twBox(th, 9, 16.5, 9, twFacade('#ead2c8', '#5f6d74', 3, 5), 0, 8.25, 0);
     twBox(th, 9.6, 0.5, 9.6, mat(0xb8b2a2), 0, 16.8, 0);
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.9), twSign('THANH HUYỀN APARTMENT', '#1d4ea3', '#ffffff', 34));
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.9), twSign('KHÁCH SẠN', '#1d4ea3', '#ffffff', 34));
     s1.position.set(0, 12.8, 4.56); th.add(s1);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.7), twSign('CHO THUÊ CĂN HỘ — ワンルーム', '#e8e8e2', '#3a3f45', 28));
     s2.position.set(0, 11.6, 4.56); th.add(s2);
@@ -6022,7 +6022,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     twBox(cp, 10, 17, 12, mat(0x1d3742), 0, 8.5, 0);
     for (let f = 0; f < 5; f++) twBox(cp, 10.15, 1.5, 12.15, sharedMats.window, 0, f * 3.4 + 2.1, 0);
     twBox(cp, 10.6, 0.5, 12.6, mat(0x9aa0a6), 0, 17.3, 0);
-    const cs = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.9), twSign('CPRANK', '#1257a5', '#ffffff', 44));
+    const cs = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.9), twSign('CÀ PHÊ', '#1257a5', '#ffffff', 44));
     cs.position.set(0, 4.0, 6.12); cp.add(cs);
     twDone(cp, -812, -458.6, 8);
   }
@@ -6041,7 +6041,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     twRail(-779.5, fz + 0.08, -758, fz - 0.15, 1.15, 0xf2f2ec, 1.5);
     const gate = twGrp(-783, fz, 0, 'giavien_gate');
     twBox(gate, 6.4, 1.9, 0.12, mat(0x5b4634), 0, 0.95, 0);    // cổng sắt nâu
-    const gs = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.7), twSign('GIA VIÊN', '#3b5d3a', '#ffe8b0', 44));
+    const gs = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.7), twSign('NHÀ HÀNG', '#3b5d3a', '#ffe8b0', 44));
     gs.position.set(0, 2.3, 0.1); gate.add(gs);
     twBox(gate, 0.4, 2.6, 0.4, mat(0xcfc9ba), -3.4, 1.3, 0);
     twBox(gate, 0.4, 2.6, 0.4, mat(0xcfc9ba), 3.4, 1.3, 0);
@@ -6077,11 +6077,11 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
 //     vàng) — mặt tiền z = twBDz(x)+8.8, D=10 → tâm +5 ===
 {
   const lots = [
-    [-794.5, 4, 0xe6d3a3, 'ĐẠI PHÁT', '#c22b21', '#ffe08a'],
-    [-787, 3, 0xf2efe6, 'THIÊN LỘC AUDIO — CHO THUÊ LOA', '#1f8a3d', '#ffffff'],
+    [-794.5, 4, 0xe6d3a3, 'CỬA HÀNG', '#c22b21', '#ffe08a'],
+    [-787, 3, 0xf2efe6, 'CHO THUÊ LOA', '#1f8a3d', '#ffffff'],
     [-779.5, 4, 0xefe6d0, 'NGÂN HÀNG', '#0a5950', '#ffffff'],
-    [-772, 4, 0x8a6a4e, 'NHÀ NGHỈ HUY PHƯƠNG', '#e7b53a', '#a5231f'],
-    [-764.5, 4, 0xf4f1e8, 'TRUNG TÂM NGOẠI NGỮ TRÍ ĐỨC', '#c22b21', '#ffd54a'],
+    [-772, 4, 0x8a6a4e, 'NHÀ NGHỈ', '#e7b53a', '#a5231f'],
+    [-764.5, 4, 0xf4f1e8, 'TRUNG TÂM NGOẠI NGỮ', '#c22b21', '#ffd54a'],
   ];
   for (const [lx, fl, col, txt, bg, fg] of lots) {
     const cz = twBDz(lx) + 8.8 + 5;
@@ -6343,7 +6343,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     const th = twGrp(-1072.4, 138, ryE, 'tuanhong');
     twBox(th, 12, 13.2, 8, twFacade('#eadfbe', '#5f6d74', 4, 4), 0, 6.6, 0);
     const ts = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.0),
-      twSign('TUẤN HỒNG — DÂY NILON • DÂY TỜI • LƯỚI XD', '#f4c81f', '#5b2a86', 26));
+      twSign('VẬT LIỆU XÂY DỰNG', '#f4c81f', '#5b2a86', 26));
     ts.position.set(0, 8.6, 4.08); th.add(ts);                 // biển VÀNG lớn
     const taw = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.2), twStripe('#2a5fa8', '#f4efe4'));
     taw.position.set(0, 3.3, 5.1); taw.rotation.x = 0.55; th.add(taw); // bạt sọc xanh-trắng
@@ -6354,7 +6354,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     twDone(th, -1072.4, 138, 7.5);
     const nh = twGrp(-1070.5, 146.8, ryE, 'nguyenhuong');
     twBox(nh, 6, 9.9, 8, twFacade('#f4f2ec', '#5f6d74', 2, 3), 0, 4.95, 0);
-    const ns = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.8), twSign('NGUYÊN HƯƠNG • TATTOO • MICROBLADING', '#151515', '#e8d9a8', 24));
+    const ns = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.8), twSign('MỸ PHẨM - SPA', '#151515', '#e8d9a8', 24));
     ns.position.set(0, 3.3, 4.08); nh.add(ns);                 // biển đen
     twDone(nh, -1070.5, 146.8, 5);
     FEATURED_CLEAR.push([-1100, 173, 18], [-1112, 192, 10], [-1115, 218, 12], [-1089, 165, 9]);
@@ -6615,7 +6615,7 @@ const dlUmb = (x, z, hex) => {
       const [cx, cz] = localPt(279, -285, lx, -8.5, Math.PI); addCollider(cx, cz, 0.8);
     }
     for (const lx of [-6.5, 6.5]) {                     // banner vàng LEGEND 2 bên sảnh
-      const bn = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 5.2), dlSign('LEGEND', '#8a6d2f', '#ffe9b0', 60));
+      const bn = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 5.2), dlSign('KHÁCH SẠN', '#8a6d2f', '#ffe9b0', 60));
       bn.position.set(lx, 4.4, -8.9); g.add(bn);
     }
     g.name = 'dl_legend_podium'; dlDone(g, 279, -285, 0, 0);
@@ -6637,7 +6637,7 @@ const dlUmb = (x, z, hex) => {
 // === (DL2) BIỆT THỰ PHÁP SAU RÀO SẮT ĐEN TRỤ VÀNG — bờ NAM TQK đối diện Legend
 //     (pano_359 h180 sev3 house "biệt thự Pháp 1T sân vườn" + sev3 rail "rào sắt
 //     đen trụ vàng cổng hoa văn"; ảnh 359_h180: villa vàng kem 1T mái bằng lùi
-//     sâu sau rào, sân cọ/cau; mép trái = nhà ống cũ 3T 'ĐỖ THÀNH' + ô bạt.
+//     sâu sau rào, sân cọ/cau; mép trái = nhà ống cũ 3T 'CỬA HÀNG' + ô bạt.
 //     Tim TQK z=-263.1 → rào z=-256.8, villa (276,-246). Bearing 181→180✓, 233→225✓) ===
 {
   if (dlOK(276, -246)) {
@@ -6658,10 +6658,10 @@ const dlUmb = (x, z, hex) => {
       addCollider(px, -256.8, 0.45);
     }
   }
-  // nhà ống cũ 3T 'ĐỖ THÀNH' + ô bạt (mép tây khung h180 — bearing 233→225✓)
+  // nhà ống cũ 3T 'CỬA HÀNG' + ô bạt (mép tây khung h180 — bearing 233→225✓)
   if (dlOK(256, -249)) {
     const g = dlBlock(256, -249, Math.PI, 6, 9.9, 9, dlFacade('#b9b3a6', '#4a4f55', 2, 3), 'dl_dothanh');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.9), dlSign('ĐỖ THÀNH', '#c8541f', '#ffe9b0', 46));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.9), dlSign('CỬA HÀNG', '#c8541f', '#ffe9b0', 46));
     s.position.set(0, 3.6, 4.62); g.add(s);
     dlDone(g, 256, -249, 4.5, 7);
   }
@@ -6680,7 +6680,7 @@ const dlUmb = (x, z, hex) => {
   if (dlOK(300.2, 149.6)) {
     const ry = Math.atan2(-0.8199, 0.5725);             // mặt +Z quay TÂY-NAM ra lòng chợ
     const g = dlBlock(300.2, 149.6, ry, 9, 13.2, 9, dlFacade('#efece4', '#3f4a52', 3, 4), 'dl_mayvy');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 1.5), dlSign('TIỆM MAY VY — MAY ĐO BÁN SẴN', '#7c1417', '#ffd54a', 34));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 1.5), dlSign('MAY ĐO', '#7c1417', '#ffd54a', 34));
     s.position.set(0, 11.6, 4.62); g.add(s);
     const gl = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.6, 0.12), sharedMats.window);
     gl.position.set(0, 1.6, 4.55); g.add(gl);
@@ -6784,7 +6784,7 @@ const dlUmb = (x, z, hex) => {
 //     (pano_510 = 1.3đ — h270 sev3 ×2 "trụ sở Điện lực kiểu Pháp 2T đúng vị trí"
 //     + "cổng kéo inox, rào sắt, khung băng rôn EVNNPC"; h90 sev3 "cao ốc kính
 //     xanh 4T". Ảnh 510_h270: cổng xếp + giàn thép ngang treo băng rôn đỏ
-//     PCCC + chữ 'CÔNG TY ĐIỆN LỰC HẢI PHÒNG' cong trên cổng, nhà mái đỏ nhỏ,
+//     PCCC + chữ 'ĐIỆN LỰC' cong trên cổng, nhà mái đỏ nhỏ,
 //     tòa trắng kem sâu trong sân; 510_h090: tòa kính trắng-xanh bạc hà.
 //     Tim MK x=364.3@z-160. Bearing: tòa 276→270✓, cổng 273→270✓, kính 79→90✓) ===
 {
@@ -6796,7 +6796,7 @@ const dlUmb = (x, z, hex) => {
     const base = new THREE.Mesh(new THREE.BoxGeometry(30.3, 1.1, 12.3), mat(0x7c2a28));
     base.position.y = 0.55; g.add(base);                 // chân tường đỏ đô
     dlHip(g, 30.8, 12.8, 0x9a4034, 0, 8.6, 0);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.1), dlSign('CÔNG TY ĐIỆN LỰC HẢI PHÒNG', '#f2ede0', '#1c4f9c', 30));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.1), dlSign('ĐIỆN LỰC', '#f2ede0', '#1c4f9c', 30));
     s.position.set(0, 6.6, 6.2); g.add(s);
     g.name = 'dl_dienluc'; dlDone(g, 340, -162, 0, 20);
     addCollider(340, -172, 8); addCollider(340, -152, 8);
@@ -6893,7 +6893,7 @@ const dlUmb = (x, z, hex) => {
       const bal = new THREE.Mesh(new THREE.BoxGeometry(40.4, 0.45, 12.4), mat(0xf1e8da));
       bal.position.y = fy; g.add(bal);
     }
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), dlSign('June — since 2012', '#3f5a48', '#f4efe4', 40));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), dlSign('THỜI TRANG', '#3f5a48', '#f4efe4', 40));
     s.position.set(8, 3.0, 6.25); g.add(s);
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), mat(0x3f5a48));
     aw.position.set(8, 2.2, 6.7); aw.rotation.x = 0.5; g.add(aw);   // mái hiên xanh rêu
@@ -6910,7 +6910,7 @@ const dlUmb = (x, z, hex) => {
 {
   if (dlOK(342, -684)) {
     const g = dlBlock(342, -684, -Math.PI / 2, 20, 16.5, 12, dlFacade('#efd9d9', '#4a4f55', 6, 5), 'dl_blackpink');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.7), dlSign('Black Pink BILLIARDS', '#141414', '#ff5fa8', 44));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.7), dlSign('BI-A', '#141414', '#ff5fa8', 44));
     s.position.set(0, 13.4, 6.15); g.add(s);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 1.0), dlSign('CƠM CHÁY', '#c8541f', '#ffe9b0', 44));
     s2.position.set(-6.5, 3.2, 6.15); g.add(s2);
@@ -6997,7 +6997,7 @@ const dlUmb = (x, z, hex) => {
     }
     const cano = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 1.6), mat(0x1d1f22));
     cano.position.set(1, 3.1, 6.6); g.add(cano);         // mái đón sắt đen cong (giản lược)
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 0.85), dlSign('GENTLEMAN LOUNGE — BAR · COCKTAIL · CAFE', '#f6f4ee', '#2c2e30', 26));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 0.85), dlSign('BIA RƯỢU', '#f6f4ee', '#2c2e30', 26));
     s.position.set(-4, 3.9, 6.05); g.add(s);
     g.name = 'dl_gentleman'; dlDone(g, 190, -473, 0, 18);
     addCollider(184, -473, 7); addCollider(196, -473, 7);
@@ -7202,7 +7202,7 @@ const dlUmb = (x, z, hex) => {
     const g = new THREE.Group(); g.position.set(701.7, groundHeight(701.7, 831.7), 831.7); g.rotation.y = thFace + Math.PI;
     const body = new THREE.Mesh(new THREE.BoxGeometry(9, 9.9, 9), dlFacade('#efece4', '#3f4a52', 3, 3));
     body.position.y = 4.95; g.add(body);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.3), dlSign('KÍNH MẮT HOÀNG OANH', '#b3241c', '#ffd54a', 40));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.3), dlSign('KÍNH MẮT', '#b3241c', '#ffd54a', 40));
     s.position.set(0, 8.2, 4.62); g.add(s);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 0.8), dlSign('KÍNH THỜI TRANG — KÍNH THUỐC', '#b3241c', '#ffd54a', 30));
     s2.position.set(0, 7.1, 4.62); g.add(s2);
@@ -7255,7 +7255,7 @@ const dlUmb = (x, z, hex) => {
   // FANTASY bar 2T ốp gỗ xanh đậm-đen (mép tây khung h0 pano_160)
   if (dlOK(151, -473)) {
     const g = dlBlock(151, -473, 0, 8, 7.2, 8, dlFacade('#24463a', '#101a16', 3, 2), 'dl_fantasy');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.1), dlSign('FANTASY', '#101a16', '#e8c452', 52));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.1), dlSign('BIA RƯỢU', '#101a16', '#e8c452', 52));
     s.position.set(0, 5.9, 4.12); g.add(s);
     dlDone(g, 151, -473, 5, 8);
   }
@@ -7270,14 +7270,14 @@ const dlUmb = (x, z, hex) => {
         color: 0x2f8fc4, transparent: true, opacity: 0.6 }));
       pane.position.set(0, dy, dz2); pane.rotation.x = -Math.PI / 2 - rx; g.add(pane);
     }
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.9), dlSign('LEGEND', '#101418', '#e8c452', 52));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.9), dlSign('KHÁCH SẠN', '#101418', '#e8c452', 52));
     s.position.set(0, 6.9, 5.05); g.add(s);
     g.name = 'dl_legend_club'; dlDone(g, 407, -467, 7.5, 10);
   }
   // Tiến Phát Mobile mart 3T đen kính + logo Apple + LED đỏ
   if (dlOK(420, -466)) {
     const g = dlBlock(420, -466, 0, 10, 9.9, 9, dlFacade('#3a3d40', '#1d1f22', 3, 3), 'dl_tienphat');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.2), dlSign('TIẾN PHÁT Mobile mart', '#2a2d31', '#f4f2ec', 40));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.2), dlSign('ĐIỆN THOẠI', '#2a2d31', '#f4f2ec', 40));
     s.position.set(0, 8.3, 4.62); g.add(s);              // mặt +Z = NAM ra ĐBP
     const led = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 0.55), dlSign('TRUNG TÂM PHÂN PHỐI ĐIỆN THOẠI — MÁY TÍNH BẢNG — LAPTOP — TAI NGHE', '#101418', '#ff4040', 20));
     led.position.set(0, 7.2, 4.62); g.add(led);
@@ -7495,14 +7495,14 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
     const W = 14, D = 12, H = 13.2;
     const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), bsFacade('#e8a83c', '#5a4a30', 4, 4));
     body.position.y = H / 2; g.add(body);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.7), bsSign('THU NA MART', '#f2b722', '#5a3a10'));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.7), bsSign('SIÊU THỊ', '#f2b722', '#5a3a10'));
     s.position.set(0, H - 1.4, D / 2 + 0.08); g.add(s);
     const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.85, 2.6, 0.12), sharedMats.window);
     glass.position.set(0, 1.5, D / 2 + 0.05); g.add(glass);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'bs_thuna_mart'; scene.add(g);
     addCollider(tx, tz, 7.5); FEATURED_CLEAR.push([tx, tz, 17]);
     // biển cột THU NA rời sát đầu cầu (ảnh 074_h180 phải khung)
-    const bs2 = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4), bsSign('THU NA', '#e8a83c', '#5a3a10', 64));
+    const bs2 = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4), bsSign('SIÊU THỊ', '#e8a83c', '#5a3a10', 64));
     bs2.position.set(-410, groundHeight(-410, -473) + 4.4, -473); bs2.rotation.y = 1.0; scene.add(bs2);
     const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3, 5), mat(0x8a8f92));
     bp.position.set(-410, groundHeight(-410, -473) + 1.5, -473); scene.add(bp);
@@ -7521,9 +7521,9 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
       const hedge = new THREE.Mesh(new THREE.BoxGeometry(W * 0.8, 0.4, 0.5), sharedMats.leafGreen);
       hedge.position.set(0, f * 3.1 + 0.3, D / 2 + 0.7); g.add(hedge);
     }
-    const sTop = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), bsSign('PHÚC AN', '#22333f', '#ffd21a'));
+    const sTop = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), bsSign('KHÁCH SẠN', '#22333f', '#ffd21a'));
     sTop.position.set(0, H - 1.1, D / 2 + 0.08); g.add(sTop);
-    const sAw = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, 1.1), bsSign('BÉ NA — BÁN BÒ', '#141414', '#ffe066', 44));
+    const sAw = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, 1.1), bsSign('TẠP HÓA', '#141414', '#ffe066', 44));
     sAw.position.set(0, 3.4, D / 2 + 0.1); g.add(sAw);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'bs_phucan'; scene.add(g);
     addCollider(px, pz, 7); FEATURED_CLEAR.push([px, pz, 16]);
@@ -7756,7 +7756,7 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
     corner.position.set(W / 2 - 1.5, H / 2, D / 2 - 1.5); g.add(corner);   // GÓC BO TRÒN đặc trưng
     const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 1.4, 0.7, D + 1.4), mat(0x8a4a34));
     roof.position.y = H + 0.35; g.add(roof);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.0), bsSign('CTCP TƯ VẤN XÂY DỰNG ĐƯỜNG THỦY', '#0e5a8a', '#ffffff', 36));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.0), bsSign('VĂN PHÒNG CÔNG TY', '#0e5a8a', '#ffffff', 36));
     s.position.set(2, 3.6, D / 2 + 5.7); s.rotation.y = 0; g.add(s);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'bs_gocbotron_ntp'; scene.add(g);
     addCollider(bx, bz, 8.5); const [ccx, ccz] = localPt(bx, bz, W / 2 - 1.5, D / 2 - 1.5, ry); addCollider(ccx, ccz, 5.8);
@@ -7898,7 +7898,7 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
       body.position.y = H / 2; g.add(body);
       const band = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 0.8, D + 0.6), mat(0x2e8b57));
       band.position.y = H + 0.4; g.add(band);              // dải mái XANH LÁ đặc trưng
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.1), bsSign('TRƯỜNG MẦM NON NGÔI SAO 2', '#1e7a43', '#ffe066', 40));
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.1), bsSign('TRƯỜNG MẦM NON', '#1e7a43', '#ffe066', 40));
       s.position.set(0, H - 0.6, D / 2 + 0.1); g.add(s);
       // khung trò chơi trắng nhô sau mái (ảnh 068: vòm thép trắng)
       const arc = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.12, 5, 12, Math.PI), mat(0xf0f0ec));
@@ -8014,8 +8014,8 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
     addCollider(bx, bz, Math.max(W, D) * 0.52); FEATURED_CLEAR.push([bx, bz, Math.max(W, D) / 2 + 8]);
     return g;
   };
-  west(P(225, 13, NW), 8, 10, 2, '#4a4440', '#c9c2b6', 'bs_duyphuoc', 'DUY PHƯỚC', '#d9822b', '#ffffff');
-  west(P(232, 13, NW), 9, 10, 4, '#f0efe9', '#48505a', 'bs_hoangbach', 'HOÀNG BÁCH', '#f2b722', '#5a3a10');
+  west(P(225, 13, NW), 8, 10, 2, '#4a4440', '#c9c2b6', 'bs_duyphuoc', 'TẠP HÓA', '#d9822b', '#ffffff');
+  west(P(232, 13, NW), 9, 10, 4, '#f0efe9', '#48505a', 'bs_hoangbach', 'CỬA HÀNG', '#f2b722', '#5a3a10');
   west(P(245, 13, NW), 12, 10, 3, '#e2b96a', '#5a4a30', 'bs_habeco', 'BIA HƠI', '#1a6b35', '#ffffff');
   {                                                        // CTY THĂNG LONG 4T kính — bờ ĐÔNG (h0 từ 069)
     const [bx, bz] = P(255, 12, NE);
@@ -8024,7 +8024,7 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
       const W = 16, D = 10, H = 13.2;
       const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), bsFacade('#dfe4e6', '#2f5d78', 5, 4));
       body.position.y = H / 2; g.add(body);
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.1), bsSign('CÔNG TY THĂNG LONG', '#12385f', '#ffffff', 44));
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.1), bsSign('VĂN PHÒNG CÔNG TY', '#12385f', '#ffffff', 44));
       s.position.set(0, H - 1.0, D / 2 + 0.1); g.add(s);
       g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'bs_thanglong'; scene.add(g);
       addCollider(bx, bz, 8.5); FEATURED_CLEAR.push([bx, bz, 17]);
@@ -8055,7 +8055,7 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
         const tp = new THREE.Mesh(new THREE.BoxGeometry(6, 0.13, 3.4), tarps[i % 3]);
         tp.position.set(-W / 2 + 6 + i * 9, 2.6, D / 2 + 2.2); tp.rotation.x = -0.14; g.add(tp);
       }
-      const ks = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), bsSign('KIM THANH', '#1553a0', '#ffffff', 46));
+      const ks = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), bsSign('CỬA HÀNG', '#1553a0', '#ffffff', 46));
       ks.position.set(-6, 3.4, D / 2 + 0.35); g.add(ks);
       g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'bs_khophap_ccl'; scene.add(g);
       for (const lx of [-17, 0, 17]) { const [cx, cz] = localPt(bx, bz, lx, 0, ryU + Math.PI); addCollider(cx, cz, 8); }
@@ -8461,7 +8461,7 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
       body.position.y = H / 2; g.add(body);
       const aw = new THREE.Mesh(new THREE.BoxGeometry(W * 0.8, 0.12, 2.2), mat(0xcbb489));
       aw.position.set(0, 2.9, D / 2 + 1.2); aw.rotation.x = -0.16; g.add(aw);
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.9), bsSign('SƠN SÀI GÒN — CHUYÊN ĐÈN GƯƠNG Ô TÔ', '#efe3cd', '#c0281e', 34));
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.9), bsSign('Ô TÔ', '#efe3cd', '#c0281e', 34));
       s.position.set(0, H - 0.4, D / 2 + 0.1); g.add(s);
       g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'bs_sonsaigon'; scene.add(g);
       for (const lx of [-6.5, 6.5]) { const [cx, cz] = localPt(bx, bz, lx, 0, ry4); addCollider(cx, cz, 5.5); }
@@ -8830,10 +8830,10 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
       const s = new THREE.Mesh(new THREE.PlaneGeometry(w2, 1.15), tsSign(txt, bg, fg, 34));
       s.position.set(lx, y, D / 2 + 0.12); g.add(s);
     };
-    S('LAN PHONG — QUẦN ÁO TRẺ EM • ĐỒ BẦU & SƠ SINH', '#f5f0ea', '#c2447e', 10, 13);
-    S('PHÒNG ĐIỆP — KHĂN • MŨ LEN • ÁO CHỐNG NẮNG', '#f5f0ea', '#c1201a', -20, 11);
-    S('CỬA HÀNG 167 PHAN BỘI CHÂU — KIỐT 12', '#3d3a63', '#ffd54a', -27.5, 6.5, 6.1);
-    S('NEM CHUA BÀ CỤ', '#f2f7ee', '#2f7d4f', -28, 4.6, 3.2);
+    S('MẸ & BÉ', '#f5f0ea', '#c2447e', 10, 13);
+    S('THỜI TRANG', '#f5f0ea', '#c1201a', -20, 11);
+    S('CỬA HÀNG', '#3d3a63', '#ffd54a', -27.5, 6.5, 6.1);
+    S('NEM CHUA', '#f2f7ee', '#2f7d4f', -28, 4.6, 3.2);
     // lưới che XANH LÁ đầu đông (ảnh 124_h180) + giá treo quần áo màu dọc vỉa hè
     const net = new THREE.Mesh(new THREE.PlaneGeometry(7, 4.6), new THREE.MeshLambertMaterial({
       map: makeTex(64, 64, (gc, w2, h2) => { gc.fillStyle = '#3f9457'; gc.fillRect(0, 0, w2, h2); }),
@@ -8850,10 +8850,10 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   }
   // kiốt Cúc Kiên/Thủy An/Khánh Oanh 2T (pano_126 h180/90 — đông khối lớn, a 55..95)
   const KIOSK = [
-    ['CÚC KIÊN — QUẦN ÁO THỜI TRANG NỮ', '#1c56a0', '#ffd54a', 62],
-    ['THỦY AN — ĐỒ LÓT • ĐỒ TẬP', '#d97706', '#ffffff', 71],
-    ['KHÁNH OANH — ÁO DÀI THỜI TRANG', '#c1201a', '#ffe9b0', 80],
-    ['VƯỢNG CÚC — QUẦN ÁO TRẺ EM', '#2f7d4f', '#ffffff', 89],
+    ['THỜI TRANG NỮ', '#1c56a0', '#ffd54a', 62],
+    ['ĐỒ LÓT', '#d97706', '#ffffff', 71],
+    ['ÁO DÀI', '#c1201a', '#ffe9b0', 80],
+    ['MẸ & BÉ', '#2f7d4f', '#ffffff', 89],
   ];
   for (const [txt, bg, fg, a] of KIOSK) {
     const [kx, kz] = chain(a, 9.3);
@@ -8903,7 +8903,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   }
   // kiốt MINH SÀI GÒN (124 h0 — bắc pano; đẩy 14m né lòng đường game #31, bearing 338°≈h0)
   const [mx, mz] = chain(174, 14);
-  tsShop(mx, mz, 0.2021, 6.5, 2, mat(0xddd6c2), 'MINH SÀI GÒN — TÚI PE • ÁO MƯA • Ô DÙ', '#3d3a63', '#ffd54a',
+  tsShop(mx, mz, 0.2021, 6.5, 2, mat(0xddd6c2), 'TẠP HÓA', '#3d3a63', '#ffd54a',
     { D: 6, awn: tsStripe('#2a5fa8', '#f4efe4'), px: 26 });
 }
 
@@ -8924,7 +8924,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   // (#30 (-482,-37)→(-469,167) — smoke-run bắt lỗi đè ngõ; bearing từ 447 = 16°≈h0)
   const [dpx, dpz] = chain(-6, nnP, 11.3);
   const gDP = tsShop(dpx, dpz, ryS, 8, 4, tsFacade('#d9d2c2', '#5f6d74', 3, 4),
-    'ĐỨC PHỤNG — BÁNH KẸO • ĐỒ CHƠI TRẺ EM — 94E PBC', '#1f5fae', '#ffe9b0', { D: 10, px: 26 });
+    'ĐỒ CHƠI', '#1f5fae', '#ffe9b0', { D: 10, px: 26 });
   if (gDP) {
     const tarp = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), tsSign('CHUYÊN BÁN BUÔN — BÁN LẺ', '#2a6fc0', '#ffffff', 40));
     tarp.position.set(0, 3.6, 10 / 2 + 2.2); tarp.rotation.x = 0.55; gDP.add(tarp);   // bạt nghiêng lớn
@@ -8933,18 +8933,18 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   // LIỄU — nhà cũ 2T vàng ố + bạt xanh (bờ NAM, tây pano 14m — né ngõ #30; bearing 223°≈h180)
   const [lx, lz] = chain(14, nsP, 9.8);
   tsShop(lx, lz, ryN, 7, 2, tsFacade('#cfb98a', '#57503f', 3, 1),
-    'LIỄU — SINH NHẬT • CƯỚI HỎI • NOEL', '#2a6fc0', '#ffe9b0', { D: 7, awn: tsStripe('#2a5fa8', '#e8e2d2'), px: 30 });
+    'CỬA HÀNG', '#2a6fc0', '#ffe9b0', { D: 7, awn: tsStripe('#2a5fa8', '#e8e2d2'), px: 30 });
   // phố áo dài 127 (bờ NAM): Hoài Hiển 102 + Yến Định 129 băng rôn xanh
   const [hhx, hhz] = chain(46, nsP, 10.3);
   tsShop(hhx, hhz, ryN, 6.5, 3, tsFacade('#e8e2d2', '#6b5a33', 2, 3),
-    'ÁO DÀI HOÀI HIỂN — 102 PHAN BỘI CHÂU', '#1c56a0', '#ffffff', { px: 28 });
+    'ÁO DÀI', '#1c56a0', '#ffffff', { px: 28 });
   const [ydx, ydz] = chain(30, nsP, 10.3);
   tsShop(ydx, ydz, ryN, 6.5, 3, tsFacade('#dfe8dc', '#5f6d74', 2, 3),
-    'YẾN ĐỊNH — 129 PHAN BỘI CHÂU', '#2a6fc0', '#ffffff', { px: 32 });
+    'CỬA HÀNG', '#2a6fc0', '#ffffff', { px: 32 });
   // Mỹ Liên + Hồng Đồ Lót (127 h270 — bờ BẮC, tây pano; sâu 16m né lòng đường game #31)
   const [mlx, mlz] = chain(52, nnP, 16);
   tsShop(mlx, mlz, ryS, 6.5, 3, tsFacade('#f0e9dc', '#6b5a33', 2, 3),
-    'MỸ LIÊN — MỸ PHẨM • HỒNG ĐỒ LÓT', '#c1201a', '#ffffff', { px: 30 });
+    'MỸ PHẨM', '#c1201a', '#ffffff', { px: 30 });
   // GỠ "khối tường bao kín camera": lô infill lệch tâm <8.5m quanh 5 pano PBC
   FEATURED_CLEAR.push([-469.9, 83, 8.5], [-510.3, 90.2, 8.5], [-558.1, 100.3, 8.5],
     [-597.4, 108.9, 8.5], [-637.9, 117.4, 8.5]);
@@ -8965,7 +8965,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
     tsBox(g, 14, 4.6, 8, mat(0x9aa0a2), 0, 2.3, 0);           // kiốt tôn xám 2 tầng thấp
     tsBox(g, 14.4, 0.2, 8.4, mat(0x7d838a), 0, 4.7, 0);
     // hàng billboard VIFON trên mái (4 tấm màu như ảnh)
-    const BB = [['MÌ ĂN LIỀN — GIỮ TRỌN HƯƠNG VỊ ỚT TƯƠI', '#c1201a', '#ffe9b0'],
+    const BB = [['MÌ ĂN LIỀN', '#c1201a', '#ffe9b0'],
       ['BỘT CANH', '#f2efe8', '#c1201a'],
       ['SNACK', '#e8b83a', '#7a3a10'],
       ['PHỞ BÒ ĂN LIỀN', '#7ab4d8', '#153a5e']];
@@ -8988,7 +8988,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   }
   // tập thể vàng ố 3T W15 bờ BẮC (450 h0/h315 — ảnh 450_h090 trái khung)
   tsShop(-579.2, 11.3, 0.289, 15, 3, tsFacade('#cfb96a', '#4f5a44', 5, 3),
-    'CH 246 LÝ THƯỜNG KIỆT', '#b8b2a2', '#3d3a2a', { D: 9, px: 34 });
+    'CỬA HÀNG', '#b8b2a2', '#3d3a2a', { D: 9, px: 34 });
   // sân chợ mở phía tây kiốt (kiểu c) + 4 sạp ô dù
   FEATURED_CLEAR.push([-577, 27, 13], [-588, 31, 13]);
   const stalls450 = [[-575.5, 23.5, 0.4], [-580.5, 26.5, 1.6], [-585.5, 29, 0.9], [-573.5, 31.5, 2.3]];
@@ -9006,20 +9006,20 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   // [txt, bx, bz, ry, W, FL, facade base, win, signBg, signFg, opt]
   const ROW = [
     // pano_446 (seg1: ry bắc -2.958 / nam 0.183)
-    ['BBQ HOTPOT — 195 LTK', -507.4, -2.8, 0.183, 7, 3, '#9aa0a2', '#3f4a52', '#c1201a', '#ffe9b0', {}],
-    ['CẨM BÌNH — THỜI TRANG TÓC', -499.6, -4.2, 0.183, 5.5, 3, '#e8d0b0', '#5f6d74', '#d97706', '#ffffff', {}],
-    ['HAIR SALON KIM HƯƠNG — 201', -517.9, 17.5, -2.958, 6, 3, '#efe6cf', '#6b5a33', '#8e2f80', '#ffffff', { arch: 0xfdf8ec }],
-    ['KIM THANH — Ô • DÙ • BẠT • ĐỆM', -502.2, 14.6, -2.958, 6.5, 3, '#e8c85a', '#6b5a33', '#c1201a', '#ffe9b0', {}],
+    ['LẨU', -507.4, -2.8, 0.183, 7, 3, '#9aa0a2', '#3f4a52', '#c1201a', '#ffe9b0', {}],
+    ['SALON TÓC', -499.6, -4.2, 0.183, 5.5, 3, '#e8d0b0', '#5f6d74', '#d97706', '#ffffff', {}],
+    ['SALON TÓC', -517.9, 17.5, -2.958, 6, 3, '#efe6cf', '#6b5a33', '#8e2f80', '#ffffff', { arch: 0xfdf8ec }],
+    ['CỬA HÀNG', -502.2, 14.6, -2.958, 6.5, 3, '#e8c85a', '#6b5a33', '#c1201a', '#ffe9b0', {}],
     // pano_491 (seg2: ry bắc -2.852 / nam 0.289)
     ['TỰ LÁI — GIÁ 400-600 NGHÌN/NGÀY', -731.1, 75.8, -2.852, 6, 3, '#e8c8cf', '#6b5a5a', '#c2447e', '#ffffff', {}],
-    ['VÂN ANH HAIR SALON', -738.8, 78.1, -2.852, 5.5, 3, '#efe6cf', '#5f6d74', '#22252a', '#ffd54a', {}],
+    ['SALON TÓC', -738.8, 78.1, -2.852, 5.5, 3, '#efe6cf', '#5f6d74', '#22252a', '#ffd54a', {}],
     ['PHỤC VỤ HIẾU HỶ', -717.7, 71.8, -2.852, 6, 3, '#cfb96a', '#57503f', '#c1201a', '#ffe9b0', {}],
-    ['KIM THANH', -730.5, 56.8, 0.289, 5.5, 3, '#e0b53a', '#6b5a33', '#c1201a', '#ffffff', { arch: 0xf5d76a }],
+    ['CỬA HÀNG', -730.5, 56.8, 0.289, 5.5, 3, '#e0b53a', '#6b5a33', '#c1201a', '#ffffff', { arch: 0xf5d76a }],
     // pano_492
     ['CÔNG TY THƯƠNG MẠI — CHI NHÁNH HẢI PHÒNG', -754.0, 83.2, -2.852, 9, 3, '#efe6cf', '#5f6d74', '#c1201a', '#ffffff', { px: 24 }],
-    ['LỢI — TINH • SÀNH SỨ GIA DỤNG', -764.1, 66.8, 0.289, 6, 4, '#efe0b0', '#5f6d74', '#1c56a0', '#ffffff', {}],
+    ['ĐỒ GIA DỤNG', -764.1, 66.8, 0.289, 6, 4, '#efe0b0', '#5f6d74', '#1c56a0', '#ffffff', {}],
     ['ONLINE', -772.7, 69.3, 0.289, 5, 4, '#9e3b30', '#e8d8c2', '#22252a', '#ffd54a', {}],
-    ['BÌNH THỦY — TẤM XỐP CÁCH NHIỆT • KIM TRANG', -775.2, 88.9, -2.852, 6.5, 3, '#e8c85a', '#5f6d74', '#1c56a0', '#ffffff', { awn: tsStripe('#2a5fa8', '#f4efe4'), px: 26 }],
+    ['VẬT LIỆU XÂY DỰNG', -775.2, 88.9, -2.852, 6.5, 3, '#e8c85a', '#5f6d74', '#1c56a0', '#ffffff', { awn: tsStripe('#2a5fa8', '#f4efe4'), px: 26 }],
   ];
   const placed = [];
   for (const [txt, bx, bz, ry, W, FL, base, win, sbg, sfg, opt] of ROW) {
@@ -9168,7 +9168,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   if (tsOK(bdx, bdz)) {
     const g = tsGrp(bdx, bdz, ryN + 0.3, 'lo_biendong');
     tsBox(g, 6, 2.5, 2.4, mat(0x1f5fae), 0, 1.25, 0);
-    const ct = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.9), tsSign('BIỂN ĐÔNG — BIENDONG', '#1f5fae', '#ffffff', 40));
+    const ct = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.9), tsSign('VẬN CHUYỂN', '#1f5fae', '#ffffff', 40));
     ct.position.set(0, 1.5, 1.25); g.add(ct);
     tsBox(g, 2.6, 0.9, 2.2, mat(0xd9c48a), 4.4, 0.45, 0.6);   // đống cát
     tsBox(g, 1.8, 0.5, 1.2, mat(0x8a6a4a), -4.2, 0.25, 0.8);  // pallet gỗ
@@ -9207,20 +9207,20 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   }
   // (108 h180) SHOP XINH + VIETTEL 119 — bờ NAM
   const gSX = tsShop(...P(44, nsh, 9.3), ryN, 5.5, 2, tsFacade('#dfe8dc', '#4f5a44', 2, 1),
-    'SHOP XINH', '#c2447e', '#ffffff', { D: 8, awn: tsStripe('#22252a', '#f4efe4'), px: 44 });
+    'THỜI TRANG', '#c2447e', '#ffffff', { D: 8, awn: tsStripe('#22252a', '#f4efe4'), px: 44 });
   if (gSX) {
-    const cs = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.6), tsSign('CHO THUÊ NHÀ — 0899 2552 18', '#c1201a', '#ffffff', 22));
+    const cs = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.6), tsSign('CHO THUÊ NHÀ', '#c1201a', '#ffffff', 22));
     cs.position.set(0, 6.2, 8 / 2 + 0.1); gSX.add(cs);
   }
   tsShop(...P(36, nsh, 9.3), ryN, 6, 3, tsFacade('#efe6cf', '#5f6d74', 2, 2),
-    'VIỄN THÔNG — 119 HẠ LÝ', '#e03a2a', '#ffffff', { D: 8, px: 38 });
+    'VIỄN THÔNG', '#e03a2a', '#ffffff', { D: 8, px: 38 });
 }
 
 // === (TS-8) NGÃ BA 092 — NHÀ THUỐC HẠ LÝ + GẠO THƯ TIẾN + quầy chợ + trạm
 //     biến áp + tháp ngói đỏ xa (pano_092=2.5: h180 sev3 "Nhà thuốc Hạ Lý +
 //     mặt phố nam"; h90 sev3 "CH gạo Thư Tiến ban công con tiện, rào trắng,
 //     chậu cây"; h0 "quầy chợ mái bạt + trạm biến áp"; h270 s2 "tháp/vọng lâu
-//     mái ngói đỏ ở xa". Ảnh 092_h180: biển XANH DƯƠNG 'NHÀ THUỐC HẠ LÝ' + 2
+//     mái ngói đỏ ở xa". Ảnh 092_h180: biển XANH DƯƠNG 'NHÀ THUỐC' + 2
 //     panel tư vấn; 092_h090: băng rôn XANH LÁ 'CỬA HÀNG GẠO THƯ TIẾN — GẠO
 //     NGON 3 MIỀN' trên nhà phủ cây leo + hàng chậu cảnh. Pano cách tim 4.7m
 //     → mặt nam đẩy 6.8 (không 6.3) tránh chạm camera) ===
@@ -9229,7 +9229,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   const P = (a, n, d) => [-579 + uh[0] * a + n[0] * d, -142 + uh[1] * a + n[1] * d];
   const ryS = 0.12, ryN = -3.0216;
   const gNT = tsShop(...P(248, nsh, 11.8), ryN, 7, 2, tsFacade('#efe0b0', '#6b5a33', 3, 1),
-    'NHÀ THUỐC HẠ LÝ', '#1c56a0', '#ffffff', { D: 9, px: 40, balHex: 0xd9d0bd });
+    'NHÀ THUỐC', '#1c56a0', '#ffffff', { D: 9, px: 40, balHex: 0xd9d0bd });
   if (gNT) {
     for (const [lx, txt] of [[-2.6, 'BÁN TƯ VẤN HƯỚNG DẪN SỬ DỤNG THUỐC'], [2.6, 'UY TÍN • AN TOÀN • HIỆU QUẢ']]) {
       const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), tsSignV(txt, '#7ab4d8', '#153a5e', 22));
@@ -9237,7 +9237,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
     }
   }
   const gTT = tsShop(...P(232, nsh, 11.8), ryN, 7, 2, tsFacade('#cfb98a', '#3f5a3a', 3, 1),
-    'CỬA HÀNG GẠO THƯ TIẾN — GẠO NGON 3 MIỀN', '#2f7d4f', '#ffffff', { D: 9, px: 26, balHex: 0xfdfbf4 });
+    'GẠO', '#2f7d4f', '#ffffff', { D: 9, px: 26, balHex: 0xfdfbf4 });
   if (gTT) {
     for (let i = 0; i < 4; i++) {                             // mảng cây leo + chậu cảnh trước nhà
       const iv = new THREE.Mesh(new THREE.SphereGeometry(0.8, 7, 6), mat(0x3e6b2f));
@@ -9271,7 +9271,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
 //     vàng kem cửa vòm, hiên xanh"; h0 s2 "quán nước Kim Thanh ô màu". Ảnh
 //     112_h180: mặt tôn ĐEN, chữ THC đỏ + AUTO trắng + băng 'TRUNG TÂM CHĂM
 //     SÓC XE' đỏ, TRỆT MỞ có xe đỏ/trắng + chồng lốp; 112_h090: bạt XANH DƯƠNG
-//     'PHỞ AN — CHUYÊN BÒ GÀ' góc ngã ba. Bờ NAM Hạ Lý, tâm 11.3) ===
+//     'PHỞ' góc ngã ba. Bờ NAM Hạ Lý, tâm 11.3) ===
 {
   const ryN = -3.0216, ryS = 0.12;
   const bx = -933.1, bz = -87.9;                              // tim(-935.3,-99.05) + nam*11.3, đông 2
@@ -9287,15 +9287,15 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
       const ty = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.16, 6, 12), mat(0x1c1e20));
       ty.rotation.x = Math.PI / 2; ty.position.set(lx, 0.2 + k * 0.36, D / 2 - 1); g.add(ty);
     }
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.5), tsSign('THC AUTO', '#22252a', '#e03a2a', 54));
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.5), tsSign('Ô TÔ', '#22252a', '#e03a2a', 54));
     s1.position.set(-4.8, H - 1.5, D / 2 + 0.1); g.add(s1);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.2), tsSign('TRUNG TÂM CHĂM SÓC XE — 15 LÔ 10 THẾ LỮ, HẠ LÝ', '#2e3238', '#e03a2a', 26));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.2), tsSign('SỬA XE', '#2e3238', '#e03a2a', 26));
     s2.position.set(2.6, H - 1.4, D / 2 + 0.1); g.add(s2);
     tsDone(g, bx, bz, 8.5, 9);
   }
   // PHỞ AN 3T vàng kem + bạt xanh dương (nam, đông pano 20m — bearing 106°≈h90)
   const gPA = tsShop(-915.3, -91.1, ryN, 7, 3, tsFacade('#efe0b0', '#6b5a33', 3, 2),
-    'PHỞ AN — CHUYÊN BÒ • GÀ', '#1f5fae', '#ffffff', { D: 9, arch: 0xf7f3e8, px: 34 });
+    'PHỞ', '#1f5fae', '#ffffff', { D: 9, arch: 0xf7f3e8, px: 34 });
   if (gPA) {
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), mat(0x1f5fae));
     aw.position.set(0, 2.9, 9 / 2 + 0.8); aw.rotation.x = 0.5; gPA.add(aw);
@@ -9324,9 +9324,9 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   const ryS = 0.1637, ryN = -2.978;
   // THÙY DƯƠNG 4T trắng — bờ NAM, đông pano_114 (bearing ~119° bucket h90)
   const gTD = tsShop(...P(61.3, nsk, 10.3), ryN, 8, 4, tsFacade('#f6f4ee', '#4a4f54', 3, 3),
-    'THÙY DƯƠNG — THANH LÝ • KÝ GỬI • KỶ VẬT', '#f6f4ee', '#c8a22a', { D: 10, px: 28, balHex: 0x22252a });
+    'CỬA HÀNG', '#f6f4ee', '#c8a22a', { D: 10, px: 28, balHex: 0x22252a });
   if (gTD) {
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.9), tsSign('THÙY DƯƠNG', '#f6f4ee', '#c8a22a', 44));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.9), tsSign('CỬA HÀNG', '#f6f4ee', '#c8a22a', 44));
     s2.position.set(0, 6.6, 10 / 2 + 0.1); gTD.add(s2);
   }
   // nhà 232 quây LƯỚI XANH công trình + nhà cửa gỗ xanh cũ kề — bờ BẮC (h0)
@@ -9354,7 +9354,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
       map: makeTex(512, 150, (gc, w2, h2) => {
         gc.fillStyle = '#b5b5ae'; gc.fillRect(0, 0, w2, h2);
         gc.fillStyle = '#c1201a'; gc.font = 'bold 56px system-ui, sans-serif'; gc.textAlign = 'center';
-        gc.fillText('BÁN ĐẤT 0943.175.017', w2 / 2, 62, w2 - 30);
+        gc.fillText('BÁN ĐẤT', w2 / 2, 62, w2 - 30);
         gc.fillText('0787.286.999', w2 / 2, 126, w2 - 30);
       }),
     }));
@@ -9565,7 +9565,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   }
   // NƯỚC MẮM CÁT HẢI số 64 — nhà 2T cây leo, tây công sở (bearing 208→236°≈h270)
   const gNM = tsShop(-794.2, 22.3, ry, 8, 2, tsFacade('#c9bfa4', '#57503f', 3, 1),
-    'NƯỚC MẮM CÁT HẢI — SỐ 64', '#c1201a', '#ffd54a', { D: 9, px: 30 });
+    'NƯỚC MẮM', '#c1201a', '#ffd54a', { D: 9, px: 30 });
   if (gNM) for (let i = 0; i < 3; i++) {
     const iv = new THREE.Mesh(new THREE.SphereGeometry(1.0, 7, 6), mat(0x3e6b2f));
     iv.position.set(-2.4 + i * 2.4, 5.2, 9 / 2 + 0.2); gNM.add(iv);            // cây leo phủ mặt
@@ -9666,7 +9666,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   const ry2 = 0.127, ry3 = 0.311;                              // mặt nam theo seg2/seg3 Thế Lữ
   // SKY BEER (tây 2 pano — cả 289 h270 lẫn 290 h270 cùng thấy)
   const sb = tsShop(-984.9, -41.5, ry3, 18, 3, tsFacade('#cfb98a', '#22252a', 5, 2),
-    'Sky Beer — ROOFTOP BAR & RESTAURANT', '#6e4a2a', '#f6f4ee', { D: 12, px: 28, balHex: 0x6e4a2a });
+    'BIA RƯỢU', '#6e4a2a', '#f6f4ee', { D: 12, px: 28, balHex: 0x6e4a2a });
   if (sb) {
     tsBox(sb, 17, 3.2, 0.14, mat(0x22252a), 0, 1.7, 12 / 2 + 0.06);            // kính đen trệt
     for (const [lx, cm] of [[-6, 0xd46a9a], [-2, 0xd46a9a], [3, 0xd46a9a]]) {  // hoa giấy hồng ban công
@@ -9679,7 +9679,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   }
   // LINKED BAR & LOUNGE (đông ngã ba — trắng viền cam + neon)
   const lk = tsShop(-960.3, -49.2, ry3, 15, 3, tsFacade('#f6f4ee', '#3f4a52', 4, 2),
-    'Linked — Bar & Lounge', '#22252a', '#e86aa8', { D: 10, px: 36 });
+    'BIA RƯỢU', '#22252a', '#e86aa8', { D: 10, px: 36 });
   if (lk) {
     tsBox(lk, 15.2, 0.4, 10.2, mat(0xd97742), 0, 3 * 3.3 - 0.1, 0);            // viền cam mái
     tsBox(lk, 13, 2.8, 0.12, mat(0x1c1e20), 0, 1.5, 10 / 2 + 0.06);            // kính đen trệt (đang cho thuê)
@@ -9688,14 +9688,14 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   }
   // BÁNH TRÁNG PHÚ MINH (cam rực) + CHÈ CÔ CẨM
   const pm2 = tsShop(-916.4, -62.3, ry2, 12, 4, tsFacade('#d97742', '#7a3a10', 4, 3),
-    'Bánh Tráng Phú Minh — CUỐN NGON CHUẨN VỊ!', '#a8281e', '#f6f4ee', { D: 10, px: 26 });
+    'QUÁN ĂN', '#a8281e', '#f6f4ee', { D: 10, px: 26 });
   if (pm2) {
-    const vs = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.6), tsSignV('PHÚ MINH', '#2a7fc0', '#ffffff', 40));
+    const vs = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.6), tsSignV('QUÁN ĂN', '#2a7fc0', '#ffffff', 40));
     vs.position.set(6.1, 4.6, 10 / 2 + 0.1); pm2.add(vs);                      // biển đứng xanh
     tsBox(pm2, 11, 2.6, 0.12, sharedMats.window, 0, 1.5, 10 / 2 + 0.08);       // kính trệt
   }
   tsShop(-906.3, -62.6, ry2, 5.5, 3, tsFacade('#f6f4ee', '#5f6d74', 2, 2),
-    'CHÈ CÔ CẨM — TRÀ • CAFÉ • SINH TỐ • CHÈ', '#2f7d4f', '#ffffff', { D: 8, px: 24 });
+    'CHÈ', '#2f7d4f', '#ffffff', { D: 8, px: 24 });
   // LUCKY COMPLEX — corten đục lỗ + canopy + trứng gương + chữ đỏ trên kè
   const bxL = -801.4, bzL = -77.0;
   if (tsOK(bxL, bzL)) {
@@ -9712,7 +9712,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
     tsBox(g, W * 0.62, H, D, new THREE.MeshLambertMaterial({ map: corT }), -W * 0.19, H / 2, 0);
     tsBox(g, W * 0.38, H * 0.8, D, mat(0x3a3f45), W * 0.31, H * 0.4, 0);       // khối xám đậm
     tsBox(g, W * 0.9, 0.3, 3.2, mat(0x2e3238), 0, 4.4, D / 2 + 1.6);           // canopy đua
-    const lu = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), tsSign('LUCKY', '#3a3f45', '#f6f4ee', 56));
+    const lu = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), tsSign('KHÁCH SẠN', '#3a3f45', '#f6f4ee', 56));
     lu.position.set(-3, 7.6, D / 2 + 0.1); g.add(lu);
     const egg = new THREE.Mesh(new THREE.SphereGeometry(1.0, 14, 12),
       new THREE.MeshPhongMaterial({ color: 0xcfd6da, shininess: 90 }));
@@ -9723,7 +9723,7 @@ const tsShop = (bx, bz, ry, W, FL, wallMat, txt, sbg, sfg, opt = {}) => {
   if (tsOK(-799, -58.1)) {
     const g = tsGrp(-799, -58.1, ry2 + Math.PI, 'lucky_ke');
     for (const lx of [-2.2, 2.2]) tsBox(g, 0.09, 1.5, 0.09, mat(0x8a8f92), lx, 0.75, 0);
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 0.85), tsSign('LUCKY COMPLEX', '#f2efe8', '#c1201a', 44));
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 0.85), tsSign('KHÁCH SẠN', '#f2efe8', '#c1201a', 44));
     p.position.set(0, 1.55, 0); g.add(p);
     tsDone(g, -799, -58.1, 1.2, 0);
   }
@@ -10276,7 +10276,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
   const top = new THREE.Mesh(new THREE.ConeGeometry(1.7, 0.7, 10), mat(hex)); top.position.set(x, gy + 2.5, z); scene.add(top);
 };
 
-// === (1) CHU VĂN AN — NHÀ PHÁP CỔ "DIỆU THÚY" (khối trắng 2T, hàng cửa vòm +
+// === (1) CHU VĂN AN — NHÀ PHÁP CỔ "CỬA HÀNG" (khối trắng 2T, hàng cửa vòm +
 //     cột Corinth) — pano_486 h270 sev3 (ảnh 486_h270: mặt trắng dài, 3 khoang
 //     vòm lớn kính, cột bổ trụ, biển DIỆU THÚY). Bờ TÂY tim pano (đường OSM lệch) ===
 {
@@ -10296,7 +10296,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
       const gl = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.6, 0.12), sharedMats.window); gl.position.set(c * 6.4, 2.6, D / 2 + 0.02); g.add(gl);
     }
     const cornice = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 0.7, D + 0.6), mat(0xfbf8f0)); cornice.position.y = H + 0.35; g.add(cornice);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), cnSign('DIỆU THÚY', '#8a8f92', '#2a2d31', 46));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), cnSign('CỬA HÀNG', '#8a8f92', '#2a2d31', 46));
     s.position.set(6.4, H - 1.0, D / 2 + 0.2); g.add(s);
     g.name = 'cn_dieuthuy'; cnDone(g, bx, bz, 0, W / 2 + 2);   // clearR 13 (không nuốt cả dãy row tây)
     for (const lx of [-8, 8]) { const [cx, cz] = localPt(bx, bz, lx, 0, ry); addCollider(cx, cz, 5); }
@@ -10310,7 +10310,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
 {
   const items = [
     // [name, x, z, ry, W, D, FL, wallHex, sign, signBg, signFg]
-    ['cn_cafe', 751, 501, -1.526, 8, 8, 3, 0x6b5a48, 'Cafe NGƯỢC NẮNG', '#3a2c20', '#ffe9b0'],
+    ['cn_cafe', 751, 501, -1.526, 8, 8, 3, 0x6b5a48, 'CÀ PHÊ', '#3a2c20', '#ffe9b0'],
     ['cn_taphoa', 749, 493, -1.526, 7, 8, 2, 0x9aa0a6, 'CỬA HÀNG TẠP HÓA', '#1c56a0', '#ffffff'],
     ['cn_kgs', 747, 461, -1.526, 8, 8, 3, 0xc23a2e, 'NHÂN SÂM - LINH CHI HÀN QUỐC', '#b3241c', '#ffe9b0'],
   ];
@@ -10341,7 +10341,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
 {
   const A = [733.4, 447.4], ux = 0.157, uz = 0.988;
   const pal = [0xd9cfb8, 0xc4a882, 0xb0b6bc, 0xd0a0a8, 0x9fb0a0, 0xe0cf9a, 0xe6e2d8];
-  const sg = ['GIA HUY', 'MAY BAY 57', 'TRANG BÉO', 'PHÒNG RĂNG 37', 'NỘI THẤT'];
+  const sg = ['CÀ PHÊ', 'MAY ĐO', 'QUÁN ĂN', 'NHA KHOA', 'NỘI THẤT'];
   cnRow(A[0] - ux * 12, A[1] - uz * 12, ux, uz, -1, 10, 15, 5.5, pal, sg);   // dãy ĐÔNG (off10 tường gần, kéo dài 2 đầu)
   cnRow(A[0] - ux * 12, A[1] - uz * 12, ux, uz, +1, 18, 15, 5.5, pal, sg);   // dãy TÂY (off18 qua lane phantom)
 }
@@ -10354,14 +10354,14 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
   if (cnOK(bx, bz)) {
     const g = cnTower(bx, bz, ry, 14, 12, 5, 3.3, cnFacade('#f4f3ef', '#3f5a6b', 4, 5), 'cn_koko');
     const pod = new THREE.Mesh(new THREE.BoxGeometry(14, 4.2, 12.2), sharedMats.window); pod.position.y = 2.1; g.add(pod);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.5), cnSign('KOKO', '#f4f3ef', '#22252a', 56));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.5), cnSign('VĂN PHÒNG CÔNG TY', '#f4f3ef', '#22252a', 56));
     s.position.set(-2, 5 * 3.3 - 1.3, 12 / 2 + 0.1); g.add(s);
     cnDone(g, bx, bz, Math.max(14, 12) * 0.5, 14 / 2 + 8);
     // TRANG DG kề (khối 3T biển xanh) — dịch dọc phố theo local X (u Lê Lợi)
     const [nbx, nbz] = localPt(bx, bz, 10, 0, ry);
     if (cnOK(nbx, nbz)) {
       const nb = cnBlock(nbx, nbz, ry, 6, 9.9, 10, cnFacade('#eef2f4', '#3f5a6b', 2, 3), 'cn_trangdg');
-      const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.0), cnSign('TRANG DG', '#1c56a0', '#ffffff', 40)); s2.position.set(0, 8.3, 10 / 2 + 0.1); nb.add(s2);
+      const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.0), cnSign('THỜI TRANG', '#1c56a0', '#ffffff', 40)); s2.position.set(0, 8.3, 10 / 2 + 0.1); nb.add(s2);
       cnDone(nb, nbx, nbz, 6, 8);
     }
   }
@@ -10377,13 +10377,13 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
     const H = 4 * 3.3;
     const body = new THREE.Mesh(new THREE.BoxGeometry(9, H, 10), cnFacade('#f4f2ec', '#4a6a80', 3, 4, true)); body.position.y = H / 2; g.add(body);
     for (let c = -1; c <= 1; c++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.16, 6, 12, Math.PI), mat(0xffffff)); arc.position.set(c * 2.9, 4.0, 10 / 2 + 0.12); g.add(arc); }
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), cnSign('YẾN NGUYÊN 288', '#f4f2ec', '#b3241c', 40));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), cnSign('TẠP HÓA', '#f4f2ec', '#b3241c', 40));
     s.position.set(0, H - 1.1, 10 / 2 + 0.12); g.add(s);
     cnRoof(g, 9, 10, 0x9a958a, H + 0.22);
     g.name = 'cn_yennguyen'; cnDone(g, bx, bz, 6, 9);
     // ID Deluxe đen-vàng kề tây
     const g2 = cnBlock(517.5, 461.7, ry, 6, 9.9, 9, cnFacade('#26282c', '#c9a24a', 2, 3), 'cn_iddeluxe');
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.0), cnSign('ID DELUXE', '#1a1c1f', '#c9a24a', 44)); s2.position.set(0, 8.4, 9 / 2 + 0.1); g2.add(s2);
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.0), cnSign('THỜI TRANG', '#1a1c1f', '#c9a24a', 44)); s2.position.set(0, 8.4, 9 / 2 + 0.1); g2.add(s2);
     cnDone(g2, 517.5, 461.7, 6, 8);
   }
 }
@@ -10396,7 +10396,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
   if (cnOK(bx, bz)) {
     const g = cnTower(bx, bz, ry, 7, 11, 6, 3.2, cnFacade('#efe9de', '#6a5a48', 3, 6), 'cn_vanxuan');
     const canopy = new THREE.Mesh(new THREE.BoxGeometry(8, 0.4, 2.4), mat(0x8a3a2e)); canopy.position.set(0, 3.4, 11 / 2 + 1.1); g.add(canopy);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.0), cnSign('VĂN XUÂN HOTEL', '#8a3a2e', '#ffe9b0', 34));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.0), cnSign('KHÁCH SẠN', '#8a3a2e', '#ffe9b0', 34));
     s.position.set(0, 6 * 3.2 - 1.2, 11 / 2 + 0.1); g.add(s);
     cnDone(g, bx, bz, Math.max(7, 11) * 0.5, 11 / 2 + 7);
     // YADEA 4T kề (dịch dọc phố SW, giữ nguyên khoảng lùi khỏi lane)
@@ -10428,7 +10428,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
     const dpx = 456.4, dpz = 535.0;
     if (cnOK(dpx, dpz)) {
       const g2 = cnBlock(dpx, dpz, ry, 8, 9.9, 9, mat(0xb52a24), 'cn_daiphat');
-      const s2 = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.4), cnSign('HẢI PHÁT — in & QUẢNG CÁO', '#b3241c', '#ffd54a', 26)); s2.position.set(0, 5.5, 9 / 2 + 0.1); g2.add(s2);
+      const s2 = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.4), cnSign('IN ẤN', '#b3241c', '#ffd54a', 26)); s2.position.set(0, 5.5, 9 / 2 + 0.1); g2.add(s2);
       cnDone(g2, dpx, dpz, 6, 8);
     }
   }
@@ -10461,18 +10461,18 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
 
 // === (9) LÊ LỢI (đông-bắc) — GIÀY NAM số 281 (đen-kính) + NỘI THẤT 285/THE ONE
 //     (xanh-vàng) — pano_166 h90/h180 sev3 (ảnh 166_h090: dãy showroom kính 2-3T
-//     'GIÀY NAM', 'NỘI THẤT THE ONE 285'). Bờ ĐÔNG Lê Lợi ===
+//     'GIÀY NAM', 'NỘI THẤT'). Bờ ĐÔNG Lê Lợi ===
 {
   const ry = -1.667;
   const shops = [
-    ['cn_giaynam', 750.7, 283.2, 15, 0x24262a, 'GIÀY NAM 281', '#1a1c1f', '#e8d9a8'],
-    ['cn_theone', 762, 271, 12, 0x2a3a5a, 'NỘI THẤT THE ONE 285', '#1c3f6e', '#ffd54a'],
+    ['cn_giaynam', 750.7, 283.2, 15, 0x24262a, 'GIÀY DÉP', '#1a1c1f', '#e8d9a8'],
+    ['cn_theone', 762, 271, 12, 0x2a3a5a, 'NỘI THẤT', '#1c3f6e', '#ffd54a'],
   ];
   for (const [nm, x, z, W, wall, sbg, sfg] of shops) {
     if (!cnOK(x, z)) continue;
     const g = cnBlock(x, z, ry, W, 9.9, 10, cnFacade('#2c2e32', '#4a6a80', Math.round(W / 4), 3), nm);
     const gl = new THREE.Mesh(new THREE.BoxGeometry(W * 0.86, 3.2, 0.12), sharedMats.window); gl.position.set(0, 1.8, 10 / 2 + 0.06); g.add(gl);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, 1.1), cnSign(nm === 'cn_giaynam' ? 'GIÀY NAM 281' : 'NỘI THẤT THE ONE 285', sbg, sfg, 30));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, 1.1), cnSign(nm === 'cn_giaynam' ? 'GIÀY DÉP' : 'NỘI THẤT', sbg, sfg, 30));
     s.position.set(0, 8.3, 10 / 2 + 0.1); g.add(s);
     cnRoof(g, W, 10, 0x9a958a, 9.9 + 0.22);
     cnDone(g, x, z, 5, Math.max(W, 10) / 2 + 6);           // collider r5 (né lane 's', tường sát vỉa)
@@ -10480,7 +10480,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
 }
 
 // === (10) LẠCH TRAY — SHP PLAZA (tháp kính lam ~12T + khối đế sảnh cột lớn +
-//     biển 'SHP PLAZA') — pano_058 h180 / pano_059 h270 sev3 (ảnh 059_h270:
+//     biển 'TÒA NHÀ THƯƠNG MẠI') — pano_058 h180 / pano_059 h270 sev3 (ảnh 059_h270:
 //     tháp kính lam, quảng trường sảnh cột, taxi). Bờ TÂY-BẮC Lạch Tray ===
 {
   const bx = 549.3, bz = 717.6, ry = 1.668;               // dời +11m khỏi camera pano_057/058 (regression che khung)
@@ -10488,14 +10488,14 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
     const g = cnTower(bx, bz, ry, 34, 22, 12, 3.4, new THREE.MeshLambertMaterial({ color: 0x2f5f7e }), 'cn_shpplaza');
     const pod = new THREE.Mesh(new THREE.BoxGeometry(38, 7.0, 26), sharedMats.window); pod.position.y = 3.5; g.add(pod);   // đế sảnh kính
     for (const lx of [-14, -5, 5, 14]) { const col = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 7, 10), mat(0xcfc9ba)); col.position.set(lx, 3.5, 22 / 2 + 1.4); g.add(col); }
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(16, 1.8), cnSign('SHP PLAZA', '#eef4f7', '#1c3f6e', 48));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(16, 1.8), cnSign('TÒA NHÀ THƯƠNG MẠI', '#eef4f7', '#1c3f6e', 48));
     s.position.set(0, 12 * 3.4 - 2, 22 / 2 + 0.2); g.add(s);
     cnDone(g, bx, bz, 10, 24);                             // collider tâm r10 (né 's'), footprint qua FEATURED_CLEAR
   }
 }
 
 // === (11) LẠCH TRAY — THÁP KÍNH VNPT/HOÀNG HUY (~24T) + đế vinaphone + biển
-//     'NƯỚC ÉP SỐ 4 LẠCH TRAY' — pano_435 h180/h270 sev3 (ảnh 435_h180: tháp kính
+//     'GIẢI KHÁT' — pano_435 h180/h270 sev3 (ảnh 435_h180: tháp kính
 //     lớn, đế vinaphone xanh, đường ray cắt ngang). Bờ NAM Lạch Tray (né đường ray) ===
 {
   const bx = 512.5, bz = 694.9, ry = -2.990;              // dời +11m khỏi camera pano_057/058
@@ -10503,7 +10503,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
     const g = cnTower(bx, bz, ry, 26, 24, 24, 3.2, cnFacade('#c9d0d6', '#54718a', 8, 20), 'cn_vnpt_tower');
     const pod = new THREE.Mesh(new THREE.BoxGeometry(30, 6.4, 27), sharedMats.window); pod.position.y = 3.2; g.add(pod);
     const s1 = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.6), cnSign('VIỄN THÔNG', '#1c56a0', '#ffffff', 44)); s1.position.set(-6, 5.2, 24 / 2 + 0.2); g.add(s1);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.2), cnSign('NƯỚC ÉP SỐ 4 LẠCH TRAY', '#1c3f6e', '#ffffff', 26)); s2.position.set(7, 4.6, 24 / 2 + 0.2); g.add(s2);
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.2), cnSign('GIẢI KHÁT', '#1c3f6e', '#ffffff', 26)); s2.position.set(7, 4.6, 24 / 2 + 0.2); g.add(s2);
     cnDone(g, bx, bz, 12, 22);                             // collider tâm r12 (né 's'), footprint qua FEATURED_CLEAR
   }
 }
@@ -10539,7 +10539,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
     const H = 2 * 4.0;
     const body = new THREE.Mesh(new THREE.BoxGeometry(26, H, 14), mat(0xd8b877)); body.position.y = H / 2; g.add(body);
     for (const lx of [-9, -3, 3, 9]) { const col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, H, 12), mat(0xc79a3a)); col.position.set(lx, H / 2, 14 / 2 + 0.3); g.add(col); }
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(16, 1.8), cnSign('PEERAGE', '#8a6a2a', '#f4e6b0', 56)); s.position.set(0, H - 1.4, 14 / 2 + 0.4); g.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(16, 1.8), cnSign('NHÀ HÀNG', '#8a6a2a', '#f4e6b0', 56)); s.position.set(0, H - 1.4, 14 / 2 + 0.4); g.add(s);
     const lion = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20), cnSign('', '#3a2c10', '#e8c452', 40)); lion.position.set(10, H - 1.4, 14 / 2 + 0.4); g.add(lion);
     g.name = 'cn_peerage'; cnDone(g, bx, bz, 0, 0);
     for (const lx of [9, -4]) { const [cx, cz] = localPt(bx, bz, lx, 0, ry); addCollider(cx, cz, 5); }   // collider chụm BẮC (né 'r' nam)
@@ -10551,7 +10551,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
   if (cnOK(dx, dz)) {
     const g = cnTower(dx, dz, ry2, 20, 16, 8, 3.4, new THREE.MeshLambertMaterial({ color: 0xaab0b6 }), 'cn_diamond');
     const pod = new THREE.Mesh(new THREE.BoxGeometry(20, 4.0, 16.2), mat(0xc22a1e)); pod.position.y = 2.0; g.add(pod);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.4), cnSign('DIAMOND FITNESS & YOGA', '#c22a1e', '#ffffff', 30)); s.position.set(0, 6.4, 16 / 2 + 0.12); g.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.4), cnSign('THỂ THAO', '#c22a1e', '#ffffff', 30)); s.position.set(0, 6.4, 16 / 2 + 0.12); g.add(s);
     cnDone(g, dx, dz, 8, 20 / 2 + 8);                       // collider r8 (né 's')
   }
 }
@@ -10565,7 +10565,7 @@ const cnUmb = (x, z, hex) => {                             // ô dù chợ cóc 
   const bx = 611, bz = 9, ry = 1.65;
   if (cnOK(bx, bz)) {
     const g = cnBlock(bx, bz, ry, 9, 9.9, 9, new THREE.MeshLambertMaterial({ color: 0xbfc4c9 }), 'cn_thuyduong');
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.2), cnSign('THÙY DƯƠNG — DIAMOND JEWELRY', '#8a8f92', '#2a2d31', 26)); s.position.set(0, 8.3, 9 / 2 + 0.1); g.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.2), cnSign('VÀNG BẠC', '#8a8f92', '#2a2d31', 26)); s.position.set(0, 8.3, 9 / 2 + 0.1); g.add(s);
     const gl = new THREE.Mesh(new THREE.BoxGeometry(7.6, 3.0, 0.12), sharedMats.window); gl.position.set(0, 1.6, 9 / 2 + 0.06); g.add(gl);
     cnDone(g, bx, bz, 5, 8);
   }
@@ -10703,9 +10703,9 @@ const dmBox = (cx, cz, ry, W, D, FL, FH, wallMat, name) => {
     const H = 7 * 3.3;
     const corner = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, H, 20, 1, false, 0, Math.PI), dmFacade('#f4f6f8', '#9fc0dd', 2, 7));
     corner.position.set(0, H / 2, 7.5); corner.rotation.y = Math.PI; g.add(corner);                 // trụ bo tròn ở góc phố
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.5), dmSign('GIABAO EDU', '#c0397a', '#ffffff', 40));
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.5), dmSign('TRUNG TÂM NGOẠI NGỮ', '#c0397a', '#ffffff', 40));
     s1.position.set(0, 4.0, 7.7); g.add(s1);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), dmSign('PHAM · CAFÉ', '#1a1a1a', '#e8e8e8', 38));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), dmSign('CÀ PHÊ', '#1a1a1a', '#e8e8e8', 38));
     s2.position.set(0, 2.4, 7.7); g.add(s2);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   }
@@ -10737,7 +10737,7 @@ const dmBox = (cx, cz, ry, W, D, FL, FH, wallMat, name) => {
     for (let f = 1; f < 8; f++) {                                              // ban công đen ngang
       const bal = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.3, 0.5), mat(0x2a2a2a)); bal.position.set(0, f * 3.3, 7.6); g.add(bal);
     }
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.6), dmSign('PH HOTEL', '#8a1f1f', '#ffe9b0', 44)); s.position.set(0, H - 2, 7.7); g.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.6), dmSign('KHÁCH SẠN', '#8a1f1f', '#ffe9b0', 44)); s.position.set(0, H - 2, 7.7); g.add(s);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   }
 }
@@ -10819,7 +10819,7 @@ const dmBox = (cx, cz, ry, W, D, FL, FH, wallMat, name) => {
   {
     const { cx, cz, ry } = dmFront(210.7, -459, 1, 0, -6, 1, 11);
     const g = dmBox(cx, cz, ry, 12, 12, 4, 3.4, dmFacade('#e9d7ab', '#8a2f22', 3, 4), 'dm_kimthanh');
-    if (g) { const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.5), dmSign('KIM THÀNH HOTEL', '#7a1f1f', '#ffe9b0', 34)); s.position.set(0, 4 * 3.4 - 1.6, 6.1); g.add(s); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
+    if (g) { const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.5), dmSign('KHÁCH SẠN', '#7a1f1f', '#ffe9b0', 34)); s.position.set(0, 4 * 3.4 - 1.6, 6.1); g.add(s); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
   }
   {
     const { cx, cz, ry } = dmFront(210.7, -459, 1, 0, 12, -1, 10);
@@ -11011,8 +11011,8 @@ const txRy = (F, off) => { const s = off >= 0 ? -1 : 1; return Math.atan2(s * F.
 //     (D/2+2) chỉ carve corridor đè trực tiếp → corridor C2 lấp phần còn lại. ===
 {
   const sC = txS(TX207, -508.7, 673.4);             // ≈120
-  const EAST = [['BẾN THÀNH YC', '#7a1f22'], ['LADY MODE', '#20406e'], ['SƠN', '#1d5fa8'], ['ADDRESS', '#3a2f28']];
-  const WEST = [['CANDI STORE', '#b5473a'], ['NHÀ 114A', '#caa96a'], ['ĐÔNG LỢI', '#2f6d4c'], ['THỜI TRANG', '#83324f']];
+  const EAST = [['THỜI TRANG', '#7a1f22'], ['THỜI TRANG', '#20406e'], ['CỬA HÀNG SƠN', '#1d5fa8'], ['CỬA HÀNG', '#3a2f28']];
+  const WEST = [['TẠP HÓA', '#b5473a'], ['NHÀ 114A', '#caa96a'], ['NHÀ SÁCH', '#2f6d4c'], ['THỜI TRANG', '#83324f']];
   const wallHex = [0xd9cfc0, 0xe4d8c4, 0xcdd4d8, 0xd6c7b0];
   for (const [side, list] of [[1, EAST], [-1, WEST]]) {
     for (let i = 0; i < list.length; i++) {
@@ -11046,7 +11046,7 @@ const txRy = (F, off) => { const s = off >= 0 ? -1 : 1; return Math.atan2(s * F.
     return g;
   };
   // Sao Mai — #207 ĐÔNG, s(244)=40, off=16 → (-509.9,591.6)
-  { const [x, z] = txPt(TX207, 40, 16); txSchool(x, z, txRy(TX207, 16), 12, 3, '#f2c25a', 'MN SAO MAI', 0x2f8f4a);
+  { const [x, z] = txPt(TX207, 40, 16); txSchool(x, z, txRy(TX207, 16), 12, 3, '#f2c25a', 'TRƯỜNG MẦM NON', 0x2f8f4a);
     const [gx, gz] = txPt(TX207, 40, 7); txGate(gx, gz, txRy(TX207, 7), 5, 0xcaa24a, 0x2f8f4a);
     const [w1x, w1z] = txPt(TX207, 32, 7), [w2x, w2z] = txPt(TX207, 48, 7); txWall(w1x, w1z, w2x, w2z, 1.8, 0x3f9a52, 'tx_saomai_fence'); }
   // Nguyễn Văn Tố — #233 NAM, s(274)=42, off=20 → (-571.4,584.1)
@@ -11083,7 +11083,7 @@ const txRy = (F, off) => { const s = off >= 0 ? -1 : 1; return Math.atan2(s * F.
   const [w3x, w3z] = txPt(TXP307, 20, -8), [w4x, w4z] = txPt(TXP307, 70, -8); txWall(w3x, w3z, w4x, w4z, 2.3, 0x9a9188, 'tx_x46_wall');
   { const [gx, gz] = txPt(TXP307, 55, -8); txGate(gx, gz, txRy(TXP307, -8), 6, 0x8f8880, 0x2f7a58); }  // cổng sắt XANH X46
   // (c) nhà xanh mint SỐ 106 + tường rào vàng bờ TÂY-NAM tại 308 (frame seg308 riêng)
-  { const [x, z] = txPt(TXP308, 45, 9.8); txShop(x, z, txRy(TXP308, 9.8), 8, 7, 3, mat(0xa9d8c4), txSign('SỐ 106', '#2f6d55'), 'tx_pdp_mint308');
+  { const [x, z] = txPt(TXP308, 45, 9.8); txShop(x, z, txRy(TXP308, 9.8), 8, 7, 3, mat(0xa9d8c4), txSign('CỬA HÀNG', '#2f6d55'), 'tx_pdp_mint308');
     const [w1x, w1z] = txPt(TXP308, 34, 6), [w2x, w2z] = txPt(TXP308, 56, 6); txWall(w1x, w1z, w2x, w2z, 1.9, 0xd8b64a, 'tx_pdp_wall308'); }
   // nhà ống 4T vàng/đỏ đối diện 307 (fix h0) bờ ĐÔNG-BẮC, s=72 TRONG seg1
   { const [x, z] = txPt(TXP307, 72, -10.3); txShop(x, z, txRy(TXP307, -10.3), 6, 6, 4, txFacade('#e0c06a', '#6a4a30', 2, 4), txSign('', '#b03a2a'), 'tx_pdp_ong307'); }
@@ -11128,7 +11128,7 @@ const txRy = (F, off) => { const s = off >= 0 ? -1 : 1; return Math.atan2(s * F.
     veg.plant('da', dx, dz, { h: 13, wash: 0 });   // Đợt 3 WP4: kit đa/si instanced (js/trees.js)
     addCollider(dx, dz, 2.0);
     // quán/nhà 1T vàng-xám dưới gốc + KIM THÀNH mái bạt bờ NE
-    const [qx, qz] = txPt(TXP309, 82, -11); txShop(qx, qz, txRy(TXP309, -11), 7, 6, 1, mat(0xcbb98a), txSign('KIM THÀNH', '#b83a2a'), 'tx_kimthanh310');
+    const [qx, qz] = txPt(TXP309, 82, -11); txShop(qx, qz, txRy(TXP309, -11), 7, 6, 1, mat(0xcbb98a), txSign('CỬA HÀNG', '#b83a2a'), 'tx_kimthanh310');
     const [wx, wz] = txPt(TXP309, 85, 15); txShop(wx, wz, txRy(TXP309, 15), 12, 9, 1, mat(0x9a958c), txSign('XƯỞNG', '#3a3f44'), 'tx_xuong310');
     FEATURED_CLEAR.push([dx, dz, 12]); FEATURED_CLEAR.push([qx, qz, 8]);
   }
@@ -11178,8 +11178,8 @@ const txRy = (F, off) => { const s = off >= 0 ? -1 : 1; return Math.atan2(s * F.
     FEATURED_CLEAR.push([cx, cz, 18]);
   }
   // Hải Long / Cay Tê shophouse bờ NAM, off>0
-  { const [x, z] = txPt(TX567, 155, 12); txShop(x, z, txRy(TX567, 12), 8, 7, 2, mat(0xd4c6a8), txSign('HẢI LONG', '#1d5fa8'), 'tx_hailong416');
-    const [x2, z2] = txPt(TX567, 167, 12); txShop(x2, z2, txRy(TX567, 12), 7, 7, 2, mat(0x33383c), txSign('CAY TÊ NAM VIỆT', '#e0a030'), 'tx_cayte416'); }
+  { const [x, z] = txPt(TX567, 155, 12); txShop(x, z, txRy(TX567, 12), 8, 7, 2, mat(0xd4c6a8), txSign('TẠP HÓA', '#1d5fa8'), 'tx_hailong416');
+    const [x2, z2] = txPt(TX567, 167, 12); txShop(x2, z2, txRy(TX567, 12), 7, 7, 2, mat(0x33383c), txSign('QUÁN ĂN', '#e0a030'), 'tx_cayte416'); }
 }
 
 
@@ -11337,7 +11337,7 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
   { const [bx, bz, ry] = at('p467', -1, 6, 9);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 4 * 3.3;
       lnBody(g, W, H, D, lnFacade('#efe9dd', '#6a7a82', 3, 4)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.5, D / 2 + 0.06); g.add(glass);
-      lnBoard(g, 'VY — THIẾT KẾ MAY ĐO BÁN SẴN', '#a01c1c', '#ffe08a', W, D, H - 1.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_may_vy', bx, bz, 5, 9); } }
+      lnBoard(g, 'MAY ĐO', '#a01c1c', '#ffe08a', W, D, H - 1.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_may_vy', bx, bz, 5, 9); } }
   // khung bê tông THÔ XÂY DỞ 4T (cột+sàn lộ) — kề đông, bờ bắc 467 sd -1
   { const [bx, bz, ry] = at('p467', -1, -8, 9);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), FL = 4, FH = 3.3, H = FL * FH, W = 10, D = 9, ge = [];
@@ -11345,7 +11345,7 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
       for (let f = 1; f <= FL; f++) { const sl = new THREE.BoxGeometry(W, 0.35, D); sl.translate(0, f * FH, -D / 2 + 0.3); ge.push(sl); }
       g.add(new THREE.Mesh(mergeGeometries(ge), mat(0xb8b0a2))); lnFin(g, 'ln_xaydo', bx, bz, 5, 8); } }
   // backdrop nhà chợ 3-4T — bờ bắc phố E-W 468 (đông junction) + bờ NE phố 470
-  rowP('p468', -1, 10, 30, 6.0, 7, ['KIM THÀNH', 'KIM TRANG', 'HOÀNG HÀ']);
+  rowP('p468', -1, 10, 30, 6.0, 7, ['CỬA HÀNG', 'THỜI TRANG', 'ĐIỆN THOẠI']);
   rowP('p470', -1, -4, 22, 6.0, 7, ['HẢI SẢN KHÔ', 'ĐỒ KHÔ']);
   rowP('p467', -1, 18, 34, 6.0, 7, ['ĐỒ KHÔ', 'HẢI SẢN']);
   // SẠP + Ô DÙ + MÁI BẠT chợ quanh junction (KHÔNG collider), né lối đi
@@ -11381,7 +11381,7 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
       g.add(new THREE.Mesh(mergeGeometries(spG), archM));
       // biển CẦM ĐỒ (pano_141 h0: bảng đỏ lớn trên tầng trệt) treo TRƯỚC dãy vòm (trụ tới D/2+0,45, lan can D/2+0,47) —
       // ở D/2+0,1 cũ nó nằm SAU lưng vòm đặc, chỉ lộ 1 dải đỏ (phản biện W3-C, crop141)
-      lnBoard(g, 'CẦM ĐỒ — ANH ĐỨC SƠN', '#c1201a', '#ffe08a', W, D, 3.4, 26); g.children[g.children.length - 1].position.z = D / 2 + 0.52;
+      lnBoard(g, 'CẦM ĐỒ', '#c1201a', '#ffe08a', W, D, 3.4, 26); g.children[g.children.length - 1].position.z = D / 2 + 0.52;
       lnHip(g, W, D, 0x7a4a34, H + 0.5); lnFin(g, 'ln_congthu_phap', bx, bz, 6, 12); } }
   // nhà Gốm xanh ngọc BO GÓC 2T (239 h90) — bờ bắc kề đông 239 sd -1
   { const [bx, bz, ry] = at('p239', -1, 6, 9);
@@ -11391,16 +11391,16 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
       lnBoard(g, 'GỐM SỨ', '#1c5a52', '#ffffff', W, D, 2.8, 30); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_gom_bogoc', bx, bz, 5, 9); } }
   // SALA hồng 3T (503, bờ NAM sd +1) + MEDIC PLAZA đỏ kề
   { const [bx, bz, ry] = at('p503', 1, 5, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#f2f0ea', '#8090a0', 3, 3)); const band = new THREE.Mesh(new THREE.BoxGeometry(W, 1.8, 0.14), mat(0xe0489a)); band.position.set(0, H - 1.4, D / 2 + 0.06); g.add(band); lnBoard(g, 'SALA', '#e0489a', '#ffffff', W, D, H - 1.4, 44); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_sala', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#f2f0ea', '#8090a0', 3, 3)); const band = new THREE.Mesh(new THREE.BoxGeometry(W, 1.8, 0.14), mat(0xe0489a)); band.position.set(0, H - 1.4, D / 2 + 0.06); g.add(band); lnBoard(g, 'MỸ PHẨM', '#e0489a', '#ffffff', W, D, H - 1.4, 44); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_sala', bx, bz, 5, 9); } }
   { const [bx, bz, ry] = at('p503', 1, -4, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#e9e2d4', '#7a8790', 3, 3)); lnBoard(g, 'MEDIC PLAZA', '#c1201a', '#ffffff', W, D, H - 1.4, 30); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_medic', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#e9e2d4', '#7a8790', 3, 3)); lnBoard(g, 'PHÒNG KHÁM', '#c1201a', '#ffffff', W, D, H - 1.4, 30); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_medic', bx, bz, 5, 9); } }
   // BÍCH 70 (bắc) + LỢI THÀNH VESTON (nam) 240
   { const [bx, bz, ry] = at('p240', -1, 2, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 6, D = 9, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#e6c98a', '#6a5a33', 2, 3)); lnWins(g, W, 3, 3.3, D); lnShut(g, W, D); lnBoard(g, 'BÍCH 70', '#1c56a0', '#ffffff', W, D, 3.4, 34); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_bich70', bx, bz, 5, 8); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 6, D = 9, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#e6c98a', '#6a5a33', 2, 3)); lnWins(g, W, 3, 3.3, D); lnShut(g, W, D); lnBoard(g, 'CỬA HÀNG', '#1c56a0', '#ffffff', W, D, 3.4, 34); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_bich70', bx, bz, 5, 8); } }
   { const [bx, bz, ry] = at('p240', 1, -2, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#dccdb0', '#5a6a70', 3, 3)); lnBoard(g, 'LỢI THÀNH VESTON 55-57', '#22252a', '#ffffff', W, D, 3.4, 22); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_loithanh', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#dccdb0', '#5a6a70', 3, 3)); lnBoard(g, 'MAY ĐO', '#22252a', '#ffffff', W, D, 3.4, 22); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_loithanh', bx, bz, 5, 9); } }
   // rows lấp gap quanh mỗi pano + bàng
-  for (const p of ['p141', 'p239', 'p503', 'p240']) { rowP(p, -1, -16, 16, 6.3, 8, ['NHÀ THUỐC', 'THỜI TRANG', 'CƠM', 'SALON']); rowP(p, 1, -16, 16, 6.3, 8, ['CHANG FLOWER', 'CAFE', 'TẠP HÓA']); treeP(p, -1, -6, 1.05); treeP(p, 1, 8, 1.0); }
+  for (const p of ['p141', 'p239', 'p503', 'p240']) { rowP(p, -1, -16, 16, 6.3, 8, ['NHÀ THUỐC', 'THỜI TRANG', 'CƠM', 'SALON']); rowP(p, 1, -16, 16, 6.3, 8, ['HOA TƯƠI', 'CAFE', 'TẠP HÓA']); treeP(p, -1, -6, 1.05); treeP(p, 1, 8, 1.0); }
 }
 
 // ============================================================================
@@ -11426,10 +11426,10 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
       const [gx, gz] = at('p241', 1, 0, 0, -1.0); lnFence(gx - 4, gz, gx + 4, gz, 1.6, 0x5a5a52); } }
   // Ngọc Trâm 2T (242 bắc) / Lâm Cafe (242 nam)
   { const [bx, bz, ry] = at('p242', -1, 2, 8);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 8, H = 2 * 3.3; lnBody(g, W, H, D, lnFacade('#e2d6bd', '#7a8790', 3, 2)); lnBoard(g, 'NGỌC TRÂM — VÀNG BẠC', '#c1201a', '#ffe08a', W, D, 3.4, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_ngoctram', bx, bz, 5, 8); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 8, H = 2 * 3.3; lnBody(g, W, H, D, lnFacade('#e2d6bd', '#7a8790', 3, 2)); lnBoard(g, 'VÀNG BẠC', '#c1201a', '#ffe08a', W, D, 3.4, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_ngoctram', bx, bz, 5, 8); } }
   { const [bx, bz, ry] = at('p242', 1, -2, 8);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 8, H = 2 * 3.3; lnBody(g, W, H, D, lnFacade('#d8c9a6', '#6a5a40', 3, 2)); lnBoard(g, 'LÂM CAFE', '#3a2a1a', '#ffe08a', W, D, 3.4, 32); lnHip(g, W, D, 0x7a4a34, H + 0.4); lnFin(g, 'ln_lamcafe', bx, bz, 5, 8); } }
-  for (const p of ['p243', 'p242', 'p241']) { rowP(p, -1, -16, 16, 6.3, 8, ['ĐẸP COLLECTION', 'AKISHOP', 'CAFE NO.6']); rowP(p, 1, -16, 16, 6.3, 8, ['CỎ MỀM HOME LAB', 'NHÀ MAY VINH', 'JAPAN 279']); treeP(p, -1, -6, 1.15); treeP(p, -1, 8, 1.1); treeP(p, 1, 6, 1.1); }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 8, H = 2 * 3.3; lnBody(g, W, H, D, lnFacade('#d8c9a6', '#6a5a40', 3, 2)); lnBoard(g, 'CÀ PHÊ', '#3a2a1a', '#ffe08a', W, D, 3.4, 32); lnHip(g, W, D, 0x7a4a34, H + 0.4); lnFin(g, 'ln_lamcafe', bx, bz, 5, 8); } }
+  for (const p of ['p243', 'p242', 'p241']) { rowP(p, -1, -16, 16, 6.3, 8, ['THỜI TRANG', 'THỜI TRANG', 'CÀ PHÊ']); rowP(p, 1, -16, 16, 6.3, 8, ['MỸ PHẨM', 'MAY ĐO', 'TẠP HÓA']); treeP(p, -1, -6, 1.15); treeP(p, -1, 8, 1.1); treeP(p, 1, 6, 1.1); }
 }
 
 // ============================================================================
@@ -11440,22 +11440,22 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
 {
   // VÀNG PHƯƠNG THẢO 3T (466 h0 bờ đông sd -1) + PNJ tháp 5T kề
   { const [bx, bz, ry] = at('p466', -1, 4, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#e8c85a', '#6a5a33', 3, 3)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.5, D / 2 + 0.06); g.add(glass); lnBoard(g, 'VÀNG PHƯƠNG THẢO', '#a01c1c', '#ffe08a', W, D, 3.5, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_phuongthao', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#e8c85a', '#6a5a33', 3, 3)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.5, D / 2 + 0.06); g.add(glass); lnBoard(g, 'VÀNG BẠC', '#a01c1c', '#ffe08a', W, D, 3.5, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_phuongthao', bx, bz, 5, 9); } }
   lnTower(...at('p466', -1, -6, 9), 7, 9, 5, 3.3, lnFacade('#e9e2d4', '#3f5a6b', 3, 5), 'ln_pnj');
   // HOÀNG PHƯƠNG SJC vàng 4T (179 h90 bờ đông) + SONG KIM đỏ (179 h180 bờ tây)
   { const [bx, bz, ry] = at('p179', -1, 2, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 4 * 3.4; lnBody(g, W, H, D, mat(0xb01c1c)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 3.0, 0.12), sharedMats.window); glass.position.set(0, 1.7, D / 2 + 0.06); g.add(glass); lnBoard(g, 'HOÀNG PHƯƠNG — VÀNG BẠC', '#f4e0a0', '#a01c1c', W, D, H - 1.6, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_hoangphuong', bx, bz, 6, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 4 * 3.4; lnBody(g, W, H, D, mat(0xb01c1c)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 3.0, 0.12), sharedMats.window); glass.position.set(0, 1.7, D / 2 + 0.06); g.add(glass); lnBoard(g, 'VÀNG BẠC', '#f4e0a0', '#a01c1c', W, D, H - 1.6, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_hoangphuong', bx, bz, 6, 9); } }
   { const [bx, bz, ry] = at('p179', 1, -4, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, mat(0xc23a2a)); lnWins(g, W, 3, 3.4, D); lnBoard(g, 'SONG KIM — VALI', '#22252a', '#ffffff', W, D, 3.5, 28); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_songkim', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, mat(0xc23a2a)); lnWins(g, W, 3, 3.4, D); lnBoard(g, 'TÚI XÁCH', '#22252a', '#ffffff', W, D, 3.5, 28); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_songkim', bx, bz, 5, 9); } }
   // THÁI NHẬT / HANVICO 4T + dãy VA LI (178 bờ tây sd +1)
   { const [bx, bz, ry] = at('p178', 1, 0, 10);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 10, D = 10, H = 4 * 3.3; lnBody(g, W, H, D, lnFacade('#f2f0ea', '#7a8790', 4, 4)); lnBoard(g, 'CHĂN GA GỐI', '#1c56a0', '#ffffff', W, D, H - 1.4, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_hanvico', bx, bz, 6, 10); } }
   // KIM NHAN ÁO CƯỚI 3T (372 bờ tây) + NINE CHICKEN (372 bờ đông)
   { const [bx, bz, ry] = at('p372', 1, 0, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#f0e6ee', '#9a7a90', 3, 3)); lnBoard(g, 'KIM NHAN — ÁO CƯỚI', '#c05a8a', '#ffffff', W, D, 3.5, 28); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_aocuoi', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#f0e6ee', '#9a7a90', 3, 3)); lnBoard(g, 'ÁO CƯỚI', '#c05a8a', '#ffffff', W, D, 3.5, 28); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_aocuoi', bx, bz, 5, 9); } }
   { const [bx, bz, ry] = at('p372', -1, 2, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#e6ddc9', '#7a8790', 3, 3)); lnBoard(g, 'NINE CHICKEN', '#c1201a', '#ffe08a', W, D, 3.5, 30); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_ninechicken', bx, bz, 5, 9); } }
-  for (const p of ['p466', 'p179', 'p178', 'p177', 'p372']) { rowP(p, -1, -16, 16, 6.2, 9, ['TIỆM VÀNG', 'ĐỒNG HỒ', 'MẮT KÍNH', 'SƠN CA MỸ NGHỆ']); rowP(p, 1, -16, 16, 6.2, 9, ['ĐỨC KHOÁT', 'BAO', 'SỐT VANG']); treeP(p, -1, 6, 1.0); }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#e6ddc9', '#7a8790', 3, 3)); lnBoard(g, 'GÀ RÁN', '#c1201a', '#ffe08a', W, D, 3.5, 30); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_ninechicken', bx, bz, 5, 9); } }
+  for (const p of ['p466', 'p179', 'p178', 'p177', 'p372']) { rowP(p, -1, -16, 16, 6.2, 9, ['TIỆM VÀNG', 'ĐỒNG HỒ', 'MẮT KÍNH', 'ĐỒ THỜ']); rowP(p, 1, -16, 16, 6.2, 9, ['CỬA HÀNG', 'CỬA HÀNG', 'SỐT VANG']); treeP(p, -1, 6, 1.0); }
 }
 
 // ============================================================================
@@ -11470,7 +11470,7 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
       const parapet = new THREE.Mesh(new THREE.BoxGeometry(W, 0.8, D), mat(0xb0aa9a)); parapet.position.y = H + 0.4; g.add(parapet); lnFin(g, 'ln_toagoc_tum', bx, bz, 6, 12); } }
   // Bún Ngan 2T mái tôn (180 bờ tây sd +1)
   { const [bx, bz, ry] = at('p180', 1, 6, 8);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 8, H = 2 * 3.2; lnBody(g, W, H, D, lnFacade('#dccdb0', '#7a6a48', 3, 2)); lnBoard(g, 'CÔ HƯƠNG — BÚN NGAN', '#1c56a0', '#ffffff', W, D, 2.8, 26); const awn = new THREE.Mesh(new THREE.BoxGeometry(W, 0.1, 1.6), mat(0xb24a3e)); awn.rotation.x = -0.2; awn.position.set(0, 3.0, D / 2 + 0.8); g.add(awn); lnRoof(g, W, D, 0x8a857a, H + 0.24); lnFin(g, 'ln_bunngan', bx, bz, 5, 8); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 8, H = 2 * 3.2; lnBody(g, W, H, D, lnFacade('#dccdb0', '#7a6a48', 3, 2)); lnBoard(g, 'BÚN NGAN', '#1c56a0', '#ffffff', W, D, 2.8, 26); const awn = new THREE.Mesh(new THREE.BoxGeometry(W, 0.1, 1.6), mat(0xb24a3e)); awn.rotation.x = -0.2; awn.position.set(0, 3.0, D / 2 + 0.8); g.add(awn); lnRoof(g, W, D, 0x8a857a, H + 0.24); lnFin(g, 'ln_bunngan', bx, bz, 5, 8); } }
   // NHÀ GÓC PHÁP VÀNG 3T BIDV (177 bờ đông) + Circle K (177 bờ tây)
   { const [bx, bz, ry] = at('p177', -1, 2, 11);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 10, D = 11, H = 3 * 3.5; lnBody(g, W, H, D, lnFacade('#e6cf88', '#7a6a40', 4, 3, true)); lnHip(g, W, D, 0x8a5a3a, H + 0.5);
@@ -11479,7 +11479,7 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
   { const [bx, bz, ry] = at('p177', 1, 2, 8);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 8, H = 2 * 3.3; lnBody(g, W, H, D, mat(0xf2f0ea)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.5, D / 2 + 0.06); g.add(glass); lnBoard(g, 'CỬA HÀNG TIỆN LỢI', '#c1201a', '#ffffff', W, D, 3.0, 36); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_circlek', bx, bz, 5, 8); } }
   // rows quanh p180 (nút chợ) — along lệch khỏi junction; p177 rows đã có ở LN4
-  rowP('p180', -1, 12, 30, 6.0, 9, ['MINH PHƯƠNG', 'NAILS SUPPLY', 'TẠP HÓA']);
+  rowP('p180', -1, 12, 30, 6.0, 9, ['THỜI TRANG', 'NAILS SUPPLY', 'TẠP HÓA']);
   rowP('p180', 1, 14, 32, 6.0, 8, ['BÚN NGAN', 'CHỢ', 'HÀNG KHÔ']);
 }
 
@@ -11491,12 +11491,12 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
 {
   lnTower(...at('p313', -1, 0, 11), 9, 11, 5, 3.3, lnFacade('#efe6d2', '#7a8793', 3, 5), 'ln_kimlien');
   { const [bx, bz, ry] = at('p518', 1, 0, 10, 2);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 9, D = 10, H = 4 * 3.4; lnBody(g, W, H, D, lnFacade('#3f7a8a', '#cfe0e6', 3, 4, true)); lnBoard(g, 'A B 3', '#ffffff', '#1c4a5a', W, D, H - 1.4, 40); lnRoof(g, W, D, 0x9a958a, H + 0.28); lnFin(g, 'ln_nhaxanh_ab3', bx, bz, 6, 10); const [gx, gz] = at('p518', 1, 0, 0, -1.0); lnFence(gx - 4, gz, gx + 4, gz, 1.5, 0x4a4a44); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 9, D = 10, H = 4 * 3.4; lnBody(g, W, H, D, lnFacade('#3f7a8a', '#cfe0e6', 3, 4, true)); lnBoard(g, 'CỬA HÀNG', '#ffffff', '#1c4a5a', W, D, H - 1.4, 40); lnRoof(g, W, D, 0x9a958a, H + 0.28); lnFin(g, 'ln_nhaxanh_ab3', bx, bz, 6, 10); const [gx, gz] = at('p518', 1, 0, 0, -1.0); lnFence(gx - 4, gz, gx + 4, gz, 1.5, 0x4a4a44); } }
   { const [bx, bz, ry] = at('p314', 1, 0, 9);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#eef2f4', '#3f6a8a', 3, 3)); lnBoard(g, 'PHÒNG KHÁM ĐA KHOA', '#1c6ea8', '#ffffff', W, D, H - 1.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_phongkham', bx, bz, 5, 9); } }
   { const [bx, bz, ry] = at('p315', -1, 0, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 4 * 3.3; lnBody(g, W, H, D, sharedMats.window); lnBoard(g, 'THÙYTHU BEAUTY NAIL', '#c05a8a', '#ffffff', W, D, H - 1.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_thuythu', bx, bz, 5, 9); } }
-  for (const p of ['p313', 'p518', 'p314', 'p315']) { rowP(p, -1, -16, 16, 6.2, 9, ['HANH', 'KIM THANH', 'HẢI']); rowP(p, 1, -16, 16, 6.2, 9, ['CÀ PHÊ', 'NHÀ THUỐC', 'TẠP HÓA']); treeP(p, -1, -6, 1.1); treeP(p, 1, 6, 1.05); }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 4 * 3.3; lnBody(g, W, H, D, sharedMats.window); lnBoard(g, 'NAIL', '#c05a8a', '#ffffff', W, D, H - 1.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_thuythu', bx, bz, 5, 9); } }
+  for (const p of ['p313', 'p518', 'p314', 'p315']) { rowP(p, -1, -16, 16, 6.2, 9, ['TẠP HÓA', 'CỬA HÀNG', 'CỬA HÀNG']); rowP(p, 1, -16, 16, 6.2, 9, ['CÀ PHÊ', 'NHÀ THUỐC', 'TẠP HÓA']); treeP(p, -1, -6, 1.1); treeP(p, 1, 6, 1.05); }
 }
 
 // ============================================================================
@@ -11508,13 +11508,13 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
   { const [bx, bz, ry] = at('p469', -1, 2, 10);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 9, D = 10, H = 4 * 3.4; lnBody(g, W, H, D, lnFacade('#e6c84a', '#3a3d42', 3, 4)); lnBoard(g, 'CẦM ĐỒ VAY NHANH', '#22252a', '#ffe08a', W, D, H - 1.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.26); lnFin(g, 'ln_f88', bx, bz, 6, 10); } }
   { const [bx, bz, ry] = at('p469', 1, 2, 8);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 6, D = 8, H = 3 * 3.4; lnBody(g, W, H, D, sharedMats.window); lnBoard(g, 'NHÀ THUỐC PHƯƠNG NGA', '#0e8a45', '#ffffff', W, D, 3.4, 24); const cross = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.06), mat(0x0e8a45)); cross.position.set(W / 2 - 1, H - 2, D / 2 + 0.1); g.add(cross); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_phuongnga', bx, bz, 5, 8); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 6, D = 8, H = 3 * 3.4; lnBody(g, W, H, D, sharedMats.window); lnBoard(g, 'NHÀ THUỐC', '#0e8a45', '#ffffff', W, D, 3.4, 24); const cross = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.06), mat(0x0e8a45)); cross.position.set(W / 2 - 1, H - 2, D / 2 + 0.1); g.add(cross); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_phuongnga', bx, bz, 5, 8); } }
   { const [bx, bz, ry] = at('p316', -1, 0, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#e6ddc9', '#7a8790', 3, 3)); const band = new THREE.Mesh(new THREE.BoxGeometry(W, 1.6, 0.14), mat(0x1c6ea8)); band.position.set(0, H - 1.5, D / 2 + 0.06); g.add(band); lnBoard(g, 'BẢO NGỌC — NỮ TRANG HONGKONG', '#1c6ea8', '#ffffff', W, D, H - 1.5, 22); lnBoard(g, 'VITEC — CHỐNG THẤM', '#c1201a', '#ffffff', W, D, 3.2, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_baongoc', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#e6ddc9', '#7a8790', 3, 3)); const band = new THREE.Mesh(new THREE.BoxGeometry(W, 1.6, 0.14), mat(0x1c6ea8)); band.position.set(0, H - 1.5, D / 2 + 0.06); g.add(band); lnBoard(g, 'VÀNG BẠC', '#1c6ea8', '#ffffff', W, D, H - 1.5, 22); lnBoard(g, 'SƠN CHỐNG THẤM', '#c1201a', '#ffffff', W, D, 3.2, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_baongoc', bx, bz, 5, 9); } }
   { const [bx, bz, ry] = at('p317', -1, 4, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#f2f0ea', '#3a3d42', 3, 3)); lnBoard(g, 'CỬA HÀNG ĐIỆN THOẠI — 106', '#22252a', '#ffe08a', W, D, H - 1.4, 22); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_ifan', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#f2f0ea', '#3a3d42', 3, 3)); lnBoard(g, 'ĐIỆN THOẠI', '#22252a', '#ffe08a', W, D, H - 1.4, 22); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_ifan', bx, bz, 5, 9); } }
   lnTower(...at('p317', -1, -6, 10), 8, 10, 5, 3.3, lnFacade('#dfe6ea', '#3f5a6b', 3, 5), 'ln_ntteam');
-  for (const p of ['p469', 'p316', 'p317']) { rowP(p, -1, -16, 16, 6.2, 9, ['FASHION HUẾ', 'CÁT TÂM HAIR', 'DỊCH NGỌC SPA']); rowP(p, 1, -16, 16, 6.2, 9, ['SHOP', 'NHÀ TEAL', 'GIA LONG 168']); treeP(p, -1, 6, 1.1); }
+  for (const p of ['p469', 'p316', 'p317']) { rowP(p, -1, -16, 16, 6.2, 9, ['THỜI TRANG', 'SALON TÓC', 'MỸ PHẨM - SPA']); rowP(p, 1, -16, 16, 6.2, 9, ['SHOP', 'CỬA HÀNG', 'TẠP HÓA']); treeP(p, -1, 6, 1.1); }
 }
 
 // ============================================================================
@@ -11534,11 +11534,11 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
   }
   // Yến Lùn trà sữa đỏ 2T (364 bờ nam sd +1)
   { const [bx, bz, ry] = at('p364', 1, 0, 8);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 8, H = 2 * 3.3; lnBody(g, W, H, D, mat(0xc1201a)); lnBoard(g, 'TRÀ SỮA YẾN LÙN — 10K', '#c1201a', '#ffe08a', W, D, H - 1.2, 24); const awn = new THREE.Mesh(new THREE.BoxGeometry(W, 0.1, 1.6), mat(0xd6d0c4)); awn.rotation.x = -0.2; awn.position.set(0, 3.0, D / 2 + 0.8); g.add(awn); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_yenlun', bx, bz, 5, 8); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 8, H = 2 * 3.3; lnBody(g, W, H, D, mat(0xc1201a)); lnBoard(g, 'TRÀ SỮA', '#c1201a', '#ffe08a', W, D, H - 1.2, 24); const awn = new THREE.Mesh(new THREE.BoxGeometry(W, 0.1, 1.6), mat(0xd6d0c4)); awn.rotation.x = -0.2; awn.position.set(0, 3.0, D / 2 + 0.8); g.add(awn); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_yenlun', bx, bz, 5, 8); } }
   // VietinBank kính cong 5T (529 bờ bắc) + BIO CLINIC (529 bờ nam)
   lnTower(...at('p529', -1, 0, 11), 9, 11, 5, 3.3, sharedMats.window, 'ln_vietinbank');
   { const [bx, bz, ry] = at('p529', 1, 0, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 4 * 3.3; lnBody(g, W, H, D, lnFacade('#dfeef2', '#2f7a9a', 3, 4)); lnBoard(g, 'BIO CLINIC — NHA KHOA LẠC VIỆT', '#1c6ea8', '#ffffff', W, D, H - 1.4, 22); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_bioclinic', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 4 * 3.3; lnBody(g, W, H, D, lnFacade('#dfeef2', '#2f7a9a', 3, 4)); lnBoard(g, 'NHA KHOA', '#1c6ea8', '#ffffff', W, D, H - 1.4, 22); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_bioclinic', bx, bz, 5, 9); } }
   // ABBANK 4T (366 bờ bắc) + CỔNG CHÀO ĐỎ Ngõ 125 (366 bờ nam)
   { const [bx, bz, ry] = at('p366', -1, 2, 9);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 4 * 3.3; lnBody(g, W, H, D, lnFacade('#eaf0ee', '#2f6a8a', 3, 4)); lnBoard(g, 'NGÂN HÀNG', '#f0a000', '#1c4a8a', W, D, H - 1.4, 34); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_abbank', bx, bz, 5, 9); } }
@@ -11548,8 +11548,8 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
       const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), lnSign('NGÕ 125', '#c1201a', '#ffe08a', 34)); s2.position.set(px, gy + 4.0, pz + 0.3); s2.rotation.y = rot; scene.add(s2); } }
   // Viettel Store đỏ 2T (367 số 114, bờ bắc)
   { const [bx, bz, ry] = at('p367', -1, 0, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 10, D = 9, H = 2 * 3.4; lnBody(g, W, H, D, mat(0xd6382c)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.5, D / 2 + 0.06); g.add(glass); lnBoard(g, 'VIỄN THÔNG — 114 Tô Hiệu', '#d6382c', '#ffffff', W, D, H - 0.9, 22); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_viettel', bx, bz, 6, 9); } }
-  for (const p of ['p364', 'p365', 'p366', 'p529', 'p367']) { rowP(p, -1, -16, 16, 6.4, 9, ["CE'LIA", 'QUANG THÀNH', 'MAN BASIC', 'ARIGATOU']); rowP(p, 1, -16, 16, 6.4, 9, ['HOÀNG PHÚ', 'ANH QUÂN', 'PEC', 'JANIS']); treeP(p, -1, -6, 1.05); treeP(p, 1, 8, 1.0); }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 10, D = 9, H = 2 * 3.4; lnBody(g, W, H, D, mat(0xd6382c)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.5, D / 2 + 0.06); g.add(glass); lnBoard(g, 'VIỄN THÔNG', '#d6382c', '#ffffff', W, D, H - 0.9, 22); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_viettel', bx, bz, 6, 9); } }
+  for (const p of ['p364', 'p365', 'p366', 'p529', 'p367']) { rowP(p, -1, -16, 16, 6.4, 9, ["THỜI TRANG", 'ĐIỆN MÁY', 'THỜI TRANG', 'KEM']); rowP(p, 1, -16, 16, 6.4, 9, ['CỬA HÀNG', 'ĐIỆN THOẠI', 'VĂN PHÒNG CÔNG TY', 'QUÁN ĂN']); treeP(p, -1, -6, 1.05); treeP(p, 1, 8, 1.0); }
 }
 
 // ============================================================================
@@ -11573,15 +11573,15 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
   { const [bx, bz, ry] = at('p483', -1, 0, 8);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 6, D = 8, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#e6ddc9', '#7a8790', 2, 3)); lnShut(g, W, D);
       const awn = new THREE.Mesh(new THREE.BoxGeometry(W, 0.1, 1.5), mat(0x3f6ea8)); awn.rotation.x = -0.2; awn.position.set(0, 3.0, D / 2 + 0.75); g.add(awn);
-      lnBoard(g, 'THÀNH TRANG', '#c1201a', '#ffe08a', W, D, 3.4, 30); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_thanhtrang', bx, bz, 5, 8); } }
+      lnBoard(g, 'CỬA HÀNG', '#c1201a', '#ffe08a', W, D, 3.4, 30); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_thanhtrang', bx, bz, 5, 8); } }
   // Hậu Vũ nhà thuốc 3T (485 bờ bắc) + Tailor Phương Minh (485 bờ nam)
   { const [bx, bz, ry] = at('p485', -1, 0, 8);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 6, D = 8, H = 3 * 3.3; lnBody(g, W, H, D, sharedMats.window); lnBoard(g, 'NHÀ THUỐC HẬU VŨ', '#0e8a45', '#ffffff', W, D, 3.4, 24); const cross = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.24, 0.06), mat(0x0e8a45)); cross.position.set(W / 2 - 1, H - 2, D / 2 + 0.1); g.add(cross); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_hauvu', bx, bz, 5, 8); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 6, D = 8, H = 3 * 3.3; lnBody(g, W, H, D, sharedMats.window); lnBoard(g, 'NHÀ THUỐC', '#0e8a45', '#ffffff', W, D, 3.4, 24); const cross = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.24, 0.06), mat(0x0e8a45)); cross.position.set(W / 2 - 1, H - 2, D / 2 + 0.1); g.add(cross); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_hauvu', bx, bz, 5, 8); } }
   { const [bx, bz, ry] = at('p485', 1, 0, 8);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 5, D = 8, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#e6c98a', '#7a6a40', 2, 3)); lnBoard(g, 'TAILOR PHƯƠNG MINH', '#d97706', '#ffffff', W, D, 3.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_phuongminh', bx, bz, 5, 8); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 5, D = 8, H = 3 * 3.3; lnBody(g, W, H, D, lnFacade('#e6c98a', '#7a6a40', 2, 3)); lnBoard(g, 'MAY ĐO', '#d97706', '#ffffff', W, D, 3.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_phuongminh', bx, bz, 5, 8); } }
   // rows nhà ống 3-4T (484 Vũ Hồng/36 Closet/chả mực + Đức Hạnh/gara)
-  for (const p of ['p484', 'p485']) { rowP(p, -1, -14, 14, 5.5, 8, ['VŨ HỒNG 38', '36 CLOSET', 'CHẢ MỰC 41']); rowP(p, 1, -14, 14, 5.5, 8, ['ĐỨC HẠNH', 'GARA 40', 'HẰNG COSMETIC']); }
-  rowP('p483', -1, 8, 24, 5.5, 8, ['ĐỨC HẠNH', 'TẠP HÓA']);
+  for (const p of ['p484', 'p485']) { rowP(p, -1, -14, 14, 5.5, 8, ['CỬA HÀNG', 'THỜI TRANG', 'HẢI SẢN']); rowP(p, 1, -14, 14, 5.5, 8, ['TẠP HÓA', 'GARA Ô TÔ', 'MỸ PHẨM']); }
+  rowP('p483', -1, 8, 24, 5.5, 8, ['TẠP HÓA', 'TẠP HÓA']);
 }
 
 // ============================================================================
@@ -11604,9 +11604,9 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#f2f0ea', '#3a3d42', 3, 3)); lnBoard(g, 'THỜI TRANG', '#c1201a', '#ffffff', W, D, H - 1.4, 30); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_tokyolife', bx, bz, 5, 9); } }
   // dãy Pháp cũ 2T (541, Trần Phú, bờ nam)
   { const [bx, bz, ry] = at('p541', 1, 0, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 2 * 3.6; lnBody(g, W, H, D, lnFacade('#e3d3ad', '#7a6a48', 4, 2, true)); lnHip(g, W, D, 0x8a5a3a, H + 0.5); for (let bx2 = -W / 2 + 0.6; bx2 < W / 2; bx2 += 0.7) { const bl = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.7, 6), mat(0xf0e6c8)); bl.position.set(bx2, H - 3.2, D / 2 + 0.32); g.add(bl); } lnBoard(g, 'MINH TỈNH — BÁNH MÌ', '#c1201a', '#ffe08a', W, D, 3.2, 26); lnFin(g, 'ln_phap_tranphu', bx, bz, 5, 9); } }
-  for (const p of ['p039', 'p038']) { rowP(p, 1, -18, 18, 6.2, 9, ['GIÀY DÉP', 'ĐỒ THỂ THAO', 'THỜI TRANG', 'NGÂN HÀNG']); rowP(p, -1, -18, 18, 6.2, 9, ['THỜI TRANG', 'PHÚ TÀI', 'ĐỒNG HỒ']); }
-  rowP('p541', 1, -18, 18, 6.2, 9, ['BÁNH MÌ', 'MẸ 81', 'CAFE']); rowP('p541', -1, -18, 18, 6.2, 9, ['MINH TỈNH', 'TẠP HÓA']);
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 2 * 3.6; lnBody(g, W, H, D, lnFacade('#e3d3ad', '#7a6a48', 4, 2, true)); lnHip(g, W, D, 0x8a5a3a, H + 0.5); for (let bx2 = -W / 2 + 0.6; bx2 < W / 2; bx2 += 0.7) { const bl = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.7, 6), mat(0xf0e6c8)); bl.position.set(bx2, H - 3.2, D / 2 + 0.32); g.add(bl); } lnBoard(g, 'BÁNH MÌ', '#c1201a', '#ffe08a', W, D, 3.2, 26); lnFin(g, 'ln_phap_tranphu', bx, bz, 5, 9); } }
+  for (const p of ['p039', 'p038']) { rowP(p, 1, -18, 18, 6.2, 9, ['GIÀY DÉP', 'ĐỒ THỂ THAO', 'THỜI TRANG', 'NGÂN HÀNG']); rowP(p, -1, -18, 18, 6.2, 9, ['THỜI TRANG', 'GIÀY DÉP', 'ĐỒNG HỒ']); }
+  rowP('p541', 1, -18, 18, 6.2, 9, ['BÁNH MÌ', 'MẸ & BÉ', 'CAFE']); rowP('p541', -1, -18, 18, 6.2, 9, ['CÀ PHÊ', 'TẠP HÓA']);
 }
 
 // ============================================================================
@@ -11622,8 +11622,8 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
   lnTower(...at('p182', 1, -4, 11), 10, 11, 6, 3.3, lnFacade('#e8e6df', '#8a9098', 4, 6), 'ln_diamond');
   // tiệm VÀNG TRƯỜNG THỊNH 3T 10m (181 bờ đông)
   { const [bx, bz, ry] = at('p181', -1, 0, 10);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 10, D = 10, H = 3 * 3.4; lnBody(g, W, H, D, mat(0x2a2d32)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 3.0, 0.12), sharedMats.window); glass.position.set(0, 1.7, D / 2 + 0.06); g.add(glass); lnBoard(g, 'VÀNG TRƯỜNG THỊNH', '#ffe000', '#22252a', W, D, H - 1.4, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_truongthinh', bx, bz, 6, 10); } }
-  for (const p of ['p181', 'p182']) { rowP(p, -1, -16, 16, 6.0, 9, ['KÍNH MẮT HÙNG 16', 'SIÊU THỊ 18K', 'VUA CHẢ CÁ']); rowP(p, 1, -16, 16, 6.0, 9, ['KÍNH MẮT ĐƯỜNG', 'CHUYỂN PHÁT NHANH', 'ANH CƯỜNG']); }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 10, D = 10, H = 3 * 3.4; lnBody(g, W, H, D, mat(0x2a2d32)); const glass = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 3.0, 0.12), sharedMats.window); glass.position.set(0, 1.7, D / 2 + 0.06); g.add(glass); lnBoard(g, 'VÀNG BẠC', '#ffe000', '#22252a', W, D, H - 1.4, 26); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_truongthinh', bx, bz, 6, 10); } }
+  for (const p of ['p181', 'p182']) { rowP(p, -1, -16, 16, 6.0, 9, ['KÍNH MẮT', 'SIÊU THỊ', 'HẢI SẢN']); rowP(p, 1, -16, 16, 6.0, 9, ['KÍNH MẮT', 'CHUYỂN PHÁT NHANH', 'ĐIỆN THOẠI']); }
 }
 
 // ============================================================================
@@ -11634,12 +11634,12 @@ const treeP = (p, sd, along, scl) => { const [tx, tz] = at(p, sd, along, 0, -1.0
 // ============================================================================
 {
   { const [bx, bz, ry] = at('p144', -1, 4, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#f2f0ea', '#3a3d42', 3, 3)); lnBoard(g, 'THỜI TRANG HIỀN MẠC', '#22252a', '#ffe08a', W, D, H - 1.4, 28); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_hidoo', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#f2f0ea', '#3a3d42', 3, 3)); lnBoard(g, 'THỜI TRANG', '#22252a', '#ffe08a', W, D, H - 1.4, 28); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_hidoo', bx, bz, 5, 9); } }
   { const [bx, bz, ry] = at('p144', -1, -8, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#eaf0ee', '#3f6a8a', 3, 3)); lnBoard(g, 'HƯƠNG VIỆT — BÁNH KEM', '#1c6ea8', '#ffffff', W, D, 3.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_huongviet', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 7, D = 9, H = 3 * 3.4; lnBody(g, W, H, D, lnFacade('#eaf0ee', '#3f6a8a', 3, 3)); lnBoard(g, 'TIỆM BÁNH', '#1c6ea8', '#ffffff', W, D, 3.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_huongviet', bx, bz, 5, 9); } }
   // 88 MÊ LINH khóa-rèm 4T (145 bờ đông) + CÔNG TRƯỜNG GM (145 bờ tây)
   { const [bx, bz, ry] = at('p145', -1, 0, 9);
-    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 4 * 3.4; lnBody(g, W, H, D, lnFacade('#e2d6bd', '#7a6a48', 3, 4)); lnBoard(g, '88 MÊ LINH — KHÓA RÈM', '#c1201a', '#ffe08a', W, D, H - 1.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_88melinh', bx, bz, 5, 9); } }
+    if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 8, D = 9, H = 4 * 3.4; lnBody(g, W, H, D, lnFacade('#e2d6bd', '#7a6a48', 3, 4)); lnBoard(g, 'CHÌA KHÓA', '#c1201a', '#ffe08a', W, D, H - 1.4, 24); lnRoof(g, W, D, 0x9a958a, H + 0.24); lnFin(g, 'ln_88melinh', bx, bz, 5, 9); } }
   { const [bx, bz, ry] = at('p145', 1, 0, 12);
     if (lnOK(bx, bz)) { const g = lnMk(bx, bz, ry), W = 12, H = 8, D = 12;
       const fence = new THREE.Mesh(new THREE.BoxGeometry(W, 2.4, 0.2), mat(0x3f7a5a)); fence.position.set(0, 1.2, D / 2 + 0.2); g.add(fence);
@@ -11805,9 +11805,9 @@ const P542 = { cx: 183.7, cz: 91.4, ux: 0.917, uz: -0.398, half: 5 };       // T
 //     shophouse thấp. sd=-1 = nam. Cùng đẩy FEATURED_CLEAR dọn "tường xám".
 // ============================================================================
 {
-  v5Shop(P432, -1, 0, 10, 8, 4, v5Facade('#eef4f8', '#2f6fa8', 3, 4), ['HAI PHONG MEDICAL EQUIPMENT', '#1c4a8a', '#ffffff', 20], 'v5_hpmesc');
-  v5Shop(P432, -1, 8.5, 6, 8, 3, mat(0xe8e2d4), ['33B KỲ ĐỒNG — THIẾT BỊ Y TẾ', '#6d4a2a', '#ffe08a', 24], 'v5_33b');
-  v5Shop(P432, -1, -14, 6.5, 8, 3, mat(0x2f6fa8), ['35 · THE 1993 SALON', '#1550c8', '#ffffff', 26], 'v5_the1993');
+  v5Shop(P432, -1, 0, 10, 8, 4, v5Facade('#eef4f8', '#2f6fa8', 3, 4), ['THIẾT BỊ Y TẾ', '#1c4a8a', '#ffffff', 20], 'v5_hpmesc');
+  v5Shop(P432, -1, 8.5, 6, 8, 3, mat(0xe8e2d4), ['THIẾT BỊ Y TẾ', '#6d4a2a', '#ffe08a', 24], 'v5_33b');
+  v5Shop(P432, -1, -14, 6.5, 8, 3, mat(0x2f6fa8), ['SALON TÓC', '#1550c8', '#ffffff', 26], 'v5_the1993');
   v5Shop(P432, -1, -20.5, 5.5, 8, 3, v5Facade('#e7ddc8', '#7a8790', 2, 3), ['DỤNG CỤ Y TẾ', '#1c56a0', '#ffffff', 30], 'v5_dungcuyte');
 }
 
@@ -11890,7 +11890,7 @@ const P542 = { cx: 183.7, cz: 91.4, ux: 0.917, uz: -0.398, half: 5 };       // T
     v5Done(g, 'v5_pvcombank', p.bx, p.bz, Math.max(W, D) * 0.5, Math.max(W, D) / 2 + 9);
   }
   // Trà Cúc 15-17 (3T) + ô dù xanh lá + ghế đỏ vỉa hè (nam PVcomBank ~ along -10)
-  const g2 = v5Shop(P251, -1, -11, 7, 9, 3, v5Facade('#efe6d2', '#8a7a52', 3, 3), ['TRÀ CÚC 15-17', '#5a3a1a', '#ffe08a', 34], 'v5_tracuc');
+  const g2 = v5Shop(P251, -1, -11, 7, 9, 3, v5Facade('#efe6d2', '#8a7a52', 3, 3), ['TRÀ', '#5a3a1a', '#ffe08a', 34], 'v5_tracuc');
   if (g2) {
     const t = v5place(P251.cx, P251.cz, P251.ux, P251.uz, P251.half, -1, -11, 9);
     for (const d of [-2, 1, 4]) { const [ux2, uz2] = [P251.ux, P251.uz]; const [ox, oz] = localPt(t.bx, t.bz, d, 6.5, t.ry);
@@ -11942,11 +11942,11 @@ const P542 = { cx: 183.7, cz: 91.4, ux: 0.917, uz: -0.398, half: 5 };       // T
 // ============================================================================
 {
   // 132 bờ BẮC: quán ăn nhỏ 3T
-  v5Shop(P132, -1, -4, 6, 8, 3, mat(0xe0b83a), ['CƠM THỐ BÁCH KHOA', '#8a1c14', '#ffe08a', 26], 'v5_comtho');
-  v5Shop(P132, -1, 4, 6, 8, 3, v5Facade('#e9e2d0', '#7a8790', 2, 3), ['CAFE 20 · BÚN NGAN', '#2a5a2a', '#ffffff', 26], 'v5_cafe20');
-  v5Shop(P132, -1, 11, 5.5, 8, 3, mat(0xcf7a2a), ['TINH HOA GẠO VIỆT', '#5a3a10', '#ffe08a', 24], 'v5_gaoviet');
+  v5Shop(P132, -1, -4, 6, 8, 3, mat(0xe0b83a), ['CƠM', '#8a1c14', '#ffe08a', 26], 'v5_comtho');
+  v5Shop(P132, -1, 4, 6, 8, 3, v5Facade('#e9e2d0', '#7a8790', 2, 3), ['CÀ PHÊ', '#2a5a2a', '#ffffff', 26], 'v5_cafe20');
+  v5Shop(P132, -1, 11, 5.5, 8, 3, mat(0xcf7a2a), ['GẠO', '#5a3a10', '#ffe08a', 24], 'v5_gaoviet');
   // 133 bờ BẮC: Trà Hoa Cúc 2T (xuống cấp) + tòa KÍNH-ĐÁ 6T kề đông
-  v5Shop(P133, -1, -4, 6, 8, 2, v5Facade('#d8cba8', '#6a5a3a', 2, 2), ['TRÀ HOA CÚC QUÁN', '#5a3a1a', '#ffe08a', 26], 'v5_trahoacuc');
+  v5Shop(P133, -1, -4, 6, 8, 2, v5Facade('#d8cba8', '#6a5a3a', 2, 2), ['TRÀ', '#5a3a1a', '#ffe08a', 26], 'v5_trahoacuc');
   {
     const t = v5place(P133.cx, P133.cz, P133.ux, P133.uz, P133.half, -1, 6, 11);
     if (v5OK(t.bx, t.bz)) {
@@ -12115,7 +12115,7 @@ const v4Box = (cx, cz, ry, W, D, FL, FH, wallMat, name, para = true) => {
 }
 
 // === (v44) LE JARDIN — nhà hàng sân vườn + biệt thự Pháp mái ngói ĐỎ + bệ đá đen chữ nổi
-//     (pano_404 410.2,-153.6 = 2.1đ h0). Thực địa: chữ nổi TRẮNG "Le Jardin" trên bệ ốp ĐÁ ĐEN
+//     (pano_404 410.2,-153.6 = 2.1đ h0). Thực địa: chữ nổi TRẮNG "NHÀ HÀNG" trên bệ ốp ĐÁ ĐEN
 //     ở mép hè, sân café ô dù, biệt thự trắng mái ngói đỏ, sau lưng cụm cao ốc kính. Bờ BẮC Trần
 //     Hưng Đạo, mặt về NAM. ===
 {
@@ -12126,11 +12126,11 @@ const v4Box = (cx, cz, ry, W, D, FL, FH, wallMat, name, para = true) => {
     const eave = new THREE.Mesh(new THREE.BoxGeometry(21.8, 0.35, 15.8), mat(0xece7db)); eave.position.y = 2 * 3.6 + 0.05; g.add(eave);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   }
-  // bệ đá đen + chữ nổi "Le Jardin" ở mép hè (phía nam biệt thự, ra đường)
+  // bệ đá đen + chữ nổi "NHÀ HÀNG" ở mép hè (phía nam biệt thự, ra đường)
   const px = 401, pz = -160;
   if (v4OK(px, pz)) {
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(11, 1.1, 1.6), mat(0x24211e)); plinth.position.set(px, V4H + 0.55, pz); scene.add(plinth);
-    const letters = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.6), v4Sign('Le Jardin', '#24211e', '#f4efe6', 60)); letters.position.set(px, V4H + 1.9, pz - 0.85); letters.rotation.y = Math.PI; scene.add(letters);
+    const letters = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.6), v4Sign('NHÀ HÀNG', '#24211e', '#f4efe6', 60)); letters.position.set(px, V4H + 1.9, pz - 0.85); letters.rotation.y = Math.PI; scene.add(letters);
     addCollider(px, pz, 5.5);
     // sân café ô dù (giữa bệ & villa)
     for (const [ox, oz] of [[-3.5, -3], [3.5, -3], [0, -5]]) {
@@ -12154,8 +12154,8 @@ const v4Box = (cx, cz, ry, W, D, FL, FH, wallMat, name, para = true) => {
 {
   const bx = 445.6, bz = 168.5, ry = 0.764, u = [0.722, -0.692];   // base off-road LKT
   const lots = [
-    [0, 8, 10, 4, 0xbfc3c6, v4Sign('GREEN VISION — KHÁM MẮT', '#1f8a4c', '#ffffff', 30), 'v4_greenvision'],
-    [-8.5, 6, 9, 2, 0x2a2723, v4Sign('BẾP NHÀ TÔM', '#f2c73a', '#1a1a1a', 46), 'v4_bepnhatom'],
+    [0, 8, 10, 4, 0xbfc3c6, v4Sign('PHÒNG KHÁM', '#1f8a4c', '#ffffff', 30), 'v4_greenvision'],
+    [-8.5, 6, 9, 2, 0x2a2723, v4Sign('HẢI SẢN', '#f2c73a', '#1a1a1a', 46), 'v4_bepnhatom'],
     [-16, 6, 9, 3, 0xe0d8c6, null, 'v4_lkt_shop'],
   ];
   for (const [t, W, D, FL, wall, sign, nm] of lots) {
@@ -12172,7 +12172,7 @@ const v4Box = (cx, cz, ry, W, D, FL, FH, wallMat, name, para = true) => {
   // LUXURY 5T kính (pano_318 h90 ĐÔNG, off-road riêng)
   const lx = 461.6, lz = 185.1, lry = -2.377;
   const gl2 = v4Box(lx, lz, lry, 8, 9, 5, 3.3, v4Facade('#eceef0', '#9fb8cc', 2, 5), 'v4_luxury318');
-  if (gl2) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), v4Sign('LUXURY', '#1a1a1a', '#e8c452', 52)); s.position.set(0, 5 * 3.3 - 1.4, 9 / 2 + 0.1); gl2.add(s); gl2.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
+  if (gl2) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), v4Sign('THỜI TRANG', '#1a1a1a', '#e8c452', 52)); s.position.set(0, 5 * 3.3 - 1.4, 9 / 2 + 0.1); gl2.add(s); gl2.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
 }
 
 // === (v46) NGUYỄN KHUYẾN — chợ đồ khô (pano_467 293.8,163.9 = 2.8đ): TIỆM MAY VY 4T (biển ĐỎ chữ
@@ -12184,7 +12184,7 @@ const v4Box = (cx, cz, ry, W, D, FL, FH, wallMat, name, para = true) => {
   const g = v4Box(bx, bz, ry, 8, 9, 4, 3.3, mat(0xeeece6), 'v4_tiemmayvy');
   if (g) {
     const gl = new THREE.Mesh(new THREE.BoxGeometry(7, 2.8, 0.12), sharedMats.window || mat(0x9fc0dd)); gl.position.set(0, 1.7, 9 / 2 + 0.06); g.add(gl);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.6), v4Sign('Vy — MAY ĐO', '#a81622', '#f4d24a', 44)); s.position.set(0, 4 * 3.3 - 1.5, 9 / 2 + 0.1); g.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.6), v4Sign('MAY ĐO', '#a81622', '#f4d24a', 44)); s.position.set(0, 4 * 3.3 - 1.5, 9 / 2 + 0.1); g.add(s);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   }
   // nhà bê tông xây dở 4T (kề, dọc u)
@@ -12200,7 +12200,7 @@ const v4Box = (cx, cz, ry, W, D, FL, FH, wallMat, name, para = true) => {
     const um = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.1, 12), mat(umbCol[i % umbCol.length])); um.position.set(sx, V4H + 2.4, sz); scene.add(um);
     const po = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 6), mat(0x8a8378)); po.position.set(sx, V4H + 1.2, sz); scene.add(po);
     const box = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1.0), mat(0xeae6de)); box.position.set(sx, V4H + 0.3, sz + 0.6); scene.add(box); // thùng xốp
-    if (i === 1) { const s = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.7), v4Sign('KIM THÀNH', '#1f5aa8', '#ffffff', 34)); s.position.set(sx, V4H + 2.0, sz + 0.9); s.rotation.y = ry; scene.add(s); }
+    if (i === 1) { const s = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.7), v4Sign('CỬA HÀNG', '#1f5aa8', '#ffffff', 34)); s.position.set(sx, V4H + 2.0, sz + 0.9); s.rotation.y = ry; scene.add(s); }
   }
 }
 
@@ -12389,14 +12389,14 @@ const v2Tower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
   // Tong Hua 3T (nam, z-248)
   const gT = v2Box(390.6, -248, 3.117, 14, 12, 3, 3.5, v2Facade('#b7241c', '#e7c9a0', 4, 3), 'v2_tonghua');
   if (gT) {
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(13, 2.4), v2Sign('TONG HUA', '#b7241c', '#ffd21a', 74)); s1.position.set(0, 3 * 3.5 - 2, 12 / 2 + 0.12); gT.add(s1);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(13, 1), v2Sign('HONGKONG HOTPOT & DIMSUM', '#7a1414', '#ffe9b0', 30)); s2.position.set(0, 3 * 3.5 - 3.6, 12 / 2 + 0.12); gT.add(s2);
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(13, 2.4), v2Sign('LẨU', '#b7241c', '#ffd21a', 74)); s1.position.set(0, 3 * 3.5 - 2, 12 / 2 + 0.12); gT.add(s1);
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(13, 1), v2Sign('QUÁN ĂN', '#7a1414', '#ffe9b0', 30)); s2.position.set(0, 3 * 3.5 - 3.6, 12 / 2 + 0.12); gT.add(s2);
   }
   // bờ bắc (z-271.6): Cafe 10 + Tea-Coffee 2T cũ (chừa NGÕ ở giữa)
   const gC = v2Box(381, -272, -0.024, 9, 10, 2, 3.4, v2Facade('#d8b48a', '#5a4a3a', 3, 2), 'v2_cafe10');
-  if (gC) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 1.2), v2Sign('Cafe 10', '#7a2e1a', '#f4e9d8', 40)); s.position.set(0, 6.2, 10 / 2 + 0.1); gC.add(s); }
+  if (gC) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 1.2), v2Sign('CÀ PHÊ', '#7a2e1a', '#f4e9d8', 40)); s.position.set(0, 6.2, 10 / 2 + 0.1); gC.add(s); }
   const gTea = v2Box(400, -271, -0.024, 8, 10, 3, 3.3, v2Facade('#c9c2b0', '#4a5a62', 3, 3), 'v2_teacoffee');
-  if (gTea) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 1.1), v2Sign('Tea-Coffee', '#2a3a42', '#ffffff', 36)); s.position.set(0, 3 * 3.3 - 1.4, 10 / 2 + 0.1); gTea.add(s); }
+  if (gTea) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 1.1), v2Sign('TRÀ', '#2a3a42', '#ffffff', 36)); s.position.set(0, 3 * 3.3 - 1.4, 10 / 2 + 0.1); gTea.add(s); }
 }
 
 // === (v2-4) LÝ TỰ TRỌNG pano_524 (=2.0): CỔNG HẢI THÀNH (Quân chủng Hải quân — Cty Hải Thành)
@@ -12413,7 +12413,7 @@ const v2Tower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     }
     // tường đá biển chữ giữa 2 vọng gác
     const wall = new THREE.Mesh(new THREE.BoxGeometry(9, 2.2, 0.6), mat(0xeae6da)); wall.position.set(0, 1.1, 1.6); g.add(wall);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.3), v2Sign('QUÂN CHỦNG HẢI QUÂN — CTY HẢI THÀNH', '#eae6da', '#12409e', 26)); s.position.set(0, 1.5, 1.92); g.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.3), v2Sign('QUÂN CHỦNG HẢI QUÂN', '#eae6da', '#12409e', 26)); s.position.set(0, 1.5, 1.92); g.add(s);
     // 3 cột cờ (cờ đỏ)
     for (const lx of [-3.5, 0, 3.5]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 5.5, 6), mat(0xd8d8d8)); pole.position.set(lx, 2.75, 3.2); g.add(pole); const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.8), mat(0xd11a1a)); fl.position.set(lx + 0.65, 4.6, 3.2); g.add(fl); }
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'v2_cong_haithanh'; scene.add(g);
@@ -12459,12 +12459,12 @@ const v2Tower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
   }
   // Minh Khai / Talata 6T (tây, x336)
   const gM = v2Tower(336.4, -393.3, 1.637, 16, 13, 6, 3.4, v2Facade('#e6e2d8', '#6a7a86', 4, 6), 'v2_minhkhai6t');
-  if (gM) { for (let f = 1; f < 6; f++) { const bal = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.3, 0.5), mat(0x9aa0a4)); bal.position.set(0, f * 3.4, 13 / 2 + 0.3); gM.add(bal); } const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.3), v2Sign('TALATA', '#1c3f6a', '#ffffff', 40)); s.position.set(0, 6 * 3.4 - 2, 13 / 2 + 0.12); gM.add(s); }
+  if (gM) { for (let f = 1; f < 6; f++) { const bal = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.3, 0.5), mat(0x9aa0a4)); bal.position.set(0, f * 3.4, 13 / 2 + 0.3); gM.add(bal); } const s = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.3), v2Sign('VĂN PHÒNG CÔNG TY', '#1c3f6a', '#ffffff', 40)); s.position.set(0, 6 * 3.4 - 2, 13 / 2 + 0.12); gM.add(s); }
 }
 
 // === (v2-7) MINH KHAI pano_265 (=2.4): CÂY ĐA cổ thụ khổng lồ + VIP HOÀNG LINH (Apple service)
 //   + Café 37 (ĐÔNG h90) + Nga Louis 50 3T (TÂY h270). Ảnh 265 h90: cây đa rễ phụ buông phủ
-//   vỉa hè, quán cũ 2-3T, biển "VIP HOÀNG LINH", "Café 37", bàn ghế nhựa. Đường 't' u≈(-0.066,-0.998). ===
+//   vỉa hè, quán cũ 2-3T, biển "ĐIỆN THOẠI", "CÀ PHÊ", bàn ghế nhựa. Đường 't' u≈(-0.066,-0.998). ===
 {
   // CÂY ĐA cổ thụ (đông, x372.7) — thân bạnh + rễ phụ + tán rất rộng
   const dx = 372.7, dz = -203;
@@ -12474,21 +12474,21 @@ const v2Tower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
   }
   // VIP Hoàng Linh + Café 37 (đông, kề cây đa)
   const gV = v2Box(378, -214, -1.504, 9, 10, 3, 3.3, v2Facade('#d8d2c4', '#4a5a62', 3, 3), 'v2_viphoanglinh');
-  if (gV) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.2), v2Sign('VIP HOÀNG LINH', '#1c3f8a', '#ffffff', 34)); s.position.set(0, 3 * 3.3 - 1.4, 10 / 2 + 0.1); gV.add(s); }
+  if (gV) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.2), v2Sign('ĐIỆN THOẠI', '#1c3f8a', '#ffffff', 34)); s.position.set(0, 3 * 3.3 - 1.4, 10 / 2 + 0.1); gV.add(s); }
   const gC = v2Box(377, -192, -1.504, 8, 9, 2, 3.4, v2Facade('#c9a86a', '#5a3a1a', 3, 2), 'v2_cafe37');
-  if (gC) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), v2Sign('Café 37', '#3a1a0a', '#ffd8a0', 40)); s.position.set(0, 6.2, 9 / 2 + 0.1); gC.add(s); }
+  if (gC) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), v2Sign('CÀ PHÊ', '#3a1a0a', '#ffd8a0', 40)); s.position.set(0, 6.2, 9 / 2 + 0.1); gC.add(s); }
   // Nga Louis 50 3T (tây, x350)
   const gN = v2Box(350.2, -201.5, 1.637, 9, 10, 3, 3.5, v2Facade('#f0e6d2', '#8a6a3a', 3, 3), 'v2_ngalouis');
-  if (gN) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), v2Sign('NGA LOUIS 50', '#7a1f4a', '#ffe9b0', 36)); s.position.set(0, 3 * 3.5 - 1.6, 10 / 2 + 0.1); gN.add(s); }
+  if (gN) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), v2Sign('THỜI TRANG', '#7a1f4a', '#ffe9b0', 36)); s.position.set(0, 3 * 3.5 - 1.6, 10 / 2 + 0.1); gN.add(s); }
 }
 
 // === (v2-8) LÊ ĐẠI HÀNH pano_539 (=2.5): THANH TRÚC CAFÉ 21A nhà ống 3T biển đỏ-cam (ĐÔNG h90)
 //   + nhà cũ XANH NGỌC 2T ban công sắt (TÂY h270). Ảnh 539 h90: nhà ống hẹp 3T kính+cửa cuốn,
-//   biển "Thanh Trúc Café" đỏ. Đường 's' Lê Đại Hành u≈(-1,-0.015). Kèm đuổi biển/khối trắng lấn trục. ===
+//   biển "CÀ PHÊ" đỏ. Đường 's' Lê Đại Hành u≈(-1,-0.015). Kèm đuổi biển/khối trắng lấn trục. ===
 {
   FEATURED_CLEAR.push([206.6, -397.7, 9]);                         // gỡ biển NASV / khối trắng lấn lòng phố (h180)
   const gT = v2Box(207.7, -468, -0.015, 7, 9, 3, 3.4, v2Facade('#e7d9c2', '#5a4a3a', 2, 3), 'v2_thanhtruc');
-  if (gT) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.3), v2Sign('Thanh Trúc Café', '#c0271a', '#ffe0a0', 32)); s.position.set(0, 3 * 3.4 - 1.6, 9 / 2 + 0.1); gT.add(s); }
+  if (gT) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.3), v2Sign('CÀ PHÊ', '#c0271a', '#ffe0a0', 32)); s.position.set(0, 3 * 3.4 - 1.6, 9 / 2 + 0.1); gT.add(s); }
   const gTeal = v2Box(207.3, -445.4, 3.127, 8, 9, 2, 3.5, v2Facade('#7fb3ab', '#e6efec', 3, 2), 'v2_teal539');
   if (gTeal) { const bal = new THREE.Mesh(new THREE.BoxGeometry(8, 0.3, 0.4), mat(0x3a3a3a)); bal.position.set(0, 3.5, 9 / 2 + 0.1); gTeal.add(bal); }
 }
@@ -12524,7 +12524,7 @@ const v2Tower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     const g = v2Box(bx, bz, ry, 18, 14, 6, 3.4, v2Facade('#e8d49a', '#8a6a3a', 5, 6), 'v2_bachdang');
     if (g) {
       const drum = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 6 * 3.4, 18, 1, false, 0, Math.PI), v2Facade('#ecd9a2', '#8a6a3a', 3, 6)); drum.position.set(9, 6 * 3.4 / 2, 14 / 2 - 1); drum.rotation.y = Math.PI; g.add(drum);
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.5), v2Sign('KS BẠCH ĐẰNG', '#7a4a1a', '#ffe9b0', 36)); s.position.set(0, 6 * 3.4 - 2, 14 / 2 + 0.12); g.add(s);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.5), v2Sign('KHÁCH SẠN', '#7a4a1a', '#ffe9b0', 36)); s.position.set(0, 6 * 3.4 - 2, 14 / 2 + 0.12); g.add(s);
     }
   }
   // cao ốc kính 15T phía tây (lùi)
@@ -12538,7 +12538,7 @@ const v2Tower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
   const gH = v2Box(452, -278, 1.593, 30, 14, 4, 3.4, v2Facade('#e6d9a8', '#3a6a5a', 8, 4), 'v2_hcdc');
   if (gH) { const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), v2Sign('HCDC', '#2a5a4a', '#ffffff', 42)); s.position.set(0, 4 * 3.4 - 1.6, 14 / 2 + 0.1); gH.add(s); }
   const gL = v2Box(474, -305, Math.PI, 14, 12, 4, 3.4, v2Facade('#e0d6c4', '#7a3a2a', 4, 4), 'v2_lasxd199');
-  if (gL) { const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), v2Sign('LAS-XD 199', '#b02418', '#ffe9b0', 38)); s.position.set(0, 4 * 3.4 - 1.6, 12 / 2 + 0.1); gL.add(s); }
+  if (gL) { const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), v2Sign('VĂN PHÒNG CÔNG TY', '#b02418', '#ffe9b0', 38)); s.position.set(0, 4 * 3.4 - 1.6, 12 / 2 + 0.1); gL.add(s); }
 }
 
 
@@ -12662,7 +12662,7 @@ const v3Row = (bx, bz, tx, tz, ry, list) => { // list: [{off, ...v3Shop opts}]
 {
   let n = 0;
   // nhà Pháp 2T đổ nát cửa chớp xanh (pano_202, ry faces road)
-  const gp = v3Shop({ x: -272.6, z: -192.4, ry: -1.912, W: 7, D: 8, FL: 2, wall: 0xcabf9e, winCss: '#3f6f8a', sign: 'UNO — BEER MORE', bg: '#1c3f6e', fs: 32, name: 'v3_phap_202' });
+  const gp = v3Shop({ x: -272.6, z: -192.4, ry: -1.912, W: 7, D: 8, FL: 2, wall: 0xcabf9e, winCss: '#3f6f8a', sign: 'BIA RƯỢU', bg: '#1c3f6e', fs: 32, name: 'v3_phap_202' });
   if (gp) { n++; for (const fy of [3.6]) { const bal = new THREE.Mesh(new THREE.BoxGeometry(7 * 0.9, 0.5, 0.4), mat(0x3f6f8a)); bal.position.set(0, fy, 8 / 2 + 0.25); gp.add(bal); } }
   // nhà kính bo góc 4T kề (bước dọc tangent đông)
   if (v3Shop({ x: -266.0, z: -181.0, ry: -1.912, W: 6, D: 8, FL: 4, wall: 0xd8dee2, winCss: '#33566b', name: 'v3_bogoc_202' })) n++;
@@ -12677,9 +12677,9 @@ const v3Row = (bx, bz, tx, tz, ry, list) => { // list: [{off, ...v3Shop opts}]
 //     cửa lá sách"; h90 "dãy 2T Thiết bị Y tế/Bún Chả"). #36 chẵn & #39 lẻ = 2 bờ phố. ===
 {
   let n = 0;
-  const m36 = v3Shop({ x: -200.1, z: -117.9, ry: -0.444, W: 6, D: 7, FL: 3, wall: 0xefdcc8, winCss: '#556', sign: 'THỜI TRANG 36', bg: '#c2410c', fs: 30, name: 'v3_madeinvn_36' });
+  const m36 = v3Shop({ x: -200.1, z: -117.9, ry: -0.444, W: 6, D: 7, FL: 3, wall: 0xefdcc8, winCss: '#556', sign: 'THỜI TRANG', bg: '#c2410c', fs: 30, name: 'v3_madeinvn_36' });
   if (m36) { n++; const bal = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.5, 14, 1, false, -Math.PI / 2, Math.PI), mat(0xf3ece0)); bal.scale.z = 0.5; bal.position.set(0, 3.5, 7 / 2 + 0.2); m36.add(bal); }
-  if (v3Shop({ x: -194.4, z: -120.5, ry: -0.444, W: 5, D: 7, FL: 2, wall: 0xe2d5b2, sign: 'THIẾT BỊ Y TẾ 36 — BÚN CHẢ', bg: '#0e6a4a', fs: 28, name: 'v3_ytebuncha' })) n++;
+  if (v3Shop({ x: -194.4, z: -120.5, ry: -0.444, W: 5, D: 7, FL: 2, wall: 0xe2d5b2, sign: 'THIẾT BỊ Y TẾ', bg: '#0e6a4a', fs: 28, name: 'v3_ytebuncha' })) n++;
   const c39 = v3Shop({ x: -207.8, z: -101.5, ry: 2.698, W: 6, D: 7, FL: 3, wall: 0xe8cf7f, winCss: '#7a5a2a', sign: 'CH 39', bg: '#8e1f24', fs: 40, name: 'v3_shopco_39' });
   if (c39) { n++; // phù điêu diềm + đèn Pháp
     const cor = new THREE.Mesh(new THREE.BoxGeometry(6 + 0.3, 0.5, 7 + 0.3), mat(0xd8b452)); cor.position.y = 3.3 * 3 - 0.2; c39.add(cor);
@@ -12693,9 +12693,9 @@ const v3Row = (bx, bz, tx, tz, ry, list) => { // list: [{off, ...v3Shop opts}]
 //     Barbershop, barber pole"; h0 "#146 ban công vòm cong, cửa xếp"). #115 lẻ/#146 chẵn. ===
 {
   let n = 0;
-  const tt = v3Shop({ x: -308.4, z: -79.1, ry: -2.164, W: 6, D: 8, FL: 3, wall: 0x2b2b30, winCss: '#c9a84a', sign: 'TRẦM THỐNG 115', bg: '#141414', fg: '#f2c94c', fs: 34, name: 'v3_tramthong_115' });
+  const tt = v3Shop({ x: -308.4, z: -79.1, ry: -2.164, W: 6, D: 8, FL: 3, wall: 0x2b2b30, winCss: '#c9a84a', sign: 'ĐỒ THỜ', bg: '#141414', fg: '#f2c94c', fs: 34, name: 'v3_tramthong_115' });
   if (tt) { n++; const bal = new THREE.Mesh(new THREE.BoxGeometry(6 * 0.9, 0.5, 0.5), mat(0x3a3a3a)); bal.position.set(0, 3.6, 8 / 2 + 0.28); tt.add(bal); }
-  const bb = v3Shop({ x: -302.7, z: -87.6, ry: -2.164, W: 5, D: 8, FL: 2, wall: 0x33414a, sign: '11994 BARBERSHOP', bg: '#8e1f24', fs: 34, name: 'v3_barber_11994' });
+  const bb = v3Shop({ x: -302.7, z: -87.6, ry: -2.164, W: 5, D: 8, FL: 2, wall: 0x33414a, sign: 'SALON TÓC', bg: '#8e1f24', fs: 34, name: 'v3_barber_11994' });
   if (bb) { n++; const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.4, 8), v3Stripe('#c1201a', '#ffffff')); pole.position.set(5 / 2 - 0.3, 2.6, 8 / 2 + 0.2); bb.add(pole); }
   const h146 = v3Shop({ x: -317.8, z: -97.5, ry: 0.978, W: 6, D: 8, FL: 3, wall: 0xe6dbc2, sign: '146', bg: '#7a5a2a', fs: 40, name: 'v3_nha_146' });
   if (h146) { n++; const arch = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.18, 6, 12, Math.PI), mat(0xf3ece0)); arch.position.set(0, 3.6, 8 / 2 + 0.25); h146.add(arch); }
@@ -12708,13 +12708,13 @@ const v3Row = (bx, bz, tx, tz, ry, list) => { // list: [{off, ...v3Shop opts}]
 {
   let n = 0;
   n += v3Row(-320, -5, 0.30, 0.95, -1.268, [
-    { off: 0, W: 6, D: 8, FL: 3, wall: 0x26262a, winCss: '#d8b452', sign: 'SÁNG LÂN', bg: '#141414', fg: '#f2c94c', fs: 40, name: 'v3_sanglan' },
-    { off: 7, W: 6, D: 8, FL: 3, wall: 0x2c2c31, sign: 'BIBIA — CIGAR & WINE', bg: '#141414', fg: '#c9a84a', fs: 28, name: 'v3_bibia' },
+    { off: 0, W: 6, D: 8, FL: 3, wall: 0x26262a, winCss: '#d8b452', sign: 'VÀNG BẠC', bg: '#141414', fg: '#f2c94c', fs: 40, name: 'v3_sanglan' },
+    { off: 7, W: 6, D: 8, FL: 3, wall: 0x2c2c31, sign: 'BIA RƯỢU', bg: '#141414', fg: '#c9a84a', fs: 28, name: 'v3_bibia' },
   ]);
   n += v3Row(-339.7, 1.2, 0.30, 0.95, 1.874, [
-    { off: -4, W: 5, D: 8, FL: 3, wall: 0xd9c9a8, sign: 'TRANG NGUYÊN', bg: '#1553a0', fs: 36, name: 'v3_trangnguyen' },
-    { off: 2, W: 5, D: 8, FL: 3, wall: 0xcdbb90, sign: 'D&G', bg: '#141414', fs: 44, name: 'v3_dg' },
-    { off: 8, W: 5, D: 8, FL: 3, wall: 0xe0d3b0, sign: 'KIM THANH', bg: '#8e1f24', fs: 40, name: 'v3_kimthanh' },
+    { off: -4, W: 5, D: 8, FL: 3, wall: 0xd9c9a8, sign: 'CỬA HÀNG', bg: '#1553a0', fs: 36, name: 'v3_trangnguyen' },
+    { off: 2, W: 5, D: 8, FL: 3, wall: 0xcdbb90, sign: 'THỜI TRANG', bg: '#141414', fs: 44, name: 'v3_dg' },
+    { off: 8, W: 5, D: 8, FL: 3, wall: 0xe0d3b0, sign: 'CỬA HÀNG', bg: '#8e1f24', fs: 40, name: 'v3_kimthanh' },
   ]);
   __v3stats.F = n;
 }
@@ -12724,7 +12724,7 @@ const v3Row = (bx, bz, tx, tz, ry, list) => { // list: [{off, ...v3Shop opts}]
 //     ban công dài". GỠ "tường đầu hồi khổng lồ che giao lộ + bãi trống" (h270)). ===
 {
   let n = 0;
-  const xs = v3Shop({ x: -331.6, z: -42, ry: -1.268, W: 6, D: 8, FL: 2, wall: 0xe7d9b4, sign: 'XUÂN SU SU', bg: '#b45309', fs: 40, awn: ['#c1201a', '#f2ead6'], name: 'v3_xuansusu' });
+  const xs = v3Shop({ x: -331.6, z: -42, ry: -1.268, W: 6, D: 8, FL: 2, wall: 0xe7d9b4, sign: 'QUÁN ĂN', bg: '#b45309', fs: 40, awn: ['#c1201a', '#f2ead6'], name: 'v3_xuansusu' });
   if (xs) n++;
   const tene = v3Shop({ x: -351.3, z: -35.8, ry: 1.874, W: 12, D: 9, FL: 4, wall: 0xe3cf8f, winCss: '#7a6a45', name: 'v3_tapthe_490' });   // s+ along0 → bear253 h270 (đối diện Xuân Su Su)
   if (tene) { n++; for (const fy of [3.6, 6.9, 10.2]) { const bal = new THREE.Mesh(new THREE.BoxGeometry(12 * 0.94, 0.5, 0.5), mat(0xcaba86)); bal.position.set(0, fy, 9 / 2 + 0.28); tene.add(bal); } }
@@ -12739,10 +12739,10 @@ const v3Row = (bx, bz, tx, tz, ry, list) => { // list: [{off, ...v3Shop opts}]
 {
   let n = 0;
   n += v3Row(-428.1, 79.2, 0.98, -0.18, -2.956, [
-    { off: -6, W: 5, D: 8, FL: 3, wall: 0xdcc9a0, sign: 'HAN16 — VALI', bg: '#1553a0', fs: 34, awn: ['#1553a0', '#f2ead6'], name: 'v3_han16' },
-    { off: 0, W: 5, D: 8, FL: 3, wall: 0xd2c095, sign: 'AKOS', bg: '#8e1f24', fs: 42, name: 'v3_akos' },
-    { off: 6, W: 5, D: 8, FL: 3, wall: 0xe1d4b1, sign: 'DOÃN THÚY', bg: '#0e8a45', fs: 38, name: 'v3_doanthuy' },
-    { off: 12, W: 5, D: 8, FL: 3, wall: 0xd8c79c, sign: 'PHƯƠNG LỢI', bg: '#b45309', fs: 38, name: 'v3_phuongloi' },
+    { off: -6, W: 5, D: 8, FL: 3, wall: 0xdcc9a0, sign: 'TÚI XÁCH', bg: '#1553a0', fs: 34, awn: ['#1553a0', '#f2ead6'], name: 'v3_han16' },
+    { off: 0, W: 5, D: 8, FL: 3, wall: 0xd2c095, sign: 'THỜI TRANG', bg: '#8e1f24', fs: 42, name: 'v3_akos' },
+    { off: 6, W: 5, D: 8, FL: 3, wall: 0xe1d4b1, sign: 'TẠP HÓA', bg: '#0e8a45', fs: 38, name: 'v3_doanthuy' },
+    { off: 12, W: 5, D: 8, FL: 3, wall: 0xd8c79c, sign: 'CỬA HÀNG', bg: '#b45309', fs: 38, name: 'v3_phuongloi' },
   ]);
   const bw = v3Shop({ x: -431.9, z: 59, ry: 0.185, W: 12, D: 10, FL: 4, wall: 0xe6d6a4, winCss: '#7a6a45', name: 'v3_tuonghong_128' });
   if (bw) { n++; const stair = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4 * 3.3, 1.2), mat(0xb9a878)); stair.position.set(12 / 2 - 0.5, 4 * 3.3 / 2, 10 / 2 + 0.6); bw.add(stair); }
@@ -12876,12 +12876,12 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   { const D = 9, off = -v6Off(F_HXH, D); const [x, z] = v6Pt(F_HXH, 0, off);
     const g = v6Box(x, z, v6Ry(F_HXH, off), 8, 6.8, D, v6Facade('#ece3cf', '#7a6a44', 3, 2), 'v6_hxh_nina38');
     if (g) { const door = new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, 0.14), mat(0x2f7a45)); door.position.set(0, 1.4, D / 2 + 0.06); g.add(door);
-      v6Board(g, 'Nina Store · 38 Hồ Xuân Hương', '#c62828', '#ffe9b0', 8, D, 5.4, 26); v6Fin(g, x, z, 4.6, 12); } }
+      v6Board(g, 'THỜI TRANG', '#c62828', '#ffe9b0', 8, D, 5.4, 26); v6Fin(g, x, z, 4.6, 12); } }
   // Nature's Tea & Coffee 19 — bờ NAM (+N) tại 502 (s+31), 2T tường vàng, biển xanh rêu
   { const D = 9, off = v6Off(F_HXH, D); const [x, z] = v6Pt(F_HXH, 31, off);
     const g = v6Box(x, z, v6Ry(F_HXH, off), 12, 6.6, D, v6Facade('#e7d7a8', '#6a5a34', 4, 2), 'v6_hxh_naturestea');
     if (g) { const glass = new THREE.Mesh(new THREE.BoxGeometry(9, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.5, D / 2 + 0.06); g.add(glass);
-      v6Board(g, "NATURE'S TEA & COFFEE · 19", '#3f5f42', '#ffffff', 12, D, 5.1, 26);
+      v6Board(g, "CÀ PHÊ", '#3f5f42', '#ffffff', 12, D, 5.1, 26);
       for (const sx of [-3, 3]) { const um = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.3, 10), mat(0xe8ddc4)); um.position.set(sx, 3.0, D / 2 + 2.6); g.add(um); }
       v6Fin(g, x, z, 6, 14); } }
   // nhà 26D cổng vòm cuốn 1T — bờ BẮC (-N) tại 502, vàng ố loang
@@ -12917,7 +12917,7 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   // ACS Việt Nam — văn phòng 2T trắng biển xanh, bờ TÂY (+N)
   { const D2 = 8, off2 = v6Off(F_DTH, D2); const [x2, z2] = v6Pt(F_DTH, 6, off2);
     const g2 = v6Box(x2, z2, v6Ry(F_DTH, off2), 8, 7.0, D2, v6Facade('#f2f0ea', '#5a6a72', 3, 2), 'v6_dth_acs');
-    if (g2) { v6Board(g2, 'CÔNG TY CP ACS VIỆT NAM', '#1550a0', '#ffffff', 8, D2, 4.0, 24); v6Fin(g2, x2, z2, 5, 11); } }
+    if (g2) { v6Board(g2, 'VĂN PHÒNG CÔNG TY', '#1550a0', '#ffffff', 8, D2, 4.0, 24); v6Fin(g2, x2, z2, 5, 11); } }
 }
 
 // === (3) TRẦN QUANG KHẢI — VIETINBANK sảnh vòm bán nguyệt + góc bo tròn (352=2.0,
@@ -12943,7 +12943,7 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   // (bỏ nhà góc bo tròn 476 — nằm ĐÚNG mép nút giao r×t, collider phình lòng phố cắt;
   //  476 score 2.5 + không có finding compare_full3 → ưu tiên thấp, KHÔNG dựng)
   // dãy shophouse cũ 3-4T bờ NAM (+N) — Thừa Phát Lại / Quý Hằng (352 h180)
-  { const names = [['THỪA PHÁT LẠI', '#1c56a0'], ['KHÁCH SẠN QUÝ HẰNG', '#b03a2a']];
+  { const names = [['THỪA PHÁT LẠI', '#1c56a0'], ['KHÁCH SẠN', '#b03a2a']];
     for (let i = 0; i < names.length; i++) { const D = 8, off = v6Off(F_TQK, D); const [x, z] = v6Pt(F_TQK, -4 + i * 7, off);
       const g = v6Box(x, z, v6Ry(F_TQK, off), 6, 12, D, v6Facade('#e2cf9a', '#7a6a44', 2, 4), 'v6_tqk_shop' + i);
       if (g) { v6Wins(g, 6, D, 12, 4); v6Board(g, names[i][0], names[i][1], '#ffffff', 6, D, 3.4, 26); v6Fin(g, x, z, 4, 9); } } }
@@ -12963,17 +12963,17 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   { const D = 9, off = v6Off(F_HBT, D); const [x, z] = v6Pt(F_HBT, -213, off);
     const g = v6Box(x, z, v6Ry(F_HBT, off), 5.5, 13.6, D, v6Facade('#eceae4', '#3a3d42', 2, 4), 'v6_hbt_huyen146');
     if (g) { const glass = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.0, 0.12), sharedMats.window); glass.position.set(0, 1.6, D / 2 + 0.06); g.add(glass);
-      v6Board(g, 'HUYỀN · Áo cưới', '#17181a', '#ffffff', 5.5, D, 3.4, 30); v6Fin(g, x, z, 4, 9); } }
+      v6Board(g, 'ÁO CƯỚI', '#17181a', '#ffffff', 5.5, D, 3.4, 30); v6Fin(g, x, z, 4, 9); } }
   // Kim Anh Boutique 178 (378) — 3T trắng, mái tôn đỏ, biển trắng
   { const D = 9, off = v6Off(F_HBT, D); const [x, z] = v6Pt(F_HBT, -132, off);
     const g = v6Box(x, z, v6Ry(F_HBT, off), 6, 10.2, D, v6Facade('#f2f0ea', '#5a6067', 2, 3), 'v6_hbt_kimanh178');
-    if (g) { v6Wins(g, 6, D, 10.2, 3); v6Board(g, 'Kim Anh Boutique · 178', '#22252a', '#ffffff', 6, D, 3.4, 26); v6Fin(g, x, z, 4, 9); } }
+    if (g) { v6Wins(g, 6, D, 10.2, 3); v6Board(g, 'THỜI TRANG', '#22252a', '#ffffff', 6, D, 3.4, 26); v6Fin(g, x, z, 4, 9); } }
   // MR LEAN – SELENA + MAI PHẠM 179 (379) — 4T trắng biển cam
   { const D = 9, off = v6Off(F_HBT, D); const [x, z] = v6Pt(F_HBT, -61, off);
     const g = v6Box(x, z, v6Ry(F_HBT, off), 6, 13.4, D, v6Facade('#f2f0ea', '#5a6067', 2, 4), 'v6_hbt_mrlean179');
-    if (g) { v6Board(g, 'MR LEAN · Healthy', '#e08428', '#ffffff', 6, D, 3.4, 28); v6Board(g, 'SELENA DRESS', '#22252a', '#ffe9b0', 6, D, 6.6, 26); v6Fin(g, x, z, 4, 9); }
+    if (g) { v6Board(g, 'QUÁN ĂN', '#e08428', '#ffffff', 6, D, 3.4, 28); v6Board(g, 'THỜI TRANG', '#22252a', '#ffe9b0', 6, D, 6.6, 26); v6Fin(g, x, z, 4, 9); }
     const g2 = v6Box(...(() => { const [xx, zz] = v6Pt(F_HBT, -55, off); return [xx, zz, v6Ry(F_HBT, off), 4, 7.0, D, mat(0xf4f2ec), 'v6_hbt_maipham']; })());
-    if (g2) { v6Board(g2, 'MAI PHẠM', '#c21818', '#ffffff', 4, D, 4.0, 30); v6Fin(g2, v6Pt(F_HBT, -55, off)[0], v6Pt(F_HBT, -55, off)[1], 3, 7); } }
+    if (g2) { v6Board(g2, 'THỜI TRANG', '#c21818', '#ffffff', 4, D, 4.0, 30); v6Fin(g2, v6Pt(F_HBT, -55, off)[0], v6Pt(F_HBT, -55, off)[1], 3, 7); } }
 }
 
 // === (5) HAI BÀ TRƯNG 143-190 bờ NAM (-N: H180/H90) — Phượng Uyên Spa(376) +
@@ -12982,7 +12982,7 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   // Phượng Uyên Spa 129 (376) — 3T trắng-vàng
   { const D = 8, off = -v6Off(F_HBT, D); const [x, z] = v6Pt(F_HBT, -253, off);
     const g = v6Box(x, z, v6Ry(F_HBT, off), 8, 10.2, D, v6Facade('#f2ead2', '#6a6a72', 3, 3), 'v6_hbt_phuonguyen');
-    if (g) { v6Board(g, 'PHƯỢNG UYÊN Spa · Beauty · 129', '#b0367a', '#ffffff', 8, D, 5.2, 24); v6Fin(g, x, z, 5, 10); } }
+    if (g) { v6Board(g, 'MỸ PHẨM - SPA', '#b0367a', '#ffffff', 8, D, 5.2, 24); v6Fin(g, x, z, 5, 10); } }
   // OPPO 5T mặt tiền 8m + Made in Vietnam 2T (377)
   { const D = 9, off = -v6Off(F_HBT, D); const [x, z] = v6Pt(F_HBT, -213, off);
     const g = v6Box(x, z, v6Ry(F_HBT, off), 8, 17, D, v6Facade('#e6e8ea', '#5a6067', 3, 5), 'v6_hbt_oppo');
@@ -13002,7 +13002,7 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
       for (const cx of [-4, 0, 4]) { const arc = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.18, 6, 10, Math.PI), mat(0xf4ecd0)); arc.position.set(cx, 5.2, D / 2 + 0.12); g.add(arc); }
       v6Fin(g, x, z, 7, 14); }
     const [x2, z2] = v6Pt(F_HBT, -68, off); const g2 = v6Box(x2, z2, v6Ry(F_HBT, off), 6, 7, D, mat(0xf4f2ec), 'v6_hbt_anna179');
-    if (g2) { v6Board(g2, 'ANNA BOUTIQUE · 179', '#c21860', '#ffffff', 6, D, 4.0, 24); v6Fin(g2, x2, z2, 4, 9); } }
+    if (g2) { v6Board(g2, 'THỜI TRANG', '#c21860', '#ffffff', 6, D, 4.0, 24); v6Fin(g2, x2, z2, 4, 9); } }
 }
 
 // === (6) CẦU ĐẤT 158/181 — gạch Pháp cửa vòm nhọn + cầu thang(371) + Bà Cụ bánh
@@ -13020,22 +13020,22 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   // RECORD ROOM 2T đen (371 H0, +N kề)
   { const D = 8, off = v6Off(F_CDA, D); const [x, z] = v6Pt(F_CDA, 12, off);
     const g = v6Box(x, z, v6Ry(F_CDA, off), 8, 7, D, mat(0x24262a), 'v6_cda_recordroom');
-    if (g) { const glass = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.2, 0.12), sharedMats.window); glass.position.set(0, 1.7, D / 2 + 0.06); g.add(glass); v6Board(g, 'RECORD ROOM', '#c21818', '#ffffff', 8, D, 4.6, 30); v6Fin(g, x, z, 5, 10); } }
+    if (g) { const glass = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.2, 0.12), sharedMats.window); glass.position.set(0, 1.7, D / 2 + 0.06); g.add(glass); v6Board(g, 'CÀ PHÊ', '#c21818', '#ffffff', 8, D, 4.6, 30); v6Fin(g, x, z, 5, 10); } }
   // ÁO DÀI HÀ MY 158 2T đen (371 H180, -N bờ đối diện)
   { const D = 8, off = -v6Off(F_CDA, D); const [x, z] = v6Pt(F_CDA, 0, off);
     const g = v6Box(x, z, v6Ry(F_CDA, off), 7, 7, D, mat(0x22252a), 'v6_cda_hamy158');
-    if (g) { v6Board(g, 'ÁO DÀI HÀ MY · 158', '#e8b23a', '#22252a', 7, D, 4.4, 26); v6Fin(g, x, z, 5, 9); } }
+    if (g) { v6Board(g, 'ÁO DÀI', '#e8b23a', '#22252a', 7, D, 4.4, 26); v6Fin(g, x, z, 5, 9); } }
   // Bà Cụ bánh đa cua — nhà Pháp cổ 2T xanh rêu, biển đỏ, dàn đèn lồng (369 H0, +N)
   { const D = 12, off = v6Off(F_CDA, D); const [x, z] = v6Pt(F_CDA, -81, off);
     const g = v6Box(x, z, v6Ry(F_CDA, off), 12, 7.4, D, v6Facade('#8a9a7a', '#4a5a44', 4, 2), 'v6_cda_bacu181');
     if (g) { const hip = new THREE.Mesh(new THREE.ConeGeometry(9, 2.6, 4), mat(0x7a5230)); hip.rotation.y = Math.PI / 4; hip.position.y = 8.6; g.add(hip);
       const cols = [0xd23b3b, 0xf2c400, 0x2f7ac8, 0xe8802a];
       for (let i = 0; i < 6; i++) { const lb = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), new THREE.MeshBasicMaterial({ color: cols[i % 4] })); lb.position.set(-4.5 + i * 1.8, 4.4, D / 2 + 1.2); g.add(lb); }
-      v6Board(g, 'Bà Cụ · BÁNH ĐA CUA HẢI PHÒNG', '#c21818', '#ffe9b0', 12, D, 5.2, 24); v6Fin(g, x, z, 8, 15); } }
+      v6Board(g, 'BÁNH ĐA CUA', '#c21818', '#ffe9b0', 12, D, 5.2, 24); v6Fin(g, x, z, 8, 15); } }
   // EURO FASHION + THIỆP CƯỚI (369 H180, -N)
   { const D = 8, off = -v6Off(F_CDA, D); const [x, z] = v6Pt(F_CDA, -81, off);
     const g = v6Box(x, z, v6Ry(F_CDA, off), 8, 7, D, mat(0x2a2c30), 'v6_cda_euro');
-    if (g) { v6Board(g, 'EURO FASHION SHOP', '#e8b23a', '#22252a', 8, D, 4.4, 26); v6Fin(g, x, z, 5, 10); } }
+    if (g) { v6Board(g, 'THỜI TRANG', '#e8b23a', '#22252a', 8, D, 4.4, 26); v6Fin(g, x, z, 5, 10); } }
 }
 
 // === (7) NGUYỄN ĐỨC CẢNH quảng trường vườn hoa Tam Bạc — Đô Đô + SCOTS ENGLISH
@@ -13046,7 +13046,7 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   // Đô Đô shophouse 3T đỏ (426 H90, +N)
   { const D = 8, off = v6Off(F_NDC, D); const [x, z] = v6Pt(F_NDC, -4, off);
     const g = v6Box(x, z, v6Ry(F_NDC, off), 6, 10.2, D, v6Facade('#c23a2a', '#f2ead2', 2, 3), 'v6_ndc_dodo');
-    if (g) { v6Board(g, 'ĐÔ ĐÔ', '#22252a', '#ffe08a', 6, D, 5.2, 34); v6Fin(g, x, z, 4, 9); } }
+    if (g) { v6Board(g, 'CỬA HÀNG', '#22252a', '#ffe08a', 6, D, 5.2, 34); v6Fin(g, x, z, 4, 9); } }
   // Scots English 4T xanh dương kính + tượng vàng trước cửa (426 H135, +N)
   { const D = 9, off = v6Off(F_NDC, D); const [x, z] = v6Pt(F_NDC, 5, off);
     const g = v6Box(x, z, v6Ry(F_NDC, off), 7, 13.6, D, v6Facade('#1c56a0', '#cfe0f0', 2, 4), 'v6_ndc_scots');
@@ -13065,7 +13065,7 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   // medela Mẹ&Bé / Stella / An Decor 32 — 4T đỏ-hồng biển vàng (H0/H270, đông -N)
   { const D = 9, off = -v6Off(F_CCU, D); const [x, z] = v6Pt(F_CCU, 0, off);
     const g = v6Box(x, z, v6Ry(F_CCU, off), 12, 13.4, D, v6Facade('#c23a4a', '#f2ead2', 4, 4), 'v6_ccu_medela32');
-    if (g) { v6Board(g, 'MẸ & BÉ · 32 Cát Cụt', '#e8b23a', '#22252a', 12, D, 6.6, 24); v6Board(g, 'Stella · An Decor', '#22252a', '#ffe08a', 12, D, 3.4, 26); v6FinW(g, x, z, 12, D, v6Ry(F_CCU, off), 13); } }
+    if (g) { v6Board(g, 'MẸ & BÉ', '#e8b23a', '#22252a', 12, D, 6.6, 24); v6Board(g, 'NỘI THẤT', '#22252a', '#ffe08a', 12, D, 3.4, 26); v6FinW(g, x, z, 12, D, v6Ry(F_CCU, off), 13); } }
   // cổng vòm biển xanh KHU DÂN CƯ 30 Cát Cụt (ngõ hẹp, đông -N kề medela)
   { const D = 5, off = -v6Off(F_CCU, D); const [x, z] = v6Pt(F_CCU, 8, off);
     if (v6OK(x, z)) { const g = new THREE.Group(); g.position.set(x, groundHeight(x, z), z); g.rotation.y = v6Ry(F_CCU, off);
@@ -13077,7 +13077,7 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   { const D = 8, off = v6Off(F_CCU, D); const [x, z] = v6Pt(F_CCU, 0, off);
     const g = v6Box(x, z, v6Ry(F_CCU, off), 12, 10.2, D, v6Facade('#f2f0ea', '#c2487a', 4, 3), 'v6_ccu_miiu');
     if (g) { const bat = new THREE.Mesh(new THREE.BoxGeometry(6, 0.14, 2.4), mat(0xc21818)); bat.position.set(3, 3.3, D / 2 + 1.4); g.add(bat);
-      v6Board(g, 'Shop MiiU · quần áo trẻ em', '#c2487a', '#ffffff', 12, D, 5.2, 24); v6FinW(g, x, z, 12, D, v6Ry(F_CCU, off), 13); } }
+      v6Board(g, 'MẸ & BÉ', '#c2487a', '#ffffff', 12, D, 5.2, 24); v6FinW(g, x, z, 12, D, v6Ry(F_CCU, off), 13); } }
 }
 
 // === (9) CÁT CỤT 54 — TRỤ SỞ UBND PHƯỜNG (kiểu b: nhà chính+sân+cổng+rào) +
@@ -13094,11 +13094,11 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   { const D = 8, off = -v6Off(F_CCU, D); const [x, z] = v6Pt(F_CCU, 41, off);
     const g = v6Box(x, z, v6Ry(F_CCU, off), 5, 10.2, D, v6Facade('#e6ddc9', '#6a6a5a', 2, 3), 'v6_ccu_giahuycafe');
     if (g) { const um = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.3, 10), mat(0xf4f2ec)); um.position.set(0, 2.8, D / 2 + 2.2); g.add(um);
-      v6Board(g, 'Gia Huy · COFFEE & CAKE', '#3a3d42', '#ffe9b0', 5, D, 5.2, 24); v6Fin(g, x, z, 4, 9); } }
+      v6Board(g, 'CÀ PHÊ', '#3a3d42', '#ffe9b0', 5, D, 5.2, 24); v6Fin(g, x, z, 4, 9); } }
   // Huy Hùng Fashion / Tôm biển 4T (tây +N, H270)
   { const D = 8, off = v6Off(F_CCU, D); const [x, z] = v6Pt(F_CCU, 49, off);
     const g = v6Box(x, z, v6Ry(F_CCU, off), 5, 13.4, D, v6Facade('#dfe6ea', '#5a6067', 2, 4), 'v6_ccu_huyhung');
-    if (g) { v6Board(g, 'Huy Hùng Fashion', '#1c56a0', '#ffffff', 5, D, 5.2, 26); v6Fin(g, x, z, 4, 9); } }
+    if (g) { v6Board(g, 'THỜI TRANG', '#1c56a0', '#ffffff', 5, D, 5.2, 26); v6Fin(g, x, z, 4, 9); } }
 }
 
 // === (10) CÁT CỤT 85-88 — Gia Huy hải sản (bạt xanh sọc) + cổng vòm ngõ 20 +
@@ -13108,7 +13108,7 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   { const D = 9, off = -v6Off(F_CCU, D); const [x, z] = v6Pt(F_CCU, 123, off);
     const g = v6Box(x, z, v6Ry(F_CCU, off), 12, 10.2, D, v6Facade('#e2cf9a', '#7a6a44', 4, 3), 'v6_ccu_giahuy_hs');
     if (g) { const bat = new THREE.Mesh(new THREE.BoxGeometry(11, 0.16, 3.2), mat(0x2f6db5)); bat.position.set(0, 3.4, D / 2 + 1.8); g.add(bat);
-      v6Board(g, 'GIA HUY · CUA HẤP · CHẢ NEM CUA BỂ', '#c21818', '#ffe9b0', 12, D, 5.4, 22); v6FinW(g, x, z, 12, D, v6Ry(F_CCU, off), 13); } }
+      v6Board(g, 'HẢI SẢN', '#c21818', '#ffe9b0', 12, D, 5.4, 22); v6FinW(g, x, z, 12, D, v6Ry(F_CCU, off), 13); } }
   // cổng vòm ngõ 20 Cát Cụt (đông -N kề Gia Huy)
   { const D = 5, off = -v6Off(F_CCU, D); const [x, z] = v6Pt(F_CCU, 132, off);
     if (v6OK(x, z)) { const g = new THREE.Group(); g.position.set(x, groundHeight(x, z), z); g.rotation.y = v6Ry(F_CCU, off);
@@ -13119,9 +13119,9 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   // Phương Mai 87 + Charm Boutique / Hoàng M (tây +N, H225/H270)
   { const D = 8, off = v6Off(F_CCU, D); const [x, z] = v6Pt(F_CCU, 123, off);
     const g = v6Box(x, z, v6Ry(F_CCU, off), 6, 10.2, D, v6Facade('#e6cf88', '#7a6a44', 2, 3), 'v6_ccu_phuongmai87');
-    if (g) { v6Board(g, 'Phương Mai · 87 Cát Cụt', '#c21818', '#ffffff', 6, D, 5.2, 24); v6Fin(g, x, z, 4, 9); }
+    if (g) { v6Board(g, 'CỬA HÀNG', '#c21818', '#ffffff', 6, D, 5.2, 24); v6Fin(g, x, z, 4, 9); }
     const [x2, z2] = v6Pt(F_CCU, 130, off); const g2 = v6Box(x2, z2, v6Ry(F_CCU, off), 6, 10.2, D, v6Facade('#f0d8d8', '#8a6a6a', 2, 3), 'v6_ccu_charm');
-    if (g2) { const bat = new THREE.Mesh(new THREE.BoxGeometry(5, 0.14, 2.2), mat(0x8a5230)); bat.position.set(0, 3.3, D / 2 + 1.2); g2.add(bat); v6Board(g2, 'CHARM BOUTIQUE · HOÀNG M', '#c2487a', '#ffffff', 6, D, 5.2, 22); v6Fin(g2, x2, z2, 4, 9); } }
+    if (g2) { const bat = new THREE.Mesh(new THREE.BoxGeometry(5, 0.14, 2.2), mat(0x8a5230)); bat.position.set(0, 3.3, D / 2 + 1.2); g2.add(bat); v6Board(g2, 'THỜI TRANG', '#c2487a', '#ffffff', 6, D, 5.2, 22); v6Fin(g2, x2, z2, 4, 9); } }
 }
 
 // === (11) GIAO CÁT CỤT × HAI BÀ TRƯNG (nút ~(-534,556)) — thư viện/trụ sở xanh-vàng
@@ -13137,11 +13137,11 @@ const F_CCU = { A: [-564.8, 395.9], U: [0.189, 0.982], half: 4 };      // Cát C
   // Chi Chuối Chiên vàng 3T — góc TÂY-BẮC (H270/H315)
   { const x = -549, z = 540;
     const g = v6Box(x, z, faceJ(x, z), 6, 10.2, 8, v6Facade('#e8c94a', '#7a6a34', 2, 3), 'v6_hbt_chichuoi');
-    if (g) { v6Board(g, 'CHI CHUỐI CHIÊN', '#c21818', '#ffe08a', 6, 8, 5.2, 28); v6Fin(g, x, z, 4, 9); } }
+    if (g) { v6Board(g, 'ĂN VẶT', '#c21818', '#ffe08a', 6, 8, 5.2, 28); v6Fin(g, x, z, 4, 9); } }
   // Fan Shop thời trang 3T trắng-xám — góc ĐÔNG-NAM (H90)
   { const x = -519, z = 570;
     const g = v6Box(x, z, faceJ(x, z), 6, 10.2, 8, v6Facade('#eceae4', '#5a6067', 2, 3), 'v6_ccu_fanshop');
-    if (g) { const glass = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.0, 0.12), sharedMats.window); glass.position.set(0, 1.6, 8 / 2 + 0.06); g.add(glass); v6Board(g, 'Fan Shop', '#22252a', '#ffffff', 6, 8, 4.4, 30); v6Fin(g, x, z, 4, 9); } }
+    if (g) { const glass = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.0, 0.12), sharedMats.window); glass.position.set(0, 1.6, 8 / 2 + 0.06); g.add(glass); v6Board(g, 'THỜI TRANG', '#22252a', '#ffffff', 6, 8, 4.4, 30); v6Fin(g, x, z, 4, 9); } }
 }
 
 
@@ -13347,7 +13347,7 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
   const g = v1House(-344.8, -381.2, 1.585, 12, 11, 4, v1Fac('#efece5', '#4a5560', 3, 4), 'v1_nhapp_thelu');
   if (g) {
     // billboard đỏ ngang trên tầng 1
-    const bb = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.9), v1Sign('NHÀ PHÂN PHỐI THẾ LỮ', '#b81f1f', '#ffffff', 44));
+    const bb = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.9), v1Sign('NHÀ PHÂN PHỐI', '#b81f1f', '#ffffff', 44));
     bb.position.set(0, 4.2, 11 / 2 + 0.08); g.add(bb);
     // cửa kính tầng trệt
     const gl = new THREE.Mesh(new THREE.BoxGeometry(9, 3.0, 0.1), sharedMats.window); gl.position.set(0, 1.6, 11 / 2 + 0.05); g.add(gl);
@@ -13362,7 +13362,7 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), mat(0x999)); pole.position.set(px + ux2 * s, gy + 1.1, pz + uz2 * s); g2.add(pole);
       const um = new THREE.Mesh(new THREE.ConeGeometry(1.7, 0.7, 8), mat(0x8a5fae)); um.position.set(px + ux2 * s, gy + 2.5, pz + uz2 * s); g2.add(um);
     }
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), v1Sign('KEM THANH', '#1f4fa0', '#ffffff', 40));
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), v1Sign('KEM', '#1f4fa0', '#ffffff', 40));
     sg.position.set(px + ux2 * 3, gy + 2.4, pz + uz2 * 3); sg.rotation.y = Math.PI / 2; g2.add(sg);
     g2.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g2);
   }
@@ -13378,7 +13378,7 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
     const bx = cx + ux2 * (i - 1) * 7.2, bz = cz + uz2 * (i - 1) * 7.2;
     const g = v1House(bx, bz, ry, 6.8, 11, 4, facs[i], 'v1_thelu_marble_' + i);
     if (g && i === 1) {                                 // lô giữa: băng rôn đỏ Đức Anh
-      const bn = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.1), v1Sign('TT BỒI DƯỠNG KIẾN THỨC ĐỨC ANH', '#b01e1e', '#ffe680', 30));
+      const bn = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.1), v1Sign('TT BỒI DƯỠNG KIẾN THỨC', '#b01e1e', '#ffe680', 30));
       bn.position.set(0, 4.0, 11 / 2 + 0.07); g.add(bn); g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     }
     if (g && i === 2) {                                 // lô nam: KEM TRÁI DỪA
@@ -13419,7 +13419,7 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
     if (g) {
       // mái hiên bạt sọc xanh
       const aw = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.12, 1.8), mat(0x2f5f9e)); aw.position.set(0, FL * 3.3 * 0.32, 10 / 2 + 0.8); aw.rotation.x = -0.14; g.add(aw);
-      if (i === 0) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.0), v1Sign('NHÀ MAY PHƯƠNG THÀNH', '#1f6b3a', '#eaf3e6', 30)); sg.position.set(0, FL * 3.3 * 0.46, 10 / 2 + 0.06); g.add(sg); }
+      if (i === 0) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.0), v1Sign('MAY ĐO', '#1f6b3a', '#eaf3e6', 30)); sg.position.set(0, FL * 3.3 * 0.46, 10 / 2 + 0.06); g.add(sg); }
       g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     }
   }
@@ -13433,7 +13433,7 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
   // OANH (giữa) 3T
   const g = v1House(cx, cz, ry, 7, 11, 3, v1Fac('#8a6a48', '#3a2c1c', 2, 3), 'v1_oanh_coffee');
   if (g) {
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 1.5), v1Sign('OANH COFFEE', '#5a3a1c', '#e8c98a', 46)); sg.position.set(0, 5.4, 11 / 2 + 0.07); g.add(sg);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 1.5), v1Sign('CÀ PHÊ', '#5a3a1c', '#e8c98a', 46)); sg.position.set(0, 5.4, 11 / 2 + 0.07); g.add(sg);
     const aw = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.12, 2.0), mat(0xdedad0)); aw.position.set(0, 3.4, 11 / 2 + 0.9); aw.rotation.x = -0.12; g.add(aw);
     // cây sân thượng
     for (const s of [-2, 0, 2]) { const lf = new THREE.Mesh(new THREE.SphereGeometry(0.7, 6, 5), sharedMats.leafDark); lf.position.set(ux2 * s * 0.0 + s * 0.9, 3 * 3.3 + 0.5, 11 / 2 - 0.5); g.add(lf); }
@@ -13443,10 +13443,10 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
   const gf = v1House(cx + ux2 * 8, cz + uz2 * 8, ry, 6, 10, 2, v1Fac('#c8b89a', '#4a3c28', 2, 2), 'v1_taichinh');
   if (gf) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.6), v1Sign('DỊCH VỤ TÀI CHÍNH', '#ffffff', '#c0201a', 34)); sg.position.set(0, 3.2, 10 / 2 + 0.06); gf.add(sg); gf.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
   const gc = v1House(cx - ux2 * 8, cz - uz2 * 8, ry, 6, 10, 3, v1Fac('#e2ddd2', '#556069', 2, 3), 'v1_cafe58');
-  if (gc) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.8), v1Sign('Café 58', '#2b2b2b', '#ffffff', 40)); sg.position.set(0, 3 * 3.3 * 0.9, 10 / 2 + 0.06); gc.add(sg); gc.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
+  if (gc) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.8), v1Sign('CÀ PHÊ', '#2b2b2b', '#ffffff', 40)); sg.position.set(0, 3 * 3.3 * 0.9, 10 / 2 + 0.06); gc.add(sg); gc.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
 }
 
-// === (V1-8) KAI TEA — nhà Pháp GÓC 2T vàng kem, cửa vòm, mái ngói, biển "KAI TEA"/"TRÀ"
+// === (V1-8) KAI TEA — nhà Pháp GÓC 2T vàng kem, cửa vòm, mái ngói, biển "TRÀ SỮA"/"TRÀ"
 //     góc Điện Biên Phủ × Tam Bạc (pano_196 h90; ảnh 196_h090 khớp — nhà góc vàng cũ).
 //     Đặt góc đông-bắc nút Điện Biên Phủ×Tam Bạc, né 's' đầu cầu (probe spot.mjs):
 //     (-247,-447) d15 s, mặt về TÂY-NAM ra pano_196 (-267.9,-462.9). ===
@@ -13455,7 +13455,7 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
   if (g) {
     // dải vòm cuốn tầng trệt (5 vòm)
     for (let i = 0; i < 5; i++) { const ar = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.3, 10, 1, false, 0, Math.PI), mat(0xc9b273)); ar.rotation.z = -Math.PI / 2; ar.position.set(-5 + i * 2.5, 2.6, 10 / 2 + 0.05); g.add(ar); }
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 1.0), v1Sign('KAI TEA', '#2f6db5', '#ffffff', 46)); sg.position.set(-3, 4.0, 10 / 2 + 0.08); g.add(sg);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 1.0), v1Sign('TRÀ SỮA', '#2f6db5', '#ffffff', 46)); sg.position.set(-3, 4.0, 10 / 2 + 0.08); g.add(sg);
     const sg2 = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.0), v1Sign('TRÀ', '#ffffff', '#2f6db5', 56)); sg2.position.set(3.5, 4.0, 10 / 2 + 0.08); g.add(sg2);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   }
@@ -13498,7 +13498,7 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
   const gn = v1House(-352.3, -291.9, -1.91, 11, 11, 3, v1Fac('#dcd7cd', '#40474e', 3, 3), 'v1_neu_showroom');
   if (gn) {
     const gl = new THREE.Mesh(new THREE.BoxGeometry(9, 3.2, 0.1), sharedMats.window); gl.position.set(0, 1.7, 11 / 2 + 0.05); gn.add(gl);
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.9), v1Sign('NEU', '#8a1c1c', '#ffffff', 60)); sg.position.set(0, 4.0, 11 / 2 + 0.06); gn.add(sg);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.9), v1Sign('SHOWROOM', '#8a1c1c', '#ffffff', 60)); sg.position.set(0, 4.0, 11 / 2 + 0.06); gn.add(sg);
     gn.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   }
 }
@@ -13509,11 +13509,11 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
 {
   // May Ngọc Hà 2T (áo dài, biển đỏ trên nền vàng)
   const g1 = v1House(-400.1, -420.1, 1.89, 7, 10, 2, v1Fac('#d8cbb0', '#5a4c34', 2, 2), 'v1_mayngocha');
-  if (g1) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.2), v1Sign('MAY NGỌC HÀ', '#e8dfa8', '#b81f1f', 34)); sg.position.set(0, 3.2, 10 / 2 + 0.06); g1.add(sg); g1.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
+  if (g1) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.2), v1Sign('MAY ĐO', '#e8dfa8', '#b81f1f', 34)); sg.position.set(0, 3.2, 10 / 2 + 0.06); g1.add(sg); g1.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
   // A Closet trắng 3T (dịch nam 10m, có khe ngõ nhánh giữa)
   const ux2 = 0.313, uz2 = 0.950;
   const g2 = v1House(-400.1 + ux2 * 10, -420.1 + uz2 * 10, 1.89, 6.5, 10, 3, v1Fac('#eceae4', '#4a5058', 2, 3), 'v1_acloset');
-  if (g2) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.9), v1Sign('A CLOSET', '#2b2b2b', '#ffffff', 44)); sg.position.set(0, 4.2, 10 / 2 + 0.06); g2.add(sg); g2.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
+  if (g2) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.9), v1Sign('THỜI TRANG', '#2b2b2b', '#ffffff', 44)); sg.position.set(0, 4.2, 10 / 2 + 0.06); g2.add(sg); g2.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
   // SÚP ỚT + nhà ống cũ 2T bạt xanh (phố Hạ Lý bắc)
   const g3 = v1House(-407.9, -235.4, 0.758, 7, 10, 2, v1Fac('#c7b998', '#544733', 2, 2), 'v1_supot', 0x7a3a28);
   if (g3) {
@@ -13649,15 +13649,15 @@ const w2Umb = (x, z, hex) => {
 {
   const px = -143.5, pz = 601.5, ux = 0.147, uz = 0.989, nx = -0.989, nz = 0.147, ry = 1.719;
   w2Row(px, pz, ux, uz, nx, nz, 4, ry, [
-    { a: -46, W: 7, FL: 2, D: 9, wallHex: 0xd8d4cc, name: 'Outfit by THÚY ANH', bg: '#4a463e', fg: '#e8c35a', px: 30, id: 'thuyanh' },
-    { a: -39, W: 5, FL: 2, D: 8, wallHex: 0x1a72c4, name: 'VIỄN THÔNG — KHẢI HẬU', bg: '#1560b0', fg: '#ffffff', px: 32, id: 'khaihau' },
-    { a: -32, W: 6, FL: 3, D: 9, wallHex: 0x201d1a, name: 'QUANG HẠNH — TRANG SỨC', bg: '#201d1a', fg: '#e8c35a', px: 28, id: 'quanghanh' },
-    { a: -25, W: 5, FL: 2, D: 8, wallHex: 0xf4b8cf, name: 'LuLu', bg: '#e57ba3', fg: '#ffffff', px: 48, id: 'lulu' },
-    { a: -2, W: 7, FL: 3, D: 9, wallHex: 0xf2efe9, name: 'THỜI TRANG 82', bg: '#f2efe9', fg: '#151515', px: 46, id: 'hidoo82', awn: 0x2f6f3a },
-    { a: 5, W: 5, FL: 2, D: 8, wallHex: 0x1550a0, name: 'Cường Hưng ELECTRIC', bg: '#1550a0', fg: '#ffd21a', px: 28, id: 'cuonghung' },
+    { a: -46, W: 7, FL: 2, D: 9, wallHex: 0xd8d4cc, name: 'THỜI TRANG', bg: '#4a463e', fg: '#e8c35a', px: 30, id: 'thuyanh' },
+    { a: -39, W: 5, FL: 2, D: 8, wallHex: 0x1a72c4, name: 'VIỄN THÔNG', bg: '#1560b0', fg: '#ffffff', px: 32, id: 'khaihau' },
+    { a: -32, W: 6, FL: 3, D: 9, wallHex: 0x201d1a, name: 'TRANG SỨC', bg: '#201d1a', fg: '#e8c35a', px: 28, id: 'quanghanh' },
+    { a: -25, W: 5, FL: 2, D: 8, wallHex: 0xf4b8cf, name: 'THỜI TRANG', bg: '#e57ba3', fg: '#ffffff', px: 48, id: 'lulu' },
+    { a: -2, W: 7, FL: 3, D: 9, wallHex: 0xf2efe9, name: 'THỜI TRANG', bg: '#f2efe9', fg: '#151515', px: 46, id: 'hidoo82', awn: 0x2f6f3a },
+    { a: 5, W: 5, FL: 2, D: 8, wallHex: 0x1550a0, name: 'ĐIỆN MÁY', bg: '#1550a0', fg: '#ffd21a', px: 28, id: 'cuonghung' },
     { a: 11, W: 6, FL: 3, D: 9, wallHex: 0x1f8a4c, name: 'KARAOKE', bg: '#1f8a4c', fg: '#ffffff', px: 40, id: 'vinaktv' },
     { a: 34, W: 5, FL: 2, D: 8, wallHex: 0x2a2320, name: 'THỜI TRANG', bg: '#2a2320', fg: '#e8c35a', px: 38, id: 'ivy' },
-    { a: 40, W: 6, FL: 3, D: 9, wallHex: 0x1550a0, name: 'KHÓA CỬA – RÈM GỖ 88', bg: '#1560b0', fg: '#ffe08a', px: 26, id: 'melinh88', awn: 0xcbb45a },
+    { a: 40, W: 6, FL: 3, D: 9, wallHex: 0x1550a0, name: 'CHÌA KHÓA', bg: '#1560b0', fg: '#ffe08a', px: 26, id: 'melinh88', awn: 0xcbb45a },
     { a: 47, W: 7, FL: 4, D: 9, wallHex: 0xeceae2, name: 'TẠP HÓA – MINIMART', bg: '#c8102e', fg: '#ffffff', px: 32, id: 'minimart_ml' },
   ]);
   // cây + cột điện dày đặc theo phố Mê Linh (fix tree/lamp sev)
@@ -13685,13 +13685,13 @@ const w2Umb = (x, z, hex) => {
   // TÂY = 4TEEN + Cúc Thảo
   w2Row(bx, bz, ux, uz, nW[0], nW[1], 4, ryW, [
     { a: 0, W: 6, FL: 2, D: 9, wallHex: 0xcfd8dc, name: 'THỜI TRANG', bg: '#22252a', fg: '#ffffff', px: 44, id: '4teen' },
-    { a: 8, W: 5, FL: 2, D: 8, wallHex: 0xe6dcc4, name: 'CÚC THẢO — MAY ĐO', bg: '#8a1c14', fg: '#ffe08a', px: 28, id: 'cucthao' },
+    { a: 8, W: 5, FL: 2, D: 8, wallHex: 0xe6dcc4, name: 'MAY ĐO', bg: '#8a1c14', fg: '#ffe08a', px: 28, id: 'cucthao' },
   ]);
   // -- pano_144/145 ĐÔNG: anhtran design + NANA + quán nước + GM Townhouse
   const dx = -140.7, dz = 621.0;
   w2Row(dx, dz, ux, uz, nE[0], nE[1], 4, ryE, [
-    { a: -18, W: 6, FL: 3, D: 9, wallHex: 0x8f959b, name: 'anhtran design', bg: '#2a2f36', fg: '#ffffff', px: 34, id: 'anhtran' },
-    { a: -11, W: 5, FL: 2, D: 8, wallHex: 0x22252a, name: 'NANA SHOP', bg: '#22252a', fg: '#ff7aa0', px: 40, id: 'nana' },
+    { a: -18, W: 6, FL: 3, D: 9, wallHex: 0x8f959b, name: 'NỘI THẤT', bg: '#2a2f36', fg: '#ffffff', px: 34, id: 'anhtran' },
+    { a: -11, W: 5, FL: 2, D: 8, wallHex: 0x22252a, name: 'THỜI TRANG', bg: '#22252a', fg: '#ff7aa0', px: 40, id: 'nana' },
   ]);
   // quán nước mái bạt sọc xanh + 2 ghế đỏ (KHÔNG collider)
   { const qx = dx + ux * -4 + nE[0] * 7.5, qz = dz + uz * -4 + nE[1] * 7.5;
@@ -13701,7 +13701,7 @@ const w2Umb = (x, z, hex) => {
   { const gx = -137 + ux * 44 + nE[0] * 9, gz = 641 + uz * 44 + nE[1] * 9;
     if (w2OK(gx, gz)) { const y = groundHeight(gx, gz); const g = new THREE.Group(); g.position.set(gx, y, gz); g.rotation.y = ryE;
       const hoard = new THREE.Mesh(new THREE.BoxGeometry(10, 2.4, 0.3), mat(0xf0f0ee)); hoard.position.set(0, 1.2, 4.6); g.add(hoard);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), w2Sign('GM TOWNHOUSE', '#f0f0ee', '#1c56a0', 34)); sign.position.set(0, 1.4, 4.77); g.add(sign);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), w2Sign('VĂN PHÒNG CÔNG TY', '#f0f0ee', '#1c56a0', 34)); sign.position.set(0, 1.4, 4.77); g.add(sign);
       const net = new THREE.Mesh(new THREE.BoxGeometry(10, 12, 0.2), mat(0x3f8f4a)); net.position.set(0, 6, 0); net.castShadow = true; g.add(net);
       g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); g.name = 'w2_gm_townhouse'; scene.add(g);
       addCollider(gx, gz, 6); FEATURED_CLEAR.push([gx, gz, 12]); } }
@@ -13742,12 +13742,12 @@ const w2Umb = (x, z, hex) => {
   { const cx = px + ux * 0 + nx * 4.6, cz = pz + uz * 0 + nz * 4.6; w2Banner(cx, cz, ry, 'TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA', 6); }
   // Arigatou (kem) + MAN BASIC + LEIKA — góc đông Ngõ 125
   w2Row(px, pz, ux, uz, nx, nz, 4.5, ry, [
-    { a: 10, W: 9, FL: 4, D: 10, wallHex: 0xe9e2d0, name: 'Arigatou ありがとう', bg: '#e9e2d0', fg: '#8a1c14', px: 34, id: 'arigatou' },
-    { a: 20, W: 6, FL: 3, D: 9, wallHex: 0x22252a, name: 'MAN BASIC', bg: '#22252a', fg: '#ffffff', px: 42, id: 'manbasic' },
-    { a: 27, W: 5, FL: 2, D: 8, wallHex: 0xece7db, name: 'LEIKA', bg: '#8a6a2a', fg: '#ffffff', px: 44, id: 'leika' },
+    { a: 10, W: 9, FL: 4, D: 10, wallHex: 0xe9e2d0, name: 'KEM', bg: '#e9e2d0', fg: '#8a1c14', px: 34, id: 'arigatou' },
+    { a: 20, W: 6, FL: 3, D: 9, wallHex: 0x22252a, name: 'THỜI TRANG', bg: '#22252a', fg: '#ffffff', px: 42, id: 'manbasic' },
+    { a: 27, W: 5, FL: 2, D: 8, wallHex: 0xece7db, name: 'THỜI TRANG', bg: '#8a6a2a', fg: '#ffffff', px: 44, id: 'leika' },
     // CE'LIA + Quang Thành (bờ bắc gần pano_365)
-    { a: -41, W: 6, FL: 2, D: 9, wallHex: 0xefe6cf, name: "CE'LIA", bg: '#c0788a', fg: '#ffffff', px: 44, id: 'celia' },
-    { a: -34, W: 7, FL: 4, D: 9, wallHex: 0xe8edf2, name: 'QUANG THÀNH', bg: '#1550a0', fg: '#ffffff', px: 36, id: 'quangthanh_th' },
+    { a: -41, W: 6, FL: 2, D: 9, wallHex: 0xefe6cf, name: "THỜI TRANG", bg: '#c0788a', fg: '#ffffff', px: 44, id: 'celia' },
+    { a: -34, W: 7, FL: 4, D: 9, wallHex: 0xe8edf2, name: 'ĐIỆN MÁY', bg: '#1550a0', fg: '#ffffff', px: 36, id: 'quangthanh_th' },
   ]);
 }
 
@@ -13758,15 +13758,15 @@ const w2Umb = (x, z, hex) => {
 {
   const px = -74.1, pz = 692.8, ux = 0.980, uz = -0.198, nx = 0.198, nz = 0.980, ry = -2.938;
   w2Row(px, pz, ux, uz, nx, nz, 4.5, ry, [
-    { a: -14, W: 6, FL: 2, D: 9, wallHex: 0xece7db, name: 'JANIS – NGON', bg: '#8a1c14', fg: '#ffe08a', px: 34, id: 'janis' },
-    { a: 0, W: 8, FL: 3, D: 9, wallHex: 0xcc2222, name: 'Yến Lùn — TRÀ SỮA', bg: '#cc2222', fg: '#ffe08a', px: 32, id: 'yenlun', awn: 0xb01818 },
-    { a: 9, W: 6, FL: 2, D: 8, wallHex: 0x1f7a44, name: 'NGỌC CHUYỀN', bg: '#1f7a44', fg: '#ffffff', px: 36, id: 'ngocchuyen' },
-    { a: 35, W: 7, FL: 4, D: 9, wallHex: 0xe6ded0, name: 'HOÀNG PHÚ', bg: '#123c78', fg: '#ffffff', px: 40, id: 'hoangphu' },
-    { a: 42, W: 6, FL: 3, D: 9, wallHex: 0xeef1f4, name: 'ANH QUÂN', bg: '#c01822', fg: '#ffffff', px: 40, id: 'anhquan' },
-    { a: 48, W: 5, FL: 2, D: 8, wallHex: 0xdfe6ec, name: 'PEC', bg: '#1560b0', fg: '#ffffff', px: 46, id: 'pec' },
-    { a: 150, W: 6, FL: 2, D: 9, wallHex: 0xdff0f4, name: 'Water Plus', bg: '#1a9ac4', fg: '#ffffff', px: 40, id: 'waterplus' },
-    { a: 157, W: 6, FL: 3, D: 9, wallHex: 0xeaf2f6, name: 'BIO CLINIC', bg: '#0f7a54', fg: '#ffffff', px: 38, id: 'bioclinic' },
-    { a: 164, W: 6, FL: 2, D: 8, wallHex: 0x2a2320, name: 'Cang BBQ', bg: '#2a2320', fg: '#e8a53a', px: 40, id: 'cangbbq', awn: 0x8a1c14 },
+    { a: -14, W: 6, FL: 2, D: 9, wallHex: 0xece7db, name: 'QUÁN ĂN', bg: '#8a1c14', fg: '#ffe08a', px: 34, id: 'janis' },
+    { a: 0, W: 8, FL: 3, D: 9, wallHex: 0xcc2222, name: 'TRÀ SỮA', bg: '#cc2222', fg: '#ffe08a', px: 32, id: 'yenlun', awn: 0xb01818 },
+    { a: 9, W: 6, FL: 2, D: 8, wallHex: 0x1f7a44, name: 'VÀNG BẠC', bg: '#1f7a44', fg: '#ffffff', px: 36, id: 'ngocchuyen' },
+    { a: 35, W: 7, FL: 4, D: 9, wallHex: 0xe6ded0, name: 'CỬA HÀNG', bg: '#123c78', fg: '#ffffff', px: 40, id: 'hoangphu' },
+    { a: 42, W: 6, FL: 3, D: 9, wallHex: 0xeef1f4, name: 'ĐIỆN THOẠI', bg: '#c01822', fg: '#ffffff', px: 40, id: 'anhquan' },
+    { a: 48, W: 5, FL: 2, D: 8, wallHex: 0xdfe6ec, name: 'VĂN PHÒNG CÔNG TY', bg: '#1560b0', fg: '#ffffff', px: 46, id: 'pec' },
+    { a: 150, W: 6, FL: 2, D: 9, wallHex: 0xdff0f4, name: 'MÁY LỌC NƯỚC', bg: '#1a9ac4', fg: '#ffffff', px: 40, id: 'waterplus' },
+    { a: 157, W: 6, FL: 3, D: 9, wallHex: 0xeaf2f6, name: 'PHÒNG KHÁM', bg: '#0f7a54', fg: '#ffffff', px: 38, id: 'bioclinic' },
+    { a: 164, W: 6, FL: 2, D: 8, wallHex: 0x2a2320, name: 'QUÁN NƯỚNG', bg: '#2a2320', fg: '#e8a53a', px: 40, id: 'cangbbq', awn: 0x8a1c14 },
   ]);
 }
 
@@ -13778,13 +13778,13 @@ const w2Umb = (x, z, hex) => {
 {
   const px = 356.2, pz = 920.7, ux = 0.188, uz = 0.982, nx = -0.982, nz = 0.188, ry = 1.759;
   w2Row(px, pz, ux, uz, nx, nz, 4.5, ry, [
-    { a: -80, W: 8, FL: 3, D: 9, wallHex: 0xf2efe9, name: 'NHA KHOA KHANG VŨ — 94', bg: '#ffffff', fg: '#1f8a4c', px: 26, id: 'khangvu' },
-    { a: -88, W: 7, FL: 3, D: 9, wallHex: 0xe9dcc0, name: 'BeU ACADEMY — 92', bg: '#c9a24a', fg: '#3a2f1a', px: 30, id: 'beu' },
+    { a: -80, W: 8, FL: 3, D: 9, wallHex: 0xf2efe9, name: 'NHA KHOA', bg: '#ffffff', fg: '#1f8a4c', px: 26, id: 'khangvu' },
+    { a: -88, W: 7, FL: 3, D: 9, wallHex: 0xe9dcc0, name: 'MỸ PHẨM - SPA', bg: '#c9a24a', fg: '#3a2f1a', px: 30, id: 'beu' },
     { a: 0, W: 8, FL: 3, D: 9, wallHex: 0xf0ece4, name: '130', bg: '#22252a', fg: '#e8c35a', px: 50, id: 'hk130', glass: false },
-    { a: 9, W: 5, FL: 2, D: 8, wallHex: 0xeceae2, name: 'COOL MEN S', bg: '#22252a', fg: '#ffffff', px: 36, id: 'coolmen', awn: 0x8a8f92 },
-    { a: 15, W: 5, FL: 2, D: 8, wallHex: 0x2a2320, name: 'VÀNG HOÀNG', bg: '#2a2320', fg: '#e8c35a', px: 38, id: 'vanghoang' },
-    { a: 78, W: 7, FL: 4, D: 9, wallHex: 0x201d1a, name: 'HƯƠNG HUYỀN — THỜI TRANG', bg: '#201d1a', fg: '#ffffff', px: 24, id: 'huonghuyen' },
-    { a: 86, W: 7, FL: 1, D: 8, wallHex: 0xd8d2c4, name: 'BÁNH ĐA CUA — 154 HÀNG KÊNH', bg: '#1560b0', fg: '#ffffff', px: 26, id: 'banhdacua154', awn: 0x2f7db0 },
+    { a: 9, W: 5, FL: 2, D: 8, wallHex: 0xeceae2, name: 'THỜI TRANG', bg: '#22252a', fg: '#ffffff', px: 36, id: 'coolmen', awn: 0x8a8f92 },
+    { a: 15, W: 5, FL: 2, D: 8, wallHex: 0x2a2320, name: 'VÀNG BẠC', bg: '#2a2320', fg: '#e8c35a', px: 38, id: 'vanghoang' },
+    { a: 78, W: 7, FL: 4, D: 9, wallHex: 0x201d1a, name: 'THỜI TRANG', bg: '#201d1a', fg: '#ffffff', px: 24, id: 'huonghuyen' },
+    { a: 86, W: 7, FL: 1, D: 8, wallHex: 0xd8d2c4, name: 'BÁNH ĐA CUA', bg: '#1560b0', fg: '#ffffff', px: 26, id: 'banhdacua154', awn: 0x2f7db0 },
   ]);
   // Ngõ 12B Hàng Kênh — banner đỏ tại số 130
   { const cx = px + ux * 5 + nx * 4.9, cz = pz + uz * 5 + nz * 4.9; w2Banner(cx, cz, ry, 'NGÕ 12B ĐƯỜNG HÀNG KÊNH', 5); }
@@ -13806,8 +13806,8 @@ const w2Umb = (x, z, hex) => {
   // An Vip Coffee + Phương Vy (bờ ĐÔNG gần pano_190)
   const bx = 374.6, bz = 998.6;
   w2Row(bx, bz, ux, uz, nE[0], nE[1], 4.5, ryE, [
-    { a: -4, W: 6, FL: 2, D: 9, wallHex: 0x6b4f33, name: 'An Vip Coffee', bg: '#3a2a1a', fg: '#e8c35a', px: 36, id: 'anvip', awn: 0x8a6a3a },
-    { a: 4, W: 5, FL: 3, D: 8, wallHex: 0xefe6cf, name: 'Phương Vy', bg: '#c0788a', fg: '#ffffff', px: 40, id: 'phuongvy' },
+    { a: -4, W: 6, FL: 2, D: 9, wallHex: 0x6b4f33, name: 'CÀ PHÊ', bg: '#3a2a1a', fg: '#e8c35a', px: 36, id: 'anvip', awn: 0x8a6a3a },
+    { a: 4, W: 5, FL: 3, D: 8, wallHex: 0xefe6cf, name: 'THỜI TRANG', bg: '#c0788a', fg: '#ffffff', px: 40, id: 'phuongvy' },
   ]);
 }
 
@@ -13826,9 +13826,9 @@ const w2Umb = (x, z, hex) => {
   }
   // bờ NAM: Xuân Gia Vị / Long Tròn / Thanh Phát
   w2Row(px, pz, ux, uz, nS[0], nS[1], 4, ryS, [
-    { a: -9, W: 6, FL: 2, D: 9, wallHex: 0xe6dcc4, name: 'XUÂN GIA VỊ', bg: '#1560b0', fg: '#ffffff', px: 34, id: 'xuangiavi', awn: 0x2f7db0 },
-    { a: -1, W: 8, FL: 4, D: 10, wallHex: 0xf2efe9, name: 'LONG TRÒN — GIÒ CHẢ NEM CHUA', bg: '#f2efe9', fg: '#c01822', px: 24, id: 'longtron', awn: 0x9aa0a6 },
-    { a: 7, W: 6, FL: 2, D: 9, wallHex: 0xece7db, name: 'THANH PHÁT — TRÁI CÂY', bg: '#1f7a44', fg: '#ffffff', px: 30, id: 'thanhphat', awn: 0x2f7db0 },
+    { a: -9, W: 6, FL: 2, D: 9, wallHex: 0xe6dcc4, name: 'TẠP HÓA', bg: '#1560b0', fg: '#ffffff', px: 34, id: 'xuangiavi', awn: 0x2f7db0 },
+    { a: -1, W: 8, FL: 4, D: 10, wallHex: 0xf2efe9, name: 'GIÒ CHẢ NEM CHUA', bg: '#f2efe9', fg: '#c01822', px: 24, id: 'longtron', awn: 0x9aa0a6 },
+    { a: 7, W: 6, FL: 2, D: 9, wallHex: 0xece7db, name: 'TRÁI CÂY', bg: '#1f7a44', fg: '#ffffff', px: 30, id: 'thanhphat', awn: 0x2f7db0 },
   ]);
 }
 
@@ -13848,7 +13848,7 @@ const w2Umb = (x, z, hex) => {
       // góc bo tròn kính + ban công vòng
       const drum = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, H, 16), mat(0xe0b968)); drum.position.set(W / 2 - 1.5, H / 2, D / 2 - 1.5); g.add(drum);
       for (const fy of [4.0, 7.4]) { const ring = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 4.1, 0.5, 16), mat(0xf3ecd8)); ring.position.set(W / 2 - 1.5, fy, D / 2 - 1.5); g.add(ring); }
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.2), w2Sign('Mr. John', '#2a2320', '#e8c35a', 40)); s.position.set(-2, 3.2, D / 2 + 0.1); g.add(s);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.2), w2Sign('CÀ PHÊ', '#2a2320', '#e8c35a', 40)); s.position.set(-2, 3.2, D / 2 + 0.1); g.add(s);
       g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); g.name = 'w2_goc_phap_177'; scene.add(g);
       addCollider(x, z, 7); FEATURED_CLEAR.push([x, z, 12]); } }
   // BIDV — tòa trắng 5T (quadrant TÂY nút, biển xanh)
@@ -13916,8 +13916,8 @@ const w2Umb = (x, z, hex) => {
   w2Row(px, pz, ux, uz, nx, nz, 4.5, ry, [
     { a: -10, W: 12, FL: 2, D: 10, wallHex: 0xf2efe9, name: "GIÀY DÉP", bg: '#1550a0', fg: '#d21f26', px: 48, id: 'bitis' },
     { a: 3, W: 9, FL: 3, D: 10, wallHex: 0x1a1d20, name: 'ĐIỆN THOẠI', bg: '#1a1d20', fg: '#ffffff', px: 40, id: 'hdmobile' },
-    { a: 11, W: 5, FL: 2, D: 8, wallHex: 0xece7db, name: 'ĐỨC ANH MART', bg: '#c01822', fg: '#ffffff', px: 32, id: 'ducanh' },
-    { a: 17, W: 5, FL: 2, D: 8, wallHex: 0xe6c84a, name: 'MOBILE PHÚC HƯNG', bg: '#c01822', fg: '#ffffff', px: 28, id: 'phuchung' },
+    { a: 11, W: 5, FL: 2, D: 8, wallHex: 0xece7db, name: 'SIÊU THỊ', bg: '#c01822', fg: '#ffffff', px: 32, id: 'ducanh' },
+    { a: 17, W: 5, FL: 2, D: 8, wallHex: 0xe6c84a, name: 'ĐIỆN THOẠI', bg: '#c01822', fg: '#ffffff', px: 28, id: 'phuchung' },
   ]);
   // billboard cam Biti'sHunter trên nóc Biti's + billboard IPHONE 16 PRO trên HD Mobile
   { const bx = px + ux * -10 + nx * (4.5 + 2 + 5), bz = pz + uz * -10 + nz * (4.5 + 2 + 5);
@@ -13934,9 +13934,9 @@ const w2Umb = (x, z, hex) => {
   const px = -365, pz = 988.9, ux = -0.79, uz = -0.61, nx = 0.61, nz = -0.79;
   const ry = Math.atan2(-nx, -nz);                    // mặt +Z quay về tim đường
   w2Row(px, pz, ux, uz, nx, nz, 4, ry, [
-    { a: -14, W: 7, FL: 4, D: 9, wallHex: 0xeef1f4, name: 'By CP', bg: '#22252a', fg: '#ffffff', px: 44, id: 'bycp' },
+    { a: -14, W: 7, FL: 4, D: 9, wallHex: 0xeef1f4, name: 'THỜI TRANG', bg: '#22252a', fg: '#ffffff', px: 44, id: 'bycp' },
     { a: -6, W: 6, FL: 3, D: 9, wallHex: 0xe6dcc4, name: '76', bg: '#8a1c14', fg: '#ffe08a', px: 48, id: 'hk76' },
-    { a: 2, W: 7, FL: 4, D: 9, wallHex: 0xf4e2ea, name: 'Tranie Nail', bg: '#e57ba3', fg: '#ffffff', px: 38, id: 'tranie' },
+    { a: 2, W: 7, FL: 4, D: 9, wallHex: 0xf4e2ea, name: 'NAIL', bg: '#e57ba3', fg: '#ffffff', px: 38, id: 'tranie' },
   ]);
   // phòng khám Minh Hùng — GÓC phố (cột ốp đá, biển xanh)
   { const cx = px + ux * 12 + nx * 8, cz = pz + uz * 12 + nz * 8;
@@ -13944,7 +13944,7 @@ const w2Umb = (x, z, hex) => {
       const W = 8, D = 10, H = 3 * 3.4;
       const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), mat(0xeaf0ea)); body.position.y = H / 2; g.add(body);
       for (const sx of [-W / 2 + 0.5, W / 2 - 0.5]) { const col = new THREE.Mesh(new THREE.BoxGeometry(0.7, H, 0.7), mat(0x8a8f8a)); col.position.set(sx, H / 2, D / 2 - 0.2); g.add(col); }
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.4), w2Sign('PHÒNG KHÁM MINH HÙNG', '#0f7a54', '#ffffff', 30)); s.position.set(0, H - 1.2, D / 2 + 0.1); g.add(s);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.4), w2Sign('PHÒNG KHÁM', '#0f7a54', '#ffffff', 30)); s.position.set(0, H - 1.2, D / 2 + 0.1); g.add(s);
       g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); g.name = 'w2_minhhung'; scene.add(g);
       addCollider(cx, cz, 6); FEATURED_CLEAR.push([cx, cz, 11]); } }
   // cổng Ngõ 85 + 2 ô dù quầy cá chợ
@@ -14068,8 +14068,8 @@ const w3Pole = (x, z) => {
   const ROW = [
     [17, 12, 11, 3, '#e9e6df', '#c53a2a', 'CỬA HÀNG TIỆN LỢI', '#c1201a', '#ffffff', { nm: 'circlek', glass: 1, px: 54 }],
     [3, 15, 10, 2, '#dfe7dc', '#5f6d74', 'TRUNG TÂM DỊCH VỤ MÔI TRƯỜNG', '#1f7a3a', '#ffffff', { nm: 'moitruong', glass: 1, px: 24 }],
-    [-13, 8, 9, 2, '#e6d9c0', '#5f6d74', 'Thúy — MÌ TRỘN • TRÀ SỮA', '#1553a0', '#ffffff', { nm: 'thuy', awn: w3Stripe('#1553a0', '#f0ece0'), px: 30 }],
-    [-24, 9, 9, 2, '#efe6cf', '#6b5a33', 'CỬA HÀNG SÁCH & THIẾT BỊ TRƯỜNG HỌC — 33', '#1553a0', '#ffffff', { nm: 'sach', px: 20 }],
+    [-13, 8, 9, 2, '#e6d9c0', '#5f6d74', 'TRÀ SỮA', '#1553a0', '#ffffff', { nm: 'thuy', awn: w3Stripe('#1553a0', '#f0ece0'), px: 30 }],
+    [-24, 9, 9, 2, '#efe6cf', '#6b5a33', 'NHÀ SÁCH', '#1553a0', '#ffffff', { nm: 'sach', px: 20 }],
   ];
   for (const [al, W, D, FL, fb, fw, txt, sbg, sfg, opt] of ROW) w3Shop(qx, qz, ux, uz, nx, nz, half, al, W, D, FL, w3Fac(fb, fw, 3, FL), txt, sbg, sfg, opt);
   // nền SCOTS ENGLISH 5T (lùi sâu D lớn, sau dãy shophouse — chỉ hiện phần trên)
@@ -14124,8 +14124,8 @@ const w3Pole = (x, z) => {
 {
   const qx = -350.8, qz = 54.2, ux = 0.983, uz = -0.184, nx = 0.184, nz = 0.983, half = 4;
   const ROW = [
-    [-11, 6, 8, 3, '#efe6cf', '#5f6d74', 'LÊ MINH — NHÔM KÍNH VIỆT PHÁP', '#1553a0', '#ffffff', { nm: 'leminh', glass: 1, bal: 0xd8d0c0, px: 22 }],
-    [-3.5, 6, 8, 3, '#dfe7ea', '#5f6d74', 'CÔNG TY CP DƯỢC PHẨM HẢI PHÒNG', '#1553a0', '#ffffff', { nm: 'duocpham', glass: 1, bal: 0xcfd6da, px: 24 }],
+    [-11, 6, 8, 3, '#efe6cf', '#5f6d74', 'NHÔM KÍNH', '#1553a0', '#ffffff', { nm: 'leminh', glass: 1, bal: 0xd8d0c0, px: 22 }],
+    [-3.5, 6, 8, 3, '#dfe7ea', '#5f6d74', 'VĂN PHÒNG CÔNG TY', '#1553a0', '#ffffff', { nm: 'duocpham', glass: 1, bal: 0xcfd6da, px: 24 }],
     [4, 6, 8, 4, '#f0e2e6', '#6b5a5a', 'MỸ PHẨM', '#b0357a', '#ffffff', { nm: 'tenamyd', glass: 1, bal: 0xe3c9d2, px: 30 }],
     [12.5, 6.5, 8, 4, '#e9edf0', '#5f6d74', '', '#22252a', '#ffd54a', { nm: 'pbc_end', bal: 0xd0d6da }],
   ];
@@ -14133,12 +14133,12 @@ const w3Pole = (x, z) => {
   w3Pole(qx + nx * (half + 2.3) + ux * 8, qz + nz * (half + 2.3) + uz * 8);
 }
 // === (w3-129B) DÃY BẮC h000: THỦY NANCY'S 3T (logo TN, ban công cong) + VŨ HÀ may +
-//     kiosk đỏ "70 BÁNH MÌ • MÌ TRỘN" cạnh gốc xà cừ; hàng xà cừ 2 vỉa hè ===
+//     kiosk đỏ "BÁNH MÌ" cạnh gốc xà cừ; hàng xà cừ 2 vỉa hè ===
 {
   const qx = -350.8, qz = 54.2, ux = 0.983, uz = -0.184, nx = -0.184, nz = -0.983, half = 4;
   const ROW = [
-    [-9, 8, 8, 3, '#f2efe8', '#4a5560', "THỦY NANCY'S — SINCE 2005", '#22252a', '#ffffff', { nm: 'nancys', glass: 1, bal: 0xf2efe8, px: 30 }],
-    [0.5, 6, 8, 3, '#dfe6d8', '#5f6d74', 'VŨ HÀ — CHUYÊN MAY', '#1f7a3a', '#ffffff', { nm: 'vuha', glass: 1, px: 30 }],
+    [-9, 8, 8, 3, '#f2efe8', '#4a5560', "THỜI TRANG", '#22252a', '#ffffff', { nm: 'nancys', glass: 1, bal: 0xf2efe8, px: 30 }],
+    [0.5, 6, 8, 3, '#dfe6d8', '#5f6d74', 'MAY ĐO', '#1f7a3a', '#ffffff', { nm: 'vuha', glass: 1, px: 30 }],
   ];
   for (const [al, W, D, FL, fb, fw, txt, sbg, sfg, opt] of ROW) w3Shop(qx, qz, ux, uz, nx, nz, half, al, W, D, FL, w3Fac(fb, fw, 2, FL - 1), txt, sbg, sfg, opt);
   // kiosk đỏ bánh mì "70" cạnh gốc cây (trên vỉa hè, sát mép lòng)
@@ -14147,7 +14147,7 @@ const w3Pole = (x, z) => {
     if (w3OK(kx, kz)) {
       const g = new THREE.Group(); g.position.set(kx, groundHeight(kx, kz), kz); g.rotation.y = Math.atan2(-nx, -nz); g.name = 'w3_banhmi70';
       const bd = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.9, 1.1), mat(0xc1201a)); bd.position.y = 0.95; g.add(bd);
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.7), w3Sign('70 • BÁNH MÌ • MÌ TRỘN', '#c1201a', '#ffe066', 24)); s.position.set(0, 1.5, 0.58); g.add(s);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.7), w3Sign('BÁNH MÌ', '#c1201a', '#ffe066', 24)); s.position.set(0, 1.5, 0.58); g.add(s);
       g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); addCollider(kx, kz, 1.0);
     }
   }
@@ -14176,7 +14176,7 @@ const w3Pole = (x, z) => {
     }
   }
   // nhà cũ 2T mái tôn (biển băng đỏ) phía bắc PG Bank
-  w3Shop(qx, qz, ux, uz, nx, nz, half, -11, 8, 9, 2, w3Fac('#d9cbb2', '#6b5a33', 3, 2), 'HÀNG CHUYỂN SANG 34 LÃN ÔNG', '#c1201a', '#ffffff', { nm: 'oldshop137', awn: w3Stripe('#c1201a', '#f0ece0'), px: 22 });
+  w3Shop(qx, qz, ux, uz, nx, nz, half, -11, 8, 9, 2, w3Fac('#d9cbb2', '#6b5a33', 3, 2), 'CỬA HÀNG', '#c1201a', '#ffffff', { nm: 'oldshop137', awn: w3Stripe('#c1201a', '#f0ece0'), px: 22 });
   // kiosk tủ kính báo + ô xanh trên vỉa hè
   {
     const off = half + 2.3 + 1.0, kx = qx + nx * off + ux * -3, kz = qz + nz * off + uz * -3;
@@ -14216,7 +14216,7 @@ const w3Pole = (x, z) => {
   const ubnd = w3Shop(qx, qz, ux, uz, nx, nz, half, 0, 12, 11, 3, w3Fac('#1f6fb0', '#cfe0ee', 3, 3), 'ỦY BAN ND QUẬN HỒNG BÀNG — BAN QUẢN LÝ DẢI TRUNG TÂM TP', '#0e3d78', '#ffe066', { nm: 'ubnd_hb', glass: 1, px: 16 });
   if (ubnd) { const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.72), mat(0xc1201a)); flag.position.set(0, 9.4, 11 / 2 + 0.1); ubnd.add(flag); }
   w3Shop(qx, qz, ux, uz, nx, nz, half, -12, 8, 9, 3, w3Fac('#e8dcc4', '#6b5a33', 2, 3), 'THIẾT BỊ ĐIỆN CÁC LOẠI', '#1553a0', '#ffffff', { nm: 'thietbidien', bal: 0xd8b088, px: 26 });
-  w3Shop(qx, qz, ux, uz, nx, nz, half, 12, 8, 9, 2, w3Fac('#e8c85a', '#6b5a33', 3, 2), 'THÀNH CHÍNH', '#c1201a', '#ffffff', { nm: 'thanhchinh', glass: 1, px: 34 });
+  w3Shop(qx, qz, ux, uz, nx, nz, half, 12, 8, 9, 2, w3Fac('#e8c85a', '#6b5a33', 3, 2), 'ĐIỆN MÁY', '#c1201a', '#ffffff', { nm: 'thanhchinh', glass: 1, px: 34 });
 }
 // === (w3-138B) TÂY h270: quán chè "Bà Lộc" (mái hiên sọc + tủ kính) dưới CỔ THỤ khổng
 //     lồ + dãy nhà thấp sát hè + cột điện (h270 cổ thụ phủ kín vỉa hè) ===
@@ -14232,7 +14232,7 @@ const w3Pole = (x, z) => {
       const cnt = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 1.2), mat(0xcfc3a8)); cnt.position.set(0, 0.5, 0); g.add(cnt);
       const case1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 0.9), sharedMats.window); case1.position.set(1.4, 1.35, 0); g.add(case1);
       const awn = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 2.4), w3Stripe('#8a6a3a', '#efe4cf')); awn.position.set(0, 2.5, 0.9); awn.rotation.x = 0.12; g.add(awn);
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), w3Sign('Bà Lộc — CHÈ', '#ffffff', '#c1201a', 40)); s.position.set(0, 2.05, 1.05); g.add(s);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), w3Sign('CHÈ', '#ffffff', '#c1201a', 40)); s.position.set(0, 2.05, 1.05); g.add(s);
       for (const cx0 of [-1.2, 0, 1.2]) { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), mat(cx0 < 0 ? 0x2f6fb0 : 0xc1201a)); ch.position.set(cx0, 0.21, 1.9); g.add(ch); }
       g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); addCollider(bx, bz, 2.2); FEATURED_CLEAR.push([bx, bz, 6]);
     }
@@ -14251,14 +14251,14 @@ const w3Pole = (x, z) => {
 {
   const qx = -251.6, qz = -331.5, ux = -0.059, uz = 0.998, nx = 0.998, nz = 0.059, half = 4;
   // SOFA VINH HÀ 4T mặt nan gỗ (facWin nâu gỗ)
-  w3Shop(qx, qz, ux, uz, nx, nz, half, 6, 10, 10, 4, w3Fac('#8a6a42', '#5a4326', 4, 4), 'SOFA VINH HÀ', '#c1201a', '#ffffff', { nm: 'sofavinhha', glass: 1, px: 40 });
+  w3Shop(qx, qz, ux, uz, nx, nz, half, 6, 10, 10, 4, w3Fac('#8a6a42', '#5a4326', 4, 4), 'NỘI THẤT', '#c1201a', '#ffffff', { nm: 'sofavinhha', glass: 1, px: 40 });
   // nhà cổ số 46 (2T, con tiện trắng, tường đá tầng trệt)
   const n46 = w3Shop(qx, qz, ux, uz, nx, nz, half, -3, 6, 9, 2, w3Fac('#c9b489', '#6b5a33', 2, 2), '46', '#5a4a2a', '#ffffff', { nm: 'nha46', bal: 0xf2efe6, px: 40 });
   if (n46) { const stone = new THREE.Mesh(new THREE.BoxGeometry(6.1, 3.0, 0.15), mat(0x9a8f7a)); stone.position.set(0, 1.5, 9 / 2 + 0.05); n46.add(stone); }
   // nhà cổ số 48 (2T xuống cấp, tường ố)
   w3Shop(qx, qz, ux, uz, nx, nz, half, -10, 6, 9, 2, w3Fac('#b7a685', '#5a4a33', 2, 2), '48', '#5a4a2a', '#ffffff', { nm: 'nha48', px: 40 });
   // THE JADE TEA (quán trà góc, mái hiên)
-  w3Shop(qx, qz, ux, uz, nx, nz, half, 15, 6, 9, 3, w3Fac('#dfe6d8', '#3f5a44', 2, 3), 'THE JADE TEA', '#1f5a3a', '#ffffff', { nm: 'jadetea', glass: 1, awn: w3Stripe('#1f5a3a', '#efe4cf'), px: 30 });
+  w3Shop(qx, qz, ux, uz, nx, nz, half, 15, 6, 9, 3, w3Fac('#dfe6d8', '#3f5a44', 2, 3), 'TRÀ', '#1f5a3a', '#ffffff', { nm: 'jadetea', glass: 1, awn: w3Stripe('#1f5a3a', '#efe4cf'), px: 30 });
   // chậu cây trước nhà cổ (bồn cây vỉa hè)
   for (const al of [-6, -1, 4]) { const px = qx + nx * (half + 2.3 + 1.0) + ux * al, pz = qz + nz * (half + 2.3 + 1.0) + uz * al; if (w3OK(px, pz)) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.28, 0.5, 7), mat(0x9e6b4a)); p.position.set(px, groundHeight(px, pz) + 0.25, pz); const l = new THREE.Mesh(new THREE.SphereGeometry(0.5, 6, 5), sharedMats.leafGreen || mat(0x3d6a2e)); l.position.set(px, groundHeight(px, pz) + 0.8, pz); scene.add(p); scene.add(l); } }
 }
@@ -14454,7 +14454,7 @@ const w4Pole = (x, z, wireTo) => {
   if (g) {
     const aw = new THREE.Mesh(new THREE.BoxGeometry(22.4, 0.5, 3.0), mat(0xb08a4a));   // mái hắt vải
     aw.position.set(0, 3.55, 4.6); aw.castShadow = true; g.add(aw);
-    const cities = ['Chiang Mai', 'Pattaya', 'Bangkok', 'Phuket'];
+    const cities = ['QUÁN ĂN', 'LẨU', 'QUÁN NƯỚNG', 'HẢI SẢN'];
     const cbg = ['#1f7a4d', '#c85a1a', '#1c56a0', '#8e1f24'];
     cities.forEach((c, i) => {
       const s = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.1), w4Sign(c, cbg[i], '#ffe9b0', 46));
@@ -14467,7 +14467,7 @@ const w4Pole = (x, z, wireTo) => {
   if (g2) {
     const aw = new THREE.Mesh(new THREE.BoxGeometry(9.4, 1.7, 2.6), mat(0x1f7a4d));    // mái hắt xanh lá
     aw.position.set(0, 3.5, 5.3); aw.castShadow = true; g2.add(aw);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(9.0, 1.2), w4Sign('CÁ KHÔNG CAY', '#1f7a4d', '#ffffff', 52));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(9.0, 1.2), w4Sign('QUÁN ĂN', '#1f7a4d', '#ffffff', 52));
     s.position.set(0, 4.1, 6.0); g2.add(s);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 0.5), w4Sign('BÁNH ĐA CÁ RÔ ĐỒNG · XÔI CÁ · CHÁO CÁ', '#0f5a34', '#ffe9b0', 26));
     s2.position.set(0, 2.85, 5.35); g2.add(s2);
@@ -14548,9 +14548,9 @@ const w4Pole = (x, z, wireTo) => {
   }
   // Đại Thắng 3T + Daily Cola 2T (bờ SE)
   const g2 = w4Box(769.96, 263.4, -2.341, 12, 10, 3, 3.3, w4Facade('#f0ece2', '#4a5560', 4, 3), 'w4_daithang', true);
-  if (g2) { const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.3), w4Sign('ĐẠI THẮNG', '#1c56a0', '#ffffff', 46)); s.position.set(0, 3.55, 5.05); g2.add(s); w4Done(g2, 769.96, 263.4, 6, 11); }
+  if (g2) { const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.3), w4Sign('CỬA HÀNG', '#1c56a0', '#ffffff', 46)); s.position.set(0, 3.55, 5.05); g2.add(s); w4Done(g2, 769.96, 263.4, 6, 11); }
   const g3 = w4Box(764.8, 269.4, -2.341, 8, 9, 2, 3.3, w4Facade('#e8ded0', '#5a4a30', 3, 2), 'w4_dailycola', true);
-  if (g3) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.2), w4Sign('DAILY COLA', '#c0201a', '#ffe14d', 40)); s.position.set(0, 3.5, 4.55); g3.add(s); w4Done(g3, 764.8, 269.4, 5, 9); }
+  if (g3) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.2), w4Sign('GIẢI KHÁT', '#c0201a', '#ffe14d', 40)); s.position.set(0, 3.5, 4.55); g3.add(s); w4Done(g3, 764.8, 269.4, 5, 9); }
 }
 
 // === (4) NGÃ TƯ MINH KHAI × TQK — ĐẮP CHI TIẾT quanh DL4 (đã có VietABank/góc trắng/
@@ -14598,7 +14598,7 @@ const w4Pole = (x, z, wireTo) => {
   for (const [px, pz] of [[266, -272], [271, -272], [289, -272], [294, -272]]) w4Palm(px, pz);  // cau cảnh bồn
   for (const [px, pz] of [[268, -267], [292, -267]]) {                                            // banner LEGEND đứng ven đường
     if (!w4OK(px, pz)) continue;
-    const bn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 4.6), w4Sign('LEGEND', '#8a6d2f', '#ffe9b0', 60));
+    const bn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 4.6), w4Sign('KHÁCH SẠN', '#8a6d2f', '#ffe9b0', 60));
     bn.position.set(px, groundHeight(px, pz) + 3.0, pz); scene.add(bn);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 5.2, 6), mat(0x9aa0a6)); pole.position.set(px, groundHeight(px, pz) + 2.6, pz); scene.add(pole);
   }
@@ -14609,7 +14609,7 @@ const w4Pole = (x, z, wireTo) => {
 //     "công sở Pháp cửa vòm, FRONTON, trụ/gờ GẠCH" (DL4 đang là hộp phẳng) + h180 sev2
 //     landmark "cụm Highlands/Duy Đặng nhiều ô dù đỏ-sọc, bàn ghế, biển". Ảnh 511_h090:
 //     2T trắng-GẠCH ĐỎ, FRONTON tam giác trên cửa/cửa sổ; 511_h180: dãy ô dù đỏ + biển
-//     'LIÊN HƯƠNG' (đỏ-vàng), 'DUY ĐẶNG'. Công sở DL4 quay TÂY (ry=-π/2), W20 D11. ===
+//     'CỬA HÀNG' (đỏ-vàng), 'CỬA HÀNG'. Công sở DL4 quay TÂY (ry=-π/2), W20 D11. ===
 {
   // Fronton + trụ gạch ốp lên mặt TÂY (facade +Z local) của công sở DL4 (369,-239)
   const g = new THREE.Group(); g.position.set(369, groundHeight(369, -239), -239); g.rotation.y = -Math.PI / 2;
@@ -14626,8 +14626,8 @@ const w4Pole = (x, z, wireTo) => {
   for (const [px, pz] of [[350, -232], [350, -240], [350, -248], [354, -228]]) w4Umb(px, pz, 0xc02020);
   const g2 = w4Box(347, -238, 1.641, 9, 8, 2, 3.3, w4Facade('#efe6d4', '#4a5560', 3, 2), 'w4_cafe_mk511', true);
   if (g2) {
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.1), w4Sign('LIÊN HƯƠNG', '#a3121a', '#ffe14d', 40)); s1.position.set(-2.2, 4.0, 4.05); g2.add(s1);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.1), w4Sign('DUY ĐẶNG', '#22252a', '#ffffff', 40)); s2.position.set(2.4, 4.0, 4.05); g2.add(s2);
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.1), w4Sign('CỬA HÀNG', '#a3121a', '#ffe14d', 40)); s1.position.set(-2.2, 4.0, 4.05); g2.add(s1);
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.1), w4Sign('CỬA HÀNG', '#22252a', '#ffffff', 40)); s2.position.set(2.4, 4.0, 4.05); g2.add(s2);
     w4Done(g2, 347, -238, 5, 9);
   }
 }
@@ -14642,7 +14642,7 @@ const w4Pole = (x, z, wireTo) => {
   const g = w4Box(365.3, -315.5, -1.500, 14, 11, 4, 3.3, w4Facade('#ecd9c0', '#d8b24a', 4, 4), 'w4_hotel_mk267', false);
   if (g) {
     const aw = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.5, 3.0), mat(0x2a2c30)); aw.position.set(0, 4.0, 5.6); g.add(aw);   // mái hắt đen trà chanh
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.2), w4Sign('TRÀ CHANH · Diamond', '#22252a', '#ffd54a', 34)); s.position.set(0, 3.55, 5.62); g.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.2), w4Sign('TRÀ', '#22252a', '#ffd54a', 34)); s.position.set(0, 3.55, 5.62); g.add(s);
     const hv = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 4.4), w4VSign('HOTEL', '#a3121a')); hv.position.set(6.6, 9.5, 5.55); g.add(hv);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.0), w4Sign('VẬN TẢI', '#1c56a0', '#ffffff', 34)); s2.position.set(4.6, 6.4, 5.6); g.add(s2);
     w4Done(g, 365.3, -315.5, 7, 12);
@@ -14672,13 +14672,13 @@ const w4Pole = (x, z, wireTo) => {
   if (g) {
     for (const lx of [-5.6, 5.6]) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.7, 16.5, 0.7), mat(0xe6e2d8)); q.position.set(lx, 8.25, 5.55); g.add(q); }  // bổ trụ cổ điển
     for (let f = 1; f < 5; f++) { const bal = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.5, 0.5), mat(0xffffff)); bal.position.set(0, f * 3.3 + 0.4, 5.6); g.add(bal); }
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.2), w4Sign('ĐỨC MINH · DỊCH THUẬT - CÔNG CHỨNG', '#a3121a', '#ffffff', 28)); s.position.set(0, 3.4, 5.62); g.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.2), w4Sign('DỊCH THUẬT', '#a3121a', '#ffffff', 28)); s.position.set(0, 3.4, 5.62); g.add(s);
     w4Done(g, 717.6, -357.1, 6.5, 11);
   }
   const g2 = w4Box(713.7, -347.9, -1.971, 10, 10, 4, 3.3, w4Facade('#e2c65a', '#6a4a28', 3, 4), 'w4_tuanhung', false);
   if (g2) {
     for (let f = 1; f < 4; f++) { const sh = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.6, 0.12), mat(0x6a4a28)); sh.position.set(0, f * 3.3 + 0.6, 5.05); g2.add(sh); }  // cửa lá sách nâu
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), w4Sign('TUẤN HÙNG · ĐỒ THỜ', '#7a1f1f', '#ffd54a', 40)); s.position.set(0, 3.4, 5.06); g2.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), w4Sign('ĐỒ THỜ', '#7a1f1f', '#ffd54a', 40)); s.position.set(0, 3.4, 5.06); g2.add(s);
     w4Done(g2, 713.7, -347.9, 6, 10);
   }
   const g3 = w4Box(721.5, -366.3, -1.971, 9, 9, 3, 3.3, w4Facade('#e9ddc6', '#5a4a30', 3, 3), 'w4_phap3t_tp', false);
@@ -14719,18 +14719,18 @@ const w4Pole = (x, z, wireTo) => {
   // dãy bờ TÂY-NAM: Café Nhẫn + Máy tính Hàng Hải
   const g4 = w4Box(484.4, 61.6, 2.264, 8, 9, 2, 3.3, w4Facade('#e9c0b4', '#5a4a30', 3, 2), 'w4_cafenhan', true);
   if (g4) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.2), w4Sign('Café Nhẫn · CAFE - TRÀ CÚC', '#7a1f1f', '#ffe14d', 30)); s.position.set(0, 3.5, 4.55); g4.add(s);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.2), w4Sign('CÀ PHÊ', '#7a1f1f', '#ffe14d', 30)); s.position.set(0, 3.5, 4.55); g4.add(s);
     w4Done(g4, 484.4, 61.6, 5, 8);
     const [ux, uz] = localPt(484.4, 61.6, 0, 4.6, 2.264); w4Umb(ux, uz, 0xc02020);
   }
   const g5 = w4Box(490.2, 68.6, 2.264, 8, 10, 3, 3.3, w4Facade('#efe9dd', '#3f5a6b', 3, 3), 'w4_maytinh_hanghai', true);
-  if (g5) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.2), w4Sign('MÁY TÍNH HÀNG HẢI · SỬA CHỮA - BẢO HÀNH', '#1c56a0', '#ffffff', 26)); s.position.set(0, 3.55, 5.05); g5.add(s); w4Done(g5, 490.2, 68.6, 5.5, 9); }
+  if (g5) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.2), w4Sign('MÁY TÍNH', '#1c56a0', '#ffffff', 26)); s.position.set(0, 3.55, 5.05); g5.add(s); w4Done(g5, 490.2, 68.6, 5.5, 9); }
 }
 
 // === (10) TRẦN PHÚ 98 — GALLERY tranh (rào sắt treo tranh) + PIRO 3T đen-cam.
 //     pano_399 (3.1) h90 sev3 "gallery 2T rào sắt treo tranh + PIRO 3T biển đặc trưng";
 //     h180 sev3 "PIRO đen-cam, gallery hàng chục tranh". Ảnh 399_h090: DÃY TRANH khung
-//     dựng dọc rào sắt trước nhà tối màu, biển 'PIRO' đen bên phải. coverage: 0 anchor
+//     dựng dọc rào sắt trước nhà tối màu, biển 'QUÁN NƯỚNG' đen bên phải. coverage: 0 anchor
 //     (Petrolimex v4 (205,35) cách 55m — không đụng). Tim s(251.0,62.2) u(0.92,-0.40)
 //     n(0.40,0.92); bờ NAM (h90 phải=nam), s=+1. ===
 {
@@ -14747,7 +14747,7 @@ const w4Pole = (x, z, wireTo) => {
       const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.3), mat(cols[k++ % cols.length])); pic.position.set(cx, groundHeight(cx, cz) + 1.4, cz); pic.rotation.y = -2.729; scene.add(pic); }
   }
   const g2 = w4Box(244.4, 79.6, -2.729, 9, 9, 3, 3.4, w4Facade('#1c1e21', '#e26a12', 3, 3), 'w4_piro', false);
-  if (g2) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.6), w4Sign('PIRO', '#111316', '#e26a12', 60)); s.position.set(0, 8.0, 4.55); g2.add(s); w4Done(g2, 244.4, 79.6, 5.5, 10); }
+  if (g2) { const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.6), w4Sign('QUÁN NƯỚNG', '#111316', '#e26a12', 60)); s.position.set(0, 8.0, 4.55); g2.add(s); w4Done(g2, 244.4, 79.6, 5.5, 10); }
 }
 
 // === (11) ĐIỆN BIÊN PHỦ (đại lộ) — ĐẮP HÀNG CÂY CẮT TRỤI 2 vỉa + đèn cần vươn hiện đại.
@@ -14888,7 +14888,7 @@ const w5Awning = (g, W, D, y, col) => {
   }
   // BÁNH MÌ PATE 37 (3T hẹp kề nam café) — biển vàng
   const g2 = w5Build(55, -370.2, -1.676, 7, 9, 3, 3.2, w5Facade('#efe6d2', '#5a6a70', 3, 3), 'w5_banhmi37');
-  if (g2) { w5Board(g2, 'BÁNH MÌ PATE 37 — CHÍNH HIỆU', '#e0a020', '#7a2010', 7, 9, 6.4, 28); w5Awning(g2, 7, 9, 3.3, 0x1c56a0); }
+  if (g2) { w5Board(g2, 'BÁNH MÌ', '#e0a020', '#7a2010', 7, 9, 6.4, 28); w5Awning(g2, 7, 9, 3.3, 0x1c56a0); }
 }
 
 // === (2) pano_048 ĐTH TÂY: PHONG LAN BUILDING (kính) + ABBANK + CẮT TÓC NAM 24
@@ -14898,7 +14898,7 @@ const w5Awning = (g, W, D, y, col) => {
   // Phong Lan Building — office kính đen 6T
   const g1 = w5Build(28, -363, 1.466, 13, 13, 6, 3.2, w5Facade('#2b3a44', '#8fb0c4', 5, 6), 'w5_phonglan_bld');
   if (g1) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), w5Sign('PHONG LAN BUILDING', '#1c3f6e', '#ffffff', 34));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), w5Sign('VĂN PHÒNG CÔNG TY', '#1c3f6e', '#ffffff', 34));
     s.position.set(0, 6 * 3.2 - 1.4, 13 / 2 + 0.1); g1.add(s);
   }
   // ABBANK chi nhánh — 4T kem + băng teal
@@ -14913,7 +14913,7 @@ const w5Awning = (g, W, D, y, col) => {
   if (g3) {
     const arch = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.22, 6, 12, Math.PI), mat(0xcbbd9e)); arch.position.set(0, 3.4, 10 / 2 + 0.2); g3.add(arch);
     const bal = new THREE.Mesh(new THREE.BoxGeometry(9 * 0.8, 0.5, 0.4), mat(0x3a3f42)); bal.position.set(0, 3.5, 10 / 2 + 0.25); g3.add(bal);
-    w5Board(g3, 'CẮT TÓC NAM · 24', '#1c56a0', '#ffe9b0', 9, 10, 5.4, 34);
+    w5Board(g3, 'SALON TÓC', '#1c56a0', '#ffe9b0', 9, 10, 5.4, 34);
   }
 }
 
@@ -14926,7 +14926,7 @@ const w5Awning = (g, W, D, y, col) => {
     // mái ngói đỏ dốc phủ đỉnh
     const roof = new THREE.Mesh(new THREE.BoxGeometry(21, 1.6, 13.4), mat(0x8a3324)); roof.position.y = 2 * 3.6 + 0.6; g.add(roof);
     w5Board(g, 'TRUNG TÂM DA LIỄU HẢI PHÒNG', '#c1201a', '#ffe9b0', 20, 12, 6.0, 30);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.0), w5Sign('PHÒNG KHÁM SUNI MD', '#ffffff', '#1c56a0', 34));
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.0), w5Sign('PHÒNG KHÁM', '#ffffff', '#1c56a0', 34));
     s2.position.set(-6, 3.4, 12 / 2 + 0.09); g.add(s2);
     w5Awning(g, 20, 12, 3.5, 0x2f7d4f);
     // 2 ô dù cam hàng quán trước hiên
@@ -14942,7 +14942,7 @@ const w5Awning = (g, W, D, y, col) => {
 //     quảng trường, mặt quay ĐÔNG-BẮC ===
 {
   const ROW = [
-    ['OPERA CAFÉ', 61.2, 163.1, 0x2e6e64, '#123c34', '#ffe9b0'],
+    ['CÀ PHÊ', 61.2, 163.1, 0x2e6e64, '#123c34', '#ffe9b0'],
     ['NHÀ MAY ÁO DÀI', 63.6, 170.7, 0xc23a2a, '#7a1810', '#ffe9b0'],
   ];
   for (const [txt, bx, bz, wall, bg, fg] of ROW) {
@@ -14972,8 +14972,8 @@ const w5Awning = (g, W, D, y, col) => {
   // NHÀ HÀNG CƠM ĐẠI THỐNG 19 — 2T, biển tối + hộp đứng + ô dù Coca đỏ
   const g2 = w5Build(215.2, -416.1, -1.546, 8, 9, 2, 3.4, w5Facade('#efe6d2', '#6a5f4a', 3, 2), 'w5_daithong19');
   if (g2) {
-    w5Board(g2, 'CƠM VIỆT NAM · ĐẠI THỐNG 19', '#2a2d31', '#e8b64a', 8, 9, 5.2, 28);
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.2, 0.4), w5Sign('ĐẠI THỐNG', '#7a1810', '#ffe08a', 26)); box.position.set(4.4, 2.6, 9 / 2 + 0.3); g2.add(box);
+    w5Board(g2, 'CƠM', '#2a2d31', '#e8b64a', 8, 9, 5.2, 28);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.2, 0.4), w5Sign('QUÁN ĂN', '#7a1810', '#ffe08a', 26)); box.position.set(4.4, 2.6, 9 / 2 + 0.3); g2.add(box);
     const [ux, uz] = localPt(215.2, -416.1, 3, 9 / 2 + 2.0, -1.546);
     const um = new THREE.Mesh(new THREE.ConeGeometry(1.8, 0.7, 8), mat(0xd21f1f)); um.position.set(ux, groundHeight(ux, uz) + 2.3, uz); um.castShadow = true; scene.add(um);
   }
@@ -14996,7 +14996,7 @@ const w5Awning = (g, W, D, y, col) => {
     const bal = new THREE.Mesh(new THREE.BoxGeometry(8 * 0.86, 0.9, 0.4), mat(0x2b2f2e)); bal.position.set(0, 3.6, 9 / 2 + 0.22); g.add(bal);
     const sh = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.6, 0.1), mat(0x9a938a)); sh.position.set(0, 1.4, 9 / 2 + 0.06); g.add(sh);
     if (i === 1) {                                          // graffiti NASV tím trên cửa cuốn
-      const gr = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.3), w5Sign('NASV', '#9a938a', '#5b2a8a', 60));
+      const gr = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.3), w5Sign('HẢI PHÒNG', '#9a938a', '#5b2a8a', 60));
       gr.position.set(0, 1.6, 9 / 2 + 0.12); g.add(gr);
     }
   }
@@ -15022,14 +15022,14 @@ const w5Awning = (g, W, D, y, col) => {
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.0, 0.7), mat(0xb01c1c)); p.position.set(111 + dx, gy + 1.5, -274); p.castShadow = true; scene.add(p);
     }
     const bar = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.6, 0.5), mat(0xb01c1c)); bar.position.set(111, gy + 3.0, -274); scene.add(bar);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.9), w5Sign('CTY CP DU LỊCH DỊCH VỤ DẦU KHÍ · OSC', '#1c67b5', '#ffffff', 24));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.9), w5Sign('VĂN PHÒNG CÔNG TY', '#1c67b5', '#ffffff', 24));
     s.position.set(111, gy + 3.0, -273.6); scene.add(s);
     FEATURED_CLEAR.push([108, -278, 16]);                   // khuôn viên OSC đuổi infill
   }
   // ONG NGOC APARTMENT — số 36, tòa tan 3T sát phố, biển vàng dọc mái
   const g2 = w5Build(123.5, -278.1, -0.024, 10, 10, 3, 3.3, w5Facade('#d9cdb2', '#6a5f4a', 4, 3), 'w5_ongngoc');
   if (g2) {
-    w5Board(g2, 'ONG NGOC APARTMENT · 36 TQK', '#7a1810', '#ffe08a', 10, 10, 3 * 3.3 - 1.2, 26);
+    w5Board(g2, 'KHÁCH SẠN', '#7a1810', '#ffe08a', 10, 10, 3 * 3.3 - 1.2, 26);
     w5Awning(g2, 10, 10, 3.3, 0x2a5aa0);
     // xe đẩy đồ ăn + ô dù cam trước cửa
     const [ux, uz] = localPt(123.5, -278.1, 2, 10 / 2 + 2.4, -0.024);
@@ -15064,9 +15064,9 @@ const w5Awning = (g, W, D, y, col) => {
   }
   // DÃY CAFE TRÀ CÚC 39 / SHOP GIANG / PHẠM LONG SALON (3T marble, ban công sắt)
   const ROW = [
-    ['SHOP GIANG · HÀNG XÁCH TAY', -182.3, 33.7, 0xe0dccf, '#3a3a3a', '#ffffff'],
-    ['CAFE TRÀ CÚC · 39', -189.2, 34.9, 0x8a6a48, '#2a1c10', '#ffe9b0'],
-    ['PHẠM LONG HAIR SALON · 43', -196.1, 36.2, 0xe8e4da, '#2a2d31', '#c9a24a'],
+    ['HÀNG XÁCH TAY', -182.3, 33.7, 0xe0dccf, '#3a3a3a', '#ffffff'],
+    ['CÀ PHÊ', -189.2, 34.9, 0x8a6a48, '#2a1c10', '#ffe9b0'],
+    ['SALON TÓC', -196.1, 36.2, 0xe8e4da, '#2a2d31', '#c9a24a'],
   ];
   for (const [txt, bx, bz, wall, bg, fg] of ROW) {
     const g = w5Build(bx, bz, -2.956, 6.5, 9, 3, 3.3, mat(wall), 'w5_pbc_' + txt.slice(0, 6));
@@ -15083,9 +15083,9 @@ const w5Awning = (g, W, D, y, col) => {
 //     Petrolimex (205,35) đã đặt đúng bên kia nút. Mặt quay NAM ra THĐ ===
 {
   const ROW = [
-    ['XÂY DỰNG DUY BẢO', 189.1, -16.7, 0xe6e0d0, '#1c56a0', '#ffe08a'],
-    ['RAU CỦ QUẢ · 19 TRẦN HƯNG ĐẠO', 181.8, -13.5, 0xd8e0cc, '#2a6a2a', '#ffffff'],
-    ['BÒ TƠ QUÁN MỘC', 174.4, -10.4, 0xefe6d2, '#7a1810', '#ffe9b0'],
+    ['NHÀ THẦU XÂY DỰNG', 189.1, -16.7, 0xe6e0d0, '#1c56a0', '#ffe08a'],
+    ['RAU CỦ QUẢ', 181.8, -13.5, 0xd8e0cc, '#2a6a2a', '#ffffff'],
+    ['QUÁN ĂN', 174.4, -10.4, 0xefe6d2, '#7a1810', '#ffe9b0'],
   ];
   for (const [txt, bx, bz, wall, bg, fg] of ROW) {
     const g = w5Build(bx, bz, 0.401, 7, 9, 2, 3.3, mat(wall), 'w5_thd_' + txt.slice(0, 6));
@@ -15211,7 +15211,7 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
     w1AddSign(vb, 'NGÂN HÀNG', '#ffffff', '#be1128', 3.2, 46, 0.7, 1.2);
   }
   // Tùng Lâm Quán 1T mái bạt xanh
-  const tl = w1Shop(F, -9, 1, 14, 8, 1, mat(0xd9cdb0), w1Sign('TÙNG LÂM — LẨU CUA ĐỒNG', '#1f4fa0', '#ffe14d', 34), 'w1_tunglam045', { awning: 0x2f6bb0, signY: 3.4, roofHex: 0x8a5a3a });
+  const tl = w1Shop(F, -9, 1, 14, 8, 1, mat(0xd9cdb0), w1Sign('LẨU', '#1f4fa0', '#ffe14d', 34), 'w1_tunglam045', { awning: 0x2f6bb0, signY: 3.4, roofHex: 0x8a5a3a });
   // bốt biến áp (hộp thép + chóp) giữa vỉa hè
   { const [bx, bz] = w1Pt(F, -1, 8.6, 1);
     if (w1OK(bx, bz)) { const gy = groundHeight(bx, bz);
@@ -15228,19 +15228,19 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
   const bl = w1Shop(F, -7, 1, 16, 11, 2, mat(0x2a2d30), w1Sign('BILLIARD && COFFEE', '#e8622a', '#ffffff', 40), 'w1_billiard044', { signY: 3.5, roofHex: 0x1f2225 });
   if (bl) {
     const glass = new THREE.Mesh(new THREE.BoxGeometry(bl.W * 0.8, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.4, bl.D / 2 + 0.06); bl.g.add(glass);
-    w1AddSign(bl, 'BUZZ', '#141414', '#d0d0d0', bl.H - 1.0, 40, 0.32, 1.0);
+    w1AddSign(bl, 'BI-A', '#141414', '#d0d0d0', bl.H - 1.0, 40, 0.32, 1.0);
   }
   // cổng + kho Lương thực Đông Bắc (băng rôn xanh + dãy kho mái tôn)
   { const [gx, gz] = w1Pt(F, 3, 8.4, 1);
     if (w1OK(gx, gz)) { const gy = groundHeight(gx, gz), ry = w1Ry(F, 1);
       const grp = new THREE.Group(); grp.position.set(gx, gy, gz); grp.rotation.y = ry;
       for (const sx of [-4.2, 4.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 5.2, 0.5), mat(0xb7bdbf)); p.position.set(sx, 2.6, 0); grp.add(p); }
-      const ban = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.4), w1Sign('CÔNG TY CP LƯƠNG THỰC ĐÔNG BẮC', '#1f7a3a', '#ffffff', 30)); ban.position.set(0, 5.0, 0.3); grp.add(ban);
+      const ban = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.4), w1Sign('VĂN PHÒNG CÔNG TY', '#1f7a3a', '#ffffff', 30)); ban.position.set(0, 5.0, 0.3); grp.add(ban);
       grp.traverse((m) => { if (m.isMesh) m.castShadow = true; }); grp.name = 'w1_dongbac_gate044'; scene.add(grp); }
     // kho mái tôn dài lùi sâu
     w1Shop(F, 6, 1, 22, 10, 1, mat(0xb8b0a0), null, 'w1_dongbac_kho044', { yard: 6, fh: 4.2, roofHex: 0x8f9296 }); }
   // Tạp Hóa Thu Thủy 1T + ô dù
-  w1Shop(F, 14, 1, 7, 7, 1, mat(0xd8cdb6), w1Sign('TẠP HÓA THU THỦY', '#1f7a3a', '#ffffff', 34), 'w1_thuthuy044', { awning: 0x9a2f2f, signY: 3.3 });
+  w1Shop(F, 14, 1, 7, 7, 1, mat(0xd8cdb6), w1Sign('TẠP HÓA', '#1f7a3a', '#ffffff', 34), 'w1_thuthuy044', { awning: 0x9a2f2f, signY: 3.3 });
 }
 
 // === w1-03 TRẦN PHÚ ĐÔNG (pano_043=3.5): công sở/trường 4T rào sắt xanh + Mr.T
@@ -15253,11 +15253,11 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
   if (cs) { const [fx, fz] = w1Pt(F, -11, F.half + 2.0, 1);
     const fence = new THREE.Mesh(new THREE.BoxGeometry(30, 1.6, 0.14), mat(0x2f6d8f)); fence.position.set(fx, groundHeight(fx, fz) + 0.8, fz); fence.rotation.y = cs.ry; fence.castShadow = true; scene.add(fence); }
   // Mr.T Coffee 3T mái bạt xanh sọc ban công
-  w1Shop(F, 0, 1, 12, 10, 3, w1Facade('#c9cdcf', '#3f4a52', 4, 3), w1Sign('Mr.T COFFEE', '#22252a', '#e7c04a', 46), 'w1_mrt043', { balcony: 0x2f6bb0, signY: 3.4 });
+  w1Shop(F, 0, 1, 12, 10, 3, w1Facade('#c9cdcf', '#3f4a52', 4, 3), w1Sign('CÀ PHÊ', '#22252a', '#e7c04a', 46), 'w1_mrt043', { balcony: 0x2f6bb0, signY: 3.4 });
   // Cafe - Bánh Katta 2T biển xanh
-  w1Shop(F, 7, 1, 10, 9, 2, mat(0xe6ddc8), w1Sign('CAFE — BÁNH KATTA', '#1f5fa0', '#ffffff', 40), 'w1_katta043', { awning: 0x1f5fa0, signY: 3.4 });
+  w1Shop(F, 7, 1, 10, 9, 2, mat(0xe6ddc8), w1Sign('CÀ PHÊ', '#1f5fa0', '#ffffff', 40), 'w1_katta043', { awning: 0x1f5fa0, signY: 3.4 });
   // Thu Thủy Sport 2T mái bạt xanh sọc
-  w1Shop(F, 15, 1, 12, 9, 2, mat(0xdfd6c2), w1Sign('THU THỦY SPORT', '#1f4fa0', '#ffffff', 40), 'w1_thuthuysport043', { awning: 0x2f6bb0, signY: 3.5 });
+  w1Shop(F, 15, 1, 12, 9, 2, mat(0xdfd6c2), w1Sign('THỂ THAO', '#1f4fa0', '#ffffff', 40), 'w1_thuthuysport043', { awning: 0x2f6bb0, signY: 3.5 });
   for (const a of [-18, 4, 20]) w1Tree(F, a, 1, 1.1);
 }
 
@@ -15266,11 +15266,11 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
 //     /h270). Phố 'r' liền kề (corridor 13870) — FEATURED_CLEAR thay generic. ===
 {
   const F = { c: [472.0, -749.8], u: [0.033, 0.999], nb: [0.999, -0.033], half: 2.75 };
-  w1Shop(F, -8, 1, 7, 9, 2, mat(0x1f8f86), w1Sign('Thu and Moms', '#0e6e66', '#ffffff', 40), 'w1_thumoms512', { signY: 3.4, roofHex: 0x146055 });
-  w1Shop(F, -1, 1, 10, 10, 3, mat(0xf2efe8), w1Sign('VẬN TẢI THỦY HOÀNG TIẾN', '#b0201e', '#ffffff', 32), 'w1_hoangtien512', { signY: 3.6 });
+  w1Shop(F, -8, 1, 7, 9, 2, mat(0x1f8f86), w1Sign('MẸ & BÉ', '#0e6e66', '#ffffff', 40), 'w1_thumoms512', { signY: 3.4, roofHex: 0x146055 });
+  w1Shop(F, -1, 1, 10, 10, 3, mat(0xf2efe8), w1Sign('VẬN CHUYỂN', '#b0201e', '#ffffff', 32), 'w1_hoangtien512', { signY: 3.6 });
   const ch = w1Shop(F, 6, 1, 8, 10, 2, mat(0x232323), w1Sign('BAR RƯỢU', '#141414', '#d8ac4a', 56), 'w1_chivas512', { signY: 4.4 });
   if (ch) { const glass = new THREE.Mesh(new THREE.BoxGeometry(ch.W * 0.8, 2.4, 0.12), sharedMats.window); glass.position.set(0, ch.FH + 1.5, ch.D / 2 + 0.06); ch.g.add(glass); }
-  const du = w1Shop(F, 12, 1, 8, 9, 2, mat(0xdedad2), w1Sign('DŨNG', '#22252a', '#ffffff', 54), 'w1_dung512', { signY: 3.5 });
+  const du = w1Shop(F, 12, 1, 8, 9, 2, mat(0xdedad2), w1Sign('CỬA HÀNG', '#22252a', '#ffffff', 54), 'w1_dung512', { signY: 3.5 });
   if (du) { const glass = new THREE.Mesh(new THREE.BoxGeometry(du.W * 0.82, 2.6, 0.12), sharedMats.window); glass.position.set(0, 1.4, du.D / 2 + 0.06); du.g.add(glass); }
   // TÂY: bar/lounge kính tối khung đỏ
   const br = w1Shop(F, -6, -1, 10, 10, 2, mat(0x24262a), w1Sign('LOUNGE', '#8a1414', '#ffe1c0', 44), 'w1_lounge512', { signY: 4.4 });
@@ -15290,12 +15290,12 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
 //     Ciavaldini Hair Studio + COFFEE TRÀ CÚC(10A) + HOT BODY (ẢNH 513_h090/h270). ===
 {
   const F = { c: [473.3, -709.5], u: [0.033, 0.999], nb: [0.999, -0.033], half: 2.75 };
-  const qs = w1Shop(F, 0, 1, 8, 9, 3, mat(0x2a2620), w1Sign('Queen Spa VI', '#241f18', '#d8ac4a', 44), 'w1_queenspa513', { signY: 4.4, roofHex: 0x1a1712 });
+  const qs = w1Shop(F, 0, 1, 8, 9, 3, mat(0x2a2620), w1Sign('MỸ PHẨM - SPA', '#241f18', '#d8ac4a', 44), 'w1_queenspa513', { signY: 4.4, roofHex: 0x1a1712 });
   if (qs) { const glass = new THREE.Mesh(new THREE.BoxGeometry(qs.W * 0.7, 2.4, 0.12), sharedMats.window); glass.position.set(0, 1.4, qs.D / 2 + 0.06); qs.g.add(glass); }
-  w1Shop(F, 3, -1, 6, 9, 4, mat(0xe9e2d4), w1Sign('MAI HƯƠNG — 12', '#b0201e', '#ffe14d', 40), 'w1_maihuong513', { signY: 3.4 });
-  w1Shop(F, -4, -1, 7, 9, 3, mat(0x2b2b2b), w1Sign('Ciavaldini Hair Studio', '#1a1a1a', '#cdb98a', 30), 'w1_ciavaldini513', { signY: 3.5 });
-  w1Shop(F, -11, -1, 7, 9, 2, mat(0xe3ded4), w1Sign('COFFEE TRÀ CÚC — 10A', '#2f7a3a', '#ffffff', 32), 'w1_tracuc513', { awning: 0x2f7a3a, signY: 3.4 });
-  w1Shop(F, 10, -1, 6, 9, 3, mat(0xece4dc), w1Sign('HOT BODY — MASSAGE', '#b0201e', '#ffffff', 32), 'w1_hotbody513', { signY: 3.5 });
+  w1Shop(F, 3, -1, 6, 9, 4, mat(0xe9e2d4), w1Sign('CỬA HÀNG', '#b0201e', '#ffe14d', 40), 'w1_maihuong513', { signY: 3.4 });
+  w1Shop(F, -4, -1, 7, 9, 3, mat(0x2b2b2b), w1Sign('SALON TÓC', '#1a1a1a', '#cdb98a', 30), 'w1_ciavaldini513', { signY: 3.5 });
+  w1Shop(F, -11, -1, 7, 9, 2, mat(0xe3ded4), w1Sign('CÀ PHÊ', '#2f7a3a', '#ffffff', 32), 'w1_tracuc513', { awning: 0x2f7a3a, signY: 3.4 });
+  w1Shop(F, 10, -1, 6, 9, 3, mat(0xece4dc), w1Sign('MỸ PHẨM - SPA', '#b0201e', '#ffffff', 32), 'w1_hotbody513', { signY: 3.5 });
 }
 
 // === w1-06 LÝ TỰ TRỌNG (pano_514=3.5): TÂY Tiệm Áo Dài Xíu(14B) + Thẩm Mỹ Viện;
@@ -15303,8 +15303,8 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
 //     (ẢNH 514_h270/h090). ===
 {
   const F = { c: [474.7, -669.1], u: [0.033, 0.999], nb: [-0.999, 0.033], half: 2.75 };
-  w1Shop(F, 0, 1, 7, 9, 3, mat(0xf1ece2), w1Sign('Tiệm Áo Dài Xíu — 14B', '#241f18', '#d8ac4a', 34), 'w1_aodaixiu514', { signY: 3.4 });
-  w1Shop(F, -8, 1, 7, 9, 2, mat(0xe7ded0), w1Sign('THẨM MỸ VIỆN — TÔN VINH NÉT ĐẸP', '#3f6e50', '#ffe9b0', 28), 'w1_thammy514', { awning: 0x2f7a4a, signY: 3.4 });
+  w1Shop(F, 0, 1, 7, 9, 3, mat(0xf1ece2), w1Sign('ÁO DÀI', '#241f18', '#d8ac4a', 34), 'w1_aodaixiu514', { signY: 3.4 });
+  w1Shop(F, -8, 1, 7, 9, 2, mat(0xe7ded0), w1Sign('THẨM MỸ VIỆN', '#3f6e50', '#ffe9b0', 28), 'w1_thammy514', { awning: 0x2f7a4a, signY: 3.4 });
   // ĐÔNG: nhà xanh 3T cửa vòm + ban công con tiện
   const nx = w1Shop(F, 0, -1, 8, 10, 3, mat(0x4f7fb0), null, 'w1_nhaxanh514', { balcony: 0xdfe6ea, roofHex: 0x3f6a95 });
   if (nx) {
@@ -15325,16 +15325,16 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
 {
   const F = { c: [-504.7, -469.3], u: [-1.000, -0.020], nb: [-0.020, 1.000], half: 6.5 };
   // Quốc / ZARA — 2T kính trắng
-  const qz = w1Shop(F, 5, 1, 14, 11, 2, mat(0xf2efe8), w1Sign('Quốc', '#2b2b2b', '#c9a24a', 56), 'w1_quoc183', { signY: 6.0, roofHex: 0xcfc9ba });
+  const qz = w1Shop(F, 5, 1, 14, 11, 2, mat(0xf2efe8), w1Sign('THỜI TRANG', '#2b2b2b', '#c9a24a', 56), 'w1_quoc183', { signY: 6.0, roofHex: 0xcfc9ba });
   if (qz) { const glass = new THREE.Mesh(new THREE.BoxGeometry(qz.W * 0.7, 2.8, 0.12), sharedMats.window); glass.position.set(0, 1.6, qz.D / 2 + 0.06); qz.g.add(glass);
     w1AddSign(qz, 'THỜI TRANG', '#f2efe8', '#2b2b2b', 4.6, 40, 0.5, 1.0); }
   // nhà Pháp cổ 3T con tiện cửa chớp nâu đỏ
   w1Shop(F, 15, 1, 12, 10, 3, w1Facade('#e6d9b8', '#7a4632', 5, 3), null, 'w1_phapco183', { balcony: true, roofHex: 0x9a6a4a });
   // shophouse mái bạt xanh sọc
-  w1Shop(F, -6, 1, 10, 8, 2, mat(0xdcd3bd), w1Sign('NGUYỄN TUẤN', '#1f4fa0', '#ffffff', 38), 'w1_shop183', { awning: 0x2f6bb0, signY: 3.4 });
+  w1Shop(F, -6, 1, 10, 8, 2, mat(0xdcd3bd), w1Sign('CỬA HÀNG', '#1f4fa0', '#ffffff', 38), 'w1_shop183', { awning: 0x2f6bb0, signY: 3.4 });
   // BẮC-TÂY: Kính Mắt Thành Vinh 2T mặt tối (dời +30 TÂY, +1 sân — né quạt ramp cầu
   //   Lạc Long: nhiều nhánh 'p' toả ra quanh (-522,-479))
-  w1Shop(F, 34, -1, 14, 10, 2, mat(0x26292c), w1Sign('KÍNH MẮT THÀNH VINH', '#141618', '#ffffff', 36), 'w1_kinhmat183', { signY: 4.6, roofHex: 0x1a1c1e, yard: 2 });
+  w1Shop(F, 34, -1, 14, 10, 2, mat(0x26292c), w1Sign('KÍNH MẮT', '#141618', '#ffffff', 36), 'w1_kinhmat183', { signY: 4.6, roofHex: 0x1a1c1e, yard: 2 });
   for (const a of [-2, 10, 22]) w1Tree(F, a, 1, 1.15);
 }
 
@@ -15379,10 +15379,10 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
 //     cửa vòm con tiện (ẢNH 415_h180). BẮC là công viên TX7 (off<0) — chỉ đặt NAM. ===
 {
   const F = { c: [-621.0, -471.0], u: [-1.000, -0.012], nb: [-0.012, 1.000], half: 6.5 };
-  const iq = w1Shop(F, 0, 1, 12, 11, 4, w1Facade('#eef2f4', '#2f5a86', 4, 4), w1Sign('IQ VIỆT NAM — GIÁO DỤC THÔNG MINH', '#1a4f9c', '#ffffff', 28), 'w1_iq415', { signY: 4.6, roofHex: 0x7a4632 });
+  const iq = w1Shop(F, 0, 1, 12, 11, 4, w1Facade('#eef2f4', '#2f5a86', 4, 4), w1Sign('TRUNG TÂM NGOẠI NGỮ', '#1a4f9c', '#ffffff', 28), 'w1_iq415', { signY: 4.6, roofHex: 0x7a4632 });
   if (iq) w1AddSign(iq, 'FOTOCOPY — IN MÀU', '#b0201e', '#ffffff', 3.0, 30, 0.8, 1.0);
-  w1Shop(F, 8, 1, 8, 9, 2, mat(0xd8508a), w1Sign('Hà Bay Bi — MẸ & BÉ', '#c0206a', '#ffffff', 32), 'w1_habaybi415', { signY: 3.4 });
-  const sy = w1Shop(F, 15, 1, 8, 9, 3, mat(0xf2ece2), w1Sign('SẤU YÊU — Baby Kids', '#e07a1a', '#ffffff', 34), 'w1_sauyeu415', { signY: 3.5 });
+  w1Shop(F, 8, 1, 8, 9, 2, mat(0xd8508a), w1Sign('MẸ & BÉ', '#c0206a', '#ffffff', 32), 'w1_habaybi415', { signY: 3.4 });
+  const sy = w1Shop(F, 15, 1, 8, 9, 3, mat(0xf2ece2), w1Sign('MẸ & BÉ', '#e07a1a', '#ffffff', 34), 'w1_sauyeu415', { signY: 3.5 });
   if (sy) { const glass = new THREE.Mesh(new THREE.BoxGeometry(sy.W * 0.78, 2.4, 0.12), sharedMats.window); glass.position.set(0, 1.4, sy.D / 2 + 0.06); sy.g.add(glass); }
   // biệt thự Pháp trắng 3T cửa vòm con tiện
   w1Shop(F, 24, 1, 12, 10, 3, w1Facade('#f0ece2', '#7a6a52', 4, 3), null, 'w1_villaphap415', { balcony: true, roofHex: 0xb0a68e });
@@ -15395,7 +15395,7 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
 {
   const F = { c: [13.0, -459.2], u: [-1.000, -0.005], nb: [-0.005, 1.000], half: 5 };
   // Pháp Bảo Bình An — 3T vàng, biển đỏ, cửa gỗ đỏ
-  const pb = w1Shop(F, -3, 1, 12, 10, 3, mat(0xe8c86a), w1Sign('PHÁP BẢO BÌNH AN — PHÁP CỤ', '#b0201e', '#ffe14d', 30), 'w1_phapbao396', { signY: 6.4, roofHex: 0xa8402e });
+  const pb = w1Shop(F, -3, 1, 12, 10, 3, mat(0xe8c86a), w1Sign('ĐỒ THỜ', '#b0201e', '#ffe14d', 30), 'w1_phapbao396', { signY: 6.4, roofHex: 0xa8402e });
   if (pb) { const door = new THREE.Mesh(new THREE.BoxGeometry(pb.W * 0.4, 3.0, 0.18), mat(0x8a1414)); door.position.set(0, 1.5, pb.D / 2 + 0.12); pb.g.add(door); }
   // showroom xe máy kính ốp marble kem
   const sh = w1Shop(F, 7, 1, 12, 10, 2, mat(0xe8e2d4), w1Sign('SHOWROOM', '#3a3f44', '#ffffff', 40), 'w1_showroom396', { signY: 3.4, roofHex: 0xc9c2b2 });
@@ -15408,7 +15408,7 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
 //     THIẾU, đặt TÂY Cay Tê (s~180) không đè (ẢNH 416_h180). ===
 {
   const F = { c: [-701.6, -472.0], u: [-1.000, -0.012], nb: [-0.012, 1.000], half: 6.5 };
-  const ca = w1Shop(F, 22, 1, 10, 10, 2, mat(0xe07a1a), w1Sign('CÁ TƯƠI MẠNH HÙNG', '#b83a10', '#ffffff', 36), 'w1_catuoi416', { signY: 3.6, roofHex: 0xb85a10 });
+  const ca = w1Shop(F, 22, 1, 10, 10, 2, mat(0xe07a1a), w1Sign('HẢI SẢN', '#b83a10', '#ffffff', 36), 'w1_catuoi416', { signY: 3.6, roofHex: 0xb85a10 });
   if (ca) {
     // 2 vòm cam tầng trệt
     const arcG = [];
@@ -15647,33 +15647,33 @@ const w1AddSign = (r, txt, bg, fg, y, px = 42, wRatio = 0.9, hh = 1.1) => {
     // --- pano_371 (317,487) — Cầu Đất số 158 ---
     { p: [316.5, 487.0], sd: 1, along: 0, W: 16, D: 11, FL: 3, yard: 2.2, type: 'brick',
       wall: '#9e3b30', win: '#efe0c8', roof: '#7a4535', name: 'sb_371_gachphap',
-      board: ['CẦU ĐẤT 158', '#7a2b22', '#f0e0c0'] },
+      board: ['CỬA HÀNG', '#7a2b22', '#f0e0c0'] },
     { p: [316.5, 487.0], sd: -1, along: 3.5, W: 22, D: 9, FL: 3, yard: 2.2, type: 'shop',
       wall: '#efe6d2', win: '#7a8793', roof: '#9a958a', name: 'sb_371_coop',
-      board: ['SIÊU THỊ MINI • THÁI', '#0f6a38', '#ffffff', 34] },
+      board: ['SIÊU THỊ', '#0f6a38', '#ffffff', 34] },
     // --- pano_370 (347,513) — Cầu Đất số 65-182 ---
     { p: [347.3, 513.3], sd: 1, along: 0, W: 12, D: 9, FL: 2, yard: 2.2, type: 'french',
       wall: '#e6cf86', win: '#5f6a70', shut: '#3f6a52', roof: '#9a958a', name: 'sb_370_coanh',
-      board: ['ĂN VẶT CÔ ÁNH', '#e0508e', '#ffffff'] },
+      board: ['ĂN VẶT', '#e0508e', '#ffffff'] },
     { p: [347.3, 513.3], sd: -1, along: 2.0, W: 8, D: 8, FL: 2, yard: 2.2, type: 'shop',
       wall: '#242424', win: '#c9a24a', roof: '#3a3a3a', name: 'sb_370_phuonglinh',
-      board: ['PHƯƠNG LINH FASHION — MAY ĐO', '#141414', '#e8c85a', 32] },
+      board: ['MAY ĐO', '#141414', '#e8c85a', 32] },
     // --- pano_369 (379,539) — Cầu Đất số 181 (Bánh đa cua Bà Cụ) ---
     { p: [378.9, 538.5], sd: 1, along: 0, W: 12, D: 9, FL: 2, yard: 2.2, type: 'french',
       wall: '#5f6b4a', win: '#4a5540', shut: '#3a4a34', roof: '#7a4a34', name: 'sb_369_bacua',
-      board: ['BÀ CỤ — BÁNH ĐA CUA HẢI PHÒNG', '#a01c1c', '#ffe08a', 30], lantern: true },
+      board: ['BÁNH ĐA CUA', '#a01c1c', '#ffe08a', 30], lantern: true },
     { p: [378.9, 538.5], sd: -1, along: 1.0, W: 8, D: 8, FL: 2, yard: 2.2, type: 'shop',
       wall: '#2b2b2b', win: '#c9a24a', roof: '#3a3a3a', name: 'sb_369_euro',
-      board: ['EURO FASHION SHOP', '#1a1a1a', '#e8c85a'] },
+      board: ['THỜI TRANG', '#1a1a1a', '#e8c85a'] },
     // --- pano_373 (387,546) — nút Cầu Đất × Lê Lợi (số 187-191, phố vàng bạc) ---
     // (369 & 373 chỉ cách ~10m → xếp liền dải: Ngọc Sơn ĐN của Bà Cụ (sd+1),
     //  Kim Ngân ĐN của Euro (sd-1); along tính để 0 chồng lấn)
     { p: [386.7, 545.5], sd: 1, along: -4.0, W: 11, D: 9, FL: 2, yard: 2.2, type: 'gold',
       wall: '#e6e04a', win: '#4a5560', roof: '#b0aa9a', name: 'sb_373_ngocson',
-      board: ['NGỌC SƠN 68 — KIOSK CHỢ TAM BẠC', '#c1201a', '#ffe08a', 30] },
+      board: ['CỬA HÀNG', '#c1201a', '#ffe08a', 30] },
     { p: [386.7, 545.5], sd: -1, along: 0.0, W: 6, D: 9, FL: 4, yard: 2.2, type: 'tower',
       wall: '#26282c', win: '#54718a', roof: '#b0aa9a', name: 'sb_373_kimngan',
-      vsign: ['VÀNG KIM NGÂN 191', '#0b0b0b', '#ff3b30'],
+      vsign: ['VÀNG BẠC', '#0b0b0b', '#ff3b30'],
       board: ['191 CẦU ĐẤT', '#0b0b0b', '#ffcc33', 34] },
   ];
   /*SB_DATA_END*/
@@ -15896,44 +15896,44 @@ const SA_ROWS = [
     { w: 20, fl: 3, kind: 'gov', wall: 0xe7dcc0, band: '#1c56a0', sign: 'TT Y TẾ Q. HỒNG BÀNG', sfg: '#e23b2e', ssz: 34 },
     { w: 6, fl: 3, wall: '#dbe6ea', band: '#1c56a0', sign: 'THIẾT BỊ Y TẾ' },
     { w: 5, fl: 3, wall: '#ead9a8', band: '#8a2f2f' },
-    { w: 6, fl: 3, wall: '#f3cdd6', band: '#c0397a', sign: 'Quỳnh Thái' },
+    { w: 6, fl: 3, wall: '#f3cdd6', band: '#c0397a', sign: 'THỜI TRANG' },
   ] },
   // --- (SA-2) KỲ ĐỒNG bờ NAM: Made in Vietnam VNXK + The 1993 Coffee + Gia Linh ---
   { name: 'sa_kydong_nam', cx: -203.9, cz: -109.7, nx: 0.430, nz: -0.903, side: -1, front: 5.5, D: 9, lots: [
     { w: 6, fl: 3, wall: '#eae3d4', band: '#c01822', sign: 'THỜI TRANG' },
-    { w: 6, fl: 3, kind: 'glass', wall: 0x26282e, sign: 'The 1993', band: '#1f6f4a' },
-    { w: 5, fl: 3, wall: '#f2ede2', band: '#c01822', sign: 'Gia Linh' },
+    { w: 6, fl: 3, kind: 'glass', wall: 0x26282e, sign: 'SALON TÓC', band: '#1f6f4a' },
+    { w: 5, fl: 3, wall: '#f2ede2', band: '#c01822', sign: 'CỬA HÀNG' },
     { w: 5, fl: 3, wall: '#ecdcb0', band: '#1c56a0' },
   ] },
   // --- (SA-3) KỲ ĐỒNG × LÝ THƯỜNG KIỆT (56 Kỳ Đồng): Khoa ATVSTP + nhà ống cũ + Minh Thắng ---
   { name: 'sa_kydong_434', cx: -263.3, cz: -137.9, nx: 0.430, nz: -0.903, side: -1, front: 5.4, D: 9, lots: [
     { w: 10, fl: 3, kind: 'gov', wall: 0xf0ead6, band: '#c01822', sign: 'TTYT · KHOA ATVSTP', ssz: 30 },
     { w: 5, fl: 2, wall: '#d8c88f' },
-    { w: 5, fl: 2, wall: '#e8d9a8', band: '#1c56a0', sign: 'Minh Thắng' },
+    { w: 5, fl: 2, wall: '#e8d9a8', band: '#1c56a0', sign: 'CỬA HÀNG' },
   ] },
   // --- (SA-4) PHAN BỘI CHÂU ~30-41 (bờ bắc): Cafe Trà Cúc đá đen + hàng xách tay + nhà ống vàng ---
   { name: 'sa_pbc131', cx: -191.2, cz: 24.3, nx: 0.184, nz: 0.983, side: -1, front: 6.6, D: 9, lots: [
-    { w: 6, fl: 3, kind: 'glass', wall: 0x26282e, band: '#111318', sign: 'Trà Cúc' },
+    { w: 6, fl: 3, kind: 'glass', wall: 0x26282e, band: '#111318', sign: 'TRÀ' },
     { w: 5, fl: 3, wall: '#7c6a58', band: '#3a2e22', sign: 'HÀNG XÁCH TAY' },
     { w: 5, fl: 3, wall: '#d9c9a0', band: '#1c56a0' },
   ] },
   // --- (SA-5) PHAN BỘI CHÂU ~18-23 (đầu phố ẩm thực): Cafe 18 + Cơm thố Bách Khoa + Bún Ngan ---
   { name: 'sa_pbc132', cx: -114.1, cz: 9.9, nx: 0.184, nz: 0.983, side: -1, front: 6.6, D: 9, lots: [
-    { w: 8, fl: 3, kind: 'glass', wall: 0x6b533c, band: '#2e6ea5', sign: 'CAFE 18' },
-    { w: 6, fl: 3, wall: '#efd98a', band: '#c01822', sign: 'CƠM THỐ BÁCH KHOA', ssz: 34 },
-    { w: 5, fl: 3, wall: '#f2ede2', band: '#d8862a', sign: 'BÚN NGAN 16' },
+    { w: 8, fl: 3, kind: 'glass', wall: 0x6b533c, band: '#2e6ea5', sign: 'CÀ PHÊ' },
+    { w: 6, fl: 3, wall: '#efd98a', band: '#c01822', sign: 'CƠM', ssz: 34 },
+    { w: 5, fl: 3, wall: '#f2ede2', band: '#d8862a', sign: 'BÚN NGAN' },
   ] },
   // --- (SA-6) LÃN ÔNG ~21-34: PG Bank cam-trắng + cửa hàng phụ kiện da + thời trang kính ---
   { name: 'sa_lanong137', cx: -307.7, cz: 69.0, nx: -0.954, nz: 0.298, side: -1, front: 6.6, D: 9, lots: [
     { w: 8, fl: 3, wall: '#f2f2f0', band: '#e46a1b', sign: 'NGÂN HÀNG', ssz: 46 },
-    { w: 5, fl: 4, wall: '#e2ded4', band: '#c01822', sign: 'ANH · PVC' },
+    { w: 5, fl: 4, wall: '#e2ded4', band: '#c01822', sign: 'VẬT LIỆU XÂY DỰNG' },
     { w: 5, fl: 3, kind: 'glass', wall: 0xeef1f4, band: '#232326' },
   ] },
   // --- (SA-7) LÝ THƯỜNG KIỆT ~115-146 bờ ĐN: 11994 Barbers đá đen + chợ quần áo + Trầm Thống ---
   { name: 'sa_ltk497_se', cx: -315.9, cz: -84.2, nx: -0.829, nz: -0.559, side: -1, front: 5.4, D: 8, lots: [
-    { w: 8, fl: 2, wall: '#232326', band: '#c9a227', sign: '11994 BARBERS', sfg: '#c9a227' },
+    { w: 8, fl: 2, wall: '#232326', band: '#c9a227', sign: 'SALON TÓC', sfg: '#c9a227' },
     { w: 8, fl: 3, wall: '#e6d3a8', band: '#8a5a2f', sign: 'THỜI TRANG' },
-    { w: 4, fl: 3, wall: '#3a3d42', band: '#b8860b', sign: 'TRẦM THỐNG', sfg: '#e8c766' },
+    { w: 4, fl: 3, wall: '#3a3d42', band: '#b8860b', sign: 'ĐỒ THỜ', sfg: '#e8c766' },
   ] },
   // --- (SA-8) LÝ THƯỜNG KIỆT bờ TB: nhà ống ban công vòm vàng + shophouse đá đen + nhà ống vàng ---
   { name: 'sa_ltk497_nw', cx: -315.9, cz: -84.2, nx: -0.829, nz: -0.559, side: 1, front: 9.0, D: 8, lots: [
@@ -16167,12 +16167,12 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
 {
   const cx = 161.4, cz = 642.1, nx = 0.204, nz = 0.979;
   s2bRow(cx, cz, nx, nz, 1, 10, 10, [
-    { w: 10, fl: 2, wall: '#b23b34', band: '#f2c200', sign: 'ĐỒ THỜ THỊNH TUYẾT', sfg: '#7a1f24' },
-    { w: 8, fl: 2, wall: '#c94a2f', band: '#c01822', sign: 'ĐỒ THỜ UNG NGHI' },
+    { w: 10, fl: 2, wall: '#b23b34', band: '#f2c200', sign: 'ĐỒ THỜ', sfg: '#7a1f24' },
+    { w: 8, fl: 2, wall: '#c94a2f', band: '#c01822', sign: 'ĐỒ THỜ' },
   ], 's2b_tohieu368_dong');
   s2bRow(cx, cz, nx, nz, -1, 10, 10, [
     { w: 10, fl: 2, wall: '#8a5a30', band: '#5a3a1e', sign: 'NỘI THẤT' },
-    { w: 8, fl: 3, wall: '#eef1f4', band: '#1c56a0', sign: 'NGÔ GIA NỘI THẤT' },
+    { w: 8, fl: 3, wall: '#eef1f4', band: '#1c56a0', sign: 'NỘI THẤT' },
   ], 's2b_tohieu368_tay');
 }
 
@@ -16182,8 +16182,8 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
 {
   const cx = -703.0, cz = 820.9, nx = 0.202, nz = 0.979;
   s2bRow(cx, cz, nx, nz, 1, 10, 10, [
-    { w: 12, fl: 3, wall: '#eef1f4', band: '#c8102e', sign: 'XE MÁY LONG TRANG', sfg: '#ffe08a' },
-    { w: 7, fl: 4, wall: '#f4ece0', band: '#b8860b', sign: 'BẾP TRƯỜNG THỊNH' },
+    { w: 12, fl: 3, wall: '#eef1f4', band: '#c8102e', sign: 'XE MÁY', sfg: '#ffe08a' },
+    { w: 7, fl: 4, wall: '#f4ece0', band: '#b8860b', sign: 'THIẾT BỊ NHÀ BẾP' },
   ], 's2b_tohieu168_bac');
   s2bRow(cx, cz, nx, nz, -1, 10, 10, [
     { w: 9, fl: 3, wall: '#dfe6ea', kind: 'glass' },
@@ -16198,7 +16198,7 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   const cx = -235.9, cz = 724.5, nx = 0.202, nz = 0.979;
   s2bRow(cx, cz, nx, nz, 1, 10, 12, [
     { w: 12, fl: 5, wall: '#cfd3d2', kind: 'tower' },
-    { w: 10, fl: 4, wall: '#ece0bd', band: '#1c56a0', sign: 'SEOUL CENTER' },
+    { w: 10, fl: 4, wall: '#ece0bd', band: '#1c56a0', sign: 'MỸ PHẨM' },
   ], 's2b_tohieu465_bac');
   s2bRow(cx, cz, nx, nz, -1, 10, 12, [
     { w: 16, fl: 4, wall: '#e8d9a8', band: '#8a1f24', sign: 'CÔNG SỞ' },
@@ -16212,8 +16212,8 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
 {
   const cx = 345.5, cz = 841.2, nx = 0.983, nz = -0.186;
   s2bRow(cx, cz, nx, nz, 1, 8, 9, [
-    { w: 7, fl: 2, wall: '#6a4a2c', band: '#4a3620', sign: 'BeU ACADEMY', sfg: '#e8c96a' },
-    { w: 6, fl: 4, wall: '#eef1f4', band: '#0c7a3c', sign: 'NHA KHOA KHANG VŨ' },
+    { w: 7, fl: 2, wall: '#6a4a2c', band: '#4a3620', sign: 'MỸ PHẨM - SPA', sfg: '#e8c96a' },
+    { w: 6, fl: 4, wall: '#eef1f4', band: '#0c7a3c', sign: 'NHA KHOA' },
   ], 's2b_hangkenh193_dong');
   s2bRow(cx, cz, nx, nz, -1, 8, 9, [
     { w: 5, fl: 2, wall: '#eadcae', band: '#1c56a0', sign: 'BÁNH CUỐN SƯỜN' },
@@ -16228,10 +16228,10 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   const cx = -508.5, cz = 673.4, nx = -0.977, nz = 0.212;
   s2bRow(cx, cz, nx, nz, 1, 8, 8, [
     { w: 5, fl: 4, wall: '#eef1f4', band: '#1c56a0', sign: 'CỬA HÀNG SƠN', sfg: '#ffe08a' },
-    { w: 4, fl: 4, wall: '#ece0bd', band: '#d8862a', sign: 'CANDI STORE' },
+    { w: 4, fl: 4, wall: '#ece0bd', band: '#d8862a', sign: 'TẠP HÓA' },
   ], 's2b_catcut245_a');
   s2bRow(cx, cz, nx, nz, -1, 8, 8, [
-    { w: 5, fl: 3, wall: '#f4ece0', band: '#c01822', sign: 'ĐÔNG LỢI SÁCH' },
+    { w: 5, fl: 3, wall: '#f4ece0', band: '#c01822', sign: 'NHÀ SÁCH' },
     { w: 4, fl: 3, wall: '#eef1f4', band: '#0c7a3c' },
   ], 's2b_catcut245_b');
 }
@@ -16243,11 +16243,11 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   const cx = -564.8, cz = 395.9, nx = -0.982, nz = 0.189;
   s2bRow(cx, cz, nx, nz, 1, 8, 10, [
     { w: 12, fl: 4, wall: '#c0392b', band: '#f2c200', sign: 'MẸ & BÉ', sfg: '#7a1f24' },
-    { w: 5, fl: 4, wall: '#e58bb0', band: '#8e2f80', sign: 'Stella' },
+    { w: 5, fl: 4, wall: '#e58bb0', band: '#8e2f80', sign: 'NỘI THẤT' },
   ], 's2b_catcut148_a');
   s2bRow(cx, cz, nx, nz, -1, 8, 10, [
     { w: 6, fl: 4, wall: '#ece7dc', sign: 'KHU DÂN CƯ 30 CÁT CỤT', kind: 'gate' },
-    { w: 8, fl: 3, wall: '#eef1f4', band: '#e05a8a', sign: 'Shop MiiU' },
+    { w: 8, fl: 3, wall: '#eef1f4', band: '#e05a8a', sign: 'MẸ & BÉ' },
   ], 's2b_catcut148_b');
 }
 
@@ -16258,10 +16258,10 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   const cx = -428.1, cz = 945.4, nx = 0.575, nz = -0.818;
   s2bRow(cx, cz, nx, nz, 1, 8, 9, [
     { w: 6, fl: 4, wall: '#cfd3d2', band: '#1450a0', sign: 'NHÀ THUỐC', sfg: '#ffffff' },
-    { w: 6, fl: 3, wall: '#f4ece0', band: '#d8862a', sign: 'TẠP HÓA HẰNG TÚ' },
+    { w: 6, fl: 3, wall: '#f4ece0', band: '#d8862a', sign: 'TẠP HÓA' },
   ], 's2b_duhang187_a');
   s2bRow(cx, cz, nx, nz, -1, 8, 9, [
-    { w: 5, fl: 3, wall: '#b9bdbc', band: '#1c56a0', sign: 'CAFE 106' },
+    { w: 5, fl: 3, wall: '#b9bdbc', band: '#1c56a0', sign: 'CÀ PHÊ' },
     { w: 6, kind: 'tin', wall: '#cdbf9a', band: '#2f7a9a' },
   ], 's2b_duhang187_b');
 }
@@ -16272,8 +16272,8 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
 {
   const cx = -266.1, cz = 1059.2, nx = 0.575, nz = -0.818;
   s2bRow(cx, cz, nx, nz, 1, 8, 8, [
-    { w: 5, fl: 3, wall: '#eef1f4', band: '#1450a0', sign: 'NGUYỆT NGA ĐIỆN NƯỚC' },
-    { w: 6, fl: 3, wall: '#f1ede4', band: '#0c7a3c', sign: 'HOA CƯỚI AN THẢO' },
+    { w: 5, fl: 3, wall: '#eef1f4', band: '#1450a0', sign: 'ĐIỆN NƯỚC' },
+    { w: 6, fl: 3, wall: '#f1ede4', band: '#0c7a3c', sign: 'HOA TƯƠI' },
   ], 's2b_duhang184_a');
   s2bRow(cx, cz, nx, nz, -1, 8, 8, [
     { w: 5, fl: 2, wall: '#d8b48a', kind: 'french' },
@@ -16289,7 +16289,7 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   const cx = -191.3, cz = 272.7, nx = -0.992, nz = 0.125;
   // -n = phía ĐÔNG (dãy shophouse); +n = phía TÂY (cổng trường GLB) → BỎ +n
   s2bRow(cx, cz, nx, nz, -1, 10, 11, [
-    { w: 14, fl: 2, wall: '#eef1f4', band: '#c01822', sign: 'D&T SPORT', sfg: '#232326' },
+    { w: 14, fl: 2, wall: '#eef1f4', band: '#c01822', sign: 'THỂ THAO', sfg: '#232326' },
     { w: 10, fl: 2, wall: '#e8d9a8', band: '#c8102e', sign: 'BÁNH ĐA CUA HẢI SẢN' },
     { w: 12, fl: 2, wall: '#e6d8a8', kind: 'french' },
   ], 's2b_melinh261_dong');
@@ -16301,8 +16301,8 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
 {
   const cx = -500.1, cz = 827.9, nx = 0.880, nz = 0.474;
   s2bRow(cx, cz, nx, nz, 1, 8, 8, [
-    { w: 4, fl: 3, wall: '#eef1f4', band: '#c01822', sign: 'PATE CỘT ĐÈN' },
-    { w: 4, fl: 4, wall: '#f1ede4', band: '#1c56a0', sign: 'MINH NGÂN' },
+    { w: 4, fl: 3, wall: '#eef1f4', band: '#c01822', sign: 'BÁNH MÌ' },
+    { w: 4, fl: 4, wall: '#f1ede4', band: '#1c56a0', sign: 'VÀNG BẠC' },
   ], 's2b_chuahang246_a');
   s2bRow(cx, cz, nx, nz, -1, 8, 8, [
     { w: 4, kind: 'tin', wall: '#cdbf9a', band: '#2f6ea5' },
@@ -16319,7 +16319,7 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   // +n center=(649.0,787.9) = bờ TÂY-BẮC (dãy shophouse); SVĐ ở bờ kia → chỉ +n
   s2bRow(cx, cz, nx, nz, 1, 10, 12, [
     { w: 14, fl: 2, wall: '#e6d8a8', kind: 'french' },
-    { w: 5, fl: 4, wall: '#eef1f4', band: '#1c56a0', sign: 'NHA KHOA NAVI' },
+    { w: 5, fl: 4, wall: '#eef1f4', band: '#1c56a0', sign: 'NHA KHOA' },
     { w: 5, fl: 3, wall: '#cf6a2a', band: '#c01822', sign: 'TIỆM VÀNG — KIM HOÀN', sfg: '#ffe08a' },
   ], 's2b_lachtray061_tay');
 }
@@ -16496,7 +16496,7 @@ function s1Villa(P, opt) {
     body.position.y = H / 2; g.add(body);
     const sb = new THREE.Mesh(new THREE.BoxGeometry(P.W + 0.1, H * 0.42, P.D + 0.1), mat(0xf0a81e)); sb.position.y = H * 0.78; g.add(sb);
     const s1a = new THREE.Mesh(new THREE.PlaneGeometry(P.W * 0.9, H * 0.26), s1Sign('LỐP XE', '#f0a81e', '#1a1a1a', 60)); s1a.position.set(0, H * 0.82, P.D / 2 + 0.09); g.add(s1a);
-    const s1b = new THREE.Mesh(new THREE.PlaneGeometry(P.W * 0.86, 0.8), s1Sign('LỐP XE HÀNG HIỆU CỦA ĐỨC', '#f0a81e', '#1a1a1a', 34)); s1b.position.set(0, H * 0.6, P.D / 2 + 0.09); g.add(s1b);
+    const s1b = new THREE.Mesh(new THREE.PlaneGeometry(P.W * 0.86, 0.8), s1Sign('LỐP XE', '#f0a81e', '#1a1a1a', 34)); s1b.position.set(0, H * 0.6, P.D / 2 + 0.09); g.add(s1b);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 's1_bb_conti'; scene.add(g);
     s1Register(P);
   } }
@@ -16542,20 +16542,20 @@ function s1ShopRow(P, cols, heroes, gateSeg) {
 // ===========================================================================
 // (5) DÃY SHOPHOUSE HẠ LÝ #32-55 — nhà ống 3T liền kề sát vỉa hè (pano_103).
 //     ẢNH: nhà ống 3T san sát kem/xanh nhạt/vàng, showroom NHÔM KÍNH trệt, ban
-//     công con tiện, NHÀ THUỐC HÀ THÀNH chữ thập, 'NHÔM KÍNH HIÊN ANH'. ===
+//     công con tiện, NHÀ THUỐC HÀ THÀNH chữ thập, 'NHÔM KÍNH'. ===
 { const P = { key: 's1_haly_ong', ...S1_PLACEMENTS.s1_haly_ong };
   s1ShopRow(P, ['#ece2c6', '#d7e2d2', '#eadfae'],
-    [{ seg: 0, txt: 'NHÀ THUỐC HÀ THÀNH', bg: '#ffffff', fg: '#c62828', px: 34, cross: true },
-     { seg: 1, txt: 'NHÔM KÍNH HIÊN ANH', bg: '#1c56a0', fg: '#ffffff', px: 34 }], -1); }
+    [{ seg: 0, txt: 'NHÀ THUỐC', bg: '#ffffff', fg: '#c62828', px: 34, cross: true },
+     { seg: 1, txt: 'NHÔM KÍNH', bg: '#1c56a0', fg: '#ffffff', px: 34 }], -1); }
 
 // ===========================================================================
 // (6) DÃY SHOPHOUSE HẠ LÝ #39-42 — nhà ống 3T liền kề (pano_104). ẢNH: nhà ống
-//     3T kem/nâu, showroom kính 'NEU', tiệm gội đầu THU HÀ, một lô có CỔNG CHUI
+//     3T kem/nâu, showroom kính 'SHOWROOM', tiệm gội đầu THU HÀ, một lô có CỔNG CHUI
 //     xuyên gầm (số 42). ===
 { const P = { key: 's1_haly_ong2', ...S1_PLACEMENTS.s1_haly_ong2 };
   s1ShopRow(P, ['#e7ddc2', '#dfe6df', '#efe6cf'],
-    [{ seg: 0, txt: 'SHOWROOM · NEU', bg: '#22252a', fg: '#ffffff', px: 36 },
-     { seg: 2, txt: 'THU HÀ · gội đầu', bg: '#b0367a', fg: '#ffffff', px: 34 }], 1); }
+    [{ seg: 0, txt: 'SHOWROOM', bg: '#22252a', fg: '#ffffff', px: 36 },
+     { seg: 2, txt: 'SALON TÓC', bg: '#b0367a', fg: '#ffffff', px: 34 }], 1); }
 
 
   // ===== GRIND BỀ MẶT s2 NAM (bỏ 4 block trùng) =====
@@ -16681,7 +16681,7 @@ const s2Row = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   ], 's2_hosen_dong');
   // bờ TÂY (-n): YADEA showroom kính + tòa xám đục lỗ 4T
   s2Row(cx, cz, nx, nz, -1, 10, 12, [
-    { w: 18, fl: 2, wall: '#cfd3d2', band: '#d81f26', sign: 'XE ĐIỆN VIỆT THANH', kind: 'glass' },
+    { w: 18, fl: 2, wall: '#cfd3d2', band: '#d81f26', sign: 'XE ĐIỆN', kind: 'glass' },
     { w: 14, fl: 4, wall: '#3a3d42', band: '#2b2e33' },
   ], 's2_hosen_tay');
 }
@@ -16703,7 +16703,7 @@ const s2Row = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   ], 's2_hangkenh45_tay');
   // cụm 66-72 (z771): bờ ĐÔNG tiệm vàng Đức Phúc; bờ TÂY cấp-4 mái tôn + shophouse
   s2Row(337.2, 771.1, nx, nz, 1, 8, 10, [
-    { w: 6, fl: 4, wall: '#f4ece0', band: '#c01822', sign: 'ĐỨC PHÚC', sfg: '#f2c200' },
+    { w: 6, fl: 4, wall: '#f4ece0', band: '#c01822', sign: 'CỬA HÀNG', sfg: '#f2c200' },
     { w: 6, fl: 3, wall: '#eef1f4', band: '#1c56a0' },
   ], 's2_hangkenh70_dong');
   s2Row(337.2, 771.1, nx, nz, -1, 8, 9, [
@@ -16723,7 +16723,7 @@ const s2Row = (cx, cz, nx, nz, side, hw, D, lots, name) => {
     { w: 5, fl: 3, wall: '#f4b8a0', band: '#c01822' },
   ], 's2_chuahang_a');
   s2Row(cx, cz, nx, nz, -1, 8, 8, [
-    { w: 5, fl: 3, wall: '#f4b8a0', band: '#c01822', sign: 'TẠP HÓA 47' },
+    { w: 5, fl: 3, wall: '#f4b8a0', band: '#c01822', sign: 'TẠP HÓA' },
     { w: 5, fl: 2, wall: '#e9e6df', band: '#1f7a3c', sign: 'DẦU NHỚT' },
   ], 's2_chuahang_b');
 }
@@ -16738,7 +16738,7 @@ const s2Row = (cx, cz, nx, nz, side, hw, D, lots, name) => {
     { w: 12, fl: 3, wall: '#e9e6df', band: '#c8102e', sign: 'SIÊU THỊ', sfg: '#f2c200' },
   ], 's2_catcut_winmart');
   s2Row(cx, cz, nx, nz, -1, 8, 10, [
-    { w: 12, fl: 4, wall: '#eef1f4', band: '#232326', sign: 'ONLY HAIR' },
+    { w: 12, fl: 4, wall: '#eef1f4', band: '#232326', sign: 'SALON TÓC' },
     { w: 10, fl: 3, wall: '#cf5a2a', band: '#1c56a0', sign: 'PHỤ KIỆN' },
   ], 's2_catcut_thoitrang');
 }
@@ -16767,7 +16767,7 @@ const s2Row = (cx, cz, nx, nz, side, hw, D, lots, name) => {
 {
   const cx = -495.2, cz = 885.3, nx = 0.684, nz = -0.730;
   s2Row(cx, cz, nx, nz, 1, 8, 10, [
-    { w: 5, fl: 3, wall: '#232326', band: '#232326', sign: 'KIM NAIL', sfg: '#f2c200' },
+    { w: 5, fl: 3, wall: '#232326', band: '#232326', sign: 'NAIL', sfg: '#f2c200' },
     { w: 4, fl: 3, wall: '#9ea9ad', band: '#1c56a0' },
   ], 's2_duhang150_a');
   s2Row(cx, cz, nx, nz, -1, 8, 10, [
@@ -16783,7 +16783,7 @@ const s2Row = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   const cx = -299.2, cz = 1036.0, nx = 0.575, nz = -0.818;
   s2Row(cx, cz, nx, nz, 1, 8, 10, [
     { w: 5, fl: 4, wall: '#d8d5cc', band: '#26262c', kind: 'glass' },
-    { w: 5, fl: 4, wall: '#eef1f4', band: '#0c7a3c', sign: 'NT HƯƠNG GIANG' },
+    { w: 5, fl: 4, wall: '#eef1f4', band: '#0c7a3c', sign: 'NHÀ THUỐC' },
   ], 's2_duhang50_a');
   s2Row(cx, cz, nx, nz, -1, 8, 10, [
     { w: 6, fl: 4, wall: '#eef1f4', band: '#1c56a0', sign: 'NHÀ THUỐC' },
@@ -16876,7 +16876,7 @@ const s3FinW = (g, x, z, W, D, ry, clearR) => {
     s3Body(g, W, H, D, s3Facade('#e7dab4', '#6a4a28', 12, 2));   // vàng kem + cửa lá sách nâu
     s3Wins(g, W, D, H, FL); s3Glass(g, W, FH, D);
     s3Hip(g, W, D, H, 0x9a3f2c);                                 // mái ngói đỏ
-    s3Band(g, W, D, H + 0.4, 'TRỤ SỞ CƠ QUAN — 45 LƯƠNG KHÁNH THIỆN', '#1a3f6e', '#f0e6cf', 26);
+    s3Band(g, W, D, H + 0.4, 'CƠ QUAN', '#1a3f6e', '#f0e6cf', 26);
     s3Fence(g, W, D, 2.0, 0x28282b);                             // rào sắt đen dọc sân
     s3FinW(g, x, z, W, D, ry, W / 2 + 6);
   }
@@ -17161,7 +17161,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
 // ===========================================================================
 // (S1) pano_252 (−45,−196.6) HOÀNG VĂN THỤ ~số 45–47 — dãy nhà ống/shophouse
-//   2T mật độ cao (audit h270: 'HOÀNG NGÂN 47', 'AnAn Made in VN', 'NỘI THẤT',
+//   2T mật độ cao (audit h270: 'CỬA HÀNG', 'AnAn Made in VN', 'NỘI THẤT',
 //   'HUNG'). Dãy LIỀN KỀ sát vỉa hè phía TÂY (h270). off 14 → x=−59; ry=+π/2
 //   (mặt quay ĐÔNG về pano); trải dọc phố theo z, mỗi lô 6m.
 // ===========================================================================
@@ -17169,10 +17169,10 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   const [ox, oz] = s4Off(-45, -196.6, 270, 14);      // (−59, −196.6)
   const ry = s4Ry(270);                               // = +π/2
   const ROW = [                                       // [dz dọc phố, W, FL, tường, biển, nền]
-    [-9, 6, 2, 0xf1ece0, 'HOÀNG NGÂN 47', '#b91c1c'],
-    [-3, 6, 2, 0xe7d9a0, 'AnAn — THỜI TRANG', '#0e5a8a'],
+    [-9, 6, 2, 0xf1ece0, 'CỬA HÀNG', '#b91c1c'],
+    [-3, 6, 2, 0xe7d9a0, 'THỜI TRANG', '#0e5a8a'],
     [ 3, 6, 3, 0xd8cfc0, 'NỘI THẤT', '#22252a'],
-    [ 9, 6, 2, 0xdfe6df, 'HÙNG — CHO THUÊ NHÀ', '#c1201a'],
+    [ 9, 6, 2, 0xdfe6df, 'CHO THUÊ NHÀ', '#c1201a'],
   ];
   for (const [dz, W, FL, wall, txt, bg] of ROW) {
     const [x, z] = localPt(ox, oz, dz, 0, ry);        // trải theo trục dài (local X = dọc phố)
@@ -17183,7 +17183,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 // ===========================================================================
 // (S2) pano_253 (−40.6,−240.5) HOÀNG VĂN THỤ (nút đèn ~số 35) — toà TÂN CỔ ĐIỂN
 //   TRẮNG 2T mặt vòm, cột trang trí (audit h90: 'ELISE', 'CHRISBELLA' túi xách,
-//   'KARAOKE 35'). Phía ĐÔNG (h90). off 16 → x=−24.6; ry=−π/2 (mặt quay TÂY).
+//   'KARAOKE'). Phía ĐÔNG (h90). off 16 → x=−24.6; ry=−π/2 (mặt quay TÂY).
 // ===========================================================================
 {
   const [x, z] = s4Off(-40.6, -240.5, 90, 16);        // (−24.6, −240.5)
@@ -17200,7 +17200,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     arch.rotation.z = Math.PI / 2; arch.position.set(0, 2.6, D / 2 + 0.1); g.add(arch);
     const cornice = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, 0.6, D + 0.8), mat(0xece7dc)); cornice.position.y = H + 0.3; g.add(cornice);
     // 3 biển thời trang trên mặt tiền
-    const S = [['THỜI TRANG', '#7a1533', -8.5], ['TÚI XÁCH', '#1c1c1c', 0], ['KARAOKE 35', '#8e1f24', 8.5]];
+    const S = [['THỜI TRANG', '#7a1533', -8.5], ['TÚI XÁCH', '#1c1c1c', 0], ['KARAOKE', '#8e1f24', 8.5]];
     for (const [txt, bg, sx] of S) {
       const s = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.2), s4Sign(txt, bg, '#ffd21a', 40));
       s.position.set(sx, H - 1.1, D / 2 + 0.12); g.add(s);
@@ -17241,18 +17241,18 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
 // ===========================================================================
 // (S4) pano_236 (224.6,−20) TRẦN HƯNG ĐẠO góc số 2 — TOÀ GÓC HIỆN ĐẠI TRẮNG 7T
-//   bo tròn (audit h0: 'GIABAO EDU – IELTS', 'PHAM café & bistro', ban công).
+//   bo tròn (audit h0: 'TRUNG TÂM NGOẠI NGỮ', 'PHAM café & bistro', ban công).
 //   Phía BẮC (h0). off 16 → (224.6,−36); ry=0 (mặt quay NAM về pano).
 // ===========================================================================
 {
   const [x, z] = s4Off(224.6, -20, 0, 16);            // (224.6, −36)
   const ry = s4Ry(0);
-  const g = s4Tower(x, z, ry, 18, 16, 7, 0xf2f0ea, 's4_giabao_thd', 'GIABAO EDU — IELTS', '#0e5aa8');
+  const g = s4Tower(x, z, ry, 18, 16, 7, 0xf2f0ea, 's4_giabao_thd', 'TRUNG TÂM NGOẠI NGỮ', '#0e5aa8');
   if (g) {
     // góc bo tròn kính (1/4 trụ) ở cạnh mặt tiền
     const corner = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 7 * 3.3, 16, 1, false, 0, Math.PI / 2), sharedMats.window);
     corner.position.set(18 / 2 - 4.4, 7 * 3.3 / 2, 16 / 2 - 4.4); g.add(corner);
-    const cafe = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), s4Sign('PHAM • café & bistro', '#22252a', '#e8c85a', 38));
+    const cafe = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), s4Sign('CÀ PHÊ', '#22252a', '#e8c85a', 38));
     cafe.position.set(0, 2.4, 16 / 2 + 0.14); g.add(cafe);
   }
 }
@@ -17287,23 +17287,23 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 }
 
 // ===========================================================================
-// (S6) pano_238 (95.9,40.2) TRẦN HƯNG ĐẠO số 24 — 'SAIGON LOCAL' nhà GỖ xanh rêu
+// (S6) pano_238 (95.9,40.2) TRẦN HƯNG ĐẠO số 24 — 'QUÁN ĂN' nhà GỖ xanh rêu
 //   2T (audit h0, ban công gỗ, biển '97%') + shophouse cổ XANH NGỌC mặt VÒM
-//   ('TRÀ CÚC HOA VÀNG'). Cả hai phía BẮC (h0), kề nhau dọc phố.
+//   ('TRÀ'). Cả hai phía BẮC (h0), kề nhau dọc phố.
 // ===========================================================================
 {
   const [ox, oz] = s4Off(95.9, 40.2, 0, 16);          // (95.9, 24.2)
   const ry = s4Ry(0);
   // Saigon Local — nhà gỗ xanh rêu 2T
   const g = s4Shop(ox, oz, ry, 12, 10, 2, 0x4a5d43, 's4_saigonlocal_thd',
-    [['SAIGON LOCAL', '#1c1c1c', '#e8c85a', 6.2], ['97%', '#22252a', '#ffffff', 3.4]]);
+    [['QUÁN ĂN', '#1c1c1c', '#e8c85a', 6.2], ['97%', '#22252a', '#ffffff', 3.4]]);
   if (g) { // ban công gỗ tầng 2
     const bal = new THREE.Mesh(new THREE.BoxGeometry(12 * 0.9, 0.3, 1.4), mat(0x6b4a2e)); bal.position.set(0, 3.4, 10 / 2 + 0.7); g.add(bal);
   }
   // shophouse cổ xanh ngọc mặt vòm — kề bên (local X +7 dọc phố)
   const [tx, tz] = localPt(ox, oz, 9, 0, ry);
   const gt = s4Shop(tx, tz, ry, 6, 9, 3, 0x2f8f86, 's4_tracuc_thd',
-    [['TRÀ CÚC HOA VÀNG', '#c98a1a', '#ffffff', 6.0]]);
+    [['TRÀ', '#c98a1a', '#ffffff', 6.0]]);
   if (gt) {
     const arch = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 2.4, 12, 1, false, -Math.PI / 2, Math.PI), sharedMats.window);
     arch.rotation.z = Math.PI / 2; arch.position.set(0, 2.4, 9 / 2 + 0.1); gt.add(arch);
@@ -17871,7 +17871,9 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       }
       return out;
     };
-    for (const [k, P] of Object.entries(LM_POLY)) claimPoly(expandPoly(P, 3), k === 'square' ? 'plaza' : 'landmark', k);
+    // bvviettiep = KHUÔN VIÊN thật (way amenity=hospital ∪ bãi xe, không GLB lệch) → claim ĐÚNG vòng, KHÔNG đệm 3 m: đệm giết thêm 8 nhà
+    // dân ngoài khuôn viên (ô dân cư khoét tây-bắc, dãy Trần Nguyên Hãn — đo hp-world-work/viettiep/probe7.mjs)
+    for (const [k, P] of Object.entries(LM_POLY)) claimPoly(k === 'bvviettiep' ? P : expandPoly(P, 3), k === 'square' ? 'plaza' : 'landmark', k);
     // (2) W2-E: mọi GLB/khối địa danh nay KHỚP LM_POLY (world.js khối địa danh, LM_FIT) → bỏ các vòng tròn bù GLB lệch/to cũ
     // (nhà hát r28, bưu điện, bảo tàng, nhà thờ, ga r30, THPT r44, đình HK, chùa Hàng, NHNN r34, đền Tam Kỳ, chợ Sắt r60) — chúng
     // giết cả nhà thật NGOÀI footprint. Chỉ giữ cho địa danh KHÔNG có đa giác (đền Nghè: GLB lùi 9 m sau cổng; Nhà Kèn) + sân nhà thờ.
@@ -17974,7 +17976,9 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // W3-B Ô ĐẤT: mặt phố của KHUÔN VIÊN (tường rào/hàng rào sắt + cổng) và ĐẤT TRỐNG (rào tôn/tường lô) — generator không
     // còn bịa nhà ống vào đó (tools/parcels_ev.mjs). Cắt theo footprint SỐNG (sau claims) + nhà ô giữ; va chạm bọc resolveCollisions.
     { const _par = buildParcels(scene, { groundHeightNoDeck, landH: LAND_H, D: world.rbData, grid: world.rbGrid, cellKept: world.cellKept, maxR: BUILD_RADIUS,
-      surfaceAt: world.roadNet && world.roadNet.surfaceAt });
+      surfaceAt: world.roadNet && world.roadNet.surfaceAt,
+      // BV Việt Tiệp tự dựng rào + 3 cổng (khối 'bvviettiep' sau) → bỏ rào/cổng dữ liệu trong khuôn viên + dải 7 m tới mép sau vỉa hè
+      skipRings: LM_POLY.bvviettiep ? [expandPoly(LM_POLY.bvviettiep, 7)] : [] });
       world.parcels = _par;
       if (_par.segs.length) { const _rc = world.resolveCollisions; world.resolveCollisions = (p, pr = 0.45) => { _rc(p, pr); _par.collide(p, pr); }; } }
   }
@@ -18876,6 +18880,10 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // khối SAU nhà hát (sân khấu + phòng ban, pano_052 h270 / pano_053 h270 thật): 2 tầng cao vàng kem, cửa sổ cao khung trát trắng
     opera:    { wall: '#e9d7a2', trim: '#f6efdc', frame: '#f3ead0', glass: '#36352f', shut: '#e9d7a2', bayW: 4.8, storeyH: 6.4, kind: 'shutter' },
     hoard:    { wall: '#c3c8ca', trim: '#2f5f9e', frame: '#8c9295', glass: '#000000', shut: '#000000', bayW: 2.0, storeyH: 3.5, kind: 'hoard' },
+    // BV Hữu nghị Việt Tiệp (21/10/2026): khối khám/điều trị kem trắng cửa sổ dải kính xanh nhạt; khối cũ (mái ngói, nhà thương
+    // thời Pháp) vàng kem cửa chớp xanh lá — màu chung theo loại công trình, hiệu chỉnh lại theo ảnh chủ dự án tự chụp
+    hospital:     { wall: '#ece7da', trim: '#f7f4ec', frame: '#d9d4c6', glass: '#3f5866', shut: '#cfd6d2', bayW: 3.4, storeyH: 3.6, kind: 'band' },
+    hospital_old: { wall: '#e8d6a6', trim: '#f6efdc', frame: '#f2ead2', glass: '#33403f', shut: '#3f6a4e', bayW: 3.6, storeyH: 4.2, kind: 'shutter' },
   };
   // ĐÊM: emissive = lưới LM_EMN gian × LM_EMS tầng (ô thấp phân giải), mỗi ô sáng/tắt theo hash — không còn MỌI cửa cùng sáng
   // (phản biện W2-E); map ngày vẫn 1 gian × 1 tầng. Mỗi texture có ma trận UV riêng (r160) → emissiveMap.repeat = 1/lưới.
@@ -18955,13 +18963,16 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     _lmMats.set(style, m);
     return m;
   }
-  const LM_ROOF = { tile: ['#a5533e', '#8e4232'], slate: ['#5d6369', '#4c5257'], conc: ['#a9a59b', '#8f8b82'], green: ['#4f7a5c', '#3f654b'], temple: ['#8a4a32', '#6e3a28'] };
+  const LM_ROOF = { tile: ['#a5533e', '#8e4232'], slate: ['#5d6369', '#4c5257'], conc: ['#a9a59b', '#8f8b82'], green: ['#4f7a5c', '#3f654b'], temple: ['#8a4a32', '#6e3a28'],
+    maroon: ['#7a3a30', '#632d25'],   // ngói đỏ-nâu sẫm (Nhà A BV Việt Tiệp)
+    tin: ['#6f7d86', '#5c6870'] };    // tôn sóng xanh xám (căng tin/Nhà N BV Việt Tiệp) — vẽ gân dọc, không vảy ngói
   function lmRoofMat(kind) {
     const k = 'roof_' + kind; let m = _lmMats.get(k); if (m) return m;
     const [c0, c1] = LM_ROOF[kind];
     const tex = makeTex(128, 128, (g, w, h) => {
       g.fillStyle = c0; g.fillRect(0, 0, w, h);
       if (kind === 'conc') { for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(40,38,30,${(0.04 + 0.06 * _lmHash(i, 3)).toFixed(3)})`; g.fillRect(_lmHash(i, 1) * w, _lmHash(i, 2) * h, 3 + 9 * _lmHash(i, 4), 3 + 9 * _lmHash(i, 6)); } return; }
+      if (kind === 'tin') { for (let x = 0; x < w; x += 8) { g.fillStyle = c1; g.fillRect(x + 5, 0, 3, h); g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(x + 1, 0, 2, h); } for (let i = 0; i < 10; i++) { g.fillStyle = 'rgba(90,60,40,0.08)'; g.fillRect(_lmHash(i, 31) * w, 0, 6, h * (0.3 + 0.7 * _lmHash(i, 32))); } return; }
       for (let y = 0; y < h; y += 8) { g.fillStyle = c1; g.fillRect(0, y + 6, w, 2); for (let x = (y / 8) % 2 ? 0 : 6; x < w; x += 12) { g.fillStyle = `rgba(0,0,0,${(0.05 + 0.08 * _lmHash(x, y)).toFixed(3)})`; g.fillRect(x, y, 2, 6); } }
     }, 'lmroof_' + kind);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -19196,10 +19207,12 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // ĐA GIÁC NÉ PHỐ: đẩy từng cạnh vào trong (bước 0,25 m) tới khi mọi điểm lấy mẫu (1 m) của cạnh ra ngoài lòng đường + VỈA HÈ
   // (roadNet.surfaceAt > 0,02) rồi thêm lề m; đỉnh mới = giao 2 đường cạnh liền kề. ring.off[i] = độ lùi cạnh i (0 = không chạm phố).
   // Khối/tường rào thủ tục dựng trong đa giác này → không đứng trên vỉa hè game (đa giác OSM thường lấn vỉa hè rộng của game).
-  function lmOffStreet(P, m = 0.5) {
+  // onFn (tuỳ chọn) thay phép thử "trên phố": vd. chỉ tính phố chính, bỏ NGÕ — ngõ gần VUÔNG GÓC cạnh (đầu ngõ vào cổng) làm điểm
+  // mẫu sát mép ngõ đi dọc ngõ tới gần CAP → cả cạnh dài lùi ~8 m (BV Việt Tiệp: rào/cổng chính chui vào nhà, KNOWLEDGE §10).
+  function lmOffStreet(P, m = 0.5, onFn = null) {
     const RN = world.roadNet, n = P.length, off = new Array(n).fill(0);
     if (!RN || !RN.surfaceAt) { const R = P.slice(); R.off = off; return R; }
-    const on = (x, z) => RN.surfaceAt(x, z) > 0.02;
+    const on = onFn || ((x, z) => RN.surfaceAt(x, z) > 0.02);
     let moved = false;
     // mỗi điểm mẫu: độ lùi nhỏ nhất (≤ CAP) để ra khỏi phố; điểm KHÔNG ra được trong CAP = nằm trong dải phố VUÔNG GÓC chạy dọc
     // vào trong (góc 2 phố — vỉa hè phố kia lấn dọc cạnh này) → bỏ qua, cạnh kia tự lùi. Cạnh lùi = max các điểm.
@@ -19360,6 +19373,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   }
 
   // Cung Văn hoá Lao động Hữu nghị Việt Tiệp (53 Lạch Tray) — khối ngang dài, lưới bê tông, huy hiệu vàng.
+  // KHOÁ 'viettiep' = CUNG VĂN HOÁ, KHÔNG PHẢI BỆNH VIỆN Hữu nghị Việt Tiệp (số 1 Nhà Thương, cách 2,2 km — khoá 'bvviettiep' bên dưới).
   // (x,z) = tâm footprint OSM (LM.viettiep, way ngoài relation 19780771, 76×75m); chỉ dựng KHỐI TRƯỚC dày D,
   // ép sát mép mặt tiền footprint (quay ra quảng trường → Lạch Tray), phần hội trường phía sau để trống.
   function buildVietTiep(x, z, rot, W = LM_SIZE.viettiep[0], D = 20, push = (LM_SIZE.viettiep[1] - D) / 2) {
@@ -19434,6 +19448,320 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const o = lmOBB(P), r = lmFitRect(P, o, -14, 14, -12, 12, 4);
     if (r) lmBlock(G, K, o, r[0], r[1], r[2], r[3], 21, 'soviet', 'conc');
     G.flush('lm_viettiep');
+  }
+
+  // ===== BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP (số 1 phố Nhà Thương, Lê Chân) — khoá 'bvviettiep' (KNOWLEDGE §10 "BV Việt Tiệp ≠ Cung VH") =====
+  // KHÁC 'viettiep' ở trên (Cung VH LĐ, 53 Lạch Tray). Chủ dự án 21/10/2026 "Bệnh viện Việt Tiệp đang bị sai": khuôn viên chỉ là
+  // 54 nhà RB generic (CIVIC/TUBE/KTT mái bằng + ~30 nhà ống máy học có tầng trệt cửa hàng giữa sân/bãi xe), bãi xe rợp cây thành sân
+  // lát trống, không rào/cổng/biển/cây. Nay: claim LM_POLY.bvviettiep (OSM hospital ∪ bãi xe, world.js khối FABRIC) giết RB bên trong;
+  // 25 khối OSM THẬT (LM_PARTS) dựng thủ tục đúng footprint; rào kem + song sắt xanh lá dọc Nhà Thương/Hai Bà Trưng, bồn granite +
+  // hàng rào cây cắt xén quanh bãi xe (pano_025 h180/h225 — CHỈ tham khảo bố cục); cổng chính có biển tên chính thức; bãi xe = lưới
+  // cây bóng mát + ô tô đỗ (props kit instanced, ctx.lotCars). KHÔNG chữ thập đỏ (biểu tượng được bảo hộ) — chữ thập XANH LÁ trên nền trắng.
+  // Số tầng/màu CHƯA KIỂM CHỨNG (OSM/Overture không có levels; vệ tinh + pano: thấp tầng 2–4T, nhiều mái ngói đỏ) — TODO hiệu chỉnh
+  // theo ảnh chủ dự án tự chụp.
+  if (LM_POLY.bvviettiep && LM_PARTS && LM_PARTS.bvviettiep) {
+    const P = LM_POLY.bvviettiep, K = 'bvviettiep', G = lmGeo(), t0 = performance.now();
+    const RN = world.roadNet, onRoad = (x, z) => !!(RN && RN.surfaceAt && RN.surfaceAt(x, z) > 0.02);
+    const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1e-9; let t = ((x - ax) * dx + (z - az) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+    // phố chính p/s/t/r quanh khuôn viên: khoảng cách tới MÉP SAU VỈA HÈ (facadeLine RIÊNG từng phố — Nhà Thương 7,4 m, không phải 4,75 m theo cấp)
+    const STRS = [];
+    for (const r of ROADS_DT) {
+      if (!'pstr'.includes(r.c)) continue;
+      const back = XS_FL(r);
+      for (let i = 0; i + 1 < r.pts.length; i++) {
+        const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1];
+        if (Math.max(ax, bx) < -1230 || Math.min(ax, bx) > -900 || Math.max(az, bz) < 320 || Math.min(az, bz) > 720) continue;
+        STRS.push([ax, az, bx, bz, back]);
+      }
+    }
+    const streetD = (x, z) => { let d = 1e9; for (const s of STRS) d = Math.min(d, segD(x, z, s[0], s[1], s[2], s[3]) - s[4]); return d; };
+    // khuôn viên lùi khỏi lòng + vỉa hè PHỐ CHÍNH (rào đứng ở mép sau vỉa hè); ngõ bỏ qua — đầu ngõ 934160145 gần vuông góc cạnh
+    // Nhà Thương từng kéo cả cạnh lùi 8,3 m vào trong nhà (cổng chính lệch 5 m vào phòng thường trực, rào Nhà Thương mất)
+    const Pos = lmOffStreet(P, 0.4, (x, z) => onRoad(x, z) && streetD(x, z) < 0.6);
+    const LOT = (LM_LOTS && LM_LOTS.bvviettiep && LM_LOTS.bvviettiep[0]) || null;   // bãi xe rợp cây phía bắc (OSM parking 241801953)
+    const aAbs = (R) => { let s = 0; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s / 2); };
+    const ringD = (x, z, R) => { let d = 1e9; for (let i = 0, j = R.length - 1; i < R.length; j = i++) d = Math.min(d, segD(x, z, R[j][0], R[j][1], R[i][0], R[i][1])); return _lmIn(x, z, R) ? -d : d; };
+    // ---- (1) KHỐI NHÀ theo footprint OSM thật: f tầng × storeyH kiểu; roof 'tile'/'maroon'/'tin' = mái hông trên OBB (footprint gần chữ
+    //      nhật) hoặc các hình chữ nhật con rects (chỉ số đỉnh OSM); không roof = mái bằng bê tông + lan can
+    const SPEC = {
+      1019670890: { f: 3, st: 'hospital_old', roof: 'maroon', pitch: 0.5 },   // Nhà A: khối vuông mái chóp ngói đỏ-nâu sẫm (vệ tinh)
+      1390922496: { f: 2, st: 'hospital_old', roof: 'tile' },                 // dãy dài đông-tây 97 m mái ngói đỏ
+      1019670900: { f: 2, st: 'hospital_old', roof: 'tile', rects: [[0, 1, 2, 7], [3, 4, 5, 6]] },   // Nhà M chữ T mái ngói đỏ lớn
+      1019670901: { f: 2, st: 'hospital_old', roof: 'tile' },                 // Nhà E mái ngói đỏ
+      1390922501: { f: 2, st: 'hospital', roof: 'tin', pitch: 0.14 },         // Căng tin — mái tôn xanh xám
+      1019670899: { f: 2, st: 'hospital', roof: 'tin', pitch: 0.14 },         // Nhà N (liền căng tin) — mái tôn xanh xám
+      1019670889: { f: 3 }, 1019670898: { f: 3 }, 1019670894: { f: 3 },      // Nhà B, C, I
+      1019670895: { f: 4 }, 241060812: { f: 4 }, 1019670896: { f: 4 },       // Nhà H, D, khối dọc phía đông Nhà B
+      1019670892: { f: 4 },                                                   // khối lớn góc Nhà Thương × Hai Bà Trưng
+      1019670897: { f: 3 },
+      1390922497: { f: 1 },                                                   // phòng thường trực 62 m² sát cổng chính
+      1390922488: { f: 3 }, 1390922489: { f: 3 }, 1390922490: { f: 3 }, 1390922492: { f: 2 }, 1390922493: { f: 2 }, 1390922494: { f: 2 },
+      1390922495: { f: 2 }, 1390922498: { f: 3 }, 1390922499: { f: 3 }, 1390922500: { f: 3 },
+    };
+    const parts = [];
+    for (const part of LM_PARTS.bvviettiep) {
+      const sp = SPEC[part.id] || { f: 2 }, st = sp.st || 'hospital', H = sp.f * LM_STYLE[st].storeyH;
+      // footprint OSM lấn lòng/vỉa hè game (phố Nhà Thương, ngõ nội bộ) → lùi cạnh; lùi hỏng (lật/teo) → giữ nguyên
+      let ring = lmOffStreet(part.pts, 0.3);
+      if (!(aAbs(ring) > 0.6 * aAbs(part.pts))) ring = part.pts.slice();
+      const y0 = lmBase(ring);
+      let rects = null;
+      if (sp.roof) {
+        if (sp.rects) rects = sp.rects.map((ix) => ix.map((i) => ring[i])).filter((q) => q.every(Boolean));
+        else { const o = lmOBB(ring); if (aAbs(ring) >= 0.93 * 4 * o.hu * o.hv) rects = [ring]; }
+      }
+      if (rects && rects.length) {
+        lmWalls(G, ring, y0, y0 + H, st);
+        for (const q of rects) { const o = lmOBB(q); lmHipRoof(G, o, -o.hu, o.hu, -o.hv, o.hv, y0 + H, { kind: sp.roof, pitch: sp.pitch ?? 0.42, over: 0.7 }); }
+      } else { lmWalls(G, ring, y0, y0 + H + 0.8, st); lmFlatRoof(G, ring, y0 + H, 'conc'); }
+      lmSolid(ring, K); world.lmMasses.push({ key: K, ring, h: H });
+      parts.push(ring);
+    }
+    const nearPart = (x, z, r) => parts.some((R) => ringD(x, z, R) < r);
+    const trisB = G.flush('lm_bvviettiep');
+    // ẨN XA theo người chơi (world.farHideList, nhịp 0,5 s): > 400 m tâm khuôn viên (≥ ~250 m từ mép) → rào/song/biển/bụi ẩn, 4 mái
+    // (ngói/ngói sẫm/tôn/bê tông — 4 vật liệu, 4 draw) thay bằng 1 mesh màu đỉnh (màu vật liệu × trung bình texture). Tường giữ
+    // nguyên (cửa sổ phát sáng ban đêm). Đo góc 'lake' (cách ~700 m): khuôn viên +13 draw call → +2 (vòng sửa 1, KNOWLEDGE §10).
+    const bbP = P.reduce((a, [x, z]) => [Math.min(a[0], x), Math.max(a[1], x), Math.min(a[2], z), Math.max(a[3], z)], [1e9, -1e9, 1e9, -1e9]);
+    const FARH = { x: (bbP[0] + bbP[1]) / 2, z: (bbP[2] + bbP[3]) / 2, r: 400 };
+    const farTag = (m, far = false) => { m.userData.noMerge = true; m.userData.farHide = { ...FARH, far }; return m; };
+    {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      const avg = (map) => {   // màu TB texture (sRGB → tuyến tính); lỗi/không ảnh → trắng
+        const im = map && map.image; if (!im || !(im.width > 0)) return [1, 1, 1];
+        try {
+          cx.clearRect(0, 0, 32, 32); cx.drawImage(im, 0, 0, 32, 32); const d = cx.getImageData(0, 0, 32, 32).data; let r = 0, g = 0, b = 0;
+          for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+          const c = new THREE.Color().setRGB(r / 261120, g / 261120, b / 261120, THREE.SRGBColorSpace); return [c.r, c.g, c.b];
+        } catch { return [1, 1, 1]; }
+      };
+      const roofs = scene.children.filter((o) => o.isMesh && o.name === 'lm_bvviettiep' && !o.material.emissiveMap), FG = [];
+      for (const o of roofs) {
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), m = o.material, t = avg(m.map), n = g.attributes.position.count, col = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { col[i * 3] = m.color.r * t[0]; col[i * 3 + 1] = m.color.g * t[1]; col[i * 3 + 2] = m.color.b * t[2]; }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.deleteAttribute('uv'); FG.push(g); farTag(o);
+      }
+      if (FG.length) {
+        const fm = new THREE.Mesh(mergeGeometries(FG), new THREE.MeshLambertMaterial({ vertexColors: true })); FG.forEach((q) => q.dispose());
+        fm.name = 'lm_bvviettiep_far'; fm.castShadow = false; fm.receiveShadow = true; fm.visible = false; scene.add(farTag(fm, true));
+      }
+    }
+
+    // ---- (2) RÀO + CỔNG ----
+    // mép khuôn viên nhìn ra phố p/s/t/r (≤ 8 m sau mép sau vỉa hè) → rào; ngõ cắt qua (mặt phố roadNet) / nhà sát mép / khe cổng → hở
+    // điểm gần nhất trên vòng Pos: {x, z, u (dọc cạnh), n (pháp tuyến NGOÀI)}
+    const onPos = (px, pz) => {
+      let best = null;
+      for (let i = 0; i < Pos.length; i++) {
+        const a = Pos[i], b = Pos[(i + 1) % Pos.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; if (L2 < 0.04) continue;
+        let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const x = a[0] + dx * t, z = a[1] + dz * t, d = Math.hypot(px - x, pz - z);
+        if (!best || d < best.d) { const L = Math.sqrt(L2), [nx, nz] = lmOutN(Pos, a, b); best = { d, x, z, ux: dx / L, uz: dz / L, nx, nz }; }
+      }
+      return best;
+    };
+    // 3 cổng (toạ độ từ OSM, đặt SẴN trên đường rào Pos — mép sau vỉa hè phố chính + 0,4 m): CHÍNH = khe 9,2 m giữa phòng thường
+    // trực 1390922497 và khối 1019670892 trên Nhà Thương, đầu trục nội bộ way 934160145 (lọt lòng 7,2 m); BÃI XE = đầu way 1189133633
+    // trên Nhà Thương; PHỤ = way 934160146 ra Hai Bà Trưng. Cạnh Nhà Thương thẳng của OSM lệch phố cong → rào lùi ~3 m sau vỉa hè ở đây.
+    // "Cổng số 1" thật là cổng nào chưa xác nhận (không có pano trên Nhà Thương) — chủ dự án chụp ảnh rồi chỉnh.
+    const GATES = [['main', -989.6, 547.7, 7.2], ['lot', -1009.0, 428.6, 8.0], ['south', -1027.3, 637.4, 8.0]]
+      .map(([kind, x, z, w]) => ({ kind, w, ...onPos(x, z) }));
+    // tự kiểm: cổng phải nằm trên mép khuôn viên gần điểm OSM (lệch > 1 m = vòng Pos hỏng → cổng chui vào nhà, như vòng sửa 1)
+    for (const g of GATES) if (g.d > 1) console.warn('[landmarks] BV Việt Tiệp: cổng', g.kind, 'lệch', g.d.toFixed(2), 'm khỏi điểm OSM');
+    const inGate = (x, z) => GATES.some((g) => { const a = (x - g.x) * g.ux + (z - g.z) * g.uz, b = (x - g.x) * g.nx + (z - g.z) * g.nz; return Math.abs(a) < g.w / 2 + 0.6 && Math.abs(b) < 3; });
+    const LOTX = LOT ? lmShrink(LOT, -2.5) : null;      // bãi xe nở 2,5 m: mép bãi → bồn granite + bụi cắt xén thay rào sắt
+    // hình hộp tô màu theo đỉnh (MỌI chi tiết đặc của rào/cổng/chòi/bảng tin gộp 1 mesh, 1 material)
+    const VC = [], _c = new THREE.Color();
+    const vbox = (w, h, d, x, y, z, rot, hex) => {
+      const g = new THREE.BoxGeometry(w, h, d); g.rotateY(rot); g.translate(x, y, z); _c.setHex(hex);
+      const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = _c.r; c[i * 3 + 1] = _c.g; c[i * 3 + 2] = _c.b; }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3)); VC.push(g);
+    };
+    const CREAM = 0xe9e2cf, WHITE = 0xf6f3ea, GREEN = 0x24452f, GRANITE = 0x9c9a93, STEEL = 0xb9bec2;
+    const railP = [], railN = [], railU = [], hedgeRuns = [];
+    const railQuad = (ax, az, bx, bz, y0, y1) => {   // song sắt: 1 quad 2 mặt (alphaTest), u theo mét/0,6
+      const L = Math.hypot(bx - ax, bz - az), nx = (bz - az) / L, nz = -(bx - ax) / L, u1 = L / 0.6;
+      for (const [p, uu, yy] of [[[ax, az], 0, y0], [[bx, bz], u1, y0], [[bx, bz], u1, y1], [[ax, az], 0, y0], [[bx, bz], u1, y1], [[ax, az], 0, y1]]) { railP.push(p[0], yy, p[1]); railN.push(nx, 0, nz); railU.push(uu, yy === y0 ? 0 : 1); }
+    };
+    let wallLen = 0, planterLen = 0;
+    const piece = (ax, az, bx, bz, nx, nz, planter) => {
+      const L = Math.hypot(bx - ax, bz - az); if (L < 1.2) return;
+      const ux = (bx - ax) / L, uz = (bz - az) / L, rot = Math.atan2(-uz, ux);
+      if (planter) {   // bồn cây bó đá granite cao 0,75 m, rộng 1,3 m (lùi vào trong) + hàng rào cây cắt xén trên bồn
+        const cx = (ax + bx) / 2 - nx * 0.65, cz = (az + bz) / 2 - nz * 0.65, y0 = lmBase([[cx, cz]]);
+        vbox(L, 0.75, 1.3, cx, y0 + 0.375, cz, rot, GRANITE);
+        hedgeRuns.push([[ax - nx * 0.65, az - nz * 0.65], [bx - nx * 0.65, bz - nz * 0.65]]);
+        const wr = [[ax, az], [bx, bz], [bx - nx * 1.3, bz - nz * 1.3], [ax - nx * 1.3, az - nz * 1.3]]; lmSolid(wr, K); world.lmMasses.push({ key: K, ring: wr, h: 1.4 });
+        planterLen += L; return;
+      }
+      // rào: chân tường kem 0,6 m + gờ trắng + song sắt sơn xanh lá đậm 1,45 m + tay vịn; trụ kem ≤ 3 m một trụ
+      const cx = (ax + bx) / 2 - nx * 0.18, cz = (az + bz) / 2 - nz * 0.18, y0 = lmBase([[cx, cz]]);
+      vbox(L, 0.6, 0.32, cx, y0 + 0.3, cz, rot, CREAM);
+      vbox(L + 0.04, 0.08, 0.4, cx, y0 + 0.64, cz, rot, WHITE);
+      vbox(L, 0.06, 0.07, cx, y0 + 2.12, cz, rot, GREEN);
+      railQuad(ax - nx * 0.18, az - nz * 0.18, bx - nx * 0.18, bz - nz * 0.18, y0 + 0.68, y0 + 2.1);
+      const np = Math.max(1, Math.ceil(L / 3));
+      for (let k = 0; k <= np; k++) { const s = (L * k) / np, px = ax + ux * s - nx * 0.18, pz = az + uz * s - nz * 0.18; vbox(0.36, 2.3, 0.36, px, y0 + 1.15, pz, rot, CREAM); }
+      const wr = [[ax, az], [bx, bz], [bx - nx * 0.36, bz - nz * 0.36], [ax - nx * 0.36, az - nz * 0.36]]; lmSolid(wr, K); world.lmMasses.push({ key: K, ring: wr, h: 2.3 });
+      wallLen += L;
+    };
+    for (let i = 0; i < Pos.length; i++) {
+      const a = Pos[i], b = Pos[(i + 1) % Pos.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.5) continue;
+      const [nx, nz] = lmOutN(Pos, a, b), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, n = Math.max(1, Math.ceil(L / 0.5));
+      let run = null;
+      const flush = () => { if (run) piece(a[0] + ux * run.s0, a[1] + uz * run.s0, a[0] + ux * run.s1, a[1] + uz * run.s1, nx, nz, run.pl); run = null; };
+      for (let k = 0; k <= n; k++) {
+        const s = (L * k) / n, x = a[0] + ux * s, z = a[1] + uz * s, xi = x - nx * 0.3, zi = z - nz * 0.3;
+        const ok = streetD(x, z) <= 8 && !onRoad(xi, zi) && !onRoad(x, z) && !nearPart(xi, zi, 0.9) && !inGate(x, z);
+        const pl = ok && !!LOTX && _lmIn(xi, zi, LOTX);
+        if (!ok || (run && run.pl !== pl)) flush();
+        if (ok) { if (!run) run = { s0: s, s1: s, pl }; else run.s1 = s; }
+      }
+      flush();
+    }
+    // cổng: trụ, xà, biển tên, cánh xếp inox / barie; khung toạ độ cổng: a dọc rào (u), b ra phố (n)
+    const signP = [];   // biển tên: PlaneGeometry 2 mặt, chung 1 texture
+    const gAt = (g, a, b) => [g.x + g.ux * a + g.nx * b, g.z + g.uz * a + g.nz * b];
+    const SR = 5.8;     // tỉ lệ biển = texture 1024 × 176 (chữ không méo)
+    const signPlane = (g, w, y, b) => {
+      const h = w / SR;
+      for (const side of [1, -1]) {
+        const pg = new THREE.PlaneGeometry(w, h), [x, z] = gAt(g, 0, b * side);
+        pg.rotateY(Math.atan2(g.nx * side, g.nz * side)); pg.translate(x, y, z); signP.push(pg);
+      }
+    };
+    for (const g of GATES) {
+      const rot = Math.atan2(-g.uz, g.ux), y0 = lmBase([[g.x, g.z]]), hw = g.w / 2;
+      if (g.kind === 'main') {        // trụ kem 1,2 × 6 m, xà 1,7 m mang biển tên (lọt lòng 4,3 m cho xe cứu thương), cánh xếp inox mở sát trụ
+        // khe cổng kẹp giữa 2 nhà OSM; ngõ trục (way 934160145) chạy SÁT phòng thường trực phía bắc → trụ 1,2 m rơi xuống mặt ngõ thì
+        // thay bằng trụ MẢNH 0,8 m áp tường nhà (mép ngõ cách tường ~0,8 m); vẫn không chỗ thì bỏ trụ, xà gác vào tường
+        const reach = (s) => { for (let a = 0.5; a < hw + 2.5; a += 0.1) { const [x, z] = gAt(g, s * a, -0.6); if (nearPart(x, z, 0.1)) return a; } return hw + 2.5; };
+        const ends = [];
+        for (const s of [-1, 1]) {
+          const r = reach(s);
+          let pa = Math.min(hw + 0.6, r - 0.65), pw = 1.2, [px, pz] = gAt(g, s * pa, 0);
+          if (onRoad(px, pz) && r < hw + 2.5) { pa = r - 0.45; pw = 0.8; [px, pz] = gAt(g, s * pa, 0); }
+          if (pa < 2 || onRoad(px, pz)) { ends.push(s * Math.min(r, hw + 1.2)); continue; }
+          vbox(pw, 6.0, pw, px, y0 + 3.0, pz, rot, CREAM); vbox(pw + 0.25, 0.25, pw + 0.25, px, y0 + 6.12, pz, rot, WHITE); addCollider(px, pz, pw * 0.67);
+          const [fx, fz] = gAt(g, s * (pa - 1.5), -0.7); if (!onRoad(fx, fz)) { vbox(1.8, 1.7, 0.45, fx, y0 + 0.85, fz, rot, STEEL); addCollider(fx, fz, 0.5); }
+          ends.push(s * (pa + pw / 2));
+        }
+        g.pillars = ends;
+        const lc = (ends[0] + ends[1]) / 2, lw = ends[1] - ends[0], [lx, lz] = gAt(g, lc, 0);
+        vbox(lw, 1.7, 0.7, lx, y0 + 5.15, lz, rot, CREAM);
+        signPlane({ ...g, x: lx, z: lz }, Math.min(lw - 0.6, 1.4 * SR), y0 + 5.15, 0.36);
+      } else if (g.kind === 'south') {   // cổng phụ Hai Bà Trưng: trụ 1 × 4,4 m + xà mang biển nhỏ cùng chữ
+        for (const s of [-1, 1]) { const [px, pz] = gAt(g, s * (hw + 0.5), 0); vbox(1.0, 4.4, 1.0, px, y0 + 2.2, pz, rot, CREAM); vbox(1.2, 0.2, 1.2, px, y0 + 4.5, pz, rot, WHITE); addCollider(px, pz, 0.7); }
+        const [lx, lz] = gAt(g, 0, 0); vbox(g.w + 2, 1.0, 0.6, lx, y0 + 3.9, lz, rot, CREAM);
+        signPlane(g, 0.82 * SR, y0 + 3.9, 0.31);
+      } else {                          // cổng bãi xe: trụ thấp + barie sọc đỏ-trắng hạ ngang + hộp mô-tơ
+        for (const s of [-1, 1]) { const [px, pz] = gAt(g, s * (hw + 0.4), 0); vbox(0.8, 2.6, 0.8, px, y0 + 1.3, pz, rot, CREAM); addCollider(px, pz, 0.6); }
+        const [bx0, bz0] = gAt(g, -(hw - 0.5), -0.8); vbox(0.5, 1.0, 0.45, bx0, y0 + 0.5, bz0, rot, 0xd9d4c4); addCollider(bx0, bz0, 0.4);
+        for (let k = 0; k < 7; k++) { const [ax2, az2] = gAt(g, -(hw - 0.9) + k + 0.5, -0.8); vbox(1.0, 0.09, 0.09, ax2, y0 + 0.95, az2, rot, k % 2 ? 0xf2f2ee : 0xc8302a); }
+      }
+    }
+    // bảng tin dọc ĐỎ trên 2 cột đen ở mép bãi xe sát góc Nguyễn Đức Cảnh × Nhà Thương (pano_025 h180; KHÔNG chữ — kẻ dòng trắng)
+    if (LOT) {
+      const q = onPos(-1013.6, 392.5), th = Math.atan2(q.nx, q.nz), bx = q.x - q.nx * 2.2, bz = q.z - q.nz * 2.2, y0 = lmBase([[bx, bz]]);
+      for (const s of [-0.55, 0.55]) { const [px, pz] = localPt(bx, bz, s, -0.05, th); vbox(0.08, 2.7, 0.08, px, y0 + 1.35, pz, th, 0x1c1c1c); }
+      vbox(1.2, 1.6, 0.06, bx, y0 + 1.9, bz, th, 0xb3261e);
+      for (let k = 0; k < 6; k++) { const [px, pz] = localPt(bx, bz, 0, 0.035, th); vbox(0.95, 0.035, 0.01, px, y0 + 1.35 + k * 0.2, pz, th, 0xf3efe6); }
+      addCollider(bx, bz, 0.7);
+    }
+    const _mesh = (geo, m, name, cast = true) => { const me = new THREE.Mesh(geo, m); me.name = name; me.castShadow = cast; me.receiveShadow = true; scene.add(farTag(me)); return me; };
+    let trisX = 0;
+    if (VC.length) { const g = mergeGeometries(VC); VC.forEach((q) => q.dispose()); trisX += g.index ? g.index.count / 3 : g.attributes.position.count / 3; _mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }), 'lm_bvviettiep_wall'); }
+    if (railP.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(railP, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(railN, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(railU, 2));
+      g.computeBoundingSphere(); trisX += railP.length / 9;
+      const map = makeTex(64, 64, (c, w, h) => {   // nền TRONG SUỐT: 4 song/0,6 m + thanh ngang trên/dưới, xanh lá đậm
+        c.clearRect(0, 0, w, h); c.fillStyle = '#24452f';
+        for (let i = 0; i < 4; i++) c.fillRect(i * 16 + 6, 0, 4, h);
+        c.fillRect(0, 0, w, 5); c.fillRect(0, h - 6, w, 6); c.fillRect(0, h * 0.5 - 2, w, 3);
+      }, 'bvvt_rail');
+      map.wrapS = THREE.RepeatWrapping;
+      _mesh(g, new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide }), 'lm_bvviettiep_rail', true);
+    }
+    if (signP.length) {
+      // biển tên CHÍNH THỨC (tên cơ quan công cộng giữ nguyên — CLAUDE.md) chữ trắng nền xanh dương; 2 đầu: chữ thập XANH LÁ trên ô trắng
+      const map = makeTex(1024, 176, (c, w, h) => {
+        c.fillStyle = '#1d4f91'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f6f8'; c.lineWidth = 5; c.strokeRect(7, 7, w - 14, h - 14);
+        for (const cx of [78, w - 78]) {
+          c.fillStyle = '#ffffff'; c.fillRect(cx - 54, h / 2 - 54, 108, 108);
+          c.fillStyle = '#1f9a4a'; c.fillRect(cx - 12, h / 2 - 40, 24, 80); c.fillRect(cx - 40, h / 2 - 12, 80, 24);
+        }
+        const txt = 'BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP';
+        let fs = 76; c.font = `bold ${fs}px "Segoe UI", Arial, sans-serif`;
+        while (c.measureText(txt).width > w - 300 && fs > 30) { fs -= 2; c.font = `bold ${fs}px "Segoe UI", Arial, sans-serif`; }
+        c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, w / 2, h / 2 + 3);
+      }, 'bvvt_sign');
+      const g = mergeGeometries(signP); signP.forEach((q) => q.dispose()); trisX += g.index ? g.index.count / 3 : 0;
+      _mesh(g, new THREE.MeshLambertMaterial({ map }), 'lm_bvviettiep_sign', false);
+    }
+    if (hedgeRuns.length) {
+      const hm = _mesh(hedgeGeometry(hedgeRuns, (x, z) => lmBase([[x, z]]) + 0.74, { h: 0.7, w: 1.0, seg: 0.7, rough: 0.05, top: 0.04, wild: 0.2, seed: 57, base: [0.30, 0.45, 0.20], maxHalf: 0.6 }), hedgeMaterial(), 'lm_bvviettiep_hedge');
+      trisX += hm.geometry.index ? hm.geometry.index.count / 3 : hm.geometry.attributes.position.count / 3;
+      (world.hedgeRuns ||= []).push(...hedgeRuns);
+    }
+
+    // ---- (3) BÃI XE RỢP CÂY: hàng ô tô đỗ VUÔNG GÓC 2 bên ngõ nội bộ trong bãi (props kit instanced qua ctx.lotCars) + lưới cây
+    //      bóng mát ~8 m giữa các hàng xe (vệ tinh: bãi kín tán, ô tô dưới tán). Tất định theo hash toạ độ.
+    const cars = [], trees = [];
+    if (LOT) {
+      const LOTin = lmShrink(LOT, 1.0), CL = 4.6, CW = 1.9, MI = [0, 0, 1, 1, 2, 5];
+      const carOk = (x, z, fx, fz) => {
+        const vx = -fz, vz = fx;
+        for (const [a, b] of [[0, 0], [CL / 2, CW / 2], [CL / 2, -CW / 2], [-CL / 2, CW / 2], [-CL / 2, -CW / 2]]) {
+          const px = x + fx * a + vx * b, pz = z + fz * a + vz * b;
+          if (!_lmIn(px, pz, LOTin) || onRoad(px, pz) || nearPart(px, pz, 1.0) || world.landmarkHit(px, pz, 0.4)) return false;
+        }
+        return !cars.some((c) => Math.hypot(c.x - x, c.z - z) < 2.55);
+      };
+      for (const r of ROADS_DT) {
+        if (r.c !== 'h') continue;
+        for (let i = 0; i + 1 < r.pts.length && cars.length < 40; i++) {
+          const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < 6) continue;
+          if (!_lmIn((ax + bx) / 2, (az + bz) / 2, LOT) && !_lmIn(ax, az, LOT) && !_lmIn(bx, bz, LOT)) continue;
+          const ux = (bx - ax) / L, uz = (bz - az) / L;
+          for (let s = 2.5; s < L - 2.5 && cars.length < 40; s += 2.6) for (const side of [1, -1]) {
+            if (cars.length >= 40 || _lmHash(ax + s, az * side) > 0.8) continue;   // ~20% ô trống
+            const fx = -uz * side, fz = ux * side;   // thân xe vuông góc ngõ, mũi quay ra ngoài ngõ
+            for (const off of [4.2, 4.8, 5.4]) {
+              const x = ax + ux * s + fx * off, z = az + uz * s + fz * off;
+              if (!carOk(x, z, fx, fz)) continue;
+              const flip = _lmHash(x, z) < 0.5 ? 1 : -1, mi = MI[Math.floor(_lmHash(z, x) * MI.length) % MI.length];
+              cars.push({ x, z, heading: Math.atan2(fx * flip, fz * flip), mi, y: Math.max(groundHeightNoDeck(x, z), LAND_H) + 0.02 });
+              for (const d of [-1.3, 1.3]) addCollider(x + fx * d, z + fz * d, 0.85);
+              break;
+            }
+          }
+        }
+      }
+      const carNear = (x, z, r) => cars.some((c) => { const fx = Math.sin(c.heading), fz = Math.cos(c.heading), dx = x - c.x, dz = z - c.z, a = Math.abs(dx * fx + dz * fz) - CL / 2, b = Math.abs(-dx * fz + dz * fx) - CW / 2; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) < r; });
+      const o = lmOBB(LOT), LOTt = lmShrink(LOT, 1.6);
+      for (let u = -o.hu + 4; u < o.hu && trees.length < 55; u += 8) for (let v = -o.hv + 4; v < o.hv && trees.length < 55; v += 8) {
+        const [x0, z0] = lmAt(o, u, v), x = x0 + (_lmHash(u, v) - 0.5) * 2.4, z = z0 + (_lmHash(v, u) - 0.5) * 2.4;
+        if (!_lmIn(x, z, LOTt) || nearPart(x, z, 3) || carNear(x, z, 1.1) || world.landmarkHit(x, z, 1.4)) continue;
+        if (onRoad(x, z) || onRoad(x + 1.6, z) || onRoad(x - 1.6, z) || onRoad(x, z + 1.6) || onRoad(x, z - 1.6)) continue;
+        trees.push([x, z]);
+      }
+    }
+    // sân giữa các khối: cây lẻ (≤ 12) nơi thoáng ≥ 4,5 m quanh nhà, ngoài bãi xe
+    { const o = lmOBB(P), Pin = lmShrink(Pos, 2.5); let ny = 0;
+      for (let u = -o.hu + 5; u < o.hu && ny < 12; u += 10) for (let v = -o.hv + 5; v < o.hv && ny < 12; v += 10) {
+        const [x0, z0] = lmAt(o, u, v), x = x0 + (_lmHash(u + 7, v) - 0.5) * 4, z = z0 + (_lmHash(v + 7, u) - 0.5) * 4;
+        if (_lmHash(x, z + 3) > 0.45 || !_lmIn(x, z, Pin) || (LOT && _lmIn(x, z, lmShrink(LOT, -2))) || nearPart(x, z, 4.5) || world.landmarkHit(x, z, 2)) continue;
+        if (onRoad(x, z) || onRoad(x + 1.8, z) || onRoad(x - 1.8, z) || onRoad(x, z + 1.8) || onRoad(x, z - 1.8)) continue;
+        trees.push([x, z]); ny++;
+      }
+    }
+    for (const [x, z] of trees) { veg.plant('shade', x, z, {}); addCollider(x, z, 0.55); }
+    world.bvvtLotCars = cars;   // → buildProps ctx.lotCars (props.js: cùng kit ô tô đỗ instanced, 0 draw call thêm)
+    world.bvviettiep = { blocks: parts.length, trisBlocks: trisB, trisExtra: Math.round(trisX), wallM: +wallLen.toFixed(1), planterM: +planterLen.toFixed(1),
+      gates: GATES.map((g) => [g.kind, +g.x.toFixed(1), +g.z.toFixed(1), +g.d.toFixed(2)]), mainBeam: (GATES[0].pillars || []).map((v) => +v.toFixed(2)), trees: trees.length, cars: cars.length, ms: +(performance.now() - t0).toFixed(1) };
+    console.info('[landmarks] BV Hữu nghị Việt Tiệp', JSON.stringify(world.bvviettiep));
   }
 
   // Trung tâm Triển lãm & Mỹ thuật (1 Nguyễn Đức Cảnh, footprint OSM way 240463140) — colonial kem 2 tầng,
@@ -20458,7 +20786,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // đổi) chỉ hiện trong 150 m quanh camera + lọc frustum từng cây mỗi khung + ĐỔ BÓNG; xa hơn là phượng thủ tục
   // nở hoa cùng cao/cùng độ xoè tán. Vị trí hero: chọn đều theo hash trong dải trung tâm (veg.plantStreetTrees)
   // + mỗi cây thứ 10 quanh vườn hoa.
-  const HERO_FILES = ['phuong_a.glb', 'phuong_c.glb', 'phuong_d.glb'];
+  // BẢN QUYỀN 21/10/2026: 3 GLB phượng dựng từ ảnh không rõ nguồn → gỡ (IP_REMOVED); phượng thủ tục vẫn nở như cũ.
+  const HERO_FILES = ['phuong_a.glb', 'phuong_c.glb', 'phuong_d.glb'].filter((f) => !IP_REMOVED.has('assets/' + f));
   const fracH = (v) => { const t = Math.abs(v); return t - Math.floor(t); };
   // W2-B: hero chỉ thành GLB khi ≤ 120 m quanh Nhà hát (trees.js HERO_SHOW_R, ≤ 3 GLB vẽ cùng lúc) — xa hơn là phượng
   // thủ tục nở theo LỊCH
@@ -22034,6 +22363,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     featuredClear: FEATURED_CLEAR, reserved: propReserved, openSpace, nearPanoCam,
     avoid: (x, z) => clearedZone(x, z) || inSuperblock(x, z) || (world.riverbank ? world.riverbank.promSide(x, z) : false) || underDeck(x, z),   // W3-F: dải dạo ven sông trống; không cột/xe đỗ xuyên mặt cầu nâng thấp
     gardens: GARDENS, square: EXTRAS.square,
+    lotCars: world.bvvtLotCars || [],   // ô tô đỗ trong bãi xe rợp cây BV Việt Tiệp (khối 'bvviettiep') — cùng kit instanced
     vergeAt: world.riverbank ? world.riverbank.vergeAt : null,   // Đ3-W5 r2: lề bãi đỗ trước lan can dải bờ (pano_336) → xe máy đỗ trên lề
     footprints: world.rbGrid ? { D: world.rbData, grid: world.rbGrid } : null,   // WP2: footprint đã đánh D.dead (claims) → khỏi giải mã lần 2
     // chân prop chạm MẶT ĐANG VẼ: WP6 roadnet (vỉa mọi cấp +0,25) nếu đã gộp, không thì mặt layRoad cũ (vỉa p/s/t +0,18,
@@ -22144,8 +22474,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     _farHideAt = now;
     const L = world.farHideList, R2 = FAR_HIDE * FAR_HIDE;
     for (let i = 0; i < L.length; i++) {
-      const e = L[i], dx = e[1] - px, dz = e[2] - pz;
-      e[0].visible = dx * dx + dz * dz < R2;
+      const e = L[i], dx = e[1] - px, dz = e[2] - pz, near = dx * dx + dz * dz < (e[3] || R2);
+      e[0].visible = e[4] ? !near : near;   // e[3] = bán kính² riêng, e[4] = mesh THAY THẾ XA (hiện khi xa) — userData.farHide
     }
   };
 
@@ -22297,6 +22627,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       const L = world.farHideList; L.length = 0;
       scene.traverse((o) => {
         if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.layers.mask !== 1) return;
+        // địa danh tự khai {x, z, r, far} (đi kèm userData.noMerge): ẩn ngoài r quanh (x, z), hoặc far = mesh thay thế chỉ hiện ngoài r
+        const fh = o.userData.farHide; if (fh) { L.push([o, fh.x, fh.z, fh.r * fh.r, !!fh.far]); return; }
         if (/^ground/.test(o.name) || o.name === 'water' || skipStatic(o)) return;
         if (/_-?\d+,-?\d+$/.test(o.name)) return;   // ô tile do nearCull (main.js) chỉnh visible — không chỉnh 2 nơi
         const m = o.material, g = o.geometry;

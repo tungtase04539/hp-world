@@ -4,6 +4,7 @@
 // C:/Users/Admin/hp-world-work/deepseek/usage.jsonl. Xem docs/ai/DEEPSEEK_SPEC.md.
 import fs from 'fs';
 import path from 'path';
+import { isPeak, waitOffPeak } from './ds_offpeak.mjs';
 
 const KEY_FILE = 'C:/Users/Admin/.deepseek/key';
 const LOG_DIR = 'C:/Users/Admin/hp-world-work/deepseek';
@@ -69,10 +70,7 @@ export function messageText(m) {
   return out.join('\n');
 }
 
-function peak(d = new Date()) {   // cao điểm: 01–04 và 06–10 UTC, thứ Hai–Sáu
-  const h = d.getUTCHours(), wd = d.getUTCDay();
-  return wd >= 1 && wd <= 5 && ((h >= 1 && h < 4) || (h >= 6 && h < 10));
-}
+const peak = isPeak;   // cao điểm: 01–04 và 06–10 UTC, thứ Hai–Sáu (tools/ai/ds_offpeak.mjs)
 function cost(model, u) {
   const p = PRICE[model] || PRICE['deepseek-flash'], m = peak() ? 2 : 1;
   const hit = u.prompt_cache_hit_tokens || 0, miss = u.prompt_cache_miss_tokens ?? Math.max(0, (u.prompt_tokens || 0) - hit);
@@ -90,6 +88,7 @@ export async function chat({ messages, model = 'deepseek-flash', json = false, m
   let lastErr;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
+      await waitOffPeak((m) => console.error(m));   // sau lá chắn (lỗi lá chắn ném ngay, không chờ); trước MỖI lần gọi mạng
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 30 * 60 * 1000);
       const res = await fetch(API, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key()}` }, body: JSON.stringify(body) });
       if (!res.ok) { const t = (await res.text()).slice(0, 300); clearTimeout(to); if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status} ${t}`); throw Object.assign(new Error(`HTTP ${res.status} ${t}`), { fatal: true }); }

@@ -8,11 +8,15 @@
 - **Không trùng KNOWLEDGE.md:** kiến thức KỸ THUẬT của game nằm ở `KNOWLEDGE.md`, và DeepSeek hiểu app qua `docs/ai/DS_HIEU_APP.md`. Sổ này chỉ ghi CÁCH PHỐI HỢP và NĂNG LỰC ĐÃ KIỂM CHỨNG.
 
 ## 1. Đang làm / cần làm (bảng việc — Claude cập nhật)
+- **[ĐÃ ĐO 21/10 → GIỮ BẬT SUY LUẬN khi đọc ảnh]** Chủ dự án: "thử đi, không ổn thì hoàn tác". 30 góc đọc lại `--no-thinking`
+  (0,0017 USD/ảnh, 13 s) so với bản bật suy luận (0,0047 USD/ảnh); Opus chấm MÙ 8 nhóm trường × 30 góc với ảnh thật: BẬT thắng 71,
+  TẮT thắng 17, ngang 152; bịa/sai lớn: bật 7 góc, tắt 12. Tắt kém rõ ở số tầng (13:2), cây (14:1), đất trống (10:1), tầng trệt (10:3)
+  → KHÔNG dùng tắt suy luận cho đọc ảnh; lượt đọc 4.385 góc giữ nguyên (chưa từng đổi, không cần hoàn tác). Dữ liệu: `hp-world-work/wave6/think_ab/`.
 - **[sẵn sàng dùng]** Phương pháp phối hợp `docs/ai/PHOI_HOP.md` (bảng quyết định loại việc → giao thức) + công cụ
   `tools/ai/ds_fanout.mjs` / `ds_panel.mjs` / `ds_bestof.mjs` (test offline `node --test --test-concurrency=1 "tests/ai/*.test.mjs"` (39 test, ~34 s)).
   Mặc định cho GĐ3: phản biện = `ds_panel` bổ sung cho Opus (tạm thời, n = 3 × 1 lần); sửa lỗi = F1 + Opus kiểm ĐỘC LẬP; lỗi khó/mức 4 = `--diverse` + kiểm thử chấp nhận Opus viết MÙ + Opus đọc CẢ HAI diff — F4 đã đo thực địa n = 14 (PHOI_HOP §1.5).
 - **[cần đo thêm]** F4 so với kiểm thử ẩn từ commit sửa thật (thực địa 19/10 chỉ có kiểm thử Opus viết mù); thêm ca đua/thứ tự vào kiểm thử chấp nhận rồi đo lại xem có tách được ứng viên sai không; đối chứng phản biện cùng chi phí (hợp 3×R1 so với R2; ds_panel có/không brief, ≥ 2 lần/đợt); ds_panel thật trên đợt mã GĐ3 đầu tiên.
-- **[chờ chủ dự án chốt]** Giai đoạn 3 "Đời sống thành phố" (docs/multiplayer/KE_HOACH.md §5).
+- **[ĐÃ DUYỆT 21/10]** Lối chơi: chủ dự án duyệt toàn bộ phương án đề xuất (`docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0: chat mở dần theo tin cậy, 12+, 60 phút/ngày cho dưới 18, tắt mua bán giữa người chơi, kênh dự phòng khi quá tải). Thứ tự làm theo §4.1 (Đợt 0 tuân thủ + an toàn trước). Giai đoạn 3 "Đời sống thành phố" theo KE_HOACH §5 + SS-1, NV-1.
   Vai trò dự kiến của DeepSeek: phản biện chéo mọi kế hoạch/đợt mã; viết test có kiểm bằng cài lỗi; rà lệch hằng số/tài liệu; soát bảo mật tĩnh; soạn nội dung tiếng Việt (thực đơn, lời thoại), luôn có Claude duyệt.
 - **[tạm dừng]** DS-1 vùng cách ly tự viết (docs/ai/DEEPSEEK_SPEC.md). Đã thay bằng DeepSeek chạy trong Claude Code (`tools/ai/ds_cc.mjs`).
 

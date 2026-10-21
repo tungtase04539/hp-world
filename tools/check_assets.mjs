@@ -4,23 +4,19 @@
 //   node tools/check_assets.mjs        (cần đã fetch origin/assets-storage)
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
+import { collectGlbUrls, parseAssetsSha, liteOf } from './asset_urls.mjs';
 const root = new URL('..', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
-const sha = (read('js/assets.js').match(/ASSETS_SHA = '([0-9a-f]+)'/) || [])[1];
+const sha = parseAssetsSha(read('js/assets.js'));
 if (!sha) { console.error('Không tìm thấy ASSETS_SHA trong js/assets.js'); process.exit(1); }
-const urls = new Set();
-for (const f of ['js/world.js', 'js/vehicles.js', 'js/assets.js']) {
-  for (const m of read(f).matchAll(/['"`](assets\/[A-Za-z0-9_\-.]+\.glb)['"`]/g)) urls.add(m[1]);
-  for (const m of read(f).matchAll(/HERO_FILES\s*=\s*\[([^\]]+)\]/g)) for (const x of m[1].matchAll(/['"]([^'"]+\.glb)['"]/g)) urls.add('assets/' + x[1]);
-  for (const m of read(f).matchAll(/HERO_BED_FILE\s*=\s*['"]([^'"]+\.glb)['"]/g)) urls.add('assets/' + m[1]);
-}
+const urls = collectGlbUrls(read);   // cùng bộ quy tắc với tools/build_pages.mjs (bản dựng Cloudflare Pages)
 let tree;
 try { tree = execSync(`git ls-tree -r --name-only ${sha}`, { cwd: root, encoding: 'utf8' }).split('\n'); }
 catch (e) { console.error('git ls-tree thất bại — SHA', sha, 'không có ở local? Chạy: git fetch origin assets-storage'); process.exit(1); }
 const have = new Set(tree);
 let bad = 0;
-for (const u of [...urls].sort()) {
-  const lite = u.replace(/^assets\//, 'assets_lite/');
+for (const u of urls) {
+  const lite = liteOf(u);
   const ok = have.has(u), okL = have.has(lite);
   console.log(`${ok ? 'OK  ' : 'MISS'} ${u.padEnd(34)} ${okL ? 'lite OK' : 'lite MISS'}`);
   if (!ok || !okL) bad++;

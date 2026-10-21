@@ -1582,8 +1582,8 @@ const LEAN_NAT_DEG = 5.5;
 const FIT_N = 16, FIT_C = new Float64Array(FIT_N), FIT_S = new Float64Array(FIT_N);
 for (let q = 0; q < FIT_N; q++) { FIT_C[q] = Math.cos(q * 2 * Math.PI / FIT_N); FIT_S[q] = Math.sin(q * 2 * Math.PI / FIT_N); }
 // LM_POLY làm "tường" cao (địa danh) — bbox để lọc nhanh. BỎ các đa giác KHUÔN VIÊN/quảng trường (tường rào/hè trống,
-// tán cây vươn qua rào là đúng thật): square, trường học, chùa Hàng, Việt Tiệp
-const LM_OPEN = new Set(['square', 'thptnq', 'thcsnq', 'thcstp', 'chuahang', 'viettiep']);
+// tán cây vươn qua rào là đúng thật): square, trường học, chùa Hàng, Cung VH Việt Tiệp, khuôn viên + bãi xe BV Việt Tiệp
+const LM_OPEN = new Set(['square', 'thptnq', 'thcsnq', 'thcstp', 'chuahang', 'viettiep', 'bvviettiep']);
 const LMW = Object.entries(LM_POLY).filter(([k]) => !LM_OPEN.has(k)).map(([, P]) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } return { P, x0, z0, x1, z1 }; });
 // tán (tâm gốc x,z, mép dưới B m, bán kính R m) vướng mặt tiền nào cao hơn mép tán? → {sq (0..SQ_MAX tỉ lệ ép nửa tán
 // phía tường), nx, nz (pháp tuyến tường → lòng đường), R (m), d (m, gốc → tường gần nhất)}.

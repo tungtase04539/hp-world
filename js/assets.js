@@ -40,7 +40,29 @@ const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/le
 // assets-storage 2026-09-05 — trước đó chưa bao giờ được đẩy nên mọi máy LITE gặp 404 rồi tải lại bản gốc).
 // LITE giờ = TIER ≤ 1 (device.js) — laptop cảm ứng KHÔNG còn bị đưa vào đây. Lite lỗi → forceFull thử lại NGAY.
 // chỉ bản gốc quá khổ (>20MB) mới cần raw.githubusercontent
-const cdnURL = (u) => (IS_LOCAL ? u : (OVERSIZE.has(u) ? RAWGH : JSDELIVR) + u);
+//
+// NGUỒN GLB — MỘT quy tắc theo hostname (21/10/2026: repo chuyển RIÊNG TƯ → jsDelivr/raw.githubusercontent hết đọc được):
+//   'cdn'   = CHỈ mirror GitHub Pages *.github.io (trong lúc chuyển; mã nhánh không có GLB): jsDelivr ghim SHA, OVERSIZE qua raw.
+//   'local' = localhost/127.0.0.1: tệp local như trước.
+//   'pages' = MỌI host khác — Cloudflare <tên>.<subdomain>.workers.dev (bản chính, 21/10/2026), *.pages.dev, tên miền riêng, IP LAN, bản sao
+//             dist tự host: GLB CÙNG origin ('assets/…', 'assets_lite/…' do tools/build_pages.mjs đóng vào bản dựng) +
+//             '?v=<ASSETS_SHA>' (tên tệp giữ nguyên qua các lần đổi asset; _headers cache bất biến 1 năm → khoá cache đổi theo SHA).
+//   Mặc định là 'pages' vì sau khi repo riêng tư jsDelivr/raw không còn phục vụ được — host lạ mà rơi vào 'cdn' sẽ không có GLB
+//   nào (phản biện 21/10/2026). Tên miền riêng sau này: không phải sửa gì ở đây.
+// Vì sao hostname mà không đọc version.json: PRELOAD_HINT bấm tải NGAY lúc nạp module (trước mọi await) — cần biết nguồn
+// đồng bộ. Kiểm thử (CHỈ localhost/127.0.0.1, host khác bỏ qua): ?assetsrc=pages (giả lập Cloudflare Pages) /
+// ?assetsrc=cdn (giả lập mirror GitHub) — tools/qa/pages_net.mjs.
+const CDN_HOST = /\.github\.io$/i;
+export const ASSET_SRC = (() => {
+  if (CDN_HOST.test(location.hostname)) return 'cdn';
+  if (!IS_LOCAL) return 'pages';
+  let f = null;
+  try { f = new URLSearchParams(location.search).get('assetsrc'); } catch (e) { }
+  return f === 'pages' || f === 'cdn' ? f : 'local';
+})();
+const cdnURL = (u) => (ASSET_SRC === 'local' ? u
+  : ASSET_SRC === 'pages' ? u + '?v=' + ASSETS_SHA
+  : (OVERSIZE.has(u) ? RAWGH : JSDELIVR) + u);
 export const assetURL = (url, forceFull) => cdnURL((LITE && !forceFull) ? url.replace(/^assets\//, 'assets_lite/') : url);
 // Bản lite của CÙNG model (twin LOD xa cho tier ≥ 2): luôn assets_lite/ — OVERSIZE chỉ áp cho tên bản gốc.
 export const assetLiteURL = (url) => cdnURL(url.replace(/^assets\//, 'assets_lite/'));
@@ -159,10 +181,15 @@ function downscaleTexture(t, maxPx) {
 // GỢI Ý TẢI SỚM: registerModel chỉ chạy ở CUỐI buildWorld (đo: giây ~40 của 53 s dựng) — cụm trung tâm biết
 // trước thì bấm tải ngay lúc nạp module, worker bắt đầu từ giây ~1 (sau `await workerReady()` của main.js).
 // Đổi danh sách công trình preload → cập nhật ở đây (tools/check_assets.mjs kiểm URL tồn tại trên CDN).
+// BẢN QUYỀN (chủ dự án 21/10/2026, "tuyệt đối không sao chép"): các GLB dựng từ ảnh báo chí / web / không rõ nguồn bị GỠ
+// (danh sách + bằng chứng: KNOWLEDGE §1 + ip_glb_audit.json trong thư mục làm việc ngoài repo). Chờ bản TỰ DỰNG thay thế.
+// Tệp vẫn giữ trên máy chủ dự án (ngoài repo phát hành) — chỉ không nạp, không phát hành.
+export const IP_REMOVED = new Set(['baotang', 'dennghe', 'dentamky', 'dinhhk', 'lechan', 'moto', 'phuong_a', 'phuong_c', 'phuong_d',
+  'quanhoa', 'thptnq', 'trienlam', 'viettiep', 'viettiep_raw'].map((n) => 'assets/' + n + '.glb'));
 const PRELOAD_HINT = ['assets/nhahat.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb',
   'assets/baotang.glb', 'assets/ga.glb', 'assets/thptnq.glb', 'assets/dennghe.glb', 'assets/nhnn.glb'];
 const _hinted = new Map();
-for (const u of (IS_MOBILE ? PRELOAD_HINT.slice(0, 3) : PRELOAD_HINT)) {
+for (const u of (IS_MOBILE ? PRELOAD_HINT.slice(0, 3) : PRELOAD_HINT).filter((x) => !IP_REMOVED.has(x))) {
   const p = fetchBuffer(assetURL(u, false));
   p.catch(() => { });
   _hinted.set(u, p);
@@ -179,6 +206,7 @@ export function attachRenderer(renderer, camera, scene, compileRT) {
 
 // def: { url, name, x, z, radius, preload, place(gltfScene) }
 export function registerModel(def) {
+  if (IP_REMOVED.has(def.url)) { console.info('[asset] gỡ vì bản quyền, chờ bản tự dựng:', def.url); return; }
   const isCentral = (def.x * def.x + def.z * def.z) < PRELOAD_RADIUS * PRELOAD_RADIUS;
   const d = { ...def, state: 'idle', preload: def.preload || isCentral, buf: null };
   if (d.preload) {                 // bấm nút tải NGAY (worker) — buildWorld đang bận nhưng mạng thì rảnh

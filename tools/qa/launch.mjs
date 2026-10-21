@@ -2,6 +2,8 @@
 // (diag/tour/perf/mobile). Cùng quy ước với tools/qa/shoot.mjs: server tĩnh `python -m http.server <port>` ở gốc
 // repo/worktree, playwright-core nạp qua tools/qa/pw.mjs (PW_PATH → tools/qa/node_modules; cài: cd tools/qa && npm ci).
 // Dùng: const g = await openGame({ port, quality, viewport, mobile, pin, chromeArgs }); … await g.close();   (pin: khoá autoQuality, mặc định bật)
+// HPW_QA_EXTRA (env, vd. '&assetsrc=pages'): nối thêm vào URL của MỌI công cụ dùng openGame — kiểm bản dựng Cloudflare Pages
+// (tools/build_pages.mjs) ở chế độ nguồn GLB Pages trên localhost mà không sửa từng công cụ (KNOWLEDGE §9).
 // URL có &qa=1 (trừ khi qa: false — tools/qa/mp_qagate.mjs) (js/qagate.js: __hp.net + __hp.teleport khi online chỉ cho localhost / ?qa=1).
 // openGame tự giữ KHOÁ GPU toàn máy tới g.close() — LUÔN gọi g.close() (kể cả khi lỗi) để nhả khoá sớm.
 //   g.pg (Page) · g.errors (lỗi JS) · g.hpReadyMs (window.__hp có) · g.startReadyMs (nút Bắt đầu mở, js/boot.js)
@@ -39,7 +41,7 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
   pg.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 300)); });
   const t0 = Date.now();
   const q = quality ? `?quality=${quality}` : '?';
-  await pg.goto(`http://${host}:${port}/index.html${q}${qa ? '&qa=1' : ''}${extra}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await pg.goto(`http://${host}:${port}/index.html${q}${qa ? '&qa=1' : ''}${extra}${process.env.HPW_QA_EXTRA || ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   let hpReadyMs = 0, startReadyMs = 0, tErr = 0, aborted = false;
   for (let i = 0; i < 600; i++) {
     if (await pg.evaluate(() => !!(window.__hp && window.__hp.teleport)).catch(() => false)) { hpReadyMs = Date.now() - t0; break; }

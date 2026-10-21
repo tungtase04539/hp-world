@@ -31,7 +31,7 @@ Ký hiệu: **[ƯT]** = ước tính, phải đo lại bằng thử nghiệm tr�
 | 7 | Tệp mô hình 3D nặng | **Chuyển lên Cloudflare R2** (gần như miễn phí băng thông) | Giữ GitHub + jsDelivr | GitHub Pages giới hạn 1 GB, trang hiện đã 1,77 GB; mỗi người chơi mới tải 100–270 MB. Phải làm trước khi mời quá 200 người. |
 | 8 | Phạm vi sinh tồn bản đầu | **4 chỉ số: Đói, Khát, Thể lực, Sức khỏe, cộng Tiền.** Thân nhiệt và độ ướt đi cùng thời tiết ở giai đoạn sau. Sạch sẽ và Tinh thần làm cuối | Làm cả 7 chỉ số ngay | Bảy chỉ số cùng lúc thì quá nhiều cho người mới và cho đội nhỏ. |
 | 9 | Người chơi chạm nhau | **Không va chạm, không đánh nhau, không cướp** | Có PvP | Đông người thì phá đám là vấn đề số 1. Không có công cụ phá thì không phải xử lý. |
-| 10 | Chat | **Chủ dự án chốt (14/10/2026): chat gõ tự do cho mọi người trong 40 m, kiểm soát chặt**: lọc tiếng Việt (bỏ dấu, teencode), chặn link/số điện thoại/nick mạng xã hội/lừa đảo, giới hạn tần suất, báo cáo + tự khoá chat khi 3 người báo, khoá chat ẩn cho người tái phạm, chủ dự án duyệt trực tiếp trên trang quản trị. Không có chat toàn server | Chỉ chat nhanh cho khách | Thử nghiệm kín theo lời mời nên người chơi đã được chọn lọc; kiểm soát chặt thay cho cấm. |
+| 10 | Chat | **ĐỔI 21/10/2026 → mở dần theo mức tin cậy** (người mới: câu soạn sẵn + cử chỉ; gõ tự do sau thời gian chơi sạch, từ 16 tuổi; tin riêng chỉ giữa bạn bè), xem `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0. Bản cũ: ~~Chủ dự án chốt (14/10/2026): chat gõ tự do cho mọi người trong 40 m, kiểm soát chặt~~: lọc tiếng Việt (bỏ dấu, teencode), chặn link/số điện thoại/nick mạng xã hội/lừa đảo, giới hạn tần suất, báo cáo + tự khoá chat khi 3 người báo, khoá chat ẩn cho người tái phạm, chủ dự án duyệt trực tiếp trên trang quản trị. Không có chat toàn server | Chỉ chat nhanh cho khách | Thử nghiệm kín theo lời mời nên người chơi đã được chọn lọc; kiểm soát chặt thay cho cấm. |
 | 11 | Khi máy chủ sập | Trò chơi **vẫn chơi một mình được** (chế độ "Khám phá", không có tiền, không lưu nghề) | Báo lỗi và không cho chơi | Không làm hỏng trải nghiệm hiện có. |
 
 ## 2b. Giai đoạn thử nghiệm: máy chủ chạy ngay trên máy của chủ dự án (chốt 14/10/2026)
@@ -285,6 +285,13 @@ Tỷ giá 26.000 đồng/USD. Giá máy Vultr Singapore đọc ngày 14/10/2026.
 4. **Người vận hành:** ai nhận cảnh báo khi máy chủ sập buổi tối, và ai làm kiểm duyệt chat khi có từ khoảng 300 người online? Có mời sử gia hoặc Bảo tàng Hải Phòng duyệt tuyến lịch sử không?
 5. **Kéo người chơi:** có kế hoạch nào (trường học, cộng đồng người Hải Phòng, ra mắt dịp 13/5 hoặc Lễ hội Hoa Phượng Đỏ) và mốc thời gian không? Câu trả lời quyết định khi nào thuê máy lớn và khi nào cần Giai đoạn 6.
 
+
+**Cập nhật 21/10/2026 (sau nghiên cứu lối chơi, chủ dự án duyệt toàn bộ phương án đề xuất — chi tiết ở `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):**
+- Câu 3 (chat) **đổi**: mở dần theo mức tin cậy thay cho gõ tự do cho mọi người.
+- Nhãn **12+**, chặn dưới 12 tuổi; người dưới 18 tuổi **60 phút mỗi game mỗi ngày**.
+- Mua bán vật phẩm giữa người chơi **tắt** (Điều 57 Nghị định 147), giữ công tắc.
+- "Không chia lớp" **nới**: cho "Kênh 2, Kênh 3" tự mở **chỉ khi quá tải**, có nút "Theo bạn".
+- Câu 4: tìm người kiểm duyệt tình nguyện + hỏi luật sư một buổi trước khi thử kín lan rộng.
 
 **Trả lời của chủ dự án (14/10/2026):**
 1. Chỉ **thử nghiệm kín, phi thương mại** → chưa thuê luật sư; giữ chế độ **chỉ vào bằng mã mời**; xem lại pháp lý trước khi mở công khai.

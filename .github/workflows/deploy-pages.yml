@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Push to gh-pages
-        # Bỏ thư mục server/ (máy chủ multiplayer chạy riêng, không phục vụ qua Pages) khỏi bản mirror: dựng một commit
-        # có cây thư mục y hệt HEAD trừ server/, rồi đẩy commit đó lên gh-pages. Mọi thứ khác giữ nguyên.
+        # Bỏ server/ (máy chủ multiplayer chạy riêng), audit/, tools/, docs/, tests/, *.md và ảnh raster khỏi bản mirror:
+        # dựng một commit (KHÔNG cha) có cây thư mục y hệt HEAD trừ các mục đó, rồi đẩy lên gh-pages.
         # version.json (chỉ có trên bản Pages, không commit vào nhánh): mã commit nguồn — màn tiêu đề hiện "bản xxxxxxx",
         # server/ops/mo-may-chu.ps1 + trang-thai.ps1 so nó với mã trên máy chủ (vòng sửa 1 MP-2b, DEPLOY-VERSION-GAP).
         run: |
@@ -29,8 +29,20 @@ jobs:
           if git ls-tree -d --name-only HEAD server | grep -qx server; then
             git rm -r -q --cached server
           fi
+          # BẢN QUYỀN (chủ dự án 21/10/2026): audit/ chứa ảnh chụp Google Street View / Google Earth chỉ dùng để
+          # đối chiếu nội bộ trên máy chủ dự án — KHÔNG phát công khai. Game không đọc audit/ lúc chạy.
+          if git ls-tree -d --name-only HEAD audit | grep -qx audit; then
+            git rm -r -q --cached audit
+          fi
+          # Phản biện 21/10/2026: mirror công khai cũng KHÔNG phát công cụ chụp/đọc Street View (tools/), tài liệu mô tả quy
+          # trình (docs/, *.md), kiểm thử, cấu hình Claude và ảnh raster rời (ảnh tham chiếu dựng mô hình, ảnh so sánh pano).
+          # Game không đọc các thứ này lúc chạy (cùng danh sách cấm của tools/build_pages.mjs). Sau khi repo riêng tư thì bỏ hẳn.
+          git rm -r -q --cached --ignore-unmatch -- tools docs tests proto .claude \
+            ':(glob)**/*.md' ':(glob)**/*.[jJ][pP][gG]' ':(glob)**/*.[jJ][pP][eE][gG]' ':(glob)**/*.[pP][nN][gG]' \
+            ':(glob)**/*.[wW][eE][bB][pP]' ':(glob)**/*.[gG][iI][fF]'
           printf '{"sha":"%s","date":"%s"}' "${GITHUB_SHA}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > version.json
           git add -f version.json
           TREE=$(git write-tree)
-          PAGES=$(git commit-tree "$TREE" -p HEAD -m "Pages mirror of ${GITHUB_SHA} (không có server/)")
+          # KHÔNG có cha (-p HEAD cũ kéo cả lịch sử, gồm blob audit/, vào nhánh gh-pages) — gh-pages chỉ là một ảnh chụp cây.
+          PAGES=$(git commit-tree "$TREE" -m "Pages mirror of ${GITHUB_SHA} (chỉ tệp game: không server/ audit/ tools/ docs/ *.md ảnh)")
           git push -f origin "$PAGES:refs/heads/gh-pages"

@@ -21,6 +21,14 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 6. **KHÔNG BAO GIỜ commit API key** (Meshy key do chủ dự án đưa qua chat, chỉ dùng trong phiên).
 7. Giữ attribution: OSM (ODbL), ảnh Wikimedia Commons (CC BY-SA), Meshy AI — trong README.md.
 
+**BẢN QUYỀN (chủ dự án 21/10/2026 — bắt buộc):** không sao chép bất cứ gì có bản quyền; game khác chỉ để THAM KHẢO, mọi thứ tự sáng tạo.
+- Ảnh Google Street View / Google Earth / Google Images: CHỈ đối chiếu nội bộ trên máy chủ dự án (giữ ở `audit/`, không phát hành — deploy-pages.yml bỏ `audit/` khỏi Pages).
+- Mô hình/texture: chỉ từ ảnh chủ dự án TỰ CHỤP (`tools/meshy_input/CAPTURE_SPEC.md`) hoặc nguồn giấy phép rõ (Wikimedia PD/CC BY/CC BY-SA + ghi công trong game).
+  21/10/2026 GỠ 11 GLB dựng từ ảnh báo chí/web/không rõ nguồn: baotang, dennghe, dentamky, dinhhk, lechan, moto, phuong_a/c/d, quanhoa, thptnq
+  (+ trienlam, viettiep vốn không nạp) — `js/assets.js IP_REMOVED`; bản kiểm kê: `C:/Users/Admin/hp-world-work/ip_glb_audit.json`. Chờ ảnh chủ dự án chụp → Meshy.
+- Biển hiệu cửa hàng: TỪ CHUNG theo loại (PHỞ, CÀ PHÊ…), không tên kinh doanh thật. Tên địa danh/công trình biểu tượng thành phố GIỮ NGUYÊN.
+- Dữ liệu bản đồ: giữ ghi công OSM (ODbL), Overture, Microsoft ML Buildings, Google Open Buildings (CC BY 4.0) trong game.
+
 ## 2. Kiến trúc code
 
 | File | Vai trò |
@@ -273,6 +281,8 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Nhánh mồ côi **`assets-storage`** chứa `assets/*.glb`; game tải qua
   `https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/` (CORS *, giới hạn 100MB/file).
 - `js/assets.js`: `ASSET_BASE` = '' khi localhost (dùng assets/ local), ngược lại = raw CDN.
+  **Từ 21/10/2026:** `ASSET_SRC` — Cloudflare (`*.workers.dev`, `*.pages.dev`, tên miền riêng) tải GLB CÙNG origin (`assets/…?v=<ASSETS_SHA>`, đóng vào bản
+  dựng bởi `tools/build_pages.mjs`); jsDelivr/raw chỉ còn cho mirror GitHub Pages trong lúc chuyển (§9).
 - `.gitignore` có `assets/*.glb` trên nhánh code. Khi thêm model mới:
   1) để file vào `assets/` local để test; 2) commit file đó vào nhánh `assets-storage` và push;
   3) code chỉ cần `registerModel(url:'assets/xxx.glb')`.
@@ -671,6 +681,7 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 
 Kế hoạch cho chủ dự án: `docs/multiplayer/KE_HOACH.md`. Kỹ thuật như đã xây: `docs/multiplayer/SERVER.md`. Sổ tay vận hành cho
 chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/multiplayer/MP1_SPEC.md`.
+**LỆCH QUYẾT ĐỊNH 21/10/2026:** chủ dự án đã duyệt chat **mở dần theo mức tin cậy**, nhãn 12+, 60 phút/ngày cho dưới 18 tuổi, tắt mua bán giữa người chơi (`docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0). Máy chủ hiện tại VẪN cho mọi người gõ tự do trong 40 m và chưa có nhóm tuổi; sửa ở Đợt 0–1 của lộ trình §4.1 trước khi mời thêm người.
 - **Bố cục:** `js/shared/` là mã dùng chung client/server: giao thức nhị phân `codec.js`, hằng số, lượng tử, lưới AOI 128 m,
   đồng bộ đồng hồ, điểm xuất hiện, kiểm di chuyển `move.js`, bộ lọc chat tiếng Việt `textfilter.js`. Đây là ESM thuần,
   KHÔNG import three. Chỉ được import `../terrain.js`, `../mapdata.js`, `../brands.js`.
@@ -796,6 +807,13 @@ chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/m
 ## 8d. PHỐI HỢP CLAUDE ⇄ DEEPSEEK (từ 2026-10-19)
 
 Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, chấm, chốt); DeepSeek-V4.1-Flash (`deepseek-flash`, KHÔNG dùng pro) THỰC THI.
+- **Chỉ giờ thấp điểm (chủ dự án 21/10/2026, mọi việc kể cả nhỏ):** `ds_min.chat` và `ds_cc` tự chờ (`tools/ai/ds_offpeak.mjs`:
+  `offPeakDelay`, `waitOffPeak`); `ds_cc` cần ≥ 20 phút trước cao điểm kế tiếp. Vượt chốt chỉ khi CHỦ DỰ ÁN đặt `HPW_DS_ALLOW_PEAK=1`.
+  Hệ quả: lệnh DeepSeek gọi trong giờ cao điểm sẽ TREO tới 04:00/10:00 UTC → chạy ở nền tách rời, đừng chạy tiền cảnh với timeout ngắn.
+- **Hết tiền = HTTP 402 "Insufficient Balance"** (21/10/2026, số dư −0,22 USD lúc 04:00 UTC; không tính phí lời gọi lỗi). Kiểm số dư không
+  tốn tiền: `node tools/ai/ds_balance.mjs [minUsd]` (exit 0 nếu còn đủ). Vòng chờ tác tử: `until node tools/ai/ds_offpeak.mjs ready 40 &&
+  node tools/ai/ds_balance.mjs 1; do sleep 60; done`. Bộ chạy dài phải coi 402 là DỪNG CẢ ĐỢT (không phải "xong"), trạng thái "blocked".
+  Trên Windows đừng `process.exit()` ngay sau `fetch` (Node crash `UV_HANDLE_CLOSING`, exit 127) — dùng `process.exitCode`.
 - **Phương pháp + số đo:** `docs/ai/PHOI_HOP.md`. Bảng quyết định ở §2 của tài liệu đó: loại việc → ai lập kế hoạch, ai làm, song song, suy luận, hồ sơ quyền, số lượt, cách kiểm.
 - **Sổ tay sống:** `docs/ai/SO_TAY_CHUNG.md`, gồm năng lực đã kiểm chứng và bài học.
 - **Công cụ** (`tools/ai/`, test offline: `node --test --test-concurrency=1 "tests/ai/*.test.mjs"`, dùng ds_cc giả):
@@ -826,7 +844,94 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 9. Deploy
 
-- Workflow `.github/workflows/deploy-pages.yml`: push nhánh làm việc → mirror sang `gh-pages` (force).
+- **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
+  chết GitHub Pages (gói free), jsDelivr và raw.githubusercontent ⇒ game + GLB phục vụ CÙNG origin **`https://haiphong3d.legendarytvst-d1d.workers.dev/`**
+  (Worker `haiphong3d` CHỈ có static assets — wrangler 4.15x không còn tạo dự án Pages, xem §10; `legendarytvst-d1d` = subdomain
+  workers.dev của tài khoản Cloudflare, chủ dự án đổi được ở dashboard → khi đổi/thêm tên miền riêng: sửa `url` site Cloudflare
+  trong `tools/pages_manifest.json` + `ALLOWED_ORIGINS`). Tên công cụ giữ `*_pages` cho ổn định.
+  - `node tools/build_pages.mjs [--commit <rev>] [--out <dir>]` → `C:/Users/Admin/hp-world-work/pages/dist` (+ `dist.build.json`
+    = dấu "do build_pages tạo", danh sách tệp). Đọc **object git của commit** (`git ls-tree`/`cat-file`), KHÔNG đọc cây làm việc.
+    Chép CHỈ tệp khớp `tools/pages_manifest.json` `include` (trừ `exclude`: js/shared chỉ máy chủ dùng, addon three không ai
+    import). GLB: tập URL `tools/asset_urls.mjs` (chung với `check_assets.mjs`) **TRỪ IP_REMOVED**, cả `assets/` lẫn
+    `assets_lite/`, lấy từ object git của ASSETS_SHA (không tải từ GitHub). Sinh `version.json` {sha,date}, `_headers` (+ `X-Robots-Tag: noindex, nofollow` mọi đường dẫn — thử kín), `robots.txt`
+    (`Disallow: /`), `404.html` (**bắt buộc**; Worker dùng `not_found_handling: 404-page` — thiếu 404.html thì coi là SPA, tệp thiếu trả index.html 200 → GLB lite "tải được" HTML, sw.js cache nó).
+    **TỪ CHỐI** khi: tệp > 25 MiB, > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
+    node_modules .git .github *.md .env* khoá *secret* *credential*; tools/ và ảnh raster chỉ miễn khi ghi ĐÍCH DANH trong include;
+    + `deny` của manifest), import/`new URL(…, import.meta.url)`/src/href tương đối trỏ tới tệp không có trong bản dựng.
+    **Lưới NỘI DUNG** (`checkContent`, mọi tệp không phải GLB — luật đường dẫn không đủ vì `js/**/*.js` nhận mọi tệp sinh): khoá
+    (AIza…, sk-…, ghp_/github_pat_, xox?-, AKIA…, PRIVATE KEY), ảnh base64 ≥ 1024 ký tự (ảnh thử AVIF 1×1 của GLTFLoader ~430 qua),
+    máy chủ ảnh Google (googleusercontent/ggpht/maps.googleapis/streetviewpixels/khms/mt*.google/earth.google), `C:/Users/…`, chữ
+    biển `js/shopsigns.js` ngoài từ chung (`tools/pano_loop/sign_generic.mjs` `isAllowedSignText`) → TỪ CHỐI.
+    **GỠ CHÚ THÍCH (chủ dự án 21/10/2026: giữ dữ liệu dẫn xuất từ pano — số tầng, màu tường, cây, vật thể theo góc nhìn, là SỰ
+    KIỆN không phải ảnh — nhưng KHÔNG phát hành ghi chú nguồn):** `releaseText` chạy esbuild `transformSync` TỪNG tệp (ESM vào → ESM
+    ra, không gộp, không đổi tên biến; `minifyWhitespace` vì esbuild KHÔNG minify vẫn giữ một số chú thích trong biểu thức/object;
+    `charset: 'utf8'` giữ chữ có dấu; số in gọn kiểu `-.785`). lib/: `legalComments: 'inline'` (giữ `@license`/`/*!` của three.js),
+    lưới kiểm trên bản gỡ cả giấy phép; js/, sw.js, Worker, CSS: gỡ hết; HTML (`stripHtml`, quét tuần tự): bỏ `<!-- -->`, nội
+    dung `<script>`/`<style>` qua esbuild, importmap/JSON giữ nguyên. esbuild ghim `0.28.2` trong `tools/qa/package.json`
+    (`cd tools/qa && npm ci`; thiếu → build báo rõ). Bản dựng 21/10: mã 7,2 → 5,2 MB (115 tệp, 112,7 MB). Sau khi gỡ, chữ `audit/`, `Street View`,
+    `Google` (mọi dạng hoa/thường) ở BẤT KỲ tệp phát hành nào → TỪ CHỐI; ngoại lệ DUY NHẤT là CỤM CHỮ đích danh trong manifest
+    `provenanceAcknowledged` (`{path, tokens:[{text, maxHits}]}`; mỗi lần nhắc phải nằm trong một cụm, đếm ≤ maxHits): ghi công
+    giấy phép "Google Open Buildings" (CC BY 4.0, bắt buộc ghi) trong i18n.js ×2, cờ nguồn footprint `GOOGLE:` (buildings_data.js)
+    và khoá thống kê `"google":`/`"google_lot":` (buildings_real.js, SINH bởi process_buildings). Trước 21/10 tối: 8 tệp miễn theo
+    số lần nhắc trong CHÚ THÍCH — nay chú thích không còn phát hành. Mã pano (`pano_014`, `PANO_CAM`…) là dữ liệu, vẫn phát hành.
+    **Chữ giống biển hiệu ở MỌI tệp .js/.html** (`signLikeLiterals`: chuỗi ≥ 3 chữ cái, không chữ thường, có chữ ngoài ASCII hoặc
+    khoảng trắng, không phải template `${}`; quét theo dòng trên MÃ GỐC rồi chỉ giữ chuỗi CÒN trong bản phát hành đã gỡ chú thích —
+    quét thẳng bản một dòng dễ ghép nhầm dấu nháy qua regex kiểu `/MCDONALD'?S/`) phải là từ chung/địa danh
+    (`isAllowedSignText`), cụm chủ dự án duyệt (manifest `signTextAllowed`), hoặc có BĂM trong `tools/pages_sign_baseline.json`
+    (sha1 12 hex THEO TỪNG TỆP — danh sách ĐÃ BIẾT chờ gỡ, không chép lại tên thật); chuỗi MỚI khác → TỪ CHỐI. Baseline chỉ THU NHỎ:
+    `node tools/build_pages.mjs --sign-baseline` (giao với mã ở HEAD; chưa có tệp mới khởi tạo). Khởi tạo 21/10: 840 băm / 18 tệp
+    (sau khi gỡ chú thích: 763),
+    world.js 683 — gồm ~200+ tên cửa hàng/người THẬT đọc từ pano vẽ bằng `dlSign`/`w5Sign`/`hbSign`/`lnBoard` và bảng
+    `SHOWROOMS`/`ROW`. **ĐÃ GỠ 21/10 tối (nhánh signs): baseline 763 → 26, world.js 0** — mọi tên cửa hàng/người/thương hiệu/SĐT
+    trên biển world.js đổi sang TỪ CHUNG của `sign_generic.mjs` (bảng quyết định + quy tắc ở §10 cùng ngày); 347 cụm còn lại
+    (từ chung nhiều chữ, khẩu hiệu cổ động, địa chỉ phố, tên cơ quan/trường/chợ/đền công cộng) vào manifest `signTextAllowed`.
+    26 băm còn lại đều ở `js/brands.js` = DANH SÁCH CHẶN thương hiệu (regex/token để `cellsink.js` + bộ sinh biển PHÁT HIỆN và
+    thay; không bao giờ vẽ lên biển) — hợp lệ, test `tests/pages` khoá: baseline chỉ còn brands.js, world.js không có băm nào.
+    Quy tắc in hoa trên KHÔNG bắt tên ASCII một từ / chữ hoa-thường lẫn → từ vòng sửa 1 (21/10) có thêm `signCallLiterals`: đối số
+    chuỗi ĐẦU TIÊN của mọi lời gọi hàm tên kết thúc `Sign|Board|Band|Banner` (có thể sau một biến, vd. `v6Board(g, 'Fan Shop'…)`)
+    bị quét ở MỌI kiểu chữ (≥ 2 chữ cái, bỏ mã màu `#…` và template `${}`); qua khi bản thân chuỗi HOẶC dạng IN HOA (`vi`) của nó là
+    từ chung / `signTextAllowed`. Mảng/bảng (`rowP([...])`, `w2Row name:`, `ROW`) vẫn chỉ qua quy tắc in hoa — rà tay chữ thường ở đó.
+    Bản 21/10: 114 tệp, 114,7 MB (97 mã 7,2 MB + 14 GLB 107,5 MB), lớn nhất `assets/nhatho.glb` 19,1 MB.
+  - `node tools/deploy_pages.mjs [--project haiphong3d] [--dry-run]`: `wrangler whoami` (chưa đăng nhập → in bước cho chủ dự án,
+    thoát 2, KHÔNG tự login; không in đầu ra whoami) → build → ghi `<cha của dist>/wrangler.jsonc` (`wranglerConfig`: name = dự án,
+    `compatibility_date` 2026-10-19, `workers_dev: true`, `assets.directory: ./dist`, `not_found_handling: 404-page`, observability
+    tắt; NGOÀI dist nên không bị phát hành) → `wrangler deploy --config <tệp đó>` (cwd = thư mục cha: `.wrangler/` không rơi vào
+    repo) → đọc ĐỊA CHỈ THẬT trong đầu ra (`parseDeployHosts`: dòng `<host> (custom domain)` trước, rồi
+    `https://<tên>.<sub>.workers.dev` — bỏ địa chỉ xem trước `<phiên bản>-<tên>.<sub>…`) → `resolveSite`: manifest trùng một host đã
+    in → kiểm ở đó; khác (đổi subdomain/tên miền riêng, hoặc `--project` khác manifest) → in rõ "ĐÃ LÊN … NHƯNG manifest còn ghi …",
+    thoát 3; không đọc được địa chỉ → thoát 3 → đọc `version.json` (12 × 10 s) so sha. Wrangler qua env `HPW_WRANGLER` (mặc định
+    `npx --yes wrangler@4`; test dùng `tests/pages/stub_wrangler.mjs` — whoami + `deploy --config` in đầu ra kiểu 4.151).
+  - **Nguồn GLB** (`js/assets.js` `ASSET_SRC`, MỘT quy tắc theo hostname — PRELOAD_HINT tải ngay lúc nạp module nên phải biết
+    đồng bộ, không chờ version.json được): CHỈ `*.github.io` (mirror cũ) → `'cdn'` (jsDelivr/raw); localhost → `'local'`; MỌI host
+    khác (`*.workers.dev`, `*.pages.dev`, tên miền riêng, IP LAN, dist tự host) → `'pages'` = cùng origin + `?v=<ASSETS_SHA>` (tên tệp không đổi qua
+    các lần đổi asset mà `_headers` cache bất biến 1 năm → khoá cache theo SHA; `sw.js` cache-first cho URL này). Trước 21/10 (vòng
+    sửa) mặc định là `'cdn'` → host lạ sau khi repo riêng tư sẽ không có GLB nào; tên miền riêng KHÔNG cần sửa mã.
+    Kiểm thử trên localhost: `?assetsrc=pages|cdn` (host khác bỏ qua cờ). `HPW_QA_EXTRA='&assetsrc=pages'` nối vào URL của mọi
+    công cụ dùng `openGame` (diag/mobile/tour/perf) và `mp2_nonet`.
+  - `node tools/qa/pages_net.mjs --port <p> --runs pages:full,cdn:full,pages:lite,pages:mobile,pages:full:server` (khoá GPU, chặn
+    Service Worker để fetch trong Worker cũng được ghi): mọi request cùng origin + host ngoài theo từng chế độ. Đo 21/10 trên
+    dist: chế độ pages 0 request jsDelivr/raw, 0 lỗi JS, 0 404 (log http.server); chế độ cdn vẫn gọi cdn.jsdelivr.net
+    (raw.githubusercontent không còn được gọi vì 3 bản gốc OVERSIZE đều nằm trong IP_REMOVED). Hợp 106 tệp cùng origin ở chế độ
+    pages ⊂ dist; tệp có trong dist mà headless không gọi: `js/net/net_worker.js` + `js/shared/codec.js` (chỉ khi nối máy chủ thật),
+    `sw.js` (chỉ https), `manifest.json`, `netprobe.html`, `version.json` (main.js chỉ đọc trên `*.github.io`).
+  - Máy chủ game: `ALLOWED_ORIGINS` (server/.env) phải có địa chỉ deploy_pages in ra (hiện `https://haiphong3d.legendarytvst-d1d.workers.dev`; code
+    đã đọc env, không sửa code). `server/.env` do `ensureEnvFile` sinh KHÔNG có dòng này (chỉ khoá bí mật) → máy chủ dùng
+    `DEFAULT_ORIGINS` trong `server/src/config.js` (github.io + localhost); chủ dự án phải THÊM NGUYÊN DÒNG (VAN_HANH 17 bước 4).
+  - **Repo riêng tư KHÔNG gỡ bản sao jsDelivr**: URL ghim commit (`@<ASSETS_SHA>`) jsDelivr giữ lâu dài kể cả khi repo riêng
+    tư/xoá (raw.githubusercontent thì ngừng ngay). `node tools/check_cdn_gone.mjs` (SAU khi repo riêng tư — tự kiểm GitHub API
+    404, công khai/không rõ → dừng mã 2, vì hỏi jsDelivr lúc repo còn công khai làm nó lưu thêm bản sao) HEAD mọi GLB
+    assets/+assets_lite/ ở mọi ASSETS_SHA từng có trong lịch sử js/assets.js (+ `@assets-storage`); còn phát → mã 1 + danh sách
+    để gửi yêu cầu gỡ cho jsDelivr. `--list` chỉ in URL (96 URL ngày 21/10).
+  - **Chữ biển hiệu**: `js/shopsigns.js` giữ VỊ TRÍ từ catalog pano nhưng CHỮ = từ chung theo loại (`sign_generic.mjs`
+    `genericSign`: luật từ khoá → ~80 từ chung; không nhận ra → từ chung theo băm FNV; ngoại lệ `LANDMARK_SIGNS` = công trình/cơ
+    quan công cộng như GA HẢI PHÒNG, CHỢ TAM BẠC). Trước 21/10: 974 chuỗi đọc từ biển thật (tên cửa hàng, tên người) phát hành.
+    `gen_shopsigns.mjs` khử trùng theo chữ GỐC rồi mới đổi chữ → 1154 biển, toạ độ y hệt, 95 chuỗi khác nhau.
+    `server/ops` so `version.json` của mọi site `"active": true` trong `tools/pages_manifest.json` `sites` (hoặc `-PagesUrl`,
+    env `HPMP_PAGES_URL`, nhiều địa chỉ cách dấu phẩy). Thứ tự chuyển đổi cho chủ dự án: VAN_HANH mục 17.
+- Workflow `.github/workflows/deploy-pages.yml`: push nhánh làm việc → mirror sang `gh-pages` (force). Bỏ server/ audit/ tools/
+  docs/ tests/ proto/ .claude, `**/*.md`, ảnh raster (pathspec `:(glob)`; thử bằng `GIT_INDEX_FILE=<tạm> git read-tree HEAD` +
+  cùng lệnh `git rm --cached`); commit mirror KHÔNG có cha (trước: `-p HEAD` kéo cả lịch sử gồm blob audit/ vào gh-pages). Tắt sau
+  khi repo riêng tư (VAN_HANH mục 17 bước 7).
 - `.nojekyll` bắt buộc (tên file có ký tự đặc biệt làm Jekyll fail).
 - GitHub Pages cache `max-age=600` → bảo người dùng Ctrl+Shift+R, đợi ~10 phút.
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
@@ -981,6 +1086,156 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     JS, 256 ảnh chụp 0 lỗi JS.
 
 - **2026-10-21 (Đợt 6 — đọc ảnh thật):** `tools/ai/ds_pano_read.mjs` + đề `tools/ai/pano_read_prompt.md` r3, dữ liệu `audit/pano_read_v1/` (lượt thử 20 view ngẫu nhiên; chạy đủ 4.385 view để giờ thấp điểm). Chất lượng từng trường: §8b "Đọc ảnh thật".
+- **2026-10-21 (biển world.js — vòng sửa 1 sau phản biện):** thêm chỗ sót: `w2Row name: 'anhtran design'` → NỘI THẤT (mã `anhtran`
+  giữ cho cellsink), `v6Board 'Fan Shop'` → THỜI TRANG, `rowP p541 'MẸ 81'` → MẸ & BÉ, `lnBoard 'A B 3'` → CỬA HÀNG, khẩu hiệu
+  hãng lốp (`s1Sign`) → LỐP XE, bảng 4 tên thành phố của quán Thái → QUÁN ĂN/LẨU/QUÁN NƯỚNG/HẢI SẢN, `'CÁ KHÔNG CAY'` → QUÁN ĂN,
+  `hbSign 'TÓC NAM — Combo…'` (khẩu hiệu chuỗi tóc) → SALON TÓC, `'Tea-Coffee'` → TRÀ, `txSign 'SỐ 106'` → CỬA HÀNG, graffiti
+  chép từ ảnh → HẢI PHÒNG. Bỏ SỐ NHÀ cạnh từ chung (chỉ đến một cửa hàng thật): VIỄN THÔNG — 119 Hạ Lý / 114 Tô Hiệu → VIỄN THÔNG,
+  chăm sóc xe — 15 Lô 10 Thế Lữ → SỬA XE, RAU CỦ QUẢ · 19 THĐ → RAU CỦ QUẢ (giữ tiền tố cho nhánh `startsWith('RAU')`), MẸ & BÉ ·
+  32 Cát Cụt → MẸ & BÉ, 'HÀNG CHUYỂN SANG 34 LÃN ÔNG' → CỬA HÀNG, TRỤ SỞ CƠ QUAN — 45 LKT → CƠ QUAN; manifest bỏ 5 cụm cũ, thêm
+  từ chung/địa danh công cộng mà cổng mới bắt (HOTEL, ATM, CYBER, SHOWROOM, LOUNGE, HCDC = TT kiểm soát bệnh tật TP, ngõ, UBND…).
+  Cổng `build_pages` + `signCallLiterals` (§9): quét đối số chữ của `…Sign/…Board/…Band/…Banner(` ở mọi kiểu chữ. Còn sót có
+  chủ đích: TÊN MÃ nhà (`g.name`/id như `v3_…`, `ln_…`) mang tên thật — không vẽ, nhưng có trong mã phát hành; đổi ở việc riêng
+  (so cellsink trước/sau), ghi VAN_HANH §17. Kiểm: `node --check`, quét cổng trên cây làm việc 0 chữ mới, `tests/pages` (+1).
+  Ảnh tour/diag chưa chạy (máy chủ multiplayer đang chạy → GPU chờ).
+
+- **2026-10-21 (biển vẽ tay world.js → TỪ CHUNG, quy tắc bản quyền chủ dự án):** gỡ MỌI tên cửa hàng/người/thương hiệu thật và
+  SĐT trên biển `js/world.js` (~520 chuỗi: `SHOWROOMS`, `ROW`, `rowP([...])`, `w2Row name:`, `v3Shop sign:`, `xxSign('…')`…).
+  Quy tắc: chuỗi có tên riêng/thương hiệu/SĐT/số hiệu riêng ('AUTO 568', 'NHÀ THUỐC 69') → THAY CẢ CHUỖI bằng một từ chung
+  của `tools/pano_loop/sign_generic.mjs` (GENERIC_SIGN_WORDS) hoặc cụm chung ngắn hơn ('BÁNH CUỐN NÓNG', 'ĐÓNG VÀ SỬA CHỮA TÀU');
+  GIỮ: từ chung nhiều chữ, khẩu hiệu cổ động, địa chỉ phố/ngõ không kèm tên, tên CƠ QUAN/TRƯỜNG CÔNG/CHỢ/ĐỀN/SVĐ công cộng
+  (UBND, Chi cục thuế, TTYT, THPT Lê Hồng Phong, Chợ Con, Chợ Tam Bạc, SVĐ Lạch Tray, Nhà khách Thành phố, Nhà máy X46 Hải quân…)
+  → manifest `signTextAllowed` (347). Ngờ là khẩu hiệu thương hiệu ('AN TÂM VỮNG BƯỚC', 'TƯƠI NGON MỖI NGÀY') → thay. Trường
+  mầm non tư (NGÔI SAO 2, SAO MAI), "Công ty Điện lực HP" (doanh nghiệp) → từ chung. Chỉ đổi CHỮ: hình/màu/bố cục giữ nguyên;
+  mọi hàm biển dùng `fillText(txt, …, maxWidth)` nên chữ dài hơn tự co. Duy nhất một chỗ mã so chuỗi (`txt === 'NHÀ THUỐC 69'`
+  → mặt cong kính) đổi sang cờ thứ 9 `curved` trong `ROW`. Tên đối tượng (`g.name` như `hbt_bichhao`, `v3_kimthanh`) GIỮ —
+  không hiển thị, `cellsink.js` phân loại theo token tên nên đổi sẽ đổi kết quả gỡ/giữ nhà. Chuỗi tên thật chỉ còn trong CHÚ
+  THÍCH (không phát hành). Kiểm: `node --check`, `build_pages` khô (baseline 763 → 26 = chỉ danh sách chặn `brands.js`, world.js
+  0, `--sign-baseline`), `node --test tests/pages/*.test.mjs` 23/23 (test mới khoá world.js không còn băm). Ảnh tour/diag chưa
+  chạy (máy chủ multiplayer đang chạy trên máy → GPU tools chờ) — cần chạy trước khi push.
+- **2026-10-21 (BV Việt Tiệp ≠ Cung VH Việt Tiệp — chủ dự án "Bệnh viện Việt Tiệp đang bị sai"):** khoá địa danh `viettiep` (và GLB
+  đã gỡ viettiep.glb/viettiep_raw.glb) xưa nay là **Cung Văn hoá Lao động Hữu nghị Việt Tiệp** (53 Lạch Tray, relation 19780771, tâm
+  (1054,1032)) — đúng chỗ, GIỮ NGUYÊN. **Bệnh viện Hữu nghị Việt Tiệp** (số 1 phố Nhà Thương, tâm ≈ (−1069,535), cách 2,2 km) chưa từng là
+  địa danh: khuôn viên là 54 nhà RB generic (CIVIC/TUBE/KTT mái bằng 2–6T + ~30 footprint máy học MS/Google dựng thành nhà ống có tầng
+  trệt cửa hàng giữa sân/bãi xe), bãi xe rợp cây = sân lát trống, 0 cây, không rào/cổng/biển (pano_025 h180 ds "bare paved plaza …
+  invented shophouse row" sev 4). Không có tên/mô hình nào bị tráo — chỉ cùng chữ "Việt Tiệp". Nay khoá MỚI `bvviettiep`:
+  (1) **Dữ liệu** (sinh bằng generator): `fetch_osm.sh` mục 7d → `tools/osm_lm4_geom.json` (gitignore: way amenity=hospital 240457737 +
+  amenity=parking 241801953 — bãi xe phía bắc chung 4 nút với khuôn viên, thẻ removed:amenity=prison). `gen_landmark_polys.mjs`
+  HỢP 2 way theo NÚT CHUNG (`unionWays`: bỏ cạnh đi 2 chiều) → `LM_POLY.bvviettiep` 26 đỉnh 3,76 ha; export MỚI `LM_PARTS` (nhà OSM
+  có tâm diện tích trong khuôn viên: 25 khối — 13 building=hospital Nhà A/B/C/D/E/H/I/M/N + 12 yes, có Căng tin) và `LM_LOTS` (vòng bãi
+  xe). 19 khoá cũ giữ nguyên từng byte; chạy 2 lần md5 bằng nhau. KHÔNG sinh lại buildings_real/mapdata/landuse_data (wave-6):
+  claim `LM_POLY.bvviettiep` giết 51 RB trong khuôn viên lúc chạy; khoá này **KHÔNG đệm 3 m** (world.js khối FABRIC) — đệm 3 m giết
+  thêm 8 nhà dân NGOÀI vòng (ô dân cư khoét tây-bắc, dãy Trần Nguyên Hãn; đo `hp-world-work/viettiep/probe7.mjs`); còn 1 footprint MS
+  5762 (167 m², 48% nằm trong khuôn viên) chết theo luật >20% chồng claim chung. `gen_landuse` bỏ qua `bvviettiep` (`LM_SKIP`: raster
+  đã có CAMPUS/PARKING từ chính đa giác OSM; không nướng thành BLD khi sinh lại). `trees.js` LM_OPEN + `bvviettiep` (tán vươn qua rào),
+  `footprints.js` LM_H dự phòng 12. Rào dữ liệu RB_PARCELS trong `expandPoly(P, 7)` bị bỏ (`buildParcels ctx.skipRings` mới —
+  rào địa danh dựng SAU lượt quét "thin" nên không tự né → tường đôi).
+  (2) **Builder** world.js (ngay sau khối Cung VH): 25 khối đúng footprint (`lmOffStreet` lùi khỏi vỉa hè/ngõ game), kiểu LM_STYLE MỚI
+  `hospital` (kem trắng #ece7da, dải kính xanh nhạt, 3,6 m/tầng) và `hospital_old` (vàng kem, chớp xanh lá, 4,2 m/tầng); LM_ROOF MỚI
+  `maroon` (Nhà A mái chóp ngói đỏ-nâu sẫm), `tin` (tôn sóng xanh xám — căng tin + Nhà N); mái hông ngói đỏ: dãy dài 97 m
+  1390922496, Nhà E, Nhà M (2 hình chữ nhật con theo chỉ số đỉnh OSM); còn lại mái bằng lan can. Tầng (CHƯA KIỂM CHỨNG — OSM/Overture
+  không có levels; vệ tinh + pano: thấp tầng): A 3, B/C/I 3, H/D/896/892 4, cũ mái ngói 2, nhỏ 2–3, phòng thường trực 1 — TODO theo ảnh chủ
+  dự án tự chụp. Rào kem 0,6 m + song sắt xanh lá 1,45 m (1 quad alphaTest 2 mặt) + trụ ≤ 3 m dọc mép nhìn ra phố p/s/t/r (≤ 8 m sau
+  vỉa hè; hở ở ngõ/nhà sát mép/cổng); mép bãi xe = bồn granite 0,75 m + hàng rào cây cắt xén (hedges.js). 3 cổng: CHÍNH (−989,6, 547,7 —
+  vòng sửa 1) khe giữa phòng thường trực 1390922497 và khối 1019670892 trên Nhà Thương, đầu trục way 934160145 — ngõ trục chạy sát nhà
+  thường trực nên trụ phía bắc là trụ MẢNH áp tường (vòng sửa 1), xà 1,7 m mang biển **"BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP"** (chữ trắng nền #1d4f91, 2 đầu **chữ thập
+  XANH LÁ** trên ô trắng — KHÔNG chữ thập đỏ: biểu tượng được bảo hộ), cánh xếp inox; BÃI XE (−1009,429) trụ thấp + barie đỏ-trắng; PHỤ
+  Hai Bà Trưng (−1027,641) + biển nhỏ cùng chữ. "Cổng số 1" thật là cổng nào chưa xác nhận (không có pano trên Nhà Thương). Bảng tin đỏ
+  cột đen không chữ ở góc bãi xe. Bãi xe: ô tô đỗ vuông góc 2 bên ngõ nội bộ (≤ 40, `world.bvvtLotCars` → `buildProps ctx.lotCars` →
+  cùng kit ô tô instanced của props.js, 0 draw call thêm; stats `lotCars`) + lưới cây bóng mát 8 m (≤ 55, `veg.plant('shade')`) giữa
+  các hàng xe; ≤ 12 cây lẻ giữa các khối. Biển tên được quét biển hiệu cho qua vì thêm vào `LANDMARK_SIGNS` (sign_generic.mjs — tên cơ quan
+  công cộng). (3) **LANDMARKS** `bvviettiep` "Bệnh viện Hữu nghị Việt Tiệp / Viet Tiep Friendship Hospital" — biển TRONG cổng chính
+  (−991,5, 549,5) (vỉa hè Nhà Thương phố r chỉ 2 m sát nhà); nội dung tự viết (mốc 1905 nhà thương thời Pháp + tên cũ "Bệnh viện Tiệp
+  Khắc" đối chiếu nhiều nguồn; "đừng nhầm với Cung VH ở Lạch Tray"). LANDMARK_GOAL tự +1 (cách gốc 1134 m < PLAY_R) — người đã đủ N cũ
+  sẽ thấy N/N+1. QA: `world.bvviettiep` {blocks, trisBlocks, trisExtra, wallM, planterM, gates, trees, cars, ms} + console
+  "[landmarks] BV Hữu nghị Việt Tiệp". Mô phỏng node `hp-world-work/viettiep/probe8.mjs` (surfaceAt xấp xỉ): rào ~381 m, bồn ~155 m,
+  40 xe, 55 + 12 cây. Perf ước: −51 RB (nhà ống/khối generic), +~10 draw call chỉ quanh khuôn viên (khối 6 material lm + 1 vertex-colour
+  + rào + biển + bụi), ≈ 0 ở spawn (cách 1,1 km). CHƯA LÀM (hỏi chủ dự án): cụm BV QUỐC TẾ tư nhân bờ đông Nhà Thương dựng quá thấp
+  (OSM 1019670903 2T → thật ~15–18T có bãi trực thăng, 1019670902 1T → ~6–8T, RB 26052 7T → ~10T) — sửa ở process_buildings (wave-6).
+  Kiểm (không GPU — server thử nghiệm đang chạy): node --check/parse ESM, gen_landmark_polys ×2 md5 bằng nhau, waterbfs, check_assets,
+  check_herokit 407/407, tests/pages 23/23, quét chữ biển world.js không thêm chuỗi mới. Ảnh/diag GPU ở pha Verify.
+- **2026-10-21 (BV Việt Tiệp vòng sửa 1 — cổng chính MẤT, rào lệch, perf 'lake'):** đo trong game (RTX 4060, tier 3) khác hẳn probe8:
+  cổng chính lệch 5,01 m vào phòng thường trực (2 trụ bị bỏ, xà + biển tên chui trong nhà — từ Nhà Thương không thấy cổng/biển), rào
+  204,6 m. NGUYÊN NHÂN: `lmOffStreet` lấy độ lùi MAX theo cạnh; đầu ngõ trục 934160145 gần VUÔNG GÓC cạnh Nhà Thương → điểm mẫu sát mép
+  ngõ đi dọc ngõ ~8 m vẫn "trên phố" (< CAP 10) → CẢ cạnh 82 m lùi 8,3 m vào trong nhà. BÀI HỌC: đa giác lớn có ngõ cắt vào → gọi
+  `lmOffStreet(P, m, onFn)` (tham số MỚI, mặc định giữ nguyên hành vi cũ) với onFn chỉ tính PHỐ CHÍNH: `onRoad && streetD < 0,6`,
+  streetD tới mép sau vỉa hè theo `facadeLine(way)` RIÊNG từng phố (Nhà Thương 7,4 m, không phải 4,75 m theo cấp 'r'). Sau sửa cạnh
+  Nhà Thương lùi 3,2 m (cạnh OSM thẳng, phố cong — đúng). Toạ độ cổng đặt SẴN trên đường rào: CHÍNH (−989,6, 547,7), PHỤ (−1027,3, 637,4)
+  → lệch 0,02/0,31/0,04 m; tự kiểm `console.warn` khi cổng lệch > 1 m. Trụ rơi xuống mặt ngõ (ngõ cách tường nhà thường trực ~0,8 m) →
+  trụ MẢNH 0,8 m áp tường thay vì bỏ trụ: cổng chính đủ 2 trụ + xà + biển (`world.bvviettiep.mainBeam` = mép xà theo trục cổng).
+  Rào 245,4 m (Nhà Thương phần lớn là nhà sát vỉa hè → ít rào là ĐÚNG), bồn 156,2 m. Cột LANDMARKS dời (−993,0, 551,3) sát tường khối
+  1019670892, sau trụ nam — hết đứng giữa lối vào. PERF: góc 'lake' (cách ~700 m) khuôn viên +13 draw (6 vật liệu khối + rào/song/biển/
+  bụi + 3 mesh cột biển). Sửa: (a) `userData.farHide = {x, z, r, far}` (+ `noMerge`) — freezeStatic đưa vào `world.farHideList` với bán
+  kính riêng; `far: true` = mesh THAY THẾ chỉ hiện khi xa (updateFarHide e[3] = r², e[4] = đảo); BV: > 400 m tâm khuôn viên ẩn rào/song/
+  biển/bụi, 4 mái (ngói/ngói sẫm/tôn/bê tông) → 1 mesh màu đỉnh `lm_bvviettiep_far` (màu vật liệu × TB texture 32×32, sRGB→tuyến tính);
+  tường GIỮ (cửa sổ phát sáng đêm). (b) cột + bảng + icon biển MỌI địa danh (landmarks.js dựng SAU freezeStatic, 3 draw/địa danh ở mọi
+  khoảng cách) → đẩy vào farHideList (ẩn > 350 m; nhãn sprite vẫn hiện xa). A/B cùng phiên RTX 4060 tier 3, 3 lượt/bên (base 18b7ad9):
+  cam_spawn 400→380, street_s482 552→519, junction_quanhoa 387→376, high_center 399→384, lake 238→230 (góc lake có 2 chế độ 238/317 ở
+  CẢ HAI bên — so cùng chế độ: 317→309); tam giác ±0,3 %. Ảnh: hp-world-work/viettiep/fix1/shots1 (y90 = từ Nhà Thương thấy cổng + biển).
+- **2026-10-21 (BV Việt Tiệp vòng sửa 2 — nhãn tên nổi cắt ngang biển cổng):** sprite tên địa danh (landmarks.js, 16 × 4 m, tâm
+  y nền + 4,6 m trên CỘT) đứng 3,6 m sau cổng → cùng độ cao xà + biển tên (5,15 m): từ Nhà Thương chữ trắng thò dưới/quanh biển xanh
+  (tên hiện 2 lần, rối), từ trong sân đè kín khung cổng; nửa sprite còn chui vào khối 1019670892 (4 tầng, 15,2 m). Thêm nữa: canvas
+  nhãn 512 px, chữ đậm 44 px → tên dài ("Bệnh viện Hữu nghị Việt Tiệp" ~650 px) bị CẮT 2 đầu ("nh viện Hữu ng"). Sửa (chỉ landmarks.js,
+  world.js không đổi): (1) trường MỚI `label: {x, z, h}` trên mục LANDMARKS = chỗ/độ cao nhãn riêng (cột, minimap, vùng E/khám phá vẫn
+  theo lm.x/z); BV: (−992,5; 543,0), h 9 m — sát vạch cổng trên phòng thường trực 1 tầng, giữa dãy 3 tầng và khối 4 tầng, TRƯỚC cây
+  trong ngõ (thử đặt sâu 7 m: tán cây che giữa chữ từ phố); dải chữ 8,3–9,7 m > đỉnh trụ 6,25 m. (2) `labelSize(t)` đo bằng CÙNG phông
+  makeTextSprite, thu cỡ chữ cho vừa 488 px (tối thiểu 24) — mọi địa danh, tên ngắn giữ 44 px; đổi phông makeTextSprite thì sửa cả đây.
+  Perf: 0 (vẫn 1 sprite). Ảnh RTX 4060 tier 3: hp-world-work/viettiep/fix2/s2 (e_close: biển cổng sạch, nhãn ra ngoài khung trên;
+  e_front/e_obl_s/night: nhãn đủ chữ phía trên cổng), 0 lỗi JS; diag full (RTX 4060) + lite (890M) 0 lỗi JS (chạy ở toạ độ thử
+  −997 — bản cuối chỉ khác x); waterbfs OK.
+
+- **2026-10-21 (FPS rất thấp ở máy MẠNH = trình duyệt vẽ WebGL bằng CPU):** chủ dự án chơi ở máy quán net i5-12400F + RTX 5060,
+  "rất giật, chọn Nhẹ chỉ nhanh hơn chút". `chrome://gpu`: "WebGL: Software only, hardware acceleration unavailable", GPU0
+  `DRIVER_VENDOR=SwANGLE` (SwiftShader) — Chrome tắt tăng tốc phần cứng; bật lại "Sử dụng tính năng tăng tốc đồ hoạ khi khả dụng" → MƯỢT
+  (chủ dự án xác nhận). Game đã tự hạ TIER 0 (`RE_SOFT` trong js/device.js) nhưng người chơi không biết vì sao. Nay `SOFTWARE_GL`
+  (device.js) → màn tiêu đề hiện hộp `.gpu-warn` (i18n `gpuSoftWarn`, vi + en) giải thích + cách bật lại; kiểm bằng Chrome
+  `--use-angle=swiftshader` (hộp hiện, dòng GPU "SwiftShader driver · tier 0") và GPU thật (không hiện). Nhãn "bản xxxxxxx" trên màn
+  tiêu đề nay đọc version.json cả trên `*.workers.dev`/`*.pages.dev`. BÀI HỌC chẩn đoán: hỏi dòng GPU cuối màn tiêu đề hoặc
+  `chrome://gpu` TRƯỚC khi đo/sửa hiệu năng (lần này đã chạy nhầm 2 quy trình theo giả thuyết iGPU màn 4K rồi CPU yếu).
+  Kiểm: diag full (RTX 4060) + lite (890M) 0 lỗi JS, mobile OK, waterbfs.
+- **2026-10-21 (wrangler 4.15x: `pages` commands delegate to Workers static assets):** `wrangler pages project create haiphong3d`
+  (wrangler 4.151.3) in "Delegating to the latest version of Cloudflare Pages, now part of Cloudflare Workers" rồi đưa thư mục lên
+  thành WORKER có static assets — địa chỉ `https://haiphong3d.<subdomain tài khoản>.workers.dev`, KHÔNG có `haiphong3d.pages.dev`.
+  `_headers` (cache GLB immutable, index no-cache, version.json no-store, header bảo mật) và `404.html` (`not_found_handling:
+  404-page`) vẫn chạy như Pages; audit/ server/ .md tools/ .env → 404. `deploy_pages.mjs` chuyển hẳn sang `wrangler deploy --config`
+  (bỏ bước project create/list), địa chỉ thật đọc từ đầu ra deploy; manifest/VAN_HANH 17/.env.example đổi sang
+  `https://haiphong3d.legendarytvst-d1d.workers.dev/`. Cùng đợt (chủ dự án 21/10): `X-Robots-Tag: noindex, nofollow` + `robots.txt Disallow: /` (thử kín);
+  build_pages GỠ MỌI CHÚ THÍCH bằng esbuild (giữ giấy phép lib/), lưới cấm "audit/"/"Street View"/"Google" ở mọi tệp phát hành
+  (ngoại lệ: cụm ghi công giấy phép đích danh), baseline biển 840 → 763; giữ chân dung màu nhahat.glb (chủ dự án chấp nhận rủi ro). Kiểm dist đã gỡ: dựng 2 lần giống hệt từng byte (trừ version.json); diag full RTX 4060 + lite 890M (gpulock, ?assetsrc=pages) 0 lỗi JS; pages_net full/lite/mobile/server: CDN 0, hỏng 0, 404 = 0.
+  Xem §9.
+- **2026-10-21 (Cloudflare Pages — vòng sửa 2 sau phản biện):** (1) phát hiện `js/world.js` vẫn PHÁT HÀNH ~200+ tên cửa hàng/người
+  thật đọc từ pano (dlSign/w5Sign/hbSign/lnBoard, SHOWROOMS, ROW; 236/974 tên gốc còn trong dist) — world.js đang bị việc khác sửa nên
+  chưa gỡ; sửa tài liệu VAN_HANH 17 (bỏ câu "không tên cửa hàng thật", thêm vào "Chưa sạch hẳn"); (2) `build_pages` quét chữ giống
+  biển hiệu ở MỌI tệp .js/.html: chuỗi mới không phải từ chung → TỪ CHỐI, chuỗi đã biết nằm trong `tools/pages_sign_baseline.json`
+  (băm, chỉ thu nhỏ, `--sign-baseline`) → CẢNH BÁO kèm số đếm; (3) `provenanceAcknowledged` có `maxHits` theo tệp (vượt → từ chối)
+  thay vì miễn cả tệp; (4) màn chờ: ghi công mô hình địa danh "phần lớn từ Wikimedia Commons (giấy phép theo từng ảnh) — danh sách
+  tác giả đang được bổ sung" (trước ghi "CC BY-SA, ghi công các tác giả" khi chưa có tên tác giả nào, và bao cả chân dung pikvip
+  trong nhahat.glb). tests/pages thêm 4 bài. Xem §9.
+
+- **2026-10-21 (Cloudflare Pages — vòng sửa 1 sau phản biện):** (1) biển hiệu: `js/shopsigns.js` sinh lại với CHỮ CHUNG theo loại
+  (`tools/pano_loop/sign_generic.mjs`; 974 tên đọc từ biển thật → 95 từ chung, toạ độ giữ nguyên); (2) `build_pages` thêm lưới NỘI
+  DUNG (khoá, ảnh base64, máy chủ ảnh Google, `C:/Users`, chữ biển, dấu vết audit/Street View ngoài `provenanceAcknowledged`);
+  (3) `deploy_pages` lấy tên miền THẬT của dự án (tên trùng → `<tên>-xxx.pages.dev`, không kiểm site người khác); (4) `ASSET_SRC`
+  đảo mặc định: chỉ `*.github.io` → cdn, mọi host khác → cùng origin; (5) `tools/check_cdn_gone.mjs` (jsDelivr giữ bản sao sau khi
+  repo riêng tư); (6) mirror github.io bỏ tools/ docs/ *.md ảnh, commit không cha; (7) màn chờ ghi công Meshy + Wikimedia Commons
+  (chung — tên tác giả từng ảnh chưa có); (8) VAN_HANH 17: bước 4 thêm nguyên dòng ALLOWED_ORIGINS khi .env tự sinh không có, bước
+  6b jsDelivr, nhãn "bản xxxxxxx" chưa hiện trên pages.dev (main.js chỉ đọc trên github.io — xem version.json), mục "Chưa sạch hẳn"
+  (CHỜ CHỦ DỰ ÁN: dữ liệu dẫn xuất pano vẫn phát hành; chân dung pikvip trong nhahat.glb — bản Commons 1946 ở assets-storage 7eeb5fc).
+- **2026-10-21 (Cloudflare Pages thay GitHub Pages — repo sắp RIÊNG TƯ vì ảnh Google trong `audit/`):** `tools/build_pages.mjs`
+  (dựng từ object git, danh sách cho phép `tools/pages_manifest.json`, GLB từ ASSETS_SHA trừ IP_REMOVED, `_headers` + `404.html` +
+  `version.json`, từ chối tệp cấm / > 25 MiB / > 20.000 tệp / import thiếu), `tools/deploy_pages.mjs` (wrangler; chưa đăng nhập →
+  hướng dẫn chủ dự án, thoát 2), `js/assets.js` `ASSET_SRC` (`*.pages.dev` → GLB cùng origin `?v=<ASSETS_SHA>`; mirror github.io
+  giữ jsDelivr), `sw.js` cache-first cho GLB `?v=`, `tools/asset_urls.mjs` (chung với check_assets), `tools/qa/pages_net.mjs`,
+  `HPW_QA_EXTRA`, `server/ops` so version.json mọi site trong manifest (`-PagesUrl`), `.env.example` ví dụ origin pages.dev.
+  Kiểm trên dist (python http.server): diag full (RTX 4060) + lite (890M) 0 lỗi JS, mobile.mjs OK, mp2_nonet full/lite ok,
+  pages_net 7 lượt (pages full/lite/mobile/±?server=, cdn full/lite): pages 0 request CDN, cdn vẫn gọi jsDelivr; `tests/pages`
+  12/12. Chưa deploy, chưa đổi visibility — chủ dự án làm theo VAN_HANH mục 17. Xem §9. BẪY Windows: `python -m http.server`
+  chạy TRONG dist giữ thư mục → dựng lại bị EPERM khi xoá bản cũ; phục vụ bằng `--directory <dist>` (build_pages giờ dựng xong
+  vào `<out>.tmp` rồi mới thay bản cũ, lỗi thì bản cũ còn nguyên phần chưa xoá + báo rõ).
+
+- **2026-10-21 (DeepSeek chỉ chạy giờ thấp điểm):** chủ dự án: "ds cứ chạy ở giờ thấp điểm, claude và tôi chờ được, tối ưu tối đa
+  tiền cả Claude và DS nhưng không ảnh hưởng chất lượng". Chốt cài vào `ds_min.chat` (chờ trước mỗi lần gọi mạng, sau lá chắn) và
+  `ds_cc` (chờ tới khung còn ≥ 20 phút); test `tests/ai/ds_offpeak.test.mjs`, bộ `tests/ai` 59/59. Xem §8d, PHOI_HOP §0b.
 - **2026-10-19 (R1 vòng sửa phản biện sau tích hợp G1–G7; Opus điều phối, DeepSeek-V4.1-Flash sửa; `hp-world-work/sweep/r1fix/`):**
   9 phát hiện. Chi phí DeepSeek ~$0,47 (net 0,08 · session 0,06 · css 0,04 · lọc chat 0,17 · báo cáo tự hại 0,13).
   - **OWN-INCITE-M-FIRSTPERSON (mức 4) + TF-INCITE-NEGATION-BYPASS** (`js/shared/textfilter.js` `isIncitement`, F4 `--diverse`,
@@ -4539,7 +4794,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     `buildTrienLam` lấy W/D từ LM_SIZE, mặt dài quay ĐÔNG ra tượng Lê Chân (pano_037 h270 thấy "mặt tiền dài, biển
     TRUNG TÂM TRIỂN LÃM" khi nhìn tây). Bỏ 2 bản trùng: hộp 16×9 cạnh tượng (-250,168) và khối PANO-LOOP V2
     (-302,172) — trước đây CÓ 3 Triển lãm cách nhau <20m. FEATURED_CLEAR trỏ LM.trienlam.
-    **(4) Việt Tiệp**: OSM là RELATION 19780771 (multipolygon) → lấy way ngoài 961958396 qua Overpass
+    **(4) Việt Tiệp** (= CUNG VĂN HOÁ LAO ĐỘNG Hữu nghị Việt Tiệp, KHÔNG phải Bệnh viện Hữu nghị Việt Tiệp ở số 1 Nhà Thương —
+    bệnh viện là khoá `bvviettiep` từ 21/10/2026, xem §10 "BV Việt Tiệp ≠ Cung VH Việt Tiệp"): OSM là RELATION 19780771 (multipolygon) → lấy way ngoài 961958396 qua Overpass
     (`fetch_osm.sh` mục 7c → `osm_lm3_geom.json`, KHÔNG có trong osm_buildings.json). Footprint 76×75m tâm (1054,1032),
     mặt tiền quay 246° ra Lạch Tray CÁCH 135m — đúng thực địa (quảng trường + công viên "Cung Hữu nghị Việt Tiệp"
     phía trước); gợi ý audit "dời tới 45m từ Lạch Tray" là SAI, và vector `[-0.91,-0.41]` của audit sai dấu z.

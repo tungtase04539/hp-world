@@ -1,0 +1,632 @@
+// tools/build_pages.mjs — DỰNG BẢN PHÁT HÀNH cho Cloudflare (Worker tài sản tĩnh *.workers.dev; repo chuyển riêng tư 21/10/2026:
+// GitHub Pages, jsDelivr, raw.githubusercontent không còn đọc được → game + GLB phải ở CÙNG một origin).
+//
+//   node tools/build_pages.mjs [--commit <rev>] [--out <thư mục>] [--json]
+//     --commit   commit nguồn (mặc định HEAD). Đọc bằng object git (`git ls-tree` / `git cat-file`) — KHÔNG BAO GIỜ đọc
+//                cây làm việc (tệp chưa commit, ảnh audit/ chưa theo dõi… không thể lọt vào bản dựng).
+//     --out      mặc định C:/Users/Admin/hp-world-work/pages/dist (thư mục bền, không ở %TEMP%)
+//
+// Làm gì:
+//  1. Chép CHỈ các tệp khớp tools/pages_manifest.json "include" (đọc manifest từ CHÍNH commit đó). Mã .js/.css/.html được GỠ
+//     CHÚ THÍCH bằng esbuild (lib/ giữ chú thích giấy phép) — releaseText/stripHtml bên dưới.
+//  2. Thêm GLB từ object git của commit ASSETS_SHA (js/assets.js; nhánh assets-storage): tập URL y như tools/check_assets.mjs
+//     (tools/asset_urls.mjs) TRỪ IP_REMOVED; mỗi URL cả assets/x.glb lẫn assets_lite/x.glb.
+//  3. Sinh version.json {sha, date} (như .github/workflows/deploy-pages.yml), _headers (cache + bảo mật + X-Robots-Tag noindex),
+//     robots.txt (Disallow: /, thử kín), 404.html (có 404.html thì trả 404 thật cho tệp thiếu thay vì index.html 200 — nếu
+//     không, GLB lite thiếu sẽ "tải được" một trang HTML và sw.js cache nó).
+//  4. TỪ CHỐI dựng khi: tệp > 25 MiB, tổng > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng + manifest), một import/Worker/
+//     src/href tương đối trỏ tới tệp không có trong bản dựng, GLB thiếu ở ASSETS_SHA, esbuild không đọc được một tệp.
+//     TỪ CHỐI cả khi NỘI DUNG một tệp văn bản phát hành (không phải GLB, SAU khi gỡ chú thích) có: khoá/token, ảnh raster nhúng
+//     base64, máy chủ ảnh Google, đường dẫn máy cá nhân (C:/Users/…), chữ biển hiệu không phải từ chung (js/shopsigns.js —
+//     tools/pano_loop/sign_generic.mjs), chữ "audit/" / "Street View" / "Google" ngoài cụm đích danh trong manifest
+//     "provenanceAcknowledged" (ghi công giấy phép), chữ giống biển hiệu MỚI ở mọi .js/.html không phải từ chung (chữ cũ đã
+//     biết trong tools/pages_sign_baseline.json → chỉ cảnh báo kèm số đếm).
+//   --sign-baseline  cập nhật tools/pages_sign_baseline.json theo commit (chỉ THU NHỎ; chưa có tệp thì khởi tạo) rồi thoát.
+//  5. In bảng tóm tắt (số tệp, MB, tệp lớn nhất).
+// Thư mục --out chỉ bị xoá/ghi đè khi có tệp đánh dấu <out>.build.json do chính công cụ này ghi (không xoá thư mục lạ).
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { collectGlbUrls, parseAssetsSha, parseIpRemoved, liteOf } from './asset_urls.mjs';
+import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
+
+export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
+const MiB = 1024 * 1024;
+
+// ---------- Glob ----------
+function expandBraces(g) {
+  const m = g.match(/\{([^{}]*)\}/);
+  if (!m) return [g];
+  return m[1].split(',').flatMap((alt) => expandBraces(g.slice(0, m.index) + alt + g.slice(m.index + m[0].length)));
+}
+export function globToRegExp(glob) {
+  const parts = expandBraces(glob).map((g) => {
+    let re = '';
+    for (let i = 0; i < g.length; i++) {
+      const c = g[i];
+      if (c === '*' && g[i + 1] === '*') {
+        if (g[i + 2] === '/') { re += '(?:.*/)?'; i += 2; } else { re += '.*'; i += 1; }
+      } else if (c === '*') re += '[^/]*';
+      else if (c === '?') re += '[^/]';
+      else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    }
+    return re;
+  });
+  return new RegExp('^(?:' + parts.join('|') + ')$', 'i');   // không phân biệt hoa thường: Windows + chặn .MD/.JPG
+}
+const isExact = (glob) => !/[*?{]/.test(glob);
+
+// ---------- Danh sách cấm CỨNG (manifest không gỡ được) ----------
+// exceptExactIncludes: một tệp ghi ĐÍCH DANH (không ký tự đại diện) trong "include" được miễn — dành cho tệp tools/ mà game
+// đọc lúc chạy (hiện chưa có) hoặc ảnh tự chụp có giấy phép. Các mục còn lại không có ngoại lệ.
+export const HARD_DENY = [
+  { glob: 'audit/**', why: 'ảnh Google Street View/Earth (chỉ đối chiếu nội bộ)' },
+  { glob: 'server/**', why: 'máy chủ multiplayer' },
+  { glob: 'docs/**', why: 'tài liệu nội bộ' },
+  { glob: '**/.claude/**', why: 'cấu hình Claude' },
+  { glob: '**/node_modules/**', why: 'node_modules' },
+  { glob: '**/.git/**', why: 'git' },
+  { glob: '.github/**', why: 'workflow' },
+  { glob: '**/*.md', why: 'tài liệu .md' },
+  { glob: '**/.env', why: 'bí mật' },
+  { glob: '**/.env.*', why: 'bí mật' },
+  { glob: '**/.dev.vars', why: 'bí mật wrangler' },
+  { glob: '**/.npmrc', why: 'token npm' },
+  { glob: '**/*.{pem,key,p12,pfx,jks,keystore,crt,der,asc,gpg}', why: 'khoá/chứng chỉ' },
+  { glob: '**/id_{rsa,dsa,ecdsa,ed25519}*', why: 'khoá SSH' },
+  { glob: '**/*credential*', why: 'thông tin đăng nhập' },
+  { glob: '**/*secret*', why: 'bí mật' },
+  { glob: 'tools/**', why: 'công cụ dev', exceptExactIncludes: true },
+  { glob: '**/*.{jpg,jpeg,png,webp,gif,bmp,tif,tiff,heic,avif}', why: 'ảnh raster', exceptExactIncludes: true },
+];
+
+export function compileRules(manifest) {
+  if (!manifest || !Array.isArray(manifest.include) || !manifest.include.length) throw new Error('pages_manifest.json: thiếu "include"');
+  const include = manifest.include.map((r) => ({ ...r, re: globToRegExp(r.glob) }));
+  // exclude: khớp include nhưng CỐ Ý không phát hành (mã chỉ máy chủ/bot dùng, addon three không ai import) — bỏ qua, không lỗi.
+  // Nếu game sau này import một tệp bị exclude, checkRefs báo thiếu → không dựng (an toàn).
+  const exclude = (manifest.exclude || []).map((r) => ({ ...r, re: globToRegExp(r.glob) }));
+  const exact = new Set(manifest.include.filter((r) => isExact(r.glob)).map((r) => r.glob.toLowerCase()));
+  const deny = [...HARD_DENY, ...(manifest.deny || [])].map((r) => ({ ...r, re: globToRegExp(r.glob) }));
+  const limits = { maxFileBytes: 25 * MiB, maxFiles: 20000, ...(manifest.limits || {}) };
+  // manifest không được NỚI giới hạn của Cloudflare Pages (25 MiB/tệp, 20.000 tệp)
+  limits.maxFileBytes = Math.min(limits.maxFileBytes, 25 * MiB);
+  limits.maxFiles = Math.min(limits.maxFiles, 20000);
+  // provenanceAck: đường dẫn → [{ text, maxHits }] — CỤM CHỮ ĐÍCH DANH (trong chuỗi/tên mã còn lại SAU khi gỡ chú thích) được phép
+  // chứa từ bị cấm. Mỗi lần nhắc phải nằm trong một cụm đã duyệt và số lần ≤ maxHits (thiếu = 0) — không miễn cả tệp.
+  const provenanceAck = new Map((manifest.provenanceAcknowledged || []).map((r) => [r.path,
+    (r.tokens || []).map((t) => ({ text: String(t.text || ''), maxHits: Number.isInteger(t.maxHits) ? t.maxHits : 0 })).filter((t) => t.text)]));
+  const signTextAllowed = new Set((manifest.signTextAllowed || []).map(normSign));
+  return { include, exclude, deny, exact, limits, provenanceAck, signTextAllowed, signBaseline: new Map() };
+}
+
+// Lý do cấm (chuỗi) hoặc null.
+export function denyReason(p, rules) {
+  const rel = p.replace(/\\/g, '/').replace(/^\.\//, '');
+  if (rel.split('/').some((s) => s === '..' || s === '')) return 'đường dẫn bất thường';
+  for (const d of rules.deny) {
+    if (!d.re.test(rel)) continue;
+    if (d.exceptExactIncludes && rules.exact.has(rel.toLowerCase())) continue;
+    return `${d.glob} — ${d.why || ''}`.trim();
+  }
+  return null;
+}
+
+// paths: mọi tệp trong commit → { files: tệp sẽ chép, refused: [{path, why}] (khớp include NHƯNG bị cấm → không dựng) }
+export function selectFiles(paths, rules) {
+  const files = [], refused = [];
+  for (const p of paths) {
+    if (!rules.include.some((r) => r.re.test(p))) continue;
+    if ((rules.exclude || []).some((r) => r.re.test(p))) continue;
+    const why = denyReason(p, rules);
+    if (why) refused.push({ path: p, why }); else files.push(p);
+  }
+  return { files, refused };
+}
+
+// entries: [{path, size}] (bản dựng cuối, gồm GLB + tệp sinh) → danh sách lỗi
+export function checkOutput(entries, rules) {
+  const errs = [];
+  if (entries.length > rules.limits.maxFiles) errs.push(`${entries.length} tệp > giới hạn ${rules.limits.maxFiles}`);
+  const seen = new Set();
+  for (const e of entries) {
+    const k = e.path.toLowerCase();
+    if (seen.has(k)) errs.push(`trùng đường dẫn: ${e.path}`);
+    seen.add(k);
+    if (e.size > rules.limits.maxFileBytes) errs.push(`${e.path}: ${(e.size / MiB).toFixed(1)} MiB > ${(rules.limits.maxFileBytes / MiB).toFixed(0)} MiB`);
+    const why = denyReason(e.path, rules);
+    if (why) errs.push(`${e.path}: khớp danh sách cấm (${why})`);
+  }
+  return errs;
+}
+
+// ---------- Lưới NỘI DUNG (luật đường dẫn không đủ: một tệp js/ sinh tự động có thể mang dữ liệu/khoá/ảnh) ----------
+export const CONTENT_DENY = [
+  { re: /AIza[0-9A-Za-z_-]{35}/, why: 'khoá Google API' },
+  { re: /(?<![A-Za-z0-9])sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}/, why: 'khoá API dạng sk-…' },
+  { re: /\bgh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}/, why: 'token GitHub' },
+  { re: /\bxox[abpr]-[A-Za-z0-9-]{10,}/, why: 'token Slack' },
+  { re: /\bAKIA[0-9A-Z]{16}\b/, why: 'khoá AWS' },
+  { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, why: 'khoá riêng' },
+  { re: /data:image\/(?:png|jpe?g|webp|gif|avif|bmp|tiff?);base64,[A-Za-z0-9+/=]{1024,}/i, why: 'ảnh raster nhúng base64 (≥ 1024 ký tự; ảnh thử 1×1 của GLTFLoader ~430 ký tự được qua)' },
+  { re: /googleusercontent\.com|ggpht\.com|maps\.googleapis\.com|streetviewpixels|khms\d*\.google|\bmt\d\.google\.com|earth\.google\.com/i, why: 'máy chủ ảnh Google' },
+  { re: /\b[A-Za-z]:[\\/]+Users[\\/]/, why: 'đường dẫn máy cá nhân (C:/Users/…)' },
+];
+// Dấu vết nguồn (chủ dự án 21/10/2026): SAU khi gỡ chú thích, chữ "audit/", "Street View", "Google" (mọi dạng hoa/thường) KHÔNG
+// được có trong BẤT KỲ tệp phát hành nào (lib/: kiểm trên bản đã gỡ cả chú thích giấy phép). Ngoại lệ DUY NHẤT: cụm chữ đích danh
+// trong manifest "provenanceAcknowledged" (vd. ghi công giấy phép "Google Open Buildings" — CC BY 4.0 bắt buộc ghi), đếm ≤ maxHits.
+export const PROVENANCE = /\baudit\/|street[ _-]?view|google/i;
+const PROVENANCE_ALL = new RegExp(PROVENANCE.source, 'gi');
+const lineOf = (src, idx) => src.slice(0, idx).split('\n').length;
+
+// ---------- Chữ giống BIỂN HIỆU trong mã (tên cửa hàng thật đọc từ ảnh pano — quy tắc chủ dự án 21/10/2026) ----------
+// js/shopsigns.js được kiểm chặt riêng (mọi chữ phải là từ chung). Các tệp mã khác (world.js vẽ biển bằng dlSign/w5Sign/
+// hbSign/lnBoard, bảng SHOWROOMS/ROW…) cũng mang chữ biển: mọi CHUỖI trong .js/.html "giống chữ biển" (≥ 3 chữ cái, KHÔNG
+// có chữ thường, có chữ có dấu/ngoài ASCII hoặc có khoảng trắng; không phải template có ${}) phải là: từ chung/địa danh
+// (sign_generic.mjs isAllowedSignText), hoặc cụm chủ dự án duyệt (manifest "signTextAllowed"), hoặc đã có trong
+// tools/pages_sign_baseline.json (băm — danh sách ĐÃ BIẾT chờ gỡ, chỉ được THU NHỎ: --sign-baseline). Chuỗi MỚI khác → TỪ CHỐI.
+export const normSign = (t) => String(t).normalize('NFC').replace(/\s+/g, ' ').trim();
+export const signHash = (t) => createHash('sha1').update(normSign(t)).digest('hex').slice(0, 12);
+const STR_RE = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\\n]|\\.)*)`/g;
+export function signLikeLiterals(src, shipped = null) {
+  const out = [];
+  for (const line of src.split('\n')) {
+    for (const m of line.matchAll(STR_RE)) {
+      const raw = m[1] ?? m[2] ?? m[3];
+      // shipped: bản phát hành (đã gỡ chú thích, một dòng) — quét theo dòng trên MÃ GỐC rồi chỉ giữ chuỗi CÒN trong bản phát hành
+      // (chuỗi trong chú thích đã bị gỡ; quét trực tiếp bản một dòng dễ ghép nhầm dấu nháy qua regex như /MCDONALD'?S/)
+      if (shipped != null && !shipped.includes(raw.replace(/\\(['"`\\])/g, '$1'))) continue;
+      const t = normSign(raw);
+      if (t.includes('${')) continue;
+      if ((t.match(/\p{L}/gu) || []).length < 3) continue;
+      if (/\p{Ll}/u.test(t)) continue;
+      if (!/[^\x00-\x7f]/.test(t) && !/\s/.test(t)) continue;
+      out.push(t);
+    }
+  }
+  return out;
+}
+// Chữ đưa THẲNG vào hàm vẽ biển (tên hàm kết thúc Sign/Board/Band/Banner: dlSign, w2Sign, v6Board, lnBoard, s3Band…; đối số
+// chuỗi đầu tiên, có thể sau một biến như `g`) — quét MỌI kiểu chữ: 'Fan Shop', 'anhtran design', 'A B 3' lọt quy tắc in hoa ở
+// trên (vòng sửa 1, 21/10/2026). Bỏ mã màu '#…', template có ${}, < 2 chữ cái. Chấp nhận cả dạng IN HOA của chữ (biển vẽ in hoa).
+const SIGN_CALL_RE = /\b[A-Za-z0-9_$]*(?:Sign|Board|Band|Banner)\s*\(\s*(?:[A-Za-z_$][\w$.]*\s*,\s*)?(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g;
+export function signCallLiterals(src, shipped = null) {
+  const out = [];
+  for (const line of src.split('\n')) {
+    for (const m of line.matchAll(SIGN_CALL_RE)) {
+      if (shipped != null && !shipped.includes(m[2].replace(/\\(['"`\\])/g, '$1'))) continue;
+      const t = normSign(m[2]);
+      if (t.includes('${') || t.startsWith('#')) continue;
+      if ((t.match(/\p{L}/gu) || []).length < 2) continue;
+      out.push(t);
+    }
+  }
+  return out;
+}
+const signOk = (t, rules) => isAllowedSignText(t) || (rules.signTextAllowed || new Set()).has(t);
+const signCallOk = (t, rules) => signOk(t, rules) || signOk(t.toLocaleUpperCase('vi'), rules);
+// Chuỗi giống chữ biển chưa duyệt của MỘT tệp → { known: [chuỗi có trong baseline], fresh: [chuỗi mới] } (không trùng)
+export function signFindings(p, src, rules, shipped = null) {
+  const base = (rules.signBaseline || new Map()).get(p) || new Set();
+  const known = new Set(), fresh = new Set();
+  for (const t of signLikeLiterals(src, shipped)) {
+    if (signOk(t, rules)) continue;
+    (base.has(signHash(t)) ? known : fresh).add(t);
+  }
+  for (const t of signCallLiterals(src, shipped)) {
+    if (known.has(t) || signCallOk(t, rules)) continue;
+    (base.has(signHash(t)) ? known : fresh).add(t);
+  }
+  return { known: [...known], fresh: [...fresh] };
+}
+
+// p: đường dẫn, src: nội dung văn bản → { errors: [], provenance: số lần nhắc (tệp đã duyệt) | 0, signKnown: số chữ biển đã biết }
+// src: bản PHÁT HÀNH (đã gỡ chú thích); orig: mã gốc (quét chữ biển theo dòng, lọc theo src) — mặc định = src
+export function checkContent(p, src, rules, orig = null) {
+  const errors = [];
+  for (const d of CONTENT_DENY) {
+    const m = d.re.exec(src);
+    if (m) errors.push(`${p}:${lineOf(src, m.index)}: nội dung bị CẤM (${d.why})`);
+  }
+  const hits = [...src.matchAll(PROVENANCE_ALL)];
+  const tokens = (rules.provenanceAck || new Map()).get(p) || [];
+  const spans = [];   // vùng của từng cụm đã duyệt
+  for (const t of tokens) {
+    let n = 0;
+    for (let i = src.indexOf(t.text); i >= 0; i = src.indexOf(t.text, i + 1)) { spans.push([i, i + t.text.length]); n++; }
+    if (n > t.maxHits) errors.push(`${p}: cụm '${t.text}' có ${n} lần > maxHits ${t.maxHits} đã duyệt trong pages_manifest.json provenanceAcknowledged — chỉ nâng khi chủ dự án duyệt`);
+  }
+  const bad = hits.filter((h) => !spans.some(([a, b]) => h.index >= a && h.index + h[0].length <= b));
+  if (bad.length) {
+    const h = bad[0];
+    errors.push(`${p}:${lineOf(src, h.index)}: còn chữ '${h[0]}' trong tệp phát hành SAU khi gỡ chú thích (${bad.length} lần; gần: …${src.slice(Math.max(0, h.index - 40), h.index + 40).replace(/\s+/g, ' ')}…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.`);
+  }
+  const ack = tokens.length > 0;
+  if (p === 'js/shopsigns.js') {
+    const m = src.match(/SHOP_SIGNS\s*=\s*(\[[\s\S]*\])\s*;/);
+    let arr = null;
+    // esbuild in số gọn (-.785) → thêm 0 cho JSON
+    try { arr = m && JSON.parse(m[1].replace(/([[,:-])\.(\d)/g, '$10.$2')); } catch (e) { arr = null; }
+    if (!Array.isArray(arr)) errors.push(`${p}: không đọc được SHOP_SIGNS (đổi dạng? cập nhật build_pages checkContent)`);
+    else {
+      const bad = [...new Set(arr.map((e) => e[3]).filter((t) => !isAllowedSignText(t)))];
+      if (bad.length) errors.push(`${p}: ${bad.length} chữ biển hiệu KHÔNG phải từ chung (tên kinh doanh thật?): ${bad.slice(0, 5).join(' | ')} — chạy lại node tools/pano_loop/gen_shopsigns.mjs`);
+    }
+  }
+  let signKnown = 0;
+  if (/\.(js|html)$/.test(p)) {
+    const sf = orig != null ? signFindings(p, orig, rules, src) : signFindings(p, src, rules);
+    signKnown = sf.known.length;
+    if (sf.fresh.length) errors.push(`${p}: ${sf.fresh.length} chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: ${sf.fresh.slice(0, 6).map((t) => `'${t}'`).join(' | ')} — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".`);
+  }
+  return { errors, provenance: ack ? hits.length - bad.length : 0, signKnown };
+}
+
+// ---------- GỠ CHÚ THÍCH khỏi tệp phát hành (chủ dự án 21/10/2026) ----------
+// Dữ liệu dẫn xuất (số tầng, màu tường, cây, vật thể theo góc nhìn: sự kiện, không phải ảnh) được giữ; ghi chú nguồn ("Street
+// View", "Google", pano, audit/, C:/Users) KHÔNG được phát hành → gỡ MỌI chú thích bằng bộ phân tích thật (esbuild transform
+// từng tệp: ESM vào → ESM ra, không gộp, không đổi tên biến, charset utf8 giữ nguyên chữ có dấu). lib/ giữ chú thích giấy phép
+// (`/*!`, `@license`, `@preserve` — legalComments 'inline'); js/, sw.js, Worker: gỡ hết. HTML: gỡ <!-- --> và chú thích trong
+// <script>/<style> nội tuyến (importmap/JSON giữ nguyên). CSS: gỡ hết. esbuild ghim phiên bản trong tools/qa/package.json.
+let _esbuild = null;
+function esbuild() {
+  if (_esbuild) return _esbuild;
+  const req = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), 'qa', 'package.json'));
+  try { _esbuild = req('esbuild'); } catch (e) { throw new Error('Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci'); }
+  return _esbuild;
+}
+const keepLegal = (p) => p.startsWith('lib/');
+function tx(p, src, loader, legal) {
+  try {
+    return esbuild().transformSync(src, { loader, charset: 'utf8', legalComments: legal ? 'inline' : 'none', minifyWhitespace: true, target: 'esnext', logLevel: 'silent' }).code;
+  } catch (e) {
+    const m = (e.errors && e.errors[0]) || {};
+    throw new Error(`${p}: esbuild không đọc được (${m.text || e.message}${m.location ? ` dòng ${m.location.line}` : ''}) — không thể gỡ chú thích, không dựng`);
+  }
+}
+// HTML: quét tuần tự (không regex trên toàn tệp): <!-- … --> bỏ; <script>/<style> → nội dung qua esbuild (js/css); importmap/
+// application/json giữ nguyên (JSON không có chú thích; kiểm JSON.parse). Chú thích nằm trong giá trị thuộc tính: không có trong repo.
+export function stripHtml(p, src) {
+  let out = '', i = 0;
+  const open = /<(script|style)\b([^>]*)>/iy;
+  while (i < src.length) {
+    if (src.startsWith('<!--', i)) {
+      const e = src.indexOf('-->', i + 4);
+      if (e < 0) throw new Error(`${p}: chú thích <!-- không đóng`);
+      i = e + 3;
+      continue;
+    }
+    open.lastIndex = i;
+    const m = src[i] === '<' ? open.exec(src) : null;
+    if (!m) { out += src[i++]; continue; }
+    const tag = m[1].toLowerCase(), attrs = m[2], bodyStart = i + m[0].length;
+    const close = src.toLowerCase().indexOf('</' + tag, bodyStart);
+    if (close < 0) throw new Error(`${p}: <${tag}> không đóng`);
+    const body = src.slice(bodyStart, close);
+    let nb = body;
+    if (tag === 'style') nb = body.trim() ? '\n' + tx(p, body, 'css', false) : body;
+    else if (/type\s*=\s*["']?(?:importmap|application\/(?:ld\+)?json)/i.test(attrs)) {
+      try { JSON.parse(body); } catch (e) { throw new Error(`${p}: <script ${attrs.trim()}> không phải JSON hợp lệ`); }
+    } else if (body.trim()) nb = '\n' + tx(p, body, 'js', false);
+    out += m[0] + nb;
+    i = close;
+  }
+  return out;
+}
+// Bản phát hành của một tệp văn bản + bản dùng cho LƯỚI nội dung (lib/: không có cả chú thích giấy phép — chữ "Google" trong
+// giấy phép bên thứ ba được phép, trong mã thì không). Tệp khác (json, tệp sinh) giữ nguyên.
+export function releaseText(p, src) {
+  if (/\.(?:m?js)$/i.test(p)) {
+    const out = tx(p, src, 'js', keepLegal(p));
+    return { out, check: keepLegal(p) ? tx(p, src, 'js', false) : out };
+  }
+  if (/\.css$/i.test(p)) { const out = tx(p, src, 'css', false); return { out, check: out }; }
+  if (/\.html?$/i.test(p)) { const out = stripHtml(p, src); return { out, check: out }; }
+  return { out: src, check: src };
+}
+
+// ---------- Đồ thị tham chiếu (import / Worker / src / href) ----------
+// Bỏ dòng chú thích (// … đầu dòng, * … trong khối /** */): ví dụ trong chú thích như `import('./js/assets.js')` không được tính.
+// KHÔNG gỡ khối /* */ theo regex — chuỗi kiểu '/assets/*' sẽ nuốt mất mã thật.
+const stripComments = (src) => src.split('\n').map((l) => (/^\s*(?:\/\/|\*|\/\*)/.test(l) ? '' : l)).join('\n');
+function jsRefs(src) {
+  const s = stripComments(src), out = [];
+  // import … from '…' / export … from '…' (đầu câu lệnh; [^'"`;]* không vượt qua chuỗi khác)
+  for (const m of s.matchAll(/(?:^|[;}])\s*(?:import|export)\b[^'"`;]*?\bfrom\s*(['"])([^'"\n]+)\1/gm)) out.push(m[2]);
+  for (const m of s.matchAll(/^\s*import\s*(['"])([^'"\n]+)\1/gm)) out.push(m[2]);                 // import './x.js'
+  for (const m of s.matchAll(/\bimport\s*\(\s*(['"])([^'"\n]+)\1\s*\)/g)) out.push(m[2]);          // import('./x.js')
+  for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) out.push(m[2]); // Worker/asset
+  return out;
+}
+function htmlRefs(src) {
+  const out = { attrs: [], modules: [], importmap: null };
+  for (const m of src.matchAll(/\s(?:src|href)\s*=\s*(["'])([^"']+)\1/g)) out.attrs.push(m[2]);
+  for (const m of src.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    if (/type\s*=\s*["']?importmap/.test(m[1])) { try { out.importmap = JSON.parse(m[2]).imports || null; } catch (e) { out.importmap = 'bad'; } }
+    else out.modules.push(...jsRefs(m[2]));
+  }
+  return out;
+}
+// files: Map(path → string nội dung, chỉ .js/.html) ; all: Set mọi đường dẫn trong bản dựng → { missing: [], reached: Set }
+export function checkRefs(files, all) {
+  const missing = [], reached = new Set();
+  let imports = {};
+  for (const [p, src] of files) if (p.endsWith('.html')) { const h = htmlRefs(src); if (h.importmap === 'bad') missing.push(`${p}: importmap hỏng`); else if (h.importmap) imports = { ...imports, ...h.importmap }; }
+  const resolve = (from, spec, attr) => {
+    if (/^(?:https?:|data:|blob:|mailto:|#|javascript:)/i.test(spec)) return null;
+    let s = spec;
+    if (attr && !/^[./]/.test(s)) s = './' + s;   // src/href của HTML: luôn tương đối theo trang
+    if (!/^[./]/.test(s)) {   // bare specifier của module → importmap
+      const key = Object.keys(imports).filter((k) => (k.endsWith('/') ? s.startsWith(k) : s === k)).sort((a, b) => b.length - a.length)[0];
+      if (!key) return { bad: `bare specifier '${spec}' không có trong importmap` };
+      s = imports[key] + s.slice(key.length);
+      from = 'index.html';
+    }
+    const base = s.startsWith('/') ? '' : path.posix.dirname(from);
+    let r = path.posix.join(base, s.split(/[?#]/)[0]);
+    if (r === '.' || r.endsWith('/')) r = path.posix.join(r, 'index.html');
+    return { path: path.posix.normalize(r).replace(/^\/+/, '') };
+  };
+  const queue = [...files.keys()].filter((p) => p.endsWith('.html'));
+  for (const p of queue) reached.add(p);
+  while (queue.length) {
+    const p = queue.shift();
+    const src = files.get(p);
+    if (src == null) continue;
+    let specs;
+    if (p.endsWith('.html')) { const h = htmlRefs(src); specs = [...h.attrs.map((x) => [x, true]), ...h.modules.map((x) => [x, false])]; }
+    else specs = jsRefs(src).map((x) => [x, false]);
+    for (const [spec, attr] of specs) {
+      const r = resolve(p, spec, attr);
+      if (!r) continue;
+      if (r.bad) { missing.push(`${p}: ${r.bad}`); continue; }
+      if (!all.has(r.path)) { missing.push(`${p} → ${spec} (${r.path}) không có trong bản dựng`); continue; }
+      if (!reached.has(r.path)) { reached.add(r.path); if (files.has(r.path)) queue.push(r.path); }
+    }
+  }
+  return { missing, reached };
+}
+
+// ---------- Tệp sinh ----------
+export function makeHeaders() {
+  // Không đặt CSP script/connect: game tạo Worker từ Blob (assets.js, landuse.js, roadtex.js), importmap nội tuyến, và nối
+  // WebSocket/HTTP tới máy chủ game do người chơi chọn (?server=) — CSP chặt sẽ làm hỏng. Không đặt COEP (chặn tài nguyên
+  // khác origin). GLB/assets_lite: URL trong chế độ Pages luôn kèm ?v=<ASSETS_SHA> (js/assets.js) → cache bất biến an toàn.
+  return [
+    '/*',
+    '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  X-Frame-Options: SAMEORIGIN',
+    '  Cross-Origin-Opener-Policy: same-origin',
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    '  X-Robots-Tag: noindex, nofollow',
+    '/assets/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/assets_lite/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/',
+    '  Cache-Control: no-cache',
+    '/index.html',
+    '  Cache-Control: no-cache',
+    '/netprobe.html',
+    '  Cache-Control: no-cache',
+    '/version.json',
+    '  Cache-Control: no-store',
+    '/sw.js',
+    '  Cache-Control: no-cache',
+    '',
+  ].join('\n');
+}
+// Thử kín (chủ dự án 21/10/2026): không cho máy tìm kiếm lập chỉ mục — robots.txt + X-Robots-Tag mọi đường dẫn (_headers).
+export const ROBOTS_TXT = 'User-agent: *\nDisallow: /\n';
+const PAGE_404 = '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+  + '<title>Không tìm thấy — Hải Phòng 3D</title></head><body style="font-family:sans-serif;background:#1a1a1f;color:#eee;padding:2em">'
+  + '<p>Không tìm thấy trang này.</p><p><a style="color:#ff8a80" href="./">Vào game Hải Phòng 3D</a></p></body></html>\n';
+
+// ---------- Git ----------
+const gitRun = (repo, args, opts = {}) => execFileSync('git', ['-C', repo, ...args], { maxBuffer: 256 * MiB, ...opts });
+const gitText = (repo, args) => gitRun(repo, args, { encoding: 'utf8' }).trim();
+function lsTree(repo, rev) {
+  const out = gitRun(repo, ['ls-tree', '-r', '-z', '--long', rev]).toString('utf8');
+  const r = [];
+  for (const rec of out.split('\0')) {
+    if (!rec) continue;
+    const tab = rec.indexOf('\t');
+    const [mode, type, oid, size] = rec.slice(0, tab).trim().split(/\s+/);
+    r.push({ path: rec.slice(tab + 1), mode, type, oid, size: size === '-' ? 0 : +size });
+  }
+  return r;
+}
+
+export function repoRoot() {
+  return gitText(path.dirname(fileURLToPath(import.meta.url)), ['rev-parse', '--show-toplevel']);
+}
+
+// tools/pages_sign_baseline.json: { files: { "js/brands.js": ["<sha1 12 hex>", …] } } — chữ giống biển hiệu ĐÃ BIẾT (chưa phải
+// từ chung). 21/10/2026: tên thật trong world.js đã gỡ hết → chỉ còn token thương hiệu của DANH SÁCH CHẶN js/brands.js (dùng để
+// PHÁT HIỆN, không vẽ lên biển). Chỉ lưu BĂM (không chép lại tên thật). Chỉ được THU NHỎ.
+export const SIGN_BASELINE_PATH = 'tools/pages_sign_baseline.json';
+export function parseSignBaseline(j) {
+  const m = new Map();
+  for (const [f, hs] of Object.entries((j && j.files) || {})) m.set(f, new Set(hs));
+  return m;
+}
+// Baseline mới từ kế hoạch dựng: có baseline cũ → GIAO (chỉ bỏ băm không còn trong mã, không bao giờ thêm); chưa có → khởi tạo.
+export function nextSignBaseline(old, signLiterals) {
+  const files = {};
+  const oldMap = old ? parseSignBaseline(old) : null;
+  for (const f of Object.keys(signLiterals).sort()) {
+    let hs = [...new Set(signLiterals[f].map(signHash))];
+    if (oldMap) hs = hs.filter((h) => (oldMap.get(f) || new Set()).has(h));
+    if (hs.length) files[f] = hs.sort();
+  }
+  return files;
+}
+
+// Lập kế hoạch (không ghi đĩa): mọi kiểm tra chạy ở đây.
+export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null, signBaseline = null, date = new Date() } = {}) {
+  const sha = gitText(repo, ['rev-parse', '--verify', commit + '^{commit}']);
+  const tree = lsTree(repo, sha);
+  const byPath = new Map(tree.map((e) => [e.path, e]));
+  const show = (p) => { const e = byPath.get(p); if (!e) throw new Error(`${p} không có trong commit ${sha.slice(0, 7)}`); return gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'); };
+  if (!manifest) manifest = JSON.parse(show('tools/pages_manifest.json'));
+  const rules = compileRules(manifest);
+  // danh sách chữ biển ĐÃ BIẾT (băm) — đọc từ CHÍNH commit, như manifest
+  if (signBaseline === null) signBaseline = byPath.has(SIGN_BASELINE_PATH) ? JSON.parse(show(SIGN_BASELINE_PATH)) : { files: {} };
+  rules.signBaseline = parseSignBaseline(signBaseline);
+  const errors = [];
+
+  // 1. mã nguồn
+  const blobs = tree.filter((e) => e.type === 'blob' && e.mode !== '120000');   // bỏ symlink
+  const { files, refused } = selectFiles(blobs.map((e) => e.path), rules);
+  for (const r of refused) errors.push(`${r.path}: khớp include nhưng bị CẤM (${r.why})`);
+  const plan = files.map((p) => ({ path: p, oid: byPath.get(p).oid, size: byPath.get(p).size, kind: 'code' }));
+
+  // 2. GLB từ ASSETS_SHA
+  const assetsJs = show('js/assets.js');
+  const aSha = parseAssetsSha(assetsJs);
+  const ipRemoved = parseIpRemoved(assetsJs);
+  if (!aSha) errors.push('Không tìm thấy ASSETS_SHA trong js/assets.js');
+  if (!ipRemoved) errors.push('Không đọc được IP_REMOVED trong js/assets.js (đổi dạng khai báo? cập nhật tools/asset_urls.mjs)');
+  let glbs = [], skippedIp = [], aFull = null;
+  if (aSha && ipRemoved) {
+    try { aFull = gitText(repo, ['rev-parse', '--verify', aSha + '^{commit}']); }
+    catch (e) { errors.push(`ASSETS_SHA ${aSha} không có ở local — chạy: git fetch origin assets-storage`); }
+    if (aFull) {
+      const aTree = new Map(lsTree(repo, aFull).map((e) => [e.path, e]));
+      for (const u of collectGlbUrls(show)) {
+        if (ipRemoved.has(u)) { skippedIp.push(u); continue; }
+        for (const p of [u, liteOf(u)]) {
+          const e = aTree.get(p);
+          if (!e) { errors.push(`${p} thiếu ở ASSETS_SHA ${aSha} (chạy node tools/check_assets.mjs)`); continue; }
+          glbs.push({ path: p, oid: e.oid, size: e.size, kind: 'glb' });
+        }
+      }
+    }
+  }
+  plan.push(...glbs);
+
+  // 3. tệp sinh
+  const version = JSON.stringify({ sha, date: date.toISOString().replace(/\.\d{3}Z$/, 'Z') });
+  const generated = [
+    { path: 'version.json', content: version },
+    { path: '_headers', content: makeHeaders() },
+    { path: '404.html', content: PAGE_404 },
+    { path: 'robots.txt', content: ROBOTS_TXT },
+  ];
+  for (const g of generated) {
+    if (byPath.has(g.path) && files.includes(g.path)) errors.push(`${g.path} là tệp SINH — không được có trong include`);
+    plan.push({ path: g.path, size: Buffer.byteLength(g.content), kind: 'gen', content: g.content });
+  }
+
+  // 5. tham chiếu tương đối phải có trong bản dựng
+  const all = new Set(plan.map((e) => e.path));
+  const text = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
+  for (const e of plan) {
+    if (e.kind === 'glb') continue;
+    let src = e.content != null ? e.content : gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8');
+    // 4. mã: GỠ CHÚ THÍCH (esbuild) — bản phát hành là e.content; lưới nội dung chạy trên bản đã gỡ (lib/: gỡ cả giấy phép)
+    let check = src;
+    const orig = src;
+    if (e.kind === 'code') {
+      try { const r = releaseText(e.path, src); e.content = r.out; e.size = Buffer.byteLength(r.out); src = r.out; check = r.check; }
+      catch (err) { errors.push(err.message); continue; }
+    }
+    if (/\.(js|html)$/.test(e.path)) text.set(e.path, src);
+    // 6. lưới nội dung trên MỌI tệp không phải GLB (mã, css, json, tệp sinh)
+    const c = checkContent(e.path, check, rules, e.kind === 'code' ? orig : null);
+    errors.push(...c.errors);
+    if (c.provenance) { provenance.push(e.path); provenanceHits[e.path] = c.provenance; }
+    if (c.signKnown) signKnown[e.path] = c.signKnown;
+    if (/\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
+  }
+  // giới hạn + cấm trên TOÀN BỘ đầu ra (sau khi gỡ chú thích — cỡ tệp là cỡ phát hành)
+  errors.push(...checkOutput(plan, rules));
+  const refs = checkRefs(text, all);
+  errors.push(...refs.missing);
+  // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
+  const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
+
+  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules };
+}
+
+export function summarize(plan) {
+  const total = plan.reduce((s, e) => s + e.size, 0);
+  const largest = plan.reduce((a, e) => (e.size > (a ? a.size : -1) ? e : a), null);
+  const by = {};
+  for (const e of plan) { const k = e.kind; by[k] = by[k] || { files: 0, bytes: 0 }; by[k].files++; by[k].bytes += e.size; }
+  return { files: plan.length, totalBytes: total, totalMB: +(total / MiB).toFixed(1), largest: largest && { path: largest.path, MB: +(largest.size / MiB).toFixed(1) }, by };
+}
+
+// Ghi bản dựng. Trả về { ...plan, summary }; ném lỗi (không ghi gì) nếu kế hoạch có lỗi.
+export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_OUT, manifest = null } = {}) {
+  const p = planBuild({ repo, commit, manifest });
+  if (p.errors.length) { const e = new Error('TỪ CHỐI DỰNG:\n  - ' + p.errors.join('\n  - ')); e.errors = p.errors; throw e; }
+  out = path.resolve(out);
+  const marker = out + '.build.json';
+  if (fs.existsSync(out) && !fs.existsSync(marker)) throw new Error(`${out} đã có nhưng không do build_pages tạo (thiếu ${marker}) — không xoá. Chọn --out khác.`);
+  // Dựng vào <out>.tmp TRƯỚC, chỉ khi xong mới thay bản cũ — bản cũ không bị mất nếu dựng lỗi giữa chừng.
+  const tmp = out + '.tmp';
+  if (fs.existsSync(tmp)) {
+    if (!fs.existsSync(path.join(tmp, '.hpw_pages_tmp'))) throw new Error(`${tmp} đã có nhưng không do build_pages tạo — không xoá.`);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  fs.mkdirSync(tmp, { recursive: true });
+  fs.writeFileSync(path.join(tmp, '.hpw_pages_tmp'), '');
+  for (const e of p.plan) {
+    const dst = path.join(tmp, ...e.path.split('/'));
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    const buf = e.content != null ? Buffer.from(e.content) : gitRun(repo, ['cat-file', 'blob', e.oid]);
+    if (buf.length !== e.size) throw new Error(`${e.path}: cỡ ${buf.length} ≠ ${e.size}`);
+    fs.writeFileSync(dst, buf);
+  }
+  if (fs.existsSync(out)) {
+    // Windows: thư mục đang là thư mục làm việc của tiến trình khác (vd. `python -m http.server` chạy TRONG dist) → EPERM.
+    try { fs.rmSync(out, { recursive: true, force: true }); }
+    catch (e) { throw new Error(`Không xoá được bản cũ ${out} (${e.code}) — tắt chương trình đang dùng thư mục này (vd. http.server chạy trong dist; dùng: python -m http.server <cổng> --directory <dist>) rồi chạy lại. Bản mới nằm ở ${tmp}.`); }
+  }
+  fs.renameSync(tmp, out);
+  fs.rmSync(path.join(out, '.hpw_pages_tmp'));
+  const summary = summarize(p.plan);
+  fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
+  return { ...p, out, summary };
+}
+
+// ---------- CLI ----------
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const argv = process.argv.slice(2);
+  const get = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : d; };
+  try {
+    if (argv.includes('--sign-baseline')) {
+      // Cập nhật tools/pages_sign_baseline.json ở cây làm việc theo commit (mặc định HEAD). Có rồi → chỉ THU NHỎ.
+      const repo = repoRoot(), fp = path.join(repo, ...SIGN_BASELINE_PATH.split('/'));
+      const old = fs.existsSync(fp) ? JSON.parse(fs.readFileSync(fp, 'utf8')) : null;
+      const p = planBuild({ repo, commit: get('commit', 'HEAD'), signBaseline: { files: {} } });
+      const files = nextSignBaseline(old, p.signLiterals);
+      const n = (o) => Object.values(o || {}).reduce((a, x) => a + x.length, 0);
+      fs.writeFileSync(fp, JSON.stringify({ _doc: 'Chữ giống biển hiệu ĐÃ BIẾT trong mã phát hành (tools/build_pages.mjs signFindings): BĂM sha1 12 hex của chuỗi (không chép tên thật). 21/10/2026: tên cửa hàng/người thật trong js/world.js đã đổi hết sang từ chung; chỉ còn token thương hiệu của DANH SÁCH CHẶN js/brands.js (phát hiện, không vẽ lên biển). Chỉ được THU NHỎ: node tools/build_pages.mjs --sign-baseline (giao với mã hiện tại). KHÔNG thêm băm bằng tay — chữ mới phải là từ chung (sign_generic.mjs) hoặc chủ dự án duyệt vào pages_manifest.json signTextAllowed.', files }, null, 1) + '\n');
+      console.log(`${SIGN_BASELINE_PATH}: ${old ? n(old.files) : 0} → ${n(files)} băm${old ? ' (chỉ thu nhỏ)' : ' (khởi tạo)'}`);
+      process.exit(0);
+    }
+    const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT) });
+    const s = r.summary;
+    if (argv.includes('--json')) console.log(JSON.stringify({ sha: r.sha, out: r.out, ...s, skippedIp: r.skippedIp, provenance: r.provenance, provenanceHits: r.provenanceHits, signKnown: r.signKnown }, null, 1));
+    else {
+      console.log(`Bản dựng Cloudflare Pages: ${r.out}`);
+      console.log(`  commit ${r.sha.slice(0, 7)} · GLB từ ASSETS_SHA ${(r.assetsSha || '').slice(0, 7)}`);
+      for (const [k, v] of Object.entries(s.by)) console.log(`  ${k.padEnd(5)} ${String(v.files).padStart(5)} tệp  ${(v.bytes / MiB).toFixed(1).padStart(7)} MB`);
+      console.log(`  TỔNG  ${String(s.files).padStart(5)} tệp  ${s.totalMB.toFixed(1).padStart(7)} MB · lớn nhất ${s.largest.path} ${s.largest.MB} MB`);
+      console.log(`  bỏ (IP_REMOVED, không phát hành): ${r.skippedIp.map((u) => path.posix.basename(u)).join(', ') || '—'}`);
+      if (r.unreferenced.length) console.log(`  (thông tin) .js không thấy ai import: ${r.unreferenced.join(', ')}`);
+      if (r.provenance.length) console.log(`  (thông tin) cụm chữ đã duyệt trong provenanceAcknowledged (ghi công giấy phép bộ dữ liệu): ${r.provenance.map((f) => `${f} ${r.provenanceHits[f]}`).join(", ")}`);
+      const sk = Object.entries(r.signKnown);
+      if (sk.length) console.log(`  CẢNH BÁO (quy tắc 21/10: biển chỉ từ chung): ${sk.reduce((a, [, n]) => a + n, 0)} chữ giống biển hiệu CHƯA phải từ chung (đã biết — js/brands.js là danh sách CHẶN thương hiệu, không vẽ lên biển): ${sk.map(([f, n]) => `${f} ${n}`).join(', ')}`);
+    }
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+}

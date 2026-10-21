@@ -16,6 +16,7 @@ const LAND_H = 2;   // nền phố phẳng (world.js LAND_H) — chân nhà th�
 const LM_H = {
   opera: 20, quanhoa: 6, cathedral: 22, postoffice: 14, museum: 14, market: 16, ubnd: 16, rap78: 12, dinhhk: 9,
   chuahang: 9, dentamky: 8, nhnn: 14, thptnq: 12, thcsnq: 12, thcstp: 12, station_bldg: 12, trienlam: 12, viettiep: 14,
+  bvviettiep: 12,   // BV Hữu nghị Việt Tiệp — chỉ dự phòng: khối thủ tục đẩy lmMasses riêng (sân/bãi xe không là vật cản)
 };
 
 function pip(pts, x, z) {
