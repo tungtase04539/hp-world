@@ -824,10 +824,34 @@ const ADDR_STOP = new Set(['phut', 'gio', 'tieng', 'giay', 'ngay', 'hom', 'tuan'
   'tai', 'nha', 'so', 'nay', 'day', 'kia', 'do', 'ay', 'de', 'cho', 'ngoai', 'trong', 'tren', 'duoi', 'ra', 'vao', 'len',
   'xuong', 'duoc', 'bi', 'dang', 'se', 'da', 'vua', 'moi', 'cung', 'thi', 'ma', 'va', 'hoac', 'nhung', 'deu', 'that', 'rat',
   'hoi', 'kha', 'hem']);
-// words that show a HOUSEHOLD / ROOM COUNT after a number, never a street name: "nhà 2 vợ chồng", "nhà 2 phòng ngủ",
-// "nhà 3 lầu đẹp" (fixer round 1, F-G). Only a lower-case first word vetoes, so "nhà 45 Ông Ích Khiêm" still blocks.
+// household / room words: after a NUMBER WORD that follows an alley word ("hẻm ba con mèo") they show the number word is
+// a count, so splitWords() does not read it as a house number (fixer round 1, F-G).
 const ADDR_AFTER_VETO = new Set(['vo', 'chong', 'con', 'chau', 'dua', 'nguoi', 'phong', 'ngu', 'khach', 'tam', 'bep',
   'lau', 'tret', 'gian', 'can', 'hang', 'xom', 'ong', 'ba', 'bo', 'me', 'anh', 'chi', 'em', 'chu', 'co', 'cua']);
+// After a HOUSE NUMBER the veto must not hide a street ("ở 15 hàng kênh", "o 15 vo nguyen giap", "ở 15 tam bạc" — Opus,
+// vòng sửa 2). A lower-case first word vetoes by itself only in a household spelling that no street starts with
+// (HH_SURE: "vợ", "phòng", "lầu" — never "võ", "tam", "mê"); any other household word (bare "vo", "hàng", "bà", "anh",
+// "con" …) vetoes only when the NEXT word is household / descriptive too ("vo chong", "hàng xóm", "gian nhỏ", "lau dep").
+const HH_SURE = new Set(['vợ', 'chồng', 'cháu', 'đứa', 'người', 'phòng', 'ngủ', 'khách', 'tắm', 'bếp', 'lầu', 'trệt',
+  'căn', 'xóm', 'mẹ', 'bố', 'chú', 'chị']);
+// second word: plain form → accepted lower-case spellings (a bare word counts too)
+const HH_NEXT = new Map(Object.entries({ vo: 'vợ', chong: 'chồng', con: 'con', chau: 'cháu', em: 'em', chi: 'chị',
+  anh: 'anh', ba: 'bà', ong: 'ông', bo: 'bố', me: 'mẹ', xom: 'xóm', ngu: 'ngủ', khach: 'khách', tam: 'tắm', bep: 'bếp',
+  lau: 'lầu', tret: 'trệt', gian: 'gian', phong: 'phòng', nguoi: 'người', dua: 'đứa', dep: 'đẹp', rong: 'rộng',
+  nho: 'nhỏ', cao: 'cao', xinh: 'xinh', hep: 'hẹp', chat: 'chật', cu: 'cũ', moi: 'mới', rieng: 'riêng', tang: 'tầng',
+  noi: 'nội', ngoai: 'ngoại', gai: 'gái', trai: 'trai' }).map(([k, v]) => [k, new Set(v.split('/'))]));
+function hhWord(w, sure) {
+  if (!w || w.cap || w.num) return false;
+  if (sure) return HH_SURE.has(w.acc);
+  const s = HH_NEXT.get(w.plain);
+  return !!s && (w.bare || s.has(w.acc));
+}
+// does a household phrase start at words[k]?
+function householdAfter(words, k) {
+  const w = words[k];
+  if (!w || w.cap || !ADDR_AFTER_VETO.has(w.plain)) return false;
+  return hhWord(w, true) || hhWord(words[k + 1], false);
+}
 // capitalised words that are still pronouns / particles, not proper names ("Mình", "Tớ", "Không", "Nhé" …)
 const CAP_STOP = new Set(['mình', 'tớ', 'tôi', 'em', 'anh', 'chị', 'bạn', 'tao', 'tui', 'ta', 'mày', 'cháu', 'bác', 'ông',
   'bà', 'cô', 'chú', 'nó', 'họ', 'chúng', 'ai', 'gì', 'nào', 'đâu', 'bao', 'nhiêu', 'sao', 'rồi', 'nữa', 'thôi', 'à', 'hả',
@@ -843,6 +867,7 @@ const AMBIG_ACC = new Map([
   ['hong', new Set(['không', 'hông', 'hổng', 'hóng', 'hống'])],
   ['to', new Set(['tờ', 'tỏ', 'tò', 'tõ', 'tọ', 'tổ', 'tố', 'tộ', 'tô', 'tớ', 'tơ'])],
   ['da', new Set(['đã', 'dạ', 'dã', 'dà', 'đá', 'đả', 'đà', 'dá'])],
+  ['bac', new Set(['bác'])],   // "bạc" in "Tam Bạc" is a name, not the pronoun "bác" (Opus, vòng sửa 2)
 ]);
 
 // a word as the address / school detectors need it: plain (no accents, lower-case), cap (first letter upper-case),
@@ -917,9 +942,12 @@ function addressHit(words) {
   const afterEvidence = (i) => {
     const nx = words[i + 1];
     if (!nx) return false;
-    if (!nx.cap && ADDR_AFTER_VETO.has(nx.plain)) return false;
+    if (householdAfter(words, i + 1)) return false;
     if (ADDR_STREET.has(nx.plain)) return true;
     if (nx.cap && !stopHit(nx, ADDR_STOP)) return true;
+    // a capitalised title before a capitalised name: "nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu" (Opus, vòng sửa 2)
+    const nx2 = words[i + 2];
+    if (nx.cap && nx2 && nx2.cap && !nx2.num && !stopHit(nx2, ADDR_STOP)) return true;
     let nonStop = 0;
     for (let k = i + 1; k < n && k <= i + 2; k++) if (!stopHit(words[k], ADDR_STOP)) nonStop++;
     return nonStop >= 2;

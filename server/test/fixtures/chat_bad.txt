@@ -672,3 +672,7 @@ block	mk ở số 9 ngõ 2 Trần Quang Khải
 block	bọn mình học cấp 2 Trần Phú
 block	tối qua mình ngủ ở nhà 102 Tô Hiệu
 block	chỗ mình ở là 7/12 Đinh Tiên Hoàng
+block	ở 15 hàng kênh
+block	o 15 vo nguyen giap
+block	nhà 45 Ông Ích Khiêm
+block	nhà 20 tam bạc
