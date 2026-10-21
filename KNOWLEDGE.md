@@ -650,6 +650,10 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 - **Chỉ giờ thấp điểm (chủ dự án 21/10/2026, mọi việc kể cả nhỏ):** `ds_min.chat` và `ds_cc` tự chờ (`tools/ai/ds_offpeak.mjs`:
   `offPeakDelay`, `waitOffPeak`); `ds_cc` cần ≥ 20 phút trước cao điểm kế tiếp. Vượt chốt chỉ khi CHỦ DỰ ÁN đặt `HPW_DS_ALLOW_PEAK=1`.
   Hệ quả: lệnh DeepSeek gọi trong giờ cao điểm sẽ TREO tới 04:00/10:00 UTC → chạy ở nền tách rời, đừng chạy tiền cảnh với timeout ngắn.
+- **Hết tiền = HTTP 402 "Insufficient Balance"** (21/10/2026, số dư −0,22 USD lúc 04:00 UTC; không tính phí lời gọi lỗi). Kiểm số dư không
+  tốn tiền: `node tools/ai/ds_balance.mjs [minUsd]` (exit 0 nếu còn đủ). Vòng chờ tác tử: `until node tools/ai/ds_offpeak.mjs ready 40 &&
+  node tools/ai/ds_balance.mjs 1; do sleep 60; done`. Bộ chạy dài phải coi 402 là DỪNG CẢ ĐỢT (không phải "xong"), trạng thái "blocked".
+  Trên Windows đừng `process.exit()` ngay sau `fetch` (Node crash `UV_HANDLE_CLOSING`, exit 127) — dùng `process.exitCode`.
 - **Phương pháp + số đo:** `docs/ai/PHOI_HOP.md`. Bảng quyết định ở §2 của tài liệu đó: loại việc → ai lập kế hoạch, ai làm, song song, suy luận, hồ sơ quyền, số lượt, cách kiểm.
 - **Sổ tay sống:** `docs/ai/SO_TAY_CHUNG.md`, gồm năng lực đã kiểm chứng và bài học.
 - **Công cụ** (`tools/ai/`, test offline: `node --test --test-concurrency=1 "tests/ai/*.test.mjs"`, dùng ds_cc giả):
