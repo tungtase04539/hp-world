@@ -1,1 +1,99 @@
-/* css/share.css — khung D1-2; D1-20 điền (link hẹn + cài như app). */
+/* css/share.css — D1-20: hộp link "gặp tôi ở đây" + nút cài app/toàn màn hình ở màn tiêu đề.
+   Hộp tự cuộn trong màn (390×844 và 844×390), mọi nút ≥ 48 px, không ảnh/font ngoài. */
+
+#shareDlg {
+  position: fixed; z-index: 45; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(560px, calc(100vw - 16px)); max-height: min(86vh, 720px);
+  box-sizing: border-box;
+  display: flex; flex-direction: column;
+  background: rgba(10, 26, 40, .96); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 16px;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+  touch-action: manipulation;
+}
+#shareDlg.hidden { display: none !important; }
+#shareDlg button {
+  font-family: inherit; -webkit-tap-highlight-color: transparent;
+  min-height: 48px; padding: 8px 14px;
+  font-size: 14px; line-height: 1.25; color: #fff;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 12px;
+  cursor: pointer; word-break: break-word;
+}
+#shareDlg button:hover { background: rgba(255, 255, 255, .16); }
+#shareDlg button:disabled { opacity: .5; cursor: default; }
+#shareDlg button.on { background: #2f6f73; border-color: #7de88f; font-weight: 700; }
+
+.sdHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 0 0 auto; }
+.sdTitle { font-size: 17px; font-weight: 700; color: #ffd24d; }
+.sdClose { width: 48px; height: 48px; min-width: 48px; flex: 0 0 auto; padding: 0; font-size: 20px; }
+.sdBody { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+.sdNote { font-size: 13px; line-height: 1.4; color: #bfe3ff; margin: 8px 0; }
+.sdRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.sdRow button { flex: 1 1 auto; }
+.sdMake { background: #2c6f4f; border-color: #6fd39a; font-weight: 700; }
+.sdAlt { background: rgba(255, 255, 255, .06); }
+
+.sdPlaces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.sdPlace { text-align: left; }
+
+.sdResult { display: grid; gap: 8px; margin-top: 10px; }
+.sdResult.hidden { display: none; }
+.sdUrl {
+  width: 100%; box-sizing: border-box; min-height: 48px; padding: 8px 10px;
+  font-size: 16px; color: #fff;
+  background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .22); border-radius: 10px;
+}
+.sdErr { font-size: 13px; line-height: 1.4; color: #ffb4a8; margin: 8px 0 0; }
+.sdErr.hidden { display: none; }
+
+.sdMine { margin-top: 14px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .14); }
+.sdMineTitle { font-size: 14px; color: #8fd3ff; margin: 0 0 6px; }
+.sdMineRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 0; }
+.sdMineInfo { flex: 1 1 160px; font-size: 13px; line-height: 1.35; color: #e7f1f8; word-break: break-word; }
+.sdRevoke { flex: 0 0 auto; }
+
+/* ---- màn tiêu đề: băng mời + nút cài app / toàn màn hình / hướng dẫn iPhone ---- */
+.inviteBanner {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  max-width: 520px; margin: 12px auto 0; padding: 10px 14px;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .32); border-radius: 12px;
+}
+#titleScreen .inviteTxt { margin: 0; font-size: 14px; line-height: 1.4; color: #fff; }
+.inviteGo {
+  min-height: 48px; padding: 10px 22px;
+  font-size: 15px; font-weight: 700; color: #fff;
+  background: #2c6f4f; border: 1px solid #6fd39a; border-radius: 24px; cursor: pointer; font-family: inherit;
+}
+
+#installBtn, #fsBtn {
+  display: block; margin: 10px auto 0; min-height: 48px; padding: 10px 22px;
+  font-size: 15px; color: #fff; font-family: inherit;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .4); border-radius: 24px; cursor: pointer;
+}
+#installBtn:hover, #fsBtn:hover { background: rgba(255, 255, 255, .24); }
+
+.iosHint {
+  max-width: 520px; margin: 10px auto 0; padding: 10px 14px;
+  background: rgba(0, 0, 0, .25); border-radius: 12px; text-align: left;
+}
+.iosHint b { font-size: 14px; color: #ffd9a0; }
+#titleScreen .iosHint p { margin: 6px 0 8px; font-size: 13px; line-height: 1.45; color: #f3f7fa; }
+.iosOk {
+  min-height: 48px; padding: 10px 20px; font-size: 14px; color: #fff; font-family: inherit;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .4); border-radius: 22px; cursor: pointer;
+}
+
+@media (max-width: 380px) {
+  .sdPlaces { grid-template-columns: 1fr; }
+}
+@media (max-height: 500px) {
+  #shareDlg { max-height: calc(100vh - 8px); }
+  .sdPlaces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sdTitle { font-size: 15px; }
+  .sdNote { margin: 4px 0; }
+}
