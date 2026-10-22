@@ -16,7 +16,7 @@ import { Builder, initKit, signMaterial, HI, lod, seg } from './kit.js';
 // ===== REGISTRY — MỘT DÒNG MỖI ĐỊA DANH: tệp builder trong js/lm/ hoặc null (chưa dựng ⇒ giữ cách cũ). Mỗi agent chỉ sửa dòng
 // của mình (không xung đột gộp). =====
 export const LM_MODULES = {
-  baotang: null,    // Bảo tàng Hải Phòng (66 Điện Biên Phủ) — key cũ 'museum'
+  baotang: 'baotang.js',    // Bảo tàng Hải Phòng (66 Điện Biên Phủ) — key cũ 'museum'
   dennghe: null,    // Đền Nghè (thờ Nữ tướng Lê Chân)
   dentamky: null,   // Đền Tam Kỳ
   dinhhk: null,     // Đình Hàng Kênh
