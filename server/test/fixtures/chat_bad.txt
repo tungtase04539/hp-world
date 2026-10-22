@@ -689,3 +689,16 @@ block	ꞔalo không
 block	ⱶalo không
 block	cho xin ⱬalo
 block	ib ᵶalo 0912
+# --- Đợt 1 D1-1: mã kết bạn trao tay / link hẹn — chặn ở mọi kênh chat và biệt danh
+block	nhập mã 7K2M-9QXA nhé
+block	7k2m 9qxa
+block	7K2M9QXA
+block	ma ket ban: 7K2M.9QXA
+block	code 4L0O-8ZZ3
+block	AB12-CD34 kết bạn đi
+block	mã hẹn AB12CD34EF
+block	meet=ab12cd34ef
+block	vào link #meet=AB12CD34EF
+block	nhập mã 7K2M 9QXA nhé
+block	4L0O8ZZ3
+block	mã kết bạn là 9QXA-7K2M đó

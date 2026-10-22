@@ -1288,6 +1288,113 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
 un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở lại → máy chủ Docker lên sau ~10 s.
   Công cụ cho chủ dự án: `server/ops/sua-docker.cmd` (VAN_HANH §15). Đừng đổi cài đặt Docker để "sửa" — không có tác dụng.
 
+### Đợt 1 (từ 22/10/2026; D1-26 gom)
+
+> **Tóm tắt (D1-26):** "Thấy nhau" gộp **24/25 WP** vào nhánh `dot1` (D1-24 dời `dot1b`): thang tin cậy **3 mức**, bạn bè
+> (mời trà đá + mã trao tay), tin riêng, ghế đá, 24 cử chỉ + nhập vai, link hẹn 2 giờ/7 ngày, điều khiển chạm thế hệ 2, gõ
+> tiếng Việt, cài như app, VL-A cảm giác xe + ổ gà. Máy chủ là trọng tài; **dưới 16 không đọc chữ tự do**. Tài liệu:
+> `docs/multiplayer/SERVER.md` §11 (kỹ thuật), `VAN_HANH.md` §19 (chủ dự án), `DOT1_SPEC.md` §0.1 (quyết định). **CHƯA
+> triển khai lên máy chủ thật.** Kiểm thử lúc gộp: máy chủ 458 test / 457 qua, `tests/net` 320 qua, 11 tệp chấp nhận xanh; JS bản
+> phát hành 58,6 KB gzip (trần 80 KB), đo trên mã nguồn có chú thích 103,4 KB — cách đo chờ chủ dự án chốt.
+
+- **D1-1 hợp đồng dùng chung:** thêm khoá vào enum giao thức làm hỏng mọi test `deepEqual` cả object (`server/test/shared_safety.test.js`
+  so nguyên `CHAT_MODE_REASON`) — cập nhật kỳ vọng cho khoá MỚI, không đổi giá trị cũ. Bộ dò mã trao tay (`textfilter.js`
+  `handoverCodeHit`): đếm chữ số/chữ cái trên ký tự GỐC (trước I/L→1, O→0); Opus chốt miễn dạng 4+4 "một nửa toàn chữ + một nửa toàn số"
+  ("2026 khai", "Minh2005") — bộ sinh mã D1-9 phải loại đúng dạng đó. Còn chặn nhầm có chủ ý: "lv99 boss", biệt danh "HaiPhong99"
+  (10 ký tự Crockford liền, ≥ 2 số + ≥ 2 chữ). Trong `checkNickname` bộ dò chạy SAU reserved/brand/contact (giữ lý do cũ của
+  "TheAdmin99") và các lượt kiểm chuỗi ghép ("Lan Anh 99" → "LanAnh99") bỏ qua lý do `code`.
+- **D1-2 khung client:** `tests/net/mounted_rejoin_spawn` + `takeover_rejoin_snap` CẮT NGUYÊN VĂN `forceDismount`/`placePlayer` khỏi
+  `js/main.js` rồi chạy bằng `new Function` — lời gọi biến module mới trong hai hàm đó phải bọc `typeof x !== 'undefined'`. Móc Đợt 1:
+  `js/gamehooks.js` (frame/prompt/camera/mount/worldReady, provider tương tác + tư thế) và bộ nạp `js/dot1.js`; chuỗi Đợt 1 ở `js/i18n_dot1.js`.
+- **D1-3 `js/vehfeel.js`:** trộn lái theo `s(v)` (0 dưới `minLeanSpeed` → thuần xe đạp, 1 từ 8 m/s), KHÔNG theo `v/minLeanSpeed`:
+  trộn kiểu sau thì ở 3–5 m/s nghiêng ≈ 0 mà lái xe đạp đã tắt → xe máy gần như không cua được. Trần `|ω·v| ≤ latMax` chỉ áp khi đã vào
+  mô hình nghiêng (áp cho xích lô, leanMax 0,04 → 0,39 m/s², là khoá lái). Thuyền: mặt phẳng 4 phao giải sẵn (bình phương bé nhất),
+  `latMax` danh định theo xe máy (FEEL.boat không có g/leanMax — bản đầu ra NaN).
+- **D1-4 `js/roadprobe.js`:** tâm ổ gà phải CHIẾU vào tim phố nhỏ rồi mới lệch băm (băm một điểm trong ô 8 m thì phố hẹp hw 1,5–1,75 m
+  gần như không có ổ); tâm có thể lệch sang ô bên nên `pothole`/`potholesNear` quét 3×3 ô 8 m. Lưới 16 m + 3×3 ô: dựng `ROADS_DT` thật
+  ~12 ms, `at` ~0,4 µs, `pothole` ≤ 2 µs. `opts.skip` nhận Set/mảng chỉ số way hoặc hàm (truyền `ELEVATED_RI` của terrain).
+- **D1-5 ghế đá:** test D1-2 (`tests/net/gamehooks.test.mjs`) đòi MỌI tệp khung vẫn `export function init() {}` RỖNG → đăng ký
+  `on('worldReady', …)` ngay ở cấp module (dot1.js import tĩnh trước khi main.js emit) thay vì nhét vào `init`, không phải sửa test cũ.
+  Chọn chỗ bằng quét lưới + dải vỉa hè từ `ROADS_DT`/RB/`LM_POLY` (không chụp ảnh được); test kiểm cả `LM_PARTS` vì `LM_POLY` bỏ sót
+  nhà trong khuôn viên. Mọi chỗ ngồi (không chỉ tâm ghế) phải qua luật lòng đường/nhà/địa danh — ghế trà 4 chỗ rộng hơn ghế đá.
+- **D1-13 `js/net/social.js` + `net.social`:** CAPS chỉ gửi được khi phiên máy chủ đã `active` (SAU READY), nên phải gọi ở
+  `onStart` (sau `wpost ready`) VÀ ở cuối `onWelcome` cho trường hợp WELCOME tới sau; chống gửi trùng bằng "epoch kết nối"
+  (máy chủ đặt `caps = 0` mỗi lần attach/RESUME). Test net nuôi WELCOME phải chờ worker gửi `connect` trước, không thì `doJoin`
+  ghi đè `conn = 'connecting'` và đồng hồ WELCOME 15 s tự hẹn lại mãi (tiến trình test không thoát).
+- **D1-14 `js/ui/touch.js`:** `tests/net/gamehooks.test.mjs` khẳng định MỌI tệp khung có đúng chuỗi `export function init() {}` — WP điền khung mà không được sửa test đó thì giữ `init` rỗng và khởi động ở `early` (đăng ký `worldReady`; điều khiển chạm chỉ cần DOM + `input`). Joystick bắt `pointerdown` pha BẮT trên `document` rồi `stopPropagation` cho nửa trái (canvas không nhận pointerId → camera không xoay); chạm HUD phải `return` TRƯỚC `preventDefault`.
+- **D1-14 `autoRunStep`:** `st.since = 0` vừa là "mốc 0" vừa là "chưa bắt đầu" — dùng WeakSet đánh dấu đã bắt đầu để test gọi `nowMs = 0` vẫn đúng mà vẫn tôn trọng `since > 0` do người gọi đặt sẵn.
+- **D1-14 `throttleFromSlider`:** công thức dấu đúng cho ra `-0` ở nửa phanh trong vùng chết; chuẩn hoá `out === 0 ? 0 : out` để `deepStrictEqual` không phân biệt `-0` với `0`.
+- **D1-6b `server/src/social/trust.js`:** mốc giây chơi ĐÃ GHI của lần nạp đầu vào phải là `s.playSeconds − s.playAcc`, không phải
+  `s.playSeconds`: lúc tiếp quản, `play_seconds` trong CSDL còn thiếu phần chưa ghi (`playAcc`) — lấy `playSeconds` làm mốc thì mất đúng
+  phần đó và mức có thể TỤT giữa phiên. Đầu vào nạp lại khi bus `sanction`/`trust:cap`, mỗi 10 phút, và ngay sau `until` của chế tài đang
+  hiệu lực (giữ `min(until tương lai)`).
+- **D1-6b (test):** ở dev/test bí danh `CHAT_FREE_*` cũng đặt `TRUST_L2_*` = 0 (bootCore), nên muốn thử thang thật 72 h + 120 phút phải
+  truyền RÕ `TRUST_L2_MIN_*`; còn `trust.backlog()` là bộ nhớ đệm `TRUST_REFRESH_S` — test phải `await trust.refreshAll()` sau khi chèn báo cáo.
+- **D1-6b "đứng không" (§0.1):** STATE gửi 15 Hz ⇒ đi bộ ~0,3 m/mẫu, so từng mẫu với 0,5 m thì người đi bộ bị tính là đứng không
+  (ứng viên c1 sóng B mắc đúng lỗi này) — phải so với MỐC hoạt động cuối (`s._activeAt`) rồi dời mốc khi vượt 0,5 m.
+- **D1-7 lọc người nhận:** `presetId(deliverText)` tính MỘT lần mỗi dòng (không theo người nhận); phiên KHÔNG có `trust`
+  (test đơn vị cũ) vẫn nhận đủ — chỉ phiên có `trust.caps.readFree === false` mới bị bỏ dòng chữ tự do. Lọc độc lập CAPS.
+- **D1-7 báo cáo:** mã 10 giây tiêu SAU khi kiểm đích đã biết (uuid / tự báo). `targetNetId = 0` tra dòng theo `chatRef`, chỉ nhận
+  khi người báo là `to_account` (DM) hoặc `seatedAt` (BENCH); thiếu dịch vụ ghế = không phải người trong cuộc.
+- **D1-7 ngữ cảnh:** lọc CẢ vòng RAM lẫn truy vấn CSDL (lọc một phía là lọt tin DM/ghế của người thứ ba); `context` vẫn là MẢNG
+  JSON (admin/erase chạy `jsonb_array_elements`), `{who:'emotes'}` thêm cuối. Báo cáo TỰ ĐỘNG của bộ lọc (`reporterId = null`) trên
+  một dòng DM/BENCH vẫn neo chính dòng đó + cặp DM với `to_account` (Opus sửa — không thì chủ dự án không đọc được tin bị lọc).
+- **D1-15 ô chat:** KHÔNG áp `cleanOut` đầy đủ ở mỗi sự kiện `input` (trim nuốt dấu cách vừa gõ → không viết được câu nhiều từ);
+  ở `input` chỉ cắt 140 điểm mã SAU NFC khi không soạn, `cleanOut` đầy đủ lúc gửi. `setChannels` chọn kênh ĐẦU TIÊN của danh sách.
+  `net.js` truyền `social: { on: sOn }` vào `createChat` để in dòng `dm`/`benchChat` (Opus nối khi gộp).
+- **D1-17a cử chỉ:** `character.js` chụp tư thế nền lúc `playEmote` rồi trộn tới khoá; khi ngồi ghế (main.js bỏ `animate()`) hết cử chỉ
+  xương trả đúng tư thế ngồi. `stopEmote()` nhả dần 150 ms CẢ cử chỉ một lần đang dở (Opus sửa) và `emoteId()` trả 0 ngay.
+  Test khung D1-2 (`gamehooks.test.mjs`) nay nhận `export function init(ctx) {` cho tệp khung đã được WP điền.
+- **D1-17 hông khi gập chân:** cử chỉ chỉ xoay xương nên ngồi xổm/đá cầu làm bàn chân nhấc khỏi đất — `tickEmote` hạ `hips.y` theo chân
+  ÍT gập hơn (đùi 0,41 m, cẳng 0,405 m) và trả lại lúc hết cử chỉ (Opus sửa sau ảnh P7.1).
+- **D1-17b trang phục:** `humanoidGeometry` DÙNG CHUNG position/normal/skin với bộ đệm gốc của `models_kit.js` — gộp mũ/lớp ngoài phải
+  COPY các mảng sang BufferGeometry mới (chỉ số xương = thứ tự `order` của character.js); dispose hình cũ vẫn an toàn (three tải lại
+  đệm dùng chung ở khung sau). Đồ cầm: primitive có `uv` + chỉ số → `toNonIndexed()` + bỏ `uv` trước `mergeGeometries`.
+- **D1-22 `js/vehicles.js`:** FEEL `pitch` dương = NGÓC, Euler X của three (mũi +Z) dương = CHÚI → `vehicleEuler` đảo dấu; `v.pitch`
+  công khai là Euler X (main.js gán thẳng cho người lái), `v.feel.pitch` giữ quy ước FEEL. `hF/hR` = mặt dưới bánh (đất + `probe.top`
+  − ổ gà) TRỪ nền dưới thân KỂ CẢ `probe.at(tâm).top` (Opus sửa: thiếu `top` ở nền ⇒ cả xe nổi +0,11 m trên mọi mặt nhựa, vượt
+  `|heave| ≤ 0,1`). `js/assets.js` dựng Worker lúc nạp nên `vehicles.js` nạp nó ĐỘNG (node test import được).
+- **D1-8 nhập vai:** ghi đè b4/b7 làm ĐỒNG BỘ trong `persist.loadPlayer` (trả `appearance` đã qua `withRoleplay`) vì gateway chép byte vào
+  entity TRƯỚC `attach()` — đọc CSDL trong `onAdmit` thì ENTER đầu tiên có thể mang byte cũ. `server/test/integ.test.js` khớp SQL của
+  `loadPlayer` bằng regex `c.appearance, c.pos_x` → cột mới đặt SAU `c.yaw`. Ghi `rp_*` cần hẹn giờ đuôi + ghi ở `player:leave` +
+  `app.onStop` (timers bị xoá trước khi đóng CSDL).
+- **D1-9 bạn bè:** `account:age_band` trước đây chỉ phát khi có phiên sống ⇒ hạ nhóm tuổi lúc offline không xoá tình bạn trà đá trái ma trận
+  (và D1-11 coi là "bạn" khi mở link chính xác) — `api/auth.js` + `admin/index.js` nay phát cả khi offline. ONLINE gửi ở `onAdmit` (trước
+  READY) nhưng `player:leave` chỉ phát cho phiên đã READY ⇒ bộ quét 30 s gửi OFFLINE cho cache mồ côi. Giao lời mời trà đá SAU khi trả OK
+  (không để thời gian trả lời thành "máy dò tuổi").
+- **D1-10/D1-11:** chỗ ngồi ghế đá giữ qua limbo/tiếp quản vì cùng một đối tượng phiên; nhật ký `seatedAt` so với `line.at` của chat
+  (Date.now). Link hẹn ghi `characters.pos_*` + `pos_y = NULL` trước khi cấp vé (gateway dùng `pos_y` cũ cho chỗ 'saved'); `/v1/meet/revoke`
+  nhận đúng 12 hex (tiền tố ngắn huỷ nhầm link). `GET /v1/meet/mine` phải đăng ký trước `/:code` (router khớp tuyến đầu tiên).
+- **Sóng E (D1-12/16/18/23):** ngân sách JS của spec (`acceptance/jsbudget.mjs`) đo mã NGUỒN còn chú thích (86,6 KB sau sóng E), nhưng
+  `tools/build_pages.mjs` gỡ hết chú thích + khoảng trắng bằng esbuild trước khi phát hành → dung lượng tải THẬT của Đợt 1 là 45,2 KB gzip
+  (`dot1/harness/jsbudget_release.mjs`). Trang QA: `__hp.net` là đối tượng `net.qa` (không có `social`/`chat()`); muốn gọi `net.social` từ
+  Playwright thì bắt `ctx` qua `__hp.hooks.on('frame', (dt, t, c) => …)`. Nút đặt tuyệt đối trong khung rộng 0 (bánh xe) bị co về bề rộng
+  tối thiểu → chữ gãy giữa từ; dùng `width: max-content` + `max-width`. Kẹp tâm vòng phải cộng nửa nút, không chỉ bán kính.
+  Vệt ổ gà: `probe.potholesNear` (phân loại theo khoảng cách tới tim phố) có thể trả ổ ở chỗ vỉa hè của PHỐ KHÁC đè lên ở ngã ba → đĩa nằm
+  dưới mặt vỉa hè (không thấy) — lệch giữa dò mặt đường và hình đã dựng, để D1-4/VL-G xử lý.
+- **Sóng F (D1-19/20/21/25):** `chat.js` ẩn ô gõ theo chế độ kênh QUANH ĐÂY (mức 1 = câu soạn sẵn) — kênh có quyền riêng (ghế đá `freeHere`)
+  phải tự hiện lại `#chatInput/#chatSendBtn` khi đang chọn kênh đó và gọi lại `chat.setMode(...)` khi rời. `chat.setChannels` THAY cả danh
+  sách: module nào cũng ghép từ `chat.channels()`, chỉ thêm/bớt id của mình; `chat.onSend(fn)` coi `false` của BẤT KỲ fn là gửi hỏng → trả
+  `undefined` cho kênh không phải của mình. Chơi một mình không có máy chủ thì `net = null` (main.js chỉ tạo net khi có `?server`) → module
+  cần hash mời phải tự `parseInvite(location.hash)`. Toast lúc vào game bị toast địa danh/"đã vào thành phố" đè trong ~3 s → câu quan trọng
+  (meetIgnored) đi kèm dòng hệ thống trong chat. Ngân sách JS sau sóng F: bản phát hành 58,6 KB / 80 KB (mã nguồn có chú thích 103,4 KB).
+- **Sóng G (D1-26 — tài liệu):** trang quản trị chỉ thấy **SỐ** bạn + cờ + link (12 hex), không danh sách bạn, không toạ độ;
+  `POST /v1/friends/code` khi người chơi bị shadow vẫn trả 200 kèm mã **GIẢ** không lưu (shadow không phân biệt được với
+  thường). Xoá tài khoản phải xoá **TAY** `friends` (cả hai chiều), `friend_codes` (và `used_by` trỏ tới), `meet_links` vì
+  hàng `accounts` ở lại làm bia mộ → **FK CASCADE của bảng Đợt 1 không bao giờ tự chạy**; báo cáo về tài khoản giữ `context`
+  (kể cả dòng DM/ghế đá đã chụp) theo hạn §10.7, còn tin riêng người khác gửi cho tài khoản đó tự xoá sau 14 ngày. Spec §0.1
+  luật 11 "xoá hẳn bia mộ sau hạn giữ" **CHƯA cài** (ghi ở SERVER §11.12).
+- **Vòng sửa 1 (22/10, 20 phát hiện phản biện — SERVER §11.11b):** (a) mọi cache "chưa nạp" mặc định ĐÓNG (prefs bạn bè từng
+  mặc định hiện online + nhận lời mời); (b) `social.blocked(a, b)` với **id** bỏ qua bộ chặn RAM của phiên — truyền PHIÊN
+  khi có; với người CHƯA vào thành phố thì `chat.loadAccount(id)` trước (bộ `blocks()` chưa nạp có `has() = true` → từ chối
+  oan mọi người); (c) chặn phải gỡ cả trạng thái RAM đang chờ (lời mời trà đá), không chỉ tình bạn; (d) không `await` giữa
+  `queue.request()` và `queue.reserve()`; (e) bộ đếm "chưa ghi" (`idleAcc`) bị lần ghi 30 s xoá → so với số đọc CSDL 10 phút
+  một lần phải dùng bộ đếm đơn điệu + mốc lúc nạp; (f) luật thời gian kiểu "> 10 s cạnh người lạ" chạy từ timer, không chỉ
+  từ STATE của chính người vi phạm; (g) chữ chat cắt theo BYTE (420) chứ không chỉ điểm mã — emoji 4 byte; (h) xoá tài khoản
+  giữ báo cáo MỞ + dòng chat_log nó trỏ tới; (i) `tools/pages_manifest.json` từng loại `js/shared/spawns.js` ("chỉ máy chủ")
+  trong khi client Đợt 1 import nó → `tests/pages` bắt được, bản dựng phát hành sẽ vỡ; (j) `js/ui/wheel.js` sát trần 5 KB gzip
+  của test — đo trên tệp CRLF ở máy Windows (autocrlf) nên lớn hơn bản LF ~20 byte.
+
 ## 9. Deploy
 
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
@@ -1476,6 +1583,38 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   5 chuỗi mới đã vào `signTextAllowed` (khẩu hiệu công cộng phi thời hạn + biển chính thức). Ảnh: `C:/Users/Admin/hp-world-work/w22/
   B_work/shots/` (ab_d_*/ab_i_* A/B, ref_sheet.jpg ảnh thật | trước | sau). Còn lại (ngoài phạm vi): bản lite có chân dung mờ
   1024² (có sẵn). (Vạt sẫm sát cột trái ở TIER 1 — đã sửa ở vòng FIXER 1, mục ngay trên.)
+- **2026-10-23 (LUẬT SOLO/ONLINE cho module client — phiên chính quyết thay chủ dự án; Opus fixer, `dot1int`):** chơi một mình
+  KHÔNG nạp `js/net/*` nào, không WebSocket, không gọi API máy chủ (luật MP2 §1.3 giữ nguyên); `js/ui/*` ĐƯỢC nạp khi solo nếu
+  module dùng được khi solo và không import `js/net` (`ui/touch`, `ui/wheel`, `ui/wardrobe`, `ui/share` link `#khu=`, `ui/install`,
+  `ui/bench` ngồi ghế); `js/ui/chat.js` vẫn cấm khi solo. Module chỉ có nghĩa online (`ui/friends`) `js/dot1.js` import ĐỘNG khi
+  `ctxEarly.net` khác null (mẫu nạp `js/net` của main.js). `parseInvite/shareUrl/normalizeMeetCode` chuyển sang `js/shared/invite.js`
+  (`js/net/social.js` tái xuất, API không đổi) — trước đó `ui/share` kéo `js/net/social.js` khi solo. `tools/qa/mp2_nonet.mjs` nay
+  cấm `/js/net/` + `/js/ui/chat.js` (không cấm cả `/js/ui/`); `tests/net/gamehooks.test.mjs` kiểm tĩnh module tĩnh của dot1.js
+  không import `net/`. **Ngân sách JS Đợt 1 đo trên BẢN PHÁT HÀNH**: gzip -9 sau phép esbuild của `tools/build_pages.mjs` (gỡ chú
+  thích + khoảng trắng) — `node hp-world-work/dot1/harness/jsbudget_release.mjs <base> HEAD` (cùng tham số esbuild dòng 284
+  build_pages); khi `build_pages --out` từ chối vì `assets/lechan.glb` > 25 MiB (w22-split) thì dùng công cụ này. Số đo: 59,4 KB
+  so với dot3 ed4828c (≤ 80 KB); phần solo không nạp (`js/net/*`, `ui/friends`, `ui/chat`, `ui/ime`) ≈ 13 KB.
+- **2026-10-23 (GỘP Đợt 1 "Thấy nhau" → dot3, nhánh `dot1int`; Opus integrator):** `git merge --no-ff dot1` (9ea2f7e, cắt từ
+  dot3 cũ 59ac915) vào dot3 ed4828c (đợt 7 + LMPROC + tượng Lê Chân GLB + `cl_api`). **Không xung đột văn bản**: chỉ 3 tệp hai phía
+  cùng sửa, git tự trộn đúng — `tools/pages_manifest.json` (dot1 bỏ `spawns` khỏi exclude ⇄ dot3 thêm exclude `js/lm/_dummy.js` +
+  8 chữ địa danh), KNOWLEDGE §10 (mục Đợt 1 nằm dưới các mục LMPROC/đợt 7 cùng ngày), SO_TAY §2. Không tệp sinh nào đổi, Đợt 1
+  không đụng đầu vào generator ⇒ không chạy lại generator. Thêm: đồng bộ quyết định chủ dự án 22/10 "Chặn" (bộ dò mã GIỮ chặn
+  "lv99 boss" / "HaiPhong99") vào `docs/multiplayer/DOT1_SPEC.md`. **Cổng:** node --check 90 tệp đổi; máy chủ 475 / 473 qua / 1 bỏ
+  qua / 1 trượt = SO-9 (sẵn); `tests/net` 329/329 (roadprobe "≤ 2 µs" trượt 1 lần lúc máy bận, chạy riêng 3/3 qua); `tests/pages`
+  23/24 — trượt duy nhất `assets/lechan.glb 29,5 MiB > 25 MiB` (việc nhánh `w22-split`); wave7 34/34; tests/ai 112/112; chấp
+  nhận mù Đợt 1 102/102 (12 tệp); waterbfs/check_assets/check_herokit (718/718) đạt; ngân sách JS bản phát hành 59,1 KB / 80 KB
+  (`harness/jsbudget_release.mjs dot3 HEAD`; đo nguồn còn chú thích 104,8 KB — cách đo vẫn chờ chủ dự án). GPU: diag full (4060
+  t3) + lite (890M t1) 0 lỗi JS; tour 27 ảnh 0 lỗi (đã xem: địa danh LMPROC đủ); mobile OK; 16 ghế đá chụp từ trên xuống y hệt nhánh
+  dot1 (không bị bụi/chậu/địa danh mới đè). **`mp2_nonet` full + lite ĐỎ — có sẵn từ Đợt 1, không do gộp:** 0 WebSocket, 0 request
+  API, 0 lỗi JS, nhưng `js/dot1.js` import TĨNH `js/ui/{touch,wheel,wardrobe,friends,share,install,bench,touchmath}.js` + (qua
+  friends/share) `js/net/social.js` ⇒ 9 request bị luật "chơi một mình không nạp js/net|js/ui" của công cụ bắt (Đợt 1 chưa từng chạy
+  công cụ này). Không sửa trong lần gộp (đổi cách nạp = việc tính năng) — cần quyết định: nạp động phần mạng hoặc nới luật công cụ cho
+  module không mở mạng. **Perf A/B cùng phiên** (`tools/qa/shoot.mjs --perf`, `views_std.json` 24 góc, 2 lượt xen kẽ, cây nền
+  `git archive dot3` + GLB hard-link :9010 ↔ int1_wt :9011): 4060 full — draw call −0,30 %, tam giác −1,06 %, hpReady −11 ms;
+  890M lite — draw call +0,23 %, tam giác +0,10 %, hpReady −0,66 s (nhiễu); góc tệ nhất `pano_190_h180` +2,2 % / +1,4 % call.
+  **Bẫy:** `python -m http.server` hàng chờ listen = 5 ⇒ 2–3 Chrome nạp cùng lúc bị `ERR_CONNECTION_REFUSED` (bootguard không nạp
+  main.js, tour/nonet hỏng) — dùng ThreadingHTTPServer với `request_queue_size = 256` (`hp-world-work/dot1/int1/serve.py`).
+  Số đo + ảnh: `hp-world-work/dot1/int1/`.
 
 - **2026-10-22 (phát hành LMPROC đợt 1 + tượng Lê Chân GLB trên bệ tự dựng):** dot3 4f69644 lên workers.dev (8 địa danh tự dựng).
   Chủ dự án xem ảnh "khá ổn", nhưng tượng Lê Chân muốn bản Meshy → bỏ `lechan` khỏi IP_REMOVED (chấp nhận rủi ro, xem §1);
@@ -1940,6 +2079,21 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   lỗi JS". Ảnh + cặp REAL|GAME:
   `C:/Users/Admin/hp-world-work/lmproc/qh/` (it1-3_full, it1_lite, pairs1-3, ab_dgpu/ab_igpu).
 
+- **2026-10-22 (Đợt 1 vòng sửa 1 — nhánh `dot1`):** sửa 20/20 phát hiện phản biện đã xác nhận (2 mức 4 qua DeepSeek F4 k = 2:
+  xoá tài khoản giữ bằng chứng báo cáo mở, chữ chat ≤ 420 byte; 18 Opus tự sửa ≤ ~30 dòng mỗi chỗ) + `spawns.js` vào bản dựng
+  Pages. Chi tiết SERVER §11.11b; bài học §8d "Vòng sửa 1".
+
+- **2026-10-22 (Đợt 1 "Thấy nhau" — nhánh `dot1`, 24/25 WP gộp):** thang tin cậy 3 mức (Mới đến / Người quen / Người phố) tính
+  lại từ CSDL + đồng hồ + chế tài + báo cáo, 5 công tắc tính năng đổi lúc chạy, trần mức + van tải kiểm duyệt + thu hồi link
+  trên trang quản trị; bạn bè (mời trà đá 6 m + mã trao tay 8 ký tự), tin riêng online-only, ghế đá 16 ghế/8 khu, 24 cử chỉ +
+  nhập vai 12+12, link hẹn (chính xác 2 giờ cho 16+, khu công cộng 7 ngày, dưới 16 KHÔNG có toạ độ), điều khiển chạm thế hệ
+  2, gõ tiếng Việt, cài như app, VL-A (vehfeel + dò mặt đường + vệt ổ gà + âm/rung/FOV). Máy chủ là trọng tài mọi thứ xã hội;
+  **dưới 16 không đọc chữ tự do**; ma trận tuổi + mã + trần 5 bạn nhỏ; migration 050–054; xoá tài khoản xoá thêm bạn bè, mã,
+  link hẹn, cài đặt, nhập vai và phát bus `account:deleted` (Opus sửa ở D1-26: trước đó CASCADE không bao giờ chạy vì bia mộ). Tài liệu: `SERVER.md` §11, `VAN_HANH.md` §19, ghi chú 21/10 ở
+  `GAMEDESIGN.md` §4.1–4.3, `privacy.html`. Kiểm thử: bộ máy chủ **458 test, 457 qua** (SO-9 bỏ qua), `tests/net` **320 qua**, **11
+  tệp chấp nhận** đều xanh; JS bản phát hành **58,6 KB gzip / 80 KB** (đo trên mã nguồn còn chú thích 103,4 KB — cách đo chờ
+  chủ dự án chốt); heap ≈ +5,5 MB. **CHƯA triển khai lên máy chủ thật**; **D1-24** (tư thế cử chỉ người khác trong shader)
+  làm sau trên nhánh `dot1b`.
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào

@@ -179,6 +179,37 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
   const dbDriver = g.oneOf('DB_DRIVER', dbUrl ? 'pg' : 'pglite', ['pg', 'pglite']);
   if (dbDriver === 'pg' && !dbUrl) throw new Error('config: DB_DRIVER=pg needs DB_URL');
 
+  // ---- Đợt 1 trust ladder + social (§2.6) -------------------------------------------------------------------------
+  // Đợt 0 aliases: CHAT_FREE_* were the interim chat gate's keys. When an old .env sets one and the matching
+  // TRUST_L1_* is absent, the alias feeds LEVEL 1. Level 2 takes the alias in development/test (so bootCore()'s
+  // CHAT_FREE_* = 0 still grants full rights to the older chat tests) but max(alias, default) in production — an
+  // alias may only TIGHTEN level 2, never loosen it. An explicit TRUST_L2_* always wins.
+  const prod = nodeEnv === 'production';
+  const set = (k) => src[k] !== undefined && String(src[k]) !== '';
+  const aliasAgeH = g.int('CHAT_FREE_MIN_ACCOUNT_AGE_H', 24, 0, 720);
+  const aliasPlayS = g.int('CHAT_FREE_MIN_PLAY_S', 3600, 0, 864000);
+  const aliasCleanDays = g.int('CHAT_FREE_CLEAN_DAYS', 7, 0, 90);
+  let usedAlias = false;
+  const l1AgeH = set('TRUST_L1_MIN_ACCOUNT_AGE_H') ? g.int('TRUST_L1_MIN_ACCOUNT_AGE_H', 24, 0, 720)
+    : set('CHAT_FREE_MIN_ACCOUNT_AGE_H') ? (usedAlias = true, aliasAgeH) : 24;
+  const l1PlayS = set('TRUST_L1_MIN_PLAY_S') ? g.int('TRUST_L1_MIN_PLAY_S', 3600, 0, 864000)
+    : set('CHAT_FREE_MIN_PLAY_S') ? (usedAlias = true, aliasPlayS) : 3600;
+  const l1CleanDays = set('TRUST_L1_CLEAN_DAYS') ? g.int('TRUST_L1_CLEAN_DAYS', 7, 0, 90)
+    : set('CHAT_FREE_CLEAN_DAYS') ? (usedAlias = true, aliasCleanDays) : 7;
+  // level 2: an alias present without TRUST_L2_* tightens (production) or is taken as-is (dev/test)
+  const l2 = (key, aliasKey, aliasVal, def, lo, hi) => {
+    if (set(key)) return g.int(key, def, lo, hi);
+    if (set(aliasKey)) { usedAlias = true; return prod ? Math.max(aliasVal, def) : aliasVal; }
+    return def;
+  };
+  const l2AgeH = l2('TRUST_L2_MIN_ACCOUNT_AGE_H', 'CHAT_FREE_MIN_ACCOUNT_AGE_H', aliasAgeH, 72, 0, 2160);
+  const l2PlayS = l2('TRUST_L2_MIN_PLAY_S', 'CHAT_FREE_MIN_PLAY_S', aliasPlayS, 7200, 0, 864000);
+  const l2CleanDays = l2('TRUST_L2_CLEAN_DAYS', 'CHAT_FREE_CLEAN_DAYS', aliasCleanDays, 14, 0, 180);
+  if (usedAlias) {
+    console.warn('config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; '
+      + 'hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).');
+  }
+
   const cfg = {
     version: VERSION,
     build: g.str('HPMP_BUILD', 'dev').slice(0, 48),   // git HEAD the image was built from (Dockerfile ARG; /healthz)
@@ -234,6 +265,43 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       chatFreeCleanDays: g.int('CHAT_FREE_CLEAN_DAYS', 7, 0, 90),
       // D0-7 — Điều 57 Nghị định 147 cấm mua bán vật phẩm giữa người chơi; chỉ bật lại khi luật sư cho phép.
       tradeP2P: g.bool('TRADE_P2P', false),
+    },
+    // Đợt 1 D1-6a — thang tin cậy (§0.1, §2.2, §2.6). Shape = TRUST_DEFAULTS + the server-only keys.
+    trust: {
+      l1: { ageS: l1AgeH * 3600, playS: l1PlayS, cleanDays: l1CleanDays },
+      l2: { ageS: l2AgeH * 3600, playS: l2PlayS, cleanDays: l2CleanDays, reportDays: g.int('TRUST_L2_REPORT_DAYS', 30, 0, 365) },
+      inactiveDays: g.int('TRUST_INACTIVE_DAYS', 60, 7, 3650),
+      backlogOpenMax: g.int('TRUST_BACKLOG_OPEN_MAX', 150, 1, 100000),
+      backlogFactor: g.int('TRUST_BACKLOG_FACTOR', 2, 1, 10),
+      refreshS: g.int('TRUST_REFRESH_S', 60, prod ? 10 : 1, 600),
+      idleS: g.int('TRUST_IDLE_S', 120, 30, 900),
+    },
+    // Bạn bè / trà đá / mã trao tay / ghế đá / link hẹn (§2.6). Values are boot-time; the admin page overrides the
+    // FEATURE SWITCHES at runtime through app.get('trust').switch(name) (D1-6b).
+    social: {
+      teaRadiusM: g.int('SOCIAL_TEA_RADIUS_M', 6, 2, 20),
+      teaGapS: g.int('SOCIAL_TEA_GAP_S', 20, prod ? 5 : 0, 600),
+      teaPerDay: g.int('SOCIAL_TEA_PER_DAY', 20, 1, 200),
+      teaTtlS: g.int('SOCIAL_TEA_TTL_S', 60, 10, 600),
+      teaDeclineCooldownH: g.int('SOCIAL_TEA_DECLINE_COOLDOWN_H', 24, 0, 720),
+      friendsMax: g.int('SOCIAL_FRIENDS_MAX', 200, 1, 1000),
+      codeTtlS: g.int('SOCIAL_CODE_TTL_S', 600, 60, 3600),
+      codePerDay: g.int('SOCIAL_CODE_PER_DAY', 5, 1, 50),
+      codeFailsPerH: g.int('SOCIAL_CODE_FAILS_PER_H', 5, 1, 50),
+      codeMinorFriendsMax: g.int('SOCIAL_CODE_MINOR_FRIENDS_MAX', 5, 0, 50),
+      benchRadiusM: g.int('SOCIAL_BENCH_RADIUS_M', 3, 1, 10),
+      meetExactTtlS: g.int('MEET_EXACT_TTL_S', 7200, 600, 86400),
+      meetAreaTtlS: g.int('MEET_AREA_TTL_S', 604800, 3600, 2592000),
+      meetPerDay: g.int('MEET_CREATE_PER_DAY', 10, 1, 100),
+      reportPlayerPerH: g.int('REPORT_PLAYER_PER_H', 10, 1, 100),
+    },
+    // Công tắc từng tính năng (§0.1) — startup values; read the live value via app.get('trust').switch(name).
+    socialSwitches: {
+      tea: g.bool('SOCIAL_TEA', true),
+      codes: g.bool('SOCIAL_CODES', true),
+      dm: g.bool('SOCIAL_DM', true),
+      benchChat: g.bool('SOCIAL_BENCH_CHAT', true),
+      meetLinks: g.bool('MEET_LINKS', true),
     },
   };
   return deepFreeze(cfg);

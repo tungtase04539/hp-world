@@ -83,6 +83,10 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 .lg.flag { background: var(--warn-bg); } .lg.block { background: var(--bad-bg); } .lg.mask { background: var(--mask-bg); }
 .lg.shadow { background: var(--shadow-bg); } .lg.system { background: var(--sys-bg); }
 
+.switches { display: grid; margin: .3rem 0 1rem; }
+.switch-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.switch-row:last-child { border-bottom: none; }
+.switch-row > span:first-child { flex: 1 1 220px; }
 .list { display: grid; gap: 10px; align-content: start; }
 .report .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; margin-bottom: 6px; }
 .report .ctx { border-left: 3px solid var(--line); padding-left: 8px; margin: 8px 0; display: grid; gap: 2px; max-height: 360px; overflow-y: auto; }

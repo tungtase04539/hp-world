@@ -102,8 +102,10 @@ test('S-2: a filter report about the erased account loses its nickname and its o
     const ctx = JSON.stringify([
       { ref: 5, at, name: 'TreBiXoa#3004', accountId: A, text: 'nhà con ở số 12 đường XYZ', action: 'block', who: 'target', mark: true },
     ]);
-    const rep = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, context)
-      VALUES ('filter', $1, 'TreBiXoa#3004', 0, 'self_harm,address', $2::jsonb) RETURNING id`, [A, ctx]);
+    // Đợt 1 (spec §0 luật 11): an OPEN filter report is held as evidence (erase_hold.test.js); the Đợt 0 purge applies
+    // to a report that has been handled — 'actioned' here.
+    const rep = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, context, status)
+      VALUES ('filter', $1, 'TreBiXoa#3004', 0, 'self_harm,address', $2::jsonb, 'actioned') RETURNING id`, [A, ctx]);
     const chat = createChat({ db: null });
     const out = await eraseAccount(eraseHarness(db, chat), A, {});
     assert.equal(out.filterReportsCleared, 1);

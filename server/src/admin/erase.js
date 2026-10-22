@@ -17,6 +17,8 @@
 //      lose the reporter's identity, every CHAT LINE it wrote inside a report context is redacted to an anonymous
 //      placeholder (D0-15: the child's own words must not survive inside the reports it sent or appears in), and the
 //      filter's automatic reports about it are cleared. The deletion_requests row keeps only the tombstone id + stamps.
+//      Đợt 1 (§0 luật 11, owner decision 3): an OPEN report about the account is a legal hold — the report (nickname +
+//      context, filter reports included) and the chat_log rows it points at survive; a closed report is purged as above.
 //   5. the anonymising statements run ONCE MORE in a short second transaction (a report INSERT that was in flight
 //      during step 4 may have committed after it) and the account is kicked once more (a session that slipped into the
 //      window between step 1 and the tombstone must leave too). Both are idempotent.
@@ -39,10 +41,20 @@ const CONTEXT_SQL = `UPDATE reports r SET context = COALESCE((
   WHERE r.target_id IS DISTINCT FROM $2::uuid
     AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.context) AS x(elem) WHERE x.elem->>'accountId' = $1::text)`;
 // the filter's own reports are built from the account's blocked lines (address, school, phone, self-harm): those
-// lines are the child's personal data, so the whole snapshot and the nickname go (D0-15 decision).
+// lines are the child's personal data, so the whole snapshot and the nickname go (D0-15 decision) — EXCEPT while the
+// report is still OPEN: then it is evidence of a grooming attempt (e.g. a personal-info DM) and the legal hold of
+// §0 luật 11 keeps it exactly as it is.
 const FILTER_SQL = `UPDATE reports SET context = '[]'::jsonb, target_name = NULL, purged_at = COALESCE(purged_at, now())
-  WHERE target_id = $1 AND source = 'filter'
+  WHERE target_id = $1 AND source = 'filter' AND status <> 'open'
     AND (target_name IS NOT NULL OR context <> '[]'::jsonb OR purged_at IS NULL)`;
+// the same hold covers the raw chat_log: a row the open report cites as its chat_ref, or that appears as a `ref` in
+// its context snapshot, is kept; every other row of the account goes (§0 luật 11). `->>` keeps numeric refs comparable
+// with the bigint column as text.
+const CHATLOG_SQL = `DELETE FROM chat_log c WHERE c.account_id = $1 AND NOT EXISTS (
+    SELECT 1 FROM reports r
+    WHERE r.target_id = $1 AND r.status = 'open'
+      AND (r.chat_ref = c.ref
+        OR EXISTS (SELECT 1 FROM jsonb_array_elements(r.context) e WHERE e->>'ref' = c.ref::text)))`;
 
 // The idempotent anonymising half of the erase; used by the main transaction and again right after it (in-flight rows).
 async function anonymiseReports(q, accountId, out) {
@@ -68,24 +80,36 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
   // 3) writes already in flight land BEFORE the transaction deletes/zeroes them
   try { if (sessions) await sessions.flush(); } catch { /* a failed write must not block the erase */ }
   try { if (chat) await chat.flush(); } catch { /* idem */ }
+  // Đợt 1 (spec §0 luật 11): the tombstone row stays, so FK CASCADE never fires — end every friendship through the
+  // friends service first (both caches + EVENT FRIEND REMOVED to a live friend); the transaction below is the backstop.
+  try {
+    const fr = app.has('friends') ? app.get('friends') : null;
+    if (fr) for (const f of await fr.list(accountId)) await fr.remove(accountId, f.friendId);
+  } catch (e) { app.log?.warn?.('erase: friends cleanup failed', { err: e.message }); }
 
   // 4) one transaction, fixed statement order (social_blocks → chat_log → playtime_daily → refresh_tokens →
   //    identities → characters → reports as reporter → filter reports → accounts tombstone → deletion_requests)
   const out = await app.db.tx(async (q) => {
     const o = {};
     o.blocks = Number((await q.query('DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1', [accountId])).rowCount) || 0;
-    o.chatLog = Number((await q.query('DELETE FROM chat_log WHERE account_id = $1', [accountId])).rowCount) || 0;
+    o.chatLog = Number((await q.query(CHATLOG_SQL, [accountId])).rowCount) || 0;
     o.playtimeDays = Number((await q.query('DELETE FROM playtime_daily WHERE account_id = $1', [accountId])).rowCount) || 0;
     o.refreshTokens = Number((await q.query('DELETE FROM refresh_tokens WHERE account_id = $1', [accountId])).rowCount) || 0;
     o.identities = Number((await q.query('DELETE FROM identities WHERE account_id = $1', [accountId])).rowCount) || 0;
     o.character = Number((await q.query('DELETE FROM characters WHERE account_id = $1', [accountId])).rowCount) || 0;
+    // Đợt 1: friendships, hand-over codes, meet links (not counted — the erase answer shape is fixed)
+    await q.query('DELETE FROM friends WHERE account_id = $1 OR friend_id = $1', [accountId]);
+    await q.query('DELETE FROM friend_codes WHERE account_id = $1', [accountId]);
+    await q.query('UPDATE friend_codes SET used_by = NULL WHERE used_by = $1', [accountId]);
+    await q.query('DELETE FROM meet_links WHERE account_id = $1', [accountId]);
     // reports the account sent about others are kept; the reporter's identity (and its chat lines in every report
     // snapshot that is not ABOUT the account itself) is removed here
     await anonymiseReports(q, accountId, o);
     // tombstone + every personal column back to NULL/default. birth_year is NEVER written with a value (§0.7).
     await q.query(`UPDATE accounts SET status = 'deleted', deleted_at = COALESCE(deleted_at, now()), recovery_hash = NULL,
         age_band = NULL, age_set_at = NULL, last_seen = NULL, play_seconds = 0, invite_id = NULL, birth_year = NULL,
-        verified_phone_at = NULL, locale = 'vi' WHERE id = $1`, [accountId]);
+        verified_phone_at = NULL, locale = 'vi', trust_since = NULL, trust_cap = NULL, trust_l1_at = NULL, trust_l2_at = NULL, trust_free_at = NULL,
+        idle_seconds = 0, last_play_at = NULL, friend_seq = 0, show_area = true, show_online = true, tea_invites = true WHERE id = $1`, [accountId]);
     await q.query(`UPDATE deletion_requests SET status = 'done', done_at = now(), done_by = $2
         WHERE account_id = $1 AND status = 'pending'`, [accountId, actor]);
     return o;
@@ -95,5 +119,6 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
   //    once more (all idempotent) and kick again (a session may have joined while the tombstone was being written).
   try { await app.db.tx((q) => anonymiseReports(q, accountId, out)); } catch (e) { app.log?.warn?.('erase second pass failed', { err: e.message }); }
   try { if (sessions) sessions.kick(accountId, KICK_REASON.ACCOUNT_DELETED); } catch { /* already gone */ }
+  try { app.bus?.emit?.('account:deleted', { accountId }); } catch { /* a listener error never fails the erase */ }
   return out;
 }

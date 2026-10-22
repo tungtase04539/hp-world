@@ -22,6 +22,7 @@ import { World } from './world.js';
 import { AoiState } from './aoi.js';
 import { TokenBucket } from './ratelimit.js';
 import { flushRows, vnDay } from './persist.js';
+import { trustFor } from '../../../js/shared/trust.js';
 
 export const SESSION = Object.freeze({
   LIMBO_MS: NET.RESUME_S * 1000,
@@ -66,6 +67,14 @@ export class Session {
     this.ageBand = null;           // copied from accounts.age_band at admit (game/playtime.js also reads it)
     this.accountCreatedMs = 0;     // accounts.created_at as epoch ms (0 only until admit() fills it in)
     this.lastSanctionMs = 0;       // newest mute/shadow/ban starts_at, 0 = never sanctioned
+    // Đợt 1 D1-6a — trust fails CLOSED: a session that never went through admit() has level 0 and no capability bits.
+    // D1-6b recomputes this from the account row (trustFor) in the gateway; nothing here trusts the client.
+    this.trust = trustFor({}, now); // { level: 0, caps: emote/presetSay/roleplay only, say.reason: SWITCH_OFF, next: null }
+    this.caps = 0;                 // CAPS bits of the CURRENT connection (ACTION CAPS, D1-6b); reset on every attach
+    this.lastActiveMs = now;       // last accepted STATE move > 0.5 m / ACTION / CHAT (gateway updates it, D1-6b)
+    this.idleAcc = 0;              // unflushed "standing still" seconds → accounts.idle_seconds (§0.1)
+    this.idleSeconds = 0;          // monotonic idle seconds of this session object (the trust ladder subtracts the part
+                                   // since its last DB read — idleAcc is zeroed by every 30 s flush; vòng sửa 1)
     const t = performance.now();
     this.bState = new TokenBucket(RATE.STATE[0], RATE.STATE[1], t);
     this.bAction = new TokenBucket(RATE.ACTION[0], RATE.ACTION[1], t);
@@ -83,7 +92,8 @@ export class Session {
 }
 
 // deps: object whose (possibly lazy getter) properties resume / vehicles / queue are the other services (optional)
-export function createSessions({ log, metrics, bus, db, now = () => performance.timeOrigin + performance.now(), deps = {}, tickHz = TICK_HZ, snapHz = SNAP_HZ }) {
+// idleS: seconds without a move/ACTION/CHAT before an active second counts as "standing still" (TRUST_IDLE_S, §0.1).
+export function createSessions({ log, metrics, bus, db, now = () => performance.timeOrigin + performance.now(), deps = {}, tickHz = TICK_HZ, snapHz = SNAP_HZ, idleS = 120 }) {
   const world = new World();
   const byAccount = new Map();
   const active = [];             // sessions receiving snapshots (swap-remove via s._ai)
@@ -121,10 +131,11 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
           }
         }
       }
-      map.set(key, { ...r, day: dayOf(r) });
+      map.set(key, { ...r, idle: r.idle || 0, day: dayOf(r) });
       return;
     }
     old.play += r.play;
+    old.idle = (old.idle || 0) + (r.idle || 0);
     if (r.x !== undefined) { old.x = r.x; old.z = r.z; old.y = r.y; old.yaw = r.yaw; old.cell = r.cell; }
   }
   // put the rows of a failed write back, dropping the oldest (account, day) when the queue is full
@@ -136,7 +147,7 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
         retry.delete(retry.keys().next().value);
         if (!overflowLogged) { log.error('persist retry queue full; dropping the oldest row', { max: RETRY_MAX }); overflowLogged = true; }
       }
-      retry.set(key, { ...r, day: dayOf(r) });
+      retry.set(key, { ...r, idle: r.idle || 0, day: dayOf(r) });
     }
   }
   // 00:00 VN while sessions are playing: the whole seconds accumulated in playAcc were EARNED before midnight, so
@@ -281,7 +292,13 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
       const t = now();
       // R-2: attribute the seconds already accumulated to the day they were earned in, then count this tick.
       rollPlayDay(vnDay(t));
-      for (const s of active) { s.playAcc += dtS; s.playSeconds += dtS; }
+      const idleMs = idleS * 1000;
+      for (const s of active) {
+        s.playAcc += dtS; s.playSeconds += dtS;
+        // §0.1 anti-farming: an active second with no accepted move (> 0.5 m) / ACTION / CHAT within TRUST_IDLE_S
+        // counts as idle. play_seconds keeps its Đợt 0 meaning; the ladder uses play_seconds − idle_seconds.
+        if (t - s.lastActiveMs > idleMs) { s.idleAcc += dtS; s.idleSeconds = (s.idleSeconds || 0) + dtS; }
+      }
       for (const s of [...byAccount.values()]) {
         if (s.state === 'limbo' && t >= s.limboUntil) mgr.end(s, 'limbo_expired');
         else if (s.conn && s.conn.closed && s.state !== 'closed') mgr.toLimbo(s);   // safety net
@@ -294,9 +311,12 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
       const e = s.entity;
       const play = Math.floor(s.playAcc);
       s.playAcc -= play;
+      const idle = Math.floor(s.idleAcc);
+      s.idleAcc -= idle;
       // The row is stamped with the Vietnam day at the moment it is built; persist.flushRows writes it to THAT
-      // day's playtime_daily row even if the write itself lands after midnight.
-      const row = { accountId: s.accountId, play, day: vnDay(now()) };
+      // day's playtime_daily row even if the write itself lands after midnight. `idle` is a lifetime counter, not
+      // per-day, so it is simply added to accounts.idle_seconds by the same flush.
+      const row = { accountId: s.accountId, play, idle, day: vnDay(now()) };
       if ((s.dirty || final) && s.ready) {
         row.x = e.x; row.z = e.z; row.y = e.y; row.yaw = e.yaw; row.cell = e.cell >= 0 ? e.cell : null;
       }
@@ -315,7 +335,7 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
         if (s.state === 'closed') continue;
         if (s.dirty || s.playAcc >= 1) rows.push(mgr._row(s, false));
       }
-      const useful = rows.filter((r) => r.x !== undefined || r.play >= 1);
+      const useful = rows.filter((r) => r.x !== undefined || r.play >= 1 || r.idle >= 1);
       if (!useful.length && !retry.size) return flushing;
       flushing = flushing.then(async () => {
         // rows of a failed write go first; this flush's rows are newer, so their position wins
@@ -350,7 +370,7 @@ export function register(app) {
   const has = (n) => (app.has(n) ? app.get(n) : null);
   const sessions = createSessions({
     log: app.log.child({ mod: 'sessions' }), metrics: app.metrics, bus: app.bus, db: app.db, now: app.nowMs,
-    tickHz: app.config.tickHz, snapHz: app.config.snapHz,
+    tickHz: app.config.tickHz, snapHz: app.config.snapHz, idleS: app.config.trust?.idleS ?? 120,
     deps: { get resume() { return has('resume'); }, get vehicles() { return has('validate')?.vehicles; }, get queue() { return has('queue'); } },
   });
   app.provide('sessions', sessions);

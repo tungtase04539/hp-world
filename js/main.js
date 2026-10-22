@@ -23,6 +23,11 @@ import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
 import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './instcull.js';
+// Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
+// trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
+import * as gamehooks from './gamehooks.js';
+import { initDot1Early, initDot1 } from './dot1.js';
+import { qaAllowed } from './qagate.js';
 
 // ============ Khởi tạo đồ họa ============
 // CẢM ỨNG chỉ quyết định UI (joystick/✦). Chất lượng render quyết định bằng TIER (device.js) — laptop RTX
@@ -159,6 +164,9 @@ let net = null;
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
 }
+// Đợt 1 (D1-2/§2.9): móc sớm lúc màn tiêu đề (trước khi dựng thế giới). ctxEarly = { ui, net, input, isTouch };
+// js/dot1.js bọc try/catch RIÊNG từng module nên lỗi một module không chặn module khác, không làm hỏng game.
+initDot1Early({ ui, net, input, isTouch: () => input.isTouch });
 { // Nút chọn chất lượng + tên GPU trên màn chờ (kiểm toán 2026-09-05: người chơi phải THẤY mình đang ở tier nào).
   const gpuEl = document.getElementById('gpuName');
   if (gpuEl) gpuEl.textContent = `${GPU_NAME || 'GPU ?'} · ${['tier 0', 'LITE', 'iGPU', 'FULL'][TIER]}`;
@@ -254,6 +262,7 @@ const pState = {
   vy: 0,
   onGround: true,
   mounted: null,
+  sit: false,   // D1-2/§2.9: tư thế ngồi do provider pose() đặt (ghế đá…) — net.js gửi MODE.SIT khi true
 };
 _vehRefY = () => (_vehRefOverride ?? (pState.mounted ? pState.mounted.pos.y : 2));
 player.group.position.copy(pState.pos);
@@ -357,6 +366,8 @@ function updateCamera(dt) {
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
   camera.position.copy(_des);
   camera.lookAt(_tgtS);
+  // D1-2/§2.9: cuối updateCamera — D1-23 (vehfx) nới FOV theo tốc độ xe; không listener nào = không đổi gì.
+  gamehooks.emit('camera', camera, pState.mounted, dt);
 }
 camera.position.set(SPAWN.x, 10, SPAWN.z + 14);
 updateCamera(1);
@@ -447,7 +458,9 @@ function mount(v) {
   player.sit(true);
   consumeJump();
   audio.sfx('mount');
+  pState.sit = false;        // D1-2: lên xe thì bỏ tư thế ngồi ghế đá (nếu đang có)
   if (net) net.onMount(v);   // MP-2: xe dùng chung → giữ chỗ trên máy chủ (xe có người → xuống lại)
+  gamehooks.emit('mount', v);   // D1-2/§2.9: module Đợt 1 (dừng cử chỉ, đổi UI…) biết đã lên xe
 }
 // Đường từ (x0,z0) tới (x1,z1) không cắt nhà thật/địa danh/tường fabric (chỗ tìm xa không được nằm SAU một bức tường).
 function clearPath(x0, z0, x1, z1) {
@@ -494,10 +507,12 @@ function dismount() {
   v.vel = 0;
   pState.pos.set(nx, spotY(nx, nz, ref), nz);
   pState.vy = 0;
+  pState.sit = false;
   player.sit(false);
   consumeJump();                                   // Space đã bấm lúc đang lái không được thành cú nhảy
   audio.sfx('mount');
   if (net) net.onDismount(v);
+  gamehooks.emit('mount', null);                   // D1-2/§2.9: đã xuống xe
   return true;
 }
 // MP-2: xuống xe NGAY tại chỗ (máy chủ từ chối giữ chỗ / máy chủ đặt lại vị trí) — không tìm chỗ, không bao giờ thất bại
@@ -506,8 +521,12 @@ function forceDismount() {
   if (!v) return;
   v.mounted = false; v.vel = 0;
   pState.mounted = null;
+  pState.sit = false;
   player.sit(false);
   if (net) net.onDismount(v);
+  // D1-2/§2.9. `typeof` vì tests/net/mounted_rejoin_spawn + takeover_rejoin_snap CẮT NGUYÊN VĂN hàm này khỏi
+  // main.js rồi chạy bằng new Function (không có biến module gamehooks) — hành vi cũ của hàm phải giữ nguyên.
+  if (typeof gamehooks !== 'undefined') gamehooks.emit('mount', null);
 }
 // MP-2: đặt người chơi ở điểm máy chủ trả (WELCOME) — camera vòng ra SAU lưng (cam.yaw = yaw + π, xem updateCamera)
 function placePlayer(x, z, yaw) {
@@ -569,33 +588,71 @@ function updateMounted(dt, time) {
   if (clampToPlayArea(v.pos)) { v.vel *= 0.6; v.mesh.position.copy(v.pos); }
   _seat.set(0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);
   pState.pos.copy(v.pos).add(_seat);
+  // D1-2/§2.9: D1-22 đã cộng `heave` vào v.pos.y → người và xe cùng nhún; KHÔNG cộng heave riêng vào mesh.
   pState.pos.y -= 0.86;   // hạ nhân vật xuống: HÔNG ngồi trên yên (gốc nhân vật ở CHÂN, hip ~0.9 local)
   player.group.position.copy(pState.pos);
   pState.yaw = v.heading;
+  // D1-2/§2.9: tư thế người lái — Euler YXZ (heading Y → pitch X → lean Z). Đọc v.pitch/v.lean mà D1-22 đặt;
+  // KHÔNG đọc v.mesh.rotation.x nữa (sau khi xe dùng Euler YXZ, giá trị đó không còn là pitch).
+  // Xe cũ thiếu v.pitch/v.lean → 0: tư thế như hôm nay trên đường phẳng.
+  player.group.rotation.order = 'YXZ';
   player.group.rotation.y = v.heading;
   // KẸP độ nghiêng: trên dốc/taluy, pitch xe có thể rất lớn → nhân vật xoay quanh gốc CHÂN
   // thành "nằm bẹp ra đất cạnh xe" (user báo). Người thật chỉ ngả theo xe một phần.
-  player.group.rotation.x = Math.max(-0.3, Math.min(0.3, v.mesh.rotation.x));
-  player.group.rotation.z = Math.max(-0.45, Math.min(0.45, v.lean || 0));   // nghiêng theo xe khi rẽ
+  player.group.rotation.x = Math.max(-0.3, Math.min(0.3, v.pitch ?? 0));
+  player.group.rotation.z = Math.max(-0.62, Math.min(0.62, v.lean ?? 0));   // trước kẹp 0,45 → lệch khỏi xe ~10° khi xe nghiêng 0,62
+}
+
+// ============ Tư thế do module Đợt 1 đặt (D1-2/§2.9) ============
+// Provider (D1-21 ghế đá…) trả { x, z, yaw, sit } — khác null thì main BỎ cập nhật đi bộ, đặt nhân vật đúng chỗ,
+// player.sit(sit) và pState.sit = sit (net.js gửi MODE.SIT). Trả null lại → đi bộ như cũ. `y` là tuỳ chọn
+// (không có → mặt đất dưới chân, giữ tầng cầu nâng đang đứng).
+let _poseActive = false;
+function applyPose(p) {
+  const y = Number.isFinite(p.y) ? p.y : surfaceY(p.x, p.z, pState.pos.y);
+  pState.pos.set(p.x, y, p.z);
+  pState.vy = 0;
+  pState.onGround = true;
+  if (Number.isFinite(p.yaw)) { pState.yaw = p.yaw; player.group.rotation.y = p.yaw; }
+  player.group.rotation.x = 0;
+  player.group.rotation.z = 0;
+  player.group.position.copy(pState.pos);
+  player.sit(!!p.sit);
+  pState.sit = !!p.sit;
+  _poseActive = true;
+}
+function clearPose() {
+  if (!_poseActive) return;
+  _poseActive = false;
+  pState.sit = false;
+  player.sit(false);
 }
 
 // ============ Tương tác ============
 function nearestInteraction() {
-  if (pState.mounted) {
-    return { kind: 'dismount', label: `<b>E</b> — ${t('dismount')} ${t('v' + cap(pState.mounted.type))}` };
-  }
   let best = null;
-  for (const n of npcs) {
-    const d = Math.hypot(pState.pos.x - n.data.x, pState.pos.z - n.data.z);
-    if (d < 4 && (!best || d < best.d)) best = { kind: 'npc', npc: n, d, label: `<b>E</b> — ${t('talkTo')} ${tx(n.data.name).split('—')[0].trim()}` };
+  if (pState.mounted) {
+    best = { kind: 'dismount', label: `<b>E</b> — ${t('dismount')} ${t('v' + cap(pState.mounted.type))}` };
+  } else {
+    for (const n of npcs) {
+      const d = Math.hypot(pState.pos.x - n.data.x, pState.pos.z - n.data.z);
+      if (d < 4 && (!best || d < best.d)) best = { kind: 'npc', npc: n, d, label: `<b>E</b> — ${t('talkTo')} ${tx(n.data.name).split('—')[0].trim()}` };
+    }
+    for (const s of signs) {
+      const d = Math.hypot(pState.pos.x - s.lm.x, pState.pos.z - s.lm.z);
+      if (d < 9 && (!best || d < best.d)) best = { kind: 'info', lm: s.lm, d, label: `<b>E</b> — ${t('read')}: ${tx(s.lm.name)}` };
+    }
+    for (const v of vehicles) {
+      const d = Math.hypot(pState.pos.x - v.pos.x, pState.pos.z - v.pos.z);
+      if (d < 5 && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
+    }
   }
-  for (const s of signs) {
-    const d = Math.hypot(pState.pos.x - s.lm.x, pState.pos.z - s.lm.z);
-    if (d < 9 && (!best || d < best.d)) best = { kind: 'info', lm: s.lm, d, label: `<b>E</b> — ${t('read')}: ${tx(s.lm.name)}` };
-  }
-  for (const v of vehicles) {
-    const d = Math.hypot(pState.pos.x - v.pos.x, pState.pos.z - v.pos.z);
-    if (d < 5 && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
+  // D1-2/§2.9: gộp mục từ provider Đợt 1 (ghế đá, …). d nhỏ nhất thắng; HOÀ thì mục sẵn có của main thắng
+  // (so bằng `<`, không `<=`). Mục đang cưỡi xe không có `d` → provider không thể "cướp" nút Xuống.
+  if (gameCtx) {
+    for (const it of gamehooks.interactions(pState.pos, gameCtx)) {
+      if (!best || it.d < best.d) best = it;
+    }
   }
   return best;
 }
@@ -607,6 +664,11 @@ function handleInteract() {
   if (ui.isInfoOpen() || ui.isHelpOpen()) { ui.closeTopModal(); return; }   // E cũng đóng bảng Hướng dẫn
   const act = nearestInteraction();
   if (!act) return;
+  // D1-2/§2.9: mục đến từ provider Đợt 1 thì chạy run(ctx); lỗi của nó không làm hỏng vòng lặp chính.
+  if (typeof act.run === 'function') {
+    try { act.run(gameCtx); } catch (err) { console.warn('[interact] mục tương tác Đợt 1 lỗi:', err); }
+    return;
+  }
   if (act.kind === 'dismount') dismount();
   else if (act.kind === 'mount') mount(act.v);
   else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); }
@@ -621,6 +683,17 @@ function handleInteract() {
 // giới (vehicleRef = chỉ số + 1, giống nhau mọi máy); xe máy gọi riêng thêm sau → vehicleRef 0.
 if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, surfaceY, place: placePlayer,
   dismountNow: () => { if (!dismount()) forceDismount(); } });
+
+// ============ Đợt 1: móc trò chơi (D1-2/§2.9) ============
+// MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
+const gameCtx = {
+  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net,
+  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
+};
+// Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
+// riêng từng module nên một module lỗi không chặn module khác.
+initDot1(gameCtx);
+gamehooks.emit('worldReady', gameCtx);
 
 // ============ Vòng lặp chính ============
 const clock = new THREE.Clock();
@@ -790,11 +863,20 @@ function animate() {
 
     if (cine.active) {
       // CHẾ ĐỘ ĐẠO DIỄN: không điều khiển nhân vật, camera do cinematic lo
-    } else if (!modal) {
-      if (pState.mounted) updateMounted(dt, time);
-      else updatePlayerOnFoot(dt, time);
-    } else if (!pState.mounted) {
-      player.animate(dt, 0, time);   // mở modal khi đang cưỡi → GIỮ tư thế ngồi (không animate lại)
+    } else {
+      // D1-2/§2.9: provider tư thế (ghế đá…) khác null → BỎ cập nhật đi bộ, đặt nhân vật đúng chỗ, giữ tư thế.
+      const pv = pState.mounted ? null : gamehooks.pose(gameCtx);
+      if (pv) {
+        applyPose(pv);
+      } else {
+        clearPose();
+        if (!modal) {
+          if (pState.mounted) updateMounted(dt, time);
+          else updatePlayerOnFoot(dt, time);
+        } else if (!pState.mounted) {
+          player.animate(dt, 0, time);   // mở modal khi đang cưỡi → GIỮ tư thế ngồi (không animate lại)
+        }
+      }
     }
     clampToPlayArea(pState.pos);     // GIAI ĐOẠN TRUNG TÂM: tường vô hình tại mép thế giới
     if (net) {                       // MP-2: CORRECT của máy chủ (kéo mượt / nhảy) + STATE 15 Hz đi / 2 Hz đứng
@@ -809,9 +891,13 @@ function animate() {
       if (interactTimer > 0.1) {
         interactTimer = 0;
         const act = nearestInteraction();
-        ui.setPrompt(act ? (input.isTouch ? act.label.replace('<b>E</b>', '✦') : act.label) : null);
+        gamehooks.emit('prompt', act);   // D1-2/§2.9: nút ngữ cảnh cảm ứng (D1-14) đổi nhãn theo mục này
+        // Mục của provider phải có label; thiếu (provider lỗi) thì hiện chuỗi rỗng — không làm hỏng khung hình.
+        const label = act && typeof act.label === 'string' ? act.label : '';
+        ui.setPrompt(act ? (input.isTouch ? label.replace('<b>E</b>', '✦') : label) : null);
       }
     } else {
+      gamehooks.emit('prompt', null);   // D1-2/§2.9: không có mục nào (bảng mở / đạo diễn)
       ui.setPrompt(null);
     }
 
@@ -909,6 +995,10 @@ function animate() {
         shadowTimer = 0; dayNight.markShadow(); renderer.shadowMap.needsUpdate = true;
       }
     }
+
+    // D1-2/§2.9: móc khung hình — sau MỌI cập nhật người chơi/xe, TRƯỚC render (D1-23 đọc xe đang lái,
+    // độ ướt, đặt lại môi trường; D1-17a chạy cử chỉ trên SkinnedMesh…).
+    gamehooks.emit('frame', dt, time, gameCtx);
   }
 
   // scene.matrixWorldAutoUpdate=false từ freezeStatic: renderer không duyệt cây tĩnh, chỉ cập nhật gốc ĐỘNG
@@ -1106,6 +1196,16 @@ window.__hp = {
     };
   },
 };
+// D1-2/§2.9: móc QA Đợt 1 — CHỈ khi qaAllowed() (localhost, hoặc LAN có ?qa=1); trên máy chủ công khai KHÔNG
+// thêm gì. __hp.net (đã có) giữ nguyên. Playwright dùng đúng các móc này: camYaw/camDist/input/vehicle/audio/hooks.
+if (qaAllowed()) {
+  window.__hp.camYaw = () => cam.yaw;
+  window.__hp.camDist = () => cam.dist;
+  window.__hp.input = input;                           // đối tượng input đang dùng
+  window.__hp.vehicle = () => pState.mounted || null;  // xe đang lái (null = đi bộ)
+  window.__hp.audio = audio;                           // module âm thanh (D1-23 thêm stats())
+  window.__hp.hooks = gamehooks;                       // = js/gamehooks.js
+}
 // codebase_hooks §9 mục 17: bản thật CÓ multiplayer (không phải máy nhà phát triển — js/qagate.js), các tay cầm sửa trạng
 // thái người chơi/thế giới qua console LUÔN là null (__hp.teleport tự từ chối khi online ở trên). Vòng sửa 1 MP-2b
 // (QAGATE-BYPASS): trước chỉ null KHI ONLINE — tham chiếu lấy lúc "Khám phá" (chưa nối / đang nối lại) vẫn sống sau khi

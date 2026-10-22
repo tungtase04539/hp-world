@@ -7,13 +7,13 @@
 //     text     normalised display text (NFC, invisible chars removed, whitespace collapsed, char-flood collapsed,
 //              caps-flood lowered) and, for 'mask', with the offending words replaced by '*'
 //     action   'pass' | 'mask' | 'block' | 'flag'   ('flag' = deliver, but queue for the owner)
-//     reasons  machine codes: empty, too_long, control, url, phone, handle, address, school, profanity,
-//              profanity_mild, sexual, hate, scam, personal_info, self_harm, mixed_script, evasion, flag (= also queue
-//              for the owner when action is 'mask'), caps, flood
+//     reasons  machine codes: empty, too_long, control, url, phone, handle, address, school, code (Đợt 1 hand-over
+//              codes / meet links), profanity, profanity_mild, sexual, hate, scam, personal_info, self_harm,
+//              mixed_script, evasion, flag (= also queue for the owner when action is 'mask'), caps, flood
 //     opts     { maxChars?: number (default CHAT.MAX_CHARS) }
 //   analyzeChat(text, opts?) → filterChat's fields + { flag, support, hits: [{reason, term}] }   (server uses this)
 //   checkNickname(name) → { ok, reason }   reason: null | length | chars | reserved | brand | profanity | contact |
-//                                             personal (home address or school). A nickname may use only ASCII
+//                                             personal (home address, school, hand-over code or meet link). A nickname may use only ASCII
 //                                             letters/digits, " _.-", đ/Đ and Vietnamese letters (a–z/đ + Vietnamese
 //                                             marks); look-alike letters are refused as 'chars'.
 //   normalize(text) → NFC + invisible chars removed + controls → space + collapsed whitespace + trim
@@ -1352,6 +1352,89 @@ function nickPlatformWord(name) {
   return false;
 }
 
+// ---- hand-over codes (Đợt 1, DOT1_SPEC §2 D1-1) ---------------------------------------------------------------------
+// Friend codes (8 Crockford base32 characters shown "XXXX-XXXX") and meet links ("#meet=…") must never be typed into a
+// chat channel or a nickname: a code that spreads is useless and a meet link must stay revocable. Reason 'code',
+// action 'block' (the server maps 'code' to CHAT_CODE.PERSONAL_INFO like phone/handle/url/address/school).
+//
+// Matching text: each code point goes through the module's fold() (NFKC + look-alike → Latin, lower case), then
+// diacritics are stripped, đ → d, and the result is upper-cased. A parallel array keeps the ORIGINAL class
+// (digit / letter / other) taken BEFORE the I/L→1, O→0 substitution used for the Crockford character class: a code
+// needs ≥ 2 real digits AND ≥ 2 real letters, otherwise a plain word ("HAIPHONG") would look like one after folding.
+const CROCK_CHAR = /[0-9A-HJKMNP-TV-Z]/;
+function handoverCodeHit(text) {
+  const chars = [];   // folded, diacritics-free, upper-case characters
+  const cls = [];     // 'L' | 'D' | 'X' — original class, before I/L→1 and O→0
+  for (const ch of String(text ?? '')) {
+    const f = fold(ch).s;
+    if (!f) continue;
+    const flat = f.replace(/đ/g, 'd').normalize('NFD').replace(/\p{M}/gu, '');
+    for (const c0 of flat) {
+      for (const c of c0.toUpperCase()) {
+        chars.push(c);
+        cls.push(c >= '0' && c <= '9' ? 'D' : LETTER.test(c) ? 'L' : 'X');
+      }
+    }
+  }
+  const n = chars.length;
+  if (n < 8) return false;
+  // Is chars[i] a Crockford character after I/L→1 and O→0? Out-of-range indices are never a match.
+  const crock = (i) => {
+    if (i < 0 || i >= n) return false;
+    const c = chars[i];
+    return CROCK_CHAR.test(c === 'I' || c === 'L' ? '1' : c === 'O' ? '0' : c);
+  };
+  const wordChar = (i) => i >= 0 && i < n && cls[i] !== 'X';
+  // (c) meet links. "#meet" or "meet=" is blocked; the static public-area form "#khu=" stays allowed.
+  for (let i = 0; i < n; i++) {
+    if (chars[i] === 'M' && chars[i + 1] === 'E' && chars[i + 2] === 'E' && chars[i + 3] === 'T') {
+      if (i > 0 && chars[i - 1] === '#') return true;
+      let j = i + 4;
+      while (j < n && chars[j] === ' ') j++;
+      if (chars[j] === '=') return true;
+    }
+  }
+  const counts = (from, len) => {
+    let d = 0, l = 0;
+    for (let k = from; k < from + len; k++) {
+      if (cls[k] === 'D') d++;
+      else if (cls[k] === 'L') l++;
+    }
+    return [d, l];
+  };
+  const allOf = (from, which) => {
+    for (let k = from; k < from + 4; k++) if (cls[k] !== which) return false;
+    return true;
+  };
+  // (a) 4 + 4 Crockford characters, separated by nothing, one "-", one space or one ".". Word boundaries on both
+  // ends keep the scan out of longer letter/digit runs.
+  for (let i = 0; i < n; i++) {
+    if (!crock(i) || wordChar(i - 1)) continue;
+    if (!crock(i + 1) || !crock(i + 2) || !crock(i + 3)) continue;
+    let j = i + 4;
+    if (j < n && (chars[j] === '-' || chars[j] === ' ' || chars[j] === '.')) j++;
+    if (!crock(j) || !crock(j + 1) || !crock(j + 2) || !crock(j + 3)) continue;
+    if (wordChar(j + 4)) continue;
+    const [d1, l1] = counts(i, 4);
+    const [d2, l2] = counts(j, 4);
+    if (d1 + d2 < 2 || l1 + l2 < 2) continue;
+    // Opus decision: a word next to a year / a number ("2026 khai", "Minh2005", "phong 1203") is not a hand-over
+    // code. The code generator (D1-9) refuses that shape, so no real code is missed.
+    if ((allOf(i, 'L') && allOf(j, 'D')) || (allOf(i, 'D') && allOf(j, 'L'))) continue;
+    return true;
+  }
+  // (b) 10 consecutive Crockford characters (no word-next-to-number exemption).
+  for (let i = 0; i < n; i++) {
+    if (!crock(i) || wordChar(i - 1)) continue;
+    let ok = true;
+    for (let k = 1; k < 10; k++) if (!crock(i + k)) { ok = false; break; }
+    if (!ok || wordChar(i + 10)) continue;
+    const [d, l] = counts(i, 10);
+    if (d >= 2 && l >= 2) return true;
+  }
+  return false;
+}
+
 // ---- main entry -----------------------------------------------------------------------------------------------------
 const SEV = { pass: 0, flag: 1, mask: 2, block: 3 };
 
@@ -1472,6 +1555,8 @@ export function analyzeChat(text, opts = {}) {
   // merged filter report). i = -1 is fine: the reducer guards evasive marking.
   if (addressHit(wds)) add('address', 'blockflag', 'address');
   if (schoolHit(wds)) add('school', 'blockflag', 'school');
+  // Đợt 1: a friend code / meet link typed into any channel is blocked (friend codes are handed over OUT of game only).
+  if (handoverCodeHit(display)) add('code', 'block', 'code');
   for (const h of findHits(toks, ctx)) add(h.p.reason, h.p.action, h.p.term, h.i, h.j);
   if (toks.split) for (const h of findHits(toks.split, ctx)) hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.split });
   if (toks.pairs) for (const h of findHits(toks.pairs, ctx)) hits.push({ reason: h.p.reason, action: h.p.action, term: h.p.term, i: h.i, j: h.j, toks: toks.pairs });
@@ -1588,12 +1673,21 @@ export function checkNickname(name) {
   // rules run without sentence context (F-E)
   const nw = nickWords(t);
   if (nickAddressHit(nw) || nickSchoolHit(nw) || schoolHit(nw)) return { ok: false, reason: 'personal' };
+  // Đợt 1: a hand-over code / meet link in a nickname is personal information. It is checked here (not before the
+  // reserved / brand / contact rules) so a disguised admin nickname such as "TheAdmin99" keeps its old reason.
+  // A nickname may use '_' as a separator, which the chat detector does not accept between the two halves (§2.1):
+  // check the nickname with underscores turned into spaces as well ("7K2M_9QXA" must not survive).
+  if (handoverCodeHit(t) || handoverCodeHit(t.replace(/_+/g, ' '))) return { ok: false, reason: 'personal' };
   if (f.action !== 'pass') return { ok: false, reason: 'profanity' };
   // words chosen on purpose: "Cac To", "L0n Me" (ambiguous bare words count) and the name glued ("ditmemay")
+  // A 'code' hit in these re-checks is not profanity: the ORIGINAL text was already checked for hand-over codes above
+  // (a real code returned 'personal'), while gluing an ordinary name together can look like one ("Lan Anh 99" →
+  // "LanAnh99"). Any other blocking reason still rejects the nickname.
+  const profane = (r) => r.action !== 'pass' && !(r.reasons.length === 1 && r.reasons[0] === 'code');
   const spaced = t.replace(/[_.\-]+/g, ' ');
-  if (analyzeChat(spaced, { maxChars: 64, deliberate: true }).action !== 'pass') return { ok: false, reason: 'profanity' };
+  if (profane(analyzeChat(spaced, { maxChars: 64, deliberate: true }))) return { ok: false, reason: 'profanity' };
   const joined = t.replace(/[ _.\-]+/g, '');
-  if (analyzeChat(joined, { maxChars: 64, deliberate: true }).action !== 'pass') return { ok: false, reason: 'profanity' };
+  if (profane(analyzeChat(joined, { maxChars: 64, deliberate: true }))) return { ok: false, reason: 'profanity' };
   return { ok: true, reason: null };
 }
 
