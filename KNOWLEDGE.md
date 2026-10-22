@@ -284,6 +284,17 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
   2 hướng ±z bằng three.js thuần — soi mặt tiền/texture trong ~5 giây.
 - Tọa độ nào là "tường nhìn thấy": tra tam giác theo VỊ TRÍ 3D rồi xem UV của chúng — đừng đoán
   từ ảnh atlas (nhà hát có ≥2 bản sao mặt tiền trong atlas, chỉ 1 bản được camera nhìn thấy).
+- **Chữ vỡ trên GLB (băng rôn/biển) → PHỦ LƯỚI, không dập texture** (22/10/2026, `js/opera_banners.js`): Meshy nướng chữ thành
+  nét vỡ ("NHIET LIET CHAO MONO"); dập lại texture không cứu được hình học gợn. Cách làm: `tools/opera_banners/run.sh` giải nén
+  GLB (meshopt, node thuần) → ảnh chiếu TRỰC GIAO mặt tiền (z-buffer + tam giác, `ortho.py`, `ZMAX` để nhìn sau cột) cho CẢ bản
+  full lẫn lite → mặt nạ màu băng (đỏ/hồng/xanh/vàng, opencv) → lưới nx×ny bám mặt vải: đỉnh z = max mặt trong ô + 2,1 cm, mép
+  ngoài kẹp theo mép tường gợn sóng, cột/đầu cột đứng TRƯỚC băng loại khỏi mặt vải theo dải x của cột (ngưỡng z thuần sẽ cắt luôn
+  nếp vải cuộn ra sát cột) → `js/opera_banners_data.js` (SINH TỰ ĐỘNG; `z` = max full/lite cho bản gốc + twin LOD xa, `zl` = chỉ
+  lite cho TIER ≤ 1 vì lưới theo nếp bản full thành "vây" lơ lửng trên bản lite). Kiểm: raster lưới lên cùng ảnh chiếu, đo
+  (phủ − mặt) theo cm; trung vị 2,4–4 cm, chỉ âm ở điểm ảnh của cột/phào (vật thật đứng trước). Hệ toạ độ = ROOT GLB (đã nhân
+  transform node Mesh_0), mesh đặt ANH EM với root cùng position/quaternion/scale (không làm con: twin lite LOD thay root ⇒ băng
+  vẫn hiện), `matrixAutoUpdate = false` + `matrixWorld.copy(matrix)` (sau freezeStatic không ai tính lại ma trận vật tĩnh —
+  quên dòng này băng nằm ở gốc toạ độ).
 
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
@@ -1215,6 +1226,28 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (Nhà hát lớn — băng rôn + biển attic CHỮ CHUẨN thay chữ Meshy vỡ, nhánh `w22-banners`; chủ dự án "sửa chuẩn"):**
+  `js/opera_banners.js` phủ 4 tấm lưới lên nhahat.glb (cách làm: §5.6 mục "Chữ vỡ trên GLB"): băng ngang 13,3 × 1,7 m "NHIỆT LIỆT
+  CHÀO MỪNG" / "KỶ NIỆM NGÀY GIẢI PHÓNG HẢI PHÒNG 13/5/1955"; 2 băng dọc 3,4/3,7 × 6 m, sao vàng 5 cánh trên nền đỏ thay logo tròn
+  xanh, "ĐẢNG / CỘNG SẢN / VIỆT NAM / QUANG VINH / MUÔN NĂM" và "NƯỚC / CỘNG HÒA / XÃ HỘI / CHỦ NGHĨA / VIỆT NAM / MUÔN NĂM"; biển
+  attic 4,3 × 0,8 m "NHÀ HÁT THÀNH PHỐ" (chính bản GLB và pano_250 h045 cho thấy biển nền sáng chữ tối; ảnh pano quá nhỏ để đọc
+  từng chữ ⇒ giữ đúng nội dung mà Meshy đã chép từ ảnh gốc: chữ tối "NHÀ HÁT THÀNH PHỐ") — chữ đồng sẫm có chân trên nền đá sáng.
+  CHÂN DUNG Bác KHÔNG phủ/không đụng (lưới chỉ ở 4 vùng băng/biển). Vải: nền đỏ + nếp gấp mềm (dọc ở băng dọc, chéo ở băng ngang) +
+  gấu tối + thớ dệt; chữ vàng in hoa Be Vietnam Pro 700 (font của game, OFL, assets/fonts) — đo actualBoundingBox từng dòng (dấu
+  chồng Ệ/Ộ/Ủ/Ỷ đủ), co ngang ≤ 0,8 khi dòng dài; vẽ lại 1 lần khi `document.fonts.load` xong (bộ vietnamese nạp theo unicode-range).
+  Vùng chữ băng dọc chừa cột: cột nhô 0,84 m trước vải ⇒ nhìn từ trục quảng trường che thêm ~0,4 m (bản đầu "QUANG VINH" bị cột
+  cắt). 1 canvas atlas 2048×1024 (TIER ≤ 1: 1024×512) + 1 MeshStandardMaterial (roughness 0,92, envMap 0,5 như GLB qua
+  applyGlbEnv, nhận bóng, không đổ bóng, polygonOffset −1/−4) ⇒ **+1 draw call, +2.776 tam giác, 0 JS mỗi khung**. A/B `?operabanner=off`
+  (y hệt trước). world.js chỉ thêm 1 import + 1 cờ + khối 8 dòng trong place() của nhahat. **Đo CÙNG PHIÊN** (shoot.mjs --perf,
+  off/on/off/on, 10 góc: chính diện 12/18/45/70 m, 2 xiên 3/4, 2 xiên sát 70°, đêm 21:36, 310 m): RTX 4060 tier 3 call +1 mọi góc
+  (+0,29 %), tam giác +0,10 %; 890M tier 1 +1 call (+0,24 %), tam giác +0,18 %; fps 60 (dao động như off). Twin lite LOD ở 300 m:
+  băng vẫn hiện (anh em root). Đêm: băng sáng theo đèn như mặt tiền, không tự sáng. **Kiểm**: diag FULL RTX 4060 + LITE 890M "TẤT CẢ
+  THỰC THỂ OK — 0 lỗi JS"; waterbfs tới được hết; check_assets ĐỦ (không đổi asset); tests/pages 23/24 + build_pages: lỗi DUY NHẤT là
+  lechan.glb 29,5 MiB > 25 MiB (có sẵn ở dot3 1a07e4a, việc của gói A) — kiểm bằng commit tạm thêm lechan vào IP_REMOVED: build sạch,
+  5 chuỗi mới đã vào `signTextAllowed` (khẩu hiệu công cộng phi thời hạn + biển chính thức). Ảnh: `C:/Users/Admin/hp-world-work/w22/
+  B_work/shots/` (ab_d_*/ab_i_* A/B, ref_sheet.jpg ảnh thật | trước | sau). Còn lại (không sửa, ngoài phạm vi): ở TIER 1 nhìn xiên
+  sát cột trái thấy nếp vải gốc cuộn ra cột (đỏ trơn, không chữ) như 1 vạt sẫm; bản lite có chân dung mờ 1024² (có sẵn).
 
 - **2026-10-22 (phát hành LMPROC đợt 1 + tượng Lê Chân GLB trên bệ tự dựng):** dot3 4f69644 lên workers.dev (8 địa danh tự dựng).
   Chủ dự án xem ảnh "khá ổn", nhưng tượng Lê Chân muốn bản Meshy → bỏ `lechan` khỏi IP_REMOVED (chấp nhận rủi ro, xem §1);

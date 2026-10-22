@@ -15,6 +15,7 @@ import {
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
+import { buildOperaBanners } from './opera_banners.js';   // 22/10/2026: băng rôn/biển chữ chuẩn phủ chữ vỡ trên nhahat.glb
 import { snapBankGrid, buildRiverbanks } from './riverbank.js';   // Đợt 3 W3-F: bờ kè sông (tường kè, dải dạo, lan can, đèn)
 import { trimRoadEnds, deckRoads } from './roadgraph.js';            // W3-F r4: phố cụt sát đầu cầu nâng + way cầu cho giao thông
 import { LM_SIZE, FACADE_SHORT_SIDE } from './mapdata.js';
@@ -19860,6 +19861,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
   // ---------- NHÀ HÁT LỚN: GLB chất lượng gốc, đặt & xoay đúng footprint OSM ----------
   const thOpera = LM_FIT.opera.th;
+  const OPERA_BANNERS = (() => { try { return new URLSearchParams(location.search).get('operabanner') !== 'off'; } catch (e) { return true; } })();
   const OPERA_PLINTH_H = 1.35;  // bệ cao (từ LAND_H − 0,3): mặt bệ LAND_H + 1,05 > đỉnh tấm đế + bậc Meshy trước mặt tiền (đo: LAND_H + 0,89)
   {
     // W2-E (sau phản biện): GLB scale ĐỀU s = 21 (LM_FIT.opera) — chân dung Bác trên mặt tiền TUYỆT ĐỐI không méo (KNOWLEDGE §5.6;
@@ -19895,6 +19897,15 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
           }
         });
         scene.add(m);
+        // Băng rôn + biển attic CHỮ CHUẨN (js/opera_banners.js) phủ chữ Meshy vỡ — chủ dự án 22/10/2026 "sửa chuẩn"; chân dung
+        // KHÔNG phủ. Anh em cùng transform với root (không làm con: twin lite LOD xa thay root ⇒ băng vẫn hiện); ?operabanner=off.
+        if (OPERA_BANNERS) {
+          let nv = 0; m.traverse((o) => { if (o.isMesh) nv += o.geometry.attributes.position.count; });
+          const ob = buildOperaBanners(nv < 100000);   // file lite (39 k đỉnh) hay gốc (203 k)
+          ob.position.copy(m.position); ob.quaternion.copy(m.quaternion); ob.scale.copy(m.scale);
+          ob.matrixAutoUpdate = false; ob.updateMatrix(); ob.matrixWorld.copy(ob.matrix);   // tĩnh: sau freezeStatic không ai tính lại
+          scene.add(ob);
+        }
         // Chân dung Chủ tịch Hồ Chí Minh: ẢNH CHUẨN đã được dập thẳng vào texture
         // của nhahat.glb (tools: xem KNOWLEDGE.md §5.6 — fit affine UV↔3D rồi composite).
         // TUYỆT ĐỐI không dùng hình AI cho chân dung; muốn đổi ảnh → dập lại texture.
