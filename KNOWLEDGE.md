@@ -593,6 +593,21 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 - **GIÀNH KHOÁ GPU:** gpulock là thăm dò ngẫu nhiên 3–5 s, không hàng đợi — nhiều lệnh `shoot` nhỏ liên tiếp thì mỗi lần xin lại khoá
   đều thua tác tử khác. Gói cả lô vào `node tools/qa/gpulock.mjs run --gpu <g> -- "C:/Program Files/Git/bin/bash.exe" lo.sh` (con tái
   nhập khoá); `bash` trần trong cmd có thể là WSL.
+### Atlas mặt tiền đợt 7 — WP7-C (22/10/2026 — `docs/wave7/WP7-C.md`)
+- **Trệt "khoang tối sâu" vẽ trong ATLAS bị giám khảo cặp bác 2 lần** (facades 44:66 rồi 34:76 trên ~440 view): ở cỡ khung pano
+  giám khảo thưởng HÀNG HOÁ MÀU nhìn thấy được, coi nội thất tối/đơn sắc là "blank dark wall"/"pixel patchwork"; texture nội thất
+  bị chiếu sáng như mặt phẳng nên không đọc ra chiều sâu. Nội thất cửa hàng GIỮ bản dot3; chiều sâu thật = B7 (hộp tia trong
+  shader). Hợp đồng B7: `OPEN_BOX`/`OPEN_GROUND` export từ `js/facade_atlas.js`.
+- BẪY: chú thích `// …` NỐI vào cuối dòng lệnh nuốt các lệnh phía sau trên cùng dòng (G_SHUT1 mất `signBand()` → mất biển ở mọi
+  bay G_SHUT1). `tests/wave7_atlas.test.mjs` kiểm mọi mô-đun SIGN_EXT có dải M_SIGN, OPEN_BOX, bí danh, độ chói tường ≥ 0,85.
+- Khử lốm đốm: mẫu lặp chu kỳ < ~8 px (song 0,13 m, lưới B40 0,09 m, nan chớp 0,07 m, vạch cửa cuốn 7,5 cm) → chu kỳ ≥ 0,14–0,28 m,
+  nét ≥ 0,025 m, bóng nan 0,8 thay 0,66; cửa cuốn = `ribShutter` gân ±10 %. Chữ biển vẽ 2× + strokeText, lấy mẫu HỘP qua bảng tổng
+  tích luỹ (không còn điểm gần nhất).
+- Nâng nền tường atlas 226 → 232 làm fb_probe S lệch xa thật (−0,0008, z −3,3: ACES khử bão hoà vùng sáng) dù V gần thật hơn ⇒
+  nền giữ 226, chỉ sửa ô dưới 0,85 (U_SHED, U_HOTEL, S_EXP0, P_*). Ô mới C3 (U_ARCH_LOUV, U_FRENCH, U_LOUV_TUBE, U_LOUV_RAIL) thay
+  3 ô ít dùng nhất (U_KTT1/U_CURT0/U_CURT1 — histogram dùng đo trong game với `?fabfree=0`); tên cũ là BÍ DANH (→ U_KTT0/CURT2/CURT3);
+  chưa bộ SETS nào chọn ô mới — WP7-B B4/B6 thêm.
+
 ### Đọc ảnh thật → dữ liệu (Đợt 6, 21/10/2026; `tools/ai/ds_pano_read.mjs` + `tools/ai/pano_read_prompt.md` đề r3)
 - DeepSeek-V4.1-Flash vision đọc MỘT ảnh/view: vùng giữa ảnh Street View cắt đúng FOV/tâm camera game (hộp cắt + che xám của
   `pano_pair.py`, cắt từ gốc 1114×552 rồi phóng 1680×833) ⇒ x0..x1 khớp khung ảnh game (nửa FOV ngang 49,4°). Ra
@@ -1255,6 +1270,18 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   (4) B4 (mô-đun chính mọi tầng) 2 bản đều bị chê nhẹ ⇒ tắt mặc định. Perf cùng phiên: call −0,2…−0,7 %, tam giác ±0, hpReady không
   tăng (890M trung vị 9,69 → 9,06 s, nhiễu ~1,4 s). Cổng xanh (diag full+lite, mobile, tour 27, GL1, waterbfs, check_assets/herokit,
   tests 15/15 + build_pages 24/24). DeepSeek $3,63 (thấp điểm). Bẫy mới: giành khoá GPU (gói lô dưới `gpulock run`), §8b "Lốm đốm mặt tiền".
+- **2026-10-22 (WP7-C — atlas mặt tiền đợt 7, phần còn lại; Opus + F1 DeepSeek; nhánh `w7rc` từ dot3 848061d):** chỉ
+  `js/facade_atlas.js` (+ test `tests/wave7_atlas.test.mjs`, `docs/wave7/WP7-C.md`). **C1 trệt mở có chiều sâu: thử 3 bản, giám
+  khảo cặp BÁC** (facades 44:66 rồi 34:76 trên ~440 view — "pixel patchwork"/"blank dark wall"; một phần do lỗi chú thích nuốt
+  `signBand()` của G_SHUT1) → nội thất cửa hàng giữ dot3, chiều sâu để B7; hợp đồng `OPEN_BOX`/`OPEN_GROUND` export. **C2** khử
+  lốm đốm (song/lưới/nan/chuồng cọp chu kỳ ≥ 0,14–0,28 m, cửa cuốn gân ±10 % `ribShutter`, chữ biển 2× + lấy mẫu hộp SAT).
+  **C3** 4 ô phố cũ/thuộc địa (U_ARCH_LOUV ô trống; U_FRENCH/U_LOUV_TUBE/U_LOUV_RAIL thay U_CURT0/U_CURT1/U_KTT1 ít dùng nhất —
+  histogram dùng đo trong game; tên cũ là bí danh) — chưa SETS nào chọn (WP7-B). **C4** mọi ô U_/S_/P_ độ chói tường ≥ 0,855
+  (U_SHED 0,805, P_BALU 0,779, P_COL 0,816, S_EXP0 0,827, U_HOTEL 0,828 → ≥ 0,855); nền 232 bị bỏ vì fb_probe S lệch xa thật.
+  Bản giao: giám khảo (v4) facades 2:3:344 hoà, fb_probe 640 view V +0,0014 (z +5,6) và speckle về phía thật, không chỉ số nào lệch
+  xa > 2 SE. Perf cùng phiên: RTX 4060 tier 3 calls −1,1 %/tris −1,7 % (nhiễu góc), hpReady +0,12 s (trung vị +0,01); 890M tier 1
+  calls −0,03 %, tris +0,02 %, hpReady −0,24 s; VRAM không đổi. Cổng: diag full + lite, tour 27, mobile — 0 lỗi JS; waterbfs,
+  check_assets, check_herokit 708/708, tests/pages 24/24. DeepSeek $2,37. Chi tiết + bẫy: §8b "Atlas mặt tiền đợt 7".
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào
