@@ -15,7 +15,7 @@
 // Định dạng (số nguyên, phẳng):
 //   VIEW_EV (VIEW_EV_STRIDE = 18 số/view): X·10, Z·10, H, scene, ρtL, ρtR, ρbL, ρbR, ρcL, ρcR (×1000, −1 = không dùng),
 //     stalls, umbrellas, stools (0/1), people, wires (0 none … 3 dense_tangle), poles, crowdBits (bit1 sidewalkL occupied,
-//     bit2 sidewalkR occupied, bit4 = ĐÃ ĐỌC nhóm cây — chưa đọc thì ρtL/ρtR = −1), conf (×100)
+//     bit2 sidewalkR occupied, bit4 = ĐÃ ĐỌC nhóm cây — chưa đọc thì ρtL/ρtR = −1, bit8 = ghi chú nhắc hàng rào cây 'hedge'), conf (×100)
 //   VIEW_TREES (VIEW_TREES_STRIDE = 8 số/nhóm): viewIdx, θ0·10, θ1·10 (độ, trái âm), half (0 trái / 1 phải / 2 ahead),
 //     depth (0 near / 1 mid / 2 far), count, species (TREE_SP), canopy (0 small / 1 medium / 2 large)
 // View ảnh hỏng (usable false) bỏ qua. View có "usable" nhưng không đọc được đường (scene không phải phố) vẫn giữ: số 0 cũng là
@@ -131,16 +131,21 @@ views.forEach((v, vi) => {
   // ĐÃ ĐỌC nhóm cây? (phản biện Đợt 6 W6D-TREE: chỉ view đọc được nhóm cây mới được bỏ phiếu "không cây") — có mảng groups và
   // (có nhóm, hoặc total = 0 ghi rõ). Chưa đọc ⇒ ρ cây −1 cả 2 nửa + không bật cờ 4.
   const tg = j.trees && j.trees.groups, treesRead = Array.isArray(tg) && (tg.length > 0 || j.trees.total === 0);
+  // Đợt 7 phần còn lại (22/10/2026): ảnh có HÀNG RÀO CÂY / bụi cắt tỉa (ghi chú đất trống, nhà, đời sống phố nhắc 'hedge') → cờ 8:
+  // nhóm 'shrub_potted' của view đó dựng thành HÀNG bụi liền (js/streetlife.js) thay cho chậu/bụi lẻ.
+  const noteTxt = JSON.stringify([(j.openGround || []).map((g) => g && g.notes), (j.buildings || []).map((b) => b && b.notes), sl.notes || '']).toLowerCase();
+  const hedge = /hedge/.test(noteTxt);
+  if (hedge) st.hedgeViews = (st.hedgeViews || 0) + 1;
   if (!treesRead) st.treesUnread = (st.treesUnread || 0) + 1;
   EV.push(Math.round(v.X * 10), Math.round(v.Z * 10), v.H, Math.max(0, SCENE.indexOf(sc.type)),
     treesRead ? dens(tL, v.Lt[0], FLOOR_T) : -1, treesRead ? dens(tR, v.Lt[1], FLOOR_T) : -1, dens(bL, v.Lb[0], FLOOR_B), dens(bR, v.Lb[1], FLOOR_B), dens(cL, v.Lc[0], FLOOR_C), dens(cR, v.Lc[1], FLOOR_C),
     Math.min(99, sl.stalls | 0), Math.min(99, sl.umbrellas | 0), sl.plasticStools ? 1 : 0, Math.min(99, sl.people | 0),
-    Math.max(0, WIRES.indexOf(sl.wires)), Math.min(99, sl.utilityPoles | 0), occ(sc.sidewalkLeft) | (occ(sc.sidewalkRight) << 1) | (treesRead ? 4 : 0),
+    Math.max(0, WIRES.indexOf(sl.wires)), Math.min(99, sl.utilityPoles | 0), occ(sc.sidewalkLeft) | (occ(sc.sidewalkRight) << 1) | (treesRead ? 4 : 0) | (hedge ? 8 : 0),
     Math.round(100 * (+j.confidence || 0)));
 });
 const txt = '// SINH TỰ ĐỘNG bởi tools/gen_view_evidence.mjs từ ' + READ + ' (đọc ảnh Street View thật theo từng view) — ĐỪNG SỬA TAY.\n'
   + '// VIEW_EV 18 số/view: X·10, Z·10, H, scene, ρtL, ρtR, ρbL, ρbR, ρcL, ρcR (cây/xe máy/ô tô trên 1 m dải nhìn thấy ×1000, −1 = không\n'
-  + '// dùng), stalls, umbrellas, stools, people, wires(0..3), poles, occupied(bit1 trái, bit2 phải) | 4 đã đọc nhóm cây, conf·100 — xem đầu tools/gen_view_evidence.mjs.\n'
+  + '// dùng), stalls, umbrellas, stools, people, wires(0..3), poles, occupied(bit1 trái, bit2 phải) | 4 đã đọc nhóm cây | 8 hàng rào cây, conf·100 — xem đầu tools/gen_view_evidence.mjs.\n'
   + '// VIEW_TREES 8 số/nhóm: view, θ0·10, θ1·10, half(0 trái/1 phải/2 ahead), depth(0 near/1 mid/2 far), count, species, canopy(0..2).\n'
   + 'export const VIEW_EV_STRIDE = 18;\nexport const VIEW_TREES_STRIDE = 8;\n'
   + 'export const TREE_SP = ' + JSON.stringify(TREE_SP) + ';\n'

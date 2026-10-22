@@ -144,3 +144,149 @@ export function evHasSpecies(x, z, sp) {
   });
   return { views, hit };
 }
+
+// =====================================================================================================================
+// ĐỢT 7 phần còn lại (22/10/2026) — CÂY SÁT CAMERA + BỤI/CHẬU THEO ẢNH (trees.js plantStreetTrees, streetlife.js bụi/chậu)
+// =====================================================================================================================
+// Camera pano ĐÃ ĐỌC ẢNH (gộp 2 pano trùng toạ độ): {x, z, vs: [view…]} + lưới 16 m.
+const CAMS = [], CAMG = new Map(), CAMC = 16;
+{
+  const byK = new Map();
+  for (let o = 0, v = 0; o < VIEW_EV.length; o += VS, v++) {
+    const k = VIEW_EV[o] * 100003 + VIEW_EV[o + 1];
+    let c = byK.get(k);
+    if (!c) {
+      c = { x: VIEW_EV[o] / 10, z: VIEW_EV[o + 1] / 10, vs: [] }; byK.set(k, c); CAMS.push(c);
+      const g = gk(Math.floor(c.x / CAMC), Math.floor(c.z / CAMC)); let a = CAMG.get(g); if (!a) CAMG.set(g, (a = [])); a.push(c);
+    }
+    c.vs.push(v);
+  }
+}
+function camsNear(x, z, r) {
+  const out = [], ci = Math.floor(x / CAMC), cj = Math.floor(z / CAMC), rr = Math.ceil(r / CAMC);
+  for (let i = ci - rr; i <= ci + rr; i++) for (let j = cj - rr; j <= cj + rr; j++) {
+    const a = CAMG.get(gk(i, j)); if (!a) continue;
+    for (const c of a) { const d = Math.hypot(x - c.x, z - c.z); if (d <= r) out.push({ c, d }); }
+  }
+  return out;
+}
+// có camera ĐÃ ĐỌC ẢNH trong tol m của (x,z)? (PANO_CAM của panoclear.js ↔ audit_enriched: cùng toạ độ, làm tròn 0,1 m)
+export function evCamAt(x, z, tol = 0.6) { return camsNear(x, z, tol).length > 0; }
+const isRead = (v) => (VIEW_EV[v * VS + 16] & 4) !== 0;
+// θ (độ, dương = phải) của điểm trong view v; null nếu sau lưng
+const thView = (v, x, z) => {
+  const o = v * VS, dx = x - VIEW_EV[o] / 10, dz = z - VIEW_EV[o + 1] / 10, D = DIR[v], fa = dx * D[0] + dz * D[1];
+  return fa <= 1e-6 ? null : Math.atan2(dx * D[2] + dz * D[3], fa) * R2D;
+};
+// view v có NHÓM CÂY (không bụi/chậu) tầm GẦN phủ góc θ ± m độ? (không xét nhãn nửa khung: góc ảnh chính xác hơn nhãn bên)
+// d (m, tuỳ chọn) = khoảng cách gốc → camera: nhóm phải đủ RỘNG GÓC cho cây ở d (xem evNearTreeSeeds) hoặc chạm mép khung.
+function nearTreeCovers(v, th, m, d = 0) {
+  for (const o of GROUPS.get(v) || []) {
+    if (VIEW_TREES[o + 6] === 8 || VIEW_TREES[o + 4] !== 0) continue;
+    const t0 = VIEW_TREES[o + 1] / 10, t1 = VIEW_TREES[o + 2] / 10;
+    if (th < t0 - m || th > t1 + m) continue;
+    if (d > 0 && !(VIEW_TREES[o + 5] <= 1 && (t0 <= -46 || t1 >= 46)) && (t1 - t0) / Math.max(1, VIEW_TREES[o + 5]) < NEAR_CAM.WIDTH * 2 * Math.atan(2.5 / d) * R2D) continue;
+    return true;
+  }
+  return false;
+}
+// CÂY SÁT CAMERA: MIN = gốc cách camera tối thiểu (camera + thân người trống); CENTRE = gốc không nằm trong ±CENTRE° quanh TIA GIỮA
+// của bất kỳ hướng chụp nào (8 hướng la bàn 0..315) — trừ khi ảnh hướng đó có cây gần phủ đúng giữa; MARGIN = lề góc khi đối chiếu
+// gốc với khoảng x0..x1 của nhóm cây gần (tán cây 2–6 m chiếm 40–80° khung, gốc có thể ở bất kỳ đâu dưới tán); VIEW_IN = chỉ view
+// thấy gốc trong ±VIEW_IN° mới bỏ phiếu (mép khung ảnh méo/cắt).
+export const NEAR_CAM = { MIN: 2.5, CENTRE: 9, MARGIN: 8, VIEW_IN: 42, WIDTH: 0.5 };
+// Cây đứng ở (x,z) trong r m quanh camera pano có được ẢNH THẬT ủng hộ không? MỌI camera đã đọc ảnh trong r phải: (a) cách ≥ MIN;
+// (b) không chắn tia giữa (luật CENTRE); (c) có ít nhất một view (đã đọc nhóm cây) thấy gốc trong ±VIEW_IN° và có nhóm cây gần phủ
+// góc đó ±MARGIN. Không camera đọc ảnh nào trong r → {ok:false, why:'nocam'} (người gọi tự quyết: camera chưa đọc ảnh = cấm).
+export function evNearTreeOk(x, z, r) {
+  const cams = camsNear(x, z, r);
+  if (!cams.length) return { ok: false, why: 'nocam' };
+  for (const { c, d } of cams) {
+    if (d < NEAR_CAM.MIN) return { ok: false, why: 'min' };
+    const bearing = Math.atan2(x - c.x, -(z - c.z)) * R2D;   // la bàn 0 = Bắc (−z), 90 = Đông (+x)
+    for (let h = 0; h < 360; h += 45) {
+      let th = bearing - h; th = ((th + 540) % 360) - 180;
+      if (Math.abs(th) >= NEAR_CAM.CENTRE) continue;
+      const v = c.vs.find((q) => VIEW_EV[q * VS + 2] === h);
+      if (v === undefined || !isRead(v) || !nearTreeCovers(v, th, 2, d)) return { ok: false, why: 'centre' };
+    }
+    let sup = false, read = false;
+    for (const v of c.vs) {
+      const th = thView(v, x, z); if (th === null || Math.abs(th) > NEAR_CAM.VIEW_IN || !isRead(v)) continue;
+      read = true; if (nearTreeCovers(v, th, NEAR_CAM.MARGIN, d)) { sup = true; break; }
+    }
+    if (!sup) return { ok: false, why: read ? 'photo-none' : 'unread' };
+  }
+  return { ok: true, why: 'photo', n: cams.length };
+}
+// HẠT CÂY SÁT CAMERA: mỗi camera đã đọc ảnh, mỗi view đã đọc nhóm cây, mỗi NHÓM CÂY tầm gần (không bụi) → tia la bàn H + θ (θ giữa
+// nhóm; nhóm ≥ 2 cây thêm ¼ và ¾ khoảng) → hit(cx, cz, dx, dz, tMax) = khoảng cách tới DẢI HỐ CÂY gần nhất trên tia (null nếu không)
+// → giữ điểm MIN..rMax. Trả [{x, z, cx, cz, sp (TREE_SP), cs (0..2)}] — người gọi kiểm lại bằng evNearTreeOk + luật chỗ trồng.
+export function evNearTreeSeeds(rMax, hit) {
+  const out = [];
+  for (const c of CAMS) for (const v of c.vs) {
+    if (!isRead(v)) continue;
+    const H = VIEW_EV[v * VS + 2];
+    for (const o of GROUPS.get(v) || []) {
+      // bụi/chậu không phải cây; CAU/CỌ (4) không gieo sát camera: hàng cau ảnh thật đa số đứng trong SÂN/khuôn viên sau rào (230_h135,
+      // 537_h045 — tia chạm dải hố cây 3 m trong khi cau thật cách 7–10 m), cây cau ngay mép đường ít gặp
+      if (VIEW_TREES[o + 6] === 8 || VIEW_TREES[o + 6] === 4 || VIEW_TREES[o + 4] !== 0) continue;
+      const t0 = VIEW_TREES[o + 1] / 10, t1 = VIEW_TREES[o + 2] / 10, n = VIEW_TREES[o + 5];
+      const ths = n >= 2 ? [t0 + (t1 - t0) * 0.25, (t0 + t1) / 2, t0 + (t1 - t0) * 0.75] : [(t0 + t1) / 2];
+      // BỀ RỘNG GÓC phải hợp với cây ở gần: cây cách t m (tán bán kính ≥ ~2,5 m) chiếm ≥ 2·atan(2,5/t) khung — nhóm hẹp (trung vị
+      // nhóm "near" 1 cây chỉ 12°) là cây 10–25 m cùng phương, KHÔNG phải cây sát camera. Nhóm chạm mép khung (bị cắt) miễn.
+      const per = (t1 - t0) / Math.max(1, n), edge = n <= 1 && (t0 <= -46 || t1 >= 46);   // miễn mép khung CHỈ nhóm 1 cây
+      for (const th of ths) {
+        const b = (H + th) / R2D, dx = Math.sin(b), dz = -Math.cos(b);
+        const t = hit(c.x, c.z, dx, dz, rMax);
+        if (t === null || t < NEAR_CAM.MIN || t > rMax) continue;
+        if (!edge && per < NEAR_CAM.WIDTH * 2 * Math.atan(2.5 / t) * R2D) continue;
+        out.push({ x: c.x + dx * t, z: c.z + dz * t, cx: c.x, cz: c.z, sp: VIEW_TREES[o + 6], cs: VIEW_TREES[o + 7] });
+      }
+    }
+  }
+  return out;
+}
+// BỤI / CHẬU CÂY (TREE_SP 8 'shrub_potted') — tầm theo nhãn độ sâu nhóm (đề r3: near ≈ vài m tới ~15 m, mid ~10–40 m)
+const SH_DEPTH = [[2.5, 18], [9, 40], [28, 70]];
+export const EV_SHRUB_NEAR = 15, EV_SHRUB_BAND = 15;
+// Mật độ bụi/chậu (bụi trên 1 m bề ngang khung) quanh điểm mặt đất (x,z): MỖI CAMERA MỘT PHIẾU (view đã đọc có |θ| nhỏ nhất thấy
+// điểm ở d0..d1): nhóm bụi phủ góc (±m°) + đúng tầm → số bụi ÷ bề ngang nhóm tại d. Luật gộp như evLife (bài học W6-D: trung bình
+// PHA LOÃNG chỗ ảnh đông): camera GẦN NHẤT < EV_SHRUB_NEAR báo 0 ⇒ 0; còn lại LỚN NHẤT các camera d ≤ gần nhất + EV_SHRUB_BAND.
+// Trả {cams, dens, dNear} hoặc null (không camera đọc ảnh nào thấy điểm).
+export function evShrub(x, z, d0 = 2.5, d1 = 40, m = 3) {
+  const cams = camVotes(x, z, d0, d1, (v) => isRead(v));
+  if (!cams.length) return null;
+  const val = (c) => {
+    let best = 0;
+    for (const v of c.vs) for (const o of GROUPS.get(v) || []) {
+      if (VIEW_TREES[o + 6] !== 8) continue;
+      const t0 = VIEW_TREES[o + 1] / 10, t1 = VIEW_TREES[o + 2] / 10, [a, b] = SH_DEPTH[VIEW_TREES[o + 4]];
+      if (c.th < t0 - m || c.th > t1 + m || c.d < a || c.d > b) continue;
+      best = Math.max(best, VIEW_TREES[o + 5] / Math.max(1.5, c.d * (t1 - t0 + 2 * m) / R2D));
+    }
+    return best;
+  };
+  const c0 = cams[0], a0 = val(c0);
+  if (c0.d < EV_SHRUB_NEAR && a0 === 0) return { cams: cams.length, dens: 0, dNear: c0.d };
+  let dens = a0;
+  for (const c of cams) if (c !== c0 && c.d <= c0.d + EV_SHRUB_BAND) dens = Math.max(dens, val(c));
+  return { cams: cams.length, dens, dNear: c0.d };
+}
+// NHÓM BỤI/CHẬU: mỗi view đã đọc, mỗi nhóm bụi/chậu tầm near/mid → cb(g), g = {cx, cz, H, t0, t1 (độ), count, depth (0/1), d0, d1
+// (tầm m), cs, hedge (ảnh view ghi hàng rào cây/bụi cắt tỉa — cờ 8 trường 16 của gen_view_evidence), v}; người gọi rải tia trong t0..t1
+// và dò chỗ đặt.
+export function evShrubGroups(cb) {
+  let n = 0;
+  for (const c of CAMS) for (const v of c.vs) {
+    if (!isRead(v)) continue;
+    const H = VIEW_EV[v * VS + 2], hedge = (VIEW_EV[v * VS + 16] & 8) !== 0;
+    for (const o of GROUPS.get(v) || []) {
+      if (VIEW_TREES[o + 6] !== 8 || VIEW_TREES[o + 4] > 1) continue;
+      const [d0, d1] = SH_DEPTH[VIEW_TREES[o + 4]];
+      cb({ cx: c.x, cz: c.z, H, t0: VIEW_TREES[o + 1] / 10, t1: VIEW_TREES[o + 2] / 10, count: VIEW_TREES[o + 5], depth: VIEW_TREES[o + 4], d0, d1, cs: VIEW_TREES[o + 7], hedge, v });
+      n++;
+    }
+  }
+  return n;
+}

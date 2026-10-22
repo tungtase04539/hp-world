@@ -18,6 +18,7 @@
 // thông (traffic.js) lách như xe đỗ.
 import * as THREE from 'three';
 import { CLEAR, panosNear } from './clearance.js';
+import { evShrub, evShrubGroups } from './viewev.js';   // Đợt 7 phần còn lại: bụi/chậu cây theo ảnh đọc từng view
 
 // ---------------------------------------------------------------------------------------------------------------------
 // MÔ HÌNH (local: +Z = hướng ra LÒNG ĐƯỜNG, X = dọc phố, y = 0 mặt vỉa). G = bộ dựng hình của props.js.
@@ -201,18 +202,156 @@ function modelFlowers(G) {
   }
   return G.mergeParts(P);
 }
-// CHẬU CÂY CẢNH (chậu đất nung/sứ + bụi) — Đ3-W4-B: chậu TRÒN có vành + bụi lá nhiều cụm lệch (7 cụm icosa, 4 sắc lá) +
-// vài lá dựng — bản cũ (1 khối icosa thô trên hộp) đọc thành "nón xanh nhựa" (AUDIT4 R6 pano_134) — ~270 tam giác (nhóm
-// biến thể props_spill: MỌI instance gánh đỉnh của mọi biến thể → giữ icosa thô, nhiều cụm nhỏ)
-function modelPot(G) {
-  const P = [];
-  P.push(G.finish(G.cyl(0.25, 0.19, 0.42, 10, 0, 0.21, 0), 0xffffff, 1));    // chậu: màu instance (đất nung/sứ/xám)
-  P.push(G.finish(G.cyl(0.275, 0.275, 0.06, 10, 0, 0.42, 0), 0xffffff, 0.85)); // vành chậu
-  const B = [[0.02, 0.78, 0.03, 0.17, 0x41782f], [0, 0.72, 0, 0.3, 0x3a6e2e], [0.17, 0.62, 0.1, 0.22, 0x4a7f36], [-0.16, 0.66, -0.06, 0.23, 0x35632a], [0.05, 0.95, -0.12, 0.2, 0x4f8a3c], [-0.08, 0.9, 0.14, 0.19, 0x3f7432], [0.2, 0.86, -0.16, 0.15, 0x5a9444]];
-  for (const [x, y, z, r, c] of B) P.push(G.finish(new THREE.IcosahedronGeometry(r, 0).scale(1, 0.85, 1).translate(x, y, z), c));
-  for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; P.push(G.finish(G.box(0.06, 0.42, 0.012, Math.cos(a) * 0.12, 1.02, Math.sin(a) * 0.12, Math.sin(a) * 0.35, a, Math.cos(a) * 0.35), 0x467c34)); }
-  return G.mergeParts(P);
+// (Đợt 7 phần còn lại: chậu cây KHÔNG còn đi qua props_spill — xem BỤI/CHẬU/HÀNG RÀO CÂY dưới đây. Giữ chỗ biến thể 2 bằng 1 hộp
+// nhỏ: mọi instance của nhóm biến thể gánh đỉnh mọi biến thể ⇒ bớt ~260 tam giác suy biến mỗi món hàng tràn)
+function modelPotStub(G) { return G.mergeParts([G.finish(G.box(0.05, 0.05, 0.05, 0, -0.5, 0), 0xffffff)]); }
+
+// =====================================================================================================================
+// BỤI CÂY / CHẬU CÂY / HÀNG RÀO CÂY TỰ NHIÊN (Đợt 7 phần còn lại, 22/10/2026) — 1 InstancedMesh (`props_green`), 1 vật liệu:
+// thẻ lá ALPHA (atlas canvas tự vẽ: lá bản to · lá nhỏ cắt tỉa · lá dải · hoa giấy) xếp thành vòm KHÔNG ĐỀU + chậu 8 cạnh (đất nung/
+// sứ/xi măng) — thay khối icosa "nón xanh nhựa" (modelPot cũ). Mỗi instance chọn trong shader qua aG = (ô lá 0..3, kiểu chậu 0 không ·
+// 1 tròn · 2 bồn dài, hệ số cao tán, hệ số rộng tán) ⇒ một mô hình ~90 tam giác cho mọi biến thể (không gánh đỉnh suy biến).
+// Màu instance = MÀU CHẬU; sắc lá lệch theo băm vị trí trong shader. Pháp tuyến thẻ lá = hướng TỎA từ tâm vòm (khối tán có mặt
+// nắng/râm như tán cây trees.js), 2 mặt không lật pháp tuyến.
+// =====================================================================================================================
+const GREEN_CELLS = 5;   // 0 lá bản to · 1 lá nhỏ (ô rô/chuỗi ngọc cắt tỉa) · 2 lá dải (lưỡi hổ/cây cảnh lá dài) · 3 hoa giấy · 4 chậu
+function greenAtlas(S) {
+  const cv = document.createElement('canvas'); cv.width = S * GREEN_CELLS; cv.height = S;
+  const g = cv.getContext('2d');
+  let seed = 9173;
+  const r = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const hsl = (h, s, l) => `hsl(${h.toFixed(0)},${(s * 100).toFixed(0)}%,${(l * 100).toFixed(0)}%)`;
+  const k = S / 256;
+  // lá elip có gân, trong hình "khóm" (mật độ giảm dần ra mép, mép trên răng cưa tự nhiên — không viền tròn)
+  const leaves = (cx, n, lmin, lmax, wr, hue, flowers) => {
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n * (pass ? 1 : 0.6); i++) {
+      // phân bố: bán kính ~ căn bậc hai (đều theo diện tích) + nhiễu mép
+      const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * 0.47 * S * (0.82 + 0.18 * Math.sin(a * 5 + 1.3));
+      const x = cx + S / 2 + Math.cos(a) * rr, y = S * 0.53 + Math.sin(a) * rr * 0.92;
+      const L = (lmin + r() * (lmax - lmin)) * k, W = L * wr * (0.8 + 0.4 * r());
+      const dark = pass === 0, edge = rr / (0.47 * S);
+      const lum = dark ? 0.16 + 0.08 * r() : 0.24 + 0.22 * r() * (0.6 + 0.4 * edge) + (y < S * 0.45 ? 0.05 : 0);
+      g.save(); g.translate(x, y); g.rotate(a + (r() - 0.5) * 1.6);
+      g.fillStyle = hsl(hue + (r() - 0.5) * 16, 0.38 + 0.22 * r(), lum);
+      g.beginPath(); g.ellipse(0, 0, L / 2, W / 2, 0, 0, Math.PI * 2); g.fill();
+      if (!dark && L > 7 * k) { g.strokeStyle = hsl(hue + 8, 0.3, lum + 0.1); g.lineWidth = Math.max(1, 0.8 * k); g.beginPath(); g.moveTo(-L * 0.42, 0); g.lineTo(L * 0.42, 0); g.stroke(); }
+      g.restore();
+      if (flowers && !dark && r() < flowers) {   // lá bắc hoa giấy: cụm 3 cánh hồng sẫm/tím
+        const fc = hsl(318 + (r() - 0.5) * 30, 0.62 + 0.2 * r(), 0.42 + 0.14 * r());
+        g.fillStyle = fc;
+        for (let q = 0; q < 3; q++) { const b = q * 2.09 + r(); g.beginPath(); g.ellipse(x + Math.cos(b) * 3 * k, y + Math.sin(b) * 3 * k, 4 * k, 2.6 * k, b, 0, Math.PI * 2); g.fill(); }
+      }
+    }
+  };
+  // 0 lá bản to (ngũ gia bì, trúc đào, bụi lá xanh đậm)
+  leaves(0, 260, 9, 18, 0.48, 102);
+  // 1 lá nhỏ dày (ô rô / chuỗi ngọc / cắt tỉa)
+  leaves(S, 1300, 3, 6.5, 0.6, 96);
+  // 2 lá dải: 18 lá dài toả từ gốc giữa đáy, cong, xanh viền vàng nhạt
+  { const cx = 2 * S + S / 2;
+    for (let i = 0; i < 26; i++) {
+      const a = -Math.PI / 2 + (r() - 0.5) * 2.1, L = (110 + r() * 110) * k, W = (7 + r() * 6) * k, bend = (r() - 0.5) * 0.9;
+      const lum = 0.2 + 0.18 * r();
+      g.save(); g.translate(cx + (r() - 0.5) * 18 * k, S - 4 * k); g.rotate(a + Math.PI / 2);
+      g.fillStyle = hsl(98 + (r() - 0.5) * 18, 0.42, lum);
+      g.beginPath(); g.moveTo(-W / 2, 0); g.quadraticCurveTo(-W / 2 + bend * L * 0.5, -L * 0.55, bend * L * 0.35, -L); g.quadraticCurveTo(W / 2 + bend * L * 0.5, -L * 0.55, W / 2, 0); g.closePath(); g.fill();
+      g.strokeStyle = hsl(70, 0.5, lum + 0.22); g.lineWidth = Math.max(1, 1.2 * k); g.stroke();
+      g.restore();
+    } }
+  // 3 hoa giấy (bụi lá + lá bắc hồng sẫm)
+  leaves(3 * S, 300, 7, 13, 0.55, 100, 0.45);
+  // 4 chậu: nền sáng trung tính (màu instance nhuộm), gờ ngang, ố bẩn chân + vệt nước
+  { const x0 = 4 * S; g.fillStyle = '#e4e0d8'; g.fillRect(x0, 0, S, S);
+    for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(80,70,60,0.12)'; g.fillRect(x0, (0.15 + i * 0.14) * S, S, 2 * k); }
+    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '70,60,50' : '255,255,250'},${0.05 + 0.08 * r()})`; g.fillRect(x0 + r() * S, r() * S, (1 + r() * 3) * k, (3 + r() * 18) * k); }
+    const gr = g.createLinearGradient(0, S * 0.7, 0, S); gr.addColorStop(0, 'rgba(60,50,40,0)'); gr.addColorStop(1, 'rgba(60,50,40,0.45)'); g.fillStyle = gr; g.fillRect(x0, S * 0.7, S, S * 0.3); }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
 }
+// mô hình chung (đơn vị m, y = 0 mặt vỉa): chậu 8 cạnh (aPart 0) + mặt đất trong chậu (1) + 18 thẻ lá trên vòm elip (2)
+function modelGreen() {
+  const pos = [], nor = [], uv = [], col = [], part = [], idx = [];
+  const cellU = (u, c) => (c + u) / GREEN_CELLS;
+  const v = (x, y, z, nx, ny, nz, u, w, c, p) => { pos.push(x, y, z); nor.push(nx, ny, nz); uv.push(u, w); col.push(c, c, c); part.push(p); return part.length - 1; };
+  // chậu: thân côn r 0,17 → 0,23 (cao 0,4) + gờ miệng 0,25 (0,4 → 0,45) + đất 0,41
+  const N = 8, ring = (r, y, uu, c, p, ny = 0) => { const a = []; for (let i = 0; i <= N; i++) { const t = i / N * Math.PI * 2; a.push(v(Math.cos(t) * r, y, Math.sin(t) * r, Math.cos(t), ny, Math.sin(t), cellU(0.02 + 0.96 * i / N, 4), uu, c, p)); } return a; };
+  const band = (A, B) => { for (let i = 0; i < N; i++) idx.push(A[i], B[i], A[i + 1], A[i + 1], B[i], B[i + 1]); };
+  const b0 = ring(0.17, 0, 0.98, 0.62, 0), b1 = ring(0.23, 0.4, 0.2, 0.95, 0); band(b1, b0);
+  const l0 = ring(0.255, 0.39, 0.16, 0.9, 0), l1 = ring(0.255, 0.46, 0.04, 1.0, 0, 0.3), l2 = ring(0.215, 0.46, 0.02, 0.75, 0, 0.6); band(l1, l0); band(l2, l1);
+  { const c = v(0, 0.43, 0, 0, 1, 0, cellU(0.5, 4), 0.5, 0.3, 1), R = ring(0.215, 0.445, 0.5, 0.3, 1, 1); for (let i = 0; i < N; i++) idx.push(c, R[i + 1], R[i]); }
+  // thẻ lá: điểm Fibonacci trên NỬA TRÊN + đai vòm elip (rx 0,42, ry 0,46, tâm y 0,44) + 2 thẻ chéo giữa; thẻ 0,5–0,62 m nghiêng
+  // theo pháp tuyến toả + xoắn ngẫu nhiên; uv xoay 0/90/180/270° (không lặp)
+  let s = 77; const rr = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  const card = (cx, cy, cz, nx, ny, nz, size, ao, rot) => {
+    // trục thẻ: t = ngang (vuông góc n và trục y), b = n × t
+    let tx = -nz, tz = nx, tl = Math.hypot(tx, tz); if (tl < 1e-3) { tx = 1; tz = 0; tl = 1; } tx /= tl; tz /= tl;
+    const bx = ny * tz, by = nz * tx - nx * tz, bz = -ny * tx;
+    const h = size / 2, C = [[-1, -1], [1, -1], [1, 1], [-1, 1]], U = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const base = part.length;
+    for (let q = 0; q < 4; q++) {
+      const [a, b] = C[q], [u0, w0] = U[(q + rot) % 4];
+      const px = cx + (tx * a + bx * b) * h, py = cy + by * b * h, pz = cz + (tz * a + bz * b) * h;
+      // pháp tuyến toả từ tâm vòm (0, 0,4, 0) trộn 30 % hướng lên
+      let qx = px, qy = py - 0.4, qz = pz; const ql = Math.hypot(qx, qy, qz) || 1; qx = qx / ql * 0.7; qy = qy / ql * 0.7 + 0.3; qz = qz / ql * 0.7;
+      v(px, py, pz, qx, qy, qz, cellU(0.02 + 0.96 * u0, 0), 0.02 + 0.96 * w0, ao * (0.78 + 0.22 * Math.min(1, py / 0.85)), 2);
+    }
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+  const NC = 16;
+  for (let i = 0; i < NC; i++) {
+    const yN = 1 - (i + 0.5) / NC * 1.25, ry = Math.sqrt(Math.max(0, 1 - yN * yN)), th = i * 2.39996 + rr() * 0.4;
+    const nx = Math.cos(th) * ry, nz = Math.sin(th) * ry, ny = Math.max(-0.2, yN);
+    const k = 0.72 + 0.2 * rr();
+    card(nx * 0.42 * k, 0.44 + ny * 0.46 * k, nz * 0.42 * k, nx + (rr() - 0.5) * 0.5, ny + 0.25, nz + (rr() - 0.5) * 0.5, 0.5 + 0.12 * rr(), 0.85 + 0.15 * rr(), (rr() * 4) | 0);
+  }
+  card(0, 0.45, 0, 0.7, 0, 0.7, 0.8, 0.62, 1); card(0, 0.47, 0, -0.7, 0, 0.7, 0.78, 0.62, 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
+  geo.setIndex(idx);
+  geo.computeBoundingSphere(); geo.boundingSphere.radius = Math.max(geo.boundingSphere.radius, 1.6);   // instance co giãn tới ×2,4 tán
+  return geo;
+}
+// shader: chậu co giãn theo kiểu (bồn dài ×2,3 dọc / ×0,8 ngang; không chậu → thu về 0), tán ×(cao, rộng) đặt trên miệng chậu (hoặc mặt
+// đất), lá chọn ô atlas aG.x; màu instance chỉ nhuộm CHẬU, lá lệch sắc theo băm toạ độ instance
+const GREEN_VS = `
+  float hpPot = step( 0.5, aG.y ), hpTr = step( 1.5, aG.y );
+  if ( aPart < 1.5 ) { transformed.x *= mix( 1.0, 2.3, hpTr ); transformed.z *= mix( 1.0, 0.8, hpTr ); transformed *= hpPot; }
+  else { transformed.y *= aG.z; transformed.x *= aG.w * mix( 1.0, 2.15, hpTr ); transformed.z *= aG.w * mix( 1.0, 0.8, hpTr ); transformed.y += 0.4 * hpPot - 0.06 * ( 1.0 - hpPot ); }`;
+function patchGreen(sh, depth) {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart;\nattribute vec4 aG;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>' + GREEN_VS)
+    .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n  if ( aPart > 1.5 ) vMapUv.x += aG.x / ' + GREEN_CELLS.toFixed(1) + ';\n#endif');
+  if (depth) return;
+  sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+  vColor = vec3( 1.0 );
+#endif
+#ifdef USE_COLOR
+  vColor *= color;
+#endif
+#ifdef USE_INSTANCING_COLOR
+  if ( aPart < 0.5 ) vColor *= instanceColor.xyz;
+  else if ( aPart > 1.5 ) { float hh = fract( sin( dot( instanceMatrix[3].xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); vColor *= mix( vec3( 0.84, 0.9, 0.86 ), vec3( 1.1, 1.06, 0.92 ), hh ); }
+#endif`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
+}
+let _greenMat = null;
+export function greenMaterial(LITE) {
+  if (_greenMat) return _greenMat;
+  const map = greenAtlas(LITE ? 128 : 256);
+  const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => patchGreen(sh, false); m.customProgramCacheKey = () => 'hp_green_v1'; m.name = 'green';
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide });
+  d.onBeforeCompile = (sh) => patchGreen(sh, true); d.customProgramCacheKey = () => 'hp_green_v1d';
+  m.userData.depth = d;
+  _greenMat = m;
+  return m;
+}
+
 // NỘI THẤT GỖ bày hè: tủ + bàn + 2 ghế — ~72 tam giác
 function modelFurniture(G) {
   const P = [];
@@ -513,7 +652,29 @@ export function placeStreetLife(P) {
   const st = P.st;
   const overI = [];    // ô dù tròn (v0) / ô vuông (v1) / bạt (v2) / bạt sọc (v3) / ô vuông MỘT MÀU hiên quán (v4 — Đ3-W5-C)
   const groundI = [];  // sạp (0) mẹt (1) sọt (2) bạt đất (3) bao tải (4) ghế đẩu (5)
-  const spillI = [];   // giá áo (0) hoa (1) chậu cây (2) nội thất (3) bàn thờ+két (4) đồ chơi (5) hàng chồng (6)
+  const spillI = [];   // giá áo (0) hoa (1) [2 bỏ — chậu cây sang greenI] nội thất (3) bàn thờ+két (4) đồ chơi (5) hàng chồng (6)
+  const greenI = [];   // Đợt 7: bụi/chậu/hàng rào cây {x,z,heading,col (màu chậu),g:[ô lá, kiểu chậu, cao, rộng],sc}
+  const POTC = [0xa8552e, 0xa8552e, 0xb4633a, 0x9a4e2c, 0xe6e2d8, 0x2f5d7a, 0x3d6b4e, 0x8d8a82, 0x7d7a74];
+  const addGreen = (x, z, heading, cell, pot, h, w, col, sc = 1) => {
+    greenI.push({ x, z, heading, col, g: [cell, pot, h, w], sc: [sc, sc, sc] });
+    st.green = (st.green || 0) + 1;
+  };
+  // chậu trước nhà: biến thể theo băm — tròn lá bản to 40 % · lá dải cao 20 % · hoa giấy 15 % · bồn dài lá nhỏ 25 %
+  function addPot(x, z, u, heading, scl = 1) {
+    const c = pick(POTC, hash3(x, z, 386)), hs = hash3(x, z, 387);
+    if (u < 0.4) addGreen(x, z, heading, 0, 1, 0.55 + 0.3 * hs, 0.85 + 0.3 * hs, c, scl);
+    else if (u < 0.6) addGreen(x, z, heading, 2, 1, 0.95 + 0.55 * hs, 0.7 + 0.2 * hs, c, scl);
+    else if (u < 0.75) addGreen(x, z, heading, 3, 1, 0.65 + 0.35 * hs, 0.95 + 0.35 * hs, c, scl);
+    else addGreen(x, z, heading, 1, 2, 0.45 + 0.2 * hs, 0.85 + 0.2 * hs, pick([0x8d8a82, 0x9a968c, 0xa8552e], hs), scl);
+  }
+  // cụm chậu (cửa hàng cây cảnh): n chậu trong bán kính ~0,6 m, cỡ khác nhau
+  function potCluster(x, z, n, u) {
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.4 + u * 6.28, d = i ? 0.38 + 0.2 * hash3(x, z, 390 + i) : 0, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+      if (nearPano(px, pz, CAM_R + 0.4) || inBuilding(px, pz)) continue;
+      addPot(px, pz, hash3(px, pz, 388), hash3(px, pz, 389) * 6.28, 0.75 + 0.35 * hash3(px, pz, 391));
+    }
+  }
   const stallsRoad = []; // hàng lấn lòng đường (cho traffic.js lách) {x,z,heading,len,hw}
   const flagsHouse = [], banners = [], gates = [], posts = [];
   const mkBikes = [];    // Đ3-W5-C: xe máy đỗ dải lòng sát bó vỉa trong chợ mức 3 {x,z,heading,road:1} — props 6.5 dựng như xe đỗ
@@ -751,6 +912,7 @@ export function placeStreetLife(P) {
       const [x, z] = cellPos(S, kk, lat, (u - 0.5) * 1.2);
       if (!okAt(S, x, z, cat === 'furn' ? 1.3 : cat === 'fruit' ? GR[u < 0.5 ? 2 : 1] : 0.9) || obst.hit(x, z, 0.5) || !hasFacade(S, kk)) continue;   // trái cây: bán kính THẬT sọt/mẹt
       if (cat === 'fruit') groundI.push({ x, z, heading: H, v: u < 0.5 ? 2 : 1, col: 0xffffff });
+      else if (cat === 'plant') potCluster(x, z, 2 + ((u * 3) | 0), u);   // cửa hàng cây cảnh: cụm 2–4 chậu tự nhiên (Đợt 7)
       else { const vs = SPILL[cat]; spillI.push({ x, z, heading: H + (u - 0.5) * 0.2, v: vs[(u * vs.length) | 0], col: pick([0xb08a5c, 0x8a5636, 0xe8e4dc, 0x6a6e70, 0x9a7a58], hash3(x, z, 332)) }); }   // thùng các-tông nâu nhạt/nâu sẫm (r2: nâu cam bão hoà đọc như sofa)
       obst.add(x, z, 0.6); if (cat !== 'plant') P.addCollider(x, z, 0.45);
       // hàng SÁT MẶT TIỀN trên vỉa ≥ 2,6 m: ô đánh OCC.MKT (không OCC.SHOP) — xe máy vẫn đỗ ở dải parkingLine trước hàng (né
@@ -891,7 +1053,103 @@ export function placeStreetLife(P) {
       }
     }
   }
-  // ---- chậu cây trước nhà (rất phổ biến; nền thưa, KHÔNG ở đại lộ p) ----
+  // ---- Đợt 7 phần còn lại (22/10/2026): BỤI / CHẬU CÂY / HÀNG RÀO CÂY THEO ẢNH ĐỌC TỪNG VIEW ----
+  // Nguồn: nhóm 'shrub_potted' của audit/pano_read_v1 (1.673 nhóm / 4.974 bụi — js/view_evidence.js), mỗi nhóm có khoảng góc x0..x1 +
+  // tầm (near/mid) + số bụi. Mỗi nhóm → tia la bàn H + θ rải trong khoảng góc; dò dọc tia trong tầm: gặp MẶT TIỀN nhà thật → CHẬU sát
+  // chân tường (0,55 m trước mặt tiền: hàng chậu trước cửa/hiên), gặp VƯỜN/CÔNG VIÊN (claim 'park') → BỤI đất 0,8 m vào trong mép,
+  // còn lại (vỉa trống/dải cỏ) → BỒN dài hoặc bụi đất ở mép trong vỉa. View có ghi 'hedge' (cờ 8) mà đích là vườn/dải trống → HÀNG bụi
+  // liền cách 0,7 m dọc khoảng góc (hàng rào cây tự nhiên, không hộp). Mọi điểm: cách camera pano ≥ CAM_R + bán kính, không nhà/lòng
+  // đường/nước, không chồng vật khác (obst). Chậu cây "nền" ngẫu nhiên trước nhà (W4-B 4 %) CHỈ còn ở chỗ KHÔNG camera đọc ảnh nào thấy;
+  // chỗ ảnh thấy mà không có bụi → không chậu (bằng chứng âm thắng).
+  st.greenEv = { groups: 0, front: 0, park: 0, verge: 0, hedge: 0, miss: 0 };
+  {
+    const GS = st.greenEv, D2R = Math.PI / 180, RMAX2 = (P.R_MAX || 1600) ** 2;
+    const free = (x, z, r) => !nearPano(x, z, CAM_R + r) && !inBuilding(x, z) && !P.onCarriageFast(x, z) && flat(x, z) && !obst.hit(x, z, r * 0.7);
+    // dò tia: trả {kind, t, dx, dz} — 'front' (chậu trước mặt tiền), 'park' (trong vườn), 'verge' (vỉa/dải trống) hoặc null
+    // 'verge': camera trên LÒNG ĐƯỜNG → mép trong vỉa (bó vỉa + 0,7 m); camera trên đất (quảng trường/dải dạo — pano_206) → độ sâu chỉ
+    // biết được ở MÉP đất (đất → nước/lòng đường): đặt 0,6 m trước mép (dải bụi chân lan can kè); không thấy mép trong tầm → bỏ (bản
+    // đầu đặt ở tầm tối thiểu ⇒ vòng cung bụi quanh camera)
+    // Dò trên lưới 0,5 m nhưng BƯỚC THÔ 2 m: trạng thái điểm (1 nhà · 2 vườn · 3 đất · 4 lòng đường/nước/dốc) chỉ đổi thì mới xét
+    // 3 điểm lưới 0,5 m trước nó ⇒ cùng kết quả với dò 0,5 m trừ dải < 2 m lọt giữa 2 điểm thô cùng trạng thái (đo: 25/5.183 bụi
+    // khác ở bước 1 m), ~⅓ số lần tra (dò 0,5 m tốn ~250 ms bước 'final' trên 890M; bước 1 m 160 ms).
+    const march = (g, th) => {
+      const b = (g.H + th) * D2R, dx = Math.sin(b), dz = -Math.cos(b);
+      let land = -1, start = null, prevLand = false;
+      const state = (t) => {
+        const x = g.cx + dx * t, z = g.cz + dz * t;
+        if (inBuilding(x, z)) return 1;
+        if (t >= g.d0 && P.claimAt(x, z, ['park'])) return 2;
+        return !P.onCarriageFast(x, z) && flat(x, z) ? 3 : 4;
+      };
+      const step = (t, st) => {
+        if (st === 1) return land >= 0 && t >= g.d0 ? { kind: 'front', t: t - 0.55, dx, dz } : null;
+        if (st === 2) return { kind: 'park', t: t + 0.8, dx, dz };
+        const isLand = st === 3;
+        if (start === null) start = isLand;
+        if (prevLand && !isLand && t - 0.5 >= g.d0) return { kind: 'verge', t: t - 0.6, dx, dz };
+        if (land < 0 && isLand) land = t;
+        prevLand = isLand;
+        return undefined;
+      };
+      const t0 = Math.max(1, g.d0 - 1);
+      let prevS = 0, t = t0, r;
+      for (; t <= g.d1; t += 2) {
+        const st = state(t);
+        if (t > t0 && st !== prevS) for (let q = t - 1.5; q < t; q += 0.5) if ((r = step(q, state(q))) !== undefined) return r;
+        if ((r = step(t, st)) !== undefined) return r;
+        prevS = st;
+      }
+      for (let q = t - 1.5; q <= g.d1; q += 0.5) if ((r = step(q, state(q))) !== undefined) return r;
+      // camera trên lòng đường, tia qua vỉa mà không gặp mép xa/nhà trong tầm → bụi ở mép trong vỉa (bó vỉa + 0,7 m). Có mép xa (dải dạo
+      // → nước: pano_517_h180, chậu/bụi ảnh thật ở chân lan can kè, không ở bó vỉa) thì đã trả ở trên.
+      return !start && land >= 0 ? { kind: 'verge', t: Math.max(g.d0, land + 0.7), dx, dz } : null;
+    };
+    const tG = performance.now();
+    evShrubGroups((g) => {
+      if (g.cx * g.cx + g.cz * g.cz > RMAX2) return;
+      GS.groups++;
+      const span = g.t1 - g.t0, mid = (g.t0 + g.t1) / 2, m0 = march(g, mid);
+      if (!m0) { GS.miss++; return; }
+      const scl = [0.8, 1, 1.25][g.cs] || 1;
+      if (g.hedge && m0.kind !== 'front') {
+        // HÀNG RÀO CÂY: bụi đất lá nhỏ (ô 1) liền nhau cách ~0,7 m trong khoảng góc, cao ~0,8–1,05 m (tán đơn vị ~1,15 m × 0,72–0,92)
+        const n = Math.max(2, Math.min(28, Math.round(m0.t * span * D2R / 0.7)));
+        for (let i = 0; i < n; i++) {
+          const m = march(g, g.t0 + (i + 0.5) * span / n); if (!m || m.kind === 'front') continue;
+          const x = g.cx + m.dx * m.t, z = g.cz + m.dz * m.t;
+          if (!free(x, z, 0.45)) continue;
+          const hs = hash3(x, z, 393);
+          addGreen(x, z, hs * 6.28, 1, 0, 0.72 + 0.2 * hs, 1.0 + 0.2 * hs, 0xffffff, scl);
+          obst.add(x, z, 0.32); GS.hedge++;
+        }
+        return;
+      }
+      const n = Math.max(1, Math.min(10, g.count));
+      for (let i = 0; i < n; i++) {
+        const th = n === 1 ? mid : g.t0 + (i + 0.5) * span / n, m = n === 1 ? m0 : march(g, th);
+        if (!m) continue;
+        const x = g.cx + m.dx * m.t, z = g.cz + m.dz * m.t, u = hash3(x, z, 394);
+        if (m.kind === 'front') {
+          if (!free(x, z, 0.35)) continue;
+          addPot(x, z, u, hash3(x, z, 395) * 6.28, scl * (0.85 + 0.3 * hash3(x, z, 396)));
+          obst.add(x, z, 0.4); GS.front++;
+        } else if (m.kind === 'park') {
+          if (!free(x, z, 0.6)) continue;
+          const hs = hash3(x, z, 397);
+          addGreen(x, z, hs * 6.28, hs < 0.55 ? 0 : 1, 0, 0.8 + 0.6 * hs, 1.1 + 0.5 * hash3(x, z, 398), 0xffffff, scl);
+          obst.add(x, z, 0.6); GS.park++;
+        } else {
+          if (!free(x, z, 0.5)) continue;
+          // vỉa/dải trống: bồn xi măng dài (trục vuông góc tia — ảnh: bồn cây mép vỉa) hoặc bụi đất
+          if (u < 0.55) addGreen(x, z, Math.atan2(m.dx, m.dz) + Math.PI / 2, u < 0.3 ? 1 : 0, 2, 0.5 + 0.25 * u, 0.9, pick([0x8d8a82, 0x9a968c, 0x7f7c76], u), scl);
+          else addGreen(x, z, u * 6.28, 0, 0, 0.8 + 0.5 * u, 1.05 + 0.4 * u, 0xffffff, scl);
+          obst.add(x, z, 0.5); GS.verge++;
+        }
+      }
+    });
+    GS.ms = Math.round(performance.now() - tG);
+  }
+  // ---- chậu cây trước nhà NỀN (rất phổ biến; KHÔNG ở đại lộ p) — Đợt 7: chỉ nơi không camera đọc ảnh nào thấy ----
   for (const S of sides) {
     if (S.c === 'p') continue;
     for (let k = 0; k < S.n; k++) {
@@ -903,7 +1161,8 @@ export function placeStreetLife(P) {
       const r0 = Math.hypot(x, z);
       if ((r0 >= 1300 && hk > 0.012) || P.parkBehind(x, z, S.nx, S.nz, 0.5)) continue;
       if (!okAt(S, x, z, 0.5) || obst.hit(x, z, 0.5) || !hasFacade(S, k)) continue;
-      spillI.push({ x, z, heading: hash3(x, z, 382) * 6.28, v: 2, col: pick([0xa8552e, 0xa8552e, 0xe8e4dc, 0x6a6e70], hash3(x, z, 383)) });
+      if (evShrub(x, z)) { st.plantsEvSkip = (st.plantsEvSkip || 0) + 1; continue; }   // ảnh thấy chỗ này: bụi/chậu đã theo ảnh ở trên
+      addPot(x, z, hash3(x, z, 382), hash3(x, z, 383) * 6.28, 0.9);
       obst.add(x, z, 0.5); S.occ[k] |= OCC.SHOP; st.plants++;
     }
   }
@@ -1033,7 +1292,7 @@ export function placeStreetLife(P) {
     }
   }
   st.ms = Math.round(performance.now() - T0);
-  return { overI, groundI, spillI, stallsRoad, flagsHouse, banners, gates, posts, mkBikes, vines, stats: st };
+  return { overI, groundI, spillI, greenI, stallsRoad, flagsHouse, banners, gates, posts, mkBikes, vines, stats: st };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1075,7 +1334,10 @@ export function buildStreetLifeMeshes(B, L) {
     out.push(inst('props_market_produce', modelProduce(G), matPile, pile, { rMax: LITE ? 40 : 45, keepBehind: 15, cast: false, color: (it) => it.col }));
   }
   L.stats.produce = pile.length;
-  if (L.spillI.length) out.push(inst('props_spill', G.variants([modelRack(G), modelFlowers(G), modelPot(G), modelFurniture(G), modelAltar(G), modelToys(G), modelGoods(G), modelBaGac(G)]), matMkt, L.spillI, { rMax: NEAR_GROUND, keepBehind: 25, color: (it) => it.col }));
+  if (L.spillI.length) out.push(inst('props_spill', G.variants([modelRack(G), modelFlowers(G), modelPotStub(G), modelFurniture(G), modelAltar(G), modelToys(G), modelGoods(G), modelBaGac(G)]), matMkt, L.spillI, { rMax: NEAR_GROUND, keepBehind: 25, color: (it) => it.col }));
+  // Đợt 7 phần còn lại: BỤI/CHẬU/HÀNG RÀO CÂY (1 mô hình, biến thể trong shader qua aG) — ≤ 90 m (LITE 60): chậu 0,5–1 m ở 90 m ~6 px
+  if (L.greenI && L.greenI.length) out.push(inst('props_green', modelGreen(), greenMaterial(LITE), L.greenI, { rMax: LITE ? 60 : 90, keepBehind: 15, cast: !LITE, color: (it) => it.col,
+    extra: (m, l) => { const a = new Float32Array(l.length * 4); l.forEach((it, i) => { a.set(it.g, i * 4); }); m.geometry.setAttribute('aG', new THREE.InstancedBufferAttribute(a, 4)); } }));
   // Đ3-W5-C: dây leo/hoa giấy (y = mép trên khóm: chân mặt đất + yo)
   if (L.vines && L.vines.length) out.push(inst('props_vines', modelVine(G), matMkt, L.vines.map((v) => ({ ...v, y: (v.y || 0) + v.yo, yo: 0 })), { rMax: LITE ? 140 : 220, keepBehind: 25, color: (it) => it.col }));
   if (L.flagsHouse.length) {

@@ -829,6 +829,38 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 - **Giới hạn còn lại:** chỗ ảnh 8–15+ xe/nửa khung game chỉ ~3–6 (sức chứa vỉa + sạp/ô chiếm dải giữa); ô tô ~0,6 số ảnh (camera/
   nút giao/vật cản loại); xe/người trong ảnh là TẠM THỜI ⇒ không bao giờ khớp 100 %.
 
+### Cây sát camera + bụi/chậu/hàng rào cây theo ảnh (đợt 7 phần còn lại, 22/10/2026 — nhánh `w7rt`)
+- **Bỏ luật chặn MÙ `PANO_CLEAR` 6 m (js/trees.js `panoBlocked`):** trong 6 m quanh camera pano chỉ trồng khi (a) mọi camera PANO_CAM trong
+  6 m là camera ĐÃ ĐỌC ẢNH và (b) `viewev.evNearTreeOk` đạt: gốc ≥ 2,5 m (`NEAR_CAM.MIN`); gốc KHÔNG trong ±9° tia giữa của 8 hướng
+  chụp trừ khi ảnh hướng đó có cây gần phủ đúng giữa khung; có view thấy gốc trong ±42° với NHÓM CÂY GẦN phủ góc ±8° và ĐỦ RỘNG GÓC
+  (mỗi cây ≥ 0,5 · 2·atan(2,5/d) — trung vị nhóm "near" 1 cây chỉ 12° = cây 10–25 m cùng phương; nhóm 1 cây chạm mép khung miễn).
+  Áp cho MỌI nguồn cây (hàng cây phố, ngõ, sân vườn, cây non quảng trường, dời/bỏ ở buildTrees).
+- **Hạt cây sát camera (`evNearTreeSeeds`, trồng TRƯỚC hàng cây, `src: 7`):** mỗi nhóm cây gần của view đã đọc → tia la bàn H + θ (giữa
+  nhóm; ≥ 2 cây thêm ¼, ¾) → khoảng cách tới DẢI HỐ CÂY gần nhất (`treePitLine`, phố p/s/t/r) 2,5–6 m → `ok()` như hàng cây. Loài/tán
+  từ nhóm (exact). KHÔNG gieo cau/cọ: hàng cau ảnh thật đa số trong SÂN sau rào (pano_230_h135/537_h045: tia chạm hố cây 3 m, cau thật
+  7–10 m — bản đầu dựng cột cau sát ống kính). Kết quả (probe dGPU): cây < 6 m camera 3 → 138 (102 hạt `src 7` + hàng cây được phép), < 4 m 31, < 2,5 m 0; cổng ảnh trong 6 m: 414 đạt / 538 chắn tia giữa / 406 ảnh không thấy / 80 < 2,5 m.
+- **Bụi/chậu/hàng rào cây (js/streetlife.js, `props_green`):** 1.673 nhóm `shrub_potted` (4.974 bụi) → tia rải trong x0..x1, dò trong tầm
+  (near 2,5–18 m, mid 9–40 m): gặp MẶT TIỀN → chậu 0,55 m trước tường; gặp claim 'park' → bụi đất 0,8 m vào trong; camera trên lòng
+  đường mà tia qua vỉa không gặp gì → bụi/bồn mép trong vỉa; có MÉP ĐẤT → nước/lòng đường (dải dạo kè, quảng trường) → 0,6 m trước mép
+  (bản đầu đặt ở tầm tối thiểu ⇒ VÒNG CUNG bụi quanh camera pano_206; bản 2 đặt ở bó vỉa ⇒ hàng bụi chắn trước camera pano_517 trong khi
+  ảnh có chậu ở chân lan can). View có ghi chú 'hedge' (cờ 8 trường 16 của `VIEW_EV`, gen_view_evidence — 513 view) mà đích là vườn/vỉa →
+  HÀNG bụi lá nhỏ liền nhau cách 0,7 m. Chậu "nền" ngẫu nhiên W4-B (4 % ô) CHỈ còn nơi không camera đọc ảnh nào thấy (`evShrub` null); cửa
+  hàng cây cảnh → cụm 2–4 chậu. Mô hình: 1 InstancedMesh ~90 tam giác (chậu 8 cạnh + 18 thẻ lá alpha trên vòm elip, pháp tuyến toả, 2 mặt
+  không lật), biến thể trong shader qua `aG` (ô lá: bản to / lá nhỏ / lá dải / hoa giấy; chậu tròn / bồn dài / không chậu; cao; rộng) ⇒
+  không gánh đỉnh suy biến (thay modelPot icosa ~270 tam giác trong nhóm biến thể props_spill — chỗ đó nay là hộp 12 tam giác). Cỡ THẬT:
+  tán đơn vị ~1,15 m — chậu 0,55–0,85, hàng rào 0,72–0,92, bụi vườn 0,8–1,4 (bản đầu ×1,4–2,4 ⇒ bụi 2–3 m). rMax 90 m (LITE 60), bóng
+  đổ chỉ TIER ≥ 2. Đếm (probe dGPU): 5.183 bụi/chậu — 1.301 chậu trước mặt tiền, 1.767 bụi hàng rào, 783 vỉa/kè, 70 trong vườn, ~1.260 cụm chậu cửa
+  hàng cây cảnh + 183 chậu nền; 150/1.644 nhóm không tìm được chỗ.
+- **Gốc quét vôi:** pano nói "quét vôi" 0,9 → 0,72 cây; tông vôi từng cây 0,70–0,98 (`vHpWT`, chỉ nhân điểm ảnh SÁNG của đoạn gốc —
+  vỏ trên mép vôi giữ nguyên), atlas vôi #dcd8cc → #d3cdbf + mép trên nham nhở hơn. Cao vôi 0,8–1,5 m giữ như cũ.
+- **Giám khảo có thành phần CÂY XANH:** `tools/ai/pano_ab_veg_prompt.md` (v3-abveg = v3-ab + 'vegetation'); `ds_pano_ab.mjs` coi
+  'vegetation' là thành phần TUỲ CHỌN (`AB_OPTIONAL`: vắng thì mọi đầu ra y như cũ) + `summary --primary vegetation`. Null 100 view (B = A =
+  wave6/game_after, k = 2, $0,18): vegetation 3/200 lời gọi lệch (1,5 %), facades 2/200, buildings 0/200 — dùng được làm cổng.
+- **Đo (329 view: 130 cây đổi + 130 bụi đổi theo DỮ LIỆU + 69 đối chứng, k = 2 đảo thứ tự, $0,78):** vegetation SAU 158 / TRƯỚC 27 / hoà 75
+  (85 %, Wilson 0,80–0,90, p 1e-23) — tầng bụi 87:10, tầng cây 71:17; overall 149:20; facades 9:13 / buildings 3:4 (không hồi quy); đối
+  chứng vegetation 6:6. Thua chủ yếu: cây sát camera đặt ở dải hố cây trong khi cây thật ở xa hơn cùng phương (121_h225, 128_h135,
+  131_h180) và chậu dày hơn ảnh (107_h000, 113_h315). Chọn view theo DỮ LIỆU (dump `__hpTreeRecs` + `__hpProps.lists.green` hai bản,
+  nêm ±49°): `hp-world-work/wave7/rest/t_work/affected.py`, `sel_judge.py`.
 ### Số liệu V1 (50 pano đầu, cùng thang chấm)
 - v1 (camera dist1.5): TB 2.85/10 → v2 (camera chuẩn, chưa sửa nội dung): ~2.7-2.9
 - v3 (sau 7 fix): trên nhóm so sánh được +0.4~0.5 điểm (+23%); pano khu Ga +0.6.
@@ -1312,6 +1344,20 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   Wilson thấp 0,544), khối nhà 18/7 (72 %, 0,524) ⇒ improved; đối chứng 47 view hoà. Perf: RTX 4060 t3 lệnh vẽ −0,5 %, tam giác
   −0,01 %, hpReady min ±0; 890M t1 −0,3 % / −0,1 % / −0,39 s. diag full+lite, tour 0 lỗi JS. DeepSeek $1,79.
 
+- **2026-10-22 (đợt 7 phần còn lại — CÂY/BỤI, nhánh `w7rt` từ dot3 848061d; Opus trưởng nhóm cây):** sở hữu `js/trees.js`
+  (cổng ảnh thay PANO_CLEAR mù, hạt cây sát camera, tông vôi gốc), `js/viewev.js` (evNearTreeOk/evNearTreeSeeds/evShrub/evShrubGroups),
+  `js/streetlife.js` (bụi/chậu/hàng rào cây `props_green` + mô hình/vật liệu), `tools/gen_view_evidence.mjs` (+cờ 8 'hedge'; sinh lại
+  `js/view_evidence.js` 2 lần md5 trùng `4baf04ba…`), `js/props.js` chỉ 2 dòng móc (cao độ greenI + danh sách QA), `tools/ai/ds_pano_ab.mjs`
+  (+thành phần tuỳ chọn vegetation, `--primary`) + `tools/ai/pano_ab_veg_prompt.md` + test. Chi tiết + số đo: §8b "Cây sát camera + bụi/chậu".
+  Giám khảo cặp vegetation 158:27 (85 %, Wilson 0,80–0,90) trên 260 view đổi, facades/buildings không hồi quy, đối chứng 6:6.
+  Perf cùng phiên (3 lượt xen kẽ, trung vị): RTX 4060 full (tier 3) draw call +0…+0,3 %, tam giác ≤ +0,3 %, hpReady −0,46 s (nhiễu);
+  Radeon 890M lite (tier 1) draw call −0,4…+0,1 %, tam giác −0,4…+0,5 %, hpReady −0,21 s (trung vị; bước 'final' +41 ms, đặt bụi 125 ms) —
+  lượt đo đầu (dò tia bụi bước 0,5 m) +0,7 s ⇒ dò BƯỚC THÔ 2 m + tinh 0,5 m khi trạng thái đổi (74/5.183 bụi lệch so với bản đã chấm). Bộ nhớ: atlas bụi 1280×256 RGBA (+mip ≈ 1,7 MB VRAM; LITE 640×128 ≈ 0,4 MB), 1 hình học ~90 tam giác.
+  BẪY phiên này: (1) hai `python -m http.server` CÙNG CỔNG trên Windows không báo lỗi (bind kép) — tác tử khác đang phục vụ 8291 ⇒ ảnh
+  A/B có thể lấy nhầm bản; chọn cổng lạ + `--bind 127.0.0.1` và `Get-NetTCPConnection -State Listen` trước khi phục vụ. (2) Khoá GPU
+  không công bằng: tác tử giữ khoá theo LÔ (`gpulock.mjs run -- bash lô.sh`) chiếm GPU hàng chục phút; lượt đo nhiều lần nên bọc cả lô
+  như vậy. `gpulock.mjs run -- bash -c "a; b"` HỎNG (spawn shell ghép đối số mất ngoặc) — viết tệp .sh. (3) Bash tool không chạy được
+  heredoc có dấu `'` lẫn tiếng Việt dài ở vài lệnh — viết script bằng Write.
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào
