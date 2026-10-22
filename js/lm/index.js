@@ -20,7 +20,7 @@ export const LM_MODULES = {
   dennghe: null,    // Đền Nghè (thờ Nữ tướng Lê Chân)
   dentamky: null,   // Đền Tam Kỳ
   dinhhk: null,     // Đình Hàng Kênh
-  lechan: null,     // Tượng đài Nữ tướng Lê Chân + quảng trường
+  lechan: 'lechan.js',   // Tượng đài Nữ tướng Lê Chân + quảng trường (tượng điêu khắc thủ tục + bệ + bục + sân, 22/10)
   quanhoa: null,    // Quán Hoa (dải phố hoa)
   thptnq: 'thptnq.js',     // THPT Ngô Quyền (cổng + khuôn viên)
   trienlam: 'trienlam.js',   // Trung tâm Triển lãm và Mỹ thuật

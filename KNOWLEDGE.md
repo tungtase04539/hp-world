@@ -1299,6 +1299,33 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   đầu lệch fps ngẫu nhiên (tl_air 58→34, máy dùng chung) ⇒ đo lặp 2 vòng A/B xen kẽ 3 góc: 60,0–60,5 fps cả hai, p95 18–19,5 ms. Cổng: node --check, lm_check --both, waterbfs, check_assets, check_herokit
   708/708, diag full RTX 4060 + lite 890M 0 lỗi JS. Ảnh REAL|GAME + lượt lặp: `C:/Users/Admin/hp-world-work/lmproc/tl/`.
 
+- **2026-10-22 (LMPROC — TƯỢNG ĐÀI NỮ TƯỚNG LÊ CHÂN tự dựng, `js/lm/lechan.js`, nhánh `lm-lechan` từ `lmproc` 2d930aa):** thay GLB
+  Meshy (đã gỡ bản quyền) + bệ hộp xám + sân cũ world.js. **Đo từ ảnh (f = 478 px, nội bộ):** pano_421 h180 (Google 2024, 46 m, nhìn
+  ngang từ NAM) ⇒ tượng ~8,0-8,6 m chân→chóp mũ, bệ lộ ~2,1 m, **kiếm cầm NGANG ở hông trái, mũi chĩa ra SAU** (chính diện chỉ thấy
+  núm chuôi); pano_259 h270/h225 (ảnh người dùng 2020 — VỊ TRÍ/HƯỚNG LỆCH ~10°, đừng dùng đo khoảng cách) ⇒ dáng: mũ cao chóp ngọn
+  lửa, áo choàng xoè NHỌN ngang vai, tay phải chống nạnh (khuỷu ra ngoài), vạt xiêm lớn bay sang phải tượng ngang gối, gấu loe; bệ đá
+  ĐỎ NÂU (không xám) + dải chạm vàng nâu sát đỉnh; bàn lễ đá xám + 2 đèn đá; 3 bậc đá đỏ + má bậc granit hồng; trục lát đỏ ~8 m MỞ thẳng
+  ra phố (sân cũ có viền bụi CẮT NGANG trục — sai); 2 chậu đá xanh xám chạm + bonsai gần phố; 2 ô bụi mê cung cạnh bậc; chậu men đỏ +
+  tùng tầng phía sau; rào sắt đen thấp vườn trước; bảng giới thiệu xanh lam bên trái (nam). pano_428 (2024): đồng màu VÀNG sáng
+  (ảnh 2020 nâu sẫm hơn) ⇒ chọn vàng đồng 0xb68e4e. **Kỹ thuật:** tượng = 1 loft thân 22 vòng elip (nếp xiêm sin 7θ giảm dần lên eo,
+  gấu sau loe, sống mũi/má) + tube tay (Bézier) + tấm 2 mặt `sheet()` (loft mở + loft lật) cho áo choàng/vạt bay + lathe mũ/giáp vai,
+  phóng đều ×1,06 bằng ma trận Builder; mọi cây cắt tỉa (bụi vòm, tùng tầng, tán bonsai, viền bụi `hedgeGeometry`) dùng material DÙNG
+  CHUNG `hedgeMaterial()` của js/hedges.js qua `B.use('hedge', …)` + `appendGeo()` (chép BufferGeometry thế giới vào bộ đệm Builder) ⇒
+  gộp với bụi khác trong ô; biển = 1 canvas ATLAS (nửa trên bảng giới thiệu, nửa dưới bia 'NỮ TƯỚNG LÊ CHÂN') = 1 call. **Gỡ sân cũ:**
+  `suppress.groups` = Group bệ cũ (tâm LM.lechan) HOẶC mesh KHÔNG TÊN trong r 15,5 m (tấm lát, trục, 20 bụi vòm, 4 chậu + bụi, 3 cột cờ
+  + cờ) + names `lechan_hedge` + circles [bệ r 4,6 + 4 chậu cũ r 1,2] — BẪY: `suppress.circles/groups` của module GHI ĐÈ legacy (spread
+  `{...legacy, ...suppress}`) ⇒ phải nhắc lại collider/Group legacy. Đo trong game: removed objects 38, colliders 5 (đúng dự tính).
+  **Số đo:** lm_check TIER 3 23,5 k tam giác / TIER 1 12,5 k, ≈4 call (stone, bronze, hedge, biển; flat gộp), 0 NaN/suy biến
+  (`--margin 30`: không LM_POLY, sân rộng ±16 × −14…+22,5 m — lm_check mặc định hộp 10 m + 15 m). A/B cùng phiên `?lmproc=off`, 5 góc
+  (pano_259/428, lc_front/back/air): RTX 4060 tier 3 +2 call (+0,8 %), +24 k tam giác (+1,3 %); 890M tier 1 +1 call (+0,3 %), +10 k
+  (+1,0 %); fps chạm trần vsync 60 cả hai. diag full (4060) + lite (890M): "TẤT CẢ THỰC THỂ OK — 0 lỗi JS". **Chưa làm được (ngoài
+  quyền module):** cây đường phố trồng TRƯỚC hook (trees.js) vẫn đứng trên mép sân trước tượng (pano_259: thân cây giữa khung — ảnh thật
+  không có); mặt tượng chưa có nét (mắt/mày) — xa ổn, cận cảnh trơn. **BẪY QA:** cổng http.server phải RIÊNG (`--bind 127.0.0.1`): cổng
+  8241 trùng agent khác ⇒ ảnh chụp nhầm worktree người khác (lỗi 404 GLB lạ là dấu hiệu). Hàng đợi gpulock rất đông (8 builder) ⇒ duyệt
+  hình dáng bằng `shoot.mjs --swiftshader` (không khoá GPU, ~1 phút/góc, call/tam giác TẤT ĐỊNH để A/B — fps thì không), GPU chỉ cho lượt
+  cuối gộp 1 khoá (`gpulock.mjs run --gpu X -- bash chain.sh`: ảnh + perf bật/tắt + diag). Công cụ: `C:/Users/Admin/hp-world-work/lmproc/
+  lechan/` (mypair.py cặp REAL|GAME theo kích thước ảnh game, perfcmp.py, chain.sh, normtest.mjs, lcprobe.mjs đếm mesh hiển thị bật/tắt).
+
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào
