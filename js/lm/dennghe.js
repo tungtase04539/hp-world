@@ -30,7 +30,7 @@ const C = {
   bg: 0x66788a, bgD: 0x55657a, bgL: 0x7d8d9c,     // xanh xám (trụ, gờ, đai)
   white: 0xf4f4f4, roofLo: 0x8e6a56, roofHi: 0x986452, roofHC: 0x8a6e60, ridge: 0x7f6d60,
   under: 0x9a7658,   // FIXER v1: mặt dưới mái (ván lót + rui) — bản đầu woodD 0x4a3122 úp xuống ra tấm đen trên đầu người đứng sân
-  woodD: 0x4a3122, lacq: 0x8a2a1c, gold: 0xc9a24a, yellow: 0xd8b15c, cream: 0xe2d2a6,
+  woodD: 0x4a3122, diem: 0xc08a5c, lacq: 0x8a2a1c, gold: 0xc9a24a, yellow: 0xd8b15c, cream: 0xe2d2a6,
   stone: 0xa7a296, pave: 0xaaa098, urn: 0x5d4b33, iron: 0x2b2b2b, flagPole: 0x6b5a46, hydrant: 0xc1201a,
 };
 
@@ -87,17 +87,29 @@ function scroll(g, cx, cy, s, a0, dir = 1) {   // hoa văn mây cuộn
 }
 function drawAtlas(g, W, H, r) {
   g.clearRect(0, 0, W, H);
-  // --- ô gỗ chạm (nâu sẫm, nổi vàng đồng) ---
+  // --- ô gỗ chạm tầng diêm ---
+  // FIX w2-minor (23/10): bản cũ nền #3a2418→#2a180f + nét #120a06 — tầng diêm nằm trong bóng mái trên (chỉ nhận sáng trời) nên
+  // ra DẢI ĐEN như khe rỗng ở TIER 3 (pano_482 h090). Quy tắc §5b gỗ trong bóng hiên: màu SÁNG như gỗ lau dầu dưới nắng, tách
+  // tầng sáng–tối rõ, lòng nâu không đen. Ảnh: ô chạm nâu vừa, khung gỗ sáng, giữa ô là SONG THOÁNG (lòng nâu sẫm + chấn song sáng).
   { const [x0, y0, x1, y1] = RG.carve, w = x1 - x0, h = y1 - y0;
-    const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#3a2418'); gr.addColorStop(1, '#2a180f'); g.fillStyle = gr; g.fillRect(x0, y0, w, h);
-    g.strokeStyle = '#6e4e2c'; g.lineWidth = 6; g.strokeRect(x0 + 8, y0 + 8, w - 16, h - 16);
-    g.strokeStyle = '#1a0e08'; g.lineWidth = 3; g.strokeRect(x0 + 16, y0 + 16, w - 32, h - 32);
-    g.lineWidth = 4; g.lineCap = 'round';
-    for (const [cx, cy, s, a, d] of [[0.5, 0.5, 0.26, 0, 1], [0.3, 0.3, 0.14, 2, -1], [0.7, 0.3, 0.14, 1, 1], [0.3, 0.72, 0.14, 4, 1], [0.7, 0.72, 0.14, 3, -1], [0.5, 0.18, 0.08, 5, 1], [0.5, 0.84, 0.08, 1, -1]]) {
-      g.strokeStyle = '#120a06'; scroll(g, x0 + cx * w + 2, y0 + cy * h + 3, s * w, a, d);
-      g.strokeStyle = '#a07a40'; scroll(g, x0 + cx * w, y0 + cy * h, s * w, a, d);
+    g.fillStyle = '#d6a272'; g.fillRect(x0, y0, w, h);                                   // đố khung (bắt sáng)
+    const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#b98458'); gr.addColorStop(1, '#9a6a44');
+    g.fillStyle = gr; g.fillRect(x0 + 14, y0 + 14, w - 28, h - 28);                       // tấm ô hộc
+    g.strokeStyle = '#5c3c27'; g.lineWidth = 3; g.strokeRect(x0 + 15, y0 + 15, w - 30, h - 30);
+    // song thoáng giữa ô: lòng nâu sẫm + chấn song dọc/ngang sáng
+    const sx0 = x0 + w * 0.2, sx1 = x1 - w * 0.2, sy0 = y0 + h * 0.3, sy1 = y1 - h * 0.3;
+    g.fillStyle = '#4c3828'; g.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+    g.fillStyle = '#d8aa78';
+    for (let q = 1; q < 6; q++) g.fillRect(sx0 + q * (sx1 - sx0) / 6 - 3, sy0, 6, sy1 - sy0);
+    for (let q = 1; q < 4; q++) g.fillRect(sx0, sy0 + q * (sy1 - sy0) / 4 - 2.5, sx1 - sx0, 5);
+    g.strokeStyle = '#e2b47e'; g.lineWidth = 6; g.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+    // hoa văn mây cuộn chạm nổi trên/dưới song: bóng nâu + gờ sáng
+    g.lineWidth = 5; g.lineCap = 'round';
+    for (const [cx, cy, s, a, d] of [[0.32, 0.17, 0.11, 2, -1], [0.68, 0.17, 0.11, 1, 1], [0.32, 0.83, 0.11, 4, 1], [0.68, 0.83, 0.11, 3, -1]]) {
+      g.strokeStyle = '#6a4630'; scroll(g, x0 + cx * w + 2, y0 + cy * h + 3, s * w, a, d);
+      g.strokeStyle = '#ecc488'; scroll(g, x0 + cx * w, y0 + cy * h, s * w, a, d);
     }
-    for (const [cx, cy] of [[0.16, 0.12], [0.84, 0.12], [0.16, 0.88], [0.84, 0.88]]) { g.fillStyle = '#b08a46'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(x0 + cx * w + Math.cos(k * 1.571) * 7, y0 + cy * h + Math.sin(k * 1.571) * 7, 6, 4, k * 1.571, 0, 6.3); g.fill(); } }
+    for (const [cx, cy] of [[0.13, 0.1], [0.87, 0.1], [0.13, 0.9], [0.87, 0.9]]) { g.fillStyle = '#e0b860'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(x0 + cx * w + Math.cos(k * 1.571) * 7, y0 + cy * h + Math.sin(k * 1.571) * 7, 6, 4, k * 1.571, 0, 6.3); g.fill(); } }
   }
   // --- diềm thếp vàng: nền đỏ son, dải vàng trên, 4 mô-típ lá cuốn + răng cưa rủ ---
   { const [x0, y0, x1, y1] = RG.fascia, w = x1 - x0, h = y1 - y0, n = 4, mw = w / n;
@@ -438,12 +450,12 @@ export default {
         B.push(); const L = B.onWall(p0, p1);
         const np = Math.max(2, Math.round(L / (HI ? 1.0 : 1.6))), pw = L / np;
         for (let i = 0; i < np; i++) apanel(B, i * pw + 0.07, uy0 + 0.14, (i + 1) * pw - 0.07, uTop - 0.14, 0, RG.carve);
-        B.mat('wood').color(C.woodD);
+        B.mat('wood').color(C.diem);   // khung diêm trong bóng mái trên: gỗ SÁNG (woodD 0x4a3122 ra đen)
         for (let i = 0; i <= np; i++) B.box(i * pw, (uy0 + uTop) / 2, 0.03, 0.16, uTop - uy0, 0.12, { skip: ['bottom', 'top'] });
         B.box(L / 2, uy0 + 0.07, 0.03, L + 0.16, 0.14, 0.14, { skip: ['bottom'] }); B.box(L / 2, uTop - 0.07, 0.03, L + 0.16, 0.14, 0.14);
         B.pop();
       }
-      B.mat('flat').color(0x241c16); B.flatPoly(rect(U), uTop - 0.02, { up: false });
+      B.mat('flat').color(0x5c4030); B.flatPoly(rect(U), uTop - 0.02, { up: false });
     }
     // FIXER v1 (ảnh 482 h090/h135: mái hậu cung thấp, nâu cũ, khuất sau tường + cây): màu nâu già, mặt nguyệt NHỎ màu vữa, bỏ rồng
     const hi = vnRoofOn(B, U, uTop, { over: 0.7, slope: 0.5, color: C.roofHC, lift: 0.4, flare: 0.35, sag: 0.1 });
