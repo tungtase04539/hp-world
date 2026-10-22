@@ -21,7 +21,7 @@ export const LM_MODULES = {
   nhatho: null,      // Nhà thờ chính tòa — key 'cathedral'
   buudien: null,     // Bưu điện trung tâm — key 'postoffice'
   ga: null,          // Ga Hải Phòng — key 'station_bldg'
-  chuahang: null,    // Chùa Dư Hàng — key 'chuahang'
+  chuahang: 'chuahang.js',    // Chùa Dư Hàng — key 'chuahang' (thay assets/chuahang.glb + khối thủ tục 'lm_chuahang')
   nhnn: null,        // Ngân hàng Nhà nước — key 'nhnn'
   nhahat: null,      // Nhà hát lớn — key 'opera' (chân dung Bác + băng rôn chữ chuẩn nằm trên GLB: builder phải tự dựng lại)
 };
