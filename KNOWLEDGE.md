@@ -564,6 +564,26 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 - **fb_probe tách dải con** (100 view `e_val/ids_fb100.json`): mặt nhà (trên chân trời) S game = thật (0,160) sau COL_V7, V 0,404 vs
   0,488; dải DƯỚI (trệt/biển/hàng) S 0,137 vs 0,197 ⇒ thiếu sắc của dải chung nằm ở TRỆT, không phải tường. V thiếu là ÁNH SÁNG (mặt
   khuất nắng chỉ đèn bán cầu; `wallGain` 1,25 → 1,8 chỉ +0,036 V) — đòn bẩy là phơi sáng/đèn bán cầu, không phải màu tường.
+- **WP7-D bộ kiểu nhà (22/10/2026, nhánh `w7rd`, chi tiết `docs/wave7/WP7-D.md`):**
+  - **BẪY cellsink "chặn nhau":** luật 3c "nhà ô KHÁC còn giữ đè > 15 % nhà hero ⇒ không gỡ" phải chỉ tính nhà ô SẼ CÒN — tính cả
+    nhà ô đang được gỡ thì 2 nhà ô cùng đè 1 nhà hero chặn nhau, cả hai giữ, nhà hero thật bị claim giết (pano_275 h135: dãy trường
+    3 tầng sát vỉa hè mất, khung = sân trống + tường hông "xám trơn"; KHÔNG phải lỗi herokit). Nay lặp tới điểm bất động (6 nhà ô
+    thêm bị gỡ toàn thành phố). Chẩn đoán nhà thật chết: `__hp.footprints.D.dead[b]` + `claims.claimOverlapFrac`, và
+    `cellsink.cellSinkReport().heroCand` (cột 7 = gỡ?).
+  - **Mặt nạ mặt hero (D1):** `HERO[i][8]` = bit cung 22,5° pháp tuyến ngoài ĐỒNG Ý | CHỐNG × 65536; runtime CHỈ bỏ mặt ở cung
+    CHỐNG (quan sát ≤ 30 m tả nhà ống). Bản "chỉ mặt đồng ý" thua giám khảo (dãy ngân hàng 3 lô pano_354: điểm chạm quan sát rơi cạnh
+    hông → mặt phố mất dải biển). Điểm chạm = pano + hướng tâm quan sát × d (R.hits không giữ cạnh chạm) — đủ cho cung, không đủ cho
+    cạnh chính xác. Tách KIỂU DỰNG theo mặt cần citygen.
+  - **Chương trình hero mới không thêm vào `tools/hero_prog.mjs`** (process_buildings 10c dùng chung → đổi buildings_real): 'site'
+    = PROG.length, ghi `HERO_PROG` mở rộng. Mọi nhà có chương trình bị citygen tắt chi tiết fabric (`!HPg`: ban công, điều hoà, mái
+    hiên, biển dọc, đồ mái) + ép biển chế độ 1/2 ⇒ KHÔNG dùng chương trình làm "móc" trang trí cho nhà thường. Trang trí thuộc địa
+    (gờ phào/gờ tầng/trụ áp) đã có ở `citygen.classicKit` cho mọi RS.COL/NEO/VILLA.
+  - Công trường: footprint gộp (nhà thuốc + công trình kề, pano_357) ⇒ cần ≥ 67 % trọng số quan sát gần là 'construction', 50 % sai.
+    Raster landuse đè lớp BLD lên nhà ⇒ không đọc được OSM 'construction' dưới nhà.
+  - Biển phủ SHOP_SIGNS: nền = vân tay `bgR/G/B` của nhà neo; vân tay size 'none' ⇒ không neo lên nhà đó.
+  - Giám khảo ghép cặp vòng 2 (449 view, ab_select ≥ 2 %, k = 2): mặt tiền SAU 114 / TRƯỚC 71 / hoà 217 (61,6 %, Wilson thấp
+    0,544 — improved), khối nhà 18 / 7 (72 %, 0,524 — improved); đối chứng 47 view hoà 44/47. ab_select 2 % vẫn bắt nhiễu cây/xe
+    (~25 % "affected" là nhiễu, giám khảo cho hoà).
 
 ### Lốm đốm mặt tiền + biển/tầng trên/kiểu dựng — đợt 7 phần còn lại WP7-B (22/10/2026; `docs/wave7/WP7-B.md` §B3–B6)
 - **NGUỒN LỐM ĐỐM (G23) = varying số nguyên bị nội suy, KHÔNG phải mip.** `aFac`/`aFp` (u8) tới fragment qua nội suy phối cảnh: 64 →
@@ -1282,6 +1302,16 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   xa > 2 SE. Perf cùng phiên: RTX 4060 tier 3 calls −1,1 %/tris −1,7 % (nhiễu góc), hpReady +0,12 s (trung vị +0,01); 890M tier 1
   calls −0,03 %, tris +0,02 %, hpReady −0,24 s; VRAM không đổi. Cổng: diag full + lite, tour 27, mobile — 0 lỗi JS; waterbfs,
   check_assets, check_herokit 708/708, tests/pages 24/24. DeepSeek $2,37. Chi tiết + bẫy: §8b "Atlas mặt tiền đợt 7".
+- **2026-10-22 (đợt 7 phần còn lại — WP7-D bộ kiểu nhà, nhánh `w7rd`, `docs/wave7/WP7-D.md`):** (1) **pano_275 h135 "hero trường
+  tường xám trơn"** — nguyên nhân thật: cellsink 3c để 2 nhà ô (`tx_school` + `v6_hbt_thuvien151`) CHẶN NHAU ⇒ cả hai giữ, nhà
+  hero trường b29606/b29597 bị claim giết; sửa bằng điểm bất động (chỉ nhà ô còn lại mới chặn) — +6 nhà ô gỡ (thêm cặp ngân hàng
+  hàng cột 524/525, văn phòng trùng 509/357). (2) D1 mặt nạ mặt hero `HERO[i][8]` (bỏ đồ 3D hero ở mặt ảnh gần nói nhà ống; 548
+  hero có mặt nạ, 153 có cung chống). (3) D3 chương trình 'site' 10 công trường ảnh xác nhận (lưới U_NET + giàn giáo + cẩu tháp khi
+  có). (4) D4 nền biển SHOP_SIGNS = màu nền biển ảnh của nhà neo; nhà vân tay 'none' không nhận biển; test tuân thủ biển.
+  D2 trang trí thuộc địa: đã có ở `classicKit` (W4-C) — không thêm. Giám khảo ghép cặp 449 view k = 2: mặt tiền 114/71 (61,6 %,
+  Wilson thấp 0,544), khối nhà 18/7 (72 %, 0,524) ⇒ improved; đối chứng 47 view hoà. Perf: RTX 4060 t3 lệnh vẽ −0,5 %, tam giác
+  −0,01 %, hpReady min ±0; 890M t1 −0,3 % / −0,1 % / −0,39 s. diag full+lite, tour 0 lỗi JS. DeepSeek $1,79.
+
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào

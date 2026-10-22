@@ -18087,6 +18087,17 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // (2,95-3,85 m — đè lên biển vẽ trong atlas), quay theo pháp tuyến cạnh; biển trùng chỗ (530/954 trùng toạ độ) rải dọc
     // mặt tiền, không chồng nhau; không có mặt tiền gần → bỏ (hết biển lơ lửng).
     let _anchor = null;
+    // WP7-D D4 (22/10/2026): MÀU NỀN biển theo VÂN TAY ẢNH của nhà được neo (RBF1 bg, tools/gen_facade_fp.mjs) thay bảng 6 màu;
+    // vân tay nói 'none' (ảnh thấy nhà này KHÔNG có biển) → không neo biển lên nhà đó. _sgFp(b): −1 không rõ · 0 không biển ·
+    // 1 có biển (+ màu nền _sgBg(b) dạng '#rrggbb' hoặc null). Chữ: sáng trên nền tối, tối trên nền sáng (nền ảnh đã gồm phai nắng).
+    const _sgD = _fab ? fabricData() : null;
+    const _sgE = (b) => (_sgD && _sgD.fpE && b >= 0 ? _sgD.fpE[b] : -1);
+    const _sgFp = (b) => { const e = _sgE(b); if (e < 0) return -1; const s = _sgD.fp.size[e]; return s === 255 ? -1 : s === 0 ? 0 : 1; };
+    const _sgBg = (b) => {
+      const e = _sgE(b); if (e < 0 || _sgD.fp.size[e] === 0 || _sgD.fp.size[e] === 255) return null;
+      const r = _sgD.fp.bgR[e], g = _sgD.fp.bgG[e], bl = _sgD.fp.bgB[e]; if (r === 255 && g === 255 && bl === 255) return null;
+      return [r, g, bl];
+    };
     if (_fab) {
       const FE = _fab.frontEdges, G = new Map(), gk = (i, j) => i * 100003 + j, CS = 16;
       FE.forEach((e, k) => {
@@ -18108,13 +18119,14 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
         if (cand.length && FE[cand[0][1]][8] === 5 && /NGÂN HÀNG/.test(name || '')) return null;
         for (let c = 0; c < Math.min(4, cand.length); c++) {
           const [, k, s0] = cand[c], e = FE[k], L = Math.hypot(e[2] - e[0], e[3] - e[1]); if (L < 2.6 || e[8] === 5) continue;
+          if (_sgFp(e[7]) === 0) continue;   // WP7-D D4: vân tay ảnh của nhà này nói KHÔNG biển → không dán biển lên nó
           const w = Math.min(4.2, L - 0.3); let list = occ.get(k); if (!list) occ.set(k, list = []);
           for (let o = 0; o < 8; o++) {
             const s = s0 + (o % 2 ? 1 : -1) * Math.ceil(o / 2) * (w + 0.2), lo = Math.max(0.15, Math.min(L - 0.15 - w, s - w / 2));
             if (list.some(([a0, a1]) => lo < a1 + 0.2 && lo + w > a0 - 0.2)) continue;
             list.push([lo, lo + w]);
             const m = (lo + w / 2) / L, px = e[0] + (e[2] - e[0]) * m + e[4] * 0.27, pz = e[1] + (e[3] - e[1]) * m + e[5] * 0.27;   // 0,27 m: trước mặt hộp biển 3D (0,22)
-            return [px, e[6] + 3.4, pz, Math.atan2(e[4], e[5]), w];
+            return [px, e[6] + 3.4, pz, Math.atan2(e[4], e[5]), w, e[7]];
           }
         }
         return null;
@@ -18132,9 +18144,10 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = F0; let fCur = F0;
       items.forEach(([, , , name], k) => {
         const cx = (k % COLS) * CELL_W, cy = ((k / COLS) | 0) * CELL_H;
-        g.fillStyle = bg[(name.length + k) % bg.length]; g.fillRect(cx, cy, CELL_W, CELL_H);
+        const an = _anchor ? _anchor[a * PER + k] : null, pb = an ? _sgBg(an[5]) : null;   // WP7-D D4: nền ảnh thật
+        g.fillStyle = pb ? `rgb(${pb[0]},${pb[1]},${pb[2]})` : bg[(name.length + k) % bg.length]; g.fillRect(cx, cy, CELL_W, CELL_H);
         g.fillStyle = 'rgba(20,16,10,0.14)'; g.fillRect(cx, cy + CELL_H * 0.72, CELL_W, CELL_H * 0.28);
-        g.fillStyle = '#f2efe6';
+        g.fillStyle = pb && (0.2126 * pb[0] + 0.7152 * pb[1] + 0.0722 * pb[2]) > 150 ? '#2a2622' : '#f2efe6';
         if (fCur !== F0) { g.font = F0; fCur = F0; }
         const tw = g.measureText(name).width;
         if (tw > TW) { fCur = 'bold ' + Math.max(22, Math.floor(44 * TW / tw)) + 'px system-ui, sans-serif'; g.font = fCur; }

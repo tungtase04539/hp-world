@@ -553,8 +553,11 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
   // diện tích (xấp xỉ, m²) mỗi nhà thật bị các nhà ô DANH TÍNH còn giữ đè lên — nhà hero mà nhà ô KHÁC (giữ lại) vẫn đè
   // > 15% thì citygen sẽ giết nó theo claim 'cell' ⇒ gỡ nhà ô này chỉ để lại khoảng trống (phản biện r3: pano_510/235 văn phòng
   // b2805 bị biệt thự 'v4_lejardin_villa' đè 20% → 'dl_caooc_mk' phải GIỮ)
-  const coverB = new Map(), stepOf = (it) => Math.max(1, Math.ceil(it.keys.length / 150));
-  for (const o of bl) if (!o.removed && o.kind !== 'house' && o.perB) for (const [b, c] of o.perB) coverB.set(b, (coverB.get(b) || 0) + c * stepOf(o));
+  // WP7-D (22/10/2026): "nhà ô KHÁC giữ lại" = nhà ô SẼ CÒN sau bước này. Bản cũ cộng cả nhà ô ĐANG được gỡ ⇒ 2 nhà ô cùng đè 1
+  // nhà hero CHẶN NHAU, cả hai giữ lại, cả hai nhà hero chết (pano_275 h135/274: 'tx_school' + 'v6_hbt_thuvien151' cùng đè trường
+  // b29597 ⇒ dãy trường 3 tầng b29606 sát vỉa hè bị claim giết, khung thành sân trống + tường trơn nhà sau). Nay lặp tới điểm
+  // bất động: chỉ nhà ô KHÔNG thuộc tập gỡ mới chặn (tập gỡ chỉ co lại ⇒ dừng).
+  const stepOf = (it) => Math.max(1, Math.ceil(it.keys.length / 150)), heroRows = [];
   for (const it of bl) {
     if (it.removed || it.kind === 'house' || it.kind === 'bespoke') continue;
     const n = it.keys.length, tot = it.nS || 1;
@@ -579,17 +582,24 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
       for (let j = 0; j < n; j += step) { t2++; const b = G.at(KX(keys[j]) + 0.5, KZ(keys[j]) + 0.5); if (b >= 0 && heroB(b)) h2++; }
       fracS = t2 ? h2 / t2 : 0;
     }
-    let blocked = false;
-    for (const b of seen) { const own = (it.perB.get(b) || 0) * stepOf(it); if ((coverB.get(b) || 0) - own > 0.15 * heroB(b)) blocked = true; }
     let progMax = 0, pa = -1;   // chương trình nhà hero chiếm nhiều khối đặc nhất (báo cáo + luật chùa)
     for (const [b, cnt] of it.perB || []) if (heroB(b) && cnt > pa) { pa = cnt; progMax = heroP(b); }
     let pagoda = np === HP.PAGODA; for (const b of seen) if (heroP(b) === HP.PAGODA) pagoda = true;
     const keepId = !HERO_ALLOW.has(it.name) && (pagoda || it.kind === 'heritage' || area >= 1500);
-    const ok = hOK && !blocked && !keepId && (np ? famNear && fracS >= 0.3 : frac >= 0.5);
-    if (!hit && !ok) continue;
-    heroCand.push([it.name, it.kind, +frac.toFixed(2), n, Math.round(area), +it.height.toFixed(1), [...seen].join('+'), ok ? 1 : 0, Math.round(it.cx), Math.round(it.cz), progMax, keepId ? 1 : 0]);
-    if (!ok) continue;
-    it.removed = 'hero'; nHero++;
+    const ok0 = hOK && !keepId && (np ? famNear && fracS >= 0.3 : frac >= 0.5);   // mọi điều kiện trừ "bị nhà ô còn lại chặn"
+    if (!hit && !ok0) continue;
+    heroRows.push({ it, seen, ok: ok0, row: [it.name, it.kind, +frac.toFixed(2), n, Math.round(area), +it.height.toFixed(1), [...seen].join('+'), 0, Math.round(it.cx), Math.round(it.cz), progMax, keepId ? 1 : 0] });
+  }
+  for (let pass = 0; pass < 16; pass++) {
+    const cov = new Map(), gone = new Set(heroRows.filter((h) => h.ok).map((h) => h.it));
+    for (const o of bl) if (!o.removed && !gone.has(o) && o.kind !== 'house' && o.perB) for (const [b, c] of o.perB) cov.set(b, (cov.get(b) || 0) + c * stepOf(o));
+    let changed = false;
+    for (const h of heroRows) if (h.ok) for (const b of h.seen) if ((cov.get(b) || 0) > 0.15 * heroB(b)) { h.ok = false; changed = true; break; }
+    if (!changed) break;
+  }
+  for (const h of heroRows) {
+    h.row[7] = h.ok ? 1 : 0; heroCand.push(h.row);
+    if (h.ok) { h.it.removed = 'hero'; nHero++; }
   }
   // 4) trùng lặp giữa các nhà còn lại (ưu tiên: danh tính > nhà; khớp nhà thật hơn; chi tiết hơn; vẽ trước)
   const surv = bl.filter((it) => !it.removed);
