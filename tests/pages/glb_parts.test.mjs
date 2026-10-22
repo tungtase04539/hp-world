@@ -83,9 +83,12 @@ test('checkOutput: tệp KHÔNG phải OVERSIZE > 25 MiB vẫn bị từ chối;
   assert.deepEqual(checkOutput([{ path: 'assets/lechan.glb.part0', size: 24 * MiB }, { path: 'assets/lechan.glb.part1', size: 5 * MiB }], rules), []);
 });
 
-test('client: glbPartURL giữ truy vấn ?v=; nối các phần TRÙNG TỪNG BYTE; phần thiếu / sai cỡ / sai magic → lỗi', async () => {
-  assert.equal(glbPartURL('assets/lechan.glb?v=8b8e42c', 0), 'assets/lechan.glb.part0?v=8b8e42c');
-  assert.equal(glbPartURL('assets/lechan.glb', 3), 'assets/lechan.glb.part3');
+test('client: glbPartURL giữ truy vấn ?v= + ghi cỡ phần &p=; nối các phần TRÙNG TỪNG BYTE; phần thiếu / sai cỡ / sai magic → lỗi', async () => {
+  assert.equal(glbPartURL('assets/lechan.glb?v=8b8e42c', 0), 'assets/lechan.glb.part0?v=8b8e42c&p=' + GLB_PART_BYTES);
+  assert.equal(glbPartURL('assets/lechan.glb', 3, 1000), 'assets/lechan.glb.part3?p=1000');
+  // LUẬT (phản biện w22 A): khoá cache của một phần = SHA × cỡ phần. Cùng SHA, đổi GLB_PART_BYTES → URL part0 KHÁC
+  // (_headers immutable 1 năm + sw.js cache-first không thể trả part0 cỡ cũ cho client mới).
+  assert.notEqual(glbPartURL('assets/lechan.glb?v=8b8e42c', 0, 24 * MiB), glbPartURL('assets/lechan.glb?v=8b8e42c', 0, 20 * MiB));
   const P = 1000;
   for (const len of [12, 999, 1000, 1001, 2500, 3000]) {
     const b = fakeGlb(len);
@@ -96,29 +99,52 @@ test('client: glbPartURL giữ truy vấn ?v=; nối các phần TRÙNG TỪNG B
   }
   const b = fakeGlb(2500);
   const parts = splitPlan('x.glb', 2500, P).map((x) => ab(b.subarray(x.start, x.end)));
-  assert.throws(() => joinGlbParts(parts.slice(0, 2), P), /3/);
-  assert.throws(() => joinGlbParts([parts[0], parts[1], parts[2].slice(1)], P), /phần 2/);
-  assert.throws(() => joinGlbParts([new ArrayBuffer(4)], P), /ngắn/);
-  assert.throws(() => joinGlbParts([new ArrayBuffer(16)], P), /magic/);
-  // fetchGlbParts qua một fetchFn giả (như Worker): tải part0 trước, rồi các phần còn lại; 404 → reject
-  const served = new Map(splitPlan('assets/x.glb', 2500, P).map((x) => [x.path + '?v=abc', ab(b.subarray(x.start, x.end))]));
+  // lỗi DỮ LIỆU mang err.permanent (assets.js bỏ cuộc ngay, không tải lại 24 MiB vô ích)
+  const perm = (re) => (e) => re.test(e.message) && e.permanent === true;
+  assert.throws(() => joinGlbParts(parts.slice(0, 2), P), perm(/3/));
+  assert.throws(() => joinGlbParts([parts[0], parts[1], parts[2].slice(1)], P), perm(/phần 2/));
+  assert.throws(() => joinGlbParts([new ArrayBuffer(4)], P), perm(/ngắn/));
+  assert.throws(() => joinGlbParts([new ArrayBuffer(16)], P), perm(/magic/));
+  // part0 cỡ CŨ (bản cache trước khi đổi PART): sai cỡ → permanent
+  assert.throws(() => joinGlbParts([ab(b.subarray(0, 1200)), ab(b.subarray(1200, 2400)), ab(b.subarray(2400))], P), perm(/phần 0/));
+  // fetchGlbParts qua một fetchFn giả (như Worker): tải part0 trước, rồi các phần còn lại; 404 → reject (KHÔNG permanent)
+  const served = new Map(splitPlan('assets/x.glb', 2500, P).map((x) => [x.path + '?v=abc&p=' + P, ab(b.subarray(x.start, x.end))]));
   const asked = [];
   const fetchFn = async (u) => { asked.push(u); if (!served.has(u)) throw new Error('HTTP 404'); return served.get(u).slice(0); };
   const got = await fetchGlbParts('assets/x.glb?v=abc', fetchFn, P);
   assert.ok(Buffer.from(got).equals(b));
-  assert.deepEqual(asked, ['assets/x.glb.part0?v=abc', 'assets/x.glb.part1?v=abc', 'assets/x.glb.part2?v=abc']);
-  served.delete('assets/x.glb.part2?v=abc');
-  await assert.rejects(fetchGlbParts('assets/x.glb?v=abc', fetchFn, P), /404/);
+  assert.deepEqual(asked, [0, 1, 2].map((i) => `assets/x.glb.part${i}?v=abc&p=${P}`));
+  served.delete('assets/x.glb.part2?v=abc&p=' + P);
+  await assert.rejects(fetchGlbParts('assets/x.glb?v=abc', fetchFn, P), (e) => /404/.test(e.message) && !e.permanent);
   await assert.rejects(fetchGlbParts('assets/nothing.glb?v=abc', fetchFn, P), /404/);
+});
+
+test('assets.js: tải hỏng thử lại CÓ GIỚI HẠN + giãn cách, lỗi dữ liệu bỏ cuộc ngay, \'failed\' không chặn lite/busy', () => {
+  const onFail = assetsJs.match(/\nfunction onFail\(d, err\) \{[\s\S]*?\n\}\r?\n/)[0];
+  assert.match(assetsJs, /const ASSET_MAX_TRIES = [2-5];/);
+  assert.match(onFail, /err\.permanent/);
+  assert.match(onFail, /d\.state = 'failed'/);
+  assert.match(onFail, /setTimeout\(/, 'thử lại sau một khoảng chờ, không ngay lập tức');
+  // vòng lặp cũ: hết nhánh lite là 'idle' rồi pump() ngay → preload hỏng khởi động lại tức thì (~20 lần/s)
+  const tail = onFail.slice(onFail.indexOf('d.fails = (d.fails || 0) + 1'));
+  assert.ok(tail.length > 30 && !/d\.state = 'idle';\s*(report\(\);\s*)?pump\(\)/.test(tail));
+  assert.match(assetsJs, /function pumpLite\(\) \{\r?\n.*d\.state !== 'done' && d\.state !== 'failed'/);
+  assert.match(assetsJs, /export function assetsBusy\(\) \{[^\n]*_retrying > 0/);
+  // chỉ 'idle' được khởi động lại (pump + updateAssets) → 'retry'/'failed' không bị nhặt
+  assert.match(assetsJs, /REGISTRY\.find\(\(d\) => d\.preload && d\.state === 'idle'\)/);
 });
 
 test('sw.js: các phần GLB (.glb.part<i>?v=<SHA>) là tệp nặng bất biến — cache-first như GLB nguyên tệp', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   // eslint-disable-next-line no-new-func
   const HEAVY = new Function(sw.match(/^const HEAVY = .*$/m)[0] + '\nreturn HEAVY;')();
-  const imm = /\/\\\.glb\(\\\.part\\d\+\)\?\\\?v=\[0-9a-f\]\{7,40\}\$\/i/;
-  assert.match(sw, imm);
-  for (const u of ['https://h.example/assets/lechan.glb.part0?v=8b8e42c', 'https://h.example/assets/lechan.glb.part12?v=8b8e42c', 'https://h.example/assets/ga.glb?v=8b8e42c', 'https://h.example/assets/ga.glb']) assert.ok(HEAVY.test(u), u);
+  // regex cache-first cùng origin (dòng `self.location.origin && /…/i.test(req.url)`) — thử bằng URL thật client sinh ra
+  // eslint-disable-next-line no-new-func
+  const IMM = new Function('return ' + sw.match(/self\.location\.origin && (\/.+\/i)\.test\(req\.url\)/)[1])();
+  const sha = '8b8e42c';
+  for (const u of [glbPartURL(`https://h.example/assets/lechan.glb?v=${sha}`, 0), glbPartURL(`https://h.example/assets/lechan.glb?v=${sha}`, 12, 1000), `https://h.example/assets/ga.glb?v=${sha}`]) assert.ok(IMM.test(u), 'bất biến: ' + u);
+  for (const u of [`https://h.example/assets/lechan.glb.part0?v=${sha}`, 'https://h.example/assets/ga.glb', `https://h.example/assets/ga.glb?v=${sha}&p=1`, 'https://h.example/assets/lechan.glb.part0?v=main&p=1']) assert.ok(!IMM.test(u), 'không cache-first: ' + u);
+  for (const u of [glbPartURL('https://h.example/assets/lechan.glb?v=8b8e42c', 0), 'https://h.example/assets/lechan.glb.part12?v=8b8e42c', 'https://h.example/assets/ga.glb?v=8b8e42c', 'https://h.example/assets/ga.glb']) assert.ok(HEAVY.test(u), u);
   for (const u of ['https://h.example/js/glbparts.js', 'https://h.example/assets/x.glb.partial.js']) assert.ok(!HEAVY.test(u), u);
 });
 

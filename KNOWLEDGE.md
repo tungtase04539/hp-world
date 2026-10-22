@@ -343,8 +343,11 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
   nén lại (quy tắc chất lượng tối đa) ⇒ `tools/build_pages.mjs` phát hành nó dưới dạng `assets/x.glb.part0…partN` = cắt NGUYÊN BYTE
   của blob, mỗi phần `GLB_PART_BYTES` = 24 MiB (phần cuối là phần còn lại; lechan → 25.165.824 + 5.717.772), KHÔNG có tệp nguyên.
   Client (`fetchBuffer`, CHỈ `ASSET_SRC === 'pages'`, CHỈ tên trong OVERSIZE — so đường dẫn bỏ `?v=`): `fetchGlbParts` tải
-  `x.glb.part0?v=<SHA>` qua Worker như mọi GLB, đọc tổng độ dài ở header GLB (byte 8–11 LE, kiểm magic `glTF`), n = ceil(len/PART),
-  tải part1…n-1 SONG SONG, kiểm từng phần đúng cỡ + tổng = header rồi nối thành một ArrayBuffer → `loader.parse` như cũ. Lỗi bất kỳ
+  `x.glb.part0?v=<SHA>&p=<PART>` qua Worker như mọi GLB, đọc tổng độ dài ở header GLB (byte 8–11 LE, kiểm magic `glTF`), n = ceil(len/PART),
+  tải part1…n-1 SONG SONG, kiểm từng phần đúng cỡ + tổng = header rồi nối thành một ArrayBuffer → `loader.parse` như cũ. **`&p=` là
+  BẮT BUỘC**: `/assets/*` immutable 1 năm + sw.js cache-first ⇒ khoá cache của một phần phải = SHA × cỡ phần, nếu không thì đổi
+  `GLB_PART_BYTES` (cùng SHA) làm trình duyệt cũ nhận part0 cỡ cũ mãi mãi (tệp trên đĩa vẫn `x.glb.part<i>`, Cloudflare/http.server
+  bỏ qua truy vấn; test glb_parts ghim luật). Lỗi dữ liệu (magic/cỡ/số phần) mang `err.permanent` → `onFail` bỏ cuộc ngay. Lỗi bất kỳ
   (404, cỡ sai) = reject như một lần tải hỏng → `onFail`/lite→bản gốc giữ nguyên. 'local' (localhost) và 'cdn' tải nguyên tệp;
   `assets_lite/` không bao giờ chia (nhỏ). PART MỘT nguồn: `GLB_PART_BYTES` trong js/glbparts.js (không phụ thuộc gì, chạy cả
   trình duyệt lẫn node test); build_pages ĐỌC nó từ object git của CHÍNH commit đang dựng (`parseGlbPartBytes`, dạng `a * b * c`),
@@ -1233,6 +1236,18 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (w22-split FIXER vòng 1 — tải GLB hỏng không còn lặp vô hạn; cỡ phần nằm trong URL):** phản biện tái hiện: xoá
+  `lechan.glb.part1` → 100 s có 1940 lần tải part0 (24 MiB/lần ≈ 46 GB), 1966 lỗi console, `assetsBusy()` không bao giờ lặng. Gốc:
+  `onFail` đặt `'idle'` rồi `pump()` NGAY → `pump` nhặt lại đúng preload vừa hỏng (lỗi CŨ, trước đây chỉ tốn một 404 nhỏ/lần; model
+  không preload thì `updateAssets` nhặt lại mỗi 0,4 s). Sửa `js/assets.js`: tối đa `ASSET_MAX_TRIES` = 3 lần cho mỗi bản (gốc/lite;
+  lite → gốc vẫn chuyển NGAY, đếm lại), chờ 2 s rồi 8 s ở trạng thái `'retry'` (không ai nhặt; `assetsBusy` tính `_retrying`), hết lượt
+  hoặc `err.permanent` (js/glbparts.js: magic/header/cỡ/số phần sai — tải lại cùng URL không thể khác) → `'failed'` vĩnh viễn, một
+  `console.error`; `pumpLite` coi `'failed'` như xong (trước: một preload hỏng chặn mọi bản lite). Thanh tiến trình màn chờ vẫn chỉ
+  đếm `'done'` (không báo 100 % giả). Phát hiện 2: URL phần chỉ có `?v=<SHA>` mà `_headers` immutable 1 năm + SW cache-first ⇒ đổi
+  `GLB_PART_BYTES` cùng SHA = part0 cỡ cũ từ cache mãi mãi → nay `glbPartURL(url, i, part)` thêm `&p=<PART>`; regex cache-first của
+  sw.js nhận `.glb?v=<sha>` hoặc `.glb.part<i>?v=<sha>&p=<n>`. Test glb_parts: URL đổi khi PART đổi, lỗi dữ liệu `permanent` còn 404
+  thì không, regex SW thử bằng URL do `glbPartURL` sinh, chính sách thử lại trong assets.js; tests/pages 33/33.
 
 - **2026-10-22 (w22-split — GLB QUÁ KHỔ lên Cloudflare KHÔNG giảm chất lượng):** lechan.glb (29,5 MiB, meshopt + JPEG 4096²) bỏ
   khỏi IP_REMOVED ở 1a07e4a nhưng `build_pages` TỪ CHỐI (> 25 MiB/tệp) → không deploy được. Nén lại texture bị cấm ⇒ chia NGUYÊN

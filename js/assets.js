@@ -234,7 +234,7 @@ function start(d) {
   if (d.state !== 'idle') return;
   d.state = 'loading';
   loadingCount++;
-  if (toastFn && d.name && !d.forceFull) toastFn(`⏳ Đang tải ${d.name}…`);
+  if (toastFn && d.name && !d.forceFull && !d.fails) toastFn(`⏳ Đang tải ${d.name}…`);
   const p = (d.buf && !d.forceFull) ? d.buf : fetchBuffer(assetURL(d.url, d.forceFull));
   d.buf = null;
   p.then((buf) => new Promise((res, rej) => loader.parse(buf, '', res, rej)))
@@ -242,16 +242,36 @@ function start(d) {
     .catch((err) => onFail(d, err));
 }
 
+// Tải hỏng: THỬ LẠI CÓ GIỚI HẠN + giãn cách (w22 phản biện A: trước đây state 'idle' + pump() ngay → preload hỏng tải lại
+// liên tục ~20 lần/s; với GLB chia phần mỗi lần là nguyên part0 24 MiB — đo 1940 lần/100 s ≈ 46 GB). Thử tối đa
+// ASSET_MAX_TRIES lần (bản đang dùng: gốc hoặc lite), cách 2 s rồi 8 s; lỗi dữ liệu vĩnh viễn (err.permanent — js/glbparts.js:
+// magic/cỡ phần sai, tải lại cùng URL không thể khác) → bỏ cuộc NGAY. Hết lượt → state 'failed': không ai khởi động lại
+// (pump/updateAssets chỉ nhặt 'idle'), pumpLite coi như đã xong, assetsBusy() lặng. Lite → bản gốc vẫn chuyển NGAY, đếm lại từ 0.
+const ASSET_MAX_TRIES = 3;
+const ASSET_RETRY_MS = [2000, 8000];
+let _retrying = 0;               // số model đang chờ thử lại (assetsBusy tính là bận)
 function onFail(d, err) {
   loadingCount--;
   d.state = 'idle';
   if (LITE && !d.forceFull) {
     d.forceFull = true;            // bản lite hỏng/thiếu → bản GỐC, thử lại NGAY (không đợi tick 0.4 s)
+    d.fails = 0;
     console.warn('[asset] lite lỗi, chuyển bản gốc:', d.url, err && err.message);
     start(d);
     return;
   }
-  console.error('asset load', d.url, err);
+  d.fails = (d.fails || 0) + 1;
+  const permanent = !!(err && err.permanent);
+  if (permanent || d.fails >= ASSET_MAX_TRIES) {
+    d.state = 'failed';
+    console.error(`asset load ${d.url}: bỏ cuộc sau ${d.fails} lần${permanent ? ' (lỗi dữ liệu, thử lại vô ích)' : ''}`, err);
+  } else {
+    d.state = 'retry';
+    _retrying++;
+    const ms = ASSET_RETRY_MS[Math.min(d.fails - 1, ASSET_RETRY_MS.length - 1)];
+    console.warn(`asset load ${d.url}: lỗi lần ${d.fails}/${ASSET_MAX_TRIES}, thử lại sau ${ms / 1000} s`, err && err.message);
+    setTimeout(() => { _retrying--; d.state = 'idle'; if (d.preload) pump(); }, ms);
+  }
   report();
   pump();
 }
@@ -451,7 +471,7 @@ export function pumpAssetUploads(budgetMs = 0) {
   }
 }
 // autoQuality bỏ qua các cửa sổ đo trong lúc còn tải/hiện model (khựng streaming từng làm máy mạnh bị hạ cấp).
-export function assetsBusy() { return loadingCount > 0 || _reveal.length > 0 || liteLoading; }
+export function assetsBusy() { return loadingCount > 0 || _reveal.length > 0 || liteLoading || _retrying > 0; }
 
 // ---------- LOD địa danh + cull caster bóng ----------
 // d.lod = { state: 'pending' | 'loading' | 'ready' | 'failed' | 'none',
@@ -475,7 +495,7 @@ function trackLod(d, roots) {
 // 1 bản lite/lúc và KHÔNG tranh với bản gốc: chỉ khi không còn model nào đang tải/hiện và preload đã xong hết.
 // Ưu tiên model XA NHẤT: đang vẽ ~300k tam giác chỉ để hiện vài trăm pixel, đổi sang lite lợi ngay.
 function pumpLite() {
-  if (liteLoading || loadingCount > 0 || _reveal.length || REGISTRY.some((d) => d.preload && d.state !== 'done')) return;
+  if (liteLoading || loadingCount > 0 || _reveal.length || _retrying || REGISTRY.some((d) => d.preload && d.state !== 'done' && d.state !== 'failed')) return;
   let best = null, bd = -1;
   for (const d of REGISTRY) {
     if (!d.lod || d.lod.state !== 'pending') continue;
