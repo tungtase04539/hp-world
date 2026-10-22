@@ -1384,6 +1384,15 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - **D1-17b trang phục:** `humanoidGeometry` DÙNG CHUNG position/normal/skin với bộ đệm gốc của `models_kit.js` — gộp mũ/lớp ngoài phải
   COPY các mảng sang BufferGeometry mới (chỉ số xương = thứ tự `order` của character.js); dispose hình cũ vẫn an toàn (three tải lại
   đệm dùng chung ở khung sau). Đồ cầm: primitive có `uv` + chỉ số → `toNonIndexed()` + bỏ `uv` trước `mergeGeometries`.
+- **D1-24 dáng cử chỉ người khác (nhánh `dot1b`):** KHÔNG thêm thuộc tính instance — kênh đi qua `aWalk`/`aPhase` SẴN CÓ của vật liệu
+  `traffic_walk` (`aWalk = 2·dáng + trọng số`, `aPhase` = giây cử chỉ; giao thông ghi `aWalk ∈ [0, 1]` ⇒ `floor(aWalk/2) = 0` ⇒ nhánh cũ
+  từng phép tính) → 0 chương trình, 0 draw call. Nhánh dáng (`kitEmotePose`, 8 dáng `KIT_POSE`) đặt TRƯỚC chuỗi xoay cũ và `return`
+  riêng; tay có thêm xoay Z (dạng) + Y (khép ngang) — chỉ gập X thì tay chống cằm/vỗ tay không chạm được giữa người (cẳng tay gập theo
+  bản lề bật ra ngoài). Hạ người theo chân duỗi hơn: `0,41(1−cos h) + 0,405(1−cos(h+k))` + lùi z để bàn chân đứng yên (ngồi xổm).
+  Ngồi (bit SIT): chỉ tay + đầu đổi; cúi/xổm/nhún khi ngồi = chỉ cúi đầu (ngủ gật). Bảng cử chỉ→dáng ở `remote_avatars.js`
+  (`POSE_BY_KEY`; gật/lắc/cười/chụp ảnh/hát/buồn = chỉ bong bóng). So điểm ảnh giao thông: `tour.mjs` KHÔNG tất định (xe sinh ngẫu
+  nhiên) → `tools/qa/mp_pose_px.mjs` vẽ lưới người kit bằng CHÍNH vật liệu đã cache trong game, dữ liệu kiểu giao thông, vào render
+  target cố định, so `--cmp`; xem dáng: `tools/qa/mp_pose.mjs`.
 - **D1-22 `js/vehicles.js`:** FEEL `pitch` dương = NGÓC, Euler X của three (mũi +Z) dương = CHÚI → `vehicleEuler` đảo dấu; `v.pitch`
   công khai là Euler X (main.js gán thẳng cho người lái), `v.feel.pitch` giữ quy ước FEEL. `hF/hR` = mặt dưới bánh (đất + `probe.top`
   − ổ gà) TRỪ nền dưới thân KỂ CẢ `probe.at(tâm).top` (Opus sửa: thiếu `top` ở nền ⇒ cả xe nổi +0,11 m trên mọi mặt nhựa, vượt
@@ -1690,6 +1699,15 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   tròn sát ống kính ở `bridge` (bụi không trong tree recs), thcsnq/bvviettiep vẫn khó nhận. **Cổng:** node --check, waterbfs tới được,
   check_assets ĐỦ, check_herokit 718/718, tests pages + wave7 70/70, diag full (RTX 4060) + lite (890M) 0 lỗi JS, tour 0 lỗi JS (27 ảnh).
 
+- **2026-10-23 (D1-24 — dáng cử chỉ của người chơi khác trong shader người kit, nhánh `dot1b` cắt từ `dot3` b6b3091):** Opus tự cài
+  (không DeepSeek). `js/models_kit.js`: `kitEmotePose` 8 dáng (vẫy, vỗ tay, cúi chào, chỉ, hai tay giơ, chống cằm, ngồi xổm, nhún) trong
+  `kitPose`, kênh = `aWalk`/`aPhase` sẵn có (`KIT_POSE`, `kitPoseWalk`); `js/net/remote_avatars.js`: `ra.emote` ghi dáng (18/24 cử chỉ có
+  dáng), trộn 150 ms, một lần hết `durMs`, lặp tới EMOTE 0, đi > 0,5 m / lên xe / chặn → thôi; bong bóng D1-18 giữ nguyên. Kiểm:
+  `tests/net` 336/336 (+6 `remote_pose`), chấp nhận mù 102/102; điểm ảnh giao thông (lưới 216 người kit kiểu giao thông/props/xe máy,
+  vật liệu thật trong game) gốc ↔ mới **0 điểm ảnh khác** trên 4060 full và 890M lite; số chương trình shader gốc = mới (83→84 cả hai khi
+  đổi góc, lite 57); `ra.stats().drawCalls` 3 (offline 13 người) / ≤ 5 (60 bot nhập vai, 0,126 ms/khung); perf A/B (5 góc, 2 GPU, full +
+  lite, 2 thứ tự trên 890M): draw call ±1, tam giác ±0,3 %, cpu/p95 trong nhiễu (high_center ±90 call/±1,2 M tam giác lật theo trạng thái
+  nạp ở CẢ hai bản); diag full + lite 0 lỗi JS, mp2_nonet full + lite xanh, tour 27 ảnh 0 lỗi JS; JS +2,6 KB gzip (mã nguồn có chú thích).
 - **2026-10-23 (Docker kẹt sau `wsl --shutdown` + sua-docker.ps1 tự treo):** Docker Desktop vẫn chạy nhưng distro WSL `docker-desktop`
   Stopped → MỌI lệnh `docker` treo vô hạn, kể cả `docker info` ở bước 0 của `server/ops/sua-docker.ps1` (script đứng im ở dòng tiêu đề).
   Sửa: hàm `DockerVer` hỏi `docker info` qua `Start-Job` + `Wait-Job -Timeout` (20 s bước 0, 10 s mỗi lượt chờ), giết docker.exe treo
