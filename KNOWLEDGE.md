@@ -1179,6 +1179,26 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (LMPROC đợt 1 — BẢO TÀNG HẢI PHÒNG tự dựng, `js/lm/baotang.js`, nhánh `lm-baotang` từ `lmproc` 2d930aa):** thay GLB
+  Meshy gỡ bản quyền (trước đó: TRỐNG + tường vô hình viền GLB). **Số đo từ ẢNH** (pano f = 478 px, camera ~2,5 m; 2 góc độc lập
+  pano_046 h045 + pano_161 h315 khớp ±0,8 m — công thức: cao = d·tan(atan(Δy/478)) + 2,5 với d = khoảng cách camera → điểm footprint
+  trên tia ngắm): đỉnh vòm cửa trệt ≈ 7,2 m, sàn ban công lầu ≈ 8,5 m, đỉnh cửa lầu ≈ 12,5 m, mặt trên phào ≈ 15,3 m, đỉnh vòm mái
+  ≈ 21,5–22,3 m, vòm Ø ≈ 4,6 m ⇒ nhà CAO hơn ghi chú khảo sát (13 / 19–20 m). **HAI vòm**, không phải một: tia ngắm + cao độ từ
+  046 đặt vòm trên khối góc TÂY-nam, từ 161 trên khối góc ĐÔNG-nam (một vòm giữa nhà phải cao 31–34 m — loại). Vệ tinh real_6:
+  2 cánh đông/tây mái ngói đỏ suốt chiều sâu, thân giữa mái bằng ⇒ khối = 2 cánh 7,8 m (mái hông ngói thấp sau lan can) + thân giữa
+  21 m lùi 1,8/2 m (khớp 13 đỉnh LM_POLY.museum). Dựng: tường có lỗ (cửa vòm + đá khoá trệt, cửa lầu + ban công con tiện), mạch
+  ngang trệt, trụ áp, phào/đai/bệ vuốt quanh vòng lõm 12 đỉnh, răng cưa, lan can con tiện mái + tường chắn đặc phía bắc, đầu hồi tam
+  giác + huy hiệu + 3 bình, gác vuông + ô tròn, vòm chuông 8 gân (tấm 'flat' xám đá) + lucarne + vương miện + chóp; chữ 'BẢO TÀNG
+  HẢI PHÒNG' đỏ trên diềm = material riêng alphaTest (chỉ chữ, không nền ⇒ không lộ ô chữ nhật lệch màu vữa); rào: bệ vữa + cột sắt
+  2,4 m chóp giáo + trụ vữa thấp mỗi 4 cột (KHÔNG dùng `ironFence` của kit — trụ vữa 0,5 m mỗi 3,6 m trông như cổng, sai ảnh), mép
+  rào dò bằng `k.roadAt` (lùi 0,45 m sau mép vỉa hè; node ⇒ số đo bản đồ); cổng chính giữa ĐBP; sân lát + 2 thảm cỏ + bờ cây thấp;
+  2 cây cau mặt tây. **Mẹo call**: chớp đóng vẽ bằng 'flat' (tấm theo lỗ + nan + khe) thay `louvre`, song sắt TIER ≥ 2 = thanh hình
+  học 'flat' thay `cutout` ⇒ TIER 3 chỉ 4 call (stucco, glass, tileFR, sign), TIER 1 5 call (+cutout lan can/rào). lm_check:
+  TIER 3 34,5 k tam giác, TIER 1 10,1 k, cao 22,3 m, 0 suy biến. Perf A/B cùng phiên (on = `?lmproc=only:baotang`, off =
+  `?lmproc=off`, 8 view): RTX 4060 TIER 3: +4 call/view (+1,2…+2,0 %), +35 k tam giác (+1,4…+1,8 %, gồm bóng), fps 60 cả 2 phía (cặp cam_front/aerial lệch đo do LOD xa luân phiên, bỏ); 890M TIER 1: +5 call (+1,2…+2,3 %; aerial +5,8 % trên nền 86 call), +11 k tam giác (+0,8…+1,5 %), fps 56–60 (cả off 60). Ngân sách cả đợt ≤ +3 % call: bảo tàng một mình đã ≈ 2 % ở góc nhìn nó ⇒ các địa danh cùng khung hình phải dùng mẹo 'flat' như trên. diag full RTX + lite 890M 0 lỗi JS, waterbfs, check_assets, check_herokit 708/708. **Còn sai do citygen (hook không gỡ được)**: (1) nhà RB 14539 (67–72,5 × −481…−488)
+  sát góc tây-nam = chỗ khối phụ trắng tường cong thật — giữ; (2) khối nhà vàng mái đỏ lớn trong BÃI XE phía đông (ảnh aerial: x ≈ 124–156, z ≈ −491…−477)
+  che nửa phải pano_161 — ngoài thật là bãi xe + cây ⇒ cần claim 'parking' TRƯỚC bước 'fabric' (việc của luồng citygen/world).
+
 - **2026-10-22 (LMPROC hạ tầng — "địa danh TỰ DỰNG thay Meshy", chủ dự án 22/10: "nếu hoàn thiện tốt như cầu Hoàng Văn Thụ thì
   không cần mô hình Meshy, tự vẽ luôn"; nhánh `lmproc` từ dot3 848061d, agent INFRA+SURVEY):** chuẩn = `js/bridges.js` (dựng từ số
   đo thật, gom theo material, vertex color × vài material chung, không JS mỗi khung). **(1) `js/lm/`**: `index.js` registry
