@@ -13,25 +13,27 @@
 // sân lát + 2 thảm cỏ + bờ cây xanh thấp trong rào (pano_161), 2 cây cau sát mặt tây (pano_394).
 // Ngân sách (lm_check): ≤ 6 call = stucco, glass, louvre, tileFR, cutout, sign ('flat' gộp màu ≈ 0 call).
 import * as THREE from 'three';
-import { HI, seg, windowUnit, balustrade, pier, steps, hipRoof, PROFILE, holePoly } from './kit.js';
+import { HI, seg, windowUnit, balustrade, pier, steps, hipRoof, PROFILE, holePoly } from './kit.js';   // (FIXER v1: + cánh phụ tây, gân vòm dải)
 import { LITE } from '../device.js';
 
 // ---- màu (sRGB) hiệu chỉnh theo pano_046/161/394 ----
 const C = {
-  wall: 0xefdfb0,       // vữa vàng kem (đo ảnh nắng: #e7d6a4 … #e8dcae)
-  wallLow: 0xeddfb4,    // trệt hơi đậm hơn (mạch ngang)
-  trim: 0xf8f3e4,       // phào/chỉ/trụ áp trắng ngà
-  groove: 0xb3a47c,     // mạch ngang trệt
+  // FIXER v1 (22/10): tường NGÀ/kem nhạt (ảnh 046/161: ngà, chỉ trắng — bản đầu vàng hơn thật); chỉ trắng sáng hơn
+  wall: 0xf1e8cc,       // vữa ngà kem (ảnh nắng 046/161 sau bù sáng; bản đầu 0xefdfb0 ra vàng be)
+  wallLow: 0xeee4c6,    // trệt hơi đậm hơn (mạch ngang)
+  trim: 0xfcf9f0,       // phào/chỉ/trụ áp trắng ngà
+  groove: 0xc4b893,     // mạch ngang trệt
+  annex: 0xf7f3e8, annexTrim: 0xfdfcf7,   // cánh phụ vòng cung phía tây (trắng — ảnh 046)
   plinth: 0xb7ae9c,     // bệ đá xám
   stepC: 0xbcb5a6,
-  slate: 0x5d6873,      // tấm vòm đá đen xám (ánh xanh)
+  slate: 0xb8bfc1,      // tấm vòm kính/men xám (ảnh 046/161: xám sáng phản trời — bản đầu 0x5d6873 ra mũ sắt xanh đen)
   roofFlat: 0x8e8a80,
   tile: 0xa3523c,       // ngói đỏ (vệ tinh)
   shutter: 0x5e4129,    // chớp nâu sẫm (pano_394)
   slat: 0x3e2a1a,
   glass: 0x8d9ea6,
   iron: 0xd9d9d3,       // rào sắt sơn sáng
-  pierC: 0xecdba8,
+  pierC: 0xeee5ca,
   paving: 0xc9c1ae, lawn: 0x5f7d3c, hedge: 0x3f5f2c, path: 0xd3cbb8,
 };
 
@@ -64,6 +66,25 @@ function urn(B, x, z, y, s = 1) {
   B.box(x, y + 0.16 * s, z, 0.46 * s, 0.32 * s, 0.46 * s, { skip: ['bottom'] });
   const yb = y + 0.32 * s, p = [[0.12, 0], [0.21, 0.06], [0.13, 0.16], [0.27, 0.36], [0.2, 0.56], [0.07, 0.64], [0.11, 0.7], [0.001, 0.86]];
   B.lathe(x, z, p.map(([r, h]) => [r * s, yb + h * s]), seg(8));
+}
+
+// tứ giác 3D quay ra hướng out (tự đảo thứ tự)
+function qOut(B, q, out) {
+  const ax = q[1][0] - q[0][0], ay = q[1][1] - q[0][1], az = q[1][2] - q[0][2], bx = q[3][0] - q[0][0], by = q[3][1] - q[0][1], bz = q[3][2] - q[0][2];
+  const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+  if (nx * out[0] + ny * out[1] + nz * out[2] >= 0) B.poly(q); else B.poly([q[1], q[0], q[3], q[2]]);
+}
+// gân vòm dải phẳng: nr gân quanh (cx,cz) theo profile [[r,y]], rộng w(r), nổi d (mặt ngoài + 2 má)
+function ribs(B, cx, cz, prof, nr, w, d) {
+  for (let i = 0; i < nr; i++) {
+    const a = i / nr * Math.PI * 2 + Math.PI / 8;
+    const P = (r, y, s, dd) => { const t = a + s * (w(r) / 2) / Math.max(0.05, r); return [cx + Math.cos(t) * (r + dd), y, cz + Math.sin(t) * (r + dd)]; };
+    for (let j = 0; j < prof.length - 1; j++) {
+      const [r0, y0] = prof[j], [r1, y1] = prof[j + 1], o = [Math.cos(a), 0.4, Math.sin(a)];
+      qOut(B, [P(r0, y0, -1, d), P(r0, y0, 1, d), P(r1, y1, 1, d), P(r1, y1, -1, d)], o);
+      for (const s of [-1, 1]) qOut(B, [P(r0, y0, s, -0.02), P(r0, y0, s, d), P(r1, y1, s, d), P(r1, y1, s, -0.02)], [-Math.sin(a) * s, 0, Math.cos(a) * s]);
+    }
+  }
 }
 
 // mạch ngang trệt (rusticated): dải tối mỏng nổi 2,5 cm, cắt quanh lỗ cửa — 'flat' (gộp màu, 0 call)
@@ -275,13 +296,9 @@ export default {
       const yd = y1 + 0.58, H = Y.domeH;
       const prof = [[1.0, 0], [1.035, 0.1], [1.03, 0.32], [0.98, 0.56], [0.88, 0.75], [0.72, 0.89], [0.53, 0.975], [0.36, 1.0]].map(([r, h]) => [R * r, yd + H * h]);
       B.mat('flat').color(C.slate); B.lathe(cx, cz, prof, n);
+      // GÂN vòm = dải PHẲNG rộng trắng ngà (ảnh 046/161: gân rộng ≈ nửa chu vi, tấm kính xám giữa) — rộng 0,85 m chân → 0,37 m đỉnh
       B.mat('stucco').color(C.trim);
-      const nr = HI ? 8 : 4;
-      for (let i = 0; i < nr; i++) {
-        const a = i / nr * Math.PI * 2 + Math.PI / 8, pts = [];
-        for (const [r, y] of prof) pts.push([cx + Math.cos(a) * (r + 0.06), y + 0.02, cz + Math.sin(a) * (r + 0.06)]);
-        B.tube(pts, 0.1, 4, { cap: false });
-      }
+      ribs(B, cx, cz, prof, 8, (r) => 0.75 * r / R + 0.1, 0.07);
       // ô cửa nhỏ (lucarne) chân vòm phía nam — khung trắng + kính tối
       if (HI) {
         B.push().translate(cx, yd + 0.55, cz + R * 1.03 - 0.06).rotateX(Math.PI / 2);
@@ -320,6 +337,36 @@ export default {
     };
     const dS = probe(cX, zS, 0, 1, 16, 11.2), dW = probe(xW, (zS + zN) / 2, -1, 0, 12, 5.4);
     const zF = zS + Math.max(6, dS), xF = xW - Math.max(3.5, dW), xFE = xE + 13, ch = 2.6, gw = 2.6;
+
+    // ---- CÁNH PHỤ PHÍA TÂY (FIXER v1): nhà trắng 1 tầng cao, đầu TÂY cong (bow) có cửa vòm — ảnh pano_046 h045 (sau hàng rào, trái
+    // khối góc vòm) + crop z046. Đúng footprint RB 14539 (Overture: 5,3 × 6,5 m sát mặt tây bảo tàng) mà trước đây citygen dựng thành
+    // nhà ống 2 tầng cửa cuốn; TARGETS.baotang.site claim ô này TRƯỚC fabric. Kéo sát tường tây bảo tàng (khe 1,2 m trong ảnh là
+    // khối nối); đỉnh cong lùi ≥ 0,6 m sau tuyến rào (rào chạy liền trước mặt cong như ảnh).
+    const AXW = [[67.1, -481.3], [72.4, -481.2], [72.5, -487.7], [67.2, -487.8]].map(([x, z]) => k.toLocal(x, z));
+    const aZ0 = Math.min(...AXW.map((p) => p[1])), aZ1 = Math.max(...AXW.map((p) => p[1]));
+    const aR = (aZ1 - aZ0) / 2, aZc = (aZ0 + aZ1) / 2, aXext = Math.max(Math.min(...AXW.map((p) => p[0])), xF + 0.6), aXB = aXext + aR, AH = 8.3;
+    {
+      // đường bao (ngoài bên phải): mặt bắc (tây ← đông), bow 5 mặt (bắc → tây → nam), mặt nam (tây → đông)
+      const nb = 5, path = [[xW + 0.02, aZ0], [aXB, aZ0]];
+      for (let i = 1; i < nb; i++) { const ph = Math.PI / 2 - i * Math.PI / nb; path.push([aXB - aR * Math.cos(ph), aZc - aR * Math.sin(ph)]); }
+      path.push([aXB, aZ1], [xW + 0.02, aZ1]);
+      const archA = { w: 1.25, v0: 1.25, v1: 6.4, arch: 'semi' };
+      for (let i = 0; i < path.length - 1; i++) {
+        const p0 = path[i], p1 = path[i + 1];
+        B.push(); const Lw = B.onWall(p0, p1);
+        const win = Lw > 1.9 && (i >= 2 && i <= 4 || i === path.length - 2);
+        const holes = win ? [{ u0: Lw / 2 - archA.w / 2, u1: Lw / 2 + archA.w / 2, v0: archA.v0, v1: archA.v1, arch: 'semi' }] : [];
+        B.mat('stucco').color(C.annex); B.wall(Lw, Y.base, AH, holes, { depth: 0.4 });
+        if (win) windowUnit(B, Lw / 2 - archA.w / 2, archA.v0, archA.w, archA.v1 - archA.v0, { arch: 'semi', depth: 0.4, kind: 'casement', frame: 0.16, keystone: true, sill: true, frameColor: C.annexTrim, glassColor: C.glass, seed: 61 + i });
+        if (HI && i > 0 && i < path.length - 1) { B.mat('stucco').color(C.annexTrim); B.box(0, (Y.plinth + AH - 0.5) / 2, 0.06, 0.34, AH - 0.5 - Y.plinth, 0.12, { skip: ['nz', 'bottom'] }); }   // trụ áp ở mỗi gãy của bow
+        B.pop();
+      }
+      B.mat('stucco').color(C.plinth); B.sweep(path, PROFILE.plinth(1.7), { y: Y.base, side: 1 });
+      B.color(C.annexTrim); B.sweep(path, PROFILE.band(1.0), { y: 6.95, side: 1 }); B.sweep(path, PROFILE.cornice(1.25), { y: AH - 0.5, side: 1 });
+      B.mat('flat').color(C.roofFlat); B.flatPoly(path.slice().reverse(), AH - 0.02);
+      balustrade(B, path, AH, { h: 0.85, pitch: 0.3, postEvery: 2.0, rail: 0.22, color: C.annexTrim });
+      k.solid([...path], AH + 0.8);
+    }
     // rào: bệ vữa thấp + gờ trắng, song sắt (tấm cắt), cột sắt mảnh + chóp giáo mỗi 2,4 m, trụ vữa thấp mỗi 4 cột (pano_161/394)
     // song sắt: HI = thanh hình học 'flat' (0 call) + 2 đai ngang; LO = tấm cắt alpha (dùng chung call với lan can con tiện TIER 1)
     const bars = (a, b, y0, y1) => {
@@ -376,12 +423,14 @@ export default {
     B.box2(cX + gw + 1.0, 0, zF - 1.25, xFE - 0.6, 0.75, zF - 0.45, { skip: ['bottom'] });
 
     // ---- cây cau sát mặt tây (pano_394) ----
-    k.plant('cau', xW - 2.0, zS - 9.5, { h: 13 });
-    k.plant('cau', xW - 2.2, zS - 14.5, { h: 14 });
+    k.plant('cau', xW - 2.0, Math.min(zS - 9.5, aZ0 - 2.2), { h: 13 });
+    k.plant('cau', xW - 2.2, Math.min(zS - 14.5, aZ0 - 7.2), { h: 14 });
 
     // ---- VA CHẠM: thân + bậc ----
     k.solid(ring, Y.top + Y.para);
     k.solid([[cX - 2.9, zSc], [cX + 2.9, zSc], [cX + 2.9, zSc + 3.3], [cX - 2.9, zSc + 3.3]], Y.plinth);
-    return { domes: 2, fence: { zF: +zF.toFixed(1), xF: +xF.toFixed(1), dS: +dS.toFixed(2), dW: +dW.toFixed(2) } };
+    // biển địa danh (landmarks.js, dựng SAU hook): mặc định đứng giữa lối cổng chính ĐBP → dời sang thảm cỏ tây cạnh lối đi
+    const sgW = k.toWorld(cX - 4.4, zF - 2.4);
+    return { signMove: { museum: [+sgW[0].toFixed(2), +sgW[1].toFixed(2)] }, annex: { r: +aR.toFixed(2), h: AH }, domes: 2, fence: { zF: +zF.toFixed(1), xF: +xF.toFixed(1), dS: +dS.toFixed(2), dW: +dW.toFixed(2) } };
   },
 };

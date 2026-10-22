@@ -94,7 +94,12 @@ export default {
       B.color(0xe9e0cc); B.box(x + 0.12, 1.55, z, 0.8, 0.75, 0.06);   // vùng tranh cổ động (sáng, không nội dung)
       k.collider(x, z, 0.5);
     }
-    return { kiosks: KIOSKS.length, umbrellas: UMBS.length, south: S };
+    // ---------- CÂY BÓNG MÁT trùm dãy ki-ốt (FIXER v1 — ảnh pano_407 h270/h315: ki-ốt nằm dưới tán cây cao, thân cây giữa các sạp;
+    // bản đầu dãy trơ nắng). Thân ở khe SAU giữa các ki-ốt (sau ô dù) + 2 cây mép trước + 1 cây đầu nam; xếp hàng hệ cây instanced
+    // (k.plant → trees.js, collider 0,55 tự thêm; cây lọt lòng đường bị trees.js dời/bỏ).
+    const TREES = [[-13.5, -3.7, 16], [-3.95, -3.8, 15], [5.75, -3.7, 16.5], [15.9, -3.6, 15], [-25.6, -1.2, 14.5], [-14.0, 4.9, 15.5], [0.9, 4.9, 14]];
+    for (const [x, z, h] of TREES) k.plant('xacu', x * S, z, { h, r: 6.2, exact: 1 });
+    return { kiosks: KIOSKS.length, umbrellas: UMBS.length, south: S, trees: TREES.length };
   },
 };
 

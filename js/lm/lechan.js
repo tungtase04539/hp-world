@@ -76,26 +76,33 @@ function appendGeo(B, geo) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // TƯỢNG (điêu khắc cách điệu). Gốc = mặt trên đế đồng; mặt +Z.
-// vòng thân: [y, rx, rz, cx, cz] — xiêm loe ở gấu, eo thắt lưng, ngực, vai, cổ, đầu (đo tỉ lệ ảnh pano_259/421)
+// FIXER v1 (22/10, phản biện "chuông vàng trơn"): dựng lại BÓNG DÁNG theo ảnh pano_259 phóng to (chính diện) — vai NGANG rộng
+// (đệm vai + mép áo choàng xoè ngang), tay PHẢI chống nạnh khuỷu ra xa (khoảng trống tam giác giữa tay và eo đọc được từ xa),
+// eo thắt nhỏ, tay TRÁI buông cầm chuôi kiếm ngang hông + bao kiếm chéo xuống sau, xiêm dưới nếp xoáy chéo, gấu loe lệch sang
+// PHẢI người xem, vạt xiêm lẻ bên trái ngang gối; áo choàng CHỈ sau lưng (bản đầu quấn ±75–98° nên chính diện thành hình nón).
+// Màu ĐỒNG NÂU (ảnh: nâu đồng sẫm, ánh ấm) thay vàng bão hoà.
+// vòng thân: [y, rx, rz, cx, cz]
 const BODY = [
-  [0.00, 1.13, 1.02, -0.12, 0.0], [0.22, 1.07, 0.97, -0.10, 0.0], [0.65, 0.97, 0.87, -0.07, 0.01], [1.25, 0.88, 0.77, -0.04, 0.02],
-  [1.95, 0.81, 0.69, -0.02, 0.03], [2.75, 0.75, 0.63, 0, 0.03], [3.45, 0.73, 0.60, 0, 0.02], [3.95, 0.67, 0.54, 0, 0.01],
-  [4.28, 0.59, 0.49, 0, 0.0], [4.60, 0.63, 0.52, 0, 0.01], [5.10, 0.72, 0.57, 0, 0.04], [5.50, 0.80, 0.55, 0, 0.02],
-  [5.74, 0.78, 0.48, 0, -0.02], [5.90, 0.50, 0.38, 0, -0.02], [6.00, 0.25, 0.26, 0, 0.0],
+  [0.00, 0.92, 0.78, 0.10, 0.0], [0.25, 0.86, 0.72, 0.08, 0.0], [0.70, 0.75, 0.63, 0.06, 0.01], [1.30, 0.66, 0.55, 0.04, 0.02],
+  [2.00, 0.60, 0.50, 0.02, 0.03], [2.80, 0.58, 0.47, 0, 0.03], [3.50, 0.57, 0.45, 0, 0.02], [3.95, 0.52, 0.42, 0, 0.01],
+  [4.28, 0.46, 0.38, 0, 0.0], [4.60, 0.50, 0.40, 0, 0.01], [5.05, 0.60, 0.44, 0, 0.04], [5.45, 0.70, 0.44, 0, 0.02],
+  [5.70, 0.66, 0.40, 0, -0.02], [5.88, 0.40, 0.32, 0, -0.02], [6.00, 0.22, 0.23, 0, 0.0],
   // đầu: cằm → đỉnh đầu (mặt hơi nhô ra trước: mũi/gò má)
-  [6.08, 0.24, 0.28, 0, 0.05], [6.28, 0.30, 0.34, 0, 0.04], [6.58, 0.34, 0.38, 0, 0.02], [6.86, 0.34, 0.38, 0, 0.0],
-  [7.06, 0.30, 0.34, 0, -0.01], [7.18, 0.19, 0.23, 0, -0.02], [7.23, 0.03, 0.03, 0, -0.02],
+  [6.06, 0.20, 0.23, 0, 0.05], [6.24, 0.25, 0.29, 0, 0.04], [6.48, 0.27, 0.31, 0, 0.02], [6.72, 0.27, 0.31, 0, 0.0],
+  [6.90, 0.24, 0.28, 0, -0.01], [7.00, 0.15, 0.19, 0, -0.02], [7.05, 0.03, 0.03, 0, -0.02],   // đầu NHỎ hơn (ảnh: đầu ≈ 1/8 tượng)
 ];
 function bodyRing(r, n, foldAmp) {
   const [y, rx, rz, cx, cz] = r, pts = [];
-  const A = y < 3.6 ? foldAmp * Math.pow(1 - y / 3.6, 1.3) : 0;
-  const face = y > 6.2 && y < 6.95 ? 1 : 0;
+  const A = y < 3.8 ? foldAmp * Math.pow(1 - y / 3.8, 1.1) : 0;
+  const face = y > 6.15 && y < 6.85 ? 1 : 0;
   for (let j = 0; j < n; j++) {
     const t = -j / n * Math.PI * 2;               // x → −z: pháp tuyến loft hướng RA NGOÀI
     const c = Math.cos(t), s = Math.sin(t);
-    let f = 1 + A * Math.sin(7 * t + y * 1.7) + (y < 2.6 ? 0.10 * Math.max(0, -c) * (1 - y / 2.6) : 0)    // nếp xiêm + gấu bay sang trái người xem
-      + (y < 2.2 ? 0.16 * Math.pow(Math.max(0, -s), 2) * Math.pow(1 - y / 2.2, 1.5) : 0);                  // gấu sau loe ra sau (ảnh nghiêng pano_421)
-    if (face) f += 0.10 * Math.pow(Math.max(0, s), 10) * Math.sin(Math.PI * (y - 6.2) / 0.75);            // sống mũi/má (phía +z)
+    let f = 1 + A * Math.sin(6 * t + y * 2.6)                                                               // nếp xiêm XOÁY CHÉO
+      + (y < 2.4 ? 0.38 * Math.pow(Math.max(0, c), 1.5) * Math.pow(1 - y / 2.4, 2) : 0)                    // gấu loe sang PHẢI người xem (+X)
+      + (y < 2.0 ? 0.12 * Math.max(0, -c) * (1 - y / 2.0) : 0)                                              // trái loe nhẹ
+      + (y < 2.2 ? 0.16 * Math.pow(Math.max(0, -s), 2) * Math.pow(1 - y / 2.2, 1.5) : 0);                  // gấu sau loe ra sau
+    if (face) f += 0.10 * Math.pow(Math.max(0, s), 10) * Math.sin(Math.PI * (y - 6.15) / 0.7);            // sống mũi/má (phía +z)
     pts.push([cx + rx * c * f, y, cz + rz * s * f]);
   }
   return pts;
@@ -107,7 +114,7 @@ function sheet(B, rings) { B.loft(rings, { closed: false, smooth: true }); B.lof
 
 const SC = 1.06;
 function statue(B, y0) {
-  const N = HI ? seg(26) : 12, cBody = 0xb68e4e, cCape = 0xae8848, cSkin = 0xc49c5c, cDark = 0x86652f;
+  const N = HI ? seg(26) : 12, cBody = 0x5c4632, cCape = 0x54402e, cSkin = 0x654d37, cDark = 0x34281d;   // đồng nâu sẫm (bản 0x7a5a3a vẫn ra vàng dưới nắng)
   B.mat('bronze');
   B.push().translate(0, y0, 0);
   B.M = B.M.map((v, i) => (i % 4 === 3 ? v : v * SC));   // phóng đều (tượng đo ~8,6 m từ pano_421 h180, Google, 46 m)
@@ -117,87 +124,86 @@ function statue(B, y0) {
   B.lathe(0, 0, bp, seg(14), { cap: true });
   // THÂN (xiêm + giáp ngực + cổ + đầu) — 1 loft kín
   B.color(cBody);
-  const rings = BODY.map((r) => bodyRing(r, N, HI ? 0.095 : 0.06));
+  const rings = BODY.map((r) => bodyRing(r, N, HI ? 0.12 : 0.08));
   B.loft(rings.slice(0, 15), { closed: true, smooth: true });
   B.color(cSkin);
   B.loft(rings.slice(14), { closed: true, smooth: true });
   // thắt lưng + khoá
   B.color(cDark);
-  const belt = [[4.18, 1.0], [4.24, 1.07], [4.40, 1.07], [4.46, 1.0]].map(([y, k]) => bodyRing([y, 0.59 * k + (k > 1 ? 0.02 : 0), 0.49 * k + (k > 1 ? 0.02 : 0), 0, 0], N, 0));
+  const belt = [[4.16, 1.0], [4.22, 1.08], [4.40, 1.08], [4.46, 1.0]].map(([y, k]) => bodyRing([y, 0.47 * k, 0.39 * k, 0, 0], N, 0));
   B.loft(belt, { closed: true, smooth: false });
-  B.box(0, 4.32, 0.55, 0.26, 0.24, 0.07);
-  // vạt trước (tạp dề giáp) từ thắt lưng xuống gối — dải 1 mặt ép sát xiêm
+  B.box(0, 4.31, 0.44, 0.26, 0.24, 0.07);
+  // vạt trước (tạp dề giáp) từ thắt lưng xuống gối — dải 1 mặt ép sát xiêm, hơi lệch trái người xem
   B.color(cBody);
-  { const R = []; for (let i = 0; i <= 6; i++) { const y = 4.2 - i * 0.42, rz = 0.49 + (0.70 - 0.49) * (i / 6) + 0.04, w = 0.24 + i * 0.025; R.push([[w, y, rz - 0.03], [0, y, rz + 0.02], [-w, y, rz - 0.03]]); } B.loft(R, { closed: false, smooth: true }); }
-  // giáp vai (2 bán cầu dẹt) + bờm áo choàng xoè cánh
-  B.color(cBody);
+  { const R = []; for (let i = 0; i <= 6; i++) { const y = 4.2 - i * 0.42, rz = 0.42 + 0.14 * (i / 6) + 0.04, w = 0.22 + i * 0.03, ox = -0.04 * i; R.push([[ox + w, y, rz - 0.04], [ox, y, rz + 0.02], [ox - w, y, rz - 0.04]]); } B.loft(R, { closed: false, smooth: true }); }
+  // ĐỆM VAI dẹt rộng (vai NGANG như ảnh)
   for (const sx of [-1, 1]) {
-    B.push().translate(sx * 0.70, 5.58, -0.02);
-    B.lathe(0, 0, [[0.36, -0.18], [0.37, -0.05], [0.31, 0.10], [0.18, 0.2], [0.001, 0.24]], seg(12));
+    B.push().translate(sx * 0.80, 5.50, -0.02);
+    B.lathe(0, 0, [[0.42, -0.14], [0.44, -0.03], [0.37, 0.07], [0.21, 0.14], [0.001, 0.16]], seg(12));
     B.pop();
   }
-  // ÁO CHOÀNG: tấm 2 mặt từ vai (cánh xoè ±1,62 m) rủ sau lưng tới sát đế; nếp dọc tăng dần xuống gấu
+  // ÁO CHOÀNG: CHỈ sau lưng (φ ≤ 60–96°), mép vai xoè NGANG ±1,0 m, phần dưới bay lệch sang phải người xem
   B.color(cCape);
   {
-    const CR = [ // y, Rx, Rz, φmax(độ), cz
-      [0.30, 1.22, 1.55, 72, -0.05], [0.95, 1.16, 1.36, 75, -0.03], [2.0, 1.08, 1.12, 78, 0.0], [3.3, 1.02, 0.88, 80, 0.0],
-      [4.5, 1.06, 0.74, 86, 0.0], [5.15, 1.18, 0.68, 92, 0.0], [5.6, 1.64, 0.62, 98, 0.02], [5.9, 0.98, 0.52, 106, 0.03],
+    const CR = [ // y, Rx, Rz, φmax(độ), cz, lệch x
+      [0.25, 1.0, 0.98, 60, -0.15, 0.35], [0.95, 0.92, 0.88, 60, -0.12, 0.25], [2.0, 0.82, 0.74, 62, -0.08, 0.12], [3.3, 0.74, 0.62, 64, -0.05, 0.03],
+      [4.5, 0.72, 0.55, 70, -0.04, 0.0], [5.15, 0.80, 0.52, 80, -0.02, 0.0], [5.55, 1.04, 0.50, 88, 0.0, 0.0], [5.80, 0.84, 0.42, 96, 0.02, 0.0],
     ];
     const K = HI ? seg(20) : 10, rings2 = [];
-    for (const [y, Rx, Rz, fm, cz] of CR) {
-      const R = [], amp = 0.075 * Math.pow(Math.max(0, 1 - y / 5.6), 0.8);
+    for (const [y, Rx, Rz, fm, cz, xo] of CR) {
+      const R = [], amp = 0.09 * Math.pow(Math.max(0, 1 - y / 5.4), 0.8);
       for (let j = 0; j <= K; j++) {
         const ph = (1 - 2 * j / K) * fm * Math.PI / 180;   // +φ → −φ: mặt NGOÀI hướng ra sau/ra ngoài
-        const f = 1 + amp * Math.sin(7 * ph + y * 0.9);
-        const lift = y > 5.5 && y < 5.8 ? 0.12 * Math.pow(Math.abs(Math.sin(ph)), 6) : 0;   // mép áo choàng xoè ngang vai (ảnh pano_259)
-        R.push([Rx * Math.sin(ph) * f, y + lift, cz - Rz * Math.cos(ph) * f]);
+        const f = 1 + amp * Math.sin(7 * ph + y * 1.3);
+        const lift = y > 5.4 && y < 5.9 ? 0.06 * Math.pow(Math.abs(Math.sin(ph)), 6) : 0;   // mép áo choàng xoè ngang vai (ảnh pano_259)
+        R.push([xo + Rx * Math.sin(ph) * f, y + lift, cz - Rz * Math.cos(ph) * f]);
       }
       rings2.push(R);
     }
     sheet(B, rings2);
   }
-  // TAY PHẢI (−X) chống nạnh: vai → khuỷu ra ngoài → bàn tay đặt hông
+  // TAY PHẢI (−X, trái người xem) CHỐNG NẠNH: vai → khuỷu ra xa (x −1,45) → nắm tay đặt hông — chừa khoảng trống tam giác
   B.color(cBody);
   const nA = HI ? 9 : 6;
-  { const P = [...bez([-0.70, 5.55, -0.02], [-1.22, 5.15, -0.08], [-1.32, 4.62, -0.04], 6), ...bez([-1.32, 4.62, -0.04], [-1.16, 4.10, 0.16], [-0.70, 3.98, 0.27], 6).slice(1)];
-    B.tube(P, (t) => (t < 0.42 ? 0.27 - 0.06 * t / 0.42 : t < 0.86 ? 0.21 + 0.05 * Math.sin((t - 0.42) / 0.44 * Math.PI) : 0.15), nA); }
-  B.color(cSkin); B.push().translate(-0.66, 3.97, 0.30); B.lathe(0, 0, [[0.001, -0.12], [0.13, -0.08], [0.15, 0.03], [0.1, 0.11], [0.001, 0.13]], seg(8)); B.pop();
-  // TAY TRÁI (+X) buông, cầm chuôi kiếm ngang hông
+  { const P = [...bez([-0.74, 5.50, -0.02], [-1.32, 5.24, -0.10], [-1.46, 4.72, -0.06], 6), ...bez([-1.46, 4.72, -0.06], [-1.26, 4.24, 0.10], [-0.58, 4.20, 0.20], 6).slice(1)];
+    B.tube(P, (t) => (t < 0.45 ? 0.26 - 0.08 * t / 0.45 : t < 0.88 ? 0.18 + 0.04 * Math.sin((t - 0.45) / 0.43 * Math.PI) : 0.14), nA); }
+  B.color(cSkin); B.push().translate(-0.52, 4.20, 0.24); B.lathe(0, 0, [[0.001, -0.12], [0.13, -0.08], [0.15, 0.03], [0.1, 0.11], [0.001, 0.13]], seg(8)); B.pop();
+  // TAY TRÁI (+X) buông hơi ra ngoài, nắm chuôi kiếm ngang hông
   B.color(cBody);
-  { const P = [...bez([0.70, 5.55, -0.02], [0.98, 5.0, -0.02], [1.0, 4.45, 0.02], 6), ...bez([1.0, 4.45, 0.02], [1.02, 3.75, 0.20], [0.96, 3.40, 0.42], 6).slice(1)];
-    B.tube(P, (t) => (t < 0.45 ? 0.27 - 0.06 * t / 0.45 : t < 0.9 ? 0.21 + 0.04 * Math.sin((t - 0.45) / 0.45 * Math.PI) : 0.15), nA); }
-  B.color(cSkin); B.push().translate(0.95, 3.30, 0.46); B.lathe(0, 0, [[0.001, -0.13], [0.15, -0.08], [0.16, 0.04], [0.11, 0.12], [0.001, 0.14]], seg(8)); B.pop();
-  // KIẾM: chuôi chĩa ra trước (núm tròn thấy chính diện), đốc + bao kiếm nằm ngang hơi chúc, mũi chĩa ra sau
+  { const P = [...bez([0.74, 5.50, -0.02], [1.10, 5.0, -0.02], [1.12, 4.5, 0.02], 6), ...bez([1.12, 4.5, 0.02], [1.14, 4.0, 0.15], [1.03, 3.74, 0.32], 6).slice(1)];
+    B.tube(P, (t) => (t < 0.45 ? 0.26 - 0.07 * t / 0.45 : t < 0.9 ? 0.19 + 0.04 * Math.sin((t - 0.45) / 0.45 * Math.PI) : 0.14), nA); }
+  B.color(cSkin); B.push().translate(1.02, 3.66, 0.36); B.lathe(0, 0, [[0.001, -0.13], [0.15, -0.08], [0.16, 0.04], [0.11, 0.12], [0.001, 0.14]], seg(8)); B.pop();
+  // KIẾM: núm + chuôi nhô trước tay, đốc ngang, bao kiếm CHÉO xuống-sau bên phải người xem (thấy cả chính diện lẫn nghiêng)
   B.color(cDark);
-  B.tube([[0.96, 3.31, 0.92], [0.96, 3.30, 0.34]], 0.055, 6);
-  B.push().translate(0.96, 3.31, 0.95); B.lathe(0, 0, [[0.001, -0.09], [0.09, -0.06], [0.1, 0.02], [0.06, 0.08], [0.001, 0.1]], seg(8)); B.pop();
-  B.box(0.96, 3.30, 0.30, 0.44, 0.09, 0.08);
-  B.tube([[0.98, 3.28, 0.26], [1.05, 3.18, -0.6], [1.12, 3.04, -1.55], [1.13, 3.0, -1.75]], (t) => 0.085 - 0.03 * t, 6);
-  // VẠT XIÊM BAY sang trái người xem (−X) ngang gối: tấm vải lớn đính dọc hông phải tượng, phồng + gợn, thu hẹp dần ra mép
+  B.tube([[1.02, 3.92, 0.52], [1.02, 3.60, 0.30]], 0.055, 6);
+  B.push().translate(1.02, 3.95, 0.55); B.lathe(0, 0, [[0.001, -0.09], [0.09, -0.06], [0.1, 0.02], [0.06, 0.08], [0.001, 0.1]], seg(8)); B.pop();
+  B.box(1.03, 3.57, 0.27, 0.46, 0.09, 0.09);
+  B.tube([[1.04, 3.52, 0.22], [1.20, 2.60, -0.24], [1.36, 1.62, -0.70], [1.40, 1.45, -0.78]], (t) => 0.09 - 0.035 * t, 6);
+  // VẠT XIÊM LẺ bên trái người xem (−X) ngang gối — gợn, thu hẹp dần ra mép
   B.color(cCape);
   {
     const M = HI ? 9 : 5, Q = HI ? 5 : 3, R = [];
     for (let i = 0; i <= M; i++) {
-      const s = i / M, x = -0.66 - 1.55 * Math.pow(s, 0.9), top = 3.95 - 1.0 * s - 0.15 * Math.sin(Math.PI * s), bot = 1.55 + 0.75 * Math.pow(s, 1.2), zc = 0.28 - 0.42 * s + 0.16 * Math.sin(Math.PI * 2.2 * s);
+      const s = i / M, x = -0.56 - 0.80 * Math.pow(s, 0.9), top = 3.7 - 0.9 * s - 0.12 * Math.sin(Math.PI * s), bot = 1.35 + 0.65 * Math.pow(s, 1.2), zc = 0.3 - 0.3 * s + 0.14 * Math.sin(Math.PI * 2.2 * s);
       const ring = [];
-      for (let j = 0; j <= Q; j++) { const t = j / Q, y = top + (bot - top) * t; ring.push([x - 0.12 * Math.sin(Math.PI * t) * (0.3 + s), y, zc + 0.14 * Math.sin(Math.PI * t) * (1 - s) + 0.07 * Math.sin(5 * s + 3 * t)]); }
+      for (let j = 0; j <= Q; j++) { const t = j / Q, y = top + (bot - top) * t; ring.push([x - 0.1 * Math.sin(Math.PI * t) * (0.3 + s), y, zc + 0.12 * Math.sin(Math.PI * t) * (1 - s) + 0.07 * Math.sin(5 * s + 3 * t)]); }
       R.push(ring);
     }
     sheet(B, R);
   }
-  if (HI) {
-    const C = bez([0.42, 4.15, 0.42], [0.95, 2.9, 0.62], [1.18, 1.85, 0.36], 7);
-    sheet(B, C.map((p) => [[p[0] - 0.13, p[1], p[2] + 0.02], [p[0] + 0.13, p[1], p[2] - 0.05]]));
+  if (HI) {   // dải lụa thắt lưng rủ chéo xuống phải người xem
+    const C = bez([0.30, 4.12, 0.42], [0.80, 2.9, 0.66], [1.05, 1.85, 0.45], 7);
+    sheet(B, C.map((p) => [[p[0] - 0.12, p[1], p[2] + 0.02], [p[0] + 0.12, p[1], p[2] - 0.05]]));
   }
-  // MŨ: vành + thân mũ cao + chóp ngọn lửa; búi tóc sau gáy
+  // MŨ: vành + thân mũ cao thon + chóp ngọn lửa; búi tóc sau gáy
   B.color(cDark);
-  B.lathe(0, -0.02, [[0.355, 6.92], [0.385, 6.97], [0.385, 7.10], [0.33, 7.14]], seg(16));
+  B.lathe(0, -0.02, [[0.29, 6.80], [0.31, 6.85], [0.31, 6.96], [0.27, 7.0]], seg(16));
   B.color(cBody);
-  B.lathe(0, -0.02, [[0.30, 7.14], [0.255, 7.42], [0.30, 7.50], [0.30, 7.54], [0.18, 7.57]], seg(14), { cap: true });
+  B.lathe(0, -0.02, [[0.23, 7.0], [0.17, 7.26], [0.22, 7.33], [0.22, 7.38], [0.13, 7.42]], seg(14), { cap: true });
   B.push().translate(0, 0, -0.02).rotateY(Math.PI / 4);
-  B.lathe(0, 0, [[0.001, 7.52], [0.15, 7.62], [0.18, 7.74], [0.12, 7.88], [0.05, 8.0], [0.001, 8.08]], 4, { facets: true });   // ngọn lửa (4 mặt)
+  B.lathe(0, 0, [[0.001, 7.36], [0.13, 7.45], [0.15, 7.56], [0.1, 7.68], [0.045, 7.78], [0.001, 7.86]], 4, { facets: true });   // ngọn lửa (4 mặt)
   B.pop();
-  B.color(cSkin); B.push().translate(0, 6.86, -0.33); B.lathe(0, 0, [[0.001, -0.16], [0.17, -0.1], [0.19, 0.04], [0.12, 0.15], [0.001, 0.18]], seg(10)); B.pop();
+  B.color(cSkin); B.push().translate(0, 6.70, -0.28); B.lathe(0, 0, [[0.001, -0.16], [0.17, -0.1], [0.19, 0.04], [0.12, 0.15], [0.001, 0.18]], seg(10)); B.pop();
   B.pop();
 }
 
@@ -471,6 +477,6 @@ export default {
     }
     for (const [x, z, r] of [[-4.4, -6.3, 0.85], [4.4, -6.3, 0.85], [-8.1, -3.3, 0.8], [8.1, -3.3, 0.8], [-8.6, 9.2, 0.75], [8.6, 9.2, 0.75], [-12.3, -11, 0.9], [12.3, -11, 0.9]]) k.collider(x, z, r);
     k.collider(-12.0, 19.6, 0.3); k.collider(-10.0, 19.6, 0.3);
-    return { statueTop: +(k.F.y0 + yS + (0.35 + 8.08) * SC).toFixed(2) };
+    return { statueTop: +(k.F.y0 + yS + (0.35 + 7.86) * SC).toFixed(2) };
   },
 };

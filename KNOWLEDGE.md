@@ -288,7 +288,11 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
   cong + bờ nóc, vòm, bậc, cột cờ…), `k.solid(ringLocal, h)` cho va chạm/khối địa danh, `k.sign('TÊN CHÍNH THỨC', …)` cho biển.
   Đo số thật trước (footprint OSM, chiều cao, nhịp cửa từ pano — ảnh chỉ để ĐỌC số, không dán ảnh).
 - **`suppress` của module GHI ĐÈ `legacy`** (spread) ⇒ phải nhắc lại collider/Group cũ. Nhà ô/hero trong khuôn viên: gỡ bằng
-  `suppress.names`; nhà RB fabric: chỉ claim trước fabric gỡ được (TARGETS.site). Cây trồng trước hook (trees.js) không gỡ được.
+  `suppress.names`; nhà RB fabric: chỉ claim trước fabric gỡ được (TARGETS.site). Cây trồng trước hook (trees.js) không gỡ được,
+  nhưng THÊM cây được: `k.plant(kind, x, z, {h, r, exact: 1})` (hàng đợi trees.js, collider 0,55 tự thêm). Biển địa danh
+  (`landmarks.js`, dựng SAU hook) đứng chắn lối mới ⇒ builder trả `signMove: {<id LANDMARKS>: [x, z]}` (hook gom vào
+  `world.lmProc.signMove`; `?lmproc=off` ⇒ không dời). Map `tileVN` ≈ ×0,4 tuyến tính ⇒ màu đỉnh mái ngói ta phải SÁNG (ví dụ
+  0xe2b59c) mới ra nâu đỏ dưới nắng; mặt dưới mái/đua là mặt úp ⇒ màu sáng hơn thật (0x9a7658) + rui (dennghe `rafters`).
 - **Ngân sách/địa danh**: ≤ 6 call (gộp theo material; vertex color × map xám ⇒ 1 material vữa mọi màu), ≤ 60 k tam giác TIER 3 /
   ≤ 20 k TIER 1 (`HI`/`lod`/`seg`); chi tiết gần (band 'near') = noMerge + farHide. Kiểm không GPU:
   `node --import ./tests/net/register.mjs tools/lm_check.mjs <tên> --both [--margin m]` (margin > 15 khi sân/nghi môn ra ngoài
@@ -1227,6 +1231,40 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `lmproc/<tên>_wt` (nhánh `lm-*` giữ). Công cụ QA gộp: `lmproc/int/` (chain.sh, srv.py ThreadingHTTPServer hàng chờ 256 — BẪY lặp
   lại: `python -m http.server` + 2 Chrome song song ⇒ ERR_CONNECTION_REFUSED, game không khởi động; và server mở bằng `&` trong 1
   lệnh Bash chết khi lệnh kết thúc ⇒ chạy server bằng tác vụ nền riêng), perfab.py.
+
+- **2026-10-22 (LMPROC đợt 1 — FIXER vòng 1 sau phản biện hình ảnh, nhánh `lmproc`):** 16 phát hiện → sửa 12, bác 3, chưa
+  làm 1 (+ 1 phần). **Bảo tàng**: dải đất tây giữa tường và rào ĐTH có RB 14539 (5,3 × 6,5 m) mà citygen dựng thành nhà ống 2 tầng
+  cửa cuốn sát khối góc vòm ⇒ `TARGETS.baotang.site` claim dải này TRƯỚC fabric + builder dựng **cánh phụ trắng đầu cong** (bow 5
+  mặt, cửa vòm, trụ áp, phào, lan can — ảnh pano_046 crop z046) đúng footprint, đỉnh cong lùi ≥ 0,6 m sau rào; tường ngà 0xf1e8cc
+  (bản đầu vàng be), vòm: gân = DẢI PHẲNG rộng 0,85→0,37 m (`ribs`) + tấm kính xám sáng 0xb8bfc1 (bản đầu ống gân 0,1 m + tấm
+  0x5d6873 ⇒ "mũ sắt"); biển địa danh landmarks.js (cột + bảng xanh + icon trắng — chính là "bảng xanh + đèn cầu" trong phản biện)
+  đứng giữa lối cổng ĐBP ⇒ `signMove` sang thảm cỏ tây. **Lê Chân**: dựng lại bóng dáng theo ảnh 259 phóng to — vai ngang (đệm vai
+  dẹt + mép choàng ±1,0 m), tay phải chống nạnh khuỷu x −1,46 (khoảng trống tam giác đọc từ 20 m+), eo 0,46, tay trái buông cầm
+  kiếm + bao kiếm chéo xuống sau, nếp xiêm xoáy chéo, gấu loe lệch phải người xem, áo choàng CHỈ sau lưng (φ ≤ 60–96°; bản đầu
+  quấn ±98° ⇒ hình nón/chuông), đầu nhỏ 1/8; màu đồng nâu 0x5c4632 + bronze Phong dịu (shininess 26, specular 0x4a3e30 — bản
+  0x7a5a3a vẫn ra vàng dưới nắng). **Đình HK**: nghi môn bỏ mọi ô đen — câu đối = tấm vữa sẫm nhẹ + khung gờ + nét đắp cách điệu,
+  lồng đèn ô sẫm vừa + chữ thập, tường cánh = ô hộc đắp nổi + mặt nguyệt (không lỗ); sân trước nghi môn lát đá tới mép ao + bờ kè
+  đá + lan can đá thấp theo đúng đường cong ao (dò `k.ground < LAND_H − 0,6` dọc +Z: mép cách nghi môn 7,0–9,8 m); mái tile
+  0xe2b59c/rêu 0xb9b99a (map tileVN ×0,4), gỗ lim/gầm mái sáng hơn, lòng nhà 0x2a1f17 (bản 0x120d09 = lỗ đen); sân = gạch Bát
+  Tràng 0,3 m (canvas `lm_dhk_pave`, 1 tile 2,4 m, +1 call ⇒ 6) thay ô 5 m + mạch đá. **Đền Nghè**: gầm mái 0x9a7658 + rui gỗ
+  (`rafters`, HI) dưới tiền bái + nhà bia (camera sân đứng ngay dưới đua nhà bia); bệ lư hương 3 tầng vữa xanh xám + ô hộc atlas;
+  mái hậu cung nâu già 0x8a6e60, mặt nguyệt ×0,55 màu vữa, bỏ rồng (`vnRidge` thêm `pearlScale`/`pearlColor`); ô men rào = song
+  chữ nhật xanh lá (ảnh 482) thay vòng tròn. **Tam Kỳ**: hộ pháp phai màu (bảng màu trầm + lớp bụi/vệt chảy), mái đỏ nâu cũ + loang
+  rêu theo nhiễu thế giới, tường vàng đất 0xdcc796 + trụ áp/đai/khung cửa cho nhà phụ và hậu cung (hết "nhà kho"). **THPT NQ**: tường
+  sau hành lang hiên có cửa đi/cửa sổ chớp xanh (`floors[].inner` trong `facade`). **Quán Hoa**: 7 cây xà cừ cao (k.plant, exact)
+  ở khe sau giữa ki-ốt + mép trước — phản biện nói "không thêm được từ js/lm" là SAI (k.plant có sẵn). **Bác**: Đền Nghè pano_482
+  (camera thật đứng sát tường Mê Linh ~10 m nam góc, camera game ở miệng nút — lệch đăng ký pano, phản biện tự nhận); Lê Chân trục
+  lệch 12° ở pano_259 (cùng lý do; chậu đá đặt đối xứng ±6,9 m quanh trục như ảnh); bảo tàng pano_394 "rào ôm tường" (đo trong game:
+  rào tây cách tường 6,05 m = mép sau vỉa hè, `dW`; 046/161 khớp ⇒ lệch vị trí pano). **Chưa làm**: Tam Kỳ — bố cục mặt tiền vẫn
+  đọc từ ảnh game cũ (GLB) như ảnh đối chiếu NỘI BỘ (cùng quy chế ảnh Google: chỉ đọc số, không dán/không lấy hình học) — cần ảnh chủ
+  dự án tự chụp để xác nhận (ghi trong header). **Số**: lm_check `--both` T3/T1: baotang 36,4 k/11,2 k · dennghe 17,1 k/8,5 k ·
+  dentamky 11,3 k/5,5 k · dinhhk 22,2 k/7,4 k (6 call) · lechan 23,5 k/12,5 k · quanhoa 28,4 k/13,0 k · thptnq 41,5 k/16,7 k ·
+  trienlam 21,4 k/7,4 k ⇒ 202 k / 82 k. **Perf A/B cùng phiên** (`?lmproc=off`, off/on ×2, views_wave 24 chuẩn + 16 địa danh):
+  RTX 4060 tier 3 chuẩn call +0,95 % / tam giác +3,19 % (địa danh +1,31 % / +3,66 %), fps 60; 890M tier 1 chuẩn +1,51 % / +2,15 %
+  (địa danh +1,82 % / +2,47 %), fps 60 ⇒ trong ngân sách đợt. diag FULL RTX 4060 + LITE 890M "TẤT CẢ THỰC THỂ OK — 0 lỗi JS";
+  waterbfs tới được hết; tests/pages 24/24; build_pages sạch. Ảnh: `C:/Users/Admin/hp-world-work/lmproc/review/fxs_*.jpg`, `fxs2_*`,
+  `fx/` (final_dgpu/igpu, t1final, lc_zoom_final). BẪY gặp lại: `python -m http.server` + 2 Chrome song song ⇒ ERR_CONNECTION_REFUSED
+  ⇒ dùng `lmproc/int/srv.py` (ThreadingHTTPServer) chạy tác vụ nền riêng.
 
 - **2026-10-22 (LMPROC đợt 1 — BẢO TÀNG HẢI PHÒNG tự dựng, `js/lm/baotang.js`, nhánh `lm-baotang` từ `lmproc` 2d930aa):** thay GLB
   Meshy gỡ bản quyền (trước đó: TRỐNG + tường vô hình viền GLB). **Số đo từ ẢNH** (pano f = 478 px, camera ~2,5 m; 2 góc độc lập

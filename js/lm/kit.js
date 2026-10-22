@@ -186,7 +186,7 @@ const MATDEF = {
     tile: 0.6, raw: true,
     make: () => { const t = canvasTex('lm_cutout', 128, 256, drawCutout); t.wrapT = THREE.ClampToEdgeWrapping; return new THREE.MeshLambertMaterial({ vertexColors: true, map: t, alphaTest: 0.5, side: THREE.DoubleSide }); },
   },
-  bronze: { tile: 1, make: () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 38, specular: 0x6a5232 }) },
+  bronze: { tile: 1, make: () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 26, specular: 0x4a3e30 }) },   // FIXER v1: ánh đồng dịu (bản đầu loá vàng)
 };
 const _mats = new Map();
 let _nightList = null;   // world.facadeMats (daynight: emissiveIntensity theo giờ)
@@ -834,7 +834,7 @@ export function vnRoof(B, x0, z0, x1, z1, y, { rise = null, over = 1.0, lift = 0
 }
 // BỜ NÓC + BỜ DẢI + ĐAO (đắp vữa) cho mái vnRoof: rộng w, cao h; đầu nóc "kìm" cuộn; giữa nóc mặt nguyệt (lưỡng long chầu nguyệt
 // cách điệu: đĩa + lửa + 2 thân rồng ống uốn S). Màu vữa xám/ngói.
-export function vnRidge(B, roof, { w = 0.35, h = 0.45, color = 0x8c8478, dragons = HI, pearl = true, curls = true } = {}) {
+export function vnRidge(B, roof, { w = 0.35, h = 0.45, color = 0x8c8478, dragons = HI, pearl = true, curls = true, pearlScale = 1, pearlColor = 0xb59a5a } = {}) {
   const keep = B.mk; B.mat('stucco').color(color);
   const { R0, R1, yr } = roof;
   const dx = R1[0] - R0[0], dz = R1[2] - R0[2], L = Math.hypot(dx, dz);
@@ -859,9 +859,10 @@ export function vnRidge(B, roof, { w = 0.35, h = 0.45, color = 0x8c8478, dragons
   }
   if (pearl && L > 1) {   // mặt nguyệt giữa nóc
     const mx = (R0[0] + R1[0]) / 2, mz = (R0[2] + R1[2]) / 2, y1 = yr + h;
-    B.color(0xb59a5a); B.push().translate(mx, 0, mz).rotateY(ry);
-    B.lathe(0, 0, [[0.001, y1], [0.12, y1 + 0.05], [0.16, y1 + 0.3], [0.001, y1 + 0.42]], 6);
-    B.push().translate(0, y1 + 0.75, 0).rotateX(Math.PI / 2); B.lathe(0, 0, [[0.001, -0.05], [0.42, -0.05], [0.42, 0.05], [0.001, 0.05]], seg(14)); B.pop();
+    const ps = pearlScale;
+    B.color(pearlColor); B.push().translate(mx, 0, mz).rotateY(ry);
+    B.lathe(0, 0, [[0.001, y1], [0.12 * ps, y1 + 0.05 * ps], [0.16 * ps, y1 + 0.3 * ps], [0.001, y1 + 0.42 * ps]], 6);
+    B.push().translate(0, y1 + 0.75 * ps, 0).rotateX(Math.PI / 2); B.lathe(0, 0, [[0.001, -0.05], [0.42 * ps, -0.05], [0.42 * ps, 0.05], [0.001, 0.05]], seg(14)); B.pop();
     if (dragons) for (const sg of [-1, 1]) {   // thân rồng: ống uốn S thấp dần ra 2 bên
       const c = []; for (let k = 0; k <= 16; k++) { const t = k / 16; c.push([sg * (0.55 + t * Math.min(3.2, L * 0.35)), y1 + 0.15 + 0.45 * Math.abs(Math.sin(t * Math.PI * 2.0)) * (1 - t * 0.6) + (1 - t) * 0.35, 0]); }
       B.color(color); B.tube(c, (t) => 0.13 * (1 - 0.6 * t) + 0.03, 5);

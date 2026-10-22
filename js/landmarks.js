@@ -399,6 +399,9 @@ export function buildLandmarkSigns(scene, world) {
     // ĐỢT 3: phố nhà THẬT (citygen) — biển nằm trong footprint thì dời ra chỗ trống gần nhất (minimap/quest dùng chung lm)
     // ĐỢT 3 W2-E: + khối/GLB địa danh đã khớp footprint (world.landmarkHit — va chạm đa giác LM_POLY/khối thủ tục): biển
     // không được nằm trong nhà; findFree dùng world.isFree → resolveCollisions đã bọc lmPush nên điểm mới tự né cả địa danh.
+    // LMPROC (js/lm): địa danh tự dựng có thể dời biển khỏi lối cổng mới (world.lmProc.signMove[id] = [x, z]; ?lmproc=off ⇒ không có)
+    const mv = world.lmProc && world.lmProc.signMove && world.lmProc.signMove[lm.id];
+    if (mv) { lm.x = mv[0]; lm.z = mv[1]; }
     const inBld = (x, z) => (world.fabric && world.fabric.hit(x, z, 1.3)) || (world.landmarkHit && world.landmarkHit(x, z, 1.3));
     if (world.findFree && inBld(lm.x, lm.z)) { const q = world.findFree(lm.x, lm.z, 1.3, 30); lm.x = q[0]; lm.z = q[1]; }
     const y = world.groundHeight(lm.x, lm.z);

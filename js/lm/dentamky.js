@@ -5,12 +5,15 @@
 // mặt tiền đá xám kiểu nghi môn — 4 trụ biểu (2 trụ giữa cao vượt mái, đỉnh lồng đèn + tượng chim phượng; 2 trụ biên thấp),
 // gian giữa cửa lớn gỗ tối đầu vòm phẳng, 2 gian bên khám vòm nền xanh vẽ tượng hộ pháp, tầng trên đai hoa văn + bảng tên
 // vàng + cuốn thư, sau là mái ngói đỏ đao cong + bờ nóc lưỡng long chầu nguyệt, sư tử đá trắng chân trụ biên.
+// NGUỒN GỐC (FIXER v1, phản biện bản quyền): ảnh game cũ chỉ dùng như ảnh đối chiếu NỘI BỘ để ĐỌC bố cục/kích thước của một công
+// trình công cộng có thật (cùng quy chế với ảnh Google: không phát hành, không dán texture, không lấy hình học GLB); mọi hoạ tiết vẽ lại.
+// VẪN CẦN đối chiếu lại bằng ảnh chủ dự án tự chụp (không pano nào trong 120 m) — mục chờ duyệt ở KNOWLEDGE §10.
 // Tỷ lệ mặt tiền đo trên ảnh cũ (rộng 850 px ≙ 14,4 m): cửa 4,6 × 3,15 m, đai tầng 3,9 m, đỉnh bức 5,3 m, chân mái 6,2 m,
 // nóc ~8,5 m, đỉnh trụ giữa 8,6 m (+ tượng). Hoạ tiết (hộ pháp, câu đối, cửa, phù điêu) TỰ VẼ bằng canvas — không sao chép.
 // Draw call: stone + stucco + tileVN + wood + 1 atlas canvas riêng ('tk_paint') = 5 (flat gộp vào mesh màu của ô).
 import * as THREE from 'three';
 import { LITE } from '../device.js';
-import { COL, HI, seg, rng, holePoly, vnRoof, vnRidge, steps } from './kit.js';
+import { COL, HI, seg, rng, hash2, rgb, holePoly, vnRoof, vnRidge, steps } from './kit.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // ATLAS CANVAS 1024² (TỰ VẼ): [0..1024]×[0..256] bảng tên · [0..256]/[256..512]×[256..768] hộ pháp (2 dạng) ·
@@ -68,34 +71,37 @@ function paintAtlas(g, W, H, r) {
 }
 function guardian(g, x0, y0, w, h, faceCol, r) {
   const cx = x0 + w / 2;
-  let gr = g.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, '#7cc4e6'); gr.addColorStop(1, '#3f8fc2');
+  let gr = g.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, '#7d949a'); gr.addColorStop(1, '#56707a');
   g.fillStyle = gr; g.fillRect(x0, y0, w, h);
   g.fillStyle = 'rgba(255,255,255,0.10)'; for (let i = 0; i < 14; i++) { g.beginPath(); g.ellipse(x0 + r() * w, y0 + r() * h * 0.5, 16 + r() * 22, 6 + r() * 8, 0, 0, 6.3); g.fill(); }   // mây
   const P = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(cx + x, y0 + y) : g.moveTo(cx + x, y0 + y))); g.closePath(); g.fill(); };
   // chân + hia
-  P([[-40, 360], [-6, 360], [-10, 470], [-44, 470]], '#b02a1e'); P([[6, 360], [40, 360], [44, 470], [10, 470]], '#b02a1e');
+  P([[-40, 360], [-6, 360], [-10, 470], [-44, 470]], '#8c4f40'); P([[6, 360], [40, 360], [44, 470], [10, 470]], '#8c4f40');
   P([[-50, 466], [-6, 466], [-6, 490], [-56, 490]], '#1d1a18'); P([[6, 466], [50, 466], [56, 490], [6, 490]], '#1d1a18');
   // vạt áo đỏ xoè + đai xanh lá bay
-  P([[-62, 250], [62, 250], [80, 400], [-80, 400]], '#c8331f');
-  P([[-70, 300], [-118, 340], [-104, 380], [-60, 330]], '#2f8f4e'); P([[70, 300], [118, 340], [104, 380], [60, 330]], '#2f8f4e');
-  P([[-60, 290], [60, 290], [60, 312], [-60, 312]], '#2f8f4e');
+  P([[-62, 250], [62, 250], [80, 400], [-80, 400]], '#9a5543');
+  P([[-70, 300], [-118, 340], [-104, 380], [-60, 330]], '#5e7a5e'); P([[70, 300], [118, 340], [104, 380], [60, 330]], '#5e7a5e');
+  P([[-60, 290], [60, 290], [60, 312], [-60, 312]], '#5e7a5e');
   // giáp ngực vàng + vảy
-  P([[-58, 150], [58, 150], [64, 292], [-64, 292]], '#e3b737');
-  g.strokeStyle = '#a7801e'; g.lineWidth = 3;
+  P([[-58, 150], [58, 150], [64, 292], [-64, 292]], '#b9a066');
+  g.strokeStyle = '#8c7a4e'; g.lineWidth = 3;
   for (let yy = 165; yy < 285; yy += 16) for (let xx = -52; xx < 56; xx += 18) { g.beginPath(); g.arc(cx + xx + ((yy / 16) & 1) * 9, y0 + yy, 8, 0, Math.PI); g.stroke(); }
-  P([[-22, 200], [22, 200], [16, 240], [-16, 240]], '#c8331f');   // hộ tâm kính
+  P([[-22, 200], [22, 200], [16, 240], [-16, 240]], '#9a5543');   // hộ tâm kính
   // tay + vũ khí (chuỳ dài)
-  P([[-58, 156], [-92, 210], [-84, 262], [-62, 250], [-66, 214], [-48, 184]], '#e3b737'); P([[58, 156], [92, 210], [84, 262], [62, 250], [66, 214], [48, 184]], '#e3b737');
-  g.fillStyle = '#5a3a1e'; g.fillRect(cx + 78, y0 + 60, 9, 400); g.fillStyle = '#d8b040'; g.beginPath(); g.ellipse(cx + 82, y0 + 64, 16, 28, 0, 0, 6.3); g.fill();
+  P([[-58, 156], [-92, 210], [-84, 262], [-62, 250], [-66, 214], [-48, 184]], '#b9a066'); P([[58, 156], [92, 210], [84, 262], [62, 250], [66, 214], [48, 184]], '#b9a066');
+  g.fillStyle = '#5a4632'; g.fillRect(cx + 78, y0 + 60, 9, 400); g.fillStyle = '#b49c62'; g.beginPath(); g.ellipse(cx + 82, y0 + 64, 16, 28, 0, 0, 6.3); g.fill();
   g.fillStyle = faceCol; g.beginPath(); g.arc(cx - 86, y0 + 262, 12, 0, 6.3); g.arc(cx + 88, y0 + 256, 12, 0, 6.3); g.fill();
   // đầu: mặt + râu + kim khôi
   g.fillStyle = faceCol; g.beginPath(); g.ellipse(cx, y0 + 116, 34, 40, 0, 0, 6.3); g.fill();
   g.fillStyle = '#1d1a18'; g.fillRect(cx - 22, y0 + 104, 14, 5); g.fillRect(cx + 8, y0 + 104, 14, 5); g.fillRect(cx - 18, y0 + 114, 8, 6); g.fillRect(cx + 10, y0 + 114, 8, 6);
   P([[-20, 136], [20, 136], [10, 176], [0, 186], [-10, 176]], '#1d1a18');
-  P([[-40, 92], [-30, 50], [0, 30], [30, 50], [40, 92]], '#e3b737'); P([[-8, 34], [0, 6], [8, 34]], '#c8331f');
-  P([[-40, 80], [-70, 60], [-60, 90]], '#e3b737'); P([[40, 80], [70, 60], [60, 90]], '#e3b737');
-  // viền khám
-  g.strokeStyle = 'rgba(30,60,90,0.5)'; g.lineWidth = 8; g.strokeRect(x0 + 4, y0 + 4, w - 8, h - 8);
+  P([[-40, 92], [-30, 50], [0, 30], [30, 50], [40, 92]], '#b9a066'); P([[-8, 34], [0, 6], [8, 34]], '#9a5543');
+  P([[-40, 80], [-70, 60], [-60, 90]], '#b9a066'); P([[40, 80], [70, 60], [60, 90]], '#b9a066');
+  // FIXER v1: lớp men cũ + bụi phủ (phù điêu sơn đã phai — bản đầu màu cơ bản bão hoà đọc như tranh dán) + viền khám
+  g.fillStyle = 'rgba(128,124,112,0.26)'; g.fillRect(x0, y0, w, h);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = r() < 0.5 ? 'rgba(40,36,30,0.10)' : 'rgba(235,228,210,0.10)'; g.fillRect(x0 + r() * w, y0 + r() * h, 2, 2); }
+  for (let i = 0; i < 8; i++) { const x = x0 + r() * w, L = 40 + r() * 160, gr2 = g.createLinearGradient(0, y0, 0, y0 + L); gr2.addColorStop(0, 'rgba(50,45,38,0.16)'); gr2.addColorStop(1, 'rgba(50,45,38,0)'); g.fillStyle = gr2; g.fillRect(x, y0, 4 + r() * 10, L); }
+  g.strokeStyle = 'rgba(60,66,64,0.55)'; g.lineWidth = 8; g.strokeRect(x0 + 4, y0 + 4, w - 8, h - 8);
 }
 function door(g, x0, y0, w, h, r) {
   g.fillStyle = '#4a2c1c'; g.fillRect(x0, y0, w, h);
@@ -284,7 +290,8 @@ export default {
     B.custom.set('tk_paint', { m: paintMat(), tile: 1, raw: true });
     const C = {
       stone: 0xa9adab, stoneTrim: 0x9a9e9c, stoneDark: 0x7e8280, panel: 0xc4c7c3, statue: 0xc9c9c1, lion: 0xeceae3,
-      wall: 0xd6b56c, wallTrim: 0xe4cd8e, plinth: 0x8f8a7e, tile: 0xa8463a, under: 0x4b3424, lacquer: 0x8f2a1c,
+      // FIXER v1: tường vàng đất phai (bản đầu mù tạt 0xd6b56c), ngói đỏ nâu cũ + loang (bản đầu đỏ bão hoà đều)
+      wall: 0xdcc796, wallTrim: 0xeee0b8, plinth: 0x8f8a7e, tile: 0x9c5c4a, under: 0x7a5a44, lacquer: 0x8f2a1c,
       pave: 0xaba79c, paveEdge: 0x8f8b82, ridge: 0xbcbab2,
     };
     const P = 0.3;                                     // cốt nền (bệ) khối chính
@@ -432,6 +439,14 @@ export default {
     hs = winR(L); B.wall(L, P, yR, hs, { depth: 0.25 });
     for (const h of hs) { B.mat('wood').color(C.lacquer); for (let i = 1; i < 5; i++) B.box(h.u0 + (h.u1 - h.u0) * i / 5, (h.v0 + h.v1) / 2, -0.12, 0.07, h.v1 - h.v0, 0.07); B.mat('stucco').color(C.wallTrim); B.box((h.u0 + h.u1) / 2, h.v0 - 0.05, 0.06, 1.4, 0.1, 0.16); B.box((h.u0 + h.u1) / 2, h.v1 + 0.1, 0.05, 1.4, 0.18, 0.12); B.mat('stucco').color(C.wall); }
     B.pop();
+    // FIXER v1: trụ áp + đai dưới mái + khung ô cửa cho 2 tường dọc hậu cung (bản đầu hộp trơn đọc như nhà kho từ tk_rear)
+    for (const [p0, p1] of [[[XM - XR, ZR0], [XM - XR, ZH0]], [[XM + XR, ZH0], [XM + XR, ZR0]]]) {
+      B.push(); const Lr = B.onWall(p0, p1); B.mat('stucco').color(C.wallTrim);
+      for (const u of [0.25, Lr / 2, Lr - 0.25]) B.box(u, (P + yR) / 2, 0.07, 0.42, yR - P, 0.14, { skip: ['nz', 'bottom'] });
+      B.box(Lr / 2, yR - 0.22, 0.06, Lr, 0.26, 0.12, { skip: ['nz'] }); B.box(Lr / 2, P + 0.85, 0.05, Lr, 0.1, 0.1, { skip: ['nz'] });
+      for (const h of winR(Lr)) { for (const u of [h.u0 - 0.08, h.u1 + 0.08]) B.box(u, (h.v0 + h.v1) / 2, 0.04, 0.12, h.v1 - h.v0 + 0.2, 0.08, { skip: ['nz'] }); }
+      B.pop();
+    }
     // tường hồi bít đốc phía sau (đầu hồi nhô 0,3 m trên mái, gờ mũ, phù điêu mây giữa hồi)
     B.mat('stucco').color(C.wall);
     const gab = [[XM - XR - 0.2, P], [XM + XR + 0.2, P], [XM + XR + 0.2, yR + 0.05], [XM, yRr + 0.35], [XM - XR - 0.2, yR + 0.05]];
@@ -456,6 +471,11 @@ export default {
       B.wall(L, 0, yWl, hw2, { depth: 0.22 });
       for (const h of hw2) { B.mat('wood').color(C.lacquer); for (let i = 1; i < 5; i++) B.box(h.u0 + (h.u1 - h.u0) * i / 5, (h.v0 + h.v1) / 2, -0.1, 0.06, h.v1 - h.v0, 0.06); B.mat('stucco').color(C.wallTrim); B.box((h.u0 + h.u1) / 2, h.v0 - 0.05, 0.06, 1.3, 0.1, 0.14); B.mat('stucco').color(C.wall); }
       B.sweep([[0, 0], [L, 0]], [[0, 0], [0.08, 0], [0.08, 0.5], [0, 0.56]], { y: 0, side: 1 });
+      // FIXER v1: trụ áp giữa các cửa + đai đầu tường + khung cửa (bản đầu hộp vàng trơn = nhà kho)
+      B.mat('stucco').color(C.wallTrim);
+      for (let i = 0; i <= nW; i++) B.box(i * L / nW + (i === 0 ? 0.2 : i === nW ? -0.2 : 0), yWl / 2, 0.07, 0.36, yWl, 0.14, { skip: ['nz', 'bottom'] });
+      B.box(L / 2, yWl - 0.2, 0.06, L, 0.24, 0.12, { skip: ['nz'] });
+      for (const h of hw2) { for (const u of [h.u0 - 0.07, h.u1 + 0.07]) B.box(u, (h.v0 + h.v1) / 2, 0.04, 0.1, h.v1 - h.v0 + 0.16, 0.08, { skip: ['nz'] }); B.box((h.u0 + h.u1) / 2, h.v1 + 0.1, 0.05, 1.3, 0.16, 0.1, { skip: ['nz'] }); }
       B.pop();
       // mặt trước (đông): cửa gỗ son + ô thoáng; mặt sau (tây) kín
       const zf = ZW1, zb = ZA + 0.3;
@@ -495,6 +515,14 @@ export default {
     k.solid([[XM - XR - 0.2, ZR0], [XM + XR + 0.2, ZR0], [XM + XR + 0.2, ZH0], [XM - XR - 0.2, ZH0]], 7.3);
     for (const sg of [-1, 1]) { const a = XM + sg * XW0, b = XM + sg * XW1; k.solid([[Math.min(a, b), ZA + 0.3], [Math.max(a, b), ZA + 0.3], [Math.max(a, b), ZW1], [Math.min(a, b), ZW1]], 4.2); }
     for (const sg of [-1, 1]) k.collider(XM + sg * 6.05, FZ + 0.5, 0.6);
+    // FIXER v1: LOANG mái ngói (rêu xám xanh mảng lớn + viên thay mới sáng lác đác) theo nhiễu vị trí thế giới — bản đầu 1 màu đỏ đều
+    { const tb = B.bufs.get('tileVN|core');
+      if (tb) { const moss = rgb(0x7f8068), light = rgb(0xc08670);
+        const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz), a = hash2(i, j), b = hash2(i + 1, j), c = hash2(i, j + 1), d = hash2(i + 1, j + 1); return a + (b - a) * sx + (c - a) * sz + (a - b - c + d) * sx * sz; };
+        for (let i = 0; i < tb.p.length / 3; i++) {
+          const x = tb.p[i * 3], z = tb.p[i * 3 + 2], km = Math.min(0.5, Math.max(0, vn(x / 2.6, z / 2.6) - 0.42) * 1.4), kl = Math.max(0, vn(x / 0.7 + 17, z / 0.7 - 3) - 0.74) * 1.5;
+          for (let c = 0; c < 3; c++) { const v = tb.c[i * 3 + c]; const m = v + (moss[c] - v) * km; tb.c[i * 3 + c] = m + (light[c] - m) * kl; }
+        } } }
     return { plan: 'dinh', facadeW: 2 * HW, ridge: +(roofF.yr + 0.42).toFixed(2) };
   },
 };

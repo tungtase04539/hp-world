@@ -32,7 +32,12 @@ export const LM_MODULES = {
 const near = (o, p, d) => Math.abs(o.position.x - p[0]) < d && Math.abs(o.position.z - p[1]) < d;
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 export const TARGETS = {
-  baotang: { key: 'museum', title: 'Bảo tàng Hải Phòng', legacy: { masses: 'glb' } },
+  baotang: {
+    key: 'museum', title: 'Bảo tàng Hải Phòng', legacy: { masses: 'glb' },
+    // KHU ĐẤT phụ (FIXER v1): dải sân tây giữa tường bảo tàng và rào Đinh Tiên Hoàng — RB 14539 (5,3 × 6,5 m sát góc tây-nam) là
+    // CÁNH PHỤ trắng đầu cong của bảo tàng (ảnh pano_046), citygen từng dựng thành nhà ống 2 tầng cửa cuốn. Builder dựng cánh phụ.
+    site: [[65.8, -509.0], [73.9, -509.0], [73.9, -476.0], [65.8, -476.0]],
+  },
   dennghe: {
     key: 'dennghe', title: 'Đền Nghè',
     legacy: { circles: () => [[LM.dennghe[0] - LM_FACE.dennghe[0] * 9, LM.dennghe[1] - LM_FACE.dennghe[1] * 9, 11]] },
@@ -183,6 +188,7 @@ export async function buildProcLandmarks(scene, deps) {
     if (deps.veg) for (const [kind, x, z, o] of pend.plants) { deps.veg.plant(kind, x, z, o); deps.addCollider(x, z, 0.55); }
     const st = { tris, calls: [...calls], meshes: meshes.length, solids: pend.solids.length, colliders: pend.colliders.length, removed: rep, ms: +(performance.now() - t0).toFixed(1), ...info };
     world.lmProc.built[name] = st;
+    if (info.signMove) Object.assign(world.lmProc.signMove || (world.lmProc.signMove = {}), info.signMove);   // biển địa danh (landmarks.js) dời chỗ
     console.info('[lmproc]', name, JSON.stringify(st));
   }
   return world.lmProc;

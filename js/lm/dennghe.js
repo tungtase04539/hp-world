@@ -28,7 +28,8 @@ const O = [-174.08, 311.41], TH = 0.10389;   // local +x → (cos TH, −sin TH)
 // ---- màu (sRGB, đo trên ảnh pano_482 rồi bù sáng) ----
 const C = {
   bg: 0x66788a, bgD: 0x55657a, bgL: 0x7d8d9c,     // xanh xám (trụ, gờ, đai)
-  white: 0xf4f4f4, roofLo: 0x8e6a56, roofHi: 0x986452, ridge: 0x7f6d60,
+  white: 0xf4f4f4, roofLo: 0x8e6a56, roofHi: 0x986452, roofHC: 0x8a6e60, ridge: 0x7f6d60,
+  under: 0x9a7658,   // FIXER v1: mặt dưới mái (ván lót + rui) — bản đầu woodD 0x4a3122 úp xuống ra tấm đen trên đầu người đứng sân
   woodD: 0x4a3122, lacq: 0x8a2a1c, gold: 0xc9a24a, yellow: 0xd8b15c, cream: 0xe2d2a6,
   stone: 0xa7a296, pave: 0xaaa098, urn: 0x5d4b33, iron: 0x2b2b2b, flagPole: 0x6b5a46, hydrant: 0xc1201a,
 };
@@ -112,13 +113,17 @@ function drawAtlas(g, W, H, r) {
     g.fillStyle = '#a07a30'; g.fillRect(x0, y0 + h * 0.8, w, h * 0.05);
   }
   // --- gạch men hoa chanh (xanh ngọc) ---
+  // FIXER v1: ô gạch men xanh lá kiểu song chữ nhật (ảnh 482 h090/h135: dải men xanh ô vuông/chữ nhật, không phải vòng tròn)
   const grillBlock = (x, y, s) => {
-    g.fillStyle = '#2b3d38'; g.fillRect(x, y, s, s);
-    g.strokeStyle = '#78b8a2'; g.lineWidth = s * 0.1;
-    for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]]) { g.beginPath(); g.arc(x + cx * s, y + cy * s, s * 0.36, 0, 6.3); g.stroke(); }
-    g.strokeStyle = 'rgba(190,240,225,0.45)'; g.lineWidth = s * 0.03;
-    for (const [cx, cy] of [[0.5, 0.5]]) { g.beginPath(); g.arc(x + cx * s - 1, y + cy * s - 1, s * 0.36, 3.6, 5.6); g.stroke(); }
-    g.strokeStyle = '#5f9c8a'; g.lineWidth = s * 0.06; g.strokeRect(x + s * 0.03, y + s * 0.03, s * 0.94, s * 0.94);
+    g.fillStyle = '#26352c'; g.fillRect(x, y, s, s);
+    const n = 3, c = s / n, m = s * 0.05;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const gx = x + i * c, gy = y + j * c;
+      g.fillStyle = '#5f9a72'; g.fillRect(gx + m, gy + m, c - 2 * m, c - 2 * m);
+      g.fillStyle = '#26352c'; g.fillRect(gx + c * 0.32, gy + c * 0.32, c * 0.36, c * 0.36);
+      g.fillStyle = 'rgba(210,245,215,0.35)'; g.fillRect(gx + m, gy + m, c - 2 * m, c * 0.1);
+    }
+    g.strokeStyle = '#4a7d5c'; g.lineWidth = s * 0.05; g.strokeRect(x + s * 0.025, y + s * 0.025, s * 0.95, s * 0.95);
   };
   { const [x0, y0, x1, y1] = RG.grill, w = x1 - x0, h = y1 - y0, f = 12;
     g.fillStyle = '#6e7f8f'; g.fillRect(x0, y0, w, h); g.fillStyle = '#56667a'; g.fillRect(x0 + f - 3, y0 + f - 3, w - 2 * f + 6, h - 2 * f + 6);
@@ -277,7 +282,25 @@ function vnRoofOn(B, R, wallTop, { over = 0.9, slope = 0.5, steepEnds = 0.06, co
   const [x0, z0, x1, z1] = R, Lx = x1 - x0 + 2 * over, Lz = z1 - z0 + 2 * over, L = Math.max(Lx, Lz), Wd = Math.min(Lx, Lz);
   const rise = slope * Wd / 2, y = wallTop - (over * slope - 0.16) - 0.04;
   const ridgeK = Math.min(0.85, Math.max(0.06, (L - Wd) / L + steepEnds));
-  return vnRoof(B, x0, z0, x1, z1, y, { rise, over, lift, flare, sag, ridgeK, color, under: C.woodD, ns: ns ?? seg(14), nt: nt ?? seg(6) });
+  const roof = vnRoof(B, x0, z0, x1, z1, y, { rise, over, lift, flare, sag, ridgeK, color, under: C.under, ns: ns ?? seg(14), nt: nt ?? seg(6) });
+  roof.over = over; roof.hw = Math.min(x1 - x0, z1 - z0) / 2 + over;
+  return roof;
+}
+// RUI MÁI dưới đua (FIXER v1): thanh gỗ nhỏ mỗi ~0,42 m từ mép mái vào tới tường — mặt dưới mái không còn là tấm phẳng trơn
+function rafters(B, roof, { pitch = 0.42, w = 0.07, h = 0.09, drop = 0.2, reach = null } = {}) {
+  if (!HI) return;
+  B.mat('wood').color(0x6e5038);
+  const tw = Math.min(0.6, (reach ?? roof.over + 0.25) / roof.hw);
+  for (let i = 0; i < 4; i++) {
+    const a = roof.surf(i, 0, 0), b = roof.surf(i, 1, 0), L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(2, Math.round(L / pitch));
+    for (let j = 1; j < n; j++) {
+      const sj = j / n, p0 = roof.surf(i, sj, 0.01, -drop), p1 = roof.surf(i, sj, tw, -drop);
+      const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2], lh = Math.hypot(dx, dz), Lr = Math.hypot(lh, dy);
+      B.push().translate((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2).rotateY(Math.atan2(-dz, dx)).rotateZ(Math.atan2(dy, lh));
+      B.box(0, 0, 0, Lr, h, w, { skip: ['top'] });
+      B.pop();
+    }
+  }
 }
 // đầu đao góc + kìm đầu nóc NHỎ (kìm của kit.vnRidge r 0,45 m nhìn từ phố như đôi sừng — ảnh chỉ thấy đầu nóc cong nhẹ)
 function ridgeEnds(B, roof, { w = 0.3, corner = true, kim = true, color = C.ridge } = {}) {
@@ -401,7 +424,7 @@ export default {
     // ---------- HẬU CUNG: tường gạch trần (mặt Mê Linh không cửa — ảnh), mái chồng diêm 2 tầng ----------
     const HC = R.HC, hcTop = 3.85;   // đo ảnh 482 h090 (camera cách tường hậu cung ≈ 9 m): đỉnh gạch ≈ 4 m, mép mái dưới ≈ 4 m
     brickBox(B, HC, { h: hcTop, sides: 'NSEW', holes: {}, deco: (sd, L) => { if (sd === 'N' || sd === 'S') apanel(B, L / 2 - 0.55, 1.6, L / 2 + 0.55, 2.7, 0.015, RG.round); } });
-    const lo = vnRoofOn(B, HC, hcTop + 0.3, { over: 0.85, slope: 0.62, color: C.roofLo, lift: 0.35, flare: 0.3, sag: 0.08 });
+    const lo = vnRoofOn(B, HC, hcTop + 0.3, { over: 0.85, slope: 0.62, color: C.roofHC, lift: 0.35, flare: 0.3, sag: 0.08 });
     vnRidge(B, lo, { w: 0.28, h: 0.3, color: C.ridge, dragons: false, pearl: false, curls: false }); 
     fascia(B, lo, { drop: 0.3, n: HI ? 10 : 5 });
     // tầng diêm: chân = mặt mái dưới tại đường tường diêm (lùi 1,6 m — lấy mẫu mặt mái), ô gỗ chạm ≈ 1,35 m (ảnh: 5,9→7,2 m ở 9 m)
@@ -419,8 +442,9 @@ export default {
       }
       B.mat('flat').color(0x241c16); B.flatPoly(rect(U), uTop - 0.02, { up: false });
     }
-    const hi = vnRoofOn(B, U, uTop, { over: 0.75, slope: 0.68, color: C.roofHi, lift: 0.55, flare: 0.45, sag: 0.12 });
-    vnRidge(B, hi, { w: 0.32, h: 0.42, color: C.ridge, dragons: HI, pearl: true, curls: false }); ridgeEnds(B, hi, { w: 0.32 });
+    // FIXER v1 (ảnh 482 h090/h135: mái hậu cung thấp, nâu cũ, khuất sau tường + cây): màu nâu già, mặt nguyệt NHỎ màu vữa, bỏ rồng
+    const hi = vnRoofOn(B, U, uTop, { over: 0.75, slope: 0.68, color: C.roofHC, lift: 0.55, flare: 0.45, sag: 0.12 });
+    vnRidge(B, hi, { w: 0.32, h: 0.42, color: C.ridge, dragons: false, pearl: true, curls: false, pearlScale: 0.55, pearlColor: 0x8c7a62 }); ridgeEnds(B, hi, { w: 0.32 });
     fascia(B, hi, { drop: 0.26, n: HI ? 8 : 4 });
     // trụ góc (góc tây-bắc đo trên ảnh; tây-nam + đông-bắc cùng bộ)
     for (const [x, z] of [[HC[0] - 0.12, HC[1] - 0.12], [HC[0] - 0.12, HC[3] + 0.12], [HC[2] + 0.12, HC[1] - 0.12]]) tru(B, x, z, 6.0, 0.62);
@@ -457,10 +481,16 @@ export default {
     if (HI) { B.mat('wood').color(C.lacq); for (let i = 0; i <= bays; i++) { const z = TB[1] + bw * i; B.mat('stucco').color(C.stone); B.box(TB[2] + 0.85, 0.44, z, 0.42, 0.16, 0.42); B.mat('wood').color(C.lacq); B.cyl(TB[2] + 0.85, z, 0.52, 3.36, 0.15, 0.13, seg(10)); } }
     const tbR = vnRoofOn(B, TB, tbTop + 0.3, { over: 1.05, slope: 0.6, color: C.roofHi, lift: 0.6, flare: 0.5, sag: 0.15 });
     vnRidge(B, tbR, { w: 0.34, h: 0.46, color: C.ridge, dragons: HI, pearl: true, curls: false }); ridgeEnds(B, tbR, { w: 0.34 });
-    fascia(B, tbR, { drop: 0.3, n: HI ? 12 : 5 });
+    fascia(B, tbR, { drop: 0.3, n: HI ? 12 : 5 }); rafters(B, tbR);
     // cặp trụ biểu trước tiền bái (khung 3 gian giữa) + lư hương
     for (const z of [TB[1] + bw, TB[3] - bw]) tru(B, TB[2] + 2.6, z, 5.6, 0.6);
-    B.mat('stucco').color(C.stone); B.box(TB[2] + 5.2, 0.45, (TB[1] + TB[3]) / 2, 1.2, 0.9, 1.2, { skip: ['bottom'] });
+    // bệ lư hương: chân + thân thắt + mũ (vữa xanh xám như trụ đền) + ô hộc đắp 4 mặt (FIXER v1 — bản đầu hộp kem trơn)
+    { const ux = TB[2] + 5.2, uz = (TB[1] + TB[3]) / 2;
+      B.mat('stucco').color(C.bgD); B.box(ux, 0.1, uz, 1.36, 0.2, 1.36, { skip: ['bottom'] });
+      B.color(C.bg); B.box(ux, 0.48, uz, 1.0, 0.56, 1.0, { skip: ['bottom', 'top'] });
+      B.color(C.bgL); B.box(ux, 0.83, uz, 1.3, 0.14, 1.3);
+      for (const [fx, fz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { B.push().translate(ux + fx * 0.506, 0, uz + fz * 0.506).rotateY(Math.atan2(fx, fz)); apanel(B, -0.36, 0.26, 0.36, 0.7, 0, RG.cart); B.pop(); }
+    }
     B.mat('flat').color(C.urn); B.lathe(TB[2] + 5.2, (TB[1] + TB[3]) / 2, [[0.001, 0.9], [0.42, 0.92], [0.55, 1.15], [0.5, 1.45], [0.36, 1.5], [0.4, 1.58], [0.001, 1.58]], seg(12));
 
     // ---------- TỨ PHỦ + TẢ/HỮU MẠC (phía nam sân), NHÀ KHÁCH, NHÀ BẾP ----------
@@ -494,6 +524,7 @@ export default {
       for (const sgn of [-1, 1]) { B.push(); B.onWall(sgn < 0 ? [cx - 0.112, cz - 0.62] : [cx + 0.112, cz + 0.62], sgn < 0 ? [cx - 0.112, cz + 0.62] : [cx + 0.112, cz - 0.62]); apanel(B, 0.02, 0.3, 1.22, 1.62, 0, RG.stele); B.pop(); }
       const br = vnRoofOn(B, r, 2.6, { over: 0.45, slope: 0.7, color: C.roofHi, lift: 0.35, flare: 0.25, sag: 0.08, ns: seg(8), nt: seg(4) });
       vnRidge(B, br, { w: 0.2, h: 0.22, color: C.ridge, dragons: false, pearl: false, curls: false }); if (HI) ridgeEnds(B, br, { w: 0.2, kim: false });
+      rafters(B, br, { pitch: 0.36, drop: 0.16 });
     }
     { const r = R.LHV; brickBox(B, r, { h: 2.0, sides: 'NSEW', band: 0.15, deco: (sd, L) => { if (sd === 'W') apanel(B, L / 2 - 0.3, 0.6, L / 2 + 0.3, 1.2, 0.015, RG.grill1); } });
       gableRoof(B, r[0], r[1], r[2], r[3], 2.15, { pitch: 0.7, over: 0.25, matKey: 'tileVN', color: C.roofHi, gable: 'brick', gableColor: C.white, along: 'x' }); }

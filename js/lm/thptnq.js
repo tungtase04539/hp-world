@@ -117,7 +117,16 @@ function facade(B, L, sp) {
   holes.forEach((h, i) => {
     const f = fl[i];
     if (f.rail) { B.mat('stucco').color(sp.trim); B.box((h.u0 + h.u1) / 2, h.v0 + 0.5, -0.12, h.u1 - h.u0, 1.0, 0.18, { skip: ['bottom'] }); }   // lan can đặc hành lang
-    if (f.unit === false) return;
+    if (f.unit === false) {
+      // FIXER v1: tường SAU hành lang hiên có cửa đi/cửa sổ chớp (ảnh pano_482 h270/h315 thấy cửa sau vòm; bản đầu hộp tối trống)
+      if (f.inner) {
+        const iw = Math.min(f.inner.w, h.u1 - h.u0 - 0.6), cxh = (h.u0 + h.u1) / 2;
+        B.push().translate(0, 0, -h.depth);
+        windowUnit(B, cxh - iw / 2, f.y + f.inner.v0, iw, f.inner.h, { arch: f.inner.arch || false, depth: 0.02, kind: f.inner.kind || 'shutterClosed', frame: HI ? 0.1 : 0, sill: false, frameColor: sp.trim, shutterColor: f.inner.shutter ?? C.shutter, glassColor: COL.glass, seed: i * 5 + 3 });
+        B.pop();
+      }
+      return;
+    }
     windowUnit(B, h.u0, h.v0, h.u1 - h.u0, h.v1 - h.v0, {
       arch: h.arch, depth: h.depth, kind: f.kind || 'shutterClosed', frame: HI ? (f.frame ?? 0.13) : 0, sill: HI && f.sill !== false,
       frameColor: sp.trim, shutterColor: f.shutter ?? C.shutter, glassColor: f.glass ?? COL.glass, seed: i * 7 + (sp.seed || 0), keystone: HI && !!f.key,
@@ -422,9 +431,10 @@ export default {
       const f2 = { y: 5.0, v0: 0.7, w: 1.9, h: 3.05, kind: 'shutterClosed', transom: 0.8, panel: true, depth: 0.2, shutter: sh };
       const f3 = { y: 9.8, v0: 0.7, w: 1.85, h: 2.95, arch: 'seg', kind: 'shutterClosed', panel: true, depth: 0.2, shutter: sh };
       // sân: hành lang hiên (lỗ sâu 2,2 m, đáy tối) — tầng trệt vòm, tầng trên chữ nhật
-      const g1 = { y: 0, v0: 0.0, w: 2.6, h: 3.6, arch: 'seg', unit: false, depth: 2.2, cap: C.recess };
-      const g2 = { y: 5.0, v0: 0.95, w: 2.6, h: 3.0, arch: 'seg', unit: false, depth: 2.2, cap: C.recess, rail: true };
-      const g3 = { y: 9.8, v0: 0.95, w: 2.6, h: 2.9, arch: 'seg', unit: false, depth: 2.2, cap: C.recess, rail: true };
+      const IN_D = { v0: 0.05, w: 1.3, h: 2.7, shutter: sh }, IN_W = { v0: 0.95, w: 1.25, h: 2.0, shutter: sh };   // cửa/cửa sổ tường sau hiên
+      const g1 = { y: 0, v0: 0.0, w: 2.6, h: 3.6, arch: 'seg', unit: false, depth: 2.2, cap: C.recess, inner: IN_D };
+      const g2 = { y: 5.0, v0: 0.95, w: 2.6, h: 3.0, arch: 'seg', unit: false, depth: 2.2, cap: C.recess, rail: true, inner: IN_W };
+      const g3 = { y: 9.8, v0: 0.95, w: 2.6, h: 2.9, arch: 'seg', unit: false, depth: 2.2, cap: C.recess, rail: true, inner: IN_W };
       block(B, Lb, D, {
         color: C.wall, H: 14.9, bands: [4.85, 9.65], cornice: 1.6,
         front: { bay: 3.7, margin: 0.6, floors: [f1, f2, f3], pw: 0.62 },
@@ -468,7 +478,7 @@ export default {
       const u0 = wEn + 1.2, u1 = uSG - 3.0, v0 = vN + 4.2, D = 10;
       if (u1 - u0 > 6) {
         const Lb = face(B, N.at(u0, v0), N.at(u1, v0), N.out);
-        const t1 = { y: 0, v0: 0.0, w: 2.9, h: 3.2, arch: 'seg', unit: false, depth: 1.8, cap: C.recess };
+        const t1 = { y: 0, v0: 0.0, w: 2.9, h: 3.2, arch: 'seg', unit: false, depth: 1.8, cap: C.recess, inner: { v0: 0.05, w: 1.3, h: 2.6 } };
         const t2 = { y: 4.2, v0: 0.5, w: 3.3, h: 2.5, kind: 'casement', glass: C.teal, frame: 0.1, sill: false };
         block(B, Lb, D, { color: C.wall, H: 8.6, bands: [4.0, 7.2], cornice: 1.2, roof: 'flat', parapet: 0.7, front: { bay: 3.9, margin: 0.4, floors: [t1, t2], pw: 0.45 }, ends: { bay: 3.4, margin: 0.8, floors: [t2] } });
         // diềm ô chữ nhật khung trắng dưới phào (pano_037 h180)
@@ -486,8 +496,8 @@ export default {
         const e1 = { y: 0, v0: 0.8, w: 3.4, h: 2.4, kind: 'casement', glass: C.glassG, frame: 0.11 };
         const e2 = { y: 4.3, v0: 0.85, w: 3.7, h: 2.0, kind: 'casement', glass: C.glassG, frame: 0.16 };
         const e3 = { y: 8.5, v0: 0.6, w: 3.9, h: 2.5, arch: 'seg', kind: 'casement', glass: C.glassG, key: true, frame: 0.16 };
-        const g1 = { y: 0, v0: 0, w: 2.8, h: 3.4, arch: 'seg', unit: false, depth: 2.0, cap: C.recess };
-        const g2 = { y: 4.3, v0: 0.8, w: 2.8, h: 2.7, arch: 'seg', unit: false, depth: 2.0, cap: C.recess, rail: true };
+        const g1 = { y: 0, v0: 0, w: 2.8, h: 3.4, arch: 'seg', unit: false, depth: 2.0, cap: C.recess, inner: { v0: 0.05, w: 1.3, h: 2.6 } };
+        const g2 = { y: 4.3, v0: 0.8, w: 2.8, h: 2.7, arch: 'seg', unit: false, depth: 2.0, cap: C.recess, rail: true, inner: { v0: 0.95, w: 1.25, h: 1.9 } };
         block(B, Lb, D, { color: C.wallE, H: 12.7, bands: [4.15, 8.35], cornice: 1.4, front: { bay: 5.6, margin: 0.5, floors: [e1, e2, e3], pw: 0.7 }, back: { bay: 4.2, margin: 0.5, floors: [g1, g2, { ...g2, y: 8.5 }] }, ends: { bay: 3.5, margin: 1.5, floors: [e2, e3] }, roof: { pitch: 0.42, over: 0.7 } });
         B.pop();
         solid(rectRing(E, u0, u1, v0, v0 + D), 12.7);
@@ -499,8 +509,8 @@ export default {
       const u0 = uG + HW + 1.2, u1 = E.L - 3.5, v0 = vG + 7.5, D = 10.5;   // pano_482 h270: lùi sâu sau rào (vòm trệt vừa nhô khỏi đỉnh rào)
       if (u1 - u0 > 8) {
         const Lb = face(B, E.at(u1, v0), E.at(u0, v0), E.out);
-        const a1 = { y: 0, v0: 0, w: 2.7, h: 3.5, arch: 'seg', unit: false, depth: 2.3, cap: C.recess };
-        const a2 = { y: 4.5, v0: 0.3, w: 2.3, h: 3.4, arch: 'semi', unit: false, depth: 2.3, cap: C.recess };
+        const a1 = { y: 0, v0: 0, w: 2.7, h: 3.5, arch: 'seg', unit: false, depth: 2.3, cap: C.recess, inner: { v0: 0.05, w: 1.3, h: 2.6 } };
+        const a2 = { y: 4.5, v0: 0.3, w: 2.3, h: 3.4, arch: 'semi', unit: false, depth: 2.3, cap: C.recess, inner: { v0: 0.95, w: 1.2, h: 2.0 } };
         const w1 = { y: 0, v0: 0.8, w: 1.5, h: 2.7, kind: 'shutterOpen' };
         const w2 = { y: 4.5, v0: 0.9, w: 1.5, h: 2.6, kind: 'shutterOpen' };
         block(B, Lb, D, { color: C.wallE, H: 9.0, bands: [4.35], cornice: 1.3, front: { bay: 3.7, margin: 0.5, floors: [a1, a2] }, back: { bay: 3.8, margin: 0.6, floors: [w1, w2] }, ends: { bay: 3.6, margin: 1.4, floors: [w1, w2] }, roof: { pitch: 0.42, over: 0.7 } });
