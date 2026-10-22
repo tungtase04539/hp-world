@@ -131,3 +131,15 @@ pano_345 h045 (hero trường/ngân hàng dot3 trở lại; bộ dựng hero m�
 | pano_275 h135 hero trường vẽ mặt xám trơn | đúng, việc bộ hero (js/herokit.js), ngoài bản gọn | để sau |
 
 Giám khảo ghép cặp 6 view thấy 2 hero (k = 2 đảo thứ tự): mặt tiền sau 1 / trước 0 / hoà 5 (thắng pano_484 h270).
+
+## Đợt 7 phần còn lại — sửa dữ liệu (22/10/2026, nhánh `w7ra`)
+
+| Việc | Kết luận | Sửa / số |
+|---|---|---|
+| Góc tour `nhnn` (−293, −589) nhìn tường hông "KHOAN CẮT BÊ TÔNG" cách 5 m | KHÔNG do đợt 7: hình 11 nhà quanh đó TRÙNG BYTE ở 1b821a8 (trước đợt 7), ea2fb6e và dot3. Góc này xuất hiện từ lần gộp CÂY (2cd0962): điểm là ứng viên vòng dự phòng của tour, tia `THREE.Raycaster` KHÔNG chạm nhà fabric (đỉnh dựng trong shader) — trước đây một tán cây tình cờ chặn. Tường là nhà THẬT 13269 (khối nhà thuộc địa vàng trong khuôn viên tường, pano_221 h045; footprint Overture z −604..−578) lộ hông vì claim tay `ben_binh` (js/world.js) phủ 12 m dải nam của khối ⇒ citygen giết 5 lô (Overture phủ 74–91 %) | `tools/tour.mjs`: mọi tia còn đi bộ 2D trên `__hp.footprints.topAt` (nhà sống + khối địa danh, có chiều cao); `ben_binh` mép bắc −590 → −578 (5 lô sống lại) |
+| A3b ki-ốt không ảnh còn hạ nhà ống mặt phố | pano_007 h315 (−617,9; 172,1) 19,6 m²: nhà 2 T trong dãy shophouse Quang Trung (khe ML 2,5 m) thành lán tôn 1 T | nhánh không ảnh bỏ nhà có cạnh ≤ 1,5 m facadeLine phố p/s/t/r/w: `kiosk_tiny` 107 → 100 |
+| A4 gợi ý cổng chỉ xét ĐOẠN DÀI NHẤT của dãy (phản biện D3) | 131 gợi ý → 78 cổng có bằng chứng; cổng thứ 2 của khuôn viên / cổng trên đoạn ngắn bị bỏ | `WallSet.build`: gợi ý trên MỌI đoạn, mỗi gợi ý 1 cổng tại điểm tia, không chồng cổng; `RB_META.stats.parcels.hints` (đặt 62 / ngắn 3 / trùng 22); cổng có bằng chứng 78 → 83 |
+| Gợi ý cổng trang trọng từ ghi chú NHÀ 'monumental … columns' | pano_078 h225/h270: hiên cột nhà văn hoá SAU rào sắt, trệt đọc nhầm 'gate' ⇒ cổng portal 4,6 m bịa (lộ ra sau sửa D3) | quan sát NHÀ chỉ nhận cờ trang trọng 1 (MONO_RX); cờ 2 (ORNATE) chỉ cho dòng openGround |
+| Tường 13b chắn miệng ngõ OSM (niceToHave) | 27 mẫu 0,5 m | 13b để khe ở miệng ngõ (`alleyMouth`) |
+| D6 `FPD.open` không chặn | facade_fp cũ không openGround ⇒ TypeError cuối chuỗi | `const OPEN = FPD.open \|\| []` |
+| D7/D9/D16 kiểm thử | W7D-14 đỏ ở worktree sparse; kiểu 4 ⇒ ev chưa khoá; test tính năng xanh khi tính năng chết | W7D-14 skip khi thiếu audit/; `tests/wave7_rest.test.mjs` (W7R-01..05) |

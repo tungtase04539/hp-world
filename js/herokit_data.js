@@ -3,7 +3,7 @@
 //            cờ: 1 mái ngói · 2 rào/cổng · 4 mái che sảnh · 8 bậc thang · 16 cửa vòm · 32 khối cong · 64 hàng cột · 128 điện máy · 256 thời trang · 512 điện thoại,
 //            điểm tiêu x·10, z·10 (nơi tia quan sát chạm mặt nhà: sảnh/mái che/biển đặt ở đoạn mặt tiền đó)]
 export const HERO_PROG = ["none","pagoda","petrol","market","school","bank","hotel","store","office","colonnade"];
-export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":44032,"rbHash":"6e123440","obs":33422,"sameObsAsFacadeFP":true,"hits":41449,"n":708,"prog":{"hotel":46,"colonnade":32,"school":41,"petrol":4,"bank":101,"office":119,"market":5,"store":336,"pagoda":24},"dropped":{"weak":66,"minority":610,"small":113,"far":21},"keepGone":2,"parkPavilion":1,"carryHad":17,"carryPhoto":2,"replacedOld":89,"keepDupBuilding":8,"carryKeep":6,"keep":"herokit_keep_v1.json","keepHash":"aac29fa2","keepN":429,"kept":81};
+export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":44032,"rbHash":"7883dcf1","obs":33422,"sameObsAsFacadeFP":true,"hits":41449,"n":708,"prog":{"hotel":46,"colonnade":32,"school":41,"petrol":4,"bank":101,"office":119,"market":5,"store":336,"pagoda":24},"dropped":{"weak":66,"minority":610,"small":113,"far":21},"keepGone":2,"parkPavilion":1,"carryHad":17,"carryPhoto":2,"replacedOld":89,"keepDupBuilding":8,"carryKeep":6,"keep":"herokit_keep_v1.json","keepHash":"aac29fa2","keepN":429,"kept":81};
 export const HERO = [
 [-9828,4029,8,14474971,1919373,64,-9909,3855],
 [-9720,3768,8,8362642,-1,4,-9751,3727],

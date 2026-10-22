@@ -17931,7 +17931,10 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     claimPoly([[-252, -286], [-249, -388], [-266, -430], [-286, -427], [-270, -386], [-272, -286]], 'plaza', 'prom_tambac_e');
     claimPoly([[-359, -210], [-331, -378], [-345, -462], [-320, -462], [-318, -378], [-346, -210]], 'plaza', 'prom_tambac_w');
     claimBox(-580, -508.5, 68, 31.5, 0, 'park', 'cv_bachdang');
-    claimBox(-262.5, -529, 47.5, 61, 0, 'plaza', 'ben_binh');
+    // Bến Bính: mép BẮC z −590 → −578 (22/10, đợt 7 phần còn lại): hộp cũ phủ 12 m dải nam của khối nhà thuộc địa vàng trong khuôn
+    // viên tường (pano_221 h045 ảnh thật; footprint Overture z −604..−578) ⇒ citygen giết 5 lô (−308..−292, −589..−594), dãy còn lại
+    // lộ tường hông trơn có quảng cáo sơn giữa "quảng trường" — chính chỗ góc tour nhnn (−293, −589) đứng cách 5 m
+    claimBox(-262.5, -523, 47.5, 55, 0, 'plaza', 'ben_binh');
     claimBox(-160, 591, 100, 5, 0, 'plaza', 'rail_melinh');
     // zone dạng HÀM (thử tại tâm footprint): bãi giải toả Hoàng Diệu, siêu khối Hải quân, nút cầu HVT, ven hồ/kè
     const _keHo = (x, z) => {

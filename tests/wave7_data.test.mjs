@@ -140,7 +140,9 @@ test('W7D-16 (FIXER) MONO_RX: không ký tự điều khiển, ranh giới từ 
   assert.ok(RB_PARCELS.gates.some((g) => g[4] === 4 && Math.hypot(g[0] - 580, g[1] + 460) < 15), 'mất cổng trang trọng pano_153');
 });
 
-test('W7D-14 audit/facade_fp.json: cột mono (0/1/2) ở cuối obs và open', () => {
+test('W7D-14 audit/facade_fp.json: cột mono (0/1/2) ở cuối obs và open', (t) => {
+  // phản biện bản gọn D7: worktree sparse (không audit/) ⇒ bỏ qua thay vì đỏ ENOENT
+  if (!fs.existsSync(new URL('../audit/facade_fp.json', import.meta.url))) { t.skip('không có audit/facade_fp.json (sparse checkout)'); return; }
   const F = JSON.parse(fs.readFileSync(new URL('../audit/facade_fp.json', import.meta.url), 'utf8'));
   const ci = F.cols.indexOf('mono'), oi = F.openCols.indexOf('mono');
   assert.equal(ci, F.cols.length - 1); assert.equal(oi, F.openCols.length - 1);
