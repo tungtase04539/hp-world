@@ -1,1 +1,32 @@
-/* css/wheel.css — khung D1-2; D1-16 điền (bánh xe câu + bảng cử chỉ). */
+/* css/wheel.css — D1-16: bánh xe câu + lưới cử chỉ. Giữ 💬 không bật hộp chọn chữ / menu hệ thống. */
+#btnChat, #chatPhraseBtn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; }
+
+.wheelRoot { position: fixed; inset: 0; z-index: 46; pointer-events: none; touch-action: none;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.wheelRoot button { pointer-events: auto; }
+.wheelRing { position: fixed; left: 0; top: 0; width: 0; height: 0; }
+/* nền tròn mờ sau vòng: tách bánh xe khỏi các nút HUD phía sau */
+.wheelRing::before { content: ''; position: absolute; left: -160px; top: -160px; width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(rgba(6, 14, 24, .55), rgba(6, 14, 24, .35) 70%, rgba(6, 14, 24, 0)); pointer-events: none; }
+
+.wheelBtn { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box;
+  min-width: 48px; min-height: 48px; max-width: 116px; padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, .34); border-radius: 14px;
+  background: rgba(8, 22, 36, .92); color: #f2f7fc; font: inherit; font-size: 12px; line-height: 1.25;
+  text-align: center; width: max-content; overflow-wrap: break-word; }
+.wheelBtn.on { border-color: rgba(255, 210, 77, .95); background: rgba(255, 210, 77, .3); }
+.wheelBtn.off { opacity: .38; }
+
+.wheelGrid { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  width: min(94vw, 560px); max-height: 78vh; overflow: auto; padding: 10px;
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 16px;
+  background: rgba(6, 18, 30, .95); pointer-events: auto; }
+.wheelCell { position: static; transform: none; max-width: none; width: auto; }
+
+.wheelEmoteBtn { min-height: 48px; }
+
+@media (max-width: 520px) {
+  .wheelGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wheelBtn { max-width: 96px; font-size: 11px; }
+}

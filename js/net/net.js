@@ -1564,6 +1564,7 @@ function build(deps) {
     get conn() { return conn; },
     get online() { return mode === 'online'; },
     qaOn: QA_ON,     // main.js: __hp.teleport khi đang online chỉ cho localhost / ?qa=1
+    chat: () => chat,
     // D1-13 (§2.10) — API giữa mạng và mọi UI xã hội. Không ném; máy chủ là trọng tài cho mọi quyết định.
     social: {
       enabled: () => sEnabled,
