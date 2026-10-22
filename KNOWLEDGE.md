@@ -1264,6 +1264,27 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   trên Windows, ảnh/diag có thể lấy NHẦM worktree khác — luôn `--directory` + cổng riêng (đền Nghè: 8613); trình xem nhanh 1 module
   bằng SwiftShader (không khoá GPU): `hp-world-work/lmproc/dennghe/lmshot.mjs` + `_lmview.html` (không commit).
 
+- **2026-10-22 (LMPROC đợt 1 — ĐÌNH HÀNG KÊNH tự dựng, `js/lm/dinhhk.js`, nhánh `lm-dinhhk` từ `lmproc` 2d930aa):** thay GLB
+  Meshy đã gỡ (trước đó: nền xám trống + tường vô hình viền GLB). **HƯỚNG ĐÚNG = TÂY, không phải nam**: footprint OSM 240394078 là
+  mặt bằng chữ ĐINH (丁) — khối chính 30,4 × 14,4 m dài B-N + khối sau nhô về ĐÔNG đúng giữa (ống muống 4,4 m → hậu cung 12 × 6,7 m),
+  và ao "Hồ Bán Nguyệt" (WATER, x 190..217) nằm PHÍA TÂY cùng trục z với tâm đình ⇒ đình quay mặt TÂY ra sân + ao. `LM_FACE.dinhhk
+  = [0, 1]` (nam) trong `tools/process_osm.mjs` là ghi chú cũ cho GLB — SAI; builder dùng khung riêng theo trục cạnh tây/đông
+  footprint (lệch 1,5°), KHÔNG sửa mapdata (sinh tự động, luồng khác). Nên sửa override khi sinh lại bản đồ. **Viền OSM = viền MÁI**
+  (vẽ từ ảnh trên cao) ⇒ thân/cột lùi vào ~2,4 m: đại đình 5 gian 2 chái (gian 3,2/3,6/3,7/4,2/… = 25,2 m) × 9,4 m (cột quân 4,7,
+  cột cái 2,1), nền đá 0,55 m, mái chảy 4 dốc đua 2,4 m, chân mái 2,7 m, nóc 9,9 m (~45°), đao lift 1,2 / flare 0,8, bờ nóc 0,9 m
+  lưỡng long chầu nguyệt + kìm. **Kỹ thuật dùng lại được**: (1) dựng MÁI TRƯỚC rồi bám mọi thứ vào mặt mái thật — `roofPt(roof, cạnh,
+  x, z, dy)` dò lưới (s,t) của `roof.surf` (có võng sag + đao cong) ⇒ ngọn cột, tường bao, bẩy hiên, tàu mái (ống theo `surf(i, s,
+  0.04, −dày)`) không bao giờ thủng mặt ngói; ngọn cột lấy gầm mái ở MÉP NGOÀI thân cột (mái 45° — lấy tâm thì mép ngoài lòi chấm
+  đen lên mặt ngói, lỗi thấy ở vòng 2). (2) loang rêu/ngói thay bằng nhiễu giá trị LIỀN MẠCH (song tuyến hash) trên đỉnh tileVN sau
+  vnRoof — hash theo ô floor() làm vá theo từng quad. (3) Màu ngói mũi hài phải SÁNG hơn cảm giác (#9a7462 × map xám ≈ nâu cũ thật):
+  #6e4a3b ra gần ĐEN ở mặt khuất nắng (giờ QA 0,35 = sáng, nắng đông ⇒ mặt tiền tây trong bóng). Sân gạch (mạch đá 5 m + lối giữa)
+  tới NGHI MÔN tứ trụ (lồng đèn, búp sen, tường cánh mái ngói) ở bờ đông ao — ngoài footprint ≤ 43 m trên nền trống sẵn ⇒ `lm_check
+  dinhhk --margin 45`; bia đá tên đình (chỉ tên chính thức). Ngân sách: TIER 3 20,8 k tam giác, TIER 1 6,9 k (bỏ rồng, ít song/cánh
+  cửa, ít đoạn tròn), 5 material (tileVN, wood, stucco, stone, biển; flat ≈ 0). A/B cùng phiên `?lmproc=off` ↔ `only:dinhhk`, 29
+  góc (24 views_std + 5 góc đình): RTX 4060 tier 3 — góc chuẩn +0,28 % call, +0,09 % tam giác; góc đình +5..8 call (gồm bóng),
+  +1,2..3,1 % tam giác, fps 57–60 không đổi; 890M tier 1 — góc chuẩn +0,29 % call, −0,01 % tam giác (lượt đầu fps B tụt cả ở góc KHÔNG
+  thấy đình — máy tải 91 % CPU; đo LẶP xen kẽ B/A/B2 trên 8 góc: góc đình +6..9 call, +0,7..3,1 % tam giác, fps 60 = 60). Không có pano trong 150 m ⇒ tỉ lệ/màu theo mẫu đình Bắc Bộ:
+  CẦN ảnh chủ dự án tự chụp (mặt tiền, đầu đao, bờ nóc, nghi môn) để hiệu chỉnh.
 - **2026-10-22 (LMPROC hạ tầng — "địa danh TỰ DỰNG thay Meshy", chủ dự án 22/10: "nếu hoàn thiện tốt như cầu Hoàng Văn Thụ thì
   không cần mô hình Meshy, tự vẽ luôn"; nhánh `lmproc` từ dot3 848061d, agent INFRA+SURVEY):** chuẩn = `js/bridges.js` (dựng từ số
   đo thật, gom theo material, vertex color × vài material chung, không JS mỗi khung). **(1) `js/lm/`**: `index.js` registry
