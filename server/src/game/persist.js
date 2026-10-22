@@ -6,17 +6,27 @@
 export const VN_OFFSET_MS = 7 * 3600 * 1000;
 export const vnDay = (t = Date.now()) => new Date(t + VN_OFFSET_MS).toISOString().slice(0, 10);
 
-// → {account: {id, kind, status, play_seconds, age_band, created_at}, character: {...} | null} | null
+// → {account: {id, kind, status, play_seconds, idle_seconds, age_band, created_at, last_seen,
+//              trust_since, trust_cap, trust_l1_at, trust_l2_at, trust_free_at, last_play_at}, character: {...} | null} | null
 // age_band (string | null) and created_at (Date for timestamptz, as returned by the driver) let later WPs apply the
-// age/play-time/chat-gate rules from the DB clock — never from the token or the client.
+// age/play-time/chat-gate rules from the DB clock — never from the token or the client. The Đợt 1 trust columns are
+// read here too so the gateway (D1-6b) computes the level from the SAME row it admits the player with.
 export async function loadPlayer(db, accountId) {
   const r = await db.one(
-    `SELECT a.id, a.kind, a.status, a.play_seconds, a.age_band, a.created_at, c.id AS char_id, c.nickname, c.discriminator, c.display_name,
+    `SELECT a.id, a.kind, a.status, a.play_seconds, a.idle_seconds, a.age_band, a.created_at, a.last_seen,
+            a.trust_since, a.trust_cap, a.trust_l1_at, a.trust_l2_at, a.trust_free_at, a.last_play_at,
+            c.id AS char_id, c.nickname, c.discriminator, c.display_name,
             c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw
        FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [accountId]);
   if (!r) return null;
   return {
-    account: { id: r.id, kind: r.kind, status: r.status, play_seconds: Number(r.play_seconds) || 0, age_band: r.age_band, created_at: r.created_at },
+    account: {
+      id: r.id, kind: r.kind, status: r.status, play_seconds: Number(r.play_seconds) || 0,
+      idle_seconds: Number(r.idle_seconds) || 0, age_band: r.age_band, created_at: r.created_at, last_seen: r.last_seen,
+      trust_since: r.trust_since, trust_cap: r.trust_cap == null ? null : Number(r.trust_cap),
+      trust_l1_at: r.trust_l1_at, trust_l2_at: r.trust_l2_at, trust_free_at: r.trust_free_at,
+      last_play_at: r.last_play_at,
+    },
     character: r.char_id ? {
       id: r.char_id, nickname: r.nickname, discriminator: r.discriminator, displayName: r.display_name,
       appearance: r.appearance ? new Uint8Array(r.appearance) : null,
@@ -25,7 +35,8 @@ export async function loadPlayer(db, accountId) {
   };
 }
 
-// rows: [{accountId, day?, x?, z?, y?, yaw?, cell?, play}]  (rows without x only add play time)
+// rows: [{accountId, day?, x?, z?, y?, yaw?, cell?, play, idle?}]  (rows without x only add play/idle time)
+// `idle` = seconds of the same play window the player stood still (§0.1 anti-farming) → accounts.idle_seconds.
 //
 // R-2: every row carries the Vietnam day its seconds were EARNED in (`day`, from session.js). The row is written to
 // that day's playtime_daily row whatever the wall clock says at write time — a flush queued just before 00:00 VN and
@@ -34,7 +45,7 @@ export async function loadPlayer(db, accountId) {
 export async function flushRows(db, rows, now = Date.now()) {
   if (!rows.length) return 0;
   const pos = rows.filter((r) => r.x !== undefined);
-  const play = rows.filter((r) => r.play >= 1);
+  const play = rows.filter((r) => r.play >= 1 || (Number(r.idle ?? r.idle_seconds) || 0) >= 1);
   await db.tx(async (q) => {
     if (pos.length) {
       await q.query(
@@ -52,15 +63,18 @@ export async function flushRows(db, rows, now = Date.now()) {
       const dailyMap = new Map();
       const lifetime = new Map();
       for (const r of play) {
-        const s = Math.floor(r.play);
+        const s = Math.floor(r.play) || 0;
+        // accept either the session row name (`idle`) or the column name (`idle_seconds`) from other callers
+        const i = Math.max(0, Math.floor(Number(r.idle ?? r.idle_seconds) || 0));
         const d = r.day || vnDay(now);
         const key = `${r.accountId}\u0000${d}`;
         const row = dailyMap.get(key);
         if (row) row.s += s; else dailyMap.set(key, { id: r.accountId, s, d });
-        // accounts.play_seconds is a lifetime counter: the same account may have a row per day in one batch, so this
-        // JSON is aggregated per account (two source rows for one id would make PostgreSQL pick one arbitrarily).
+        // accounts.play_seconds / idle_seconds are lifetime counters: the same account may have a row per day in one
+        // batch, so this JSON is aggregated per account (two source rows for one id would make PostgreSQL pick one
+        // arbitrarily). playtime_daily stores play seconds only; idle is a lifetime anti-farming figure.
         const cur = lifetime.get(r.accountId);
-        if (cur) cur.s += s; else lifetime.set(r.accountId, { id: r.accountId, s });
+        if (cur) { cur.s += s; cur.i += i; } else lifetime.set(r.accountId, { id: r.accountId, s, i });
       }
       const daily = JSON.stringify([...dailyMap.values()]);
       const acc = JSON.stringify([...lifetime.values()]);
@@ -73,9 +87,12 @@ export async function flushRows(db, rows, now = Date.now()) {
            JOIN accounts a ON a.id = v.id AND a.status <> 'deleted'
           WHERE v.s > 0
          ON CONFLICT (account_id, day) DO UPDATE SET seconds = playtime_daily.seconds + EXCLUDED.seconds`, [daily, vnDay(now)]);
+      // last_play_at marks a REAL play session (the trust ladder resets after ≥ 60 days away). It is written here and
+      // ONLY here: /v1/auth/refresh and /recover touch last_seen, never last_play_at.
       await q.query(
-        `UPDATE accounts a SET play_seconds = a.play_seconds + v.s, last_seen = now()
-           FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer) WHERE a.id = v.id AND a.status <> 'deleted'`, [acc]);
+        `UPDATE accounts a SET play_seconds = a.play_seconds + v.s, idle_seconds = a.idle_seconds + v.i,
+                last_seen = now(), last_play_at = now()
+           FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer, i integer) WHERE a.id = v.id AND a.status <> 'deleted'`, [acc]);
     }
   });
   return rows.length;
