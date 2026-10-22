@@ -19,3 +19,7 @@
 /* Nút tên trong dòng ghế đá (mở Báo cáo/Chặn) giữ dáng chữ như nhãn, không phải nút xám của trình duyệt. */
 .chatLine.bench .chatName.chatTag { background: none; border: none; padding: 0; font: inherit; font-weight: 700;
   color: #b8f0c8; text-shadow: inherit; text-align: left; cursor: pointer; }
+/* Cảm ứng: nút tên ghế đá (lối DUY NHẤT vào Báo cáo/Chặn của dòng ghế đá) cao ≥ 32 px như tên dòng .say của Đợt 0
+   (css/style.css) — đệm 7 px bù bằng lề âm nên dòng chỉ cao thêm 7 px đầu/cuối. Vòng sửa 1. */
+body.touch .chatLine.bench { padding-top: 7px; padding-bottom: 7px; }
+body.touch .chatLine.bench .chatName.chatTag { padding: 7px 2px; margin: -7px -2px; min-height: 32px; }

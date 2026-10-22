@@ -5,8 +5,8 @@
 // - Mọi vùng chạm ≥ 48 px; đóng bằng Esc hoặc nút ✕; nhãn vi/en lấy từ dữ liệu dùng chung.
 import { on } from '../gamehooks.js';
 import { emoteById } from '../shared/emotes.js';
-import { OUTFITS, PROPS, RP_MIN_GAP_MS, outfitById, propById } from '../shared/roleplay.js';
-import { ACTION } from '../shared/protocol.js';
+import { OUTFITS, PROPS, RP_MIN_GAP_MS, outfitById, propById, roleplayOf } from '../shared/roleplay.js';
+import { ACTION, ACTION_RESULT } from '../shared/protocol.js';
 import { t, tf, lang, onLangChange } from '../i18n.js';
 
 const MOVE2 = 0.25;              // (0,5 m)^2 — đi xa hơn chỗ bắt đầu cử chỉ thì tự dừng
@@ -54,6 +54,8 @@ function initEmotes(ctx, P) {
     if (typeof P.emoteId === 'function' && !P.emoteId()) { start = null; return; }   // cử chỉ một lần đã hết
     const p = ctx.pState && ctx.pState.pos;
     if (!p) return;
+    // trên xe: vị trí chạy theo xe — luật 0,5 m chỉ cho người đi bộ (lên/xuống xe đã dừng cử chỉ qua on('mount'))
+    if (ctx.pState.mounted) { start.x = p.x; start.z = p.z; return; }
     const dx = p.x - start.x, dz = p.z - start.z;
     if (dx * dx + dz * dz > MOVE2) stop(true);
   });
@@ -117,30 +119,38 @@ function afterChange() {
   lockTimer = setTimeout(() => { lockTimer = 0; setLocked(false); }, RP_MIN_GAP_MS);
 }
 
+function wear(outfit, prop) {
+  const P = player();
+  if (outfit !== cur.outfit) { cur.outfit = outfit; if (P && typeof P.setOutfit === 'function') { try { P.setOutfit(outfit); } catch (e) { } } }
+  if (prop !== cur.prop) { cur.prop = prop; if (P && typeof P.setProp === 'function') { try { P.setProp(prop); } catch (e) { } } }
+  setActive();
+}
+// Online: máy chủ là trọng tài — bị từ chối (RATE/INVALID/BUSY/hết giờ) thì trả lại đồ cũ trên nhân vật của mình.
+function send(type, id, back) {
+  const soc = social();
+  if (!soc || typeof soc.action !== 'function') { saveSaved(); return; }
+  try {
+    Promise.resolve(soc.action(type, 0, id)).then((code) => {
+      if (code !== ACTION_RESULT.OK) back();
+    }, () => back());
+  } catch (e) { back(); }
+}
 function applyOutfit(id) {
   const o = outfitById(id);
   if (!o || id === cur.outfit || locked()) return false;
-  const P = player();
-  cur.outfit = o.id;
-  if (P && typeof P.setOutfit === 'function') { try { P.setOutfit(o.id); } catch (e) { } }
+  const prev = cur.outfit;
+  wear(o.id, cur.prop);
   afterChange();
-  const soc = social();
-  if (soc && typeof soc.action === 'function') {
-    try { soc.action(ACTION.OUTFIT, 0, o.id); } catch (e) { }
-  } else saveSaved();
+  send(ACTION.OUTFIT, o.id, () => { if (cur.outfit === o.id) wear(prev, cur.prop); });
   return true;
 }
 function applyProp(id) {
   const p = propById(id);
   if (!p || id === cur.prop || locked()) return false;
-  const P = player();
-  cur.prop = p.id;
-  if (P && typeof P.setProp === 'function') { try { P.setProp(p.id); } catch (e) { } }
+  const prev = cur.prop;
+  wear(cur.outfit, p.id);
   afterChange();
-  const soc = social();
-  if (soc && typeof soc.action === 'function') {
-    try { soc.action(ACTION.PROP, 0, p.id); } catch (e) { }
-  } else saveSaved();
+  send(ACTION.PROP, p.id, () => { if (cur.prop === p.id) wear(cur.outfit, prev); });
   return true;
 }
 
@@ -272,6 +282,16 @@ export function init(ctx) {
     cur = saved;
     if (P && typeof P.setOutfit === 'function') { try { P.setOutfit(cur.outfit); } catch (e) { } }
     if (P && typeof P.setProp === 'function') { try { P.setProp(cur.prop); } catch (e) { } }
+  }
+  // Online: máy chủ gửi EVENT LOOK của CHÍNH mình sau CAPS (đồ đã lưu ở characters.rp_*) và sau mỗi lần đổi —
+  // áp lên nhân vật của mình, thay giá trị chơi-một-mình trong localStorage (vòng sửa 1).
+  const soc = ctx && ctx.net && ctx.net.social;
+  if (soc && typeof soc.on === 'function') {
+    soc.on('look', (ev) => {
+      if (!ev || !ev.bytes || typeof soc.myNetId !== 'function' || ev.netId !== soc.myNetId()) return;
+      const rp = roleplayOf(ev.bytes);
+      wear(rp.outfit, rp.prop);
+    });
   }
   bindHud();
   bindKey();

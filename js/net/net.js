@@ -290,7 +290,8 @@ function build(deps) {
   btnChat.addEventListener('click', (e) => { e.currentTarget.blur(); if (chat) chat.toggle(); });
 
   function renderPill() {
-    if (mode !== 'online') { pill.classList.add('hidden'); btnChat.classList.add('hidden'); return; }
+    // chơi một mình: nút 💬 vẫn hiện sau khi vào game — mở bánh xe CỬ CHỈ (js/ui/wheel.js; không chat, không câu)
+    if (mode !== 'online') { pill.classList.add('hidden'); btnChat.classList.toggle('hidden', !(mode === 'solo' && started)); return; }
     pill.classList.remove('hidden');
     btnChat.classList.toggle('hidden', !started);
     let cls = 'off', txt = t('mpStClosed');

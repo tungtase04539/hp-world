@@ -38,7 +38,7 @@ export function itemFrom(c, lng = 'vi', wp = true) {
 // ---- giao diện: chỉ chạy khi có DOM; mọi hàm ở đây không ném ----
 let G = null, rt = null, ri = null, gd = null, cX = 0, cY = 0, rad = 110;
 let ss = [], bt = [], its = [], st = 0, hs = -1, hi = -1;
-let ti = null, ht = 0, dt = 0, ds = -1, sw = false, hd = false, bd = false, bb = false, ph = null, pb = [];
+let ti = null, ht = 0, dt = 0, ds = -1, sw = false, hd = false, bd = false, bb = false, ph = null, pb = [], dn = false;
 
 const hasDom = () => typeof document !== 'undefined' && !!document && typeof document.createElement === 'function' && !!document.body;
 const byId = (id) => { try { return typeof document !== 'undefined' && typeof document.getElementById === 'function' ? document.getElementById(id) : null; } catch (e) { return null; } };
@@ -98,13 +98,13 @@ function place(b, i, n, r) {
 }
 function mark(i) { for (let k = 0; k < bt.length; k++) if (bt[k]) bt[k].classList.toggle('on', k === i); }
 function stopDwell() { if (dt) { clearTimeout(dt); dt = 0; } ds = -1; }
-// Một ô cử chỉ (dùng cho cả lưới của bánh xe lẫn mục thêm vào bảng 💬).
+// Ô cử chỉ (bánh xe + bảng 💬)
 function cell(e, cls) {
   const off = !emoteAllowed(e.id, curMode());
   const b = mkBtn(cls + (off ? ' off' : ''), e.icon + ' ' + lab(e));
   b.dataset.emote = String(e.id);
   b.disabled = off;
-  if (!off) b.addEventListener('click', () => { sendEmote(e.id); closeWheel(); });
+  b.addEventListener('click', () => { if (sendEmote(e.id)) closeWheel(); });
   return b;
 }
 
@@ -189,7 +189,8 @@ export function closeWheel() {
 function btnOf(el) { for (let n = el; n; n = n.parentNode) if (n.id === 'btnChat' || n.id === 'chatPhraseBtn') return n; return null; }
 function onDown(e) {
   sw = false;
-  if (st && e && rt && !rt.contains(e.target)) closeWheel();   // chạm ra ngoài = đóng
+  dn = !!st;
+  if (st && e && rt && !rt.contains(e.target)) closeWheel(); // chạm ra ngoài = đóng
   if (!e || !btnOf(e.target)) return;
   prepare();
   const p = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -212,9 +213,9 @@ function onMove(e) {
   if (si >= 0) { ds = si; dt = setTimeout(() => { dt = 0; if (st === 1 && ti !== null && ds === si) showItems(si); }, DWELL); }
 }
 function onUp(e) {
-  if (ht) { clearTimeout(ht); ht = 0; return; }             // chạm nhanh: click cũ vẫn mở lưới câu
+  if (ht) { clearTimeout(ht); ht = 0; return; } // chạm nhanh: click cũ vẫn mở lưới câu
   if (ti === null || !e || e.pointerId !== ti) return;
-  if (st === 3) { ti = null; return; }                      // lưới cử chỉ giữ mở để người chơi chạm
+  if (st === 3) { ti = null; return; } // lưới cử chỉ giữ mở để người chơi chạm
   if (st === 2 && its.length) {
     const it = its[sectorAt(e.clientX - cX, e.clientY - cY, its.length)];
     if (it) sendItem(it);
@@ -226,6 +227,7 @@ function onCancel(e) {
   if (ti !== null && e && e.pointerId === ti) closeWheel();
 }
 function onClickCapture(e) {
+  if (!sw && e && !hasChat() && (btnOf(e.target) || {}).id === 'btnChat') { stopEv(e); if (!dn) openWheel(); return; }
   if (!sw) return;
   sw = false;
   if (!e || !btnOf(e.target)) return;    // chỉ nuốt click trên chính nút 💬
@@ -258,7 +260,7 @@ function labelPhraseEmotes() {
     const e = emoteById(it.id);
     if (!e) continue;
     it.el.textContent = e.icon + ' ' + lab(e);
-    it.el.disabled = !emoteAllowed(it.id, curMode());
+    it.el.classList.toggle('off', it.el.disabled = !emoteAllowed(it.id, curMode()));
   }
 }
 // Thêm MỘT lần 24 cử chỉ vào cuối #chatPhrasesBody; gắn contextmenu cho hai nút 💬.

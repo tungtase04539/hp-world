@@ -18,7 +18,9 @@ import { TOUCH, zoneOf, joyVector, autoRunStep, contextKey, throttleFromSlider }
 // Đúng danh sách §D1-14: chạm vào các phần tử này KHÔNG BAO GIỜ thành joystick.
 const SKIP = 'button, input, textarea, select, a, [data-hud], #chatBox, #chatForm, .menu, .card';
 // HUD không phải nút (khung chat, bảng, thẻ…) — lấy hình chữ nhật ĐANG HIỆN ở mỗi lần chạm (rẻ, luôn mới).
-const HUD_IDS = ['topRight', 'questPanel', 'minimap', 'chatBox', 'prompt', 'dialogue', 'infoPanel',
+// Vòng sửa 1: KHÔNG có #prompt (chỉ là nhãn — bấm bằng nút ngữ cảnh); #chatBox chỉ tính khi đang MỞ (khung đóng có
+// pointer-events:none nhưng vẫn chiếm chỗ ngay trên vùng ngón cái trái → kéo ở đó từng xoay camera thay vì hiện joystick).
+const HUD_IDS = ['topRight', 'questPanel', 'minimap', 'chatBox', 'dialogue', 'infoPanel',
   'minigame', 'helpModal', 'rotateHint', 'chatMenu', 'playersPanel', 'supportLine', 'toast', 'banner'];
 
 let els = null;              // các phần tử DOM (null = chưa dựng xong / không có DOM)
@@ -39,6 +41,7 @@ function hudRects() {
   const out = [];
   const push = (el) => {
     if (!el || el.classList.contains('hidden') || typeof el.getBoundingClientRect !== 'function') return;
+    if (el.id === 'chatBox' && !el.classList.contains('open')) return;
     const r = el.getBoundingClientRect();
     if (r && r.width > 0 && r.height > 0) out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
   };
