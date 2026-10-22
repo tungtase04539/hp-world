@@ -219,7 +219,8 @@ test('js/dot1.js: import TĨNH đủ 10 module khung và export initDot1Early/in
   for (const f of ['js/ui/touch.js', 'js/ui/wheel.js', 'js/ui/wardrobe.js', 'js/ui/friends.js', 'js/ui/share.js',
     'js/ui/install.js', 'js/ui/bench.js', 'js/benches.js', 'js/vehfx.js', 'js/potholes.js']) {
     const body = read('../../' + f);
-    assert.match(body, /export function init\(\)\s*\{\s*\}/, `${f} phải là khung export init()`);
+    // khung D1-2 = `export function init() {}`; WP sau điền thân → `export function init(ctx) {…}` (D1-17a wardrobe)
+    assert.match(body, /export function init\((ctx)?\)\s*\{/, `${f} phải export init()`);
   }
 });
 

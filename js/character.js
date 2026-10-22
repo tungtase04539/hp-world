@@ -1,6 +1,9 @@
 import * as THREE from 'three';
-import { humanoidGeometry, SK } from './models_kit.js';
+import { humanoidGeometry, SK, tube, box, ell } from './models_kit.js';
 import { TIER } from './device.js';
+import { EMOTE_ANIM } from './emote_anim.js';   // D1-17a: dữ liệu 24 cử chỉ (thuần) — xem playEmote/tickEmote
+import { outfitById, propById } from './shared/roleplay.js';
+import { makePropMesh, PROP_BONE, PROP_ANCHOR } from './rp_props.js';
 
 // NHÂN VẬT CHƠI / NPC (Đợt 3 wave 2, W2-C): người kit (js/models_kit.js — tỉ lệ 7,5 đầu, cao 1,70 m, chi là ống elip
 // bo tròn, mặt/tóc/nón lá thật) dựng thành MỘT SkinnedMesh 11 xương (hông, thân, đầu, vai/khuỷu, hông/gối) → 1 draw
@@ -84,6 +87,141 @@ export function makeHumanoid(scheme = {}) {
   blob.position.y = 0.03;
   g.add(blob);
 
+  // ---- D1-17b: trang phục nhập vai — mũ + lớp ngoài GỘP vào CHÍNH hình SkinnedMesh (0 draw call thêm) ----
+  const BONE = {
+    torso: order.indexOf('torso'), head: order.indexOf('head'),
+    armL: order.indexOf('armL'), armR: order.indexOf('armR'),
+  };
+  const baseScheme = { ...s };
+  let curOutfit = 0, curProp = 0, propMesh = null;
+  const HY = SK.headY, HZ = 0.012;
+  const HAT_COLOR = { helmet: 0xb9bec2, hardhat: 0xf2c94c, chef: 0xf2efe6, bucket: 0x8d7c5a };
+  const EXTRA_COLOR = { vest: 0x5b6470, raincoat: 0xc9b437, apron: 0xe6e0d0, lifevest: 0xb04a18 };
+  // Mũ dựng thủ tục (nón lá/lưỡi trai có sẵn trong models_kit nên KHÔNG dựng ở đây).
+  function hatParts(kind) {
+    if (kind === 'helmet') return [
+      { g: ell([0, HY + 0.025, HZ - 0.006], 0.108, 0.115, 0.126, 8, 3, 0, Math.PI * 0.55), c: HAT_COLOR.helmet },
+      { g: box(0.15, 0.012, 0.05, 0, HY + 0.04, HZ + 0.118, 0.32), c: HAT_COLOR.helmet },
+    ];
+    if (kind === 'hardhat') return [
+      { g: ell([0, HY + 0.02, HZ - 0.004], 0.115, 0.105, 0.132, 8, 3, 0, Math.PI * 0.5), c: HAT_COLOR.hardhat },
+      { g: ell([0, HY + 0.005, HZ - 0.004], 0.19, 0.012, 0.19, 8, 2), c: HAT_COLOR.hardhat },
+    ];
+    if (kind === 'chef') return [
+      { g: tube([{ p: [0, HY + 0.03, HZ], rx: 0.105, rz: 0.11 }, { p: [0, HY + 0.13, HZ], rx: 0.15, rz: 0.15 },
+        { p: [0, HY + 0.21, HZ], rx: 0.12, rz: 0.12 }], 8, { capA: false, capB: true }), c: HAT_COLOR.chef },
+      { g: tube([{ p: [0, HY + 0.005, HZ], rx: 0.108, rz: 0.112 }, { p: [0, HY + 0.045, HZ], rx: 0.108, rz: 0.112 }], 8, { capA: false, capB: false }), c: 0xe4e0d4 },
+    ];
+    if (kind === 'bucket') return [
+      { g: ell([0, HY + 0.012, HZ - 0.004], 0.21, 0.012, 0.21, 8, 2), c: HAT_COLOR.bucket },
+      { g: ell([0, HY + 0.05, HZ - 0.004], 0.12, 0.09, 0.12, 8, 3, 0, Math.PI * 0.6), c: HAT_COLOR.bucket },
+    ];
+    return [];
+  }
+  // Lớp ngoài: áo gile / áo mưa / tạp dề / áo phao / áo liền quần (bám xương thân).
+  function extraParts(kind, sc) {
+    if (kind === 'apron') return [
+      { g: box(0.34, 0.52, 0.02, 0, 1.12, 0.125), c: EXTRA_COLOR.apron },
+      { g: box(0.3, 0.03, 0.03, 0, 1.4, 0.1, 0, 0, 0.08), c: 0xd8d0c0 },
+    ];
+    if (!kind) return [];
+    const c = kind === 'coverall' ? (sc.shirt ?? 0x2c4a7a) : EXTRA_COLOR[kind];
+    const rings = kind === 'raincoat'
+      ? [{ p: [0, 0.88, 0], rx: 0.2, rz: 0.14 }, { p: [0, 1.05, 0], rx: 0.185, rz: 0.13 },
+        { p: [0, 1.25, 0.005], rx: 0.19, rz: 0.135 }, { p: [0, 1.42, 0], rx: 0.13, rz: 0.08 }]
+      : [{ p: [0, 1.04, 0], rx: 0.158, rz: 0.108 }, { p: [0, 1.2, 0.005], rx: 0.168, rz: 0.115 },
+        { p: [0, 1.36, 0], rx: 0.186, rz: 0.102 }, { p: [0, 1.43, 0], rx: 0.12, rz: 0.075 }];
+    const out = [{ g: tube(rings, 8, { capA: false, capB: false }), c }];
+    if (kind === 'lifevest') {
+      out.push({ g: box(0.36, 0.035, 0.2, 0, 1.14, 0), c: 0x2a2a2e });
+      out.push({ g: box(0.36, 0.035, 0.2, 0, 1.3, 0), c: 0x2a2a2e });
+    }
+    if (kind === 'raincoat' || kind === 'coverall') {
+      // tay áo dài: ống quanh cánh tay, bám xương vai (xoay theo tay khi vẫy/đi)
+      for (const [bone, sx] of [['armL', 1], ['armR', -1]]) {
+        out.push({
+          g: tube([{ p: [sx * 0.196, 1.39, -0.02], rx: 0.056, rz: 0.06 }, { p: [sx * 0.205, 1.2, -0.035], rx: 0.05, rz: 0.05 }],
+            6, { capA: false, capB: false }),
+          c, bone: BONE[bone],
+        });
+      }
+    }
+    return out;
+  }
+  // Gộp các mảnh (đỉnh gán 100 % một xương) vào bản sao hình cơ thể → vẫn MỘT SkinnedMesh.
+  function mergeInto(baseGeo, parts) {
+    const bp = baseGeo.attributes.position, bn = baseGeo.attributes.normal, bc = baseGeo.attributes.color;
+    const bsi = baseGeo.attributes.skinIndex, bsw = baseGeo.attributes.skinWeight;
+    let total = bp.count, tris = (baseGeo.index ? baseGeo.index.count : bp.count) / 3;
+    for (const p of parts) {
+      const n = p.g.attributes.position.count;
+      total += n; tris += (p.g.index ? p.g.index.count : n) / 3;
+    }
+    const u32 = total > 65535;
+    const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = new Float32Array(total * 3);
+    const si = new Uint16Array(total * 4), sw = new Float32Array(total * 4);
+    const idx = u32 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
+    pos.set(bp.array); nor.set(bn.array); col.set(bc.array); si.set(bsi.array); sw.set(bsw.array);
+    let io = 0;
+    if (baseGeo.index) { const ia = baseGeo.index.array; for (let i = 0; i < ia.length; i++) idx[io++] = ia[i]; }
+    else for (let i = 0; i < bp.count; i++) idx[io++] = i;
+    const C = new THREE.Color();
+    let vo = bp.count;
+    for (const p of parts) {
+      const gp = p.g.attributes.position, gn = p.g.attributes.normal, n = gp.count;
+      pos.set(gp.array, vo * 3);
+      if (gn) nor.set(gn.array, vo * 3);
+      C.setHex(p.c);
+      for (let i = 0; i < n; i++) {
+        const o = (vo + i) * 3;
+        col[o] = C.r; col[o + 1] = C.g; col[o + 2] = C.b;
+        si[(vo + i) * 4] = p.bone; sw[(vo + i) * 4] = 1;
+      }
+      if (p.g.index) { const ia = p.g.index.array; for (let i = 0; i < ia.length; i++) idx[io++] = vo + ia[i]; }
+      else for (let i = 0; i < n; i++) idx[io++] = vo + i;
+      vo += n;
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    out.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
+    out.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+    out.setIndex(new THREE.BufferAttribute(idx, 1));
+    out.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.4);
+    out.userData.hpOwn = true;
+    return out;
+  }
+  // Dựng lại hình khi đổi trang phục. Dispose hình cũ: đệm GPU dùng chung được three tự tải lại ở khung sau.
+  function rebuildBody() {
+    const o = outfitById(curOutfit) || outfitById(0);
+    const sc = { ...baseScheme };
+    const parts = [];
+    if (o.id) {
+      if (o.shirt != null) sc.shirt = o.shirt;
+      if (o.pants != null) { sc.shorts = o.pants; sc.shortsLong = true; }
+      sc.hat = o.hat === 'nonla' || o.hat === 'cap' ? o.hat : null;
+      if (o.hat === 'cap' && o.shirt != null) sc.cap = o.shirt;
+      for (const p of hatParts(o.hat)) { p.bone = BONE.head; parts.push(p); }
+      for (const p of extraParts(o.extra, sc)) { if (p.bone === undefined) p.bone = BONE.torso; parts.push(p); }
+    } else sc.hat = baseScheme.hat;
+    const base = humanoidGeometry(sc);
+    const geo = parts.length ? mergeInto(base, parts) : base;
+    for (const p of parts) p.g.dispose();
+    const old = mesh.geometry;
+    mesh.geometry = geo;
+    if (old !== geo) old.dispose();
+    rig.tris = (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+  }
+
+  // ---- D1-17a: cử chỉ (khoá trong js/emote_anim.js) chạy trên chính bộ xương này ----
+  // `base` = góc lúc bắt đầu cử chỉ (tư thế đi/đứng/ngồi đang hiển thị); trộn 150 ms vào/ra rồi trả đúng về đế.
+  let em = null;   // { id, clip, t, dur, base: { xương: [x,y,z] }, bones: Set, fade, stopping }
+  const FADE = 0.15, Z3 = [0, 0, 0];
+  const restEm = () => { if (em) { for (const n of em.bones) B[n].rotation.set(em.base[n][0], em.base[n][1], em.base[n][2]); if (em.legs) B.hips.position.y = em.hipY; } em = null; };
+  // chân gập (ngồi xổm, đá cầu): hạ hông theo chân ÍT gập hơn để bàn chân chạm đất (Opus sửa — chỉ xoay thì chân nhấc khỏi đất)
+  const legDrop = (l, s) => 0.41 * (1 - Math.cos(l.rotation.x)) + 0.405 * (1 - Math.cos(l.rotation.x + s.rotation.x));
+
   const rig = {
     group: g, mesh, legL: B.legL, legR: B.legR, armL: B.armL, armR: B.armR, head: B.head, torso: B.torso, blob,   // blob: main.js updatePlayerShadow
     shinL: B.shinL, shinR: B.shinR, foreL: B.foreL, foreR: B.foreR, hips: B.hips,
@@ -142,6 +280,87 @@ export function makeHumanoid(scheme = {}) {
         B.hips.position.y = 0.93;
       }
     },
+    // D1-17a — cử chỉ: nội suy tuyến tính giữa các khoá, trộn 150 ms vào/ra. Chạy ĐỘC LẬP với animate():
+    // khi đang ngồi ghế (main.js bỏ animate) tickEmote vẫn chạy, và lúc hết cử chỉ xương trở lại đúng tư thế đế.
+    playEmote(id) {
+      const clip = typeof id === 'number' && Number.isInteger(id) ? EMOTE_ANIM[id] : null;
+      if (!clip || !Array.isArray(clip.keys) || !clip.keys.length) return false;
+      restEm();                                     // đổi cử chỉ giữa chừng: trả xương về đế cũ trước khi chụp đế mới
+      const bones = new Set();
+      for (const k of clip.keys) for (const n in k.bones) if (B[n]) bones.add(n);
+      const base = {};
+      for (const n of bones) base[n] = [B[n].rotation.x, B[n].rotation.y, B[n].rotation.z];
+      em = { id, clip, t: 0, dur: Math.max(0.001, clip.keys[clip.keys.length - 1].t), base, bones, fade: 0, stopping: false,
+        legs: bones.has('legL') || bones.has('legR'), hipY: B.hips.position.y };
+      return true;
+    },
+    stopEmote() {    // nhả dần 150 ms rồi trả tư thế đế (cả cử chỉ một lần đang dở — Opus sửa)
+      if (!em || em.stopping) return;
+      em.stopping = true;
+      if (!em.clip.loop) em.fade = Math.max(0, Math.min(1, em.t / FADE, (em.dur - em.t) / FADE));
+    },
+    emoteId() { return em && !em.stopping ? em.id : 0; },   // 0 = không có cử chỉ (trùng EMOTE 0)
+    tickEmote(dt) {
+      if (!em) return;
+      dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.25) : 0;
+      em.t += dt;
+      let b;
+      if (em.clip.loop || em.stopping) {
+        if (em.stopping) { em.fade -= dt / FADE; if (em.fade <= 0) return restEm(); }
+        else em.fade = Math.min(1, em.fade + dt / FADE);
+        b = em.fade;
+      } else {
+        if (em.t >= em.dur) return restEm();
+        b = Math.min(1, em.t / FADE, (em.dur - em.t) / FADE);
+      }
+      const keys = em.clip.keys, t = em.clip.loop ? em.t % em.dur : Math.min(em.t, em.dur);
+      let i = 0;
+      while (i < keys.length - 1 && keys[i + 1].t <= t) i++;
+      const k0 = keys[i], k1 = keys[Math.min(i + 1, keys.length - 1)];
+      const u = k1.t > k0.t ? Math.min(1, Math.max(0, (t - k0.t) / (k1.t - k0.t))) : 1;
+      for (const n of em.bones) {
+        const a = k0.bones[n] || Z3, c = k1.bones[n] || Z3, base = em.base[n];
+        B[n].rotation.set(
+          base[0] + (a[0] + (c[0] - a[0]) * u - base[0]) * b,
+          base[1] + (a[1] + (c[1] - a[1]) * u - base[1]) * b,
+          base[2] + (a[2] + (c[2] - a[2]) * u - base[2]) * b,
+        );
+      }
+      if (em.legs) B.hips.position.y = em.hipY - Math.min(legDrop(B.legL, B.shinL), legDrop(B.legR, B.shinR));
+    },
+    // ---- D1-17b: trang phục + đồ cầm tay (trả false khi id không hợp lệ) ----
+    setOutfit(id) {
+      const o = outfitById(id);
+      if (!o) return false;
+      if (o.id === curOutfit) return true;
+      curOutfit = o.id;
+      rebuildBody();
+      return true;
+    },
+    setProp(id) {
+      const p = propById(id);
+      if (!p) return false;
+      if (p.id === curProp) return true;
+      const m = p.id ? makePropMesh(p.id) : null;
+      if (p.id && !m) return false;
+      if (propMesh) {
+        const oldGeo = propMesh.geometry;
+        if (propMesh.parent) propMesh.parent.remove(propMesh);
+        propMesh = null;
+        if (oldGeo) oldGeo.dispose();
+      }
+      curProp = p.id;
+      if (!m) return true;
+      const boneName = PROP_BONE[p.hand] || 'foreR';
+      const bone = B[boneName] || B.foreR;
+      const at = PROP_ANCHOR[boneName] || PROP_ANCHOR.foreR;
+      m.position.set(at[0], at[1], at[2]);
+      bone.add(m);
+      propMesh = m;
+      return true;
+    },
+    outfitId() { return curOutfit; },
+    propId() { return curProp; },
   };
   rig.sit(false);
   return rig;

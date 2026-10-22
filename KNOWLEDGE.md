@@ -1078,6 +1078,14 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - **D1-15 ô chat:** KHÔNG áp `cleanOut` đầy đủ ở mỗi sự kiện `input` (trim nuốt dấu cách vừa gõ → không viết được câu nhiều từ);
   ở `input` chỉ cắt 140 điểm mã SAU NFC khi không soạn, `cleanOut` đầy đủ lúc gửi. `setChannels` chọn kênh ĐẦU TIÊN của danh sách.
   `net.js` truyền `social: { on: sOn }` vào `createChat` để in dòng `dm`/`benchChat` (Opus nối khi gộp).
+- **D1-17a cử chỉ:** `character.js` chụp tư thế nền lúc `playEmote` rồi trộn tới khoá; khi ngồi ghế (main.js bỏ `animate()`) hết cử chỉ
+  xương trả đúng tư thế ngồi. `stopEmote()` nhả dần 150 ms CẢ cử chỉ một lần đang dở (Opus sửa) và `emoteId()` trả 0 ngay.
+  Test khung D1-2 (`gamehooks.test.mjs`) nay nhận `export function init(ctx) {` cho tệp khung đã được WP điền.
+- **D1-17 hông khi gập chân:** cử chỉ chỉ xoay xương nên ngồi xổm/đá cầu làm bàn chân nhấc khỏi đất — `tickEmote` hạ `hips.y` theo chân
+  ÍT gập hơn (đùi 0,41 m, cẳng 0,405 m) và trả lại lúc hết cử chỉ (Opus sửa sau ảnh P7.1).
+- **D1-17b trang phục:** `humanoidGeometry` DÙNG CHUNG position/normal/skin với bộ đệm gốc của `models_kit.js` — gộp mũ/lớp ngoài phải
+  COPY các mảng sang BufferGeometry mới (chỉ số xương = thứ tự `order` của character.js); dispose hình cũ vẫn an toàn (three tải lại
+  đệm dùng chung ở khung sau). Đồ cầm: primitive có `uv` + chỉ số → `toNonIndexed()` + bỏ `uv` trước `mergeGeometries`.
 
 ## 9. Deploy
 

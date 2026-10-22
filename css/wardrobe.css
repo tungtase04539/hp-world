@@ -1,1 +1,51 @@
-/* css/wardrobe.css — khung D1-2; D1-17b điền (tủ đồ nhập vai). */
+/* css/wardrobe.css — D1-17b: tủ đồ nhập vai (D1-2 đã nạp tệp này trong index.html).
+   Bảng giữa màn hình, tự cuộn, nút ≥ 48 px; không font/ảnh ngoài. Hợp màn 390 × 844. */
+
+#rpPanel {
+  position: fixed; z-index: 40;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(520px, calc(100vw - 20px));
+  max-height: min(82vh, 720px);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: rgba(10, 26, 40, .94); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 16px;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+  touch-action: manipulation;
+}
+#rpPanel.hidden { display: none !important; }
+#rpPanel button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
+
+.rpHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rpTitle { font-size: 18px; font-weight: 700; color: #ffd24d; }
+.rpClose {
+  width: 48px; height: 48px; min-width: 48px; flex: 0 0 auto;
+  padding: 0; font-size: 20px; line-height: 1;
+  color: #fff; background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 12px; cursor: pointer;
+}
+.rpClose:hover { background: rgba(255, 255, 255, .18); }
+
+.rpNote { font-size: 12.5px; line-height: 1.4; color: #bfe3ff; margin: 6px 0 8px; }
+.rpRole { font-size: 14px; line-height: 1.3; color: #ffe6b0; margin: 0 0 8px; }
+.rpRole.hidden { display: none; }
+
+.rpSecTitle { font-size: 14px; font-weight: 700; color: #8fd3ff; margin: 10px 0 6px; }
+.rpGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+.rpItem {
+  min-height: 48px; padding: 8px 10px;
+  font-size: 13.5px; line-height: 1.25; text-align: left;
+  color: #fff; background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px;
+  cursor: pointer; word-break: break-word;
+}
+.rpItem:hover { background: rgba(255, 255, 255, .14); }
+.rpItem.on { background: #2f6f73; border-color: #7de88f; font-weight: 700; }
+.rpItem:disabled { opacity: .55; cursor: default; }
+
+@media (max-width: 380px) {
+  .rpGrid { grid-template-columns: 1fr; }
+  .rpTitle { font-size: 16px; }
+}
