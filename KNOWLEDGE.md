@@ -542,6 +542,11 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 - Chi phí: dòng trạng thái + `_cost.jsonl` có `usdPerCall` (ước triptych ~$0,0024, 2 khung đợt 6 đo $0,00163). Lượt lớn qua
   `ds_offpeak.mjs run --`. Hiệu chuẩn CHƯA chạy (null 100 view + hướng đã biết bằng `make_triptych.py degrade --desat 0.35 --flatten`
   — `--flatten` chỉ là proxy "xoá dải biển") → chưa dùng kết quả A/B để chấp nhận WP nào trước khi hiệu chuẩn đạt.
+- **Bẫy đo khi tích hợp (w7rint, 22/10/2026):** (1) bộ ảnh của một gói chụp TRONG khung trùng cổng (bind kép Windows) thì chụp
+  lại bộ "sau" ở cổng sạch rồi chấm lại cùng seed/ids trước khi tin cổng của gói (gói A: 12/5/121 mặt tiền, 8/5/125 khối nhà —
+  khớp bản cũ 11/5/122, 4/3/131; đối chứng 0/0/40; $0,36). (2) KHÔNG chạy lô perf dGPU và iGPU song song: thời gian khởi động
+  (hpReady, `boot.*`) phụ thuộc CPU nên hai lô tranh CPU làm lệch ±1 s (3 lượt đầu iGPU "−1,1 s" là nhiễu); đo hpReady bằng lô
+  TUẦN TỰ, ≥ 5 cặp xen thứ tự, báo cả trung vị, trung bình, hiệu theo cặp và min — và nhìn `boot.<bước>` theo cặp để quy cho gói.
 ### Màu tường fabric `COL_V7` (WP7-B gọn, 22/10/2026 — `docs/wave7/WP7-B.md`)
 - MỌI hằng số màu/phong hoá tường của shader fabric ở khối `COL_V7` đầu `js/citygen.js`; `?fabv=6` = bộ cũ (khoá chương trình cũ, chụp
   A/B); `?fabcol=k:v,…` đè tạm để hiệu chỉnh bằng `fb_probe` không sửa tệp. Tường vàng/kem nâng sắc ×1,5 (giữ độ chói), đỏ/cam/xanh
@@ -1289,6 +1294,32 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 tối (TÍCH HỢP đợt 7 phần còn lại — nhánh `w7rint` từ dot3 da25251; Opus):** gộp `--no-ff` theo thứ tự A `w7ra`
+  4072c0d → B `w7rb` 03fad6c → C `w7rc` 9eccd01 → D `w7rd` 8306630 → T `w7rt` 480ac55 (cả 5 gói báo cổng đạt: B, D, T improved/đạt;
+  A, C "chưa kết luận, KHÔNG thoái lui" = được nhận theo calibration.md — chỉ thoái lui mới bác). Xung đột duy nhất: `js/herokit_data.js`
+  (tệp sinh, A đổi rbHash + D đổi bộ sinh) ⇒ lấy bản D rồi sinh lại. `KNOWLEDGE.md`, `js/world.js` (claim `ben_binh` của A + nền biển D4
+  của D) tự gộp đúng. **Chuỗi sinh lại** (gen_facade_fp → process_buildings → gen_herokit → check_herokit → gen_view_evidence) 2 lần md5
+  bằng nhau (nội dung LF): facade_fp 8bd077b1 (= dot3), buildings_real 6e340239 (= A), herokit 64a5f9c6 (MỚI: nhà của A + bộ sinh D; 718
+  hero, check_herokit 718/718 băm 7883dcf1), view_evidence 4baf04ba (= T). **Gói A chấm lại:** bộ game_after của lead A chụp 10:05–10:11
+  (+07) nằm trong khung trùng cổng 8291 ⇒ chụp lại 185 view ở cổng sạch (dGPU, cùng tham số) và chấm lại cùng seed 7/ids: mặt tiền
+  12/5/121, khối nhà 8/5/125 (chưa kết luận, không thoái lui), tổng thể 24/12 improved; đối chứng 0/0/40 ⇒ cổng A giữ nguyên. **Kiểm mắt**
+  (REAL | dot3 | w7rint, 20 view, dGPU): pano_275 h135 dãy trường 3 tầng sống lại, hết tường xám (B6 không giết hero này); tour `nhnn`
+  thấy toà NHNN; pano_266 hết rào công trường; cây sát camera/bụi theo ảnh (121_h225, 206_h000) như báo cáo T; không thấy tương tác
+  hỏng giữa các gói. **Cổng:** node --check mọi js/tools/tests, waterbfs 5/5, check_assets ĐỦ (8b8e42c), check_herokit 718/718, tests/pages
+  + wave7_{data,rest,signs,atlas,herokit} 54/54, tests/ai 112/112, build_pages sạch (139 tệp; cảnh báo cũ js/brands.js), diag full (RTX
+  4060 t3) + lite (890M t1) 0 lỗi JS, mobile OK, tour 27 ảnh 0 lỗi JS (đã xem tờ), mp2_nonet full + lite ok. **Perf A/B cùng phiên**
+  (dot3 da25251 `git archive` + assets hard-link :8471 ↔ w7rint :8472): RTX 4060 tier 3 full 12 cặp — lệnh vẽ −0,39 %, tam giác +0,09 %,
+  hpReady trung vị 7,88 → 8,23 s (+0,35), TB +0,40, min +0,22, hiệu theo cặp trung vị +0,53; `boot.final` +0,23 s (đặt bụi/chậu T — lead T
+  đo cũng +0,25 s) và `boot.fabric` +0,16 s (D +0,11 s); Radeon 890M tier 1 lite 7 cặp — lệnh vẽ −0,40 %, tam giác −0,08 %, hpReady
+  trung vị −0,05 s (4 cặp tuần tự −0,14 s); p95 khung ±0,1 ms; heap +13 MB / +8 MB; VRAM: không thêm texture lớn (atlas 112 ô giữ cỡ).
+  ⇒ trong ngân sách cả đợt (+3 % / +7 % / +0,4 s) theo trung vị, SÁT MÉP trên dGPU full ⇒ việc sau: tối ưu đặt bụi (`streetlife.js`
+  evShrubGroups/march) trước khi thêm gì vào bước 'final'. DeepSeek tích hợp $0,36 (thấp điểm). Worktree a/b/c/d/t_wt đã gỡ (nhánh giữ).
+  Còn treo (từ báo cáo các gói): B4 tắt mặc định; B7 trệt mở (dùng `OPEN_BOX`/`OPEN_GROUND`); 4 ô C3 chưa SETS nào chọn; mip gamma-đúng
+  cần `atlasTexture` nhận mipmaps; lô Bến Bính sống lại là nhà ống 2–4 T (thật: khối thuộc địa vàng 2 T trong tường); hạt cây sát camera
+  đôi khi trên vạch hố cây khi cây thật xa hơn; chậu dày hơn ảnh; chậu ban công (citygen); tour port/ubnd/dinhhk vẫn có tường một phần.
+  Điểm hồi sinh `js/shared/spawns.js` không đổi và còn hợp lệ với nhà mới (server/test/shared_spawns.test.js 3/3). Số đo:
+  `hp-world-work/wave7/rest/int_work/`.
 
 - **2026-10-22 (Đợt 7 phần còn lại — DATA FIX LEAD, nhánh `w7ra` từ dot3 848061d; Opus):** (1) **Góc tour `nhnn` (−293, −589) nhìn
   tường "KHOAN CẮT BÊ TÔNG" KHÔNG do đợt 7** — hình 11 nhà quanh đó trùng byte ở 1b821a8/ea2fb6e/dot3; góc này xuất hiện từ lần gộp CÂY
