@@ -534,9 +534,14 @@
     "DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA",
     "TƯỢNG ĐÀI NỮ TƯỚNG LÊ CHÂN",
     "TRƯỜNG TRUNG HỌC PHỔ THÔNG",
-    "TRUNG TÂM TRIỂN LÃM VÀ MỸ THUẬT THÀNH PHỐ"
+    "TRUNG TÂM TRIỂN LÃM VÀ MỸ THUẬT THÀNH PHỐ",
+    "NHIỆT LIỆT CHÀO MỪNG",
+    "KỶ NIỆM NGÀY GIẢI PHÓNG HẢI PHÒNG 13/5/1955",
+    "ĐẢNG | CỘNG SẢN | VIỆT NAM | QUANG VINH | MUÔN NĂM",
+    "NƯỚC | CỘNG HÒA | XÃ HỘI | CHỦ NGHĨA | VIỆT NAM | MUÔN NĂM",
+    "NHÀ HÁT THÀNH PHỐ"
   ],
-  "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật.",
+  "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình.",
   "limits": {
     "maxFileBytes": 26214400,
     "maxFiles": 20000
