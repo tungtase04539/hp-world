@@ -1098,6 +1098,11 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
   - `ds_fanout.mjs`: N việc song song có trần; việc edit chạy trong bản sao riêng; trả một JSON.
   - `ds_panel.mjs`: hội đồng phản biện nhiều lăng kính, gộp + khử trùng, cứu JSON khi một người phản biện hết lượt.
   - `ds_bestof.mjs`: k fixer; chấm bằng kiểm thử chấp nhận của Opus (chỉ chép vào lúc chấm), suite, test tự viết, diff; `--diverse` cho ứng viên có và không có spec.
+  - **`cl_api.mjs` (22/10/2026):** Claude Code `-p` tính tiền vào API key Claude Console CỦA CHỦ DỰ ÁN (200 USD tặng; key ở
+    `C:/Users/Admin/.anthropic/console_key`, ngoài repo) — chuyển việc nặng (sửa/gộp/đo) khỏi hạn mức gói Max. Opus mặc định
+    (`--model sonnet` cho việc máy móc), config riêng `C:/Users/Admin/.claude-api`, không MCP, cấm push/deploy/đọc key/.env; sổ chi
+    `hp-world-work/claude-api/spend.jsonl`, trần tổng `--cap` 190 USD, mỗi lượt `--budget` 25. Gọi thử rỗng: Sonnet ~0,013 USD, Opus ~0,09 USD
+    (phần lớn là nạp system prompt). `node tools/ai/cl_api.mjs --spent` = đã chi.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
