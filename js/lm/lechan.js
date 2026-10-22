@@ -1,0 +1,476 @@
+// js/lm/lechan.js — TƯỢNG ĐÀI NỮ TƯỚNG LÊ CHÂN + quảng trường (LMPROC 22/10/2026, tự dựng thay GLB Meshy gỡ vì bản quyền).
+// Điêu khắc THỦ TỤC cách điệu (loft/tube/lathe) — KHÔNG chép tác phẩm: chỉ lấy tỉ lệ + dáng chung đọc từ ảnh tham chiếu nội bộ.
+// Nguồn đối chiếu (nội bộ, không phát hành): pano_259 h270/h225 (2020, chính diện dọc trục lát đỏ), pano_421 h180 (2024, nhìn
+// ngang từ nam: kiếm nằm NGANG bên hông trái, mũi chĩa ra sau), pano_428 h315 (2024, sau-bắc: đồng vàng sáng, tùng tầng góc).
+// Đo trên ảnh (f = 478 px): tượng ~8,2-8,5 m (đỉnh mũ tới chân), bệ ~2,4 m + bục 3 bậc ~0,45 m; bệ đá ĐỎ NÂU, dải chạm khắc
+// vàng nâu sát đỉnh bệ; trước bệ: bàn lễ đá xám chạm + 2 đèn đá; 3 bậc đá đỏ, má bậc granit hồng; trục lát granit đỏ ~8 m từ
+// bậc ra tới mép phố; 2 chậu đá xanh xám chạm lớn + bonsai hai bên trục gần phố; 2 ô bụi cắt tỉa hình mê cung cạnh bậc; chậu men
+// đỏ + tùng tầng phía sau; rào sắt đen thấp quanh vườn trước; bảng giới thiệu xanh lam bên TRÁI (nam).
+// Dáng tượng (đọc ảnh): đứng thẳng, mũ cao chóp ngọn lửa, áo choàng xoè cánh ở vai, tay PHẢI chống nạnh (khuỷu ra ngoài), tay
+// TRÁI buông cầm chuôi kiếm ngang hông (bao kiếm chĩa ra sau), thắt lưng, xiêm dài nhiều nếp, dải lụa bay sang phải tượng
+// (trái người xem) ngang gối, gấu xiêm loe.
+// Khung: gốc = tâm tượng (LM.lechan), +Z = hướng mặt tượng (ĐÔNG, ra phố — world.js thLC = orientFace([0,992, −0,126])),
+// +X = phải người xem đứng trước tượng (BẮC). y = m trên cốt quảng trường.
+// Draw call: bronze (tượng + lư hương) · stone (bệ, bục, lát, chậu đá, bàn lễ, đèn đá) · hedge_leaf (mọi cây cắt tỉa — material
+// dùng chung js/hedges.js, gộp ô) · 1 biển atlas (bảng giới thiệu + bia tên) · flat (hoa, rào, thân cây, chậu men — gộp mesh màu ô).
+import * as THREE from 'three';
+import { LM } from '../mapdata.js';
+import { LITE } from '../device.js';
+import { hash2, seg, HI, steps } from './kit.js';
+import { hedgeGeometry, hedgeMaterial } from '../hedges.js';
+
+const FACE = [0.992, -0.126];               // = world.js thLC (cùng hướng cổng trường Ngô Quyền)
+const LX = LM.lechan[0], LZ = LM.lechan[1];
+// vị trí cũ (world.js khối "TƯỢNG ĐÀI LÊ CHÂN"): P(a,b) = tâm + a·mặt + b·vuông góc — chậu cũ có collider r 1,2
+const PERP = [0.126, 0.992];
+const oldP = (a, b) => [LX + a * FACE[0] + b * PERP[0], LZ + a * FACE[1] + b * PERP[1]];
+
+// ---------------------------------------------------------------------------------------------------------------
+// biển ATLAS (1 draw call): nửa trên = bảng giới thiệu (xanh lam, chữ trắng), nửa dưới = bia tên trên bệ (nền đồng sẫm, chữ vàng)
+// Chỉ TÊN CHÍNH THỨC của công trình công cộng (luật bản quyền §1) — dòng "chữ" nhỏ là vạch mờ không đọc được.
+let _signMat = null;
+function signAtlas() {
+  if (_signMat) return _signMat;
+  const q = LITE ? 0.5 : 1, W = 1024, H = 512, cv = document.createElement('canvas');
+  cv.width = W * q; cv.height = H * q;
+  const g = cv.getContext('2d'); if (q !== 1) g.scale(q, q);
+  const fam = '"Times New Roman", Georgia, serif';
+  // bảng giới thiệu (v 0,5..1 = nửa TRÊN ảnh)
+  g.fillStyle = '#1d6a68'; g.fillRect(0, 0, W, H / 2);
+  g.strokeStyle = '#d9e6e2'; g.lineWidth = 6; g.strokeRect(14, 14, W - 28, H / 2 - 28);
+  g.fillStyle = '#f4f1e6'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let fs = 54; g.font = `bold ${fs}px ${fam}`;
+  const t1 = 'TƯỢNG ĐÀI NỮ TƯỚNG LÊ CHÂN';
+  while (g.measureText(t1).width > W * 0.86 && fs > 12) { fs--; g.font = `bold ${fs}px ${fam}`; }
+  g.fillText(t1, W / 2, 62);
+  g.fillStyle = 'rgba(236,240,232,0.42)';
+  for (let i = 0; i < 7; i++) { const y = 112 + i * 18, L = i === 6 ? 0.45 : 0.86 - (i % 3) * 0.03; g.fillRect(W * (1 - L) / 2, y, W * L, 6); }
+  // bia tên (v 0..0,5 = nửa DƯỚI ảnh)
+  const y0 = H / 2;
+  g.fillStyle = '#3b2a1c'; g.fillRect(0, y0, W, H / 2);
+  g.strokeStyle = '#b8924a'; g.lineWidth = 8; g.strokeRect(18, y0 + 18, W - 36, H / 2 - 36);
+  g.fillStyle = '#e2bf6e'; fs = 96; g.font = `bold ${fs}px ${fam}`;
+  const t2 = 'NỮ TƯỚNG LÊ CHÂN';
+  while (g.measureText(t2).width > W * 0.84 && fs > 12) { fs--; g.font = `bold ${fs}px ${fam}`; }
+  g.fillText(t2, W / 2, y0 + H / 4 + 4);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LITE ? 4 : 8;
+  _signMat = new THREE.MeshLambertMaterial({ map: t }); _signMat.name = 'lm_sign';
+  return _signMat;
+}
+
+// hình học BufferGeometry (toạ độ THẾ GIỚI, vd hedgeGeometry) → bộ đệm material hiện tại của Builder (giữ pháp tuyến mượt + màu + uv)
+function appendGeo(B, geo) {
+  const b = B._buf(), base = b.p.length / 3, A = geo.attributes;
+  const P = A.position.array, N = A.normal.array, C = A.color ? A.color.array : null, U = A.uv ? A.uv.array : null, n = P.length / 3;
+  for (let i = 0; i < n; i++) {
+    b.p.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); b.n.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]);
+    if (C) b.c.push(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]); else b.c.push(1, 1, 1);
+    if (U) b.u.push(U[i * 2], U[i * 2 + 1]); else b.u.push(0, 0);
+  }
+  const I = geo.index ? geo.index.array : null;
+  if (I) for (let i = 0; i < I.length; i++) b.i.push(base + I[i]); else for (let i = 0; i < n; i++) b.i.push(base + i);
+  B.tris += (I ? I.length : n) / 3;
+  geo.dispose();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// TƯỢNG (điêu khắc cách điệu). Gốc = mặt trên đế đồng; mặt +Z.
+// vòng thân: [y, rx, rz, cx, cz] — xiêm loe ở gấu, eo thắt lưng, ngực, vai, cổ, đầu (đo tỉ lệ ảnh pano_259/421)
+const BODY = [
+  [0.00, 1.13, 1.02, -0.12, 0.0], [0.22, 1.07, 0.97, -0.10, 0.0], [0.65, 0.97, 0.87, -0.07, 0.01], [1.25, 0.88, 0.77, -0.04, 0.02],
+  [1.95, 0.81, 0.69, -0.02, 0.03], [2.75, 0.75, 0.63, 0, 0.03], [3.45, 0.73, 0.60, 0, 0.02], [3.95, 0.67, 0.54, 0, 0.01],
+  [4.28, 0.59, 0.49, 0, 0.0], [4.60, 0.63, 0.52, 0, 0.01], [5.10, 0.72, 0.57, 0, 0.04], [5.50, 0.80, 0.55, 0, 0.02],
+  [5.74, 0.78, 0.48, 0, -0.02], [5.90, 0.50, 0.38, 0, -0.02], [6.00, 0.25, 0.26, 0, 0.0],
+  // đầu: cằm → đỉnh đầu (mặt hơi nhô ra trước: mũi/gò má)
+  [6.08, 0.24, 0.28, 0, 0.05], [6.28, 0.30, 0.34, 0, 0.04], [6.58, 0.34, 0.38, 0, 0.02], [6.86, 0.34, 0.38, 0, 0.0],
+  [7.06, 0.30, 0.34, 0, -0.01], [7.18, 0.19, 0.23, 0, -0.02], [7.23, 0.03, 0.03, 0, -0.02],
+];
+function bodyRing(r, n, foldAmp) {
+  const [y, rx, rz, cx, cz] = r, pts = [];
+  const A = y < 3.6 ? foldAmp * Math.pow(1 - y / 3.6, 1.3) : 0;
+  const face = y > 6.2 && y < 6.95 ? 1 : 0;
+  for (let j = 0; j < n; j++) {
+    const t = -j / n * Math.PI * 2;               // x → −z: pháp tuyến loft hướng RA NGOÀI
+    const c = Math.cos(t), s = Math.sin(t);
+    let f = 1 + A * Math.sin(7 * t + y * 1.7) + (y < 2.6 ? 0.10 * Math.max(0, -c) * (1 - y / 2.6) : 0)    // nếp xiêm + gấu bay sang trái người xem
+      + (y < 2.2 ? 0.16 * Math.pow(Math.max(0, -s), 2) * Math.pow(1 - y / 2.2, 1.5) : 0);                  // gấu sau loe ra sau (ảnh nghiêng pano_421)
+    if (face) f += 0.10 * Math.pow(Math.max(0, s), 10) * Math.sin(Math.PI * (y - 6.2) / 0.75);            // sống mũi/má (phía +z)
+    pts.push([cx + rx * c * f, y, cz + rz * s * f]);
+  }
+  return pts;
+}
+// đường cong Bézier bậc 2 qua 3 điểm điều khiển → m điểm
+function bez(a, b, c, m) { const o = []; for (let i = 0; i <= m; i++) { const t = i / m, u = 1 - t; o.push([u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1], u * u * a[2] + 2 * u * t * b[2] + t * t * c[2]]); } return o; }
+// dải tấm (lụa/áo choàng) 2 mặt: rings = [[p0, p1, …], …] — loft mở + loft lật
+function sheet(B, rings) { B.loft(rings, { closed: false, smooth: true }); B.loft(rings, { closed: false, smooth: true, flip: true }); }
+
+const SC = 1.06;
+function statue(B, y0) {
+  const N = HI ? seg(26) : 12, cBody = 0xb68e4e, cCape = 0xae8848, cSkin = 0xc49c5c, cDark = 0x86652f;
+  B.mat('bronze');
+  B.push().translate(0, y0, 0);
+  B.M = B.M.map((v, i) => (i % 4 === 3 ? v : v * SC));   // phóng đều (tượng đo ~8,6 m từ pano_421 h180, Google, 46 m)
+  // đế đồng (mỏm đá/mây) cao 0,35
+  B.color(cDark);
+  const bp = []; for (let i = 0; i <= 4; i++) bp.push([1.42 - i * 0.07 - (i === 4 ? 0.12 : 0), -0.35 + i * 0.0875]);
+  B.lathe(0, 0, bp, seg(14), { cap: true });
+  // THÂN (xiêm + giáp ngực + cổ + đầu) — 1 loft kín
+  B.color(cBody);
+  const rings = BODY.map((r) => bodyRing(r, N, HI ? 0.095 : 0.06));
+  B.loft(rings.slice(0, 15), { closed: true, smooth: true });
+  B.color(cSkin);
+  B.loft(rings.slice(14), { closed: true, smooth: true });
+  // thắt lưng + khoá
+  B.color(cDark);
+  const belt = [[4.18, 1.0], [4.24, 1.07], [4.40, 1.07], [4.46, 1.0]].map(([y, k]) => bodyRing([y, 0.59 * k + (k > 1 ? 0.02 : 0), 0.49 * k + (k > 1 ? 0.02 : 0), 0, 0], N, 0));
+  B.loft(belt, { closed: true, smooth: false });
+  B.box(0, 4.32, 0.55, 0.26, 0.24, 0.07);
+  // vạt trước (tạp dề giáp) từ thắt lưng xuống gối — dải 1 mặt ép sát xiêm
+  B.color(cBody);
+  { const R = []; for (let i = 0; i <= 6; i++) { const y = 4.2 - i * 0.42, rz = 0.49 + (0.70 - 0.49) * (i / 6) + 0.04, w = 0.24 + i * 0.025; R.push([[w, y, rz - 0.03], [0, y, rz + 0.02], [-w, y, rz - 0.03]]); } B.loft(R, { closed: false, smooth: true }); }
+  // giáp vai (2 bán cầu dẹt) + bờm áo choàng xoè cánh
+  B.color(cBody);
+  for (const sx of [-1, 1]) {
+    B.push().translate(sx * 0.70, 5.58, -0.02);
+    B.lathe(0, 0, [[0.36, -0.18], [0.37, -0.05], [0.31, 0.10], [0.18, 0.2], [0.001, 0.24]], seg(12));
+    B.pop();
+  }
+  // ÁO CHOÀNG: tấm 2 mặt từ vai (cánh xoè ±1,62 m) rủ sau lưng tới sát đế; nếp dọc tăng dần xuống gấu
+  B.color(cCape);
+  {
+    const CR = [ // y, Rx, Rz, φmax(độ), cz
+      [0.30, 1.22, 1.55, 72, -0.05], [0.95, 1.16, 1.36, 75, -0.03], [2.0, 1.08, 1.12, 78, 0.0], [3.3, 1.02, 0.88, 80, 0.0],
+      [4.5, 1.06, 0.74, 86, 0.0], [5.15, 1.18, 0.68, 92, 0.0], [5.6, 1.64, 0.62, 98, 0.02], [5.9, 0.98, 0.52, 106, 0.03],
+    ];
+    const K = HI ? seg(20) : 10, rings2 = [];
+    for (const [y, Rx, Rz, fm, cz] of CR) {
+      const R = [], amp = 0.075 * Math.pow(Math.max(0, 1 - y / 5.6), 0.8);
+      for (let j = 0; j <= K; j++) {
+        const ph = (1 - 2 * j / K) * fm * Math.PI / 180;   // +φ → −φ: mặt NGOÀI hướng ra sau/ra ngoài
+        const f = 1 + amp * Math.sin(7 * ph + y * 0.9);
+        const lift = y > 5.5 && y < 5.8 ? 0.12 * Math.pow(Math.abs(Math.sin(ph)), 6) : 0;   // mép áo choàng xoè ngang vai (ảnh pano_259)
+        R.push([Rx * Math.sin(ph) * f, y + lift, cz - Rz * Math.cos(ph) * f]);
+      }
+      rings2.push(R);
+    }
+    sheet(B, rings2);
+  }
+  // TAY PHẢI (−X) chống nạnh: vai → khuỷu ra ngoài → bàn tay đặt hông
+  B.color(cBody);
+  const nA = HI ? 9 : 6;
+  { const P = [...bez([-0.70, 5.55, -0.02], [-1.22, 5.15, -0.08], [-1.32, 4.62, -0.04], 6), ...bez([-1.32, 4.62, -0.04], [-1.16, 4.10, 0.16], [-0.70, 3.98, 0.27], 6).slice(1)];
+    B.tube(P, (t) => (t < 0.42 ? 0.27 - 0.06 * t / 0.42 : t < 0.86 ? 0.21 + 0.05 * Math.sin((t - 0.42) / 0.44 * Math.PI) : 0.15), nA); }
+  B.color(cSkin); B.push().translate(-0.66, 3.97, 0.30); B.lathe(0, 0, [[0.001, -0.12], [0.13, -0.08], [0.15, 0.03], [0.1, 0.11], [0.001, 0.13]], seg(8)); B.pop();
+  // TAY TRÁI (+X) buông, cầm chuôi kiếm ngang hông
+  B.color(cBody);
+  { const P = [...bez([0.70, 5.55, -0.02], [0.98, 5.0, -0.02], [1.0, 4.45, 0.02], 6), ...bez([1.0, 4.45, 0.02], [1.02, 3.75, 0.20], [0.96, 3.40, 0.42], 6).slice(1)];
+    B.tube(P, (t) => (t < 0.45 ? 0.27 - 0.06 * t / 0.45 : t < 0.9 ? 0.21 + 0.04 * Math.sin((t - 0.45) / 0.45 * Math.PI) : 0.15), nA); }
+  B.color(cSkin); B.push().translate(0.95, 3.30, 0.46); B.lathe(0, 0, [[0.001, -0.13], [0.15, -0.08], [0.16, 0.04], [0.11, 0.12], [0.001, 0.14]], seg(8)); B.pop();
+  // KIẾM: chuôi chĩa ra trước (núm tròn thấy chính diện), đốc + bao kiếm nằm ngang hơi chúc, mũi chĩa ra sau
+  B.color(cDark);
+  B.tube([[0.96, 3.31, 0.92], [0.96, 3.30, 0.34]], 0.055, 6);
+  B.push().translate(0.96, 3.31, 0.95); B.lathe(0, 0, [[0.001, -0.09], [0.09, -0.06], [0.1, 0.02], [0.06, 0.08], [0.001, 0.1]], seg(8)); B.pop();
+  B.box(0.96, 3.30, 0.30, 0.44, 0.09, 0.08);
+  B.tube([[0.98, 3.28, 0.26], [1.05, 3.18, -0.6], [1.12, 3.04, -1.55], [1.13, 3.0, -1.75]], (t) => 0.085 - 0.03 * t, 6);
+  // VẠT XIÊM BAY sang trái người xem (−X) ngang gối: tấm vải lớn đính dọc hông phải tượng, phồng + gợn, thu hẹp dần ra mép
+  B.color(cCape);
+  {
+    const M = HI ? 9 : 5, Q = HI ? 5 : 3, R = [];
+    for (let i = 0; i <= M; i++) {
+      const s = i / M, x = -0.66 - 1.55 * Math.pow(s, 0.9), top = 3.95 - 1.0 * s - 0.15 * Math.sin(Math.PI * s), bot = 1.55 + 0.75 * Math.pow(s, 1.2), zc = 0.28 - 0.42 * s + 0.16 * Math.sin(Math.PI * 2.2 * s);
+      const ring = [];
+      for (let j = 0; j <= Q; j++) { const t = j / Q, y = top + (bot - top) * t; ring.push([x - 0.12 * Math.sin(Math.PI * t) * (0.3 + s), y, zc + 0.14 * Math.sin(Math.PI * t) * (1 - s) + 0.07 * Math.sin(5 * s + 3 * t)]); }
+      R.push(ring);
+    }
+    sheet(B, R);
+  }
+  if (HI) {
+    const C = bez([0.42, 4.15, 0.42], [0.95, 2.9, 0.62], [1.18, 1.85, 0.36], 7);
+    sheet(B, C.map((p) => [[p[0] - 0.13, p[1], p[2] + 0.02], [p[0] + 0.13, p[1], p[2] - 0.05]]));
+  }
+  // MŨ: vành + thân mũ cao + chóp ngọn lửa; búi tóc sau gáy
+  B.color(cDark);
+  B.lathe(0, -0.02, [[0.355, 6.92], [0.385, 6.97], [0.385, 7.10], [0.33, 7.14]], seg(16));
+  B.color(cBody);
+  B.lathe(0, -0.02, [[0.30, 7.14], [0.255, 7.42], [0.30, 7.50], [0.30, 7.54], [0.18, 7.57]], seg(14), { cap: true });
+  B.push().translate(0, 0, -0.02).rotateY(Math.PI / 4);
+  B.lathe(0, 0, [[0.001, 7.52], [0.15, 7.62], [0.18, 7.74], [0.12, 7.88], [0.05, 8.0], [0.001, 8.08]], 4, { facets: true });   // ngọn lửa (4 mặt)
+  B.pop();
+  B.color(cSkin); B.push().translate(0, 6.86, -0.33); B.lathe(0, 0, [[0.001, -0.16], [0.17, -0.1], [0.19, 0.04], [0.12, 0.15], [0.001, 0.18]], seg(10)); B.pop();
+  B.pop();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// cây cắt tỉa (material lá dùng chung) — lathe trong khung builder
+const GREEN = 0x426a2e, GREEN2 = 0x3a5f2a;
+function dome(B, x, z, y, r, h, col = GREEN) {
+  B.color(col);
+  const n = HI ? seg(12) : 7;
+  B.lathe(x, z, [[r * 0.82, y], [r, y + h * 0.25], [r * 0.93, y + h * 0.6], [r * 0.6, y + h * 0.9], [0.001, y + h]], n);
+}
+function tiered(B, x, z, y, H, R0, tiers, trunkCol = 0x5b4a3a) {
+  B.mat('flat').color(trunkCol); B.cyl(x, z, y, y + H * 0.92, 0.09, 0.05, 5);
+  useHedge(B);
+  for (let i = 0; i < tiers; i++) {
+    const t = i / Math.max(1, tiers - 1), r = R0 * (1 - 0.68 * t), yy = y + H * (0.12 + 0.82 * i / tiers), hh = Math.max(0.28, H / tiers * 0.58);
+    dome(B, x, z, yy, r, hh, i % 2 ? GREEN : GREEN2);
+  }
+}
+function useHedge(B) { B.use('hedge', hedgeMaterial(), { tile: 0.8, raw: false }); }
+
+// chậu men đỏ + tùng tầng
+function redPot(B, x, z, y, s, H) {
+  B.mat('flat').color(0x8a2c22);
+  B.lathe(x, z, [[0.48 * s, y], [0.6 * s, y + 0.08 * s], [0.8 * s, y + 0.5 * s], [0.84 * s, y + 0.7 * s], [0.78 * s, y + 0.76 * s]], HI ? seg(14) : 8);
+  B.color(0x3b2c22); B.flatPoly(circ(x, z, 0.78 * s, HI ? 12 : 8), y + 0.7 * s);
+  tiered(B, x, z, y + 0.7 * s, H, 1.0 * s, HI ? 4 : 3);
+}
+// chậu đá xanh xám chạm (lớn) + bonsai dáng trực
+function stonePot(B, x, z, y) {
+  const n = HI ? seg(20) : 10;
+  B.mat('stone').color(0x4a5450);
+  B.lathe(x, z, [[0.62, y], [0.72, y + 0.06], [0.58, y + 0.24], [0.8, y + 0.32], [1.22, y + 0.56], [1.36, y + 0.84], [1.42, y + 0.98], [1.44, y + 1.06], [1.30, y + 1.08], [1.26, y + 0.98]], n);
+  B.color(0x657069); B.lathe(x, z, [[1.25, y + 0.58], [1.31, y + 0.62], [1.39, y + 0.80], [1.34, y + 0.84]], n);   // dải chạm nổi
+  if (HI) { B.color(0x3f4844); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; B.box(x + Math.cos(a) * 1.36, y + 0.71, z + Math.sin(a) * 1.36, 0.22, 0.16, 0.06, { ry: -a + Math.PI / 2 }); } }
+  B.mat('flat').color(0x3a2d22); B.flatPoly(circ(x, z, 1.27, HI ? 14 : 8), y + 0.96);
+  // bonsai: thân uốn + 5 tán tầng mây
+  const tr = [[x, y + 0.96, z], [x + 0.25, y + 1.6, z + 0.1], [x - 0.15, y + 2.2, z - 0.05], [x + 0.1, y + 2.75, z + 0.05]];
+  B.color(0x5a4636); B.tube(tr, (t) => 0.2 - 0.12 * t, HI ? 7 : 5);
+  useHedge(B);
+  for (const [dx, dy, dz, r] of [[0.75, 1.75, 0.3, 0.75], [-0.7, 2.15, -0.2, 0.7], [0.35, 2.55, -0.45, 0.6], [-0.2, 2.75, 0.45, 0.55], [0.1, 3.05, 0, 0.62]]) dome(B, x + dx, z + dz, y + dy, r, r * 0.55);
+}
+const circ = (x, z, r, n) => { const P = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; P.push([x + r * Math.cos(a), z + r * Math.sin(a)]); } return P; };
+
+// rào sắt đen thấp: trụ mỗi ~1,8 m, 2 thanh ngang, song đứng nhịp p
+function lowRail(B, path, y, { h = 0.72, p = HI ? 0.14 : 0.3 } = {}) {
+  B.mat('flat').color(0x262826);
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i], b = path[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ry = Math.atan2(-uz, ux);
+    const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+    B.box(mx, y + h - 0.03, mz, L, 0.05, 0.05, { ry }); B.box(mx, y + 0.1, mz, L, 0.04, 0.04, { ry });
+    const np = Math.max(1, Math.round(L / 1.8));
+    for (let k = 0; k <= np; k++) { const t = k / np; B.box(a[0] + (b[0] - a[0]) * t, y + (h + 0.08) / 2, a[1] + (b[1] - a[1]) * t, 0.07, h + 0.08, 0.07, { ry, skip: ['bottom'] }); }
+    const nb = Math.floor(L / p);
+    for (let k = 1; k < nb; k++) { const t = k / nb; if (np && Math.abs(t * np - Math.round(t * np)) * L / np < 0.1) continue; B.box(a[0] + (b[0] - a[0]) * t, y + h / 2, a[1] + (b[1] - a[1]) * t, 0.022, h - 0.06, 0.022, { ry, skip: ['bottom', 'top'] }); }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+export default {
+  // Gỡ thêm (ngoài legacy registry): sân cũ world.js (tấm lát, trục đỏ, 20 bụi vòm, 4 chậu + bụi, 3 cột cờ + cờ — mesh KHÔNG tên
+  // đặt thẳng vào scene trong r 15,5 m), viền bụi 'lechan_hedge', collider 4 chậu cũ r 1,2. circles/groups GHI ĐÈ legacy ⇒ nhắc lại
+  // collider bệ r 4,6 + Group bệ cũ.
+  suppress: {
+    circles: () => [[LX, LZ, 4.6], ...[[6, -4.5], [6, 4.5], [-6, -4.5], [-6, 4.5]].map(([a, b]) => [...oldP(a, b), 1.2])],
+    groups: (o) => (o.isGroup && Math.abs(o.position.x - LX) < 0.05 && Math.abs(o.position.z - LZ) < 0.05)
+      || (o.isMesh && !o.name && !o.userData.noMerge && Math.hypot(o.position.x - LX, o.position.z - LZ) < 15.5),
+    names: ['lechan_hedge'],
+  },
+  build(k) {
+    k.frameFace(FACE, LM.lechan);
+    const B = k.builder();
+    const Y0 = 0.10;                                   // mặt lát (trên nền quảng trường cũ của citygen)
+    // ---------- kích thước (m, khung local) ----------
+    const PX = 16.0, PZ0 = -14.0, PZ1 = 22.5;          // tấm lát: ±16 ngang, sau −14 → mép phố +21,5
+    const AX = 4.0;                                    // trục lát đỏ ±4 (8 m)
+    const PLX = 5.6, PLZ0 = -4.8, PLZ1 = 4.4, PLY = 0.48;   // bục (3 bậc)
+    const ST = 0.38, STN = 3, STZ1 = PLZ1 + ST * STN;
+    const PED = { w: 3.5, d: 3.1, y0: PLY, h: 2.4 };   // bệ
+    const MZ = [[6.2, 11.2], [1.4, 7.6]];              // ô bụi mê cung hai bên bậc: |x| 6,2..11,2, z 1,4..7,6
+    const FB = [[9.6, 15.4], [11.0, 20.6]];            // vườn trước có rào: |x| 9,6..15,4, z 11..20,6
+    const beds = [];                                   // ô KHÔNG lát (đất/cỏ) — bỏ tấm lát
+    for (const s of [-1, 1]) {
+      beds.push([s * MZ[0][0], MZ[1][0], s * MZ[0][1], MZ[1][1]]);
+      beds.push([s * FB[0][0], FB[1][0], s * FB[0][1], FB[1][1]]);
+    }
+    beds.push([-PX + 0.2, -13.6, PX - 0.2, -7.4]);     // dải vườn sau (sau bục)
+    for (const s of [-1, 1]) beds.push([s * (PX - 0.2), -7.4, s * 13.8, 11.0]);   // dải bụi sát mép bên
+    const inRect = (x, z, R) => x > Math.min(R[0], R[2]) && x < Math.max(R[0], R[2]) && z > Math.min(R[1], R[3]) && z < Math.max(R[1], R[3]);
+
+    // ---------- NỀN LÁT granit xám nhạt + trục ĐỎ (tấm rời, mạch tối) ----------
+    B.mat('stone').color(0x86837c);
+    B.box2(-PX, -0.3, PZ0, PX, Y0 - 0.004, PZ1, { skip: ['bottom'] });             // khối nền + mạch (lộ giữa các tấm)
+    const S = HI ? 1.2 : 2.4, gap = 0.016;
+    for (let x = -PX; x < PX - 1e-6; x += S) for (let z = PZ0; z < PZ1 - 1e-6; z += S) {
+      const x1 = Math.min(PX, x + S), z1 = Math.min(PZ1, z + S), cx = (x + x1) / 2, cz = (z + z1) / 2;
+      if (Math.abs(cx) < PLX + 0.2 && cz > PLZ0 - 0.2 && cz < PLZ1) continue;          // dưới bục
+      if (beds.some((R) => inRect(cx, cz, R))) continue;
+      const red = Math.abs(cx) < AX && cz > STZ1 - 0.3, h = hash2(cx * 1.7 + 3, cz * 2.3);
+      B.color(red ? (h < 0.5 ? 0xc98f80 : 0xd09887) : (h < 0.33 ? 0xc5c2ba : h < 0.66 ? 0xbfbcb4 : 0xcac7bf));
+      if (red && Math.abs(Math.abs(cx) - AX + S / 2) < 0.01) B.color(0xb87b6c);
+      B.quad([x + gap, Y0, z1 - gap], [x1 - gap, Y0, z1 - gap], [x1 - gap, Y0, z + gap], [x + gap, Y0, z + gap]);
+    }
+    // viền trục đỏ: dải granit sẫm 0,25 m hai bên
+    B.color(0x6d6a64);
+    for (const s of [-1, 1]) B.box2(s * AX - 0.13, Y0 - 0.01, STZ1, s * AX + 0.13, Y0 + 0.006, PZ1, { skip: ['bottom'] });
+    // ô đất/cỏ của các bồn
+    B.mat('flat');
+    for (const R of beds) {
+      const x0 = Math.min(R[0], R[2]), x1 = Math.max(R[0], R[2]), z0 = Math.min(R[1], R[3]), z1 = Math.max(R[1], R[3]);
+      B.color(0x4a5a30); B.quad([x0, Y0 + 0.02, z1], [x1, Y0 + 0.02, z1], [x1, Y0 + 0.02, z0], [x0, Y0 + 0.02, z0]);
+    }
+    // bó vỉa bồn (granit hồng thấp)
+    B.mat('stone').color(0xb7a49a);
+    for (const R of beds) {
+      const x0 = Math.min(R[0], R[2]), x1 = Math.max(R[0], R[2]), z0 = Math.min(R[1], R[3]), z1 = Math.max(R[1], R[3]);
+      B.box2(x0, Y0, z0, x1, Y0 + 0.16, z0 + 0.15, { skip: ['bottom'] }); B.box2(x0, Y0, z1 - 0.15, x1, Y0 + 0.16, z1, { skip: ['bottom'] });
+      B.box2(x0, Y0, z0 + 0.15, x0 + 0.15, Y0 + 0.16, z1 - 0.15, { skip: ['bottom'] }); B.box2(x1 - 0.15, Y0, z0 + 0.15, x1, Y0 + 0.16, z1 - 0.15, { skip: ['bottom'] });
+    }
+
+    // ---------- BỤC + 3 BẬC đá đỏ + má bậc granit hồng ----------
+    B.mat('stone').color(0x5c615d);
+    B.box2(-PLX, Y0 - 0.1, PLZ0, PLX, PLY, PLZ1, { skip: ['bottom'] });
+    B.color(0x8e8d86); B.box2(-PLX + 0.35, PLY, PLZ0 + 0.35, PLX - 0.35, PLY + 0.012, PLZ1 - 0.35, { skip: ['bottom'] });   // mặt bục (viền sẫm 0,35)
+    steps(B, 0, PLZ1, PLY, AX * 2, STN, { rise: (PLY - Y0) / STN, tread: ST, color: 0xb46a5b });
+    B.mat('stone').color(0xc29d90);
+    for (const s of [-1, 1]) {   // má bậc: khối vát từ 0,95 m (sau) xuống 0,55 m (trước)
+      const x0 = s * AX, x1 = s * (AX + 0.6), z0 = PLZ1 - 0.6, z1 = STZ1 + 0.5, ya = Y0 + 0.95, yb = Y0 + 0.55;
+      const xa = Math.min(x0, x1), xb = Math.max(x0, x1);
+      B.quad([xa, Y0, z1], [xb, Y0, z1], [xb, yb, z1], [xa, yb, z1]);
+      B.quad([xb, Y0, z0], [xa, Y0, z0], [xa, ya, z0], [xb, ya, z0]);
+      B.quad([xa, Y0, z0], [xa, Y0, z1], [xa, yb, z1], [xa, ya, z0]);
+      B.quad([xb, Y0, z1], [xb, Y0, z0], [xb, ya, z0], [xb, yb, z1]);
+      B.quad([xa, yb, z1], [xb, yb, z1], [xb, ya, z0], [xa, ya, z0]);
+    }
+
+    // ---------- BỆ đá đỏ nâu: chân + thân + dải chạm vàng nâu + mũ ----------
+    const { w: PW, d: PD, y0: py, h: PH } = PED, hw = PW / 2, hd = PD / 2;
+    B.mat('stone').color(0x5e3328);
+    B.box2(-hw - 0.22, py, -hd - 0.22, hw + 0.22, py + 0.32, hd + 0.22, { skip: ['bottom'] });
+    B.color(0x7c4535);
+    B.box2(-hw, py + 0.32, -hd, hw, py + PH - 0.62, hd, { skip: ['bottom', 'top'] });
+    B.color(0x5a3126); B.box2(-hw - 0.06, py + PH - 0.66, -hd - 0.06, hw + 0.06, py + PH - 0.58, hd + 0.06, { skip: ['bottom'] });
+    // dải chạm nổi: nền vàng nâu + hàng cánh sen/hoa văn khối nổi lệch nhịp
+    B.color(0xb27d48); B.box2(-hw - 0.1, py + PH - 0.58, -hd - 0.1, hw + 0.1, py + PH - 0.12, hd + 0.1, { skip: ['bottom'] });
+    B.color(0xc8935a);
+    const yb = py + PH - 0.35;
+    for (const [L, nrm, off] of [[PW + 0.2, [0, 1], hd + 0.1], [PW + 0.2, [0, -1], hd + 0.1], [PD + 0.2, [1, 0], hw + 0.1], [PD + 0.2, [-1, 0], hw + 0.1]]) {
+      const n = Math.max(4, Math.round(L / (HI ? 0.32 : 0.64)));
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n * L - L / 2, big = i % 2 === 0, hh = big ? 0.3 : 0.18, ww = big ? 0.2 : 0.14;
+        if (nrm[0] === 0) B.box(t, yb, nrm[1] * (off + 0.03), ww, hh, 0.06); else B.box(nrm[0] * (off + 0.03), yb, t, 0.06, hh, ww);
+      }
+    }
+    B.color(0x5e3328); B.box2(-hw - 0.18, py + PH - 0.12, -hd - 0.18, hw + 0.18, py + PH, hd + 0.18, { skip: ['bottom'] });
+    // bia tên (atlas nửa dưới) trên mặt trước thân bệ
+    const yS = py + PH;
+    // hoa tươi quanh chân tượng (mặt trước + 2 bên) + trên bàn lễ
+    const flowers = (x0, x1, z0, z1, y, n, seed) => {
+      B.mat('flat');
+      for (let i = 0; i < n; i++) {
+        const h1 = hash2(seed + i * 1.37, i * 2.11), h2 = hash2(i * 3.7, seed + 0.5), x = x0 + (x1 - x0) * h1, z = z0 + (z1 - z0) * h2;
+        const c = [0xf2efe6, 0xf6d24a, 0xe88a2a, 0xf2efe6, 0xd8473a][i % 5];
+        B.color(0x3f6a2e); B.lathe(x, z, [[0.12, y], [0.16, y + 0.1], [0.001, y + 0.16]], 5);
+        B.color(c); B.lathe(x, z, [[0.001, y + 0.08], [0.12, y + 0.14], [0.1, y + 0.24], [0.001, y + 0.28]], 5);
+      }
+    };
+    if (HI) { flowers(-1.6, 1.6, hd - 0.25, hd + 0.05, yS, 16, 1); flowers(-hw, -hw + 0.3, -1.2, 1.4, yS, 5, 2); flowers(hw - 0.3, hw, -1.2, 1.4, yS, 5, 3); }
+    else flowers(-1.5, 1.5, hd - 0.2, hd, yS, 7, 1);
+
+    // ---------- bàn lễ đá xám chạm + lư hương đồng + 2 đèn đá ----------
+    const TZ0 = hd + 0.55, TZ1 = TZ0 + 0.9;
+    B.mat('stone').color(0x535a57);
+    B.box2(-1.25, PLY, TZ0, 1.25, PLY + 0.12, TZ1, { skip: ['bottom'] });
+    B.color(0x606864); B.box2(-1.1, PLY + 0.12, TZ0 + 0.1, 1.1, PLY + 0.86, TZ1 - 0.1, { skip: ['bottom', 'top'] });
+    B.color(0x737b76); B.box2(-0.9, PLY + 0.24, TZ1 - 0.1, 0.9, PLY + 0.74, TZ1 - 0.06, { skip: ['bottom'] });   // ô chạm mặt trước
+    if (HI) { B.color(0x4c5350); for (let i = 0; i < 5; i++) B.box(-0.72 + i * 0.36, PLY + 0.49, TZ1 - 0.04, 0.2, 0.3, 0.04); }
+    B.color(0x4e5552); B.box2(-1.32, PLY + 0.86, TZ0 - 0.06, 1.32, PLY + 1.0, TZ1 + 0.06, { skip: ['bottom'] });
+    const yT = PLY + 1.0;
+    B.mat('bronze').color(0x8c6a34);
+    B.lathe(0, (TZ0 + TZ1) / 2, [[0.16, yT], [0.24, yT + 0.06], [0.26, yT + 0.2], [0.2, yT + 0.26], [0.22, yT + 0.3]], seg(12));
+    B.mat('flat').color(0xc23a2a);
+    for (const sx of [-0.85, 0.85]) B.cyl(sx, (TZ0 + TZ1) / 2, yT, yT + 0.32, 0.05, 0.05, 5);
+    for (const sx of [-0.55, 0.55]) { B.color(0x3a4a8a); B.lathe(sx, (TZ0 + TZ1) / 2, [[0.08, yT], [0.13, yT + 0.12], [0.07, yT + 0.3], [0.09, yT + 0.36]], 6); }
+    if (HI) { flowers(-0.75, -0.35, TZ0 + 0.3, TZ1 - 0.3, yT + 0.3, 5, 4); flowers(0.35, 0.75, TZ0 + 0.3, TZ1 - 0.3, yT + 0.3, 5, 5); }
+    // đèn đá (đế vuông, trụ tròn, bầu đèn có ô tối, mái chóp 6 mặt, núm)
+    const LZc = (TZ0 + TZ1) / 2 - 0.1;
+    for (const sx of [-2.0, 2.0]) {
+      B.mat('stone').color(0x8a8f8b);
+      B.box(sx, PLY + 0.1, LZc, 0.62, 0.2, 0.62); B.box(sx, PLY + 0.26, LZc, 0.46, 0.12, 0.46);
+      B.cyl(sx, LZc, PLY + 0.32, PLY + 1.02, 0.12, 0.11, seg(8));
+      B.box(sx, PLY + 1.06, LZc, 0.44, 0.08, 0.44);
+      B.box(sx, PLY + 1.3, LZc, 0.36, 0.42, 0.36);
+      B.mat('flat').color(0x23201d); for (const [dx, dz] of [[0, 0.181], [0, -0.181], [0.181, 0], [-0.181, 0]]) B.box(sx + dx, PLY + 1.3, LZc + dz, dx ? 0.01 : 0.18, 0.22, dz ? 0.01 : 0.18);
+      B.mat('stone').color(0x7e8380);
+      B.lathe(sx, LZc, [[0.4, PLY + 1.51], [0.43, PLY + 1.55], [0.2, PLY + 1.72], [0.06, PLY + 1.8]], 6, { facets: true, capBottom: true });
+      B.lathe(sx, LZc, [[0.001, PLY + 1.79], [0.07, PLY + 1.84], [0.05, PLY + 1.92], [0.001, PLY + 1.98]], 6);
+    }
+    // bia tên: tấm đặt trên mặt trước thân bệ (trên bàn lễ → vẫn thấy từ trục)
+    const Sg = k.builder();
+    Sg.use('lcsign', signAtlas(), { raw: true });
+    const pw = 2.2, ph = 0.5, pyc = py + PH - 0.95;
+    Sg.quad([-pw / 2, pyc - ph / 2, hd + 0.012], [pw / 2, pyc - ph / 2, hd + 0.012], [pw / 2, pyc + ph / 2, hd + 0.012], [-pw / 2, pyc + ph / 2, hd + 0.012], [[0, 0.01], [1, 0.01], [1, 0.49], [0, 0.49]]);
+
+    // ---------- TƯỢNG ----------
+    statue(B, yS + 0.35);
+
+    // ---------- 2 CHẬU ĐÁ + bonsai hai bên trục (gần phố) ----------
+    for (const s of [-1, 1]) stonePot(B, s * 6.9, 16.4, Y0);
+    // ---------- ô bụi MÊ CUNG hai bên bậc ----------
+    useHedge(B);
+    const hedgeRuns = [];
+    const W2 = (lx, lz) => k.toWorld(lx, lz);
+    for (const s of [-1, 1]) {
+      const xa = s * (MZ[0][0] + 0.35), xb = s * (MZ[0][1] - 0.35), za = MZ[1][0] + 0.35, zb = MZ[1][1] - 0.35;
+      hedgeRuns.push([W2(xa, za), W2(xb, za), W2(xb, zb), W2(xa, zb), W2(xa, za)]);
+      const ix = (t) => xa + (xb - xa) * t, iz = (t) => za + (zb - za) * t;   // xoắn vuông bên trong
+      hedgeRuns.push([W2(ix(0.2), iz(0.78)), W2(ix(0.8), iz(0.78)), W2(ix(0.8), iz(0.22)), W2(ix(0.38), iz(0.22)), W2(ix(0.38), iz(0.55)), W2(ix(0.6), iz(0.55))]);
+    }
+    // viền bụi: mép bên (dọc ±15,6) + mép sau (−13,4); KHÔNG chặn mặt phố (trục mở ra phố như ảnh)
+    for (const s of [-1, 1]) hedgeRuns.push([W2(s * (PX - 0.6), FB[1][0] - 0.3), W2(s * (PX - 0.6), -13.2), W2(0, -13.2)]);
+    const yW = k.F.y0 + Y0 + 0.02;
+    appendGeo(B, hedgeGeometry(hedgeRuns, () => yW, { h: 0.62, w: 0.5, seg: 0.6, rough: 0.035, top: 0.05, seed: 77, base: [0.25, 0.4, 0.17], foot: 0.6 }));
+    // ---------- vườn trước có rào: bụi vòm + tùng tầng cao + hoa thấp; bảng giới thiệu bên TRÁI (nam, −X) ----------
+    for (const s of [-1, 1]) {
+      const x0 = s * FB[0][0], x1 = s * FB[0][1];
+      tiered(B, s * 12.6, 15.2, Y0, 4.6, 1.35, HI ? 6 : 4);
+      useHedge(B);
+      for (const [fx, fz, r] of [[0.25, 0.22, 0.95], [0.75, 0.2, 0.8], [0.55, 0.8, 1.05], [0.85, 0.62, 0.75], [0.2, 0.75, 0.7]]) {
+        if (s < 0 && fx < 0.35 && fz > 0.6) continue;   // chỗ bảng giới thiệu
+        dome(B, x0 + (x1 - x0) * fx, FB[1][0] + (FB[1][1] - FB[1][0]) * fz, Y0, r, r * 1.05);
+      }
+      lowRail(B, [[x0, FB[1][0]], [x0, FB[1][1] + 0.15], [x1, FB[1][1] + 0.15]], Y0);
+    }
+    // bảng giới thiệu: tấm xanh lam 2,2 × 1,3 trên 2 trụ đá, quay ra phố
+    {
+      const bx = -11.0, bz = 19.6, by0 = Y0 + 0.75, by1 = by0 + 1.3;
+      B.mat('stone').color(0xa7a29a);
+      for (const dx of [-1.0, 1.0]) B.box(bx + dx, Y0 + (by1 + 0.1 - Y0) / 2, bz, 0.16, by1 + 0.1 - Y0, 0.16);
+      B.color(0x2b3a3a); B.box(bx, (by0 + by1) / 2, bz - 0.05, 2.25, 1.38, 0.06);
+      Sg.quad([bx - 1.1, by0, bz - 0.015], [bx + 1.1, by0, bz - 0.015], [bx + 1.1, by1, bz - 0.015], [bx - 1.1, by1, bz - 0.015], [[0.005, 0.51], [0.995, 0.51], [0.995, 0.995], [0.005, 0.995]]);
+      Sg.quad([bx + 1.1, by0, bz - 0.085], [bx - 1.1, by0, bz - 0.085], [bx - 1.1, by1, bz - 0.085], [bx + 1.1, by1, bz - 0.085], [[0.995, 0.51], [0.005, 0.51], [0.005, 0.995], [0.995, 0.995]]);
+    }
+    // ---------- phía sau bục: chậu men đỏ + tùng tầng, bụi vòm, dải bụi sát mép bên ----------
+    for (const s of [-1, 1]) { redPot(B, s * 4.4, -6.3, Y0, 1.0, 2.9); redPot(B, s * 8.1, -3.3, Y0, 0.95, 2.6); redPot(B, s * 8.6, 9.2, Y0, 0.9, 2.2); }
+    useHedge(B);
+    for (let i = 0; i < (HI ? 11 : 6); i++) {
+      const x = -13.8 + 27.6 * (i + 0.5) / (HI ? 11 : 6), z = -10.2 + 2.2 * hash2(i, 5.5), r = 0.85 + 0.45 * hash2(i, 9.1);
+      if (Math.abs(x) < 2.4) { tiered(B, x, z - 0.6, Y0, 3.6, 1.15, HI ? 5 : 3); useHedge(B); continue; }
+      dome(B, x, z, Y0, r, r * 1.1);
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < (HI ? 6 : 3); i++) {
+      const z = -6.6 + 17 * (i + 0.5) / (HI ? 6 : 3), r = 0.7 + 0.3 * hash2(i, s * 3.3);
+      dome(B, s * 14.4, z, Y0, Math.min(0.72, r), r * 1.0, i % 2 ? GREEN : GREEN2);
+    }
+    for (const s of [-1, 1]) tiered(B, s * 12.3, -11.0, Y0, 4.2, 1.25, HI ? 5 : 4);
+
+    // ---------- cây lớn phía sau (xếp hàng hệ cây instanced) — nền xanh đậm sau tượng như ảnh ----------
+    for (const [x, z, kind, h] of [[-9.5, -17.5, 'shade', 11], [-2.5, -18.5, 'cau', 10], [4.0, -17.8, 'shade', 12], [11.0, -17.0, 'cau', 9.5], [-14.5, -16.5, 'shade', 10]]) {
+      k.plant(kind, x, z, kind === 'cau' ? { h } : { h, r: 4.2 });
+    }
+
+    // ---------- VA CHẠM ----------
+    k.solid([[-PLX, PLZ0], [PLX, PLZ0], [PLX, STZ1], [-PLX, STZ1]], PLY);          // bục + bậc (không đi lên — nhân vật không có mặt bậc)
+    k.solid([[-hw - 0.22, -hd - 0.22], [hw + 0.22, -hd - 0.22], [hw + 0.22, hd + 0.22], [-hw - 0.22, hd + 0.22]], yS + 8.9);   // bệ + tượng
+    for (const s of [-1, 1]) {
+      k.solid([[s * MZ[0][0], MZ[1][0]], [s * MZ[0][1], MZ[1][0]], [s * MZ[0][1], MZ[1][1]], [s * MZ[0][0], MZ[1][1]]].map((p, i, a) => (s > 0 ? p : a[a.length - 1 - i])), 0.7);
+      k.solid([[s * FB[0][0], FB[1][0]], [s * FB[0][1], FB[1][0]], [s * FB[0][1], FB[1][1]], [s * FB[0][0], FB[1][1]]].map((p, i, a) => (s > 0 ? p : a[a.length - 1 - i])), 0.8);
+      k.collider(s * 6.9, 16.4, 1.45);
+      k.collider(s * 4.0 + s * 0.3, STZ1 - 0.4, 0.45);
+    }
+    for (const [x, z, r] of [[-4.4, -6.3, 0.85], [4.4, -6.3, 0.85], [-8.1, -3.3, 0.8], [8.1, -3.3, 0.8], [-8.6, 9.2, 0.75], [8.6, 9.2, 0.75], [-12.3, -11, 0.9], [12.3, -11, 0.9]]) k.collider(x, z, r);
+    k.collider(-12.0, 19.6, 0.3); k.collider(-10.0, 19.6, 0.3);
+    return { statueTop: +(k.F.y0 + yS + (0.35 + 8.08) * SC).toFixed(2) };
+  },
+};
