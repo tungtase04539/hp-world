@@ -34,7 +34,9 @@ export const FP_ENUMS = { ...FPE, depth: ['near', 'mid', 'far'] };
 // cột của một dòng quan sát trong audit/facade_fp.json (obs[i] = mảng theo thứ tự này; −1 = không rõ)
 // W6-C: + 'gsub' (NGÀNH tầng trệt rút từ GHI CHÚ — GSUB, xem groundSub) ở CUỐI (thêm cột ở đuôi: chỉ số cũ không đổi)
 export const FP_COLS = ['pano', 'heading', 'x0', 'x1', 'depth', 'floors', 'sure', 'widthM', 'wall', 'style', 'balcony', 'windows', 'ground',
-  'signPresent', 'signBg', 'signFg', 'size', 'span', 'awning', 'roof', 'age', 'gsub', 'src'];
+  'signPresent', 'signBg', 'signFg', 'size', 'span', 'awning', 'roof', 'age', 'gsub', 'src', 'mono'];
+// W7-A (22/10/2026): + 'mono' (đuôi) = 1 khi GHI CHÚ tả cổng/khối cổng TRANG TRỌNG (quân đội, vòm lớn, trụ biểu, ngôi sao — MONO_RX)
+// → process_buildings bước 13b dựng cổng MONUMENT (js/parcels.js). Tệp cũ thiếu cột ⇒ −1/undefined = không.
 // W6-C: 'src' = nguồn quan sát (1 = fp_json W4-A, FOV 49° + cửa sổ độ sâu cũ; 2 = đọc ảnh Đợt 6, FOV 49,4° + cửa sổ v2) —
 // tệp LAI (v 3) trộn hai nguồn THEO PANO (mergeV1); mọi hàm dùng FOV/độ sâu theo TỪNG quan sát (obsHalfFov / obsV2)
 const C = Object.fromEntries(FP_COLS.map((k, i) => [k, i]));
@@ -43,7 +45,12 @@ const C = Object.fromEntries(FP_COLS.map((k, i) => [k, i]));
 const HALF_FOV = 49;
 export const HALF_FOV_READ = 49.4;
 // cột của một dòng ĐẤT TRỐNG/TƯỜNG/RÀO (openGround của audit/pano_read_v1) trong audit/facade_fp.json → open[i]
-export const OPEN_COLS = ['pano', 'heading', 'x0', 'x1', 'depth', 'kind', 'heightM'];
+export const OPEN_COLS = ['pano', 'heading', 'x0', 'x1', 'depth', 'kind', 'heightM', 'mono'];   // W7-A: + 'mono' (như FP_COLS)
+// cổng/khối cổng trang trọng theo GHI CHÚ tiếng Anh của đề r3 (pano_153 h000: "monumental central arch … star emblem", "barracks gatehouse")
+// 1 = trang trọng chắc (quân đội/tượng đài/khải hoàn/nghi lễ/ngôi sao); 2 = trang trí (ornate/vòm lớn/portico) — chỉ tính khi nhà sau là công sở
+export const MONO_RX = /\bmonument\b|monuments|military|\barmy\b|barrack|triumphal|ceremonial|star emblem/i;   // KHÔNG 'gatehouse' (chòi gác trường/cơ quan thường)
+export const ORNATE_RX = /ornate|grand (?:arch|gate|entrance)|portico|colonnade|monumental/i;
+const monoFlag = (t) => (typeof t !== 'string' ? 0 : MONO_RX.test(t) ? 1 : ORNATE_RX.test(t) ? 2 : 0);
 export const OPEN_KINDS = ['vacant_lot', 'construction_site', 'rubble', 'parking_lot', 'park_green', 'plaza_paved', 'water', 'embankment',
   'wall_masonry', 'fence_iron', 'hoarding_tin', 'gate', 'sports_field', 'other'];
 
@@ -106,7 +113,8 @@ export function collectFP(dir, planFile, opts = {}) {
       for (const g of Array.isArray(j.openGround) ? j.openGround : []) {
         const x0 = +g.x0, x1 = +g.x1; if (!(x0 >= 0 && x1 <= 1.0001 && x1 > x0 + 0.005)) continue;
         const k = OPEN_KINDS.indexOf(g.kind);
-        open.push([pi, heading, +x0.toFixed(3), +Math.min(1, x1).toFixed(3), FP_ENUMS.depth.indexOf(g.depth), k, Number.isFinite(+g.heightM) ? +(+g.heightM).toFixed(1) : -1]);
+        open.push([pi, heading, +x0.toFixed(3), +Math.min(1, x1).toFixed(3), FP_ENUMS.depth.indexOf(g.depth), k, Number.isFinite(+g.heightM) ? +(+g.heightM).toFixed(1) : -1,
+          monoFlag(g.notes)]);
       }
     }
     const B = Array.isArray(j.buildings) ? j.buildings : [];
@@ -149,6 +157,7 @@ export function collectFP(dir, planFile, opts = {}) {
       const sp = Math.round(+sg.floorSpan); row[C.span] = sp >= 0 && sp <= 9 ? sp : -1;
       row[C.gsub] = groundSub(b.notes);
       row[C.src] = j.promptVersion ? 2 : 1;
+      row[C.mono] = monoFlag(b.notes);
       obs.push(row); st.obs++;
       if (notes) notes.push(typeof b.notes === 'string' ? b.notes : '');
     }
@@ -328,6 +337,62 @@ export function photoContra(polys, cand, FP, opts = {}) {
   return { res: out, veto };
 }
 
+// ---------------- PHỦ QUYẾT ẢNH cho footprint THẬT (WP7-A A3c, 22/10/2026 — F4 DeepSeek ứng viên c1, Opus đọc diff) ----------------
+// Khác photoContra (chỉ nhà SINH): nhà THẬT (Overture/ML/OSM) cũng có thể đứng trên lô mà ảnh cùng hướng chỉ thấy ĐẤT MỞ. Chỉ
+// nhận các loại đất NHÌN THẤY RÕ là không có nhà — KHÔNG gồm tường/rào/cổng/tôn (không nhìn xuyên qua được nên không chứng minh gì).
+export const REAL_OPEN_KINDS = ['vacant_lot', 'construction_site', 'rubble', 'parking_lot', 'park_green', 'plaza_paved', 'water', 'embankment', 'sports_field'];
+
+// Trả { res: Map(bi → {rays, sup, open, other, panos:Set, views:Set}), veto(r) } — res chỉ có nhà bị ít nhất 1 tia ĐẾM chạm.
+// Tia đếm: footprint trong `cand`, 2 ≤ t ≤ maxT. Tia ĐƯỢC ẢNH ỦNG HỘ nếu có quan sát nhà phủ x với độ sâu hợp tia (sup);
+// ngược lại nếu có dòng đất mở phủ x và hợp độ sâu → open; còn lại → other. Veto: không tia nào ủng hộ + đất mở ở ≥ minPanos
+// pano + ≥ minOpen tia mở + tỉ lệ mở ≥ frac.
+export function photoVetoReal(polys, cand, FP, opts = {}) {
+  if (!FP || FP.v < 2) return null;
+  const maxT = opts.maxT ?? 32, minPanos = opts.minPanos ?? 2, minOpen = opts.minOpen ?? 4, frac = opts.frac ?? 0.6;
+  const caster = makeCaster(polys);
+  const CC = Object.fromEntries((FP.cols || FP_COLS).map((k, i) => [k, i]));
+  const OC = Object.fromEntries((FP.openCols || OPEN_COLS).map((k, i) => [k, i]));
+  const T = Math.tan(((FP.halfFov || HALF_FOV_READ) * Math.PI) / 180);
+  const views = new Map();
+  const V = (pi, h) => { const k = pi * 1000 + h; let v = views.get(k); if (!v) views.set(k, (v = { pi, h, obs: [], open: [] })); return v; };
+  for (const o of FP.obs || []) {
+    if (!obsV2(FP, o)) continue;
+    const x0 = o[CC.x0], x1 = o[CC.x1], m = 0.12 * (x1 - x0);
+    V(o[CC.pano], o[CC.heading]).obs.push([x0 + m, x1 - m, o[CC.depth]]);
+  }
+  for (const g of FP.open || []) {
+    // view TỒN TẠI với MỌI dòng open (kể cả tường/rào/cổng) — chỉ dòng đất mở mới vào danh sách đất mở
+    const v = V(g[OC.pano], g[OC.heading]);
+    const kind = (FP.enums && FP.enums.openKind ? FP.enums.openKind[g[OC.kind]] : undefined) ?? OPEN_KINDS[g[OC.kind]];
+    if (!REAL_OPEN_KINDS.includes(kind)) continue;
+    const x0 = g[OC.x0], x1 = g[OC.x1], m = 0.1 * (x1 - x0);
+    v.open.push([x0 + m, x1 - m, g[OC.depth]]);
+  }
+  // độ sâu hợp tia t (cửa sổ v2 của mapFacadeFP, như photoContra)
+  const depthOK = (d, t) => (d === 0 ? t <= 32 : d === 1 ? t >= 9 && t <= 72 : d === 2 ? t >= 16 : true);
+  const out = new Map(); const skips = new Map();
+  for (const v of views.values()) {
+    const P = FP.panos[v.pi], px = P[1], pz = P[2];
+    let skip = skips.get(v.pi); if (!skip) skips.set(v.pi, (skip = caster.containing(px, pz)));
+    for (let k = 0; k < 48; k++) {
+      const x = 0.03 + (0.94 * k) / 47;
+      const a = ((v.h + (Math.atan((x - 0.5) * 2 * T) * 180) / Math.PI) * Math.PI) / 180;
+      const hit = caster.cast(px, pz, Math.sin(a), -Math.cos(a), skip, 45);
+      if (!hit || hit.t < 2 || hit.t > maxT || !cand.has(hit.bi)) continue;
+      const t = hit.t;
+      let r = out.get(hit.bi); if (!r) out.set(hit.bi, (r = { rays: 0, sup: 0, open: 0, other: 0, panos: new Set(), views: new Set() }));
+      r.rays++;
+      if (v.obs.some((o) => x >= o[0] && x <= o[1] && depthOK(o[2], t))) { r.sup++; continue; }
+      if (v.open.some((o) => x >= o[0] && x <= o[1] && (o[2] < 0 || o[2] === 0 || (o[2] === 1 && t >= 9) || (o[2] === 2 && t >= 16)))) {
+        r.open++; r.panos.add(v.pi); r.views.add(v.pi * 1000 + v.h); continue;
+      }
+      r.other++;
+    }
+  }
+  const veto = (r) => r.sup === 0 && r.panos.size >= minPanos && r.open >= minOpen && r.open / r.rays >= frac;
+  return { res: out, veto };
+}
+
 // ---------------- ÁNH XẠ quan sát → footprint ----------------
 // polys: mảng đa giác [[x,z],...] (chỉ số = chỉ số nhà). Trả { fp: Map(bi → bản ghi gộp), stats, hits: [...] }.
 export function mapFacadeFP(polys, FP, opts = {}) {
@@ -436,7 +501,7 @@ export function mapFacadeFP(polys, FP, opts = {}) {
       const cover = Math.min(1, wHit / Math.max(1, eL));
       const w = relax * DEPTH_W[dIdx] * (c.n / K) * (0.35 + 0.65 * cover) * (o[C.sure] === 0 ? 0.8 : 1) * (PIN.get(oi) || 1);
       let L = per.get(bi); if (!L) per.set(bi, (L = []));
-      L.push({ oi, w, d: dMed, cover });
+      L.push(opts.keepPts ? { oi, w, d: dMed, cover, pts: c.pts } : { oi, w, d: dMed, cover });
       st.perObsBuildings++; any = true;
       if (hits) hits.push([oi, bi, +dMed.toFixed(1), +w.toFixed(3)]);
     }
@@ -461,7 +526,7 @@ export function mapFacadeFP(polys, FP, opts = {}) {
     // tầng: trung vị có trọng số, ưu tiên near/mid
     const flL = L.filter((r) => FP.obs[r.oi][C.floors] > 0 && FP.obs[r.oi][C.depth] !== 2);
     const flSrc = flL.length ? flL : L.filter((r) => FP.obs[r.oi][C.floors] > 0);
-    let floors = -1, flAgree = 0, flNM = 0;
+    let floors = -1, flAgree = 0, flNM = 0, flSure = 0;
     if (flSrc.length) {
       const arr = flSrc.map((r) => [FP.obs[r.oi][C.floors], r.w * (FP.obs[r.oi][C.sure] ? 1.5 : 1)]).sort((p, q) => p[0] - q[0]);
       const sumW = arr.reduce((a, p) => a + p[1], 0), half = sumW / 2; let acc = 0;
@@ -471,6 +536,8 @@ export function mapFacadeFP(polys, FP, opts = {}) {
       for (const [f, w] of arr) if (Math.abs(f - floors) <= 1) flAgree += w;
       flAgree = sumW > 0 ? flAgree / sumW : 0;
       flNM = flSrc.filter((r) => FP.obs[r.oi][C.depth] === 0 || FP.obs[r.oi][C.depth] === 1).length;
+      // W7-A (A3e): phần trọng số quan sát tầng CHẮC (floorsSure) — cổng cao ốc xa
+      { let ws = 0, wa = 0; for (const r of flSrc) { wa += r.w; if (FP.obs[r.oi][C.sure] === 1) ws += r.w; } flSure = wa > 0 ? ws / wa : 0; }
     }
     // màu tường: các quan sát gần màu quan sát nặng nhất có màu
     // W4-A r2 (phản biện): bộ trích xuất đôi khi ghi MÀU BIỂN/BẠT làm màu tường (pano_193 h0: cả nhà đỏ, tường thật nhạt)
@@ -516,13 +583,13 @@ export function mapFacadeFP(polys, FP, opts = {}) {
     fp.set(bi, {
       gsub,
       n: L.length, w: +tot.toFixed(3), cover: +Math.max(...L.map((r) => r.cover)).toFixed(2), d: +L[0].d.toFixed(1),
-      floors, flAgree: +flAgree.toFixed(3), flNM, wallDrop, wall, style: vote(L, C.style), balcony: vote(L, C.balcony), windows: vote(L, C.windows), ground: vote(L, C.ground),
+      floors, flAgree: +flAgree.toFixed(3), flNM, flSure: +flSure.toFixed(3), wallDrop, wall, style: vote(L, C.style), balcony: vote(L, C.balcony), windows: vote(L, C.windows), ground: vote(L, C.ground),
       sign: signNone ? { size: 0 } : sign, awning: vote(L, C.awning), roof: vote(L, C.roof), age: vote(L, C.age),
       widthM: top[C.widthM], src: FP.panos[top[C.pano]][0] + '_h' + String(top[C.heading]).padStart(3, '0'),
     });
   }
   st.buildings = fp.size;
-  return { fp, stats: st, hits };
+  return { fp, stats: st, hits, per: opts.keepPts ? per : null };   // W7-A: per (bi → [{oi, w, d, cover, pts}]) khi keepPts
 }
 
 // ---------------- CLI ----------------

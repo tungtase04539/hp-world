@@ -18,7 +18,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { collectFP, mapFacadeFP, FP_COLS, FP_ENUMS, BANK_RX } from './gen_facade_fp.mjs';
+import { collectFP, mapFacadeFP, FP_COLS, FP_ENUMS } from './gen_facade_fp.mjs';
+import { PROG, P, RX, obsProg, heroPick } from './hero_prog.mjs';   // W7 FIXER: luật hero dùng chung với process_buildings 10c
 import * as RBM from '../js/buildings_real.js';
 const { RB_B64 } = RBM;
 import { decodeRB } from '../js/buildings_data.js';
@@ -55,39 +56,7 @@ const SI = Object.fromEntries(FP_ENUMS.style.map((v, i) => [v, i]));
 const GI = Object.fromEntries(FP_ENUMS.ground.map((v, i) => [v, i]));
 const WI = Object.fromEntries(FP_ENUMS.windows.map((v, i) => [v, i]));
 const RI = Object.fromEntries(FP_ENUMS.roof.map((v, i) => [v, i]));
-
-// chương trình (chỉ số khớp js/herokit.js HP)
-export const PROG = ['none', 'pagoda', 'petrol', 'market', 'school', 'bank', 'hotel', 'store', 'office', 'colonnade'];
-const P = Object.fromEntries(PROG.map((v, i) => [v, i]));
-// ghi chú tự do (tiếng Việt CÓ dấu hoặc tiếng Anh). Chú ý: "đen" (màu đen) ≠ "đền"; "nhà nghỉ" = nhà ống, không phải khách sạn.
-const RX = {
-  petrol: /trạm xăng|cây xăng|cửa hàng xăng|xăng dầu|petrol|gas station|fuel station/i,
-  pagoda: /chùa|đình làng|đền thờ|(^|[\s,(])đền([\s,).]|$)|miếu|pagoda|temple|shrine/i,
-  marketHall: /nhà chợ|chợ có mái|mái tôn.*chợ|chợ.*mái tôn|market hall|covered market|market building|corrugated.*market|market.*corrugated/i,
-  school: /trường|school|mầm non|kindergarten|nhà trẻ/i,
-  // W6-C: ghi chú tiếng Anh đề r3 hay tả BỜ sông 'far bank / opposite bank of the canal' → BANK_RX loại (gen_facade_fp)
-  bank: { test: (s) => /ngân hàng/i.test(s) || BANK_RX.test(s) },
-  hotel: /khách sạn|hotel|porte|resort/i,
-  store: /showroom|điện máy|siêu thị|electronics|superstore|supermarket|thời trang|fashion|điện thoại|phone|salon|cửa hàng giày|shoe|nội thất|furniture/i,
-  office: /văn phòng|office|mặt dựng|curtain|thương mại|tòa kính|toà kính|glass tower|cao ốc/i,
-  column: /cột|column|colonnade|portico|pillar|trụ đá|trụ lớn/i,
-  civic: /trụ sở|hành chính|ủy ban|uỷ ban|government|bưu điện|post office|bệnh viện|hospital|nhà hát|theatre|bảo tàng|museum|cơ quan|toà án|tòa án|ward committee|people'?s committee|administrative|municipal|police|court ?house|tax office|customs/i,
-  glassy: /glass|glazed|glazing|curtain|tower/i,
-  bankNeighbour: /(adjacent to|next to|beside|near|opposite|behind|across from|left of|right of)\s+(the\s+|a\s+)?(bank|atm)/i,
-  fence: /rào|fence|cổng|gate/i,
-  wallOnly: /^\s*(tường rào|hàng rào|rào|cổng|fence|wall|boundary|low wall|gate)/i,
-  stairs: /bậc thang|bậc tam cấp|sảnh cầu thang|cầu thang|stair|steps/i,
-  canopy: /mái che|mái sảnh|mái hiên kính|canopy|porte/i,
-  tile: /ngói|tile roof|tiled/i,
-  curved: /cong|curved|góc tròn|rounded/i,
-  // phản biện W5-A: ghi chú tả NHÀ BÊN CẠNH trạm xăng ('nhà thấp kem sau trạm xăng') ≠ cây xăng
-  petrolNeighbour: /(sau|cạnh|bên|gần|đối diện|behind|next to|beside|near|opposite|across from)\s+(the\s+|a\s+)?(trạm xăng|cây xăng|cửa hàng xăng|petrol|gas station|fuel station)/i,
-  // sạp/quầy/bạt/ô dù/lưới che TRƯỚC nhà (chợ cóc tràn vỉa hè) ≠ NHÀ chợ: chỉ tính khi ghi chú nói rõ là nhà/hội trường chợ
-  marketStall: /sạp|quầy|bạt|ô dù|lưới|stall|umbrella|tarp|(^|\s)net(ting)?(\s|$)|awning|racks?/i,
-  marketHallStrong: /nhà chợ|nhà lồng|chợ có mái|chợ mái tôn|mái tôn[^,]*chợ|market hall|covered market|market building|(^|\s)shed/i,
-  // ghi chú nói ≥ 3 tầng ('dãy nhà chợ cũ bốn tầng') → không phải hội trường chợ thấp
-  tallNote: /(ba|bốn|năm|sáu|bảy|tám|[3-9])\s*tầng|(three|four|five|six|seven|eight|[3-9])[- ]?stor/i,
-};
+// chương trình (PROG/P), regex ghi chú (RX), obsProg + luật chọn hero một nhà: tools/hero_prog.mjs (W7 FIXER, dùng chung)
 
 const fpDir = A[0], planFile = A[1];
 const FP = collectFP(fpDir, planFile, { notes: true });
@@ -119,34 +88,6 @@ for (let b = 0; b < D.nB; b++) {
 }
 const R = mapFacadeFP(polys, FP, { keepHits: true });
 
-// ---- chương trình của MỘT quan sát (kiểu + ghi chú + trệt/cửa sổ) ----
-function obsProg(o, note) {
-  const st = o[C.style], g = o[C.ground], w = o[C.windows], fl = o[C.floors];
-  const nt = note || '';
-  const wallOnly = RX.wallOnly.test(nt) && !RX.pagoda.test(nt.replace(RX.wallOnly, '')) && fl <= 1;
-  if (RX.petrol.test(nt) && !RX.petrolNeighbour.test(nt) && (fl <= 2 || fl < 0)) return P.petrol;
-  if (wallOnly) return 0;   // quan sát tả TƯỜNG RÀO/CỔNG chứ không phải nhà
-  // W6-C: cổng đình/chùa trên footprint nhiều tầng (pano_049 h45 'communal-house style gate' trên khối 5 T) ≠ thân chùa
-  const gateTall = /\bgate\b|cổng/i.test(nt) && fl > 2;
-  if ((st === SI.temple || (RX.pagoda.test(nt) && !/tường rào chùa|rào chùa/i.test(nt))) && !gateTall) return P.pagoda;
-  // NHÀ CHỢ (hội trường mái tôn thấp — citygen ép ≤ 2 tầng): phản biện W5-A — sạp/bạt trước nhà 8 tầng (pano_006 b4401)
-  // hay 'dãy nhà chợ cũ bốn tầng' (353) KHÔNG phải nhà chợ; quan sát ≥ 3 tầng cũng không
-  if (((st === SI.market && o[C.roof] === RI.tin) || RX.marketHall.test(nt))
-    && (!RX.marketStall.test(nt) || RX.marketHallStrong.test(nt)) && !RX.tallNote.test(nt) && (fl <= 2 || fl < 0)) return P.market;
-  if (RX.bank.test(nt) && !RX.bankNeighbour.test(nt)) return P.bank;
-  if (RX.hotel.test(nt) && !/nhà nghỉ/i.test(nt) && (fl >= 4 || fl < 0)) return P.hotel;
-  if (RX.store.test(nt) && (g === GI.glass_store || w === WI.glass_curtain || st === SI.glass_office)) return P.store;
-  if (RX.school.test(nt) && st !== SI.tube && st !== SI.tube_old) return P.school;
-  if ((st === SI.neoclassical || st === SI.colonial || st === SI.civic) && RX.column.test(nt) && fl >= 2) return P.colonnade;
-  if ((st === SI.civic || st === SI.colonial || st === SI.neoclassical) && RX.civic.test(nt) && fl >= 2) return P.school;   // công sở thuộc địa: cùng bộ rào + cổng + mái ngói
-  // văn phòng kính: ghi chú nói văn phòng/mặt dựng/kính HOẶC vách kính, trên kiểu kính/công sở/khác (tòa "ốp tấm + kính" của 235 ghi civic)
-  // W6-C: ghi chú tiếng Anh nói 'office' cho mọi công sở ('utility office … roller shutter', 'ward committee office block') —
-  // bộ VĂN PHÒNG KÍNH chỉ khi ảnh có kính (kiểu glass_office / vách kính / ghi chú glass|glazed|curtain|tower)
-  if ((st === SI.glass_office || st === SI.civic || st === SI.other) && fl >= 3
-    && ((RX.office.test(nt) && (st === SI.glass_office || RX.glassy.test(nt))) || w === WI.glass_curtain || (st === SI.glass_office && g === GI.glass_store))) return P.office;
-  if (st === SI.hotel_tower && fl >= 6 && w === WI.glass_curtain) return P.office;
-  return 0;
-}
 
 // ---- gộp theo nhà ----
 const per = new Map();   // bi → {tot, votes[], ...}
@@ -170,23 +111,13 @@ function avgCol(list) {   // trung bình tuyến tính có trọng số quanh m�
 }
 const OUT_B = new Set();   // chỉ số nhà đã có hero (mới hoặc keep) — keep khớp lân cận không được thành hero THỨ HAI của cùng nhà
 const OUT = [], stat = { prog: {}, dropped: { weak: 0, minority: 0, small: 0, far: 0 }, keepGone: 0 };
-const MIN_V = 0.05;
 // (21/10/2026, vòng sửa 1) CHÒI VƯỜN HOA THẬT (process_buildings 11c, RB_PARK_KEEP): KHÔNG hero — chương trình 'chùa' (chữ ảnh
 // "shrine/pavilion") dựng CỔNG TAM QUAN ở mép phố qua 20-30 m quảng trường (pano_341 h090/h135: ảnh là sân lát + vòm trắng, không
 // cổng) + mái nâu sẫm; nhà giữ kiểu biệt thự mái ngói chóp đỏ tường kem của 11c (khớp ảnh)
 const PKEEP = RBM.RB_PARK_KEEP || [];
 const parkKeep = (bi) => PKEEP.some(([x, z]) => Math.abs(CX[bi] - x) < 1.5 && Math.abs(CZ[bi] - z) < 1.5);
-for (const bi of [...per.keys()].sort((a, b) => a - b)) {
-  const r = per.get(bi);
-  if (parkKeep(bi)) { stat.parkPavilion = (stat.parkPavilion || 0) + 1; continue; }
-  let best = 0, bv = 0; for (let p = 1; p < PROG.length; p++) if (r.votes[p] > bv) { bv = r.votes[p]; best = p; }
-  if (!best) continue;
-  if (bv < MIN_V) { stat.dropped.weak++; continue; }
-  if (bv < (FP.v >= 2 ? 0.2 : 0.25) * r.tot) { stat.dropped.minority++; continue; }
-  // quan sát gần nhất của chương trình này phải ≤ 60 m (ảnh "xa" chỉ là hình bóng — không đủ để dựng chi tiết)
-  const mine = r.obs.filter((q) => q.p === best);
-  if (Math.min(...mine.map((q) => q.d)) > 60) { stat.dropped.far++; continue; }
-  if (AREA[bi] < (best === P.petrol ? 12 : best === P.store || best === P.bank ? 25 : best === P.school ? 100 : 40)) { stat.dropped.small++; continue; }
+// một dòng HERO của nhà bi với chương trình best từ các quan sát mine (màu tường/nhấn, cờ, điểm tiêu)
+function heroRow(bi, best, mine) {
   const walls = [], accents = []; let flags = 0, fl = 0, flw = 0, fx = 0, fz = 0, fw = 0;
   for (const q of mine) {
     const o = FP.obs[q.oi], nt = FP.notes[q.oi] || '';
@@ -210,8 +141,37 @@ for (const bi of [...per.keys()].sort((a, b) => a - b)) {
     else if (/điện thoại|phone|mobile/i.test(nt)) flags |= 512;
     if (o[C.floors] > 0) { fl += o[C.floors] * q.w; flw += q.w; }
   }
-  OUT.push([Math.round(CX[bi] * 10), Math.round(CZ[bi] * 10), best, avgCol(walls), avgCol(accents), flags, Math.round((fx / fw) * 10), Math.round((fz / fw) * 10)]); OUT_B.add(bi);
+  return [Math.round(CX[bi] * 10), Math.round(CZ[bi] * 10), best, avgCol(walls), avgCol(accents), flags, Math.round((fx / fw) * 10), Math.round((fz / fw) * 10)];
+}
+for (const bi of [...per.keys()].sort((a, b) => a - b)) {
+  const r = per.get(bi);
+  if (parkKeep(bi)) { stat.parkPavilion = (stat.parkPavilion || 0) + 1; continue; }
+  const hp = heroPick(r, FP.v >= 2, AREA[bi]);   // tools/hero_prog.mjs (cùng luật process_buildings 10c dùng để KHÔNG tách dãy có hero)
+  if (!hp.best) { if (hp.reason) stat.dropped[hp.reason]++; continue; }
+  const best = hp.best, mine = hp.mine;
+  OUT.push(heroRow(bi, best, mine)); OUT_B.add(bi);
   stat.prog[PROG[best]] = (stat.prog[PROG[best]] || 0) + 1;
+}
+// W7 FIXER: hero CỬA HÀNG của dãy gộp đã tách (process_buildings 10c → RB_HERO_CARRY [tâm lô ·10, chương trình, (giữ: tâm cũ ·10)])
+// sang LÔ chứa điểm tiêu: tâm dãy cũ không còn nhà ⇒ trước đây hero mất. Hero ẢNH: lô đó chưa có hero mà có quan sát của
+// chương trình ⇒ dựng (bỏ ngưỡng đa số/xa: dãy cha đã qua heroPick; giữ ngưỡng nền). Hero GIỮ: vòng keep dưới.
+// FIXER vòng 2: ngưỡng nền của hero CHUYỂN = CARRY_MIN_AREA (15 m²), không phải 25 m² của heroPick — dãy cha (≥ 25 m²) đã qua
+// ngưỡng; lô tách ≥ 3 m mặt phố là đúng MỘT cửa hàng nhà ống (heroStore chỉ cần cạnh ≥ 3 m). 25 m² làm mất 2 hero cửa hàng ảnh
+// dot3 (−66.7, 282.7 lô 21,7 m²; 336.8, −304.1 lô 20,9 m²) — lô CÓ quan sát cửa hàng, chỉ nhỏ (thống kê tách: carrySmall ≠ carryNoObs)
+const CARRY_MIN_AREA = 15;
+const CARRY = RBM.RB_HERO_CARRY || [];
+const nearB = (x10, z10) => { let bi, bd = 36; for (let b = 0; b < D.nB; b++) { const d2 = (CX[b] * 10 - x10) ** 2 + (CZ[b] * 10 - z10) ** 2; if (d2 <= bd) { bd = d2; bi = b; } } return bi; };
+const carryKeep = new Map();   // 'x,z' tâm hero giữ cũ → chỉ số nhà lô
+for (const c of CARRY) {
+  const bi = nearB(c[0], c[1]);
+  if (bi === undefined) { stat.carryMiss = (stat.carryMiss || 0) + 1; continue; }
+  if (c.length > 3) { carryKeep.set(c[3] + ',' + c[4], bi); continue; }
+  if (OUT_B.has(bi)) { stat.carryHad = (stat.carryHad || 0) + 1; continue; }
+  const r = per.get(bi), mine = r ? r.obs.filter((q) => q.p === c[2]) : [];
+  if (!mine.length) { stat.carryNoObs = (stat.carryNoObs || 0) + 1; continue; }
+  if (AREA[bi] < CARRY_MIN_AREA) { stat.carrySmall = (stat.carrySmall || 0) + 1; continue; }
+  OUT.push(heroRow(bi, c[2], mine)); OUT_B.add(bi); stat.carryPhoto = (stat.carryPhoto || 0) + 1;
+  stat.prog[PROG[c[2]]] = (stat.prog[PROG[c[2]]] || 0) + 1;
 }
 let kept = 0; const REPLACED = [];
 if (OLD) {
@@ -228,6 +188,8 @@ if (OLD) {
       let bd = 36; for (let b = 0; b < D.nB; b++) { const d2 = (CX[b] * 10 - r[0]) ** 2 + (CZ[b] * 10 - r[1]) ** 2; if (d2 <= bd) { bd = d2; bi = b; } }
     }
     // tâm hero keep KHÔNG còn khớp nhà nào trong buildings_real HIỆN TẠI ⇒ BỎ (trước đây vẫn đẩy vào OUT ⇒ check_herokit báo "không khớp")
+    let carried = false;
+    if (bi === undefined && carryKeep.has(r[0] + ',' + r[1])) { bi = carryKeep.get(r[0] + ',' + r[1]); carried = true; }   // W7 FIXER: dãy tách
     if (bi === undefined) { stat.keepGone++; continue; }
     if (parkKeep(bi)) { stat.parkPavilion = (stat.parkPavilion || 0) + 1; continue; }
     // (21/10/2026) nhà đã có hero MỚI (tâm lệch ≤ 0,6 m so với keep — nhà dịch nhẹ khi sinh lại) ⇒ bỏ keep: trước đây cả hai cùng vào
@@ -240,7 +202,9 @@ if (OLD) {
         notes: R.hits.filter((h) => h[1] === bi).sort((p, q) => q[3] - p[3]).slice(0, 3).map((h) => FP.panos[FP.obs[h[0]][C.pano]][0] + '_h' + FP.obs[h[0]][C.heading] + ' ' + FP_ENUMS.style[FP.obs[h[0]][C.style]] + ' ' + (FP.notes[h[0]] || '').slice(0, 90)) });
       continue;
     }
-    OUT.push(r); OUT_B.add(bi); kept++; stat.prog[PROG[r[2]]] = (stat.prog[PROG[r[2]]] || 0) + 1;
+    if (carried) { OUT.push([Math.round(CX[bi] * 10), Math.round(CZ[bi] * 10), ...r.slice(2)]); stat.carryKeep = (stat.carryKeep || 0) + 1; }
+    else OUT.push(r);
+    OUT_B.add(bi); kept++; stat.prog[PROG[r[2]]] = (stat.prog[PROG[r[2]]] || 0) + 1;
   }
 }
 OUT.sort((a, b) => a[0] - b[0] || a[1] - b[1]);

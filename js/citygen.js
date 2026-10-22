@@ -60,6 +60,28 @@ const NEAR_R = 120;                     // ô near hiện khi camera cách hộp
 // giải phóng mảng CPU của buffer phố sau upload GPU (dựng lại khi khôi phục ngữ cảnh) — xem cuối buildRealFabric.
 // ?fabfree=0 tắt (đo heap A/B, hoặc khi cần raycast/đọc mảng các mesh fab_* để chẩn đoán).
 const RELEASE_CPU = (() => { try { return new URLSearchParams(location.search).get('fabfree') !== '0'; } catch (e) { return true; } })();
+// WP7-B (Đợt 7 B1 màu + phong hoá, B2 dãy gộp): MỌI hằng số màu tường ở MỘT khối. ?fabv=6 = bộ cũ W3-C/W5-B (chụp A/B) — đổi lúc
+// BIÊN DỊCH shader (khoá chương trình riêng 'v6'), chạy thường vẫn 1 chương trình. Ý nghĩa (ag = tuổi/3, blot = mảng ẩm 0..1):
+//   trần bão hoà TUYẾN TÍNH tint: nhà ống/phố cũ/KTT/cơi = satTube − satTubeAge·tuổi, kiểu khác = satOther;
+//   kéo XÁM toàn tường = grey0 + greyAg·ag + greyBlot·blot·ag (tường biết màu ảnh thật, fpWallK: CHỈ greyBlot·blot·ag nếu fpGreyBlotOnly);
+//   chân tường tối (base) cao baseH + baseHAg·ag m; weather = 1 − ag·(streak·sK + blot·bK) − (wBase0 + wBaseAg·ag)·base − dripK·(drip0 +
+//   dripAg·ag)·drip − 0,18·rim, sàn wMin (tường không tối hơn tint quá 1 − wMin); dirt (nhân cả màu cuối) = 1 − (dirt0 + dirtAg·ag)·base;
+//   dãy gộp (wide): widePal = ngưỡng hash ⇒ (1 − widePal) bay lấy bảng màu ngẫu nhiên, phần còn lại = màu tường của NHÀ ± wideJitV độ
+//   sáng, ± wideJitH vòng màu (0..1); wallGain = hệ số tint×atlas TƯỜNG (kind ≤ 3; mái/chi tiết giữ 1,25 của W3-C — mái đã khớp vệ tinh); chromaYel/chromaRed = hệ số sắc độ tint
+//   (giữ độ chói, TRƯỚC trần) cho tường vàng-kem / đỏ-cam-xanh, chromaFp = tỉ lệ phần nâng cho tường màu ẢNH THẬT, redCut = hạ trần
+//   bão hoà cho đỏ/cam. Trần bão hoà chỉ áp tường (mái/chi tiết giữ 0,62).
+const FABV6 = (() => { try { return new URLSearchParams(location.search).get('fabv') === '6'; } catch (e) { return false; } })();
+const COL_V6 = { satTube: 0.58, satTubeAge: 0.05, satOther: 0.62, grey0: 0.05, greyAg: 0.18, greyBlot: 0.22, fpGreyBlotOnly: 0,
+  baseH: 0.9, baseHAg: 0.7, wBase0: 0.07, wBaseAg: 0.2, sK: 0.36, bK: 0.2, dripK: 1.0, drip0: 0.07, dripAg: 0.25, wMin: -9.0,
+  dirt0: 0.05, dirtAg: 0.12, widePal: 0.25, wideJitV: 0.0, wideJitH: 0.0, wallGain: 1.25, chromaYel: 1.0, chromaRed: 1.0, chromaFp: 1.0, redCut: 0.0 };
+const COL_V7 = { satTube: 0.70, satTubeAge: 0.04, satOther: 0.70, grey0: 0.02, greyAg: 0.06, greyBlot: 0.12, fpGreyBlotOnly: 1,
+  baseH: 0.9, baseHAg: 0.0, wBase0: 0.07, wBaseAg: 0.2, sK: 0.36, bK: 0.2, dripK: 1.2, drip0: 0.07, dripAg: 0.25, wMin: 0.75,
+  dirt0: 0.05, dirtAg: 0.12, widePal: 0.70, wideJitV: 0.06, wideJitH: 0.02, wallGain: 1.70, chromaYel: 1.5, chromaRed: 0.9, chromaFp: 0.0, redCut: 0.15 };   // tích hợp đợt 7: A2 đã nâng sắc tường ảnh trong DỮ LIỆU ⇒ chromaFp 0 (fb_probe: mặt nhà S 0,177 → 0,164, thật 0,160)
+const COL = FABV6 ? COL_V6 : { ...COL_V7 };
+// hiệu chỉnh khi đo (fb_probe, không sửa tệp): ?fabcol=satTube:0.72,grey0:0.03 — chỉ đè khoá có sẵn, số hữu hạn
+try { for (const kv of (new URLSearchParams(location.search).get('fabcol') || '').split(',')) {
+  const [k, v] = kv.split(':'); if (k in COL_V7 && v !== '' && Number.isFinite(+v)) COL[k] = +v; } } catch (e) { /* không có location (node) */ }
+const cf = (k) => COL[k].toFixed(4);
 
 // ---------- dữ liệu (giải mã 1 lần, dùng chung: citygen, minimap, cell sink WP3...) ----------
 let _D = null;
@@ -555,7 +577,14 @@ float fabAO = 1.0;
     float bs = seed;
     if (wide > 0.5 && kind == 1) {               // dãy nhà ống gộp: mỗi bay = 1 nhà (màu + mô-đun riêng)
       bs = h21(vec2(seed * 13.7 + bay * 1.37, 0.71));
-      if (h21(vec2(bs, 5.5)) > 0.25 && fpWallK < 0.5) tint = WALLP[int(h21(vec2(bs, 9.1)) * 23.99)];   // W4-A: màu thật thì giữ
+      float wpr = h21(vec2(bs, 5.5));
+      if (wpr > ${cf('widePal')} && fpWallK < 0.5) tint = WALLP[int(h21(vec2(bs, 9.1)) * 23.99)];   // W4-A: màu thật thì giữ
+      else if (${cf('wideJitV')} > 0.0) {      // WP7-B B2: bay còn lại = màu tường CỦA NHÀ (dữ liệu/ảnh) lệch nhẹ độ sáng + vòng màu
+        float ja = (h21(vec2(bs, 6.3)) * 2.0 - 1.0) * ${(COL.wideJitH * 6.2832).toFixed(4)}, jc = cos(ja);
+        const vec3 jk = vec3(0.57735);
+        tint = tint * jc + cross(jk, tint) * sin(ja) + jk * dot(jk, tint) * (1.0 - jc);
+        tint = max(tint * (1.0 + (h21(vec2(bs, 7.7)) * 2.0 - 1.0) * ${cf('wideJitV')}), vec3(0.0));
+      }
     }
     float pIdx = 0.0;
     if (st == ${RS.HOTEL}) tint = mix(tint, vec3(0.80, 0.75, 0.64), 0.75);   // W4-C: khách sạn = ốp ĐÁ kem (không theo bảng màu nhà ống)
@@ -651,10 +680,22 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
   }
   // W3-C PALETTE GUARD: màu tường không quá bão hoà (cam/đỏ gạch/xanh nguyên chất phủ cả mặt nhà) — kéo về xám cùng độ sáng
   float tl = dot(tint, vec3(0.2126, 0.7152, 0.0722));
+  // WP7-B B1: nâng sắc độ tường giữ độ chói, THEO VÒNG MÀU — vàng/kem (r ≈ g > b: "vàng Hải Phòng", fb_probe ngăn vàng game 0,035 so
+  // với thật 0,073) nhân chromaYel; đỏ/cam/gạch (r ≫ g > b) chromaRed và trần bão hoà thấp hơn redCut (rủi ro W3-C: cam/đỏ phủ cả mặt
+  // nhà; dải đỏ-cam đậm của game đã ≥ thật); xanh/lục chromaRed. Tường màu ảnh thật (fpWallK) chỉ nhận phần nâng × chromaFp (đặt 0
+  // khi dữ liệu đã nâng sắc ở process_buildings — WP7-A A2 — tránh nhân đôi).
   float tmx = max(tint.r, max(tint.g, tint.b)), tmn = min(tint.r, min(tint.g, tint.b));
+  float yw = (tint.r >= tmx && tint.b <= tmn) ? smoothstep(0.55, 0.85, tint.g / max(tint.r, 1e-4)) : 0.0;
+  float rw = (tint.r >= tmx && tint.b <= tmn) ? 1.0 - yw : 0.0;
+  if (kind <= 3) {
+    float ck = mix(${cf('chromaRed')}, ${cf('chromaYel')}, yw);
+    ck = 1.0 + (ck - 1.0) * (fpWallK > 0.5 ? ${cf('chromaFp')} : 1.0);
+    tint = max(mix(vec3(tl), tint, ck), vec3(0.0));
+    tmx = max(tint.r, max(tint.g, tint.b)); tmn = min(tint.r, min(tint.g, tint.b));
+  }
   float tsat = (tmx - tmn) / max(tmx, 1e-3);
   bool tubeW = st <= 2 || st == ${RS.TEN};   // W5-B: phong hoá v2 + trần bão hoà theo tuổi CHỈ nhà ống/phố cũ/KTT/tầng-cơi (Pháp/villa/kính giữ như cũ)
-  tint = mix(vec3(tl), tint, min(1.0, (kind <= 3 && tubeW ? 0.58 - 0.05 * age : 0.62) / max(tsat, 1e-3)));   // W5-B: tường cũ bạc màu hơn
+  tint = mix(vec3(tl), tint, min(1.0, (kind > 3 ? 0.62 : (tubeW ? ${cf('satTube')} - ${cf('satTubeAge')} * age : ${cf('satOther')}) - ${cf('redCut')} * rw) / max(tsat, 1e-3)));   // W5-B: tường cũ bạc màu hơn (WP7-B: trần COL)
   // W3-C LỚP PHONG HOÁ (tuổi 0..3 theo vùng/kiểu/bằng chứng pano): vệt ố chảy dọc từ đỉnh tường, mảng ẩm loang, bẩn/rêu chân
   // tường, bạc màu. Toạ độ tường (m): x = bay·4 + lệch theo nhà, y = độ cao local. Chỉ tường (kind ≤ 3).
   float weather = 1.0, dirt = 1.0, peel = 0.0;
@@ -664,7 +705,7 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
     float streak = smoothstep(0.6, 0.82, vnz(vec2(wx * 2.1, hh * 0.07 + seed * 13.0)));
     streak *= 0.35 + 0.65 * smoothstep(wallTop - 9.0, wallTop, hh);
     float blot = smoothstep(0.6, 0.85, vnz(vec2(wx * 0.33, hh * 0.27) + seed * 5.1));
-    float base = 1.0 - smoothstep(0.0, 0.9 + 0.7 * ag, hh);
+    float base = 1.0 - smoothstep(0.0, ${cf('baseH')} + ${cf('baseHAg')} * ag, hh);
     // W5-B LỚP PHONG HOÁ v2 (tuổi vân tay old/very_old + vùng): (a) vệt ĐEN chảy từ MÉP SÀN mỗi tầng (nước mưa tràn sàn ban
     // công/ô văng — nét đặc trưng nhà ống HP), đậm sát mép, nhạt dần 0,5-1,4 m, theo cột nhiễu; (b) MẢNG VỮA BONG lộ xi măng
     // xám + viền tối (tuổi ≥ 2); (c) phai màu sơn về xám ấm mạnh hơn; vệt ố/mảng ẩm cũ đậm hơn ~40%.
@@ -679,12 +720,16 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
     float rim = 0.0;
     if (tubeW && ag > 0.4) { peel = smoothstep(pth, pth + 0.012, pn); rim = smoothstep(pth - 0.035, pth, pn) * (1.0 - peel); }
     peelC = mix(vec3(tl) * 1.1, h21(vec2(seed, 7.3)) < 0.15 && ag > 0.9 ? vec3(0.5, 0.36, 0.3) : vec3(0.56, 0.54, 0.5), 0.55) * (0.9 + 0.2 * vnz(vec2(wx * 5.0, hh * 5.0)));   // vữa xám nhạt (15% nhà rất cũ: gạch nhạt)
-    weather = 1.0 - ag * (0.36 * streak + 0.2 * blot) - (0.07 + 0.2 * ag) * base - (0.07 + 0.25 * ag) * drip - 0.18 * rim;
-    dirt = 1.0 - (0.05 + 0.12 * ag) * base;
-    tint = mix(tint, vec3(dot(tint, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.0, 0.98, 0.9), (0.04 + 0.22 * blot) * ag + 0.05 + 0.14 * ag);
+    weather = 1.0 - ag * (${cf('sK')} * streak + ${cf('bK')} * blot) - (${cf('wBase0')} + ${cf('wBaseAg')} * ag) * base - ${cf('dripK')} * (${cf('drip0')} + ${cf('dripAg')} * ag) * drip - 0.18 * rim;
+    weather = max(weather, ${cf('wMin')});     // WP7-B: vệt/ố đậm cục bộ nhưng tường không tối quá (1 − wMin) dưới màu sơn
+    dirt = 1.0 - (${cf('dirt0')} + ${cf('dirtAg')} * ag) * base;
+    // WP7-B B1: bỏ phần lớn lớp XÁM TOÀN TƯỜNG (game nhạt ~21 % so với ảnh, fb_probe) — chỉ còn xám theo mảng ẩm; tường màu ảnh thật
+    // (fpWallK) đã là màu phai thật ⇒ chỉ mảng ẩm
+    float gk = ${cf('fpGreyBlotOnly')} > 0.5 && fpWallK > 0.5 ? ${cf('greyBlot')} * blot * ag : ${cf('grey0')} + ${cf('greyAg')} * ag + ${cf('greyBlot')} * blot * ag;
+    tint = mix(tint, vec3(dot(tint, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.0, 0.98, 0.9), gk);
   }
   float sum = max(wW + gW + kW + sW + tW, 1e-3);
-  vec3 col = (wW * tx.rgb * mix(tint * 1.25, peelC, peel) * weather + gW * tx.rgb + kW * tx.rgb * mix(1.0, weather, 0.4) + sW * tx.rgb * signCol * 1.15 + tW * textCol) / sum;
+  vec3 col = (wW * tx.rgb * mix(tint * (kind <= 3 ? ${cf('wallGain')} : 1.25), peelC, peel) * weather + gW * tx.rgb + kW * tx.rgb * mix(1.0, weather, 0.4) + sW * tx.rgb * signCol * 1.15 + tW * textCol) / sum;
   col *= dirt;
   diffuseColor.rgb *= col * roofVar;
   // W3-C: KÍNH PHẢN CHIẾU TRỜI (cộng vào ánh sáng gián tiếp sau khi tính đèn — xem lights_fragment_end): mặt khuất nắng
@@ -720,7 +765,7 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
 #endif`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= fabAO; reflectedLight.directDiffuse *= mix(1.0, fabAO, 0.35);');
   };
-  m.customProgramCacheKey = () => 'fabric_v5fy_' + size;   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
+  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size;   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
   _mat = m;
   return m;
 }
