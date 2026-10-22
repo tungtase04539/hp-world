@@ -33,7 +33,7 @@ import * as THREE from 'three';
 import { rbData, rbGrid } from './rbdata.js';
 import {
   EDGE, STYLE, ROOF, WALL_PALETTE, ROOF_PALETTE, GROUND_H, FLOOR_H, PARAPET_H, heightOf,
-  refreshPartyEdges, INFO, FP_ENUMS,
+  refreshPartyEdges, INFO, FP_ENUMS, FG_WORD, SIGN_WORD_BY_MOD,
 } from './buildings_data.js';
 import { claimAt, claimOverlapFrac } from './claims.js';
 import * as RBM from './buildings_real.js';   // RB_PARK_KEEP (namespace: thiếu export → undefined)
@@ -82,6 +82,26 @@ const COL = FABV6 ? COL_V6 : { ...COL_V7 };
 try { for (const kv of (new URLSearchParams(location.search).get('fabcol') || '').split(',')) {
   const [k, v] = kv.split(':'); if (k in COL_V7 && v !== '' && Number.isFinite(+v)) COL[k] = +v; } } catch (e) { /* không có location (node) */ }
 const cf = (k) => COL[k].toFixed(4);
+// WP7-B PHẦN CÒN LẠI (đợt 7 rest, 22/10/2026 — docs/wave7/WP7-B.md §rest): ?w7r=<mặt nạ bit> bật/tắt TỪNG gói để chụp A/B cùng máy
+// chủ (mặc định = mọi gói đã nhận; ?w7r=0 = hành vi dot3 848061d, từng bit). 1 B3 lốm đốm (trần mip MGP, giải mã lớp mềm khi xa,
+// ô lưới/hoa sắt mờ thêm 1 mip, chữ biển sắc hơn) | 2 B4 tầng trên nhà ảnh = mô-đun chính | 4 B5 biển (chữ theo mô-đun trệt, bảng
+// lớn ≤ 10 % + chỉ tầng 1) | 8 B6 chặn kiểu dựng trái ảnh (rào công trường / kính / hero trên nhà ống). Đổi lúc BIÊN DỊCH (khoá
+// chương trình theo mặt nạ) — chạy thường vẫn 1 chương trình.
+// Mặc định 13 = B3 + B5 + B6. B4 (bit 2) TẮT: giám khảo ghép cặp 293 view nghiêng về KHÔNG B4 cả 2 phiên bản (v1 mặt tiền 11:12, khối
+// nhà 5:9; v2 8:11, 5:10) — docs/wave7/WP7-B.md §B4. Giữ mã để thử lại khi có ghi chú ảnh 'lùi tầng/ốp gạch' trong dữ liệu.
+const W7R_DEF = 1 | 4 | 8;
+const W7R = (() => { try { const v = new URLSearchParams(location.search).get('w7r'); return v === null || v === '' || !Number.isFinite(+v) ? W7R_DEF : (+v | 0); } catch (e) { return W7R_DEF; } })();
+const B3 = !!(W7R & 1), B4 = !!(W7R & 2), B5 = !!(W7R & 4), B6 = !!(W7R & 8);
+// B3 hằng số (đo: docs/wave7/WP7-B.md §rest): mgpExp = log2(trần vết lấy mẫu / cạnh ô) — dot3 −3,5 (ô còn ≥ 11 px ở mip trần ⇒ mặt
+// nhà xa lấy mẫu THIẾU = lốm đốm); softL0..softL1 = khoảng log2(vết, texel ô) chuyển từ giải mã lớp alpha SẮC (gần) sang LIỀU TUYẾN
+// TÍNH (lều rộng 0,25 — tổng = 1, liên tục theo alpha mip; trước: alpha trộn ở mip lật lớp tường/kính/nội thất từng pixel); latBias =
+// hệ số vết cho ô lưới/hoa sắt/cửa xếp (×2 = +1 mip); signK = hệ số vết mẫu CHỮ biển (< 1 = sắc hơn). ?fabb3=k:v,… đè khi đo.
+// ĐO (16 góc nhìn, 890M + SwiftShader, docs/wave7/WP7-B.md §rest): nguồn lốm đốm THẬT là làm tròn varying (RND bên dưới, muối tiêu
+// pano_106 h090 6,5 % → 2,0 %, thật 1,3 %); mgpExp −2,75 / giải mã mềm / latBias 2 KHÔNG đổi chỉ số (muối tiêu 3,87 → 3,85 %, speckle
+// fb_probe 7,89 → 7,90) ⇒ giữ TẮT (mgpExp −3,5 như dot3, softL0 ≥ 50 = không phát mã, latBias 1 = không phát mã); chỉ signK 0,7 (chữ sắc hơn).
+const B3P = { mgpExp: -3.5, softL0: 99, softL1: 100, latBias: 1.0, signK: 0.7 };
+try { for (const kv of (new URLSearchParams(location.search).get('fabb3') || '').split(',')) {
+  const [k, v] = kv.split(':'); if (k in B3P && v !== '' && Number.isFinite(+v)) B3P[k] = +v; } } catch (e) { /* node */ }
 
 // ---------- dữ liệu (giải mã 1 lần, dùng chung: citygen, minimap, cell sink WP3...) ----------
 let _D = null;
@@ -233,13 +253,19 @@ const SETS = {
   FG30: ['G_SHOP3'],                                                    // minimart / cửa hàng tiện lợi — mặt kính (cùng mô-đun nhà thuốc, chữ khác)
 };
 const N_FG = 30, N_FU = 9;
+// WP7-B B4 (đợt 7 rest): FU1 'nhôm kính' bỏ U_AC (cửa sổ NHỎ + điều hoà — trái 'nhôm kính'). Vòng 2: giữ U_TILE (cửa kính lớn trên
+// tường ốp) và hạ U_SLIDE0 (hoa sắt trắng) 2/3 → 1/4 — vòng 1 bỏ U_TILE ⇒ mô-đun chính MỌI tầng thành hoa sắt dày đặc, giám khảo chê
+// (pano_371 h180, 378 h000: kính lớn → lưới hoa sắt cả mặt).
+if (B4) SETS.FU1 = ['U_SLIDE0', 'U_TILE', 'U_SLIDE1', 'U_TILE'];
+// WP7-B B5: FG1/FG2 = trệt 'shop_open' (cửa hàng bày hàng) — G_OPEN0 là QUÁN cà phê/ăn (ghế nhựa, bảng thực đơn) ⇒ trái ảnh (quán ăn
+// có FG11 riêng) và kéo chữ ăn uống vào bộ bán lẻ ⇒ G_SHOP0 (kệ hàng). JS groundModule + shader cùng đọc SETS (khớp bit giữ nguyên).
+if (B5) for (const k of ['FG1', 'FG2']) SETS[k] = SETS[k].map((m) => (m === 'G_OPEN0' ? 'G_SHOP0' : m));
 // W6-C: CHỮ dải biển trệt theo ngành (chỉ số WORDS của js/facade_atlas.js = si 0..19) — trước: bốc hash, nên dãy quần áo hiện
 // 'NHÀ THUỐC' (pano_008 h0). Nhiều chữ = chọn theo hạt giống NHÀ (mọi bay cùng chữ). Thiếu = giữ chữ hash (ngân hàng, showroom:
 // WORDS không có chữ hợp → −2 = dải biển màu KHÔNG chữ: ảnh thật là logo/tên hiệu, chữ hash sai ngành tệ hơn — pano_023 h90
 // showroom phụ kiện ô tô hiện 'NHÀ THUỐC'). 0 CÀ PHÊ 1 TẠP HOÁ 2 PHỞ BÒ 3 SỬA XE MÁY 4 NHÀ THUỐC 5 THỜI TRANG 6 ĐIỆN THOẠI
 // 7 BÁNH MÌ 8 VÀNG BẠC 9 NỘI THẤT 11 KÍNH MẮT 12 CƠM VĂN PHÒNG 13 ĐIỆN NƯỚC 14 BIA HƠI 15 GIÀY DÉP 16 BÁNH ĐA CUA 18 HẢI SẢN 19 ĐIỆN MÁY
-const FG_WORD = { 15: [3], 16: [6], 17: [6, 6, 11], 18: [19], 19: [13], 20: [5, 5, 15], 21: [5], 22: [0, 0, 14], 23: [2, 7, 12, 16, 18],
-  24: [4], 25: [9], 26: [1], 27: [-2], 28: [-2], 29: [8], 30: [1] };
+// (FG_WORD chuyển sang js/buildings_data.js — đợt 7 rest: dùng chung với tests/wave7_signs.test.mjs)
 const FG_WORD_GLSL = (() => {
   const f = (w) => `${w}.0`;
   const pick = (L) => L.length === 1 ? f(L[0]) : L.slice(0, -1).reduceRight((acc, w, i) => `(wq < ${((i + 1) / L.length).toFixed(4)} ? ${f(w)} : ${acc})`, f(L[L.length - 1]));
@@ -247,6 +273,22 @@ const FG_WORD_GLSL = (() => {
     Object.entries(FG_WORD).map(([g, L]) => `      if (abs(fpG - ${g}.0) < 0.5) fw = ${pick(L)};`).join('\n') +
     `\n      if (fw > -0.5) si = fw; fpNoTxt = fw < -1.5; }`;
 })();
+// WP7-B B5: chữ theo MÔ-ĐUN trệt m (SIGN_WORD_BY_MOD) khi không có ngành ảnh; mq theo hạt giống nhà / bay-nhà của dãy gộp (wSeed).
+// Chạy TRƯỚC FG_WORD (ngành ảnh thắng). BẢNG TRA không rẽ nhánh (perf: chuỗi if + toán tử ?: lồng làm biên dịch shader 890M chậm thêm
+// ~0,2 s): MWB[ô] = vị trí đầu trong WL (−1 = mô-đun không có bảng), MWC[ô] = số chữ. GL2 mảng const; GL1 hàm if (không mảng const).
+const MOD_WORD_DEFS = (gl1) => {   // LƯỜI: MOD chỉ có sau buildFacadeAtlas(layoutOnly) trong makeMaterial
+  const nC = Object.keys(MOD).length, B = new Array(nC).fill(-1), C = new Array(nC).fill(0), WL = [];
+  for (const [k, L] of Object.entries(SIGN_WORD_BY_MOD)) { if (!(k in MOD)) continue; B[MOD[k]] = WL.length; C[MOD[k]] = L.length; WL.push(...L); }
+  const f1 = (v) => v.toFixed(1);
+  if (!gl1) return `const float MWB_[${nC}] = float[${nC}](${B.map(f1).join(',')});\nconst float MWC_[${nC}] = float[${nC}](${C.map(f1).join(',')});\n`
+    + `const float WL_[${WL.length}] = float[${WL.length}](${WL.map(f1).join(',')});\n`
+    + 'float MWB(int i){ return MWB_[i]; } float MWC(int i){ return MWC_[i]; } float WLw(int i){ return WL_[i]; }';
+  const fn = (name, arr, skip) => { let t = `float ${name}(int i){`; arr.forEach((v, k) => { if (v !== skip) t += `if(i==${k})return ${f1(v)};`; }); return t + `return ${f1(skip)};}`; };
+  return fn('MWB', B, -1) + '\n' + fn('MWC', C, 0) + '\n' + fn('WLw', WL, -99);
+};
+const MOD_WORD_GLSL = `{ int mi = int(m + 0.5); float mb = MWB(mi);
+      if (mb > -0.5) { float mc = MWC(mi), mq = h21(vec2(wSeed * 7.9 + 0.37, 6.1)), mw = WLw(int(mb + min(floor(mq * mc), mc - 1.0)));
+        if (mw > -0.5) si = mw; fpNoTxt = mw < -1.5; } }`;
 // W6-C: gsub (GSUB) → bộ FG theo trệt quan sát (gs 1/2 mở, 4 kính, 10 chợ, 11 quán ăn). −1 = giữ bộ chung
 const GSUB_FG = (gsub, gs) => {
   if (!(gsub > 0 && gsub < 255)) return -1;
@@ -458,7 +500,11 @@ function makeMaterial() {
   }
   // W3-C: vết lấy mẫu → inset ĐỘNG trong ô (nửa vết + 1 texel, tối thiểu 3 px): mip cao/anisotropic không còn lấy lẫn màu ô
   // bên cạnh (vệt màu dọc mép bay ở xa — một nguồn "RAINBOW"); trần mip giữ như cũ (~ô còn 11 px).
-  const MGP = Math.pow(2, Math.log2(CPX) - 3.5).toFixed(4);
+  const MGP = Math.pow(2, Math.log2(CPX) + (B3 ? B3P.mgpExp : -3.5)).toFixed(4);   // WP7-B B3: −3,5 → B3P.mgpExp (lốm đốm = lấy mẫu thiếu)
+  // WP7-B B3: ô LƯỚI MỊN (hoa sắt cửa sổ, cửa xếp, lưới công trường, chuồng cọp, ốp gạch men, song sắt KTT) — vân lặp ≤ 6 cm ⇒ ở 20–60 m
+  // ra nhiễu muối tiêu (pano_106 h090). Vết ×latBias (+1 mip) CHỈ trên các ô này; gần (vết < 1 texel) không đổi.
+  const LAT_MODS = ['U_SLIDE0', 'G_GATE', 'U_NET', 'U_KTT1', 'U_CAGE', 'U_TEN', 'D_CAGE', 'U_TILE', 'D_SOLAR'].filter((k) => k in MOD);
+  const LAT_GLSL = LAT_MODS.length ? LAT_MODS.map((k) => `abs(m - ${MOD[k]}.0) < 0.5`).join(' || ') : 'false';
   const setsGlsl = Object.entries(SETS).map(([k, v]) => glslFloatArr(k, v)).join('\n');
   const n = (k) => SETS[k].length + '.0';
   const ni = (k) => SETS[k].length + 'u';
@@ -492,6 +538,10 @@ ${pickChainFP('pickFGi', 'FG', 'float u', (s) => `int(u * ${n(s)})`, N_FG)}`;
   // gmodTexture(), textureGrad → texture2DGradEXT (GL_EXT_shader_texture_lod; thiếu thì texture2D — viền mô-đun hơi lộ),
   // dFdx → GL_OES_standard_derivatives. Hai cờ dưới chỉ có tác dụng ở WebGL1 (three bỏ qua ở WebGL2, không đổi khoá program).
   m.extensions = { derivatives: true, shaderTextureLOD: true };
+  // WP7-B B3 — NGUỒN LỐM ĐỐM CHÍNH (pano_106 h090, cả SwiftShader lẫn GPU): aFac/aFp là số NGUYÊN nhưng tới fragment qua NỘI SUY
+  // phối cảnh ⇒ 64 có thể thành 63,99998 ⇒ floor(kf/64), floor(z/16), mod(z,8)… LẬT từng pixel (cấp đường rc 1 ↔ 0 = bộ tường hông
+  // lộ XP ↔ SD, tuổi, chế độ biển, bộ trệt vân tay) ⇒ tường nhiễu muối tiêu. Làm tròn MỘT lần ở đầu khối (vFacR/vFpR).
+  const RND = (src) => (B3 ? 'vec4 vFacR = floor(vFac + 0.5), vFpR = floor(vFp + 0.5);\n' + src.replace(/\bvFac\./g, 'vFacR.').replace(/\bvFp\./g, 'vFpR.') : src);
   m.onBeforeCompile = (sh, renderer) => {
     const gl1 = !!(renderer && renderer.capabilities && renderer.capabilities.isWebGL2 === false);
     const X = gl1 ? gl1Idx : (s) => s;
@@ -515,14 +565,17 @@ ${pickChain('pickU', 'U', 'float r', (s) => `int(r * ${n(s)})`)}
 ${pickChainFP('pickFU', 'FU', 'float r', (s) => `int(r * ${n(s)})`, N_FU)}
 ${gl1 ? GL1_GROUND : GL2_GROUND}
 float hat(float a, float c, float w){ return max(0.0, 1.0 - abs(a - c) / w); }
-${dayLitGlsl()}`))
+${dayLitGlsl()}
+${B5 ? MOD_WORD_DEFS(gl1) : ''}`))
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
+float fabLod = 0.0;   // WP7-B B3: log2(vết, texel ô) của lần lấy mẫu gần nhất (sau trần MGP)
 vec4 fabSample(float m, vec2 f, vec2 gx, vec2 gy){
   vec2 N2 = vec2(${ATLAS_N}.0, ${ATLAS_ROWS}.0);
   vec2 cell = vec2(mod(m, N2.x), floor(m / N2.x));
   vec2 gxp = gx * ${CPX}.0, gyp = gy * ${CPX}.0;                 // vết lấy mẫu theo texel ô
   float lg = max(length(gxp), length(gyp));
   if (lg > ${MGP}) { float k = ${MGP} / lg; gxp *= k; gyp *= k; lg = ${MGP}; }
+  fabLod = log2(max(lg, 1.0));
   float ins = max(3.0, 0.5 * lg + 1.0) / ${CPX}.0;               // inset động: không lấn sang ô kề
   vec2 auv = (cell + clamp(f, vec2(ins), vec2(1.0 - ins))) / N2;
   vec2 gxa = gxp / vec2(${size}.0, ${HGT}.0), gya = gyp / vec2(${size}.0, ${HGT}.0);
@@ -532,7 +585,7 @@ ${gl1 ? `#ifdef GL_EXT_shader_texture_lod
   return texture2D(map, auv);
 #endif` : '  return textureGrad(map, auv, gxa, gya);'}
 }`)
-      .replace('#include <map_fragment>', X(`
+      .replace('#include <map_fragment>', X(RND(`
 vec3 fabGlow = vec3(0.0);
 vec3 fabRefl = vec3(0.0);
 vec3 fabDay = vec3(0.0);
@@ -561,6 +614,7 @@ float fabAO = 1.0;
   vec2 q = vFUv;
   vec2 f; float m; vec2 dq = vec2(1.0);
   vec3 tint = vColor;
+  float wSeed = 0.0;   // WP7-B B5: hạt giống chữ biển = nhà (dãy gộp: bay-nhà bs)
   float isG = 0.0, signSeed = 0.0, litP = 0.58, hh = 0.0, fu = 0.0, cellKey = 0.0, roofVar = 1.0, pnl = 0.0, wallTop = 0.0, glassK = 0.0;
   if (kind <= 3) {
     float floors = max(vFac.w, 1.0);
@@ -595,11 +649,12 @@ float fabAO = 1.0;
     } else if (kind == 1) {
       if (fl < 0.5) {
 ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
-        isG = 1.0; signSeed = h21(vec2(bs * 17.3 + bay * 3.1, 2.9)); litP = home ? 0.45 : 0.25;
+        isG = 1.0; signSeed = h21(vec2(bs * 17.3 + bay * 3.1, 2.9)); litP = home ? 0.45 : 0.25; wSeed = bs;
       }
       else {
         float mainR = h21(vec2(bs * 13.1, 1.0)), altR = h21(vec2(bs * 7.3, 2.0));
         float r = h21(vec2(bs * 3.7 + fl * 1.31, bay * 0.71 + 0.3)) < 0.8 ? mainR : altR;
+${B4 ? '        if (fpU > 0.5) r = mainR;   // WP7-B B4: nhà ảnh — mô-đun chính MỌI tầng (ảnh: tầng trên cùng loại cửa)' : ''}
         m = fpU > 0.5 ? pickFU(int(fpU + 0.5), r) : pickU(st, r);
         // W3-C: BIỂN BẢNG LỚN phủ tầng 1 (đôi khi cả tầng 2) — phố chính p/s/t, nhà buôn bán (pano Tô Hiệu, Cầu Đất, Lạch Tray)
         // W4-A: nhà có vân tay → CHỈ khi ảnh thật có biển bảng lớn (chế độ 3: mọi bay tầng 1, tầng 2 nếu phủ 2 tầng); không thống kê
@@ -607,7 +662,7 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
         if (fpPan ? (hasBalc < 0.5 && (fl < 1.5 || (fl < 2.5 && fpSpan2 > 0.5)))
                   : ((fpMode < 0.5 || fpMode > 3.5) && rc < 0.5 && fl < 2.5 && hasBalc < 0.5 && (st <= 1 || st == 3 || st == 7 || st == 10))) {
           float pr = h21(vec2(bs * 5.7 + bay * 1.3, 8.8)), pP = bigSign > 0.5 ? 0.4 : 0.1;
-          if (fpPan || (pr < pP && (fl < 1.5 || pr < pP * 0.35))) {
+          if (fpPan || (pr < pP && (fl < 1.5 || ${B5 ? 'false' : 'pr < pP * 0.35'}))) {   // WP7-B B5: thống kê CHỈ tầng 1
             pnl = 1.0; pIdx = floor(h21(vec2(bs * 3.3 + bay * 0.7 + fl, 9.4)) * ${(PANEL_CELLS * 2 - 0.01).toFixed(2)});
             m = ${MOD.PANEL0}.0 + floor(pIdx / 2.0);
             signSeed = h21(vec2(bs * 11.1 + bay * 2.3 + fl, 4.4)); litP = 0.35;
@@ -618,6 +673,7 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
     else if (big > 0.5 && fl > 0.5 && st != 5) {   // tháp/chung cư/biệt thự/công sở: mọi mặt có cửa sổ (mô-đun chính 80%)
       float mainR = h21(vec2(seed * 13.1, 1.0)), altR = h21(vec2(seed * 7.3, 2.0));
       float r = h21(vec2(seed * 3.7 + fl * 1.31, bay * 0.71 + 0.3)) < 0.8 ? mainR : altR;
+${B4 ? '      if (fpU > 0.5) r = mainR;' : ''}
       m = (h21(vec2(seed * 2.9 + bay * 0.61, float(kind) + 0.5)) < 0.12) ? SD[0] : (fpU > 0.5 ? pickFU(int(fpU + 0.5), r) : pickU(st, r));   // ~12% bay trơn (lõi thang)
     }
     else if (big > 0.5 && rc > 0.5 && (st == 3 || st == 11 || st == ${RS.HOTEL})) { m = ${MOD.G_LOBBY}.0; litP = 0.12; }   // W4-C: trệt hông LỘ của tháp kính/khách sạn = sảnh kính (pano_230: tường xi măng ố); đêm sáng như sảnh trước (phản biện: hông tối)
@@ -639,10 +695,16 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
     if (kind == 4) roofVar = mix(0.78, 1.14, h21(vec2(seed * 7.7, 3.1)));   // mỗi mái 1 độ sáng (vệ tinh: mảng loang)
   }
   vec2 gx = dFdx(q) * dq, gy = dFdy(q) * dq;
-  vec4 tx = fabSample(m, f, gx, gy);
+  vec4 tx = fabSample(m${B3 && B3P.latBias !== 1 ? ' , f, (' + LAT_GLSL + ') ? gx * ' + B3P.latBias.toFixed(3) + ' : gx, (' + LAT_GLSL + ') ? gy * ' + B3P.latBias.toFixed(3) + ' : gy' : ', f, gx, gy'});
+  float lod0 = fabLod;
   float a = tx.a;
   float wW = clamp((a - 0.80) / 0.12, 0.0, 1.0);
   float gW = hat(a, 0.75, 0.125), kW = hat(a, 0.5, 0.125), sW = hat(a, 0.25, 0.125), tW = clamp((0.125 - a) / 0.125, 0.0, 1.0);
+${B3 && B3P.softL0 < 50 ? `  { // WP7-B B3: xa (vết > 2^softL0 texel) → trọng số LỀU rộng 0,25 quanh mã 0/.25/.5/.75/1 (tổng = 1, liên tục theo alpha mip):
+    // alpha trung bình ở mip không còn lật lớp tường ↔ kính ↔ nội thất từng pixel (nguồn lốm đốm muối tiêu 20–60 m)
+    float sk = smoothstep(${B3P.softL0.toFixed(3)}, ${B3P.softL1.toFixed(3)}, lod0);
+    if (sk > 0.0) { wW = mix(wW, clamp((a - 0.75) / 0.25, 0.0, 1.0), sk); gW = mix(gW, hat(a, 0.75, 0.25), sk); kW = mix(kW, hat(a, 0.5, 0.25), sk);
+      sW = mix(sW, hat(a, 0.25, 0.25), sk); tW = mix(tW, clamp((0.25 - a) / 0.25, 0.0, 1.0), sk); } }` : ''}
   vec3 signCol = SIGNC[int(signSeed * 9.99)];
   vec3 textCol = dot(signCol, vec3(0.3, 0.55, 0.15)) > 0.42 ? vec3(0.45, 0.03, 0.02) : (signSeed > 0.6 ? vec3(1.0, 0.86, 0.2) : vec3(1.0));
   if (fpSign) { signCol = fpBg; textCol = fpFg; }                 // W4-A: màu biển THẬT của nhà này
@@ -659,13 +721,14 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
     float fvS = clamp((hh - 2.95) / 0.9, 0.0, 0.999);
     float si = floor(signSeed * ${(SIGN_CELLS * 4 - 0.01).toFixed(2)});
     bool fpNoTxt = false;
+${B5 ? '    ' + MOD_WORD_GLSL : ''}
     ${FG_WORD_GLSL}
     float sm = ${MOD.SIGN0}.0 + floor(si / 4.0);
     // W3-C: dải biển HẸP (G_OLD 0,5-3,5 m) → kéo chữ vừa dải (trước: lấy giữa 75% chữ → "ƠM VĂN PHÒN")
     bool narrowS = abs(m - ${MOD.G_OLD}.0) < 0.5;
     float su = narrowS ? clamp((fu * 4.0 - 0.5) / 3.0, 0.0, 1.0) : fu;
     vec2 sk = vec2(narrowS ? 1.3333 : 1.0, ${(GROUND_H / 3.6).toFixed(4)});      // dv(dải) = dh/0,9/4 ; gy.y đang là dh/GROUND_H
-    vec4 t2 = fabSample(sm, vec2(su, (mod(si, 4.0) + fvS) / 4.0), gx * sk, gy * sk);
+    vec4 t2 = fabSample(sm, vec2(su, (mod(si, 4.0) + fvS) / 4.0), gx * sk${B3 ? ' * ' + B3P.signK.toFixed(3) : ''}, gy * sk${B3 ? ' * ' + B3P.signK.toFixed(3) : ''});
     float a2 = t2.a;
     float sW2 = hat(a2, 0.25, 0.125), tW2 = clamp((0.125 - a2) / 0.125, 0.0, 1.0), kW2 = hat(a2, 0.5, 0.125);
     vec3 sc = (sW2 * t2.rgb * signCol * 1.15 + tW2 * textCol + kW2 * t2.rgb) / max(sW2 + tW2 + kW2, 1e-3);
@@ -755,7 +818,7 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
     float ss2 = (sW + tW) / sum, cLum = dot(col, vec3(0.2126, 0.7152, 0.0722));
     fabGlow += col * (0.4 * ss2) * min(1.0, 0.24 / max(cLum, 1e-3));
   }
-}`))
+}`)))
       .replace('#include <color_fragment>', '')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = fabGlow * emissive.r + fabDay * (1.0 - clamp(emissive.r * 1.7, 0.0, 1.0));\n#ifdef HP_UNLIT_K\ntotalEmissiveRadiance *= HP_UNLIT_K;\n#endif')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -765,7 +828,7 @@ ${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
 #endif`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= fabAO; reflectedLight.directDiffuse *= mix(1.0, fabAO, 0.35);');
   };
-  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size;   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
+  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
   _mat = m;
   return m;
 }
@@ -1201,6 +1264,28 @@ export function fabricAt(x, z) {
 // (AUDIT3 §4.3 "defaults only add": kiểu mặt tiền nay đi theo quan sát thật của 551 pano; mặc định chỉ là xác suất theo vùng.)
 // Gọi SAU buildCollision (cần fabricAt). Trả { rsz: aFac.z tường mỗi nhà, ev: cờ FEF bằng chứng trực tiếp, stats }.
 // Xác định: chỉ hash(seed nhà) — A/B ảnh so được.
+// ---------- WP7-B B6: chặn kiểu dựng TRÁI ảnh (vân tay = quan sát thật của chính nhà này) ----------
+// nhà ĐỨNG theo ảnh: kiểu cố định không phải nhà đang xây, hoặc tuổi cũ/rất cũ (age 2/3)
+function fpStanding(D, e) {
+  const s = D.fp.style[e], ag = D.fp.age[e];
+  if (s === FPV.st.construction) return false;
+  if (s === FPV.st.tube_old || s === FPV.st.colonial || s === FPV.st.neoclassical || s === FPV.st.villa || s === FPV.st.apartment
+    || s === FPV.st.civic || s === FPV.st.glass_office || s === FPV.st.hotel_tower || s === FPV.st.temple) return true;
+  return ag === 2 || ag === 3;
+}
+// ảnh đọc dãy NHÀ ỐNG/phố cũ có trệt buôn bán/ở (không phải công trình khuôn viên)
+const fpShopTube = (D, e) => {
+  const s = D.fp.style[e], g = D.fp.ground[e];
+  return (s === FPV.st.tube || s === FPV.st.tube_old) && (g === FPV.gnd.shop_open || g === FPV.gnd.shutter || g === FPV.gnd.restaurant
+    || g === FPV.gnd.market || g === FPV.gnd.home);
+};
+// kiểu dựng hero r trên nhà ảnh: KHÔNG kính/tháp/khách sạn trên nhà ống; nhà phố cũ/Pháp chỉ nhận kiểu Pháp/tân cổ điển (−1 = giữ)
+function fpGuardRS(D, e, r, fl) {
+  const s = D.fp.style[e];
+  if (s === FPV.st.tube_old || s === FPV.st.colonial) return r === RS.COL || r === RS.NEO ? r : -1;
+  if (s === FPV.st.tube && (r === STYLE.GLASS || r === RS.TOWER || r === RS.HOTEL)) return fl <= 6 ? RS.MODERN : -1;
+  return r;
+}
 function renderStyles(D, CX, CZ) {
   const nB = D.nB, rsz = new Uint8Array(nB), ev = new Uint16Array(nB), hix = new Int32Array(nB).fill(-1), hlx = new Int32Array(nB).fill(-1);
   const storeLead = [];   // W5-fix: cửa hàng hero CÓ chữ ngành đã nhận [x, z, loại] (mỗi loại ≤ 1 / 45 m)
@@ -1281,10 +1366,17 @@ function renderStyles(D, CX, CZ) {
     // nguyên — trích xuất vân tay thấy "nhà ống" sau rào (pano_106 h90: rào "ĐANG THI CÔNG" thành nhà cửa cuốn ban công)
     const fe = D.fpE ? D.fpE[b] : -1, consEv = rs === RS.CONS && (e & FEF.CONS), hotelEv = rs === RS.HOTEL;
     if (fe >= 0) { const r = fpRenderStyle(D, fe, fl, fL, area); if (r >= 0) { rs = r; sts.fpRs = (sts.fpRs || 0) + 1; } }
-    if (consEv && rs !== RS.CONS) { rs = RS.CONS; sts.fpConsKeep = (sts.fpConsKeep || 0) + 1; }
+    // WP7-B B6 (đợt 7 rest): ảnh đọc NHÀ ĐỨNG (kiểu cố định: phố cũ/Pháp/tân cổ điển/biệt thự/chung cư/công sở/kính, hoặc tuổi cũ/rất cũ)
+    // ⇒ KHÔNG dựng lại rào công trường từ mô tả v1 (pano_266 h270: khối Pháp 4 T đứng thành rào tôn 'ĐANG THI CÔNG'); nhà ống MỚI/vừa
+    // sau rào (pano_106 h090: nhà đang đổ khung) giữ luật W4-A r2.
+    const fpStand = B6 && fe >= 0 && fpStanding(D, fe);
+    if (consEv && rs !== RS.CONS && !fpStand) { rs = RS.CONS; sts.fpConsKeep = (sts.fpConsKeep || 0) + 1; }
+    else if (consEv && rs !== RS.CONS) sts.b6ConsDrop = (sts.b6ConsDrop || 0) + 1;
     // tích hợp W4 (A × C): KHÁCH SẠN từ bằng chứng FEF (W4-C, pano_359/230) giữ nguyên khi vân tay chỉ nói kính/tháp/tân cổ
     // điển/công sở — nếu không pano_359 lại ra mặt tân cổ điển be (hồi quy wave 3 mà W4-C vừa sửa)
-    if (hotelEv && rs !== RS.HOTEL && (rs === STYLE.GLASS || rs === RS.TOWER || rs === RS.MODERN || rs === RS.NEO || rs === STYLE.CIVIC)) { rs = RS.HOTEL; sts.fpHotelKeep = (sts.fpHotelKeep || 0) + 1; }
+    // WP7-B B6: không trả khách sạn kính về nhà mà vân tay đọc là nhà ống/phố cũ/Pháp (MODERN từ 'tube + glass_curtain' vẫn là nhà ống)
+    const fsT = fe >= 0 ? D.fp.style[fe] : 255, fpTubeLike = B6 && (fsT === FPV.st.tube || fsT === FPV.st.tube_old || fsT === FPV.st.colonial);
+    if (hotelEv && !fpTubeLike && rs !== RS.HOTEL && (rs === STYLE.GLASS || rs === RS.TOWER || rs === RS.MODERN || rs === RS.NEO || rs === STYLE.CIVIC)) { rs = RS.HOTEL; sts.fpHotelKeep = (sts.fpHotelKeep || 0) + 1; }
     // tích hợp W3 (W3-A × W3-C): dữ liệu CIVIC/GLASS/SHED + USE_HOME (khối khuôn viên Hải quân cbIn — W3-A r3; ô 'home' của W3-B)
     // phải GIỮ kiểu dựng thuộc NOSIGN_ST, nếu không groundModule/shader mất luật "rc 3 → trệt không biển" (CIVIC→NEO,
     // GLASS→MODERN/TOWER ở (a)-(c) ⇒ lại hiện "BÁNH MÌ"/"SỬA XE MÁY" sau tường mỏ neo pano_224/225 h270)
@@ -1303,7 +1395,14 @@ function renderStyles(D, CX, CZ) {
       if (kind && fl >= 3 && !storeLead.some((q) => q[2] === kind && (q[0] - CX[b]) ** 2 + (q[1] - CZ[b]) ** 2 < 45 * 45)) storeLead.push([CX[b], CZ[b], kind]);
       else { hp = 0; hi = -1; sts.heroStoreTube = (sts.heroStoreTube || 0) + 1; }
     } else if (hp === HP.HOTEL && area < 250) { hlx[b] = hi; hp = 0; hi = -1; sts.heroHotelMini = (sts.heroHotelMini || 0) + 1; }
-    if (hp) { hix[b] = hi; const r = heroTall(hp, D.floors[b], D.flags[b]) ? -1 : heroRS(hp, rs, fl, area, hi); if (r >= 0) rs = r; sts.hero = (sts.hero || 0) + 1; }
+    // WP7-B B6: chương trình hero TRÁI ảnh (trường/công sở trên dãy mà ảnh đọc là nhà ống/phố cũ có trệt buôn bán — pano_429 h090)
+    // ⇒ bỏ hero, giữ fabric theo vân tay
+    if (B6 && hp && fe >= 0 && (hp === HP.SCHOOL || hp === HP.OFFICE) && fpShopTube(D, fe)) { hp = 0; hi = -1; sts.b6HeroDrop = (sts.b6HeroDrop || 0) + 1; }
+    if (hp) {
+      hix[b] = hi; let r = heroTall(hp, D.floors[b], D.flags[b]) ? -1 : heroRS(hp, rs, fl, area, hi);
+      if (B6 && r >= 0 && fe >= 0) { const g = fpGuardRS(D, fe, r, fl); if (g !== r) { r = g; sts.b6GlassGuard = (sts.b6GlassGuard || 0) + 1; } }
+      if (r >= 0) rs = r; sts.hero = (sts.hero || 0) + 1;
+    }
     // (d) tuổi (lớp phong hoá shader): theo kiểu + vùng + bằng chứng cũ/mới + biến thiên theo hạt giống
     let age = (rs === RS.TEN || rs === STYLE.OLD || rs === RS.COL || rs === STYLE.KTT) ? 2
       : (rs === STYLE.GLASS || rs === RS.MODERN || rs === RS.TOWER || rs === RS.HOTEL) ? 0 : 1;
@@ -1316,10 +1415,14 @@ function renderStyles(D, CX, CZ) {
     if (rs === RS.HOTEL) age = Math.min(age, 1);   // W4-C: khách sạn/văn phòng được bảo trì — không ố nặng
     if (hp === HP.OFFICE || hp === HP.BANK || hp === HP.HOTEL || hp === HP.STORE) age = Math.min(age, 1);   // W5-A
     age = Math.max(0, Math.min(3, age));
-    let panel = (e & FEF.BIGSIGN) || ((zf & FEZ.COMM) && hh(seed, 311) < 0.3) ? 1 : 0;
+    let panel = (e & FEF.BIGSIGN) || ((zf & FEZ.COMM) && hh(seed, 311) < (B5 ? 0.1 : 0.3)) ? 1 : 0;   // WP7-B B5: hash phố buôn bán 30 % → 10 % (896 view 'biển quá to')
     if (fe >= 0 && D.fp.size[fe] !== 255) panel = fpPanelOK(D, fe, rs) ? 1 : 0;
     if (hp) panel = 0;   // W5-A: công trình đặc trưng không mang bảng chữ cửa hàng ngẫu nhiên từng bay
     rsz[b] = rs | (age << 4) | (panel << 6);
+    // WP7-B B6 đo nghiệm thu: kính/tháp/khách sạn trên nhà ẢNH ống/phố cũ/Pháp; rào công trường trên nhà ảnh KHÔNG đang xây
+    if (fe >= 0) { const fs = D.fp.style[fe];
+      if ((fs === FPV.st.tube || fs === FPV.st.tube_old || fs === FPV.st.colonial) && (rs === STYLE.GLASS || rs === RS.TOWER || rs === RS.HOTEL)) sts.accGlassTube = (sts.accGlassTube || 0) + 1;
+      if (rs === RS.CONS && fs !== FPV.st.construction) sts.accConsNonCons = (sts.accConsNonCons || 0) + 1; }
     sts.rs[rs]++; sts.age[age]++; sts.panel += panel;
   }
   return { rsz, ev, hix, hlx, stats: sts };
@@ -1430,7 +1533,8 @@ export function buildRealFabric(scene, ctx) {
   const tRs0 = performance.now();
   const RV = renderStyles(D, CX, CZ), RSZ = RV.rsz, EVB = RV.ev, HIX = RV.hix, HLX = RV.hlx;   // W3-C: kiểu dựng/tuổi/biển lớn từng nhà (+ W5-A chương trình hero)
   _rsz = RSZ; _evb = EVB;
-  st.facade = { obs: RV.stats.obs, evHit: RV.stats.evHit, rs: RV.stats.rs.join(','), age: RV.stats.age.join(','), panel: RV.stats.panel, ms: Math.round(performance.now() - tRs0) };
+  st.facade = { obs: RV.stats.obs, evHit: RV.stats.evHit, rs: RV.stats.rs.join(','), age: RV.stats.age.join(','), panel: RV.stats.panel, ms: Math.round(performance.now() - tRs0),
+    w7r: W7R, b6: { consDrop: RV.stats.b6ConsDrop || 0, glassGuard: RV.stats.b6GlassGuard || 0, heroDrop: RV.stats.b6HeroDrop || 0, glassOnPhotoTube: RV.stats.accGlassTube || 0, consOnPhotoNonCons: RV.stats.accConsNonCons || 0, fpConsKeep: RV.stats.fpConsKeep || 0 } };
   const tClaims = performance.now() - T0 - tDecode;
   const mat = fabricMaterial();
   if (ctx.facadeMats) ctx.facadeMats.push(mat);

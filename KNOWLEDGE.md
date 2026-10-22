@@ -565,6 +565,34 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   0,488; dải DƯỚI (trệt/biển/hàng) S 0,137 vs 0,197 ⇒ thiếu sắc của dải chung nằm ở TRỆT, không phải tường. V thiếu là ÁNH SÁNG (mặt
   khuất nắng chỉ đèn bán cầu; `wallGain` 1,25 → 1,8 chỉ +0,036 V) — đòn bẩy là phơi sáng/đèn bán cầu, không phải màu tường.
 
+### Lốm đốm mặt tiền + biển/tầng trên/kiểu dựng — đợt 7 phần còn lại WP7-B (22/10/2026; `docs/wave7/WP7-B.md` §B3–B6)
+- **NGUỒN LỐM ĐỐM (G23) = varying số nguyên bị nội suy, KHÔNG phải mip.** `aFac`/`aFp` (u8) tới fragment qua nội suy phối cảnh: 64 →
+  63,99998 ⇒ mọi `floor(x/N)` / `mod(x,N)` giải mã cờ (cấp đường rc, tuổi, kiểu, chế độ biển, bộ trệt vân tay) LẬT từng pixel ⇒ tường
+  muối tiêu (pano_106 h090: tường hông 3 T ở 27 m nhảy giữa bộ XP có cửa sổ và SD trơn). RTX 4060 + SwiftShader dính, Radeon 890M gần
+  như không — chính là "RTX lốm đốm hơn 890M" của bản nền pano_full. Sửa: `floor(v + 0,5)` MỘT lần đầu khối (`RND` trong citygen
+  `makeMaterial`). QUY TẮC: mọi thuộc tính số nguyên giải mã bằng floor/mod trong fragment PHẢI làm tròn trước (hoặc dùng `flat`).
+  Kết quả: muối tiêu dải mặt tiền dGPU 5,86 % → 3,32 % (= ảnh thật 3,32 %); giám khảo ghép cặp dGPU 232 view: mặt tiền 144:21 (87 %),
+  khối nhà 93:15 — improved; iGPU = null sạch.
+- Cách truy: ẩn nhóm mesh theo tên / tắt `castShadow` / `material.shadowSide` / `normalBias` trên trang thật (`__hp.scene`) — không
+  đổi ⇒ shader; SwiftShader (`shoot.mjs --swiftshader`, không cần khoá GPU, ~90 s/khung) tái hiện ⇒ không phải driver. Thước muối tiêu:
+  `hp-world-work/wave7/rest/work/spk.py` (pixel lệch trung vị 3×3 > 20 mức, bỏ trời/cây) — speckle của fb_probe KHÔNG phân biệt
+  nhiễu với chi tiết (nó còn TĂNG về thật khi hết nhiễu: 0,869 → 0,893).
+- Trần mip MGP −3,5 / −2,75, giải mã lớp alpha mềm khi xa, +1 mip cho ô hoa sắt/lưới: KHÔNG đổi số đo ⇒ giữ dot3 (knob `?fabb3=`).
+  Chữ biển: vết mẫu ×0,7 (sắc hơn, không răng cưa). Mip atlas sRGB đã gamma-đúng trên 890M (thử SRGB8_ALPHA8 2×2 → mip 1 = 128).
+- **Biển (B5):** chữ dải biển theo MÔ-ĐUN trệt (`SIGN_WORD_BY_MOD`, js/buildings_data.js — ăn uống chỉ G_SHOP2/G_OPEN0/G_FOOD, 'NHÀ
+  NGHỈ' không ở dải trệt), test `tests/wave7_signs.test.mjs`. BẪY perf: chuỗi `if` + `?:` lồng nhiều tầng trong shader làm pha
+  'shaders' 890M 216 → 420 ms ⇒ dùng mảng const tra theo chỉ số ô (GL1: hàm if). Bảng lớn thống kê 30 % → 10 %, chỉ tầng 1.
+- **Kiểu dựng trái ảnh (B6):** vân tay đọc NHÀ ĐỨNG ⇒ không dựng lại rào công trường từ mô tả v1 (pano_266 h270); hero trên nhà ảnh ống
+  không thành kính/tháp/khách sạn (đếm 28 → 0), phố cũ/Pháp chỉ nhận COL/NEO; hero trường/công sở trên dãy ảnh nhà ống có trệt buôn bán ⇒ bỏ hero.
+  Đếm ở `__hp.world.fabric.stats.facade.b6`. Giám khảo: tổng thể 19 : 4, mặt tiền 11 : 5, khối nhà 10 : 3 (293 view).
+- **Tầng trên = mô-đun chính mọi tầng (B4) KHÔNG nhận:** cả 2 bản (FU1 bỏ U_TILE ⇒ hoa sắt trắng U_SLIDE0 phủ cả mặt; bản giữ U_TILE)
+  bị giám khảo nghiêng về bản cũ (mặt tiền 11 : 12 / 8 : 11, khối nhà 5 : 9 / 5 : 10) — sự đa dạng 20 % ô phụ đọc 'thật' hơn một mô-đun
+  đồng loạt; ô U_SLIDE0 (hoa sắt) phủ nhiều tầng đọc thành mặt lưới. Bit `?w7r` 2 giữ để thử lại khi dữ liệu có ghi chú ảnh.
+- **Đo A/B một máy chủ:** `?w7r=<mặt nạ>` (1 B3, 2 B4, 4 B5, 8 B6; mặc định 13; 0 = dot3) — OLD/NEW cùng cổng, perf `HPW_QA_EXTRA='&w7r=0'`.
+  `ab_select` ngưỡng 2 % bắt cả cây lay ⇒ tách gói con bằng chụp tích luỹ (b3 → b3+B6 → +B5 → +B4) rồi chấm từng bước.
+- **GIÀNH KHOÁ GPU:** gpulock là thăm dò ngẫu nhiên 3–5 s, không hàng đợi — nhiều lệnh `shoot` nhỏ liên tiếp thì mỗi lần xin lại khoá
+  đều thua tác tử khác. Gói cả lô vào `node tools/qa/gpulock.mjs run --gpu <g> -- "C:/Program Files/Git/bin/bash.exe" lo.sh` (con tái
+  nhập khoá); `bash` trần trong cmd có thể là WSL.
 ### Đọc ảnh thật → dữ liệu (Đợt 6, 21/10/2026; `tools/ai/ds_pano_read.mjs` + `tools/ai/pano_read_prompt.md` đề r3)
 - DeepSeek-V4.1-Flash vision đọc MỘT ảnh/view: vùng giữa ảnh Street View cắt đúng FOV/tâm camera game (hộp cắt + che xám của
   `pano_pair.py`, cắt từ gốc 1114×552 rồi phóng 1680×833) ⇒ x0..x1 khớp khung ảnh game (nửa FOV ngang 49,4°). Ra
@@ -1216,6 +1244,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   paving_check --strict, evlife_check, tests/ai + wave7_data + wave7_rest 126/126, pages 24/24, diag full (RTX 4060 t3) + lite (890M
   t1) 0 lỗi JS, mobile OK, tour 27 ảnh 0 lỗi JS (chụp trên 890M vì khoá dGPU). Script/số đo: `hp-world-work/wave7/rest/`.
 
+- **2026-10-22 (WP7-B phần còn lại — B3 lốm đốm, B5 biển, B6 kiểu dựng; B4 đo rồi tắt; B7 không làm; Opus; nhánh `w7rb` từ dot3
+  848061d):** chỉ `js/citygen.js` + `js/buildings_data.js` (+ test `tests/wave7_signs.test.mjs`, docs/wave7/WP7-B.md). (1) **Lốm đốm =
+  varying số nguyên bị nội suy** (`aFac`/`aFp` 64 → 63,99998 ⇒ floor/mod giải mã cờ lật từng pixel; RTX + SwiftShader dính, 890M không):
+  làm tròn 1 lần đầu khối shader ⇒ muối tiêu dGPU 5,86 % → 3,32 % (= thật), giám khảo dGPU mặt tiền 144 : 21, khối nhà 93 : 15. Trần mip
+  MGP / giải mã mềm / mờ ô hoa sắt: không đổi số đo ⇒ giữ như dot3; chữ biển ×0,7 vết. (2) Chữ biển theo mô-đun trệt (ăn uống chỉ trên
+  mô-đun quán, không 'NHÀ NGHỈ' ở dải trệt; bảng tra không rẽ nhánh — chuỗi if/?: làm biên dịch 890M +0,2 s), bảng lớn 30 → 10 %, chỉ
+  tầng 1; giám khảo trung tính (đề không chấm chữ). (3) Rào công trường không dựng lại trên nhà ảnh đọc là nhà đứng (pano_266), hero
+  không thành kính trên nhà ảnh ống/phố cũ (28 → 0), hero trường/công sở trên dãy nhà ống buôn bán bỏ (32); giám khảo tổng thể 19 : 4.
+  (4) B4 (mô-đun chính mọi tầng) 2 bản đều bị chê nhẹ ⇒ tắt mặc định. Perf cùng phiên: call −0,2…−0,7 %, tam giác ±0, hpReady không
+  tăng (890M trung vị 9,69 → 9,06 s, nhiễu ~1,4 s). Cổng xanh (diag full+lite, mobile, tour 27, GL1, waterbfs, check_assets/herokit,
+  tests 15/15 + build_pages 24/24). DeepSeek $3,63 (thấp điểm). Bẫy mới: giành khoá GPU (gói lô dưới `gpulock run`), §8b "Lốm đốm mặt tiền".
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào
