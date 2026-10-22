@@ -1522,6 +1522,19 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (LMPROC ĐỢT 2 — BƯU ĐIỆN TRUNG TÂM tự dựng thay `assets/buudien.glb`, nhánh `lm2-buudien`):** `js/lm/buudien.js` + dòng
+  registry `buudien: 'buudien.js'` (GLB + bản lite thôi nạp qua LM_REPLACES). Mặt bằng theo LM_POLY + vệ tinh real_8: 2 phố gặp nhau
+  ~68° ⇒ khung chính gốc = GIAO 2 mép phố (A→D cánh HVT, B→E cánh NTP, nhận đỉnh bằng toạ độ survey trong khung LM_FIT), +Z = phân
+  giác; KHỐI THÁP ngũ giác (mặt 18,4 m = dây cung góc vát OSM, 2 hông dọc phố 8,5 m nhô 0,6 m), 2 CÁNH sâu 13 m (NTP kéo dài 7,5 m
+  quá p2 — pano_362), SÂN TRONG + tường sau theo mép sau OSM. Cao độ đo theo bề rộng mặt tháp trên pano_220 (đai 7,7 / phào 12,0 /
+  tường chắn tháp 14,8 / vòm tâm 8,3 r 3,7 / đồng hồ 14,6 / đỉnh trán 18,6 m). Biển vòm "BƯU ĐIỆN TRUNG TÂM" = canvas vành khuyên
+  (chữ theo cung, viền khảm) ánh xạ phẳng — thêm vào `signTextAllowed`; logo doanh nghiệp trên diềm KHÔNG vẽ. Mansard 2 màu viết
+  riêng (`mansard2`: dốc dưới sáng + cửa mái chỉ phía phố, dốc trên sẫm). **Số đo**: lm_check T3 13,9 k tam giác / T1 7,0 k, 5 call
+  (stucco, brick, glass, slate, biển; 'flat' gộp), 0 suy biến, 0 far, 8 vòng va chạm; diag full (4060 T3) + lite (890M T1) 0 lỗi JS; perf A/B cùng phiên (off → bật, pano_220 / cam trên cao): 4060 T3 −271 k / −271 k tam giác, +3 call, 58,8→60,2 / 60,1→60,3 fps; 890M T1 −83 k / −82 k tam giác, +3 call, 60 fps cả hai. So 3 phía (GLB | thủ tục
+  | ảnh thật) `w2/bd/r1` (T3, 4060) + `w2/bd/r2lite` (T1, 890M): THẮNG GLB ở pano_362 (GLB chảy méo khi nhìn gần), cam trên cao,
+  phố sát mặt tháp; pano_220 ngang (GLB màu hợp hơn, thủ tục đúng khối/vòm/đồng hồ/cánh). BÀI HỌC: GLB Meshy "đẹp" ở xa nhưng vỡ
+  ở ≤ 15 m — so cả góc gần; nhà góc phố nhọn: dựng trong khung phân giác thay vì OBB/khung GLB; tường vàng thuộc địa phải SÁNG
+  (0xf4dfa4) vì map vữa × bóng làm sẫm ~15 %.
 - **2026-10-23 (LMPROC ĐỢT 2 — hạ tầng THAY GLB Meshy đang dùng, nhánh `lm2`):** `js/lm/registry.js` (LM_MODULES + `LM_REPLACES` 6 GLB
   + chọn theo URL, không import) ⇒ module bật thì GLB không preload/đăng ký/va chạm; mặc định 6 dòng null = không đổi. Tên mesh
   `lm_opera_plinth`/`lm_opera_steps` để builder gỡ. Kit +14 thành phần kiến trúc Pháp/chùa (§5b), `_dummy2.js`, công cụ
