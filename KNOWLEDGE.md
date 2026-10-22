@@ -1067,7 +1067,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
   - `ds_fanout.mjs`: N việc song song có trần; việc edit chạy trong bản sao riêng; trả một JSON.
   - `ds_panel.mjs`: hội đồng phản biện nhiều lăng kính, gộp + khử trùng, cứu JSON khi một người phản biện hết lượt.
   - `ds_bestof.mjs`: k fixer; chấm bằng kiểm thử chấp nhận của Opus (chỉ chép vào lúc chấm), suite, test tự viết, diff; `--diverse` cho ứng viên có và không có spec.
-  - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`), `ds_min.mjs` (API trực tiếp + lá chắn).
+  - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
   - Có spec của Opus (F3): 5/6; sửa được ca khó net4 nhưng spec đó viết SAU khi có kiểm thử ẩn → nhiễm đáp án (n = 1). F4 (spec + kiểm thử chấp nhận viết mù) ĐO THỰC ĐỊA 19/10 trên 14 lỗi khó (PHOI_HOP §1.5, không có kiểm thử ẩn): có spec đạt 14/14, không spec 10/14; F1 trên 11 lỗi rõ: 2 bản SAI dù test tự viết xanh → Opus luôn kiểm độc lập.

@@ -27,7 +27,7 @@ const READ = ['Read', 'Grep', 'Glob', 'LS', 'TodoWrite', 'Task'];
 const PROFILES = {
   read: READ,
   research: [...READ, 'WebSearch', 'WebFetch'],
-  test: [...READ, 'Bash(node --check:*)', 'Bash(node --test:*)', 'Bash(npm test)', 'Bash(npm run test:*)', 'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)', 'Bash(git show:*)'],
+  test: [...READ, 'Bash(node --check:*)', 'Bash(node --test:*)', 'Bash(node --import ./tests/net/register.mjs --test:*)', 'Bash(npm test)', 'Bash(npm run test:*)', 'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)', 'Bash(git show:*)'],
   edit: null,   // = test + Edit/Write/git add/commit (gán dưới)
 };
 PROFILES.edit = [...PROFILES.test, 'Edit', 'Write', 'MultiEdit', 'Bash(git add:*)', 'Bash(git commit:*)'];
