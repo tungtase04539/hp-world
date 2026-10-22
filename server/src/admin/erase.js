@@ -17,6 +17,8 @@
 //      lose the reporter's identity, every CHAT LINE it wrote inside a report context is redacted to an anonymous
 //      placeholder (D0-15: the child's own words must not survive inside the reports it sent or appears in), and the
 //      filter's automatic reports about it are cleared. The deletion_requests row keeps only the tombstone id + stamps.
+//      Đợt 1 (§0 luật 11, owner decision 3): an OPEN report about the account is a legal hold — the report (nickname +
+//      context, filter reports included) and the chat_log rows it points at survive; a closed report is purged as above.
 //   5. the anonymising statements run ONCE MORE in a short second transaction (a report INSERT that was in flight
 //      during step 4 may have committed after it) and the account is kicked once more (a session that slipped into the
 //      window between step 1 and the tombstone must leave too). Both are idempotent.
@@ -39,10 +41,20 @@ const CONTEXT_SQL = `UPDATE reports r SET context = COALESCE((
   WHERE r.target_id IS DISTINCT FROM $2::uuid
     AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.context) AS x(elem) WHERE x.elem->>'accountId' = $1::text)`;
 // the filter's own reports are built from the account's blocked lines (address, school, phone, self-harm): those
-// lines are the child's personal data, so the whole snapshot and the nickname go (D0-15 decision).
+// lines are the child's personal data, so the whole snapshot and the nickname go (D0-15 decision) — EXCEPT while the
+// report is still OPEN: then it is evidence of a grooming attempt (e.g. a personal-info DM) and the legal hold of
+// §0 luật 11 keeps it exactly as it is.
 const FILTER_SQL = `UPDATE reports SET context = '[]'::jsonb, target_name = NULL, purged_at = COALESCE(purged_at, now())
-  WHERE target_id = $1 AND source = 'filter'
+  WHERE target_id = $1 AND source = 'filter' AND status <> 'open'
     AND (target_name IS NOT NULL OR context <> '[]'::jsonb OR purged_at IS NULL)`;
+// the same hold covers the raw chat_log: a row the open report cites as its chat_ref, or that appears as a `ref` in
+// its context snapshot, is kept; every other row of the account goes (§0 luật 11). `->>` keeps numeric refs comparable
+// with the bigint column as text.
+const CHATLOG_SQL = `DELETE FROM chat_log c WHERE c.account_id = $1 AND NOT EXISTS (
+    SELECT 1 FROM reports r
+    WHERE r.target_id = $1 AND r.status = 'open'
+      AND (r.chat_ref = c.ref
+        OR EXISTS (SELECT 1 FROM jsonb_array_elements(r.context) e WHERE e->>'ref' = c.ref::text)))`;
 
 // The idempotent anonymising half of the erase; used by the main transaction and again right after it (in-flight rows).
 async function anonymiseReports(q, accountId, out) {
@@ -80,7 +92,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
   const out = await app.db.tx(async (q) => {
     const o = {};
     o.blocks = Number((await q.query('DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1', [accountId])).rowCount) || 0;
-    o.chatLog = Number((await q.query('DELETE FROM chat_log WHERE account_id = $1', [accountId])).rowCount) || 0;
+    o.chatLog = Number((await q.query(CHATLOG_SQL, [accountId])).rowCount) || 0;
     o.playtimeDays = Number((await q.query('DELETE FROM playtime_daily WHERE account_id = $1', [accountId])).rowCount) || 0;
     o.refreshTokens = Number((await q.query('DELETE FROM refresh_tokens WHERE account_id = $1', [accountId])).rowCount) || 0;
     o.identities = Number((await q.query('DELETE FROM identities WHERE account_id = $1', [accountId])).rowCount) || 0;
