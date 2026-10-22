@@ -106,7 +106,7 @@ const REASON_VI = { 1: 'chửi bới', 2: 'quấy rối', 3: 'gian lận', 4: 's
 const BLOCKING_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school', 'profanity', 'sexual', 'hate', 'scam']);
 const PERSONAL_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school']);
 
-export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now(), filterDirs, retentionDays = POLICY.RETENTION_DAYS } = {}) {
+export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now(), filterDirs, retentionDays = POLICY.RETENTION_DAYS, trust = null } = {}) {
   const dirs = filterDirs || [DEFAULT_FILTER_DIR];
   const ring = [];
   const byRef = new Map();
@@ -541,6 +541,13 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const acc = session?.accountId;
       if (!acc) return reject('no_account', CHAT_CODE.BLOCKED);
       if (gone.has(acc)) return reject('no_account', CHAT_CODE.BLOCKED);   // erased (D0-15): nothing may be recorded
+      // §2.8 / D1-6b: re-evaluate the ladder on EVERY line from the cached inputs + live play seconds (never a DB
+      // query here). The gateway already does this before calling handle; this keeps the same contract for callers
+      // that reach chat.handle directly. Sessions with no trust inputs (bare unit-test objects) keep their own state.
+      try {
+        const svc = typeof trust === 'function' ? trust() : trust;
+        if (svc && session.trustInputs) svc.evaluate(session);
+      } catch (e) { log?.warn('trust evaluate in chat.handle failed — keeping the previous mode', { err: e.message }); }
       if (channel !== CHANNEL.SAY) return reject('channel', CHAT_CODE.CHANNEL);
       const t = now();
       const banLeft = remaining(acc, 'ban', t);
@@ -558,11 +565,15 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (muteLeft > 0) return rejectSupport(session, channel, cut?.support ? cut : f, 'muted', 'muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff), t);
       if (f.reasons[0] === 'empty') return reject('empty', CHAT_CODE.EMPTY);
       if (cut) return rejectSupport(session, channel, cut, 'too_long', 'too_long', CHAT_CODE.TOO_LONG, 0, t);
-      // Đợt 0 D0-5 — the interim chat gate (§0.1, §2.2): a 'preset' session may send ONLY the 44 quick phrases. Exactly
-      // 'preset' on purpose: a bare session object without the field (old unit tests) keeps the old behaviour; the
-      // gateway always sets it. A refused line still gets the support line + the self-harm report through
-      // rejectSupport, and a valid phrase then passes every old gate below (rate, duplicate, filter, strikes, shadow).
-      if (session.chatMode === 'preset' && presetId(text) === 0) {
+      // Đợt 0 D0-5 → Đợt 1 D1-6b — the free-text gate (§0.1, §2.2): a session whose trust object is present may send
+      // free text ONLY when trustFor() granted caps.freeSay (level 2 + the owner's switch + age 16+). The gateway
+      // re-evaluates the ladder on every line, so a mute or a lowered band applies here at once. A bare session object
+      // WITHOUT `trust` (old unit tests) keeps the Đợt 0 `chatMode === 'preset'` behaviour. A refused line still gets
+      // the support line + the self-harm report through rejectSupport, and a valid phrase then passes every old gate.
+      const presetOnly = session.trust
+        ? session.trust.caps?.freeSay !== true
+        : session.chatMode === 'preset';
+      if (presetOnly && presetId(text) === 0) {
         return rejectSupport(session, channel, f, 'preset_only', 'preset_only', CHAT_CODE.PRESET_ONLY, 0, t);
       }
       // rate: 1 / 2 s burst 3; slow mode 1 / 5 s for accounts with < 10 min of play
@@ -642,9 +653,17 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       let targetName = ctx.find((l) => l.who === 'target')?.name || null;
       if (!targetName) targetName = (await db.one('SELECT display_name FROM characters WHERE account_id = $1', [targetAccountId]))?.display_name || null;
       const evidence = await hasEvidence(targetAccountId, chatRef >>> 0, reporterSession, t);
-      const ra = await db.one('SELECT created_at, play_seconds FROM accounts WHERE id = $1', [rep]);
-      const play = Math.max(Number(ra?.play_seconds) || 0, Number(reporterSession.playSeconds) || 0);
-      const trusted = !!ra && t - new Date(ra.created_at).getTime() >= POLICY.REPORTER_MIN_AGE_MS && play >= POLICY.REPORTER_MIN_PLAY_S;
+      const ra = await db.one('SELECT created_at, play_seconds, trust_l1_at FROM accounts WHERE id = $1', [rep]);
+      let trusted;
+      if (reporterSession.trust) {
+        // §2.8 (Đợt 1): a trusted reporter is level ≥ 1 AND has HELD level 1 for a week (trust_l1_at ≤ now − 7 days).
+        // Level ≥ 1 already implies 24 h of account age and 60 min of real play, and it applies to children too.
+        const l1At = ra?.trust_l1_at ? new Date(ra.trust_l1_at).getTime() : NaN;
+        trusted = !!ra && Number(reporterSession.trust.level) >= 1 && Number.isFinite(l1At) && t - l1At >= 7 * DAY;
+      } else {
+        const play = Math.max(Number(ra?.play_seconds) || 0, Number(reporterSession.playSeconds) || 0);
+        trusted = !!ra && t - new Date(ra.created_at).getTime() >= POLICY.REPORTER_MIN_AGE_MS && play >= POLICY.REPORTER_MIN_PLAY_S;
+      }
       const ip = reporterSession.ip && !isExemptIp(reporterSession.ip) ? ipKey(reporterSession.ip) : null;
       // D0-15 (in-flight report): the INSERT itself refuses a reporter whose account was tombstoned while this report
       // was being built — checking `gone` alone races with an erase that commits between the check and the INSERT.
@@ -927,6 +946,8 @@ export async function register(app) {
   const chat = createChat({
     db: app.db, log, alerts: app.has('alerts') ? app.get('alerts') : null,
     config: app.config, metrics: app.metrics, bus: app.bus, filterDirs: dirs, retentionDays: days,
+    // resolved lazily: the chat module registers before social/trust in main.js FEATURES
+    trust: () => (app.has('trust') ? app.get('trust') : null),
   });
   await chat.init();
   app.provide('chat', chat);

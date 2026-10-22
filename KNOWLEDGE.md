@@ -1060,6 +1060,14 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - **D1-14 `js/ui/touch.js`:** `tests/net/gamehooks.test.mjs` khẳng định MỌI tệp khung có đúng chuỗi `export function init() {}` — WP điền khung mà không được sửa test đó thì giữ `init` rỗng và khởi động ở `early` (đăng ký `worldReady`; điều khiển chạm chỉ cần DOM + `input`). Joystick bắt `pointerdown` pha BẮT trên `document` rồi `stopPropagation` cho nửa trái (canvas không nhận pointerId → camera không xoay); chạm HUD phải `return` TRƯỚC `preventDefault`.
 - **D1-14 `autoRunStep`:** `st.since = 0` vừa là "mốc 0" vừa là "chưa bắt đầu" — dùng WeakSet đánh dấu đã bắt đầu để test gọi `nowMs = 0` vẫn đúng mà vẫn tôn trọng `since > 0` do người gọi đặt sẵn.
 - **D1-14 `throttleFromSlider`:** công thức dấu đúng cho ra `-0` ở nửa phanh trong vùng chết; chuẩn hoá `out === 0 ? 0 : out` để `deepStrictEqual` không phân biệt `-0` với `0`.
+- **D1-6b `server/src/social/trust.js`:** mốc giây chơi ĐÃ GHI của lần nạp đầu vào phải là `s.playSeconds − s.playAcc`, không phải
+  `s.playSeconds`: lúc tiếp quản, `play_seconds` trong CSDL còn thiếu phần chưa ghi (`playAcc`) — lấy `playSeconds` làm mốc thì mất đúng
+  phần đó và mức có thể TỤT giữa phiên. Đầu vào nạp lại khi bus `sanction`/`trust:cap`, mỗi 10 phút, và ngay sau `until` của chế tài đang
+  hiệu lực (giữ `min(until tương lai)`).
+- **D1-6b (test):** ở dev/test bí danh `CHAT_FREE_*` cũng đặt `TRUST_L2_*` = 0 (bootCore), nên muốn thử thang thật 72 h + 120 phút phải
+  truyền RÕ `TRUST_L2_MIN_*`; còn `trust.backlog()` là bộ nhớ đệm `TRUST_REFRESH_S` — test phải `await trust.refreshAll()` sau khi chèn báo cáo.
+- **D1-6b "đứng không" (§0.1):** STATE gửi 15 Hz ⇒ đi bộ ~0,3 m/mẫu, so từng mẫu với 0,5 m thì người đi bộ bị tính là đứng không
+  (ứng viên c1 sóng B mắc đúng lỗi này) — phải so với MỐC hoạt động cuối (`s._activeAt`) rồi dời mốc khi vượt 0,5 m.
 
 ## 9. Deploy
 

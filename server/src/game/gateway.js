@@ -21,7 +21,7 @@
 //
 // Service 'gateway' (tests / bench): { handlers: {open, message, close}, stats() }
 import { Writer, decodeC2S, encodePong, encodeSystem, encodeWelcome, encodeWorld, encodeCorrect, encodeEvent, encodeChatS } from '../../../js/shared/codec.js';
-import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND, CHAT_MODE } from '../../../js/shared/protocol.js';
+import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND, CHAT_MODE, CAPS } from '../../../js/shared/protocol.js';
 import { RATE, NET, CHAT, MODE, LAND_H, SFLAG } from '../../../js/shared/constants.js';
 import { vmaxOf, clampY, isMountedMode } from '../../../js/shared/move.js';
 import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
@@ -81,7 +81,14 @@ export function register(app) {
   // this file only feeds it the session's state from the DB (never from the ticket/JWT/client) and sends the event.
   //   quiet  the socket is not READY yet (fresh HELLO / takeover): store the mode, send nothing.
   //   force  READY / RESUMED: a new client knows nothing, so it always gets one CHAT_MODE event.
-  function refreshChatMode(s, { force = false, quiet = false } = {}) {
+  function refreshChatMode(s, { force = false, quiet = false, forceTrust = false } = {}) {
+    // D1-6b: the trust service owns the ladder. evaluate() stores session.trust and sends EVENT TRUST (CAPS only) /
+    // EVENT CHAT_MODE on change; `quiet` (not READY yet) stores without sending. Without the service the Đợt 0 gate
+    // below runs unchanged (unit tests / a trimmed feature list).
+    if (app.has('trust')) {
+      try { return app.get('trust').evaluate(s, now(), { force, quiet, forceTrust }); }
+      catch (e) { log.warn('trust evaluate failed — keeping the previous mode', { err: e.message }); return s.trust; }
+    }
     // D0-13: the owner's runtime switch (admin page) overrides the frozen config value. Anything unexpected in that
     // service means "closed": an unknown switch state must never open free text (§0.1 fail-closed).
     let freeTextEnabled = false;
@@ -146,6 +153,9 @@ export function register(app) {
 
   // ---- session attach (fresh / takeover / resume) -------------------------------------------------------------------
   function attach(conn, s, { resumed }) {
+    // §2.8: CAPS belongs to the CONNECTION — every attach (fresh join, takeover, RESUME) starts with none until the
+    // new client sends ACTION CAPS again. Nothing social may be sent before that handshake.
+    s.caps = 0;
     preAuthDone(conn);
     conn.data.session = s; conn.data.st = 'session';
     s.conn = conn; s.ip = conn.ip; s.connectedAt = now();
@@ -317,6 +327,19 @@ export function register(app) {
       return;
     }
     if (conn.closed) return;
+    // D1-6b: trust inputs are read (and an inactivity reset of ≥ TRUST_INACTIVE_DAYS applied) BEFORE the final fresh
+    // re-read — and before this session's persist can stamp last_play_at. Any DB error ends the HELLO like a failed
+    // loadPlayer: a session must never start on unknown trust inputs (§0.1 fail closed).
+    let trustInputs = null;
+    if (app.has('trust')) {
+      try { trustInputs = await app.get('trust').inputs(v.accountId, { resetInactive: true }); } catch (e) {
+        log.error('hello: loading the trust inputs failed', { err: e });
+        send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+        conn.close(CLOSE.GOING_AWAY, 'db');
+        return;
+      }
+      if (conn.closed) return;
+    }
     // R-1: everything above may have waited on the DB (loadPlayer → playtime.blocked → latestSanctionMs). The owner's
     // erase (and POST /v1/account/age) commit in between, so the row read at the start can be stale by now: a session
     // created here would show an erased account in the city, or one that has just declared 'u12', under the old rules.
@@ -390,6 +413,8 @@ export function register(app) {
       s.ageBand = freshBand;                  // a new join reads the band again ("effective at the next join")
       s.accountCreatedMs = accountCreatedMs;
       s.lastSanctionMs = lastSanctionMs;
+      // D1-6b: rebind the trust inputs to the LIVE play-seconds baseline (a takeover keeps the newer s.playSeconds).
+      if (trustInputs) app.get('trust').bind(s, trustInputs);
       // a takeover keeps the live playSeconds (the newer value). Quiet: the new socket is not READY yet — the READY
       // handler sends the one CHAT_MODE event a new client needs.
       refreshChatMode(s, { quiet: true });
@@ -410,6 +435,8 @@ export function register(app) {
     s.playSeconds = p.account.play_seconds; s.tier = tier; s.worldVersion = wv;
     s.accountCreatedMs = accountCreatedMs;
     s.lastSanctionMs = lastSanctionMs;
+    // D1-6b: inputs read before the fresh re-read; the band used for the level is the FRESH one (s.ageBand below).
+    if (trustInputs) app.get('trust').bind(s, trustInputs);
     refreshChatMode(s, { quiet: true });       // the READY handler sends the event (§2.7)
     s.v = V.createValidator();
     const e = s.entity;
@@ -483,6 +510,11 @@ export function register(app) {
     const r = s.v.onState(m.clientMs, m.x, m.z, mode, t, vOk, mountChange);
     if (r.accepted) {
       const e = s.entity;
+      // §0.1 anti-farming: an accepted STATE counts as activity once the avatar has moved > 0.5 m from the last
+      // activity anchor. Comparing single 15 Hz samples would never reach 0.5 m at walking speed, while a player
+      // standing still (or a bot replaying one pose) keeps the anchor in place and therefore still counts as idle.
+      if (!s._activeAt) s._activeAt = { x: e.x, z: e.z };
+      const moved = (m.x - s._activeAt.x) ** 2 + (m.z - s._activeAt.z) ** 2 > 0.25;
       let spd = Math.sqrt(m.vx * m.vx + m.vz * m.vz);
       const cap = vmaxOf(mode) * 1.25;
       if (spd > cap) spd = cap;
@@ -490,6 +522,7 @@ export function register(app) {
       if (y !== m.y) mYClamp.inc();
       e.setPose(m.x, m.z, y, m.yaw, spd, mode, m.flags);
       S.world.relocate(e);
+      if (moved) { s.lastActiveMs = t; s._activeAt.x = m.x; s._activeAt.z = m.z; }
       s.dirty = true;
       s.lastAcceptT = t;
       return;
@@ -533,8 +566,19 @@ export function register(app) {
   function onAction(conn, s, m) {
     if (s.state !== 'active') return;
     if (!s.bAction.take(performance.now())) { rateDrop(conn, s); return; }
+    s.lastActiveMs = now();            // §0.1: any ACTION keeps the anti-farming idle window open
     const V2 = V.vehicles;
     switch (m.type) {
+      // D1-6b / §2.8: capability handshake. The bit belongs to this CONNECTION (attach resets it); from here the
+      // server may send the social events (TRUST now, FRIEND/BENCH by the later WPs through the bus).
+      case ACTION.CAPS: {
+        if (!(m.arg & CAPS.SOCIAL1)) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
+        s.caps = m.arg >>> 0;
+        actionResult(s, m.reqId, ACTION_RESULT.OK);
+        refreshChatMode(s, { forceTrust: true });   // the current level, even if it did not change since admit
+        app.bus.emit('social:caps', { session: s });
+        return;
+      }
       case ACTION.MOUNT: {
         const ref = m.target & 0xffff;
         if (!ref) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
@@ -603,6 +647,7 @@ export function register(app) {
   }
   async function onChat(conn, s, m) {
     if (s.state !== 'active') return;
+    s.lastActiveMs = now();            // §0.1: any CHAT keeps the anti-farming idle window open
     const channel = m.channel, text = m.text;
     if (!s.bChat.take(performance.now())) {
       rateDrop(conn, s);
