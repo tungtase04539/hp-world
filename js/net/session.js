@@ -288,16 +288,26 @@ export function createSession(cfg) {
       return { ok: true, account: r.body.account };
     },
     refresh, ensureAccess,
+    // D1-13: token còn hạn cho lớp HTTP xã hội (js/net/social.js) — tự làm mới; hỏng/không có tài khoản → null.
+    async accessToken() {
+      try { const a = await ensureAccess(); return a && a.ok && a.token ? a.token : null; }
+      catch (e) { return null; }
+    },
     // Xin vé vào (hoặc vị trí hàng chờ). tier = TIER đồ hoạ (máy chủ chỉ ghi nhận).
-    async join(tier) {
+    // D1-13: opts = { meet, place } — chỉ gửi khi có (hash mời #meet/#khu ở lần vào đầu tiên); máy chủ tự quyết định.
+    async join(tier, opts) {
+      const o = opts && typeof opts === 'object' ? opts : {};
+      const extra = {};
+      if (o.meet != null && String(o.meet) !== '') extra.meet = String(o.meet);
+      if (o.place != null && String(o.place) !== '') extra.place = String(o.place);
       let a = await ensureAccess();
       if (!a.ok) return a;
-      let r = await post('/v1/join', { accessToken: a.token, proto: PROTO_VERSION, tier: tier | 0 });
+      let r = await post('/v1/join', { accessToken: a.token, proto: PROTO_VERSION, tier: tier | 0, ...extra });
       if (!r.ok && r.status === 401) {                  // access hết hạn sớm (máy chủ khởi động lại với khoá mới…) → làm mới 1 lần
         access = null;
         a = await ensureAccess();
         if (!a.ok) return a;
-        r = await post('/v1/join', { accessToken: a.token, proto: PROTO_VERSION, tier: tier | 0 });
+        r = await post('/v1/join', { accessToken: a.token, proto: PROTO_VERSION, tier: tier | 0, ...extra });
       }
       if (!r.ok) return r;
       if (r.body.queue) return { ok: true, queue: r.body.queue };

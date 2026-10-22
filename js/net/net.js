@@ -16,7 +16,11 @@ import { createCorrector } from './correct.js';
 import { createTelemetry } from './telemetry.js';
 import { createRemoteAvatars } from './remote_avatars.js';   // C2: người chơi khác instanced (≤ 5 draw call, bảng tên, vòng sáng)
 import { createChat, lowerAgeBands } from '../ui/chat.js';
-import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON } from '../shared/protocol.js';
+import { createSocial, parseInvite } from './social.js';
+import { PHRASE_EMOTE } from '../shared/emotes.js';
+import { presetId } from '../shared/quickchat.js';
+import { emit as hookEmit } from '../gamehooks.js';
+import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON, CAPS, TRUST_CAP_BIT, WEATHER } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
 import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../shared/constants.js';
 import { qaAllowed } from '../qagate.js';
@@ -120,6 +124,122 @@ function build(deps) {
   let statsWait = null;
 
   const serverNow = () => (Number.isFinite(clockOff) ? performance.timeOrigin + performance.now() + clockOff : NaN);
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // D1-13 — mạng xã hội: bắt tay CAPS, phân phối EVENT 10–15 + kênh 3/4/5, API net.social (§2.10).
+  // Hash mời đọc MỘT lần lúc tạo net; D1-13 KHÔNG xoá hash (D1-20 xoá sau sự kiện 'joined').
+  const invite = parseInvite(typeof location !== 'undefined' ? location.hash : '');
+  const socialHttp = createSocial({
+    http: (path, init) => fetch(cfg.http + path, init),
+    getAccess: () => session.accessToken(),
+  });
+  let inviteFresh = !!(invite && (invite.meet || invite.khu));   // meet/place chỉ dùng ở lần /v1/join ĐẦU
+  let sEnabled = false, sTrust = null, sJoined = null;
+  let connEpoch = 0, capsEpoch = -1, readySent = false;
+  let wNow = null, wPlan = null;     // thời tiết hiện tại (WELCOME) + lịch (WORLD) cho wetness()
+  const sSubs = new Map();
+
+  function sOn(evt, fn) {
+    if (typeof fn !== 'function') return () => { };
+    const k = String(evt);
+    let set = sSubs.get(k);
+    if (!set) { set = new Set(); sSubs.set(k, set); }
+    set.add(fn);
+    let off = false;
+    const un = () => { if (off) return; off = true; const s = sSubs.get(k); if (s) { s.delete(fn); if (!s.size) sSubs.delete(k); } };
+    // 'joined' có thể xảy ra trước khi module UI kịp đăng ký (join bắt đầu lúc màn tiêu đề) → phát lại lần cuối.
+    if (k === 'joined' && sJoined) { try { fn(sJoined); } catch (e) { } }
+    return un;
+  }
+  function sEmit(evt, payload) {
+    const set = sSubs.get(evt);
+    if (!set) return;
+    for (const fn of [...set]) { try { fn(payload); } catch (e) { /* listener hỏng không làm hỏng mạng */ } }
+  }
+  // payload 'trust' — capsBits → cờ cùng tên với trustFor(); nextLevel −1 (server) → null cho UI dễ đọc.
+  function trustPayload(a) {
+    const bits = a[6] >>> 0, next = a[1] | 0;
+    return {
+      level: a[0] | 0, nextLevel: next < 0 ? null : next,
+      waitS: Math.max(0, a[2] | 0), needPlayS: Math.max(0, a[3] | 0), needAgeS: Math.max(0, a[4] | 0),
+      reason: a[5] | 0,
+      caps: {
+        freeSay: !!(bits & TRUST_CAP_BIT.FREE_SAY), freeBench: !!(bits & TRUST_CAP_BIT.FREE_BENCH),
+        readFree: !!(bits & TRUST_CAP_BIT.READ_FREE), teaInvite: !!(bits & TRUST_CAP_BIT.TEA_INVITE),
+        dm: !!(bits & TRUST_CAP_BIT.DM), freeDm: !!(bits & TRUST_CAP_BIT.FREE_DM),
+        exactShare: !!(bits & TRUST_CAP_BIT.EXACT_SHARE), friendCode: !!(bits & TRUST_CAP_BIT.FRIEND_CODE),
+      },
+    };
+  }
+  // Gửi CAPS sau READY và sau MỖI RESUMED. Máy chủ đặt lại caps mỗi lần gắn kết nối → hỏi lại theo connEpoch.
+  function sendCaps(force) {
+    if (mode !== 'online' || conn !== 'live') return;
+    if (!force && (!started || !readySent)) return;
+    if (capsEpoch === connEpoch) return;
+    capsEpoch = connEpoch;
+    const ep = connEpoch;
+    action(ACTION.CAPS, 0, CAPS.SOCIAL1, (code) => {
+      if (ep !== connEpoch) return;                 // kết quả của kết nối cũ
+      if (code === ACTION_RESULT.OK) {
+        if (!sEnabled) { sEnabled = true; sEmit('enabled', { caps: CAPS.SOCIAL1 }); }
+        return;
+      }
+      sEnabled = false;
+      if (code === ACTION_RESULT.UNSUPPORTED) {
+        const txt = t('socialOff');
+        if (chat) chat.system(txt, 'system'); else if (ui && ui.toast) ui.toast(txt, 6000);
+      }
+    });
+  }
+  // ACTION có Promise + hạn 5 s → BUSY (máy chủ vẫn là trọng tài; hết hạn chỉ là câu trả lời của client).
+  function socialAction(type, target, arg) {
+    return new Promise((resolve) => {
+      let done = false, timer = 0;
+      const finish = (code) => { if (done) return; done = true; clearTimeout(timer); resolve(code | 0); };
+      timer = setTimeout(() => finish(ACTION_RESULT.BUSY), 5000);
+      action(type | 0, Number(target) | 0, Number(arg) | 0, finish);
+    });
+  }
+  // NFC + cắt 140 điểm mã (js/ui/ime.js cleanOut thuộc D1-15, chưa có → bản nhỏ tại đây).
+  function cleanText(s) {
+    let v = String(s == null ? '' : s).normalize('NFC').trim();
+    const a = Array.from(v);
+    if (a.length > 140) v = a.slice(0, 140).join('');
+    return v;
+  }
+  function sendChannel(channel, text) {
+    const v = cleanText(text);
+    if (!v || mode !== 'online' || conn !== 'live') return false;
+    wpost({ t: 'chat', channel, text: v });
+    tel.inc('chatSent');
+    return true;
+  }
+  // Câu soạn sẵn 39–44 = cử chỉ 1–6 trên client mới (§0.1 "Cử chỉ").
+  function presetEmote(nid, text) {
+    const eid = PHRASE_EMOTE[presetId(text)];
+    if (!eid || nid === netId) return;
+    sEmit('emote', { netId: nid, id: eid });
+    callRaEmote(nid, eid);
+  }
+  function callRaEmote(nid, eid) {
+    if (ra && typeof ra.emote === 'function') { try { ra.emote(nid, eid); } catch (e) { } }
+  }
+  function wetness(serverMs) {
+    try {
+      if (mode !== 'online') return 0;               // chơi một mình → 0
+      const synced = serverNow();
+      const ms = Number.isFinite(serverMs) ? Number(serverMs)
+        : Number.isFinite(synced) ? synced : (wPlan ? Date.now() : NaN);
+      let kind = null;
+      if (wPlan && Number.isFinite(ms)) {
+        for (const w of wPlan) if (w && ms >= Number(w.t0) && ms < Number(w.t1)) { kind = w.kind | 0; break; }
+      }
+      if (kind === null && wNow) kind = wNow.kind | 0;
+      if (kind === WEATHER.DRIZZLE) return 0.5;
+      if (kind === WEATHER.RAIN || kind === WEATHER.THUNDER || kind === WEATHER.STORM) return 1;
+      return 0;
+    } catch (e) { return 0; }
+  }
 
   // ---------------------------------------------------------------------------------------------------------------
   // D0-8: nhớ trên máy này. localStorage có thể ném lỗi (chế độ riêng tư / bị chặn) → mọi truy cập đều try/catch,
@@ -620,6 +740,7 @@ function build(deps) {
   }
   function goSolo() {
     mode = 'solo';
+    sEnabled = false;
     stopConnectWatch();
     if (worker) wpost({ t: 'close' });
     if (ra) { try { ra.dispose(); } catch (e) { } ra = null; }   // một mình: không giữ nhóm vẽ người khác
@@ -636,13 +757,19 @@ function build(deps) {
     joinBusy = true;
     if (conn !== 'lost') conn = 'joining';
     renderPill();
+    // D1-13: hash mời (#meet/#khu) dùng cho tới lần vào ĐẦU TIÊN thành công; máy chủ vẫn quyết định dùng hay bỏ.
+    const joinOpts = inviteFresh && invite ? (invite.meet ? { meet: invite.meet } : { place: invite.khu }) : null;
     let r;
-    try { r = await session.join(tier); } catch (e) { r = { ok: false, error: 'network' }; }
+    try { r = await session.join(tier, joinOpts); } catch (e) { r = { ok: false, error: 'network' }; }
     joinBusy = false;
     if (mode !== 'online') return;
     if (r.ok && r.ticket) {
       queueInfo = null;
+      inviteFresh = false;         // đã vào được: lần nối lại sau không gửi meet/place nữa
       clearServerOld();            // máy chủ đã cùng phiên bản → bỏ lời báo "máy chủ cũ" (nếu có)
+      // D1-13: D1-20 nghe sự kiện này để hiện banner / câu meetIgnored rồi xoá hash.
+      sJoined = { spawnHint: r.spawnHint || null };
+      sEmit('joined', sJoined);
       if (!started) setErr('');    // vào được: xoá lời báo cũ (hàng chờ / lỗi) còn trên màn tiêu đề
       if (conn !== 'lost') conn = 'connecting';
       startConnectWatch();         // hạn WELCOME: hết hạn mà chưa live → Khám phá (NET-NEVER-LIVE-STUCK)
@@ -794,6 +921,8 @@ function build(deps) {
     const w = Math.max(0, Number(waitMin) | 0);
     chatModePending = { mode: mm, reason: r, waitMin: w };
     if (chat) chat.setMode(mm, r, w);
+    sEmit('chatMode', { mode: mm, reason: r, waitMin: w });
+    hookEmit('chatMode', mm, r, w);
   }
   function finishRecon() {
     const r = recon; recon = null;
@@ -860,6 +989,7 @@ function build(deps) {
         return;
       case 'world':
         if (Number.isFinite(m.dayEpoch)) { dayEpoch = m.dayEpoch; dayLength = m.dayLength || dayLength; }
+        wPlan = Array.isArray(m.weather) ? m.weather : null;   // D1-13: lịch thời tiết cho wetness()
         return;
       case 'needTicket': {
         log('cần vé mới:', m.reason);
@@ -881,10 +1011,12 @@ function build(deps) {
 
   function onStatus(m) {
     if (m.s === 'wait' || m.s === 'resuming') {
+      sEnabled = false;
       if (conn === 'live') { tel.inc('reconnects'); enterExplore(); }
       // NET-NEVER-LIVE-STUCK: worker 'wait' trước WELCOME mà đồng hồ đã hết hạn → đang ở một mình, phải nói cho người chơi.
       else if ((conn === 'connecting' || conn === 'joining') && connectWatchExpired()) { enterExplore(); notifyConnectFail(); }
     } else if (m.s === 'closed') {
+      sEnabled = false;
       if (m.code === CLOSE.NORMAL && mode !== 'online') { conn = 'off'; stopConnectWatch(); renderPill(); return; }
       stopConnectWatch();          // worker đã đóng hẳn; nhánh máy-chủ-cũ bên dưới tự hẹn 60 s
       conn = 'closed';
@@ -907,6 +1039,11 @@ function build(deps) {
     if (m.resumed) tel.inc('resumes');
     netId = m.netId;
     dayEpoch = m.dayEpoch; dayLength = m.dayLength || 1440;
+    // D1-13: máy chủ đặt caps = 0 mỗi lần gắn kết nối → tắt xã hội tới khi CAPS mới trả OK; thời tiết lấy từ WELCOME.
+    connEpoch++;
+    sEnabled = false; sTrust = null;
+    wNow = m.weather && typeof m.weather === 'object' ? { ...m.weather } : null;
+    wPlan = null;
     if (!Number.isFinite(clockOff) && Number.isFinite(m.serverTime)) clockOff = m.serverTime - (performance.timeOrigin + performance.now());
     const wasLost = conn === 'lost' || lostShown;   // (thông báo "đã nối lại" chỉ khi đã báo mất)
     conn = 'live';
@@ -931,6 +1068,9 @@ function build(deps) {
     lostSince = 0; newLinkShown = false; clearTimeout(newLinkTimer); newLinkTimer = 0;
     syncDay(true);
     renderPill();
+    // Sau RESUMED: gửi ngay (máy chủ không cần READY nữa). Phiên mới: chỉ sau khi luồng chính đã gửi READY.
+    if (m.resumed) sendCaps(true);
+    else if (started && readySent) sendCaps();
   }
 
   function applySpawn() {
@@ -988,10 +1128,20 @@ function build(deps) {
 
   function onChat(m) {
     tel.inc('chatIn');
+    const ch = m.channel | 0, from = m.from | 0, ref = m.msgRef >>> 0;
+    // Kênh 3/4/5 → sự kiện xã hội (KHÔNG vào luồng chat SAY; D1-15 in dòng riêng).
+    if (ch === CHANNEL.DM) { sEmit('dm', { fno: from, text: m.text, msgRef: ref, mine: false }); return; }
+    if (ch === CHANNEL.DM_SELF) { sEmit('dm', { fno: from, text: m.text, msgRef: ref, mine: true }); return; }
+    if (ch === CHANNEL.BENCH) {
+      sEmit('benchChat', { netId: from, text: m.text, msgRef: ref });
+      presetEmote(from, m.text);                    // câu 39–44 ở ghế cũng phát cử chỉ
+      return;
+    }
     if (!chat) return;
-    if (m.from === 0 && m.channel === CHANNEL.SYSTEM) { chat.add({ text: m.text, kind: 'admin' }); ui.banner('📢 ' + m.text, 5000); return; }
+    if (m.from === 0 && ch === CHANNEL.SYSTEM) { chat.add({ text: m.text, kind: 'admin' }); ui.banner('📢 ' + m.text, 5000); return; }
     if (m.from === netId) { chat.add({ from: m.from, text: m.text, msgRef: m.msgRef, kind: 'self' }); return; }
     chat.add({ from: m.from, name: nameOf(m.from), text: m.text, msgRef: m.msgRef, kind: 'say' });
+    if (ch === CHANNEL.SAY) presetEmote(from, m.text);
   }
 
   function onEvent(type, a) {
@@ -1038,6 +1188,29 @@ function build(deps) {
         else if (kind === SANCTION_KIND.WARN) txt = t('chatWarned');
         else if (kind === SANCTION_KIND.BAN) txt = tf('chatBanned', { FOR: durText(sec, t, tf) });
         if (txt) { if (chat) chat.system(txt, 'error'); ui.banner(txt, 5000); }
+        return;
+      }
+      // ---- D1-13: EVENT 10–15 của Đợt 1 ----
+      case EVENT.EMOTE: {
+        const nid = a[0] | 0, eid = a[1] | 0;
+        sEmit('emote', { netId: nid, id: eid });
+        callRaEmote(nid, eid);
+        return;
+      }
+      case EVENT.LOOK: {
+        const nid = a[0] | 0, lo = a[1] >>> 0, hi = a[2] >>> 0;
+        const bytes = new Uint8Array(8);
+        for (let i = 0; i < 4; i++) { bytes[i] = (lo >>> (i * 8)) & 255; bytes[4 + i] = (hi >>> (i * 8)) & 255; }
+        sEmit('look', { netId: nid, bytes });
+        if (ra && typeof ra.look === 'function') { try { ra.look(nid, bytes); } catch (e) { } }
+        return;
+      }
+      case EVENT.TEA: sEmit('tea', { kind: a[0] | 0, netId: a[1] | 0, inviteId: a[2] >>> 0 }); return;
+      case EVENT.FRIEND: sEmit('friend', { kind: a[0] | 0, fno: a[1] | 0, arg: a[2] | 0 }); return;
+      case EVENT.BENCH: sEmit('bench', { kind: a[0] | 0, benchIdx: (a[1] | 0) - 1, seat: a[2] | 0, freeHere: !!(a[3] | 0), netId: a[4] | 0 }); return;
+      case EVENT.TRUST: {
+        sTrust = trustPayload(a);
+        sEmit('trust', sTrust);
         return;
       }
       default: return;
@@ -1251,6 +1424,7 @@ function build(deps) {
   function curMode() {
     const ps = G.pState, v = ps.mounted;
     if (v) return v.type === 'boat' ? MODE.BOAT : v.type === 'cyclo' ? MODE.CYCLO : MODE.MOTO;
+    if (ps.sit) return MODE.SIT;                       // D1-13: ghế đá (provider pose đặt pState.sit)
     if (!ps.onGround) return MODE.AIR;
     const inp = deps.input.input;
     return inp.run && Math.hypot(inp.forward, inp.right) > 0.05 ? MODE.RUN : MODE.WALK;
@@ -1389,6 +1563,23 @@ function build(deps) {
     get conn() { return conn; },
     get online() { return mode === 'online'; },
     qaOn: QA_ON,     // main.js: __hp.teleport khi đang online chỉ cho localhost / ?qa=1
+    // D1-13 (§2.10) — API giữa mạng và mọi UI xã hội. Không ném; máy chủ là trọng tài cho mọi quyết định.
+    social: {
+      enabled: () => sEnabled,
+      on: sOn,
+      action: socialAction,
+      dmOpen: (fno) => socialAction(ACTION.DM_OPEN, Number(fno) | 0, 0),
+      sendDm: (text) => sendChannel(CHANNEL.DM, text),
+      sendBench: (text) => sendChannel(CHANNEL.BENCH, text),
+      emote: (id) => socialAction(ACTION.EMOTE, 0, Number(id) | 0),
+      stopEmote: () => action(ACTION.EMOTE, 0, 0),
+      trust: () => sTrust,
+      myNetId: () => netId,
+      nameOf: (id) => names.get(id | 0) || '',
+      wetness,
+      invite: () => (invite ? { ...invite } : null),
+      http: socialHttp,
+    },
     // nút Bắt đầu đã mở (boot.finish): đổi chữ thành "Vào thành phố"
     onBootReady() { try { labelTitle(); } catch (e) { } },
     // thế giới đã dựng + người chơi tồn tại
@@ -1412,6 +1603,8 @@ function build(deps) {
         if (!ra && G) ra = createRemoteAvatars({ scene: G.scene, world: G.world, camera: G.camera, tier });
         makeChat();
         wpost({ t: 'ready' });
+        readySent = true;
+        sendCaps();                                   // sau READY (máy chủ chỉ nhận ACTION khi phiên 'active')
         applySpawn();
         syncDay(true);
         if (conn === 'live') ui.toast(t('mpJoined'), 3000);

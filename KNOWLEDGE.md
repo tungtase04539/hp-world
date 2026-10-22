@@ -1053,6 +1053,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `on('worldReady', …)` ngay ở cấp module (dot1.js import tĩnh trước khi main.js emit) thay vì nhét vào `init`, không phải sửa test cũ.
   Chọn chỗ bằng quét lưới + dải vỉa hè từ `ROADS_DT`/RB/`LM_POLY` (không chụp ảnh được); test kiểm cả `LM_PARTS` vì `LM_POLY` bỏ sót
   nhà trong khuôn viên. Mọi chỗ ngồi (không chỉ tâm ghế) phải qua luật lòng đường/nhà/địa danh — ghế trà 4 chỗ rộng hơn ghế đá.
+- **D1-13 `js/net/social.js` + `net.social`:** CAPS chỉ gửi được khi phiên máy chủ đã `active` (SAU READY), nên phải gọi ở
+  `onStart` (sau `wpost ready`) VÀ ở cuối `onWelcome` cho trường hợp WELCOME tới sau; chống gửi trùng bằng "epoch kết nối"
+  (máy chủ đặt `caps = 0` mỗi lần attach/RESUME). Test net nuôi WELCOME phải chờ worker gửi `connect` trước, không thì `doJoin`
+  ghi đè `conn = 'connecting'` và đồng hồ WELCOME 15 s tự hẹn lại mãi (tiến trình test không thoát).
 
 ## 9. Deploy
 
