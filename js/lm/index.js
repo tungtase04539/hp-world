@@ -18,7 +18,7 @@ import { Builder, initKit, signMaterial, HI, lod, seg } from './kit.js';
 export const LM_MODULES = {
   baotang: 'baotang.js',    // Bảo tàng Hải Phòng (66 Điện Biên Phủ) — key cũ 'museum'
   dennghe: 'dennghe.js',    // Đền Nghè (thờ Nữ tướng Lê Chân)
-  dentamky: null,   // Đền Tam Kỳ
+  dentamky: 'dentamky.js',   // Đền Tam Kỳ
   dinhhk: 'dinhhk.js',     // Đình Hàng Kênh
   lechan: 'lechan.js',   // Tượng đài Nữ tướng Lê Chân + quảng trường (tượng điêu khắc thủ tục + bệ + bục + sân, 22/10)
   quanhoa: 'quanhoa.js',    // Quán Hoa (dải phố hoa)
