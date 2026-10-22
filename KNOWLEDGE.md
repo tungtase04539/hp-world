@@ -25,7 +25,11 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 - Ảnh Google Street View / Google Earth / Google Images: CHỈ đối chiếu nội bộ trên máy chủ dự án (giữ ở `audit/`, không phát hành — deploy-pages.yml bỏ `audit/` khỏi Pages).
 - Mô hình/texture: chỉ từ ảnh chủ dự án TỰ CHỤP (`tools/meshy_input/CAPTURE_SPEC.md`) hoặc nguồn giấy phép rõ (Wikimedia PD/CC BY/CC BY-SA + ghi công trong game).
   21/10/2026 GỠ 11 GLB dựng từ ảnh báo chí/web/không rõ nguồn: baotang, dennghe, dentamky, dinhhk, lechan, moto, phuong_a/c/d, quanhoa, thptnq
-  (+ trienlam, viettiep vốn không nạp) — `js/assets.js IP_REMOVED`; bản kiểm kê: `C:/Users/Admin/hp-world-work/ip_glb_audit.json`. Chờ ảnh chủ dự án chụp → Meshy.
+  (+ trienlam, viettiep vốn không nạp) — `js/assets.js IP_REMOVED`; bản kiểm kê: `C:/Users/Admin/hp-world-work/ip_glb_audit.json`. 22/10/2026: dựng lại BẰNG THỦ TỤC (`js/lm/`), không chờ Meshy.
+- **ĐỊA DANH TỰ DỰNG (chủ dự án 22/10/2026):** "các công trình hoàn thiện tốt như cầu Hoàng Văn Thụ thì không cần mô hình Meshy" →
+  mọi địa danh mới/dựng lại làm BẰNG THỦ TỤC theo chuẩn cầu HVT (`js/bridges.js`): kích thước thật từ dữ liệu, vật liệu canvas tự vẽ,
+  gộp theo vật liệu, LOD theo TIER. Không sinh GLB Meshy mới. GLB Meshy còn lại (Nhà hát, Nhà thờ, Bưu điện, Ga, NHNN, chùa…) thay dần
+  khi bản thủ tục đạt chất lượng (so ảnh thật + chủ dự án duyệt), rồi bỏ GLB khỏi `assets.js`/manifest.
 - Biển hiệu cửa hàng: TỪ CHUNG theo loại (PHỞ, CÀ PHÊ…), không tên kinh doanh thật. Tên địa danh/công trình biểu tượng thành phố GIỮ NGUYÊN.
 - Dữ liệu bản đồ: giữ ghi công OSM (ODbL), Overture, Microsoft ML Buildings, Google Open Buildings (CC BY 4.0) trong game.
 
@@ -184,6 +188,9 @@ với `ang = atan2(Δx, Δz)` của 2 đầu way thật.
   trong terrain.js nối sông Cấm ra biển cho thuyền. Nếu đổi gốc toạ độ phải kiểm tra lại các điểm này.
 
 ## 5. Meshy AI — tạo mô hình 3D chất lượng cao
+
+> **TỪ 22/10/2026 KHÔNG DÙNG CHO ĐỊA DANH MỚI** — địa danh tự dựng bằng thủ tục (`js/lm/`, xem §1). Mục này giữ để hiểu/bảo trì
+> các GLB Meshy còn lại cho tới khi chúng được thay.
 
 ### 5.1 Nguyên tắc chọn ảnh đầu vào (photo → 3D)
 1. Ảnh THẬT, license rõ (ưu tiên Wikimedia Commons — tìm qua API search + category).
