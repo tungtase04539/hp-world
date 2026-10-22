@@ -155,6 +155,10 @@ for (const bi of [...per.keys()].sort((a, b) => a - b)) {
 // W7 FIXER: hero CỬA HÀNG của dãy gộp đã tách (process_buildings 10c → RB_HERO_CARRY [tâm lô ·10, chương trình, (giữ: tâm cũ ·10)])
 // sang LÔ chứa điểm tiêu: tâm dãy cũ không còn nhà ⇒ trước đây hero mất. Hero ẢNH: lô đó chưa có hero mà có quan sát của
 // chương trình ⇒ dựng (bỏ ngưỡng đa số/xa: dãy cha đã qua heroPick; giữ ngưỡng nền). Hero GIỮ: vòng keep dưới.
+// FIXER vòng 2: ngưỡng nền của hero CHUYỂN = CARRY_MIN_AREA (15 m²), không phải 25 m² của heroPick — dãy cha (≥ 25 m²) đã qua
+// ngưỡng; lô tách ≥ 3 m mặt phố là đúng MỘT cửa hàng nhà ống (heroStore chỉ cần cạnh ≥ 3 m). 25 m² làm mất 2 hero cửa hàng ảnh
+// dot3 (−66.7, 282.7 lô 21,7 m²; 336.8, −304.1 lô 20,9 m²) — lô CÓ quan sát cửa hàng, chỉ nhỏ (thống kê tách: carrySmall ≠ carryNoObs)
+const CARRY_MIN_AREA = 15;
 const CARRY = RBM.RB_HERO_CARRY || [];
 const nearB = (x10, z10) => { let bi, bd = 36; for (let b = 0; b < D.nB; b++) { const d2 = (CX[b] * 10 - x10) ** 2 + (CZ[b] * 10 - z10) ** 2; if (d2 <= bd) { bd = d2; bi = b; } } return bi; };
 const carryKeep = new Map();   // 'x,z' tâm hero giữ cũ → chỉ số nhà lô
@@ -164,7 +168,8 @@ for (const c of CARRY) {
   if (c.length > 3) { carryKeep.set(c[3] + ',' + c[4], bi); continue; }
   if (OUT_B.has(bi)) { stat.carryHad = (stat.carryHad || 0) + 1; continue; }
   const r = per.get(bi), mine = r ? r.obs.filter((q) => q.p === c[2]) : [];
-  if (!mine.length || AREA[bi] < (c[2] === P.store || c[2] === P.bank ? 25 : 40)) { stat.carryNoObs = (stat.carryNoObs || 0) + 1; continue; }
+  if (!mine.length) { stat.carryNoObs = (stat.carryNoObs || 0) + 1; continue; }
+  if (AREA[bi] < CARRY_MIN_AREA) { stat.carrySmall = (stat.carrySmall || 0) + 1; continue; }
   OUT.push(heroRow(bi, c[2], mine)); OUT_B.add(bi); stat.carryPhoto = (stat.carryPhoto || 0) + 1;
   stat.prog[PROG[c[2]]] = (stat.prog[PROG[c[2]]] || 0) + 1;
 }

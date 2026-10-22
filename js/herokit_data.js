@@ -3,7 +3,7 @@
 //            cờ: 1 mái ngói · 2 rào/cổng · 4 mái che sảnh · 8 bậc thang · 16 cửa vòm · 32 khối cong · 64 hàng cột · 128 điện máy · 256 thời trang · 512 điện thoại,
 //            điểm tiêu x·10, z·10 (nơi tia quan sát chạm mặt nhà: sảnh/mái che/biển đặt ở đoạn mặt tiền đó)]
 export const HERO_PROG = ["none","pagoda","petrol","market","school","bank","hotel","store","office","colonnade"];
-export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":44032,"rbHash":"6e123440","obs":33422,"sameObsAsFacadeFP":true,"hits":41449,"n":706,"prog":{"hotel":46,"colonnade":32,"school":41,"petrol":4,"bank":101,"office":119,"market":5,"store":334,"pagoda":24},"dropped":{"weak":66,"minority":610,"small":113,"far":21},"keepGone":2,"parkPavilion":1,"carryHad":17,"carryNoObs":2,"replacedOld":89,"keepDupBuilding":8,"carryKeep":6,"keep":"herokit_keep_v1.json","keepHash":"aac29fa2","keepN":429,"kept":81};
+export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":44032,"rbHash":"6e123440","obs":33422,"sameObsAsFacadeFP":true,"hits":41449,"n":708,"prog":{"hotel":46,"colonnade":32,"school":41,"petrol":4,"bank":101,"office":119,"market":5,"store":336,"pagoda":24},"dropped":{"weak":66,"minority":610,"small":113,"far":21},"keepGone":2,"parkPavilion":1,"carryHad":17,"carryPhoto":2,"replacedOld":89,"keepDupBuilding":8,"carryKeep":6,"keep":"herokit_keep_v1.json","keepHash":"aac29fa2","keepN":429,"kept":81};
 export const HERO = [
 [-9828,4029,8,14474971,1919373,64,-9909,3855],
 [-9720,3768,8,8362642,-1,4,-9751,3727],
@@ -327,6 +327,7 @@ export const HERO = [
 [-686,10772,7,7698555,4606028,0,-597,10730],
 [-674,10807,7,7303798,3816768,0,-586,10795],
 [-664,-8267,6,15197663,2236962,0,-649,-8297],
+[-664,2860,7,15242586,16777215,256,-650,2882],
 [-659,3069,7,15130838,16777215,256,-648,3001],
 [-652,10838,5,12663868,11938093,0,-556,10836],
 [-651,10648,7,8093313,4343111,0,-592,10643],
@@ -504,6 +505,7 @@ export const HERO = [
 [3335,8445,7,15592423,16579834,257,3369,8414],
 [3358,-3165,7,10177338,15853526,1,3447,-3158],
 [3409,342,7,15592682,16777215,64,3371,264],
+[3432,-3045,7,15790057,-1,0,3463,-3049],
 [3443,-1748,8,14672355,1720207,0,3537,-1742],
 [3455,3087,7,14471870,1249809,0,3402,3027],
 [3470,-6894,7,15855079,1842204,0,3383,-6886],

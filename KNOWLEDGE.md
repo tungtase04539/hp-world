@@ -574,6 +574,10 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   (YẾU: hay sót, lật giữa các lượt) · recall mặt tiền gần/giữa 0,96 · khung x 1,0 · tầng (±1) 0,75 (đếm THIẾU khi đỉnh nhà bị
   cắt) · màu tường 0,99 · kiểu 0,93 · có biển 0,96 · trệt 0,99 · số cây 0,95 · loài cây 0,80 (cây non chống cọc/phượng hay sai) ·
   xe máy đỗ 0,96 · sạp/ô 1,0 · openGround 0,89. Nhiễu lượt-lượt: số nhà ±20 %, tim/mép có thể lật ⇒ dùng theo NHIỀU view/pano.
+- BẪY ghi chú 'communal house gate / cổng đình' (FIXER vòng 2 đợt 7): pano_426 h135 ghi 'communal house gate with blue tiled roof,
+  red flags' nhưng ẢNH là cổng TRƯỜNG THCS (mái ngói xanh + cờ + biển tên trường + băng rôn an toàn giao thông) ⇒ hero chùa dot3
+  (−328,5, 261,7) là SAI; mất nó khi phiếu loãng xuống < 20 % là ĐÚNG, không đưa vào tệp keep. Trước khi giữ/khôi phục hero chùa
+  từ ghi chú 'gate', MỞ ẢNH xem biển cổng.
 
 ### Vật chắn gần camera ↔ ảnh thật (Đợt 6 W6-A, 21/10/2026)
 - Đầu dò tia `tools/qa/pano_blockers.mjs` (W6 đọc ảnh) thấy 795/4.408 view có vật < 8 m chắn ≥ 25 % dải giữa ±20° (TB DS 49,8 %
@@ -1011,6 +1015,22 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (FIXER vòng 2 tích hợp đợt 7 — nhánh `w7int`; Opus):** 3 phát hiện. (1) **2 hero cửa hàng ảnh dot3 mất sau tách
+  dãy** ((−66,7, 282,7) dãy 5ffbd759#2; (336,8, −304,1) dãy 0067bd66#3) — XÁC NHẬN nhưng NGUYÊN NHÂN khác phát hiện: lô đích CÓ quan
+  sát cửa hàng (vết gen_herokit: mine = 1 cả hai), bị bỏ vì ngưỡng diện tích 25 m² của heroPick (lô tách 21,7 / 20,9 m²); thống kê
+  cũ gộp cả hai lý do vào carryNoObs. Sửa ở `tools/gen_herokit.mjs`: hero CHUYỂN dùng `CARRY_MIN_AREA` 15 m² (dãy cha đã qua
+  25 m²; lô ≥ 3 m mặt phố, heroStore chỉ cần cạnh ≥ 3 m), tách thống kê `carryNoObs` / `carrySmall`. Đổi lô theo đa số điểm chạm
+  tia đã thử: KHÔNG đổi lô nào (điểm tiêu đã đúng lô) ⇒ bỏ. Hero 706 → 708 (carryPhoto 2, carryNoObs 0); so dot3 ≤ 8 m chỉ còn
+  thiếu chùa (−328,5) và cửa hàng (134,3, 358,6) lệch 9,8 m. (2) **Chùa (−328,5, 261,7)** — BÁC: ảnh pano_426 h135 là cổng trường
+  THCS (§8b BẪY 'communal house gate'), hero dot3 sai. (3) **pano_275 h135 hero trường vẽ mặt xám trơn** — đúng là bộ hero chưa dựng
+  dãy ki-ốt trước trường; việc của js/herokit.js (ngoài bản gọn), để sau. Sinh lại 2 lần md5 bằng nhau (facade_fp 8bd077b1,
+  buildings_real 5d823642 KHÔNG đổi, herokit 1c44aaad, view_evidence 46e68907). Chụp lại 6 view thấy 2 hero (dGPU, cùng phiên):
+  giám khảo ghép cặp mặt tiền sau 1 / trước 0 / hoà 5 (thắng pano_484 h270). Cổng: check_herokit 708/708, tests ai + wave7_data
+  121/121, pages 24/24, waterbfs, check_assets, paving --strict, evlife, diag full (RTX 4060 t3) + lite (890M t1) 0 lỗi JS, tour 27
+  ảnh. Perf A/B cùng phiên với FIXER vòng 1 (2 lượt xen kẽ, min mỗi góc vì gai tải ô 1 lượt ở CẢ hai bên): RTX 4060 tier 3
+  lệnh vẽ +0,05 %, tam giác +0,06 %, hpReady +0,31 s TB (lượt 1 +0,56 gai, lượt 2 +0,05); Radeon 890M tier 1 lệnh vẽ −0,04 %,
+  tam giác 0,00 %, hpReady −0,08 s. Script/số đo: `int_work/fix2/`.
 
 - **2026-10-22 (FIXER vòng 1 tích hợp đợt 7 — nhánh `w7int`; Opus):** 4 phát hiện phản biện, cả 4 xác nhận và sửa ở bộ sinh.
   (1) **Tách dãy làm mất hero** (16 hero dot3 mất hẳn, 11 trong `herokit_keep_v1`; keepGone 2 → 34): luật hero TÁCH thành

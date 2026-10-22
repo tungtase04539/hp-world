@@ -121,3 +121,13 @@ Cổng trang trọng KHÔNG tới được pano_153 (tường khuôn viên Hải
 
 Giám khảo ghép cặp 36 view (k = 2 đảo thứ tự): mặt tiền 4 / 4 / hoà 28 — thắng pano_547 h270, pano_088 h180/h135; thua pano_275 h135,
 pano_345 h045 (hero trường/ngân hàng dot3 trở lại; bộ dựng hero mới là chỗ thua ảnh — việc của js/herokit.js, chưa làm).
+
+## Sửa sau phản biện tích hợp (FIXER vòng 2, 22/10/2026)
+
+| Phát hiện | Kết luận | Sửa / số |
+|---|---|---|
+| 2 hero cửa hàng ảnh dot3 mất sau tách dãy ((−66,7, 282,7), (336,8, −304,1)) | xác nhận; nguyên nhân thật là ngưỡng 25 m² (lô 21,7 / 20,9 m² CÓ quan sát cửa hàng), không phải điểm tiêu lệch lô | `gen_herokit` hero chuyển `CARRY_MIN_AREA` 15 m², thống kê `carrySmall` riêng; hero 706 → 708 |
+| Chùa (−328,5, 261,7) mất do phiếu loãng | bác: ảnh pano_426 h135 là cổng trường THCS, hero chùa dot3 sai | không đổi |
+| pano_275 h135 hero trường vẽ mặt xám trơn | đúng, việc bộ hero (js/herokit.js), ngoài bản gọn | để sau |
+
+Giám khảo ghép cặp 6 view thấy 2 hero (k = 2 đảo thứ tự): mặt tiền sau 1 / trước 0 / hoà 5 (thắng pano_484 h270).
