@@ -150,6 +150,7 @@ function wallBase(key, base, grime, mask = M_WALL, warm = 0) {
   }
   for (let j = 0; j < C; j++) B.set(t.subarray(j * C * 4, (j + 1) * C * 4), ((OY + j) * SIZE + OX) * 4);
 }
+// W7-C C4: nền tường GIỮ 226 (bản 232 làm S fb_probe lệch xa thật 3,3 SE qua ACES) — ô dưới 0,85 sửa riêng (S_EXP0, P_*, U_SHED, U_HOTEL)
 const WALL = (g = 0.15) => wallBase('w' + (g > 0.6 ? 2 : g > 0.3 ? 1 : 0), 226, g > 0.6 ? 0.9 : g > 0.3 ? 0.45 : 0.12);
 // vết ố chảy dưới bậu cửa sổ (mưa nhiệt đới) — chỉ làm tối pixel tường
 function sillStreaks(x0, x1, ySill, k = 0.18) {
@@ -253,22 +254,23 @@ function hood(x0, x1, y) { rect(x0 - 0.15, y, x1 + 0.15, y + 0.12, [242, 240, 23
 function reveal(x0, y0, x1, y1, d = 0.12) { shade(x0, y1 - d, x1, y1, 0.62); shade(x0, y0, x0 + d * 0.6, y1, 0.75); }
 // HOA SẮT (song cửa sổ): thanh đứng + ngang + hoạ tiết thoi/vòng
 function grille(x0, y0, x1, y1, col, pat = 0) {
-  const n = Math.max(3, Math.round((x1 - x0) / 0.13));
-  for (let k = 0; k <= n; k++) vline(x0 + ((x1 - x0) * k) / n, y0, y1, 0.022, col, M_KEEP);
+  // W7-C C2 (khử lốm đốm G23): song 0,13 → 0,2 m, nét ≥ 0,025 m (1,6 px desktop) — chu kỳ < 8 px vỡ thành nhiễu hạt ở xa
+  const n = Math.max(3, Math.round((x1 - x0) / 0.2));
+  for (let k = 0; k <= n; k++) vline(x0 + ((x1 - x0) * k) / n, y0, y1, 0.026, col, M_KEEP);
   hline(y0 + 0.03, x0, x1, 0.04, col, M_KEEP); hline(y1 - 0.03, x0, x1, 0.04, col, M_KEEP);
   if (pat === 1) {     // thoi chéo
-    const i0 = PX(x0), i1 = PX(x1), j0 = PY(y0), j1 = PY(y1), cs = 0.26;
+    const i0 = PX(x0), i1 = PX(x1), j0 = PY(y0), j1 = PY(y1), cs = 0.42;   // W7-C: ô thoi ×1,6 (lỗ to, ít hơn)
     for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
       const xm = (i + 0.5) / SX - x0, ym = (j + 0.5) / SY - y0;
       const a = Math.abs(((xm + ym) / cs) % 1 - 0.5), b = Math.abs(((xm - ym + 100) / cs) % 1 - 0.5);
-      if (a < 0.06 || b < 0.06) { const p = ((OY + j) * SIZE + OX + i) * 4; B[p] = col[0]; B[p + 1] = col[1]; B[p + 2] = col[2]; B[p + 3] = M_KEEP; }
+      if (a < 0.045 || b < 0.045) { const p = ((OY + j) * SIZE + OX + i) * 4; B[p] = col[0]; B[p + 1] = col[1]; B[p + 2] = col[2]; B[p + 3] = M_KEEP; }
     }
   } else if (pat === 2) {   // vòng tròn (hoa sắt kiểu cũ)
     for (let yy = y0 + 0.25; yy < y1 - 0.1; yy += 0.5) for (let xx = x0 + 0.22; xx < x1 - 0.1; xx += 0.44) {
       const i0 = PX(xx - 0.16), i1 = PX(xx + 0.16), j0 = PY(yy - 0.16), j1 = PY(yy + 0.16);
       for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
         const dx = (i + 0.5) / SX - xx, dy = (j + 0.5) / SY - yy, d = Math.sqrt(dx * dx + dy * dy);
-        if (Math.abs(d - 0.13) < 0.018) { const p = ((OY + j) * SIZE + OX + i) * 4; B[p] = col[0]; B[p + 1] = col[1]; B[p + 2] = col[2]; B[p + 3] = M_KEEP; }
+        if (Math.abs(d - 0.13) < 0.022) { const p = ((OY + j) * SIZE + OX + i) * 4; B[p] = col[0]; B[p + 1] = col[1]; B[p + 2] = col[2]; B[p + 3] = M_KEEP; }
       }
     }
   } else { hline((y0 + y1) / 2, x0, x1, 0.025, col, M_KEEP); }
@@ -277,7 +279,7 @@ function grille(x0, y0, x1, y1, col, pat = 0) {
 function railing(x0, x1, y0, h, col, style = 0) {
   hline(y0 + h, x0, x1, 0.06, col, M_KEEP); hline(y0 + 0.08, x0, x1, 0.04, col, M_KEEP);
   if (style === 1) { for (let y = y0 + 0.2; y < y0 + h - 0.05; y += 0.18) hline(y, x0, x1, 0.025, col, M_KEEP); }   // inox ngang
-  else { const n = Math.round((x1 - x0) / 0.12); for (let k = 0; k <= n; k++) vline(x0 + ((x1 - x0) * k) / n, y0 + 0.08, y0 + h, 0.02, col, M_KEEP); }
+  else { const n = Math.round((x1 - x0) / 0.14); for (let k = 0; k <= n; k++) vline(x0 + ((x1 - x0) * k) / n, y0 + 0.08, y0 + h, 0.026, col, M_KEEP); }   // W7-C C2: 0,12 → 0,14 m, nét 0,026
 }
 // cục nóng điều hoà
 function acUnit(x, y, w = 0.82, h = 0.56) {
@@ -343,6 +345,15 @@ export const SIGN_EXT = {
   // W4-C: mặt kính cửa hàng/ngân hàng/phòng khám (bộ G10 nhà phố hiện đại) — cùng dải biển đầy bay
   G_STORE0: SB_FULL, G_STORE1: SB_FULL, G_STORE2: SB_FULL,
 };
+// W7-C (hợp đồng với WP7-B B7 "hộp nội thất" trong shader): mô-đun trệt có LỖ CỬA MỞ thấy nội thất + hình chữ nhật lỗ cửa
+// [x0, y0, x1, y1] (m trong bay 4 m × trệt 3,9 m, y từ sàn) — B7 thay vùng này bằng hộp tia phân tích. G_SHUT1: chỉ khe chân
+// cửa cuốn hé (y ≤ 0,6); G_GATE: cả lỗ (nửa trái sau cửa xếp).
+export const OPEN_BOX = {
+  G_SHOP0: [0.15, 0.14, 3.85, 2.8], G_SHOP1: [0.15, 0.14, 3.85, 2.8], G_SHOP2: [0.15, 0.14, 3.85, 2.8],
+  G_OPEN0: [0.12, 0.14, 3.88, 2.85], G_OPEN1: [0.12, 0.14, 3.88, 2.85], G_OPEN2: [0.12, 0.14, 3.88, 2.85], G_FOOD: [0.12, 0.14, 3.88, 2.85],
+  G_MOTO: [0.15, 0.14, 3.85, 2.8], G_HARD: [0.15, 0.14, 3.85, 2.8], G_GATE: [0.15, 0.14, 3.85, 2.8], G_SHUT1: [0.12, 0.14, 3.88, 0.6],
+};
+export const OPEN_GROUND = Object.keys(OPEN_BOX);
 // W3-C: biển bảng lớn nhiều tầng (PANEL0.. 2 dải 4×2 m/ô), biển dọc (BLADE0.. 4 dải 1×4 m/ô), biển trên mái (BILL0.. 2 dải/ô)
 export const PANEL_CELLS = 5, BLADE_CELLS = 2, BILL_CELLS = 2;   // vòng 2: PANEL 3 → 5 ô (10 mẫu — phản biện: 6 mẫu lặp lộ ở 253/386)
 function signBand(x0 = SB_FULL[0], x1 = SB_FULL[1]) {
@@ -350,18 +361,38 @@ function signBand(x0 = SB_FULL[0], x1 = SB_FULL[1]) {
   rect(x0, SIGN_Y[0], x1, SIGN_Y[0] + 0.05, [70, 70, 72], M_KEEP); rect(x0, SIGN_Y[1] - 0.05, x1, SIGN_Y[1], [70, 70, 72], M_KEEP);
   shade(x0, SIGN_Y[0] - 0.13, x1, SIGN_Y[0], 0.6);
 }
-// hộp cuốn cửa (cửa cuốn đã kéo lên)
-function shutterBox(x0, x1, y) { rect(x0, y, x1, y + 0.16, [150, 152, 154], M_KEEP); hline(y, x0, x1, 0.02, [90, 90, 90], M_KEEP); }
-// CỬA CUỐN kim loại
-function rollerShutter(x0, y0, x1, y1, col) {
-  vgrad(x0, y0, x1, y1, col, [col[0] * 0.86, col[1] * 0.86, col[2] * 0.86], M_KEEP, 4);
-  for (let y = y0 + 0.04; y < y1; y += 0.075) { hline(y, x0, x1, 0.016, [col[0] * 0.65, col[1] * 0.65, col[2] * 0.65], M_KEEP); hline(y + 0.02, x0, x1, 0.01, [Math.min(255, col[0] * 1.15), Math.min(255, col[1] * 1.15), Math.min(255, col[2] * 1.15)], M_KEEP); }
-  // bẩn chân cửa + khoá
-  shade(x0, y0, x1, y0 + 0.4, 0.85);
-  rect((x0 + x1) / 2 - 0.08, y0 + 0.05, (x0 + x1) / 2 + 0.08, y0 + 0.14, [60, 60, 60], M_KEEP);
-}
 // bậc thềm đá + bóng chân tường
 function threshold(x0 = 0, x1 = CW) { rect(x0, 0, x1, 0.14, [176, 170, 160], M_KEEP); hline(0.14, x0, x1, 0.02, [215, 210, 200], M_KEEP); }
+// ---------- W7-C C2: cửa cuốn gân biên độ thấp + hộp cuốn (đợt 7 gói C) ----------
+// hộp cuốn cửa (cửa cuốn đã kéo lên)
+function shutterBox(x0, x1, y) { rect(x0, y, x1, y + 0.16, [150, 152, 154], M_KEEP); hline(y, x0, x1, 0.02, [90, 90, 90], M_KEEP); }
+// CỬA CUỐN GÂN: lá thép gân sóng chu kỳ 7 cm (ảnh thật 6–8 cm), biên độ THẤP (±10 %: bản cũ vạch 0,65 ⇒ lốm đốm/moiré ở xa),
+// vệt bụi/gỉ dọc mềm, thanh đáy + tay nắm, bẩn chân cửa. m = M_KEEP (thép mạ/bạc) hoặc M_WALL (sơn → shader nhuộm màu nhà:
+// hồng/xanh/lục như pano_539).
+function ribShutter(x0, y0, x1, y1, col, m = M_KEEP, rib = 0.07) {
+  const i0 = PX(x0), i1 = PX(x1), j0 = PY(y0), j1 = PY(y1);
+  const stc = new Float32Array(i1 - i0);   // vệt bụi chảy dọc: theo CỘT (nhanh — vn mỗi pixel làm atlas chậm +15 %)
+  for (let i = i0; i < i1; i++) stc[i - i0] = 0.07 * Math.max(0, vn(((i + 0.5) / SX) * 3.1 + OX * 0.05, 4.1) - 0.45) * 2.2;
+  for (let j = j0; j < j1; j++) {
+    const ym = (j + 0.5) / SY, ph = ((ym - y0) / rib) % 1, fy = 0.55 + 0.45 * (j - j0) / Math.max(1, j1 - j0);
+    const prof = ph < 0.74 ? 0.95 + 0.07 * Math.sin((ph / 0.74) * Math.PI) : 0.84 + 0.06 * Math.cos(((ph - 0.74) / 0.26) * Math.PI * 2);
+    let p = ((OY + j) * SIZE + OX + i0) * 4;
+    for (let i = i0; i < i1; i++, p += 4) {
+      const f = prof * (1 - stc[i - i0] * fy) * (1 + (rnd() - 0.5) * 0.02);
+      B[p] = col[0] * f; B[p + 1] = col[1] * f; B[p + 2] = col[2] * f; B[p + 3] = m;
+    }
+  }
+  vgrad(x0, y0, x1, y0 + 0.1, [col[0] * 0.72, col[1] * 0.72, col[2] * 0.72], [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6], m, 3);   // thanh đáy
+  shade(x0, y0 + 0.1, x1, Math.min(y1, y0 + 0.5), 0.9);
+  for (const xh of [x0 + (x1 - x0) * 0.22, x1 - (x1 - x0) * 0.22]) rect(xh - 0.06, y0 + 0.12, xh + 0.06, y0 + 0.2, [58, 58, 60], M_KEEP);
+  vline(x0 + 0.03, y0, y1, 0.06, [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7], M_KEEP); vline(x1 - 0.03, y0, y1, 0.06, [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7], M_KEEP);   // ray dẫn
+}
+// hộp cuốn (cửa đã kéo lên): vỏ tôn có gân nhẹ + bóng dưới
+function shutterCoil(x0, x1, y) {
+  vgrad(x0, y, x1, y + 0.2, [176, 178, 180], [138, 140, 142], M_KEEP, 3);
+  hline(y + 0.07, x0, x1, 0.015, [120, 122, 124], M_KEEP); hline(y + 0.14, x0, x1, 0.015, [120, 122, 124], M_KEEP);
+  shade(x0, y - 0.08, x1, y, 0.7);
+}
 
 // ---------- CHỮ (canvas nhỏ → độ sáng) ----------
 const WORDS = ['CÀ PHÊ', 'TẠP HOÁ', 'PHỞ BÒ', 'SỬA XE MÁY', 'NHÀ THUỐC', 'THỜI TRANG', 'ĐIỆN THOẠI', 'BÁNH MÌ',
@@ -369,27 +400,43 @@ const WORDS = ['CÀ PHÊ', 'TẠP HOÁ', 'PHỞ BÒ', 'SỬA XE MÁY', 'NHÀ THU
   'BÁNH ĐA CUA', 'NHÀ NGHỈ', 'HẢI SẢN', 'ĐIỆN MÁY'];
 export const SIGN_CELLS = 5;   // 5 ô × 4 dải = 20 biển (shader: si = floor(hash·20))
 const ADS = ['KHOAN CẮT BÊ TÔNG', 'HÚT BỂ PHỐT', 'CHO THUÊ NHÀ', 'SỬA KHOÁ', 'THÔNG CỐNG'];
+// W7-C C2: chữ vẽ ở 2× (nét đậm +30 % bằng strokeText) rồi LẤY MẪU HỘP theo vết pixel đích (bảng tổng tích luỹ) thay vì
+// lấy điểm gần nhất — trước: nét chữ 1-2 px răng cưa/đứt ở 256 px/ô, vỡ thành hạt lốm đốm ở xa. Mặt nạ trả về là Float32
+// độ phủ 0..1 kèm .w/.h (độ phân giải thật 2×); blitText nhận mw/mh của LỜI GỌI (kích thước logic) như cũ.
 function textMask(lines, w, h) {
   if (typeof document === 'undefined' && typeof OffscreenCanvas === 'undefined') return null;
-  const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const W2 = w * 2, H2 = h * 2;
+  const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(W2, H2) : Object.assign(document.createElement('canvas'), { width: W2, height: H2 });
   const g = cv.getContext('2d', { willReadFrequently: true });
-  g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (const L of lines) { g.font = `bold ${Math.round(L.size * h)}px Arial, "Segoe UI", sans-serif`; g.fillText(L.t, w / 2, L.y * h, w * 0.94); }
-  const d = g.getImageData(0, 0, w, h).data, out = new Uint8Array(w * h);
-  for (let i = 0; i < out.length; i++) out[i] = d[i * 4];
-  return out;   // hàng 0 = TRÊN
+  g.fillStyle = '#000'; g.fillRect(0, 0, W2, H2); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineJoin = 'round';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const L of lines) {
+    const px = Math.round(L.size * H2);
+    g.font = `bold ${px}px Arial, "Segoe UI", sans-serif`; g.lineWidth = px * 0.045;
+    g.fillText(L.t, W2 / 2, L.y * H2, W2 * 0.94); g.strokeText(L.t, W2 / 2, L.y * H2, W2 * 0.94);
+  }
+  const d = g.getImageData(0, 0, W2, H2).data;
+  const S = new Float32Array((W2 + 1) * (H2 + 1));   // bảng tổng tích luỹ (hàng 0 = TRÊN)
+  for (let y = 0; y < H2; y++) { let run = 0; for (let x = 0; x < W2; x++) { run += d[(y * W2 + x) * 4] / 255; S[(y + 1) * (W2 + 1) + x + 1] = S[y * (W2 + 1) + x + 1] + run; } }
+  S.w = W2; S.h = H2; S.sat = true;
+  return S;
 }
-// chép mặt nạ chữ vào vùng (mét): chữ = màu col + mặt nạ m
+// chép mặt nạ chữ vào vùng (mét): chữ = màu col + mặt nạ m. Mặt nạ SAT (textMask mới): độ phủ trung bình trên vết pixel đích ≥ 0,4.
 function blitText(mask, mw, mh, x0, y0, x1, y1, col, m, op = 1) {
   if (!mask) { hline((y0 + y1) / 2, x0 + (x1 - x0) * 0.15, x1 - (x1 - x0) * 0.15, (y1 - y0) * 0.35, col, m); return; }
-  const i0 = PX(x0), i1 = PX(x1), j0 = PY(y0), j1 = PY(y1);
-  for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
-    const sx = Math.min(mw - 1, (((i - i0) + 0.5) / (i1 - i0) * mw) | 0), sy = Math.min(mh - 1, ((1 - ((j - j0) + 0.5) / (j1 - j0)) * mh) | 0);
-    const a = mask[sy * mw + sx] / 255; if (a < 0.35) continue;
-    const p = ((OY + j) * SIZE + OX + i) * 4;
-    if (op >= 1) { B[p] = col[0]; B[p + 1] = col[1]; B[p + 2] = col[2]; }
-    else { B[p] += (col[0] - B[p]) * op; B[p + 1] += (col[1] - B[p + 1]) * op; B[p + 2] += (col[2] - B[p + 2]) * op; }   // sơn phai (W3-C)
-    if (m >= 0) B[p + 3] = m;
+  const i0 = PX(x0), i1 = PX(x1), j0 = PY(y0), j1 = PY(y1), W2 = mask.w, H2 = mask.h, R1 = W2 + 1;
+  const fx = W2 / Math.max(1, i1 - i0), fy = H2 / Math.max(1, j1 - j0);
+  for (let j = j0; j < j1; j++) {
+    const ya = Math.floor((j1 - 1 - j) * fy), yb = Math.max(ya + 1, Math.min(H2, Math.floor((j1 - j) * fy)));   // đích hàng j (từ dưới) ↔ nguồn từ trên
+    for (let i = i0; i < i1; i++) {
+      const xa = Math.floor((i - i0) * fx), xb = Math.max(xa + 1, Math.min(W2, Math.floor((i - i0 + 1) * fx)));
+      const a = (mask[yb * R1 + xb] - mask[ya * R1 + xb] - mask[yb * R1 + xa] + mask[ya * R1 + xa]) / ((xb - xa) * (yb - ya));
+      if (a < 0.4) continue;
+      const p = ((OY + j) * SIZE + OX + i) * 4;
+      if (op >= 1) { B[p] = col[0]; B[p + 1] = col[1]; B[p + 2] = col[2]; }
+      else { B[p] += (col[0] - B[p]) * op; B[p + 1] += (col[1] - B[p + 1]) * op; B[p + 2] += (col[2] - B[p + 2]) * op; }   // sơn phai (W3-C)
+      if (m >= 0) B[p + 3] = m;
+    }
   }
 }
 
@@ -407,6 +454,16 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   const FR_WHITE = [236, 236, 232], FR_SILVER = [178, 184, 188], FR_BROWN = [96, 68, 48], FR_GREEN = [58, 96, 72];
   const IRON_D = [40, 40, 40], IRON_W = [228, 228, 224];
 
+  // W7-C: OCH_L/pilaster/louvre/SHUT_C chuyển lên đầu (ô C3 ở chỉ số cũ 13–15 dùng chúng — const sau ô = lỗi TDZ)
+  const OCH_L = [246, 240, 226];   // gờ/phào/khung vữa sáng (nhuộm màu nhà)
+  const pilaster = (x0, x1, y0 = 0, y1 = UPH) => { rect(x0, y0, x1, y1, OCH_L, M_WALL); shade(x1, y0, Math.min(CW, x1 + 0.06), y1, 0.74); shade(x0, y0, x0 + 0.03, y1, 0.9); };
+  const louvre = (x0, y0, x1, y1, col) => {
+    const d = [col[0] * 0.66, col[1] * 0.66, col[2] * 0.66], ds = [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8];
+    rect(x0, y0, x1, y1, col, M_KEEP);
+    for (let y = y0 + 0.06; y < y1 - 0.04; y += 0.085) hline(y, x0 + 0.04, x1 - 0.04, 0.028, ds, M_KEEP);   // W7-C C2: nan chớp 0,07 → 0,085 m, bóng 0,66 → 0,8
+    rect(x0, y0, x1, y0 + 0.04, d, M_KEEP); rect(x0, y1 - 0.04, x1, y1, d, M_KEEP); vline(x0 + 0.02, y0, y1, 0.04, d, M_KEEP); vline(x1 - 0.02, y0, y1, 0.04, d, M_KEEP);
+  };
+  const SHUT_C = [[58, 96, 72], [64, 92, 104], [98, 70, 50], [70, 104, 84], [52, 84, 66]];
   // =================== TẦNG TRÊN — NHÀ ỐNG HIỆN ĐẠI ===================
   cell('U_SLIDE0', W4, UPH, () => {     // cửa sổ nhôm kính lùa khung trắng + hoa sắt trắng + ô văng
     WALL(0.1); slab();
@@ -434,7 +491,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     interior(0.25, 0.2, 3.75, 3.0, 8); glass(0.6, 0.9, 2.4, 2.4, 1, 3); frame(0.6, 0.9, 2.4, 2.4, FR_SILVER, 0.05, 2);
     plants(0.3, 3.7, 0.25); laundry(0.3, 3.7, 2.7);
     const col = [52, 58, 56];
-    for (let x = 0.25; x <= 3.76; x += 0.11) vline(x, 0.2, 3.0, 0.022, col, M_KEEP);
+    for (let x = 0.25; x <= 3.76; x += 0.2) vline(x, 0.2, 3.0, 0.028, col, M_KEEP);   // W7-C C2: song 0,11 → 0,2 m
     for (let y = 0.2; y <= 3.01; y += 0.5) hline(y, 0.25, 3.75, 0.035, col, M_KEEP);
     rect(0.2, 2.95, 3.8, 3.05, col, M_KEEP);
   });
@@ -464,7 +521,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
       glass(x0, 0.65, x0 + 1.2, 2.7, 2, -1);
       for (const [sx, sw] of [[x0, 0.55], [x0 + 0.65, 0.55]]) {   // 2 cánh chớp đóng hờ
         rect(sx, 0.65, sx + sw, 2.7, FR_GREEN, M_KEEP);
-        for (let y = 0.7; y < 2.65; y += 0.075) hline(y, sx + 0.04, sx + sw - 0.04, 0.025, [38, 66, 50], M_KEEP);
+        for (let y = 0.7; y < 2.65; y += 0.09) hline(y, sx + 0.04, sx + sw - 0.04, 0.028, [46, 78, 58], M_KEEP);   // W7-C C2
       }
       sill(x0, x0 + 1.2, 0.65); sillStreaks(x0, x0 + 1.2, 0.55, 0.3);
     }
@@ -474,7 +531,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     rect(0.75, 0.15, 3.25, 2.95, [244, 242, 236], M_WALL); shade(3.25, 0.15, 3.32, 2.95, 0.75);
     interior(0.9, 0.2, 3.1, 2.75, -5);
     const col = [88, 104, 112];
-    rect(0.9, 0.2, 1.95, 2.75, col, M_KEEP); for (let y = 0.25; y < 2.7; y += 0.075) hline(y, 0.94, 1.91, 0.025, [60, 72, 80], M_KEEP);
+    rect(0.9, 0.2, 1.95, 2.75, col, M_KEEP); for (let y = 0.25; y < 2.7; y += 0.09) hline(y, 0.94, 1.91, 0.028, [70, 84, 92], M_KEEP);
     glass(2.05, 1.0, 3.05, 2.7, 2, -1); frame(1.95, 0.2, 3.1, 2.75, [70, 60, 50], 0.07, 1, 2);
     railing(0.8, 3.2, 0.2, 0.95, IRON_D, 0);
   });
@@ -505,22 +562,62 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     for (const x0 of [0.3, 2.4]) { reveal(x0, 0.9, x0 + 1.3, 2.3); glass(x0, 0.9, x0 + 1.3, 2.3, 2, 1); frame(x0, 0.9, x0 + 1.3, 2.3, [120, 100, 80], 0.06, 2); grille(x0, 0.9, x0 + 1.3, 2.3, IRON_D, 0); sillStreaks(x0, x0 + 1.3, 0.85, 0.35); }
     laundry(0.2, 3.8, 2.75);
   });
-  cell('U_KTT1', W4, UPH, () => {      // lô gia bịt lưới B40 + điều hoà + cửa sổ
-    WALL(0.85); slab(0, 0.16);
-    interior(0.2, 0.2, 2.6, 2.8, 4); glass(0.5, 0.9, 2.3, 2.4, 1, 0); laundry(0.25, 2.55, 2.6);
-    for (let x = 0.2; x < 2.62; x += 0.09) vline(x, 0.2, 2.8, 0.015, [70, 74, 72], M_KEEP);
-    for (let y = 0.2; y < 2.82; y += 0.09) hline(y, 0.2, 2.6, 0.015, [70, 74, 72], M_KEEP);
-    acUnit(2.9, 1.2, 0.8, 0.55);
+  // ---- W7-C C3: 3 ô ÍT DÙNG NHẤT (histogram sử dụng đo trong game, docs/wave7/WP7-C.md: U_KTT1 0,02 %, U_CURT0/U_CURT1 0,01 %)
+  // → mô-đun tầng trên phố cũ/thuộc địa mới. Tên cũ còn là BÍ DANH trỏ ô tương đương (U_KTT1 → U_KTT0, U_CURT0 → U_CURT2,
+  // U_CURT1 → U_CURT3, cuối hàm) nên SETS cũ của citygen chạy y nguyên; WP7-B tham chiếu tên mới.
+  cell('U_LOUV_RAIL', W4, UPH, () => { // nhà ống phố cũ: cửa đi 4 cánh (trên nan chớp, dưới pa-nô) ra ban công lan can SƠN màu
+    WALL(0.4); slab();
+    const pc = SHUT_C[(rnd() * SHUT_C.length) | 0], pd = [pc[0] * 0.8, pc[1] * 0.8, pc[2] * 0.8];
+    reveal(0.7, 0.24, 3.3, 2.55); interior(0.7, 0.24, 3.3, 2.55, -2);
+    for (let k = 0; k < 2; k++) {                                   // 2 cánh trái ĐÓNG
+      const x0 = 0.72 + k * 0.65, x1 = x0 + 0.63;
+      louvre(x0, 1.28, x1, 2.53, pc); rect(x0, 0.26, x1, 1.26, pc, M_KEEP); rect(x0 + 0.09, 0.36, x1 - 0.09, 1.16, pd, M_KEEP); shade(x0 + 0.09, 1.1, x1 - 0.09, 1.16, 0.8);
+      vline(x1, 0.26, 2.53, 0.03, [pc[0] * 0.6, pc[1] * 0.6, pc[2] * 0.6], M_KEEP);
+    }
+    rect(2.04, 0.3, 3.2, 2.42, [200, 186, 166], M_KEEP, 0.5);       // 2 cánh phải MỞ: rèm mỏng trong phòng
+    for (let x = 2.08; x < 3.15; x += 0.15) shade(x, 0.3, x + 0.05, 2.42, 0.84);   // nếp rèm
+    rect(3.18, 0.26, 3.3, 2.53, [pc[0] * 0.7, pc[1] * 0.7, pc[2] * 0.7], M_KEEP);   // cánh mở nhìn nghiêng
+    glass(0.7, 2.62, 3.3, 2.86, 2, -1); frame(0.7, 2.6, 3.3, 2.88, [pc[0] * 0.75, pc[1] * 0.75, pc[2] * 0.75], 0.05, 4, 1);   // ô thoáng
+    hood(0.6, 3.4, 2.92);
+    rect(0.15, 0.1, 3.85, 0.22, [236, 234, 228], M_WALL); shade(0.15, 0.02, 3.85, 0.1, 0.65);   // mép sàn ban công
+    for (let k = 0; k < 3; k++) { const x = R(0.35, 3.3); rect(x, 0.22, x + 0.25, 0.44, [150, 80, 50], M_KEEP); disc(x + 0.125, 0.58, 0.16, [R(50, 74), R(92, 124), R(46, 62)], M_KEEP); }
+    const RC = [[64, 104, 86], [150, 64, 52], [48, 78, 126], [214, 212, 204]], rc = RC[(rnd() * RC.length) | 0];
+    railing(0.25, 3.75, 0.22, 0.98, rc, 0); hline(1.2, 0.25, 3.75, 0.06, [rc[0] * 0.85, rc[1] * 0.85, rc[2] * 0.85], M_KEEP);
+    hline(0.62, 0.25, 3.75, 0.04, rc, M_KEEP);                       // đai giữa lan can
+    sillStreaks(0.2, 3.8, 0.08, 0.22);
   });
-  // =================== VĂN PHÒNG / KHÁCH SẠN KÍNH ===================
-  cell('U_CURT0', W4, UPH, () => {     // vách kính xanh lục + đố nhôm
-    skyGlass(0, 0.6, W4, UPH, [172, 200, 198], [92, 120, 122], 0.55); vgrad(0, 0, W4, 0.6, [96, 118, 120], [80, 100, 104], M_KEEP, 3);   // W3-C: kính xanh lục PHẢN TRỜI (trước: gradient tối)
-    for (const x of [0, 1.33, 2.66, 4]) vline(x, 0, UPH, 0.08, [180, 186, 190], M_KEEP);
-    hline(0.6, 0, W4, 0.07, [180, 186, 190], M_KEEP); hline(0.04, 0, W4, 0.08, [150, 156, 160], M_KEEP);
+  cell('U_FRENCH', W4, UPH, () => {    // cửa sổ kiểu Pháp CAO (porte-fenêtre) giữa bay: khung vữa + gờ đầu cửa, 2 cánh kính đố ngang, chớp lật MỞ áp tường, lan can Juliet
+    WALL(0.55); slab(0, 0.16);
+    pilaster(0, 0.24); pilaster(3.76, 4.0);
+    rect(0, 3.0, W4, UPH, OCH_L, M_WALL); shade(0, 2.92, W4, 3.0, 0.66);
+    rect(1.08, 0.18, 2.92, 2.86, OCH_L, M_WALL); shade(2.92, 0.18, 2.99, 2.86, 0.72);
+    rect(0.98, 2.86, 3.02, 2.98, [250, 246, 236], M_WALL); shade(0.98, 2.8, 3.02, 2.86, 0.7);
+    const pc = SHUT_C[(rnd() * SHUT_C.length) | 0], fc = [pc[0] * 0.8, pc[1] * 0.8, pc[2] * 0.8];
+    interior(1.2, 0.2, 2.8, 2.76, -6);
+    glass(1.24, 0.24, 1.98, 2.72, 2, 0); glass(2.02, 0.24, 2.76, 2.72, 2, -1); shade(1.24, 0.24, 1.98, 2.72, 0.82);
+    frame(1.24, 0.24, 1.98, 2.72, fc, 0.06, 1, 4); frame(2.02, 0.24, 2.76, 2.72, fc, 0.06, 1, 4);
+    louvre(0.5, 0.24, 1.06, 2.72, pc); louvre(2.94, 0.24, 3.5, 2.72, pc);
+    shade(0.45, 0.24, 0.5, 2.72, 0.82); shade(3.5, 0.24, 3.55, 2.72, 0.82);
+    railing(1.12, 2.88, 0.2, 0.9, IRON_D, 0); hline(0.62, 1.12, 2.88, 0.05, IRON_D, M_KEEP);
+    sill(1.2, 2.8, 0.2); sillStreaks(1.0, 3.0, 0.14, 0.25);
   });
-  cell('U_CURT1', W4, UPH, () => {     // kính bạc + dải spandrel
-    glass(0, 0.9, W4, UPH, 0, -1); rect(0, 0, W4, 0.9, [196, 200, 204], M_KEEP);
-    for (const x of [0, 2, 4]) vline(x, 0, UPH, 0.08, [120, 126, 132], M_KEEP); hline(0.9, 0, W4, 0.06, [120, 126, 132], M_KEEP);
+  cell('U_LOUV_TUBE', W4, UPH, () => { // nhà ống cũ: 1 cửa sổ rộng 4 cánh CHỚP GỖ (2 ngoài đóng, 2 giữa mở thấy kính tối), song sắt thưa, ô văng bê tông
+    WALL(0.35); slab();
+    const pc = SHUT_C[(rnd() * SHUT_C.length) | 0], w = 3.1 / 4;
+    reveal(0.45, 1.0, 3.55, 2.5); interior(0.45, 1.0, 3.55, 2.5, -4);
+    for (let k = 0; k < 4; k++) {
+      const x0 = 0.45 + k * w, x1 = x0 + w;
+      if (k === 0 || k === 3) louvre(x0 + 0.01, 1.02, x1 - 0.01, 2.48, pc);
+      else {
+        const hinge = k === 1 ? x0 : x1 - 0.12;
+        glass(k === 1 ? x0 + 0.14 : x0 + 0.02, 1.04, k === 1 ? x1 - 0.02 : x1 - 0.14, 2.46, 1, -1);
+        rect(hinge, 1.02, hinge + 0.12, 2.48, [pc[0] * 0.7, pc[1] * 0.7, pc[2] * 0.7], M_KEEP);
+      }
+    }
+    frame(0.45, 1.0, 3.55, 2.5, [pc[0] * 0.75, pc[1] * 0.75, pc[2] * 0.75], 0.06, 4, 1);
+    for (let x = 0.53; x < 3.5; x += 0.2) vline(x, 1.0, 2.5, 0.03, [52, 52, 50], M_KEEP);
+    hood(0.45, 3.55, 2.6); sill(0.45, 3.55, 1.0); sillStreaks(0.45, 3.55, 0.92, 0.3);
+    softStreak(3.6, 0.08, 2.6, 1.2, 0.18);
   });
   cell('U_RIB', W4, UPH, () => {       // băng cửa sổ ngang (công sở hiện đại)
     WALL(0.2); slab(0, 0.3);
@@ -532,7 +629,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     WALL(0.4); slab();
     rect(1.05, 0.6, 2.95, 2.75, [246, 244, 238], M_WALL); shade(2.95, 0.6, 3.02, 2.75, 0.75);
     glass(1.2, 0.7, 2.8, 2.6, 0, 3); frame(1.2, 0.7, 2.8, 2.6, FR_WHITE, 0.07, 2, 3);
-    for (const sx of [0.62, 2.82]) { rect(sx, 0.7, sx + 0.56, 2.6, FR_GREEN, M_KEEP); for (let y = 0.75; y < 2.55; y += 0.075) hline(y, sx + 0.04, sx + 0.52, 0.025, [38, 66, 50], M_KEEP); }
+    for (const sx of [0.62, 2.82]) { rect(sx, 0.7, sx + 0.56, 2.6, FR_GREEN, M_KEEP); for (let y = 0.75; y < 2.55; y += 0.09) hline(y, sx + 0.04, sx + 0.52, 0.028, [46, 78, 58], M_KEEP); }
     rect(0.95, 2.8, 3.05, 2.95, [248, 246, 240], M_WALL); shade(0.95, 2.72, 3.05, 2.8, 0.7);
     sill(1.2, 2.8, 0.7);
   });
@@ -542,8 +639,8 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     rect(0, 0, 0.18, UPH, [244, 242, 236], M_WALL); shade(0.18, 0, 0.24, UPH, 0.8);
   });
   cell('U_SHED', W4, UPH, () => {      // tôn sóng vách kho (nhuộm màu)
-    vgrad(0, 0, W4, UPH, [222, 222, 220], [200, 200, 198], M_WALL, 4);
-    for (let x = 0; x < W4; x += 0.2) { vline(x, 0, UPH, 0.05, [170, 170, 168], M_WALL); vline(x + 0.08, 0, UPH, 0.03, [240, 240, 238], M_WALL); }
+    vgrad(0, 0, W4, UPH, [236, 236, 234], [220, 220, 218], M_WALL, 4);   // W7-C C4: sáng hơn (tường ≥ 0,85), gân tương phản thấp hơn
+    for (let x = 0; x < W4; x += 0.2) { vline(x, 0, UPH, 0.05, [196, 196, 194], M_WALL); vline(x + 0.08, 0, UPH, 0.03, [248, 248, 246], M_WALL); }
     for (let k = 0; k < 6; k++) { const x = R(0, W4); rect(x, 0, x + R(0.1, 0.4), R(0.4, 2.5), [150, 110, 80], M_KEEP, 0.35); }
   });
 
@@ -578,13 +675,13 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     glass(2.4, 0.14, 3.85, 2.7, 0, -1); frame(2.4, 0.14, 3.85, 2.7, FR_SILVER, 0.06, 2);
     tubeLight(0.3, 3.7, 2.65); signBand();
   });
-  cell('G_SHUT0', W4, GH, () => {      // cửa cuốn bạc đóng
+  cell('G_SHUT0', W4, GH, () => {      // cửa cuốn THÉP MẠ đóng — W7-C: gân sóng 7 cm biên độ thấp + vệt bụi (bỏ vạch tối 7,5 cm)
     groundWall(0.25); threshold();
-    rollerShutter(0.12, 0.14, 3.88, 2.8, [190, 194, 198]); shutterBox(0.12, 3.88, 2.8); signBand();
+    ribShutter(0.12, 0.14, 3.88, 2.8, [184, 188, 190], M_KEEP); shutterCoil(0.12, 3.88, 2.8); signBand();
   });
-  cell('G_SHUT1', W4, GH, () => {      // cửa cuốn sơn xanh, hé chân (lộ tối)
+  cell('G_SHUT1', W4, GH, () => {      // cửa cuốn sơn xanh, hé chân (lộ tối) — W7-C C2: lá gân biên độ thấp (ribShutter)
     groundWall(0.35); threshold();
-    rollerShutter(0.12, 0.6, 3.88, 2.8, [96, 138, 128]); interior(0.12, 0.14, 3.88, 0.6, -10); shutterBox(0.12, 3.88, 2.8); signBand();
+    ribShutter(0.12, 0.6, 3.88, 2.8, [96, 138, 128], M_KEEP); interior(0.12, 0.14, 3.88, 0.6, -10); shutterCoil(0.12, 3.88, 2.8); signBand();
   });
   cell('G_GLASS', W4, GH, () => {      // mặt kính cửa hàng hiện đại
     groundWall(0.1); threshold();
@@ -704,12 +801,12 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   });
   // =================== LAN CAN MÁI (0,9 m) ===================
   cell('P_PLAIN', W4, 0.9, () => {
-    WALL(0.4); rect(0, 0.78, W4, 0.9, [238, 236, 230], M_WALL); shade(0, 0.7, W4, 0.78, 0.7);
-    for (let i = 0; i < 3; i++) { const x = R(0, W4); shade(x, 0.0, x + R(0.1, 0.4), 0.7, 0.85); }
+    WALL(0.3);   // W7-C C4 rect(0, 0.78, W4, 0.9, [238, 236, 230], M_WALL); shade(0, 0.7, W4, 0.78, 0.7);
+    for (let i = 0; i < 3; i++) { const x = R(0, W4); shade(x, 0.0, x + R(0.1, 0.4), 0.7, 0.92); }   // W7-C C4
   });
   cell('P_BALU', W4, 0.9, () => {
-    WALL(0.6); rect(0, 0, W4, 0.14, [236, 234, 228], M_WALL); rect(0, 0.76, W4, 0.9, [244, 242, 236], M_WALL); shade(0, 0.7, W4, 0.76, 0.7);
-    for (let x = 0.12; x < 3.95; x += 0.25) { rect(x, 0.14, x + 0.12, 0.7, [238, 236, 230], M_WALL); shade(x + 0.12, 0.14, x + 0.25, 0.7, 0.62); }
+    WALL(0.3); rect(0, 0, W4, 0.14, [236, 234, 228], M_WALL); rect(0, 0.76, W4, 0.9, [244, 242, 236], M_WALL); shade(0, 0.7, W4, 0.76, 0.78);   // W7-C C4
+    for (let x = 0.12; x < 3.95; x += 0.25) { rect(x, 0.14, x + 0.12, 0.7, [240, 238, 232], M_WALL); shade(x + 0.12, 0.14, x + 0.25, 0.7, 0.86); }   // W7-C C4: khe con tiện 0,62 → 0,86
   });
   // =================== MÁI (4×4 m) ===================
   cell('R_CONC', 4, 4, () => {         // sàn mái bê tông: ố, nứt, vệt nước đọng (nhuộm màu mái)
@@ -860,15 +957,6 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   // ốp alu, cao tầng hiện đại, cây leo, trệt MỞ theo loại hàng (cà phê, quần áo, đồ gỗ, quán ăn, showroom), tường hồi lộ
   // (ố/xi măng thô/quảng cáo sơn), mái hiên TÔN, biển bảng lớn nhiều tầng, biển dọc, biển quảng cáo trên mái. Từ CHUNG, 0 thương hiệu.
   // ======================================================================================
-  const OCH_L = [246, 240, 226];   // gờ/phào/khung vữa sáng (nhuộm màu nhà)
-  const pilaster = (x0, x1, y0 = 0, y1 = UPH) => { rect(x0, y0, x1, y1, OCH_L, M_WALL); shade(x1, y0, Math.min(CW, x1 + 0.06), y1, 0.74); shade(x0, y0, x0 + 0.03, y1, 0.9); };
-  const louvre = (x0, y0, x1, y1, col) => {
-    const d = [col[0] * 0.66, col[1] * 0.66, col[2] * 0.66];
-    rect(x0, y0, x1, y1, col, M_KEEP);
-    for (let y = y0 + 0.06; y < y1 - 0.04; y += 0.07) hline(y, x0 + 0.04, x1 - 0.04, 0.022, d, M_KEEP);
-    rect(x0, y0, x1, y0 + 0.04, d, M_KEEP); rect(x0, y1 - 0.04, x1, y1, d, M_KEEP); vline(x0 + 0.02, y0, y1, 0.04, d, M_KEEP); vline(x1 - 0.02, y0, y1, 0.04, d, M_KEEP);
-  };
-  const SHUT_C = [[58, 96, 72], [64, 92, 104], [98, 70, 50], [70, 104, 84], [52, 84, 66]];
   const column = (xc, w, y0, y1) => {     // cột tròn: thân sáng + rãnh soi + bóng khối tròn
     vgrad(xc - w / 2, y0, xc + w / 2, y1, [246, 244, 238], [236, 234, 228], M_WALL, 3);
     shade(xc + w * 0.18, y0, xc + w / 2, y1, 0.8); shade(xc - w / 2, y0, xc - w * 0.36, y1, 0.9);
@@ -919,7 +1007,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     rect(2.3, 0.25, 3.7, 1.7, [118, 128, 132], M_KEEP); for (let x = 2.32; x < 3.68; x += 0.12) vline(x, 0.25, 1.7, 0.04, [92, 100, 104], M_KEEP);
     laundry(0.35, 3.65, 2.75); plants(0.35, 2.2, 0.28);
     const col = [74, 62, 54];
-    for (let x = 0.3; x <= 3.71; x += 0.12) vline(x, 0.25, 2.95, 0.022, col, M_KEEP);
+    for (let x = 0.3; x <= 3.71; x += 0.22) vline(x, 0.25, 2.95, 0.028, col, M_KEEP);   // W7-C C2: 0,12 → 0,22 m
     for (let y = 0.25; y <= 2.96; y += 0.55) hline(y, 0.3, 3.7, 0.04, col, M_KEEP);
     for (let k = 0; k < 6; k++) softStreak(R(0.1, 3.9), R(0.04, 0.12), R(1.6, 2.9), R(0.8, 2.2), R(0.2, 0.36));   // vệt gỉ/ố chảy
   });
@@ -938,8 +1026,8 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   cell('U_NET', W4, UPH, () => {       // ĐANG XÂY: phủ kín lưới che (xanh lá/ đen) — thấy lờ mờ khung + giàn giáo phía sau
     wallBase('cem', 168, 0.7, M_KEEP); interior(0.3, 0.3, 3.7, 2.95, -10);
     vgrad(0, 0, W4, UPH, [52, 116, 74], [40, 96, 60], M_KEEP, 6);
-    for (let y = 0; y < UPH; y += 0.14) hline(y, 0, W4, 0.012, [30, 76, 46], M_KEEP);
-    for (let x = 0; x < W4; x += 0.14) vline(x, 0, UPH, 0.012, [34, 84, 50], M_KEEP);
+    for (let y = 0; y < UPH; y += 0.28) hline(y, 0, W4, 0.02, [40, 92, 58], M_KEEP);   // W7-C C2: lưới 0,14 → 0,28 m, nhạt hơn
+    for (let x = 0; x < W4; x += 0.28) vline(x, 0, UPH, 0.02, [42, 98, 60], M_KEEP);
     for (const x of [0.6, 2.6]) shade(x, 0, x + 0.08, UPH, 0.7);
     shade(0, 0.0, W4, 0.25, 0.75); shade(0, 1.6, W4, 1.68, 0.8);
   });
@@ -1063,8 +1151,8 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   });
   // ---- tường hồi/hông LỘ ra phố (W3-C "không tường trống") ----
   cell('S_EXP0', W4, UPH, () => {      // tường hồi phơi mưa: ố đen chảy dọc, rêu chân, mảng ẩm, 2 lỗ thông gió song sắt
-    WALL(0.95);
-    for (let k = 0; k < 9; k++) softStreak(R(0.1, 3.9), R(0.05, 0.22), UPH, R(0.8, 3.1), R(0.16, 0.34));
+    WALL(0.3);   // W7-C C4: nền ố nặng 0,95 → 0,3 (vệt ố riêng bên dưới vẫn giữ) — độ chói tường ≥ 0,85
+    for (let k = 0; k < 9; k++) softStreak(R(0.1, 3.9), R(0.05, 0.22), UPH, R(0.8, 3.1), R(0.1, 0.22));   // W7-C C4: ố 0,16–0,34 → 0,1–0,22 (độ chói tường ≥ 0,85)
     softStreak(2.0, 3.0, 0.5, 0.5, 0.12);
     for (const x of [0.7, 2.9]) if (rnd() < 0.7) { const y = R(1.6, 2.3); rect(x, y, x + 0.42, y + 0.32, [40, 38, 36], M_KEEP); for (let k = 1; k < 5; k++) vline(x + k * 0.084, y, y + 0.32, 0.02, [150, 146, 140], M_KEEP); }
   });
@@ -1144,7 +1232,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   // phòng khám, thuộc địa/biệt thự CHI TIẾT hơn (trán cửa, lan can con tiện, chớp lật MỞ, trệt đá kẻ mạch), lan can mái
   // có GỜ PHÀO + con tiện, dải PHÀO (texture cho gờ 3D citygen). Đặt SAU BILL → chỉ số ô cũ giữ nguyên. 10 ô (còn 1 chỗ trống).
   // ======================================================================================
-  const STONE = [232, 226, 212], STONE_D = [196, 190, 176], GRANITE = [128, 126, 124], ALU_D = [36, 38, 42];
+  const STONE = [232, 226, 212], STONE_D = [220, 214, 200], GRANITE = [128, 126, 124], ALU_D = [36, 38, 42];
   cell('U_HOTEL', W4, UPH, () => {     // khách sạn/tháp văn phòng: TRỤ ĐÁ kem 2 mép bay (ghép = trụ 0,9 m) + kính cao trọn tầng + dải spandrel đá
     rect(0, 0, W4, UPH, STONE, M_WALL);
     for (const [a, b] of [[0, 0.45], [3.55, 4]]) { rect(a, 0, b, UPH, [240, 236, 224], M_WALL); }
@@ -1256,11 +1344,11 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     rect(0, 3.55, W4, GH, OCH_L, M_WALL); shade(0, 3.48, W4, 3.55, 0.6);
   });
   cell('P_COL', W4, 0.9, () => {       // lan can mái thuộc địa/tân cổ điển: GỜ PHÀO đáy (răng cưa) + con tiện + mũ lan can
-    WALL(0.6);
+    WALL(0.3);   // W7-C C4
     rect(0, 0, W4, 0.2, [246, 242, 232], M_WALL); shade(0, 0, W4, 0.04, 0.6);
     for (let x = 0.04; x < 4; x += 0.16) { rect(x, 0.04, x + 0.08, 0.1, [214, 208, 196], M_WALL); }      // răng cưa
     rect(0, 0.74, W4, 0.9, [248, 244, 236], M_WALL); shade(0, 0.7, W4, 0.74, 0.66);
-    for (let x = 0.1; x < 3.95; x += 0.2) { rect(x, 0.2, x + 0.1, 0.7, [240, 236, 226], M_WALL); shade(x + 0.1, 0.2, x + 0.18, 0.7, 0.6); }
+    for (let x = 0.1; x < 3.95; x += 0.2) { rect(x, 0.2, x + 0.1, 0.7, [242, 238, 228], M_WALL); shade(x + 0.1, 0.2, x + 0.18, 0.7, 0.82); }   // W7-C C4
     for (const x of [0, 3.84]) rect(x, 0.2, x + 0.16, 0.74, [246, 242, 232], M_WALL);   // trụ lan can 2 mép bay
   });
   cell('D_CORN', 4, 1, () => {         // DẢI PHÀO (mặt gờ 3D citygen): 3 lớp gờ + răng cưa + bóng dưới — nhuộm màu tường
@@ -1386,11 +1474,30 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     rect(2.55, 0.15, 3.5, 2.6, [92, 74, 58], M_KEEP);   // cửa đi gỗ
     plants(0.3, 3.7, 0.15); laundry(0.35, 3.65, 2.75);
     const cr = rnd(), col = cr < 0.4 ? [64, 72, 68] : cr < 0.75 ? [196, 198, 192] : [110, 78, 58];   // xám xanh / sơn trắng / gỉ (vòng 2: bớt nâu tối)
-    for (let x = 0.05; x <= 3.96; x += 0.12) vline(x, 0.0, 3.3, 0.024, col, M_KEEP);
+    for (let x = 0.05; x <= 3.96; x += 0.2) vline(x, 0.0, 3.3, 0.03, col, M_KEEP);   // W7-C C2: 0,12 → 0,2 m
     for (const y of [0.05, 1.05, 2.05, 3.2]) hline(y, 0, 4, 0.05, col, M_KEEP);
     rect(0, 3.12, 4, 3.3, [col[0] * 0.9, col[1] * 0.9, col[2] * 0.9], M_KEEP);   // khung đỉnh + mép mái tôn
     for (let k = 0; k < 4; k++) { const x = R(0.2, 3.8); shade(x, 0, x + R(0.03, 0.08), R(1.0, 3.1), 0.82); }   // vệt gỉ
   });
+  // ---- W7-C C3: Ô TRỐNG cuối atlas → U_ARCH_LOUV: 2 cửa sổ VÒM cao, chớp gỗ lật ĐÓNG ở phần chữ nhật, ô quạt kính có đố toả tia
+  cell('U_ARCH_LOUV', W4, UPH, () => {
+    WALL(0.6); slab(0, 0.16);
+    rect(0, 2.98, W4, UPH, OCH_L, M_WALL); shade(0, 2.9, W4, 2.98, 0.66);
+    const pc = SHUT_C[(rnd() * SHUT_C.length) | 0];
+    for (const x0 of [0.5, 2.3]) {
+      archFill(x0 - 0.12, 0.5, x0 + 1.32, 2.88, OCH_L, M_WALL); shade(x0 + 1.32, 0.5, x0 + 1.39, 2.6, 0.75);
+      archFill(x0, 0.6, x0 + 1.2, 2.78, [46, 44, 42], M_KEEP);
+      archFill(x0 + 0.06, 0.66, x0 + 1.14, 2.72, [92, 100, 104], M_GLASS); glass(x0 + 0.06, 2.15, x0 + 1.14, 2.4, 2, -1);
+      const cx = x0 + 0.6, cy = 2.15;
+      for (const ang of [Math.PI * 0.25, Math.PI * 0.5, Math.PI * 0.75]) for (let t = 0.04; t < 0.52; t += 0.03) rect(cx + Math.cos(ang) * t - 0.02, cy + Math.sin(ang) * t - 0.02, cx + Math.cos(ang) * t + 0.02, cy + Math.sin(ang) * t + 0.02, [70, 60, 50], M_KEEP);
+      hline(2.15, x0 + 0.06, x0 + 1.14, 0.05, [70, 60, 50], M_KEEP);
+      louvre(x0 + 0.06, 0.66, x0 + 0.59, 2.12, pc); louvre(x0 + 0.61, 0.66, x0 + 1.14, 2.12, pc);
+      rect(x0 + 0.5, 2.72, x0 + 0.7, 2.98, [250, 248, 242], M_WALL);
+      sill(x0, x0 + 1.2, 0.6); sillStreaks(x0, x0 + 1.2, 0.5, 0.28);
+    }
+  });
+  // bí danh tên cũ (ô đã thay nội dung ở W7-C) → ô tương đương còn giữ: SETS cũ trong citygen không đổi hành vi bất ngờ
+  { MOD.U_KTT1 = MOD.U_KTT0; MOD.U_CURT0 = MOD.U_CURT2; MOD.U_CURT1 = MOD.U_CURT3; }
   const ms =typeof performance !== 'undefined' ? performance.now() - t0 : 0;
   const data = B ? new Uint8Array(B.buffer) : null;
   B = null; _layoutOnly = false; for (const k in _bases) delete _bases[k];

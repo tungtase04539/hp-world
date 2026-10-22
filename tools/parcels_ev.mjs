@@ -300,6 +300,15 @@ export class WallSet {
     }
     return best;
   }
+  // Đợt 7 phần còn lại (phản biện bản gọn D3): MỌI gợi ý (chỉ số i) nằm trên đoạn a→b (≤ 1,2 m ngang) → [{ i, s, mono }]
+  hintsOn(a, b, bl) {
+    const ux = (b[0] - a[0]) / bl, uz = (b[1] - a[1]) / bl, out = [];
+    this.gateHints.forEach(([x, z, mono], i) => {
+      const s = (x - a[0]) * ux + (z - a[1]) * uz, v = Math.abs((x - a[0]) * -uz + (z - a[1]) * ux);
+      if (v <= 1.2 && s >= 0 && s <= bl) out.push({ i, s, mono: !!mono, booth: false, hint: true });
+    });
+    return out;
+  }
   // sg: phía của phố (như SEGS: +1 = trong ô ở pháp tuyến TRÁI n=(−uz,ux) của hướng đoạn) — dãy ra được ĐẢO cho mọi dãy có
   // phía trong (sân) ở bên TRÁI hướng polyline: renderer lấy pháp tuyến vào sân = (−uz, ux)
   add(kind, col, a, b, key, yardPoly, sg = 1) {
@@ -328,10 +337,37 @@ export class WallSet {
     for (const r of runs) if (r.sg < 0) r.pts.reverse();
     const out = [], gates = [];
     const len = (P) => { let s = 0; for (let i = 0; i + 1 < P.length; i++) s += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); return s; };
+    const usedHint = new Uint8Array(this.gateHints.length);
+    this.hintStats = { hints: this.gateHints.length, placed: 0, short: 0, overlap: 0 };
     for (const r of runs) {
       const L = len(r.pts);
       if (L < 3) continue;
       out.push(r);
+      if ((r.kind === WALL.FENCE || r.kind === WALL.MASONRY) && L >= 6 && this.gateHints.length) {
+        // Đợt 7 phần còn lại (phản biện bản gọn D3 — trước: chỉ ĐOẠN DÀI NHẤT của polyline nhận gợi ý, 1 cổng/dãy ⇒ cổng ảnh trên
+        // đoạn ngắn hơn hoặc cổng thứ 2 của khuôn viên bị bỏ; 131 gợi ý → 78 cổng có bằng chứng): gợi ý cổng theo ảnh trên MỌI đoạn,
+        // mỗi gợi ý (chưa dùng) 1 cổng tại đúng điểm tia, trang trọng trước; cổng không chồng nhau (khe ≥ 1 m). Không gợi ý nào đặt
+        // được ⇒ luật cũ bên dưới
+        const cand = [];
+        for (let i = 0; i + 1 < r.pts.length; i++) {
+          const a = r.pts[i], b = r.pts[i + 1], bl = Math.hypot(b[0] - a[0], b[1] - a[1]); if (bl < 1e-6) continue;
+          for (const h of this.hintsOn(a, b, bl)) if (!usedHint[h.i]) cand.push({ a, b, bl, h });
+        }
+        cand.sort((p, q) => (q.h.mono - p.h.mono) || (p.h.i - q.h.i));
+        let nPlaced = 0;
+        for (const { a, b, bl, h } of cand) {
+          if (usedHint[h.i]) continue;
+          const gw = h.mono ? Math.min(7, Math.max(5.5, L * 0.2)) : Math.min(5.5, Math.max(3.6, L * 0.15));
+          if (bl < gw + 3) { this.hintStats.short++; continue; }
+          const ux = (b[0] - a[0]) / bl, uz = (b[1] - a[1]) / bl;
+          const t = Math.max(gw / 2 + 1.2, Math.min(bl - gw / 2 - 1.2, h.s));
+          const x = a[0] + ux * t, z = a[1] + uz * t;
+          if (gates.some((g) => Math.hypot(g.x - x, g.z - z) < (g.w + gw) / 2 + 1)) { this.hintStats.overlap++; usedHint[h.i] = 1; continue; }
+          usedHint[h.i] = 1; nPlaced++; this.hintStats.placed++;
+          gates.push({ x, z, ang: Math.atan2(uz, ux), w: gw, kind: h.mono ? GATE_MONUMENT : r.kind, col: r.col, booth: false, run: out.length - 1, ev: true });
+        }
+        if (nPlaced) continue;
+      }
       if ((r.kind === WALL.FENCE || r.kind === WALL.MASONRY) && L >= 6) {
         // đoạn polyline dài nhất mang cổng
         let k = 0, bl = 0; for (let i = 0; i + 1 < r.pts.length; i++) { const l = Math.hypot(r.pts[i + 1][0] - r.pts[i][0], r.pts[i + 1][1] - r.pts[i][1]); if (l > bl) { bl = l; k = i; } }
@@ -344,6 +380,7 @@ export class WallSet {
         if (bl < gw + 3) continue;
         const g = h || (gateOn ? gateOn(a, b) : null);
         const t = Math.max(gw / 2 + 1.2, Math.min(bl - gw / 2 - 1.2, g ? g.s : bl / 2));
+        if (gates.some((q) => Math.hypot(q.x - (a[0] + ux * t), q.z - (a[1] + uz * t)) < (q.w + gw) / 2 + 1)) continue;   // không chồng cổng đã đặt
         gates.push({ x: a[0] + ux * t, z: a[1] + uz * t, ang: Math.atan2(uz, ux), w: gw, kind: h && h.mono ? GATE_MONUMENT : r.kind, col: r.col, booth: !!(g && g.booth), run: out.length - 1, ev: !!g });
       }
     }

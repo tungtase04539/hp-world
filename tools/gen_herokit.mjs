@@ -93,10 +93,55 @@ const R = mapFacadeFP(polys, FP, { keepHits: true });
 const per = new Map();   // bi → {tot, votes[], ...}
 for (const [oi, bi, d, w] of R.hits) {
   const o = FP.obs[oi], note = FP.notes[oi] || '';
-  let r = per.get(bi); if (!r) per.set(bi, (r = { tot: 0, votes: new Array(PROG.length).fill(0), obs: [] }));
+  let r = per.get(bi); if (!r) per.set(bi, (r = { tot: 0, votes: new Array(PROG.length).fill(0), obs: [], all: [] }));
   r.tot += w;
   const p = obsProg(o, note);
+  r.all.push({ oi, w, p, d });
   if (p) { r.votes[p] += w; r.obs.push({ oi, w, p, d }); }
+}
+// ---- WP7-D D1 MẶT NẠ MẶT (22/10/2026): chương trình hero chỉ dựng trên MẶT mà ảnh đồng ý ----
+// Mỗi quan sát chạm nhà: điểm chạm ≈ pano + hướng tâm quan sát × d → cạnh footprint gần nhất → pháp tuyến NGOÀI → cung 22,5°
+// (16 cung, góc theo quy ước heading: 0 = −z, 90 = +x). ĐỒNG Ý = quan sát cùng chương trình; CHỐNG = quan sát gần (≤ 30 m) tả
+// nhà ống/phố cũ (kiểu tube/tube_old) không có chương trình. Bit cung đồng ý (16 thấp) | bit cung chống (16 cao, chỉ khi chống
+// > 2× đồng ý của cung đó ± 1). Runtime (js/herokit.js heroFaceOK): mặt ở cung chống không nhận đồ 3D hero; có cung đồng ý thì
+// chỉ mặt trong cung đó ± 1. Hero GIỮ (tệp keep) không có mặt nạ (= không lọc).
+const MASK_PROG = new Set([P.school, P.office, P.bank, P.hotel, P.store, P.colonnade]);
+const SEC = (nx, nz) => ((Math.round(((Math.atan2(nx, -nz) * 180) / Math.PI) / 22.5) % 16) + 16) % 16;
+const MASK_ST = new Set([SI.tube, SI.tube_old]);
+const maskStat = { masked: 0, contraFaces: 0, noAgree: 0 };
+function faceMask(bi, best, all) {
+  if (!MASK_PROG.has(best)) return 0;
+  const Pl = polys[bi], n = Pl.length, agree = new Float64Array(16), contra = new Float64Array(16);
+  for (const q of all) {
+    const ag = q.p === best, co = !q.p && q.d <= 30 && MASK_ST.has(FP.obs[q.oi][C.style]);
+    if (!(ag && q.d <= 60) && !co) continue;
+    const o = FP.obs[q.oi], pano = FP.panos[o[C.pano]], xm = (o[C.x0] + o[C.x1]) / 2;
+    const brg = ((o[C.heading] + (Math.atan((xm - 0.5) * 2 * Math.tan(((FP.halfFov || 49) * Math.PI) / 180)) * 180) / Math.PI) * Math.PI) / 180;
+    const hx = pano[1] + Math.sin(brg) * q.d, hz = pano[2] - Math.cos(brg) * q.d;
+    let bd = 1e9, bs = -1;
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = Pl[i], [bx, bz] = Pl[(i + 1) % n], ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez; if (L2 < 1e-6) continue;
+      const t = Math.max(0, Math.min(1, ((hx - ax) * ex + (hz - az) * ez) / L2)), dd = Math.hypot(ax + ex * t - hx, az + ez * t - hz);
+      if (dd < bd) {
+        const L = Math.sqrt(L2); let nx = -ez / L, nz = ex / L;
+        if (nx * ((ax + bx) / 2 - CX[bi]) + nz * ((az + bz) / 2 - CZ[bi]) < 0) { nx = -nx; nz = -nz; }
+        bd = dd; bs = SEC(nx, nz);
+      }
+    }
+    if (bs < 0) continue;
+    if (ag) agree[bs] += q.w; else contra[bs] += q.w;
+  }
+  let am = 0, cm = 0;
+  for (let s = 0; s < 16; s++) {
+    const a3 = agree[s] + agree[(s + 1) % 16] + agree[(s + 15) % 16];
+    if (contra[s] >= 0.15 && contra[s] > 2 * a3) cm |= 1 << s;
+    else if (agree[s] > 0) am |= 1 << s;
+  }
+  // FIXER w7rint vòng 1 (phản biện D7): không cung đồng ý (chương trình chỉ từ quan sát > 60 m) vẫn GIỮ cung chống — ảnh ≤ 30 m
+  // gọi mặt đó là nhà ống ⇒ không đồ 3D hero ở mặt đó (bản trước trả 0 = bỏ luôn cung chống). Runtime chỉ đọc 16 bit cao.
+  if (!am) { maskStat.noAgree++; if (!cm) return 0; maskStat.contraOnly = (maskStat.contraOnly || 0) + 1; return cm * 65536; }
+  maskStat.masked++; if (cm) maskStat.contraFaces++;
+  return am + cm * 65536;
 }
 const toLin = (c) => { const s = c / 255; return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
 const toS = (l) => Math.round(255 * (l <= 0.0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - 0.055));
@@ -141,7 +186,11 @@ function heroRow(bi, best, mine) {
     else if (/điện thoại|phone|mobile/i.test(nt)) flags |= 512;
     if (o[C.floors] > 0) { fl += o[C.floors] * q.w; flw += q.w; }
   }
-  return [Math.round(CX[bi] * 10), Math.round(CZ[bi] * 10), best, avgCol(walls), avgCol(accents), flags, Math.round((fx / fw) * 10), Math.round((fz / fw) * 10)];
+  const pr = per.get(bi);
+  const row = [Math.round(CX[bi] * 10), Math.round(CZ[bi] * 10), best, avgCol(walls), avgCol(accents), flags, Math.round((fx / fw) * 10), Math.round((fz / fw) * 10)];
+  const fm = pr ? faceMask(bi, best, pr.all) : 0;
+  if (fm) row.push(fm);
+  return row;
 }
 for (const bi of [...per.keys()].sort((a, b) => a - b)) {
   const r = per.get(bi);
@@ -207,6 +256,25 @@ if (OLD) {
     OUT_B.add(bi); kept++; stat.prog[PROG[r[2]]] = (stat.prog[PROG[r[2]]] || 0) + 1;
   }
 }
+// ---- WP7-D D3 CÔNG TRƯỜNG (22/10/2026): chương trình 'site' (chỉ số PROG.length — KHÔNG thêm vào tools/hero_prog.mjs: luật đó
+// dùng chung với process_buildings 10c) cho nhà CHƯA có hero mà ẢNH GẦN xác nhận đang xây: ≥ 2 quan sát kiểu 'construction'
+// (≤ 60 m, ≥ 2 view) chiếm ≥ 67 % trọng số quan sát gần (vòng 1: 50 % nhận cả footprint gộp nhà thuốc + công trình kề — pano_357 h000). Cờ 1024 = cẩu tháp (ghi chú nói crane/cẩu, nhà ≥ 5 tầng).
+// js/herokit.js heroSite: giàn giáo ống + lưới che 3D trước mặt phố + cẩu tháp. Không có dữ liệu OSM 'construction' dưới nhà
+// (raster landuse đè lớp BLD) ⇒ bằng chứng ảnh là điều kiện duy nhất; nhà RS.CONS mà ảnh không xác nhận (pano_266) là luật
+// kiểu dựng của citygen (WP7-B B6), không phải ở đây.
+const P_SITE = PROG.length, PROG_OUT = [...PROG, 'site'];
+const SITE_RX_CRANE = /crane|cẩu/i;
+for (const bi of [...per.keys()].sort((a, b) => a - b)) {
+  if (OUT_B.has(bi) || parkKeep(bi) || AREA[bi] < 40) continue;
+  const r = per.get(bi), near = r.all.filter((q) => q.d <= 60), cons = near.filter((q) => FP.obs[q.oi][C.style] === SI.construction);
+  if (cons.length < 2) continue;
+  const views = new Set(cons.map((q) => FP.obs[q.oi][C.pano] * 1000 + FP.obs[q.oi][C.heading]));
+  const wC = cons.reduce((t, q) => t + q.w, 0), wN = near.reduce((t, q) => t + q.w, 0);
+  if (views.size < 2 || wC < 0.67 * wN) { stat.siteWeak = (stat.siteWeak || 0) + 1; continue; }
+  const row = heroRow(bi, P_SITE, cons.map((q) => ({ ...q, p: P_SITE })));
+  row[5] = (cons.some((q) => SITE_RX_CRANE.test(FP.notes[q.oi] || '')) && D.floors[bi] >= 5 ? 1024 : 0);
+  OUT.push(row); OUT_B.add(bi); stat.prog.site = (stat.prog.site || 0) + 1;
+}
 OUT.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 // KHOÁ CHỐNG DỮ LIỆU CŨ (phản biện W5-A): số nhà + băm FNV-1a của RB_B64 — tools/check_herokit.mjs (diag gọi) báo lỗi nếu
 // js/buildings_real.js đã sinh lại mà chưa chạy lại tool này (nhà đổi hình mất chương trình KHÔNG lỗi lúc chạy)
@@ -214,12 +282,13 @@ const meta = { v: 2, generator: 'tools/gen_herokit.mjs', rb: D.nB, rbHash: rbHas
   ...(MINV ? { minViews: MINV, panosRead: usedPano.size, keptOld: kept } : {}), ...stat,
   // đầu vào keep TƯỜNG MINH (phản biện Đợt 6 HEROKIT-PATH-DEPENDENT-REGEN): tệp + băm FNV-1a của JSON.stringify(heroes) — check_herokit so lại
   // CHỈ tên tệp (không đường dẫn): cổng phát hành build_pages cấm chữ 'audit/' trong js phát hành; check_herokit tìm ở audit/<tên>
-  keep: keepPath === 'none' ? 'none' : path.basename(keepPath), keepHash, keepN, kept };
+  keep: keepPath === 'none' ? 'none' : path.basename(keepPath), keepHash, keepN, kept, faceMask: maskStat };
 const txt = '// js/herokit_data.js — SINH TỰ ĐỘNG bởi tools/gen_herokit.mjs (Đợt 3 W5-A HERO-KIT). ĐỪNG SỬA TAY.\n'
   + '// HERO[i] = [cx·10, cz·10 (tâm diện tích footprint, dm), chương trình (HERO_PROG), màu tường sRGB | −1, màu nhấn (biển) sRGB | −1,\n'
   + '//            cờ: 1 mái ngói · 2 rào/cổng · 4 mái che sảnh · 8 bậc thang · 16 cửa vòm · 32 khối cong · 64 hàng cột · 128 điện máy · 256 thời trang · 512 điện thoại,\n'
-  + '//            điểm tiêu x·10, z·10 (nơi tia quan sát chạm mặt nhà: sảnh/mái che/biển đặt ở đoạn mặt tiền đó)]\n'
-  + `export const HERO_PROG = ${JSON.stringify(PROG)};\n`
+  + '//            điểm tiêu x·10, z·10 (nơi tia quan sát chạm mặt nhà: sảnh/mái che/biển đặt ở đoạn mặt tiền đó),\n'
+  + '//            [tuỳ chọn] mặt nạ mặt WP7-D: bit cung 22,5° pháp tuyến ngoài ĐỒNG Ý (0-15) + CHỐNG ×65536 (js/herokit.js heroFaceOK)]\n'
+  + `export const HERO_PROG = ${JSON.stringify(PROG_OUT)};\n`
   + `export const HERO_META = ${JSON.stringify(meta)};\n`
   + 'export const HERO = [\n' + OUT.map((r) => JSON.stringify(r)).join(',\n') + '\n];\n';
 fs.writeFileSync(new URL('../js/herokit_data.js', import.meta.url), txt);
@@ -239,8 +308,8 @@ if (di >= 0) {
   const dump = OUT.map((r) => {
     const bi = [...per.keys()].find((b) => Math.round(CX[b] * 10) === r[0] && Math.round(CZ[b] * 10) === r[1]);
     const pr = per.get(bi);
-    if (!pr) return { kept: true, prog: PROG[r[2]], c: [r[0] / 10, r[1] / 10] };   // hero cũ giữ ngoài vùng đọc ảnh (--keep)
-    return { bi, prog: PROG[r[2]], area: Math.round(AREA[bi]), fl: D.floors[bi], obs: pr.obs.filter((q) => q.p === r[2]).map((q) => FP.panos[FP.obs[q.oi][C.pano]][0] + '_h' + FP.obs[q.oi][C.heading] + ' ' + (FP.notes[q.oi] || '').slice(0, 70)) };
+    if (!pr) return { kept: true, prog: PROG_OUT[r[2]], c: [r[0] / 10, r[1] / 10] };   // hero cũ giữ ngoài vùng đọc ảnh (--keep)
+    return { bi, prog: PROG_OUT[r[2]], area: Math.round(AREA[bi]), fl: D.floors[bi], obs: pr.obs.filter((q) => q.p === r[2]).map((q) => FP.panos[FP.obs[q.oi][C.pano]][0] + '_h' + FP.obs[q.oi][C.heading] + ' ' + (FP.notes[q.oi] || '').slice(0, 70)) };
   });
   fs.writeFileSync(A[di + 1], JSON.stringify({ heroes: dump, replacedOld: REPLACED }, null, 1));
 }

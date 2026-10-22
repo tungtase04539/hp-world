@@ -13,8 +13,9 @@ import { MOD } from './facade_atlas.js';
 import { GROUND_H, FLOOR_H, heightOf } from './buildings_data.js';
 
 // chương trình (khớp HERO_PROG của tools/gen_herokit.mjs)
-export const HP = { NONE: 0, PAGODA: 1, PETROL: 2, MARKET: 3, SCHOOL: 4, BANK: 5, HOTEL: 6, STORE: 7, OFFICE: 8, COLONNADE: 9 };
-export const HF = { TILE: 1, FENCE: 2, CANOPY: 4, STAIRS: 8, ARCH: 16, CURVED: 32, COLUMNS: 64, ELEC: 128, FASHION: 256, PHONE: 512 };
+// WP7-D: SITE = công trường ảnh xác nhận (tools/gen_herokit.mjs — không thuộc tools/hero_prog.mjs)
+export const HP = { NONE: 0, PAGODA: 1, PETROL: 2, MARKET: 3, SCHOOL: 4, BANK: 5, HOTEL: 6, STORE: 7, OFFICE: 8, COLONNADE: 9, SITE: 10 };
+export const HF = { TILE: 1, FENCE: 2, CANOPY: 4, STAIRS: 8, ARCH: 16, CURVED: 32, COLUMNS: 64, ELEC: 128, FASHION: 256, PHONE: 512, CRANE: 1024 };
 
 // ---------- tra cứu theo tâm footprint ----------
 const HG = 4;
@@ -78,6 +79,18 @@ export const heroAccent = (i) => (i >= 0 ? HERO[i][4] : -1);
 export const heroFlags = (i) => (i >= 0 ? HERO[i][5] : 0);
 export const heroFocus = (i) => (i >= 0 && HERO[i].length > 7 ? [HERO[i][6] / 10, HERO[i][7] / 10] : null);
 export const heroCount = () => HERO.length;
+// WP7-D D1 MẶT NẠ MẶT (tools/gen_herokit.mjs faceMask): mặt pháp tuyến NGOÀI (nx,nz) có nhận đồ 3D hero không. Cung 22,5° theo
+// heading (0 = −z). Cung CHỐNG (ảnh gần thấy nhà ống ở mặt này) → không; mặt khác → có (bit đồng ý chỉ để thống kê); không mặt
+// nạ (hero giữ từ tệp keep / chương trình chùa-chợ-cây xăng) → mọi mặt như trước.
+export const HERO_MASK_LOG = [];   // chẩn đoán QA: [chỉ số HERO, số mặt phố, số mặt còn lại] mỗi nhà bị mặt nạ bỏ ≥ 1 mặt
+export function heroFaceOK(i, nx, nz) {
+  const m = i >= 0 && HERO[i].length > 8 ? HERO[i][8] : 0; if (!m) return true;
+  const s = ((Math.round(((Math.atan2(nx, -nz) * 180) / Math.PI) / 22.5) % 16) + 16) % 16;
+  // vòng 1 (giám khảo ghép cặp): "chỉ mặt đồng ý" làm mất dải biển ngân hàng ở lô cạnh của dãy 3 lô (pano_354 h180 — điểm chạm
+  // quan sát rơi vào cạnh hông nên cung đồng ý sai mặt) ⇒ CHỈ bỏ mặt ở cung CHỐNG; mặt chưa ai thấy giữ đồ hero như trước
+  const co = Math.floor(m / 65536) & 0xffff;
+  return (co & (1 << s)) === 0;
+}
 // DÃY NGÂN HÀNG liền kề (354: 3 lô 74-92 m² cùng một chi nhánh) → chữ 'NGÂN HÀNG' chỉ ở lô GIỮA dãy (tổng khoảng cách tới các
 // lô ngân hàng ≤ 25 m nhỏ nhất); các lô kia chỉ dải trơn màu nhấn (không 3 chữ liền nhau)
 let _lead = null;
@@ -236,6 +249,13 @@ export function buildHero(c) {
   const out = { tris: 0, detTris: 0 };
   if (!prog) return out;
   let fr = c.fronts.slice().sort((p, q) => q[6] - p[6]);   // cạnh mặt phố dài nhất trước
+  // WP7-D D1: chỉ mặt ẢNH ĐỒNG Ý (khách sạn mini c.mini: biển dọc — giữ). Bỏ hết → không dựng đồ 3D hero (kiểu dựng/màu của
+  // citygen vẫn theo chương trình)
+  if (!c.mini && c.hi != null) {
+    const n0 = fr.length; fr = fr.filter((E) => heroFaceOK(c.hi, E[4], E[5]));
+    if (fr.length < n0) { st.heroFaceMasked = (st.heroFaceMasked || 0) + (n0 - fr.length); HERO_MASK_LOG.push([c.hi, n0, fr.length]); }
+    if (!fr.length) { st.heroNoFace = (st.heroNoFace || 0) + 1; return out; }
+  }
   // ĐIỂM TIÊU (ảnh thấy đoạn nào của nhà): cạnh gần điểm tiêu nhất lên đầu + vị trí sảnh dọc cạnh (c.at)
   c.at = null;
   const minL = { [HP.COLONNADE]: 10, [HP.HOTEL]: 8, [HP.SCHOOL]: 8, [HP.PAGODA]: 8, [HP.OFFICE]: 6, [HP.BANK]: 5 }[prog] || 3;
@@ -273,6 +293,7 @@ export function buildHero(c) {
     case HP.MARKET: heroMarket(c, fr, add); break;
     case HP.PAGODA: heroPagoda(c, fr, add); break;
     case HP.PETROL: heroPetrol(c, fr, add); break;
+    case HP.SITE: heroSite(c, fr, add); break;
   }
   st.hero = (st.hero || 0) + 1;
   st['hero_' + prog] = (st['hero_' + prog] || 0) + 1;
@@ -630,6 +651,55 @@ function heroPagoda(c, fr, add) {
       }
     }
   }
+}
+
+// ---------- WP7-D CÔNG TRƯỜNG (ảnh xác nhận đang xây): giàn giáo ống + lưới che 3D trước ≤ 2 mặt phố, cẩu tháp (cờ CRANE) ----------
+// Giàn giáo đứng cách tường 0,8 m (vỉa hè VN: giàn giáo chiếm vỉa hè là thật); ống đứng mỗi ~2 m + thanh ngang mỗi 2 m (ô CHI
+// TIẾT DT); LƯỚI che (ô U_NET, màu vẽ sẵn) phủ từ trên trệt tới đỉnh + 0,9 m (ô CHÍNH M — thấy từ xa). ≤ ~200 tam giác/nhà.
+function heroSite(c, fr, add) {
+  const { M, DT, s8, y0, H } = c;
+  const pole = hh(c.seed, 801) < 0.3 ? linRGB(0xc8642e) : STEEL;
+  fr.slice(0, 2).forEach((E, idx) => {
+    const [ax, az, bx, bz, nx, nz, L] = E; if (L < 3 || L > 45) return;
+    const ex = (bx - ax) / L, ez = (bz - az) / L, o = 0.8, yT = y0 + H + 0.9;
+    // lưới che: toàn mặt (60 %) hoặc nửa trên (40 %) — công trường thật hay để trệt hở (lối xe)
+    const yN = hh(c.seed + idx, 803) < 0.6 ? y0 + 2.4 : y0 + Math.max(2.4, H * 0.45);
+    if (yT - yN > 1.5) {
+      const [p0x, p0z] = [ax + nx * (o + 0.06), az + nz * (o + 0.06)], [p1x, p1z] = [bx + nx * (o + 0.06), bz + nz * (o + 0.06)];
+      const U = L / 4, V = (yT - yN) / 3.3;
+      add(M, qN(M, [p0x, yN, p0z, p1x, yN, p1z, p1x, yT, p1z, p0x, yT, p0z], nx, 0, nz, [0, 0, U, 0, U, V, 0, V], WHITE, s8, MOD.U_NET));
+      add(M, qN(M, [p0x, yN, p0z, p1x, yN, p1z, p1x, yT, p1z, p0x, yT, p0z], -nx, 0, -nz, [0, 0, U, 0, U, V, 0, V], WHITE, s8, MOD.U_NET));
+    }
+    if (!DT) return;
+    const nP = Math.max(1, Math.min(20, Math.round(L / 2)));
+    for (let k = 0; k <= nP; k++) {
+      const [px, pz] = edgeP(E, Math.min(L - 0.05, Math.max(0.05, (k * L) / nP)));
+      add(DT, box(DT, px + nx * o, pz + nz * o, ex, ez, nx, nz, 0.04, 0.04, y0 - 0.1, yT, pole, s8, MOD.D_PLAIN, 1 | 4 | 8));
+    }
+    for (let y = y0 + 2.0, k = 0; y < yT - 0.3 && k < 16; y += 2.0, k++) {   // thanh ngang + sàn thao tác (ván) mỗi tầng giáo
+      add(DT, box(DT, (ax + bx) / 2 + nx * (o - 0.05), (az + bz) / 2 + nz * (o - 0.05), ex, ez, nx, nz, L / 2, 0.04, y - 0.04, y + 0.04, pole, s8, MOD.D_PLAIN, 1 | 16));
+    }
+  });
+  if ((c.flags & HF.CRANE) && c.obb) heroCrane(c, add);
+}
+// cẩu tháp: thân giàn vuông 1,6 m cạnh nhà (góc OBB xa phố nhất, chỗ trống), cao H + 12, tay cần 30 m quay theo hạt giống + đối trọng
+function heroCrane(c, add) {
+  const { M, s8, y0, H } = c, o = c.obb, yel = linRGB(0xe0b030);
+  const uc = (o.u0 + o.u1) / 2, vc = (o.v0 + o.v1) / 2, cx0 = o.ux * uc + o.vx * vc, cz0 = o.uz * uc + o.vz * vc;
+  let best = null;
+  for (const [su, sv] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const u = (su > 0 ? o.u1 : o.u0) + su * 3, v = (sv > 0 ? o.v1 : o.v0) + sv * 3, x = o.ux * u + o.vx * v, z = o.uz * u + o.vz * v;
+    if (!c.free(x, z)) continue;
+    const g = c.gap(x, z, x - cx0, z - cz0); const sc = Number.isFinite(g) ? g : 99;
+    if (!best || sc > best[2]) best = [x, z, sc];
+  }
+  if (!best) return;
+  const [x, z] = best, top = y0 + H + 12, a = hh(c.seed, 805) * Math.PI * 2, jx = Math.sin(a), jz = Math.cos(a);
+  add(M, box(M, x, z, 1, 0, 0, 1, 0.8, 0.8, y0 - 0.1, top, yel, s8, MOD.D_RAIL, 1 | 2 | 4 | 8));
+  add(M, box(M, x + jx * 13, z + jz * 13, jx, jz, -jz, jx, 15, 0.5, top, top + 1.2, yel, s8, MOD.D_RAIL, 1 | 2 | 16 | 32));
+  add(M, box(M, x - jx * 5, z - jz * 5, jx, jz, -jz, jx, 4, 0.6, top, top + 0.8, yel, s8, MOD.D_PLAIN, 1 | 2 | 16 | 32));
+  add(M, box(M, x - jx * 8, z - jz * 8, jx, jz, -jz, jx, 1.2, 1.0, top - 1.8, top, GRANITE, s8, MOD.D_PLAIN, 1 | 2 | 4 | 8 | 32));
+  add(M, box(M, x + jx * 1.4, z + jz * 1.4, jx, jz, -jz, jx, 0.9, 0.9, top - 2.4, top, GLASSC, s8, MOD.D_PLAIN, 1 | 2 | 4 | 8));
 }
 
 // ---------- CÂY XĂNG: mái che phẳng trên 4-6 trụ, diềm 2 màu (trắng + màu nhấn), cột bơm, biển XĂNG DẦU ----------

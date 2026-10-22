@@ -34,6 +34,10 @@ export const TRIPTYCH_PY = path.join(HERE, '..', 'qa', 'make_triptych.py');
 export const MAX_CONC = 48;
 export const AB_COMPONENTS = ['facades', 'buildings', 'layout', 'overall'];
 export const PRIMARY = ['facades', 'buildings'];
+// Thành phần TUỲ CHỌN (đợt 7 phần còn lại, 22/10/2026): chỉ có khi đề trả về (đề `pano_ab_veg_prompt.md` thêm 'vegetation'); vắng
+// thì mọi đầu ra y như 4 thành phần cũ. Cổng theo nó: `summary --primary vegetation`.
+export const AB_OPTIONAL = ['vegetation'];
+const compsIn = (objs) => [...AB_COMPONENTS, ...AB_OPTIONAL.filter((c) => objs.some((o) => o && typeof o === 'object' && c in o))];
 
 // bố cục triptych của make_triptych.py / pano_pair.py
 const LABEL_H = 22, PANE_W = 960, PANE_H = 476, GAP = 8;
@@ -60,7 +64,7 @@ const PICK_MAP = {
 export function normalizeAb(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('normalizeAb: cần một object JSON');
   const out = {};
-  for (const c of AB_COMPONENTS) {
+  for (const c of compsIn([o])) {
     if (!(c in o)) throw new Error(`normalizeAb: thiếu thành phần "${c}"`);
     const v = o[c];
     let pickRaw, strengthRaw;
@@ -87,7 +91,7 @@ export function decodeCall(raw, xSource) {
   if (xSource !== 'after' && xSource !== 'before') throw new Error(`decodeCall: xSource phải là 'after' hoặc 'before', nhận "${xSource}"`);
   const other = xSource === 'after' ? 'before' : 'after';
   const out = {};
-  for (const c of AB_COMPONENTS) {
+  for (const c of compsIn([raw])) {
     const v = raw?.[c];
     if (!v || typeof v !== 'object') throw new Error(`decodeCall: thiếu thành phần "${c}"`);
     const pick = v.pick === 'X' ? xSource : v.pick === 'Y' ? other : v.pick;
@@ -99,7 +103,7 @@ export function decodeCall(raw, xSource) {
 export function combineView(decoded) {
   const list = Array.isArray(decoded) ? decoded : [];
   const out = {};
-  for (const c of AB_COMPONENTS) {
+  for (const c of compsIn(list)) {
     let after = 0, before = 0, same = 0, score = 0;
     const picks = [];
     for (const d of list) {
@@ -205,10 +209,11 @@ export function aggregate(views, params = {}) {
     bySet.get(s).push(v);
   }
   const sets = {}, strata = {};
+  const COMPS = compsIn((views || []).map((v) => v.components));
   for (const s of [...bySet.keys()].sort()) {
     const vs = bySet.get(s);
     const components = {};
-    for (const c of AB_COMPONENTS) components[c] = compStats(vs, c, p);
+    for (const c of COMPS) components[c] = compStats(vs, c, p);
     sets[s] = { n: vs.length, components };
     const keys = new Set();
     for (const v of vs) for (const k of Object.keys(v.strata || {})) keys.add(k);
@@ -225,7 +230,7 @@ export function aggregate(views, params = {}) {
       for (const val of [...byVal.keys()].sort()) {
         const vv = byVal.get(val);
         const comps = {};
-        for (const c of AB_COMPONENTS) comps[c] = compStats(vv, c, p);
+        for (const c of COMPS) comps[c] = compStats(vv, c, p);
         strata[s][key][val] = { n: vv.length, components: comps };
       }
     }
@@ -238,7 +243,7 @@ export function aggregate(views, params = {}) {
       const st = sets.control.components[c];
       if (!(st.nonTies === 0 || (st.ciLow <= 0.5 && st.ciHigh >= 0.5))) controlsOk = false;
     }
-    for (const c of AB_COMPONENTS) {
+    for (const c of COMPS) {
       const st = sets.control.components[c];
       st.controlDev = st.winRate == null ? null : Math.abs(st.winRate - 0.5);
     }
@@ -278,7 +283,7 @@ export function orderBias(rawCalls) {
     .map((c) => (c && typeof c === 'object' && c.raw && typeof c.raw === 'object' ? c.raw : c))
     .filter((o) => o && typeof o === 'object');
   const out = {};
-  for (const c of AB_COMPONENTS) {
+  for (const c of compsIn(raws)) {
     let x = 0, y = 0, same = 0;
     for (const r of raws) {
       const pick = r?.[c]?.pick;
@@ -567,7 +572,7 @@ export function summarizeAb(opts = {}) {
     minWin: numOr(opts.minWin, 0.55),
     stratumMin: numOr(opts.stratumMin, 0.45),
     minStratumNonTies: numOr(opts.minStratumNonTies, 20),
-    primary: PRIMARY,
+    primary: Array.isArray(opts.primary) && opts.primary.length ? opts.primary : PRIMARY,
   };
   const run = readCall(path.join(outDir, '_run.json'));
   const key = readCall(path.join(outDir, 'trip', '_key.json')) || { version: 1, seed: null, samples: 0, views: {} };
@@ -657,7 +662,7 @@ export function summarizeAb(opts = {}) {
   };
   summary.orderBias = orderBias(used);
   summary.warnings = [...(agg.warnings || [])];
-  for (const c of AB_COMPONENTS) {
+  for (const c of Object.keys(summary.orderBias)) {
     const ob = summary.orderBias[c];
     if (ob.flag) summary.warnings.push(`order bias: ${c} pX=${ob.pX.toFixed(3)} p=${ob.p.toExponential(2)}`);
   }
@@ -669,11 +674,12 @@ export function summarizeAb(opts = {}) {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, '_ab_views.json'), JSON.stringify(views, null, 1));
   const strataKeys = [...new Set(views.flatMap((v) => Object.keys(v.strata || {})))].sort();
-  const head = ['id', 'set', ...AB_COMPONENTS, ...AB_COMPONENTS.map((c) => 's_' + c), ...strataKeys];
+  const CC = compsIn(views.map((v) => v.components));
+  const head = ['id', 'set', ...CC, ...CC.map((c) => 's_' + c), ...strataKeys];
   const lines = [head.join(',')];
   for (const v of views) {
-    lines.push([v.id, v.set, ...AB_COMPONENTS.map((c) => v.components[c].verdict),
-      ...AB_COMPONENTS.map((c) => v.components[c].score), ...strataKeys.map((k) => v.strata?.[k] ?? '')].map(csvCell).join(','));
+    lines.push([v.id, v.set, ...CC.map((c) => v.components[c]?.verdict ?? ''),
+      ...CC.map((c) => v.components[c]?.score ?? ''), ...strataKeys.map((k) => v.strata?.[k] ?? '')].map(csvCell).join(','));
   }
   fs.writeFileSync(path.join(outDir, '_ab_views.csv'), lines.join('\n') + '\n');
   fs.writeFileSync(path.join(outDir, '_ab_summary.json'), JSON.stringify(summary, null, 1));
@@ -687,7 +693,7 @@ const USAGE = `usage:
        [--samples 2] [--seed 7] [--concurrency 48] [--scale 1.75] [--no-thinking]
        [--prompt tools/ai/pano_ab_prompt.md] [--limit N] [--force] [--tag ab]
   node tools/ai/ds_pano_ab.mjs summary --out DIR [--min-win 0.55] [--stratum-min 0.45]
-       [--min-stratum-nonties 20] [--strata strata.json]`;
+       [--min-stratum-nonties 20] [--strata strata.json] [--primary facades,buildings | vegetation]`;
 
 async function main() {
   const a = parseArgs();
@@ -729,6 +735,7 @@ async function main() {
     const s = summarizeAb({
       out: a.out,
       minWin: a['min-win'], stratumMin: a['stratum-min'], minStratumNonTies: a['min-stratum-nonties'], strata,
+      primary: a.primary ? String(a.primary).split(',').map((c) => c.trim()).filter(Boolean) : undefined,
     });
     console.log(JSON.stringify(s));
     return;

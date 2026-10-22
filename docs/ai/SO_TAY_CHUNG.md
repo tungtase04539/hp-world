@@ -8,12 +8,14 @@
 - **Không trùng KNOWLEDGE.md:** kiến thức KỸ THUẬT của game nằm ở `KNOWLEDGE.md`, và DeepSeek hiểu app qua `docs/ai/DS_HIEU_APP.md`. Sổ này chỉ ghi CÁCH PHỐI HỢP và NĂNG LỰC ĐÃ KIỂM CHỨNG.
 
 ## 1. Đang làm / cần làm (bảng việc — Claude cập nhật)
-- **[22/10 — việc còn treo sau các đợt hình ảnh 6/7 + cây]** (đã phát hành 5ee27ed):
-  (1) góc tour `nhnn` đứng (-293,-589) nay sát một tường nhà có biển "KHOAN CẮT BÊ TÔNG" — sau gộp đợt 7 (tách dãy / kiểm kê), xem lô nào đổi
-  và ảnh thật có nhà đó không; (2) pano_275 h135: anh hùng trường học hiện thành tường xám trơn (phản biện đợt 7, chưa sửa);
-  (3) cây sát camera bị chặn bởi PANO_CLEAR = 6 m (lỗi nặng nhất của phần cây) + gần 5.000 bụi/cây chậu từ đọc ảnh chưa dựng;
-  (4) đợt 7 phần còn lại (B3 lốm đốm, B4 tầng trên, B5 biển, B6 kiểu nhà, B7 tầng trệt mở, WP7-C atlas, WP7-D bộ kiểu nhà) — bản gọn
-  đo được hiệu quả thật (mặt tiền 62 %, khối nhà 67 % theo cặp), hỏi chủ dự án có làm tiếp; (5) Đợt 1 D1-24 (tư thế cử chỉ trong
+- **[22/10 — việc còn treo sau các đợt hình ảnh 6/7 + cây]** (đã phát hành 5ee27ed; (1)–(4) GỘP ở nhánh `w7rint`, xem KNOWLEDGE §10):
+  (1) ~~góc tour `nhnn`~~ XONG (w7ra: tour đi bộ 2D trên footprint + claim `ben_binh` thôi cắt khối thuộc địa; tour nay thấy toà NHNN);
+  (2) ~~pano_275 h135~~ XONG (w7rd: cellsink điểm bất động, dãy trường 3 tầng sống lại); (3) ~~cây sát camera / bụi chậu~~ XONG phần
+  chính (w7rt: cổng ảnh thay PANO_CLEAR, 1.644 nhóm bụi/chậu) — FIXER w7rint vòng 1: view giữa khung không có cây gần ⇒ cấm (bằng
+  chứng âm), ~~chậu dày hơn ảnh~~ (mỗi bụi thật một lần, hàng rào là thuộc tính nhóm); còn: hạt cây trên vạch hố cây khi cây thật xa
+  hơn (thử bề rộng góc theo nhãn tán → giám khảo thua 3:21, bỏ), chậu ban công (citygen); biển catalog mất ở 471_h135 'HẢI SẢN'/388_h180 'TẠP HÓA' do luật vân tay D4 (`_sgFp === 0`, js/world.js
+  SHOP_SIGNS) — KHÔNG phải B5/B6 (đính chính đo lường), cần sửa + chấm riêng; (4) đợt 7 phần còn lại: B3/B5/B6 + WP7-C atlas + WP7-D GỘP; CÒN: B4 tắt (thua 2 bản, chờ vân tay có ghi chú
+  ảnh), B7 trệt mở có chiều sâu (dùng `OPEN_BOX`/`OPEN_GROUND`), 4 ô atlas C3 chưa SETS nào chọn, mip gamma-đúng; (5) Đợt 1 D1-24 (tư thế cử chỉ trong
   shader người) nay mở được vì đợt 7 đã gộp; (6) phần MÁY CHỦ của Đợt 0 chạy ở lần bật máy chủ tới — sao lưu Postgres trước, Docker
   Desktop cần khởi động lại (treo 22/10).
 - **[ĐÃ ĐO 21/10 → GIỮ BẬT SUY LUẬN khi đọc ảnh]** Chủ dự án: "thử đi, không ổn thì hoàn tác". 30 góc đọc lại `--no-thinking`

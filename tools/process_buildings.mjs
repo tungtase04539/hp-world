@@ -2907,13 +2907,17 @@ const KIOSK_DBG = [];
     // W7 FIXER (phản biện tích hợp đợt 7): nhánh KHÔNG ẢNH chỉ khi nhà ĐỨNG HẲN RIÊNG (khe ≥ 1,5 m tới mọi footprint — footprint ML
     // của dãy nhà ống hay hở 0,3–1 m giữa 2 nhà kề: 92/251 ca cũ khe < 1 m, gồm 2 nhà 4 T) và không phải nhà OSM CÓ TÊN (miếu/am/
     // chòi bảo vệ có tên: tên là bằng chứng riêng, mái tôn có thể sai). Nhánh ảnh (lán/sạp/khác) giữ khe 0,3 m như cũ
-    const noPhotoTiny = b.area < 20 && !b.fpr && !(b.src === 'OSM' && b.name);
+    // Đợt 7 phần còn lại (22/10, rà dư luật A3b): nhánh KHÔNG ẢNH bỏ nhà có MẶT PHỐ (cạnh ≤ 1,5 m facadeLine phố p/s/t/r/w):
+    // pano_007 h315 (−617,9; 172,1) 19,6 m² — nhà ống 2 T trong dãy shophouse Quang Trung (khe ML 2,5 m) thành lán tôn 1 T.
+    // Ki-ốt thật trên mặt phố có quan sát ảnh (nhánh ảnh); không ảnh thì chỉ nhà trong sân/ngõ/khuôn viên
+    const streetFront = (b.fronts || []).some((f) => f.s.c !== 'h');
+    const noPhotoTiny = b.area < 20 && !b.fpr && !(b.src === 'OSM' && b.name) && !streetFront;
     const tiny = (b.area < 35 && b.fpr && SHEDLIKE.has(b.fpr.style)) || noPhotoTiny;
     if (!photoShed && !tiny) continue;
     let touch = false, gap = Infinity;
     grid.query([b.bb[0] - 3, b.bb[1] - 3, b.bb[2] + 3, b.bb[3] + 3], (j) => { if (j !== bi) gap = Math.min(gap, polyDist(b.pts, B[j].pts)); });
     touch = gap < (photoShed || (b.fpr && SHEDLIKE.has(b.fpr.style)) ? 0.3 : 1.5);
-    if (DUMP) KIOSK_DBG.push({ id: b.id, src: b.src, synth: b.synth ? 1 : 0, name: b.name || '', c: centroid(b.pts).map((v) => +v.toFixed(1)), area: +b.area.toFixed(1), fl0: b.floors, photo: photoShed ? 1 : 0, fpr: b.fpr ? 1 : 0, gap: +Math.min(gap, 9).toFixed(2), touch: touch ? 1 : 0 });
+    if (DUMP) KIOSK_DBG.push({ id: b.id, src: b.src, synth: b.synth ? 1 : 0, name: b.name || '', c: centroid(b.pts).map((v) => +v.toFixed(1)), area: +b.area.toFixed(1), fl0: b.floors, photo: photoShed ? 1 : 0, fpr: b.fpr ? 1 : 0, sf: streetFront ? 1 : 0, gap: +Math.min(gap, 9).toFixed(2), touch: touch ? 1 : 0 });
     if (touch) continue;
     b.floors = 1; b.fixed = true;
     const mr = b.mr || minRect(b.pts);
@@ -3001,6 +3005,7 @@ lap('loại cạnh');
 const COMPOUND_DBG = [];
 if (FPD) {
   const OC = Object.fromEntries((FPD.openCols || []).map((k, i) => [k, i]));
+  const OPEN = FPD.open || [];   // phản biện bản gọn D6: facade_fp cũ không có openGround ⇒ bỏ qua 13b thay vì TypeError cuối chuỗi
   const CF = Object.fromEntries(FPD.cols.map((k, i) => [k, i]));
   const KIND = FPD.enums.openKind || OPEN_KINDS;
   const T = Math.tan(((FPD.halfFov || 49.4) * Math.PI) / 180);
@@ -3028,8 +3033,8 @@ if (FPD) {
   // (1) tường/cổng trước nhà thật lùi
   const ev = new Map();   // `${bi}|${segIdx}|${sg}` → { bi, s, sg, views:Set, kinds:{}, gates:[], mono }
   const CIVIC_ST = new Set(['civic', 'neoclassical'].map((k) => FP_ENUMS.style.indexOf(k)));
-  for (let gi = 0; gi < FPD.open.length; gi++) {
-    const g = FPD.open[gi], kind = KIND[g[OC.kind]];
+  for (let gi = 0; gi < OPEN.length; gi++) {
+    const g = OPEN[gi], kind = KIND[g[OC.kind]];
     if (kind !== 'wall_masonry' && kind !== 'fence_iron' && kind !== 'gate') continue;
     const d = g[OC.depth] < 0 ? 3 : g[OC.depth]; if (d === 2) continue;
     const m = 0.1 * (g[OC.x1] - g[OC.x0]);
@@ -3053,7 +3058,11 @@ if (FPD) {
   // luật A4: gợi ý trang trọng chỉ thành khi CỤM điểm (≤ 8 m) có ≥ 2 VIEW khác nhau
   const monoObs = [], monoHints = [];
   for (const o of FPD.obs) {
-    if (!(CF.mono !== undefined && (o[CF.mono] === 1 || (o[CF.mono] === 2 && CIVIC_ST.has(o[CF.style]))) && o[CF.ground] === FP_ENUMS.ground.indexOf('gate'))) continue;
+    // Đợt 7 phần còn lại (22/10): quan sát NHÀ chỉ nhận cờ trang trọng 1 (MONO_RX quân đội/tượng đài/khải hoàn/ngôi sao); cờ 2
+    // (ORNATE 'monumental/portico/colonnade') trên ghi chú NHÀ tả KIẾN TRÚC chính nhà đó, không phải cổng — pano_078 h225/h270
+    // 'monumental cultural hall, tall white columns' (trệt đọc nhầm 'gate'): ảnh là hàng rào sắt + cổng vòm trắng nhỏ, hiên cột
+    // nằm SAU rào ⇒ cổng portal 4,6 m bịa (lộ ra khi gợi ý cổng không còn chỉ nằm trên đoạn dài nhất). Dòng openGround 'gate' giữ cờ 2
+    if (!(CF.mono !== undefined && o[CF.mono] === 1 && o[CF.ground] === FP_ENUMS.ground.indexOf('gate'))) continue;
     const c = crossWall(o[CF.pano], o[CF.heading], (o[CF.x0] + o[CF.x1]) / 2, 45); if (!c) continue;
     monoObs.push([c.x, c.z, o[CF.pano] * 1000 + o[CF.heading]]);
   }
@@ -3081,8 +3090,12 @@ if (FPD) {
     // mẫu 0,5 m: bỏ đoạn trong nhà / sát camera / trùng tường đã có
     let cur = null; const pieces = [];
     for (let u = ua; u <= ub + 1e-6; u += 0.5) {
-      const [x, z] = F.world(Math.min(u, ub), 0.3);
-      const ok = buildingAt(x, z) < 0 && !nearCam(x, z, 3.5) && !have(x, z);
+      const uu = Math.min(u, ub), [x, z] = F.world(uu, 0.3);
+      // phản biện bản gọn (niceToHave): miệng ngõ/lối đi OSM cắt ngang dãy tường mới ⇒ để khe (bước lấp khe đã có veto này;
+      // parcels.js chỉ cắt tường theo mặt đường xe nên lối đi bộ vào khuôn viên/ngõ từng bị bít)
+      const alley = alleyMouth([F.world(uu - 0.9, -0.7), F.world(uu + 0.9, -0.7), F.world(uu + 0.9, 1.3), F.world(uu - 0.9, 1.3)], e.s.ux, e.s.uz);
+      if (alley) stat('compound_alley_gap_samples');
+      const ok = buildingAt(x, z) < 0 && !nearCam(x, z, 3.5) && !have(x, z) && !alley;
       if (ok) { if (!cur) cur = [u, u]; else cur[1] = u; } else if (cur) { pieces.push(cur); cur = null; }
     }
     if (cur) pieces.push(cur);
@@ -3140,7 +3153,7 @@ if (FPD) {
   // (2) bỏ tường rào SINH nơi ảnh thấy NHÀ gần sát vỉa hè (không tường/rào/cổng) ở ≥ 2 view
   const flush = new Map();   // chỉ số seg PWALLS → Set view
   const WALLK = new Set(['wall_masonry', 'fence_iron', 'gate', 'hoarding_tin']);
-  const vOpen = new Map(); for (const g of FPD.open) { const k = g[OC.pano] * 1000 + g[OC.heading]; let l = vOpen.get(k); if (!l) vOpen.set(k, (l = [])); l.push(g); }
+  const vOpen = new Map(); for (const g of OPEN) { const k = g[OC.pano] * 1000 + g[OC.heading]; let l = vOpen.get(k); if (!l) vOpen.set(k, (l = [])); l.push(g); }
   const STY_BLD = new Set(['tube', 'tube_old', 'colonial', 'neoclassical', 'villa', 'apartment', 'glass_office', 'hotel_tower', 'civic'].map((k) => FP_ENUMS.style.indexOf(k)));
   const nSeg0 = PWALLS.segs.length, wg = new Grid(16);
   for (let i = 0; i < nSeg0; i++) { const q = PWALLS.segs[i]; wg.insert(i, [Math.min(q.a[0], q.b[0]) - 1, Math.min(q.a[1], q.b[1]) - 1, Math.max(q.a[0], q.b[0]) + 1, Math.max(q.a[1], q.b[1]) + 1]); }
@@ -3208,7 +3221,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const RB_PARCELS = { v: 1, walls: PB.runs.map((r) => [r.kind, r.col, ...r.pts.flat().map(r2)]), gates: PB.gates.map((g) => [r2(g.x), r2(g.z), +g.ang.toFixed(4), r2(g.w), g.kind, g.booth ? 1 : 0, g.ev ? 1 : 0, g.col]) };
 {
   const lenBy = {}; for (const r of PB.runs) { let s = 0; for (let i = 0; i + 1 < r.pts.length; i++) s += Math.hypot(r.pts[i + 1][0] - r.pts[i][0], r.pts[i + 1][1] - r.pts[i][1]); lenBy[r.kind] = Math.round((lenBy[r.kind] || 0) + s); }
-  ST.parcels = { runs: PB.runs.length, gates: PB.gates.length, gates_ev: PB.gates.filter((g) => g.ev).length, len_m_by_kind: lenBy, yards: PWALLS.yards.length };
+  ST.parcels = { runs: PB.runs.length, gates: PB.gates.length, gates_ev: PB.gates.filter((g) => g.ev).length, gates_mono: PB.gates.filter((g) => g.kind === 4).length, hints: PWALLS.hintStats || null, len_m_by_kind: lenBy, yards: PWALLS.yards.length };
 }
 const meta = { version: 2, generator: 'process_buildings.mjs v1 + W3-B parcels', count: outS.length, rMax: R_MAX, rSyn: R_SYN, stats: ST };
 fs.writeFileSync(new URL('../js/buildings_real.js', import.meta.url),

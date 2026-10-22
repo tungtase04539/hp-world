@@ -555,7 +555,16 @@ function makeRoadIndex(ROADS_DT, HW, SW) {
     }
     return false;
   }
-  return { blocked, carriageGap, wideAt, nearCross, segs };
+  // hướng (đơn vị) của trục phố GẦN NHẤT trong ô lưới của (x,z) — mép vỉa/bồn cây chạy dọc nó; null nếu ô không có phố
+  function tangentAt(x, z) {
+    const a = map.get(key(Math.floor(x / CELL), Math.floor(z / CELL))); if (!a) return null;
+    let best = 1e9, bs = null;
+    for (const id of a) { const s = segs[id], d = segD(x, z, s) - s[4]; if (d < best) { best = d; bs = s; } }
+    if (!bs) return null;
+    const dx = bs[2] - bs[0], dz = bs[3] - bs[1], L = Math.hypot(dx, dz);
+    return L > 1e-6 ? [dx / L, dz / L] : null;
+  }
+  return { blocked, carriageGap, wideAt, nearCross, tangentAt, segs };
 }
 // MẶT ĐI ĐƯỢC của bộ dựng đường CŨ (world.js layRoad, dot3 trước WP6 roadnet) — để prop đứng ĐÚNG mặt đang vẽ, không
 // lơ lửng (phản biện WP7: hằng LAND_H+SIDEWALK_TOP = +0,25 m nổi +0,07 trên vỉa p/s/t và +0,24 trên phố r):
@@ -907,6 +916,7 @@ export function buildProps(ctx) {
     OCC: { POLE: OCC_POLE, SHOP: OCC_SHOP, BIKE: OCC_BIKE, PED: OCC_PED, CAR: OCC_CAR, MKT: OCC_MKT }, addCollider: ctx.addCollider, R_MAX,
     SHOP_SIGNS, MARKETS: PROPS_MARKETS, evidence: PROPS_EVIDENCE, st: slStats, LITE, ROADS_DT,
     bldFloors: fp ? (x, z) => { const b = fp.grid.at(x, z); return b >= 0 ? fp.D.floors[b] : 0; } : null,   // Đ3-W5-C (dây leo theo số tầng)
+    featured: (x, z) => fcGrid.hit(x, z) || avoid(x, z) || clearAt(x, z),   // vòng giữ trống địa danh/công trình (lọc lấy mẫu ô 6.1)
   };
   marketLevels(SL);
 
@@ -1886,7 +1896,7 @@ export function buildProps(ctx) {
   }
   // chân mọi đồ vỉa hè còn lại theo mặt đang vẽ (ô tô: yRoad riêng; dây đèn trang trí: y nền riêng)
   groundAll([...bikeI, bikeCov, stoolI, paraI, cartI, aframeI, binI, hydI, cabI, walkI, standI, sitI,
-    LIFE.overI, LIFE.groundI, LIFE.spillI, LIFE.flagsHouse, LIFE.banners, LIFE.gates, LIFE.posts, LIFE.vines || []]);
+    LIFE.overI, LIFE.groundI, LIFE.spillI, LIFE.flagsHouse, LIFE.banners, LIFE.gates, LIFE.posts, LIFE.vines || [], LIFE.greenI || []]);   // + bụi/chậu cây (Đợt 7)
   const tPeds = performance.now();
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -2172,7 +2182,7 @@ export function buildProps(ctx) {
   if (typeof window !== 'undefined') window.__hpProps = { stats, sides, carRejPts, spans: QA_PTS ? spans : null, cull: () => CULL.map((t) => [t.mesh.name, t.mesh.count, t.n]), bikeRows, lists: { stoolI, cartI, aframeI, walkI, standI, sitI, cars: carI.flat(), bikes: bikeI.flat().filter((b) => !b.road), bikesCov: bikeCov, cobraI, ornI, poleI, poleLampI, trafoI, binI,
     // W3-E (mkRoad = hàng chợ CỐ Ý lấn dải 1,1 m lòng đường sát bó vỉa — clearance_page bỏ qua như ô tô đỗ)
     mkOver: LIFE.overI.filter((g) => !g.road), mkGround: LIFE.groundI.filter((g) => !g.road), mkRoad: [...LIFE.groundI, ...LIFE.overI, ...LIFE.spillI, ...bikeI.flat()].filter((g) => g.road), spill: LIFE.spillI.filter((g) => !g.road),
-    kioskI, coaches: coachI, covered: coveredI, flagsHouse: LIFE.flagsHouse, banners: LIFE.banners, gates: LIFE.gates, vines: LIFE.vines } };
+    kioskI, coaches: coachI, covered: coveredI, flagsHouse: LIFE.flagsHouse, banners: LIFE.banners, gates: LIFE.gates, vines: LIFE.vines, green: LIFE.greenI } };
   // parkedCars: ô tô đỗ {x,z,heading,len,hw,…} (tâm ở curbLine − 0,95; phố r: curbLine − 0,05) — cho WP8 giao thông né
   // làn đỗ (xe chạy cách bó vỉa ≥ 1,9 m nơi có xe đỗ) mà không phải đọc lại collider
   // stalls (W3-E): hàng chợ lấn dải lòng đường sát bó vỉa {x,z,heading,len,hw} — traffic.js lách như ô tô đỗ
