@@ -22,7 +22,7 @@ export const LM_MODULES = {
   dinhhk: null,     // Đình Hàng Kênh
   lechan: null,     // Tượng đài Nữ tướng Lê Chân + quảng trường
   quanhoa: null,    // Quán Hoa (dải phố hoa)
-  thptnq: null,     // THPT Ngô Quyền (cổng + khuôn viên)
+  thptnq: 'thptnq.js',   // THPT Ngô Quyền (cổng + khuôn viên)
   trienlam: null,   // Trung tâm Triển lãm và Mỹ thuật
 };
 

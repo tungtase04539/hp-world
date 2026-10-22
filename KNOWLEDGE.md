@@ -1179,6 +1179,34 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (LMPROC — THPT Ngô Quyền TỰ DỰNG, `js/lm/thptnq.js`, nhánh `lm-thptnq` từ `lmproc`):** thay cổng GLB Meshy (gỡ bản
+  quyền — để lại lỗ 19 m trong rào Mê Linh + tường vô hình) VÀ cả khuôn viên lmBlock cũ (`suppress: masses 'all' + names lm_thptnq,
+  lm_thptnq_wall`) bằng hình học theo ảnh pano (chỉ đối chiếu nội bộ). **Cổng chính** (pano_261 h270): 3 gian 19,2 m — 2 trụ lớn
+  kem + dầm vòm thấp + bảng tên chính thức (canvas riêng: dòng nhỏ "TRƯỜNG TRUNG HỌC PHỔ THÔNG" + "NGÔ QUYỀN" đỏ serif nền kem, 1
+  material dùng chung cổng chính + cổng phụ = 1 call) + mái hông ngói trên con sơn gỗ cong (ống) + cánh sắt đen đỉnh vồng, song,
+  mũi giáo, hoa cuộn vàng (giọt nước + cuộn C + dải vòng); 2 gian bên = tường dày 1,2 m đùn từ đa giác (khe vòm đi bộ chạm đất),
+  vành vòm trắng, mái hông + đầu hồi tam giác trắng nhìn ra phố, bảng tin kính tối (nam) / biển nhỏ (bắc); cánh cổng đi bộ MỞ vào
+  sân (người chơi vào được sân; cổng giữa + cổng phụ đóng = va chạm). Tâm cổng `uG` 58,6 m từ góc đông-bắc (GLB cũ 60,6 — ảnh: tâm
+  mái lệch 6,7° ở ~10 m). **Tường rào ô vồng** (pano_260/482/037): mỗi ô đỉnh cung thấp + mũ trắng + gờ vồng song song + ô khung
+  trắng, trụ mũ trắng, h 2,4 m. **Cổng phụ góc đông-bắc** (Nguyễn Đức Cảnh, 18 m từ góc — chiếu ngược pano_037 h180, KHÔNG phải
+  28,5 m như khối cũ). **Nhà**: dãy chính 3 tầng SÁT vỉa hè Nguyễn Đức Cảnh (ảnh: không rào) dài 43 m từ cổng phụ về tây (pano_036
+  h135: góc tây-bắc là nhà phố → 4 lô nhà phố thấp không tên/biển), trụ áp, đai, ô nổi, cửa cao chớp lá sách xanh, tầng 3 vòm thấp,
+  mặt sân hành lang vòm + lan can đặc; nhà góc 2 tầng băng kính xanh ngọc; dãy đông-bắc 3 tầng cửa rộng 3,7–3,9 m (tầng 3 vòm thấp
+  kính khung xanh, nhịp 5,6 m — pano_260); dãy đông-nam 2 tầng hiên vòm + khối trán tam giác (pano_482); dãy nam/tây 2 tầng.
+  **BẪY nhà ô GIỮ**: `v5_congso_phap_482` (world.js khối v5 "công sở Pháp arcade", hộp atlas 26 × 12 m) đứng TRONG LM_POLY.thptnq —
+  chính là dãy hiên vòm của trường; khối cũ nhường nó (`lmCellClash`), bản tự dựng GỠ nó (suppress.names; 3 collider r 7 của nó nằm
+  gọn trong thân dãy 4d + dải sau rào nên để nguyên; 3 chậu bonsai vỉa hè giữ — khớp ảnh). `world.cellKept` trong khuôn viên còn
+  `v6_ndc_tower13` (đã lmRemoveCell từ trước). **Mép phố**: LM_POLY.thptnq đã nằm sau vỉa hè (lmOffStreet lùi 0–0,5 m) — rào/cổng
+  đặt tim tại inset + 0,35 m. **Hiệu năng** (lm_check): TIER 3 39,9 k tam giác / TIER 1 16,5 k, 5 call (stucco, tileFR, louvre,
+  glass, sign; flat gộp), 19 vòng va chạm, dựng 50–130 ms. A/B cùng phiên `?lmproc=off` ↔ bật, traffic off: 890M lite tier 1 —
+  góc trường call +0,21 %, tam giác +1,54 %; góc chuẩn call +0,13 %, tam giác +0,69 %; RTX 4060 full tier 3 — góc trường call
+  +0,40 %, tam giác +2,1 % (+38 k: ô 450 m của trường vẽ cả khi trường ngoài khung — chi phí gộp theo ô); góc chuẩn call +0,2 %,
+  tam giác +0,7…+1,7 % (1 góc nhảy +1,26 M/+106 call ở lượt 1 = streaming ngẫu nhiên — đo lại cam_spawn 0 %, gai chuyển sang lượt off
+  của game_1); fps 60 không đổi.
+  Bài học: (1) mặt BẮC luôn trong bóng — TIER 1 chớp lá sách gần đen ⇒ màu chớp riêng sáng hơn cho TIER 1; (2) `kind:'cam'` của
+  shoot.mjs đặt NGƯỜI CHƠI tại (x,z) và camera lùi `dist` theo hướng (sin yaw, cos yaw) — muốn nhìn cổng thì đặt người chơi ngay trước
+  cổng, dist nhỏ; (3) worktree thưa cần hard-link `assets/*.glb` + `assets_lite/` từ checkout chính, thiếu thì diag/ảnh 404 GLB.
+
 - **2026-10-22 (LMPROC hạ tầng — "địa danh TỰ DỰNG thay Meshy", chủ dự án 22/10: "nếu hoàn thiện tốt như cầu Hoàng Văn Thụ thì
   không cần mô hình Meshy, tự vẽ luôn"; nhánh `lmproc` từ dot3 848061d, agent INFRA+SURVEY):** chuẩn = `js/bridges.js` (dựng từ số
   đo thật, gom theo material, vertex color × vài material chung, không JS mỗi khung). **(1) `js/lm/`**: `index.js` registry
