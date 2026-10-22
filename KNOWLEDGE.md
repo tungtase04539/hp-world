@@ -1086,6 +1086,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - **D1-17b trang phục:** `humanoidGeometry` DÙNG CHUNG position/normal/skin với bộ đệm gốc của `models_kit.js` — gộp mũ/lớp ngoài phải
   COPY các mảng sang BufferGeometry mới (chỉ số xương = thứ tự `order` của character.js); dispose hình cũ vẫn an toàn (three tải lại
   đệm dùng chung ở khung sau). Đồ cầm: primitive có `uv` + chỉ số → `toNonIndexed()` + bỏ `uv` trước `mergeGeometries`.
+- **D1-22 `js/vehicles.js`:** FEEL `pitch` dương = NGÓC, Euler X của three (mũi +Z) dương = CHÚI → `vehicleEuler` đảo dấu; `v.pitch`
+  công khai là Euler X (main.js gán thẳng cho người lái), `v.feel.pitch` giữ quy ước FEEL. `hF/hR` = mặt dưới bánh (đất + `probe.top`
+  − ổ gà) TRỪ nền dưới thân KỂ CẢ `probe.at(tâm).top` (Opus sửa: thiếu `top` ở nền ⇒ cả xe nổi +0,11 m trên mọi mặt nhựa, vượt
+  `|heave| ≤ 0,1`). `js/assets.js` dựng Worker lúc nạp nên `vehicles.js` nạp nó ĐỘNG (node test import được).
 
 ## 9. Deploy
 

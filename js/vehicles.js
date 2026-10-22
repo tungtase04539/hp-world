@@ -1,17 +1,28 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { shrinkTexturesForMobile, IP_REMOVED } from './assets.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { WORLD_BOUNDS, waterLevelAt } from './terrain.js';
+import { WORLD_BOUNDS, waterLevelAt, ROADS_DT, ELEVATED_RI } from './terrain.js';
+import { createFeel, stepFeel, gripMul } from './vehfeel.js';
+import { createRoadProbe } from './roadprobe.js';
 
 function mat(color) { return new THREE.MeshLambertMaterial({ color }); }
 
 // ---- Xe máy Meshy (ảnh thật Honda Cub) — nạp 1 lần rồi CLONE cho mỗi xe ----
 // GLB nén meshopt: KHÔNG đụng geometry (applyMatrix4 làm hỏng). Chỉ transform Object3D/Group.
-const ASSET_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+// assets.js nạp ĐỘNG: nó dựng Worker + fetch ngay lúc nạp nên node test (không DOM) không import được.
+const ASSET_BASE = (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
   ? 'assets/' : 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/assets/';
 let motoTemplate = null;           // Group đã chuẩn-hoá (tâm XZ, đáy y=0, dài theo +Z, tỉ lệ thật)
 const motoPending = [];            // các outer group chờ template tải xong
+let assetsP = null;
+function loadAssets() {
+  if (!assetsP) assetsP = import('./assets.js').catch(() => null);
+  return assetsP;
+}
+function flushMotoPending() {
+  for (const outer of motoPending) outer.add(motoTemplate.clone(true));
+  motoPending.length = 0;
+}
 function normalizeMoto(gltf) {
   const model = gltf.scene;
   const box = new THREE.Box3().setFromObject(model);
@@ -37,19 +48,19 @@ function makeMotoFallback() {   // dự phòng khi GLB lỗi mạng — khối t
   return p;
 }
 (function loadMoto() {
-  // BẢN QUYỀN 21/10/2026: moto.glb dựng từ ảnh sản phẩm có thương hiệu → gỡ; dùng xe tự dựng (chờ bản thủ tục đẹp hơn).
-  if (IP_REMOVED.has('assets/moto.glb')) { motoTemplate = makeMotoFallback(); for (const outer of motoPending) outer.add(motoTemplate.clone(true)); motoPending.length = 0; return; }
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  loader.load(ASSET_BASE + 'moto.glb', (gltf) => {
-    shrinkTexturesForMobile(gltf.scene);
-    motoTemplate = normalizeMoto(gltf);
-    for (const outer of motoPending) attachMoto(outer);
-    motoPending.length = 0;
-  }, undefined, (err) => {
-    console.error('moto.glb', err);
-    motoTemplate = makeMotoFallback();          // clone-able group
-    for (const outer of motoPending) outer.add(motoTemplate.clone(true));
-    motoPending.length = 0;
+  loadAssets().then((A) => {
+    // BẢN QUYỀN 21/10/2026: moto.glb dựng từ ảnh sản phẩm có thương hiệu → gỡ; dùng xe tự dựng (chờ bản thủ tục đẹp hơn).
+    if (!A || A.IP_REMOVED.has('assets/moto.glb')) { motoTemplate = makeMotoFallback(); flushMotoPending(); return; }
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    loader.load(ASSET_BASE + 'moto.glb', (gltf) => {
+      if (A.shrinkTexturesForMobile) A.shrinkTexturesForMobile(gltf.scene);
+      motoTemplate = normalizeMoto(gltf);
+      flushMotoPending();
+    }, undefined, (err) => {
+      console.error('moto.glb', err);
+      motoTemplate = makeMotoFallback();          // clone-able group
+      flushMotoPending();
+    });
   });
 })();
 
@@ -153,6 +164,39 @@ function makeBoat() {
 //    chậm dần theo ma sát lăn + gió;
 //  - lái kiểu XE ĐẠP (bicycle model): tốc độ góc = v/L·tan(δ), góc lái δ giảm khi chạy nhanh → không xoay tại chỗ,
 //    vào cua tự nhiên, lùi thì đánh lái ngược; trần tốc độ góc chống "lật" ở tốc độ thấp.
+// ---- VL-A (D1-22): môi trường + hướng hình ----
+// D1-23 gọi setVehicleEnv({ wet, probe }) mỗi khung. wet 0..1 (0 = khô); probe tự dựng từ ROADS_DT lần đầu dùng.
+let _envWet = 0;
+let _probe = null, _probeTried = false;
+export function setVehicleEnv(env) {
+  const e = env || {};
+  const w = +e.wet;
+  if (Number.isFinite(w)) _envWet = w < 0 ? 0 : w > 1 ? 1 : w;
+  if (Object.prototype.hasOwnProperty.call(e, 'probe')) { _probe = e.probe || null; _probeTried = false; }
+}
+function probeOf() {
+  if (_probe) return _probe;
+  if (_probeTried) return null;
+  _probeTried = true;
+  try { _probe = createRoadProbe(ROADS_DT, { skip: ELEVATED_RI }); } catch (err) { _probe = null; }
+  return _probe;
+}
+// FEEL: pitch dương = NGÓC đầu; Euler X của three (mũi +Z) dương = CHÚI → đảo dấu.
+export function vehicleEuler(pitch, heading, lean) {
+  return {
+    order: 'YXZ',
+    x: Number.isFinite(pitch) && pitch !== 0 ? -pitch : 0,
+    y: Number.isFinite(heading) ? heading : 0,
+    z: Number.isFinite(lean) ? lean : 0,
+  };
+}
+const feelTypeOf = (type) => (type === 'cyclo' || type === 'boat' ? type : 'moto');
+// 0 = sông nội đô (sóng nhỏ) → 1 = gần cửa sông/biển (bán kính thành phố 1,2–1,8 km).
+function openFactor(x, z) {
+  const r = Math.hypot(x, z);
+  return r <= 1200 ? 0 : r >= 1800 ? 1 : (r - 1200) / 600;
+}
+
 const TEMPLATES = {
   motorbike: { maker: makeMotorbike, speed: 16, accel: 3.6, brake: 8, rev: 2.5, wb: 1.25, steer: 0.62, yawCap: 2.4, nameKey: 'vMotorbike', land: true },
   cyclo: { maker: makeCyclo, speed: 4.2, accel: 1.1, brake: 3, rev: 1.2, wb: 1.5, steer: 0.55, yawCap: 1.3, nameKey: 'vCyclo', land: true },
@@ -166,12 +210,14 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
   const vehicles = defs.map((d) => {
     const built = d.maker();
     built.mesh.position.set(d.x, d.land ? groundHeight(d.x, d.z) : waterLevelAt(d.x, d.z) + 0.1, d.z);
+    built.mesh.rotation.order = 'YXZ';   // VL-A: yaw → pitch → lean/roll
     built.mesh.rotation.y = d.heading;
     scene.add(built.mesh);
     return {
       ...d, ...built,
       pos: new THREE.Vector3(d.x, built.mesh.position.y, d.z),
       vel: 0, mounted: false,
+      feel: createFeel(feelTypeOf(d.type)), pitch: 0, lean: 0, heave: 0,
     };
   });
 
@@ -189,32 +235,68 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
       || nz < WORLD_BOUNDS.minZ + 40 || nz > WORLD_BOUNDS.maxZ - 40;
   }
 
-  function update(v, dt, fwdInput, turnInput, time) {
-    // --- dọc: ga / phanh / lùi / trôi ---
-    if (fwdInput > 0.05) {
-      if (v.vel < -0.05) v.vel = Math.min(0, v.vel + v.brake * dt);
-      else {
-        const vmax = v.speed * fwdInput;
-        if (v.vel < vmax) v.vel = Math.min(vmax, v.vel + v.accel * dt * (1 - 0.55 * v.vel / v.speed));
-        else v.vel = Math.max(vmax, v.vel - (0.8 + 0.02 * v.vel * v.vel) * dt);
-      }
-    } else if (fwdInput < -0.05) {
-      if (v.vel > 0.3) v.vel = Math.max(0, v.vel - v.brake * dt);          // S khi đang tiến = PHANH
-      else v.vel = Math.max(-v.rev * -fwdInput, v.vel - v.accel * 0.6 * dt);   // dừng rồi mới lùi (chậm)
-    } else {
-      const drag = (v.land ? 0.7 : 0.35) + 0.02 * v.vel * v.vel;           // ma sát lăn + gió (nước: trôi xa hơn)
-      v.vel = Math.sign(v.vel) * Math.max(0, Math.abs(v.vel) - drag * dt);
-    }
-    // --- ngang: lái kiểu xe đạp ---
+  // Lái xe đạp cũ (xích lô/thuyền): giữ nguyên cảm giác Đợt 3.
+  function legacyYaw(v, turnInput) {
     const steer = turnInput * v.steer / (1 + Math.abs(v.vel) / 9);
     let yaw = (v.vel / v.wb) * Math.tan(steer);
-    // trần tốc độ góc: hằng số (xe chậm) và theo gia tốc ngang ≤ 14 m/s² (~1,4 g, hơi "game" — xe thật ~0,8 g) → ở
-    // 58 km/h bán kính cua tối thiểu ~18 m: muốn ôm cua góc phố 90° phải giảm ga như ngoài đời.
     const cap = Math.min(v.yawCap, 14 / Math.max(1, Math.abs(v.vel)));
-    yaw = Math.max(-cap, Math.min(cap, yaw));
-    v.heading -= yaw * dt;
+    return Math.max(-cap, Math.min(cap, yaw));
+  }
+
+  function update(v, dt, fwdInput, turnInput, time) {
+    const st = v.feel || (v.feel = createFeel(feelTypeOf(v.type)));
+    const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    // --- dọc: ga / phanh / lùi / trôi (tốc độ tối đa + tăng tốc giữ nguyên; ướt kẹp phanh còn brakeMax) ---
+    const brakeCap = v.brake * gripMul(_envWet, st.type);
+    const vel0 = v.vel;
+    if (fwdInput > 0.05) {
+      if (v.vel < -0.05) v.vel = Math.min(0, v.vel + brakeCap * step);
+      else {
+        const vmax = v.speed * fwdInput;
+        if (v.vel < vmax) v.vel = Math.min(vmax, v.vel + v.accel * step * (1 - 0.55 * v.vel / v.speed));
+        else v.vel = Math.max(vmax, v.vel - (0.8 + 0.02 * v.vel * v.vel) * step);
+      }
+    } else if (fwdInput < -0.05) {
+      if (v.vel > 0.3) v.vel = Math.max(0, v.vel - brakeCap * step);          // S khi đang tiến = PHANH
+      else v.vel = Math.max(-v.rev * -fwdInput, v.vel - v.accel * 0.6 * step);   // dừng rồi mới lùi (chậm)
+    } else {
+      const drag = (v.land ? 0.7 : 0.35) + 0.02 * v.vel * v.vel;           // ma sát lăn + gió (nước: trôi xa hơn)
+      v.vel = Math.sign(v.vel) * Math.max(0, Math.abs(v.vel) - drag * step);
+    }
+    const accel = step > 0 ? (v.vel - vel0) / step : 0;
+
+    // --- VL-A (D1-22): cảm giác trước khi đổi hướng ---
+    let yaw;
+    if (v.land) {
+      let hF = 0, hR = 0;
+      const probe = probeOf();
+      if (probe && typeof probe.at === 'function') {
+        // Mặt đường dưới bánh trước/sau so với nền dưới thân: + mặt nhựa/vỉa, − ổ gà.
+        const sh = Math.sin(v.heading), ch = Math.cos(v.heading), half = (v.wb || 1.25) * 0.5;
+        const fx = v.pos.x + sh * half, fz = v.pos.z + ch * half;
+        const rx = v.pos.x - sh * half, rz = v.pos.z - ch * half;
+        // nền = mặt dưới thân KỂ CẢ lớp nhựa/vỉa (Opus sửa: thiếu `top` ở đây ⇒ cả xe nổi +0,11 m trên mọi mặt đường)
+        const ac = probe.at(v.pos.x, v.pos.z);
+        const base = groundHeight(v.pos.x, v.pos.z) + (ac && Number.isFinite(ac.top) ? ac.top : 0);
+        const af = probe.at(fx, fz), ar = probe.at(rx, rz);
+        const pot = typeof probe.pothole === 'function' ? probe.pothole : null;
+        hF = groundHeight(fx, fz) + (af && Number.isFinite(af.top) ? af.top : 0) - (pot ? pot(fx, fz) : 0) - base;
+        hR = groundHeight(rx, rz) + (ar && Number.isFinite(ar.top) ? ar.top : 0) - (pot ? pot(rx, rz) : 0) - base;
+      }
+      stepFeel(st, { vel: v.vel, accel, steer: turnInput, wet: _envWet, hF, hR }, step);
+      // Xe máy: mô hình nghiêng dẫn lái (đánh lái nghịch + trần gia tốc ngang). Xích lô: lái xe đạp cũ.
+      yaw = v.type === 'motorbike' ? st.yawRate : legacyYaw(v, turnInput);
+    } else {
+      stepFeel(st, {
+        vel: v.vel, accel, steer: turnInput, wet: _envWet,
+        x: v.pos.x, z: v.pos.z, heading: v.heading, t: time, open: openFactor(v.pos.x, v.pos.z),
+      }, step);
+      yaw = legacyYaw(v, turnInput);
+    }
+    if (!Number.isFinite(yaw)) yaw = 0;
+    v.heading -= yaw * step;
     // --- tiến theo bước con ≤ 0,4 m (16 m/s × 50 ms = 0,8 m: không xuyên cột/tường mỏng) ---
-    const dist = v.vel * dt, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.4));
+    const dist = v.vel * step, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.4));
     const sx = Math.sin(v.heading) * dist / n, sz = Math.cos(v.heading) * dist / n;
     for (let k = 0; k < n; k++) {
       const ox = v.pos.x, oz = v.pos.z;
@@ -234,18 +316,19 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
         }
       }
     }
+    // --- hình (VL-A): heave cộng vào v.pos.y (người lái theo v.pos), Euler YXZ, KHÔNG rotateZ thêm ---
+    const roll = v.land ? st.lean : st.roll;
+    const e = vehicleEuler(st.pitch, v.heading, roll);
+    v.pitch = e.x;          // góc Euler X cho main.js (dương = chúi); v.feel.pitch dương = ngóc
+    v.lean = roll;          // z của Euler (lean xe máy / roll thuyền)
+    v.heave = st.heave;
     if (v.land) {
-      v.pos.y = groundHeight(v.pos.x, v.pos.z);
-      // NGHIÊNG XE khi rẽ (roll quanh trục tiến) theo gia tốc ngang thật a = v·ω (nghiêng ≈ atan(a/g)), kẹp 0,45 rad.
-      const targetLean = -Math.max(-0.45, Math.min(0.45, Math.atan((v.vel * yaw) / 9.8)));
-      v.lean = (v.lean || 0) + (targetLean - (v.lean || 0)) * Math.min(1, dt * 6);
-      v.mesh.rotation.set(0, v.heading, 0);
-      v.mesh.rotateZ(v.lean);     // roll quanh trục Z LOCAL (= hướng tiến) → nghiêng đúng
+      v.pos.y = groundHeight(v.pos.x, v.pos.z) + st.heave;
     } else {
-      v.pos.y = waterLevelAt(v.pos.x, v.pos.z) + Math.sin(time * 1.3) * 0.1;   // Tam Bạc nâng (terrain.js TB_LEVEL)
-      v.mesh.rotation.set(Math.sin(time * 1.1) * 0.03, v.heading, Math.sin(time * 0.9) * 0.04);
+      v.pos.y = waterLevelAt(v.pos.x, v.pos.z) + st.heave;   // Tam Bạc nâng (terrain.js TB_LEVEL)
       if (v.flag) v.flag.rotation.y = Math.sin(time * 5) * 0.3;
     }
+    v.mesh.rotation.set(e.x, e.y, e.z);
     v.mesh.position.copy(v.pos);
   }
 
@@ -256,11 +339,13 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     const built = t.maker();
     const y = t.land ? groundHeight(x, z) : waterLevelAt(x, z) + 0.1;
     built.mesh.position.set(x, y, z);
+    built.mesh.rotation.order = 'YXZ';   // VL-A: yaw → pitch → lean/roll
     built.mesh.rotation.y = heading;
     scene.add(built.mesh);
     const v = {
       ...t, type, x, z, heading, ...built,
       pos: new THREE.Vector3(x, y, z), vel: 0, mounted: false,
+      feel: createFeel(feelTypeOf(type)), pitch: 0, lean: 0, heave: 0,
     };
     vehicles.push(v);
     return v;
