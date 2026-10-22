@@ -1226,6 +1226,29 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `audit/herokit_keep_v1.json`) — sparse chỉ loại `/audit/550_pano_dai_trung_tam_hai_phong/` (113 MB còn lại). Khảo sát 8 địa danh (hiện trạng,
   footprint/hướng, pano tham chiếu, đề bài kiến trúc): `C:/Users/Admin/hp-world-work/lmproc/survey.json`.
 
+- **2026-10-22 (LMPROC Quán Hoa — `js/lm/quanhoa.js`, nhánh `lm-quanhoa` từ `lmproc` 2d930aa):** thay GLB Meshy đã gỡ (hôm nay
+  chỉ còn dải xám trống + nhãn NPC "Bà Năm") bằng dãy ki-ốt TỰ DỰNG theo ảnh pano_407 h270/h315, 405 h135, 039 h000 (đối chiếu nội
+  bộ). Khung `frameOBB` (X dọc 49,6 m, +Z ra Hoàng Văn Thụ); dấu trục tự lật để ki-ốt DÀI đồ gia dụng ở đầu NAM như ảnh. **Hình:**
+  5 ki-ốt mở 4 phía (dài 8,4/5,4/5,4/6,4/5,2 × sâu 4,6-4,9 m, lùi tâm KZ −0,55 về tây chừa mặt trước), cột gỗ vuông 14 cm + chân đá,
+  giằng đầu cột, `vnRoof` chân mái 2,45 m, nóc +1,95 m, đua 0,78, đao cong NHẸ (lift 0,26 / flare 0,16 — ki-ốt chợ, không phải đình),
+  ridgeK 0,24 (ki-ốt vuông) / 0,42 (ki-ốt dài); bờ nóc + 4 bờ dải + 2 đầu nóc hất tự viết trong material `tileVN` (KHÔNG dùng
+  `vnRidge` vì nó ép `stucco` = thêm 1 call); bạt đỏ hắt trước 3 ki-ốt, bạt nilon che lưng/hông (lõi — xa vẫn đọc được "kín lưng");
+  14 ô dù chợ 8 múi 2 mặt + diềm (lathe `facets`, a0..a1 từng múi để sọc màu) gồm 2 ô ở MŨI BẮC đảo ngoài LM_POLY (~3-5 m, ảnh 405
+  h135 thấy sạp ngay góc phố); hàng hoá band 'near' (xô hoa 2 dạng vòm/cành ngẫu nhiên tỉ lệ, kệ bậc 3 tầng, vòng hoa trên giá 3
+  chân, quạt nan, đèn lồng, rổ, chồng ghế nhựa, thùng xốp/các-tông, hàng treo xà trước); nền lát đỏ hồng + ô xám (flat lõi 1 quad +
+  ô xám band near). Bảng cổ động đỏ sao vàng đầu bắc KHÔNG chữ/tranh. Không biển kinh doanh. **Màu chỉnh theo cặp ảnh** (vòng 1→3):
+  mái 0xa65c48 → 0x94503e (ảnh nâu đỏ bạc, bản đầu cam quá), lát 0xa65a50/xám 0x9a958e (tương phản gắt, ô ½ bước) → 0xa8746a/0xaaa49c
+  (ô 0,42 bước), ô dù màu cơ bản → bạc nắng (ảnh 407 h315). **Bài học:** (1) ki-ốt mở nhìn XUYÊN thấy trống trơn ⇒ cần khối che lưng
+  (bạt + hàng chất) mới giống chợ thật; (2) `lathe` 1 đoạn + `facets` + a0..a1 = múi dù phẳng rẻ (8 tam giác/múi/mặt); (3) hàng đồng
+  dạng (xô hoa vòm đều) trông như "bánh cupcake" ⇒ ngẫu nhiên tỉ lệ + 30 % dạng cành cao. **Số đo** (lm_check): TIER 3 28,4 k tam
+  giác, TIER 1 13,0 k; ≈ 4 call (tileVN + wood lõi, flat|near + wood|near; flat lõi nhập mesh màu ô); 0 NaN/suy biến/đỉnh xa; 5 vòng
+  va chạm ki-ốt cao 4,4 m + collider bảng; gỡ 5 collider r4 cũ. **A/B cùng phiên** (`?lmproc=off` vs mặc định, mỗi nhánh 2 lượt, lấy
+  MIN 2 lượt vì giao thông bật làm 1 lượt nhảy +16 % call): RTX 4060 tier 3 — 24 view chuẩn +0,30 % call / +0,20 % tam giác, quanh Quán
+  Hoa +4…7 call / +25…39 k tam giác (renderer.info, có thể gồm lượt bóng), 60 fps; 890M tier 1 (lite) — +0,22 % call / +0,30 % tam giác, quanh +3…5 call / +9…14 k,
+  60 fps. Cổng: node --check, waterbfs, check_assets, check_herokit 708/708, diag FULL RTX 4060 + LITE 890M "TẤT CẢ THỰC THỂ OK — 0
+  lỗi JS". Ảnh + cặp REAL|GAME:
+  `C:/Users/Admin/hp-world-work/lmproc/qh/` (it1-3_full, it1_lite, pairs1-3, ab_dgpu/ab_igpu).
+
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào
