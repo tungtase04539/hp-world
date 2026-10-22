@@ -1484,6 +1484,7 @@ function build(deps) {
       ui, t, tf, releaseKeys: deps.input.releaseKeys,
       isTouch: () => !!deps.input.input.isTouch,
       nameOf,
+      social: { on: sOn },   // D1-15: dòng tin riêng / ghế đá (net.social 'dm' | 'benchChat')
       // D0-15C: nút chân bảng 👥 — người chơi đang trong thành phố cũng yêu cầu xoá được (đóng bảng rồi mở hộp).
       onDeleteRequest: () => openDeleteBox(),
       // D0-8 fix (C-8): "Đổi nhóm tuổi" cạnh nút xoá — chỉ hiện khi tài khoản đã khai nhóm lớn hơn 'u12'.

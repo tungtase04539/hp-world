@@ -1075,6 +1075,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - **D1-7 ngữ cảnh:** lọc CẢ vòng RAM lẫn truy vấn CSDL (lọc một phía là lọt tin DM/ghế của người thứ ba); `context` vẫn là MẢNG
   JSON (admin/erase chạy `jsonb_array_elements`), `{who:'emotes'}` thêm cuối. Báo cáo TỰ ĐỘNG của bộ lọc (`reporterId = null`) trên
   một dòng DM/BENCH vẫn neo chính dòng đó + cặp DM với `to_account` (Opus sửa — không thì chủ dự án không đọc được tin bị lọc).
+- **D1-15 ô chat:** KHÔNG áp `cleanOut` đầy đủ ở mỗi sự kiện `input` (trim nuốt dấu cách vừa gõ → không viết được câu nhiều từ);
+  ở `input` chỉ cắt 140 điểm mã SAU NFC khi không soạn, `cleanOut` đầy đủ lúc gửi. `setChannels` chọn kênh ĐẦU TIÊN của danh sách.
+  `net.js` truyền `social: { on: sOn }` vào `createChat` để in dòng `dm`/`benchChat` (Opus nối khi gộp).
 
 ## 9. Deploy
 
