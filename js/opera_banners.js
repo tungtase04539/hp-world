@@ -179,6 +179,32 @@ function addGrid(k, pos, uv, idx, lite) {
   }
 }
 
+// ATLAS DÙNG CHUNG (1 CanvasTexture, cache): GLB cũ (buildOperaBanners) và Nhà hát TỰ DỰNG js/lm/nhahat.js (LMPROC đợt 2 —
+// tấm phẳng cùng chữ). rect(k) = [u0, v0, u1, v1] UV của vùng k ('main' | 'left' | 'right' | 'plaque'); box(k) = hộp bao lưới
+// trong hệ ROOT GLB [x0, x1, y0, y1] (nhân scale 21 = mét).
+let _atlas = null;
+export function operaBannerAtlas() {
+  if (_atlas) return _atlas;
+  const q = TIER <= 1 ? 0.5 : 1, cv = document.createElement('canvas');
+  cv.width = AW * q; cv.height = AH * q;
+  const g = cv.getContext('2d');
+  const paint = () => { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, AW, AH); drawAtlas(g); };
+  paint();
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = TIER <= 1 ? 4 : 8;
+  // font game (Be Vietnam Pro, bộ vietnamese nạp theo unicode-range) có thể chưa về lúc dựng ⇒ vẽ lại 1 LẦN khi có
+  try {
+    const want = `700 64px "Be Vietnam Pro"`, sample = MAIN_1 + MAIN_2 + LEFT_TXT + RIGHT_TXT;
+    if (document.fonts && !document.fonts.check(want, sample)) {
+      document.fonts.load(want, sample).then((fs) => { if (fs && fs.length) { paint(); tex.needsUpdate = true; } }).catch(() => { });
+    }
+  } catch (e) { /* trình duyệt cũ: giữ font dự phòng */ }
+  const rect = (k) => { const [x, y, w, h] = REG[k]; return [x / AW, 1 - (y + h) / AH, (x + w) / AW, 1 - y / AH]; };
+  _atlas = { tex, rect, box };
+  return _atlas;
+}
+
 // Gọi trong place() của nhahat.glb: trả 1 Mesh trong HỆ ROOT GLB (đặt cùng position/quaternion/scale với root).
 // lite = file đặt là assets_lite/nhahat.glb (TIER ≤ 1): độ sâu lưới theo mặt bản lite (zl) — bản full dùng z (max full/lite,
 // phủ được cả twin lite LOD ≥ 280 m của TIER ≥ 2).
@@ -203,22 +229,7 @@ export function buildOperaBanners(lite = false) {
   }
   geo.computeBoundingSphere();
 
-  const q = TIER <= 1 ? 0.5 : 1, cv = document.createElement('canvas');
-  cv.width = AW * q; cv.height = AH * q;
-  const g = cv.getContext('2d');
-  const paint = () => { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, AW, AH); drawAtlas(g); };
-  paint();
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = TIER <= 1 ? 4 : 8;
-  // font game (Be Vietnam Pro, bộ vietnamese nạp theo unicode-range) có thể chưa về lúc place() ⇒ vẽ lại 1 LẦN khi có
-  try {
-    const want = `700 64px "Be Vietnam Pro"`, sample = MAIN_1 + MAIN_2 + LEFT_TXT + RIGHT_TXT;
-    if (document.fonts && !document.fonts.check(want, sample)) {
-      document.fonts.load(want, sample).then((fs) => { if (fs && fs.length) { paint(); tex.needsUpdate = true; } }).catch(() => { });
-    }
-  } catch (e) { /* trình duyệt cũ: giữ font dự phòng */ }
-
+  const { tex } = operaBannerAtlas();
   const mat = new THREE.MeshStandardMaterial({
     map: tex, roughness: 0.92, metalness: 0,
     // lưới đã cách mặt vải ≥ 2 cm; polygonOffset giữ thứ tự sâu ở tầm xa (độ phân giải depth thô) — không bao giờ z-fight
