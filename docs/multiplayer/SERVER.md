@@ -1913,3 +1913,378 @@ do Opus giữ; người triển khai chạy `npm test` trước khi đưa lên m
 - **`server/.env.example` vẫn ghi `CHAT_LOG_DAYS=30`** và chưa liệt kê các khoá `safety` mới (spec §0.3 cấm gói việc sửa `.env*`;
   `ensureEnvFile` chỉ sinh khoá bí mật nên `server/.env` thật không chép dòng này). Từ vòng sửa 1 máy chủ KẸP giá trị > 14 về 14
   (ghi cảnh báo trong log), nên dòng cũ không còn kéo dài hạn giữ — chủ dự án vẫn nên sửa mẫu thành `14` cho khỏi nhầm (VAN_HANH §18.7).
+
+## 11. Đợt 1 — Thấy nhau (21–22/10/2026)
+
+Đợt 1 gồm **25 gói việc** D1-1 … D1-25 (đặc tả: `docs/multiplayer/DOT1_SPEC.md`, quyết định của chủ dự án ở cuối tệp đó).
+**24 gói đã gộp vào nhánh `dot1`; D1-24** (tư thế cử chỉ của người khác trong shader kit) **dời sang nhánh `dot1b`** — chỉ làm
+sau khi `dot1` và sóng hình ảnh 7 cùng gộp vào `dot3` (spec §0 luật 3). Mã **CHƯA triển khai lên máy chủ thật**. `PROTO_VERSION`
+giữ **1**; `js/shared/codec.js` KHÔNG được sửa — chỉ THÊM giá trị mã. Thứ tự triển khai vẫn là **client (Pages/Workers) TRƯỚC,
+máy chủ SAU** (§0.5): client mới gửi `ACTION CAPS` sau READY và sau mỗi RESUMED; máy chủ cũ trả `UNSUPPORTED` → client tắt
+UI xã hội và hiện câu `socialOff`.
+
+Máy chủ là trọng tài cho MỌI thứ xã hội: mức tin cậy, ma trận tuổi, ai nhận được chữ tự do, ai dùng link chính xác, ai đang
+ngồi ghế nào — tính từ CSDL + đồng hồ + vị trí đã kiểm của máy chủ. Client chỉ hiển thị và gửi YÊU CẦU. Mọi đầu vào lạ đóng
+(fail closed): nhóm tuổi `NULL` = như dưới 16, số liệu thiếu = như tài khoản mới.
+
+### 11.1 Mã giao thức mới (`js/shared/protocol.js`)
+
+`PROTO_VERSION` giữ **1**; chỉ thêm giá trị mã, không đổi bố cục byte nào. Client cũ bỏ qua EVENT lạ
+(`net.js onEvent` `default: return`).
+
+| Mã | Giá trị | Nghĩa |
+|---|---|---|
+| `ACTION.CAPS` | 18 | `arg = CAPS.SOCIAL1`; bắt tay năng lực sau READY và sau MỖI RESUMED (gắn với KẾT NỐI) |
+| `ACTION.TEA_INVITE` / `TEA_ANSWER` | 19 / 20 | mời trà đá: `target = netId` / trả lời: `target = inviteId`, `arg = 1 nhận / 0 để sau` |
+| `ACTION.DM_OPEN` | 21 | `target = fno` (số bạn của MÌNH); chọn người để gửi tin riêng |
+| `ACTION.SIT` / `STAND` | 22 / 23 | `target = chỉ số ghế + 1` (`js/shared/benches.js`), `arg = chỉ số chỗ` / đứng dậy |
+| `ACTION.OUTFIT` / `PROP` | 24 / 25 | `arg = id trang phục / đồ cầm` (0 = đồ thường ngày / tay không) |
+| `ACTION_RESULT.RATE` / `TOO_FAR` / `ALREADY` | 5 / 6 / 7 | quá nhanh · ở xa quá · đã rồi (đã ngồi / đã là bạn) |
+| `CHANNEL.DM` / `BENCH` / `DM_SELF` | 3 / 4 / 5 | tin riêng · ghế đá · bản sao tin riêng của CHÍNH người gửi (S2C) |
+| `EVENT.EMOTE` | 10 | `[netId, emoteId]` (0 = dừng cử chỉ lặp) |
+| `EVENT.LOOK` | 11 | `[netId, lo, hi]` — 8 byte ngoại hình (b4 = trang phục, b7 = đồ cầm) |
+| `EVENT.TEA` | 12 | `[TEA_KIND, netId người kia, inviteId]` |
+| `EVENT.FRIEND` | 13 | `[FRIEND_KIND, fno, arg]` — `ADDED` arg 0 trà đá / 1 mã; `ONLINE`/`AREA` arg = khu SPAWNS + 1 (0 = ẩn) |
+| `EVENT.BENCH` | 14 | `[BENCH_KIND, benchIdx + 1, seat, freeHere 0\|1, netId]` |
+| `EVENT.TRUST` | 15 | `[level, nextLevel (−1 = không có), waitS, needPlayS, needAgeS, reason, capsBits]` |
+| `CHAT_CODE.NOT_FRIEND` / `DM_DENIED` / `OFFLINE` / `NOT_SEATED` | 11–14 | không phải bạn được chọn · cổng DM từ chối · bạn không online/đang ẩn · chưa ngồi ghế |
+| `CHAT_MODE_REASON.BACKLOG` / `REPORTS` / `OWNER_CAP` | 7 / 8 / 9 | van tải · báo cáo bị xác nhận · trần mức của chủ dự án |
+| `CAPS.SOCIAL1` | 1 | bit năng lực xã hội Đợt 1 |
+| `TEA_KIND` | 1–4 | `INVITE` · `ACCEPTED` · `DECLINED` · `EXPIRED` |
+| `FRIEND_KIND` | 1–5 | `ADDED` · `REMOVED` · `ONLINE` · `OFFLINE` · `AREA` |
+| `BENCH_KIND` | 1–4 | `SEATED` · `LEFT` · `JOINED` · `LEFT_OTHER` |
+| `TRUST_LEVEL` | 0 / 1 / 2 | `NEW` (Mới đến) · `KNOWN` (Người quen) · `LOCAL` (Người phố) |
+| `TRUST_CAP_BIT` | 1,2,4,8,16,32,64,128 | `FREE_SAY` · `FREE_BENCH` · `READ_FREE` · `TEA_INVITE` · `DM` · `FREE_DM` · `EXACT_SHARE` · `FRIEND_CODE` |
+| `API_ERR` mới | chuỗi | `friend_code_invalid`, `friend_limit`, `friend_exists`, `friend_denied`, `meet_not_found`, `not_in_world`, `bad_place`, `friend_confirm` |
+
+### 11.2 HTTP API — người chơi
+
+Mọi route xã hội dùng `Authorization: Bearer <access token>` như `api/moderation.js`; tài khoản bia mộ
+(`status='deleted'`) trả 401 như không tồn tại. `GET /v1/meet/:code` là route CÔNG KHAI (không token).
+
+| Đường | Vào | Ra / lỗi |
+|---|---|---|
+| `GET /v1/friends` | — | `{friends: [{fno, displayName, via, since, online, area, dm}], max, prefs: {showArea, showOnline, teaInvites}}`. `dm` = `'none' \| 'preset' \| 'free'` tính từ mức + nhóm tuổi + `via` của MÌNH; `area` = id khu SPAWNS chỉ khi bạn ấy online, 16+ và bật `show_area`; dưới 16 luôn `null`; sắp online trước |
+| `POST /v1/friends/code` | body rỗng | 200 `{code: 'XXXX-XXXX', expiresAt}`; 403 `friend_denied` (công tắc `SOCIAL_CODES` tắt / bị mute/ban / chưa khai hoặc `u12`); 429 `rate_limited` (quá `SOCIAL_CODE_PER_DAY`). Đang bị shadow → vẫn 200 nhưng mã GIẢ, không lưu, không bao giờ dùng được |
+| `POST /v1/friends/redeem` | `{code, confirm?}` | 200 `{friend: {fno, displayName, via: 'code'}}`; 400 `bad_request` (mã của chính mình); 403 `friend_denied` (công tắc tắt / mute/ban / người tạo bị cấm / chạm trần bạn dưới 18 của người `18+`); 404 `friend_code_invalid` (sai, hết hạn, đã dùng, người tạo đã xoá — cũng là câu trả lời khi người NHẬP đang shadow); 409 `friend_exists` / `friend_limit` / **`friend_confirm` `{adult: true}`** (người nhập dưới 18, người tạo `18+`, chưa gửi `confirm: true` — mã KHÔNG bị tiêu); 429 `rate_limited` (đã sai `SOCIAL_CODE_FAILS_PER_H` lần trong 1 giờ) |
+| `POST /v1/friends/remove` | `{fno}` | 200 `{ok: true}` (xoá cả hai chiều); 404 `not_found` |
+| `POST /v1/friends/block` | `{fno}` | 200 `{ok: true}` — chặn theo TÀI KHOẢN (`chat.setBlock`) + bỏ kết bạn; 404 `not_found` |
+| `POST /v1/friends/prefs` | `{showArea?, showOnline?, teaInvites?}` — thiếu trường nào giữ nguyên trường đó | 200 `{showArea, showOnline, teaInvites}`; dưới 16 `showArea` LUÔN `false` (không lưu `true`) |
+| `POST /v1/meet` | `{place?}` — `kind` trong body bị BỎ QUA | 200 `{code (10 ký tự), kind, place: {id, name}, expiresAt, url: '#meet=<mã>'}`; 400 `bad_place` (thiếu `place` khi không được tạo link chính xác / `place` lạ); 401 `unauthorized`; 403 `banned`; 404 `meet_not_found` (`MEET_LINKS` tắt); 409 `not_in_world` (16+ tạo link chính xác mà chưa ở trong thành phố); 429 `rate_limited` (quá `MEET_CREATE_PER_DAY`/24 giờ) |
+| `GET /v1/meet/mine` | — | `{links: [{id (12 hex), kind, place: {id, name}, expiresAt}]}` — KHÔNG toạ độ |
+| `POST /v1/meet/revoke` | `{id}` = ĐÚNG 12 hex thường | 200 `{ok: true}`; 404 `meet_not_found` (sai dạng / không phải link của mình / đã thu hồi) |
+| `GET /v1/meet/:code` | — (công khai, 60 lượt/giờ/IP) | `{kind, place: {id, name}, expiresAt}` — KHÔNG BAO GIỜ có x/z hay tên người tạo (link chính xác chỉ lộ KHU GẦN NHẤT làm gợi ý thô); 404 `meet_not_found` (không có, hết hạn, thu hồi, người tạo bị ban/xoá, công tắc tắt) |
+| `POST /v1/join` (mở rộng) | thêm `meet?`, `place?` | `spawnHint.id` ∈ `meet` · `meet_ignored` · `khu` · `resume` · id thường. Link **khu** → khu + jitter; link **chính xác** → toạ độ máy chủ CHỈ khi người mở là người tạo, là BẠN (D1-9), hoặc người mở 16+ và `canFriendByTea(nhóm người mở, nhóm người tạo)`; ngoài ra `meet_ignored` và vào chỗ thường (KHÔNG bao giờ "gần đó"). Vị trí dùng link/khu được ghi `characters.pos_*` + `pos_y = NULL` TRƯỚC khi cấp vé; link hỏng coi như không có |
+| `POST /v1/account/age` (thay đổi nhỏ) | như cũ | Hạ nhóm tuổi nay phát bus `account:age_band` cả khi tài khoản OFFLINE — `friends.js` xoá tình bạn trà đá không còn hợp ma trận |
+
+**Link hẹn — luật tạo.** Nhóm `16-17`/`18+` đang trong thành phố (phiên `active` hoặc `limbo` có entity): không gửi `place`
+→ link **chính xác**, x/z = vị trí entity của MÁY CHỦ làm tròn 0,1 m, hạn `MEET_EXACT_TTL_S` (2 giờ). Mọi người khác (dưới 16,
+`NULL`, hoặc 16+ không ở trong thành phố mà có `place`) → link **khu**, BẮT BUỘC chọn một trong 8 `SPAWNS`, hạn
+`MEET_AREA_TTL_S` (7 ngày), x = z = NULL. Mã 10 ký tự Crockford base32 (không I/L/O/U, ≥ 2 chữ số và ≥ 2 chữ cái); CSDL chỉ
+lưu `sha256(mã)` — mã thô chỉ trả cho người tạo đúng một lần. Không route nào trả toạ độ của link chính xác.
+
+### 11.3 HTTP API — trang quản trị (`server/src/admin/index.js`)
+
+Các route mới nằm sau lớp an ninh + xác thực như mọi `/admin/api/*` khác. Không route nào trả nội dung tin nhắn riêng, danh
+sách bạn hay toạ độ link.
+
+| Đường | Vào | Ra |
+|---|---|---|
+| `GET /admin/api/players` · `GET /admin/api/players/:id` (mở rộng) | — | Danh sách thêm `trust: {level, reason}` (phiên sống dùng `s.trust`; ngoại tuyến tính lại bằng `trustFor` trên đầu vào CSDL + công tắc chữ tự do + van tải; lỗi CSDL → `null`, trang hiện "—"). Trang người chơi thêm `social: {trust: {level, reason, cap}, friends, friendsU16, minorFlag, teaMatrixBlockedToday, meetLinks: [{id, kind, place, expiresAt}]}` — **chỉ ĐẾM bạn**, không danh sách, không toạ độ |
+| `POST /admin/api/players/:id/trust-cap` | `{cap: 0\|1\|2\|null}` | 200 `{ok, trustCap}`; 400 `bad_request` (không phải số nguyên 0–2/`null`, id sai); 404 `not_found`. Một câu `UPDATE … FROM (SELECT …) prev` giữ giá trị cũ cho `admin_audit` `trust_cap {from, to}`; phát bus `trust:cap` → phiên sống nhận `EVENT TRUST` NGAY. Trần chỉ GIỮ XUỐNG (`Math.min(computed, cap)`), không bao giờ nâng |
+| `POST /admin/api/players/:id/meet/:linkId/revoke` | `linkId` = ĐÚNG 12 hex thường (id do `/v1/meet/mine` trả) | 200 `{ok: true}` + `admin_audit` `meet_revoke`; 400 `bad_request` (id người chơi sai); 404 `not_found` (linkId sai dạng/không phải link đang mở của người đó) |
+| `GET /admin/api/social` | — | `{backlog: {open, over, max}, switches: {tea, codes, dm, benchChat, meetLinks}, minorFlags: [{accountId, displayName, n}], teaMatrix: [{accountId, displayName, count}]}`. `backlog.open` = số CẶP (người báo cáo, người bị báo cáo) khác nhau có `evidence` trong báo cáo `status='open' AND source='player'`, đọc tươi; lỗi CSDL → `over: true` (van bật, đóng an toàn) |
+| `POST /admin/api/social/switch` | `{name, on}` | 200 `{ok, switches}`; 400 `bad_request` (tên lạ / `on` không phải boolean / thiếu dịch vụ trust — KHÔNG đổi gì). `trust.setSwitch` ghi `admin_audit` `trust_switch` + phát bus `trust:switch` |
+
+Trang (`server/admin/*`): danh sách người chơi có cột **"Mức"** kèm lý do (`REASON_VI`); trang người chơi có hộp **"Mức tin
+cậy"** (chọn `không trần` / `trần mức 0 — Mới đến` / `1 — Người quen` / `2 — Người phố`, nút **"Lưu trần mức"**, có hộp xác
+nhận), số bạn + số bạn dưới 16 + cờ **"⚠ người lớn có ≥ 3 bạn dưới 16"**, số lời mời trà đá bị ma trận chặn hôm nay, bảng
+**"Link hẹn đang mở"** (mã 12 hex, loại, khu, hết hạn, nút **"Thu hồi"**). Tab **"Tổng quan"** có thẻ **"Xã hội Đợt 1"**:
+van tải (`open / max`, nhãn "van tải đang bật"/"van tải bình thường"), 5 công tắc bật/tắt (tắt phải xác nhận), bảng cờ người
+lớn–trẻ em và bảng lời mời bị ma trận chặn.
+
+### 11.4 WebSocket (`gateway.js`, `social/*.js`, `chat/index.js`)
+
+**Bắt tay CAPS (§0.5).** Sau READY và sau MỖI RESUMED client gửi `ACTION CAPS (arg = CAPS.SOCIAL1)`. Gateway đặt `s.caps` theo
+KẾT NỐI (mỗi attach/takeover/RESUME đặt lại 0), trả `ACTION_RESULT OK`, gửi `EVENT TRUST` hiện tại (`forceTrust`) rồi phát bus
+`social:caps` (các module gửi lại trạng thái: bạn online, ghế đang ngồi). `arg` thiếu bit SOCIAL1 → `INVALID`. Không có CAPS:
+không EVENT TRUST/TEA/FRIEND/BENCH, không kênh DM/BENCH, không `S2C CHAT` kênh 3/4/5.
+
+**Phân phối ACTION.** `CAPS` và các ACTION cũ xử lý như trước; EMOTE và MỌI type ≥ 18 đi qua `social.handlerFor(type)`:
+không có handler → `UNSUPPORTED`; handler chạy async, trả mã `ACTION_RESULT` (throw/reject/không phải số nguyên → `INVALID`).
+Mỗi ACTION vẫn tiêu token `s.bAction` chung.
+
+**EVENT TRUST và thang tin cậy.** Máy chủ tính lại mức từ CSDL + đồng hồ: tuổi hiệu dụng = `now − max(created_at, trust_since)`,
+giây chơi THẬT = `play_seconds − idle_seconds` + phần chưa ghi của phiên (`playSeconds − playAtLoad − idleAcc`), chế tài
+mute/shadow/ban chưa thu hồi (admin/system; auto chỉ tính khi báo cáo của nó đã `actioned` hoặc còn hiệu lực), báo cáo
+`actioned` trong `TRUST_L2_REPORT_DAYS`, van tải, trần mức. Mức 1: ≥ 24 h + 60 phút + sạch 7 ngày + đã khai nhóm. Mức 2: mức 1
++ 16+ + ≥ 72 h + 120 phút + sạch 14 ngày + 0 báo cáo bị xác nhận. Quyền: mức 0 có câu soạn sẵn + 24 cử chỉ + nhập vai + NHẬN
+lời mời trà đá + mã kết bạn; mức ≥ 1 GỬI lời mời trà đá (riêng `16-17` mời `14-15` cần mức 2), nhắn bạn bằng câu soạn sẵn,
+16+ gõ chữ ở ghế đá; mức 2 (16+) gõ chữ
+quanh đây + tin riêng tự do (chỉ cùng phía 18). `CHAT_FREE_TEXT=false` đặt mọi quyền chữ tự do về false nhưng mức vẫn tính.
+Tính lại: lúc admit/HELLO, trước MỖI dòng chat, mỗi `TRUST_REFRESH_S` giây, và theo bus `sanction`, `account:age_band`,
+`trust:cap`, `safety:switch`. Vắng ≥ `TRUST_INACTIVE_DAYS` (60) tính theo `last_play_at` → lúc admit đặt `trust_since = now()`
+và xoá các mốc `trust_l1_at/trust_l2_at/trust_free_at` (tuổi hiệu dụng về 0). Lỗi CSDL lúc đọc đầu vào → `SYSTEM BACKOFF` +
+đóng 1001, không bao giờ mở phiên với mức chưa biết.
+
+**Lọc người nhận chữ tự do (D1-7).** `presetId(text)` tính MỘT lần mỗi dòng. Người nhận chỉ nhận chữ tự do khi
+`trust.caps.readFree === true` (16–17/18+, đọc từ CSDL); dưới 16/`NULL` chỉ nhận 44 câu soạn sẵn + cử chỉ. Lọc này ĐỘC LẬP
+với CAPS và áp cho SAY/BENCH/DM; người gửi luôn nhận lại dòng của mình. Chặn hai chiều theo `social_blocks` + tập RAM.
+
+**Cử chỉ (EMOTE 10).** `arg` 0 = dừng; 1..24 phải hợp `modes` của `js/shared/emotes.js`; cách nhau ≥ 1,5 s (`RATE`). Phát cho
+mọi phiên `active` trong **40 m** (người gửi cũng nhận), bỏ qua người đã chặn; người bị shadow chỉ mình thấy. Cử chỉ LẶP tự
+dừng khi người chơi gửi `EMOTE 0`, di chuyển > 0,5 m hoặc đổi chế độ; MÁY CHỦ tự dừng (phát `[netId, 0]`) khi cử chỉ lặp ở
+≤ 1 m của một người KHÔNG phải bạn quá 10 s. Vòng nhớ RAM 10 phút (tối đa 20.000 mục, trả tối đa 40 mục) ghi cử chỉ + mẫu
+"ở ≤ 2 m" mỗi phiên 5 s — chỉ làm ngữ cảnh cho báo cáo, KHÔNG phải bằng chứng khoá tự động.
+
+**Nhập vai (OUTFIT 24 / PROP 25).** id 0..12 (0 hợp lệ); một cổng chung ≥ 2 s (`RATE`). Máy chủ ghi `characters.rp_outfit /
+rp_prop` (gộp tối đa 1 lần/5 s + lúc rời phiên + lúc dừng máy chủ) và ghi đè byte ngoại hình b4/b7 NGAY trong `loadPlayer`
+(đồng bộ trước khi gateway chép byte vào entity), phát `EVENT LOOK` cho mọi phiên trong `AOI.RADIUS_MAX` (kể cả người gửi;
+không lọc chặn/shadow vì byte vốn nằm trên hình). Nhãn/trang phục tự làm, không quyền hạn, không tiền.
+
+**Ghế đá (SIT/STAND, kênh BENCH).** 16 ghế ở 8 khu (`BENCHES`: mỗi khu 1 ghế đá 3 chỗ + 1 bàn trà đá 4 chỗ). `SIT` xét: ghế/chỗ
+hợp lệ → không đang lên xe → khoảng cách từ vị trí MÁY CHỦ ĐÃ KIỂM tới chỗ ngồi ≤ `SOCIAL_BENCH_RADIUS_M` (3 m, quá →
+`TOO_FAR`) → chỗ trống (đang bị giữ kể cả phiên limbo → `BUSY`) → ngồi, phát `BENCH.SEATED` cho mình (kèm `freeHere` do máy
+chủ tính) + `BENCH.JOINED` cho người cùng ghế. Đổi ghế = `LEFT`/`LEFT_OTHER` rồi ngồi. Sau mỗi STATE được chấp nhận: rời
+> 3 m hoặc chế độ khác SIT/WALK (lên xe, nhảy, chạy) → tự đứng dậy. Phiên vào limbo GIỮ ghế; phiên kết thúc thả ghế. Kênh
+`BENCH`: công tắc `SOCIAL_BENCH_CHAT` tắt → `CHAT_REJECTED [CHANNEL]`; chưa ngồi → `[NOT_SEATED]`; chữ tự do khi
+`trust.caps.freeBench` false → `[PRESET_ONLY]`; người nhận = người đang ngồi cùng ghế (người gửi luôn nhận lại). Dòng
+`chat_log` ghi `bench = chỉ số ghế + 1` và x/z = TOẠ ĐỘ CHỖ NGỒI (không phải vị trí người nói).
+
+**Tin riêng (DM_OPEN, CHANNEL.DM).** `DM_OPEN target = fno` chỉ trả lời "fno này có phải bạn của tôi" (`OK`/`INVALID`;
+công tắc `SOCIAL_DM` tắt → `DENIED`) và giữ `s.dmTo`; KHÔNG lộ online/tuổi. Mỗi dòng DM xét lại theo thứ tự: công tắc → còn
+là bạn + chưa chặn → người nhận đang `active`, đã CAPS, `show_online` → cả hai mức ≥ 1 hiện tại + `canDm` (qua `via`) →
+chữ tự do cần `caps.freeDm` + `canFreeDm` (cả hai `18+` hoặc cả hai `16-17`). Mã lỗi: `[CHANNEL]` (công tắc tắt), `[NOT_FRIEND]`,
+`[OFFLINE]`, `[DM_DENIED]`, `[PRESET_ONLY]`. Giao hai dòng: người nhận đọc `CHANNEL.DM` với `from` = fno HỌ dùng cho người gửi;
+người gửi đọc bản sao `CHANNEL.DM_SELF` với `from` = fno họ dùng cho người nhận. Người bị shadow chỉ nhận bản tự sao. DM chỉ
+online–online (không hộp thư ngoại tuyến); `chat_log` ghi `to_account`, `x = z = NULL`.
+
+**Báo cáo tin riêng / ghế đá.** `C2S REPORT` với `targetNetId = 0` + `chatRef` của dòng: máy chủ tra dòng và chỉ nhận khi
+người báo là `to_account` (DM) hoặc `seatedAt(bench, lúc gửi)` (BENCH); người ngoài cuộc nhận `UNKNOWN_TARGET`. `context`
+của báo cáo chụp cặp DM với `to_account` / các dòng cùng ghế trong cửa sổ thời gian, và (khi báo cáo không neo dòng nào)
+thêm `{who: 'emotes', emotes: [...]}` từ vòng nhớ cử chỉ. Tin riêng/ghế đá KHÔNG hiện ở luồng chat trực tiếp của trang quản
+trị (`chat.recent` bỏ kênh 3/4/5); chủ dự án chỉ đọc chúng trong báo cáo/ngữ cảnh.
+
+**Link hẹn.** `POST /v1/join` nhận `meet`/`place` như §11.2; máy chủ quyết định vị trí và ghi vào `characters.pos_*` trước khi
+cấp vé. Link bị bỏ qua (không phải bạn / không hợp ma trận tuổi) → `spawnHint.id = 'meet_ignored'`; client hiện câu
+`meetIgnored` + dòng hệ thống trong chat và xoá hash.
+
+### 11.5 Cấu hình mới (`server/src/config.js`)
+
+Đọc bằng `g.*` như các khoá khác; giá trị ngoài biên → `loadConfig` ném lỗi, máy chủ không mở.
+
+| Khoá env | Mặc định | Biên | Nghĩa / dùng ở |
+|---|---|---|---|
+| `TRUST_L1_MIN_ACCOUNT_AGE_H` | `24` | [0, 720] | tuổi tài khoản tối thiểu (GIỜ) cho mức 1 |
+| `TRUST_L1_MIN_PLAY_S` | `3600` | [0, 864000] | giây chơi THẬT tối thiểu cho mức 1 |
+| `TRUST_L1_CLEAN_DAYS` | `7` | [0, 90] | số ngày sạch chế tài cho mức 1 |
+| `TRUST_L2_MIN_ACCOUNT_AGE_H` | `72` | [0, 2160] | tuổi tài khoản tối thiểu (GIỜ) cho mức 2 |
+| `TRUST_L2_MIN_PLAY_S` | `7200` | [0, 864000] | giây chơi THẬT tối thiểu cho mức 2 |
+| `TRUST_L2_CLEAN_DAYS` | `14` | [0, 180] | số ngày sạch chế tài cho mức 2 |
+| `TRUST_L2_REPORT_DAYS` | `30` | [0, 365] | báo cáo bị xác nhận trong N ngày chặn mức 2 |
+| `TRUST_INACTIVE_DAYS` | `60` | [7, 3650] | vắng ≥ N ngày (theo `last_play_at`) → tuổi hiệu dụng về 0 |
+| `TRUST_BACKLOG_OPEN_MAX` | `150` | [1, 100000] | ngưỡng van tải kiểm duyệt |
+| `TRUST_BACKLOG_FACTOR` | `2` | [1, 10] | hệ số nhân ngưỡng khi van bật |
+| `TRUST_REFRESH_S` | `60` | prod [10, 600]; dev/test [1, 600] | chu kỳ tính lại mức + đếm hàng chờ |
+| `TRUST_IDLE_S` | `120` | [30, 900] | giây không di chuyển/hành động thì tính là "đứng không" |
+| `REPORT_PLAYER_PER_H` | `10` | [1, 100] | trần báo cáo/giờ của mỗi người báo cáo |
+| `SOCIAL_TEA_RADIUS_M` | `6` | [2, 20] | bán kính mời trà đá |
+| `SOCIAL_TEA_GAP_S` | `20` | prod [5, 600]; dev/test [0, 600] | giãn cách giữa hai lời mời của một người |
+| `SOCIAL_TEA_PER_DAY` | `20` | [1, 200] | trần lời mời/ngày (ngày Việt Nam) |
+| `SOCIAL_TEA_TTL_S` | `60` | [10, 600] | lời mời hết hạn sau N giây |
+| `SOCIAL_TEA_DECLINE_COOLDOWN_H` | `24` | [0, 720] | từ chối → cặp không mời lại N giờ |
+| `SOCIAL_FRIENDS_MAX` | `200` | [1, 1000] | trần bạn mỗi tài khoản |
+| `SOCIAL_CODE_TTL_S` | `600` | [60, 3600] | hạn mã kết bạn (10 phút) |
+| `SOCIAL_CODE_PER_DAY` | `5` | [1, 50] | trần mã tạo/ngày |
+| `SOCIAL_CODE_FAILS_PER_H` | `5` | [1, 50] | số lần nhập sai/giờ → khoá nhập |
+| `SOCIAL_CODE_MINOR_FRIENDS_MAX` | `5` | [0, 50] | trần bạn DƯỚI 18 qua mã của một tài khoản `18+` |
+| `SOCIAL_BENCH_RADIUS_M` | `3` | [1, 10] | bán kính ngồi ghế (máy chủ kiểm) |
+| `MEET_EXACT_TTL_S` | `7200` | [600, 86400] | hạn link chính xác (2 giờ) |
+| `MEET_AREA_TTL_S` | `604800` | [3600, 2592000] | hạn link khu công cộng (7 ngày) |
+| `MEET_CREATE_PER_DAY` | `10` | [1, 100] | trần link tạo/24 giờ |
+| `SOCIAL_TEA` / `SOCIAL_CODES` / `SOCIAL_DM` / `SOCIAL_BENCH_CHAT` / `MEET_LINKS` | `true` | bool | 5 công tắc tính năng (§0.1) |
+
+**Bí danh Đợt 0.** `CHAT_FREE_MIN_ACCOUNT_AGE_H` / `CHAT_FREE_MIN_PLAY_S` / `CHAT_FREE_CLEAN_DAYS` vẫn được đọc: khi thiếu
+`TRUST_L1_*` tương ứng, chúng nuôi MỨC 1; khi thiếu `TRUST_L2_*`, chúng nuôi mức 2 — ở `NODE_ENV=production` lấy
+`max(bí danh, mặc định)` (chỉ siết được, không nới), ở dev/test lấy nguyên giá trị (giữ nghĩa các test chat cũ). Dùng bí danh
+→ một dòng `console.warn` lúc khởi động. `TRUST_L2_*` đặt rõ luôn thắng.
+
+**Công tắc lúc chạy.** 5 công tắc được `createTrust` sao vào RAM từ `config.socialSwitches`; trang quản trị gọi
+`trust.setSwitch(name, on)` — ghi `admin_audit` + phát bus, KHÔNG ghi tệp. Vì vậy **đổi lúc chạy mất khi khởi động lại**
+(quay về giá trị trong `server\.env`). `CHAT_FREE_TEXT` vẫn là công tắc khẩn tối cao: `false` → `trustFor` đặt `freeSay`,
+`freeBench`, `freeDm` = false (mức vẫn tính/hiện). Công tắc từng tính năng chỉ tắt tính năng của nó, không xoá dữ liệu.
+
+### 11.6 CSDL — migration 050–054
+
+Migration chạy tự động lúc khởi động (cơ chế §10.6). Các bảng mới `friends`, `friend_codes`, `meet_links` đều
+`REFERENCES accounts(id) ON DELETE CASCADE`; hai cột trỏ tài khoản thì `SET NULL` có chủ ý (`friend_codes.used_by`,
+`chat_log.to_account`). Nhưng xem §11.8: hàng `accounts` KHÔNG BAO GIỜ bị xoá, nên CASCADE không tự chạy khi chủ dự án xoá
+tài khoản.
+
+**`050_dot1_trust.sql`**
+
+| Thay đổi | Chi tiết |
+|---|---|
+| `accounts.trust_since` | `timestamptz`, NULL = `created_at`; vắng ≥ `TRUST_INACTIVE_DAYS` → đặt lại `now()` lúc admit |
+| `accounts.trust_cap` | `smallint CHECK (trust_cap BETWEEN 0 AND 2)`, NULL = không trần |
+| `accounts.trust_l1_at` / `trust_l2_at` / `trust_free_at` | mốc lần ĐẦU đạt mức 1 / mức 2 / quyền chữ tự do — dùng để miễn van tải và tính "đã từng đạt" |
+| `accounts.idle_seconds` | `integer NOT NULL DEFAULT 0 CHECK (idle_seconds >= 0)` — giây active nhưng "đứng không"; chơi thật = `play_seconds − idle_seconds` |
+| `accounts.last_play_at` | `timestamptz`; CHỈ `persist.js` (phiên chơi) ghi; `/v1/auth/refresh` và `/recover` chỉ ghi `last_seen`. Backfill `last_play_at = last_seen` cho tài khoản cũ |
+| Chỉ mục báo cáo | `reports_target_status_idx (target_id, status, resolved_at)`, `reports_open_player_idx` (một phần, có `evidence`), `reports_reporter_at_idx` (một phần, `source='player'`) |
+
+**`051_dot1_chat_channels.sql`**
+
+| Thay đổi | Chi tiết |
+|---|---|
+| `chat_log.to_account` | `uuid REFERENCES accounts(id) ON DELETE SET NULL` — người nhận DM; xoá tài khoản NGƯỜI NHẬN không xoá bằng chứng tin riêng người khác đã gửi |
+| `chat_log.bench` | `smallint` — chỉ số ghế + 1 cho dòng BENCH (x/z giữ toạ độ CHỖ NGỒI) |
+| Chỉ mục | `chat_log_to_idx (to_account, at) WHERE to_account IS NOT NULL`; `chat_log_dm_pair_idx (account_id, to_account, at) WHERE channel = 3` |
+
+**`052_dot1_roleplay.sql`:** `characters.rp_outfit smallint NOT NULL DEFAULT 0 CHECK (0..12)`,
+`characters.rp_prop smallint NOT NULL DEFAULT 0 CHECK (0..12)`. Byte ngoại hình b4/b7 được SUY RA từ hai cột này lúc admit,
+nên byte ngẫu nhiên cũ không bao giờ thành trang phục.
+
+**`053_dot1_friends.sql`**
+
+| Bảng / cột | Chi tiết |
+|---|---|
+| `friends` | HAI dòng mỗi tình bạn (mỗi chiều một dòng), cùng `via`/`created_at`. `account_id, friend_id` đều `REFERENCES accounts(id) ON DELETE CASCADE`; `fno integer CHECK (1..65535)`; `via text CHECK (via IN ('tea','code'))`; PK `(account_id, friend_id)`; `UNIQUE (account_id, fno)`; `CHECK (account_id <> friend_id)`; chỉ mục `friend_id` |
+| `accounts.friend_seq` | `integer NOT NULL DEFAULT 0` — fno cuối đã cấp, CHỈ TĂNG, không dùng lại (fno đi trên dây trong DM/EVENT) |
+| `accounts.show_area` / `show_online` / `tea_invites` | `boolean NOT NULL DEFAULT true` — tuỳ chọn riêng tư; `show_area` chỉ có hiệu lực với 16+ (máy chủ không bao giờ trả `true` cho dưới 16) |
+| `friend_codes` | `code_hash bytea PRIMARY KEY` = `sha256(mã đã chuẩn hoá)` — mã thô KHÔNG BAO GIỜ vào CSDL; `account_id … ON DELETE CASCADE`; `created_at`, `expires_at`, `used_at`, `used_by uuid REFERENCES accounts(id) ON DELETE SET NULL`; chỉ mục `(account_id, created_at)` + `(expires_at)` |
+
+**`054_dot1_meet.sql`:** `meet_links (code_hash bytea PK = sha256(mã), account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE
+CASCADE, kind text CHECK (kind IN ('exact','area')), place text = SPAWNS id, x real, z real, created_at, expires_at, revoked_at,
+CHECK ((kind = 'exact') = (x IS NOT NULL AND z IS NOT NULL)))` + chỉ mục `(account_id, created_at)`. Ràng buộc CHECK bảo đảm
+**link khu KHÔNG BAO GIỜ có toạ độ**; luật "dưới 16 chỉ được link khu" nằm ở mã `POST /v1/meet` (`readsFree(band)`), không
+phải ở CHECK (bảng không lưu nhóm tuổi).
+
+### 11.7 Hạn xoá dữ liệu (spec §0.1 luật 11)
+
+| Dữ liệu | Hạn | Ai dọn |
+|---|---|---|
+| `friend_codes` | xoá **1 ngày sau khi hết hạn** (mã sống 10 phút) | `friends.js`, mỗi 6 giờ |
+| `meet_links` | xoá **1 ngày sau khi hết hạn** (link chính xác 2 giờ, link khu 7 ngày) | `meet.js`, mỗi 6 giờ |
+| Tin riêng trong `chat_log` (kênh 3) | **14 ngày** như mọi tin chat; `to_account` = người nhận, **`x = z = NULL`** | `chat.purge()` (§10.7) |
+| Tin ghế đá trong `chat_log` (kênh 4) | **14 ngày**; `bench` = ghế + 1, x/z = **toạ độ chỗ ngồi** (không phải của người gửi) | `chat.purge()` |
+| Lời mời trà đá, chỗ ngồi ghế đá, cử chỉ (vòng nhớ 10 phút) | **CHỈ RAM**, không ghi CSDL | mất khi phiên/máy chủ dừng |
+| Nhật ký "ai ngồi ghế nào" (bằng chứng báo cáo) | RAM **10 phút** sau khi rời ghế (mỗi ghế một danh sách, dọn mục cũ mỗi 60 s + khi chạm 128 mục) | `bench.js`, quét mỗi 60 s |
+| `characters.rp_outfit/rp_prop` | theo nhân vật (xoá cùng tài khoản) | `eraseAccount` |
+| Cột tin cậy trên `accounts` | theo tài khoản; bia mộ được đặt lại mặc định (§11.8) | `eraseAccount` |
+
+Tin riêng/ghế đá KHÔNG hiện ở luồng chat trực tiếp của trang quản trị (`chat.recent` bỏ kênh 3/4/5); chúng chỉ vào `context`
+của báo cáo (hạn giữ của `context` theo §10.7).
+
+### 11.8 Xoá tài khoản — bổ sung Đợt 1 (`server/src/admin/erase.js`)
+
+`eraseAccount` giữ NGUYÊN thứ tự §10.8 (kick → xoá RAM chat → flush → MỘT giao dịch → chạy lại phần ẩn danh → kick lần nữa).
+Trước giao dịch (sau flush), mọi tình bạn được kết thúc qua dịch vụ `friends` (`list` + `remove`: dọn cache RAM hai bên và
+gửi `EVENT FRIEND REMOVED` cho bạn đang online); lỗi bước này chỉ ghi log. Giao dịch thêm, sau các bảng Đợt 0 (bước dự phòng
+cho mọi dòng còn sót):
+
+1. `DELETE FROM friends WHERE account_id = $1 OR friend_id = $1` — xoá cả hai chiều (tình bạn của NGƯỜI KHÁC với tài khoản này
+   cũng biến mất, đúng nghĩa "tài khoản không còn tồn tại").
+2. `DELETE FROM friend_codes WHERE account_id = $1` — mọi mã tài khoản này đã tạo (kể cả chưa dùng).
+3. `UPDATE friend_codes SET used_by = NULL WHERE used_by = $1` — mã của người khác mà tài khoản này đã dùng không còn trỏ vào bia mộ.
+4. `DELETE FROM meet_links WHERE account_id = $1` — mọi link hẹn của tài khoản.
+5. Đặt lại các cột cá nhân Đợt 1 trên hàng bia mộ: `trust_since`, `trust_cap`, `trust_l1_at`, `trust_l2_at`, `trust_free_at`,
+   `idle_seconds`, `last_play_at`, `friend_seq` về NULL/0; `show_area`, `show_online`, `tea_invites` về mặc định.
+6. Sau commit (và sau lần kick thứ hai): phát bus **`account:deleted {accountId}`** — `friends.js` (đã nghe bus này từ D1-9) bỏ
+   cache RAM, khu gần nhất, lời mời trà đá đang mở và bộ đếm nhập sai mã. Câu trả lời `erased` của route xoá GIỮ NGUYÊN các
+   khoá Đợt 0 (các dòng Đợt 1 không được đếm). Test: `server/test/erase_dot1.test.js`.
+
+**Vì sao phải xoá TAY:** `eraseAccount` KHÔNG BAO GIỜ `DELETE FROM accounts` (báo cáo `reports.target_id` là
+`ON DELETE CASCADE` — xoá hàng sẽ xoá báo cáo NGƯỜI KHÁC gửi về tài khoản). Hàng `accounts` ở lại làm bia mộ
+(`status='deleted'`, không còn dữ liệu cá nhân), nên **FK CASCADE của các bảng Đợt 1 không bao giờ tự chạy** khi xoá tài khoản
+— đó là lý do các bước 1–4 ở trên là bắt buộc. Hệ quả có chủ ý: báo cáo người khác gửi VỀ tài khoản giữ nguyên
+`target_name`/`context` (kể cả dòng DM/ghế đá đã chụp trong ngữ cảnh) theo hạn §10.7 — đó là hồ sơ an toàn của người khác.
+Tin riêng NGƯỜI KHÁC gửi CHO tài khoản này không bị xoá khi tài khoản xin xoá (bằng chứng của người gửi bị báo cáo);
+chúng tự xoá sau 14 ngày. `used_by` là `ON DELETE SET NULL` nên kể cả khi hàng `accounts` bị xoá hẳn sau này, mã đã dùng vẫn
+không vỡ FK.
+
+### 11.9 Hạn mức mới
+
+| Tên / luật | Giá trị | Dùng ở |
+|---|---|---|
+| `REPORT_PLAYER_PER_H` | 10 báo cáo/giờ/người báo cáo | `chat.report` (đếm trong 1 giờ, vượt → `REPORT_CODE.RATE`, không lưu) |
+| Lời mời trà đá | 1 lời mời/`SOCIAL_TEA_GAP_S` (20 s), `SOCIAL_TEA_PER_DAY` (20)/ngày VN, 1 lời mời đang chờ tới cùng người | `friends.js` (RAM; bộ đếm ngày KHÔNG xoá khi rời phiên — chống lách bằng reconnect) |
+| Từ chối trà đá | cặp không mời lại `SOCIAL_TEA_DECLINE_COOLDOWN_H` (24) giờ | `friends.js` (RAM) |
+| Mã kết bạn | `SOCIAL_CODE_PER_DAY` (5)/ngày VN; nhập sai `SOCIAL_CODE_FAILS_PER_H` (5)/giờ → 429 mọi lần nhập (kể cả đúng) tới khi các lần sai trượt khỏi cửa sổ 1 giờ | `friends.js` (đếm trong CSDL / RAM) |
+| Link hẹn | `MEET_CREATE_PER_DAY` (10)/24 giờ/tài khoản (link đã thu hồi/hết hạn vẫn tính vì đã tạo) | `meet.js` |
+| `GET /v1/meet/:code` | 60 lượt/giờ/IP (loopback/IP riêng được miễn) | `meet.js` |
+| Cử chỉ | ≥ 1,5 s giữa hai cử chỉ (`EMOTE_MIN_GAP_MS`), bán kính 40 m | `social/emote.js` |
+| Nhập vai | ≥ 2 s giữa hai lần đổi trang phục/đồ cầm (`RP_MIN_GAP_MS`) | `social/emote.js` |
+| Ghế đá | bán kính ngồi `SOCIAL_BENCH_RADIUS_M` (3 m) | `social/bench.js` |
+| Giới hạn cũ vẫn áp | bucket ACTION/CHAT của phiên (`GW`), 44 câu soạn sẵn, slow mode, chống trùng, `CHAT_LOG_DAYS` | §2.7, §3.3 |
+
+### 11.10 Phía client — bản đồ module và cách một WP gắn vào
+
+`js/main.js` CHỈ được sửa ở D1-2 (gắn móc + tư thế người lái). Mọi WP client khác gắn qua `js/gamehooks.js`
+(`on(name, fn)` / `emit` / `addInteraction` / `setPose`; tên móc `frame`, `prompt`, `camera`, `worldReady`, `mount`, `emote`,
+`chatMode`) và được `js/dot1.js` gọi `early(ctxEarly)` lúc màn tiêu đề, `init(ctx)` khi thế giới xong. Danh sách module là
+hằng cố định, import TĨNH; lỗi của một module bị nuốt + `console.warn`, không chặn module khác.
+
+| Tệp | Việc |
+|---|---|
+| `js/gamehooks.js` | móc dùng chung (module thuần, `node --test` nạp được) |
+| `js/dot1.js` | bộ nạp `early`/`init` cho 10 module Đợt 1 |
+| `js/i18n_dot1.js` | TOÀN BỘ chuỗi Đợt 1 (`VI` + `EN`), gồm tên 3 mức, lỗi `mpErr_*`, câu `chatRej_*`, `chatMode_7/8/9` |
+| `js/net/net.js` | gửi `ACTION CAPS` sau READY/RESUMED (chống trùng theo "epoch kết nối"), phân phối `EVENT 10–15` + kênh 3/4/5 thành sự kiện `net.social.on(...)`, API `net.social` (`enabled`, `action`, `dmOpen`, `sendDm`, `sendBench`, `report`, `emote`, `stopEmote`, `trust`, `myNetId`, `nameOf`, `wetness`, `invite`, `http`) |
+| `js/net/social.js` | HTTP xã hội (`friends`, `makeCode`, `redeem`, `remove`, `block`, `setPrefs`, `meetCreate`, `meetMine`, `meetRevoke`, `meetResolve`), `parseInvite`, `shareUrl`; không bao giờ ném, trả `{ok:false, error}` |
+| `js/ui/touch.js` + `touchmath.js` | điều khiển chạm thế hệ 2: joystick hiện tại chỗ chạm, nút ngữ cảnh 72 px, thanh ga/phanh, tự chạy |
+| `js/ui/ime.js` + `js/ui/chat.js` | ô chat thật (NFC, composition, visualViewport), kênh `Quanh đây`/`Ghế đá`/`Riêng`, dòng DM/ghế đá, bảng 44 câu, báo cáo kèm `msgRef` |
+| `js/ui/wheel.js` | bánh xe câu 8 khu + lưới 24 cử chỉ + "Gần đây" (`hp3d.recent`) |
+| `js/ui/wardrobe.js` | cử chỉ trên nhân vật + tủ đồ nhập vai 12 trang phục/12 đồ cầm; online gửi ACTION, chơi một mình lưu `hp3d.rp` |
+| `js/ui/friends.js` | tab **Bạn bè** trong bảng 👥, tin riêng (kênh `dm`), mã kết bạn, thẻ mời trà đá, thẻ **Mức tin cậy** (chỉ đọc `EVENT TRUST`), Cài đặt riêng tư, ẩn cử chỉ người lạ (`hp3d.hideStrangerEmotes`) |
+| `js/ui/share.js` | băng mời trên màn tiêu đề, hộp **"Rủ bạn tới gặp"**, link chính xác chỉ khi `trust().caps.exactShare`, danh sách 8 khu, **"Link hẹn của tôi"**, huỷ link, `meet_ignored` |
+| `js/ui/install.js` | `beforeinstallprompt` → nút **"📲 Cài Hải Phòng 3D"**, hướng dẫn iPhone một lần (`hp3d.iosHint`), nút toàn màn hình (không iOS) |
+| `js/ui/bench.js` + `js/benches.js` | nút **"Ngồi"** khi có chỗ trống trong 2,5 m (máy chủ vẫn kiểm 3 m), ACTION SIT/STAND, tư thế ngồi, kênh **Ghế đá** |
+| `js/vehfeel.js` | VL-A thuần (không three/DOM): nghiêng dẫn lái, đánh lái nghịch, chúi/ngóc, nhún 2 bánh, 4 cấp số, trơn mưa, thuyền 4 phao |
+| `js/vehicles.js` (D1-22) | ghép `vehfeel` vào xe máy/xích lô/thuyền; `pitch` công khai là Euler X |
+| `js/roadprobe.js` | dò mặt đường thuần: lòng/vỉa/cấp phố + ổ gà tất định (băm), lưới 16 m |
+| `js/potholes.js` | MỘT `InstancedMesh` vệt ổ gà ≤ 64 (TIER ≤ 1: 32) quanh người chơi 60 m, 1 draw call, không bóng |
+| `js/vehfx.js` | nối `vehfeel` → âm thanh/rung/FOV, độ ướt từ thời tiết máy chủ; ô **"Rung khi xe xóc"** (`hp3d.vibrate`) |
+| `js/audio.js` | `setVehicleFeel(feel\|null)` — cao độ máy theo rpm, rít lốp, tiếng "cộc" khi xóc |
+| `js/shared/*` | dữ liệu dùng chung: `protocol.js`, `trust.js` (chính sách thuần), `emotes.js` (24), `roleplay.js` (12+12), `benches.js` (16), `textfilter.js` (bộ dò mã trao tay) |
+
+Phía máy chủ, một WP xã hội đăng ký vào dịch vụ `social` (`server/src/social/index.js`): `onAction(type, fn)`,
+`onChannel(ch, {route, deliver})`, `onAdmit/onLeave/onState/onCaps`; danh sách module hiện tại
+`[emote, friends, bench, meet, dm]`. Handler lỗi được cô lập (log + bỏ qua), không làm hỏng gateway.
+
+### 11.11 Kiểm thử của Đợt 1
+
+Máy chủ (`npm test` trong `server/`, PGlite): `shared_dot1`, `trust_config`, `trust_ladder`, `social_router`, `friends`,
+`bench`, `dm`, `emote_roleplay`, `meet`, `admin_dot1`, `erase_dot1`, `shared_benches` (`server/test/*.test.js`;
+`shared_benches` cũng là cổng bắt buộc cho sóng dựng lại dữ liệu nhà, spec §0 luật 3). Client (`tests/net/`):
+`gamehooks`, `social_client`, `wheel`, `touchmath`, `ime`, `emote_anim`, `roleplay_wardrobe`, `friends_ui`, `share_install`,
+`bench_ui`, `vehfeel`, `vehicles_feel`, `audio_feel`, `roadprobe`, `remote_look`. Chạy một tệp client:
+`node --import ./tests/net/register.mjs --test tests/net/<tên>.test.mjs` (liệt kê TỆP, đừng truyền thư mục trên Windows).
+
+Tổng lúc gộp nhánh `dot1`: bộ máy chủ **458 test, 457 qua** (một test `SO-9 … sua-docker.ps1` trượt sẵn, không liên quan),
+`tests/net` **320 test qua**, **11 tệp kiểm thử chấp nhận** (viết mù, giữ ngoài repo) đều xanh. Ngân sách JS: bản phát hành
+(esbuild gỡ chú thích) **58,6 KB gzip / trần 80 KB**; đo trên mã nguồn còn chú thích là **103,4 KB** — xem §11.12.
+
+### 11.12 Còn mở sau Đợt 1
+
+- **Ngân sách JS:** bản phát hành 58,6 KB gzip (trần 80 KB), nhưng đo trên mã nguồn còn chú thích là 103,4 KB; chủ dự án
+  **chưa chốt cách đo** (`acceptance/jsbudget.mjs` đo nguồn, `harness/jsbudget_release.mjs` đo bản phát hành). Heap JS Đợt 1
+  tăng ≈ **+5,5 MB** / trần +6 MB (lưới roadprobe ~4,6 MB; có thể nén thành mảng số nếu cần).
+- **Chưa có lượt đo hiệu năng A/B** trên 2 GPU (RTX 4060 + iGPU 890M) bằng `tools/perf.mjs` + `tools/diag.mjs` +
+  `tools/tour.mjs` lúc máy rảnh sau sóng E/F — phải làm trước khi gộp `dot1` vào `dot3`.
+- **Vệt ổ gà ở ngã ba** có thể nằm dưới vỉa hè của phố khác (roadprobe coi là lòng đường) → sửa ở roadprobe (D1-4 follow-up /
+  VL-G).
+- **Test `tests/net/nametags`** ("0 cấp phát mỗi khung") chập chờn sẵn (~1/5 lượt) — nên đo trung vị nhiều lượt, việc riêng.
+- **Lỗi nhỏ phía client:** dòng ghế đá của CHÍNH MÌNH hiện `#netId` thay vì tên mình (`chat.js` không biết tên mình);
+  `frCameOnline` hiện cho MỌI bạn đang online ngay lúc mình vừa vào; P9.8 (tắt hiện diện, ẩn cử chỉ người lạ) và trang quản
+  trị Đợt 1 **chưa kiểm bằng trình duyệt**; `#prompt` có thể đè nút 💬 ở 390×844.
+- **`server/.env.example` chưa liệt kê khoá Đợt 1** (luật cấm gói việc sửa `.env*`) — chủ dự án tự thêm nếu muốn đặt lâu dài.
+- **Xoá hẳn "bia mộ":** spec §0.1 luật 11 nói khi báo cáo đã xử lý xong và qua hạn giữ thì xoá hẳn hàng `accounts`; hiện
+  **chưa cài** — hàng bia mộ không còn dữ liệu cá nhân nhưng vẫn tồn tại. Ghi ở đây để đợt sau làm (cần dọn `reports`,
+  `sanctions`, `deletion_requests` trước).
+- **Van tải — một nhánh hẹp hơn spec:** `js/shared/trust.js` nhân đôi ngưỡng mở chữ ở ghế đá khi
+  `trust_free_at IS NULL` **VÀ** `trust_l2_at IS NULL`; spec §0.1 chỉ nói "chưa từng có chữ tự do". Hệ quả: người đã đạt
+  mức 2 trong lúc `CHAT_FREE_TEXT` đang tắt (có `trust_l2_at`, chưa có `trust_free_at`) **không** được nhân đôi ngưỡng ghế
+  đá khi van bật. Hiếm; ghi để đợt sau đối chiếu.
+- **D1-24** (tư thế cử chỉ của người khác trong shader kit) làm sau trên nhánh `dot1b`; ngoài phạm vi Đợt 1 (spec §5).
+- **Chưa triển khai lên máy chủ thật:** thứ tự như Đợt 0 — sao lưu Postgres trước (migration 050–054 tự chạy khi khởi động),
+  client trước, máy chủ sau trong cùng ngày.

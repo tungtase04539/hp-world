@@ -1033,6 +1033,14 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   Công cụ cho chủ dự án: `server/ops/sua-docker.cmd` (VAN_HANH §15). Đừng đổi cài đặt Docker để "sửa" — không có tác dụng.
 
 ### Đợt 1 (từ 22/10/2026; D1-26 gom)
+
+> **Tóm tắt (D1-26):** "Thấy nhau" gộp **24/25 WP** vào nhánh `dot1` (D1-24 dời `dot1b`): thang tin cậy **3 mức**, bạn bè
+> (mời trà đá + mã trao tay), tin riêng, ghế đá, 24 cử chỉ + nhập vai, link hẹn 2 giờ/7 ngày, điều khiển chạm thế hệ 2, gõ
+> tiếng Việt, cài như app, VL-A cảm giác xe + ổ gà. Máy chủ là trọng tài; **dưới 16 không đọc chữ tự do**. Tài liệu:
+> `docs/multiplayer/SERVER.md` §11 (kỹ thuật), `VAN_HANH.md` §19 (chủ dự án), `DOT1_SPEC.md` §0.1 (quyết định). **CHƯA
+> triển khai lên máy chủ thật.** Kiểm thử lúc gộp: máy chủ 458 test / 457 qua, `tests/net` 320 qua, 11 tệp chấp nhận xanh; JS bản
+> phát hành 58,6 KB gzip (trần 80 KB), đo trên mã nguồn có chú thích 103,4 KB — cách đo chờ chủ dự án chốt.
+
 - **D1-1 hợp đồng dùng chung:** thêm khoá vào enum giao thức làm hỏng mọi test `deepEqual` cả object (`server/test/shared_safety.test.js`
   so nguyên `CHAT_MODE_REASON`) — cập nhật kỳ vọng cho khoá MỚI, không đổi giá trị cũ. Bộ dò mã trao tay (`textfilter.js`
   `handoverCodeHit`): đếm chữ số/chữ cái trên ký tự GỐC (trước I/L→1, O→0); Opus chốt miễn dạng 4+4 "một nửa toàn chữ + một nửa toàn số"
@@ -1114,6 +1122,12 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `undefined` cho kênh không phải của mình. Chơi một mình không có máy chủ thì `net = null` (main.js chỉ tạo net khi có `?server`) → module
   cần hash mời phải tự `parseInvite(location.hash)`. Toast lúc vào game bị toast địa danh/"đã vào thành phố" đè trong ~3 s → câu quan trọng
   (meetIgnored) đi kèm dòng hệ thống trong chat. Ngân sách JS sau sóng F: bản phát hành 58,6 KB / 80 KB (mã nguồn có chú thích 103,4 KB).
+- **Sóng G (D1-26 — tài liệu):** trang quản trị chỉ thấy **SỐ** bạn + cờ + link (12 hex), không danh sách bạn, không toạ độ;
+  `POST /v1/friends/code` khi người chơi bị shadow vẫn trả 200 kèm mã **GIẢ** không lưu (shadow không phân biệt được với
+  thường). Xoá tài khoản phải xoá **TAY** `friends` (cả hai chiều), `friend_codes` (và `used_by` trỏ tới), `meet_links` vì
+  hàng `accounts` ở lại làm bia mộ → **FK CASCADE của bảng Đợt 1 không bao giờ tự chạy**; báo cáo về tài khoản giữ `context`
+  (kể cả dòng DM/ghế đá đã chụp) theo hạn §10.7, còn tin riêng người khác gửi cho tài khoản đó tự xoá sau 14 ngày. Spec §0.1
+  luật 11 "xoá hẳn bia mộ sau hạn giữ" **CHƯA cài** (ghi ở SERVER §11.12).
 
 ## 9. Deploy
 
@@ -1211,6 +1225,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (Đợt 1 "Thấy nhau" — nhánh `dot1`, 24/25 WP gộp):** thang tin cậy 3 mức (Mới đến / Người quen / Người phố) tính
+  lại từ CSDL + đồng hồ + chế tài + báo cáo, 5 công tắc tính năng đổi lúc chạy, trần mức + van tải kiểm duyệt + thu hồi link
+  trên trang quản trị; bạn bè (mời trà đá 6 m + mã trao tay 8 ký tự), tin riêng online-only, ghế đá 16 ghế/8 khu, 24 cử chỉ +
+  nhập vai 12+12, link hẹn (chính xác 2 giờ cho 16+, khu công cộng 7 ngày, dưới 16 KHÔNG có toạ độ), điều khiển chạm thế hệ
+  2, gõ tiếng Việt, cài như app, VL-A (vehfeel + dò mặt đường + vệt ổ gà + âm/rung/FOV). Máy chủ là trọng tài mọi thứ xã hội;
+  **dưới 16 không đọc chữ tự do**; ma trận tuổi + mã + trần 5 bạn nhỏ; migration 050–054; xoá tài khoản xoá thêm bạn bè, mã,
+  link hẹn, cài đặt, nhập vai và phát bus `account:deleted` (Opus sửa ở D1-26: trước đó CASCADE không bao giờ chạy vì bia mộ). Tài liệu: `SERVER.md` §11, `VAN_HANH.md` §19, ghi chú 21/10 ở
+  `GAMEDESIGN.md` §4.1–4.3, `privacy.html`. Kiểm thử: bộ máy chủ **458 test, 457 qua** (SO-9 bỏ qua), `tests/net` **320 qua**, **11
+  tệp chấp nhận** đều xanh; JS bản phát hành **58,6 KB gzip / 80 KB** (đo trên mã nguồn còn chú thích 103,4 KB — cách đo chờ
+  chủ dự án chốt); heap ≈ +5,5 MB. **CHƯA triển khai lên máy chủ thật**; **D1-24** (tư thế cử chỉ người khác trong shader)
+  làm sau trên nhánh `dot1b`.
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào

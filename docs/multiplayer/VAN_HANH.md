@@ -885,3 +885,189 @@ máy chủ **báo lỗi và không mở** — sửa lại đúng như bảng.
 
 Các khoá này (trừ `CHAT_LOG_DAYS`) nằm trong nhóm `safety` của `server/src/config.js`; mọi giá trị ngoài biên đều làm máy
 chủ báo lỗi lúc mở.
+
+## 19. Xã hội Đợt 1 (bạn bè, tin riêng, ghế đá, link hẹn)
+
+Phần này là những gì Đợt 1 "Thấy nhau" (21–22/10/2026) thêm vào. Mã đã gộp vào nhánh `dot1` nhưng **chưa đưa lên máy chủ
+thật**: chỉ có hiệu lực sau khi lập trình viên cập nhật (trang game trước, máy chủ sau). Khi ấy anh không phải làm gì thêm —
+máy chủ tự áp dụng; phần dưới đây là để anh hiểu và chỉnh khi cần. Chi tiết kỹ thuật ở `docs/multiplayer/SERVER.md` §11 và
+đặc tả `docs/multiplayer/DOT1_SPEC.md` §0.1.
+
+### 19.1 Ba mức tin cậy — nghĩa là gì, mở gì
+
+Máy chủ **tự tính lại mức** từ dữ liệu thật (tuổi tài khoản, số phút chơi thật, chế tài, báo cáo) — mức không phải một
+"quyền" cấp một lần rồi giữ mãi. Tên hiện trong game (thẻ **Mức tin cậy** trong bảng 👥):
+
+| Mức | Tên | Điều kiện (mặc định) | Mở thêm |
+|---|---|---|---|
+| 0 | **Mới đến** | tài khoản mới, hoặc chưa đủ điều kiện | câu nói nhanh, 24 cử chỉ, tủ đồ nhập vai, **nhận** lời mời trà đá, tạo/nhập mã kết bạn |
+| 1 | **Người quen** | tuổi tài khoản ≥ **24 giờ** VÀ chơi thật ≥ **60 phút** VÀ **7 ngày** không bị chế tài VÀ đã khai nhóm tuổi | **gửi** lời mời trà đá; nhắn bạn bè bằng câu nói nhanh; người **16+** gõ chữ được ở ghế đá |
+| 2 | **Người phố** | mức 1 VÀ nhóm **16–17** hoặc **18+** VÀ tuổi tài khoản ≥ **72 giờ** VÀ chơi thật ≥ **120 phút** VÀ **14 ngày** sạch VÀ **0 báo cáo bị xác nhận** trong 30 ngày | gõ chữ tự do **quanh đây (40 m)** và trong **tin riêng** (chỉ khi hai người cùng phía 18) |
+
+- "Chơi thật" = tổng giây chơi trừ giây **đứng không** (treo máy không tính). Máy chủ tự đếm; đóng game thì dừng.
+- "Sạch 7/14 ngày" = không có khoá chat / ẩn tin / cấm còn hiệu lực, và không có án nào **kết thúc** trong khoảng đó. Lệnh
+  anh đã **Gỡ** thì không tính.
+- **Rơi mức tự động:** bị chế tài mới, bị báo cáo xác nhận (mất mức 2 trong 30 ngày), hoặc **vắng ≥ 60 ngày** (lúc vào lại
+  tuổi tài khoản tính từ 0). Không cần thu hồi bằng tay.
+- **Tài khoản chưa khai nhóm tuổi** bị coi như dưới 16: chỉ mức 0, chỉ câu soạn sẵn.
+- **Dưới 16 tuổi KHÔNG BAO GIỜ ĐỌC được chữ tự do của bất kỳ ai** (quanh đây, ghế đá, tin riêng) — chỉ nhận câu soạn sẵn và
+  cử chỉ. Đây là luật cứng, không có công tắc nào mở được.
+
+### 19.2 Kết bạn — hai con đường
+
+1. **Mời trà đá 🍵 (gặp nhau trong game).** Người mức ≥ 1 đứng trong **6 m**, chạm tên người kia → **"Mời trà đá"**; người
+   kia bấm **"Nhận lời"** trong **60 giây** → hai người thành bạn, cả hai cùng "cụng ly". Ma trận tuổi:
+   - **18+ ↔ 18+**: được.
+   - **Dưới 18 ↔ dưới 18 cách nhau ≤ 1 nhóm** (12–13 ↔ 14–15, 14–15 ↔ 16–17): được. Riêng **16–17 mời 14–15 cần mức 2**.
+   - **Người lớn ↔ trẻ**, hoặc trẻ cách **2 nhóm**: **chỉ kết bạn được bằng mã trao tay**.
+   - Chưa khai nhóm / dưới 12: không kết bạn được.
+2. **Mã kết bạn trao tay.** 8 ký tự (dạng `XXXX-XXXX`), **dùng một lần**, hết hạn **10 phút**, mỗi tài khoản tạo tối đa
+   **5 mã/ngày**; nhập sai **5 lần/giờ** thì khoá nhập **1 giờ**. Mã chỉ đưa **ngoài game** (trao tay, nhóm chat ngoài đời) — bộ lọc chat
+   và bộ lọc biệt danh chặn mọi dạng mã, nên dán mã vào chat là vô dụng.
+
+**Điều người chơi có thể không hiểu (và anh cũng nên biết):** nếu lời mời bị ma trận tuổi chặn, hoặc người nhận tắt nhận
+lời mời, hoặc người nhận dùng bản game cũ, thì **người mời vẫn thấy "đã gửi"** rồi sau 60 giây nhận **"hết hạn"** — cố ý
+giống như bị lờ đi, để không ai dò được tuổi của trẻ. Máy chủ **đếm** các lần bị ma trận chặn (xem 19.5).
+
+**Giới hạn:** 1 lời mời/20 giây, 20 lời mời/ngày, tối đa **200 bạn**. Từ chối → cặp đó không mời lại được **24 giờ**. Một
+người **18+** chỉ được có tối đa **5 bạn dưới 18 kết bạn bằng mã**; trẻ dưới 18 nhập mã của người 18+ sẽ thấy **thẻ cảnh
+báo "Đây là tài khoản người lớn"** và phải tự bấm xác nhận.
+
+**Tin riêng (DM):** chỉ giữa **hai người là bạn**, **cả hai mức ≥ 1**, **cả hai đang online** (không có hộp thư chờ). Nội
+dung là câu soạn sẵn; **chữ tự do chỉ khi cả hai cùng phía 18** (cùng 18+, hoặc cùng 16–17) và người gửi mức 2. Giữa 18+
+và người dưới 18 **luôn** chỉ câu soạn sẵn, kể cả khi kết bạn bằng mã.
+
+### 19.3 Ghế đá trò chuyện
+
+- **16 ghế ở 8 khu** (mỗi khu 1 ghế đá 3 chỗ + 1 bàn trà đá 4 chỗ): Nhà hát lớn, Bưu điện, Hồ Tam Bạc, Chợ Sắt, Ga Hải Phòng,
+  phố Lạch Tray, Chùa Hàng, Nhà thờ lớn. Đứng trong **2,5 m** một chỗ trống thì game hiện nút **"Ngồi"** (máy chủ chấp
+  nhận tới **3 m**).
+- Kênh **"Ghế đá"**: chỉ người **đang ngồi cùng ghế** nhận. Người **16+ mức ≥ 1** được gõ chữ tự do ở đây; người khác dùng
+  câu soạn sẵn. Đi xa quá 3 m hoặc lên xe/nhảy → tự đứng dậy.
+- Máy chủ giữ trong **bộ nhớ 10 phút** "ai ngồi ghế nào, từ lúc nào" để làm bằng chứng khi có báo cáo. Không ghi vào CSDL.
+
+### 19.4 Trần mức tin cậy — giữ một người ở dưới mức
+
+Dùng khi anh đang xem xét một tài khoản nhưng chưa muốn khoá hẳn. Trần **chỉ giữ người chơi Ở DƯỚI mức đó**, không bao giờ
+nâng mức; áp **ngay** cho người đang chơi.
+
+1. Trang quản trị → tab **Người chơi** → tìm tên → mở người đó.
+2. Hộp **"Mức tin cậy"** → ô **"Trần mức tin cậy:"** chọn **không trần** / **trần mức 0 — Mới đến** / **1 — Người quen** /
+   **2 — Người phố**.
+3. Bấm **"Lưu trần mức"** → đọc hộp xác nhận → đồng ý (ghi vào tab **Nhật ký**).
+- **Trần 0:** chỉ câu soạn sẵn + cử chỉ; không gửi lời mời trà đá, không nhắn riêng, không gõ ở ghế đá.
+- **Trần 1:** không gõ chữ quanh đây, không gõ tin riêng; vẫn có thể gõ ở ghế đá nếu đủ điều kiện mức 1.
+- **Bỏ trần:** chọn **"không trần"** rồi lưu — người chơi tự leo lại theo dữ liệu thật (không được cấp lại mức ngay).
+
+### 19.5 Van tải kiểm duyệt — khi hàng chờ báo cáo quá nhiều
+
+Tab **Tổng quan** → thẻ **"Xã hội Đợt 1"** → dòng **"Báo cáo đang chờ (cặp người báo cáo ↔ người bị báo cáo có bằng
+chứng): X / 150"**.
+
+- Số này đếm **cặp người–người KHÁC NHAU** có bằng chứng trong các báo cáo người chơi đang mở — không phải số báo cáo,
+  nên một nhóm không thể tự đẩy van lên bằng cách báo cáo liên tục (mỗi người báo cáo cũng bị giới hạn **10 báo cáo/giờ**).
+- **Khi vượt 150:** (a) người **CHƯA TỪNG đạt mức 2** phải chờ **gấp đôi** ngưỡng (144 giờ + 240 phút) mới lên mức 2;
+  (b) người **chưa từng đạt mức 2 và chưa từng có chữ tự do** phải chờ **gấp đôi** ngưỡng mức 1 để mở chữ ở ghế đá. Người
+  **đã đạt** giữ nguyên quyền — không ai bị tước.
+- **Cách hạ van:** xử lý bớt báo cáo ở tab **Báo cáo** (xử lý hoặc bỏ qua). Số đếm tự giảm; trang quản trị đọc tươi, còn
+  máy chủ tính lại mức theo chu kỳ `TRUST_REFRESH_S` (mặc định 60 giây). Nếu máy chủ **không đọc được** số báo cáo, nó coi
+  như **van đang bật** (an toàn) và trang hiện "van tải đang bật".
+
+### 19.6 Thu hồi link hẹn
+
+Tab **Người chơi** → mở người đó → mục **"Link hẹn đang mở"** → bảng có **Mã link** (12 ký tự), **Loại** (chính xác 2 giờ /
+khu công cộng 7 ngày), **Khu**, **Hết hạn**, nút **"Thu hồi"** → xác nhận. Link mất hiệu lực **ngay** với mọi người; thao
+tác vào **Nhật ký**. Người chơi cũng tự thu hồi được trong game (**"Link hẹn của tôi"**).
+
+- Link **chính xác** chỉ người **16+ đang ở trong thành phố** tạo được, hạn **2 giờ**, và **không bao giờ** chứa toạ độ
+  trong URL. Chỉ người tạo, **bạn của người tạo**, hoặc cặp **16+ hợp ma trận tuổi** mới dùng được; người khác mở link sẽ
+  vào thành phố như bình thường (câu `meetIgnored`), **không** bị đặt gần chỗ đó.
+- Link **khu công cộng**: mọi người tạo được (kể cả dưới 16), phải **tự chọn 1 trong 8 khu**, hạn **7 ngày**, **không có
+  toạ độ** — dưới 16 **không bao giờ** có link kèm toạ độ.
+- Tối đa **10 link/ngày**/tài khoản. Link của tài khoản bị ban/xoá tự hết hiệu lực.
+
+### 19.7 Năm công tắc từng tính năng (đổi được lúc đang chạy)
+
+Tab **Tổng quan** → thẻ **"Xã hội Đợt 1"**. Mỗi công tắc có nhãn **BẬT/TẮT**; **tắt phải xác nhận**; mọi thao tác vào
+**Nhật ký**. Tắt một tính năng **không xoá dữ liệu** (bạn bè, mã, link vẫn còn) — chỉ từ chối hành động mới.
+
+| Công tắc (env) | Tắt thì |
+|---|---|
+| **Mời trà đá** (`SOCIAL_TEA`) | không gửi/nhận lời mời mới (`DENIED`) |
+| **Mã kết bạn trao tay** (`SOCIAL_CODES`) | tạo/nhập mã trả 403 `friend_denied`; danh sách bạn vẫn xem được |
+| **Tin riêng** (`SOCIAL_DM`) | mở/tin riêng bị từ chối (`DENIED` / `CHAT_REJECTED [CHANNEL]`) |
+| **Ghế đá trò chuyện** (`SOCIAL_BENCH_CHAT`) | gửi tin ở ghế bị từ chối; **vẫn ngồi/đứng dậy được** (ghế là cảnh vật) |
+| **Link hẹn "gặp tôi ở đây"** (`MEET_LINKS`) | mọi route link trả 404; mở link cũ cũng không dùng được; `#khu=` tĩnh vẫn chạy |
+
+**Thứ tự ưu tiên:** công tắc khẩn **`CHAT_FREE_TEXT`** (mục 18.4) **thắng tất cả** — tắt là **mọi** chữ tự do tắt (quanh
+đây, ghế đá, tin riêng), dù 5 công tắc trên đang bật và dù người chơi mức 2. Mức tin cậy vẫn tính và vẫn hiển thị.
+
+**Lưu ý quan trọng:** 5 công tắc này đổi **trong RAM** — **mất khi khởi động lại máy chủ**, quay về giá trị trong
+`server\.env`. Muốn tắt lâu dài: sửa `SOCIAL_TEA=false` (hoặc khoá tương ứng) trong `server\.env` rồi tắt + mở lại máy chủ.
+
+### 19.8 Cờ "người lớn có ≥ 3 bạn dưới 16" và trần 5 bạn nhỏ
+
+- **Cảnh báo Telegram `minor_friends`:** khi một tài khoản **18+** vừa kết bạn bằng mã và số bạn **dưới 16 tuổi** của họ
+  đạt **3 trở lên** (đếm cả bạn qua trà đá nếu có), máy chủ gửi tin: *"… đang có N người bạn dưới 16 tuổi (kết bạn bằng
+  mã). Xem trang quản trị."* — chỉ có biệt danh + số bạn, không nội dung tin.
+- **Cờ trên trang:** thẻ **"Xã hội Đợt 1"** có bảng **"Người lớn có ≥ 3 bạn dưới 16"**; trang từng người chơi cũng hiện cờ
+  **"⚠ người lớn có ≥ 3 bạn dưới 16"** + số bạn + số bạn dưới 16.
+- **Trần cứng:** một tài khoản **18+** chỉ có tối đa **5 bạn dưới 18 kết bạn bằng mã** (`SOCIAL_CODE_MINOR_FRIENDS_MAX`,
+  đặt 0 = cấm hẳn đường mã người lớn–trẻ). Quá trần → 403 `friend_denied`.
+- **Anh làm gì khi thấy cờ:** mở người đó → xem **số bạn dưới 16**, các báo cáo gần đây và lịch sử xử phạt; nếu thấy bất
+  thường, đặt **trần mức 0/1** (19.4) hoặc khoá chat; có thể tắt **Mã kết bạn trao tay** nếu cả một nhóm đang lạm dụng.
+  Đừng kết luận chỉ từ con số — anh/chị/em, bố mẹ, thầy cô kết bạn qua mã là bình thường.
+
+### 19.9 Cảnh báo Telegram `tea_matrix` và báo cáo tin riêng / ghế đá
+
+- **`tea_matrix`:** khi **cùng một người mời** bị ma trận tuổi chặn **5 lời mời trở lên trong ngày**, máy chủ gửi cảnh báo
+  (biệt danh + số lần, tối đa 1 tin/người/ngày). Đây là dấu hiệu một người lớn đang thử kết bạn với nhiều trẻ — xem trang
+  người đó (mục **"Lời mời trà đá bị ma trận tuổi chặn hôm nay"**), cân nhắc trần mức hoặc tắt mời trà đá.
+- **Báo cáo tin riêng / ghế đá:** người chơi báo cáo **trực tiếp trên dòng tin** (nút **Báo cáo** ở dòng tin riêng hoặc
+  trong kênh ghế đá). Máy chủ **chỉ nhận** khi người báo là người **trong cuộc** (người nhận DM / người ngồi cùng ghế lúc
+  tin được gửi) — người ngoài không báo thay được.
+- **Anh thấy gì:** tab **Báo cáo** hiện báo cáo + **ngữ cảnh chụp lại** (cặp tin riêng giữa hai người, hoặc các dòng cùng
+  ghế quanh lúc báo). Luồng chat trực tiếp của trang quản trị **KHÔNG** hiện tin riêng/ghế đá — chỉ báo cáo/ngữ cảnh mới
+  có, để không ai đọc trộm chuyện riêng. Báo cáo kèm cử chỉ (không có `chatRef`) có thêm danh sách cử chỉ + khoảng cách
+  của người bị báo cáo quanh người báo cáo trong 10 phút — **chỉ để xem**, không tự khoá.
+
+### 19.10 Các khoá cấu hình mới (trong `server\.env`)
+
+Sửa bằng Notepad, **lưu**, rồi `tat-may-chu.cmd` + `mo-may-chu.cmd`. Sai định dạng / ngoài biên → máy chủ **báo lỗi và
+không mở**. Bảng đầy đủ (kèm biên) ở `SERVER.md` §11.5.
+
+| Khoá | Mặc định | Nghĩa | Khi nào đổi |
+|---|---|---|---|
+| `TRUST_L1_MIN_ACCOUNT_AGE_H` | `24` | tuổi tài khoản (giờ) cho mức 1 | hiếm khi đổi |
+| `TRUST_L1_MIN_PLAY_S` | `3600` | giây chơi thật cho mức 1 (60 phút) | hiếm khi đổi |
+| `TRUST_L1_CLEAN_DAYS` | `7` | ngày sạch cho mức 1 | hiếm khi đổi |
+| `TRUST_L2_MIN_ACCOUNT_AGE_H` | `72` | tuổi tài khoản (giờ) cho mức 2 | hiếm khi đổi |
+| `TRUST_L2_MIN_PLAY_S` | `7200` | giây chơi thật cho mức 2 (120 phút) | hiếm khi đổi |
+| `TRUST_L2_CLEAN_DAYS` | `14` | ngày sạch cho mức 2 | hiếm khi đổi |
+| `TRUST_L2_REPORT_DAYS` | `30` | báo cáo bị xác nhận chặn mức 2 bao nhiêu ngày | hiếm khi đổi |
+| `TRUST_INACTIVE_DAYS` | `60` | vắng bao nhiêu ngày thì tính lại tuổi từ 0 | hiếm khi đổi |
+| `TRUST_BACKLOG_OPEN_MAX` | `150` | ngưỡng van tải | tăng nếu anh xử lý báo cáo rất nhanh |
+| `TRUST_BACKLOG_FACTOR` | `2` | hệ số nhân ngưỡng khi van bật | hiếm khi đổi |
+| `TRUST_REFRESH_S` | `60` | bao lâu máy chủ tính lại mức/đếm hàng chờ | đổi 10–600 |
+| `TRUST_IDLE_S` | `120` | bao lâu không làm gì thì tính "đứng không" | 30–900 |
+| `REPORT_PLAYER_PER_H` | `10` | trần báo cáo/giờ mỗi người | 1–100 |
+| `SOCIAL_TEA_RADIUS_M` | `6` | bán kính mời trà đá (m) | 2–20 |
+| `SOCIAL_TEA_GAP_S` | `20` | giãn cách 2 lời mời (giây) | bản thật ≥ 5 |
+| `SOCIAL_TEA_PER_DAY` | `20` | lời mời/ngày | 1–200 |
+| `SOCIAL_TEA_TTL_S` | `60` | lời mời hết hạn sau (giây) | 10–600 |
+| `SOCIAL_TEA_DECLINE_COOLDOWN_H` | `24` | từ chối → không mời lại (giờ) | 0–720 |
+| `SOCIAL_FRIENDS_MAX` | `200` | trần bạn mỗi người | 1–1000 |
+| `SOCIAL_CODE_TTL_S` | `600` | hạn mã kết bạn (giây) | 60–3600 (10 phút) |
+| `SOCIAL_CODE_PER_DAY` | `5` | mã tạo/ngày | 1–50 |
+| `SOCIAL_CODE_FAILS_PER_H` | `5` | nhập sai/giờ → khoá nhập | 1–50 |
+| `SOCIAL_CODE_MINOR_FRIENDS_MAX` | `5` | bạn dưới 18 qua mã của một người 18+ | `0` = cấm hẳn |
+| `SOCIAL_BENCH_RADIUS_M` | `3` | bán kính ngồi ghế (m) | 1–10 |
+| `MEET_EXACT_TTL_S` | `7200` | hạn link chính xác (giây, 2 giờ) | 600–86400 |
+| `MEET_AREA_TTL_S` | `604800` | hạn link khu (giây, 7 ngày) | 3600–2592000 |
+| `MEET_CREATE_PER_DAY` | `10` | link/ngày mỗi người | 1–100 |
+| `SOCIAL_TEA` / `SOCIAL_CODES` / `SOCIAL_DM` / `SOCIAL_BENCH_CHAT` / `MEET_LINKS` | `true` | 5 công tắc tính năng (đổi lúc chạy ở trang; tắt lâu dài thì đặt ở đây) | khi một tính năng bị lạm dụng |
+
+**Bí danh cũ:** nếu `server\.env` còn `CHAT_FREE_MIN_ACCOUNT_AGE_H`, `CHAT_FREE_MIN_PLAY_S`, `CHAT_FREE_CLEAN_DAYS` (khoá
+Đợt 0) mà thiếu `TRUST_*` tương ứng, máy chủ vẫn đọc chúng cho mức 1/2 và ghi một dòng cảnh báo trong log. Nên chuyển hẳn
+sang `TRUST_*`; ở bản thật, bí danh **chỉ siết được mức 2, không nới**. Các khoá Đợt 1 **chưa có trong `server\.env.example`**
+(luật cấm gói việc sửa tệp `.env*`) — anh tự thêm dòng khi muốn đặt lâu dài.
