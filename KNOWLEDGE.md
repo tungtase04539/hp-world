@@ -338,6 +338,19 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
   Trước đó thư mục này CHƯA BAO GIỜ được đẩy → mọi máy LITE 404 ×13 rồi tải lại bản gốc 238 MB. Đổi asset →
   `git rev-parse --short origin/assets-storage` → cập nhật `ASSETS_SHA` → chạy **`node tools/check_assets.mjs`**
   (đối chiếu mọi URL trong code với cây git của SHA ghim, cả gốc lẫn lite) TRƯỚC khi push.
+- **GLB QUÁ KHỔ trên Cloudflare (22/10/2026, `js/glbparts.js`):** Cloudflare Workers static assets / Pages giới hạn **25 MiB/tệp**;
+  bản gốc `OVERSIZE` (js/assets.js — hiện chỉ `lechan.glb` 30.883.596 B được phát hành; baotang/quanhoa đang IP_REMOVED) KHÔNG được
+  nén lại (quy tắc chất lượng tối đa) ⇒ `tools/build_pages.mjs` phát hành nó dưới dạng `assets/x.glb.part0…partN` = cắt NGUYÊN BYTE
+  của blob, mỗi phần `GLB_PART_BYTES` = 24 MiB (phần cuối là phần còn lại; lechan → 25.165.824 + 5.717.772), KHÔNG có tệp nguyên.
+  Client (`fetchBuffer`, CHỈ `ASSET_SRC === 'pages'`, CHỈ tên trong OVERSIZE — so đường dẫn bỏ `?v=`): `fetchGlbParts` tải
+  `x.glb.part0?v=<SHA>` qua Worker như mọi GLB, đọc tổng độ dài ở header GLB (byte 8–11 LE, kiểm magic `glTF`), n = ceil(len/PART),
+  tải part1…n-1 SONG SONG, kiểm từng phần đúng cỡ + tổng = header rồi nối thành một ArrayBuffer → `loader.parse` như cũ. Lỗi bất kỳ
+  (404, cỡ sai) = reject như một lần tải hỏng → `onFail`/lite→bản gốc giữ nguyên. 'local' (localhost) và 'cdn' tải nguyên tệp;
+  `assets_lite/` không bao giờ chia (nhỏ). PART MỘT nguồn: `GLB_PART_BYTES` trong js/glbparts.js (không phụ thuộc gì, chạy cả
+  trình duyệt lẫn node test); build_pages ĐỌC nó từ object git của CHÍNH commit đang dựng (`parseGlbPartBytes`, dạng `a * b * c`),
+  không import cây làm việc. Vì sao không Range request: http.server (kiểm thử local) không hỗ trợ, và tổng byte như nhau — chỉ
+  thêm 1 vòng RTT trước part1 (băng thông chia chung một kết nối HTTP/2 nên tải song song từ đầu cũng không nhanh hơn).
+  `sw.js` coi `.glb.part<i>?v=<SHA>` là tệp nặng bất biến (cache-first). Thêm tệp > 25 MiB mới: ghi vào OVERSIZE là đủ.
 - `sw.js`: URL jsDelivr ghim SHA là bất biến → cache-first (không revalidate); chỉ raw.githubusercontent
   (theo nhánh) mới stale-while-revalidate. Trước đây mỗi lần vào game lại tải ngầm toàn bộ GLB đã ghim.
 - Người dùng gửi file nặng cho AI: upload lên GitHub Release / nhánh assets-storage rồi đưa URL.
@@ -1133,7 +1146,12 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     import). GLB: tập URL `tools/asset_urls.mjs` (chung với `check_assets.mjs`) **TRỪ IP_REMOVED**, cả `assets/` lẫn
     `assets_lite/`, lấy từ object git của ASSETS_SHA (không tải từ GitHub). Sinh `version.json` {sha,date}, `_headers` (+ `X-Robots-Tag: noindex, nofollow` mọi đường dẫn — thử kín), `robots.txt`
     (`Disallow: /`), `404.html` (**bắt buộc**; Worker dùng `not_found_handling: 404-page` — thiếu 404.html thì coi là SPA, tệp thiếu trả index.html 200 → GLB lite "tải được" HTML, sw.js cache nó).
-    **TỪ CHỐI** khi: tệp > 25 MiB, > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
+    **GLB OVERSIZE** (js/assets.js, `parseOversize`) → các phần `<tệp>.part<i>` cắt nguyên byte theo `GLB_PART_BYTES` của js/glbparts.js
+    (§6; `splitPlan` + `verifyParts`: khoảng liền nhau, mỗi phần ≤ 25 MiB, tổng = blob, part0 magic `glTF` + header length = blob; sau
+    khi ghi: sha256 các phần nối lại = blob, nếu không → ném lỗi). Tóm tắt in `chia phần (OVERSIZE …)`; `dist.build.json` có
+    `partBytes` + `split[{path, bytes, parts, sha256}]`; `_headers` `/assets/*` immutable áp cho các phần. Bản dựng 22/10 (w22-split):
+    153 tệp, 144,2 MB, lớn nhất `assets/lechan.glb.part0` 24 MiB.
+    **TỪ CHỐI** khi: tệp > 25 MiB (không phải bản gốc OVERSIZE), > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
     node_modules .git .github *.md .env* khoá *secret* *credential*; tools/ và ảnh raster chỉ miễn khi ghi ĐÍCH DANH trong include;
     + `deny` của manifest), import/`new URL(…, import.meta.url)`/src/href tương đối trỏ tới tệp không có trong bản dựng.
     **Lưới NỘI DUNG** (`checkContent`, mọi tệp không phải GLB — luật đường dẫn không đủ vì `js/**/*.js` nhận mọi tệp sinh): khoá
@@ -1215,6 +1233,20 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (w22-split — GLB QUÁ KHỔ lên Cloudflare KHÔNG giảm chất lượng):** lechan.glb (29,5 MiB, meshopt + JPEG 4096²) bỏ
+  khỏi IP_REMOVED ở 1a07e4a nhưng `build_pages` TỪ CHỐI (> 25 MiB/tệp) → không deploy được. Nén lại texture bị cấm ⇒ chia NGUYÊN
+  BYTE thành `lechan.glb.part0` (24 MiB) + `.part1` (5,5 MiB), client nối lại (§6 "GLB QUÁ KHỔ", §9). Tệp: `js/glbparts.js` (mới,
+  thuần), `js/assets.js` (`fetchBuffer` → `fetchGlbParts` cho OVERSIZE ở 'pages'; `fetchOne` = đường Worker cũ), `tools/asset_urls.mjs`
+  (`parseOversize`, `parseGlbPartBytes`, `splitPlan`), `tools/build_pages.mjs` (phần + `verifyParts` + sha256 sau ghi + marker),
+  `sw.js` (HEAVY + cache-first nhận `.glb.part<i>`), `tests/pages/glb_parts.test.mjs` (8 test: parse, cỡ/khoảng, từ chối tệp không
+  OVERSIZE > 25 MiB, nối đúng byte + lỗi phần thiếu/sai cỡ/sai magic, fetch giả, kế hoạch HEAD, buildPages trên repo git tạm với
+  PART 1000 B). **Kiểm**: tests/pages 32/32 (24 cũ + 8 mới); build_pages sạch (sha256 part0+part1 = `assets/lechan.glb` a1976e1e…); probe dist
+  `?assetsrc=pages` RTX 4060 tier 3: `lechan.glb.part0?v=8b8e42c` 200 25.165.824 B + `.part1` 200 5.717.772 B, 0 4xx, 0 lỗi JS,
+  tượng 330 k tam giác đứng đúng bệ (box y 4,88 → 13,58 = statueBase/statueTop), ảnh 5 góc nhìn bằng mắt OK; diag pages FULL (RTX
+  4060 t3) + LITE (Radeon 890M t1) "TẤT CẢ THỰC THỂ OK — 0 lỗi JS"; pages_net full/lite/mobile: CDN 0, lỗi JS 0, hỏng 0 (lite chỉ
+  tải `assets_lite/lechan.glb`, mobile tier 2 tải 2 phần); log http.server 0 lỗi 4xx; diag local (nguyên tệp) OK; check_assets ĐỦ;
+  `deploy_pages --dry-run` OK.
 
 - **2026-10-22 (phát hành LMPROC đợt 1 + tượng Lê Chân GLB trên bệ tự dựng):** dot3 4f69644 lên workers.dev (8 địa danh tự dựng).
   Chủ dự án xem ảnh "khá ổn", nhưng tượng Lê Chân muốn bản Meshy → bỏ `lechan` khỏi IP_REMOVED (chấp nhận rủi ro, xem §1);

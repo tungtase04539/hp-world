@@ -31,4 +31,32 @@ export function parseIpRemoved(assetsJs) {
   return new Set([...m[1].matchAll(/'([A-Za-z0-9_\-]+)'/g)].map((x) => 'assets/' + x[1] + '.glb'));
 }
 
-export const liteOf = (u) => u.replace(/^assets\//, 'assets_lite/');
+// OVERSIZE trong js/assets.js: bản gốc quá khổ — bản dựng Cloudflare phát hành dưới dạng <tệp>.part<i> (js/glbparts.js).
+// Dạng trong code: const OVERSIZE = new Set(['assets/baotang.glb', …]);
+export function parseOversize(assetsJs) {
+  const m = assetsJs.match(/const OVERSIZE\s*=\s*new Set\(\[([^\]]*)\]\)/);
+  if (!m) return null;
+  return new Set([...m[1].matchAll(/'(assets\/[A-Za-z0-9_\-.]+\.glb)'/g)].map((x) => x[1]));
+}
+
+// GLB_PART_BYTES trong js/glbparts.js (dạng `a * b * …`, số nguyên dương) — cỡ mỗi phần; client và bản dựng dùng CÙNG giá trị.
+export const GLB_PARTS_FILE = 'js/glbparts.js';
+export function parseGlbPartBytes(glbPartsJs) {
+  const m = glbPartsJs.match(/export const GLB_PART_BYTES\s*=\s*(\d+(?:\s*\*\s*\d+)*)\s*;/);
+  if (!m) return null;
+  const v = m[1].split('*').reduce((a, x) => a * Number(x.trim()), 1);
+  return Number.isSafeInteger(v) && v > 0 ? v : null;
+}
+
+// Cắt một tệp `size` byte thành các phần `part` byte (phần cuối là phần còn lại): [{ i, path, start, end, size }] (end loại trừ).
+export function splitPlan(p, size, part) {
+  if (!(part > 0) || !(size > 0)) throw new Error(`splitPlan ${p}: cỡ ${size} / phần ${part} không hợp lệ`);
+  const n = Math.ceil(size / part), r = [];
+  for (let i = 0; i < n; i++) {
+    const start = i * part, end = Math.min(size, start + part);
+    r.push({ i, path: `${p}.part${i}`, start, end, size: end - start });
+  }
+  return r;
+}
+
+export const liteOf =(u) => u.replace(/^assets\//, 'assets_lite/');

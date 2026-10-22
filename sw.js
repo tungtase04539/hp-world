@@ -3,7 +3,8 @@
 // Mục tiêu: lần đầu tải xong lưu trong máy → lần sau hiện đủ NGAY; nếu asset trên CDN
 // đã đổi thì lần tải kế tiếp tự lấy bản mới ngầm. KHÔNG cache HTML/JS/CSS.
 const CACHE = 'hpworld-heavy-v2';           // ĐỔI version này mỗi khi muốn xoá sạch cache cũ
-const HEAVY = /\.(glb|hdr|bin|ktx2)(\?|$)/i;
+// GLB quá khổ trên Cloudflare tải theo phần `x.glb.part<i>?v=<SHA>` (js/glbparts.js) — cũng là tệp nặng bất biến.
+const HEAVY = /\.(glb|hdr|bin|ktx2)(\.part\d+)?(\?|$)/i;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
@@ -21,7 +22,7 @@ self.addEventListener('fetch', (e) => {
     // game lại tải ngầm toàn bộ ~240MB GLB dù nội dung không thể đổi — kiểm toán 2026-09-05).
     if (hit && /cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+@[0-9a-f]{7,40}\//.test(req.url)) return hit;
     // Cloudflare Pages (js/assets.js ASSET_SRC 'pages'): GLB cùng origin kèm ?v=<ASSETS_SHA> — cũng bất biến theo SHA.
-    if (hit && new URL(req.url).origin === self.location.origin && /\.glb\?v=[0-9a-f]{7,40}$/i.test(req.url)) return hit;
+    if (hit && new URL(req.url).origin === self.location.origin && /\.glb(\.part\d+)?\?v=[0-9a-f]{7,40}$/i.test(req.url)) return hit;
     // URL theo nhánh (raw.githubusercontent) có thể đổi → stale-while-revalidate như cũ
     const fetching = fetch(req).then((res) => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());

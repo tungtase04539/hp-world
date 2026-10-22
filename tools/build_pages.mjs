@@ -11,10 +11,13 @@
 //     CHÚ THÍCH bằng esbuild (lib/ giữ chú thích giấy phép) — releaseText/stripHtml bên dưới.
 //  2. Thêm GLB từ object git của commit ASSETS_SHA (js/assets.js; nhánh assets-storage): tập URL y như tools/check_assets.mjs
 //     (tools/asset_urls.mjs) TRỪ IP_REMOVED; mỗi URL cả assets/x.glb lẫn assets_lite/x.glb.
+//     Bản gốc trong OVERSIZE (js/assets.js) → phát hành dưới dạng assets/x.glb.part0…partN: cắt NGUYÊN BYTE của blob (không nén
+//     lại), mỗi phần GLB_PART_BYTES (đọc từ js/glbparts.js của CHÍNH commit — cùng hằng số client dùng để nối), phần cuối là phần
+//     còn lại; kiểm tổng = cỡ blob, part0 bắt đầu bằng magic glTF và header length = cỡ blob (verifyParts). Lite không chia.
 //  3. Sinh version.json {sha, date} (như .github/workflows/deploy-pages.yml), _headers (cache + bảo mật + X-Robots-Tag noindex),
 //     robots.txt (Disallow: /, thử kín), 404.html (có 404.html thì trả 404 thật cho tệp thiếu thay vì index.html 200 — nếu
 //     không, GLB lite thiếu sẽ "tải được" một trang HTML và sw.js cache nó).
-//  4. TỪ CHỐI dựng khi: tệp > 25 MiB, tổng > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng + manifest), một import/Worker/
+//  4. TỪ CHỐI dựng khi: tệp > 25 MiB (trừ bản gốc OVERSIZE — đã chia phần ở bước 2), tổng > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng + manifest), một import/Worker/
 //     src/href tương đối trỏ tới tệp không có trong bản dựng, GLB thiếu ở ASSETS_SHA, esbuild không đọc được một tệp.
 //     TỪ CHỐI cả khi NỘI DUNG một tệp văn bản phát hành (không phải GLB, SAU khi gỡ chú thích) có: khoá/token, ảnh raster nhúng
 //     base64, máy chủ ảnh Google, đường dẫn máy cá nhân (C:/Users/…), chữ biển hiệu không phải từ chung (js/shopsigns.js —
@@ -30,7 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { collectGlbUrls, parseAssetsSha, parseIpRemoved, liteOf } from './asset_urls.mjs';
+import { collectGlbUrls, parseAssetsSha, parseIpRemoved, parseOversize, parseGlbPartBytes, splitPlan, GLB_PARTS_FILE, liteOf } from './asset_urls.mjs';
 import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
@@ -491,8 +494,13 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const ipRemoved = parseIpRemoved(assetsJs);
   if (!aSha) errors.push('Không tìm thấy ASSETS_SHA trong js/assets.js');
   if (!ipRemoved) errors.push('Không đọc được IP_REMOVED trong js/assets.js (đổi dạng khai báo? cập nhật tools/asset_urls.mjs)');
-  let glbs = [], skippedIp = [], aFull = null;
-  if (aSha && ipRemoved) {
+  const oversize = parseOversize(assetsJs);
+  if (!oversize) errors.push('Không đọc được OVERSIZE trong js/assets.js (đổi dạng khai báo? cập nhật tools/asset_urls.mjs)');
+  const partBytes = byPath.has(GLB_PARTS_FILE) ? parseGlbPartBytes(show(GLB_PARTS_FILE)) : null;
+  if (!partBytes) errors.push(`Không đọc được GLB_PART_BYTES trong ${GLB_PARTS_FILE} (client nối GLB chia phần theo hằng số này)`);
+  else if (partBytes > rules.limits.maxFileBytes) errors.push(`GLB_PART_BYTES ${partBytes} > giới hạn ${rules.limits.maxFileBytes} byte/tệp`);
+  let glbs = [], skippedIp = [], split = [], aFull = null;
+  if (aSha && ipRemoved && oversize && partBytes && partBytes <= rules.limits.maxFileBytes) {
     try { aFull = gitText(repo, ['rev-parse', '--verify', aSha + '^{commit}']); }
     catch (e) { errors.push(`ASSETS_SHA ${aSha} không có ở local — chạy: git fetch origin assets-storage`); }
     if (aFull) {
@@ -502,6 +510,15 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
         for (const p of [u, liteOf(u)]) {
           const e = aTree.get(p);
           if (!e) { errors.push(`${p} thiếu ở ASSETS_SHA ${aSha} (chạy node tools/check_assets.mjs)`); continue; }
+          if (p === u && oversize.has(u)) {
+            // bản gốc quá khổ → các phần <p>.part<i> (js/glbparts.js nối lại ở trình duyệt; chỉ chế độ 'pages')
+            const parts = splitPlan(p, e.size, partBytes);
+            const errs = verifyParts(gitRun(repo, ['cat-file', 'blob', e.oid]), parts, rules.limits.maxFileBytes);
+            if (errs.length) { errors.push(...errs.map((x) => `${p}: ${x}`)); continue; }
+            for (const pt of parts) glbs.push({ path: pt.path, oid: e.oid, size: pt.size, kind: 'glb', range: [pt.start, pt.end], whole: e.size, of: p });
+            split.push({ path: p, bytes: e.size, parts: parts.map((pt) => [pt.path, pt.size]) });
+            continue;
+          }
           glbs.push({ path: p, oid: e.oid, size: e.size, kind: 'glb' });
         }
       }
@@ -550,7 +567,24 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
   const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
 
-  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules };
+  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules };
+}
+
+// Kiểm cách chia một blob GLB (Buffer) theo parts = splitPlan(…): các khoảng liền nhau từ 0, tổng = cỡ blob, mỗi phần ≤ maxBytes,
+// phần đầu bắt đầu bằng magic 'glTF' và header length (byte 8–11 LE) = cỡ blob — đúng những gì js/glbparts.js kiểm khi nối.
+export function verifyParts(blob, parts, maxBytes) {
+  const errs = [];
+  if (!parts.length) return ['không có phần nào'];
+  let pos = 0;
+  for (const pt of parts) {
+    if (pt.start !== pos || pt.end <= pt.start || pt.size !== pt.end - pt.start) errs.push(`${pt.path}: khoảng [${pt.start}, ${pt.end}) không liền`);
+    if (pt.size > maxBytes) errs.push(`${pt.path}: ${pt.size} byte > ${maxBytes}`);
+    pos = pt.end;
+  }
+  if (pos !== blob.length) errs.push(`tổng các phần ${pos} ≠ cỡ blob ${blob.length}`);
+  if (blob.length < 12 || blob.readUInt32LE(0) !== 0x46546c67) errs.push('không bắt đầu bằng magic glTF');
+  else if (blob.readUInt32LE(8) !== blob.length) errs.push(`header GLB ghi ${blob.readUInt32LE(8)} byte ≠ cỡ blob ${blob.length}`);
+  return errs;
 }
 
 export function summarize(plan) {
@@ -576,12 +610,28 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
   }
   fs.mkdirSync(tmp, { recursive: true });
   fs.writeFileSync(path.join(tmp, '.hpw_pages_tmp'), '');
+  let whole = null;   // blob của GLB đang chia phần (các phần của một tệp nằm liền nhau trong kế hoạch) — đọc một lần
   for (const e of p.plan) {
     const dst = path.join(tmp, ...e.path.split('/'));
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    const buf = e.content != null ? Buffer.from(e.content) : gitRun(repo, ['cat-file', 'blob', e.oid]);
+    let buf;
+    if (e.content != null) buf = Buffer.from(e.content);
+    else if (e.range) {
+      if (!whole || whole.oid !== e.oid) whole = { oid: e.oid, buf: gitRun(repo, ['cat-file', 'blob', e.oid]) };
+      if (whole.buf.length !== e.whole) throw new Error(`${e.of}: cỡ blob ${whole.buf.length} ≠ ${e.whole}`);
+      buf = whole.buf.subarray(e.range[0], e.range[1]);
+    } else buf = gitRun(repo, ['cat-file', 'blob', e.oid]);
     if (buf.length !== e.size) throw new Error(`${e.path}: cỡ ${buf.length} ≠ ${e.size}`);
     fs.writeFileSync(dst, buf);
+  }
+  // các phần đã ghi nối lại phải TRÙNG TỪNG BYTE bản gốc (băm sha256)
+  for (const s of p.split) {
+    const h = createHash('sha256');
+    for (const [pp] of s.parts) h.update(fs.readFileSync(path.join(tmp, ...pp.split('/'))));
+    const e = p.plan.find((x) => x.of === s.path);
+    const want = createHash('sha256').update(gitRun(repo, ['cat-file', 'blob', e.oid])).digest('hex');
+    if (h.digest('hex') !== want) throw new Error(`${s.path}: các phần ghi ra nối lại KHÁC bản gốc`);
+    s.sha256 = want;
   }
   if (fs.existsSync(out)) {
     // Windows: thư mục đang là thư mục làm việc của tiến trình khác (vd. `python -m http.server` chạy TRONG dist) → EPERM.
@@ -591,7 +641,7 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
   fs.renameSync(tmp, out);
   fs.rmSync(path.join(out, '.hpw_pages_tmp'));
   const summary = summarize(p.plan);
-  fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
+  fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, partBytes: p.partBytes, split: p.split, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
   return { ...p, out, summary };
 }
 
@@ -613,13 +663,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
     const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT) });
     const s = r.summary;
-    if (argv.includes('--json')) console.log(JSON.stringify({ sha: r.sha, out: r.out, ...s, skippedIp: r.skippedIp, provenance: r.provenance, provenanceHits: r.provenanceHits, signKnown: r.signKnown }, null, 1));
+    if (argv.includes('--json')) console.log(JSON.stringify({ sha: r.sha, out: r.out, ...s, skippedIp: r.skippedIp, partBytes: r.partBytes, split: r.split, provenance: r.provenance, provenanceHits: r.provenanceHits, signKnown: r.signKnown }, null, 1));
     else {
       console.log(`Bản dựng Cloudflare Pages: ${r.out}`);
       console.log(`  commit ${r.sha.slice(0, 7)} · GLB từ ASSETS_SHA ${(r.assetsSha || '').slice(0, 7)}`);
       for (const [k, v] of Object.entries(s.by)) console.log(`  ${k.padEnd(5)} ${String(v.files).padStart(5)} tệp  ${(v.bytes / MiB).toFixed(1).padStart(7)} MB`);
       console.log(`  TỔNG  ${String(s.files).padStart(5)} tệp  ${s.totalMB.toFixed(1).padStart(7)} MB · lớn nhất ${s.largest.path} ${s.largest.MB} MB`);
       console.log(`  bỏ (IP_REMOVED, không phát hành): ${r.skippedIp.map((u) => path.posix.basename(u)).join(', ') || '—'}`);
+      for (const x of r.split) console.log(`  chia phần (OVERSIZE, ${(r.partBytes / MiB).toFixed(0)} MiB/phần, nguyên byte): ${x.path} ${(x.bytes / MiB).toFixed(1)} MB → ${x.parts.map(([pp, n]) => `${path.posix.basename(pp)} ${(n / MiB).toFixed(1)}`).join(' + ')} · sha256 ${x.sha256.slice(0, 12)}`);
       if (r.unreferenced.length) console.log(`  (thông tin) .js không thấy ai import: ${r.unreferenced.join(', ')}`);
       if (r.provenance.length) console.log(`  (thông tin) cụm chữ đã duyệt trong provenanceAcknowledged (ghi công giấy phép bộ dữ liệu): ${r.provenance.map((f) => `${f} ${r.provenanceHits[f]}`).join(", ")}`);
       const sk = Object.entries(r.signKnown);

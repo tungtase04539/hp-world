@@ -2,6 +2,7 @@ import { Box3, Vector3, RGBAFormat, UnsignedByteType, NearestFilter, LinearFilte
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { IS_MOBILE, LITE, TIER } from './device.js';
+import { fetchGlbParts } from './glbparts.js';
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
 
 // ============================================================
@@ -35,6 +36,9 @@ const ASSETS_SHA = '8b8e42c';
 const JSDELIVR = 'https://cdn.jsdelivr.net/gh/tungtase04539/hp-world@' + ASSETS_SHA + '/';
 const RAWGH = 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/';
 // jsDelivr GIỚI HẠN 20MB/file → 3 công trình bản gốc >20MB dùng raw.githubusercontent (không giới hạn).
+// Cloudflare ('pages') GIỚI HẠN 25 MiB/tệp → tools/build_pages.mjs phát hành mọi bản gốc OVERSIZE dưới dạng
+// `<tệp>.part0…partN` (cắt nguyên byte, KHÔNG nén lại — js/glbparts.js) và fetchBuffer nối lại. Bản lite không bao giờ chia.
+// Thêm tệp vào đây = nó được chia phần ở bản dựng Cloudflare (tools/asset_urls.mjs parseOversize đọc đúng dòng này).
 const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/lechan.glb']);
 // BỘ ASSET NHẸ cho máy yếu/điện thoại (assets_lite/, sinh bằng tools/make_lite_assets.sh, ĐÃ ĐẨY lên
 // assets-storage 2026-09-05 — trước đó chưa bao giờ được đẩy nên mọi máy LITE gặp 404 rồi tải lại bản gốc).
@@ -122,7 +126,12 @@ if (fetchWorker) {
     if (e.data.error) p.reject(new Error(e.data.error)); else p.resolve(e.data.buf);
   };
 }
+// Bản gốc OVERSIZE ở chế độ 'pages' (Cloudflare): tải theo phần rồi nối (js/glbparts.js). 'local'/'cdn' tải nguyên tệp.
 function fetchBuffer(url) {
+  if (ASSET_SRC === 'pages' && OVERSIZE.has(url.split('?')[0])) return fetchGlbParts(url, fetchOne);
+  return fetchOne(url);
+}
+function fetchOne(url) {
   const abs = new URL(url, location.href).href;   // worker Blob có base URL blob: → URL tương đối KHÔNG resolve được
   if (!fetchWorker) {
     return fetch(abs).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); });
