@@ -8,6 +8,14 @@
 - **Không trùng KNOWLEDGE.md:** kiến thức KỸ THUẬT của game nằm ở `KNOWLEDGE.md`, và DeepSeek hiểu app qua `docs/ai/DS_HIEU_APP.md`. Sổ này chỉ ghi CÁCH PHỐI HỢP và NĂNG LỰC ĐÃ KIỂM CHỨNG.
 
 ## 1. Đang làm / cần làm (bảng việc — Claude cập nhật)
+- **[22/10 — việc còn treo sau các đợt hình ảnh 6/7 + cây]** (đã phát hành 5ee27ed):
+  (1) góc tour `nhnn` đứng (-293,-589) nay sát một tường nhà có biển "KHOAN CẮT BÊ TÔNG" — sau gộp đợt 7 (tách dãy / kiểm kê), xem lô nào đổi
+  và ảnh thật có nhà đó không; (2) pano_275 h135: anh hùng trường học hiện thành tường xám trơn (phản biện đợt 7, chưa sửa);
+  (3) cây sát camera bị chặn bởi PANO_CLEAR = 6 m (lỗi nặng nhất của phần cây) + gần 5.000 bụi/cây chậu từ đọc ảnh chưa dựng;
+  (4) đợt 7 phần còn lại (B3 lốm đốm, B4 tầng trên, B5 biển, B6 kiểu nhà, B7 tầng trệt mở, WP7-C atlas, WP7-D bộ kiểu nhà) — bản gọn
+  đo được hiệu quả thật (mặt tiền 62 %, khối nhà 67 % theo cặp), hỏi chủ dự án có làm tiếp; (5) Đợt 1 D1-24 (tư thế cử chỉ trong
+  shader người) nay mở được vì đợt 7 đã gộp; (6) phần MÁY CHỦ của Đợt 0 chạy ở lần bật máy chủ tới — sao lưu Postgres trước, Docker
+  Desktop cần khởi động lại (treo 22/10).
 - **[ĐÃ ĐO 21/10 → GIỮ BẬT SUY LUẬN khi đọc ảnh]** Chủ dự án: "thử đi, không ổn thì hoàn tác". 30 góc đọc lại `--no-thinking`
   (0,0017 USD/ảnh, 13 s) so với bản bật suy luận (0,0047 USD/ảnh); Opus chấm MÙ 8 nhóm trường × 30 góc với ảnh thật: BẬT thắng 71,
   TẮT thắng 17, ngang 152; bịa/sai lớn: bật 7 góc, tắt 12. Tắt kém rõ ở số tầng (13:2), cây (14:1), đất trống (10:1), tầng trệt (10:3)
