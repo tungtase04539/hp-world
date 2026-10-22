@@ -1550,6 +1550,21 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   góc đường phố trước quảng trường. (3) Ga thật màu KEM nhạt (sảnh) + vàng đậm (cánh) — GLB tô cam đậm sai màu. (4) Mái cánh áp tường
   sảnh: kéo hình chữ nhật hipRoof vào trong sảnh 6 m (= nửa sâu cánh) để mặt hông mái nằm trọn trong sảnh. Ảnh so: `w2/ga_out/r3_*`.
 
+- **2026-10-23 (LMPROC ĐỢT 2 — CHÙA DƯ HÀNG tự dựng thay `assets/chuahang.glb`, nhánh `lm2-chuahang`):** `js/lm/chuahang.js` +
+  dòng `LM_MODULES.chuahang` (GLB + lite thôi nạp) + `suppress { masses: 'all', names: ['lm_chuahang'] }` (gỡ 4 khối mái hông thô
+  của world.js) + "CHÙA DƯ HÀNG" vào `signTextAllowed`. Khung = khung GLB cũ (`world.lmFit.chuahang`; ngoài game tính lại y công
+  thức world.js — tâm gác cách mép tây 9 m). Dựng cả quần thể: gác chuông tam quan 3 tầng mái (tầng xây 3 lối cuốn xuyên + 4 trụ
+  câu đối, mái 1 rộng 15,6 m = GLB, tầng 2 gỗ son có hốc chuông trước/sau, tầng 3 ô tròn, nóc 11,4 m), biển tên 2 mặt trên vòm giữa,
+  2 trụ biểu, tường bao mái ngói nối 2 hồi gác ra mép khuôn viên, lối đá + lư hương, chính điện 7 gian chồng diêm + thượng điện (chữ
+  Đinh), hậu cung 28 m, 2 dãy nhà tổ/nhà khách 32 m hiên quay vào sân, nhà phụ phần lồi sau + 3 tháp mộ (TIER ≥ 2). Bố cục GIỮ chỗ
+  khối cũ vì 7 cây sân trồng TRƯỚC hook theo các khối đó. **Số đo**: lm_check T3 59,2 k tam giác / T1 17,2 k, 6 material (stone,
+  tileVN, wood, stucco, flat, biển — chuông dùng 'flat' thay 'bronze' để giữ ≤ 6), far 0, degen 1–2 (tường có ô tròn của hall —
+  ShapeUtils). Perf A/B cùng phiên ×2 (4 góc, traffic off): 4060 T3 và 890M T1 đều 60 fps trần, p95 ±0,6 ms; call +3…+14 (gate14
+  +14 gồm lượt bóng), tam giác cảnh −6 %…+5 %. diag full (4060 T3) + lite (890M T1) 0 lỗi JS. **BÀI HỌC**: (1) chùa không có pano
+  ⇒ góc so tự sinh quanh khung GLB (`kind:'pano'` X,Z,h — `pitch` bị bỏ qua, điểm spawn phố nhìn vào mặt nhà): chỉ góc ngõ/sân/cam
+  dùng được; (2) gpulock nối đối số qua shell ⇒ `bash x.sh a "--quality lite"` mất cờ (890M chạy TIER 2) — viết cờ cứng trong tệp
+  .sh; (3) vnRidge rồng/kìm trên nóc ngắn (< 4 m) đọc thành vòng "∞" ⇒ chỉ bật rồng khi khai `dragons: true`; bờ dải sáng
+  (0xc4bcae) đọc như ống nhựa trắng ⇒ xám vữa 0x9e978a; (4) biển dưới đua mái: đặt dưới gầm mái ≥ 0,3 m (bản đầu bị gầm cắt nửa chữ).
 - **2026-10-23 (LMPROC ĐỢT 2 — hạ tầng THAY GLB Meshy đang dùng, nhánh `lm2`):** `js/lm/registry.js` (LM_MODULES + `LM_REPLACES` 6 GLB
   + chọn theo URL, không import) ⇒ module bật thì GLB không preload/đăng ký/va chạm; mặc định 6 dòng null = không đổi. Tên mesh
   `lm_opera_plinth`/`lm_opera_steps` để builder gỡ. Kit +14 thành phần kiến trúc Pháp/chùa (§5b), `_dummy2.js`, công cụ
