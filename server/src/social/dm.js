@@ -73,9 +73,11 @@ export function register(app, social) {
       if (!friends || !to || typeof friends.fnoOf !== 'function') return { ok: false, code: CHAT_CODE.NOT_FRIEND };
       const fno = fnoOr0(friends, s.accountId, to);
       if (!fno) return { ok: false, code: CHAT_CODE.NOT_FRIEND };
-      if (social.blocked(s.accountId, to)) return { ok: false, code: CHAT_CODE.NOT_FRIEND };
-      // 3) the recipient must be online in a real session, on a CAPS connection, and not hiding their online state.
+      // session objects (not ids) so the in-RAM block sets count too — a block whose DB write failed or is still in
+      // flight lives only there (vòng sửa 1)
       const r = social.sessionOf(to);
+      if (social.blocked(s, r || to)) return { ok: false, code: CHAT_CODE.NOT_FRIEND };
+      // 3) the recipient must be online in a real session, on a CAPS connection, and not hiding their online state.
       if (!r || !social.capsOn(r)) return { ok: false, code: CHAT_CODE.OFFLINE };
       let prefs = null;
       try { prefs = friends.prefsOf(to); } catch { prefs = null; }
@@ -126,7 +128,7 @@ export function register(app, social) {
       // The recipient's copy (channel 3): re-check the session, CAPS, both block directions and the free-text filter.
       const r = social.sessionOf(to);
       if (!r || !social.capsOn(r)) return n;
-      if (social.blocked(s.accountId, to)) return n;
+      if (social.blocked(s, r)) return n;
       const isPreset = presetId(out) > 0;
       if (!isPreset && !(r.trust && r.trust.caps && r.trust.caps.readFree === true)) return n;
       const back = fnoOr0(friends, to, s.accountId);

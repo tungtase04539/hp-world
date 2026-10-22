@@ -316,6 +316,13 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       raw: l.raw || undefined, action: l.action, reasons: l.reasons?.length ? l.reasons : undefined,
       who: l.accountId === targetId ? 'target' : l.accountId && l.accountId === reporterId ? 'reporter' : undefined,
       mark: anchor && l.ref === anchor.ref && l.at === anchor.at ? true : undefined,
+      // vòng sửa 1: the snapshot outlives chat_log (14 days) — keep WHICH channel a line was on, the bench of a bench
+      // line, and for a 1:1 DM which side received it (never a third party's account id)
+      channel: Number.isInteger(l.channel) ? l.channel : undefined,
+      bench: l.channel === CHANNEL.BENCH && l.bench != null ? Number(l.bench) : undefined,
+      toWho: l.channel === CHANNEL.DM && l.toAccount
+        ? (String(l.toAccount) === String(targetId) ? 'target' : reporterId && String(l.toAccount) === String(reporterId) ? 'reporter' : undefined)
+        : undefined,
     }));
   }
 

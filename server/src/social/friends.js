@@ -3,7 +3,7 @@
 //
 // Nguyên tắc (spec §0): MÁY CHỦ là trọng tài. Mọi thứ dưới đây đọc từ CSDL + đồng hồ + vị trí đã kiểm của máy chủ,
 // không bao giờ tin nhóm tuổi / mức / "tôi là bạn của X" do client gửi. Đầu vào lạ = đóng (fail closed): không có
-// cache thì fnoOf() = 0, byFno() = null, prefsOf() = { showArea: false, showOnline: true, teaInvites: true }.
+// cache thì fnoOf() = 0, byFno() = null, prefsOf() = { showArea: false, showOnline: false, teaInvites: false } (đóng — vòng sửa 1).
 //
 // Ba nhóm việc:
 //   1. Bộ nhớ đệm RAM cho tài khoản ĐANG ONLINE (nạp ở social.onAdmit, bỏ ở social.onLeave). list()/isFriend() vẫn
@@ -23,6 +23,7 @@ import { canDm, canFreeDm, canFriendByCode, canFriendByTea, readsFree, teaInvite
 import { isAgeBand, msUntilVnMidnight, vnDayKey } from '../../../js/shared/safety.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
+import { createKeyedLimiter, ipKey, isExemptIp } from '../game/ratelimit.js';
 
 // Crockford base32 — không có I, L, O, U (dễ đọc nhầm 1/0). Mã thô chỉ sống trong một lần trả lời HTTP.
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -132,7 +133,8 @@ export function register(app, social) {
   function entry(accountId) {
     let e = caches.get(accountId);
     if (!e) {
-      e = { byFriend: new Map(), byFno: new Map(), prefs: { showArea: false, showOnline: true, teaInvites: true }, band: null, loaded: false, loading: null };
+      // chưa nạp = ĐÓNG (vòng sửa 1): không lộ hiện diện, không giao lời mời trà đá cho tới khi đọc được CSDL
+      e = { byFriend: new Map(), byFno: new Map(), prefs: { showArea: false, showOnline: false, teaInvites: false }, band: null, loaded: false, loading: null };
       caches.set(accountId, e);
     }
     return e;
@@ -191,7 +193,7 @@ export function register(app, social) {
 
   function prefsOf(accountId) {
     const e = caches.get(accountId);
-    if (!e || !e.loaded) return { showArea: false, showOnline: true, teaInvites: true };
+    if (!e || !e.loaded) return { showArea: false, showOnline: false, teaInvites: false };   // fail closed (vòng sửa 1)
     return {
       showArea: readsFree(e.band) && e.prefs.showArea === true,
       showOnline: e.prefs.showOnline !== false,
@@ -392,7 +394,7 @@ export function register(app, social) {
     if (!db || !isUuid(a) || !isUuid(b) || a === b) return false;
     const rows = (await db.query(`SELECT account_id, friend_id, fno FROM friends
       WHERE (account_id = $1 AND friend_id = $2) OR (account_id = $2 AND friend_id = $1)`, [a, b])).rows;
-    if (!rows.length) return false;
+    if (!rows.length) { dropPairInvites(a, b); return false; }   // chặn ngay sau khi mời: lời mời đang chờ cũng mất
     await db.query(`DELETE FROM friends WHERE (account_id = $1 AND friend_id = $2) OR (account_id = $2 AND friend_id = $1)`, [a, b]);
     const fnoIn = (id) => Number(rows.find((r) => String(r.account_id).toLowerCase() === String(id).toLowerCase())?.fno) || 0;
     const fnoA = fnoIn(a), fnoB = fnoIn(b);
@@ -514,6 +516,8 @@ export function register(app, social) {
       if (!e || !e.loaded) await loadCache(s.accountId);
       const rows = await list(s.accountId);
       for (const f of rows) {
+        if (!social.sessionOf(f.friendId)) continue;
+        await settled(f.friendId);   // vòng sửa 1: prefs chưa nạp = ẩn, nên chờ lần nạp đang chạy của bạn đó
         const fs = social.sessionOf(f.friendId);
         if (!fs || !prefsOf(f.friendId).showOnline) continue;
         sendSocial(s, EVENT.FRIEND, [FRIEND_KIND.ONLINE, f.fno, areaOf(fs)]);
@@ -668,6 +672,7 @@ export function register(app, social) {
     if (!teaInviteAllowed({ band: fromS.ageBand ?? null, level: Number(fromS.trust?.level) || 0 }, s.ageBand ?? null)) {
       dropInvite(inv); return ACTION_RESULT.INVALID;
     }
+    if (social.blocked(fromS, s) !== false) { dropInvite(inv); return ACTION_RESULT.INVALID; }   // vòng sửa 1
     if (await isFriend(inv.from, inv.to)) { dropInvite(inv); return ACTION_RESULT.INVALID; }
     const r = await add(inv.from, inv.to, 'tea');
     if (!r.ok) { dropInvite(inv); return ACTION_RESULT.INVALID; }
@@ -706,7 +711,25 @@ export function register(app, social) {
     }
     return pubKey;
   };
+  // Vòng sửa 1: giới hạn tốc độ — theo IP (như moderation.js; loopback/mạng riêng miễn) và theo TÀI KHOẢN trước mọi
+  // câu CSDL; /prefs chặt hơn (mỗi lần bật/tắt "hiện online" gửi sự kiện tới tới 200 bạn).
+  const authIpLimiter = createKeyedLimiter({ rate: 120 / 60, burst: 120, max: 50_000 });
+  const authRate = (req) => {
+    if (isExemptIp(req.ip)) return null;
+    const k = ipKey(req.ip, 64);
+    return authIpLimiter.take(k) ? null : { retryAfterS: Math.max(1, authIpLimiter.retryAfterS(k)) };
+  };
+  const acctLimiter = createKeyedLimiter({ rate: 1, burst: 60, max: 50_000 });
+  const prefsLimiter = createKeyedLimiter({ rate: 10 / 60, burst: 10, max: 50_000 });
+  app.bus.on('start', () => {
+    app.timers.every(60_000, 'friends_rl_sweep', () => { authIpLimiter.sweep(); acctLimiter.sweep(); prefsLimiter.sweep(); });
+  });
   async function accountOf(req) {
+    const id = await verifiedAccount(req);
+    if (!acctLimiter.take(id)) throw httpError(429, API_ERR.RATE_LIMITED);
+    return id;
+  }
+  async function verifiedAccount(req) {
     const h = req.headers.authorization || '';
     const tok = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
     if (!tok || tok.length > 4096) throw httpError(401, API_ERR.UNAUTHORIZED);
@@ -768,7 +791,7 @@ export function register(app, social) {
         teaInvites: acc.tea_invites !== false,
       },
     };
-  });
+  }, { rateLimit: authRate });
 
   // POST /v1/friends/code — tạo mã trao tay (chỉ lưu sha256; đang shadow → mã GIẢ không lưu).
   app.http.post('/v1/friends/code', async (req) => {
@@ -802,7 +825,7 @@ export function register(app, social) {
       }
     }
     throw httpError(500, API_ERR.INTERNAL);
-  });
+  }, { rateLimit: authRate });
 
   // POST /v1/friends/redeem { code, confirm? } — thứ tự xét ĐÚNG §2.7 / D1-9.
   app.http.post('/v1/friends/redeem', async (req) => {
@@ -874,7 +897,7 @@ export function register(app, social) {
     const maker = await db.one('SELECT display_name FROM characters WHERE account_id = $1', [makerId]);
     // fno = số MÀ NGƯỜI NHẬP (me) dùng cho người tạo mã.
     return { friend: { fno: res.fnoB, displayName: maker?.display_name || '', via: 'code' } };
-  });
+  }, { rateLimit: authRate });
 
   // POST /v1/friends/remove { fno } — xoá cả hai dòng.
   app.http.post('/v1/friends/remove', async (req) => {
@@ -884,7 +907,7 @@ export function register(app, social) {
     if (!friendId) throw httpError(404, API_ERR.NOT_FOUND);
     await remove(me, friendId);
     return { ok: true };
-  });
+  }, { rateLimit: authRate });
 
   // POST /v1/friends/block { fno } — chặn theo TÀI KHOẢN (chat.setBlock) + bỏ kết bạn (bus block:set lo phần xoá).
   app.http.post('/v1/friends/block', async (req) => {
@@ -898,13 +921,19 @@ export function register(app, social) {
       try { const r = await chat.setBlock(me, friendId, true, 'block'); done = !!(r && r.ok !== false); }
       catch (e) { log.warn('friends: chat.setBlock failed — removing the friendship anyway', { err: e.message }); }
     }
-    if (!done) await remove(me, friendId);   // setBlock phát block:set → remove(), nhưng vẫn tự xoá nếu nó không chạy được
+    if (!done) {
+      // setBlock phát block:set → remove(); không chạy được thì vẫn tự bỏ kết bạn, nhưng KHÔNG trả "đã chặn" khi chặn
+      // chưa được lưu (vòng sửa 1 — như /v1/moderation/blocks: lỗi là lỗi, người chơi biết để thử lại)
+      try { await remove(me, friendId); } catch (e) { log.warn('friends: removing after a failed block failed', { err: e.message }); }
+      throw httpError(503, API_ERR.INTERNAL);
+    }
     return { ok: true };
-  });
+  }, { rateLimit: authRate });
 
   // POST /v1/friends/prefs { showArea?, showOnline?, teaInvites? } — thiếu trường nào giữ nguyên trường đó.
   app.http.post('/v1/friends/prefs', async (req) => {
     const me = await accountOf(req);
+    if (!prefsLimiter.take(me)) throw httpError(429, API_ERR.RATE_LIMITED);
     const acc = await accountRow(me);
     const b = req.json && typeof req.json === 'object' ? req.json : {};
     const band = acc.age_band ?? null;
@@ -916,7 +945,7 @@ export function register(app, social) {
       [me, showArea, showOnline, teaInvites]);
     let e = caches.get(me);
     if (e && e.loading) { try { await e.loading; } catch { /* loadCache đã ghi log */ } e = caches.get(me); }
-    const prevOnline = e && e.loaded ? e.prefs.showOnline !== false : true;
+    const prevOnline = e && e.loaded ? e.prefs.showOnline !== false : false;   // chưa nạp = chưa từng báo ONLINE
     if (e) { e.prefs = { showArea: readsFree(band) ? showArea : false, showOnline, teaInvites }; e.band = band; }
     const s = social.sessionOf(me);
     if (s) {
@@ -930,7 +959,7 @@ export function register(app, social) {
       }
     }
     return { showArea: readsFree(band) ? showArea : false, showOnline, teaInvites };
-  });
+  }, { rateLimit: authRate });
 
   // ---- bus -----------------------------------------------------------------------------------------------------------
   // Chặn (BLOCK_PLAYER, /v1/moderation/blocks, /v1/friends/block) → bỏ kết bạn. `on = true` với MỌI kind.

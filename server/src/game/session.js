@@ -73,6 +73,8 @@ export class Session {
     this.caps = 0;                 // CAPS bits of the CURRENT connection (ACTION CAPS, D1-6b); reset on every attach
     this.lastActiveMs = now;       // last accepted STATE move > 0.5 m / ACTION / CHAT (gateway updates it, D1-6b)
     this.idleAcc = 0;              // unflushed "standing still" seconds → accounts.idle_seconds (§0.1)
+    this.idleSeconds = 0;          // monotonic idle seconds of this session object (the trust ladder subtracts the part
+                                   // since its last DB read — idleAcc is zeroed by every 30 s flush; vòng sửa 1)
     const t = performance.now();
     this.bState = new TokenBucket(RATE.STATE[0], RATE.STATE[1], t);
     this.bAction = new TokenBucket(RATE.ACTION[0], RATE.ACTION[1], t);
@@ -295,7 +297,7 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
         s.playAcc += dtS; s.playSeconds += dtS;
         // §0.1 anti-farming: an active second with no accepted move (> 0.5 m) / ACTION / CHAT within TRUST_IDLE_S
         // counts as idle. play_seconds keeps its Đợt 0 meaning; the ladder uses play_seconds − idle_seconds.
-        if (t - s.lastActiveMs > idleMs) s.idleAcc += dtS;
+        if (t - s.lastActiveMs > idleMs) { s.idleAcc += dtS; s.idleSeconds = (s.idleSeconds || 0) + dtS; }
       }
       for (const s of [...byAccount.values()]) {
         if (s.state === 'limbo' && t >= s.limboUntil) mgr.end(s, 'limbo_expired');

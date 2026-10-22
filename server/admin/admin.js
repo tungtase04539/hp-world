@@ -174,7 +174,10 @@ function lineEl(l, { onName } = {}) {
     l.raw && l.action === 'mask' ? h('span', { class: 'why' }, '(gốc: ', l.raw, ')') : null,
     reasons ? h('span', { class: 'why' }, '· ' + reasons) : null,
     l.shadow ? h('span', { class: 'why' }, '· khoá ẩn, chỉ người gửi thấy') : null,
-    l.who === 'reporter' ? h('span', { class: 'why' }, '· người báo cáo') : null);
+    l.who === 'reporter' ? h('span', { class: 'why' }, '· người báo cáo') : null,
+    // vòng sửa 1: nhãn kênh cho ngữ cảnh báo cáo — tin riêng 1:1 / ghế đá không bị nhầm là chat công khai
+    l.channel === 3 ? h('span', { class: 'why' }, '· tin riêng' + (l.toWho === 'reporter' ? ' gửi người báo cáo' : l.toWho === 'target' ? ' gửi người bị báo cáo' : '')) : null,
+    l.channel === 4 ? h('span', { class: 'why' }, '· ghế đá' + (Number.isInteger(l.bench) ? ' số ' + (l.bench + 1) : '')) : null);
 }
 function appendFeed(lines) {
   const feed = $('#feed');

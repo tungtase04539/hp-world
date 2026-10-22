@@ -176,7 +176,9 @@ export function register(app) {
 
   r.get('/admin/api/chat', async (req) => {
     const q = req.queryObj;
-    const where = [], params = [];
+    // Vòng sửa 1 (§0 luật 11, VAN_HANH §19, SERVER §11.7): tin riêng (3), ghế đá (4) và bản sao cho người gửi (5)
+    // KHÔNG bao giờ hiện ở tìm kiếm chat — chỉ qua ngữ cảnh của một báo cáo.
+    const where = ['channel NOT IN (3, 4, 5)'], params = [];
     if (q.account) { if (!isUuid(q.account)) throw httpError(400, 'bad_request'); params.push(q.account); where.push(`account_id = $${params.length}`); }
     if (q.q) { params.push('%' + String(q.q).slice(0, 100).replace(/[%_\\]/g, '\\$&') + '%'); where.push(`(text ILIKE $${params.length} OR raw ILIKE $${params.length} OR name ILIKE $${params.length})`); }
     if (q.flagged === '1') where.push(`(flagged OR action = 'block')`);
@@ -360,7 +362,8 @@ export function register(app) {
     const [sanctions, reports, lines, blocks, today] = await Promise.all([
       app.db.query('SELECT * FROM sanctions WHERE account_id = $1 ORDER BY starts_at DESC LIMIT 50', [id]),
       app.db.query(`SELECT id, at, source, reporter_name, reason, detail, status, resolution FROM reports WHERE target_id = $1 ORDER BY at DESC LIMIT 30`, [id]),
-      app.db.query('SELECT id, ref, at, text, raw, action, reasons, flagged, shadow FROM chat_log WHERE account_id = $1 ORDER BY id DESC LIMIT 50', [id]),
+      // tin riêng/ghế đá không hiện ở trang người chơi (chỉ qua ngữ cảnh báo cáo) — vòng sửa 1
+      app.db.query('SELECT id, ref, at, channel, text, raw, action, reasons, flagged, shadow FROM chat_log WHERE account_id = $1 AND channel NOT IN (3, 4, 5) ORDER BY id DESC LIMIT 50', [id]),
       app.db.query(`SELECT (SELECT count(*)::int FROM social_blocks WHERE account_id = $1) AS blocking, (SELECT count(*)::int FROM social_blocks WHERE target_id = $1) AS blocked_by`, [id]),
       todayMin(id),
     ]);

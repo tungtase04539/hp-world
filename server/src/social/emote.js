@@ -33,6 +33,11 @@ const LOOP_NEAR_M = 1;             // a looping emote stops near a non-friend �
 const LOOP_NEAR_MS = 10_000;       // … after 10 s of continuous proximity
 const LOOP_MOVE_M2 = 0.25;         // 0,5 m squared
 const PERSIST_DELAY_MS = 5000;     // trailing write: a change reaches characters.rp_* within 5 s
+// Vòng sửa 1: after the server stops a loop next to a stranger, loops are refused (RATE) for 60 s while a non-friend is
+// still within 1 m; re-sending / stop-and-restart at the same spot keeps the stranger clock; a 1 s timer sweep checks
+// every running loop, so a client that sends no STATE (or a stranger who walks up) is still judged.
+const LOOP_BLOCK_MS = 60_000;
+const LOOP_SWEEP_MS = 1000;
 
 const roundD = (d) => (typeof d === 'number' && Number.isFinite(d) ? Math.round(d * 10) / 10 : null);
 
@@ -83,7 +88,7 @@ export function createEmote({ app, social, log = null }) {
 
   // ---- per-session state (kept ON the session object so nothing leaks after it is dropped) ------------------------
   function emoteState(s) {
-    if (!s.emote) s.emote = { loopId: 0, loopX: 0, loopZ: 0, loopMode: -1, loopSince: 0, strangerSince: 0, lastAt: 0 };
+    if (!s.emote) s.emote = { loopId: 0, loopX: 0, loopZ: 0, loopMode: -1, loopSince: 0, strangerSince: 0, lastAt: 0, loopEndAt: 0, loopBlockedUntil: 0 };
     return s.emote;
   }
   function roleplayState(s) {
@@ -147,15 +152,46 @@ export function createEmote({ app, social, log = null }) {
   // ---- emote state machine ----------------------------------------------------------------------------------------
   // A new accepted emote replaces any running loop (one-shots included). The evidence ring records the emote and the
   // nearest other player within 2 m (null when alone) — RAM only, never a DB row.
+  const loopers = new Set();        // sessions with a loop running (the 1 s sweep walks only these)
+
+  function strangerNear(s) {
+    const e = s.entity;
+    let stranger = false;
+    social.sessionsNear(e.x, e.z, LOOP_NEAR_M, (r) => {
+      if (r !== s && !isFriend(s.accountId, r.accountId)) stranger = true;
+    });
+    return stranger;
+  }
+  function endLoop(st, t) {
+    if (st.loopId) st.loopEndAt = t;
+    st.loopId = 0;
+  }
+  // §0.1: a loop running ≤ 1 m from a NON-friend for more than 10 s is stopped by the server (missing friends service
+  // = stranger, fail closed); the stop opens a 60 s refusal window.
+  function checkLoop(s, t) {
+    const st = s.emote;
+    if (!st || !st.loopId || !s.entity) { loopers.delete(s); return; }
+    if (strangerNear(s)) {
+      if (!st.strangerSince) st.strangerSince = t;
+      else if (t - st.strangerSince > LOOP_NEAR_MS) { st.loopBlockedUntil = t + LOOP_BLOCK_MS; stopEmote(s); }
+    } else st.strangerSince = 0;
+  }
+
   function acceptEmote(s, id, t) {
     const e = s.entity;
     const st = emoteState(s);
     st.lastAt = t;
     const em = emoteById(id);
     if (em && em.loop) {
-      st.loopId = id; st.loopX = e.x; st.loopZ = e.z; st.loopMode = e.mode; st.loopSince = t; st.strangerSince = 0;
+      // the stranger clock survives a re-send / stop-and-restart at the same spot within 10 s
+      const dx = e.x - st.loopX, dz = e.z - st.loopZ;
+      const same = st.strangerSince && dx * dx + dz * dz <= LOOP_MOVE_M2 && (st.loopId || t - (st.loopEndAt || 0) <= LOOP_NEAR_MS);
+      st.loopId = id; st.loopX = e.x; st.loopZ = e.z; st.loopMode = e.mode; st.loopSince = t;
+      if (!same) st.strangerSince = 0;
+      loopers.add(s);
     } else {
-      st.loopId = 0; st.strangerSince = 0;
+      endLoop(st, t);
+      loopers.delete(s);
     }
     const near = nearestOther(s, NEAR_M);
     pushTrail({
@@ -167,7 +203,8 @@ export function createEmote({ app, social, log = null }) {
 
   function stopEmote(s) {
     const st = emoteState(s);
-    st.loopId = 0; st.strangerSince = 0;
+    endLoop(st, now());
+    loopers.delete(s);
     sendEmote(s, 0);
   }
 
@@ -181,6 +218,8 @@ export function createEmote({ app, social, log = null }) {
     if (!emoteAllowed(id, s.entity.mode)) return ACTION_RESULT.INVALID;
     const st = emoteState(s);
     if (t - (st.lastAt || 0) < EMOTE_MIN_GAP_MS) return ACTION_RESULT.RATE;
+    const em = emoteById(id);
+    if (em && em.loop && t < (st.loopBlockedUntil || 0) && strangerNear(s)) return ACTION_RESULT.RATE;
     acceptEmote(s, id, t);
     return ACTION_RESULT.OK;
   }
@@ -286,18 +325,7 @@ export function createEmote({ app, social, log = null }) {
       const dx = e.x - st.loopX, dz = e.z - st.loopZ;
       if (dx * dx + dz * dz > LOOP_MOVE_M2 || e.mode !== st.loopMode) {
         stopEmote(s);                                        // moved > 0,5 m or changed mode
-      } else {
-        // §0.1: a loop running ≤ 1 m from a NON-friend for more than 10 s is stopped by the server. A missing
-        // friends service means "stranger" (fail closed).
-        let stranger = false;
-        social.sessionsNear(e.x, e.z, LOOP_NEAR_M, (r) => {
-          if (r !== s && !isFriend(s.accountId, r.accountId)) stranger = true;
-        });
-        if (stranger) {
-          if (!st.strangerSince) st.strangerSince = t;
-          else if (t - st.strangerSince > LOOP_NEAR_MS) stopEmote(s);
-        } else st.strangerSince = 0;
-      }
+      } else checkLoop(s, t);
     }
     // "Stays ≤ 2 m around" trail: at most one sample per session per 5 s (this is the first thing every STATE pays).
     if (t - (s.emoteSampleAt || 0) < SAMPLE_GAP_MS) return;
@@ -314,6 +342,7 @@ export function createEmote({ app, social, log = null }) {
       s.rp.timer = null;
     }
     if (s.accountId) flushAccount(s.accountId);
+    loopers.delete(s);
     s.emote = null;
     s.emoteSampleAt = 0;
   }
@@ -324,8 +353,28 @@ export function createEmote({ app, social, log = null }) {
     await Promise.all([...writes]);
   }
 
+  // The 1 s timer: judge every running loop even when its owner sends no STATE.
+  function sweepLoops() {
+    const t = now();
+    for (const s of [...loopers]) {
+      if (s.state !== 'active' || !s.entity) { loopers.delete(s); continue; }
+      checkLoop(s, t);
+    }
+  }
+  // After CAPS OK: the player's OWN look (b4/b7 restored from characters.rp_*) so the client shows the stored outfit
+  // on its own avatar too (vòng sửa 1 — before, only OTHER players ever saw it after a reload).
+  function lookSelf(s) {
+    if (!s || !s.entity || !s.entity.appearance) return;
+    const b = s.entity.appearance;
+    const lo = (b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24)) | 0;
+    const hi = (b[4] | (b[5] << 8) | (b[6] << 16) | (b[7] << 24)) | 0;
+    social.send(s, encodeEvent(w, EVENT.LOOK, [s.entity.netId, lo, hi]));
+  }
+
   return {
     recentFor,
+    sweepLoops,
+    lookSelf,
     play,
     handleEmote: onEmote,
     handleRoleplay: onRoleplay,
@@ -347,5 +396,11 @@ export function register(app, social) {
   social.onAdmit(svc.onAdmit);
   social.onState(svc.onState);
   social.onLeave(svc.onLeave);
+  if (typeof social.onCaps === 'function') social.onCaps((s) => svc.lookSelf(s));
+  if (app.bus && typeof app.bus.on === 'function') {
+    app.bus.on('start', () => {
+      if (app.timers && typeof app.timers.every === 'function') app.timers.every(LOOP_SWEEP_MS, 'emote_loop_sweep', () => svc.sweepLoops());
+    });
+  }
   if (typeof app.onStop === 'function') app.onStop(() => svc.flushAll());
 }

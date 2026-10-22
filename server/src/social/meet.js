@@ -62,7 +62,6 @@ const isoOf = (v) => { const t = msOf(v); return Number.isFinite(t) ? new Date(t
 const placeJson = (p) => ({ id: p.id, name: p.name });
 
 export function register(app, social) {
-  void social;
   const log = app.log && typeof app.log.child === 'function' ? app.log.child({ mod: 'social.meet' }) : app.log;
   const cfg = app.config.social || {};
   const exactTtlS = Number(cfg.meetExactTtlS) || 7200;
@@ -98,8 +97,28 @@ export function register(app, social) {
     const k = ipKey(req.ip, 64);
     return pubLimiter.take(k) ? null : { retryAfterS: Math.max(1, pubLimiter.retryAfterS(k)) };
   };
+  // Vòng sửa 1: the authenticated routes are limited too — per IP (like moderation.js; loopback/private exempt) and per
+  // ACCOUNT before any DB work (a link spammer past MEET_CREATE_PER_DAY no longer costs two queries per request).
+  const authIpLimiter = createKeyedLimiter({ rate: 60 / 60, burst: 60, max: 50_000 });
+  const authRate = (req) => {
+    if (isExemptIp(req.ip)) return null;
+    const k = ipKey(req.ip, 64);
+    return authIpLimiter.take(k) ? null : { retryAfterS: Math.max(1, authIpLimiter.retryAfterS(k)) };
+  };
+  const acctLimiter = createKeyedLimiter({ rate: 30 / 60, burst: 30, max: 50_000 });
+  const acctGate = (me) => { if (!acctLimiter.take(me)) throw httpError(429, API_ERR.RATE_LIMITED); };
+  // A creator whose band drops under 16 (self-service POST /v1/account/age or the owner's admin age route — both emit
+  // account:age_band) loses every exact link at once: the row is DELETED (the table CHECK forbids an exact row without
+  // x/z), so no stored position of a now-under-16 account survives (§0 rule 11).
+  app.bus.on('account:age_band', ({ accountId, band } = {}) => {
+    if (!isUuid(accountId) || readsFree(band ?? null)) return;
+    Promise.resolve()
+      .then(() => app.db.query(`DELETE FROM meet_links WHERE account_id = $1 AND kind = 'exact'`, [accountId]))
+      .then((r) => { if (r && r.rowCount) log?.info?.('exact meet links dropped after age change', { accountId, rows: r.rowCount }); })
+      .catch((e) => log?.warn?.('meet age-change cleanup failed', { accountId, err: e.message }));
+  });
   app.bus.on('start', () => {
-    app.timers.every(MINUTE, 'meet_rl_sweep', () => pubLimiter.sweep());
+    app.timers.every(MINUTE, 'meet_rl_sweep', () => { pubLimiter.sweep(); authIpLimiter.sweep(); acctLimiter.sweep(); });
     app.timers.every(PURGE_MS, 'meet_purge', async () => {
       try {
         const r = await app.db.query(`DELETE FROM meet_links WHERE expires_at < now() - interval '1 day'`);
@@ -143,6 +162,22 @@ export function register(app, social) {
     const x = Number(row.x), z = Number(row.z);
     if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
     let allowed = joinerAccountId === row.account_id;
+    if (!allowed) {
+      // Vòng sửa 1: an exact position belongs only to a 16+ creator (the band is read NOW, from the DB) and never goes
+      // to somebody either side has blocked. The JOINER's persistent set is loaded now (it holds both directions:
+      // whom they block/mute + who blocks them) — a not-yet-loaded set must not deny every joiner; a failed load stays
+      // CLOSED (UNKNOWN set: has() = true). The creator's in-RAM set covers a block whose DB write is still in flight.
+      if (!readsFree(row.age_band ?? null)) return { kind: 'exact', place, x, z, allowed: false, creatorId: row.account_id, expiresAtMs: expMs };
+      let blocked = true;
+      try {
+        const cs = social && typeof social.sessionOf === 'function' ? social.sessionOf(row.account_id) : null;
+        const ram = !!(cs && cs.blocked && typeof cs.blocked.has === 'function' && cs.blocked.has(joinerAccountId));
+        const c2 = chat();
+        const set = c2 && typeof c2.loadAccount === 'function' ? await c2.loadAccount(joinerAccountId) : null;
+        blocked = ram || !!(set && set.has(row.account_id));
+      } catch { blocked = true; }
+      if (blocked) return { kind: 'exact', place, x, z, allowed: false, creatorId: row.account_id, expiresAtMs: expMs };
+    }
     if (!allowed && app.has('friends')) {
       try { allowed = (await app.get('friends').isFriend(joinerAccountId, row.account_id)) === true; }
       catch { allowed = false; }                                     // friends service broken = not a friend
@@ -158,6 +193,7 @@ export function register(app, social) {
   app.http.post('/v1/meet', async (req) => {
     if (!switchOn()) throw httpError(404, API_ERR.MEET_NOT_FOUND);
     const me = await accountOf(req);
+    acctGate(me);
     const row = await app.db.one('SELECT status, age_band FROM accounts WHERE id = $1', [me]);
     if (!row) throw httpError(401, API_ERR.UNAUTHORIZED);
     if (row.status === 'deleted') throw httpError(401, API_ERR.UNAUTHORIZED);
@@ -218,12 +254,13 @@ export function register(app, social) {
       expiresAt: isoOf(inserted.expires_at),
       url: '#meet=' + code,
     };
-  });
+  }, { rateLimit: authRate });
 
   // ---- GET /v1/meet/mine (MUST be registered before /v1/meet/:code) -------------------------------------------------
   app.http.get('/v1/meet/mine', async (req) => {
     if (!switchOn()) throw httpError(404, API_ERR.MEET_NOT_FOUND);
     const me = await accountOf(req);
+    acctGate(me);
     const row = await app.db.one('SELECT status FROM accounts WHERE id = $1', [me]);
     if (!row || row.status === 'deleted') throw httpError(401, API_ERR.UNAUTHORIZED);
     const r = await app.db.query(
@@ -237,12 +274,13 @@ export function register(app, social) {
         return { id: l.id, kind: l.kind, place: { id: l.place, name: p ? p.name : l.place }, expiresAt: isoOf(l.expires_at) };
       }),
     };
-  });
+  }, { rateLimit: authRate });
 
   // ---- POST /v1/meet/revoke -----------------------------------------------------------------------------------------
   app.http.post('/v1/meet/revoke', async (req) => {
     if (!switchOn()) throw httpError(404, API_ERR.MEET_NOT_FOUND);
     const me = await accountOf(req);
+    acctGate(me);
     const row = await app.db.one('SELECT status FROM accounts WHERE id = $1', [me]);
     if (!row || row.status === 'deleted') throw httpError(401, API_ERR.UNAUTHORIZED);
     const b = req.json && typeof req.json === 'object' ? req.json : {};
@@ -255,7 +293,7 @@ export function register(app, social) {
     if (!up.rowCount) throw httpError(404, API_ERR.MEET_NOT_FOUND);
     log?.info?.('meet link revoked', { accountId: me });
     return { ok: true };
-  });
+  }, { rateLimit: authRate });
 
   // ---- GET /v1/meet/:code (public, no auth) -------------------------------------------------------------------------
   app.http.get('/v1/meet/:code', async (req) => {

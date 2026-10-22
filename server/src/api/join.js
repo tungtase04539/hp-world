@@ -81,11 +81,6 @@ export function register(app) {
 
     const sessions = app.get('sessions');
     const live = sessions.get(accountId);
-    const q = app.get('queue').request(accountId, { hasSession: !!live });
-    if (!q.ok) {
-      m.inc(1, { r: 'queued' });
-      return { queue: { position: q.position, etaS: q.etaS, retryAfterS: q.retryAfterS } };
-    }
     const tier = Number.isInteger(b.tier) && b.tier >= 0 && b.tier <= 255 ? b.tier : 0;
 
     // ---- D1-11: spawn from a meet link / a #khu= place (only for an account with NO live session) --------------------
@@ -126,6 +121,13 @@ export function register(app) {
       }
     }
 
+    // Vòng sửa 1: the capacity check and the slot reservation run with NOTHING awaited in between (the meet/place
+    // spawn above awaits the DB) — before, concurrent #khu=/#meet= joins all passed request() and overshot the cap.
+    const q = app.get('queue').request(accountId, { hasSession: !!live });
+    if (!q.ok) {
+      m.inc(1, { r: 'queued' });
+      return { queue: { position: q.position, etaS: q.etaS, retryAfterS: q.retryAfterS } };
+    }
     const t = tickets.issue(accountId, tier);
     if (!live) app.get('queue').reserve(t.nonce, accountId, t.exp);
     m.inc(1, { r: 'ticket' });

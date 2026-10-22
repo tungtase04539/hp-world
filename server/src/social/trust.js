@@ -148,7 +148,11 @@ export function createTrust({ db, log, config, bus, timers = null, now = () => D
     const dbReal = Math.max(0, Number(inp.dbRealPlayS) || 0);
     const atLoad = Math.max(0, Number(inp.playAtLoad) || 0);
     const played = Math.max(0, Number(session.playSeconds) || 0) - atLoad;
-    const idle = Math.max(0, Number(session.idleAcc) || 0);
+    // Vòng sửa 1: idle since the DB read = monotonic session.idleSeconds − idleAtLoad. session.idleAcc alone is zeroed by
+    // every 30 s persist flush while dbRealPlayS is only re-read every 10 min, so flushed idle used to count as play.
+    const idle = Number.isFinite(Number(session.idleSeconds)) && Number.isFinite(Number(inp.idleAtLoad))
+      ? Math.max(0, Number(session.idleSeconds) - Number(inp.idleAtLoad))
+      : Math.max(0, Number(session.idleAcc) || 0);
     return Math.max(0, dbReal + played - idle);
   }
 
@@ -247,7 +251,10 @@ export function createTrust({ db, log, config, bus, timers = null, now = () => D
     if (!session) return null;
     const pending = Math.max(0, Number(session.playAcc) || 0);
     const flushed = Math.max(0, (Number(session.playSeconds) || 0) - pending);
-    session.trustInputs = { ...(inp || {}), playAtLoad: flushed };
+    // idleAtLoad: idle already IN the DB row = monotonic idle − the unflushed part (still to be subtracted live)
+    const idleAtLoad = Number.isFinite(Number(session.idleSeconds))
+      ? Math.max(0, Number(session.idleSeconds) - Math.max(0, Number(session.idleAcc) || 0)) : undefined;
+    session.trustInputs = { ...(inp || {}), playAtLoad: flushed, idleAtLoad };
     session._trustInputsAt = now();
     return session.trustInputs;
   }
