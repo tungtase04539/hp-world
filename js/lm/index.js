@@ -17,7 +17,7 @@ import { Builder, initKit, signMaterial, HI, lod, seg } from './kit.js';
 // của mình (không xung đột gộp). =====
 export const LM_MODULES = {
   baotang: null,    // Bảo tàng Hải Phòng (66 Điện Biên Phủ) — key cũ 'museum'
-  dennghe: null,    // Đền Nghè (thờ Nữ tướng Lê Chân)
+  dennghe: 'dennghe.js',   // Đền Nghè (thờ Nữ tướng Lê Chân)
   dentamky: null,   // Đền Tam Kỳ
   dinhhk: null,     // Đình Hàng Kênh
   lechan: null,     // Tượng đài Nữ tướng Lê Chân + quảng trường
@@ -36,6 +36,12 @@ export const TARGETS = {
   dennghe: {
     key: 'dennghe', title: 'Đền Nghè',
     legacy: { circles: () => [[LM.dennghe[0] - LM_FACE.dennghe[0] * 9, LM.dennghe[1] - LM_FACE.dennghe[1] * 9, 11]] },
+    // KHU ĐẤT (không có LM_POLY: OSM chỉ có node cổng + 12 way nhà đền có tên — Hau Cung, Tien Bai, Thieu Huong, Giai Vu ×2,
+    // Tu phu, Ta/Huu Mac, Nha Khach, Nha Bep, Nha Bia, Lau Hoa Vang, id 680305267…300). Vòng = bao các nhà đó trong khung
+    // phố (Mê Linh × Lê Chân, xoay 5,95°), khoét góc tây-nam (dãy shophouse Mê Linh RB 5423/25995/5424 — ảnh pano_482 h180),
+    // mép đông/nam lùi để nhà dân RB 25999/26017/25993 không chồng > 20 %. Claim TRƯỚC fabric (world.js lmProcSites) giết
+    // dãy nhà góc RB đứng đúng chỗ hậu cung/giải vũ/tiền bái; thay vòng tròn r14 'dennghe_glb' cũ.
+    site: [[-175.74, 310.88], [-139.44, 307.09], [-136.63, 334.05], [-141.11, 334.52], [-140.32, 342.07], [-163.39, 344.48], [-165.01, 328.96], [-173.76, 329.88]],
   },
   dentamky: { key: 'dentamky', title: 'Đền Tam Kỳ', legacy: { masses: 'glb' } },
   dinhhk: { key: 'dinhhk', title: 'Đình Hàng Kênh', legacy: { masses: 'glb' } },
@@ -65,6 +71,9 @@ function activeList() {
   if (FLAG === 'dummy') return [...list.filter(([n]) => n !== 'trienlam'), ['trienlam', '_dummy.js']];
   return list;
 }
+// KHU ĐẤT của địa danh tự dựng ĐANG BẬT (TARGETS[..].site, toạ độ thế giới) — world.js claim TRƯỚC bước fabric (đồng bộ, không
+// chờ nạp module) để citygen bỏ nhà RB đứng trong khu; ?lmproc=off ⇒ [] (y hệt trước LMPROC)
+export function lmProcSites() { return activeList().map(([n]) => [n, TARGETS[n] && TARGETS[n].site]).filter(([, P]) => P); }
 // nạp module NGAY khi index.js nạp (song song với boot) — tới lúc buildWorld gọi hook thì đã sẵn
 const _loads = activeList().map(([name, file]) => import('./' + file)
   .then((m) => [name, m.default || m])
@@ -88,7 +97,7 @@ export function obbOf(P) {
 }
 export function makeCtx(name, T, deps, scene) {
   const { world, LAND_H = 2, groundHeightNoDeck } = deps;
-  const key = T.key, poly = LM_POLY[key] || null;
+  const key = T.key, poly = LM_POLY[key] || T.site || null;
   const centroid = LM_CENTROID[key] || LM[key] || LM[name];
   const pend = { solids: [], colliders: [], builders: [], plants: [] };
   const k = {
