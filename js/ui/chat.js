@@ -25,7 +25,7 @@
 import { QUICK_PHRASES, presetId, phraseText } from '../shared/quickchat.js';
 import { AGE_BANDS } from '../shared/safety.js';
 import { lang } from '../i18n.js';
-import { CHAT_MAX, submitAllowed, cleanOut, liftPx } from './ime.js';
+import { CHAT_MAX, submitAllowed, cleanOut, clampBytes, liftPx } from './ime.js';
 
 const MAX_LINES = 50;
 
@@ -520,14 +520,16 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
   // composing: tự theo dõi bằng compositionstart/end (isComposing của một số bàn phím Android không đáng tin).
   let composing = false, pendingSend = false, liftOn = false;
 
-  // Giới hạn 140 điểm mã SAU NFC ở sự kiện input, CHỈ khi không soạn. Không trim/gộp khoảng trắng ở đây: làm vậy
+  // Giới hạn 140 điểm mã + 420 byte UTF-8 SAU NFC ở sự kiện input, CHỈ khi không soạn (codec cắt im lặng ở 420 byte
+  // → cắt ở đây để thứ người chơi thấy trong ô đúng là thứ được gửi). Không trim/gộp khoảng trắng ở đây: làm vậy
   // sẽ nuốt dấu cách vừa gõ (người chơi không thể viết câu nhiều từ); cleanOut đầy đủ chạy lúc gửi.
   function capInput() {
     let v = '';
     try { v = String(inp.value == null ? '' : inp.value); } catch (e) { return; }
-    const a = Array.from(v.normalize('NFC'));
-    if (a.length <= CHAT_MAX) return;
-    const c = a.slice(0, CHAT_MAX).join('');
+    const n = v.normalize('NFC');
+    const a = Array.from(n);
+    const c = clampBytes(a.length > CHAT_MAX ? a.slice(0, CHAT_MAX).join('') : n);
+    if (c === n) return;                                 // trong giới hạn → không đụng giá trị đang gõ
     inp.value = c;
     try { inp.setSelectionRange(c.length, c.length); } catch (e) { }
   }

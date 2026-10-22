@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHAT_MAX, submitAllowed, cleanOut, liftPx } from '../../js/ui/ime.js';
+import { CHAT_MAX, submitAllowed, cleanOut, clampBytes, liftPx } from '../../js/ui/ime.js';
+import { CHAT } from '../../js/shared/constants.js';
 import { makeDocument } from './dom_stub.mjs';
 import { t, tf } from '../../js/i18n.js';
 import { createChat } from '../../js/ui/chat.js';
@@ -36,11 +37,35 @@ test('cleanOut: cắt đúng 140 code point SAU NFC, không cắt đôi cặp su
   assert.equal(Array.from(cleanOut(long)).length, CHAT_MAX);
   const emoji = '😀'.repeat(200);
   const cut = cleanOut(emoji);
-  assert.equal(Array.from(cut).length, CHAT_MAX, 'đếm theo code point, không theo UTF-16');
-  assert.equal(cut, '😀'.repeat(CHAT_MAX));
+  assert.equal(Array.from(cut).length, 105, 'emoji 4 byte: trần 420 byte → 105 điểm mã');
+  assert.equal(cut, '😀'.repeat(105));
   assert.equal([...cut].every((c) => c.codePointAt(0) === 0x1F600), true, 'không còn nửa cặp surrogate');
   // NFC có thể đổi số code point (2 dấu tổ hợp → 1) trước khi đếm.
   assert.equal(cleanOut('é'.repeat(200)), 'é'.repeat(CHAT_MAX));
+});
+
+// ---- ime.js: trần 420 BYTE UTF-8, không chỉ 140 điểm mã (codec Writer.str cắt im lặng ở CHAT.MAX_BYTES) ----
+const utf8 = (s) => new TextEncoder().encode(s).length;
+
+test('cleanOut: 140 emoji → 105 emoji (≤ 420 byte); "a" + 139 emoji → nguyên code point, không surrogate lẻ', () => {
+  assert.equal(cleanOut('😀'.repeat(140)), '😀'.repeat(105));
+  assert.equal(utf8(cleanOut('😀'.repeat(140))), 420, 'vừa đúng trần byte');
+  const mixed = cleanOut('a' + '😀'.repeat(139));
+  assert.equal(mixed, 'a' + '😀'.repeat(104), '1 + 104×4 = 417; thêm emoji thứ 105 → 421 > 420');
+  assert.equal(utf8(mixed) <= CHAT.MAX_BYTES, true);
+  assert.equal([...mixed].some((c) => { const cp = c.codePointAt(0); return cp >= 0xD800 && cp <= 0xDFFF; }), false, 'không có surrogate lẻ');
+  const viet = 'ữ'.repeat(140);
+  assert.equal(cleanOut(viet), viet, 'tiếng Việt NFC 3 byte: 140 × 3 = 420 vừa đúng trần, không đổi');
+  assert.equal(utf8(cleanOut(viet)), CHAT.MAX_BYTES);
+});
+
+test('clampBytes: hàm dùng chung (chat.js capInput, net.js cleanText); không bao giờ cắt đôi code point', () => {
+  assert.equal(clampBytes('a'.repeat(500)), 'a'.repeat(420), 'ASCII 1 byte cắt theo 420');
+  assert.equal(clampBytes('ữ'.repeat(200)), 'ữ'.repeat(140));
+  assert.equal(clampBytes('😀', 3), '', 'một code point 4 byte không vừa 3 byte → bỏ nguyên code point');
+  assert.equal(clampBytes('😀', 4), '😀');
+  assert.equal(clampBytes('', 0), '');
+  assert.equal(clampBytes(null), '');
 });
 
 // ---- ime.js: bàn phím ảo che bao nhiêu px ----
@@ -119,7 +144,7 @@ test('D1-15: keyCode 229 + key Enter khi KHÔNG soạn vẫn gửi', () => {
   assert.deepEqual(calls.send, ['chào']);
 });
 
-test('D1-15: sự kiện input cắt 140 code point khi KHÔNG soạn, không đụng giá trị khi đang soạn', () => {
+test('D1-15: sự kiện input cắt 140 code point + 420 byte khi KHÔNG soạn, không đụng giá trị khi đang soạn', () => {
   const { doc } = build();
   const inp = doc.getElementById('chatInput');
   fire(inp, 'compositionstart');
@@ -128,8 +153,15 @@ test('D1-15: sự kiện input cắt 140 code point khi KHÔNG soạn, không đ
   assert.equal(Array.from(inp.value).length, 160, 'đang soạn: không sửa giá trị');
   fire(inp, 'compositionend');
   fire(inp, 'input');
-  assert.equal(Array.from(inp.value).length, CHAT_MAX);
-  assert.equal(inp.value, '😀'.repeat(CHAT_MAX));
+  assert.equal(Array.from(inp.value).length, 105, 'cắt theo trần byte: 105 emoji × 4 = 420 (ô nhập = thứ được gửi)');
+  assert.equal(inp.value, '😀'.repeat(105));
+  assert.equal(utf8(inp.value), 420);
+  inp.value = 'ữ'.repeat(140);
+  fire(inp, 'input');
+  assert.equal(inp.value, 'ữ'.repeat(140), '140 × 3 byte vừa đúng trần, không đụng giá trị');
+  inp.value = 'a' + '😀'.repeat(139);
+  fire(inp, 'input');
+  assert.equal(inp.value, 'a' + '😀'.repeat(104), '557 byte → bỏ nguyên code point cuối, không để lại nửa cặp surrogate');
 });
 
 test('D1-15: ô nhập không có maxlength; nút Gửi là submit và presetButton trả nút 💬', () => {

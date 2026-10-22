@@ -340,7 +340,10 @@ test('D1-13: sendDm/sendBench gửi đúng kênh, NFC + cắt 140 điểm mã; a
   assert.deepEqual(chats()[0], { t: 'chat', channel: CHANNEL.DM, text: 'Xin chào' });
   assert.deepEqual(chats()[1], { t: 'chat', channel: CHANNEL.BENCH, text: 'hế lô' });
   net.social.sendDm('😀'.repeat(150));
-  assert.equal(Array.from(chats()[2].text).length, 140);
+  // vòng sửa 1: trần là 140 điểm mã VÀ 420 byte UTF-8 (CHAT.MAX_BYTES — codec từng cắt im lặng ở đó)
+  assert.equal(chats()[2].text, '😀'.repeat(105));
+  net.social.sendDm('ữ'.repeat(150));
+  assert.equal(chats()[3].text, 'ữ'.repeat(140));
 
   const p = net.social.emote(3);                  // ACTION EMOTE, chờ ACTION_RESULT
   const m = lastAction(ACTION.EMOTE);

@@ -16,6 +16,7 @@ import { createCorrector } from './correct.js';
 import { createTelemetry } from './telemetry.js';
 import { createRemoteAvatars } from './remote_avatars.js';   // C2: người chơi khác instanced (≤ 5 draw call, bảng tên, vòng sáng)
 import { createChat, lowerAgeBands } from '../ui/chat.js';
+import { CHAT_MAX, clampBytes } from '../ui/ime.js';
 import { createSocial, parseInvite } from './social.js';
 import { PHRASE_EMOTE } from '../shared/emotes.js';
 import { presetId } from '../shared/quickchat.js';
@@ -200,12 +201,13 @@ function build(deps) {
       action(type | 0, Number(target) | 0, Number(arg) | 0, finish);
     });
   }
-  // NFC + cắt 140 điểm mã (js/ui/ime.js cleanOut thuộc D1-15, chưa có → bản nhỏ tại đây).
+  // NFC + cắt 140 điểm mã + 420 byte UTF-8 (cùng luật js/ui/ime.js cleanOut; đây là chốt cuối trước đường truyền
+  // cho DM/ghế đá — codec Writer.str cắt im lặng ở CHAT.MAX_BYTES nên phải cắt ở đây).
   function cleanText(s) {
     let v = String(s == null ? '' : s).normalize('NFC').trim();
     const a = Array.from(v);
-    if (a.length > 140) v = a.slice(0, 140).join('');
-    return v;
+    if (a.length > CHAT_MAX) v = a.slice(0, CHAT_MAX).join('');
+    return clampBytes(v);
   }
   function sendChannel(channel, text) {
     const v = cleanText(text);
