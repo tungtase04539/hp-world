@@ -1068,6 +1068,13 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   truyền RÕ `TRUST_L2_MIN_*`; còn `trust.backlog()` là bộ nhớ đệm `TRUST_REFRESH_S` — test phải `await trust.refreshAll()` sau khi chèn báo cáo.
 - **D1-6b "đứng không" (§0.1):** STATE gửi 15 Hz ⇒ đi bộ ~0,3 m/mẫu, so từng mẫu với 0,5 m thì người đi bộ bị tính là đứng không
   (ứng viên c1 sóng B mắc đúng lỗi này) — phải so với MỐC hoạt động cuối (`s._activeAt`) rồi dời mốc khi vượt 0,5 m.
+- **D1-7 lọc người nhận:** `presetId(deliverText)` tính MỘT lần mỗi dòng (không theo người nhận); phiên KHÔNG có `trust`
+  (test đơn vị cũ) vẫn nhận đủ — chỉ phiên có `trust.caps.readFree === false` mới bị bỏ dòng chữ tự do. Lọc độc lập CAPS.
+- **D1-7 báo cáo:** mã 10 giây tiêu SAU khi kiểm đích đã biết (uuid / tự báo). `targetNetId = 0` tra dòng theo `chatRef`, chỉ nhận
+  khi người báo là `to_account` (DM) hoặc `seatedAt` (BENCH); thiếu dịch vụ ghế = không phải người trong cuộc.
+- **D1-7 ngữ cảnh:** lọc CẢ vòng RAM lẫn truy vấn CSDL (lọc một phía là lọt tin DM/ghế của người thứ ba); `context` vẫn là MẢNG
+  JSON (admin/erase chạy `jsonb_array_elements`), `{who:'emotes'}` thêm cuối. Báo cáo TỰ ĐỘNG của bộ lọc (`reporterId = null`) trên
+  một dòng DM/BENCH vẫn neo chính dòng đó + cặp DM với `to_account` (Opus sửa — không thì chủ dự án không đọc được tin bị lọc).
 
 ## 9. Deploy
 

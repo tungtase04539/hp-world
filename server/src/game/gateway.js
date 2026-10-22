@@ -29,6 +29,7 @@ import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
 import { chooseSpawn } from './spawn.js';
 import { canPlay, chatModeFor } from '../../../js/shared/safety.js';
+import { presetId } from '../../../js/shared/quickchat.js';
 
 // EVENT ACTION_RESULT args[1] — the constant lives in js/shared/protocol.js since the integration (re-exported here)
 export { ACTION_RESULT };
@@ -66,6 +67,8 @@ export function register(app) {
     S = app.get('sessions'); V = app.get('validate'); Q = app.get('queue'); R = app.get('resume'); T = app.get('tickets'); W = app.get('worldclock');
   };
   const chat = () => app.get('chat');
+  // D1-7: every social use is guarded — a trimmed feature list (unit tests) has no 'social' service.
+  const social = () => (app.has('social') ? app.get('social') : null);
   // S3 temporary / permanent bans (sanctions table, cached in the chat service) → seconds left, 0 = not banned
   const banSecondsLeft = (accountId) => {
     const c = app.has('chat') ? chat() : null;
@@ -155,6 +158,9 @@ export function register(app) {
   function attach(conn, s, { resumed }) {
     // §2.8: CAPS belongs to the CONNECTION — every attach (fresh join, takeover, RESUME) starts with none until the
     // new client sends ACTION CAPS again. Nothing social may be sent before that handshake.
+    // D1-7: compute `takeover` BEFORE the branch below changes the entity flags (AWAY): social handlers need to know
+    // whether this attach replaced a live avatar or created/resumed one.
+    const takeover = !resumed && !!(s.entity && s.entity.inWorld);
     s.caps = 0;
     preAuthDone(conn);
     conn.data.session = s; conn.data.st = 'session';
@@ -193,6 +199,10 @@ export function register(app) {
         if (!(e.flags & SFLAG.AWAY)) { e.flags |= SFLAG.AWAY; e.requant(); }
       }
     }
+    // D1-7: the session is attached (fresh / takeover / RESUME) and before the first keyframe — the social WPs
+    // (friends, bench, dm, emote) build their per-session state here. They run behind the service's try/catch.
+    const soc = social();
+    if (soc) soc.admit(s, { resumed, takeover });
   }
 
   async function hello(conn, m) {
@@ -525,6 +535,10 @@ export function register(app) {
       if (moved) { s.lastActiveMs = t; s._activeAt.x = m.x; s._activeAt.z = m.z; }
       s.dirty = true;
       s.lastAcceptT = t;
+      // D1-7: after every ACCEPTED STATE (entity already updated) — the emote-loop and bench walk-away checks listen
+      // here. The service skips the fan-out entirely while no WP registered a state handler.
+      const soc = social();
+      if (soc) soc.state(s);
       return;
     }
     mViol.inc(1, { reason: MV_NAMES[r.violation] || String(r.violation) });
@@ -562,7 +576,15 @@ export function register(app) {
     });
   }
 
-  function actionResult(s, reqId, code) { send(s.conn, encodeEvent(w, EVENT.ACTION_RESULT, [reqId, code])); }
+  function actionResult(s, reqId, code) { if (s.conn) send(s.conn, encodeEvent(w, EVENT.ACTION_RESULT, [reqId, code])); }
+  // D1-7: a social handler's answer is the ACTION_RESULT code. A throw / rejection / non-integer answer fails closed
+  // (INVALID); the reply is skipped if the session lost its connection meanwhile.
+  function runSocialAction(s, m, fn) {
+    Promise.resolve().then(() => fn(s, m)).then(
+      (code) => { if (s.conn) actionResult(s, m.reqId, Number.isInteger(code) ? code : ACTION_RESULT.INVALID); },
+      (e) => { log.warn('social action failed', { type: m.type, err: e.message }); if (s.conn) actionResult(s, m.reqId, ACTION_RESULT.INVALID); });
+  }
+  const socialHandlerFor = (type) => { const soc = social(); return soc ? soc.handlerFor(type) : null; };
   function onAction(conn, s, m) {
     if (s.state !== 'active') return;
     if (!s.bAction.take(performance.now())) { rateDrop(conn, s); return; }
@@ -597,7 +619,14 @@ export function register(app) {
         return;
       }
       case ACTION.DISMOUNT: V2.release(s); actionResult(s, m.reqId, ACTION_RESULT.OK); return;
-      case ACTION.CALL_MOTO: case ACTION.EMOTE: actionResult(s, m.reqId, ACTION_RESULT.OK); return;
+      case ACTION.CALL_MOTO: actionResult(s, m.reqId, ACTION_RESULT.OK); return;
+      // D1-7: EMOTE is dispatched to the social router; with no handler registered the Đợt 0 answer (OK) stands.
+      case ACTION.EMOTE: {
+        const fn = socialHandlerFor(m.type);
+        if (!fn) { actionResult(s, m.reqId, ACTION_RESULT.OK); return; }
+        runSocialAction(s, m, fn);
+        return;
+      }
       // D0-7 — player-to-player trade is off (Điều 57 Nghị định 147). DENIED (not UNSUPPORTED) tells an honest client
       // the action exists but is switched off; with TRADE_P2P=true there is still no implementation → UNSUPPORTED.
       case ACTION.GIVE: actionResult(s, m.reqId, config.safety.tradeP2P ? ACTION_RESULT.UNSUPPORTED : ACTION_RESULT.DENIED); return;
@@ -619,7 +648,15 @@ export function register(app) {
         actionResult(s, m.reqId, ACTION_RESULT.OK);
         return;
       }
-      default: actionResult(s, m.reqId, ACTION_RESULT.UNSUPPORTED);
+      default: {
+        // D1-7: every ACTION type ≥ 18 (CAPS is handled above) goes through the social router (tea, dm, sit, outfit,
+        // prop …). No handler → UNSUPPORTED, exactly like Đợt 0.
+        if (m.type >= 18) {
+          const fn = socialHandlerFor(m.type);
+          if (fn) { runSocialAction(s, m, fn); return; }
+        }
+        actionResult(s, m.reqId, ACTION_RESULT.UNSUPPORTED);
+      }
     }
   }
 
@@ -629,19 +666,45 @@ export function register(app) {
     const b = typeof c.blocks === 'function' ? c.blocks(recipient.accountId) : null;
     return !!(b && b.has(sender.accountId));
   }
+  // §2.8 / D1-7: the free-text receive filter, computed ONCE per line (presetId is not cheap enough per recipient).
+  // Independent of CAPS: a session that may not READ free text only ever receives the 44 preset phrases. A bare
+  // session object with no `trust` (old unit tests) keeps Đợt 0 behaviour and receives everything.
+  const mayReceive = (r, s, isPreset) => r === s || isPreset || !r.trust || !!(r.trust.caps && r.trust.caps.readFree);
   // SAY: everyone active within CHAT.RADIUS (sender included, so it learns msgRef); shadow → sender only
   function deliverSay(s, channel, text, shadow, ref) {
     const bytes = encodeChatS(w, s.entity.netId, channel, ref, text);
     if (shadow) { send(s.conn, bytes); return 1; }
+    const isPreset = presetId(text) > 0;
     let n = 0;
     const e = s.entity;
     S.world.forNear(e.x, e.z, CHAT.RADIUS, (o) => {
       const r = o.session;
       if (!r || !r.conn || r.state !== 'active') return false;
       if (r !== s && isBlocked(r, s)) return false;
+      if (!mayReceive(r, s, isPreset)) return false;
       send(r.conn, bytes); n++;
       return false;
     }, e.cell >= 0 ? e.cell : undefined);
+    mChat.inc(n);
+    return n;
+  }
+  // D1-7 — the default delivery for a routed channel (BENCH/DM): the channel's own `deliver` wins when a WP
+  // registered one; this fallback applies the SAME receive filter plus the CAPS rule (§0.5: never send channel 3/4/5
+  // to a connection that has not completed the handshake) and the block lists of both sides.
+  function deliverChannel(s, ch, rt, text, shadow, ref) {
+    const isPreset = presetId(text) > 0;
+    const list = rt && Array.isArray(rt.recipients) ? rt.recipients : [];
+    const fromOf = (r) => (rt && typeof rt.from === 'function' ? rt.from(r) : s.entity.netId) & 0xffff;
+    let n = 0;
+    for (const r of list) {
+      if (!r || !r.conn || r.state !== 'active') continue;
+      if (((Number(r.caps) || 0) & CAPS.SOCIAL1) === 0) continue;
+      if (shadow && r !== s) continue;
+      if (r !== s && (isBlocked(r, s) || isBlocked(s, r))) continue;
+      if (!mayReceive(r, s, isPreset)) continue;
+      send(r.conn, encodeChatS(w, fromOf(r), ch, ref, text));
+      n++;
+    }
     mChat.inc(n);
     return n;
   }
@@ -657,8 +720,32 @@ export function register(app) {
     // D0-5: judge every line on the CURRENT state — play seconds grow every second, a mute may have just landed. The
     // mode event (only when something changed) goes out before the chat reply; chat.handle() then applies the gate.
     refreshChatMode(s, {});
+    // D1-7 routing: SAY keeps the Đợt 0 path. BENCH/DM need the CAPS handshake AND a registered route; the route
+    // answers BEFORE chat.handle, so a refused channel costs no rate token and writes no chat_log row.
+    const soc = social();
+    let ch = channel, ctx = null, rt = null;
+    if (channel === CHANNEL.BENCH || channel === CHANNEL.DM) {
+      const route = soc && soc.capsOn(s) ? soc.routeFor(channel) : null;
+      if (!route) {
+        send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.CHANNEL, 0]));
+        return;
+      }
+      try { rt = await route(s, { text, isPreset: presetId(text) > 0 }); } catch (e) {
+        log.warn('social chat route failed', { channel, err: e.message });
+        rt = null;
+      }
+      if (s.state !== 'active' || !s.conn) return;
+      if (!rt || !rt.ok) {
+        send(s.conn, encodeEvent(w, EVENT.CHAT_REJECTED, [rt && Number.isInteger(rt.code) ? rt.code : CHAT_CODE.CHANNEL, 0]));
+        return;
+      }
+      ctx = rt.ctx || null;
+    } else if (channel !== CHANNEL.SAY) {
+      send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.CHANNEL, 0]));
+      return;
+    }
     let res;
-    try { res = await chat().handle(s, channel, text); } catch (e) { log.error('chat.handle threw', { err: e }); return; }
+    try { res = await chat().handle(s, ch, text, ctx); } catch (e) { log.error('chat.handle threw', { err: e }); return; }
     if (s.state !== 'active' || !s.conn) return;
     if (!res || !res.ok) {
       // a blocked line can still carry self-harm words: the support line comes first (SO-3)
@@ -670,23 +757,34 @@ export function register(app) {
     const ref = res.ref > 0 ? res.ref >>> 0 : (msgRef = (msgRef + 1) >>> 0);
     s.lastMsgRef = ref;
     const out = res.deliverText ?? text;
-    const n = deliverSay(s, channel === CHANNEL.SAY ? CHANNEL.SAY : channel, out, !!res.shadow, ref);
+    const custom = ch !== CHANNEL.SAY ? soc && soc.deliverFor(ch) : null;
+    let n;
+    if (ch === CHANNEL.SAY) n = deliverSay(s, CHANNEL.SAY, out, !!res.shadow, ref);
+    else if (custom) {
+      // a WP's own delivery owns the channel's extra rules (DM self-copy, bench seating); it must still honour CAPS.
+      try { n = Number(await custom(s, rt, { text: out, shadow: !!res.shadow, ref })) || 0; }
+      catch (e) { log.warn('social chat deliver failed', { channel: ch, err: e.message }); n = 0; }
+      mChat.inc(n);
+    } else n = deliverChannel(s, ch, rt, out, !!res.shadow, ref);
     if (res.support) send(s.conn, encodeEvent(w, EVENT.SUPPORT_LINE, []));
     app.bus.emit('chat:message', {
-      session: s, channel, text: out, shadow: !!res.shadow, flagged: !!res.flagged, msgRef: ref,
-      x: s.entity.x, z: s.entity.z, recipients: n, at: Date.now(),
+      session: s, channel: ch, text: out, shadow: !!res.shadow, flagged: !!res.flagged, msgRef: ref,
+      x: ctx ? (ctx.x ?? null) : s.entity.x, z: ctx ? (ctx.z ?? null) : s.entity.z,
+      recipients: n, at: Date.now(),
     });
   }
   async function onReport(conn, s, m) {
     if (s.state !== 'active') return;
     const rep = (code) => { if (s.conn) send(s.conn, encodeEvent(w, EVENT.REPORT_RESULT, [code])); };
     if (!s.bReport.take(performance.now())) { rep(REPORT_CODE.RATE); return; }
-    const target = S.world.accountOf(m.targetNetId);
-    if (!target) { rep(REPORT_CODE.UNKNOWN_TARGET); return; }
-    if (target === s.accountId) { rep(REPORT_CODE.SELF); return; }
+    // D1-7: a DM/bench report has no netId (the other person may be nowhere near). targetNetId 0 + chatRef lets the
+    // chat service resolve the target from the line — only for somebody who was part of that line (§2.8).
+    const target = m.targetNetId ? S.world.accountOf(m.targetNetId) : null;
+    if (m.targetNetId && !target) { rep(REPORT_CODE.UNKNOWN_TARGET); return; }
+    if (target && target === s.accountId) { rep(REPORT_CODE.SELF); return; }
     const reason = m.reason, ref = m.chatRef;
     try {
-      const r = await chat().report(s, target, reason, ref);
+      const r = await chat().report(s, target || null, reason, ref);
       rep(r && Number.isInteger(r.code) ? r.code : REPORT_CODE.OK);
     } catch (e) { log.error('chat.report threw', { err: e }); }
   }

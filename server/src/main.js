@@ -31,6 +31,7 @@ import * as resume from './game/resume.js';
 import * as queue from './game/queue.js';
 import * as sim from './game/sim.js';
 import * as gateway from './game/gateway.js';
+import * as social from './social/index.js';
 import * as auth from './api/auth.js';
 import * as join from './api/join.js';
 import * as moderation from './api/moderation.js';
@@ -53,6 +54,7 @@ export const FEATURES = Object.freeze([
   ['game/queue', queue],
   ['game/sim', sim],
   ['game/gateway', gateway],
+  ['social', social],
   ['api/auth', auth],
   ['api/join', join],
   ['api/moderation', moderation],

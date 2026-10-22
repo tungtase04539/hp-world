@@ -31,7 +31,7 @@
 // reason, source, id, revoked?} (S2: mute → EVENT SANCTION, kick / ban → close the socket) and 'report:new' {report}.
 import { analyzeChat, checkNickname, normalize, setLists, getLists, listsVersion, isPhoneDigits } from '../../../js/shared/textfilter.js';
 import { presetId } from '../../../js/shared/quickchat.js';
-import { CHANNEL, CHAT_CODE, REPORT_CODE, REPORT_REASON } from '../../../js/shared/protocol.js';
+import { CHANNEL, CHAT_CODE, REPORT_CODE, REPORT_REASON, CAPS } from '../../../js/shared/protocol.js';
 import { CHAT } from '../../../js/shared/constants.js';
 import { Bucket, levenshtein, dupKey, posOf, isUuid, extraEnv } from './util.js';
 import { readFilterDir, DEFAULT_FILTER_DIR, LIST_FILES } from './lists.js';
@@ -103,10 +103,11 @@ const REASON_VI = { 1: 'chửi bới', 2: 'quấy rối', 3: 'gian lận', 4: 's
 // ('flag', 'split', 'evasion', 'mixed_script', 'control', 'caps', 'flood') and non-blocking hits ('personal_info'
 // probe and 'self_harm' only flag; 'profanity_mild' masks). Only a line whose blocking reasons are ALL personal
 // details gets CHAT_CODE.PERSONAL_INFO; anything coarser (swearing, sexual, hate, scam) stays CHAT_CODE.BLOCKED.
-const BLOCKING_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school', 'profanity', 'sexual', 'hate', 'scam']);
-const PERSONAL_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school']);
+const BLOCKING_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school', 'code', 'profanity', 'sexual', 'hate', 'scam']);
+const PERSONAL_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school', 'code']);
 
-export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now(), filterDirs, retentionDays = POLICY.RETENTION_DAYS, trust = null } = {}) {
+export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now(), filterDirs, retentionDays = POLICY.RETENTION_DAYS,
+  trust = null, benches = null, emote = null, config = null } = {}) {
   const dirs = filterDirs || [DEFAULT_FILTER_DIR];
   const ring = [];
   const byRef = new Map();
@@ -168,8 +169,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     return line;
   }
   function newRef() { const r = nextRef >>> 0 || 1; nextRef = (r + 1) >>> 0 || 1; return r; }
-  const COLS = ['ref', 'at', 'account_id', 'net_id', 'name', 'channel', 'text', 'raw', 'action', 'reasons', 'flagged', 'shadow', 'x', 'z'];
-  const rowOf = (l) => [l.ref, new Date(l.at), l.accountId || null, l.netId ?? null, l.name || null, l.channel, l.text, l.raw || null, l.action, l.reasons || [], !!l.flagged, !!l.shadow, l.x ?? null, l.z ?? null];
+  const COLS = ['ref', 'at', 'account_id', 'net_id', 'name', 'channel', 'text', 'raw', 'action', 'reasons', 'flagged', 'shadow', 'x', 'z', 'to_account', 'bench'];
+  const rowOf = (l) => [l.ref, new Date(l.at), l.accountId || null, l.netId ?? null, l.name || null, l.channel, l.text, l.raw || null, l.action, l.reasons || [], !!l.flagged, !!l.shadow, l.x ?? null, l.z ?? null, l.toAccount || null, l.bench ?? null];
   async function insertRows(rows) {
     const params = [];
     const tuples = rows.map((l) => {
@@ -203,37 +204,111 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const l = byRef.get(ref >>> 0);
     if (l) return l;
     if (!db) return null;
-    const r = await db.one(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z
+    const r = await db.one(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
       FROM chat_log WHERE ref = $1 AND at > now() - interval '1 day' ORDER BY at DESC LIMIT 1`, [ref >>> 0]);
     return r ? fromRow(r) : null;
   }
   const fromRow = (r) => ({ ref: Number(r.ref), at: new Date(r.at).getTime(), accountId: r.account_id, netId: r.net_id, name: r.name, channel: r.channel,
-    text: r.text, raw: r.raw, action: r.action, reasons: r.reasons || [], flagged: r.flagged, x: r.x, z: r.z });
+    text: r.text, raw: r.raw, action: r.action, reasons: r.reasons || [], flagged: r.flagged, x: r.x, z: r.z,
+    toAccount: r.to_account ?? null, bench: r.bench ?? null });
 
+  // §2.8 / D1-7: a channel-3/4/5 line is evidence or an anchor ONLY for somebody who took part in it. SAY/SYSTEM
+  // lines were public within their radius. A missing benches service means "not seated" (fail closed).
+  function insider(line, reporterId) {
+    if (!line) return false;
+    if (line.channel === CHANNEL.SAY || line.channel === CHANNEL.SYSTEM) return true;
+    if (line.channel === CHANNEL.DM) return reporterId != null && line.toAccount != null && String(line.toAccount) === String(reporterId);
+    if (line.channel === CHANNEL.BENCH) {
+      if (reporterId == null || line.bench == null) return false;
+      try {
+        const b = typeof benches === 'function' ? benches() : benches;
+        return !!(b && typeof b.seatedAt === 'function' && b.seatedAt(reporterId, Number(line.bench) - 1, line.at));
+      } catch (e) { log?.warn('bench insider check failed — treating as not seated', { err: e.message }); return false; }
+    }
+    return false;   // DM_SELF is never logged
+  }
+
+  // Context for a report, taken server-side. D1-7 privacy rules (§2.8):
+  //   SAY anchor / no anchor → SAY/SYSTEM lines by the old radius rule + DM lines BETWEEN reporter and target only.
+  //   DM anchor             → the last CONTEXT_LINES DM lines between the two accounts (either direction).
+  //   BENCH anchor          → lines of that bench in the window.
+  // Another person's DM/BENCH lines never reach the snapshot, whether they live in the ring or in chat_log.
   async function context(targetId, chatRef, reporterId) {
-    // chatRef is client-supplied: it anchors the context (and gets `mark`) ONLY when the target itself said that line
-    // recently. A reporter's own line, a bystander's line or an old line must not become the highlighted "evidence" or
-    // shift the window away from the target's recent chat (same rule as hasEvidence below).
     const raw = await lineByRef(chatRef);
-    const anchor = raw && raw.accountId === targetId && Math.abs(now() - raw.at) <= POLICY.EVIDENCE_MS ? raw : null;
+    // reporterId null = the filter / self-harm report on the target's OWN line: the system saw it, so it anchors even on
+    // DM/BENCH and a DM anchor shows the pair with its recipient (Opus sửa: thiếu thì báo cáo tự động về một tin riêng
+    // bị lọc không chứa chính dòng đó — chủ dự án không đọc được)
+    const sys = reporterId == null;
+    const anchor = raw && raw.accountId === targetId && (sys || insider(raw, reporterId)) && Math.abs(now() - raw.at) <= POLICY.EVIDENCE_MS ? raw : null;
+    const other = sys && anchor && anchor.channel === CHANNEL.DM ? anchor.toAccount : reporterId;
     const T = anchor ? anchor.at : now();
     const W = POLICY.CONTEXT_WINDOW_MS;
-    let lines = ring.filter((l) => Math.abs(l.at - T) <= W);
-    if (db && (lines.length < POLICY.CONTEXT_LINES || !ring.length || ring[0].at > T - W)) {
-      try {
-        const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z FROM chat_log
-          WHERE at BETWEEN $1 AND $2 ORDER BY at DESC LIMIT 400`, [new Date(T - W), new Date(T + W)])).rows.map(fromRow);
-        const seen = new Set(lines.map((l) => l.ref + ':' + l.at));
-        for (const r of rows) if (!seen.has(r.ref + ':' + r.at)) lines.push(r);
-      } catch (e) { log?.warn('context query failed', { err: e.message }); }
+    const isDm = !!anchor && anchor.channel === CHANNEL.DM;
+    const isBench = !!anchor && anchor.channel === CHANNEL.BENCH;
+    const pairDm = (l) => !!other && l.channel === CHANNEL.DM && l.toAccount != null
+      && ((String(l.accountId) === String(other) && String(l.toAccount) === String(targetId))
+        || (String(l.accountId) === String(targetId) && String(l.toAccount) === String(other)));
+    const saySys = (l) => l.channel === CHANNEL.SAY || l.channel === CHANNEL.SYSTEM;
+    let lines = [];
+    let center = null;
+    if (isDm) {
+      // the last N DMs between the two — no time window: a private conversation is judged as a whole
+      lines = ring.filter(pairDm);
+      if (db) {
+        try {
+          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+            FROM chat_log WHERE channel = 3 AND ((account_id = $1 AND to_account = $2) OR (account_id = $2 AND to_account = $1))
+            ORDER BY at DESC LIMIT ${POLICY.CONTEXT_LINES}`, [other, targetId])).rows.map(fromRow);
+          const seen = new Set(lines.map((l) => l.ref + ':' + l.at));
+          for (const r of rows) if (!seen.has(r.ref + ':' + r.at)) lines.push(r);
+        } catch (e) { log?.warn('context DM query failed', { err: e.message }); }
+      }
+      lines.sort((a, b) => a.at - b.at);
+      lines = lines.slice(-POLICY.CONTEXT_LINES);
+    } else if (isBench) {
+      const bench = Number(anchor.bench);
+      lines = ring.filter((l) => l.channel === CHANNEL.BENCH && l.bench != null && Number(l.bench) === bench && Math.abs(l.at - T) <= W);
+      if (db) {
+        try {
+          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+            FROM chat_log WHERE channel = 4 AND bench = $3 AND at BETWEEN $1 AND $2 ORDER BY at DESC LIMIT 400`,
+          [new Date(T - W), new Date(T + W), bench])).rows.map(fromRow);
+          const seen = new Set(lines.map((l) => l.ref + ':' + l.at));
+          for (const r of rows) if (!seen.has(r.ref + ':' + r.at)) lines.push(r);
+        } catch (e) { log?.warn('context bench query failed', { err: e.message }); }
+      }
+    } else {
+      lines = ring.filter((l) => Math.abs(l.at - T) <= W && (saySys(l) || pairDm(l)));
+      if (db && (lines.length < POLICY.CONTEXT_LINES || !ring.length || ring[0].at > T - W)) {
+        try {
+          const params = [new Date(T - W), new Date(T + W)];
+          let sql = `SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+            FROM chat_log WHERE at BETWEEN $1 AND $2 AND `;
+          if (reporterId) {
+            params.push(reporterId, targetId);
+            sql += `(channel IN (0,1) OR (channel = 3 AND ((account_id = $3 AND to_account = $4) OR (account_id = $4 AND to_account = $3))))`;
+          } else sql += 'channel IN (0,1)';
+          sql += ' ORDER BY at DESC LIMIT 400';
+          const rows = (await db.query(sql, params)).rows.map(fromRow);
+          const seen = new Set(lines.map((l) => l.ref + ':' + l.at));
+          for (const r of rows) if (!seen.has(r.ref + ':' + r.at)) lines.push(r);
+        } catch (e) { log?.warn('context query failed', { err: e.message }); }
+      }
+      center = anchor && Number.isFinite(anchor.x) ? anchor : null;
+      if (!center) {
+        for (let i = ring.length - 1; i >= 0; i--) {
+          const l = ring[i];
+          if (l.accountId === targetId && saySys(l) && Number.isFinite(l.x)) { center = l; break; }
+        }
+      }
     }
-    let center = anchor && Number.isFinite(anchor.x) ? anchor : null;
-    if (!center) {
-      for (let i = ring.length - 1; i >= 0; i--) { const l = ring[i]; if (l.accountId === targetId && Number.isFinite(l.x)) { center = l; break; } }
+    let rel;
+    if (isDm || isBench) rel = lines;
+    else {
+      const R2 = POLICY.CONTEXT_RADIUS_M ** 2;
+      rel = lines.filter((l) => l.accountId === targetId || (reporterId && l.accountId === reporterId) || l.channel === CHANNEL.SYSTEM ||
+        (center && Number.isFinite(l.x) && (l.x - center.x) ** 2 + (l.z - center.z) ** 2 <= R2));
     }
-    const R2 = POLICY.CONTEXT_RADIUS_M ** 2;
-    const rel = lines.filter((l) => l.accountId === targetId || (reporterId && l.accountId === reporterId) || l.channel === CHANNEL.SYSTEM ||
-      (center && Number.isFinite(l.x) && (l.x - center.x) ** 2 + (l.z - center.z) ** 2 <= R2));
     const score = (l) => (l.at <= T ? T - l.at : (l.at - T) * 2);
     rel.sort((a, b) => score(a) - score(b));
     return rel.slice(0, POLICY.CONTEXT_LINES).sort((a, b) => a.at - b.at).map((l) => ({
@@ -426,19 +501,24 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     } catch (e) { log?.warn('flag report failed', { err: e.message }); return null; }
   }
 
-  // did the target say something (delivered, not shadow) that this reporter could have seen? (SEC-2 / SO-5)
-  async function hasEvidence(targetId, chatRef, reporterSession, t) {
-    const fresh = (l) => l && l.accountId === targetId && t - l.at <= POLICY.EVIDENCE_MS && l.action !== 'block' && !l.shadow;
-    if (chatRef && fresh(await lineByRef(chatRef))) return true;
+  // Did the target say something (delivered, not shadow) that this reporter could have seen? (SEC-2 / SO-5)
+  // D1-7: yields the evidence LINE (callers need its text to spot a preset phrase) or null. A chatRef line must be
+  // one the reporter took part in; the radius fallback only considers SAY lines — seat coordinates on a BENCH line
+  // must never turn a bystander's report into evidence.
+  async function evidenceLine(targetId, chatRef, reporterSession, t) {
+    const fresh = (l) => l && l.accountId === targetId && t - l.at <= POLICY.EVIDENCE_MS && l.action !== 'block' && !l.shadow
+      && insider(l, reporterSession?.accountId);
+    if (chatRef) { const l = await lineByRef(chatRef); if (fresh(l)) return l; }
     const p = posOf(reporterSession);
-    if (!p) return false;
+    if (!p) return null;
     const R2 = POLICY.EVIDENCE_RADIUS_M ** 2;
     for (let i = ring.length - 1; i >= 0; i--) {
       const l = ring[i];
       if (t - l.at > POLICY.EVIDENCE_MS) break;
-      if (fresh(l) && Number.isFinite(l.x) && (l.x - p.x) ** 2 + (l.z - p.z) ** 2 <= R2) return true;
+      if (l.channel !== CHANNEL.SAY) continue;
+      if (fresh(l) && Number.isFinite(l.x) && (l.x - p.x) ** 2 + (l.z - p.z) ** 2 <= R2) return l;
     }
-    return false;
+    return null;
   }
 
   // ---- blocks -------------------------------------------------------------------------------------------------------
@@ -511,7 +591,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   // and fold it into the account's open self-harm report. An ordinary rejected line is unchanged: nothing is recorded
   // and the plain reject() is returned. No strike, no digit buffer, no duplicate-history push and no extra rate token
   // is spent here (CHAT-SELFHARM-REJECT-LOST).
-  function rejectSupport(session, channel, analysis, gateReason, reason, code, retryAfterMs, t) {
+  function rejectSupport(session, channel, analysis, gateReason, reason, code, retryAfterMs, t, ctx = null) {
     if (!analysis?.support) return reject(reason, code, retryAfterMs);
     const acc = session.accountId;
     // SELFHARM-REJECT-APPEND-DOS: a muted / rate-limited player can send self-harm lines faster than the chat rate and no
@@ -522,12 +602,15 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       return reject(reason, code, retryAfterMs, { ref: 0, flagged: true, support: true });
     }
     lastSupportReject.set(acc, t);
-    const pos = posOf(session);
+    const pos = ctx ? null : posOf(session);
     const reasons = analysis.reasons.filter((r) => r !== 'control');
     if (!reasons.includes(gateReason)) reasons.push(gateReason);
     const line = {
       ref: newRef(), at: t, accountId: session.accountId, netId: session.netId ?? null, name: session.displayName || null,
-      channel, text: analysis.text, raw: null, action: 'block', reasons, flagged: true, shadow: false, x: pos?.x, z: pos?.z,
+      channel, text: analysis.text, raw: null, action: 'block', reasons, flagged: true, shadow: false,
+      x: ctx ? (ctx.x ?? null) : pos?.x, z: ctx ? (ctx.z ?? null) : pos?.z,
+      toAccount: channel === CHANNEL.DM ? (ctx?.toAccount ?? null) : null,
+      bench: channel === CHANNEL.BENCH ? (ctx?.bench ?? null) : null,
     };
     record(line);
     flagReport(session, line, analysis).catch(() => {});
@@ -537,7 +620,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const chat = {
     POLICY,
 
-    async handle(session, channel, text) {
+    // ctx = { toAccount, bench, x, z } for the Đợt 1 channels (DM: x/z null; BENCH: seat coordinates). Absent = SAY.
+    async handle(session, channel, text, ctx = null) {
       const acc = session?.accountId;
       if (!acc) return reject('no_account', CHAT_CODE.BLOCKED);
       if (gone.has(acc)) return reject('no_account', CHAT_CODE.BLOCKED);   // erased (D0-15): nothing may be recorded
@@ -548,7 +632,10 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         const svc = typeof trust === 'function' ? trust() : trust;
         if (svc && session.trustInputs) svc.evaluate(session);
       } catch (e) { log?.warn('trust evaluate in chat.handle failed — keeping the previous mode', { err: e.message }); }
-      if (channel !== CHANNEL.SAY) return reject('channel', CHAT_CODE.CHANNEL);
+      // D1-7: SAY is the Đợt 0 channel; BENCH/DM exist only on a connection that completed the CAPS handshake
+      // (§0.5). Every other number is rejected exactly like before (CHAT_CODE.CHANNEL, no rate token, no log row).
+      if (channel !== CHANNEL.SAY && channel !== CHANNEL.BENCH && channel !== CHANNEL.DM) return reject('channel', CHAT_CODE.CHANNEL);
+      if (channel !== CHANNEL.SAY && ((Number(session.caps) || 0) & CAPS.SOCIAL1) === 0) return reject('channel', CHAT_CODE.CHANNEL);
       const t = now();
       const banLeft = remaining(acc, 'ban', t);
       if (banLeft > 0) return reject('banned', CHAT_CODE.MUTED, Math.min(banLeft, 0x7fffffff));
@@ -562,19 +649,24 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         ? analyzeChat([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''))
         : null;
       const muteLeft = remaining(acc, 'mute', t);
-      if (muteLeft > 0) return rejectSupport(session, channel, cut?.support ? cut : f, 'muted', 'muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff), t);
+      if (muteLeft > 0) return rejectSupport(session, channel, cut?.support ? cut : f, 'muted', 'muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff), t, ctx);
       if (f.reasons[0] === 'empty') return reject('empty', CHAT_CODE.EMPTY);
-      if (cut) return rejectSupport(session, channel, cut, 'too_long', 'too_long', CHAT_CODE.TOO_LONG, 0, t);
+      if (cut) return rejectSupport(session, channel, cut, 'too_long', 'too_long', CHAT_CODE.TOO_LONG, 0, t, ctx);
       // Đợt 0 D0-5 → Đợt 1 D1-6b — the free-text gate (§0.1, §2.2): a session whose trust object is present may send
       // free text ONLY when trustFor() granted caps.freeSay (level 2 + the owner's switch + age 16+). The gateway
       // re-evaluates the ladder on every line, so a mute or a lowered band applies here at once. A bare session object
       // WITHOUT `trust` (old unit tests) keeps the Đợt 0 `chatMode === 'preset'` behaviour. A refused line still gets
       // the support line + the self-harm report through rejectSupport, and a valid phrase then passes every old gate.
-      const presetOnly = session.trust
-        ? session.trust.caps?.freeSay !== true
-        : session.chatMode === 'preset';
+      // D1-7: the free-text grant is per channel — SAY freeSay, BENCH freeBench, DM freeDm (§0.1 "Mỗi mức mở gì").
+      // The DM pair matrix (canFreeDm) is decided by the route before this point.
+      let presetOnly;
+      if (session.trust) {
+        const c = session.trust.caps || {};
+        const free = channel === CHANNEL.BENCH ? c.freeBench === true : channel === CHANNEL.DM ? c.freeDm === true : c.freeSay === true;
+        presetOnly = !free;
+      } else presetOnly = session.chatMode === 'preset';
       if (presetOnly && presetId(text) === 0) {
-        return rejectSupport(session, channel, f, 'preset_only', 'preset_only', CHAT_CODE.PRESET_ONLY, 0, t);
+        return rejectSupport(session, channel, f, 'preset_only', 'preset_only', CHAT_CODE.PRESET_ONLY, 0, t, ctx);
       }
       // rate: 1 / 2 s burst 3; slow mode 1 / 5 s for accounts with < 10 min of play
       const slow = (Number(session.playSeconds) || 0) < CHAT.SLOW_MODE_PLAY_S;
@@ -582,7 +674,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       let b = buckets.get(bk);
       if (!b) buckets.set(bk, (b = slow ? new Bucket(CHAT.SLOW_RATE_PER_S, 1, t) : new Bucket(CHAT.RATE_PER_S, CHAT.BURST, t)));
       const wait = b.take(t);
-      if (wait) return rejectSupport(session, channel, f, slow ? 'slow_mode' : 'rate', slow ? 'slow_mode' : 'rate', slow ? CHAT_CODE.SLOW_MODE : CHAT_CODE.RATE, wait, t);
+      if (wait) return rejectSupport(session, channel, f, slow ? 'slow_mode' : 'rate', slow ? 'slow_mode' : 'rate', slow ? CHAT_CODE.SLOW_MODE : CHAT_CODE.RATE, wait, t, ctx);
       // duplicate / near-duplicate within 30 s (Levenshtein ≤ 2 on the normalised text; short lines: exact)
       const key = dupKey(f.text);
       const hist = (recentKeys.get(acc) || []).filter((h) => t - h.at < CHAT.DUP_WINDOW_S * 1000);
@@ -590,7 +682,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         const short = Math.max(h.key.length, key.length) < 6;
         if (h.key === key || (!short && levenshtein(h.key, key, CHAT.DUP_LEVENSHTEIN) <= CHAT.DUP_LEVENSHTEIN)) {
           recentKeys.set(acc, hist);
-          return rejectSupport(session, channel, f, 'duplicate', 'duplicate', CHAT_CODE.DUPLICATE, 0, t);
+          return rejectSupport(session, channel, f, 'duplicate', 'duplicate', CHAT_CODE.DUPLICATE, 0, t, ctx);
         }
       }
       hist.push({ key, at: t });
@@ -608,12 +700,16 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
           for (const r of ['phone', 'split', 'flag']) if (!f.reasons.includes(r)) f.reasons.push(r);
         } else digitBuf.set(acc, arr);
       }
-      const pos = posOf(session);
+      // D1-7 storage (§0.1 rule 11): a DM row records to_account and x = z = NULL; a BENCH row records the SEAT
+      // coordinates, never the speaker's; SAY keeps the speaker's position.
+      const pos = ctx ? null : posOf(session);
       const shadow = remaining(acc, 'shadow', t) > 0;
       const line = {
         ref: newRef(), at: t, accountId: acc, netId: session.netId ?? null, name: session.displayName || null, channel,
         text: f.text, raw: f.action === 'mask' ? normalize(text) : null, action: f.action, reasons: f.reasons.filter((r) => r !== 'control'),
-        flagged: f.flag, shadow, x: pos?.x, z: pos?.z,
+        flagged: f.flag, shadow, x: ctx ? (ctx.x ?? null) : pos?.x, z: ctx ? (ctx.z ?? null) : pos?.z,
+        toAccount: channel === CHANNEL.DM ? (ctx?.toAccount ?? null) : null,
+        bench: channel === CHANNEL.BENCH ? (ctx?.bench ?? null) : null,
       };
       record(line);
       m?.msgs.inc(1, { action: f.action });
@@ -637,22 +733,57 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
 
     async report(reporterSession, targetAccountId, reason, chatRef = 0) {
       const rep = reporterSession?.accountId;
-      if (!rep || !isUuid(targetAccountId)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
+      if (!rep) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
       if (gone.has(rep)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };   // erased account (D0-15)
-      if (targetAccountId === rep) return { ok: false, code: REPORT_CODE.SELF };
+      // A known target is validated BEFORE the rate token (Đợt 0 behaviour: a junk id or a self-report costs nothing).
+      let target = targetAccountId;
+      if (target != null) {
+        if (!isUuid(target)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
+        if (target === rep) return { ok: false, code: REPORT_CODE.SELF };
+      }
       const t = now();
       const last = lastReport.get(rep);
       if (last && t - last < POLICY.REPORT_RATE_MS) return { ok: false, code: REPORT_CODE.RATE };
       lastReport.set(rep, t);
+      // §2.8 / D1-7: a DM/bench report arrives with targetNetId 0 — resolve the target from the reported line, and
+      // ONLY when the reporter took part in it. A bystander learns nothing about somebody else's private line.
+      if (target == null) {
+        const line = chatRef ? await lineByRef(chatRef >>> 0) : null;
+        if (!line || line.accountId == null || !insider(line, rep)
+          || (line.channel !== CHANNEL.DM && line.channel !== CHANNEL.BENCH)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
+        target = line.accountId;
+        if (target === rep) return { ok: false, code: REPORT_CODE.SELF };
+        if (!isUuid(target)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
+      }
       const rsn = Object.values(REPORT_REASON).includes(reason) ? reason : REPORT_REASON.OTHER;
       if (!db) return { ok: true, code: REPORT_CODE.OK };
       const dup = await db.one(`SELECT id FROM reports WHERE reporter_id = $1 AND target_id = $2 AND at > $3 LIMIT 1`,
-        [rep, targetAccountId, new Date(t - POLICY.REPORT_DUP_MS)]);
+        [rep, target, new Date(t - POLICY.REPORT_DUP_MS)]);
       if (dup) return { ok: false, code: REPORT_CODE.DUPLICATE };
-      const ctx = await context(targetAccountId, chatRef >>> 0, rep);
+      // §0.1 / §2.8: REPORT_PLAYER_PER_H reports per reporter per hour — one account cannot flood the moderation
+      // queue (nothing is stored when the cap is hit).
+      const cap = Number(config?.social?.reportPlayerPerH) > 0 ? Number(config.social.reportPlayerPerH) : 10;
+      const hourly = await db.one(`SELECT count(*)::int AS n FROM reports
+        WHERE reporter_id = $1 AND source = 'player' AND at > $2`, [rep, new Date(t - HOUR)]);
+      if ((Number(hourly?.n) || 0) >= cap) return { ok: false, code: REPORT_CODE.RATE };
+      const ctx = await context(target, chatRef >>> 0, rep);
+      // Emote trail (D1-8, only when the trail service exists): context material for the owner, NEVER evidence.
+      if (!(chatRef >>> 0)) {
+        try {
+          const em = typeof emote === 'function' ? emote() : emote;
+          if (em && typeof em.recentFor === 'function') {
+            const trail = em.recentFor(target, rep, t - 10 * MIN);
+            if (Array.isArray(trail)) ctx.push({ who: 'emotes', emotes: trail.slice(0, 40) });
+          }
+        } catch (e) { log?.warn('emote trail failed', { err: e.message }); }
+      }
       let targetName = ctx.find((l) => l.who === 'target')?.name || null;
-      if (!targetName) targetName = (await db.one('SELECT display_name FROM characters WHERE account_id = $1', [targetAccountId]))?.display_name || null;
-      const evidence = await hasEvidence(targetAccountId, chatRef >>> 0, reporterSession, t);
+      if (!targetName) targetName = (await db.one('SELECT display_name FROM characters WHERE account_id = $1', [target]))?.display_name || null;
+      // D1-7: the evidence check yields the LINE: a preset phrase can be evidence but never counts toward the
+      // automatic ladder (§2.8 "Câu soạn sẵn không khoá được ai").
+      const evidenceOf = await evidenceLine(target, chatRef >>> 0, reporterSession, t);
+      const evidence = !!evidenceOf;
+      const counts = evidence && presetId(evidenceOf.text) === 0;
       const ra = await db.one('SELECT created_at, play_seconds, trust_l1_at FROM accounts WHERE id = $1', [rep]);
       let trusted;
       if (reporterSession.trust) {
@@ -675,8 +806,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
                  $9::boolean, $10::boolean, $11::text, $12::boolean
           WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE id = $1::uuid AND status = 'deleted')
           RETURNING id, at`,
-        [rep, reporterSession.displayName || null, targetAccountId, targetName, rsn, chatRef ? chatRef >>> 0 : null, JSON.stringify(ctx), new Date(t),
-          evidence, evidence, ip, trusted]);
+        [rep, reporterSession.displayName || null, target, targetName, rsn, chatRef ? chatRef >>> 0 : null, JSON.stringify(ctx), new Date(t),
+          evidence, counts, ip, trusted]);
       } catch (e) {
         if (/foreign key|violates/i.test(e.message)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
         throw e;
@@ -684,7 +815,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (!row) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };   // reporter erased meanwhile → no row
 
       m?.reports.inc(1, { source: 'player' });
-      bus?.emit('report:new', { report: { id: row.id, source: 'player', reporterId: rep, targetId: targetAccountId, targetName, reason: rsn } });
+      bus?.emit('report:new', { report: { id: row.id, source: 'player', reporterId: rep, targetId: target, targetName, reason: rsn } });
       alerts?.send('report', `Báo cáo mới #${row.id}: ${reporterSession.displayName || 'người chơi'} báo cáo ${targetName || 'một người chơi'} (${REASON_VI[rsn]}).`).catch(() => {});
       // Đợt 0 D0-6 (§0.1) — escalation. Evidence alone counts now (reporter_trusted records who was trusted); trust
       // decides HOW FAR we go: ≥ 1 trusted counted reporter → the old ladder (never shadow); none trusted → ALWAYS the
@@ -700,29 +831,29 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
             count(DISTINCT COALESCE(reporter_ip, reporter_id::text))::int AS nip,
             COALESCE(bool_or(reporter_trusted), false) AS trusted
           FROM reports WHERE target_id = $1 AND source = 'player' AND counts AND status <> 'dismissed' AND at > $2`,
-        [targetAccountId, new Date(t - POLICY.REPORT_WINDOW_MS)]);
+        [target, new Date(t - POLICY.REPORT_WINDOW_MS)]);
         const n = Math.min(c.n, c.nip);
-        if (n >= POLICY.REPORT_THRESHOLD && remaining(targetAccountId, 'mute') === 0 && remaining(targetAccountId, 'shadow') === 0) {
+        if (n >= POLICY.REPORT_THRESHOLD && remaining(target, 'mute') === 0 && remaining(target, 'shadow') === 0) {
           // mark BEFORE the sanction: its bus event reaches the player synchronously and the owner queue must already
           // show these reports at the top by then
           await db.query(`UPDATE reports SET escalated = true WHERE target_id = $1 AND source = 'player' AND counts
-            AND status <> 'dismissed' AND at > $2`, [targetAccountId, new Date(t - POLICY.REPORT_WINDOW_MS)]);
+            AND status <> 'dismissed' AND at > $2`, [target, new Date(t - POLICY.REPORT_WINDOW_MS)]);
           const why = `${n} người báo cáo trong 10 phút`;
           if (c.trusted) {
-            await autoSanction(targetAccountId, 'auto_report', why, row.id);
+            await autoSanction(target, 'auto_report', why, row.id);
           } else {
             // no trusted reporter among them (the first-night case): temporary 10-minute lock only, never the ladder
-            await sanction({ accountId: targetAccountId, kind: 'mute', ms: POLICY.LADDER[0].ms, reason: why, source: 'auto_report', reportId: row.id, actor: 'system' });
+            await sanction({ accountId: target, kind: 'mute', ms: POLICY.LADDER[0].ms, reason: why, source: 'auto_report', reportId: row.id, actor: 'system' });
             alerts?.send('automute', `Tự động khoá chat tạm thời 10 phút một người chơi (${why}) do báo cáo từ người báo cáo mới. Các báo cáo đã được đưa lên đầu hàng chờ quản trị — hãy xem ngay.`).catch(() => {});
           }
         }
       };
-      const run = (escalating.get(targetAccountId) || Promise.resolve()).then(check).catch((e) => {
-        log?.warn('report escalation failed', { targetId: targetAccountId, reportId: row.id, err: e.message });
+      const run = (escalating.get(target) || Promise.resolve()).then(check).catch((e) => {
+        log?.warn('report escalation failed', { targetId: target, reportId: row.id, err: e.message });
       });
-      escalating.set(targetAccountId, run);
+      escalating.set(target, run);
       await run;
-      if (escalating.get(targetAccountId) === run) escalating.delete(targetAccountId);
+      if (escalating.get(target) === run) escalating.delete(target);
       return { ok: true, code: REPORT_CODE.OK, reportId: row.id };
     },
 
@@ -792,6 +923,9 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         if (st) { if (st.timer) clearTimeout(st.timer); blockLoads.delete(a); }
         if (st || blockCache.has(a)) await loadBlocks(a);
       }
+      // D1-7: one bus event covers both the gateway BLOCK_PLAYER path and the moderation API path (D1-9 drops the
+      // friendship when it lands).
+      bus?.emit('block:set', { accountId, targetId, kind, on: on === true });
       return { ok: true };
     },
     async listBlocks(accountId) {
@@ -803,10 +937,16 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     revokeSanction,
     autoSanction,
     context,
-    // live feed: lines after `since` (seq), newest last
+    // live feed: lines after `since` (seq), newest last. §2.8: private (3), bench (4) and DM self-copy (5) lines never
+    // appear in the admin feed — only their reports/context carry them.
     recent({ since = 0, limit = 200 } = {}) {
       const out = [];
-      for (let i = ring.length - 1; i >= 0 && out.length < limit; i--) { if (ring[i].seq <= since) break; out.push(ring[i]); }
+      for (let i = ring.length - 1; i >= 0 && out.length < limit; i--) {
+        const l = ring[i];
+        if (l.seq <= since) break;
+        if (l.channel === CHANNEL.DM || l.channel === CHANNEL.BENCH || l.channel === CHANNEL.DM_SELF) continue;
+        out.push(l);
+      }
       return out.reverse();
     },
     get seq() { return seq; },
@@ -948,6 +1088,8 @@ export async function register(app) {
     config: app.config, metrics: app.metrics, bus: app.bus, filterDirs: dirs, retentionDays: days,
     // resolved lazily: the chat module registers before social/trust in main.js FEATURES
     trust: () => (app.has('trust') ? app.get('trust') : null),
+    benches: () => (app.has('benches') ? app.get('benches') : null),   // D1-10; absent → nobody is a bench insider
+    emote: () => (app.has('emote') ? app.get('emote') : null),         // D1-8; absent → no emote trail
   });
   await chat.init();
   app.provide('chat', chat);
