@@ -68,8 +68,8 @@
   ],
   "exclude": [
     {
-      "glob": "js/shared/{grid,move,spawns,textfilter}.js",
-      "why": "chỉ máy chủ/bot dùng (AOI, kiểm di chuyển, điểm hồi sinh, lọc chat phía máy chủ) — trình duyệt không import"
+      "glob": "js/shared/{grid,move,textfilter}.js",
+      "why": "chỉ máy chủ/bot dùng (AOI, kiểm di chuyển, lọc chat phía máy chủ) — trình duyệt không import. js/shared/spawns.js KHÔNG còn ở đây: Đợt 1 (js/ui/friends.js, js/ui/share.js, js/net/social.js — khu công cộng của link hẹn) import nó (vòng sửa 1)"
     },
     {
       "glob": "lib/jsm/environments/RoomEnvironment.js",

@@ -2192,6 +2192,11 @@ cho mọi dòng còn sót):
 6. Sau commit (và sau lần kick thứ hai): phát bus **`account:deleted {accountId}`** — `friends.js` (đã nghe bus này từ D1-9) bỏ
    cache RAM, khu gần nhất, lời mời trà đá đang mở và bộ đếm nhập sai mã. Câu trả lời `erased` của route xoá GIỮ NGUYÊN các
    khoá Đợt 0 (các dòng Đợt 1 không được đếm). Test: `server/test/erase_dot1.test.js`.
+7. **Giữ bằng chứng (vòng sửa 1, 22/10 — luật 11 + quyết định chủ dự án 3):** báo cáo **còn mở** nhắm vào tài khoản (mọi
+   nguồn, kể cả báo cáo tự động của bộ lọc) giữ nguyên `target_name` + `context` (`FILTER_SQL` chỉ xoá báo cáo bộ lọc đã
+   đóng); `DELETE FROM chat_log` bỏ qua dòng có `ref` = `chat_ref` của một báo cáo mở về tài khoản hoặc nằm trong
+   `context[].ref` của nó. Chế tài không bao giờ bị xoá. Tài khoản không có báo cáo mở thì y như Đợt 0. Lần xoá thứ hai /
+   lượt ẩn danh thứ hai không phá phần đã giữ. Test: `server/test/erase_hold.test.js`.
 
 **Vì sao phải xoá TAY:** `eraseAccount` KHÔNG BAO GIỜ `DELETE FROM accounts` (báo cáo `reports.target_id` là
 `ON DELETE CASCADE` — xoá hàng sẽ xoá báo cáo NGƯỜI KHÁC gửi về tài khoản). Hàng `accounts` ở lại làm bia mộ
@@ -2213,6 +2218,9 @@ không vỡ FK.
 | Link hẹn | `MEET_CREATE_PER_DAY` (10)/24 giờ/tài khoản (link đã thu hồi/hết hạn vẫn tính vì đã tạo) | `meet.js` |
 | `GET /v1/meet/:code` | 60 lượt/giờ/IP (loopback/IP riêng được miễn) | `meet.js` |
 | Cử chỉ | ≥ 1,5 s giữa hai cử chỉ (`EMOTE_MIN_GAP_MS`), bán kính 40 m | `social/emote.js` |
+| Cử chỉ LẶP cạnh người lạ | máy chủ dừng sau > 10 s ≤ 1 m (lượt quét 1 s, kể cả client không gửi STATE; gửi lại ở cùng chỗ trong 10 s giữ đồng hồ) → 60 s từ chối cử chỉ lặp (`RATE`) khi người lạ còn ≤ 1 m | `social/emote.js` (vòng sửa 1) |
+| Route `/v1/friends/*` | 120 lượt/phút/IP (loopback/IP riêng miễn) + 60 lượt (hồi 1/s)/tài khoản trước mọi câu CSDL; `/prefs` 10 lượt/phút/tài khoản | `friends.js` (vòng sửa 1) |
+| Route `/v1/meet` (tạo, `/mine`, `/revoke`) | 60 lượt/phút/IP + 30 lượt (hồi 0,5/s)/tài khoản trước mọi câu CSDL | `meet.js` (vòng sửa 1) |
 | Nhập vai | ≥ 2 s giữa hai lần đổi trang phục/đồ cầm (`RP_MIN_GAP_MS`) | `social/emote.js` |
 | Ghế đá | bán kính ngồi `SOCIAL_BENCH_RADIUS_M` (3 m) | `social/bench.js` |
 | Giới hạn cũ vẫn áp | bucket ACTION/CHAT của phiên (`GW`), 44 câu soạn sẵn, slow mode, chống trùng, `CHAT_LOG_DAYS` | §2.7, §3.3 |
@@ -2264,6 +2272,21 @@ Tổng lúc gộp nhánh `dot1`: bộ máy chủ **458 test, 457 qua** (một te
 `tests/net` **320 test qua**, **11 tệp kiểm thử chấp nhận** (viết mù, giữ ngoài repo) đều xanh. Ngân sách JS: bản phát hành
 (esbuild gỡ chú thích) **58,6 KB gzip / trần 80 KB**; đo trên mã nguồn còn chú thích là **103,4 KB** — xem §11.12.
 
+### 11.11b Vòng sửa 1 (22/10/2026) — 20 phát hiện phản biện
+
+Máy chủ: cử chỉ lặp cạnh người lạ (bảng §11.9); link chính xác — người tạo hạ dưới 16 thì link chính xác bị XOÁ (bus
+`account:age_band`), `resolve` đọc nhóm tuổi người tạo HIỆN TẠI và trả `allowed: false` cho người bị chặn/đã chặn (bộ chặn bền
+của người vào được nạp ngay — không coi "chưa nạp" là chặn — cộng bộ chặn RAM của người tạo); chặn ngay sau khi mời trà đá
+bỏ lời mời, nhận lời kiểm lại chặn; `prefsOf` chưa nạp = ĐÓNG; `/v1/friends/block` chặn không lưu được → 503 (vẫn bỏ kết bạn);
+DM hỏi `social.blocked` bằng PHIÊN (bộ chặn RAM); `/v1/join` không còn `await` giữa `queue.request()` và `reserve()`;
+`session.idleSeconds` đơn điệu + `idleAtLoad` (giây đứng yên đã ghi CSDL không còn tính là giờ chơi giữa 2 lần đọc lại);
+tìm chat/trang người chơi của quản trị bỏ kênh 3/4/5; ngữ cảnh báo cáo thêm `channel`, `bench`, `toWho`; sau CAPS máy
+chủ gửi EVENT LOOK của chính người chơi; xoá tài khoản giữ bằng chứng (§11.8 bước 7). Client: chữ chat ≤ 420 byte UTF-8;
+khung chat đóng / `#prompt` không còn là vùng chết của joystick; cử chỉ trên xe không tự dừng; ô cử chỉ bảng 💬 dựng lúc
+trên xe vẫn dùng được; chơi một mình chạm 💬 mở bánh xe cử chỉ; nút tên dòng ghế đá ≥ 32 px; tủ đồ áp đồ đã lưu trên máy
+chủ và trả đồ cũ khi bị từ chối. Bản dựng Pages: `js/shared/spawns.js` không còn bị loại (client Đợt 1 import nó).
+Test: `server/test/fix_r1.test.js`, `server/test/erase_hold.test.js`, `tests/net/fix_r1_client.test.mjs`.
+
 ### 11.12 Còn mở sau Đợt 1
 
 - **Ngân sách JS:** bản phát hành 58,6 KB gzip (trần 80 KB), nhưng đo trên mã nguồn còn chú thích là 103,4 KB; chủ dự án
@@ -2276,7 +2299,8 @@ Tổng lúc gộp nhánh `dot1`: bộ máy chủ **458 test, 457 qua** (một te
 - **Test `tests/net/nametags`** ("0 cấp phát mỗi khung") chập chờn sẵn (~1/5 lượt) — nên đo trung vị nhiều lượt, việc riêng.
 - **Lỗi nhỏ phía client:** dòng ghế đá của CHÍNH MÌNH hiện `#netId` thay vì tên mình (`chat.js` không biết tên mình);
   `frCameOnline` hiện cho MỌI bạn đang online ngay lúc mình vừa vào; P9.8 (tắt hiện diện, ẩn cử chỉ người lạ) và trang quản
-  trị Đợt 1 **chưa kiểm bằng trình duyệt**; `#prompt` có thể đè nút 💬 ở 390×844.
+  trị Đợt 1 **chưa kiểm bằng trình duyệt**; `#prompt` có thể đè nút 💬 ở 390×844. Vòng sửa 1 cũng chưa kiểm bằng trình
+  duyệt: joystick trên khung chat đóng, 💬 khi chơi một mình, nút tên ghế đá 32 px (tools/qa/mp_mobile_hud.mjs).
 - **`server/.env.example` chưa liệt kê khoá Đợt 1** (luật cấm gói việc sửa `.env*`) — chủ dự án tự thêm nếu muốn đặt lâu dài.
 - **Xoá hẳn "bia mộ":** spec §0.1 luật 11 nói khi báo cáo đã xử lý xong và qua hạn giữ thì xoá hẳn hàng `accounts`; hiện
   **chưa cài** — hàng bia mộ không còn dữ liệu cá nhân nhưng vẫn tồn tại. Ghi ở đây để đợt sau làm (cần dọn `reports`,

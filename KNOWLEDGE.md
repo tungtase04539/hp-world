@@ -1128,6 +1128,16 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   hàng `accounts` ở lại làm bia mộ → **FK CASCADE của bảng Đợt 1 không bao giờ tự chạy**; báo cáo về tài khoản giữ `context`
   (kể cả dòng DM/ghế đá đã chụp) theo hạn §10.7, còn tin riêng người khác gửi cho tài khoản đó tự xoá sau 14 ngày. Spec §0.1
   luật 11 "xoá hẳn bia mộ sau hạn giữ" **CHƯA cài** (ghi ở SERVER §11.12).
+- **Vòng sửa 1 (22/10, 20 phát hiện phản biện — SERVER §11.11b):** (a) mọi cache "chưa nạp" mặc định ĐÓNG (prefs bạn bè từng
+  mặc định hiện online + nhận lời mời); (b) `social.blocked(a, b)` với **id** bỏ qua bộ chặn RAM của phiên — truyền PHIÊN
+  khi có; với người CHƯA vào thành phố thì `chat.loadAccount(id)` trước (bộ `blocks()` chưa nạp có `has() = true` → từ chối
+  oan mọi người); (c) chặn phải gỡ cả trạng thái RAM đang chờ (lời mời trà đá), không chỉ tình bạn; (d) không `await` giữa
+  `queue.request()` và `queue.reserve()`; (e) bộ đếm "chưa ghi" (`idleAcc`) bị lần ghi 30 s xoá → so với số đọc CSDL 10 phút
+  một lần phải dùng bộ đếm đơn điệu + mốc lúc nạp; (f) luật thời gian kiểu "> 10 s cạnh người lạ" chạy từ timer, không chỉ
+  từ STATE của chính người vi phạm; (g) chữ chat cắt theo BYTE (420) chứ không chỉ điểm mã — emoji 4 byte; (h) xoá tài khoản
+  giữ báo cáo MỞ + dòng chat_log nó trỏ tới; (i) `tools/pages_manifest.json` từng loại `js/shared/spawns.js` ("chỉ máy chủ")
+  trong khi client Đợt 1 import nó → `tests/pages` bắt được, bản dựng phát hành sẽ vỡ; (j) `js/ui/wheel.js` sát trần 5 KB gzip
+  của test — đo trên tệp CRLF ở máy Windows (autocrlf) nên lớn hơn bản LF ~20 byte.
 
 ## 9. Deploy
 
@@ -1224,6 +1234,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (Đợt 1 vòng sửa 1 — nhánh `dot1`):** sửa 20/20 phát hiện phản biện đã xác nhận (2 mức 4 qua DeepSeek F4 k = 2:
+  xoá tài khoản giữ bằng chứng báo cáo mở, chữ chat ≤ 420 byte; 18 Opus tự sửa ≤ ~30 dòng mỗi chỗ) + `spawns.js` vào bản dựng
+  Pages. Chi tiết SERVER §11.11b; bài học §8d "Vòng sửa 1".
 
 - **2026-10-22 (Đợt 1 "Thấy nhau" — nhánh `dot1`, 24/25 WP gộp):** thang tin cậy 3 mức (Mới đến / Người quen / Người phố) tính
   lại từ CSDL + đồng hồ + chế tài + báo cáo, 5 công tắc tính năng đổi lúc chạy, trần mức + van tải kiểm duyệt + thu hồi link

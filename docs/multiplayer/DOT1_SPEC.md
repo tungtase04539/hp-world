@@ -890,7 +890,7 @@ friends.add(a, b, via) → Promise<{ ok, fnoA, fnoB } | { ok:false, error }> // 
 friends.remove(a, b) → Promise<boolean>                                     // xoá 2 dòng; cache + EVENT FRIEND REMOVED cho bên online
 friends.isFriend(a, b) → Promise<boolean>                                   // dùng ở D1-11 (link chính xác)
 friends.prefsOf(accountId) → { showArea, showOnline, teaInvites }          // đồng bộ cho phiên online (cache), mặc định an toàn nếu thiếu:
-                                                                           //   showArea false, showOnline true, teaInvites true
+                                                                           //   showArea false, showOnline false, teaInvites false (ĐÓNG — vòng sửa 1, 22/10)
 ```
 **Hành vi:** §2.7 (HTTP), §2.8 (trà đá — kể cả lời mời "câm" không làm lộ tuổi, hiện diện + `show_online`, bộ nhớ đệm + sự kiện, hạ nhóm
 tuổi), §0.1 (ma trận, giới hạn, mã trao tay: chế tài, trần bạn nhỏ, xác nhận, cảnh báo). Lời mời trà đá chỉ trong RAM (`Map inviteId → {from,

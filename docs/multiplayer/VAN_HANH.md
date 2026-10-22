@@ -1027,8 +1027,9 @@ Tab **Tổng quan** → thẻ **"Xã hội Đợt 1"**. Mỗi công tắc có nh
   trong kênh ghế đá). Máy chủ **chỉ nhận** khi người báo là người **trong cuộc** (người nhận DM / người ngồi cùng ghế lúc
   tin được gửi) — người ngoài không báo thay được.
 - **Anh thấy gì:** tab **Báo cáo** hiện báo cáo + **ngữ cảnh chụp lại** (cặp tin riêng giữa hai người, hoặc các dòng cùng
-  ghế quanh lúc báo). Luồng chat trực tiếp của trang quản trị **KHÔNG** hiện tin riêng/ghế đá — chỉ báo cáo/ngữ cảnh mới
-  có, để không ai đọc trộm chuyện riêng. Báo cáo kèm cử chỉ (không có `chatRef`) có thêm danh sách cử chỉ + khoảng cách
+  ghế quanh lúc báo). Dòng trong ngữ cảnh có nhãn **"· tin riêng gửi người báo cáo / người bị báo cáo"** hoặc **"· ghế đá số
+  N"** để không nhầm với chat công khai. Luồng chat trực tiếp, ô **tìm chat** và trang người chơi của trang quản trị **KHÔNG**
+  hiện tin riêng/ghế đá (vòng sửa 1, 22/10) — chỉ báo cáo/ngữ cảnh mới có, để không ai đọc trộm chuyện riêng. Báo cáo kèm cử chỉ (không có `chatRef`) có thêm danh sách cử chỉ + khoảng cách
   của người bị báo cáo quanh người báo cáo trong 10 phút — **chỉ để xem**, không tự khoá.
 
 ### 19.10 Các khoá cấu hình mới (trong `server\.env`)

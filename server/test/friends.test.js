@@ -52,7 +52,8 @@ test('dịch vụ bạn bè: HAI dòng mỗi tình bạn, fno tăng dần không
     // Chưa có phiên → KHÔNG có bộ nhớ đệm: hàm đồng bộ trả mặc định an toàn, hàm async đọc CSDL.
     assert.equal(f.fnoOf(A.account.id, B.account.id), 0, 'không online → fnoOf = 0 (đóng an toàn)');
     assert.equal(f.byFno(A.account.id, 1), null);
-    assert.deepEqual(f.prefsOf(A.account.id), { showArea: false, showOnline: true, teaInvites: true });
+    // vòng sửa 1: chưa nạp = ĐÓNG (không lộ hiện diện, không giao lời mời) — spec §2 đã sửa theo phát hiện phản biện
+    assert.deepEqual(f.prefsOf(A.account.id), { showArea: false, showOnline: false, teaInvites: false });
     assert.equal(await f.isFriend(A.account.id, B.account.id), true);
     assert.equal(await f.isFriend(B.account.id, A.account.id), true);
     assert.equal((await f.add(A.account.id, B.account.id, 'code')).error, 'friend_exists');
