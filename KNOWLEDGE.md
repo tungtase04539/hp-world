@@ -1522,6 +1522,21 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (LMPROC ĐỢT 2 — GA HẢI PHÒNG tự dựng, nhánh `lm2-ga`):** `js/lm/ga.js` + dòng `ga: 'ga.js'` ⇒ `assets/ga.glb` (cả lite)
+  thôi nạp; `suppress { masses: 'all', names: ['lm_station_wings'] }` gỡ 2 cánh + thân sau lmBlock cũ, module dựng lại cả dải 118 m
+  cùng khung GLB (`world.lmFit.station_bldg`, dự phòng số đo cứng cho lm_check). Sảnh 25,9 × 20,5 m (footprint) — gờ mái 10,6 m,
+  attic có cửa thấp tới 13,1 m, mái hông xám dốc 0,22, ô đồng hồ nhô + trán tường tới ≈ 15,5 m + cột cờ; chữ đỏ GA HẢI PHÒNG +
+  "Haiphong Station" (canvas nền trong suốt alphaTest, đặt baseline theo actualBoundingBox), trụ góc giật mạch, con sơn dưới gờ, cửa
+  3 ô cuốn thấp có song đố; 2 cánh 2 tầng vàng đậm: trệt vòm bán nguyệt sâu 1,2 m (hành lang), lầu cửa chữ nhật, mái hông ngói.
+  Số đo: lm_check TIER 3 **23,0 k tam giác**, TIER 1 **12,8 k**, 6 material (stucco/flat/glass/tileFR/slate/biển), degen 0, far 0.
+  Perf A/B cùng phiên (shoot --perf, 4 góc, off/on ×2): RTX 4060 tier 3 +2…+7 call (gồm pass bóng), tam giác −0,04…−0,08 M,
+  60 fps cả hai; 890M tier 1 +3…+9 call, tam giác ±0,02 M, 60 fps. diag full/lite 0 lỗi JS. **Bài học:** (1) khảo sát `lm_survey`
+  chọn pano theo hình học — với ga 4/6 pano KHÔNG thấy công trình (pano_319/081 bị nhà Peerage + cây chắn); pano dùng được: 442_h135
+  (gần chính diện) và 472_h135, ga nhỏ cuối phố ⇒ đo chiều cao theo BƯỚC NHỊP cửa (sảnh 26 m / 377 px ⇒ nhịp 5 m), không theo
+  GLB (GLB Meshy cao hơn thật: gờ 13 m, hồi 19 m). (2) Thêm view giả 'pano' (id không có ảnh thật) vào survey riêng ⇒ lm_compare chụp
+  góc đường phố trước quảng trường. (3) Ga thật màu KEM nhạt (sảnh) + vàng đậm (cánh) — GLB tô cam đậm sai màu. (4) Mái cánh áp tường
+  sảnh: kéo hình chữ nhật hipRoof vào trong sảnh 6 m (= nửa sâu cánh) để mặt hông mái nằm trọn trong sảnh. Ảnh so: `w2/ga_out/r3_*`.
+
 - **2026-10-23 (LMPROC ĐỢT 2 — hạ tầng THAY GLB Meshy đang dùng, nhánh `lm2`):** `js/lm/registry.js` (LM_MODULES + `LM_REPLACES` 6 GLB
   + chọn theo URL, không import) ⇒ module bật thì GLB không preload/đăng ký/va chạm; mặc định 6 dòng null = không đổi. Tên mesh
   `lm_opera_plinth`/`lm_opera_steps` để builder gỡ. Kit +14 thành phần kiến trúc Pháp/chùa (§5b), `_dummy2.js`, công cụ
