@@ -1225,6 +1225,32 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   đổi hình ảnh/perf so với dot3. **BẪY gặp khi làm**: worktree sparse loại CẢ `audit/` ⇒ diag chết ở checkHerokit (cần
   `audit/herokit_keep_v1.json`) — sparse chỉ loại `/audit/550_pano_dai_trung_tam_hai_phong/` (113 MB còn lại). Khảo sát 8 địa danh (hiện trạng,
   footprint/hướng, pano tham chiếu, đề bài kiến trúc): `C:/Users/Admin/hp-world-work/lmproc/survey.json`.
+- **2026-10-22 (LMPROC Triển lãm — `js/lm/trienlam.js`, nhánh `lm-trienlam` từ `lmproc` 2d930aa; Opus):** thay hộp dự phòng
+  `buildTrienLam` bằng nhà TỰ DỰNG theo footprint OSM 57,4 × 10 m (`k.frameOBB()`: +X = BẮC, +Z = mặt tiền ĐÔNG ra quảng trường
+  Lê Chân). Tỉ lệ đứng đo trên pano đối chiếu nội bộ (thước = nhịp trụ 3,16 m; 037 h270 gần chính diện, 427 h315, 002/421 h225,
+  036 h000): mặt mái 9,1 m, dầm diềm 7,2–8,8 m, sàn tầng 2 4,0–4,2 m, lan can ban công 4,0–5,2 m. **Cấu tạo:** 16 nhịp trụ khổng lồ
+  0,85 m suốt 2 tầng + hành lang lõm 2 m (tường trong có cửa sổ trệt + cửa đi kính tầng 2), lan can ĐẶC trắng ô panô lõm (tầng 2 +
+  tầng trệt), 2 nhịp đầu hồi đặc ≈ 3,4 m; nhịp lối vào (thứ 6 từ nam) = khối đặc 2 má + KHE nông 0,5 m rộng 1,5 m (cửa thép
+  'louvre' xám, ô văng xám ~3 m, màn lam đứng sáng phía trên) — ảnh 037 cho thấy KHÔNG phải nhịp thường; dầm diềm kem nhạt với nhóm
+  3 lỗ thông gió nhỏ mỗi nhịp; tấm mái đua 0,75 m mỏng + gờ coping; tường hồi nam (cửa sổ + ô văng + cục máy lạnh phía tây) / bắc
+  (cửa thép phía tây, tủ điện) trơn. **Phù điêu = trường độ cao SDF** (hàm `relief()` trong module, ghi thẳng bộ đệm Builder:
+  lưới đỉnh chung + pháp tuyến sai phân trung tâm = mặt vữa đắp TRÒN; màu nền tấm xám → khối nổi trắng theo độ cao, hốc tối): bố
+  cục TỰ SÁNG TÁC, không chép phù điêu thật (nam 4,2 × 6,4 m: thiếu nữ áo dài giơ cành phượng + cuộn giấy + mặt trời + chim + sóng;
+  bắc 4,0 × 5,6 m: thuyền buồm + hải âu + mặt trời + sóng; 2 nhịp đầu hồi mặt tiền 1,56 × 5,3 m: dây hoa phượng) — khối SDF:
+  `bump(d,h,soft)` mặt cắt 1/4 elip + `groove` khắc nếp áo/gân buồm; lưới 9 cm TIER ≥ 2, 20 cm TIER 1. **Chữ khung thép** dọc mép
+  mái 'TRUNG TÂM TRIỂN LÃM VÀ MỸ THUẬT THÀNH PHỐ' (đúng chữ trên công trình — tên công khai): canvas TRONG SUỐT + alphaTest 2 mặt
+  (material riêng, 1 call), chữ đậm không chân xanh #1d3a92 viền sáng, giãn NGANG cho vừa 47,2 m; khung ray + trụ + giằng chéo
+  'flat'. **BẪY dấu chồng tiếng Việt trên canvas:** Ể/Ố (2 dấu trên) + Ậ (dấu nặng dưới) bị CẮT khi đặt baseline theo % chiều
+  cao (lần 1 'TRIỂN' → 'TRIEN', 'PHỐ' → 'PHQ') ⇒ đo `measureText().actualBoundingBoxAscent/Descent` của cả dòng rồi co cỡ chữ +
+  đặt baseline = lề + ascent. **BẪY cổng http:** cổng 8261 bị agent khác bind 127.0.0.1 trước — `python -m http.server 8261`
+  (bind mọi giao diện) VẪN chạy được ⇒ lượt chụp đầu chụp NHẦM worktree của agent kia (ảnh vẫn hộp cũ) ⇒ luôn
+  `--bind 127.0.0.1` (trùng cổng báo lỗi ngay) + kiểm `GET /js/lm/<tên>.js` trong log server. Sân lát đá 6,5 m trước mặt tiền
+  (+0,1 m, theo ground). Va chạm: cả footprint cao 9,1 m. **Đo:** lm_check TIER 3 21,4 k tam giác / TIER 1 7,4 k, 5 call (stucco,
+  glass, louvre, stone, chữ; flat ≈ 0), 0 suy biến/NaN/đỉnh xa. A/B cùng phiên khoá GPU (`?lmproc=off` = nhánh hạ tầng) 24 góc
+  views_std + 9 góc Triển lãm: RTX 4060 tier 3: tổng call −0,12 %, tam giác +0,39 % (góc thấy nhà +0,7–1,2 % ≈ +21 k); 890M tier 1
+  (lite): call −0,18 %, tam giác +0,22 % (+7 k); hộp cũ + 9 cờ tốn 1–2 call hơn bản mới. 890M fps không đổi (59–60); RTX 4060 lượt
+  đầu lệch fps ngẫu nhiên (tl_air 58→34, máy dùng chung) ⇒ đo lặp 2 vòng A/B xen kẽ 3 góc: 60,0–60,5 fps cả hai, p95 18–19,5 ms. Cổng: node --check, lm_check --both, waterbfs, check_assets, check_herokit
+  708/708, diag full RTX 4060 + lite 890M 0 lỗi JS. Ảnh REAL|GAME + lượt lặp: `C:/Users/Admin/hp-world-work/lmproc/tl/`.
 
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).

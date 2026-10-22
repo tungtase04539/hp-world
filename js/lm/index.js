@@ -23,7 +23,7 @@ export const LM_MODULES = {
   lechan: null,     // Tượng đài Nữ tướng Lê Chân + quảng trường
   quanhoa: null,    // Quán Hoa (dải phố hoa)
   thptnq: null,     // THPT Ngô Quyền (cổng + khuôn viên)
-  trienlam: null,   // Trung tâm Triển lãm và Mỹ thuật
+  trienlam: 'trienlam.js',   // Trung tâm Triển lãm và Mỹ thuật
 };
 
 // ===== MỤC TIÊU: key dữ liệu (LM_POLY/LM/lmMasses), tên chính thức, dấu vết CŨ cần gỡ khi bản tự dựng thay =====
