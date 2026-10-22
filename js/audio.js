@@ -16,6 +16,8 @@ let engOsc = null, engOsc2 = null, engGain = null, engFilter = null;
 let muted = false;
 let started = false;
 let noiseBuf = null;
+// D1-23: feel xe đang lái + rít lốp + "cộc" ổ gà (node chỉ tạo khi có người lái).
+let feel = null, _sq = 0, _sqG = null, _thuds = 0, _thudT = -9, _tFeat = 0, _engHz = 0;
 
 function makeNoise(seconds, brown) {
   const len = Math.floor(ctx.sampleRate * seconds);
@@ -160,13 +162,29 @@ export function updateAudio(dt, env) {
   lerpTo(insectGain.gain, 0.022 * Math.max(0, night - 0.25) * (1 - 0.6 * traffic) * (1 + (env.green || 0)), k * 0.5);
   // máy xe mình đang lái
   const eng = env.engine;
+  if (feel && !_sqG) mkSq();
   if (eng >= 0) {
     lerpTo(engGain.gain, 0.09 + 0.05 * eng, Math.min(1, dt * 5));
-    const f = 34 + 78 * eng;
-    lerpTo(engOsc.frequency, f, Math.min(1, dt * 4)); lerpTo(engOsc2.frequency, f * 0.507, Math.min(1, dt * 4));
-    lerpTo(engFilter.frequency, 380 + 900 * eng, Math.min(1, dt * 4));
+    if (feel) {
+      const r = Math.min(1, Math.max(0, +feel.rpm || 0));
+      const f = 34 + 78 * r, kf = Math.min(1, Math.min(1, dt * 12) + (feel.shift ? 0.35 : 0));
+      lerpTo(engOsc.frequency, f, kf); lerpTo(engOsc2.frequency, f * 0.507, kf);
+      lerpTo(engFilter.frequency, 380 + 900 * r, Math.min(1, dt * 4));
+    } else {
+      const f = 34 + 78 * eng;
+      lerpTo(engOsc.frequency, f, Math.min(1, dt * 4)); lerpTo(engOsc2.frequency, f * 0.507, Math.min(1, dt * 4));
+      lerpTo(engFilter.frequency, 380 + 900 * eng, Math.min(1, dt * 4));
+    }
+    _engHz = engOsc.frequency.value;
     lerpTo(windGain.gain, 0.06 * eng * eng, k);
   } else { lerpTo(engGain.gain, 0, Math.min(1, dt * 4)); lerpTo(windGain.gain, 0, k); }
+
+  // rít lốp theo slip + "cộc" khi bump > 0,25 (~8 lần/s); feel null = tắt dần.
+  _tFeat += dt;
+  const sl = feel ? Math.min(1, Math.max(0, +feel.slip || 0)) : 0;
+  _sq += (sl - _sq) * Math.min(1, dt * 8);
+  if (_sqG) _sqG.gain.value = _sq * 0.12;
+  if (feel && feel.bump > 0.25 && _tFeat - _thudT > 0.125) { _thudT = _tFeat; thud(ctx.currentTime); }
 
   const now = ctx.currentTime;
   // còi: xe bị chắn (traffic.js) + lác đác theo mật độ ban ngày
@@ -250,4 +268,24 @@ export function sfx(kind) {
       note(240, t0, 0.3, 'sine', 0.3);
       break;
   }
+}
+
+// feel xe đang lái {rpm, gear, shift, slip, bump} hoặc null khi xuống xe.
+export function setVehicleFeel(f) {
+  feel = f && typeof f === 'object' ? f : null;
+  if (!feel) { _sq = 0; if (_sqG) _sqG.gain.value = 0; }
+}
+// QA: cao độ máy thật khung này, mức rít 0..1, số "cộc" từ lúc mở.
+export function stats() { return { engHz: _engHz, squeal: _sq, thuds: _thuds }; }
+
+function mkSq() {
+  const n = loopSrc(noiseBuf), b = ctx.createBiquadFilter(), g = ctx.createGain();
+  b.type = 'bandpass'; b.frequency.value = 2500; b.Q.value = 1.5;
+  n.connect(b); b.connect(g); g.connect(master); _sqG = g;
+}
+function thud(t) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.1);
+  g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.12); _thuds++;
 }

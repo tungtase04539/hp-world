@@ -197,9 +197,11 @@ test('erase: kick 9 + 4009, no RAM line resurfaces, personal tables gone, tombst
     [other.account.id, other.account.displayName, g.account.id, g.account.displayName, json([
       { ref: 8, at: T0, name: g.account.displayName, accountId: g.account.id, text: 'câu bị báo cáo', who: 'target', mark: true },
     ])]);
-  // a filter report about G built from G's OWN blocked line (address / self-harm): its snapshot is personal data
-  const filterG = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, context)
-      VALUES ('filter', $1, $2, 0, 'self_harm,address', $3::jsonb) RETURNING id`,
+  // a filter report about G built from G's OWN blocked line (address / self-harm): its snapshot is personal data.
+  // Đợt 1 (spec §0 luật 11 + quyết định chủ dự án 3): a filter report that is still OPEN is held as evidence (see
+  // erase_hold.test.js) — this Đợt 0 case is the already-handled ('dismissed') report, which is still purged.
+  const filterG = await db.one(`INSERT INTO reports (source, target_id, target_name, reason, detail, context, status)
+      VALUES ('filter', $1, $2, 0, 'self_harm,address', $3::jsonb, 'dismissed') RETURNING id`,
     [g.account.id, g.account.displayName, json([
       { ref: 12, at: T0, name: g.account.displayName, accountId: g.account.id, text: 'nhà mình ở số 1 đường ABC', action: 'block' },
     ])]);

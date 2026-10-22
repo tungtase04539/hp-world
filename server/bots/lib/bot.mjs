@@ -9,10 +9,14 @@
 // idle, and the abuse classes (abuse.mjs). Every bot reports into the worker-wide stats object `W` plus its own record.
 import WebSocket from 'ws';
 import {
-  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, decodeS2C,
+  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, decodeS2C,
 } from '../../../js/shared/codec.js';
-import { S2C, SYS, CLOSE, CHANNEL, EVENT, PROTO_VERSION, SNAP_FLAG, CHAT_CODE } from '../../../js/shared/protocol.js';
+import {
+  S2C, SYS, CLOSE, CHANNEL, EVENT, PROTO_VERSION, SNAP_FLAG, CHAT_CODE, ACTION, CAPS,
+} from '../../../js/shared/protocol.js';
 import { MODE, SPEED, ACCEL, MODE_VMAX, STATE_HZ_MOVING, STATE_HZ_IDLE, AOI, PING_FAST_S, REJOIN_SNAP_M } from '../../../js/shared/constants.js';
+import { EMOTES } from '../../../js/shared/emotes.js';
+import { OUTFITS, PROPS } from '../../../js/shared/roleplay.js';
 import { packState } from '../../../js/shared/quant.js';
 import { ClockSync } from '../../../js/shared/clock.js';
 import { pickSpawn } from '../../../js/shared/spawns.js';
@@ -23,6 +27,8 @@ import { CLEAN, NICKS } from './phrases.mjs';
 const W8 = new Writer(1024);      // one writer per process: ws copies on send (client frames are masked into a new buffer)
 const SPEED_MUL = 0.9;            // honest bots stay 10 % under the mode's max speed
 const SWITCH_SETTLE_MS = 1200;    // after slowing for a slower mode, wait > the 1 s validation window before switching
+// D1-8 role-play bot: valid ids only; 23 (doze) is SIT-only, so the WALK filter below already never picks it.
+const WALK_EMOTES = EMOTES.filter((e) => e.modes.includes(MODE.WALK)).map((e) => e.id);
 
 export class Bot {
   constructor(spec, ctx) {
@@ -51,6 +57,8 @@ export class Bot {
     this.recv = null;         // abuse scenario: received chat log
     this.onMessageHook = null; this.onLiveHook = null; this.onCloseHook = null;   // abuse.mjs hooks
     this.netemOut = null; this.netemIn = null;
+    this.actId = 0;           // ACTION reqId counter (roleplay bots)
+    this.rp = null;           // {outfitAt, propDone, emoteAt, emoteEveryS} when spec.roleplay is on
     this.stopped = false;
   }
 
@@ -210,6 +218,8 @@ export class Bot {
       if (!this.placed) this._place(m.spawn.x, m.spawn.z, m.spawn.yaw);
       else if (!wasResume) this._rejoin(m.spawn.x, m.spawn.z, m.spawn.yaw);
       this.sendRaw(encodeReady(W8));
+      // D1-8: opt-in role-play bot (Playwright P8) — CAPS + one outfit right after READY; frames stay ordered.
+      if (this.s.roleplay) this._roleplayStart(now);
     } else if (!this.placed) {
       const sp = this.spawnHint && Number.isFinite(this.spawnHint.x) ? this.spawnHint : pickSpawn(null, this.rand);
       this._place(sp.x, sp.z, sp.yaw || 0);
@@ -396,6 +406,7 @@ export class Bot {
     this.posT = now;          // the position after _move below is the position AT `now` (STATE clientMs, stateMsg)
     if (this.tickHook && this.tickHook(this, now, dt) === true) return;
     this._move(now, dt);
+    if (this.rp) this._roleplayTick(now);
     if (now >= this.nextStateAt) this._sendState(now);
     if (now >= this.nextPingAt) {
       this._sendPing(now);
@@ -423,6 +434,35 @@ export class Bot {
 
   _chatGap() { const [a, b] = this.s.chatEveryS || [30, 90]; return (a + this.rand() * (b - a)) * 1000; }
   _expo(mean) { return -Math.log(1 - this.rand()) * mean; }
+
+  // ---- role-play bot (D1-8, opt-in spec.roleplay) -----------------------------------------------------------------
+  _sendAction(type, target, arg) {
+    this.actId = (this.actId + 1) & 0xffff;
+    return this.sendRaw(encodeAction(W8, this.actId, type, target, arg));
+  }
+  // Right after READY: CAPS handshake, then one valid outfit. The prop follows ≥ 2 s later (the server's shared gate).
+  _roleplayStart(now) {
+    this._sendAction(ACTION.CAPS, 0, CAPS.SOCIAL1);
+    this._sendAction(ACTION.OUTFIT, 0, Math.floor(this.rand() * OUTFITS.length));
+    this.rp = {
+      outfitAt: now, propDone: false,
+      emoteAt: now + 3000 + this.rand() * 3000,
+      emoteEveryS: Array.isArray(this.s.emoteEveryS) ? this.s.emoteEveryS : [10, 25],
+    };
+  }
+  _roleplayTick(now) {
+    const rp = this.rp;
+    if (!rp.propDone && now - rp.outfitAt >= 2100) {
+      rp.propDone = true;
+      this._sendAction(ACTION.PROP, 0, Math.floor(this.rand() * PROPS.length));
+    }
+    if (now >= rp.emoteAt) {
+      const [a, b] = rp.emoteEveryS;
+      const gap = Math.max(3, Math.min(a, b) + this.rand() * Math.abs(b - a));   // ≥ the 1,5 s server gate
+      rp.emoteAt = now + gap * 1000;
+      if (this.mode === MODE.WALK) this._sendAction(ACTION.EMOTE, 0, WALK_EMOTES[Math.floor(this.rand() * WALK_EMOTES.length)]);
+    }
+  }
 
   _setMode(mode) {
     // switching to a slower mode while fast: slow down first, switch after the validation window has passed

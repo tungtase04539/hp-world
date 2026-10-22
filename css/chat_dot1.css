@@ -1,0 +1,25 @@
+/* css/chat_dot1.css — D1-15: ô chat gõ tiếng Việt (IME) + kênh + dòng tin riêng / ghế đá. */
+/* 16 px: iOS không tự phóng to trang khi focus ô nhập. Không có maxlength — giới hạn 140 điểm mã bằng js/ui/ime.js. */
+#chatInput { font-size: 16px; }
+/* Nút Gửi ≥ 48 px (ngón tay). Quy tắc #chatForm > button 44 px của Đợt 0 vẫn giữ cho 👥/💬. */
+#chatForm > #chatSendBtn { min-height: 48px; min-width: 48px; padding: 0 16px; }   /* thắng #chatForm > button (Opus sửa sau P4: đo 44 px) */
+/* Thanh chọn kênh: chỉ hiện khi chat mở và có nhiều hơn một kênh (hoặc kênh khác Quanh đây). */
+#chatChannels { display: flex; gap: 6px; flex-wrap: wrap; }
+#chatChannels.hidden { display: none; }
+#chatBox:not(.open) #chatChannels { display: none; }
+.chatChanBtn { min-height: 48px; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.28);
+  background: rgba(8,22,36,.9); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.chatChanBtn.on { border-color: rgba(255,210,77,.85); background: rgba(255,210,77,.2); color: #ffe08a; font-weight: 700; }
+/* Dòng tin riêng: tím nhạt; dòng ghế đá: xanh lá nhạt. Viền trái để phân biệt ngay cả khi đọc nhanh. */
+.chatLine.dm { background: rgba(158,120,230,.26); border-left: 3px solid #b79bf0; border-radius: 8px; padding: 3px 7px; }
+.chatLine.bench { background: rgba(92,190,120,.24); border-left: 3px solid #74d292; border-radius: 8px; padding: 3px 7px; }
+.chatTag { font-weight: 700; }
+.chatLine.dm .chatTag { color: #d9c8ff; }
+.chatLine.bench .chatTag { color: #b8f0c8; }
+/* Nút tên trong dòng ghế đá (mở Báo cáo/Chặn) giữ dáng chữ như nhãn, không phải nút xám của trình duyệt. */
+.chatLine.bench .chatName.chatTag { background: none; border: none; padding: 0; font: inherit; font-weight: 700;
+  color: #b8f0c8; text-shadow: inherit; text-align: left; cursor: pointer; }
+/* Cảm ứng: nút tên ghế đá (lối DUY NHẤT vào Báo cáo/Chặn của dòng ghế đá) cao ≥ 32 px như tên dòng .say của Đợt 0
+   (css/style.css) — đệm 7 px bù bằng lề âm nên dòng chỉ cao thêm 7 px đầu/cuối. Vòng sửa 1. */
+body.touch .chatLine.bench { padding-top: 7px; padding-bottom: 7px; }
+body.touch .chatLine.bench .chatName.chatTag { padding: 7px 2px; margin: -7px -2px; min-height: 32px; }

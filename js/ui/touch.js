@@ -1,0 +1,299 @@
+// js/ui/touch.js — D1-14: điều khiển chạm thế hệ 2 (DOT1_SPEC §0.1 dòng "Điều khiển chạm thế hệ 2").
+// - KHÔNG có lớp phủ trong suốt nửa trái. Một listener `pointerdown` (pointerType touch) ở pha BẮT trên
+//   `document`: chạm rơi vào HUD (nút/ô nhập/tên người/menu/thẻ) → bỏ qua để HUD tự xử lý; chạm nửa trái →
+//   joystick HIỆN NGAY CHỖ CHẠM (bán kính 60 px); chạm nửa phải → để đường pointer* sẵn có của main.js
+//   xoay camera / chụm 2 ngón zoom.
+// - Nút ngữ cảnh 72 px đổi nhãn theo `on('prompt')`; nút nhảy 56 px; trên xe: thanh ga/phanh dọc 40 % màn
+//   (kéo lên ga, kéo xuống phanh, nhả về 0) + nút còi 56 px.
+// - Chống cử chỉ hệ thống: touch-action:none + preventDefault (css/touch.css) + chặn gesturestart/gesturechange
+//   của Safari iOS (user-scalable=no bị bỏ qua → chụm 2 ngón trên HTML sẽ phóng cả trang).
+// Khởi động ở `early` (đăng ký worldReady): chỉ cần DOM + input, không đợi ctx đầy đủ của thế giới.
+import { on } from '../gamehooks.js';
+import { t, onLangChange } from '../i18n.js';
+import {
+  setJoystick, setThrottle, setAutoRun, isAutoRun, pressJump, pressInteract, showTouchUI,
+} from '../input.js';
+import { TOUCH, zoneOf, joyVector, autoRunStep, contextKey, throttleFromSlider } from './touchmath.js';
+
+// Đúng danh sách §D1-14: chạm vào các phần tử này KHÔNG BAO GIỜ thành joystick.
+const SKIP = 'button, input, textarea, select, a, [data-hud], #chatBox, #chatForm, .menu, .card';
+// HUD không phải nút (khung chat, bảng, thẻ…) — lấy hình chữ nhật ĐANG HIỆN ở mỗi lần chạm (rẻ, luôn mới).
+// Vòng sửa 1: KHÔNG có #prompt (chỉ là nhãn — bấm bằng nút ngữ cảnh); #chatBox chỉ tính khi đang MỞ (khung đóng có
+// pointer-events:none nhưng vẫn chiếm chỗ ngay trên vùng ngón cái trái → kéo ở đó từng xoay camera thay vì hiện joystick).
+const HUD_IDS = ['topRight', 'questPanel', 'minimap', 'chatBox', 'dialogue', 'infoPanel',
+  'minigame', 'helpModal', 'rotateHint', 'chatMenu', 'playersPanel', 'supportLine', 'toast', 'banner'];
+
+let els = null;              // các phần tử DOM (null = chưa dựng xong / không có DOM)
+let bound = false;
+let mounted = false;
+let lastKey = null;          // khoá i18n đang hiện trên nút ngữ cảnh
+let joyId = null, joyOx = 0, joyOy = 0;
+let joySt = { since: 0, locked: false };
+let joyFwd = 0;              // trục dọc cuối của ngón đang giữ (tự chạy kiểm MỖI KHUNG — ngón giữ yên không phát pointermove)
+let thrId = null, thrY0 = 0, thrH = 0;
+let hideTimer = 0;
+
+const domReady = () => typeof document !== 'undefined' && typeof document.getElementById === 'function';
+
+function byId(id) { return domReady() ? document.getElementById(id) : null; }
+
+function hudRects() {
+  const out = [];
+  const push = (el) => {
+    if (!el || el.classList.contains('hidden') || typeof el.getBoundingClientRect !== 'function') return;
+    if (el.id === 'chatBox' && !el.classList.contains('open')) return;
+    const r = el.getBoundingClientRect();
+    if (r && r.width > 0 && r.height > 0) out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+  };
+  for (const id of HUD_IDS) push(byId(id));
+  // Tương lai: module Đợt 1 khác chỉ cần đánh dấu `data-hud` cho bảng của mình.
+  if (typeof document.querySelectorAll === 'function') {
+    let list = [];
+    try { list = document.querySelectorAll('[data-hud]'); } catch (err) { list = []; }
+    for (const el of list) push(el);
+  }
+  return out;
+}
+
+// Chạm vào phần tử HUD? (nút, ô nhập, tên người trong chat, menu, thẻ…)
+function isUiTarget(target) {
+  try { return !!(target && typeof target.closest === 'function' && target.closest(SKIP)); }
+  catch (err) { return false; }
+}
+
+function ensureEls() {
+  if (els) return true;
+  if (!domReady()) return false;
+  const joy = byId('joystick'), knob = byId('joyKnob'), ctx = byId('ctxBtn');
+  const jump = byId('btnJumpT'), horn = byId('btnHorn'), thr = byId('throttle'), thrKnob = byId('throttleKnob');
+  const badge = byId('autoRunBadge'), runText = byId('autoRunText');
+  if (!joy || !knob || !ctx || !jump || !horn || !thr || !thrKnob || !badge || !runText) return false;
+  els = { joy, knob, ctx, jump, horn, thr, thrKnob, badge, runText };
+  bindUi();
+  applyLabels();
+  setMounted(mounted);
+  return true;
+}
+
+function bindUi() {
+  if (bound) return;
+  bound = true;
+  // --- Joystick: bắt ở pha bắt trên document; HUD và nửa phải do đường cũ xử lý ---
+  document.addEventListener('pointerdown', onPointerDown, { capture: true, passive: false });
+  window.addEventListener('pointermove', onPointerMove, { capture: true, passive: false });
+  window.addEventListener('pointerup', onPointerEnd, true);
+  window.addEventListener('pointercancel', onPointerEnd, true);
+  // touchmove phải non-passive + preventDefault khi đang kéo joystick/ga (không cho trang cuộn theo ngón).
+  document.addEventListener('touchmove', (e) => {
+    if (joyId !== null || thrId !== null) e.preventDefault();
+  }, { passive: false });
+  // Safari iOS bỏ qua user-scalable=no: chặn phóng to cả trang bằng 2 ngón.
+  for (const ev of ['gesturestart', 'gesturechange']) {
+    document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAutoRun(); });
+
+  els.ctx.addEventListener('pointerdown', (e) => { e.preventDefault(); pressInteract(); }, { passive: false });
+  els.jump.addEventListener('pointerdown', (e) => { e.preventDefault(); pressJump(); }, { passive: false });
+  els.horn.addEventListener('pointerdown', (e) => { e.preventDefault(); pressJump(); }, { passive: false });
+  els.thr.addEventListener('pointerdown', onThrottleDown, { passive: false });
+}
+
+// ---------- Joystick ----------
+function showJoystick(x, y) {
+  clearTimeout(hideTimer);
+  els.joy.classList.remove('hidden', 'fade');
+  els.joy.style.left = x + 'px';
+  els.joy.style.top = y + 'px';
+  setKnob(0, 0);
+}
+function setKnob(dx, dy) {
+  els.knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+}
+function hideJoystick() {
+  clearTimeout(hideTimer);
+  els.joy.classList.add('fade');
+  hideTimer = setTimeout(() => {
+    els.joy.classList.add('hidden');
+    els.joy.classList.remove('fade', 'locked');
+  }, 150);
+}
+
+function applyJoy(px, py) {
+  if (joyId === null) return;
+  const v = joyVector(joyOx, joyOy, px, py);
+  if (mounted) {                                        // trên xe: trục ngang CHỈ lái
+    setKnob(v.x * TOUCH.JOY_R, 0);
+    setJoystick(v.x, 0);
+    return;
+  }
+  setKnob(v.x * TOUCH.JOY_R, -v.y * TOUCH.JOY_R);
+  setJoystick(v.x, v.y);
+  joyFwd = v.y;
+  tickAutoRun();
+}
+// Opus (sóng B): gọi cả ở mỗi khung + lúc thả — trước đây chỉ gọi khi pointermove nên giữ yên ngón 1 s không bao giờ khoá.
+function tickAutoRun() {
+  if (joyId === null || mounted || !els) return;
+  autoRunStep(joySt, joyFwd, performance.now());
+  els.joy.classList.toggle('locked', joySt.locked);       // ⟳ khi đã khoá tự chạy
+}
+
+function cancelAutoRun() {
+  joySt.locked = false;
+  joySt.since = 0;
+  setAutoRun(false);
+  if (els) { els.joy.classList.remove('locked'); setBadge(false); }
+}
+function setBadge(onNow) {
+  if (!els) return;
+  els.badge.classList.toggle('hidden', !onNow);
+  if (onNow) els.runText.textContent = t('autoRunOn');
+}
+
+function onPointerDown(e) {
+  if (e.pointerType !== 'touch') return;               // chuột/bút: đường cũ
+  const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+  // Chạm lại NỬA TRÁI = thôi tự chạy (kể cả khi rơi vào HUD: chat/báo cáo/chặn vẫn nhận chạm bình thường).
+  if (e.clientX < vw / 2) cancelAutoRun();
+  if (isUiTarget(e.target)) return;                    // HUD tự xử lý (chat, báo cáo/chặn vẫn chạm được)
+  if (!ensureEls()) return;
+  if (zoneOf(e.clientX, e.clientY, vw, vh, hudRects()) !== 'joy') return;   // 'cam' để main.js xoay camera
+  if (joyId !== null) return;                          // đã có ngón đang giữ joystick
+  showTouchUI();
+  joyId = e.pointerId;
+  joyOx = e.clientX; joyOy = e.clientY;
+  joySt = { since: 0, locked: false };
+  showJoystick(joyOx, joyOy);
+  applyJoy(joyOx, joyOy);                              // hiệu lực ngay (≤ 2 khung sau touchstart)
+  try {
+    const cap = e.target && e.target.setPointerCapture ? e.target : document.documentElement;
+    if (cap && cap.setPointerCapture) cap.setPointerCapture(e.pointerId);
+  } catch (err) { /* trình duyệt cũ: vẫn chạy nhờ listener document */ }
+  // Chặn canvas (và mọi listener phía sau) nhận ngón này → camera không xoay theo joystick.
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+function onPointerMove(e) {
+  if (e.pointerId === joyId) { e.preventDefault(); applyJoy(e.clientX, e.clientY); return; }
+  if (e.pointerId === thrId) { e.preventDefault(); applyThrottle(e.clientY); }
+}
+
+function endJoy(e) {
+  if (e.pointerId !== joyId) return;
+  tickAutoRun();
+  joyId = null; joyFwd = 0;
+  setKnob(0, 0);
+  if (!mounted && joySt.locked) {
+    // Đã khoá tự chạy: thả tay vẫn chạy đều; chạm lại nửa trái để dừng.
+    setJoystick(0, 0);
+    setAutoRun(true);
+    setBadge(true);
+  } else {
+    setJoystick(0, 0);
+    joySt.locked = false;
+    joySt.since = 0;
+    els.joy.classList.remove('locked');
+  }
+  hideJoystick();
+}
+
+// ---------- Thanh ga / phanh (trên xe) ----------
+function onThrottleDown(e) {
+  if (!ensureEls()) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const r = els.thr.getBoundingClientRect();
+  thrId = e.pointerId;
+  thrY0 = e.clientY;
+  thrH = r && r.height > 0 ? r.height : Math.round((window.innerHeight || 600) * 0.4);
+  setThrottle(0);
+  setThrKnob(0);
+  try { if (els.thr.setPointerCapture) els.thr.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
+}
+function setThrKnob(f) {
+  // f > 0 = ga: núm lên; f < 0 = phanh: núm xuống.
+  const max = Math.max(1, thrH / 2 - 26);
+  els.thrKnob.style.transform = `translate(calc(-50% + 0px), calc(-50% - ${f * max}px))`;
+}
+function applyThrottle(py) {
+  const f = throttleFromSlider(py - thrY0, thrH);
+  setThrottle(f);
+  setThrKnob(f);
+}
+function endThrottle(e) {
+  if (e.pointerId !== thrId) return;
+  thrId = null;
+  setThrottle(0);
+  if (els) setThrKnob(0);
+}
+
+function onPointerEnd(e) { endJoy(e); endThrottle(e); }
+
+// ---------- Trạng thái lên/xuống xe ----------
+function setMounted(v) {
+  mounted = !!v;
+  if (mounted) { cancelAutoRun(); setJoystick(0, 0); setThrottle(0); }
+  else setThrottle(0);
+  if (!els) return;
+  els.jump.classList.toggle('hidden', mounted);
+  els.horn.classList.toggle('hidden', !mounted);
+  els.thr.classList.toggle('hidden', !mounted);
+  if (mounted) { els.thrKnob.style.transform = 'translate(-50%, -50%)'; }
+}
+
+// ---------- Nút ngữ cảnh + nhãn i18n ----------
+function onPrompt(act) {
+  lastKey = contextKey(act);
+  if (!lastKey) {
+    if (els) { els.ctx.classList.add('hidden'); els.ctx.textContent = ''; els.ctx.removeAttribute('aria-label'); }
+    return;
+  }
+  if (els) {
+    els.ctx.textContent = t(lastKey);
+    els.ctx.setAttribute('aria-label', t(lastKey));
+    els.ctx.classList.remove('hidden');
+  }
+}
+
+function applyLabels() {
+  if (!els) return;
+  els.jump.title = t('touchJump');
+  els.jump.setAttribute('aria-label', t('touchJump'));
+  els.horn.title = t('touchHorn');
+  els.horn.setAttribute('aria-label', t('touchHorn'));
+  els.thr.title = t('touchThrottle');
+  els.thr.setAttribute('aria-label', t('touchThrottle'));
+  if (lastKey) {
+    els.ctx.textContent = t(lastKey);
+    els.ctx.setAttribute('aria-label', t(lastKey));
+  }
+  if (!els.badge.classList.contains('hidden')) els.runText.textContent = t('autoRunOn');
+}
+
+function syncBadge() {
+  tickAutoRun();
+  // releaseKeys (mở chat / đóng bảng) tắt cờ tự chạy bên input.js → ẩn huy hiệu theo.
+  if (els && isAutoRun() === false && !els.badge.classList.contains('hidden')) setBadge(false);
+}
+
+function setup() {
+  if (!ensureEls()) return;
+  setMounted(mounted);
+  syncBadge();
+}
+
+// `early` chạy lúc màn tiêu đề: đăng ký móc; thế giới xong mới dựng phần điều khiển.
+export function early() {
+  if (!domReady()) return;
+  on('worldReady', setup);
+  on('mount', setMounted);
+  on('prompt', onPrompt);
+  on('frame', syncBadge);
+  onLangChange(applyLabels);
+}
+
+// `init` rỗng có chủ ý: D1-14 khởi động ở `early` (điều khiển chạm chỉ cần DOM + input, không cần ctx thế giới).
+// Giữ đúng hợp đồng khung §2.9 (js/dot1.js gọi cả `early` và `init`).
+export function init() {}

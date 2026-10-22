@@ -26,8 +26,10 @@ test('protocol: Dot 0 codes are appended, PROTO_VERSION stays 1', () => {
   // new enums
   assert.deepEqual({ ...P.PLAYTIME_KIND }, { REMINDER: 1, WARN: 2, OVER: 3 });
   assert.deepEqual({ ...P.CHAT_MODE }, { PRESET: 0, FREE: 1 });
+  // Đợt 1 (D1-1, DOT1_SPEC §2.1) appends the three trust-ladder reasons; the Đợt 0 values do not move.
   assert.deepEqual({ ...P.CHAT_MODE_REASON }, {
     NONE: 0, AGE: 1, NEW_ACCOUNT: 2, PLAY_TIME: 3, SANCTION: 4, SWITCH_OFF: 5, UNKNOWN_AGE: 6,
+    BACKLOG: 7, REPORTS: 8, OWNER_CAP: 9,
   });
   for (const o of [P.CHAT_CODE, P.EVENT, P.KICK_REASON, P.API_ERR, P.PLAYTIME_KIND, P.CHAT_MODE, P.CHAT_MODE_REASON]) {
     assert.ok(Object.isFrozen(o));

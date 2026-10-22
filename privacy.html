@@ -79,10 +79,16 @@
 
   <h2>1. Ai được chơi</h2>
   <p>Khi vào chơi lần đầu, bạn chọn nhóm tuổi của mình. <b>Trẻ dưới 12 tuổi không được chơi.</b> Người chơi dưới 18 tuổi
-  chỉ được chơi tối đa <b>60 phút mỗi ngày</b> và máy chủ tự đếm giờ. Người chơi dưới 16 tuổi, tài khoản chưa khai nhóm tuổi
-  và tài khoản mới (chưa đủ một ngày hoặc chưa chơi đủ 60 phút) chỉ dùng được các câu chat soạn sẵn.
+  chỉ được chơi tối đa <b>60 phút mỗi ngày</b> và máy chủ tự đếm giờ. Người chơi dưới 16 tuổi và tài khoản chưa khai nhóm
+  tuổi <b>chỉ dùng được các câu chat soạn sẵn</b>. Người từ 16 tuổi mở quyền gõ chữ tự do dần dần: ở <b>mức 1</b> (tài khoản
+  ít nhất 1 ngày, đã chơi ít nhất 60 phút, 7 ngày không vi phạm) chỉ gõ chữ tự do được khi <b>ngồi ghế đá</b>; ở <b>mức 2</b>
+  (ít nhất 3 ngày, ít nhất 2 giờ chơi, 14 ngày không vi phạm) mới gõ chữ tự do được ở chat quanh đây và trong tin riêng.
+  Thời gian đứng yên không làm gì không được tính là giờ chơi.
   Nếu lỡ chọn nhầm, bạn tự đổi được sang nhóm tuổi <b>nhỏ hơn</b> bằng nút <b>Đổi nhóm tuổi</b> trong bảng
   <b>👥 Người chơi quanh đây</b>; đổi lên nhóm lớn hơn thì không tự làm được trong trò chơi.</p>
+  <p>Trong trò chơi, người chơi mở dần quyền trò chuyện theo <b>mức tin cậy</b> (Mới đến, Người quen, Người phố) do máy chủ
+  tự tính từ dữ liệu thật. <b>Người chơi dưới 16 tuổi không bao giờ đọc được chữ tự do của bất kỳ ai</b> — chỉ nhận các câu
+  chat soạn sẵn và cử chỉ.</p>
 
   <h2>2. Trò chơi lưu gì trên máy chủ</h2>
   <ul>
@@ -103,6 +109,26 @@
       hoặc lời nói về chuyện tự làm hại mình, dòng đó bị chặn (không ai thấy), và máy chủ tạo một báo cáo gồm biệt danh của bạn
       cùng các dòng đó để chủ dự án kịp hỏi han, giúp đỡ.</li>
     <li><b>Lịch sử xử lý vi phạm</b> (khoá chat, cấm vào…) — để tái phạm bị xử lý nặng hơn. Trong đó không có nội dung chat.</li>
+    <li><b>Danh sách bạn bè</b>: hai chiều (mỗi chiều một dòng), số bạn dùng để gọi nhau trong game, <b>cách kết bạn</b>
+      (mời trà đá hay mã trao tay) và thời điểm kết bạn. Kèm <b>cài đặt riêng tư</b>: cho bạn bè thấy khu đang ở (chỉ áp
+      dụng cho người từ 16 tuổi), cho bạn bè thấy đang chơi, nhận lời mời trà đá.</li>
+    <li><b>Mã kết bạn trao tay</b>: máy chủ chỉ lưu <b>bản băm một chiều</b> của mã, không lưu mã gốc. Mã hết hạn sau
+      <b>10 phút</b> và được xoá <b>1 ngày sau khi hết hạn</b>; số lần nhập sai chỉ giữ trong bộ nhớ máy chủ 1 giờ.</li>
+    <li><b>Link hẹn "gặp tôi ở đây"</b>: máy chủ chỉ lưu <b>bản băm</b> của mã link. Link <b>chính xác</b> (chỉ người từ 16
+      tuổi tạo được) lưu toạ độ nhân vật do máy chủ ghi lúc tạo, hết hạn sau <b>2 giờ</b>; link <b>khu công cộng</b> hết hạn
+      sau <b>7 ngày</b> và <b>không có toạ độ</b>. Cả hai loại được xoá <b>1 ngày sau khi hết hạn</b>. Đường link không bao
+      giờ chứa toạ độ; bạn xem và tự huỷ link của mình được.</li>
+    <li><b>Tin riêng</b> giữa hai người bạn: lưu như nhật ký chat <b>14 ngày</b> (kèm người nhận, để xử lý báo cáo),
+      <b>không kèm vị trí</b> của người gửi. Chủ dự án <b>chỉ đọc được</b> tin riêng và tin ghế đá khi chúng nằm trong một
+      báo cáo (của người trong cuộc, hoặc báo cáo tự động của bộ lọc) — trang quản trị không có chỗ nào khác để xem hay tìm
+      chúng.</li>
+    <li><b>Tin ở ghế đá</b>: lưu như nhật ký chat <b>14 ngày</b>, kèm <b>toạ độ chỗ ghế</b> (không phải vị trí của bạn).</li>
+    <li><b>Trang phục nhập vai và đồ cầm tay</b>: lưu cùng nhân vật (mã số trang phục/đồ cầm), xoá cùng nhân vật.</li>
+    <li><b>Mức tin cậy</b>: không lưu "mức" như một quyền đã cấp — máy chủ tính lại từ dữ liệu. Máy chủ có lưu các mốc thời
+      gian cần cho việc tính (lúc bắt đầu tính tuổi hiệu dụng, lần đầu đạt mức 1/mức 2/quyền gõ chữ tự do), số giây đứng
+      không, lần chơi gần nhất và <b>trần mức</b> (nếu chủ dự án đặt).</li>
+    <li><b>Lời mời trà đá, chỗ ngồi ghế đá và cử chỉ</b> chỉ nằm trong <b>bộ nhớ của máy chủ</b> (cử chỉ: vòng nhớ 10 phút),
+      không ghi vào cơ sở dữ liệu — trừ khi chúng được chụp vào ngữ cảnh của một báo cáo.</li>
   </ul>
 
   <h2>3. Trò chơi KHÔNG hỏi và KHÔNG lưu trong tài khoản</h2>
@@ -127,6 +153,12 @@
         <tr><td>Báo cáo bị bỏ qua</td><td>xoá hoàn toàn sau 90 ngày</td></tr>
         <tr><td>Báo cáo đã xử lý (chỉ còn siêu dữ liệu)</td><td>xoá sau 365 ngày</td></tr>
         <tr><td>Báo cáo chưa được xử lý (biệt danh, lý do)</td><td>xoá sau 365 ngày</td></tr>
+        <tr><td>Mã kết bạn (chỉ bản băm)</td><td>hết hạn sau 10 phút; xoá 1 ngày sau khi hết hạn</td></tr>
+        <tr><td>Link hẹn (chỉ bản băm của mã; link chính xác có toạ độ do máy chủ ghi)</td><td>hết hạn sau 2 giờ (chính xác) hoặc 7 ngày (khu công cộng); xoá 1 ngày sau khi hết hạn</td></tr>
+        <tr><td>Tin riêng và tin ghế đá</td><td>14 ngày như nhật ký chat (tin riêng không kèm vị trí; tin ghế đá kèm toạ độ chỗ ghế)</td></tr>
+        <tr><td>Lời mời trà đá, chỗ ngồi ghế đá, cử chỉ</td><td>chỉ trong bộ nhớ máy chủ (cử chỉ 10 phút); không ghi vào cơ sở dữ liệu</td></tr>
+        <tr><td>Danh sách bạn bè, cài đặt riêng tư, trang phục nhập vai</td><td>xoá khi chủ dự án xử lý yêu cầu xoá tài khoản của bạn (xem mục 8)</td></tr>
+        <tr><td>Báo cáo người khác gửi về một tài khoản đã xin xoá, kèm bằng chứng (bản chép chat) và lịch sử xử lý vi phạm</td><td>vẫn giữ theo đúng các hạn ở trên (xem mục 8)</td></tr>
         <tr><td>Tài khoản và dữ liệu gắn với tài khoản</td><td>giữ cho tới khi bạn yêu cầu xoá tài khoản</td></tr>
       </tbody>
     </table>
@@ -150,6 +182,10 @@
     <li>một dấu ghi nhớ 24 giờ khi có người chọn "Dưới 12 tuổi" trên máy này;</li>
     <li>một dấu ghi nhớ hết giờ chơi hôm nay (tự hết hiệu lực lúc 0 giờ);</li>
     <li>một dấu ghi nhớ rằng máy này đã gửi yêu cầu xoá tài khoản (để báo cho bạn khi tài khoản đã được xoá);</li>
+    <li>lựa chọn <b>ẩn cử chỉ của người lạ</b> và lựa chọn <b>rung khi xe xóc</b>;</li>
+    <li>một dấu ghi nhớ đã nhắc cách thêm trò chơi vào màn hình chính trên iPhone (để không nhắc lại);</li>
+    <li>trang phục nhập vai và đồ cầm tay bạn chọn khi chơi một mình;</li>
+    <li>một dấu ghi nhớ đã xem gợi ý bánh xe câu, và danh sách câu/cử chỉ dùng gần đây;</li>
     <li>trong phiên đang mở: một bộ đếm số lần tải lại trang (để phát hiện máy đang thiếu bộ nhớ).</li>
   </ul>
   <p>Bạn xoá được các dữ liệu này bằng cách xoá dữ liệu trang trong trình duyệt; khi đó hãy dùng mã khôi phục để lấy lại
@@ -161,7 +197,9 @@
   trang, không gọi dịch vụ phông chữ bên ngoài.</p>
   <p>Khi có báo cáo, khi máy chủ tự khoá chat một người chơi hoặc phát hiện tin nhắn đáng lo ngại, máy chủ gửi một tin báo ngắn tới điện thoại của chủ dự án
   qua một dịch vụ nhắn tin (có thể gồm biệt danh của người báo cáo và người bị báo cáo, cùng lý do) để xử lý kịp thời.
-  Nội dung chat không nằm trong tin báo đó.</p>
+  Máy chủ cũng gửi tin báo như vậy khi <b>một người lớn có từ 3 người bạn dưới 16 tuổi</b> trở lên (biệt danh của người lớn đó
+  và số bạn), và khi <b>một người bị ma trận tuổi chặn nhiều lời mời trà đá</b> trong một ngày (biệt danh và số lần).
+  Nội dung chat không nằm trong các tin báo đó.</p>
 
   <h2>8. Xoá tài khoản</h2>
   <p>Trong trò chơi có nút <b>Yêu cầu xoá tài khoản</b> — ở màn hình đầu (bên dưới nút Chơi một mình), hoặc trong bảng
@@ -172,9 +210,14 @@
     <li>biệt danh và nhân vật, vị trí của nhân vật;</li>
     <li>nhóm tuổi và giờ chơi;</li>
     <li>mã khôi phục, mã đăng nhập và mã thiết bị;</li>
-    <li>danh sách chặn và nhật ký chat của bạn;</li>
+    <li>danh sách chặn và nhật ký chat của bạn (trừ những dòng mà một báo cáo <b>còn mở</b> về bạn trỏ tới — xem bên dưới);</li>
+    <li><b>danh sách bạn bè</b> (cả hai chiều, kể cả dòng bạn bè của người khác trỏ tới bạn), <b>mã kết bạn</b> bạn đã tạo,
+      dấu "bạn đã dùng mã của người khác", và <b>link hẹn</b> của bạn;</li>
+    <li><b>cài đặt riêng tư</b> (cho bạn thấy khu/đang chơi, nhận lời mời trà đá) và <b>trang phục nhập vai</b> của bạn;</li>
+    <li>các cột phục vụ <b>mức tin cậy</b> (mốc thời gian, số giây đứng không, lần chơi gần nhất, trần mức);</li>
     <li>tên bạn, cùng các dòng chat của bạn, trong những báo cáo bạn đã gửi hoặc có mặt (thay bằng "người chơi đã xoá");</li>
-    <li>báo cáo tự động của bộ lọc về các dòng chat bị chặn của chính bạn (ví dụ địa chỉ, chuyện tự làm hại mình).</li>
+    <li>báo cáo tự động của bộ lọc về các dòng chat bị chặn của chính bạn (ví dụ địa chỉ, chuyện tự làm hại mình) — trừ báo
+      cáo còn mở (xem bên dưới).</li>
   </ul>
   <p>Nếu bạn đang chơi lúc tài khoản bị xoá, bạn sẽ được đưa ra khỏi thành phố và thấy thông báo. Sau đó tài khoản
   <b>không lấy lại được</b>, kể cả bằng mã khôi phục. Nếu lúc đó bạn không chơi, lần mở trò chơi sau trên máy đã gửi yêu cầu
@@ -184,6 +227,12 @@
   và báo cáo bạn đã gửi về người khác (không còn tên và dòng chat của bạn) — đây là hồ sơ an toàn của người chơi khác,
   được giữ đúng thời hạn ở mục 4 rồi tự xoá;
   lịch sử xử lý vi phạm (không có nội dung chat); và một dòng ghi nhận yêu cầu đã được xử lý (không có thông tin cá nhân).</p>
+  <p><b>Nếu tài khoản đang bị báo cáo hoặc đã bị xử lý vi phạm:</b> mọi báo cáo <b>còn mở</b> về tài khoản — kể cả báo cáo tự
+  động của bộ lọc — gồm biệt danh lúc bị báo cáo, phần chat chép kèm (kể cả tin riêng/ghế đá bạn đã gửi) và các dòng nhật
+  ký chat mà báo cáo trỏ tới, cùng lịch sử xử lý vi phạm, <b>vẫn được giữ</b> cho tới khi xử lý xong và hết hạn giữ ở mục 4. Việc giữ này để một người không thể tự xoá tài khoản nhằm xoá bằng chứng về việc mình đã làm với
+  người khác. Tài khoản chỉ còn một dòng nhận diện "đã xoá" (không còn dữ liệu cá nhân) để các báo cáo đó không bị xoá theo.</p>
+  <p><b>Tin riêng người khác đã gửi cho bạn</b> không bị xoá khi <b>bạn</b> xoá tài khoản — đó là bằng chứng của người gửi
+  (nếu họ bị báo cáo), và tự xoá sau 14 ngày như nhật ký chat.</p>
 
   <h2>9. Thay đổi</h2>
   <p>Đây là bản thử kín phi thương mại. Nếu cách lưu dữ liệu thay đổi, trang này sẽ được cập nhật trước.</p>

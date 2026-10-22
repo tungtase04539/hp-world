@@ -766,6 +766,8 @@ Thưởng nhóm: cộng 10%/thành viên tới tối đa +30%, **chỉ khi thàn
 
 ### 4.1 Kênh chat
 > **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** chat **mở dần theo mức tin cậy**: người mới chỉ dùng câu soạn sẵn + cử chỉ; gõ chữ tự do mở sau một thời gian chơi sạch và từ 16 tuổi; tin riêng chỉ giữa bạn bè. Bộ lọc chặn thêm địa chỉ nhà, tên trường, số điện thoại, tên mạng xã hội (kể cả không dấu, teencode).
+>
+> **Ghi chú 21/10/2026 (Đợt 1):** thang tin cậy đã chốt **3 mức** — 0 *Mới đến* · 1 *Người quen* · 2 *Người phố*, máy chủ tính lại từ dữ liệu thật (tuổi tài khoản, giờ chơi thật, chế tài, báo cáo), không lưu mức như quyền. Mức 0: câu soạn sẵn + 24 cử chỉ; mức 1: gửi lời mời trà đá, nhắn bạn bằng câu soạn sẵn, người 16+ gõ chữ ở ghế đá; mức 2 (16+): gõ chữ quanh đây 40 m + tin riêng tự do (chỉ cùng phía 18). **Dưới 16 tuổi không BAO GIỜ đọc được chữ tự do của bất kỳ ai.** `CHAT_FREE_TEXT=false` tắt mọi chữ tự do. Bảng kênh dưới đây là thiết kế dài hạn; bản Đợt 1 chỉ có các kênh ghi trong `DOT1_SPEC.md` §0.1.
 
 
 | Kênh | Phạm vi | Ai được dùng | Giới hạn |
@@ -782,12 +784,15 @@ Kiểm duyệt: theo `research_netcode.md` §10 (chuẩn hóa dấu tiếng Vi�
 Kỹ thuật: bong bóng chat và bảng tên dùng atlas canvas chung (không dùng `makeTextSprite`), font có hỗ trợ tiếng Việt, kiểm tra trên điện thoại (`codebase_hooks.md` §10 rủi ro 9).
 
 ### 4.2 Nhóm (party)
+> **Ghi chú 21/10/2026 (Đợt 1):** Đợt 1 **chưa có nhóm (party)**, nhưng ma trận kết bạn đã chốt: **mời trà đá** khi đứng ≤ 6 m (người mời mức ≥ 1) chỉ hợp lệ cho **18+ ↔ 18+** hoặc **hai người dưới 18 cách nhau ≤ 1 nhóm** (16–17 mời 14–15 cần mức 2); **người lớn ↔ trẻ, hoặc trẻ cách 2 nhóm, chỉ kết bạn bằng mã trao tay** (8 ký tự, dùng một lần, hết hạn 10 phút; một tài khoản 18+ tối đa 5 bạn dưới 18 qua mã). Lời mời bị ma trận chặn thì người nhận không thấy gì, người mời nhận "hết hạn" sau 60 s — cố ý không lộ tuổi. Chi tiết: `DOT1_SPEC.md` §0.1.
 - Tối đa **6 người**. Mời bằng chạm vào người chơi (tương tác mới trong `nearestInteraction`) hoặc từ danh sách bạn. Trưởng nhóm chọn nhiệm vụ nhóm.
 - Thành viên hiện trên bản đồ nhỏ, có la bàn chỉ hướng; mục tiêu nhiệm vụ nhóm được ưu tiên trong AOI (`research_netcode.md` §4.2: party/bạn được tăng ưu tiên).
 - Chia thưởng như §3.9; tiền nghề không chia (mỗi người tự làm đơn).
 - "Bàn ăn chung": cả nhóm ngồi cùng một quán nhận buff "Bữa đoàn viên".
 
 ### 4.3 Bạn bè, chặn
+> **Ghi chú 21/10/2026 (Đợt 1):** luật nhận chữ đã thành luật cứng: **tài khoản dưới 16 (kể cả chưa khai nhóm) KHÔNG nhận chữ tự do của bất kỳ ai** — chỉ nhận 44 câu soạn sẵn + cử chỉ; máy chủ lọc theo từng người nhận, không phụ thuộc phiên bản client. Tin riêng chỉ giữa bạn bè hai chiều, cả hai mức ≥ 1 và đang online; chữ tự do trong tin riêng chỉ khi hai người **cùng phía 18** (cùng 18+, hoặc cùng 16–17) — 18+ ↔ dưới 18 luôn chỉ câu soạn sẵn. "Chặn" xoá tình bạn ngay và cắt tin hai chiều. Chi tiết: `DOT1_SPEC.md` §0.1.
+
 Kết bạn hai chiều, tối đa 200 bạn. Trạng thái online, vị trí theo **khu (phường)**, không theo tọa độ chính xác trừ khi đang chung nhóm. Chặn: ẩn chat, bong bóng, lời mời, không gặp trong ghép đoàn. Danh sách người chơi gần (≤ 30 người gần nhất) để báo cáo, chặn, mời.
 
 ### 4.4 Sạp người chơi
