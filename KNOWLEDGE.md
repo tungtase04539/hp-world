@@ -52,7 +52,7 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 | `js/post.js` | Tone mapping + grade DÙNG CHUNG mọi đường vẽ (CustomToneMapping = ACES + grade), SceneAOPass (MSAA + AO theo depth), FinalPass, `HP_UNLIT_K` |
 | `js/water.js` | Vật liệu nước Standard (IBL trời, Fresnel) + bản đồ bờ/hồ — MỘT nguồn màu nước |
 | `js/bridges.js` | Đợt 3 W3-F: CẦU THEO WAY OSM (mapdata BRIDGE_WAYS) — mặt cầu nâng HVT (nhịp chính + 2 nút xoắn, gờ + tay vịn, đèn, trụ/khung cổng, vòm đỏ trên lòng sông, tháp thang máy), cầu phố Lạc Long (lòng 2 chiều, vỉa hè, lan can con tiện), lan can/dầm/trụ cầu phẳng; `makeDeckIndex` (tra mặt cầu có tham chiếu cao độ; `crossesParapet` gờ giữa 2 nhịp); `simplifyFrames` (tay vịn) |
-| `js/lm/` | LMPROC (22/10/2026): ĐỊA DANH TỰ DỰNG thay GLB Meshy (gỡ bản quyền). `index.js` = registry `LM_MODULES` (MỘT dòng/địa danh: tệp builder hoặc null) + `TARGETS` (key dữ liệu + dấu vết CŨ cần gỡ) + hook `buildProcLandmarks` (world.js gọi 1 lần sau khối địa danh cũ); `kit.js` = bộ kiến trúc dùng chung (Builder gom theo material, UV thế giới, tường có lỗ, phào vuốt, cột, lan can, cửa sổ chớp, rào sắt, mái hông/hồi, mái đình đao cong + bờ nóc/rồng, vòm, cột cờ, biển tên; material CHUNG toàn game); `_dummy.js` = bảng mẫu kiểm hạ tầng (`?lmproc=dummy`). Kiểm nhanh không GPU: `tools/lm_check.mjs`. Xem §10 "LMPROC" |
+| `js/lm/` | LMPROC (22/10/2026): ĐỊA DANH TỰ DỰNG thay GLB Meshy (gỡ bản quyền). `index.js` = registry `LM_MODULES` (MỘT dòng/địa danh: tệp builder hoặc null) + `TARGETS` (key dữ liệu + dấu vết CŨ cần gỡ) + hook `buildProcLandmarks` (world.js gọi 1 lần sau khối địa danh cũ); `kit.js` = bộ kiến trúc dùng chung (Builder gom theo material, UV thế giới, tường có lỗ, phào vuốt, cột, lan can, cửa sổ chớp, rào sắt, mái hông/hồi, mái đình đao cong + bờ nóc/rồng, vòm, cột cờ, biển tên; material CHUNG toàn game); `_dummy.js` = bảng mẫu kiểm hạ tầng (`?lmproc=dummy`, không phát hành — pages_manifest exclude). Đợt 1 (22/10) bật đủ 8: `baotang dennghe dentamky dinhhk lechan quanhoa thptnq trienlam.js`. Kiểm nhanh không GPU: `tools/lm_check.mjs`. Cách làm địa danh mới: §5b; xem §10 "LMPROC" |
 | `js/riverbank.js` | Đợt 3 W3-F: BỜ KÈ SÔNG — `snapBankGrid` (nắn lưới nền theo mép sông → bờ dựng đứng), tường kè + gờ, dải dạo ca-rô + lan can gang + đèn 2 bóng + hoa giấy ('prom'), dải bờ tự phát + lán + thuyền ('strip'), cây non chống cọc; `Run()` quét LIỀN theo cạnh polygon (không hộp/mẫu — §10 W3-F (11)) |
 | `js/device.js` | `TIER` + `GFX` (núm chất lượng ánh sáng/hậu kỳ — chỉ theo TIER, không theo cảm ứng) |
 | `js/landmarks.js` | 15 biển thông tin địa danh (vị trí suy ra từ mapdata) |
@@ -274,6 +274,29 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
   2 hướng ±z bằng three.js thuần — soi mặt tiền/texture trong ~5 giây.
 - Tọa độ nào là "tường nhìn thấy": tra tam giác theo VỊ TRÍ 3D rồi xem UV của chúng — đừng đoán
   từ ảnh atlas (nhà hát có ≥2 bản sao mặt tiền trong atlas, chỉ 1 bản được camera nhìn thấy).
+
+## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
+
+Chuẩn chất lượng = cầu Hoàng Văn Thụ (`js/bridges.js`): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu canvas tự vẽ, gộp theo
+material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bản quyền) đã gộp — xem §10 "LMPROC gộp đợt 1".
+- **Thêm 1 địa danh** = 1 tệp `js/lm/<tên>.js` (`export default { build(k), suppress? , target? }`) + 1 dòng `LM_MODULES` + 1 mục
+  `TARGETS` trong `js/lm/index.js` (key dữ liệu LM_POLY/LM/lmMasses, tên chính thức, `legacy` = dấu vết cũ phải gỡ: `masses
+  'glb'|'all'`, `circles`, `groups`, `names`; `site` = đa giác khu đất khi không có LM_POLY — claim TRƯỚC fabric qua
+  `lmProcSites()`). KHÔNG sửa world.js (hook duy nhất `buildProcLandmarks` + claim `lmProcSites` đã có).
+- **Trong `build(k)`**: chọn khung (`k.frameOBB()` theo footprint / `k.frameFace()` / `k.frame(x,z,θ)`; local +Z = mặt tiền),
+  `const B = k.builder()`, vẽ bằng thành phần `kit.js` (tường có lỗ, phào, cột, cửa sổ, lan can, rào, mái hông/hồi, mái đình đao
+  cong + bờ nóc, vòm, bậc, cột cờ…), `k.solid(ringLocal, h)` cho va chạm/khối địa danh, `k.sign('TÊN CHÍNH THỨC', …)` cho biển.
+  Đo số thật trước (footprint OSM, chiều cao, nhịp cửa từ pano — ảnh chỉ để ĐỌC số, không dán ảnh).
+- **`suppress` của module GHI ĐÈ `legacy`** (spread) ⇒ phải nhắc lại collider/Group cũ. Nhà ô/hero trong khuôn viên: gỡ bằng
+  `suppress.names`; nhà RB fabric: chỉ claim trước fabric gỡ được (TARGETS.site). Cây trồng trước hook (trees.js) không gỡ được.
+- **Ngân sách/địa danh**: ≤ 6 call (gộp theo material; vertex color × map xám ⇒ 1 material vữa mọi màu), ≤ 60 k tam giác TIER 3 /
+  ≤ 20 k TIER 1 (`HI`/`lod`/`seg`); chi tiết gần (band 'near') = noMerge + farHide. Kiểm không GPU:
+  `node --import ./tests/net/register.mjs tools/lm_check.mjs <tên> --both [--margin m]` (margin > 15 khi sân/nghi môn ra ngoài
+  footprint — ghi lý do). A/B trong game: `?lmproc=off` (y hệt trước LMPROC) · `only:a,b`; số dựng ở `world.lmProc.built`.
+- **Chữ biển** là tên chính thức công khai ⇒ thêm vào `tools/pages_manifest.json signTextAllowed` (build_pages chặn chuỗi in hoa mới).
+  Canvas tiếng Việt: đo `actualBoundingBoxAscent/Descent` rồi đặt baseline (dấu chồng Ể/Ố/Ậ bị cắt nếu đặt theo %).
+- QA: http.server cổng RIÊNG `--bind 127.0.0.1`; GPU chỉ qua `tools/qa/gpulock.mjs` (dgpu full + igpu lite); duyệt hình nhanh bằng
+  `shoot.mjs --swiftshader` (call/tam giác tất định).
 
 ## 6. Lưu trữ & phân phối asset nặng
 
@@ -1178,6 +1201,32 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (LMPROC gộp đợt 1 — 8 địa danh TỰ DỰNG thay GLB Meshy gỡ bản quyền; nhánh `lmproc`, INTEGRATOR Opus):** gộp
+  `--no-ff` lm-baotang b9cb027, lm-trienlam db51fff, lm-thptnq de06890, lm-lechan cefd432, lm-quanhoa b169e09, lm-dennghe 741f0a8,
+  lm-dinhhk 613452e, lm-dentamky 4ba8f59. Xung đột CHỈ ở các dòng `LM_MODULES` kề nhau (git coi là 1 khối) — giữ tất cả; dennghe
+  thêm `TARGETS.dennghe.site` + `lmProcSites()` + `poly = LM_POLY[key] || T.site` (giữ nguyên) và 1 khối claim trong world.js (claim
+  khu đền TRƯỚC fabric thay vòng r14 'dennghe_glb'; `?lmproc=off` ⇒ y hệt cũ) — world.js tổng cộng: 1 import + 1 lời gọi hook + 1
+  khối claim 3 dòng. **lm_check `--both`** (TIER 3 / TIER 1 tam giác, call ước): baotang 34,5 k/10,1 k 4–5 · dennghe 15,7 k/8,5 k 6 ·
+  dentamky 10,8 k/5,0 k 5 · dinhhk 20,8 k/6,9 k 5 (`--margin 45`: sân + nghi môn bờ ao ngoài footprint ≤ 43 m) · lechan 23,5 k/12,5 k 4 ·
+  quanhoa 28,4 k/13,0 k 4 · thptnq 39,9 k/16,5 k 5 · trienlam 21,4 k/7,4 k 5; tổng 195 k / 80 k; 0 NaN/suy biến; hộp bao 8 địa danh
+  không chồng nhau (thptnq z ≥ 217 / trienlam z ≤ 205,5 gần nhất). **Cổng phát hành**: `build_pages` chặn 8 chuỗi biển mới ⇒ thêm vào
+  `signTextAllowed` — đều là TÊN CHÍNH THỨC công khai trên công trình/bia ('BẢO TÀNG HẢI PHÒNG', 'ĐỀN NGHÈ', 'ĐỀN TAM KỲ', 'ĐÌNH
+  HÀNG KÊNH', 'TƯỢNG ĐÀI NỮ TƯỚNG LÊ CHÂN', 'TRUNG TÂM TRIỂN LÃM VÀ MỸ THUẬT THÀNH PHỐ') hoặc cụm chung ('TRƯỜNG TRUNG HỌC PHỔ
+  THÔNG', 'DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA'); `js/lm/_dummy.js` vào `exclude` (bảng mẫu QA, không phát hành). **Kiểm**: node
+  --check 11 tệp; waterbfs tới được hết; check_assets ĐỦ (8b8e42c); check_herokit 708/708; tests/pages 24/24; build_pages sạch;
+  diag FULL RTX 4060 (tier 3) + LITE Radeon 890M (tier 1) "TẤT CẢ THỰC THỂ OK — 0 lỗi JS"; mobile 0 lỗi; tour 27 ảnh 0 lỗi JS;
+  mp2_nonet full + lite ok (0 ws, 0 hỏng). **Perf A/B CÙNG PHIÊN** (`?lmproc=off` = dot3 trước LMPROC; off/on/off/on, 24 góc
+  views_std + 16 góc địa danh, lấy min 2 lượt mỗi góc — 2 gai đơn lượt: pano_428 on1 +100 call, dhk_front off1 +37 call):
+  RTX 4060 tier 3 — góc chuẩn call +1,30 %, tam giác +3,43 % (≈ +77 k/góc: địa danh khu trung tâm vào cả tầm xa + bóng);
+  góc địa danh +1,70 % / +4,11 %; fps 60 cả hai. 890M tier 1 — chuẩn +1,46 % / +2,06 %; địa danh +1,75 % / +2,35 %; fps 60.
+  ⇒ trong ngân sách đợt (≤ +3 % call, ≤ +5 % tam giác). Ảnh trước/sau (`C:/Users/Admin/hp-world-work/lmproc/int/sheet_lm_*.jpg`):
+  hết nền xám trống/hộp dự phòng/tường vô hình ở cả 8 chỗ. **Chưa làm (ngoài phạm vi gộp):** điểm đứng tour.mjs cho museum/dennghe/
+  dinhhk/thptnq vẫn kém như trước (museum sát tường nhà bên, 3 cái kia nhìn dọc phố — y hệt tour dot3 21/10, không phải hồi quy) ⇒
+  sửa chọn điểm tour (nhãn "Bà Năm — Quán hoa" trong ảnh là NPC hư cấu `js/npcs.js`, không phải biển). Đã gỡ 8 worktree
+  `lmproc/<tên>_wt` (nhánh `lm-*` giữ). Công cụ QA gộp: `lmproc/int/` (chain.sh, srv.py ThreadingHTTPServer hàng chờ 256 — BẪY lặp
+  lại: `python -m http.server` + 2 Chrome song song ⇒ ERR_CONNECTION_REFUSED, game không khởi động; và server mở bằng `&` trong 1
+  lệnh Bash chết khi lệnh kết thúc ⇒ chạy server bằng tác vụ nền riêng), perfab.py.
 
 - **2026-10-22 (LMPROC đợt 1 — BẢO TÀNG HẢI PHÒNG tự dựng, `js/lm/baotang.js`, nhánh `lm-baotang` từ `lmproc` 2d930aa):** thay GLB
   Meshy gỡ bản quyền (trước đó: TRỐNG + tường vô hình viền GLB). **Số đo từ ẢNH** (pano f = 478 px, camera ~2,5 m; 2 góc độc lập
