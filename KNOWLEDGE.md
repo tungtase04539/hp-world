@@ -1179,6 +1179,30 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (LMPROC — ĐỀN TAM KỲ tự dựng `js/lm/dentamky.js`, nhánh `lm-dentamky` từ `lmproc` 2d930aa):** thay GLB Meshy
+  (gỡ bản quyền 21/10; hôm nay chỉ còn ô đất nâu + tường vô hình). **Nguồn tỷ lệ** (nội bộ, không phát hành): LM_POLY 22,4 (B–N)
+  × 19,9 (Đ–T) m mặt tiền ĐÔNG; vệ tinh `audit/satellite/real_1` (mái đỏ phủ gần kín footprint, một nóc Đ–T giữa ⇒ mặt bằng chữ
+  ĐINH); bố cục mặt tiền đọc từ ảnh game cũ (GLB Meshy, `hp-world-work/mp2/c1/tour/tour-dentamky.png`) + `landmarks.js` ("cổng đá
+  xám, tượng hộ pháp rực rỡ") — KHÔNG có pano trong 150 m. **Dựng**: bức mặt tiền đá xám rộng 14,4 m kiểu nghi môn (đo trên ảnh
+  cũ: 850 px ≙ 14,4 m) — 4 trụ biểu (giữa 0,74 m cao 7,95 + lồng đèn + phượng; biên 0,58 m cao 6,05 + búp), cửa lớn vòm thấp 4,6 ×
+  3,15 m, 2 khám vòm bán nguyệt vẽ hộ pháp, đai tầng 3,9 m, đỉnh bức 5,3 m + lan can đá, bảng tên "ĐỀN TAM KỲ" + cuốn thư, sư tử
+  đá trắng; tiền tế mái đao cong ngói đỏ (`vnRoof` chân 6,2 m, nóc 8,5 m) + `vnRidge` lưỡng long chầu nguyệt; hậu cung nóc Đ–T
+  mái 2 dốc + tường hồi bít đốc (nóc chìm vào mái sau tiền tế = khớp chữ Đinh); 2 nhà phụ mái 1 dốc phủ phần còn lại footprint;
+  sân lát đá phủ ô citygen dọn (footprint + 3 m) + đỉnh hương đá. **Mẹo kỹ thuật**: (1) 1 ATLAS CANVAS riêng 1024² (`tk_paint`:
+  bảng tên + 2 hộ pháp + cửa bức bàn + câu đối khắc + phù điêu tròn + mây cuốn) = 1 call cho MỌI hoạ tiết màu — rẻ hơn biển tên
+  riêng + material màu; hoạ tiết TỰ VẼ, câu đối là nét khắc trừu tượng (không phải văn bản); (2) lấp lỗ `B.wall` bằng
+  `holePoly(h)` + ShapeUtils với uv chuẩn hoá theo lỗ ⇒ tranh vẽ khớp đúng đầu vòm; (3) scale đều trong khung: `B.M = B.M.map((v,
+  i) => i % 4 === 3 ? v : v * s)` (pháp tuyến tự chuẩn hoá); (4) sân lát phải ≥ +0,12 m trên cốt đất — +0,05 thua z cỏ công viên
+  ở góc nhìn xiên (ảnh dGPU tk_corner). **Xem nhanh không GPU**: `lmpreview.html?n=<tên>&quality=full|lite` (worktree, KHÔNG
+  commit) + `hp-world-work/lmproc/dentamky_ref/preview.mjs` (SwiftShader, chỉ địa danh + nắng). **Số đo**: lm_check T3 10,8 k tam
+  giác / T1 5,0 k, 5 call (stone, stucco, tileVN, wood, tk_paint; flat gộp ô). A/B cùng phiên (`?lmproc=off` ↔ mặc định, traffic
+  off): 890M tier 1 — 6 góc quanh đền ĐÚNG +5 call / +5,0 k tam giác mỗi góc, fps 60 giữ nguyên; 24 góc chuẩn +0,32 % call /
+  +0,01 % tam giác (nhiễu — đền ở x −1289 ngoài tầm các góc chuẩn); RTX 4060 tier 3 — +5 call / +10,8 k tam giác, chuẩn +0,47 % /
+  +0,17 %, fps 60 (góc tk_rear nhìn qua cả thành phố lệch +72 call do streaming, không phải đền: 890M cùng góc chỉ +5). Ảnh +
+  REAL|GAME: `hp-world-work/lmproc/dentamky_shots/` (pairs/). Cổng: diag full (4060) + lite (890M), waterbfs, check_assets,
+  check_herokit. Hạn chế: không có ảnh thật cận cảnh (chỉ ảnh dẫn xuất GLB cũ + vệ tinh) ⇒ nhà phụ 2 bên, hậu cung, màu tường
+  vàng là SUY ĐOÁN theo kiểu đền Bắc Bộ — cần ảnh chủ dự án tự chụp để chỉnh.
+
 - **2026-10-22 (LMPROC hạ tầng — "địa danh TỰ DỰNG thay Meshy", chủ dự án 22/10: "nếu hoàn thiện tốt như cầu Hoàng Văn Thụ thì
   không cần mô hình Meshy, tự vẽ luôn"; nhánh `lmproc` từ dot3 848061d, agent INFRA+SURVEY):** chuẩn = `js/bridges.js` (dựng từ số
   đo thật, gom theo material, vertex color × vài material chung, không JS mỗi khung). **(1) `js/lm/`**: `index.js` registry
