@@ -338,6 +338,22 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
   Trước đó thư mục này CHƯA BAO GIỜ được đẩy → mọi máy LITE 404 ×13 rồi tải lại bản gốc 238 MB. Đổi asset →
   `git rev-parse --short origin/assets-storage` → cập nhật `ASSETS_SHA` → chạy **`node tools/check_assets.mjs`**
   (đối chiếu mọi URL trong code với cây git của SHA ghim, cả gốc lẫn lite) TRƯỚC khi push.
+- **GLB QUÁ KHỔ trên Cloudflare (22/10/2026, `js/glbparts.js`):** Cloudflare Workers static assets / Pages giới hạn **25 MiB/tệp**;
+  bản gốc `OVERSIZE` (js/assets.js — hiện chỉ `lechan.glb` 30.883.596 B được phát hành; baotang/quanhoa đang IP_REMOVED) KHÔNG được
+  nén lại (quy tắc chất lượng tối đa) ⇒ `tools/build_pages.mjs` phát hành nó dưới dạng `assets/x.glb.part0…partN` = cắt NGUYÊN BYTE
+  của blob, mỗi phần `GLB_PART_BYTES` = 24 MiB (phần cuối là phần còn lại; lechan → 25.165.824 + 5.717.772), KHÔNG có tệp nguyên.
+  Client (`fetchBuffer`, CHỈ `ASSET_SRC === 'pages'`, CHỈ tên trong OVERSIZE — so đường dẫn bỏ `?v=`): `fetchGlbParts` tải
+  `x.glb.part0?v=<SHA>&p=<PART>` qua Worker như mọi GLB, đọc tổng độ dài ở header GLB (byte 8–11 LE, kiểm magic `glTF`), n = ceil(len/PART),
+  tải part1…n-1 SONG SONG, kiểm từng phần đúng cỡ + tổng = header rồi nối thành một ArrayBuffer → `loader.parse` như cũ. **`&p=` là
+  BẮT BUỘC**: `/assets/*` immutable 1 năm + sw.js cache-first ⇒ khoá cache của một phần phải = SHA × cỡ phần, nếu không thì đổi
+  `GLB_PART_BYTES` (cùng SHA) làm trình duyệt cũ nhận part0 cỡ cũ mãi mãi (tệp trên đĩa vẫn `x.glb.part<i>`, Cloudflare/http.server
+  bỏ qua truy vấn; test glb_parts ghim luật). Lỗi dữ liệu (magic/cỡ/số phần) mang `err.permanent` → `onFail` bỏ cuộc ngay. Lỗi bất kỳ
+  (404, cỡ sai) = reject như một lần tải hỏng → `onFail`/lite→bản gốc giữ nguyên. 'local' (localhost) và 'cdn' tải nguyên tệp;
+  `assets_lite/` không bao giờ chia (nhỏ). PART MỘT nguồn: `GLB_PART_BYTES` trong js/glbparts.js (không phụ thuộc gì, chạy cả
+  trình duyệt lẫn node test); build_pages ĐỌC nó từ object git của CHÍNH commit đang dựng (`parseGlbPartBytes`, dạng `a * b * c`),
+  không import cây làm việc. Vì sao không Range request: http.server (kiểm thử local) không hỗ trợ, và tổng byte như nhau — chỉ
+  thêm 1 vòng RTT trước part1 (băng thông chia chung một kết nối HTTP/2 nên tải song song từ đầu cũng không nhanh hơn).
+  `sw.js` coi `.glb.part<i>?v=<SHA>` là tệp nặng bất biến (cache-first). Thêm tệp > 25 MiB mới: ghi vào OVERSIZE là đủ.
 - `sw.js`: URL jsDelivr ghim SHA là bất biến → cache-first (không revalidate); chỉ raw.githubusercontent
   (theo nhánh) mới stale-while-revalidate. Trước đây mỗi lần vào game lại tải ngầm toàn bộ GLB đã ghim.
 - Người dùng gửi file nặng cho AI: upload lên GitHub Release / nhánh assets-storage rồi đưa URL.
@@ -1268,7 +1284,15 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     import). GLB: tập URL `tools/asset_urls.mjs` (chung với `check_assets.mjs`) **TRỪ IP_REMOVED**, cả `assets/` lẫn
     `assets_lite/`, lấy từ object git của ASSETS_SHA (không tải từ GitHub). Sinh `version.json` {sha,date}, `_headers` (+ `X-Robots-Tag: noindex, nofollow` mọi đường dẫn — thử kín), `robots.txt`
     (`Disallow: /`), `404.html` (**bắt buộc**; Worker dùng `not_found_handling: 404-page` — thiếu 404.html thì coi là SPA, tệp thiếu trả index.html 200 → GLB lite "tải được" HTML, sw.js cache nó).
-    **TỪ CHỐI** khi: tệp > 25 MiB, > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
+    **GLB OVERSIZE** (js/assets.js, `parseOversize`) → các phần `<tệp>.part<i>` cắt nguyên byte theo `GLB_PART_BYTES` của js/glbparts.js
+    (§6; `splitPlan` + `verifyParts`: khoảng liền nhau, mỗi phần ≤ 25 MiB, tổng = blob, part0 magic `glTF` + header length = blob; sau
+    khi ghi: sha256 các phần nối lại = blob, nếu không → ném lỗi). Tóm tắt in `chia phần (OVERSIZE …)`; `dist.build.json` có
+    `partBytes` + `split[{path, bytes, parts, sha256}]`; `_headers` `/assets/*` immutable áp cho các phần. Bản dựng 22/10 (w22-split):
+    153 tệp, 144,2 MB, lớn nhất `assets/lechan.glb.part0` 24 MiB.
+    **Tệp NHỊ PHÂN** (đuôi `BINARY_EXT`: woff2, png, jpg, webp, ico, wasm…) → kind `'bin'`: chép NGUYÊN BYTE từ blob, lưới nội dung
+    quét bản latin1 (không gỡ chú thích). Tệp còn lại là văn bản: blob không phải UTF-8 hợp lệ → TỪ CHỐI (thêm đuôi vào `BINARY_EXT`),
+    không bao giờ đi qua `toString('utf8')` → `Buffer.from` (thay byte lạ bằng U+FFFD — lỗi trước 22/10/2026, xem §10).
+    **TỪ CHỐI** khi: tệp > 25 MiB (không phải bản gốc OVERSIZE), > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
     node_modules .git .github *.md .env* khoá *secret* *credential*; tools/ và ảnh raster chỉ miễn khi ghi ĐÍCH DANH trong include;
     + `deny` của manifest), import/`new URL(…, import.meta.url)`/src/href tương đối trỏ tới tệp không có trong bản dựng.
     **Lưới NỘI DUNG** (`checkContent`, mọi tệp không phải GLB — luật đường dẫn không đủ vì `js/**/*.js` nhận mọi tệp sinh): khoá
@@ -1350,6 +1374,52 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (w22-split FIXER vòng 2 — build_pages làm HỎNG mọi tệp nhị phân; phông Việt trên site rơi về phông hệ thống):**
+  phản biện vòng 2 xác nhận 2 phát hiện vòng 1 đã sửa (thử lại GLB có giới hạn; `&p=` trong URL phần) và bắt lỗi CŨ (có từ Đợt 0,
+  không do gói A): `planBuild` gán mọi tệp không phải GLB kind `'code'` → `cat-file … .toString('utf8')` → `buildPages` ghi
+  `Buffer.from(e.content)` ⇒ byte không hợp lệ UTF-8 thành U+FFFD (cỡ ~1,8×; kiểm cỡ vẫn qua vì `e.size` tính lại từ bản hỏng).
+  Site thật: `be-vietnam-pro-latin-400-normal.woff2` phát 38 165 B (git 21 168 B), 9 woff2 + 5 PNG biểu tượng hỏng, Chrome
+  "Failed to decode downloaded font" ⇒ chữ Việt hiện bằng Segoe UI, favicon/biểu tượng PWA không hiện. Sửa `tools/build_pages.mjs`:
+  `BINARY_EXT` → kind `'bin'` chép nguyên blob (lưới nội dung quét bản latin1); tệp văn bản mà blob không round-trip UTF-8 → TỪ
+  CHỐI dựng. Vì `/assets/*` đã phát `immutable` 1 năm, trình duyệt từng vào site giữ bản hỏng ⇒ URL phông thêm `?v=2` ở
+  `css/style.css` + `privacy.html` (đổi phông về sau: đổi tên tệp hoặc tăng v). Biểu tượng PNG CHƯA đổi URL (index.html/manifest.json
+  + tests/net/icons.test.mjs ghim đường dẫn; chỉ ảnh hưởng favicon/PWA đã cache) — làm khi chủ dự án muốn. **Kiểm**: tests/pages
+  35/35 + tests/net/icons (3 test mới: HEAD plan woff2/PNG là `'bin'` cỡ = blob; repo git tạm: dist trùng từng byte blob, `.dat`
+  không UTF-8 → từ chối; URL phông cùng `?v=` ≥ 2, tệp có thật). Dist dựng lại: 14/14 tệp nhị phân sha256 = blob git. Probe trình
+  duyệt (890M iGPU tier 1, gpulock): bản sửa 0 lỗi phông, 9/9 FontFace `loaded`, `icon-512.png` giải mã 512 px, màn tiêu đề hiện
+  Be Vietnam Pro; đối chứng dist cũ (F_dist): 18 "Failed to decode downloaded font", 9/9 FontFace `error`, ảnh biểu tượng lỗi.
+  LƯU Ý chạy test: `node --test tests/pages/` (đối số thư mục) lỗi trên Windows — dùng `node --test tests/pages/*.test.mjs`.
+
+- **2026-10-22 (w22-split FIXER vòng 1 — tải GLB hỏng không còn lặp vô hạn; cỡ phần nằm trong URL):** phản biện tái hiện: xoá
+  `lechan.glb.part1` → 100 s có 1940 lần tải part0 (24 MiB/lần ≈ 46 GB), 1966 lỗi console, `assetsBusy()` không bao giờ lặng. Gốc:
+  `onFail` đặt `'idle'` rồi `pump()` NGAY → `pump` nhặt lại đúng preload vừa hỏng (lỗi CŨ, trước đây chỉ tốn một 404 nhỏ/lần; model
+  không preload thì `updateAssets` nhặt lại mỗi 0,4 s). Sửa `js/assets.js`: tối đa `ASSET_MAX_TRIES` = 3 lần cho mỗi bản (gốc/lite;
+  lite → gốc vẫn chuyển NGAY, đếm lại), chờ 2 s rồi 8 s ở trạng thái `'retry'` (không ai nhặt; `assetsBusy` tính `_retrying`), hết lượt
+  hoặc `err.permanent` (js/glbparts.js: magic/header/cỡ/số phần sai — tải lại cùng URL không thể khác) → `'failed'` vĩnh viễn, một
+  `console.error`; `pumpLite` coi `'failed'` như xong (trước: một preload hỏng chặn mọi bản lite). Thanh tiến trình màn chờ vẫn chỉ
+  đếm `'done'` (không báo 100 % giả). Phát hiện 2: URL phần chỉ có `?v=<SHA>` mà `_headers` immutable 1 năm + SW cache-first ⇒ đổi
+  `GLB_PART_BYTES` cùng SHA = part0 cỡ cũ từ cache mãi mãi → nay `glbPartURL(url, i, part)` thêm `&p=<PART>`; regex cache-first của
+  sw.js nhận `.glb?v=<sha>` hoặc `.glb.part<i>?v=<sha>&p=<n>`. Test glb_parts: URL đổi khi PART đổi, lỗi dữ liệu `permanent` còn 404
+  thì không, regex SW thử bằng URL do `glbPartURL` sinh, chính sách thử lại trong assets.js; tests/pages 33/33. **Kiểm** (dist
+  build_pages af0f8c2, `?assetsrc=pages&quality=full`, RTX 4060 tier 3): bản lành `part0/part1?v=8b8e42c&p=25165824` 200, tượng 330 k
+  tam giác đúng bệ (4,88 → 13,58), 0 lỗi JS, ảnh 5 góc OK; xoá part1 → 3 lần part0 (≈ 6,7 s / 8,7 s / 16,8 s) rồi 'failed', 1
+  `console.error`, `assetsBusy()` false (trước: 1940 lần/100 s); part0 cắt còn 20 MB → 1 lần, "bỏ cuộc … lỗi dữ liệu"; diag pages
+  full "TẤT CẢ THỰC THỂ OK — 0 lỗi JS".
+
+- **2026-10-22 (w22-split — GLB QUÁ KHỔ lên Cloudflare KHÔNG giảm chất lượng):** lechan.glb (29,5 MiB, meshopt + JPEG 4096²) bỏ
+  khỏi IP_REMOVED ở 1a07e4a nhưng `build_pages` TỪ CHỐI (> 25 MiB/tệp) → không deploy được. Nén lại texture bị cấm ⇒ chia NGUYÊN
+  BYTE thành `lechan.glb.part0` (24 MiB) + `.part1` (5,5 MiB), client nối lại (§6 "GLB QUÁ KHỔ", §9). Tệp: `js/glbparts.js` (mới,
+  thuần), `js/assets.js` (`fetchBuffer` → `fetchGlbParts` cho OVERSIZE ở 'pages'; `fetchOne` = đường Worker cũ), `tools/asset_urls.mjs`
+  (`parseOversize`, `parseGlbPartBytes`, `splitPlan`), `tools/build_pages.mjs` (phần + `verifyParts` + sha256 sau ghi + marker),
+  `sw.js` (HEAVY + cache-first nhận `.glb.part<i>`), `tests/pages/glb_parts.test.mjs` (8 test: parse, cỡ/khoảng, từ chối tệp không
+  OVERSIZE > 25 MiB, nối đúng byte + lỗi phần thiếu/sai cỡ/sai magic, fetch giả, kế hoạch HEAD, buildPages trên repo git tạm với
+  PART 1000 B). **Kiểm**: tests/pages 32/32 (24 cũ + 8 mới); build_pages sạch (sha256 part0+part1 = `assets/lechan.glb` a1976e1e…); probe dist
+  `?assetsrc=pages` RTX 4060 tier 3: `lechan.glb.part0?v=8b8e42c` 200 25.165.824 B + `.part1` 200 5.717.772 B, 0 4xx, 0 lỗi JS,
+  tượng 330 k tam giác đứng đúng bệ (box y 4,88 → 13,58 = statueBase/statueTop), ảnh 5 góc nhìn bằng mắt OK; diag pages FULL (RTX
+  4060 t3) + LITE (Radeon 890M t1) "TẤT CẢ THỰC THỂ OK — 0 lỗi JS"; pages_net full/lite/mobile: CDN 0, lỗi JS 0, hỏng 0 (lite chỉ
+  tải `assets_lite/lechan.glb`, mobile tier 2 tải 2 phần); log http.server 0 lỗi 4xx; diag local (nguyên tệp) OK; check_assets ĐỦ;
+  `deploy_pages --dry-run` OK.
 
 - **2026-10-22 (phát hành LMPROC đợt 1 + tượng Lê Chân GLB trên bệ tự dựng):** dot3 4f69644 lên workers.dev (8 địa danh tự dựng).
   Chủ dự án xem ảnh "khá ổn", nhưng tượng Lê Chân muốn bản Meshy → bỏ `lechan` khỏi IP_REMOVED (chấp nhận rủi ro, xem §1);

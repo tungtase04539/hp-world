@@ -2,6 +2,7 @@ import { Box3, Vector3, RGBAFormat, UnsignedByteType, NearestFilter, LinearFilte
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { IS_MOBILE, LITE, TIER } from './device.js';
+import { fetchGlbParts } from './glbparts.js';
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
 
 // ============================================================
@@ -35,6 +36,9 @@ const ASSETS_SHA = '8b8e42c';
 const JSDELIVR = 'https://cdn.jsdelivr.net/gh/tungtase04539/hp-world@' + ASSETS_SHA + '/';
 const RAWGH = 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/';
 // jsDelivr GIỚI HẠN 20MB/file → 3 công trình bản gốc >20MB dùng raw.githubusercontent (không giới hạn).
+// Cloudflare ('pages') GIỚI HẠN 25 MiB/tệp → tools/build_pages.mjs phát hành mọi bản gốc OVERSIZE dưới dạng
+// `<tệp>.part0…partN` (cắt nguyên byte, KHÔNG nén lại — js/glbparts.js) và fetchBuffer nối lại. Bản lite không bao giờ chia.
+// Thêm tệp vào đây = nó được chia phần ở bản dựng Cloudflare (tools/asset_urls.mjs parseOversize đọc đúng dòng này).
 const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/lechan.glb']);
 // BỘ ASSET NHẸ cho máy yếu/điện thoại (assets_lite/, sinh bằng tools/make_lite_assets.sh, ĐÃ ĐẨY lên
 // assets-storage 2026-09-05 — trước đó chưa bao giờ được đẩy nên mọi máy LITE gặp 404 rồi tải lại bản gốc).
@@ -122,7 +126,12 @@ if (fetchWorker) {
     if (e.data.error) p.reject(new Error(e.data.error)); else p.resolve(e.data.buf);
   };
 }
+// Bản gốc OVERSIZE ở chế độ 'pages' (Cloudflare): tải theo phần rồi nối (js/glbparts.js). 'local'/'cdn' tải nguyên tệp.
 function fetchBuffer(url) {
+  if (ASSET_SRC === 'pages' && OVERSIZE.has(url.split('?')[0])) return fetchGlbParts(url, fetchOne);
+  return fetchOne(url);
+}
+function fetchOne(url) {
   const abs = new URL(url, location.href).href;   // worker Blob có base URL blob: → URL tương đối KHÔNG resolve được
   if (!fetchWorker) {
     return fetch(abs).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); });
@@ -225,7 +234,7 @@ function start(d) {
   if (d.state !== 'idle') return;
   d.state = 'loading';
   loadingCount++;
-  if (toastFn && d.name && !d.forceFull) toastFn(`⏳ Đang tải ${d.name}…`);
+  if (toastFn && d.name && !d.forceFull && !d.fails) toastFn(`⏳ Đang tải ${d.name}…`);
   const p = (d.buf && !d.forceFull) ? d.buf : fetchBuffer(assetURL(d.url, d.forceFull));
   d.buf = null;
   p.then((buf) => new Promise((res, rej) => loader.parse(buf, '', res, rej)))
@@ -233,16 +242,36 @@ function start(d) {
     .catch((err) => onFail(d, err));
 }
 
+// Tải hỏng: THỬ LẠI CÓ GIỚI HẠN + giãn cách (w22 phản biện A: trước đây state 'idle' + pump() ngay → preload hỏng tải lại
+// liên tục ~20 lần/s; với GLB chia phần mỗi lần là nguyên part0 24 MiB — đo 1940 lần/100 s ≈ 46 GB). Thử tối đa
+// ASSET_MAX_TRIES lần (bản đang dùng: gốc hoặc lite), cách 2 s rồi 8 s; lỗi dữ liệu vĩnh viễn (err.permanent — js/glbparts.js:
+// magic/cỡ phần sai, tải lại cùng URL không thể khác) → bỏ cuộc NGAY. Hết lượt → state 'failed': không ai khởi động lại
+// (pump/updateAssets chỉ nhặt 'idle'), pumpLite coi như đã xong, assetsBusy() lặng. Lite → bản gốc vẫn chuyển NGAY, đếm lại từ 0.
+const ASSET_MAX_TRIES = 3;
+const ASSET_RETRY_MS = [2000, 8000];
+let _retrying = 0;               // số model đang chờ thử lại (assetsBusy tính là bận)
 function onFail(d, err) {
   loadingCount--;
   d.state = 'idle';
   if (LITE && !d.forceFull) {
     d.forceFull = true;            // bản lite hỏng/thiếu → bản GỐC, thử lại NGAY (không đợi tick 0.4 s)
+    d.fails = 0;
     console.warn('[asset] lite lỗi, chuyển bản gốc:', d.url, err && err.message);
     start(d);
     return;
   }
-  console.error('asset load', d.url, err);
+  d.fails = (d.fails || 0) + 1;
+  const permanent = !!(err && err.permanent);
+  if (permanent || d.fails >= ASSET_MAX_TRIES) {
+    d.state = 'failed';
+    console.error(`asset load ${d.url}: bỏ cuộc sau ${d.fails} lần${permanent ? ' (lỗi dữ liệu, thử lại vô ích)' : ''}`, err);
+  } else {
+    d.state = 'retry';
+    _retrying++;
+    const ms = ASSET_RETRY_MS[Math.min(d.fails - 1, ASSET_RETRY_MS.length - 1)];
+    console.warn(`asset load ${d.url}: lỗi lần ${d.fails}/${ASSET_MAX_TRIES}, thử lại sau ${ms / 1000} s`, err && err.message);
+    setTimeout(() => { _retrying--; d.state = 'idle'; if (d.preload) pump(); }, ms);
+  }
   report();
   pump();
 }
@@ -442,7 +471,7 @@ export function pumpAssetUploads(budgetMs = 0) {
   }
 }
 // autoQuality bỏ qua các cửa sổ đo trong lúc còn tải/hiện model (khựng streaming từng làm máy mạnh bị hạ cấp).
-export function assetsBusy() { return loadingCount > 0 || _reveal.length > 0 || liteLoading; }
+export function assetsBusy() { return loadingCount > 0 || _reveal.length > 0 || liteLoading || _retrying > 0; }
 
 // ---------- LOD địa danh + cull caster bóng ----------
 // d.lod = { state: 'pending' | 'loading' | 'ready' | 'failed' | 'none',
@@ -466,7 +495,7 @@ function trackLod(d, roots) {
 // 1 bản lite/lúc và KHÔNG tranh với bản gốc: chỉ khi không còn model nào đang tải/hiện và preload đã xong hết.
 // Ưu tiên model XA NHẤT: đang vẽ ~300k tam giác chỉ để hiện vài trăm pixel, đổi sang lite lợi ngay.
 function pumpLite() {
-  if (liteLoading || loadingCount > 0 || _reveal.length || REGISTRY.some((d) => d.preload && d.state !== 'done')) return;
+  if (liteLoading || loadingCount > 0 || _reveal.length || _retrying || REGISTRY.some((d) => d.preload && d.state !== 'done' && d.state !== 'failed')) return;
   let best = null, bd = -1;
   for (const d of REGISTRY) {
     if (!d.lod || d.lod.state !== 'pending') continue;
