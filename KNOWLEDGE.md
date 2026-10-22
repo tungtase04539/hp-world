@@ -328,6 +328,29 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
   Canvas tiếng Việt: đo `actualBoundingBoxAscent/Descent` rồi đặt baseline (dấu chồng Ể/Ố/Ậ bị cắt nếu đặt theo %).
 - QA: http.server cổng RIÊNG `--bind 127.0.0.1`; GPU chỉ qua `tools/qa/gpulock.mjs` (dgpu full + igpu lite); duyệt hình nhanh bằng
   `shoot.mjs --swiftshader` (call/tam giác tất định).
+- **ĐỢT 2 — THAY HẲN GLB MESHY ĐANG DÙNG (hạ tầng nhánh `lm2`, 23/10/2026).** Registry dời sang `js/lm/registry.js` (KHÔNG import
+  gì — `assets.js` đọc đồng bộ lúc nạp module; `index.js` re-export `LM_MODULES`). `LM_REPLACES` khai sẵn 6 GLB: nhatho→cathedral,
+  buudien→postoffice, ga→station_bldg, chuahang, nhnn, nhahat→opera (dòng `LM_MODULES` = null ⇒ không đổi gì). Builder bật dòng
+  (`nhatho: 'nhatho.js'`) ⇒ `assets.js` không preload hint/không `registerModel` URL đó (cả twin lite — lite chỉ nạp qua registry),
+  `world.js placeGLB` + `lmSolidGLB` bỏ qua (không va chạm/lmMasses viền GLB) — module tự `k.solid`. Băng rôn nhà hát nằm trong
+  `place()` của nhahat.glb ⇒ tự mất cùng GLB (builder nhahat phải dựng lại chân dung theo §5.6 + băng rôn chữ chuẩn). Phần thủ tục
+  CŨ ngoài GLB vẫn dựng — gỡ bằng `suppress` (gợi ý trong `TARGETS`): `lm_opera_plinth`/`lm_opera_steps`/`lm_opera_rear`,
+  `lm_station_wings`, `lm_chuahang` (+ `masses: 'all'` để gỡ va chạm lmBlock). `?lmproc=off` = y bản trước (GLB như cũ),
+  `world.lmProc.replaced` = URL đang bị thay. Kiểm cơ chế: `?lmproc=dummy:<tên>` / `dummy2:<tên>` (bảng mẫu `_dummy.js` /
+  `_dummy2.js` dựng vào khung tên đó, GLB thôi nạp); `lm_check.mjs _dummy2:<tên>`.
+  - **Dựng cùng khung GLB cũ**: `k.frame(fit.cx, fit.cz, fit.th)` với `world.lmFit[key]` (local +Z = mặt tiền GLB; NHÀ THỜ: tháp ở
+    đầu −X). Số đo: `tools/qa/lm_fitdump.mjs` (game ?lmproc=off: LM_FIT + hộp GLB thật trong khung) → `tools/lm_survey.mjs` (footprint
+    trong khung GLB, hướng mặt, 6–10 pano tốt nhất theo phủ góc + đa dạng phía, mô tả kiến trúc) → `lm2_survey.json/.md` NGOÀI repo
+    (C:/Users/Admin/hp-world-work/w2/). Chùa Dư Hàng KHÔNG có pano trong 200 m. Chọn pano chỉ theo hình học — có góc bị nhà
+    phía trước che (vd pano_256_h270 nhà thờ): xem ảnh rồi bỏ.
+  - **Chụp so 3 phía**: `node tools/qa/lm_compare.mjs --port P --name <tên> --survey …/lm2_survey.json --out <dir> [--proc-qs …]`
+    = shoot.mjs 2 lượt (`&lmproc=off` | URL thường) 1280×634 traffic off + `tools/qa/lm_triptych.py` ⇒ `tri/<view>.jpg` GLB cũ |
+    thủ tục | ảnh thật (cắt FOV như pano_pair, che UI xám cả 3) + 4 góc `cam` chéo quanh tâm GLB (2 khung).
+  - **Kit thêm (chỉ thêm, 8 địa danh đợt 1 lm_check y nguyên)**: `holePoly` arch `'pointed'` (vòm nhọn, `k` = R/w) và `'circle'`;
+    `column` order `'ionic'` (2 cuộn); `spire` (chóp đa giác + cầu/thánh giá), `pinnacle`, `buttress` (trụ chống bậc, khung onWall),
+    `roseWindow`, `clockFace` (kim tĩnh), `pediment`, `colonnade` (cột đôi `paired`), `mansardRoof` (+ cửa mái `dormers`; đáy vuông
+    ⇒ chóp 4 mặt vì `hipRoof` vuông để lại tam giác suy biến ở nóc), `tieredVnRoof` (chồng diêm), `tamQuan`, `bell`; material
+    `slate`, `brick` (mỗi material = +1 call nếu chưa ai trong ô dùng — tính vào ngân sách 6 call).
 
 ## 6. Lưu trữ & phân phối asset nặng
 
@@ -1499,6 +1522,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (LMPROC ĐỢT 2 — hạ tầng THAY GLB Meshy đang dùng, nhánh `lm2`):** `js/lm/registry.js` (LM_MODULES + `LM_REPLACES` 6 GLB
+  + chọn theo URL, không import) ⇒ module bật thì GLB không preload/đăng ký/va chạm; mặc định 6 dòng null = không đổi. Tên mesh
+  `lm_opera_plinth`/`lm_opera_steps` để builder gỡ. Kit +14 thành phần kiến trúc Pháp/chùa (§5b), `_dummy2.js`, công cụ
+  `lm_fitdump.mjs` / `lm_survey.mjs` / `lm_compare.mjs` + `lm_triptych.py`. **Kiểm**: lm_check 8 địa danh đợt 1 trước/sau giống từng
+  dòng (dinhhk `far` có sẵn trên dot3); `_dummy2:nhatho` 21,8 k tam giác T3 / 10,3 k T1, 0 suy biến; thay thử GLB nhà thờ bằng
+  `?lmproc=dummy2:nhatho` trong game (RTX 4060 tier 3): GLB biến mất, bảng mẫu hiện, 0 lỗi JS, nhatho.glb + lite KHÔNG tải
+  (12/14 URL GLB). **lm2 ↔ dot3**: so điểm ảnh 6 góc KHÔNG tất định (tán cây đung đưa theo gió + bóng: 2 lượt cùng dot3 đã lệch
+  0,8–27 % px > 8 — ngang lm2↔dot3) ⇒ so CHỮ KÝ cảnh (mesh tĩnh tên/đỉnh/vị trí, lmMasses, URL GLB đã tải): `?lmproc=off` và mặc
+  định trùng dot3 (1034/1057 mesh, lmMasses 101/159 băm trùng, cùng 14 URL GLB), khác duy nhất số instance xe giao thông (động)
+  + trường mới `lmProc.replaced`. diag full (4060 T3) + lite (890M T1) 0 lỗi JS. BÀI HỌC: so A/B hình ảnh địa danh phải tắt
+  gió cây hoặc so chữ ký cảnh; 2 Chrome cùng lúc cần máy chủ đa luồng (serve.py), http.server đơn luồng ⇒ ERR_CONNECTION_REFUSED.
 - **2026-10-23 (Docker kẹt sau `wsl --shutdown` + sua-docker.ps1 tự treo):** Docker Desktop vẫn chạy nhưng distro WSL `docker-desktop`
   Stopped → MỌI lệnh `docker` treo vô hạn, kể cả `docker info` ở bước 0 của `server/ops/sua-docker.ps1` (script đứng im ở dòng tiêu đề).
   Sửa: hàm `DockerVer` hỏi `docker info` qua `Start-Job` + `Wait-Job -Timeout` (20 s bước 0, 10 s mỗi lượt chờ), giết docker.exe treo

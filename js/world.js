@@ -14,7 +14,8 @@ import {
   BRIDGE_WAYS, ELEVATED_RI, waterSD, WATER, R_POLY, TB_POLY, TB_BOX, TB_LEVEL, tbRamp, waterLevelAt,
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
-import { buildProcLandmarks, lmProcSites } from './lm/index.js';           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
+import { buildProcLandmarks, lmProcSites } from './lm/index.js';
+import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB Meshy bị module js/lm/ thay hẳn (LM_REPLACES) — không đặt, không va chạm           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
 import { buildOperaBanners } from './opera_banners.js';   // 22/10/2026: băng rôn/biển chữ chuẩn phủ chữ vỡ trên nhahat.glb
 import { snapBankGrid, buildRiverbanks } from './riverbank.js';   // Đợt 3 W3-F: bờ kè sông (tường kè, dải dạo, lan can, đèn)
 import { trimRoadEnds, deckRoads } from './roadgraph.js';            // W3-F r4: phố cụt sát đầu cầu nâng + way cầu cho giao thông
@@ -19243,6 +19244,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   }
   // va chạm + khối (glb: true — lmprobe tách khỏi khối thủ tục) theo viền GLB đã biến đổi
   function lmSolidGLB(glb, f, key) {
+    if (lmReplaced('assets/' + glb + '.glb')) return;   // GLB bị địa danh tự dựng thay: viền GLB không còn nhà — module tự k.solid
     const h = (LM_GLB_H[glb] || 0.8) * f.sy;
     for (const ring of lmGlbRings(glb, f)) { lmSolid(ring, key); world.lmMasses.push({ key, ring, h, glb: true }); }
   }
@@ -19291,6 +19293,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // fit (W2-E): {th,sx,sy,sz,cx,cz} — scale DỊ HƯỚNG + xoay + tâm theo LM_FIT (bỏ qua rot/size/x,z)
   function placeGLB({ url, name, x, z, rot = 0, size = 26, bySide = 'max', sink = 0.55, preload = false, radius, fit = null, key = null }) {
     if (fit) { x = fit.cx; z = fit.cz; }
+    if (lmReplaced(url)) return;   // (registerModel cũng chặn — ở đây để khỏi dựng closure)
     registerModel({
       url, name, x, z, preload, radius,
       place: (m) => {
@@ -19938,6 +19941,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       plinth.position.set(pcx0, LAND_H - 0.3 + OPERA_PLINTH_H / 2, pcz0);
       plinth.rotation.y = thP;
       plinth.receiveShadow = true;
+      plinth.name = 'lm_opera_plinth';   // tên cho module tự dựng nhahat gỡ (suppress.names) — js/lm/index.js TARGETS.nhahat
       scene.add(plinth);
       for (let st = 0; st < 3; st++) {
         const T = LAND_H - 0.3 + OPERA_PLINTH_H, top = T - (st + 1) * (T - LAND_H) / 4;
@@ -19946,6 +19950,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
         step.position.set(sx2, (top + LAND_H - 0.3) / 2, sz2);
         step.rotation.y = thP;
         step.receiveShadow = true;
+        step.name = 'lm_opera_steps';
         scene.add(step);
       }
       // khối SAU (sân khấu + phòng ban) — phần đa giác OSM phía bắc phía sau GLB (z < 0: rộng 26 m, sâu ~25 m)

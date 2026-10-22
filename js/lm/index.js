@@ -6,25 +6,18 @@
 // Builder lỗi ⇒ console.error (diag bắt) + giữ nguyên bản cũ của key đó.
 //
 // URL (A/B, QA): ?lmproc=off (tắt hết — y hệt trước LMPROC) · ?lmproc=only:baotang,lechan · ?lmproc=dummy (bật module kiểm hạ
-// tầng _dummy.js thay chỗ Triển lãm — KHÔNG phát hành) · ?lmproc=all (mặc định = các dòng LM_MODULES khác null).
+// tầng _dummy.js thay chỗ Triển lãm — KHÔNG phát hành) · ?lmproc=dummy:<tên> (_dummy.js vào khung <tên>, GLB LM_REPLACES của
+// tên đó thôi nạp — kiểm cơ chế thay GLB đợt 2) · ?lmproc=all (mặc định = các dòng LM_MODULES khác null). Xem js/lm/registry.js.
 import * as THREE from 'three';
 import { LM, LM_FACE, LM_DIR, LM_SIZE } from '../mapdata.js';
 import { LM_POLY, LM_CENTROID } from '../landmark_polys.js';
 import { TIER } from '../device.js';
 import { Builder, initKit, signMaterial, HI, lod, seg } from './kit.js';
+import { LM_FLAG, LM_DUMMY_AT, LM_REPLACED, lmActiveList } from './registry.js';
 
-// ===== REGISTRY — MỘT DÒNG MỖI ĐỊA DANH: tệp builder trong js/lm/ hoặc null (chưa dựng ⇒ giữ cách cũ). Mỗi agent chỉ sửa dòng
-// của mình (không xung đột gộp). =====
-export const LM_MODULES = {
-  baotang: 'baotang.js',    // Bảo tàng Hải Phòng (66 Điện Biên Phủ) — key cũ 'museum'
-  dennghe: 'dennghe.js',    // Đền Nghè (thờ Nữ tướng Lê Chân)
-  dentamky: 'dentamky.js',   // Đền Tam Kỳ
-  dinhhk: 'dinhhk.js',     // Đình Hàng Kênh
-  lechan: 'lechan.js',   // Tượng đài Nữ tướng Lê Chân + quảng trường (tượng điêu khắc thủ tục + bệ + bục + sân, 22/10)
-  quanhoa: 'quanhoa.js',    // Quán Hoa (dải phố hoa)
-  thptnq: 'thptnq.js',     // THPT Ngô Quyền (cổng + khuôn viên)
-  trienlam: 'trienlam.js',   // Trung tâm Triển lãm và Mỹ thuật
-};
+// ===== REGISTRY (LM_MODULES + LM_REPLACES — GLB Meshy mà module thay hẳn) ở js/lm/registry.js: tệp nhỏ không import, assets.js
+// đọc đồng bộ để không preload/đăng ký GLB bị thay. Mỗi agent chỉ sửa dòng của mình. =====
+export { LM_MODULES, LM_REPLACES } from './registry.js';
 
 // ===== MỤC TIÊU: key dữ liệu (LM_POLY/LM/lmMasses), tên chính thức, dấu vết CŨ cần gỡ khi bản tự dựng thay =====
 // legacy: masses 'glb' (vòng va chạm viền GLB — GLB đã gỡ ⇒ TƯỜNG VÔ HÌNH) | 'all' (mọi khối key đó) · circles () ⇒ [[x,z,r]]
@@ -65,17 +58,32 @@ export const TARGETS = {
     key: 'trienlam', title: 'Trung tâm Triển lãm và Mỹ thuật',
     legacy: { masses: 'all', groups: (o) => o.isGroup && inPoly(o.position.x, o.position.z, LM_POLY.trienlam) },
   },
+  // ĐỢT 2 — THAY GLB MESHY ĐANG DÙNG (registry.js LM_REPLACES): khi module bật, GLB + va chạm viền GLB KHÔNG được tạo ngay từ
+  // đầu (không cần legacy cho GLB). Phần thủ tục CŨ ngoài GLB vẫn dựng — muốn thay thì module khai suppress (gợi ý từng dòng).
+  // Số đo khung GLB / pano / mô tả: C:/Users/Admin/hp-world-work/w2/lm2_survey.md (ngoài repo) — world.lmFit[key] trong game.
+  nhatho: { key: 'cathedral', title: 'Nhà thờ chính tòa', legacy: {} },
+  nhahat: {
+    key: 'opera', title: 'Nhà hát lớn',
+    // giữ: bệ 'lm_opera_plinth' + 3 bậc 'lm_opera_steps' (theo khung GLB), khối sau 'lm_opera_rear' (lmBlock: va chạm key opera),
+    // quảng trường/đài phun/cột cờ. Thay hết: suppress { masses: 'all', names: ['lm_opera_plinth', 'lm_opera_steps', 'lm_opera_rear'] }
+    legacy: {},
+  },
+  buudien: { key: 'postoffice', title: 'Bưu điện trung tâm', legacy: {} },
+  ga: {
+    key: 'station_bldg', title: 'Ga Hải Phòng',
+    // giữ: 2 cánh + thân sau sảnh 'lm_station_wings' (lmBlock), sân ga + ray + tàu. Thay cánh: suppress { masses: 'all', names: ['lm_station_wings'] }
+    legacy: {},
+  },
+  chuahang: {
+    key: 'chuahang', title: 'Chùa Dư Hàng',
+    // giữ: chính điện/hậu cung/2 dãy nhà 'lm_chuahang' (lmBlock) + 7 cây sân. Thay: suppress { masses: 'all', names: ['lm_chuahang'] }
+    legacy: {},
+  },
+  nhnn: { key: 'nhnn', title: 'Ngân hàng Nhà nước', legacy: {} },
 };
 
-// ===== chọn module theo URL =====
-const FLAG = (() => { try { return new URLSearchParams(location.search).get('lmproc') || ''; } catch (e) { return ''; } })();
-function activeList() {
-  if (FLAG === 'off') return [];
-  const list = Object.entries(LM_MODULES).filter(([, f]) => f);
-  if (FLAG.startsWith('only:')) { const want = new Set(FLAG.slice(5).split(',')); return list.filter(([n]) => want.has(n)); }
-  if (FLAG === 'dummy') return [...list.filter(([n]) => n !== 'trienlam'), ['trienlam', '_dummy.js']];
-  return list;
-}
+// ===== chọn module theo URL (js/lm/registry.js) =====
+const FLAG = LM_FLAG, activeList = lmActiveList;
 // KHU ĐẤT của địa danh tự dựng ĐANG BẬT (TARGETS[..].site, toạ độ thế giới) — world.js claim TRƯỚC bước fabric (đồng bộ, không
 // chờ nạp module) để citygen bỏ nhà RB đứng trong khu; ?lmproc=off ⇒ [] (y hệt trước LMPROC)
 export function lmProcSites() { return activeList().map(([n]) => [n, TARGETS[n] && TARGETS[n].site]).filter(([, P]) => P); }
@@ -167,13 +175,13 @@ function suppress(name, T, extra, deps, scene) {
 // deps: { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids, lmOBB, lmOffStreet, veg }
 export async function buildProcLandmarks(scene, deps) {
   const { world } = deps;
-  world.lmProc = { flag: FLAG || 'all', tier: TIER, built: {} };
+  world.lmProc = { flag: FLAG || 'all', tier: TIER, built: {}, replaced: [...LM_REPLACED] };
   if (!_loads.length) return world.lmProc;
   initKit(world);
   const loaded = await Promise.all(_loads);
   for (const [name, mod] of loaded) {
     if (!mod || typeof mod.build !== 'function') continue;
-    const T = TARGETS[mod.target || name];
+    const T = TARGETS[name === LM_DUMMY_AT ? name : (mod.target || name)];
     if (!T) { console.error('[lmproc] mục tiêu lạ', name); continue; }
     const t0 = performance.now();
     const { k, pend } = makeCtx(name, T, deps, scene);

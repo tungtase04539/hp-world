@@ -164,6 +164,28 @@ function drawCutout(g, w, h) {
   g.fillRect(0, yb2 - H2 * 0.12, w, 2.5); g.fillRect(0, yb2 + H2 * 0.12, w, 2.5);
 }
 
+// ĐỢT 2 — ngói đá phiến (mansard/chóp tháp): hàng 0,2 m so le, mép dưới tối — tile 1,2 m
+function drawSlate(g, w, h, r) {
+  g.fillStyle = grey(200); g.fillRect(0, 0, w, h);
+  const rows = 6, cols = 8, rh = h / rows, cw = w / cols;
+  for (let j = 0; j < rows; j++) for (let i = -1; i <= cols; i++) {
+    const x = i * cw + ((j & 1) ? cw / 2 : 0), y = j * rh, v = 190 + r() * 60;
+    const gr = g.createLinearGradient(0, y, 0, y + rh); gr.addColorStop(0, grey(v * 0.9)); gr.addColorStop(0.8, grey(v)); gr.addColorStop(1, grey(v * 0.55));
+    g.fillStyle = gr; g.fillRect(x + 1, y, cw - 2, rh - 1);
+  }
+  for (let i = 0; i < 3000; i++) { g.fillStyle = grey(r() < 0.5 ? 90 : 255, 0.07); g.fillRect(r() * w, r() * h, 2, 1); }
+}
+// ĐỢT 2 — gạch trần: viên 0,25 × 0,065 m (+ mạch 1 cm), so le nửa viên, sắc độ từng viên — tile 1,2 m
+function drawBrick(g, w, h, r) {
+  g.fillStyle = grey(235); g.fillRect(0, 0, w, h);
+  const rows = 16, cols = 5, rh = h / rows, cw = w / cols;
+  for (let j = 0; j < rows; j++) for (let i = -1; i <= cols; i++) {
+    const x = i * cw + ((j & 1) ? cw / 2 : 0), v = 150 + r() * 70;
+    g.fillStyle = grey(v); g.fillRect(x + 1.5, j * rh + 1.5, cw - 3, rh - 3);
+  }
+  for (let i = 0; i < 4000; i++) { g.fillStyle = grey(r() < 0.5 ? 70 : 255, 0.08); g.fillRect(r() * w, r() * h, 1.5, 1.5); }
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // MATERIAL DÙNG CHUNG (1 instance mỗi loại cho cả game). tile = mét mỗi lần lặp texture (UV thế giới).
 // kind: 'auto' (UV thế giới theo mặt) | 'raw' (builder đưa uv sẵn, ví dụ kính/tấm cắt/biển).
@@ -187,6 +209,9 @@ const MATDEF = {
     make: () => { const t = canvasTex('lm_cutout', 128, 256, drawCutout); t.wrapT = THREE.ClampToEdgeWrapping; return new THREE.MeshLambertMaterial({ vertexColors: true, map: t, alphaTest: 0.5, side: THREE.DoubleSide }); },
   },
   bronze: { tile: 1, make: () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 26, specular: 0x4a3e30 }) },   // FIXER v1: ánh đồng dịu (bản đầu loá vàng)
+  // ĐỢT 2 (thay GLB Meshy): ngói đá/tôn mái mansard + chóp tháp (màu theo vertex color COL.slate…), gạch trần (cánh bưu điện)
+  slate: { tile: 1.2, make: () => new THREE.MeshLambertMaterial({ vertexColors: true, map: canvasTex('lm_slate', 256, 256, drawSlate) }) },
+  brick: { tile: 1.2, make: () => new THREE.MeshLambertMaterial({ vertexColors: true, map: canvasTex('lm_brick', 256, 256, drawBrick) }) },
 };
 const _mats = new Map();
 let _nightList = null;   // world.facadeMats (daynight: emissiveIntensity theo giờ)
@@ -564,6 +589,17 @@ export function holePoly(h) {
   const { u0, u1, v0, v1 } = h, w = u1 - u0;
   if (!h.arch) return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
   const n = HI ? 12 : 6, P = [[u0, v0], [u1, v0]];
+  if (h.arch === 'circle') {   // ĐỢT 2: lỗ TRÒN (cửa hoa hồng/ô tròn) đường kính u1−u0, tâm giữa khung; bắt đầu từ điểm đáy
+    const r = w / 2, cu = u0 + r, cv = (v0 + v1) / 2, m = HI ? 32 : 16, C = [];
+    for (let i = 0; i < m; i++) { const t = -Math.PI / 2 + i / m * Math.PI * 2; C.push([cu + r * Math.cos(t), cv + r * Math.sin(t)]); }
+    return C;
+  }
+  if (h.arch === 'pointed') {   // ĐỢT 2: vòm NHỌN gothic — 2 cung tâm lệch bán kính k·w (k = 1: vòm đều cạnh; 0,5 = bán nguyệt)
+    const R = w * Math.max(0.5, h.k ?? 1), rise = Math.sqrt(R * R - (R - w / 2) ** 2), vs = v1 - rise, aT = Math.acos((R - w / 2) / R);
+    for (let i = 0; i <= n; i++) { const t = aT * i / n; P.push([u1 - R + R * Math.cos(t), vs + R * Math.sin(t)]); }
+    for (let i = 0; i <= n; i++) { const t = Math.PI - aT + aT * i / n; P.push([u0 + R + R * Math.cos(t), vs + R * Math.sin(t)]); }
+    return P.filter((p, i) => i === 0 || Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) > 1e-4);
+  }
   if (h.arch === 'semi') {
     const r = w / 2, vs = v1 - r;
     for (let i = 0; i <= n; i++) { const t = i / n * Math.PI; P.push([u0 + r + r * Math.cos(t), vs + r * Math.sin(t)]); }
@@ -600,6 +636,11 @@ export function column(B, x, z, y0, h, { r = 0.3, order = 'tuscan', n = seg(14),
     const yc = y0 + hb + sh, rt = r * 0.86;
     B.lathe(x, z, [[rt, yc], [rt * 1.06, yc + hc * 0.12], [rt * 1.06, yc + hc * 0.2], [rt, yc + hc * 0.26], [order === 'doric' ? rt * 1.3 : rt * 1.18, yc + hc * 0.6]], n);
     B.box(x, yc + hc * 0.8, z, r * 2.6, hc * 0.4, r * 2.6);
+    if (order === 'ionic') {   // ĐỢT 2: 2 cuộn xoắn (volute) trục trước-sau hai bên đầu cột (NHNN, ga, bưu điện)
+      B.push().translate(x, yc + hc * 0.42, z).rotateX(Math.PI / 2);
+      for (const sx of [-1, 1]) B.cyl(sx * r * 1.05, 0, -r * 1.2, r * 1.2, r * 0.36, r * 0.36, seg(10), { cap: true, capBottom: true });
+      B.pop();
+    }
   }
   return B;
 }
@@ -904,6 +945,238 @@ export function flagpole(B, x, z, y0, h, { flag = true, w = 1.5 } = {}) {
     for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.4 : R; st.push([sx + Math.cos(a) * rr, sy + Math.sin(a) * rr]); }
     for (const dz of [0.005, -0.005]) for (let i = 0; i < 10; i++) { const a = st[i], b = st[(i + 1) % 10]; const T = [[sx, sy, z + dz], [a[0], a[1], z + dz], [b[0], b[1], z + dz]]; B.poly(dz > 0 ? T : [T[0], T[2], T[1]]); }
   }
+  B.mat(keep);
+  return B;
+}
+
+// ===============================================================================================================
+// ĐỢT 2 (23/10/2026) — THÀNH PHẦN cho 6 địa danh thay GLB Meshy (nhà thờ gothic, bưu điện mansard + đồng hồ, ga tháp đồng hồ,
+// NHNN cổ điển cột đôi, nhà hát, chùa mái cong + tam quan + gác chuông). CHỈ THÊM — không đổi hành vi thành phần đợt 1.
+// Lỗ tường mới cho B.wall/windowUnit: holePoly arch 'pointed' (vòm nhọn, h.k) | 'circle' (lỗ tròn); column order 'ionic'.
+
+// tứ giác q (thế giới local) quay mặt về pháp tuyến nrm (tự đảo thứ tự nếu ngược); uv tuỳ chọn đảo theo
+function faceQuad(B, q, nrm, uv = null) {
+  const n = cross(sub3(q[1], q[0]), sub3(q[3], q[0]));
+  if (n[0] * nrm[0] + n[1] * nrm[1] + n[2] * nrm[2] >= 0) B.poly(q, uv);
+  else B.poly([q[1], q[0], q[3], q[2]], uv && [uv[1], uv[0], uv[3], uv[2]]);
+}
+// CHÓP NHỌN (tháp chuông gothic / chóp tháp đồng hồ): tháp đa giác sides cạnh (8 = bát giác, 4 = chóp vuông) đáy bán kính r (tới
+// ĐỈNH đa giác) ở cốt y, cao h; gờ chân + quả cầu + thánh giá tuỳ chọn. a0: góc đỉnh đầu (mặc định cạnh song song trục X).
+export function spire(B, x, z, y, r, h, { sides = 8, a0 = null, matKey = 'slate', color = COL.slate, band = true, bandColor = COL.stone, ball = true, cross = false, crossColor = COL.gold } = {}) {
+  const keep = B.mk, A0 = a0 ?? Math.PI / sides;
+  if (band) { B.mat('stone').color(bandColor); B.lathe(x, z, [[r * 1.08, y - 0.25], [r * 1.08, y], [r * 0.98, y + 0.12]], sides, { facets: true, a0: A0, a1: A0 + Math.PI * 2 }); }
+  B.mat(matKey).color(color);
+  B.lathe(x, z, [[r, y], [r * 0.55, y + h * 0.45], [0.001, y + h]], sides, { facets: true, a0: A0, a1: A0 + Math.PI * 2 });
+  let yt = y + h;
+  if (ball) { B.mat('flat').color(crossColor); B.lathe(x, z, [[0.001, yt - 0.05], [0.16, yt + 0.12], [0.001, yt + 0.32]], seg(8)); yt += 0.3; }
+  if (cross) {
+    B.mat('flat').color(crossColor);
+    const s = Math.max(0.6, h * 0.08);
+    B.box(x, yt + s * 0.7, z, 0.1, s * 1.4, 0.1);
+    B.box(x, yt + s * 1.0, z, s * 0.75, 0.1, 0.1);
+  }
+  B.mat(keep);
+  return { top: yt };
+}
+// THÁP NHỌN NHỎ (pinnacle) trên góc tháp/trụ chống: thân vuông w + chóp 4 mặt; ry như box
+export function pinnacle(B, x, z, y, w, h, { ry = 0, matKey = 'stone', color = COL.stone, ball = HI } = {}) {
+  const keep = B.mk; B.mat(matKey).color(color);
+  const hs = h * 0.42;
+  B.box(x, y + hs / 2, z, w, hs, w, { ry, skip: ['bottom'] });
+  B.box(x, y + hs + 0.05, z, w * 1.18, 0.1, w * 1.18, { ry });
+  const a0 = Math.PI / 4 - ry;
+  B.lathe(x, z, [[w * 0.62, y + hs + 0.1], [0.001, y + h]], 4, { facets: true, a0, a1: a0 + Math.PI * 2 });
+  if (ball) B.lathe(x, z, [[0.001, y + h - 0.02], [w * 0.12, y + h + w * 0.1], [0.001, y + h + w * 0.22]], 6);
+  B.mat(keep);
+  return B;
+}
+// TRỤ CHỐNG (buttress) gothic trong khung onWall (z = 0 mặt tường, +z ra ngoài): tâm u, từ y0 cao h, rộng w, nhô d; stages
+// bậc thu dần, mỗi bậc mũ dốc hắt nước. Trả cốt đỉnh.
+export function buttress(B, u, y0, h, { w = 0.7, d = 1.2, stages = 2, matKey = 'stucco', color = COL.stuccoWhite, capColor = COL.stone } = {}) {
+  const keep = B.mk;
+  let y = y0;
+  for (let i = 0; i < stages; i++) {
+    const di = d * (1 - i / stages * 0.55), dn = i + 1 < stages ? d * (1 - (i + 1) / stages * 0.55) : 0;
+    const H = Math.max(0.3, (y0 + h - y) / (stages - i) - (di - dn) * 0.8);   // chia đều phần còn lại (trừ mũ dốc)
+    B.mat(matKey).color(color);
+    B.box2(u - w / 2, y, 0, u + w / 2, y + H, di, { skip: ['bottom'] });
+    // mũ dốc: từ mép ngoài (z = di) ở y + H lên tới z = dn ở y + H + (di − dn)·0,8
+    const s = (di - dn) * 0.8, yA = y + H, yB = yA + s;
+    B.mat('stone').color(capColor);
+    B.quad([u - w / 2 - 0.04, yA, di + 0.04], [u + w / 2 + 0.04, yA, di + 0.04], [u + w / 2 + 0.04, yB, dn], [u - w / 2 - 0.04, yB, dn]);
+    B.mat(matKey).color(color);
+    B.poly([[u - w / 2, yA, di], [u - w / 2, yB, dn], [u - w / 2, yA, dn]]);
+    B.poly([[u + w / 2, yA, dn], [u + w / 2, yB, dn], [u + w / 2, yA, di]]);
+    if (dn > 0) B.box2(u - w / 2, yA, 0, u + w / 2, yB, dn, { skip: ['bottom', 'pz'] });
+    y = yB;
+  }
+  B.mat(keep);
+  return y;
+}
+// CỬA HOA HỒNG trong khung onWall — lỗ phải tạo bằng B.wall(…, [{u0: cu − r, u1: cu + r, v0: cv − r, v1: cv + r, arch: 'circle'}]).
+// Viền đá nhô + má lỗ + kính (sáng đêm) + nan hoa petals cánh + vòng trong; HI: thêm vòng cánh hoa (thuỳ).
+export function roseWindow(B, cu, cv, r, { depth = 0.4, petals = 12, frame = 0.25, color = COL.stone, glassColor = 0x52627a, tracery = null } = {}) {
+  const keep = B.mk, keepC = B.c, n = seg(32), tc = tracery ?? color;
+  B.push().translate(cu, cv, 0).rotateX(Math.PI / 2);   // local y → +z (ra ngoài tường): lathe quanh trục pháp tuyến
+  B.mat('stone').color(color);
+  B.lathe(0, 0, [[r + frame, 0], [r + frame, 0.12], [r, 0.12], [r, -depth]], n);
+  B.pop();
+  const zg = -depth + 0.06;
+  B.mat('glass').color(glassColor);
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n * Math.PI * 2, t1 = (i + 1) / n * Math.PI * 2;
+    B.poly([[cu, cv, zg], [cu + r * Math.cos(t0), cv + r * Math.sin(t0), zg], [cu + r * Math.cos(t1), cv + r * Math.sin(t1), zg]],
+      [[0.25, 0.5], [0.25 + 0.24 * Math.cos(t0), 0.5 + 0.48 * Math.sin(t0)], [0.25 + 0.24 * Math.cos(t1), 0.5 + 0.48 * Math.sin(t1)]]);
+  }
+  B.mat('stone').color(tc);
+  const zt = zg + 0.12;
+  for (let k = 0; k < petals; k++) {
+    const a = k / petals * Math.PI * 2;
+    B.push().translate(cu + Math.cos(a) * r * 0.62, cv + Math.sin(a) * r * 0.62, zt).rotateZ(a); B.box(0, 0, 0, r * 0.76, 0.09, 0.14); B.pop();
+  }
+  const ring = (rr, cx, cy, m) => { const P = []; for (let i = 0; i <= m; i++) { const t = i / m * Math.PI * 2; P.push([cx + rr * Math.cos(t), cy + rr * Math.sin(t), zt]); } B.tube(P, 0.05, 4, { cap: false }); };
+  ring(r * 0.24, cu, cv, seg(14));
+  if (HI) for (let k = 0; k < petals; k++) { const a = (k + 0.5) / petals * Math.PI * 2; ring(r * Math.PI / petals * 0.62, cu + Math.cos(a) * r * 0.66, cv + Math.sin(a) * r * 0.66, 10); }
+  B.mat(keep); B.c = keepC;
+  return B;
+}
+// MẶT ĐỒNG HỒ trong khung onWall (nhô z0 khỏi mặt tường): đĩa trắng + viền + 12 vạch + 2 kim (giờ cố định — tĩnh, 0 JS/khung)
+export function clockFace(B, cu, cv, r, { z0 = 0.06, face = COL.stuccoWhite, rim = COL.ironBlack, hands = COL.ironBlack, h = 10, m = 10, roman = HI } = {}) {
+  const keep = B.mk, keepC = B.c, n = seg(28);
+  B.mat('flat').color(face);
+  const P = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; P.push([cu + r * Math.cos(t), cv + r * Math.sin(t)]); }
+  B.flatPolyZ(P, z0);
+  B.push().translate(cu, cv, 0).rotateX(Math.PI / 2);
+  B.color(rim); B.lathe(0, 0, [[r * 1.1, 0], [r * 1.1, z0 + 0.08], [r * 0.97, z0 + 0.08], [r * 0.97, z0]], n);
+  B.pop();
+  B.color(rim);
+  for (let k = 0; k < 12; k++) {
+    const a = Math.PI / 2 - k / 12 * Math.PI * 2, L = k % 3 === 0 ? r * 0.2 : r * 0.11;
+    B.push().translate(cu + Math.cos(a) * (r * 0.86 - L / 2), cv + Math.sin(a) * (r * 0.86 - L / 2), z0 + 0.02).rotateZ(a);
+    B.box(0, 0, 0, L, roman ? r * 0.05 : r * 0.07, 0.03); B.pop();
+  }
+  B.color(hands);
+  for (const [ang, L, wd] of [[Math.PI / 2 - (h % 12 + m / 60) / 12 * Math.PI * 2, r * 0.5, r * 0.07], [Math.PI / 2 - m / 60 * Math.PI * 2, r * 0.78, r * 0.045]]) {
+    B.push().translate(cu + Math.cos(ang) * L * 0.4, cv + Math.sin(ang) * L * 0.4, z0 + 0.05).rotateZ(ang); B.box(0, 0, 0, L, wd, 0.03); B.pop();
+  }
+  B.mat(keep); B.c = keepC;
+  return B;
+}
+// TRÁN TƯỜNG TAM GIÁC (pediment) cổ điển: chân x0..x1 ở cốt y, mặt trước z = zf (+Z), sâu depth; gờ ngang + 2 gờ dốc; rise mặc
+// định 22 % bề rộng. Trả cốt đỉnh.
+export function pediment(B, x0, x1, y, zf, { rise = (x1 - x0) * 0.22, depth = 0.6, cornice = 0.35, color = COL.trimWhite, tympanum = null, matKey = 'stucco' } = {}) {
+  const keep = B.mk, xc = (x0 + x1) / 2, zb = zf - depth;
+  B.mat(matKey).color(tympanum ?? color);
+  B.poly([[x0, y, zf], [x1, y, zf], [xc, y + rise, zf]]);
+  B.poly([[x1, y, zb], [x0, y, zb], [xc, y + rise, zb]]);
+  B.mat(matKey).color(color);
+  B.box2(x0 - 0.25, y - cornice * 0.55, zb, x1 + 0.25, y + 0.04, zf + 0.22);
+  const L = Math.hypot((x1 - x0) / 2, rise) + 0.35, a = Math.atan2(rise, (x1 - x0) / 2);
+  for (const sg of [-1, 1]) {
+    B.push().translate(xc + sg * (x1 - x0) / 4, y + rise / 2 + cornice * 0.3, (zf + zb) / 2 + 0.11).rotateZ(-sg * a);
+    B.box(0, 0, 0, L, cornice, depth + 0.22); B.pop();
+  }
+  B.mat(keep);
+  return y + rise + cornice * 0.6;
+}
+// HÀNG CỘT (+ CỘT ĐÔI): n vị trí đều từ x0 tới x1 ở z, chân y0, cao h (gồm đế + đầu); paired: mỗi vị trí 2 cột cách pairGap;
+// entablature (dầm đầu cột) cao entH trải x0..x1. Trả { xs (tâm từng cột), top }.
+export function colonnade(B, x0, x1, z, y0, h, { n = 6, paired = false, pairGap = 0.9, r = 0.35, order = 'tuscan', entH = 0.9, entDepth = null, color = COL.trimWhite, matKey = 'stucco' } = {}) {
+  const keep = B.mk, keepC = B.c, xs = [];
+  for (let i = 0; i < n; i++) {
+    const x = n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1);
+    if (paired) xs.push(x - pairGap / 2, x + pairGap / 2); else xs.push(x);
+  }
+  B.mat(matKey).color(color);
+  for (const x of xs) column(B, x, z, y0, h, { r, order });
+  const ext = r * 1.4 + (paired ? pairGap / 2 : 0), dd = entDepth ?? r * 2.8;
+  if (entH > 0) {
+    B.mat(matKey).color(color);
+    B.box2(x0 - ext, y0 + h, z - dd / 2, x1 + ext, y0 + h + entH * 0.62, z + dd / 2);
+    B.box2(x0 - ext - 0.12, y0 + h + entH * 0.62, z - dd / 2 - 0.12, x1 + ext + 0.12, y0 + h + entH, z + dd / 2 + 0.12);
+  }
+  B.mat(keep); B.c = keepC;
+  return { xs, top: y0 + h + entH };
+}
+// MÁI MANSARD (bưu điện, nhà hát, NHNN): hình chữ nhật trục thẳng [x0,x1]×[z0,z1] ở cốt y — dốc dưới GẦN ĐỨNG cao lowerH lùi
+// inset, gờ giữa (curb), dốc trên thoải upperPitch (mái hông). dormers: số cửa mái trên MỖI cạnh dài (gable nhỏ + kính).
+export function mansardRoof(B, x0, z0, x1, z1, y, { lowerH = 3, inset = 0.9, upperPitch = 0.28, over = 0.3, matKey = 'slate', color = COL.slate, curb = true, curbColor = COL.trimWhite, dormers = 0, dormerW = 1.3, dormerH = 1.7, dormerColor = COL.stuccoWhite, fasciaColor = COL.trimWhite } = {}) {
+  const keep = B.mk, X0 = x0 - over, X1 = x1 + over, Z0 = z0 - over, Z1 = z1 + over;
+  const a0 = X0 + inset, a1 = X1 - inset, b0 = Z0 + inset, b1 = Z1 - inset, yt = y + lowerH;
+  B.mat('flat').color(fasciaColor);
+  B.quad([X0, y - 0.2, Z1], [X1, y - 0.2, Z1], [X1, y, Z1], [X0, y, Z1]); B.quad([X1, y - 0.2, Z0], [X0, y - 0.2, Z0], [X0, y, Z0], [X1, y, Z0]);
+  B.quad([X1, y - 0.2, Z1], [X1, y - 0.2, Z0], [X1, y, Z0], [X1, y, Z1]); B.quad([X0, y - 0.2, Z0], [X0, y - 0.2, Z1], [X0, y, Z1], [X0, y, Z0]);
+  B.color(COL.soffit); B.quad([X0, y - 0.2, Z0], [X1, y - 0.2, Z0], [X1, y - 0.2, Z1], [X0, y - 0.2, Z1]);
+  B.mat(matKey).color(color);
+  B.quad([X0, y, Z1], [X1, y, Z1], [a1, yt, b1], [a0, yt, b1]);
+  B.quad([X1, y, Z0], [X0, y, Z0], [a0, yt, b0], [a1, yt, b0]);
+  B.quad([X1, y, Z1], [X1, y, Z0], [a1, yt, b0], [a1, yt, b1]);
+  B.quad([X0, y, Z0], [X0, y, Z1], [a0, yt, b1], [a0, yt, b0]);
+  if (curb) { B.mat('stucco').color(curbColor); B.sweep([[a0, b0], [a1, b0], [a1, b1], [a0, b1]], PROFILE.band(1.1), { y: yt - 0.1, closed: true }); }
+  if (Math.abs((a1 - a0) - (b1 - b0)) < 0.05) {   // đáy vuông (tháp): chóp 4 mặt (hipRoof vuông để lại tam giác suy biến ở nóc)
+    const hs = (a1 - a0) / 2; B.mat(matKey).color(color);
+    B.lathe((a0 + a1) / 2, (b0 + b1) / 2, [[hs * Math.SQRT2, yt + 0.08], [0.001, yt + 0.08 + hs * Math.tan(upperPitch)]], 4, { facets: true, a0: Math.PI / 4, a1: Math.PI / 4 + Math.PI * 2 });
+  } else hipRoof(B, a0, b0, a1, b1, yt + 0.08, { pitch: upperPitch, over: 0, matKey, color, fascia: 0 });
+  if (dormers > 0) {
+    const alongX = (X1 - X0) >= (Z1 - Z0), L = alongX ? X1 - X0 : Z1 - Z0, yb = y + lowerH * 0.18, ytop = yb + dormerH, k = inset / lowerH;
+    for (const sg of [-1, 1]) for (let i = 0; i < dormers; i++) {
+      const c = (alongX ? X0 : Z0) + L * (i + 0.5) / dormers;
+      const edge = alongX ? (sg > 0 ? Z1 : Z0) : (sg > 0 ? X1 : X0);
+      const front = edge - sg * (k * (yb - y) - 0.05), back = edge - sg * (inset + 0.4), f0 = Math.min(front, back), f1 = Math.max(front, back);
+      const nrm = alongX ? [0, 0, sg] : [sg, 0, 0];
+      const P = (u, v, f) => (alongX ? [u, v, f] : [f, v, u]);   // u dọc cạnh, f ngang cạnh
+      B.mat('stucco').color(dormerColor);
+      if (alongX) B.box2(c - dormerW / 2, yb, f0, c + dormerW / 2, ytop, f1, { skip: ['bottom', 'top'] });
+      else B.box2(f0, yb, c - dormerW / 2, f1, ytop, c + dormerW / 2, { skip: ['bottom', 'top'] });
+      B.mat('glass').color(COL.glass);
+      const fg = front + sg * 0.02, u0 = c - dormerW / 2 + 0.15, u1 = c + dormerW / 2 - 0.15;
+      faceQuad(B, [P(u0, yb + 0.15, fg), P(u1, yb + 0.15, fg), P(u1, ytop - 0.1, fg), P(u0, ytop - 0.1, fg)], nrm, [[0.5, 0], [1, 0], [1, 1], [0.5, 1]]);
+      if (alongX) gableRoof(B, c - dormerW / 2 - 0.05, f0, c + dormerW / 2 + 0.05, f1, ytop, { along: 'z', pitch: 0.8, over: 0.12, matKey, color, gable: 'stucco', gableColor: dormerColor });
+      else gableRoof(B, f0, c - dormerW / 2 - 0.05, f1, c + dormerW / 2 + 0.05, ytop, { along: 'x', pitch: 0.8, over: 0.12, matKey, color, gable: 'stucco', gableColor: dormerColor });
+    }
+  }
+  B.mat(keep);
+  return { top: yt + Math.min(a1 - a0, b1 - b0) / 2 * Math.tan(upperPitch), curbY: yt };
+}
+// MÁI CHỒNG DIÊM nhiều tầng (gác chuông, tam quan giữa, chính điện chùa): tầng 0 = vnRoof trên [x0,x1]×[z0,z1] ở cốt y; mỗi tầng
+// trên: thân tường lùi shrink·i cao gap (nhô qua mái dưới) + vnRoof nhỏ hơn. Trả mảng roof (để vnRidge từng tầng).
+export function tieredVnRoof(B, x0, z0, x1, z1, y, { tiers = 2, gap = 1.8, shrink = 1.2, wallMat = 'wood', wallColor = COL.woodRed, ...ro } = {}) {
+  const keep = B.mk, roofs = [];
+  let yy = y;
+  for (let i = 0; i < tiers; i++) {
+    const s = shrink * i, a0 = x0 + s, a1 = x1 - s, b0 = z0 + s, b1 = z1 - s;
+    if (a1 - a0 < 0.6 || b1 - b0 < 0.6) break;
+    if (i > 0) { B.mat(wallMat).color(wallColor); B.prism([[a0, b0], [a1, b0], [a1, b1], [a0, b1]], yy - gap * 0.9, yy, { top: false }); }
+    const rf = vnRoof(B, a0, b0, a1, b1, yy, { ...ro, over: (ro.over ?? 1.0) * (1 - i * 0.15), rise: ro.rise != null ? ro.rise * (1 - i * 0.12) : null });
+    roofs.push(rf);
+    yy += gap;
+  }
+  B.mat(keep);
+  return roofs;
+}
+// CỔNG TAM QUAN (chùa/đền): 3 lối đi giữa 4 trụ cổng trên trục X tâm cx, mặt z (+Z ra phố), chân y0; lối giữa rộng wm cao hm, 2 bên
+// ws/hs; mỗi lối 1 mái đao cong (giữa cao hơn, tuỳ chọn 2 tầng) + bờ nóc. Trả { roofs, x: [4 trụ] }.
+export function tamQuan(B, cx, z, y0, { wm = 3.6, hm = 4.6, ws = 2.4, hs = 3.4, pierW = 0.75, depth = 2.2, midTiers = 2, pierColor = COL.stuccoYellow, roofColor = COL.tileOld, ridge = true } = {}) {
+  const keep = B.mk, xs = [cx - wm / 2 - pierW - ws, cx - wm / 2, cx + wm / 2, cx + wm / 2 + pierW + ws].map((x, i) => (i < 2 ? x - pierW / 2 : x + pierW / 2));
+  B.mat('stucco').color(pierColor);
+  xs.forEach((x, i) => pier(B, x, z, y0, (i === 1 || i === 2 ? hm : hs) + 0.8, { w: pierW, d: depth * 0.5, top: 'lotus' }));
+  const roofs = [];
+  const bays = [[xs[0], xs[1], hs, 1], [xs[1], xs[2], hm, midTiers], [xs[2], xs[3], hs, 1]];
+  for (const [a, b, h, t] of bays) {
+    B.mat('wood').color(COL.woodRed);
+    B.box2(a + pierW / 2, y0 + h - 0.35, z - depth / 2 + 0.1, b - pierW / 2, y0 + h, z + depth / 2 - 0.1);   // xà ngang
+    const rs = tieredVnRoof(B, a - 0.1, z - depth / 2, b + 0.1, z + depth / 2, y0 + h + 0.1, { tiers: t, gap: 1.3, shrink: 0.35, over: 0.7, lift: 0.5, flare: 0.35, ridgeK: 0.55, color: roofColor });
+    if (ridge) for (const rf of rs) vnRidge(B, rf, { w: 0.24, h: 0.3, dragons: false, pearl: t > 1 });
+    roofs.push(...rs);
+  }
+  B.mat(keep);
+  return { roofs, x: xs };
+}
+// CHUÔNG đồng treo (gác chuông): miệng tại yb, cao h. matKey 'bronze' = 1 call riêng (Phong, không gộp) — 'flat' nếu thiếu ngân sách
+export function bell(B, x, z, yb, h, { matKey = 'bronze', color = COL.bronze } = {}) {
+  const keep = B.mk, r = h * 0.42; B.mat(matKey).color(color);
+  B.lathe(x, z, [[r * 1.02, yb], [r * 1.0, yb + h * 0.08], [r * 0.78, yb + h * 0.35], [r * 0.66, yb + h * 0.8], [r * 0.5, yb + h * 0.95], [0.001, yb + h]], seg(14), { capBottom: true });
+  B.lathe(x, z, [[0.06, yb + h], [0.06, yb + h * 1.15]], 6);
   B.mat(keep);
   return B;
 }
