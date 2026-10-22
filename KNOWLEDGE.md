@@ -1522,6 +1522,19 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (LMPROC đợt 2 — NHÀ THỜ CHÍNH TÒA thủ tục thay `assets/nhatho.glb`, nhánh `lm2-nhatho`):** `js/lm/nhatho.js` + dòng
+  registry `nhatho: 'nhatho.js'` (GLB 295 k tam giác + lite thôi nạp). Khung = `world.lmFit.cathedral` (tháp đầu −X, khớp vị trí tháp
+  trên pano_255_h315); footprint 44,9 × 16,9 m; cao 29,7 m = đúng hộp GLB. Hình theo ẢNH (pano_255/257 — các pano khác bị nhà/cây che
+  hết): tháp VUÔNG 8 m đỉnh BẰNG + lan can + 4 tháp góc bát giác chóp nhỏ (KHÔNG có chóp lớn giữa — mô tả khảo sát "mái chóp nhọn" sai),
+  tầng chuông 3 cửa vòm nhọn lá chớp + 3 ô tròn hoa thị mỗi mặt, cửa chính vòm nhọn + cửa hoa hồng; gian giữa 1 khối tường 10,5 m, 7
+  nhịp cửa vòm nhọn 2,2 × 6,4 m có đố + trụ chống 2 bậc + chóp nhỏ, mái 43° xám-nâu + diềm chóp nóc + ô thông gió; hậu cung đa giác
+  thấp đầu +X; vữa xám-xanh nhạt 0xd0d7df. **Số đo**: lm_check T3 33,5 k tam giác / T1 13,6 k, ≈6 call (stucco, stone, slate, glass,
+  flat, wood, louvre — lan can ép `geom: true` ở T1 để khỏi thêm call `cutout`), 0 suy biến, far 0, 3 khối va chạm. Perf A/B cùng
+  phiên off/on/off/on 12 góc (8 pano + 4 cam), traffic off: RTX 4060 T3 fps 60 cả 2 phía, p95 18,3 ms cả 2; góc ổn định +5…+14 call,
+  −223…−250 k tam giác (4 cam trên cao nhảy LOD xa giữa các lượt — bỏ); 890M T1 fps 60/60, p95 18,0/18,0, +5…+17 call (+1,5…3 %),
+  −13…−58 k tam giác. diag full + lite 0 lỗi JS. 4 vòng chụp so (`lm_compare`, ảnh ngoài repo w2/nt/r1…r4_*). BÀI HỌC: pano quanh nhà
+  thờ gần như bị che ⇒ chỉ đọc được tháp + mái ⇒ ưu tiên đúng tháp (khối nhận diện từ phố); `slate` màu nâu ấm dưới nắng ra hồng như
+  ngói ⇒ dùng xám-nâu trung tính (0x9e9893); chạy lm_compare 2 GPU song song cần 2 máy chủ đa luồng 2 cổng.
 - **2026-10-23 (LMPROC ĐỢT 2 — hạ tầng THAY GLB Meshy đang dùng, nhánh `lm2`):** `js/lm/registry.js` (LM_MODULES + `LM_REPLACES` 6 GLB
   + chọn theo URL, không import) ⇒ module bật thì GLB không preload/đăng ký/va chạm; mặc định 6 dòng null = không đổi. Tên mesh
   `lm_opera_plinth`/`lm_opera_steps` để builder gỡ. Kit +14 thành phần kiến trúc Pháp/chùa (§5b), `_dummy2.js`, công cụ
