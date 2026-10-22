@@ -30,6 +30,7 @@
 //    cụ. Bộ đệm đỉnh tải theo `_updateRange` (r160) thay vì addUpdateRange (đẩy 1 đối tượng {start, count} mỗi khung).
 import * as THREE from 'three';
 import { lang } from '../i18n.js';
+import { outfitById } from '../shared/roleplay.js';
 
 const CW = 256, CH = 64, COLS = 4, ROWS = 16, AW = CW * COLS, AH = CH * ROWS, NCELL = COLS * ROWS;
 const STATIC = { RING: 0, RING_AWAY: 1, AWAY_VI: 2, AWAY_EN: 3 };   // ô hàng 0
@@ -68,7 +69,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   mat.name = 'mp_tags';
 
   // ---------- hình học động: tứ giác ----------
-  const MAXQ = maxRings + maxTags * 2;
+  const MAXQ = maxRings + maxTags * 3;   // D1-18: bảng tên + "vắng mặt" + bong bóng cử chỉ
   const idx = new Uint16Array(MAXQ * 6);
   for (let q = 0; q < MAXQ; q++) { const v = q * 4, o = q * 6; idx[o] = v; idx[o + 1] = v + 1; idx[o + 2] = v + 2; idx[o + 3] = v + 1; idx[o + 4] = v + 3; idx[o + 5] = v + 2; }
   const geo = new THREE.BufferGeometry();
@@ -119,7 +120,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.closePath();
   }
   // vẽ bảng tên vào ô i: nick đậm trắng + "#1234" nhạt; huy hiệu 1 = vàng (chủ dự án/điều hành)
-  function drawTag(i, name, badge, alpha) {
+  function drawTag(i, name, badge, alpha, ro) {
     const cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH;
     g.save();
     g.clearRect(cx, cy, CW, CH);
@@ -128,14 +129,17 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     const hash = name.lastIndexOf('#');
     const nick = hash > 0 && /^#\d{1,6}$/.test(name.slice(hash)) ? name.slice(0, hash) : name;
     const disc = nick.length < name.length ? name.slice(nick.length) : '';
-    let fs = 30;
-    let wN = 0, wD = 0;
+    const of = ro ? outfitById(ro) : null;   // D1-18: dòng phụ "· {vai}" dưới tên khi có trang phục
+    const role = of && of.role_vi ? '· ' + (lang === 'en' ? of.role_en : of.role_vi) : '';
+    let fs = role ? 22 : 30;
+    let wN = 0, wD = 0, wR = 0;
     for (; fs >= 14; fs -= 2) {
       g.font = `600 ${fs}px ${FONT}`; wN = g.measureText(nick).width;
       g.font = `500 ${Math.round(fs * 0.7)}px ${FONT}`; wD = disc ? g.measureText(disc).width + 4 : 0;
-      if (wN + wD <= CW - 36) break;
+      if (role) { g.font = `500 ${Math.round(fs * 0.62)}px ${FONT}`; wR = g.measureText(role).width; }
+      if (Math.max(wN + wD, wR) <= CW - 36) break;
     }
-    const w = Math.min(CW - 16, Math.ceil(wN + wD + 24));
+    const w = Math.min(CW - 16, Math.ceil(Math.max(wN + wD, wR) + 24));
     const x0 = cx + (CW - w) / 2;
     g.fillStyle = 'rgba(14,20,30,0.62)';
     pill(x0, cy + 10, w, CH - 20, (CH - 20) / 2); g.fill();
@@ -144,7 +148,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     g.font = `600 ${fs}px ${FONT}`;
     const m = g.measureText(nick + 'ẤỆ');
     const asc = m.actualBoundingBoxAscent || fs * 0.95, desc = m.actualBoundingBoxDescent || fs * 0.25;
-    const base = cy + CH / 2 + (asc - desc) / 2 - 1;
+    const base = role ? cy + 33 : cy + CH / 2 + (asc - desc) / 2 - 1;
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     let tx = cx + (CW - (wN + wD)) / 2;
     g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.55)';
@@ -157,8 +161,25 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
       g.fillStyle = '#a9bfd6';
       g.fillText(disc, tx, base);
     }
+    if (role) {
+      g.font = `500 ${Math.round(fs * 0.62)}px ${FONT}`;
+      g.textAlign = 'center'; g.lineWidth = 3;
+      g.strokeText(role, cx + CW / 2, cy + 52);
+      g.fillStyle = '#cfe0ef';
+      g.fillText(role, cx + CW / 2, cy + 52);
+    }
     g.restore();
     return w;
+  }
+  // D1-18: emoji cử chỉ do font của máy vẽ vào ô 64×64 của atlas (cùng mesh → 0 draw call thêm)
+  function drawIcon(i, icon) {
+    const cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH;
+    g.save(); g.clearRect(cx, cy, CW, CH);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `48px ${FONT}`;
+    g.fillStyle = '#ffffff';
+    g.fillText(icon, cx + 32, cy + 33);
+    g.restore();
   }
   function drawRing(i, rgb, alpha) {
     const cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH;
@@ -198,8 +219,9 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     // trường số thực khởi tạo bằng SỐ THỰC (0.5, không phải Smi 0): biểu diễn Double ngay từ đầu → không đổi hidden class
     // (Smi → Double làm map cũ bị bỏ, mã tối ưu của tagA khử tối ưu "wrong map" rồi chạy Maglev — đóng hộp số thực = rác)
     return {
-      netId: 0, name: '', badge: 0, cell: new Int16Array(4), seen: -10, lastCell: -1,
+      netId: 0, name: '', badge: 0, ro: 0, cell: new Int16Array(5), seen: -10, lastCell: -1,
       f: 0.5, vis: false, wasBlocked: false, blockT: 0.5, freeT: 0.5, lift: 0.5, liftTo: 0, downT: 0.5, res: false,
+      eic: '', et: 0.5, ex: 1e9, ez: 0.5, ci2: -1,   // D1-18: icon, ms còn lại (1e9 = lặp), chỗ bắt đầu, ô atlas khung này
       // tham số vẽ của khung này (ghi ở tag(), tứ giác phát ở end())
       x: 0.5, cy: 0.5, z: 0.5, h: 0.5, w: 0.5, ci: -1, away: false, scale: 0.5, step: 0.5,
     };
@@ -208,17 +230,17 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     let r = recs.get(netId);
     if (r === undefined) {
       r = pool.length ? pool.pop() : newRec();
-      r.netId = netId; r.name = ''; r.badge = 0; r.cell.fill(-1); r.seen = -10; r.lastCell = -1;
+      r.netId = netId; r.name = ''; r.badge = 0; r.ro = 0; r.cell.fill(-1); r.seen = -10; r.lastCell = -1;
+      r.eic = ''; r.et = 0; r.ex = 1e9; r.ci2 = -1;
       recs.set(netId, r);
     }
     return r;
   }
+  function freeCell(i, r) {
+    if (i >= 0 && cells[i].owner === r) { const c = cells[i]; c.owner = null; c.level = -1; c.used = -1; c.ready = false; nCellsUsed--; }
+  }
   function releaseCells(r) {
-    for (let l = 0; l < 4; l++) {
-      const i = r.cell[l];
-      if (i >= 0 && cells[i].owner === r) { const c = cells[i]; c.owner = null; c.level = -1; c.used = -1; c.ready = false; nCellsUsed--; }
-      r.cell[l] = -1;
-    }
+    for (let l = 0; l < 5; l++) { freeCell(r.cell[l], r); r.cell[l] = -1; }
     r.lastCell = -1;
   }
   const owned = (r, i) => i >= 0 && cells[i].owner === r;
@@ -246,7 +268,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     if (c.owner !== null) { const o = c.owner; if (o.cell[c.level] === best) o.cell[c.level] = -1; if (o.lastCell === best) o.lastCell = -1; }
     else nCellsUsed++;
     c.owner = r; c.level = level; c.used = frameNo; c.ready = false;
-    c.w = drawTag(best, r.name, r.badge, TAG_LEVELS[level]);
+    c.w = level === 4 ? drawIcon(best, r.eic) : drawTag(best, r.name, r.badge, TAG_LEVELS[level], r.ro);
     r.cell[level] = best;
     drawnThisFrame++; drawsTotal++; pendAdd(best);
     return -1;
@@ -336,6 +358,11 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     B[0] = r.x; B[1] = y; B[2] = r.z; B[3] = r.w * s; B[4] = hh;
     board(cellUV(ci, cells[ci].w, false));
     nTags++;
+    if (r.ci2 >= 0) {   // D1-18: bong bóng cử chỉ ngay trên viên thuốc
+      const ih = h * 1.2;
+      B[1] = y + hh * 0.5 + ih * 0.55; B[3] = ih; B[4] = ih;
+      board(cellUV(r.ci2, 64, true));
+    }
     if (r.away) {
       const ai = lang === 'en' ? STATIC.AWAY_EN : STATIC.AWAY_VI, ah = h * 0.8 * (CH / (CH - 28));
       B[1] = y + hh * 0.5 + ah * 0.32; B[3] = h * 0.8 * (cells[ai].w / (CH - 28)); B[4] = ah;
@@ -368,14 +395,21 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
 
   // bảng tên — A: x, yBottom (đáy bảng), z, d (khoảng cách tới camera: cỡ + mức mờ), fadeStart, fadeEnd. Gọi THEO THỨ TỰ ƯU
   // TIÊN (cao trước). Trả true nếu bảng được vẽ ở khung này (đang hiện hoặc đang mờ dần). Tứ giác phát ở end().
-  function tagA(netId, name, badge, away) {
+  function tagA(netId, name, badge, away, ro) {
     if (!name) return false;
+    ro = ro | 0;
     const x = A[0], yBottom = A[1], z = A[2], d = A[3], fadeStart = A[4], fadeEnd = A[5];
     const tanH = K[0], aspect = K[1], dt = K[2];
     const r = recFor(netId);
-    if (r.name !== name || r.badge !== badge) { releaseCells(r); r.name = name; r.badge = badge; }
+    if (r.name !== name || r.badge !== badge || r.ro !== ro) { releaseCells(r); r.name = name; r.badge = badge; r.ro = ro; }
     if (r.seen !== frameNo - 1) {   // mới vào tầm (hoặc khuất ≥ 1 khung): bắt đầu ẩn, hiện ngay nếu có chỗ (mờ dần vào)
       r.f = 0; r.vis = false; r.wasBlocked = false; r.blockT = 0; r.freeT = 0; r.lift = 0; r.liftTo = 0; r.downT = 0;
+    }
+    if (r.et > 0) {   // D1-18: hết giờ hoặc người đó đi > 0,5 m từ chỗ bắt đầu
+      if (r.ex > 1e8) { r.ex = x; r.ez = z; }
+      else if ((x - r.ex) ** 2 + (z - r.ez) ** 2 > 0.25) r.et = 0;
+      else if (r.et < 1e8) r.et -= dt * 1000;
+      if (r.et <= 0) { r.eic = ''; freeCell(r.cell[4], r); r.cell[4] = -1; }
     }
     r.seen = frameNo; r.res = false; r.ci = -1;
     const distLevel = d <= fadeStart ? 0 : Math.min(3, 1 + Math.floor(((d - fadeStart) / Math.max(0.1, fadeEnd - fadeStart)) * 3));
@@ -451,12 +485,21 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     }
     r.ci = ci; r.lastCell = ci; r.w = h * (cells[ci].w / (CH - 20));
     r.scale = 0.85 + 0.15 * r.f;
+    r.ci2 = r.eic ? cellFor(r, 4) : -1;
     frameRecs[nFrame++] = r;
     return true;
   }
 
+  // D1-18: đặt/xoá bong bóng cử chỉ (icon '' = xoá; durMs 0 = cử chỉ lặp, chạy tới khi có EMOTE 0)
+  function emote(netId, icon, durMs) {
+    let r = recs.get(netId);
+    if (r === undefined) { if (!icon) return; r = recFor(netId); }
+    if (r.eic !== icon) { freeCell(r.cell[4], r); r.cell[4] = -1; }
+    r.eic = icon; r.et = icon ? (durMs > 0 ? durMs : 1e9) : 0; r.ex = 1e9;
+  }
+
   return {
-    mesh, texture: tex, material: mat,
+    mesh, texture: tex, material: mat, emote,
     // bắt đầu khung: hướng camera (bảng tên quay mặt về màn hình); dtS = giây từ khung trước (mờ dần, trễ ẩn/hiện)
     begin(camera, dtS) {
       frameNo++; drawnThisFrame = 0; nq = 0; nRings = 0; nTags = 0; nAway = 0; nHidden = 0; nLifted = 0; nRes = 0; nAcc = 0; nFrame = 0;

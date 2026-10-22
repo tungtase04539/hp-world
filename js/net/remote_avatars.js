@@ -31,6 +31,8 @@ import { MODE, SFLAG } from '../shared/constants.js';
 import { ROAD_TOP, SIDEWALK_TOP } from '../xsection.js';
 import { Track } from './interp.js';
 import { createNameTags, cleanName } from './nametags.js';
+import { roleplayOf, outfitById } from '../shared/roleplay.js';
+import { emoteById } from '../shared/emotes.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // NGOẠI HÌNH 8 byte (C2S /v1/auth/guest `appearance` 16 hex; máy chủ lưu nguyên, gửi trong ENTER). Byte ngẫu nhiên
@@ -44,10 +46,12 @@ const SHIRTS = [...SHIRT, ...JACKET];
 export function decodeAppearance(b) {
   const g = (i) => (b && b.length > i ? b[i] | 0 : 0);
   const h = g(1) & 7;
+  const rp = roleplayOf(b), o = rp.outfit ? outfitById(rp.outfit) : null;   // D1-18: b4/b7 = trang phục / đồ cầm
   return {
-    seed: g(0), nonla: h === 5, cap: h >= 6, hairLong: !!(g(1) & 8), mask: ((g(1) >> 4) & 3) === 0, bag: !!(g(1) & 64),
-    shirt: SHIRTS[g(2) % SHIRTS.length], paint: BIKE_PAINT[g(3) % BIKE_PAINT.length], scale: 0.94 + (g(5) / 255) * 0.12,
-    shorts: !!(g(6) & 1), sleeve: !!(g(6) & 2),
+    seed: g(0), nonla: o ? o.hat === 'nonla' : h === 5, cap: o ? o.hat !== 'none' && o.hat !== 'nonla' : h >= 6,
+    hairLong: !!(g(1) & 8), mask: ((g(1) >> 4) & 3) === 0, bag: !!(g(1) & 64),
+    shirt: o ? o.shirt : SHIRTS[g(2) % SHIRTS.length], paint: BIKE_PAINT[g(3) % BIKE_PAINT.length], scale: 0.94 + (g(5) / 255) * 0.12,
+    shorts: !!(g(6) & 1), sleeve: !!(g(6) & 2), outfit: rp.outfit, prop: rp.prop,
   };
 }
 // look: {seed, hat: 'none'|'nonla'|'cap', hairLong, mask, bag, shirt (chỉ số), paint (chỉ số), height 0..1, shorts, sleeve}
@@ -159,7 +163,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
 
   function makeAvatar(netId, appearance) {
     const a = {
-      netId, tr: new Track(), app: decodeAppearance(appearance), shirt: new THREE.Color(), paint: new THREE.Color(),
+      netId, tr: new Track(), app: decodeAppearance(appearance), bytes: appearance, shirt: new THREE.Color(), paint: new THREE.Color(),
       x: 0, y: 0, z: 0, yaw: 0, mode: 0, flags: 0, v: 0, px: NaN, pz: NaN, wph: (netId * 1.618) % 6.283, wamp: 0,
       lean: 0, yawPrev: NaN, gy: 0, gx: NaN, gz: NaN, gref: NaN, far: false, d2: 0, sel: false, score: 0, pillion: null, riding: null,
       yRec: 0, headY: 0, yDraw: 0, tagOn: false, tagScore: 0,   // khai báo sẵn (không thêm trường lúc chạy → không đổi hidden class mỗi khung)
@@ -168,7 +172,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     return a;
   }
   function setLook(a, appearance) {
-    a.app = decodeAppearance(appearance);
+    a.app = decodeAppearance(a.bytes = appearance);
     a.shirt.setHex(a.app.shirt); a.paint.setHex(a.app.paint);
     const L = a.app;
     const pedBits = [];
@@ -231,7 +235,20 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       const i = list.indexOf(a); if (i >= 0) list.splice(i, 1);
       if (a.riding) a.riding.pillion = null;
       if (a.pillion) a.pillion.riding = null;
+      tags.emote(netId | 0, '', 0);
     } catch (e) { }
+  }
+  // D1-18: EMOTE (bong bóng cử chỉ) / LOOK (ngoại hình mới) / bộ lọc cử chỉ
+  let emoteFilter = null;
+  function emote(netId, id) {
+    try {
+      const a = avatars.get(netId | 0), e = id ? emoteById(id | 0) : null;
+      if (!a || (id && (!e || (hidden.size && hidden.has(a.netId)) || (emoteFilter && !emoteFilter(a.netId))))) return;
+      tags.emote(a.netId, e ? e.icon : '', e ? e.durMs : 0);   // id 0 → xoá
+    } catch (err) { }
+  }
+  function look(netId, bytes) {
+    try { const a = avatars.get(netId | 0); if (a && bytes) setLook(a, bytes); } catch (err) { }
   }
   function namesFn(arr) {
     try {
@@ -431,7 +448,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           // đáy Ô (gồm lề trong suốt 0,227·h dưới viên thuốc, h = 0,26 + 0,011·d): viên thuốc cách đỉnh đầu 0,12 m ở 5 m → 0,2 m ở
           // 25 m. Bản cũ +0,22 m cố định + lề → người gần (5 m) có bảng lơ lửng ~0,3 m trên đầu, trông như của người phía sau
           TA[0] = a.x; TA[1] = a.headY + 0.041 + 0.0015 * d; TA[2] = a.z; TA[3] = d; TA[4] = TAG_FADE; TA[5] = TAG_R;
-          a.tagOn = tags.tagA(a.netId, nm.name, nm.badge, !!(a.flags & SFLAG.AWAY));
+          a.tagOn = tags.tagA(a.netId, nm.name, nm.badge, !!(a.flags & SFLAG.AWAY), a.app.outfit);
         }
       }
       tags.end();
@@ -482,7 +499,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   }
   // chặn/bỏ chặn: ẩn hẳn người đó ở máy này (lần chọn kế tiếp, ≤ 100 ms)
   function hide(netId, on) {
-    if (on) hidden.add(netId | 0); else hidden.delete(netId | 0);
+    if (on) { hidden.add(netId | 0); tags.emote(netId | 0, '', 0); } else hidden.delete(netId | 0);
     TM[1] = -1e9;
   }
   function setEnabled(on) {
@@ -502,7 +519,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   }
 
   return {
-    enter, update, leave, names: namesFn, self, frame, markers, dispose, keep, hide,
+    enter, update, leave, names: namesFn, self, frame, markers, dispose, keep, hide, emote, look,
+    setEmoteFilter(fn) { emoteFilter = typeof fn === 'function' ? fn : null; },
     isHidden: (netId) => hidden.has(netId | 0),
     stats: () => ({ ...st, tagAtlas: tags.stats() }),
     setFriends(ids) { friends.clear(); for (const id of ids || []) friends.add(id | 0); },
