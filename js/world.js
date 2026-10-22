@@ -20104,14 +20104,19 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       }
     }
 
+    // Chủ dự án 22/10/2026: tượng = lechan.glb (Meshy cũ, chấp nhận rủi ro nguồn ảnh) trên bệ + quảng trường tự dựng js/lm/lechan.js.
+    world.lechanGLB = !IP_REMOVED.has('assets/lechan.glb');
     registerModel({
       url: 'assets/lechan.glb', name: 'Tượng đài Lê Chân',
       x: LM.lechan[0], z: LM.lechan[1], preload: true,
       place: (m) => {
+        // bệ tự dựng (LMPROC) đã dựng → đứng trên mặt bệ đó, cao bằng tượng đo ảnh; ?lmproc=off → bệ đá cũ 5,6 m, cao 9 m
+        const lp = world.lmProc && world.lmProc.built && world.lmProc.built.lechan;
+        const onProc = !!(lp && lp.statueGLB && lp.statueBase != null);
         m.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(m);
         const size = box.getSize(new THREE.Vector3());
-        const s = 9 / size.y; // tượng cao ~9 (tượng thật 7,5m + chân đế liền khối)
+        const s = (onProc ? lp.statueTop - lp.statueBase : 9) / size.y; // tượng cao ~9 (tượng thật 7,5m + chân đế liền khối)
         m.scale.setScalar(s);
         m.rotation.y = thLC;         // xoay TRƯỚC khi đo lại box để tâm không lệch khỏi bệ
         m.updateMatrixWorld(true);
@@ -20119,7 +20124,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
         const center = box.getCenter(new THREE.Vector3());
         m.position.x += LM.lechan[0] - center.x;
         m.position.z += LM.lechan[1] - center.z;
-        m.position.y += (LAND_H + 5.6) - box.min.y; // đứng trên mặt bệ đá
+        m.position.y += (onProc ? lp.statueBase : LAND_H + 5.6) - box.min.y; // đứng trên mặt bệ đá
         m.traverse((o) => {
           if (o.isMesh) {
             o.castShadow = true;

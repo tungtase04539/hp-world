@@ -26,6 +26,9 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 - Mô hình/texture: chỉ từ ảnh chủ dự án TỰ CHỤP (`tools/meshy_input/CAPTURE_SPEC.md`) hoặc nguồn giấy phép rõ (Wikimedia PD/CC BY/CC BY-SA + ghi công trong game).
   21/10/2026 GỠ 11 GLB dựng từ ảnh báo chí/web/không rõ nguồn: baotang, dennghe, dentamky, dinhhk, lechan, moto, phuong_a/c/d, quanhoa, thptnq
   (+ trienlam, viettiep vốn không nạp) — `js/assets.js IP_REMOVED`; bản kiểm kê: `C:/Users/Admin/hp-world-work/ip_glb_audit.json`. 22/10/2026: dựng lại BẰNG THỦ TỤC (`js/lm/`), không chờ Meshy.
+  **Ngoại lệ lechan (chủ dự án 22/10/2026, "dùng bản của Meshy"):** tượng `lechan.glb` DÙNG LẠI dù nguồn ảnh không rõ — chủ dự án
+  CHẤP NHẬN rủi ro (như chân dung Nhà hát). Đã bỏ khỏi IP_REMOVED; bệ + quảng trường vẫn tự dựng (`js/lm/lechan.js` bỏ tượng thủ tục
+  khi `world.lechanGLB`, trả `statueBase/statueTop` để world.js đặt GLB lên mặt bệ). Có ảnh chủ dự án tự chụp → thay GLB sạch.
 - **ĐỊA DANH TỰ DỰNG (chủ dự án 22/10/2026):** "các công trình hoàn thiện tốt như cầu Hoàng Văn Thụ thì không cần mô hình Meshy" →
   mọi địa danh mới/dựng lại làm BẰNG THỦ TỤC theo chuẩn cầu HVT (`js/bridges.js`): kích thước thật từ dữ liệu, vật liệu canvas tự vẽ,
   gộp theo vật liệu, LOD theo TIER. Không sinh GLB Meshy mới. GLB Meshy còn lại (Nhà hát, Nhà thờ, Bưu điện, Ga, NHNN, chùa…) thay dần
@@ -1213,6 +1216,12 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 (phát hành LMPROC đợt 1 + tượng Lê Chân GLB trên bệ tự dựng):** dot3 4f69644 lên workers.dev (8 địa danh tự dựng).
+  Chủ dự án xem ảnh "khá ổn", nhưng tượng Lê Chân muốn bản Meshy → bỏ `lechan` khỏi IP_REMOVED (chấp nhận rủi ro, xem §1);
+  `js/lm/lechan.js` không dựng tượng thủ tục khi `world.lechanGLB` (world.js bật = GLB không bị gỡ), trả `statueBase/statueTop`;
+  `place()` của lechan.glb đứng trên `statueBase`, cao `statueTop − statueBase` (~8,7 m) khi bệ tự dựng có mặt, `?lmproc=off` giữ
+  bệ đá cũ 5,6 m + cao 9 m. Bẫy gpulock: `gpulock.mjs run -- bash -c "a; b"` VỠ (gpulock nối args qua shell, mất ngoặc — không chạy
+  gì, không báo lỗi) → để lệnh trong tệp `.sh` rồi `run -- bash file.sh`.
 - **2026-10-22 (LMPROC gộp đợt 1 — 8 địa danh TỰ DỰNG thay GLB Meshy gỡ bản quyền; nhánh `lmproc`, INTEGRATOR Opus):** gộp
   `--no-ff` lm-baotang b9cb027, lm-trienlam db51fff, lm-thptnq de06890, lm-lechan cefd432, lm-quanhoa b169e09, lm-dennghe 741f0a8,
   lm-dinhhk 613452e, lm-dentamky 4ba8f59. Xung đột CHỈ ở các dòng `LM_MODULES` kề nhau (git coi là 1 khối) — giữ tất cả; dennghe
