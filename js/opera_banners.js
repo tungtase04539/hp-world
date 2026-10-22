@@ -190,6 +190,17 @@ export function buildOperaBanners(lite = false) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();   // pháp tuyến theo mặt vải gợn ⇒ nắng/bóng đổ như vải thật
+  // …nhưng KẸP độ nghiêng ≤ 10°: gợn vải giữa băng nghiêng ~3–4° (giữ nguyên), còn bậc ~0,3 m lưới dựng lên để bọc 2 vạt
+  // Meshy sát cột băng trái (bản lite; z = max full/lite nên bản gốc cũng có) nghiêng tới ~55° ⇒ tối sẫm thành "khối đỏ bậc
+  // thang" cạnh đuôi chữ khi nhìn thẳng/chéo. Đã thử 22/10/2026 trên 890M lite: 20° còn khối mờ, 10° ≈ pháp tuyến phẳng (hết
+  // khối) mà vẫn giữ nếp gợn dọc.
+  {
+    const n = geo.attributes.normal, S = Math.sin(10 * Math.PI / 180), C = Math.cos(10 * Math.PI / 180);
+    for (let i = 0; i < n.count; i++) {
+      const x = n.getX(i), y = n.getY(i), s = Math.hypot(x, y);
+      if (s > S) n.setXYZ(i, x * S / s, y * S / s, C);
+    }
+  }
   geo.computeBoundingSphere();
 
   const q = TIER <= 1 ? 0.5 : 1, cv = document.createElement('canvas');

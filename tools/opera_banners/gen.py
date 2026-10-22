@@ -52,7 +52,56 @@ def grid(tag, mask, rowsY, edgeFn, nx, win=None):
             zp = polyev(c, x, y)
             if patch.size and np.isfinite(patch).any(): zp = max(zp, np.nanmax(patch))
             V.append([x, y, zp + OFF])
-    return np.array(V), (zf, zl, x0, y1, res, mask)
+    return np.array(V), (zf, zl, x0, y1, res, mask), S
+
+# PHỦ TRỌN giữa các đỉnh: đỉnh lấy max mặt vải trong ô, nhưng mặt phẳng tam giác giữa 2 đỉnh vẫn có thể nằm SAU một "vách"
+# vải dựng đứng (bản lite: 2 vạt gấp bậc thang sát cột băng trái, cao ~0,3 m, vách ở giữa ô ⇒ dốc nội suy của lưới chui sau
+# vách; nhìn chéo 3/4 trái thấy vách đỏ sẫm Meshy che đuôi dòng chữ). Nâng đỉnh tới khi MỌI điểm vải (S, đã bỏ cột/đầu cột)
+# dưới lưới cách ≥ MARGIN: mỗi vòng nâng đỉnh v của tam giác theo max(thiếu × trọng số v) ⇒ đỉnh gần vách lên nhiều, đỉnh xa
+# (phía chữ) gần như đứng yên; hội tụ hình học. Điểm thiếu > CAP từ đầu = vật đứng trước (như luật cột 0,006) ⇒ không đuổi.
+MARGIN, CAP = 0.5 * OFF, 0.006
+
+def cover(V, nx, ny, S, x0, y1, res, name):
+    H, W = S.shape
+    tris, pix, wts = [], [], []
+    for r in range(ny):
+        for k in range(nx):
+            a = r * (nx + 1) + k
+            for tri in ((a, a + 1, a + nx + 1), (a + 1, a + nx + 2, a + nx + 1)):
+                T = V[list(tri)]
+                ia = max(0, int((T[:, 0].min() - x0) / res)); ib = min(W - 1, int((T[:, 0].max() - x0) / res) + 1)
+                ja = max(0, int((y1 - T[:, 1].max()) / res)); jb = min(H - 1, int((y1 - T[:, 1].min()) / res) + 1)
+                if ib < ia or jb < ja: continue
+                X, Y = np.meshgrid(x0 + (np.arange(ia, ib + 1) + .5) * res, y1 - (np.arange(ja, jb + 1) + .5) * res)
+                (ax, ay, _), (bx, by, _), (cx, cy, _) = T
+                det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+                if abs(det) < 1e-14: continue
+                l1 = ((by - cy) * (X - cx) + (cx - bx) * (Y - cy)) / det
+                l2 = ((cy - ay) * (X - cx) + (ax - cx) * (Y - cy)) / det
+                l3 = 1 - l1 - l2
+                Sz = S[ja:jb + 1, ia:ib + 1]
+                ins = (l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9) & np.isfinite(Sz)
+                if not ins.any(): continue
+                tris.append(tri); pix.append(Sz[ins] + MARGIN); wts.append(np.stack([l1[ins], l2[ins], l3[ins]], 1))
+    def deficits():
+        return [p - w @ V[list(t), 2] for t, p, w in zip(tris, pix, wts)]
+    D0 = deficits()
+    elig = [d <= CAP for d in D0]
+    n0 = sum(int(((d > 1e-7) & e).sum()) for d, e in zip(D0, elig)); skip = sum(int((~e).sum()) for e in elig)
+    raised = np.zeros(len(V))
+    for it in range(400):
+        D = deficits()
+        worst = max((float(d[e].max()) if e.any() else 0.0) for d, e in zip(D, elig))
+        if worst <= 1e-7: break
+        up = np.zeros(len(V))
+        for t, d, w, e in zip(tris, D, wts, elig):
+            m = e & (d > 0)
+            if not m.any(): continue
+            for q in range(3): up[t[q]] = max(up[t[q]], float((d[m] * w[m, q]).max()))
+        V[:, 2] += up; raised += up
+    print(f'  {name} cover: px vải dưới lưới thiếu khoảng cách {n0}, bỏ qua (vật trước > CAP) {skip}, vòng {it}, '
+          f'đỉnh nâng {int((raised > 1e-7).sum())}, nâng max {raised.max()*21:.3f} m@21, còn thiếu {worst*21:.4f} m@21')
+    return V
 
 def raster_check(V, nx, ny, chk, name):
     zf, zl, x0, y1, res, mask = chk
@@ -112,14 +161,16 @@ def build():
         fn = edges_from_rows(D['rows'], D['fac'], outer, 0.0020, 0.0015)
         # hàng ngoài khoảng đo: dùng hàng biên gần nhất (searchsorted kẹp)
         nx = 14
-        V, chk = grid(tag, m, rowsY, fn, nx)
+        V, chk, S = grid(tag, m, rowsY, fn, nx)
+        V = cover(V, nx, ny, S, chk[2], chk[3], chk[4], name)
         raster_check(V, nx, ny, chk, name)
         out[name] = dict(nx=nx, ny=ny, v=V)
     # ---- băng ngang chính
     m = np.load('mask_main.npy')
     xL, xR, yb, yt = -0.3092, 0.3217, -0.1137, -0.0322
     ny = 4; nx = 24
-    V, chk = grid('main', m, [yb + (yt - yb) * r / ny for r in range(ny + 1)], lambda y: (xL, xR), nx)
+    V, chk, S = grid('main', m, [yb + (yt - yb) * r / ny for r in range(ny + 1)], lambda y: (xL, xR), nx)
+    V = cover(V, nx, ny, S, chk[2], chk[3], chk[4], 'main')
     raster_check(V, nx, ny, chk, 'main')
     out['main'] = dict(nx=nx, ny=ny, v=V)
     # ---- biển attic
@@ -130,7 +181,7 @@ def build():
     pxL, pxR, pyb, pyt = -0.0987, 0.1072, 0.3416, 0.3790
     m = (X > pxL + 0.002) & (X < pxR - 0.002) & (Y > pyb + 0.002) & (Y < pyt - 0.002) & (zf > -8)
     nx, ny = 4, 1
-    V, chk = grid('attic', m, [pyb, pyt], lambda y: (pxL, pxR), nx, win=0.002)
+    V, chk, _ = grid('attic', m, [pyb, pyt], lambda y: (pxL, pxR), nx, win=0.002)   # biển phẳng: không cần cover()
     V[:, 2] -= OFF - 0.0007   # biển phẳng trong khung: 1,5 cm đủ
     raster_check(V, nx, ny, chk, 'plaque')
     out['plaque'] = dict(nx=nx, ny=ny, v=V)
