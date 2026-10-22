@@ -2285,7 +2285,8 @@ chủ gửi EVENT LOOK của chính người chơi; xoá tài khoản giữ bằ
 khung chat đóng / `#prompt` không còn là vùng chết của joystick; cử chỉ trên xe không tự dừng; ô cử chỉ bảng 💬 dựng lúc
 trên xe vẫn dùng được; chơi một mình chạm 💬 mở bánh xe cử chỉ; nút tên dòng ghế đá ≥ 32 px; tủ đồ áp đồ đã lưu trên máy
 chủ và trả đồ cũ khi bị từ chối. Bản dựng Pages: `js/shared/spawns.js` không còn bị loại (client Đợt 1 import nó).
-Test: `server/test/fix_r1.test.js`, `server/test/erase_hold.test.js`, `tests/net/fix_r1_client.test.mjs`.
+Test: `server/test/fix_r1.test.js`, `server/test/erase_hold.test.js`, `tests/net/fix_r1_client.test.mjs`. Sau vòng sửa: bộ máy chủ **474 test, 472 qua** (SO-9 bỏ qua; `gw_busy_mount` "farming BUSY" chập chờn
+sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/pages` **24/24**, kiểm thử chấp nhận mù **102/102**; bản phát hành 59,1 KB gzip.
 
 ### 11.12 Còn mở sau Đợt 1
 

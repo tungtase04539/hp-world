@@ -21,6 +21,24 @@
 - **[tạm dừng]** DS-1 vùng cách ly tự viết (docs/ai/DEEPSEEK_SPEC.md). Đã thay bằng DeepSeek chạy trong Claude Code (`tools/ai/ds_cc.mjs`).
 
 ## 2. Đã làm (mới nhất ở trên)
+- **2026-10-22 ĐỢT 1 "THẤY NHAU" — 24/25 GÓI + VÒNG SỬA 1 (nhánh `dot1`, chưa triển khai; `hp-world-work/dot1/`):** thang tin cậy 3 mức,
+  bạn bè (trà đá + mã trao tay), tin riêng chỉ giữa bạn, ghế đá, 24 cử chỉ + tủ đồ nhập vai, link hẹn theo tuổi, điều khiển chạm thế hệ 2,
+  gõ tiếng Việt, cài như app, VL-A (D1-24 để sau trên `dot1b`). 7 sóng `ds_bestof` (F4 k = 2 cho gói an toàn, F1 cho phần còn lại) rồi
+  **vòng sửa 1**: 20 phát hiện phản biện đã xác nhận — 2 mức 4 qua F4 k = 2 song song (xoá tài khoản giữ bằng chứng báo cáo mở: chọn
+  c2, loại c1 vì chỉ giữ khi dòng chat_log còn sống; chữ chat ≤ 420 byte: chọn c2), 18 chỗ Opus tự sửa (≤ ~30 dòng mỗi chỗ) TRONG LÚC
+  DeepSeek chạy, + 1 lỗi ngoài danh sách do `tests/pages` bắt (`spawns.js` bị loại khỏi bản dựng). Suite máy chủ 474 test, 472 qua,
+  1 bỏ qua (SO-9), 1 trượt chập chờn có sẵn ở mốc (`gw_busy_mount` "farming BUSY", chạy riêng 3/3 qua); chấp nhận mù 102/102 (11 tệp +
+  `r1_fix`); `tests/net` 329/329; `tests/pages` 24/24. **DeepSeek cả Đợt 1: $3,86 (7 sóng: A 0,61 · B 0,72 · C 0,72 · D 0,80 ·
+  E 0,50 · F 0,38 · G 0,14) + $0,17 vòng sửa 1 (r1b 0,057 + r1e 0,108) = ~$4,03** (deepseek-flash, chỉ giờ thấp điểm). Bài học phối hợp:
+  1. **`acc.mjs --pattern` áp mẫu tên cho MỌI tệp trong cùng lệnh:** chấm r1b dùng `--pattern ^B r1_fix a10_client_pure` nên test ime
+     của a10 (kỳ vọng cũ 140 emoji) bị bỏ qua và "acceptOk" là giả. Tệp có mẫu → một `--accept` riêng; tệp cũ chạy đủ ở lệnh khác.
+  2. **Phát hiện đổi hợp đồng ⇒ grep MỌI kỳ vọng cũ trước khi giao** (test repo, test Đợt 0, kiểm thử chấp nhận mù) và ghi vào đề "các
+     test này PHẢI đổi, ghi rõ lý do". Không ghi thì: một ứng viên báo specGaps đúng (social_client 140 emoji) nhưng trượt suite; ứng
+     viên kia lách test Đợt 0 bằng điều kiện sai ("chỉ giữ khi dòng chat còn") — đạt suite mà hỏng đúng ca phát hiện nhắm tới.
+  3. **F4 cho việc ≤ 30 dòng vẫn đáng khi là mức 4:** 2 lần chạy chỉ $0,17 và Opus làm 18 chỗ khác song song; giá trị nằm ở việc ĐỌC hai
+     bản (một bản sai tinh vi), không ở số dòng.
+  4. **Bộ đếm/cache "chưa nạp" phải đóng, và kiểm chặn bằng PHIÊN chứ không bằng id** — 4/20 phát hiện cùng gốc này (prefs, DM, link
+     hẹn, trà đá); thêm vào checklist đọc diff gói xã hội đợt sau (chi tiết KNOWLEDGE §8d "Vòng sửa 1").
 - **2026-10-22 ĐỢT 0 — VÒNG SỬA 2 (2 phát hiện còn sót sau vòng 1; nhánh `dot0`, chưa triển khai):** (a) chữ Latin giả mức 4 — vòng 1 vá
   bằng bảng liệt kê nên "ⱬalo", "ᶎalo", "zaᶅo" vẫn lọt chat: nay luật CHUNG theo thuộc tính Unicode (mọi chữ `Script=Latin` ngoài
   ASCII không phải chữ Việt ⇒ `mixed_script`, và đứng thay được BẤT KỲ chữ nào khi so với tên nền tảng ⇒ `handle`), test duyệt hết
