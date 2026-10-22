@@ -543,6 +543,15 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   100 view (RTX 4060) mặt nhà S 0,177 vs thật 0,160 (+11 %, quá bão hoà). `chromaFp` 0 ⇒ mặt nhà S 0,164 (+2,5 %), V 0,405 (thật 0,488);
   cả dải S 0,147 (−14 %, dot3 −21 %), V 0,401 (−12 %). Cả dải với `chromaFp` 1 trông "gần hơn" (−8,5 %) chỉ vì tường bù cho trệt thiếu
   sắc — KHÔNG chọn. Ngăn tông: xám 0,475 (dot3 0,516, thật 0,407), vàng 0,053 (0,073), kem 0,219 (0,191). Đã chốt `chromaFp: 0.0`.
+- **ab_select bắt NHIỄU khi so 2 lượt chụp (FIXER w7int, 22/10/2026):** ngưỡng 2 % trong mask toà nhà chọn 39/100 view giữa hai
+  bản chỉ đổi dữ liệu ở 29 view — lá cây lay, bóng, xe đỗ lệch vượt 2 %. Chọn view theo DỮ LIỆU: giải mã `buildings_real.js` hai bản,
+  nhà đổi (tâm + số đỉnh, tầng/kiểu/mái/info/vân tay) + hero + cổng đổi trong nón ±50°, ≤ 70 m camera
+  (`hp-world-work/wave7/int_work/fix1/changed_views.mjs`) rồi chụp TRƯỚC/SAU cùng phiên (máy chủ ghi đè 2 tệp sinh `srv/serve_ovr.py`).
+- **Giám khảo ghép cặp trên sửa lỗi FIXER (36 view, k = 2 đảo thứ tự, $0,13):** mặt tiền SAU 4 / TRƯỚC 4 / hoà 28 (thiên lệch thứ tự
+  không cờ). Thắng rõ: pano_547 h270 (+2, hết 'PHỞ BÒ' sau rào), pano_088 h180/h135 (+1,5/+1, hết 'ĐIỆN THOẠI' sau tường). Thua rõ:
+  pano_275 h135 (−3) và pano_345 h045 (−3) — CẢ HAI là hero dot3 được trả lại (trường học, ngân hàng): giám khảo thích dãy lô nhà ống
+  có biển hơn bộ hero trường (khối cách xa vỉa + tường trơn sát camera) dù ảnh thật là trường 4 tầng / ngân hàng biển xanh. Nghĩa là
+  BỘ DỰNG hero trường/ngân hàng (js/herokit.js) mới là chỗ thua ảnh, không phải dữ liệu hero.
 - **fb_probe tách dải con** (100 view `e_val/ids_fb100.json`): mặt nhà (trên chân trời) S game = thật (0,160) sau COL_V7, V 0,404 vs
   0,488; dải DƯỚI (trệt/biển/hàng) S 0,137 vs 0,197 ⇒ thiếu sắc của dải chung nằm ở TRỆT, không phải tường. V thiếu là ÁNH SÁNG (mặt
   khuất nắng chỉ đèn bán cầu; `wallGain` 1,25 → 1,8 chỉ +0,036 V) — đòn bẩy là phơi sáng/đèn bán cầu, không phải màu tường.
@@ -1002,6 +1011,29 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (FIXER vòng 1 tích hợp đợt 7 — nhánh `w7int`; Opus):** 4 phát hiện phản biện, cả 4 xác nhận và sửa ở bộ sinh.
+  (1) **Tách dãy làm mất hero** (16 hero dot3 mất hẳn, 11 trong `herokit_keep_v1`; keepGone 2 → 34): luật hero TÁCH thành
+  `tools/hero_prog.mjs` (PROG/RX/obsProg + `heroPick` + `heroFocus`, dùng chung — gen_herokit sinh lại TRÙNG BYTE sau tách mã);
+  process_buildings 10c đọc hero giữ (tâm ≤ 1 m) + ghi chú ảnh `audit/pano_read_v1` (collectFP, kiểm obs trùng facade_fp) ⇒ dãy
+  có chương trình CẢ TOÀ NHÀ (trường/khách sạn/ngân hàng/văn phòng/hàng cột/chùa/chợ/xăng) KHÔNG tách (23 hero giữ + 15 ảnh);
+  'store' VẪN tách, hero sang lô chứa điểm tiêu qua `RB_HERO_CARRY` (39 dãy). 608 → 589 dãy tách; hero 694 → 706, keepGone 2,
+  kept 81; 11/11 hero giữ trở lại; còn 3 hero ảnh cửa hàng lệch > 8 m hoặc lô < 25 m² + 1 chùa (−328, 262) mất do phiếu loãng
+  (dãy đó KHÔNG tách). (2) **Cổng trang trọng bịa** pano_208 (1 ghi chú 'colonnade'): gợi ý trang trọng cần CỤM ≤ 8 m có ≥ 2 VIEW
+  (25 gợi ý 1 view bỏ); cổng theo cụm dọc phố (khe > 4 m) thay vì trung bình mọi điểm; `MONO_RX` chứa byte 0x08 thay cho chữ
+  backslash-b — BẪY: công cụ Bash của harness đổi chuỗi backslash-b trong lệnh (heredoc, node -e) thành BACKSPACE; viết regex bằng
+  Write/Edit hoặc String.fromCharCode(92). Đã quét repo: chỉ còn 8 byte ở KNOWLEDGE (regex fp_nature, sửa). Test W7D-16 khoá.
+  Cổng kiểu 4: 2 → 1 (pano_153, dời 12 m về thẳng trục h000; vẫn khuất sau tường mỏ neo). (3) **Nhà sau tường khuôn viên mới**
+  giữ biển: mọi nhà có mặt trước sau dãy tường (tia vào trong mỗi 1 m) → USE_HOME + kiểu ô khuôn viên + vân tay trệt 'home' không
+  biển (citygen: USE_HOME trên nhà ống vẫn lấy bộ GH có G_SHUT/G_GATE CÓ dải biển ⇒ phải ép FG6); 167 nhà, 39 hết bán hàng, 125 vân
+  tay trệt nhà ở. Bước encode RB dời xuống SAU 13b. (4) **Ki-ốt không ảnh**: nhánh < 20 m² không quan sát chỉ khi khe ≥ 1,5 m tới mọi
+  footprint (ML hở 0,3–1 m giữa nhà ống kề) và không phải OSM có tên ⇒ kiosk_tiny 251 → 107. Sinh lại 2 lần md5 bằng nhau
+  (facade_fp 8bd077b1, buildings_real 5d823642, herokit 6c56131d, view_evidence 46e68907). Đo: fb_probe 100 view S −14,0 % / V
+  −12,3 % (w7int −14,1 / −12,1); giám khảo ghép cặp 36 view bị ảnh hưởng: mặt tiền 4 / 4 / hoà 28 (§8b). Perf A/B cùng phiên 3 lượt
+  với dot3: RTX 4060 tier 3 lệnh vẽ +1,4 %, tam giác +3,7 %, hpReady −0,22 s; Radeon 890M tier 1 lệnh vẽ +0,0 %, tam giác +1,3 %,
+  hpReady −0,12 s (đo trước bước 'vân tay home' — bước đó chỉ đổi dữ liệu trệt, không thêm hình). Cổng: check_herokit 706/706,
+  wave7_data 10/10 (+2 test FIXER, ngưỡng dãy tách 600 → 560), pages, net 76, ai 111, ds 44, waterbfs, check_assets, paving --strict,
+  evlife, diag full + lite 0 lỗi JS (cả sau bước cuối), mobile, tour, mp2_nonet full + lite. Script/số đo: `int_work/fix1/`.
 
 - **2026-10-22 (TÍCH HỢP đợt 7 bản GỌN — nhánh `w7int` từ dot3 1b821a8; Opus):** gộp `--no-ff` w7a (58a003c, WP7-A A1–A4) rồi w7b
   (f73f26d, WP7-B B1 + B2); không xung đột mã (KNOWLEDGE tự gộp). Hiệu chỉnh màu chung: `COL_V7.chromaFp` 1 → 0 (A2 đã nâng sắc tường ảnh
@@ -2121,7 +2153,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     chứng (ảnh thật ở đó kín 2 dải: 088/083 giữ 63 xe/20 m) + lối đi giữa 2 dải (bó vỉa + 1,8 m, vỉa rộng) + hệ số người đi bộ trong
     nhóm chung × 1,25 → × 1,4 (tổng ngân sách người không đổi) → walkI 418 (base 391), xe 23,2k → 22,8k, chồng xe/người 1 (= base).
     (4) cụm người tĩnh lấy mẫu ngân sách THEO NHÓM (`cl` = hash tâm nhóm ∈ (0,1], ghế nhóm bỏ cùng nhóm, ghế không ai ngồi bỏ) → người
-    đứng lẻ trong cụm 42/422 → 4/385. (5) regex fp_nature `(court)?yards?|compounds?`, `markets?|stalls?` (shipyard/
+    đứng lẻ trong cụm 42/422 → 4/385. (5) regex fp_nature `\b(court)?yards?\b|\bcompounds?\b`, `\bmarkets?\b|\bstalls?\b` (shipyard/
     supermarket) — dữ liệu sinh ra KHÔNG đổi. A/B cùng phiên (review/probe, 2×2 xen kẽ): hpReady 5233 → 5359 ms (+0,13 s), 0 lỗi JS.
     Ảnh REAL | dot3 | W5-C r1 | r4: `scratchpad/dot3/W5-C/pairs_r4` (267/088/184/446/538/271/519 + đối chứng 010/230).
 - **2026-10-14 (Đ3-W4 SỬA HỒI QUY TÍCH HỢP)** [chấm cặp REAL | dot3 c24a52e | tích hợp W4: 5 pano tụt điểm — sửa TẬN GỐC, không gỡ W4]:

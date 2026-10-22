@@ -48,7 +48,7 @@ export const HALF_FOV_READ = 49.4;
 export const OPEN_COLS = ['pano', 'heading', 'x0', 'x1', 'depth', 'kind', 'heightM', 'mono'];   // W7-A: + 'mono' (như FP_COLS)
 // cổng/khối cổng trang trọng theo GHI CHÚ tiếng Anh của đề r3 (pano_153 h000: "monumental central arch … star emblem", "barracks gatehouse")
 // 1 = trang trọng chắc (quân đội/tượng đài/khải hoàn/nghi lễ/ngôi sao); 2 = trang trí (ornate/vòm lớn/portico) — chỉ tính khi nhà sau là công sở
-export const MONO_RX = /monument|monuments|military|army|barrack|triumphal|ceremonial|star emblem/i;   // KHÔNG 'gatehouse' (chòi gác trường/cơ quan thường)
+export const MONO_RX = /\bmonument\b|monuments|military|\barmy\b|barrack|triumphal|ceremonial|star emblem/i;   // KHÔNG 'gatehouse' (chòi gác trường/cơ quan thường)
 export const ORNATE_RX = /ornate|grand (?:arch|gate|entrance)|portico|colonnade|monumental/i;
 const monoFlag = (t) => (typeof t !== 'string' ? 0 : MONO_RX.test(t) ? 1 : ORNATE_RX.test(t) ? 2 : 0);
 export const OPEN_KINDS = ['vacant_lot', 'construction_site', 'rubble', 'parking_lot', 'park_green', 'plaza_paved', 'water', 'embankment',

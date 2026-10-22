@@ -109,3 +109,15 @@ p95 bằng; Radeon 890M lệnh vẽ −0,1 / +1,2 %, tam giác +0,6 / +2,0 %, p9
 Duyệt ảnh REAL | TRƯỚC | SAU (30 view nhắm dãy tách + 12 view kiểm): tốt hơn rõ ~6 (dãy tách có trệt/biển riêng: pano_029 h180,
 171 h315, 136 h090, 151 h135; khối ma 282/312; nhà bịa 534/382/039), hỏng 1 (pano_084 h135 — luật bỏ tường, đã tắt), còn lại như cũ.
 Cổng trang trọng KHÔNG tới được pano_153 (tường khuôn viên Hải quân ở đó là `js/anchorwalls.js`, không phải RB_PARCELS).
+
+## Sửa sau phản biện tích hợp (FIXER vòng 1, 22/10/2026)
+
+| Phát hiện | Sửa | Số |
+|---|---|---|
+| A1 làm mất hero (trường pano_275 h135 thành 6 lô) | bước 10c: dãy có hero cả toà nhà (giữ hoặc ảnh, `tools/hero_prog.mjs`) không tách; hero cửa hàng sang lô chứa điểm tiêu (`RB_HERO_CARRY`) | dãy tách 608 → 589; keepGone 34 → 2; hero 694 → 706 |
+| Cổng trang trọng 1 view (pano_208) + `MONO_RX` byte 0x08 | gợi ý trang trọng cần cụm ≥ 2 view; regex viết lại; cổng theo cụm thay vì trung bình | cổng kiểu 4: 2 → 1 |
+| Nhà sau tường khuôn viên giữ biển | mọi nhà sau dãy tường mới: USE_HOME + ô khuôn viên + vân tay trệt 'home' không biển | 167 nhà (39 hết bán hàng) |
+| Ki-ốt không ảnh hạ 251 nhà | nhánh không ảnh: khe ≥ 1,5 m, không OSM có tên | 251 → 107 |
+
+Giám khảo ghép cặp 36 view (k = 2 đảo thứ tự): mặt tiền 4 / 4 / hoà 28 — thắng pano_547 h270, pano_088 h180/h135; thua pano_275 h135,
+pano_345 h045 (hero trường/ngân hàng dot3 trở lại; bộ dựng hero mới là chỗ thua ảnh — việc của js/herokit.js, chưa làm).

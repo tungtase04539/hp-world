@@ -6,7 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { planRowCuts, splitPolyAtCuts, polyArea, isSimple } from '../tools/row_split.mjs';
-import { RB_META, RB_PARCELS, RB_B64 } from '../js/buildings_real.js';
+import { RB_META, RB_PARCELS, RB_B64, RB_HERO_CARRY } from '../js/buildings_real.js';
+import { HERO, HERO_META } from '../js/herokit_data.js';
+import { MONO_RX } from '../tools/gen_facade_fp.mjs';
 import { decodeRB } from '../js/buildings_data.js';
 
 let seed = 20261022;
@@ -81,7 +83,8 @@ test('W7D-03 cắt đa giác: mảnh LÁT KÍN (tổng diện tích = gốc), m�
 
 const S = RB_META.stats;
 test('W7D-10 bộ sinh: tách dãy đạt chỉ tiêu + tự kiểm hình học trên dữ liệu thật', () => {
-  assert.ok(S.fp_split_rows >= 600, 'fp_split_rows ' + S.fp_split_rows);
+  // W7 FIXER: dãy MANG HERO (trừ cửa hàng) không tách — 608 → ~590; trần dưới 560
+  assert.ok(S.fp_split_rows >= 560, 'fp_split_rows ' + S.fp_split_rows);
   assert.ok(S.fp_split_lots >= 2 * S.fp_split_rows, 'lô/dãy');
   assert.equal(S.fp_split_lots, S.fp_split_lots_obs + S.fp_split_lots_rest);
   assert.ok(S.fp_split_min_lot_m >= 3 - 1e-6, 'lô nhỏ nhất ' + S.fp_split_min_lot_m);
@@ -114,6 +117,27 @@ test('W7D-13 RB_PARCELS: kiểu cổng 0..4, cổng trang trọng rộng 5,5–7
     else assert.ok(g[3] >= 3.6 - 1e-6 && g[3] <= 5.5 + 1e-6, 'bề rộng cổng ' + g[3]);
   }
   assert.ok(S.compound_runs >= 0 && S.compound_wall_flush_cand >= 0 && S.compound_wall_flush_drop === undefined);
+});
+
+test('W7D-15 (FIXER) tách dãy không làm mất hero: hero giữ còn chỗ bám, hero cửa hàng chuyển sang lô', () => {
+  // dot3: keepGone 2; w7int (lỗi): 34 — 11 hero giữ (trường/khách sạn/ngân hàng…) mất hẳn vì dãy cha bị cắt
+  assert.ok(HERO_META.keepGone <= 5, 'keepGone ' + HERO_META.keepGone);
+  assert.ok((S.fp_split_skip_hero_keep || 0) + (S.fp_split_skip_hero_photo || 0) > 0, 'luật hero 10c không chạy');
+  assert.equal(S.hero_guard_notes, 1, 'ghi chú ảnh không khớp audit/facade_fp.json');
+  assert.ok(Array.isArray(RB_HERO_CARRY));
+  for (const c of RB_HERO_CARRY) assert.ok((c.length === 3 || c.length === 5) && c[2] === 7, JSON.stringify(c));   // 7 = store
+  // trường pano_275 h135 (−590,9; 583,9) và 2 khách sạn/ngân hàng giữ: có hero cùng chương trình trong 3 m
+  for (const [x, z, p] of [[-590.9, 583.9, 4], [-664.7, 601.2, 6], [-132.9, 216.5, 5], [351.1, 701.5, 5], [969.3, -283.7, 5], [67.6, 641.7, 8]])
+    assert.ok(HERO.some((h) => h[2] === p && Math.hypot(h[0] / 10 - x, h[1] / 10 - z) <= 3), 'mất hero ' + [x, z, p]);
+});
+
+test('W7D-16 (FIXER) MONO_RX: không ký tự điều khiển, ranh giới từ thật', () => {
+  assert.ok(![...MONO_RX.source].some((ch) => ch.charCodeAt(0) < 32), 'MONO_RX có ký tự điều khiển (\\b viết thành backspace?)');
+  assert.ok(MONO_RX.test('army barracks gate') && MONO_RX.test('war monument'));
+  assert.ok(!MONO_RX.test('monumental entrance') && !MONO_RX.test('armyworm'));
+  // cổng trang trọng cần ≥ 2 view: pano_208 (một ghi chú 'colonnade') không còn cổng kiểu 4 quanh (−768, 18)
+  assert.ok(!RB_PARCELS.gates.some((g) => g[4] === 4 && Math.hypot(g[0] + 768, g[1] - 18) < 15), 'cổng trang trọng pano_208');
+  assert.ok(RB_PARCELS.gates.some((g) => g[4] === 4 && Math.hypot(g[0] - 580, g[1] + 460) < 15), 'mất cổng trang trọng pano_153');
 });
 
 test('W7D-14 audit/facade_fp.json: cột mono (0/1/2) ở cuối obs và open', () => {
