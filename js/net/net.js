@@ -1565,6 +1565,7 @@ function build(deps) {
     get online() { return mode === 'online'; },
     qaOn: QA_ON,     // main.js: __hp.teleport khi đang online chỉ cho localhost / ?qa=1
     chat: () => chat,
+    ra: () => ra,
     // D1-13 (§2.10) — API giữa mạng và mọi UI xã hội. Không ném; máy chủ là trọng tài cho mọi quyết định.
     social: {
       enabled: () => sEnabled,
@@ -1573,6 +1574,7 @@ function build(deps) {
       dmOpen: (fno) => socialAction(ACTION.DM_OPEN, Number(fno) | 0, 0),
       sendDm: (text) => sendChannel(CHANNEL.DM, text),
       sendBench: (text) => sendChannel(CHANNEL.BENCH, text),
+      report: (target, reason, chatRef) => { if (conn === 'live') wpost({ t: 'report', target: target | 0, reason: reason | 0, chatRef: chatRef >>> 0 }); },
       emote: (id) => socialAction(ACTION.EMOTE, 0, Number(id) | 0),
       stopEmote: () => action(ACTION.EMOTE, 0, 0),
       trust: () => sTrust,
