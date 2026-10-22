@@ -1049,6 +1049,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - **D1-4 `js/roadprobe.js`:** tâm ổ gà phải CHIẾU vào tim phố nhỏ rồi mới lệch băm (băm một điểm trong ô 8 m thì phố hẹp hw 1,5–1,75 m
   gần như không có ổ); tâm có thể lệch sang ô bên nên `pothole`/`potholesNear` quét 3×3 ô 8 m. Lưới 16 m + 3×3 ô: dựng `ROADS_DT` thật
   ~12 ms, `at` ~0,4 µs, `pothole` ≤ 2 µs. `opts.skip` nhận Set/mảng chỉ số way hoặc hàm (truyền `ELEVATED_RI` của terrain).
+- **D1-5 ghế đá:** test D1-2 (`tests/net/gamehooks.test.mjs`) đòi MỌI tệp khung vẫn `export function init() {}` RỖNG → đăng ký
+  `on('worldReady', …)` ngay ở cấp module (dot1.js import tĩnh trước khi main.js emit) thay vì nhét vào `init`, không phải sửa test cũ.
+  Chọn chỗ bằng quét lưới + dải vỉa hè từ `ROADS_DT`/RB/`LM_POLY` (không chụp ảnh được); test kiểm cả `LM_PARTS` vì `LM_POLY` bỏ sót
+  nhà trong khuôn viên. Mọi chỗ ngồi (không chỉ tâm ghế) phải qua luật lòng đường/nhà/địa danh — ghế trà 4 chỗ rộng hơn ghế đá.
 
 ## 9. Deploy
 
