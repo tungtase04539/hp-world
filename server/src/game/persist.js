@@ -2,6 +2,12 @@
 // Dirty characters are flushed every 30 s in ONE statement (jsonb_to_recordset), on disconnect and on shutdown.
 // Play time: seconds accumulate per session while it is active; each flush adds them to accounts.play_seconds and
 // playtime_daily (day = Vietnam local date, UTC+7).
+//
+// D1-8 (role play): characters.rp_outfit / rp_prop are read with the row and folded into the appearance bytes the
+// gateway copies into the entity BEFORE admit() — b4 = outfit, b7 = prop, so the very first ENTER everybody sees is
+// right and an old random byte can never look like a costume. saveRoleplay() is the single write used by the emote
+// service (coalesced to ≤ 1 write / 5 s per account, plus one on session end).
+import { withRoleplay, outfitById, propById } from '../../../js/shared/roleplay.js';
 
 export const VN_OFFSET_MS = 7 * 3600 * 1000;
 export const vnDay = (t = Date.now()) => new Date(t + VN_OFFSET_MS).toISOString().slice(0, 10);
@@ -11,14 +17,18 @@ export const vnDay = (t = Date.now()) => new Date(t + VN_OFFSET_MS).toISOString(
 // age_band (string | null) and created_at (Date for timestamptz, as returned by the driver) let later WPs apply the
 // age/play-time/chat-gate rules from the DB clock — never from the token or the client. The Đợt 1 trust columns are
 // read here too so the gateway (D1-6b) computes the level from the SAME row it admits the player with.
+// D1-8: character.appearance is already the FINAL 8 bytes (b4 = rp_outfit, b7 = rp_prop) and the raw ids are returned
+// beside it; the gateway copies those bytes into the entity before attach(), so admit never has to await the DB again.
 export async function loadPlayer(db, accountId) {
   const r = await db.one(
     `SELECT a.id, a.kind, a.status, a.play_seconds, a.idle_seconds, a.age_band, a.created_at, a.last_seen,
             a.trust_since, a.trust_cap, a.trust_l1_at, a.trust_l2_at, a.trust_free_at, a.last_play_at,
             c.id AS char_id, c.nickname, c.discriminator, c.display_name,
-            c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw
+            c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw, c.rp_outfit, c.rp_prop
        FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [accountId]);
   if (!r) return null;
+  const rpOutfit = outfitById(Number(r.rp_outfit)) ? Number(r.rp_outfit) : 0;
+  const rpProp = propById(Number(r.rp_prop)) ? Number(r.rp_prop) : 0;
   return {
     account: {
       id: r.id, kind: r.kind, status: r.status, play_seconds: Number(r.play_seconds) || 0,
@@ -29,10 +39,21 @@ export async function loadPlayer(db, accountId) {
     },
     character: r.char_id ? {
       id: r.char_id, nickname: r.nickname, discriminator: r.discriminator, displayName: r.display_name,
-      appearance: r.appearance ? new Uint8Array(r.appearance) : null,
+      appearance: r.appearance ? withRoleplay(new Uint8Array(r.appearance), rpOutfit, rpProp)
+        : (rpOutfit || rpProp ? withRoleplay(null, rpOutfit, rpProp) : null),
+      rpOutfit, rpProp,
       x: r.pos_x, z: r.pos_z, y: r.pos_y, yaw: r.yaw,
     } : null,
   };
+}
+
+// D1-8 — persist the role-play wardrobe (characters.rp_outfit / rp_prop). One statement; an id that is not a known
+// outfit/prop (or a missing account) writes 0. The caller (social/emote.js) coalesces writes: at most one per 5 s per
+// account plus one on session end, so a click storm never costs a write per click.
+export async function saveRoleplay(db, accountId, outfit, prop) {
+  const o = outfitById(outfit) ? outfit : 0;
+  const p = propById(prop) ? prop : 0;
+  await db.query(`UPDATE characters SET rp_outfit = $2, rp_prop = $3 WHERE account_id = $1`, [accountId, o, p]);
 }
 
 // rows: [{accountId, day?, x?, z?, y?, yaw?, cell?, play, idle?}]  (rows without x only add play/idle time)

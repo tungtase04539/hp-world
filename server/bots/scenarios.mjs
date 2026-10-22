@@ -60,6 +60,15 @@ export const SCENARIOS = {
       return [...Array(nObs).fill('observer'), ...allocate(n - nObs, weights)];
     },
   },
+  // D1-8 / Playwright P8: role-play wardrobe + emotes around the opera square (CAPS, one outfit, one prop, emotes).
+  roleplay: {
+    desc: '30 bot quanh quảng trường Nhà hát lớn: mặc trang phục, cầm đồ cầm tay và cử chỉ định kỳ (P8)',
+    n: 30, durS: 300, steadyS: 60,
+    bot: (i, n) => ({
+      startAt: (i / n) * 10000, behavior: 'plaza', target: SQUARE, chat: false, dropPerMin: 0,
+      roleplay: true, emoteEveryS: [6, 15],
+    }),
+  },
   'netem-lite': {
     desc: 'bot thêm trễ 80 ± 30 ms mỗi chiều + "mất gói" 2 % (dồn cục kiểu TCP) trên 30 % bot (T4)',
     n: 300, durS: 180, steadyS: 30,
