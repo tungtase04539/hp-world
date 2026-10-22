@@ -903,6 +903,10 @@ export function contactShadowGeometry(rx = 1, rz = 1, a = 1) {
 //    pha, nghỉ] — đi qua-lại trên GPU, 0 CPU/khung).
 // ---------------------------------------------------------------------------------------------------------------------
 export const KIT_U = { uKitTime: { value: 0 }, uNight: { value: 0 } };
+// D1-24: dáng cử chỉ của người chơi khác trên vật liệu dáng đi 'cpu' (kitEmotePose) — CPU ghi aWalk = kitPoseWalk(dáng, trọng số),
+// aPhase = giây từ lúc bắt đầu. 0 chương trình mới, 0 thuộc tính mới: giao thông ghi aWalk ∈ [0, 1] = dáng 0 (nhánh cũ)
+export const KIT_POSE = Object.freeze({ NONE: 0, WAVE: 1, CLAP: 2, BOW: 3, POINT: 4, UP: 5, THINK: 6, SQUAT: 7, BOUNCE: 8 });
+export const kitPoseWalk = (pose, w) => 2 * pose + Math.max(0, Math.min(1, w));
 const PALU = Object.fromEntries(Object.entries(PAL).map(([k, a]) => ['uKit_' + k, { value: P(a) }]));
 const f3 = (v) => v.toFixed(4);
 const GL_HEAD = /* glsl */`
@@ -937,10 +941,34 @@ vec3 kitRot(vec3 p, vec3 piv, float a) {   // xoay quanh trục X qua khớp piv
   return piv + vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c);
 }
 vec3 kitRotN(vec3 n, float a) { float c = cos(a), s = sin(a); return vec3(n.x, n.y * c - n.z * s, n.y * s + n.z * c); }
-// tư thế: ph pha bước (rad), amp 0..1 (0 = đứng), sit 0/1 — khớp từ SK (models_kit.js)
-void kitPose(inout vec3 p, inout vec3 n, float ph, float amp, float sit) {
+vec3 kitRotZ(vec3 q, float a) { float c = cos(a), s = sin(a); return vec3(q.x * c - q.y * s, q.x * s + q.y * c, q.z); }   // quanh trục Z (dạng tay)
+vec3 kitRotY(vec3 q, float a) { float c = cos(a), s = sin(a); return vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s); }   // quanh trục Y (khép tay ngang)
+// D1-24 tay theo cử chỉ: A = (gập vai X, gập khuỷu X, dạng vai Z, khép ngang Y), sx = +1 trái / −1 phải; khuỷu → vai Z → vai X → vai Y → eo
+void kitArm(inout vec3 p, inout vec3 n, bool fore, vec3 E, vec3 S, vec4 A, float sx, float lean, vec3 WA) {
+  if (fore) { p = kitRot(p, E, A.y); n = kitRotN(n, A.y); }
+  p = S + kitRotZ(p - S, sx * A.z); n = kitRotZ(n, sx * A.z);
+  p = kitRot(p, S, A.x); n = kitRotN(n, A.x);
+  p = S + kitRotY(p - S, -sx * A.w); n = kitRotY(n, -sx * A.w);
+  p = kitRot(p, WA, lean); n = kitRotN(n, lean);
+}
+// D1-24: 8 dáng cử chỉ (KIT_POSE) → tay trái/phải (kitArm A), chân (hông L, hông R, gối L, gối R), thân (cúi eo, cúi đầu); t = giây
+void kitEmotePose(float pz, float t, out vec4 aL, out vec4 aR, out vec4 lg, out vec2 bd) {
+  aL = vec4(0.0, -0.16, 0.0, 0.0); aR = aL; lg = vec4(0.0); bd = vec2(0.0);
+  if (pz < 1.5) { aR = vec4(-0.25, -0.35, 2.55 + 0.32 * sin(t * 9.0), 0.0); }                     // 1 giơ tay vẫy
+  else if (pz < 2.5) { float k = 0.42 - 0.22 * (0.5 + 0.5 * sin(t * 17.0)); aL = vec4(-1.2, -0.5, 0.0, k); aR = aL; }   // 2 vỗ tay
+  else if (pz < 3.5) { aL = vec4(0.05, -0.1, 0.0, 0.0); aR = aL; bd = vec2(0.6, 0.3); }          // 3 cúi chào
+  else if (pz < 4.5) { aR = vec4(-1.45, -0.05, 0.15, 0.0); }                                       // 4 chỉ
+  else if (pz < 5.5) { float b = 0.12 * sin(t * 8.0); aL = vec4(-2.75 + b, -0.2, 0.3, 0.0); aR = aL; }   // 5 hai tay giơ
+  else if (pz < 6.5) { aR = vec4(-0.85, -2.25, 0.0, 1.0); aL = vec4(-0.3, -1.6, 0.0, 0.9); bd = vec2(0.05, 0.12); }   // 6 chống cằm
+  else if (pz < 7.5) { aL = vec4(-0.9, -0.6, 0.1, 0.15); aR = aL; lg = vec4(-2.0, -2.0, 2.3, 2.3); bd = vec2(0.35, -0.2); }   // 7 ngồi xổm
+  else { float s = 0.5 + 0.5 * sin(t * 7.5), u = 0.35 * sin(t * 3.75);                             // 8 nhún
+    aL = vec4(-0.5 + u, -1.1, 0.25, 0.0); aR = vec4(-0.5 - u, -1.1, 0.25, 0.0); lg = vec4(-0.3 * s, -0.3 * s, 0.6 * s, 0.6 * s); bd = vec2(0.08, 0.0); }
+}
+// tư thế: ph pha bước (rad), amp 0..1 (0 = đứng), sit 0/1 — khớp từ SK (models_kit.js);
+// D1-24 pz = dáng cử chỉ (0 = không — giao thông/props luôn 0, nhánh cũ giữ nguyên), pw = trọng số trộn 0..1, pt = giây từ lúc bắt đầu
+void kitPose(inout vec3 p, inout vec3 n, float ph, float amp, float sit, float pz, float pw, float pt) {
   float L = aKit.z;
-  if (L < 0.5 && sit < 0.5 && amp < 0.001) return;
+  if (L < 0.5 && sit < 0.5 && amp < 0.001 && pz < 0.5) return;
   float sn = sin(ph), cs = cos(ph);
   float hipL = -0.42 * amp * sn, hipR = 0.42 * amp * sn;
   float knL = amp * (0.06 + 0.62 * pow(max(0.0, cs), 1.5)), knR = amp * (0.06 + 0.62 * pow(max(0.0, -cs), 1.5));
@@ -953,6 +981,35 @@ void kitPose(inout vec3 p, inout vec3 n, float ph, float amp, float sit) {
   const vec3 SL = vec3(${f3(SK.shX)}, ${f3(SK.shY)}, ${f3(SK.shZ)}), SR = vec3(${f3(-SK.shX)}, ${f3(SK.shY)}, ${f3(SK.shZ)});
   const vec3 EL = vec3(${f3(SK.elX)}, ${f3(SK.elY)}, ${f3(SK.elZ)}), ER = vec3(${f3(-SK.elX)}, ${f3(SK.elY)}, ${f3(SK.elZ)});
   const vec3 WA = vec3(0.0, ${f3(SK.waistY)}, 0.0);
+  if (pz > 0.5) {
+    vec4 aL, aR, lg; vec2 bd;
+    kitEmotePose(pz, pt, aL, aR, lg, bd);
+    // ngồi: chỉ tay + đầu theo cử chỉ (chân/thân giữ dáng ngồi); cúi/xổm/nhún khi ngồi: chỉ cúi đầu (ngủ gật)
+    float w = clamp(pw, 0.0, 1.0), wa = sit > 0.5 && ((pz > 2.5 && pz < 3.5) || pz > 6.5) ? 0.0 : w, ws = sit > 0.5 ? 0.0 : w;
+    aL = mix(vec4(shL, elL, 0.0, 0.0), aL, wa); aR = mix(vec4(shR, elR, 0.0, 0.0), aR, wa);
+    lg = mix(vec4(hipL, hipR, knL, knR), lg, ws);
+    float ln = mix(lean, bd.x, ws), hd = w * (bd.y + (sit > 0.5 && pz > 2.5 && pz < 3.5 ? 0.2 : 0.0));
+    if (L > 0.5 && L < 1.5) { p = kitRot(p, HL, lg.x); n = kitRotN(n, lg.x); }
+    else if (L > 1.5 && L < 2.5) { p = kitRot(p, HR, lg.y); n = kitRotN(n, lg.y); }
+    else if (L > 2.5 && L < 3.5) { p = kitRot(kitRot(p, KL, lg.z), HL, lg.x); n = kitRotN(n, lg.z + lg.x); }
+    else if (L > 3.5 && L < 4.5) { p = kitRot(kitRot(p, KR, lg.w), HR, lg.y); n = kitRotN(n, lg.w + lg.y); }
+    else if (L > 4.5 && L < 8.5) {
+      bool lt = L < 5.5 || (L > 6.5 && L < 7.5), fo = L > 6.5;
+      if (lt) kitArm(p, n, fo, EL, SL, aL, 1.0, ln, WA); else kitArm(p, n, fo, ER, SR, aR, -1.0, ln, WA);
+    }
+    else if (L > 8.5) {
+      if (L > 9.5) { p = kitRot(p, vec3(0.0, ${f3(SK.neckY)}, -0.005), hd); n = kitRotN(n, hd); }
+      p = kitRot(p, WA, ln); n = kitRotN(n, ln);
+    }
+    if (sit > 0.5) { p.y -= 0.53; return; }
+    // bàn chân trụ (chân duỗi hơn) giữ trên đất và tại chỗ: hạ + lùi cả người theo đùi 0,41 m + cẳng 0,405 m
+    float dL = 0.41 * (1.0 - cos(lg.x)) + 0.405 * (1.0 - cos(lg.x + lg.z));
+    float dR = 0.41 * (1.0 - cos(lg.y)) + 0.405 * (1.0 - cos(lg.y + lg.w));
+    vec2 hk = dL <= dR ? lg.xz : lg.yw;
+    p.y -= min(dL, dR);
+    p.z += 0.41 * sin(hk.x) + 0.405 * sin(hk.x + hk.y);
+    return;
+  }
   if (L > 0.5 && L < 1.5) { p = kitRot(p, HL, hipL); n = kitRotN(n, hipL); }
   else if (L > 1.5 && L < 2.5) { p = kitRot(p, HR, hipR); n = kitRotN(n, hipR); }
   else if (L > 2.5 && L < 3.5) { p = kitRot(kitRot(p, KL, knL), HL, hipL); n = kitRotN(n, knL + hipL); }
@@ -1025,7 +1082,10 @@ function walkCode(depth) {
   #ifdef KIT_WALK_CPU
     amp = clamp(aWalk, 0.0, 1.0);   // CPU (traffic.js) ghi pha đã tích phân + biên độ êm theo tốc độ
     ph = aPhase;
-    kitPose(kp, kn, ph, amp, sit);
+    // D1-24 người chơi khác: aWalk = 2·dáng + trọng số, aPhase = giây cử chỉ (giao thông ghi aWalk ≤ 1 → dáng 0)
+    float pz = floor(aWalk * 0.5);
+    if (pz > 0.5) amp = 0.0;
+    kitPose(kp, kn, ph, amp, sit, pz, aWalk - 2.0 * pz, aPhase);
   #else
     float Lw = aPath.x, spd = aPath.y, ph0 = aPath.z, pau = aPath.w, s = 0.0, dirv = 1.0;
     if (spd > 0.01 && Lw > 0.5 && sit < 0.5) {
@@ -1036,7 +1096,7 @@ function walkCode(depth) {
       else { s = -0.5 * Lw; dirv = -1.0; }
     }
     ph = uKitTime * max(spd, 0.6) * 4.5 + ph0 * 6.2831;
-    kitPose(kp, kn, ph, amp, sit);
+    kitPose(kp, kn, ph, amp, sit, 0.0, 0.0, 0.0);
     if (dirv < 0.0) { kp.xz = -kp.xz; kn.xz = -kn.xz; }
     kp.z += s;
   #endif
