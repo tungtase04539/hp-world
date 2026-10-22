@@ -1266,6 +1266,12 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     (`--model sonnet` cho việc máy móc), config riêng `C:/Users/Admin/.claude-api`, không MCP, cấm push/deploy/đọc key/.env; sổ chi
     `hp-world-work/claude-api/spend.jsonl`, trần tổng `--cap` 190 USD, mỗi lượt `--budget` 25. Gọi thử rỗng: Sonnet ~0,013 USD, Opus ~0,09 USD
     (phần lớn là nạp system prompt). `node tools/ai/cl_api.mjs --spent` = đã chi.
+    **Advisor tool (23/10, chủ dự án "áp dụng"):** `--advisor none|opus|fable` (Claude Code 2.1.302 cờ `--advisor` + phải đặt env
+    `CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL=1` — thiếu env thì cờ được nhận nhưng tác tử KHÔNG thấy công cụ advisor). Mặc định:
+    `--model sonnet` → advisor opus (Sonnet $2/$10 làm, Opus $4/$20 chỉ đọc transcript + cho kế hoạch ~400–1.800 token mỗi lần);
+    `--model opus` → không advisor. Thử: 1 lượt advisor ≈ 20 k token vào + 0,8 k ra ≈ 0,10 USD; lời khuyên Opus làm Sonnet cẩn thận hơn.
+    Dùng Sonnet+advisor cho việc máy móc/vừa (gộp + cổng, đo, sửa nhỏ); việc thiết kế/dựng/sửa mã khó vẫn Opus (luật chủ dự án).
+    Bẫy: `subtype: error_max_budget_usd` ⇒ is_error = true dù tác tử ĐÃ commit xong — đọc nhánh trước khi coi là hỏng.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

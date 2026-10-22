@@ -65,6 +65,11 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
     '--permission-mode', 'default', '--setting-sources', 'user', '--strict-mcp-config',
     '--allowedTools', ALLOW.join(','), '--disallowedTools', DENY.join(',')];
   if (arg('add-dir')) args.push('--add-dir', arg('add-dir'));
+  // Advisor tool (beta advisor-tool-2026-03-01; Claude Code: cờ --advisor): executor rẻ hỏi model mạnh hơn lấy kế hoạch/chỉnh hướng
+  // giữa chừng, cùng 1 request. Mặc định: executor sonnet → advisor opus (Sonnet $2/$10 + vài lượt Opus $4/$20 thay vì Opus cả bài);
+  // executor opus → không advisor (Opus tự đủ; tài liệu: nhắc gọi advisor còn làm Opus kém đi chút). `--advisor none|opus|fable`.
+  const advisor = arg('advisor', arg('model', 'opus') === 'sonnet' ? 'opus' : 'none');
+  if (advisor !== 'none') { args.push('--advisor', advisor); env.CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL = '1'; }
   const CLI = process.platform === 'win32' ? 'C:/Users/Admin/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe' : 'claude';
   const t0 = Date.now();
   const child = spawn(CLI, args, { cwd, env, shell: false, windowsHide: true });
@@ -76,7 +81,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
     fs.mkdirSync(path.dirname(out), { recursive: true });
     let j = null; try { j = JSON.parse(so); } catch {}
     const cost = j && typeof j.total_cost_usd === 'number' ? j.total_cost_usd : 0;
-    fs.appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), tag, model, cost, turns: j && j.num_turns, ms: Date.now() - t0, code }) + '\n');
+    fs.appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), tag, model, advisor, cost, turns: j && j.num_turns, ms: Date.now() - t0, code }) + '\n');
     fs.writeFileSync(out, JSON.stringify({ code, json: j, stdout: j ? undefined : so.slice(-20000), stderrTail: se.slice(-4000) }, null, 1));
     const ok = code === 0 && j && !j.is_error;
     console.log(JSON.stringify({ ok, cost: +cost.toFixed(4), spentTotal: +(used + cost).toFixed(2), turns: j && j.num_turns, ms: Date.now() - t0,
