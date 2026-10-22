@@ -1090,6 +1090,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   công khai là Euler X (main.js gán thẳng cho người lái), `v.feel.pitch` giữ quy ước FEEL. `hF/hR` = mặt dưới bánh (đất + `probe.top`
   − ổ gà) TRỪ nền dưới thân KỂ CẢ `probe.at(tâm).top` (Opus sửa: thiếu `top` ở nền ⇒ cả xe nổi +0,11 m trên mọi mặt nhựa, vượt
   `|heave| ≤ 0,1`). `js/assets.js` dựng Worker lúc nạp nên `vehicles.js` nạp nó ĐỘNG (node test import được).
+- **D1-8 nhập vai:** ghi đè b4/b7 làm ĐỒNG BỘ trong `persist.loadPlayer` (trả `appearance` đã qua `withRoleplay`) vì gateway chép byte vào
+  entity TRƯỚC `attach()` — đọc CSDL trong `onAdmit` thì ENTER đầu tiên có thể mang byte cũ. `server/test/integ.test.js` khớp SQL của
+  `loadPlayer` bằng regex `c.appearance, c.pos_x` → cột mới đặt SAU `c.yaw`. Ghi `rp_*` cần hẹn giờ đuôi + ghi ở `player:leave` +
+  `app.onStop` (timers bị xoá trước khi đóng CSDL).
+- **D1-9 bạn bè:** `account:age_band` trước đây chỉ phát khi có phiên sống ⇒ hạ nhóm tuổi lúc offline không xoá tình bạn trà đá trái ma trận
+  (và D1-11 coi là "bạn" khi mở link chính xác) — `api/auth.js` + `admin/index.js` nay phát cả khi offline. ONLINE gửi ở `onAdmit` (trước
+  READY) nhưng `player:leave` chỉ phát cho phiên đã READY ⇒ bộ quét 30 s gửi OFFLINE cho cache mồ côi. Giao lời mời trà đá SAU khi trả OK
+  (không để thời gian trả lời thành "máy dò tuổi").
+- **D1-10/D1-11:** chỗ ngồi ghế đá giữ qua limbo/tiếp quản vì cùng một đối tượng phiên; nhật ký `seatedAt` so với `line.at` của chat
+  (Date.now). Link hẹn ghi `characters.pos_*` + `pos_y = NULL` trước khi cấp vé (gateway dùng `pos_y` cũ cho chỗ 'saved'); `/v1/meet/revoke`
+  nhận đúng 12 hex (tiền tố ngắn huỷ nhầm link). `GET /v1/meet/mine` phải đăng ký trước `/:code` (router khớp tuyến đầu tiên).
 
 ## 9. Deploy
 

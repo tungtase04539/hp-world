@@ -1,4 +1,4 @@
-// api/join.js — OWNER: S2. POST /v1/join {accessToken, proto, tier, worldVersion?}
+// api/join.js — OWNER: S2. POST /v1/join {accessToken, proto, tier, worldVersion?, meet?, place?}
 //   → 200 {wsUrl, ticket, ticketExpiresIn: 60, spawnHint: {x, z, yaw, id}, proto, serverTime}
 //   → 200 {queue: {position, etaS, retryAfterS}}   when the server is at capacity (or degrade L4): poll again later
 //   → 409 {error: 'proto_mismatch', serverProto} · 401 unauthorized (also an erased account, status = 'deleted') ·
@@ -6,6 +6,12 @@
 // Age (Đợt 0, DOT0_SPEC §2.6): the band is read from the DB row, never from the token or the client. 'u12' may not
 // enter the world; an undeclared band (NULL, legacy account) may play under the restricted defaults of later WPs.
 // Order: proto → token → banned → age_blocked → playtime_over (D0-4) → queue.
+// Đợt 1 D1-11 (§2.7): `meet` (#meet= code) and `place` (#khu= SPAWNS id) only choose the spawn of an account with NO
+// live session. A valid area link → that public place + street jitter, id 'meet'; a valid exact link → the link's
+// server coordinates, id 'meet', ONLY for someone the server allows (creator · server-side friend · 16+ pair of the
+// tea matrix). Anyone else gets id 'meet_ignored' and the spawn they would have had WITHOUT the link (never "near"
+// it). A bad/expired link is simply absent; `place` then applies with id 'khu'. The chosen position is written to
+// characters.pos_* BEFORE the ticket is issued: the gateway loads the saved position at HELLO.
 // playtime_over (D0-4): under-18 (NULL included) who used up today's budget; retryAfterS = seconds to 00:00 VN and
 // resetAt = that instant as ISO (always 17:00:00.000Z — Vietnam is UTC+7 all year). Adults skip the lookup.
 // The ticket (HMAC, 60 s, single use — game/tickets.js) goes in the FIRST WebSocket message (HELLO), never in the URL.
@@ -15,10 +21,18 @@
 // Service 'tickets': the ticketer {issue, verify, consume, sweep} used by game/gateway.js.
 import { PROTO_VERSION, API_ERR } from '../../../js/shared/protocol.js';
 import { canPlay, isMinor, msUntilVnMidnight } from '../../../js/shared/safety.js';
+import { SPAWNS, SPAWN_JITTER_M } from '../../../js/shared/spawns.js';
 import { httpError } from '../http/router.js';
 import { createTicketer } from '../game/tickets.js';
 import { chooseSpawn } from '../game/spawn.js';
 import { AUTH_ERR } from './auth.js';
+
+const placeById = (id) => (typeof id === 'string' ? SPAWNS.find((s) => s.id === id) || null : null);
+// SPAWNS entry + a small along-street jitter (same shape/rule as pickSpawn, but the place is fixed by the link).
+function jitteredSpawn(s, id) {
+  const j = (Math.random() * 2 - 1) * SPAWN_JITTER_M;
+  return { x: s.x + Math.sin(s.yaw) * j, z: s.z + Math.cos(s.yaw) * j, yaw: s.yaw, id };
+}
 
 export function register(app) {
   const tickets = createTicketer({ key: app.config.secrets.ticketHmacKey });
@@ -73,11 +87,47 @@ export function register(app) {
       return { queue: { position: q.position, etaS: q.etaS, retryAfterS: q.retryAfterS } };
     }
     const tier = Number.isInteger(b.tier) && b.tier >= 0 && b.tier <= 255 ? b.tier : 0;
+
+    // ---- D1-11: spawn from a meet link / a #khu= place (only for an account with NO live session) --------------------
+    // A link gets the FIRST say (§2.7 "meet wins over place"). Bad/expired/unknown → as if absent (no error, never
+    // id 'meet'); an exact link this joiner may not use keeps the ordinary spawn and only marks 'meet_ignored'.
+    let sp;
+    if (live) {
+      sp = { x: live.entity.x, z: live.entity.z, yaw: live.entity.yaw, id: 'resume' };
+    } else {
+      let ignoredMeet = false;
+      let persistPos = false;
+      if (typeof b.meet === 'string' && b.meet.trim() !== '' && app.has('meet')) {
+        const link = await app.get('meet').resolve(b.meet, accountId, row.age_band ?? null);
+        if (link && link.kind === 'area') {
+          sp = jitteredSpawn(link.place, 'meet');
+          persistPos = true;
+        } else if (link && link.kind === 'exact' && link.allowed === true) {
+          sp = { x: link.x, z: link.z, yaw: link.place.yaw, id: 'meet' };
+          persistPos = true;
+        } else if (link && link.kind === 'exact') {
+          ignoredMeet = true;                      // valid link, but not for this joiner: never move them "near" it
+        }
+      }
+      if (!sp) {
+        const pl = placeById(b.place);
+        if (pl) { sp = jitteredSpawn(pl, ignoredMeet ? 'meet_ignored' : 'khu'); persistPos = true; }
+      }
+      if (!sp) {
+        const normal = chooseSpawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw });
+        sp = ignoredMeet ? { ...normal, id: 'meet_ignored' } : normal;
+      }
+      // The gateway loads characters.pos_* at HELLO, so a used link/place is saved BEFORE the ticket is issued
+      // (§2.7). A link that was ignored or absent writes nothing.
+      if (persistPos && Number.isFinite(sp.x) && Number.isFinite(sp.z)) {
+        await app.db.query(
+          `UPDATE characters SET pos_x = $1, pos_z = $2, yaw = $3, pos_y = NULL, updated_at = now() WHERE account_id = $4`,
+          [sp.x, sp.z, Number.isFinite(sp.yaw) ? sp.yaw : 0, accountId]);
+      }
+    }
+
     const t = tickets.issue(accountId, tier);
     if (!live) app.get('queue').reserve(t.nonce, accountId, t.exp);
-    const sp = live
-      ? { x: live.entity.x, z: live.entity.z, yaw: live.entity.yaw, id: 'resume' }
-      : chooseSpawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw });
     m.inc(1, { r: 'ticket' });
     return {
       wsUrl: app.config.publicWsUrl,
