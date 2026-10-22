@@ -128,13 +128,17 @@
   <button id="rotateDismiss" data-i18n="rotateDismiss">Vẫn chơi màn hình dọc</button>
 </div>
 
-<!-- Touch controls -->
+<!-- Touch controls (D1-14) — joystick hiện tại CHỖ CHẠM (không lớp phủ nửa trái), nút ngữ cảnh 72 px,
+     nút nhảy/còi 56 px, thanh ga/phanh dọc khi lái xe. Bật bởi js/input.js (showTouchUI) + js/ui/touch.js. -->
 <div id="touchControls" class="hidden">
-  <div id="joystick"><div id="joyKnob"></div></div>
+  <div id="joystick" class="hidden" aria-hidden="true"><div id="joyKnob"></div><span id="joyRun">⟳</span></div>
+  <div id="autoRunBadge" class="hidden" role="status"><span aria-hidden="true">⟳</span><span id="autoRunText"></span></div>
   <div id="touchButtons">
-    <button id="btnJumpT">⤒</button>
-    <button id="btnActionT">✦</button>
+    <button id="ctxBtn" type="button" class="hidden"></button>
+    <button id="btnJumpT" type="button">⤒</button>
+    <button id="btnHorn" type="button" class="hidden">📣</button>
   </div>
+  <div id="throttle" class="hidden" data-hud role="slider" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><div id="throttleKnob"></div></div>
 </div>
 
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/jsm/" } }</script>

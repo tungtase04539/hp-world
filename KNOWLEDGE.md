@@ -1057,6 +1057,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `onStart` (sau `wpost ready`) VÀ ở cuối `onWelcome` cho trường hợp WELCOME tới sau; chống gửi trùng bằng "epoch kết nối"
   (máy chủ đặt `caps = 0` mỗi lần attach/RESUME). Test net nuôi WELCOME phải chờ worker gửi `connect` trước, không thì `doJoin`
   ghi đè `conn = 'connecting'` và đồng hồ WELCOME 15 s tự hẹn lại mãi (tiến trình test không thoát).
+- **D1-14 `js/ui/touch.js`:** `tests/net/gamehooks.test.mjs` khẳng định MỌI tệp khung có đúng chuỗi `export function init() {}` — WP điền khung mà không được sửa test đó thì giữ `init` rỗng và khởi động ở `early` (đăng ký `worldReady`; điều khiển chạm chỉ cần DOM + `input`). Joystick bắt `pointerdown` pha BẮT trên `document` rồi `stopPropagation` cho nửa trái (canvas không nhận pointerId → camera không xoay); chạm HUD phải `return` TRƯỚC `preventDefault`.
+- **D1-14 `autoRunStep`:** `st.since = 0` vừa là "mốc 0" vừa là "chưa bắt đầu" — dùng WeakSet đánh dấu đã bắt đầu để test gọi `nowMs = 0` vẫn đúng mà vẫn tôn trọng `since > 0` do người gọi đặt sẵn.
+- **D1-14 `throttleFromSlider`:** công thức dấu đúng cho ra `-0` ở nửa phanh trong vùng chết; chuẩn hoá `out === 0 ? 0 : out` để `deepStrictEqual` không phân biệt `-0` với `0`.
 
 ## 9. Deploy
 
