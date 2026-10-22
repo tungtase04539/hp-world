@@ -328,6 +328,34 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
   Canvas tiếng Việt: đo `actualBoundingBoxAscent/Descent` rồi đặt baseline (dấu chồng Ể/Ố/Ậ bị cắt nếu đặt theo %).
 - QA: http.server cổng RIÊNG `--bind 127.0.0.1`; GPU chỉ qua `tools/qa/gpulock.mjs` (dgpu full + igpu lite); duyệt hình nhanh bằng
   `shoot.mjs --swiftshader` (call/tam giác tất định).
+- **Thời gian dựng = thời gian chờ người chơi** (bước `nature` của `bootProfile`, ms từng module ở `world.lmProc.built[i].ms`):
+  module dựng ĐỒNG BỘ trước hpReady, còn GLB cũ nạp bất đồng bộ SAU ⇒ việc nặng không cần cho khung đầu (vẽ canvas chữ lớn, atlas)
+  hoãn bằng `requestIdleCallback(…, {timeout: 2000})` + `tex.needsUpdate` (opera_banners: nhahat 70 → 13 ms trên 890M). Đo hpReady
+  A/B đúng: CÙNG máy chủ, `?lmproc=only:<các module của bản trước>` vs mặc định, thứ tự ABBA ≥ 6 vòng, lấy trung vị
+  (`w2/lm2int/hp_ab.mjs`) — perf.mjs 2 lượt trên 2 máy chủ khác nhau lệch ±0,5 s.
+- **ĐỢT 2 — THAY HẲN GLB MESHY ĐANG DÙNG (hạ tầng nhánh `lm2`, 23/10/2026).** Registry dời sang `js/lm/registry.js` (KHÔNG import
+  gì — `assets.js` đọc đồng bộ lúc nạp module; `index.js` re-export `LM_MODULES`). `LM_REPLACES` khai sẵn 6 GLB: nhatho→cathedral,
+  buudien→postoffice, ga→station_bldg, chuahang, nhnn, nhahat→opera (dòng `LM_MODULES` = null ⇒ không đổi gì). Builder bật dòng
+  (`nhatho: 'nhatho.js'`) ⇒ `assets.js` không preload hint/không `registerModel` URL đó (cả twin lite — lite chỉ nạp qua registry),
+  `world.js placeGLB` + `lmSolidGLB` bỏ qua (không va chạm/lmMasses viền GLB) — module tự `k.solid`. Băng rôn nhà hát nằm trong
+  `place()` của nhahat.glb ⇒ tự mất cùng GLB (builder nhahat phải dựng lại chân dung theo §5.6 + băng rôn chữ chuẩn). Phần thủ tục
+  CŨ ngoài GLB vẫn dựng — gỡ bằng `suppress` (gợi ý trong `TARGETS`): `lm_opera_plinth`/`lm_opera_steps`/`lm_opera_rear`,
+  `lm_station_wings`, `lm_chuahang` (+ `masses: 'all'` để gỡ va chạm lmBlock). `?lmproc=off` = y bản trước (GLB như cũ),
+  `world.lmProc.replaced` = URL đang bị thay. Kiểm cơ chế: `?lmproc=dummy:<tên>` / `dummy2:<tên>` (bảng mẫu `_dummy.js` /
+  `_dummy2.js` dựng vào khung tên đó, GLB thôi nạp); `lm_check.mjs _dummy2:<tên>`.
+  - **Dựng cùng khung GLB cũ**: `k.frame(fit.cx, fit.cz, fit.th)` với `world.lmFit[key]` (local +Z = mặt tiền GLB; NHÀ THỜ: tháp ở
+    đầu −X). Số đo: `tools/qa/lm_fitdump.mjs` (game ?lmproc=off: LM_FIT + hộp GLB thật trong khung) → `tools/lm_survey.mjs` (footprint
+    trong khung GLB, hướng mặt, 6–10 pano tốt nhất theo phủ góc + đa dạng phía, mô tả kiến trúc) → `lm2_survey.json/.md` NGOÀI repo
+    (C:/Users/Admin/hp-world-work/w2/). Chùa Dư Hàng KHÔNG có pano trong 200 m. Chọn pano chỉ theo hình học — có góc bị nhà
+    phía trước che (vd pano_256_h270 nhà thờ): xem ảnh rồi bỏ.
+  - **Chụp so 3 phía**: `node tools/qa/lm_compare.mjs --port P --name <tên> --survey …/lm2_survey.json --out <dir> [--proc-qs …]`
+    = shoot.mjs 2 lượt (`&lmproc=off` | URL thường) 1280×634 traffic off + `tools/qa/lm_triptych.py` ⇒ `tri/<view>.jpg` GLB cũ |
+    thủ tục | ảnh thật (cắt FOV như pano_pair, che UI xám cả 3) + 4 góc `cam` chéo quanh tâm GLB (2 khung).
+  - **Kit thêm (chỉ thêm, 8 địa danh đợt 1 lm_check y nguyên)**: `holePoly` arch `'pointed'` (vòm nhọn, `k` = R/w) và `'circle'`;
+    `column` order `'ionic'` (2 cuộn); `spire` (chóp đa giác + cầu/thánh giá), `pinnacle`, `buttress` (trụ chống bậc, khung onWall),
+    `roseWindow`, `clockFace` (kim tĩnh), `pediment`, `colonnade` (cột đôi `paired`), `mansardRoof` (+ cửa mái `dormers`; đáy vuông
+    ⇒ chóp 4 mặt vì `hipRoof` vuông để lại tam giác suy biến ở nóc), `tieredVnRoof` (chồng diêm), `tamQuan`, `bell`; material
+    `slate`, `brick` (mỗi material = +1 call nếu chưa ai trong ô dùng — tính vào ngân sách 6 call).
 
 ## 6. Lưu trữ & phân phối asset nặng
 
@@ -1505,6 +1533,141 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (LMPROC ĐỢT 2 — TÍCH HỢP + ĐO + PHẢN BIỆN, nhánh `lm2`):** gộp `--no-ff` 5 nhánh builder `lm2-nhatho`, `lm2-ga`,
+  `lm2-chuahang`, `lm2-nhnn`, `lm2-nhahat` (xung đột chỉ ở dòng registry — giữ cả 5). **BẬT CẢ 5** (`LM_MODULES` nhatho/ga/chuahang/
+  nhnn/nhahat); `buudien` vẫn null (builder không báo xong — nhánh `lm2-buudien` chưa gộp, chưa kiểm). Ngoại lệ ảnh
+  `assets/nhahat_portrait.jpg` (chân dung Bác = ảnh đã dập trong nhahat.glb, chủ dự án chấp nhận rủi ro) GIỮ trong manifest + test.
+  `_signTextAllowedDoc` ghi lý do "NGÂN HÀNG NHÀ NƯỚC"/"CHÙA DƯ HÀNG" (tên chính thức). **Sửa sau đo**: `operaBannerAtlas()` hoãn vẽ
+  chữ sang `requestIdleCallback` (Nhà hát tự dựng gọi atlas trong bước dựng ⇒ +57 ms trước hpReady; GLB cũ gọi sau khi nạp).
+  **Số đo** (ảnh/bảng ngoài repo `w2/lm2int/`):
+  - Cổng: waterbfs tới Lan Hạ; check_assets ĐỦ; herokit 718/718; tests/pages 36/36; lm_check 13 module OK trong ngân sách trừ
+    nhnn 68,4 k/21,8 k tam giác (giải trình ở mục nhnn) và nhahat 7 call (chân dung + băng rôn); dinhhk cần `--margin 45`, lechan
+    `--margin 30` (như cũ). diag full RTX 4060 T3 + lite 890M T1 0 lỗi JS (cả sau sửa); mp2_nonet full/lite ok (0 ws, 0 hỏng);
+    mobile OK; tour full/lite 27 ảnh 0 lỗi; build_pages sạch (196 tệp 144,4 MB — 5 GLB bị thay VẪN phát hành cho `?lmproc=off`);
+    pages_net pages:full/lite CDN 0, lỗi 0, hỏng 0, 5 GLB bị thay KHÔNG được tải.
+  - **GLB người chơi khỏi tải** (pages_net local, dot3 vs lm2, phiên khởi động + góc spawn): full **141,1 → 54,9 MB (−86,2 MB)**
+    (nhatho 20,0 + 4,4 lite, nhnn 16,6 + 4,2, nhahat 14,7 + 2,7, chuahang 10,9 + 1,1, ga 10,6 + 1,0); lite **18,5 → 5,1 MB
+    (−13,4 MB)**; thêm ảnh chân dung 0,08 MB.
+  - Perf A/B cùng phiên dot3 (:9171) vs lm2 (:9170), 2 lượt xen kẽ, perf.mjs 5 góc chuẩn + 10 góc địa danh (cam trên cao + góc phố):
+    RTX 4060 T3 tổng call **−1,25 %**, tam giác **−11,0 %** (spawn nhìn Nhà hát −20 % call / −37 % tam giác), 60 fps cả hai; 890M T1
+    call **+1,7 %** (từng góc ≤ +3,0 %), tam giác **−5,0 %**, 60 fps. Góc cam trên cao nhảy LOD giữa lượt (cam_ga lượt 2) — bỏ.
+    hpReady (cùng máy chủ, `only:<8 module đợt 1>` vs mặc định, ABBA): 890M lite **+0,25 s** (8 vòng, sau sửa atlas; trước sửa
+    +0,32), RTX 4060 full **+0,22 s** (6 vòng) — gần hết là 5 builder (bước nature +140…+210 ms).
+  - Giám khảo so cặp `ds_pano_ab` (đề v3-ab, k = 2, seed 7, thấp điểm, **$0,26**): 85 view pano ≤ 120 m có tâm địa danh trong FOV
+    + 40 đối chứng xa > 250 m. Affected: facades A19:B7:T59 (73 %, Wilson [0,54; 0,86]) **improved**, buildings A27:B2 (93 %)
+    improved, overall A29:B2. Đối chứng facades/buildings 0 không-hoà/40. Theo địa danh: nhnn facades 10:2 / buildings 13:2
+    improved; ga buildings 8:0 improved; nhahat buildings 5:0 improved (facades 6:4 chưa kết luận); nhatho 19/20 hoà (pano bị nhà/cây
+    che — chỉ thấy tháp); chuahang KHÔNG có pano. **Không địa danh nào THUA** ⇒ không tắt dòng nào.
+  - Phản biện 1 lượt (bộ 3 phía `lm_compare` 5 địa danh + 4 cam + tour full/lite + TIER 1 ngày/đêm): không thấy nổi/xuyên/z-fight/
+    tỉ lệ sai; đêm cửa sổ sáng ga/nhà thờ/nhà hát đúng; chuahang: nền sân đỏ/xám loang ra ngoài tường bao (nền đất có sẵn, y hệt
+    bản GLB — không do module); không sửa hình.
+
+- **2026-10-23 (LMPROC đợt 2 — NHÀ THỜ CHÍNH TÒA thủ tục thay `assets/nhatho.glb`, nhánh `lm2-nhatho`):** `js/lm/nhatho.js` + dòng
+  registry `nhatho: 'nhatho.js'` (GLB 295 k tam giác + lite thôi nạp). Khung = `world.lmFit.cathedral` (tháp đầu −X, khớp vị trí tháp
+  trên pano_255_h315); footprint 44,9 × 16,9 m; cao 29,7 m = đúng hộp GLB. Hình theo ẢNH (pano_255/257 — các pano khác bị nhà/cây che
+  hết): tháp VUÔNG 8 m đỉnh BẰNG + lan can + 4 tháp góc bát giác chóp nhỏ (KHÔNG có chóp lớn giữa — mô tả khảo sát "mái chóp nhọn" sai),
+  tầng chuông 3 cửa vòm nhọn lá chớp + 3 ô tròn hoa thị mỗi mặt, cửa chính vòm nhọn + cửa hoa hồng; gian giữa 1 khối tường 10,5 m, 7
+  nhịp cửa vòm nhọn 2,2 × 6,4 m có đố + trụ chống 2 bậc + chóp nhỏ, mái 43° xám-nâu + diềm chóp nóc + ô thông gió; hậu cung đa giác
+  thấp đầu +X; vữa xám-xanh nhạt 0xd0d7df. **Số đo**: lm_check T3 33,5 k tam giác / T1 13,6 k, ≈6 call (stucco, stone, slate, glass,
+  flat, wood, louvre — lan can ép `geom: true` ở T1 để khỏi thêm call `cutout`), 0 suy biến, far 0, 3 khối va chạm. Perf A/B cùng
+  phiên off/on/off/on 12 góc (8 pano + 4 cam), traffic off: RTX 4060 T3 fps 60 cả 2 phía, p95 18,3 ms cả 2; góc ổn định +5…+14 call,
+  −223…−250 k tam giác (4 cam trên cao nhảy LOD xa giữa các lượt — bỏ); 890M T1 fps 60/60, p95 18,0/18,0, +5…+17 call (+1,5…3 %),
+  −13…−58 k tam giác. diag full + lite 0 lỗi JS. 4 vòng chụp so (`lm_compare`, ảnh ngoài repo w2/nt/r1…r4_*). BÀI HỌC: pano quanh nhà
+  thờ gần như bị che ⇒ chỉ đọc được tháp + mái ⇒ ưu tiên đúng tháp (khối nhận diện từ phố); `slate` màu nâu ấm dưới nắng ra hồng như
+  ngói ⇒ dùng xám-nâu trung tính (0x9e9893); chạy lm_compare 2 GPU song song cần 2 máy chủ đa luồng 2 cổng.
+- **2026-10-23 (LMPROC ĐỢT 2 — GA HẢI PHÒNG tự dựng, nhánh `lm2-ga`):** `js/lm/ga.js` + dòng `ga: 'ga.js'` ⇒ `assets/ga.glb` (cả lite)
+  thôi nạp; `suppress { masses: 'all', names: ['lm_station_wings'] }` gỡ 2 cánh + thân sau lmBlock cũ, module dựng lại cả dải 118 m
+  cùng khung GLB (`world.lmFit.station_bldg`, dự phòng số đo cứng cho lm_check). Sảnh 25,9 × 20,5 m (footprint) — gờ mái 10,6 m,
+  attic có cửa thấp tới 13,1 m, mái hông xám dốc 0,22, ô đồng hồ nhô + trán tường tới ≈ 15,5 m + cột cờ; chữ đỏ GA HẢI PHÒNG +
+  "Haiphong Station" (canvas nền trong suốt alphaTest, đặt baseline theo actualBoundingBox), trụ góc giật mạch, con sơn dưới gờ, cửa
+  3 ô cuốn thấp có song đố; 2 cánh 2 tầng vàng đậm: trệt vòm bán nguyệt sâu 1,2 m (hành lang), lầu cửa chữ nhật, mái hông ngói.
+  Số đo: lm_check TIER 3 **23,0 k tam giác**, TIER 1 **12,8 k**, 6 material (stucco/flat/glass/tileFR/slate/biển), degen 0, far 0.
+  Perf A/B cùng phiên (shoot --perf, 4 góc, off/on ×2): RTX 4060 tier 3 +2…+7 call (gồm pass bóng), tam giác −0,04…−0,08 M,
+  60 fps cả hai; 890M tier 1 +3…+9 call, tam giác ±0,02 M, 60 fps. diag full/lite 0 lỗi JS. **Bài học:** (1) khảo sát `lm_survey`
+  chọn pano theo hình học — với ga 4/6 pano KHÔNG thấy công trình (pano_319/081 bị nhà Peerage + cây chắn); pano dùng được: 442_h135
+  (gần chính diện) và 472_h135, ga nhỏ cuối phố ⇒ đo chiều cao theo BƯỚC NHỊP cửa (sảnh 26 m / 377 px ⇒ nhịp 5 m), không theo
+  GLB (GLB Meshy cao hơn thật: gờ 13 m, hồi 19 m). (2) Thêm view giả 'pano' (id không có ảnh thật) vào survey riêng ⇒ lm_compare chụp
+  góc đường phố trước quảng trường. (3) Ga thật màu KEM nhạt (sảnh) + vàng đậm (cánh) — GLB tô cam đậm sai màu. (4) Mái cánh áp tường
+  sảnh: kéo hình chữ nhật hipRoof vào trong sảnh 6 m (= nửa sâu cánh) để mặt hông mái nằm trọn trong sảnh. Ảnh so: `w2/ga_out/r3_*`.
+
+- **2026-10-23 (LMPROC ĐỢT 2 — CHÙA DƯ HÀNG tự dựng thay `assets/chuahang.glb`, nhánh `lm2-chuahang`):** `js/lm/chuahang.js` +
+  dòng `LM_MODULES.chuahang` (GLB + lite thôi nạp) + `suppress { masses: 'all', names: ['lm_chuahang'] }` (gỡ 4 khối mái hông thô
+  của world.js) + "CHÙA DƯ HÀNG" vào `signTextAllowed`. Khung = khung GLB cũ (`world.lmFit.chuahang`; ngoài game tính lại y công
+  thức world.js — tâm gác cách mép tây 9 m). Dựng cả quần thể: gác chuông tam quan 3 tầng mái (tầng xây 3 lối cuốn xuyên + 4 trụ
+  câu đối, mái 1 rộng 15,6 m = GLB, tầng 2 gỗ son có hốc chuông trước/sau, tầng 3 ô tròn, nóc 11,4 m), biển tên 2 mặt trên vòm giữa,
+  2 trụ biểu, tường bao mái ngói nối 2 hồi gác ra mép khuôn viên, lối đá + lư hương, chính điện 7 gian chồng diêm + thượng điện (chữ
+  Đinh), hậu cung 28 m, 2 dãy nhà tổ/nhà khách 32 m hiên quay vào sân, nhà phụ phần lồi sau + 3 tháp mộ (TIER ≥ 2). Bố cục GIỮ chỗ
+  khối cũ vì 7 cây sân trồng TRƯỚC hook theo các khối đó. **Số đo**: lm_check T3 59,2 k tam giác / T1 17,2 k, 6 material (stone,
+  tileVN, wood, stucco, flat, biển — chuông dùng 'flat' thay 'bronze' để giữ ≤ 6), far 0, degen 1–2 (tường có ô tròn của hall —
+  ShapeUtils). Perf A/B cùng phiên ×2 (4 góc, traffic off): 4060 T3 và 890M T1 đều 60 fps trần, p95 ±0,6 ms; call +3…+14 (gate14
+  +14 gồm lượt bóng), tam giác cảnh −6 %…+5 %. diag full (4060 T3) + lite (890M T1) 0 lỗi JS. **BÀI HỌC**: (1) chùa không có pano
+  ⇒ góc so tự sinh quanh khung GLB (`kind:'pano'` X,Z,h — `pitch` bị bỏ qua, điểm spawn phố nhìn vào mặt nhà): chỉ góc ngõ/sân/cam
+  dùng được; (2) gpulock nối đối số qua shell ⇒ `bash x.sh a "--quality lite"` mất cờ (890M chạy TIER 2) — viết cờ cứng trong tệp
+  .sh; (3) vnRidge rồng/kìm trên nóc ngắn (< 4 m) đọc thành vòng "∞" ⇒ chỉ bật rồng khi khai `dragons: true`; bờ dải sáng
+  (0xc4bcae) đọc như ống nhựa trắng ⇒ xám vữa 0x9e978a; (4) biển dưới đua mái: đặt dưới gầm mái ≥ 0,3 m (bản đầu bị gầm cắt nửa chữ).
+- **2026-10-23 (LMPROC đợt 2 — NGÂN HÀNG NHÀ NƯỚC thủ tục thay `assets/nhnn.glb`, nhánh `lm2-nhnn`):** `js/lm/nhnn.js` + dòng
+  registry `nhnn: 'nhnn.js'` (GLB 302 k tam giác + lite thôi nạp) + `"NGÂN HÀNG NHÀ NƯỚC"` vào `signTextAllowed` (chữ nổi diềm hiên).
+  Khung = `world.lmFit.nhnn` (+Z = Cù Chính Lan, +X = Nguyễn Tri Phương); thân 51 × 41,5 m, đỉnh attic 18,9 m (hộp GLB 51,5 × 19,8 ×
+  45,3). Hình theo ẢNH (pano_064/066/063/080/438): ốp GRANIT xám trắng xếp khối — material riêng `nn_ashlar` (canvas đá viên 0,9 ×
+  0,45 m so le, tile 3,6 m; vertex color nhân vào), tầng đế kẻ mạch + cửa thấp song sắt, 2 tầng cửa cao CHỚP XANH LÁ đóng (tầng 1 lan
+  can trong lòng cửa + mũ cửa công-xon), 4 khối góc nhô (cột tròn kẹp cửa đôi + ban công liền tầng 2, dải góc, attic), mặt +Z giữa lùi
+  ban công con tiện liền + lan can mái, mặt sau khối giữa nhô ban công trên công-xon, GIẾNG TRỜI giữa (vệ tinh/GLB thấy sân trong),
+  rào trước bệ đá cao + song xanh đậm dày, rào sau trụ vàng kem + song đen, trụ cổng mũ cầu góc +X+Z, 2 cây cau. **Ảnh thật: hiên CỘT
+  ĐÔI + bậc thềm ở mặt NGUYỄN TRI PHƯƠNG (+X, pano_064)** — GLB Meshy đặt hiên cột vào sân chữ U quay ra Cù Chính Lan (sai). **Số đo**:
+  lm_check T3 68,4 k tam giác / T1 21,8 k (vượt mốc chung 60/20 k — trong ngân sách việc 80/25 k: 150 cửa + lan can con tiện hình học
+  + song rào), 6 call T3 (nn_ashlar, stucco, louvre, glass, flat, sign) / 7 T1 (+cutout), 0 suy biến, far 0, 2 khối va chạm. Perf A/B
+  cùng phiên off/on/off/on 12 góc (8 pano + 4 cam), traffic off: RTX 4060 T3 fps 60/60, p95 17,6–18,7 ms cả 2 phía, +3…+13 call,
+  −190…−240 k tam giác; 890M T1 fps 60/60, p95 17,5–19,2 cả 2, +5…+19 call, −60…−75 k tam giác. diag full + lite 0 lỗi JS. 3 vòng chụp
+  so (`lm_compare` + góc hiên/phố/trên cao + tour, ảnh ngoài repo w2/nn/r1…r3*). BÀI HỌC: granit sáng cần màu đỉnh ≈ 0xf1f0eb + map
+  viên ~236 (bản đầu 0xe4e2db ra xám bẩn); chớp `louvre` tối đi ~40 % ⇒ màu đỉnh xanh SÁNG (0x6c9e6f) mới ra xanh lá như ảnh; cửa hẹp
+  ra "khe" khi nhìn xa ⇒ rộng 1,7–1,95 m.
+- **2026-10-23 (LMPROC ĐỢT 2 — NHÀ HÁT LỚN dựng thủ tục `js/lm/nhahat.js`, thay `assets/nhahat.glb`, nhánh `lm2-nhahat`):**
+  Khung = `world.lmFit.opera` (θ 0,0023, tâm LM_CENTROID + (0,1; 15,5); lm_check ngoài world dùng cùng công thức). Số đo: footprint
+  trong khung (khối trước ±10,3 tới z 9,3; cánh ±14,5 z −2,4…6,4; khán phòng tới −16,8; khối sau ±13,2 tới −39,6) + **ảnh chiếu
+  trực giao mặt tiền GLB** (`tools/opera_banners/ortho.py full 0.0012 -0.96 0.96 -0.42 0.42 front`, 1 px = 2,52 cm; z-buffer
+  `front_z.npy` cho độ sâu cột/tường) — đọc cao độ: y_trên_LAND_H = (y_glb + 0,4086)·21 − 0,55. Mặt tiền: 4 cột trắng ±2,45/±6,85
+  trên bệ (sàn 1,05 → 3,6 → 12,3), dầm + diềm hoa thị + răng cưa + phào tới 14,1, attic 15,2, khối biển ±3 m + trán cong, ban
+  công đặc ô sắt, cửa sổ trán tam giác, 2 nhịp bên + lan can mái + bình, cánh thấp 6 m + lan can mái + mái hắt sắt hông, sân thềm
+  + 6 bậc (bỏ "thảm" bệ 15,8 m của GLB — ảnh thật bậc ngay chân bệ cột), khán phòng 2 tầng cửa sổ có mũ + mái đá xám, khối sau 2
+  tầng 5×6 nhịp (tạp dề + mũ cửa + trụ áp + gờ tầng + tường mái + mái hông xám). `suppress` gỡ `lm_opera_plinth/steps/rear` +
+  `masses: 'all'`. **Chân dung:** `assets/img_bacho.jpg` CHÍNH LÀ ảnh nguồn đã dập vào texture GLB (§10 2026-07-05 (c)) ⇒ dùng
+  bản thu nhỏ đều 512 px `assets/nhahat_portrait.jpg` (77 KB, +include pages_manifest) thay vì cắt từ emissive GLB (đã thử
+  `ortho` + bilinear + vá đường nối chart: 2,8 × 3,92 m, nhưng atlas Meshy vỡ ~20 mảnh ⇒ vệt nối + râu vỡ hạt; ảnh nguồn sạch, cùng
+  màu). `tests/pages/build_pages.test.mjs` cấm mọi .jpg phát hành ⇒ thêm NGOẠI LỆ ĐÍCH DANH `PHOTO_OK` chỉ cho tệp này (chờ chủ dự án duyệt). Vật liệu như GLB: Lambert nền 0x181716 + emissive = ảnh; khung 2,8 × 3,92 m tại y 7,83–11,75 (đúng vị trí GLB).
+  **Băng rôn/biển:** `js/opera_banners.js` tách `operaBannerAtlas()` (1 CanvasTexture cache, `rect(k)` UV + `box(k)` hệ root GLB) —
+  GLB cũ dùng y như trước; bản thủ tục = 4 tấm phẳng cùng kích thước vùng (×21). Số đo: lm_check 22,6 k tam giác TIER 3 / 15,1 k
+  TIER 1, 0 suy biến, far 0, ≈7 call (8 material: stucco/stone/slate/glass/flat/wood + chân dung + băng rôn — vượt ngưỡng cảnh báo 6
+  của lm_check, trong ngân sách 8 của việc). Perf A/B cùng phiên (15 góc quanh nhà hát, 2 lượt xen kẽ off/on): 4060 full — call
+  +3,0 % (tệ nhất cam_nhahat_2 +24 %), tam giác −5,6 %, fps 60/60, hpReady +0,7 s (nhiễu ±0,4); 890M lite — call +2,2 %, tam giác
+  +0,05 %, fps 60/59,8. Vòng ảnh 4 lượt (ảnh: `hp-world-work/w2/nh/r3*/tri`, `r4*`): thắng GLB ở mặt bên/sau (053, 052, 250,
+  251 — khối sau 2 tầng thay hộp trơn), góc trên cao, chân dung nét hơn (nhất là TIER 1: GLB lite mờ); ngang ở góc xa (133, 238,
+  541). BÀI HỌC: (1) vữa `stucco` × nắng làm vàng đậm hơn hex — màu tường ảnh thật kem nhạt 0xefd9a0 (0xf3d48e ra vàng chanh);
+  (2) kính cửa `glass` tối 0x3e quá ⇒ "lỗ đen" ở 25 m, 0x7a807c đọc đúng; (3) dầm đầu cột cùng tông vàng nhạt, chỉ cột trắng (ảnh).
+
+- **2026-10-23 (LMPROC ĐỢT 2 — BƯU ĐIỆN TRUNG TÂM tự dựng thay `assets/buudien.glb`, nhánh `lm2-buudien`):** `js/lm/buudien.js` + dòng
+  registry `buudien: 'buudien.js'` (GLB + bản lite thôi nạp qua LM_REPLACES). Mặt bằng theo LM_POLY + vệ tinh real_8: 2 phố gặp nhau
+  ~68° ⇒ khung chính gốc = GIAO 2 mép phố (A→D cánh HVT, B→E cánh NTP, nhận đỉnh bằng toạ độ survey trong khung LM_FIT), +Z = phân
+  giác; KHỐI THÁP ngũ giác (mặt 18,4 m = dây cung góc vát OSM, 2 hông dọc phố 8,5 m nhô 0,6 m), 2 CÁNH sâu 13 m (NTP kéo dài 7,5 m
+  quá p2 — pano_362), SÂN TRONG + tường sau theo mép sau OSM. Cao độ đo theo bề rộng mặt tháp trên pano_220 (đai 7,7 / phào 12,0 /
+  tường chắn tháp 14,8 / vòm tâm 8,3 r 3,7 / đồng hồ 14,6 / đỉnh trán 18,6 m). Biển vòm "BƯU ĐIỆN TRUNG TÂM" = canvas vành khuyên
+  (chữ theo cung, viền khảm) ánh xạ phẳng — thêm vào `signTextAllowed`; logo doanh nghiệp trên diềm KHÔNG vẽ. Mansard 2 màu viết
+  riêng (`mansard2`: dốc dưới sáng + cửa mái chỉ phía phố, dốc trên sẫm). **Số đo**: lm_check T3 13,9 k tam giác / T1 7,0 k, 5 call
+  (stucco, brick, glass, slate, biển; 'flat' gộp), 0 suy biến, 0 far, 8 vòng va chạm; diag full (4060 T3) + lite (890M T1) 0 lỗi JS; perf A/B cùng phiên (off → bật, pano_220 / cam trên cao): 4060 T3 −271 k / −271 k tam giác, +3 call, 58,8→60,2 / 60,1→60,3 fps; 890M T1 −83 k / −82 k tam giác, +3 call, 60 fps cả hai. So 3 phía (GLB | thủ tục
+  | ảnh thật) `w2/bd/r1` (T3, 4060) + `w2/bd/r2lite` (T1, 890M): THẮNG GLB ở pano_362 (GLB chảy méo khi nhìn gần), cam trên cao,
+  phố sát mặt tháp; pano_220 ngang (GLB màu hợp hơn, thủ tục đúng khối/vòm/đồng hồ/cánh). BÀI HỌC: GLB Meshy "đẹp" ở xa nhưng vỡ
+  ở ≤ 15 m — so cả góc gần; nhà góc phố nhọn: dựng trong khung phân giác thay vì OBB/khung GLB; tường vàng thuộc địa phải SÁNG
+  (0xf4dfa4) vì map vữa × bóng làm sẫm ~15 %.
+- **2026-10-23 (LMPROC ĐỢT 2 — hạ tầng THAY GLB Meshy đang dùng, nhánh `lm2`):** `js/lm/registry.js` (LM_MODULES + `LM_REPLACES` 6 GLB
+  + chọn theo URL, không import) ⇒ module bật thì GLB không preload/đăng ký/va chạm; mặc định 6 dòng null = không đổi. Tên mesh
+  `lm_opera_plinth`/`lm_opera_steps` để builder gỡ. Kit +14 thành phần kiến trúc Pháp/chùa (§5b), `_dummy2.js`, công cụ
+  `lm_fitdump.mjs` / `lm_survey.mjs` / `lm_compare.mjs` + `lm_triptych.py`. **Kiểm**: lm_check 8 địa danh đợt 1 trước/sau giống từng
+  dòng (dinhhk `far` có sẵn trên dot3); `_dummy2:nhatho` 21,8 k tam giác T3 / 10,3 k T1, 0 suy biến; thay thử GLB nhà thờ bằng
+  `?lmproc=dummy2:nhatho` trong game (RTX 4060 tier 3): GLB biến mất, bảng mẫu hiện, 0 lỗi JS, nhatho.glb + lite KHÔNG tải
+  (12/14 URL GLB). **lm2 ↔ dot3**: so điểm ảnh 6 góc KHÔNG tất định (tán cây đung đưa theo gió + bóng: 2 lượt cùng dot3 đã lệch
+  0,8–27 % px > 8 — ngang lm2↔dot3) ⇒ so CHỮ KÝ cảnh (mesh tĩnh tên/đỉnh/vị trí, lmMasses, URL GLB đã tải): `?lmproc=off` và mặc
+  định trùng dot3 (1034/1057 mesh, lmMasses 101/159 băm trùng, cùng 14 URL GLB), khác duy nhất số instance xe giao thông (động)
+  + trường mới `lmProc.replaced`. diag full (4060 T3) + lite (890M T1) 0 lỗi JS. BÀI HỌC: so A/B hình ảnh địa danh phải tắt
+  gió cây hoặc so chữ ký cảnh; 2 Chrome cùng lúc cần máy chủ đa luồng (serve.py), http.server đơn luồng ⇒ ERR_CONNECTION_REFUSED.
 - **2026-10-23 (Docker kẹt sau `wsl --shutdown` + sua-docker.ps1 tự treo):** Docker Desktop vẫn chạy nhưng distro WSL `docker-desktop`
   Stopped → MỌI lệnh `docker` treo vô hạn, kể cả `docker info` ở bước 0 của `server/ops/sua-docker.ps1` (script đứng im ở dòng tiêu đề).
   Sửa: hàm `DockerVer` hỏi `docker info` qua `Start-Job` + `Wait-Job -Timeout` (20 s bước 0, 10 s mỗi lượt chờ), giết docker.exe treo

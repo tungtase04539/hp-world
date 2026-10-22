@@ -62,6 +62,10 @@
       "why": "Đợt 0 (D0-11): biểu tượng PWA — manifest.json (tools/gen_icons.mjs)"
     },
     {
+      "glob": "assets/nhahat_portrait.jpg",
+      "why": "LMPROC đợt 2 (23/10/2026): chân dung Chủ tịch Hồ Chí Minh bản màu trên mặt tiền Nhà hát lớn tự dựng (js/lm/nhahat.js) — thu nhỏ đều từ assets/img_bacho.jpg = ảnh đã dập vào nhahat.glb (KNOWLEDGE §5.6), chủ dự án chấp nhận rủi ro"
+    },
+    {
       "glob": "assets/icons/icon-maskable-512.png",
       "why": "Đợt 0 (D0-11): biểu tượng PWA maskable — manifest.json (tools/gen_icons.mjs)"
     }
@@ -173,6 +177,7 @@
   ],
   "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",
   "signTextAllowed": [
+    "NGÂN HÀNG NHÀ NƯỚC",
     "...BẢN",
     "| LITE",
     "| TIER",
@@ -240,6 +245,7 @@
     "CHỢ SẮT · ĐANG XÂY DỰNG",
     "CHỢ TAM BẠC — KÍNH CHÀO QUÝ KHÁCH",
     "CHỢ TRẦN QUANG KHẢI",
+    "CHÙA DƯ HÀNG",
     "CHUYÊN BÁN BUÔN — BÁN LẺ",
     "CHUYỂN PHÁT NHANH",
     "CHUYÊN SỬA HÀNG HIỆU",
@@ -528,6 +534,7 @@
     "MẦM NON · tranh cổ tích",
     "THƯ VIỆN SÁCH ĐỌC MIỄN PHÍ · UBND phường",
     "BẢO TÀNG HẢI PHÒNG",
+    "BƯU ĐIỆN TRUNG TÂM",
     "ĐỀN NGHÈ",
     "ĐỀN TAM KỲ",
     "ĐÌNH HÀNG KÊNH",
@@ -541,7 +548,7 @@
     "NƯỚC | CỘNG HÒA | XÃ HỘI | CHỦ NGHĨA | VIỆT NAM | MUÔN NĂM",
     "NHÀ HÁT THÀNH PHỐ"
   ],
-  "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình.",
+  "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình. 23/10/2026 (LMPROC đợt 2, địa danh tự dựng js/lm/): \"NGÂN HÀNG NHÀ NƯỚC\" = chữ nổi diềm hiên trụ sở NHNN chi nhánh Hải Phòng (nhnn.js), \"CHÙA DƯ HÀNG\" = biển tên trên vòm tam quan (chuahang.js) — tên chính thức công trình công cộng.",
   "limits": {
     "maxFileBytes": 26214400,
     "maxFiles": 20000
