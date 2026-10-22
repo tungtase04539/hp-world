@@ -356,10 +356,9 @@ export function register(app) {
       m.inc(1, { r: 'age_blocked' });
       throw httpError(403, API_ERR.AGE_BLOCKED);
     }
-    if (live && r.old_band != null) {
-      live.ageBand = ageBand;                                   // read by the chat gate (D0-5)
-      app.bus.emit('account:age_band', { accountId, band: ageBand });
-    }
+    if (live && r.old_band != null) live.ageBand = ageBand;   // read by the chat gate (D0-5)
+    // D1-9 (Opus): also when OFFLINE — friends.js drops tea friendships the lowered band no longer allows.
+    if (r.old_band != null && r.old_band !== ageBand) app.bus.emit('account:age_band', { accountId, band: ageBand });
     m.inc(1, { r: 'age_ok' });
     log.info('age band updated', { account: accountId, band: ageBand });
     return { account: accountJson(acc) };

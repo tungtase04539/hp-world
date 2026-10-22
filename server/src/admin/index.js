@@ -313,11 +313,10 @@ export function register(app) {
     await audit(req, 'age_set', id, { from: row.old_band, to: ageBand });
     const sessions = app.has('sessions') ? app.get('sessions') : null;
     const liveSession = sessions ? sessions.get(id) : null;
-    if (liveSession) {
-      liveSession.ageBand = ageBand;                       // read by the chat gate and by game/playtime.js
-      app.bus.emit('account:age_band', { accountId: id, band: ageBand });
-      if (!canPlay(ageBand)) sessions.kick(id, KICK_REASON.ADMIN);
-    }
+    if (liveSession) liveSession.ageBand = ageBand;       // read by the chat gate and by game/playtime.js
+    // D1-9 (Opus): emitted for offline accounts too (friends.js re-checks tea friendships against the new band).
+    if (row.old_band !== ageBand) app.bus.emit('account:age_band', { accountId: id, band: ageBand });
+    if (liveSession && !canPlay(ageBand)) sessions.kick(id, KICK_REASON.ADMIN);
     log.info('age band set by the owner', { account: id, from: row.old_band, to: ageBand });
     return { ok: true, ageBand: row.age_band, previous: row.old_band };
   }, A);
