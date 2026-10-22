@@ -1542,6 +1542,18 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (GỘP ĐỢT w2 → nhánh `w2int` từ dot3 8803aa1; Opus integrator):** `git merge --no-ff` lần lượt `lm2` (đã gồm Bưu điện BẬT),
+  `w2-minor` (c138eb1), `dot1b` (a8530d6) — **0 xung đột** (js/lm/dennghe.js, js/world.js, tools/tour.mjs, KNOWLEDGE §10, SO_TAY_CHUNG tự
+  gộp đúng; đã kiểm `git diff w2-minor HEAD` chỉ còn phần của lm2). **Cổng** (ảnh/bảng ngoài repo `w2/w2r/`): node --check · waterbfs ·
+  check_assets · check_herokit OK · tests/net 336/336 · tests/pages + wave7 70/70 · build_pages+glb_parts 36/36 · chấp nhận mù Đợt 1
+  102/102 (`dot1/harness/acc.mjs`, gồm r1_fix; chạy trong lúc 2 Chrome GPU thì a3 sập native 0xC0000409 — chạy lại máy rảnh xanh) ·
+  lm_check mọi module (LỖI còn lại đều đã giải trình: nhnn 68 k tam giác, nhahat 7 call, dinhhk/lechan cần `--margin 45`) · diag full
+  dGPU + lite iGPU 0 lỗi JS · tour 27 ảnh ×2 tier xem mắt · mobile · mp2_nonet full/lite · dist_w2int + pages_net full/lite/mobile: CDN 0,
+  lỗi JS 0. **Nhiễu đã biết:** `nametags.test` "0 cấp phát/khung" trượt khi máy bận (cả dot1b một mình cũng trượt 127 B/khung) — chạy lại
+  riêng xanh. **Perf dot3 vs w2int** (2 lượt xen kẽ, 21 góc chuẩn + địa danh + Bưu điện): full dGPU call +3,0 % (nhiễu NPC/xe: lần thấp
+  nhất mỗi góc +1,85 %; riêng 1 góc cam_nhnn/street_s482 dao động 197↔303, 522↔604 giữa 2 lượt w2int, dot3 ổn định), tam giác −7,5 %,
+  hpReady 9,24→8,48 s; lite iGPU call +2,4 %, tam giác −7,9 %, hpReady 7,18→7,28 s (+0,10).
+
 - **2026-10-23 (LMPROC ĐỢT 2 — GỘP + KIỂM BƯU ĐIỆN, nhánh `lm2`):** gộp `--no-ff` `lm2-buudien` (xung đột chỉ dòng registry — giữ cả 6
   dòng) ⇒ **BƯU ĐIỆN BẬT** (`buudien: 'buudien.js'`; mục "buudien vẫn null" ở dòng dưới đã lỗi thời). Kiểm: lm_check T3 13,9 k / T1
   7,0 k tam giác 5 call, diag full (dGPU) + lite (iGPU) 0 lỗi JS; so 3 phía 7 pano + 4 cam T3 + T1 xem ảnh: khối góc vát + tháp đồng hồ +
