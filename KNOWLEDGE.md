@@ -52,6 +52,7 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 | `js/post.js` | Tone mapping + grade DÙNG CHUNG mọi đường vẽ (CustomToneMapping = ACES + grade), SceneAOPass (MSAA + AO theo depth), FinalPass, `HP_UNLIT_K` |
 | `js/water.js` | Vật liệu nước Standard (IBL trời, Fresnel) + bản đồ bờ/hồ — MỘT nguồn màu nước |
 | `js/bridges.js` | Đợt 3 W3-F: CẦU THEO WAY OSM (mapdata BRIDGE_WAYS) — mặt cầu nâng HVT (nhịp chính + 2 nút xoắn, gờ + tay vịn, đèn, trụ/khung cổng, vòm đỏ trên lòng sông, tháp thang máy), cầu phố Lạc Long (lòng 2 chiều, vỉa hè, lan can con tiện), lan can/dầm/trụ cầu phẳng; `makeDeckIndex` (tra mặt cầu có tham chiếu cao độ; `crossesParapet` gờ giữa 2 nhịp); `simplifyFrames` (tay vịn) |
+| `js/lm/` | LMPROC (22/10/2026): ĐỊA DANH TỰ DỰNG thay GLB Meshy (gỡ bản quyền). `index.js` = registry `LM_MODULES` (MỘT dòng/địa danh: tệp builder hoặc null) + `TARGETS` (key dữ liệu + dấu vết CŨ cần gỡ) + hook `buildProcLandmarks` (world.js gọi 1 lần sau khối địa danh cũ); `kit.js` = bộ kiến trúc dùng chung (Builder gom theo material, UV thế giới, tường có lỗ, phào vuốt, cột, lan can, cửa sổ chớp, rào sắt, mái hông/hồi, mái đình đao cong + bờ nóc/rồng, vòm, cột cờ, biển tên; material CHUNG toàn game); `_dummy.js` = bảng mẫu kiểm hạ tầng (`?lmproc=dummy`). Kiểm nhanh không GPU: `tools/lm_check.mjs`. Xem §10 "LMPROC" |
 | `js/riverbank.js` | Đợt 3 W3-F: BỜ KÈ SÔNG — `snapBankGrid` (nắn lưới nền theo mép sông → bờ dựng đứng), tường kè + gờ, dải dạo ca-rô + lan can gang + đèn 2 bóng + hoa giấy ('prom'), dải bờ tự phát + lán + thuyền ('strip'), cây non chống cọc; `Run()` quét LIỀN theo cạnh polygon (không hộp/mẫu — §10 W3-F (11)) |
 | `js/device.js` | `TIER` + `GFX` (núm chất lượng ánh sáng/hậu kỳ — chỉ theo TIER, không theo cảm ứng) |
 | `js/landmarks.js` | 15 biển thông tin địa danh (vị trí suy ra từ mapdata) |
@@ -1177,6 +1178,53 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (LMPROC hạ tầng — "địa danh TỰ DỰNG thay Meshy", chủ dự án 22/10: "nếu hoàn thiện tốt như cầu Hoàng Văn Thụ thì
+  không cần mô hình Meshy, tự vẽ luôn"; nhánh `lmproc` từ dot3 848061d, agent INFRA+SURVEY):** chuẩn = `js/bridges.js` (dựng từ số
+  đo thật, gom theo material, vertex color × vài material chung, không JS mỗi khung). **(1) `js/lm/`**: `index.js` registry
+  `LM_MODULES` — MỘT dòng/địa danh (`baotang dennghe dentamky dinhhk lechan quanhoa thptnq trienlam`, null = giữ cách cũ; mỗi agent
+  chỉ sửa dòng của mình) + `TARGETS` (key dữ liệu LM_POLY/LM/lmMasses — bảo tàng = 'museum' — + DẤU VẾT CŨ phải gỡ) + hook
+  `buildProcLandmarks(scene, deps)`; module nạp ĐỘNG song song lúc boot (index.js tự `import()` khi được world.js nạp). Thứ tự mỗi
+  địa danh: dựng vào bộ đệm → (thành công) gỡ dấu vết cũ → ghi mesh/va chạm/lmMasses mới; builder ném lỗi ⇒ `console.error` (diag
+  bắt) + GIỮ bản cũ. **Dấu vết cũ** (đo 22/10): GLB 8 địa danh đã gỡ (IP_REMOVED) nhưng va chạm VẪN còn = TƯỜNG VÔ HÌNH: viền GLB
+  `lmSolidGLB` (museum, dinhhk, dentamky, cổng thptnq), vòng tròn `addCollider` (đền Nghè r11 lùi 9 m sau cổng, 5 × r4 Quán Hoa,
+  r4,6 tượng Lê Chân); khối dự phòng: hộp Triển lãm `buildTrienLam` (Group + lmSolid key trienlam), bệ hộp + biển tượng Lê Chân
+  (Group đúng tâm LM.lechan). Gỡ: lmMasses + `_lmSolids` theo key (glb | all, cùng đối tượng ring), collider tròn khớp (x,z,r) → đỗ 1e7
+  (như lmRemoveCell), nhóm cấp 1 theo vị trí; module có thể khai thêm `suppress: {masses, circles, groups, radius:{x,z,r}, names}`.
+  Va chạm mới gắn cờ `proc` (không bị gỡ nhầm). **Nhà thật/ô KHÔNG cần gỡ**: claims world.js đã giết RB trong LM_POLY+3 m, tròn
+  'dennghe_glb' r14 tâm (−146, 323), quảng trường 'qt_lechan' r55 — hook chạy SAU citygen nên muốn dọn thêm chỗ phải thêm claim
+  TRƯỚC bước 'fabric' (không làm từ hook). NGOẠI LỆ đền Nghè (không có LM_POLY): dãy nhà góc Lê Chân × Mê Linh vẫn đứng trên nửa
+  TÂY khu đền thật (pano_482 h090: tường gạch v5 đứng trước nhà ống 3 tầng) ⇒ cần đa giác khu đền (tools/gen_landmark_polys.mjs →
+  LM_POLY.dennghe, hoặc claim trước 'fabric'). Cây trồng TRƯỚC hook (khối cây world.js ~21 000) không gỡ được từ hook (trees.js của
+  luồng khác) — builder giữ sân/khuôn viên khớp chỗ cũ hoặc báo. **world.js chỉ 1 hook** (sau Đền Tam Kỳ, trước UBND): `await
+  buildProcLandmarks(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB,
+  lmOffStreet, veg })` + 1 dòng import. URL: `?lmproc=off` (y hệt trước LMPROC — A/B) · `only:a,b` · `dummy` (bảng mẫu kiểm hạ tầng
+  `_dummy.js` thế chỗ Triển lãm — KHÔNG phát hành). `world.lmProc.built[tên]` = {tris, calls, meshes, solids, removed, ms}.
+  **(2) `js/lm/kit.js`**: `Builder(frame)` toạ độ LOCAL (+Z = mặt tiền, +X = phải khi nhìn vào mặt tiền, y = m trên cốt nền) ghi
+  thẳng toạ độ thế giới, gom (material × band); UV THẾ GIỚI theo mặt (u ngang, v lên cao/lên dốc, mét/tile) — liền mạch mọi mặt;
+  vertex color sRGB→tuyến tính × map XÁM gần trắng ⇒ 1 material vữa cho mọi màu; bóng nền nướng (chân tường 0,9 m, mặt úp xuống).
+  Material CHUNG toàn game: flat (Lambert vertexColors — freezeStatic lượt 1 nhập mesh màu của ô ≈ 0 call), stucco (vữa loang/vệt
+  mưa/nứt, tile 4 m), stone, tileFR (ngói Tây), tileVN (ngói mũi hài), wood, louvre (chớp lá sách), glass (2 ô: trái sáng đêm/phải
+  tối — emissive vào world.facadeMats), cutout (alphaTest: hàng con tiện + song sắt hoa cuộn), bronze (Phong, không gộp), biển tên
+  chính thức `signMaterial` (1 call). Hình: poly/quad, flatPoly (lõm/lỗ), box/box2, prism, lathe (gờ SẮC: mỗi đoạn profile vòng đỉnh
+  riêng; facets cho trụ vuông/bát giác), sweep (phào theo đường, mitre, tự lật pháp tuyến), tube, loft (điêu khắc/tượng), wall(L,
+  y0, y1, holes) trong khung `onWall(p0,p1)` (lỗ chữ nhật/vòm bán nguyệt/vòm thấp + má + nắp tối). Thành phần: PROFILE (cornice,
+  band, sill, plinth, architrave, coping), column (Tuscan/Doric), pier (+ bóng/búp sen), balustrade (HI con tiện 4 cạnh / LO tấm cắt),
+  ironFence, windowUnit (casement / chớp mở / chớp đóng / cửa gỗ; viền trát, bệ, lanh tô, đá khoá), steps, hipRoof, gableRoof, vnRoof
+  (mái chảy 4 dốc: đao cong lift/flare, võng sag, nóc ridgeK, mặt dưới gỗ + bìa dày), vnRidge (bờ nóc, bờ dải, đao, kìm, nguyệt +
+  2 rồng ống), dome (trống + vòm gân + đèn lồng), flagpole. LOD: `HI` (TIER ≥ 2), `lod(hi, lo)`, `seg(n)` (TIER 3 ×1, 2 ×0,75,
+  ≤ 1 ×0,5); band 'near' = noMerge + farHide r 220 m (cơ chế sẵn có, 0 JS/khung). Ngữ cảnh builder `k`: poly/centroid/lm/face/dir/
+  size/obb, `frameOBB()`/`frameFace()`/`frame()`, `toWorld/toLocal/polyLocal`, `baseAt`, `ground`, `roadAt`, `offStreet`,
+  `builder()`, `sign()`, `solid(ring,h)`, `collider`, `plant` (cây xếp hàng trước buildTrees). **(3) `tools/lm_check.mjs`** (node, không
+  GPU, `--both` TIER 3 + 1): tam giác/material, ước call (không tính flat), NaN, pháp tuyến, suy biến, đỉnh xa footprint, có va chạm —
+  ngân sách ≤ 6 call, ≤ 60 k (TIER 3) / ≤ 20 k (TIER 1). Bảng mẫu `_dummy.js` (dùng MỌI material, miễn ngân sách call): lm_check 23,8 k tam
+  giác TIER 3 / 6,3 k TIER 1, 0 NaN/suy biến; kiểm hướng pháp tuyến kit (node: vnRoof/hộp/cột/tường-lỗ/phào/mái/vòm/lan can — 0 sai
+  hướng). Cổng: `node --check` 4 tệp; diag `?lmproc=dummy` FULL RTX 4060 (tier 3) và LITE 890M (tier 1): "TẤT CẢ THỰC THỂ OK — 0 lỗi
+  JS"; ảnh LITE 890M: hộp Triển lãm cũ biến mất, bảng mẫu đủ chi tiết (con tiện = tấm cắt, rào song sắt hoa cuộn, mái đao cong + kìm +
+  nguyệt), 6 góc 60 fps, 249-316 call / 0,92-1,14 M tam giác cả cảnh. Mặc định (`LM_MODULES` toàn null) hook trả về ngay — 0 thay
+  đổi hình ảnh/perf so với dot3. **BẪY gặp khi làm**: worktree sparse loại CẢ `audit/` ⇒ diag chết ở checkHerokit (cần
+  `audit/herokit_keep_v1.json`) — sparse chỉ loại `/audit/550_pano_dai_trung_tam_hai_phong/` (113 MB còn lại). Khảo sát 8 địa danh (hiện trạng,
+  footprint/hướng, pano tham chiếu, đề bài kiến trúc): `C:/Users/Admin/hp-world-work/lmproc/survey.json`.
 
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
