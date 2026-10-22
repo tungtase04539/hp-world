@@ -749,3 +749,25 @@ test('fb_probe: dải mặt tiền, medianS/V, chromaShare, speckle, hueBins, ra
   close(rep3.real.hueBins.white, 0.5, 0.03, 'white bin');
   close(rep3.real.hueBins.cream, 0.5, 0.03, 'cream bin');
 });
+
+// Đợt 7 phần còn lại: thành phần TUỲ CHỌN 'vegetation' (đề pano_ab_veg_prompt.md) — vắng thì đầu ra y như cũ; có thì đi qua
+// normalize → decode → combine → aggregate và gác cổng được bằng primary ['vegetation'].
+test('vegetation tuỳ chọn: normalize/decode/combine/aggregate + primary', () => {
+  const base = { facades: 'same', buildings: 'same', layout: 'same', overall: { pick: 'X', strength: 1 } };
+  const n0 = normalizeAb(base);
+  assert.ok(!('vegetation' in n0));
+  const n1 = normalizeAb({ ...base, vegetation: { pick: 'x', strength: 2 } });
+  assert.deepEqual(n1.vegetation, { pick: 'X', strength: 2 });
+  const d1 = decodeCall(n1, 'after'), d2 = decodeCall({ ...n1, vegetation: { pick: 'Y', strength: 1 } }, 'before');
+  assert.equal(d1.vegetation.pick, 'after'); assert.equal(d2.vegetation.pick, 'after');
+  const cv = combineView([d1, d2]);
+  assert.equal(cv.vegetation.verdict, 'after');
+  assert.deepEqual(Object.keys(combineView([decodeCall(n0, 'after')])).sort(), [...AB_COMPONENTS].sort());
+  const views = Array.from({ length: 40 }, (_, i) => ({ id: 'v' + i, set: 'affected', components: combineView([decodeCall({ ...n1, vegetation: { pick: i < 32 ? 'X' : 'Y', strength: 1 } }, 'after')]) }));
+  const agg = aggregate(views, { primary: ['vegetation'] });
+  assert.equal(agg.sets.affected.components.vegetation.decision, 'improved');
+  assert.ok(agg.accepted === false || agg.accepted === true);
+  assert.equal(aggregate(views).sets.affected.components.facades.decision, 'inconclusive');
+  const p = loadAbPrompt(path.join(REPO, 'tools', 'ai', 'pano_ab_veg_prompt.md'));
+  assert.equal(p.version, 'v3-abveg'); assert.ok(p.text.includes('"vegetation"'));
+});

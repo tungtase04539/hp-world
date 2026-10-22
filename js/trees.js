@@ -36,7 +36,7 @@ import * as THREE from 'three';
 import { TIER } from './device.js';
 import { PANO_VEG, PANO_VEG_STRIDE } from './treemap.js';
 import { PANO_CAM } from './panoclear.js';
-import { HAS_VIEW_EV, evTree, evHasSpecies } from './viewev.js';   // Đợt 6 W6-D: cây theo TỪNG VIEW ảnh thật (số cây/loài/tán mỗi nửa khung)
+import { HAS_VIEW_EV, evTree, evHasSpecies, evNearTreeOk, evNearTreeSeeds, evCamAt } from './viewev.js';   // Đợt 6 W6-D: cây theo TỪNG VIEW ảnh thật (số cây/loài/tán mỗi nửa khung)
 import { ROAD_HW, treePitLine, SIDEWALK_TOP, roadHW } from './xsection.js';
 export { treePitLine };   // world.js dùng qua veg.treePitLine (khỏi thêm import xsection vào world.js — tránh xung đột gộp)
 import { LM_POLY, LM_CENTROID } from './landmark_polys.js';
@@ -318,8 +318,8 @@ function buildAtlasCanvas() {
   // ---- gốc QUÉT VÔI: nửa TRÊN ô = vỏ, nửa DƯỚI = vôi trắng ngà ố bẩn, mép nham nhở ở GIỮA ô. Đoạn gốc của thân lấy uv dải
   //      giữa ô (0,25..0,75) — shader dời v theo từng cây (aInst.y phần lẻ) ⇒ vôi cao 0,8–1,5 m khác nhau mỗi cây ----
   { const [x0, y0] = xy(CELL.WASH), r = rng(102); bark(x0, y0, r, '#787064');
-    g.fillStyle = '#dcd8cc'; g.beginPath(); g.moveTo(x0, y0 + S);
-    for (let x = 0; x <= S; x += 6 * k) g.lineTo(x0 + x, y0 + S * (0.5 + 0.02 * Math.sin(x * 0.05 / k) + 0.025 * (r() - 0.5)));
+    g.fillStyle = '#d3cdbf'; g.beginPath(); g.moveTo(x0, y0 + S);
+    for (let x = 0; x <= S; x += 4 * k) g.lineTo(x0 + x, y0 + S * (0.5 + 0.022 * Math.sin(x * 0.05 / k) + 0.045 * (r() - 0.5) * (r() < 0.25 ? 2.2 : 1)));
     g.lineTo(x0 + S, y0 + S); g.closePath(); g.fill();
     for (let i = 0; i < 320; i++) { g.globalAlpha = 0.08 + r() * 0.16; g.fillStyle = r() < 0.75 ? '#8d887c' : '#f2f0e8'; g.fillRect(x0 + r() * S, y0 + S * (0.52 + r() * 0.48), (1 + r() * 3) * k, (4 + r() * 30) * k); }
     // ố bẩn (đất bắn, rêu) ở chân
@@ -1022,6 +1022,31 @@ function nearPano(x, z, r) {
   for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) { const a = _PG.get(i * 100003 + j); if (!a) continue; for (let q = 0; q < a.length; q += 2) if ((a[q] - x) ** 2 + (a[q + 1] - z) ** 2 < r * r) return true; }
   return false;
 }
+// ---- Đợt 7 phần còn lại (22/10/2026): CÂY SÁT CAMERA THEO ẢNH thay luật chặn MÙ PANO_CLEAR. Ảnh thật hay có 1–2 cây cách camera
+// 2–6 m (camera xe Google đi sát làn ngoài, phố r/t hẹp: dải hố cây chỉ cách tim 3,3–4,5 m) — luật 6 m xoá sạch các cây đó (lỗi nặng
+// nhất của phần cây, SO_TAY §1 22/10). Nay trong PANO_CLEAR chỉ trồng khi: mọi camera PANO_CAM trong 6 m là camera ĐÃ ĐỌC ẢNH và
+// viewev.evNearTreeOk đạt (gốc ≥ 2,5 m; không trong ±9° tia giữa của 8 hướng chụp trừ khi ảnh hướng đó có cây gần phủ giữa khung;
+// có view thấy gốc trong ±42° với NHÓM CÂY GẦN phủ góc ±8° và đủ rộng góc cho cây ở khoảng cách đó). Ngoài 6 m: như cũ.
+const _PB = new Map(), _pbStat = {};
+function panoBlocked(x, z) {
+  if (!nearPano(x, z, PANO_CLEAR)) return false;
+  const k = Math.round(x * 4) * 1e6 + Math.round(z * 4);
+  let b = _PB.get(k);
+  if (b === undefined) {
+    let why = 'ok';
+    if (!HAS_VIEW_EV) why = 'noev';
+    else {
+      const ci = Math.floor(x / 8), cj = Math.floor(z / 8), r2 = PANO_CLEAR * PANO_CLEAR;
+      for (let i = ci - 1; i <= ci + 1 && why === 'ok'; i++) for (let j = cj - 1; j <= cj + 1 && why === 'ok'; j++) {
+        const a = _PG.get(i * 100003 + j); if (!a) continue;
+        for (let q = 0; q < a.length; q += 2) if ((a[q] - x) ** 2 + (a[q + 1] - z) ** 2 < r2 && !evCamAt(a[q], a[q + 1], 0.6)) { why = 'unread'; break; }
+      }
+      if (why === 'ok') { const e = evNearTreeOk(x, z, PANO_CLEAR); if (!e.ok) why = e.why; }
+    }
+    b = why !== 'ok'; _PB.set(k, b); _pbStat[why] = (_pbStat[why] || 0) + 1;
+  }
+  return b;
+}
 // ---- CHỖ ĐẶT HERO GLB (tủ kính phượng đỏ quanh Nhà hát, luôn nở) — không được chắn khung pano thật. Review W2-B:
 // pano_055_h000 (std) có 3 vòm đỏ 25-49 m GIỮA khung che lối vào Nhà hát (pano thật 10/2024: xanh, cây tỉa/cây non).
 // Pano thật chụp 8 hướng (h000..h315) ⇒ "nón ±45° của hướng chụp" = mọi hướng ⇒ luật: (1) cách MỌI camera pano
@@ -1157,7 +1182,7 @@ function vegAt(x, z, ri = -1, park = false) {
     // lẻ (3) → 25% (W2-B: 36% / 18%)
     young = V[o + 8] >= 6 ? 0.8 : V[o + 8] ? 0.38 : 0.03;   // W4-B: "cây non" lẻ 0,25 → 0,38 (ảnh 345/055/249: cây trồng bù sau bão chen giữa hàng)
     dens = V[o + 9];
-    if (V[o + 10]) wash = 0.9;
+    if (V[o + 10]) wash = 0.72;   // Đợt 7: 0,9 → 0,72 — ảnh thật: ngay phố quét vôi vẫn có cây không vôi/vôi đã bong
     thin = V[o + 12] || (lvl >= 5 ? 1 : 0);   // tán thưa / trụi lá — hoặc vùng cắt cụt nặng (cây còn lại cũng xơ xác)
     tunnel = V[pi + 17]; palm = V[pi + 19]; lean = V[pi + 20];
   }
@@ -1375,7 +1400,7 @@ function plantLaneTrees(ctx, RI, fp, inLM, BLOCK, nearProp, blockedByRoad, st) {
         const side = hxz(mx, mz, 403) < 0.5 ? -1 : 1;
         for (const sd of hxz(mx, mz, 404) < 0.4 ? [side, -side] : [side]) {
           const tx = mx - uz * sd * off, tz = mz + ux * sd * off;
-          if (tx * tx + tz * tz > R * R || nearPano(tx, tz, PANO_CLEAR) || trunkNear(tx, tz, 4.2)) continue;
+          if (tx * tx + tz * tz > R * R || panoBlocked(tx, tz) || trunkNear(tx, tz, 4.2)) continue;
           if (Math.abs(groundHeightNoDeck(tx, tz) - LAND) > 0.35 || isWater(tx, tz)) continue;
           if (blockedByRoad(tx, tz, ri, i) || onCarriage(tx, tz) || !free(tx, tz)) continue;
           if (inLM(tx, tz, 2.5) || (ctx.keepClear && ctx.keepClear(tx, tz)) || claimAt(tx, tz, BLOCK) || nearProp(tx, tz) || inGateLane(tx, tz)) continue;
@@ -1400,7 +1425,7 @@ function plantYardTrees(ctx, RI, fp, inLM, BLOCK, nearProp, st) {
   const { groundHeightNoDeck, isWater } = ctx;
   const R = ctx.R || 1600, LAND = ctx.landH ?? 2;
   const ring = (x, z, r) => { for (let q = 0; q < 6; q++) { const a = q * Math.PI / 3; if (fp.at(x + Math.cos(a) * r, z + Math.sin(a) * r) >= 0) return false; } return true; };
-  const yardOk = (x, z) => x * x + z * z < R * R && !nearPano(x, z, PANO_CLEAR) && !trunkNear(x, z, 4.0)
+  const yardOk = (x, z) => x * x + z * z < R * R && !panoBlocked(x, z) && !trunkNear(x, z, 4.0)
     && Math.abs(groundHeightNoDeck(x, z) - LAND) < 0.35 && !isWater(x, z) && !RI.nearRoad(x, z, 1.5) && !onCarriage(x, z)
     && fp.at(x, z) < 0 && ring(x, z, 1.4) && !inLM(x, z, 3) && !(ctx.keepClear && ctx.keepClear(x, z)) && !claimAt(x, z, BLOCK) && !nearProp(x, z) && !inGateLane(x, z);
   let n = 0, nPalm = 0;
@@ -1442,6 +1467,7 @@ export function plantStreetTrees(ctx) {
   const { ROADS_DT, groundHeightNoDeck, isWater } = ctx;
   const R = ctx.R || 1600, LAND = ctx.landH ?? 2;
   const RI = roadIndex(ROADS_DT, R), { segs, sg, SC, segD } = RI;
+  const seedSeg = new Map();
   // trong lòng (hoặc mép) đường KHÁC / đoạn khác của chính đường này → loại
   const blockedByRoad = (x, z, ri, si) => {
     const a = sg.get(Math.floor(x / SC) * 100003 + Math.floor(z / SC)); if (!a) return false;
@@ -1487,7 +1513,7 @@ export function plantStreetTrees(ctx) {
   const rej = (k) => { st.rej[k] = (st.rej[k] || 0) + 1; return false; };
   const ok = (x, z, ri, si, c) => {
     if (x * x + z * z > R * R) return rej('radius');
-    if (nearPano(x, z, PANO_CLEAR)) return rej('pano');
+    if (panoBlocked(x, z)) return rej('pano');
     if (trunkNear(x, z, 4.2)) return rej('spacing');
     if (Math.abs(groundHeightNoDeck(x, z) - LAND) > 0.35 || isWater(x, z)) return rej('ground');
     if (blockedByRoad(x, z, ri, si) || onCarriage(x, z)) return rej('road');   // W2-A: + nhựa khe đường đôi/nút giao (roadNet)
@@ -1505,6 +1531,41 @@ export function plantStreetTrees(ctx) {
   const heroKeep = plantHeroSpots(ctx, RI, fp, inLM, BLOCK);
   const nearHero = (x, z) => heroKeep.some(([hx, hz, hr]) => (hx - x) ** 2 + (hz - z) ** 2 < hr * hr);
   st.heroSpots = heroKeep.length;
+  // Đợt 7 phần còn lại: CÂY SÁT CAMERA đúng chỗ ảnh thấy — mỗi nhóm cây GẦN của view đã đọc → tia la bàn tới DẢI HỐ CÂY (treePitLine,
+  // phố p/s/t/r) 2,5–6 m → trồng TRƯỚC hàng cây (hàng cây né gốc ≥ 4,2 m qua trunkNear). Cùng bộ kiểm `ok` (panoBlocked = luật ảnh).
+  if (HAS_VIEW_EV) {
+    let hs = null;
+    const hitPit = (cx, cz, dx, dz, tMax) => {
+      let best = null; hs = null;
+      const i0 = Math.floor((cx - tMax) / SC), i1 = Math.floor((cx + tMax) / SC), j0 = Math.floor((cz - tMax) / SC), j1 = Math.floor((cz + tMax) / SC), seenS = new Set();
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const a = sg.get(i * 100003 + j); if (!a) continue;
+        for (const id of a) {
+          if (seenS.has(id)) continue; seenS.add(id);
+          const s = segs[id]; if (!'pstr'.includes(s.c)) continue;
+          const rd = ROADS_DT[s.ri], off = treePitLine(rd), L = Math.hypot(s.bx - s.ax, s.bz - s.az); if (L < 0.5) continue;
+          const ux = (s.bx - s.ax) / L, uz = (s.bz - s.az) / L, ex = s.bx - s.ax, ez = s.bz - s.az;
+          for (const sd of [-1, 1]) {
+            const ax = s.ax - uz * sd * off, az = s.az + ux * sd * off, den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
+            const t = ((ax - cx) * ez - (az - cz) * ex) / den, u = ((ax - cx) * dz - (az - cz) * dx) / den;
+            if (t > 0 && t <= tMax && u >= 0 && u <= 1 && (best === null || t < best)) { best = t; hs = s; }
+          }
+        }
+      }
+      return best;
+    };
+    let nN = 0;
+    const seeds = evNearTreeSeeds(PANO_CLEAR, (cx, cz, dx, dz, tMax) => { const t = hitPit(cx, cz, dx, dz, tMax); if (t !== null) seedSeg.set(Math.round((cx + dx * t) * 100) + ',' + Math.round((cz + dz * t) * 100), hs); return t; });
+    for (const s of seeds) {
+      const sgm = seedSeg.get(Math.round(s.x * 100) + ',' + Math.round(s.z * 100)); if (!sgm) continue;
+      if (nearHero(s.x, s.z) || !ok(s.x, s.z, sgm.ri, sgm.si, sgm.c)) continue;
+      const V = vegAt(s.x, s.z, sgm.ri), sp = evSpecies({ sp: s.sp, cs: s.cs }, s.x, s.z, sgm.ri, V);
+      plant(SP_NAME[sp], s.x, s.z, { pit: sgm.c === 'r' ? 0 : 1, wash: hxz(s.x, s.z, 22) < V.wash ? 1 : 0, sz: sgm.c === 'p' ? 1 : sgm.c === 's' ? 0.94 : sgm.c === 't' ? 0.86 : 0.8, ri: sgm.ri, cs: s.cs >= 0 ? s.cs : undefined, exact: 1, src: 7 });
+      ctx.addCollider && ctx.addCollider(s.x, s.z, sp === SP.CAU ? 0.45 : 0.55);
+      st.planted++; nN++;
+    }
+    st.nearCam = nN; st.nearSeeds = seeds.length;
+  }
   for (let ri = 0; ri < ROADS_DT.length; ri++) {
     const rd = ROADS_DT[ri], c = rd.c;
     if (c !== 'p' && c !== 's' && c !== 't' && c !== 'r') continue;
@@ -1595,7 +1656,7 @@ export function plantStreetTrees(ctx) {
   heroCand.sort((a, b) => hxz(Q[a].x, Q[a].z, 31) - hxz(Q[b].x, Q[b].z, 31));
   const nHero = Math.min(heroCand.length, ctx.heroMax ?? 8);
   for (let h = 0; h < nHero; h++) { const e = Q[heroCand[h]]; e.o.hero = hxz(e.x, e.z, 33) < 0.4 ? 0 : hxz(e.x, e.z, 33) < 0.72 ? 1 : 2; }
-  st.heroes = nHero; st.ms = +(performance.now() - t0).toFixed(1);
+  st.heroes = nHero; st.ms = +(performance.now() - t0).toFixed(1); st.panoGate = Object.assign({}, _pbStat);
   console.log('[trees] trồng dọc phố:', JSON.stringify(st));
   if (typeof window !== 'undefined') window.__hpTreePlant = st;   // QA (Đ3-W5-C): số cây ngõ/sân vườn/từ chối
   return st;
@@ -1636,7 +1697,7 @@ export function plantPlazaYoung(ctx) {
     if (hxz(x, z, 71) > 0.72) continue;
     if (Math.abs(groundHeightNoDeck(x, z) - LAND) > 0.35 || isWater(x, z)) continue;
     if (RI.nearRoad(x, z, 1.5) || fp.at(x, z) >= 0 || inLMpad(x, z, 3)) continue;
-    if (nearPano(x, z, PANO_CLEAR) || trunkNear(x, z, 5) || (ctx.keepClear && ctx.keepClear(x, z))) continue;
+    if (panoBlocked(x, z) || trunkNear(x, z, 5) || (ctx.keepClear && ctx.keepClear(x, z))) continue;
     if (cols.some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + 1.0) ** 2)) continue;
     plant('non', x, z, { pit: 0, wash: 0, exact: 1 });
     ctx.addCollider && ctx.addCollider(x, z, 0.3);
@@ -1709,6 +1770,11 @@ const VERT_BEGIN = `vec3 transformed = vec3( position );
   if ( aKind > 1.5 ) transformed += hpSw * 0.045 * sin( uTime * 5.3 + dot( position, vec3( 2.1, 1.3, 1.7 ) ) + hpPh );
 #endif`;
 // kit gần: hệ số MỜ theo khoảng cách GỐC cây tới camera (0 trong NEAR_R − IMP_FADE → 1 ở NEAR_R)
+// Đợt 7 phần còn lại (22/10/2026) — TÔNG VÔI GỐC CÂY theo từng cây: ảnh thật vôi quét ít khi trắng tinh — vôi mới trắng ngà, vôi
+// cũ xám ố/bong (đo mắt pano 040/055/007: gốc vôi sáng ≈ tường kem nhạt, nhiều gốc đã xỉn gần màu vỏ). vHpWT = 0,70–0,98 (băm pha
+// aInst.z) chỉ cho đoạn gốc (aKind 1) của cây CÓ vôi; FRAG_MAP chỉ nhân lên điểm ảnh SÁNG (vôi) — vỏ phía trên mép vôi giữ nguyên.
+const WASH_TONE_V = `
+  vHpWT = ( aKind > 0.5 && aKind < 1.5 && mod( aInst.y, 2.0 ) >= 1.0 ) ? 0.7 + 0.28 * fract( aInst.z * 3.71 ) : 1.0;`;
 const NEAR_FADE_V = `
 #ifdef USE_INSTANCING
   vHpFade = clamp( ( distance( ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz, cameraPosition ) - ( uNearR - uFade ) ) / uFade, 0.0, 1.0 );
@@ -1750,6 +1816,12 @@ const FRAG_MAP = `#ifdef HP_NEARFADE
   float hpA2 = clamp( ( hpTex.a - 0.5 ) / max( fwidth( hpTex.a ), 0.0001 ) + 0.5, 0.0, 1.0 );
   hpTex.a = mix( hpA2, clamp( ( hpTex.a - 0.5 ) * 1.7 + 0.5, 0.0, 1.0 ), smoothstep( 30.0, 60.0, length( vViewPosition ) ) );
 #endif
+#ifdef HP_WASHT
+  if ( vHpWT < 0.999 ) {
+    float hpWl = smoothstep( 0.28, 0.55, dot( hpTex.rgb, vec3( 0.3, 0.59, 0.11 ) ) );
+    hpTex.rgb *= mix( vec3( 1.0 ), vHpWT * mix( vec3( 1.0, 0.97, 0.9 ), vec3( 1.0 ), vHpWT ), hpWl );
+  }
+#endif
   diffuseColor *= hpTex;
 #endif`;
 // "cây thật": LÁ TRONG MỜ phụ thuộc HƯỚNG NHÌN — nhìn NGƯỢC nắng qua tán: lá sáng rực (mạnh ở mép/viền mỏng — rim), nhìn thuận
@@ -1776,8 +1848,8 @@ if ( vHpLeaf > 0.5 ) {
 }`;
 function patchShader(sh, depth) {
   Object.assign(sh.uniforms, U);
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL + (depth ? '' : 'varying float vHpLeaf;\nvarying float vHpFade;\n'))
-    .replace('#include <begin_vertex>', VERT_BEGIN + (depth ? '' : '\nvHpLeaf = step( 1.5, aKind );' + NEAR_FADE_V))
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL + (depth ? '' : 'varying float vHpLeaf;\nvarying float vHpFade;\nvarying float vHpWT;\n'))
+    .replace('#include <begin_vertex>', VERT_BEGIN + (depth ? '' : '\nvHpLeaf = step( 1.5, aKind );' + NEAR_FADE_V + WASH_TONE_V))
     // gốc quét vôi: instance không vôi → dời uv sang ô vỏ (ngay bên trái trong atlas); có vôi → dời v trong ô WASH theo phần lẻ
     // aInst.y (mép vôi 0,8-1,5 m mỗi cây — trước: mọi cây vôi đúng cùng độ cao, trắng tinh)
     .replace('#include <uv_vertex>', '#include <uv_vertex>\n#if defined( USE_MAP ) && defined( USE_INSTANCING )\n  if ( aKind > 0.5 && aKind < 1.5 ) { if ( mod( aInst.y, 2.0 ) < 1.0 ) vMapUv.x -= ' + (1 / AT_C).toFixed(6) + '; else vMapUv.y -= ' + (1 / AT_R).toFixed(6) + ' * ( 0.04 + 0.19 * fract( aInst.y ) ); }\n#endif');
@@ -1788,7 +1860,7 @@ function patchShader(sh, depth) {
     // 2 mặt nhưng KHÔNG lật pháp tuyến mặt sau: pháp tuyến "vòm tán" đã hướng ra ngoài
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
       .replace('#include <lights_fragment_end>', FRAG_TRANSL)
-      .replace('#include <common>', '#include <common>\nvarying float vHpLeaf;\nvarying float vHpFade;\n' + FRAG_COMMON);
+      .replace('#include <common>', '#include <common>\nvarying float vHpLeaf;\nvarying float vHpFade;\nvarying float vHpWT;\n#define HP_WASHT\n' + FRAG_COMMON);
   }
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uAtlasPx;\n' + (A2C && !depth ? '#define HP_SHARP\n' : '') + (depth ? '' : '#define HP_COLOR\n#define HP_NEARFADE\n')).replace('#include <map_fragment>', FRAG_MAP);
 }
@@ -2155,7 +2227,7 @@ export function buildTrees(scene, ctx = {}) {
         const t = clamp(((x - s.ax) * dx + (z - s.az) * dz) / L2, 0, 1), qx = s.ax + t * dx, qz = s.az + t * dz, d = Math.hypot(x - qx, z - qz);
         if ('psrt'.includes(s.c) && d >= 0.5) {
           const off = treePitLine(s), nx = qx + (x - qx) / d * off, nz = qz + (z - qz) / d * off;
-          if (!roadHit(nx, nz) && !onCarriage(nx, nz) && (e.parent || fpG.at(nx, nz) < 0) && !nearPano(nx, nz, PANO_CLEAR) && !smallColNear(nx, nz, e.parent ? null : colAt(x, z))) {
+          if (!roadHit(nx, nz) && !onCarriage(nx, nz) && (e.parent || fpG.at(nx, nz) < 0) && !panoBlocked(nx, nz) && !smallColNear(nx, nz, e.parent ? null : colAt(x, z))) {
             if (!e.parent) { movedCols = colAt(x, z); for (const c of movedCols) { c.x = nx; c.z = nz; } }
             x = nx; z = nz; y = undefined; fix.moved++;
           } else drop = 'road';
@@ -2163,7 +2235,7 @@ export function buildTrees(scene, ctx = {}) {
       }
       if (!drop && onCarriage(x, z)) drop = 'road';   // W2-A: gốc trên nhựa khe đường đôi/đa giác nút giao (roadHit chỉ biết dải tim ROADS_DT)
       if (!drop && !e.parent && fpG.at(x, z) >= 0) drop = 'fp';
-      if (!drop && nearPano(x, z, PANO_CLEAR)) drop = 'pano';   // cây cell/hồ/OSM/vườn chưa qua lọc camera
+      if (!drop && panoBlocked(x, z)) drop = 'pano';   // cây cell/hồ/OSM/vườn chưa qua lọc camera (Đợt 7: theo ảnh trong 6 m)
       if (!drop && !e.o.big && HEROQ.length && nearHeroQ(x, z)) drop = 'hero';
       if (!drop && dupNear(x, z, 1.8)) drop = 'dup';
       if (!drop && ctx.dropAt && ctx.dropAt(x, z)) drop = 'deck';   // W3-F: gốc dưới mặt cầu nâng thấp (thân/tán xuyên mặt cầu)
