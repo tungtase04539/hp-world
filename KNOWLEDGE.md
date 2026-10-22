@@ -1225,6 +1225,44 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   Bài học: (1) mặt BẮC luôn trong bóng — TIER 1 chớp lá sách gần đen ⇒ màu chớp riêng sáng hơn cho TIER 1; (2) `kind:'cam'` của
   shoot.mjs đặt NGƯỜI CHƠI tại (x,z) và camera lùi `dist` theo hướng (sin yaw, cos yaw) — muốn nhìn cổng thì đặt người chơi ngay trước
   cổng, dist nhỏ; (3) worktree thưa cần hard-link `assets/*.glb` + `assets_lite/` từ checkout chính, thiếu thì diag/ảnh 404 GLB.
+- **2026-10-22 (LMPROC Đền Nghè tự dựng — `js/lm/dennghe.js`, nhánh `lm-dennghe` từ `lmproc` 2d930aa):** **(1) Dữ liệu THẬT, không
+  đoán**: OSM có 12 way nhà đền CÓ TÊN (osm_buildings.json id 680305267…300: Hau Cung, Thieu Huong, Giai Vu ×2, Tien Bai, Tu phu,
+  Ta/Huu Mac, Nha Khach, Nha Bep, Nha Bia, Lau Hoa Vang) ⇒ bố cục chữ CÔNG trục đông–tây: HẬU CUNG sát phố Mê Linh (tây), thiêu
+  hương, TIỀN BÁI 7 × 16 m mặt tiền quay ĐÔNG ra sân; sân phía đông, cổng chính ra Lê Chân (node 6380148018 = mép sân); tứ phủ +
+  tả/hữu mạc phía nam sân. (Khảo sát cũ ghi "bờ đông giáp Mê Linh" là SAI: Mê Linh ở phía TÂY, x ≈ −182.) Khung dựng = khung PHỐ
+  (Mê Linh ⟂ Lê Chân, xoay 5,95°; gốc = giao 2 chỉ giới, khớp mép RB 5408/5407), cốt 0 = mặt vỉa hè (SIDEWALK_TOP). **Đo ảnh
+  pano_482** (f = 478 px, tâm khung viewer, camera ~2,5 m): bề ngang hậu cung trong ảnh h090 khớp 9,1 m OSM ⇒ camera ở TIM đường Mê
+  Linh cách tường hậu cung 8,95 m (toạ độ pano kiểm toán lệch ~4 m bắc/tây) ⇒ đỉnh gạch ≈ 4 m, mép mái dưới ≈ 3,9–4,2 m, ô diêm
+  5,4→6,8 m, nóc ≈ 8,4 m (+ trang trí 9,8 m); trụ góc xanh xám + đèn lồng ở phương vị 79° = ĐÚNG góc tây-bắc hậu cung OSM; cổng phụ
+  Mê Linh cách góc ~15 m. **(2) Khu đất trước fabric**: `TARGETS.dennghe.site` (bao 12 nhà trong khung phố, khoét góc tây-nam cho
+  dãy shophouse Mê Linh RB 5423/25995/5424, mép đông/nam lùi để RB 25999/26017/25993 chồng < 20 %) + `lmProcSites()` (index.js,
+  đồng bộ theo LM_MODULES + ?lmproc) → world.js claimPoly 'lmproc_dennghe' THAY vòng r14 'dennghe_glb' (chỉ khi đền tự dựng bật;
+  `?lmproc=off` y hệt cũ). Đo trong game: chết đúng 13 RB nhà đền/dãy góc, RB 25999 (nhà dân phía đông, vòng r14 cũ giết nhầm)
+  SỐNG lại, shophouse Mê Linh giữ. `makeCtx`: `poly = LM_POLY[key] || T.site`. Không đụng tools/gen_landmark_polys.mjs (thiếu
+  `tools/osm_lm4_geom.json` ở MỌI checkout — chạy lại generator sẽ làm MẤT bvviettiep!). **(3) Dựng** (kit + 2 material riêng của
+  module): gạch trần (canvas 1 m, 16 hàng so le, màu đo ảnh ~#a86a52) — dùng lại cho sân lát (cùng material, tile 2,4 m); atlas
+  1024² alphaTest 2 mặt: ô gỗ chạm tầng diêm, diềm gỗ thếp vàng (đi theo mép mái THẬT kể cả đao: `roof.surf(i, s, 0)`), gạch men
+  hoa chanh, cửa gỗ son, cửa sổ tròn, câu đối đắp nổi (nét cách điệu, KHÔNG chữ thật), cờ đuôi nheo ngũ sắc, mặt bia, đèn lồng, ô
+  hộc, biển **"ĐỀN NGHÈ"** (tên chính thức, vẽ trong atlas — không thêm call). Hậu cung mái chồng diêm (chân tầng diêm = lấy mẫu
+  mặt mái dưới tại tường diêm), tiền bái 5 gian (3 cửa vòm thấp, 2 cửa sổ tròn, hiên 6 cột son) mái 4 dốc đao cong + lưỡng long
+  chầu nguyệt, cặp trụ biểu + lư hương, tứ phủ/mạc/nhà khách/nhà bếp, nhà bia, lầu hoá vàng, tường rào gạch (trụ áp + dải men, 2
+  mặt) theo chỉ giới game (xsection facadeLine: Mê Linh a = −0,5, Lê Chân s = +0,1), cổng tứ trụ Lê Chân, cổng phụ Mê Linh (viền
+  vàng, cửa gỗ, mái nhỏ), trụ cứu hoả trên vỉa hè (ảnh), cây đa sân (node cây OSM). Đầu đao/kìm NHỎ tự vẽ (`ridgeEnds`; kìm r 0,45
+  của kit.vnRidge nhìn từ phố như đôi sừng). Gỡ bộ tường v5 cũ (world.js khối (3): dải đỏ 24 m đặt NGANG miệng phố Lê Chân + ô men
+  + 2 trụ + trụ cứu hoả giữa lòng đường) qua `suppress.groups` (nhận theo loại/tham số geometry, bán kính 13,5 m) + names. Va chạm:
+  19 vòng (nhà + tường rào mỏng) + 4 collider tròn. **(4) BÀI HỌC PERF (đo A/B cùng phiên):** mỗi material KHÔNG phải 'flat' = +1
+  call ở MỌI góc, kể cả xa 1,4 km/quay lưng (đo onBeforeRender: mesh ô 450 m (−1,1) — của đền VÀ của thành phố — vẫn được camera
+  chính vẽ ở pano_014 h180) ⇒ builder định tuyến vữa + gỗ (kể cả mặt dưới mái vnRoof) sang `material('flat')` qua `B.use('stucco'
+  | 'wood', material('flat'))` → freezeStatic lượt 1 nhập mesh màu của ô. Còn **3 call thật** (ngói ta | gạch+sân | atlas); tools/
+  lm_check vẫn ước 6 (đếm theo KHOÁ buffer). **Số đo**: lm_check 15,7 k tam giác TIER 3 / 8,5 k TIER 1, 0 NaN/suy biến, 0 đỉnh xa.
+  A/B `?lmproc=off` 24 view chuẩn: RTX 4060 tier 3 +3 call/view (+0,35 % call, +0,34 % tam giác), 890M tier 1 +3 call (+0,27 %,
+  +0,23 %), 60 fps cả hai; view pano_482 h090 dao động ±100 call giữa các lượt (luồng tải, có ở lượt it2 = +5) — không phải đền.
+  Cổng: node --check, waterbfs, check_assets, check_herokit, diag FULL RTX 4060 + LITE 890M "TẤT CẢ THỰC THỂ OK — 0 lỗi JS". Ảnh
+  REAL|GAME + bảng: `C:/Users/Admin/hp-world-work/lmproc/dennghe/` (pairs3_full|lite, final_*_sheet.jpg). **Còn lệch**: phố Mê Linh
+  trước đền KHÔNG có hàng cây như ảnh (trees.js — luồng khác); mặt tiền tiền bái/sân không có ảnh công khai ⇒ dựng theo kiểu đền
+  Bắc Bộ cuối Nguyễn; rồng nóc là ống cách điệu. **BẪY**: 3 builder LMPROC cùng chọn cổng 8247 → python http.server chồng cổng
+  trên Windows, ảnh/diag có thể lấy NHẦM worktree khác — luôn `--directory` + cổng riêng (đền Nghè: 8613); trình xem nhanh 1 module
+  bằng SwiftShader (không khoá GPU): `hp-world-work/lmproc/dennghe/lmshot.mjs` + `_lmview.html` (không commit).
 
 - **2026-10-22 (LMPROC hạ tầng — "địa danh TỰ DỰNG thay Meshy", chủ dự án 22/10: "nếu hoàn thiện tốt như cầu Hoàng Văn Thụ thì
   không cần mô hình Meshy, tự vẽ luôn"; nhánh `lmproc` từ dot3 848061d, agent INFRA+SURVEY):** chuẩn = `js/bridges.js` (dựng từ số
