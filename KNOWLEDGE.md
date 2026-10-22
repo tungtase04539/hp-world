@@ -1265,6 +1265,28 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   waterbfs tới được hết; tests/pages 24/24; build_pages sạch. Ảnh: `C:/Users/Admin/hp-world-work/lmproc/review/fxs_*.jpg`, `fxs2_*`,
   `fx/` (final_dgpu/igpu, t1final, lc_zoom_final). BẪY gặp lại: `python -m http.server` + 2 Chrome song song ⇒ ERR_CONNECTION_REFUSED
   ⇒ dùng `lmproc/int/srv.py` (ThreadingHTTPServer) chạy tác vụ nền riêng.
+- **2026-10-22 (LMPROC đợt 1 — FIXER vòng 2 sau phản biện hình ảnh lần 2, nhánh `lmproc`):** 3 phát hiện (mức 2) → sửa cả 3.
+  **Đình HK — mặt tiền dưới đua là 1 dải tối**: gỗ dưới đua 2,4 m CHỈ nhận ánh sáng trời (bóng mái) và map `wood` ≈ ×0,58 ⇒ lim
+  0x84593a ra ≈ 1/4 độ sáng tường vàng cạnh nó. QUY TẮC: chi tiết gỗ nằm trong bóng hiên phải dùng màu đỉnh SÁNG hơn gỗ ngoài nắng
+  nhiều (≈ màu gỗ lau dầu dưới nắng) và tách tầng sáng–tối rõ: cánh bức bàn 0xb98458, đố khung 0xd6a272 (bắt sáng), ô hộc chạm
+  0x93633f, khe cánh 0x5c3c27 (nâu, không đen); ô trên cùng mỗi cánh thành SONG THOÁNG (lòng 0x4c3828 + chấn song 0xd8aa78) — cả ô
+  song trên xà; TIER 1 có đố ngang suốt gian + chấn song thưa (bản v1 TIER 1 chỉ có tấm phẳng + khe). Lim cột 0x946645, lòng nhà
+  0x3a2b20. **Đền Nghè — khối mái hậu cung to/cao trên tường rào**: ảnh 482 h090 cho dải mái dưới chỉ ≈ 0,9 m đứng (tường gạch →
+  chân diêm) và tầng diêm ô gỗ là phần nổi nhất ⇒ mái dưới dốc 0,62 → 0,42 (đua 0,8), diêm lùi 1,6 → 1,25 m, mái trên dốc 0,68 → 0,5
+  + đao thấp: chân diêm ≈ 5,2 → 4,7 m, nóc ≈ 8,3 → 7,6 m (lm_check cao 9,3 → 8,6 m); từ phố giờ đọc đúng thứ tự ảnh: tường gạch cao
+  trên rào → mái dưới mỏng → dải diêm tối → mái trên nhỏ. **Đền Tam Kỳ — hộ pháp "tranh cắt dán" + nhà phụ trơn**: nguyên nhân gốc
+  là vẽ hình trên ô atlas 256×512 rồi dán vào khám 2,36 × 2,75 m ⇒ kéo ngang 1,7× (khối đặc, tay/râu vuông). Vẽ lại theo hệ cm của
+  khám (`g.scale(w/236, h/275)`) kiểu PHÙ ĐIÊU SƠN: mỗi mảng = bóng đổ xuống-phải + chuyển sắc trên-trái → dưới-phải + gờ sáng trong
+  mép trên-trái (clip + stroke lệch) + viền khắc sẫm (`relief`/`strip`/`bez` trong dentamky.js — canvas 2D thuần, KHÔNG Path2D vì
+  canvas giả của lm_check không có); giáp vảy cung so le, râu 3 chòm thon + sợi sáng, mắt hẹp dưới mi, giáp vai đĩa cánh sen (bản thử
+  mặt thú đọc như MẶT CƯỜI — tránh), hào quang lửa, dải lụa bay, bệ mây; 2 tượng cầm vũ khí phía NGOÀI (trái chuỳ, lật gương; phải
+  kiếm). Nhà phụ mặt trước: 2 cửa sổ chấn song + lòng tối vừa, trụ áp góc, đai đầu tường, chân tường (ngắt ở cửa), khung cửa nổi, cánh
+  pa-nô 3 ô + khoen đồng, bậc đá — 0 material mới. Bố cục mặt tiền Tam Kỳ vẫn chờ ảnh chủ dự án (không đổi). **Số**: lm_check
+  `--both` T3/T1: dinhhk 22,8 k/8,0 k · dennghe 17,1 k/8,5 k · dentamky 12,0 k/6,2 k (call như cũ 6/6/5). **Perf A/B cùng phiên**
+  (off/on ×2, views_wave): RTX 4060 tier 3 chuẩn +1,20 % call / +3,54 % tam giác (địa danh +1,18 % / +3,54 %), fps 60; 890M tier 1
+  chuẩn +1,51 % / +2,18 % (địa danh +1,82 % / +2,51 %), fps 60 ⇒ trong ngân sách đợt. diag FULL RTX 4060 + LITE 890M "TẤT CẢ THỰC
+  THỂ OK — 0 lỗi JS"; waterbfs tới được hết; tests/pages 24/24. Ảnh trước/sau: `C:/Users/Admin/hp-world-work/lmproc/review/fx3/ba_*.jpg`,
+  `tk_zoom_*.jpg`. BẪY: 2 agent khác giữ khoá GPU (đo 640 góc) ⇒ shoot chờ khoá hàng chục phút — xếp hàng 1 chuỗi/GPU, đừng giết.
 
 - **2026-10-22 (LMPROC đợt 1 — BẢO TÀNG HẢI PHÒNG tự dựng, `js/lm/baotang.js`, nhánh `lm-baotang` từ `lmproc` 2d930aa):** thay GLB
   Meshy gỡ bản quyền (trước đó: TRỐNG + tường vô hình viền GLB). **Số đo từ ẢNH** (pano f = 478 px, camera ~2,5 m; 2 góc độc lập

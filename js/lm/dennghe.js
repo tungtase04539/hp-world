@@ -424,11 +424,14 @@ export default {
     // ---------- HẬU CUNG: tường gạch trần (mặt Mê Linh không cửa — ảnh), mái chồng diêm 2 tầng ----------
     const HC = R.HC, hcTop = 3.85;   // đo ảnh 482 h090 (camera cách tường hậu cung ≈ 9 m): đỉnh gạch ≈ 4 m, mép mái dưới ≈ 4 m
     brickBox(B, HC, { h: hcTop, sides: 'NSEW', holes: {}, deco: (sd, L) => { if (sd === 'N' || sd === 'S') apanel(B, L / 2 - 0.55, 1.6, L / 2 + 0.55, 2.7, 0.015, RG.round); } });
-    const lo = vnRoofOn(B, HC, hcTop + 0.3, { over: 0.85, slope: 0.62, color: C.roofHC, lift: 0.35, flare: 0.3, sag: 0.08 });
+    // FIXER v2 (phản biện: khối mái hậu cung vẫn to/cao quá trên tường rào): ảnh 482 h090 cho dải mái dưới chỉ ≈ 0,9 m đứng
+    // (tường gạch → chân diêm) và tầng diêm ô gỗ là phần nổi nhất ⇒ mái dưới thoải 0,62 → 0,42, diêm lùi 1,6 → 1,25 m, mái trên
+    // thoải 0,68 → 0,5 + đao thấp: chân diêm ≈ 5,2 → 4,7 m, nóc ≈ 8,3 → 7,6 m, diện mái dưới nhìn từ phố giảm ~40 %.
+    const lo = vnRoofOn(B, HC, hcTop + 0.3, { over: 0.8, slope: 0.42, color: C.roofHC, lift: 0.28, flare: 0.25, sag: 0.06 });
     vnRidge(B, lo, { w: 0.28, h: 0.3, color: C.ridge, dragons: false, pearl: false, curls: false }); 
     fascia(B, lo, { drop: 0.3, n: HI ? 10 : 5 });
     // tầng diêm: chân = mặt mái dưới tại đường tường diêm (lùi 1,6 m — lấy mẫu mặt mái), ô gỗ chạm ≈ 1,35 m (ảnh: 5,9→7,2 m ở 9 m)
-    const U = [HC[0] + 1.6, HC[1] + 1.6, HC[2] - 1.6, HC[3] - 1.6], uy0 = lo.surf(3, 0.5, (0.85 + 1.6) / ((HC[2] - HC[0]) / 2 + 0.85))[1] - 0.06, uTop = uy0 + 1.4;
+    const DS = 1.25, U = [HC[0] + DS, HC[1] + DS, HC[2] - DS, HC[3] - DS], uy0 = lo.surf(3, 0.5, (lo.over + DS) / ((HC[2] - HC[0]) / 2 + lo.over))[1] - 0.06, uTop = uy0 + 1.4;
     { const [x0, z0, x1, z1] = U;
       for (const sd of 'NSEW') {
         const [p0, p1] = SIDES[sd](x0, z0, x1, z1);
@@ -443,7 +446,7 @@ export default {
       B.mat('flat').color(0x241c16); B.flatPoly(rect(U), uTop - 0.02, { up: false });
     }
     // FIXER v1 (ảnh 482 h090/h135: mái hậu cung thấp, nâu cũ, khuất sau tường + cây): màu nâu già, mặt nguyệt NHỎ màu vữa, bỏ rồng
-    const hi = vnRoofOn(B, U, uTop, { over: 0.75, slope: 0.68, color: C.roofHC, lift: 0.55, flare: 0.45, sag: 0.12 });
+    const hi = vnRoofOn(B, U, uTop, { over: 0.7, slope: 0.5, color: C.roofHC, lift: 0.4, flare: 0.35, sag: 0.1 });
     vnRidge(B, hi, { w: 0.32, h: 0.42, color: C.ridge, dragons: false, pearl: true, curls: false, pearlScale: 0.55, pearlColor: 0x8c7a62 }); ridgeEnds(B, hi, { w: 0.32 });
     fascia(B, hi, { drop: 0.26, n: HI ? 8 : 4 });
     // trụ góc (góc tây-bắc đo trên ảnh; tây-nam + đông-bắc cùng bộ)

@@ -47,15 +47,19 @@ function paveMat() {
 // ---- màu (sRGB) — mẫu đình Bắc Bộ: gỗ lim già, ngói mũi hài rêu, tường trát vôi vàng xỉn, đá xanh ----
 // FIXER v1: mái + gỗ SÁNG hơn (bản đầu ra gần đen dưới nắng cả 2 GPU — ngói mũi hài cũ đọc nâu đỏ → xám rêu, gỗ lim sơn dầu
 // đọc nâu ấm; mặt dưới mái là mặt úp xuống nên cần màu sáng hơn thực tế mới ra đúng độ sáng)
+// FIXER v2: mặt tiền dưới đua 2,4 m CHỈ nhận ánh sáng trời (bóng mái) ⇒ gỗ dưới hiên phải sáng hơn gỗ ngoài nắng nhiều mới đọc
+// được cửa bức bàn: cánh gỗ lim lau dầu (đố khung SÁNG bắt sáng, ô hộc chạm trầm hơn, khe cánh nâu chứ không đen), ô song phía
+// trên cửa có lòng nâu tối VỪA + chấn song sáng (bản v1: gỗ 0x84593a × map 0,58 ≈ 1/4 độ sáng tường ⇒ cả dãy 5 gian là 1 dải tối)
 const C = {
-  lim: 0x84593a, limDoor: 0x936140, limDark: 0x5e3f2a, lattice: 0x6e4b32,
+  lim: 0x946645, limDoor: 0xb98458, limDark: 0x6a4630, lattice: 0x6e4b32,
+  doorFrame: 0xd6a272, doorCarve: 0x93633f, doorGap: 0x5c3c27, latBar: 0xd8aa78, latBack: 0x4c3828,
   under: 0x9a7a60,              // gầm mái (rui mè, ván lót)
   tile: 0xe2b59c, tileMoss: 0xb9b99a, tileLight: 0xf2cdb0,   // map tileVN ≈ ×0,4 tuyến tính ⇒ màu đỉnh phải sáng
   ridge: 0x9b9384, ridgeBand: 0x6b655c,
   wall: 0xcdb98c, wallBase: 0x9a8f7c,
   stone: 0x8b867c, stoneDark: 0x6f6b64, brickFloor: 0x9a6c58, yard: 0x9a7c6c, yardEdge: 0x8a857b, path: 0xa29d92,
   stele: 0x77736b, gate: 0xd2c49c, gateTrim: 0xe2d8bc, gatePanel: 0xc1b089, gateDeep: 0x8c7d5e, pave: 0xd2c8bc,
-  shadowIn: 0x2a1f17,           // lòng nhà sau song (bản đầu 0x120d09 = lỗ đen)
+  shadowIn: 0x3a2b20,           // lòng nhà sau song (bản đầu 0x120d09 = lỗ đen; v1 0x2a1f17 vẫn đọc như dải đen dưới hiên)
 };
 
 // dầm hộp theo đoạn 3D a→b (tiết diện w × h), trong khung hiện tại
@@ -168,8 +172,8 @@ export default {
       const u0 = CX[i] + W2 + 0.24, u1 = CX[i + 1] + W2 - 0.24, w = u1 - u0, chai = i === 0 || i === bays.length - 1;
       // ô song trên xà: nền tối + chấn song gỗ (HI) | thưa (LO)
       const ys0 = yXa, ys1 = yTop - 0.18;
-      B.mat('flat').color(C.shadowIn); B.quad([u0, ys0, -0.14], [u1, ys0, -0.14], [u1, ys1, -0.14], [u0, ys1, -0.14]);
-      B.mat('wood').color(C.lattice);
+      B.mat('flat').color(C.latBack); B.quad([u0, ys0, -0.14], [u1, ys0, -0.14], [u1, ys1, -0.14], [u0, ys1, -0.14]);
+      B.mat('wood').color(C.latBar);
       const nb = Math.max(2, Math.round(w / (HI ? 0.13 : 0.3)));
       for (let j = 1; j < nb; j++) B.box(u0 + w * j / nb, (ys0 + ys1) / 2, -0.06, HI ? 0.045 : 0.06, ys1 - ys0, 0.06, { skip: ['top', 'bottom', 'nz'] });
       B.box(u0 + w / 2, (ys0 + ys1) / 2, -0.03, w, 0.06, 0.05, { skip: ['nz'] });   // đố ngang giữa
@@ -182,25 +186,38 @@ export default {
         B.poly([[hx1, hy0, 0], [wx1, hy0, 0], [wx1, hy1, 0], [hx1, hy1, 0]]);
         B.color(C.wallBase).box((wx0 + wx1) / 2, wy0 + 0.2, 0.03, wx1 - wx0, 0.4, 0.06, { skip: ['nz', 'bottom'] });
         B.mat('flat').color(C.shadowIn); B.quad([hx0, hy0, -0.2], [hx1, hy0, -0.2], [hx1, hy1, -0.2], [hx0, hy1, -0.2]);
-        B.mat('wood').color(C.lim);
+        B.mat('wood').color(C.doorFrame);
         B.box((hx0 + hx1) / 2, hy0 - 0.05, 0.02, hx1 - hx0 + 0.2, 0.1, 0.16); B.box((hx0 + hx1) / 2, hy1 + 0.05, 0.02, hx1 - hx0 + 0.2, 0.1, 0.16);
         for (const hx of [hx0, hx1]) B.box(hx, (hy0 + hy1) / 2, 0.0, 0.08, hy1 - hy0, 0.12, { skip: ['nz'] });
         const ns = HI ? 7 : 4;
         for (let j = 0; j < ns; j++) { const x = hx0 + (hx1 - hx0) * (j + 0.5) / ns; if (HI) B.lathe(x, -0.08, [[0.035, hy0], [0.05, hy0 + 0.3], [0.03, (hy0 + hy1) / 2], [0.05, hy1 - 0.3], [0.035, hy1]], 6); else B.box(x, (hy0 + hy1) / 2, -0.08, 0.07, hy1 - hy0, 0.07); }
         continue;
       }
-      // cửa bức bàn: 4 cánh / gian; mỗi cánh: tấm ván + khung (2 đố đứng, 6 đố ngang) chia ô hộc trên, ô lớn, ô dưới
-      const nl = 4, lw = w / nl, H = yDoor - yTh;
+      // cửa bức bàn: 4 cánh / gian; mỗi cánh: tấm ván + khung (2 đố đứng, 6 đố ngang) chia ô song trên (thoáng), ô hộc nhỏ,
+      // ô lớn chạm giữa, ô dưới. FIXER v2: ô trên cùng là SONG THOÁNG (lòng tối vừa + chấn song sáng) — đọc được từ sân 24 m.
+      const nl = 4, lw = w / nl, H = yDoor - yTh, yL0 = yTh + H * 0.79, yL1 = yDoor - 0.09;
       B.mat('wood').color(C.limDoor);
-      B.quad([u0, yTh, -0.06], [u1, yTh, -0.06], [u1, yDoor, -0.06], [u0, yDoor, -0.06]);
+      B.quad([u0, yTh, -0.06], [u1, yTh, -0.06], [u1, yL0, -0.06], [u0, yL0, -0.06]);
+      B.mat('flat').color(C.latBack); B.quad([u0, yL0, -0.06], [u1, yL0, -0.06], [u1, yDoor, -0.06], [u0, yDoor, -0.06]);
+      B.mat('wood');
+      if (!HI) {   // TIER 1: đố ngang suốt gian + chấn song thưa (vẫn đọc 3 tầng ô + song thoáng)
+        B.color(C.doorFrame);
+        for (const f of [0.235, 0.755]) B.box((u0 + u1) / 2, yTh + H * f, -0.035, w, 0.13, 0.05, { skip: ['nz'] });
+        B.box((u0 + u1) / 2, yDoor - 0.05, -0.035, w, 0.1, 0.05, { skip: ['nz'] });
+        B.color(C.latBar); const nb = Math.max(4, Math.round(w / 0.22));
+        for (let j = 1; j < nb; j++) B.box(u0 + w * j / nb, (yL0 + yL1) / 2, -0.04, 0.05, yL1 - yL0, 0.04, { skip: ['nz', 'top', 'bottom'] });
+      }
       for (let j = 0; j < nl; j++) {
         const a = u0 + j * lw, cxl = a + lw / 2;
-        if (j) B.color(C.limDark).box(a, (yTh + yDoor) / 2, -0.04, 0.035, H, 0.05, { skip: ['nz', 'top', 'bottom'] });   // khe cánh
+        if (j) B.color(C.doorGap).box(a, (yTh + yDoor) / 2, -0.025, 0.035, H, 0.05, { skip: ['nz', 'top', 'bottom'] });   // khe cánh
         if (!HI) continue;
-        B.color(C.lim);
+        B.color(C.doorFrame);
         for (const s of [-1, 1]) B.box(cxl + s * (lw / 2 - 0.06), (yTh + yDoor) / 2, -0.03, 0.09, H, 0.06, { skip: ['nz', 'top', 'bottom'] });
         for (const f of [0.0, 0.2, 0.27, 0.72, 0.79, 1.0]) B.box(cxl, yTh + H * f + (f === 0 ? 0.045 : f === 1 ? -0.045 : 0), -0.03, lw - 0.12, 0.09, 0.06, { skip: ['nz'] });
-        B.color(0x4f3323).box(cxl, yTh + H * 0.495, -0.045, lw * 0.42, H * 0.3, 0.03, { skip: ['nz'] });   // ô hộc chạm nổi giữa
+        B.color(C.doorCarve).box(cxl, yTh + H * 0.495, -0.045, lw * 0.42, H * 0.3, 0.03, { skip: ['nz'] });   // ô hộc chạm nổi giữa
+        B.color(C.latBar);
+        const ns = 4; for (let q = 1; q < ns; q++) B.box(a + 0.1 + (lw - 0.2) * q / ns, (yL0 + yL1) / 2, -0.04, 0.035, yL1 - yL0, 0.035, { skip: ['nz', 'top', 'bottom'] });   // chấn song ô trên
+        B.box(cxl, (yL0 + yL1) / 2 + 0.02, -0.04, lw - 0.16, 0.035, 0.035, { skip: ['nz'] });
       }
     }
     B.pop();
