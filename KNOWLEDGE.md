@@ -1527,6 +1527,16 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (LMPROC ĐỢT 2 — GỘP + KIỂM BƯU ĐIỆN, nhánh `lm2`):** gộp `--no-ff` `lm2-buudien` (xung đột chỉ dòng registry — giữ cả 6
+  dòng) ⇒ **BƯU ĐIỆN BẬT** (`buudien: 'buudien.js'`; mục "buudien vẫn null" ở dòng dưới đã lỗi thời). Kiểm: lm_check T3 13,9 k / T1
+  7,0 k tam giác 5 call, diag full (dGPU) + lite (iGPU) 0 lỗi JS; so 3 phía 7 pano + 4 cam T3 + T1 xem ảnh: khối góc vát + tháp đồng hồ +
+  cánh vòm gạch đỏ đúng bố cục; cửa vòm trệt còn phẳng (xanh đậm, chưa có khung/cánh) — việc tinh chỉnh sau. **Giám khảo cặp** (DeepSeek, 49
+  view = 29 thấy Bưu điện ≤ 120 m + 20 đối chứng × 2 mẫu, 0,10 USD; BEFORE = lm2 trước gộp qua `?lmproc=only:<13 module khác>` — GLB
+  hiện đủ): tổng thể AFTER 7 / BEFORE 5 / hòa 17 (Wilson thấp của BEFORE = 1 − ciHigh ≈ 0,19), mặt tiền 6–6, công trình 6–5, bố cục 3–0 ⇒
+  KHÔNG thua (inconclusive, hòa là chính); đối chứng 0/0/hòa (BEFORE 2 lần ở overall — nhiễu). **Perf** (6 pano quanh Bưu điện, ×2 lượt):
+  full call +3,9 % / tam giác −8,0 %; lite call +1,0 % / −7,1 %; p50 không đổi; hpReady full 8,56→8,17 s, lite 7,43→7,21 s (nhiễu).
+  Ảnh/bảng: `w2/bd2/`.
+
 - **2026-10-23 (LMPROC ĐỢT 2 — TÍCH HỢP + ĐO + PHẢN BIỆN, nhánh `lm2`):** gộp `--no-ff` 5 nhánh builder `lm2-nhatho`, `lm2-ga`,
   `lm2-chuahang`, `lm2-nhnn`, `lm2-nhahat` (xung đột chỉ ở dòng registry — giữ cả 5). **BẬT CẢ 5** (`LM_MODULES` nhatho/ga/chuahang/
   nhnn/nhahat); `buudien` vẫn null (builder không báo xong — nhánh `lm2-buudien` chưa gộp, chưa kiểm). Ngoại lệ ảnh
