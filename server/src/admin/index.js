@@ -21,6 +21,8 @@ import { netprobeSummary } from './netprobe.js';
 import { isUuid, extraEnv } from '../chat/util.js';
 import { LIST_FILES } from '../chat/lists.js';
 import { fmtDur } from '../chat/index.js';
+import { trustFor } from '../../../js/shared/trust.js';
+import { CHAT_MODE_REASON } from '../../../js/shared/protocol.js';
 
 const STATIC = { 'index.html': 'text/html; charset=utf-8', 'admin.js': 'text/javascript; charset=utf-8', 'admin.css': 'text/css; charset=utf-8' };
 const MIN = 60_000;
@@ -250,6 +252,83 @@ export function register(app) {
     }
   };
 
+  // ---- Đợt 1 D1-25 — trust + social reads ---------------------------------------------------------------------------
+  // The trust/friends services are registered AFTER this module in FEATURES, so every use is resolved per call.
+  const trustSvc = () => (app.has('trust') ? app.get('trust') : null);
+  const friendsSvc = () => (app.has('friends') ? app.get('friends') : null);
+  // The owner's kill switch (Đợt 0 D0-13) is read through its service; a throw keeps free text CLOSED, like trust.js.
+  const freeTextNow = () => {
+    try {
+      const sw = app.has('safetySwitch') ? app.get('safetySwitch') : null;
+      if (sw && typeof sw.chatFreeText === 'function') return sw.chatFreeText() === true;
+    } catch (e) { log.warn('safety switch threw — showing the trust reason as free-text closed', { err: e.message }); return false; }
+    return app.config.safety?.chatFreeText === true;
+  };
+  // {level, reason} for one account. A live session already holds the level the gateway trusts → use it as-is;
+  // offline (or not evaluated yet) we run the SAME pure policy (js/shared/trust.js) on fresh DB inputs. Nothing the
+  // client ever sent is involved. A DB failure returns null (the page shows "—") instead of inventing a level.
+  async function trustOf(accountId) {
+    const trust = trustSvc();
+    if (!trust || !isUuid(accountId)) return null;
+    const sessions = app.has('sessions') ? app.get('sessions') : null;
+    const liveSession = sessions ? sessions.get(accountId) : null;
+    const t = liveSession && liveSession.trust;
+    if (t && Number.isFinite(Number(t.level)) && t.say) return { level: Number(t.level), reason: Number(t.say.reason) || 0 };
+    try {
+      const inp = await trust.inputs(accountId);
+      if (!inp) return null;
+      const r = trustFor({
+        band: inp.band,
+        accountCreatedMs: inp.accountCreatedMs,
+        trustSinceMs: inp.trustSinceMs,
+        playSeconds: inp.playSeconds,
+        lastSanctionMs: inp.lastSanctionMs,
+        actionedReports: inp.actionedReports,
+        trustCap: inp.trustCap,
+        l2ReachedMs: inp.l2ReachedMs,
+        freeReachedMs: inp.freeReachedMs,
+        freeTextEnabled: freeTextNow(),
+        backlog: trust.backlog().over === true,
+      }, typeof app.nowMs === 'function' ? app.nowMs() : Date.now(), app.config.trust);
+      return { level: r.level, reason: r.say.reason };
+    } catch (e) {
+      log.warn('trust read failed for one player', { err: e.message, account: accountId });
+      return null;
+    }
+  }
+  // D1-25 — the player page's social block: friend COUNTS only (never the list), the minor-adult flag (same rule as
+  // friends.minorFriendFlags), today's age-matrix blocked count, and OPEN meet links WITHOUT x/z (§0.1, privacy).
+  async function socialOf(id, acc) {
+    const friends = friendsSvc();
+    const [counts, links, t] = await Promise.all([
+      app.db.one(`SELECT
+          (SELECT count(*)::int FROM friends f WHERE f.account_id = $1) AS friends,
+          (SELECT count(*)::int FROM friends f JOIN accounts a ON a.id = f.friend_id
+            WHERE f.account_id = $1 AND a.status <> 'deleted' AND a.age_band IN ('u12', '12-13', '14-15')) AS friends_u16`, [id]),
+      app.db.query(`SELECT substring(encode(code_hash, 'hex'), 1, 12) AS id, kind, place, expires_at
+          FROM meet_links WHERE account_id = $1 AND revoked_at IS NULL AND expires_at > now()
+          ORDER BY created_at DESC LIMIT 50`, [id]),
+      trustOf(id),
+    ]);
+    const nFriends = Number(counts?.friends) || 0;
+    const nU16 = Number(counts?.friends_u16) || 0;
+    const blocked = friends && typeof friends.matrixBlocked === 'function'
+      ? friends.matrixBlocked().find((x) => x.accountId === id) : null;
+    return {
+      trust: {
+        level: t ? t.level : 0,
+        reason: t ? t.reason : CHAT_MODE_REASON.UNKNOWN_AGE,
+        cap: acc.trust_cap == null ? null : Number(acc.trust_cap),
+      },
+      friends: nFriends,
+      friendsU16: nU16,
+      minorFlag: acc.age_band === '18+' && nU16 >= 3,
+      teaMatrixBlockedToday: blocked ? Number(blocked.count) || 0 : 0,
+      meetLinks: links.rows.map((x) => ({ id: String(x.id), kind: x.kind, place: x.place,
+        expiresAt: new Date(x.expires_at).toISOString() })),
+    };
+  }
+
   r.get('/admin/api/players', async (req) => {
     const q = String(req.queryObj.q || '').trim().slice(0, 64);
     const online = new Map(live.players().map((p) => [p.accountId, p]));
@@ -267,7 +346,7 @@ export function register(app) {
     }
     const players = await Promise.all(rows.map(async (p) => ({
       ...p, ageBand: p.age_band, online: online.has(p.id), netId: online.get(p.id)?.netId ?? null,
-      sanction: chat().sanctionOf(p.id), todayMin: await todayMin(p.id),
+      sanction: chat().sanctionOf(p.id), todayMin: await todayMin(p.id), trust: await trustOf(p.id),
     })));
     return { players };
   }, A);
@@ -286,7 +365,48 @@ export function register(app) {
       todayMin(id),
     ]);
     const on = live.players().find((p) => p.accountId === id) || null;
-    return { account: acc, online: on, sanction: chat().sanctionOf(id), sanctions: sanctions.rows, reports: reports.rows, chat: lines.rows, blocks: blocks.rows[0], todayMin: today };
+    return { account: acc, online: on, sanction: chat().sanctionOf(id), sanctions: sanctions.rows, reports: reports.rows, chat: lines.rows, blocks: blocks.rows[0], todayMin: today, social: await socialOf(id, acc) };
+  }, A);
+
+  // D1-25 — the owner's trust CAP (0/1/2, null = no cap). ONE statement keeps `prev` locked, so the audit row names
+  // the value that was really replaced even under a race. The bus event makes trust.js reload the live session at once
+  // (EVENT TRUST follows); offline accounts are recomputed from the row on their next read. Bad value → 400; unknown
+  // account → 404. The cap never GRANTS anything: trustFor() applies Math.min(computed, cap).
+  r.post('/admin/api/players/:id/trust-cap', async (req) => {
+    const id = req.params.id;
+    if (!isUuid(id)) throw httpError(400, 'bad_request');
+    const cap = body(req).cap;
+    if (!(cap === null || (typeof cap === 'number' && Number.isInteger(cap) && cap >= 0 && cap <= 2))) {
+      throw httpError(400, 'bad_request');
+    }
+    const row = await app.db.one(`UPDATE accounts a SET trust_cap = $2::smallint
+        FROM (SELECT id, trust_cap FROM accounts WHERE id = $1) prev
+       WHERE a.id = prev.id
+      RETURNING a.id, prev.trust_cap AS old_cap`, [id, cap]);
+    if (!row) throw httpError(404, 'not_found');
+    const from = row.old_cap == null ? null : Number(row.old_cap);
+    await audit(req, 'trust_cap', id, { from, to: cap });
+    app.bus.emit('trust:cap', { accountId: id });
+    log.info('trust cap set by the owner', { account: id, from, to: cap });
+    return { ok: true, trustCap: cap };
+  }, A);
+
+  // D1-25 — revoke one open meet link. `linkId` is EXACTLY the 12 lowercase hex chars /v1/meet/mine hands out; a
+  // shorter prefix must never revoke anything (a 1-char prefix once matched every own link). Only the owner account's
+  // links are touched, and the coordinates are never part of the answer.
+  r.post('/admin/api/players/:id/meet/:linkId/revoke', async (req) => {
+    const id = req.params.id;
+    if (!isUuid(id)) throw httpError(400, 'bad_request');
+    const linkId = req.params.linkId;
+    if (!/^[0-9a-f]{12}$/.test(String(linkId))) throw httpError(404, 'not_found');
+    const row = await app.db.one(`UPDATE meet_links SET revoked_at = now()
+        WHERE account_id = $1 AND revoked_at IS NULL
+          AND substring(encode(code_hash, 'hex'), 1, 12) = $2
+        RETURNING substring(encode(code_hash, 'hex'), 1, 12) AS id`, [id, linkId]);
+    if (!row) throw httpError(404, 'not_found');
+    await audit(req, 'meet_revoke', id, { link: linkId });
+    log.info('meet link revoked by the owner', { account: id, link: linkId });
+    return { ok: true };
   }, A);
 
   // Đợt 0 D0-13 — the owner sets ANY age band, raising included (the player route /v1/account/age only lets a player
@@ -351,6 +471,73 @@ export function register(app) {
     await audit(req, 'chat_free_text', null, { from, to });
     app.bus.emit('safety:switch', {});
     return { ok: true, chatFreeText: to, configChatFreeText: app.config.safety.chatFreeText, overridden: chatFreeOverride !== null };
+  }, A);
+
+  // ---- Đợt 1 D1-25 — social overview: moderation backlog valve + per-feature switches -------------------------------
+  // The backlog figure is the SAME distinct (reporter, target) pair count trust.js uses (§0.1 "Van tải kiểm duyệt"),
+  // read fresh so the page does not show a count up to TRUST_REFRESH_S old; a failed read shows the valve as ON (fail
+  // closed). `max` comes from the boot-time config; `over` decides the permanent "van tải đang bật" label.
+  const SWITCH_KEYS = Object.freeze(['tea', 'codes', 'dm', 'benchChat', 'meetLinks']);
+  function switchMap() {
+    const trust = trustSvc();
+    const out = {};
+    const names = trust && typeof trust.names === 'function' ? trust.names() : SWITCH_KEYS;
+    for (const n of names) out[n] = trust && typeof trust.switch === 'function' ? trust.switch(n) === true : false;
+    return out;
+  }
+  async function backlogNow() {
+    const max = Number(app.config.trust && app.config.trust.backlogOpenMax) || 150;
+    try {
+      const row = await app.db.one(`SELECT count(*)::int AS n FROM (
+        SELECT DISTINCT reporter_id, target_id FROM reports
+         WHERE status = 'open' AND source = 'player' AND evidence) x`);
+      const open = Number(row?.n) || 0;
+      return { open, over: open > max, max };
+    } catch (e) {
+      log.warn('social overview: the backlog count failed — showing the valve as ON', { err: e.message });
+      const trust = trustSvc();
+      const cached = trust && typeof trust.backlog === 'function' ? trust.backlog() : null;
+      return { open: Number(cached?.open) || 0, over: true, max };
+    }
+  }
+
+  r.get('/admin/api/social', async () => {
+    const friends = friendsSvc();
+    const [backlog, minorFlags] = await Promise.all([
+      backlogNow(),
+      (async () => {
+        if (!friends || typeof friends.minorFriendFlags !== 'function') return [];
+        try { return await friends.minorFriendFlags(); } catch (e) {
+          log.warn('social overview: reading the minor-friend flags failed', { err: e.message });
+          return [];
+        }
+      })(),
+    ]);
+    const blocked = friends && typeof friends.matrixBlocked === 'function' ? friends.matrixBlocked() : [];
+    const teaMatrix = blocked.map((x) => ({ accountId: x.accountId, displayName: null, count: Number(x.count) || 0 }));
+    const ids = teaMatrix.map((x) => x.accountId).filter(isUuid);
+    if (ids.length) {
+      try {
+        const rows = (await app.db.query('SELECT account_id, display_name FROM characters WHERE account_id = ANY($1::uuid[])', [ids])).rows;
+        const names = new Map(rows.map((x) => [x.account_id, x.display_name]));
+        for (const x of teaMatrix) x.displayName = names.get(x.accountId) ?? null;
+      } catch (e) { log.warn('social overview: reading the display names failed', { err: e.message }); }
+    }
+    return { backlog, switches: switchMap(), minorFlags, teaMatrix };
+  }, A);
+
+  // Runtime per-feature switches (§0.1). trust.setSwitch() writes the admin_audit 'trust_switch' row and emits the bus
+  // event itself; the gateway/friends/bench/dm/meet modules read trust.switch() on every decision. Unknown name,
+  // non-boolean value or a missing trust service → 400 and NOTHING changes.
+  r.post('/admin/api/social/switch', async (req) => {
+    const trust = trustSvc();
+    const b = body(req);
+    const name = typeof b.name === 'string' ? b.name : '';
+    if (!trust || typeof trust.names !== 'function' || !trust.names().includes(name) || typeof b.on !== 'boolean') {
+      throw httpError(400, 'bad_request');
+    }
+    if (!(await trust.setSwitch(name, b.on, req.admin?.actor || 'owner'))) throw httpError(400, 'bad_request');
+    return { ok: true, switches: switchMap() };
   }, A);
 
   // ---- account deletion requests (Đợt 0 D0-15S) ---------------------------------------------------------------------

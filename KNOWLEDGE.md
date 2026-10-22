@@ -1108,6 +1108,12 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   tối thiểu → chữ gãy giữa từ; dùng `width: max-content` + `max-width`. Kẹp tâm vòng phải cộng nửa nút, không chỉ bán kính.
   Vệt ổ gà: `probe.potholesNear` (phân loại theo khoảng cách tới tim phố) có thể trả ổ ở chỗ vỉa hè của PHỐ KHÁC đè lên ở ngã ba → đĩa nằm
   dưới mặt vỉa hè (không thấy) — lệch giữa dò mặt đường và hình đã dựng, để D1-4/VL-G xử lý.
+- **Sóng F (D1-19/20/21/25):** `chat.js` ẩn ô gõ theo chế độ kênh QUANH ĐÂY (mức 1 = câu soạn sẵn) — kênh có quyền riêng (ghế đá `freeHere`)
+  phải tự hiện lại `#chatInput/#chatSendBtn` khi đang chọn kênh đó và gọi lại `chat.setMode(...)` khi rời. `chat.setChannels` THAY cả danh
+  sách: module nào cũng ghép từ `chat.channels()`, chỉ thêm/bớt id của mình; `chat.onSend(fn)` coi `false` của BẤT KỲ fn là gửi hỏng → trả
+  `undefined` cho kênh không phải của mình. Chơi một mình không có máy chủ thì `net = null` (main.js chỉ tạo net khi có `?server`) → module
+  cần hash mời phải tự `parseInvite(location.hash)`. Toast lúc vào game bị toast địa danh/"đã vào thành phố" đè trong ~3 s → câu quan trọng
+  (meetIgnored) đi kèm dòng hệ thống trong chat. Ngân sách JS sau sóng F: bản phát hành 58,6 KB / 80 KB (mã nguồn có chú thích 103,4 KB).
 
 ## 9. Deploy
 

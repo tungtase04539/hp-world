@@ -27,6 +27,18 @@ const SOURCE_VI = { admin: 'quản trị', auto_report: 'tự động (báo cáo
 const AGE_ORDER = ['u12', '12-13', '14-15', '16-17', '18+'];
 const AGE_VI = { u12: 'dưới 12', '12-13': '12–13', '14-15': '14–15', '16-17': '16–17', '18+': '18+' };
 const ageLabel = (b) => (b ? AGE_VI[b] || b : 'chưa khai');
+// Đợt 1 D1-25 — lý do của mức tin cậy (số trong EVENT TRUST / CHAT_MODE_REASON của js/shared/protocol.js)
+const REASON_VI = { 0: 'đã mở chữ tự do', 1: 'nhóm tuổi', 2: 'tài khoản mới', 3: 'giờ chơi thật', 4: 'chế tài',
+  5: 'công tắc chữ tự do đang tắt', 6: 'chưa khai nhóm tuổi', 7: 'van tải kiểm duyệt', 8: 'báo cáo bị xác nhận', 9: 'trần mức của chủ dự án' };
+const trustLevelLabel = (t) => (t ? `${t.level} · ${REASON_VI[t.reason] || 'không rõ'}` : '—');
+const trustPill = (t) => h('span', { class: 'pill ' + (t && t.level === 2 ? 'ok' : t && t.level === 1 ? 'warn' : ''),
+  title: 'Mức tin cậy và lý do' }, 'Mức ' + trustLevelLabel(t));
+
+// Đợt 1 D1-25 — tên công tắc tính năng trên trang (khoá trong máy chủ → tên env hiển thị)
+const SWITCH_ORDER = ['tea', 'codes', 'dm', 'benchChat', 'meetLinks'];
+const SWITCH_VI = { tea: 'Mời trà đá', codes: 'Mã kết bạn trao tay', dm: 'Tin riêng', benchChat: 'Ghế đá trò chuyện', meetLinks: 'Link hẹn "gặp tôi ở đây"' };
+const SWITCH_ENV = { tea: 'SOCIAL_TEA', codes: 'SOCIAL_CODES', dm: 'SOCIAL_DM', benchChat: 'SOCIAL_BENCH_CHAT', meetLinks: 'MEET_LINKS' };
+const LINK_KIND_VI = { exact: 'chính xác (2 giờ)', area: 'khu công cộng (7 ngày)' };
 const todayText = (m) => (m == null ? '—' : m + ' phút');
 const why = (arr) => (arr || []).filter((r) => r !== 'control' && r !== 'flood' && r !== 'caps').map((r) => WHY[r] || r).join(', ');
 const pad = (n) => String(n).padStart(2, '0');
@@ -85,6 +97,7 @@ async function showApp() {
   startLive();
   initMap();
   refreshDeletionBadge();          // Đợt 0 D0-15S — the badge shows the pending deletion requests at login too
+  loadSocial();                    // Đợt 1 D1-25 — the social card on the overview tab
 }
 $('#loginForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -367,7 +380,7 @@ async function searchPlayers() {
     clear(box, r.players.map((p) => h('div', { class: 'prow', onclick: () => openPlayer(p.id) },
       h('span', {}, p.online ? '● ' : '○ ', h('b', {}, p.display_name || '(chưa có nhân vật)'), ' ', h('span', { class: 'muted small' }, p.kind === 'guest' ? 'khách' : 'tài khoản')),
       h('span', {}, p.status !== 'active' ? h('span', { class: 'pill bad' }, p.status) : null, sanctionPills(p.sanction),
-        h('span', { class: 'muted small' }, ' ' + fmtPlay(p.play_seconds))),
+        trustPill(p.trust), h('span', { class: 'muted small' }, ' ' + fmtPlay(p.play_seconds))),
       h('span', { class: 'muted small' }, 'Nhóm tuổi: ', ageLabel(p.ageBand), ' · Hôm nay ', todayText(p.todayMin)))));
   } catch (e) { fail(e); }
 }
@@ -393,6 +406,68 @@ function ageControl(a) {
     h('button', { class: 'primary', onclick: save }, 'Đặt nhóm tuổi'));
 }
 
+// Đợt 1 D1-25 — trần mức tin cậy. The server applies Math.min(computed, cap): a cap only HOLDS DOWN, never grants.
+function trustControl(a, social) {
+  const cap = social.trust.cap;
+  const sel = h('select', { title: 'Trần mức tin cậy do chủ dự án đặt (thao tác được ghi nhật ký)' },
+    h('option', { value: '' }, 'không trần'),
+    h('option', { value: '0' }, 'trần mức 0 — Mới đến'),
+    h('option', { value: '1' }, 'trần mức 1 — Người quen'),
+    h('option', { value: '2' }, 'trần mức 2 — Người phố'));
+  sel.value = cap == null ? '' : String(cap);
+  const save = async () => {
+    const to = sel.value === '' ? null : Number(sel.value);
+    const who = a.display_name || '(chưa có nhân vật)';
+    if (!confirm(`Đặt ${to == null ? 'KHÔNG TRẦN' : 'trần mức ' + to} tin cậy cho ${who}?\n\nTrần mức chỉ GIỮ NGƯỜI CHƠI Ở DƯỚI mức đó, không nâng mức. Áp ngay cho phiên đang chơi. Thao tác được ghi nhật ký quản trị.`)) return;
+    try {
+      await api('POST', `/admin/api/players/${a.id}/trust-cap`, { cap: to });
+      toast(to == null ? 'Đã bỏ trần mức tin cậy' : 'Đã đặt trần mức ' + to);
+      openPlayer(a.id);
+    } catch (e) { fail(e); }
+  };
+  return h('div', { class: 'toolbar' },
+    h('span', { class: 'small' }, 'Trần mức tin cậy:'), sel,
+    h('button', { class: 'primary', onclick: save }, 'Lưu trần mức'));
+}
+
+// Đợt 1 D1-25 — the player page's social block: level + reason + cap, friend COUNTS (never the list), the minor
+// flag, today's age-matrix count and the open meet links WITHOUT coordinates. Every string goes in as a text node.
+function socialBox(a, social) {
+  const revoke = async (link) => {
+    if (!confirm(`Thu hồi link hẹn ${link.id} (${LINK_KIND_VI[link.kind] || link.kind}) của ${a.display_name || 'người này'}?\n\nLink hết hiệu lực ngay với mọi người.`)) return;
+    try {
+      await api('POST', `/admin/api/players/${a.id}/meet/${link.id}/revoke`, {});
+      toast('Đã thu hồi link hẹn');
+      openPlayer(a.id);
+    } catch (e) { fail(e); }
+  };
+  return [
+    h('h3', {}, 'Mức tin cậy'),
+    h('p', {}, 'Hiện tại: ', h('b', {}, trustLevelLabel(social.trust)), ' ',
+      social.trust.cap == null
+        ? h('span', { class: 'muted small' }, '(không trần)')
+        : h('span', { class: 'pill warn' }, `trần mức ${social.trust.cap}`)),
+    a.status === 'deleted' ? null : trustControl(a, social),
+    h('p', {}, 'Bạn bè: ', h('b', {}, String(social.friends)), ' · trong đó dưới 16 tuổi: ', h('b', {}, String(social.friendsU16)),
+      social.minorFlag
+        ? h('span', { class: 'pill bad', title: 'Tài khoản 18+ có từ 3 bạn dưới 16 tuổi trở lên — nên xem lại các tình bạn qua mã' }, '⚠ người lớn có ≥ 3 bạn dưới 16')
+        : null),
+    h('p', { class: 'small' }, 'Lời mời trà đá bị ma trận tuổi chặn hôm nay: ', h('b', {}, String(social.teaMatrixBlockedToday))),
+    h('h3', {}, 'Link hẹn đang mở'),
+    social.meetLinks.length
+      ? h('div', { class: 'scroll-x' }, h('table', {},
+          h('tr', {}, h('th', {}, 'Mã link'), h('th', {}, 'Loại'), h('th', {}, 'Khu'), h('th', {}, 'Hết hạn'), h('th', {}, '')),
+          social.meetLinks.map((l) => h('tr', {},
+            h('td', { class: 'small' }, l.id),
+            h('td', {}, LINK_KIND_VI[l.kind] || l.kind),
+            h('td', {}, l.place),
+            h('td', {}, dt(l.expiresAt)),
+            h('td', {}, h('button', { class: 'danger', onclick: () => revoke(l) }, 'Thu hồi'))))))
+      : h('p', { class: 'muted small' }, 'Không có link hẹn nào đang mở.'),
+    h('p', { class: 'muted small' }, 'Trang chỉ hiện SỐ bạn bè (không hiện danh sách bạn) và không hiện toạ độ của link hẹn — chỉ loại, khu và hạn.'),
+  ];
+}
+
 async function openPlayer(id) {
   if (currentTab !== 'players') openTab('players');
   const box = $('#playerDetail');
@@ -412,6 +487,7 @@ async function openPlayer(id) {
         a.age_set_at ? ` · đặt lúc ${dt(a.age_set_at)}` : ' · chưa từng đặt', ' · Hôm nay ', todayText(r.todayMin)),
       // Đợt 0 D0-15: a tombstoned account (reachable through a kept report) has no age band to set — show no control
       a.status === 'deleted' ? null : ageControl(a),
+      socialBox(a, r.social),
       h('div', { class: 'meta' }, sanctionPills(r.sanction), h('span', { class: 'small muted' }, ` chặn ${r.blocks?.blocking ?? 0} người · bị ${r.blocks?.blocked_by ?? 0} người chặn`)),
       actionBar(act),
       h('h3', {}, 'Xử phạt'),
@@ -547,6 +623,66 @@ async function loadSafetySwitch() {
     );
   } catch (e) { fail(e); }
 }
+
+// ---- xã hội Đợt 1 (D1-25) ----------------------------------------------------------------------------------------
+// Bảng tổng: van tải kiểm duyệt (số cặp báo cáo đang mở có bằng chứng / ngưỡng), năm công tắc tính năng đổi được
+// lúc chạy, cờ người lớn có ≥ 3 bạn dưới 16, và số lời mời trà đá bị ma trận tuổi chặn hôm nay. Không hiện nội dung
+// tin nhắn hay toạ độ ở đây. Mọi chữ do máy chủ trả về đều vào bằng textContent (h()).
+let socialBusy = false;
+async function loadSocial() {
+  const box = $('#socialBox');
+  if (!box || socialBusy) return;
+  socialBusy = true;
+  try {
+    const r = await api('GET', '/admin/api/social');
+    const b = r.backlog || { open: 0, over: false, max: 0 };
+    const switches = r.switches || {};
+    const minorFlags = r.minorFlags || [];
+    const teaMatrix = r.teaMatrix || [];
+    clear(box,
+      h('p', {}, 'Báo cáo đang chờ (cặp người báo cáo ↔ người bị báo cáo có bằng chứng): ',
+        h('b', {}, `${b.open} / ${b.max}`), ' ',
+        b.over ? h('span', { class: 'pill bad' }, 'van tải đang bật') : h('span', { class: 'pill ok' }, 'van tải bình thường')),
+      h('p', { class: 'muted small' }, b.over
+        ? 'Vượt ngưỡng: tài khoản CHƯA TỪNG đạt mức 2 phải chờ gấp đôi ngưỡng; tài khoản chưa từng có chữ tự do cũng chờ gấp đôi để mở chữ ở ghế đá. Người đã đạt giữ nguyên.'
+        : 'Dưới ngưỡng: ngưỡng mức 2 và chữ tự do ở ghế đá áp bình thường.'),
+      h('div', { class: 'switches' }, SWITCH_ORDER.map((name) => {
+        const on = switches[name] === true;
+        return h('div', { class: 'switch-row' },
+          h('span', {}, h('b', {}, SWITCH_VI[name]), h('span', { class: 'muted small' }, ' · ' + SWITCH_ENV[name])),
+          h('span', { class: 'pill ' + (on ? 'ok' : 'bad') }, on ? 'BẬT' : 'TẮT'),
+          h('button', { class: on ? 'danger' : 'primary', onclick: async (ev) => {
+            if (on && !confirm(`TẮT "${SWITCH_VI[name]}" (${SWITCH_ENV[name]})?\n\nMọi hành động của tính năng này bị từ chối ngay cho tới khi bật lại.`)) return;
+            ev.target.disabled = true;
+            try {
+              await api('POST', '/admin/api/social/switch', { name, on: !on });
+              toast(`${on ? 'Đã TẮT' : 'Đã BẬT'} ${SWITCH_VI[name]}`);
+              loadSocial();
+            } catch (e) { fail(e); ev.target.disabled = false; }
+          } }, on ? 'Tắt' : 'Bật'));
+      })),
+      h('h3', {}, 'Người lớn có ≥ 3 bạn dưới 16'),
+      minorFlags.length
+        ? h('div', { class: 'scroll-x' }, h('table', {},
+            h('tr', {}, h('th', {}, 'Người chơi'), h('th', { class: 'num' }, 'Bạn dưới 16')),
+            minorFlags.map((x) => h('tr', {},
+              h('td', {}, h('a', { href: '#', onclick: (e) => { e.preventDefault(); openPlayer(x.accountId); } }, x.displayName || x.accountId)),
+              h('td', { class: 'num' }, String(x.n))))))
+        : h('p', { class: 'muted small' }, 'Không có ai.'),
+      h('h3', {}, 'Lời mời trà đá bị ma trận tuổi chặn hôm nay'),
+      teaMatrix.length
+        ? h('div', { class: 'scroll-x' }, h('table', {},
+            h('tr', {}, h('th', {}, 'Người mời'), h('th', { class: 'num' }, 'Số lời mời bị chặn')),
+            teaMatrix.map((x) => h('tr', {},
+              h('td', {}, h('a', { href: '#', onclick: (e) => { e.preventDefault(); openPlayer(x.accountId); } }, x.displayName || x.accountId)),
+              h('td', { class: 'num' }, String(x.count))))))
+        : h('p', { class: 'muted small' }, 'Chưa có lời mời nào bị chặn hôm nay.'),
+      h('p', { class: 'muted small' }, 'Công tắc đổi được lúc máy chủ đang chạy; thao tác được ghi nhật ký quản trị. Tắt một tính năng không xoá dữ liệu (bạn bè, mã, link hẹn vẫn còn).'));
+  } catch (e) { fail(e); }
+  finally { socialBusy = false; }
+}
+loaders.overview = () => { loadSocial(); };
+$('#socialRefresh').addEventListener('click', () => loadSocial());
 
 loaders.notify = async () => {
   loadSafetySwitch();
