@@ -1392,6 +1392,12 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (Docker kẹt sau `wsl --shutdown` + sua-docker.ps1 tự treo):** Docker Desktop vẫn chạy nhưng distro WSL `docker-desktop`
+  Stopped → MỌI lệnh `docker` treo vô hạn, kể cả `docker info` ở bước 0 của `server/ops/sua-docker.ps1` (script đứng im ở dòng tiêu đề).
+  Sửa: hàm `DockerVer` hỏi `docker info` qua `Start-Job` + `Wait-Job -Timeout` (20 s bước 0, 10 s mỗi lượt chờ), giết docker.exe treo
+  cũ. Chạy lại: tắt Docker → đổi tên `Docker\run` + `docker-secrets-engine` (.stale-<giờ>) → mở lại → Docker 29.4.3 sau ~5 s.
+  **BẪY:** container `hpworld-game/db` có chính sách restart nên TỰ BẬT LẠI khi Docker mở (dù chủ dự án đã tắt máy chủ) — sau khi sửa
+  Docker phải chạy `server/ops/tat-may-chu.ps1` nếu máy chủ đang ở trạng thái tắt (không có cloudflared nên không lộ ra internet).
 - **2026-10-22 (w22-split FIXER vòng 2 — build_pages làm HỎNG mọi tệp nhị phân; phông Việt trên site rơi về phông hệ thống):**
   phản biện vòng 2 xác nhận 2 phát hiện vòng 1 đã sửa (thử lại GLB có giới hạn; `&p=` trong URL phần) và bắt lỗi CŨ (có từ Đợt 0,
   không do gói A): `planBuild` gán mọi tệp không phải GLB kind `'code'` → `cat-file … .toString('utf8')` → `buildPages` ghi
