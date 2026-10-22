@@ -189,8 +189,11 @@ export function operaBannerAtlas() {
   cv.width = AW * q; cv.height = AH * q;
   const g = cv.getContext('2d');
   const paint = () => { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, AW, AH); drawAtlas(g); };
-  paint();
   const tex = new THREE.CanvasTexture(cv);
+  // vẽ chữ (~40 ms trên 890M) KHÔNG chặn khởi động: Nhà hát tự dựng gọi atlas trong bước dựng thế giới (trước hpReady) — hoãn
+  // tới lúc rảnh (còn sau màn tiêu đề, người chơi không kịp thấy tấm trống), trần 2 s
+  const later = () => { paint(); tex.needsUpdate = true; };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(later, { timeout: 2000 }); else setTimeout(later, 0);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = TIER <= 1 ? 4 : 8;
   // font game (Be Vietnam Pro, bộ vietnamese nạp theo unicode-range) có thể chưa về lúc dựng ⇒ vẽ lại 1 LẦN khi có

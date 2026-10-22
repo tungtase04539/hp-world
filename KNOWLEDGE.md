@@ -328,6 +328,11 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
   Canvas tiếng Việt: đo `actualBoundingBoxAscent/Descent` rồi đặt baseline (dấu chồng Ể/Ố/Ậ bị cắt nếu đặt theo %).
 - QA: http.server cổng RIÊNG `--bind 127.0.0.1`; GPU chỉ qua `tools/qa/gpulock.mjs` (dgpu full + igpu lite); duyệt hình nhanh bằng
   `shoot.mjs --swiftshader` (call/tam giác tất định).
+- **Thời gian dựng = thời gian chờ người chơi** (bước `nature` của `bootProfile`, ms từng module ở `world.lmProc.built[i].ms`):
+  module dựng ĐỒNG BỘ trước hpReady, còn GLB cũ nạp bất đồng bộ SAU ⇒ việc nặng không cần cho khung đầu (vẽ canvas chữ lớn, atlas)
+  hoãn bằng `requestIdleCallback(…, {timeout: 2000})` + `tex.needsUpdate` (opera_banners: nhahat 70 → 13 ms trên 890M). Đo hpReady
+  A/B đúng: CÙNG máy chủ, `?lmproc=only:<các module của bản trước>` vs mặc định, thứ tự ABBA ≥ 6 vòng, lấy trung vị
+  (`w2/lm2int/hp_ab.mjs`) — perf.mjs 2 lượt trên 2 máy chủ khác nhau lệch ±0,5 s.
 - **ĐỢT 2 — THAY HẲN GLB MESHY ĐANG DÙNG (hạ tầng nhánh `lm2`, 23/10/2026).** Registry dời sang `js/lm/registry.js` (KHÔNG import
   gì — `assets.js` đọc đồng bộ lúc nạp module; `index.js` re-export `LM_MODULES`). `LM_REPLACES` khai sẵn 6 GLB: nhatho→cathedral,
   buudien→postoffice, ga→station_bldg, chuahang, nhnn, nhahat→opera (dòng `LM_MODULES` = null ⇒ không đổi gì). Builder bật dòng
@@ -1521,6 +1526,35 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-23 (LMPROC ĐỢT 2 — TÍCH HỢP + ĐO + PHẢN BIỆN, nhánh `lm2`):** gộp `--no-ff` 5 nhánh builder `lm2-nhatho`, `lm2-ga`,
+  `lm2-chuahang`, `lm2-nhnn`, `lm2-nhahat` (xung đột chỉ ở dòng registry — giữ cả 5). **BẬT CẢ 5** (`LM_MODULES` nhatho/ga/chuahang/
+  nhnn/nhahat); `buudien` vẫn null (builder không báo xong — nhánh `lm2-buudien` chưa gộp, chưa kiểm). Ngoại lệ ảnh
+  `assets/nhahat_portrait.jpg` (chân dung Bác = ảnh đã dập trong nhahat.glb, chủ dự án chấp nhận rủi ro) GIỮ trong manifest + test.
+  `_signTextAllowedDoc` ghi lý do "NGÂN HÀNG NHÀ NƯỚC"/"CHÙA DƯ HÀNG" (tên chính thức). **Sửa sau đo**: `operaBannerAtlas()` hoãn vẽ
+  chữ sang `requestIdleCallback` (Nhà hát tự dựng gọi atlas trong bước dựng ⇒ +57 ms trước hpReady; GLB cũ gọi sau khi nạp).
+  **Số đo** (ảnh/bảng ngoài repo `w2/lm2int/`):
+  - Cổng: waterbfs tới Lan Hạ; check_assets ĐỦ; herokit 718/718; tests/pages 36/36; lm_check 13 module OK trong ngân sách trừ
+    nhnn 68,4 k/21,8 k tam giác (giải trình ở mục nhnn) và nhahat 7 call (chân dung + băng rôn); dinhhk cần `--margin 45`, lechan
+    `--margin 30` (như cũ). diag full RTX 4060 T3 + lite 890M T1 0 lỗi JS (cả sau sửa); mp2_nonet full/lite ok (0 ws, 0 hỏng);
+    mobile OK; tour full/lite 27 ảnh 0 lỗi; build_pages sạch (196 tệp 144,4 MB — 5 GLB bị thay VẪN phát hành cho `?lmproc=off`);
+    pages_net pages:full/lite CDN 0, lỗi 0, hỏng 0, 5 GLB bị thay KHÔNG được tải.
+  - **GLB người chơi khỏi tải** (pages_net local, dot3 vs lm2, phiên khởi động + góc spawn): full **141,1 → 54,9 MB (−86,2 MB)**
+    (nhatho 20,0 + 4,4 lite, nhnn 16,6 + 4,2, nhahat 14,7 + 2,7, chuahang 10,9 + 1,1, ga 10,6 + 1,0); lite **18,5 → 5,1 MB
+    (−13,4 MB)**; thêm ảnh chân dung 0,08 MB.
+  - Perf A/B cùng phiên dot3 (:9171) vs lm2 (:9170), 2 lượt xen kẽ, perf.mjs 5 góc chuẩn + 10 góc địa danh (cam trên cao + góc phố):
+    RTX 4060 T3 tổng call **−1,25 %**, tam giác **−11,0 %** (spawn nhìn Nhà hát −20 % call / −37 % tam giác), 60 fps cả hai; 890M T1
+    call **+1,7 %** (từng góc ≤ +3,0 %), tam giác **−5,0 %**, 60 fps. Góc cam trên cao nhảy LOD giữa lượt (cam_ga lượt 2) — bỏ.
+    hpReady (cùng máy chủ, `only:<8 module đợt 1>` vs mặc định, ABBA): 890M lite **+0,25 s** (8 vòng, sau sửa atlas; trước sửa
+    +0,32), RTX 4060 full **+0,22 s** (6 vòng) — gần hết là 5 builder (bước nature +140…+210 ms).
+  - Giám khảo so cặp `ds_pano_ab` (đề v3-ab, k = 2, seed 7, thấp điểm, **$0,26**): 85 view pano ≤ 120 m có tâm địa danh trong FOV
+    + 40 đối chứng xa > 250 m. Affected: facades A19:B7:T59 (73 %, Wilson [0,54; 0,86]) **improved**, buildings A27:B2 (93 %)
+    improved, overall A29:B2. Đối chứng facades/buildings 0 không-hoà/40. Theo địa danh: nhnn facades 10:2 / buildings 13:2
+    improved; ga buildings 8:0 improved; nhahat buildings 5:0 improved (facades 6:4 chưa kết luận); nhatho 19/20 hoà (pano bị nhà/cây
+    che — chỉ thấy tháp); chuahang KHÔNG có pano. **Không địa danh nào THUA** ⇒ không tắt dòng nào.
+  - Phản biện 1 lượt (bộ 3 phía `lm_compare` 5 địa danh + 4 cam + tour full/lite + TIER 1 ngày/đêm): không thấy nổi/xuyên/z-fight/
+    tỉ lệ sai; đêm cửa sổ sáng ga/nhà thờ/nhà hát đúng; chuahang: nền sân đỏ/xám loang ra ngoài tường bao (nền đất có sẵn, y hệt
+    bản GLB — không do module); không sửa hình.
 
 - **2026-10-23 (LMPROC đợt 2 — NHÀ THỜ CHÍNH TÒA thủ tục thay `assets/nhatho.glb`, nhánh `lm2-nhatho`):** `js/lm/nhatho.js` + dòng
   registry `nhatho: 'nhatho.js'` (GLB 295 k tam giác + lite thôi nạp). Khung = `world.lmFit.cathedral` (tháp đầu −X, khớp vị trí tháp
