@@ -649,6 +649,7 @@ export function parseInvite(hash)  // '#meet=abcd-2345-xy' → { meet: 'ABCD2345
                                    // '#khu=Tambac' → { khu: 'tambac' } nếu là SPAWNS id; mọi thứ khác → null
 export function shareUrl(base, code)  // → base (bỏ hash cũ) + '#meet=' + code
 ```
+**Opus chốt (sóng B, 22/10) — dạng payload `net.social.on(…)` đã gộp ở D1-13 (WP sau dùng đúng):** `'trust'` `{level, nextLevel (null khi không còn mức — dây là −1), waitS, needPlayS, needAgeS, reason, caps: {freeSay, freeBench, readFree, teaInvite, dm, freeDm, exactShare, friendCode}}`; `'emote'` `{netId, id}`; `'look'` `{netId, bytes (Uint8Array 8)}`; `'tea'` `{kind, netId, inviteId}`; `'friend'` `{kind, fno, arg}`; `'bench'` `{kind, benchIdx (0-based = dây − 1), seat, freeHere (bool), netId}`; `'dm'` `{fno, text, msgRef, mine}`; `'benchChat'` `{netId, text, msgRef}`; `'chatMode'` `{mode, reason, waitMin}`; `'joined'` `{spawnHint}` (phát lại cho người đăng ký muộn); `'enabled'` `{caps}`. `parseInvite` chỉ nhận đúng `location.hash` (`'#meet=…'`/`'#khu=…'`, một khoá).
 
 ### 2.11 Hằng số VL-A — `js/vehfeel.js` (D1-3). ESM thuần, KHÔNG import three/DOM (chỉ được import `./shared/*.js` nếu cần)
 ```js
