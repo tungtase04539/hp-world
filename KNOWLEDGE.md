@@ -1550,8 +1550,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   lm_check mọi module (LỖI còn lại đều đã giải trình: nhnn 68 k tam giác, nhahat 7 call, dinhhk/lechan cần `--margin 45`) · diag full
   dGPU + lite iGPU 0 lỗi JS · tour 27 ảnh ×2 tier xem mắt · mobile · mp2_nonet full/lite · dist_w2int + pages_net full/lite/mobile: CDN 0,
   lỗi JS 0. **Nhiễu đã biết:** `nametags.test` "0 cấp phát/khung" trượt khi máy bận (cả dot1b một mình cũng trượt 127 B/khung) — chạy lại
-  riêng xanh. **Perf dot3 vs w2int** (2 lượt xen kẽ, 21 góc chuẩn + địa danh + Bưu điện): full dGPU call +3,0 % (nhiễu NPC/xe: lần thấp
-  nhất mỗi góc +1,85 %; riêng 1 góc cam_nhnn/street_s482 dao động 197↔303, 522↔604 giữa 2 lượt w2int, dot3 ổn định), tam giác −7,5 %,
+  riêng xanh. **Perf dot3 vs w2int** (2 lượt xen kẽ, 21 góc chuẩn + địa danh + Bưu điện): full dGPU call +3,0 % (sát trần: lần thấp nhất mỗi góc +1,85 %; dot3 ổn định nhưng w2int DAO ĐỘNG ở 2 góc — cam_nhnn 197↔303, street_s482 522↔604 giữa 2 lượt GPU; lm2 một mình ổn định 195/196 · 520/520; SwiftShader ×4: lm2+w2-minor cam_nhnn 197↔222 (s482 ổn định 521), w2int cam_nhnn 197↔222 và s482 521↔546 ⇒ dao động từ w2-minor/dot1b, KHÔNG phải lm2; cơ chế chưa xác định — việc còn lại), tam giác −7,5 %,
   hpReady 9,24→8,48 s; lite iGPU call +2,4 %, tam giác −7,9 %, hpReady 7,18→7,28 s (+0,10).
 
 - **2026-10-23 (LMPROC ĐỢT 2 — GỘP + KIỂM BƯU ĐIỆN, nhánh `lm2`):** gộp `--no-ff` `lm2-buudien` (xung đột chỉ dòng registry — giữ cả 6
