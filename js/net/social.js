@@ -5,34 +5,11 @@
 // { ok:false, error:<mã API | 'network' | 'timeout' | 'unauthorized'>, ...thân JSON lỗi }.
 // Token lấy từ getAccess() và gửi dạng `Authorization: Bearer …` như api/moderation.js; `meetResolve` KHÔNG gửi token
 // (ai cầm link cũng không được biết toạ độ — máy chủ vẫn là nơi quyết định).
-import { SPAWNS } from '../shared/spawns.js';
+// Link mời (normalizeMeetCode/parseInvite/shareUrl) sống ở js/shared/invite.js để js/ui/share.js chơi một mình không nạp
+// js/net/* — tái xuất ở đây cho API cũ.
+export { normalizeMeetCode, parseInvite, shareUrl } from '../shared/invite.js';
 
 const TIMEOUT_MS = 10000;
-// Crockford base32, đúng 10 ký tự (đã bỏ I, L, O, U).
-const MEET_RE = /^[0-9A-HJKMNP-TV-Z]{10}$/;
-
-// 'abcd-2345-xy' → 'ABCD2345XY'; sai dạng → ''. Dùng chung cho parseInvite và meetResolve.
-export function normalizeMeetCode(v) {
-  const s = String(v == null ? '' : v).replace(/[-\s]/g, '').toUpperCase();
-  return MEET_RE.test(s) ? s : '';
-}
-
-// Đọc hash mời MỘT lần: '#meet=<mã>' → { meet }, '#khu=<id>' → { khu } (id phải có trong SPAWNS), còn lại → null.
-// Chỉ đúng một khoá ngay sau '#' (location.hash); chuỗi không bắt đầu bằng '#' hay có thêm tham số → null.
-export function parseInvite(hash) {
-  if (typeof hash !== 'string') return null;
-  let m = /^#meet=([0-9A-Za-z\s-]+)$/.exec(hash);
-  if (m) { const code = normalizeMeetCode(m[1]); return code ? { meet: code } : null; }
-  m = /^#khu=([A-Za-z0-9_]+)$/.exec(hash);
-  if (m) { const id = m[1].toLowerCase(); return SPAWNS.some((sp) => sp.id === id) ? { khu: id } : null; }
-  return null;
-}
-
-// URL chia sẻ: bỏ hash cũ của base rồi gắn '#meet=' + code (URL KHÔNG BAO GIỜ chứa toạ độ).
-export function shareUrl(base, code) {
-  const b = String(base == null ? '' : base).split('#')[0];
-  return b + '#meet=' + String(code == null ? '' : code);
-}
 
 // deps = { http, getAccess }: http là hàm fetch (url, init) → Response-like, hoặc { fetch, base }, hoặc base URL.
 export function createSocial(deps) {

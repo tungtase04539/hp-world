@@ -208,12 +208,17 @@ test('manifest.json có "id": "./" (PWA) và vẫn giữ start_url/scope', () =>
   assert.equal(man.scope, './');
 });
 
-test('js/dot1.js: import TĨNH đủ 10 module khung và export initDot1Early/initDot1', () => {
+// Luật solo/online (phiên chính 23/10): module dùng được khi chơi một mình import TĨNH; ui/friends (chỉ online) import
+// ĐỘNG khi có net; module tĩnh không được kéo js/net/* (tools/qa/mp2_nonet.mjs đo trong trình duyệt).
+test('js/dot1.js: import TĨNH 9 module solo + import ĐỘNG ui/friends, export initDot1Early/initDot1', () => {
   const src = read('../../js/dot1.js');
-  for (const p of ['./ui/touch.js', './ui/wheel.js', './ui/wardrobe.js', './ui/friends.js', './ui/share.js',
+  for (const p of ['./ui/touch.js', './ui/wheel.js', './ui/wardrobe.js', './ui/share.js',
     './ui/install.js', './ui/bench.js', './benches.js', './vehfx.js', './potholes.js']) {
     assert.ok(src.includes(`from '${p}'`), `dot1.js thiếu import ${p}`);
+    assert.doesNotMatch(read('../../js/' + p.slice(2)), /from '(\.\.\/)?(\.\/)?net\//, `${p} (tĩnh) không được import js/net`);
   }
+  assert.ok(!src.includes("from './ui/friends.js'"), 'ui/friends phải import động');
+  assert.ok(src.includes("import('./ui/friends.js')"), 'dot1.js thiếu import động ./ui/friends.js');
   assert.match(src, /export function initDot1Early/);
   assert.match(src, /export function initDot1/);
   for (const f of ['js/ui/touch.js', 'js/ui/wheel.js', 'js/ui/wardrobe.js', 'js/ui/friends.js', 'js/ui/share.js',
@@ -233,6 +238,18 @@ test('js/dot1.js: initDot1Early/initDot1 gọi được với ctx giả (khung),
     surfaceY() { return 0; }, place() {}, audio: {}, tier: 1,
   }));
   assert.doesNotThrow(() => dot1.initDot1Early(undefined));   // ctx thiếu: module khung bỏ qua, không ném
+});
+
+test('js/dot1.js: có net → nạp động ui/friends và gọi init(ctx) sau khi thế giới xong', async () => {
+  const dot1 = await import('../../js/dot1.js');
+  const seen = [];
+  const net = { social: { on(ev) { seen.push(ev); } } };
+  const early = { ui: {}, net, input: {}, isTouch: () => false };
+  dot1.initDot1Early(early);
+  dot1.initDot1({ ...early, scene: {}, camera: {}, renderer: {}, pState: {}, player: {}, vehicles: [], world: {},
+    surfaceY() { return 0; }, place() {}, audio: {}, tier: 1 });
+  for (let i = 0; i < 50 && !seen.includes('friend'); i++) await new Promise((r) => setTimeout(r, 10));
+  assert.ok(seen.includes('friend') && seen.includes('dm'), 'ui/friends.init phải đăng ký social.on(friend/dm): ' + seen);
 });
 
 test('js/main.js: gọi đủ móc §2.9, tư thế người lái, pState.sit và móc QA có cổng qaAllowed', () => {

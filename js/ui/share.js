@@ -1,6 +1,6 @@
 // js/ui/share.js — D1-20: link "gặp tôi ở đây" + nhận link hẹn trước khi vào thành phố (DOT1_SPEC §3 D1-20).
 import { SPAWNS } from '../shared/spawns.js';
-import { shareUrl, parseInvite } from '../net/social.js';
+import { shareUrl, parseInvite } from '../shared/invite.js';
 import { t, tf } from '../i18n.js';
 import { on } from '../gamehooks.js';
 

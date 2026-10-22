@@ -1458,6 +1458,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (LUẬT SOLO/ONLINE cho module client — phiên chính quyết thay chủ dự án; Opus fixer, `dot1int`):** chơi một mình
+  KHÔNG nạp `js/net/*` nào, không WebSocket, không gọi API máy chủ (luật MP2 §1.3 giữ nguyên); `js/ui/*` ĐƯỢC nạp khi solo nếu
+  module dùng được khi solo và không import `js/net` (`ui/touch`, `ui/wheel`, `ui/wardrobe`, `ui/share` link `#khu=`, `ui/install`,
+  `ui/bench` ngồi ghế); `js/ui/chat.js` vẫn cấm khi solo. Module chỉ có nghĩa online (`ui/friends`) `js/dot1.js` import ĐỘNG khi
+  `ctxEarly.net` khác null (mẫu nạp `js/net` của main.js). `parseInvite/shareUrl/normalizeMeetCode` chuyển sang `js/shared/invite.js`
+  (`js/net/social.js` tái xuất, API không đổi) — trước đó `ui/share` kéo `js/net/social.js` khi solo. `tools/qa/mp2_nonet.mjs` nay
+  cấm `/js/net/` + `/js/ui/chat.js` (không cấm cả `/js/ui/`); `tests/net/gamehooks.test.mjs` kiểm tĩnh module tĩnh của dot1.js
+  không import `net/`. **Ngân sách JS Đợt 1 đo trên BẢN PHÁT HÀNH**: gzip -9 sau phép esbuild của `tools/build_pages.mjs` (gỡ chú
+  thích + khoảng trắng) — `node hp-world-work/dot1/harness/jsbudget_release.mjs <base> HEAD` (cùng tham số esbuild dòng 284
+  build_pages); khi `build_pages --out` từ chối vì `assets/lechan.glb` > 25 MiB (w22-split) thì dùng công cụ này. Số đo: 59,4 KB
+  so với dot3 ed4828c (≤ 80 KB); phần solo không nạp (`js/net/*`, `ui/friends`, `ui/chat`, `ui/ime`) ≈ 13 KB.
 - **2026-10-23 (GỘP Đợt 1 "Thấy nhau" → dot3, nhánh `dot1int`; Opus integrator):** `git merge --no-ff dot1` (9ea2f7e, cắt từ
   dot3 cũ 59ac915) vào dot3 ed4828c (đợt 7 + LMPROC + tượng Lê Chân GLB + `cl_api`). **Không xung đột văn bản**: chỉ 3 tệp hai phía
   cùng sửa, git tự trộn đúng — `tools/pages_manifest.json` (dot1 bỏ `spawns` khỏi exclude ⇄ dot3 thêm exclude `js/lm/_dummy.js` +
