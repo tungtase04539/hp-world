@@ -79,7 +79,39 @@ if (g.hpReadyMs) {
         const h2 = fpHit(o, dir, h3 ? Math.min(far, h3.distance) : far);
         return h2 && (!h3 || h2.distance < h3.distance) ? h2 : h3;
       };
-      let best = null, tested = 0;
+      // CÂY (23/10/2026, tour museum/dennghe/dinhhk/thptnq/dentamky: thân cây sát ống kính, tán che công trình mà 5 tia vẫn
+      // "thoáng"): cây instanced uốn trong shader + impostor ⇒ Raycaster không tin được ⇒ chấm theo VỊ TRÍ cây (hook QA
+      // window.__hpTreeRecs của trees.js, gồm cây LMPROC k.plant) trong khung hình ngang (hfov từ camera):
+      //  lens = phần khung bị THÂN cây chiếm: trong 6 m ở mọi góc khung, trong 12 m ở nửa giữa khung (thân coi bán kính 0,4 m);
+      //  occ  = phần CỬA SỔ GÓC của địa danh (±atan(rad/len)) bị thân (mọi cự ly) hoặc TÁN (r 2,5 m) che — tán chỉ tính khi đủ xa
+      //         để chân tán (≈ 3 m) rơi xuống dưới đỉnh địa danh trong ảnh (s > 0,8·len/(H − 2,2)); tán gần nằm trên mép ảnh.
+      const trees = (() => { try { return window.__hpTreeRecs ? window.__hpTreeRecs() : []; } catch (e) { return []; } })();
+      const TG = new Map(), tgk = (i, j) => i * 100003 + j;
+      for (const r of trees) { const k = tgk(Math.floor(r[0] / 20), Math.floor(r[1] / 20)); let l = TG.get(k); if (!l) TG.set(k, l = []); l.push(r); }
+      const cam = hp.camera, hfov = 2 * Math.atan(Math.tan((cam.fov * Math.PI / 180) / 2) * (cam.aspect || 16 / 9));
+      const union = (iv, lo, hi) => {   // độ dài phần [lo,hi] bị hợp các đoạn iv phủ
+        const s = iv.map(([a, b]) => [Math.max(a, lo), Math.min(b, hi)]).filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]);
+        let tot = 0, cur = -Infinity;
+        for (const [a, b] of s) { if (b <= cur) continue; tot += b - Math.max(a, cur); cur = b; }
+        return tot;
+      };
+      const treeView = (o, dir, len, H) => {
+        const fx = dir.x, fz = dir.z, n = Math.hypot(fx, fz), ux = fx / n, uz = fz / n;
+        const al = Math.atan(rad / len), sCrown = 0.8 * len / Math.max(1, H - 2.2), lensIv = [], occIv = [];
+        const R = Math.min(len, 160);
+        for (let i = Math.floor((o.x - R) / 20); i <= Math.floor((o.x + R) / 20); i++) for (let j = Math.floor((o.z - R) / 20); j <= Math.floor((o.z + R) / 20); j++) {
+          for (const [x, z] of TG.get(tgk(i, j)) || []) {
+            const dx = x - o.x, dz = z - o.z, s = dx * ux + dz * uz, l = dx * uz - dz * ux;   // dọc / ngang tia
+            if (s < 0.3 || s > len - rad * 0.5) continue;
+            const th = Math.atan2(l, s), d = Math.hypot(dx, dz), wT = Math.atan(0.4 / d);
+            if ((d < 6 && Math.abs(th) < hfov / 2 + wT) || (d < 12 && Math.abs(th) < hfov / 4)) lensIv.push([th - wT, th + wT]);
+            occIv.push([th - wT, th + wT]);
+            if (s > sCrown) { const wC = Math.atan(2.5 / d); occIv.push([th - wC, th + wC]); }
+          }
+        }
+        return { lens: union(lensIv, -hfov / 2, hfov / 2) / hfov, occ: union(occIv, -al, al) / (2 * al) };
+      };
+      let best = null, tested = 0, first = null;
       for (const c of cands.slice(0, 60)) {
         const ey = hp.gh(c.x, c.z) + 2.2;
         const ty = hp.gh(C[0], C[1]) + Math.min(8, 2 + rad * 0.15);
@@ -95,13 +127,22 @@ if (g.hpReadyMs) {
           if (!h2) side++;
         }
         tested++;
-        const q = (clearC ? 4 : 0) + side + c.score * 0.1;
-        if (!best || q > best.q) best = { ...c, q, clear: clearC, side, hit: hit ? (hit.object.name || hit.object.type) : '' };
-        if (clearC && side === 4) break;
+        const tv = treeView(o, dir, len, Math.min(16, 4 + rad * 0.3));
+        // mái che trên đầu (góc museum bản đầu đứng dưới mái hiên/ô văng: nửa trên ảnh là mặt dưới mái) hoặc đứng trong nhà
+        // (chỉ MẶT trong 8 m — dây điện là THREE.Line, Raycaster bắt với ngưỡng 1 m ⇒ bỏ Line/Points, nếu không góc nào dưới dây
+        // cũng bị coi là "có mái")
+        rc.set(o, new THREE.Vector3(0, 1, 0)); rc.far = 8;
+        let upHit = null; try { upHit = rc.intersectObjects(targets, true).find((h) => h.object.isMesh) || null; } catch (e) { upHit = null; }
+        const up = (fp && fp.blocked && fp.blocked(c.x, c.z)) || !!upHit;
+        if (!first) first = { x: Math.round(c.x), z: Math.round(c.z), clear: clearC, side, lens: +tv.lens.toFixed(3), occ: +tv.occ.toFixed(2), up: up ? (upHit ? upHit.object.name || upHit.object.type : 'fp') : 0 };
+        // thân cây sát ống kính: 1 thân cách 4 m (~11 % khung) ≈ mất 3 tia bên; cây che địa danh tối đa ngang 2 tia bên
+        const q = (clearC ? 4 : 0) + side + c.score * 0.1 - (up ? 6 : 0) - Math.min(4, 30 * tv.lens) - 2 * tv.occ;
+        if (!best || q > best.q) best = { ...c, q, clear: clearC, side, lens: tv.lens, occ: tv.occ, up, hit: hit ? (hit.object.name || hit.object.type) : '' };
+        if (clearC && side === 4 && !up && tv.lens < 0.01 && tv.occ < 0.15) break;
       }
       if (!best) continue;
       const yaw = Math.atan2(best.x - C[0], best.z - C[1]);   // camera ở phía (sin,cos)·dist so với mục tiêu → nhìn về C
-      out.push({ name: lm.id, x: best.x, z: best.z, yaw, pitch: -0.04, dist: 0.1, tod: 0.38, d: Math.round(best.d), clear: best.clear, side: best.side, hit: best.hit || '', tested });
+      out.push({ name: lm.id, x: best.x, z: best.z, yaw, pitch: -0.04, dist: 0.1, tod: 0.38, d: Math.round(best.d), clear: best.clear, side: best.side, lens: best.lens, occ: best.occ, up: best.up, nTrees: trees.length, first, hit: best.hit || '', tested });
     }
     return out;
   });
@@ -122,7 +163,7 @@ if (g.hpReadyMs) {
   await g.pg.waitForTimeout(2500);
   await g.pg.screenshot({ path: path.join(OUT, 'tour-aerial_center.png') });
 }
-for (const s of stops) if (s.d !== undefined) console.log(`${s.name.padEnd(11)} đứng (${Math.round(s.x)},${Math.round(s.z)}) cách ${s.d} m — tia giữa ${s.clear ? 'thoáng' : 'BỊ CHE bởi ' + s.hit}, tia bên thoáng ${s.side}/4 (thử ${s.tested} điểm)`);
+for (const s of stops) if (s.d !== undefined) console.log(`${s.name.padEnd(11)} đứng (${Math.round(s.x)},${Math.round(s.z)}) cách ${s.d} m — tia giữa ${s.clear ? 'thoáng' : 'BỊ CHE bởi ' + s.hit}, tia bên thoáng ${s.side}/4, thân cây ống kính ${(s.lens * 100).toFixed(0)} %, cây che địa danh ${(s.occ * 100).toFixed(0)} %${s.up ? ', CÓ MÁI TRÊN ĐẦU' : ''} (thử ${s.tested} điểm, ${s.nTrees} cây) [điểm đầu ${JSON.stringify(s.first)}]`);
 console.log(`${stops.length + 1} ảnh → ${OUT}  (XEM BẰNG MẮT từng ảnh)`);
 console.log(g.errors.length ? 'ERRORS:\n' + g.errors.join('\n') : 'NO JS ERRORS');
 await g.close();

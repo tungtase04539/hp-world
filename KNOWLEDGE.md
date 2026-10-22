@@ -1499,6 +1499,28 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (w2-minor — lỗi nhẹ còn treo sau đợt 7; nhánh `w2-minor` từ dot3 b6b3091; Opus):** (1) **Biển catalog theo TIA ẢNH**
+  (js/world.js SHOP_SIGNS): biển = pano + 14 m theo heading của chính view đọc chữ ⇒ `rayEdges` (3 tia 0/±12°, 3–30 m, mặt tiền đầu tiên
+  quay về camera): (a) vân tay D4 'none' KHÔNG phủ quyết mặt tiền tia ảnh chạm (pano_388_h180 'TẠP HÓA' trở lại); (b) tia giữa nhất chạm
+  mặt tiền < 13 m ⇒ điểm 14 m nằm SAU nhà camera thấy ⇒ neo nhà đó trước (pano_471 'HẢI SẢN' lên nhà chợ hải sản 6 m sát camera, nhà mà
+  vân tay D4 ghi nhầm 'none'; bản trước dot3 đặt 'HẢI SẢN' ở 471_h135 lên nhà SAI phía). `?sgd4=strict` = luật cũ; `world.signAnchor`
+  = {stats, at} cho probe. Đếm (dGPU, 1.154 biển): neo 981 → 1.045 (+66 trở lại, 1 mất), 301 đổi chỗ (201 > 5 m), D4 bỏ ứng viên 697 → 296.
+  Giám khảo cặp (70 view thấy biển đổi, k = 2, $0,14): facades 19:15 hoà 36, overall 18:15 — không kết luận, không thoái lui. Test
+  wave7_herokit D4-03 đổi theo hợp đồng mới. (2) **Cây sát camera — ĐÃ THỬ và BỎ "chân thân trong ảnh"**: DeepSeek đọc y chân thân cây
+  gần nhất mỗi nhóm near (ảnh cắt FOV game + thanh đánh số nhóm + thước dọc; 3 lượt/view, đa số/trung vị; 242 view sinh hạt, $2,28 lượt
+  cuối, ~$3,65 cả hiệu chuẩn + 2 lượt 1-mẫu trước đó) → khoảng cách trục = 2,5 m / tan(0,02 + atan((y − 0,5)·2·tan 30°)); hạt chỉ trồng khi khớp ±max(1,5 m, 30 %), chân dưới
+  khung ⇒ ≤ 5,5 m, 'notrunk' ⇒ bỏ. Bỏ 123/244 hạt; giám khảo cây xanh (60 view, k = 2, $0,15) vegetation SAU 12 / TRƯỚC 24 ⇒ THOÁI LUI,
+  đã hoàn tác (mã + dữ liệu không vào nhánh). Lý do: một lượt đọc lệch y ±0,1 (= khoảng cách ×2; pano_471_h180 thân thật y ≈ 0,68 ~11 m,
+  hai lượt 0,86/0,65), trung vị 3 lượt vẫn bỏ nhiều cây gần có thật. Đối chiếu camera bên (pano kề ≤ 22 m) gần như không có dữ liệu.
+  Công cụ/dữ liệu/số: `hp-world-work/w2/minor_out/` (tree_tool/, tree_base_v1/, ab_tree/). Còn treo. (3) **Đền Nghè dải diêm hậu cung**
+  (js/lm/dennghe.js): không phải khe hở — ô gỗ chạm atlas nền gần đen + khung `woodD` nằm trong bóng mái ⇒ khối đen. Vẽ lại ô (khung đố
+  0xd6a272, tấm 0xb98458→0x9a6a44, song thoáng lòng 0x4c3828, mây cuộn/hoa góc), `C.diem` 0xc08a5c cho cột/xà diêm, trần lòng diêm
+  0x241c16 → 0x5c4030; 0 material/hình mới, lm_check T3 17.146 / T1 8.546 tam giác như cũ. (4) **Góc tour** (tools/tour.mjs): chấm thêm
+  cây theo `__hpTreeRecs()` (thân sát ống kính ≤ 6 m mọi góc / ≤ 12 m nửa giữa khung; tán/thân che cửa sổ góc địa danh) + đứng dưới mái
+  (footprint hoặc tia lên 8 m, bỏ THREE.Line dây điện) — dentamky/museum/thptnq/thcstp hết thân ở ống kính; dennghe/dinhhk giữ; còn: bụi
+  tròn sát ống kính ở `bridge` (bụi không trong tree recs), thcsnq/bvviettiep vẫn khó nhận. **Cổng:** node --check, waterbfs tới được,
+  check_assets ĐỦ, check_herokit 718/718, tests pages + wave7 70/70, diag full (RTX 4060) + lite (890M) 0 lỗi JS, tour 0 lỗi JS (27 ảnh).
+
 - **2026-10-23 (Docker kẹt sau `wsl --shutdown` + sua-docker.ps1 tự treo):** Docker Desktop vẫn chạy nhưng distro WSL `docker-desktop`
   Stopped → MỌI lệnh `docker` treo vô hạn, kể cả `docker info` ở bước 0 của `server/ops/sua-docker.ps1` (script đứng im ở dòng tiêu đề).
   Sửa: hàm `DockerVer` hỏi `docker info` qua `Start-Job` + `Wait-Job -Timeout` (20 s bước 0, 10 s mỗi lượt chờ), giết docker.exe treo

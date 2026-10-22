@@ -26,7 +26,8 @@ test('D4-03 khối SHOP_SIGNS giữ lưới an toàn thương hiệu + dùng n�
   assert.ok(i0 > 0, 'không thấy khối SHOP_SIGNS');
   assert.match(blk, /const _BRAND = \/\\b\(/, 'regex _BRAND phải còn');
   assert.match(blk, /if \(_BRAND\.test\(name\)\) return;/, '_BRAND phải lọc mọi biển');
-  assert.match(blk, /if \(_sgFp\(e\[7\]\) === 0\) continue;/, 'nhà vân tay "none" không được neo biển');
+  // w2-minor 23/10: vẫn bỏ nhà vân tay "none" — TRỪ mặt tiền đầu tiên trên tia ảnh của chính biển (pk = rayEdges)
+  assert.match(blk, /if \(_sgFp\(e\[7\]\) === 0\) \{[^}]*if \(!pk\.has\(k\)\) \{[^}]*continue; \}/, 'nhà vân tay "none" không được neo biển (trừ tia ảnh)');
   assert.match(blk, /_sgBg\(an\[5\]\)/, 'nền biển lấy từ vân tay nhà được neo');
   // không thêm chữ biển mới dạng literal vào khối (cổng build_pages signCallLiterals)
   assert.doesNotMatch(blk, /(Sign|Board|Band|Banner)\(\s*'[^'#$]{2,}'/);
