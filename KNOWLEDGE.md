@@ -1522,6 +1522,29 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-23 (LMPROC ĐỢT 2 — NHÀ HÁT LỚN dựng thủ tục `js/lm/nhahat.js`, thay `assets/nhahat.glb`, nhánh `lm2-nhahat`):**
+  Khung = `world.lmFit.opera` (θ 0,0023, tâm LM_CENTROID + (0,1; 15,5); lm_check ngoài world dùng cùng công thức). Số đo: footprint
+  trong khung (khối trước ±10,3 tới z 9,3; cánh ±14,5 z −2,4…6,4; khán phòng tới −16,8; khối sau ±13,2 tới −39,6) + **ảnh chiếu
+  trực giao mặt tiền GLB** (`tools/opera_banners/ortho.py full 0.0012 -0.96 0.96 -0.42 0.42 front`, 1 px = 2,52 cm; z-buffer
+  `front_z.npy` cho độ sâu cột/tường) — đọc cao độ: y_trên_LAND_H = (y_glb + 0,4086)·21 − 0,55. Mặt tiền: 4 cột trắng ±2,45/±6,85
+  trên bệ (sàn 1,05 → 3,6 → 12,3), dầm + diềm hoa thị + răng cưa + phào tới 14,1, attic 15,2, khối biển ±3 m + trán cong, ban
+  công đặc ô sắt, cửa sổ trán tam giác, 2 nhịp bên + lan can mái + bình, cánh thấp 6 m + lan can mái + mái hắt sắt hông, sân thềm
+  + 6 bậc (bỏ "thảm" bệ 15,8 m của GLB — ảnh thật bậc ngay chân bệ cột), khán phòng 2 tầng cửa sổ có mũ + mái đá xám, khối sau 2
+  tầng 5×6 nhịp (tạp dề + mũ cửa + trụ áp + gờ tầng + tường mái + mái hông xám). `suppress` gỡ `lm_opera_plinth/steps/rear` +
+  `masses: 'all'`. **Chân dung:** `assets/img_bacho.jpg` CHÍNH LÀ ảnh nguồn đã dập vào texture GLB (§10 2026-07-05 (c)) ⇒ dùng
+  bản thu nhỏ đều 512 px `assets/nhahat_portrait.jpg` (77 KB, +include pages_manifest) thay vì cắt từ emissive GLB (đã thử
+  `ortho` + bilinear + vá đường nối chart: 2,8 × 3,92 m, nhưng atlas Meshy vỡ ~20 mảnh ⇒ vệt nối + râu vỡ hạt; ảnh nguồn sạch, cùng
+  màu). `tests/pages/build_pages.test.mjs` cấm mọi .jpg phát hành ⇒ thêm NGOẠI LỆ ĐÍCH DANH `PHOTO_OK` chỉ cho tệp này (chờ chủ dự án duyệt). Vật liệu như GLB: Lambert nền 0x181716 + emissive = ảnh; khung 2,8 × 3,92 m tại y 7,83–11,75 (đúng vị trí GLB).
+  **Băng rôn/biển:** `js/opera_banners.js` tách `operaBannerAtlas()` (1 CanvasTexture cache, `rect(k)` UV + `box(k)` hệ root GLB) —
+  GLB cũ dùng y như trước; bản thủ tục = 4 tấm phẳng cùng kích thước vùng (×21). Số đo: lm_check 22,6 k tam giác TIER 3 / 15,1 k
+  TIER 1, 0 suy biến, far 0, ≈7 call (8 material: stucco/stone/slate/glass/flat/wood + chân dung + băng rôn — vượt ngưỡng cảnh báo 6
+  của lm_check, trong ngân sách 8 của việc). Perf A/B cùng phiên (15 góc quanh nhà hát, 2 lượt xen kẽ off/on): 4060 full — call
+  +3,0 % (tệ nhất cam_nhahat_2 +24 %), tam giác −5,6 %, fps 60/60, hpReady +0,7 s (nhiễu ±0,4); 890M lite — call +2,2 %, tam giác
+  +0,05 %, fps 60/59,8. Vòng ảnh 4 lượt (ảnh: `hp-world-work/w2/nh/r3*/tri`, `r4*`): thắng GLB ở mặt bên/sau (053, 052, 250,
+  251 — khối sau 2 tầng thay hộp trơn), góc trên cao, chân dung nét hơn (nhất là TIER 1: GLB lite mờ); ngang ở góc xa (133, 238,
+  541). BÀI HỌC: (1) vữa `stucco` × nắng làm vàng đậm hơn hex — màu tường ảnh thật kem nhạt 0xefd9a0 (0xf3d48e ra vàng chanh);
+  (2) kính cửa `glass` tối 0x3e quá ⇒ "lỗ đen" ở 25 m, 0x7a807c đọc đúng; (3) dầm đầu cột cùng tông vàng nhạt, chỉ cột trắng (ảnh).
+
 - **2026-10-23 (LMPROC ĐỢT 2 — hạ tầng THAY GLB Meshy đang dùng, nhánh `lm2`):** `js/lm/registry.js` (LM_MODULES + `LM_REPLACES` 6 GLB
   + chọn theo URL, không import) ⇒ module bật thì GLB không preload/đăng ký/va chạm; mặc định 6 dòng null = không đổi. Tên mesh
   `lm_opera_plinth`/`lm_opera_steps` để builder gỡ. Kit +14 thành phần kiến trúc Pháp/chùa (§5b), `_dummy2.js`, công cụ

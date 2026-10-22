@@ -23,7 +23,7 @@ export const LM_MODULES = {
   ga: null,          // Ga Hải Phòng — key 'station_bldg'
   chuahang: null,    // Chùa Dư Hàng — key 'chuahang'
   nhnn: null,        // Ngân hàng Nhà nước — key 'nhnn'
-  nhahat: null,      // Nhà hát lớn — key 'opera' (chân dung Bác + băng rôn chữ chuẩn nằm trên GLB: builder phải tự dựng lại)
+  nhahat: 'nhahat.js',   // Nhà hát lớn — key 'opera' (thay assets/nhahat.glb; chân dung Bác + băng rôn chữ chuẩn dựng lại trong module)
 };
 
 // ===== GLB MESHY mà module THAY HẲN (khi module đang bật): assets.js không preload/đăng ký (cả bản lite), world.js không đặt

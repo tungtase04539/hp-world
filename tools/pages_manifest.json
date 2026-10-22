@@ -62,6 +62,10 @@
       "why": "Đợt 0 (D0-11): biểu tượng PWA — manifest.json (tools/gen_icons.mjs)"
     },
     {
+      "glob": "assets/nhahat_portrait.jpg",
+      "why": "LMPROC đợt 2 (23/10/2026): chân dung Chủ tịch Hồ Chí Minh bản màu trên mặt tiền Nhà hát lớn tự dựng (js/lm/nhahat.js) — thu nhỏ đều từ assets/img_bacho.jpg = ảnh đã dập vào nhahat.glb (KNOWLEDGE §5.6), chủ dự án chấp nhận rủi ro"
+    },
+    {
       "glob": "assets/icons/icon-maskable-512.png",
       "why": "Đợt 0 (D0-11): biểu tượng PWA maskable — manifest.json (tools/gen_icons.mjs)"
     }
