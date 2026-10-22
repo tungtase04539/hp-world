@@ -56,6 +56,7 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 | `js/post.js` | Tone mapping + grade DÙNG CHUNG mọi đường vẽ (CustomToneMapping = ACES + grade), SceneAOPass (MSAA + AO theo depth), FinalPass, `HP_UNLIT_K` |
 | `js/water.js` | Vật liệu nước Standard (IBL trời, Fresnel) + bản đồ bờ/hồ — MỘT nguồn màu nước |
 | `js/bridges.js` | Đợt 3 W3-F: CẦU THEO WAY OSM (mapdata BRIDGE_WAYS) — mặt cầu nâng HVT (nhịp chính + 2 nút xoắn, gờ + tay vịn, đèn, trụ/khung cổng, vòm đỏ trên lòng sông, tháp thang máy), cầu phố Lạc Long (lòng 2 chiều, vỉa hè, lan can con tiện), lan can/dầm/trụ cầu phẳng; `makeDeckIndex` (tra mặt cầu có tham chiếu cao độ; `crossesParapet` gờ giữa 2 nhịp); `simplifyFrames` (tay vịn) |
+| `js/lm/` | LMPROC (22/10/2026): ĐỊA DANH TỰ DỰNG thay GLB Meshy (gỡ bản quyền). `index.js` = registry `LM_MODULES` (MỘT dòng/địa danh: tệp builder hoặc null) + `TARGETS` (key dữ liệu + dấu vết CŨ cần gỡ) + hook `buildProcLandmarks` (world.js gọi 1 lần sau khối địa danh cũ); `kit.js` = bộ kiến trúc dùng chung (Builder gom theo material, UV thế giới, tường có lỗ, phào vuốt, cột, lan can, cửa sổ chớp, rào sắt, mái hông/hồi, mái đình đao cong + bờ nóc/rồng, vòm, cột cờ, biển tên; material CHUNG toàn game); `_dummy.js` = bảng mẫu kiểm hạ tầng (`?lmproc=dummy`, không phát hành — pages_manifest exclude). Đợt 1 (22/10) bật đủ 8: `baotang dennghe dentamky dinhhk lechan quanhoa thptnq trienlam.js`. Kiểm nhanh không GPU: `tools/lm_check.mjs`. Cách làm địa danh mới: §5b; xem §10 "LMPROC" |
 | `js/riverbank.js` | Đợt 3 W3-F: BỜ KÈ SÔNG — `snapBankGrid` (nắn lưới nền theo mép sông → bờ dựng đứng), tường kè + gờ, dải dạo ca-rô + lan can gang + đèn 2 bóng + hoa giấy ('prom'), dải bờ tự phát + lán + thuyền ('strip'), cây non chống cọc; `Run()` quét LIỀN theo cạnh polygon (không hộp/mẫu — §10 W3-F (11)) |
 | `js/device.js` | `TIER` + `GFX` (núm chất lượng ánh sáng/hậu kỳ — chỉ theo TIER, không theo cảm ứng) |
 | `js/landmarks.js` | 15 biển thông tin địa danh (vị trí suy ra từ mapdata) |
@@ -280,6 +281,33 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
   2 hướng ±z bằng three.js thuần — soi mặt tiền/texture trong ~5 giây.
 - Tọa độ nào là "tường nhìn thấy": tra tam giác theo VỊ TRÍ 3D rồi xem UV của chúng — đừng đoán
   từ ảnh atlas (nhà hát có ≥2 bản sao mặt tiền trong atlas, chỉ 1 bản được camera nhìn thấy).
+
+## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
+
+Chuẩn chất lượng = cầu Hoàng Văn Thụ (`js/bridges.js`): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu canvas tự vẽ, gộp theo
+material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bản quyền) đã gộp — xem §10 "LMPROC gộp đợt 1".
+- **Thêm 1 địa danh** = 1 tệp `js/lm/<tên>.js` (`export default { build(k), suppress? , target? }`) + 1 dòng `LM_MODULES` + 1 mục
+  `TARGETS` trong `js/lm/index.js` (key dữ liệu LM_POLY/LM/lmMasses, tên chính thức, `legacy` = dấu vết cũ phải gỡ: `masses
+  'glb'|'all'`, `circles`, `groups`, `names`; `site` = đa giác khu đất khi không có LM_POLY — claim TRƯỚC fabric qua
+  `lmProcSites()`). KHÔNG sửa world.js (hook duy nhất `buildProcLandmarks` + claim `lmProcSites` đã có).
+- **Trong `build(k)`**: chọn khung (`k.frameOBB()` theo footprint / `k.frameFace()` / `k.frame(x,z,θ)`; local +Z = mặt tiền),
+  `const B = k.builder()`, vẽ bằng thành phần `kit.js` (tường có lỗ, phào, cột, cửa sổ, lan can, rào, mái hông/hồi, mái đình đao
+  cong + bờ nóc, vòm, bậc, cột cờ…), `k.solid(ringLocal, h)` cho va chạm/khối địa danh, `k.sign('TÊN CHÍNH THỨC', …)` cho biển.
+  Đo số thật trước (footprint OSM, chiều cao, nhịp cửa từ pano — ảnh chỉ để ĐỌC số, không dán ảnh).
+- **`suppress` của module GHI ĐÈ `legacy`** (spread) ⇒ phải nhắc lại collider/Group cũ. Nhà ô/hero trong khuôn viên: gỡ bằng
+  `suppress.names`; nhà RB fabric: chỉ claim trước fabric gỡ được (TARGETS.site). Cây trồng trước hook (trees.js) không gỡ được,
+  nhưng THÊM cây được: `k.plant(kind, x, z, {h, r, exact: 1})` (hàng đợi trees.js, collider 0,55 tự thêm). Biển địa danh
+  (`landmarks.js`, dựng SAU hook) đứng chắn lối mới ⇒ builder trả `signMove: {<id LANDMARKS>: [x, z]}` (hook gom vào
+  `world.lmProc.signMove`; `?lmproc=off` ⇒ không dời). Map `tileVN` ≈ ×0,4 tuyến tính ⇒ màu đỉnh mái ngói ta phải SÁNG (ví dụ
+  0xe2b59c) mới ra nâu đỏ dưới nắng; mặt dưới mái/đua là mặt úp ⇒ màu sáng hơn thật (0x9a7658) + rui (dennghe `rafters`).
+- **Ngân sách/địa danh**: ≤ 6 call (gộp theo material; vertex color × map xám ⇒ 1 material vữa mọi màu), ≤ 60 k tam giác TIER 3 /
+  ≤ 20 k TIER 1 (`HI`/`lod`/`seg`); chi tiết gần (band 'near') = noMerge + farHide. Kiểm không GPU:
+  `node --import ./tests/net/register.mjs tools/lm_check.mjs <tên> --both [--margin m]` (margin > 15 khi sân/nghi môn ra ngoài
+  footprint — ghi lý do). A/B trong game: `?lmproc=off` (y hệt trước LMPROC) · `only:a,b`; số dựng ở `world.lmProc.built`.
+- **Chữ biển** là tên chính thức công khai ⇒ thêm vào `tools/pages_manifest.json signTextAllowed` (build_pages chặn chuỗi in hoa mới).
+  Canvas tiếng Việt: đo `actualBoundingBoxAscent/Descent` rồi đặt baseline (dấu chồng Ể/Ố/Ậ bị cắt nếu đặt theo %).
+- QA: http.server cổng RIÊNG `--bind 127.0.0.1`; GPU chỉ qua `tools/qa/gpulock.mjs` (dgpu full + igpu lite); duyệt hình nhanh bằng
+  `shoot.mjs --swiftshader` (call/tam giác tất định).
 
 ## 6. Lưu trữ & phân phối asset nặng
 
@@ -1389,6 +1417,341 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   không công bằng: tác tử giữ khoá theo LÔ (`gpulock.mjs run -- bash lô.sh`) chiếm GPU hàng chục phút; lượt đo nhiều lần nên bọc cả lô
   như vậy. `gpulock.mjs run -- bash -c "a; b"` HỎNG (spawn shell ghép đối số mất ngoặc) — viết tệp .sh. (3) Bash tool không chạy được
   heredoc có dấu `'` lẫn tiếng Việt dài ở vài lệnh — viết script bằng Write.
+- **2026-10-22 (LMPROC gộp đợt 1 — 8 địa danh TỰ DỰNG thay GLB Meshy gỡ bản quyền; nhánh `lmproc`, INTEGRATOR Opus):** gộp
+  `--no-ff` lm-baotang b9cb027, lm-trienlam db51fff, lm-thptnq de06890, lm-lechan cefd432, lm-quanhoa b169e09, lm-dennghe 741f0a8,
+  lm-dinhhk 613452e, lm-dentamky 4ba8f59. Xung đột CHỈ ở các dòng `LM_MODULES` kề nhau (git coi là 1 khối) — giữ tất cả; dennghe
+  thêm `TARGETS.dennghe.site` + `lmProcSites()` + `poly = LM_POLY[key] || T.site` (giữ nguyên) và 1 khối claim trong world.js (claim
+  khu đền TRƯỚC fabric thay vòng r14 'dennghe_glb'; `?lmproc=off` ⇒ y hệt cũ) — world.js tổng cộng: 1 import + 1 lời gọi hook + 1
+  khối claim 3 dòng. **lm_check `--both`** (TIER 3 / TIER 1 tam giác, call ước): baotang 34,5 k/10,1 k 4–5 · dennghe 15,7 k/8,5 k 6 ·
+  dentamky 10,8 k/5,0 k 5 · dinhhk 20,8 k/6,9 k 5 (`--margin 45`: sân + nghi môn bờ ao ngoài footprint ≤ 43 m) · lechan 23,5 k/12,5 k 4 ·
+  quanhoa 28,4 k/13,0 k 4 · thptnq 39,9 k/16,5 k 5 · trienlam 21,4 k/7,4 k 5; tổng 195 k / 80 k; 0 NaN/suy biến; hộp bao 8 địa danh
+  không chồng nhau (thptnq z ≥ 217 / trienlam z ≤ 205,5 gần nhất). **Cổng phát hành**: `build_pages` chặn 8 chuỗi biển mới ⇒ thêm vào
+  `signTextAllowed` — đều là TÊN CHÍNH THỨC công khai trên công trình/bia ('BẢO TÀNG HẢI PHÒNG', 'ĐỀN NGHÈ', 'ĐỀN TAM KỲ', 'ĐÌNH
+  HÀNG KÊNH', 'TƯỢNG ĐÀI NỮ TƯỚNG LÊ CHÂN', 'TRUNG TÂM TRIỂN LÃM VÀ MỸ THUẬT THÀNH PHỐ') hoặc cụm chung ('TRƯỜNG TRUNG HỌC PHỔ
+  THÔNG', 'DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA'); `js/lm/_dummy.js` vào `exclude` (bảng mẫu QA, không phát hành). **Kiểm**: node
+  --check 11 tệp; waterbfs tới được hết; check_assets ĐỦ (8b8e42c); check_herokit 708/708; tests/pages 24/24; build_pages sạch;
+  diag FULL RTX 4060 (tier 3) + LITE Radeon 890M (tier 1) "TẤT CẢ THỰC THỂ OK — 0 lỗi JS"; mobile 0 lỗi; tour 27 ảnh 0 lỗi JS;
+  mp2_nonet full + lite ok (0 ws, 0 hỏng). **Perf A/B CÙNG PHIÊN** (`?lmproc=off` = dot3 trước LMPROC; off/on/off/on, 24 góc
+  views_std + 16 góc địa danh, lấy min 2 lượt mỗi góc — 2 gai đơn lượt: pano_428 on1 +100 call, dhk_front off1 +37 call):
+  RTX 4060 tier 3 — góc chuẩn call +1,30 %, tam giác +3,43 % (≈ +77 k/góc: địa danh khu trung tâm vào cả tầm xa + bóng);
+  góc địa danh +1,70 % / +4,11 %; fps 60 cả hai. 890M tier 1 — chuẩn +1,46 % / +2,06 %; địa danh +1,75 % / +2,35 %; fps 60.
+  ⇒ trong ngân sách đợt (≤ +3 % call, ≤ +5 % tam giác). Ảnh trước/sau (`C:/Users/Admin/hp-world-work/lmproc/int/sheet_lm_*.jpg`):
+  hết nền xám trống/hộp dự phòng/tường vô hình ở cả 8 chỗ. **Chưa làm (ngoài phạm vi gộp):** điểm đứng tour.mjs cho museum/dennghe/
+  dinhhk/thptnq vẫn kém như trước (museum sát tường nhà bên, 3 cái kia nhìn dọc phố — y hệt tour dot3 21/10, không phải hồi quy) ⇒
+  sửa chọn điểm tour (nhãn "Bà Năm — Quán hoa" trong ảnh là NPC hư cấu `js/npcs.js`, không phải biển). Đã gỡ 8 worktree
+  `lmproc/<tên>_wt` (nhánh `lm-*` giữ). Công cụ QA gộp: `lmproc/int/` (chain.sh, srv.py ThreadingHTTPServer hàng chờ 256 — BẪY lặp
+  lại: `python -m http.server` + 2 Chrome song song ⇒ ERR_CONNECTION_REFUSED, game không khởi động; và server mở bằng `&` trong 1
+  lệnh Bash chết khi lệnh kết thúc ⇒ chạy server bằng tác vụ nền riêng), perfab.py.
+
+- **2026-10-22 (LMPROC đợt 1 — FIXER vòng 1 sau phản biện hình ảnh, nhánh `lmproc`):** 16 phát hiện → sửa 12, bác 3, chưa
+  làm 1 (+ 1 phần). **Bảo tàng**: dải đất tây giữa tường và rào ĐTH có RB 14539 (5,3 × 6,5 m) mà citygen dựng thành nhà ống 2 tầng
+  cửa cuốn sát khối góc vòm ⇒ `TARGETS.baotang.site` claim dải này TRƯỚC fabric + builder dựng **cánh phụ trắng đầu cong** (bow 5
+  mặt, cửa vòm, trụ áp, phào, lan can — ảnh pano_046 crop z046) đúng footprint, đỉnh cong lùi ≥ 0,6 m sau rào; tường ngà 0xf1e8cc
+  (bản đầu vàng be), vòm: gân = DẢI PHẲNG rộng 0,85→0,37 m (`ribs`) + tấm kính xám sáng 0xb8bfc1 (bản đầu ống gân 0,1 m + tấm
+  0x5d6873 ⇒ "mũ sắt"); biển địa danh landmarks.js (cột + bảng xanh + icon trắng — chính là "bảng xanh + đèn cầu" trong phản biện)
+  đứng giữa lối cổng ĐBP ⇒ `signMove` sang thảm cỏ tây. **Lê Chân**: dựng lại bóng dáng theo ảnh 259 phóng to — vai ngang (đệm vai
+  dẹt + mép choàng ±1,0 m), tay phải chống nạnh khuỷu x −1,46 (khoảng trống tam giác đọc từ 20 m+), eo 0,46, tay trái buông cầm
+  kiếm + bao kiếm chéo xuống sau, nếp xiêm xoáy chéo, gấu loe lệch phải người xem, áo choàng CHỈ sau lưng (φ ≤ 60–96°; bản đầu
+  quấn ±98° ⇒ hình nón/chuông), đầu nhỏ 1/8; màu đồng nâu 0x5c4632 + bronze Phong dịu (shininess 26, specular 0x4a3e30 — bản
+  0x7a5a3a vẫn ra vàng dưới nắng). **Đình HK**: nghi môn bỏ mọi ô đen — câu đối = tấm vữa sẫm nhẹ + khung gờ + nét đắp cách điệu,
+  lồng đèn ô sẫm vừa + chữ thập, tường cánh = ô hộc đắp nổi + mặt nguyệt (không lỗ); sân trước nghi môn lát đá tới mép ao + bờ kè
+  đá + lan can đá thấp theo đúng đường cong ao (dò `k.ground < LAND_H − 0,6` dọc +Z: mép cách nghi môn 7,0–9,8 m); mái tile
+  0xe2b59c/rêu 0xb9b99a (map tileVN ×0,4), gỗ lim/gầm mái sáng hơn, lòng nhà 0x2a1f17 (bản 0x120d09 = lỗ đen); sân = gạch Bát
+  Tràng 0,3 m (canvas `lm_dhk_pave`, 1 tile 2,4 m, +1 call ⇒ 6) thay ô 5 m + mạch đá. **Đền Nghè**: gầm mái 0x9a7658 + rui gỗ
+  (`rafters`, HI) dưới tiền bái + nhà bia (camera sân đứng ngay dưới đua nhà bia); bệ lư hương 3 tầng vữa xanh xám + ô hộc atlas;
+  mái hậu cung nâu già 0x8a6e60, mặt nguyệt ×0,55 màu vữa, bỏ rồng (`vnRidge` thêm `pearlScale`/`pearlColor`); ô men rào = song
+  chữ nhật xanh lá (ảnh 482) thay vòng tròn. **Tam Kỳ**: hộ pháp phai màu (bảng màu trầm + lớp bụi/vệt chảy), mái đỏ nâu cũ + loang
+  rêu theo nhiễu thế giới, tường vàng đất 0xdcc796 + trụ áp/đai/khung cửa cho nhà phụ và hậu cung (hết "nhà kho"). **THPT NQ**: tường
+  sau hành lang hiên có cửa đi/cửa sổ chớp xanh (`floors[].inner` trong `facade`). **Quán Hoa**: 7 cây xà cừ cao (k.plant, exact)
+  ở khe sau giữa ki-ốt + mép trước — phản biện nói "không thêm được từ js/lm" là SAI (k.plant có sẵn). **Bác**: Đền Nghè pano_482
+  (camera thật đứng sát tường Mê Linh ~10 m nam góc, camera game ở miệng nút — lệch đăng ký pano, phản biện tự nhận); Lê Chân trục
+  lệch 12° ở pano_259 (cùng lý do; chậu đá đặt đối xứng ±6,9 m quanh trục như ảnh); bảo tàng pano_394 "rào ôm tường" (đo trong game:
+  rào tây cách tường 6,05 m = mép sau vỉa hè, `dW`; 046/161 khớp ⇒ lệch vị trí pano). **Chưa làm**: Tam Kỳ — bố cục mặt tiền vẫn
+  đọc từ ảnh game cũ (GLB) như ảnh đối chiếu NỘI BỘ (cùng quy chế ảnh Google: chỉ đọc số, không dán/không lấy hình học) — cần ảnh chủ
+  dự án tự chụp để xác nhận (ghi trong header). **Số**: lm_check `--both` T3/T1: baotang 36,4 k/11,2 k · dennghe 17,1 k/8,5 k ·
+  dentamky 11,3 k/5,5 k · dinhhk 22,2 k/7,4 k (6 call) · lechan 23,5 k/12,5 k · quanhoa 28,4 k/13,0 k · thptnq 41,5 k/16,7 k ·
+  trienlam 21,4 k/7,4 k ⇒ 202 k / 82 k. **Perf A/B cùng phiên** (`?lmproc=off`, off/on ×2, views_wave 24 chuẩn + 16 địa danh):
+  RTX 4060 tier 3 chuẩn call +0,95 % / tam giác +3,19 % (địa danh +1,31 % / +3,66 %), fps 60; 890M tier 1 chuẩn +1,51 % / +2,15 %
+  (địa danh +1,82 % / +2,47 %), fps 60 ⇒ trong ngân sách đợt. diag FULL RTX 4060 + LITE 890M "TẤT CẢ THỰC THỂ OK — 0 lỗi JS";
+  waterbfs tới được hết; tests/pages 24/24; build_pages sạch. Ảnh: `C:/Users/Admin/hp-world-work/lmproc/review/fxs_*.jpg`, `fxs2_*`,
+  `fx/` (final_dgpu/igpu, t1final, lc_zoom_final). BẪY gặp lại: `python -m http.server` + 2 Chrome song song ⇒ ERR_CONNECTION_REFUSED
+  ⇒ dùng `lmproc/int/srv.py` (ThreadingHTTPServer) chạy tác vụ nền riêng.
+- **2026-10-22 (LMPROC đợt 1 — FIXER vòng 2 sau phản biện hình ảnh lần 2, nhánh `lmproc`):** 3 phát hiện (mức 2) → sửa cả 3.
+  **Đình HK — mặt tiền dưới đua là 1 dải tối**: gỗ dưới đua 2,4 m CHỈ nhận ánh sáng trời (bóng mái) và map `wood` ≈ ×0,58 ⇒ lim
+  0x84593a ra ≈ 1/4 độ sáng tường vàng cạnh nó. QUY TẮC: chi tiết gỗ nằm trong bóng hiên phải dùng màu đỉnh SÁNG hơn gỗ ngoài nắng
+  nhiều (≈ màu gỗ lau dầu dưới nắng) và tách tầng sáng–tối rõ: cánh bức bàn 0xb98458, đố khung 0xd6a272 (bắt sáng), ô hộc chạm
+  0x93633f, khe cánh 0x5c3c27 (nâu, không đen); ô trên cùng mỗi cánh thành SONG THOÁNG (lòng 0x4c3828 + chấn song 0xd8aa78) — cả ô
+  song trên xà; TIER 1 có đố ngang suốt gian + chấn song thưa (bản v1 TIER 1 chỉ có tấm phẳng + khe). Lim cột 0x946645, lòng nhà
+  0x3a2b20. **Đền Nghè — khối mái hậu cung to/cao trên tường rào**: ảnh 482 h090 cho dải mái dưới chỉ ≈ 0,9 m đứng (tường gạch →
+  chân diêm) và tầng diêm ô gỗ là phần nổi nhất ⇒ mái dưới dốc 0,62 → 0,42 (đua 0,8), diêm lùi 1,6 → 1,25 m, mái trên dốc 0,68 → 0,5
+  + đao thấp: chân diêm ≈ 5,2 → 4,7 m, nóc ≈ 8,3 → 7,6 m (lm_check cao 9,3 → 8,6 m); từ phố giờ đọc đúng thứ tự ảnh: tường gạch cao
+  trên rào → mái dưới mỏng → dải diêm tối → mái trên nhỏ. **Đền Tam Kỳ — hộ pháp "tranh cắt dán" + nhà phụ trơn**: nguyên nhân gốc
+  là vẽ hình trên ô atlas 256×512 rồi dán vào khám 2,36 × 2,75 m ⇒ kéo ngang 1,7× (khối đặc, tay/râu vuông). Vẽ lại theo hệ cm của
+  khám (`g.scale(w/236, h/275)`) kiểu PHÙ ĐIÊU SƠN: mỗi mảng = bóng đổ xuống-phải + chuyển sắc trên-trái → dưới-phải + gờ sáng trong
+  mép trên-trái (clip + stroke lệch) + viền khắc sẫm (`relief`/`strip`/`bez` trong dentamky.js — canvas 2D thuần, KHÔNG Path2D vì
+  canvas giả của lm_check không có); giáp vảy cung so le, râu 3 chòm thon + sợi sáng, mắt hẹp dưới mi, giáp vai đĩa cánh sen (bản thử
+  mặt thú đọc như MẶT CƯỜI — tránh), hào quang lửa, dải lụa bay, bệ mây; 2 tượng cầm vũ khí phía NGOÀI (trái chuỳ, lật gương; phải
+  kiếm). Nhà phụ mặt trước: 2 cửa sổ chấn song + lòng tối vừa, trụ áp góc, đai đầu tường, chân tường (ngắt ở cửa), khung cửa nổi, cánh
+  pa-nô 3 ô + khoen đồng, bậc đá — 0 material mới. Bố cục mặt tiền Tam Kỳ vẫn chờ ảnh chủ dự án (không đổi). **Số**: lm_check
+  `--both` T3/T1: dinhhk 22,8 k/8,0 k · dennghe 17,1 k/8,5 k · dentamky 12,0 k/6,2 k (call như cũ 6/6/5). **Perf A/B cùng phiên**
+  (off/on ×2, views_wave): RTX 4060 tier 3 chuẩn +1,20 % call / +3,54 % tam giác (địa danh +1,18 % / +3,54 %), fps 60; 890M tier 1
+  chuẩn +1,51 % / +2,18 % (địa danh +1,82 % / +2,51 %), fps 60 ⇒ trong ngân sách đợt. diag FULL RTX 4060 + LITE 890M "TẤT CẢ THỰC
+  THỂ OK — 0 lỗi JS"; waterbfs tới được hết; tests/pages 24/24. Ảnh trước/sau: `C:/Users/Admin/hp-world-work/lmproc/review/fx3/ba_*.jpg`,
+  `tk_zoom_*.jpg`. BẪY: 2 agent khác giữ khoá GPU (đo 640 góc) ⇒ shoot chờ khoá hàng chục phút — xếp hàng 1 chuỗi/GPU, đừng giết.
+
+- **2026-10-22 (LMPROC đợt 1 — BẢO TÀNG HẢI PHÒNG tự dựng, `js/lm/baotang.js`, nhánh `lm-baotang` từ `lmproc` 2d930aa):** thay GLB
+  Meshy gỡ bản quyền (trước đó: TRỐNG + tường vô hình viền GLB). **Số đo từ ẢNH** (pano f = 478 px, camera ~2,5 m; 2 góc độc lập
+  pano_046 h045 + pano_161 h315 khớp ±0,8 m — công thức: cao = d·tan(atan(Δy/478)) + 2,5 với d = khoảng cách camera → điểm footprint
+  trên tia ngắm): đỉnh vòm cửa trệt ≈ 7,2 m, sàn ban công lầu ≈ 8,5 m, đỉnh cửa lầu ≈ 12,5 m, mặt trên phào ≈ 15,3 m, đỉnh vòm mái
+  ≈ 21,5–22,3 m, vòm Ø ≈ 4,6 m ⇒ nhà CAO hơn ghi chú khảo sát (13 / 19–20 m). **HAI vòm**, không phải một: tia ngắm + cao độ từ
+  046 đặt vòm trên khối góc TÂY-nam, từ 161 trên khối góc ĐÔNG-nam (một vòm giữa nhà phải cao 31–34 m — loại). Vệ tinh real_6:
+  2 cánh đông/tây mái ngói đỏ suốt chiều sâu, thân giữa mái bằng ⇒ khối = 2 cánh 7,8 m (mái hông ngói thấp sau lan can) + thân giữa
+  21 m lùi 1,8/2 m (khớp 13 đỉnh LM_POLY.museum). Dựng: tường có lỗ (cửa vòm + đá khoá trệt, cửa lầu + ban công con tiện), mạch
+  ngang trệt, trụ áp, phào/đai/bệ vuốt quanh vòng lõm 12 đỉnh, răng cưa, lan can con tiện mái + tường chắn đặc phía bắc, đầu hồi tam
+  giác + huy hiệu + 3 bình, gác vuông + ô tròn, vòm chuông 8 gân (tấm 'flat' xám đá) + lucarne + vương miện + chóp; chữ 'BẢO TÀNG
+  HẢI PHÒNG' đỏ trên diềm = material riêng alphaTest (chỉ chữ, không nền ⇒ không lộ ô chữ nhật lệch màu vữa); rào: bệ vữa + cột sắt
+  2,4 m chóp giáo + trụ vữa thấp mỗi 4 cột (KHÔNG dùng `ironFence` của kit — trụ vữa 0,5 m mỗi 3,6 m trông như cổng, sai ảnh), mép
+  rào dò bằng `k.roadAt` (lùi 0,45 m sau mép vỉa hè; node ⇒ số đo bản đồ); cổng chính giữa ĐBP; sân lát + 2 thảm cỏ + bờ cây thấp;
+  2 cây cau mặt tây. **Mẹo call**: chớp đóng vẽ bằng 'flat' (tấm theo lỗ + nan + khe) thay `louvre`, song sắt TIER ≥ 2 = thanh hình
+  học 'flat' thay `cutout` ⇒ TIER 3 chỉ 4 call (stucco, glass, tileFR, sign), TIER 1 5 call (+cutout lan can/rào). lm_check:
+  TIER 3 34,5 k tam giác, TIER 1 10,1 k, cao 22,3 m, 0 suy biến. Perf A/B cùng phiên (on = `?lmproc=only:baotang`, off =
+  `?lmproc=off`, 8 view): RTX 4060 TIER 3: +4 call/view (+1,2…+2,0 %), +35 k tam giác (+1,4…+1,8 %, gồm bóng), fps 60 cả 2 phía (cặp cam_front/aerial lệch đo do LOD xa luân phiên, bỏ); 890M TIER 1: +5 call (+1,2…+2,3 %; aerial +5,8 % trên nền 86 call), +11 k tam giác (+0,8…+1,5 %), fps 56–60 (cả off 60). Ngân sách cả đợt ≤ +3 % call: bảo tàng một mình đã ≈ 2 % ở góc nhìn nó ⇒ các địa danh cùng khung hình phải dùng mẹo 'flat' như trên. diag full RTX + lite 890M 0 lỗi JS, waterbfs, check_assets, check_herokit 708/708. **Còn sai do citygen (hook không gỡ được)**: (1) nhà RB 14539 (67–72,5 × −481…−488)
+  sát góc tây-nam = chỗ khối phụ trắng tường cong thật — giữ; (2) khối nhà vàng mái đỏ lớn trong BÃI XE phía đông (ảnh aerial: x ≈ 124–156, z ≈ −491…−477)
+  che nửa phải pano_161 — ngoài thật là bãi xe + cây ⇒ cần claim 'parking' TRƯỚC bước 'fabric' (việc của luồng citygen/world).
+- **2026-10-22 (LMPROC — THPT Ngô Quyền TỰ DỰNG, `js/lm/thptnq.js`, nhánh `lm-thptnq` từ `lmproc`):** thay cổng GLB Meshy (gỡ bản
+  quyền — để lại lỗ 19 m trong rào Mê Linh + tường vô hình) VÀ cả khuôn viên lmBlock cũ (`suppress: masses 'all' + names lm_thptnq,
+  lm_thptnq_wall`) bằng hình học theo ảnh pano (chỉ đối chiếu nội bộ). **Cổng chính** (pano_261 h270): 3 gian 19,2 m — 2 trụ lớn
+  kem + dầm vòm thấp + bảng tên chính thức (canvas riêng: dòng nhỏ "TRƯỜNG TRUNG HỌC PHỔ THÔNG" + "NGÔ QUYỀN" đỏ serif nền kem, 1
+  material dùng chung cổng chính + cổng phụ = 1 call) + mái hông ngói trên con sơn gỗ cong (ống) + cánh sắt đen đỉnh vồng, song,
+  mũi giáo, hoa cuộn vàng (giọt nước + cuộn C + dải vòng); 2 gian bên = tường dày 1,2 m đùn từ đa giác (khe vòm đi bộ chạm đất),
+  vành vòm trắng, mái hông + đầu hồi tam giác trắng nhìn ra phố, bảng tin kính tối (nam) / biển nhỏ (bắc); cánh cổng đi bộ MỞ vào
+  sân (người chơi vào được sân; cổng giữa + cổng phụ đóng = va chạm). Tâm cổng `uG` 58,6 m từ góc đông-bắc (GLB cũ 60,6 — ảnh: tâm
+  mái lệch 6,7° ở ~10 m). **Tường rào ô vồng** (pano_260/482/037): mỗi ô đỉnh cung thấp + mũ trắng + gờ vồng song song + ô khung
+  trắng, trụ mũ trắng, h 2,4 m. **Cổng phụ góc đông-bắc** (Nguyễn Đức Cảnh, 18 m từ góc — chiếu ngược pano_037 h180, KHÔNG phải
+  28,5 m như khối cũ). **Nhà**: dãy chính 3 tầng SÁT vỉa hè Nguyễn Đức Cảnh (ảnh: không rào) dài 43 m từ cổng phụ về tây (pano_036
+  h135: góc tây-bắc là nhà phố → 4 lô nhà phố thấp không tên/biển), trụ áp, đai, ô nổi, cửa cao chớp lá sách xanh, tầng 3 vòm thấp,
+  mặt sân hành lang vòm + lan can đặc; nhà góc 2 tầng băng kính xanh ngọc; dãy đông-bắc 3 tầng cửa rộng 3,7–3,9 m (tầng 3 vòm thấp
+  kính khung xanh, nhịp 5,6 m — pano_260); dãy đông-nam 2 tầng hiên vòm + khối trán tam giác (pano_482); dãy nam/tây 2 tầng.
+  **BẪY nhà ô GIỮ**: `v5_congso_phap_482` (world.js khối v5 "công sở Pháp arcade", hộp atlas 26 × 12 m) đứng TRONG LM_POLY.thptnq —
+  chính là dãy hiên vòm của trường; khối cũ nhường nó (`lmCellClash`), bản tự dựng GỠ nó (suppress.names; 3 collider r 7 của nó nằm
+  gọn trong thân dãy 4d + dải sau rào nên để nguyên; 3 chậu bonsai vỉa hè giữ — khớp ảnh). `world.cellKept` trong khuôn viên còn
+  `v6_ndc_tower13` (đã lmRemoveCell từ trước). **Mép phố**: LM_POLY.thptnq đã nằm sau vỉa hè (lmOffStreet lùi 0–0,5 m) — rào/cổng
+  đặt tim tại inset + 0,35 m. **Hiệu năng** (lm_check): TIER 3 39,9 k tam giác / TIER 1 16,5 k, 5 call (stucco, tileFR, louvre,
+  glass, sign; flat gộp), 19 vòng va chạm, dựng 50–130 ms. A/B cùng phiên `?lmproc=off` ↔ bật, traffic off: 890M lite tier 1 —
+  góc trường call +0,21 %, tam giác +1,54 %; góc chuẩn call +0,13 %, tam giác +0,69 %; RTX 4060 full tier 3 — góc trường call
+  +0,40 %, tam giác +2,1 % (+38 k: ô 450 m của trường vẽ cả khi trường ngoài khung — chi phí gộp theo ô); góc chuẩn call +0,2 %,
+  tam giác +0,7…+1,7 % (1 góc nhảy +1,26 M/+106 call ở lượt 1 = streaming ngẫu nhiên — đo lại cam_spawn 0 %, gai chuyển sang lượt off
+  của game_1); fps 60 không đổi.
+  Bài học: (1) mặt BẮC luôn trong bóng — TIER 1 chớp lá sách gần đen ⇒ màu chớp riêng sáng hơn cho TIER 1; (2) `kind:'cam'` của
+  shoot.mjs đặt NGƯỜI CHƠI tại (x,z) và camera lùi `dist` theo hướng (sin yaw, cos yaw) — muốn nhìn cổng thì đặt người chơi ngay trước
+  cổng, dist nhỏ; (3) worktree thưa cần hard-link `assets/*.glb` + `assets_lite/` từ checkout chính, thiếu thì diag/ảnh 404 GLB.
+- **2026-10-22 (LMPROC Đền Nghè tự dựng — `js/lm/dennghe.js`, nhánh `lm-dennghe` từ `lmproc` 2d930aa):** **(1) Dữ liệu THẬT, không
+  đoán**: OSM có 12 way nhà đền CÓ TÊN (osm_buildings.json id 680305267…300: Hau Cung, Thieu Huong, Giai Vu ×2, Tien Bai, Tu phu,
+  Ta/Huu Mac, Nha Khach, Nha Bep, Nha Bia, Lau Hoa Vang) ⇒ bố cục chữ CÔNG trục đông–tây: HẬU CUNG sát phố Mê Linh (tây), thiêu
+  hương, TIỀN BÁI 7 × 16 m mặt tiền quay ĐÔNG ra sân; sân phía đông, cổng chính ra Lê Chân (node 6380148018 = mép sân); tứ phủ +
+  tả/hữu mạc phía nam sân. (Khảo sát cũ ghi "bờ đông giáp Mê Linh" là SAI: Mê Linh ở phía TÂY, x ≈ −182.) Khung dựng = khung PHỐ
+  (Mê Linh ⟂ Lê Chân, xoay 5,95°; gốc = giao 2 chỉ giới, khớp mép RB 5408/5407), cốt 0 = mặt vỉa hè (SIDEWALK_TOP). **Đo ảnh
+  pano_482** (f = 478 px, tâm khung viewer, camera ~2,5 m): bề ngang hậu cung trong ảnh h090 khớp 9,1 m OSM ⇒ camera ở TIM đường Mê
+  Linh cách tường hậu cung 8,95 m (toạ độ pano kiểm toán lệch ~4 m bắc/tây) ⇒ đỉnh gạch ≈ 4 m, mép mái dưới ≈ 3,9–4,2 m, ô diêm
+  5,4→6,8 m, nóc ≈ 8,4 m (+ trang trí 9,8 m); trụ góc xanh xám + đèn lồng ở phương vị 79° = ĐÚNG góc tây-bắc hậu cung OSM; cổng phụ
+  Mê Linh cách góc ~15 m. **(2) Khu đất trước fabric**: `TARGETS.dennghe.site` (bao 12 nhà trong khung phố, khoét góc tây-nam cho
+  dãy shophouse Mê Linh RB 5423/25995/5424, mép đông/nam lùi để RB 25999/26017/25993 chồng < 20 %) + `lmProcSites()` (index.js,
+  đồng bộ theo LM_MODULES + ?lmproc) → world.js claimPoly 'lmproc_dennghe' THAY vòng r14 'dennghe_glb' (chỉ khi đền tự dựng bật;
+  `?lmproc=off` y hệt cũ). Đo trong game: chết đúng 13 RB nhà đền/dãy góc, RB 25999 (nhà dân phía đông, vòng r14 cũ giết nhầm)
+  SỐNG lại, shophouse Mê Linh giữ. `makeCtx`: `poly = LM_POLY[key] || T.site`. Không đụng tools/gen_landmark_polys.mjs (thiếu
+  `tools/osm_lm4_geom.json` ở MỌI checkout — chạy lại generator sẽ làm MẤT bvviettiep!). **(3) Dựng** (kit + 2 material riêng của
+  module): gạch trần (canvas 1 m, 16 hàng so le, màu đo ảnh ~#a86a52) — dùng lại cho sân lát (cùng material, tile 2,4 m); atlas
+  1024² alphaTest 2 mặt: ô gỗ chạm tầng diêm, diềm gỗ thếp vàng (đi theo mép mái THẬT kể cả đao: `roof.surf(i, s, 0)`), gạch men
+  hoa chanh, cửa gỗ son, cửa sổ tròn, câu đối đắp nổi (nét cách điệu, KHÔNG chữ thật), cờ đuôi nheo ngũ sắc, mặt bia, đèn lồng, ô
+  hộc, biển **"ĐỀN NGHÈ"** (tên chính thức, vẽ trong atlas — không thêm call). Hậu cung mái chồng diêm (chân tầng diêm = lấy mẫu
+  mặt mái dưới tại tường diêm), tiền bái 5 gian (3 cửa vòm thấp, 2 cửa sổ tròn, hiên 6 cột son) mái 4 dốc đao cong + lưỡng long
+  chầu nguyệt, cặp trụ biểu + lư hương, tứ phủ/mạc/nhà khách/nhà bếp, nhà bia, lầu hoá vàng, tường rào gạch (trụ áp + dải men, 2
+  mặt) theo chỉ giới game (xsection facadeLine: Mê Linh a = −0,5, Lê Chân s = +0,1), cổng tứ trụ Lê Chân, cổng phụ Mê Linh (viền
+  vàng, cửa gỗ, mái nhỏ), trụ cứu hoả trên vỉa hè (ảnh), cây đa sân (node cây OSM). Đầu đao/kìm NHỎ tự vẽ (`ridgeEnds`; kìm r 0,45
+  của kit.vnRidge nhìn từ phố như đôi sừng). Gỡ bộ tường v5 cũ (world.js khối (3): dải đỏ 24 m đặt NGANG miệng phố Lê Chân + ô men
+  + 2 trụ + trụ cứu hoả giữa lòng đường) qua `suppress.groups` (nhận theo loại/tham số geometry, bán kính 13,5 m) + names. Va chạm:
+  19 vòng (nhà + tường rào mỏng) + 4 collider tròn. **(4) BÀI HỌC PERF (đo A/B cùng phiên):** mỗi material KHÔNG phải 'flat' = +1
+  call ở MỌI góc, kể cả xa 1,4 km/quay lưng (đo onBeforeRender: mesh ô 450 m (−1,1) — của đền VÀ của thành phố — vẫn được camera
+  chính vẽ ở pano_014 h180) ⇒ builder định tuyến vữa + gỗ (kể cả mặt dưới mái vnRoof) sang `material('flat')` qua `B.use('stucco'
+  | 'wood', material('flat'))` → freezeStatic lượt 1 nhập mesh màu của ô. Còn **3 call thật** (ngói ta | gạch+sân | atlas); tools/
+  lm_check vẫn ước 6 (đếm theo KHOÁ buffer). **Số đo**: lm_check 15,7 k tam giác TIER 3 / 8,5 k TIER 1, 0 NaN/suy biến, 0 đỉnh xa.
+  A/B `?lmproc=off` 24 view chuẩn: RTX 4060 tier 3 +3 call/view (+0,35 % call, +0,34 % tam giác), 890M tier 1 +3 call (+0,27 %,
+  +0,23 %), 60 fps cả hai; view pano_482 h090 dao động ±100 call giữa các lượt (luồng tải, có ở lượt it2 = +5) — không phải đền.
+  Cổng: node --check, waterbfs, check_assets, check_herokit, diag FULL RTX 4060 + LITE 890M "TẤT CẢ THỰC THỂ OK — 0 lỗi JS". Ảnh
+  REAL|GAME + bảng: `C:/Users/Admin/hp-world-work/lmproc/dennghe/` (pairs3_full|lite, final_*_sheet.jpg). **Còn lệch**: phố Mê Linh
+  trước đền KHÔNG có hàng cây như ảnh (trees.js — luồng khác); mặt tiền tiền bái/sân không có ảnh công khai ⇒ dựng theo kiểu đền
+  Bắc Bộ cuối Nguyễn; rồng nóc là ống cách điệu. **BẪY**: 3 builder LMPROC cùng chọn cổng 8247 → python http.server chồng cổng
+  trên Windows, ảnh/diag có thể lấy NHẦM worktree khác — luôn `--directory` + cổng riêng (đền Nghè: 8613); trình xem nhanh 1 module
+  bằng SwiftShader (không khoá GPU): `hp-world-work/lmproc/dennghe/lmshot.mjs` + `_lmview.html` (không commit).
+
+- **2026-10-22 (LMPROC đợt 1 — ĐÌNH HÀNG KÊNH tự dựng, `js/lm/dinhhk.js`, nhánh `lm-dinhhk` từ `lmproc` 2d930aa):** thay GLB
+  Meshy đã gỡ (trước đó: nền xám trống + tường vô hình viền GLB). **HƯỚNG ĐÚNG = TÂY, không phải nam**: footprint OSM 240394078 là
+  mặt bằng chữ ĐINH (丁) — khối chính 30,4 × 14,4 m dài B-N + khối sau nhô về ĐÔNG đúng giữa (ống muống 4,4 m → hậu cung 12 × 6,7 m),
+  và ao "Hồ Bán Nguyệt" (WATER, x 190..217) nằm PHÍA TÂY cùng trục z với tâm đình ⇒ đình quay mặt TÂY ra sân + ao. `LM_FACE.dinhhk
+  = [0, 1]` (nam) trong `tools/process_osm.mjs` là ghi chú cũ cho GLB — SAI; builder dùng khung riêng theo trục cạnh tây/đông
+  footprint (lệch 1,5°), KHÔNG sửa mapdata (sinh tự động, luồng khác). Nên sửa override khi sinh lại bản đồ. **Viền OSM = viền MÁI**
+  (vẽ từ ảnh trên cao) ⇒ thân/cột lùi vào ~2,4 m: đại đình 5 gian 2 chái (gian 3,2/3,6/3,7/4,2/… = 25,2 m) × 9,4 m (cột quân 4,7,
+  cột cái 2,1), nền đá 0,55 m, mái chảy 4 dốc đua 2,4 m, chân mái 2,7 m, nóc 9,9 m (~45°), đao lift 1,2 / flare 0,8, bờ nóc 0,9 m
+  lưỡng long chầu nguyệt + kìm. **Kỹ thuật dùng lại được**: (1) dựng MÁI TRƯỚC rồi bám mọi thứ vào mặt mái thật — `roofPt(roof, cạnh,
+  x, z, dy)` dò lưới (s,t) của `roof.surf` (có võng sag + đao cong) ⇒ ngọn cột, tường bao, bẩy hiên, tàu mái (ống theo `surf(i, s,
+  0.04, −dày)`) không bao giờ thủng mặt ngói; ngọn cột lấy gầm mái ở MÉP NGOÀI thân cột (mái 45° — lấy tâm thì mép ngoài lòi chấm
+  đen lên mặt ngói, lỗi thấy ở vòng 2). (2) loang rêu/ngói thay bằng nhiễu giá trị LIỀN MẠCH (song tuyến hash) trên đỉnh tileVN sau
+  vnRoof — hash theo ô floor() làm vá theo từng quad. (3) Màu ngói mũi hài phải SÁNG hơn cảm giác (#9a7462 × map xám ≈ nâu cũ thật):
+  #6e4a3b ra gần ĐEN ở mặt khuất nắng (giờ QA 0,35 = sáng, nắng đông ⇒ mặt tiền tây trong bóng). Sân gạch (mạch đá 5 m + lối giữa)
+  tới NGHI MÔN tứ trụ (lồng đèn, búp sen, tường cánh mái ngói) ở bờ đông ao — ngoài footprint ≤ 43 m trên nền trống sẵn ⇒ `lm_check
+  dinhhk --margin 45`; bia đá tên đình (chỉ tên chính thức). Ngân sách: TIER 3 20,8 k tam giác, TIER 1 6,9 k (bỏ rồng, ít song/cánh
+  cửa, ít đoạn tròn), 5 material (tileVN, wood, stucco, stone, biển; flat ≈ 0). A/B cùng phiên `?lmproc=off` ↔ `only:dinhhk`, 29
+  góc (24 views_std + 5 góc đình): RTX 4060 tier 3 — góc chuẩn +0,28 % call, +0,09 % tam giác; góc đình +5..8 call (gồm bóng),
+  +1,2..3,1 % tam giác, fps 57–60 không đổi; 890M tier 1 — góc chuẩn +0,29 % call, −0,01 % tam giác (lượt đầu fps B tụt cả ở góc KHÔNG
+  thấy đình — máy tải 91 % CPU; đo LẶP xen kẽ B/A/B2 trên 8 góc: góc đình +6..9 call, +0,7..3,1 % tam giác, fps 60 = 60). Không có pano trong 150 m ⇒ tỉ lệ/màu theo mẫu đình Bắc Bộ:
+  CẦN ảnh chủ dự án tự chụp (mặt tiền, đầu đao, bờ nóc, nghi môn) để hiệu chỉnh.
+- **2026-10-22 (LMPROC — ĐỀN TAM KỲ tự dựng `js/lm/dentamky.js`, nhánh `lm-dentamky` từ `lmproc` 2d930aa):** thay GLB Meshy
+  (gỡ bản quyền 21/10; hôm nay chỉ còn ô đất nâu + tường vô hình). **Nguồn tỷ lệ** (nội bộ, không phát hành): LM_POLY 22,4 (B–N)
+  × 19,9 (Đ–T) m mặt tiền ĐÔNG; vệ tinh `audit/satellite/real_1` (mái đỏ phủ gần kín footprint, một nóc Đ–T giữa ⇒ mặt bằng chữ
+  ĐINH); bố cục mặt tiền đọc từ ảnh game cũ (GLB Meshy, `hp-world-work/mp2/c1/tour/tour-dentamky.png`) + `landmarks.js` ("cổng đá
+  xám, tượng hộ pháp rực rỡ") — KHÔNG có pano trong 150 m. **Dựng**: bức mặt tiền đá xám rộng 14,4 m kiểu nghi môn (đo trên ảnh
+  cũ: 850 px ≙ 14,4 m) — 4 trụ biểu (giữa 0,74 m cao 7,95 + lồng đèn + phượng; biên 0,58 m cao 6,05 + búp), cửa lớn vòm thấp 4,6 ×
+  3,15 m, 2 khám vòm bán nguyệt vẽ hộ pháp, đai tầng 3,9 m, đỉnh bức 5,3 m + lan can đá, bảng tên "ĐỀN TAM KỲ" + cuốn thư, sư tử
+  đá trắng; tiền tế mái đao cong ngói đỏ (`vnRoof` chân 6,2 m, nóc 8,5 m) + `vnRidge` lưỡng long chầu nguyệt; hậu cung nóc Đ–T
+  mái 2 dốc + tường hồi bít đốc (nóc chìm vào mái sau tiền tế = khớp chữ Đinh); 2 nhà phụ mái 1 dốc phủ phần còn lại footprint;
+  sân lát đá phủ ô citygen dọn (footprint + 3 m) + đỉnh hương đá. **Mẹo kỹ thuật**: (1) 1 ATLAS CANVAS riêng 1024² (`tk_paint`:
+  bảng tên + 2 hộ pháp + cửa bức bàn + câu đối khắc + phù điêu tròn + mây cuốn) = 1 call cho MỌI hoạ tiết màu — rẻ hơn biển tên
+  riêng + material màu; hoạ tiết TỰ VẼ, câu đối là nét khắc trừu tượng (không phải văn bản); (2) lấp lỗ `B.wall` bằng
+  `holePoly(h)` + ShapeUtils với uv chuẩn hoá theo lỗ ⇒ tranh vẽ khớp đúng đầu vòm; (3) scale đều trong khung: `B.M = B.M.map((v,
+  i) => i % 4 === 3 ? v : v * s)` (pháp tuyến tự chuẩn hoá); (4) sân lát phải ≥ +0,12 m trên cốt đất — +0,05 thua z cỏ công viên
+  ở góc nhìn xiên (ảnh dGPU tk_corner). **Xem nhanh không GPU**: `lmpreview.html?n=<tên>&quality=full|lite` (worktree, KHÔNG
+  commit) + `hp-world-work/lmproc/dentamky_ref/preview.mjs` (SwiftShader, chỉ địa danh + nắng). **Số đo**: lm_check T3 10,8 k tam
+  giác / T1 5,0 k, 5 call (stone, stucco, tileVN, wood, tk_paint; flat gộp ô). A/B cùng phiên (`?lmproc=off` ↔ mặc định, traffic
+  off): 890M tier 1 — 6 góc quanh đền ĐÚNG +5 call / +5,0 k tam giác mỗi góc, fps 60 giữ nguyên; 24 góc chuẩn +0,32 % call /
+  +0,01 % tam giác (nhiễu — đền ở x −1289 ngoài tầm các góc chuẩn); RTX 4060 tier 3 — +5 call / +10,8 k tam giác, chuẩn +0,47 % /
+  +0,17 %, fps 60 (góc tk_rear nhìn qua cả thành phố lệch +72 call do streaming, không phải đền: 890M cùng góc chỉ +5). Ảnh +
+  REAL|GAME: `hp-world-work/lmproc/dentamky_shots/` (pairs/). Cổng: diag full (4060) + lite (890M), waterbfs, check_assets,
+  check_herokit. Hạn chế: không có ảnh thật cận cảnh (chỉ ảnh dẫn xuất GLB cũ + vệ tinh) ⇒ nhà phụ 2 bên, hậu cung, màu tường
+  vàng là SUY ĐOÁN theo kiểu đền Bắc Bộ — cần ảnh chủ dự án tự chụp để chỉnh.
+
+- **2026-10-22 (LMPROC hạ tầng — "địa danh TỰ DỰNG thay Meshy", chủ dự án 22/10: "nếu hoàn thiện tốt như cầu Hoàng Văn Thụ thì
+  không cần mô hình Meshy, tự vẽ luôn"; nhánh `lmproc` từ dot3 848061d, agent INFRA+SURVEY):** chuẩn = `js/bridges.js` (dựng từ số
+  đo thật, gom theo material, vertex color × vài material chung, không JS mỗi khung). **(1) `js/lm/`**: `index.js` registry
+  `LM_MODULES` — MỘT dòng/địa danh (`baotang dennghe dentamky dinhhk lechan quanhoa thptnq trienlam`, null = giữ cách cũ; mỗi agent
+  chỉ sửa dòng của mình) + `TARGETS` (key dữ liệu LM_POLY/LM/lmMasses — bảo tàng = 'museum' — + DẤU VẾT CŨ phải gỡ) + hook
+  `buildProcLandmarks(scene, deps)`; module nạp ĐỘNG song song lúc boot (index.js tự `import()` khi được world.js nạp). Thứ tự mỗi
+  địa danh: dựng vào bộ đệm → (thành công) gỡ dấu vết cũ → ghi mesh/va chạm/lmMasses mới; builder ném lỗi ⇒ `console.error` (diag
+  bắt) + GIỮ bản cũ. **Dấu vết cũ** (đo 22/10): GLB 8 địa danh đã gỡ (IP_REMOVED) nhưng va chạm VẪN còn = TƯỜNG VÔ HÌNH: viền GLB
+  `lmSolidGLB` (museum, dinhhk, dentamky, cổng thptnq), vòng tròn `addCollider` (đền Nghè r11 lùi 9 m sau cổng, 5 × r4 Quán Hoa,
+  r4,6 tượng Lê Chân); khối dự phòng: hộp Triển lãm `buildTrienLam` (Group + lmSolid key trienlam), bệ hộp + biển tượng Lê Chân
+  (Group đúng tâm LM.lechan). Gỡ: lmMasses + `_lmSolids` theo key (glb | all, cùng đối tượng ring), collider tròn khớp (x,z,r) → đỗ 1e7
+  (như lmRemoveCell), nhóm cấp 1 theo vị trí; module có thể khai thêm `suppress: {masses, circles, groups, radius:{x,z,r}, names}`.
+  Va chạm mới gắn cờ `proc` (không bị gỡ nhầm). **Nhà thật/ô KHÔNG cần gỡ**: claims world.js đã giết RB trong LM_POLY+3 m, tròn
+  'dennghe_glb' r14 tâm (−146, 323), quảng trường 'qt_lechan' r55 — hook chạy SAU citygen nên muốn dọn thêm chỗ phải thêm claim
+  TRƯỚC bước 'fabric' (không làm từ hook). NGOẠI LỆ đền Nghè (không có LM_POLY): dãy nhà góc Lê Chân × Mê Linh vẫn đứng trên nửa
+  TÂY khu đền thật (pano_482 h090: tường gạch v5 đứng trước nhà ống 3 tầng) ⇒ cần đa giác khu đền (tools/gen_landmark_polys.mjs →
+  LM_POLY.dennghe, hoặc claim trước 'fabric'). Cây trồng TRƯỚC hook (khối cây world.js ~21 000) không gỡ được từ hook (trees.js của
+  luồng khác) — builder giữ sân/khuôn viên khớp chỗ cũ hoặc báo. **world.js chỉ 1 hook** (sau Đền Tam Kỳ, trước UBND): `await
+  buildProcLandmarks(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB,
+  lmOffStreet, veg })` + 1 dòng import. URL: `?lmproc=off` (y hệt trước LMPROC — A/B) · `only:a,b` · `dummy` (bảng mẫu kiểm hạ tầng
+  `_dummy.js` thế chỗ Triển lãm — KHÔNG phát hành). `world.lmProc.built[tên]` = {tris, calls, meshes, solids, removed, ms}.
+  **(2) `js/lm/kit.js`**: `Builder(frame)` toạ độ LOCAL (+Z = mặt tiền, +X = phải khi nhìn vào mặt tiền, y = m trên cốt nền) ghi
+  thẳng toạ độ thế giới, gom (material × band); UV THẾ GIỚI theo mặt (u ngang, v lên cao/lên dốc, mét/tile) — liền mạch mọi mặt;
+  vertex color sRGB→tuyến tính × map XÁM gần trắng ⇒ 1 material vữa cho mọi màu; bóng nền nướng (chân tường 0,9 m, mặt úp xuống).
+  Material CHUNG toàn game: flat (Lambert vertexColors — freezeStatic lượt 1 nhập mesh màu của ô ≈ 0 call), stucco (vữa loang/vệt
+  mưa/nứt, tile 4 m), stone, tileFR (ngói Tây), tileVN (ngói mũi hài), wood, louvre (chớp lá sách), glass (2 ô: trái sáng đêm/phải
+  tối — emissive vào world.facadeMats), cutout (alphaTest: hàng con tiện + song sắt hoa cuộn), bronze (Phong, không gộp), biển tên
+  chính thức `signMaterial` (1 call). Hình: poly/quad, flatPoly (lõm/lỗ), box/box2, prism, lathe (gờ SẮC: mỗi đoạn profile vòng đỉnh
+  riêng; facets cho trụ vuông/bát giác), sweep (phào theo đường, mitre, tự lật pháp tuyến), tube, loft (điêu khắc/tượng), wall(L,
+  y0, y1, holes) trong khung `onWall(p0,p1)` (lỗ chữ nhật/vòm bán nguyệt/vòm thấp + má + nắp tối). Thành phần: PROFILE (cornice,
+  band, sill, plinth, architrave, coping), column (Tuscan/Doric), pier (+ bóng/búp sen), balustrade (HI con tiện 4 cạnh / LO tấm cắt),
+  ironFence, windowUnit (casement / chớp mở / chớp đóng / cửa gỗ; viền trát, bệ, lanh tô, đá khoá), steps, hipRoof, gableRoof, vnRoof
+  (mái chảy 4 dốc: đao cong lift/flare, võng sag, nóc ridgeK, mặt dưới gỗ + bìa dày), vnRidge (bờ nóc, bờ dải, đao, kìm, nguyệt +
+  2 rồng ống), dome (trống + vòm gân + đèn lồng), flagpole. LOD: `HI` (TIER ≥ 2), `lod(hi, lo)`, `seg(n)` (TIER 3 ×1, 2 ×0,75,
+  ≤ 1 ×0,5); band 'near' = noMerge + farHide r 220 m (cơ chế sẵn có, 0 JS/khung). Ngữ cảnh builder `k`: poly/centroid/lm/face/dir/
+  size/obb, `frameOBB()`/`frameFace()`/`frame()`, `toWorld/toLocal/polyLocal`, `baseAt`, `ground`, `roadAt`, `offStreet`,
+  `builder()`, `sign()`, `solid(ring,h)`, `collider`, `plant` (cây xếp hàng trước buildTrees). **(3) `tools/lm_check.mjs`** (node, không
+  GPU, `--both` TIER 3 + 1): tam giác/material, ước call (không tính flat), NaN, pháp tuyến, suy biến, đỉnh xa footprint, có va chạm —
+  ngân sách ≤ 6 call, ≤ 60 k (TIER 3) / ≤ 20 k (TIER 1). Bảng mẫu `_dummy.js` (dùng MỌI material, miễn ngân sách call): lm_check 23,8 k tam
+  giác TIER 3 / 6,3 k TIER 1, 0 NaN/suy biến; kiểm hướng pháp tuyến kit (node: vnRoof/hộp/cột/tường-lỗ/phào/mái/vòm/lan can — 0 sai
+  hướng). Cổng: `node --check` 4 tệp; diag `?lmproc=dummy` FULL RTX 4060 (tier 3) và LITE 890M (tier 1): "TẤT CẢ THỰC THỂ OK — 0 lỗi
+  JS"; ảnh LITE 890M: hộp Triển lãm cũ biến mất, bảng mẫu đủ chi tiết (con tiện = tấm cắt, rào song sắt hoa cuộn, mái đao cong + kìm +
+  nguyệt), 6 góc 60 fps, 249-316 call / 0,92-1,14 M tam giác cả cảnh. Mặc định (`LM_MODULES` toàn null) hook trả về ngay — 0 thay
+  đổi hình ảnh/perf so với dot3. **BẪY gặp khi làm**: worktree sparse loại CẢ `audit/` ⇒ diag chết ở checkHerokit (cần
+  `audit/herokit_keep_v1.json`) — sparse chỉ loại `/audit/550_pano_dai_trung_tam_hai_phong/` (113 MB còn lại). Khảo sát 8 địa danh (hiện trạng,
+  footprint/hướng, pano tham chiếu, đề bài kiến trúc): `C:/Users/Admin/hp-world-work/lmproc/survey.json`.
+- **2026-10-22 (LMPROC Triển lãm — `js/lm/trienlam.js`, nhánh `lm-trienlam` từ `lmproc` 2d930aa; Opus):** thay hộp dự phòng
+  `buildTrienLam` bằng nhà TỰ DỰNG theo footprint OSM 57,4 × 10 m (`k.frameOBB()`: +X = BẮC, +Z = mặt tiền ĐÔNG ra quảng trường
+  Lê Chân). Tỉ lệ đứng đo trên pano đối chiếu nội bộ (thước = nhịp trụ 3,16 m; 037 h270 gần chính diện, 427 h315, 002/421 h225,
+  036 h000): mặt mái 9,1 m, dầm diềm 7,2–8,8 m, sàn tầng 2 4,0–4,2 m, lan can ban công 4,0–5,2 m. **Cấu tạo:** 16 nhịp trụ khổng lồ
+  0,85 m suốt 2 tầng + hành lang lõm 2 m (tường trong có cửa sổ trệt + cửa đi kính tầng 2), lan can ĐẶC trắng ô panô lõm (tầng 2 +
+  tầng trệt), 2 nhịp đầu hồi đặc ≈ 3,4 m; nhịp lối vào (thứ 6 từ nam) = khối đặc 2 má + KHE nông 0,5 m rộng 1,5 m (cửa thép
+  'louvre' xám, ô văng xám ~3 m, màn lam đứng sáng phía trên) — ảnh 037 cho thấy KHÔNG phải nhịp thường; dầm diềm kem nhạt với nhóm
+  3 lỗ thông gió nhỏ mỗi nhịp; tấm mái đua 0,75 m mỏng + gờ coping; tường hồi nam (cửa sổ + ô văng + cục máy lạnh phía tây) / bắc
+  (cửa thép phía tây, tủ điện) trơn. **Phù điêu = trường độ cao SDF** (hàm `relief()` trong module, ghi thẳng bộ đệm Builder:
+  lưới đỉnh chung + pháp tuyến sai phân trung tâm = mặt vữa đắp TRÒN; màu nền tấm xám → khối nổi trắng theo độ cao, hốc tối): bố
+  cục TỰ SÁNG TÁC, không chép phù điêu thật (nam 4,2 × 6,4 m: thiếu nữ áo dài giơ cành phượng + cuộn giấy + mặt trời + chim + sóng;
+  bắc 4,0 × 5,6 m: thuyền buồm + hải âu + mặt trời + sóng; 2 nhịp đầu hồi mặt tiền 1,56 × 5,3 m: dây hoa phượng) — khối SDF:
+  `bump(d,h,soft)` mặt cắt 1/4 elip + `groove` khắc nếp áo/gân buồm; lưới 9 cm TIER ≥ 2, 20 cm TIER 1. **Chữ khung thép** dọc mép
+  mái 'TRUNG TÂM TRIỂN LÃM VÀ MỸ THUẬT THÀNH PHỐ' (đúng chữ trên công trình — tên công khai): canvas TRONG SUỐT + alphaTest 2 mặt
+  (material riêng, 1 call), chữ đậm không chân xanh #1d3a92 viền sáng, giãn NGANG cho vừa 47,2 m; khung ray + trụ + giằng chéo
+  'flat'. **BẪY dấu chồng tiếng Việt trên canvas:** Ể/Ố (2 dấu trên) + Ậ (dấu nặng dưới) bị CẮT khi đặt baseline theo % chiều
+  cao (lần 1 'TRIỂN' → 'TRIEN', 'PHỐ' → 'PHQ') ⇒ đo `measureText().actualBoundingBoxAscent/Descent` của cả dòng rồi co cỡ chữ +
+  đặt baseline = lề + ascent. **BẪY cổng http:** cổng 8261 bị agent khác bind 127.0.0.1 trước — `python -m http.server 8261`
+  (bind mọi giao diện) VẪN chạy được ⇒ lượt chụp đầu chụp NHẦM worktree của agent kia (ảnh vẫn hộp cũ) ⇒ luôn
+  `--bind 127.0.0.1` (trùng cổng báo lỗi ngay) + kiểm `GET /js/lm/<tên>.js` trong log server. Sân lát đá 6,5 m trước mặt tiền
+  (+0,1 m, theo ground). Va chạm: cả footprint cao 9,1 m. **Đo:** lm_check TIER 3 21,4 k tam giác / TIER 1 7,4 k, 5 call (stucco,
+  glass, louvre, stone, chữ; flat ≈ 0), 0 suy biến/NaN/đỉnh xa. A/B cùng phiên khoá GPU (`?lmproc=off` = nhánh hạ tầng) 24 góc
+  views_std + 9 góc Triển lãm: RTX 4060 tier 3: tổng call −0,12 %, tam giác +0,39 % (góc thấy nhà +0,7–1,2 % ≈ +21 k); 890M tier 1
+  (lite): call −0,18 %, tam giác +0,22 % (+7 k); hộp cũ + 9 cờ tốn 1–2 call hơn bản mới. 890M fps không đổi (59–60); RTX 4060 lượt
+  đầu lệch fps ngẫu nhiên (tl_air 58→34, máy dùng chung) ⇒ đo lặp 2 vòng A/B xen kẽ 3 góc: 60,0–60,5 fps cả hai, p95 18–19,5 ms. Cổng: node --check, lm_check --both, waterbfs, check_assets, check_herokit
+  708/708, diag full RTX 4060 + lite 890M 0 lỗi JS. Ảnh REAL|GAME + lượt lặp: `C:/Users/Admin/hp-world-work/lmproc/tl/`.
+
+- **2026-10-22 (LMPROC — TƯỢNG ĐÀI NỮ TƯỚNG LÊ CHÂN tự dựng, `js/lm/lechan.js`, nhánh `lm-lechan` từ `lmproc` 2d930aa):** thay GLB
+  Meshy (đã gỡ bản quyền) + bệ hộp xám + sân cũ world.js. **Đo từ ảnh (f = 478 px, nội bộ):** pano_421 h180 (Google 2024, 46 m, nhìn
+  ngang từ NAM) ⇒ tượng ~8,0-8,6 m chân→chóp mũ, bệ lộ ~2,1 m, **kiếm cầm NGANG ở hông trái, mũi chĩa ra SAU** (chính diện chỉ thấy
+  núm chuôi); pano_259 h270/h225 (ảnh người dùng 2020 — VỊ TRÍ/HƯỚNG LỆCH ~10°, đừng dùng đo khoảng cách) ⇒ dáng: mũ cao chóp ngọn
+  lửa, áo choàng xoè NHỌN ngang vai, tay phải chống nạnh (khuỷu ra ngoài), vạt xiêm lớn bay sang phải tượng ngang gối, gấu loe; bệ đá
+  ĐỎ NÂU (không xám) + dải chạm vàng nâu sát đỉnh; bàn lễ đá xám + 2 đèn đá; 3 bậc đá đỏ + má bậc granit hồng; trục lát đỏ ~8 m MỞ thẳng
+  ra phố (sân cũ có viền bụi CẮT NGANG trục — sai); 2 chậu đá xanh xám chạm + bonsai gần phố; 2 ô bụi mê cung cạnh bậc; chậu men đỏ +
+  tùng tầng phía sau; rào sắt đen thấp vườn trước; bảng giới thiệu xanh lam bên trái (nam). pano_428 (2024): đồng màu VÀNG sáng
+  (ảnh 2020 nâu sẫm hơn) ⇒ chọn vàng đồng 0xb68e4e. **Kỹ thuật:** tượng = 1 loft thân 22 vòng elip (nếp xiêm sin 7θ giảm dần lên eo,
+  gấu sau loe, sống mũi/má) + tube tay (Bézier) + tấm 2 mặt `sheet()` (loft mở + loft lật) cho áo choàng/vạt bay + lathe mũ/giáp vai,
+  phóng đều ×1,06 bằng ma trận Builder; mọi cây cắt tỉa (bụi vòm, tùng tầng, tán bonsai, viền bụi `hedgeGeometry`) dùng material DÙNG
+  CHUNG `hedgeMaterial()` của js/hedges.js qua `B.use('hedge', …)` + `appendGeo()` (chép BufferGeometry thế giới vào bộ đệm Builder) ⇒
+  gộp với bụi khác trong ô; biển = 1 canvas ATLAS (nửa trên bảng giới thiệu, nửa dưới bia 'NỮ TƯỚNG LÊ CHÂN') = 1 call. **Gỡ sân cũ:**
+  `suppress.groups` = Group bệ cũ (tâm LM.lechan) HOẶC mesh KHÔNG TÊN trong r 15,5 m (tấm lát, trục, 20 bụi vòm, 4 chậu + bụi, 3 cột cờ
+  + cờ) + names `lechan_hedge` + circles [bệ r 4,6 + 4 chậu cũ r 1,2] — BẪY: `suppress.circles/groups` của module GHI ĐÈ legacy (spread
+  `{...legacy, ...suppress}`) ⇒ phải nhắc lại collider/Group legacy. Đo trong game: removed objects 38, colliders 5 (đúng dự tính).
+  **Số đo:** lm_check TIER 3 23,5 k tam giác / TIER 1 12,5 k, ≈4 call (stone, bronze, hedge, biển; flat gộp), 0 NaN/suy biến
+  (`--margin 30`: không LM_POLY, sân rộng ±16 × −14…+22,5 m — lm_check mặc định hộp 10 m + 15 m). A/B cùng phiên `?lmproc=off`, 5 góc
+  (pano_259/428, lc_front/back/air): RTX 4060 tier 3 +2 call (+0,8 %), +24 k tam giác (+1,3 %); 890M tier 1 +1 call (+0,3 %), +10 k
+  (+1,0 %); fps chạm trần vsync 60 cả hai. diag full (4060) + lite (890M): "TẤT CẢ THỰC THỂ OK — 0 lỗi JS". **Chưa làm được (ngoài
+  quyền module):** cây đường phố trồng TRƯỚC hook (trees.js) vẫn đứng trên mép sân trước tượng (pano_259: thân cây giữa khung — ảnh thật
+  không có); mặt tượng chưa có nét (mắt/mày) — xa ổn, cận cảnh trơn. **BẪY QA:** cổng http.server phải RIÊNG (`--bind 127.0.0.1`): cổng
+  8241 trùng agent khác ⇒ ảnh chụp nhầm worktree người khác (lỗi 404 GLB lạ là dấu hiệu). Hàng đợi gpulock rất đông (8 builder) ⇒ duyệt
+  hình dáng bằng `shoot.mjs --swiftshader` (không khoá GPU, ~1 phút/góc, call/tam giác TẤT ĐỊNH để A/B — fps thì không), GPU chỉ cho lượt
+  cuối gộp 1 khoá (`gpulock.mjs run --gpu X -- bash chain.sh`: ảnh + perf bật/tắt + diag). Công cụ: `C:/Users/Admin/hp-world-work/lmproc/
+  lechan/` (mypair.py cặp REAL|GAME theo kích thước ảnh game, perfcmp.py, chain.sh, normtest.mjs, lcprobe.mjs đếm mesh hiển thị bật/tắt).
+
+- **2026-10-22 (LMPROC Quán Hoa — `js/lm/quanhoa.js`, nhánh `lm-quanhoa` từ `lmproc` 2d930aa):** thay GLB Meshy đã gỡ (hôm nay
+  chỉ còn dải xám trống + nhãn NPC "Bà Năm") bằng dãy ki-ốt TỰ DỰNG theo ảnh pano_407 h270/h315, 405 h135, 039 h000 (đối chiếu nội
+  bộ). Khung `frameOBB` (X dọc 49,6 m, +Z ra Hoàng Văn Thụ); dấu trục tự lật để ki-ốt DÀI đồ gia dụng ở đầu NAM như ảnh. **Hình:**
+  5 ki-ốt mở 4 phía (dài 8,4/5,4/5,4/6,4/5,2 × sâu 4,6-4,9 m, lùi tâm KZ −0,55 về tây chừa mặt trước), cột gỗ vuông 14 cm + chân đá,
+  giằng đầu cột, `vnRoof` chân mái 2,45 m, nóc +1,95 m, đua 0,78, đao cong NHẸ (lift 0,26 / flare 0,16 — ki-ốt chợ, không phải đình),
+  ridgeK 0,24 (ki-ốt vuông) / 0,42 (ki-ốt dài); bờ nóc + 4 bờ dải + 2 đầu nóc hất tự viết trong material `tileVN` (KHÔNG dùng
+  `vnRidge` vì nó ép `stucco` = thêm 1 call); bạt đỏ hắt trước 3 ki-ốt, bạt nilon che lưng/hông (lõi — xa vẫn đọc được "kín lưng");
+  14 ô dù chợ 8 múi 2 mặt + diềm (lathe `facets`, a0..a1 từng múi để sọc màu) gồm 2 ô ở MŨI BẮC đảo ngoài LM_POLY (~3-5 m, ảnh 405
+  h135 thấy sạp ngay góc phố); hàng hoá band 'near' (xô hoa 2 dạng vòm/cành ngẫu nhiên tỉ lệ, kệ bậc 3 tầng, vòng hoa trên giá 3
+  chân, quạt nan, đèn lồng, rổ, chồng ghế nhựa, thùng xốp/các-tông, hàng treo xà trước); nền lát đỏ hồng + ô xám (flat lõi 1 quad +
+  ô xám band near). Bảng cổ động đỏ sao vàng đầu bắc KHÔNG chữ/tranh. Không biển kinh doanh. **Màu chỉnh theo cặp ảnh** (vòng 1→3):
+  mái 0xa65c48 → 0x94503e (ảnh nâu đỏ bạc, bản đầu cam quá), lát 0xa65a50/xám 0x9a958e (tương phản gắt, ô ½ bước) → 0xa8746a/0xaaa49c
+  (ô 0,42 bước), ô dù màu cơ bản → bạc nắng (ảnh 407 h315). **Bài học:** (1) ki-ốt mở nhìn XUYÊN thấy trống trơn ⇒ cần khối che lưng
+  (bạt + hàng chất) mới giống chợ thật; (2) `lathe` 1 đoạn + `facets` + a0..a1 = múi dù phẳng rẻ (8 tam giác/múi/mặt); (3) hàng đồng
+  dạng (xô hoa vòm đều) trông như "bánh cupcake" ⇒ ngẫu nhiên tỉ lệ + 30 % dạng cành cao. **Số đo** (lm_check): TIER 3 28,4 k tam
+  giác, TIER 1 13,0 k; ≈ 4 call (tileVN + wood lõi, flat|near + wood|near; flat lõi nhập mesh màu ô); 0 NaN/suy biến/đỉnh xa; 5 vòng
+  va chạm ki-ốt cao 4,4 m + collider bảng; gỡ 5 collider r4 cũ. **A/B cùng phiên** (`?lmproc=off` vs mặc định, mỗi nhánh 2 lượt, lấy
+  MIN 2 lượt vì giao thông bật làm 1 lượt nhảy +16 % call): RTX 4060 tier 3 — 24 view chuẩn +0,30 % call / +0,20 % tam giác, quanh Quán
+  Hoa +4…7 call / +25…39 k tam giác (renderer.info, có thể gồm lượt bóng), 60 fps; 890M tier 1 (lite) — +0,22 % call / +0,30 % tam giác, quanh +3…5 call / +9…14 k,
+  60 fps. Cổng: node --check, waterbfs, check_assets, check_herokit 708/708, diag FULL RTX 4060 + LITE 890M "TẤT CẢ THỰC THỂ OK — 0
+  lỗi JS". Ảnh + cặp REAL|GAME:
+  `C:/Users/Admin/hp-world-work/lmproc/qh/` (it1-3_full, it1_lite, pairs1-3, ab_dgpu/ab_igpu).
+
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
   **Ổ C ĐẦY (ENOSPC lúc deploy):** 89 git worktree tích lại (~150 GB; mỗi bản có `audit/` ~2 GB + node_modules) — gộp xong nhánh nào

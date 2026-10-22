@@ -14,6 +14,7 @@ import {
   BRIDGE_WAYS, ELEVATED_RI, waterSD, WATER, R_POLY, TB_POLY, TB_BOX, TB_LEVEL, tbRamp, waterLevelAt,
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
+import { buildProcLandmarks, lmProcSites } from './lm/index.js';           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
 import { snapBankGrid, buildRiverbanks } from './riverbank.js';   // Đợt 3 W3-F: bờ kè sông (tường kè, dải dạo, lan can, đèn)
 import { trimRoadEnds, deckRoads } from './roadgraph.js';            // W3-F r4: phố cụt sát đầu cầu nâng + way cầu cho giao thông
 import { LM_SIZE, FACADE_SHORT_SIDE } from './mapdata.js';
@@ -17903,7 +17904,9 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // — bỏ nó làm sống lại 7 footprint máy học MS/GOOGLE (543 m², 2-3 tầng) trong sân, 1 khối che tháp chuông ở pano_255 h270/h315
     // (ảnh thật 10/2024 thấy tháp thông thoáng). Các vòng khác bỏ đi không làm sống lại nhà nào (đo claims trước/sau).
     fc(LM.cathedral[0], LM.cathedral[1], 25, 'cathedral_grounds');
-    fc(LM.dennghe[0] - LM_FACE.dennghe[0] * 9, LM.dennghe[1] - LM_FACE.dennghe[1] * 9, 14, 'dennghe_glb');
+    // LMPROC: khu đất địa danh tự dựng đang bật (js/lm/index.js TARGETS.site) — Đền Nghè: vòng khu đền thay vòng r14 GLB cũ
+    { const ps = lmProcSites(); for (const [n, P] of ps) claimPoly(P, 'landmark', 'lmproc_' + n);
+      if (!ps.some(([n]) => n === 'dennghe')) fc(LM.dennghe[0] - LM_FACE.dennghe[0] * 9, LM.dennghe[1] - LM_FACE.dennghe[1] * 9, 14, 'dennghe_glb'); }
     fc(LM.nhaken[0], LM.nhaken[1], 12, 'nhaken');
     claimBox(947, 800, 30, 27, 0, 'civic', 'cvh_thanhnien');
     claimBox(EXIM_TOWER.x, EXIM_TOWER.z, EXIM_TOWER.w / 2 + 0.5, EXIM_TOWER.d / 2 + 0.5, EXIM_TOWER.rot, 'landmark', 'eximbank_tower');
@@ -21358,6 +21361,9 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // Đền Tam Kỳ — thờ Quan lớn Tuần Tranh, bên hồ Tam Bạc
   placeGLB({ url: 'assets/dentamky.glb', name: 'Đền Tam Kỳ', fit: LM_FIT.dentamky, key: 'dentamky' });
   lmSolidGLB('dentamky', LM_FIT.dentamky, 'dentamky');   // va chạm = viền GLB (không phải LM_POLY nguyên khối)
+
+  // LMPROC (22/10/2026): địa danh TỰ DỰNG (js/lm/ — registry LM_MODULES) thay khối/GLB/collider cũ của key đã đăng ký (KNOWLEDGE §10)
+  await buildProcLandmarks(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB, lmOffStreet, veg });
 
   // ---------- ĐỢT ĐỊA DANH 2: procedural (chưa có ảnh đạt chuẩn) ----------
   // UBND TP / Hôtel de Ville — DỰNG LẠI procedural theo ảnh thật (mansard + dormer vòm +
