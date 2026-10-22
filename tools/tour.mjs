@@ -57,9 +57,27 @@ if (g.hpReadyMs) {
       // Chấm điểm tầm nhìn bằng QUẠT 5 TIA (1 tia giữa tới tâm địa danh + 4 tia ngang ±8°/±16°): tia giữa phải tới
       // được địa danh (chạm vật nằm trong/sát địa danh = chính nó), tia bên không được chạm tường trong nửa cự ly đầu
       // (1 tia giữa thoáng nhưng 2 bên là 2 bức tường sát camera = ảnh vẫn hỏng — lượt tour3 2026-10-04).
+      // BẪY (22/10/2026, góc nhnn (−293,−589) nhìn tường hông cách 5 m mà tia báo "thoáng"): nhà fabric RB01 (fab_main_*/fab_det_*)
+      // dựng đỉnh trong shader ⇒ THREE.Raycaster KHÔNG BAO GIỜ chạm; tia chỉ thấy GLB/cây/đạo cụ (trước gộp cây, một tán cây tình
+      // cờ chặn điểm này). Nên mọi tia còn đi bộ 2D trên chỉ mục footprint (window.__hp.footprints — nhà SỐNG + khối địa danh, có
+      // chiều cao): chạm khi tia còn thấp hơn đỉnh nhà tại đó.
+      const fp = hp.footprints;
+      const fpHit = (o, dir, far) => {
+        if (!fp || !fp.topAt) return null;
+        for (let s = 0.5; s <= far; s += 0.5) {
+          const x = o.x + dir.x * s, z = o.z + dir.z * s, top = fp.topAt(x, z);
+          if (top >= 0 && o.y + dir.y * s < top) {
+            const b = fp.buildingAt(x, z), l = b < 0 ? fp.landmarkAt(x, z) : null;
+            return { distance: s, point: new THREE.Vector3(x, o.y + dir.y * s, z), object: { name: b >= 0 ? 'nhà#' + b : 'lm:' + (l ? l.k : '?') } };
+          }
+        }
+        return null;
+      };
       const firstHit = (o, dir, far) => {
         rc.set(o, dir); rc.far = far;
-        try { return rc.intersectObjects(targets, true)[0] || null; } catch (e) { return null; }
+        let h3 = null; try { h3 = rc.intersectObjects(targets, true)[0] || null; } catch (e) { h3 = null; }
+        const h2 = fpHit(o, dir, h3 ? Math.min(far, h3.distance) : far);
+        return h2 && (!h3 || h2.distance < h3.distance) ? h2 : h3;
       };
       let best = null, tested = 0;
       for (const c of cands.slice(0, 60)) {

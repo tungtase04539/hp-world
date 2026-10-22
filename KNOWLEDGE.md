@@ -364,6 +364,8 @@ node --import ./tests/net/register.mjs tools/paving_check.mjs --strict   # (21/1
                                       # sông (js/paving.js) trên roadnet thật: hở/chồng/lấn nước/lấn nhựa/cao độ, nối uv, góc nút giao, 'wild' ri 82
 node tools/tour.mjs --port 8177 --out <dir>    # ~26 ảnh: mỗi địa danh trong vùng chơi nhìn từ 1 điểm pano thật
                                       # (raycast chọn điểm không bị che) + giao thông + đêm + vệ tinh — XEM BẰNG MẮT
+                                      # BẪY: THREE.Raycaster KHÔNG chạm nhà fabric (đỉnh dựng trong shader) ⇒ tia che
+                                      # đi bộ 2D trên __hp.footprints.topAt (22/10/2026, góc nhnn sát tường)
 node tools/perf.mjs --port 8177 [--quality lite]   # fps/p50/p95, draw call+tam giác (gồm shadow), ms CPU/khung,
                                       # ms giao thông, bootProfile từng bước, heap — kèm tier+GPU
 node tools/mobile.mjs --port 8177 --out <dir>  # viewport điện thoại dọc/ngang + cảm ứng giả lập (TIER 1)
@@ -712,6 +714,14 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   cổng là "near" mà không ghi cổng (pano_084 h135 hỏng). Cổng MONUMENT (kiểu 4,
   js/parcels.js) theo cột `mono` mới của facade_fp (1 = quân đội/tượng đài/khải hoàn/nghi lễ/ngôi sao; 2 = trang trí — chỉ khi nhà
   sau là công sở). BẪY: 'gatehouse' = chòi gác trường thường, không phải cổng trang trọng.
+- **Rà dư luật sau bản gọn (22/10/2026, `w7ra`; `docs/wave7/WP7-A.md` mục cuối):** (1) ki-ốt không ảnh (11d) KHÔNG áp lên nhà có
+  cạnh ≤ 1,5 m facadeLine phố p/s/t/r/w (pano_007 h315: nhà ống 2 T dãy Quang Trung thành lán tôn; 107 → 100). (2) Gợi ý cổng theo ảnh
+  xét MỌI đoạn polyline tường, mỗi gợi ý 1 cổng (trước: chỉ đoạn dài nhất, 1 cổng/dãy — 131 gợi ý ra 78 cổng có bằng chứng; nay 83;
+  thống kê `parcels.hints`). (3) BẪY cờ trang trọng: ghi chú NHÀ 'monumental … columns' tả KIẾN TRÚC chính nhà (pano_078 hiên cột sau
+  rào sắt), không phải cổng ⇒ quan sát NHÀ chỉ nhận cờ 1 (MONO_RX); cờ 2 (ORNATE) chỉ cho dòng openGround 'gate'. (4) Tường 13b để khe
+  ở miệng ngõ OSM (`alleyMouth`). (5) Claim tay (js/world.js `claimBox`) cắt NGANG nhà thật ⇒ citygen giết lô chồng > 20 %, nhà kề lộ
+  tường hông trơn có quảng cáo sơn: `ben_binh` từng phủ 12 m dải nam khối nhà thuộc địa (Overture + pano_221 h045) — kiểm claim mới
+  bằng footprint Overture trước khi đặt.
 ### Bằng chứng theo view: cây + đời sống phố (Đợt 6 W6-D, 21/10/2026)
 - **Chuỗi:** `audit/pano_read_v1/*.json` → `node tools/gen_view_evidence.mjs` → `js/view_evidence.js` (SINH, đừng sửa tay) →
   `js/viewev.js` → `js/trees.js` `plantStreetTrees` + `js/props.js`. Đọc thêm view (ds_pano_read) ⇒ chạy lại gen (≈ 0,4 s / 275 view,
@@ -1177,6 +1187,27 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (Đợt 7 phần còn lại — DATA FIX LEAD, nhánh `w7ra` từ dot3 848061d; Opus):** (1) **Góc tour `nhnn` (−293, −589) nhìn
+  tường "KHOAN CẮT BÊ TÔNG" KHÔNG do đợt 7** — hình 11 nhà quanh đó trùng byte ở 1b821a8/ea2fb6e/dot3; góc này xuất hiện từ lần gộp CÂY
+  (2cd0962): là ứng viên vòng dự phòng của tour, và `THREE.Raycaster` KHÔNG chạm nhà fabric (đỉnh dựng trong shader, `fab_main_*`) —
+  trước đó một tán cây tình cờ chặn. Tường là nhà THẬT 13269 lộ hông vì claim tay `ben_binh` (js/world.js) phủ 12 m dải nam khối nhà
+  thuộc địa trong khuôn viên tường (pano_221 h045; Overture z −604..−578) ⇒ citygen giết 5 lô (Overture phủ 74–91 %). Sửa: tour đi bộ
+  2D mọi tia trên `__hp.footprints.topAt` (nhà sống + khối địa danh, có chiều cao) ngoài tia Three; `ben_binh` mép bắc −590 → −578 (5
+  lô sống lại, không nhà nào khác đổi). Tour mới: nhnn đứng (−282, −668) thấy toà NHNN; port hết bức rào tôn kín khung, dinhhk hết
+  tường ngõ; thcstp nay sát một cây đa (cây — tia Three vẫn bắt GLB/cây, tán đa rủ không chắn tia giữa). (2) **A3b:** ki-ốt không ảnh
+  bỏ nhà có mặt phố (pano_007 h315 nhà ống 2 T Quang Trung thành lán tôn) 107 → 100. (3) **A4 / phản biện D3:** gợi ý cổng xét MỌI
+  đoạn polyline, nhiều cổng/dãy (78 → 83 cổng có bằng chứng); BẪY lộ ra: cờ ORNATE trên ghi chú NHÀ (pano_078 'monumental cultural
+  hall') dựng cổng portal bịa ⇒ quan sát nhà chỉ nhận cờ MONO_RX; 13b để khe ở miệng ngõ OSM (27 mẫu); D6 `FPD.open || []`; W7D-14
+  skip khi thiếu audit/; `tests/wave7_rest.test.mjs` (W7R-01..05, gồm kiểu 4 ⇒ ev, cổng không chồng). Sinh lại 2 lần md5 bằng nhau
+  (facade_fp 8bd077b1 không đổi, buildings_real 6e340239, herokit 8c43f176 — chỉ rbHash, view_evidence 46e68907 không đổi). Giám
+  khảo ghép cặp (k = 2): 138 view hình học bị ảnh hưởng (nhà/cổng/tường đổi trong nón ±55° ≤ 45 m; ab_select pixel không dùng được —
+  40 view đối chứng lệch trung vị 2,9 % do nhiễu render) mặt tiền sau 11 / trước 5 / hoà 122, khối nhà 4 / 3 / 131 — chưa kết luận,
+  KHÔNG thoái lui; 40 đối chứng 0/0/40 cả hai thành phần; $0,40. Perf A/B cùng phiên: RTX 4060 tier 3 (2 lượt xen kẽ — lượt 3 bỏ vì
+  khoá dGPU bị tác tử khác giữ > 40 phút) lệnh vẽ +0,22 %, tam giác +0,08 %, hpReady 8,60 → 8,41 s; Radeon 890M tier 1 lite (3 lượt)
+  lệnh vẽ −0,09 %, tam giác −0,04 %, hpReady 7,38 → 7,31 s. Cổng: node --check, waterbfs, check_assets (8b8e42c), check_herokit 708/708,
+  paving_check --strict, evlife_check, tests/ai + wave7_data + wave7_rest 126/126, pages 24/24, diag full (RTX 4060 t3) + lite (890M
+  t1) 0 lỗi JS, mobile OK, tour 27 ảnh 0 lỗi JS (chụp trên 890M vì khoá dGPU). Script/số đo: `hp-world-work/wave7/rest/`.
 
 - **2026-10-22 (gộp Đợt 0 vào dot3 + bài học ổ đĩa):** dot0merge (dot3 1b821a8 + dot0 3c84f0e) gộp tiếp vào dot3 sau nhánh cây; hộp
   cảnh báo vẽ-bằng-CPU (`.gpu-warn`) chuyển lên NGAY TRÊN nút Bắt đầu (màn tiêu đề Đợt 0 cao hơn — để ở cuối thì khuất dưới mép 720p).
