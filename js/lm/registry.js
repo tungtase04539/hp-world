@@ -20,7 +20,7 @@ export const LM_MODULES = {
   // ĐỢT 2 (23/10/2026): thay GLB Meshy ĐANG DÙNG — bật dòng (null → '<tên>.js') là GLB ở LM_REPLACES thôi nạp
   nhatho: 'nhatho.js', // Nhà thờ chính tòa — key 'cathedral' (THAY assets/nhatho.glb, 23/10)
   buudien: null,     // Bưu điện trung tâm — key 'postoffice'
-  ga: null,          // Ga Hải Phòng — key 'station_bldg'
+  ga: 'ga.js',       // Ga Hải Phòng — key 'station_bldg' (đợt 2: sảnh đồng hồ + 2 cánh vòm, thay ga.glb + lm_station_wings)
   chuahang: null,    // Chùa Dư Hàng — key 'chuahang'
   nhnn: null,        // Ngân hàng Nhà nước — key 'nhnn'
   nhahat: null,      // Nhà hát lớn — key 'opera' (chân dung Bác + băng rôn chữ chuẩn nằm trên GLB: builder phải tự dựng lại)
