@@ -1101,6 +1101,13 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - **D1-10/D1-11:** chỗ ngồi ghế đá giữ qua limbo/tiếp quản vì cùng một đối tượng phiên; nhật ký `seatedAt` so với `line.at` của chat
   (Date.now). Link hẹn ghi `characters.pos_*` + `pos_y = NULL` trước khi cấp vé (gateway dùng `pos_y` cũ cho chỗ 'saved'); `/v1/meet/revoke`
   nhận đúng 12 hex (tiền tố ngắn huỷ nhầm link). `GET /v1/meet/mine` phải đăng ký trước `/:code` (router khớp tuyến đầu tiên).
+- **Sóng E (D1-12/16/18/23):** ngân sách JS của spec (`acceptance/jsbudget.mjs`) đo mã NGUỒN còn chú thích (86,6 KB sau sóng E), nhưng
+  `tools/build_pages.mjs` gỡ hết chú thích + khoảng trắng bằng esbuild trước khi phát hành → dung lượng tải THẬT của Đợt 1 là 45,2 KB gzip
+  (`dot1/harness/jsbudget_release.mjs`). Trang QA: `__hp.net` là đối tượng `net.qa` (không có `social`/`chat()`); muốn gọi `net.social` từ
+  Playwright thì bắt `ctx` qua `__hp.hooks.on('frame', (dt, t, c) => …)`. Nút đặt tuyệt đối trong khung rộng 0 (bánh xe) bị co về bề rộng
+  tối thiểu → chữ gãy giữa từ; dùng `width: max-content` + `max-width`. Kẹp tâm vòng phải cộng nửa nút, không chỉ bán kính.
+  Vệt ổ gà: `probe.potholesNear` (phân loại theo khoảng cách tới tim phố) có thể trả ổ ở chỗ vỉa hè của PHỐ KHÁC đè lên ở ngã ba → đĩa nằm
+  dưới mặt vỉa hè (không thấy) — lệch giữa dò mặt đường và hình đã dựng, để D1-4/VL-G xử lý.
 
 ## 9. Deploy
 
