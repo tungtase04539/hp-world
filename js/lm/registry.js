@@ -22,7 +22,7 @@ export const LM_MODULES = {
   buudien: null,     // Bưu điện trung tâm — key 'postoffice'
   ga: 'ga.js',       // Ga Hải Phòng — key 'station_bldg' (đợt 2: sảnh đồng hồ + 2 cánh vòm, thay ga.glb + lm_station_wings)
   chuahang: 'chuahang.js',    // Chùa Dư Hàng — key 'chuahang' (thay assets/chuahang.glb + khối thủ tục 'lm_chuahang')
-  nhnn: null,        // Ngân hàng Nhà nước — key 'nhnn'
+  nhnn: 'nhnn.js',   // Ngân hàng Nhà nước — key 'nhnn'
   nhahat: null,      // Nhà hát lớn — key 'opera' (chân dung Bác + băng rôn chữ chuẩn nằm trên GLB: builder phải tự dựng lại)
 };
 

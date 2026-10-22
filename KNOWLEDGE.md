@@ -1565,6 +1565,22 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   dùng được; (2) gpulock nối đối số qua shell ⇒ `bash x.sh a "--quality lite"` mất cờ (890M chạy TIER 2) — viết cờ cứng trong tệp
   .sh; (3) vnRidge rồng/kìm trên nóc ngắn (< 4 m) đọc thành vòng "∞" ⇒ chỉ bật rồng khi khai `dragons: true`; bờ dải sáng
   (0xc4bcae) đọc như ống nhựa trắng ⇒ xám vữa 0x9e978a; (4) biển dưới đua mái: đặt dưới gầm mái ≥ 0,3 m (bản đầu bị gầm cắt nửa chữ).
+- **2026-10-23 (LMPROC đợt 2 — NGÂN HÀNG NHÀ NƯỚC thủ tục thay `assets/nhnn.glb`, nhánh `lm2-nhnn`):** `js/lm/nhnn.js` + dòng
+  registry `nhnn: 'nhnn.js'` (GLB 302 k tam giác + lite thôi nạp) + `"NGÂN HÀNG NHÀ NƯỚC"` vào `signTextAllowed` (chữ nổi diềm hiên).
+  Khung = `world.lmFit.nhnn` (+Z = Cù Chính Lan, +X = Nguyễn Tri Phương); thân 51 × 41,5 m, đỉnh attic 18,9 m (hộp GLB 51,5 × 19,8 ×
+  45,3). Hình theo ẢNH (pano_064/066/063/080/438): ốp GRANIT xám trắng xếp khối — material riêng `nn_ashlar` (canvas đá viên 0,9 ×
+  0,45 m so le, tile 3,6 m; vertex color nhân vào), tầng đế kẻ mạch + cửa thấp song sắt, 2 tầng cửa cao CHỚP XANH LÁ đóng (tầng 1 lan
+  can trong lòng cửa + mũ cửa công-xon), 4 khối góc nhô (cột tròn kẹp cửa đôi + ban công liền tầng 2, dải góc, attic), mặt +Z giữa lùi
+  ban công con tiện liền + lan can mái, mặt sau khối giữa nhô ban công trên công-xon, GIẾNG TRỜI giữa (vệ tinh/GLB thấy sân trong),
+  rào trước bệ đá cao + song xanh đậm dày, rào sau trụ vàng kem + song đen, trụ cổng mũ cầu góc +X+Z, 2 cây cau. **Ảnh thật: hiên CỘT
+  ĐÔI + bậc thềm ở mặt NGUYỄN TRI PHƯƠNG (+X, pano_064)** — GLB Meshy đặt hiên cột vào sân chữ U quay ra Cù Chính Lan (sai). **Số đo**:
+  lm_check T3 68,4 k tam giác / T1 21,8 k (vượt mốc chung 60/20 k — trong ngân sách việc 80/25 k: 150 cửa + lan can con tiện hình học
+  + song rào), 6 call T3 (nn_ashlar, stucco, louvre, glass, flat, sign) / 7 T1 (+cutout), 0 suy biến, far 0, 2 khối va chạm. Perf A/B
+  cùng phiên off/on/off/on 12 góc (8 pano + 4 cam), traffic off: RTX 4060 T3 fps 60/60, p95 17,6–18,7 ms cả 2 phía, +3…+13 call,
+  −190…−240 k tam giác; 890M T1 fps 60/60, p95 17,5–19,2 cả 2, +5…+19 call, −60…−75 k tam giác. diag full + lite 0 lỗi JS. 3 vòng chụp
+  so (`lm_compare` + góc hiên/phố/trên cao + tour, ảnh ngoài repo w2/nn/r1…r3*). BÀI HỌC: granit sáng cần màu đỉnh ≈ 0xf1f0eb + map
+  viên ~236 (bản đầu 0xe4e2db ra xám bẩn); chớp `louvre` tối đi ~40 % ⇒ màu đỉnh xanh SÁNG (0x6c9e6f) mới ra xanh lá như ảnh; cửa hẹp
+  ra "khe" khi nhìn xa ⇒ rộng 1,7–1,95 m.
 - **2026-10-23 (LMPROC ĐỢT 2 — hạ tầng THAY GLB Meshy đang dùng, nhánh `lm2`):** `js/lm/registry.js` (LM_MODULES + `LM_REPLACES` 6 GLB
   + chọn theo URL, không import) ⇒ module bật thì GLB không preload/đăng ký/va chạm; mặc định 6 dòng null = không đổi. Tên mesh
   `lm_opera_plinth`/`lm_opera_steps` để builder gỡ. Kit +14 thành phần kiến trúc Pháp/chùa (§5b), `_dummy2.js`, công cụ
