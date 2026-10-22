@@ -1154,6 +1154,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
     khi ghi: sha256 các phần nối lại = blob, nếu không → ném lỗi). Tóm tắt in `chia phần (OVERSIZE …)`; `dist.build.json` có
     `partBytes` + `split[{path, bytes, parts, sha256}]`; `_headers` `/assets/*` immutable áp cho các phần. Bản dựng 22/10 (w22-split):
     153 tệp, 144,2 MB, lớn nhất `assets/lechan.glb.part0` 24 MiB.
+    **Tệp NHỊ PHÂN** (đuôi `BINARY_EXT`: woff2, png, jpg, webp, ico, wasm…) → kind `'bin'`: chép NGUYÊN BYTE từ blob, lưới nội dung
+    quét bản latin1 (không gỡ chú thích). Tệp còn lại là văn bản: blob không phải UTF-8 hợp lệ → TỪ CHỐI (thêm đuôi vào `BINARY_EXT`),
+    không bao giờ đi qua `toString('utf8')` → `Buffer.from` (thay byte lạ bằng U+FFFD — lỗi trước 22/10/2026, xem §10).
     **TỪ CHỐI** khi: tệp > 25 MiB (không phải bản gốc OVERSIZE), > 20.000 tệp, đường dẫn khớp danh sách cấm (cứng trong code: audit/ server/ docs/ .claude
     node_modules .git .github *.md .env* khoá *secret* *credential*; tools/ và ảnh raster chỉ miễn khi ghi ĐÍCH DANH trong include;
     + `deny` của manifest), import/`new URL(…, import.meta.url)`/src/href tương đối trỏ tới tệp không có trong bản dựng.
@@ -1236,6 +1239,22 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-22 (w22-split FIXER vòng 2 — build_pages làm HỎNG mọi tệp nhị phân; phông Việt trên site rơi về phông hệ thống):**
+  phản biện vòng 2 xác nhận 2 phát hiện vòng 1 đã sửa (thử lại GLB có giới hạn; `&p=` trong URL phần) và bắt lỗi CŨ (có từ Đợt 0,
+  không do gói A): `planBuild` gán mọi tệp không phải GLB kind `'code'` → `cat-file … .toString('utf8')` → `buildPages` ghi
+  `Buffer.from(e.content)` ⇒ byte không hợp lệ UTF-8 thành U+FFFD (cỡ ~1,8×; kiểm cỡ vẫn qua vì `e.size` tính lại từ bản hỏng).
+  Site thật: `be-vietnam-pro-latin-400-normal.woff2` phát 38 165 B (git 21 168 B), 9 woff2 + 5 PNG biểu tượng hỏng, Chrome
+  "Failed to decode downloaded font" ⇒ chữ Việt hiện bằng Segoe UI, favicon/biểu tượng PWA không hiện. Sửa `tools/build_pages.mjs`:
+  `BINARY_EXT` → kind `'bin'` chép nguyên blob (lưới nội dung quét bản latin1); tệp văn bản mà blob không round-trip UTF-8 → TỪ
+  CHỐI dựng. Vì `/assets/*` đã phát `immutable` 1 năm, trình duyệt từng vào site giữ bản hỏng ⇒ URL phông thêm `?v=2` ở
+  `css/style.css` + `privacy.html` (đổi phông về sau: đổi tên tệp hoặc tăng v). Biểu tượng PNG CHƯA đổi URL (index.html/manifest.json
+  + tests/net/icons.test.mjs ghim đường dẫn; chỉ ảnh hưởng favicon/PWA đã cache) — làm khi chủ dự án muốn. **Kiểm**: tests/pages
+  35/35 + tests/net/icons (3 test mới: HEAD plan woff2/PNG là `'bin'` cỡ = blob; repo git tạm: dist trùng từng byte blob, `.dat`
+  không UTF-8 → từ chối; URL phông cùng `?v=` ≥ 2, tệp có thật). Dist dựng lại: 14/14 tệp nhị phân sha256 = blob git. Probe trình
+  duyệt (890M iGPU tier 1, gpulock): bản sửa 0 lỗi phông, 9/9 FontFace `loaded`, `icon-512.png` giải mã 512 px, màn tiêu đề hiện
+  Be Vietnam Pro; đối chứng dist cũ (F_dist): 18 "Failed to decode downloaded font", 9/9 FontFace `error`, ảnh biểu tượng lỗi.
+  LƯU Ý chạy test: `node --test tests/pages/` (đối số thư mục) lỗi trên Windows — dùng `node --test tests/pages/*.test.mjs`.
 
 - **2026-10-22 (w22-split FIXER vòng 1 — tải GLB hỏng không còn lặp vô hạn; cỡ phần nằm trong URL):** phản biện tái hiện: xoá
   `lechan.glb.part1` → 100 s có 1940 lần tải part0 (24 MiB/lần ≈ 46 GB), 1966 lỗi console, `assetsBusy()` không bao giờ lặng. Gốc:

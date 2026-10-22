@@ -8,7 +8,7 @@ import { ROBOTS_TXT, releaseText, stripHtml } from '../../tools/build_pages.mjs'
 import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { globToRegExp, compileRules, denyReason, selectFiles, checkOutput, checkRefs, planBuild, makeHeaders } from '../../tools/build_pages.mjs';
+import { globToRegExp, compileRules, denyReason, selectFiles, checkOutput, checkRefs, planBuild, buildPages, makeHeaders } from '../../tools/build_pages.mjs';
 import { parseIpRemoved, parseAssetsSha } from '../../tools/asset_urls.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -149,6 +149,80 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   const v = JSON.parse(p.plan.find((e) => e.path === 'version.json').content);
   assert.equal(v.sha, execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
   assert.match(v.date, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+});
+
+test('kế hoạch dựng từ HEAD: phông woff2 + biểu tượng PNG là kind \'bin\' (chép nguyên byte, không qua chuỗi UTF-8)', { skip: !haveAssets && 'thiếu ASSETS_SHA' }, () => {
+  const p = planBuild({ repo: ROOT, commit: 'HEAD', manifest: MANIFEST });
+  const bins = p.plan.filter((e) => /\.(woff2|png)$/i.test(e.path));
+  assert.ok(bins.some((e) => e.path.endsWith('.woff2')) && bins.some((e) => e.path.endsWith('.png')));
+  for (const e of bins) {
+    assert.equal(e.kind, 'bin', e.path);
+    assert.equal(e.content, undefined, `${e.path}: không được có bản chuỗi`);
+    assert.equal(e.size, Number(execFileSync('git', ['-C', ROOT, 'cat-file', '-s', e.oid], { encoding: 'utf8' }).trim()), `${e.path}: cỡ = blob git`);
+  }
+});
+
+test('URL phông có ?v=<n> ≥ 2 (woff2 hỏng đã bị cache immutable 1 năm trước 22/10/2026), cùng v ở style.css và privacy.html, tệp có thật', () => {
+  const vs = new Set();
+  for (const [f, base] of [['css/style.css', 'css'], ['privacy.html', '.']]) {
+    const urls = [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/url\("([^"]+\.woff2[^"]*)"\)/g)].map((m) => m[1]);
+    assert.ok(urls.length >= 6, f);
+    for (const u of urls) {
+      const m = u.match(/^([^?]+)\?v=(\d+)$/);
+      assert.ok(m && +m[2] >= 2, `${f}: ${u} thiếu ?v=<n≥2>`);
+      vs.add(m[2]);
+      assert.ok(fs.existsSync(path.join(ROOT, base, m[1])), `${f}: ${u} không có tệp`);
+    }
+  }
+  assert.equal(vs.size, 1, 'cùng một v cho mọi URL phông');
+});
+
+test('buildPages (repo git tạm): tệp nhị phân trong dist TRÙNG TỪNG BYTE blob git; tệp không UTF-8 với đuôi lạ → TỪ CHỐI', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-bin-'));
+  try {
+    const repo = path.join(dir, 'r');
+    const g = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    fs.mkdirSync(repo);
+    execFileSync('git', ['init', '-q', repo]);
+    g('config', 'user.email', 't@example.invalid'); g('config', 'user.name', 't'); g('config', 'core.autocrlf', 'false');
+    const glb = Buffer.alloc(64); glb.writeUInt32LE(0x46546c67, 0); glb.writeUInt32LE(2, 4); glb.writeUInt32LE(64, 8);
+    fs.mkdirSync(path.join(repo, 'assets')); fs.mkdirSync(path.join(repo, 'assets_lite'));
+    fs.writeFileSync(path.join(repo, 'assets/a.glb'), glb); fs.writeFileSync(path.join(repo, 'assets_lite/a.glb'), glb);
+    g('add', '-A'); g('commit', '-qm', 'assets');
+    const aSha = g('rev-parse', '--short=7', 'HEAD');
+    g('rm', '-rq', 'assets', 'assets_lite');
+    // byte giả ngẫu nhiên (xác định) gồm mọi giá trị 0x80–0xFF → chắc chắn KHÔNG phải UTF-8 hợp lệ
+    const bin = (n, seed) => { const b = Buffer.alloc(n); let x = seed; for (let i = 0; i < n; i++) { x = (x * 1103515245 + 12345) >>> 0; b[i] = x >>> 24; } return b; };
+    const font = Buffer.concat([Buffer.from('wOF2'), bin(3000, 7)]);
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), bin(2000, 9)]);
+    fs.mkdirSync(path.join(repo, 'js')); fs.mkdirSync(path.join(repo, 'assets/fonts'), { recursive: true }); fs.mkdirSync(path.join(repo, 'assets/icons'));
+    fs.writeFileSync(path.join(repo, 'assets/fonts/f.woff2'), font);
+    fs.writeFileSync(path.join(repo, 'assets/icons/i.png'), png);
+    fs.writeFileSync(path.join(repo, 'assets/fonts/x.dat'), bin(500, 11));
+    fs.writeFileSync(path.join(repo, 'index.html'), '<!DOCTYPE html><html><head><title>t</title><link rel="icon" href="assets/icons/i.png"></head><body><script type="module" src="js/main.js"></script></body></html>\n');
+    fs.writeFileSync(path.join(repo, 'js/main.js'), "import './assets.js';\nimport './world.js';\nimport './vehicles.js';\n");
+    fs.writeFileSync(path.join(repo, 'js/world.js'), "export const W = ['assets/a.glb'];\n");
+    fs.writeFileSync(path.join(repo, 'js/vehicles.js'), 'export const V = 1;\n');
+    fs.writeFileSync(path.join(repo, 'js/glbparts.js'), 'export const GLB_PART_BYTES = 1000;\n');
+    fs.writeFileSync(path.join(repo, 'js/assets.js'), [
+      "import './glbparts.js';",
+      `const ASSETS_SHA = '${aSha}';`,
+      'const OVERSIZE = new Set([]);',
+      "export const IP_REMOVED = new Set([].map((n) => 'assets/' + n + '.glb'));",
+      'export const U = [OVERSIZE, ASSETS_SHA];', ''].join('\n'));
+    g('add', '-A'); g('commit', '-qm', 'code');
+    const base = [{ glob: 'index.html' }, { glob: 'js/**/*.js' }, { glob: 'assets/fonts/*.woff2' }, { glob: 'assets/icons/i.png' }];
+    // đuôi lạ, không phải UTF-8 → planBuild từ chối thay vì lặng lẽ thay byte bằng U+FFFD
+    const bad = planBuild({ repo, commit: 'HEAD', manifest: { include: [...base, { glob: 'assets/fonts/x.dat' }] } });
+    assert.ok(bad.errors.some((e) => /^assets\/fonts\/x\.dat: không phải UTF-8 hợp lệ/.test(e)), bad.errors.join('\n'));
+    const out = path.join(dir, 'dist');
+    const r = buildPages({ repo, commit: 'HEAD', out, manifest: { include: base } });
+    assert.equal(r.plan.find((e) => e.path === 'assets/fonts/f.woff2').kind, 'bin');
+    assert.ok(fs.readFileSync(path.join(out, 'assets/fonts/f.woff2')).equals(font), 'woff2 trong dist = blob git từng byte');
+    assert.ok(fs.readFileSync(path.join(out, 'assets/icons/i.png')).equals(png), 'PNG trong dist = blob git từng byte');
+    const marker = JSON.parse(fs.readFileSync(out + '.build.json', 'utf8'));
+    assert.deepEqual(marker.files.find(([f]) => f === 'assets/fonts/f.woff2'), ['assets/fonts/f.woff2', font.length]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('kế hoạch dựng với manifest cho phép audit/** → có lỗi, buildPages sẽ không ghi', { skip: !haveAssets && 'thiếu ASSETS_SHA' }, () => {

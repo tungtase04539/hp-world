@@ -162,6 +162,9 @@ export const CONTENT_DENY = [
 // được có trong BẤT KỲ tệp phát hành nào (lib/: kiểm trên bản đã gỡ cả chú thích giấy phép). Ngoại lệ DUY NHẤT: cụm chữ đích danh
 // trong manifest "provenanceAcknowledged" (vd. ghi công giấy phép "Google Open Buildings" — CC BY 4.0 bắt buộc ghi), đếm ≤ maxHits.
 export const PROVENANCE = /\baudit\/|street[ _-]?view|google/i;
+// Đuôi tệp NHỊ PHÂN được chép nguyên byte (kind 'bin'). Tệp còn lại xử lý như văn bản UTF-8 (gỡ chú thích, lưới nội dung) —
+// tệp không phải UTF-8 hợp lệ mà thiếu ở đây thì planBuild TỪ CHỐI (không lặng lẽ làm hỏng). GLB đi đường riêng (kind 'glb').
+export const BINARY_EXT = /\.(?:woff2?|ttf|otf|eot|png|jpe?g|webp|gif|avif|ico|bmp|ktx2|basis|wasm|bin|mp3|ogg|wav|m4a|mp4|webm|zip|gz|br)$/i;
 const PROVENANCE_ALL = new RegExp(PROVENANCE.source, 'gi');
 const lineOf = (src, idx) => src.slice(0, idx).split('\n').length;
 
@@ -486,7 +489,9 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const blobs = tree.filter((e) => e.type === 'blob' && e.mode !== '120000');   // bỏ symlink
   const { files, refused } = selectFiles(blobs.map((e) => e.path), rules);
   for (const r of refused) errors.push(`${r.path}: khớp include nhưng bị CẤM (${r.why})`);
-  const plan = files.map((p) => ({ path: p, oid: byPath.get(p).oid, size: byPath.get(p).size, kind: 'code' }));
+  // tệp NHỊ PHÂN (phông, PNG…) → kind 'bin': chép NGUYÊN BYTE từ blob git, không qua chuỗi UTF-8 (trước 22/10/2026 mọi tệp
+  // không phải GLB là 'code' → toString('utf8') + Buffer.from() thay byte lạ bằng U+FFFD: woff2/PNG trên site hỏng, ~1,8× cỡ)
+  const plan = files.map((p) => ({ path: p, oid: byPath.get(p).oid, size: byPath.get(p).size, kind: BINARY_EXT.test(p) ? 'bin' : 'code' }));
 
   // 2. GLB từ ASSETS_SHA
   const assetsJs = show('js/assets.js');
@@ -544,7 +549,22 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const text = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
   for (const e of plan) {
     if (e.kind === 'glb') continue;
-    let src = e.content != null ? e.content : gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8');
+    if (e.kind === 'bin') {
+      // không gán e.content (buildPages chép blob nguyên byte); lưới nội dung chạy trên latin1 (1 byte = 1 ký tự, không mất
+      // byte nào) để chuỗi ASCII lộ trong tệp (siêu dữ liệu tEXt của PNG…) vẫn bị quét khoá / "Google" / C:/Users
+      const c = checkContent(e.path, gitRun(repo, ['cat-file', 'blob', e.oid]).toString('latin1'), rules);
+      errors.push(...c.errors);
+      if (c.provenance) { provenance.push(e.path); provenanceHits[e.path] = c.provenance; }
+      continue;
+    }
+    let src;
+    if (e.content != null) src = e.content;
+    else {
+      const raw = gitRun(repo, ['cat-file', 'blob', e.oid]);
+      src = raw.toString('utf8');
+      // tệp xử lý như văn bản phải là UTF-8 hợp lệ — nếu không, Buffer.from(src) khi ghi sẽ làm HỎNG byte (nhị phân lọt lưới)
+      if (!Buffer.from(src, 'utf8').equals(raw)) { errors.push(`${e.path}: không phải UTF-8 hợp lệ (tệp nhị phân?) — thêm đuôi vào BINARY_EXT trong tools/build_pages.mjs để chép nguyên byte`); continue; }
+    }
     // 4. mã: GỠ CHÚ THÍCH (esbuild) — bản phát hành là e.content; lưới nội dung chạy trên bản đã gỡ (lib/: gỡ cả giấy phép)
     let check = src;
     const orig = src;
