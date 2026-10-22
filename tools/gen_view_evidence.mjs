@@ -17,7 +17,8 @@
 //     stalls, umbrellas, stools (0/1), people, wires (0 none … 3 dense_tangle), poles, crowdBits (bit1 sidewalkL occupied,
 //     bit2 sidewalkR occupied, bit4 = ĐÃ ĐỌC nhóm cây — chưa đọc thì ρtL/ρtR = −1, bit8 = ghi chú nhắc hàng rào cây 'hedge'), conf (×100)
 //   VIEW_TREES (VIEW_TREES_STRIDE = 8 số/nhóm): viewIdx, θ0·10, θ1·10 (độ, trái âm), half (0 trái / 1 phải / 2 ahead),
-//     depth (0 near / 1 mid / 2 far), count, species (TREE_SP), canopy (0 small / 1 medium / 2 large)
+//     depth (0 near / 1 mid / 2 far), count, species (TREE_SP), canopy (0 small / 1 medium / 2 large; +4 = nhóm shrub_potted là
+//     HÀNG RÀO CÂY — mục openGround/buildings ghi 'hedge' phủ nhóm, xem HEDGE_MIN_DEG)
 // View ảnh hỏng (usable false) bỏ qua. View có "usable" nhưng không đọc được đường (scene không phải phố) vẫn giữ: số 0 cũng là
 // bằng chứng (ảnh không có xe/cây).
 import fs from 'fs';
@@ -110,6 +111,26 @@ const st = { views: views.length, panos: byPano.size, treesNM: 0, bikes: 0, cars
 // thay 8/6/8 → sai số đếm TB 6,76 → 6,72 (không đáng kể; ca thừa xe 164_h135/371_h225 KHÔNG do sàn) ⇒ giữ 8/6/8 (bản đã chụp kiểm).
 const FLOOR_T = +arg('--floor-t', 8), FLOOR_B = +arg('--floor-b', 6), FLOOR_C = +arg('--floor-c', 8);
 const dens = (n, L, floor) => (L <= 0 ? (n > 0 ? -1 : -1) : Math.round(1000 * n / Math.max(L, floor)));
+// HÀNG RÀO CÂY THEO NHÓM (FIXER w7rint vòng 1, phản biện D1): cờ 'hedge' theo VIEW (bất kỳ ghi chú nào, kể cả ghi chú nhà) biến MỌI
+// nhóm bụi/chậu của view thành hàng bụi liền (1.767 bụi hàng rào ≈ 1,9× số ảnh đếm) ⇒ nay chỉ nhóm shrub_potted rộng ≥ HEDGE_MIN_DEG°
+// mà một mục openGround/buildings CÓ GHI CHÚ 'hedge' của CÙNG camera (mọi hướng — ghi chú hàng rào hay nằm ở view kề không đếm nhóm
+// bụi: 064_h225, 195_h270) phủ ≥ ½ khoảng LA BÀN của nhóm mới là hàng rào: mã trong trường canopy (+4; chỉ nhóm bụi/chậu — bộ đọc cây
+// bỏ qua species 8). Cờ 8 theo view giữ để tra cứu.
+const HEDGE_MIN_DEG = 6, dAng = (a, b) => ((a - b + 540) % 360) - 180;
+const hedgeArcs = new Map();   // pano → [[tâm la bàn, bề rộng]]
+for (const v of views) {
+  for (const e of [...(v.j.openGround || []), ...(v.j.buildings || [])]) {
+    if (!e || !/hedge/i.test(String(e.notes || '')) || !(+e.x0 >= 0) || !(+e.x1 >= 0)) continue;
+    let a0 = thOf(+e.x0), a1 = thOf(+e.x1); if (a1 < a0) [a0, a1] = [a1, a0];
+    let l = hedgeArcs.get(v.pano); if (!l) hedgeArcs.set(v.pano, (l = []));
+    l.push([v.H + (a0 + a1) / 2, Math.max(0.5, a1 - a0)]);
+  }
+}
+const groupHedge = (v, t0, t1) => {
+  if (t1 - t0 < HEDGE_MIN_DEG) return false;
+  const gm = v.H + (t0 + t1) / 2, gw = t1 - t0;
+  return (hedgeArcs.get(v.pano) || []).some(([am, aw]) => { const dl = dAng(gm, am); return Math.min(aw / 2, dl + gw / 2) - Math.max(-aw / 2, dl - gw / 2) >= 0.5 * gw; });
+};
 views.forEach((v, vi) => {
   const j = v.j, sl = j.streetLife || {}, sc = j.scene || {};
   const tcnt = [0, 0, 0];
@@ -117,7 +138,9 @@ views.forEach((v, vi) => {
     const sp = TREE_SP.indexOf(g.species), dp = DEPTH.indexOf(g.depth), half = ['left', 'right', 'ahead'].indexOf(g.side);
     if (sp < 0 || dp < 0 || half < 0 || !(g.count > 0)) continue;
     let t0 = thOf(+g.x0), t1 = thOf(+g.x1); if (t1 < t0) [t0, t1] = [t1, t0];
-    TR.push(vi, Math.round(t0 * 10), Math.round(t1 * 10), half, dp, Math.min(99, g.count | 0), sp, Math.max(0, CANOPY.indexOf(g.canopy)));
+    const gh = sp === 8 && groupHedge(v, t0, t1);
+    if (gh) { st.hedgeGroups = (st.hedgeGroups || 0) + 1; st.hedgeShrubs = (st.hedgeShrubs || 0) + Math.min(99, g.count | 0); }
+    TR.push(vi, Math.round(t0 * 10), Math.round(t1 * 10), half, dp, Math.min(99, g.count | 0), sp, Math.max(0, CANOPY.indexOf(g.canopy)) + (gh ? 4 : 0));
     st.groups++; st.sp[g.species] = (st.sp[g.species] || 0) + g.count;
     if (dp < 2 && sp !== 8) tcnt[half] += g.count;
   }
@@ -146,7 +169,7 @@ views.forEach((v, vi) => {
 const txt = '// SINH TỰ ĐỘNG bởi tools/gen_view_evidence.mjs từ ' + READ + ' (đọc ảnh Street View thật theo từng view) — ĐỪNG SỬA TAY.\n'
   + '// VIEW_EV 18 số/view: X·10, Z·10, H, scene, ρtL, ρtR, ρbL, ρbR, ρcL, ρcR (cây/xe máy/ô tô trên 1 m dải nhìn thấy ×1000, −1 = không\n'
   + '// dùng), stalls, umbrellas, stools, people, wires(0..3), poles, occupied(bit1 trái, bit2 phải) | 4 đã đọc nhóm cây | 8 hàng rào cây, conf·100 — xem đầu tools/gen_view_evidence.mjs.\n'
-  + '// VIEW_TREES 8 số/nhóm: view, θ0·10, θ1·10, half(0 trái/1 phải/2 ahead), depth(0 near/1 mid/2 far), count, species, canopy(0..2).\n'
+  + '// VIEW_TREES 8 số/nhóm: view, θ0·10, θ1·10, half(0 trái/1 phải/2 ahead), depth(0 near/1 mid/2 far), count, species, canopy(0..2; +4 = nhóm bụi/chậu là HÀNG RÀO CÂY).\n'
   + 'export const VIEW_EV_STRIDE = 18;\nexport const VIEW_TREES_STRIDE = 8;\n'
   + 'export const TREE_SP = ' + JSON.stringify(TREE_SP) + ';\n'
   + 'export const VIEW_EV = [' + EV.join(',') + '];\n'

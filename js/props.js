@@ -555,7 +555,16 @@ function makeRoadIndex(ROADS_DT, HW, SW) {
     }
     return false;
   }
-  return { blocked, carriageGap, wideAt, nearCross, segs };
+  // hướng (đơn vị) của trục phố GẦN NHẤT trong ô lưới của (x,z) — mép vỉa/bồn cây chạy dọc nó; null nếu ô không có phố
+  function tangentAt(x, z) {
+    const a = map.get(key(Math.floor(x / CELL), Math.floor(z / CELL))); if (!a) return null;
+    let best = 1e9, bs = null;
+    for (const id of a) { const s = segs[id], d = segD(x, z, s) - s[4]; if (d < best) { best = d; bs = s; } }
+    if (!bs) return null;
+    const dx = bs[2] - bs[0], dz = bs[3] - bs[1], L = Math.hypot(dx, dz);
+    return L > 1e-6 ? [dx / L, dz / L] : null;
+  }
+  return { blocked, carriageGap, wideAt, nearCross, tangentAt, segs };
 }
 // MẶT ĐI ĐƯỢC của bộ dựng đường CŨ (world.js layRoad, dot3 trước WP6 roadnet) — để prop đứng ĐÚNG mặt đang vẽ, không
 // lơ lửng (phản biện WP7: hằng LAND_H+SIDEWALK_TOP = +0,25 m nổi +0,07 trên vỉa p/s/t và +0,24 trên phố r):
@@ -907,6 +916,7 @@ export function buildProps(ctx) {
     OCC: { POLE: OCC_POLE, SHOP: OCC_SHOP, BIKE: OCC_BIKE, PED: OCC_PED, CAR: OCC_CAR, MKT: OCC_MKT }, addCollider: ctx.addCollider, R_MAX,
     SHOP_SIGNS, MARKETS: PROPS_MARKETS, evidence: PROPS_EVIDENCE, st: slStats, LITE, ROADS_DT,
     bldFloors: fp ? (x, z) => { const b = fp.grid.at(x, z); return b >= 0 ? fp.D.floors[b] : 0; } : null,   // Đ3-W5-C (dây leo theo số tầng)
+    featured: (x, z) => fcGrid.hit(x, z) || avoid(x, z) || clearAt(x, z),   // vòng giữ trống địa danh/công trình (lọc lấy mẫu ô 6.1)
   };
   marketLevels(SL);
 

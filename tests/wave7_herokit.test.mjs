@@ -34,13 +34,14 @@ test('D4-03 khối SHOP_SIGNS giữ lưới an toàn thương hiệu + dùng n�
 
 test('D1-01 mặt nạ mặt: bit hợp lệ, chỉ trên chương trình có mặt nạ, hàm runtime khớp', () => {
   const MASKP = new Set([HP.SCHOOL, HP.OFFICE, HP.BANK, HP.HOTEL, HP.STORE, HP.COLONNADE]);
-  let n = 0;
+  let n = 0, nCo = 0;
   for (let i = 0; i < HERO.length; i++) {
     const h = HERO[i]; if (h.length <= 8) continue;
     n++;
     const m = h[8], ag = m & 0xffff, co = Math.floor(m / 65536);
     assert.ok(Number.isInteger(m) && m > 0 && m < 2 ** 32, `mặt nạ ${m}`);
-    assert.ok(ag > 0, 'có mặt nạ thì phải có cung đồng ý');
+    // FIXER w7rint vòng 1 (D7): mặt nạ CHỈ cung chống (không cung đồng ý) hợp lệ — ảnh ≤ 30 m gọi mặt đó là nhà ống
+    if (!ag) { assert.ok(co > 0, 'mặt nạ khác 0 phải có cung đồng ý hoặc chống'); nCo++; }
     assert.equal(ag & co, 0, 'một cung không vừa đồng ý vừa chống');
     assert.ok(MASKP.has(h[2]), `chương trình ${HERO_PROG[h[2]]} không có mặt nạ`);
     for (let s = 0; s < 16; s++) {
@@ -50,7 +51,8 @@ test('D1-01 mặt nạ mặt: bit hợp lệ, chỉ trên chương trình có m�
     }
   }
   assert.ok(n >= 300, `ít nhất 300 hero có mặt nạ (có ${n})`);
-  assert.equal(HERO_META.faceMask.masked, n);
+  assert.equal(HERO_META.faceMask.masked + (HERO_META.faceMask.contraOnly || 0), n);
+  assert.equal(HERO_META.faceMask.contraOnly || 0, nCo);
 });
 
 test('D1-02 hero không mặt nạ (giữ) nhận mọi mặt; buildHero bỏ mặt chống', () => {

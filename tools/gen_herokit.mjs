@@ -137,7 +137,9 @@ function faceMask(bi, best, all) {
     if (contra[s] >= 0.15 && contra[s] > 2 * a3) cm |= 1 << s;
     else if (agree[s] > 0) am |= 1 << s;
   }
-  if (!am) { maskStat.noAgree++; return 0; }
+  // FIXER w7rint vòng 1 (phản biện D7): không cung đồng ý (chương trình chỉ từ quan sát > 60 m) vẫn GIỮ cung chống — ảnh ≤ 30 m
+  // gọi mặt đó là nhà ống ⇒ không đồ 3D hero ở mặt đó (bản trước trả 0 = bỏ luôn cung chống). Runtime chỉ đọc 16 bit cao.
+  if (!am) { maskStat.noAgree++; if (!cm) return 0; maskStat.contraOnly = (maskStat.contraOnly || 0) + 1; return cm * 65536; }
   maskStat.masked++; if (cm) maskStat.contraFaces++;
   return am + cm * 65536;
 }

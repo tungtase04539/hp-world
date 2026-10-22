@@ -868,6 +868,14 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   chụp trừ khi ảnh hướng đó có cây gần phủ đúng giữa khung; có view thấy gốc trong ±42° với NHÓM CÂY GẦN phủ góc ±8° và ĐỦ RỘNG GÓC
   (mỗi cây ≥ 0,5 · 2·atan(2,5/d) — trung vị nhóm "near" 1 cây chỉ 12° = cây 10–25 m cùng phương; nhóm 1 cây chạm mép khung miễn).
   Áp cho MỌI nguồn cây (hàng cây phố, ngõ, sân vườn, cây non quảng trường, dời/bỏ ở buildTrees).
+  **FIXER w7rint vòng 1 (22/10):** (1) BẰNG CHỨNG ÂM: view đã đọc thấy gốc GIỮA KHUNG NHẤT (|θ| ≤ `NEAR_CAM.NEG` 24° — 8 hướng cách
+  45° nên luôn có) QUYẾT; nó KHÔNG có nhóm cây gần nào phủ ±8° (không xét bề rộng góc) ⇒ cấm (`why: 'photo-neg'`), dù view khác thấy ở
+  mép (pano_251_h270: thân cây che biển 'NGÂN HÀNG' chỉ nhờ h315 θ −35,7°). Trên 102 cây `src 7` cũ: cấm đúng 9 cây phản biện chỉ
+  (105, 112, 129, 172, 251, 316, 455, 462, 520). (2) ĐÃ THỬ và BỎ: bề rộng góc theo nhãn tán (R 2/3/4 m, WIDTH 0,55 — loại 471_h135/
+  498_h090 "thân sát ống kính, cây thật 8–12 m"): giám khảo cây xanh FIX↔INT trên 32 view đổi cây 3:21, mất cả cây gần có thật
+  (121_h090, 189_h000) — tán cây gần bị khung CẮT nên bề rộng góc đánh giá THẤP cây gần; NEG đòi bề rộng cũng cấm nhầm 189. Giữ luật
+  gốc 2,5 m / 0,5. Khoảng cách hạt = vạch hố cây gần nhất trên tia (đôi khi gần hơn cây thật — còn treo). Kiểm offline:
+  `hp-world-work/wave7/rest/fix1/nearcheck.mjs`, `near471.mjs`.
 - **Hạt cây sát camera (`evNearTreeSeeds`, trồng TRƯỚC hàng cây, `src: 7`):** mỗi nhóm cây gần của view đã đọc → tia la bàn H + θ (giữa
   nhóm; ≥ 2 cây thêm ¼, ¾) → khoảng cách tới DẢI HỐ CÂY gần nhất (`treePitLine`, phố p/s/t/r) 2,5–6 m → `ok()` như hàng cây. Loài/tán
   từ nhóm (exact). KHÔNG gieo cau/cọ: hàng cau ảnh thật đa số trong SÂN sau rào (pano_230_h135/537_h045: tia chạm hố cây 3 m, cau thật
@@ -876,13 +884,25 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
   (near 2,5–18 m, mid 9–40 m): gặp MẶT TIỀN → chậu 0,55 m trước tường; gặp claim 'park' → bụi đất 0,8 m vào trong; camera trên lòng
   đường mà tia qua vỉa không gặp gì → bụi/bồn mép trong vỉa; có MÉP ĐẤT → nước/lòng đường (dải dạo kè, quảng trường) → 0,6 m trước mép
   (bản đầu đặt ở tầm tối thiểu ⇒ VÒNG CUNG bụi quanh camera pano_206; bản 2 đặt ở bó vỉa ⇒ hàng bụi chắn trước camera pano_517 trong khi
-  ảnh có chậu ở chân lan can). View có ghi chú 'hedge' (cờ 8 trường 16 của `VIEW_EV`, gen_view_evidence — 513 view) mà đích là vườn/vỉa →
-  HÀNG bụi lá nhỏ liền nhau cách 0,7 m. Chậu "nền" ngẫu nhiên W4-B (4 % ô) CHỈ còn nơi không camera đọc ảnh nào thấy (`evShrub` null); cửa
+  ảnh có chậu ở chân lan can). ~~View có ghi chú 'hedge' (cờ 8 theo VIEW)~~ — FIXER vòng 1: cờ theo view (kể cả ghi chú NHÀ) biến MỌI
+  nhóm của view thành hàng rào (1.767 bụi ≈ 1,9× số ảnh đếm, nhóm chậu 1–2 cây thành tường bụi) ⇒ nay HÀNG RÀO là thuộc tính NHÓM:
+  mục openGround/buildings ghi 'hedge' của CÙNG camera (mọi hướng — ghi chú hàng rào hay ở view kề không đếm nhóm bụi: 064_h225,
+  195_h270) phủ ≥ ½ khoảng LA BÀN của nhóm và nhóm rộng ≥ 6° (gen_view_evidence `groupHedge`, mã canopy +4 trong `VIEW_TREES` — chỉ
+  nhóm species 8; 258 nhóm / 839 bụi) mà đích là vườn/vỉa → HÀNG bụi lá nhỏ liền cách 0,7 m (≤ 28). Trần "≤ số đếm + 2" ĐÃ THỬ và BỎ:
+  giám khảo cây xanh thua ở hàng rào cắt tỉa liền có thật (ảnh đọc đếm hàng rào dài là 1–3 "bụi"). **Mỗi bụi thật MỘT lần:** trong một camera nhóm view kề trùng phương (trùng ≥ ½ khoảng rộng hơn
+  hoặc tâm lệch ≤ 6°, near/mid lẫn nhau, 2 pano trùng toạ độ) chỉ giữ bản giữa khung nhất (số bụi = lớn nhất) — `viewev.evShrubGroups`,
+  bỏ 330/1.644; giữa camera: nhóm xếp theo khoảng cách tia (camera gần trước), điểm giữa nhóm trong 1,2 m vật đã đặt từ camera KHÁC ⇒ bỏ.
+  Claim 'landmark'/'civic'/'cell' (sân địa danh tự dựng LMPROC, công sở, ô công trình — KHÔNG có trong lưới nhà) = tường cho tia + cấm
+  đặt; điểm đặt còn qua `P.featured` (vòng giữ trống công trình, cùng lọc ô 6.1). Bồn dài nằm DỌC trục phố gần nhất
+  (`roadIdx.tangentAt`; quy ước props `E.set(0,h,0)` ⇒ trục X → (cos h, −sin h) ⇒ h = atan2(−uz, ux) — bản đầu +π/2 làm bồn nằm
+  DỌC TIA); chậu trước tường lùi theo tia tới khi cả chân chậu (bồn ±0,6 · ±0,22 m, chậu ±0,27 m) ra khỏi nhà (tia xiên: 0,55 m dọc tia
+  < 0,55 m vuông góc). Trạng thái điểm dò tia nhớ đệm theo ô 0,5 m. Atlas lá `props_green` lưu PREMULTIPLIED + shader chia alpha, giải
+  sRGB, bù alpha theo mip (như trees.js) — bản đầu mip kéo RGB về đen ⇒ bụi xa thành cục xanh đen (pano_206_h000). Chậu "nền" ngẫu nhiên W4-B (4 % ô) CHỈ còn nơi không camera đọc ảnh nào thấy (`evShrub` null); cửa
   hàng cây cảnh → cụm 2–4 chậu. Mô hình: 1 InstancedMesh ~90 tam giác (chậu 8 cạnh + 18 thẻ lá alpha trên vòm elip, pháp tuyến toả, 2 mặt
   không lật), biến thể trong shader qua `aG` (ô lá: bản to / lá nhỏ / lá dải / hoa giấy; chậu tròn / bồn dài / không chậu; cao; rộng) ⇒
   không gánh đỉnh suy biến (thay modelPot icosa ~270 tam giác trong nhóm biến thể props_spill — chỗ đó nay là hộp 12 tam giác). Cỡ THẬT:
   tán đơn vị ~1,15 m — chậu 0,55–0,85, hàng rào 0,72–0,92, bụi vườn 0,8–1,4 (bản đầu ×1,4–2,4 ⇒ bụi 2–3 m). rMax 90 m (LITE 60), bóng
-  đổ chỉ TIER ≥ 2. Đếm (probe dGPU): 5.183 bụi/chậu — 1.301 chậu trước mặt tiền, 1.767 bụi hàng rào, 783 vỉa/kè, 70 trong vườn, ~1.260 cụm chậu cửa
+  đổ chỉ TIER ≥ 2. Đếm (probe dGPU, TRƯỚC FIXER vòng 1 — sau: 4.356, xem §10): 5.183 bụi/chậu — 1.301 chậu trước mặt tiền, 1.767 bụi hàng rào, 783 vỉa/kè, 70 trong vườn, ~1.260 cụm chậu cửa
   hàng cây cảnh + 183 chậu nền; 150/1.644 nhóm không tìm được chỗ.
 - **Gốc quét vôi:** pano nói "quét vôi" 0,9 → 0,72 cây; tông vôi từng cây 0,70–0,98 (`vHpWT`, chỉ nhân điểm ảnh SÁNG của đoạn gốc —
   vỏ trên mép vôi giữ nguyên), atlas vôi #dcd8cc → #d3cdbf + mép trên nham nhở hơn. Cao vôi 0,8–1,5 m giữ như cũ.
@@ -1323,6 +1343,33 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-22 đêm (FIXER `w7rint` vòng 1 — 10 phát hiện phản biện; Opus):** **Nền mới:** gộp dot3 4f69644 (LMPROC, 8 địa danh
+  tự dựng) vào `w7rint` (gộp sạch; không tệp sinh nào đổi) — mọi số đo dưới đây trên nền CÓ LMPROC (bản nền `git archive 4f69644` +
+  assets hard-link :8491 ↔ int_wt :8492). **Sửa:** (1) cây sát camera — view đọc ảnh thấy gốc GIỮA KHUNG nhất (|θ| ≤ 24°) không có
+  nhóm cây gần ⇒ cấm (`photo-neg`; 102 → 93 cây `src 7`, đúng 9 cây phản biện chỉ: 251_h270 hết thân che biển 'NGÂN HÀNG'); thử bề
+  rộng góc theo nhãn tán (R 2/3/4 m) để loại cây hạt gần hơn cây thật (471_h135/498_h090) ⇒ giám khảo cây xanh thua 3:21 (mất cả cây
+  gần có thật 121_h090/189_h000) ⇒ BỎ, còn treo. (2) bụi/chậu: mỗi bụi thật MỘT lần (trùng view kề cùng camera bỏ 330/1.644 nhóm,
+  trùng giữa camera 12; nhóm camera gần đặt trước); hàng rào = thuộc tính NHÓM theo ghi chú 'hedge' cùng camera phủ khoảng la bàn
+  (258 nhóm; trước: cờ theo view ⇒ chậu lẻ thành tường bụi); claim landmark/civic/cell (sân LMPROC) chặn tia + cấm đặt, `P.featured`;
+  bồn dài dọc trục phố (`roadIdx.tangentAt`, sửa quy ước heading); chậu trước tường lùi tới khi cả chân chậu ra khỏi nhà (798/1.143
+  phải lùi); atlas lá premultiplied + bù alpha theo mip; trạng thái dò tia nhớ đệm ô 0,5 m. Đếm (probe dGPU): 5.170 → 4.356 bụi/chậu
+  (chậu tường 1.143, hàng rào 1.380 thay 1.767, vỉa 537, vườn 44), 0 vật trong claim landmark/civic/cell; `GS.ms` 107 ms (LITE 101).
+  (3) gen_herokit `faceMask`: không cung đồng ý vẫn giữ cung chống (50 hero chỉ có cung chống — trước bị bỏ mặt nạ). **Sinh lại** chuỗi
+  đầy đủ 2 lần md5 bằng nhau: facade_fp 8bd077b1, buildings_real 6e340239, herokit 4e66c10c (718/718 khớp, băm 7883dcf1), view_evidence
+  c8f76113. **Đo (giám khảo cặp k = 2, $2,85 thấp điểm):** FIX↔INT (w7rint d211a32 khung measure/game_after) trên 250 view đổi THEO DỮ
+  LIỆU + 40 đối chứng (bỏ 21 view LMPROC): facades 4:11 (Wilson cao 0,52, chưa kết luận — không thoái lui), buildings 4:0, đề cây xanh:
+  vegetation 53:56 hoà (vòng đầu có trần hàng rào + bề rộng theo nhãn tán: 42:76 thua ⇒ đã bỏ 2 luật đó), facades 6:1. Tích hợp ↔ dot3
+  trên 159 view LMPROC (139 đổi): facades 28:14 (Wilson thấp 0,52) / buildings 16:3 / layout 9:2 — CẢI THIỆN, địa danh tự dựng không
+  hỏng (kiểm mắt 482_h090, 259_h225, 046_h045, 407_h270; tour nhnn thấy NHNN, tour dentamky thân cây sát ống kính CÓ SẴN ở dot3).
+  **Perf cùng phiên** (luật mỗi gói ≤ +2 % lệnh vẽ, ≤ +5 % tam giác, hpReady ≤ +0,3 s — KHÔNG có "ngân sách cả đợt +0,4 s" như dòng tích
+  hợp viết): RTX 4060 tier 3 full 10 cặp (6 xen kẽ + 4 ABBA máy yên) — hpReady hiệu cặp trung vị +0,04 s (24, −179, −65, 504, −96, 1171, −3289, 1204, 57, 295 ms; nhiễu ±1 s/lần), `final` trung vị +0,12 s (bước đặt bụi `GS.ms` 107 ms — tích hợp cũ +0,23 s); lệnh vẽ/tam giác so CÙNG LOẠI khung: −0,5 % / ±0,2 % (perf.mjs lấy 1 khung/góc — khung trúng lượt cập nhật bóng +90–110 lệnh vẽ, +0,9–1,3 M tam giác ở CẢ hai bản ⇒ đừng lấy TB thô); Radeon 890M tier 1 lite 4 cặp ABBA máy yên — hpReady −0,38 s (−318, −883, 30, −359), `final` ±0, lệnh vẽ −0,2 %, tam giác −0,2 % (6 cặp chạy lúc máy bận các phiên khác: +1,3 s, MỌI bước phồng cả fabric/ground ⇒ nhiễu tải, bỏ). VRAM: +1 texture (atlas lá 1280×256 ≈ 1,7 MB kèm mip), +2
+  chương trình shader (`hp_green_v2…`, PLAN §2 "không chương trình mới" là luật gói A–D; gói T cần chủ dự án duyệt). **Đính chính đo
+  lường** (`hp-world-work/wave7/rest/measure/results.json` → `erratum_fixer1`): 3 biển mất (050_h270 trường, 471_h135 'HẢI SẢN', 388_h180
+  'TẠP HÓA') ĐÃ có ở MID (?w7r=0) ⇒ không do B5/B6 — 471/388 do luật vân tay D4 `_sgFp === 0` (js/world.js SHOP_SIGNS), còn treo; cổng
+  fb_probe cấu trúc (calibration §3) TRƯỢT ở cả 2 gói con (B medianV z −2,9; nonB cream z +3,5) — ghi MIỄN TRỪ (INT trong 2 SE, độ lớn
+  < 0,003), không phải "cờ nhỏ". **Cổng:** node --check mọi js/tools/tests, waterbfs, check_assets ĐỦ (8b8e42c), check_herokit 718/718,
+  tests pages + wave7 (thêm `tests/wave7_green.test.mjs` 4 bài) 58/58, tests/ai 112/112, build_pages, diag full (RTX 4060 t3) + lite (890M
+  t1) 0 lỗi JS, tour 27 ảnh, mobile OK, mp2_nonet full + lite; 0 lỗi JS ở 10 lượt chụp. Số đo + kịch bản: `hp-world-work/wave7/rest/fix1/`.
 - **2026-10-22 tối (TÍCH HỢP đợt 7 phần còn lại — nhánh `w7rint` từ dot3 da25251; Opus):** gộp `--no-ff` theo thứ tự A `w7ra`
   4072c0d → B `w7rb` 03fad6c → C `w7rc` 9eccd01 → D `w7rd` 8306630 → T `w7rt` 480ac55 (cả 5 gói báo cổng đạt: B, D, T improved/đạt;
   A, C "chưa kết luận, KHÔNG thoái lui" = được nhận theo calibration.md — chỉ thoái lui mới bác). Xung đột duy nhất: `js/herokit_data.js`
@@ -1341,7 +1388,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   hpReady trung vị 7,88 → 8,23 s (+0,35), TB +0,40, min +0,22, hiệu theo cặp trung vị +0,53; `boot.final` +0,23 s (đặt bụi/chậu T — lead T
   đo cũng +0,25 s) và `boot.fabric` +0,16 s (D +0,11 s); Radeon 890M tier 1 lite 7 cặp — lệnh vẽ −0,40 %, tam giác −0,08 %, hpReady
   trung vị −0,05 s (4 cặp tuần tự −0,14 s); p95 khung ±0,1 ms; heap +13 MB / +8 MB; VRAM: không thêm texture lớn (atlas 112 ô giữ cỡ).
-  ⇒ trong ngân sách cả đợt (+3 % / +7 % / +0,4 s) theo trung vị, SÁT MÉP trên dGPU full ⇒ việc sau: tối ưu đặt bụi (`streetlife.js`
+  ⇒ ~~trong ngân sách cả đợt (+3 % / +7 % / +0,4 s)~~ (ĐÍNH CHÍNH FIXER vòng 1: PLAN/calibration KHÔNG có ngân sách đó — luật mỗi gói là
+  lệnh vẽ ≤ +2 %, tam giác ≤ +5 %, hpReady ≤ +0,3 s ⇒ +0,35 s là VƯỢT; xem dòng FIXER vòng 1) SÁT MÉP trên dGPU full ⇒ việc sau: tối ưu đặt bụi (`streetlife.js`
   evShrubGroups/march) trước khi thêm gì vào bước 'final'. DeepSeek tích hợp $0,36 (thấp điểm). Worktree a/b/c/d/t_wt đã gỡ (nhánh giữ).
   Còn treo (từ báo cáo các gói): B4 tắt mặc định; B7 trệt mở (dùng `OPEN_BOX`/`OPEN_GROUND`); 4 ô C3 chưa SETS nào chọn; mip gamma-đúng
   cần `atlasTexture` nhận mipmaps; lô Bến Bính sống lại là nhà ống 2–4 T (thật: khối thuộc địa vàng 2 T trong tường); hạt cây sát camera

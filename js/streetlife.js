@@ -265,8 +265,11 @@ function greenAtlas(S) {
     for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(80,70,60,0.12)'; g.fillRect(x0, (0.15 + i * 0.14) * S, S, 2 * k); }
     for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '70,60,50' : '255,255,250'},${0.05 + 0.08 * r()})`; g.fillRect(x0 + r() * S, r() * S, (1 + r() * 3) * k, (3 + r() * 18) * k); }
     const gr = g.createLinearGradient(0, S * 0.7, 0, S); gr.addColorStop(0, 'rgba(60,50,40,0)'); gr.addColorStop(1, 'rgba(60,50,40,0.45)'); g.fillStyle = gr; g.fillRect(x0, S * 0.7, S, S * 0.3); }
+  // FIXER w7rint vòng 1 (phản biện D10): lưu PREMULTIPLIED như atlas lá trees.js — CanvasTexture mặc định (không premultiply) lấy
+  // trung bình mip với RGB đen của điểm trong suốt ⇒ bụi xa SẪM (pano_206_h000 'cục xanh đen' dọc lan can). Shader (greenMap) chia
+  // lại alpha, tự giải sRGB và bù độ phủ alpha theo mức mip (lá dải/hoa giấy xa không tụt dưới ngưỡng 0,5 mà biến mất).
   const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = true; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   return t;
 }
 // mô hình chung (đơn vị m, y = 0 mặt vỉa): chậu 8 cạnh (aPart 0) + mặt đất trong chậu (1) + 18 thẻ lá trên vòm elip (2)
@@ -322,10 +325,21 @@ const GREEN_VS = `
   float hpPot = step( 0.5, aG.y ), hpTr = step( 1.5, aG.y );
   if ( aPart < 1.5 ) { transformed.x *= mix( 1.0, 2.3, hpTr ); transformed.z *= mix( 1.0, 0.8, hpTr ); transformed *= hpPot; }
   else { transformed.y *= aG.z; transformed.x *= aG.w * mix( 1.0, 2.15, hpTr ); transformed.z *= aG.w * mix( 1.0, 0.8, hpTr ); transformed.y += 0.4 * hpPot - 0.06 * ( 1.0 - hpPot ); }`;
-function patchGreen(sh, depth) {
+// map premultiplied (greenAtlas): chia alpha + giải sRGB đúng công thức + alpha ×(1 + 0,28·mức mip) — cùng cách FRAG_MAP của trees.js
+const greenMap = (px) => `#ifdef USE_MAP
+  vec4 hpTex = texture2D( map, vMapUv );
+  hpTex.rgb /= max( hpTex.a, 0.004 );
+  hpTex.rgb = mix( hpTex.rgb / 12.92, pow( ( hpTex.rgb + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, hpTex.rgb ) );
+  vec2 hpD = vMapUv * vec2( ${px[0].toFixed(1)}, ${px[1].toFixed(1)} );
+  float hpLod = 0.5 * log2( max( max( dot( dFdx( hpD ), dFdx( hpD ) ), dot( dFdy( hpD ), dFdy( hpD ) ) ), 1e-8 ) );
+  hpTex.a = min( 1.0, hpTex.a * ( 1.0 + max( hpLod, 0.0 ) * 0.28 ) );
+  diffuseColor *= hpTex;
+#endif`;
+function patchGreen(sh, depth, px) {
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart;\nattribute vec4 aG;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>' + GREEN_VS)
     .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n  if ( aPart > 1.5 ) vMapUv.x += aG.x / ' + GREEN_CELLS.toFixed(1) + ';\n#endif');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', greenMap(px));
   if (depth) return;
   sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
   vColor = vec3( 1.0 );
@@ -342,11 +356,13 @@ function patchGreen(sh, depth) {
 let _greenMat = null;
 export function greenMaterial(LITE) {
   if (_greenMat) return _greenMat;
-  const map = greenAtlas(LITE ? 128 : 256);
+  const S = LITE ? 128 : 256, map = greenAtlas(S), px = [S * GREEN_CELLS, S];
   const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
-  m.onBeforeCompile = (sh) => patchGreen(sh, false); m.customProgramCacheKey = () => 'hp_green_v1'; m.name = 'green';
+  m.onBeforeCompile = (sh) => patchGreen(sh, false, px); m.customProgramCacheKey = () => 'hp_green_v2' + S; m.name = 'green';
+  m.extensions = { derivatives: true };   // WebGL1: dFdx trong greenMap (WebGL2 bỏ qua)
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide });
-  d.onBeforeCompile = (sh) => patchGreen(sh, true); d.customProgramCacheKey = () => 'hp_green_v1d';
+  d.onBeforeCompile = (sh) => patchGreen(sh, true, px); d.customProgramCacheKey = () => 'hp_green_v2d' + S;
+  d.extensions = { derivatives: true };
   m.userData.depth = d;
   _greenMat = m;
   return m;
@@ -1057,30 +1073,45 @@ export function placeStreetLife(P) {
   // Nguồn: nhóm 'shrub_potted' của audit/pano_read_v1 (1.673 nhóm / 4.974 bụi — js/view_evidence.js), mỗi nhóm có khoảng góc x0..x1 +
   // tầm (near/mid) + số bụi. Mỗi nhóm → tia la bàn H + θ rải trong khoảng góc; dò dọc tia trong tầm: gặp MẶT TIỀN nhà thật → CHẬU sát
   // chân tường (0,55 m trước mặt tiền: hàng chậu trước cửa/hiên), gặp VƯỜN/CÔNG VIÊN (claim 'park') → BỤI đất 0,8 m vào trong mép,
-  // còn lại (vỉa trống/dải cỏ) → BỒN dài hoặc bụi đất ở mép trong vỉa. View có ghi 'hedge' (cờ 8) mà đích là vườn/dải trống → HÀNG bụi
-  // liền cách 0,7 m dọc khoảng góc (hàng rào cây tự nhiên, không hộp). Mọi điểm: cách camera pano ≥ CAM_R + bán kính, không nhà/lòng
+  // còn lại (vỉa trống/dải cỏ) → BỒN dài hoặc bụi đất ở mép trong vỉa. NHÓM là hàng rào cây (canopy +4 — ghi chú 'hedge' của cùng camera phủ đúng
+  // khoảng ảnh của nhóm) mà đích là vườn/dải trống → HÀNG bụi liền cách 0,7 m dọc khoảng góc (hàng rào cây tự nhiên, không hộp).
+  // Mỗi bụi thật một lần: trùng view kề cùng camera lọc ở viewev, trùng giữa camera lọc theo điểm (DUP_R). Mọi điểm: cách camera pano ≥ CAM_R + bán kính, không nhà/lòng
   // đường/nước, không chồng vật khác (obst). Chậu cây "nền" ngẫu nhiên trước nhà (W4-B 4 %) CHỈ còn ở chỗ KHÔNG camera đọc ảnh nào thấy;
   // chỗ ảnh thấy mà không có bụi → không chậu (bằng chứng âm thắng).
-  st.greenEv = { groups: 0, front: 0, park: 0, verge: 0, hedge: 0, miss: 0 };
+  st.greenEv = { groups: 0, front: 0, park: 0, verge: 0, hedge: 0, miss: 0, dupView: 0, dupCam: 0, back: 0 };
   {
     const GS = st.greenEv, D2R = Math.PI / 180, RMAX2 = (P.R_MAX || 1600) ** 2;
-    const free = (x, z, r) => !nearPano(x, z, CAM_R + r) && !inBuilding(x, z) && !P.onCarriageFast(x, z) && flat(x, z) && !obst.hit(x, z, r * 0.7);
+    // FIXER w7rint vòng 1 (phản biện: LMPROC/claim): khu đất địa danh tự dựng (claim 'landmark' lmproc_*), công sở, ô công trình
+    // (cell) KHÔNG có trong lưới nhà (inBuilding) ⇒ bụi/chậu từng lọt vào sân đền Nghè. Nay: claim BLK = tường (tia dừng ở mép, như
+    // mặt tiền) + điểm đặt không trong claim BLK / vòng giữ trống công trình (P.featured — cùng bộ lọc lấy mẫu ô 6.1 của chậu nền cũ).
+    const BLK = ['landmark', 'civic', 'cell'], CK = ['park', 'landmark', 'civic', 'cell'];
+    const featured = P.featured || (() => false);
+    const free = (x, z, r) => !nearPano(x, z, CAM_R + r) && !inBuilding(x, z) && !P.onCarriageFast(x, z) && flat(x, z) && !obst.hit(x, z, r * 0.7)
+      && !featured(x, z) && !P.claimAt(x, z, BLK);
+    // TRẠNG THÁI ĐIỂM theo ô 0,5 m (nhớ đệm — tia cùng camera/nhóm chồng nhau gần camera; phản biện perf: bước 'final' +0,22 s):
+    // 1 nhà/claim BLK · 2 vườn (claim 'park') · 3 đất · 4 lòng đường/nước/dốc
+    const SCACHE = new Map();
+    const base = (x, z) => {
+      const ix = Math.round(x * 2), iz = Math.round(z * 2), k = (ix + 8192) * 16384 + (iz + 8192);
+      let s = SCACHE.get(k);
+      if (s === undefined) {
+        const qx = ix / 2, qz = iz / 2;
+        if (inBuilding(qx, qz)) s = 1;
+        else { const c = P.claimAt(qx, qz, CK); s = c ? (c.kind === 'park' ? 2 : 1) : !P.onCarriageFast(qx, qz) && flat(qx, qz) ? 3 : 4; }
+        SCACHE.set(k, s);
+      }
+      return s;
+    };
     // dò tia: trả {kind, t, dx, dz} — 'front' (chậu trước mặt tiền), 'park' (trong vườn), 'verge' (vỉa/dải trống) hoặc null
     // 'verge': camera trên LÒNG ĐƯỜNG → mép trong vỉa (bó vỉa + 0,7 m); camera trên đất (quảng trường/dải dạo — pano_206) → độ sâu chỉ
     // biết được ở MÉP đất (đất → nước/lòng đường): đặt 0,6 m trước mép (dải bụi chân lan can kè); không thấy mép trong tầm → bỏ (bản
     // đầu đặt ở tầm tối thiểu ⇒ vòng cung bụi quanh camera)
-    // Dò trên lưới 0,5 m nhưng BƯỚC THÔ 2 m: trạng thái điểm (1 nhà · 2 vườn · 3 đất · 4 lòng đường/nước/dốc) chỉ đổi thì mới xét
-    // 3 điểm lưới 0,5 m trước nó ⇒ cùng kết quả với dò 0,5 m trừ dải < 2 m lọt giữa 2 điểm thô cùng trạng thái (đo: 25/5.183 bụi
-    // khác ở bước 1 m), ~⅓ số lần tra (dò 0,5 m tốn ~250 ms bước 'final' trên 890M; bước 1 m 160 ms).
+    // Dò trên lưới 0,5 m nhưng BƯỚC THÔ 2 m: trạng thái điểm chỉ đổi thì mới xét 3 điểm lưới 0,5 m trước nó ⇒ cùng kết quả với dò
+    // 0,5 m trừ dải < 2 m lọt giữa 2 điểm thô cùng trạng thái (đo: 25/5.183 bụi khác ở bước 1 m).
     const march = (g, th) => {
       const b = (g.H + th) * D2R, dx = Math.sin(b), dz = -Math.cos(b);
       let land = -1, start = null, prevLand = false;
-      const state = (t) => {
-        const x = g.cx + dx * t, z = g.cz + dz * t;
-        if (inBuilding(x, z)) return 1;
-        if (t >= g.d0 && P.claimAt(x, z, ['park'])) return 2;
-        return !P.onCarriageFast(x, z) && flat(x, z) ? 3 : 4;
-      };
+      const state = (t) => { const s = base(g.cx + dx * t, g.cz + dz * t); return s === 2 && t < g.d0 ? 3 : s; };
       const step = (t, st) => {
         if (st === 1) return land >= 0 && t >= g.d0 ? { kind: 'front', t: t - 0.55, dx, dz } : null;
         if (st === 2) return { kind: 'park', t: t + 0.8, dx, dz };
@@ -1104,15 +1135,46 @@ export function placeStreetLife(P) {
       // → nước: pano_517_h180, chậu/bụi ảnh thật ở chân lan can kè, không ở bó vỉa) thì đã trả ở trên.
       return !start && land >= 0 ? { kind: 'verge', t: Math.max(g.d0, land + 0.7), dx, dz } : null;
     };
+    // TRỤC DỌC (bồn dài, phản biện D4/D5): theo trục phố gần nhất (mép vỉa / mặt tiền song song phố), không có thì vuông góc tia.
+    // Quy ước props: E.set(0, heading, 0) ⇒ trục X cục bộ → (cos h, −sin h) ⇒ trục dọc (ux, uz) ↔ h = atan2(−uz, ux).
+    const axisAt = (x, z, m) => (roadIdx.tangentAt && roadIdx.tangentAt(x, z)) || [m.dz, -m.dx];
+    const headOf = (a) => Math.atan2(-a[1], a[0]);
+    // chân vật (hình chữ nhật nửa dài ha dọc trục a, nửa rộng hb) chạm nhà? — 8 điểm biên + tâm
+    const hitsBld = (x, z, a, ha, hb) => {
+      const nx = -a[1], nz = a[0];
+      for (const [p, q] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) if (inBuilding(x + a[0] * ha * p + nx * hb * q, z + a[1] * ha * p + nz * hb * q)) return true;
+      return false;
+    };
+    // MỖI NHÓM THẬT MỘT LẦN giữa các camera (phản biện D2): nhóm xếp theo khoảng cách tia (camera GẦN đọc rõ nhất đặt trước); nhóm mà
+    // điểm giữa rơi trong DUP_R m của vật đã đặt từ camera KHÁC = cùng bụi/chậu nhìn từ chỗ khác → bỏ. (Trong một camera: viewev.)
+    const DUP_R = 1.2, REG = new Map();
+    const reg = (x, z, cam) => { const k = Math.floor(x) * 100003 + Math.floor(z); let a = REG.get(k); if (!a) REG.set(k, (a = [])); a.push(x, z, cam); };
+    const seenBy = (x, z, cam) => {
+      for (let i = Math.floor(x - DUP_R); i <= Math.floor(x + DUP_R); i++) for (let j = Math.floor(z - DUP_R); j <= Math.floor(z + DUP_R); j++) {
+        const a = REG.get(i * 100003 + j); if (!a) continue;
+        for (let q = 0; q < a.length; q += 3) if (a[q + 2] !== cam && (a[q] - x) ** 2 + (a[q + 1] - z) ** 2 < DUP_R * DUP_R) return true;
+      }
+      return false;
+    };
     const tG = performance.now();
+    const todo = [];
     evShrubGroups((g) => {
       if (g.cx * g.cx + g.cz * g.cz > RMAX2) return;
       GS.groups++;
-      const span = g.t1 - g.t0, mid = (g.t0 + g.t1) / 2, m0 = march(g, mid);
+      const m0 = march(g, (g.t0 + g.t1) / 2);
       if (!m0) { GS.miss++; return; }
+      todo.push({ g, m0, i: todo.length });
+    });
+    GS.dupView = evShrubGroups.dup || 0;
+    todo.sort((a, b) => a.m0.t - b.m0.t || a.i - b.i);
+    for (const { g, m0 } of todo) {
+      if (seenBy(g.cx + m0.dx * m0.t, g.cz + m0.dz * m0.t, g.cam)) { GS.dupCam++; continue; }
+      const span = g.t1 - g.t0, mid = (g.t0 + g.t1) / 2;
       const scl = [0.8, 1, 1.25][g.cs] || 1;
       if (g.hedge && m0.kind !== 'front') {
-        // HÀNG RÀO CÂY: bụi đất lá nhỏ (ô 1) liền nhau cách ~0,7 m trong khoảng góc, cao ~0,8–1,05 m (tán đơn vị ~1,15 m × 0,72–0,92)
+        // HÀNG RÀO CÂY: bụi đất lá nhỏ (ô 1) liền nhau cách ~0,7 m trong khoảng góc, cao ~0,8–1,05 m. Chỉ nhóm mà ghi chú 'hedge' phủ
+        // đúng khoảng ảnh (gen_view_evidence) — chậu lẻ không còn thành tường bụi. FIXER vòng 1 đã thử trần "≤ số đếm + 2": giám khảo cây
+        // xanh thua ở hàng rào cắt tỉa liền CÓ THẬT (195_h270, 062_h135, 064_h225 — ảnh đọc đếm hàng rào dài là 1–3 "bụi") ⇒ bỏ trần đó
         const n = Math.max(2, Math.min(28, Math.round(m0.t * span * D2R / 0.7)));
         for (let i = 0; i < n; i++) {
           const m = march(g, g.t0 + (i + 0.5) * span / n); if (!m || m.kind === 'front') continue;
@@ -1120,9 +1182,9 @@ export function placeStreetLife(P) {
           if (!free(x, z, 0.45)) continue;
           const hs = hash3(x, z, 393);
           addGreen(x, z, hs * 6.28, 1, 0, 0.72 + 0.2 * hs, 1.0 + 0.2 * hs, 0xffffff, scl);
-          obst.add(x, z, 0.32); GS.hedge++;
+          obst.add(x, z, 0.32); reg(x, z, g.cam); GS.hedge++;
         }
-        return;
+        continue;
       }
       const n = Math.max(1, Math.min(10, g.count));
       for (let i = 0; i < n; i++) {
@@ -1130,23 +1192,32 @@ export function placeStreetLife(P) {
         if (!m) continue;
         const x = g.cx + m.dx * m.t, z = g.cz + m.dz * m.t, u = hash3(x, z, 394);
         if (m.kind === 'front') {
-          if (!free(x, z, 0.35)) continue;
-          addPot(x, z, u, hash3(x, z, 395) * 6.28, scl * (0.85 + 0.3 * hash3(x, z, 396)));
-          obst.add(x, z, 0.4); GS.front++;
+          // chậu sát chân tường: bồn dài (u ≥ 0,75 trong addPot) nằm DỌC mặt tiền; lùi theo tia tới khi cả chân chậu cách nhà
+          // (tia xiên ⇒ 0,55 m dọc tia < 0,55 m vuông góc tường — phản biện D5 bồn/chậu đâm tường)
+          const s = scl * (0.85 + 0.3 * hash3(x, z, 396)), planter = u >= 0.75, ax = axisAt(x, z, m);
+          const ha = (planter ? 0.6 : 0.27) * s, hb = (planter ? 0.22 : 0.27) * s;
+          let px = x, pz = z, okp = false;
+          for (let bk = 0; bk <= 1.2 && m.t - bk >= g.d0 - 1; bk += 0.15) { px = x - m.dx * bk; pz = z - m.dz * bk; if (!hitsBld(px, pz, ax, ha, hb)) { okp = true; if (bk) GS.back++; break; } }
+          if (!okp || !free(px, pz, 0.35)) continue;
+          addPot(px, pz, u, planter ? headOf(ax) : hash3(x, z, 395) * 6.28, s);
+          obst.add(px, pz, 0.4); reg(px, pz, g.cam); GS.front++;
         } else if (m.kind === 'park') {
           if (!free(x, z, 0.6)) continue;
           const hs = hash3(x, z, 397);
           addGreen(x, z, hs * 6.28, hs < 0.55 ? 0 : 1, 0, 0.8 + 0.6 * hs, 1.1 + 0.5 * hash3(x, z, 398), 0xffffff, scl);
-          obst.add(x, z, 0.6); GS.park++;
+          obst.add(x, z, 0.6); reg(x, z, g.cam); GS.park++;
         } else {
           if (!free(x, z, 0.5)) continue;
-          // vỉa/dải trống: bồn xi măng dài (trục vuông góc tia — ảnh: bồn cây mép vỉa) hoặc bụi đất
-          if (u < 0.55) addGreen(x, z, Math.atan2(m.dx, m.dz) + Math.PI / 2, u < 0.3 ? 1 : 0, 2, 0.5 + 0.25 * u, 0.9, pick([0x8d8a82, 0x9a968c, 0x7f7c76], u), scl);
-          else addGreen(x, z, u * 6.28, 0, 0, 0.8 + 0.5 * u, 1.05 + 0.4 * u, 0xffffff, scl);
-          obst.add(x, z, 0.5); GS.verge++;
+          // vỉa/dải trống: bồn xi măng dài DỌC mép vỉa (trục phố gần nhất) hoặc bụi đất; bồn: 2 đầu không vào nhà/lòng đường
+          if (u < 0.55) {
+            const ax = axisAt(x, z, m), ha = 0.6 * scl;
+            if (hitsBld(x, z, ax, ha, 0.22 * scl) || P.onCarriageFast(x + ax[0] * ha, z + ax[1] * ha) || P.onCarriageFast(x - ax[0] * ha, z - ax[1] * ha)) continue;
+            addGreen(x, z, headOf(ax), u < 0.3 ? 1 : 0, 2, 0.5 + 0.25 * u, 0.9, pick([0x8d8a82, 0x9a968c, 0x7f7c76], u), scl);
+          } else addGreen(x, z, u * 6.28, 0, 0, 0.8 + 0.5 * u, 1.05 + 0.4 * u, 0xffffff, scl);
+          obst.add(x, z, 0.5); reg(x, z, g.cam); GS.verge++;
         }
       }
-    });
+    }
     GS.ms = Math.round(performance.now() - tG);
   }
   // ---- chậu cây trước nhà NỀN (rất phổ biến; KHÔNG ở đại lộ p) — Đợt 7: chỉ nơi không camera đọc ảnh nào thấy ----

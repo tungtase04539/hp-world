@@ -11,8 +11,10 @@
 - **[22/10 — việc còn treo sau các đợt hình ảnh 6/7 + cây]** (đã phát hành 5ee27ed; (1)–(4) GỘP ở nhánh `w7rint`, xem KNOWLEDGE §10):
   (1) ~~góc tour `nhnn`~~ XONG (w7ra: tour đi bộ 2D trên footprint + claim `ben_binh` thôi cắt khối thuộc địa; tour nay thấy toà NHNN);
   (2) ~~pano_275 h135~~ XONG (w7rd: cellsink điểm bất động, dãy trường 3 tầng sống lại); (3) ~~cây sát camera / bụi chậu~~ XONG phần
-  chính (w7rt: cổng ảnh thay PANO_CLEAR, 1.644 nhóm bụi/chậu) — còn: hạt cây đặt trên vạch hố cây khi cây thật xa hơn, chậu dày hơn ảnh,
-  chậu ban công (citygen); (4) đợt 7 phần còn lại: B3/B5/B6 + WP7-C atlas + WP7-D GỘP; CÒN: B4 tắt (thua 2 bản, chờ vân tay có ghi chú
+  chính (w7rt: cổng ảnh thay PANO_CLEAR, 1.644 nhóm bụi/chậu) — FIXER w7rint vòng 1: view giữa khung không có cây gần ⇒ cấm (bằng
+  chứng âm), ~~chậu dày hơn ảnh~~ (mỗi bụi thật một lần, hàng rào là thuộc tính nhóm); còn: hạt cây trên vạch hố cây khi cây thật xa
+  hơn (thử bề rộng góc theo nhãn tán → giám khảo thua 3:21, bỏ), chậu ban công (citygen); biển catalog mất ở 471_h135 'HẢI SẢN'/388_h180 'TẠP HÓA' do luật vân tay D4 (`_sgFp === 0`, js/world.js
+  SHOP_SIGNS) — KHÔNG phải B5/B6 (đính chính đo lường), cần sửa + chấm riêng; (4) đợt 7 phần còn lại: B3/B5/B6 + WP7-C atlas + WP7-D GỘP; CÒN: B4 tắt (thua 2 bản, chờ vân tay có ghi chú
   ảnh), B7 trệt mở có chiều sâu (dùng `OPEN_BOX`/`OPEN_GROUND`), 4 ô atlas C3 chưa SETS nào chọn, mip gamma-đúng; (5) Đợt 1 D1-24 (tư thế cử chỉ trong
   shader người) nay mở được vì đợt 7 đã gộp; (6) phần MÁY CHỦ của Đợt 0 chạy ở lần bật máy chủ tới — sao lưu Postgres trước, Docker
   Desktop cần khởi động lại (treo 22/10).
