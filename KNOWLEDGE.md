@@ -1247,7 +1247,11 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   đếm `'done'` (không báo 100 % giả). Phát hiện 2: URL phần chỉ có `?v=<SHA>` mà `_headers` immutable 1 năm + SW cache-first ⇒ đổi
   `GLB_PART_BYTES` cùng SHA = part0 cỡ cũ từ cache mãi mãi → nay `glbPartURL(url, i, part)` thêm `&p=<PART>`; regex cache-first của
   sw.js nhận `.glb?v=<sha>` hoặc `.glb.part<i>?v=<sha>&p=<n>`. Test glb_parts: URL đổi khi PART đổi, lỗi dữ liệu `permanent` còn 404
-  thì không, regex SW thử bằng URL do `glbPartURL` sinh, chính sách thử lại trong assets.js; tests/pages 33/33.
+  thì không, regex SW thử bằng URL do `glbPartURL` sinh, chính sách thử lại trong assets.js; tests/pages 33/33. **Kiểm** (dist
+  build_pages af0f8c2, `?assetsrc=pages&quality=full`, RTX 4060 tier 3): bản lành `part0/part1?v=8b8e42c&p=25165824` 200, tượng 330 k
+  tam giác đúng bệ (4,88 → 13,58), 0 lỗi JS, ảnh 5 góc OK; xoá part1 → 3 lần part0 (≈ 6,7 s / 8,7 s / 16,8 s) rồi 'failed', 1
+  `console.error`, `assetsBusy()` false (trước: 1940 lần/100 s); part0 cắt còn 20 MB → 1 lần, "bỏ cuộc … lỗi dữ liệu"; diag pages
+  full "TẤT CẢ THỰC THỂ OK — 0 lỗi JS".
 
 - **2026-10-22 (w22-split — GLB QUÁ KHỔ lên Cloudflare KHÔNG giảm chất lượng):** lechan.glb (29,5 MiB, meshopt + JPEG 4096²) bỏ
   khỏi IP_REMOVED ở 1a07e4a nhưng `build_pages` TỪ CHỐI (> 25 MiB/tệp) → không deploy được. Nén lại texture bị cấm ⇒ chia NGUYÊN
