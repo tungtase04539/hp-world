@@ -163,8 +163,9 @@ export function aoiStep(world, self, st, p, out) {
   const nb = NB;
   const nn = cellsInRange(self.x, self.z, rKeep, nb);   // isotropic (NET-5), not the 3×3 of the hysteretic cell
   const sx = self.x, sz = self.z, rKeep2 = rKeep * rKeep, KEEP = AOI_CFG.KEEP;
+  const grid = world.cellsOf(self.channel);             // Đợt 2: only entities of the observer's own channel
   for (let ci = 0; ci < nn; ci++) {
-    const arr = world.cells[nb[ci]];
+    const arr = grid[nb[ci]];
     for (let j = 0; j < arr.length; j++) {
       const e = arr[j];
       const dx = e.x - sx, dz = e.z - sz;

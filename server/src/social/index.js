@@ -52,15 +52,17 @@ export function createSocial({ app, log }) {
     deliverFor(ch) { const e = channels.get(Number(ch)); return e && e.deliver ? e.deliver : null; },
 
     // ---- read helpers ----------------------------------------------------------------------------------------------
-    // Every ACTIVE session within r — the same AOI grid walk as deliverSay in the gateway.
-    sessionsNear(x, z, r, fn) {
+    // Every ACTIVE session of channel `ch` within r — the same AOI grid walk as deliverSay in the gateway. Đợt 2: the
+    // caller NAMES the channel (default 1); the walk only sees that channel's grid, so a social radius rule can never
+    // reach across a channel boundary (§0.1 "Kênh").
+    sessionsNear(x, z, r, fn, ch = 1) {
       const S = sessions();
       if (!S || typeof fn !== 'function') return;
       S.world.forNear(x, z, r, (o) => {
         const q = o.session;
         if (q && q.conn && q.state === 'active') fn(q);
         return false;
-      });
+      }, undefined, ch);
     },
     sessionOf(accountId) {
       const S = sessions();

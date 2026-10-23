@@ -21,7 +21,8 @@ export function savedSpawnOk(x, z) {
 
 // char: {x, z, yaw} | null ; world: World (for crowding) | null → {x, z, yaw, id}
 // fp/radius override the process-wide index (tests, and join.js passes them explicitly).
-export function chooseSpawn(world, char, rand = Math.random, fp = FP, radius = FP_RADIUS) {
+// ch: crowding counts players of THAT channel only (a joiner is placed among the people they will actually see).
+export function chooseSpawn(world, char, rand = Math.random, fp = FP, radius = FP_RADIUS, ch = 1) {
   if (char && savedSpawnOk(char.x, char.z)) {
     const yaw = Number.isFinite(char.yaw) ? char.yaw : 0;
     if (!fp || !(radius > 0) || fp.free(char.x, char.z, CLEAR_M)) return { x: char.x, z: char.z, yaw, id: 'saved' };
@@ -29,7 +30,7 @@ export function chooseSpawn(world, char, rand = Math.random, fp = FP, radius = F
     if (p) return { x: p.x, z: p.z, yaw, id: 'relocated' };
     // no free spot within the radius → the ordinary spawn point (never leave the player inside a wall)
   }
-  const counts = world ? world.countNear(SPAWNS, SPAWN_CROWD_R) : null;
+  const counts = world ? world.countNear(SPAWNS, SPAWN_CROWD_R, ch) : null;
   const p = pickSpawn(counts, rand);
   return { x: p.x, z: p.z, yaw: p.yaw, id: p.id };
 }

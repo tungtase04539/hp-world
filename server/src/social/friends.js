@@ -17,7 +17,7 @@
 import crypto from 'node:crypto';
 import { jwtVerify } from 'jose';
 import { Writer, encodeEvent } from '../../../js/shared/codec.js';
-import { ACTION, ACTION_RESULT, API_ERR, EVENT, FRIEND_KIND, TEA_KIND } from '../../../js/shared/protocol.js';
+import { ACTION, ACTION_RESULT, API_ERR, CAPS, EVENT, FRIEND_KIND, TEA_KIND } from '../../../js/shared/protocol.js';
 import { SPAWNS, nearestSpawn } from '../../../js/shared/spawns.js';
 import { canDm, canFreeDm, canFriendByCode, canFriendByTea, readsFree, teaInviteAllowed } from '../../../js/shared/trust.js';
 import { isAgeBand, msUntilVnMidnight, vnDayKey } from '../../../js/shared/safety.js';
@@ -121,6 +121,17 @@ export function register(app, social) {
   function sendSocial(session, type, args) {
     if (!session || !social.capsOn(session)) return false;
     return sendEvent(session, type, args);
+  }
+  // Đợt 2 §2.2: FRIEND_CHANNEL belongs to the CHANNELS bit — never send it to a connection that did not say it
+  // understands channels (old clients would show a "friend" event with an unknown kind).
+  const capsChannels = (s) => !!(s && s.conn && ((Number(s.caps) || 0) & CAPS.CHANNELS) !== 0);
+  // The session's channel (bare test/old sessions → 1). The channel itself is assigned server-side (game/channels.js).
+  const chanOf = (s) => { const k = Number(s && s.channel); return Number.isInteger(k) && k >= 1 ? k : 1; };
+  // [6, fno, channel of `other`] — 0 = same channel as the recipient (§2.1 EVENT FRIEND args).
+  function sendFriendChannel(to, fno, other) {
+    if (!capsChannels(to)) return false;
+    const ch = chanOf(other);
+    return sendSocial(to, EVENT.FRIEND, [FRIEND_KIND.CHANNEL, fno, ch === chanOf(to) ? 0 : ch]);
   }
 
   // ---- bộ nhớ đệm RAM theo tài khoản ONLINE -----------------------------------------------------------------------
@@ -366,10 +377,16 @@ export function register(app, social) {
     // Chỉ hỏi danh sách chặn khi có ít nhất một bên đang online — chat.blocks() nạp lười và giữ RAM theo tài khoản.
     const blocked = sA || sB ? social.blocked(a, b) : false;
     if (sendSocial(sA, EVENT.FRIEND, [FRIEND_KIND.ADDED, res.fnoA, viaArg])) {
-      if (sB && !blocked && prefsOf(b).showOnline) sendSocial(sA, EVENT.FRIEND, [FRIEND_KIND.ONLINE, res.fnoA, areaOf(sB)]);
+      if (sB && !blocked && prefsOf(b).showOnline) {
+        sendSocial(sA, EVENT.FRIEND, [FRIEND_KIND.ONLINE, res.fnoA, areaOf(sB)]);
+        sendFriendChannel(sA, res.fnoA, sB);   // Đợt 2 §2.2: a new friend online in another channel shows it at once
+      }
     }
     if (sendSocial(sB, EVENT.FRIEND, [FRIEND_KIND.ADDED, res.fnoB, viaArg])) {
-      if (sA && !blocked && prefsOf(a).showOnline) sendSocial(sB, EVENT.FRIEND, [FRIEND_KIND.ONLINE, res.fnoB, areaOf(sA)]);
+      if (sA && !blocked && prefsOf(a).showOnline) {
+        sendSocial(sB, EVENT.FRIEND, [FRIEND_KIND.ONLINE, res.fnoB, areaOf(sA)]);
+        sendFriendChannel(sB, res.fnoB, sA);
+      }
     }
     // Cảnh báo chủ dự án khi một tài khoản 18+ vừa có bạn dưới 16 thứ 3 trở lên (chỉ biệt danh + số bạn, không nội dung).
     if (via === 'code') {
@@ -425,6 +442,7 @@ export function register(app, social) {
       const fno = await fnoFor(f.friendId, person.accountId);
       if (!fno) continue;
       sendSocial(fs, EVENT.FRIEND, [kind, fno, area]);
+      if (kind === FRIEND_KIND.ONLINE) sendFriendChannel(fs, fno, person);   // Đợt 2 §2.2: ONLINE carries the channel
     }
   }
 
@@ -521,9 +539,32 @@ export function register(app, social) {
         const fs = social.sessionOf(f.friendId);
         if (!fs || !prefsOf(f.friendId).showOnline) continue;
         sendSocial(s, EVENT.FRIEND, [FRIEND_KIND.ONLINE, f.fno, areaOf(fs)]);
+        // §2.2: one FRIEND CHANNEL per online friend that shows online (0 = same channel as me).
+        sendFriendChannel(s, f.fno, fs);
       }
     })().catch((e) => log.warn('friends: caps hook failed', { err: e.message }));
   });
+
+  // §2.2 "Hiện diện bạn bè qua kênh": after `person` changed channel — their online friends learn the new channel
+  // (only when `showOnline` is on: a hidden player's channel is never revealed), and the person learns where their
+  // friends are now ([6, fno, 0] when the friend is on the same channel). Missing cache = hidden (fail closed).
+  async function channelChanged(person) {
+    if (!person || !person.accountId) return;
+    let rows;
+    try { rows = await list(person.accountId); } catch (e) { log.warn('friends: channel list failed', { err: e.message }); return; }
+    const show = prefsOf(person.accountId).showOnline;
+    for (const f of rows) {
+      const fs = social.sessionOf(f.friendId);
+      if (!fs) continue;
+      if (show) {
+        const fno = await fnoFor(f.friendId, person.accountId);   // the fno the FRIEND uses for me
+        if (fno) sendFriendChannel(fs, fno, person);
+      }
+      await settled(f.friendId);
+      if (!prefsOf(f.friendId).showOnline) continue;
+      sendFriendChannel(person, f.fno, fs);
+    }
+  }
 
   // ---- trà đá (§2.8) ------------------------------------------------------------------------------------------------
   // Lời mời chỉ trong RAM. inviteId tăng dần 1..2^31−1. `mute` = lời mời "câm" (ma trận tuổi / người nhận tắt / client
@@ -612,6 +653,9 @@ export function register(app, social) {
     const target = S ? S.byNetId((Number(msg.target) || 0) & 0xffff) : null;
     if (!target || target.accountId === s.accountId || target.state !== 'active' || !target.conn || !target.entity) return ACTION_RESULT.INVALID;
     const dx = s.entity.x - target.entity.x, dz = s.entity.z - target.entity.z;
+    // Đợt 2: iced tea needs ≤ teaRadiusM — i.e. the SAME channel. Two channels can stand on the same spot without
+    // seeing each other; answering TOO_FAR (like any out-of-reach target) reveals nothing about the channel.
+    if (chanOf(s) !== chanOf(target)) return ACTION_RESULT.TOO_FAR;
     if (dx * dx + dz * dz > teaRadiusM * teaRadiusM) return ACTION_RESULT.TOO_FAR;
     if (social.blocked(s, target)) return ACTION_RESULT.DENIED;
     if (await isFriend(s.accountId, target.accountId)) return ACTION_RESULT.ALREADY;
@@ -1003,6 +1047,7 @@ export function register(app, social) {
     remove,
     isFriend,
     prefsOf,
+    channelChanged,   // D2-7: friends learn a channel change (EVENT FRIEND [CHANNEL, fno, ch])
     // Lời mời câm vì ma trận tuổi TRONG NGÀY (RAM, xoá lúc 0 giờ VN) — số lần theo người mời, cho trang quản trị.
     matrixBlocked() {
       const today = vnDayKey(now());

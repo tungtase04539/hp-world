@@ -44,6 +44,8 @@ const roundD = (d) => (typeof d === 'number' && Number.isFinite(d) ? Math.round(
 export function createEmote({ app, social, log = null }) {
   const now = () => (typeof app.nowMs === 'function' ? app.nowMs() : Date.now());
   const w = new Writer(64);
+  // Đợt 2: every radius walk below is scoped to the acting session's channel (session objects of old tests → 1).
+  const chanOf = (s) => { const k = Number(s && s.channel); return Number.isInteger(k) && k >= 1 ? k : 1; };
 
   // ---- evidence ring (RAM only, §0.1 rule 11) ---------------------------------------------------------------------
   // Entries ascend by `at`. An emote entry is {at, accountId, x, z, emoteId, nearAccountId, d}; a "stays ≤ 2 m"
@@ -123,7 +125,7 @@ export function createEmote({ app, social, log = null }) {
         if (social.blocked(s, r)) return;
       }
       social.send(r, bytes);
-    });
+    }, chanOf(s));
   }
 
   // The nearest OTHER active session within `radius`, or null. {accountId, d}.
@@ -136,7 +138,7 @@ export function createEmote({ app, social, log = null }) {
       const dx = r.entity.x - e.x, dz = r.entity.z - e.z;
       const d2 = dx * dx + dz * dz;
       if (d2 <= best2) { best2 = d2; best = r; }
-    });
+    }, chanOf(s));
     return best ? { accountId: best.accountId, d: Math.sqrt(best2) } : null;
   }
 
@@ -159,7 +161,7 @@ export function createEmote({ app, social, log = null }) {
     let stranger = false;
     social.sessionsNear(e.x, e.z, LOOP_NEAR_M, (r) => {
       if (r !== s && !isFriend(s.accountId, r.accountId)) stranger = true;
-    });
+    }, chanOf(s));
     return stranger;
   }
   function endLoop(st, t) {
@@ -241,7 +243,7 @@ export function createEmote({ app, social, log = null }) {
     const lo = (b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24)) | 0;
     const hi = (b[4] | (b[5] << 8) | (b[6] << 16) | (b[7] << 24)) | 0;
     const bytes = encodeEvent(w, EVENT.LOOK, [e.netId, lo, hi]);
-    social.sessionsNear(e.x, e.z, AOI.RADIUS_MAX, (r) => social.send(r, bytes));
+    social.sessionsNear(e.x, e.z, AOI.RADIUS_MAX, (r) => social.send(r, bytes), chanOf(s));
   }
 
   // Coalesced write: at most one UPDATE per 5 s per account. The first change schedules a trailing timer that carries
@@ -371,11 +373,18 @@ export function createEmote({ app, social, log = null }) {
     social.send(s, encodeEvent(w, EVENT.LOOK, [s.entity.netId, lo, hi]));
   }
 
+  // Đợt 2 D2-7: a channel change stops a looping emote (§3 D2-7 "dừng cử chỉ lặp"). Called while the session is still
+  // on the OLD channel so the stop reaches the people who saw the loop.
+  function stopLoop(s) {
+    if (s && s.emote && s.emote.loopId) stopEmote(s);
+  }
+
   return {
     recentFor,
     sweepLoops,
     lookSelf,
     play,
+    stopLoop,
     handleEmote: onEmote,
     handleRoleplay: onRoleplay,
     onAdmit,
@@ -401,6 +410,8 @@ export function register(app, social) {
     app.bus.on('start', () => {
       if (app.timers && typeof app.timers.every === 'function') app.timers.every(LOOP_SWEEP_MS, 'emote_loop_sweep', () => svc.sweepLoops());
     });
+    // D2-7: standing up / stopping a loop are part of a channel move, emitted while the entity is still in the old grid.
+    app.bus.on('channel:before_move', ({ session } = {}) => { try { svc.stopLoop(session); } catch { /* never block a move */ } });
   }
   if (typeof app.onStop === 'function') app.onStop(() => svc.flushAll());
 }
