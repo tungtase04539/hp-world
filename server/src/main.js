@@ -42,6 +42,7 @@ import * as badges from './api/badges.js';
 import * as join from './api/join.js';
 import * as moderation from './api/moderation.js';
 import * as netprobe from './api/netprobe.js';
+import * as telemetry from './api/telemetry.js';
 import * as admin from './admin/index.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
@@ -67,6 +68,7 @@ export const FEATURES = Object.freeze([
   ['api/join', join],
   ['api/moderation', moderation],
   ['api/netprobe', netprobe],
+  ['api/telemetry', telemetry],
   ['admin', admin],
 ]);
 

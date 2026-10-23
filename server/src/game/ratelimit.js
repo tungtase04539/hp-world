@@ -141,10 +141,12 @@ export const LIMITS = Object.freeze({
   googleLoginIp: [20 / H, 20],            // Google logins per IP (/48)
   googleLoginDevice: [10 / H, 10],        // … per device
   recoveryRotateAccount: [3 / (24 * H), 3],   // recovery-code rotations per account per day
+  // Đợt 2 D2-14 (DOT2_SPEC §2.8): POST /v1/telemetry/boot per source address
+  telemetryBootIp: [6 / (10 * 60), 6],    // 6 samples per 10 minutes
 });
 
 // IPv6 prefix per limiter (default 64)
-export const LIMIT_IP_BITS = Object.freeze({ recoverIp: 48, guestIp: 48, googleLoginIp: 48 });
+export const LIMIT_IP_BITS = Object.freeze({ recoverIp: 48, guestIp: 48, googleLoginIp: 48, telemetryBootIp: 48 });
 
 export function register(app) {
   const http = {};
