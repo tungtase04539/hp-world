@@ -1300,6 +1300,11 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     `--model opus` → không advisor. Thử: 1 lượt advisor ≈ 20 k token vào + 0,8 k ra ≈ 0,10 USD; lời khuyên Opus làm Sonnet cẩn thận hơn.
     Dùng Sonnet+advisor cho việc máy móc/vừa (gộp + cổng, đo, sửa nhỏ); việc thiết kế/dựng/sửa mã khó vẫn Opus (luật chủ dự án).
     Bẫy: `subtype: error_max_budget_usd` ⇒ is_error = true dù tác tử ĐÃ commit xong — đọc nhánh trước khi coi là hỏng.
+  - **`oa_codex.mjs` (24/10/2026, chủ dự án: gpt-6-sol "xử lí chính"):** tác tử viết mã OpenAI Codex CLI 0.162.1 (npm, gọi đích danh — máy có app
+    Codex 0.135 riêng trên PATH), model gpt-6-sol, CODEX_HOME riêng `C:/Users/Admin/.codex-hp` (đăng nhập API key ở đó). Bài chấm nhỏ: 16/16 đúng, 0 lỗi,
+    trung vị 3,9 s (DeepSeek 6,7 s). Codex 0.162 KHÔNG có sandbox ghi trên Windows (workspace-write tụt về chỉ đọc) → chủ dự án chọn chạy KHÔNG
+    sandbox; hàng rào: --cwd phải là worktree dưới hp-world-work, `HPW_NO_PUSH=1` + git hook `.git/hooks/pre-push` (KHÔNG nằm trong repo — tạo lại
+    nếu clone mới) chặn push, `HPW_NO_DEPLOY=1` chặn tools/deploy_pages.mjs, không truyền key Claude/DeepSeek. Sổ `hp-world-work/openai/codex_spend.jsonl`.
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.

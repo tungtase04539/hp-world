@@ -63,6 +63,8 @@ async function main() {
 const argv = process.argv.slice(2);
 const get = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : d; };
 const DRY = argv.includes('--dry-run');
+// Tác tử (tools/ai/oa_codex.mjs đặt HPW_NO_DEPLOY=1) không được phát hành — chỉ phiên chính Claude, khi chủ dự án bảo.
+if (!DRY && process.env.HPW_NO_DEPLOY === '1') { console.error('deploy_pages: TỪ CHỐI — HPW_NO_DEPLOY=1 (tác tử không được phát hành)'); process.exit(9); }
 const WRANGLER = process.env.HPW_WRANGLER || 'npx --yes wrangler@4';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
