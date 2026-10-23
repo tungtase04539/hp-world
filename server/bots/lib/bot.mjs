@@ -9,7 +9,7 @@
 // idle, and the abuse classes (abuse.mjs). Every bot reports into the worker-wide stats object `W` plus its own record.
 import WebSocket from 'ws';
 import {
-  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, decodeS2C,
+  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, decodeS2C, SnapState,
 } from '../../../js/shared/codec.js';
 import {
   S2C, SYS, CLOSE, CHANNEL, EVENT, PROTO_VERSION, SNAP_FLAG, CHAT_CODE, ACTION, CAPS,
@@ -48,6 +48,7 @@ export class Bot {
     this.nextStateAt = 0; this.nextPingAt = 0; this.nextChatAt = 0; this.nextLegAt = 0; this.dropAt = Infinity;
     this.idleUntil = 0; this.liveSince = 0; this.lastTick = 0;
     this.slots = new Map();
+    this.snapState = new SnapState();   // §2.3: per-connection table for UPDATE P2 (bots advertise CAPS.SNAP2)
     this.clock = new ClockSync();
     this.pings = new Map();   // clientTime u32 → local send time
     this.win = [0, 0, 0, 0, 0]; this.winI = 0; this.secBytes = 0;
@@ -150,6 +151,7 @@ export class Bot {
   _open(ticket) {
     const W = this.W;
     this.state = 'open';
+    this.snapState = new SnapState();   // a new connection starts a new P2 table (RESUME gets a KEYFRAME right after WELCOME)
     const tOpen = performance.now();
     const headers = this.s.origin ? { origin: this.s.origin } : {};
     const ws = new WebSocket(this.s.wsUrl, { headers, perMessageDeflate: false, handshakeTimeout: 15000, maxPayload: 1 << 20 });
@@ -218,7 +220,10 @@ export class Bot {
       if (!this.placed) this._place(m.spawn.x, m.spawn.z, m.spawn.yaw);
       else if (!wasResume) this._rejoin(m.spawn.x, m.spawn.z, m.spawn.yaw);
       this.sendRaw(encodeReady(W8));
-      // D1-8: opt-in role-play bot (Playwright P8) — CAPS + one outfit right after READY; frames stay ordered.
+      // §2.1: one CAPS right after every READY (also after RESUME/takeover, where caps reset) advertising every
+      // Đợt 2 bit: SOCIAL1 | SNAP2 | CHANNELS = 7 — then the decoded snapshots may be P2 / carry channel events.
+      this._sendAction(ACTION.CAPS, 0, CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS);
+      // D1-8: opt-in role-play bot (Playwright P8) — one outfit right after the handshake; frames stay ordered.
       if (this.s.roleplay) this._roleplayStart(now);
     } else if (!this.placed) {
       const sp = this.spawnHint && Number.isFinite(this.spawnHint.x) ? this.spawnHint : pickSpawn(null, this.rand);
@@ -321,7 +326,7 @@ export class Bot {
     if (!data) { W.c.textFrames++; return; }
     const n = data.length;
     this.r.rxBytes += n; this.secBytes += n; W.c.rxBytes += n; W.c.msgsIn++;
-    const m = decodeS2C(data, this.ctx.pool);
+    const m = decodeS2C(data, this.ctx.pool, this.snapState);
     if (m.err) {
       this.r.decodeErrors++; W.c.decodeErrors++;
       W.bump(W.decodeErr, `${m.err}:op${data[0]}:len${n}`);
@@ -440,9 +445,8 @@ export class Bot {
     this.actId = (this.actId + 1) & 0xffff;
     return this.sendRaw(encodeAction(W8, this.actId, type, target, arg));
   }
-  // Right after READY: CAPS handshake, then one valid outfit. The prop follows ≥ 2 s later (the server's shared gate).
+  // Right after READY (CAPS is already sent): one valid outfit. The prop follows ≥ 2 s later (the server's shared gate).
   _roleplayStart(now) {
-    this._sendAction(ACTION.CAPS, 0, CAPS.SOCIAL1);
     this._sendAction(ACTION.OUTFIT, 0, Math.floor(this.rand() * OUTFITS.length));
     this.rp = {
       outfitAt: now, propDone: false,

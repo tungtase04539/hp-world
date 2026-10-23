@@ -14,7 +14,7 @@
 // Service 'sim': { tick, level, stats(), forceDegrade(level | -1), snapshotFor(session) (tests/bench), step(n) }
 import { Writer, SnapshotBuilder } from '../../../js/shared/codec.js';
 import { NET } from '../../../js/shared/constants.js';
-import { SYS } from '../../../js/shared/protocol.js';
+import { SYS, CAPS } from '../../../js/shared/protocol.js';
 import { AoiFrame, aoiStep, levelParams, takeNames } from './aoi.js';
 import { encodeFrame, encodeNamesFor } from './encoder.js';
 import { DegradeLadder } from './degrade.js';
@@ -26,7 +26,7 @@ const DBG_TICK = Number(process.env.HP_DEBUG_LONG_TICK_MS) || 0;
 const DBG = { send: 0, aoi: 0 };
 const SNAP_BUCKETS =[32, 64, 128, 256, 384, 512, 640, 768, 896, 1024, 1100, 1280, 1536, 2048];
 
-export function createSim({ sessions, metrics, log, bus, now, tickHz = 20, snapHz = 10, onLevel, defer = setImmediate, undefer = clearImmediate }) {
+export function createSim({ sessions, metrics, log, bus, now, tickHz = 20, snapHz = 10, onLevel, snapDelta = true, defer = setImmediate, undefer = clearImmediate }) {
   const w = new Writer(8192);
   const sb = new SnapshotBuilder(w);
   const wn = new Writer(8192);
@@ -62,6 +62,9 @@ export function createSim({ sessions, metrics, log, bus, now, tickHz = 20, snapH
     // link. Keyframes stay for READY and RESUME only.
     if (conn.bufferedAmount() > NET.DROP_SNAPSHOT_BUFFERED) { mDropped.inc(); return 0; }
     const lv = ladder.level;
+    // §2.3: P2 only for a connection that said CAPS.SNAP2 (caps reset on every attach/RESUME) and SNAP_DELTA on.
+    const p2 = snapDelta && ((s.caps | 0) & CAPS.SNAP2) !== 0;
+    s.aoi.p2 = p2;                          // aoi.js budgets the worst-case P2 record so the 1,100 B cap holds
     const ta = DBG_TICK ? performance.now() : 0;
     aoiStep(sessions.world, s.entity, s.aoi, params[lv], frame);
     if (DBG_TICK) DBG.aoi += performance.now() - ta;
@@ -69,15 +72,16 @@ export function createSim({ sessions, metrics, log, bus, now, tickHz = 20, snapH
     if (frame.capped) mCapped.inc(frame.capped);
     if (frame.deferred) mDeferred.inc(frame.deferred);
     mRecords.observe(frame.nEnter + frame.nUpd);
-    const bytes = encodeFrame(sb, tickNo, s.entity, s.corrEpoch, s.lastSeq < 0 ? 0 : s.lastSeq, frame, lv > 0);
+    const bytes = encodeFrame(sb, tickNo, s.entity, s.corrEpoch, s.lastSeq < 0 ? 0 : s.lastSeq, frame, lv > 0, p2);
     const n = bytes.length;
     let names = s.aoi.pendingNames.length ? takeNames(s.aoi) : null;
     let total = n;
+    let dropped = false;
     const ts = DBG_TICK ? performance.now() : 0;
-    if (!names) conn.send(bytes);
+    if (!names) dropped = conn.send(bytes) === 2;
     else {
       conn.cork(() => {
-        conn.send(bytes);
+        dropped = conn.send(bytes) === 2;
         while (names) {
           const nb = encodeNamesFor(wn, names);
           mNames.inc(names.length);
@@ -87,6 +91,9 @@ export function createSim({ sessions, metrics, log, bus, now, tickHz = 20, snapH
         }
       });
     }
+    // A dropped frame never reached the client: with P2 its delta table is now behind the server's, so the next snapshot
+    // must be a keyframe. (P1 records are absolute, so the extra keyframe there is merely redundant.)
+    if (dropped) s.aoi.keyframe = true;
     if (DBG_TICK) DBG.send += performance.now() - ts;
     mSnapBytes.observe(n);
     mSent.inc();
@@ -194,7 +201,7 @@ export function register(app) {
     if (!sim) {
       sim = createSim({
         sessions: app.get('sessions'), metrics: app.metrics, log, bus: app.bus, now: app.nowMs,
-        tickHz: app.config.tickHz, snapHz: app.config.snapHz,
+        tickHz: app.config.tickHz, snapHz: app.config.snapHz, snapDelta: app.config.net?.snapDelta ?? true,
         onLevel: (level, prev) => {
           if (app.has('queue')) app.get('queue').setBlocked(level >= 4);
           if (level >= 2 && prev < 2 && app.has('alerts')) app.get('alerts').send('degrade', `Máy chủ quá tải: mức giảm tải L${level}`).catch(() => {});

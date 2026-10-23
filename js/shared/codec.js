@@ -9,7 +9,8 @@
 //   They read bytes directly (no DataView/allocation per message). Pass a `pool` object (`{}`) to reuse one output
 //   object per opcode → zero allocation per STATE/PING on the server hot path (strings/arrays still allocate).
 // - Strict: unknown opcode, truncated input, trailing bytes, out-of-range counts, invalid UTF-8 → error.
-// - P1 = absolute update records (9 B). P2 delta records are reserved behind SNAP_FLAG.DELTA_P2 (rejected in proto 1).
+// - P1 = absolute update records (9 B). P2 (SNAP_FLAG.DELTA_P2, only connections with CAPS.SNAP2) = per-field delta
+//   records of 2–10 B against a per-connection SnapState; a decoder without a state rejects them (UNSUPPORTED).
 //
 // Byte layouts (sizes include the opcode byte)
 // C2S HELLO    op, proto u8, worldVersion u32, tier u8, flags u8, ticketLen u8, ticket[ticketLen] (ASCII/UTF-8),
@@ -29,6 +30,8 @@
 //              nEnter u8, {slot u8, netId u16, x u16, z u16, y u8, yaw u8, spd u8, state u8, appearance 8 B}[nEnter],
 //              nUpd u8, {slot u8, x u16, z u16, y u8, yaw u8, spd u8, state u8}[nUpd]
 //              = 17 + nLeave + 19·nEnter + 9·nUpd   (96 updates → 881 B)
+//              P2 (DELTA_P2) updates instead: {slot u8, mask u8, [qx u16, qz u16 | dqx i8, dqz i8], [qy],[qyaw],[qspd],
+//              [state]} — mask 1/2 = x/z delta present, 4/8/16/32 = field present, 64 = x/z absolute (2–10 B)
 // S2C NAMES    op, n u8, {netId u16, badge u8, len u8, UTF-8[len ≤ 72]}[n]
 // S2C EVENT    op, type u16, n u8, args i32[n ≤ 8]                                                4 + 4n
 // S2C STATS    op, mask u8, {value u8, rate i8}[popcount(mask & 31)], [money uLEB128 if mask & 32]
@@ -49,6 +52,7 @@ export const MAX_WORLD_ENTRIES = 16;
 export const SNAPSHOT_HEADER_BYTES = 17;
 export const ENTER_RECORD_BYTES = 19;
 export const UPDATE_RECORD_BYTES = 9;
+export const UPDATE_P2_MAX_BYTES = 10;   // slot + mask + absolute position (4) + 4 single-byte fields
 export const MAX_NAME_BYTES = NICK.DISPLAY_MAX_BYTES;
 
 // Fixed message sizes (opcode included) for the fixed-size messages.
@@ -324,8 +328,15 @@ export function encodeWelcome(w, m) {
 export class SnapshotBuilder {
   constructor(w) { this.w = w; this.cPos = 0; this.count = 0; this.phase = 0; }
   begin(tick, flags, qx, qz, qy, corrEpoch, lastSeq) {
+    return this._begin(tick, flags & ~SNAP_FLAG.DELTA_P2, qx, qz, qy, corrEpoch, lastSeq);
+  }
+  // §2.3: same header, plus the DELTA_P2 flag — the UPDATE block must then use updateP2() records.
+  beginP2(tick, flags, qx, qz, qy, corrEpoch, lastSeq) {
+    return this._begin(tick, flags | SNAP_FLAG.DELTA_P2, qx, qz, qy, corrEpoch, lastSeq);
+  }
+  _begin(tick, flags, qx, qz, qy, corrEpoch, lastSeq) {
     const w = this.w;
-    w.reset().u8(S2C.SNAPSHOT).u32(tick).u8(flags & ~SNAP_FLAG.DELTA_P2).u16(qx).u16(qz).u8(qy).u8(corrEpoch).u16(lastSeq);
+    w.reset().u8(S2C.SNAPSHOT).u32(tick).u8(flags).u16(qx).u16(qz).u8(qy).u8(corrEpoch).u16(lastSeq);
     this.cPos = w.pos; w.u8(0); this.count = 0; this.phase = 1;
     return this;
   }
@@ -358,6 +369,35 @@ export class SnapshotBuilder {
     this.count++;
     return true;
   }
+  // P2 record (§2.3): all values QUANTISED. pq* = what this connection received for the slot last (ENTER / P1 / P2);
+  // they are undefined → the record is absolute (mask bit 64 + every field). A record with nothing changed writes no
+  // bytes and still returns true; false only when the record table is full (255).
+  updateP2(slot, qx, qz, qy, qyaw, qspd, state, pqx, pqz, pqy, pqyaw, pqspd, pstate) {
+    if (this.phase !== 3) throw new Error('SnapshotBuilder: updateP2() outside updates()');
+    if (this.count >= 255) return false;
+    let mask = 0, dqx = 0, dqz = 0;
+    if (pqx === undefined || pqz === undefined) mask = 64;
+    else {
+      dqx = qx - pqx; dqz = qz - pqz;
+      if (dqx < -127 || dqx > 127 || dqz < -127 || dqz > 127) mask = 64;   // too far for i8 → absolute
+      else { if (dqx) mask |= 1; if (dqz) mask |= 2; }
+    }
+    if (qy !== pqy) mask |= 4;
+    if (qyaw !== pqyaw) mask |= 8;
+    if (qspd !== pqspd) mask |= 16;
+    if (state !== pstate) mask |= 32;
+    if (!mask) return true;                       // nothing changed: the server sends no record at all
+    const w = this.w;
+    w.u8(slot).u8(mask);
+    if (mask & 64) w.u16(qx).u16(qz);
+    else { if (mask & 1) w.i8(dqx); if (mask & 2) w.i8(dqz); }
+    if (mask & 4) w.u8(qy);
+    if (mask & 8) w.u8(qyaw);
+    if (mask & 16) w.u8(qspd);
+    if (mask & 32) w.u8(state);
+    this.count++;
+    return true;
+  }
   end() {
     if (this.phase === 1) this._next(2);
     if (this.phase === 2) this._next(3);
@@ -369,17 +409,25 @@ export class SnapshotBuilder {
 }
 
 // Convenience (bots/tests): snapshot from an object with float fields.
-// snap: {tick, flags, self{x,z,y,corrEpoch,lastSeq}, leaves[], enters[{slot,netId,x,z,y,yaw,spd,state,appearance}],
-//        updates[{slot,x,z,y,yaw,spd,state}]}
+// snap: {tick, flags, p2?, self{x,z,y,corrEpoch,lastSeq}, leaves[], enters[{slot,netId,x,z,y,yaw,spd,state,appearance}],
+//        updates[{slot,x,z,y,yaw,spd,state, prev?{x,z,y,yaw,spd,state}}]}   (prev only used when p2 === true; missing → absolute)
 export function encodeSnapshot(w, s) {
   const sb = new SnapshotBuilder(w);
   const me = s.self || {};
-  sb.begin(s.tick >>> 0, s.flags || 0, qPos(me.x || 0), qPos(me.z || 0), qY(me.y || 0), me.corrEpoch || 0, me.lastSeq || 0);
+  const p2 = s.p2 === true;
+  if (p2) sb.beginP2(s.tick >>> 0, s.flags || 0, qPos(me.x || 0), qPos(me.z || 0), qY(me.y || 0), me.corrEpoch || 0, me.lastSeq || 0);
+  else sb.begin(s.tick >>> 0, s.flags || 0, qPos(me.x || 0), qPos(me.z || 0), qY(me.y || 0), me.corrEpoch || 0, me.lastSeq || 0);
   for (const l of s.leaves || []) sb.leave(l);
   sb.enters();
   for (const e of s.enters || []) sb.enter(e.slot, e.netId, qPos(e.x), qPos(e.z), qY(e.y), qYaw(e.yaw), qSpd(e.spd), e.state & 255, e.appearance);
   sb.updates();
-  for (const u of s.updates || []) sb.update(u.slot, qPos(u.x), qPos(u.z), qY(u.y), qYaw(u.yaw), qSpd(u.spd), u.state & 255);
+  for (const u of s.updates || []) {
+    if (!p2) { sb.update(u.slot, qPos(u.x), qPos(u.z), qY(u.y), qYaw(u.yaw), qSpd(u.spd), u.state & 255); continue; }
+    const p = u.prev && Number.isFinite(u.prev.x) && Number.isFinite(u.prev.z) ? u.prev : null;
+    sb.updateP2(u.slot, qPos(u.x), qPos(u.z), qY(u.y), qYaw(u.yaw), qSpd(u.spd), u.state & 255,
+      p ? qPos(p.x) : undefined, p ? qPos(p.z) : undefined, p ? qY(p.y) : undefined,
+      p ? qYaw(p.yaw) : undefined, p ? qSpd(p.spd) : undefined, p ? (p.state & 255) : undefined);
+  }
   return sb.end();
 }
 
@@ -439,25 +487,67 @@ function dWelcome(m) {
   m.spawn = { x: dqPos(rU16()), z: dqPos(rU16()), yaw: dqYaw(rU8()) };
   return m;
 }
+// P2 client state (§2.3): the last QUANTISED values this connection received for each slot (ENTER, P1 or P2 UPDATE),
+// plus `has` = the slot exists since the last KEYFRAME. The server keeps the same table per connection; a KEYFRAME
+// clears it on both sides and a LEAVE drops one slot.
+export class SnapState {
+  constructor() {
+    this.qx = new Uint16Array(256); this.qz = new Uint16Array(256);
+    this.qy = new Uint8Array(256); this.qyaw = new Uint8Array(256); this.qspd = new Uint8Array(256);
+    this.state = new Uint8Array(256);
+    this.has = new Uint8Array(256);
+  }
+  clear() { this.has.fill(0); }
+}
+
+// Set for the duration of one decodeS2C call (decode is synchronous and non-reentrant, like the Reader).
+let SNAP_ST = null;
+
 function dSnapshot(m) {
+  const st = SNAP_ST;
   m.tick = rU32();
   m.flags = rU8();
-  if (m.flags & SNAP_FLAG.DELTA_P2) throw UNSUP;
+  const p2 = (m.flags & SNAP_FLAG.DELTA_P2) !== 0;
+  if (p2 && !st) throw UNSUP;                          // a decoder without state (Đợt 0/1 client) refuses P2
+  if (st && (m.flags & SNAP_FLAG.KEYFRAME)) st.has.fill(0);
   m.self = { x: dqPos(rU16()), z: dqPos(rU16()), y: dqY(rU8()), corrEpoch: rU8(), lastSeq: rU16() };
   const nL = rU8();
   m.leaves = new Array(nL);
-  for (let i = 0; i < nL; i++) m.leaves[i] = rU8();
+  for (let i = 0; i < nL; i++) { const s = rU8(); m.leaves[i] = s; if (st) st.has[s] = 0; }
   const nE = rU8();
   m.enters = new Array(nE);
   for (let i = 0; i < nE; i++) {
-    const slot = rU8(), netId = rU16(), x = dqPos(rU16()), z = dqPos(rU16()), y = dqY(rU8()), yaw = dqYaw(rU8()),
-      spd = dqSpd(rU8()), state = rU8(), appearance = rBytes(APPEARANCE_BYTES);
-    m.enters[i] = { slot, netId, x, z, y, yaw, spd, state, appearance };
+    const slot = rU8(), netId = rU16(), qx = rU16(), qz = rU16(), qy = rU8(), qyaw = rU8(), qspd = rU8(), state = rU8(),
+      appearance = rBytes(APPEARANCE_BYTES);
+    m.enters[i] = { slot, netId, x: dqPos(qx), z: dqPos(qz), y: dqY(qy), yaw: dqYaw(qyaw), spd: dqSpd(qspd), state, appearance };
+    if (st) { st.qx[slot] = qx; st.qz[slot] = qz; st.qy[slot] = qy; st.qyaw[slot] = qyaw; st.qspd[slot] = qspd; st.state[slot] = state; st.has[slot] = 1; }
   }
   const nU = rU8();
   m.updates = new Array(nU);
   for (let i = 0; i < nU; i++) {
-    m.updates[i] = { slot: rU8(), x: dqPos(rU16()), z: dqPos(rU16()), y: dqY(rU8()), yaw: dqYaw(rU8()), spd: dqSpd(rU8()), state: rU8() };
+    if (!p2) {
+      const slot = rU8(), qx = rU16(), qz = rU16(), qy = rU8(), qyaw = rU8(), qspd = rU8(), state = rU8();
+      m.updates[i] = { slot, x: dqPos(qx), z: dqPos(qz), y: dqY(qy), yaw: dqYaw(qyaw), spd: dqSpd(qspd), state };
+      if (st) { st.qx[slot] = qx; st.qz[slot] = qz; st.qy[slot] = qy; st.qyaw[slot] = qyaw; st.qspd[slot] = qspd; st.state[slot] = state; st.has[slot] = 1; }
+      continue;
+    }
+    const slot = rU8(), mask = rU8();
+    if ((mask & 0x80) || ((mask & 64) && (mask & 3))) throw BADVAL;
+    if (!st.has[slot]) throw UNSUP;                    // server error (or a lost frame): the client reconnects
+    let qx, qz;
+    if (mask & 64) { qx = rU16(); qz = rU16(); }
+    else {
+      qx = st.qx[slot]; qz = st.qz[slot];
+      if (mask & 1) qx += rI8();
+      if (mask & 2) qz += rI8();
+      if (qx < 0 || qx > 65535 || qz < 0 || qz > 65535) throw BADVAL;
+    }
+    const qy = mask & 4 ? rU8() : st.qy[slot];
+    const qyaw = mask & 8 ? rU8() : st.qyaw[slot];
+    const qspd = mask & 16 ? rU8() : st.qspd[slot];
+    const state = mask & 32 ? rU8() : st.state[slot];
+    st.qx[slot] = qx; st.qz[slot] = qz; st.qy[slot] = qy; st.qyaw[slot] = qyaw; st.qspd[slot] = qspd; st.state[slot] = state;
+    m.updates[i] = { slot, x: dqPos(qx), z: dqPos(qz), y: dqY(qy), yaw: dqYaw(qyaw), spd: dqSpd(qspd), state };
   }
   return m;
 }
@@ -526,16 +616,19 @@ S2C_DEC[S2C.WORLD] = dWorld;
 
 export const MAX_S2C_BYTES = 65536;
 
-// Decode a server → client message. Never throws.
-export function decodeS2C(input, pool) {
+// Decode a server → client message. Never throws. `pool` (optional {}) reuses one object per opcode.
+// `st` (optional SnapState) enables P2 and keeps the per-slot table up to date; a SnapState may also be passed as the
+// second argument: decodeS2C(buf, st) / decodeS2C(buf, pool, st).
+export function decodeS2C(input, pool, st) {
   const b = asBytes(input);
   if (!b) return DECODE_ERR.INPUT;
   if (b.length === 0) return DECODE_ERR.EMPTY;
   if (b.length > MAX_S2C_BYTES) return DECODE_ERR.OVERSIZE;
   const fn = S2C_DEC[b[0]];
   if (!fn) return DECODE_ERR.OPCODE;
-  B = b; P = 1; E = b.length;
-  try { return finish(fn(obj(pool, b[0]))); } catch (e) { return mapErr(e); } finally { B = null; }
+  if (pool instanceof SnapState) { st = pool; pool = null; }
+  B = b; P = 1; E = b.length; SNAP_ST = st || null;
+  try { return finish(fn(obj(pool, b[0]))); } catch (e) { return mapErr(e); } finally { B = null; SNAP_ST = null; }
 }
 
 // Decode either direction (tools, logging).
