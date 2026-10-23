@@ -326,7 +326,7 @@ test('account.js: early() KHÔNG nạp GIS, chỉ hiện nút Google ở màn ti
   accountUi.early(ctx);
   await sleep(30);
   assert.equal(doc.head.children.length, 0, 'GIS KHÔNG được nạp lúc khởi động');
-  const gBtn = doc.getElementById('acctGoogleTitle');
+  const gBtn = doc.getElementById('acctGidTitle');
   assert.ok(gBtn, 'thiếu nút "Đăng nhập bằng Google" ở màn tiêu đề');
   assert.equal(gBtn.textContent, t('acctGoogleLogin'));
   assert.equal(gBtn.type, 'button');
@@ -363,7 +363,7 @@ test('account.js: early() KHÔNG nạp GIS, chỉ hiện nút Google ở màn ti
   const login = calls.find((c) => c.path === '/v1/auth/google/login');
   assert.ok(login, 'phải gọi /v1/auth/google/login');
   assert.equal(login.body.idToken, 'IDT-token');
-  assert.equal(mem.get('hp3d.google.acc-1'), '1', 'nhớ trạng thái đã liên kết trên máy này');
+  assert.equal(mem.get('hp3d.gl.acc-1'), '1', 'nhớ trạng thái đã liên kết trên máy này');
   assert.ok(toasts.some((x) => x.includes('Bé Na')), 'phải báo đã lấy lại tài khoản: ' + JSON.stringify(toasts));
 
   // init: nút 👤 cạnh 👥 trong ô chat (≥ 48 px do CSS) + nhập huy hiệu một lần
@@ -394,7 +394,7 @@ test('account.js: bảng Tài khoản — gỡ/liên kết Google, mã khôi ph�
   assert.ok(unlink, 'thiếu nút Gỡ liên kết');
   unlink.click();
   await sleep(30);
-  assert.equal(mem.get('hp3d.google.acc-1'), undefined, 'gỡ xong phải quên trạng thái trên máy');
+  assert.equal(mem.get('hp3d.gl.acc-1'), undefined, 'gỡ xong phải quên trạng thái trên máy');
   await sleep(30);
   const panel2 = doc.getElementById('acctPanel');
   const linkBtn = panel2.querySelectorAll('.acct-btn').find((b) => b.textContent === t('acctGoogleLink'));
@@ -411,7 +411,7 @@ test('account.js: bảng Tài khoản — gỡ/liên kết Google, mã khôi ph�
   assert.equal(link.body.idToken, 'IDT-link');
   assert.ok(typeof link.body.accessToken === 'string' && link.body.accessToken.length > 0,
     'route /v1/auth/* nhận accessToken trong BODY');
-  assert.equal(mem.get('hp3d.google.acc-1'), '1', 'liên kết xong phải nhớ trạng thái');
+  assert.equal(mem.get('hp3d.gl.acc-1'), '1', 'liên kết xong phải nhớ trạng thái');
 
   // mã khôi phục: tạo mới có xác nhận acctRecoveryNewWarn, hiện MỘT lần, "Tôi đã lưu mã" ghi mốc
   const panel3 = doc.getElementById('acctPanel');
@@ -437,7 +437,7 @@ test('account.js: bảng Tài khoản — gỡ/liên kết Google, mã khôi ph�
 
 test('account.js: nhắc 20 phút — đủ 1200 s thì hiện, "Để sau" hoãn 3 ngày', async () => {
   mem.delete('hp3d.recoverySaved.acc-1');           // chưa bấm "Tôi đã lưu mã"
-  mem.delete('hp3d.google.acc-1');                  // chưa liên kết Google
+  mem.delete('hp3d.gl.acc-1');                  // chưa liên kết Google
   mem.set('hp3d.nag.acc-1', JSON.stringify({ s: 1199, shown: 0, until: 0 }));
   await sleep(1200);                                // tick kế tiếp: s = 1200 → hiện thẻ
   const nag = doc.getElementById('acctNag');

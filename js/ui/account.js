@@ -9,7 +9,7 @@ import { BADGES } from '../shared/badges.js';
 import { inAppView, isIosSafari, formatRecovery, nagDue, NAG_LATER_MS } from './accountmath.js';
 
 const GIS = 'https://accounts.google.com/gsi/client';
-const K_NAG = 'hp3d.nag.', K_SAVED = 'hp3d.recoverySaved.', K_TRIED = 'hp3d.badgesTried.', K_GOOGLE = 'hp3d.google.';
+const K_NAG = 'hp3d.nag.', K_SAVED = 'hp3d.recoverySaved.', K_TRIED = 'hp3d.badgesTried.', K_GL = 'hp3d.gl.';
 const K_PROGRESS = 'hp3d.progress.v1';
 const APPS = { zalo: 'Zalo', facebook: 'Facebook', messenger: 'Messenger', instagram: 'Instagram', tiktok: 'TikTok' };
 const TICK_MS = 1000, SAVE_S = 15, BADGE_RETRY_MS = 60000;
@@ -39,7 +39,7 @@ function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else loc
 function sesGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
 function sesSet(k, v) { try { sessionStorage.setItem(k, String(v)); } catch (e) { } }
 function acctId() { try { const a = S && S.account; return a && a.id ? String(a.id) : null; } catch (e) { return null; } }
-function isLinked(id) { return !!id && lsGet(K_GOOGLE + id) === '1'; }
+function isLinked(id) { return !!id && lsGet(K_GL + id) === '1'; }
 function isSaved(id) { return !!id && lsGet(K_SAVED + id) === '1'; }
 function toast(msg, ms) { try { if (C && C.ui && typeof C.ui.toast === 'function') C.ui.toast(msg, ms || 4000); } catch (e) { } }
 
@@ -185,28 +185,28 @@ function injectInApp() {
 }
 
 // ---- nút "Đăng nhập bằng Google" cạnh "Có mã khôi phục?" ở màn tiêu đề ----
-async function titleGoogle() {
-  if ($('acctGoogleTitle') || $('acctGoogleNote')) return;
+async function titleGid() {
+  if ($('acctGidTitle') || $('acctGidNote')) return;
   const g = await ensureOpts();
   if (!g) return;
   const rec = $('mpRecLink');
   const host = rec && rec.parentNode ? rec.parentNode : $('mpPanel');
   if (!host) return;
   if (inAppNow()) {                               // Google chặn đăng nhập trong webview → câu giải thích thay nút
-    const note = mk('p', 'acct-inapp-note', t('acctGoogleInApp'), 'acctGoogleNote');
+    const note = mk('p', 'acct-inapp-note', t('acctGoogleInApp'), 'acctGidNote');
     if (note) host.insertBefore(note, nextOf(rec));
     return;
   }
-  const b = mk('button', 'mp-link', t('acctGoogleLogin'), 'acctGoogleTitle');
+  const b = mk('button', 'mp-link', t('acctGoogleLogin'), 'acctGidTitle');
   if (!b) return;
   b.type = 'button';
-  b.addEventListener('click', (e) => { try { e.preventDefault(); } catch (err) { } askGoogle('login'); });
+  b.addEventListener('click', (e) => { try { e.preventDefault(); } catch (err) { } askGid('login'); });
   host.insertBefore(b, nextOf(rec));
   labels.push({ el: b, key: 'acctGoogleLogin' });
 }
 
 // ---- hộp đồng ý acctGoogleNotice → nạp GIS → Google trả credential → session.googleLink/googleLogin ----
-function askGoogle(mode) {
+function askGid(mode) {
   if (inAppNow()) { toast(t('acctGoogleInApp'), 5000); return; }
   closeEl($('acctNotice'));
   const g = dialog('acctNotice');
@@ -214,16 +214,16 @@ function askGoogle(mode) {
   g.card.appendChild(mk('h3', null, t(mode === 'login' ? 'acctGoogleLogin' : 'acctGoogleLink')));
   g.card.appendChild(mk('p', 'acct-msg', t('acctGoogleNotice')));
   const row = mk('div', 'acct-row');
-  const yes = btn(t('delOk'), () => { try { g.ov.remove(); } catch (e) { } startGoogle(mode); });
+  const yes = btn(t('delOk'), () => { try { g.ov.remove(); } catch (e) { } startGid(mode); });
   const no = btn(t('chatCancel'), () => { try { g.ov.remove(); } catch (e) { } });
   if (yes) row.appendChild(yes);
   if (no) row.appendChild(no);
   g.card.appendChild(row);
 }
 
-async function startGoogle(mode) {
-  closeEl($('acctGoogleBox'));
-  const g = dialog('acctGoogleBox');
+async function startGid(mode) {
+  closeEl($('acctGidBox'));
+  const g = dialog('acctGidBox');
   if (!g) return;
   g.card.appendChild(mk('h3', null, t(mode === 'login' ? 'acctGoogleLogin' : 'acctGoogleLink')));
   const st = msg(g.card, t('mpWorking'));
@@ -234,12 +234,12 @@ async function startGoogle(mode) {
   let w = null;
   try { w = await loadGis(); } catch (e) { if (st) st.textContent = t('mpErr_network'); return; }
   if (st) st.textContent = '';
-  if (!mountGoogle(w, host, clientId, (cred) => submitGoogle(cred, mode, g, st))) {
+  if (!mountGid(w, host, clientId, (cred) => submitGid(cred, mode, g, st))) {
     if (st) st.textContent = t('delErr');
   }
 }
 
-function mountGoogle(w, host, clientId, onCred) {
+function mountGid(w, host, clientId, onCred) {
   try {
     const id = w && w.accounts && w.accounts.id;
     if (!id || typeof id.initialize !== 'function') return false;
@@ -250,14 +250,14 @@ function mountGoogle(w, host, clientId, onCred) {
   return false;
 }
 
-async function submitGoogle(cred, mode, g, st) {
+async function submitGid(cred, mode, g, st) {
   if (st) st.textContent = t('mpWorking');
   let r = null;
   try { r = mode === 'login' ? await S.googleLogin(cred) : await S.googleLink(cred); } catch (e) { r = { ok: false, error: 'network' }; }
   if (r && !r.ok && r.error === 'google_already_linked') r = { ok: true, linked: true, already: true };
   if (r && r.ok) {
     const id = acctId();
-    if (id) lsSet(K_GOOGLE + id, '1');
+    if (id) lsSet(K_GL + id, '1');
     closeEl(g && g.ov); closeNag();
     if (mode === 'login') {
       toast(tf('mpRecovered', { NAME: (r.account && r.account.displayName) || '' }), 5000);
@@ -289,19 +289,19 @@ async function openPanel() {
   g.card.appendChild(mk('h3', null, t('acctTitle')));
   const acc = (() => { try { return S.account; } catch (e) { return null; } })();
   g.card.appendChild(mk('div', 'acct-who', acc ? String(acc.displayName || '') : ''));
-  const gs = mk('div', 'acct-sec', null, 'acctGoogleSec');
+  const gs = mk('div', 'acct-sec', null, 'acctGidSec');
   const rs = mk('div', 'acct-sec', null, 'acctRecSec');
   const bs = mk('div', 'acct-sec', null, 'acctBadgeSec');
   for (const s of [gs, rs, bs]) if (s) g.card.appendChild(s);
   if (opt === null) await ensureOpts();
   if (!panelEl) return;                            // người chơi đã đóng trong lúc chờ
   if (!acc) { if (gs) msg(gs, t('mpErr_unauthorized')); return; }
-  renderGoogle(gs);
+  renderGid(gs);
   renderRecovery(rs);
   renderBadges(bs);
 }
 
-function renderGoogle(sec) {
+function renderGid(sec) {
   if (!sec) return;
   clear(sec);
   if (opt === '' || opt === null) return;          // máy chủ tắt Google / chưa biết
@@ -314,12 +314,12 @@ function renderGoogle(sec) {
       let r = null;
       try { r = await S.googleUnlink(); } catch (e) { r = { ok: false, error: 'network' }; }
       b.disabled = false;
-      if (r && r.ok) { lsSet(K_GOOGLE + id, null); toast(t('acctGoogleUnlink'), 3000); refreshPanel(); }
+      if (r && r.ok) { lsSet(K_GL + id, null); toast(t('acctGoogleUnlink'), 3000); refreshPanel(); }
       else msg(sec, errText(r));
     });
     if (b) sec.appendChild(b);
   } else {
-    const b = btn(t('acctGoogleLink'), () => askGoogle('link'));
+    const b = btn(t('acctGoogleLink'), () => askGid('link'));
     if (b) sec.appendChild(b);
   }
 }
@@ -422,7 +422,7 @@ function showNag(id, st) {
   g.card.appendChild(mk('p', 'acct-msg', t('nagBody')));
   if (iosSafari()) g.card.appendChild(mk('p', 'acct-msg', t('nagIos')));
   const row = mk('div', 'acct-row');
-  if (opt && !inAppNow()) { const b = btn(t('acctGoogleLink'), () => askGoogle('link')); if (b) row.appendChild(b); }
+  if (opt && !inAppNow()) { const b = btn(t('acctGoogleLink'), () => askGid('link')); if (b) row.appendChild(b); }
   const rec = btn(t('acctRecovery'), () => { closeNag(); openPanel(); });
   const later = btn(t('nagLater'), () => {
     const s = readNag(id);
@@ -501,7 +501,7 @@ export function early(ctx) {
     if (!ensure(ctx) || !d()) return;
     hookLang();
     injectInApp();
-    titleGoogle();
+    titleGid();
   } catch (e) { }
 }
 
