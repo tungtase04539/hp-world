@@ -238,9 +238,11 @@ test('net.js: CAPS = 7, EVENT 16 → channel, FRIEND 6 → friendChannel, follow
     weather: { kind: WEATHER.RAIN }, spawn: { x: 0, z: 0, yaw: 0 }, resumed: false });
   const caps = lastAction(ACTION.CAPS);
   assert.ok(caps);
-  assert.equal(caps.arg, CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS, '§2.2: SOCIAL1|SNAP2|CHANNELS = 7');
+  // XE V2: + CAPS.RIDE (đổi hợp đồng có chủ ý)
+  assert.equal(caps.arg, CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE, '§2.2 + XE V2: SOCIAL1|SNAP2|CHANNELS|RIDE = 15');
   N.feed({ t: 'event', type: EVENT.ACTION_RESULT, args: [caps.reqId, ACTION_RESULT.OK] });
-  assert.equal(got.caps, 7);
+  // XE V2 (24/10/2026, chủ dự án): đổi hợp đồng CÓ CHỦ Ý — CAPS thêm bit RIDE (8)
+  assert.equal(got.caps, 15);
 
   N.feed({ t: 'event', type: EVENT.CHANNEL, args: [2, 3, CHANNEL_REASON.OVERFLOW] });
   assert.deepEqual(got.channel, { id: 2, open: 3, reason: CHANNEL_REASON.OVERFLOW });

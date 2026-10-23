@@ -181,7 +181,8 @@ test('feelEvery: hạng < 40 mỗi khung, ≥ 40 cách 1 khung; MỌI TIER như 
     assert.equal(feelEvery(Infinity, tier), 2);
   }
   assert.equal(feelEvery(39, 0), feelEvery(39, 3), 'không phụ thuộc TIER');
-  assert.equal(FEEL.moto.leanMax, 0.62);
+  // XE V2 (24/10/2026, chủ dự án): đổi hợp đồng CÓ CHỦ Ý — leanMax nới cho R(16 m/s) ≈ 28 m
+  assert.equal(FEEL.moto.leanMax, 0.75);
 });
 
 test('tích hợp remote_avatars: xe máy rẽ trái → lean > 0 (áp vào ma trận), người đi bộ không nghiêng', () => {

@@ -16,6 +16,7 @@ const ONLINE = [
   ['ui/account', () => import('./ui/account.js')],                 // D2-4 — bảng tài khoản
   ['ui/channel', () => import('./ui/channel.js')],                 // D2-8 — nhãn kênh, "Theo bạn"
   ['net/telemetry_boot', () => import('./net/telemetry_boot.js')], // D2-12 — đo thời gian vào game
+  ['ride', () => import('./ride.js')],                             // XE V2 — chở người (xin/đồng ý/xuống)
 ];
 let onlineMods = null;   // Promise<[[tên, module]]> | null (chơi một mình)
 

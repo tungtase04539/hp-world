@@ -1598,6 +1598,32 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (GÓI XE V2 — nhiều chỗ ngồi + tốc độ riêng + cua dễ hơn, nhánh `xe2` từ `dot3`, quyết định chủ dự án 24/10):**
+  **Tốc độ "chậm, an toàn"** (`vehicles.js TEMPLATES` = `js/shared/constants.js SPEED/ACCEL`, drift test giữ khớp): xe đạp 5 m/s (18 km/h),
+  xích lô 3,33 (12), xe máy 11,11 (40), ô tô 13,89 (50), thuyền 6,94 (25). **Loại xe trên dây** KHÔNG đổi byte/PROTO 1: mode 3 bit +
+  `SFLAG.CARGO` (chưa client nào gửi) — ô tô = MOTO+CARGO, xe đạp = CYCLO+CARGO (client cũ thấy xe máy/xích lô); `vmodeOf(state)` →
+  0..15 (ô tô 12, xe đạp 13); `MODE_VMAX/MODE_MOUNTED/LAND_MODES` 16 mục; máy chủ kiểm tốc độ theo vmode (`gateway.onState`, `move.js`).
+  Cửa sổ 4 s CÓ lên/xuống xe giữ mốc cũ 16 m/s cho riêng các đoạn xe máy (`MOVE.TOGGLE_VREF`, vòng `tog`) để người bấm E liên tục không bị kéo lại (riders_regress); đi bộ không được thêm (BUSY-farmer vẫn bị bắt).
+  **Cua:** `FEEL.moto.leanMax` 0,62 → 0,75 (R = v²/(g·tan) ≈ 28 m ở 16 m/s, đo 28,04), leanK 38 → 50, lái tốc độ thấp `steerLow 0,7 / (1 + v/12)`
+  (6 m/s: R 4,25 m, cũ ~5,4); số 4 cấp theo trần mới `[0, 3,5, 6,5, 9]`, vTop 12. Thêm `FEEL.bike` (nghiêng ≤ 0,38) và `FEEL.car` (không nghiêng,
+  Ackermann `δ = 0,41/(1 + v/15)`, L 2,6 m → R nhỏ nhất ~6 m, trần ngang `latCap` 5,5 m/s²); ô tô va chạm bán kính 1,25 m (cồng kềnh trong ngõ).
+  **Ghế:** `SEATS` bike 0 · motorbike 1 · cyclo 1 (ghế khách PHÍA TRƯỚC) · car 3 (phụ trước + 2 sau, tài xế trái) · boat 3; toạ độ ghế
+  `js/vehseats.js SEAT_POS` (client — mình lái / mình ngồi / người khác). Máy chủ `server/src/social/ride.js`: ACTION `RIDE_ASK 28`
+  (target netId tài xế), `RIDE_ANSWER 29` (requestId, 1/0), `RIDE_LEAVE 30` (0 = tự xuống, netId = tài xế mời xuống); EVENT `RIDE 17`
+  [RIDE_KIND, netId, reqId|ghế, vmode|RIDE_END], chỉ gửi kết nối có `CAPS.RIDE` (8). Bạn bè lên ngay; người lạ: tài xế đồng ý trong 10 s;
+  người lạ chỉ khi đúng **ma trận trà đá** (`trust.js canRideStranger` — người lớn không bao giờ chở trẻ lạ; dưới 16/NULL không đi nhờ người lạ);
+  lời xin bị ma trận chặn = "câm" (OK rồi EXPIRED, không lộ tuổi); cùng kênh, ≤ 6 m, chặn nhau = DENIED, từ chối = nghỉ 60 s/cặp. **Hợp đồng
+  đổi có chủ ý:** `PILLION` chỉ hợp lệ khi gần ĐÚNG tài xế của ghế máy chủ cấp (`session.ride`), không còn "bất kỳ ai đang lái gần đó"
+  (test NET-7 / Đợt 2 F1 sửa theo); cờ CARGO/HORN của thực thể PILLION = số ghế (`seatFlags`) để mọi máy gắn người lên đúng ghế.
+  **Client:** `js/ride.js` (nạp online qua `js/dot2.js`): mục tương tác "Đi nhờ xe…"/"Xuống xe" (nút E và nút tương tác điện thoại), thẻ
+  "Đồng ý (Y) / Từ chối (N)" nút ≥ 48 px + danh sách khách "Mời xuống"; khách ngồi bằng `gamehooks.addPose` (provider tư thế THÊM, trước ghế đá).
+  Xe đạp thủ tục (khung gộp 1 hình màu đỉnh + giò đạp quay, người lái đạp chân — `character.js` lộ thêm shinL/shinR); ô tô lái được = mô hình
+  ô tô giao thông `carGeometry('sedan')` trong MỘT InstancedMesh (vật liệu kit chung, 0 shader mới). Người khác: ô tô/xe đạp vẽ lười
+  (`remote_avatars` nhóm `car` + `mp_bicycle`, chỉ khi thấy xe). Chỗ lấy xe (`js/vehspots.js`, gọi trong main trước createVehicles): xe đạp
+  (ref 0x1100+) — 1 xe đạp ở vỉa hè mỗi điểm vào (`SPAWNS`) + xe đạp cạnh xe máy/xích lô mặc định (xe máy: nút gọi xe máy riêng); ô tô ở khoảng trống ≥ 6,2 m của dải đỗ sát bó vỉa (props.parkedCars) gần mỗi
+  điểm vào, nối vào parkedCars để giao thông né. vehicleRef của xe mới = số cố định theo điểm (0x1000 + k ô tô, 0x1100+ xe đạp/xe máy) vì dải
+  đỗ props khác nhau full/lite. Test: `server/test/xe2_ride.test.js` (6), `tests/net/xe2.test.mjs` (5); ảnh `tools/qa/xe2_shots.mjs`.
+  Rủi ro: ô tô kit không có nội thất — người trong xe chỉ thấy qua bảng tên; xích lô người khác vẫn vẽ tạm bằng xe máy + giỏ (như GĐ1).
 - **2026-10-23 (SỬA 2 LỖI TỪ ĐO TẢI, nhánh `dot2int`):** `POST /v1/auth/guest` kiểm tên (thuần, không CSDL) TRƯỚC, `limit('guestDevice')` dời xuống ngay trước giao dịch CSDL (sau kiểm mã mời bắt buộc) → tên bị lọc không còn tiêu token thiết bị (burst 5, 1/12 phút); `guestIp` giữ nguyên ở router. Bot: `botNick(idx)` (`server/bots/lib/bot.mjs`) kiểm bằng chính `checkNickname` của máy chủ, tên bị lọc (vd. `Trang`+3 chữ số → `personal`, 56/1.200) thì đổi tên gốc kế tiếp, giữ số. Test `server/test/fix_guest_nick_limit.test.js` (trượt trên mã cũ). `npm test` 574: 571 đạt, SO-9 trượt (được phép), `bots.test.js` e2e fake server trượt 1 lần lúc chạy cả bộ (resume 0/10, chập chờn thời gian), chạy riêng 2/2 đạt.
 - **2026-10-23 (ĐO TẢI ĐỢT 2 TRÊN DOCKER, nhánh `dot2int`, chỉ đo — không đổi mã):** bản thử `-TestMode` (project `hpmp-load`, cổng 9240/9241),
   ramp 1.144 CCU: `NET_WORKERS=0` tick p99 **59 ms** (lặp lại 59 ms), `NET_WORKERS=2` **30,7 ms**, `=4` 34,4 ms → cổng §7.4 (< 25 ms) KHÔNG đạt;

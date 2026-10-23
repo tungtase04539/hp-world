@@ -18,14 +18,14 @@
 //   createValidator() → Validator   (one per session; game/gateway.js drives it)
 //   vehicles: {claim(session, ref) → bool, release(session), holder(ref) → session|null, size}
 import { MoveCheck, MV, MCF, isMountedMode, vmaxOf } from '../../../js/shared/move.js';
-import { MODE, VALIDATE } from '../../../js/shared/constants.js';
+import { MODE, VALIDATE, vmodeOf } from '../../../js/shared/constants.js';
 import { CORRECT_REASON } from '../../../js/shared/protocol.js';
 
 export const VAL = Object.freeze({
   POINTS_HARD: 5,
   RESEND_MS: 3000,
   MAX_RESENDS: 5,
-  PILLION_R: 4,             // m: a pillion passenger must be this close to a rider …
+  PILLION_R: 4,             // m: a seated passenger must be this close to ITS driver (XE V2: the seat the server gave) …
   PILLION_STALE_MAX_S: 2,   // … plus vmax × (age of both last accepted samples, ≤ 2 s): a stalled driver (TCP hiccup)
                             //   freezes on the server while the honest passenger keeps moving (NET-7)
   SPEED_STREAK_MAX: 3,      // points of the k-th consecutive speed violation = min(k, 3)
@@ -155,24 +155,23 @@ export function createVehicles() {
 }
 
 // Is `mode` with `ref` allowed for this session right now? Claims shared vehicles implicitly (first rider wins).
+// mode is a VMODE (constants.js vmodeOf): car = 12 needs a claimed shared ref like cyclo / boat / bicycle (13).
 export function vehicleAllowed(vehicles, world, session, mode, ref, now = 0) {
   if (!isMountedMode(mode)) { if (session.vehicleRef) vehicles.release(session); return true; }
   if (mode === MODE.MOTO && !ref) { if (session.vehicleRef) vehicles.release(session); return true; }   // personal moto
   if (mode === MODE.PILLION) {
-    // the passenger's last accepted position vs each rider's last accepted position: both may be stale (a TCP stall on
-    // either side), so the radius grows with their ages at the rider's speed
-    let ok = false;
-    const self = session.entity;
+    // XE V2: only the seat the server handed out (social/ride.js: session.ride = {driver, seat}) — never "any rider
+    // nearby". The passenger's last accepted position vs THAT driver's: both may be stale (a TCP stall on either side),
+    // so the radius grows with their ages at the driver's speed; the driver must still ride on the passenger's channel.
+    if (session.vehicleRef) vehicles.release(session);
+    const d = session.ride && session.ride.driver;
+    const self = session.entity, de = d && d.entity;
+    if (!self || !de || !isMountedMode(vmodeOf(de.state ?? de.mode)) || (de.mode & 7) === MODE.PILLION) return false;
+    if ((de.channel ?? 1) !== (self.channel ?? 1)) return false;
     const age = (s) => (s && s.lastAcceptT && now ? Math.min(VAL.PILLION_STALE_MAX_S, Math.max(0, (now - s.lastAcceptT) / 1000)) : 0);
-    const own = age(session);
-    const rMax = VAL.PILLION_R + vmaxOf(MODE.MOTO) * 2 * VAL.PILLION_STALE_MAX_S;
-    world.forNear(self.x, self.z, rMax, (e, d2) => {   // only riders of the passenger's own channel (§0.1 "Kênh")
-      if (e === self || !(e.mode === MODE.MOTO || e.mode === MODE.CYCLO)) return false;
-      const r = VAL.PILLION_R + vmaxOf(e.mode) * (own + age(e.session));
-      if (d2 <= r * r) { ok = true; return true; }
-      return false;
-    }, undefined, self.channel ?? 1);
-    return ok;
+    const r = VAL.PILLION_R + vmaxOf(vmodeOf(de.state ?? de.mode)) * (age(session) + age(d));
+    const dx = de.x - self.x, dz = de.z - self.z;
+    return dx * dx + dz * dz <= r * r;
   }
   if (!ref) return false;
   return vehicles.claim(session, ref);

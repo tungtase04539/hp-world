@@ -223,7 +223,7 @@ export function makeHumanoid(scheme = {}) {
   const legDrop = (l, s) => 0.41 * (1 - Math.cos(l.rotation.x)) + 0.405 * (1 - Math.cos(l.rotation.x + s.rotation.x));
 
   const rig = {
-    group: g, mesh, legL: B.legL, legR: B.legR, armL: B.armL, armR: B.armR, head: B.head, torso: B.torso, blob,   // blob: main.js updatePlayerShadow
+    group: g, mesh, legL: B.legL, legR: B.legR, shinL: B.shinL, shinR: B.shinR, armL: B.armL, armR: B.armR, head: B.head, torso: B.torso, blob,   // blob: main.js updatePlayerShadow
     shinL: B.shinL, shinR: B.shinR, foreL: B.foreL, foreR: B.foreR, hips: B.hips,
     tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3,
     walkT: 0,

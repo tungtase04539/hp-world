@@ -230,8 +230,9 @@ test('NET-7: a pillion passenger next to a driver whose samples are 1–2 s stal
   const drv = world.createEntity('d'); drv.setPose(0, 0, 2, 0, 16, MODE.MOTO, 0); world.add(drv);
   const pas = world.createEntity('p'); pas.setPose(20, 0, 2, 0, 16, MODE.PILLION, 0); world.add(pas);   // 20 m ahead
   const now = 100_000;
-  drv.session = { lastAcceptT: now - 1500 };          // the driver's TCP stalled for 1.5 s
-  const ps = { entity: pas, lastAcceptT: now - 66, vehicleRef: 0 };
+  drv.session = { entity: drv, lastAcceptT: now - 1500 };   // the driver's TCP stalled for 1.5 s
+  // XE V2: the seat the server handed out (social/ride.js) — PILLION is judged against THAT driver only
+  const ps = { entity: pas, lastAcceptT: now - 66, vehicleRef: 0, ride: { driver: drv.session, seat: 0 } };
   assert.equal(vehicleAllowed(vehicles, world, ps, MODE.PILLION, 0, now), true);
   drv.session.lastAcceptT = now - 66;                 // fresh driver 20 m away: not a pillion
   assert.equal(vehicleAllowed(vehicles, world, ps, MODE.PILLION, 0, now), false);

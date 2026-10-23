@@ -22,7 +22,7 @@
 // Service 'gateway' (tests / bench): { handlers: {open, message, close}, stats() }
 import { Writer, decodeC2S, encodePong, encodeSystem, encodeWelcome, encodeWorld, encodeCorrect, encodeEvent, encodeChatS } from '../../../js/shared/codec.js';
 import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND, CHAT_MODE, CAPS, CHANNEL_REASON } from '../../../js/shared/protocol.js';
-import { RATE, NET, CHAT, MODE, LAND_H, SFLAG } from '../../../js/shared/constants.js';
+import { RATE, NET, CHAT, MODE, LAND_H, SFLAG, vmodeOf, seatFlags } from '../../../js/shared/constants.js';
 import { vmaxOf, clampY, isMountedMode } from '../../../js/shared/move.js';
 import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
 import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
@@ -496,7 +496,9 @@ export function register(app) {
       else if (a === 'kick') { mKick.inc(1, { reason: 'ignored_correct' }); S.kick(s, KICK_REASON.CHEAT); }
       return;
     }
-    const mode = m.mode;
+    // XE V2: the vehicle kind rides in mode + SFLAG.CARGO (car = MOTO|8, bicycle = CYCLO|8) — validation and the speed
+    // cap work on that "vmode"; the entity still stores the 3-bit mode + flags (old clients see a moto / cyclo)
+    const mode = vmodeOf(m.state ?? m.mode);
     const ref = (m.vehicleRef || 0) & 0xffff;
     // MOVE-BUSY-MOUNT-MODE-POINT: a shared vehicle ref held by ANOTHER session makes the claim fail. The honest client
     // mounts optimistically (pState.mounted is set before ACTION MOUNT is sent), so its immediate mount STATE and the
@@ -548,7 +550,10 @@ export function register(app) {
       if (spd > cap) spd = cap;
       const y = clampY(m.x, m.z, m.y, mode);
       if (y !== m.y) mYClamp.inc();
-      e.setPose(m.x, m.z, y, m.yaw, spd, mode, m.flags);
+      // XE V2: a passenger's CARGO/HORN bits carry the SEAT the server gave (others snap the avatar onto that seat)
+      let flags = m.flags;
+      if (mode === MODE.PILLION) flags = (flags & ~(SFLAG.CARGO | SFLAG.HORN)) | (s.ride ? seatFlags(s.ride.seat) : 0);
+      e.setPose(m.x, m.z, y, m.yaw, spd, mode, flags);
       S.world.relocate(e);
       if (moved) { s.lastActiveMs = t; s._activeAt.x = m.x; s._activeAt.z = m.z; }
       s.dirty = true;

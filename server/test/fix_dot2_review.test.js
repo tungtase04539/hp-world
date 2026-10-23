@@ -21,15 +21,17 @@ test('F1: PILLION on channel 2 finds a channel-2 driver, never an invisible chan
     e.session = { entity: e, lastAcceptT: now - 50, vehicleRef: 0, channel: ch };
     return e;
   };
-  mk('d2', 0, MODE.MOTO, 2);
+  const d2 = mk('d2', 0, MODE.MOTO, 2);
   const p2 = mk('p2', 0.5, MODE.WALK, 2);
+  p2.session.ride = { driver: d2.session, seat: 0 };   // XE V2: PILLION needs the server's seat
   assert.equal(vehicleAllowed(vehicles, world, p2.session, MODE.PILLION, 0, now), true, 'same-channel driver next to the passenger');
 
   const w1 = new World();
   const d1 = w1.createEntity('d1'); d1.channel = 1; d1.setPose(0, 0, 2, 0, 10, MODE.MOTO, 0); w1.add(d1);
   d1.session = { lastAcceptT: now - 50 };
   const q = w1.createEntity('q'); q.channel = 2; q.setPose(0.5, 0, 2, 0, 0, MODE.WALK, 0); w1.add(q);
-  const qs = { entity: q, lastAcceptT: now - 50, vehicleRef: 0, channel: 2 };
+  d1.session.entity = d1;
+  const qs = { entity: q, lastAcceptT: now - 50, vehicleRef: 0, channel: 2, ride: { driver: d1.session, seat: 0 } };
   assert.equal(vehicleAllowed(vehicles, w1, qs, MODE.PILLION, 0, now), false, 'a channel-1 driver is invisible to channel 2');
 });
 

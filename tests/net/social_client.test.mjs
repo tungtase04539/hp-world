@@ -254,7 +254,8 @@ test('D1-13: CAPS sau READY + sau RESUMED; OK mở xã hội; join mang meet; s�
   const caps = lastAction(ACTION.CAPS);
   assert.ok(caps, 'sau READY + WELCOME phải gửi CAPS');
   // Đợt 2 §2.2: client mới nói đủ 3 bit (SOCIAL1|SNAP2|CHANNELS = 7); máy chủ Đợt 1 vẫn trả OK và bỏ qua bit lạ.
-  assert.equal(caps.arg, CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS);
+  // XE V2 (24/10/2026, chủ dự án): đổi hợp đồng CÓ CHỦ Ý — CAPS thêm bit RIDE
+  assert.equal(caps.arg, CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE);
   const sentNow = workers[workers.length - 1].sent;
   const rIdx = sentNow.findIndex((m) => m.t === 'ready');
   const cIdx = sentNow.findIndex((m) => m.t === 'action' && m.type === ACTION.CAPS);

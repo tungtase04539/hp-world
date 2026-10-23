@@ -7,6 +7,7 @@ import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, setQualityPref, IGP
 import { createTraffic } from './traffic.js';
 import { makeHumanoid } from './character.js';
 import { createVehicles } from './vehicles.js';
+import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs } from './npcs.js';
 import { buildLandmarkSigns } from './landmarks.js';
 import { createDayNight, attachSkyRenderer } from './daynight.js';
@@ -246,6 +247,7 @@ const resolveAll = (p, r = 0.45) => {
 };
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
 let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe máy (xe mọc trên mặt cầu người đang đứng, không dưới gầm)
+addRideSpawns(world);
 const { vehicles, update: updateVehicle, spawn: spawnVehicle } = createVehicles(
   // W3-F: xe đang lái theo mặt cầu nâng (tham chiếu = cao độ xe); xe đỗ/không lái ở mặt đất (gọi ngay lúc tạo → _vehRefY)
   scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,
@@ -596,7 +598,13 @@ function updateMounted(dt, time) {
   updateVehicle(v, dt, input.forward, input.right, time);
   // xe cũng bị giữ trong vùng chơi (trước: chỉ kẹp pState.pos SAU khi xe đã chạy ra ngoài → xe đi tiếp, người trôi theo)
   if (clampToPlayArea(v.pos)) { v.vel *= 0.6; v.mesh.position.copy(v.pos); }
-  _seat.set(0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);
+  _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);
+  // XE V2: xe đạp — đạp chân theo giò đạp (đùi/cẳng hai bên lệch nửa vòng)
+  if (v.crank) {
+    const a = v.crankA || 0;
+    player.legL.rotation.x = -1.05 + 0.42 * Math.sin(a); player.legR.rotation.x = -1.05 - 0.42 * Math.sin(a);
+    if (player.shinL) { player.shinL.rotation.x = 1.15 + 0.4 * Math.cos(a); player.shinR.rotation.x = 1.15 - 0.4 * Math.cos(a); }
+  }
   pState.pos.copy(v.pos).add(_seat);
   // D1-2/§2.9: D1-22 đã cộng `heave` vào v.pos.y → người và xe cùng nhún; KHÔNG cộng heave riêng vào mesh.
   pState.pos.y -= 0.86;   // hạ nhân vật xuống: HÔNG ngồi trên yên (gốc nhân vật ở CHÂN, hip ~0.9 local)
