@@ -47,7 +47,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
   if (!task0) { console.error('cl_api: thiếu --task / --task-file'); process.exit(2); }
   let task;
   try { task = guardText(task0, `đề cl_api ${arg('tag', '')}`); } catch (e) { console.error(`cl_api: ${e.message}`); process.exit(3); }
-  const cap = Number(arg('cap', '190')), used = spent();
+  const cap = Number(arg('cap', '199')), used = spent();
   if (used >= cap) { console.error(`cl_api: đã chi ${used.toFixed(2)} USD ≥ trần ${cap} — TỪ CHỐI`); process.exit(4); }
   const budget = String(Math.min(Number(arg('budget', '25')), cap - used));
   const tag = arg('tag', 'run').replace(/[^\w.-]/g, '_');
