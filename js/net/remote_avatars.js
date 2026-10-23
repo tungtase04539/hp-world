@@ -18,6 +18,8 @@
 //     trong vertex shader), 2 xe máy+người lái gần (motorbikeGeometry rider 'ride'), 3 xe máy xa (motorbikeFarGeometry),
 //   4 bóng tiếp đất (contactShadowGeometry + kitShadowMaterial — chương trình 'hp-kit-shadow' sẵn có),
 //   5 vòng sáng + bảng tên + dấu "vắng mặt" (nametags.js: 1 Mesh động, MeshBasic map — biến thể sẵn có).
+// Cử chỉ (D1-18 bong bóng + D1-24 dáng): dáng người đi bộ/ngồi đi qua aWalk/aPhase SẴN CÓ của nhóm 1 (aWalk = 2·dáng + trọng số,
+//   models_kit kitEmotePose) — 0 thuộc tính, 0 chương trình, 0 draw call mới.
 // Hợp đồng instcull/freeze như traffic.js: userData.noCull, raycast = () => {}, matrixAutoUpdate = false, bounding sphere
 // đặt tay quanh camera; không đổ bóng vào shadow map; 3 bộ đệm instance xoay vòng (NSET) — không ghi vào bộ đệm GPU đang vẽ.
 // Trần hiển thị theo TIER: 1 (và 0) → 40, 2/3 → 96 người gần camera nhất; bảng tên ≤ 24 trong 25 m, KHÔNG CHỒNG trên màn
@@ -26,13 +28,24 @@ import * as THREE from 'three';
 import { TIER as DEVICE_TIER } from '../device.js';
 import { surfaceY as worldSurfaceY } from '../world.js';
 import { pedestrianGeometry, motorbikeGeometry, motorbikeFarGeometry, kitMaterial, kitShadowMaterial, shared,
-  contactShadowGeometry, OPT, optWord, BIKE_PAINT, SHIRT, JACKET } from '../models_kit.js';
+  contactShadowGeometry, OPT, optWord, BIKE_PAINT, SHIRT, JACKET, KIT_POSE, kitPoseWalk } from '../models_kit.js';
 import { MODE, SFLAG } from '../shared/constants.js';
 import { ROAD_TOP, SIDEWALK_TOP } from '../xsection.js';
 import { Track } from './interp.js';
 import { createNameTags, cleanName } from './nametags.js';
 import { roleplayOf, outfitById } from '../shared/roleplay.js';
-import { emoteById } from '../shared/emotes.js';
+import { emoteById, EMOTES } from '../shared/emotes.js';
+
+// D1-24: cử chỉ → dáng người trong shader kit (KIT_POSE; 0 = chỉ bong bóng D1-18). Trộn vào/ra 150 ms; cử chỉ một lần hết durMs,
+// cử chỉ lặp tới EMOTE 0; đi > 0,5 m hoặc lên xe → thôi. Chỉ người đi bộ/ngồi (xe máy: mô hình người lái không có dáng).
+const P = KIT_POSE;
+const POSE_BY_KEY = { wave: P.WAVE, fan: P.WAVE, clap: P.CLAP, thanks: P.CLAP, bow: P.BOW, doze: P.BOW, point: P.POINT, thumbs: P.POINT,
+  invite: P.POINT, tea: P.POINT, cheer: P.UP, surprise: P.UP, stretch: P.UP, exercise: P.UP, think: P.THINK, squat: P.SQUAT,
+  dance: P.BOUNCE, shuttle: P.BOUNCE };
+const POSE_OF = new Uint8Array(32);
+for (const e of EMOTES) POSE_OF[e.id] = POSE_BY_KEY[e.key] || 0;
+export const poseOfEmote = (id) => (id >= 0 && id < 32 ? POSE_OF[id | 0] : 0);
+const POSE_BLEND = 0.15, POSE_MOVE2 = 0.5 * 0.5;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // NGOẠI HÌNH 8 byte (C2S /v1/auth/guest `appearance` 16 hex; máy chủ lưu nguyên, gửi trong ENTER). Byte ngẫu nhiên
@@ -166,7 +179,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       netId, tr: new Track(), app: decodeAppearance(appearance), bytes: appearance, shirt: new THREE.Color(), paint: new THREE.Color(),
       x: 0, y: 0, z: 0, yaw: 0, mode: 0, flags: 0, v: 0, px: NaN, pz: NaN, wph: (netId * 1.618) % 6.283, wamp: 0,
       lean: 0, yawPrev: NaN, gy: 0, gx: NaN, gz: NaN, gref: NaN, far: false, d2: 0, sel: false, score: 0, pillion: null, riding: null,
-      yRec: 0, headY: 0, yDraw: 0, tagOn: false, tagScore: 0,   // khai báo sẵn (không thêm trường lúc chạy → không đổi hidden class mỗi khung)
+      yRec: 0, headY: 0, yDraw: 0, tagOn: false, tagScore: 0,
+      pose: 0, poseT: 0, poseW: 0, poseEnd: 0, poseX: 0, poseZ: 0, poseStop: false,   // khai báo sẵn (không thêm trường lúc chạy → không đổi hidden class mỗi khung)
     };
     setLook(a, appearance);
     return a;
@@ -245,6 +259,11 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       const a = avatars.get(netId | 0), e = id ? emoteById(id | 0) : null;
       if (!a || (id && (!e || (hidden.size && hidden.has(a.netId)) || (emoteFilter && !emoteFilter(a.netId))))) return;
       tags.emote(a.netId, e ? e.icon : '', e ? e.durMs : 0);   // id 0 → xoá
+      const pz = e ? POSE_OF[e.id] : 0;
+      if (pz && a.mode !== MODE.MOTO && a.mode !== MODE.CYCLO) {   // D1-24: dáng mới (đổi dáng giữa chừng: trộn tiếp từ trọng số đang có)
+        if (a.pose !== pz) a.poseW = 0;
+        a.pose = pz; a.poseT = 0; a.poseEnd = e.loop ? Infinity : e.durMs / 1000; a.poseX = a.x; a.poseZ = a.z; a.poseStop = false;
+      } else if (a.pose) a.poseStop = true;   // EMOTE 0 / cử chỉ không có dáng → trộn ra
     } catch (err) { }
   }
   function look(netId, bytes) {
@@ -320,6 +339,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         const dx = a.x - cx, dz = a.z - cz;
         a.d2 = dx * dx + dz * dz;
         a.pillion = null; a.riding = null;
+        if (a.pose) tickPose(a, dt);
       }
       st.extrap = nEx;
       // 2) chọn ai được vẽ: trần theo TIER, gần camera nhất (đang vẽ được ưu tiên 0,8 — không đổi qua lại), 10 Hz
@@ -403,7 +423,9 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         arr[o + 16] = pc.r; arr[o + 17] = pc.g; arr[o + 18] = pc.b;
         arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
         arr[o + 22] = sh2.r; arr[o + 23] = sh2.g; arr[o + 24] = sh2.b;
-        arr[o + 25] = walk ? a.wph : 0; arr[o + 26] = walk ? a.wamp : 0; arr[o + 27] = opt;
+        if (a.pose) { arr[o + 25] = a.poseT % 600; arr[o + 26] = kitPoseWalk(a.pose, a.poseW); }   // D1-24 (models_kit kitEmotePose)
+        else { arr[o + 25] = walk ? a.wph : 0; arr[o + 26] = walk ? a.wamp : 0; }
+        arr[o + 27] = opt;
         g.n++;
         // bóng tiếp đất (mặt nền, không theo độ cao nhảy/ghế thuyền)
         if (m !== MODE.BOAT && ns < CAP) {
@@ -499,7 +521,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   }
   // chặn/bỏ chặn: ẩn hẳn người đó ở máy này (lần chọn kế tiếp, ≤ 100 ms)
   function hide(netId, on) {
-    if (on) { hidden.add(netId | 0); tags.emote(netId | 0, '', 0); } else hidden.delete(netId | 0);
+    if (on) { hidden.add(netId | 0); tags.emote(netId | 0, '', 0); const a = avatars.get(netId | 0); if (a) a.pose = 0; } else hidden.delete(netId | 0);
     TM[1] = -1e9;
   }
   function setEnabled(on) {
@@ -540,7 +562,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     debug(netId) {
       const a = avatars.get(netId | 0);
       return a ? { x: a.x, y: a.yDraw, z: a.z, gy: a.gy, yaw: a.yaw, mode: a.mode, flags: a.flags, v: a.v, lean: a.lean, sel: a.sel,
-        far: a.far, delay: a.tr.delay, n: a.tr.size, snaps: a.tr.nSnap, holds: a.tr.nHold } : null;
+        far: a.far, delay: a.tr.delay, n: a.tr.size, snaps: a.tr.nSnap, holds: a.tr.nHold, pose: a.pose, poseW: a.poseW } : null;
     },
     meshes, tags,
   };
@@ -574,4 +596,14 @@ function markRange(ib, n) {
   ib.needsUpdate = true;
 }
 
+// D1-24: thời gian + trọng số trộn dáng cử chỉ; lên xe → bỏ ngay; đi > 0,5 m / hết durMs / EMOTE 0 → trộn ra 150 ms
+function tickPose(a, dt) {
+  if (a.mode === MODE.MOTO || a.mode === MODE.CYCLO) { a.pose = 0; a.poseW = 0; return; }
+  a.poseT += dt;
+  const dx = a.x - a.poseX, dz = a.z - a.poseZ;
+  if (dx * dx + dz * dz > POSE_MOVE2 || a.poseT >= a.poseEnd) a.poseStop = true;
+  a.poseW += (a.poseStop ? -dt : dt) / POSE_BLEND;
+  if (a.poseW >= 1) a.poseW = 1;
+  else if (a.poseW <= 0) { a.poseW = 0; if (a.poseStop) a.pose = 0; }
+}
 function wrapPI(a) { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; return a - Math.PI; }

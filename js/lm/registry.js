@@ -1,0 +1,60 @@
+// js/lm/registry.js — BẢNG ĐĂNG KÝ LMPROC (KHÔNG import gì: assets.js đọc ĐỒNG BỘ lúc nạp module, trước PRELOAD_HINT và trước khi
+// world.js gọi registerModel/placeGLB). js/lm/index.js re-export LM_MODULES và dựng theo lmActiveList().
+//
+// URL (A/B, QA): ?lmproc=off (tắt hết — y hệt trước LMPROC, mọi GLB Meshy như cũ) · ?lmproc=only:baotang,nhatho · ?lmproc=dummy
+// (module kiểm hạ tầng _dummy.js thay chỗ Triển lãm) · ?lmproc=dummy:<tên> (_dummy.js dựng vào khung <tên> — với tên có
+// LM_REPLACES thì GLB đó KHÔNG nạp: kiểm cơ chế thay GLB; KHÔNG phát hành) · ?lmproc=dummy2:<tên> (như trên với bảng mẫu kit đợt 2
+// _dummy2.js) · ?lmproc=all (mặc định = các dòng khác null).
+
+// ===== REGISTRY — MỘT DÒNG MỖI ĐỊA DANH: tệp builder trong js/lm/ hoặc null (chưa dựng ⇒ giữ cách cũ). Mỗi agent chỉ sửa dòng
+// của mình (không xung đột gộp). =====
+export const LM_MODULES = {
+  baotang: 'baotang.js',    // Bảo tàng Hải Phòng (66 Điện Biên Phủ) — key cũ 'museum'
+  dennghe: 'dennghe.js',    // Đền Nghè (thờ Nữ tướng Lê Chân)
+  dentamky: 'dentamky.js',   // Đền Tam Kỳ
+  dinhhk: 'dinhhk.js',     // Đình Hàng Kênh
+  lechan: 'lechan.js',   // Tượng đài Nữ tướng Lê Chân + quảng trường (tượng điêu khắc thủ tục + bệ + bục + sân, 22/10)
+  quanhoa: 'quanhoa.js',    // Quán Hoa (dải phố hoa)
+  thptnq: 'thptnq.js',     // THPT Ngô Quyền (cổng + khuôn viên)
+  trienlam: 'trienlam.js',   // Trung tâm Triển lãm và Mỹ thuật
+  // ĐỢT 2 (23/10/2026): thay GLB Meshy ĐANG DÙNG — bật dòng (null → '<tên>.js') là GLB ở LM_REPLACES thôi nạp
+  nhatho: 'nhatho.js', // Nhà thờ chính tòa — key 'cathedral' (THAY assets/nhatho.glb, 23/10)
+  buudien: 'buudien.js',     // Bưu điện trung tâm — key 'postoffice' (thay assets/buudien.glb — LM_REPLACES)
+  ga: 'ga.js',       // Ga Hải Phòng — key 'station_bldg' (đợt 2: sảnh đồng hồ + 2 cánh vòm, thay ga.glb + lm_station_wings)
+  chuahang: 'chuahang.js',    // Chùa Dư Hàng — key 'chuahang' (thay assets/chuahang.glb + khối thủ tục 'lm_chuahang')
+  nhnn: 'nhnn.js',   // Ngân hàng Nhà nước — key 'nhnn'
+  nhahat: 'nhahat.js',   // Nhà hát lớn — key 'opera' (thay assets/nhahat.glb; chân dung Bác + băng rôn chữ chuẩn dựng lại trong module)
+};
+
+// ===== GLB MESHY mà module THAY HẲN (khi module đang bật): assets.js không preload/đăng ký (cả bản lite), world.js không đặt
+// va chạm/lmMasses theo viền GLB (lmSolidGLB). Biển tên địa danh, khối thủ tục phụ ngoài GLB, sân, cây GIỮ — module tự gỡ bằng
+// suppress (gợi ý trong js/lm/index.js TARGETS). Muốn giữ GLB khi bật module (vd chỉ dựng phần phụ) ⇒ xoá dòng ở đây. =====
+export const LM_REPLACES = {
+  nhatho: 'assets/nhatho.glb',
+  buudien: 'assets/buudien.glb',
+  ga: 'assets/ga.glb',
+  chuahang: 'assets/chuahang.glb',
+  nhnn: 'assets/nhnn.glb',
+  nhahat: 'assets/nhahat.glb',
+};
+
+export const LM_FLAG = (() => { try { return new URLSearchParams(location.search).get('lmproc') || ''; } catch (e) { return ''; } })();
+// ?lmproc=dummy:<tên> ⇒ tên được _dummy.js dựng (khung + TARGETS của <tên>, không phải target 'trienlam' của module);
+// ?lmproc=dummy2:<tên> ⇒ _dummy2.js (bảng mẫu thành phần kit đợt 2: gothic, mansard, đồng hồ, cột đôi, tam quan…)
+const _dm = /^dummy(2?):(.+)$/.exec(LM_FLAG);
+export const LM_DUMMY_AT = _dm ? _dm[2] : null;
+const LM_DUMMY_FILE = _dm && _dm[1] ? '_dummy2.js' : '_dummy.js';
+
+// [[tên, tệp]] các module ĐANG BẬT theo URL
+export function lmActiveList() {
+  if (LM_FLAG === 'off') return [];
+  const list = Object.entries(LM_MODULES).filter(([, f]) => f);
+  if (LM_FLAG.startsWith('only:')) { const want = new Set(LM_FLAG.slice(5).split(',')); return list.filter(([n]) => want.has(n)); }
+  if (LM_FLAG === 'dummy') return [...list.filter(([n]) => n !== 'trienlam'), ['trienlam', '_dummy.js']];
+  if (LM_DUMMY_AT) return [...list.filter(([n]) => n !== LM_DUMMY_AT), [LM_DUMMY_AT, LM_DUMMY_FILE]];
+  return list;
+}
+
+// URL GLB bị module đang bật thay (bản gốc 'assets/x.glb'; bản lite assets_lite/x.glb chỉ nạp qua registerModel ⇒ cùng bị chặn)
+export const LM_REPLACED = new Set(lmActiveList().map(([n]) => LM_REPLACES[n]).filter(Boolean));
+export const lmReplaced = (url) => LM_REPLACED.has(url);

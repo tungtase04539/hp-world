@@ -124,7 +124,10 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   assert.ok(w.size < fs.statSync(path.join(ROOT, 'js/world.js')).size * 0.9 && !w.content.includes('// '), 'world.js đã gỡ chú thích');
   const paths = p.plan.map((e) => e.path);
   for (const x of paths) assert.equal(denyReason(x, rules), null, x);
-  assert.ok(!paths.some((x) => /^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x)));
+  // NGOẠI LỆ ĐÍCH DANH duy nhất cho ảnh chụp: chân dung Chủ tịch Hồ Chí Minh trên Nhà hát lớn tự dựng (LMPROC đợt 2, 23/10/2026 —
+  // chủ dự án giao "giữ chân dung Bác màu như GLB… làm ảnh riêng", chấp nhận rủi ro như bản dập trong nhahat.glb; KNOWLEDGE §5.6/§10)
+  const PHOTO_OK = new Set(['assets/nhahat_portrait.jpg']);
+  assert.ok(!paths.some((x) => !PHOTO_OK.has(x) && (/^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x))));
   // PNG duy nhất được phát hành: biểu tượng PWA của Đợt 0 (D0-11) — ghi ĐÍCH DANH trong manifest, nằm ở assets/icons/, và
   // TỪNG BYTE trùng bản tools/gen_icons.mjs vẽ lại ngay bây giờ (hình tự dựng bằng đa giác, không phải ảnh chụp/ảnh Google).
   const pngs = paths.filter((x) => /\.png$/i.test(x));

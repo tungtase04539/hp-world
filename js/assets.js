@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { IS_MOBILE, LITE, TIER } from './device.js';
 import { fetchGlbParts } from './glbparts.js';
+import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB bị địa danh tự dựng thay — không preload, không đăng ký
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
 
 // ============================================================
@@ -199,7 +200,7 @@ export const IP_REMOVED = new Set(['baotang', 'dennghe', 'dentamky', 'dinhhk', '
 const PRELOAD_HINT = ['assets/nhahat.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb',
   'assets/baotang.glb', 'assets/ga.glb', 'assets/thptnq.glb', 'assets/dennghe.glb', 'assets/nhnn.glb'];
 const _hinted = new Map();
-for (const u of (IS_MOBILE ? PRELOAD_HINT.slice(0, 3) : PRELOAD_HINT).filter((x) => !IP_REMOVED.has(x))) {
+for (const u of (IS_MOBILE ? PRELOAD_HINT.slice(0, 3) : PRELOAD_HINT).filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x))) {
   const p = fetchBuffer(assetURL(u, false));
   p.catch(() => { });
   _hinted.set(u, p);
@@ -217,6 +218,7 @@ export function attachRenderer(renderer, camera, scene, compileRT) {
 // def: { url, name, x, z, radius, preload, place(gltfScene) }
 export function registerModel(def) {
   if (IP_REMOVED.has(def.url)) { console.info('[asset] gỡ vì bản quyền, chờ bản tự dựng:', def.url); return; }
+  if (lmReplaced(def.url)) { console.info('[asset] địa danh tự dựng thay GLB (js/lm/registry.js; ?lmproc=off = GLB cũ):', def.url); return; }
   const isCentral = (def.x * def.x + def.z * def.z) < PRELOAD_RADIUS * PRELOAD_RADIUS;
   const d = { ...def, state: 'idle', preload: def.preload || isCentral, buf: null };
   if (d.preload) {                 // bấm nút tải NGAY (worker) — buildWorld đang bận nhưng mạng thì rảnh

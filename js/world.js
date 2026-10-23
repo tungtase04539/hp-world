@@ -14,7 +14,8 @@ import {
   BRIDGE_WAYS, ELEVATED_RI, waterSD, WATER, R_POLY, TB_POLY, TB_BOX, TB_LEVEL, tbRamp, waterLevelAt,
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
-import { buildProcLandmarks, lmProcSites } from './lm/index.js';           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
+import { buildProcLandmarks, lmProcSites } from './lm/index.js';
+import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB Meshy bị module js/lm/ thay hẳn (LM_REPLACES) — không đặt, không va chạm           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
 import { buildOperaBanners } from './opera_banners.js';   // 22/10/2026: băng rôn/biển chữ chuẩn phủ chữ vỡ trên nhahat.glb
 import { snapBankGrid, buildRiverbanks } from './riverbank.js';   // Đợt 3 W3-F: bờ kè sông (tường kè, dải dạo, lan can, đèn)
 import { trimRoadEnds, deckRoads } from './roadgraph.js';            // W3-F r4: phố cụt sát đầu cầu nâng + way cầu cho giao thông
@@ -18109,7 +18110,37 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
           for (let j = Math.floor(Math.min(e[1], e[3]) / CS); j <= Math.floor(Math.max(e[1], e[3]) / CS); j++) { const kk = gk(i, j); let l = G.get(kk); if (!l) G.set(kk, l = []); l.push(k); }
       });
       const occ = new Map();
-      _anchor = SHOP_SIGNS.map(([x, z, , name]) => {
+      // w2-minor (23/10/2026): BIỂN THEO TIA ẢNH — biển catalog = pano + 14 m theo heading của CHÍNH view đọc được chữ
+      // (gen_shopsigns) ⇒ mặt tiền ĐẦU TIÊN mà tia ảnh đó (±12°) chạm, quay về phía camera, trong 3–30 m là nhà ảnh thấy CÓ biển:
+      // (a) vân tay D4 'none' của nhà đó (vote nhiều view, có view nhìn chéo/xa) KHÔNG phủ quyết — mặt tiền khác vẫn theo D4
+      // (pano_388_h180 'TẠP HÓA' bị D4 xoá); (b) tia giữa nhất chạm mặt tiền < 13 m ⇒ điểm 14 m nằm SAU mặt tiền camera thấy ⇒ neo
+      // mặt tiền đó trước (pano_471 'HẢI SẢN': nhà chợ hải sản 6 m bên trái camera, điểm 14 m rơi sang nhà sau nó).
+      // ?sgd4=strict = luật cũ (A/B).
+      const _sgStrict = (() => { try { return new URLSearchParams(location.search).get('sgd4') === 'strict'; } catch (e) { return false; } })();
+      const SG_RAY = [0, -0.21, 0.21], sgSt = { n: SHOP_SIGNS.length, placed: 0, d4skip: 0, d4drop: 0, photo: 0, front: 0 };
+      const rayEdges = (x, z, ry) => {   // → [k, t, s] mặt tiền đầu tiên trên mỗi tia ảnh (tia giữa trước)
+        const out = [], h0 = -ry, px = x - Math.sin(h0) * 14, pz = z + Math.cos(h0) * 14;
+        for (const da of SG_RAY) {
+          const dx = Math.sin(h0 + da), dz = -Math.cos(h0 + da); let best = 30, bk = -1, bs = 0;
+          const seen = new Set();
+          for (let s = 0; s <= 30; s += CS / 2) {
+            const i = Math.floor((px + dx * s) / CS), j = Math.floor((pz + dz * s) / CS);
+            for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+              const l = G.get(gk(i + di, j + dj)); if (!l) continue;
+              for (const k of l) {
+                if (seen.has(k)) continue; seen.add(k);
+                const e = FE[k]; if (e[4] * dx + e[5] * dz >= 0) continue;   // mặt tiền quay lưng camera
+                const ex = e[2] - e[0], ez = e[3] - e[1], den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
+                const t = ((e[0] - px) * ez - (e[1] - pz) * ex) / den, u = ((e[0] - px) * dz - (e[1] - pz) * dx) / den;
+                if (u >= 0 && u <= 1 && t >= 3 && t < best) { best = t; bk = k; bs = u * Math.hypot(ex, ez); }
+              }
+            }
+          }
+          if (bk >= 0) out.push([bk, best, bs]);
+        }
+        return out;
+      };
+      _anchor = SHOP_SIGNS.map(([x, z, ry, name]) => {
         const cand = [], seen = new Set();
         for (let i = Math.floor((x - 22) / CS); i <= Math.floor((x + 22) / CS); i++) for (let j = Math.floor((z - 22) / CS); j <= Math.floor((z + 22) / CS); j++) {
           const l = G.get(gk(i, j)); if (!l) continue;
@@ -18121,20 +18152,33 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
         // W5-A HERO-KIT: mặt tiền NGÂN HÀNG (FE[k][8] = 5) đã có dải 3D 'NGÂN HÀNG' màu thật — biển thật cùng chữ trên đó là bản
         // sao (phản biện pano_354 h180: tấm xanh 'NGÂN HÀNG' ngay dưới dải) → bỏ; biển khác không neo lên dải đó
         if (cand.length && FE[cand[0][1]][8] === 5 && /NGÂN HÀNG/.test(name || '')) return null;
+        const ph = _sgStrict ? [] : rayEdges(x, z, ry), pk = new Set(ph.map((h) => h[0]));
+        const fr = ph.find((h) => h[1] < 13);
+        if (fr && (!cand.length || cand[0][1] !== fr[0])) {
+          const i = cand.findIndex((c) => c[1] === fr[0]); if (i >= 0) cand.splice(i, 1);
+          cand.unshift([0, fr[0], fr[2]]); sgSt.front++;
+        }
+        let skipped = false;
         for (let c = 0; c < Math.min(4, cand.length); c++) {
           const [, k, s0] = cand[c], e = FE[k], L = Math.hypot(e[2] - e[0], e[3] - e[1]); if (L < 2.6 || e[8] === 5) continue;
-          if (_sgFp(e[7]) === 0) continue;   // WP7-D D4: vân tay ảnh của nhà này nói KHÔNG biển → không dán biển lên nó
+          if (_sgFp(e[7]) === 0) {   // WP7-D D4: vân tay ảnh của nhà này nói KHÔNG biển → không dán biển lên nó…
+            if (!pk.has(k)) { sgSt.d4skip++; skipped = true; continue; }
+            sgSt.photo++;   // …trừ mặt tiền tia ảnh của chính biển chạm
+          }
           const w = Math.min(4.2, L - 0.3); let list = occ.get(k); if (!list) occ.set(k, list = []);
           for (let o = 0; o < 8; o++) {
             const s = s0 + (o % 2 ? 1 : -1) * Math.ceil(o / 2) * (w + 0.2), lo = Math.max(0.15, Math.min(L - 0.15 - w, s - w / 2));
             if (list.some(([a0, a1]) => lo < a1 + 0.2 && lo + w > a0 - 0.2)) continue;
             list.push([lo, lo + w]);
             const m = (lo + w / 2) / L, px = e[0] + (e[2] - e[0]) * m + e[4] * 0.27, pz = e[1] + (e[3] - e[1]) * m + e[5] * 0.27;   // 0,27 m: trước mặt hộp biển 3D (0,22)
+            sgSt.placed++;
             return [px, e[6] + 3.4, pz, Math.atan2(e[4], e[5]), w, e[7]];
           }
         }
+        if (skipped) sgSt.d4drop++;
         return null;
       });
+      world.signAnchor = { stats: sgSt, strict: _sgStrict, at: _anchor };   // QA: đếm/so A/B biển neo (probe, tests)
     }
     for (let a = 0; a < Math.ceil(SHOP_SIGNS.length / PER); a++) {
       const items = SHOP_SIGNS.slice(a * PER, (a + 1) * PER);
@@ -19243,6 +19287,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   }
   // va chạm + khối (glb: true — lmprobe tách khỏi khối thủ tục) theo viền GLB đã biến đổi
   function lmSolidGLB(glb, f, key) {
+    if (lmReplaced('assets/' + glb + '.glb')) return;   // GLB bị địa danh tự dựng thay: viền GLB không còn nhà — module tự k.solid
     const h = (LM_GLB_H[glb] || 0.8) * f.sy;
     for (const ring of lmGlbRings(glb, f)) { lmSolid(ring, key); world.lmMasses.push({ key, ring, h, glb: true }); }
   }
@@ -19291,6 +19336,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // fit (W2-E): {th,sx,sy,sz,cx,cz} — scale DỊ HƯỚNG + xoay + tâm theo LM_FIT (bỏ qua rot/size/x,z)
   function placeGLB({ url, name, x, z, rot = 0, size = 26, bySide = 'max', sink = 0.55, preload = false, radius, fit = null, key = null }) {
     if (fit) { x = fit.cx; z = fit.cz; }
+    if (lmReplaced(url)) return;   // (registerModel cũng chặn — ở đây để khỏi dựng closure)
     registerModel({
       url, name, x, z, preload, radius,
       place: (m) => {
@@ -19938,6 +19984,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       plinth.position.set(pcx0, LAND_H - 0.3 + OPERA_PLINTH_H / 2, pcz0);
       plinth.rotation.y = thP;
       plinth.receiveShadow = true;
+      plinth.name = 'lm_opera_plinth';   // tên cho module tự dựng nhahat gỡ (suppress.names) — js/lm/index.js TARGETS.nhahat
       scene.add(plinth);
       for (let st = 0; st < 3; st++) {
         const T = LAND_H - 0.3 + OPERA_PLINTH_H, top = T - (st + 1) * (T - LAND_H) / 4;
@@ -19946,6 +19993,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
         step.position.set(sx2, (top + LAND_H - 0.3) / 2, sz2);
         step.rotation.y = thP;
         step.receiveShadow = true;
+        step.name = 'lm_opera_steps';
         scene.add(step);
       }
       // khối SAU (sân khấu + phòng ban) — phần đa giác OSM phía bắc phía sau GLB (z < 0: rộng 26 m, sâu ~25 m)

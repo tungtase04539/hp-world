@@ -3,7 +3,7 @@
 //   tam giác theo material, ước draw call (số material lõi + band 'near'), NaN/pháp tuyến hỏng/tam giác suy biến, hộp bao,
 //   đỉnh nằm XA footprint (> --margin m, mặc định 15), số vòng va chạm — và đối chiếu NGÂN SÁCH (≤ 6 call; ≤ 60 k tam giác
 //   TIER 3 / ≤ 20 k TIER 1).
-// Dùng: node --import ./tests/net/register.mjs tools/lm_check.mjs [tên… | _dummy] [--both] [--margin 15] [--json out.json]
+// Dùng: node --import ./tests/net/register.mjs tools/lm_check.mjs [tên… | _dummy | _dummy:<tên> | _dummy2:<tên>] [--both] [--margin 15] [--json out.json]
 //       (không tên = mọi dòng LM_MODULES khác null; --both = chạy TIER 3 và TIER 1 — env HP_TIER cho tiến trình con)
 // Thoát mã 1 nếu vượt ngân sách / có NaN / lỗi dựng.
 import { spawnSync } from 'node:child_process';
@@ -26,7 +26,8 @@ const TIER = +(process.env.HP_TIER || 3);
 const MAXT = TIER <= 1 ? 20000 : 60000, MAXC = 6, MARGIN = +opt('margin', 15);
 const skipV = new Set(['--margin', '--json']);
 const names = A.filter((x, i) => !x.startsWith('--') && !skipV.has(A[i - 1]));
-const list = names.length ? names.map((n) => (n === '_dummy' ? ['trienlam', '_dummy.js'] : [n, LM_MODULES[n] || n + '.js'])) : Object.entries(LM_MODULES).filter(([, f]) => f);
+const dummyAt = new Set();   // _dummy:<tên> = bảng mẫu dựng vào khung <tên> (= ?lmproc=dummy:<tên>)
+const list = names.length ? names.map((n) => (n === '_dummy' ? ['trienlam', '_dummy.js'] : /^_dummy2?:/.test(n) ? (dummyAt.add(n.split(':')[1]), [n.split(':')[1], n.startsWith('_dummy2') ? '_dummy2.js' : '_dummy.js']) : [n, LM_MODULES[n] || n + '.js'])) : Object.entries(LM_MODULES).filter(([, f]) => f);
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 const segD = (x, z, P) => { let d = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1e-9; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); d = Math.min(d, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return d; };
 let fail = 0; const out = {};
@@ -35,7 +36,7 @@ for (const [name, file] of list) {
   const rep = { tier: TIER, file, ok: true, problems: [] };
   try {
     const mod = (await import('../js/lm/' + file)).default;
-    const T = TARGETS[mod.target || name];
+    const T = TARGETS[dummyAt.has(name) ? name : (mod.target || name)];
     const deps = { world: { lmMasses: [], facadeMats: [], roadNet: null }, LAND_H: 2, groundHeightNoDeck: terrain.groundHeightNoDeck, colliders: [], addCollider() {}, lmSolid() {}, lmSolids: [] };
     const scene = { children: [], add(o) { this.children.push(o); } };
     const { k, pend } = makeCtx(name, T, deps, scene);
