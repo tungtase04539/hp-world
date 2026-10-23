@@ -1598,6 +1598,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (NHÂN VẬT MẪU N1 — bán tả thực, dựng bằng SCRIPT BLENDER, CHƯA gắn vào game, nhánh `char-n1`):** `tools/char/`
+  (README) — `build_char.py --sex m|f` (Blender 5.2 `--background`, 3–25 s) sinh thân Skin modifier→Subsurf 2 (quad, vòng cạnh ở khớp) + chỉnh
+  mặt cắt elip, đầu lưới tham số (hốc mắt ôm nhãn cầu elip: da lùi SAU nhãn cầu trong khe hạnh nhân), tóc khối tạc 2 kiểu/giới (đẩy va chạm BVH),
+  55 xương tên Mixamo không tiền tố, 8 clip (Idle/Walk 1,4 m/s/Run 4 m/s/Jump_Start/Jump_Loop/Jump_Land/Sit/Wave: khoá Catmull-Rom + IK chân của
+  Blender rồi NƯỚNG keyframe 30 fps vào action + rãnh NLA), shape key `Gay`/`DayDan`; GLB vá JSON vật liệu (baseColorFactor = màu da/tóc, COLOR_0 =
+  má/môi/vải). Đo: nam 13,9 k + tóc 2,1–2,5 k, nữ 14,6 k + tóc 3,5–4,6 k tam giác, 5 draw call/nhân vật; 50 N1 đi bộ 0,04–0,09 ms/nhân vật hoạt cảnh+xương
+  (cũ ~0,004–0,01), 872 k tam giác gồm bóng — cần LOD (đặc tả `hp-world-work/char/N1_SPEC.md`). BẪY: (1) `keys()` cần khoá TĂNG dần (bảng mũi giảm dần
+  → mất mũi); (2) cảnh factory 24 fps → clip glTF dài sai 25 % — đặt `scene.render.fps = 30`; (3) Solidify `use_even_offset` trên mặt suy biến → gai
+  tóc dài 0,5 m; (4) lib/jsm vendored KHÔNG có SkeletonUtils (preview tự clone); (5) three r160 chưa có `scene.environmentIntensity` (dùng
+  `material.envMapIntensity`); (6) BVHTree.ray_cast trả pháp tuyến theo thứ tự đỉnh gốc — ép hướng trước khi bù. GLB/ảnh để ở `hp-world-work/char/`
+  (`tools/char/out/` gitignore). Render Eevee qua gpulock dGPU.
 - **2026-10-23 (SỬA 2 LỖI TỪ ĐO TẢI, nhánh `dot2int`):** `POST /v1/auth/guest` kiểm tên (thuần, không CSDL) TRƯỚC, `limit('guestDevice')` dời xuống ngay trước giao dịch CSDL (sau kiểm mã mời bắt buộc) → tên bị lọc không còn tiêu token thiết bị (burst 5, 1/12 phút); `guestIp` giữ nguyên ở router. Bot: `botNick(idx)` (`server/bots/lib/bot.mjs`) kiểm bằng chính `checkNickname` của máy chủ, tên bị lọc (vd. `Trang`+3 chữ số → `personal`, 56/1.200) thì đổi tên gốc kế tiếp, giữ số. Test `server/test/fix_guest_nick_limit.test.js` (trượt trên mã cũ). `npm test` 574: 571 đạt, SO-9 trượt (được phép), `bots.test.js` e2e fake server trượt 1 lần lúc chạy cả bộ (resume 0/10, chập chờn thời gian), chạy riêng 2/2 đạt.
 - **2026-10-23 (ĐO TẢI ĐỢT 2 TRÊN DOCKER, nhánh `dot2int`, chỉ đo — không đổi mã):** bản thử `-TestMode` (project `hpmp-load`, cổng 9240/9241),
   ramp 1.144 CCU: `NET_WORKERS=0` tick p99 **59 ms** (lặp lại 59 ms), `NET_WORKERS=2` **30,7 ms**, `=4` 34,4 ms → cổng §7.4 (< 25 ms) KHÔNG đạt;
