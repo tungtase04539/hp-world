@@ -35,7 +35,7 @@ Object.assign(env, { CODEX_HOME: HOME, HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
 // Codex 0.162 KHÔNG có sandbox ghi trên Windows (tính năng windows sandbox: đã gỡ / đang phát triển) → workspace-write tụt về chỉ đọc.
 // Chủ dự án 24/10/2026 chọn "chạy thẳng trên Windows": bỏ sandbox; hàng rào còn lại = worktree-only + HPW_NO_PUSH (hook) + HPW_NO_DEPLOY + đề có luật.
 const SANDBOX = arg('sandbox', 'bypass');
-const args = ['exec', '-m', arg('model', 'gpt-6-sol'), ...(SANDBOX === 'bypass' ? ['--dangerously-bypass-approvals-and-sandbox'] : ['-s', SANDBOX]), '-C', cwd, '--json', '-o', out + '.last.md', '--skip-git-repo-check', '-'];
+const args = ['exec', '-m', arg('model', 'gpt-6.1-sol'), ...(SANDBOX === 'bypass' ? ['--dangerously-bypass-approvals-and-sandbox'] : ['-s', SANDBOX]), '-C', cwd, '--json', '-o', out + '.last.md', '--skip-git-repo-check', '-'];
 if (arg('add-dir')) args.splice(1, 0, '--add-dir', arg('add-dir'));
 const t0 = Date.now();
 const child = spawn(CODEX, args, { cwd, env, windowsHide: true });
@@ -50,7 +50,7 @@ const timer = setTimeout(() => { se += '\n[oa_codex] hết giờ — dừng'; ch
 child.on('close', (code) => {
   clearTimeout(timer); ev.end();
   let last = ''; try { last = fs.readFileSync(out + '.last.md', 'utf8'); } catch {}
-  fs.appendFileSync(path.join(WORK, 'codex_spend.jsonl'), JSON.stringify({ at: new Date().toISOString(), tag, model: arg('model', 'gpt-6-sol'), usage, ms: Date.now() - t0, code }) + '\n');
+  fs.appendFileSync(path.join(WORK, 'codex_spend.jsonl'), JSON.stringify({ at: new Date().toISOString(), tag, model: arg('model', 'gpt-6.1-sol'), usage, ms: Date.now() - t0, code }) + '\n');
   const ok = code === 0 && !!last;
   console.log(JSON.stringify({ ok, ms: Date.now() - t0, usage, last: last.slice(0, 1500), out, ...(ok ? {} : { code, stderrTail: se.slice(-800) }) }));
   process.exitCode = ok ? 0 : 1;
