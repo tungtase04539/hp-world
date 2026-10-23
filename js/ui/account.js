@@ -119,16 +119,18 @@ function loadGis() {
   gisP = new Promise((resolve, reject) => {
     let done = false;
     const ok = () => { if (done) return; done = true; if (has()) resolve(cur()); else reject(new Error('gis')); };
-    const bad = () => { if (done) return; done = true; reject(new Error('gis')); };
+    // lỗi/quá giờ → bỏ promise đã hỏng để lần bấm sau chèn lại thẻ script (mạng 3G chập chờn), không phải tải lại trang
+    let s = null;
+    const bad = () => { if (done) return; done = true; gisP = null; try { if (s) s.remove(); } catch (e) { } reject(new Error('gis')); };
     try {
       const doc = d();
-      const s = doc && mk('script');
+      s = doc && mk('script');
       if (!s) { bad(); return; }
       s.src = GIS; s.async = true; s.onload = ok; s.onerror = bad;
       const head = doc.head || doc.body || doc.documentElement;
       if (!head) { bad(); return; }
       head.appendChild(s);
-      setTimeout(() => { if (!done) { bad(); try { s.remove(); } catch (e) { } } }, 15000);   // ~15 s, UI không treo
+      setTimeout(bad, 15000);   // ~15 s, UI không treo
     } catch (e) { bad(); }
   });
   return gisP;

@@ -2593,13 +2593,14 @@ D2-11. Không đổi bố cục byte, không tăng băng thông.
 | `BADGES_IMPORT` | `true` | bool (công tắc lúc chạy ở `/admin/api/badges`) | `config.badgesImport` |
 | `TELEMETRY_BOOT` | `true` | bool | `config.telemetryBoot` |
 
-### 12.14 CSDL — migration 060–062 và xoá tài khoản
+### 12.14 CSDL — migration 060–063 và xoá tài khoản
 
 | Migration | Nội dung |
 |---|---|
 | `060_dot2_google.sql` | `accounts.google_linked_at timestamptz`; UNIQUE bộ phận `identities_google_one_per_account (account_id) WHERE provider='google'`; CHECK `identities_google_no_email (provider <> 'google' OR email IS NULL) NOT VALID` |
 | `061_dot2_badges.sql` | `account_badges (account_id uuid REFERENCES accounts(id) ON DELETE CASCADE, badge text CHECK (~ '^[a-z0-9_]{2,32}$'), at timestamptz DEFAULT now(), PK (account_id, badge))`; `accounts.badges_imported_at timestamptz` |
 | `062_dot2_boot_stats.sql` | `boot_stats (day date, tier smallint, gpu_class text, first_visit boolean, from_link text, bucket smallint, n integer DEFAULT 0, PK (day, tier, gpu_class, first_visit, from_link, bucket))` — không cột nào chứa tài khoản/IP/UA/thời điểm chính xác |
+| `063_dot2_chat_chan.sql` | `chat_log.chan smallint` (cho phép NULL, sửa sau phản biện F2): kênh game của dòng, để ngữ cảnh/bằng chứng báo cáo vẫn tách kênh khi dòng đã rơi khỏi vòng đệm RAM; NULL = dòng viết trước 063 |
 
 `eraseAccount` (`server/src/admin/erase.js`) giữ NGUYÊN thứ tự Đợt 0/1 và hình dạng `erased` (test deepEqual): trong giao dịch
 thêm `DELETE FROM account_badges WHERE account_id = $1` (không đếm), và câu cập nhật bia mộ đặt `google_linked_at = NULL`,

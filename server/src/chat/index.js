@@ -172,8 +172,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     return line;
   }
   function newRef() { const r = nextRef >>> 0 || 1; nextRef = (r + 1) >>> 0 || 1; return r; }
-  const COLS = ['ref', 'at', 'account_id', 'net_id', 'name', 'channel', 'text', 'raw', 'action', 'reasons', 'flagged', 'shadow', 'x', 'z', 'to_account', 'bench'];
-  const rowOf = (l) => [l.ref, new Date(l.at), l.accountId || null, l.netId ?? null, l.name || null, l.channel, l.text, l.raw || null, l.action, l.reasons || [], !!l.flagged, !!l.shadow, l.x ?? null, l.z ?? null, l.toAccount || null, l.bench ?? null];
+  const COLS = ['ref', 'at', 'account_id', 'net_id', 'name', 'channel', 'text', 'raw', 'action', 'reasons', 'flagged', 'shadow', 'x', 'z', 'to_account', 'bench', 'chan'];
+  const rowOf = (l) => [l.ref, new Date(l.at), l.accountId || null, l.netId ?? null, l.name || null, l.channel, l.text, l.raw || null, l.action, l.reasons || [], !!l.flagged, !!l.shadow, l.x ?? null, l.z ?? null, l.toAccount || null, l.bench ?? null, Number.isInteger(l.chan) ? l.chan : null];
   async function insertRows(rows) {
     const params = [];
     const tuples = rows.map((l) => {
@@ -207,18 +207,18 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const l = byRef.get(ref >>> 0);
     if (l) return l;
     if (!db) return null;
-    const r = await db.one(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+    const r = await db.one(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench, chan
       FROM chat_log WHERE ref = $1 AND at > now() - interval '1 day' ORDER BY at DESC LIMIT 1`, [ref >>> 0]);
     return r ? fromRow(r) : null;
   }
   const fromRow = (r) => ({ ref: Number(r.ref), at: new Date(r.at).getTime(), accountId: r.account_id, netId: r.net_id, name: r.name, channel: r.channel,
     text: r.text, raw: r.raw, action: r.action, reasons: r.reasons || [], flagged: r.flagged, x: r.x, z: r.z,
-    toAccount: r.to_account ?? null, bench: r.bench ?? null });
+    toAccount: r.to_account ?? null, bench: r.bench ?? null, chan: r.chan ?? null });
 
   // §2.8 / D1-7: a channel-3/4/5 line is evidence or an anchor ONLY for somebody who took part in it. SAY/SYSTEM
   // lines were public within their radius. A missing benches service means "not seated" (fail closed).
-  // Đợt 2: a bench seat belongs to a channel, so the seat-log check names the line's channel when the ring still has it
-  // (a chat_log row written before Đợt 2 has none → the old, channel-agnostic answer).
+  // Đợt 2: a bench seat belongs to a channel, so the seat-log check names the line's channel (ring or chat_log.chan,
+  // migration 063; a row written before 063 has none → the old, channel-agnostic answer).
   function insider(line, reporterId) {
     if (!line) return false;
     if (line.channel === CHANNEL.SAY || line.channel === CHANNEL.SYSTEM) return true;
@@ -266,7 +266,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       lines = ring.filter(pairDm);
       if (db) {
         try {
-          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench, chan
             FROM chat_log WHERE channel = 3 AND ((account_id = $1 AND to_account = $2) OR (account_id = $2 AND to_account = $1))
             ORDER BY at DESC LIMIT ${POLICY.CONTEXT_LINES}`, [other, targetId])).rows.map(fromRow);
           const seen = new Set(lines.map((l) => l.ref + ':' + l.at));
@@ -282,11 +282,11 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         && Math.abs(l.at - T) <= W);
       if (db) {
         try {
-          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench, chan
             FROM chat_log WHERE channel = 4 AND bench = $3 AND at BETWEEN $1 AND $2 ORDER BY at DESC LIMIT 400`,
           [new Date(T - W), new Date(T + W), bench])).rows.map(fromRow);
           const seen = new Set(lines.map((l) => l.ref + ':' + l.at));
-          for (const r of rows) if (!seen.has(r.ref + ':' + r.at)) lines.push(r);
+          for (const r of rows) if (!seen.has(r.ref + ':' + r.at) && (centerChan == null || r.chan == null || r.chan === centerChan)) lines.push(r);
         } catch (e) { log?.warn('context bench query failed', { err: e.message }); }
       }
     } else {
@@ -294,7 +294,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (db && (lines.length < POLICY.CONTEXT_LINES || !ring.length || ring[0].at > T - W)) {
         try {
           const params = [new Date(T - W), new Date(T + W)];
-          let sql = `SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+          let sql = `SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench, chan
             FROM chat_log WHERE at BETWEEN $1 AND $2 AND `;
           if (reporterId) {
             params.push(reporterId, targetId);
@@ -332,6 +332,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       // vòng sửa 1: the snapshot outlives chat_log (14 days) — keep WHICH channel a line was on, the bench of a bench
       // line, and for a 1:1 DM which side received it (never a third party's account id)
       channel: Number.isInteger(l.channel) ? l.channel : undefined,
+      chan: Number.isInteger(l.chan) ? l.chan : undefined,     // Đợt 2: game channel (Kênh N) the line was said in
       bench: l.channel === CHANNEL.BENCH && l.bench != null ? Number(l.bench) : undefined,
       toWho: l.channel === CHANNEL.DM && l.toAccount
         ? (String(l.toAccount) === String(targetId) ? 'target' : reporterId && String(l.toAccount) === String(reporterId) ? 'reporter' : undefined)

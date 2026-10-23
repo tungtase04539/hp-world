@@ -175,7 +175,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   let nDrawnL = 0;
   const out = {};
   const st = { count: 0, drawn: 0, drawCalls: 0, peds: 0, bikes: 0, bikesFar: 0, tags: 0, rings: 0, cap: CAP, ms: 0, tagMs: 0, snaps: 0, extrap: 0 };
-  let frameNo = 0;
+  let frameNo = 0, rankFlip = 0;
 
   function makeAvatar(netId, appearance) {
     const a = {
@@ -381,11 +381,12 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           sortScore(selSort, n);
           for (let i = 0; i < n; i++) { selSort[i].sel = i < CAP && selSort[i].score < Infinity; selSort[i] = null; }
         }
-        // D2-11: HẠNG theo KHOẢNG CÁCH trong tập đang vẽ (nhịp tính cảm giác xe xa: feelEvery) — cập nhật cách khung
-        // (xe xa cũng chỉ bước cảm giác cách khung), không cấp phát.
+        // D2-11: HẠNG theo KHOẢNG CÁCH trong tập đang vẽ (nhịp tính cảm giác xe xa: feelEvery), không cấp phát. Đông
+        // hơn CAP thì cổng trên đã ~10 Hz → tính mỗi lần mở; ít hơn thì cổng mở mỗi khung → cách một lần (sửa sau phản
+        // biện F4: xét chẵn lẻ frameNo có thể không bao giờ trúng khi cổng mở đều mỗi 6 khung).
         const nr = list.length;
         if (nr > REMOTE_FEEL.farRank) {
-          if ((frameNo & 1) === 0 || frameNo === 1) {
+          if (nr > CAP || (rankFlip ^= 1) === 1) {
             for (let i = 0; i < nr; i++) { const a = list[i]; a.score = a.d2; selSort[i] = a; }
             sortScore(selSort, nr);
             let rk = 0;
