@@ -1438,6 +1438,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   trong khi client Đợt 1 import nó → `tests/pages` bắt được, bản dựng phát hành sẽ vỡ; (j) `js/ui/wheel.js` sát trần 5 KB gzip
   của test — đo trên tệp CRLF ở máy Windows (autocrlf) nên lớn hơn bản LF ~20 byte.
 
+- **D2-16 (bot thử tải, 23/10):** kênh được chọn lúc JOIN theo ô 128 m của ĐIỂM XUẤT HIỆN — bot `channel_overflow` phải vào bằng `place` (#khu=opera), dồn về chỗ khác sau đó không làm mở kênh; mã kết bạn trao tay đi qua tệp tạm mỗi lần chạy vì hai bot có thể ở hai tiến trình worker (không đụng `worker.mjs`), còn tình bạn vẫn tạo bằng đúng đường HTTP code→redeem.
+- **D2-16:** `/v1/auth/google/link` đọc `accessToken` trong BODY (không phải header); subject Google giả phải gắn với TÀI KHOẢN (deviceId + account id), chỉ deviceId thì lần chạy sau nhận 409 `google_conflict`.
+- **D2-16:** vị trí chỉ ghi mỗi 30 s (`SESSION.FLUSH_MS`) nên killrestart phải giết sau mốc 30 s đầu (mặc định giây 45); giết sớm hơn thì lần vào lại rơi về điểm xuất hiện và "drift" là vài km — đó là số đo đúng, không phải lỗi harness.
+
 ## 9. Deploy
 
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm

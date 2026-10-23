@@ -247,8 +247,17 @@ if (isMain) {
   process.on('SIGINT', () => shutdown('SIGINT'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('unhandledRejection', (e) => log.error('unhandled rejection', { err: e }));
+  // D2-16 killrestart: FAKE Google verifier for the test server only (HPMP_TEST=1 AND HPMP_TEST_GOOGLE=1, never
+  // production). It replaces only the signature step; aud/iss/exp/sub are still checked by api/google.js.
+  let googleVerify;
+  if (process.env.HPMP_TEST === '1' && process.env.HPMP_TEST_GOOGLE === '1' && process.env.NODE_ENV !== 'production') {
+    googleVerify = async (tok) => (/^fake:[A-Za-z0-9_-]{1,64}$/.test(String(tok))
+      ? { sub: String(tok).slice(5), aud: config.google.clientId, iss: 'https://accounts.google.com', exp: Math.floor(Date.now() / 1000) + 600 }
+      : null);
+    log.warn('HPMP_TEST_GOOGLE=1 — ĐANG DÙNG bộ xác minh Google GIẢ (chỉ máy chủ thử, KHÔNG bao giờ bật ở production)');
+  }
   try {
-    app = await startServer({ config, log });
+    app = await startServer({ config, log, googleVerify });
   } catch (e) {
     log.error('startup failed', { err: e });
     process.exit(1);

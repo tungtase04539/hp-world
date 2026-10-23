@@ -3,8 +3,23 @@
 // Acceptance checks live in lib/report.mjs (they read the merged results).
 import { EXTRAS } from './lib/roadgraph.mjs';
 import { ABUSE_CLASSES } from './lib/abuse.mjs';
+import { SPAWNS } from '../../js/shared/spawns.js';
 
 const SQUARE = { x: EXTRAS.square[0], z: EXTRAS.square[1], r: 50 };
+
+// D2-16 buddy pairs: the first `P` bots are the "makers" (early join → channel 1), the next `P` the "redeemers"
+// (late join → channel 2, then FOLLOW their friend). Capped so both halves fit: P ≤ n/6.
+export function makePairs(n, o, followAtS) {
+  const p = Math.max(0, Math.min(o.pairs != null ? +o.pairs : 20, Math.floor(n / 6)));
+  return Array.from({ length: p }, (_, k) => ({ key: k, a: k, b: p + k, followAtS: Number.isFinite(followAtS) ? followAtS : null }));
+}
+
+// Test-only identity for the fake Google verifier (server CLI: HPMP_TEST=1 + HPMP_TEST_GOOGLE=1). Must match
+// /^fake:[A-Za-z0-9_-]{1,64}$/ — never a real Google token.
+export function testGoogleToken(deviceId) {
+  const sub = String(deviceId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'hpbot';
+  return 'fake:' + sub;
+}
 
 // allocate `n` slots over weighted classes (largest remainder), deterministic
 function allocate(n, weights) {
@@ -44,6 +59,46 @@ export const SCENARIOS = {
     n: 1000, durS: 150,
     bot: (i, n, o) => ({ startAt: (i / n) * (o.startSpreadS ?? 30) * 1000, behavior: 'road', chat: false, dropPerMin: 0 }),
     events: (o) => [{ at: (o.dropAtS ?? 60) * 1000, kind: 'dropAll', minMs: 500, maxMs: (o.reconnectMaxS ?? 30) * 1000 }],
+  },
+  // D2-16 — three Đợt 2 load scenarios (§3 D2-16). Defaults are the published ones: 1.000×120 s, 300×180 s, 200×120 s.
+  burst_reconnect: {
+    desc: '1.000 bot vào trong 20 s, ổn định tới giây 30 rồi CẮT TCP mọi bot cùng lúc; đo thời gian tới khi 1.000 RESUMED cùng netId (T6)',
+    n: 1000, durS: 120, steadyS: 30,
+    bot: (i, n, o) => ({ startAt: (i / n) * (o.startSpreadS ?? 20) * 1000, behavior: 'road', chat: false, dropPerMin: 0 }),
+    events: (o) => [{ at: (o.dropAtS ?? 30) * 1000, kind: 'dropAll', minMs: 0, maxMs: (o.reconnectMaxS ?? 2) * 1000 }],
+  },
+  channel_overflow: {
+    desc: '300 bot vào cùng ô Nhà hát lớn (#khu=opera) trong 30 s qua pickChannel(); 20 cặp bạn (mã trao tay) ở kênh khác FOLLOW nhau; đếm người mỗi kênh mỗi ô 128 m (T8)',
+    n: 300, durS: 180, steadyS: 90,
+    pairs: (n, o) => makePairs(n, o, o.followAtS ?? 60),
+    bot: (i, n, o, sc, plan, pairs) => {
+      const P = pairs.length, spreadS = o.startSpreadS ?? 30;
+      // makers join first (fill channel 1's hot cell), redeemers join after the cell is full (they land in channel 2)
+      const startAt = i < P ? (i / Math.max(1, P)) * Math.min(5, spreadS * 0.15) * 1000
+        : i < 2 * P ? (0.65 + 0.1 * ((i - P) / Math.max(1, P))) * spreadS * 1000
+          : ((i - 2 * P) / Math.max(1, n - 2 * P)) * spreadS * 1000;
+      const pair = i < P ? pairs[i] : i < 2 * P ? pairs[i - P] : null;
+      return {
+        startAt, behavior: 'idle', place: SPAWNS[0].id, chat: false, dropPerMin: 0,
+        friendPair: pair ? { key: pair.key, role: i < P ? 'make' : 'redeem', followAtS: pair.followAtS } : null,
+      };
+    },
+  },
+  killrestart: {
+    desc: '200 bot chơi thật + kết bạn/nhập huy hiệu/liên kết Google giả; GIẾT tiến trình máy chủ (SIGKILL) rồi bật lại, kiểm bạn bè/huy hiệu/liên kết còn nguyên + vị trí lệch ≤ 30 s ghi — cần --server-cmd, CHỈ chế độ thử (T9)',
+    n: 200, durS: 120, steadyS: 60,
+    pairs: (n, o) => makePairs(n, o, null),
+    bot: (i, n, o, sc, plan, pairs) => {
+      const P = pairs.length;
+      const pair = i < P ? pairs[i] : i < 2 * P ? pairs[i - P] : null;
+      return {
+        startAt: (i / n) * (o.startSpreadS ?? 20) * 1000, behavior: 'road', chat: false, dropPerMin: 0,
+        trackDrift: true,
+        friendPair: pair ? { key: pair.key, role: i < P ? 'make' : 'redeem', followAtS: null } : null,
+        durable: !!pair,       // badges import + fake Google link before the kill
+      };
+    },
+    events: () => [],
   },
   abuse: {
     desc: 'gói sai, quá cỡ, spam 1.000 tin/s, speed-hack, teleport, vé giả/vé dùng lại, lách bộ lọc chat (T7)',
@@ -85,8 +140,9 @@ export function buildPlan(name, o) {
   if (!sc) throw new Error(`unknown scenario ${name}; known: ${Object.keys(SCENARIOS).join(', ')}`);
   const n = o.n ?? sc.n, durS = o.durS ?? sc.durS;
   const plan = sc.plan ? sc.plan(n, o) : null;
+  const pairs = sc.pairs ? sc.pairs(n, o) : null;
   const specs = [];
-  for (let i = 0; i < n; i++) specs.push({ idx: i, ...sc.bot(i, n, o, sc, plan) });
+  for (let i = 0; i < n; i++) specs.push({ idx: i, ...sc.bot(i, n, o, sc, plan, pairs) });
   const events = sc.events ? sc.events(o) : [];
-  return { name, desc: sc.desc, n, durS, specs, events, plan };
+  return { name, desc: sc.desc, n, durS, specs, events, plan, pairs };
 }
