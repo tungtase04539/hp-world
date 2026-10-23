@@ -269,7 +269,7 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       chatFreeMinAccountAgeS: g.int('CHAT_FREE_MIN_ACCOUNT_AGE_H', 24, 0, 720) * 3600,
       chatFreeCleanDays: g.int('CHAT_FREE_CLEAN_DAYS', 7, 0, 90),
       // D0-7 — Điều 57 Nghị định 147 cấm mua bán vật phẩm giữa người chơi; chỉ bật lại khi luật sư cho phép.
-      tradeP2P: g.bool('TRADE_P2P', false),
+      tradeP2P: g.bool('TRADE_P2P', false), // Legacy switch still parses; no trade implementation exists.
     },
     // Đợt 1 D1-6a — thang tin cậy (§0.1, §2.2, §2.6). Shape = TRUST_DEFAULTS + the server-only keys.
     trust: {
@@ -321,6 +321,22 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     relocateRadiusM: g.int('RELOCATE_RADIUS_M', 60, 0, 200),
     badgesImport: g.bool('BADGES_IMPORT', true),
     telemetryBoot: g.bool('TELEMETRY_BOOT', true),
+    quest3: {
+      enabled: g.bool('QUEST3_ENABLED', false),
+      tradeP2P: false, // Đợt 3 jobs never use the legacy GIVE switch, including quán cóc.
+      dailyCount: g.int('QUEST3_DAILY_COUNT', 3, 1, 3),
+      weeklyCount: g.int('QUEST3_WEEKLY_COUNT', 2, 1, 2),
+      intentRate: g.int('QUEST3_INTENT_RATE', 10, 1, 10),
+      stampCount: g.int('QUEST3_STAMP_COUNT', 14, 14, 14),
+      startMoney: g.int('QUEST3_START_MONEY', 150000, 150000, 150000),
+      starterWage: g.int('QUEST3_STARTER_WAGE', 30000, 30000, 1500000),
+      jobDailyCap: g.int('QUEST3_JOB_DAILY_CAP', 1500000, 1, 3500000),
+      econRetentionDays: g.int('QUEST3_ECON_RETENTION_DAYS', 180, 1, 3650),
+      ticketEnabled: g.bool('QUEST3_TICKET_ENABLED', true),
+      xe2BikeSeatReady: g.bool('QUEST3_XE2_BIKE_SEAT_READY', false),
+      xe2CarSeatReady: g.bool('QUEST3_XE2_CAR_SEAT_READY', false),
+      dosonReady: g.bool('QUEST3_DOSON_READY', false),
+    },
   };
   return deepFreeze(cfg);
 }
