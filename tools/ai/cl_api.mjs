@@ -51,6 +51,8 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
   if (used >= cap) { console.error(`cl_api: đã chi ${used.toFixed(2)} USD ≥ trần ${cap} — TỪ CHỐI`); process.exit(4); }
   const budget = String(Math.min(Number(arg('budget', '25')), cap - used));
   const tag = arg('tag', 'run').replace(/[^\w.-]/g, '_');
+  // --allow-docker: bỏ cấm `docker` cho lượt này (đo tải máy chủ ở chế độ thử -TestMode); máy chủ thật vẫn do phiên chính quản.
+  if (process.argv.includes('--allow-docker')) DENY.splice(DENY.indexOf('Bash(docker:*)'), 1);
   const out = arg('out', path.join(WORK, 'runs', `${new Date().toISOString().replace(/[:.]/g, '-')}-${tag}.json`));
   ensureConfig();
   const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
