@@ -3,6 +3,7 @@ import { on } from '../gamehooks.js';
 import { t, tf, onLangChange } from '../i18n.js';
 import { SPAWNS } from '../shared/spawns.js';
 import { ACTION, ACTION_RESULT, FRIEND_KIND, TEA_KIND } from '../shared/protocol.js';
+import { friendChannelView } from './channel.js';   // D2-8: nhãn "Kênh N" + nút "Theo bạn" trên dòng bạn
 
 const HK = 'hp3d.hideStrangerEmotes';
 // ---- hàm THUẦN ----
@@ -46,6 +47,7 @@ export function trustLines(p) {
 // ---- trạng thái ----
 let C = null, S = null, Ch = null, built = false, TP = null, PREFS = null;
 let F = new Map(), NM = new Set();
+const FC = new Map();      // D2-8: fno → kênh bạn đang ở (chỉ khi khác kênh mình; 0 = cùng kênh → không giữ)
 let dmF = 0, dmN = '', hide = false, refT = 0, lastP = 0, chan = '', ppO = false, chO = null, enL = null;
 let filD = false, raL = null, codeEnd = 0, codeT = 0, teaEl = null, teaT = 0;
 const E = {}, L = [], MR = new Map();
@@ -99,6 +101,7 @@ export function init(ctx) {
     S.on('enabled', () => { try { frame(); } catch (e) { } });
     S.on('tea', onTea);
     S.on('dm', onDm);
+    S.on('friendChannel', onFriendChannel);   // D2-8
   } catch (e) { }
 }
 
@@ -282,11 +285,37 @@ function friendRow(f) {
   const st = mk('div', 'frStatus');
   st.textContent = f.online ? t('frOnline') : t('frOffline');
   if (f.online && f.area) st.textContent += ' · ' + tf('frNear', { PLACE: an(f.area) });
+  // D2-8: bạn đang ở kênh khác mình → nhãn "Kênh N" + nút "Theo bạn" (máy chủ quyết; xem followFriend).
+  const fv = friendChannelView(f.online ? FC.get(f.fno | 0) || 0 : 0);
+  if (fv.show) st.textContent += ' · ' + fv.text;
   const acts = mk('div', 'frActs');
   acts.append(actBtn(t('frMsg'), () => dmStart(f), ''), actBtn(t('frRemove'), () => removeAsk(f), 'warn'),
     actBtn(t('frBlock'), () => blockAsk(f), 'danger'));
+  if (fv.show) {
+    const b = actBtn(fv.label, () => followFriend(f), '');
+    if (b) { b.className += ' frChanBtn'; b.id = 'frFollow' + (f.fno | 0); acts.appendChild(b); }
+  }
   row.append(top, st, acts);
   return row;
+}
+
+// D2-8: FOLLOW chỉ gửi YÊU CẦU; máy chủ trả mã. OK → máy chủ gửi EVENT CHANNEL (lý do FOLLOW) và channel.js báo
+// "Đã sang Kênh N" một lần; ở đây chỉ báo khi bị từ chối/chờ (DENIED/RATE/BUSY) — KHÔNG tự tính kênh.
+async function followFriend(f) {
+  try {
+    const code = S && typeof S.follow === 'function' ? await S.follow(f.fno | 0) : ACTION_RESULT.DENIED;
+    if (code !== ACTION_RESULT.OK) tst(t('chanFollowDenied'));
+  } catch (e) { tst(t('chanFollowDenied')); }
+}
+
+function onFriendChannel(p) {
+  try {
+    if (!p) return;
+    const fno = p.fno | 0, ch = p.channel | 0;
+    if (!(fno > 0)) return;
+    if (ch > 0) FC.set(fno, ch); else FC.delete(fno);
+    renderList();
+  } catch (e) { }
 }
 
 function actBtn(txt, fn, cls) {
@@ -520,12 +549,14 @@ function onFriend(p) {
       renderList();
     } else if (p.kind === FRIEND_KIND.OFFLINE) {
       if (f) { f.online = false; f.area = null; }
+      FC.delete(fno);
       renderList();
     } else if (p.kind === FRIEND_KIND.AREA) {
       if (f) f.area = a > 0 ? ai(a) : null;
       renderList();
     } else if (p.kind === FRIEND_KIND.REMOVED) {
       F.delete(fno);
+      FC.delete(fno);
       if (dmF === fno) dropDm();
       renderList();
     }

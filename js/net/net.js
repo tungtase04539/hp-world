@@ -21,7 +21,7 @@ import { createSocial, parseInvite } from './social.js';
 import { PHRASE_EMOTE } from '../shared/emotes.js';
 import { presetId } from '../shared/quickchat.js';
 import { emit as hookEmit } from '../gamehooks.js';
-import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON, CAPS, TRUST_CAP_BIT, WEATHER } from '../shared/protocol.js';
+import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON, CAPS, TRUST_CAP_BIT, WEATHER, FRIEND_KIND } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
 import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../shared/constants.js';
 import { qaAllowed } from '../qagate.js';
@@ -173,16 +173,18 @@ function build(deps) {
     };
   }
   // Gửi CAPS sau READY và sau MỖI RESUMED. Máy chủ đặt lại caps mỗi lần gắn kết nối → hỏi lại theo connEpoch.
+  // §2.2: client Đợt 2 nói đủ 3 bit (SOCIAL1|SNAP2|CHANNELS = 7); máy chủ Đợt 1 trả OK và bỏ qua bit lạ.
+  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS;
   function sendCaps(force) {
     if (mode !== 'online' || conn !== 'live') return;
     if (!force && (!started || !readySent)) return;
     if (capsEpoch === connEpoch) return;
     capsEpoch = connEpoch;
     const ep = connEpoch;
-    action(ACTION.CAPS, 0, CAPS.SOCIAL1, (code) => {
+    action(ACTION.CAPS, 0, CAPS_ALL, (code) => {
       if (ep !== connEpoch) return;                 // kết quả của kết nối cũ
       if (code === ACTION_RESULT.OK) {
-        if (!sEnabled) { sEnabled = true; sEmit('enabled', { caps: CAPS.SOCIAL1 }); }
+        if (!sEnabled) { sEnabled = true; sEmit('enabled', { caps: CAPS_ALL }); }
         return;
       }
       sEnabled = false;
@@ -200,6 +202,12 @@ function build(deps) {
       timer = setTimeout(() => finish(ACTION_RESULT.BUSY), 5000);
       action(type | 0, Number(target) | 0, Number(arg) | 0, finish);
     });
+  }
+  // §2.11 / D2-8: "Theo bạn" + "Về Kênh 1" trả Promise<mã ACTION_RESULT> như follow/dmOpen. Chưa live (offline/đóng)
+  // thì trả mã khác OK NGAY — không bao giờ treo chờ máy chủ. Máy chủ vẫn là trọng tài cho mọi quyết định.
+  function channelAction(type, target, arg) {
+    if (mode !== 'online' || conn !== 'live') return Promise.resolve(ACTION_RESULT.DENIED);
+    return socialAction(type, target, arg);
   }
   // NFC + cắt 140 điểm mã + 420 byte UTF-8 (cùng luật js/ui/ime.js cleanOut; đây là chốt cuối trước đường truyền
   // cho DM/ghế đá — codec Writer.str cắt im lặng ở CHAT.MAX_BYTES nên phải cắt ở đây).
@@ -1214,7 +1222,19 @@ function build(deps) {
         return;
       }
       case EVENT.TEA: sEmit('tea', { kind: a[0] | 0, netId: a[1] | 0, inviteId: a[2] >>> 0 }); return;
-      case EVENT.FRIEND: sEmit('friend', { kind: a[0] | 0, fno: a[1] | 0, arg: a[2] | 0 }); return;
+      case EVENT.FRIEND: {
+        const kind = a[0] | 0, fno = a[1] | 0, arg = a[2] | 0;
+        sEmit('friend', { kind, fno, arg });
+        // §2.2: kind 6 = bạn ở kênh khác (0 = cùng kênh với mình / không rõ) — UI danh sách bạn đọc sự kiện riêng này.
+        if (kind === FRIEND_KIND.CHANNEL) sEmit('friendChannel', { fno, channel: arg });
+        return;
+      }
+      case EVENT.CHANNEL: {
+        // [kênh, số kênh đang mở, CHANNEL_REASON] — chỉ máy chủ có bit CHANNELS mới gửi; máy chủ cũ: không bao giờ.
+        if (!a || typeof a.length !== 'number') return;
+        sEmit('channel', { id: a[0] | 0, open: a[1] | 0, reason: a[2] | 0 });
+        return;
+      }
       case EVENT.BENCH: sEmit('bench', { kind: a[0] | 0, benchIdx: (a[1] | 0) - 1, seat: a[2] | 0, freeHere: !!(a[3] | 0), netId: a[4] | 0 }); return;
       case EVENT.TRUST: {
         sTrust = trustPayload(a);
@@ -1580,6 +1600,8 @@ function build(deps) {
       on: sOn,
       action: socialAction,
       dmOpen: (fno) => socialAction(ACTION.DM_OPEN, Number(fno) | 0, 0),
+      follow: (fno) => channelAction(ACTION.FOLLOW, Number(fno) | 0, 0),     // D2-8
+      backToMain: () => channelAction(ACTION.CHANNEL_MOVE, 0, 1),           // D2-8 — chỉ Kênh 1
       sendDm: (text) => sendChannel(CHANNEL.DM, text),
       sendBench: (text) => sendChannel(CHANNEL.BENCH, text),
       report: (target, reason, chatRef) => { if (conn === 'live') wpost({ t: 'report', target: target | 0, reason: reason | 0, chatRef: chatRef >>> 0 }); },
@@ -1601,7 +1623,8 @@ function build(deps) {
         G = { ...g, sharedCount: g.vehicles ? g.vehicles.length : 0 };
         corr = createCorrector({ pState: g.pState, surfaceY: g.surfaceY });
         if (mode !== 'solo') {
-          ra = createRemoteAvatars({ scene: g.scene, world: g.world, camera: g.camera, tier });
+          // D2-11 (VL-H): độ ướt theo giờ máy chủ (remote_avatars gọi wet(giây)); trước đây không truyền → xe luôn khô.
+          ra = createRemoteAvatars({ scene: g.scene, world: g.world, camera: g.camera, tier, wet: (s) => wetness(s * 1000) });
           if (netId >= 0) ra.self(netId);
         }
         attached = true;
@@ -1612,7 +1635,7 @@ function build(deps) {
       try {
         started = true;
         if (mode !== 'online') { renderPill(); return; }
-        if (!ra && G) ra = createRemoteAvatars({ scene: G.scene, world: G.world, camera: G.camera, tier });
+        if (!ra && G) ra = createRemoteAvatars({ scene: G.scene, world: G.world, camera: G.camera, tier, wet: (s) => wetness(s * 1000) });
         makeChat();
         wpost({ t: 'ready' });
         readySent = true;
