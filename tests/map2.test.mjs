@@ -48,3 +48,14 @@ test('xoay và thu phóng thuần giữ được toạ độ 1:1', () => {
   assert.equal(zoomBy(1000, 2), 500);
   assert.equal(zoomBy(1000, 100), 90);
 });
+test('xe không đi ngược chiều đường đôi; đi bộ được qua ngõ h', () => {
+  const g = { nodes: [{ x: 0, z: 0, out: [0, 2] }, { x: 100, z: 0, out: [1, 4] }, { x: 0, z: 60, out: [3, 6] }, { x: 100, z: 60, out: [5, 7] }], edges: [
+    { a: 0, b: 1, L: 100, c: 's', oneway: 2, xs: [0, 100], zs: [0, 0] },
+    { a: 0, b: 2, L: 60, c: 'r', xs: [0, 0], zs: [0, 60] },
+    { a: 1, b: 3, L: 60, c: 'r', xs: [100, 100], zs: [0, 60] },
+    { a: 2, b: 3, L: 100, c: 'h', xs: [0, 100], zs: [60, 60] },
+  ] };
+  assert.equal(route(g, { x: 0, z: 0 }, { x: 100, z: 0 }, 'drive'), null);
+  assert.ok(route(g, { x: 100, z: 0 }, { x: 0, z: 0 }, 'drive'));
+  assert.equal(route(g, { x: 0, z: 60 }, { x: 100, z: 60 }, 'walk').metres, 100);
+});

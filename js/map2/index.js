@@ -60,7 +60,7 @@ export function unregisterLayer(id) { delete state.layers[id]; const ok = state.
 export function setDestination(p) { if (!validPoint(p)) return false; state.destination = { x: p.x, z: p.z, label: String(p.label || 'Điểm đến').slice(0, 80) }; makeRoute(); drawLarge(); return true; }
 export function setTravelSpeed(kind, metresPerSecond) { if (!(kind in SPEED) || !Number.isFinite(metresPerSecond) || metresPerSecond<.5 || metresPerSecond>60) return false; state.speeds[kind]=metresPerSecond; return true; }
 export function clearDestination() { state.destination = null; state.route = null; drawLarge(); }
-export function openMap() { if (!state.big) return; state.open = true; state.big.hidden = false; state.center = { x: pos().x, z: pos().z }; drawLarge(); receivePins(); $('map2Search').focus(); }
+export function openMap() { if (!state.big) return; state.open = true; state.big.hidden = false; state.center = { x: pos().x, z: pos().z }; drawLarge(); receivePins(); if (!matchMedia('(pointer: coarse)').matches) $('map2Search').focus(); }
 export function closeMap() { if (!state.big) return; state.open = false; state.big.hidden = true; }
 function fitCanvas(canvas, w, h) { const dpr = Math.min(2, window.devicePixelRatio || 1); if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); } const o = canvas.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0); return o; }
 function point(o, x, y, color, text, radius = 6) { o.fillStyle = color; o.beginPath(); o.arc(x, y, radius, 0, Math.PI * 2); o.fill(); o.lineWidth = 1.5; o.strokeStyle = '#fff'; o.stroke(); if (text) { o.font = '600 11px system-ui'; o.lineWidth = 3; o.strokeStyle = '#182832'; o.strokeText(text, x + 12, y - 8); o.fillStyle = '#fff'; o.fillText(text, x + 12, y - 8); } }
@@ -141,7 +141,7 @@ function buildUI() {
   cv.addEventListener('wheel',(e)=>{e.preventDefault();state.metres=zoomBy(state.metres,e.deltaY<0?1.2:1/1.2);drawLarge();},{passive:false});
   window.addEventListener('resize',drawLarge);
 }
-function addPin(p) { if(state.pins.length>=12)state.pins.shift();const note=prompt('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','');if(note===null)return;state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:'#e45b3e',note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }
+function addPin(p) { const note=prompt('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','');if(note===null)return;if(state.pins.length>=12)state.pins.shift();state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:'#e45b3e',note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }
 export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');load();buildUI(); }
 export function drawMinimap(px,pz,yaw,markers=[]) {
   if(!state.mini)return;state.markers=markers||[];const p=pos(),v=Math.abs(Number(p.speed)||0),metres=v>7?540:v>3?440:360;

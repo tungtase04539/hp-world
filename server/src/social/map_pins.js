@@ -50,6 +50,6 @@ export function register(app, social) {
     for (const p of rows) if (p.expires > Date.now() && await allowed(p.from, me)) pins.push({ x: p.x, z: p.z, color: p.color });
     return { pins };
   });
-  app.bus.on('account:age_changed', ({ accountId } = {}) => { if (accountId) inbox.delete(accountId); });
+  app.bus.on('account:age_band', ({ accountId } = {}) => { if (accountId) inbox.delete(accountId); });
   app.timers.every(60_000, 'map_pins_sweep', () => { for (const [id, rows] of inbox) { const live = rows.filter((p) => p.expires > Date.now()); if (live.length) inbox.set(id, live); else inbox.delete(id); } limiter.sweep(); });
 }

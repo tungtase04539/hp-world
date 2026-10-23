@@ -6,6 +6,7 @@ import { TIER } from '../device.js';
 import { worldToScreen, screenToWorld } from './core.js';
 
 const TILE = 512, MAX_TILES = TIER <= 1 ? 12 : 36;
+let cap = MAX_TILES;   // nới khi một khung nhìn (bản đồ lớn màn rộng + bản đồ nhỏ) cần nhiều ô hơn trần, tránh vẽ lại ô mỗi 0,1 s
 const cache = new Map();
 const bounds = (pts) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of pts) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return [a, b, c, d]; };
 const inside = (b, box) => b[0] <= box[2] && b[2] >= box[0] && b[1] <= box[3] && b[3] >= box[1];
@@ -75,9 +76,9 @@ function paintTile(ix, iz, ppm, style, night) {
   o.strokeStyle = p.rail; o.lineWidth = 2 / ppm; o.setLineDash([5 / ppm, 4 / ppm]);
   for (const w of rail) if (inside(w.box, box)) { path(o, w.pts); o.stroke(); }
   o.setLineDash([]); o.lineCap = 'round'; o.lineJoin = 'round';
-  for (const casing of [true, false]) for (const cls of ['w', 'r', 't', 's', 'p']) {
-    o.strokeStyle = casing ? p.casing : cls === 'w' ? p.foot : 'ps'.includes(cls) ? p.major : p.minor;
-    o.lineWidth = ({ w: 2, r: 5.5, t: 7, s: 9.5, p: 12 }[cls] + (casing ? 2.2 : 0)) ;
+  for (const casing of [true, false]) for (const cls of ['w', 'h', 'r', 't', 's', 'p']) {
+    o.strokeStyle = casing ? p.casing : 'wh'.includes(cls) ? p.foot : 'ps'.includes(cls) ? p.major : p.minor;
+    o.lineWidth = ({ w: 2, h: 2.6, r: 5.5, t: 7, s: 9.5, p: 12 }[cls] + (casing ? 2.2 : 0)) ;
     for (const w of roads) if (w.c === cls && inside(w.box, box)) { path(o, w.pts); o.stroke(); }
   }
   if (style === 'paper') {
@@ -86,18 +87,21 @@ function paintTile(ix, iz, ppm, style, night) {
     else for (const b of buildings) if (inside(b.box, box)) { path(o, b.p, true); o.stroke(); }
   }
   o.setTransform(1, 0, 0, 1, 0, 0);
-  cache.set(key, off); if (cache.size > MAX_TILES) cache.delete(cache.keys().next().value);
+  cache.set(key, off); if (cache.size > cap) cache.delete(cache.keys().next().value);
   return off;
 }
 export function drawBase(o, w, h, cx, cz, metres, yaw, northUp, style, night) {
   const ppm = w / metres, angle = northUp ? 0 : Math.PI - yaw;
+  // ô theo bậc zoom 1/4 quãng tám: chụm/cuộn liên tục dùng lại ô đã vẽ (giãn ≤ 9 %) thay vì vẽ lại toàn bộ
+  const tp = 2 ** (Math.round(Math.log2(ppm) * 4) / 4);
   const corners=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([x,y])=>screenToWorld(x,y,cx,cz,ppm,yaw,northUp));
-  const loX=Math.floor(Math.min(...corners.map(p=>p.x))*ppm/TILE),hiX=Math.floor(Math.max(...corners.map(p=>p.x))*ppm/TILE);
-  const loZ=Math.floor(Math.min(...corners.map(p=>p.z))*ppm/TILE),hiZ=Math.floor(Math.max(...corners.map(p=>p.z))*ppm/TILE);
+  const loX=Math.floor(Math.min(...corners.map(p=>p.x))*tp/TILE),hiX=Math.floor(Math.max(...corners.map(p=>p.x))*tp/TILE);
+  const loZ=Math.floor(Math.min(...corners.map(p=>p.z))*tp/TILE),hiZ=Math.floor(Math.max(...corners.map(p=>p.z))*tp/TILE);
+  cap=Math.max(cap,(hiX-loX+1)*(hiZ-loZ+1)+8);
   o.save(); o.translate(w / 2, h / 2); o.rotate(angle); o.scale(ppm, ppm); o.translate(-cx, -cz);
   for (let iz = loZ; iz <= hiZ; iz++) for (let ix = loX; ix <= hiX; ix++) {
-    const tile = paintTile(ix, iz, ppm, style, night);
-    o.drawImage(tile, ix * TILE / ppm, iz * TILE / ppm, TILE / ppm + .3 / ppm, TILE / ppm + .3 / ppm);
+    const tile = paintTile(ix, iz, tp, style, night);
+    o.drawImage(tile, ix * TILE / tp, iz * TILE / tp, TILE / tp + .3 / tp, TILE / tp + .3 / tp);
   }
   o.restore();
   return ppm;
@@ -114,8 +118,8 @@ export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, lar
     if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
     o.rotate(a); o.font = `${large ? 12 : 9}px system-ui`; o.lineWidth = 3; o.strokeStyle = p.land; o.strokeText(name, 0, 0); o.fillStyle = p.ink; o.fillText(name, 0, 0); o.restore();
   }
-  if (large) for (const g of GARDENS) { const [x, y] = plot(g.x, g.z); if (x > 0 && x < w && y > 0 && y < h) { o.font = 'italic 12px Georgia'; o.fillStyle = p.ink; o.fillText(g.n, x, y); } }
-  if (large && ppm < 1) for (const d of DISTRICTS) { const [x,y]=plot(d.x,d.z);if(x>60&&x<w-60&&y>24&&y<h-24&&free(x,y,120)){o.font='600 13px Georgia';o.fillStyle=p.ink;o.globalAlpha=.65;o.fillText(d.n,x,y);o.globalAlpha=1;} }
+  if (large) for (const g of GARDENS) { const [x, y] = plot(g.x, g.z); if (x > 0 && x < w && y > 0 && y < h) { o.font = 'italic 12px "Times New Roman","Noto Serif",serif'; o.fillStyle = p.ink; o.fillText(g.n, x, y); } }
+  if (large && ppm < 1) for (const d of DISTRICTS) { const [x,y]=plot(d.x,d.z);if(x>60&&x<w-60&&y>24&&y<h-24&&free(x,y,120)){o.font='600 13px "Times New Roman","Noto Serif",serif';o.fillStyle=p.ink;o.globalAlpha=.65;o.fillText(d.n,x,y);o.globalAlpha=1;} }
   if (layers?.landmarks !== false) for (const lm of LANDMARKS) {
     if (Math.hypot(lm.x, lm.z) > 1600) continue;
     const [x, y] = plot(lm.x, lm.z); if (x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;

@@ -6,7 +6,7 @@
 #map2 button { cursor:pointer; border:1px solid #b6bdac; border-radius:9px; background:#28434d; color:#fff5dc; min-height:36px; padding:5px 10px; }
 #map2 button:focus-visible,#map2 input:focus-visible { outline:2px solid #ffc679; }
 #map2 header { display:flex; align-items:center; gap:16px; min-height:43px; }
-#map2 header strong { letter-spacing:.1em; font:700 16px Georgia,serif; color:#f8d7a2; }
+#map2 header strong { letter-spacing:.1em; font:700 16px "Times New Roman","Noto Serif",serif;   /* Georgia thiếu chữ Việt dấu chồng (Ồ, Ầ) */ color:#f8d7a2; }
 #map2Info { flex:1; color:#bcd1ce; }
 #map2Close { font-size:24px!important; width:40px; }
 .map2Tools { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0; }

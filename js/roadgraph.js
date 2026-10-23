@@ -31,7 +31,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
   // --- 0. cắt polyline theo đĩa (giữ đoạn có ít nhất 1 đầu trong đĩa) ---
   const lines = [];
   roads.forEach((r, ri) => {
-    if (!DRIVE[r.c] && !(includeFootways && r.c === 'w')) return;
+    if (!DRIVE[r.c] && !(includeFootways && (r.c === 'w' || r.c === 'h'))) return;   // h = ngõ/hẻm OSM (ROADS_DT không có 'w')
     let cur = null;
     for (let i = 0; i < r.pts.length - 1; i++) {
       const a = r.pts[i], b = r.pts[i + 1];

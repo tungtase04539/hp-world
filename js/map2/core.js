@@ -37,7 +37,9 @@ class Heap {
   pop() { const a = this.a, first = a[0], v = a.pop(); if (a.length) { let i = 0; while (i * 2 + 1 < a.length) { let c = i * 2 + 1; if (c + 1 < a.length && a[c + 1].f < a[c].f) c++; if (a[c].f >= v.f) break; a[i] = a[c]; i = c; } a[i] = v; } return first; }
   get length() { return this.a.length; }
 }
-const allows = (e, mode) => mode === 'boat' ? e.c === 'water' : mode === 'drive' ? 'pstr'.includes(e.c) : 'pstrw'.includes(e.c);
+const allows = (e, mode) => mode === 'boat' ? e.c === 'water' : mode === 'drive' ? 'pstr'.includes(e.c) : 'pstrwh'.includes(e.c);
+// Đường đôi (roadgraph markDualCarriageways): e.oneway 1 chỉ a→b, 2 chỉ b→a — xe không đi ngược chiều.
+const wrongWay = (e, dir, mode) => mode === 'drive' && ((e.oneway === 1 && dir === 1) || (e.oneway === 2 && dir === 0));
 export function nearestNode(graph, p, mode = 'walk') {
   let best = -1, d = Infinity;
   graph.nodes.forEach((n, i) => { if (!n.out.some((de) => allows(graph.edges[de >> 1], mode))) return; const d2 = (n.x - p.x) ** 2 + (n.z - p.z) ** 2; if (d2 < d) { d = d2; best = i; } });
@@ -57,7 +59,7 @@ export function route(graph, from, to, mode = 'walk') {
     if (cur.id === goal.id) break;
     for (const dirEdge of graph.nodes[cur.id].out) {
       const e = graph.edges[dirEdge >> 1], dir = dirEdge & 1;
-      if (!allows(e, mode)) continue;
+      if (!allows(e, mode) || wrongWay(e, dir, mode)) continue;
       const next = dir ? e.a : e.b, cost = e.L || Math.hypot(graph.nodes[next].x - graph.nodes[cur.id].x, graph.nodes[next].z - graph.nodes[cur.id].z);
       if (g[cur.id] + cost < g[next]) { g[next] = g[cur.id] + cost; prev[next] = dirEdge; heap.push({ id: next, f: g[next] + h(next) }); }
     }
@@ -71,7 +73,7 @@ export function route(graph, from, to, mode = 'walk') {
     const e = graph.edges[de >> 1], reverse = !!(de & 1), n = e.xs?.length || 0;
     if (n) { for (let i = reverse ? n - 1 : 0; reverse ? i >= 0 : i < n; reverse ? i-- : i++) {
       let x=e.xs[i], z=e.zs[i];
-      if (mode==='walk' && e.c!=='w' && Number.isFinite(e.hw)) {
+      if (mode==='walk' && e.c!=='w' && e.c!=='h' && Number.isFinite(e.hw)) {
         const prev=Math.max(0,i-1),next=Math.min(n-1,i+1),dx=(e.xs[next]-e.xs[prev])*(reverse?-1:1),dz=(e.zs[next]-e.zs[prev])*(reverse?-1:1),len=Math.hypot(dx,dz)||1;
         const shoulder=e.hw+Math.max(.5,(e.sw||0)/2);x-=dz/len*shoulder;z+=dx/len*shoulder;
       }
