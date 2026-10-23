@@ -4,6 +4,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { IS_MOBILE, LITE, TIER } from './device.js';
 import { fetchGlbParts } from './glbparts.js';
 import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB bị địa danh tự dựng thay — không preload, không đăng ký
+import { entryPoint } from './entrypoint.js';    // D2-13: điểm vào (#khu= / vị trí cuối của máy này) biết trước khi dựng thế giới
+import { SPAWNS } from './shared/spawns.js';
+import { LM } from './mapdata.js';               // tâm địa danh — CHỈ để xếp thứ tự preload, không phải toạ độ đặt model
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
 
 // ============================================================
@@ -72,7 +75,7 @@ export const assetURL = (url, forceFull) => cdnURL((LITE && !forceFull) ? url.re
 // Bản lite của CÙNG model (twin LOD xa cho tier ≥ 2): luôn assets_lite/ — OVERSIZE chỉ áp cho tên bản gốc.
 export const assetLiteURL = (url) => cdnURL(url.replace(/^assets\//, 'assets_lite/'));
 
-// Cụm trung tâm (quanh gốc toạ độ) tải NGAY ở màn chờ; công trình xa để streaming.
+// Cụm quanh ĐIỂM VÀO (D2-13: #khu= / vị trí cuối của máy này / tâm) tải NGAY ở màn chờ; công trình xa để streaming.
 const PRELOAD_RADIUS = IS_MOBILE ? 320 : 950;   // m — mobile chỉ preload cụm sát điểm xuất phát
 const PRELOAD_PARALLEL = IS_MOBILE ? 1 : 4;     // số model PARSE song song (parse là việc main thread)
 const STREAM_PARALLEL = 1;                      // trong game: 1 cái/lúc để không giật khung hình khi parse
@@ -199,8 +202,26 @@ export const IP_REMOVED = new Set(['baotang', 'dennghe', 'dentamky', 'dinhhk', '
   'quanhoa', 'thptnq', 'trienlam', 'viettiep', 'viettiep_raw'].map((n) => 'assets/' + n + '.glb'));
 const PRELOAD_HINT = ['assets/nhahat.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb',
   'assets/baotang.glb', 'assets/ga.glb', 'assets/thptnq.glb', 'assets/dennghe.glb', 'assets/nhnn.glb'];
+
+// D2-13: ĐIỂM VÀO đọc ĐỒNG BỘ lúc nạp module (trước mọi await) — chỉ location.hash + localStorage, mọi lỗi/bị chặn → tâm.
+const ENTRY = (() => {
+  let hash = '', last = null;
+  try { hash = location.hash || ''; } catch (e) { }
+  try { last = localStorage.getItem('hp3d.lastPos'); } catch (e) { }
+  try { return entryPoint(hash, last, SPAWNS); } catch (e) { return { x: 0, z: 0, src: 'center' }; }
+})();
+// Vị trí model gợi ý = tâm địa danh (js/mapdata.js, một nguồn; mặc định khoá trùng tên tệp GLB) — CHỈ để xếp thứ tự tải.
+const HINT_LM = { nhahat: 'opera', nhatho: 'cathedral', buudien: 'postoffice', baotang: 'museum', ga: 'station_bldg' };
+const hintDist = (u) => {
+  const b = u.replace(/^.*\//, '').replace(/\.glb$/, '');
+  const p = LM[HINT_LM[b] || b];
+  return p ? (p[0] - ENTRY.x) * (p[0] - ENTRY.x) + (p[1] - ENTRY.z) * (p[1] - ENTRY.z) : Infinity;
+};
+// Điểm vào = TÂM → giữ NGUYÊN thứ tự gốc (A/B: danh sách request y hệt bản trước D2-13). Khác tâm → model gần
+// điểm vào tải trước; sort ổn định nên model không rõ vị trí (Infinity) giữ nguyên thứ tự tương đối và xuống cuối.
+const HINTS = ENTRY.src === 'center' ? PRELOAD_HINT : PRELOAD_HINT.slice().sort((a, b) => hintDist(a) - hintDist(b));
 const _hinted = new Map();
-for (const u of (IS_MOBILE ? PRELOAD_HINT.slice(0, 3) : PRELOAD_HINT).filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x))) {
+for (const u of (IS_MOBILE ? HINTS.slice(0, 3) : HINTS).filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x))) {
   const p = fetchBuffer(assetURL(u, false));
   p.catch(() => { });
   _hinted.set(u, p);
@@ -219,7 +240,7 @@ export function attachRenderer(renderer, camera, scene, compileRT) {
 export function registerModel(def) {
   if (IP_REMOVED.has(def.url)) { console.info('[asset] gỡ vì bản quyền, chờ bản tự dựng:', def.url); return; }
   if (lmReplaced(def.url)) { console.info('[asset] địa danh tự dựng thay GLB (js/lm/registry.js; ?lmproc=off = GLB cũ):', def.url); return; }
-  const isCentral = (def.x * def.x + def.z * def.z) < PRELOAD_RADIUS * PRELOAD_RADIUS;
+  const isCentral = (def.x - ENTRY.x) * (def.x - ENTRY.x) + (def.z - ENTRY.z) * (def.z - ENTRY.z) < PRELOAD_RADIUS * PRELOAD_RADIUS;   // D2-13: quanh ĐIỂM VÀO
   const d = { ...def, state: 'idle', preload: def.preload || isCentral, buf: null };
   if (d.preload) {                 // bấm nút tải NGAY (worker) — buildWorld đang bận nhưng mạng thì rảnh
     d.buf = _hinted.get(d.url) || fetchBuffer(assetURL(d.url, false));
