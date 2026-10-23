@@ -100,6 +100,15 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     // Đợt 2 D2-9 (§0.4): the tombstone row stays, so CASCADE never fires — account_badges is deleted by hand (the
     // answer shape is unchanged; badges are decoration, not an erase statistic).
     await q.query('DELETE FROM account_badges WHERE account_id = $1', [accountId]);
+    // Đợt 3: accounts keeps its tombstone, so FK CASCADE does not run. Every personal row is removed
+    // here in the same transaction; economy_daily is anonymous and has no account identifier.
+    await q.query('DELETE FROM quest_progress WHERE account_id = $1', [accountId]);
+    await q.query('DELETE FROM job_contracts WHERE account_id = $1', [accountId]);
+    await q.query('DELETE FROM job_levels WHERE account_id = $1', [accountId]);
+    await q.query('DELETE FROM wallet_ledger WHERE account_id = $1', [accountId]);
+    await q.query('DELETE FROM onboarding WHERE account_id = $1', [accountId]);
+    await q.query('DELETE FROM passport_stamps WHERE account_id = $1', [accountId]);
+    await q.query('DELETE FROM account_entitlements WHERE account_id = $1', [accountId]);
     o.character = Number((await q.query('DELETE FROM characters WHERE account_id = $1', [accountId])).rowCount) || 0;
     // Đợt 1: friendships, hand-over codes, meet links (not counted — the erase answer shape is fixed)
     await q.query('DELETE FROM friends WHERE account_id = $1 OR friend_id = $1', [accountId]);

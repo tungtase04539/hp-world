@@ -1,0 +1,187 @@
+// Transactional Đợt 3 persistence. All account mutations take the account row lock first.
+// The HTTP/WS engine supplies verified events; this layer never accepts client claims as facts.
+import { JOB_IDS, PASSPORT_IDS, STARTER_ITEMS, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
+
+const ID = /^[a-z0-9_.]{1,96}$/;
+const KEY = /^[a-z0-9_.:-]{1,160}$/;
+const statuses = new Set(['locked', 'active', 'done', 'claimed', 'skipped']);
+const transition = { locked: new Set(['active', 'skipped']), active: new Set(['active', 'done', 'skipped']), done: new Set(['claimed']), claimed: new Set(), skipped: new Set() };
+const int = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
+const plain = x => x && typeof x === 'object' && !Array.isArray(x);
+const assert = (yes, reason) => { if (!yes) throw new RangeError(reason); };
+
+async function lockAccount(q, accountId) {
+  const row = await q.one('SELECT id FROM accounts WHERE id = $1 AND status = $2 FOR UPDATE', [accountId, 'active']);
+  assert(row, 'account_unavailable');
+}
+
+async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant') {
+  assert(typeof key === 'string' && KEY.test(key), 'bad_idempotency_key');
+  assert(typeof source === 'string' && ID.test(source), 'bad_source');
+  assert(int(amount, -1_500_000, 1_500_000) && amount !== 0, 'bad_amount');
+  const prior = await q.one('SELECT account_id, amount, balance, balance_version FROM wallet_ledger WHERE idempotency_key = $1', [key]);
+  if (prior) { assert(prior.account_id === accountId && prior.amount === amount, 'idempotency_conflict'); return { ...prior, already: true }; }
+  const last = await q.one('SELECT balance, balance_version FROM wallet_ledger WHERE account_id = $1 ORDER BY id DESC LIMIT 1', [accountId]);
+  const balance = (last?.balance ?? 0) + amount;
+  assert(int(balance, 0, 2_000_000_000), 'insufficient_funds');
+  const row = await q.one(`INSERT INTO wallet_ledger (account_id,idempotency_key,source,amount,balance,balance_version)
+    VALUES ($1,$2,$3,$4,$5,$6) RETURNING account_id,amount,balance,balance_version`, [accountId, key, source, amount, balance, (last?.balance_version ?? 0) + 1]);
+  // Aggregate by Vietnamese calendar day only; never persist account or a route here.
+  await q.query(`INSERT INTO economy_daily (day,job_id,flow,source,transactions,total_amount)
+    VALUES ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,$1,$2,$3,1,$4)
+    ON CONFLICT (day,job_id,flow,source) DO UPDATE SET transactions = economy_daily.transactions + 1,
+      total_amount = economy_daily.total_amount + EXCLUDED.total_amount`, [jobId, flow, source, amount]);
+  return { ...row, already: false };
+}
+
+async function entitlement(q, accountId, itemId) {
+  assert(STARTER_ITEMS.includes(itemId), 'bad_entitlement');
+  const r = await q.query(`INSERT INTO account_entitlements (account_id,item_id,quantity) VALUES ($1,$2,1)
+    ON CONFLICT (account_id,item_id) DO NOTHING`, [accountId, itemId]);
+  return r.rowCount > 0;
+}
+
+export function createQuest3Store(db) {
+  assert(db && typeof db.tx === 'function', 'db_required');
+  return Object.freeze({
+    async getState(accountId, { limit = 100 } = {}) {
+      assert(int(limit, 1, 100), 'bad_limit');
+      const [progress, jobs, contracts, onboarding, stamps, entitlements, wallet] = await Promise.all([
+        db.query(`SELECT quest_id AS "questId",cycle,quest_version AS version,status,step_id AS "stepId",counters,choices,event_ids AS "eventIds",revision,updated_at AS "updatedAt",claimed_at AS "claimedAt" FROM quest_progress WHERE account_id=$1 ORDER BY updated_at DESC LIMIT $2`, [accountId, limit]),
+        db.query('SELECT job_id,xp,level FROM job_levels WHERE account_id=$1', [accountId]),
+        db.query(`SELECT id,offer_id,job_id,status,route,expires_at,revision FROM job_contracts WHERE account_id=$1 AND status IN ('offered','accepted') ORDER BY expires_at LIMIT 100`, [accountId]),
+        db.one('SELECT step,skipped,finished,starter_granted_at,appearance_pending,revision FROM onboarding WHERE account_id=$1', [accountId]),
+        db.query('SELECT landmark_id,stamped_at FROM passport_stamps WHERE account_id=$1 ORDER BY stamped_at', [accountId]),
+        db.query('SELECT item_id,quantity FROM account_entitlements WHERE account_id=$1', [accountId]),
+        db.one('SELECT balance,balance_version FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1', [accountId]),
+      ]);
+      return { progress: progress.rows, jobs: jobs.rows, contracts: contracts.rows, onboarding, stamps: stamps.rows, entitlements: entitlements.rows, wallet: wallet ?? { balance: 0, balance_version: 0 } };
+    },
+
+    async saveProgress(accountId, progress, { cycle = 'once', expectedRevision = 0 } = {}) {
+      assert(plain(progress) && ID.test(progress.questId) && int(progress.version, 1, 1_000_000) && statuses.has(progress.status) && progress.status !== 'claimed' && (progress.stepId === null || ID.test(progress.stepId)) && plain(progress.counters) && Object.entries(progress.counters).every(([id, value]) => ID.test(id) && int(value, 0, 1000)) && plain(progress.choices) && Array.isArray(progress.eventIds) && progress.eventIds.length <= 512 && progress.eventIds.every(id => typeof id === 'string' && KEY.test(id)) && int(expectedRevision, 0, 1_000_000_000) && KEY.test(cycle), 'bad_progress');
+      return db.tx(async q => {
+        await lockAccount(q, accountId);
+        const old = await q.one('SELECT revision,status,quest_version,counters,event_ids FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND cycle=$3 FOR UPDATE', [accountId, progress.questId, cycle]);
+        assert((old?.revision ?? 0) === expectedRevision, 'stale_revision');
+        assert(!old || old.quest_version === progress.version, 'version_pinned');
+        assert(!old || old.status === progress.status || transition[old.status].has(progress.status), 'invalid_transition');
+        assert(!old || old.status !== 'claimed', 'already_claimed');
+        assert(!old || Object.entries(old.counters).every(([id, value]) => int(progress.counters[id], value, 1000)), 'counter_regression');
+        assert(!old || old.event_ids.every(id => progress.eventIds.includes(id)), 'event_regression');
+        const row = await q.one(`INSERT INTO quest_progress (account_id,quest_id,cycle,quest_version,status,step_id,counters,choices,event_ids,revision)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,1)
+          ON CONFLICT (account_id,quest_id,cycle) DO UPDATE SET status=EXCLUDED.status,step_id=EXCLUDED.step_id,
+            counters=EXCLUDED.counters,choices=EXCLUDED.choices,event_ids=EXCLUDED.event_ids,
+            revision=quest_progress.revision+1,updated_at=now()
+          RETURNING revision,updated_at`, [accountId, progress.questId, cycle, progress.version, progress.status, progress.stepId, progress.counters, progress.choices, progress.eventIds]);
+        return row;
+      });
+    },
+
+    async claimQuest(accountId, questId, { cycle = 'once', expectedRevision, rewards = {} } = {}) {
+      assert(ID.test(questId) && KEY.test(cycle) && int(expectedRevision, 0, 1_000_000_000) && plain(rewards), 'bad_claim');
+      assert(Object.keys(rewards).every(k => ['money', 'entitlements', 'stamps'].includes(k)), 'bad_rewards');
+      assert(rewards.money === undefined || int(rewards.money, 0, 1_500_000), 'bad_money');
+      return db.tx(async q => {
+        await lockAccount(q, accountId);
+        const row = await q.one('SELECT status,revision FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND cycle=$3 FOR UPDATE', [accountId, questId, cycle]);
+        assert(row, 'quest_missing');
+        if (row.status === 'claimed') return { claimed: false, revision: row.revision };
+        assert(row.status === 'done' && row.revision === expectedRevision, 'stale_revision');
+        let wallet = null;
+        if (rewards.money) wallet = await ledger(q, accountId, `quest:${accountId}:${questId}:${cycle}`, 'quest', rewards.money, 'none', 'income');
+        for (const id of rewards.entitlements ?? []) await entitlement(q, accountId, id);
+        for (const id of rewards.stamps ?? []) {
+          assert(PASSPORT_IDS.includes(id), 'bad_stamp');
+          await q.query('INSERT INTO passport_stamps (account_id,landmark_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [accountId, id]);
+        }
+        const done = await q.one(`UPDATE quest_progress SET status='claimed',claimed_at=now(),revision=revision+1,updated_at=now()
+          WHERE account_id=$1 AND quest_id=$2 AND cycle=$3 RETURNING revision,claimed_at`, [accountId, questId, cycle]);
+        return { claimed: true, ...done, wallet };
+      });
+    },
+
+    async walletEntry(accountId, { key, source, amount, jobId = 'none', flow = 'grant' }) {
+      assert(['income', 'expense', 'grant', 'refund'].includes(flow) && (jobId === 'none' || JOB_IDS.includes(jobId)), 'bad_flow');
+      return db.tx(async q => { await lockAccount(q, accountId); return ledger(q, accountId, key, source, amount, jobId, flow); });
+    },
+
+    async grantStartMoney(accountId) {
+      return db.tx(async q => { await lockAccount(q, accountId); return ledger(q, accountId, `start:${accountId}`, 'start_money', 150000); });
+    },
+
+    async saveOnboarding(accountId, state, { expectedRevision = 0 } = {}) {
+      const step = state?.step === null ? null : TUTORIAL_STEPS.findIndex(s => s.id === state?.step);
+      assert((step === null || step >= 0) && Array.isArray(state?.skipped) && state.skipped.every(s => TUTORIAL_STEPS.some(t => t.id === s)) && typeof state.finished === 'boolean' && typeof state.appearancePending === 'boolean' && typeof state.starterGranted === 'boolean' && state.finished === (step === null) && (!state.finished || state.starterGranted) && int(expectedRevision, 0, 1_000_000_000), 'bad_onboarding');
+      const skipped = state.skipped.reduce((bits, id) => bits | (1 << TUTORIAL_STEPS.findIndex(s => s.id === id)), 0);
+      return db.tx(async q => {
+        await lockAccount(q, accountId);
+        const old = await q.one('SELECT revision,step,skipped,finished,starter_granted_at FROM onboarding WHERE account_id=$1 FOR UPDATE', [accountId]);
+        assert((old?.revision ?? 0) === expectedRevision, 'stale_revision');
+        assert(!old?.finished || state.finished, 'onboarding_regression');
+        assert(!old || state.finished || (step !== null && step >= old.step), 'onboarding_regression');
+        assert(!old || (skipped & old.skipped) === old.skipped, 'skipped_regression');
+        const grant = state.starterGranted === true && !old?.starter_granted_at;
+        if (grant) for (const item of STARTER_ITEMS) await entitlement(q, accountId, item);
+        const row = await q.one(`INSERT INTO onboarding (account_id,step,skipped,finished,starter_granted_at,appearance_pending,revision)
+          VALUES ($1,$2,$3,$4,$5,$6,1)
+          ON CONFLICT (account_id) DO UPDATE SET step=EXCLUDED.step,skipped=EXCLUDED.skipped,finished=EXCLUDED.finished,
+            starter_granted_at=COALESCE(onboarding.starter_granted_at,EXCLUDED.starter_granted_at),
+            appearance_pending=EXCLUDED.appearance_pending,revision=onboarding.revision+1,updated_at=now()
+          RETURNING revision,starter_granted_at`, [accountId, step, skipped, state.finished, grant ? new Date() : old?.starter_granted_at ?? null, state.appearancePending]);
+        return { ...row, granted: grant };
+      });
+    },
+
+    async addStamp(accountId, landmarkId) {
+      assert(PASSPORT_IDS.includes(landmarkId), 'bad_stamp');
+      return db.tx(async q => { await lockAccount(q, accountId); return (await q.query('INSERT INTO passport_stamps (account_id,landmark_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [accountId, landmarkId])).rowCount > 0; });
+    },
+
+    async offerContract(accountId, { offerId, jobId, route, expiresAt }) {
+      assert(KEY.test(offerId) && JOB_IDS.includes(jobId) && Array.isArray(route) && route.length <= 16 && Number.isFinite(new Date(expiresAt).getTime()), 'bad_offer');
+      return db.tx(async q => {
+        await lockAccount(q, accountId);
+        return q.one(`INSERT INTO job_contracts (account_id,offer_id,job_id,status,route,expires_at)
+          VALUES ($1,$2,$3,'offered',$4,$5) ON CONFLICT (account_id,offer_id) DO UPDATE SET offer_id=job_contracts.offer_id
+          RETURNING id,offer_id,job_id,status,revision,expires_at`, [accountId, offerId, jobId, route, expiresAt]);
+      });
+    },
+
+    async acceptContract(accountId, offerId, expectedRevision = 0) {
+      assert(KEY.test(offerId) && int(expectedRevision, 0, 1_000_000_000), 'bad_accept');
+      return db.tx(async q => {
+        await lockAccount(q, accountId);
+        const row = await q.one(`UPDATE job_contracts SET status='accepted',accepted_at=now(),revision=revision+1
+          WHERE account_id=$1 AND offer_id=$2 AND status='offered' AND revision=$3 AND expires_at>now()
+          RETURNING id,job_id,revision`, [accountId, offerId, expectedRevision]);
+        assert(row, 'offer_unavailable');
+        return row;
+      });
+    },
+
+    async finishContract(accountId, offerId, { expectedRevision, wage, xp, idempotencyKey }) {
+      assert(KEY.test(offerId) && KEY.test(idempotencyKey) && int(expectedRevision, 0, 1_000_000_000) && int(wage, 0, 1_500_000) && int(xp, 0, 10500), 'bad_finish');
+      return db.tx(async q => {
+        await lockAccount(q, accountId);
+        const contract = await q.one('SELECT id,job_id,status,revision FROM job_contracts WHERE account_id=$1 AND offer_id=$2 FOR UPDATE', [accountId, offerId]);
+        assert(contract, 'contract_missing');
+        if (contract.status === 'done') return { finished: false, revision: contract.revision };
+        assert(contract.status === 'accepted' && contract.revision === expectedRevision, 'stale_revision');
+        const wallet = wage ? await ledger(q, accountId, idempotencyKey, 'job_wage', wage, contract.job_id, 'income') : null;
+        const level = await q.one(`INSERT INTO job_levels (account_id,job_id,xp,level) VALUES ($1,$2,$3,1)
+          ON CONFLICT (account_id,job_id) DO UPDATE SET xp=LEAST(1000000000,job_levels.xp+EXCLUDED.xp),updated_at=now()
+          RETURNING xp`, [accountId, contract.job_id, xp]);
+        const thresholds = [0, 150, 400, 800, 1400, 2300, 3500, 5200, 7500, 10500];
+        const jobLevel = thresholds.filter(t => level.xp >= t).length;
+        await q.query('UPDATE job_levels SET level=$3 WHERE account_id=$1 AND job_id=$2', [accountId, contract.job_id, jobLevel]);
+        const done = await q.one(`UPDATE job_contracts SET status='done',finished_at=now(),revision=revision+1
+          WHERE id=$1 RETURNING revision,finished_at`, [contract.id]);
+        return { finished: true, ...done, wallet, xp: level.xp, level: jobLevel };
+      });
+    },
+  });
+}
+
+export default createQuest3Store;
