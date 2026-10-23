@@ -1,0 +1,18 @@
+// Map v2 adapter: only public quest points cross this boundary. The map2 package supplies these APIs after merge.
+const point = value => value && Number.isFinite(value.x) && Number.isFinite(value.z)
+  ? Object.freeze({ x: value.x, z: value.z }) : null;
+
+export function questMarker(map2, landmarkId) {
+  if (typeof landmarkId !== 'string' || !/^[a-z0-9_.]+$/.test(landmarkId) || typeof map2?.publicMarker !== 'function') return null;
+  return point(map2.publicMarker(landmarkId));
+}
+
+export function questRoute(map2, from, landmarkId) {
+  const start = point(from);
+  const target = questMarker(map2, landmarkId);
+  if (!start || !target || typeof map2?.publicRoute !== 'function') return null;
+  const route = map2.publicRoute(start, target);
+  if (!Array.isArray(route) || route.length < 2 || route.length > 512) return null;
+  const cleaned = route.map(point);
+  return cleaned.every(Boolean) ? Object.freeze(cleaned) : null;
+}
