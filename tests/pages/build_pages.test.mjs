@@ -233,11 +233,18 @@ test('kế hoạch dựng với manifest cho phép audit/** → có lỗi, build
   assert.ok(p.errors.some((e) => /^audit\/.*bị CẤM/.test(e)));
 });
 
-test('deploy_pages: chưa đăng nhập Cloudflare → in hướng dẫn cho chủ dự án, thoát 2, không in thông tin tài khoản', () => {
+test('deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản', () => {
   const stub = path.join(ROOT, 'tests/pages/stub_wrangler.mjs');
   const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs')], {
     encoding: 'utf8', env: { ...process.env, HPW_WRANGLER: `"${process.execPath}" "${stub}"`, STUB_WHOAMI: 'out' },
   });
+  // Agent sessions inherit this guard. Verify the refusal, never clear it for a test.
+  if (process.env.HPW_NO_DEPLOY === '1') {
+    assert.equal(r.status, 9, r.stdout + r.stderr);
+    assert.match(r.stderr, /HPW_NO_DEPLOY=1/);
+    assert.ok(!/stub-account-id|stub@example/.test(r.stdout + r.stderr));
+    return;
+  }
   assert.equal(r.status, 2, r.stdout + r.stderr);
   assert.match(r.stderr, /wrangler@4 login/);
   assert.ok(!/stub-account-id|stub@example/.test(r.stdout + r.stderr));

@@ -38,6 +38,7 @@ import {
 import { claimAt, claimOverlapFrac } from './claims.js';
 import * as RBM from './buildings_real.js';   // RB_PARK_KEEP (namespace: thiếu export → undefined)
 import { buildFacadeAtlas, MOD, ATLAS_N, ATLAS_ROWS, SIGN_CELLS, SIGN_EXT, SIGN_Y, PANEL_CELLS, BLADE_CELLS, BILL_CELLS } from './facade_atlas.js';
+import { overlayFacadeImages } from './facade_image.js';
 import { FEF, FEZ, FE_OBS, FE_PANO } from './facade_evidence.js';
 import { TIER } from './device.js';
 import { ROADS_DT } from './mapdata.js';
@@ -447,6 +448,7 @@ function atlasTexture(data, size, hgt, gl1) {
 }
 function startAtlas(size, m) {
   const gen = ++_atlasGen, hgt = (size / ATLAS_N) * ATLAS_ROWS;
+  const imagesEnabled = typeof location === 'undefined' || new URLSearchParams(location.search).get('facadeImages') !== 'off';
   const done = (data, ms, how) => {
     if (gen !== _atlasGen) return;
     const old = _atlasTex;
@@ -456,18 +458,18 @@ function startAtlas(size, m) {
     _atlas = { size, height: hgt, ms, mods: Object.keys(MOD), how };
     console.log('[citygen] atlas ' + size + '×' + hgt + ' vẽ ' + Math.round(ms) + ' ms (' + how + ')');
   };
-  const sync = () => { const A = buildFacadeAtlas(size); done(A.data, A.ms, 'sync'); };
+  const sync = async () => { const A = buildFacadeAtlas(size); const images = await overlayFacadeImages(A, { enabled: imagesEnabled }); done(A.data, A.ms, images.applied ? 'sync images' : 'sync'); };
   if (typeof Worker === 'undefined') { sync(); return; }
   try {
     const t0 = performance.now();
     const w = new Worker(new URL('./facade_atlas_worker.js', import.meta.url), { type: 'module' });
     w.onmessage = (e) => {
       w.terminate();
-      if (e.data && e.data.data && e.data.size === size) done(e.data.data, e.data.ms, 'worker ' + Math.round(performance.now() - t0) + 'ms');
+      if (e.data && e.data.data && e.data.size === size) done(e.data.data, e.data.ms, 'worker ' + Math.round(performance.now() - t0) + 'ms' + (e.data.images?.applied ? ' images' : ''));
       else sync();
     };
     w.onerror = (ev) => { ev.preventDefault && ev.preventDefault(); w.terminate(); sync(); };
-    w.postMessage({ size });
+    w.postMessage({ size, images: imagesEnabled });
   } catch (e) { sync(); }
 }
 // chuỗi hàm chọn mô-đun theo kiểu dựng: st 0 = mặc định; tập 1 phần tử (kho, đang xây) luôn [0]

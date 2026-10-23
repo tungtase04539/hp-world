@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "flipY": false,
+  "cells": [
+    "U_SLIDE0",
+    "U_SLIDE1",
+    "U_BALC0",
+    "U_BALC1",
+    "U_CAGE",
+    "U_LOG",
+    "U_SHUT0",
+    "U_SHUT1",
+    "U_ARCH",
+    "U_BALU",
+    "U_KTT0",
+    "U_LOUV_RAIL",
+    "U_FRENCH",
+    "U_LOUV_TUBE",
+    "U_RIB",
+    "U_VILLA",
+    "U_CIVIC",
+    "U_COL0",
+    "U_COL1",
+    "U_NEO",
+    "U_TEN",
+    "U_CURT2",
+    "U_CURT3",
+    "U_ACP",
+    "U_TOWER",
+    "U_HOTEL",
+    "U_COL2",
+    "U_VILLA2",
+    "U_ARCH_LOUV"
+  ],
+  "tiers": {
+    "full": {
+      "rgb": "full.png",
+      "mask": "full-mask.png",
+      "width": 2048,
+      "height": 3584
+    },
+    "lite": {
+      "rgb": "lite.png",
+      "mask": "lite-mask.png",
+      "width": 1024,
+      "height": 1792
+    }
+  }
+}
