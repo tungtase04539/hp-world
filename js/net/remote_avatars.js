@@ -35,6 +35,7 @@ import { Track } from './interp.js';
 import { createNameTags, cleanName } from './nametags.js';
 import { roleplayOf, outfitById } from '../shared/roleplay.js';
 import { emoteById, EMOTES } from '../shared/emotes.js';
+import { REMOTE_FEEL, createRemoteFeel, reset as resetRemoteFeel, step as stepRemoteFeel, feelEvery } from './remote_feel.js';
 
 // D1-24: cử chỉ → dáng người trong shader kit (KIT_POSE; 0 = chỉ bong bóng D1-18). Trộn vào/ra 150 ms; cử chỉ một lần hết durMs,
 // cử chỉ lặp tới EMOTE 0; đi > 0,5 m hoặc lên xe → thôi. Chỉ người đi bộ/ngồi (xe máy: mô hình người lái không có dáng).
@@ -96,8 +97,10 @@ const LOCAL_HIP = 0.86;             // main.js updateMounted: pState.pos.y = hô
 // surfaceY = NỀN (không gồm lớp mặt nhựa/vỉa hè của xsection): xe/người đặt trên mặt nhựa (+ROAD_TOP, như traffic.js);
 // vòng sáng người đi bộ trên mặt VỈA HÈ + 2 cm (không bị vỉa hè che — trên lòng đường thì nổi 16 cm, chấp nhận được)
 const RING_DY = SIDEWALK_TOP + 0.02;
+// D2-11 (VL-H): chế độ → loại cảm giác của vehfeel.js (tên loại như FEEL). '' = người đi bộ/ngồi (không nghiêng).
+const feelTypeOf = (m) => (m === MODE.MOTO || m === MODE.PILLION ? 'moto' : m === MODE.CYCLO ? 'cyclo' : m === MODE.BOAT ? 'boat' : '');
 
-export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true } = {}) {
+export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true, wet = 0 } = {}) {
   const sY = surfaceY || (world && world.surfaceY) || worldSurfaceY;
   const CAP = CAP_BY_TIER(tier);
   // cùng tham số vật liệu với traffic.js → CÙNG đối tượng vật liệu (cache kitMaterial) → 0 chương trình shader mới
@@ -178,7 +181,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     const a = {
       netId, tr: new Track(), app: decodeAppearance(appearance), bytes: appearance, shirt: new THREE.Color(), paint: new THREE.Color(),
       x: 0, y: 0, z: 0, yaw: 0, mode: 0, flags: 0, v: 0, px: NaN, pz: NaN, wph: (netId * 1.618) % 6.283, wamp: 0,
-      lean: 0, yawPrev: NaN, gy: 0, gx: NaN, gz: NaN, gref: NaN, far: false, d2: 0, sel: false, score: 0, pillion: null, riding: null,
+      lean: 0, gy: 0, gx: NaN, gz: NaN, gref: NaN, far: false, d2: 0, sel: false, score: 0, pillion: null, riding: null,
+      pitch: 0, heave: 0, feelType: '', rf: null, feelAcc: 0, rank: 0,   // D2-11 VL-H (rf tạo khi lên xe)
       yRec: 0, headY: 0, yDraw: 0, tagOn: false, tagScore: 0,
       pose: 0, poseT: 0, poseW: 0, poseEnd: 0, poseX: 0, poseZ: 0, poseStop: false,   // khai báo sẵn (không thêm trường lúc chạy → không đổi hidden class mỗi khung)
     };
@@ -303,6 +307,13 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       // dt THẬT (giờ máy chủ) cho đạo hàm tốc độ/nghiêng — dt khung bị kẹp 0,05 s dưới 20 fps làm tốc độ/nghiêng phóng đại
       const rdt = Number.isFinite(lastNow) && now > lastNow ? Math.min(0.25, (now - lastNow) / 1000) : dt;
       TM[0] = now;
+      // D2-11: độ ướt đường như VL-A (opt.wet: số hoặc hàm; net.js chưa truyền → khô)
+      let wetNow = 0;
+      try {
+        const wv = typeof wet === 'function' ? wet(now / 1000) : wet;
+        const wn = +wv;
+        if (Number.isFinite(wn)) wetNow = wn < 0 ? 0 : wn > 1 ? 1 : wn;
+      } catch (e) { wetNow = 0; }
       if (camPos) _cam.copy(camPos); else if (camera) _cam.copy(camera.position);
       const cx = _cam.x, cz = _cam.z;
       // 1) nội suy + dẫn xuất (tốc độ hiển thị, nghiêng xe, cao độ mặt đất/mặt cầu)
@@ -313,7 +324,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         const snapped = out.snapped;
         a.mode = out.state & 7; a.flags = (out.state >> 3) & 31;
         if (out.extrap > 0) nEx++;
-        if (snapped || !(a.px === a.px)) { a.v = out.spd; a.yawPrev = out.yaw; a.lean = 0; }
+        if (snapped || !(a.px === a.px)) { a.v = out.spd; a.lean = 0; }
         else {
           const ddx = out.x - a.px, ddz = out.z - a.pz;   // (Math.hypot = builtin cấp phát mảng tham số mỗi lần gọi)
           const dv = Math.sqrt(ddx * ddx + ddz * ddz) / Math.max(rdt, 1e-3);
@@ -329,13 +340,26 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           try { gy = sY(a.x, a.z, yRef); } catch (e) { }
           a.gy = Number.isFinite(gy) ? gy : out.y;
         }
-        // nghiêng xe khi vào cua: atan(v·ω/g) (như traffic.js), êm dần
-        if (a.mode === MODE.MOTO || a.mode === MODE.CYCLO) {
-          const om = (a.yawPrev === a.yawPrev ? wrapPI(a.yaw - a.yawPrev) : 0) / Math.max(rdt, 1e-3);
-          const lt = -Math.max(-0.45, Math.min(0.45, Math.atan((a.v * om) / 9.8)));
-          a.lean += (lt - a.lean) * Math.min(1, dt * 5);
-        } else a.lean = 0;
-        a.yawPrev = a.yaw;
+        // D2-11 (VL-H): cảm giác XE NGƯỜI KHÁC bằng đúng mô hình vehfeel.js của xe mình (VL-A): ω từ yaw nội suy,
+        // gia tốc dọc từ spd → nghiêng dẫn lái + đánh lái nghịch, chúi/ngóc; thuyền dùng waveHeight 4 phao.
+        // Xe hạng ≥ farRank tính cách 1 khung (vẫn nội suy vị trí mỗi khung).
+        const ft = feelTypeOf(a.mode);
+        if (ft !== a.feelType) {   // đổi chế độ đi bộ ↔ xe (hoặc loại xe): đặt lại cảm giác, không văng nghiêng
+          a.feelType = ft; a.feelAcc = 0;
+          if (!ft) { a.lean = 0; a.pitch = 0; a.heave = 0; }
+          else if (!a.rf || a.rf.type !== ft) a.rf = createRemoteFeel(ft);
+          else resetRemoteFeel(a.rf);
+        }
+        if (ft) {
+          const rf = a.rf;
+          if (snapped) resetRemoteFeel(rf);   // snapshot NHẢY / hồi sinh: bỏ quán tính cũ
+          a.feelAcc += rdt;
+          if (feelEvery(a.rank, tier) === 1 || (frameNo & 1) === 0) {
+            stepRemoteFeel(rf, a.yaw, a.v, a.feelAcc, wetNow, now * 0.001, a.x, a.z);
+            a.feelAcc = 0;
+          }
+          a.lean = rf.lean; a.pitch = rf.pitch; a.heave = rf.heave;
+        }
         const dx = a.x - cx, dz = a.z - cz;
         a.d2 = dx * dx + dz * dz;
         a.pillion = null; a.riding = null;
@@ -357,6 +381,17 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           sortScore(selSort, n);
           for (let i = 0; i < n; i++) { selSort[i].sel = i < CAP && selSort[i].score < Infinity; selSort[i] = null; }
         }
+        // D2-11: HẠNG theo KHOẢNG CÁCH trong tập đang vẽ (nhịp tính cảm giác xe xa: feelEvery) — cập nhật cách khung
+        // (xe xa cũng chỉ bước cảm giác cách khung), không cấp phát.
+        const nr = list.length;
+        if (nr > REMOTE_FEEL.farRank) {
+          if ((frameNo & 1) === 0 || frameNo === 1) {
+            for (let i = 0; i < nr; i++) { const a = list[i]; a.score = a.d2; selSort[i] = a; }
+            sortScore(selSort, nr);
+            let rk = 0;
+            for (let i = 0; i < nr; i++) { const a = selSort[i]; a.rank = a.sel ? rk++ : nr; selSort[i] = null; }
+          }
+        } else for (let i = 0; i < nr; i++) list[i].rank = i;
       }
       // 3) người ngồi sau: gắn vào người lái xe máy gần nhất trong 3 m → bật bit PILLION trên xe đó
       for (const p of list) {
@@ -414,11 +449,16 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           a.wamp += (wt - a.wamp) * Math.min(1, dt * 6);
         } else a.wamp = 0;
         const arr = g.arr, o = g.n * STRIDE;
-        const ch = Math.cos(a.yaw), shh = Math.sin(a.yaw), cl = Math.cos(a.lean), sl = Math.sin(a.lean);
-        arr[o] = ch * cl * sx; arr[o + 1] = sl * sx; arr[o + 2] = -shh * cl * sx; arr[o + 3] = 0;
-        arr[o + 4] = -ch * sl * sx; arr[o + 5] = cl * sx; arr[o + 6] = shh * sl * sx; arr[o + 7] = 0;
-        arr[o + 8] = shh * sx; arr[o + 9] = 0; arr[o + 10] = ch * sx; arr[o + 11] = 0;
-        arr[o + 12] = a.x; arr[o + 13] = py; arr[o + 14] = a.z; arr[o + 15] = 1;
+        // D2-11: xe máy/xích lô/thuyền nhận lean + pitch + heave của remote_feel (Euler YXZ như xe mình, three x = −pitch);
+        // người đi bộ/ngồi giữ nguyên ma trận yaw×lean cũ (lean = 0).
+        const att = m === MODE.MOTO || m === MODE.CYCLO || m === MODE.BOAT;
+        const lp = att ? a.pitch : 0, lh = att ? a.heave : 0;
+        const ch = Math.cos(a.yaw), shh = Math.sin(a.yaw), cl = att ? Math.cos(a.lean) : 1, sl = att ? Math.sin(a.lean) : 0;
+        const cp = att && lp !== 0 ? Math.cos(lp) : 1, sp = att ? Math.sin(lp) : 0;
+        arr[o] = (ch * cl - shh * sp * sl) * sx; arr[o + 1] = cp * sl * sx; arr[o + 2] = (-shh * cl - ch * sp * sl) * sx; arr[o + 3] = 0;
+        arr[o + 4] = (-ch * sl - shh * sp * cl) * sx; arr[o + 5] = cp * cl * sx; arr[o + 6] = (shh * sl - ch * sp * cl) * sx; arr[o + 7] = 0;
+        arr[o + 8] = shh * cp * sx; arr[o + 9] = sp * sx; arr[o + 10] = ch * cp * sx; arr[o + 11] = 0;
+        arr[o + 12] = a.x; arr[o + 13] = py + lh; arr[o + 14] = a.z; arr[o + 15] = 1;
         const pc = g === gPed ? a.shirt : a.paint;
         arr[o + 16] = pc.r; arr[o + 17] = pc.g; arr[o + 18] = pc.b;
         arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
@@ -562,7 +602,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     debug(netId) {
       const a = avatars.get(netId | 0);
       return a ? { x: a.x, y: a.yDraw, z: a.z, gy: a.gy, yaw: a.yaw, mode: a.mode, flags: a.flags, v: a.v, lean: a.lean, sel: a.sel,
-        far: a.far, delay: a.tr.delay, n: a.tr.size, snaps: a.tr.nSnap, holds: a.tr.nHold, pose: a.pose, poseW: a.poseW } : null;
+        far: a.far, delay: a.tr.delay, n: a.tr.size, snaps: a.tr.nSnap, holds: a.tr.nHold, pose: a.pose, poseW: a.poseW,
+        pitch: a.pitch, heave: a.heave, rank: a.rank, feelType: a.feelType, steer: a.rf ? a.rf.steer : 0 } : null;
     },
     meshes, tags,
   };
@@ -606,4 +647,3 @@ function tickPose(a, dt) {
   if (a.poseW >= 1) a.poseW = 1;
   else if (a.poseW <= 0) { a.poseW = 0; if (a.poseStop) a.pose = 0; }
 }
-function wrapPI(a) { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; return a - Math.PI; }
