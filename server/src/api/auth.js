@@ -199,7 +199,8 @@ export function register(app) {
     if (ageBand === undefined || ageBand === null) { m.inc(1, { r: 'guest_age_required' }); throw httpError(400, API_ERR.AGE_BAND_REQUIRED); }
     if (typeof ageBand !== 'string' || !isAgeBand(ageBand)) { m.inc(1, { r: 'guest_age_bad' }); throw httpError(400, API_ERR.BAD_AGE_BAND); }
     if (!canPlay(ageBand)) { m.inc(1, { r: 'guest_age_blocked' }); throw httpError(403, API_ERR.AGE_BLOCKED); }
-    limit('guestDevice', deviceId);
+    // Nickname check (pure, no DB) BEFORE the device limiter: a name refused by the filter must not spend the device's
+    // guest token (burst 5, 1 per 12 min) — the limiter is taken right before the DB transaction instead.
     const nickname = normalizeText(nickRaw);
     const chat = app.has('chat') ? app.get('chat') : null;
     const nc = chat ? chat.nicknameCheck(nickname) : checkNickname(nickname);
@@ -209,6 +210,7 @@ export function register(app) {
     if (!appearance) appearance = crypto.randomBytes(8);
     const code = normalizeCode(invite);
     if (config.inviteRequired && !code) { m.inc(1, { r: 'guest_noinvite' }); throw httpError(403, API_ERR.INVITE_REQUIRED); }
+    limit('guestDevice', deviceId);
     const recovery = generateRecoveryCode();
 
     for (let attempt = 0; attempt < 5; attempt++) {

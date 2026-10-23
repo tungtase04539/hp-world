@@ -27,6 +27,17 @@ import { Walker, isWater, groundHeight } from './roadgraph.mjs';
 import { NetemQueue } from './netem.mjs';
 import { CLEAN, NICKS } from './phrases.mjs';
 import { testGoogleToken } from '../scenarios.mjs';
+import { normalize as normalizeText, checkNickname } from '../../../js/shared/textfilter.js';
+
+// Guest nickname for bot #idx, always accepted by the server's own nickname filter (same checkNickname the guest
+// endpoint runs): e.g. 'Trang' + 3 digits reads as 'personal' (56/1,200 refused) → try the next base name, same number.
+export function botNick(idx) {
+  for (let k = 0; k < NICKS.length; k++) {
+    const nick = NICKS[(idx + k) % NICKS.length] + (idx % 10000);
+    if (checkNickname(normalizeText(nick))?.ok) return nick;
+  }
+  return 'Bot' + idx;
+}
 
 const W8 = new Writer(1024);      // one writer per process: ws copies on send (client frames are masked into a new buffer)
 const SPEED_MUL = 0.9;            // honest bots stay 10 % under the mode's max speed
@@ -169,7 +180,7 @@ export class Bot {
       }
     }
     if (!access) {
-      const nick = NICKS[this.s.idx % NICKS.length] + (this.s.idx % 10000);
+      const nick = botNick(this.s.idx);
       const r = await this._http('/v1/auth/guest', { nickname: nick, deviceId: this.s.deviceId, inviteCode: this.s.invite || undefined, ageBand: '18+' });
       if (r.status !== 200 && r.status !== 201) {
         const ra = +(r.headers.get('retry-after') || 0);
