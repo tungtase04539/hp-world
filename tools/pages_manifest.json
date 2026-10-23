@@ -333,6 +333,24 @@
         }
       ],
       "why": "Đợt 2 D2-4 — đăng nhập/liên kết Google (chủ dự án duyệt DOT2_SPEC 23/10/2026, cùng lý do commit 0ceff85): route API §2.8 (/v1/auth/google/{link,login,unlink}), trường options.google, hàm session googleLink/googleLogin/googleUnlink §2. Tên dịch vụ đăng nhập, KHÔNG phải ghi chú nguồn ảnh."
+    },
+    {
+      "path": "privacy.html",
+      "tokens": [
+        {
+          "text": "tài khoản Google",
+          "maxHits": 5
+        },
+        {
+          "text": "nút Google",
+          "maxHits": 3
+        },
+        {
+          "text": "thư viện đăng nhập của Google",
+          "maxHits": 1
+        }
+      ],
+      "why": "Đợt 2 D2-17 (DOT2_SPEC §3 D2-17 chủ dự án duyệt 23/10/2026: trang chính sách PHẢI nói rõ liên kết Google chỉ lưu mã băm, gỡ được, Google biết khi bấm nút) — chỉ 3 cụm đích danh, không URL, không Street View/Earth"
     }
   ],
   "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",
