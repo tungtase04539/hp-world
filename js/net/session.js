@@ -4,6 +4,8 @@
 //   → {accessToken, accessExpiresIn, refreshToken, refreshExpiresAt, recoveryCode, account}; /v1/auth/refresh
 //   {refreshToken} (XOAY VÒNG mỗi lần dùng); /v1/auth/recover {code, deviceId}; /v1/join {accessToken, proto, tier}
 //   → {ticket, spawnHint} | {queue: {position, etaS, retryAfterS}}.
+//   D2-4: /v1/auth/options (GET), /v1/auth/google/{link,login,unlink}, /v1/auth/recovery/rotate,
+//   /v1/account/badges/import (POST {progress}) + /v1/account/badges (GET) — cùng mẫu lỗi post().
 // Lưu trên máy người chơi (localStorage, KHÔNG BAO GIỜ commit/ghi log): `hp3d.device` (mã thiết bị ngẫu nhiên) và
 // `hp3d.mp.v1` = { [gốc máy chủ]: {refreshToken, account} }. Access token chỉ trong RAM (15 phút).
 // NHIỀU TAB dùng chung một kho: token xoay vòng mỗi lần refresh, nên kho là nguồn chuẩn — đọc lại trước mỗi lần gọi
@@ -170,6 +172,42 @@ export function createSession(cfg) {
     } finally { if (tm) clearTimeout(tm); }
   }
 
+  // D2-4: gửi HTTP chung (GET/POST) — cùng khuôn lỗi post(); thêm header Authorization khi có token.
+  async function req(method, path, body, token) {
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tm = ac ? setTimeout(() => ac.abort(), TIMEOUT_MS) : 0;
+    try {
+      const headers = {};
+      if (body !== undefined) headers['content-type'] = 'application/json';
+      if (token) headers.authorization = 'Bearer ' + token;
+      const r = await fetch(base + path, {
+        method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+        signal: ac ? ac.signal : undefined, cache: 'no-store', credentials: 'omit',
+      });
+      let j = null;
+      try { j = await r.json(); } catch (e) { j = null; }
+      const ra = +(r.headers.get('retry-after') || 0) || (j && j.retryAfterS) || 0;
+      if (r.ok) return { ok: true, status: r.status, body: j || {} };
+      return { ok: false, status: r.status, error: (j && j.error) || ('http_' + r.status), reason: j && j.reason, retryAfterS: ra, body: j || {} };
+    } catch (e) {
+      return { ok: false, status: 0, error: e && e.name === 'AbortError' ? 'timeout' : 'network' };
+    } finally { if (tm) clearTimeout(tm); }
+  }
+
+  // D2-4 (§2.8): /v1/auth/* nhận accessToken trong BODY; /v1/account/* nhận Authorization: Bearer.
+  // 401 → bỏ access, làm mới MỘT lần rồi thử lại (đúng mẫu setAgeBand/join).
+  async function authed(method, path, body, bearer) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const a = await ensureAccess();
+      if (!a.ok) return a;
+      const out = bearer ? body : { ...(body || {}), accessToken: a.token };
+      const r = await req(method, path, out, bearer ? a.token : null);
+      if (!r.ok && r.status === 401 && attempt === 0) { access = null; continue; }
+      return r;
+    }
+    return { ok: false, status: 401, error: 'unauthorized' };
+  }
+
   function keepAccess(b) {
     access = { token: b.accessToken, exp: performance.now() + (Number(b.accessExpiresIn) || 900) * 1000 };
   }
@@ -286,6 +324,50 @@ export function createSession(cfg) {
       save(r.body.refreshToken, r.body.account);
       clearDeletionMarker();   // C-6: khôi phục được tài khoản → mốc "đã xin xoá" không còn đúng
       return { ok: true, account: r.body.account };
+    },
+    // ---- D2-4 (§2.8, §2.11): Google + mã khôi phục + huy hiệu. Mọi hàm KHÔNG ném; máy chủ là trọng tài. ----
+    // GET công khai, KHÔNG cần (và không được) làm mới access: {ok, google: clientId|null}.
+    async authOptions() {
+      const r = await req('GET', '/v1/auth/options');
+      if (!r.ok) return r;
+      const g = r.body && r.body.google;
+      return { ...r, google: typeof g === 'string' && g ? g : null };
+    },
+    async googleLink(idToken) {
+      const r = await authed('POST', '/v1/auth/google/link', { idToken: String(idToken || '') }, false);
+      if (!r.ok) return r;
+      return { ...r, linked: !!(r.body && r.body.linked), already: !!(r.body && r.body.already) };
+    },
+    // Y như /v1/auth/recover: lưu access (RAM) + refresh/account vào kho, xoá mốc "đã xin xoá" của tài khoản cũ.
+    async googleLogin(idToken) {
+      const r = await post('/v1/auth/google/login', { idToken: String(idToken || ''), deviceId: deviceId() });
+      if (!r.ok) return r;
+      keepAccess(r.body);
+      save(r.body.refreshToken, r.body.account);
+      clearDeletionMarker();
+      return { ok: true, status: r.status, body: r.body, account: r.body.account };
+    },
+    async googleUnlink() {
+      const r = await authed('POST', '/v1/auth/google/unlink', {}, false);
+      return r.ok ? { ...r, linked: false } : r;
+    },
+    async rotateRecovery() {
+      const r = await authed('POST', '/v1/auth/recovery/rotate', {}, false);
+      if (!r.ok) return r;
+      return { ...r, recoveryCode: String((r.body && r.body.recoveryCode) || '') };
+    },
+    // progress = object ĐÃ parse của hp3d.progress.v1 (dữ liệu client, máy chủ tự kẹp trần). Bearer, không nhét token vào body.
+    async importBadges(progress) {
+      const r = await authed('POST', '/v1/account/badges/import', { progress }, true);
+      if (!r.ok) return r;
+      const b = r.body || {};
+      return { ...r, badges: Array.isArray(b.badges) ? b.badges : [], imported: !!b.imported };
+    },
+    async badges() {
+      const r = await authed('GET', '/v1/account/badges', undefined, true);
+      if (!r.ok) return r;
+      const b = r.body || {};
+      return { ...r, badges: Array.isArray(b.badges) ? b.badges : [], importedAt: b.importedAt || null };
     },
     refresh, ensureAccess,
     // D1-13: token còn hạn cho lớp HTTP xã hội (js/net/social.js) — tự làm mới; hỏng/không có tài khoản → null.

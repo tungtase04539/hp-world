@@ -17,10 +17,12 @@ const LOG_MAX = 128;               // per bench, before an eager prune (the 60 s
 
 export function register(app, social) {
   // ---- RAM state ---------------------------------------------------------------------------------------------------
-  // Occupancy: "benchIndex:seatIndex" → session. The session keeps its own seat as s.bench = { i, seat, since }.
+  // Occupancy: "channel:benchIndex:seatIndex" → session (§0.1 "Kênh": two channels may sit on the same bench without
+  // seeing each other; BENCH chat recipients come from this map, so the conversation follows the channel). The session
+  // keeps its own seat as s.bench = { i, seat, since, ch }.
   const seats = new Map();
-  // Seat log per bench (0-based index): [{ accountId, seat, from, to|null }]. `to` stays null while seated; an entry
-  // stays queryable for 10 minutes after `to` (a report about a line older than that is out of the evidence window).
+  // Seat log per bench (0-based index): [{ accountId, seat, ch, from, to|null }]. `to` stays null while seated; an
+  // entry stays queryable for 10 minutes after `to` (a report about a line older than that is out of the window).
   const seatLogs = BENCHES.map(() => []);
   const entryOfSession = new WeakMap();
   const w = new Writer(64);
@@ -32,7 +34,15 @@ export function register(app, social) {
     const r = Number(app.config?.social?.benchRadiusM);
     return Number.isFinite(r) && r > 0 ? r : 3;
   };
-  const seatKey = (i, seat) => `${i}:${seat}`;
+  const seatKey = (ch, i, seat) => `${ch}:${i}:${seat}`;
+  // Đợt 2: the session's channel (bare test objects / old sessions → 1). A seated session remembers the channel of its
+  // seat, so a release still finds the right key if anything moved the session object first.
+  const chanOf = (s) => {
+    const k = Number(s && s.channel);
+    if (Number.isInteger(k) && k >= 1) return k;
+    const b = s && s.bench;
+    return b && Number.isInteger(b.ch) && b.ch >= 1 ? b.ch : 1;
+  };
   const netIdOf = (s) => ((s && s.entity && s.entity.netId) || (s && s.netId) || 0) & 0xffff;
 
   // A session seated on the bench — s.entity in a real session, plain x/z/mode on a bare test object.
@@ -49,18 +59,18 @@ export function register(app, social) {
   // freeHere is the SERVER's free-text grant for this bench, never a client flag.
   const freeHere = (s) => (s && s.trust && s.trust.caps && s.trust.caps.freeBench === true ? 1 : 0);
 
-  // Every live session seated on bench i (closed sessions are dropped from the map on sight).
-  function seatedOn(i) {
+  // Every live session seated on bench i of channel ch (closed sessions are dropped from the map on sight).
+  function seatedOn(i, ch) {
     const out = [];
     for (const [k, s] of seats) {
       if (!s || s.state === 'closed') { seats.delete(k); continue; }
-      if (s.bench && s.bench.i === i && !out.includes(s)) out.push(s);
+      if (s.bench && s.bench.i === i && chanOf(s) === ch && !out.includes(s)) out.push(s);
     }
     return out;
   }
-  // The live holder of one seat, or null. A seat held by a closed session is free again.
-  function holderOf(i, seat) {
-    const k = seatKey(i, seat);
+  // The live holder of one seat of channel ch, or null. A seat held by a closed session is free again.
+  function holderOf(i, seat, ch) {
+    const k = seatKey(ch, i, seat);
     const s = seats.get(k) || null;
     if (!s) return null;
     if (s.state === 'closed' || !s.bench || s.bench.i !== i || s.bench.seat !== seat) { seats.delete(k); return null; }
@@ -72,9 +82,9 @@ export function register(app, social) {
     if (!social.capsOn(s)) return;
     social.send(s, encodeEvent(w, EVENT.BENCH, [kind, i + 1, seat, freeHereArg, netId]));
   }
-  function emitToMates(i, except, kind, seat, netId) {
+  function emitToMates(i, ch, except, kind, seat, netId) {
     let bytes = null;
-    for (const r of seatedOn(i)) {
+    for (const r of seatedOn(i, ch)) {
       if (r === except || !social.capsOn(r)) continue;
       if (!bytes) bytes = encodeEvent(w, EVENT.BENCH, [kind, i + 1, seat, 0, netId]);
       social.send(r, bytes);
@@ -91,15 +101,16 @@ export function register(app, social) {
   }
 
   function sit(s, i, seat, t) {
-    seats.set(seatKey(i, seat), s);
-    s.bench = { i, seat, since: t };
+    const ch = chanOf(s);
+    seats.set(seatKey(ch, i, seat), s);
+    s.bench = { i, seat, since: t, ch };
     const list = seatLogs[i];
-    const entry = { accountId: s.accountId, seat, from: t, to: null };
+    const entry = { accountId: s.accountId, seat, ch, from: t, to: null };
     list.push(entry);
     entryOfSession.set(s, entry);
     if (list.length > LOG_MAX) pruneList(list, t);
     emitTo(s, BENCH_KIND.SEATED, i, seat, freeHere(s), 0);
-    emitToMates(i, s, BENCH_KIND.JOINED, seat, netIdOf(s));
+    emitToMates(i, ch, s, BENCH_KIND.JOINED, seat, netIdOf(s));
   }
 
   // Leave the current seat. notifySelf=false when the connection is already gone (session end): no one to tell.
@@ -107,14 +118,15 @@ export function register(app, social) {
     const b = s && s.bench;
     if (!b) return false;
     const t = now();
+    const ch = Number.isInteger(b.ch) && b.ch >= 1 ? b.ch : chanOf(s);
     const entry = entryOfSession.get(s);
     if (entry && entry.to == null) entry.to = t;
     entryOfSession.delete(s);
-    if (seats.get(seatKey(b.i, b.seat)) === s) seats.delete(seatKey(b.i, b.seat));
+    if (seats.get(seatKey(ch, b.i, b.seat)) === s) seats.delete(seatKey(ch, b.i, b.seat));
     s.bench = null;
     const netId = netIdOf(s);
     if (notifySelf) emitTo(s, BENCH_KIND.LEFT, b.i, b.seat, 0, 0);
-    emitToMates(b.i, s, BENCH_KIND.LEFT_OTHER, b.seat, netId);
+    emitToMates(b.i, ch, s, BENCH_KIND.LEFT_OTHER, b.seat, netId);
     return true;
   }
 
@@ -132,7 +144,7 @@ export function register(app, social) {
     const pos = posOf(s);
     if (!p || !Number.isFinite(pos.x) || !Number.isFinite(pos.z)) return ACTION_RESULT.INVALID;
     if (Math.hypot(pos.x - p.x, pos.z - p.z) > benchRadius()) return ACTION_RESULT.TOO_FAR;
-    const holder = holderOf(i, seat);
+    const holder = holderOf(i, seat, chanOf(s));               // same seat, same channel only (§0.1 "Kênh")
     if (holder && holder !== s) return ACTION_RESULT.BUSY;     // includes a session waiting in limbo
     const b = s.bench;
     if (b && b.i === i && b.seat === seat) {                   // already on that very seat: OK + re-send SEATED
@@ -165,6 +177,11 @@ export function register(app, social) {
   // Session ended for good (limbo expired / kick / ban): the seat is freed, the mates are told, the dead connection is
   // not. Limbo itself does NOT pass through here, so a 60 s reconnect keeps its seat.
   social.onLeave((s) => { if (s && s.bench) release(s, { notifySelf: false }); });
+  // Đợt 2 D2-7: a channel change stands the player up (BENCH LEFT for them + LEFT_OTHER for the mates of the OLD
+  // channel) — emitted while the session is still in its current channel.
+  if (app.bus && typeof app.bus.on === 'function') {
+    app.bus.on('channel:before_move', ({ session } = {}) => { if (session && session.bench) release(session); });
+  }
   // CAPS after a RESUME/takeover: the new connection learns its current seat (and the current freeHere) again.
   social.onCaps((s) => {
     const b = s && s.bench;
@@ -187,7 +204,7 @@ export function register(app, social) {
       const p = benchSeatWorld(b.i, b.seat);
       if (!p) return { ok: false, code: CHAT_CODE.NOT_SEATED };
       if (!isPreset && freeHere(s) !== 1) return { ok: false, code: CHAT_CODE.PRESET_ONLY };
-      const recipients = seatedOn(b.i);
+      const recipients = seatedOn(b.i, chanOf(s));
       if (!recipients.includes(s)) recipients.push(s);   // the sender always sees the line back (like SAY)
       return {
         ok: true,
@@ -201,14 +218,16 @@ export function register(app, social) {
 
   // ---- read helpers for the other WPs (D1-7 report evidence) --------------------------------------------------------
   const service = {
-    // Was this account sitting on bench `benchIdx` (0-based) at epoch ms `atMs`? False for anybody who was not on that
-    // bench then; junk arguments fail closed. `to == null` means still seated (up to now, like the spec's `to ?? now`).
-    seatedAt(accountId, benchIdx, atMs) {
+    // Was this account sitting on bench `benchIdx` (0-based), channel `ch` at epoch ms `atMs`? False for anybody who
+    // was not on that bench then; junk arguments fail closed. `to == null` means still seated (up to now). `ch` omitted
+    // = any channel (lines logged before Đợt 2 carry no channel).
+    seatedAt(accountId, benchIdx, atMs, ch = null) {
       if (accountId == null) return false;
       const i = Number(benchIdx);
       if (!Number.isInteger(i) || i < 0 || i >= seatLogs.length) return false;
       const t = Number(atMs);
       if (!Number.isFinite(t)) return false;
+      const wantCh = ch == null || ch === '' ? null : Number(ch);
       const who = String(accountId);
       const tNow = now();
       const list = seatLogs[i];
@@ -216,6 +235,7 @@ export function register(app, social) {
       pruneList(list, tNow);
       for (const e of list) {
         if (String(e.accountId) !== who) continue;
+        if (wantCh != null && e.ch !== wantCh) continue;
         const to = e.to == null ? tNow : e.to;
         if (e.from <= t && t <= to) return true;
       }

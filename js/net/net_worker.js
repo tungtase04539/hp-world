@@ -14,7 +14,7 @@
 // Tin worker → luồng chính: status · welcome · snap{buf} · names · chat · event · system · correct · clock · world
 //   · needTicket{reason} · stats
 import {
-  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, encodeReport, decodeS2C,
+  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, encodeReport, decodeS2C, SnapState,
 } from '../shared/codec.js';
 import { S2C, SYS, CLOSE, SNAP_FLAG, PROTO_VERSION } from '../shared/protocol.js';
 import { NET, PING_FAST_S } from '../shared/constants.js';
@@ -53,6 +53,9 @@ const pings = new Map();       // clientTime u32 → eNow lúc gửi
 let pingTimer = 0;
 const slots = new Map();       // slot → netId (bảng của MÁY CHỦ cho người xem này)
 const pool = {};               // decodeS2C dùng lại object theo opcode
+// §2.3: bảng giá trị lượng tử của KẾT NỐI NÀY cho UPDATE P2 (máy chủ chỉ gửi P2 khi ta nói CAPS.SNAP2). Một bảng mỗi
+// kết nối; KEYFRAME tự xoá trong codec, socket mới thì thay bảng mới.
+let snapState = new SnapState();
 // mốc tick → giờ máy chủ: base = min(giờ đến − tick·tickMs) trên cửa sổ 64 snapshot (bỏ dao động mạng); bước lên bền
 // vững (máy chủ bỏ tick khi quá tải) lấy lại mốc trong ~12 snapshot (interp.js TickBase, fixer vòng 1 NC-3)
 let tb = new TickBase({ tickMs: 50, n: 64 });
@@ -72,6 +75,7 @@ function open(ticket) {
   clearTimeout(reconnectTimer); reconnectTimer = 0;
   if (ws) { const o = ws; ws = null; try { o.onclose = o.onerror = o.onmessage = o.onopen = null; o.close(); } catch (e) { } }
   intentional = false;
+  snapState = new SnapState();   // kết nối mới = bảng P2 mới (RESUME cũng nhận KEYFRAME ngay sau WELCOME)
   const useResume = !ticket && !!resumeToken;
   resuming = useResume;
   let sock;
@@ -178,8 +182,13 @@ function onMessage(data) {
   lastRx = eNow();                    // mọi khung vào (SNAPSHOT, PONG, SYSTEM RESUMED…) = đường mạng còn sống
   if (!(data instanceof ArrayBuffer)) return;
   st.rx += data.byteLength;
-  const m = decodeS2C(new Uint8Array(data), pool);
-  if (m.err) { st.decodeErrors++; return; }
+  const m = decodeS2C(new Uint8Array(data), pool, snapState);
+  if (m.err) {
+    st.decodeErrors++;
+    // P2 lệch bảng slot (slot lạ / khung mất): bỏ kết nối → RESUME → KEYFRAME đặt lại cả hai bảng (Opus, theo ứng viên c1)
+    if (m.err === 'unsupported' && new Uint8Array(data)[0] === S2C.SNAPSHOT) rxTimeout();
+    return;
+  }
   switch (m.op) {
     case S2C.WELCOME: return onWelcome(m);
     case S2C.SNAPSHOT: return onSnapshot(m);

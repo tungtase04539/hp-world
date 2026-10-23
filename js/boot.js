@@ -12,7 +12,7 @@
 // thread — không cần luồng chính) → màn hình không bao giờ "chết đứng".
 // Trọng số % từng bước: đo thật trên máy này ở lần khởi động trước (localStorage hp3d.bootProfile.v1), lần đầu
 // dùng số mặc định đo trên Radeon 890M (TIER 3, 2026-10-04).
-import { t, tx, onLangChange } from './i18n.js';
+import { t, tf, tx, onLangChange } from './i18n.js';
 
 const STEPS = {
   code:      { vi: 'Biên dịch mã thế giới',        en: 'Compiling world code',      w: 3000 },
@@ -31,6 +31,8 @@ const STEPS = {
 const ORDER = Object.keys(STEPS);
 const PROFILE_KEY = 'hp3d.bootProfile.v1';
 const YIELD_MS = 90;
+// D2-12: mẹo văn hoá Hải Phòng đổi mỗi 6 s trên màn tải — CHỈ đọc khoá tip1..tip20 của js/i18n_dot2.js.
+const TIP_MS = 6000, TIP_COUNT = 20;
 
 function loadProfile() {
   try { const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); if (p && typeof p === 'object') return p; } catch (e) { }
@@ -64,6 +66,19 @@ export function createBoot() {
   const durs = {};
   let cur = null, curAt = 0, doneW = 0, lastPaint = performance.now();
   let ready = false, pendingStart = false, onStart = null, t0 = performance.now();
+  // D2-12: dòng mẹo dưới thanh tiến trình. Đổi văn bản theo ngôn ngữ mà KHÔNG nhảy sang mẹo khác.
+  let tipEl = null, tipTimer = 0, tipN = 0;
+  const paintTip = () => { if (tipEl) tipEl.textContent = tf('tip' + (tipN + 1)); };
+  if (bar && bar.parentNode && typeof document !== 'undefined') {
+    tipEl = document.createElement('div');
+    tipEl.id = 'bootTip';
+    tipEl.className = 'boot-tip';
+    tipEl.style.cssText = 'margin:8px auto 0;max-width:min(560px,86vw);font-size:13px;line-height:1.45;color:#bfe3ff;text-align:center;min-height:19px';
+    bar.insertAdjacentElement('afterend', tipEl);
+    paintTip();
+    tipTimer = setInterval(() => { tipN = (tipN + 1) % TIP_COUNT; paintTip(); }, TIP_MS);
+    onLangChange(paintTip);
+  }
 
   function render(frac) {
     const pct = Math.max(1, Math.min(99, Math.round(frac * 100)));
@@ -97,6 +112,7 @@ export function createBoot() {
     close(performance.now());
     cur = null;
     ready = true;
+    if (tipTimer) { clearInterval(tipTimer); tipTimer = 0; }
     const ms = Math.round(performance.now() - t0);
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(durs)); } catch (e) { }
     console.info('[boot] sẵn sàng sau', ms, 'ms (từ lúc dựng UI) — từng bước:', JSON.stringify(durs));

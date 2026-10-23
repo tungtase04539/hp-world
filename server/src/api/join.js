@@ -87,6 +87,10 @@ export function register(app) {
     // A link gets the FIRST say (§2.7 "meet wins over place"). Bad/expired/unknown → as if absent (no error, never
     // id 'meet'); an exact link this joiner may not use keeps the ordinary spawn and only marks 'meet_ignored'.
     let sp;
+    // Đợt 2 D2-7: the in-RAM intent for the channel decision at HELLO (§0.1 "Link hẹn + kênh"). `kind` non-empty also
+    // tells the gateway that /v1/join has just written this position — it must NOT be relocated (D2-10 radius 0).
+    let joinKind = '';
+    let meetCreatorId = null;
     if (live) {
       sp = { x: live.entity.x, z: live.entity.z, yaw: live.entity.yaw, id: 'resume' };
     } else {
@@ -97,19 +101,26 @@ export function register(app) {
         if (link && link.kind === 'area') {
           sp = jitteredSpawn(link.place, 'meet');
           persistPos = true;
+          joinKind = 'area';
         } else if (link && link.kind === 'exact' && link.allowed === true) {
           sp = { x: link.x, z: link.z, yaw: link.place.yaw, id: 'meet' };
           persistPos = true;
+          joinKind = 'exact';
+          meetCreatorId = typeof link.creatorId === 'string' ? link.creatorId : null;
         } else if (link && link.kind === 'exact') {
           ignoredMeet = true;                      // valid link, but not for this joiner: never move them "near" it
         }
       }
       if (!sp) {
         const pl = placeById(b.place);
-        if (pl) { sp = jitteredSpawn(pl, ignoredMeet ? 'meet_ignored' : 'khu'); persistPos = true; }
+        if (pl) { sp = jitteredSpawn(pl, ignoredMeet ? 'meet_ignored' : 'khu'); persistPos = true; joinKind = 'khu'; }
       }
       if (!sp) {
-        const normal = chooseSpawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw });
+        // D2-10: a saved position the city data has built over → id 'relocated' (nearest free spot, §2.5). The config
+        // key lands with D2-1; read it as config.relocateRadiusM ?? 60 meanwhile (Sóng A). resume/meet/place never come here.
+        const fp = app.has('footprints') ? app.get('footprints') : null;
+        const normal = chooseSpawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw },
+          Math.random, fp, app.config.relocateRadiusM ?? 60);
         sp = ignoredMeet ? { ...normal, id: 'meet_ignored' } : normal;
       }
       // The gateway loads characters.pos_* at HELLO, so a used link/place is saved BEFORE the ticket is issued
@@ -127,6 +138,13 @@ export function register(app) {
     if (!q.ok) {
       m.inc(1, { r: 'queued' });
       return { queue: { position: q.position, etaS: q.etaS, retryAfterS: q.retryAfterS } };
+    }
+    // §0.1 "Link hẹn + kênh": a used exact link sends the joiner to the CREATOR's channel — read at HELLO (the creator
+    // may have changed channel since). One use, in RAM, dies with the ticket TTL; area/#khu= only re-use the position.
+    if (!live && joinKind && app.has('channels')) {
+      try {
+        app.get('channels').noteJoin(accountId, { meetCreatorId, kind: joinKind, until: app.nowMs() + tickets.ttlS * 1000 });
+      } catch { /* intent missing = the ordinary pickChannel() — never fail a join for this */ }
     }
     const t = tickets.issue(accountId, tier);
     if (!live) app.get('queue').reserve(t.nonce, accountId, t.exp);

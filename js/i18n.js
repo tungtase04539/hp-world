@@ -2,6 +2,7 @@
 // Đợt 1 (D1-2): chuỗi "Thấy nhau" nằm RIÊNG trong js/i18n_dot1.js (WP sau không sửa tệp i18n) rồi gộp vào
 // từ điển dưới đây — t()/tf() nhìn thấy mọi khoá mới như khoá cũ.
 import { VI as VI_DOT1, EN as EN_DOT1 } from './i18n_dot1.js';
+import { VI as VI_DOT2, EN as EN_DOT2 } from './i18n_dot2.js';   // Đợt 2 (D2-2, DOT2_SPEC §2.9) — cùng cách gộp
 export let lang = 'vi';
 
 // Chữ trong từ điển có thể chứa biến {N} {F}... (số địa danh/hoa thật của giai đoạn — quests.js đặt qua setVars).
@@ -466,6 +467,8 @@ const dict = {
 // toàn bộ §3 với i18n.js); nếu sau này trùng thì bản Đợt 1 thắng — đúng ý "D1-2 viết một lần".
 Object.assign(dict.vi, VI_DOT1);
 Object.assign(dict.en, EN_DOT1);
+Object.assign(dict.vi, VI_DOT2);
+Object.assign(dict.en, EN_DOT2);
 
 export function t(key) {
   return fill((dict[lang] && dict[lang][key]) ?? dict.vi[key] ?? key);

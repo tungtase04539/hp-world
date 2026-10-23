@@ -98,6 +98,8 @@ async function showApp() {
   initMap();
   refreshDeletionBadge();          // Đợt 0 D0-15S — the badge shows the pending deletion requests at login too
   loadSocial();                    // Đợt 1 D1-25 — the social card on the overview tab
+  loadChannels();                  // Đợt 2 D2-14 — the channel card on the overview tab
+  loadBoot();                      // Đợt 2 D2-14 — the boot-time table
 }
 $('#loginForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -488,6 +490,8 @@ async function openPlayer(id) {
       h('p', { class: 'small muted' }, `Mã tài khoản ${a.id} · ${a.kind === 'guest' ? 'khách' : 'tài khoản'} · trạng thái ${a.status} · tạo ${dt(a.created_at)} · lần cuối ${dt(a.last_seen)} · đã chơi ${fmtPlay(a.play_seconds)}`),
       h('p', { class: 'small' }, 'Nhóm tuổi: ', h('b', {}, ageLabel(a.age_band)),
         a.age_set_at ? ` · đặt lúc ${dt(a.age_set_at)}` : ' · chưa từng đặt', ' · Hôm nay ', todayText(r.todayMin)),
+      // Đợt 2 D2-14: cột "Google" — CHỈ có/không; mã băm chủ thể không bao giờ rời máy chủ.
+      h('p', { class: 'small' }, 'Liên kết Google: ', r.google ? h('span', { class: 'pill ok' }, 'có') : h('span', { class: 'pill' }, 'không')),
       // Đợt 0 D0-15: a tombstoned account (reachable through a kept report) has no age band to set — show no control
       a.status === 'deleted' ? null : ageControl(a),
       socialBox(a, r.social),
@@ -684,8 +688,70 @@ async function loadSocial() {
   } catch (e) { fail(e); }
   finally { socialBusy = false; }
 }
-loaders.overview = () => { loadSocial(); };
+// ---- kênh + thời gian vào game (Đợt 2 D2-14) ----------------------------------------------------------------------
+// Kênh: máy chủ là trọng tài (dịch vụ channels của D2-7); trang chỉ đọc stats() và xin force(id, 'open'|'drain').
+// "Cho vãn" KHÔNG đuổi ai — kênh tự hết người. Thời gian vào game: chỉ số liệu gộp; p50/p95 ước từ thùng log2.
+const GPU_VI = { igpu: 'GPU tích hợp', dgpu: 'GPU rời', mobile: 'điện thoại', unknown: 'không rõ' };
+async function forceChannel(ch, op, ev) {
+  const ask = op === 'drain'
+    ? `Cho Kênh ${ch.id} vãn?\n\nKênh không nhận người mới và gợi ý người trong kênh về Kênh 1 — nhưng KHÔNG BAO GIỜ tự chuyển ai.`
+    : `Mở lại Kênh ${ch.id}?`;
+  if (!confirm(ask)) return;
+  ev.target.disabled = true;
+  try {
+    await api('POST', '/admin/api/channels/' + ch.id, { op });
+    toast(op === 'drain' ? `Kênh ${ch.id} đang vãn` : `Đã mở Kênh ${ch.id}`);
+    loadChannels();
+  } catch (e) { fail(e); ev.target.disabled = false; }
+}
+async function loadChannels() {
+  const box = $('#channelsBox');
+  if (!box) return;
+  try {
+    const r = await api('GET', '/admin/api/channels');
+    const rows = r.channels || [];
+    clear(box, rows.length
+      ? h('div', { class: 'scroll-x' }, h('table', {},
+          h('tr', {}, h('th', {}, 'Kênh'), h('th', { class: 'num' }, 'Người'), h('th', {}, 'Trạng thái'), h('th', {}, 'Mở lúc'), h('th', {}, '')),
+          rows.map((ch) => h('tr', {},
+            h('td', {}, 'Kênh ' + ch.id),
+            h('td', { class: 'num' }, String(ch.ccu)),
+            h('td', {}, ch.draining ? h('span', { class: 'pill warn' }, 'đang vãn') : h('span', { class: 'pill ok' }, 'mở')),
+            h('td', {}, dt(ch.openedAt)),
+            h('td', {}, ch.id === 1
+              ? h('span', { class: 'muted small' }, 'kênh chính')
+              : h('span', { class: 'actions' },
+                  ch.draining
+                    ? h('button', { class: 'primary', onclick: (ev) => forceChannel(ch, 'open', ev) }, 'Mở lại')
+                    : h('button', { onclick: (ev) => forceChannel(ch, 'drain', ev) }, 'Cho vãn')))))))
+      : h('p', { class: 'muted' }, 'Chưa có kênh nào.'),
+      h('p', { class: 'muted small' }, '“Cho vãn” = kênh không nhận người mới, người trong kênh được gợi ý về Kênh 1 — KHÔNG BAO GIỜ tự chuyển ai. Kênh 1 là kênh chính, không bao giờ vãn.'));
+  } catch (e) { fail(e); }
+}
+async function loadBoot() {
+  const box = $('#bootBox');
+  if (!box) return;
+  try {
+    const days = Math.max(1, Math.min(180, Number($('#bootDays').value) || 14));
+    const rows = await api('GET', '/admin/api/boot?days=' + days);
+    clear(box, rows.length
+      ? h('div', { class: 'scroll-x' }, h('table', {},
+          h('tr', {}, h('th', {}, 'Mức'), h('th', {}, 'Lớp GPU'), h('th', {}, 'Lần đầu'), h('th', { class: 'num' }, 'Số lượt'), h('th', { class: 'num' }, 'p50 (ms)'), h('th', { class: 'num' }, 'p95 (ms)')),
+          rows.map((x) => h('tr', {},
+            h('td', {}, 'Mức ' + x.tier),
+            h('td', {}, GPU_VI[x.gpuClass] || x.gpuClass),
+            h('td', {}, x.firstVisit ? 'có' : 'không'),
+            h('td', { class: 'num' }, String(x.n)),
+            h('td', { class: 'num' }, String(x.p50Ms)),
+            h('td', { class: 'num' }, String(x.p95Ms))))))
+      : h('p', { class: 'muted' }, 'Chưa có số liệu.'),
+      h('p', { class: 'muted small' }, 'Số liệu ẩn danh, chỉ gộp theo ngày + mức chất lượng + lớp GPU + lần đầu + loại link; p50/p95 ước từ thùng thời gian (không phải số đo chính xác).'));
+  } catch (e) { fail(e); }
+}
+loaders.overview = () => { loadSocial(); loadChannels(); loadBoot(); };
 $('#socialRefresh').addEventListener('click', () => loadSocial());
+$('#channelsRefresh').addEventListener('click', () => loadChannels());
+$('#bootRefresh').addEventListener('click', () => loadBoot());
 
 loaders.notify = async () => {
   loadSafetySwitch();
@@ -750,7 +816,7 @@ loaders.net = async () => {
 $('#netRefresh').addEventListener('click', () => loaders.net());
 const AUDIT_VI = { login: 'đăng nhập', login_failed: 'đăng nhập SAI', logout: 'đăng xuất', sanction: 'xử phạt', sanction_revoke: 'gỡ xử phạt', report_dismiss: 'bỏ qua báo cáo',
   invites_create: 'tạo mã mời', broadcast: 'gửi thông báo', restart_notice: 'báo khởi động lại', filter_reload: 'nạp lại bộ lọc', filter_save: 'sửa danh sách lọc', alert: 'cảnh báo',
-  account_erase: 'xoá dữ liệu tài khoản' };
+  account_erase: 'xoá dữ liệu tài khoản', channel_force: 'mở / cho vãn kênh' };
 loaders.audit = async () => {
   try {
     const r = await api('GET', '/admin/api/audit');

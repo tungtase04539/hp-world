@@ -210,6 +210,11 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       + 'hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).');
   }
 
+  // Đợt 2 (DOT2_SPEC §2.7): the Google JWKS fetch is the only outbound URL; it must never fall back to http.
+  // GOOGLE_CLIENT_ID is PUBLIC (read from config, not a secret) and empty = Google switched off.
+  const googleJwksUrl = g.str('GOOGLE_JWKS_URL', 'https://www.googleapis.com/oauth2/v3/certs');
+  if (!googleJwksUrl.startsWith('https://')) throw new Error('config: GOOGLE_JWKS_URL must be https');
+
   const cfg = {
     version: VERSION,
     build: g.str('HPMP_BUILD', 'dev').slice(0, 48),   // git HEAD the image was built from (Dockerfile ARG; /healthz)
@@ -303,6 +308,19 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       benchChat: g.bool('SOCIAL_BENCH_CHAT', true),
       meetLinks: g.bool('MEET_LINKS', true),
     },
+    // Đợt 2 (DOT2_SPEC §2.7). Behaviour lives in the later WPs; this WP only reads the keys.
+    google: { clientId: g.str('GOOGLE_CLIENT_ID', ''), jwksUrl: googleJwksUrl },
+    net: { workers: g.int('NET_WORKERS', 0, 0, 8), snapDelta: g.bool('SNAP_DELTA', true) },
+    channels: {
+      max: g.int('CHANNELS_MAX', 3, 1, 8),
+      softCap: g.int('CHANNEL_SOFT_CAP', 800, 2, 100000),
+      hotCell: g.int('CHANNEL_HOT_CELL', 150, 2, 100000),
+      closeBelow: g.int('CHANNEL_CLOSE_BELOW', 30, 0, 100000),
+      closeHoldS: g.int('CHANNEL_CLOSE_HOLD_S', 600, 1, 86400),
+    },
+    relocateRadiusM: g.int('RELOCATE_RADIUS_M', 60, 0, 200),
+    badgesImport: g.bool('BADGES_IMPORT', true),
+    telemetryBoot: g.bool('TELEMETRY_BOOT', true),
   };
   return deepFreeze(cfg);
 }

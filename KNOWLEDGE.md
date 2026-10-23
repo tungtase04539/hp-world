@@ -1438,6 +1438,62 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   trong khi client Đợt 1 import nó → `tests/pages` bắt được, bản dựng phát hành sẽ vỡ; (j) `js/ui/wheel.js` sát trần 5 KB gzip
   của test — đo trên tệp CRLF ở máy Windows (autocrlf) nên lớn hơn bản LF ~20 byte.
 
+- **D2-16 (bot thử tải, 23/10):** kênh được chọn lúc JOIN theo ô 128 m của ĐIỂM XUẤT HIỆN — bot `channel_overflow` phải vào bằng `place` (#khu=opera), dồn về chỗ khác sau đó không làm mở kênh; mã kết bạn trao tay đi qua tệp tạm mỗi lần chạy vì hai bot có thể ở hai tiến trình worker (không đụng `worker.mjs`), còn tình bạn vẫn tạo bằng đúng đường HTTP code→redeem.
+- **D2-16:** `/v1/auth/google/link` đọc `accessToken` trong BODY (không phải header); subject Google giả phải gắn với TÀI KHOẢN (deviceId + account id), chỉ deviceId thì lần chạy sau nhận 409 `google_conflict`.
+- **D2-16:** vị trí chỉ ghi mỗi 30 s (`SESSION.FLUSH_MS`) nên killrestart phải giết sau mốc 30 s đầu (mặc định giây 45); giết sớm hơn thì lần vào lại rơi về điểm xuất hiện và "drift" là vài km — đó là số đo đúng, không phải lỗi harness.
+
+### Đợt 2 (từ 23/10/2026; D2-17 gom)
+
+> **Tóm tắt:** 17 gói D2-1…D2-17 đã gộp vào HEAD: gửi nhiều luồng (worker uWS con, mặc định TẮT), snapshot P2 theo trường,
+> kênh 2/3 + "Theo bạn" (máy chủ là trọng tài, không ép chuyển), liên kết/đăng nhập Google chỉ bằng mã băm có khoá, mã khôi
+> phục tạo lại, huy hiệu từ tiến trình cũ, dời người kẹt trong nhà, VL-H cho xe người khác, nạp trước quanh điểm vào + báo
+> dung lượng + telemetry ẩn danh, lịch diễn tập khôi phục tháng. Tài liệu: `SERVER.md` §12 (kỹ thuật), `VAN_HANH.md` §20
+> (chủ dự án), `DOT2_SPEC.md`. **CHƯA triển khai lên máy chủ thật.** Số đo cục bộ: ramp 1.200 tick p99 24,7 ms / snapshot p95
+> 198 B / 0 CORRECT; hotspot 300 tick p99 12,3 ms; burst 1.000 → 944/944 vào lại, 878 cùng netId (p99 2,2 s); killrestart 200
+> giữ 40/40 bạn bè + huy hiệu + liên kết Google, lệch vị trí ≤ 30 s; JS phát hành +21,7 KB gzip / trần 30; solo 0 yêu cầu
+> `/js/net/`.
+
+- Thêm giá trị enum còn làm trượt các khẳng định **LỌC** kiểu `Object.fromEntries(Object.entries(P.ACTION).filter(([, v]) => v >= 18))`
+  trong `shared_dot1.test.js`, không chỉ `deepEqual` cả object — grep cả hai kiểu trước khi thêm mã (D2-1).
+- Regex token của spec có `\b…\b` nên KHÔNG khớp token dính gạch dưới (`musical_ly_2023`): đừng nới regex khỏi spec, chọn UA
+  mẫu kết thúc token bằng ký tự không phải chữ (D2-1).
+- `channels.js` không được import `protocol.js` theo §2.4 ⇒ chép mã thành hằng cục bộ VÀ viết test đối chiếu với
+  `ACTION_RESULT`/`CHANNEL_REASON` để không lệch khi đổi mã về sau (D2-1).
+- `eraseAccount()` trả object `erased` bị test cũ `deepEqual`: mọi lần xoá bảng mới phải **không đếm** (xoá tay, không thêm
+  khoá) để giữ nguyên hình dạng câu trả lời (D2-9).
+- Công tắc quản trị lúc chạy KHÔNG được thêm khoá vào response của route cũ (`admin_dot0` deepEquals `/admin/api/safety`):
+  cho nó route riêng + dịch vụ đọc lười; thiếu dịch vụ → config, dịch vụ ném → ĐÓNG (D2-9).
+- Nhập một lần/tài khoản: MỘT câu `UPDATE … WHERE x IS NULL RETURNING id` TRONG CÙNG giao dịch với các INSERT; kẻ thua rollback
+  và trả 409; PGlite tuần tự hoá giao dịch nên test đua hai yêu cầu là tất định (D2-9).
+- `uWS` App con (`addChildAppDescriptor`): cổng nâng cấp (Origin + giới hạn per-IP) và HTTP phải chạy ở **luồng CHÍNH**; chạy K
+  bản trong K worker sẽ nhân mọi giới hạn per-IP lên K lần = mở toang (D2-5).
+- Windows `core.autocrlf=true`: test so **byte** tệp sinh với đầu ra generator phải chuẩn hoá CRLF; tệp `.cmd` trong `server/ops`
+  phải là ASCII + CRLF **trên đĩa ngay** (`.gitattributes` chỉ đổi lúc checkout) (D2-12/D2-15).
+- Không import `js/boot.js` trong test node: nó tạo `MessageChannel` ở cấp module, giữ event loop sống mãi (test chạy xong vẫn
+  treo) — chỉ kiểm mã nguồn hoặc chạy trong trình duyệt (D2-12).
+- PGlite trả cột `date` dưới dạng `Date` còn `pg` trả chuỗi — chuẩn hoá ngày trước khi so sánh (D2-14).
+- Repo **miễn** giới hạn per-IP cho loopback/private: muốn kiểm 429 phải bật `TRUST_PROXY=cloudflare` + gửi `CF-Connecting-IP`
+  giả (D2-14).
+- `burst_reconnect` trên Windows: hàng đợi nghe ngắn ⇒ 1.000 kết nối cùng lúc sinh `ECONNREFUSED` → vé mới → tiếp quản; phải
+  báo **hai** số riêng: "trở lại online" và "RESUMED cùng netId", đừng gộp thành một tỉ lệ (D2-16).
+- PowerShell 5.1 **không có** trigger hằng tháng và `MSFT_TaskMonthlyTrigger` (CIM) bị Task Scheduler từ chối lúc đăng ký; cài
+  lịch tháng bằng COM `Schedule.Service` `Triggers.Create(4)` + `MonthsOfYear=4095`, kiểm bằng tác vụ tạm tạo/export/xoá (D2-15).
+  `Register-ScheduledTask -AtLogOn` thiếu `-User` bị "Access is denied" với tài khoản thường.
+- Không dùng toán tử bit 32-bit (`x|0`) cho mốc thời gian mili giây (1,7e12 bị cắt thành số rác) — `Math.floor(Number())` (D2-4).
+- DOM rút gọn trong test có thể không có `nextSibling`: chèn "ngay sau X" phải fallback theo `parentNode.children` + `indexOf`,
+  không thì nút rơi xuống cuối ô chat (D2-4).
+- Đọc `location.hash` + `localStorage` **đồng bộ ngay lúc nạp module** (IIFE + try/catch) rồi truyền vào hàm thuần: vừa đúng
+  "PRELOAD_HINT chạy trước mọi await", vừa test được bằng node không cần DOM (D2-13). Khi spec vừa đòi "xếp theo khoảng cách
+  tới điểm vào" vừa đòi "điểm vào = tâm thì request y hệt gốc", giữ **nguyên thứ tự gốc ở tâm** (D2-13).
+- Vòng nóng `remote_avatars` phải đọc thẳng `rf.F[RF_*]` (typed array) thay vì getter/đối tượng mới: phép đo CDP "0 cấp phát
+  mỗi khung" rất nhạy, chạy song song nhiều tệp dễ báo sai — chạy riêng tệp mới đáng tin (D2-11).
+- `js/i18n.js` KHÔNG nằm trong danh sách tệp của D2-2: hợp đồng gộp `VI/EN` của `i18n_dot2.js` vào `i18n.t()` phải do người gộp
+  sóng nối một lần (đã nối: `Object.assign(dict.vi, VI_DOT2)`); spec §0.8 (mọi chữ ở i18n_dot2) và §2.6 (nhãn 6 huy hiệu nằm
+  trong `js/shared/badges.js`) mâu thuẫn — theo §2.6 nguyên văn (D2-1).
+- Luật chữ "Google" của bản phát hành: `build_pages` từ chối MỌI dạng hoa/thường ngoài các cụm **chính xác** trong
+  `provenanceAcknowledged` (so khớp CHÍNH XÁC, phân biệt hoa/thường); `privacy.html` chỉ dùng 3 cụm đã duyệt ("tài khoản Google",
+  "nút Google", "thư viện đăng nhập của Google") — viết "Tài khoản Google" hoa đầu câu KHÔNG khớp cụm (D2-17).
+
 ## 9. Deploy
 
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
@@ -1541,6 +1597,23 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-23 (ĐỢT 2 "1.000 NGƯỜI" — 17 gói D2-1…D2-17 đã gộp vào HEAD; CHƯA triển khai lên máy chủ thật; D2-17 viết tài liệu):**
+  gửi nhiều luồng `NET_WORKERS` (worker uWS con + vòng SharedArrayBuffer/Atomics, **mặc định 0** theo quyết định chủ dự án 4),
+  snapshot **P2** theo trường sau cờ `DELTA_P2` (mặc định BẬT, `PROTO_VERSION` giữ **1**), **kênh** Kênh 2/3 + "Theo bạn" giữ vị trí
+  (máy chủ là trọng tài, KHÔNG ép chuyển; `CHANNELS_MAX=3`, mở khi 800 người/kênh hoặc 150 người/ô 128 m, vãn < 30 người suốt
+  600 s), liên kết/đăng nhập Google **chỉ mã băm có khoá** (`GOOGLE_CLIENT_ID` rỗng = TẮT; `RECOVERY_PEPPER` không bao giờ đổi),
+  mã khôi phục tạo lại ≤ 3 lần/24 giờ trượt, huy hiệu từ `hp3d.progress.v1` nhập MỘT lần/tài khoản (chỉ trang trí), dời người kẹt
+  trong nhà (`RELOCATE_RADIUS_M=60`), VL-H cho xe người khác (không thêm trường snapshot), nạp trước quanh `#khu=`/`hp3d.lastPos`
+  + báo dung lượng + mẹo + telemetry vào game ẩn danh (gộp theo ngày VN, giữ 180 ngày), lịch diễn tập khôi phục tháng + Telegram
+  (D2-15). Migration **060–062**; xoá tài khoản xoá tay `account_badges` + đặt lại `google_linked_at/badges_imported_at`. Số đo cục
+  bộ (Windows/PGlite/bot cùng máy — CHỈ THAM KHẢO): ramp 1.200 (`NET_WORKERS=2`) vào 95,3 %, 0 CORRECT người trung thực, tick p99
+  **24,7 ms**, snapshot p95 **198 B**, event-loop p99 22,8 ms, RSS 725 MB; hotspot 300 tick p99 12,3 ms, ≤ 96 bản ghi/snapshot;
+  burst 1.000 → 944/944 trở lại, **878 RESUMED cùng netId** p99 2,2 s, 66 `ECONNREFUSED` (hàng đợi Windows) ⇒ **chưa 1.000/1.000**;
+  channel_overflow 300: Kênh 1 170/ô (= 150 ngưỡng + 20 FOLLOW), Kênh 2 118, 20/20 cặp FOLLOW, tick p99 4,3 ms; killrestart 200:
+  sống lại 1,6 s, bạn bè/huy hiệu/liên kết Google 40/40, lệch vị trí ≤ 30 s; JS phát hành **+21,7 KB gzip** / trần 30, solo **0**
+  yêu cầu `/js/net/`. Còn mở: đo Docker `NET_WORKERS` 0 vs 2, 2.000 bot, A/B CPU/rác VL-H trên 2 GPU, diễn tập thật trên Docker,
+  beta 200 người; chi tiết + khác biệt mã↔spec ở `docs/multiplayer/SERVER.md` §12.19, hướng dẫn chủ dự án ở `VAN_HANH.md` §20.
 
 - **2026-10-23 (GỘP ĐỢT w2 → nhánh `w2int` từ dot3 8803aa1; Opus integrator):** `git merge --no-ff` lần lượt `lm2` (đã gồm Bưu điện BẬT),
   `w2-minor` (c138eb1), `dot1b` (a8530d6) — **0 xung đột** (js/lm/dennghe.js, js/world.js, tools/tour.mjs, KNOWLEDGE §10, SO_TAY_CHUNG tự

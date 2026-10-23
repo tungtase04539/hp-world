@@ -1072,3 +1072,159 @@ không mở**. Bảng đầy đủ (kèm biên) ở `SERVER.md` §11.5.
 Đợt 0) mà thiếu `TRUST_*` tương ứng, máy chủ vẫn đọc chúng cho mức 1/2 và ghi một dòng cảnh báo trong log. Nên chuyển hẳn
 sang `TRUST_*`; ở bản thật, bí danh **chỉ siết được mức 2, không nới**. Các khoá Đợt 1 **chưa có trong `server\.env.example`**
 (luật cấm gói việc sửa tệp `.env*`) — anh tự thêm dòng khi muốn đặt lâu dài.
+
+## 20. Đợt 2 — Google, kênh, diễn tập (cho chủ dự án)
+
+Đợt 2 "1.000 người" (23/10/2026) đã có **mã** trong nhánh nhưng **CHƯA đưa lên máy chủ thật**. Khi triển khai: **trang game
+trước, máy chủ sau** (client mới nói chuyện được với máy chủ cũ; máy chủ mới hiểu client cũ). Anh **không phải làm gì thêm**
+cho phần lớn tính năng — máy chủ tự áp dụng. Phần dưới là những việc **anh phải tự quyết hoặc tự bấm**, và cách hiểu các
+tính năng mới. Chi tiết kỹ thuật ở `docs/multiplayer/SERVER.md` §12, đặc tả ở `docs/multiplayer/DOT2_SPEC.md`.
+
+### 20.1 Bật đăng nhập Google — từng bước
+
+Mặc định Google **TẮT**: `GOOGLE_CLIENT_ID` để trống thì mọi đường liên kết/đăng nhập trả 404 `google_disabled` và game
+không hiện nút. Muốn bật:
+
+1. Mở **Google Cloud Console** → tạo (hoặc chọn) một dự án → **APIs & Services → OAuth consent screen**: chọn loại dành cho
+   người dùng ngoài tổ chức, điền tên trò chơi và email liên hệ; phạm vi chỉ cần `email`/`profile`/`openid` (mặc định).
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID**, loại **Web application**.
+3. Ở **Authorized JavaScript origins**, thêm đúng origin của game, **không có dấu `/` cuối**:
+   `https://haiphong3d.legendarytvst-d1d.workers.dev`
+   (muốn thử trên máy thì thêm cả `http://localhost:8080` hoặc cổng anh dùng). **Không cần** redirect URI và **không cần**
+   client secret cho cách đăng nhập này.
+4. Chép **Client ID** (dạng `…apps.googleusercontent.com`) vào `server\.env`:
+   `GOOGLE_CLIENT_ID=…apps.googleusercontent.com` rồi **tắt + mở lại máy chủ**. Đây là mã CÔNG KHAI, không phải bí mật.
+5. `GOOGLE_JWKS_URL` giữ nguyên mặc định `https://www.googleapis.com/oauth2/v3/certs` (chỉ chấp nhận `https://`).
+6. Thử: mở game bằng Chrome/Safari (KHÔNG thử trong Zalo/Facebook — dịch vụ đăng nhập chặn trình duyệt trong ứng dụng, game
+   hiện câu giải thích thay nút) → màn tiêu đề có **"Đăng nhập bằng Google"**, bảng **Tài khoản** (nút 👤) có **"Liên kết Google"**.
+   Liên kết xong, gỡ thử, rồi đăng nhập lại bằng nút ở màn tiêu đề.
+
+**Nếu cần tắt lại:** xoá trống `GOOGLE_CLIENT_ID` rồi mở lại máy chủ — route Google trả 404, nút biến mất. Dữ liệu liên kết
+KHÔNG bị xoá (bật lại là dùng tiếp).
+
+### 20.2 Liên kết Google hoạt động thế nào (và không làm gì)
+
+- Máy chủ **chỉ giữ một mã băm có khoá** của mã nhận diện — **không** giữ email, tên, ảnh hay mã gốc. Mã băm dùng khoá bí mật
+  trong `server\.env`; lộ CSDL cũng không lộ danh tính.
+- **Liên kết, không gộp:** một tài khoản Google chỉ gắn được MỘT nhân vật. Google đã gắn nhân vật khác → 409 `google_conflict`
+  (game báo "Tài khoản Google này đã gắn với một nhân vật khác"); nhân vật đã gắn Google khác → 409 `google_already_linked`
+  (phải gỡ trước).
+- Đăng nhập Google trên máy mới **KHÔNG tạo tài khoản** (tạo tài khoản vẫn qua cửa khách: mã mời + khai tuổi + chặn dưới 12).
+  Chưa gắn nhân vật nào → 404 `google_not_linked`.
+- Liên kết **KHÔNG** nâng mức tin cậy, **KHÔNG** chứng minh tuổi, **KHÔNG** đổi nhóm tuổi. Trẻ dưới 16 vẫn chỉ đọc câu soạn sẵn.
+- Gỡ liên kết lúc nào cũng được (bảng Tài khoản). **Mã khôi phục vẫn là đường chính** để lấy lại nhân vật; người chơi tạo được
+  mã mới ngay trong game (mã cũ hết hiệu lực tức thì, tối đa 3 lần/24 giờ). Nhắc lưu nhân vật hiện sau **20 phút chơi online**
+  (hoãn "Để sau" 3 ngày, tối đa 3 lần/tài khoản).
+- Giới hạn: liên kết 10 lần/giờ/tài khoản; đăng nhập Google 20 lần/giờ/IP và 10 lần/giờ/thiết bị. Gặp 429 là do thử quá nhanh,
+  đợi vài phút.
+- Bảng Tài khoản nhớ trạng thái "đã liên kết" **trên máy đó**; máy khác chưa đăng nhập Google thì vẫn hiện nút Liên kết —
+  bấm vào, máy chủ trả `google_already_linked` và game hiểu là đã liên kết.
+
+### 20.3 Kênh (Kênh 2, Kênh 3) — hoạt động ra sao
+
+Kênh là **thế giới con trong cùng máy chủ**: mỗi kênh có lưới người riêng (bạn chỉ thấy, chỉ chat quanh đây với người cùng
+kênh), nhưng **chung** đồng hồ, thời tiết, bạn bè, tin riêng, chế tài, báo cáo, giờ chơi và tổng sức chứa. Mặc định:
+
+| Việc | Mặc định |
+|---|---|
+| Mở Kênh 2 | Khi Kênh 1 đủ **800 người** HOẶC một ô 128 m quanh điểm vào có **150 người** của kênh đó |
+| Số kênh tối đa | **3** (`CHANNELS_MAX=3`; đặt 1 = tắt hẳn kênh) |
+| Kênh "đang vãn" | Kênh > 1 có **< 30 người** suốt **10 phút** và kênh nhỏ hơn còn chỗ → gợi ý về Kênh 1 |
+| Ép chuyển kênh | **KHÔNG BAO GIỜ** — người chơi tự bấm **"Về Kênh 1"** hoặc **"Theo bạn"** |
+| "Theo bạn" | Chỉ với bạn bè hai chiều đang online + bật hiện diện; chuyển sang kênh của bạn nhưng **GIỮ NGUYÊN vị trí**; cách nhau ≥ 10 giây |
+| Link hẹn chính xác | Người mở vào **đúng kênh của người tạo** (nếu người tạo đang online); link khu/`#khu=` xếp kênh bình thường |
+
+Người chơi thấy gì: nhãn **"Kênh 2"** cạnh biểu tượng kết nối (Kênh 1 không hiện nhãn); vào bằng diện quá đông thì có câu báo;
+kênh vãn có thẻ **"Kênh N đang vãn người"** + nút **"Về Kênh 1"**; danh sách bạn có nhãn **"Kênh N"** + nút **"Theo bạn"**.
+
+Trang quản trị → tab **Tổng quan** → thẻ **"Kênh"**: bảng kênh đang mở (số người, trạng thái, giờ mở) + nút **Cho vãn** /
+**Mở lại** (ghi Nhật ký). "Cho vãn" chỉ ngừng nhận người mới và gợi ý về Kênh 1 — **không đuổi ai**. Kênh 1 không bao giờ vãn.
+
+### 20.4 Diễn tập khôi phục hằng tháng (tự động)
+
+Chạy MỘT lần khi anh muốn bật:
+
+```
+powershell -ExecutionPolicy Bypass -File server\ops\cai-lich.ps1
+```
+
+Script cài 2 tác vụ Windows (thêm tác vụ thứ 3 nếu có `-TuMoKhiDangNhap`) cho tài khoản đang đăng nhập, **không cần quyền
+quản trị**:
+
+1. **Sao lưu mỗi đêm 03:30** (`sao-luu.ps1`) — như trước; thêm `-ThuMucChep "E:\SaoLuuHaiPhong3D"` nếu muốn chép sang ổ khác.
+2. **Diễn tập khôi phục 04:00 ngày 1 hằng tháng** (`khoi-phuc.ps1`, chế độ diễn tập): dựng một container CSDL **nháp** riêng,
+   chỉ **đọc** bản sao lưu mới nhất rồi khôi phục vào đó, đối chiếu số dòng — **không đụng dữ liệu thật**. Kết quả gửi Telegram
+   ("diễn tập OK: N bảng, khớp số dòng X/N bảng" hoặc "diễn tập LỖI: …") nếu đã có `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`.
+   Số dòng lệch một chút là bình thường (người chơi vẫn chơi sau lúc sao lưu) — chỉ lỗi khôi phục/schema mới là LỖI.
+3. **Tùy chọn** tự mở máy chủ khi đăng nhập Windows: thêm `-TuMoKhiDangNhap` (tác vụ `HaiPhong3D - Mo may chu khi dang nhap`).
+
+- Gỡ cả ba lịch: thêm `-Go`. Chỉ xem sẽ tạo gì: thêm `-ThuKhong`. Đổi giờ sao lưu: `-Gio "02:45"`.
+- Máy phải **đang bật** (không ngủ) vào giờ đó. Windows 10/11 dùng Task Scheduler; lịch tháng được cài qua COM
+  `Schedule.Service` vì PowerShell 5.1 không có kiểu "hằng tháng" — hành vi vẫn đúng, chỉ khác cách cài.
+- **Anh phải tự làm một lần:** chạy thử `khoi-phuc.ps1` trên Docker với **bản sao lưu thật** và xem kết quả Telegram — mới kiểm
+  được đường khôi phục thật (đợt này mới kiểm script + lịch, chưa chạy trên Docker của anh).
+
+### 20.5 KHÔNG BAO GIỜ đổi `RECOVERY_PEPPER`
+
+Dòng `RECOVERY_PEPPER=…` trong `server\.env` là khoá bí mật dùng để băm **mã khôi phục** VÀ **liên kết Google**. Đổi, xoá hoặc
+tạo lại `.env` từ đầu sẽ làm:
+
+- **mọi mã khôi phục cũ hết hiệu lực** (không ai lấy lại được nhân vật bằng mã nữa);
+- **mọi liên kết Google mất tác dụng** (đăng nhập Google trả "chưa có nhân vật nào gắn"); người chơi phải đăng nhập trên máy
+  còn phiên, gỡ rồi liên kết lại mới cứu được.
+
+Khi chuyển máy chủ / đổi ổ: **chép nguyên `server\.env`** (nhất là `RECOVERY_PEPPER` và `DB_PASSWORD`), đừng để máy chủ tự
+sinh lại. Không ai — kể cả lập trình viên — được "dọn" dòng này.
+
+### 20.6 Đo thời gian vào game (ẩn danh) và trang quản trị
+
+Khi chơi online, mỗi lần mở trang máy người chơi gửi **một** mẫu ẩn danh: mức chất lượng đồ hoạ (0–3), **lớp** GPU
+(igpu/dgpu/mobile/unknown — không phải tên GPU), có phải lần đầu trên máy đó, thời gian vào game xếp vào **thùng** (không phải
+số chính xác) và loại link đã mở. Máy chủ chỉ **cộng** vào bảng gộp theo ngày Việt Nam: **không** tài khoản, **không** IP,
+**không** trình duyệt, **không** thời điểm. Dữ liệu giữ **180 ngày**. Chơi một mình (không có máy chủ) không gửi gì.
+
+- Xem: trang quản trị → tab **Tổng quan** → bảng **"Vào game"** (chọn 7/14/30/90 ngày) — p50/p95 ước theo thùng, tách theo
+  tier / lớp GPU / lần đầu.
+- Tắt hẳn: `TELEMETRY_BOOT=false` trong `server\.env` rồi mở lại máy chủ (route trả 404, client không gửi được).
+- Trang **Chính sách dữ liệu** (`privacy.html`) đã ghi đúng phần này — nhớ cập nhật trang khi đổi.
+
+### 20.7 Các khoá cấu hình mới (trong `server\.env`)
+
+Sửa bằng Notepad, **lưu**, rồi `tat-may-chu.cmd` + `mo-may-chu.cmd`. Sai định dạng / ngoài biên → máy chủ **báo lỗi và
+không mở**. Bảng đầy đủ (kèm biên) ở `SERVER.md` §12.13.
+
+| Khoá | Mặc định | Nghĩa | Khi nào đổi |
+|---|---|---|---|
+| `GOOGLE_CLIENT_ID` | *(trống = TẮT)* | Client ID OAuth (công khai) | khi muốn bật Google |
+| `GOOGLE_JWKS_URL` | `https://www.googleapis.com/oauth2/v3/certs` | nơi lấy khoá kiểm chữ ký (chỉ https) | hiếm khi đổi |
+| `NET_WORKERS` | `0` | số luồng gửi/nhận | **để 0** tới khi đo Docker đạt (quyết định 4) |
+| `SNAP_DELTA` | `true` | nén phần thay đổi của snapshot | chỉ tắt để so sánh |
+| `CHANNELS_MAX` | `3` | số kênh tối đa (1 = tắt kênh) | khi cần tắt/mở thêm kênh |
+| `CHANNEL_SOFT_CAP` | `800` | ngưỡng mở kênh mới theo tổng người/kênh | khi máy khoẻ/yếu hơn |
+| `CHANNEL_HOT_CELL` | `150` | ngưỡng ô 128 m đông | hiếm khi đổi |
+| `CHANNEL_CLOSE_BELOW` | `30` | dưới N người thì bắt đầu tính "vãn" | hiếm khi đổi |
+| `CHANNEL_CLOSE_HOLD_S` | `600` | giữ dưới N người bao lâu (giây) thì vãn | hiếm khi đổi |
+| `RELOCATE_RADIUS_M` | `60` | bán kính dời người kẹt trong nhà (0 = tắt) | 0–200 |
+| `BADGES_IMPORT` | `true` | cho nhập huy hiệu từ tiến trình cũ | khi bị lạm dụng |
+| `TELEMETRY_BOOT` | `true` | đo thời gian vào game ẩn danh | khi muốn tắt |
+
+**Huy hiệu:** công tắc `BADGES_IMPORT` hiện chỉ đổi được qua **API** `GET/POST /admin/api/badges` (cần token quản trị); **chưa
+có nút trên trang quản trị** (việc của đợt sau). Tắt công tắc chỉ chặn nhập MỚI — huy hiệu đã nhập vẫn xem được.
+
+### 20.8 Chữ "Google" trong bản phát hành — cần anh xác nhận
+
+Luật 21/10/2026 cấm chữ "Google" (và "audit/", "Street View") trong **mọi tệp phát hành**. Đợt 2 buộc phải có chữ này ở tên
+nút và mã lỗi, nên cách duy nhất là **duyệt đích danh từng cụm** trong `tools/pages_manifest.json` →
+`provenanceAcknowledged`. Khi gộp, Opus thêm đúng 3 cụm cho `privacy.html`: **"tài khoản Google"** (5 lần),
+**"nút Google"** (3), **"thư viện đăng nhập của Google"** (1) (và các cụm đã có cho
+`js/i18n_dot2.js`, `js/shared/protocol.js`, `js/ui/account.js`). Bản dựng vẫn **từ chối** mọi dạng "Google" khác.
+**Anh xác nhận giúp các cụm này** — nếu không, bản phát hành sẽ không dựng được.
+
+### 20.9 Việc còn chờ trước khi mở cho 1.000 người
+
+- Đo lại **1.200 bot trên Docker** với `NET_WORKERS=0` và `=2` (máy này mới đo cục bộ: tick p99 24,7 ms, event-loop p99
+  22,8 ms — chưa đủ cổng); **2.000 bot**; A/B hiệu năng cảm giác xe của người khác trên 2 GPU; `hpReady` 5 lượt xen kẽ.
+- `burst_reconnect` 1.000 mới đạt **944/944 trở lại, 878 cùng netId** (p99 2,2 s) — chưa đạt 1.000/1.000 vì Windows chỉ cho
+  hàng đợi kết nối ngắn (66 lần `ECONNREFUSED`); trên Docker/Linux phải đo lại.
+- Chạy **diễn tập khôi phục thật** trên Docker với bản sao lưu thật (20.4).
+- Beta kín **200 người thật** cùng lúc — chưa làm.

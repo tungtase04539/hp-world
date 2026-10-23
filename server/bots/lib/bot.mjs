@@ -7,12 +7,15 @@
 //          CHAT traffic so the transport + decode path is loaded exactly like a real client would load it.
 // Behaviours: road (walk/run/moto on the ROADS_DT graph), plaza (ride to a target, then wander on foot around it),
 // idle, and the abuse classes (abuse.mjs). Every bot reports into the worker-wide stats object `W` plus its own record.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import WebSocket from 'ws';
 import {
-  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, decodeS2C,
+  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, decodeS2C, SnapState,
 } from '../../../js/shared/codec.js';
 import {
-  S2C, SYS, CLOSE, CHANNEL, EVENT, PROTO_VERSION, SNAP_FLAG, CHAT_CODE, ACTION, CAPS,
+  S2C, SYS, CLOSE, CHANNEL, EVENT, PROTO_VERSION, SNAP_FLAG, CHAT_CODE, ACTION, CAPS, ACTION_RESULT, FRIEND_KIND,
 } from '../../../js/shared/protocol.js';
 import { MODE, SPEED, ACCEL, MODE_VMAX, STATE_HZ_MOVING, STATE_HZ_IDLE, AOI, PING_FAST_S, REJOIN_SNAP_M } from '../../../js/shared/constants.js';
 import { EMOTES } from '../../../js/shared/emotes.js';
@@ -23,9 +26,12 @@ import { pickSpawn } from '../../../js/shared/spawns.js';
 import { Walker, isWater, groundHeight } from './roadgraph.mjs';
 import { NetemQueue } from './netem.mjs';
 import { CLEAN, NICKS } from './phrases.mjs';
+import { testGoogleToken } from '../scenarios.mjs';
 
 const W8 = new Writer(1024);      // one writer per process: ws copies on send (client frames are masked into a new buffer)
 const SPEED_MUL = 0.9;            // honest bots stay 10 % under the mode's max speed
+// D2-16 killrestart: a valid hp3d.progress.v1 blob (3 badges: hoa_5 + an_ngon + dia_danh_5 after the clamps)
+const BOT_PROGRESS = Object.freeze({ flowers: 6, food: true, discovered: ['cho_sat', 'nha_hat', 'cau_rao', 'den_nghe', 'cho_hang'] });
 const SWITCH_SETTLE_MS = 1200;    // after slowing for a slower mode, wait > the 1 s validation window before switching
 // D1-8 role-play bot: valid ids only; 23 (doze) is SIT-only, so the WALK filter below already never picks it.
 const WALK_EMOTES = EMOTES.filter((e) => e.modes.includes(MODE.WALK)).map((e) => e.id);
@@ -35,9 +41,14 @@ export class Bot {
     this.s = spec; this.ctx = ctx; this.W = ctx.W; this.rand = ctx.rand;
     this.r = {                       // per-bot record (sent to the parent at the end)
       idx: spec.idx, behavior: spec.behavior, netId: -1, netIds: [], connects: 0, connectFails: 0, reconnects: 0,
-      resumeOk: 0, resumeFail: 0, corrects: 0, correctReasons: {}, rxBytes: 0, txBytes: 0, connectedMs: 0,
+      resumeOk: 0, resumeFail: 0, resumeLive: 0, corrects: 0, correctReasons: {}, rxBytes: 0, txBytes: 0, connectedMs: 0,
       peak5sBps: 0, maxRecords: 0, maxVisible: 0, decodeErrors: 0, closes: {}, queued: 0, snaps: 0,
       chatSent: 0, chatRejected: 0, abuse: null, lastError: null, netem: !!spec.netem,
+      // D2-16: channel (EVENT CHANNEL), buddy pair + FOLLOW, durability prep, final position, restart drift
+      channel: 0, channelOpen: 0, channelReason: -1, channelEvents: [], friendChannels: [], friendOnline: false,
+      partnerChannel: 0, friendFno: null, friendDone: false, friendError: null, followResult: null, followOk: false, followAttempts: 0,
+      prep: { badges: false, google: null, googleAvail: false, badgesError: null }, x: 0, z: 0, placed: false,
+      driftM: null, driftBoundM: null,
     };
     this.ws = null; this.state = 'idle';      // idle | auth | join | queue | open | hello | live | wait | done
     this.creds = spec.creds || null;          // {refreshToken, accessToken?}
@@ -48,6 +59,7 @@ export class Bot {
     this.nextStateAt = 0; this.nextPingAt = 0; this.nextChatAt = 0; this.nextLegAt = 0; this.dropAt = Infinity;
     this.idleUntil = 0; this.liveSince = 0; this.lastTick = 0;
     this.slots = new Map();
+    this.snapState = new SnapState();   // §2.3: per-connection table for UPDATE P2 (bots advertise CAPS.SNAP2)
     this.clock = new ClockSync();
     this.pings = new Map();   // clientTime u32 → local send time
     this.win = [0, 0, 0, 0, 0]; this.winI = 0; this.secBytes = 0;
@@ -58,6 +70,12 @@ export class Bot {
     this.onMessageHook = null; this.onLiveHook = null; this.onCloseHook = null;   // abuse.mjs hooks
     this.netemOut = null; this.netemIn = null;
     this.actId = 0;           // ACTION reqId counter (roleplay bots)
+    this.actPending = new Map();   // reqId → {kind}: whose ACTION_RESULT we are waiting for (D2-16 FOLLOW)
+    this.access = null;       // {token, exp} — reused by the social/durability HTTP tasks
+    this.prepAt = 0; this.pairAt = 0; this.followAt = 0;   // D2-16 task clocks (0 = nothing scheduled)
+    this.prepBusy = false; this.pairBusy = false; this.friendTries = 0; this.friendCode = null;
+    this.dropPos = null; this.dropVMax = 0;
+    this.vRing = new Float64Array(31); this.vRingSec = -1;   // max speed per second over the last 30 s (drift bound)
     this.rp = null;           // {outfitAt, propDone, emoteAt, emoteEveryS} when spec.roleplay is on
     this.stopped = false;
   }
@@ -83,11 +101,11 @@ export class Bot {
     }
   }
 
-  async _http(path, body) {
+  async _http(path, body, extra) {
     const W = this.W;
     const t = performance.now();
     const res = await fetch(this.s.httpUrl + path, {
-      method: 'POST', headers: { 'content-type': 'application/json', ...(this.s.origin ? { origin: this.s.origin } : {}) },
+      method: 'POST', headers: { 'content-type': 'application/json', ...(this.s.origin ? { origin: this.s.origin } : {}), ...(extra || {}) },
       body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
     });
     let j = null;
@@ -96,6 +114,42 @@ export class Bot {
     W.bump(W.http, path + ' ' + res.status);
     return { status: res.status, body: j || {}, headers: res.headers };
   }
+  _httpAuth(path, body, token) { return this._http(path, body, { authorization: 'Bearer ' + token }); }
+  async _httpGet(path, token) {
+    const W = this.W;
+    const t = performance.now();
+    try {
+      const res = await fetch(this.s.httpUrl + path, { method: 'GET', headers: token ? { authorization: 'Bearer ' + token } : {}, signal: AbortSignal.timeout(15000) });
+      let j = null;
+      try { j = await res.json(); } catch { /* non-JSON */ }
+      W.httpMs.add(performance.now() - t);
+      W.bump(W.http, 'GET ' + path + ' ' + res.status);
+      return { status: res.status, body: j || {} };
+    } catch (e) {
+      W.err('http_get'); W.bump(W.http, 'GET ' + path + ' err');
+      return { status: 0, body: {}, error: e.cause?.code || e.message };
+    }
+  }
+  // Keep ONE access token alive for the D2-16 HTTP tasks. Never refreshes while the socket is not live: the reconnect
+  // path (_authAndJoin) owns the single-use refresh token then, and two parallel rotations would kill one of them.
+  _ensureAccess() {
+    if (this.access && this.access.exp - performance.now() > 30000) return Promise.resolve(this.access.token);
+    if (this._refreshP) return this._refreshP;
+    if (this.state !== 'live') return Promise.resolve(null);
+    const rt = this.creds && this.creds.refreshToken;
+    if (!rt) return Promise.resolve(this.access ? this.access.token : null);
+    this._refreshP = this._http('/v1/auth/refresh', { refreshToken: rt }).then((r) => {
+      if (r.status === 200 && r.body.accessToken) {
+        this.access = { token: r.body.accessToken, exp: performance.now() + (Number(r.body.accessExpiresIn) || 900) * 1000 };
+        this.creds = { ...this.creds, refreshToken: r.body.refreshToken || rt };
+        this.W.c.authRefresh++;
+        return this.access.token;
+      }
+      return this.access ? this.access.token : null;
+    }).finally(() => { this._refreshP = null; });
+    return this._refreshP;
+  }
+  _pairDir() { return this.s.pairDir || path.join(os.tmpdir(), 'hpbot-pairs', 'no-run'); }
 
   async _authAndJoin() {
     const W = this.W;
@@ -129,7 +183,10 @@ export class Bot {
     W.authMs.add(performance.now() - t0);
     this.state = 'join';
     const tj = performance.now();
-    const j = await this._http('/v1/join', { accessToken: access, proto: PROTO_VERSION, tier: this.s.tier ?? 2 });
+    // §3 D2-16 channel_overflow: join through #khu=<place> so everyone spawns in the same cell (like a real #khu= link).
+    const joinBody = { accessToken: access, proto: PROTO_VERSION, tier: this.s.tier ?? 2 };
+    if (this.s.place) joinBody.place = this.s.place;
+    const j = await this._http('/v1/join', joinBody);
     W.joinMs.add(performance.now() - tj);
     const q = j.body.queue || (j.body.position != null ? j.body : null);
     if (q && !j.body.ticket) {
@@ -150,6 +207,7 @@ export class Bot {
   _open(ticket) {
     const W = this.W;
     this.state = 'open';
+    this.snapState = new SnapState();   // a new connection starts a new P2 table (RESUME gets a KEYFRAME right after WELCOME)
     const tOpen = performance.now();
     const headers = this.s.origin ? { origin: this.s.origin } : {};
     const ws = new WebSocket(this.s.wsUrl, { headers, perMessageDeflate: false, handshakeTimeout: 15000, maxPayload: 1 << 20 });
@@ -203,6 +261,8 @@ export class Bot {
     const wasResume = this.resuming;
     if (this.resuming) {
       const same = m && m.netId === this.r.netId;
+      // D2-16 burst_reconnect: count every resume that reached live, and separately the ones that kept the netId
+      this.r.resumeLive++; W.c.resumeLive = (W.c.resumeLive || 0) + 1;
       if (same) { this.r.resumeOk++; W.c.resumeOk++; W.resumeMs.add(now - (this.dropT || this.resumeT0)); W.resumeHsMs.add(now - this.resumeT0); }
       else { this.r.resumeFail++; W.c.resumeFail++; }
       this.resuming = false;
@@ -215,11 +275,25 @@ export class Bot {
       this.r.netId = m.netId;
       if (!this.r.netIds.includes(m.netId)) this.r.netIds.push(m.netId);
       this.resumeToken = m.resumeToken;
+      // D2-16 killrestart: the server kept the position it flushed (≤ 30 s of travel). Compare it with where we were
+      // when the socket died, bounded by the fastest speed we actually had in the last 30 s.
+      if (this.s.trackDrift && this.dropPos && this.r.driftM == null && m.spawn && Number.isFinite(m.spawn.x)) {
+        const d = Math.hypot(m.spawn.x - this.dropPos.x, m.spawn.z - this.dropPos.z);
+        const vmax = Math.max(this.dropVMax || 0, MODE_VMAX[MODE.WALK] || 1.5);
+        this.r.driftM = Math.round(d * 100) / 100;
+        this.r.driftBoundM = Math.round((vmax * 30 + 10) * 10) / 10;
+        this.dropPos = null;
+      }
       if (!this.placed) this._place(m.spawn.x, m.spawn.z, m.spawn.yaw);
       else if (!wasResume) this._rejoin(m.spawn.x, m.spawn.z, m.spawn.yaw);
       this.sendRaw(encodeReady(W8));
-      // D1-8: opt-in role-play bot (Playwright P8) — CAPS + one outfit right after READY; frames stay ordered.
+      // §2.1: one CAPS right after every READY (also after RESUME/takeover, where caps reset) advertising every
+      // Đợt 2 bit: SOCIAL1 | SNAP2 | CHANNELS = 7 — then the decoded snapshots may be P2 / carry channel events.
+      this._sendAction(ACTION.CAPS, 0, CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS);
+      // D1-8: opt-in role-play bot (Playwright P8) — one outfit right after the handshake; frames stay ordered.
       if (this.s.roleplay) this._roleplayStart(now);
+      // D2-16: buddy-pair / badges+Google / FOLLOW tasks (full mode only; they speak the real HTTP API)
+      if (this.s.mode === 'full') this._scheduleLiveTasks(now);
     } else if (!this.placed) {
       const sp = this.spawnHint && Number.isFinite(this.spawnHint.x) ? this.spawnHint : pickSpawn(null, this.rand);
       this._place(sp.x, sp.z, sp.yaw || 0);
@@ -260,7 +334,11 @@ export class Bot {
   _onClose(code) {
     const W = this.W;
     const now = performance.now();
-    if (this.state === 'live') this.r.connectedMs += now - this.liveSince;
+    if (this.state === 'live') {
+      this.r.connectedMs += now - this.liveSince;
+      // D2-16 killrestart: remember where we were + the fastest speed of the last 30 s (drift bound for the rejoin)
+      if (this.s.trackDrift && !this.dropPos) { this.dropPos = { x: this.x, z: this.z }; this.dropVMax = this._vMax30(); }
+    }
     W.bump(W.closes, code);
     this.r.closes[code] = (this.r.closes[code] || 0) + 1;
     if (this.netemOut) { this.netemOut.close(); this.netemOut = null; }
@@ -305,6 +383,10 @@ export class Bot {
 
   stop() {
     this.stopped = true;
+    // D2-16: final position + channel go into the record so the report can count people per channel per 128 m cell
+    this.r.x = Math.round(this.x * 100) / 100;
+    this.r.z = Math.round(this.z * 100) / 100;
+    this.r.placed = !!this.placed;
     const now = performance.now();
     if (this.state === 'live') this.r.connectedMs += now - this.liveSince;
     this.state = 'done';
@@ -321,7 +403,7 @@ export class Bot {
     if (!data) { W.c.textFrames++; return; }
     const n = data.length;
     this.r.rxBytes += n; this.secBytes += n; W.c.rxBytes += n; W.c.msgsIn++;
-    const m = decodeS2C(data, this.ctx.pool);
+    const m = decodeS2C(data, this.ctx.pool, this.snapState);
     if (m.err) {
       this.r.decodeErrors++; W.c.decodeErrors++;
       W.bump(W.decodeErr, `${m.err}:op${data[0]}:len${n}`);
@@ -368,6 +450,29 @@ export class Bot {
         if (m.type === EVENT.CHAT_REJECTED) {
           this.r.chatRejected++; W.c.chatRejected++;
           W.bump(W.chatRejected, m.args[0]);
+        } else if (m.type === EVENT.ACTION_RESULT) {
+          // D2-16 FOLLOW: OK/ALREADY = done, DENIED/RATE = retry later (the server gates attempts to one per 10 s)
+          const reqId = m.args[0], code = m.args[1];
+          const pend = this.actPending.get(reqId);
+          if (pend && pend.kind === 'follow') {
+            this.actPending.delete(reqId);
+            this.r.followResult = code;
+            if (code === ACTION_RESULT.OK || code === ACTION_RESULT.ALREADY) this.r.followOk = true;
+            else if ((code === ACTION_RESULT.RATE || code === ACTION_RESULT.DENIED) && this.r.followAttempts < 4) this.followAt = performance.now() + 11000;
+          }
+        } else if (m.type === EVENT.CHANNEL) {
+          // §2.2: [channel, openCount, CHANNEL_REASON] — the bot's own channel; the last one is its final channel
+          const ch = m.args[0] | 0;
+          if (ch >= 1) this.r.channel = ch;
+          this.r.channelOpen = m.args[1] | 0;
+          this.r.channelReason = m.args[2] | 0;
+          if (this.r.channelEvents.length < 12) this.r.channelEvents.push([ch, m.args[1] | 0, m.args[2] | 0]);
+        } else if (m.type === EVENT.FRIEND) {
+          const kind = m.args[0], fno = m.args[1], arg = m.args[2] | 0;
+          if (kind === FRIEND_KIND.CHANNEL) {
+            if (this.r.friendChannels.length < 20) this.r.friendChannels.push([fno, arg]);
+            this.r.partnerChannel = arg;      // 0 = same channel as me
+          } else if (kind === FRIEND_KIND.ONLINE) this.r.friendOnline = true;
         }
         break;
       }
@@ -406,7 +511,22 @@ export class Bot {
     this.posT = now;          // the position after _move below is the position AT `now` (STATE clientMs, stateMsg)
     if (this.tickHook && this.tickHook(this, now, dt) === true) return;
     this._move(now, dt);
+    // max speed per second over the last 30 s (the server flushes positions every 30 s; killrestart bounds drift by it)
+    const sec = Math.floor(now / 1000);
+    if (sec !== this.vRingSec) { this.vRingSec = sec; this.vRing[sec % this.vRing.length] = 0; }
+    const ri = sec % this.vRing.length;
+    if (this.v > this.vRing[ri]) this.vRing[ri] = this.v;
     if (this.rp) this._roleplayTick(now);
+    // D2-16 tasks (never re-entrant; failures reschedule themselves)
+    if (this.s.friendPair && !this.r.friendDone && this.pairAt && now >= this.pairAt && !this.pairBusy) {
+      this.pairAt = 0; this.pairBusy = true;
+      this._friendTask().catch((e) => { this.r.friendError = String(e.message || e); }).finally(() => { this.pairBusy = false; });
+    }
+    if (this.s.durable && this.prepAt && now >= this.prepAt && !this.prepBusy) {
+      this.prepAt = 0; this.prepBusy = true;
+      this._prepTask().catch((e) => this.W.err('prep:' + (e.message || e))).finally(() => { this.prepBusy = false; });
+    }
+    if (this.followAt && now >= this.followAt) this._sendFollow();
     if (now >= this.nextStateAt) this._sendState(now);
     if (now >= this.nextPingAt) {
       this._sendPing(now);
@@ -438,11 +558,12 @@ export class Bot {
   // ---- role-play bot (D1-8, opt-in spec.roleplay) -----------------------------------------------------------------
   _sendAction(type, target, arg) {
     this.actId = (this.actId + 1) & 0xffff;
-    return this.sendRaw(encodeAction(W8, this.actId, type, target, arg));
+    if (!this.sendRaw(encodeAction(W8, this.actId, type, target, arg))) return 0;
+    if (this.actPending.size > 32) this.actPending.clear();
+    return this.actId;
   }
-  // Right after READY: CAPS handshake, then one valid outfit. The prop follows ≥ 2 s later (the server's shared gate).
+  // Right after READY (CAPS is already sent): one valid outfit. The prop follows ≥ 2 s later (the server's shared gate).
   _roleplayStart(now) {
-    this._sendAction(ACTION.CAPS, 0, CAPS.SOCIAL1);
     this._sendAction(ACTION.OUTFIT, 0, Math.floor(this.rand() * OUTFITS.length));
     this.rp = {
       outfitAt: now, propDone: false,
@@ -462,6 +583,105 @@ export class Bot {
       rp.emoteAt = now + gap * 1000;
       if (this.mode === MODE.WALK) this._sendAction(ACTION.EMOTE, 0, WALK_EMOTES[Math.floor(this.rand() * WALK_EMOTES.length)]);
     }
+  }
+
+  // ---- Đợt 2 D2-16 tasks: buddy code/redeem → FOLLOW, badges import + fake Google link ---------------------------
+  _scheduleLiveTasks(now) {
+    const at = now + 1500 + this.rand() * 3000;   // spread signups out (no 200-request thundering herd)
+    if (this.s.friendPair && !this.r.friendDone && !this.pairAt) this.pairAt = at;
+    if (this.s.durable && !this.prepAt) this.prepAt = at;
+    // friend already made (e.g. before a reconnect) but FOLLOW still unanswered → try again shortly
+    if (this.s.friendPair && this.r.friendDone && Number.isFinite(this.s.friendPair.followAtS)
+      && !this.r.followOk && !this.followAt && this.r.followResult == null) this.followAt = now + 3000;
+  }
+
+  _vMax30() {
+    let m = 0;
+    for (let i = 0; i < this.vRing.length; i++) if (this.vRing[i] > m) m = this.vRing[i];
+    return m;
+  }
+
+  async _friendTask() {
+    const fp = this.s.friendPair;
+    const token = await this._ensureAccess();
+    if (!token) { this.pairAt = performance.now() + 5000; return; }
+    if (++this.friendTries > 8) { this.r.friendError = 'gave up'; return; }
+    if (fp.role === 'make') {
+      const r = await this._httpAuth('/v1/friends/code', {}, token);
+      if (r.status === 200 && typeof r.body.code === 'string') {
+        try {
+          const file = path.join(this._pairDir(), `${fp.key}.json`);
+          fs.mkdirSync(path.dirname(file), { recursive: true });
+          fs.writeFileSync(file, JSON.stringify({ code: r.body.code, idx: this.s.idx, at: Date.now() }));
+          this.r.friendDone = true;
+        } catch (e) { this.r.friendError = 'write:' + (e.message || e); this.pairAt = performance.now() + 5000; }
+      } else { this.r.friendError = 'code_' + r.status; this.pairAt = performance.now() + 8000; }
+      return;
+    }
+    // redeem half: wait for the maker's hand-to-hand code (shared temp file, the HTTP flow itself is the real one)
+    let code = this.friendCode;
+    if (!code) {
+      try { code = JSON.parse(fs.readFileSync(path.join(this._pairDir(), `${fp.key}.json`), 'utf8')).code; } catch { this.pairAt = performance.now() + 700; return; }
+      this.friendCode = code;
+    }
+    const r = await this._httpAuth('/v1/friends/redeem', { code, confirm: true }, token);
+    if (r.status === 200 && r.body.friend && Number.isInteger(r.body.friend.fno)) {
+      this.r.friendFno = r.body.friend.fno; this.r.friendDone = true; this.friendCode = null;
+      if (Number.isFinite(fp.followAtS)) this.followAt = (this.liveSince || performance.now()) + fp.followAtS * 1000;
+      return;
+    }
+    // already friends from an earlier run (cached device): read the fno back instead of failing the pair
+    if (r.status === 409 && r.body.error === 'friend_exists') {
+      const l = await this._httpGet('/v1/friends', token);
+      const f = (l.body.friends || [])[0];
+      if (f && Number.isInteger(f.fno)) {
+        this.r.friendFno = f.fno; this.r.friendDone = true; this.friendCode = null;
+        if (Number.isFinite(fp.followAtS)) this.followAt = (this.liveSince || performance.now()) + fp.followAtS * 1000;
+        return;
+      }
+    }
+    this.friendCode = null;   // re-read the file (expired/used code) and retry
+    this.r.friendError = 'redeem_' + r.status;
+    this.pairAt = performance.now() + (r.status === 429 ? Math.min(60000, (r.body.retryAfterS || 5) * 1000) : 8000);
+  }
+
+  async _prepTask() {
+    const p = this.r.prep;
+    if (p.badges && p.google != null) return;
+    const token = await this._ensureAccess();
+    if (!token) { this.prepAt = performance.now() + 5000; return; }
+    if (!p.badges) {
+      const r = await this._httpAuth('/v1/account/badges/import', { progress: BOT_PROGRESS }, token);
+      if (r.status === 200 || (r.status === 409 && r.body.error === 'badges_done')) p.badges = true;
+      else p.badgesError = r.status;
+    }
+    if (p.google == null) {
+      const o = await this._httpGet('/v1/auth/options');
+      p.googleAvail = !!(o.status === 200 && o.body && o.body.google);
+      if (!p.googleAvail) p.google = 'skipped';
+      else {
+        p.googleTries = (p.googleTries || 0) + 1;
+        // the link route reads accessToken from the BODY (§2.8), unlike the Authorization-only routes. The fake sub
+        // is per ACCOUNT (deviceId + account id): guest creates a new account per run, and a device-only subject
+        // would answer 409 google_conflict on the second run.
+        const sub = this.s.deviceId + '-' + (this.creds && this.creds.account ? String(this.creds.account) : '');
+        const r = await this._httpAuth('/v1/auth/google/link', { accessToken: token, idToken: testGoogleToken(sub) }, token);
+        p.google = r.status === 200 ? true : false;
+        p.googleError = r.status === 200 ? null : r.status + ':' + (r.body.error || '');
+        if (r.status === 429) { p.google = null; this.prepAt = performance.now() + Math.min(60000, (r.body.retryAfterS || 5) * 1000); }
+        else if (r.status !== 200 && p.googleTries < 2) { p.google = null; this.prepAt = performance.now() + 15000; }
+      }
+    }
+    if (!p.badges || p.google == null) this.prepAt = this.prepAt || performance.now() + 5000;
+  }
+
+  _sendFollow() {
+    this.followAt = 0;
+    if (!this.r.friendFno || this.r.followResult === ACTION_RESULT.OK || this.r.followResult === ACTION_RESULT.ALREADY) return;
+    const reqId = this._sendAction(ACTION.FOLLOW, this.r.friendFno, 0);
+    if (!reqId) return;
+    this.actPending.set(reqId, { kind: 'follow' });
+    this.r.followAttempts++;
   }
 
   _setMode(mode) {

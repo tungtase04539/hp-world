@@ -2313,3 +2313,397 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
 - **D1-24** (tư thế cử chỉ của người khác trong shader kit) làm sau trên nhánh `dot1b`; ngoài phạm vi Đợt 1 (spec §5).
 - **Chưa triển khai lên máy chủ thật:** thứ tự như Đợt 0 — sao lưu Postgres trước (migration 050–054 tự chạy khi khởi động),
   client trước, máy chủ sau trong cùng ngày.
+
+## 12. Đợt 2 — 1.000 người (23/10/2026)
+
+Đợt 2 gồm **17 gói việc** D2-1 … D2-17 (đặc tả: `docs/multiplayer/DOT2_SPEC.md`; quyết định của chủ dự án ở cuối tệp đó).
+**D2-1 … D2-16 đã gộp vào HEAD**, D2-17 là gói tài liệu này (chỉ sửa tài liệu, không sửa mã). Mã **CHƯA triển khai lên máy
+chủ thật**. `PROTO_VERSION` giữ **1**; `js/shared/codec.js` chỉ được **THÊM** dạng ghi/đọc P2 sau cờ `SNAP_FLAG.DELTA_P2`
+(§2.3) — bố cục byte mọi tin cũ không đổi. Thứ tự triển khai vẫn là **client trước, máy chủ sau** (§0.5): client mới gửi
+`ACTION CAPS (arg = SOCIAL1|SNAP2|CHANNELS = 7)`; máy chủ Đợt 1 trả OK và **bỏ qua bit lạ** ⇒ client KHÔNG được suy "máy chủ
+hiểu P2/kênh" từ OK — P2 nhận ra bằng cờ trong snapshot, kênh nhận ra bằng `EVENT CHANNEL`.
+
+Máy chủ vẫn là trọng tài cho MỌI thứ mới: ai ở kênh nào, ai được "Theo bạn", tài khoản nào gắn liên kết đăng nhập, ai được
+dời đi đâu, huy hiệu nào được cấp — tính từ CSDL + đồng hồ + vị trí đã kiểm của máy chủ. Mọi đầu vào lạ đóng (fail closed),
+mọi bảng mới của tài khoản vừa có `ON DELETE CASCADE` vừa được xoá TAY trong `eraseAccount` (hàng `accounts` ở lại làm bia mộ).
+
+### 12.1 Mã giao thức mới (`js/shared/protocol.js`, D2-1)
+
+Chỉ thêm giá trị mã; không đổi bố cục byte. Bảng đầy đủ:
+
+| Mã | Giá trị | Nghĩa |
+|---|---|---|
+| `CAPS.SNAP2` / `CAPS.CHANNELS` | 2 / 4 | kết nối giải mã được UPDATE P2 / hiểu `EVENT CHANNEL` + `FRIEND_KIND.CHANNEL` (bit gắn với KẾT NỐI, đặt lại mỗi attach/RESUME) |
+| `ACTION.FOLLOW` | 26 | `target = fno` (số bạn của MÌNH) → sang kênh của bạn đó, **giữ nguyên vị trí** |
+| `ACTION.CHANNEL_MOVE` | 27 | `arg = 1` (chỉ về Kênh 1); arg khác → `DENIED` |
+| `EVENT.CHANNEL` | 16 | `[kênh hiện tại, số kênh đang mở, CHANNEL_REASON]` — chỉ gửi cho kết nối có bit CHANNELS |
+| `FRIEND_KIND.CHANNEL` | 6 | `EVENT FRIEND [6, fno, kênh bạn]`; 0 = bạn cùng kênh với mình / không rõ |
+| `CHANNEL_REASON` | 0–5 | `JOIN` · `OVERFLOW` · `FOLLOW` · `MOVE` · `DRAINING` · `MEET` |
+| `ACTION_RESULT` dùng lại | 0 / 3 / 4 / 5 / 7 | `OK` · `INVALID` · `DENIED` · `RATE` · `ALREADY` (không thêm mã mới) |
+| `API_ERR` mới | 7 chuỗi | `google_disabled`, `google_bad_token`, `google_conflict`, `google_already_linked`, `google_not_linked`, `badges_done`, `bad_progress` |
+
+`js/shared/channels.js` (D2-1) là ESM THUẦN, **không import gì** (kể cả `protocol.js`, theo §2.4): các mã `JOIN/OVERFLOW/
+OK/DENIED/RATE/ALREADY` là hằng số cục bộ, có test đối chiếu với `protocol.js` (`server/test/shared_dot2.test.js`) để không
+lệch khi đổi mã về sau. Hàm thuần: `pickChannel(stats, cfg)` → `{id, open, reason}`; `channelFate(ch, nowMs, lowerHasRoom,
+cfg)` → `'close' | 'drain' | 'keep'`; `followVerdict(f)` → mã `ACTION_RESULT` theo thứ tự **DENIED → RATE → ALREADY → OK**
+(không cho dò "đang ẩn"/"bị chặn" bằng nhịp gửi). Đầu vào hỏng đóng: `stats` rỗng/không phải mảng → Kênh 1; `ccu` không đọc
+được = vô cực (không bao giờ được chọn khi còn kênh đọc được); `sinceLastMs` thiếu/không phải số → `RATE`.
+
+### 12.2 Snapshot P2 (D2-6, chỉ THÊM vào `js/shared/codec.js`)
+
+Phần đầu/LEAVE/ENTER giữ nguyên; chỉ phần UPDATE đổi khi cờ `SNAP_FLAG.DELTA_P2` bật:
+
+```
+slot u8, mask u8,
+  mask & 64 ? (qx u16, qz u16)                       // tuyệt đối (bit 1/2 phải = 0)
+            : (mask & 1 ? dqx i8) (mask & 2 ? dqz i8) // hiệu so với giá trị KẾT NỐI NÀY nhận lần trước cho slot đó
+  mask & 4 ? qy u8, mask & 8 ? qyaw u8, mask & 16 ? qspd u8, mask & 32 ? state u8
+```
+
+- "Giá trị nhận lần trước" = từ ENTER hoặc UPDATE gần nhất (P1 lẫn P2); bảng xoá khi KEYFRAME/LEAVE. Hiệu vượt
+  [−127, 127] → tuyệt đối. Không trường nào đổi → **không ghi bản ghi** (hàm vẫn trả `true`).
+- API máy chủ: `SnapshotBuilder.beginP2(tick, flags, qx, qz, qy, corrEpoch, lastSeq)` và `updateP2(slot, qx, qz, qy,
+  qyaw, qspd, state, pqx, pqz, pqy, pqyaw, pqspd, pstate)`; `updateP2` trả `false` chỉ khi bảng đầy (>255 bản ghi).
+  `encodeSnapshot(w, s)` nhận `s.p2 = true` + `updates[i].prev`; thiếu `prev` → tuyệt đối.
+- API giải mã thực tế: `decodeS2C(input, pool, st)` (tham số thứ ba `st` = `SnapState`). Không có `st` mà gặp cờ P2 → ném
+  `UNSUPPORTED` (client Đợt 0/1). Có `st` → giải CẢ P1 lẫn P2, cập nhật bảng 256 slot, trả `updates[]` cùng dạng P1.
+  Bản ghi P2 cho slot không có trong `st` → `UNSUPPORTED` (lỗi máy chủ/mất khung; client nối lại).
+- Máy chủ chỉ gửi P2 khi `SNAP_DELTA` bật **VÀ** kết nối có bit `CAPS.SNAP2` (`game/sim.js`); `aoi.js` dự phòng ngân sách
+  byte theo bản ghi P2 xấu nhất nên trần 1.100 B mỗi snapshot vẫn giữ. `conn.send()` báo khung bị bỏ → `aoi.keyframe = true`
+  để khung sau là KEYFRAME (bảng P2 hai bên không lệch).
+- Bản ghi P2 cho người đi bộ lệch vài đơn vị: **2–5 byte** (P1: 9 byte). Đo trên máy này với 1.200 bot: snapshot **p95 198 B**
+  (trần 400 B; gốc P1 521–548 B).
+
+### 12.3 Kênh phía máy chủ (D2-7: `game/channels.js`, `game/world.js`, `game/gateway.js`)
+
+Kênh là **thế giới con trong CÙNG tiến trình**: một `World`/`byNetId`, nhưng **mỗi kênh một lưới ô AOI riêng**
+(`world.cellsOf(ch)`; kênh 1 giữ nguyên mảng `cells` cũ cho mã/test cũ). Cách ly bằng **cấu trúc**: `forNear`, `countNear`,
+`channelOf(netId)` đều BẮT BUỘC nêu kênh — người gọi không thể quên lọc. DÙNG CHUNG mọi kênh: đồng hồ, thời tiết, bạn bè,
+tin riêng, hiện diện, tin cậy, chế tài, báo cáo, giờ chơi, hàng chờ (`CAPACITY` là tổng mọi kênh). Kênh tách thêm: AOI,
+chỗ ngồi ghế đá, kênh chat 40 m, cử chỉ, bảng tên, và "ngữ cảnh báo cáo" theo kênh.
+
+Dịch vụ `channels` (`app.get('channels')`): `stats()`, `force(id, 'open'|'drain')`, `channelOf(s)`, `openCount()`,
+`ccu(id)`, `reasonOf(s)`, `noteJoin/takeJoin`, `pickFor/assignFresh`, `move(s, k, reason)`, `sweep()`, `sessionEnded(s)`.
+
+**Xếp người vào (chỉ người VÀO MỚI — không phải RESUME/tiếp quản).** `assignFresh` chạy đồng bộ ngay sau `await` cuối của
+HELLO, trước snapshot đầu tiên. `pickChannel` (mặc định `max=3, softCap=800, hotCell=150, closeBelow=30, closeHoldS=600`):
+(a) kênh mở, KHÔNG "đang vãn", số nhỏ nhất có `ccu < CHANNEL_SOFT_CAP` **VÀ** ô AOI 128 m của điểm xuất hiện có
+`< CHANNEL_HOT_CELL` người của kênh đó; (b) không có và số kênh mở < `CHANNELS_MAX` → mở kênh mới id nhỏ nhất chưa mở
+(`reason = OVERFLOW`); (c) còn lại → kênh mở (kể cả đang vãn) ít người nhất, hoà → id nhỏ (`reason = JOIN` nếu id 1, ngược
+lại `OVERFLOW`). `CHANNELS_MAX=1` = tắt hẳn kênh. Hết chỗ vẫn trong `CAPACITY`. **Link hẹn CHÍNH XÁC** (khi được dùng) →
+kênh của NGƯỜI TẠO nếu người đó đang online (`reason = MEET`, bỏ qua softCap/ô nóng, vẫn trong CAPACITY); link khu /
+`#khu=` / vị trí lưu → `pickChannel` thường. Ý định link là **một lần**, giữ trong RAM tới hạn vé (`api/join.js` →
+`noteJoin`; HELLO → `takeJoin`, hết hạn coi như không có).
+
+**Đóng/vãn kênh.** Quét mỗi `CHANNEL_SWEEP_MS = 10 s`: kênh > 1 có 0 người → đóng NGAY (cũng đóng ngay khi người cuối rời,
+qua bus `player:leave`); kênh > 1 có `< closeBelow` người suốt `closeHoldS` VÀ có kênh nhỏ hơn đang mở còn chỗ
+(`ccu < softCap`, không tính ô) → **"đang vãn"**: không nhận người mới ở bước (a), gửi `EVENT CHANNEL [k, openCount,
+DRAINING]` cho mọi thành viên có bit CHANNELS. **KHÔNG BAO GIỜ ép chuyển kênh** — "vãn" chỉ là gợi ý/nhãn phía client và
+chặn nhận người mới; bước (c) vẫn có thể chọn một kênh đang vãn khi mọi kênh đều đầy (đúng §2.4).
+
+**Đổi kênh.** `move()`: gỡ khỏi lưới kênh cũ, gắn vào lưới mới, giữ nguyên vị trí, đặt `aoi.keyframe = true` + xoá bảng
+NAMES đã gửi (KEYFRAME + NAMES lại), đóng kênh cũ nếu trống, gửi `EVENT CHANNEL [đích, openCount, lý do]`, phát bus
+`channel:before_move` TRƯỚC khi gỡ (ghế đá/cử chỉ phát LEFT/dừng cho người còn ở kênh cũ) và gọi
+`friends.channelChanged(s)` (mỗi bạn online nhận `FRIEND CHANNEL` cả hai chiều khi `showOnline`).
+
+- `ACTION FOLLOW target = fno`: hai người phải LÀ BẠN (cache RAM; chưa nạp = không phải bạn → `DENIED`), bạn online,
+  `showOnline` bật, không ai chặn ai → `followVerdict`; cách nhau ≥ **10 s** (`RATE`); cùng kênh → `ALREADY`; đạt →
+  `channels.move(...)` + `OK`. Một mã `DENIED` cho mọi lý do. Không bao giờ dịch chuyển tới toạ độ của bạn.
+- `ACTION CHANNEL_MOVE arg = 1`: chỉ về Kênh 1 (arg khác → `DENIED`; đang ở Kênh 1 → `ALREADY`). Không có nhảy kênh tự do.
+- Cả hai kiểm `CAPACITY` tổng (không bao giờ vượt trần), nhưng bỏ qua `CHANNEL_SOFT_CAP`/ô nóng.
+- `EVENT CHANNEL` gửi NGAY sau `OK` của `ACTION CAPS` (lý do = lý do lúc vào với phiên mới, lý do cũ sau RESUME) và mỗi
+  khi kênh của mình đổi hoặc kênh mình đang vãn. Số kênh mở đổi mà kênh mình không đổi → KHÔNG gửi.
+- `FRIEND CHANNEL` gửi khi CAPS (mỗi bạn online + `showOnline`), khi vừa kết bạn và bạn kia online, và khi một trong hai
+  đổi kênh. Không bao giờ gửi cho kết nối thiếu bit CHANNELS.
+
+**Quản trị (D2-14).** `GET /admin/api/channels` → `{channels: [{id, ccu, open: true, draining, openedAt}]}`;
+`POST /admin/api/channels/:id` `{op: 'open'|'drain'}` → `{ok: true}`, ghi `admin_audit` `channel_force`. Kênh 1 không bao
+giờ vãn; id ngoài `1..CHANNELS_MAX` / op lạ → 400 và KHÔNG đổi gì; thiếu dịch vụ → 503. Dịch vụ không có "kênh đóng":
+`open` chỉ xoá dấu vãn và tạo lại kênh nếu chưa có.
+
+### 12.4 Kênh phía client (D2-8)
+
+`js/net/net.js`: gửi `ACTION CAPS (arg = 7)` sau READY và sau MỖI RESUMED (theo "epoch kết nối"); `EVENT CHANNEL` →
+`sOn('channel', {id, open, reason})`; `FRIEND 6` → `sOn('friendChannel', {fno, channel})`; thêm
+`net.social.follow(fno)` / `net.social.backToMain()` trả `Promise<mã ACTION_RESULT>` — mất kết nối/không live trả mã khác
+`OK` NGAY, không bao giờ treo. `js/main.js` relay sự kiện `channel` sang móc `gamehooks.emit('channel', …)` (D2-2).
+
+`js/ui/channel.js` (chỉ nạp khi online, DOM dựng lười): nhãn **"Kênh N"** cạnh biểu tượng kết nối **chỉ khi N ≠ 1**; vào bằng
+`OVERFLOW` → toast `chanOverflow` + dòng hệ thống; `DRAINING` → thẻ `chanDraining` + nút **"Về Kênh 1"** (≥ 48 px) gọi
+`backToMain`; sau FOLLOW/MOVE → `chanMoved`; máy chủ cũ không gửi EVENT 16 → không hiện gì. `js/ui/friends.js` hiện nhãn
+"Kênh N" + nút **"Theo bạn"** trên dòng bạn ở kênh khác (gọi `follow(fno)`; `DENIED` → `chanFollowDenied`). CSS:
+`css/channel.css`.
+
+### 12.5 Liên kết / đăng nhập Google (D2-3: `server/src/api/google.js`)
+
+| Đường | Vào | Ra / lỗi |
+|---|---|---|
+| `GET /v1/auth/options` | — (luôn 200, không token) | `{google: clientId\|null}` (chuỗi rỗng → `null`) |
+| `POST /v1/auth/google/link` | `{accessToken, idToken}` | `{linked: true}`; cùng `sub` đã gắn chính mình → 200 `{linked:true, already:true}`; 404 `google_disabled`; 401 `unauthorized`/`google_bad_token`; 409 `google_conflict`/`google_already_linked`; 429 (10/giờ/tài khoản) |
+| `POST /v1/auth/google/login` | `{idToken, deviceId}` | như `/v1/auth/recover` (`{accessToken, refreshToken, account}`); 404 `google_disabled`/`google_not_linked` (kể cả bia mộ); 401 `google_bad_token`; 403 `banned`; 429 (20/giờ/IP + 10/giờ/thiết bị) |
+| `POST /v1/auth/google/unlink` | `{accessToken}` | `{linked: false}`; 404 `google_disabled`; 401 |
+| `POST /v1/auth/recovery/rotate` | `{accessToken}` | `{recoveryCode}` (12 ký tự); 401; 429 (3 lần/24 giờ trượt/tài khoản) |
+
+**Lưu gì.** Chỉ `identities(provider='google', subject = 'g1:' + base64url(HMAC-SHA256(RECOVERY_PEPPER, 'google:' + sub)))`;
+`email` LUÔN NULL (CHECK `identities_google_no_email`), không lưu `sub` thô, ID token hay email/tên/ảnh ở bất kỳ đâu — kể cả
+nhật ký (log chỉ có `account`). Chỉ mục UNIQUE `(provider, subject)` từ 001 + UNIQUE bộ phận `(account_id) WHERE
+provider='google'` (060) làm hai yêu cầu đồng thời an toàn: kẻ thua nhận 23505 rồi đọc lại để trả 409 đúng mã, không bao giờ 500.
+
+**Thứ tự cổng.** Tắt (`GOOGLE_CLIENT_ID` rỗng → 404 TRƯỚC mọi thứ) → access token + bia mộ (401) → giới hạn tốc độ (429) →
+xác minh ID token (401/503) → tra/ghi mã băm (409). Giới hạn đứng trước bộ xác minh để máy chủ không thành máy gọi dịch vụ
+đăng nhập hàng loạt; 429 không che 401.
+
+**Xác minh ID token.** `createGoogleVerifier({clientId, jwksUrl, verify})`: `verify` tiêm được CHỈ thay phần kiểm chữ ký;
+`aud` (chuỗi hoặc mảng chứa clientId), `iss ∈ {'accounts.google.com','https://accounts.google.com'}`, `exp` (cho lệch ≤ 60 s),
+`sub` chuỗi 1–255 LUÔN được kiểm trên payload trả về (cả đường jose lẫn đường tiêm). Thuật toán RS256; JWKS lười (không tạo/tải
+lúc khởi động, không khi Google tắt); lỗi mạng tới JWKS → **503 `unavailable`**, không bao giờ coi là hợp lệ. `idToken` sai dạng
+hoặc > 4096 ký tự → 400 `bad_request`; `deviceId` sai → 400 `device_invalid`.
+
+**Luật.** "Liên kết, không gộp": Google đã gắn tài khoản KHÁC → 409 `google_conflict` (không nói tài khoản kia là ai); tài
+khoản đã gắn Google khác → 409 `google_already_linked` (gỡ trước). Đăng nhập Google **KHÔNG tạo tài khoản** và không hỏi tuổi;
+không có liên kết → 404 `google_not_linked`; bị cấm → 403 `banned`; bia mộ → 404 như chưa gắn. Gỡ lúc nào cũng được. Google
+**không** nâng mức tin cậy, **không** chứng minh tuổi, **không** đổi nhóm tuổi (đăng nhập chỉ đọc `age_band` từ hàng accounts).
+Tài khoản bị cấm vẫn link/unlink/rotate được (quyết định D2-3; bảng §2.8 chỉ có 403 `banned` ở login).
+
+**Client (D2-4).** `js/ui/account.js` + `js/net/session.js`: nút **"Đăng nhập bằng Google"** ở màn tiêu đề (không hiện trong
+trình duyệt trong ứng dụng — thay bằng câu giải thích); thư viện đăng nhập (`accounts.google.com/gsi/client`) CHỈ được chèn sau
+khi người chơi bấm nút VÀ đồng ý câu `acctGoogleNotice`; promise tải được cache nên không chèn hai lần; lỗi/quá 15 s → thông báo.
+Bảng Tài khoản hiện đã liên kết / nút gỡ. Máy chủ **không có route đọc trạng thái liên kết**, nên client nhớ trên MÁY NÀY bằng
+`hp3d.gl.<accountId> = '1'` (xoá khi gỡ); trên máy mới, bấm Liên kết mà máy chủ trả 409 `google_already_linked` thì client coi
+như đã liên kết. `js/i18n.js` đã gộp `VI`/`EN` của Đợt 2 cạnh Đợt 1 (`Object.assign(dict.vi, VI_DOT2)` / `… EN_DOT2`);
+**không gói nào của Đợt 2 có `js/i18n.js` trong danh sách tệp** nên phần nối này do Opus làm khi gộp sóng.
+
+### 12.6 Mã khôi phục tạo lại (D2-3)
+
+`POST /v1/auth/recovery/rotate`: token → bia mộ (401) → `recoveryRotateAccount` (3 lần/24 giờ TRƯỢT, không phải ngày VN) →
+MỘT câu `UPDATE accounts SET recovery_hash = $2, recovery_hash_v = 2 … RETURNING id` nên **không có khoảnh khắc cả hai mã cùng
+đúng**. Mã mới 12 ký tự (bảng chữ không nhập nhằng, không I/L/O/0/1), chỉ trả MỘT lần; CSDL chỉ giữ HMAC-SHA256 có pepper
+(`recovery_hash_v = 2`). Tài khoản bị cấm vẫn tạo lại được (vẫn sở hữu tài khoản).
+
+### 12.7 Huy hiệu từ tiến trình cũ (D2-9: `server/src/api/badges.js`, `js/shared/badges.js`)
+
+| Đường | Vào | Ra / lỗi |
+|---|---|---|
+| `POST /v1/account/badges/import` | Bearer, `{progress}` (≤ **8 KB**, 413 nếu hơn) | `{badges: [id…], imported: true}`; 400 `bad_progress` (thiếu/không phải object; MẢNG cũng là 400); 401; 403 `forbidden` khi công tắc `BADGES_IMPORT` tắt; 409 `badges_done` (đã nhập) |
+| `GET /v1/account/badges` | Bearer | `{badges: [{id, at}], importedAt: iso\|null}` — sắp theo thứ tự `BADGES`; 401 (kể cả bia mộ) |
+
+Sáu huy hiệu (`hoa_5`, `hoa_10`, `an_ngon`, `dia_danh_5`, `dia_danh_15`, `tron_ven`) do `badgesFromProgress()` THUẦN tính từ
+`hp3d.progress.v1` (không tin): hoa = số `flowerIdx` nguyên 0..63 DUY NHẤT (thiếu → `min(flowers, 10)`), kẹp ≤ 10; địa danh = số
+chuỗi khớp `^[a-z0-9_]{2,32}$` DUY NHẤT, kẹp ≤ 200; `tron_ven` chỉ khi `allDone === true` VÀ 10 hoa VÀ `food === true` VÀ ≥ 15
+địa danh. Đầu vào hỏng → `[]`, không ném. **Chỉ trang trí**: không tiền, không đồ, không tin cậy, không lên bảng tên (byte `badge`
+của NAMES giữ nghĩa cũ).
+
+Một lần mỗi tài khoản bằng MỘT câu `UPDATE accounts SET badges_imported_at = now() WHERE id = $1 AND badges_imported_at IS NULL
+RETURNING id` TRONG CÙNG giao dịch với các INSERT — hai yêu cầu đua thì một 200, một 409, không bao giờ nửa vời; danh sách
+rỗng vẫn tính là đã nhập. Công tắc lúc chạy đọc qua dịch vụ `safetySwitch` (thiếu dịch vụ → `config.badgesImport`; dịch vụ ném
+→ ĐÓNG). Đường quản trị: `GET/POST /admin/api/badges` `{badgesImport: boolean}` → `{ok, badgesImport, configBadgesImport,
+overridden}`, ghi `admin_audit` `badges_import` (route riêng để không đổi hình dạng `/admin/api/safety` mà test cũ deepEqual).
+
+### 12.8 Đo thời gian vào game (D2-14: `server/src/api/telemetry.js`)
+
+`POST /v1/telemetry/boot` (không auth) `{tier 0..3, gpuClass ∈ {'igpu','dgpu','mobile','unknown'}, firstVisit bool,
+readyMs 500..600000, fromLink ∈ {'none','khu','meet'}}` → **204**; 400 `bad_request` (ngoài miền); 404 `not_found` khi
+`TELEMETRY_BOOT=false`; 429 6 lần/10 phút/IP. Không lưu thân tin: MỘT câu UPSERT cộng 1 vào
+`boot_stats(day, tier, gpu_class, first_visit, from_link, bucket)` — `day` = ngày lịch VIỆT NAM (`vnDay`), `bucket =
+floor(log2(readyMs/250))` kẹp 0..15. Không tài khoản, IP, UA hay thời điểm chính xác; không ghi log thân tin. Dọn dòng cũ hơn
+**180 ngày** trên timer 6 giờ (cùng nhịp job netprobe nhưng là timer riêng — xem "Còn mở").
+
+Quản trị: `GET /admin/api/boot?days=1..180` (mặc định 14) → mảng `{tier, gpuClass, firstVisit, n, p50Ms, p95Ms}` ước từ
+trung điểm hình học của thùng; `GET /admin/api/audit?account=<uuid>` lọc `admin_audit.target` (uuid sai → 400, không lặng lẽ
+trả cả danh sách); `GET /admin/api/players/:id` thêm `google: boolean` (CHỈ có/không — mã băm không rời máy chủ). Trang quản
+trị có thẻ **"Kênh"** (bảng + nút Cho vãn/Mở lại) và bảng **"Vào game"** (chọn 7/14/30/90 ngày), dòng **"Liên kết Google: có/không"**
+ở trang người chơi.
+
+### 12.9 Gửi nhiều luồng (D2-5: `server/src/net/workers.js`, `net/worker_main.js`)
+
+`NET_WORKERS = K` (0..8; **mặc định 0** — quyết định chủ dự án 4): K luồng `worker_threads`, mỗi luồng một uWS App con nhận
+socket từ App chính qua `addChildAppDescriptor`. Luồng CHÍNH giữ nguyên mô phỏng, AOI, mã hoá snapshot; giao tiếp qua
+**SharedArrayBuffer + Atomics**: mỗi worker một vòng VÀO 256 KiB (worker → chính) và một vòng RA 1 MiB (chính → worker), bản ghi
+`{connId u32, kind u8, len u16, pad u8}` + payload đệm 4 B, SKIP header khi quấn vòng; người đọc COPY payload trước khi nhả
+tail. `MAX_CONNS = 4096` slot/worker. Luồng chính rút mọi vòng VÀO theo lát `setImmediate` ≤ 2 ms.
+
+- `Conn` y hệt hợp đồng `net/transport.js` (`send/cork/close/terminate/bufferedAmount/closed/ip/origin/data`) — mã tính năng
+  không biết mình chạy trên luồng nào. `send()` trả 2 khi không ghi được (đóng như quá `maxBackpressure`), 0 khi vòng RA
+  > 75 % (giữ hàng đợi), 1 khi đã nhận.
+- **Cổng nâng cấp chạy ở LUỒNG CHÍNH**: worker chuyển `{path, origin, ip, headers}`, luồng chính chạy nguyên `checkGuards()`
+  (Origin + giới hạn theo IP). Chạy K bản trong K worker sẽ nhân MỌI giới hạn per-IP lên K lần = mở toang.
+- HTTP cũng ở luồng chính; worker chỉ chuyển tiếp yêu cầu và ghi trả lời. Worker chết → đóng conn `1011` + cảnh báo
+  `worker_down`; dựng lại tối đa **3 lần/10 phút** rồi dừng có kiểm soát (`onFatal('worker_down')`). `/healthz` có `workers`.
+- `TRANSPORT=ws` → luôn 0 luồng + một cảnh báo. `NET_WORKERS=0` không đi vào tệp này: đường một luồng giữ nguyên từng byte.
+
+### 12.10 Dời người kẹt trong nhà (D2-10: `js/shared/footprints.js`, `game/spawn.js`, `api/join.js`)
+
+Chỉ mục 2D footprint nhà thật (RB) + địa danh (`LM_POLY`, `LM_PARTS`) dựng MỘT lần cho cả tiến trình: lưới ô **32 m**, bbox
+từng đa giác, mảng đỉnh phẳng `Float32Array`; `fp.dist(x, z)` trả 0 khi ở trong, `Infinity` khi không có gì trong **40 m**;
+`fp.free(x, z, clear)` = `dist > clear`. Bỏ qua đa giác quảng trường Nhà hát và đa giác CHỨA một điểm `SPAWNS` (đó là lô đất có
+điểm đứng hợp lệ, không phải khối đặc). `relocate(fp, x, z, radius)` dò vòng xoắn bước 2 m; `spawnPointFree()` =
+`inPlayDisc && landOk && !isWater quanh 2 m && fp.free(..., 1)`.
+
+Lúc vào (`POST /v1/join`), vị trí đã lưu nằm TRONG hoặc cách footprint < **1 m** → dời tới điểm gần nhất trong
+`RELOCATE_RADIUS_M` (mặc định 60; 0 = tắt như cũ), `spawnHint.id = 'relocated'`; không có điểm → điểm xuất hiện thường.
+`gateway.js` cũng gọi `chooseSpawn` với cùng chỉ mục toàn tiến trình ở HELLO, nên phiên không bao giờ được tạo trong tường;
+vị trí do link hẹn/`#khu=` vừa ghi thì **không** bị dời (`relocateR = 0` khi có ý định link). Client hiện `relocated` (toast +
+dòng hệ thống). `/healthz` có trường `world` = 12 hex sha256 của đúng dữ liệu footprint (đổi bản đồ → đổi mã).
+
+### 12.11 VL-H — cảm giác xe của người khác (D2-11: `js/net/remote_feel.js`)
+
+ESM thuần, chỉ import `../vehfeel.js`. `REMOTE_FEEL = {wheelbase: 1.3, steerMax: 0.6, yawRateTau: 0.08, accelTau: 0.15,
+farRank: 40}`. Không thêm trường snapshot: `step(rf, yaw, spd, dt, wet, t, x, z)` suy ω từ Δyaw nội suy (gói về [−π, π], lọc
+τ = 0.08), lái = `clamp(atan(1.3·ω / max(spd, 1)), ±0.6)`, gia tốc dọc từ Δspd lọc τ = 0.15 rồi gọi `vehfeel.stepFeel()` của
+xe mình (nghiêng dẫn trước + đánh lái nghịch + chúi/ngóc; thuyền dùng `waveHeight` 4 phao). Trạng thái trong `Float64Array`,
+**0 cấp phát mỗi `step()`**. `feelEvery(rank, tier)` → 1 (mỗi khung) khi `rank < 40`, 2 khi ≥ 40 — MỌI TIER như nhau, chỉ tần
+suất tính lại của người XA thưa hơn; vị trí vẫn nội suy mỗi khung. `remote_avatars.js` áp `lean/pitch/heave` vào ma trận xe +
+người lái; độ ướt lấy từ móc `frame` của `gamehooks` (`ctx.net.social.wetness`) vì `net.js` không thuộc danh sách tệp của
+D2-11. Không đổi bố cục byte, không tăng băng thông.
+
+### 12.12 "Mở là chơi" (D2-12 + D2-13)
+
+- **Nạp trước quanh điểm vào** (`js/entrypoint.js` thuần + `js/assets.js` chỉ đổi TÂM phép so `PRELOAD_RADIUS` và thứ tự
+  `PRELOAD_HINT` theo khoảng cách): `#khu=<id>` hợp lệ → toạ độ `SPAWNS`; không có link + `hp3d.lastPos` hợp lệ (3 số hữu
+  hạn, trong vùng chơi, < 30 ngày) → vị trí cuối; còn lại → tâm cũ. Ở TÂM giữ NGUYÊN thứ tự `PRELOAD_HINT` gốc (để A/B
+  "danh sách request giống hệt gốc"); toạ độ lấy từ `LM` của `js/mapdata.js`, không chép bảng mới.
+- **Báo dung lượng** (`js/assetsizes.js` SINH từ `tools/gen_assetsizes.mjs`, `js/ui/firstload.js`): "Lần đầu tải khoảng
+  {MB} MB" + "Nên dùng Wi-Fi" khi `navigator.connection` báo di động/tiết kiệm dữ liệu; bỏ qua khi máy đã có hồ sơ khởi động
+  hoặc Cache Storage đã giữ GLB. Chỉ BÁO, không hỏi, không chặn, không bớt tải.
+- **Mẹo văn hoá** trên màn tải (20 câu tự viết, đổi mỗi 6 s) — `js/ui/firstload.js` + `js/boot.js`.
+- **Telemetry** gửi MỘT lần sau `hpReady` khi online (`js/net/telemetry_boot.js`; `readyMs` = `performance.now()` từ đầu điều
+  hướng; `firstVisit` = chưa có `hp3d.bootProfile.v1`; `fromLink` đọc hash TRƯỚC khi net xoá). Chơi một mình không nạp tệp này.
+- `js/main.js` (D2-2, chỗ duy nhất được sửa): ghi `hp3d.lastPos = {x, z, t}` mỗi 30 s THẬT (performance.now) + lúc `pagehide`,
+  làm tròn 1 m, chỉ toạ độ của CHÍNH người chơi trên máy họ — KHÔNG gửi đi đâu; emit móc `channel`.
+- **Solo/online (§0.9):** `js/dot2.js` import TĨNH phần solo (`ui/firstload.js`, `entrypoint.js`) và import ĐỘNG
+  `ui/account.js`, `ui/channel.js`, `net/telemetry_boot.js` khi `ctxEarly.net` khác null. Bản phát hành: chơi một mình tải
+  **0 yêu cầu tới `/js/net/`**.
+
+### 12.13 Cấu hình mới (`server/src/config.js`, D2-1 thêm tất cả)
+
+Đọc bằng `g.*`; sai miền → `loadConfig` ném lỗi, máy chủ không mở. `bootTestServer` dùng mặc định thật.
+
+| Khoá env | Mặc định | Biên | Đọc ở |
+|---|---|---|---|
+| `GOOGLE_CLIENT_ID` | `''` (TẮT) | chuỗi | `config.google.clientId` |
+| `GOOGLE_JWKS_URL` | `https://www.googleapis.com/oauth2/v3/certs` | phải `https://` | `config.google.jwksUrl` |
+| `NET_WORKERS` | `0` | int 0..8 | `config.net.workers` |
+| `SNAP_DELTA` | `true` | bool | `config.net.snapDelta` |
+| `CHANNELS_MAX` | `3` | int 1..8 | `config.channels.max` |
+| `CHANNEL_SOFT_CAP` | `800` | int ≥ 2 | `config.channels.softCap` |
+| `CHANNEL_HOT_CELL` | `150` | int ≥ 2 | `config.channels.hotCell` |
+| `CHANNEL_CLOSE_BELOW` | `30` | int ≥ 0 | `config.channels.closeBelow` |
+| `CHANNEL_CLOSE_HOLD_S` | `600` | int ≥ 1 | `config.channels.closeHoldS` |
+| `RELOCATE_RADIUS_M` | `60` | int 0..200 (0 = tắt) | `config.relocateRadiusM` |
+| `BADGES_IMPORT` | `true` | bool (công tắc lúc chạy ở `/admin/api/badges`) | `config.badgesImport` |
+| `TELEMETRY_BOOT` | `true` | bool | `config.telemetryBoot` |
+
+### 12.14 CSDL — migration 060–063 và xoá tài khoản
+
+| Migration | Nội dung |
+|---|---|
+| `060_dot2_google.sql` | `accounts.google_linked_at timestamptz`; UNIQUE bộ phận `identities_google_one_per_account (account_id) WHERE provider='google'`; CHECK `identities_google_no_email (provider <> 'google' OR email IS NULL) NOT VALID` |
+| `061_dot2_badges.sql` | `account_badges (account_id uuid REFERENCES accounts(id) ON DELETE CASCADE, badge text CHECK (~ '^[a-z0-9_]{2,32}$'), at timestamptz DEFAULT now(), PK (account_id, badge))`; `accounts.badges_imported_at timestamptz` |
+| `062_dot2_boot_stats.sql` | `boot_stats (day date, tier smallint, gpu_class text, first_visit boolean, from_link text, bucket smallint, n integer DEFAULT 0, PK (day, tier, gpu_class, first_visit, from_link, bucket))` — không cột nào chứa tài khoản/IP/UA/thời điểm chính xác |
+| `063_dot2_chat_chan.sql` | `chat_log.chan smallint` (cho phép NULL, sửa sau phản biện F2): kênh game của dòng, để ngữ cảnh/bằng chứng báo cáo vẫn tách kênh khi dòng đã rơi khỏi vòng đệm RAM; NULL = dòng viết trước 063 |
+
+`eraseAccount` (`server/src/admin/erase.js`) giữ NGUYÊN thứ tự Đợt 0/1 và hình dạng `erased` (test deepEqual): trong giao dịch
+thêm `DELETE FROM account_badges WHERE account_id = $1` (không đếm), và câu cập nhật bia mộ đặt `google_linked_at = NULL`,
+`badges_imported_at = NULL`; `identities` (chứa mã băm Google) vốn đã bị xoá từ Đợt 0. Hàng `accounts` vẫn ở lại làm bia mộ
+nên FK CASCADE không bao giờ tự chạy — đó là lý do phải xoá tay.
+
+### 12.15 Hạn mức mới
+
+| Tên / luật | Giá trị | Dùng ở |
+|---|---|---|
+| `googleLinkAccount` | 10/giờ/tài khoản | `api/google.js` (sau token, trước xác minh) |
+| `googleLoginIp` / `googleLoginDevice` | 20/giờ/IP (/48) + 10/giờ/thiết bị | `api/google.js` |
+| `recoveryRotateAccount` | 3/**24 giờ trượt**/tài khoản | `api/auth.js` rotate |
+| `telemetryBootIp` | 6/10 phút/IP (/48) | `api/telemetry.js` |
+| `FOLLOW` | ≥ 10 s giữa hai lần THỬ trong một phiên, kể cả lần hỏng (`RATE`) | `game/gateway.js` + `followVerdict` |
+| Kênh | `CHANNEL_SOFT_CAP` 800/kênh · `CHANNEL_HOT_CELL` 150/ô 128 m/kênh · `CHANNELS_MAX` 3 · vãn < 30 người suốt 600 s · `CAPACITY` tổng | `game/channels.js` |
+| Huy hiệu | thân ≤ 8 KB (413), một lần/tài khoản | `api/badges.js` |
+| Nhập vai/cũ giữ nguyên | bucket ACTION/CHAT, 44 câu soạn sẵn, slow mode, chống trùng | §2.7, §3.3 |
+
+Loopback/IP riêng được **miễn** mọi giới hạn per-IP như các giới hạn cũ (repo rule) — muốn kiểm 429 phải bật
+`TRUST_PROXY=cloudflare` + gửi `CF-Connecting-IP`.
+
+### 12.16 Phía client — bản đồ module Đợt 2
+
+| Tệp | Việc |
+|---|---|
+| `js/dot2.js` | bộ nạp `initDot2Early`/`initDot2` (đối xứng `dot1.js`); solo tĩnh, online động |
+| `js/shared/protocol.js` | mã mới §12.1 (chỉ THÊM) |
+| `js/shared/channels.js` | `pickChannel`, `channelFate`, `followVerdict` thuần |
+| `js/shared/badges.js` | `BADGES` + `badgesFromProgress` thuần (nhãn vi/en tự viết) |
+| `js/shared/inapp.js` | `inAppBrowser(ua)` / `chromeIntentUrl(href)` / `platformOf(ua, touches)` nhận Zalo/Facebook/Messenger/Instagram/TikTok (dải nhắc, KHÔNG chặn chơi) |
+| `js/shared/footprints.js` | chỉ máy chủ dùng (bị loại khỏi bản dựng trang) |
+| `js/net/net.js` | CAPS 7, `sOn('channel'/'friendChannel')`, `net.social.follow/backToMain` |
+| `js/net/remote_feel.js` | VL-H thuần (chỉ import `vehfeel.js`) |
+| `js/net/telemetry_boot.js` | gửi telemetry một lần khi online sau hpReady |
+| `js/ui/account.js` + `accountmath.js` | bảng Tài khoản (Google, mã khôi phục, huy hiệu), nhắc sau 20 phút, dải trình duyệt trong ứng dụng |
+| `js/ui/channel.js` | nhãn "Kênh N", thẻ đang vãn + "Về Kênh 1" |
+| `js/ui/firstload.js` + `js/assetsizes.js` (SINH) | báo dung lượng + mẹo lúc tải |
+| `js/entrypoint.js` | điểm vào thuần cho nạp trước |
+| `css/account.css` + `css/channel.css` | kiểu dáng (thẻ/nút ≥ 48 px) |
+| `js/i18n_dot2.js` | TOÀN BỘ chuỗi Đợt 2 (`VI` + `EN`); D2-2 viết một lần |
+| `js/main.js` (chỉ D2-2) | móc `initDot2Early/initDot2`, `hp3d.lastPos`, relay sự kiện `channel` |
+
+Khoá lưu trên máy (client): `hp3d.lastPos`, `hp3d.gl.<accountId>`, `hp3d.nag.<accountId>`, `hp3d.recoverySaved.<accountId>`,
+`hp3d.badgesTried.<accountId>`, `hp3d.progress.v1` (không bao giờ bị xoá khi chuyển huy hiệu), `hp3d.bootProfile.v1`,
+`hp3d.inappOff` (theo phiên trang: `sessionStorage`).
+
+### 12.17 Kiểm thử Đợt 2
+
+Máy chủ (`server/test/*.test.js`, PGlite): mới `shared_dot2`, `snap_p2`, `channels`, `google`, `badges`, `telemetry`,
+`workers`, `relocate`; mở rộng `bots` và `shared_dot1` (kỳ vọng enum — chỉ THÊM khoá mới, không đổi giá trị cũ). Client
+(`tests/net/`): mới `snap_p2`, `channel_ui`, `account_ui`, `remote_feel`, `entrypoint`, `firstload`; `social_client` đổi mask
+CAPS 1 → 7 (bắt buộc bởi §2.2). Chạy một tệp client: `node --import ./tests/net/register.mjs --test tests/net/<tên>.test.mjs`
+(liệt kê TỆP, đừng truyền thư mục trên Windows). Bot thử tải thêm 3 kịch bản `burst_reconnect` (1.000 × 120 s),
+`channel_overflow` (300 × 180 s) và `killrestart` (200 × 120 s, CHỈ máy chủ thử: bắt buộc `--server-cmd`, từ chối cổng
+9100/9101 và `NODE_ENV=production`).
+
+### 12.18 Số đo (Opus chạy trên MÁY NÀY — CHỈ ĐỂ THAM KHẢO, không phải Docker)
+
+Windows, máy chủ thử cục bộ, PGlite, bot cùng máy. Đây **không** phải cổng nghiệm thu §0.11 (cổng đòi Docker/Linux).
+
+| Lượt đo | Kết quả |
+|---|---|
+| `ramp` 1.200, `NET_WORKERS=2` | vào được **95,3 %** (còn lại: `/v1/auth/guest` 429 + lọc tên bot 400, một IP); **0 CORRECT** người trung thực; tick p99 **24,7 ms**; snapshot p95 **198 B**; event-loop p99 **22,8 ms** (> mục tiêu 20); RSS **725 MB** |
+| `hotspot` 300 | vào được **96 %**; tick p99 **12,3 ms**; **≤ 96 bản ghi/snapshot** |
+| `burst_reconnect` 1.000 | **944** vào được (429); **944/944** trở lại sau khi cắt TCP; **878 RESUMED cùng netId**, p50 **2,0 s** / p99 **2,2 s**; 66 `ECONNREFUSED` (listen backlog của Windows) → vé mới → tiếp quản; tick p99 **27,8 ms**; event-loop p99 tới **450 ms** trong bão ⇒ **CHƯA đạt 1.000/1.000** |
+| `channel_overflow` 300 | Kênh 1: **170 người trong một ô 128 m** (= 150 `CHANNEL_HOT_CELL` + 20 FOLLOW, đúng §0.1); Kênh 2: **118**; **20/20 cặp FOLLOW** sang cùng kênh; tick p99 **4,3 ms** |
+| `killrestart` 200 | SIGKILL ở giây 45, máy chủ trở lại sau **1,6 s**; bạn bè **40/40**, huy hiệu **40/40**, liên kết Google **40/40** còn nguyên; vị trí lệch **≤ 30 s** ghi |
+| Ngân sách JS (bản phát hành, so mốc `dot3` lúc cắt nhánh) | **+21,7 KB gzip** (trần 30 KB); chơi một mình **0 yêu cầu** tới `/js/net/` |
+
+**Quyết định mặc định:** `NET_WORKERS` giữ **0** (quyết định chủ dự án 4) cho tới khi 1.200 bot trên Docker đạt tick p99
+< 25 ms; nếu không đạt thì chấp nhận ~600 người/máy nhà và báo số.
+
+### 12.19 Còn mở sau Đợt 2
+
+- **Cổng đo còn thiếu:** `ramp` 1.200 trên **Docker** với `NET_WORKERS=0` **so với** 2 và `--creds` (nhiều IP/thiết bị để
+  không dính 429 của một IP); 2.000 bot (`stress`); **A/B CPU + rác mỗi khung của VL-H trên 2 GPU** (RTX 4060 + iGPU 890M,
+  `full` và `lite`); `hpReady` A/B 5 lượt xen kẽ. Máy này không chạy Chrome/GPU trong phiên D2-17.
+- **Mã so với đặc tả — ghi theo MÃ:**
+  - `GET /admin/api/channels` trả `{channels: […]}` (spec không nêu hình dạng). Công tắc `BADGES_IMPORT` chỉ có **API**
+    `GET/POST /admin/api/badges`; **chưa có nút trên trang quản trị** (`server/admin/admin.js` ngoài danh sách tệp D2-9).
+  - Dọn `boot_stats` chạy **timer 6 giờ riêng** trong `api/telemetry.js` (cùng nhịp job netprobe) vì timer của
+    `api/netprobe.js` là closure nội bộ, không có móc dịch vụ.
+  - `POST /v1/auth/recovery/rotate` giới hạn **3 lần/24 giờ trượt**, không đặt lại lúc 00:00 giờ VN như chữ "3/ngày VN".
+  - `idToken` sai dạng/ > 4096 ký tự → **400 `bad_request`** (spec cho phép 400 hoặc 401 `google_bad_token`).
+  - Tài khoản bị cấm vẫn **link/unlink/rotate** được (chỉ login trả 403 `banned`).
+  - `js/shared/channels.js` chép mã `CHANNEL_REASON`/`ACTION_RESULT` thành hằng cục bộ (không import `protocol.js` theo §2.4),
+    có test đối chiếu; đầu vào hỏng tự chọn: `cellCount` thiếu = ô không nóng, `ccu` không đọc được = kênh đầy,
+    `sinceLastMs` thiếu = `RATE`. `badgesFromProgress`: `flowerIdx` không phải mảng = 0 bông (không dùng `flowers`).
+  - P2: tên hàm giải mã thực tế là `decodeS2C(input, pool, st)` (tham số thứ ba), không phải `decodeS2C(buf, st)`.
+  - HTTP `/v1/auth/options` **luôn 200**, không cần token (câu "tài khoản deleted → 401" ở §2.8 không áp cho route này).
+  - `relocate` chạy ở `/v1/join` (spawnHint) và lặp lại ở HELLO trong `gateway.js` với cùng chỉ mục toàn tiến trình; vị trí
+    dời chỉ được ghi CSDL ở lần flush 30 s bình thường.
+  - Bảng liên kết trên máy chỉ là **ghi nhớ phía client** (`hp3d.gl.<id>`): máy chủ không có route đọc trạng thái liên kết.
+    Nút "Đăng nhập bằng Google" ở màn tiêu đề dùng `mp-link` (vùng chạm nhỏ hơn 48 px).
+  - `js/i18n_dot2.js` **không có khoá "Tiếp tục"** cho thẻ đồng ý (dùng `delOk` "Đã hiểu" + `chatCancel` "Huỷ").
+  - `server/.env.example` **chưa có 12 khoá Đợt 2** (báo cáo từ D2-1; D2-17 không đọc `.env*` nên chưa kiểm lại).
+  - Chữ "Google" trong `privacy.html` chỉ nằm trong 3 cụm duyệt đích danh ở `tools/pages_manifest.json`
+    `provenanceAcknowledged` (Opus thêm khi gộp; chủ dự án xác nhận): "tài khoản
+    Google" ×5, "nút Google" ×3, "thư viện đăng nhập của Google" ×1.
+- **Chưa chạy:** diễn tập khôi phục THẬT trên Docker với bản sao lưu thật (D2-15 mới kiểm script + lịch; `-TestMode` không
+  gửi Telegram). (Ảnh Playwright bảng Tài khoản/nhãn kênh/"Theo bạn"/trang quản trị và `tests/pages` 36/36 đã chạy ở sóng D.)
+- **Chưa có hệ tiền** trong game (GĐ3) nên vế "giết máy chủ giữa chừng không mất tiền" của cổng §0.11 chỉ kiểm được phần
+  bạn bè/huy hiệu/liên kết/vị trí.
+- **Việc của đợt sau:** kênh ở tiến trình riêng / chia thành phố nhiều máy (chỉ khi đỉnh thật > 1.500 người); bảng thực thể
+  dùng chung + AOI trong worker; huy hiệu trên bảng tên (GĐ3); giới hạn kết nối theo IP cho `/play` (CGNAT 4G); UPS/đường điện.
