@@ -2679,6 +2679,20 @@ Windows, máy chủ thử cục bộ, PGlite, bot cùng máy. Đây **không** p
 - **Cổng đo còn thiếu:** `ramp` 1.200 trên **Docker** với `NET_WORKERS=0` **so với** 2 và `--creds` (nhiều IP/thiết bị để
   không dính 429 của một IP); 2.000 bot (`stress`); **A/B CPU + rác mỗi khung của VL-H trên 2 GPU** (RTX 4060 + iGPU 890M,
   `full` và `lite`); `hpReady` A/B 5 lượt xen kẽ. Máy này không chạy Chrome/GPU trong phiên D2-17.
+- **Số đo Docker 23/10/2026 (bản thử `-TestMode`, bot cùng máy, `INVITE_REQUIRED=false`, container `cpus:4`, bot→portal→game; đầy đủ:
+  `hp-world-work/dot2/load/REPORT.md`)** — ramp 1.144 CCU (95,3 % vào được: 56 bot bị lọc tên `guest_nick` + giới hạn `guestDevice` — `auth.js:202` chạy trước kiểm tên —, mọi cấu hình):
+
+| Cấu hình | tick p50 | **tick p99** | event-loop p99 | CPU game | RSS | CCU tick p99 < 25 ms |
+|---|---|---|---|---|---|---|
+| `NET_WORKERS=0` (2 lượt) | 12,0–12,9 ms | **59,2 / 59,3 ms** | 37,5 / 53,3 ms | 66–68 % lõi | 234–258 MB | **~600** |
+| `NET_WORKERS=2` | 3,7 ms | **30,7 ms** | 10,6 ms | 122 % | 282 MB | **~1.050** |
+| `NET_WORKERS=4` (thêm) | 4,8 ms | 34,4 ms | 18,5 ms | 162 % | 332 MB | ~1.000 |
+
+  Snapshot p95 189–241 B; 0 CORRECT; 0 lỗi giải mã; thang L0. **Cổng §7.4 không đạt** (không cấu hình nào < 25 ms ở 1.144)
+  → `NET_WORKERS` giữ 0; ~550–600 người/máy nhà (NW0); NW2 ~1.000 là dữ liệu để chủ dự án quyết định lại. `burst_reconnect`: mọi bot đã vào resume cùng netId
+  (NW0 944/944, NW2 755/755; p99 ~2 s) nhưng **chưa đạt 1.000/1.000** vì 56 bot tên bị lọc (+ lượt NW2 lặp chỉ 755 vào được, phần dư chưa giải thích). `channel_overflow` 300: tick p99 11,4 ms.
+  `killrestart` bỏ qua (harness chỉ giết tiến trình con tự bật). Còn thiếu: tên bot không bị lọc, đo NW2 không qua portal
+  (portal ~100 % một lõi ở NW≥2), `stress` 2.000, A/B GPU.
 - **Mã so với đặc tả — ghi theo MÃ:**
   - `GET /admin/api/channels` trả `{channels: […]}` (spec không nêu hình dạng). Công tắc `BADGES_IMPORT` chỉ có **API**
     `GET/POST /admin/api/badges`; **chưa có nút trên trang quản trị** (`server/admin/admin.js` ngoài danh sách tệp D2-9).
