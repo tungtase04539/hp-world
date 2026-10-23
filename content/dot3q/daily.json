@@ -1,0 +1,808 @@
+{
+  "quests": [
+    {
+      "id": "daily.station",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Chỉ đường ga",
+        "en": "Station directions"
+      },
+      "summary": {
+        "vi": "Ghé chỉ đường ga bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for station directions in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "station",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "man_ga",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.opera",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Góc quảng trường",
+        "en": "Square corner"
+      },
+      "summary": {
+        "vi": "Ghé góc quảng trường bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for square corner in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "opera",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "man_ga",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.quanhoa",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Hoa buổi sáng",
+        "en": "Morning flowers"
+      },
+      "summary": {
+        "vi": "Ghé hoa buổi sáng bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for morning flowers in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "quanhoa",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "thao_hoa",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.lechan",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Lối tới tượng",
+        "en": "Monument path"
+      },
+      "summary": {
+        "vi": "Ghé lối tới tượng bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for monument path in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "lechan",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "lechan",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "thao_hoa",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.lake",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Vòng hồ nhỏ",
+        "en": "Short lake walk"
+      },
+      "summary": {
+        "vi": "Ghé vòng hồ nhỏ bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for short lake walk in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "loc_ho"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "lake",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "loc_ho",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.market",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Giỏ chợ",
+        "en": "Market basket"
+      },
+      "summary": {
+        "vi": "Ghé giỏ chợ bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for market basket in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "market",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "truc_so",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.cathedral",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Góc nhìn phố",
+        "en": "Street view"
+      },
+      "summary": {
+        "vi": "Ghé góc nhìn phố bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for street view in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "cathedral",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "cathedral",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "phuc_anh",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.postoffice",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Thư đi đúng hướng",
+        "en": "The letter finds its way"
+      },
+      "summary": {
+        "vi": "Ghé thư đi đúng hướng bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for the letter finds its way in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "postoffice",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "postoffice",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "nghiem_buu",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.museum",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Một dòng bảng tin",
+        "en": "A notice board line"
+      },
+      "summary": {
+        "vi": "Ghé một dòng bảng tin bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for a notice board line in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "museum",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "museum",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "truc_so",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.bridge",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Nhịp cầu",
+        "en": "Bridge rhythm"
+      },
+      "summary": {
+        "vi": "Ghé nhịp cầu bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for bridge rhythm in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "bridge",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "bridge",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "phuc_anh",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.dennghe",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Lối đi yên",
+        "en": "Quiet walkway"
+      },
+      "summary": {
+        "vi": "Ghé lối đi yên bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for quiet walkway in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "dennghe",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "dennghe",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "thao_hoa",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    },
+    {
+      "id": "daily.dinhhk",
+      "version": 1,
+      "kind": "daily",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Bậc cửa rộng",
+        "en": "Wide doorstep"
+      },
+      "summary": {
+        "vi": "Ghé bậc cửa rộng bằng một trong hai cách, khoảng 5 phút.",
+        "en": "Visit for wide doorstep in either of two ways, about five minutes."
+      },
+      "giver": {
+        "npcId": "loc_ho"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "goto",
+          "text": {
+            "vi": "Đi ngang mốc công cộng hoặc hỏi người trực.",
+            "en": "Pass the public marker or ask the attendant."
+          },
+          "target": {
+            "landmarkId": "dinhhk",
+            "radiusM": 25
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "text": {
+                "vi": "Đi tới điểm công cộng.",
+                "en": "Walk to the public place."
+              },
+              "target": {
+                "landmarkId": "dinhhk",
+                "radiusM": 25
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "text": {
+                "vi": "Hỏi nhân vật tại điểm công cộng.",
+                "en": "Ask the city character at a public place."
+              },
+              "target": {
+                "npcId": "loc_ho",
+                "radiusM": 4
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 10
+        }
+      }
+    }
+  ]
+}

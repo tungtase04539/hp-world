@@ -1,0 +1,1332 @@
+{
+  "quests": [
+    {
+      "id": "job.shipper.l1",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Giao kiện cấp 1",
+        "en": "Deliver a parcel level 1"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
+        "en": "System job at level 1, with a public destination."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.shipper.l5",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Giao kiện cấp 5",
+        "en": "Deliver a parcel level 5"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
+        "en": "System job at level 5, with a public destination."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "shipper",
+          "level": 5
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.shipper.l10",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Giao kiện cấp 10",
+        "en": "Deliver a parcel level 10"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
+        "en": "System job at level 10, with a public destination."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "shipper",
+          "level": 10
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.xeom.l1",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Đưa khách NPC cấp 1",
+        "en": "Carry a city passenger level 1"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
+        "en": "System job at level 1, with a public destination."
+      },
+      "giver": {
+        "npcId": "hien_lai"
+      },
+      "requires": {
+        "feature": "QUEST3_XE2_BIKE_SEAT_READY"
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "hien_lai",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.xeom.l5",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Đưa khách NPC cấp 5",
+        "en": "Carry a city passenger level 5"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
+        "en": "System job at level 5, with a public destination."
+      },
+      "giver": {
+        "npcId": "hien_lai"
+      },
+      "requires": {
+        "all": [
+          {
+            "jobLevel": {
+              "id": "xeom",
+              "level": 5
+            }
+          },
+          {
+            "feature": "QUEST3_XE2_BIKE_SEAT_READY"
+          }
+        ]
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "hien_lai",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.xeom.l10",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Đưa khách NPC cấp 10",
+        "en": "Carry a city passenger level 10"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
+        "en": "System job at level 10, with a public destination."
+      },
+      "giver": {
+        "npcId": "hien_lai"
+      },
+      "requires": {
+        "all": [
+          {
+            "jobLevel": {
+              "id": "xeom",
+              "level": 10
+            }
+          },
+          {
+            "feature": "QUEST3_XE2_BIKE_SEAT_READY"
+          }
+        ]
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "hien_lai",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.taxi.l1",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Đưa khách tới bến cấp 1",
+        "en": "Drive a passenger to the stop level 1"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
+        "en": "System job at level 1, with a public destination."
+      },
+      "giver": {
+        "npcId": "hien_lai"
+      },
+      "requires": {
+        "feature": "QUEST3_XE2_CAR_SEAT_READY"
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "hien_lai",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.taxi.l5",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Đưa khách tới bến cấp 5",
+        "en": "Drive a passenger to the stop level 5"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
+        "en": "System job at level 5, with a public destination."
+      },
+      "giver": {
+        "npcId": "hien_lai"
+      },
+      "requires": {
+        "all": [
+          {
+            "jobLevel": {
+              "id": "taxi",
+              "level": 5
+            }
+          },
+          {
+            "feature": "QUEST3_XE2_CAR_SEAT_READY"
+          }
+        ]
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "hien_lai",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.taxi.l10",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Đưa khách tới bến cấp 10",
+        "en": "Drive a passenger to the stop level 10"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
+        "en": "System job at level 10, with a public destination."
+      },
+      "giver": {
+        "npcId": "hien_lai"
+      },
+      "requires": {
+        "all": [
+          {
+            "jobLevel": {
+              "id": "taxi",
+              "level": 10
+            }
+          },
+          {
+            "feature": "QUEST3_XE2_CAR_SEAT_READY"
+          }
+        ]
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "hien_lai",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.quancoc.l1",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Phục vụ quán cấp 1",
+        "en": "Serve at a street stall level 1"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
+        "en": "System job at level 1, with a public destination."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.quancoc.l5",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Phục vụ quán cấp 5",
+        "en": "Serve at a street stall level 5"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
+        "en": "System job at level 5, with a public destination."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "quancoc",
+          "level": 5
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.quancoc.l10",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Phục vụ quán cấp 10",
+        "en": "Serve at a street stall level 10"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
+        "en": "System job at level 10, with a public destination."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "quancoc",
+          "level": 10
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.guide.l1",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Dẫn đường cấp 1",
+        "en": "Guide a visitor level 1"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
+        "en": "System job at level 1, with a public destination."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.guide.l5",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Dẫn đường cấp 5",
+        "en": "Guide a visitor level 5"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
+        "en": "System job at level 5, with a public destination."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "guide",
+          "level": 5
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.guide.l10",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Dẫn đường cấp 10",
+        "en": "Guide a visitor level 10"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
+        "en": "System job at level 10, with a public destination."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "guide",
+          "level": 10
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.photographer.l1",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Chụp góc phố cấp 1",
+        "en": "Photograph a street corner level 1"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
+        "en": "System job at level 1, with a public destination."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.photographer.l5",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Chụp góc phố cấp 5",
+        "en": "Photograph a street corner level 5"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
+        "en": "System job at level 5, with a public destination."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "photographer",
+          "level": 5
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.photographer.l10",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Chụp góc phố cấp 10",
+        "en": "Photograph a street corner level 10"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
+        "en": "System job at level 10, with a public destination."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "photographer",
+          "level": 10
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.fisher.l1",
+      "version": 1,
+      "kind": "job",
+      "status": "draft",
+      "phase": "personal",
+      "title": {
+        "vi": "Giữ bến sạch cấp 1",
+        "en": "Keep the dock clean level 1"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
+        "en": "System job at level 1, with a public destination."
+      },
+      "giver": {
+        "npcId": "sau_bien3"
+      },
+      "requires": {
+        "feature": "QUEST3_DOSON_READY"
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "sau_bien3",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "port",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.fisher.l5",
+      "version": 1,
+      "kind": "job",
+      "status": "draft",
+      "phase": "personal",
+      "title": {
+        "vi": "Giữ bến sạch cấp 5",
+        "en": "Keep the dock clean level 5"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
+        "en": "System job at level 5, with a public destination."
+      },
+      "giver": {
+        "npcId": "sau_bien3"
+      },
+      "requires": {
+        "all": [
+          {
+            "jobLevel": {
+              "id": "fisher",
+              "level": 5
+            }
+          },
+          {
+            "feature": "QUEST3_DOSON_READY"
+          }
+        ]
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "sau_bien3",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "port",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.fisher.l10",
+      "version": 1,
+      "kind": "job",
+      "status": "draft",
+      "phase": "personal",
+      "title": {
+        "vi": "Giữ bến sạch cấp 10",
+        "en": "Keep the dock clean level 10"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
+        "en": "System job at level 10, with a public destination."
+      },
+      "giver": {
+        "npcId": "sau_bien3"
+      },
+      "requires": {
+        "all": [
+          {
+            "jobLevel": {
+              "id": "fisher",
+              "level": 10
+            }
+          },
+          {
+            "feature": "QUEST3_DOSON_READY"
+          }
+        ]
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "sau_bien3",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "port",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.musician.l1",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Gõ nhịp phố cấp 1",
+        "en": "Play a street rhythm level 1"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
+        "en": "System job at level 1, with a public destination."
+      },
+      "giver": {
+        "npcId": "mai_nhac"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "mai_nhac",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.musician.l5",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Gõ nhịp phố cấp 5",
+        "en": "Play a street rhythm level 5"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
+        "en": "System job at level 5, with a public destination."
+      },
+      "giver": {
+        "npcId": "mai_nhac"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "musician",
+          "level": 5
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "mai_nhac",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "job.musician.l10",
+      "version": 1,
+      "kind": "job",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Gõ nhịp phố cấp 10",
+        "en": "Play a street rhythm level 10"
+      },
+      "summary": {
+        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
+        "en": "System job at level 10, with a public destination."
+      },
+      "giver": {
+        "npcId": "mai_nhac"
+      },
+      "requires": {
+        "jobLevel": {
+          "id": "musician",
+          "level": 10
+        }
+      },
+      "repeat": {
+        "mode": "cooldown",
+        "cooldownS": 600
+      },
+      "steps": [
+        {
+          "id": "accept",
+          "kind": "talk",
+          "text": {
+            "vi": "Nhận việc từ người điều phối.",
+            "en": "Accept the job from the coordinator."
+          },
+          "target": {
+            "npcId": "mai_nhac",
+            "radiusM": 4
+          }
+        },
+        {
+          "id": "work",
+          "kind": "job",
+          "text": {
+            "vi": "Làm đủ chặng được máy chủ xác nhận.",
+            "en": "Complete the server-verified route."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {}
+    }
+  ]
+}

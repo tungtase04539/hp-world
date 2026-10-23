@@ -1,0 +1,185 @@
+{
+  "npcs": [
+    {
+      "id": "man_ga",
+      "name": {
+        "vi": "Cô Mận",
+        "en": "Ms. Man"
+      },
+      "landmarkId": "station",
+      "hours": [
+        6,
+        14
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "notice_board"
+      }
+    },
+    {
+      "id": "nghiem_buu",
+      "name": {
+        "vi": "Bác Nghiêm",
+        "en": "Mr. Nghiem"
+      },
+      "landmarkId": "postoffice",
+      "hours": [
+        8,
+        16
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "post_notice"
+      }
+    },
+    {
+      "id": "thao_hoa",
+      "name": {
+        "vi": "Chị Thảo",
+        "en": "Ms. Thao"
+      },
+      "landmarkId": "quanhoa",
+      "hours": [
+        7,
+        18
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "flower_board"
+      }
+    },
+    {
+      "id": "loc_ho",
+      "name": {
+        "vi": "Chú Lộc",
+        "en": "Mr. Loc"
+      },
+      "landmarkId": "lake",
+      "hours": [
+        6,
+        12
+      ],
+      "hourRanges": [
+        [6, 12],
+        [16, 21]
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "lake_board"
+      }
+    },
+    {
+      "id": "truc_so",
+      "name": {
+        "vi": "Bác Trực",
+        "en": "Mr. Truc"
+      },
+      "landmarkId": "market",
+      "hours": [
+        9,
+        17
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "book_board"
+      }
+    },
+    {
+      "id": "yen_tra",
+      "name": {
+        "vi": "Chị Yến",
+        "en": "Ms. Yen"
+      },
+      "landmarkId": "lake",
+      "hours": [
+        8,
+        22
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "tea_board"
+      }
+    },
+    {
+      "id": "hien_lai",
+      "name": {
+        "vi": "Anh Hiền",
+        "en": "Mr. Hien"
+      },
+      "landmarkId": "station",
+      "hours": [
+        6,
+        22
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "practice_board"
+      }
+    },
+    {
+      "id": "binh_giao",
+      "name": {
+        "vi": "Chị Bình",
+        "en": "Ms. Binh"
+      },
+      "landmarkId": "station",
+      "hours": [
+        6,
+        22
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "delivery_board"
+      }
+    },
+    {
+      "id": "phuc_anh",
+      "name": {
+        "vi": "Anh Phúc",
+        "en": "Mr. Phuc"
+      },
+      "landmarkId": "opera",
+      "hours": [
+        9,
+        20
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "photo_board"
+      }
+    },
+    {
+      "id": "sau_bien3",
+      "name": {
+        "vi": "Chú Sáu Biển",
+        "en": "Mr. Sau Bien"
+      },
+      "landmarkId": "port",
+      "hours": [
+        5,
+        12
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "dock_board"
+      },
+      "requires": "QUEST3_DOSON_READY"
+    },
+    {
+      "id": "mai_nhac",
+      "name": {
+        "vi": "Chị Mai",
+        "en": "Ms. Mai"
+      },
+      "landmarkId": "opera",
+      "hours": [
+        17,
+        22
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "music_board"
+      }
+    }
+  ]
+}

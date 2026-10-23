@@ -1,0 +1,539 @@
+{
+  "dialogues": [
+    {
+      "id": "dialogue.1_1",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Mảnh sổ không ghi người nhận; dòng đèn còn sáng là lời nhắc chờ khách lỡ chuyến.",
+            "en": "A page has no recipient; the lit lamp reminds someone to wait for a late passenger."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Một ngọn đèn ở ga giúp người đến muộn biết vẫn có người chờ.",
+            "en": "A station light tells late arrivals that someone is waiting."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.1_2",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Góc gấp ở Bưu điện chỉ về Quán hoa, chẳng phải thư quý.",
+            "en": "A folded corner at the post office points to the Flower Kiosks, not a valuable letter."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Góc giấy gấp hóa ra là một lời chỉ đường rất giản dị.",
+            "en": "The folded corner turns out to be a simple direction."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.1_3",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Bó hoa giấy cảm ơn người quét phố; không gửi riêng một ai.",
+            "en": "Paper flowers thank the street cleaners rather than one named person."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Bó hoa ấy dành cho mọi người âm thầm giữ phố sạch.",
+            "en": "Those flowers are for everyone who quietly keeps the street clean."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.2_1",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Vệt xanh là mực của quầy sửa sổ, không phải nước mưa.",
+            "en": "The blue mark is bookbinding ink, not rainwater."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Mực xanh trên trang giấy giữ lại cả một buổi chiều bên hồ.",
+            "en": "Blue ink on the page holds an afternoon beside the lake."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.2_2",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Một chiếc kẹp tự làm dẫn tới bác thợ đóng sổ và chuyện giúp nhau.",
+            "en": "A handmade clip leads to the bookbinder and small acts of kindness."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Chiếc kẹp nhỏ giữ các trang, còn lời cảm ơn giữ người gần nhau.",
+            "en": "The small clip holds pages; gratitude holds people close."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.2_3",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Hộp không khóa mất trang; hàng xóm đã chia nhau giữ hộ.",
+            "en": "The box did not lose its pages; neighbors kept them safe together."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Hộp rỗng vì những trang đã được hàng xóm gìn giữ.",
+            "en": "The box is empty because neighbors kept the pages safe."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.3_1",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Hai trang kể chuyện che mưa và chỉ đường cho khách lạ.",
+            "en": "Two pages recall shelter from rain and directions for a lost visitor."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Một trang che mưa, một trang chỉ đường: chuyện thường ngày cũng đẹp.",
+            "en": "One page offers shelter, another directions: ordinary kindness matters."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.3_2",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Hình đèn do hàng xóm tự đặt; chụp cây cầu khi phố lên đèn.",
+            "en": "The lamp symbol belongs to neighbors; photograph the bridge as lights come on."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Đèn cửa sổ là dấu hẹn của hàng xóm, chẳng phải một bí mật lớn.",
+            "en": "The window light is a neighborly signal, not a grand secret."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.3_3",
+      "version": 1,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Trang đầu chỉ ghi lời cảm ơn; bạn thêm một việc tốt của mình.",
+            "en": "The first page says thanks without a signature; add one kind act of your own."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hỏi về đồ vật",
+                "en": "Ask about the object"
+              },
+              "next": "end"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Hỏi về người giúp đỡ",
+                "en": "Ask about the helper"
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cuốn sổ không cần tên chủ; ai tử tế cũng có thể viết tiếp.",
+            "en": "The book needs no owner; anyone kind can add a page."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé",
+                "en": "Thank you"
+              },
+              "effect": {
+                "type": "openCodex",
+                "value": "story.kindness"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
