@@ -40,7 +40,7 @@ export const HELLO_FLAG = Object.freeze({ RESUME: 1 });   // RESUME: a 16-byte r
 // ---- SNAPSHOT flags -------------------------------------------------------------------------------------------------
 export const SNAP_FLAG = Object.freeze({
   KEYFRAME: 1,      // full AOI state: every visible entity is in ENTER; the client drops its slot table first
-  DELTA_P2: 2,      // reserved: P2 delta update records (not implemented in proto 1; decoders reject it)
+  DELTA_P2: 2,      // P2: UPDATE theo trường, chỉ cho kết nối có CAPS.SNAP2 (§2.3); no-arg decoders reject it
   DEGRADED: 4,      // the server is on degrade level ≥ L1 (informational)
 });
 
@@ -93,6 +93,8 @@ export const ACTION = Object.freeze({
   STAND: 23,
   OUTFIT: 24,      // arg = outfit id (0 = everyday clothes)
   PROP: 25,        // arg = held prop id (0 = empty hands)
+  FOLLOW: 26,      // Đợt 2: target = fno (my friend number) → switch to that friend's channel
+  CHANNEL_MOVE: 27, // Đợt 2: arg = destination channel; only 1 is accepted (back to the main channel)
 });
 
 // ---- EVENT types (S2C EVENT {type u16, args i32[≤ 8]}) — codes + params, the client localises with i18n.t() --------
@@ -112,6 +114,7 @@ export const EVENT = Object.freeze({
   FRIEND: 13,           // args: [FRIEND_KIND, fno, arg] — ADDED arg = 0 tea / 1 code; ONLINE/AREA arg = SPAWNS index + 1 (0 = hidden)
   BENCH: 14,            // args: [BENCH_KIND, benchIdx + 1, seat, freeHere 0|1, netId (JOINED/LEFT_OTHER) or 0]
   TRUST: 15,            // args: [level, nextLevel (−1 = none), waitS, needPlayS, needAgeS, reason, capsBits]
+  CHANNEL: 16,          // Đợt 2: args: [channel (1..), openCount, CHANNEL_REASON]
 });
 
 // EVENT PLAYTIME args[0]
@@ -126,9 +129,13 @@ export const CHAT_MODE_REASON = Object.freeze({
 });
 
 // ---- Đợt 1 (DOT1_SPEC §2.1) — capability handshake and social kinds ---------------------------------------------------
-export const CAPS = Object.freeze({ SOCIAL1: 1 });
+// Đợt 2 (DOT2_SPEC §2.1): SNAP2 = the connection decodes UPDATE P2 (§2.3); CHANNELS = it understands
+// EVENT CHANNEL and FRIEND_KIND.CHANNEL. Both bits belong to the CONNECTION and reset on every attach/RESUME.
+export const CAPS = Object.freeze({ SOCIAL1: 1, SNAP2: 2, CHANNELS: 4 });
 export const TEA_KIND = Object.freeze({ INVITE: 1, ACCEPTED: 2, DECLINED: 3, EXPIRED: 4 });
-export const FRIEND_KIND = Object.freeze({ ADDED: 1, REMOVED: 2, ONLINE: 3, OFFLINE: 4, AREA: 5 });
+// Đợt 2: CHANNEL = a friend is on another channel — EVENT FRIEND [6, fno, channel] (0 = same channel as me / unknown).
+export const FRIEND_KIND = Object.freeze({ ADDED: 1, REMOVED: 2, ONLINE: 3, OFFLINE: 4, AREA: 5, CHANNEL: 6 });
+export const CHANNEL_REASON = Object.freeze({ JOIN: 0, OVERFLOW: 1, FOLLOW: 2, MOVE: 3, DRAINING: 4, MEET: 5 });
 export const BENCH_KIND = Object.freeze({ SEATED: 1, LEFT: 2, JOINED: 3, LEFT_OTHER: 4 });
 export const TRUST_LEVEL = Object.freeze({ NEW: 0, KNOWN: 1, LOCAL: 2 });
 // One bit per grant computed by trustFor(); the EVENT TRUST capsBits field is the OR of the bits that are on.
@@ -211,4 +218,12 @@ export const API_ERR = Object.freeze({
   NOT_IN_WORLD: 'not_in_world',
   BAD_PLACE: 'bad_place',
   FRIEND_CONFIRM: 'friend_confirm',
+  // Đợt 2 (DOT2_SPEC §2.1): Google is opt-in and never creates an account; badges import runs once per account.
+  GOOGLE_DISABLED: 'google_disabled',
+  GOOGLE_BAD_TOKEN: 'google_bad_token',
+  GOOGLE_CONFLICT: 'google_conflict',
+  GOOGLE_ALREADY_LINKED: 'google_already_linked',
+  GOOGLE_NOT_LINKED: 'google_not_linked',
+  BADGES_DONE: 'badges_done',
+  BAD_PROGRESS: 'bad_progress',
 });
