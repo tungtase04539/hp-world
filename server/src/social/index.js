@@ -13,6 +13,7 @@ import * as friends from './friends.js';
 import * as bench from './bench.js';
 import * as meet from './meet.js';
 import * as dm from './dm.js';
+import * as mapPins from './map_pins.js';
 
 export function createSocial({ app, log }) {
   const actions = new Map();      // ACTION type → handler
@@ -114,7 +115,7 @@ export async function register(app) {
   const social = createSocial({ app, log });
   app.provide('social', social);
   // The per-feature modules fill these in: D1-8 emote, D1-9 friends, D1-10 bench, D1-11 meet, D1-12 dm.
-  for (const mod of [emote, friends, bench, meet, dm]) mod.register(app, social);
+  for (const mod of [emote, friends, bench, meet, dm, mapPins]) mod.register(app, social);
   app.bus.on('social:caps', ({ session } = {}) => { if (session) social.caps(session); });
   app.bus.on('player:leave', ({ session } = {}) => { if (session) social.leave(session); });
 }

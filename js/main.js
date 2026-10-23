@@ -18,7 +18,7 @@ import { t, tx, tf, setLang, onLangChange } from './i18n.js';
 import * as ui from './ui.js';
 import * as audio from './audio.js';
 import * as quests from './quests.js';
-import { initMinimap, drawMinimap } from './minimap.js';
+import { initMinimap, drawMinimap, drawGuidance } from './map2/index.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
@@ -254,7 +254,10 @@ const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData c
 const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
-initMinimap();
+initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
+  yaw: pState.mounted ? pState.mounted.heading : pState.yaw,
+  speed: pState.mounted ? Math.abs(pState.mounted.vel || 0) : 0,
+  type: pState.mounted?.type || null }), social: () => net?.social?.http });
 
 // (gán castShadow/_noCast đã chuyển vào world.freezeStatic — PHẢI chạy TRƯỚC merge-pass,
 //  vì merge nuốt tên roads_*/sidewalk_* vào mesh gộp mrg*)
@@ -1010,6 +1013,7 @@ function animate() {
     if (minimapTimer > 0.1) {
       minimapTimer = 0;
       drawMinimap(pState.pos.x, pState.pos.z, pState.mounted ? pState.mounted.heading : pState.yaw, net ? net.markers() : undefined);
+      drawGuidance(camera, pState.pos);
     }
 
     // shadow map: mặt trời trôi rất chậm — render bóng 8Hz thay vì mỗi khung

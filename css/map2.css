@@ -1,0 +1,33 @@
+#minimap { cursor:pointer; pointer-events:auto; touch-action:manipulation; border:2px solid #f7e4c6; border-radius:14px; box-shadow:0 6px 22px #0925359c; }
+#minimap:focus-visible { outline:3px solid #e45b3e; }
+#map2[hidden] { display:none; }
+#map2 { position:fixed; inset:0; z-index:48; display:flex; flex-direction:column; background:#172b35; color:#f6f0dc; font:14px/1.4 system-ui,sans-serif; padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); box-sizing:border-box; }
+#map2 button,#map2 input { font:inherit; }
+#map2 button { cursor:pointer; border:1px solid #b6bdac; border-radius:9px; background:#28434d; color:#fff5dc; min-height:36px; padding:5px 10px; }
+#map2 button:focus-visible,#map2 input:focus-visible { outline:2px solid #ffc679; }
+#map2 header { display:flex; align-items:center; gap:16px; min-height:43px; }
+#map2 header strong { letter-spacing:.1em; font:700 16px Georgia,serif; color:#f8d7a2; }
+#map2Info { flex:1; color:#bcd1ce; }
+#map2Close { font-size:24px!important; width:40px; }
+.map2Tools { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0; }
+#map2Search { min-width:180px; flex:1 1 240px; border:1px solid #a9c3c3; border-radius:9px; background:#ecf3ec; padding:8px 10px; color:#122b35; }
+#map2Results { display:flex; gap:4px; overflow-x:auto; max-height:42px; }
+#map2Results:empty { display:none; }
+#map2Results button { white-space:nowrap; }
+#map2View { position:relative; flex:1; min-height:150px; overflow:hidden; border:2px solid #d2aa73; border-radius:13px; }
+#map2Canvas { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+#map2Canvas:active { cursor:grabbing; }
+#map2Status { position:absolute; left:9px; bottom:9px; padding:3px 9px; border-radius:20px; background:#1c313ac9; pointer-events:none; }
+#map2 footer { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding-top:7px; }
+#map2Layers { display:flex; flex-wrap:wrap; gap:4px 12px; }
+#map2Layers label { white-space:nowrap; cursor:pointer; }
+#map2Layers input { accent-color:#e67b4c; }
+#map2Pins { display:flex; gap:4px; overflow-x:auto; max-width:100%; }
+.map2Pin { display:flex; flex:none; align-items:center; gap:3px; }
+.map2Pin input[type=color] { width:29px; height:29px; border:0; background:transparent; padding:0; }
+.map2Pin select { max-width:120px; min-height:30px; }
+.map2Legend { color:#bdd0c8; font-size:11px; margin-left:auto; }
+#map2Guidance { position:fixed; inset:0; z-index:19; pointer-events:none; width:100%; height:100%; }
+#map2Turn { position:fixed; z-index:22; top:max(86px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); pointer-events:none; background:#1a3549df; color:#fff4d7; border:1px solid #f2bd78; border-radius:20px; padding:7px 15px; font:600 13px system-ui; box-shadow:0 3px 12px #102b37aa; max-width:80vw; text-align:center; }
+#map2Turn[hidden] { display:none; }
+@media(max-width:600px) { #map2 { font-size:12px; } #map2 header strong { font-size:12px; } #map2 header { gap:7px; } #map2 .map2Tools button { min-height:32px; padding:4px 7px; } #map2 footer { max-height:104px; overflow:auto; } #map2Layers { gap:2px 8px; } .map2Legend { margin-left:0; } }
