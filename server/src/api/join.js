@@ -109,7 +109,11 @@ export function register(app) {
         if (pl) { sp = jitteredSpawn(pl, ignoredMeet ? 'meet_ignored' : 'khu'); persistPos = true; }
       }
       if (!sp) {
-        const normal = chooseSpawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw });
+        // D2-10: a saved position the city data has built over → id 'relocated' (nearest free spot, §2.5). The config
+        // key lands with D2-1; read it as config.relocateRadiusM ?? 60 meanwhile (Sóng A). resume/meet/place never come here.
+        const fp = app.has('footprints') ? app.get('footprints') : null;
+        const normal = chooseSpawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw },
+          Math.random, fp, app.config.relocateRadiusM ?? 60);
         sp = ignoredMeet ? { ...normal, id: 'meet_ignored' } : normal;
       }
       // The gateway loads characters.pos_* at HELLO, so a used link/place is saved BEFORE the ticket is issued

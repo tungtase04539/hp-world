@@ -16,6 +16,9 @@ import { createBus, createTimers, createServices } from './app.js';
 import { nowMs } from '../../js/shared/clock.js';
 import { PROTO_VERSION } from '../../js/shared/protocol.js';
 import { NET } from '../../js/shared/constants.js';
+import { createFootprints } from '../../js/shared/footprints.js';
+import { RB_B64 } from '../../js/buildings_real.js';
+import { LM_POLY, LM_PARTS } from '../../js/landmark_polys.js';
 
 import * as alerts from './alerts.js';
 import * as chat from './chat/index.js';
@@ -25,6 +28,7 @@ import * as validate from './game/validate.js';
 import * as aoi from './game/aoi.js';
 import * as encoder from './game/encoder.js';
 import * as session from './game/session.js';
+import { setFootprints } from './game/spawn.js';
 import * as playtime from './game/playtime.js';
 import * as trust from './social/trust.js';
 import * as resume from './game/resume.js';
@@ -96,6 +100,14 @@ export async function startServer({ config, env, envFile, overrides, log, featur
   async function startRest() {
     const mig = await migrate(db, { log: log.child({ mod: 'migrate' }) });
 
+    // D2-10: one 2D footprint index (real buildings RB + landmark footprints) for the whole process, and the id
+    // /healthz reports (= sha of the same footprint data, 12 hex). RELOCATE_RADIUS_M lands with D2-1 (Sóng A).
+    const footprints = createFootprints();
+    setFootprints(footprints, config.relocateRadiusM ?? 60);
+    const worldId = crypto.createHash('sha256')
+      .update(RB_B64).update(JSON.stringify(LM_POLY)).update(JSON.stringify(LM_PARTS))
+      .digest('hex').slice(0, 12);
+
     const limits = { maxPayload: NET.MAX_C2S_BYTES, idleTimeout: NET.IDLE_TIMEOUT_S, maxBackpressure: NET.MAX_BACKPRESSURE, bodyLimit: config.httpBodyLimit };
     const gameT = await createTransport({ kind: config.transport, log: log.child({ mod: 'transport' }), limits, trustProxy: config.trustProxy });
     undo.push(() => gameT.close());
@@ -127,7 +139,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       if (Date.now() - dbOk.at > 1000) {
         try { const ms = await db.ping(); dbOk = { at: Date.now(), ok: true, ms }; } catch { dbOk = { at: Date.now(), ok: false, ms: -1 }; }
       }
-      return { ok: dbOk.ok, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: dbOk.ok ? 'ok' : 'error', dbMs: Math.round(dbOk.ms * 100) / 100, ccu: gameT.connections, serverTime: nowMs() };
+      return { ok: dbOk.ok, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, world: worldId, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: dbOk.ok ? 'ok' : 'error', dbMs: Math.round(dbOk.ms * 100) / 100, ccu: gameT.connections, serverTime: nowMs() };
     };
     const healthRoute = async (req, res) => { const h = await health(); res.json(h, h.ok ? 200 : 503); };
     http.get('/healthz', healthRoute);
@@ -154,6 +166,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       ports: { game: 0, admin: 0 },
       stop: null,
     };
+    app.provide('footprints', footprints);   // D2-10: đọc ở api/join.js (game/spawn.js giữ bản mặc định cho gateway)
 
     for (const [name, mod] of features) {
       if (typeof mod.register !== 'function') throw new Error(`feature ${name} has no register(app)`);

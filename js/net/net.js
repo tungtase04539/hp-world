@@ -773,6 +773,11 @@ function build(deps) {
       // D1-13: D1-20 nghe sự kiện này để hiện banner / câu meetIgnored rồi xoá hash.
       sJoined = { spawnHint: r.spawnHint || null };
       sEmit('joined', sJoined);
+      // D2-10: chỗ đứng lưu nay nằm trong nhà mới dựng → máy chủ dời ra phố gần đó; nói cho người chơi biết (lời: i18n Đợt 2).
+      if (r.spawnHint && r.spawnHint.id === 'relocated') {
+        if (chat) chat.system(t('relocated'));
+        if (ui && ui.toast) ui.toast(t('relocated'), 8000);
+      }
       if (!started) setErr('');    // vào được: xoá lời báo cũ (hàng chờ / lỗi) còn trên màn tiêu đề
       if (conn !== 'lost') conn = 'connecting';
       startConnectWatch();         // hạn WELCOME: hết hạn mà chưa live → Khám phá (NET-NEVER-LIVE-STUCK)

@@ -90,6 +90,10 @@
     {
       "glob": "js/lm/_dummy.js",
       "why": "LMPROC: bảng mẫu kiểm hạ tầng địa danh tự dựng (chỉ ?lmproc=dummy khi QA cục bộ) — không phát hành"
+    },
+    {
+      "glob": "js/shared/footprints.js",
+      "why": "Đợt 2 (D2-10): chỉ máy chủ dùng — dời người kẹt trong nhà (giải mã RB + LM_POLY/LM_PARTS); trình duyệt không import, giữ khỏi bản phát hành"
     }
   ],
   "glb": {
