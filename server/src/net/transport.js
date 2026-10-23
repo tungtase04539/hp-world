@@ -23,6 +23,7 @@
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { NET } from '../../../js/shared/constants.js';
+import { createWorkerTransport } from './workers.js';
 
 const require = createRequire(import.meta.url);
 
@@ -72,17 +73,27 @@ const STATUS = http.STATUS_CODES;
 
 export async function createTransport(opts = {}) {
   const kind = opts.kind || 'auto';
+  const workers = Math.max(0, Math.min(8, Math.trunc(Number(opts.workers) || 0)));
   if (kind === 'uws' || kind === 'auto') {
     const u = loadUws();
-    if (u) return createUwsTransport(u, opts);
+    if (u) {
+      // D2-5: workers > 0 → K worker threads own the WebSocket I/O (and proxy HTTP back to this thread).
+      if (workers > 0) return createWorkerTransport(u, { ...opts, workers });
+      return createUwsTransport(u, opts);
+    }
     if (kind === 'uws') throw new Error('transport: uWebSockets.js failed to load: ' + (loadUws.error?.message || 'unknown'));
     opts.log?.warn('uWebSockets.js unavailable, falling back to ws', { err: loadUws.error?.message });
+  }
+  // TRANSPORT=ws cannot carry child Apps: NET_WORKERS > 0 degrades to the single-thread transport, warned ONCE.
+  if (workers > 0 && !createTransport._warnedWorkers) {
+    createTransport._warnedWorkers = true;
+    opts.log?.warn('transport: NET_WORKERS ignored because TRANSPORT=ws (single-thread transport)', { workers });
   }
   return createWsTransport(opts);
 }
 
-// shared bookkeeping
-function base(opts) {
+// shared bookkeeping (also used by net/workers.js for the multi-thread transport)
+export function base(opts) {
   const limits = { ...DEFAULT_LIMITS, ...(opts.limits || {}) };
   const routes = new Map();
   const guards = [];
@@ -237,6 +248,7 @@ function createUwsTransport(uWS, opts) {
 
   return {
     kind: 'uws',
+    workers: 0,                                    // D2-5: single-thread transport — see net/workers.js
     onHttp: (fn) => b.setHttp(fn),
     route: (path, handlers) => { b.routes.set(path, handlers); },
     guard: (fn) => { b.guards.push(fn); },
@@ -396,6 +408,7 @@ async function createWsTransport(opts) {
 
   return {
     kind: 'ws',
+    workers: 0,
     onHttp: (fn) => b.setHttp(fn),
     route: (path, handlers) => { b.routes.set(path, handlers); },
     guard: (fn) => { b.guards.push(fn); },

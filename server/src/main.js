@@ -115,7 +115,20 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       .digest('hex').slice(0, 12);
 
     const limits = { maxPayload: NET.MAX_C2S_BYTES, idleTimeout: NET.IDLE_TIMEOUT_S, maxBackpressure: NET.MAX_BACKPRESSURE, bodyLimit: config.httpBodyLimit };
-    const gameT = await createTransport({ kind: config.transport, log: log.child({ mod: 'transport' }), limits, trustProxy: config.trustProxy });
+    // D2-5: NET_WORKERS > 0 moves the WebSocket I/O into K worker threads (TRANSPORT=ws → stays single-thread with a
+    // warning). A dead worker raises one Telegram alert through the bus; too many respawns stop the server cleanly so
+    // the supervisor restarts it.
+    let appRef = null;
+    const gameT = await createTransport({
+      kind: config.transport, log: log.child({ mod: 'transport' }), limits, trustProxy: config.trustProxy,
+      workers: config.net.workers,
+      onAlert: (kind, text) => { try { bus.emit('alert', { kind, text }); } catch (e) { log.error('alert emit failed', { err: e }); } },
+      onFatal: (reason) => {
+        log.error('transport fatal — stopping the server', { reason });
+        if (isMain) process.exitCode = 1;   // CLI/supervisor sees a failure; a test process keeps its own exit code
+        Promise.resolve().then(() => appRef?.stop(reason)).catch(() => {});
+      },
+    });
     undo.push(() => gameT.close());
     const adminT = await createTransport({ kind: gameT.kind, log: log.child({ mod: 'transport-admin' }), limits, trustProxy: 'none' });
     undo.push(() => adminT.close());
@@ -145,7 +158,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       if (Date.now() - dbOk.at > 1000) {
         try { const ms = await db.ping(); dbOk = { at: Date.now(), ok: true, ms }; } catch { dbOk = { at: Date.now(), ok: false, ms: -1 }; }
       }
-      return { ok: dbOk.ok, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, world: worldId, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: dbOk.ok ? 'ok' : 'error', dbMs: Math.round(dbOk.ms * 100) / 100, ccu: gameT.connections, serverTime: nowMs() };
+      return { ok: dbOk.ok, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, workers: gameT.workers ?? 0, world: worldId, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: dbOk.ok ? 'ok' : 'error', dbMs: Math.round(dbOk.ms * 100) / 100, ccu: gameT.connections, serverTime: nowMs() };
     };
     const healthRoute = async (req, res) => { const h = await health(); res.json(h, h.ok ? 200 : 503); };
     http.get('/healthz', healthRoute);
@@ -161,6 +174,9 @@ export async function startServer({ config, env, envFile, overrides, log, featur
         guard: (fn) => gameT.guard(fn),
         get connections() { return gameT.connections; },
         get kind() { return gameT.kind; },
+        get workers() { return gameT.workers ?? 0; },
+        // TEST-ONLY (D2-5): kill worker i for real (uncaught exception in that thread) — exercises the respawn path.
+        _crashWorker: (i) => gameT._crashWorker?.(i),
       },
       provide: services.provide, replace: services.replace, get: services.get, has: services.has, services: services.names,
       onStop: (fn) => { stopHooks.push(fn); },
@@ -172,6 +188,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       ports: { game: 0, admin: 0 },
       stop: null,
     };
+    appRef = app;
     app.provide('footprints', footprints);   // D2-10: đọc ở api/join.js (game/spawn.js giữ bản mặc định cho gateway)
     if (typeof googleVerify === 'function') app.provide('googleVerify', googleVerify);   // D2-3: chỉ thay phần chữ ký
 
