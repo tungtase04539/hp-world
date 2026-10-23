@@ -38,6 +38,7 @@ import * as gateway from './game/gateway.js';
 import * as social from './social/index.js';
 import * as auth from './api/auth.js';
 import * as google from './api/google.js';
+import * as badges from './api/badges.js';
 import * as join from './api/join.js';
 import * as moderation from './api/moderation.js';
 import * as netprobe from './api/netprobe.js';
@@ -62,6 +63,7 @@ export const FEATURES = Object.freeze([
   ['social', social],
   ['api/auth', auth],
   ['api/google', google],
+  ['api/badges', badges],
   ['api/join', join],
   ['api/moderation', moderation],
   ['api/netprobe', netprobe],

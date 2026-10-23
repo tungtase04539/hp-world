@@ -58,7 +58,12 @@ export function register(app) {
   // gateway.js). The override is deliberately NOT persisted: it is lost when the server restarts (the page says so).
   let chatFreeOverride = null;
   const chatFreeText = () => (chatFreeOverride ?? app.config.safety.chatFreeText);
-  app.provide('safetySwitch', { chatFreeText });
+  // Đợt 2 D2-9 — the runtime "Nhập huy hiệu" switch (BADGES_IMPORT), same pattern: the override lives here because
+  // app.config is deep-frozen, is not persisted (a restart returns to the config value), and api/badges.js reads it
+  // through this service (missing service → config; a throwing switch → import CLOSED, fail closed).
+  let badgesImportOverride = null;
+  const badgesImport = () => (badgesImportOverride ?? app.config.badgesImport);
+  app.provide('safetySwitch', { chatFreeText, badgesImport });
 
   app.provide('invites', { normalize: normalizeInviteCode, hash: hashInviteCode, generate: generateInviteCode,
     createBatch: (o) => createInviteBatch(app.db, o), listBatches: () => listInviteBatches(app.db) });
@@ -474,6 +479,23 @@ export function register(app) {
     await audit(req, 'chat_free_text', null, { from, to });
     app.bus.emit('safety:switch', {});
     return { ok: true, chatFreeText: to, configChatFreeText: app.config.safety.chatFreeText, overridden: chatFreeOverride !== null };
+  }, A);
+
+  // Đợt 2 D2-9 — the BADGES_IMPORT runtime switch (import of old progress badges). A separate route keeps the
+  // CHAT_FREE_TEXT answer shape untouched. Setting the value the config already has clears the override; every change
+  // is audited. Turning it off never hides badges already imported (GET stays open) — only new imports get 403.
+  const badgesState = () => ({
+    badgesImport: badgesImport(), configBadgesImport: app.config.badgesImport, overridden: badgesImportOverride !== null,
+  });
+  r.get('/admin/api/badges', () => badgesState(), A);
+  r.post('/admin/api/badges', async (req) => {
+    const b = body(req);
+    if (typeof b.badgesImport !== 'boolean') throw httpError(400, 'bad_request');
+    const from = badgesImport();
+    badgesImportOverride = b.badgesImport === app.config.badgesImport ? null : b.badgesImport;
+    const to = badgesImport();
+    await audit(req, 'badges_import', null, { from, to });
+    return { ok: true, ...badgesState() };
   }, A);
 
   // ---- Đợt 1 D1-25 — social overview: moderation backlog valve + per-feature switches -------------------------------

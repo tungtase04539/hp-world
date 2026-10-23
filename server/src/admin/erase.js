@@ -88,7 +88,8 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
   } catch (e) { app.log?.warn?.('erase: friends cleanup failed', { err: e.message }); }
 
   // 4) one transaction, fixed statement order (social_blocks → chat_log → playtime_daily → refresh_tokens →
-  //    identities → characters → reports as reporter → filter reports → accounts tombstone → deletion_requests)
+  //    identities → account_badges → characters → reports as reporter → filter reports → accounts tombstone →
+  //    deletion_requests)
   const out = await app.db.tx(async (q) => {
     const o = {};
     o.blocks = Number((await q.query('DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1', [accountId])).rowCount) || 0;
@@ -96,6 +97,9 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     o.playtimeDays = Number((await q.query('DELETE FROM playtime_daily WHERE account_id = $1', [accountId])).rowCount) || 0;
     o.refreshTokens = Number((await q.query('DELETE FROM refresh_tokens WHERE account_id = $1', [accountId])).rowCount) || 0;
     o.identities = Number((await q.query('DELETE FROM identities WHERE account_id = $1', [accountId])).rowCount) || 0;
+    // Đợt 2 D2-9 (§0.4): the tombstone row stays, so CASCADE never fires — account_badges is deleted by hand (the
+    // answer shape is unchanged; badges are decoration, not an erase statistic).
+    await q.query('DELETE FROM account_badges WHERE account_id = $1', [accountId]);
     o.character = Number((await q.query('DELETE FROM characters WHERE account_id = $1', [accountId])).rowCount) || 0;
     // Đợt 1: friendships, hand-over codes, meet links (not counted — the erase answer shape is fixed)
     await q.query('DELETE FROM friends WHERE account_id = $1 OR friend_id = $1', [accountId]);
@@ -109,7 +113,8 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     await q.query(`UPDATE accounts SET status = 'deleted', deleted_at = COALESCE(deleted_at, now()), recovery_hash = NULL,
         age_band = NULL, age_set_at = NULL, last_seen = NULL, play_seconds = 0, invite_id = NULL, birth_year = NULL,
         verified_phone_at = NULL, locale = 'vi', google_linked_at = NULL, trust_since = NULL, trust_cap = NULL, trust_l1_at = NULL, trust_l2_at = NULL, trust_free_at = NULL,
-        idle_seconds = 0, last_play_at = NULL, friend_seq = 0, show_area = true, show_online = true, tea_invites = true WHERE id = $1`, [accountId]);
+        idle_seconds = 0, last_play_at = NULL, friend_seq = 0, show_area = true, show_online = true, tea_invites = true,
+        badges_imported_at = NULL WHERE id = $1`, [accountId]);
     await q.query(`UPDATE deletion_requests SET status = 'done', done_at = now(), done_by = $2
         WHERE account_id = $1 AND status = 'pending'`, [accountId, actor]);
     return o;
