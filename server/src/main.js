@@ -37,6 +37,7 @@ import * as sim from './game/sim.js';
 import * as gateway from './game/gateway.js';
 import * as social from './social/index.js';
 import * as auth from './api/auth.js';
+import * as google from './api/google.js';
 import * as join from './api/join.js';
 import * as moderation from './api/moderation.js';
 import * as netprobe from './api/netprobe.js';
@@ -60,6 +61,7 @@ export const FEATURES = Object.freeze([
   ['game/gateway', gateway],
   ['social', social],
   ['api/auth', auth],
+  ['api/google', google],
   ['api/join', join],
   ['api/moderation', moderation],
   ['api/netprobe', netprobe],
@@ -76,8 +78,10 @@ function safeEqual(a, b) {
 //   log         logger (else from config)
 //   features    feature list (default FEATURES)
 //   ports       {game, admin} override listen ports (0 = ephemeral)
+//   googleVerify async (idToken) => payload|null   replaces ONLY the Google signature step (tests); aud/iss/exp/sub
+//               are always checked on the returned payload (DOT2_SPEC §2.8)
 // Returns the app (with app.ports and app.stop()).
-export async function startServer({ config, env, envFile, overrides, log, features = FEATURES, ports } = {}) {
+export async function startServer({ config, env, envFile, overrides, log, features = FEATURES, ports, googleVerify } = {}) {
   config = config || loadConfig({ env, envFile, overrides });
   log = log || createLogger({ level: config.logLevel, format: config.logFormat, bindings: { svc: 'hp-server' } });
   const metrics = createMetrics();
@@ -167,6 +171,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       stop: null,
     };
     app.provide('footprints', footprints);   // D2-10: đọc ở api/join.js (game/spawn.js giữ bản mặc định cho gateway)
+    if (typeof googleVerify === 'function') app.provide('googleVerify', googleVerify);   // D2-3: chỉ thay phần chữ ký
 
     for (const [name, mod] of features) {
       if (typeof mod.register !== 'function') throw new Error(`feature ${name} has no register(app)`);

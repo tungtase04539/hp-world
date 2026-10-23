@@ -108,7 +108,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     // tombstone + every personal column back to NULL/default. birth_year is NEVER written with a value (§0.7).
     await q.query(`UPDATE accounts SET status = 'deleted', deleted_at = COALESCE(deleted_at, now()), recovery_hash = NULL,
         age_band = NULL, age_set_at = NULL, last_seen = NULL, play_seconds = 0, invite_id = NULL, birth_year = NULL,
-        verified_phone_at = NULL, locale = 'vi', trust_since = NULL, trust_cap = NULL, trust_l1_at = NULL, trust_l2_at = NULL, trust_free_at = NULL,
+        verified_phone_at = NULL, locale = 'vi', google_linked_at = NULL, trust_since = NULL, trust_cap = NULL, trust_l1_at = NULL, trust_l2_at = NULL, trust_free_at = NULL,
         idle_seconds = 0, last_play_at = NULL, friend_seq = 0, show_area = true, show_online = true, tea_invites = true WHERE id = $1`, [accountId]);
     await q.query(`UPDATE deletion_requests SET status = 'done', done_at = now(), done_by = $2
         WHERE account_id = $1 AND status = 'pending'`, [accountId, actor]);
