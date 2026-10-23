@@ -166,12 +166,12 @@ export function vehicleAllowed(vehicles, world, session, mode, ref, now = 0) {
     const age = (s) => (s && s.lastAcceptT && now ? Math.min(VAL.PILLION_STALE_MAX_S, Math.max(0, (now - s.lastAcceptT) / 1000)) : 0);
     const own = age(session);
     const rMax = VAL.PILLION_R + vmaxOf(MODE.MOTO) * 2 * VAL.PILLION_STALE_MAX_S;
-    world.forNear(self.x, self.z, rMax, (e, d2) => {
+    world.forNear(self.x, self.z, rMax, (e, d2) => {   // only riders of the passenger's own channel (§0.1 "Kênh")
       if (e === self || !(e.mode === MODE.MOTO || e.mode === MODE.CYCLO)) return false;
       const r = VAL.PILLION_R + vmaxOf(e.mode) * (own + age(e.session));
       if (d2 <= r * r) { ok = true; return true; }
       return false;
-    });
+    }, undefined, self.channel ?? 1);
     return ok;
   }
   if (!ref) return false;

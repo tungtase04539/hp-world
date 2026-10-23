@@ -16,6 +16,9 @@ import { createBus, createTimers, createServices } from './app.js';
 import { nowMs } from '../../js/shared/clock.js';
 import { PROTO_VERSION } from '../../js/shared/protocol.js';
 import { NET } from '../../js/shared/constants.js';
+import { createFootprints } from '../../js/shared/footprints.js';
+import { RB_B64 } from '../../js/buildings_real.js';
+import { LM_POLY, LM_PARTS } from '../../js/landmark_polys.js';
 
 import * as alerts from './alerts.js';
 import * as chat from './chat/index.js';
@@ -25,6 +28,7 @@ import * as validate from './game/validate.js';
 import * as aoi from './game/aoi.js';
 import * as encoder from './game/encoder.js';
 import * as session from './game/session.js';
+import { setFootprints } from './game/spawn.js';
 import * as playtime from './game/playtime.js';
 import * as trust from './social/trust.js';
 import * as resume from './game/resume.js';
@@ -33,9 +37,12 @@ import * as sim from './game/sim.js';
 import * as gateway from './game/gateway.js';
 import * as social from './social/index.js';
 import * as auth from './api/auth.js';
+import * as google from './api/google.js';
+import * as badges from './api/badges.js';
 import * as join from './api/join.js';
 import * as moderation from './api/moderation.js';
 import * as netprobe from './api/netprobe.js';
+import * as telemetry from './api/telemetry.js';
 import * as admin from './admin/index.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
@@ -56,9 +63,12 @@ export const FEATURES = Object.freeze([
   ['game/gateway', gateway],
   ['social', social],
   ['api/auth', auth],
+  ['api/google', google],
+  ['api/badges', badges],
   ['api/join', join],
   ['api/moderation', moderation],
   ['api/netprobe', netprobe],
+  ['api/telemetry', telemetry],
   ['admin', admin],
 ]);
 
@@ -72,8 +82,10 @@ function safeEqual(a, b) {
 //   log         logger (else from config)
 //   features    feature list (default FEATURES)
 //   ports       {game, admin} override listen ports (0 = ephemeral)
+//   googleVerify async (idToken) => payload|null   replaces ONLY the Google signature step (tests); aud/iss/exp/sub
+//               are always checked on the returned payload (DOT2_SPEC §2.8)
 // Returns the app (with app.ports and app.stop()).
-export async function startServer({ config, env, envFile, overrides, log, features = FEATURES, ports } = {}) {
+export async function startServer({ config, env, envFile, overrides, log, features = FEATURES, ports, googleVerify } = {}) {
   config = config || loadConfig({ env, envFile, overrides });
   log = log || createLogger({ level: config.logLevel, format: config.logFormat, bindings: { svc: 'hp-server' } });
   const metrics = createMetrics();
@@ -96,8 +108,29 @@ export async function startServer({ config, env, envFile, overrides, log, featur
   async function startRest() {
     const mig = await migrate(db, { log: log.child({ mod: 'migrate' }) });
 
+    // D2-10: one 2D footprint index (real buildings RB + landmark footprints) for the whole process, and the id
+    // /healthz reports (= sha of the same footprint data, 12 hex). RELOCATE_RADIUS_M lands with D2-1 (Sóng A).
+    const footprints = createFootprints();
+    setFootprints(footprints, config.relocateRadiusM ?? 60);
+    const worldId = crypto.createHash('sha256')
+      .update(RB_B64).update(JSON.stringify(LM_POLY)).update(JSON.stringify(LM_PARTS))
+      .digest('hex').slice(0, 12);
+
     const limits = { maxPayload: NET.MAX_C2S_BYTES, idleTimeout: NET.IDLE_TIMEOUT_S, maxBackpressure: NET.MAX_BACKPRESSURE, bodyLimit: config.httpBodyLimit };
-    const gameT = await createTransport({ kind: config.transport, log: log.child({ mod: 'transport' }), limits, trustProxy: config.trustProxy });
+    // D2-5: NET_WORKERS > 0 moves the WebSocket I/O into K worker threads (TRANSPORT=ws → stays single-thread with a
+    // warning). A dead worker raises one Telegram alert through the bus; too many respawns stop the server cleanly so
+    // the supervisor restarts it.
+    let appRef = null;
+    const gameT = await createTransport({
+      kind: config.transport, log: log.child({ mod: 'transport' }), limits, trustProxy: config.trustProxy,
+      workers: config.net.workers,
+      onAlert: (kind, text) => { try { bus.emit('alert', { kind, text }); } catch (e) { log.error('alert emit failed', { err: e }); } },
+      onFatal: (reason) => {
+        log.error('transport fatal — stopping the server', { reason });
+        if (isMain) process.exitCode = 1;   // CLI/supervisor sees a failure; a test process keeps its own exit code
+        Promise.resolve().then(() => appRef?.stop(reason)).catch(() => {});
+      },
+    });
     undo.push(() => gameT.close());
     const adminT = await createTransport({ kind: gameT.kind, log: log.child({ mod: 'transport-admin' }), limits, trustProxy: 'none' });
     undo.push(() => adminT.close());
@@ -127,7 +160,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       if (Date.now() - dbOk.at > 1000) {
         try { const ms = await db.ping(); dbOk = { at: Date.now(), ok: true, ms }; } catch { dbOk = { at: Date.now(), ok: false, ms: -1 }; }
       }
-      return { ok: dbOk.ok, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: dbOk.ok ? 'ok' : 'error', dbMs: Math.round(dbOk.ms * 100) / 100, ccu: gameT.connections, serverTime: nowMs() };
+      return { ok: dbOk.ok, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, workers: gameT.workers ?? 0, world: worldId, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: dbOk.ok ? 'ok' : 'error', dbMs: Math.round(dbOk.ms * 100) / 100, ccu: gameT.connections, serverTime: nowMs() };
     };
     const healthRoute = async (req, res) => { const h = await health(); res.json(h, h.ok ? 200 : 503); };
     http.get('/healthz', healthRoute);
@@ -143,6 +176,9 @@ export async function startServer({ config, env, envFile, overrides, log, featur
         guard: (fn) => gameT.guard(fn),
         get connections() { return gameT.connections; },
         get kind() { return gameT.kind; },
+        get workers() { return gameT.workers ?? 0; },
+        // TEST-ONLY (D2-5): kill worker i for real (uncaught exception in that thread) — exercises the respawn path.
+        _crashWorker: (i) => gameT._crashWorker?.(i),
       },
       provide: services.provide, replace: services.replace, get: services.get, has: services.has, services: services.names,
       onStop: (fn) => { stopHooks.push(fn); },
@@ -154,6 +190,9 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       ports: { game: 0, admin: 0 },
       stop: null,
     };
+    appRef = app;
+    app.provide('footprints', footprints);   // D2-10: đọc ở api/join.js (game/spawn.js giữ bản mặc định cho gateway)
+    if (typeof googleVerify === 'function') app.provide('googleVerify', googleVerify);   // D2-3: chỉ thay phần chữ ký
 
     for (const [name, mod] of features) {
       if (typeof mod.register !== 'function') throw new Error(`feature ${name} has no register(app)`);
@@ -208,8 +247,17 @@ if (isMain) {
   process.on('SIGINT', () => shutdown('SIGINT'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('unhandledRejection', (e) => log.error('unhandled rejection', { err: e }));
+  // D2-16 killrestart: FAKE Google verifier for the test server only (HPMP_TEST=1 AND HPMP_TEST_GOOGLE=1, never
+  // production). It replaces only the signature step; aud/iss/exp/sub are still checked by api/google.js.
+  let googleVerify;
+  if (process.env.HPMP_TEST === '1' && process.env.HPMP_TEST_GOOGLE === '1' && process.env.NODE_ENV !== 'production') {
+    googleVerify = async (tok) => (/^fake:[A-Za-z0-9_-]{1,64}$/.test(String(tok))
+      ? { sub: String(tok).slice(5), aud: config.google.clientId, iss: 'https://accounts.google.com', exp: Math.floor(Date.now() / 1000) + 600 }
+      : null);
+    log.warn('HPMP_TEST_GOOGLE=1 — ĐANG DÙNG bộ xác minh Google GIẢ (chỉ máy chủ thử, KHÔNG bao giờ bật ở production)');
+  }
   try {
-    app = await startServer({ config, log });
+    app = await startServer({ config, log, googleVerify });
   } catch (e) {
     log.error('startup failed', { err: e });
     process.exit(1);

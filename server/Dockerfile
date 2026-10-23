@@ -24,6 +24,8 @@ WORKDIR /app/server
 # shared pure modules (no three, no DOM) — copied at build time, never bind-mounted
 COPY js/shared/ /app/js/shared/
 COPY js/terrain.js js/mapdata.js js/brands.js js/xsection.js /app/js/
+# Đợt 2 D2-10: js/shared/footprints.js (dời người kẹt trong nhà) giải mã RB + LM_POLY/LM_PARTS lúc khởi động
+COPY js/buildings_real.js js/buildings_data.js js/landmark_polys.js /app/js/
 COPY --from=deps /app/server/node_modules ./node_modules
 # server code (+ admin page / chat filter lists when present; see the .dockerignore whitelist)
 COPY server/ ./

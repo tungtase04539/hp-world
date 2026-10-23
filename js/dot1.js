@@ -59,3 +59,7 @@ export function initDot1(ctx) {
   callAll('init', ctx, 'thế giới xong');
   if (onlineMods) onlineMods.then((list) => callAll('init', ctx, 'thế giới xong', list));
 }
+
+// Đợt 2 (D2-2/§2.11): nạp khung client Đợt 2 — một dòng import TĨNH ở cuối (ngoại lệ được phép cho D2-2).
+// dot2.js tự tách phần solo (import tĩnh) và phần online (import động khi có net); chơi một mình không kéo js/net/*.
+import './dot2.js';

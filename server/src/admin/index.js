@@ -18,6 +18,8 @@ import { createInviteBatch, listInviteBatches, normalizeInviteCode, hashInviteCo
 import { createLive } from './live.js';
 import { eraseAccount } from './erase.js';
 import { netprobeSummary } from './netprobe.js';
+import { BOOT_TELEMETRY } from '../api/telemetry.js';
+import { vnDay } from '../game/persist.js';
 import { isUuid, extraEnv } from '../chat/util.js';
 import { LIST_FILES } from '../chat/lists.js';
 import { fmtDur } from '../chat/index.js';
@@ -58,7 +60,12 @@ export function register(app) {
   // gateway.js). The override is deliberately NOT persisted: it is lost when the server restarts (the page says so).
   let chatFreeOverride = null;
   const chatFreeText = () => (chatFreeOverride ?? app.config.safety.chatFreeText);
-  app.provide('safetySwitch', { chatFreeText });
+  // Đợt 2 D2-9 — the runtime "Nhập huy hiệu" switch (BADGES_IMPORT), same pattern: the override lives here because
+  // app.config is deep-frozen, is not persisted (a restart returns to the config value), and api/badges.js reads it
+  // through this service (missing service → config; a throwing switch → import CLOSED, fail closed).
+  let badgesImportOverride = null;
+  const badgesImport = () => (badgesImportOverride ?? app.config.badgesImport);
+  app.provide('safetySwitch', { chatFreeText, badgesImport });
 
   app.provide('invites', { normalize: normalizeInviteCode, hash: hashInviteCode, generate: generateInviteCode,
     createBatch: (o) => createInviteBatch(app.db, o), listBatches: () => listInviteBatches(app.db) });
@@ -359,16 +366,18 @@ export function register(app) {
     const acc = await app.db.one(`SELECT a.*, c.display_name, c.nickname, c.pos_x, c.pos_z FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [id]);
     if (!acc) throw httpError(404, 'not_found');
     delete acc.recovery_hash;
-    const [sanctions, reports, lines, blocks, today] = await Promise.all([
+    const [sanctions, reports, lines, blocks, today, google] = await Promise.all([
       app.db.query('SELECT * FROM sanctions WHERE account_id = $1 ORDER BY starts_at DESC LIMIT 50', [id]),
       app.db.query(`SELECT id, at, source, reporter_name, reason, detail, status, resolution FROM reports WHERE target_id = $1 ORDER BY at DESC LIMIT 30`, [id]),
       // tin riêng/ghế đá không hiện ở trang người chơi (chỉ qua ngữ cảnh báo cáo) — vòng sửa 1
       app.db.query('SELECT id, ref, at, channel, text, raw, action, reasons, flagged, shadow FROM chat_log WHERE account_id = $1 AND channel NOT IN (3, 4, 5) ORDER BY id DESC LIMIT 50', [id]),
       app.db.query(`SELECT (SELECT count(*)::int FROM social_blocks WHERE account_id = $1) AS blocking, (SELECT count(*)::int FROM social_blocks WHERE target_id = $1) AS blocked_by`, [id]),
       todayMin(id),
+      // Đợt 2 D2-14: CHỈ cờ có/không — mã băm chủ thể Google không bao giờ rời máy chủ (§0 luật 4).
+      app.db.one(`SELECT EXISTS (SELECT 1 FROM identities WHERE account_id = $1 AND provider = 'google') AS g`, [id]),
     ]);
     const on = live.players().find((p) => p.accountId === id) || null;
-    return { account: acc, online: on, sanction: chat().sanctionOf(id), sanctions: sanctions.rows, reports: reports.rows, chat: lines.rows, blocks: blocks.rows[0], todayMin: today, social: await socialOf(id, acc) };
+    return { account: acc, google: google?.g === true, online: on, sanction: chat().sanctionOf(id), sanctions: sanctions.rows, reports: reports.rows, chat: lines.rows, blocks: blocks.rows[0], todayMin: today, social: await socialOf(id, acc) };
   }, A);
 
   // D1-25 — the owner's trust CAP (0/1/2, null = no cap). ONE statement keeps `prev` locked, so the audit row names
@@ -474,6 +483,77 @@ export function register(app) {
     await audit(req, 'chat_free_text', null, { from, to });
     app.bus.emit('safety:switch', {});
     return { ok: true, chatFreeText: to, configChatFreeText: app.config.safety.chatFreeText, overridden: chatFreeOverride !== null };
+  }, A);
+
+  // Đợt 2 D2-9 — the BADGES_IMPORT runtime switch (import of old progress badges). A separate route keeps the
+  // CHAT_FREE_TEXT answer shape untouched. Setting the value the config already has clears the override; every change
+  // is audited. Turning it off never hides badges already imported (GET stays open) — only new imports get 403.
+  const badgesState = () => ({
+    badgesImport: badgesImport(), configBadgesImport: app.config.badgesImport, overridden: badgesImportOverride !== null,
+  });
+  r.get('/admin/api/badges', () => badgesState(), A);
+  r.post('/admin/api/badges', async (req) => {
+    const b = body(req);
+    if (typeof b.badgesImport !== 'boolean') throw httpError(400, 'bad_request');
+    const from = badgesImport();
+    badgesImportOverride = b.badgesImport === app.config.badgesImport ? null : b.badgesImport;
+    const to = badgesImport();
+    await audit(req, 'badges_import', null, { from, to });
+    return { ok: true, ...badgesState() };
+  }, A);
+
+  // ---- Đợt 2 D2-14 — kênh + thời gian vào game ---------------------------------------------------------------------
+  // Channels come from the 'channels' service (game/channels.js, D2-7): the server decides who is in which channel, the
+  // page only reads stats() and asks force(id, 'open'|'drain'). A missing/broken service answers 503 and never crashes.
+  const channelsSvc = () => {
+    const svc = app.has('channels') ? app.get('channels') : null;
+    if (!svc || typeof svc.stats !== 'function' || typeof svc.force !== 'function') throw httpError(503, 'unavailable');
+    return svc;
+  };
+  r.get('/admin/api/channels', () => ({ channels: channelsSvc().stats() }), A);
+  r.post('/admin/api/channels/:id', async (req) => {
+    const svc = channelsSvc();
+    const raw = String(req.params.id ?? '');
+    const id = /^\d+$/.test(raw) ? Number(raw) : NaN;
+    if (!Number.isSafeInteger(id) || id < 1) throw httpError(400, 'bad_request');
+    const op = body(req).op;
+    if (op !== 'open' && op !== 'drain') throw httpError(400, 'bad_request');
+    // force() says no for channel 1 drain and for ids above CHANNELS_MAX — the SAME single rejection, nothing changes.
+    if (!svc.force(id, op)) throw httpError(400, 'bad_request');
+    await audit(req, 'channel_force', String(id), { op });
+    log.info('channel forced by the owner', { channel: id, op });
+    return { ok: true };
+  }, A);
+
+  // p50/p95 are estimated from the log2 buckets: bucket b covers [250·2^b, 250·2^(b+1)) ms, so its geometric midpoint
+  // is used. The answer is an ARRAY, one row per (tier, gpuClass, firstVisit) over the days window (§D2-14).
+  const BOOT_MID = Object.freeze(Array.from({ length: BOOT_TELEMETRY.MAX_BUCKET + 1 }, (_, b) => Math.round(250 * 2 ** b * Math.SQRT2)));
+  r.get('/admin/api/boot', async (req) => {
+    const days = intParam(req.queryObj.days, 14, 1, 180);
+    const now = typeof app.nowMs === 'function' ? app.nowMs() : Date.now();
+    const cutoff = vnDay(now - (days - 1) * 86_400_000);
+    const rows = (await app.db.query(`SELECT tier, gpu_class AS "gpuClass", first_visit AS "firstVisit", bucket, sum(n)::int AS n
+        FROM boot_stats WHERE day >= $1::date GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4`, [cutoff])).rows;
+    const groups = new Map();
+    for (const row of rows) {
+      const b = Math.max(0, Math.min(BOOT_TELEMETRY.MAX_BUCKET, Math.floor(Number(row.bucket)) || 0));
+      const key = `${row.tier}|${row.gpuClass}|${row.firstVisit}`;
+      let g = groups.get(key);
+      if (!g) { g = { tier: Number(row.tier), gpuClass: row.gpuClass, firstVisit: row.firstVisit === true, total: 0, buckets: [] }; groups.set(key, g); }
+      const n = Number(row.n) || 0;
+      g.total += n;
+      g.buckets.push([b, n]);
+    }
+    const pct = (g, p) => {
+      const want = g.total * p;
+      let cum = 0;
+      for (const [b, n] of g.buckets) { cum += n; if (cum >= want) return BOOT_MID[b]; }
+      return BOOT_MID[g.buckets.length ? g.buckets[g.buckets.length - 1][0] : 0];
+    };
+    return [...groups.values()].map((g) => {
+      g.buckets.sort((a, b) => a[0] - b[0]);
+      return { tier: g.tier, gpuClass: g.gpuClass, firstVisit: g.firstVisit, n: g.total, p50Ms: pct(g, 0.5), p95Ms: pct(g, 0.95) };
+    });
   }, A);
 
   // ---- Đợt 1 D1-25 — social overview: moderation backlog valve + per-feature switches -------------------------------
@@ -650,9 +730,17 @@ export function register(app) {
   }, A);
 
   // ---- audit / netprobe / alerts -----------------------------------------------------------------------------------
-  r.get('/admin/api/audit', async (req) => ({
-    rows: (await app.db.query('SELECT id, at, actor, action, target, detail, ip FROM admin_audit ORDER BY id DESC LIMIT $1', [intParam(req.queryObj.limit, 100, 1, 500)])).rows,
-  }), A);
+  // ?account=<uuid> narrows the log to ONE player (D2-14): admin_audit.target carries the account id for every
+  // player-scoped action (sanction, trust cap, age change, meet revoke, erase…). An invalid uuid is a 400, never a
+  // silent full list. The account is never matched against `detail` free text.
+  r.get('/admin/api/audit', async (req) => {
+    const limit = intParam(req.queryObj.limit, 100, 1, 500);
+    if (req.queryObj.account !== undefined) {
+      if (!isUuid(req.queryObj.account)) throw httpError(400, 'bad_request');
+      return { rows: (await app.db.query('SELECT id, at, actor, action, target, detail, ip FROM admin_audit WHERE target = $1 ORDER BY id DESC LIMIT $2', [req.queryObj.account, limit])).rows };
+    }
+    return { rows: (await app.db.query('SELECT id, at, actor, action, target, detail, ip FROM admin_audit ORDER BY id DESC LIMIT $1', [limit])).rows };
+  }, A);
   // one route for both shapes: the page's {available, rows} (generic table reader) + S5's service {days, summary, recent}
   r.get('/admin/api/netprobe', async (req) => {
     // S5's service knows the real table (loss = lost / samples); the generic reader is the fallback without it

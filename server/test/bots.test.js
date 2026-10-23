@@ -79,6 +79,40 @@ test('scenarios: every scenario builds a plan; abuse mix covers all classes', ()
   assert.equal(ne.specs.filter((s) => s.netem).length, 30);
 });
 
+// D2-16: the three Đợt 2 load scenarios — defaults from SPEC §3 D2-16 and the shape the runner/report rely on.
+test('D2-16 scenarios: burst_reconnect / channel_overflow / killrestart build plans', () => {
+  const burst = buildPlan('burst_reconnect', {});
+  assert.equal(burst.n, 1000);
+  assert.equal(burst.durS, 120);
+  assert.equal(burst.specs.length, 1000);
+  const drop = burst.events.find((e) => e.kind === 'dropAll');
+  assert.ok(drop && drop.at === 30000, `dropAll at 30 s: ${JSON.stringify(burst.events)}`);
+
+  const ov = buildPlan('channel_overflow', {});
+  assert.equal(ov.n, 300);
+  assert.equal(ov.durS, 180);
+  assert.equal(ov.pairs.length, 20);
+  assert.ok(ov.specs.every((s) => s.behavior === 'idle' && s.place === 'opera'), 'everyone joins through #khu=opera');
+  const makers = ov.specs.filter((s) => s.friendPair && s.friendPair.role === 'make');
+  const redeemers = ov.specs.filter((s) => s.friendPair && s.friendPair.role === 'redeem');
+  assert.equal(makers.length, 20);
+  assert.equal(redeemers.length, 20);
+  assert.ok(redeemers.every((s) => Number.isFinite(s.friendPair.followAtS)), 'redeemers follow their friend');
+  const byIdx = new Map(ov.specs.map((s) => [s.idx, s]));
+  for (const p of ov.pairs) {
+    assert.equal(byIdx.get(p.a).friendPair.key, p.key);
+    assert.equal(byIdx.get(p.b).friendPair.key, p.key);
+    assert.ok(byIdx.get(p.b).startAt > byIdx.get(p.a).startAt, `pair ${p.key}: the follower joins after its friend`);
+  }
+
+  const kr = buildPlan('killrestart', {});
+  assert.equal(kr.n, 200);
+  assert.equal(kr.durS, 120);
+  assert.ok(kr.specs.every((s) => s.trackDrift === true), 'every bot measures its rejoin drift');
+  assert.equal(kr.specs.filter((s) => s.durable).length, kr.pairs.length * 2, 'buddy-pair accounts import badges + fake Google');
+  assert.ok(kr.pairs.length > 0 && kr.specs.filter((s) => s.friendPair).length === kr.pairs.length * 2);
+});
+
 test('end-to-end vs fake server: smoke (full protocol), reconnect (resume), abuse', { timeout: 120000 }, async () => {
   const srv = await startFakeServer({ port: 0, adminPort: 0 });
   try {

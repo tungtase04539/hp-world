@@ -7,6 +7,24 @@ param([switch]$TestMode, [string]$PagesUrl)
 if ($PagesUrl) { $env:HPMP_PAGES_URL = $PagesUrl }
 $s = Get-HpSettings -TestMode:$TestMode
 $bad = 0
+
+# "Giờ hoạt động" của Windows Update (Windows sẽ KHÔNG tự khởi động lại trong khoảng này). Máy chủ nhà chạy buổi tối
+# 18:00–24:00 nên khoảng đó phải nằm trong giờ hoạt động; không thì Windows có thể khởi động lại giữa buổi chơi.
+function Get-ActiveHours {
+  try {
+    $k = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Name 'ActiveHoursStart', 'ActiveHoursEnd' -ErrorAction Stop
+    return [pscustomobject]@{ Start = [int]$k.ActiveHoursStart; End = [int]$k.ActiveHoursEnd }
+  } catch { return $null }
+}
+# Đúng khi MỌI giờ trong $Hours nằm trong [Start, End); End <= Start = khoảng vắt qua nửa đêm (ví dụ 18 → 2).
+function Test-ActiveHoursCover([int]$Start, [int]$End, [int[]]$Hours) {
+  if ($Start -lt 0 -or $Start -gt 23 -or $End -lt 0 -or $End -gt 23 -or $Start -eq $End) { return $false }
+  foreach ($h in $Hours) {
+    $trong = if ($Start -lt $End) { $h -ge $Start -and $h -lt $End } else { $h -ge $Start -or $h -lt $End }
+    if (-not $trong) { return $false }
+  }
+  return $true
+}
 Write-Host ''
 Write-Host '=== TÌNH TRẠNG MÁY CHỦ GAME HẢI PHÒNG 3D ===' -ForegroundColor White
 if ($s.Test) { Write-Canh ("CHẾ ĐỘ THỬ: bộ '{0}', cổng {1}/{2}." -f $s.Project, $s.GamePort, $s.AdminPort) }
@@ -70,6 +88,16 @@ try {
   $freeGb = [math]::Round($drive.Free / 1GB, 1)
   if ($freeGb -lt 10) { Write-Canh ("Ổ đĩa còn trống {0} GB — nên dọn bớt." -f $freeGb) } else { Write-Dong ("Ổ đĩa còn trống {0} GB." -f $freeGb) }
 } catch { }
+
+Write-Buoc 'Cập nhật Windows (giờ hoạt động)'
+$ah = Get-ActiveHours
+if (-not $ah) {
+  Write-Canh 'Chưa đọc được "giờ hoạt động" của Windows Update — KHÔNG chắc máy không tự khởi động lại lúc 18:00–24:00 (giờ mọi người chơi). Mở Settings > Windows Update > Advanced options > Active hours, đặt khoảng phủ 18:00–24:00.'
+} elseif (Test-ActiveHoursCover $ah.Start $ah.End @(18..23)) {
+  Write-Tot ("Giờ hoạt động Windows Update {0:00}:00–{1:00}:00 phủ 18:00–24:00 (máy không tự khởi động lại giữa buổi chơi)." -f $ah.Start, $ah.End)
+} else {
+  Write-Canh ("Giờ hoạt động Windows Update {0:00}:00–{1:00}:00 KHÔNG phủ 18:00–24:00 — Windows có thể tự khởi động lại giữa buổi chơi. Mở Settings > Windows Update > Advanced options > Active hours và đặt khoảng phủ 18:00–24:00." -f $ah.Start, $ah.End)
+}
 
 Write-Buoc 'Giữ máy thức'
 if (Get-KeepAwakeProcess $s) { Write-Tot 'Đang giữ máy không ngủ.' } else { Write-Dong 'Không giữ máy thức (máy chủ tắt, hoặc tiến trình nền đã dừng).' }

@@ -9,6 +9,8 @@
 //   POST /v1/account/delete-request {accessToken}           → 200 {request: {id, status, requestedAt}, already} ·
 //                         401 unauthorized · 429 rate_limited {retryAfterS}   (Đợt 0 D0-15S: only a request — the owner
 //                         erases from the admin page; every other body field is ignored, never stored or logged)
+//   POST /v1/auth/recovery/rotate {accessToken}             → 200 {recoveryCode} (12 ký tự, mã cũ hết hiệu lực NGAY
+//                         trong cùng câu UPDATE) · 401 unauthorized (bia mộ = không tồn tại) · 429 (3/ngày/tài khoản)
 //   account = {id, kind, nickname, discriminator, displayName, ageBand}      displayName = "Nick#1234"
 // Errors: JSON {error: code}: 400 bad_request | device_invalid | nickname_invalid {reason} | age_band_required |
 //   bad_age_band ; 403 invite_required | invite_invalid | banned | age_blocked | age_change_denied ; 401 unauthorized |
@@ -39,6 +41,8 @@
 // follow the account unchanged when a Google identity is attached (D0-3).
 //
 // Service 'auth': { issueAccess(account) → Promise<string>, verifyAccess(token) → Promise<claims | null>,
+//                   newRefresh(q, accountId, deviceId) → {refreshToken, refreshExpiresAt},
+//                   session(account, refresh) → {accessToken, accessExpiresIn, refreshToken, refreshExpiresAt, account},
 //                   publicJwk() → JWK of the verification key, createInviteBatch(opts) }
 import crypto from 'node:crypto';
 import { SignJWT, jwtVerify, exportJWK } from 'jose';
@@ -167,7 +171,10 @@ export function register(app) {
   const auth = createAuth({ config, db });
   const m = app.metrics.counter('auth_total', 'auth API results');
   const rl = () => app.get('ratelimit');
-  app.provide('auth', { issueAccess: auth.issueAccess, verifyAccess: auth.verifyAccess, publicJwk: auth.publicJwk, createInviteBatch: (o) => createInviteBatch(db, o) });
+  app.provide('auth', {
+    issueAccess: auth.issueAccess, verifyAccess: auth.verifyAccess, newRefresh: auth.newRefresh, session: auth.session,
+    publicJwk: auth.publicJwk, createInviteBatch: (o) => createInviteBatch(db, o),
+  });
 
   const ipLimit = (name) => (req) => rl().checkHttp(name, req.ip, { ip: true });
   const limit = (name, key) => {
@@ -192,7 +199,8 @@ export function register(app) {
     if (ageBand === undefined || ageBand === null) { m.inc(1, { r: 'guest_age_required' }); throw httpError(400, API_ERR.AGE_BAND_REQUIRED); }
     if (typeof ageBand !== 'string' || !isAgeBand(ageBand)) { m.inc(1, { r: 'guest_age_bad' }); throw httpError(400, API_ERR.BAD_AGE_BAND); }
     if (!canPlay(ageBand)) { m.inc(1, { r: 'guest_age_blocked' }); throw httpError(403, API_ERR.AGE_BLOCKED); }
-    limit('guestDevice', deviceId);
+    // Nickname check (pure, no DB) BEFORE the device limiter: a name refused by the filter must not spend the device's
+    // guest token (burst 5, 1 per 12 min) — the limiter is taken right before the DB transaction instead.
     const nickname = normalizeText(nickRaw);
     const chat = app.has('chat') ? app.get('chat') : null;
     const nc = chat ? chat.nicknameCheck(nickname) : checkNickname(nickname);
@@ -202,6 +210,7 @@ export function register(app) {
     if (!appearance) appearance = crypto.randomBytes(8);
     const code = normalizeCode(invite);
     if (config.inviteRequired && !code) { m.inc(1, { r: 'guest_noinvite' }); throw httpError(403, API_ERR.INVITE_REQUIRED); }
+    limit('guestDevice', deviceId);
     const recovery = generateRecoveryCode();
 
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -309,6 +318,26 @@ export function register(app) {
     log.info('account recovered with recovery code', { account: row.id });
     return auth.session({ ...row, displayName: row.display_name }, refresh);
   }, { rateLimit: ipLimit('recoverIp') });
+
+  // ---- POST /v1/auth/recovery/rotate — new recovery code, old one dies now (Đợt 2 D2-3) ---------------------------
+  // Token → tombstone (401) → per-account limit (429) → ONE statement writes the new hash, so there is never an instant
+  // where both codes work. A banned account may still rotate: it still owns the account (the owner's sanctions decide
+  // play, not the recovery key).
+  app.http.post('/v1/auth/recovery/rotate', async (req) => {
+    const b = req.json && typeof req.json === 'object' ? req.json : {};
+    const claims = await auth.verifyAccess(b.accessToken);
+    if (!claims) { m.inc(1, { r: 'rotate_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    const cur = await db.one('SELECT status FROM accounts WHERE id = $1', [claims.sub]);
+    if (!cur || cur.status === 'deleted') { m.inc(1, { r: 'rotate_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    limit('recoveryRotateAccount', claims.sub);
+    const recovery = generateRecoveryCode();
+    const r = await db.one(`UPDATE accounts SET recovery_hash = $2, recovery_hash_v = 2
+        WHERE id = $1 AND status <> 'deleted' RETURNING id`, [claims.sub, recoveryHash(recovery)]);
+    if (!r) { m.inc(1, { r: 'rotate_unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    m.inc(1, { r: 'rotate_ok' });
+    log.info('recovery code rotated', { account: claims.sub });
+    return { recoveryCode: recovery };
+  });
 
   // ---- POST /v1/account/age — self-declared age band (Đợt 0, DOT0_SPEC §2.6) --------------------------------------
   // A legacy account (age_band NULL) may declare a band once; afterwards it may only keep or LOWER it (raising needs

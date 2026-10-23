@@ -21,15 +21,17 @@
 //
 // Service 'gateway' (tests / bench): { handlers: {open, message, close}, stats() }
 import { Writer, decodeC2S, encodePong, encodeSystem, encodeWelcome, encodeWorld, encodeCorrect, encodeEvent, encodeChatS } from '../../../js/shared/codec.js';
-import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND, CHAT_MODE, CAPS } from '../../../js/shared/protocol.js';
+import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND, CHAT_MODE, CAPS, CHANNEL_REASON } from '../../../js/shared/protocol.js';
 import { RATE, NET, CHAT, MODE, LAND_H, SFLAG } from '../../../js/shared/constants.js';
 import { vmaxOf, clampY, isMountedMode } from '../../../js/shared/move.js';
 import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
 import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
 import { chooseSpawn } from './spawn.js';
+import { registerChannels } from './channels.js';
 import { canPlay, chatModeFor } from '../../../js/shared/safety.js';
 import { presetId } from '../../../js/shared/quickchat.js';
+import { followVerdict } from '../../../js/shared/channels.js';
 
 // EVENT ACTION_RESULT args[1] — the constant lives in js/shared/protocol.js since the integration (re-exported here)
 export { ACTION_RESULT };
@@ -44,6 +46,10 @@ export const GW = Object.freeze({
 export function register(app) {
   const log = app.log.child({ mod: 'gateway' });
   const { config, metrics } = app;
+  // Đợt 2 D2-7: the 'channels' service lives here (this module owns the connection lifecycle that assigns channels);
+  // main.js keeps its fixed feature list, so the service is created from this register().
+  registerChannels(app);
+  const channelsSvc = () => (app.has('channels') ? app.get('channels') : null);
   const w = new Writer(2048);
   const pool = {};
   const pending = new Set();
@@ -407,6 +413,11 @@ export function register(app) {
     }
     // NaN (an unparseable created_at) is left as is on purpose: chatModeFor treats it as "created just now" → preset.
     const accountCreatedMs = p.account.created_at != null ? new Date(p.account.created_at).getTime() : NaN;
+    // Đợt 2 D2-7: the one-use intent /v1/join wrote for this account (meet link / #khu= place). Read AFTER the last
+    // await and BEFORE any other await — the channel decision below must not race another join's intent. A takeover
+    // keeps the live session's channel, so its intent is simply consumed and dropped.
+    const chSvc = channelsSvc();
+    const joinIntent = chSvc ? chSvc.takeJoin(v.accountId) : null;
     let s = S.get(v.accountId);
     if (s) {
       // one session per account: the newest connection wins, the avatar (netId, position) is kept
@@ -452,7 +463,14 @@ export function register(app) {
     const e = s.entity;
     e.name = c.displayName;
     if (c.appearance && c.appearance.length === 8) e.appearance.set(c.appearance);
-    const sp = chooseSpawn(S.world, c.x == null ? null : { x: c.x, z: c.z, yaw: c.yaw });
+    // §2.5 / D2-10: a position /v1/join just chose and wrote (meet link / #khu= place) is never relocated — the joiner
+    // must land where the link points even next to a wall.
+    const relocateR = joinIntent && joinIntent.kind ? 0 : (Number.isFinite(config.relocateRadiusM) ? config.relocateRadiusM : 60);
+    const sp = chooseSpawn(S.world, c.x == null ? null : { x: c.x, z: c.z, yaw: c.yaw }, Math.random, undefined, relocateR);
+    // Đợt 2 D2-7: a FRESH session gets its channel now — synchronously, right after the last await and before its first
+    // snapshot. RESUME and takeover keep the channel of the session object that survived.
+    if (chSvc) chSvc.assignFresh(s, sp.x, sp.z, joinIntent);
+    else { s.channel = 1; s.channelReason = CHANNEL_REASON.JOIN; e.channel = 1; }
     e.setPose(sp.x, sp.z, sp.id === 'saved' && Number.isFinite(c.y) ? clampY(sp.x, sp.z, c.y, MODE.WALK) : LAND_H, sp.yaw, 0, MODE.WALK, 0);
     mHello.inc(1, { r: 'ok' });
     attach(conn, s, { resumed: false });
@@ -590,6 +608,7 @@ export function register(app) {
     if (!s.bAction.take(performance.now())) { rateDrop(conn, s); return; }
     s.lastActiveMs = now();            // §0.1: any ACTION keeps the anti-farming idle window open
     const V2 = V.vehicles;
+    const chSvc = channelsSvc();       // Đợt 2: CAPS/FOLLOW/CHANNEL_MOVE read the channel service
     switch (m.type) {
       // D1-6b / §2.8: capability handshake. The bit belongs to this CONNECTION (attach resets it); from here the
       // server may send the social events (TRUST now, FRIEND/BENCH by the later WPs through the bus).
@@ -598,6 +617,12 @@ export function register(app) {
         s.caps = m.arg >>> 0;
         actionResult(s, m.reqId, ACTION_RESULT.OK);
         refreshChatMode(s, { forceTrust: true });   // the current level, even if it did not change since admit
+        // §2.2: only a connection that says it understands channels learns its channel (reason = the LAST change: the
+        // admit reason on a fresh join, the stored one after RESUME, FOLLOW/MOVE after a move).
+        if ((s.caps & CAPS.CHANNELS) && chSvc) {
+          send(s.conn, encodeEvent(w, EVENT.CHANNEL, [chSvc.channelOf(s), chSvc.openCount(), chSvc.reasonOf(s)]));
+        }
+        // friends.onCaps then answers FRIEND CHANNEL for every online friend that shows online (§2.2).
         app.bus.emit('social:caps', { session: s });
         return;
       }
@@ -620,6 +645,47 @@ export function register(app) {
       }
       case ACTION.DISMOUNT: V2.release(s); actionResult(s, m.reqId, ACTION_RESULT.OK); return;
       case ACTION.CALL_MOTO: actionResult(s, m.reqId, ACTION_RESULT.OK); return;
+      // ---- Đợt 2 D2-7: "Theo bạn" (§0.1) — target = fno of MY friend list, never a netId/account id ---------------
+      // One DENIED code for every refusal (not a friend / offline / hidden / blocked): the answer must not reveal
+      // which one it was. followVerdict() fixes the order DENIED → RATE → ALREADY. Position is kept (no teleport).
+      case ACTION.FOLLOW: {
+        const soc = social();
+        if (!chSvc || !soc || !app.has('friends')) { actionResult(s, m.reqId, ACTION_RESULT.DENIED); return; }
+        const t = now();
+        // the gap since the PREVIOUS ATTEMPT (failed ones count too); the first attempt has no gap to respect
+        const sinceLastMs = Number.isFinite(s.followAt) ? t - s.followAt : 10_000;
+        s.followAt = t;
+        const friends = app.get('friends');
+        const fno = m.target >>> 0;
+        const rec = friends.byFno(s.accountId, fno);        // RAM cache not loaded → null → not a friend (fail closed)
+        const friendId = rec ? rec.friendId : null;
+        const fs = friendId ? soc.sessionOf(friendId) : null;
+        const code = followVerdict({
+          friends: !!rec,
+          online: !!fs,
+          showOnline: !!fs && friends.prefsOf(friendId).showOnline === true,
+          blocked: fs ? soc.blocked(s, fs) !== false : true,
+          sameChannel: !!fs && chSvc.channelOf(fs) === chSvc.channelOf(s),
+          sinceLastMs,
+        });
+        if (code !== ACTION_RESULT.OK) { actionResult(s, m.reqId, code); return; }
+        // §0.1: bypasses CHANNEL_SOFT_CAP / the hot cell, but never the total CAPACITY (same rule as CHANNEL_MOVE)
+        if (S.load() >= Q.capacity) { actionResult(s, m.reqId, ACTION_RESULT.DENIED); return; }
+        chSvc.move(s, chSvc.channelOf(fs), CHANNEL_REASON.FOLLOW);
+        actionResult(s, m.reqId, ACTION_RESULT.OK);
+        return;
+      }
+      // §0.1 "Tự đổi kênh": only back to channel 1 (arg must be 1). Free channel hopping is an easy way to follow
+      // someone (a child included) who left, so it does not exist.
+      case ACTION.CHANNEL_MOVE: {
+        if (!chSvc) { actionResult(s, m.reqId, ACTION_RESULT.DENIED); return; }
+        if ((m.arg >>> 0) !== 1) { actionResult(s, m.reqId, ACTION_RESULT.DENIED); return; }
+        if (chSvc.channelOf(s) === 1) { actionResult(s, m.reqId, ACTION_RESULT.ALREADY); return; }
+        if (S.load() >= Q.capacity) { actionResult(s, m.reqId, ACTION_RESULT.DENIED); return; }
+        chSvc.move(s, 1, CHANNEL_REASON.MOVE);
+        actionResult(s, m.reqId, ACTION_RESULT.OK);
+        return;
+      }
       // D1-7: EMOTE is dispatched to the social router; with no handler registered the Đợt 0 answer (OK) stands.
       case ACTION.EMOTE: {
         const fn = socialHandlerFor(m.type);
@@ -677,6 +743,7 @@ export function register(app) {
     const isPreset = presetId(text) > 0;
     let n = 0;
     const e = s.entity;
+    // Đợt 2: only the sender's channel is walked — SAY never crosses a channel boundary (§0.1 "Kênh")
     S.world.forNear(e.x, e.z, CHAT.RADIUS, (o) => {
       const r = o.session;
       if (!r || !r.conn || r.state !== 'active') return false;
@@ -684,7 +751,7 @@ export function register(app) {
       if (!mayReceive(r, s, isPreset)) return false;
       send(r.conn, bytes); n++;
       return false;
-    }, e.cell >= 0 ? e.cell : undefined);
+    }, e.cell >= 0 ? e.cell : undefined, e.channel ?? 1);
     mChat.inc(n);
     return n;
   }
@@ -775,6 +842,7 @@ export function register(app) {
   }
   async function onReport(conn, s, m) {
     if (s.state !== 'active') return;
+    const chSvc = channelsSvc();       // Đợt 2: a report by netId only exists inside the reporter's channel
     const rep = (code) => { if (s.conn) send(s.conn, encodeEvent(w, EVENT.REPORT_RESULT, [code])); };
     if (!s.bReport.take(performance.now())) { rep(REPORT_CODE.RATE); return; }
     // D1-7: a DM/bench report has no netId (the other person may be nowhere near). targetNetId 0 + chatRef lets the
@@ -782,6 +850,11 @@ export function register(app) {
     const target = m.targetNetId ? S.world.accountOf(m.targetNetId) : null;
     if (m.targetNetId && !target) { rep(REPORT_CODE.UNKNOWN_TARGET); return; }
     if (target && target === s.accountId) { rep(REPORT_CODE.SELF); return; }
+    // §0.1 "Kênh": a by-netId report only exists inside the reporter's channel — current entity or the `recent` record
+    // of somebody who just left. Another channel's netId answers UNKNOWN_TARGET exactly like a stale one.
+    if (m.targetNetId && chSvc && S.world.channelOf(m.targetNetId) !== chSvc.channelOf(s)) {
+      rep(REPORT_CODE.UNKNOWN_TARGET); return;
+    }
     const reason = m.reason, ref = m.chatRef;
     try {
       const r = await chat().report(s, target || null, reason, ref);

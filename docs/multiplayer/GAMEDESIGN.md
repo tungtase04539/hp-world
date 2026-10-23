@@ -764,6 +764,16 @@ Thưởng nhóm: cộng 10%/thành viên tới tối đa +30%, **chỉ khi thàn
 
 ## 4. Xã hội cho hơn 1.000 người chơi
 
+> **Ghi chú 23/10/2026 (Đợt 2 — kênh):** khi thành phố đông, máy chủ tự mở **Kênh 2, Kênh 3** — mỗi kênh là một "thế giới con"
+> trong CÙNG máy chủ: lưới người, ghế đá, chat quanh đây 40 m, cử chỉ và bảng tên **riêng từng kênh**, nhưng **chung** đồng hồ,
+> thời tiết, bạn bè, tin riêng, hiện diện, mức tin cậy, chế tài, báo cáo, giờ chơi và tổng sức chứa. Mở kênh mới khi Kênh 1 đủ
+> **800 người** hoặc một ô 128 m có **150 người**; tối đa **3 kênh**; kênh vãn (< 30 người suốt 10 phút) chỉ **gợi ý** về Kênh 1
+> — **không bao giờ ép chuyển** (đang nói chuyện/đang ngồi ghế thì không bị bứng đi). Bạn bè ở kênh khác thấy nhãn "Kênh N" +
+> nút **"Theo bạn"**: chuyển sang kênh của bạn nhưng **giữ nguyên vị trí** (tìm nhau vẫn bằng link hẹn — không tạo đường dịch
+> chuyển tới toạ độ chính xác của người khác). Không có "nhảy kênh tự do": chỉ về Kênh 1 hoặc theo một người BẠN. Mọi luật an
+> toàn trẻ em của Đợt 0/1 giữ nguyên **qua mọi kênh** (chặn/báo cáo/chế tài có hiệu lực toàn máy chủ; dưới 16 vẫn không đọc
+> được chữ tự do). Chi tiết kỹ thuật: `DOT2_SPEC.md` §0.1 + `SERVER.md` §12.3–12.4.
+
 ### 4.1 Kênh chat
 > **Cập nhật 21/10/2026 (chủ dự án duyệt, `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):** chat **mở dần theo mức tin cậy**: người mới chỉ dùng câu soạn sẵn + cử chỉ; gõ chữ tự do mở sau một thời gian chơi sạch và từ 16 tuổi; tin riêng chỉ giữa bạn bè. Bộ lọc chặn thêm địa chỉ nhà, tên trường, số điện thoại, tên mạng xã hội (kể cả không dấu, teencode).
 >

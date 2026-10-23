@@ -128,6 +128,9 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const gone = new Set();         // accounts erased by the owner (Đợt 0 D0-15): a line still being handled is never recorded
   let flushing = null;
 
+  // Đợt 2: the game channel a line was spoken in (sessions without one — bare unit-test objects — are channel 1).
+  const chanOf = (session) => { const k = Number(session && session.channel); return Number.isInteger(k) && k >= 1 ? k : 1; };
+
   const m = metrics ? {
     msgs: metrics.counter('chat_messages_total', 'chat lines handled, by filter action'),
     rej: metrics.counter('chat_rejected_total', 'chat lines rejected, by reason'),
@@ -169,8 +172,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     return line;
   }
   function newRef() { const r = nextRef >>> 0 || 1; nextRef = (r + 1) >>> 0 || 1; return r; }
-  const COLS = ['ref', 'at', 'account_id', 'net_id', 'name', 'channel', 'text', 'raw', 'action', 'reasons', 'flagged', 'shadow', 'x', 'z', 'to_account', 'bench'];
-  const rowOf = (l) => [l.ref, new Date(l.at), l.accountId || null, l.netId ?? null, l.name || null, l.channel, l.text, l.raw || null, l.action, l.reasons || [], !!l.flagged, !!l.shadow, l.x ?? null, l.z ?? null, l.toAccount || null, l.bench ?? null];
+  const COLS = ['ref', 'at', 'account_id', 'net_id', 'name', 'channel', 'text', 'raw', 'action', 'reasons', 'flagged', 'shadow', 'x', 'z', 'to_account', 'bench', 'chan'];
+  const rowOf = (l) => [l.ref, new Date(l.at), l.accountId || null, l.netId ?? null, l.name || null, l.channel, l.text, l.raw || null, l.action, l.reasons || [], !!l.flagged, !!l.shadow, l.x ?? null, l.z ?? null, l.toAccount || null, l.bench ?? null, Number.isInteger(l.chan) ? l.chan : null];
   async function insertRows(rows) {
     const params = [];
     const tuples = rows.map((l) => {
@@ -204,16 +207,18 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const l = byRef.get(ref >>> 0);
     if (l) return l;
     if (!db) return null;
-    const r = await db.one(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+    const r = await db.one(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench, chan
       FROM chat_log WHERE ref = $1 AND at > now() - interval '1 day' ORDER BY at DESC LIMIT 1`, [ref >>> 0]);
     return r ? fromRow(r) : null;
   }
   const fromRow = (r) => ({ ref: Number(r.ref), at: new Date(r.at).getTime(), accountId: r.account_id, netId: r.net_id, name: r.name, channel: r.channel,
     text: r.text, raw: r.raw, action: r.action, reasons: r.reasons || [], flagged: r.flagged, x: r.x, z: r.z,
-    toAccount: r.to_account ?? null, bench: r.bench ?? null });
+    toAccount: r.to_account ?? null, bench: r.bench ?? null, chan: r.chan ?? null });
 
   // §2.8 / D1-7: a channel-3/4/5 line is evidence or an anchor ONLY for somebody who took part in it. SAY/SYSTEM
   // lines were public within their radius. A missing benches service means "not seated" (fail closed).
+  // Đợt 2: a bench seat belongs to a channel, so the seat-log check names the line's channel (ring or chat_log.chan,
+  // migration 063; a row written before 063 has none → the old, channel-agnostic answer).
   function insider(line, reporterId) {
     if (!line) return false;
     if (line.channel === CHANNEL.SAY || line.channel === CHANNEL.SYSTEM) return true;
@@ -222,7 +227,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (reporterId == null || line.bench == null) return false;
       try {
         const b = typeof benches === 'function' ? benches() : benches;
-        return !!(b && typeof b.seatedAt === 'function' && b.seatedAt(reporterId, Number(line.bench) - 1, line.at));
+        return !!(b && typeof b.seatedAt === 'function' && b.seatedAt(reporterId, Number(line.bench) - 1, line.at, line.chan ?? null));
       } catch (e) { log?.warn('bench insider check failed — treating as not seated', { err: e.message }); return false; }
     }
     return false;   // DM_SELF is never logged
@@ -233,7 +238,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   //   DM anchor             → the last CONTEXT_LINES DM lines between the two accounts (either direction).
   //   BENCH anchor          → lines of that bench in the window.
   // Another person's DM/BENCH lines never reach the snapshot, whether they live in the ring or in chat_log.
-  async function context(targetId, chatRef, reporterId) {
+  async function context(targetId, chatRef, reporterId, reporterChan = null) {
     const raw = await lineByRef(chatRef);
     // reporterId null = the filter / self-harm report on the target's OWN line: the system saw it, so it anchors even on
     // DM/BENCH and a DM anchor shows the pair with its recipient (Opus sửa: thiếu thì báo cáo tự động về một tin riêng
@@ -245,6 +250,11 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const W = POLICY.CONTEXT_WINDOW_MS;
     const isDm = !!anchor && anchor.channel === CHANNEL.DM;
     const isBench = !!anchor && anchor.channel === CHANNEL.BENCH;
+    // Đợt 2 (§0.1 "Kênh"): the game channel a report context belongs to — the anchor's line when it is known, else the
+    // reporter's current channel. SAY lines from another channel are never shown to the owner as context.
+    const repChan = Number.isInteger(reporterChan) && reporterChan >= 1 ? reporterChan : null;
+    const centerChan = anchor && Number.isInteger(anchor.chan) ? anchor.chan : repChan;
+    const sameSayChan = (l) => l.channel !== CHANNEL.SAY || l.chan == null || centerChan == null || l.chan === centerChan;
     const pairDm = (l) => !!other && l.channel === CHANNEL.DM && l.toAccount != null
       && ((String(l.accountId) === String(other) && String(l.toAccount) === String(targetId))
         || (String(l.accountId) === String(targetId) && String(l.toAccount) === String(other)));
@@ -256,7 +266,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       lines = ring.filter(pairDm);
       if (db) {
         try {
-          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench, chan
             FROM chat_log WHERE channel = 3 AND ((account_id = $1 AND to_account = $2) OR (account_id = $2 AND to_account = $1))
             ORDER BY at DESC LIMIT ${POLICY.CONTEXT_LINES}`, [other, targetId])).rows.map(fromRow);
           const seen = new Set(lines.map((l) => l.ref + ':' + l.at));
@@ -267,14 +277,16 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       lines = lines.slice(-POLICY.CONTEXT_LINES);
     } else if (isBench) {
       const bench = Number(anchor.bench);
-      lines = ring.filter((l) => l.channel === CHANNEL.BENCH && l.bench != null && Number(l.bench) === bench && Math.abs(l.at - T) <= W);
+      lines = ring.filter((l) => l.channel === CHANNEL.BENCH && l.bench != null && Number(l.bench) === bench
+        && (centerChan == null || l.chan == null || l.chan === centerChan)     // a bench is per channel in Đợt 2
+        && Math.abs(l.at - T) <= W);
       if (db) {
         try {
-          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+          const rows = (await db.query(`SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench, chan
             FROM chat_log WHERE channel = 4 AND bench = $3 AND at BETWEEN $1 AND $2 ORDER BY at DESC LIMIT 400`,
           [new Date(T - W), new Date(T + W), bench])).rows.map(fromRow);
           const seen = new Set(lines.map((l) => l.ref + ':' + l.at));
-          for (const r of rows) if (!seen.has(r.ref + ':' + r.at)) lines.push(r);
+          for (const r of rows) if (!seen.has(r.ref + ':' + r.at) && (centerChan == null || r.chan == null || r.chan === centerChan)) lines.push(r);
         } catch (e) { log?.warn('context bench query failed', { err: e.message }); }
       }
     } else {
@@ -282,7 +294,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (db && (lines.length < POLICY.CONTEXT_LINES || !ring.length || ring[0].at > T - W)) {
         try {
           const params = [new Date(T - W), new Date(T + W)];
-          let sql = `SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench
+          let sql = `SELECT ref, at, account_id, net_id, name, channel, text, raw, action, reasons, flagged, x, z, to_account, bench, chan
             FROM chat_log WHERE at BETWEEN $1 AND $2 AND `;
           if (reporterId) {
             params.push(reporterId, targetId);
@@ -298,7 +310,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (!center) {
         for (let i = ring.length - 1; i >= 0; i--) {
           const l = ring[i];
-          if (l.accountId === targetId && saySys(l) && Number.isFinite(l.x)) { center = l; break; }
+          if (l.accountId === targetId && saySys(l) && sameSayChan(l) && Number.isFinite(l.x)) { center = l; break; }
         }
       }
     }
@@ -306,8 +318,9 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     if (isDm || isBench) rel = lines;
     else {
       const R2 = POLICY.CONTEXT_RADIUS_M ** 2;
-      rel = lines.filter((l) => l.accountId === targetId || (reporterId && l.accountId === reporterId) || l.channel === CHANNEL.SYSTEM ||
-        (center && Number.isFinite(l.x) && (l.x - center.x) ** 2 + (l.z - center.z) ** 2 <= R2));
+      rel = lines.filter((l) => sameSayChan(l)
+        && (l.accountId === targetId || (reporterId && l.accountId === reporterId) || l.channel === CHANNEL.SYSTEM
+          || (center && Number.isFinite(l.x) && (l.x - center.x) ** 2 + (l.z - center.z) ** 2 <= R2)));
     }
     const score = (l) => (l.at <= T ? T - l.at : (l.at - T) * 2);
     rel.sort((a, b) => score(a) - score(b));
@@ -319,6 +332,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       // vòng sửa 1: the snapshot outlives chat_log (14 days) — keep WHICH channel a line was on, the bench of a bench
       // line, and for a 1:1 DM which side received it (never a third party's account id)
       channel: Number.isInteger(l.channel) ? l.channel : undefined,
+      chan: Number.isInteger(l.chan) ? l.chan : undefined,     // Đợt 2: game channel (Kênh N) the line was said in
       bench: l.channel === CHANNEL.BENCH && l.bench != null ? Number(l.bench) : undefined,
       toWho: l.channel === CHANNEL.DM && l.toAccount
         ? (String(l.toAccount) === String(targetId) ? 'target' : reporterId && String(l.toAccount) === String(reporterId) ? 'reporter' : undefined)
@@ -443,7 +457,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     shFlag.set(acc, state);
     state.idPromise = (async () => {
       try {
-        const ctx = await context(acc, line.ref, null);
+        const ctx = await context(acc, line.ref, null, Number.isInteger(line.chan) ? line.chan : null);
         if (gone.has(acc)) return null;   // erased while this report was being built (D0-15, in-flight INSERT)
         // the INSERT itself refuses a tombstoned target: the account is the target of its own filter report, so a row
         // committing after the erase must not resurrect the child's nickname + line (S-3)
@@ -491,7 +505,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       // rowCount 0: that report is no longer open — the fold state is stale; open a fresh report for this line below
       if (lastFlag.get(acc) === st) lastFlag.delete(acc);
     }
-    const ctx = await context(acc, line.ref, null);
+    const ctx = await context(acc, line.ref, null, Number.isInteger(line.chan) ? line.chan : null);
     if (gone.has(acc)) return null;   // erased while this report was being built (D0-15, in-flight INSERT)
     try {
       // atomic tombstone check too: a row committing after the erase must not keep the child's nickname + line (S-3)
@@ -513,8 +527,12 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   // one the reporter took part in; the radius fallback only considers SAY lines — seat coordinates on a BENCH line
   // must never turn a bystander's report into evidence.
   async function evidenceLine(targetId, chatRef, reporterSession, t) {
+    // Đợt 2: SAY evidence must come from the reporter's own channel — a guessed chatRef from another channel proves
+    // nothing (§0.1 "Kênh": a line is public only within its channel's radius).
+    const repChan = Number.isInteger(reporterSession?.channel) && reporterSession.channel >= 1 ? reporterSession.channel : null;
+    const sameSayChan = (l) => l.channel !== CHANNEL.SAY || l.chan == null || repChan == null || l.chan === repChan;
     const fresh = (l) => l && l.accountId === targetId && t - l.at <= POLICY.EVIDENCE_MS && l.action !== 'block' && !l.shadow
-      && insider(l, reporterSession?.accountId);
+      && sameSayChan(l) && insider(l, reporterSession?.accountId);
     if (chatRef) { const l = await lineByRef(chatRef); if (fresh(l)) return l; }
     const p = posOf(reporterSession);
     if (!p) return null;
@@ -614,7 +632,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     if (!reasons.includes(gateReason)) reasons.push(gateReason);
     const line = {
       ref: newRef(), at: t, accountId: session.accountId, netId: session.netId ?? null, name: session.displayName || null,
-      channel, text: analysis.text, raw: null, action: 'block', reasons, flagged: true, shadow: false,
+      channel, chan: chanOf(session), text: analysis.text, raw: null, action: 'block', reasons, flagged: true, shadow: false,
       x: ctx ? (ctx.x ?? null) : pos?.x, z: ctx ? (ctx.z ?? null) : pos?.z,
       toAccount: channel === CHANNEL.DM ? (ctx?.toAccount ?? null) : null,
       bench: channel === CHANNEL.BENCH ? (ctx?.bench ?? null) : null,
@@ -712,7 +730,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const pos = ctx ? null : posOf(session);
       const shadow = remaining(acc, 'shadow', t) > 0;
       const line = {
-        ref: newRef(), at: t, accountId: acc, netId: session.netId ?? null, name: session.displayName || null, channel,
+        ref: newRef(), at: t, accountId: acc, netId: session.netId ?? null, name: session.displayName || null, channel, chan: chanOf(session),
         text: f.text, raw: f.action === 'mask' ? normalize(text) : null, action: f.action, reasons: f.reasons.filter((r) => r !== 'control'),
         flagged: f.flag, shadow, x: ctx ? (ctx.x ?? null) : pos?.x, z: ctx ? (ctx.z ?? null) : pos?.z,
         toAccount: channel === CHANNEL.DM ? (ctx?.toAccount ?? null) : null,
@@ -773,7 +791,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const hourly = await db.one(`SELECT count(*)::int AS n FROM reports
         WHERE reporter_id = $1 AND source = 'player' AND at > $2`, [rep, new Date(t - HOUR)]);
       if ((Number(hourly?.n) || 0) >= cap) return { ok: false, code: REPORT_CODE.RATE };
-      const ctx = await context(target, chatRef >>> 0, rep);
+      const ctx = await context(target, chatRef >>> 0, rep, Number.isInteger(reporterSession.channel) ? reporterSession.channel : null);
       // Emote trail (D1-8, only when the trail service exists): context material for the owner, NEVER evidence.
       if (!(chatRef >>> 0)) {
         try {

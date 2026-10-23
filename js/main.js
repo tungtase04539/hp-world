@@ -27,6 +27,8 @@ import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
 import { initDot1Early, initDot1 } from './dot1.js';
+// Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
+import { initDot2Early, initDot2 } from './dot2.js';
 import { qaAllowed } from './qagate.js';
 
 // ============ Khởi tạo đồ họa ============
@@ -167,6 +169,14 @@ let net = null;
 // Đợt 1 (D1-2/§2.9): móc sớm lúc màn tiêu đề (trước khi dựng thế giới). ctxEarly = { ui, net, input, isTouch };
 // js/dot1.js bọc try/catch RIÊNG từng module nên lỗi một module không chặn module khác, không làm hỏng game.
 initDot1Early({ ui, net, input, isTouch: () => input.isTouch });
+// Đợt 2 (D2-2/§2.11): khung client — phần solo (tĩnh) + phần online (dot2.js import động khi net khác null).
+initDot2Early({ ui, net, input, isTouch: () => input.isTouch });
+// Đợt 2 (D2-2/§2.11): net báo EVENT CHANNEL (16) qua sự kiện 'channel' của net.social (D2-8 nối) → móc dùng chung.
+if (net && net.social && typeof net.social.on === 'function') {
+  net.social.on('channel', (c) => {
+    if (c && typeof c === 'object') gamehooks.emit('channel', { id: c.id, open: c.open, reason: c.reason });
+  });
+}
 { // Nút chọn chất lượng + tên GPU trên màn chờ (kiểm toán 2026-09-05: người chơi phải THẤY mình đang ở tier nào).
   const gpuEl = document.getElementById('gpuName');
   if (gpuEl) gpuEl.textContent = `${GPU_NAME || 'GPU ?'} · ${['tier 0', 'LITE', 'iGPU', 'FULL'][TIER]}`;
@@ -693,6 +703,7 @@ const gameCtx = {
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
 initDot1(gameCtx);
+initDot2(gameCtx);   // Đợt 2 (D2-2/§2.11): module khung Đợt 2 nhận ctx đầy đủ khi thế giới xong
 gamehooks.emit('worldReady', gameCtx);
 
 // ============ Vòng lặp chính ============
@@ -701,6 +712,21 @@ let time = 0, clockUITimer = 0, minimapTimer = 1, interactTimer = 1, shadowTimer
 // bóng đổ render theo nhịp riêng (xem cuối animate) — tắt autoUpdate mỗi khung
 if (renderer.shadowMap.enabled) renderer.shadowMap.autoUpdate = false;
 let started = false;
+// ============ Đợt 2 (D2-2/§2.11): vị trí cuối của CHÍNH người chơi trên MÁY NÀY ============
+// hp3d.lastPos = {x, z, t}: làm tròn 1 m, CHỈ nằm trong localStorage của máy họ — KHÔNG gửi đi đâu (D2-13 đọc để
+// nạp trước quanh điểm vào). Chỉ ghi SAU khi đã vào thế giới: toạ độ điểm chờ trên màn tiêu đề không bao giờ được ghi.
+// localStorage hỏng/bị chặn/hết chỗ → bỏ qua im lặng (không làm hỏng vòng lặp chính).
+let lastPosAt = 0;
+function saveLastPos() {
+  if (!started) return;
+  try {
+    const p = pState.mounted ? pState.mounted.pos : pState.pos;
+    const x = Math.round(p.x), z = Math.round(p.z);
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+    localStorage.setItem('hp3d.lastPos', JSON.stringify({ x, z, t: Date.now() }));
+  } catch (e) { /* localStorage hỏng/đầy: bỏ qua im lặng */ }
+}
+window.addEventListener('pagehide', saveLastPos);
 // AUTO-QUALITY ĐA-BƯỚC + LIÊN TỤC (sửa 2026-09-05 theo kiểm toán):
 //  - đo bằng ĐỒNG HỒ THẬT (giờ-game bị kẹp dt 0.05 → khung 300 ms từng chỉ đếm là 50 ms, fps ảo cao);
 //  - ngưỡng so với NHỊP ĐẠT ĐƯỢC (REFRESH_HZ / FRAME_DIV) thay vì 24/50 cố định — dưới trần 30 fps
@@ -973,6 +999,9 @@ function animate() {
     { const _n = performance.now(); if (_n - _instScanAt > 2000) { _instScanAt = _n; autoRegisterInstances(scene); } }
     updateInstanceCull(cullX, cullZ);
     updateAssets(dt, pState.pos); // streaming mô hình xa theo khoảng cách
+    // D2-2/§2.11: ghi vị trí cuối mỗi 30 s (đồng hồ THẬT — dt bị kẹp 0.05 nên không dùng giờ-game).
+    const _posMs = performance.now();
+    if (_posMs - lastPosAt >= 30000) { lastPosAt = _posMs; saveLastPos(); }
     clockUITimer += dt;
     if (clockUITimer > 0.5) { clockUITimer = 0; ui.setClock(dayNight.clockString); }
 

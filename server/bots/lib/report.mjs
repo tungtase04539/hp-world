@@ -1,8 +1,10 @@
 // server/bots/lib/report.mjs — merge worker results + server scrapes into report.json, evaluate acceptance (SPEC §3.4),
 // render report.md (Vietnamese headings, numbers first).
 import { LogHist, LinHist, summarize, quantile } from './stats.mjs';
-import { CORRECT_REASON, SYS, OP_NAMES, CHAT_CODE } from '../../../js/shared/protocol.js';
+import { CORRECT_REASON, SYS, OP_NAMES, CHAT_CODE, ACTION_RESULT } from '../../../js/shared/protocol.js';
 import { AOI } from '../../../js/shared/constants.js';
+import { cellOf } from '../../../js/shared/grid.js';
+import { CHANNEL_DEFAULTS } from '../../../js/shared/channels.js';
 import { ABUSE } from './phrases.mjs';
 
 const nameOf = (obj, v) => Object.keys(obj).find((k) => obj[k] === +v) || String(v);
@@ -44,6 +46,47 @@ export function buildReport({ meta, plan, merged, ts, workers, raw }) {
   const everLive = honest.filter((r) => r.connects > 0).length;
   const honestReasons = {};
   for (const r of honest) for (const k in r.correctReasons) honestReasons[k] = (honestReasons[k] || 0) + r.correctReasons[k];
+
+  // D2-16: final channel occupancy per 128 m cell — each bot's last EVENT CHANNEL + final position (bots that never
+  // joined or never learned their channel are skipped, never guessed). `maxPerCell` is what §3 D2-16 asks for.
+  const channels = (() => {
+    const per = new Map(), cells = new Map();
+    for (const r of honest) {
+      if (!(r.connects > 0) || r.placed !== true) continue;
+      const ch = Number.isInteger(r.channel) && r.channel >= 1 ? r.channel : 0;
+      if (!ch) continue;
+      per.set(ch, (per.get(ch) || 0) + 1);
+      if (!Number.isFinite(r.x) || !Number.isFinite(r.z)) continue;
+      const id = cellOf(r.x, r.z), key = ch * 100000 + id;
+      const e = cells.get(key) || { channel: ch, cell: id, count: 0 };
+      e.count++; cells.set(key, e);
+    }
+    let maxPerCell = null, maxPerCellAt = null;
+    const perChannelCellMax = new Map();
+    for (const e of cells.values()) {
+      if (maxPerCell == null || e.count > maxPerCell) { maxPerCell = e.count; maxPerCellAt = e; }
+      if (!(perChannelCellMax.get(e.channel) >= e.count)) perChannelCellMax.set(e.channel, e.count);
+    }
+    return {
+      withChannel: [...per.values()].reduce((s, v) => s + v, 0),
+      perChannel: Object.fromEntries([...per.entries()].sort((a, b) => a[0] - b[0])),
+      perChannelCellMax: Object.fromEntries([...perChannelCellMax.entries()].sort((a, b) => a[0] - b[0])),
+      cellCount: cells.size, maxPerCell, maxPerCellAt,
+    };
+  })();
+  // D2-16: the scenario's buddy pairs — same channel after FOLLOW, and the ACTION_RESULT code (OK 0 / ALREADY 7).
+  const follow = plan.pairs && plan.pairs.length ? (() => {
+    const byIdx = new Map(records.map((r) => [r.idx, r]));
+    const rows = plan.pairs.map((p) => {
+      const a = byIdx.get(p.a), b = byIdx.get(p.b);
+      const aChannel = a && Number.isInteger(a.channel) ? a.channel : 0;
+      const bChannel = b && Number.isInteger(b.channel) ? b.channel : 0;
+      return { key: p.key, fno: b ? b.friendFno ?? null : null, result: b ? b.followResult ?? null : null,
+        aChannel, bChannel, same: aChannel > 0 && bChannel > 0 && aChannel === bChannel };
+    });
+    return { total: rows.length, same: rows.filter((r) => r.same).length,
+      ok: rows.filter((r) => r.same && (r.result === ACTION_RESULT.OK || r.result === ACTION_RESULT.ALREADY)).length, rows };
+  })() : null;
 
   // bandwidth per client
   const avgBps = honest.filter((r) => r.connectedMs >= 5000).map((r) => r.rxBytes / (r.connectedMs / 1000));
@@ -92,6 +135,7 @@ export function buildReport({ meta, plan, merged, ts, workers, raw }) {
 
   const resume = {
     attempts: c.resumeAttempt || 0, ok: c.resumeOk || 0, fail: c.resumeFail || 0,
+    live: c.resumeLive || c.resumeOk || 0,     // D2-16: every resume that reached live (netId kept or not)
     rate: c.resumeAttempt ? r1((c.resumeOk / c.resumeAttempt) * 100, 2) : null,
     ms: hist.resumeMs?.summary(0) || null, handshakeMs: hist.resumeHsMs?.summary(1) || null,
     botsNetIdChanged: records.filter((r) => r.netIds.length > 1).length,
@@ -170,12 +214,42 @@ export function buildReport({ meta, plan, merged, ts, workers, raw }) {
       netemBots: netemBots.length, netemPerBotPerMin: summarize(netemBots.map((r) => r.corrects / (r.connectedMs / 60000)), 3),
     },
     chat: { sent: c.chatSent, recv: c.chatRecv, rejected: c.chatRejected, rejectedCodes: Object.fromEntries(Object.entries(maps.chatRejected).map(([k, v]) => [nameOf(CHAT_CODE, k), v])), honestRejected: honest.reduce((s, r) => s + r.chatRejected, 0) },
-    resume, server, bots, cpuSplit, abuse,
+    resume, server, bots, cpuSplit, abuse, channels, follow,
   };
   rep.serverCounters = {};
   if (raw?.first && raw?.last) for (const k of Object.keys(raw.last)) if (/_total({|$)/.test(k)) { const d = raw.last[k] - (raw.first[k] || 0); if (d) rep.serverCounters[k] = d; }
   rep.acceptance = accept(rep, meta);
   return rep;
+}
+
+// ---- JSON summary (D2-16: every scenario prints one line) -----------------------------------------------------------
+// One flat object with every number §3 D2-16 names; keys that do not apply to the running scenario stay null.
+export function buildSummary(rep, post = null) {
+  const out = {
+    scenario: rep.scenario.name, n: rep.scenario.n, durS: rep.scenario.durS, mode: rep.meta.mode,
+    resumed: null, sameNetId: null, resumeMs: null,
+    perChannelCellMax: null, perChannelCellMaxAt: null, perChannelCellMaxByChannel: null, perChannel: null, followPairs: null,
+    tickP99Ms: rep.server?.tickP99?.max ?? rep.server?.tickP99All?.max ?? null,
+    kept: null, expected: null, positionDriftM: null,
+  };
+  if (rep.resume && (rep.resume.attempts || rep.resume.live)) {
+    out.resumed = rep.resume.live || 0;
+    out.sameNetId = rep.resume.ok || 0;
+    out.resumeMs = rep.resume.ms ? { n: rep.resume.ms.n, p50: rep.resume.ms.p50, p99: rep.resume.ms.p99, max: rep.resume.ms.max } : null;
+  }
+  if (rep.channels) {
+    out.perChannel = rep.channels.perChannel; out.perChannelCellMax = rep.channels.maxPerCell;
+    out.perChannelCellMaxAt = rep.channels.maxPerCellAt;
+    out.perChannelCellMaxByChannel = rep.channels.perChannelCellMax;
+  }
+  if (rep.follow) out.followPairs = { ok: rep.follow.ok, total: rep.follow.total, sameChannel: rep.follow.same };
+  if (post) {
+    out.kept = post.kept || null;
+    out.expected = post.expected || null;
+    out.positionDriftM = post.drift || null;
+    out.killrestart = { kill: post.kill || null, ok: post.ok === true, googleEnabled: post.googleEnabled === true, error: post.error || null };
+  }
+  return out;
 }
 
 // ---- acceptance (SPEC §3.4) -----------------------------------------------------------------------------------------
@@ -221,6 +295,31 @@ export function accept(rep, meta) {
     out.push(full ? chk('resume giữ đúng netId (%)', rep.resume.rate, '>=', 100, ' %') : { name: 'resume giữ đúng netId', value: null, limit: '100 %', result: 'n/a' });
     // and every planned bot resumed (not only the ones whose worker reported)
     out.push(full ? chk('bot resume đúng / số bot dự kiến', rep.resume.ok ?? null, '>=', rep.scenario.n) : { name: 'bot resume đúng / dự kiến', value: null, limit: 'N', result: 'n/a' });
+  }
+  // ---- Đợt 2 D2-16 ---------------------------------------------------------------------------------------------------
+  if (s === 'burst_reconnect') {
+    out.push(full ? chk('resume giữ đúng netId (%)', rep.resume.rate, '>=', 100, ' %') : { name: 'resume giữ đúng netId', value: null, limit: '100 %', result: 'n/a' });
+    out.push(full ? chk('bot RESUMED cùng netId / dự kiến', rep.summary?.sameNetId ?? rep.resume.ok ?? null, '>=', rep.scenario.n)
+      : { name: 'bot RESUMED cùng netId / dự kiến', value: null, limit: String(rep.scenario.n), result: 'n/a' });
+    out.push(full ? chk('1.000 RESUMED xong trong p99', rep.summary?.resumeMs?.p99 ?? null, '<', 30000, ' ms')
+      : { name: '1.000 RESUMED xong trong p99', value: null, limit: '< 30000 ms', result: 'n/a' });
+  }
+  if (s === 'channel_overflow') {
+    out.push(chk('tick p99 (max)', rep.server.tickP99.max ?? rep.server.tickP99All.max, '<', 25, ' ms'));
+    // FOLLOW deliberately bypasses the hot cell (§0.1), so the bound is the cell cap + the buddy pairs that moved in
+    out.push(chk('người mỗi ô mỗi kênh (max)', rep.summary?.perChannelCellMax ?? rep.channels?.maxPerCell ?? null,
+      '<=', CHANNEL_DEFAULTS.hotCell + (rep.follow?.total || 0)));
+    out.push(chk('cặp bạn ở cùng kênh sau FOLLOW', rep.follow?.ok ?? null, '==', rep.follow?.total || 0));
+  }
+  if (s === 'killrestart') {
+    const kept = rep.post?.kept, exp = rep.post?.expected;
+    out.push(chk('bạn bè còn sau khởi động lại', kept?.friends ?? null, '>=', exp?.friends ?? 0));
+    out.push(chk('huy hiệu còn sau khởi động lại', kept?.badges ?? null, '>=', exp?.badges ?? 0));
+    if (rep.post?.googleEnabled) out.push(chk('liên kết Google còn sau khởi động lại', kept?.google ?? null, '>=', exp?.google ?? 0));
+    else out.push({ name: 'liên kết Google còn sau khởi động lại', value: 'google tắt', limit: '—', result: 'n/a' });
+    out.push(chk('vị trí lệch quá 30 s ghi (số bot)', rep.summary?.positionDriftM?.over ?? null, '==', 0));
+    const ok = rep.post?.kill?.restartOk;
+    out.push({ name: 'khởi động lại máy chủ giữa phiên', value: ok === true ? 'ok' : ok === false ? 'hỏng' : null, limit: 'ok', result: ok === true ? 'PASS' : ok === false ? 'FAIL' : 'n/a' });
   }
   if (s === 'abuse' && rep.abuse) {
     for (const [k, e] of Object.entries(rep.abuse.classes)) {

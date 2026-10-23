@@ -13,6 +13,9 @@
 !js/mapdata.js
 !js/brands.js
 !js/xsection.js
+!js/buildings_real.js
+!js/buildings_data.js
+!js/landmark_polys.js
 # never, even inside a whitelisted folder
 **/node_modules
 **/.env
