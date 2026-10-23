@@ -26,3 +26,14 @@ python tools/char/sheet.py <out.jpg> <cao ô> <số cột> "<tiêu đề>" ảnh
 | `preview.html` | trang thử three.js: ánh sáng/bóng/ACES gần game, TIER 3 dùng Standard+IBL, TIER 1 dùng Lambert, đặt cạnh nhân vật hiện tại `js/character.js`, có chế độ đám đông để đo |
 
 Quy ước trục: trong Blender Z hướng lên, mặt nhìn −Y, bên trái nhân vật là +X. Sau khi xuất glTF, mặt nhìn +Z, khớp với `js/character.js`.
+
+## Bản 2 — MakeHuman CC0 qua MPFB (`mh/`)
+
+```bash
+"$B" --command extension install-file -r user_default -e <add-on-mpfb-v2.0.18.zip>   # 1 lần; giải nén makehuman_system_assets_cc0.zip vào
+#   %APPDATA%/Blender Foundation/Blender/5.2/extensions/.user/user_default/mpfb/data/
+"$B" --background --python tools/char/mh/build_mh.py -- --id N1_Nam --out <out_v2> --anim <glb bản 1> [--clips all|basic] [--render <dir>]
+"$B" --background --python tools/char/mh/render_lineup.py -- --dir <out_v2> --ids N1_Nam,M_SinhVien,... --out lineup.png
+HPW_GPU=dgpu node tools/char/shoot_preview.mjs --port 9503 --out <dir> --quality full --v 2   # glb chép vào tools/char/out_v2/
+```
+`classes.py` = bảng lớp (macro, target mặt, tóc/mày/áo CC0, màu, `gait`); `montage.py` ghép tờ duyệt. Không dùng `--factory-startup` (cần MPFB).

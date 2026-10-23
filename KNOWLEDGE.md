@@ -1598,6 +1598,22 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (N1 BẢN 2 — nền MAKEHUMAN CC0 qua MPFB 2.0.18, CHƯA gắn game, nhánh `char-n1`):** `tools/char/mh/` — `build_mh.py --id <lớp>`
+  (Blender 5.2 `--background` KHÔNG `--factory-startup` vì cần extension MPFB; 8–17 s/nhân vật) dựng từ `classes.py`: cặp chính N1_Nam 1,75 m /
+  N1_Nu 1,63 m + 7 lớp/giới (sinh viên, công nhân, văn phòng, nghệ sĩ, vận động viên, trung niên, ông/bà; ghi `gait` đề xuất, không chỉ số) =
+  16 glb; macro + ~45 target mặt; chiều cao đúng bằng dựng 2 lần (đo rồi đặt `scale`); khung MPFB `mixamo` 52 xương bỏ tiền tố → trùng tên
+  bản 1; retarget 8 clip bản 1 (lớp phụ chỉ Idle+Walk) bằng xoay THẾ GIỚI + bù hướng xương lúc nghỉ; vật liệu Principled + texture CC0
+  (glTF/webp), tóc MASK, mày/mi BLEND; áo `male_casualsuit06` bỏ logo MakeHuman + nhuộm áo/quần bằng numpy (`tee`/`pants`).
+  `render_lineup.py` xếp hàng lớp từ glb; `preview.html?v=2` + `shoot_preview.mjs --v 2`. Tài sản: `hp-world-work/char/ASSETS_USED.md`
+  (glb/tài sản KHÔNG commit, `tools/char/out_v2/` gitignore). Đo: nam 29,1 k tam giác (thân 17,3 k, áo 5 k, tóc 3,3 k, mắt 2 k), nữ 31,1 k,
+  lớp phụ 23–34 k; 7 draw call/nhân vật; glb 2,3–3,8 MB; 50 nhân vật đi bộ: 2,6 ms hoạt cảnh+xương, 1,53 M tam giác gồm bóng, khung 9,7 ms
+  (RTX 4060 TIER 3) / 10,5 ms (890M TIER 1) → cần LOD + nén texture trước khi vào game. BẪY: (1) `detailed_helpers` PHẢI bật — tắt thì MPFB
+  khớp xương sai (tay xương lệch ~35 cm, ~3.400 đỉnh bám sai; `bad_weights()` trong log đo việc này); (2) Blender 5.2 `vertex_groups.remove()`
+  làm lệch trọng số → chỉ rút đỉnh khỏi nhóm thừa (`g.remove(idx)`), vì exporter chọn 4 ảnh hưởng tính CẢ nhóm không phải xương (đỉnh mất trọng
+  số → gai về gốc trong three.js); (3) glTF không lưu đuôi xương → bù hướng lúc nghỉ dùng đầu xương→đầu xương con, không dùng tail của importer;
+  (4) nhóm `Delete.*` MPFB ra rỗng ở chế độ nền → tự đọc `delete_verts` từ .mhclo; (5) giảm lưới thân làm da xuyên cổ áo → chỉ giảm áo/giày.
+  Khác concept: mặt vẫn kiểu tả thực MakeHuman (chưa "đẹp cách điệu", chưa cười), tóc nữ buộc sát đầu lộ trán cao (concept có mái/lọn rủ),
+  tóc nam ít bồng; đồ theo concept là N2.
 - **2026-10-24 (NHÂN VẬT MẪU N1 — bán tả thực, dựng bằng SCRIPT BLENDER, CHƯA gắn vào game, nhánh `char-n1`):** `tools/char/`
   (README) — `build_char.py --sex m|f` (Blender 5.2 `--background`, 3–25 s) sinh thân Skin modifier→Subsurf 2 (quad, vòng cạnh ở khớp) + chỉnh
   mặt cắt elip, đầu lưới tham số (hốc mắt ôm nhãn cầu elip: da lùi SAU nhãn cầu trong khe hạnh nhân), tóc khối tạc 2 kiểu/giới (đẩy va chạm BVH),

@@ -8,6 +8,7 @@
      (?quality=full → TIER 3 Standard + IBL, ?quality=lite → TIER 1 Lambert như kit người hiện tại), đặt cạnh nhân vật hiện
      tại js/character.js. Tham số: ?clip=Idle|Walk|Run|Jump_Start|Jump_Loop|Jump_Land|Sit|Wave  ?view=line|face|crowd
      ?n=K (đám đông K bản sao mỗi loại, đi bộ) ?old=1 (đám đông nhân vật cũ để so chi phí) ?shape=Gay|DayDan ?hair=A|B.
+     ?v=2 → N1 bản 2 (MakeHuman CC0, tools/char/mh/, glb chép vào tools/char/out_v2/): hàng = cũ | v1 nam | v2 nam | v2 nữ | v1 nữ.
      window.__n1.stats() → {tier, gpu, tris, calls, animMs (mixer + ma trận xương mỗi khung, trung bình), frameMs, n}. -->
 <script type="importmap">{ "imports": { "three": "../../lib/three.module.js", "three/addons/": "../../lib/jsm/" } }</script>
 <script type="module">
@@ -47,7 +48,8 @@ function toLambert(root) {
     o.castShadow = true; o.receiveShadow = TIER >= 2;
     if (TIER >= 2) { o.material.envMapIntensity = 0.35; return; }
     const m = o.material;
-    o.material = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, vertexColors: m.vertexColors, side: m.side, name: m.name });
+    o.material = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, vertexColors: m.vertexColors, side: m.side, name: m.name,
+      alphaTest: m.alphaTest, transparent: m.transparent, depthWrite: m.depthWrite });
   });
 }
 // nhân bản cảnh có SkinnedMesh: gắn lại xương bản sao (lib/jsm vendored không có SkeletonUtils)
@@ -89,7 +91,10 @@ function addOld(x, z, scheme) {
   scene.add(h.group); olds.push(h);
   return h;
 }
-const [nam, nu] = await Promise.all([load('./out/N1_Nam.glb'), load('./out/N1_Nu.glb')]);
+const V2 = Q.get('v') === '2';
+const [nam1, nu1, nam2, nu2] = await Promise.all([load('./out/N1_Nam.glb'), load('./out/N1_Nu.glb'),
+  ...(V2 ? [load('./out_v2/N1_Nam.glb'), load('./out_v2/N1_Nu.glb')] : [])]);
+const nam = V2 ? nam2 : nam1, nu = V2 ? nu2 : nu1;
 const info = { clips: nam.animations.map((a) => `${a.name} ${a.duration.toFixed(2)}s`) };
 if (VIEW === 'crowd') {
   const k = Math.max(1, N);
@@ -102,8 +107,13 @@ if (VIEW === 'crowd') {
   camera.position.set(0, 4.5, 9); camera.lookAt(0, 0.6, -3);
 } else {
   addOld(-2.4, 0, { hat: null });
-  addN1(nam, -1.2, 0, 'A', CLIP); addN1(nam, 0, 0, 'B', CLIP, 0.3);
-  addN1(nu, 1.2, 0, 'A', CLIP, 0.5); addN1(nu, 2.4, 0, 'B', CLIP, 0.7);
+  if (V2) {
+    addN1(nam1, -1.2, 0, 'A', CLIP); addN1(nam2, 0, 0, 'A', CLIP, 0.3);
+    addN1(nu2, 1.2, 0, 'A', CLIP, 0.5); addN1(nu1, 2.4, 0, 'A', CLIP, 0.7);
+  } else {
+    addN1(nam, -1.2, 0, 'A', CLIP); addN1(nam, 0, 0, 'B', CLIP, 0.3);
+    addN1(nu, 1.2, 0, 'A', CLIP, 0.5); addN1(nu, 2.4, 0, 'B', CLIP, 0.7);
+  }
   if (VIEW === 'face') { camera.position.set(0.6, 1.62, 2.4); camera.lookAt(0.6, 1.56, 0); }
   else { camera.position.set(0, 1.15, 5.0); camera.lookAt(0, 0.88, 0); }
 }

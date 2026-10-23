@@ -1,5 +1,5 @@
 // N1 — chụp tools/char/preview.html qua Chrome headless GPU thật (khoá GPU tools/qa/gpulock.mjs) + đo số.
-// node tools/char/shoot_preview.mjs --port 9502 --out <thư mục> --quality full|lite   (HPW_GPU=dgpu|igpu chọn card)
+// node tools/char/shoot_preview.mjs --port 9502 --out <thư mục> --quality full|lite [--v 2 (N1 bản 2)]   (HPW_GPU=dgpu|igpu chọn card)
 // Ghi <out>/<quality>_<tên>.png + <out>/<quality>_stats.json. Máy chủ tĩnh chạy ở GỐC worktree; glb chép vào tools/char/out/.
 import fs from 'fs';
 import path from 'path';
@@ -15,7 +15,12 @@ const release = await acquireGpu(`n1 preview ${QUAL}`);
 const br = await chromium.launch({ executablePath: CHROME, headless: true,
   args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...gpuChromeArgs(),
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
-const shots = [
+const V2 = arg('v', '1') === '2';
+const shots = V2 ? [
+  ['v2_line_idle', 'v=2&view=line&clip=Idle', 2500], ['v2_line_walk', 'v=2&view=line&clip=Walk', 2600], ['v2_line_run', 'v=2&view=line&clip=Run', 2600],
+  ['v2_line_wave', 'v=2&view=line&clip=Wave', 2600], ['v2_line_sit', 'v=2&view=line&clip=Sit', 2600], ['v2_face', 'v=2&view=face&clip=Idle', 2500],
+  ['v2_crowd', 'v=2&view=crowd&n=25&clip=Walk', 5000],
+] : [
   ['line_idle', 'view=line&clip=Idle', 2500], ['line_walk', 'view=line&clip=Walk', 2600], ['face', 'view=face&clip=Idle', 2500],
   ['line_heavy', 'view=line&clip=Idle&shape=DayDan', 2000], ['line_slim', 'view=line&clip=Idle&shape=Gay', 2000],
   ['crowd_n1', 'view=crowd&n=25&clip=Walk', 5000], ['crowd_old', 'view=crowd&n=25&old=1', 5000],
