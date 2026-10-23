@@ -1300,6 +1300,10 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     `--model opus` → không advisor. Thử: 1 lượt advisor ≈ 20 k token vào + 0,8 k ra ≈ 0,10 USD; lời khuyên Opus làm Sonnet cẩn thận hơn.
     Dùng Sonnet+advisor cho việc máy móc/vừa (gộp + cổng, đo, sửa nhỏ); việc thiết kế/dựng/sửa mã khó vẫn Opus (luật chủ dự án).
     Bẫy: `subtype: error_max_budget_usd` ⇒ is_error = true dù tác tử ĐÃ commit xong — đọc nhánh trước khi coi là hỏng.
+  - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
+    nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
+    Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.
+    KHÔNG tạo được 3D/xương/chuyển động — khối 3D vẫn từ MakeHuman CC0 (MPFB 2.0.18) + script Blender.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
