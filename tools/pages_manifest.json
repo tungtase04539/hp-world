@@ -1389,8 +1389,8 @@
   ],
   "exclude": [
     {
-      "glob": "js/shared/{grid,move,textfilter}.js",
-      "why": "chỉ máy chủ/bot dùng (AOI, kiểm di chuyển, lọc chat phía máy chủ) — trình duyệt không import. js/shared/spawns.js KHÔNG còn ở đây: Đợt 1 (js/ui/friends.js, js/ui/share.js, js/net/social.js — khu công cộng của link hẹn) import nó (vòng sửa 1)"
+      "glob": "js/shared/{grid,move}.js",
+      "why": "Server-only movement/AOI modules. D9 now ships textfilter for entry-name validation."
     },
     {
       "glob": "lib/jsm/environments/RoomEnvironment.js",
@@ -1683,7 +1683,7 @@
           "maxHits": 1
         },
         {
-          "text": " email, tên hay ảnh Google.\r\n      Khách chỉ d",
+          "text": " email, tên hay ảnh Google.",
           "maxHits": 1
         },
         {
@@ -1699,15 +1699,15 @@
           "maxHits": 1
         },
         {
-          "text": "lưu email, tên, ảnh Google hay access token.\r\n",
+          "text": "lưu email, tên, ảnh Google hay access token.",
           "maxHits": 1
         },
         {
-          "text": ">liên kết tài khoản Google</b> (chỉ mã băm) và",
+          "text": " liên kết tài khoản Google</b>, bằng chứng đồn",
           "maxHits": 1
         },
         {
-          "text": " liên kết tài khoản Google (chỉ mã băm, gỡ đượ",
+          "text": " liên kết tài khoản Google giữ nguyên nhân vật",
           "maxHits": 1
         }
       ],
@@ -1716,6 +1716,22 @@
     {
       "path": "js/brand.js",
       "tokens": [
+        {
+          "text": "ang=lang;if($(\"brandGoogle\"))$(\"brandGoogle\").",
+          "maxHits": 1
+        },
+        {
+          "text": "andGoogle\"))$(\"brandGoogle\").textContent=lang=",
+          "maxHits": 1
+        },
+        {
+          "text": "vi\"?\"Đăng nhập bằng Google\":\"Sign in with Goog",
+          "maxHits": 1
+        },
+        {
+          "text": "ogle\":\"Sign in with Google\"}$(\"brandLang\").onc",
+          "maxHits": 1
+        },
         {
           "text": "in)throw new Error(\"Google chưa sẵn sàng / Goo",
           "maxHits": 1
@@ -1729,7 +1745,15 @@
           "maxHits": 1
         },
         {
-          "text": "teElement(\"button\");google.type=\"button\";googl",
+          "text": "teElement(\"button\");google.id=\"brandGoogle\";go",
+          "maxHits": 1
+        },
+        {
+          "text": "n\");google.id=\"brandGoogle\";google.type=\"butto",
+          "maxHits": 1
+        },
+        {
+          "text": "le.id=\"brandGoogle\";google.type=\"button\";googl",
           "maxHits": 1
         },
         {
@@ -1737,19 +1761,7 @@
           "maxHits": 1
         },
         {
-          "text": ".className=\"pc-btn\";google.textContent=\"Đăng n",
-          "maxHits": 1
-        },
-        {
-          "text": "ent=\"Đăng nhập bằng Google / Sign in with Goog",
-          "maxHits": 1
-        },
-        {
-          "text": "ogle / Sign in with Google\";google.onclick=()=",
-          "maxHits": 1
-        },
-        {
-          "text": "ign in with Google\";google.onclick=()=>identit",
+          "text": ".className=\"pc-btn\";google.onclick=()=>identit",
           "maxHits": 1
         },
         {
@@ -1807,7 +1819,7 @@
           "maxHits": 1
         },
         {
-          "text": "nDialog(d)})}export{googleLink};\n",
+          "text": "nDialog(d)})}export{googleLink};",
           "maxHits": 1
         }
       ],
@@ -1877,7 +1889,7 @@
           "maxHits": 1
         },
         {
-          "text": "ema game. Supabase, Google và Cloudflare xử lý",
+          "text": "iệu game. Supabase, Google và Cloudflare xử lý",
           "maxHits": 1
         },
         {
@@ -1897,7 +1909,7 @@
           "maxHits": 1
         },
         {
-          "text": "ema game. Supabase, Google and Cloudflare proc",
+          "text": "ame data. Supabase, Google and Cloudflare proc",
           "maxHits": 1
         },
         {

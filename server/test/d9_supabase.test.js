@@ -1,10 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from 'jose';
-import { createSupabaseVerifier, registerSupabase } from '../src/api/supabase.js';
+import { createSupabaseVerifier, registerSupabase, loadSupabase } from '../src/api/supabase.js';
 import { bootCore, post, guest, deviceId } from './core_util.mjs';
 import { POLICY_VERSION } from '../../js/demo_content.js';
 const url = 'https://jenbqabgxlnefxaoxeoc.supabase.co', sub = '11111111-2222-4333-8444-555555555555';
+test('D9 configuration: missing is disabled, D14 secret-file layout works, other projects refused',()=>{
+  const files={existsSync:p=>p==='/run/secrets/supabase.json',readFileSync:()=>JSON.stringify({url,anonKey:'public-fixture'})};
+  assert.equal(loadSupabase({},files),null);
+  assert.equal(loadSupabase({SUPABASE_CONFIG_FILE:'/run/secrets/supabase.json'},files).url,url);
+  assert.throws(()=>loadSupabase({SUPABASE_URL:'https://another-project.supabase.co',SUPABASE_ANON_KEY:'fixture'},files),/Unexpected/);
+});
 async function fixture() {
   const { privateKey, publicKey } = await generateKeyPair('ES256');
   const jwk = { ...await exportJWK(publicKey), kid: 'd9', alg: 'ES256' };
@@ -21,18 +27,26 @@ test('D9 JWKS: signature, expiry, issuer, audience, subject and role fail closed
 test('D9 identity transaction: consent, age, duplicate names, replay, linking, return on another device and takeover', async () => {
   const s = await bootCore(), f = await fixture();
   try {
+    const b = await guest(s, 'Another');
+    s.app.get('supabaseIdentity').enabled = true;
+    assert.equal((await s.app.get('trust').inputs(b.account.id)).trustCap,0);
+    // D14's actual FK contract, including Auth deletion cascading the game parent.
+    await s.app.db.exec('CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY)');
+    await s.app.db.query('INSERT INTO auth.users(id) VALUES($1),($2),($3)',[sub,b.account.id,'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee']);
+    await s.app.db.exec('ALTER TABLE accounts ADD CONSTRAINT d9_auth_fk FOREIGN KEY(id) REFERENCES auth.users(id) ON DELETE CASCADE');
     // Register isolated routes after boot with an injected real cryptographic verifier.
     s.app.provide('supabaseConfig', { url, anonKey: 'test-public' }); s.app.provide('supabaseVerify', f.verify);
     // Existing disabled routes are already registered: invoke handlers directly with a route collector.
     const routes = new Map(), services = new Map();
     let erased = 0, failDelete = false;
-    registerSupabase({ ...s.app, http: { get: () => {}, post: (p, fn) => routes.set(p, fn) }, provide: (k,v) => services.set(k,v) }, { deleteUser: async subject => { assert.equal(subject,sub); if(failDelete)throw new Error('remote unavailable'); erased++; } });
+    registerSupabase({ ...s.app, http: { get: () => {}, post: (p, fn) => routes.set(p, fn) }, provide: (k,v) => services.set(k,v) }, { deleteUser: async subject => { assert.equal(subject,sub); if(failDelete)throw new Error('remote unavailable'); await s.app.db.query('DELETE FROM auth.users WHERE id=$1',[subject]); erased++; } });
     const call = b => routes.get('/v1/auth/supabase/session')({ json: b, ip: '127.0.0.1' });
     const token = await f.sign(), base = { supabaseToken: token, nickname: 'KhachBien', birthYear: 2000, gender: 1, acceptTerms: true, policyVersion: POLICY_VERSION, deviceId: deviceId() };
     await assert.rejects(call({ ...base, birthYear: 2020 }), e => e.code === 'age_blocked');
     assert.equal((await s.app.db.one('SELECT count(*) AS n FROM supabase_accounts')).n, 0);
     await assert.rejects(call({ ...base, acceptTerms: false }), e => e.code === 'terms_required');
     const a = await call(base), replay = await call({ ...base, nickname: 'Different' });
+    assert.equal(a.account.id,sub);
     assert.equal(a.account.id, replay.account.id); assert.equal(replay.account.nickname, 'KhachBien');
     const race = await Promise.all([call(base),call(base)]);
     assert.ok(race.every(r=>r.account.id===a.account.id));
@@ -49,7 +63,6 @@ test('D9 identity transaction: consent, age, duplicate names, replay, linking, r
     assert.equal((await s.app.db.one('SELECT play_seconds FROM accounts WHERE id=$1',[a.account.id])).play_seconds,7200);
     assert.equal((await s.app.db.one('SELECT pos_x FROM characters WHERE account_id=$1',[a.account.id])).pos_x,123);
     assert.equal((await s.app.get('trust').inputs(a.account.id)).trustCap,null);
-    const b = await guest(s, 'Another');
     await assert.rejects(call({ supabaseToken: g, deviceId: deviceId(), accessToken: b.accessToken }), e => e.code === 'identity_conflict');
     const other = await f.sign({ sub: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' });
     await assert.rejects(call({ ...base,supabaseToken:other,accessToken:a.accessToken }),e=>e.code==='identity_conflict');

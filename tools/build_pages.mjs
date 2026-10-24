@@ -398,6 +398,9 @@ export function checkRefs(files, all) {
     if (p.endsWith('.html')) { const h = htmlRefs(src); specs = [...h.attrs.map((x) => [x, true]), ...h.modules.map((x) => [x, false])]; }
     else specs = jsRefs(src).map((x) => [x, false]);
     for (const [spec, attr] of specs) {
+      // The pinned Supabase UMD uses native WebSocket in browsers; dynamic import('ws') is its Node fallback.
+      // Auth is self-contained in this browser artifact. Keep this exception to this exact version/specifier.
+      if (p === 'lib/supabase/supabase-2.79.0.js' && spec === 'ws') continue;
       const r = resolve(p, spec, attr);
       if (!r) continue;
       if (r.bad) { missing.push(`${p}: ${r.bad}`); continue; }

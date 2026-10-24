@@ -3,6 +3,7 @@ let sdk;
 const clients = new Map();
 export async function identityClient(options) {
   if (!options.enabled) throw new Error('supabase_disabled');
+  if (new URL(options.url).origin !== 'https://jenbqabgxlnefxaoxeoc.supabase.co') throw new Error('identity_project_mismatch');
   if (!sdk) sdk = new Promise((resolve, reject) => {
     const s = document.createElement('script'); s.src = new URL('../../lib/supabase/supabase-2.79.0.js', import.meta.url).href;
     s.onload = () => resolve(window.supabase); s.onerror = () => { sdk = null; s.remove(); reject(new Error('identity_unavailable')); }; document.head.append(s);

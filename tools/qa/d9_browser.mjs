@@ -6,6 +6,21 @@ import path from 'node:path';
 const { chromium } = await import(PW_URL);
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless:true, args:['--use-angle=d3d11',...gpuChromeArgs()] });
 try {
+  const captchaContext=await browser.newContext(),captchaPage=await captchaContext.newPage();
+  try {
+    await captchaPage.goto('http://127.0.0.1:9693/');
+    const sdk=await captchaPage.evaluate(async()=>{
+      const {identityClient}=await import('./js/net/supabase.js');
+      const c=await identityClient({enabled:true,url:'https://jenbqabgxlnefxaoxeoc.supabase.co',anonKey:'fixture-public-only'});
+      return typeof c.auth.signInAnonymously==='function'&&typeof c.auth.linkIdentity==='function';
+    });
+    assert.equal(sdk,true);
+    const official=await captchaPage.evaluate(async()=>{
+      const {captcha}=await import('./js/net/supabase.js');
+      return Promise.race([captcha('1x00000000000000000000AA').then(t=>typeof t==='string'&&t.length>0,()=>false),new Promise(resolve=>setTimeout(()=>resolve(false),30000))]);
+    });
+    console.log(JSON.stringify({officialCloudflareLocalhostTestKey:official,pinnedBrowserSdkLoaded:sdk}));
+  }finally{await captchaContext.close();}
   for (const viewport of [{width:1280,height:800},{width:390,height:844}]) {
     const context = await browser.newContext({ viewport, reducedMotion:'reduce' });
     const page = await context.newPage(), errors=[]; page.on('pageerror',e=>errors.push(e.message));
@@ -60,7 +75,7 @@ try {
     await d.locator('[name=year]').fill('2000');await d.locator('[name=terms]').check();
     await p.evaluate(()=>history.replaceState(null,'',location.href+'&qa=1'));
     await d.locator('[type=submit]').click();
-    await p.waitForFunction(()=>window.__hp && !document.getElementById('hud').classList.contains('hidden'),null,{timeout:120000});
+    await p.waitForFunction(()=>window.__hp?.net?.conn==='live' && !document.getElementById('hud').classList.contains('hidden'),null,{timeout:120000});
     const entered=Date.now()-t;assert.ok(entered<30000,'entry exceeded 30 seconds: '+entered);
     await p.waitForTimeout(1000);
     assert.deepEqual(errors,[]);

@@ -4,11 +4,12 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { httpError } from '../http/router.js';
 import { ageFromYear, parseTurnstileFile } from './operations.js';
 import { entryName } from '../../../js/shared/entry-name.js';
-import { POLICY_VERSION } from '../../../js/demo_content.js';
+import { POLICY_VERSION } from '../../../js/shared/policy.js';
 
 export function loadSupabase(env = process.env, files = fs) {
   let c = { url: env.SUPABASE_URL, anonKey: env.SUPABASE_ANON_KEY };
-  if (!c.url && files.existsSync('C:/Users/Admin/.supabase/phocang.json')) c = JSON.parse(files.readFileSync('C:/Users/Admin/.supabase/phocang.json', 'utf8'));
+  const configPath = env.SUPABASE_CONFIG_FILE || 'C:/Users/Admin/.supabase/phocang.json';
+  if (!c.url && files.existsSync(configPath)) c = JSON.parse(files.readFileSync(configPath, 'utf8'));
   if (!c.url || !c.anonKey) return null;
   const u = new URL(c.url);
   if (u.protocol !== 'https:' || u.hostname !== 'jenbqabgxlnefxaoxeoc.supabase.co') throw new Error('Unexpected Phocang identity project');
@@ -67,7 +68,8 @@ export function registerSupabase(app, { deleteUser } = {}) {
         // Serialize name reservation; no duplicate nickname even across concurrent registrations.
         await q.query('SELECT pg_advisory_xact_lock(hashtext(lower($1)))', ['nickname:' + nickname]);
         if (await q.one('SELECT 1 FROM characters WHERE lower(nickname)=lower($1)', [nickname])) throw httpError(409, 'nick_taken');
-        row = await q.one(`INSERT INTO accounts(kind,age_band,age_set_at,last_seen) VALUES('guest',$1,now(),now()) RETURNING *`, [band]);
+        // D14 game.accounts.id references auth.users(id). Keep the verified Supabase UUID from creation onward.
+        row = await q.one(`INSERT INTO accounts(id,kind,age_band,age_set_at,last_seen) VALUES($1,'guest',$2,now(),now()) RETURNING *`, [p.sub,band]);
         await q.query('INSERT INTO supabase_accounts(subject,account_id) VALUES($1,$2)', [p.sub, row.id]);
         const appearance = crypto.randomBytes(8); appearance[6] = 0xa0 | (b.gender << 2); appearance[7] = 0;
         const ch = await q.one(`INSERT INTO characters(account_id,nickname,discriminator,display_name,appearance,n1_gender) VALUES($1,$2,0,$2,$3,$4) RETURNING nickname,discriminator,display_name`, [row.id, nickname, appearance, b.gender]);
@@ -95,7 +97,7 @@ export function registerSupabase(app, { deleteUser } = {}) {
       if (!s) return;
       if (deleteUser) await deleteUser(s.subject);
       else {
-        const key = process.env.SUPABASE_SERVICE_ROLE_KEY || fs.readFileSync('C:/Users/Admin/.supabase/phocang_service_role.txt', 'utf8').trim();
+        const key = process.env.SUPABASE_SERVICE_ROLE_KEY || fs.readFileSync(process.env.SUPABASE_SERVICE_ROLE_FILE || 'C:/Users/Admin/.supabase/phocang_service_role.txt', 'utf8').trim();
         const r = await fetch(c.url + '/auth/v1/admin/users/' + encodeURIComponent(s.subject), { method: 'DELETE', headers: { apikey: key, authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(10000) });
         if (!r.ok && r.status !== 404) throw new Error('Identity deletion failed; retry required');
       }

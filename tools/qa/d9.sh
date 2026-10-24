@@ -9,6 +9,11 @@ sleep 2
 kill -0 "$d9_server" 2>/dev/null || exit 1
 sleep 3
 kill -0 "$d9_fixture" 2>/dev/null || exit 1
+for d9_attempt in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1:9694/healthz >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+curl -fsS http://127.0.0.1:9694/healthz >/dev/null || exit 1
 result=0
 node tools/qa/d9_browser.mjs || result=1
 if [[ "${1:-}" == "--browser-only" ]]; then exit "$result"; fi

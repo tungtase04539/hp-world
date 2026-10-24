@@ -13,3 +13,13 @@ CREATE TABLE account_terms (
 );
 -- Non-reversible revocation marker prevents unexpired JWTs recreating an erased identity.
 CREATE TABLE revoked_supabase_subjects (subject_hash text PRIMARY KEY);
+-- Identity/consent writes are exclusively game-server SQL, never the browser Data API.
+REVOKE ALL ON supabase_accounts, account_terms, revoked_supabase_subjects FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN
+    REVOKE ALL ON supabase_accounts, account_terms, revoked_supabase_subjects FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN
+    REVOKE ALL ON supabase_accounts, account_terms, revoked_supabase_subjects FROM authenticated;
+  END IF;
+END $$;

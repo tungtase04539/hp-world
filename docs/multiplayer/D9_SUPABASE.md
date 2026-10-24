@@ -2,7 +2,7 @@
 
 ## Hợp đồng dữ liệu
 
-Danh tính mới dùng Supabase Anonymous Auth; dữ liệu game vẫn qua máy chủ game. `linkIdentity({provider:'google'})` giữ nguyên Supabase UUID. Migration `082_supabase_identity.sql` chạy bằng runner hiện có, theo `search_path` do D14 cấu hình (`game` trên Supabase Postgres); không mở kết nối Postgres cục bộ và không thêm truy vấn đồng bộ trong tick. Không sửa migration đã áp dụng. Cần phối hợp số 082 với D14 khi gộp nhánh.
+Danh tính mới dùng Supabase Anonymous Auth; dữ liệu game vẫn qua máy chủ game. `linkIdentity({provider:'google'})` giữ nguyên Supabase UUID. Migration `086_supabase_identity.sql` chạy bằng runner hiện có, theo `search_path` do D14 cấu hình (`game` trên Supabase Postgres); không mở kết nối Postgres cục bộ và không thêm truy vấn đồng bộ trong tick. Tài khoản mới dùng `accounts.id = sub` đã xác minh, phù hợp FK `game.accounts.id → auth.users.id` của D14. Đã đối chiếu worktree d-db: D14 dùng 082–085 nên D9 chọn 086. Không sửa migration đã áp dụng trên máy chủ vận hành.
 
 `supabase_accounts`: UUID Supabase → UUID tài khoản game, UNIQUE cả hai chiều, trạng thái Google lấy từ JWT đã xác minh. `account_terms`: tài khoản, phiên bản và thời điểm máy chủ. Không lưu năm sinh, email, Google profile, CAPTCHA hoặc access token. Từ chối dưới 16 trước mọi ghi dữ liệu game. Tên 3–16 ký tự theo bộ lọc hiện có, thêm danh sách chống giả danh người nổi tiếng (danh sách cần tiếp tục duy trì khi kiểm duyệt), kiểm trùng không phân biệt hoa thường và khoá giao dịch theo tên. Khi Supabase bật, endpoint tạo khách cũ trả `supabase_required`; phiên cũ vẫn làm mới/khôi phục bình thường.
 
@@ -14,6 +14,7 @@ Khách Supabase chưa liên kết bị giới hạn trust level 0 (câu nói nha
 
 - Chỉ đọc `C:/Users/Admin/.supabase/phocang.json` (`url`, `anonKey`) và file service role đã chỉ định. Không dùng dự án bot-ai-demo. Chỉ chấp nhận host `jenbqabgxlnefxaoxeoc.supabase.co` trong loader vận hành.
 - Docker/máy khác: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SITE_KEY`. Chuyển bí mật bằng cấu hình vận hành, không đưa vào image/repo. API options chỉ công khai URL/anon key/site key/phiên bản điều khoản.
+  Hỗ trợ cùng layout D14: `SUPABASE_CONFIG_FILE=/run/secrets/supabase.json`, `SUPABASE_SERVICE_ROLE_FILE=/run/secrets/storage_key`. Stack D3 cô lập mạng cũ cần đường HTTPS tới đúng host Supabase trước khi dùng Auth; stack D14 có kết nối từ xa. Không tự mở mạng hoặc đổi firewall trong D9.
 - Thiếu URL/anon key: endpoint options báo `enabled:false`, exchange báo `supabase_disabled`; không tự gọi dự án khác. Tests không đọc file cá nhân.
 - SDK MIT `@supabase/supabase-js` **2.79.0**, UMD tự host `lib/supabase/`, chỉ tải sau thao tác chơi/Google. API game được chọn qua cấu hình mạng hiện có; chưa tự bật địa chỉ máy chủ công khai hoặc phát hành.
   Nguồn `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js`; SHA-256 `94c675049531a45f9c3e1a4b54e8ca7f558354965c5948f0e9ceb7a39de13d76`. MIT notice từ tag v2.79.0 của repo Supabase, nằm trong `lib/supabase/LICENSE.txt` và allowlist Pages.
@@ -22,7 +23,7 @@ Khách Supabase chưa liên kết bị giới hạn trust level 0 (câu nói nha
 
 ## Xoá và xung đột
 
-Luồng xoá hiện có gọi Admin DELETE Supabase trước khi hoàn thành xoá dữ liệu game. Lỗi từ xa khiến thao tác báo thất bại để thử lại, không báo xoá hoàn tất. Chỉ máy chủ đọc service role. Dọn ánh xạ/đồng ý và giữ HMAC không đảo ngược để JWT cũ chưa hết hạn không tái tạo danh tính vừa xoá; xoá lặp idempotent. Không xoá cả hàng accounts vì hồ sơ an toàn cần bia mộ theo quy tắc hiện có.
+Luồng xoá hiện có gọi Admin DELETE Supabase trước khi hoàn thành xoá dữ liệu game. Lỗi từ xa khiến thao tác báo thất bại để thử lại, không báo xoá hoàn tất. Chỉ máy chủ đọc service role. Dọn ánh xạ/đồng ý và giữ HMAC không đảo ngược để JWT cũ chưa hết hạn không tái tạo danh tính vừa xoá; xoá lặp idempotent. Schema public giữ bia mộ theo luồng cũ. Trên D14, FK Auth xoá hàng game qua cascade; trigger 085 của D14 bảo toàn bằng chứng báo cáo đang mở. Bộ D9 kiểm thêm trường hợp cascade làm mất ánh xạ trước khi Admin API trả về.
 
 Khi Google đã thuộc nhân vật khác, giao diện cho giữ khách hoặc đăng nhập nhân vật Google; không gộp kinh tế. Callback so sánh UUID trước/sau và có bản sao phiên khách để trở lại. Người chơi chọn đăng nhập Google từ trang đầu khi đang có khách cũng thấy lựa chọn này. Không tự chọn hoặc xoá một trong hai tài khoản.
 
