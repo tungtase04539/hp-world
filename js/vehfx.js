@@ -41,10 +41,11 @@ export function init(ctx) {
     }
   } catch (e) {}
   vib = vibOn();
-  const p0 = probe(), w0 = +(qw ?? ctx.net?.social?.wetness?.() ?? 0) || 0;
+  const weatherWet = () => ctx.weather?.flags.vehicleGrip && !ctx.net?.online ? (1 - ctx.weather.gameplay().grip) / .25 : undefined;
+  const p0 = probe(), w0 = +(qw ?? weatherWet() ?? ctx.net?.social?.wetness?.() ?? 0) || 0;
   setVehicleEnv({ wet: w0, probe: p0 }); lw = w0; lp = p0;   // đặt probe NGAY: vehicles.js không tự dựng lưới thứ hai
   on('frame', (dt) => {
-    const v = ctx.pState.mounted, w = +(qw ?? ctx.net?.social?.wetness?.() ?? 0) || 0, p = probe();
+    const v = ctx.pState.mounted, w = +(qw ?? weatherWet() ?? ctx.net?.social?.wetness?.() ?? 0) || 0, p = probe();
     if (w !== lw || p !== lp) { setVehicleEnv({ wet: w, probe: p }); lw = w; lp = p; }
     if (v !== lv) { lv = v || null; sf(v); }
     bt += dt;

@@ -1,3 +1,4 @@
+import { WEATHER_WET_U } from './weather.js';
 // roadtex.js — VẬT LIỆU MẶT ĐƯỜNG (Đợt 3 WP6): 1 DataArrayTexture thủ tục (9 lớp) + 1 MeshPhongMaterial có shader
 // vạch kẻ cho TOÀN BỘ mạng đường (roadnet.js): nhựa, bê tông ngõ, 4 kiểu vỉa hè (theo SIDEWALK_BY_ROAD), bó vỉa, nắp
 // cống/song chắn rác, lớp "macro" (vết nứt, vá, dầu). Tất cả 1 draw call / ô / loại mesh.
@@ -431,8 +432,9 @@ function gl1Patch(sh) {
     .replace('#include <common>', '#include <common>\nattribute vec4 aSurf;\nvarying float vLay;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLay = aSurf.x;');
   sh.fragmentShader = sh.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying float vLay;')
-    .replace('#include <map_fragment>', `{ float L = floor(vLay + 0.5); diffuseColor.rgb *= (${chain}); }`);
+    .replace('#include <common>', '#include <common>\nvarying float vLay;\nuniform float uWeatherWet;')
+    .replace('#include <map_fragment>', `{ float L = floor(vLay + 0.5); diffuseColor.rgb *= (${chain}) * (1.0 - .24 * uWeatherWet); }`)
+    .replace('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\nmaterial.specularShininess = mix(shininess, 90.0, uWeatherWet);\nmaterial.specularColor = mix(material.specularColor, vec3(.08), uWeatherWet);');
 }
 
 export function makeRoadMaterial(THREE, opt = {}) {
@@ -460,6 +462,7 @@ export function makeRoadMaterial(THREE, opt = {}) {
   mat.name = 'roadnet';
   if (opt.lite) mat.defines = { RN_LITE: '' };   // TIER ≤1: shader nhẹ hơn (2 lần đọc texture ít hơn mỗi điểm ảnh nhựa)
   mat.onBeforeCompile = (sh, renderer) => {
+    sh.uniforms.uWeatherWet = WEATHER_WET_U;
     // WebGL1 (three r160 vẫn fallback 'webgl' khi trình duyệt/driver chặn WebGL2): shader chính cần sampler2DArray,
     // flat ivec, textureGrad → KHÔNG biên dịch được → cả mạng đường/vỉa hè biến mất. Nhánh dự phòng GLSL ES 1.0: màu
     // phẳng theo lớp mặt (aSurf.x, cùng bảng PLACEHOLDER), không vạch kẻ. renderer = tham số thứ 2 của onBeforeCompile.
@@ -469,9 +472,10 @@ export function makeRoadMaterial(THREE, opt = {}) {
       .replace('#include <common>', '#include <common>\nattribute vec4 aSurf;\nattribute vec2 aZeb;\nflat varying ivec2 vCode;\nvarying vec2 vSurf;\nvarying vec2 vZeb;\nvarying vec2 vRUv;\nvarying vec3 vWP;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = ivec2(int(aSurf.x + 0.5), int(aSurf.y + 0.5)); vSurf = aSurf.zw; vZeb = aZeb; vRUv = uv; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + PARS)
-      .replace('#include <map_fragment>', MAIN)
-      .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = rnSpec;');
+      .replace('#include <common>', '#include <common>\nuniform float uWeatherWet;\n' + PARS)
+      .replace('#include <map_fragment>', MAIN + '\ndiffuseColor.rgb *= 1.0 - .24 * uWeatherWet;')
+      .replace('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\nmaterial.specularShininess = mix(shininess, 90.0, uWeatherWet);\nmaterial.specularColor = mix(material.specularColor, vec3(.08), uWeatherWet);')
+      .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = mix(rnSpec, max(rnSpec, .65), uWeatherWet);');
   };
   mat.customProgramCacheKey = () => (opt.lite ? 'roadnet-v2-lite' : 'roadnet-v2');
   mat.userData.genMs = genMs;   // thời gian main thread (worker: chỉ dựng placeholder)

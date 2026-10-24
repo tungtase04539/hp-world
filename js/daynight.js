@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GFX } from './device.js';
-import { sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
+import { weatherSky, sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
 import { setGlbLighting } from './assets.js';
 import { SIDEWALK_TOP } from './xsection.js';
 
@@ -359,12 +359,15 @@ export function createDayNight(scene, world) {
   function lum(c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
 
   // tính toàn bộ đèn/trời cho giờ hiện tại (không phụ thuộc camera)
+  let weather = { cloud: .4, fog: 0, precipitation: 0 };
   function applySky() {
     const hours = dayT * 24;
     sunDirection(hours, sA);
     const el = elevDeg(sA[1]);
     sunIrradiance(sA[1], E);
     skyIrradiance(sA, Esky);
+    const wx = weatherSky(weather.cloud);
+    for (let i = 0; i < 3; i++) E[i] *= wx.sun;
     const night = 1 - smooth(-5, 4, el);
     out.night = night; out.sunEl = el; out.hours = hours;
     NIGHT_U.value = night;
@@ -374,7 +377,7 @@ export function createDayNight(scene, world) {
     _moon.set(-sA[0], -sA[1], -sA[2] + 0.25).normalize();
     const moonEl = Math.asin(_moon.y) * 180 / Math.PI;
     const L_ = LIGHT, mA = smooth(L_.moonFade[0], L_.moonFade[1], el);   // trọng số "đêm thật" (sau giờ xanh)
-    const moonW = mA * smooth(-2, 6, moonEl);
+    const moonW = mA * smooth(-2, 6, moonEl) * wx.sun;
     // đèn chủ: mặt trời khi còn trên chân trời, trăng sau đó (đổi hướng lúc cường độ ≈ 0 → không giật)
     if (el > -1.5) { _key.copy(_sun); sun.color.setRGB(E[0], E[1], E[2]); }
     else { _key.copy(_moon); sun.color.setRGB(L_.moonE[0] * moonW, L_.moonE[1] * moonW, L_.moonE[2] * moonW); }
@@ -397,16 +400,17 @@ export function createDayNight(scene, world) {
     // vòm hiển thị: ngày mù ẩm (sáng + nhạt), chạng vạng/đêm giữ màu đậm (xem LIGHT.skyViewGain)
     const dayW = smooth(L_.skyDayEl[0], L_.skyDayEl[1], el);
     viewGain = L_.skyViewGainLow + (L_.skyViewGain - L_.skyViewGainLow) * dayW;
-    viewSat = 1 + (L_.skyViewSat - 1) * dayW;
+    viewSat = (1 + (L_.skyViewSat - 1) * dayW) * wx.saturation;
     skyMat.uniforms.uGain.value = viewGain;
     skyMat.uniforms.uSat.value = viewSat;
     skyK(sA, T3); _skyK.fromArray(T3);
-    sunTransmittance(sA[1], T3); _sunT.fromArray(T3);
+    sunTransmittance(sA[1], T3); _sunT.fromArray(T3).multiplyScalar(wx.sun);
     skyRadiance(UP, sA, T3); _skyUp.fromArray(T3);
-    cloudSun(sA[1], T3); _cloudSun.fromArray(T3);
+    cloudSun(sA[1], T3); _cloudSun.fromArray(T3).multiplyScalar(wx.sun);
     const sunUp = smooth(-1, 1, el), moonUp = smooth(-2, 3, moonEl);
     for (const m of [skyMat, envMat]) {
       const u = m.uniforms;
+      u.uCloud.value = GFX.clouds ? (weather.cloud === .4 ? LIGHT.cloud : weather.cloud) : 0;
       u.uSunDir.value.copy(_sun); u.uMoonDir.value.copy(_moon); u.uNight.value = night;
       u.uSkyK.value.copy(_skyK); u.uSunT.value.copy(_sunT); u.uSkyUp.value.copy(_skyUp); u.uCloudSun.value.copy(_cloudSun);
       u.uSunUp.value = sunUp; u.uMoonUp.value = moonUp;
@@ -415,7 +419,7 @@ export function createDayNight(scene, world) {
     return night;
   }
 
-  const fogDensity = () => (aerial ? 0 : LIGHT.fogDensity * (nearView ? LIGHT.fogNearView : 1));
+  const fogDensity = () => (aerial ? 0 : (LIGHT.fogDensity + weather.fog * .007 + weather.precipitation * .00065) * (nearView ? LIGHT.fogNearView : 1));
 
   function fitShadow(playerPos) {
     let SBx = SB;
@@ -461,6 +465,7 @@ export function createDayNight(scene, world) {
 
   return {
     sun, hemi, skyDome,
+    setWeather(w) { weather = w; },
     get t() { return dayT; },
     set t(v) { dayT = ((v % 1) + 1) % 1; applySky(); updateFog(0); _envT = -1; },
     // MP-2 C1: NGÀY/ĐÊM CHUNG — đích = giờ máy chủ (dayTAt(serverNow, dayEpoch, dayLength), net.js gọi ~1 Hz). update()

@@ -1506,6 +1506,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `provenanceAcknowledged` (so khớp CHÍNH XÁC, phân biệt hoa/thường); `privacy.html` chỉ dùng 3 cụm đã duyệt ("tài khoản Google",
   "nút Google", "thư viện đăng nhập của Google") — viết "Tài khoản Google" hoa đầu câu KHÔNG khớp cụm (D2-17).
 
+## 8e. Thời tiết ENV5 (thí điểm 24/10/2026)
+
+- `js/weather.js`: lõi JS thuần v1, 9 trạng thái và bảng mùa/giờ A1. Giữ theo phút **thật**; smoothstep mây/fog/gió 60–90s, mưa 10s, pha âm u trung gian 45s khi nhảy xa. Sương tan 45s sau 09:00 game, không bật lại ở biên hold. Ướt tính giải tích từ lịch sử; phùn/nồm tách độ ẩm và lượng mưa, nền khô chậm 3–6 phút.
+- Đồng bộ dùng `net.weatherClock()` nối **ClockSync + dayEpoch/dayLength sẵn có**, hàm `dayTAt` chung (có pha 09:00), seed `0x48505735`, epoch `2026-01-01T00:00Z`, version 1. Mùa theo tháng lịch VN UTC+7 từ server time. Seed + revision quyết trạng thái và thời gian giữ; late join/reconnect dựng lại cùng lịch, không gửi từng hạt. Cache tối đa 512 mốc; dựng lạnh trước Start, đổi epoch server dựng từng lát 1.500 event rồi sửa hình 10s. Snapshot chuẩn tách khỏi nội suy hình; mất mạng giữ pha. Seed/version cấu hình từ server và snapshot schema A5 đầy đủ là việc tích hợp tiếp.
+- Solo neo Date.now **một lần** vào performance.now; ngày game 1.440s, cùng pha thế giới. Sai đồng hồ máy solo vẫn có thể lệch trời; online sau ClockSync mới có cam kết chung. `?time=` và `__hp.setTime()` vẫn ép giờ được, không tua thời gian giữ thời tiết.
+- `js/weatherfx.js`: 1 batch Points GPU, TIER0/1/2/3 = 200/600/1.800/3.200 hạt; shader tính rơi/gió, không cập nhật từng hạt JS, không đổ bóng. Mask mái 9×9 RGBA8 dùng được với WebGL1, tra footprint tối đa 2Hz hoặc khi camera dịch >4m. Giới hạn: chưa có chỉ mục shelter đầy đủ cho hiên/cầu; cao mái làm tròn mét, trần 255m. FogExp2 mạnh gần polygon nước, nhẹ trong phố; chưa thêm lớp volumetric.
+- `daynight/skymodel` dùng mây và hệ số nắng chung; PMREM giữ nhịp 3s cũ. Clear giữ giá trị gốc. `roadtex.js` dùng uniform ướt làm tối và đổi shininess/specular trong pass Phong hiện có, cả fallback WebGL1. **Không thêm vũng/SSR/planar reflection**; lite không có pass phản chiếu.
+- `audio.js`: hai nhánh noise lọc tái dùng buffer sẵn có; gain theo mưa/gió và mái, qua gesture/master mute cũ. `setWeatherAmbienceHook(fn)` nhận `rain_street`/`rain_awning`, intensity và wind để thay bằng tệp D đã duyệt. Không gọi ai33, không tiêu credit.
+- Debug qua `qaAllowed`: `?weather=clear|cloudy|overcast|drizzle|showers|thunderstorm|fog|cold|humid` (alias sunny/rain/mist; off). `__hp.weather.force('showers')` chuyển mượt; tham số 2 `true` ép ngay cho QA; `force(null)` trả lịch. `weatherchange` trên window mang snapshot. `flags.vehicleGrip/npcUmbrella/npcShelter` mặc định false. `gameplay()` trả đề xuất; xe chỉ nhận opt-in **solo** qua `vehfx`: bám mưa thường ×0,9, nặng ×0,8, nội suy không nhảy ngưỡng. Không tạo ngã/thưởng/NPC ô.
+- QA: `qa/weather/run.sh`, cổng 9925 và khóa GPU mỗi phiên. Có 48 ảnh (8 góc × clear/showers/fog × dGPU/iGPU), đo 9 preset giữa hai mẫu disabled, pin quality và ghi tier/GPU thật. Sunny khóa gió cây: MAE RGB ~0,013/255, >99,9% pixel giữ nguyên. Diag full/lite: 0 lỗi JS; đọc keep herokit từ blob git khi sparse thiếu audit/ (vẫn kiểm băm, không checkout audit). Đo riêng tuần tự: ΔGPU p95 tối đa TIER1/2/3 = +0,356/+0,807/+1,105 ms, trong trần; CPU controller p95 ≤0,1 ms. **CPU/frame toàn khung vượt ngưỡng trong phép đo, chưa đạt toàn bộ A3/F4**. Không coi timer SwiftShader là GPU thật hoặc tự nới trần. Chi tiết và số thô: `docs/ENV5_WEATHER.md`, `qa/weather/results.json`; ảnh/perf ở thư mục cha env5.
+
 ## 9. Deploy
 
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
@@ -1609,6 +1620,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+### 24/10/2026 — ENV5: thí điểm thời tiết
+
+Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn; hình clear/mưa/sương theo TIER, nền ướt, âm thủ tục và móc gameplay tắt mặc định. Có 48 ảnh, contact sheet, test xác suất/đồng hồ/late join/chuyển pha/độ bám; diag full/lite 0 lỗi JS. Sunny khóa gió cây giữ >99,9% pixel. GPU và calls TIER1–3 nằm trong A3; CPU/frame toàn khung và phần mềm TIER0 chưa đạt cổng đầy đủ, ghi rõ số đo ở §8e và `docs/ENV5_WEATHER.md`. Không checkout audit/, không push/phát hành, không ai33/credit.
 
 - **2026-10-23 (SỬA 2 LỖI TỪ ĐO TẢI, nhánh `dot2int`):** `POST /v1/auth/guest` kiểm tên (thuần, không CSDL) TRƯỚC, `limit('guestDevice')` dời xuống ngay trước giao dịch CSDL (sau kiểm mã mời bắt buộc) → tên bị lọc không còn tiêu token thiết bị (burst 5, 1/12 phút); `guestIp` giữ nguyên ở router. Bot: `botNick(idx)` (`server/bots/lib/bot.mjs`) kiểm bằng chính `checkNickname` của máy chủ, tên bị lọc (vd. `Trang`+3 chữ số → `personal`, 56/1.200) thì đổi tên gốc kế tiếp, giữ số. Test `server/test/fix_guest_nick_limit.test.js` (trượt trên mã cũ). `npm test` 574: 571 đạt, SO-9 trượt (được phép), `bots.test.js` e2e fake server trượt 1 lần lúc chạy cả bộ (resume 0/10, chập chờn thời gian), chạy riêng 2/2 đạt.
 - **2026-10-23 (ĐO TẢI ĐỢT 2 TRÊN DOCKER, nhánh `dot2int`, chỉ đo — không đổi mã):** bản thử `-TestMode` (project `hpmp-load`, cổng 9240/9241),
