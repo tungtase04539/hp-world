@@ -26,3 +26,5 @@ export function optionalFeatureState({ n1, xe2, n2, n3, map2 } = {}) {
 export function ticketEntitlement(id = 'starter_ticket') {
   return Object.freeze({ id, quantity: 1, pending: true, transferable: false, expiresAt: null });
 }
+
+export const photoHeading = yaw => Math.atan2(-Math.sin(yaw), -Math.cos(yaw));

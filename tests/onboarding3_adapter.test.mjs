@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialOnboarding, onboardingAction, selectTutorialAppearance, tutorialAccess, tutorialSignal } from '../js/onboarding3.js';
-import { optionalFeatureState, ticketEntitlement } from '../js/quest3_adapters.js';
+import { optionalFeatureState, ticketEntitlement, photoHeading } from '../js/quest3_adapters.js';
+import { PerspectiveCamera, Vector3 } from '../lib/three.module.js';
 import { questMarker, questRoute } from '../js/quest_mapbridge.js';
 
 test('returning player keeps position; unavailable N1 leaves appearance pending', () => {
@@ -17,6 +18,16 @@ test('returning player keeps position; unavailable N1 leaves appearance pending'
 test('optional integrations stay closed until their APIs are present', () => {
   assert.deepEqual(optionalFeatureState(), { appearanceReady: false, bikeSeatReady: false, carSeatReady: false, ticketReady: false, mapReady: false });
   assert.equal(ticketEntitlement().pending, true);
+});
+
+test('photo intention follows the actual orbit camera forward direction in every quadrant', () => {
+  const camera = new PerspectiveCamera(), direction = new Vector3();
+  for (const yaw of [.4, 1.8, 3.6, 5.4]) {
+    camera.position.set(Math.sin(yaw) * 10, 3, Math.cos(yaw) * 10);
+    camera.lookAt(0, 0, 0); camera.updateMatrixWorld(); camera.getWorldDirection(direction);
+    const actual = Math.atan2(direction.x, direction.z);
+    assert.ok(Math.abs(Math.atan2(Math.sin(photoHeading(yaw) - actual), Math.cos(photoHeading(yaw) - actual))) < 1e-6);
+  }
 });
 test('map bridge exposes only finite public points and checked routes', () => {
   const map2 = { publicMarker: id => id === 'station' ? { x: 1, z: 2, private: 'ignore' } : null,

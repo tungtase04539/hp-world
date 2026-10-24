@@ -6,6 +6,7 @@ import { createOnboardingPanel } from './ui/onboarding3.js';
 import { setQuest3Entitlements } from './ui/wardrobe.js';
 import { TUTORIAL_SIGNALS } from './onboarding3.js';
 import { JOB_IDS } from './shared/quest3_catalog.js';
+import { photoHeading } from './quest3_adapters.js';
 
 const HINTS_KEY = 'hp3d.quest3.hints';
 const copy = (vi, en) => tx({ vi, en });
@@ -117,7 +118,7 @@ export async function init(ctx) {
         if (accepted) for (const action of [...new Set((offer.route ?? []).flatMap(p => p.work ?? []))]) {
           const names = { prepare: ['Pha món', 'Prepare'], serve: ['Phục vụ NPC', 'Serve NPC'], frame: ['Căn ảnh địa danh', 'Frame landmark'], beat: ['Gõ nhịp (2 giây)', 'Play beat (2 seconds)'] };
           button(actions, copy(...(names[action] ?? [action, action])), async () => {
-            const r = await qnet.workJob(offer.offerId, action, action === 'frame' ? -ctx.cam.yaw + Math.PI : undefined);
+            const r = await qnet.workJob(offer.offerId, action, action === 'frame' ? photoHeading(ctx.cam.yaw) : undefined);
             ctx.ui.toast(r?.ok ? copy('Máy chủ đã kiểm thao tác', 'Action checked by server') : copy('Chưa đúng điểm hoặc nhịp', 'Check the location or timing'));
           });
         }
