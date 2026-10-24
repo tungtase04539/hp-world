@@ -487,7 +487,13 @@ function tick() {
     const st = readNag(id);
     st.s = (Number(st.s) || 0) + 1;
     if (!lastSave || now - lastSave >= SAVE_S * 1000) { writeNag(id, st); lastSave = now; }
-    if (!nagEl && nagDue(st, now, { linked: isLinked(id), saved: isSaved(id), isIosSafari: iosSafari() })) showNag(id, st);
+    if (!nagEl && nagDue(st, now, { linked: isLinked(id), saved: isSaved(id), isIosSafari: iosSafari() })) {
+      if(typeof CustomEvent!=='function'||typeof document.dispatchEvent!=='function')showNag(id,st);
+      else {
+        const reminder=new CustomEvent('hp:save-due',{cancelable:true,detail:{open:()=>showNag(id,st)}});
+        if(document.dispatchEvent(reminder))showNag(id,st);
+      }
+    }
   } catch (e) { }
 }
 

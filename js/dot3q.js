@@ -94,6 +94,14 @@ export async function init(ctx) {
     } catch (_) { unavailable(); }
   }
   const panel = createOnboardingPanel({ host, lang, onShowAll: openMenu, onAction: act });
+  const hudLeft=document.getElementById('hud-left-body');
+  if(hudLeft) {
+    hudLeft.append(panel.element);
+    panel.element.tabIndex=0;
+    const expand=()=>panel.element.classList.toggle('onboarding-expanded');
+    panel.element.addEventListener('click',e=>{if(!e.target.closest('button'))expand();});
+    panel.element.addEventListener('keydown',e=>{if(e.target===panel.element&&(e.key==='Enter'||e.key===' ')){e.preventDefault();expand();}});
+  }
   const launcher = button(document.getElementById('topRight'), '📖', openMenu); launcher.id = 'btnQuest3';
   const off = [];
   function prefs(value) { paused = value; try { localStorage.setItem(HINTS_KEY, value ? 'off' : 'on'); } catch (_) {} }

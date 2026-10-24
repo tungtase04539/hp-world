@@ -1,6 +1,8 @@
 {
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
+    {"glob":"assets/uikit/avatars/male.svg","why":"D12b original player portrait, generated with UI kit"},
+    {"glob":"assets/uikit/avatars/female.svg","why":"D12b original player portrait, generated with UI kit"},
     {
       "glob": "assets/facades/manifest.json",
       "why": "generated facade module layout and TIER atlas dimensions"
@@ -1458,6 +1460,14 @@
   ],
   "provenanceAcknowledged": [
     {
+      "path":"js/ui/game-hud.js",
+      "tokens":[
+        {"text":"Lưu nhân vật · Google / mã khôi phục","maxHits":1},
+        {"text":"Save character · Google / recovery code","maxHits":1}
+      ],
+      "why":"D12b: chủ dự án yêu cầu nút nhắc lưu nhân vật Google thành nút tròn (25/10/2026). Hai nhãn VI/EN mô tả dịch vụ lưu/liên kết tài khoản, không phải nguồn ảnh; không thêm logo dịch vụ."
+    },
+    {
       "path": "js/i18n.js",
       "tokens": [
         {
@@ -1781,7 +1791,7 @@
           "maxHits": 1
         },
         {
-          "text": "(\"brandPlay\").after(google);if(new URLSearchPa",
+          "text": "(\"brandPlay\").after(google);if(!PUBLIC_SOLO",
           "maxHits": 1
         }
       ],
@@ -1791,7 +1801,7 @@
       "path": "js/entry.js",
       "tokens": [
         {
-          "text": "ntityClient,captcha,googleLink,redirectUrl}fro",
+          "text": "export async function googleLink(client){if(PUBLIC_SOLO)",
           "maxHits": 1
         },
         {
@@ -1835,7 +1845,7 @@
           "maxHits": 1
         },
         {
-          "text": "nDialog(d)})}export{googleLink};",
+          "text": "import(\"./net/supabase.js\")).googleLink(client)",
           "maxHits": 1
         }
       ],

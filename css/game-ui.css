@@ -1,0 +1,135 @@
+/* D12b: shared kit skin over existing screens; behavior stays with their owners. */
+body { --ui-bg:var(--pc-color-deep); --ui-fg:var(--pc-color-cream); }
+:is(.rpPanel,#shareDlg,#chanCard,.wheelBtn,.wheelGrid,.frRow,.frTabBtn,.frBtn,.appearance-card,.appearance-choice) {
+  background:var(--pc-color-deep);color:var(--pc-color-cream);border-color:var(--pc-color-line);font-family:"Be Vietnam Pro",sans-serif;
+}
+:is(.rpPanel,#shareDlg,#chanCard,.appearance-card) :is(button,input,select,textarea) {min-height:44px;font-size:1rem;border-color:var(--pc-color-line);}
+:is(.frStatus,#frPane h4,.rpNote) {color:var(--pc-color-muted);}
+:is(dialog,.dot3q-book,.dot3q-menu,.dot3q-panel,.acct-card,.friendsCard,.wardrobeCard,#map2,#dialogue,#infoPanel,#helpModal,#minigame,#chatMenu,#playersPanel,#supportLine,#audioMix) {
+  color:var(--pc-color-cream)!important;background:var(--pc-color-deep)!important;
+  border:1px solid var(--pc-color-line)!important;border-radius:var(--pc-radius-medium);box-shadow:var(--pc-shadow-panel);
+  font-family:"Be Vietnam Pro",sans-serif;font-size:var(--pc-font-body);overflow-wrap:anywhere;
+}
+:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#infoPanel,#helpModal,#minigame,#dialogue) {max-width:calc(100vw - 24px);max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;}
+:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#map2,#infoPanel,#helpModal,#minigame,#chatBox,#playersPanel,#supportLine) :is(button,input,select,textarea) {
+  min-height:44px;font:inherit;font-size:1rem;color:var(--pc-color-cream);background:var(--pc-color-panel);border:1px solid var(--pc-color-line);border-radius:8px;padding:8px 12px;max-width:100%;
+}
+:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#map2) :is(p,label,li) {line-height:1.6;}
+:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#map2) a {color:var(--pc-color-sun);}
+:is(button,input,select,textarea,a):focus-visible {outline:3px solid var(--pc-color-focus);outline-offset:3px;}
+:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,.rpPanel,#map2,#infoPanel,#helpModal,#minigame,#playersPanel,#supportLine) button {min-width:44px;}
+:is(dialog,#map2,#chatBox) :is(input,textarea)::placeholder {color:var(--pc-color-muted);opacity:1;}
+/* Legacy pixel text must also follow the accessibility scale. Decorative emoji keep their size. */
+:is(#dlgText,#helpBody,#infoPanel p,#minigame p,.acct-card p,.rpNote,.frStatus) {font-size:1rem;}
+#dlgName {font-size:1.125rem;}
+:is(#dlgHint,#infoPanel .fact,.acct-card small) {font-size:.875rem;}
+:is(#infoPanel,#minigame,#helpModal) h3 {font-size:1.5rem;}
+#mgGrid .nm {font-size:1rem;}
+#chatLog .chatLine {font-size:1rem;}
+.map2Legend {font-size:.875rem!important;white-space:normal;}
+html[data-pc-text=large] {font-size:125%;}
+html[data-pc-text=large] :is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#dialogue,#helpModal,#infoPanel,#chatBox) {font-size:1rem;}
+.hud-settings {display:grid;gap:12px;margin-block:20px;padding-block:12px;border-top:1px solid var(--pc-color-line);}
+.hud-settings label {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.hud-settings input[type=checkbox] {width:24px;min-height:24px;accent-color:var(--pc-color-sun);}
+.pc-game-hud {color:var(--pc-color-cream);--edge:max(12px,env(safe-area-inset-top));}
+.hud-group {position:absolute;display:flex;gap:8px;align-items:flex-start;pointer-events:none;max-width:calc(100vw - 24px);}
+.hud-group button,.hud-group canvas,.hud-group .hud-body {pointer-events:auto;}
+.hud-toggle,#hud-restore {position:relative;display:flex;align-items:center;justify-content:center;flex:none;min-width:48px;min-height:48px;width:48px;height:48px;border-radius:50%;border:1px solid var(--pc-color-line);background:var(--pc-color-deep);color:var(--pc-color-cream);cursor:pointer;}
+.hud-toggle .pc-icon {width:24px;height:24px;--pc-icon-fill:currentColor;--pc-icon-accent:currentColor;}
+.pc-game-hud .pc-icon {--pc-icon-fill:currentColor;--pc-icon-accent:currentColor;pointer-events:none;}
+.hud-toggle small {position:absolute;bottom:0;border-radius:8px;background:var(--pc-color-deep);font-size:12px;white-space:nowrap;}
+.hud-group:not(.is-folded)>.hud-toggle small {display:none;}
+.hud-chat-bubble {position:absolute;bottom:56px;left:0;width:min(240px,70vw);padding:8px 12px;border:1px solid var(--pc-color-line);border-radius:16px;background:var(--pc-color-deep);overflow-wrap:anywhere;}
+.hud-chat-bubble[hidden] {display:none;}
+.hud-body {opacity:1;transform:translateY(0);transition:opacity 220ms ease,transform 220ms ease;}
+.is-folded .hud-body {opacity:0;transform:translateY(-8px);visibility:hidden;pointer-events:none;position:absolute;}
+.is-folded .hud-body {transition:opacity 220ms ease,transform 220ms ease,visibility 0s 220ms;}
+.has-news>.hud-toggle:after {content:'';position:absolute;right:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--pc-color-red);border:2px solid var(--pc-color-cream);}
+.mic-live>.hud-toggle {box-shadow:0 0 0 3px var(--pc-color-success);}
+#hud-left {left:max(12px,env(safe-area-inset-left));top:var(--edge);}
+#hud-left>.hud-toggle {background:conic-gradient(var(--pc-color-sun) var(--quest-progress,0deg),var(--pc-color-deep) 0);}
+#hud-left .hud-body {width:min(250px,calc(100vw - 84px));}
+.hud-identity {display:flex;align-items:center;gap:12px;padding:8px 12px;margin-bottom:12px;background:var(--pc-color-deep);border:1px solid var(--pc-color-line);border-radius:16px;}
+.hud-identity strong {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hud-avatar {display:grid;place-items:center;width:32px;height:32px;border-radius:50%;overflow:hidden;background:var(--pc-color-cream);color:var(--pc-color-deep);}
+.hud-toggle .hud-avatar {display:grid;}
+#hud-top {right:max(220px,env(safe-area-inset-right));top:var(--edge);}
+#hud-map {right:max(12px,env(safe-area-inset-right));top:var(--edge);flex-direction:row-reverse;}
+#hud-right {right:max(12px,env(safe-area-inset-right));top:220px;flex-direction:row-reverse;}
+#hud-bottom {left:max(12px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));align-items:flex-end;}
+#hud .hud-body :is(#questPanel,#topRight,#clock,#minimap,#chatBox,#btnChat) {position:static!important;inset:auto!important;margin:0;transform:none;}
+#hud #questPanel {min-width:0;max-width:100%;width:100%;max-height:30dvh;overflow:auto;background:var(--pc-color-deep);border:1px solid var(--pc-color-line);color:var(--pc-color-cream);font-size:1rem;backdrop-filter:none;}
+#hud-map>.hud-toggle svg {transition:transform 120ms linear;}
+#hud .quest {font-size:.875rem;}
+#hud #questTitle,#hud .qprog {color:var(--pc-color-sun);}
+#hud #topRight {display:grid;grid-template-columns:repeat(2,48px);gap:8px;width:auto;}
+#hud #demoToolbar {position:static;inset:auto;display:grid;gap:8px;margin-top:8px;max-width:160px;}
+#hud #demoToolbar button {min-height:44px;border-radius:12px;background:var(--pc-color-deep);color:var(--pc-color-cream);border:1px solid var(--pc-color-line);padding:8px;}
+#hud #topRight button {width:48px;height:48px;min-width:48px;min-height:48px;background:var(--pc-color-deep);border:1px solid var(--pc-color-line);color:var(--pc-color-cream);border-radius:16px;}
+#btnSound {position:relative;}
+#btnSound[aria-pressed=true]::after {content:'';position:absolute;left:10px;top:23px;width:28px;height:2px;background:currentColor;transform:rotate(-45deg);pointer-events:none;}
+#hud #clock {background:var(--pc-color-deep);border:1px solid var(--pc-color-line);color:var(--pc-color-cream);font-size:.875rem;max-width:180px;}
+#hud-top .hud-body {max-width:min(360px,calc(100vw - 84px));}
+#hud #banner {position:static;inset:auto;transform:none;max-width:100%;margin-top:8px;}
+#hud .dot3q-onboarding {position:static;inset:auto;transform:none;width:100%;margin-top:12px;max-height:35dvh;overflow:auto;background:var(--pc-color-deep);border:1px solid var(--pc-color-line);color:var(--pc-color-cream);padding:12px;font-family:inherit;}
+#hud .dot3q-onboarding button {font-size:.875rem;min-height:44px;}
+#hud #minimap {width:136px!important;height:136px!important;border:2px solid var(--pc-color-line);border-radius:24px;cursor:pointer;}
+#hud #chatBox {width:min(360px,calc(100vw - 84px));background:var(--pc-color-deep);border:1px solid var(--pc-color-line);border-radius:16px;padding:8px;}
+#hud #chatLog {max-height:140px;}
+#hud-restore {position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);pointer-events:auto;}
+#hud-restore[hidden] {display:none;}
+#hud-save {position:absolute;left:max(12px,env(safe-area-inset-left));bottom:240px;pointer-events:auto;background:var(--pc-color-sun);color:var(--pc-color-deep);animation:save-hint 2s ease 3;}
+#hud-save[hidden] {display:none;}
+@keyframes save-hint {50%{box-shadow:0 0 0 5px #ffd17855;}}
+.hud-away>#hud-save {visibility:hidden;pointer-events:none;}
+.hud-away>.hud-group {visibility:hidden;pointer-events:none;}
+.hud-away>.hud-group * {pointer-events:none;}
+.pc-hud-hidden :is(#touchControls,#prompt,#toast,#banner,#audioSubtitle) {visibility:hidden;pointer-events:none;}
+#touchControls #ctxBtn {background:var(--pc-color-sun);color:var(--pc-color-deep);border-color:var(--pc-color-line);font-size:1rem;}
+#touchControls #btnJumpT {background:var(--pc-color-panel)!important;color:var(--pc-color-cream);border-color:var(--pc-color-line);}
+#touchControls #btnHorn {background:var(--pc-color-red)!important;color:var(--pc-color-cream);border-color:var(--pc-color-line);}
+#touchControls .pc-icon {pointer-events:none;--pc-icon-fill:currentColor;--pc-icon-accent:currentColor;}
+#banner,#toast,#prompt {background:var(--pc-color-deep);color:var(--pc-color-cream);border:1px solid var(--pc-color-line);border-radius:16px;width:max-content;max-width:calc(100vw - 24px);font-size:1rem;overflow-wrap:anywhere;}
+#banner {max-width:min(440px,60vw);font-size:.875rem;}
+#prompt {bottom:max(96px,env(safe-area-inset-bottom));white-space:normal;text-align:center;line-height:1.4;}
+#dialogue .cde-art {float:left;width:72px;height:72px;object-fit:contain;margin:0 16px 8px 0;}
+@media(max-width:600px) and (orientation:portrait) {
+  #hud-left .hud-body {width:min(204px,calc(100vw - 150px));}
+  .hud-identity {padding:6px;gap:6px;font-size:.875rem;margin-bottom:6px;}
+  .hud-avatar {display:none;}
+  #hud #questPanel {padding:8px;max-height:48px;overflow:hidden;cursor:pointer;}
+  #hud #questTitle {display:none;}
+  #hud #questPanel.quest-expanded {max-height:40dvh;overflow:auto;}
+  #hud #questPanel:not(.quest-expanded) .quest {display:none;}
+  #hud #questPanel:not(.quest-expanded) .quest:first-child {display:block;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:24px;}
+  #hud #questPanel:not(.quest-expanded) .quest :is(br,small) {display:none;}
+  #hud .dot3q-onboarding {max-height:44px;padding:8px;overflow:hidden;cursor:pointer;}
+  #hud .dot3q-onboarding .dot3q-onboard-head {display:none;}
+  #hud .dot3q-onboarding h2 {margin:0;font-size:.875rem;}
+  #hud .dot3q-onboarding.onboarding-expanded {max-height:42dvh;overflow:auto;}
+  #hud-top {right:12px;top:76px;}
+  #hud-map {right:12px;top:138px;flex-direction:column;align-items:flex-end;}
+  #hud #minimap {width:80px!important;height:80px!important;border-radius:16px;}
+  #hud-right {top:290px;}
+  #hud-right:not(.is-folded) {z-index:2;}
+  #hud-right .hud-body {padding:8px;background:var(--pc-color-deep);border-radius:16px;max-height:42dvh;overflow:auto;}
+  #hud #topRight {grid-template-columns:repeat(3,48px);}
+  #hud-bottom {bottom:max(180px,env(safe-area-inset-bottom));}
+  #hud-bottom .hud-body {position:absolute;bottom:56px;left:0;}
+  #hud #chatBox {width:calc(100vw - 24px);}
+  #hud #chatForm {display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:6px;}
+  #hud #chatPeopleBtn {grid-row:1;grid-column:1;}
+  #hud #accountBtn {grid-row:1;grid-column:2;}
+  #hud #chatPhraseBtn {grid-row:1;grid-column:3;}
+  #hud #chatInput {grid-row:2;grid-column:1 / 4;}
+  #hud #chatSendBtn {grid-row:2;grid-column:4;padding:0 8px;}
+  #banner {max-width:60vw;padding:6px;font-size:.75rem;}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #hud-right {top:80px;} #hud #topRight {grid-template-columns:repeat(4,48px);}
+  #hud-top {right:210px;} #hud #minimap {width:96px!important;height:96px!important;}
+  #hud-bottom {left:200px;bottom:12px;} #hud #chatBox {max-width:280px;}
+}
+@media(prefers-reduced-motion:reduce) {.hud-body,.pc-game-hud * {animation:none!important;transition:none!important;}}
+@media(forced-colors:active) {.hud-toggle,.hud-body {border:1px solid ButtonText;}}

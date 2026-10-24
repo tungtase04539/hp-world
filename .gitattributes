@@ -2,3 +2,5 @@ tools/qa/demo_d2.sh text eol=lf
 tools/qa/merge_d14.sh text eol=lf
 server/ops/vps-supabase.sh text eol=lf
 server/ops/supabase-backup.sh text eol=lf
+tools/qa/d12b.sh text eol=lf
+tools/qa/merge_d12b.sh text eol=lf

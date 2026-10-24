@@ -1677,6 +1677,7 @@ function build(deps) {
   const api = {
     identityMilestone() { identityReminder?.milestone(); },
     cfg,
+    hudIdentity() { const a=session.account; return {playerId:a?.id || 'solo',playerName:session.displayName || ''}; },
     // Reuse ClockSync; seed/version are ENV5 shared constants until server schema v2.
     weatherClock() { const now = serverNow(); return Number.isFinite(now) && Number.isFinite(dayEpoch) ? { now, dayEpoch, dayLength, key: `${dayEpoch}:${dayLength}` } : null; },
     setGender(gender) {

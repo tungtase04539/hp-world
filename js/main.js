@@ -27,7 +27,8 @@ import './audio_ui.js';
 import './audio_game.js';
 audio.configureFiles(TIER);
 import * as quests from './quests.js';
-import { initMinimap, drawMinimap, drawGuidance } from './map2/index.js';
+import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/index.js';
+import { initGameHUD } from './ui/game-hud.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
@@ -159,6 +160,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 // UI màn chờ gắn TRƯỚC khi dựng (trước: chỉ gắn sau 17-35 s → nút ngôn ngữ/chất lượng chết, không có tiến trình).
 initInput();
 ui.initUI();
+const gameHUD = initGameHUD({isModalOpen:ui.isAnyModalOpen});
 const appearance = initAppearance({ ui, releaseKeys });
 setLang(document.documentElement.dataset.brandLang === 'en' ? 'en' : 'vi');
 initMinigame(audio);
@@ -1118,12 +1120,19 @@ function animate(ts) {
     const _posMs = performance.now();
     if (_posMs - lastPosAt >= 30000) { lastPosAt = _posMs; saveLastPos(); }
     clockUITimer += dt;
-    if (clockUITimer > 0.5) { clockUITimer = 0; ui.setClock(dayNight.clockString); }
+    if (clockUITimer > 0.5) {
+      clockUITimer = 0; ui.setClock(dayNight.clockString);
+      gameHUD.update({weather:weatherState.state,clock:dayNight.clockString,yaw:cam.yaw,
+        moving:Math.hypot(input.forward || 0,input.right || 0)>0 || Math.abs(pState.mounted?.vel || 0)>.2,
+        progress:quests.quests.discovered.size / quests.quests.LANDMARK_GOAL,avatarGender:pState.gender,
+        ...net?.hudIdentity?.(),...hudMapStatus()});
+    }
 
     // minimap canvas 2D: 10Hz là đủ mượt (trước vẽ lại 60Hz)
     minimapTimer += dt;
     if (minimapTimer > 0.1) {
       minimapTimer = 0;
+      gameHUD.heading(cam.yaw);
       drawMinimap(pState.pos.x, pState.pos.z, pState.mounted ? pState.mounted.heading : pState.yaw, net ? net.markers() : undefined);
       drawGuidance(camera, pState.pos);
       updateLandmarkLabels(signs, camera, pState.pos, innerHeight);
@@ -1393,10 +1402,9 @@ function startGame() {
     try {
       if (!localStorage.getItem('hp3d.gpuHint')) {
         localStorage.setItem('hp3d.gpuHint', '1');
-        setTimeout(() => ui.toast(tx({
-          vi: `🎮 Game đang chạy trên ${GPU_NAME.replace(/^ANGLE \(|\)$/g, '').split(',').slice(0, 2).join(',')}. Máy có card rời? Windows: Settings → System → Display → Graphics → thêm trình duyệt → High performance, rồi mở lại.`,
-          en: `🎮 Running on ${GPU_NAME.replace(/^ANGLE \(|\)$/g, '').split(',').slice(0, 2).join(',')}. Got a discrete GPU? Windows: Settings → System → Display → Graphics → add your browser → High performance, then relaunch.`,
-        }), 12000), 4500);
+        const hint=document.createElement('p');
+        hint.textContent=tx({vi:'Máy có card rời? Windows: Settings → System → Display → Graphics → chọn trình duyệt → High performance.',en:'Have a discrete GPU? Windows: Settings → System → Display → Graphics → select your browser → High performance.'});
+        document.getElementById('gpuName')?.after(hint);
       }
     } catch (e) { }
   }
