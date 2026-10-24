@@ -1611,6 +1611,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **24/10/2026 — Đợt 3 D3-20, bot resume:** `tools/qa/launch.mjs` nhận `initialStorage` là bảng string→string, chỉ điền khóa còn thiếu trước tải game. Dùng lại bản lưu từ hành trình thực để sửa driver sau khi bị collider chặn; không dùng để tạo bước hoàn thành giả. Luôn phân biệt lượt kiểm chức năng với lượt đo nhịp người (số từ/180 từ-phút + phản ứng 2 giây/quyết định).
+
 - **2026-10-24 (DOT3Q Wave F D3-19):** Admin overview now consumes /admin/api/quest3/metrics?day=YYYY-MM-DD&days=1..31 under the existing admin session. The history card lists daily tutorial entries, completions, uninterrupted-without-skip 20-30 minute completions and stuck counts; selecting a day shows T0-T13 current step, cumulative skip and stuck counts as of Vietnam day end. Labels explain that server elapsed duration includes disconnections, stuck means 24 hours without transition, and legacy missing entry timestamps remain explicit. Only anonymous aggregate data is rendered with text nodes. Validation: node --check server/admin/admin.js; metrics + safety_admin tests 15/15.
 
 
