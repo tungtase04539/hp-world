@@ -1,0 +1,240 @@
+{
+  "at": "2026-10-24T13:15:38.557Z",
+  "checks": [
+    "Production server issued eligible Cloudflare policy over WebSocket",
+    "Production Cloudflare publish and proximity subscribe connected",
+    "Cloudflare audio packets received in both browsers",
+    "Cloudflare decodes real audio in both browsers",
+    "sfu decoded waveform is audible in both browsers",
+    "Friend call relay-only WebRTC received actual packets",
+    "Server phone invitation, accept and hangup completed",
+    "Hidden IP call selected relay in both browsers",
+    "turn decoded waveform is audible in both browsers",
+    "Server block removed media roster",
+    "No player host/srflx or related address forwarded",
+    "Zero JavaScript errors"
+  ],
+  "errors": [],
+  "operations": [
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/new",
+      "ok": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/close",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/new",
+      "ok": true,
+      "trackError": true
+    },
+    {
+      "operation": "tracks/close",
+      "ok": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/new",
+      "ok": true,
+      "trackError": true
+    },
+    {
+      "operation": "tracks/close",
+      "ok": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/new",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "renegotiate",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "renegotiate",
+      "ok": true,
+      "trackError": false
+    },
+    {
+      "operation": "tracks/close",
+      "ok": false
+    },
+    {
+      "operation": "tracks/close",
+      "ok": false
+    },
+    {
+      "operation": "tracks/close",
+      "ok": false
+    },
+    {
+      "operation": "tracks/close",
+      "ok": false
+    },
+    {
+      "operation": "sessions/new",
+      "ok": true,
+      "trackError": false
+    }
+  ],
+  "sfu": [
+    [
+      {
+        "id": 2,
+        "inboundBytes": 7249,
+        "outboundBytes": 0,
+        "rtpHeaderBytes": 2340,
+        "energy": 0.22503985314329583
+      },
+      {
+        "id": "publish",
+        "inboundBytes": 0,
+        "outboundBytes": 14734,
+        "rtpHeaderBytes": 0,
+        "energy": 0
+      }
+    ],
+    [
+      {
+        "id": 1,
+        "inboundBytes": 10552,
+        "outboundBytes": 0,
+        "rtpHeaderBytes": 2424,
+        "energy": 1.8047670738400667
+      },
+      {
+        "id": "publish",
+        "inboundBytes": 0,
+        "outboundBytes": 22301,
+        "rtpHeaderBytes": 0,
+        "energy": 0
+      }
+    ]
+  ],
+  "direct": [
+    [
+      {
+        "id": 2,
+        "inboundBytes": 2097,
+        "outboundBytes": 2159,
+        "rtpHeaderBytes": 1400,
+        "energy": 0.043485222686146185
+      }
+    ],
+    [
+      {
+        "id": 1,
+        "inboundBytes": 2159,
+        "outboundBytes": 2113,
+        "rtpHeaderBytes": 1596,
+        "energy": 0.039018607804982446
+      }
+    ]
+  ],
+  "sfuMeasure": {
+    "elapsedMs": 30016,
+    "receiveKbps": [
+      8.307569296375267,
+      11.46775053304904
+    ]
+  },
+  "turnMeasure": {
+    "elapsedMs": 30013,
+    "receiveKbps": [
+      8.23563122646853,
+      8.368107153566788
+    ]
+  },
+  "relayTypes": [
+    [
+      "relay"
+    ],
+    [
+      "relay"
+    ]
+  ],
+  "scope": "Actual Cloudflare SFU media + mandatory TURN friend calls using production voice server and client via localhost WebSocket. Fixtures bypass login but preserve voicePolicy/friends/block authorization. No secrets/SDPs/session IDs persisted."
+}

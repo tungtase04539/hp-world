@@ -1,0 +1,79 @@
+[
+  {
+    "file": "sfu-api.md",
+    "url": "https://developers.cloudflare.com/realtime/sfu/api/index.md",
+    "downloadedUtc": "2026-10-24T11:26:34.066236+00:00",
+    "bytes": 9644,
+    "sha256": "ddfedf72abd10b2b1d48cfea93190498ce0d98284e3b770529cc0e5ef0a6eb9b"
+  },
+  {
+    "file": "sfu-pricing.md",
+    "url": "https://developers.cloudflare.com/realtime/sfu/platform/pricing/index.md",
+    "downloadedUtc": "2026-10-24T11:26:34.280141+00:00",
+    "bytes": 3570,
+    "sha256": "6a0652ce2f28c09ea6bd61ffc6a770a95aa7f1d707f0a27333d42a6f80d2e0d5"
+  },
+  {
+    "file": "sfu-limits.md",
+    "url": "https://developers.cloudflare.com/realtime/sfu/platform/limits/index.md",
+    "downloadedUtc": "2026-10-24T11:26:34.595733+00:00",
+    "bytes": 6399,
+    "sha256": "003583b3eedb4d8e011fd61e406b78484c6481c696f848a335913714d8d3bae0"
+  },
+  {
+    "file": "sfu-patterns.md",
+    "url": "https://developers.cloudflare.com/realtime/sfu/get-started/connection-patterns/index.md",
+    "downloadedUtc": "2026-10-24T11:26:34.864840+00:00",
+    "bytes": 23241,
+    "sha256": "cbd159c46c1a2bf8316960c0565bf82ccc832e836885682a58f351669bbf0e0d"
+  },
+  {
+    "file": "sfu-negotiation.md",
+    "url": "https://developers.cloudflare.com/realtime/sfu/concepts/negotiation/index.md",
+    "downloadedUtc": "2026-10-24T11:26:35.074969+00:00",
+    "bytes": 10003,
+    "sha256": "35cb6ccd362786fbbfbabe481a5f95ccabb760d16ab5dd762ad655d10eb596c3"
+  },
+  {
+    "file": "sfu-architecture.md",
+    "url": "https://developers.cloudflare.com/realtime/sfu/concepts/architecture/index.md",
+    "downloadedUtc": "2026-10-24T11:26:35.309022+00:00",
+    "bytes": 7704,
+    "sha256": "923e0aaa38bb7f798df06427894731f6a856c16209763f2017fc8d9b6e372859"
+  },
+  {
+    "file": "sfu-best-practices.md",
+    "url": "https://developers.cloudflare.com/realtime/sfu/best-practices/index.md",
+    "downloadedUtc": "2026-10-24T11:26:35.570990+00:00",
+    "bytes": 6497,
+    "sha256": "9f466a13dbff6ac8f41dea6a69623789030a97fccbc924c0a1dc9b8fe08b5ed2"
+  },
+  {
+    "file": "turn.md",
+    "url": "https://developers.cloudflare.com/realtime/turn/index.md",
+    "downloadedUtc": "2026-10-24T11:26:35.812183+00:00",
+    "bytes": 5265,
+    "sha256": "f7cd2240c13d66c9748ee61c470eb10639af208277addae8494f91045107db37"
+  },
+  {
+    "file": "turn-credentials.md",
+    "url": "https://developers.cloudflare.com/realtime/turn/generate-credentials/index.md",
+    "downloadedUtc": "2026-10-24T11:26:36.010468+00:00",
+    "bytes": 6513,
+    "sha256": "92d8d77ce70adca11147e057616495653c662ce64a5deed9b88e3d946432be4d"
+  },
+  {
+    "file": "turn-faq.md",
+    "url": "https://developers.cloudflare.com/realtime/turn/faq/index.md",
+    "downloadedUtc": "2026-10-24T11:26:36.278111+00:00",
+    "bytes": 17398,
+    "sha256": "7db4e8adb395cfdcf72d8233a3526b1b89bbf475d194f7ab264f81bd85283a06"
+  },
+  {
+    "file": "network-locations.html",
+    "url": "https://www.cloudflarestatus.com/locations",
+    "downloadedUtc": "2026-10-24T11:26:37.656129+00:00",
+    "bytes": 278477,
+    "sha256": "46f44bf51b0f7efbb7b89863accfb455293508c1e57a9bdc35325ce4be01f608"
+  }
+]

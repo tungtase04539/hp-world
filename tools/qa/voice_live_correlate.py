@@ -2,6 +2,7 @@
 import json,sys,pathlib
 import numpy as np
 out=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '../measure')
+(out/'cloudflare_latency.json').unlink(missing_ok=True)
 def unpack(r,key):
  c=r['clocks'][key];ts=[];xs=[]
  for b in r['captures'][key]:

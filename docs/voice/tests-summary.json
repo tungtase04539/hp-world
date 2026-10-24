@@ -1,0 +1,26 @@
+{
+  "tests": 584,
+  "pass": 582,
+  "fail": 1,
+  "skipped": 1,
+  "failureNames": [
+    "\u2716 SO-9: every owner script keeps its window open when started by double-click / \"Run with PowerShell\" (9.6072ms)",
+    "\u2716 failing tests:"
+  ],
+  "command": "cd server; npm test",
+  "scope": "Final full suite; sole allowed existing SO-9 owner-script failure. Raw log outside worktree: ../server-test-final.log",
+  "pagesWave7": {
+    "tests": 70,
+    "pass": 69,
+    "fail": 0,
+    "skip": 1
+  },
+  "targetedVoiceGatewayBoot": {
+    "tests": 16,
+    "pass": 16
+  },
+  "browserE2e": {
+    "checks": 21,
+    "jsErrors": 0
+  }
+}
