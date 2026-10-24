@@ -213,8 +213,10 @@ test('R4 solo persists nine scenes and pinned branching, rejects forged range, p
       }
       const result = solo.performStory(q, { kind, optionId }, context);
       assert.equal(result.ok, true, `${q.id}:${step.id}:${d?.nodeId}:${result.reason}`);
+      assert.deepEqual(solo.state.storyPosition, pos);
       const saved = solo.exportSave(); solo = createQuest3Solo({ storage, now: () => time });
       assert.equal(solo.exportSave(), saved);
+      assert.deepEqual(solo.state.storyPosition, pos);
       p = Object.values(solo.state.quests).find(p => p.questId === q.id);
     }
     assert.equal(p.status, 'done', q.id);

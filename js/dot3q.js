@@ -252,6 +252,11 @@ export async function init(ctx) {
       if (solo?.state.onboarding.spawnAtStation && !tutorial().finished && Number.isFinite(resume?.x) && Number.isFinite(resume?.z)) {
         const point = ctx.world.findFree?.(resume.x, resume.z, .6, 15) ?? [resume.x, resume.z]; ctx.place(point[0], point[1], 0);
       }
+      const storyResume = solo?.state.storyPosition;
+      if (Number.isFinite(storyResume?.x) && Number.isFinite(storyResume?.z) && Object.values(solo.state.quests).some(p => p.status === 'active' && p.choices?.definition?.kind === 'main')) {
+        const point = ctx.world.findFree?.(storyResume.x, storyResume.z, .6, 15) ?? [storyResume.x, storyResume.z];
+        ctx.place(point[0], point[1], 0);
+      }
       render(); if (choice) openMenu();
     },
     destroy() { for (const fn of off) fn(); story?.destroy(); host.remove(); launcher.remove(); },

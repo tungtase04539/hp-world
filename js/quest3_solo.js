@@ -12,6 +12,8 @@ const questCycle = (q, time) => {
   return 'once';
 };
 export function createQuestMethods({ getState, save, now }) {
+  const positionCheckpoint = ctx => Number.isFinite(ctx.position?.x) && Number.isFinite(ctx.position?.z)
+    ? { storyPosition: { x: ctx.position.x, z: ctx.position.z } } : {};
   const keyOf = q => `${q.id}:${questCycle(q, now())}`;
   const keyFor = (q, status) => Object.entries(getState().quests).find(([, p]) => p.questId === q.id && p.version === q.version && p.status === status)?.[0];
   const doneQuests = () => [...new Set(Object.values(getState().quests).filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId))];
@@ -22,7 +24,7 @@ export function createQuestMethods({ getState, save, now }) {
       if (getState().quests[key] || keyFor(q, 'active')) return { ok: false, reason: 'already_started', state: getState() };
       const progress = { questId: q.id, version: q.version, cycle: questCycle(q, now()), status: 'active', stepId: q.steps[0].id,
         counters: {}, choices: { definition: structuredClone(q), startedAt: now(), ...(ctx.dialogues?.find(d => d.id === q.dialogueId) ? { dialogueDefinition: structuredClone(ctx.dialogues.find(d => d.id === q.dialogueId)) } : {}) }, eventIds: [], updatedAt: now(), claimedAt: null };
-      return save({ ...getState(), quests: { ...getState().quests, [key]: progress } });
+      return save({ ...getState(), ...positionCheckpoint(ctx), quests: { ...getState().quests, [key]: progress } });
     },
     performStory(q, intent, ctx = {}) {
       const key = keyFor(q, 'active'), progress = key && getState().quests[key];
@@ -50,7 +52,7 @@ export function createQuestMethods({ getState, save, now }) {
         if (result.events.length && step.nextStepId) next = { ...next, status: 'active', stepId: step.nextStepId };
         next.choices = { ...next.choices, lastAction: { kind: action.kind, photoFallback: action.photoFallback === true, skippedWait: action.skipWait === true } };
       }
-      return save({ ...getState(), quests: { ...getState().quests, [key]: next } });
+      return save({ ...getState(), ...positionCheckpoint(ctx), quests: { ...getState().quests, [key]: next } });
     },
     observeQuest(q, event, ctx = {}) {
       if (event?.verified !== true || !validateQuest(q).ok) return { ok: false, reason: 'unverified', state: getState() };
