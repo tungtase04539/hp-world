@@ -261,6 +261,12 @@ test('deploy_pages: chưa đăng nhập Cloudflare → in hướng dẫn cho ch�
   const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs')], {
     encoding: 'utf8', env: { ...process.env, HPW_WRANGLER: `"${process.execPath}" "${stub}"`, STUB_WHOAMI: 'out' },
   });
+  if (process.env.HPW_NO_DEPLOY === '1') {
+    assert.equal(r.status, 9, r.stdout + r.stderr);
+    assert.match(r.stderr, /HPW_NO_DEPLOY=1/);
+    assert.ok(!/stub-account-id|stub@example/.test(r.stdout + r.stderr));
+    return; // The inherited deployment prohibition must remain in force in tests.
+  }
   assert.equal(r.status, 2, r.stdout + r.stderr);
   assert.match(r.stderr, /wrangler@4 login/);
   assert.ok(!/stub-account-id|stub@example/.test(r.stdout + r.stderr));
@@ -506,7 +512,7 @@ test('check_cdn_gone: repo công khai / không rõ → không hỏi jsDelivr; ri
   assert.equal(r.publicRepo, false);
   if (haveAssets) {
     const all = cdnUrls(ROOT, [parseAssetsSha(assetsJs)]);
-    assert.ok(all.some((u) => /@[0-9a-f]{7}\/assets\/baotang\.glb$/.test(u)), 'gồm cả GLB IP_REMOVED (đã phát qua jsDelivr trước đây)');
+    assert.ok(all.some((u) => /@[0-9a-f]{7,40}\/assets\/baotang\.glb$/.test(u)), 'gồm cả GLB IP_REMOVED (đã phát qua jsDelivr trước đây)');
     assert.ok(all.some((u) => /assets_lite\//.test(u)));
   }
 });

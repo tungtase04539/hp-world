@@ -410,11 +410,11 @@
       "phase": "personal",
       "title": {
         "vi": "Góc nhìn phố",
-        "en": "Street view"
+        "en": "Street perspective"
       },
       "summary": {
         "vi": "Ghé góc nhìn phố bằng một trong hai cách, khoảng 5 phút.",
-        "en": "Visit for street view in either of two ways, about five minutes."
+        "en": "Visit for street perspective in either of two ways, about five minutes."
       },
       "giver": {
         "npcId": "phuc_anh"

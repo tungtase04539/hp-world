@@ -1,3 +1,4 @@
+import {checkAudioAssets} from './audio_assets.mjs';
 // KIỂM ASSET TRÊN CDN: mọi URL 'assets/x.glb' mà code dùng phải tồn tại ở COMMIT ASSETS_SHA ghim trong
 // js/assets.js — CẢ bản gốc lẫn bản assets_lite/ (tier LITE). Bài học 2026-09-05: assets_lite/ chưa bao giờ
 // được đẩy lên nhánh assets-storage → mọi máy LITE 404 rồi tải lại bản gốc 238MB; ASSETS_SHA cũ 2 commit.
@@ -15,6 +16,7 @@ try { tree = execSync(`git ls-tree -r --name-only ${sha}`, { cwd: root, encoding
 catch (e) { console.error('git ls-tree thất bại — SHA', sha, 'không có ở local? Chạy: git fetch origin assets-storage'); process.exit(1); }
 const have = new Set(tree);
 let bad = 0;
+try{const a=checkAudioAssets();console.log('Audio paired/hash checked:',a.files);}catch(e){console.error(e.message);bad++;}
 for (const u of urls) {
   const lite = liteOf(u);
   const ok = have.has(u), okL = have.has(lite);

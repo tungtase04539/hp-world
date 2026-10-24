@@ -33,7 +33,7 @@ export function questNpcEntries(catalog, publicSpots, gameHour, features = {}) {
     out.push({ id: n.id, x: spot.x, z: spot.z, face: spot.face ?? 0,
       scheme: QUEST_SCHEMES[out.length % QUEST_SCHEMES.length], name: n.name,
       lines: [{ vi: 'Chào bạn. Mình có một câu chuyện nhỏ ở đây.', en: 'Hello. I have a small story to share here.' }],
-      quest3: true, hours: n.hours, hourRanges: n.hourRanges, afterHours: n.afterHours,
+      quest3: true, hours: n.hours, hourRanges: n.hourRanges, afterHours: n.afterHours, requires: n.requires,
       active: schedule.open });
   }
   return out;
@@ -120,7 +120,7 @@ export const NPC_DATA = [
 // playRadius: NPC đứng ngoài vùng chơi (ngư dân Đồ Sơn, chị Thu Cát Bà — cách 20-40 km) KHÔNG dựng: không tới được,
 // chỉ tốn ~25 mesh + 1 sprite mỗi người (kiểm toán 2026-10-04 mục 36).
 const NPC_R = 0.7;
-export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []) {
+export function buildNPCs(scene, world, playRadius = Infinity, questEntries = [], features = {}) {
   const npcs = [];
   for (const d of [...NPC_DATA, ...questEntries]) {
     // vị trí tính từ dữ liệu bản đồ thật (world.npcSpots), fallback về tọa độ tĩnh
@@ -182,15 +182,16 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
   });
 
   // NPC nhìn về phía người chơi khi ở gần
-  function update(dt, time, playerPos, gameHour) {
+  function update(dt, time, playerPos, gameHour, animateVisuals = true) {
     for (const n of npcs) {
       if (n.data.quest3 && Number.isFinite(gameHour)) {
-        const open = questNpcSchedule(n.data, gameHour).open;
+        const open = questNpcSchedule(n.data, gameHour, features).open;
+        n.data.active = open;
         n.rig.group.visible = open;
         n.sprite.visible = open;
         if (n.board) n.board.visible = !open;
       }
-      if (!n.rig.group.visible) continue;
+      if (!n.rig.group.visible || !animateVisuals) continue;
       n.rig.animate(dt, 0, time + n.data.x);
       const dx = playerPos.x - n.data.x, dz = playerPos.z - n.data.z;
       const dist = Math.hypot(dx, dz);

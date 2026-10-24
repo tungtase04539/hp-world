@@ -1611,6 +1611,18 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### 2026-10-24 — B4/N4: tám gốc, bốn mươi nghề và tích hợp sau cờ QA
+- Tiếp nối A2; thêm P7 nữ cao tuổi/P8 nữ thiếu niên. Chi thêm 156/300 Meshy credit + USD0.09096/4 ảnh; ledger riêng, mutex dùng chung, tối đa hai chuỗi paid task, không retry POST. 96 GLB near/lite: validator 0 lỗi/0 cảnh báo; 160 preset là ứng viên, chưa có blind human review.
+- js/npc4.js + policy thuần, bật local bằng ?qa=1&npc4=1&quest3=1, không mở production. Giữ ID/truyện/quyền thưởng. Net đã đồng bộ dayNight từ server; accept/complete vẫn kiểm tại server; ambient không thưởng quest. Named và ambient dùng cùng allocator.
+- Cap tổng người bộ 24/56/112/176 theo TIER; thay walkers cũ, ẩn hai batch props_people qua layer31 để cull callback không bật lại. Tắt A/B phục hồi cả walkers/static. Rider vẫn thuộc traffic xe, báo riêng.
+- LOD gần skin nhập riêng, không shader11 xương; vừa batch kit971 tam giác; xa atlas8 hướng×2 tư thế,2 tam giác. Mixer30Hz, phase vừa12Hz, AI5/1/0.2Hz, ngoài frustum không tick mixer. Một fetch/decode, cache texture16/32/64/96MiB; dispose cả bitmap/blob/mixer refs khi rời cache.
+- Neo kiểm footprint/nước/đường/vùng chơi và hành lang đường-ray OSM; surfaceAt một mình bỏ sót khoảng trống ray. Story face1/ambient face0, biến dạng đầu sau mixer + clothing mask không nhuộm da/mắt. Nam vóc vừa dẫn xuất local P3; props thủ tục gắn socket, không mua40 model.
+- B3 đã có 816c2193: dùng lại core audio/catalog/422 OGG full-lite trên assets-storage, local audioPilot=1. N4 nối lời chào đúng nhóm tuổi/giới, phụ đề thật và âm vị trí; 80 câu nghề vẫn text/tên clip tương lai, không giả nhận có bản thu. Hook hp:npc4-speech/gamehooks npcVoice giữ nguyên. Không thêm phí TTS/không bật production.
+- Asset nặng chỉ trong local assets-storage f61725749d67c352b62bc02e674064be9f69eaac, đủ112 đường full/lite gồm alias/biến thể; không push. ASSETS_SHA ghim commit này; check_assets đủ. asset_urls đọc catalog tùy chọn để dựng được lịch sử trước N4. Pages có catalog/JSON quest; nhãn daily EN đổi Street perspective tránh cụm bị chặn. Test CDN nhận SHA7–40 ký tự; test deploy tôn trọng HPW_NO_DEPLOY=1, không gỡ rào.
+- Gates: syntax47; N4 tests17, audio10, server quest21 + contract4; full/lite diag0 lỗi JS. Endurance602047ms qua ba khu, heap sau warm tăng193523 byte, texture139–143. Audio hook probe TIER1 có PCM +6 phụ đề khác rỗng, phát thật clip043/P7,035/P8,042/P3. Pages+wave7:70 pass/1 skip fixture sparse. Ảnh8 góc×2GPU và OFF/ON/OFF/ON có tier/gpu/CPU host; số liệu chi tiết ở report. QA poll350ms chỉ đổi nhịp đợi, không đổi quyền/guard khóa.
+- Báo cáo/evidence: docs/npc4/EXPAND_REVIEW.md + EXPAND_REPORT.json; raw ngoài Git C:/Users/Admin/hp-world-work/npc4/expand/. Commute hiện ở patch quanh neo; vừa/xa chưa giữ mọi Meshy face/props, atlas8 hướng vẽ cục bộ, chưa bake từ Meshy. Không tự nhận human acceptance hay duyệt production. Số đo/gates cuối cập nhật cùng gói.
+
+
 - **2026-10-24 — NPC4/N4 pilot theo nghề (npc4):** được chủ dự án duyệt 6 mẫu P1–P6,
   trần 600 Meshy credit + $8 ảnh, chưa nối game/push/phát hành. Công cụ và hướng dẫn:
   `tools/npc4/README.md`; tài sản nặng/biên nhận nằm ngoài Git tại

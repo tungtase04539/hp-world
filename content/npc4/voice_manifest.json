@@ -1,0 +1,739 @@
+{
+  "version": 1,
+  "status": "text and clip-name hooks; no recorded audio yet",
+  "event": "hp:npc4-speech",
+  "roles": [
+    {
+      "role": "01",
+      "base": "P1",
+      "vi": "Nước mát đây, ngồi nghỉ tí nhá.",
+      "en": "Cool tea here. Have a seat.",
+      "clip": "npc4_role_01_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "01",
+      "base": "P1",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_01_work",
+      "situation": "work"
+    },
+    {
+      "role": "02",
+      "base": "P2",
+      "vi": "Bánh còn giòn, ăn luôn cho nóng nhá.",
+      "en": "Fresh bread. Eat it while it is warm.",
+      "clip": "npc4_role_02_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "02",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_02_work",
+      "situation": "work"
+    },
+    {
+      "role": "03",
+      "base": "P1",
+      "vi": "Bát vừa xong, cầm từ từ thôi.",
+      "en": "Your bowl is ready. Careful, it is hot.",
+      "clip": "npc4_role_03_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "03",
+      "base": "P1",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_03_work",
+      "situation": "work"
+    },
+    {
+      "role": "04",
+      "base": "P1",
+      "vi": "Quả ngọt đây, chọn từ từ nhá.",
+      "en": "Sweet fruit here. Take your time.",
+      "clip": "npc4_role_04_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "04",
+      "base": "P1",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_04_work",
+      "situation": "work"
+    },
+    {
+      "role": "05",
+      "base": "P6",
+      "vi": "Bó này vừa tay, bạn xem nhá.",
+      "en": "This bunch is a nice size. Have a look.",
+      "clip": "npc4_role_05_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "05",
+      "base": "P6",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_05_work",
+      "situation": "work"
+    },
+    {
+      "role": "06",
+      "base": "P1",
+      "vi": "Rau tươi đấy, để tôi cân cho.",
+      "en": "Fresh greens. Let me weigh them.",
+      "clip": "npc4_role_06_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "06",
+      "base": "P1",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_06_work",
+      "situation": "work"
+    },
+    {
+      "role": "07",
+      "base": "P2",
+      "vi": "Nền hơi ướt, đi cẩn thận nhá.",
+      "en": "The ground is wet. Watch your step.",
+      "clip": "npc4_role_07_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "07",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_07_work",
+      "situation": "work"
+    },
+    {
+      "role": "08",
+      "base": "P6",
+      "vi": "Cà phê xong rồi, mời bạn.",
+      "en": "Your coffee is ready.",
+      "clip": "npc4_role_08_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "08",
+      "base": "P6",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_08_work",
+      "situation": "work"
+    },
+    {
+      "role": "09",
+      "base": "P4",
+      "vi": "Quyển này hay, cứ xem đã nhá.",
+      "en": "That is a good book. Have a look.",
+      "clip": "npc4_role_09_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "09",
+      "base": "P4",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_09_work",
+      "situation": "work"
+    },
+    {
+      "role": "10",
+      "base": "P3",
+      "vi": "Đợi tôi thử chìa một tí.",
+      "en": "Let me check the key.",
+      "clip": "npc4_role_10_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "10",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_10_work",
+      "situation": "work"
+    },
+    {
+      "role": "11",
+      "base": "P2",
+      "vi": "Đi đâu đấy, đội mũ chắc nhá.",
+      "en": "Where to? Fasten your helmet.",
+      "clip": "npc4_role_11_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "11",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_11_work",
+      "situation": "work"
+    },
+    {
+      "role": "12",
+      "base": "P2",
+      "vi": "Gói của bạn đây, kiểm lại nhá.",
+      "en": "Here is your parcel. Please check it.",
+      "clip": "npc4_role_12_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "12",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_12_work",
+      "situation": "work"
+    },
+    {
+      "role": "13",
+      "base": "P3",
+      "vi": "Bạn đợi bên hè, tôi ghé vào.",
+      "en": "Wait on the pavement. I will pull in.",
+      "clip": "npc4_role_13_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "13",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_13_work",
+      "situation": "work"
+    },
+    {
+      "role": "14",
+      "base": "P3",
+      "vi": "Gió mát phết, đi một vòng không?",
+      "en": "Lovely breeze. Fancy a ride?",
+      "clip": "npc4_role_14_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "14",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_14_work",
+      "situation": "work"
+    },
+    {
+      "role": "15",
+      "base": "P3",
+      "vi": "Lên từ từ thôi, còn chỗ mà.",
+      "en": "Take your time. There is room.",
+      "clip": "npc4_role_15_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "15",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_15_work",
+      "situation": "work"
+    },
+    {
+      "role": "16",
+      "base": "P2",
+      "vi": "Để tôi buộc lại giỏ đã nhá.",
+      "en": "Let me secure this basket.",
+      "clip": "npc4_role_16_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "16",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_16_work",
+      "situation": "work"
+    },
+    {
+      "role": "17",
+      "base": "P3",
+      "vi": "Nép bên này, tôi bê qua đã.",
+      "en": "Step this way while I carry this past.",
+      "clip": "npc4_role_17_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "17",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_17_work",
+      "situation": "work"
+    },
+    {
+      "role": "18",
+      "base": "P3",
+      "vi": "Đợi tôi gỡ nốt mắt lưới này.",
+      "en": "Let me untangle this mesh.",
+      "clip": "npc4_role_18_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "18",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_18_work",
+      "situation": "work"
+    },
+    {
+      "role": "19",
+      "base": "P3",
+      "vi": "Dây gọn rồi, nghỉ tay tí nhá.",
+      "en": "The rope is tidy. Time for a break.",
+      "clip": "npc4_role_19_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "19",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_19_work",
+      "situation": "work"
+    },
+    {
+      "role": "20",
+      "base": "P3",
+      "vi": "Bạn đứng trên bờ chờ tôi nhá.",
+      "en": "Please wait here on the bank.",
+      "clip": "npc4_role_20_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "20",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_20_work",
+      "situation": "work"
+    },
+    {
+      "role": "21",
+      "base": "P2",
+      "vi": "Tôi vừa hết ca, về nghỉ tí đã.",
+      "en": "My shift is over. Time for a rest.",
+      "clip": "npc4_role_21_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "21",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_21_work",
+      "situation": "work"
+    },
+    {
+      "role": "22",
+      "base": "P6",
+      "vi": "Để tôi cất tập hồ sơ đã nhá.",
+      "en": "Let me put these papers away.",
+      "clip": "npc4_role_22_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "22",
+      "base": "P6",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_22_work",
+      "situation": "work"
+    },
+    {
+      "role": "23",
+      "base": "P6",
+      "vi": "Các em đi gọn bên hè nhá.",
+      "en": "Keep to the pavement, everyone.",
+      "clip": "npc4_role_23_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "23",
+      "base": "P6",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_23_work",
+      "situation": "work"
+    },
+    {
+      "role": "24",
+      "base": "P2",
+      "vi": "Xong việc rồi, kiếm cốc nước thôi.",
+      "en": "Work is done. Time for a drink.",
+      "clip": "npc4_role_24_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "24",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_24_work",
+      "situation": "work"
+    },
+    {
+      "role": "25",
+      "base": "P3",
+      "vi": "Lối vào bên kia, tôi chỉ cho.",
+      "en": "The entrance is over there. Let me show you.",
+      "clip": "npc4_role_25_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "25",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_25_work",
+      "situation": "work"
+    },
+    {
+      "role": "26",
+      "base": "P1",
+      "vi": "Tôi quét nốt, bạn đi bên này nhá.",
+      "en": "This side please while I finish sweeping.",
+      "clip": "npc4_role_26_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "26",
+      "base": "P1",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_26_work",
+      "situation": "work"
+    },
+    {
+      "role": "27",
+      "base": "P3",
+      "vi": "Bánh hơi non, bơm thêm tí là được.",
+      "en": "The tyre is low. A little air will do.",
+      "clip": "npc4_role_27_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "27",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_27_work",
+      "situation": "work"
+    },
+    {
+      "role": "28",
+      "base": "P1",
+      "vi": "Để tôi đo lại cho vừa nhá.",
+      "en": "Let me measure it for a good fit.",
+      "clip": "npc4_role_28_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "28",
+      "base": "P1",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_28_work",
+      "situation": "work"
+    },
+    {
+      "role": "29",
+      "base": "P6",
+      "vi": "Đứng bên này, ánh sáng đẹp hơn đấy.",
+      "en": "The light is nicer over here.",
+      "clip": "npc4_role_29_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "29",
+      "base": "P6",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_29_work",
+      "situation": "work"
+    },
+    {
+      "role": "30",
+      "base": "P6",
+      "vi": "Ngồi nghe một đoạn tôi mới nghĩ nhá.",
+      "en": "Listen to a little tune I just made.",
+      "clip": "npc4_role_30_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "30",
+      "base": "P6",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_30_work",
+      "situation": "work"
+    },
+    {
+      "role": "31",
+      "base": "P2",
+      "vi": "Đi cùng tôi, qua lối bên này nhá.",
+      "en": "Follow me. We will go this way.",
+      "clip": "npc4_role_31_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "31",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_31_work",
+      "situation": "work"
+    },
+    {
+      "role": "32",
+      "base": "P3",
+      "vi": "Thư đã xếp rồi, đợi tôi tí nhá.",
+      "en": "The letters are sorted. Just a moment.",
+      "clip": "npc4_role_32_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "32",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_32_work",
+      "situation": "work"
+    },
+    {
+      "role": "33",
+      "base": "P7",
+      "vi": "Cứ chậm thôi, có vội gì đâu.",
+      "en": "Take it slowly. There is no hurry.",
+      "clip": "npc4_role_33_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "33",
+      "base": "P7",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_33_work",
+      "situation": "work"
+    },
+    {
+      "role": "34",
+      "base": "P8",
+      "vi": "Bài nhóm xong rồi, chill tí nhá.",
+      "en": "Our group project looks good. Wait a moment.",
+      "clip": "npc4_role_34_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "34",
+      "base": "P8",
+      "vi": "Nhóm mình có vibe vui phết nhá.",
+      "en": "Brilliant. We can finish tomorrow.",
+      "clip": "npc4_role_34_work",
+      "situation": "work"
+    },
+    {
+      "role": "35",
+      "base": "P6",
+      "vi": "Ra hồ chill tí, rồi về làm bài nhá.",
+      "en": "A little break by the lake, then back to studying.",
+      "clip": "npc4_role_35_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "35",
+      "base": "P6",
+      "vi": "Xong bài rồi, chill tí nhá.",
+      "en": "All good. Time for a break.",
+      "clip": "npc4_role_35_work",
+      "situation": "work"
+    },
+    {
+      "role": "36",
+      "base": "P1",
+      "vi": "Đợi con tan học, tôi đứng gọn đây.",
+      "en": "Waiting for school to finish. I will stand here.",
+      "clip": "npc4_role_36_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "36",
+      "base": "P1",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_36_work",
+      "situation": "work"
+    },
+    {
+      "role": "37",
+      "base": "P2",
+      "vi": "Phố đẹp nhể, để tôi xem bản đồ.",
+      "en": "Lovely streets. Let me check the map.",
+      "clip": "npc4_role_37_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "37",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_37_work",
+      "situation": "work"
+    },
+    {
+      "role": "38",
+      "base": "P6",
+      "vi": "Một vòng nữa thôi, rồi nghỉ nhá.",
+      "en": "One more lap, then a rest.",
+      "clip": "npc4_role_38_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "38",
+      "base": "P6",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_38_work",
+      "situation": "work"
+    },
+    {
+      "role": "39",
+      "base": "P3",
+      "vi": "Cây vừa tưới, đi vòng bên này nhá.",
+      "en": "I have just watered the plants. Come this way.",
+      "clip": "npc4_role_39_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "39",
+      "base": "P3",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_39_work",
+      "situation": "work"
+    },
+    {
+      "role": "40",
+      "base": "P2",
+      "vi": "Để tôi kể chuyện bến này cho nghe.",
+      "en": "Let me tell you about this harbour.",
+      "clip": "npc4_role_40_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "40",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_40_work",
+      "situation": "work"
+    }
+  ],
+  "story": [
+    {
+      "id": "guide",
+      "pattern": "npc4_story_guide_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "coba",
+      "pattern": "npc4_story_coba_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "xichlo",
+      "pattern": "npc4_story_xichlo_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "captain",
+      "pattern": "npc4_story_captain_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "fisherman",
+      "pattern": "npc4_story_fisherman_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "catba",
+      "pattern": "npc4_story_catba_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "florist",
+      "pattern": "npc4_story_florist_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "man_ga",
+      "pattern": "npc4_story_man_ga_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "nghiem_buu",
+      "pattern": "npc4_story_nghiem_buu_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "thao_hoa",
+      "pattern": "npc4_story_thao_hoa_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "loc_ho",
+      "pattern": "npc4_story_loc_ho_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "truc_so",
+      "pattern": "npc4_story_truc_so_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "yen_tra",
+      "pattern": "npc4_story_yen_tra_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "hien_lai",
+      "pattern": "npc4_story_hien_lai_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "binh_giao",
+      "pattern": "npc4_story_binh_giao_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "phuc_anh",
+      "pattern": "npc4_story_phuc_anh_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "sau_bien3",
+      "pattern": "npc4_story_sau_bien3_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "mai_nhac",
+      "pattern": "npc4_story_mai_nhac_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    }
+  ]
+}

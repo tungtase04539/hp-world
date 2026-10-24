@@ -15,6 +15,9 @@ export function collectGlbUrls(read) {
     for (const m of src.matchAll(/HERO_FILES\s*=\s*\[([^\]]+)\]/g)) for (const x of m[1].matchAll(/['"]([^'"]+\.glb)['"]/g)) urls.add('assets/' + x[1]);
     for (const m of src.matchAll(/HERO_BED_FILE\s*=\s*['"]([^'"]+\.glb)['"]/g)) urls.add('assets/' + m[1]);
   }
+  // Optional in historical commits and minimal build fixtures; required by the N4 catalog test when present.
+  let npc4 = ''; try { npc4 = read('content/npc4/expand.json'); } catch (_) { /* pre-N4 tree */ }
+  for (const m of (npc4 || '').matchAll(/['"`](assets\/[A-Za-z0-9_\-.]+\.glb)['"`]/g)) urls.add(m[1]);
   return [...urls].sort();
 }
 

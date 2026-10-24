@@ -1,0 +1,2 @@
+import {spawn} from 'node:child_process';
+for(const script of ['expand_qa.mjs','expand_audio_probe.mjs','expand_diag.mjs']){const code=await new Promise((resolve,reject)=>{const p=spawn(process.execPath,['tools/npc4/'+script,...(script==='expand_qa.mjs'?['--quality','lite']:[])],{stdio:'inherit',windowsHide:true});p.once('error',reject);p.once('exit',resolve);});if(code){process.exitCode=code;break;}}

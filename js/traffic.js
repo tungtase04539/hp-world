@@ -65,6 +65,8 @@ const pick = (arr) => arr[Math.floor(rnd() * arr.length) % arr.length];
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 export function createTraffic(scene, world, opts = {}) {
+  // N4 replaces walkers within the shared pedestrian budget; vehicle/rider caps stay unchanged.
+  let walkCap = Number.isFinite(opts.walkCap) ? Math.max(0, Math.min(CAP.walk, opts.walkCap | 0)) : CAP.walk;
   const { groundHeight } = world;
   const PLAY_R = opts.playRadius || 1588;
   const fp = opts.footprints || null;
@@ -359,7 +361,7 @@ export function createTraffic(scene, world, opts = {}) {
     }
     want.bike = Math.min(CAP.bike, Math.round(km.bike));
     want.car = Math.min(CAP.car, Math.round(km.car));
-    want.walk = Math.min(CAP.walk, Math.round(km.walk));
+    want.walk = Math.min(walkCap, Math.round(km.walk));
   }
 
   function groupFor(type) {
@@ -879,6 +881,13 @@ export function createTraffic(scene, world, opts = {}) {
 
   console.info('[traffic] đồ thị:', nodes.length, 'nút,', edges.length, 'cạnh,', G.ms, 'ms — bóng', RB, 'm, trần', JSON.stringify(CAP));
   return {
+    setWalkCap(value) {
+      walkCap = Number.isFinite(value) ? Math.max(0, Math.min(CAP.walk, value | 0)) : CAP.walk;
+      if (!walkCap) { for (const a of [...agents]) if (a.type === 'walk') removeAgent(a); }
+      else if (Math.hypot(bubX, bubZ) < PLAY_R) { refreshBubble(bubX, bubZ); rebuildHash(); fill(bubX, bubZ, SPAWN_NEAR); }
+      bubAt = -1e9;
+      return walkCap;
+    },
     update, graph: G, pushOut, setEnabled, setNight, check, agents, parkStats, levelStats,   // agents: chỉ để chẩn đoán (tool/test), không sửa từ ngoài
     stats: () => ({ ...stats, groups: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, g.list.length])) }),
   };

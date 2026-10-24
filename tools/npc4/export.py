@@ -35,7 +35,7 @@ for v in [1,2]:
 # Preserve object world transform when flattening.
 w=body.matrix_world.copy();body.parent=None;body.matrix_world=w
 # Analytic leg correction uses joint heads, never glTF-imported bone tails.
-if id=='P4':
+if id in ['P4','P7'] and any(a.name=='Exercise' for a in bpy.data.actions):
  action=next(a for a in bpy.data.actions if a.name=='Exercise')
  for tr in arm.animation_data.nla_tracks:tr.mute=True
  arm.animation_data.action=action;arm.animation_data.action_slot=action.slots[0]

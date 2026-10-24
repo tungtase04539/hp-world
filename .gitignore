@@ -23,3 +23,7 @@ server/data/*
 # Python cache (21/10/2026: một tệp .pyc từng bị commit qua nhánh đợt 6)
 __pycache__/
 *.pyc
+
+assets/audio/
+
+assets_lite/audio/

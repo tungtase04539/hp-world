@@ -14,15 +14,15 @@ for(const tier of ['near','lod'])for(const file of fs.readdirSync(root+'/web/'+t
   const a=g.accessors[p.attributes.POSITION],v=g.bufferViews[a.bufferView],offset=28+b.readUInt32LE(12)+(v.byteOffset??0)+(a.byteOffset??0),stride=v.byteStride??12;
   const hash=crypto.createHash('sha256');for(let i=0;i<a.count;i++)hash.update(b.subarray(offset+i*stride,offset+i*stride+12));return hash.digest('hex');
  }));
- const required={P1:'Serve',P2:'Deliver',P3:'Carry',P4:'Exercise',P5:'StudentWalk',P6:'Guitar'}[file.slice(0,2)];
+ const required={P1:'Serve',P2:'Deliver',P3:'Carry',P4:'Exercise',P5:'StudentWalk',P6:'Guitar',P7:'Exercise',P8:'StudentWalk'}[file.slice(0,2)];
  if(!clips.includes(required)||joints.some(n=>n!==24))throw Error('Missing occupation clip or unexpected skeleton: '+file);
  const jointNames=(g.skins??[]).map(s=>s.joints.map(i=>g.nodes[i].name).sort());
  const entry={file,tier,triangles:tris,clips,joints,jointNames,bytes:b.length,geometryHashes,errors:r.issues.numErrors,warnings:r.issues.numWarnings,issues:r.issues.messages};reports.push(entry);
  if(r.issues.numErrors||tris>(tier==='near'?8000:2000)||!clips.length||!joints.length)throw Error(JSON.stringify(entry));
 }
-if(reports.length!==72)throw Error('Expected all 72 near/LOD exports');
+if(reports.length!==(process.argv.includes('--expand')?96:72))throw Error('Expected complete near/LOD exports');
 const contract=JSON.stringify(reports[0].jointNames);if(reports.some(r=>JSON.stringify(r.jointNames)!==contract))throw Error('Skeleton name contract differs');
-for(const id of ['P1','P2','P3','P4','P5','P6']){
+for(const id of ['P1','P2','P3','P4','P5','P6','P7','P8']){
  const a=reports.find(r=>r.file===id+'_look0_face0.glb'&&r.tier==='near'),b=reports.find(r=>r.file===id+'_look0_face1.glb'&&r.tier==='near');
  if(a&&b&&JSON.stringify(a.geometryHashes)===JSON.stringify(b.geometryHashes))throw Error('Head geometry did not change: '+id);
 }
