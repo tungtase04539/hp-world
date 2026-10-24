@@ -58,7 +58,7 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
       if (t - r.near.get(p.id) < 1000 || r.emitted.has(p.id)) continue;
       r.emitted.add(p.id);
       r.visits.push({ id: p.id, at: t, enteredAt: r.near.get(p.id), epoch: s.corrEpoch });
-      r.visits = r.visits.filter(v => t - v.at <= 600000).slice(-256);
+      r.visits = r.visits.filter(v => t - v.at <= 1200000).slice(-256);
       result.push(event(s, 'enter_zone', { landmarkId: p.id }, { dwellMs: t - r.near.get(p.id) }));
     }
     return result;

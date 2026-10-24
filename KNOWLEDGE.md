@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q Wave F D3-31):** Accepted contracts have a twenty-minute execution window, so ordered visit evidence must survive that same window. The previous ten-minute visit cleanup silently deleted station pickup when the legitimate 643-second walk reached Post Office, causing finish 403. Retention now stays bounded to twenty minutes plus the existing 256-visit/session/correction-epoch checks; no evidence is synthesized. Actual world + PGlite regression samples movement for 643 injected seconds, pays its real ordered contract, then verifies a second journey beyond twenty minutes loses old pickup proof and cannot pay.
+
+
 - **2026-10-24 (DOT3Q Wave F D3-30):** T11 voucher directions now identify Yen's Tam Bac Lake desk in VI/EN, matching canonical content/dot3q/npcs.json yen_tra.landmarkId=lake and existing client/server nearTea evidence. No NPC anchors/content/graphics change. UI regression renders both translations and proves voucher action fails at the old Quan Hoa position and succeeds at the canonical lake desk resolved by questNpcPublicPoints.
 
 

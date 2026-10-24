@@ -202,3 +202,32 @@ test('D3-28: ten-minute offers become bounded twenty-minute execution windows; r
   await db.query("UPDATE job_contracts SET expires_at=now()-interval '1 millisecond' WHERE offer_id=$1",[contract.offerId]);
   await assert.rejects(jobs.finish(account,contract.offerId,3,playable),/not_eligible/);
 });
+
+
+test('D3-31: real bridge retains pickup through a ten-minute walk; execution beyond twenty minutes still expires', async t => {
+  const {db,account}=await setup(t);
+  let clock=Date.now();
+  const points=['station','postoffice'].map((id,i)=>({id,landmarkId:id,x:i*20,z:0,reachable:true,public:true}));
+  const session={accountId:account,entity:{x:0,z:0},state:'active',lastAcceptT:clock,lastActiveMs:clock,corrEpoch:0,v:{}};
+  const world=createQuest3World({content:{},points,now:()=>clock,sessions:()=>({byAccount:new Map([[account,session]])})});
+  const jobs=createJobs3({db,config:{enabled:true},balance,authority:world,now:()=>clock});
+  const pulse=ms=>{clock+=ms;session.lastAcceptT=clock;session.lastActiveMs=clock;world.eventsForState(session);};
+  const offer=async()=>(await jobs.offers(account,playable)).find(o=>o.jobId==='shipper');
+  const accept=async contract=>{
+    await jobs.accept(account,contract.offerId,1,playable);
+    await db.query('UPDATE job_contracts SET accepted_at=$2,expires_at=$3 WHERE offer_id=$1',[contract.offerId,new Date(clock),new Date(clock+1200000)]);
+  };
+  const contract=await offer();await accept(contract);
+  session.entity.x=0;world.eventsForState(session);pulse(1100);
+  for(let i=0;i<643;i++){session.entity.x=10+i%2;pulse(1000);}
+  session.entity.x=20;world.eventsForState(session);pulse(1100);
+  const paid=await jobs.finish(account,contract.offerId,2,playable);
+  assert.equal(paid.wage,39000,'actual ordered pickup remains valid after a 643-second walk');
+  const expired=await offer();await accept(expired);
+  session.entity.x=0;world.eventsForState(session);pulse(1100);
+  for(let i=0;i<1201;i++){session.entity.x=10+i%2;pulse(1000);}
+  session.entity.x=20;world.eventsForState(session);pulse(1100);
+  assert.equal(world.verifyJob(account,await db.one('SELECT * FROM job_contracts WHERE offer_id=$1',[expired.offerId])),null,'old pickup proof is bounded to twenty minutes');
+  await assert.rejects(jobs.finish(account,expired.offerId,3,playable),/not_eligible/);
+  assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1',[account])).n,1);
+});
