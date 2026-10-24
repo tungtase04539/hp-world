@@ -24,3 +24,42 @@ test('scripted routes follow directed public road edges and right-hand lanes det
     assert.deepEqual(ridePoint(route, 2), ridePoint(route, 1));
   }
 });
+import fs from 'node:fs';
+
+test('C1b protected scene suppresses real physics dispatch but resumes it on cleanup', () => {
+  const source=fs.readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
+  const body=source.slice(source.indexOf('      const pv = pState.mounted ? null : gamehooks.pose(gameCtx);'),source.indexOf('    clampToPlayArea(pState.pos);'));
+  const dispatch=new Function('pState','gamehooks','gameCtx','applyPose','clearPose','modal','updateMounted','dt','time','updatePlayerOnFoot','player','{'+body);
+  const pState={mounted:null,pos:{x:0,z:0}},gameCtx={tutorialRide:true};
+  let collisions=0;
+  const physics=()=>{collisions++;pState.pos.x+=.7;};
+  const tick=()=>dispatch(pState,{pose:()=>null},gameCtx,()=>{},()=>{},false,physics,.05,0,physics,{animate(){}});
+  for(let i=0;i<1500;i++)tick();
+  assert.equal(collisions,0);assert.equal(pState.pos.x,0);
+  gameCtx.tutorialRide=false;tick();assert.equal(collisions,1);
+});
+
+test('C1b finish keeps receipt on transport/CAPS failure and replays after a lost committed response',async()=>{
+  const source=fs.readFileSync(new URL('../js/ui/tutorial3_ride.js',import.meta.url),'utf8');
+  const body=source.slice(source.indexOf('  async function finish(action)'),source.indexOf("  const offCamera ="));
+  const make=new Function('qnet','ctx','performance','receipt',`
+    let busy=false,done=false,retryAt=0,requestedAction=null,cleaned=0;
+    const step='T11', cleanup=()=>{cleaned++;done=true;}, tr=(vi,en)=>en;
+    ${body}
+    return {finish,cleaned:()=>cleaned};
+  `);
+  let time=75000,moves=0,calls=0,cancels=0;
+  const qnet={async ride(action,step,id){
+    if(action==='cancel'){cancels++;return;}
+    assert.equal(id,'receipt');calls++;
+    if(calls===1)return {ok:false,error:'unsupported'};
+    if(calls===2){moves++;return {ok:false,error:'service_unavailable'};}
+    return {ok:true,data:{status:'completed'}};
+  }};
+  const scene=make(qnet,{ui:{toast(){}}},{now:()=>time},{rideId:'receipt'});
+  await scene.finish('finish');assert.equal(scene.cleaned(),0);
+  await scene.finish('finish');assert.equal(calls,1);
+  time+=1000;await scene.finish('finish');assert.equal(scene.cleaned(),0);
+  time+=1000;await scene.finish('finish');assert.equal(scene.cleaned(),1);
+  assert.equal(moves,1);assert.equal(cancels,0);
+});

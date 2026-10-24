@@ -1,0 +1,24 @@
+{
+  "base": "87fa27d0",
+  "focused": { "tests": 15, "pass": 15, "fail": 0 },
+  "transportResume": { "tests": 1, "pass": 1, "rideSteps": ["T11", "T13"] },
+  "courierResume": { "tests": 1, "pass": 1 },
+  "practiceUI": { "tests": 1, "pass": 1 },
+  "serverSuite": { "tests": 672, "pass": 669, "fail": 1, "skip": 2, "failure": "SO-9: bao-ve-bi-mat.ps1" },
+  "onlineFull": {
+    "status": "blocked",
+    "stage": "gpulock_before_T0",
+    "completedSteps": [],
+    "gpuRequested": "dgpu",
+    "gpuObserved": null,
+    "waitedOverMinutes": 30,
+    "blockingOwnerPid": 70124,
+    "blockingOwner": "tools/qa/d13_final.sh",
+    "blockingOwnerSinceUTC": "2026-10-24T19:37:30.518Z",
+    "checkedAt": "2026-10-25T03:17:25+07:00"
+  },
+  "cleanup": { "c1bWaiterStopped": true, "chromeStarted": false, "listeners9740Through9749": [], "foreignProcessesChanged": false },
+  "performanceMeasured": false,
+  "pushedOrReleased": false,
+  "evidenceDirectory": "C:/Users/Admin/hp-world-work/phaseD/c1b-evidence/"
+}

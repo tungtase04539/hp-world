@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { MODE } from '../../../js/shared/constants.js';
 
-const fail = (message, status = 409) => { throw Object.assign(new Error(message), { status }); };
+const fail = (message, status = 409) => { throw Object.assign(new Error(message), { status, code: message }); };
 const close = (a, b) => a && b && Math.hypot(a.x - b.x, a.z - b.z) <= 4;
 const currentStep = state => state?.onboarding && !state.onboarding.finished ? `T${state.onboarding.step}` : null;
 const receipt = ride => ride ? { rideId: ride.id, stepId: ride.stepId, status: ride.completedAt === undefined ? 'active' : 'completed',
-  startedAt: ride.startedAt, durationMs: 75000, destination: { ...ride.to },
+  startedAt: ride.startedAt, durationMs: 75000, origin: { ...ride.from }, destination: { ...ride.to },
   ...(ride.completedAt === undefined ? {} : { completedAt: ride.completedAt, skipped: ride.skipped }) } : { status: 'idle' };
 
 // Session-owned receipts survive the existing transient reconnect window, never a new session.
@@ -74,12 +74,12 @@ export function createTutorial3Ride({ sessionOf, state, resolveTarget, move, now
   }
   return { active, request(account, body, ctx) {
     const s = sessionOf(account);
-    if (!s) return Promise.reject(Object.assign(new Error('ride_unavailable'), { status: 409 }));
+    if (!s) return Promise.reject(Object.assign(new Error('ride_unavailable'), { status: 409, code: 'ride_unavailable' }));
     const t = now();
     let rate = rates.get(s);
     if (!rate || t - rate.at >= 1000) { rate = { at: t, count: 0 }; rates.set(s, rate); }
-    if (++rate.count > 10) return Promise.reject(Object.assign(new Error('rate_limited'), { status: 429 }));
-    if ((queued.get(s) ?? 0) >= 10) return Promise.reject(Object.assign(new Error('rate_limited'), { status: 429 }));
+    if (++rate.count > 10) return Promise.reject(Object.assign(new Error('rate_limited'), { status: 429, code: 'rate_limited' }));
+    if ((queued.get(s) ?? 0) >= 10) return Promise.reject(Object.assign(new Error('rate_limited'), { status: 429, code: 'rate_limited' }));
     queued.set(s, (queued.get(s) ?? 0) + 1);
     const work = (queues.get(s) ?? Promise.resolve()).catch(() => {}).then(() => execute(account, body, ctx, s));
     queues.set(s, work);
