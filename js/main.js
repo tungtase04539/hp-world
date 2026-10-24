@@ -5,7 +5,8 @@ import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePa
 import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, spawnY } from './world.js';
 import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { createTraffic } from './traffic.js';
-import { makeHumanoid } from './character.js';
+import { makeN1Player } from './n1_character.js';
+import { initAppearance } from './ui/appearance.js';
 import { createVehicles } from './vehicles.js';
 import { buildNPCs } from './npcs.js';
 import { buildLandmarkSigns } from './landmarks.js';
@@ -142,6 +143,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 // UI màn chờ gắn TRƯỚC khi dựng (trước: chỉ gắn sau 17-35 s → nút ngôn ngữ/chất lượng chết, không có tiến trình).
 initInput();
 ui.initUI();
+const appearance = initAppearance({ ui, releaseKeys });
 setLang('vi');
 initMinigame(audio);
 quests.bindQuestUI(ui, audio);
@@ -260,7 +262,7 @@ initMinimap();
 //  vì merge nuốt tên roads_*/sidewalk_* vào mesh gộp mrg*)
 
 // ============ Người chơi ============
-const player = makeHumanoid({ hat: 'cap' });
+const player = makeN1Player({ hat: 'cap', gender: appearance.gender });
 // KHÔNG frustum-cull nhân vật: chi tiết tay/chân xoay theo animation làm bounding sphere
 // lệch → bị cull nhầm khi camera bám sát lúc lái xe ("người lúc hiện lúc không")
 player.group.traverse((o) => { o.frustumCulled = false; });
@@ -273,7 +275,10 @@ const pState = {
   onGround: true,
   mounted: null,
   sit: false,   // D1-2/§2.9: tư thế ngồi do provider pose() đặt (ghế đá…) — net.js gửi MODE.SIT khi true
+  gender: appearance.gender,
+  phoneOpen: false,
 };
+appearance.bind({ player, pState, getNet: () => net });
 _vehRefY = () => (_vehRefOverride ?? (pState.mounted ? pState.mounted.pos.y : 2));
 player.group.position.copy(pState.pos);
 if (renderer.shadowMap.enabled) {
@@ -303,6 +308,7 @@ function updatePlayerShadow(dt) {
   _shStill = sp > 0.6 ? 0 : _shStill + dt;
   const real = renderer.shadowMap.enabled && dayNight.sun.castShadow;
   const cast = real && _shStill > 0.35;
+  player.setN1Shadow(cast);
   if (cast !== _shCast) { _shCast = cast; for (const m of _pCasters) m.castShadow = cast; }
   const v = pState.mounted;
   if (_shVeh && _shVeh !== v) { vehCast(_shVeh, true); _shVeh = null; }   // xuống xe → xe đứng yên lại đổ bóng thật
@@ -444,7 +450,8 @@ function updatePlayerOnFoot(dt, time) {
   player.group.rotation.y = pState.yaw;
   player.group.rotation.x = 0;
   player.group.rotation.z = 0;
-  player.animate(dt, mag * (input.run ? 1 : 0.6), time, speed);
+  const movedSpeed = dt > 0 ? Math.hypot(pState.pos.x - x0, pState.pos.z - z0) / dt : 0;
+  player.animate(dt, mag * (input.run ? 1 : 0.6), time, movedSpeed);
 }
 
 // ============ Lên / xuống phương tiện ============
@@ -909,6 +916,8 @@ function animate() {
       net.preFrame(dt);
       if (!pState.mounted) player.group.position.copy(pState.pos);
     }
+    player.setPhone(!!pState.phoneOpen);
+    player.tickN1(dt);
     updatePlayerShadow(dt);
 
     if (!modal && !cine.active) {
@@ -1248,6 +1257,7 @@ if (net && !net.qaOn) {
 // Nút Bắt đầu (boot.armStart): chỉ chạy khi thế giới đã dựng + khung hình đầu đã vẽ; bấm sớm thì vào ngay khi xong.
 function startGame() {
   if (started) return;
+  if (!appearance.ensureChosen(startGame)) return;
   audio.initAudio();
   document.getElementById('titleScreen').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');

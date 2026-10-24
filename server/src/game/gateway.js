@@ -1,3 +1,4 @@
+import { validatedN1Flags } from '../../../js/shared/n1.js';
 // game/gateway.js — OWNER: S2. WebSocket endpoint /play (ARCH §6.2, SPEC §3.1):
 //   open → (≤ 10 s) HELLO{ticket | resumeToken} → one session per account (the old socket gets SYSTEM
 //   DUPLICATE_SESSION + close 4002) → WELCOME + WORLD → READY → snapshots start with a keyframe.
@@ -548,7 +549,7 @@ export function register(app) {
       if (spd > cap) spd = cap;
       const y = clampY(m.x, m.z, m.y, mode);
       if (y !== m.y) mYClamp.inc();
-      e.setPose(m.x, m.z, y, m.yaw, spd, mode, m.flags);
+      e.setPose(m.x, m.z, y, m.yaw, spd, mode, validatedN1Flags(mode, m.flags));
       S.world.relocate(e);
       if (moved) { s.lastActiveMs = t; s._activeAt.x = m.x; s._activeAt.z = m.z; }
       s.dirty = true;

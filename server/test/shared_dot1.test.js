@@ -32,7 +32,7 @@ test('protocol D1: new CHANNEL / ACTION / RESULT / EVENT / reason / code values'
   assert.deepEqual(
     Object.fromEntries(Object.entries(P.ACTION).filter(([, v]) => v >= 18)),
     { CAPS: 18, TEA_INVITE: 19, TEA_ANSWER: 20, DM_OPEN: 21, SIT: 22, STAND: 23, OUTFIT: 24, PROP: 25,
-      FOLLOW: 26, CHANNEL_MOVE: 27 },   // Đợt 2 (D2-1) appends these two
+      FOLLOW: 26, CHANNEL_MOVE: 27, APPEARANCE: 38 },   // N1 appends a constrained appearance action
   );
   assert.deepEqual(Object.fromEntries(Object.entries(P.ACTION_RESULT).filter(([, v]) => v >= 5)),
     { RATE: 5, TOO_FAR: 6, ALREADY: 7 });

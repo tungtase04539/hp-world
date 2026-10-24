@@ -1,3 +1,4 @@
+import { genderOf, validGender } from '../shared/n1.js';
 // js/net/net.js — điều phối multiplayer phía game (MP-2 C1): màn tiêu đề online, phiên, worker mạng, STATE, CORRECT,
 // người chơi khác (js/net/remote_avatars*.js của C2), chat, ngày/đêm chung, trạng thái kết nối trên HUD.
 //
@@ -93,6 +94,16 @@ function build(deps) {
   // D0-9: chế độ chat MÁY CHỦ gửi (EVENT CHAT_MODE). Mặc định PRESET tới khi nhận event — "đóng khi chưa biết".
   // Chat được tạo trong onStart (sau WELCOME), còn event có thể tới trước → nhớ lại và áp lúc makeChat().
   let chatModePending = { mode: 'preset', reason: 0, waitMin: 0 };
+  let pendingGender = null, genderSending = false, nextGenderAt = 0;
+  function sendGender() {
+    if (!pendingGender || genderSending || conn !== 'live' || !started || performance.now() < nextGenderAt) return;
+    const gender = pendingGender; genderSending = true;
+    action(ACTION.APPEARANCE, 0, gender === 'female' ? 1 : 0, (code) => {
+      genderSending = false; nextGenderAt = performance.now() + 2100;
+      if (code === ACTION_RESULT.OK && pendingGender === gender) pendingGender = null;
+      if (code === ACTION_RESULT.UNSUPPORTED || code === ACTION_RESULT.INVALID) pendingGender = null;
+    });
+  }
   let netId = -1, dayEpoch = NaN, dayLength = 1440, clockOff = NaN;
   let corrEpoch = 0, seq = 0;
   let pendingSpawn = null;     // {x, z, yaw, rejoin}
@@ -1053,6 +1064,7 @@ function build(deps) {
   function onWelcome(m) {
     tel.inc('welcomes');
     if (m.resumed) tel.inc('resumes');
+    genderSending = false; nextGenderAt = 0;
     netId = m.netId;
     dayEpoch = m.dayEpoch; dayLength = m.dayLength || 1440;
     // D1-13: máy chủ đặt caps = 0 mỗi lần gắn kết nối → tắt xã hội tới khi CAPS mới trả OK; thời tiết lấy từ WELCOME.
@@ -1218,6 +1230,11 @@ function build(deps) {
         const bytes = new Uint8Array(8);
         for (let i = 0; i < 4; i++) { bytes[i] = (lo >>> (i * 8)) & 255; bytes[4 + i] = (hi >>> (i * 8)) & 255; }
         sEmit('look', { netId: nid, bytes });
+        if (nid === netId && !pendingGender) {
+          const gender = genderOf(bytes);
+          if (G) G.pState.gender = gender;
+          hookEmit('appearance', { gender });
+        }
         if (ra && typeof ra.look === 'function') { try { ra.look(nid, bytes); } catch (e) { } }
         return;
       }
@@ -1473,7 +1490,7 @@ function build(deps) {
       x: p.x, z: p.z, y: v ? v.pos.y : ps.pos.y,
       yaw: v ? v.heading : ps.yaw,
       vx, vz,
-      state: packState(mode, busy ? SFLAG.BUSY : 0),
+      state: packState(mode, (busy || ps.phoneOpen ? SFLAG.BUSY : 0) | (ps.phoneOpen && mode <= MODE.SIT ? SFLAG.HORN : 0)),
       corrEpoch, vehicleRef: vehicleRef(v),
     };
     wpost({ t: 'state', s: st });
@@ -1588,6 +1605,12 @@ function build(deps) {
   // API cho main.js (không bao giờ ném)
   const api = {
     cfg,
+    setGender(gender) {
+      if (!validGender(gender)) return false;
+      pendingGender = gender;
+      if (G) G.pState.gender = gender;
+      sendGender(); return true;
+    },
     get mode() { return mode; },
     get conn() { return conn; },
     get online() { return mode === 'online'; },
@@ -1650,6 +1673,7 @@ function build(deps) {
     preFrame(dt) {
       if (!attached || mode !== 'online') return;
       try {
+        sendGender();
         const pulled = corr.step(dt);
         const now = performance.now();
         const ps = G.pState, p = ps.mounted ? ps.mounted.pos : ps.pos;

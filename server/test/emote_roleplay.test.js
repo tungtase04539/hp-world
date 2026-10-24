@@ -314,7 +314,8 @@ test('admit: b4/b7 lấy từ characters.rp_* (byte ngẫu nhiên cũ không th�
     assert.equal(p2.character.appearance[4], 0);
     assert.equal(p2.character.appearance[7], 0);
     assert.equal(p2.character.appearance[3], 4);
-    assert.equal(p2.character.appearance[6], 7);
+    assert.equal(p2.character.appearance[6] & 3, 3, 'N1 keeps legacy shorts/sleeves bits');
+    assert.equal(p2.character.appearance[6] & 0xfc, 0xa0, 'legacy profile defaults to N1 male');
   } finally { await s.app.stop(); }
 });
 

@@ -94,6 +94,7 @@ export const ACTION = Object.freeze({
   OUTFIT: 24,      // arg = outfit id (0 = everyday clothes)
   PROP: 25,        // arg = held prop id (0 = empty hands)
   FOLLOW: 26,      // Đợt 2: target = fno (my friend number) → switch to that friend's channel
+  APPEARANCE: 38, // N1: arg 0 male / 1 female; no arbitrary appearance bytes accepted
   CHANNEL_MOVE: 27, // Đợt 2: arg = destination channel; only 1 is accepted (back to the main channel)
 });
 

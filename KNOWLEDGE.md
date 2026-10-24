@@ -313,6 +313,14 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Rig quan sát có 24 xương, không có ngón tay/mắt/hàm; ánh xạ 22 xương thân sang N1 55 xương, 2 helper đầu không ghép. Spine Meshy `Hips → Spine02 → Spine01 → Spine → neck` ứng với N1 `Hips → Spine → Spine1 → Spine2 → Neck`. Bảng và rest matrices: `tools/char/meshy/README.md`, script `bone_map.py`, JSON đầy đủ ngoài Git.
 - Lệnh tái hiện: `tools/char/meshy/commands.sh`. Preview dùng `tools/char/preview.html` qua server local ánh xạ asset ngoài repo, chỉ cổng 9560–9579; khóa `tools/qa/gpulock.mjs` riêng dgpu/igpu, đóng Chrome/server trong finally. Không push/phát hành, không commit ảnh/GLB nặng.
 
+### N1 trong game (B1, 24/10/2026)
+
+- `js/n1_character.js` là adapter đồng bộ trên API `makeHumanoid`, tải GLB bất đồng bộ và giữ hình cũ khi tải lỗi. Mẫu full/lite cache theo giới + LOD; bản sao dùng chung geometry/material/texture/clip nhưng xương, mixer và bone texture riêng. `js/n1_assets.js` nhận bộ phân giải URL từ `assets.js`: KHÔNG import bộ preload địa danh từ module nhân vật (làm harness mạng Node sinh Worker/fetch ngoài ý muốn).
+- N1 giữ cao thật Nam 1,75/Nữ 1,63 m; collider, camera/điều khiển/physics giữ hệ cũ. Idle/Walk/Run chọn theo tốc độ, hysteresis đi 0,08–0,16 m/s/chạy 3,4–4,2 m/s (đi thật3/chạy7), fade 0,22 s; ghế/xe dùng SitDown→Sit→Stand, chào dùng Wave. Có hook Phone nhưng game hiện chưa có ứng dụng điện thoại. Trang phục/đồ cầm và cử chỉ không có clip Meshy dùng hình kit tương thích khi hoạt động để không làm mất tính năng cũ.
+- TIER≤1 dùng GLB lite + Lambert, còn lại full; xa 30 m đổi lite, về 22 m đổi full. Nhịp mixer: gần <12 m mỗi khung, 12–30 m 30 Hz (lite 15 Hz), 30–60 m 10 Hz, xa hơn 5 Hz. Người mạng gần dùng N1 (bán kính tier3/2/1 = 45/32/20 m + hysteresis4 m); xa dùng kit instanced. Bóng thật N1 chỉ gần18 m; local giữ luật tắt bóng khi chạy để tránh shadow map cập nhật thưa bị kéo trễ.
+- Hồ sơ thiết bị `hp3d.appearance.v1`; chọn Nam/Nữ trước Start lần đầu, nút ⚙ đổi lại. Máy chủ migration064 thêm `characters.n1_gender` smallint CHECK0/1 mặc định Nam; ACTION38 kiểm arg0/1 và target0, giới hạn2 s, ghi DB trước LOOK, chỉ phát đúng kênh/lân cận. Appearance b6 marker `(b6 & ~3)` = a0/a4 cho Nam/Nữ; GIỮ hai bit shorts/sleeve thấp. Snapshot không tăng byte: dùng mode/tốc độ máy chủ đã kiểm, EMOTE chào hiện có; HORN+BUSY trên bộ/ngồi dành cho Phone. CAPS/self LOOK khôi phục hồ sơ sau reconnect.
+- Asset chỉ commit local `assets-storage` ở `d9ff84d30fbb142d4557a07ae5f148bcb1156f61`: 4 GLB N1 gốc/lite; không push. `N1_FILES` trong `assets.js` để scanner/build lịch sử không đòi module mới ở commit cũ. Đổi asset nhớ sinh lại `node tools/gen_assetsizes.mjs` (153/32 MiB làm tròn cho full/lite hiện tại).
+
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
 Chuẩn chất lượng = cầu Hoàng Văn Thụ (`js/bridges.js`): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu canvas tự vẽ, gộp theo
@@ -1608,6 +1616,14 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+### 24/10/2026 — B1 gắn N1 Meshy làm người chơi (n1int)
+
+- Tích hợp actor N1, hồ sơ Nam/Nữ lần đầu + cài đặt song ngữ, mixer/LOD theo TIER/khoảng cách, skeleton riêng/tài nguyên dùng chung, bóng và tương thích chức năng nhập vai cũ. Chi tiết/hợp đồng: §5.7 và `docs/spec-b1-n1-player.md`.
+- Mạng: ACTION38 + migration064, appearance marker giữ bit trang phục, giới tính lưu DB và LOOK đúng kênh, snapshot giữ nguyên kích thước. Test WebSocket+DB thật kiểm người bên cạnh, reconnect, client giả mạo và giá trị sai. Rà soát sửa: roleplay vô hình, bit trang phục bị ghi đè, cử chỉ xa bị phát lại sau khi hết hạn, hình kit bị hiện đôi lúc N1 đang tải, import preload địa danh làm hỏng harness Node.
+- Asset local `assets-storage` `d9ff84d`, code ghim SHA đó; check_assets đủ20 cặp, không push/phát hành. Bằng chứng full RTX4060/tier3 và lite Radeon890M/tier1 ngoài Git ở `C:/Users/Admin/hp-world-work/char/n1int_shots/`; lệnh tái hiện `tools/char/n1int_qa.sh`, kiểm tra chi tiết trong báo cáo QA đi kèm gói.
+- Cổng: syntax đạt; pages+wave7 trên commit 69 đạt/1 bỏ qua/0 lỗi; net394/394; test mới motion3, rig2, remote1, server3+WS/DB1 đạt; hai tệp hợp đồng server sau cập nhật35/35. Full server577:573 đạt/3 trượt/1 bỏ qua trong lượt cũ, 2 assertion hợp đồng đã sửa/chạy lại xanh, còn SO-9 ở `server/ops/sua-docker.ps1` không đổi. Herokit718/718, waterbfs tới mọi đích, diag full+lite0 lỗi JS. Đã tự soi/sửa và xem ảnh2 GPU + khung video.
+- A/B xen kẽ20/50 rig trong phố: frame p50 quanh16,5–16,8ms (kẹp60Hz); N1 mixer CPU trung bình full0,287/0,486ms, lite0,189/0,320ms; đúng2 geometry skin/2 texture cho cả20/50. A/B đường mạng instanced→N1 trên iGPU: call3→22 (20người),3→42 (50người, cap40), CPU EMA khoảng0,042→0,485 /0,066→0,867ms. Không coi FPS bị kẹp là tăng hiệu năng; chi tiết/phạm vi đo `docs/n1int-qa.md`. Video người chơi thật `igpu_lite_player_motion.mp4`4,06s; UI kiểm chọn lần đầu, cài đặt, reload, chạy→đi khi nhả Shift. Các Chrome/server sở hữu đều đã đóng; hàng chờ dGPU bổ sung dừng trước khi giữ khóa, không ngắt tác vụ khác. Ổ C còn khoảng49GB.
 
 ### 24/10/2026 — A1 N1 Meshy chỉnh cận mặt/nách/tay/tóc (char-n1, nền 88b1af2)
 
