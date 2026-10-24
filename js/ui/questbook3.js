@@ -1,3 +1,4 @@
+import { cdeImage } from './cde_art.js';
 // D3-6 quest book. The integration package owns the menu button and passes a host element.
 // This module is inert until createQuestBook is called; solo never imports js/net/*.
 import { VI, EN } from '../i18n_dot3q.js';
@@ -66,6 +67,8 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onActio
     const list = element('div', 'dot3q-quest-list'); list.setAttribute('role', 'list');
     for (const q of model.rows) {
       const card = element('article', 'dot3q-quest-card'); card.setAttribute('role', 'listitem');
+      const artwork = q.stamp === true ? cdeImage('stamp', q.id) : q.kind === 'job' ? cdeImage('job', q.jobId || q.target?.jobId) : null;
+      if (artwork) card.appendChild(artwork);
       const top = element('div', 'dot3q-quest-top'); top.appendChild(element('h3', '', q.stamp !== undefined ? text(q.title, currentLang) || q.id : text(q.title, currentLang)));
       const status = q.stamp !== undefined ? (q.stamp ? d.done : d.active) : ['done', 'claimed'].includes(q.progress?.status) ? d.done : d.active;
       top.appendChild(element('span', 'dot3q-status', status)); card.appendChild(top);

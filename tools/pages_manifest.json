@@ -1249,6 +1249,138 @@
     {
       "glob": "assets/uikit/tokens.json",
       "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_shipper.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_xeom.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_taxi.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_quancoc.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_guide.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_photographer.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_fisher.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_musician.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_station.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_opera.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_quanhoa.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_lechan.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_lake.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_market.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_cathedral.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_postoffice.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_museum.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_bridge.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_port.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_dennghe.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_dinhhk.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_chuahang.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_man_ga.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_nghiem_buu.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_thao_hoa.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_loc_ho.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_truc_so.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_yen_tra.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_hien_lai.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_binh_giao.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_phuc_anh.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_sau_bien3.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_mai_nhac.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
     }
   ],
   "exclude": [

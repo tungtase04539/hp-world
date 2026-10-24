@@ -1,3 +1,4 @@
+import { cdeImage } from './cde_art.js';
 import { createStoryPresence, storyBranches, storyBranchOption, storyTargets } from '../shared/story3.js';
 import { questNpcPublicPoints } from '../quest_mapbridge.js';
 import { eligible } from '../shared/quest3.js';
@@ -80,7 +81,8 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   }
   function render() {
     if (shell.hidden) return;
-    shell.replaceChildren(); gates = []; currentTarget = null; openingControl = null; targetText = null;
+    shell.replaceChildren();
+    gates = []; currentTarget = null; openingControl = null; targetText = null;
     button(tr('Đóng', 'Close'), () => { shell.hidden = true; presence.reset(); refresh(); });
     shell.setAttribute('aria-label', tr('Hội thoại truyện', 'Story conversation'));
     append('h2', tr('Truyện thành phố', 'City story'));
@@ -112,6 +114,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const step = q.steps.find(s => s.id === p?.stepId);
     const dialogue = p?.choices?.dialogue;
     currentTarget = !p ? q.giver : dialogue?.stepId === step?.id && dialogue.nodeId ? dialogue.target : step?.target ?? q.giver;
+    const portrait = cdeImage('portrait', currentTarget?.npcId); if (portrait) shell.appendChild(portrait);
     append('p', step ? text(step.text) : text(q.steps[0]?.text));
     targetText = append('p', ''); targetText.dataset.storyTarget = 'position';
     if (currentTarget?.npcId) {

@@ -168,7 +168,7 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   }
   // D7b outpainted covers and D12a original UI illustrations have exact,
   // hashed provenance too. Keep the same strict checks as brand images.
-  for (const [file,prefix] of [['docs/brand/d7b-provenance.json','assets/brand/fullbleed-'],['docs/uikit/provenance.json','assets/uikit/art/']]) {
+  for (const [file,prefix] of [['docs/art/CDE_runtime.json','assets/art/cde/'],['docs/brand/d7b-provenance.json','assets/brand/fullbleed-'],['docs/uikit/provenance.json','assets/uikit/art/']]) {
     const evidence=JSON.parse(fs.readFileSync(path.join(ROOT,file),'utf8'));
     for (const record of evidence.webDerivatives) {
       assert.ok(record.path.startsWith(prefix) && rules.exact.has(record.path.toLowerCase()),record.path);

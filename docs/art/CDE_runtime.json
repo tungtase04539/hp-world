@@ -1,0 +1,202 @@
+{
+  "webDerivatives": [
+    {
+      "path": "assets/art/cde/C_job_shipper.webp",
+      "bytes": 15602,
+      "sha256": "b041157043e4fe66ad2115a1051ace0a63aca43e85f2bde61e2dcb8f6dc58072",
+      "source": "C_job_shipper"
+    },
+    {
+      "path": "assets/art/cde/C_job_xeom.webp",
+      "bytes": 10832,
+      "sha256": "0c95d1fba87c0c025cdc9e845044b830b8d1384f1ac5c8f05146c64fbefc2b6b",
+      "source": "C_job_xeom"
+    },
+    {
+      "path": "assets/art/cde/C_job_taxi.webp",
+      "bytes": 15574,
+      "sha256": "83543b7803351dbaaa083158f39f434e72896b5a4fb76d8440512edf24891138",
+      "source": "C_job_taxi"
+    },
+    {
+      "path": "assets/art/cde/C_job_quancoc.webp",
+      "bytes": 12548,
+      "sha256": "bb81a9f23a30867271b93c112cfc67211317e440fcb6a2b896ac360091ddd8a2",
+      "source": "C_job_quancoc"
+    },
+    {
+      "path": "assets/art/cde/C_job_guide.webp",
+      "bytes": 16452,
+      "sha256": "1663ae3207c44f41bb6d55bc25dfc7f377496233a148dc95e1317ade610df657",
+      "source": "C_job_guide"
+    },
+    {
+      "path": "assets/art/cde/C_job_photographer.webp",
+      "bytes": 14464,
+      "sha256": "f62b29cc9d85619c9835d80b7e874916b7274c25cace17ecf7cbf57c53893253",
+      "source": "C_job_photographer"
+    },
+    {
+      "path": "assets/art/cde/C_job_fisher.webp",
+      "bytes": 10598,
+      "sha256": "84b706152347ac71022760ce1824ee674bdec9563c0ab1da735cca90ddebac33",
+      "source": "C_job_fisher"
+    },
+    {
+      "path": "assets/art/cde/C_job_musician.webp",
+      "bytes": 9072,
+      "sha256": "d0637550eb6d70d8595a1110fe1189283d4c57e643b5a1039bc895337d76fb53",
+      "source": "C_job_musician"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_station.webp",
+      "bytes": 19220,
+      "sha256": "16ca9afbff4866ba50c125dac2a2c9c2ed431ea376516f116d4ff729b772f0d3",
+      "source": "C_stamp_station"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_opera.webp",
+      "bytes": 19856,
+      "sha256": "713b547ef970a6c2127b126773402ba3c2f06c595f1eccb4175cdb3b06f06239",
+      "source": "C_stamp_opera"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_quanhoa.webp",
+      "bytes": 17748,
+      "sha256": "ba4b733070cd79717b5932c815c6104f6c2624fced85cef0be0b01edad460c8d",
+      "source": "C_stamp_quanhoa"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_lechan.webp",
+      "bytes": 10238,
+      "sha256": "560f8ec35645f8c9cdabec83a0cce2ac45456eeaa459f86fb1bfdde2b4e37d55",
+      "source": "C_stamp_lechan"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_lake.webp",
+      "bytes": 12734,
+      "sha256": "35fa488cd2be9b3192f3b7c576aa81e1ab40755716adc83ef8a74be71968338c",
+      "source": "C_stamp_lake"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_market.webp",
+      "bytes": 14548,
+      "sha256": "971df51e5a045b19dfd1864fc12b591ecfc70d2d87e639cd95750eb90df06996",
+      "source": "C_stamp_market"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_cathedral.webp",
+      "bytes": 16864,
+      "sha256": "14d9773994b679561ee53c3f55346061fdeb7247f9d15403a4820918548c9c9f",
+      "source": "C_stamp_cathedral"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_postoffice.webp",
+      "bytes": 12748,
+      "sha256": "c460e828d0f560ccd2b41291ebb0ca9c493340e2dba8aea3d857691ad68cf7f7",
+      "source": "C_stamp_postoffice"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_museum.webp",
+      "bytes": 16714,
+      "sha256": "a1826dc82a09bc2dcd75fe47644f161fc6addbf29231f138705a49f5aabf2925",
+      "source": "C_stamp_museum"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_bridge.webp",
+      "bytes": 11228,
+      "sha256": "3e577441bece3711f1f65523e9e62f11b512aa3b2e7249541145ba4c5d006c77",
+      "source": "C_stamp_bridge"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_port.webp",
+      "bytes": 11980,
+      "sha256": "2207a07306505ba91ef352abdea48829901acf6885936468d12a410cef2b91cc",
+      "source": "C_stamp_port"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_dennghe.webp",
+      "bytes": 13374,
+      "sha256": "bdf611d1cf3e078fe359a19a31517c9c4d36c842e82f59b1ae197342071463e8",
+      "source": "C_stamp_dennghe"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_dinhhk.webp",
+      "bytes": 13096,
+      "sha256": "fdaa3ac941b88e932fd1db854de90939bd72fd2583a0ecaa0af34093aa35a36d",
+      "source": "C_stamp_dinhhk"
+    },
+    {
+      "path": "assets/art/cde/C_stamp_chuahang.webp",
+      "bytes": 14312,
+      "sha256": "922c2fa675d92f8a05ce3b6021963f9612c59b4f32ad5d1b2f51f0d0ce122e6b",
+      "source": "C_stamp_chuahang"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_man_ga.webp",
+      "bytes": 42648,
+      "sha256": "a908ad792bcfc21c80e9bbfd617c1979d5a7a70ffe905e2e37d930780e2fd913",
+      "source": "D_portrait_man_ga"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_nghiem_buu.webp",
+      "bytes": 46918,
+      "sha256": "8666a90da8892afbb8f7bc04caa7dbfda56ae33b91267a201fee507c0804910c",
+      "source": "D_portrait_nghiem_buu"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_thao_hoa.webp",
+      "bytes": 45602,
+      "sha256": "0a7a228a6ae574cefa1796746ee797358cc6985a5816ad4deaafc425b497ab3a",
+      "source": "D_portrait_thao_hoa"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_loc_ho.webp",
+      "bytes": 47824,
+      "sha256": "27fb8b3af849a9690017a5d19d4629f44d690e24e4bbf5f36dab0446a07f599c",
+      "source": "D_portrait_loc_ho"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_truc_so.webp",
+      "bytes": 45194,
+      "sha256": "42a75ee2882e8b3e59bf077b7fabd13e8779c58e23fa3b8e532f8a4f20e4bbc1",
+      "source": "D_portrait_truc_so"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_yen_tra.webp",
+      "bytes": 46646,
+      "sha256": "3e4349925de15db65111044783868bc02a1663e98737e1864af780ced063a352",
+      "source": "D_portrait_yen_tra"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_hien_lai.webp",
+      "bytes": 44324,
+      "sha256": "bf5afe02d035d6b1ebb25f6592005c2229c24d66da1b0efb32d6a93c8ddf148e",
+      "source": "D_portrait_hien_lai"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_binh_giao.webp",
+      "bytes": 49770,
+      "sha256": "fe74ea5527ca24bfef7dd67d6bc16eaa7bfadfb7cf46511cd5767574a450fc39",
+      "source": "D_portrait_binh_giao"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_phuc_anh.webp",
+      "bytes": 45506,
+      "sha256": "0f7da7cd7bb2c167683ad83754afb58c9370c6fab8a249de7c8ae23be0463bfc",
+      "source": "D_portrait_phuc_anh"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_sau_bien3.webp",
+      "bytes": 47942,
+      "sha256": "6d185319b173f59d80b8c254efede7ae4273eab864ae8d44a19a1a27a8e49e90",
+      "source": "D_portrait_sau_bien3"
+    },
+    {
+      "path": "assets/art/cde/D_portrait_mai_nhac.webp",
+      "bytes": 52062,
+      "sha256": "d811acbeceb738282913b92cc2805b2d2ae3d2fb60552915e4eb09afebb9b21c",
+      "source": "D_portrait_mai_nhac"
+    }
+  ]
+}
