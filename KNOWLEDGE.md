@@ -1684,6 +1684,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 (FIX-TB C, hai hàng cây hồ):** thay hàng giữa dải bằng hàng sát lan can (cách mép nước 1,3 m, nhịp 10 m) và thêm hàng thưa sát bó vỉa (lùi 1,0 m, nhịp 12 m, lệch pha 6 m). Chỉ đặt ở đoạn dải lát đủ rộng có bó vỉa đường; né cây cũ, ghế/đèn, vật cản, địa danh và vạch qua đường. Cả hai hàng dùng nắp gang phẳng theo mặt lát; `world.lakeTreeRows` ghi số gốc mỗi hàng cho QA. Không đổi bề rộng dải/mép hồ.
+
 - **2026-10-25 (FIX-TB A+B, vỉa hè hồ Tam Bạc):** `roadtex` lớp 9 `KE_HO` chỉ cho dải hồ, ô lặp 1,8×1,8 m: cột 0,9 m gồm dải đá xám 0,3 m + viên 0,6 m; hàng 0,3 m đỏ so le hai cột, tỷ lệ đỏ ≈1/3, mạch mờ. Nền đá (166,164,159), đỏ (190,156,145); lớp 3 ca-rô của phố và bờ sông giữ nguyên. Bó vỉa granite sáng rộng 0,30 m, mạch 1 m; dải lát nhô 0,02 m qua mép nhựa che mặt đứng bó vỉa roadnet quá tối. Nắp gang cây đặt theo mặt lát 2,27 m và ép chiều dọc khung cho bằng mặt. Bẫy ảnh ướt: mảng nhạt xa trong ảnh Street View âm u là phản chiếu, không phải dải lát trắng; lấy ảnh nắng 007/025/027 để chỉnh màu. Hiệu chuẩn chiều cao camera qua lưới viên 600×300 mm suy ra ≈2,45 m; mặt bó vỉa→lan can thật ≈9,0–9,8 m, mô hình 12–17,3 m. Chủ dự án chưa quyết thay bề rộng/mép hồ, nên giữ nguyên hình học hồ và đường.
 
 

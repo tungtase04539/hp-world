@@ -1347,8 +1347,8 @@ export async function buildWorld(scene, prog = () => {}) {
     // hè roadnet 2,25 ⇒ z-fight 6.434 m² với vỉa hè phố (2 texture ca-rô khác tông), nêm hở 302 m² ngoài mọi khúc lồi, đĩa chồm
     // 1-1,4 m ra mặt nước ngoài lan can, mép ngoài lấn 0,3 m lên nhựa. Nay: dải liền dọc LAKE_POLY (khung vát ở khúc lõm, QUẠT bo
     // tròn ở khúc lồi), mép trong −0,6 (dưới gờ lan can), mép ngoài = mép nhựa thật (roadNet.surfaceAt) − 0,24 viên bó vỉa, làm
-    // mượt; MỘT cao độ = mặt vỉa hè + 2 cm; vật liệu = CHÍNH material vỉa hè roadnet lớp 3 CARO (cùng màu/ánh sáng với hè phố và
-    // dải dạo bờ sông). ĐẦU ĐÔNG (x > −480) là QUẢNG TRƯỜNG: lát rộng tới 42 m (user đối chiếu thực địa); bờ dài ≤ 22 m (bó vỉa
+    // mượt; MỘT cao độ = mặt vỉa hè + 2 cm; material roadnet chung với lớp lát hồ riêng 9 KE_HO.
+    // ĐẦU ĐÔNG (x > −480) là QUẢNG TRƯỜNG: lát rộng tới 42 m (user đối chiếu thực địa); bờ dài ≤ 22 m (bó vỉa
     // phố ven hồ cách mép nước 8-19 m; bản cũ chặn 16 m + 0,3 m lấn nhựa).
     const PAVE_Y = LAKE_PAVE_Y;                                       // mặt lát kè (vỉa hè roadnet 2,25 + 2 cm)
     let lakeRail = null;
@@ -1377,6 +1377,7 @@ export async function buildWorld(scene, prog = () => {}) {
       pm.name = 'lake_promenade'; pm.receiveShadow = true; pm.castShadow = false;
       scene.add(pm);
       world.lakePromenade = { tris: g.tris, loops: g.loopsO + g.loopsI, outerMin: Math.min(...R.dOut), outerMax: Math.max(...R.dOut) };
+      world.lakeRibbon = { F: R.F, dOut: R.dOut, kerbBand: R.kerbBand };
       lakeRail = R.rail;
     }
     // LAN CAN gang xanh theo MÉP NƯỚC (−0,1 m, khúc lồi vát theo phân giác — không cắt dây cung như thanh 2,62 m xoay từng cạnh
@@ -1409,16 +1410,18 @@ export async function buildWorld(scene, prog = () => {}) {
     }
     {
       let tAcc = 0;
+      const lakeFurniture = [];
       for (const [cx0, cz0, ux, uz, nx, nz] of samples) {
         tAcc += 2.6;
         const barAng = Math.atan2(ux, uz) + Math.PI / 2;              // ghế nằm dọc theo bờ
         // kiểm tra ĐẤT tại lòng vỉa hè (+2m) — phải là đất kè chuẩn
         const gx2 = cx0 + nx * 2, gz2 = cz0 + nz * 2;
         if (Math.abs(groundHeightNoDeck(gx2, gz2) - LAND_H) > 0.4) continue;
-        // ghế đá mỗi ~26m (TRÊN vỉa hè caro sau lan can, quay mặt ra hồ) + đèn đôi mỗi ~31m — đứng trên mặt lát PAVE_Y
+        // ghế đá mỗi ~26m (trên dải lát sau lan can, quay mặt ra hồ) + đèn đôi mỗi ~31m — đứng trên mặt lát PAVE_Y
         if (Math.round(tAcc) % 26 < 2.6) {
           const bx = cx0 + nx * OFF_BENCH, bz = cz0 + nz * OFF_BENCH;
           if (Math.abs(groundHeightNoDeck(bx, bz) - LAND_H) < 0.4) {
+            lakeFurniture.push([bx, bz]);
             const by = PAVE_Y;
             const seat = new THREE.BoxGeometry(1.7, 0.12, 0.5); seat.rotateY(barAng); seat.translate(bx, by + 0.46, bz); benchG.push(seat);
             for (const s of [-0.7, 0.7]) { const lg = new THREE.BoxGeometry(0.14, 0.42, 0.5); lg.rotateY(barAng); lg.translate(bx + ux * s, by + 0.21, bz + uz * s); benchG.push(lg); }
@@ -1427,6 +1430,7 @@ export async function buildWorld(scene, prog = () => {}) {
         if (Math.round(tAcc) % 31 < 2.6) {
           const lx = cx0 + nx * OFF_LAMP, lz = cz0 + nz * OFF_LAMP;
           if (Math.abs(groundHeightNoDeck(lx, lz) - LAND_H) < 0.4) {
+            lakeFurniture.push([lx, lz]);
             const ly = PAVE_Y;
             const pole = new THREE.CylinderGeometry(0.07, 0.11, 3.6, 8); pole.translate(lx, ly + 1.8, lz); lampPostG.push(pole);
             const arm = new THREE.BoxGeometry(1.5, 0.07, 0.07); arm.rotateY(barAng); arm.translate(lx, ly + 3.55, lz); lampPostG.push(arm);
@@ -1434,6 +1438,7 @@ export async function buildWorld(scene, prog = () => {}) {
           }
         }
       }
+      world.lakeFurniture = lakeFurniture;
     }
     if (railG.length) addMerged(railG, mat(0x2e5e46), 'lake_railing');          // lan can gang xanh
     if (benchG.length) addMerged(benchG, mat(0xd6d2c6), 'lake_benches');        // ghế đá granite
@@ -21113,6 +21118,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   {
     // lòng đường (trừ w/h) + 1,2 m — tra lưới đoạn đường dùng chung của trees.js (trước: quét MỌI đoạn mỗi ứng viên)
     const RI = veg.roadIndex(ROADS_GROUND, BUILD_RADIUS), _onRoadT = (px, pz) => RI.nearRoad(px, pz, 1.2, 'wh');
+    let railTrees = 0, kerbTrees = 0;
+    const kerbReject = { band: 0, ground: 0, road: 0, trunk: 0, furniture: 0, landmark: 0, collider: 0, zebra: 0 };
     for (let e = 0; e < LAKE_POLY.length; e++) {
       const [ax, az] = LAKE_POLY[e], [bx, bz] = LAKE_POLY[(e + 1) % LAKE_POLY.length];
       const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
@@ -21120,17 +21127,41 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       const ux = dx / L, uz = dz / L;
       for (let t = 6; t < L - 4; t += 10) {
         const cx0 = ax + ux * t, cz0 = az + uz * t;
-        // đẩy 4.5m về phía ĐẤT (thử 2 phía pháp tuyến, chọn phía lakeSD dương)
+        // Hàng sát lan can, nhường hành lang đi bộ ở giữa.
         for (const s of [1, -1]) {
-          const tx = cx0 - uz * s * 4.5, tz = cz0 + ux * s * 4.5;
-          if (lakeSD(tx, tz) < 2.5) continue;
+          const tx = cx0 - uz * s * 1.3, tz = cz0 + ux * s * 1.3;
+          if (lakeSD(tx, tz) < 1.0) continue;
           if (Math.abs(groundHeightNoDeck(tx, tz) - LAND_H) > 0.4 || _onRoadT(tx, tz)) break;
+          if (world.lakeFurniture?.some(([fx, fz]) => Math.hypot(fx - tx, fz - tz) < 2.5)) break;
+          if (world.landmarkHit(tx, tz, 2.5) || world.roadNet.junctions?.some(q => q.zebra && Math.hypot(q.x - tx, q.z - tz) < q.rad + 4)) break;
           if (veg.trunkNear(tx, tz, 5)) break;
-          veg.plant('street', tx, tz, { pit: 1, pitFlat: 1, y: LAKE_PAVE_Y - 0.043 }); addCollider(tx, tz, 0.55);
+          veg.plant('street', tx, tz, { pit: 1, pitFlat: 1, y: LAKE_PAVE_Y - 0.043 }); addCollider(tx, tz, 0.55); railTrees++;
           break;
         }
       }
     }
+    // Hàng thưa sát bó vỉa: cùng khung dải lát, lệch pha 6 m so với hàng lan can.
+    const R = world.lakeRibbon;
+    if (R) for (let s = 6; s < R.F.len; s += 12) {
+      let i = 0;
+      while (i + 1 < R.F.length && R.F[i + 1].s < s) i++;
+      const f = R.F[i], j = (i + 1) % R.F.length, g = R.F[j];
+      if (!R.kerbBand[i] || !R.kerbBand[j] || R.dOut[i] < 6 || R.dOut[j] < 6) { kerbReject.band++; continue; }
+      const span = (j ? g.s : R.F.len) - f.s, t = span > 0 ? (s - f.s) / span : 0;
+      const x = f.x + (g.x - f.x) * t, z = f.z + (g.z - f.z) * t;
+      const mx = f.mx + (g.mx - f.mx) * t, mz = f.mz + (g.mz - f.mz) * t;
+      const d = R.dOut[i] + (R.dOut[j] - R.dOut[i]) * t - 1.0;
+      const tx = x + mx * d, tz = z + mz * d;
+      if (Math.abs(groundHeightNoDeck(tx, tz) - LAND_H) > 0.4) { kerbReject.ground++; continue; }
+      if (onCarriageDisc(tx, tz, 0.45)) { kerbReject.road++; continue; }
+      if (veg.trunkNear(tx, tz, 4)) { kerbReject.trunk++; continue; }
+      if (world.lakeFurniture?.some(([fx, fz]) => Math.hypot(fx - tx, fz - tz) < 2.5)) { kerbReject.furniture++; continue; }
+      if (world.landmarkHit(tx, tz, 2.5)) { kerbReject.landmark++; continue; }
+      if (colliders.some(c => Math.hypot(c.x - tx, c.z - tz) < c.r + 2.5)) { kerbReject.collider++; continue; }
+      if (world.roadNet.junctions?.some(q => q.zebra && Math.hypot(q.x - tx, q.z - tz) < q.rad + 4)) { kerbReject.zebra++; continue; }
+      veg.plant('street', tx, tz, { pit: 1, pitFlat: 1, y: LAKE_PAVE_Y - 0.043 }); addCollider(tx, tz, 0.55); kerbTrees++;
+    }
+    world.lakeTreeRows = { rail: railTrees, kerb: kerbTrees, rejected: kerbReject };
   }
 
   // ---------- CÂY THẬT từ OSM (node natural=tree) + cây trong công viên thật ----------

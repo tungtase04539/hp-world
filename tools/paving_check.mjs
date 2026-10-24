@@ -144,6 +144,7 @@ const report = { tNetMs: Math.round(tNet) };
   const dj = []; for (let i = 0; i < R.dOut.length; i++) { const a = R.dOut[i], b = R.dOut[(i + 1) % R.dOut.length]; if (Math.abs(a - b) > 0.6) dj.push(i); }
   report.lake = {
     ms: Math.round(tLake), frames: R.F.length, fans: new Set(R.F.filter((f) => f.fan >= 0).map((f) => f.fan)).size, tris: R.geo.tris, kerbOverhangM: -LAKE_KERB,
+    kerbBandFrames: R.kerbBand.filter(Boolean).length,
     loops: R.geo.loopsO + R.geo.loopsI, outer: [+Math.min(...R.dOut).toFixed(2), +Math.max(...R.dOut).toFixed(2)], outerJumps06: dj.length,
     gapM2: m2(gap, G), waterM2: m2(water, G), onRoadM2: m2(onRoad, G), selfM2: m2(self, G), overSidewalkM2: m2(overSw, G),
     yAboveSidewalkMin: +yMin.toFixed(3),
