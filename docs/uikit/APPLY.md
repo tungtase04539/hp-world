@@ -42,6 +42,8 @@ khi bật 125%. Hai cửa Cài đặt dùng cùng trạng thái sống; xe còn 
 
 Điểm nối cho các màn đang làm song song:
 
+- Vùng chạm (`touch.js/hudRects`) bỏ tổ tiên hidden/inert/aria-hidden, thân `.is-folded .hud-body` và nhóm trong `.hud-away` ngay khi thu; không đợi transition hoặc rectangle về 0. Nút cụm vẫn nhận chạm qua đường button hiện có.
+
 - `document.dispatchEvent(new CustomEvent('hp:hud-settings',{detail:dialogElement}))` thêm phần HUD/Dễ dùng/Phím vào cài đặt.
 - `hp:hud-news`, detail `{group:'right',count:3}` báo thư/quà/hội chưa đọc; mở cụm xoá chấm. Không dùng chấm trang trí trên icon.
 - `hp:voice-speaking`, detail boolean, bật/tắt vòng mic. Không gọi quyền mic hoặc tạo transport trong D12b.

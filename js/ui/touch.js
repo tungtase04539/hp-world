@@ -41,6 +41,9 @@ function hudRects() {
   const out = [];
   const push = (el) => {
     if (!el || el.classList.contains('hidden') || typeof el.getBoundingClientRect !== 'function') return;
+    // Fold transitions keep layout rectangles alive. Stop reserving touch space
+    // immediately, including descendants and the hide-all HUD state.
+    if (el.closest?.('.hidden, [hidden], [inert], [aria-hidden="true"], .is-folded .hud-body, .hud-away .hud-group')) return;
     if (el.id === 'chatBox' && !el.classList.contains('open')) return;
     const r = el.getBoundingClientRect();
     if (r && r.width > 0 && r.height > 0) out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });

@@ -1,8 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
+import {zoneOf} from '../js/ui/touchmath.js';
 import {preferences, folded, GROUPS} from '../js/ui/hud-state.js';
 import {compileRules,checkContent,releaseText,parseSignBaseline} from '../tools/build_pages.mjs';
+
+// Execute the production collector without loading Three.js or input listeners.
+const touchSource=fs.readFileSync('js/ui/touch.js','utf8');
+const collectSource=touchSource.slice(touchSource.indexOf('function hudRects()'),touchSource.indexOf('// Chạm vào phần tử HUD?'));
+function touchZone({blockedBy=null, id='questPanel', open=false, custom=false}={}) {
+  const panel={id,classList:{contains:name=>name==='open' && open},
+    closest:selectors=>blockedBy && selectors.split(', ').includes(blockedBy) ? {} : null,
+    getBoundingClientRect:()=>({left:12,top:90,right:262,bottom:260,width:250,height:170})};
+  const rects=vm.runInNewContext(collectSource+'; hudRects()',{
+    HUD_IDS:custom?[]:[id],byId:()=>panel,document:{querySelectorAll:()=>custom?[panel]:[]},
+  });
+  return zoneOf(120,180,1024,768,rects);
+}
+test('visible HUD reserves touch space; manual and automatic folds release it immediately',()=>{
+  assert.equal(touchZone(),'ui');
+  for(const automatic of [false,true]) {
+    const p=preferences();p.collapsed.left=!automatic;
+    assert.equal(folded(p,'left',automatic),true);
+    // The old nonzero rectangle survives both the fold and its CSS transition.
+    assert.equal(touchZone({blockedBy:'.is-folded .hud-body'}),'joy');
+  }
+  assert.equal(touchZone(),'ui'); // reopening restores the reservation
+});
+test('hide-all and hidden/inert ancestors release built-in and data-hud rectangles',()=>{
+  for(const custom of [false,true])
+    for(const blockedBy of ['.hud-away .hud-group','.hidden','[hidden]','[inert]','[aria-hidden="true"]'])
+      assert.equal(touchZone({custom,blockedBy}),'joy',`${custom}: ${blockedBy}`);
+  assert.equal(touchZone({custom:true}),'ui');
+  assert.equal(touchZone({id:'chatBox'}),'joy');
+  assert.equal(touchZone({id:'chatBox',open:true}),'ui');
+});
 test('portrait defaults keep menu, weather and chat compact, map independent',()=>{
   const p=preferences({},true);assert.equal(p.collapsed.right,true);assert.equal(p.collapsed.top,true);assert.equal(p.collapsed.bottom,true);assert.equal(p.collapsed.map,false);
 });
