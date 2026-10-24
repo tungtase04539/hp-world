@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { WEATHER_SURFACE_U } from './weather.js';
 import { GFX } from './device.js';
 import { weatherSky, sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
 import { setGlbLighting } from './assets.js';
@@ -103,7 +104,7 @@ const SKY_FS = /* glsl */`
   // hằng số theo mặt trời/trăng, JS tính 1 lần/khung (skymodel.js cùng công thức): bớt ALU mỗi pixel trời
   uniform vec3 uSkyK, uSunT, uSkyUp, uCloudSun;
   uniform float uSunUp, uMoonUp;
-  uniform float uTime, uCloud, uNight, uHaze, uGain, uEnv, uSat;
+  uniform float uTime, uCloud, uNight, uHaze, uGain, uEnv, uSat, uOvercast;
   varying vec3 vDir;
   const vec3 SKY_GRADE_LO = vec3(${LIGHT.skyGradeLo.map((x) => x.toFixed(3)).join(', ')});   // W3-D: hệ số dải thấp / cao (ban ngày)
   const vec3 SKY_GRADE_HI = vec3(${LIGHT.skyGradeHi.map((x) => x.toFixed(3)).join(', ')});
@@ -158,6 +159,14 @@ const SKY_FS = /* glsl */`
         cc = mix(col, cc, exp(-t * 0.07));                                     // mây xa nhạt vào mù
         col = mix(col, cc, dens * skySmooth(0.0, 0.16, v.y));
       }
+    }
+    // Continuous stratus deck on all tiers; one low-frequency noise sample.
+    float deck = uOvercast;
+    if(deck > .001) {
+      float grain = vnoise(v.xz / (max(v.y, 0.0) + .22) * 3.0 + uTime * .002);
+      vec3 greySky = vec3(.48, .53, .59) * dot(uSkyUp, vec3(.2126,.7152,.0722))
+        * mix(1.65, .95, max(v.y, 0.0)) * (.90 + .20 * grain);
+      col = mix(col, greySky + skyExtra(v, s) * .25, deck);
     }
     col *= uGain;
     col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, uSat);
@@ -224,11 +233,28 @@ function buildLampPools(scene, world) {
   // xuống mặt tĩnh mỗi đầu đèn (4 tia × 114): 5,8 s (lưới đất 180k tri + ô gộp mrg10/fab_main ~330k tri/tia), bỏ đất
   // vẫn 0,67 s — quá đắt cho lúc khởi động, không dùng.
   const list = [];
+  // Weather consumes this one-time registry; it never traverses the scene per frame.
+  const weatherHeads = [];
   for (const h of heads) {
     const x = h.x / h.n, z = h.z / h.n, g = gh(x, z), hh = h.y - g;
     if (hh < 2.2 || hh > 16 || g < 0.5) continue;             // đèn treo thấp/cột cờ/vật trên nước — bỏ
     list.push({ x, z, y: g + Math.max(SIDEWALK_TOP, surf(x, z)) + 0.035, s: Math.max(8, Math.min(15, hh * 2.6)) });
+    weatherHeads.push({ x, y: h.y, z });
   }
+  // Procedural street lamps already store their ground pools as instances.
+  // Pool diameter is independent of head height: approximate these mixed pole
+  // types with 8 m, retaining their actual x/z instead of inventing lamp rows.
+  const poolMatrix = new THREE.Matrix4(), poolPosition = new THREE.Vector3();
+  scene.traverse((o) => {
+    if (o.name !== 'props_lamp_pools' || !o.isInstancedMesh) return;
+    o.updateMatrixWorld(true);
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, poolMatrix);
+      poolPosition.setFromMatrixPosition(poolMatrix).applyMatrix4(o.matrixWorld);
+      weatherHeads.push({ x: poolPosition.x, y: poolPosition.y + 8, z: poolPosition.z });
+    }
+  });
+  world.weatherLampHeads = weatherHeads;
   if (!list.length) return null;
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
   const g2 = cv.getContext('2d'); const gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -282,7 +308,7 @@ export function createDayNight(scene, world) {
     uSkyK: { value: new THREE.Vector3() }, uSunT: { value: new THREE.Vector3() }, uSkyUp: { value: new THREE.Vector3() },
     uCloudSun: { value: new THREE.Vector3() }, uSunUp: { value: 1 }, uMoonUp: { value: 0 },
     uTime: { value: 0 }, uCloud: { value: GFX.clouds ? LIGHT.cloud : 0 }, uNight: { value: 0 },
-    uHaze: { value: 1 }, uGain: { value: LIGHT.skyViewGain }, uEnv: { value: 0 }, uSat: { value: 1 },
+    uOvercast: { value: 0 }, uHaze: { value: 1 }, uGain: { value: LIGHT.skyViewGain }, uEnv: { value: 0 }, uSat: { value: 1 },
   });
   // VẼ SAU CÙNG trong nhóm đục, có so depth (z = w ở VS): shader trời (tán xạ + mây fbm) chỉ chạy ở pixel thật sự
   // thấy trời — bản đầu vẽ TRƯỚC, không so depth ⇒ trả giá shader trời cho MỌI pixel màn hình (phố/nhà che kín vẫn tính).
@@ -328,6 +354,7 @@ export function createDayNight(scene, world) {
     cubeCam.update(_renderer, envScene);
     envRT = pmrem.fromCubemap(cubeRT.texture, envRT);   // lần đầu cấp phát, sau đó vẽ đè vào chính RT đó
     scene.environment = envRT.texture;
+    WEATHER_SURFACE_U.env.value = cubeRT.texture;
     _envAt = performance.now(); _envT = dayT;
   }
 
@@ -360,6 +387,7 @@ export function createDayNight(scene, world) {
 
   // tính toàn bộ đèn/trời cho giờ hiện tại (không phụ thuộc camera)
   let weather = { cloud: .4, fog: 0, precipitation: 0 };
+  let directVisibility = 1;
   function applySky() {
     const hours = dayT * 24;
     sunDirection(hours, sA);
@@ -367,6 +395,11 @@ export function createDayNight(scene, world) {
     sunIrradiance(sA[1], E);
     skyIrradiance(sA, Esky);
     const wx = weatherSky(weather.cloud);
+    const deck = smooth(.65, .9, weather.cloud);
+    const fogShade = 1 - .96 * smooth(.01, .2, weather.fog);
+    wx.sun *= fogShade;
+    if (directVisibility <= .025 && wx.sun > .025 && _renderer) _renderer.shadowMap.needsUpdate = true;
+    directVisibility = wx.sun;
     for (let i = 0; i < 3; i++) E[i] *= wx.sun;
     const night = 1 - smooth(-5, 4, el);
     out.night = night; out.sunEl = el; out.hours = hours;
@@ -384,6 +417,9 @@ export function createDayNight(scene, world) {
     const kmax = Math.max(sun.color.r, sun.color.g, sun.color.b, 1e-6);
     sun.intensity = kmax; sun.color.multiplyScalar(1 / kmax);
     // bán cầu: trời = chiếu sáng bầu trời (+ trăng/đèn phố đêm); đất = phố dội (nắng ngang + trời) × albedo
+    const skyDim = 1 - .52 * deck;
+    const skyLum = lum(Esky);
+    for (let c = 0; c < 3; c++) Esky[c] = (skyLum + (Esky[c] - skyLum) * (1 - .85 * deck)) * skyDim * (1 + ([-.06,-.02,.04][c]) * deck);
     const ls = lum(Esky);
     for (let c = 0; c < 3; c++) Esky[c] = (ls + L_.hemiSat * (Esky[c] - ls)) * L_.hemiScale;
     const MA = L_.moonAmb, GA = L_.groundAlbedo, CA = L_.cityAmb;
@@ -396,7 +432,7 @@ export function createDayNight(scene, world) {
     // phơi sáng: thích nghi theo độ rọi ngang (trưa = 1), trần ×maxGain
     const adapt = lum(Esky) + lum(E) * sh + lum(MA) * mA;
     if (_renderer) _renderer.toneMappingExposure = L_.exposure * (aerial ? L_.aerialExposure : 1)
-      * Math.min(L_.maxGain, Math.max(1, Math.sqrt(NOON_ADAPT / Math.max(adapt, 1e-4))));
+      * Math.min(L_.maxGain, Math.max(1, Math.sqrt(NOON_ADAPT / Math.max(adapt, 1e-4)) * (1 - .32 * deck)));
     // vòm hiển thị: ngày mù ẩm (sáng + nhạt), chạng vạng/đêm giữ màu đậm (xem LIGHT.skyViewGain)
     const dayW = smooth(L_.skyDayEl[0], L_.skyDayEl[1], el);
     viewGain = L_.skyViewGainLow + (L_.skyViewGain - L_.skyViewGainLow) * dayW;
@@ -410,6 +446,7 @@ export function createDayNight(scene, world) {
     const sunUp = smooth(-1, 1, el), moonUp = smooth(-2, 3, moonEl);
     for (const m of [skyMat, envMat]) {
       const u = m.uniforms;
+      u.uOvercast.value = deck;
       u.uCloud.value = GFX.clouds ? (weather.cloud === .4 ? LIGHT.cloud : weather.cloud) : 0;
       u.uSunDir.value.copy(_sun); u.uMoonDir.value.copy(_moon); u.uNight.value = night;
       u.uSkyK.value.copy(_skyK); u.uSunT.value.copy(_sunT); u.uSkyUp.value.copy(_skyUp); u.uCloudSun.value.copy(_cloudSun);
@@ -475,6 +512,8 @@ export function createDayNight(scene, world) {
       _sync = v == null || !Number.isFinite(v) ? null : { t: ((v % 1) + 1) % 1, at: performance.now(), len: len > 0 ? len : DAY_LENGTH };
     },
     get synced() { return !!_sync; },
+    get shadowsVisible() { return directVisibility > .025; },
+    get night() { return out.night; },
     get hours() { return dayT * 24; },
     get frozen() { return frozen; },
     set frozen(v) { frozen = !!v; },

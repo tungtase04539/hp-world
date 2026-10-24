@@ -1020,7 +1020,11 @@ function animate() {
 
     // shadow map: mặt trời trôi rất chậm — render bóng 8Hz thay vì mỗi khung
     // (PCFSoft 2048² từng tốn ~745 draw call + ~2M tam giác PHỤ mỗi khung)
-    if (renderer.shadowMap.enabled && dayNight.sun.castShadow) {
+    // Covered sun/fog: retain the shader variant and cached map, but do not spend
+    // shadow draws on direct light that is almost extinguished. Reopening skies
+    // request a fresh map in daynight before it becomes visible again.
+    if (!dayNight.shadowsVisible) renderer.shadowMap.needsUpdate = false;
+    if (renderer.shadowMap.enabled && dayNight.sun.castShadow && dayNight.shadowsVisible) {
       shadowTimer += dt;
       // Trần theo đồng hồ (4.5 Hz FULL / 2 Hz TIER 2 — mỗi lần làm mới bóng là 1 khung +20 ms trên 890M) + làm mới
       // SỚM khi đã đi >6 m hoặc quay >0.3 rad (W2-F; trước 2 m/0.15 rad = 6,6 lần/s khi chạy xe — hộp bóng bám hướng

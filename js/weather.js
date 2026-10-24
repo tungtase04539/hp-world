@@ -82,3 +82,6 @@ export function createWeatherSchedule({ seed=WEATHER_SEED, epoch=WEATHER_EPOCH, 
 
 // Shared uniform, consumed by roadtex without importing the renderer/controller.
 export const WEATHER_WET_U = { value: 0 };
+
+// Shared wet-surface shader inputs; typed arrays keep this module renderer independent.
+export const WEATHER_SURFACE_U = { env:{value:null}, time:{value:0}, rain:{value:0}, night:{value:0}, lamps:{value:new Float32Array(16)} };

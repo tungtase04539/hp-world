@@ -66,3 +66,9 @@ test('chunked reconnect replay equals a fresh late join',()=>{
   assert.deepEqual(a.sample(E+600000),createWeatherSchedule({dayEpoch:E+100000}).sample(E+600000));
   assert.deepEqual(a.sample(t),b.sample(t),'eviction and old seek preserve revision/parameters');
 });
+
+test('A4 thick cover hides direct sun while clear remains neutral',()=>{
+  assert.ok(weatherSky(.9).sun<.01);
+  assert.equal(weatherSky(1).sun,0);
+  let prev=1;for(let c=.4;c<=1;c+=.01){const w=weatherSky(c);assert.ok(w.sun<=prev&&w.sun>=0);prev=w.sun;}
+});

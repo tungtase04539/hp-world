@@ -1,4 +1,4 @@
-import { WEATHER_WET_U } from './weather.js';
+import { WEATHER_WET_U, WEATHER_SURFACE_U } from './weather.js';
 // roadtex.js — VẬT LIỆU MẶT ĐƯỜNG (Đợt 3 WP6): 1 DataArrayTexture thủ tục (9 lớp) + 1 MeshPhongMaterial có shader
 // vạch kẻ cho TOÀN BỘ mạng đường (roadnet.js): nhựa, bê tông ngõ, 4 kiểu vỉa hè (theo SIDEWALK_BY_ROAD), bó vỉa, nắp
 // cống/song chắn rác, lớp "macro" (vết nứt, vá, dầu). Tất cả 1 draw call / ô / loại mesh.
@@ -259,6 +259,15 @@ varying vec2 vZeb;
 varying vec2 vRUv;
 varying vec3 vWP;
 float rnSpec = 1.0;
+uniform float uWeatherTime;
+uniform float uWeatherRain;
+uniform float uWeatherNight;
+uniform samplerCube uWeatherEnv;
+#ifndef RN_LITE
+uniform vec4 uWeatherLamps[4];
+#endif
+float rnPuddle = 0.0;
+float rnWetFace = 1.0;
 float rnHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 // vạch liền bề rộng w tâm c theo toạ độ x (AA theo đạo hàm)
 float rnLine(float x, float c, float w, float aa) { return 1.0 - smoothstep(w * 0.5 - aa, w * 0.5 + aa, abs(x - c)); }
@@ -401,7 +410,59 @@ const MAIN = /* glsl */`
       }
       rnSpec = 0.08;
     }
+    // The macro sample is already available: wet patches add no texture fetch.
+    rnWetFace = face ? 0.0 : 1.0;
+    float edgePool = Ly == 0 ? smoothstep(hw - 1.1, hw - 0.2, abs(vRUv.y)) * 0.12 : 0.0;
+    rnPuddle = rnWetFace * smoothstep(0.51, 0.68, mac.a + edgePool) * smoothstep(0.18, 0.85, uWeatherWet);
+    col *= 1.0 - uWeatherWet * ((Ly == 0 ? 0.48 : 0.34) + 0.10 * rnPuddle);
+    col *= mix(vec3(1.0), vec3(0.94, 0.97, 1.0), uWeatherWet * 0.55);
     diffuseColor.rgb *= col;
+  }
+`;
+
+// Reuse the existing sky cubemap: no additional reflection target or pass.
+// Puddles use view-dependent Fresnel; a fixed four-lamp list comes from real heads.
+const WET_NORMAL = /* glsl */`
+#ifndef RN_LITE
+  if (rnPuddle * uWeatherRain > 0.001) {
+    vec2 cell = floor(vWP.xz * 1.4);
+    float h = rnHash(cell);
+    vec2 q = fract(vWP.xz * 1.4) - vec2(0.2 + h * 0.6, 0.2 + fract(h * 7.3) * 0.6);
+    float radius = length(q);
+    float age = fract(uWeatherTime * 1.3 + h);
+    float ring = cos((radius - age * 0.65) * 65.0) * exp(-abs(radius - age * 0.65) * 28.0);
+    float slope = ring * (1.0 - age) * rnPuddle * uWeatherRain * 0.045;
+    vec2 ripple = q / max(radius, 0.025) * slope;
+    normal = normalize(normal + mat3(viewMatrix) * vec3(ripple.x, 0.0, ripple.y));
+  }
+#endif
+`;
+const WET_REFLECT = /* glsl */`
+  if (uWeatherWet > 0.001 && rnWetFace > 0.5) {
+    vec3 wetView = normalize(cameraPosition - vWP);
+    float grazing = pow(1.0 - clamp(wetView.y, 0.0, 1.0), 3.0);
+    float reflection = uWeatherWet * mix(0.06, 0.45, rnPuddle) * (0.25 + grazing * 0.75);
+    vec3 wetNormal = inverseTransformDirection(normal, viewMatrix);
+    vec3 envDir = reflect(-wetView, wetNormal);
+    vec3 wetEnv = textureCube(uWeatherEnv, envDir).rgb;
+    outgoingLight = mix(outgoingLight, wetEnv, reflection);
+#ifndef RN_LITE
+    if (uWeatherNight > 0.001) {
+      vec2 viewAlong = wetView.xz / max(length(wetView.xz), 0.01);
+      for (int k = 0; k < 4; k++) {
+        vec4 lamp = uWeatherLamps[k];
+        vec2 delta = vWP.xz - lamp.xz;
+        float along = dot(delta, viewAlong);
+        float across = abs(delta.x * viewAlong.y - delta.y * viewAlong.x);
+        // A tall source is mirrored further toward the viewer at low eye angles.
+        float lampHeight = max(lamp.y - vWP.y, 1.0);
+        float reach = clamp(lampHeight * length(wetView.xz) / max(wetView.y, 0.16), 3.0, 24.0);
+        float streak = exp(-across * across / mix(0.35, 0.9, rnPuddle)) * exp(-pow((along - reach * 0.48) / (reach * 0.62), 2.0));
+        streak *= smoothstep(-1.5, 1.0, along) * (0.78 + 0.22 * rnHash(floor(vWP.xz * 3.0)));
+        outgoingLight += vec3(1.0, 0.66, 0.32) * streak * lamp.w * uWeatherNight * uWeatherWet * mix(0.025, 0.18, rnPuddle);
+      }
+    }
+#endif
   }
 `;
 
@@ -463,6 +524,11 @@ export function makeRoadMaterial(THREE, opt = {}) {
   if (opt.lite) mat.defines = { RN_LITE: '' };   // TIER ≤1: shader nhẹ hơn (2 lần đọc texture ít hơn mỗi điểm ảnh nhựa)
   mat.onBeforeCompile = (sh, renderer) => {
     sh.uniforms.uWeatherWet = WEATHER_WET_U;
+    sh.uniforms.uWeatherTime = WEATHER_SURFACE_U.time;
+    sh.uniforms.uWeatherRain = WEATHER_SURFACE_U.rain;
+    sh.uniforms.uWeatherNight = WEATHER_SURFACE_U.night;
+    sh.uniforms.uWeatherEnv = WEATHER_SURFACE_U.env;
+    sh.uniforms.uWeatherLamps = WEATHER_SURFACE_U.lamps;
     // WebGL1 (three r160 vẫn fallback 'webgl' khi trình duyệt/driver chặn WebGL2): shader chính cần sampler2DArray,
     // flat ivec, textureGrad → KHÔNG biên dịch được → cả mạng đường/vỉa hè biến mất. Nhánh dự phòng GLSL ES 1.0: màu
     // phẳng theo lớp mặt (aSurf.x, cùng bảng PLACEHOLDER), không vạch kẻ. renderer = tham số thứ 2 của onBeforeCompile.
@@ -473,11 +539,13 @@ export function makeRoadMaterial(THREE, opt = {}) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = ivec2(int(aSurf.x + 0.5), int(aSurf.y + 0.5)); vSurf = aSurf.zw; vZeb = aZeb; vRUv = uv; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uWeatherWet;\n' + PARS)
-      .replace('#include <map_fragment>', MAIN + '\ndiffuseColor.rgb *= 1.0 - .24 * uWeatherWet;')
-      .replace('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\nmaterial.specularShininess = mix(shininess, 90.0, uWeatherWet);\nmaterial.specularColor = mix(material.specularColor, vec3(.08), uWeatherWet);')
+      .replace('#include <map_fragment>', MAIN)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + WET_NORMAL)
+      .replace('#include <opaque_fragment>', WET_REFLECT + '\n#include <opaque_fragment>')
+      .replace('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\nmaterial.specularShininess = mix(shininess, mix(65.0, 180.0, rnPuddle), uWeatherWet);\nmaterial.specularColor = mix(material.specularColor, vec3(.14), uWeatherWet);')
       .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = mix(rnSpec, max(rnSpec, .65), uWeatherWet);');
   };
-  mat.customProgramCacheKey = () => (opt.lite ? 'roadnet-v2-lite' : 'roadnet-v2');
+  mat.customProgramCacheKey = () => (opt.lite ? 'roadnet-v3-wet-lite' : 'roadnet-v3-wet');
   mat.userData.genMs = genMs;   // thời gian main thread (worker: chỉ dựng placeholder)
   mat.userData.viaWorker = viaWorker;
   mat.userData.tex = tex;

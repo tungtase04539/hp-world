@@ -1,31 +1,45 @@
 import * as THREE from 'three';
 import { TIER } from './device.js';
-import { waterSD, groundHeightNoDeck } from './terrain.js';
+import { waterSD, groundHeight, groundHeightNoDeck } from './terrain.js';
 import { qaAllowed } from './qagate.js';
-import { createWeatherSchedule, PRESETS, STATES, WEATHER_EPOCH, WEATHER_WET_U, weatherLabel, weatherGrip } from './weather.js';
+import { createWeatherSchedule, PRESETS, STATES, WEATHER_EPOCH, WEATHER_WET_U, WEATHER_SURFACE_U, weatherLabel, weatherGrip } from './weather.js';
 
 // One non-shadow-casting GPU batch. Static random attributes; falling/wind in GLSL.
 // Shelter sampled on a 9x9 roof mask, not per particle raycasts.
 export function createWeather(scene, world, dayNight, net, footprints) {
-  const count=[200,600,1800,3200][TIER], geo=new THREE.BufferGeometry();
+  const count=[200,800,2400,5000][TIER], geo=new THREE.BufferGeometry();
   const pos=new Float32Array(count*3);
   let rng=0x48505735;
   for(let i=0;i<count*3;i++){rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;pos[i]=(rng>>>0)/4294967296;}
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const kinds=new Float32Array(count);
+  if(TIER>=2) for(let i=count-128;i<count;i++) kinds[i]=1;
+  geo.setAttribute('aSplash',new THREE.BufferAttribute(kinds,1));
+  const pendingCenter=new THREE.Vector3();
   const mask=new Uint8Array(81*4), tex=new THREE.DataTexture(mask,9,9,THREE.RGBAFormat,THREE.UnsignedByteType);
   tex.magFilter=tex.minFilter=THREE.NearestFilter;
-  const u={ uTime:{value:0}, uRain:{value:0}, uWind:{value:0}, uRoof:{value:tex}, uCenter:{value:new THREE.Vector3()}, uGround:{value:2} };
+  const u={ uTime:{value:0}, uRain:{value:0}, uWind:{value:0}, uRoof:{value:tex}, uCenter:{value:new THREE.Vector3()}, uGround:{value:2}, uFloorBase:{value:-30} };
   const mat=new THREE.ShaderMaterial({ uniforms:u, transparent:true, depthWrite:false,
-    vertexShader:`uniform float uTime,uRain,uWind,uGround; uniform vec3 uCenter; varying float vAlpha; varying vec2 vRoofUV; varying float vHeight;
-    void main(){vec3 p=position; p.xz=(p.xz-.5)*36.; p.y=mod(p.y*24.-uTime*mix(7.,19.,uRain),24.);
-    p.xz+=vec2(1.,.3)*uWind*(24.-p.y)*.14; p+=uCenter; p.y-=4.;
-    vRoofUV=clamp((p.xz-uCenter.xz)/36.+.5,0.,1.); vHeight=p.y;
-    vAlpha=uRain*step(uGround+.1,p.y);
+    vertexShader:`uniform float uTime,uRain,uWind,uGround,uFloorBase; uniform sampler2D uRoof; uniform vec3 uCenter;
+    attribute float aSplash; varying float vAlpha,vSplash,vPhase; varying vec2 vRoofUV; varying float vHeight;
+    void main(){vec3 p=position; p.xz=(p.xz-.5)*36.;
+    p.y=mod(p.y*24.-uTime*mix(5.,22.,uRain),24.);
+    if(aSplash<.5)p.xz+=vec2(1.,.3)*uWind*(24.-p.y)*.14;
+    vRoofUV=clamp(p.xz/36.+.5,0.,1.);
+    p+=uCenter; p.y-=4.; vSplash=aSplash; vPhase=fract(uTime*2.3+position.y*17.);
+    ${TIER>=2 ? `if(aSplash>.5){vec4 floorMask=texture2D(uRoof,vRoofUV);p.y=uFloorBase+floorMask.g*63.75+.16+sin(vPhase*3.14159)*.24;
+      vAlpha=uRain*floorMask.b*step(uFloorBase+floorMask.r*63.75,p.y+.2)*(1.-vPhase);
+    }else` : ''}{vAlpha=min(1.,uRain/.2)*mix(.45,.95,uRain)*step(position.y,mix(.28,1.,uRain))*step(uGround+.1,p.y);}
+    vHeight=p.y;
     vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
-    gl_PointSize=clamp(180./max(1.,-mv.z),3.,14.); }`,
-    fragmentShader:`uniform sampler2D uRoof; varying float vAlpha; varying vec2 vRoofUV; varying float vHeight; void main(){if(vHeight<texture2D(uRoof,vRoofUV).r*255.+.1)discard; vec2 p=gl_PointCoord-.5; float a=(1.-smoothstep(.025,.09,abs(p.x+p.y*.12)))*(1.-smoothstep(.22,.5,abs(p.y))); gl_FragColor=vec4(.40,.52,.62,a*vAlpha*.42); }` });
+    gl_PointSize=aSplash>.5?clamp(100./max(1.,-mv.z),2.,9.):clamp(mix(85.,240.,uRain)/max(1.,-mv.z),2.,19.); }`,
+    fragmentShader:`uniform sampler2D uRoof; uniform float uRain,uFloorBase; varying float vAlpha,vSplash,vPhase; varying vec2 vRoofUV; varying float vHeight;
+    void main(){float roof=texture2D(uRoof,vRoofUV).r;if(roof>.998||vHeight<uFloorBase+roof*63.75-.02)discard; vec2 p=gl_PointCoord-.5;
+    float a=(1.-smoothstep(mix(.012,.02,uRain),mix(.045,.075,uRain),abs(p.x+p.y*.12)))*(1.-smoothstep(.22,.5,abs(p.y)));
+    if(vSplash>.5)a=(1.-smoothstep(.035,.13,abs(length(p)-mix(.08,.4,vPhase))))*.6;
+    gl_FragColor=vec4(.32,.40,.48,a*vAlpha*.45); }` });
   const rain=new THREE.Points(geo,mat); rain.name='weather_rain'; rain.frustumCulled=false; rain.visible=false; scene.add(rain);
-  let schedule=createWeatherSchedule(), clockKey='', pendingClock=null, correction=null, lastClockOffset=null, forced=null, forceAt=0, forceFrom=null, current=null, rendered=null, lastState=null, roofAt=-Infinity;
+  let schedule=createWeatherSchedule(), clockKey='', pendingClock=null, correction=null, lastClockOffset=null, forced=null, forceAt=0, forceFrom=null, current=null, rendered=null, lastState=null, roofAt=-Infinity, waterAt=-Infinity, nearWater=0, maskRow=9, lampAt=-Infinity;
   const anchor=Date.now()-performance.now(); let enabled=true, disconnectLimit=null, wasLive=false;
   const qa=qaAllowed();
   const q=new URLSearchParams(location.search);
@@ -99,6 +113,9 @@ export function createWeather(scene, world, dayNight, net, footprints) {
       }
       w.windVector={x:w.wind,z:w.wind*.3};
       rendered=w; WEATHER_WET_U.value=w.wetness;
+      WEATHER_SURFACE_U.time.value=(ms%3600000)/1000;
+      WEATHER_SURFACE_U.rain.value=w.precipitation;
+      WEATHER_SURFACE_U.night.value=dayNight.night;
       if(lastState!==w.state){const from=lastState;lastState=w.state;window.dispatchEvent(new CustomEvent('weatherchange',{detail:{...current,from}}));}
       dayNight.setWeather(w);
       rain.visible=w.precipitation>.005;
@@ -108,14 +125,33 @@ export function createWeather(scene, world, dayNight, net, footprints) {
     visuals(camera){
       const w=rendered;if(!w)return;
       const x=camera.position.x,z=camera.position.z;
-      const nearWater=1-Math.min(1,Math.max(0,waterSD(x,z))/180);
+      if(performance.now()-waterAt>750){waterAt=performance.now();nearWater=1-Math.min(1,Math.max(0,waterSD(x,z))/180);}
       dayNight.setWeather({...w,fog:w.fog*(.18+.82*nearWater)});
+      if(TIER>=2 && dayNight.night>.01 && w.wetness>.001 && performance.now()-lampAt>750){
+        lampAt=performance.now();
+        const nearest=(world.weatherLampHeads||[]).map(h=>({h,d:(h.x-x)**2+(h.z-z)**2})).filter(p=>p.d<10000).sort((a,b)=>a.d-b.d).slice(0,4);
+        const a=WEATHER_SURFACE_U.lamps.value;a.fill(0);
+        nearest.forEach(({h},i)=>a.set([h.x,h.y,h.z,1],i*4));
+      }
       if(rain.visible){
-        if(performance.now()-roofAt>500||Math.hypot(x-u.uCenter.value.x,z-u.uCenter.value.z)>4){
-          roofAt=performance.now();u.uCenter.value.copy(camera.position);
+        if(maskRow>=9 && (performance.now()-roofAt>750||Math.hypot(x-u.uCenter.value.x,z-u.uCenter.value.z)>4)){
+          roofAt=performance.now();pendingCenter.copy(camera.position);
           u.uGround.value=groundHeightNoDeck(x,z);
-          for(let j=0;j<9;j++)for(let i=0;i<9;i++)mask[(j*9+i)*4]=Math.max(0,Math.min(255,Math.ceil(Math.max(u.uGround.value,footprints?.topAt(x+(i-4)*4,z+(j-4)*4)||-1))));
-          tex.needsUpdate=true;
+          maskRow=0;
+        }
+        // Spread roof/ground queries across nine frames, avoiding a periodic CPU spike.
+        if(maskRow<9){
+          const j=maskRow++;
+          for(let i=0;i<9;i++){
+            const sx=pendingCenter.x+(i-4)*4, sz=pendingCenter.z+(j-4)*4, k=(j*9+i)*4;
+            const g=groundHeightNoDeck(sx,sz), surf=world.roadNet?.surfaceAt(sx,sz)||0;
+            const floor=Math.max(groundHeight(sx,sz),g+surf);
+            const base=Math.floor(u.uGround.value)-32;
+            mask[k]=Math.max(0,Math.min(255,Math.ceil((Math.max(floor,footprints?.topAt(sx,sz)||-1)-base)*4)));
+            mask[k+1]=Math.max(0,Math.min(255,Math.round((floor-base)*4)));
+            mask[k+2]=surf>0||floor>g+.5?255:0;mask[k+3]=255;
+          }
+          if(maskRow===9){u.uCenter.value.copy(pendingCenter);u.uFloorBase.value=Math.floor(u.uGround.value)-32;tex.needsUpdate=true;}
         }
       }
     },
