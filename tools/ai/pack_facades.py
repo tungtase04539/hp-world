@@ -47,6 +47,11 @@ def module(source,crop=None,glass_boxes=()):
   t=1 if i<10 else (band-i)/10
   for x in [i,255-i]:a[:,x]=a[:,x]*(1-t)+edge*t
  mask[:,:10]=mask[:,-10:]=128
+ # Seam plaster is neutral and bright. KEEP would bypass each house's wall
+ # tint, leaving a white stripe at dusk; classify pale neutral pixels as WALL.
+ # Keep colored shutters and the hand-reviewed GLASS panes unchanged.
+ pale=(a.sum(axis=2)>=525)&((a.max(axis=2)-a.min(axis=2))<=52)&(mask==128)
+ mask[pale]=255
  a[mask==255]=np.clip(a[mask==255],217,239)
  a=np.rint(a).astype(np.uint8)
  return Image.fromarray(a),Image.fromarray(mask)
