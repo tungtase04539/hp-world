@@ -47,6 +47,7 @@ test('D9 identity transaction: consent, age, duplicate names, replay, linking, r
     await assert.rejects(call({ ...base, acceptTerms: false }), e => e.code === 'terms_required');
     const a = await call(base), replay = await call({ ...base, nickname: 'Different' });
     assert.equal(a.account.id,sub);
+    assert.equal(a.account.gender,'female');
     assert.equal(a.account.id, replay.account.id); assert.equal(replay.account.nickname, 'KhachBien');
     const race = await Promise.all([call(base),call(base)]);
     assert.ok(race.every(r=>r.account.id===a.account.id));
@@ -60,6 +61,7 @@ test('D9 identity transaction: consent, age, duplicate names, replay, linking, r
     assert.equal(linked.account.id, a.account.id); assert.equal(linked.googleLinked, true);
     assert.equal(await services.get('supabaseIdentity').canMic(a.account.id), true);
     const returned = await call({ supabaseToken: g, deviceId: deviceId() }); assert.equal(returned.account.id, a.account.id);
+    assert.equal(returned.account.gender,'female');
     assert.equal((await s.app.db.one('SELECT play_seconds FROM accounts WHERE id=$1',[a.account.id])).play_seconds,7200);
     assert.equal((await s.app.db.one('SELECT pos_x FROM characters WHERE account_id=$1',[a.account.id])).pos_x,123);
     assert.equal((await s.app.get('trust').inputs(a.account.id)).trustCap,null);

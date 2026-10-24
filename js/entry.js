@@ -24,7 +24,7 @@ export async function chooseAccount(en) {
 function rememberEntry(gender) {
   try {
     localStorage.setItem('hp3d.demoSeen.v1', POLICY_VERSION);
-    if (gender != null) localStorage.setItem('hp3d.appearance.v1', JSON.stringify({ gender: gender === 1 ? 'female' : 'male' }));
+    if (gender != null) localStorage.setItem('hp3d.appearance.v1', JSON.stringify({ gender: gender === 1 || gender === 'female' ? 'female' : 'male' }));
   } catch {}
 }
 
@@ -63,7 +63,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     const expected = sessionStorage.getItem('phocang.linking');
     if (expected && expected !== data.session.user.id) throw new Error('identity_conflict');
     const r = await ctx.session.exchangeIdentity(data.session.access_token);
-    if (r.ok) { sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup'); rememberEntry(); return true; }
+    if (r.ok) { sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup'); rememberEntry(r.account?.gender); return true; }
     if (!['age_blocked','terms_required'].includes(r.error)) throw new Error(r.error);
   }
   return new Promise(resolve => {
@@ -88,7 +88,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
         const r = await ctx.session.exchangeIdentity(session.access_token, { nickname, birthYear, gender: Number(f.get('gender')), acceptTerms: f.get('terms') === 'on', policyVersion: ctx.options.policyVersion });
         if (!r.ok) throw new Error(r.error);
         navigator.storage?.persist?.().catch(() => {});
-        rememberEntry(Number(f.get('gender'))); resolve(true); d.close();
+        rememberEntry(r.account?.gender ?? Number(f.get('gender'))); resolve(true); d.close();
       } catch (e) {
         const code = e.code || e.message;
         alert.textContent = code === 'nick_taken' ? say('Tên này đã có người dùng. Hãy chọn tên khác.','This name is taken. Please choose another.')

@@ -70,6 +70,11 @@ try {
     assert.equal(await page.locator('.pc-save').evaluate(el=>el.classList.contains('pc-save-pulse')),true);
     await page.emulateMedia({reducedMotion:'no-preference'});
     assert.equal(await page.locator('.pc-save').evaluate(el=>getComputedStyle(el).animationIterationCount),'3');
+    await page.waitForTimeout(150);
+    const before=await page.locator('.pc-save').evaluate(el=>el.getAnimations()[0].currentTime);
+    await page.evaluate(()=>{window.reminder.milestone();window.reminder.tick(0);});
+    const after=await page.locator('.pc-save').evaluate(el=>el.getAnimations()[0].currentTime);
+    assert.ok(after<before,'the first economy milestone restarts the gentle reminder after the timer');
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.screenshot({path:path.join(os.tmpdir(),`d9-${viewport.width}.png`)});
     assert.equal(await page.locator('.pc-save').evaluate(el=>getComputedStyle(el).animationName),'none');
@@ -86,11 +91,12 @@ try {
   }})};`;
   let desktopAccount;
   for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+    const quality=viewport.width===390?'lite':'full';
     const ctx=await browser.newContext({viewport,reducedMotion:'reduce',...(viewport.width===390?{isMobile:true,hasTouch:true,deviceScaleFactor:2}:{})}),p=await ctx.newPage(),errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.route('**/lib/supabase/supabase-2.79.0.js',r=>r.fulfill({contentType:'text/javascript',body:sdkMock}));
     await p.addInitScript(()=>{window.turnstile={render:(_el,o)=>{setTimeout(()=>o.callback('fixture-captcha'),0);return 1;},remove:()=>{}};});
-    await p.goto('http://127.0.0.1:9693/?server=http://127.0.0.1:9694&quality=lite');
+    await p.goto('http://127.0.0.1:9693/?server=http://127.0.0.1:9694&quality='+quality);
     const t=Date.now();
     if(viewport.width===390){
       await p.locator('#brandGoogle').click();await p.waitForFunction(()=>window.d9LoginProvider==='google');
@@ -99,6 +105,7 @@ try {
     }else{
       await p.locator('#brandPlay').click();const d=p.locator('.pc-entry');await d.waitFor();
       await d.locator('[name=nickname]').fill('KhachDesktop');
+      await d.locator('[name=gender]').selectOption('1');
       await d.locator('[name=year]').fill('2000');await d.locator('[name=terms]').check();
       await p.evaluate(()=>history.replaceState(null,'',location.href+'&qa=1'));
       await d.locator('[type=submit]').click();
@@ -115,11 +122,12 @@ try {
     const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9694'].account.id);
     if(viewport.width===390)assert.equal(saved,desktopAccount);else desktopAccount=saved;
     assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9694'].account.nickname),'KhachDesktop');
-    await p.evaluate(()=>history.replaceState(null,'',location.pathname+'?server=http://127.0.0.1:9694&quality=lite'));
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.appearance.v1')).gender),'female');
+    await p.evaluate(q=>history.replaceState(null,'',location.pathname+'?server=http://127.0.0.1:9694&quality='+q),quality);
     await p.reload();await p.evaluate(()=>history.replaceState(null,'',location.href+'&qa=1'));await p.locator('#brandPlay').click();
     await p.waitForFunction(()=>window.__hp?.net?.status()?.conn==='live' && !document.getElementById('hud').classList.contains('hidden'),null,{timeout:120000});
     assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9694'].account.id),saved);
-    console.log(JSON.stringify({viewport,gameEntryMs:entered,mockedGoogle:true,sameGameAccountOnReturn:true,jsErrors:errors.length}));
+    console.log(JSON.stringify({viewport,quality,gameEntryMs:entered,mockedGoogle:true,sameGameAccountOnReturn:true,jsErrors:errors.length}));
     await ctx.close();
   }
 } finally { await browser.close(); }

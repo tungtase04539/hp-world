@@ -50,11 +50,11 @@ export function registerSupabase(app, { deleteUser } = {}) {
     const out = await db.tx(async q => {
       await q.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['supabase:' + p.sub]);
       if (await q.one('SELECT 1 FROM revoked_supabase_subjects WHERE subject_hash=$1', [subjectHash(p.sub)])) throw httpError(401, 'unauthorized');
-      let row = await q.one(`SELECT a.*, c.nickname, c.discriminator, c.display_name FROM supabase_accounts s JOIN accounts a ON a.id=s.account_id LEFT JOIN characters c ON c.account_id=a.id WHERE s.subject=$1`, [p.sub]);
+      let row = await q.one(`SELECT a.*, c.nickname, c.discriminator, c.display_name,c.n1_gender FROM supabase_accounts s JOIN accounts a ON a.id=s.account_id LEFT JOIN characters c ON c.account_id=a.id WHERE s.subject=$1`, [p.sub]);
       // D14 may already have a character with this Auth UUID before D9's mapping table was installed.
       // Only the signed sub can adopt that exact id; never move an unrelated character or its economy.
       if (!row) {
-        const legacy = await q.one(`SELECT a.*,c.nickname,c.discriminator,c.display_name FROM accounts a LEFT JOIN characters c ON c.account_id=a.id WHERE a.id=$1`,[p.sub]);
+        const legacy = await q.one(`SELECT a.*,c.nickname,c.discriminator,c.display_name,c.n1_gender FROM accounts a LEFT JOIN characters c ON c.account_id=a.id WHERE a.id=$1`,[p.sub]);
         if (legacy) {
           if (current && legacy.id !== current.sub) throw httpError(409,'identity_conflict');
           if (legacy.status !== 'active') throw httpError(403,'banned');
@@ -86,7 +86,7 @@ export function registerSupabase(app, { deleteUser } = {}) {
         row = await q.one(`INSERT INTO accounts(id,kind,age_band,age_set_at,last_seen) VALUES($1,'guest',$2,now(),now()) RETURNING *`, [p.sub,band]);
         await q.query('INSERT INTO supabase_accounts(subject,account_id) VALUES($1,$2)', [p.sub, row.id]);
         const appearance = crypto.randomBytes(8); appearance[6] = 0xa0 | (b.gender << 2); appearance[7] = 0;
-        const ch = await q.one(`INSERT INTO characters(account_id,nickname,discriminator,display_name,appearance,n1_gender) VALUES($1,$2,0,$2,$3,$4) RETURNING nickname,discriminator,display_name`, [row.id, nickname, appearance, b.gender]);
+        const ch = await q.one(`INSERT INTO characters(account_id,nickname,discriminator,display_name,appearance,n1_gender) VALUES($1,$2,0,$2,$3,$4) RETURNING nickname,discriminator,display_name,n1_gender`, [row.id, nickname, appearance, b.gender]);
         Object.assign(row, ch);
         await q.query('INSERT INTO account_terms(account_id,version,accepted_at) VALUES($1,$2,now())', [row.id, POLICY_VERSION]);
       }
@@ -99,7 +99,9 @@ export function registerSupabase(app, { deleteUser } = {}) {
     });
     const live = app.has('sessions') ? app.get('sessions').get(out.row.id) : null;
     if (live && app.has('trust')) await app.get('trust').reload(live);
-    return { ...await auth.session(out.row, out.refresh), googleLinked: out.google };
+    const result = await auth.session(out.row,out.refresh);
+    result.account.gender = out.row.n1_gender === 1 ? 'female' : 'male';
+    return { ...result, googleLinked: out.google };
   });
   app.provide('supabaseIdentity', {
     enabled: !!c,
