@@ -177,13 +177,16 @@ export async function init(ctx) {
     render();
   }));
   // Public notice desks use the existing landmark scene. No extra actor meshes or sprites.
+  let deskX = Infinity, deskZ = Infinity, desks = [];
   off.push(addInteraction(pos => {
-    if (!started) return [];
-    return (ctx.questEntries ?? []).flatMap(n => {
+    if (!started || Math.hypot(pos.x - deskX, pos.z - deskZ) < .25) return desks;
+    deskX = pos.x; deskZ = pos.z;
+    desks = (ctx.questEntries ?? []).flatMap(n => {
       const d = Math.hypot(pos.x - n.x, pos.z - n.z);
       return d <= 4 ? [{ kind: 'questDesk', label: copy('Bàn tin · ', 'Information desk · ') + (n.name[lang] ?? n.name.vi), d: d - .01,
         run() { ctx.ui.toast(copy('Chào bạn đến phố Cảng!', 'Welcome to the city!')); practice.submit(n.id === 'man_ga' ? 'talk' : 'greet'); } }] : [];
     });
+    return desks;
   }));
   let sampleS = 0;
   off.push(on('frame', dt => {
@@ -202,7 +205,7 @@ export async function init(ctx) {
     if (choice || tutorial().finished) return;
 
   }));
-  onLangChange(() => { launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
+  onLangChange(() => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.hidden = true; book?.hide(); render(); } });
   ready = true;

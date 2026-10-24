@@ -204,7 +204,10 @@ function build(deps) {
     if (optionId !== undefined) body.optionId = optionId;
     const epoch = connEpoch;
     const r = await qFetch('/v1/quest3/intent', 'POST', body);
-    if (epoch === connEpoch && qEnabled && r.ok && Number.isSafeInteger(r.data?.revision) && r.data.revision >= qRevision) { qState = r.data; qRevision = r.data.revision; sEmit('quest3State', qState); }
+    if (epoch === connEpoch && qEnabled && r.ok && Number.isSafeInteger(r.data?.revision) && r.data.revision >= qRevision) {
+      const changed = r.data.revision > qRevision;
+      qState = r.data; qRevision = r.data.revision; if (changed) sEmit('quest3State', qState);
+    }
     else if (r.status === 409) await qSync();
     return r;
   }
