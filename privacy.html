@@ -110,8 +110,15 @@
       <b>mã huy hiệu + ngày cấp</b> (tối đa 6 huy hiệu), <b>một lần</b> cho mỗi tài khoản. Huy hiệu chỉ để trang trí: không
       tiền, không đồ, không quyền gì và không hiện trên bảng tên. Tiến trình cũ trên máy <b>không</b> bị xoá.</li>
     <li><b>Mã mời</b> bạn đã dùng.</li>
-    <li><b>Nhật ký chat</b>: mọi dòng chat máy chủ xử lý, kể cả dòng bị chặn. Mỗi dòng kèm biệt danh, mã số nhân vật
-      trong lượt chơi đó và <b>vị trí của nhân vật trên bản đồ trò chơi</b> lúc nói (để biết ai đứng gần ai khi có báo cáo).</li>
+    <li><b>Chat trong demo Phố Cảng</b>: không ghi nội dung chat thông thường xuống cơ sở dữ liệu.
+      Máy chủ giữ bộ đệm tạm trong RAM để lọc và chụp ngữ cảnh khi có báo cáo vi phạm.</li>
+    <li><b>Góp ý và khảo sát</b>: mô tả, ảnh game JPEG nén, vị trí/hướng nhìn trong game, phiên bản, TIER/GPU,
+      tối đa 50 dòng chẩn đoán và lỗi JS gần nhất. Lỗi JS tự động được gom trùng. Giữ tối đa 30 ngày.</li>
+    <li><b>Số liệu chi tiết có đồng ý</b>: vị trí lấy mẫu mỗi 15 giây và sự kiện nghề, nhiệm vụ, mua bán, kẹt để xem lại phiên.
+      Mặc định tắt; bật/tắt bất kỳ lúc nào tại <b>Góp ý → Cài đặt dữ liệu</b>. Tắt sẽ xoá các phiên chi tiết đã ghi.
+      Không ghi chat/giọng vào số liệu phiên. Không đồng ý: chỉ số tổng hợp tối thiểu. Giữ 30 ngày, có nút xoá dữ liệu D2.</li>
+    <li><b>Bằng chứng mic</b>: chỉ khi bạn bật cho phép trước, giữ khoảng 30 giây giọng nghe được trong RAM,
+      chỉ gửi khi bạn bấm báo cáo mic. Tắt sẽ xoá bộ đệm. Bằng chứng gửi kèm báo cáo giữ tối đa 30 ngày.</li>
     <li><b>Báo cáo</b>: người báo cáo, người bị báo cáo, lý do, 20 dòng chat xung quanh được chụp lại lúc báo cáo,
       và <b>địa chỉ IP công cộng</b> của người báo cáo (IPv4: địa chỉ đầy đủ; IPv6: rút gọn còn 64 bit đầu).
       Địa chỉ IP chỉ dùng để đếm số người báo cáo khác nhau trong vài phút, chống lạm dụng, và bị xoá sau 30 ngày.</li>
@@ -128,11 +135,11 @@
       tuổi tạo được) lưu toạ độ nhân vật do máy chủ ghi lúc tạo, hết hạn sau <b>2 giờ</b>; link <b>khu công cộng</b> hết hạn
       sau <b>7 ngày</b> và <b>không có toạ độ</b>. Cả hai loại được xoá <b>1 ngày sau khi hết hạn</b>. Đường link không bao
       giờ chứa toạ độ; bạn xem và tự huỷ link của mình được.</li>
-    <li><b>Tin riêng</b> giữa hai người bạn: lưu như nhật ký chat <b>14 ngày</b> (kèm người nhận, để xử lý báo cáo),
+    <li><b>Tin riêng</b> giữa hai người bạn: chỉ giữ tạm trong RAM trừ khi có báo cáo vi phạm,
       <b>không kèm vị trí</b> của người gửi. Chủ dự án <b>chỉ đọc được</b> tin riêng và tin ghế đá khi chúng nằm trong một
       báo cáo (của người trong cuộc, hoặc báo cáo tự động của bộ lọc) — trang quản trị không có chỗ nào khác để xem hay tìm
       chúng.</li>
-    <li><b>Tin ở ghế đá</b>: lưu như nhật ký chat <b>14 ngày</b>, kèm <b>toạ độ chỗ ghế</b> (không phải vị trí của bạn).</li>
+    <li><b>Tin ở ghế đá</b>: chỉ giữ tạm trong RAM trừ khi có báo cáo vi phạm, kèm <b>toạ độ chỗ ghế</b>.</li>
     <li><b>Trang phục nhập vai và đồ cầm tay</b>: lưu cùng nhân vật (mã số trang phục/đồ cầm), xoá cùng nhân vật.</li>
     <li><b>Mức tin cậy</b>: không lưu "mức" như một quyền đã cấp — máy chủ tính lại từ dữ liệu. Máy chủ có lưu các mốc thời
       gian cần cho việc tính (lúc bắt đầu tính tuổi hiệu dụng, lần đầu đạt mức 1/mức 2/quyền gõ chữ tự do), số giây đứng
@@ -151,7 +158,7 @@
   <h2>3. Trò chơi KHÔNG hỏi và KHÔNG lưu trong tài khoản</h2>
   <p>Ngày sinh, năm sinh, số điện thoại, ảnh, email, tên thật, địa chỉ nhà và vị trí GPS.</p>
   <p>Lưu ý: nếu chính bạn gõ số điện thoại, địa chỉ nhà hay tên trường vào chat, dòng đó bị chặn và không hiện cho ai,
-  nhưng vẫn nằm trong nhật ký chat <b>14 ngày</b> và trong báo cáo tự động <b>tối đa 90 ngày</b> (xem mục 4), để người
+  nhưng có thể nằm trong báo cáo tự động <b>tối đa 90 ngày</b> (xem mục 4), để người
   quản lý kịp can thiệp nếu có người đang dụ bạn đưa thông tin.</p>
   <p class="note">Không có quảng cáo. Dữ liệu của bạn không được bán và không được chia sẻ cho ai ngoài những việc nêu ở trang này.</p>
 
@@ -162,7 +169,7 @@
         <tr><th>Dữ liệu</th><th>Thời hạn</th></tr>
       </thead>
       <tbody>
-        <tr><td>Nhật ký chat</td><td>14 ngày</td></tr>
+        <tr><td>Chat thông thường trong demo</td><td>RAM tạm thời, không lưu DB; chỉ ngữ cảnh báo cáo được lưu</td></tr>
         <tr><td>Số giây chơi theo từng ngày</td><td>30 ngày</td></tr>
         <tr><td>Ngữ cảnh (20 dòng chat) của báo cáo đã xử lý</td><td>xoá sau 30 ngày</td></tr>
         <tr><td>Ngữ cảnh của mọi báo cáo, kể cả báo cáo còn mở</td><td>xoá muộn nhất sau 90 ngày</td></tr>
@@ -172,7 +179,8 @@
         <tr><td>Báo cáo chưa được xử lý (biệt danh, lý do)</td><td>xoá sau 365 ngày</td></tr>
         <tr><td>Mã kết bạn (chỉ bản băm)</td><td>hết hạn sau 10 phút; xoá 1 ngày sau khi hết hạn</td></tr>
         <tr><td>Link hẹn (chỉ bản băm của mã; link chính xác có toạ độ do máy chủ ghi)</td><td>hết hạn sau 2 giờ (chính xác) hoặc 7 ngày (khu công cộng); xoá 1 ngày sau khi hết hạn</td></tr>
-        <tr><td>Tin riêng và tin ghế đá</td><td>14 ngày như nhật ký chat (tin riêng không kèm vị trí; tin ghế đá kèm toạ độ chỗ ghế)</td></tr>
+        <tr><td>Tin riêng và tin ghế đá</td><td>RAM tạm thời trừ bằng chứng báo cáo; tin riêng không kèm vị trí</td></tr>
+        <tr><td>Góp ý, khảo sát, lỗi tự động, phiên chi tiết có đồng ý, bằng chứng mic</td><td>30 ngày; xoá dữ liệu D2 tại nút Góp ý → Cài đặt dữ liệu (bằng chứng vi phạm đang chờ duyệt có thể giữ tới hết hạn)</td></tr>
         <tr><td>Lời mời trà đá, chỗ ngồi ghế đá, cử chỉ</td><td>chỉ trong bộ nhớ máy chủ (cử chỉ 10 phút); không ghi vào cơ sở dữ liệu</td></tr>
         <tr><td>Danh sách bạn bè, cài đặt riêng tư, trang phục nhập vai</td><td>xoá khi chủ dự án xử lý yêu cầu xoá tài khoản của bạn (xem mục 8)</td></tr>
         <tr><td>Báo cáo người khác gửi về một tài khoản đã xin xoá, kèm bằng chứng (bản chép chat) và lịch sử xử lý vi phạm</td><td>vẫn giữ theo đúng các hạn ở trên (xem mục 8)</td></tr>

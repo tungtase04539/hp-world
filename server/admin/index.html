@@ -29,6 +29,7 @@
     <button id="logoutBtn" class="ghost">Đăng xuất</button>
   </header>
   <nav class="tabs" id="tabs" role="tablist">
+    <button data-tab="demo" role="tab">Góp ý demo</button>
     <button data-tab="overview" class="active" role="tab">Tổng quan</button>
     <button data-tab="reports" role="tab">Báo cáo <span class="badge" id="badgeReports"></span></button>
     <button data-tab="deletions" role="tab">Xoá tài khoản <span class="badge" id="badgeDeletions"></span></button>
@@ -41,6 +42,10 @@
   </nav>
 
   <main>
+    <section id="tab-demo" class="tab"><h2>Góp ý Phố Cảng</h2>
+      <p>Duyệt hằng ngày: góp ý mới → lỗi phổ biến → báo cáo vi phạm → nhập môn bị kẹt. Dữ liệu D2 giữ 30 ngày.</p>
+      <button id="demoRefresh">Làm mới</button><div id="demoSummary"></div><div id="demoDetail"></div>
+    </section>
     <section id="tab-overview" class="tab active">
       <div class="overview">
         <div class="card map-card">

@@ -320,6 +320,9 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     },
     relocateRadiusM: g.int('RELOCATE_RADIUS_M', 60, 0, 200),
     badgesImport: g.bool('BADGES_IMPORT', true),
+    demoZaloUrl: g.str('DEMO_ZALO_URL', ''),
+    demoReportOnly: true,
+    demoDiscordUrl: g.str('DEMO_DISCORD_URL', ''),
     telemetryBoot: g.bool('TELEMETRY_BOOT', true),
     quest3: {
       enabled: g.bool('QUEST3_ENABLED', false),

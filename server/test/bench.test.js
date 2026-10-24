@@ -239,16 +239,16 @@ test('kênh BENCH: cùng ghế nhận, chưa CAPS/dưới 16 không nhận chữ
     assert.equal((await A.c.op(S2C.CHAT)).text, 'Xin chào!');
     assert.equal((await B.c.op(S2C.CHAT)).text, 'Xin chào!');
 
-    // the bench line is logged at the SEAT position, not at the sender's
+    // D2 keeps report context in RAM, without persisting ordinary bench words.
     const chat = s.app.get('chat');
     await chat.flush();
     const row = await s.app.db.one('SELECT channel, bench, x, z, to_account FROM chat_log WHERE ref = $1', [own.msgRef]);
-    assert.equal(row.channel, CHANNEL.BENCH);
-    assert.equal(row.bench, 1);
-    // chat_log.x/z are float4 on the server: compare at that precision
-    assert.ok(Math.abs(row.x - P0.x) < 5e-3, `x phải là toạ độ chỗ ghế (${row.x} vs ${P0.x})`);
-    assert.ok(Math.abs(row.z - P0.z) < 5e-3, `z phải là toạ độ chỗ ghế (${row.z} vs ${P0.z})`);
-    assert.equal(row.to_account, null);
+    assert.equal(row,null,'D2: ordinary bench words never persist');
+    const evidence=await chat.context(A.account.id,own.msgRef,B.account.id);
+    const line=evidence.find(l=>l.ref===own.msgRef);
+    assert.ok(line,'server RAM retains report context');
+    assert.equal(line.text,'Chào cả ghế nhé');
+    assert.equal(line.channel,CHANNEL.BENCH);assert.equal(line.bench,1);
 
     // a block hides the line from the blocked person; the sender still sees its own line
     await chat.setBlock(A.account.id, B.account.id, true, 'block');

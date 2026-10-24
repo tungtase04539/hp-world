@@ -75,11 +75,11 @@ test('DM: người nhận đọc kênh 3 (from = fno của họ), người gửi
 
     await s.app.get('chat').flush();
     const row = await s.app.db.one('SELECT channel, account_id, to_account, x, z FROM chat_log WHERE ref = $1', [got.msgRef]);
-    assert.equal(row.channel, CHANNEL.DM);
-    assert.equal(row.account_id, A.account.id);
-    assert.equal(row.to_account, B.account.id);
-    assert.equal(row.x, null, 'tin riêng KHÔNG lưu toạ độ (§0.1 luật 11)');
-    assert.equal(row.z, null);
+    assert.equal(row,null,'D2: no ordinary DM words in DB');
+    const ctx=await s.app.get('chat').context(A.account.id,got.msgRef,B.account.id);
+    const line=ctx.find(l=>l.ref===got.msgRef);
+    assert.ok(line);assert.equal(line.channel,CHANNEL.DM);assert.equal(line.text,FREE);
+    assert.equal(line.x,undefined);assert.equal(line.z,undefined);
   } finally { await s.app.stop(); }
 });
 

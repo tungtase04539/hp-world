@@ -115,7 +115,7 @@ test('quyền riêng tư: người ngoài cuộc trỏ chatRef vào dòng DM →
   } finally { await s.app.stop(); }
 });
 
-test('chat_log giữ đúng cột kênh; recent() bỏ kênh riêng/ghế; tự hại ở kênh riêng vẫn ghi x = z = NULL', async () => {
+test('D2: ordinary DM/bench never persist; report context keeps channel and recent() excludes private channels', async () => {
   const s = await bootCore();
   try {
     const A = await connectPlayer(s, 'NguoiDung');
@@ -133,14 +133,12 @@ test('chat_log giữ đúng cột kênh; recent() bỏ kênh riêng/ghế; tự 
     await chat.flush();
 
     const rDm = await s.app.db.one('SELECT to_account, x, z, bench, channel FROM chat_log WHERE ref = $1', [dm.ref]);
-    assert.equal(rDm.channel, CHANNEL.DM);
-    assert.equal(rDm.to_account, B.account.id);
-    assert.equal(rDm.x, null); assert.equal(rDm.z, null); assert.equal(rDm.bench, null);
+    assert.equal(rDm,null);
     const rB = await s.app.db.one('SELECT to_account, x, z, bench, channel FROM chat_log WHERE ref = $1', [bench.ref]);
-    assert.equal(rB.channel, CHANNEL.BENCH);
-    assert.equal(rB.bench, 3);
-    assert.equal(rB.x, 10); assert.equal(rB.z, 20);
-    assert.equal(rB.to_account, null);
+    assert.equal(rB,null);
+    const context=await chat.context(A.account.id,dm.ref,B.account.id);
+    assert.ok(context.some(l=>l.ref===dm.ref && l.channel===CHANNEL.DM));
+    assert.ok(!context.some(l=>l.ref===bench.ref),'private report must not expose a different channel');
 
     const feed = chat.recent({ limit: 50 });
     assert.ok(!feed.some((l) => l.channel === CHANNEL.DM || l.channel === CHANNEL.BENCH || l.channel === CHANNEL.DM_SELF),

@@ -613,3 +613,11 @@ body:has(#mpTrust) #rotateHint { display: none !important; }
 .dot3q-onboarding .dot3q-primary:hover, .dot3q-onboarding .dot3q-primary:focus-visible { background: #f2cf87; color: #172f39; }
 body:has(.dot3q-book:not([hidden])) #chatBox, body:has(.dot3q-menu:not([hidden])) #chatBox { visibility: hidden; }
 @media (max-width: 650px) { .dot3q-onboarding { max-height: calc(100dvh - 210px); width: min(440px, calc(100vw - 16px)); } }
+/* D2: native modal traps focus, works with touch and IME. */
+#demoFeedbackDialog { box-sizing:border-box;width:min(92vw,560px);max-height:85dvh;overflow:auto;border:1px solid #54728a;border-radius:14px;background:#132533;color:#fff;padding:20px; }
+#demoFeedbackDialog::backdrop { background:#0009; }
+#demoFeedbackDialog label { display:block;margin:12px 0; }
+#demoFeedbackDialog input,#demoFeedbackDialog textarea,#demoFeedbackDialog select { display:block;width:100%;box-sizing:border-box;min-height:44px; }
+#demoFeedbackDialog textarea { min-height:90px; }
+#demoFeedbackDialog button,#demoFeedbackDialog a { display:inline-block;min-height:44px;margin:5px;padding:10px; }
+#topRight #demoFeedbackButton { width:auto;height:auto;min-height:44px;min-width:96px;max-width:140px;padding:6px;font-size:12px;flex:0 0 auto;white-space:normal; }

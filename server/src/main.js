@@ -47,6 +47,7 @@ import * as quest3World from './game/quest3_world.js';
 import * as quest3 from './api/quest3.js';
 import * as jobs3 from './api/jobs3.js';
 import * as quest3Metrics from './api/quest3_metrics.js';
+import * as demoFeedback from './api/demo_feedback.js';
 import * as admin from './admin/index.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
@@ -77,6 +78,7 @@ export const FEATURES = Object.freeze([
   ['api/quest3', quest3],
   ['api/jobs3', jobs3],
   ['api/quest3_metrics', quest3Metrics],
+  ['api/demo_feedback', demoFeedback],
   ['admin', admin],
 ]);
 
@@ -124,7 +126,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       .update(RB_B64).update(JSON.stringify(LM_POLY)).update(JSON.stringify(LM_PARTS))
       .digest('hex').slice(0, 12);
 
-    const limits = { maxPayload: NET.MAX_C2S_BYTES, idleTimeout: NET.IDLE_TIMEOUT_S, maxBackpressure: NET.MAX_BACKPRESSURE, bodyLimit: config.httpBodyLimit };
+    const limits = { maxPayload: NET.MAX_C2S_BYTES, idleTimeout: NET.IDLE_TIMEOUT_S, maxBackpressure: NET.MAX_BACKPRESSURE, bodyLimit: Math.max(config.httpBodyLimit,180000) };
     // D2-5: NET_WORKERS > 0 moves the WebSocket I/O into K worker threads (TRANSPORT=ws → stays single-thread with a
     // warning). A dead worker raises one Telegram alert through the bus; too many respawns stop the server cleanly so
     // the supervisor restarts it.
