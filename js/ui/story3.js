@@ -13,7 +13,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   const presence = createStoryPresence({ resolveTarget: point, now });
   const shell = document.createElement('section'); shell.id = 'story3-panel'; shell.hidden = true;
   shell.className = 'dot3q-book story3-panel'; shell.setAttribute('aria-label', 'Story conversation');
-  Object.assign(shell.style, { position: 'fixed', top: 'auto', left: 'auto', right: '12px', bottom: '76px', width: 'min(420px, calc(100vw - 24px))', maxHeight: '65vh', overflowY: 'auto', display: 'block', zIndex: '28', padding: '14px', background: 'rgba(15,28,40,.96)', color: 'white', borderRadius: '14px', pointerEvents: 'auto' });
+  Object.assign(shell.style, { position: 'fixed', top: 'auto', left: 'auto', right: 'max(12px, env(safe-area-inset-right))', bottom: 'max(76px, calc(env(safe-area-inset-bottom) + 12px))', width: 'min(420px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px))', maxHeight: 'min(65dvh, calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))', overflowY: 'auto', display: 'block', zIndex: '28', padding: '14px', background: 'rgba(15,28,40,.96)', color: 'white', borderRadius: '14px', pointerEvents: 'auto' });
   host.appendChild(shell);
   let selectedId = null, busy = false, message = '', targetText, gates = [], currentTarget, sampleTargets = [];
   const text = value => typeof value === 'string' ? value : value?.[lang()] ?? value?.vi ?? '';
@@ -68,13 +68,21 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       }
       refresh();
     } catch (error) {
-      message = tr('Chưa thực hiện được. Đứng đúng điểm, chờ 1 giây và kiểm tra giờ mở cửa. ', 'Action unavailable. Reach the point, stay for one second and check opening hours. ') + error.message;
+      const reasons = {
+        not_carried: ['Bạn chưa giữ vật cần giao.', 'You are not carrying the required item.'],
+        wait_until_hour: ['Chưa đến giờ hẹn. Bạn có thể chờ hoặc dùng lựa chọn đổi giờ nếu có.', 'It is not time yet. Wait, or use the time option if one is available.'],
+        npc_closed: ['Bàn tin đang nghỉ. Hãy xem giờ gặp ở trên.', 'The desk is closed. Check its opening hours above.'],
+        quota: ['Chưa lưu được tiến độ. Hãy tải bản lưu trước khi rời game.', 'Progress could not be saved. Download a backup before leaving.'],
+      };
+      message = reasons[error.message] ? tr(...reasons[error.message]) : tr('Chưa thực hiện được. Đứng đúng điểm, chờ 1 giây và kiểm tra giờ mở cửa.', 'Action unavailable. Reach the point, stay for one second and check opening hours.');
+      console.warn('[story3]', error);
     } finally { busy = false; render(); }
   }
   function render() {
     if (shell.hidden) return;
     shell.replaceChildren(); gates = []; currentTarget = null;
-    button(tr('Đóng', 'Close'), () => { shell.hidden = true; presence.reset(); });
+    button(tr('Đóng', 'Close'), () => { shell.hidden = true; presence.reset(); refresh(); });
+    shell.setAttribute('aria-label', tr('Hội thoại truyện', 'Story conversation'));
     append('h2', tr('Truyện thành phố', 'City story'));
     const quests = rows(), ps = states();
     sampleTargets = storyTargets([...quests, ...ps.filter(p => p.status === 'active').map(p => p.choices?.definition)]);
@@ -87,7 +95,8 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       return;
     }
     const select = document.createElement('select'); select.dataset.storySelect = 'quest'; select.setAttribute('aria-label', tr('Chọn cảnh', 'Select scene'));
-    for (const q of available) { const o = document.createElement('option'); o.value = q.id; o.textContent = `${q.id} · ${text(q.title)}`; select.appendChild(o); }
+    Object.assign(select.style, { minHeight: '48px', width: '100%', maxWidth: '100%', font: 'inherit', color: 'inherit', background: '#203943' });
+    for (const q of available) { const o = document.createElement('option'); o.value = q.id; const order = /^story\.(\d+)\.(\d+)$/.exec(q.id); o.textContent = (order ? `${tr('Chương', 'Chapter')} ${order[1]} · ${tr('Cảnh', 'Scene')} ${order[2]} — ` : '') + text(q.title); select.appendChild(o); }
     select.value = selectedId; select.onchange = () => { selectedId = select.value; message = ''; render(); }; shell.appendChild(select);
     const current = quests.find(q => q.id === selectedId), p = ps.find(p => p.questId === selectedId);
     const q = p?.choices?.definition ?? current;
@@ -152,7 +161,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (shell.hidden) return;
     presence.sample(ctx.pState.pos, sampleTargets);
     const pos = ctx.pState.pos, target = point(currentTarget);
-    if (targetText && target) targetText.textContent = `${tr('Điểm hẹn', 'Meeting point')}: ${targetLabel(currentTarget)} · ${direction(target)} · ${Math.hypot(pos.x - target.x, pos.z - target.z).toFixed(1)} m · ${tr('giờ game', 'game hour')} ${ctx.dayNight.hours.toFixed(2)}${currentTarget?.npcId && !npcOpen(currentTarget.npcId) ? tr(' · Đang đóng cửa; chờ giờ mở.', ' · Closed; wait until opening.') : ''}`;
+    if (targetText && target) targetText.textContent = `${tr('Điểm hẹn', 'Meeting point')}: ${targetLabel(currentTarget)} · ${direction(target)} · ${Math.hypot(pos.x - target.x, pos.z - target.z).toFixed(1)} m · ${tr('giờ game', 'game hour')} ${ctx.dayNight.clockString}${currentTarget?.npcId && !npcOpen(currentTarget.npcId) ? tr(' · Đang đóng cửa; chờ giờ mở.', ' · Closed; wait until opening.') : ''}`;
     for (const { b, target: t, schedule } of gates) b.disabled = busy || !presence.verify(pos, t) || schedule && !!t?.npcId && !npcOpen(t.npcId);
   }
   return { show() { presence.reset(); shell.hidden = false; render(); }, render, tick, hide() { shell.hidden = true; presence.reset(); }, destroy() { shell.remove(); presence.reset(); }, get element() { return shell; } };

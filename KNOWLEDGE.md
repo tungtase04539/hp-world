@@ -1611,6 +1611,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q R4 D3-55, UI sau ảnh thực):** Ảnh browser thấy select cảnh native chỉ cao khoảng 19 px dù các nút đã ≥48 px. Select truyện phải min-height 48 px, vừa bề ngang panel; panel trừ safe-area cả hai chiều và cuộn trong viewport thấp. Nhãn chọn cảnh dùng Chương/Cảnh thay ID nội bộ, giờ dùng HH:MM, thông báo lỗi VI/EN không lộ mã adapter. Đóng panel khôi phục gợi ý qua controller. Không sửa đồ họa/địa danh hoặc cờ production.
+
 - **2026-10-24 (DOT3Q R4 D3-54, fixture cache):** Bài cache/crash lấy main.1.1 làm khuôn generic collect nhiều object rồi dùng observed talk để vào bước đếm. Khi truyện bắt buộc qua cây thoại, fixture phải bỏ `dialogueId` (như fixture engine), giữ nguyên mọi assertion về ACK bền, batch, replay, CAS, crash và thưởng một lần. Không nới authority truyện để làm xanh bài kiểm cache; cây thoại/carry online có regression riêng qua world sản xuất.
 
 - **2026-10-24 (DOT3Q R4 D3-53, nhánh truyện tường minh):** Đứng đủ dwell để giao vật cũng phát `enter_zone`. Với search deliver có `anyOf: goto`, quan sát vùng tự động từng có thể hoàn thành nhánh goto trước khi người chơi bấm Giao, khiến không thể thực sự chơi đường giao vật online. Quest có thoại cây chỉ chọn nhánh khác loại parent qua intent có ID nhánh, không tự chọn từ quan sát thụ động; parent goto vẫn dùng vùng thật. Regression chuyển chính eventsForState vào observe khi đến điểm giao rồi xác nhận carry/step còn nguyên trước intent deliver.
