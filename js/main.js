@@ -158,7 +158,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 initInput();
 ui.initUI();
 const appearance = initAppearance({ ui, releaseKeys });
-setLang('vi');
+setLang(document.documentElement.dataset.brandLang === 'en' ? 'en' : 'vi');
 initMinigame(audio);
 quests.bindQuestUI(ui, audio);
 const _hadProgress = quests.loadProgress();
@@ -194,7 +194,9 @@ if (net && net.social && typeof net.social.on === 'function') {
     if (c && typeof c === 'object') gamehooks.emit('channel', { id: c.id, open: c.open, reason: c.reason });
   });
 }
-{ // Nút chọn chất lượng + tên GPU trên màn chờ (kiểm toán 2026-09-05: người chơi phải THẤY mình đang ở tier nào).
+{ // D7b: raw renderer details live under Settings > Diagnostics.
+  const settings = document.getElementById('settingsDialog');
+  if (settings) ui.registerModal({ isOpen: () => settings.open, close: () => settings.close(), blocking: true });
   const gpuEl = document.getElementById('gpuName');
   if (gpuEl) gpuEl.textContent = `${GPU_NAME || 'GPU ?'} · ${['tier 0', 'LITE', 'iGPU', 'FULL'][TIER]}`;
   // WebGL chạy bằng CPU (SwiftShader/Basic Render…): người chơi thấy NGAY lý do giật + cách bật tăng tốc phần cứng.
@@ -1342,7 +1344,9 @@ function startGame() {
   if (started) return;
   if (!appearance.ensureChosen(startGame)) return;
   audio.initAudio();
-  document.getElementById('titleScreen').classList.add('hidden');
+  const titleScreen = document.getElementById('titleScreen');
+  const fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420 });
+  fade.finished.then(() => titleScreen.classList.add('hidden'));
   document.getElementById('hud').classList.remove('hidden');
   started = true;
   cam.snap = true;

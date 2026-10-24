@@ -1,0 +1,1397 @@
+{
+  "task": "D12a",
+  "capUsd": 5,
+  "conservativeEstimateUsd": 0.65841,
+  "costNote": "All input/output tokens valued conservatively at $30/M; not provider invoice. CDE reuse has no new API cost.",
+  "requests": 12,
+  "style": {
+    "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\style.png",
+    "sha256": "704bf2f97309bef6530a4b2f2cb0f30134c93a33adb3cd8353d192cca61e22eb",
+    "prompt": "Original interaction icon style exploration sheet, 6 by 4 evenly spaced glyphs on warm cream background. Deep sea teal monoline rounded strokes, subtle two-tone teal fills and a tiny flame red accent. Include settings, bag, map, microphone, compass, envelope, camera, trophy, cloud, sun, shop, friends. Consistent 24 unit grid, 2 unit stroke, generous clear silhouettes, flat vector-like shapes. No words, letters, numbers, logos or brands."
+  },
+  "ledger": [
+    {
+      "at": "2026-10-24T15:40:33.399Z",
+      "tag": "bulk:style",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1536x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 104,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 104
+        },
+        "output_tokens": 1372,
+        "output_tokens_details": {
+          "image_tokens": 1372,
+          "text_tokens": 0
+        },
+        "total_tokens": 1476
+      },
+      "status": 200,
+      "prompt": "Original interaction icon style exploration sheet, 6 by 4 evenly spaced glyphs on warm cream background. Deep sea teal monoline rounded strokes, subtle two-tone teal fills and a tiny flame red accent. Include settings, bag, map, microphone, compass, envelope, camera, trophy, cloud, sun, shop, friends. Consistent 24 unit grid, 2 unit stroke, generous clear silhouettes, flat vector-like shapes. No words, letters, numbers, logos or brands.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:41:57.241Z",
+      "tag": "bulk:club-flag",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 108,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 108
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1864
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a short sea teal fabric pennant on a brass desk stand with a red petal motif. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:41:59.278Z",
+      "tag": "bulk:club-shirt",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 105,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 105
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1861
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a folded cream cotton shirt with a small invented geometric teal badge, no lettering. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:42:35.852Z",
+      "tag": "bulk:club-frame",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 104,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 104
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1860
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of an empty square brass photograph frame with teal corners and a single red flower. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:42:42.743Z",
+      "tag": "bulk:sun-hat",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 100,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 100
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1856
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a woven summer sun hat with a sea teal ribbon. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:43:14.950Z",
+      "tag": "bulk:coin-stack",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 104,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 104
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1860
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of three warm brass coins with a simple anchor relief, no letters or numbers. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:43:18.655Z",
+      "tag": "bulk:merit-crystal",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 107,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 107
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1863
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of one polished sea teal hexagonal merit medallion with brass rim and tiny red ribbon. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:43:54.701Z",
+      "tag": "bulk:spin-ticket",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 109,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 109
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1865
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a cream paper admission ticket with a decorative red petal and brass perforated edges, no text. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:43:54.884Z",
+      "tag": "bulk:achievement",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 101,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 101
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1857
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a small brass trophy with sea teal enamel and red ribbon. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:44:31.195Z",
+      "tag": "bulk:title-badge",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 100,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 100
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1856
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a brass anchor medal with a sea teal cloth ribbon. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:44:37.342Z",
+      "tag": "bulk:map-club",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 112,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 112
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1868
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a small welcoming two storey Vietnamese street club house with sea teal shutters and a red pennant, no signage. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T15:45:13.416Z",
+      "tag": "bulk:map-event",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 105,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 105
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1861
+      },
+      "status": 200,
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a compact open-air festival stage with warm bulbs and teal canopy, no people. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "references": []
+    }
+  ],
+  "assets": [
+    {
+      "id": "C_job_shipper",
+      "title": "Giao hàng",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_shipper.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: sealed plain parcel with a delivery satchel. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "6c7631d533790dc7c02a4a11987ed51009a995d474d844d3a614e769aa14f7ac",
+      "alphaBox": [
+        31,
+        126,
+        973,
+        917
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_job_xeom",
+      "title": "Xe ôm",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_xeom.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: two plain protective motorcycle helmets and a small route arrow. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "1862be406e3a2d499bcd45833c26d862dab486d2f0508535b977188e4b3251ac",
+      "alphaBox": [
+        35,
+        216,
+        1004,
+        832
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_job_taxi",
+      "title": "Taxi",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_taxi.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: invented compact passenger car and a location pin. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "66a8b7e571206e5dbca50a6d25a7cbb625c470da5dbec2a21da271d9bcd88790",
+      "alphaBox": [
+        66,
+        83,
+        953,
+        930
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_job_quancoc",
+      "title": "Quán cóc",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_quancoc.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: small tea glass beside a low stool and plain kettle. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "d9a1c038a2ed180ece21eba9bcf7d8e2e38f830ca3be3aabd8384c1bb278b872",
+      "alphaBox": [
+        135,
+        75,
+        916,
+        922
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_job_guide",
+      "title": "Hướng dẫn viên",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_guide.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: folded city map with a small guide pennant. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "6ad8cc8fd5e1b3925278ee672d54a334a33eec6addca900b6da0b04fe0497f6f",
+      "alphaBox": [
+        38,
+        117,
+        967,
+        922
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_job_photographer",
+      "title": "Nhiếp ảnh",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_photographer.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: original generic camera and a framing corner. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "e04f01a6cdc6329982a0d5bc8fc3f99c16eda6d79f5ee6d54a3e1866bbbbbc8f",
+      "alphaBox": [
+        89,
+        110,
+        935,
+        911
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_job_fisher",
+      "title": "Ngư dân",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_fisher.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: fishing float, rod and small silver fish. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "57eef9a60d62b03e3dc9cd836243a7a10ba79ef0032129b4b5a9517e93948bad",
+      "alphaBox": [
+        101,
+        25,
+        935,
+        988
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_job_musician",
+      "title": "Nhạc công",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_musician.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: plain acoustic guitar and two simple musical notes. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "427288082f659a027e17dded8ec821b8f2c8cdb05a0394a3775056b2313cd2ba",
+      "alphaBox": [
+        247,
+        25,
+        859,
+        970
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_map_market",
+      "title": "market",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_map_market.png",
+      "origin": "CDE",
+      "prompt": "One compact market POI icon ONLY: a single small striped cloth canopy above one plain wooden vegetable crate. No buildings, people, waterfront, sky, writing, labels or extra objects. Navy outline, cream and teal surfaces, small red accent. Chunky semi-realistic 3D shapes readable at 32 pixels, centered, true transparent background, 15 percent safe margin.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "9f14877ce8582149da79999b1fcf124632ace01c6c5e7959cd059a41a04f6d93",
+      "alphaBox": [
+        196,
+        195,
+        829,
+        830
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_map_station",
+      "title": "station",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_map_station.png",
+      "origin": "CDE",
+      "prompt": "One compact railway POI icon ONLY: a single invented small front-facing train engine with two round lamps and two short rails. No building, scenery, windows containing people, lettering, numbers, signs or logos. Chunky semi-realistic 3D cream and teal shapes with navy outline, readable at 32 pixels. Centered isolated true transparent background, 15 percent safe margin.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "6dddf82b9a856546dfb7f314dc6647f607b2e34f69e4902e21c279e927ca6053",
+      "alphaBox": [
+        255,
+        87,
+        769,
+        936
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_map_dock",
+      "title": "dock",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_map_dock.png",
+      "origin": "CDE",
+      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One readable compact map POI icon, boat beside jetty. Front three-quarter view, navy outline, cream fill and teal accent, no lettering, isolated on true transparent background, 15 percent safe margin.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "0e570aba8f955e5ae7676033e090e68cb9e95db49c6f643ff52ae304facb45bb",
+      "alphaBox": [
+        49,
+        67,
+        985,
+        945
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "C_map_cafe",
+      "title": "cafe",
+      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_map_cafe.png",
+      "origin": "CDE",
+      "prompt": "One compact tea stall POI icon ONLY: a single clear short glass of amber tea on a tiny navy low stool, one small plain cream kettle beside it. No person, building, waterfront, ground plane, writing or extra scenery. Chunky semi-realistic 3D objects readable at 32 pixels, true transparent background, centered, 15 percent safe margin.",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "1213a256b84525b32be0c970d5535fc867b22fc0702db5765dfecedf04224ee6",
+      "alphaBox": [
+        176,
+        232,
+        878,
+        818
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "club-shirt",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a folded cream cotton shirt with a small invented geometric teal badge, no lettering. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\club-shirt.png",
+      "title": "Áo hội",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "bab60798dbabd61f3705772c8388d32e4d8ab70cc85dc9287d8ad51d3c556ad4",
+      "alphaBox": [
+        97,
+        82,
+        928,
+        925
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "club-flag",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a short sea teal fabric pennant on a brass desk stand with a red petal motif. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\club-flag.png",
+      "title": "Cờ hội",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "cc1c7ab6bfda43b6a6198789143b62095ce5d4a9e725f82670b92053445cb2bc",
+      "alphaBox": [
+        260,
+        24,
+        765,
+        981
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "club-frame",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of an empty square brass photograph frame with teal corners and a single red flower. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\club-frame.png",
+      "title": "Khung ảnh hội",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "fdc5f1fecdf18c9d8d694dd04bea3a1f1ea69417323b0b70ce2dc447e41ecdf7",
+      "alphaBox": [
+        98,
+        115,
+        942,
+        910
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "sun-hat",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a woven summer sun hat with a sea teal ribbon. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\sun-hat.png",
+      "title": "Mũ đi phố",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "2b10f6965ff392a975fc13918e5c6e1446f29e894e325fdd8a38a10ddd4dbfc7",
+      "alphaBox": [
+        39,
+        179,
+        1000,
+        862
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "coin-stack",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of three warm brass coins with a simple anchor relief, no letters or numbers. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\coin-stack.png",
+      "title": "Tiền phố",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "6e20e7e21aa0abc40d52c24275c2974ad2c3ee045088c4fabad184da9bce7221",
+      "alphaBox": [
+        96,
+        127,
+        939,
+        900
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "merit-crystal",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of one polished sea teal hexagonal merit medallion with brass rim and tiny red ribbon. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\merit-crystal.png",
+      "title": "Công trạng",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "71df9fff15abb8e27e1d1cd2c4146afb29d7ea78e8b818329453671360f75a47",
+      "alphaBox": [
+        223,
+        77,
+        800,
+        925
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "spin-ticket",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a cream paper admission ticket with a decorative red petal and brass perforated edges, no text. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\spin-ticket.png",
+      "title": "Vé chủ đề",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "7b5d9cbe7ab157638136fffb8d2b4364b6f0e7098686b443a1af2de9b519fd0a",
+      "alphaBox": [
+        58,
+        246,
+        968,
+        775
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "achievement",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a small brass trophy with sea teal enamel and red ribbon. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\achievement.png",
+      "title": "Cúp thành tựu",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "29de48cf8f509af462472d6e3cac2727f3ea59ce751c88c8eafa2ef4f70ec4ab",
+      "alphaBox": [
+        112,
+        131,
+        911,
+        914
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "title-badge",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a brass anchor medal with a sea teal cloth ribbon. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\title-badge.png",
+      "title": "Danh hiệu người đất Cảng",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "ae509a2883f0ba1d4780a72364bf82d260554698c3d01891a55859a186b4c0bd",
+      "alphaBox": [
+        221,
+        51,
+        804,
+        924
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "map-club",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a small welcoming two storey Vietnamese street club house with sea teal shutters and a red pennant, no signage. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\map-club.png",
+      "title": "Trụ sở hội",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "882452e1ccff97baca43b1aefde3e4475cc5dc509bfe0bee8cad5677cf67ee6a",
+      "alphaBox": [
+        190,
+        48,
+        891,
+        945
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    },
+    {
+      "id": "map-event",
+      "prompt": "Original contemporary Vietnamese port city UI illustration. One premium isolated icon of a compact open-air festival stage with warm bulbs and teal canopy, no people. Refined warm semi-realistic stylized 3D, natural believable proportions, warm cream, deep navy, sea teal and restrained flame red palette, soft diffuse studio lighting. Strong readable silhouette at 64 pixels, centered with 12 percent empty margin. True transparent background, no ground plane, no text, letters, logos, brands or watermark.",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "file": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d12a\\raw\\map-event.png",
+      "title": "Sự kiện",
+      "origin": "D12a",
+      "model": "gpt-image-2.5-sunburst",
+      "sha256": "482e0103d26885bc72da15962ad119d6775449743daa14c32c29460fb1c1e669",
+      "alphaBox": [
+        18,
+        106,
+        1006,
+        880
+      ],
+      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+    }
+  ],
+  "webDerivatives": [
+    {
+      "path": "assets/uikit/art/achievement-128.png",
+      "bytes": 25097,
+      "sha256": "6e0401ec6b6ff87714b8070eb914625f10b502749026efae0f464a6f0dc0ae8c"
+    },
+    {
+      "path": "assets/uikit/art/achievement-128.webp",
+      "bytes": 22084,
+      "sha256": "4fc1bd10e94c9e6933013843b6e5e2f4554fff2b3f8deab026d34bf5ed3a3f71"
+    },
+    {
+      "path": "assets/uikit/art/achievement-256.png",
+      "bytes": 79446,
+      "sha256": "339e618c1789b0a6631882175b5b6fe25bd7c0f82008aa3434ed5a5268bf66e8"
+    },
+    {
+      "path": "assets/uikit/art/achievement-256.webp",
+      "bytes": 60604,
+      "sha256": "062bbdbf4649508bcbcfa574c265714000ee06382b282cdbd6f39ab138723f2d"
+    },
+    {
+      "path": "assets/uikit/art/achievement-64.png",
+      "bytes": 7921,
+      "sha256": "72123f73fb22c889cd73f3d9310c25070a14003e121abb40879902dad41aaf1e"
+    },
+    {
+      "path": "assets/uikit/art/achievement-64.webp",
+      "bytes": 6846,
+      "sha256": "f15de482833a8a0256e4da0def42d3cf51b1b92441ea7ba2fdd9991374e36f57"
+    },
+    {
+      "path": "assets/uikit/art/C_job_fisher-128.png",
+      "bytes": 12786,
+      "sha256": "88ee5444e108fad6dbdfd03356f6e6773d68f54bd8816dd27d02351708cc9f01"
+    },
+    {
+      "path": "assets/uikit/art/C_job_fisher-128.webp",
+      "bytes": 9804,
+      "sha256": "6677bda9a21a423c0859a9cccdaafc4c1be366ffd9d457d477bef27b8b5f036c"
+    },
+    {
+      "path": "assets/uikit/art/C_job_fisher-256.png",
+      "bytes": 37348,
+      "sha256": "9f620d86edb10baac8f619b2718ad1eda8b84477ba5fa796ca44b8d8271b071a"
+    },
+    {
+      "path": "assets/uikit/art/C_job_fisher-256.webp",
+      "bytes": 27548,
+      "sha256": "54621c508024c250de8a0d40528b43994ee433961d42cc3632ef00a8e11eb41f"
+    },
+    {
+      "path": "assets/uikit/art/C_job_fisher-64.png",
+      "bytes": 4440,
+      "sha256": "216216d308a4dfc0683df93d113109da2e66d53eaf1040dbc82cdcbae2bf13f8"
+    },
+    {
+      "path": "assets/uikit/art/C_job_fisher-64.webp",
+      "bytes": 3390,
+      "sha256": "b7a6ba032ff4fd3c13b8b433a39135ce2747a8f14ea2fafe0495b3f25fc360b2"
+    },
+    {
+      "path": "assets/uikit/art/C_job_guide-128.png",
+      "bytes": 20630,
+      "sha256": "2ba5fe6b291d7371b5addabcad8439997e10d7d9e7589895c54f31fe1519c388"
+    },
+    {
+      "path": "assets/uikit/art/C_job_guide-128.webp",
+      "bytes": 16196,
+      "sha256": "fca0259c839616635f6a6bcd9ceda673876f25945571d385bf7072abb087ae92"
+    },
+    {
+      "path": "assets/uikit/art/C_job_guide-256.png",
+      "bytes": 64112,
+      "sha256": "0840749ae383f7f532dd3d80d8db9faaa96af5708fbb26de821641e49147255a"
+    },
+    {
+      "path": "assets/uikit/art/C_job_guide-256.webp",
+      "bytes": 47500,
+      "sha256": "d82f3a6507df6e4a423295bbadf46b34db698840bb33495e87d7cfd569636ba6"
+    },
+    {
+      "path": "assets/uikit/art/C_job_guide-64.png",
+      "bytes": 6372,
+      "sha256": "47933e44e921828983e1012d81dc82c9cef17e9a249984842632f042fff70fff"
+    },
+    {
+      "path": "assets/uikit/art/C_job_guide-64.webp",
+      "bytes": 5428,
+      "sha256": "a0dfc6263c40622e6352da9d29bbba49c65628e8bea97f1ce9134aedd705e992"
+    },
+    {
+      "path": "assets/uikit/art/C_job_musician-128.png",
+      "bytes": 11555,
+      "sha256": "4e9c94bf6d6cfb78ad3750f5e7d43164677ec7d22fa0302055bdcd3bab808f8a"
+    },
+    {
+      "path": "assets/uikit/art/C_job_musician-128.webp",
+      "bytes": 9320,
+      "sha256": "4750f3649830a71e028a484cfe8e7c9ec62ac05a83ea75235c2b05c6af79b940"
+    },
+    {
+      "path": "assets/uikit/art/C_job_musician-256.png",
+      "bytes": 36326,
+      "sha256": "44acc77f36dcffb91712650826a94dc9f95713d4f3eb4a64a6e35b2cee459191"
+    },
+    {
+      "path": "assets/uikit/art/C_job_musician-256.webp",
+      "bytes": 26712,
+      "sha256": "9452987b5c36c894c69499897182abbcf7068beae04f50ae6e24463c384dacb6"
+    },
+    {
+      "path": "assets/uikit/art/C_job_musician-64.png",
+      "bytes": 4039,
+      "sha256": "3598e940d8080c1998233d9f69d2fcf12b97f846e0be8ffb72a10ead4f531242"
+    },
+    {
+      "path": "assets/uikit/art/C_job_musician-64.webp",
+      "bytes": 3380,
+      "sha256": "a55868c288df55f65da1adc1ec9bcb16c332522546e546763862d4e512e9cc36"
+    },
+    {
+      "path": "assets/uikit/art/C_job_photographer-128.png",
+      "bytes": 21963,
+      "sha256": "4824ec8d139cd3dc75113361fbf7970fe49d74a264bca5edc0face3b18b69585"
+    },
+    {
+      "path": "assets/uikit/art/C_job_photographer-128.webp",
+      "bytes": 16240,
+      "sha256": "daa5d149a111386b306b1eb03e439e47fd9b598088490defe621a9af89885351"
+    },
+    {
+      "path": "assets/uikit/art/C_job_photographer-256.png",
+      "bytes": 72492,
+      "sha256": "c3df72579b23876ba1dde8987018bf806050936832e823505c84a162fe0ba47a"
+    },
+    {
+      "path": "assets/uikit/art/C_job_photographer-256.webp",
+      "bytes": 50310,
+      "sha256": "4844841a4ade76e2b14ede181ec95f8de9e7cbda144c88656524277287ce1ded"
+    },
+    {
+      "path": "assets/uikit/art/C_job_photographer-64.png",
+      "bytes": 7193,
+      "sha256": "e91fd1561499e627b4a75915f598e47e4279e739aff43479ea5f0c8d85041297"
+    },
+    {
+      "path": "assets/uikit/art/C_job_photographer-64.webp",
+      "bytes": 5814,
+      "sha256": "af62c968aa64fad41cb5ffee234f52c6ea74605d8c4ca9f170c2585f4ece00f3"
+    },
+    {
+      "path": "assets/uikit/art/C_job_quancoc-128.png",
+      "bytes": 17714,
+      "sha256": "3be91f48ba7f1bd50761f5ae9ceebf5cb5afe2c7a52d99cad96c447321723bd0"
+    },
+    {
+      "path": "assets/uikit/art/C_job_quancoc-128.webp",
+      "bytes": 14528,
+      "sha256": "79572cb1489520193059ea3e6f26f5bf4f5ed0fcb0a7cfd4dfd4ec44c56b77e0"
+    },
+    {
+      "path": "assets/uikit/art/C_job_quancoc-256.png",
+      "bytes": 57665,
+      "sha256": "da57b66f1c5bcaf5d23b69e84db6de510232f4b1b235344c5179609683a80ad3"
+    },
+    {
+      "path": "assets/uikit/art/C_job_quancoc-256.webp",
+      "bytes": 43990,
+      "sha256": "d4474326db30ba9e377bef1b450a8ea131503ec6f51270404b493d1c206315b4"
+    },
+    {
+      "path": "assets/uikit/art/C_job_quancoc-64.png",
+      "bytes": 5727,
+      "sha256": "6b97bd7a011485e8de68eac1b7825d4f1d727354ab83723aadbfc455c8618b5c"
+    },
+    {
+      "path": "assets/uikit/art/C_job_quancoc-64.webp",
+      "bytes": 5144,
+      "sha256": "2a84649b9aea380258f7f8f3f4f53cc133352338167d8a7982e89b402a0da4ec"
+    },
+    {
+      "path": "assets/uikit/art/C_job_shipper-128.png",
+      "bytes": 20203,
+      "sha256": "54ba923414ebdae2d0d5fb7a3eb7f7d08021d8d204e787fe1a9a9edac11cff16"
+    },
+    {
+      "path": "assets/uikit/art/C_job_shipper-128.webp",
+      "bytes": 14890,
+      "sha256": "624900be5281b3548e4a9ab2e44bdb6d49194be9f5e3cdee51b6c82eb4c1737c"
+    },
+    {
+      "path": "assets/uikit/art/C_job_shipper-256.png",
+      "bytes": 65054,
+      "sha256": "26c3364ebed9b0ee364fc5bd1c65d0a7fe524dea6568e81b36015c85850d01ea"
+    },
+    {
+      "path": "assets/uikit/art/C_job_shipper-256.webp",
+      "bytes": 46398,
+      "sha256": "983d5687c43758b67d026bfd766b4a13e77939c0de3d3949a490fc04de817ed0"
+    },
+    {
+      "path": "assets/uikit/art/C_job_shipper-64.png",
+      "bytes": 6275,
+      "sha256": "42a6d805afe6cf32a1ac7594591701c4d53b493e17718e1bff957af081fe93fb"
+    },
+    {
+      "path": "assets/uikit/art/C_job_shipper-64.webp",
+      "bytes": 4978,
+      "sha256": "4e8b966d5e1735414f247dcaf7c6bbef09654f2515307577e3ceb73ca6a4adfc"
+    },
+    {
+      "path": "assets/uikit/art/C_job_taxi-128.png",
+      "bytes": 21789,
+      "sha256": "acf31c980078fb0ffa20095f4622235fd258d54621e5a5cd95fc788ad7ede74d"
+    },
+    {
+      "path": "assets/uikit/art/C_job_taxi-128.webp",
+      "bytes": 16054,
+      "sha256": "a208414f1e0838eeef61a5d5109442126d1c49b69e308c45f1a2509d72fbe053"
+    },
+    {
+      "path": "assets/uikit/art/C_job_taxi-256.png",
+      "bytes": 70283,
+      "sha256": "e6e78dd9a57f56c1b4f92b1362a05074be2054303f969f5030e1ca43644f7af8"
+    },
+    {
+      "path": "assets/uikit/art/C_job_taxi-256.webp",
+      "bytes": 49090,
+      "sha256": "945f3d7fa3cd9f11bf20086d0a921b2104a9326dc2a683b9914571f6dd80c12b"
+    },
+    {
+      "path": "assets/uikit/art/C_job_taxi-64.png",
+      "bytes": 6815,
+      "sha256": "17ed351df22e14901720cfd009f8251739021f725120c8e05492b1fdad235c99"
+    },
+    {
+      "path": "assets/uikit/art/C_job_taxi-64.webp",
+      "bytes": 5378,
+      "sha256": "0e50cccc3a529aaba5fec37fb6541f61d07782ce164f9eb636430848616eb501"
+    },
+    {
+      "path": "assets/uikit/art/C_job_xeom-128.png",
+      "bytes": 14342,
+      "sha256": "4923f99c44cb1effedd02fc2ea74259e683bfaa6ee48c484612880a23d7a564e"
+    },
+    {
+      "path": "assets/uikit/art/C_job_xeom-128.webp",
+      "bytes": 10266,
+      "sha256": "fd5a26d2802471a175736581b22d4209eed042aa24fe57f04a6c0788a4a6cf21"
+    },
+    {
+      "path": "assets/uikit/art/C_job_xeom-256.png",
+      "bytes": 43815,
+      "sha256": "99c1d28e27662c689274c39433dccd981ff63dc80898fd9c418927f2b797fa61"
+    },
+    {
+      "path": "assets/uikit/art/C_job_xeom-256.webp",
+      "bytes": 29484,
+      "sha256": "9d709beb7f2d08c48127b2029e4d344fe650e45b2f5c16ff9059f5d9f06ed735"
+    },
+    {
+      "path": "assets/uikit/art/C_job_xeom-64.png",
+      "bytes": 4765,
+      "sha256": "81fd51fa5dda315ac8d922cec3ef021a50faa4c76fd50853690d0c4bf789023a"
+    },
+    {
+      "path": "assets/uikit/art/C_job_xeom-64.webp",
+      "bytes": 4048,
+      "sha256": "c335de39b00f1a4b3cf1f0066af7064d7155507a1411d84738575105e0d855bc"
+    },
+    {
+      "path": "assets/uikit/art/C_map_cafe-128.png",
+      "bytes": 15689,
+      "sha256": "95014b25de19138e77f81890022f706f0347d67e2aef4cb9de7fb9bfaeafffe9"
+    },
+    {
+      "path": "assets/uikit/art/C_map_cafe-128.webp",
+      "bytes": 12318,
+      "sha256": "de943c3051ae3cc5ca128cc8bf171d6f930c5117f28bf7c3e7c23103f9a7fc98"
+    },
+    {
+      "path": "assets/uikit/art/C_map_cafe-256.png",
+      "bytes": 49589,
+      "sha256": "efe7cc9950f855656582cb2d947171b16722f96f5fd9fbbf8acb44321887830e"
+    },
+    {
+      "path": "assets/uikit/art/C_map_cafe-256.webp",
+      "bytes": 36566,
+      "sha256": "ca081938759c8274c807359af0c23fa4c972753ab3a7f8b4f06a030b717c00c0"
+    },
+    {
+      "path": "assets/uikit/art/C_map_cafe-64.png",
+      "bytes": 5181,
+      "sha256": "baa1bb0754b95bbddabe8b28d938dbe8a6265cc3b7764ce209ec2433980058bd"
+    },
+    {
+      "path": "assets/uikit/art/C_map_cafe-64.webp",
+      "bytes": 4308,
+      "sha256": "14b6ffc09966987c05c522ab1cd4736ad4ccb8d28920635af3b88a18f7566b54"
+    },
+    {
+      "path": "assets/uikit/art/C_map_dock-128.png",
+      "bytes": 20678,
+      "sha256": "06db7b925cb544723f2aa703caa68115da28937114c9a2aa78349c3b73849970"
+    },
+    {
+      "path": "assets/uikit/art/C_map_dock-128.webp",
+      "bytes": 16830,
+      "sha256": "1f6e5ffc362d067bde63517f1bf2dd9e799d4aa928d119bf25f481bd5edfe0cc"
+    },
+    {
+      "path": "assets/uikit/art/C_map_dock-256.png",
+      "bytes": 65556,
+      "sha256": "62d8be13f178d280d7f492a28f54088af0c98177c525fcbe02e00bd3f2e9ca8c"
+    },
+    {
+      "path": "assets/uikit/art/C_map_dock-256.webp",
+      "bytes": 50762,
+      "sha256": "41ff06dd0c1258c4d58f2b89c1bfc8eb1234970385730b53c54dbb894eb61619"
+    },
+    {
+      "path": "assets/uikit/art/C_map_dock-64.png",
+      "bytes": 6640,
+      "sha256": "432c105c14c405a3e19a776dc2f9a755071cf61e877a561244ebfc949d7dd798"
+    },
+    {
+      "path": "assets/uikit/art/C_map_dock-64.webp",
+      "bytes": 5774,
+      "sha256": "b737d844276425d1f761d63aeae133aa61b37e4adc4773faffce8be3dd10ca3b"
+    },
+    {
+      "path": "assets/uikit/art/C_map_market-128.png",
+      "bytes": 22638,
+      "sha256": "f57869e60832067fd019e45b5ed99d112b8c26e69039ceb234befead112971f0"
+    },
+    {
+      "path": "assets/uikit/art/C_map_market-128.webp",
+      "bytes": 18554,
+      "sha256": "44334bd350b66a514bbb41436ac0c2bb32da6196b15a2881ef0e11de301459e3"
+    },
+    {
+      "path": "assets/uikit/art/C_map_market-256.png",
+      "bytes": 71417,
+      "sha256": "6ecd4f6da573c729da9b32f9670904c8a804b6735fe42a5a3590bfe13f570f05"
+    },
+    {
+      "path": "assets/uikit/art/C_map_market-256.webp",
+      "bytes": 55128,
+      "sha256": "37ad7a45915d77b6268aeb154c83774762d8ad332db76346878b181d8d3e0120"
+    },
+    {
+      "path": "assets/uikit/art/C_map_market-64.png",
+      "bytes": 7299,
+      "sha256": "9c015c5f00b0e69ee36f19c58c9ea47b831426cd4400d55e1302a788881d5d56"
+    },
+    {
+      "path": "assets/uikit/art/C_map_market-64.webp",
+      "bytes": 6540,
+      "sha256": "3c126b638aeb7c51089742dff3b1357d33ac8c75f73d028099d4745e2fc094d1"
+    },
+    {
+      "path": "assets/uikit/art/C_map_station-128.png",
+      "bytes": 16597,
+      "sha256": "a7daee86979d7c0b10d41f9086a79b94d469898f33e55f8092c65b00ac580ee8"
+    },
+    {
+      "path": "assets/uikit/art/C_map_station-128.webp",
+      "bytes": 12530,
+      "sha256": "5cbc48950fd66fb629d53eba353454942304cd9577bbe3a547a4ff77bc5a0cac"
+    },
+    {
+      "path": "assets/uikit/art/C_map_station-256.png",
+      "bytes": 52058,
+      "sha256": "0d243b0aeec8e6fddf60ff8e49829c60926125921a2d9b7f919486b3d3750bae"
+    },
+    {
+      "path": "assets/uikit/art/C_map_station-256.webp",
+      "bytes": 36782,
+      "sha256": "e9d5863f15587ebf3afd8d1ea83ca20d94995fa5c3342d4d708719c5d741f464"
+    },
+    {
+      "path": "assets/uikit/art/C_map_station-64.png",
+      "bytes": 5341,
+      "sha256": "530b6787092c6f8c781d5e7d0a1db88c515524f292f6b4a2fa88557409bc481c"
+    },
+    {
+      "path": "assets/uikit/art/C_map_station-64.webp",
+      "bytes": 4396,
+      "sha256": "94dce1fdcb53c1d9d7bb3f8f2e88cf8879d921758488f4ba0055fc726fe2b067"
+    },
+    {
+      "path": "assets/uikit/art/club-flag-128.png",
+      "bytes": 13004,
+      "sha256": "53fcb58d188cecbe3d401b3983c89dedcd4c185c73e97a784202361df76bea02"
+    },
+    {
+      "path": "assets/uikit/art/club-flag-128.webp",
+      "bytes": 11670,
+      "sha256": "08f81fe71dbf1a25ce4093ed9fc0696605758f1acc6e63f80309da1f4f186b86"
+    },
+    {
+      "path": "assets/uikit/art/club-flag-256.png",
+      "bytes": 40917,
+      "sha256": "6a9c0eaa3c582eb90581b730e469c0e1e0e743eec95096d7bbe6b13a71d53861"
+    },
+    {
+      "path": "assets/uikit/art/club-flag-256.webp",
+      "bytes": 30784,
+      "sha256": "278c355810db845b88448fd7537593db7bb656f76f2da96af536de0aa660eeb3"
+    },
+    {
+      "path": "assets/uikit/art/club-flag-64.png",
+      "bytes": 3941,
+      "sha256": "8919ccbbc76bd2083a731e847ff730fb4c890c43ab64782a227dcaac8fbeeb56"
+    },
+    {
+      "path": "assets/uikit/art/club-flag-64.webp",
+      "bytes": 3514,
+      "sha256": "42bbd3e3b356e3b2da4ca46ad4fd7b476cb3136e5fa9397e1549b40299ecfdbd"
+    },
+    {
+      "path": "assets/uikit/art/club-frame-128.png",
+      "bytes": 15447,
+      "sha256": "adcb5fce2b13c6752f50daed513577e6e19e96d34bf77832a4458c2790fb323b"
+    },
+    {
+      "path": "assets/uikit/art/club-frame-128.webp",
+      "bytes": 12806,
+      "sha256": "bfc53f324993f342e9ae1cb2565cf832573034d4c1a4be0d1cd66c603da9f6d8"
+    },
+    {
+      "path": "assets/uikit/art/club-frame-256.png",
+      "bytes": 51235,
+      "sha256": "c7d42f15b2438055eb75bd5013a04ec117e3d917898c203e97b950003715194a"
+    },
+    {
+      "path": "assets/uikit/art/club-frame-256.webp",
+      "bytes": 39722,
+      "sha256": "87decd30584b0356693c49c02955f3f209e474cf76dc591b119416c566b3e87a"
+    },
+    {
+      "path": "assets/uikit/art/club-frame-64.png",
+      "bytes": 4863,
+      "sha256": "e84c47baa54ad572af0ea77e4cf959cc060c9bb0c061091cb179a6a079106132"
+    },
+    {
+      "path": "assets/uikit/art/club-frame-64.webp",
+      "bytes": 4370,
+      "sha256": "901f274dea9c40b5c395b11cc2f2d18532a04774e9f06c025fa11350fb891491"
+    },
+    {
+      "path": "assets/uikit/art/club-shirt-128.png",
+      "bytes": 21520,
+      "sha256": "338b767c9873680fbbec67e84be3ac0487899b6923f858be954159dd64125557"
+    },
+    {
+      "path": "assets/uikit/art/club-shirt-128.webp",
+      "bytes": 14830,
+      "sha256": "34388a8124e46f6223514975fbe9f540047bccea9314217eac5e4b6d63b58b45"
+    },
+    {
+      "path": "assets/uikit/art/club-shirt-256.png",
+      "bytes": 71369,
+      "sha256": "3253a37b22c20e4ee93448a69a55b031cba38832be8a18d49e6c88b197e14fda"
+    },
+    {
+      "path": "assets/uikit/art/club-shirt-256.webp",
+      "bytes": 48878,
+      "sha256": "d73579490f716130368a1ff342e034450a78e6881c97b40e4286db02762dc306"
+    },
+    {
+      "path": "assets/uikit/art/club-shirt-64.png",
+      "bytes": 6898,
+      "sha256": "c1287fb1cc4ba8263ca92f1a3f548a0bb5f07d94f362a85a52c638793a1f683f"
+    },
+    {
+      "path": "assets/uikit/art/club-shirt-64.webp",
+      "bytes": 4882,
+      "sha256": "43085e31ef3f989999fb25a990f106c87ab01c02c4e0c7baf22a337d279ee4e2"
+    },
+    {
+      "path": "assets/uikit/art/coin-stack-128.png",
+      "bytes": 22636,
+      "sha256": "1c1667aba7cf6e61ae668fb60b864a2965ed9cb5befdbb640ee6743295e8bd7a"
+    },
+    {
+      "path": "assets/uikit/art/coin-stack-128.webp",
+      "bytes": 17620,
+      "sha256": "e2726a8640ee4e4b779d45dd4588e554a17d882f5eff9568c8380bc4ca0a5043"
+    },
+    {
+      "path": "assets/uikit/art/coin-stack-256.png",
+      "bytes": 77377,
+      "sha256": "a31be6819dc3c8e89b1f2fc44f502de9be1b836aea844329a19a0bca4a83a634"
+    },
+    {
+      "path": "assets/uikit/art/coin-stack-256.webp",
+      "bytes": 56466,
+      "sha256": "32928b1e83399409d22356586a99033a8076431f1708d2a8f0ebe7717c3a9344"
+    },
+    {
+      "path": "assets/uikit/art/coin-stack-64.png",
+      "bytes": 6843,
+      "sha256": "b715d7fd910895f5a3e800d659eb6be6cb6f65641ba780ac252c8b6f087bdb05"
+    },
+    {
+      "path": "assets/uikit/art/coin-stack-64.webp",
+      "bytes": 6224,
+      "sha256": "5e9a1dc431d7d44b7ad08327fda267162474e50a6a579f6597467806c0a2a616"
+    },
+    {
+      "path": "assets/uikit/art/map-club-128.png",
+      "bytes": 23322,
+      "sha256": "a03a0b1a8be1816d3bf76d3802f96ccb0e7a1b07a777fc55c02513aa024f6951"
+    },
+    {
+      "path": "assets/uikit/art/map-club-128.webp",
+      "bytes": 19008,
+      "sha256": "c0dbdae567c5289dc6782eb0904f982dbdfa87c38d13ff048a596e5a11b018d1"
+    },
+    {
+      "path": "assets/uikit/art/map-club-256.png",
+      "bytes": 79736,
+      "sha256": "a4f0b7c4e82802726d6e8c4cfb08ee0a4b4f8e71e3b56b811327b80f36f7f79a"
+    },
+    {
+      "path": "assets/uikit/art/map-club-256.webp",
+      "bytes": 61214,
+      "sha256": "b9311b2c18e22faa773849762502e68fbbc2bd118362764278ee258fa7bec989"
+    },
+    {
+      "path": "assets/uikit/art/map-club-64.png",
+      "bytes": 6726,
+      "sha256": "4bc9948148e144689e91fbc62efe15c0bbe5f157fdcf0f483d13d98cef714131"
+    },
+    {
+      "path": "assets/uikit/art/map-club-64.webp",
+      "bytes": 5846,
+      "sha256": "648a995fac6ffedd87f755f37e375db01fc028a404fbb0b39be997d1856fa87c"
+    },
+    {
+      "path": "assets/uikit/art/map-event-128.png",
+      "bytes": 18799,
+      "sha256": "696de99d0c6eef4dd0a94663f712ae3029240c0d5f1d1531ba6b78d34366c41e"
+    },
+    {
+      "path": "assets/uikit/art/map-event-128.webp",
+      "bytes": 15894,
+      "sha256": "45f20301d9c23f09075fb478a37cf359afbb9cd4c8ae39f98631ffe5d74455fc"
+    },
+    {
+      "path": "assets/uikit/art/map-event-256.png",
+      "bytes": 61122,
+      "sha256": "47c6b2b827f05450128b8f787aeff3d28f98533872532e03de553abd75b267d0"
+    },
+    {
+      "path": "assets/uikit/art/map-event-256.webp",
+      "bytes": 47826,
+      "sha256": "e7b19f34c43588448e2380ab040cd03d89b6c781058e2fae286d451d0b57dd97"
+    },
+    {
+      "path": "assets/uikit/art/map-event-64.png",
+      "bytes": 5682,
+      "sha256": "7aa83b16d7f1d1269a5ed3b1c859a8ecc4f624d3de60fc283ecc1f5a61f20c1d"
+    },
+    {
+      "path": "assets/uikit/art/map-event-64.webp",
+      "bytes": 5344,
+      "sha256": "e110776814b5f9af768df411a743943cfd0b6dcb9abb125b750379e1ac1473d2"
+    },
+    {
+      "path": "assets/uikit/art/merit-crystal-128.png",
+      "bytes": 17190,
+      "sha256": "0f711d9eff7d39b4d18dde4a14b578d0c48a7f92e575521c187cd7c4b486af41"
+    },
+    {
+      "path": "assets/uikit/art/merit-crystal-128.webp",
+      "bytes": 14000,
+      "sha256": "851a8e1ab77d74e7547c0af376a959d63563760ee8766e71c2c3d248762e757a"
+    },
+    {
+      "path": "assets/uikit/art/merit-crystal-256.png",
+      "bytes": 59410,
+      "sha256": "158179a70dd8ce00b1c102e1a5212a082a20d8ae7ebdac6a602008781f2c7d2d"
+    },
+    {
+      "path": "assets/uikit/art/merit-crystal-256.webp",
+      "bytes": 45348,
+      "sha256": "dc06611e9e2f275f05ca0a30a3ee317f61c90858acc3e4cb8de2322eb39aa5f2"
+    },
+    {
+      "path": "assets/uikit/art/merit-crystal-64.png",
+      "bytes": 5240,
+      "sha256": "b765cba8b293118cdea5b1be9d3126d0b9dc7a8ed6c0243fc2ca621cb8f1079d"
+    },
+    {
+      "path": "assets/uikit/art/merit-crystal-64.webp",
+      "bytes": 4684,
+      "sha256": "b5291dff6ca83d1728a347e7c2907778dd3012ac9b78051bed855157771a1369"
+    },
+    {
+      "path": "assets/uikit/art/spin-ticket-128.png",
+      "bytes": 15331,
+      "sha256": "30c49a3fd759e5be6fb41736e0cc5b560cc869b3250638b5f9dfd5769bdb5b01"
+    },
+    {
+      "path": "assets/uikit/art/spin-ticket-128.webp",
+      "bytes": 11906,
+      "sha256": "3f1da8e069b8f5959d989bd3692b73c18ea8a5a77a3f7af906351ba91d86fd2d"
+    },
+    {
+      "path": "assets/uikit/art/spin-ticket-256.png",
+      "bytes": 50352,
+      "sha256": "195d80f2c8423ae75b669597deac5bc9623c31fa47813652298e9ca013786c1d"
+    },
+    {
+      "path": "assets/uikit/art/spin-ticket-256.webp",
+      "bytes": 36566,
+      "sha256": "3c180ffe222c18039f63bbe999145300f95e434c2fde8c286dd0f1b0b07318b1"
+    },
+    {
+      "path": "assets/uikit/art/spin-ticket-64.png",
+      "bytes": 4710,
+      "sha256": "ea0c25617a970cde0e8d150893e55399889f15bccbaee434b8579562d6890e02"
+    },
+    {
+      "path": "assets/uikit/art/spin-ticket-64.webp",
+      "bytes": 3944,
+      "sha256": "9e5be797d23a8ccfa5acfb2f1cd70b958299de6e418f4de8a1881228e24706ba"
+    },
+    {
+      "path": "assets/uikit/art/sun-hat-128.png",
+      "bytes": 16927,
+      "sha256": "05f1a9157e056b0c1da3aa88f9f14762df19c4b4bb8c9ed968e11d5444220f78"
+    },
+    {
+      "path": "assets/uikit/art/sun-hat-128.webp",
+      "bytes": 12674,
+      "sha256": "f587e1570a8a081ff3660742b84eb07b2fb43c7a8b504ab59b42490ddf407a39"
+    },
+    {
+      "path": "assets/uikit/art/sun-hat-256.png",
+      "bytes": 58490,
+      "sha256": "053a373864248fa9aada7ffd677564980183274254a38666ace71c44281671b5"
+    },
+    {
+      "path": "assets/uikit/art/sun-hat-256.webp",
+      "bytes": 41906,
+      "sha256": "312772c49ec24ceb4922f2df4675f3a16139c05320f9616a43d2d06fa93aa498"
+    },
+    {
+      "path": "assets/uikit/art/sun-hat-64.png",
+      "bytes": 4964,
+      "sha256": "9b8f9a5b9ac1b64a0d0b7daeeca1e253ca61b5fa2974c13f5675937dca0c6d8e"
+    },
+    {
+      "path": "assets/uikit/art/sun-hat-64.webp",
+      "bytes": 4062,
+      "sha256": "b20fd6a0401d109618fcf20de14616ed36e4cb0aa14ecf0b39c55bbf741c82fb"
+    },
+    {
+      "path": "assets/uikit/art/title-badge-128.png",
+      "bytes": 18069,
+      "sha256": "a1d202df3d6c931a7f53954dae13a79bbcff39554f1f7c0fd12e3df3e878a409"
+    },
+    {
+      "path": "assets/uikit/art/title-badge-128.webp",
+      "bytes": 15906,
+      "sha256": "a01bfa9e23297cf16f1f23ff150bc7ff21134dc0cf8c8c2f8193ce1dc2513ca5"
+    },
+    {
+      "path": "assets/uikit/art/title-badge-256.png",
+      "bytes": 60512,
+      "sha256": "548547492e019972026c96d8fb87e3fdb1631fab17e85324eb6b244efb0ca8e8"
+    },
+    {
+      "path": "assets/uikit/art/title-badge-256.webp",
+      "bytes": 45292,
+      "sha256": "912b157bd146bfadda81d8a8c8576672b5759242ce7c45db7b0585b343ecb9e2"
+    },
+    {
+      "path": "assets/uikit/art/title-badge-64.png",
+      "bytes": 5546,
+      "sha256": "6e21da89c8dc1c6aedeb149569ccecb93d4cd4d51b12641955e2d2ca8bcecdcc"
+    },
+    {
+      "path": "assets/uikit/art/title-badge-64.webp",
+      "bytes": 4718,
+      "sha256": "54db901ae74db130e57ce132aa82ad282d73e79737d7eec7587601e5fd9d73f5"
+    }
+  ]
+}

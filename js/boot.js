@@ -60,6 +60,7 @@ export function createBoot() {
   const bar = document.getElementById('bootBar');
   const fill = document.getElementById('bootFill');
   const txt = document.getElementById('bootTxt');
+  if (bar) { bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Phố Cảng'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); }
   const prof = loadProfile();
   const weight = (k) => Math.max(30, (prof && prof[k] > 0 ? prof[k] : STEPS[k].w));
   const total = ORDER.reduce((s, k) => s + weight(k), 0);
@@ -83,6 +84,7 @@ export function createBoot() {
   function render(frac) {
     const pct = Math.max(1, Math.min(99, Math.round(frac * 100)));
     if (fill) fill.style.width = pct + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(pct));
     const label = tx(cur ? STEPS[cur] : { vi: 'Đang tải mã', en: 'Loading code' });
     if (txt) txt.textContent = `${label}… ${pct}%`;
     if (btn && !ready) {
@@ -116,7 +118,7 @@ export function createBoot() {
     const ms = Math.round(performance.now() - t0);
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(durs)); } catch (e) { }
     console.info('[boot] sẵn sàng sau', ms, 'ms (từ lúc dựng UI) — từng bước:', JSON.stringify(durs));
-    if (bar) bar.classList.add('ready');
+    if (bar) { bar.classList.add('ready'); bar.setAttribute('aria-valuenow', '100'); }
     if (btn) {
       btn.classList.remove('loading');
       btn.removeAttribute('aria-disabled');

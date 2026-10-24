@@ -1,11 +1,26 @@
 {
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
-    { "glob": "assets/facades/manifest.json", "why": "generated facade module layout and TIER atlas dimensions" },
-    { "glob": "assets/facades/full.png", "why": "generated upper-floor RGB atlas, opaque image; existing shared facade material" },
-    { "glob": "assets/facades/full-mask.png", "why": "semantic WALL/GLASS/KEEP masks in an opaque PNG red channel" },
-    { "glob": "assets/facades/lite.png", "why": "TIER lite generated upper-floor RGB atlas" },
-    { "glob": "assets/facades/lite-mask.png", "why": "TIER lite semantic facade masks" },
+    {
+      "glob": "assets/facades/manifest.json",
+      "why": "generated facade module layout and TIER atlas dimensions"
+    },
+    {
+      "glob": "assets/facades/full.png",
+      "why": "generated upper-floor RGB atlas, opaque image; existing shared facade material"
+    },
+    {
+      "glob": "assets/facades/full-mask.png",
+      "why": "semantic WALL/GLASS/KEEP masks in an opaque PNG red channel"
+    },
+    {
+      "glob": "assets/facades/lite.png",
+      "why": "TIER lite generated upper-floor RGB atlas"
+    },
+    {
+      "glob": "assets/facades/lite-mask.png",
+      "why": "TIER lite semantic facade masks"
+    },
     {
       "glob": "index.html",
       "why": "trang game (importmap three → lib/, nạp js/main.js, css/style.css, manifest.json)"
@@ -86,7 +101,6 @@
       "glob": "content/audio/*.json",
       "required": false,
       "why": "internal audio metadata; recordings remain on pinned assets storage"
-
     },
     {
       "glob": "terms.html",
@@ -95,6 +109,1146 @@
     {
       "glob": "download.html",
       "why": "D5 bilingual demo page"
+    },
+    {
+      "glob": "assets/brand/OFL.txt",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/apple-touch.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-mobile.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-mobile.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-square.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-square.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-wide.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-wide.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-mobile.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-mobile.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-square.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-square.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-wide.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-wide.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-mobile.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-mobile.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-square.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-square.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-wide.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-wide.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/avatar.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/community-cover.jpg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/demo-poster.jpg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/favicon.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/foliage.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-1.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-2.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-3.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/icon-192.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/icon-512.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-dark-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-dark-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-dark-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-dark.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-mono-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-mono-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-mono-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-mono.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-dark-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-dark-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-dark-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-dark.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-light-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-light-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-light-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-light.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-mono-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-mono-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-mono-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-mono.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-dark-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-dark-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-dark-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-dark.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-light-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-light-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-light-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-light.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-mono-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-mono-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-mono-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-mono.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/mark-1.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/mark-2.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/mark-3.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/maskable-512.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/og.jpg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/fullbleed-wide.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-wide.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-ultra.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-ultra.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-mobile.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-mobile.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art.json",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/anchor.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/applause.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/back.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/bag.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/bell.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/camera.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/car.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/chat.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/check.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/chevron.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/clock.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/close.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/cloud.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/club.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/coin.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/compass.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/edit.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/emote.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/eye-off.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/feedback.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/flag.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/fog.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/friends.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/fullscreen.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/gift.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/group.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/heart.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/info.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/interact.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/jump.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/location.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/lock.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/logout.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/mail.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/map.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/menu.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/merit.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/mic-off.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/mic.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/minus.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/more.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/passport.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/phone.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/plus.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/quest.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/rain.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/save.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/search.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/seat.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/settings.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/share.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/shield.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/shop.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/speaker.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/star.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/storm.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/sun.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/tea.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/ticket.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/trophy.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/vehicle-enter.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/vehicle-exit.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/wardrobe.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/warning.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons/wave.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons.json",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons.svg",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/LICENSE.txt",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/tokens.json",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
     }
   ],
   "exclude": [
@@ -751,7 +1905,11 @@
     "KỶ NIỆM NGÀY GIẢI PHÓNG HẢI PHÒNG 13/5/1955",
     "ĐẢNG | CỘNG SẢN | VIỆT NAM | QUANG VINH | MUÔN NĂM",
     "NƯỚC | CỘNG HÒA | XÃ HỘI | CHỦ NGHĨA | VIỆT NAM | MUÔN NĂM",
-    "NHÀ HÁT THÀNH PHỐ"
+    "NHÀ HÁT THÀNH PHỐ",
+    "CHƠI NGAY",
+    "HẢI PHÒNG · THÀNH PHỐ CỦA NHỮNG CUỘC GẶP",
+    "PLAY NOW",
+    "HAI PHONG · A CITY OF EVERYDAY ENCOUNTERS"
   ],
   "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình. 23/10/2026 (LMPROC đợt 2, địa danh tự dựng js/lm/): \"NGÂN HÀNG NHÀ NƯỚC\" = chữ nổi diềm hiên trụ sở NHNN chi nhánh Hải Phòng (nhnn.js), \"CHÙA DƯ HÀNG\" = biển tên trên vòm tam quan (chuahang.js) — tên chính thức công trình công cộng.",
   "limits": {

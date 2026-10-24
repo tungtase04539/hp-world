@@ -1,0 +1,17 @@
+import {icon,toast,openDialog,setLargeText,setupRadial} from '../../js/ui/port-kit.js';
+const $=id=>document.getElementById(id),stage=$('stage');
+const explain=(text,trigger)=>{$('dialogText').textContent=text;openDialog($('dialog'),trigger);};
+document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>explain(`${b.getAttribute('aria-label')} · Bảng mẫu, sẽ nối hành động thật ở D12b.`,b));
+$('save').onclick=e=>explain('Mẫu nút lưu nhân vật. D9 sẽ nối liên kết Google; ở đây không đăng nhập hoặc lưu dữ liệu.',e.currentTarget);
+$('event').onclick=e=>explain('Chiều bên bến · thông báo sự kiện minh hoạ.',e.currentTarget);
+$('compact').onclick=()=>{const v=stage.classList.toggle('stroll');$('compact').setAttribute('aria-pressed',String(v));};
+$('text').onclick=()=>{const v=$('text').getAttribute('aria-pressed')!=='true';$('text').setAttribute('aria-pressed',String(v));setLargeText(v);};
+$('heading').oninput=()=>{$('mapgrid').style.transform=`rotate(-${$('heading').value}deg)`;$('north').style.transform=`rotate(-${$('heading').value}deg)`;};
+$('mic').onclick=()=>{const on=$('mic').getAttribute('aria-pressed')!=='true';$('mic').setAttribute('aria-pressed',String(on));$('mic').setAttribute('aria-label',on?'Tắt mic mẫu':'Bật mic mẫu');$('mic').replaceChildren(icon(on?'mic':'mic-off'));toast(document.body,on?'Mic mẫu đang bật · không thu âm':'Mic mẫu đã tắt');};
+$('emotes').onclick=e=>openDialog($('radial'),e.currentTarget);
+setupRadial(document.querySelector('.pc-radial'),v=>{$('radial').close();toast(document.body,`Động tác mẫu: ${v}`);});
+$('chat').onsubmit=e=>{e.preventDefault();if($('message').value.trim()){toast(document.body,'Tin nhắn mẫu · không gửi ra mạng.');$('message').value='';}};
+$('vehicle').onclick=()=>{const on=$('vehicle').getAttribute('aria-pressed')!=='true';$('vehicle').setAttribute('aria-pressed',String(on));$('vehicle').setAttribute('aria-label',on?'Xuống xe mẫu':'Lên xe mẫu');$('vehicle').replaceChildren(icon(on?'vehicle-exit':'vehicle-enter'));toast(document.body,on?'Đang trên xe · mẫu':'Đã xuống xe · mẫu');};
+for(const id of ['jump','interact'])$(id).onclick=()=>toast(document.body,$(id).getAttribute('aria-label'));
+const photo=v=>{stage.classList.toggle('photo-mode',v);$('return').hidden=!v;if(v){document.querySelectorAll('.pc-toast').forEach(n=>n.remove());$('return').focus();}else $('photo').focus();};
+$('photo').onclick=()=>photo(true);$('return').onclick=()=>photo(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('photo-mode'))photo(false);});
