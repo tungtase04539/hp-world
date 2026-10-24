@@ -10,6 +10,7 @@
 #                      KHÔNG ghi tệp đánh dấu, KHÔNG mở trình duyệt
 # Không cần quyền quản trị. Không mở cổng nào ra Internet: mọi cổng chỉ ở 127.0.0.1; người chơi vào qua Cloudflare Tunnel.
 param(
+  [string]$OpsConfig = '',
   [switch]$TamThoi,
   [switch]$KhongTunnel,
   [switch]$KhongSaoLuu,
@@ -21,6 +22,16 @@ param(
 . "$PSScriptRoot\chung.ps1"
 if ($PagesUrl) { $env:HPMP_PAGES_URL = $PagesUrl }
 $s = Get-HpSettings -TestMode:$TestMode
+if ($OpsConfig) { $KhongSaoLuu = $true } # D3 watchdog owns encrypted backups.
+if (-not $s.Test -and (Test-Path -LiteralPath 'C:/Users/Admin/.cloudflare/turnstile.json')) {
+  try {
+    $turn = Get-Content -LiteralPath 'C:/Users/Admin/.cloudflare/turnstile.json' -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+    $secret = $turn.secret; if (-not $secret) { $secret = $turn.secretKey }; if (-not $secret) { $secret = $turn.secret_key }
+    $siteKey = $turn.siteKey; if (-not $siteKey) { $siteKey = $turn.site_key }; if (-not $siteKey) { $siteKey = $turn.sitekey }
+    if (-not ($secret -is [string]) -or -not $secret -or -not ($siteKey -is [string]) -or -not $siteKey) { throw 'Invalid fields' }
+    $env:TURNSTILE_SECRET = $secret; $env:TURNSTILE_SITE_KEY = $siteKey
+  } catch { Write-Loi 'Invalid Turnstile file configuration (contents suppressed).'; Exit-Ops 1 }
+}
 $t0 = Get-Date
 Write-Host ''
 Write-Host '=== MỞ MÁY CHỦ GAME HẢI PHÒNG 3D ===' -ForegroundColor White
@@ -33,6 +44,14 @@ Write-Tot 'Docker đang chạy.'
 Write-Buoc '2/6 Khoá bí mật (server\.env)'
 if (-not (Initialize-EnvFile)) { Exit-Ops 1 }
 $envv = Read-DotEnv
+if (-not $s.Test -and ($envv['DEMO_PUBLIC'] -eq 'true' -or $env:DEMO_PUBLIC -eq 'true') -and -not $OpsConfig) {
+  Write-Loi 'Public demo requires -OpsConfig for encrypted backups; legacy plaintext backup is refused.'
+  Exit-Ops 1
+}
+if ($OpsConfig -and -not (Test-Path -LiteralPath $OpsConfig -PathType Leaf)) {
+  Write-Loi 'OpsConfig file is missing; refusing to start without backup configuration.'
+  Exit-Ops 1
+}
 Write-Tot 'Có đủ khoá bí mật.'
 # mã bản dựng đóng vào ảnh máy chủ (/healthz "build") để so với mã trên máy và các trang chơi (Cloudflare Pages / GitHub Pages)
 $repo = Get-RepoBuild

@@ -85,6 +85,12 @@ export function register(app) {
   };
   const r = createRouter({ log, metrics: app.metrics, name: 'admin_ui', allowedOrigins: [], allowNoOrigin: true, bodyLimit: 64 * 1024, auth: { admin: authFn } });
   const A = { auth: 'admin' };
+  r.get('/admin/api/operations', () => app.get('operations').settings(), A);
+  r.post('/admin/api/operations', async req => {
+    const result = await app.get('operations').update(req.json || {});
+    await audit(req, 'operations', null, app.get('operations').settings());
+    return result;
+  }, A);
   // /admin* is dispatched through this authenticated inner router, so routes
   // registered only on app.admin would otherwise be hidden by its middleware.
   r.get('/admin/api/quest3/metrics', req => {

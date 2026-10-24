@@ -439,9 +439,10 @@ test('SO-3: a blocked line with self-harm words still asks for the support line 
 
 // ============================== SO-8 / SO-9 / SEC-3: ops static checks =============================================
 const read = (p) => fs.readFileSync(path.join(here, '..', p), 'utf8').replace(/\r\n/g, '\n');
-test('SO-8/SEC-3: no service restarts by itself; the game container has no route to the LAN / host', () => {
+test('SO-8/SEC-3 D3: restart recovery preserves isolated game network and local-only ports', () => {
   const y = read('docker-compose.yml');
-  assert.doesNotMatch(y, /restart:\s*unless-stopped/, 'restart policy must be "no" (opening = mo-may-chu.ps1)');
+  assert.match(y, /restart:\s*unless-stopped/, 'D3 owner decision: recover previously running services');
+  assert.doesNotMatch(y.replace(/#.*$/gm, ''), /restart:\s*always/, 'explicit owner stop must remain stopped');
   const game = y.split(/\n  game:\n/)[1].split(/\n  [a-z]+:\n/)[0].replace(/#.*$/gm, '');
   assert.doesNotMatch(game, /hostlink/, 'game must not join the bridge network with Internet / LAN reach');
   assert.doesNotMatch(game, /ports:/, 'ports are published by the portal container only');

@@ -67,7 +67,7 @@ export function createRouter({ log, metrics, name = 'http', allowedOrigins = [],
 
   async function handle(req, tres) {
     const t0 = performance.now();
-    const base = corsHeaders(req);
+    const base = { ...corsHeaders(req), 'x-robots-tag': 'noindex, nofollow', 'x-content-type-options': 'nosniff' };
     const res = {
       get sent() { return tres.sent; },
       get aborted() { return tres.aborted; },

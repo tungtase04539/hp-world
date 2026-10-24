@@ -1,5 +1,10 @@
 # Sổ tay vận hành máy chủ game Hải Phòng 3D
 
+> **Demo Phố Cảng 24/7 (D3, 24/10/2026):** dùng [hướng dẫn D3](D3_VAN_HANH.md) và [sổ tay sự cố một trang](SU_CO_D3.md).
+> D3 thay lịch/sao lưu `.dump` cũ bằng watchdog + backup AES-GCM giữ 14 bản + thử restore mỗi bản.
+> Các mục thử kín/tuổi/mã mời cũ bên dưới chỉ còn dành cho máy chủ thử kín; demo công khai theo quyết định 16+, không trần tài khoản.
+> Không cài lịch Windows, mở tunnel hay bật production tự động trong gói D3.
+
 Dành cho anh (chủ dự án) — không cần biết lập trình. Mỗi việc là vài bước bấm chuột hoặc dán một dòng lệnh.
 Giai đoạn thử nghiệm kín, máy chủ chạy **ngay trên máy tính này**. Người chơi vào qua **Cloudflare Tunnel**:
 một "đường hầm" bảo mật đi từ máy anh ra Internet. Không cần mở cổng modem, và người ngoài không biết địa chỉ IP nhà anh.

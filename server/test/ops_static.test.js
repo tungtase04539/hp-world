@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +12,19 @@ const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(SERVER, '..');
 const read = (p) => fs.readFileSync(path.join(SERVER, p), 'utf8').replace(/\r\n/g, '\n');
 const compose = read('docker-compose.yml');
+
+test('D3 ACL script restricts only a disposable synthetic file to its current owner', { skip: process.platform !== 'win32' }, () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-d3-acl-'));
+  const file = path.join(temp, 'synthetic.key');
+  fs.writeFileSync(file, 'synthetic test fixture, no credentials');
+  try {
+    const result = spawnSync('powershell.exe', ['-NoProfile', '-File', path.join(SERVER, 'ops/bao-ve-bi-mat.ps1'), '-Files', file], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const check = spawnSync('powershell.exe', ['-NoProfile', '-Command', `$a=Get-Acl -LiteralPath '${file.replace(/'/g, "''")}'; $u=[System.Security.Principal.WindowsIdentity]::GetCurrent().Name; [pscustomobject]@{Protected=$a.AreAccessRulesProtected; Rules=@($a.Access).Count; OwnerOnly=(@($a.Access | Where-Object { $_.IdentityReference.Value -ne $u }).Count -eq 0)} | ConvertTo-Json -Compress`], { encoding: 'utf8' });
+    assert.equal(check.status, 0, check.stderr);
+    assert.deepEqual(JSON.parse(check.stdout), { Protected: true, Rules: 1, OwnerOnly: true });
+  } finally { fs.rmSync(file, { force: true }); fs.rmdirSync(temp); }
+});
 
 // tiny indentation-based section splitter for the compose file (no YAML dependency)
 function serviceBlocks(text) {
@@ -43,7 +57,7 @@ test('compose: every service is hardened (anchor), limited, and never privileged
   }
   assert.match(svcs.game, /cpus: 4\b/); assert.match(svcs.game, /mem_limit: 2g/); assert.match(svcs.game, /pids_limit: 512/);
   assert.match(svcs.db, /cpus: 2\b/); assert.match(svcs.db, /mem_limit: 1g/);
-  for (const t of ['tunnel', 'quicktunnel']) { assert.match(svcs[t], /cpus: 0\.5/); assert.match(svcs[t], /mem_limit: 256m/); }
+  for (const t of ['tunnel', 'quicktunnel']) { assert.ok(Number(/cpus: ([0-9.]+)/.exec(svcs[t])[1]) <= 0.5); assert.match(svcs[t], /mem_limit: 256m/); }
   assert.ok(!/docker\.sock/.test(compose.replace(/#.*$/gm, '')));
 });
 
@@ -79,7 +93,7 @@ test('compose: networks — db only on the internal backend, cloudflared only on
   assert.match(nets, /adminlink:\n\s+driver: bridge\n\s+internal: true/);
   assert.match(svcs.game, /ADMIN_ALLOW_IPS: \$\{HPMP_PORTAL_IP:-[\d.]+\}\/32/);
   assert.match(svcs.portal, /ipv4_address: \$\{HPMP_PORTAL_IP:-[\d.]+\}/);
-  assert.match(svcs.portal, /PORTAL_MAP: "9100=game:9100,9101=game:9101,8443=api\.telegram\.org:443"/);
+  assert.match(svcs.portal, /PORTAL_MAP: "9100=game:9100,9101=game:9101,8443=api\.telegram\.org:443,8444=challenges\.cloudflare\.com:443"/);
   assert.match(svcs.game, /ADMIN_DENY_CIDRS: \$\{HPMP_EDGE_SUBNET:-[\d./]+\},\$\{HPMP_BACKEND_SUBNET:-[\d./]+\}/);
   assert.match(svcs.game, /TRUST_PROXY: cloudflare/);
   assert.match(svcs.tunnel, /TUNNEL_TOKEN: \$\{TUNNEL_TOKEN:-\}/);
@@ -131,7 +145,7 @@ test('tunnel ingress routes only /play /probe /healthz /v1/* and ends with 404',
   const cfg = read('ops/cloudflared/config.yml');
   const rules = [...cfg.matchAll(/^\s+- (?:path: (\S+)\n\s+)?service: (\S+)/gm)].map((m) => ({ path: m[1], service: m[2] }));
   assert.deepEqual(rules, [
-    { path: '^/(play|probe|healthz)$', service: 'http://game:9100' },
+    { path: '^/(play|probe|healthz|status|robots\\.txt)$', service: 'http://game:9100' },
     { path: '^/v1/', service: 'http://game:9100' },
     { path: undefined, service: 'http_status:404' },
   ]);
