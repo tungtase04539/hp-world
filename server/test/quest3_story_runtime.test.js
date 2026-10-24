@@ -51,7 +51,7 @@ test('R4: eighteen reviewed scenes use production world authority, durable dialo
       arrive(q.giver);
       let { state } = await command('start', q.id);
       let p = state.progress.find(p => p.questId === q.id);
-      assert.equal(p.choices.dialogueDefinition.version, Number(q.id.split('.')[1]) <= 3 ? 2 : 1);
+      assert.equal(p.choices.dialogueDefinition.version, q.id==='story.3.2'?3:2);
       const beforeLegacy = state.revision;
       const legacyTalk = world.perform(s, { kind: 'talk', targetId: q.giver.npcId });
       assert.ok(legacyTalk);

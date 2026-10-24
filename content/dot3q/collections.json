@@ -448,7 +448,7 @@
         "en": "Finish the story, then visit its desk to claim a title."
       },
       "giver": {
-        "npcId": "nghiem_buu"
+        "npcId": "man_ga"
       },
       "requires": {
         "questDone": "story.4.1"
@@ -461,7 +461,7 @@
           "id": "title",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "man_ga",
             "radiusM": 4
           },
           "text": {
@@ -492,7 +492,7 @@
         "en": "Finish the story, then visit its desk to claim a title."
       },
       "giver": {
-        "npcId": "nghiem_buu"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.4.2"
@@ -505,7 +505,7 @@
           "id": "title",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
@@ -536,7 +536,7 @@
         "en": "Finish the story, then visit its desk to claim a title."
       },
       "giver": {
-        "npcId": "nghiem_buu"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.4.3"
@@ -549,7 +549,7 @@
           "id": "title",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {

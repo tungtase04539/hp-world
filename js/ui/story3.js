@@ -1,5 +1,5 @@
 import { cdeImage } from './cde_art.js';
-import { createStoryPresence, storyBranches, storyBranchOption, storyTargets } from '../shared/story3.js';
+import { createStoryPresence, storyBranches, storyBranchOption, storyTargets, storyPlayable } from '../shared/story3.js';
 import { questNpcPublicPoints } from '../quest_mapbridge.js';
 import { eligible } from '../shared/quest3.js';
 import { icon } from './port-kit.js';
@@ -30,10 +30,10 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     return (lang() === 'en' ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] : ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'])[index];
   };
   const rows = () => {
-    const visible = catalog().filter(q => ['main','side','daily','weekly','season','achievement','collection'].includes(q.kind) && calendarEligible(q.calendar, now()) && (q.status === 'live' || !online && localStaging && q.status === 'reviewed')).map(q => q.status === 'reviewed' ? { ...q, status: 'live' } : q);
+    const visible = catalog().filter(q => storyPlayable(q) && ['main','side','daily','weekly','season','achievement','collection'].includes(q.kind) && calendarEligible(q.calendar, now()) && (q.status === 'live' || !online && localStaging && q.status === 'reviewed')).map(q => q.status === 'reviewed' ? { ...q, status: 'live' } : q);
     if (!online && localStaging) for (const p of progress().filter(p => p.status === 'active')) {
       const pinned = p.choices?.definition;
-      if (pinned && !visible.some(q => q.id === pinned.id)) visible.push(pinned);
+      if (storyPlayable(pinned) && !visible.some(q => q.id === pinned.id)) visible.push(pinned);
     }
     return visible;
   };
@@ -53,7 +53,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   function append(tag, value) { const e = document.createElement(tag); e.textContent = value; shell.appendChild(e); return e; }
   function button(label, run, action, optionId) {
     const b = append('button', label); b.type = 'button'; b.className = 'pc-btn'; b.style.margin = 'var(--pc-space-1)';
-    b.prepend(icon(action === 'claim' ? 'gift' : 'quest'));
+    b.prepend(icon(action === 'claim' ? 'gift' : action ? 'quest' : 'close'));
     if (action) b.dataset.storyAction = action;
     if (optionId) b.dataset.optionId = optionId;
     b.onclick = e => { e.stopPropagation(); run(); }; return b;

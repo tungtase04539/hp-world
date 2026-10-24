@@ -1055,6 +1055,57 @@
       "rewards": {},
       "deskFallback": true,
       "neighborhood": "Dư Hàng"
+    },
+    {
+      "id": "side.d4.bridge_lights",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Lúc khác ra cầu",
+        "en": "The bridge another time"
+      },
+      "summary": {
+        "vi": "Muốn thì ra cầu Hoàng Văn Thụ xem thêm. Chụp ban ngày hoặc ghé khi trời tối; việc ghép sổ không phải chờ chuyến đi này.",
+        "en": "Visit Hoang Van Thu bridge whenever you like, by day or after dark. Assembling the book does not depend on this outing."
+      },
+      "giver": {
+        "npcId": "loc_ho"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "view",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "bridge",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem lối đi và hình cầu ở mốc công cộng; đọc bảng thay ảnh cũng được.",
+            "en": "Observe the path and bridge at the public marker; reading the board counts too."
+          }
+        },
+        {
+          "id": "report",
+          "kind": "talk",
+          "target": {
+            "npcId": "loc_ho",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay về kể chú Lộc góc nào dễ nhận đường.",
+            "en": "Return and tell Mr. Loc which view makes the path clear."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Thượng Lý"
     }
   ]
 }

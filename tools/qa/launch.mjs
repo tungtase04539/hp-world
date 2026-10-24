@@ -20,13 +20,18 @@ export function args(argv = process.argv.slice(2)) {
 export const defaultOut = (name) => path.join(os.tmpdir(), 'hp-qa', name);
 
 export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'full', viewport = { width: 1280, height: 720 },
-  mobile = false, start = true, extra = '', pin = true, chromeArgs = [], qa = true, seed = null, initialStorage = null, captureNetwork = false, software = false } = {}) {
+  mobile = false, start = true, extra = '', pin = true, chromeArgs = [], qa = true, seed = null, initialStorage = null, captureNetwork = false, software = false, beforeLaunch = null } = {}) {
   const { chromium } = await import(PW);
   // KHOÁ GPU TOÀN MÁY (tools/qa/gpulock.mjs — SPEC Đợt 3 §2.0: nhiều Chrome GPU song song từng làm máy BSOD 0x133).
   // Giữ tới g.close() (hoặc tới khi tiến trình thoát). Chạy dưới `gpulock.mjs run --` thì tái nhập, không chờ.
   const { acquireGpu, gpuChromeArgs } = await import('./gpulock.mjs');   // HPW_GPU=dgpu → RTX 4060 (khoá riêng)
   // Same explicit CPU fallback as shoot.mjs --swiftshader: no hardware driver/lock.
   const releaseGpu = software ? () => {} : await acquireGpu(`launch :${port} ${quality || ''}${mobile ? ' mobile' : ''}`);
+  // Optional caller resource checks run after the GPU reservation, before any
+  // Chrome/world allocations. A rejected check never leaves the GPU reserved.
+  if (beforeLaunch) {
+    try { await beforeLaunch(); } catch (error) { releaseGpu(); throw error; }
+  }
   const br = await chromium.launch({
     executablePath: CHROME, headless: true,
     args: [...(software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader=false', ...gpuChromeArgs()]),

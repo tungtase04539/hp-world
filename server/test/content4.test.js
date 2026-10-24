@@ -49,5 +49,18 @@ test('D4 authority: outside-shift notes, calendar, cosmetics, replay and bounded
     const completed=await command('wait',wait.id);
     assert.equal(completed.progress.find(p=>p.questId===wait.id).status,'done');
     assert.equal(completed.progress.find(p=>p.questId===wait.id).choices.lastAction.skippedWait,false,'time cap does not masquerade as explicit skip');
+    for(const [i,daily] of content.daily.quests.slice(0,2).entries()){
+      arrive(daily.giver);await command('start',daily.id);
+      const branch=daily.steps[0].anyOf.find(b=>b.kind===(i===0?'goto':'talk'));
+      arrive(branch.target);
+      let state=await command(branch.kind,daily.id,`branch.${branch.id}`);
+      if(branch.kind==='talk'){
+        assert.equal(state.progress.find(p=>p.questId===daily.id).status,'active');
+        state=await command('choice',daily.id,'thanks');
+      }
+      assert.equal(state.progress.find(p=>p.questId===daily.id).status,'done');
+      await command('claim',daily.id);
+    }
+    assert.equal((await store.getState(account)).wallet.balance,3000,'both daily routes use the real authoritative ledger');
   } finally {await engine.close();await db.close();}
 });

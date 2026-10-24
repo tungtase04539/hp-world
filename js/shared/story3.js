@@ -3,6 +3,8 @@
 import { chooseDialogue, eligible } from './quest3.js';
 
 export const storyBranches = step => step ? [step, ...(step.anyOf ?? [])] : [];
+export const storyPlayable = q => q?.kind !== 'job' && Array.isArray(q?.steps) && q.steps.length > 0 &&
+  q.steps.every(s => storyBranches(s).some(b => ['goto','talk','collect','deliver','photo','wait','choice'].includes(b.kind)));
 export const storyBranchOption = (branch, suffix = '') => `branch.${branch.id}${suffix ? `.${suffix}` : ''}`;
 export function storyTargets(definitions) {
   return definitions.filter(Boolean).flatMap(q => [q.giver, ...q.steps.flatMap(s => storyBranches(s).map(b => b.target ?? (['talk', 'choice', 'wait'].includes(b.kind) ? q.giver : null)))]).filter(Boolean);

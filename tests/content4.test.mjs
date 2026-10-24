@@ -3,11 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { calendarEligible, CONTENT4_COSMETICS } from '../js/shared/content4.js';
 import { eligible, validateQuest, REWARD_ENTITLEMENTS, STARTER_ITEMS } from '../js/shared/quest3.js';
-import { storyIntent } from '../js/shared/story3.js';
+import { storyIntent, storyPlayable } from '../js/shared/story3.js';
 import { createQuest3Solo } from '../js/quest3_solo.js';
 const read = n => JSON.parse(fs.readFileSync(new URL(`../content/dot3q/${n}.json`,import.meta.url),'utf8'));
 const live = q => ({ ...structuredClone(q), status:'live' });
 const start = read('season').event.startAt;
+
+test('D4 story menu routes supported content while preserving the existing job/legacy adapters',()=>{
+  assert.ok(read('main').quests.every(storyPlayable));assert.ok(read('daily').quests.every(storyPlayable));
+  assert.equal(storyPlayable(read('jobs').quests[0]),false);
+  assert.equal(storyPlayable(read('collections').quests.find(q=>q.id==='collection.paper_lamps')),false);
+});
 
 test('D4 catalog has original reviewed scenes, neighborhood stories and two routes per daily',()=>{
   const main=read('main').quests, side=read('side').quests, daily=read('daily').quests, weekly=read('weekly').quests;
@@ -17,10 +23,28 @@ test('D4 catalog has original reviewed scenes, neighborhood stories and two rout
   for(const n of neighborhoods) assert.ok(side.some(q=>q.neighborhood===n.name));
   for(const q of [...main,...side,...daily,...weekly,...read('season').quests,...read('collections').quests]){assert.equal(q.status,'reviewed');assert.deepEqual(validateQuest(q).errors,[],q.id);}
   for(const q of daily){assert.ok(q.pacing.maxMinutes<=8);assert.ok(q.steps.some(s=>new Set(s.anyOf?.map(b=>b.kind)).size>=2));}
+  assert.equal(new Set(daily.map(q=>q.title.vi.split(' · ')[0])).size,30,'thirty distinct errands, not renamed copies of a few templates');
   assert.equal(read('collections').quests.filter(q=>q.kind==='achievement').length,30);
   assert.equal(read('collections').quests.filter(q=>q.id.startsWith('checkin.')).length,7);
   assert.equal(STARTER_ITEMS.length,4,'cosmetics must not leak into skipAll starter grant');
   assert.ok(CONTENT4_COSMETICS.every(id=>REWARD_ENTITLEMENTS.includes(id)));
+});
+
+test('D4 all thirty daily errands support both board visits and an actual desk conversation',()=>{
+  const dialogues=read('dialogues').dialogues;
+  for(const raw of read('daily').quests)for(const kind of ['goto','talk']){
+    const q=live(raw),solo=createQuest3Solo({now:()=>start});
+    const ctx={gameHour:2,position:{x:0,z:0},npcOpen:()=>false,presence:{verify:()=>true},dialogues};
+    assert.equal(solo.startQuest(q,ctx).ok,true,q.id);
+    assert.equal(solo.performStory(q,{kind,optionId:kind==='goto'?'branch.walk':'branch.ask'},ctx).ok,true,q.id);
+    if(kind==='talk'){
+      assert.equal(Object.values(solo.state.quests)[0].status,'active','asking must present the NPC answer before finishing');
+      assert.equal(solo.performStory(q,{kind:'choice',optionId:'thanks'},ctx).ok,true,q.id);
+    }
+    assert.equal(Object.values(solo.state.quests)[0].status,'done',q.id);
+    assert.equal(solo.claimQuest(q).ok,true);assert.equal(solo.state.wallet,151500);
+    assert.equal(solo.claimQuest(q).ok,false);assert.equal(solo.state.wallet,151500);
+  }
 });
 
 test('D4 event is open from the first instant through fourteen days, never after end',()=>{

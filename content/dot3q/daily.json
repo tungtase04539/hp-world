@@ -2,17 +2,17 @@
   "quests": [
     {
       "id": "daily.d4.1",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Cầu Đất",
-        "en": "Fix the direction label · Cầu Đất"
+        "vi": "Mũi tên ra ga · Cầu Đất",
+        "en": "The station arrow · Cầu Đất"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "man_ga"
@@ -24,14 +24,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "station",
+            "npcId": "man_ga",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Mũi tên rộng dễ nhìn hơn đấy. Chữ để ngay dưới, người tới sau khỏi hỏi vòng.",
+            "en": "A broad arrow is easier to see. Put its label underneath so the next visitor can find it."
           },
           "anyOf": [
             {
@@ -65,25 +65,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.1",
       "neighborhood": "Cầu Đất",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.2",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Máy Tơ",
-        "en": "Fix the direction label · Máy Tơ"
+        "vi": "Phong bì mở nắp · Máy Tơ",
+        "en": "The open envelope · Máy Tơ"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -95,14 +96,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "postoffice",
+            "npcId": "nghiem_buu",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Nắp gấp vào thôi, chưa dán nhé. Người sau còn mở ra đọc được dòng bên trong.",
+            "en": "Fold the flap without sealing it. The next reader still needs the line inside."
           },
           "anyOf": [
             {
@@ -136,25 +137,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.2",
       "neighborhood": "Máy Tơ",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.3",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Gia Viên",
-        "en": "Fix the direction label · Gia Viên"
+        "vi": "Dây buộc thiệp nhỏ · Gia Viên",
+        "en": "The little card tie · Gia Viên"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -166,14 +168,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "quanhoa",
+            "npcId": "thao_hoa",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Dây ngắn vừa đủ giữ thiệp rồi. Buộc ở mép thôi, đừng che phần lời nhắn.",
+            "en": "The short tie is enough. Tie it at the edge, leaving the message visible."
           },
           "anyOf": [
             {
@@ -207,25 +209,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.3",
       "neighborhood": "Gia Viên",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.4",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Tam Bạc",
-        "en": "Fix the direction label · Tam Bạc"
+        "vi": "Cốc tránh mép bàn · Tam Bạc",
+        "en": "A cup away from the edge · Tam Bạc"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -237,14 +240,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "lake",
+            "npcId": "yen_tra",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Cốc để lùi vào trong một chút. Quai quay ra phía ghế, ngồi xuống là cầm được.",
+            "en": "Move the cup back from the edge and turn its handle toward the seat."
           },
           "anyOf": [
             {
@@ -278,25 +281,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.4",
       "neighborhood": "Tam Bạc",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.5",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Phan Bội Châu",
-        "en": "Fix the direction label · Phan Bội Châu"
+        "vi": "Túi giấy vuông góc · Phan Bội Châu",
+        "en": "Square paper corners · Phan Bội Châu"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "truc_so"
@@ -308,14 +312,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "market",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Gấp đáy cho vuông trước đã. Cái túi đứng được thì mình mới bỏ tờ mẫu vào.",
+            "en": "Square the base first. Put the sample in once the paper bag can stand."
           },
           "anyOf": [
             {
@@ -349,25 +353,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.5",
       "neighborhood": "Phan Bội Châu",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.6",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Hoàng Văn Thụ",
-        "en": "Fix the direction label · Hoàng Văn Thụ"
+        "vi": "Lối cửa còn thoáng · Hoàng Văn Thụ",
+        "en": "Room at the entrance · Hoàng Văn Thụ"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -379,14 +384,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "cathedral",
+            "npcId": "phuc_anh",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Chừa phần cửa cho người qua. Mẫu góc ảnh đẹp mà vẫn thấy được lối đi là được.",
+            "en": "Leave room at the entrance. A good sample picture still shows the path."
           },
           "anyOf": [
             {
@@ -420,25 +425,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.6",
       "neighborhood": "Hoàng Văn Thụ",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.7",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Minh Khai",
-        "en": "Fix the direction label · Minh Khai"
+        "vi": "Trang mẫu không gập · Minh Khai",
+        "en": "An unfolded sample page · Minh Khai"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -450,14 +456,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "museum",
+            "npcId": "nghiem_buu",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Kẹp ở mép trên thôi. Góc giấy có chữ nhỏ, gập vào là người sau đọc thiếu.",
+            "en": "Clip the top edge. Folding the corner would hide its small writing."
           },
           "anyOf": [
             {
@@ -491,25 +497,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.7",
       "neighborhood": "Minh Khai",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.8",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Thượng Lý",
-        "en": "Fix the direction label · Thượng Lý"
+        "vi": "Nút buộc trên tấm mẫu · Thượng Lý",
+        "en": "A knot on the sample · Thượng Lý"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -521,14 +528,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "bridge",
+            "npcId": "binh_giao",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Kéo nhẹ hai đầu là biết nút có chắc không. Mình chỉ xem tấm mẫu ở bảng thôi nhé.",
+            "en": "A gentle pull shows whether the knot holds. Use only the sample on the board."
           },
           "anyOf": [
             {
@@ -562,25 +569,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.8",
       "neighborhood": "Thượng Lý",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.9",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Vạn Mỹ",
-        "en": "Fix the direction label · Vạn Mỹ"
+        "vi": "Nhãn túi quay ra · Vạn Mỹ",
+        "en": "A label facing outward · Vạn Mỹ"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -592,14 +600,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "port",
+            "npcId": "binh_giao",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Nhãn quay chữ ra ngoài, mép dán đừng lật. Nhìn một cái là biết túi mẫu nào.",
+            "en": "Turn the label outward and keep its edge flat so the sample bag is easy to find."
           },
           "anyOf": [
             {
@@ -633,25 +641,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.9",
       "neighborhood": "Vạn Mỹ",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.10",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · An Biên",
-        "en": "Fix the direction label · An Biên"
+        "vi": "Mép giấy giữ khô · An Biên",
+        "en": "A dry paper edge · An Biên"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -663,14 +672,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "dennghe",
+            "npcId": "thao_hoa",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Để tờ lót cách chỗ nước đọng một chút. Còn góc khô thì người sau vẫn cầm được.",
+            "en": "Keep the liner clear of the wet patch. Leave a dry corner for the next reader."
           },
           "anyOf": [
             {
@@ -704,25 +713,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.10",
       "neighborhood": "An Biên",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.11",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Hàng Kênh",
-        "en": "Fix the direction label · Hàng Kênh"
+        "vi": "Hộp chỉ chia màu · Hàng Kênh",
+        "en": "Thread sorted by color · Hàng Kênh"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -734,14 +744,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "dinhhk",
+            "npcId": "nghiem_buu",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi tháo cả hộp ra tìm.",
+            "en": "Keep each spool by its matching sample so nobody has to empty the whole box."
           },
           "anyOf": [
             {
@@ -775,25 +785,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.11",
       "neighborhood": "Hàng Kênh",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.12",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Sửa nhãn hướng · Dư Hàng",
-        "en": "Fix the direction label · Dư Hàng"
+        "vi": "Quạt giấy gấp đều · Dư Hàng",
+        "en": "An evenly folded fan · Dư Hàng"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "truc_so"
@@ -805,14 +816,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "chuahang",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
-            "vi": "Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.",
-            "en": "Read the label arrow or confirm with the attendant."
+            "vi": "Nếp rộng bằng nhau thì quạt mở dễ. Đừng ép thật chặt, giấy cũ lại rách mất.",
+            "en": "Equal folds open easily. Do not press the old paper too hard."
           },
           "anyOf": [
             {
@@ -846,25 +857,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.12",
       "neighborhood": "Dư Hàng",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.13",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Cầu Đất",
-        "en": "Keep a page from blowing away · Cầu Đất"
+        "vi": "Ghế cho khách muộn · Cầu Đất",
+        "en": "A seat for a late arrival · Cầu Đất"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "man_ga"
@@ -876,14 +888,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "station",
+            "npcId": "man_ga",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Ghế để sát cạnh bàn, chừa lối khách xuống tàu. Tới muộn cũng có chỗ nghỉ chân.",
+            "en": "Keep the seat beside the desk and clear of arriving passengers."
           },
           "anyOf": [
             {
@@ -917,25 +929,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.13",
       "neighborhood": "Cầu Đất",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.14",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Máy Tơ",
-        "en": "Keep a page from blowing away · Máy Tơ"
+        "vi": "Bản chép rõ màu mực · Máy Tơ",
+        "en": "A clear ink sample · Máy Tơ"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -947,14 +960,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "postoffice",
+            "npcId": "nghiem_buu",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Nét đậm vừa đủ đọc thôi. Chừa mép trắng để người tới sau ghi thêm một dòng.",
+            "en": "Use a readable line and leave a blank margin for the next person."
           },
           "anyOf": [
             {
@@ -988,25 +1001,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.14",
       "neighborhood": "Máy Tơ",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.15",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Gia Viên",
-        "en": "Keep a page from blowing away · Gia Viên"
+        "vi": "Thiệp hướng chữ ra ngoài · Gia Viên",
+        "en": "A card with visible words · Gia Viên"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1018,14 +1032,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "quanhoa",
+            "npcId": "thao_hoa",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Thiệp treo ngang tầm mắt. Người đi qua mở được mà không phải kéo cả bó dây.",
+            "en": "Hang the card within easy reach so it opens without pulling the whole tie."
           },
           "anyOf": [
             {
@@ -1059,25 +1073,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.15",
       "neighborhood": "Gia Viên",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.16",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Tam Bạc",
-        "en": "Keep a page from blowing away · Tam Bạc"
+        "vi": "Tờ lót dưới khay · Tam Bạc",
+        "en": "A liner under the tray · Tam Bạc"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -1089,14 +1104,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "lake",
+            "npcId": "yen_tra",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Tờ lót nằm dưới khay, không đặt lên lời nhắn. Cái góc giấy khô ấy để cầm nhấc lên.",
+            "en": "Keep the liner under the tray and the note visible. Leave its dry corner free."
           },
           "anyOf": [
             {
@@ -1130,25 +1145,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.16",
       "neighborhood": "Tam Bạc",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.17",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Phan Bội Châu",
-        "en": "Keep a page from blowing away · Phan Bội Châu"
+        "vi": "Vải lót trong giỏ · Phan Bội Châu",
+        "en": "A basket liner · Phan Bội Châu"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "truc_so"
@@ -1160,14 +1176,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "market",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Vuốt mép vải vào trong một chút. Đồ mẫu không mắc vào đó thì xách giỏ mới gọn.",
+            "en": "Tuck in the liner edge so it does not catch the sample."
           },
           "anyOf": [
             {
@@ -1201,25 +1217,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.17",
       "neighborhood": "Phan Bội Châu",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.18",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Hoàng Văn Thụ",
-        "en": "Keep a page from blowing away · Hoàng Văn Thụ"
+        "vi": "Góc ảnh chừa chỗ đứng · Hoàng Văn Thụ",
+        "en": "A picture with room to stand · Hoàng Văn Thụ"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -1231,14 +1248,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "cathedral",
+            "npcId": "phuc_anh",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Khung có một khoảng trống cạnh lối đi nhé. Người tới sau nhìn là biết đứng chỗ nào.",
+            "en": "Leave space beside the path in the frame so the next visitor knows where to stand."
           },
           "anyOf": [
             {
@@ -1272,25 +1289,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.18",
       "neighborhood": "Hoàng Văn Thụ",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.19",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Minh Khai",
-        "en": "Keep a page from blowing away · Minh Khai"
+        "vi": "Bìa đỡ trang sổ · Minh Khai",
+        "en": "A page support · Minh Khai"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -1302,14 +1320,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "museum",
+            "npcId": "nghiem_buu",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Tấm bìa để dưới trang đang đọc. Sổ cũ có chỗ đỡ thì khỏi phải bẻ gáy cho phẳng.",
+            "en": "Support the page with cardboard instead of bending the old book flat."
           },
           "anyOf": [
             {
@@ -1343,25 +1361,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.19",
       "neighborhood": "Minh Khai",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.20",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Thượng Lý",
-        "en": "Keep a page from blowing away · Thượng Lý"
+        "vi": "Chữ ở mốc chân cầu · Thượng Lý",
+        "en": "Words at the bridge marker · Thượng Lý"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -1373,14 +1392,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "bridge",
+            "npcId": "binh_giao",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Chữ mẫu phải đọc được từ chỗ đứng công cộng. Không cần tới sát lan can đâu.",
+            "en": "The sample should be readable from the public standing point."
           },
           "anyOf": [
             {
@@ -1414,25 +1433,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.20",
       "neighborhood": "Thượng Lý",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.21",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Vạn Mỹ",
-        "en": "Keep a page from blowing away · Vạn Mỹ"
+        "vi": "Dây vải không xoắn · Vạn Mỹ",
+        "en": "An untwisted cloth tie · Vạn Mỹ"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -1444,14 +1464,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "port",
+            "npcId": "binh_giao",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Trải dây cho phẳng rồi mới xem mẫu buộc. Một chỗ xoắn nhỏ cũng che mất nét vẽ.",
+            "en": "Flatten the cloth tie before reading its knot sample; a twist can hide the drawing."
           },
           "anyOf": [
             {
@@ -1485,25 +1505,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.21",
       "neighborhood": "Vạn Mỹ",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.22",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · An Biên",
-        "en": "Keep a page from blowing away · An Biên"
+        "vi": "Một góc cho tờ nhắn · An Biên",
+        "en": "A corner for a note · An Biên"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1515,14 +1536,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "dennghe",
+            "npcId": "thao_hoa",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Chừa góc trống bên cạnh tờ mẫu. Ai muốn góp thêm lời thì có chỗ đặt giấy vào.",
+            "en": "Leave a clear corner beside the sample for another note."
           },
           "anyOf": [
             {
@@ -1556,25 +1577,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.22",
       "neighborhood": "An Biên",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.23",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Hàng Kênh",
-        "en": "Keep a page from blowing away · Hàng Kênh"
+        "vi": "Sợi chỉ xanh để lại · Hàng Kênh",
+        "en": "A blue thread kept aside · Hàng Kênh"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -1586,14 +1608,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "dinhhk",
+            "npcId": "nghiem_buu",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Sợi xanh chưa dùng hết thì quấn vào tấm bìa nhỏ. Người sau nhìn màu là lấy đúng cuộn.",
+            "en": "Wind the spare blue thread onto its little card so the next person can find it."
           },
           "anyOf": [
             {
@@ -1627,25 +1649,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.23",
       "neighborhood": "Hàng Kênh",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.24",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Giữ giấy khỏi gió · Dư Hàng",
-        "en": "Keep a page from blowing away · Dư Hàng"
+        "vi": "Quạt giấy có quai cầm · Dư Hàng",
+        "en": "A paper fan handle · Dư Hàng"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "truc_so"
@@ -1657,14 +1680,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "chuahang",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.",
-            "en": "Inspect the fold or ask how to clip the page."
+            "vi": "Quai gấp dày hơn phần cánh một chút. Cầm được ở đó thì nếp quạt khỏi nhàu.",
+            "en": "Make the handle slightly thicker so the folded fan stays neat."
           },
           "anyOf": [
             {
@@ -1698,25 +1721,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.24",
       "neighborhood": "Dư Hàng",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.25",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ cho người ghé · Cầu Đất",
-        "en": "Room for a visitor · Cầu Đất"
+        "vi": "Bút chì nét mềm · Cầu Đất",
+        "en": "A gentle pencil line · Cầu Đất"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1728,14 +1752,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "station",
+            "npcId": "man_ga",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem sơ đồ chỗ ngồi trên bảng hoặc hỏi người trực.",
-            "en": "Read the seating diagram or ask the attendant."
+            "vi": "Nét chì nhẹ là đọc được rồi. Giấy mỏng, đè tay quá lại hằn sang trang bên dưới.",
+            "en": "A light pencil line is enough. Pressing hard marks the thin page beneath."
           },
           "anyOf": [
             {
@@ -1769,25 +1793,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.25",
       "neighborhood": "Cầu Đất",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.26",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ cho người ghé · Máy Tơ",
-        "en": "Room for a visitor · Máy Tơ"
+        "vi": "Tem giấy hình đèn · Máy Tơ",
+        "en": "A paper lamp stamp · Máy Tơ"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -1799,14 +1824,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "postoffice",
+            "npcId": "nghiem_buu",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem sơ đồ chỗ ngồi trên bảng hoặc hỏi người trực.",
-            "en": "Read the seating diagram or ask the attendant."
+            "vi": "Hình đèn chừa nét phía lối vào. Mẫu này để vui thôi, không phải tem gửi thư thật.",
+            "en": "Leave a gap by the drawn doorway. This is a paper decoration, not a postage stamp."
           },
           "anyOf": [
             {
@@ -1840,25 +1865,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.26",
       "neighborhood": "Máy Tơ",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.27",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ cho người ghé · Gia Viên",
-        "en": "Room for a visitor · Gia Viên"
+        "vi": "Mẩu giấy thử màu · Gia Viên",
+        "en": "A color-test scrap · Gia Viên"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1870,14 +1896,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "quanhoa",
+            "npcId": "thao_hoa",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem sơ đồ chỗ ngồi trên bảng hoặc hỏi người trực.",
-            "en": "Read the seating diagram or ask the attendant."
+            "vi": "Thử màu trên mẩu rời trước nhé. Hợp rồi mới dùng, khỏi phải tẩy lên trang sổ cũ.",
+            "en": "Test the color on a spare scrap first, keeping the old notebook clean."
           },
           "anyOf": [
             {
@@ -1911,25 +1937,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.27",
       "neighborhood": "Gia Viên",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.28",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ cho người ghé · Tam Bạc",
-        "en": "Room for a visitor · Tam Bạc"
+        "vi": "Đĩa nhỏ dưới cốc · Tam Bạc",
+        "en": "A little saucer · Tam Bạc"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -1941,14 +1968,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "lake",
+            "npcId": "yen_tra",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem sơ đồ chỗ ngồi trên bảng hoặc hỏi người trực.",
-            "en": "Read the seating diagram or ask the attendant."
+            "vi": "Đĩa để vừa dưới đáy cốc, quai cốc vẫn quay ra. Có nhấc lên cũng không vướng tay.",
+            "en": "Center the saucer and keep the cup handle facing outward."
           },
           "anyOf": [
             {
@@ -1982,25 +2009,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.28",
       "neighborhood": "Tam Bạc",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.29",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ cho người ghé · Phan Bội Châu",
-        "en": "Room for a visitor · Phan Bội Châu"
+        "vi": "Nhãn gói hàng dễ đọc · Phan Bội Châu",
+        "en": "A readable parcel label · Phan Bội Châu"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "truc_so"
@@ -2012,14 +2040,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "market",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem sơ đồ chỗ ngồi trên bảng hoặc hỏi người trực.",
-            "en": "Read the seating diagram or ask the attendant."
+            "vi": "Chữ trên nhãn để cùng một chiều với miệng túi. Mở gói lên là đọc được luôn.",
+            "en": "Align the label with the bag opening so it can be read as the parcel opens."
           },
           "anyOf": [
             {
@@ -2053,25 +2081,26 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.29",
       "neighborhood": "Phan Bội Châu",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     },
     {
       "id": "daily.d4.30",
-      "version": 2,
+      "version": 3,
       "kind": "daily",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ cho người ghé · Hoàng Văn Thụ",
-        "en": "Room for a visitor · Hoàng Văn Thụ"
+        "vi": "Khung ảnh chừa lời nhắn · Hoàng Văn Thụ",
+        "en": "A frame with room for words · Hoàng Văn Thụ"
       },
       "summary": {
-        "vi": "Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.",
-        "en": "Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed."
+        "vi": "Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.",
+        "en": "Choose the sample board or the desk. Planned under eight minutes, with no purchase."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -2083,14 +2112,14 @@
       "steps": [
         {
           "id": "one_way",
-          "kind": "goto",
+          "kind": "talk",
           "target": {
-            "landmarkId": "cathedral",
+            "npcId": "phuc_anh",
             "radiusM": 4
           },
           "text": {
-            "vi": "Xem sơ đồ chỗ ngồi trên bảng hoặc hỏi người trực.",
-            "en": "Read the seating diagram or ask the attendant."
+            "vi": "Chừa phần dưới ảnh cho một dòng chữ. Cảnh vẫn rộng, người sau vẫn biết chuyện ở đâu.",
+            "en": "Leave a line beneath the picture for a note without crowding the view."
           },
           "anyOf": [
             {
@@ -2124,9 +2153,10 @@
         "money": 1500
       },
       "deskFallback": true,
+      "dialogueId": "dialogue.daily.30",
       "neighborhood": "Hoàng Văn Thụ",
       "pacing": {
-        "minMinutes": 3,
+        "minMinutes": 1,
         "maxMinutes": 8
       }
     }

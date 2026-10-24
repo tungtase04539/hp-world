@@ -84,10 +84,13 @@ export async function init(ctx) {
     try {
       story?.hide();
       await solo?.enableQuests();
-      const { createQuestBook } = await import('./ui/questbook3.js');
+      const { createQuestBook, questAction, storyPlayable } = await import('./ui/questbook3.js');
       if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: render, onAction: async (kind, q) => {
         if (busy) return; busy = true;
-        try { await openStory(q.id); } catch (_) { unavailable(); } finally { busy = false; }
+        try {
+          if (storyPlayable(q)) await openStory(q.id);
+          else { await questAction(kind,q,{qnet,solo,gameHour:ctx.dayNight.hours});emit('demo:quest',{id:q.id,action:kind});render(); }
+        } catch (_) { unavailable(); } finally { busy = false; }
       } });
       if (!online) {
         const entries = await Promise.all(['main', 'side', 'daily', 'weekly', 'jobs', 'collections', 'season'].filter(name => !ctx.quest3Content[name]).map(async name => {

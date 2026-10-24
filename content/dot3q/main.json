@@ -2,7 +2,7 @@
   "quests": [
     {
       "id": "story.1.1",
-      "version": 3,
+      "version": 4,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -50,12 +50,12 @@
           "id": "d4_compare",
           "kind": "deliver",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "thao_hoa",
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang trang giấy sang bác Nghiêm đối chiếu dấu gấp rồi về báo cô Mận. Bác giữ bản chép, bạn mang câu trả lời về ga.",
-            "en": "Take the page to Mr. Nghiem to compare its fold, then report to Ms. Man. He keeps a copy; bring his answer back to the station."
+            "vi": "Mang trang giấy sang Thảo ở Quán Hoa, đối chiếu mẫu dấu gấp bác Nghiêm gửi nhờ. Thảo giữ bản chép; bạn mang câu trả lời về cô Mận ở ga.",
+            "en": "Take the page to Thao at Quan Hoa and compare the fold sample Mr. Nghiem left there. Thao keeps the copy; bring the answer back to Ms. Man at the station."
           }
         },
         {
@@ -404,8 +404,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang bản chép lời nhắn trong giỏ tới bảng công cộng trước Nhà thờ lớn. Đặt đúng ngăn rồi về báo bác Trúc, không giao cho người qua đường.",
-            "en": "Take the basket note copy to the public board outside the cathedral. Leave it in its marked slot, then report to Ms. Truc."
+            "vi": "Mang bản chép lời nhắn trong giỏ tới bảng công cộng trước Nhà thờ lớn. Đặt đúng ngăn rồi về báo bác Trực, không giao cho người qua đường.",
+            "en": "Take the basket note copy to the public board outside the cathedral. Leave it in its marked slot, then report to Mr. Truc."
           }
         },
         {
@@ -595,7 +595,7 @@
     },
     {
       "id": "story.3.2",
-      "version": 3,
+      "version": 4,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -633,12 +633,12 @@
           "id": "evening",
           "kind": "wait",
           "text": {
-            "vi": "Tới điểm ngắm cầu Hoàng Văn Thụ, chờ giờ game 17–22 hoặc bỏ qua chờ để chụp lúc khác.",
-            "en": "Reach the Hoang Van Thu bridge viewpoint. Wait for game hours 17–22, or skip the wait to take a daylight photo."
+            "vi": "Hẹn xem cầu lúc trời tối. Chờ ở bàn tin tối đa 2 phút thật, hoặc đọc lời nhắn để xem bản chép trước.",
+            "en": "Arrange to see the bridge after dark. Wait at the desk for at most two real minutes, or read the note and inspect the copy first."
           },
           "target": {
-            "landmarkId": "bridge",
-            "radiusM": 25
+            "npcId": "loc_ho",
+            "radiusM": 4
           },
           "when": {
             "hourRange": [
@@ -657,11 +657,11 @@
           "id": "search",
           "kind": "photo",
           "text": {
-            "vi": "Đứng tại điểm công cộng gần cầu, chụp cây cầu; chọn khung còn thấy được lối đi.",
-            "en": "Photograph the bridge from the public viewpoint, framing the path as well."
+            "vi": "Đọc bản chép ảnh cầu ở bảng Nhà hát lớn, nhất là phần lối đi và lời hẹn. Ghép sổ trước; lúc khác ra cầu chụp thêm.",
+            "en": "Read the bridge-photo copy at the Opera House board, especially its path and meeting note. Assemble the book first; visit the bridge another time."
           },
           "target": {
-            "landmarkId": "bridge",
+            "landmarkId": "opera",
             "radiusM": 25
           }
         },
@@ -757,7 +757,7 @@
     },
     {
       "id": "story.4.1",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -766,11 +766,11 @@
         "en": "The button in the envelope"
       },
       "summary": {
-        "vi": "Hàng Kênh · Chiếc cúc trong phong bì. Theo nét đèn trong cuốn sổ.",
-        "en": "Hàng Kênh · The button in the envelope. Follow the lamp in the book."
+        "vi": "Hàng Kênh · Cô Mận nhờ mang tập sổ cũ bác Nghiêm gửi sang bác Trực; trên đường ghé xem mẫu cúc.",
+        "en": "Hang Kenh · Ms. Man asks you to take Mr. Nghiem’s old notebook to Mr. Truc and inspect a button sample on the way."
       },
       "giver": {
-        "npcId": "nghiem_buu"
+        "npcId": "man_ga"
       },
       "requires": {
         "questDone": "story.3.3"
@@ -783,7 +783,7 @@
           "id": "opening",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "man_ga",
             "radiusM": 4
           },
           "text": {
@@ -807,12 +807,12 @@
           "id": "closing",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
+            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
           }
         }
       ],
@@ -827,7 +827,7 @@
     },
     {
       "id": "story.4.2",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -836,11 +836,11 @@
         "en": "A different thread"
       },
       "summary": {
-        "vi": "Hàng Kênh · Sợi chỉ không cùng màu. Theo nét đèn trong cuốn sổ.",
-        "en": "Hàng Kênh · A different thread. Follow the lamp in the book."
+        "vi": "Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.",
+        "en": "Hang Kenh · Mr. Truc holds Mr. Nghiem’s notebook and asks you to take a button sample to the public board."
       },
       "giver": {
-        "npcId": "nghiem_buu"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.4.1"
@@ -853,7 +853,7 @@
           "id": "opening",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
@@ -877,12 +877,12 @@
           "id": "closing",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
+            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
           }
         }
       ],
@@ -897,7 +897,7 @@
     },
     {
       "id": "story.4.3",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -906,11 +906,11 @@
         "en": "A coat to wear again"
       },
       "summary": {
-        "vi": "Hàng Kênh · Áo vá để mặc tiếp. Theo nét đèn trong cuốn sổ.",
-        "en": "Hàng Kênh · A coat to wear again. Follow the lamp in the book."
+        "vi": "Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.",
+        "en": "Hang Kenh · Mr. Truc holds Mr. Nghiem’s notebook and asks you to take a button sample to the public board."
       },
       "giver": {
-        "npcId": "nghiem_buu"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.4.2"
@@ -923,7 +923,7 @@
           "id": "opening",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
@@ -947,12 +947,12 @@
           "id": "closing",
           "kind": "talk",
           "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "truc_so",
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
+            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
           }
         }
       ],
@@ -967,7 +967,7 @@
     },
     {
       "id": "story.5.1",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -1037,7 +1037,7 @@
     },
     {
       "id": "story.5.2",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -1107,7 +1107,7 @@
     },
     {
       "id": "story.5.3",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -1177,7 +1177,7 @@
     },
     {
       "id": "story.6.1",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -1247,7 +1247,7 @@
     },
     {
       "id": "story.6.2",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",
@@ -1317,7 +1317,7 @@
     },
     {
       "id": "story.6.3",
-      "version": 2,
+      "version": 3,
       "kind": "main",
       "status": "reviewed",
       "phase": "personal",

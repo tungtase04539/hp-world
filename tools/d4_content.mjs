@@ -112,23 +112,35 @@ const scenes = [
    'Mình vẽ ánh đèn ra ngoài, giữ nguyên lối hở. Thảo cất sổ ở bàn tin, cạnh một tờ giấy sạch. “Đi chơi tiếp đi, lúc nào mỏi chân lại ghé.” Phố vẫn còn chỗ ngồi.',
    'We draw light spilling outward and keep the gap. Thao leaves the book beside a fresh sheet. There is always a place to return to.'],
 ];
+// Chapter 3 ends on page 7; the new keepsakes continue from page 8.
+for(const scene of scenes)for(let i=0;i<scene.length;i++)if(typeof scene[i]==='string')scene[i]=scene[i].replace(/(trang |page )(7|8|9|10|11)\b/gi,(_m,p,n)=>p+(Number(n)+1));
 const main = read('main'); main.quests = main.quests.filter(q => /^story\.[1-3]\.[1-3]$/.test(q.id));
 for (const q of main.quests) {
-  q.version = 3; q.deskFallback = true; q.pacing={minMinutes:5,maxMinutes:10};
+  q.version = ['story.1.1','story.3.2'].includes(q.id)?4:3; q.deskFallback = true; q.pacing={minMinutes:5,maxMinutes:10};
   q.steps=q.steps.filter(s=>!s.id.startsWith('d4_'));
   const added={
-    'story.1.1':step('d4_compare','deliver',npc('nghiem_buu'),'Mang trang giấy sang bác Nghiêm đối chiếu dấu gấp rồi về báo cô Mận. Bác giữ bản chép, bạn mang câu trả lời về ga.','Take the page to Mr. Nghiem to compare its fold, then report to Ms. Man. He keeps a copy; bring his answer back to the station.'),
+    'story.1.1':step('d4_compare','deliver',npc('thao_hoa'),'Mang trang giấy sang Thảo ở Quán Hoa, đối chiếu mẫu dấu gấp bác Nghiêm gửi nhờ. Thảo giữ bản chép; bạn mang câu trả lời về cô Mận ở ga.','Take the page to Thao at Quan Hoa and compare the fold sample Mr. Nghiem left there. Thao keeps the copy; bring the answer back to Ms. Man at the station.'),
     'story.1.2':step('d4_sample','collect',target('cathedral'),'Ghé bảng công cộng trước Nhà thờ lớn lấy bản chép dấu gấp cô Mận gửi nhờ. Mang về bác Nghiêm so với phong bì; giữ lối vào thông thoáng.','Collect Ms. Man’s fold copy at the public board outside the cathedral. Return it to Mr. Nghiem to compare the envelope, keeping the entrance clear.'),
     'story.1.3':step('d4_copy','photo',target('cathedral'),'Ghé bảng công cộng trước Nhà thờ lớn xem bản sao dấu đèn Thảo gửi. Đọc bảng cũng được; về kể lại chữ nào cần viết rõ hơn.','View Thao’s lamp copy at the public board outside the cathedral. Reading counts too; return and say which words need to be clearer.'),
     'story.2.1':step('d4_seat','collect',target('market'),'Ghé bảng Chợ Sắt lấy sơ đồ chỗ ngồi bác Lộc nhờ giữ. Mang về so với hình ghế trong sổ; giữ lối chợ thông thoáng.','Collect the seating sketch at the market board for Mr. Loc. Compare it with the book’s bench sketch and keep the market path clear.'),
-    'story.2.2':step('d4_label','deliver',target('cathedral'),'Mang bản chép lời nhắn trong giỏ tới bảng công cộng trước Nhà thờ lớn. Đặt đúng ngăn rồi về báo bác Trúc, không giao cho người qua đường.','Take the basket note copy to the public board outside the cathedral. Leave it in its marked slot, then report to Ms. Truc.'),
+    'story.2.2':step('d4_label','deliver',target('cathedral'),'Mang bản chép lời nhắn trong giỏ tới bảng công cộng trước Nhà thờ lớn. Đặt đúng ngăn rồi về báo bác Trực, không giao cho người qua đường.','Take the basket note copy to the public board outside the cathedral. Leave it in its marked slot, then report to Mr. Truc.'),
   }[q.id];
   if(added)q.steps.splice(q.steps.findIndex(s=>s.id==='closing'),0,added);
+  if(q.id==='story.3.2'){
+    const evening=q.steps.find(s=>s.kind==='wait'),search=q.steps.find(s=>s.id==='search');
+    evening.target=npc('loc_ho');evening.text=L('Hẹn xem cầu lúc trời tối. Chờ ở bàn tin tối đa 2 phút thật, hoặc đọc lời nhắn để xem bản chép trước.','Arrange to see the bridge after dark. Wait at the desk for at most two real minutes, or read the note and inspect the copy first.');
+    search.target={landmarkId:'opera',radiusM:25};search.text=L('Đọc bản chép ảnh cầu ở bảng Nhà hát lớn, nhất là phần lối đi và lời hẹn. Ghép sổ trước; lúc khác ra cầu chụp thêm.','Read the bridge-photo copy at the Opera House board, especially its path and meeting note. Assemble the book first; visit the bridge another time.');
+  }
   for (const s of q.steps) if (s.kind === 'wait') { s.maxWaitS = 120; s.skippable = true; s.hint = L('Chờ tối đa 2 phút thật, hoặc chọn đọc lời nhắn để đi tiếp ngay.', 'Wait at most two real minutes, or read the note to continue now.'); }
 }
-const dialogues = read('dialogues'); dialogues.dialogues = dialogues.dialogues.filter(d => !/^dialogue\.[4-6]_/.test(d.id));
+const dialogues = read('dialogues'); dialogues.dialogues = dialogues.dialogues.filter(d => !/^dialogue\.[4-6]_/.test(d.id)&&!d.id.startsWith('dialogue.daily.'));
+const bridgeDialogue=dialogues.dialogues.find(d=>d.id==='dialogue.3_2');bridgeDialogue.version=3;
+bridgeDialogue.nodes.find(n=>n.id==='task').text=L('Ảnh mẫu ở bảng Nhà hát lớn đấy. Xem lối đi rồi về ghép sổ; lúc khác mình ra cầu ngắm đèn.','The copy is at the Opera House board. Check its path and return; the bridge lights can wait.');
+bridgeDialogue.nodes.find(n=>n.id==='midway').text=L('Chưa tiện ra cầu thì xem ảnh mẫu ở Nhà hát lớn. Chú giữ trang 7; mình ghép sổ trước nhé.','Read the copy at the Opera House first. I will keep page 7; the bridge can wait.');
 for (const s of scenes) {
-  const [ch,sc,ward,who,originalLandmark,title,enTitle,hook,enHook,setup,enSetup,originalAction,originalEnAction,turn,enTurn,warm,enWarm] = s;
+  const [ch,sc,ward,originalWho,originalLandmark,title,enTitle,hook,enHook,setup,enSetup,originalAction,originalEnAction,turn,enTurn,warm,enWarm] = s;
+  const who=ch===4?(sc===1?'man_ga':'truc_so'):originalWho;
+  const closingWho=ch===4?'truc_so':who;
   // The keepsakes remain at their neighborhood desk. Only their paper copies
   // travel to another public board, giving each scene an actual walking errand.
   const lm = ch === 5 ? 'cathedral' : ch === 6 ? 'station' : originalLandmark;
@@ -136,11 +148,11 @@ for (const s of scenes) {
   const enAction = ch === 5 ? 'Visit the public board outside the cathedral for Yen’s cup sketch. Keep the entrance clear. Reading can replace a photo.' : ch === 6 ? 'Visit the Hai Phong station board for Thao’s card copy for new arrivals. Collect the sample or read the board as the current step asks.' : originalEnAction;
   const id = `story.${ch}.${sc}`, dId = `dialogue.${ch}_${sc}`;
   const actionKind = sc === 1 ? 'collect' : sc === 2 ? 'deliver' : 'photo';
-  const steps = [step('opening','talk',npc(who),'Ghé bàn tin, nghe chuyện trang sổ tiếp theo.','Visit the desk and hear about the next page.'),step('search',actionKind,target(lm),action,enAction),step('closing','talk',npc(who),'Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.','Return, read the reverse and choose how to keep the keepsake.')];
-  main.quests.push(quest(id,'main',L(title,enTitle),L(`${ward} · ${title}. Theo nét đèn trong cuốn sổ.`,`${ward} · ${enTitle}. Follow the lamp in the book.`),who,steps,{dialogueId:dId,requires:{questDone:sc===1?`story.${ch-1}.3`:`story.${ch}.${sc-1}`},neighborhood:ward,pacing:{minMinutes:5,maxMinutes:10}}));
+  const steps = [step('opening','talk',npc(who),'Ghé bàn tin, nghe chuyện trang sổ tiếp theo.','Visit the desk and hear about the next page.'),step('search',actionKind,target(lm),action,enAction),step('closing','talk',npc(closingWho),ch===4?'Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.':'Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.',ch===4?'Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake.':'Return, read the reverse and choose how to keep the keepsake.')];
+  main.quests.push(quest(id,'main',L(title,enTitle),ch===4?(sc===1?L('Hàng Kênh · Cô Mận nhờ mang tập sổ cũ bác Nghiêm gửi sang bác Trực; trên đường ghé xem mẫu cúc.','Hang Kenh · Ms. Man asks you to take Mr. Nghiem’s old notebook to Mr. Truc and inspect a button sample on the way.'):L('Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.','Hang Kenh · Mr. Truc holds Mr. Nghiem’s notebook and asks you to take a button sample to the public board.')):L(`${ward} · ${title}. Theo nét đèn trong cuốn sổ.`,`${ward} · ${enTitle}. Follow the lamp in the book.`),who,steps,{version:3,dialogueId:dId,requires:{questDone:sc===1?`story.${ch-1}.3`:`story.${ch}.${sc-1}`},neighborhood:ward,pacing:{minMinutes:5,maxMinutes:10}}));
   const option = (id, vi, en, next) => ({id,text:L(vi,en),...(next?{next}:{})});
-  const node = (id,vi,en,options) => ({id,speakerId:who,...(['start','object','reveal','settle'].includes(id)?{narration:true}:{}),text:L(vi,en),options});
-  dialogues.dialogues.push({id:dId,version:1,entry:'start',facts:[{label:'HU_CAU',text:L('Nhân vật, kỷ vật và lời nhắn đều tự sáng tác.','Characters, keepsakes and notes are original fiction.')}],nodes:[
+  const node = (id,vi,en,options) => ({id,speakerId:['reveal','reply_a','reply_b','settle'].includes(id)?closingWho:who,...(['start','object','reveal','settle'].includes(id)?{narration:true}:{}),text:L(vi,en),options});
+  dialogues.dialogues.push({id:dId,version:2,entry:'start',facts:[{label:'HU_CAU',text:L('Nhân vật, kỷ vật và lời nhắn đều tự sáng tác.','Characters, keepsakes and notes are original fiction.')}],nodes:[
     node('start',hook,enHook,[option('look','Cho mình xem kỹ một chút nhé.','May I take a closer look?','object'),option('ask','Chuyện này bắt đầu từ đâu?','How did this start?','memory'),option('report','Mình quay lại đọc lời nhắn.','I am back to read the note.','reveal')]),
     node('object',setup,enSetup,[option('consider','Mình thử đọc cả mặt sau nhé.','Let us read the reverse too.','task')]),
     node('memory','Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.','Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear.',[option('continue','Mình xem dấu nhỏ trước đã.','Let us check the little mark first.','object')]),
@@ -152,7 +164,7 @@ for (const s of scenes) {
     node('settle',warm,enWarm,[option('done','Ừ, lúc nào tiện mình lại ghé.','Yes, I will drop by again.')]),
   ]});
 }
-write('main',main); write('dialogues',dialogues);
+write('main',main);
 
 const places = [
  ['station','man_ga','Cầu Đất','Mẩu vé gấp làm dấu sách','A folded ticket bookmark','Gấp tờ vé mẫu thành dấu sách, rồi đưa lại bàn tin.','Fold the sample ticket into a bookmark and return it.'],
@@ -169,16 +181,45 @@ const places = [
  ['chuahang','truc_so','Dư Hàng','Tờ giấy làm quạt','A paper fan','Xem nếp gấp quạt ở bảng công cộng bên ngoài rồi mang mẫu về.','Inspect the fan fold at the outside public board and return the sample.'],
 ];
 const side = {quests:places.map(([lm,who,ward,title,enTitle,action,enAction],i)=>quest(`side.d4.${i+1}`,'side',L(title,enTitle),L(`${ward} · Một việc nhỏ, có người chờ để cùng làm.`,`${ward} · A small errand to share.`),who,[step('opening','talk',npc(who),'Có món này, bạn xem giúp mình nhé.','Could you help me look at this?'),step('search','collect',target(lm),action,enAction),step('closing','deliver',npc(who),'Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.','Return the sample to the desk, keeping its fold for the next visitor.')],{neighborhood:ward}))};
+side.quests.push(quest('side.d4.bridge_lights','side',L('Lúc khác ra cầu','The bridge another time'),L('Muốn thì ra cầu Hoàng Văn Thụ xem thêm. Chụp ban ngày hoặc ghé khi trời tối; việc ghép sổ không phải chờ chuyến đi này.','Visit Hoang Van Thu bridge whenever you like, by day or after dark. Assembling the book does not depend on this outing.'),'loc_ho',[step('view','photo',target('bridge'),'Xem lối đi và hình cầu ở mốc công cộng; đọc bảng thay ảnh cũng được.','Observe the path and bridge at the public marker; reading the board counts too.'),step('report','talk',npc('loc_ho'),'Quay về kể chú Lộc góc nào dễ nhận đường.','Return and tell Mr. Loc which view makes the path clear.')],{neighborhood:'Thượng Lý'}));
 // Preserve already persisted side IDs as valid definitions.
 const oldSide = read('side'); oldSide.quests = oldSide.quests.filter(q=>!q.id.startsWith('side.d4.')); oldSide.quests.forEach(q=>{q.version = 2;q.deskFallback=true;q.steps=q.steps.map(s=>s.kind==='interact'?{...s,kind:'talk'}:s);});
 write('side',{quests:[...oldSide.quests,...side.quests]});
 const tasks = [
- ['Sửa nhãn hướng','Fix the direction label','Đọc mũi tên trên nhãn rồi hỏi người trực cho chắc.','Read the label arrow or confirm with the attendant.'],
- ['Giữ giấy khỏi gió','Keep a page from blowing away','Xem góc gấp trên bảng hoặc hỏi cách kẹp giấy.','Inspect the fold or ask how to clip the page.'],
- ['Một chỗ cho người ghé','Room for a visitor','Xem sơ đồ chỗ ngồi trên bảng hoặc hỏi người trực.','Read the seating diagram or ask the attendant.'],
+ ['Mũi tên ra ga','The station arrow','Mũi tên rộng dễ nhìn hơn đấy. Chữ để ngay dưới, người tới sau khỏi hỏi vòng.','A broad arrow is easier to see. Put its label underneath so the next visitor can find it.'],
+ ['Phong bì mở nắp','The open envelope','Nắp gấp vào thôi, chưa dán nhé. Người sau còn mở ra đọc được dòng bên trong.','Fold the flap without sealing it. The next reader still needs the line inside.'],
+ ['Dây buộc thiệp nhỏ','The little card tie','Dây ngắn vừa đủ giữ thiệp rồi. Buộc ở mép thôi, đừng che phần lời nhắn.','The short tie is enough. Tie it at the edge, leaving the message visible.'],
+ ['Cốc tránh mép bàn','A cup away from the edge','Cốc để lùi vào trong một chút. Quai quay ra phía ghế, ngồi xuống là cầm được.','Move the cup back from the edge and turn its handle toward the seat.'],
+ ['Túi giấy vuông góc','Square paper corners','Gấp đáy cho vuông trước đã. Cái túi đứng được thì mình mới bỏ tờ mẫu vào.','Square the base first. Put the sample in once the paper bag can stand.'],
+ ['Lối cửa còn thoáng','Room at the entrance','Chừa phần cửa cho người qua. Mẫu góc ảnh đẹp mà vẫn thấy được lối đi là được.','Leave room at the entrance. A good sample picture still shows the path.'],
+ ['Trang mẫu không gập','An unfolded sample page','Kẹp ở mép trên thôi. Góc giấy có chữ nhỏ, gập vào là người sau đọc thiếu.','Clip the top edge. Folding the corner would hide its small writing.'],
+ ['Nút buộc trên tấm mẫu','A knot on the sample','Kéo nhẹ hai đầu là biết nút có chắc không. Mình chỉ xem tấm mẫu ở bảng thôi nhé.','A gentle pull shows whether the knot holds. Use only the sample on the board.'],
+ ['Nhãn túi quay ra','A label facing outward','Nhãn quay chữ ra ngoài, mép dán đừng lật. Nhìn một cái là biết túi mẫu nào.','Turn the label outward and keep its edge flat so the sample bag is easy to find.'],
+ ['Mép giấy giữ khô','A dry paper edge','Để tờ lót cách chỗ nước đọng một chút. Còn góc khô thì người sau vẫn cầm được.','Keep the liner clear of the wet patch. Leave a dry corner for the next reader.'],
+ ['Hộp chỉ chia màu','Thread sorted by color','Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi tháo cả hộp ra tìm.','Keep each spool by its matching sample so nobody has to empty the whole box.'],
+ ['Quạt giấy gấp đều','An evenly folded fan','Nếp rộng bằng nhau thì quạt mở dễ. Đừng ép thật chặt, giấy cũ lại rách mất.','Equal folds open easily. Do not press the old paper too hard.'],
+ ['Ghế cho khách muộn','A seat for a late arrival','Ghế để sát cạnh bàn, chừa lối khách xuống tàu. Tới muộn cũng có chỗ nghỉ chân.','Keep the seat beside the desk and clear of arriving passengers.'],
+ ['Bản chép rõ màu mực','A clear ink sample','Nét đậm vừa đủ đọc thôi. Chừa mép trắng để người tới sau ghi thêm một dòng.','Use a readable line and leave a blank margin for the next person.'],
+ ['Thiệp hướng chữ ra ngoài','A card with visible words','Thiệp treo ngang tầm mắt. Người đi qua mở được mà không phải kéo cả bó dây.','Hang the card within easy reach so it opens without pulling the whole tie.'],
+ ['Tờ lót dưới khay','A liner under the tray','Tờ lót nằm dưới khay, không đặt lên lời nhắn. Cái góc giấy khô ấy để cầm nhấc lên.','Keep the liner under the tray and the note visible. Leave its dry corner free.'],
+ ['Vải lót trong giỏ','A basket liner','Vuốt mép vải vào trong một chút. Đồ mẫu không mắc vào đó thì xách giỏ mới gọn.','Tuck in the liner edge so it does not catch the sample.'],
+ ['Góc ảnh chừa chỗ đứng','A picture with room to stand','Khung có một khoảng trống cạnh lối đi nhé. Người tới sau nhìn là biết đứng chỗ nào.','Leave space beside the path in the frame so the next visitor knows where to stand.'],
+ ['Bìa đỡ trang sổ','A page support','Tấm bìa để dưới trang đang đọc. Sổ cũ có chỗ đỡ thì khỏi phải bẻ gáy cho phẳng.','Support the page with cardboard instead of bending the old book flat.'],
+ ['Chữ ở mốc chân cầu','Words at the bridge marker','Chữ mẫu phải đọc được từ chỗ đứng công cộng. Không cần tới sát lan can đâu.','The sample should be readable from the public standing point.'],
+ ['Dây vải không xoắn','An untwisted cloth tie','Trải dây cho phẳng rồi mới xem mẫu buộc. Một chỗ xoắn nhỏ cũng che mất nét vẽ.','Flatten the cloth tie before reading its knot sample; a twist can hide the drawing.'],
+ ['Một góc cho tờ nhắn','A corner for a note','Chừa góc trống bên cạnh tờ mẫu. Ai muốn góp thêm lời thì có chỗ đặt giấy vào.','Leave a clear corner beside the sample for another note.'],
+ ['Sợi chỉ xanh để lại','A blue thread kept aside','Sợi xanh chưa dùng hết thì quấn vào tấm bìa nhỏ. Người sau nhìn màu là lấy đúng cuộn.','Wind the spare blue thread onto its little card so the next person can find it.'],
+ ['Quạt giấy có quai cầm','A paper fan handle','Quai gấp dày hơn phần cánh một chút. Cầm được ở đó thì nếp quạt khỏi nhàu.','Make the handle slightly thicker so the folded fan stays neat.'],
+ ['Bút chì nét mềm','A gentle pencil line','Nét chì nhẹ là đọc được rồi. Giấy mỏng, đè tay quá lại hằn sang trang bên dưới.','A light pencil line is enough. Pressing hard marks the thin page beneath.'],
+ ['Tem giấy hình đèn','A paper lamp stamp','Hình đèn chừa nét phía lối vào. Mẫu này để vui thôi, không phải tem gửi thư thật.','Leave a gap by the drawn doorway. This is a paper decoration, not a postage stamp.'],
+ ['Mẩu giấy thử màu','A color-test scrap','Thử màu trên mẩu rời trước nhé. Hợp rồi mới dùng, khỏi phải tẩy lên trang sổ cũ.','Test the color on a spare scrap first, keeping the old notebook clean.'],
+ ['Đĩa nhỏ dưới cốc','A little saucer','Đĩa để vừa dưới đáy cốc, quai cốc vẫn quay ra. Có nhấc lên cũng không vướng tay.','Center the saucer and keep the cup handle facing outward.'],
+ ['Nhãn gói hàng dễ đọc','A readable parcel label','Chữ trên nhãn để cùng một chiều với miệng túi. Mở gói lên là đọc được luôn.','Align the label with the bag opening so it can be read as the parcel opens.'],
+ ['Khung ảnh chừa lời nhắn','A frame with room for words','Chừa phần dưới ảnh cho một dòng chữ. Cảnh vẫn rộng, người sau vẫn biết chuyện ở đâu.','Leave a line beneath the picture for a note without crowding the view.'],
 ];
-const daily = {quests: Array.from({length:30},(_,i)=>{const [lm,who,ward]=places[i%12], [title,enTitle,action,enAction]=tasks[Math.floor(i/12)]; const s=step('one_way','goto',target(lm),action,enAction);s.anyOf=[step('walk','goto',target(lm),'Tới mốc công cộng, đọc mẫu trên bảng.','Visit the public marker and read the sample.'),step('ask','talk',npc(who),'Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.','Ask at the desk, or read its note outside the shift.')];return quest(`daily.d4.${i+1}`,'daily',L(`${title} · ${ward}`,`${enTitle} · ${ward}`),L('Chọn đi xem hoặc hỏi bàn tin. Dự kiến 3–8 phút; không cần mua đồ.', 'Choose a visit or a desk question. Planned 3–8 minutes; no purchase needed.'),who,[s],{neighborhood:ward,pacing:{minMinutes:3,maxMinutes:8},rewards:{money:1500}});})};
+const daily = {quests: tasks.map(([title,enTitle,answer,enAnswer],i)=>{const [lm,who,ward]=places[i%12],dialogueId=`dialogue.daily.${i+1}`;const s=step('one_way','talk',npc(who),answer,enAnswer);s.anyOf=[step('walk','goto',target(lm),'Tới mốc công cộng, đọc mẫu trên bảng.','Visit the public marker and read the sample.'),step('ask','talk',npc(who),'Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.','Ask at the desk, or read its note outside the shift.')];dialogues.dialogues.push({id:dialogueId,version:1,entry:'answer',facts:[{label:'HU_CAU',text:L('Tờ mẫu và việc nhỏ là hư cấu.','The sample and errand are fictional.')}],nodes:[{id:'answer',speakerId:who,text:L(answer,enAnswer),options:[{id:'thanks',text:L('Cảm ơn, mình nhớ rồi.','Thanks, I have got it.')},{id:'later',text:L('Mình xem lại tờ mẫu khi đi qua nhé.','I will check the sample again when I pass.')}]}]});return quest(`daily.d4.${i+1}`,'daily',L(`${title} · ${ward}`,`${enTitle} · ${ward}`),L('Chọn xem mẫu hoặc hỏi bàn tin. Dự kiến dưới 8 phút, không cần mua đồ.','Choose the sample board or the desk. Planned under eight minutes, with no purchase.'),who,[s],{version:3,dialogueId,neighborhood:ward,pacing:{minMinutes:1,maxMinutes:8},rewards:{money:1500}});})};
 write('daily',daily);
+write('dialogues',dialogues);
 write('weekly',{quests:Array.from({length:8},(_,i)=>{const a=places[i],b=places[(i+1)%12];return quest(`weekly.d4.${i+1}`,'weekly',L(`Hai lời nhắn · ${a[2]}`,`Two notes · ${a[2]}`),L('Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.','Visit two boards this week and bring a small story back. No seven-day attendance required.'),a[1],[step('first','goto',target(a[0]),'Đọc lời nhắn ở điểm đầu.','Read the first note.'),step('second','photo',target(b[0]),'Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.','Observe the second board; reading can replace a photo.'),step('finish','talk',npc(a[1]),'Quay lại kể điều mình thấy dễ dùng hơn.','Return and share what seemed more useful.')],{rewards:{money:6000}});})});
 
 const startAt=Date.parse('2026-10-25T00:00:00+07:00');
@@ -195,7 +236,7 @@ write('collections',collection);
 write('d4',{version:1,neighborhoods:places.map(([landmarkId,npcId,name])=>({name,landmarkId,npcId})),event,cosmetics:[...event.rewards,'d4_frame_notebook',...Array.from({length:30},(_,i)=>`d4_title_${i+1}`)]});
 
 let doc='# Truyện chương 4–6 — Cuốn sổ và đèn cửa sổ\n\nBản tự sáng tác, 12+, trạng thái reviewed. Thời lượng 5–10 phút là mục tiêu thiết kế, phải đối chiếu đo trình duyệt; không phải số đo. Tên phường là bối cảnh truyện, không phải bộ ranh giới hành chính hiện hành. Không khóa theo số ngày đăng nhập.\n\n';
-for(const s of scenes){const [ch,sc,ward,who,lm,title,,hook,,setup,,action,,turn,,warm]=s;const actual=main.quests.find(q=>q.id===`story.${ch}.${sc}`).steps.find(s=>s.id==='search');doc+=`## ${ch}.${sc} — ${title}\n\nPhường: ${ward}. Kỷ vật chương: ${ch===4?'cúc áo và chỉ vàng':ch===5?'chiếc cốc mẻ dùng cắm bút':'dây buộc thiệp'}. Bàn tin: ${who}; điểm xem bản sao: ${actual.target.landmarkId}. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.\n\n**Móc mở.** ${hook}\n\n${setup}\n\n**Hành động.** ${actual.text.vi}\n\n**Đổi ý.** ${turn}\n\n**Kết ấm.** ${warm}\n\nLựa chọn: giữ dấu cũ hoặc thêm ghi chú; hai lựa chọn cùng giữ kỷ vật, không phạt người chọn. Có hỏi gợi ý, quay lại, đọc bảng thay ảnh và lời nhắn ngoài ca.\n\n`;}
+for(const s of scenes){const [ch,sc,ward,who,lm,title,,hook,,setup,,action,,turn,,warm]=s;const actual=main.quests.find(q=>q.id===`story.${ch}.${sc}`).steps.find(s=>s.id==='search');doc+=`## ${ch}.${sc} — ${title}\n\nPhường: ${ward}. Kỷ vật chương: ${ch===4?'cúc áo và chỉ vàng':ch===5?'chiếc cốc mẻ dùng cắm bút':'dây buộc thiệp'}. Bàn tin: ${main.quests.find(q=>q.id===`story.${ch}.${sc}`).giver.npcId}; điểm xem bản sao: ${actual.target.landmarkId}. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.\n\n**Móc mở.** ${hook}\n\n${setup}\n\n**Hành động.** ${actual.text.vi}\n\n**Đổi ý.** ${turn}\n\n**Kết ấm.** ${warm}\n\nLựa chọn: giữ dấu cũ hoặc thêm ghi chú; hai lựa chọn cùng giữ kỷ vật, không phạt người chọn. Có hỏi gợi ý, quay lại, đọc bảng thay ảnh và lời nhắn ngoài ca.\n\n`;}
 for(const s of scenes){const [ch,sc]=s,d=dialogues.dialogues.find(d=>d.id===`dialogue.${ch}_${sc}`);doc+=`## Bản đọc đầy đủ ${ch}.${sc}\n\n`;for(const n of d.nodes){const name=read('npcs').npcs.find(p=>p.id===n.speakerId)?.name.vi;doc+=`**${n.narration?'Trang sổ':name}**\n\n${n.text.vi}\n\n`;for(const o of n.options)doc+=`- Người chơi: ${o.text.vi}\n`;doc+='\n';}}
-fs.writeFileSync(new URL('../docs/D4_TRUYEN_CHUONG_4_6.md',import.meta.url),doc);
-console.log('D4 generated: 18 main, 18 side, 30 daily, 8 weekly, 6 event windows, 30 titles, 7 check-ins');
+fs.writeFileSync(new URL('../docs/D4_TRUYEN_CHUONG_4_6.md',import.meta.url),doc.trimEnd()+'\n');
+console.log(`D4 generated: ${main.quests.length} main, ${oldSide.quests.length+side.quests.length} side, ${daily.quests.length} daily, 8 weekly, 6 event windows, 30 titles, 7 check-ins, ${dialogues.dialogues.length} dialogues`);

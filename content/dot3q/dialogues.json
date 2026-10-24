@@ -1815,7 +1815,7 @@
     },
     {
       "id": "dialogue.3_2",
-      "version": 2,
+      "version": 3,
       "entry": "start",
       "facts": [
         {
@@ -1927,8 +1927,8 @@
           "id": "task",
           "speakerId": "loc_ho",
           "text": {
-            "vi": "Ra điểm ngắm cầu, chờ lên đèn hoặc bỏ qua chờ nếu bận. Chụp ban ngày vẫn xem được đường.",
-            "en": "Go to the bridge viewpoint. Wait for the lights, or skip the wait. Daylight shows the route too."
+            "vi": "Ảnh mẫu ở bảng Nhà hát lớn đấy. Xem lối đi rồi về ghép sổ; lúc khác mình ra cầu ngắm đèn.",
+            "en": "The copy is at the Opera House board. Check its path and return; the bridge lights can wait."
           },
           "options": [
             {
@@ -1952,8 +1952,8 @@
           "id": "midway",
           "speakerId": "loc_ho",
           "text": {
-            "vi": "Chưa tới giờ thì khỏi đứng chờ mãi. Chú giữ trang 7; lúc nào có ảnh cháu quay lại cũng được.",
-            "en": "No need to stand around until evening. I will keep page 7. Come back whenever you have the photo."
+            "vi": "Chưa tiện ra cầu thì xem ảnh mẫu ở Nhà hát lớn. Chú giữ trang 7; mình ghép sổ trước nhé.",
+            "en": "Read the copy at the Opera House first. I will keep page 7; the bridge can wait."
           },
           "options": [
             {
@@ -2359,7 +2359,7 @@
     },
     {
       "id": "dialogue.4_1",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -2373,11 +2373,11 @@
       "nodes": [
         {
           "id": "start",
-          "speakerId": "nghiem_buu",
+          "speakerId": "man_ga",
           "narration": true,
           "text": {
-            "vi": "Phong bì kẹp ở trang 7 cứ kêu lách cách. Bác Nghiêm bảo chắc ai gửi nhầm đồ. Mở ra mới thấy một chiếc cúc áo xanh, chỉ còn vướng sợi chỉ vàng.",
-            "en": "The envelope on page 7 rattles. Mr. Nghiem suspects a packing mistake. Inside is a blue button with a yellow thread."
+            "vi": "Phong bì kẹp ở trang 8 cứ kêu lách cách. Bác Nghiêm bảo chắc ai gửi nhầm đồ. Mở ra mới thấy một chiếc cúc áo xanh, chỉ còn vướng sợi chỉ vàng.",
+            "en": "The envelope on page 8 rattles. Mr. Nghiem suspects a packing mistake. Inside is a blue button with a yellow thread."
           },
           "options": [
             {
@@ -2408,7 +2408,7 @@
         },
         {
           "id": "object",
-          "speakerId": "nghiem_buu",
+          "speakerId": "man_ga",
           "narration": true,
           "text": {
             "vi": "Bác định bỏ nó vào hộp đồ thất lạc. Nhưng bên ngoài có hình đèn cửa sổ, cùng nét đáy còn hở. Người gửi có viết thêm: đừng tìm áo giống hệt, tìm chỗ có người biết khâu.",
@@ -2427,7 +2427,7 @@
         },
         {
           "id": "memory",
-          "speakerId": "nghiem_buu",
+          "speakerId": "man_ga",
           "text": {
             "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
             "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
@@ -2445,7 +2445,7 @@
         },
         {
           "id": "task",
-          "speakerId": "nghiem_buu",
+          "speakerId": "man_ga",
           "text": {
             "vi": "Đến bảng tin Đình Hàng Kênh, xem mảnh giấy ghi cách luồn chỉ; không vào khu thờ tự.",
             "en": "At the public board outside Dinh Hang Kenh, read the threading note. Stay outside the worship area."
@@ -2470,7 +2470,7 @@
         },
         {
           "id": "hint",
-          "speakerId": "nghiem_buu",
+          "speakerId": "man_ga",
           "text": {
             "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
             "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
@@ -2487,7 +2487,7 @@
         },
         {
           "id": "reveal",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
             "vi": "À, cúc không rơi từ áo nào cả. Người ta gửi mẫu cho buổi vá áo ở đầu ngõ. Bác cứ lo trả lại đúng chủ, hóa ra chủ muốn cho hàng xóm dùng chung.",
@@ -2514,7 +2514,7 @@
         },
         {
           "id": "reply_a",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
             "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
@@ -2532,7 +2532,7 @@
         },
         {
           "id": "reply_b",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
             "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
@@ -2550,11 +2550,11 @@
         },
         {
           "id": "settle",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Cất cúc vào túi giấy, ghi “ai cần cứ hỏi”. Bác để cuộn chỉ bên cạnh, thế là người tới sau khỏi phải tìm. Trang 7 giữ cả vết chỉ rút, không tẩy đi nữa.",
-            "en": "Keep it in a paper pouch marked “ask if you need one.” He leaves thread beside it. Page 7 keeps its little thread mark."
+            "vi": "Cất cúc vào túi giấy, ghi “ai cần cứ hỏi”. Bác để cuộn chỉ bên cạnh, thế là người tới sau khỏi phải tìm. Trang 8 giữ cả vết chỉ rút, không tẩy đi nữa.",
+            "en": "Keep it in a paper pouch marked “ask if you need one.” He leaves thread beside it. Page 8 keeps its little thread mark."
           },
           "options": [
             {
@@ -2570,7 +2570,7 @@
     },
     {
       "id": "dialogue.4_2",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -2584,7 +2584,7 @@
       "nodes": [
         {
           "id": "start",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
             "vi": "Bác Nghiêm đã tìm được chỉ xanh, nhưng tờ mẫu lại ghi chỉ vàng. “Khâu thế lộ hết, hay là mình chờ cuộn đúng màu?” Bác đặt hai cuộn xuống, chưa dám gửi.",
@@ -2619,7 +2619,7 @@
         },
         {
           "id": "object",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
             "vi": "Trong sổ có hình tay áo bé, đường khâu xiêu một đoạn. Bác tưởng người khâu vụng. Cơ mà cạnh đó còn một bàn tay khác giữ vải, nét vẽ nhỏ hơn hẳn.",
@@ -2638,7 +2638,7 @@
         },
         {
           "id": "memory",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
             "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
@@ -2656,7 +2656,7 @@
         },
         {
           "id": "task",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Mang mẫu chỉ tới bảng tin Đình Hàng Kênh, đối chiếu nét vẽ hai bàn tay rồi quay lại báo.",
             "en": "Carry the thread sample to the public board, compare the two hands in the sketch, then report back."
@@ -2681,7 +2681,7 @@
         },
         {
           "id": "hint",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
             "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
@@ -2698,7 +2698,7 @@
         },
         {
           "id": "reveal",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
             "vi": "Thì ra chỉ vàng để người mới tập nhìn rõ mũi khâu. Khâu tháo ra được, làm sai cũng sửa được. Bác già rồi mà cứ muốn mọi thứ thẳng ngay từ đầu.",
@@ -2725,7 +2725,7 @@
         },
         {
           "id": "reply_a",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
             "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
@@ -2743,7 +2743,7 @@
         },
         {
           "id": "reply_b",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
             "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
@@ -2761,7 +2761,7 @@
         },
         {
           "id": "settle",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
             "vi": "Bác ghi thêm: ngồi cạnh nhau rồi khâu, đừng vội. Bác gửi cả hai cuộn, ai thích màu nào thì lấy. Trang sổ hôm nay có một đường chỉ vàng đi qua hình cửa sổ.",
@@ -2781,7 +2781,7 @@
     },
     {
       "id": "dialogue.4_3",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -2795,7 +2795,7 @@
       "nodes": [
         {
           "id": "start",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
             "vi": "Phong bì cuối có lời nhờ chụp chiếc cúc. Bác Nghiêm vuốt áo cho phẳng: “Chụp mặt mới thôi nhỉ, chỗ vá quay vào trong?” Bác sợ người nhận thấy ngại.",
@@ -2830,11 +2830,11 @@
         },
         {
           "id": "object",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Trang 8 còn trắng ở chỗ đáng ra có bức ảnh. Dưới cùng ghi một câu rất thường: áo vẫn mặc được, đừng mua vội. Bác đọc hai lần rồi để yên chiếc áo trên ghế.",
-            "en": "Page 8 has an empty picture space and a simple note: the coat still works; there is no hurry to buy another."
+            "vi": "Trang 9 còn trắng ở chỗ đáng ra có bức ảnh. Dưới cùng ghi một câu rất thường: áo vẫn mặc được, đừng mua vội. Bác đọc hai lần rồi để yên chiếc áo trên ghế.",
+            "en": "Page 9 has an empty picture space and a simple note: the coat still works; there is no hurry to buy another."
           },
           "options": [
             {
@@ -2849,7 +2849,7 @@
         },
         {
           "id": "memory",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
             "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
@@ -2867,7 +2867,7 @@
         },
         {
           "id": "task",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Ra bảng tin Đình Hàng Kênh, xem cả mặt cúc lẫn đường vá; có thể đọc bảng thay chụp ảnh.",
             "en": "Observe both button and seam at the public board; reading the board can replace taking a picture."
@@ -2892,7 +2892,7 @@
         },
         {
           "id": "hint",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
             "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
@@ -2909,7 +2909,7 @@
         },
         {
           "id": "reveal",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
             "vi": "Bên góc giấy có tên mũi khâu đầu tiên của một người mới học. Chỗ vá không phải điều cần giấu. Chính nó mới là chuyện người gửi muốn nhớ.",
@@ -2936,7 +2936,7 @@
         },
         {
           "id": "reply_a",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
             "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
@@ -2954,7 +2954,7 @@
         },
         {
           "id": "reply_b",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "text": {
             "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
             "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
@@ -2972,7 +2972,7 @@
         },
         {
           "id": "settle",
-          "speakerId": "nghiem_buu",
+          "speakerId": "truc_so",
           "narration": true,
           "text": {
             "vi": "Bác kẹp ảnh cả đường vá vào sổ. “Ừ, thế này mới đúng cái áo của nhà mình.” Trang sau nhắc chiếc cốc mẻ ở quán ven hồ. Mình mang câu chuyện sang đó nhé.",
@@ -2992,7 +2992,7 @@
     },
     {
       "id": "dialogue.5_1",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -3044,8 +3044,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Trang 9 vẽ đúng chiếc cốc ấy nhưng quai quay ra ngoài. Yến nhớ có người hay ngồi đây, chỉ xin nước ấm. Hôm nay người ấy chưa ghé, khay trà cứ thấy thiếu gì.",
-            "en": "Page 9 shows that cup with its handle facing out. A regular used to ask for warm water. The tray feels incomplete today."
+            "vi": "Trang 10 vẽ đúng chiếc cốc ấy nhưng quai quay ra ngoài. Yến nhớ có người hay ngồi đây, chỉ xin nước ấm. Hôm nay người ấy chưa ghé, khay trà cứ thấy thiếu gì.",
+            "en": "Page 10 shows that cup with its handle facing out. A regular used to ask for warm water. The tray feels incomplete today."
           },
           "options": [
             {
@@ -3203,7 +3203,7 @@
     },
     {
       "id": "dialogue.5_2",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -3414,7 +3414,7 @@
     },
     {
       "id": "dialogue.5_3",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -3431,8 +3431,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Yến mượn ba chiếc cốc để vẽ trang 10. Mỗi chiếc một kiểu, bày vào cứ lệch nhau. “Hay mình vẽ cùng màu cho gọn?” Yến cầm bút mà còn ngập ngừng.",
-            "en": "Yen borrows three different cups to draw page 10 and considers giving them one color so the picture looks tidier."
+            "vi": "Yến mượn ba chiếc cốc để vẽ trang 11. Mỗi chiếc một kiểu, bày vào cứ lệch nhau. “Hay mình vẽ cùng màu cho gọn?” Yến cầm bút mà còn ngập ngừng.",
+            "en": "Yen borrows three different cups to draw page 11 and considers giving them one color so the picture looks tidier."
           },
           "options": [
             {
@@ -3608,8 +3608,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Mình giữ nguyên ba màu, chừa lối để tay. Yến rót thêm nước ấm rồi đưa trang 10. Trang 11 có dây buộc bó hoa, hẹn ở Cầu Đất; không cần mua gì mang theo.",
-            "en": "We keep all three colors and leave room for hands. Page 11 points toward a flower tie in Cau Dat; there is nothing to buy."
+            "vi": "Mình giữ nguyên ba màu, chừa lối để tay. Yến rót thêm nước ấm rồi đưa trang 11. Trang 12 có dây buộc bó hoa, hẹn ở Cầu Đất; không cần mua gì mang theo.",
+            "en": "We keep all three colors and leave room for hands. Page 12 points toward a flower tie in Cau Dat; there is nothing to buy."
           },
           "options": [
             {
@@ -3625,7 +3625,7 @@
     },
     {
       "id": "dialogue.6_1",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -3642,8 +3642,8 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Thảo cắt dây buộc hoa, đoạn thừa rơi lên trang 11. “Ngắn thế này buộc gì nữa nhỉ?” Đầu dây có nút nhỏ, giống chấm đèn trong những trang sổ trước.",
-            "en": "Thao drops a short spare flower tie onto page 11. A knot at its end resembles the lamp dot in the earlier pages."
+            "vi": "Thảo cắt dây buộc hoa, đoạn thừa rơi lên trang 12. “Ngắn thế này buộc gì nữa nhỉ?” Đầu dây có nút nhỏ, giống chấm đèn trong những trang sổ trước.",
+            "en": "Thao drops a short spare flower tie onto page 12. A knot at its end resembles the lamp dot in the earlier pages."
           },
           "options": [
             {
@@ -3836,7 +3836,7 @@
     },
     {
       "id": "dialogue.6_2",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -4047,7 +4047,7 @@
     },
     {
       "id": "dialogue.6_3",
-      "version": 1,
+      "version": 2,
       "entry": "start",
       "facts": [
         {
@@ -4250,6 +4250,1206 @@
               "text": {
                 "vi": "Ừ, lúc nào tiện mình lại ghé.",
                 "en": "Yes, I will drop by again."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.1",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Mũi tên rộng dễ nhìn hơn đấy. Chữ để ngay dưới, người tới sau khỏi hỏi vòng.",
+            "en": "A broad arrow is easier to see. Put its label underneath so the next visitor can find it."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.2",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Nắp gấp vào thôi, chưa dán nhé. Người sau còn mở ra đọc được dòng bên trong.",
+            "en": "Fold the flap without sealing it. The next reader still needs the line inside."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.3",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Dây ngắn vừa đủ giữ thiệp rồi. Buộc ở mép thôi, đừng che phần lời nhắn.",
+            "en": "The short tie is enough. Tie it at the edge, leaving the message visible."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.4",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "yen_tra",
+          "text": {
+            "vi": "Cốc để lùi vào trong một chút. Quai quay ra phía ghế, ngồi xuống là cầm được.",
+            "en": "Move the cup back from the edge and turn its handle toward the seat."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.5",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Gấp đáy cho vuông trước đã. Cái túi đứng được thì mình mới bỏ tờ mẫu vào.",
+            "en": "Square the base first. Put the sample in once the paper bag can stand."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.6",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "phuc_anh",
+          "text": {
+            "vi": "Chừa phần cửa cho người qua. Mẫu góc ảnh đẹp mà vẫn thấy được lối đi là được.",
+            "en": "Leave room at the entrance. A good sample picture still shows the path."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.7",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Kẹp ở mép trên thôi. Góc giấy có chữ nhỏ, gập vào là người sau đọc thiếu.",
+            "en": "Clip the top edge. Folding the corner would hide its small writing."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.8",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "binh_giao",
+          "text": {
+            "vi": "Kéo nhẹ hai đầu là biết nút có chắc không. Mình chỉ xem tấm mẫu ở bảng thôi nhé.",
+            "en": "A gentle pull shows whether the knot holds. Use only the sample on the board."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.9",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "binh_giao",
+          "text": {
+            "vi": "Nhãn quay chữ ra ngoài, mép dán đừng lật. Nhìn một cái là biết túi mẫu nào.",
+            "en": "Turn the label outward and keep its edge flat so the sample bag is easy to find."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.10",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Để tờ lót cách chỗ nước đọng một chút. Còn góc khô thì người sau vẫn cầm được.",
+            "en": "Keep the liner clear of the wet patch. Leave a dry corner for the next reader."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.11",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi tháo cả hộp ra tìm.",
+            "en": "Keep each spool by its matching sample so nobody has to empty the whole box."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.12",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Nếp rộng bằng nhau thì quạt mở dễ. Đừng ép thật chặt, giấy cũ lại rách mất.",
+            "en": "Equal folds open easily. Do not press the old paper too hard."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.13",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Ghế để sát cạnh bàn, chừa lối khách xuống tàu. Tới muộn cũng có chỗ nghỉ chân.",
+            "en": "Keep the seat beside the desk and clear of arriving passengers."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.14",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Nét đậm vừa đủ đọc thôi. Chừa mép trắng để người tới sau ghi thêm một dòng.",
+            "en": "Use a readable line and leave a blank margin for the next person."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.15",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Thiệp treo ngang tầm mắt. Người đi qua mở được mà không phải kéo cả bó dây.",
+            "en": "Hang the card within easy reach so it opens without pulling the whole tie."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.16",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "yen_tra",
+          "text": {
+            "vi": "Tờ lót nằm dưới khay, không đặt lên lời nhắn. Cái góc giấy khô ấy để cầm nhấc lên.",
+            "en": "Keep the liner under the tray and the note visible. Leave its dry corner free."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.17",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Vuốt mép vải vào trong một chút. Đồ mẫu không mắc vào đó thì xách giỏ mới gọn.",
+            "en": "Tuck in the liner edge so it does not catch the sample."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.18",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "phuc_anh",
+          "text": {
+            "vi": "Khung có một khoảng trống cạnh lối đi nhé. Người tới sau nhìn là biết đứng chỗ nào.",
+            "en": "Leave space beside the path in the frame so the next visitor knows where to stand."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.19",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Tấm bìa để dưới trang đang đọc. Sổ cũ có chỗ đỡ thì khỏi phải bẻ gáy cho phẳng.",
+            "en": "Support the page with cardboard instead of bending the old book flat."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.20",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "binh_giao",
+          "text": {
+            "vi": "Chữ mẫu phải đọc được từ chỗ đứng công cộng. Không cần tới sát lan can đâu.",
+            "en": "The sample should be readable from the public standing point."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.21",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "binh_giao",
+          "text": {
+            "vi": "Trải dây cho phẳng rồi mới xem mẫu buộc. Một chỗ xoắn nhỏ cũng che mất nét vẽ.",
+            "en": "Flatten the cloth tie before reading its knot sample; a twist can hide the drawing."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.22",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Chừa góc trống bên cạnh tờ mẫu. Ai muốn góp thêm lời thì có chỗ đặt giấy vào.",
+            "en": "Leave a clear corner beside the sample for another note."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.23",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Sợi xanh chưa dùng hết thì quấn vào tấm bìa nhỏ. Người sau nhìn màu là lấy đúng cuộn.",
+            "en": "Wind the spare blue thread onto its little card so the next person can find it."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.24",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Quai gấp dày hơn phần cánh một chút. Cầm được ở đó thì nếp quạt khỏi nhàu.",
+            "en": "Make the handle slightly thicker so the folded fan stays neat."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.25",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Nét chì nhẹ là đọc được rồi. Giấy mỏng, đè tay quá lại hằn sang trang bên dưới.",
+            "en": "A light pencil line is enough. Pressing hard marks the thin page beneath."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.26",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Hình đèn chừa nét phía lối vào. Mẫu này để vui thôi, không phải tem gửi thư thật.",
+            "en": "Leave a gap by the drawn doorway. This is a paper decoration, not a postage stamp."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.27",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Thử màu trên mẩu rời trước nhé. Hợp rồi mới dùng, khỏi phải tẩy lên trang sổ cũ.",
+            "en": "Test the color on a spare scrap first, keeping the old notebook clean."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.28",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "yen_tra",
+          "text": {
+            "vi": "Đĩa để vừa dưới đáy cốc, quai cốc vẫn quay ra. Có nhấc lên cũng không vướng tay.",
+            "en": "Center the saucer and keep the cup handle facing outward."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.29",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Chữ trên nhãn để cùng một chiều với miệng túi. Mở gói lên là đọc được luôn.",
+            "en": "Align the label with the bag opening so it can be read as the parcel opens."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.30",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "phuc_anh",
+          "text": {
+            "vi": "Chừa phần dưới ảnh cho một dòng chữ. Cảnh vẫn rộng, người sau vẫn biết chuyện ở đâu.",
+            "en": "Leave a line beneath the picture for a note without crowding the view."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
               }
             }
           ]

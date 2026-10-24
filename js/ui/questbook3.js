@@ -4,6 +4,8 @@ import { cdeImage } from './cde_art.js';
 import { VI, EN } from '../i18n_dot3q.js';
 import { questMarker } from '../quest_mapbridge.js';
 import { PASSPORT_IDS } from '../shared/quest3_catalog.js';
+import { storyPlayable } from '../shared/story3.js';
+export { storyPlayable };
 
 const TABS = Object.freeze(['story', 'jobs', 'daily', 'passport', 'collection']);
 const TAB_KINDS = Object.freeze({ story: ['main', 'side'], jobs: ['job'], daily: ['daily', 'weekly'], passport: [], collection: ['collection', 'achievement', 'season'] });
@@ -79,7 +81,7 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onActio
         card.appendChild(element('p', '', text(q.summary, currentLang)));
         const step = q.steps?.find(s => s.id === q.progress?.stepId) ?? q.steps?.[0];
         if (step) card.appendChild(element('p', 'dot3q-step', text(step.text, currentLang)));
-        const action = q.progress?.status === 'done' ? 'claim' : !q.progress || q.progress.status === 'locked' ? 'start' : 'play';
+        const action = q.progress?.status === 'done' ? 'claim' : !q.progress || q.progress.status === 'locked' ? 'start' : storyPlayable(q) ? 'play' : null;
         if (action) {
           const b = element('button', 'dot3q-track pc-btn', currentLang === 'en' ? (action === 'claim' ? 'Claim reward' : action === 'play' ? 'Continue' : 'Accept quest') : (action === 'claim' ? 'Nhận thưởng' : action === 'play' ? 'Làm tiếp' : 'Nhận nhiệm vụ'));
           b.type = 'button'; b.addEventListener('click', () => onAction(action, q)); card.appendChild(b);

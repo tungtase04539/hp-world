@@ -4,9 +4,9 @@ Bản tự sáng tác, 12+, trạng thái reviewed. Thời lượng 5–10 phút
 
 ## 4.1 — Chiếc cúc trong phong bì
 
-Phường: Hàng Kênh. Kỷ vật chương: cúc áo và chỉ vàng. Bàn tin: nghiem_buu; điểm xem bản sao: dinhhk. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.
+Phường: Hàng Kênh. Kỷ vật chương: cúc áo và chỉ vàng. Bàn tin: man_ga; điểm xem bản sao: dinhhk. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.
 
-**Móc mở.** Phong bì kẹp ở trang 7 cứ kêu lách cách. Bác Nghiêm bảo chắc ai gửi nhầm đồ. Mở ra mới thấy một chiếc cúc áo xanh, chỉ còn vướng sợi chỉ vàng.
+**Móc mở.** Phong bì kẹp ở trang 8 cứ kêu lách cách. Bác Nghiêm bảo chắc ai gửi nhầm đồ. Mở ra mới thấy một chiếc cúc áo xanh, chỉ còn vướng sợi chỉ vàng.
 
 Bác định bỏ nó vào hộp đồ thất lạc. Nhưng bên ngoài có hình đèn cửa sổ, cùng nét đáy còn hở. Người gửi có viết thêm: đừng tìm áo giống hệt, tìm chỗ có người biết khâu.
 
@@ -14,13 +14,13 @@ Bác định bỏ nó vào hộp đồ thất lạc. Nhưng bên ngoài có hìn
 
 **Đổi ý.** À, cúc không rơi từ áo nào cả. Người ta gửi mẫu cho buổi vá áo ở đầu ngõ. Bác cứ lo trả lại đúng chủ, hóa ra chủ muốn cho hàng xóm dùng chung.
 
-**Kết ấm.** Cất cúc vào túi giấy, ghi “ai cần cứ hỏi”. Bác để cuộn chỉ bên cạnh, thế là người tới sau khỏi phải tìm. Trang 7 giữ cả vết chỉ rút, không tẩy đi nữa.
+**Kết ấm.** Cất cúc vào túi giấy, ghi “ai cần cứ hỏi”. Bác để cuộn chỉ bên cạnh, thế là người tới sau khỏi phải tìm. Trang 8 giữ cả vết chỉ rút, không tẩy đi nữa.
 
 Lựa chọn: giữ dấu cũ hoặc thêm ghi chú; hai lựa chọn cùng giữ kỷ vật, không phạt người chọn. Có hỏi gợi ý, quay lại, đọc bảng thay ảnh và lời nhắn ngoài ca.
 
 ## 4.2 — Sợi chỉ không cùng màu
 
-Phường: Hàng Kênh. Kỷ vật chương: cúc áo và chỉ vàng. Bàn tin: nghiem_buu; điểm xem bản sao: dinhhk. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.
+Phường: Hàng Kênh. Kỷ vật chương: cúc áo và chỉ vàng. Bàn tin: truc_so; điểm xem bản sao: dinhhk. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.
 
 **Móc mở.** Bác Nghiêm đã tìm được chỉ xanh, nhưng tờ mẫu lại ghi chỉ vàng. “Khâu thế lộ hết, hay là mình chờ cuộn đúng màu?” Bác đặt hai cuộn xuống, chưa dám gửi.
 
@@ -36,11 +36,11 @@ Lựa chọn: giữ dấu cũ hoặc thêm ghi chú; hai lựa chọn cùng gi�
 
 ## 4.3 — Áo vá để mặc tiếp
 
-Phường: Hàng Kênh. Kỷ vật chương: cúc áo và chỉ vàng. Bàn tin: nghiem_buu; điểm xem bản sao: dinhhk. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.
+Phường: Hàng Kênh. Kỷ vật chương: cúc áo và chỉ vàng. Bàn tin: truc_so; điểm xem bản sao: dinhhk. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.
 
 **Móc mở.** Phong bì cuối có lời nhờ chụp chiếc cúc. Bác Nghiêm vuốt áo cho phẳng: “Chụp mặt mới thôi nhỉ, chỗ vá quay vào trong?” Bác sợ người nhận thấy ngại.
 
-Trang 8 còn trắng ở chỗ đáng ra có bức ảnh. Dưới cùng ghi một câu rất thường: áo vẫn mặc được, đừng mua vội. Bác đọc hai lần rồi để yên chiếc áo trên ghế.
+Trang 9 còn trắng ở chỗ đáng ra có bức ảnh. Dưới cùng ghi một câu rất thường: áo vẫn mặc được, đừng mua vội. Bác đọc hai lần rồi để yên chiếc áo trên ghế.
 
 **Hành động.** Ra bảng tin Đình Hàng Kênh, xem cả mặt cúc lẫn đường vá; có thể đọc bảng thay chụp ảnh.
 
@@ -56,7 +56,7 @@ Phường: Tam Bạc. Kỷ vật chương: chiếc cốc mẻ dùng cắm bút. 
 
 **Móc mở.** Yến kê chiếc cốc mẻ dưới chân khay, còn bộ cốc mới xếp ngay ngắn. “Cái này cũ rồi, mình giữ làm chặn giấy thôi.” Mép cốc có vệt sơn hình cửa sổ.
 
-Trang 9 vẽ đúng chiếc cốc ấy nhưng quai quay ra ngoài. Yến nhớ có người hay ngồi đây, chỉ xin nước ấm. Hôm nay người ấy chưa ghé, khay trà cứ thấy thiếu gì.
+Trang 10 vẽ đúng chiếc cốc ấy nhưng quai quay ra ngoài. Yến nhớ có người hay ngồi đây, chỉ xin nước ấm. Hôm nay người ấy chưa ghé, khay trà cứ thấy thiếu gì.
 
 **Hành động.** Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc Yến gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.
 
@@ -86,7 +86,7 @@ Lựa chọn: giữ dấu cũ hoặc thêm ghi chú; hai lựa chọn cùng gi�
 
 Phường: Tam Bạc. Kỷ vật chương: chiếc cốc mẻ dùng cắm bút. Bàn tin: yen_tra; điểm xem bản sao: cathedral. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.
 
-**Móc mở.** Yến mượn ba chiếc cốc để vẽ trang 10. Mỗi chiếc một kiểu, bày vào cứ lệch nhau. “Hay mình vẽ cùng màu cho gọn?” Yến cầm bút mà còn ngập ngừng.
+**Móc mở.** Yến mượn ba chiếc cốc để vẽ trang 11. Mỗi chiếc một kiểu, bày vào cứ lệch nhau. “Hay mình vẽ cùng màu cho gọn?” Yến cầm bút mà còn ngập ngừng.
 
 Chiếc cao có quai rộng, chiếc thấp có đáy chắc, chiếc còn lại chỉ để cắm thìa. Bày thẳng hàng đẹp thật, nhưng ai cần dùng lại phải với qua cả khay.
 
@@ -94,7 +94,7 @@ Chiếc cao có quai rộng, chiếc thấp có đáy chắc, chiếc còn lại
 
 **Đổi ý.** Mặt sau tờ mẫu ghi tên người đã cho mượn từng chiếc. Màu khác nhau để họ nhận lại đúng đồ. Yến bật cười: “Mình chăm chút quá, suýt làm người ta tìm mãi.”
 
-**Kết ấm.** Mình giữ nguyên ba màu, chừa lối để tay. Yến rót thêm nước ấm rồi đưa trang 10. Trang 11 có dây buộc bó hoa, hẹn ở Cầu Đất; không cần mua gì mang theo.
+**Kết ấm.** Mình giữ nguyên ba màu, chừa lối để tay. Yến rót thêm nước ấm rồi đưa trang 11. Trang 12 có dây buộc bó hoa, hẹn ở Cầu Đất; không cần mua gì mang theo.
 
 Lựa chọn: giữ dấu cũ hoặc thêm ghi chú; hai lựa chọn cùng giữ kỷ vật, không phạt người chọn. Có hỏi gợi ý, quay lại, đọc bảng thay ảnh và lời nhắn ngoài ca.
 
@@ -102,7 +102,7 @@ Lựa chọn: giữ dấu cũ hoặc thêm ghi chú; hai lựa chọn cùng gi�
 
 Phường: Cầu Đất. Kỷ vật chương: dây buộc thiệp. Bàn tin: thao_hoa; điểm xem bản sao: station. Kỷ vật giữ tại bàn tin; bản sao gửi sang bảng công cộng cho người ghé qua.
 
-**Móc mở.** Thảo cắt dây buộc hoa, đoạn thừa rơi lên trang 11. “Ngắn thế này buộc gì nữa nhỉ?” Đầu dây có nút nhỏ, giống chấm đèn trong những trang sổ trước.
+**Móc mở.** Thảo cắt dây buộc hoa, đoạn thừa rơi lên trang 12. “Ngắn thế này buộc gì nữa nhỉ?” Đầu dây có nút nhỏ, giống chấm đèn trong những trang sổ trước.
 
 Thảo đang gom dây dài cho bảng lời nhắn. Mẩu ngắn tưởng chẳng giúp được gì. Nhưng có tờ thiệp nhỏ cứ trượt qua khe, buộc dây dài lại che hết chữ.
 
@@ -150,7 +150,7 @@ Lựa chọn: giữ dấu cũ hoặc thêm ghi chú; hai lựa chọn cùng gi�
 
 **Trang sổ**
 
-Phong bì kẹp ở trang 7 cứ kêu lách cách. Bác Nghiêm bảo chắc ai gửi nhầm đồ. Mở ra mới thấy một chiếc cúc áo xanh, chỉ còn vướng sợi chỉ vàng.
+Phong bì kẹp ở trang 8 cứ kêu lách cách. Bác Nghiêm bảo chắc ai gửi nhầm đồ. Mở ra mới thấy một chiếc cúc áo xanh, chỉ còn vướng sợi chỉ vàng.
 
 - Người chơi: Cho mình xem kỹ một chút nhé.
 - Người chơi: Chuyện này bắt đầu từ đâu?
@@ -162,20 +162,20 @@ Bác định bỏ nó vào hộp đồ thất lạc. Nhưng bên ngoài có hìn
 
 - Người chơi: Mình thử đọc cả mặt sau nhé.
 
-**Bác Nghiêm**
+**Cô Mận**
 
 Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.
 
 - Người chơi: Mình xem dấu nhỏ trước đã.
 
-**Bác Nghiêm**
+**Cô Mận**
 
 Đến bảng tin Đình Hàng Kênh, xem mảnh giấy ghi cách luồn chỉ; không vào khu thờ tự.
 
 - Người chơi: Mình đi rồi quay lại nhé.
 - Người chơi: Chỉ mình chỗ cần xem với.
 
-**Bác Nghiêm**
+**Cô Mận**
 
 Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.
 
@@ -188,13 +188,13 @@ Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. 
 - Người chơi: Giữ cả dấu cũ nhé, nó có chuyện riêng.
 - Người chơi: Thêm lời ghi chú cho người tới sau nhé.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.
 
 - Người chơi: Mình đặt gọn ở đây.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.
 
@@ -202,7 +202,7 @@ Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. 
 
 **Trang sổ**
 
-Cất cúc vào túi giấy, ghi “ai cần cứ hỏi”. Bác để cuộn chỉ bên cạnh, thế là người tới sau khỏi phải tìm. Trang 7 giữ cả vết chỉ rút, không tẩy đi nữa.
+Cất cúc vào túi giấy, ghi “ai cần cứ hỏi”. Bác để cuộn chỉ bên cạnh, thế là người tới sau khỏi phải tìm. Trang 8 giữ cả vết chỉ rút, không tẩy đi nữa.
 
 - Người chơi: Ừ, lúc nào tiện mình lại ghé.
 
@@ -222,20 +222,20 @@ Trong sổ có hình tay áo bé, đường khâu xiêu một đoạn. Bác tư�
 
 - Người chơi: Mình thử đọc cả mặt sau nhé.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.
 
 - Người chơi: Mình xem dấu nhỏ trước đã.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Mang mẫu chỉ tới bảng tin Đình Hàng Kênh, đối chiếu nét vẽ hai bàn tay rồi quay lại báo.
 
 - Người chơi: Mình đi rồi quay lại nhé.
 - Người chơi: Chỉ mình chỗ cần xem với.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.
 
@@ -248,13 +248,13 @@ Thì ra chỉ vàng để người mới tập nhìn rõ mũi khâu. Khâu tháo
 - Người chơi: Giữ cả dấu cũ nhé, nó có chuyện riêng.
 - Người chơi: Thêm lời ghi chú cho người tới sau nhé.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.
 
 - Người chơi: Mình đặt gọn ở đây.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.
 
@@ -278,24 +278,24 @@ Phong bì cuối có lời nhờ chụp chiếc cúc. Bác Nghiêm vuốt áo ch
 
 **Trang sổ**
 
-Trang 8 còn trắng ở chỗ đáng ra có bức ảnh. Dưới cùng ghi một câu rất thường: áo vẫn mặc được, đừng mua vội. Bác đọc hai lần rồi để yên chiếc áo trên ghế.
+Trang 9 còn trắng ở chỗ đáng ra có bức ảnh. Dưới cùng ghi một câu rất thường: áo vẫn mặc được, đừng mua vội. Bác đọc hai lần rồi để yên chiếc áo trên ghế.
 
 - Người chơi: Mình thử đọc cả mặt sau nhé.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.
 
 - Người chơi: Mình xem dấu nhỏ trước đã.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Ra bảng tin Đình Hàng Kênh, xem cả mặt cúc lẫn đường vá; có thể đọc bảng thay chụp ảnh.
 
 - Người chơi: Mình đi rồi quay lại nhé.
 - Người chơi: Chỉ mình chỗ cần xem với.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.
 
@@ -308,13 +308,13 @@ Bên góc giấy có tên mũi khâu đầu tiên của một người mới h�
 - Người chơi: Giữ cả dấu cũ nhé, nó có chuyện riêng.
 - Người chơi: Thêm lời ghi chú cho người tới sau nhé.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.
 
 - Người chơi: Mình đặt gọn ở đây.
 
-**Bác Nghiêm**
+**Bác Trực**
 
 Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.
 
@@ -338,7 +338,7 @@ Yến kê chiếc cốc mẻ dưới chân khay, còn bộ cốc mới xếp nga
 
 **Trang sổ**
 
-Trang 9 vẽ đúng chiếc cốc ấy nhưng quai quay ra ngoài. Yến nhớ có người hay ngồi đây, chỉ xin nước ấm. Hôm nay người ấy chưa ghé, khay trà cứ thấy thiếu gì.
+Trang 10 vẽ đúng chiếc cốc ấy nhưng quai quay ra ngoài. Yến nhớ có người hay ngồi đây, chỉ xin nước ấm. Hôm nay người ấy chưa ghé, khay trà cứ thấy thiếu gì.
 
 - Người chơi: Mình thử đọc cả mặt sau nhé.
 
@@ -450,7 +450,7 @@ Yến hong giấy trên tấm bìa khô rồi kẹp vào sổ. Trên bàn chừa
 
 **Trang sổ**
 
-Yến mượn ba chiếc cốc để vẽ trang 10. Mỗi chiếc một kiểu, bày vào cứ lệch nhau. “Hay mình vẽ cùng màu cho gọn?” Yến cầm bút mà còn ngập ngừng.
+Yến mượn ba chiếc cốc để vẽ trang 11. Mỗi chiếc một kiểu, bày vào cứ lệch nhau. “Hay mình vẽ cùng màu cho gọn?” Yến cầm bút mà còn ngập ngừng.
 
 - Người chơi: Cho mình xem kỹ một chút nhé.
 - Người chơi: Chuyện này bắt đầu từ đâu?
@@ -502,7 +502,7 @@ Mặt sau tờ mẫu ghi tên người đã cho mượn từng chiếc. Màu kh�
 
 **Trang sổ**
 
-Mình giữ nguyên ba màu, chừa lối để tay. Yến rót thêm nước ấm rồi đưa trang 10. Trang 11 có dây buộc bó hoa, hẹn ở Cầu Đất; không cần mua gì mang theo.
+Mình giữ nguyên ba màu, chừa lối để tay. Yến rót thêm nước ấm rồi đưa trang 11. Trang 12 có dây buộc bó hoa, hẹn ở Cầu Đất; không cần mua gì mang theo.
 
 - Người chơi: Ừ, lúc nào tiện mình lại ghé.
 
@@ -510,7 +510,7 @@ Mình giữ nguyên ba màu, chừa lối để tay. Yến rót thêm nước �
 
 **Trang sổ**
 
-Thảo cắt dây buộc hoa, đoạn thừa rơi lên trang 11. “Ngắn thế này buộc gì nữa nhỉ?” Đầu dây có nút nhỏ, giống chấm đèn trong những trang sổ trước.
+Thảo cắt dây buộc hoa, đoạn thừa rơi lên trang 12. “Ngắn thế này buộc gì nữa nhỉ?” Đầu dây có nút nhỏ, giống chấm đèn trong những trang sổ trước.
 
 - Người chơi: Cho mình xem kỹ một chút nhé.
 - Người chơi: Chuyện này bắt đầu từ đâu?
@@ -685,4 +685,3 @@ Dòng cuối bảo: đừng vẽ kín cửa, để người sau còn ghé. Thả
 Mình vẽ ánh đèn ra ngoài, giữ nguyên lối hở. Thảo cất sổ ở bàn tin, cạnh một tờ giấy sạch. “Đi chơi tiếp đi, lúc nào mỏi chân lại ghé.” Phố vẫn còn chỗ ngồi.
 
 - Người chơi: Ừ, lúc nào tiện mình lại ghé.
-
