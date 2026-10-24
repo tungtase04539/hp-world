@@ -95,7 +95,9 @@ function drawDynamic(o, w, h, cx, cz, metres, yaw, northUp, large) {
   const p=pos(), [px,py]=plot(p.x,p.z); o.save(); o.translate(px,py); o.rotate(northUp?Math.PI-p.yaw:0); o.fillStyle='#243d5b'; o.strokeStyle='#fff'; o.lineWidth=2; o.beginPath(); o.moveTo(0,-10); o.lineTo(7,8); o.lineTo(0,4); o.lineTo(-7,8); o.closePath(); o.fill(); o.stroke(); o.restore();
 }
 function drawCanvas(canvas, center, metres, yaw, northUp, large) {
-  const rect=canvas.getBoundingClientRect(), w=rect.width,h=rect.height; if(!w||!h)return;
+  // CSS owns layout; backing-store pixels must never feed back into CSS size.
+  // client dimensions exclude borders, unlike getBoundingClientRect().
+  const w=canvas.clientWidth,h=canvas.clientHeight; if(!w||!h)return;
   const o=fitCanvas(canvas,w,h); o.clearRect(0,0,w,h); drawBase(o,w,h,center.x,center.z,metres,yaw,northUp,state.style,state.night); drawDynamic(o,w,h,center.x,center.z,metres,yaw,northUp,large);
 }
 function drawLarge() { if (!state.open) return; drawCanvas($('map2Canvas'),state.center,state.metres,Math.PI,true,true); const p=pos(), near=state.route?distanceToPolyline(p,state.route.points):null; const speed=state.speeds[p.type]||state.speeds.walk; $('map2Info').textContent=state.route?`${Math.round(near.remaining)} m · khoảng ${Math.ceil(near.remaining/speed/60)} phút · ${state.mode==='boat'?'Thuyền':state.mode==='drive'?'Xe':'Đi bộ'}`:'Chạm bản đồ để đặt điểm đến'; }
