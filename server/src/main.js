@@ -118,7 +118,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
       .update(RB_B64).update(JSON.stringify(LM_POLY)).update(JSON.stringify(LM_PARTS))
       .digest('hex').slice(0, 12);
 
-    const limits = { maxPayload: voice.VOICE_MAX_BYTES, idleTimeout: NET.IDLE_TIMEOUT_S, maxBackpressure: NET.MAX_BACKPRESSURE, bodyLimit: config.httpBodyLimit };
+    const limits = { maxPayload: config.voice.enabled ? voice.VOICE_MAX_BYTES : NET.MAX_C2S_BYTES, idleTimeout: NET.IDLE_TIMEOUT_S, maxBackpressure: NET.MAX_BACKPRESSURE, bodyLimit: config.httpBodyLimit };
     // D2-5: NET_WORKERS > 0 moves the WebSocket I/O into K worker threads (TRANSPORT=ws → stays single-thread with a
     // warning). A dead worker raises one Telegram alert through the bus; too many respawns stop the server cleanly so
     // the supervisor restarts it.

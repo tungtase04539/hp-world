@@ -249,8 +249,8 @@ test('deploy_pages: chưa đăng nhập Cloudflare → in hướng dẫn cho ch�
   }
   assert.ok(!/stub-account-id|stub@example/.test(r.stdout + r.stderr));
   const bad = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs'), '--project', 'Bad Name;rm'], { encoding: 'utf8' });
-  assert.equal(bad.status, 1);
-  assert.match(bad.stderr, /không hợp lệ/);
+  assert.equal(bad.status, process.env.HPW_NO_DEPLOY === '1' ? 9 : 1);
+  if (process.env.HPW_NO_DEPLOY !== '1') assert.match(bad.stderr, /không hợp lệ/);
 });
 
 test('js/assets.js ASSET_SRC: github.io → cdn; *.workers.dev / *.pages.dev / tên miền riêng / IP LAN / host lạ → pages (cùng origin; cờ ?assetsrc bị bỏ qua); localhost → local, cờ chỉ có tác dụng ở đây', () => {

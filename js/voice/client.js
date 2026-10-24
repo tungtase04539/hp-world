@@ -2,23 +2,29 @@ import { createCloudflareVoice } from './cloudflare.js';
 // Real microphone capture is opt-in. The game server alone grants peers and calls.
 export function opusLowDelay(sdp) {
   return String(sdp).replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec[^\r\n]*)/g, (_, id, v) =>
-    `a=fmtp:${id} ${v.replace(/;?\s*(minptime|usedtx|ptime)=[^;\r\n]*/g, '')};minptime=10;usedtx=1`).replace(/a=ptime:\d+/g, 'a=ptime:10');
+    `a=fmtp:${id} ${v.replace(/;?\s*(minptime|usedtx|ptime|maxaveragebitrate|stereo)=[^;\r\n]*/g, '').replace(/^;+/, '')};minptime=20;usedtx=1;maxaveragebitrate=24000;stereo=0`).replace(/a=ptime:\d+/g, 'a=ptime:20').replace(/(m=audio[^\r\n]*\r?\n)(?!a=ptime:)/g, '$1a=ptime:20\r\n');
 }
 export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id, tier = 'full' }) {
   let sfu = null;
-  let initialized = false, rawStream = null, outboundGain = null, focused = true, voiceUntil = 0;
+  let initialized = false, rawStream = null, outboundGain = null, focused = true, voiceUntil = 0, enabling = null;
   let policy = {}, roster = [], stream = null, context = null, capture = null, generation = 0;
+  let lastConfig = 0;
   let proximity = false, dnd = false, held = false, automatic = false, activeCall = null, error = '', speaking = false, lastFrame = 0;
   const peers = new Map(), blocked = new Set(), volumes = new Map();
   const notify = () => changed(api.snapshot());
   const allowed = () => !!(policy.enabled && (policy.proximity || policy.calls));
   const tx = m => send(m);
-  const config = () => tx({ type: 'voice.config', microphone: !!stream, proximity: proximity && !!policy.proximity && !activeCall, dnd });
-  const closePeer = id => { const p = peers.get(id); if (!p) return; peers.delete(id); p.pc?.close(); if (p.sfu) sfu?.close(id); for (const n of [p.source,p.gain,p.pan,p.analyser]) { try { n?.disconnect(); } catch {} } };
+  const config = () => { lastConfig=performance.now(); tx({ type: 'voice.config', microphone: !!stream, proximity: proximity && !!policy.proximity && !activeCall, dnd }); };
+  const closePeer = id => { const p = peers.get(id); if (!p) return; peers.delete(id); p.pc?.close(); if(p.audio){p.audio.pause();p.audio.srcObject=null;} if (p.sfu) sfu?.close(id); for (const n of [p.source,p.gain,p.pan,p.analyser,p.elementSource,p.pump]) { try { n?.disconnect(); } catch {} } };
   function silence() { held = false; speaking = false; voiceUntil = 0; if (outboundGain) outboundGain.gain.value = 0; }
   function stop() { const hadMicrophone = !!stream; generation++; sfu?.stop(); sfu = null; silence(); for (const id of [...peers.keys()]) closePeer(id); for (const t of [...(stream?.getTracks() || []), ...(rawStream?.getTracks() || [])]) t.stop(); stream = rawStream = null; outboundGain = null; capture?.disconnect(); capture = null; context?.close().catch(() => {}); context = null; roster = []; activeCall = null; if (hadMicrophone) config(); notify(); }
   function gate() { const enabled = allowed() && !!stream && focused && (!activeCall || activeCall.action === 'accepted') && (held || (automatic && performance.now() < voiceUntil)); if (outboundGain) outboundGain.gain.value = enabled ? 1 : 0; speaking = enabled && rms(capture?.meter) > .015; notify(); }
   async function enable() {
+    if(enabling)return enabling;
+    enabling=enableMicrophone().finally(()=>{enabling=null;});
+    return enabling;
+  }
+  async function enableMicrophone() {
     if (!allowed()) return false;
     if (stream) { await context?.resume(); return true; }
     const epoch = generation;
@@ -32,7 +38,13 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
   }
   function output(p, track) {
     if (!context || blocked.has(p.id)) return;
-    p.source = context.createMediaStreamSource(new MediaStream([track])); p.gain = context.createGain(); p.pan = context.createPanner();
+    // Chromium needs a media element to start remote WebRTC playout; audio is mixed only by Web Audio.
+    p.audio = new Audio(); p.audio.srcObject = new MediaStream([track]);
+    // Muting the element or setting its volume to zero also silences Chromium's
+    // remote MediaStreamSource. Redirect its direct output into a silent graph instead.
+    p.elementSource = context.createMediaElementSource(p.audio); p.pump = context.createGain(); p.pump.gain.value = 0;
+    p.elementSource.connect(p.pump).connect(context.destination);
+    p.source = context.createMediaStreamSource(p.audio.srcObject); p.audio.play().catch(() => {}); p.gain = context.createGain(); p.pan = context.createPanner();
     p.pan.panningModel = 'HRTF'; p.pan.distanceModel = 'linear'; p.pan.refDistance = 15; p.pan.maxDistance = 25; p.pan.rolloffFactor = 1;
     p.analyser = context.createAnalyser(); p.analyser.fftSize = 256;
     p.source.connect(p.analyser); p.analyser.connect(p.gain); p.gain.connect(p.pan); p.pan.connect(context.destination);
@@ -46,9 +58,9 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
       catch { if (peers.get(id) === p) closePeer(id); error = 'connection'; notify(); }
       return;
     }
-    const pc = new RTCPeerConnection({ iceServers: policy.iceServers || [], bundlePolicy: 'max-bundle' });
+    const pc = new RTCPeerConnection({ iceServers: policy.iceServers || [], iceTransportPolicy: policy.provider === 'cloudflare' || row.relay ? 'relay' : 'all', bundlePolicy: 'max-bundle' });
     const p = { id, row, pc, candidates: [], talking: false }; peers.set(id, p);
-    for (const track of stream.getTracks()) { const sender = pc.addTrack(track, stream); const param = sender.getParameters(); param.encodings ||= [{}]; param.encodings[0].maxBitrate = tier === 'lite' ? 24000 : 32000; sender.setParameters(param).catch(() => {}); }
+    for (const track of stream.getTracks()) { const sender = pc.addTrack(track, stream); const param = sender.getParameters(); param.encodings ||= [{}]; param.encodings[0].maxBitrate = tier === 'lite' ? 16000 : 24000; sender.setParameters(param).catch(() => {}); }
     pc.onicecandidate = e => { if (e.candidate && peers.get(id) === p) tx({ type: 'voice.signal', to: id, candidate: e.candidate.toJSON() }); };
     pc.ontrack = e => { if (peers.get(id) === p) output(p, e.track); };
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { closePeer(id); notify(); } };
@@ -61,7 +73,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
     const nearLimit = tier === 'lite' || Number(tier) <= 1 ? 3 : 6;
     const selected = [...roster.filter(r => r.kind === 'call'), ...roster.filter(r => r.kind !== 'call').slice(0, nearLimit)].filter(r => !blocked.has(Number(r.id))).slice(0, nearLimit + 1), ids = new Set(selected.map(r => Number(r.id)));
     for (const id of [...peers.keys()]) if (!ids.has(id)) closePeer(id);
-    for (const row of selected) { const p = peers.get(Number(row.id)); if (p) p.row = row; else await add(row); }
+    for (const row of selected) { let p = peers.get(Number(row.id)); if (p && !!p.row.relay !== !!row.relay) { closePeer(p.id); p = null; } if (p) p.row = row; else await add(row); }
     gate();
   }
   async function receive(m) {
@@ -77,7 +89,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
           if (m.description.type === 'offer') { const answer = await p.pc.createAnswer(); answer.sdp = opusLowDelay(answer.sdp); await p.pc.setLocalDescription(answer); tx({ type: 'voice.signal', to: p.id, description: p.pc.localDescription.toJSON() }); }
         } else if (m.candidate) { if (p.pc.remoteDescription) await p.pc.addIceCandidate(m.candidate); else p.candidates.push(m.candidate); }
       } else if (m.type === 'voice.call') {
-        if (['incoming','ringing','accepted'].includes(m.action)) { silence(); for (const id of [...peers.keys()]) closePeer(id); activeCall = { ...m }; }
+        if (['incoming','ringing','accepted'].includes(m.action)) { silence(); for (const id of [...peers.keys()]) closePeer(id); sfu?.stop(); sfu=null; activeCall = { ...m }; }
         else { activeCall = null; silence(); if (!proximity) stop(); }
         config();
         error = ['denied','busy','missed'].includes(m.action) ? m.action : ''; notify();
@@ -102,6 +114,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
     block(id) { blocked.add(Number(id)); closePeer(Number(id)); notify(); },
     frame(position = {}, yaw = 0) {
       if (!context || performance.now()-lastFrame < 80) return; lastFrame = performance.now();
+      if(lastFrame-lastConfig>240000)config();
       const l = context.listener; l.setPosition(position.x||0,position.y||0,position.z||0); l.setOrientation(-Math.sin(yaw),0,-Math.cos(yaw),0,1,0);
       if (rms(capture?.meter) > .015) voiceUntil = performance.now() + 180;
       gate();
@@ -109,7 +122,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
       notify();
     },
     snapshot: () => ({ policy: { ...policy }, microphone: !!stream, proximity, dnd, automatic, held, speaking, call: activeCall && { ...activeCall }, error, peers: [...peers.values()].map(p => ({ id:p.id, name:nameOf(p.id), kind:p.row.kind, talking:p.talking, volume:volumes.get(p.id)??1, state:p.pc?.connectionState || 'connecting' })) }),
-    async stats() { return Promise.all([...peers.values()].map(async p => ({ id:p.id, stats:[...(p.pc ? await p.pc.getStats() : new Map())].map(([,v]) => v) }))); },
+    async stats() { const rows=await Promise.all([...peers.values()].map(async p => ({ id:p.id, stats:[...(p.pc ? await p.pc.getStats() : new Map())].map(([,v]) => v) }))); if(sfu)rows.push({id:'publish',stats:await sfu.publisherStats()}); return rows; },
   };
   return api;
 }

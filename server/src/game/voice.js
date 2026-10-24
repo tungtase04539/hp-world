@@ -3,6 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { canFreeDm } from '../../../js/shared/trust.js';
 
+// Never forward private/public player ICE addresses, including relay raddr fields.
+export const relayCandidate = s => s.replace(/ raddr \S+/g,' raddr 0.0.0.0').replace(/ rport \d+/g,' rport 0');
+export function relaySdp(s) { return s.split(/\r?\n/).filter(l=>!l.startsWith('a=candidate:') || / typ relay(?: |$)/.test(l)).map(l=>l.startsWith('a=candidate:')?relayCandidate(l):l.startsWith('c=IN ')?'c=IN IP4 0.0.0.0':l.startsWith('o=')?l.replace(/IN IP[46] \S+/, 'IN IP4 0.0.0.0'):l.startsWith('a=rtcp:')?l.replace(/IN IP[46] \S+/, 'IN IP4 0.0.0.0'):l).join('\r\n'); }
+
 export const VOICE_MAX_BYTES = 16384;
 export function voicePolicy(s) {
   const enabled = !!s && s.state === 'active' && !!s.conn && s.kind === 'full'
@@ -47,7 +51,7 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
     return nearby(s).filter(r => nearby(r).includes(s)).map(r=>({s:r,kind:'proximity'}));
   }
   function roster(s) {
-    send(s,{type:'voice.roster',selfId:id(s),peers:peers(s).map(p=>({id:id(p.s),kind:p.kind,callId:p.callId,x:p.s.entity.x,y:p.s.entity.y,z:p.s.entity.z}))});
+    send(s,{type:'voice.roster',selfId:id(s),peers:peers(s).map(p=>({id:id(p.s),kind:p.kind,callId:p.callId,relay:provider.mode==='cloudflare',x:p.s.entity.x,y:p.s.entity.y,z:p.s.entity.z}))});
   }
   const mayPublish = s => state(s).microphone===true && policy(s).enabled
     && ((state(s).proximity&&policy(s).proximity) || callFor(s)?.accepted===true);
@@ -77,7 +81,7 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
     let slot=v.slots.get(key),result;
     if(m.operation==='create') {
       if(slot)throw new Error('session exists');
-      result=await provider.sfu(null,'sessions/new',desc(m.description)?{sessionDescription:desc(m.description)}:{});
+      result=await provider.sfu(null,'sessions/new',desc(m.description)?{sessionDescription:desc(m.description)}:undefined);
       if(typeof result.sessionId!=='string'||!allowed()||states.get(s)!==v)throw new Error('denied');
       slot={sessionId:result.sessionId,mids:[],revoked:false};v.slots.set(key,slot);
     } else {
@@ -123,9 +127,10 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
     }
     if (m.type==='voice.signal') {
       const p=peers(s).find(p=>id(p.s)===m.to); if(!p)return;
+      if(provider.mode==='cloudflare' && p.kind!=='call')return;
       const out={type:'voice.signal',from:id(s)};
-      if (m.description && ['offer','answer'].includes(m.description.type) && typeof m.description.sdp==='string' && m.description.sdp.length<14000) out.description={type:m.description.type,sdp:m.description.sdp};
-      else if (m.candidate === null || (m.candidate && typeof m.candidate.candidate==='string' && m.candidate.candidate.length<2048)) out.candidate=m.candidate;
+      if (m.description && ['offer','answer'].includes(m.description.type) && typeof m.description.sdp==='string' && m.description.sdp.length<14000) out.description={type:m.description.type,sdp:provider.mode==='cloudflare'?relaySdp(m.description.sdp):m.description.sdp};
+      else if (m.candidate === null || (m.candidate && typeof m.candidate.candidate==='string' && m.candidate.candidate.length<2048)) { if(provider.mode==='cloudflare' && m.candidate && !/ typ relay(?: |$)/.test(m.candidate.candidate))return; out.candidate=m.candidate?{candidate:provider.mode==='cloudflare'?relayCandidate(m.candidate.candidate):m.candidate.candidate,sdpMid:m.candidate.sdpMid,sdpMLineIndex:m.candidate.sdpMLineIndex}:null; }
       else return;
       send(p.s,out); return;
     }
@@ -154,7 +159,7 @@ export function loadRealtimeCredentials(file = process.env.HP_VOICE_CREDENTIALS 
 export function createRealtimeProvider(credentials, fetcher = fetch) {
   const mode=credentials?'cloudflare':'local-direct';
   async function request(url,token,body,method='POST') {
-    const r=await fetcher(url,{method,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+    const r=await fetcher(url,{method,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
     if(!r.ok)throw new Error('Realtime request failed');return r.json();
   }
   return {mode,async ice(){
@@ -170,7 +175,10 @@ export function createRealtimeProvider(credentials, fetcher = fetch) {
 }
 
 export function register(app) {
-  const service=createVoice({sessions:app.get('sessions'),social:app.get('social'),friends:app.get('friends'),trust:app.get('trust'),provider:createRealtimeProvider(loadRealtimeCredentials(app.config.voice?.credentialsFile)),enabled:app.config.voice?.enabled===true});
+  const provider=createRealtimeProvider(loadRealtimeCredentials(app.config.voice?.credentialsFile));
+  // Local direct is a deliberately isolated QA mode, never an automatic public fallback.
+  const localTest=app.config.voice?.localTest===true && ['127.0.0.1','::1','localhost'].includes(app.config.game.host);
+  const service=createVoice({sessions:app.get('sessions'),social:app.get('social'),friends:app.get('friends'),trust:app.get('trust'),provider,enabled:app.config.voice?.enabled===true && (provider.mode==='cloudflare'||localTest)});
   app.provide('voice',service);
   app.get('social').onAdmit(s=>service.leave(s));
   app.bus.on('start',()=>app.timers.every(500,'voice_roster',()=>service.sweep()));

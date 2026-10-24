@@ -2,13 +2,21 @@
 <script type="module">
 import {createVoice} from '../../js/voice/client.js';
 import {createVoiceUI} from '../../js/ui/voice.js';
-window.captured=[];
+window.captured=[]; window.qaAudios=[];const NativeAudio=window.Audio;window.Audio=function(){const a=new NativeAudio();qaAudios.push(a);return a;};window.Audio.prototype=NativeAudio.prototype;
+window.audioDebug=()=>qaAudios.map(a=>({muted:a.muted,volume:a.volume,paused:a.paused,readyState:a.readyState,time:a.currentTime,tracks:a.srcObject?.getTracks().map(t=>({muted:t.muted,enabled:t.enabled,state:t.readyState}))}));
+// QA-only waveform taps; no recording hook is imported by the game.
+let recording=false; const pcm={input:[],remote0:[]}, contexts={}; const taps=[];
+async function tap(ctx,source,key){await ctx.audioWorklet.addModule('./voice_capture.js');const node=new AudioWorkletNode(ctx,'capture');node.port.postMessage(recording);node.port.onmessage=e=>{if(recording)pcm[key].push(e.data);};const gain=ctx.createGain();gain.gain.value=0;source.connect(node).connect(gain).connect(ctx.destination);taps.push(node);contexts[key]=ctx;}
+const createPanner=AudioContext.prototype.createPanner;
+AudioContext.prototype.createPanner=function(){const p=createPanner.call(this);tap(this,p,'remote0');return p;};
+window.waveClear=()=>{pcm.input=[];pcm.remote0=[];recording=true;for(const node of taps)node.port.postMessage(true);};
+window.waveData=()=>{recording=false;for(const node of taps)node.port.postMessage(false);const clocks={};for(const [key,ctx] of Object.entries(contexts)){const t=ctx.getOutputTimestamp();clocks[key]={contextTime:t.contextTime,wallMs:performance.timeOrigin+t.performanceTime};}return {captures:pcm,clocks};};
 window.outboundMeters=[];
 const destination=AudioContext.prototype.createMediaStreamDestination;
 AudioContext.prototype.createMediaStreamDestination=function(){const dest=destination.call(this),source=this.createMediaStreamSource(dest.stream),meter=this.createAnalyser();meter.fftSize=256;source.connect(meter);outboundMeters.push(meter);return dest;};
 window.outputPeak=async()=>{let peak=0;for(let i=0;i<125;i++){for(const meter of outboundMeters){const a=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(a);for(const v of a)peak=Math.max(peak,Math.abs(v));}await new Promise(r=>setTimeout(r,10));}return peak;};
 const gum=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-navigator.mediaDevices.getUserMedia=async c=>{const stream=await gum(c);captured.push(stream);return stream;};
+navigator.mediaDevices.getUserMedia=async c=>{const stream=await gum(c);captured.push(stream);const ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});await ctx.resume();await tap(ctx,ctx.createMediaStreamSource(stream),'input');return stream;};
 window.startVoice=(id,tier='full')=>{let ui;window.voice=createVoice({tier,send:m=>window.relay(id,m),nameOf:id=>'QA '+id,changed:s=>ui?.update(s)});ui=createVoiceUI(voice,{friends:async()=>({ok:true,friends:[{fno:id===1?2:1,online:true,displayName:'QA friend'}]}),nameOf:id=>'QA '+id});return true;};
 window.tracks=()=>captured.flatMap(s=>s.getTracks()).map(t=>({enabled:t.enabled,state:t.readyState}));
 </script>

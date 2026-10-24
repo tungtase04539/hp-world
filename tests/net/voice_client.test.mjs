@@ -13,8 +13,8 @@ test('voice starts only with explicit config; repeated policy cannot create a WS
 test('voice policy revocation fails closed without trusting a local age or permission claim',async()=>{
  const v=createVoice({send:()=>{}});await v.receive({type:'voice.policy',enabled:false,proximity:true,calls:true});assert.equal(await v.enable(),false);v.hold(true);assert.equal(v.snapshot().microphone,false);v.disable();assert.equal(v.snapshot().held,false);
 });
-test('Opus munging requests FEC-compatible DTX and ten millisecond minimum',()=>{
- const s=opusLowDelay('a=fmtp:111 minptime=20;useinbandfec=1;usedtx=0\r\na=ptime:20\r\n');assert.match(s,/useinbandfec=1/);assert.match(s,/minptime=10/);assert.match(s,/usedtx=1/);assert.match(s,/a=ptime:10/);assert.doesNotMatch(s,/usedtx=0/);
+test('Opus munging requests FEC-compatible DTX and twenty millisecond minimum',()=>{
+ const s=opusLowDelay('a=fmtp:111 minptime=20;useinbandfec=1;usedtx=0\r\na=ptime:20\r\n');assert.match(s,/useinbandfec=1/);assert.match(s,/minptime=20/);assert.match(s,/usedtx=1/);assert.match(s,/a=ptime:20/);assert.doesNotMatch(s,/usedtx=0/);
 });
 test('Cloudflare uses server SDP operations and closes every connection on teardown',async()=>{
  const prior=globalThis.RTCPeerConnection,pcs=[],sent=[];

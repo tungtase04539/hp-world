@@ -891,7 +891,7 @@ export function register(app) {
           }
         } catch { /* ordinary malformed-message policy below */ }
       }
-      if (bytes.length > NET.MAX_C2S_BYTES) { bad(conn); return; }
+      if (bytes.length > NET.MAX_C2S_BYTES) { conn.close(1009, 'message too large'); return; }
       const m = isBinary ? decodeC2S(bytes, pool) : null;
       if (!m || m.err) { bad(conn); return; }
       msgIn.inc(1, { op: OP_NAMES[m.op] });

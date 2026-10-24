@@ -8,6 +8,7 @@ export function createCloudflareVoice({ send, iceServers, stream, lowDelay, onFa
   }
   function receive(m) { const p=pending.get(m.reqId); if(!p)return; pending.delete(m.reqId); clearTimeout(p.timer); if(m.error)p.reject(new Error('sfu_denied')); else p.resolve(m.result || {}); }
   const peer = () => new RTCPeerConnection({iceServers:iceServers||[],bundlePolicy:'max-bundle'});
+  function opus(pc) { if(typeof RTCRtpSender==='undefined')return; const codecs=RTCRtpSender.getCapabilities('audio')?.codecs.filter(c=>c.mimeType.toLowerCase()==='audio/opus'); if(codecs?.length)for(const t of pc.getTransceivers())t.setCodecPreferences(codecs); }
   async function gather(pc) {
     if(pc.iceGatheringState==='complete')return;
     await new Promise(resolve=>{const timer=setTimeout(done,2000);function done(){clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',check);resolve();}function check(){if(pc.iceGatheringState==='complete')done();}pc.addEventListener('icegatheringstatechange',check);});
@@ -32,7 +33,7 @@ export function createCloudflareVoice({ send, iceServers, stream, lowDelay, onFa
     if(publishing)return publishing;
     publishing=(async()=>{
       const pc=peer();publisher=pc;for(const track of stream.getTracks())pc.addTransceiver(track,{direction:'sendonly',streams:[stream]});
-      await request('create','publish'); const offer=await pc.createOffer(); offer.sdp=lowDelay(offer.sdp);await pc.setLocalDescription(offer);await gather(pc);
+      await request('create','publish'); opus(pc); const offer=await pc.createOffer(); offer.sdp=lowDelay(offer.sdp);await pc.setLocalDescription(offer);await gather(pc);
       const result=await request('publish','publish',{mid:pc.getTransceivers()[0].mid,description:pc.localDescription.toJSON()});
       if(!result.sessionDescription)throw new Error('sfu_missing_answer');await pc.setRemoteDescription(result.sessionDescription);await connected(pc);
     })().catch(error=>{publisher?.close();publisher=null;publishing=null;request('close','publish').catch(()=>{});throw error;});
@@ -44,11 +45,11 @@ export function createCloudflareVoice({ send, iceServers, stream, lowDelay, onFa
     try {
       await request('create',id);const result=await request('subscribe',id);
       if(!result.sessionDescription)throw new Error('sfu_missing_offer');await pc.setRemoteDescription(result.sessionDescription);
-      if(result.sessionDescription.type==='offer') { const answer=await pc.createAnswer();answer.sdp=lowDelay(answer.sdp);await pc.setLocalDescription(answer);await gather(pc);await request('answer',id,{description:pc.localDescription.toJSON()}); }
+      if(result.sessionDescription.type==='offer') { opus(pc); const answer=await pc.createAnswer();answer.sdp=lowDelay(answer.sdp);await pc.setLocalDescription(answer);await gather(pc);await request('answer',id,{description:pc.localDescription.toJSON()}); }
       await connected(pc);return pc;
     } catch(error) {pc.close();receivers.delete(id);request('close',id).catch(()=>{});throw error;}
   }
   function close(id) {receivers.get(id)?.close();receivers.delete(id);request('close',id).catch(()=>{});}
   function stop() {if(stopped)return;clearInterval(watchdog); for(const id of receivers.keys())close(id);publisher?.close();request('close','publish').catch(()=>{});stopped=true;for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error('closed'));}pending.clear();}
-  return {receive,subscribe,close,stop};
+  return {receive,subscribe,close,stop,async publisherStats(){return publisher ? [...(await publisher.getStats()).values()] : [];}};
 }

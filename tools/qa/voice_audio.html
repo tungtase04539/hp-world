@@ -13,7 +13,7 @@ function tap(stream,key) {
 }
 window.voiceMeasure={
  async init(sender){await ctx.resume(); if(sender){mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});tap(mic,'input');}return {sampleRate:ctx.sampleRate,state:ctx.state};},
- async offer(){const pc=new RTCPeerConnection({iceServers:[]});pcs.push(pc);for(const track of mic.getTracks())pc.addTrack(track,mic);let offer=await pc.createOffer();offer.sdp=offer.sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*)/g,'a=fmtp:$1 $2;usedtx=1;maxaveragebitrate=32000').replace(/a=ptime:\d+/g,'a=ptime:10');await pc.setLocalDescription(offer);await ice(pc);return pc.localDescription.toJSON();},
+ async offer(){const pc=new RTCPeerConnection({iceServers:[]});pcs.push(pc);for(const track of mic.getTracks())pc.addTrack(track,mic);let offer=await pc.createOffer();offer.sdp=offer.sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*)/g,'a=fmtp:$1 $2;usedtx=1;maxaveragebitrate=24000').replace(/a=ptime:\d+/g,'a=ptime:20');await pc.setLocalDescription(offer);await ice(pc);return pc.localDescription.toJSON();},
  async answer(offer,key){const pc=new RTCPeerConnection({iceServers:[]});pcs.push(pc);pc.ontrack=e=>{tap(e.streams[0],key); const audio=new Audio();audio.srcObject=e.streams[0];audio.play().catch(()=>{});};await pc.setRemoteDescription(offer);await pc.setLocalDescription(await pc.createAnswer());await ice(pc);return pc.localDescription.toJSON();},
  async accept(answer,index){await pcs[index].setRemoteDescription(answer);},
  clear(){for(const key in captures)captures[key]=[];},

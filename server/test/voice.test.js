@@ -93,3 +93,16 @@ test('SFU revocation racing publication closes tracks returned after revoke',asy
   const close=requests.find(r=>r.operation==='tracks/close');assert.deepEqual(close.body.tracks,[{mid:'0'}]);
   assert.equal(f.last(a,'voice.sfu').error,'denied');
 });
+
+test('Cloudflare calls always relay and redact every forwarded player address',async()=>{
+ const f=fixture(2,{mode:'cloudflare',ice:async()=>[]});await f.config();const [a,b]=f.players;
+ await f.svc.handle(a,{type:'voice.call',action:'invite',target:1});await f.svc.handle(b,{type:'voice.call',action:'accept',callId:f.last(b,'voice.call').callId});
+ assert.equal(f.last(a,'voice.roster').peers[0].relay,true);
+ for(const type of ['host','srflx'])await f.svc.handle(a,{type:'voice.signal',to:2,candidate:{candidate:`candidate:1 1 udp 1 192.168.1.4 123 typ ${type}`}});
+ assert.equal(f.last(b,'voice.signal'),undefined);
+ const relay='candidate:2 1 udp 1 203.0.113.1 123 typ relay raddr 198.51.100.2 rport 345';
+ await f.svc.handle(a,{type:'voice.signal',to:2,candidate:{candidate:relay,address:'198.51.100.2'}});
+ assert.doesNotMatch(JSON.stringify(f.last(b,'voice.signal')),/198\.51\.100\.2/);
+ await f.svc.handle(a,{type:'voice.signal',to:2,description:{type:'offer',sdp:'o=- 1 1 IN IP4 192.168.1.4\r\nc=IN IP4 198.51.100.2\r\na=candidate:1 1 udp 1 192.168.1.4 123 typ host\r\na='+relay+'\r\n'}});
+ assert.doesNotMatch(JSON.stringify(f.last(b,'voice.signal')),/192\.168\.1\.4|198\.51\.100\.2|typ host|typ srflx/);
+});
