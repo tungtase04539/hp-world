@@ -6,6 +6,8 @@
 //  - Key ở C:/Users/Admin/.openai/key (ngoài repo, KHÔNG in, KHÔNG commit).
 //  - Câu lệnh KHÔNG được nhắc tên game/thương hiệu/người thật/phong cách tác giả (lá chắn BANNED dưới đây + guardText bí mật).
 //  - Sổ C:/Users/Admin/hp-world-work/openai/spend.jsonl ghi model, cỡ, usage, câu lệnh (hồ sơ nguồn gốc ảnh); trần số ảnh/ngày --cap (mặc định 60).
+import { reserve, settle, ceiling, cost } from './oa_image_budget.mjs';
+import { randomUUID } from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -34,6 +36,8 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
   const model = arg('model', 'gpt-image-2.5-sunburst');
   const body = { model, prompt, n, size: arg('size', '1536x1024'), quality: arg('quality', 'high') };
   if (arg('background')) body.background = arg('background');
+  const reservation = randomUUID();
+  await reserve(reservation, ceiling(body, false) * n, { mode: 'standard', prompt });
   const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
   const t0 = Date.now();
   const r = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify(body) });
@@ -45,7 +49,8 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
   const files = [];
   (j.data || []).forEach((d, i) => { if (d.b64_json) { const f = path.join(out, `${stamp}-${tag}-${i}.png`); fs.writeFileSync(f, Buffer.from(d.b64_json, 'base64')); files.push(f); } });
   fs.mkdirSync(WORK, { recursive: true });
-  fs.appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), tag, model, size: body.size, quality: body.quality, n: files.length, usage: j.usage || null, ms: Date.now() - t0, status: r.status, prompt: prompt.slice(0, 2000) }) + '\n');
+  fs.appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), tag, model, size: body.size, quality: body.quality, n: files.length, usage: j.usage || null, ms: Date.now() - t0, status: r.status, prompt, reservation, usd: j.usage ? cost(j.usage) : 0 }) + '\n');
+  if (j.usage || !r.ok) await settle(reservation);
   const ok = r.ok && files.length > 0;
   console.log(JSON.stringify({ ok, files, usage: j.usage || null, model, ms: Date.now() - t0, ...(ok ? {} : { status: r.status, error: j.error ? (j.error.message || '').slice(0, 300) : null }) }));
   process.exitCode = ok ? 0 : 1;

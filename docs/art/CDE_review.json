@@ -1,0 +1,543 @@
+{
+  "status": "accepted as concept/UI art; not integrated",
+  "method": "Manual visual inspection of all three contact sheets; four enlarged stamp proofs; enlarged vehicle concept sheets; 7 full replacement images; icon proof at 48/64/96px. Alpha, dimensions and SHA-256 checked programmatically.",
+  "accepted": 94,
+  "generated": 101,
+  "replaced": 7,
+  "alphaAssets": 50,
+  "spendUsd": 2.8847500000000004,
+  "findings": [
+    {
+      "id": "C_map_market",
+      "reason": "Too much scene detail for small map icon",
+      "resolution": "Regenerated through oa_image.mjs; replacement inspected and accepted",
+      "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\C_map_market-v1.png",
+      "acceptedSource": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_market\\2026-10-24T10-19-12-452Z-CDE-redo-C_map_market-0.png"
+    },
+    {
+      "id": "C_map_station",
+      "reason": "Full station scene too detailed for small map icon",
+      "resolution": "Regenerated through oa_image.mjs; replacement inspected and accepted",
+      "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\C_map_station-v1.png",
+      "acceptedSource": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_station\\2026-10-24T10-19-47-604Z-CDE-redo-C_map_station-0.png"
+    },
+    {
+      "id": "C_map_cafe",
+      "reason": "Unrequested person and scene; reduce to objects",
+      "resolution": "Regenerated through oa_image.mjs; replacement inspected and accepted",
+      "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\C_map_cafe-v1.png",
+      "acceptedSource": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_cafe\\2026-10-24T10-20-18-174Z-CDE-redo-C_map_cafe-0.png"
+    },
+    {
+      "id": "C_map_repair",
+      "reason": "Garage scene too detailed for small map icon",
+      "resolution": "Regenerated through oa_image.mjs; replacement inspected and accepted",
+      "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\C_map_repair-v1.png",
+      "acceptedSource": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_repair\\2026-10-24T10-20-52-847Z-CDE-redo-C_map_repair-0.png"
+    },
+    {
+      "id": "D_scene_1_1",
+      "reason": "Setting drifted from railway station to waterfront",
+      "resolution": "Regenerated through oa_image.mjs; replacement inspected and accepted",
+      "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\D_scene_1_1-v1.png",
+      "acceptedSource": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\D_scene_1_1\\2026-10-24T10-21-31-590Z-CDE-redo-D_scene_1_1-0.png"
+    },
+    {
+      "id": "E_concept_cyclo_vip",
+      "reason": "Extra undersized wheel near passenger footboard",
+      "resolution": "Regenerated through oa_image.mjs; replacement inspected and accepted",
+      "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\E_concept_cyclo_vip-v1.png",
+      "acceptedSource": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\E_concept_cyclo_vip\\2026-10-24T10-22-10-306Z-CDE-redo-E_concept_cyclo_vip-0.png"
+    },
+    {
+      "id": "E_concept_boat_kha",
+      "reason": "Unrequested trailer and tiny generated marking",
+      "resolution": "Regenerated through oa_image.mjs; replacement inspected and accepted",
+      "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\E_concept_boat_kha-v1.png",
+      "acceptedSource": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\E_concept_boat_kha\\2026-10-24T10-22-44-777Z-CDE-redo-E_concept_boat_kha-0.png"
+    }
+  ],
+  "checks": {
+    "C": "14 names checked with Vietnamese accents; no unintended readable text or visible brand logo found in final art; compact icons inspected on light background.",
+    "D": "11 unobstructed bust portraits; no hands in portraits; 9 evidence-based scenes checked, station location corrected. Text is left for UI.",
+    "E": "20 tier concepts plus 5 material studies; wheel/hull silhouettes reviewed; VIP cyclo corrected to 3 coherent wheels; boat trailer and tiny marking removed."
+  },
+  "limitations": [
+    "Art direction follows N1 aesthetic; portraits are generated illustrations, not renders from N1 GLBs.",
+    "Landmark stamps use invented emblem drawings; not measured architectural elevations.",
+    "Vehicle tier images are concept variations, not validated interchangeable UV skins.",
+    "Frames are concept assets; UI needs CSS or reviewed nine-slice boundaries when integrated."
+  ],
+  "assets": [
+    {
+      "id": "C_job_shipper",
+      "status": "accepted",
+      "sha256": "6c7631d533790dc7c02a4a11987ed51009a995d474d844d3a614e769aa14f7ac"
+    },
+    {
+      "id": "D_card_shipper",
+      "status": "accepted",
+      "sha256": "09d1af36f4933b3b4a9863e25c9c499b191c549de75784a89f11bd117e865918"
+    },
+    {
+      "id": "C_job_xeom",
+      "status": "accepted",
+      "sha256": "1862be406e3a2d499bcd45833c26d862dab486d2f0508535b977188e4b3251ac"
+    },
+    {
+      "id": "D_card_xeom",
+      "status": "accepted",
+      "sha256": "60ae5c4bfb0aa03b9030e383fbcb511ac2037561ec59c77176926463a56021b0"
+    },
+    {
+      "id": "C_job_taxi",
+      "status": "accepted",
+      "sha256": "66a8b7e571206e5dbca50a6d25a7cbb625c470da5dbec2a21da271d9bcd88790"
+    },
+    {
+      "id": "D_card_taxi",
+      "status": "accepted",
+      "sha256": "3926f5f79698d93875089db683c0c67e83983b46c78c4ca699fb09096cd1e8ab"
+    },
+    {
+      "id": "C_job_quancoc",
+      "status": "accepted",
+      "sha256": "d9a1c038a2ed180ece21eba9bcf7d8e2e38f830ca3be3aabd8384c1bb278b872"
+    },
+    {
+      "id": "D_card_quancoc",
+      "status": "accepted",
+      "sha256": "8b8fb094041d4a07951104940e09c41994c93578722ccf7790d782c640d91258"
+    },
+    {
+      "id": "C_job_guide",
+      "status": "accepted",
+      "sha256": "6ad8cc8fd5e1b3925278ee672d54a334a33eec6addca900b6da0b04fe0497f6f"
+    },
+    {
+      "id": "D_card_guide",
+      "status": "accepted",
+      "sha256": "714930c905da01d80c1c325814d68c0be9963cd1ef0533466c74d0d45f648f6f"
+    },
+    {
+      "id": "C_job_photographer",
+      "status": "accepted",
+      "sha256": "e04f01a6cdc6329982a0d5bc8fc3f99c16eda6d79f5ee6d54a3e1866bbbbbc8f"
+    },
+    {
+      "id": "D_card_photographer",
+      "status": "accepted",
+      "sha256": "14d551a0ec56ed1bcf00b905af4ffb0aaba897afe39a776da5836690d435188d"
+    },
+    {
+      "id": "C_job_fisher",
+      "status": "accepted",
+      "sha256": "57eef9a60d62b03e3dc9cd836243a7a10ba79ef0032129b4b5a9517e93948bad"
+    },
+    {
+      "id": "D_card_fisher",
+      "status": "accepted",
+      "sha256": "37493409f03e360982807b8b3c20ccd75244cd1cc8eb3669901811cdcaec7057"
+    },
+    {
+      "id": "C_job_musician",
+      "status": "accepted",
+      "sha256": "427288082f659a027e17dded8ec821b8f2c8cdb05a0394a3775056b2313cd2ba"
+    },
+    {
+      "id": "D_card_musician",
+      "status": "accepted",
+      "sha256": "eb469683feae26e38975e30adc0231c189acafaae2b887f924b27fa9ef2c38e5"
+    },
+    {
+      "id": "C_stamp_station",
+      "status": "accepted",
+      "sha256": "5e710046ebf739e1809d1cd2ebe91115307bbf21098b96a74e7ffab7c6346789"
+    },
+    {
+      "id": "C_stamp_opera",
+      "status": "accepted",
+      "sha256": "7131bc54017a30f9f679ed315462aff9602111f14ec0a9798e87e0f4ea29451c"
+    },
+    {
+      "id": "C_stamp_quanhoa",
+      "status": "accepted",
+      "sha256": "6c4880432ed00d45620642f771c22e71088a38918d761f2135433c034d650b08"
+    },
+    {
+      "id": "C_stamp_lechan",
+      "status": "accepted",
+      "sha256": "e1f09e1c676b37fff6b5ee1446ded8a3cdcc6d5c67746b3814588e5cb38ad394"
+    },
+    {
+      "id": "C_stamp_lake",
+      "status": "accepted",
+      "sha256": "6fe1011fba8d5beef11b691dc16dc477635dc71c5484100f64bb8cbc99d393c4"
+    },
+    {
+      "id": "C_stamp_market",
+      "status": "accepted",
+      "sha256": "3f9695ebdaa0c5c86e840f5e819dc03eca2526258745409edffc96fb61810654"
+    },
+    {
+      "id": "C_stamp_cathedral",
+      "status": "accepted",
+      "sha256": "f637244c2f3c1091fa7e07fe9444175e09f1560c0eb3dd050d98bae4f7cbb8bd"
+    },
+    {
+      "id": "C_stamp_postoffice",
+      "status": "accepted",
+      "sha256": "e4a36018183314214fb8c1af20a4d5aac85dd34f01ba3cf33a45203f2f2519f6"
+    },
+    {
+      "id": "C_stamp_museum",
+      "status": "accepted",
+      "sha256": "2109db3314e8e0c42e35d95285a5855acd379586f971edfd56fb8217fb0afd05"
+    },
+    {
+      "id": "C_stamp_bridge",
+      "status": "accepted",
+      "sha256": "d72ed24535fac03e014575bd36f267ac393d3ddbad9be696a5f7e36e03c45190"
+    },
+    {
+      "id": "C_stamp_port",
+      "status": "accepted",
+      "sha256": "01af097243cb209d91591d3bb95a658a28b9c659afe3832edf33e32f95f1a3df"
+    },
+    {
+      "id": "C_stamp_dennghe",
+      "status": "accepted",
+      "sha256": "259e2b35054177d7563a424039572409bded0838bea8516c5ee3175c967394c7"
+    },
+    {
+      "id": "C_stamp_dinhhk",
+      "status": "accepted",
+      "sha256": "af1145bef150177650783e95d731c311538732a95d12abacd562ba1d97d4be8f"
+    },
+    {
+      "id": "C_stamp_chuahang",
+      "status": "accepted",
+      "sha256": "57a4c23595507cb5a06e2aa68fcd1f7502c501de9ae36b4a2b410ac11706507a"
+    },
+    {
+      "id": "C_map_market",
+      "status": "accepted",
+      "sha256": "9f14877ce8582149da79999b1fcf124632ace01c6c5e7959cd059a41a04f6d93"
+    },
+    {
+      "id": "C_map_station",
+      "status": "accepted",
+      "sha256": "6dddf82b9a856546dfb7f314dc6647f607b2e34f69e4902e21c279e927ca6053"
+    },
+    {
+      "id": "C_map_dock",
+      "status": "accepted",
+      "sha256": "0e570aba8f955e5ae7676033e090e68cb9e95db49c6f643ff52ae304facb45bb"
+    },
+    {
+      "id": "C_map_cafe",
+      "status": "accepted",
+      "sha256": "1213a256b84525b32be0c970d5535fc867b22fc0702db5765dfecedf04224ee6"
+    },
+    {
+      "id": "C_map_parking",
+      "status": "accepted",
+      "sha256": "5217cc669e28cd0407a1f590889e558bcff17b7b822c33d4e3f69a2d6914b312"
+    },
+    {
+      "id": "C_map_food",
+      "status": "accepted",
+      "sha256": "0e4421cb7e5762f673dec10e5b816c573841847d821370752bd03700f374d7ff"
+    },
+    {
+      "id": "C_map_repair",
+      "status": "accepted",
+      "sha256": "f81d4b6154480d365a53571129a19b66a531e4db15423b2a203524fcd173ee33"
+    },
+    {
+      "id": "C_map_fuel",
+      "status": "accepted",
+      "sha256": "44e4756d670b1b53b3f5185c2bfe3eb7b1a115a211647e711ff10bcd2ba34a9f"
+    },
+    {
+      "id": "C_map_rest",
+      "status": "accepted",
+      "sha256": "98571aac4c481bbfce0158a6c428b91813d0629d282442b6f6f58566504b8f1f"
+    },
+    {
+      "id": "C_map_clinic",
+      "status": "accepted",
+      "sha256": "38b8ec1ffaaf70d8f278e47823a1464f1fe42d940eb74c900543ec5f6f1f795d"
+    },
+    {
+      "id": "C_map_shop",
+      "status": "accepted",
+      "sha256": "7442b99d9be10fd0023d6dacea4d8d20d540d2bd43f3f2151907f5d9f65cbfa2"
+    },
+    {
+      "id": "C_map_quest",
+      "status": "accepted",
+      "sha256": "f0e6ec148f1714001efa80392ddc916f6b46b55b054b1c98cb6b81a442d5ca55"
+    },
+    {
+      "id": "C_map_home",
+      "status": "accepted",
+      "sha256": "c4bcece15fb19052ea2395bb9fb6fba27632881a7d5f55518d8feb1920f48775"
+    },
+    {
+      "id": "C_map_photo",
+      "status": "accepted",
+      "sha256": "3d39d673ec1cbbbc412e102a900ca50919603ec77b5da6669355de4976c4e2c6"
+    },
+    {
+      "id": "C_illustration_journal",
+      "status": "accepted",
+      "sha256": "050664dfd3a41b133e13c319398ea642c1f27aa4543c44fd3f6391565226e3c9"
+    },
+    {
+      "id": "C_illustration_onboarding",
+      "status": "accepted",
+      "sha256": "a606ec8d473cb8554d8678a4b7f9c562e3beb0ce01f48c7bdeaa2a2021801490"
+    },
+    {
+      "id": "C_frame_dialogue",
+      "status": "accepted",
+      "sha256": "47b177be9b79d2da8369373087b361966ccd96f4f66972eba1d65e744447ff7a"
+    },
+    {
+      "id": "C_frame_choice",
+      "status": "accepted",
+      "sha256": "50b791a71ebf55c1e96081c64ec23bd47d99ef39556cc7e6f2cbcd89ff45444e"
+    },
+    {
+      "id": "C_frame_journal",
+      "status": "accepted",
+      "sha256": "81d5e679d99ec9a6408aa5472a5cb2eaefb768c9d72939c0deb640d1065eaf76"
+    },
+    {
+      "id": "D_portrait_man_ga",
+      "status": "accepted",
+      "sha256": "b4bafde22a903f70a84463bbec042dbff551fb438b4d14691ad84fc20d47e4b5"
+    },
+    {
+      "id": "D_portrait_nghiem_buu",
+      "status": "accepted",
+      "sha256": "ba058c4926ccf67421f9a1a6753c495e6cc5512731ba4b78045ef206a4a6d71f"
+    },
+    {
+      "id": "D_portrait_thao_hoa",
+      "status": "accepted",
+      "sha256": "704591f5ab5595b733873c0c3a46fd104bd2400dbe1a7356cc3910c718358a84"
+    },
+    {
+      "id": "D_portrait_loc_ho",
+      "status": "accepted",
+      "sha256": "61f4fa00c32aa9658d59e2502038326a271b8447edc84398c864d5cd8f96dfbd"
+    },
+    {
+      "id": "D_portrait_truc_so",
+      "status": "accepted",
+      "sha256": "c6c0ef62d0cdd09b85e5b47c9f837a14ecd091640c282e7b9401f95698cac256"
+    },
+    {
+      "id": "D_portrait_yen_tra",
+      "status": "accepted",
+      "sha256": "f874de98b568ace90f5b3484fe248a1ad085be0ff81cd86491c7379f9d26ebf6"
+    },
+    {
+      "id": "D_portrait_hien_lai",
+      "status": "accepted",
+      "sha256": "4a73d80bc666c677cabbecc266e4498f82a81a1e397ae363ed5fd1b82ca0d964"
+    },
+    {
+      "id": "D_portrait_binh_giao",
+      "status": "accepted",
+      "sha256": "58db5cbcaeaf22201f85c919ad7a764310e6b24c7d2fc24834afad54dba1b598"
+    },
+    {
+      "id": "D_portrait_phuc_anh",
+      "status": "accepted",
+      "sha256": "26e0a329f62cf9f69b5c969eb1ace9f37f08239be47a943ddf169d99e017ba14"
+    },
+    {
+      "id": "D_portrait_sau_bien3",
+      "status": "accepted",
+      "sha256": "4f5922716ef13b5a2b728627ba0bf278e90bbc603f27f7de071f9375bc44be02"
+    },
+    {
+      "id": "D_portrait_mai_nhac",
+      "status": "accepted",
+      "sha256": "e3fc63fb67f08d79c97869d43e60ff0977419558f29e43a9cc351ea5ae705e07"
+    },
+    {
+      "id": "D_scene_1_1",
+      "status": "accepted",
+      "sha256": "80641d2f944b75d7fa3cfb1de6a93b407719c2747f4ef24b41576a7709138f5e"
+    },
+    {
+      "id": "D_scene_1_2",
+      "status": "accepted",
+      "sha256": "a856a4928f1bec50b2744519407490523a5d74a489512e5ea3d2d04590411a3d"
+    },
+    {
+      "id": "D_scene_1_3",
+      "status": "accepted",
+      "sha256": "aa7839fbd571864222da73c53bdd3cfba5d7598c3b83badb8b4c0054826ea417"
+    },
+    {
+      "id": "D_scene_2_1",
+      "status": "accepted",
+      "sha256": "372648fc6c42521d069d9e4301e9307a054cf15a48339dc96a1314ade22d6aec"
+    },
+    {
+      "id": "D_scene_2_2",
+      "status": "accepted",
+      "sha256": "e6e594b1f2cda66e6ba4423b59790db5307d79cb4a2ed8fadeaaa8dae2ed71c5"
+    },
+    {
+      "id": "D_scene_2_3",
+      "status": "accepted",
+      "sha256": "d4dee16a11cd7bc2e9268fd12ef922085a37d3cd55b94e59039a3d913bb7765e"
+    },
+    {
+      "id": "D_scene_3_1",
+      "status": "accepted",
+      "sha256": "c12adf5019ba299719a229b83a368b9fab568f7f96fdb92949f4020017621a64"
+    },
+    {
+      "id": "D_scene_3_2",
+      "status": "accepted",
+      "sha256": "48b1b8ec8fb107427eea40846077d2ebf1cae49918f11cb40490bc0496ba17bc"
+    },
+    {
+      "id": "D_scene_3_3",
+      "status": "accepted",
+      "sha256": "9e0969d23b2191b496819859982e117794c72c9eecb79a2a1b625ffe8dd55af6"
+    },
+    {
+      "id": "E_concept_motorbike_thuong",
+      "status": "accepted",
+      "sha256": "e960dc1bb96570a967705a4a5ecfdce0b18eca21ec11d93dbb27acdcc332fb93"
+    },
+    {
+      "id": "E_concept_motorbike_kha",
+      "status": "accepted",
+      "sha256": "f295318c2fd6a85d1610bde2f9a4c2f5b1ff44597ceb21b95998cf376d670f83"
+    },
+    {
+      "id": "E_concept_motorbike_vip",
+      "status": "accepted",
+      "sha256": "360a6d4ba4aa7404183e0e1067a0896752a1eb64fa16af45fd081b519828b45f"
+    },
+    {
+      "id": "E_concept_motorbike_daigia",
+      "status": "accepted",
+      "sha256": "e27fff2049e1da7f0446b1fa1ad02b0112792a97fb5e5edc8fc61ce73b0b0a43"
+    },
+    {
+      "id": "E_fx_motorbike",
+      "status": "accepted",
+      "sha256": "64d6fe23628da7d754d89303ed6052a752830856bce760957f4f81ef4f237982"
+    },
+    {
+      "id": "E_concept_cyclo_thuong",
+      "status": "accepted",
+      "sha256": "56b239acd545f70980c174e5a6adf73a90d4fb719a506a08f566828000954ad8"
+    },
+    {
+      "id": "E_concept_cyclo_kha",
+      "status": "accepted",
+      "sha256": "06b80c3e7201cfa394c6c38b499c79b4c31f6497f58810497c1fb018a68a824f"
+    },
+    {
+      "id": "E_concept_cyclo_vip",
+      "status": "accepted",
+      "sha256": "40f79ce4fb54c85c37cd3904b0d14dafd281303f74f63529ca9f3cef3f1f0a70"
+    },
+    {
+      "id": "E_concept_cyclo_daigia",
+      "status": "accepted",
+      "sha256": "1569a31172c0f9d65b296fe880626549dc8f826ba53da4d1840b506c5d6ae56b"
+    },
+    {
+      "id": "E_fx_cyclo",
+      "status": "accepted",
+      "sha256": "bc068ad44a4cff066cf192626bf812694616beb436a861dbdf824217f1b25f4f"
+    },
+    {
+      "id": "E_concept_boat_thuong",
+      "status": "accepted",
+      "sha256": "4ad933ae3823269c482fa849a32dd14b4db50b066d91a0a032d4d529315c146c"
+    },
+    {
+      "id": "E_concept_boat_kha",
+      "status": "accepted",
+      "sha256": "ddbdd16c30508a5b93871423ff1e4a3487abe55f0f7fadcfeb479c24ce04ef11"
+    },
+    {
+      "id": "E_concept_boat_vip",
+      "status": "accepted",
+      "sha256": "cebed17f23be2783b7637ffb7a845a45bd8066739ee38c0fd6a44edd01013e0e"
+    },
+    {
+      "id": "E_concept_boat_daigia",
+      "status": "accepted",
+      "sha256": "acd5e8fbca4f8c4e642b2b06528884ee56c7b0ba6a34050814c889592ad18a1b"
+    },
+    {
+      "id": "E_fx_boat",
+      "status": "accepted",
+      "sha256": "38e963a9cc0cdc390939eca5b487e53c8d7b32ce568912993001d8b34f323d75"
+    },
+    {
+      "id": "E_concept_bike_thuong",
+      "status": "accepted",
+      "sha256": "daf70b6d2dd5f9776ba0250132619b0edcb127fcf78b4e2674fa3b4ebd60d380"
+    },
+    {
+      "id": "E_concept_bike_kha",
+      "status": "accepted",
+      "sha256": "86d2ae4bd842eadc996189d5f7e14a82882a09d9380b27dd3ca5d49f938018ed"
+    },
+    {
+      "id": "E_concept_bike_vip",
+      "status": "accepted",
+      "sha256": "b51a28c326938e613d88d871e4f8ed109d12ddb4f92597e4a24d52ab30fd8a90"
+    },
+    {
+      "id": "E_concept_bike_daigia",
+      "status": "accepted",
+      "sha256": "c98e1a7090a399cf07b71f22f258a627aaebe6dee53d28f74df8c0f02e91cc96"
+    },
+    {
+      "id": "E_fx_bike",
+      "status": "accepted",
+      "sha256": "5356dbd9d1ab25161e05b2b5ea3983eba4dffc143375c1a06a19560e5c5a6455"
+    },
+    {
+      "id": "E_concept_car_thuong",
+      "status": "accepted",
+      "sha256": "d9e1c707d3f83314eb226a9f79f0bd38b3cab021e3e7afaedaeae8c8da159c88"
+    },
+    {
+      "id": "E_concept_car_kha",
+      "status": "accepted",
+      "sha256": "d9bfc876499bb611723e815dc63bc62e72e60f320344ffab00cdac487caa9644"
+    },
+    {
+      "id": "E_concept_car_vip",
+      "status": "accepted",
+      "sha256": "7cd49b888b6acdd8ed5f5a2825d596ca3b5ee8966b581823c912f6d9b4335dc5"
+    },
+    {
+      "id": "E_concept_car_daigia",
+      "status": "accepted",
+      "sha256": "f1d76071408e17b1616833ce95d7f639a4dd0228e7a23b7130bb3e5709e8b80f"
+    },
+    {
+      "id": "E_fx_car",
+      "status": "accepted",
+      "sha256": "e60a785fffe8be52ca9a37428cf27779bc00db9fd835062695850812d82c0845"
+    }
+  ]
+}

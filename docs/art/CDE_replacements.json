@@ -1,0 +1,283 @@
+[
+  {
+    "id": "C_map_market",
+    "reason": "Too much scene detail for small map icon",
+    "prompt": "One compact market POI icon ONLY: a single small striped cloth canopy above one plain wooden vegetable crate. No buildings, people, waterfront, sky, writing, labels or extra objects. Navy outline, cream and teal surfaces, small red accent. Chunky semi-realistic 3D shapes readable at 32 pixels, centered, true transparent background, 15 percent safe margin.",
+    "source": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_market\\2026-10-24T10-19-12-452Z-CDE-redo-C_map_market-0.png",
+    "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\C_map_market-v1.png",
+    "usage": {
+      "input_tokens": 82,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 82
+      },
+      "output_tokens": 1756,
+      "output_tokens_details": {
+        "image_tokens": 1756,
+        "text_tokens": 0
+      },
+      "total_tokens": 1838
+    },
+    "usd": 0.05309,
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/ai/oa_image.mjs",
+      "--prompt-file",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_market\\prompt.txt",
+      "--model",
+      "gpt-image-2.5-sunburst",
+      "--size",
+      "1024x1024",
+      "--quality",
+      "high",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_market",
+      "--tag",
+      "CDE-redo-C_map_market",
+      "--cap",
+      "1000",
+      "--background",
+      "transparent"
+    ]
+  },
+  {
+    "id": "C_map_station",
+    "reason": "Full station scene too detailed for small map icon",
+    "prompt": "One compact railway POI icon ONLY: a single invented small front-facing train engine with two round lamps and two short rails. No building, scenery, windows containing people, lettering, numbers, signs or logos. Chunky semi-realistic 3D cream and teal shapes with navy outline, readable at 32 pixels. Centered isolated true transparent background, 15 percent safe margin.",
+    "source": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_station\\2026-10-24T10-19-47-604Z-CDE-redo-C_map_station-0.png",
+    "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\C_map_station-v1.png",
+    "usage": {
+      "input_tokens": 83,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 83
+      },
+      "output_tokens": 1756,
+      "output_tokens_details": {
+        "image_tokens": 1756,
+        "text_tokens": 0
+      },
+      "total_tokens": 1839
+    },
+    "usd": 0.053095,
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/ai/oa_image.mjs",
+      "--prompt-file",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_station\\prompt.txt",
+      "--model",
+      "gpt-image-2.5-sunburst",
+      "--size",
+      "1024x1024",
+      "--quality",
+      "high",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_station",
+      "--tag",
+      "CDE-redo-C_map_station",
+      "--cap",
+      "1000",
+      "--background",
+      "transparent"
+    ]
+  },
+  {
+    "id": "C_map_cafe",
+    "reason": "Unrequested person and scene; reduce to objects",
+    "prompt": "One compact tea stall POI icon ONLY: a single clear short glass of amber tea on a tiny navy low stool, one small plain cream kettle beside it. No person, building, waterfront, ground plane, writing or extra scenery. Chunky semi-realistic 3D objects readable at 32 pixels, true transparent background, centered, 15 percent safe margin.",
+    "source": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_cafe\\2026-10-24T10-20-18-174Z-CDE-redo-C_map_cafe-0.png",
+    "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\C_map_cafe-v1.png",
+    "usage": {
+      "input_tokens": 80,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 80
+      },
+      "output_tokens": 1756,
+      "output_tokens_details": {
+        "image_tokens": 1756,
+        "text_tokens": 0
+      },
+      "total_tokens": 1836
+    },
+    "usd": 0.05308,
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/ai/oa_image.mjs",
+      "--prompt-file",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_cafe\\prompt.txt",
+      "--model",
+      "gpt-image-2.5-sunburst",
+      "--size",
+      "1024x1024",
+      "--quality",
+      "high",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_cafe",
+      "--tag",
+      "CDE-redo-C_map_cafe",
+      "--cap",
+      "1000",
+      "--background",
+      "transparent"
+    ]
+  },
+  {
+    "id": "C_map_repair",
+    "reason": "Garage scene too detailed for small map icon",
+    "prompt": "One compact repair POI icon ONLY: one chunky cream wrench crossing one plain dark navy rubber wheel, sea-teal metal hub, tiny red accent. No building, vehicles, people, ground plane, lettering, badge or scenery. Refined semi-realistic 3D materials with strong navy silhouette, readable at 32 pixels. Centered isolated true transparent background, 15 percent safe margin.",
+    "source": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_repair\\2026-10-24T10-20-52-847Z-CDE-redo-C_map_repair-0.png",
+    "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\C_map_repair-v1.png",
+    "usage": {
+      "input_tokens": 85,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 85
+      },
+      "output_tokens": 1756,
+      "output_tokens_details": {
+        "image_tokens": 1756,
+        "text_tokens": 0
+      },
+      "total_tokens": 1841
+    },
+    "usd": 0.053105,
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/ai/oa_image.mjs",
+      "--prompt-file",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_repair\\prompt.txt",
+      "--model",
+      "gpt-image-2.5-sunburst",
+      "--size",
+      "1024x1024",
+      "--quality",
+      "high",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\C_map_repair",
+      "--tag",
+      "CDE-redo-C_map_repair",
+      "--cap",
+      "1000",
+      "--background",
+      "transparent"
+    ]
+  },
+  {
+    "id": "D_scene_1_1",
+    "reason": "Setting drifted from railway station to waterfront",
+    "prompt": "Story journal vignette INSIDE a modest contemporary Vietnamese RAILWAY STATION waiting area. Exactly one blank lined loose notebook page clipped to a plain navy notice board; one unoccupied wooden bench and one small warm lamp beside it. Through the doorway show parallel railway tracks and a plain platform canopy, no train text. Red petal on the bench. No waterfront, harbor, sea, boats, lighthouse, mountains, writing, lettering or numbers. Entirely fictional architecture, warm morning diffuse light, refined semi-realistic stylized art, softly painted cream corner vignette.",
+    "source": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\D_scene_1_1\\2026-10-24T10-21-31-590Z-CDE-redo-D_scene_1_1-0.png",
+    "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\D_scene_1_1-v1.png",
+    "usage": {
+      "input_tokens": 120,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 120
+      },
+      "output_tokens": 1756,
+      "output_tokens_details": {
+        "image_tokens": 1756,
+        "text_tokens": 0
+      },
+      "total_tokens": 1876
+    },
+    "usd": 0.05328,
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/ai/oa_image.mjs",
+      "--prompt-file",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\D_scene_1_1\\prompt.txt",
+      "--model",
+      "gpt-image-2.5-sunburst",
+      "--size",
+      "1024x1024",
+      "--quality",
+      "high",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\D_scene_1_1",
+      "--tag",
+      "CDE-redo-D_scene_1_1",
+      "--cap",
+      "1000"
+    ]
+  },
+  {
+    "id": "E_concept_cyclo_vip",
+    "reason": "Extra undersized wheel near passenger footboard",
+    "prompt": "Full original Vietnamese pedal cyclo in front three-quarter studio view. EXACTLY THREE WHEELS: two equal large front passenger wheels, one large rear driver wheel. No fourth wheel, no small wheel under footboard. Passenger compartment at front, driver saddle behind it, clear coherent rear pedaling frame. Safe plain fabric canopy. Pearl cream metallic body, teal wave inlay, subtle warm white lamps, restrained red stitching. No trailer, motor, lettering, logo, number, badge or people. Entire vehicle visible on neutral warm gray studio floor, refined semi-realistic stylized 3D render, mechanically coherent proportions.",
+    "source": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\E_concept_cyclo_vip\\2026-10-24T10-22-10-306Z-CDE-redo-E_concept_cyclo_vip-0.png",
+    "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\E_concept_cyclo_vip-v1.png",
+    "usage": {
+      "input_tokens": 131,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 131
+      },
+      "output_tokens": 1756,
+      "output_tokens_details": {
+        "image_tokens": 1756,
+        "text_tokens": 0
+      },
+      "total_tokens": 1887
+    },
+    "usd": 0.053335,
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/ai/oa_image.mjs",
+      "--prompt-file",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\E_concept_cyclo_vip\\prompt.txt",
+      "--model",
+      "gpt-image-2.5-sunburst",
+      "--size",
+      "1024x1024",
+      "--quality",
+      "high",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\E_concept_cyclo_vip",
+      "--tag",
+      "CDE-redo-E_concept_cyclo_vip",
+      "--cap",
+      "1000"
+    ]
+  },
+  {
+    "id": "E_concept_boat_kha",
+    "reason": "Unrequested trailer and tiny generated marking",
+    "prompt": "One original compact passenger river boat ONLY, full front three-quarter view, sitting afloat on a very shallow calm neutral gray studio water surface. Deep navy satin hull with cream abstract wave stripe, brushed metal railings, cream navy seats, plain compact outboard motor. Simple functional open cockpit. NO trailer, wheels, land vehicle, support stand, writing, labels, lettering, registration, numbers, logo, badges or people anywhere, including the motor and hull. No identifiable production boat design. Full hull visible, generous margin, soft diffuse studio light, refined semi-realistic stylized 3D concept.",
+    "source": "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\E_concept_boat_kha\\2026-10-24T10-22-44-777Z-CDE-redo-E_concept_boat_kha-0.png",
+    "rejected": "C:\\Users\\Admin\\hp-world-work\\imgc\\rejected\\E_concept_boat_kha-v1.png",
+    "usage": {
+      "input_tokens": 126,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 126
+      },
+      "output_tokens": 1756,
+      "output_tokens_details": {
+        "image_tokens": 1756,
+        "text_tokens": 0
+      },
+      "total_tokens": 1882
+    },
+    "usd": 0.05331,
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/ai/oa_image.mjs",
+      "--prompt-file",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\E_concept_boat_kha\\prompt.txt",
+      "--model",
+      "gpt-image-2.5-sunburst",
+      "--size",
+      "1024x1024",
+      "--quality",
+      "high",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\imgc\\replacements\\E_concept_boat_kha",
+      "--tag",
+      "CDE-redo-E_concept_boat_kha",
+      "--cap",
+      "1000"
+    ]
+  }
+]
