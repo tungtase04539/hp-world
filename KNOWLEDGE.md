@@ -1609,6 +1609,13 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### 24/10/2026 — N1 Meshy động tác riêng nam/nữ (char-n1)
+
+- Sửa phản hồi “chuyển động nam nữ giống nhau”: giữ nguyên `male_rig`/`female_rig`, không rig lại. Nam catalog Walk #40, Wave #28, SitDown #57, Sit #33, Stand #53; nữ Walk #1, Wave #290, Sit #32, Stand #52. Prime riêng từng người cho Idle/Run/Phone; nữ thêm SitDown prime. Cá tính: nam `Pocket`, nữ `HairTuck` (prime). Mỗi prime 10 + retarget 3 credit. Tổng **144/150** (nam 67, nữ 77), balance **2.842 → 2.698**, cộng lượt cũ **402**. Bảng task ID/nguồn/chi phí: `tools/char/meshy/GENDER_V2.md`; prompts tiếng Anh trong `gender.mjs`.
+- Cả 4 GLB full/lite: **9 clip**, **24 xương**, **Khronos 0 lỗi / 0 cảnh báo**; full 29.900 tam giác, PNG 2048; lite 14.900, PNG 1024. Giữ PBR của rig sau kiểm UV/index. `merge.mjs` remap channel theo tên xương + hierarchy/rest transforms (dung sai 1e-4 vì float Meshy). Prime Run vẫn tiến gần 9 m dù prompt “in place”: bản web cố định Hips XZ cho Walk/Run, giữ độ nảy Y và mọi rotation; raw API không đổi. **20 test offline đạt**.
+- Đã xem 54 khung hình full thật, bảng ngoài Git `meshy/gender_v2_comparison.jpg`: nam chân/tay mở, bước hứng khởi, vẫy cao, ngồi mở gối; nữ tay gọn, chân gần nhau, chạy nhẹ, vẫy cạnh mặt, ngồi khép/bắt chân. Pocket là tay gần hông/túi; HairTuck đưa tay cạnh tóc/cổ; rig không xương ngón tay nên tiếp xúc tay chưa chính xác, tóc đuôi vẫn cứng. Điện thoại/ghế chưa có prop như lượt trước.
+- Bản cũ giữ `_v1.glb` và `_v1.mp4` ngoài Git. Script video đã đưa vào `tools/char/meshy/`: đặt FPS trước import (tránh tăng tốc 24→30), chọn mesh theo Armature modifier, mute NLA trước khi chạy từng action, thêm nhãn Việt 2 clip cá tính và dừng nếu Blender lỗi. Đã dựng lại bằng đúng lệnh gpulock dGPU bao iGPU từ repo gốc: `C:/Users/Admin/hp-world-work/meshy/video/N1_Nam_dong_tac.mp4` (**72,4 s**), `N1_Nu_dong_tac.mp4` (**50,2 s**), H.264 720×1080/30 fps. Đã xem 8 khung giải mã MP4, nhãn Việt đúng; thời lượng từng clip lệch GLB tối đa 0,017 s (<1 khung), số PNG/đoạn khớp. Bằng chứng ngoài Git: `meshy/video/qa_gender/`.
+
 ### 24/10/2026 — N1 Meshy API, chỉ local (char-n1)
 
 - So 4 bản thật Meshy 7.1: nam chọn B single 4K geometry, nữ chọn A multi 4 góc 2K geometry; cùng base color 8K/PBR 4K/A-pose. Hai lần Retexture 8K không cải thiện đủ, giữ bản gốc. 12 task hoàn tất, **258 credit**, balance **2.842**, dư trần **342/600**; sổ và receipt/ảnh/GLB ngoài Git ở `C:/Users/Admin/hp-world-work/meshy/`.

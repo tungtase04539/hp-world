@@ -117,3 +117,13 @@ concurrency, dependent task identity, archive integrity and receipt migration.
 Legacy archives produced earlier in this same successful run are sealed from
 their completed receipts: this records current local size/SHA256 for subsequent
 integrity checks, without claiming a historical HTTP content-length check.
+
+## Distinct male/female motion revision
+
+See [GENDER_V2.md](GENDER_V2.md) for the 144-credit receipt table, actual visual
+comparison and reproduction. `gender.mjs` reuses retained rigs and archives
+catalog/prime retarget outputs. `merge.mjs` checks the actual skeleton before
+combining clips and fixes horizontal Walk/Run drift. Each character now has
+nine clips, including Pocket or HairTuck. All four tiers validate with zero
+errors/warnings. Video sources are versioned here; copy both video scripts to
+the external video directory before the documented GPU-locked command.

@@ -30,7 +30,17 @@ export function estimateCredits(endpoint, p = {}) {
   }
   if (e === 'retexture') return p.texture_resolution === '8k' ? 15 : 10;
   if (['rigging', 'remesh', 'uv-unwrap'].includes(e)) return 5;
+  if (e === 'text-to-motion') {
+    if (!['prime','swift'].includes(p.mode) || typeof p.prompt !== 'string' || !p.prompt.trim() || p.prompt.length > 400 || !Number.isFinite(p.duration) || p.duration < 2 || p.duration > 10 || p.duration * 2 % 1) throw Error('Invalid text-to-motion mode, prompt or duration');
+    return p.mode === 'prime' ? 10 : 3;
+  }
   if (e === 'animations') {
+    const selectors=['action_id','action_ids','motion_task_id'].filter(k=>p[k]!==undefined);
+    if(selectors.length!==1)throw Error('Animations require exactly one motion selector');
+    if(p.motion_task_id!==undefined) {
+      if(typeof p.motion_task_id!=='string'||!p.motion_task_id.trim())throw Error('Invalid motion task ID');
+      return 3;
+    }
     const ids=Array.isArray(p.action_id)?p.action_id:Array.isArray(p.action_ids)?p.action_ids:[p.action_id];
     if (!ids.length||ids.length>8||ids.some(id=>!Number.isInteger(id)||id<0)) throw Error('Animations require 1–8 numeric action IDs');
     return 3 * ids.length;

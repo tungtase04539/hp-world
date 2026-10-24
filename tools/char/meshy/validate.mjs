@@ -14,6 +14,9 @@ for(const tier of ['full','lite'])for(const cid of characters) {
  const length=data.readUInt32LE(12),gltf=JSON.parse(data.subarray(20,20+length).toString());
  const triangles=gltf.meshes.reduce((n,m)=>n+m.primitives.reduce((s,p)=>{if(p.mode!==undefined&&p.mode!==4)throw Error('Non-triangle primitive');return s+(p.indices===undefined?gltf.accessors[p.attributes.POSITION].count:gltf.accessors[p.indices].count)/3;},0),0);
  const skins=gltf.skins??[], clips=(gltf.animations??[]).map(a=>a.name);
+ const selection=JSON.parse(fs.readFileSync(path.join(root,'selection.json'),'utf8'));
+ const sex=cid==='N1_Nam'?'male':'female';
+ if(selection[sex]?.gender_v2 && (clips.length!==9 || new Set(clips).size!==9 || !clips.includes(sex==='male'?'Pocket':'HairTuck')))throw Error(`Gender v2 clip set failed ${file}`);
  const max=tier==='full'?30000:15000;
  if(triangles>max||!skins.length||!['Idle','Walk','Run','Wave','Phone','Sit','Stand','SitDown'].every(c=>clips.includes(c)))throw Error(`Tier/skin/clips failed ${file}`);
  const entry={file,triangles,skins:skins.length,bones:skins.map(s=>s.joints.length),clips,validator:report};

@@ -179,3 +179,11 @@ test('completed-receipt migration is offline, rejects incomplete/mismatched rece
   fs.writeFileSync(file,new Uint8Array([1]));assert.equal(validateArchive(task.files),false);
   assert.throws(()=>sealArchiveFromReceipt(task),/cannot reseal/);assert.equal(fs.readFileSync(manifestPath,'utf8'),originalManifest);
 });
+
+test('prime pricing and retarget selectors cannot understate spending',()=>{
+ assert.equal(estimateCredits('/openapi/v1/text-to-motion',{mode:'prime',duration:3,prompt:'Run in place'}),10);
+ assert.equal(estimateCredits('/openapi/v1/text-to-motion',{mode:'swift',duration:2.5,prompt:'Walk'}),3);
+ for(const p of [{mode:'prime',duration:2.1,prompt:'Walk'},{mode:'unknown',duration:3,prompt:'Walk'},{mode:'prime',duration:3,prompt:' '}])assert.throws(()=>estimateCredits('/openapi/v1/text-to-motion',p));
+ assert.equal(estimateCredits('/openapi/v1/animations',{motion_task_id:'motion'}),3);
+ for(const p of [{motion_task_id:''},{motion_task_id:'motion',action_ids:[1]},{action_id:1,action_ids:[2]}])assert.throws(()=>estimateCredits('/openapi/v1/animations',p));
+});

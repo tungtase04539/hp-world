@@ -59,6 +59,8 @@ renames={'Idle':'Idle','Casual Walk':'Walk','Run 2':'Run','Big Wave Hello':'Wave
 'Chair Sit Idle Female':'Sit','Chair Sit Idle Male':'Sit','Sit to Stand Transition Female':'Stand','Sit to Stand Transition Male':'Stand','Step to Sit Transition':'SitDown'}
 renames.update({'Casual_Walk':'Walk','Run_02':'Run','Big_Wave_Hello':'Wave','Phone_Call_Gesture':'Phone','Chair_Sit_Idle_F':'Sit','Chair_Sit_Idle_M':'Sit','Sit_to_Stand_Transition_F':'Stand','Sit_to_Stand_Transition_M':'Stand','Step_to_Sit_Transition':'SitDown'})
 tracks=list(rig.animation_data.nla_tracks)
+if plan[sex].get('gender_v2'):
+    renames={n:n for n in ['Idle','Walk','Run','Wave','Phone','SitDown','Sit','Stand','Pocket','HairTuck']}
 for tr in tracks:
     for old,new in renames.items():
         if tr.name==old or tr.name.startswith(old+'.'):
@@ -67,8 +69,10 @@ for tr in tracks:
                 strip.name=new
                 if strip.action: strip.action.name=new
             break
-assert len(tracks)==8, [(tr.name,len(tr.strips)) for tr in tracks]
-assert {'Idle','Walk','Run','Wave','Phone','Sit','Stand','SitDown'}=={tr.name for tr in tracks}, [tr.name for tr in tracks]
+expected={'Idle','Walk','Run','Wave','Phone','Sit','Stand','SitDown'}
+if plan[sex].get('gender_v2'): expected.add('Pocket' if sex=='male' else 'HairTuck')
+assert len(tracks)==len(expected), [(tr.name,len(tr.strips)) for tr in tracks]
+assert expected=={tr.name for tr in tracks}, [tr.name for tr in tracks]
 rig.animation_data.action=None
 for tr in tracks: tr.mute=False
 # Record the actual rest-frame transforms: name correspondence alone cannot retarget rotations.
