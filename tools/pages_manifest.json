@@ -1458,6 +1458,16 @@
   ],
   "provenanceAcknowledged": [
     {
+      "path": "js/ui/platform.js",
+      "tokens": [
+        { "text": "Kênh nhóm (cần liên kết Google)", "maxHits": 1 },
+        { "text": "Party chat (Google link required)", "maxHits": 1 },
+        { "text": "Cả hai nhận khung trang trí khi bạn mới xong nhập môn và liên kết Google.", "maxHits": 1 },
+        { "text": "Both receive a decorative frame after your friend finishes onboarding and links Google.", "maxHits": 1 }
+      ],
+      "why": "D11 được chủ dự án duyệt: tên dịch vụ đăng nhập trong hướng dẫn nhóm/mời bạn; không phải nguồn ảnh."
+    },
+    {
       "path": "js/i18n.js",
       "tokens": [
         {

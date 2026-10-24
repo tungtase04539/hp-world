@@ -7,6 +7,7 @@
 <title>Quản trị máy chủ</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/admin/static/admin.css">
+<link rel="stylesheet" href="/admin/static/uikit.css">
 <script type="module" src="/admin/static/admin.js"></script>
 </head>
 <body>
@@ -36,6 +37,7 @@
     <button data-tab="players" role="tab">Người chơi</button>
     <button data-tab="invites" role="tab">Mã mời</button>
     <button data-tab="notify" role="tab">Thông báo</button>
+    <button data-tab="platform" role="tab">Vận hành demo</button>
     <button data-tab="filter" role="tab">Bộ lọc chat</button>
     <button data-tab="net" role="tab">Mạng</button>
     <button data-tab="audit" role="tab">Nhật ký</button>
@@ -148,6 +150,46 @@
       </form>
       <div class="card"><h2>Gõ chữ tự do</h2><div id="switchBox"></div></div>
       <div class="card"><h2>Cảnh báo về điện thoại (Telegram)</h2><div id="alertsBox"></div></div>
+    </section>
+
+    <section id="tab-platform" class="tab pc-kit">
+      <article class="pc-panel"><h2>Thư và quà trong game</h2>
+        <p>Soạn bản nháp, xem lại số người nhận rồi bấm duyệt gửi. Mỗi thư chỉ nhận quà một lần.</p>
+        <form id="platformMail" class="form-grid">
+          <label class="pc-field">Tiêu đề VI <input class="pc-input" name="subjectVi" required maxlength="120"></label>
+          <label class="pc-field">Title EN <input class="pc-input" name="subjectEn" required maxlength="120"></label>
+          <label class="pc-field">Nội dung VI <textarea class="pc-input" name="bodyVi" required maxlength="4000"></textarea></label>
+          <label class="pc-field">Body EN <textarea class="pc-input" name="bodyEn" required maxlength="4000"></textarea></label>
+          <label class="pc-field">Người nhận <select class="pc-input" name="audience"><option value="all">Tất cả</option><option value="accounts">Từng người (UUID)</option><option value="party">Nhóm (UUID)</option></select></label>
+          <label class="pc-field">Danh sách UUID, cách nhau dấu phẩy <input class="pc-input" name="ids"></label>
+          <label class="pc-field">Quà <select class="pc-input" name="kind"><option value="money">Tiền</option><option value="decor">Trang trí</option><option value="title">Danh hiệu</option></select></label>
+          <label class="pc-field">Số tiền hoặc mã vật phẩm <input class="pc-input" name="value" required></label>
+          <label class="pc-field">Hết hạn <input class="pc-input" name="expiresAt" type="datetime-local" required></label>
+          <button class="pc-btn primary" type="submit">Lưu bản nháp</button>
+        </form><p id="platformMailDraft" role="status"></p><button id="platformMailApprove" class="pc-btn primary" disabled>Duyệt và gửi</button>
+        <div id="platformMailDrafts" class="pc-list"></div>
+      </article>
+      <article class="pc-panel"><h2>Cấu hình nóng</h2><p>JSON gồm prices, rates, flags, event. Quay lui tạo revision mới.</p>
+        <textarea id="platformConfig" class="pc-input" rows="7" spellcheck="false"></textarea>
+        <button id="platformConfigSave" class="pc-btn primary">Lưu cấu hình</button><div id="platformConfigHistory" class="pc-list"></div>
+      </article>
+      <article class="pc-panel"><h2>Có gì mới · Hỏi đáp · Lỗi đã biết · Bảng thông báo</h2>
+        <form id="platformContent" class="form-grid">
+          <label class="pc-field">Loại <select class="pc-input" name="kind"><option value="whats_new">Có gì mới</option><option value="faq">Hỏi đáp</option><option value="known_issue">Lỗi đã biết</option><option value="announcement">Thông báo</option></select></label>
+          <label class="pc-field">Mã <input class="pc-input" name="id" required pattern="[a-z][a-z0-9_.-]*"></label>
+          <label class="pc-field">VI <textarea class="pc-input" name="vi" required></textarea></label>
+          <label class="pc-field">EN <textarea class="pc-input" name="en" required></textarea></label>
+          <label class="pc-switch"><input name="active" type="checkbox" checked>Hiển thị</label>
+          <button class="pc-btn primary">Lưu nội dung</button>
+        </form>
+      </article>
+      <article class="pc-panel"><h2>Thông báo đẩy</h2><form id="platformPush" class="form-grid">
+        <label class="pc-field">Loại <select class="pc-input" name="kind"><option value="event">Sự kiện</option><option value="guild_race">Giải hội</option><option value="gift">Quà</option></select></label>
+        <label class="pc-field">Tiêu đề <input class="pc-input" name="title" required maxlength="100"></label>
+        <label class="pc-field">Nội dung <textarea class="pc-input" name="body" required maxlength="300"></textarea></label>
+        <button class="pc-btn primary">Gửi tới người đã đồng ý</button>
+      </form></article>
+      <article class="pc-panel"><h2>Cờ nghi vấn thi đấu</h2><div id="platformRaceFlags" class="pc-list"></div></article>
     </section>
 
     <section id="tab-filter" class="tab">

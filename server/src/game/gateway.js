@@ -121,6 +121,15 @@ export function register(app) {
       // Evidence adapters discard their records on the correction epoch.
     },
   }));
+  // D11: server-authoritative move for a consented friend/party visit. The correction resets client prediction.
+  app.provide('platformTeleport', {
+    move(s, target) {
+      const e=s.entity, p=target.entity;
+      e.setPose(p.x+1.5,p.z,clampY(p.x+1.5,p.z,e.y,MODE.WALK),e.yaw,0,MODE.WALK,0);
+      S.world.relocate(e); s.dirty=true; s._activeAt={x:e.x,z:e.z};
+      sendCorrect(s,CORRECT_REASON.SERVER_MOVE);
+    },
+  });
   async function observeQuestEvent(s, event) {
     if (!questEnabled() || !event || event.accountId !== s.accountId) return;
     const ctx = await app.get('quest3Authority').context(s.accountId);

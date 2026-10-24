@@ -933,3 +933,49 @@ async function loadOperations() {
     clear(box, h('h2',{},'Vận hành Phố Cảng'), h('label',{},open,' Mở đăng ký'), message, h('label',{},'Bảo trì từ ',start), h('label',{},' đến ',end), save, note);
   } catch(e) { clear(box,h('p',{},e.message)); }
 }
+
+// D11 controls use the same tokens and fields as the in-game kit.
+let platformDraftId = null;
+loaders.platform = async () => {
+  try {
+    const [history,flags,drafts] = await Promise.all([api('GET','/admin/api/platform/config'),api('GET','/admin/api/platform/race-flags'),api('GET','/admin/api/platform/mail/drafts')]);
+    $('#platformConfig').value = JSON.stringify(history[0]?.value || {prices:{},rates:{},flags:{},event:null},null,2);
+    const list=$('#platformConfigHistory'); clear(list);
+    for(const row of history) {
+      const rollback=h('button',{class:'pc-btn',onclick:async()=>{try{await api('POST','/admin/api/platform/config/rollback',{revision:row.revision});toast('Đã quay lui cấu hình');loaders.platform();}catch(e){toast(e.message);}}},'Quay lui');
+      list.append(h('div',{class:'pc-card'},`Bản ${row.revision} · ${new Date(row.created_at).toLocaleString('vi-VN')} · ${row.actor}`,rollback));
+    }
+    clear($('#platformRaceFlags'),...flags.map(x=>h('div',{class:'pc-card'},`${x.account_id} · ${x.race_id} · ${x.reason} · ${new Date(x.created_at).toLocaleString('vi-VN')}`,
+      h('button',{class:'pc-btn',onclick:async()=>{try{await api('POST',`/admin/api/platform/race-flags/${x.id}/review`,{});loaders.platform();}catch(e){toast(e.message);}}},'Đã xem'))));
+    clear($('#platformMailDrafts'),...drafts.map(x=>h('div',{class:'pc-card'},
+      `${x.subject_vi} · ${JSON.stringify(x.audience)} · ${JSON.stringify(x.attachment)} · hết hạn ${new Date(x.expires_at).toLocaleString('vi-VN')}`,
+      h('button',{class:'pc-btn primary',onclick:async()=>{try{const r=await api('POST',`/admin/api/platform/mail/${x.id}/approve`,{});toast(`Đã gửi ${r.recipients} thư`);loaders.platform();}catch(e){toast(e.message);}}},'Duyệt và gửi'),
+      h('button',{class:'pc-btn',onclick:async()=>{try{await api('POST',`/admin/api/platform/mail/${x.id}/cancel`,{});toast('Đã hủy bản nháp');loaders.platform();}catch(e){toast(e.message);}}},'Hủy bản nháp'))));
+  } catch(e) { toast(e.message); }
+};
+$('#platformConfigSave').addEventListener('click',async()=>{
+  try {await api('POST','/admin/api/platform/config',JSON.parse($('#platformConfig').value));toast('Cấu hình đã đọc nóng');loaders.platform();} catch(e){toast(e.message);}
+});
+$('#platformMail').addEventListener('submit',async ev=>{
+  ev.preventDefault(); const f=new FormData(ev.currentTarget),kind=f.get('kind'),value=String(f.get('value')).trim(),audience=f.get('audience');
+  const body={subjectVi:f.get('subjectVi'),subjectEn:f.get('subjectEn'),bodyVi:f.get('bodyVi'),bodyEn:f.get('bodyEn'),
+    audience:audience==='all'?{kind:'all'}:audience==='party'?{kind:'party',id:String(f.get('ids')).trim()}:{kind:'accounts',ids:String(f.get('ids')).split(',').map(x=>x.trim()).filter(Boolean)},
+    attachments:[kind==='money'?{kind,amount:Number(value)}:{kind,itemId:value}],expiresAt:new Date(f.get('expiresAt')).toISOString()};
+  try {const r=await api('POST','/admin/api/platform/mail/draft',body);platformDraftId=r.id;$('#platformMailDraft').textContent=`Bản nháp ${r.id}. Kiểm tra người nhận và quà, rồi duyệt gửi.`;$('#platformMailApprove').disabled=false;loaders.platform();}
+  catch(e){toast(e.message);}
+});
+$('#platformMailApprove').addEventListener('click',async()=>{
+  if(!platformDraftId)return;
+  try {const r=await api('POST',`/admin/api/platform/mail/${platformDraftId}/approve`,{});$('#platformMailDraft').textContent=`Đã gửi tới ${r.recipients} người.`;$('#platformMailApprove').disabled=true;platformDraftId=null;}
+  catch(e){toast(e.message);}
+});
+$('#platformContent').addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=new FormData(ev.currentTarget);
+  try {await api('POST',`/admin/api/platform/content/${encodeURIComponent(f.get('kind'))}/${encodeURIComponent(f.get('id'))}`,{vi:f.get('vi'),en:f.get('en'),active:f.has('active')});toast('Đã lưu nội dung');}
+  catch(e){toast(e.message);}
+});
+$('#platformPush').addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=new FormData(ev.currentTarget);
+  try {const r=await api('POST','/admin/api/platform/push',{kind:f.get('kind'),title:f.get('title'),body:f.get('body')});toast(`Đã gửi ${r.sent} thông báo`);}
+  catch(e){toast(e.message);}
+});

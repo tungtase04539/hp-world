@@ -1,0 +1,23 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>D11 UI QA</title>
+<style>body{margin:0;min-height:100vh;background:linear-gradient(130deg,#092a2e,#16484c);color:#fff3db;font:16px sans-serif}main{padding:32px}button{cursor:pointer}</style>
+<main><h1>Phố Cảng · D11</h1><p>Bản kiểm giao diện nội bộ với dữ liệu mẫu.</p><button id="english">English</button></main>
+<script type="module">
+import {init} from '../../js/ui/platform.js';import {setLang} from '../../js/i18n.js';
+const id='11111111-1111-4111-8111-111111111111';
+document.getElementById('english').onclick=()=>setLang('en');
+const mock=async path=>{
+ const data={
+   settings:{value:{keys:{},cameraSensitivity:1,invertCamera:false,textScale:1,largeSubtitles:false,subtitleBackdrop:true,colorVision:'normal',reduceMotion:false}},
+   announcement:[{id:'festival',vi:'Tối nay có hội ở Bến Bính, ra chơi nhé!',en:'Join the festival at Ben Binh tonight!'}],
+   whats_new:[{id:'d11',revision:1,vi:'Có thư mới, nhóm bạn và nhiều cách tuỳ chỉnh.',en:'Mail, friend parties, and more ways to customize.'}],
+   faq:[{vi:'Nhận quà ở hộp thư trong game.',en:'Claim gifts from your in-game mail.'}],
+   known_issue:[{vi:'Một số máy chưa hỗ trợ thông báo đẩy.',en:'Some devices do not support push.'}],
+   party:{id:'party',members:[{account_id:id,display_name:'Lan#0001'},{account_id:'222',display_name:'Minh#0002'}]},
+   'party/invites':[],mail:[{id,subjectVi:'Có quà đây, bạn ơi',subjectEn:'A gift for you',bodyVi:'Đi dạo phố thêm vui nhé.',bodyEn:'Enjoy your walk through the city.',attachments:[{kind:'decor',itemId:'port_flag'}],expiresAt:new Date(Date.now()+86400000).toISOString(),claimedAt:null}],
+   'profile/me':{id},['profile/'+id]:{name:'Lan#0001',title:'Bạn phố Cảng',job_level:2,guild:'Hội Hoa Phượng',stamps:['station','opera'],photo:null},photos:[],referral:{code:'demo-code',invites:[]},
+ };
+ return {ok:true,data:data[path]??[]};
+};
+init({net:{platform:mock,platformAsset:p=>p,social:{http:{makeCode:async()=>({ok:true,code:'ABCD1234'})}}},cam:{},renderer:{domElement:document.createElement('canvas')},releaseKeys(){}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js').catch(console.error);
+</script></html>

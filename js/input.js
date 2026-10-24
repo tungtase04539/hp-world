@@ -12,6 +12,13 @@ export const input = {
 };
 
 const keys = {};
+const DEFAULT_BINDINGS = Object.freeze({forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',interact:'KeyE'});
+let bindings = {...DEFAULT_BINDINGS};
+export function setBindings(next = {}) {
+  const merged={...DEFAULT_BINDINGS,...next};
+  if (Object.values(merged).some(v=>typeof v!=='string'||!(/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Enter)$/.test(v))) || new Set(Object.values(merged)).size!==Object.values(merged).length) return false;
+  bindings=merged;releaseKeys();return true;
+}
 let joyX = 0, joyY = 0;      // trục joystick (x phải +, y lên +)
 let throttle = 0;            // thanh ga/phanh khi lái xe (lên +, xuống −)
 let autoRun = false;         // tự chạy: thả tay vẫn tiến đều
@@ -49,10 +56,10 @@ export function showTouchUI() {
 
 function recompute() {
   let f = 0, r = 0;
-  if (keys['KeyW'] || keys['ArrowUp']) f += 1;
-  if (keys['KeyS'] || keys['ArrowDown']) f -= 1;
-  if (keys['KeyD'] || keys['ArrowRight']) r += 1;
-  if (keys['KeyA'] || keys['ArrowLeft']) r -= 1;
+  if (keys[bindings.forward] || keys['ArrowUp']) f += 1;
+  if (keys[bindings.back] || keys['ArrowDown']) f -= 1;
+  if (keys[bindings.right] || keys['ArrowRight']) r += 1;
+  if (keys[bindings.left] || keys['ArrowLeft']) r -= 1;
   f += joyY + throttle; r += joyX;
   if (autoRun) f += 1;      // tự chạy: thả tay vẫn tiến (chạm lại nửa trái = touch.js tắt cờ này)
   input.forward = Math.max(-1, Math.min(1, f));
@@ -84,8 +91,8 @@ export function initInput() {
       if (used) { e.preventDefault(); return; }
     }
     keys[e.code] = true;
-    if (e.code === 'Space') { pressJump(); e.preventDefault(); }
-    if (e.code === 'KeyE' || e.code === 'Enter') input.interact = true;
+    if (e.code === bindings.jump) { pressJump(); e.preventDefault(); }
+    if (e.code === bindings.interact || e.code === 'Enter') input.interact = true;
     if (e.code === 'Escape') input.escape = true;
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
     recompute();

@@ -35,3 +35,20 @@ self.addEventListener('fetch', (e) => {
     return res || Response.error();
   })());
 });
+
+self.addEventListener('push', e => {
+  let message={};try{message=e.data?.json()||{};}catch{}
+  const allowed=['event','guild_race','gift'];
+  if(!allowed.includes(message.kind)) return;
+  e.waitUntil(self.registration.showNotification(String(message.title||'Phố Cảng').slice(0,100),{
+    body:String(message.body||'').slice(0,300),icon:'./assets/brand/icon-192.png',badge:'./assets/brand/icon-192.png',tag:'phocang-'+message.kind,data:{url:'./'},
+  }));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async clients=>{
+    const existing=clients.find(c=>new URL(c.url).origin===self.location.origin);
+    if(existing) return existing.focus();
+    return self.clients.openWindow(e.notification.data?.url||'./');
+  }));
+});
