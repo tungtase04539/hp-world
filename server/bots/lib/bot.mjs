@@ -171,7 +171,7 @@ export class Bot {
     let access = this.access && this.access.exp - performance.now() > 60000 ? this.access.token : null;
     const keep = (tok, expS) => { this.access = { token: tok, exp: performance.now() + (Number(expS) || 900) * 1000 }; };
     if (!access && this.creds?.refreshToken) {
-      const r = await this._http('/v1/auth/refresh', { refreshToken: this.creds.refreshToken });
+      const r = await this._http('/v1/auth/refresh', { loadTest: true, refreshToken: this.creds.refreshToken, supabaseAccessToken: this.creds.supabaseAccessToken });
       if (r.status === 200 && r.body.accessToken) {
         access = r.body.accessToken;
         keep(access, r.body.accessExpiresIn);
@@ -181,14 +181,14 @@ export class Bot {
     }
     if (!access) {
       const nick = botNick(this.s.idx);
-      const r = await this._http('/v1/auth/guest', { nickname: nick, deviceId: this.s.deviceId, inviteCode: this.s.invite || undefined, ageBand: '18+' });
+      const r = await this._http('/v1/auth/guest', { loadTest: true, supabaseAccessToken: this.creds?.supabaseAccessToken, nickname: nick, deviceId: this.s.deviceId, inviteCode: this.s.invite || undefined, ageBand: '18+' });
       if (r.status !== 200 && r.status !== 201) {
         const ra = +(r.headers.get('retry-after') || 0);
         throw Object.assign(new Error(`guest ${r.status} ${r.body.error || ''}`), { code: 'guest_' + r.status, retryAfterS: ra });
       }
       access = r.body.accessToken;
       keep(access, r.body.accessExpiresIn);
-      this.creds = { refreshToken: r.body.refreshToken, deviceId: this.s.deviceId, account: r.body.account?.id ?? null, displayName: r.body.account?.displayName ?? nick };
+      this.creds = { ...this.creds, refreshToken: r.body.refreshToken, deviceId: this.s.deviceId, account: r.body.account?.id ?? null, displayName: r.body.account?.displayName ?? nick };
       W.c.authGuest++;
     }
     W.authMs.add(performance.now() - t0);

@@ -13,7 +13,7 @@ export async function protectGameSchema(q) {
     GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA game TO hp_game;
     DO $secure$ DECLARE t record; p record; f record; BEGIN
       FOR f IN SELECT fn.oid::regprocedure AS signature FROM pg_proc fn JOIN pg_namespace n ON n.oid=fn.pronamespace WHERE n.nspname='game' AND fn.prokind='f' LOOP
-        EXECUTE format('ALTER FUNCTION %s SET search_path = game, pg_catalog', f.signature);
+        EXECUTE format('ALTER FUNCTION %s SET search_path = pg_catalog, game, pg_temp', f.signature);
       END LOOP;
       FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'game' LOOP
         EXECUTE format('ALTER TABLE game.%I ENABLE ROW LEVEL SECURITY', t.tablename);
@@ -25,6 +25,14 @@ export async function protectGameSchema(q) {
       END LOOP;
     END $secure$;
     REVOKE INSERT, UPDATE, DELETE ON game.schema_migrations FROM hp_game;
+    DO $fk_check$ DECLARE bad text; BEGIN
+      SELECT string_agg(conrelid::regclass::text || '.' || conname, ', ') INTO bad
+        FROM pg_constraint WHERE contype='f' AND confrelid=to_regclass('game.accounts') AND confdeltype NOT IN ('c','n');
+      IF bad IS NOT NULL THEN RAISE EXCEPTION 'C2: unsafe account deletion FK: %. Fix owning branch (d-platform 090_platform.sql party/party_invite): ON DELETE CASCADE or nullable SET NULL', bad; END IF;
+    END $fk_check$;
+    DO $temp$ BEGIN
+      EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC, hp_game', current_database());
+    EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'Database owner must revoke TEMPORARY'; END $temp$;
     DO $auth_link$ BEGIN
       IF to_regclass('auth.users') IS NOT NULL AND to_regclass('game.accounts') IS NOT NULL
          AND NOT EXISTS(SELECT FROM pg_constraint WHERE conname='accounts_auth_user_fk' AND conrelid=to_regclass('game.accounts')) THEN

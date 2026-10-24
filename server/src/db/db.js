@@ -36,19 +36,25 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
     const pool = new pg.Pool({
       // pg calls this for each new connection: password/host changes are read from the original file.
       ...(dbCfg.urlFile ? {} : { connectionString: dbCfg.url }),
-      max: dbCfg.poolMax || 4, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000, maxLifetimeSeconds: 60,
-      options: `-c search_path=${schema},pg_catalog -c statement_timeout=15000`,
+      max: dbCfg.poolMax || 4, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000, maxLifetimeSeconds: schema === 'game' ? 1800 : 0,
+      options: `-c search_path=${schema},pg_catalog,pg_temp${schema === 'game' ? ' -c statement_timeout=' + (dbCfg.statementTimeoutMs ?? 15000) : ''}`,
     });
     // Use a pool-specific Client subclass; do not mutate pg's global Client.
+    const connection = raw => {
+      const url = new URL(raw);
+      const local = ['localhost', '127.0.0.1', '::1', '[::1]', 'db'].includes(url.hostname);
+      if ((!local || dbCfg.requireSsl) && (!dbCfg.caFile || url.port !== '5432')) throw new Error('Remote/game DB requires CA file and session pooler port 5432');
+      // Only application_name may come from URL query; host/hostaddr/SSL/options cannot override policy.
+      for (const key of [...url.searchParams.keys()]) if (key !== 'application_name') url.searchParams.delete(key);
+      return { connectionString: url.href, ssl: local && !dbCfg.caFile ? false : { rejectUnauthorized: true, ca: fs.readFileSync(dbCfg.caFile, 'utf8') } };
+    };
+    const readConnection = () => connection(dbCfg.urlFile ? fs.readFileSync(dbCfg.urlFile, 'utf8').trim() : dbCfg.url);
+    let lastConnection = readConnection(); // Fail startup on invalid initial configuration.
     class ConfiguredClient extends pg.Client {
       constructor(options) {
-        const url = new URL(dbCfg.urlFile ? fs.readFileSync(dbCfg.urlFile, 'utf8').trim() : dbCfg.url);
-        const local = ['localhost', '127.0.0.1', '::1', '[::1]', 'db'].includes(url.hostname);
-        if ((!local || dbCfg.requireSsl) && (!dbCfg.caFile || url.port !== '5432')) throw new Error('Remote/game DB requires CA file and session pooler port 5432');
-        // Remove URL SSL switches so they cannot override certificate verification.
-        for (const key of [...url.searchParams.keys()]) if (key.startsWith('ssl') || key === 'options') url.searchParams.delete(key);
-        super({ ...options, connectionString: url.href,
-          ssl: local && !dbCfg.caFile ? false : { rejectUnauthorized: true, ca: fs.readFileSync(dbCfg.caFile, 'utf8') } });
+        try { lastConnection = readConnection(); }
+        catch { log?.warn('DB URL rotation: using last valid configuration'); }
+        super({ ...options, ...lastConnection });
       }
     }
     pool.Client = ConfiguredClient;
@@ -66,7 +72,10 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
         const client = await pool.connect();
         try {
           await client.query('BEGIN');
-          const out = await fn(wrap(client));
+          const deferred = [];
+          const q = { ...wrap(client), beforeCommit: fn => deferred.push(fn) };
+          const out = await fn(q);
+          for (const work of deferred) await work();
           await client.query('COMMIT');
           return out;
         } catch (e) {
@@ -77,6 +86,10 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
       async ping() { const t0 = performance.now(); await pool.query('SELECT 1'); return performance.now() - t0; },
       async close() { await pool.end(); },
     };
+    if (schema === 'game' && !dbCfg.backgroundOnly) {
+      db.background = await createDb({ ...dbCfg, poolMax: 2, backgroundOnly: true }, { log, metrics });
+      const close = db.close; db.close = async () => { await db.background.close(); await close(); };
+    }
     return db;
   }
 

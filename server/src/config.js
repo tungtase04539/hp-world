@@ -243,9 +243,9 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       caFile: g.str('DB_CA_FILE', ''),
       migrate: g.bool('DB_MIGRATE', g.str('DB_SCHEMA', 'public') !== 'game'),
       pgliteDir: g.str('PGLITE_DIR', path.join(SERVER_ROOT, 'data', 'pglite')),   // 'memory' = in-process, volatile
-      poolMax: g.int('DB_POOL_MAX', g.str('DB_SCHEMA','public') === 'game' ? 4 : 10, 1, g.str('DB_SCHEMA','public') === 'game' ? 8 : 200),
+      poolMax: g.int('DB_POOL_MAX', g.str('DB_SCHEMA','public') === 'game' ? 12 : 10, 1, g.str('DB_SCHEMA','public') === 'game' ? 24 : 200),
     },
-    storage: { configFile: g.str('SUPABASE_CONFIG_FILE', ''), keyFile: g.str('SUPABASE_SERVICE_ROLE_FILE', ''), bucket: g.str('SUPABASE_PRIVATE_BUCKET', 'game-private') },
+    storage: { driver: g.str('STORAGE_DRIVER', ''), s3File: g.str('SUPABASE_STORAGE_S3_FILE', ''), configFile: g.str('SUPABASE_CONFIG_FILE', ''), keyFile: g.str('SUPABASE_SERVICE_ROLE_FILE', ''), bucket: g.str('SUPABASE_PRIVATE_BUCKET', 'game-private') },
     secrets,
     demo: { public: g.bool('DEMO_PUBLIC', false), perIpDay: g.int('REGISTER_PER_IP_DAY', 10, 1, 1000), wsPerIp: g.int('WS_PER_IP', 64, 1, 1000), siteKey: g.str('TURNSTILE_SITE_KEY', ''), hostname: g.str('TURNSTILE_HOSTNAME', ''), via: g.str('TURNSTILE_VIA', '') },
     capacity: g.int('CAPACITY', g.bool('DEMO_PUBLIC', false) ? 500 : CAPACITY_DEFAULT, 1, 100000),

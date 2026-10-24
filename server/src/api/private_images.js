@@ -1,10 +1,16 @@
 ﻿// Ownership is committed before uploading. Account deletion and upload serialize on the account key lock.
 // A crash leaves a pending row or a deletion job, which the next server drains.
 export function privateImages(app,storage){
-  const db=app.db;
+  const db=app.db.background || app.db;
   const svc={
     async put(accountId,id,bytes){
-      await db.query('INSERT INTO private_images(id,account_id) VALUES($1,$2)',[id,accountId]);
+      await db.tx(async q=>{
+        await q.query('SELECT pg_advisory_xact_lock(72420009)');
+        const used=await q.one('SELECT count(*) AS n,COALESCE(sum(bytes),0) AS bytes FROM (SELECT bytes FROM private_images UNION ALL SELECT bytes FROM storage_deletions) storage_usage');
+        if(Number(used.n)>=10000 || Number(used.bytes)+bytes.length>10*1024**3) { const e=new Error('storage_full');e.status=507;e.code='storage_full';throw e; }
+        if(Number(used.n)>=8000 || Number(used.bytes)+bytes.length>=8*1024**3) app.bus?.emit('alert',{kind:'storage',text:'Private Storage usage >=80%'});
+        await q.query('INSERT INTO private_images(id,account_id,bytes) VALUES($1,$2,$3)',[id,accountId,bytes.length]);
+      });
       try{
         await db.tx(async q=>{
           const account=await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR KEY SHARE",[accountId]);

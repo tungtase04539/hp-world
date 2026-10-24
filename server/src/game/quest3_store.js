@@ -15,22 +15,43 @@ async function lockAccount(q, accountId) {
   assert(row, 'account_unavailable');
 }
 
+// Coalesce all anonymous aggregates into ONE final statement per transaction.
+export function deferEconomy(q,job,flow,source,amount,transactions=1){
+ if(!q.beforeCommit)return false;
+ if(!q.economy){
+  q.economy=new Map();
+  q.beforeCommit(()=>q.query(`INSERT INTO economy_daily(day,job_id,flow,source,transactions,total_amount)
+   SELECT (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,x.job,x.flow,x.source,x.transactions,x.amount
+   FROM jsonb_to_recordset($1::jsonb) x(job text,flow text,source text,transactions integer,amount bigint)
+   ORDER BY x.job,x.flow,x.source
+   ON CONFLICT(day,job_id,flow,source) DO UPDATE SET transactions=economy_daily.transactions+EXCLUDED.transactions,total_amount=economy_daily.total_amount+EXCLUDED.total_amount`,[JSON.stringify([...q.economy.values()])]));
+ }
+ const key=JSON.stringify([job,flow,source]),prior=q.economy.get(key)||{job,flow,source,transactions:0,amount:0};
+ prior.transactions+=transactions;prior.amount+=amount;q.economy.set(key,prior);return true;
+}
+
 async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant') {
   assert(typeof key === 'string' && KEY.test(key), 'bad_idempotency_key');
   assert(typeof source === 'string' && ID.test(source), 'bad_source');
   assert(int(amount, -1_500_000, 1_500_000) && amount !== 0, 'bad_amount');
-  const prior = await q.one('SELECT account_id, amount, balance, balance_version FROM wallet_ledger WHERE idempotency_key = $1', [key]);
-  if (prior) { assert(prior.account_id === accountId && prior.amount === amount, 'idempotency_conflict'); return { ...prior, already: true }; }
-  const last = await q.one('SELECT balance, balance_version FROM wallet_ledger WHERE account_id = $1 ORDER BY id DESC LIMIT 1', [accountId]);
-  const balance = (last?.balance ?? 0) + amount;
-  assert(int(balance, 0, 2_000_000_000), 'insufficient_funds');
-  const row = await q.one(`INSERT INTO wallet_ledger (account_id,idempotency_key,source,amount,balance,balance_version)
-    VALUES ($1,$2,$3,$4,$5,$6) RETURNING account_id,amount,balance,balance_version`, [accountId, key, source, amount, balance, (last?.balance_version ?? 0) + 1]);
+  const row = await q.one(`WITH prior AS MATERIALIZED (
+      SELECT account_id,amount,balance,balance_version FROM wallet_ledger WHERE idempotency_key=$2
+    ), last AS MATERIALIZED (
+      SELECT balance,balance_version FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1
+    ), inserted AS (
+      INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version)
+      SELECT $1,$2,$3,$4,COALESCE((SELECT balance FROM last),0)+$4,COALESCE((SELECT balance_version FROM last),0)+1
+      WHERE NOT EXISTS(SELECT FROM prior) AND COALESCE((SELECT balance FROM last),0)+$4 BETWEEN 0 AND 2000000000
+      RETURNING account_id,amount,balance,balance_version
+    ) SELECT *,false AS already FROM inserted UNION ALL SELECT *,true AS already FROM prior`,[accountId,key,source,amount]);
+  assert(row,'insufficient_funds');
+  if(row.already){assert(row.account_id===accountId && row.amount===amount,'idempotency_conflict');return row;}
   // Aggregate by Vietnamese calendar day only; never persist account or a route here.
-  await q.query(`INSERT INTO economy_daily (day,job_id,flow,source,transactions,total_amount)
+  const aggregate = () => q.query(`INSERT INTO economy_daily (day,job_id,flow,source,transactions,total_amount)
     VALUES ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,$1,$2,$3,1,$4)
     ON CONFLICT (day,job_id,flow,source) DO UPDATE SET transactions = economy_daily.transactions + 1,
       total_amount = economy_daily.total_amount + EXCLUDED.total_amount`, [jobId, flow, source, amount]);
+  if(!deferEconomy(q,jobId,flow,source,amount))await aggregate();
   return { ...row, already: false };
 }
 
@@ -50,16 +71,16 @@ export function createQuest3Store(db) {
   return Object.freeze({
     async getState(accountId, { limit = 100, activeFirst = false } = {}) {
       assert(int(limit, 1, 100), 'bad_limit');
-      const [progress, jobs, contracts, onboarding, stamps, entitlements, wallet] = await Promise.all([
-        db.query(`SELECT quest_id AS "questId",cycle,quest_version AS version,status,step_id AS "stepId",counters,choices,event_ids AS "eventIds",revision,updated_at AS "updatedAt",claimed_at AS "claimedAt" FROM quest_progress WHERE account_id=$1 ORDER BY ${activeFirst ? "(status='active') DESC," : ''}updated_at DESC LIMIT $2`, [accountId, limit]),
-        db.query('SELECT job_id,xp,level FROM job_levels WHERE account_id=$1', [accountId]),
-        db.query(`SELECT id,offer_id,job_id,status,route,expires_at,revision FROM job_contracts WHERE account_id=$1 AND status IN ('offered','accepted') ORDER BY expires_at LIMIT 100`, [accountId]),
-        db.one('SELECT step,skipped,finished,starter_granted_at,appearance_pending,revision,started_at,completed_at FROM onboarding WHERE account_id=$1', [accountId]),
-        db.query('SELECT landmark_id,stamped_at FROM passport_stamps WHERE account_id=$1 ORDER BY stamped_at', [accountId]),
-        db.query('SELECT item_id,quantity FROM account_entitlements WHERE account_id=$1', [accountId]),
-        db.one('SELECT balance,balance_version FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1', [accountId]),
-      ]);
-      return { progress: progress.rows, jobs: jobs.rows, contracts: contracts.rows, onboarding, stamps: stamps.rows, entitlements: entitlements.rows, wallet: wallet ?? { balance: 0, balance_version: 0 } };
+      const state=await db.one(`SELECT
+       COALESCE((SELECT jsonb_agg(to_jsonb(p)) FROM (SELECT quest_id AS "questId",cycle,quest_version AS version,status,step_id AS "stepId",counters,choices,event_ids AS "eventIds",revision,updated_at AS "updatedAt",claimed_at AS "claimedAt" FROM quest_progress WHERE account_id=$1 ORDER BY ${activeFirst ? "(status='active') DESC," : ''}updated_at DESC LIMIT $2) p),'[]') AS progress,
+       COALESCE((SELECT jsonb_agg(to_jsonb(j)) FROM (SELECT job_id,xp,level FROM job_levels WHERE account_id=$1) j),'[]') AS jobs,
+       COALESCE((SELECT jsonb_agg(to_jsonb(c)) FROM (SELECT id,offer_id,job_id,status,route,expires_at,revision FROM job_contracts WHERE account_id=$1 AND status IN ('offered','accepted') ORDER BY expires_at LIMIT 100) c),'[]') AS contracts,
+       (SELECT to_jsonb(o) FROM (SELECT step,skipped,finished,starter_granted_at,appearance_pending,revision,started_at,completed_at FROM onboarding WHERE account_id=$1) o) AS onboarding,
+       COALESCE((SELECT jsonb_agg(to_jsonb(s)) FROM (SELECT landmark_id,stamped_at FROM passport_stamps WHERE account_id=$1 ORDER BY stamped_at) s),'[]') AS stamps,
+       COALESCE((SELECT jsonb_agg(to_jsonb(e)) FROM (SELECT item_id,quantity FROM account_entitlements WHERE account_id=$1) e),'[]') AS entitlements,
+       COALESCE((SELECT to_jsonb(w) FROM (SELECT balance,balance_version FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1) w),'{}') AS wallet`,[accountId,limit]);
+      if(state.wallet.balance===undefined)state.wallet={balance:0,balance_version:0};
+      return state;
     },
 
     async getClaimable(accountId, questId) {
@@ -85,7 +106,7 @@ export function createQuest3Store(db) {
           ON CONFLICT (account_id,quest_id,cycle) DO UPDATE SET status=EXCLUDED.status,step_id=EXCLUDED.step_id,
             counters=EXCLUDED.counters,choices=EXCLUDED.choices,event_ids=EXCLUDED.event_ids,
             revision=quest_progress.revision+1,updated_at=now()
-          RETURNING revision,updated_at`, [accountId, progress.questId, cycle, progress.version, progress.status, progress.stepId, progress.counters, progress.choices, progress.eventIds]);
+          RETURNING revision,updated_at`, [accountId, progress.questId, cycle, progress.version, progress.status, progress.stepId, JSON.stringify(progress.counters), JSON.stringify(progress.choices), JSON.stringify(progress.eventIds)]);
         return row;
       });
     },
@@ -207,7 +228,7 @@ export function createQuest3Store(db) {
         if (live) return live;
         return q.one(`INSERT INTO job_contracts (account_id,offer_id,job_id,status,route,expires_at)
           VALUES ($1,$2,$3,'offered',$4,$5) ON CONFLICT (account_id,offer_id) DO UPDATE SET offer_id=job_contracts.offer_id
-          RETURNING id,offer_id,job_id,status,revision,expires_at,route`, [accountId, offerId, jobId, route, expiresAt]);
+          RETURNING id,offer_id,job_id,status,revision,expires_at,route`, [accountId, offerId, jobId, JSON.stringify(route), expiresAt]);
       });
     },
 

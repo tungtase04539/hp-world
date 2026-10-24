@@ -144,7 +144,10 @@ export function register(app) {
   }, opts);
   async function erase(id) {
     await db.tx(async q => {
-      await q.query(`INSERT INTO demo_consent(account_id,enabled) VALUES($1,false)
+      // Auth cascade may have removed the parent already (including an erase retry).
+      // KEY SHARE also serializes this insert with a concurrent parent deletion.
+      await q.query(`WITH owner AS MATERIALIZED (SELECT id FROM accounts WHERE id=$1 FOR KEY SHARE)
+        INSERT INTO demo_consent(account_id,enabled) SELECT id,false FROM owner
         ON CONFLICT(account_id) DO UPDATE SET enabled=false,changed_at=now()`,[id]);
       for (const table of ['demo_sessions','demo_feedback','demo_survey']) await q.query(`DELETE FROM ${table} WHERE account_id=$1`, [id]);
       await q.query(`DELETE FROM demo_voice_evidence WHERE report_id IN (SELECT id FROM reports WHERE status<>'open' AND (reporter_id=$1 OR target_id=$1))`,[id]);

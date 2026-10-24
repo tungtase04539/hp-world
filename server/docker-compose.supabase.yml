@@ -9,16 +9,19 @@ services:
     env_file: ${HP_RUNTIME_ENV:?absolute path to private runtime env}
     environment:
       NODE_ENV: production
+      TRUST_PROXY: cloudflare
+      TUNNEL_TOKEN: ''
       IN_DOCKER: 'true'
       GAME_HOST: 0.0.0.0
       ADMIN_HOST: 127.0.0.1
       DB_DRIVER: pg
       DB_SCHEMA: game
       DB_MIGRATE: 'false'
-      DB_POOL_MAX: '4'
+      DB_POOL_MAX: ${DB_POOL_MAX:-12}
       DB_URL_FILE: /run/secrets/game_db_url
       DB_CA_FILE: /run/secrets/db_ca.crt
       SUPABASE_CONFIG_FILE: /run/secrets/supabase.json
+      SUPABASE_STORAGE_S3_FILE: ${HP_STORAGE_S3_FILE_IN_CONTAINER:-}
       SUPABASE_SERVICE_ROLE_FILE: /run/secrets/storage_key
       SUPABASE_PRIVATE_BUCKET: game-private
       DATA_DIR: /data
@@ -33,6 +36,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    init: true
     restart: unless-stopped
     stop_grace_period: 45s
     mem_limit: 2g
@@ -50,6 +54,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    init: true
     restart: unless-stopped
     mem_limit: 256m
     logging:

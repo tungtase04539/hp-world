@@ -1,7 +1,7 @@
 // Jobs are paid only for server-issued routes and server-verified work.
 import { randomUUID } from 'node:crypto';
 import { JOB_IDS, jobAvailable, jobLevel, jobVariant, jobWage } from '../../../js/shared/jobs3.js';
-import { createQuest3Store } from './quest3_store.js';
+import { createQuest3Store, deferEconomy } from './quest3_store.js';
 
 const ID = /^[a-z0-9_.:-]{1,160}$/;
 const DEFAULT_COST = Object.freeze({ shipper: 1000, xeom: 2000, taxi: 3000, quancoc: 2000, guide: 0, photographer: 1000, fisher: 2000, musician: 0 });
@@ -136,6 +136,7 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       // Reuse the store's ledger, XP and completion logic on this same transaction.
       const scopedStore = createQuest3Store({ tx: work => work(q) });
       const paid = await scopedStore.finishContract(account, offerId, { expectedRevision: Number(row.revision), wage, xp, idempotencyKey: `job:${offerId}` });
+      const aggregate = async () => {
       if (wage) await q.query(`UPDATE economy_daily SET transactions=transactions-1,total_amount=total_amount-$2
         WHERE day=(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AND job_id=$1 AND flow='income' AND source='job_wage'`, [row.job_id, wage]);
       // Realized gross includes wage adjustments; gross minus the pinned cost equals the wallet credit.
@@ -146,6 +147,12 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
           ON CONFLICT (day,job_id,flow,source) DO UPDATE SET transactions=economy_daily.transactions+1,
             total_amount=economy_daily.total_amount+EXCLUDED.total_amount`, [row.job_id, flow, source, amount]);
       }
+      };
+      if(q.beforeCommit){
+        if(wage)deferEconomy(q,row.job_id,'income','job_wage',-wage,-1);
+        if(wage+pay.cost)deferEconomy(q,row.job_id,'income','job_gross',wage+pay.cost);
+        if(pay.cost)deferEconomy(q,row.job_id,'expense','job_cost',pay.cost);
+      }else await aggregate();
       return paid;
     });
     await onFinished(account, { offerId, jobId: row.job_id, wage }, ctx);

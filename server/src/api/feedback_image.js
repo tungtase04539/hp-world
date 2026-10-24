@@ -23,8 +23,9 @@ export async function safeImage(data) {
   } catch { throw httpError(415, 'image_invalid'); }
 }
 export function registerImage(app) {
-  const storage = app.config.storage?.configFile ? privateStorage(app.config.storage) : null;
-  if (app.config.db.schema === 'game' && !storage) throw new Error('Game DB requires private Supabase Storage');
+  const storageEnabled = app.config.db.schema === 'game' || app.config.storage?.driver === 'supabase';
+  const storage = storageEnabled && app.config.storage?.configFile ? privateStorage(app.config.storage) : null;
+  if (storageEnabled && !storage) throw new Error('Supabase Storage requires configuration file');
   const images = storage ? privateImages(app,storage) : null;
   if (images) app.provide('privateImages',images);
   const dir = path.join(app.paths.dataDir, 'feedback-images');

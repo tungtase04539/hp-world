@@ -1,3 +1,6 @@
+import {securityRegression} from './d14b_security.mjs';
+import {protectGameSchema} from '../src/db/security.js';
+import {createJobs3} from '../src/game/jobs3.js';
 import { privateImages } from '../src/api/private_images.js';
 import { reconcileSupabaseAccounts } from '../src/api/supabase_user.js';
 import { test } from 'node:test';
@@ -47,6 +50,24 @@ test('D14 game schema RLS, least privileges, future tables and runtime migration
     const runtime=await createDb({driver:'pg',url:u.href,schema:'game',poolMax:1});
     try {
       await verifyMigrations(runtime);
+      await securityRegression(admin,runtime);
+      const cfgDir=fs.mkdtempSync(path.join(os.tmpdir(),'d14b-url-'));
+      const cfgFile=path.join(cfgDir,'url');
+      fs.writeFileSync(cfgFile,u.href+'?host=untrusted.invalid&hostaddr=203.0.113.1&sslmode=require&application_name=d14b');
+      const rotated=await createDb({driver:'pg',schema:'game',urlFile:cfgFile,poolMax:2,backgroundOnly:true});
+      try{
+        assert.equal((await rotated.one('SELECT current_user AS name')).name,'hp_game');
+        await rotated.tx(async()=>{
+          fs.writeFileSync(cfgFile,'partial-invalid-url');
+          assert.equal((await rotated.one('SELECT current_user AS name')).name,'hp_game');
+        });
+      }finally{await rotated.close();fs.rmSync(cfgDir,{recursive:true,force:true});}
+
+      await assert.rejects(admin.tx(async q=>{
+        await q.exec('CREATE TABLE game.bad_c2(id uuid REFERENCES game.accounts(id))');
+        await protectGameSchema(q);
+      }),/unsafe account deletion FK.*bad_c2/);
+
       const authUser=await admin.one('INSERT INTO auth.users DEFAULT VALUES RETURNING id');
       const row=await runtime.one('INSERT INTO accounts(id) VALUES($1) RETURNING id',[authUser.id]);
       assert.ok(row.id);
@@ -54,9 +75,27 @@ test('D14 game schema RLS, least privileges, future tables and runtime migration
       await assert.rejects(runtime.exec('DELETE FROM game.schema_migrations'));
       await assert.rejects(runtime.exec('ALTER TABLE game.accounts DISABLE ROW LEVEL SECURITY'));
       await runtime.query(`INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,'d14-test','test',1,1,1)`,[row.id]);
+      const jobs=createJobs3({db:runtime,config:{enabled:true},balance:{version:1,salaries:{shipper:{1:40000}},costs:{shipper:1000}},authority:{planJob:async()=>({route:[{x:0,z:0,reachable:true,public:true}],routeDistanceM:0}),verifyJob:async()=>({verified:true,afkMs:0})}});
+      const offer=(await jobs.offers(row.id,{canPlay:true})).find(o=>o.jobId==='shipper');
+      await jobs.accept(row.id,offer.offerId,1,{canPlay:true});
+      await runtime.query("UPDATE job_contracts SET accepted_at=now()-interval '2 minutes' WHERE offer_id=$1",[offer.offerId]);
+      await admin.exec("ALTER TABLE game.economy_daily ADD CONSTRAINT d14b_reject_gross CHECK(source<>'job_gross') NOT VALID");
+      try {
+        await assert.rejects(jobs.finish(row.id,offer.offerId,2,{canPlay:true}),/d14b_reject_gross/);
+        assert.equal((await runtime.one('SELECT status FROM job_contracts WHERE offer_id=$1',[offer.offerId])).status,'accepted');
+        assert.equal((await runtime.one("SELECT count(*) AS n FROM wallet_ledger WHERE account_id=$1 AND source='job_wage'",[row.id])).n,0);
+      } finally {await admin.exec('ALTER TABLE game.economy_daily DROP CONSTRAINT d14b_reject_gross');}
+      assert.equal((await jobs.finish(row.id,offer.offerId,3,{canPlay:true})).finished,true);
+      assert.equal((await jobs.finish(row.id,offer.offerId,4,{canPlay:true})).replay,true);
       const removed=[];
       const images=privateImages({db:runtime,timers:{every(){}}},{put:async()=>{},remove:async id=>removed.push(id)});
       const imageId='11111111111111111111111111111111.png';
+      const large='22222222222222222222222222222222.png';
+      await runtime.query('INSERT INTO private_images(id,account_id,bytes) VALUES($1,$2,$3)',[large,row.id,10*1024**3]);
+      await assert.rejects(images.put(row.id,imageId,Buffer.from('image')),e=>e.status===507);
+      await runtime.query('DELETE FROM private_images WHERE id=$1',[large]);
+      await assert.rejects(images.put(row.id,imageId,Buffer.from('image')),e=>e.status===507,'queued blob still occupies total quota');
+      await runtime.query('DELETE FROM storage_deletions WHERE id=$1',[large]); // fixture had no blob
       await images.put(row.id,imageId,Buffer.from('fake image'));
       const report=await runtime.one("INSERT INTO reports(target_id,target_name) VALUES($1,'legal hold') RETURNING id",[row.id]);
       await admin.exec(`DO $$ BEGIN IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname='d14_auth_deleter') THEN CREATE ROLE d14_auth_deleter; END IF; END $$;

@@ -1,4 +1,4 @@
-import { supabaseUser, reconcileSupabaseAccounts } from './supabase_user.js';
+import { supabaseUser, reconcileSupabaseAccounts, checkLoadTest } from './supabase_user.js';
 // api/auth.js — OWNER: S2. Guest accounts with invite codes, refresh-token rotation, recovery codes (SPEC §3.1),
 // plus the self-declared age band (Đợt 0 / DOT0_SPEC §2.6, D0-3).
 //   POST /v1/auth/guest   {nickname, deviceId, inviteCode, appearance?, ageBand} → 200 {accessToken, accessExpiresIn,
@@ -142,7 +142,7 @@ export function createAuth({ config, db }) {
   // new refresh token for an account (inside a transaction q or on db)
   const newRefresh = async (q, accountId, deviceId, rotatedFrom = null) => {
     const token = crypto.randomBytes(32).toString('base64url');
-    const exp = new Date(Date.now() + AUTH.REFRESH_DAYS * 86400 * 1000);
+    const exp = new Date(Date.now() + (config.db.schema === 'game' ? 1 : AUTH.REFRESH_DAYS) * 86400 * 1000);
     await q.query(`INSERT INTO refresh_tokens (account_id, token_hash, device_id, expires_at, rotated_from) VALUES ($1, $2, $3, $4, $5)`,
       [accountId, hashToken(token), deviceId, exp, rotatedFrom]);
     return { refreshToken: token, refreshExpiresAt: exp.toISOString() };
@@ -190,15 +190,18 @@ export function register(app) {
   // ---- POST /v1/auth/guest ----------------------------------------------------------------------------------------
   app.http.post('/v1/auth/guest', async (req) => {
     const b = req.json && typeof req.json === 'object' ? req.json : {};
+    checkLoadTest(b, process.env.NODE_ENV === 'production' ? 'production' : config.env);
     const supabase = config.db.schema === 'game' ? await supabaseUser(config, b.supabaseAccessToken) : null;
     if (supabase) {
-      const existing = await db.one(`SELECT a.*, c.nickname, c.discriminator, c.display_name FROM accounts a JOIN characters c ON c.account_id=a.id WHERE a.id=$1`, [supabase.id]);
+      const existing = await db.one(`SELECT a.*, c.nickname, c.discriminator, c.display_name FROM accounts a LEFT JOIN characters c ON c.account_id=a.id WHERE a.id=$1`, [supabase.id]);
       if (existing) {
         if (existing.status !== 'active' || !canPlay(existing.age_band)) throw httpError(403, 'banned');
         const refresh = await db.tx(q => auth.newRefresh(q, existing.id, null));
         return auth.session(existing, refresh);
       }
     }
+    const creationLimit = config.db.schema === 'game' ? ipLimit('guestIp')(req) : null;
+    if (creationLimit) throw httpError(429, API_ERR.RATE_LIMITED, { retryAfterS: creationLimit.retryAfterS });
     if (app.has('operations')) await app.get('operations').registration(req, b);
     const nickRaw = str(b.nickname, 64);
     const deviceId = str(b.deviceId, 64);
@@ -262,10 +265,11 @@ export function register(app) {
       }
     }
     throw httpError(409, AUTH_ERR.NICK_TAKEN);
-  }, { rateLimit: ipLimit('guestIp') });
+  }, { rateLimit: config.db.schema === 'game' ? ipLimit('refreshIp') : ipLimit('guestIp') });
 
   // ---- POST /v1/auth/refresh --------------------------------------------------------------------------------------
   app.http.post('/v1/auth/refresh', async (req) => {
+    checkLoadTest(req.json || {}, process.env.NODE_ENV === 'production' ? 'production' : config.env);
     const tok = str(req.json?.refreshToken, 128);
     if (!tok) throw httpError(400, API_ERR.BAD_REQUEST);
     const h = hashToken(tok);
@@ -285,6 +289,10 @@ export function register(app) {
       throw httpError(401, AUTH_ERR.REFRESH_REUSED);
     }
     if (new Date(row.expires_at).getTime() <= Date.now()) { m.inc(1, { r: 'refresh_expired' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+    if (config.db.schema === 'game') {
+      const identity = await supabaseUser(config, req.json?.supabaseAccessToken, { fresh: true });
+      if (identity.id !== row.account_id) throw httpError(401, API_ERR.UNAUTHORIZED);
+    }
     if (row.status !== 'active') { m.inc(1, { r: 'refresh_banned' }); throw httpError(403, AUTH_ERR.BANNED); }
     // Per ACCOUNT, after every rejection path above: a chain presenting its newly returned token each time would
     // otherwise get a fresh refreshToken bucket every call. A 429 must not rotate or consume the presented token — the
@@ -318,6 +326,10 @@ export function register(app) {
         FROM accounts a LEFT JOIN characters c ON c.account_id = a.id
         WHERE a.recovery_hash = $1 OR (a.recovery_hash = $2 AND a.recovery_hash_v = 1)`, [hv2, hv1]);
     if (!row) { m.inc(1, { r: 'recover_bad' }); throw httpError(401, AUTH_ERR.RECOVERY_INVALID); }
+    if (config.db.schema === 'game') {
+      const identity=await supabaseUser(config,req.json?.supabaseAccessToken,{fresh:true});
+      if(identity.id!==row.id)throw httpError(401,API_ERR.UNAUTHORIZED);
+    }
     // legacy unpeppered hash → upgrade on the first successful use
     if (row.recovery_hash_v === 1) await db.query('UPDATE accounts SET recovery_hash = $2, recovery_hash_v = 2 WHERE id = $1', [row.id, hv2]);
     delete row.recovery_hash_v;

@@ -1,3 +1,6 @@
+import {eraseAccount} from '../src/admin/erase.js';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 // Modest live verification. Never logs connection strings, tokens, rows or personal data.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -13,6 +16,7 @@ import {createDb} from '../src/db/db.js';
 import {verifyMigrations} from '../src/db/migrate.js';
 import {privateImages} from '../src/api/private_images.js';
 import {privateStorage} from '../src/api/private_storage.js';
+if(!process.argv.includes('--i-stopped-the-game'))throw new Error('Stop game first; pass --i-stopped-the-game (staging/pre-cutover only)');
 const cfg=JSON.parse(fs.readFileSync(process.env.SUPABASE_CONFIG_FILE,'utf8'));
 const service=fs.readFileSync(process.env.SUPABASE_SERVICE_ROLE_FILE,'utf8').trim();
 let db=await createDb({driver:'pg',schema:'game',urlFile:process.env.DB_URL_FILE,caFile:process.env.DB_CA_FILE,poolMax:2});
@@ -69,11 +73,17 @@ try{
   result.restDenied=denied;result.graphql='introspection and explicit accounts denied; principals='+(auth.access_token?'anon,player':'anon only');
   if(!auth.access_token)throw new Error('Player JWT required for game lifecycle test');
   const config=loadConfig({envFile:null,env:{},overrides:{NODE_ENV:'test',DB_URL_FILE:process.env.DB_URL_FILE,DB_CA_FILE:process.env.DB_CA_FILE,DB_SCHEMA:'game',DB_MIGRATE:'false',DB_POOL_MAX:'2',SUPABASE_CONFIG_FILE:process.env.SUPABASE_CONFIG_FILE,SUPABASE_SERVICE_ROLE_FILE:process.env.SUPABASE_SERVICE_ROLE_FILE,INVITE_REQUIRED:'false',TRANSPORT:'ws',LOG_LEVEL:'silent'}});
-  app=await startServer({config,log:nullLogger,ports:{game:0,admin:0}});
+  app=await startServer({config,log:nullLogger,ports:{game:9780,admin:9781}});
   const origin='http://127.0.0.1:'+app.ports.game;
   const login=await fetch(origin+'/v1/auth/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:'MinhD14',deviceId:crypto.randomUUID(),ageBand:'18+',supabaseAccessToken:auth.access_token})});
   const player=await login.json();assert.equal(login.status,200,'Game guest login failed '+player.error);
   assert.equal(player.account.id,uid);
+  const loginTimes=[];
+  for(let i=0;i<12;i++){
+    const start=performance.now();const response=await fetch(origin+'/v1/auth/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supabaseAccessToken:auth.access_token})});
+    assert.equal(response.status,200);await response.json();loginTimes.push(performance.now()-start);
+  }
+  loginTimes.sort((a,b)=>a-b);result.login={samples:12,p50:loginTimes[5],p95:loginTimes[11],kind:'returning player HTTP; includes Auth check/cache and game refresh creation'};
   const pixel=await sharp({create:{width:2,height:2,channels:3,background:'white'}}).png().toBuffer();
   const uploaded=await fetch(origin+'/v1/feedback/image',{method:'POST',headers:{Authorization:'Bearer '+player.accessToken,'Content-Type':'image/png'},body:pixel});
   const imageResponse=await uploaded.json();assert.equal(uploaded.status,200,'Private image HTTP upload failed');ownedImage=imageResponse.id;
@@ -87,7 +97,7 @@ try{
   result.walletThreeEventsMs=performance.now()-moneyStart;
   await connected.c.close();
   await app.stop('D14 restart test');app=null;
-  app=await startServer({config,log:nullLogger,ports:{game:0,admin:0}});
+  app=await startServer({config,log:nullLogger,ports:{game:9780,admin:9781}});
   assert.ok(await app.db.one('SELECT id FROM accounts WHERE id=$1',[uid]));
   await app.stop('D14 restart test complete');app=null;
   result.gameLifecycle='Supabase-token login, real join/HELLO/WORLD/READY, wallet commit, server stop/start retains account';
@@ -102,7 +112,7 @@ try{
     values.sort((a,b)=>a-b);latencies[name]={samples:values.length,p50:values[5],p95:values[11]};
   }
   result.latencies=latencies;
-  const storage=privateStorage({configFile:process.env.SUPABASE_CONFIG_FILE,keyFile:process.env.SUPABASE_SERVICE_ROLE_FILE,bucket:process.env.SUPABASE_PRIVATE_BUCKET||'game-private'});
+  const storage=privateStorage({disableS3:true,configFile:process.env.SUPABASE_CONFIG_FILE,keyFile:process.env.SUPABASE_SERVICE_ROLE_FILE,bucket:process.env.SUPABASE_PRIVATE_BUCKET||'game-private'});
   await storage.ensureBucket();
   const imageId=crypto.randomBytes(16).toString('hex')+'.png';
   try{
@@ -112,11 +122,17 @@ try{
     const denied=await fetch(cfg.url+'/storage/v1/object/public/'+(process.env.SUPABASE_PRIVATE_BUCKET||'game-private')+'/'+imageId);assert.ok(denied.status>=400);
     result.storage='private upload, signed fetch and public URL denial verified';
   }finally{await storage.remove(imageId);}
+  await eraseAccount({db,config:{db:{schema:'game'}},has:()=>false,bus:{emit(){}},log:nullLogger},uid);
+  assert.ok(await db.one('SELECT account_id FROM auth_deletions WHERE account_id=$1',[uid]));
+  execFileSync(process.execPath,[fileURLToPath(new URL('./supabase-auth-deletions.mjs',import.meta.url))],{env:process.env,stdio:'pipe'});
+  assert.equal(await db.one('SELECT account_id FROM auth_deletions WHERE account_id=$1',[uid]),null);
+  assert.equal(await db.one('SELECT id FROM accounts WHERE id=$1',[uid]),null);
+  result.authErasure='game erase committed durable outbox; separate worker deleted Auth last and acknowledged queue';
 
 }catch(e){console.error('Live verification failed:',e.code||e.name,String(e.message).replace(/postgres(?:ql)?:\/\/\S+/g,'[redacted]'));process.exitCode=1;}
-finally{if(app)await app.stop('D14 cleanup');await db.query("DELETE FROM economy_daily WHERE source='d14_probe'").catch(()=>{});if(uid){const r=await api('/auth/v1/admin/users/'+uid,service,{method:'DELETE'});if(!r.ok){console.error('Test Auth user cleanup failed');process.exitCode=1;}else{const remains=await db.one('SELECT count(*) AS n FROM accounts WHERE id=$1',[uid]);if(Number(remains.n)!==0){console.error('Auth cascade cleanup failed');process.exitCode=1;}}}if(ownedImage){
+finally{if(app)await app.stop('D14 cleanup');await db.query("DELETE FROM economy_daily WHERE source='d14_probe'").catch(()=>{});if(uid){const r=await api('/auth/v1/admin/users/'+uid,service,{method:'DELETE'});if(!r.ok && r.status!==404){console.error('Test Auth user cleanup failed');process.exitCode=1;}else{const remains=await db.one('SELECT count(*) AS n FROM accounts WHERE id=$1',[uid]);if(Number(remains.n)!==0){console.error('Auth cascade cleanup failed');process.exitCode=1;}}}if(ownedImage){
   await db.query('UPDATE storage_deletions SET next_attempt=now() WHERE id=$1',[ownedImage]);
-  const storage=privateStorage({configFile:process.env.SUPABASE_CONFIG_FILE,keyFile:process.env.SUPABASE_SERVICE_ROLE_FILE,bucket:process.env.SUPABASE_PRIVATE_BUCKET||'game-private'});
+  const storage=privateStorage({disableS3:true,configFile:process.env.SUPABASE_CONFIG_FILE,keyFile:process.env.SUPABASE_SERVICE_ROLE_FILE,bucket:process.env.SUPABASE_PRIVATE_BUCKET||'game-private'});
   await privateImages({db,timers:{every(){}}},storage).sweep();
   assert.equal(Number((await db.one('SELECT count(*) AS n FROM storage_deletions WHERE id=$1',[ownedImage])).n),0);
   result.imageOwnership+='; Auth deletion queued and removed object';

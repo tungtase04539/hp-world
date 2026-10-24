@@ -396,7 +396,7 @@ export async function runScenario(opts) {
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(rep.summary, null, 1));
   fs.writeFileSync(path.join(out, 'report.md'), renderMd(rep));
   if (o.creds) {
-    for (const c of merged.creds) creds[c.idx] = { refreshToken: c.refreshToken, deviceId: c.deviceId, account: c.account, displayName: c.displayName };
+    for (const c of merged.creds) creds[c.idx] = { ...creds[c.idx], refreshToken: c.refreshToken, deviceId: c.deviceId, account: c.account, displayName: c.displayName };
     fs.mkdirSync(path.dirname(path.resolve(o.creds)), { recursive: true });
     fs.writeFileSync(o.creds, JSON.stringify(creds));
   }

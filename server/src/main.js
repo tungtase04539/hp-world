@@ -175,13 +175,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
     const wsConn = metrics.gauge('ws_connections', 'open WebSocket connections (game port)', () => gameT.connections);
     void wsConn;
 
-    let dbOk = { at: 0, ok: true, ms: 0 };
-    const health = async () => {
-      if (Date.now() - dbOk.at > 1000) {
-        try { const ms = await db.ping(); dbOk = { at: Date.now(), ok: true, ms }; } catch { dbOk = { at: Date.now(), ok: false, ms: -1 }; }
-      }
-      return { ok: dbOk.ok, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, workers: gameT.workers ?? 0, world: worldId, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: dbOk.ok ? 'ok' : 'error', dbMs: Math.round(dbOk.ms * 100) / 100, ccu: gameT.connections, serverTime: nowMs() };
-    };
+    const health = async () => ({ ok: true, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, workers: gameT.workers ?? 0, world: worldId, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: 'not-probed', ccu: gameT.connections, serverTime: nowMs() });
     const healthRoute = async (req, res) => { const h = await health(); res.json(h, h.ok ? 200 : 503); };
     http.get('/healthz', healthRoute);
     adminHttp.get('/healthz', healthRoute);

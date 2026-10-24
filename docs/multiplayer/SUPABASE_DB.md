@@ -2,6 +2,59 @@
 
 Nhánh `d-db`, từ `tonghop`. Đã triển khai nền lưu trữ và áp migration vào dự án Phố Cảng được giao, giữ Mumbai. Không push/phát hành, không đụng `bot-ai-demo`. Chưa hoàn tất nghiệm thu toàn D14: còn kiểm GPU/1.200 bot, giao diện mua đồ D10, Google D9 và đo VPS thật.
 
+## D14b — kết quả sửa sau soát, 25/10/2026
+
+Phần này thay mô tả D14 lịch sử bên dưới khi có khác biệt. Migration **145/146** đã áp trên phocang; giữ nguyên checksum 075/141–144. Mọi function game được ghim `pg_catalog, game, pg_temp`; thu hồi TEMPORARY khỏi PUBLIC/hp_game. Test chủ động cấp TEMP tạm, tạo bảng accounts/storage_deletions giả và trigger theo dõi role, kích hoạt DML game: trigger giả không chạy, cache/outbox thật vẫn đúng. Cuối test luôn thu hồi TEMP. Supabase thật đã đạt cả kiểm này và anon/authenticated không SELECT/INSERT/UPDATE/DELETE được dữ liệu game.
+
+Mật khẩu hp_game đã xoay bằng `supabase-provision.mjs --rotate-password`: tính SCRAM-SHA-256 phía máy, SQL chỉ nhận verifier; ghi tệp `.next` với ACL Admin rồi rename nguyên tử, gọi `extensions.pg_stat_statements_reset()` thành công. Provision bình thường không đổi mật khẩu/salt. Đã xác minh verifier khớp tệp và đăng nhập pooler bằng mật khẩu mới. Có khoảng trễ cache Supavisor sau xoay; [hướng dẫn Supabase](https://supabase.com/kb/troubleshooting/supavisor-error-password-authentication-failed-after-password-rotation) khuyên reconnect, tránh xoay liên tục. Game vẫn dừng trong bảo trì này.
+
+**Pool chọn theo đo:** PostgreSQL max_connections=60, nhưng Supavisor session **pool_size=15**; mở pool20 đã gặp EMAXCONNSESSION. Chưa có management token để nâng giới hạn này. Mặc định **12 foreground + 2 nền = 14**; trần DB_POOL_MAX=24, role CONNECTION LIMIT=26 (24+2). C2/chủ dự án phải nâng Supavisor pool size lên ít nhất26 trước dùng mức20–24; còn34 slot PostgreSQL cho dịch vụ/admin/backup nhưng vẫn cần kiểm số kết nối dịch vụ thật. Không chạy hai simulator.
+
+Pool nền riêng phục vụ reconcile Auth và dọn ảnh; persist/chat vẫn tuần tự trên pool chính. Health chỉ báo liveness, không ping DB; dùng metrics lỗi/latency và log để quan sát DB. Lifetime30 phút; mỗi kết nối mới đọc lại URL/CA, tệp mất/ghi dở giữ cấu hình hợp lệ cuối. URL chỉ nhận query `application_name`, loại host/hostaddr/SSL/options. Statement timeout15s chỉ áp game; admin/public không bị giới hạn này. Flush game2s, public/home30s. Quest snapshot gộp7 SELECT thành1; ví gộp idempotency/balance/INSERT bằng CTE; economy_daily gom bù job_wage/gross/cost thành **một statement cuối transaction**, sắp khóa ổn định. Sửa truyền JSON route/eventIds rõ ràng cho driver pg. Tiền vẫn khóa account trước đọc snapshot và ACK sau commit.
+
+**Auth:** người cũ không tiêu guestIp dành cho tạo mới; đăng nhập có giới hạn riêng. Cache `/user`5s theo SHA256 token, tối đa2.000 entries. Refresh bỏ cache, yêu cầu token Auth cùng UUID, hạn refresh game1 ngày; recovery game cũng yêu cầu Auth. LEFT JOIN characters giúp tombstone trả403. Reconcile banned chỉ kick ADMIN, không xóa chat như deleted.
+
+Xóa game ghi `auth_deletions` không FK trong transaction tombstone. Worker quản trị `node server/scripts/supabase-auth-deletions.mjs` gọi Auth DELETE **sau mọi cleanup game**, retry bền đến thành công/404 rồi ack. Chạy riêng mỗi phút với DB_URL_FILE hp_game, DB_CA_FILE, SUPABASE_CONFIG_FILE, SUPABASE_SERVICE_ROLE_FILE; theo dõi tuổi hàng/attempts và cảnh báo nếu còn sau5 phút. Probe thật đã kiểm game erase → outbox → worker xóa Auth/cascade → ack. Chưa bật lịch trên VPS chưa tồn tại. Game dùng S3 không cần giữ service_role chỉ để xóa Auth; khóa này ở worker riêng. Đây là xóa eventual qua hàng đợi bền khi Auth lỗi.
+
+**Bot:** không bypass Auth hoặc chèn auth.users giả trên Supabase. Staging NODE_ENV!=production dùng Auth test users chuẩn bị sẵn. Tệp `--creds` ngoài repo dạng `{ "0": { "supabaseAccessToken": "..." } }`, có thể có refreshToken game; bot giữ token khi ghi lại creds. Guest/refresh gửi loadTest=true; production trả403 cả hai, staging thiếu token vẫn401. Token hết hạn phải cấp lại qua Auth trên staging. Chưa tạo1.200 Auth users/chạy tải1.200 trên Mumbai trong lượt đo vừa phải này.
+
+**Storage/backup:** chỉ bật khi DB_SCHEMA=game hoặc STORAGE_DRIVER=supabase. Quota10GiB/10.000 file tính pending/ready **và blob còn trong deletion outbox**; reservation dưới advisory lock, cảnh báo80% dung lượng hoặc số file. Metadata cũ chưa biết byte tính bảo thủ8MiB/file. Backup từ chối key nằm trong đích offsite sau realpath; dump ghi `.partial`, rename sau tag GCM. Khóa offline phải giữ ngoài đích backup; chưa có thông tin nơi giữ bản offline.
+
+**S3 riêng (chưa có tệp khóa, chưa kiểm dịch vụ S3 thật):**
+
+1. Chủ dự án vào dashboard đúng phocang → Storage → Settings/S3 Configuration → bật S3 Connection, tạo Access Key theo [S3 Authentication](https://supabase.com/docs/guides/storage/s3/authentication). Secret chỉ hiện một lần, lưu ngay vào tệp riêng.
+2. Lưu tệp ACL Admin `C:/Users/Admin/.supabase/phocang_storage_s3.json` với `endpoint`, `region`, `accessKeyId`, `secretAccessKey`. Endpoint HTTPS, không đưa khóa vào repo/chat/log.
+3. Chạy công cụ admin `supabase-storage-provision.mjs` để tạo/kiểm bucket game-private trước; runtime S3 không tạo/đổi bucket. Backup/provision/worker Auth riêng vẫn dùng khóa admin ngoài game.
+4. Windows runtime tự nhận tệp trên; VPS đặt HP_STORAGE_KEY_FILE trỏ tệp S3, HP_STORAGE_S3_FILE_IN_CONTAINER=/run/secrets/storage_key. Game ký SigV4 PUT/DELETE/GET60s bằng khóa S3, không cần service_role. Chưa có S3 thì giữ REST hiện tại. Kiểm upload/xem/xóa staging trước cắt chuyển.
+
+**VPS:** Compose ghim TRUST_PROXY=cloudflare, TUNNEL_TOKEN rỗng và init=true cho cả game/tunnel. Script shell kiểm các mục này và compose config --quiet trước build/up. Không cần Node host cho bước kiểm này; worker/backup vẫn cần Node24 hoặc container quản trị riêng. Bucket provisioning chỉ dùng `supabase-storage-provision.mjs`; probe E2E dùng `supabase-check.mjs --i-stopped-the-game` lúc đã dừng game, không dùng để cấp bucket trên game đang chạy.
+
+### Việc C2 phải giữ khi gộp D9/D11
+
+- **d-platform `090_platform.sql`:** party.leader_id, party_invite.from_id/to_id đang NO ACTION. Trước lần đầu áp090, đổi ON DELETE CASCADE hoặc SET NULL với cột nullable và xử lý nghiệp vụ. CASCADE leader sẽ xóa party; nếu muốn giữ party thì chuyển leader trước. Guard rollback và nêu đủ tên bảng/constraint còn sai.
+- Nếu090 đã áp ở môi trường khác, không sửa checksum: dừng game, admin sửa constraint trong transaction trước runner (guard chạy cả đầu runner), rồi ghi migration tiến tới mới của nhánh tích hợp. Không bỏ guard.
+- **D9 erase:** bỏ `supabaseIdentity.erase` ở đầu; cleanup demoConsent/chat/friends/second pass/kick trước. Dùng outbox D14 hoặc identity erase cuối cùng; không upsert demo_consent sau Auth cascade. Kiểm xóa leader/người gửi/nhận invite, có consent, offline chat RAM và lặp yêu cầu.
+- Giữ Auth UUID từ D9 và kết hợp guest/refresh/recovery để vẫn có quota tạo riêng, deleted403, refresh xác minh Auth và hạn ngắn. Kiểm checksum080–099/140–146; provisioning khi game đã dừng. Nâng Supavisor pool trước tải1.200.
+
+Ví dụ sửa FK khi chọn CASCADE, dùng tên constraint mặc định (đối chiếu lỗi guard trước khi chạy). Nếu090 chưa áp, sửa các REFERENCES ngay trong nhánh d-platform; nếu đã áp, chạy sửa admin khi game dừng và ghi nhận migration tiến tới của C2:
+
+```sql
+BEGIN;
+ALTER TABLE game.party DROP CONSTRAINT party_leader_id_fkey,
+  ADD CONSTRAINT party_leader_id_fkey FOREIGN KEY(leader_id) REFERENCES game.accounts(id) ON DELETE CASCADE;
+ALTER TABLE game.party_invite DROP CONSTRAINT party_invite_from_id_fkey,
+  ADD CONSTRAINT party_invite_from_id_fkey FOREIGN KEY(from_id) REFERENCES game.accounts(id) ON DELETE CASCADE;
+ALTER TABLE game.party_invite DROP CONSTRAINT party_invite_to_id_fkey,
+  ADD CONSTRAINT party_invite_to_id_fkey FOREIGN KEY(to_id) REFERENCES game.accounts(id) ON DELETE CASCADE;
+COMMIT;
+```
+
+### Đo thật D14b
+
+12 mẫu mỗi thao tác, ms p50/p95: SELECT **99,0/103,7**; ví **511,8/557,8**; claim nhiệm vụ **713,6/717,3**; hoàn thành việc qua jobs3.finish với proof staging **2.045,5/2.698,4**; đăng nhập lại HTTP gồm Auth/cache **410,7/832,8**. Batch40 SELECT gồm mở thêm kết nối: pool4 **1.586,7ms**, pool12 **1.134,4ms**; không coi đây là kết quả1.200CCU. Chi tiết/log ở phaseD/d14b-live-metrics.json và d14b-live-e2e.json. Chưa kiểm SIGKILL sau commit; chưa xác nhận crash guarantee tiền/đồ bằng thí nghiệm này. Không chạy browser/GPU.
+
+Kiểm cuối: **682 bài, 678 đạt, 3 skip, chỉ SO-9 được miễn**, 368,1s, PGlite mặc định. Chạy cùng tập `test/*.test.js` của npm test bằng `node --test --test-concurrency=4 "test/*.test.js"`; log `phaseD/d14b-tests-final.log`. PostgreSQL17 riêng trên cổng9788: schema/security regression **2/2**, gồm FK guard, URL host override/rotation ghi dở, rollback tiền/XP/hợp đồng khi aggregate cuối lỗi, quota tính blob chờ xóa; `d14b-security-local.log`. Bộ mới Auth/Storage/SCRAM/S3/Compose **10/10**, `d14b-auth-local.log`; production từ chối cả guest và refresh bot, Auth bị từ chối không tiêu token refresh game. Compose config --quiet, shell syntax và node --check đạt. Supabase thật: 164 REST bị chặn, GraphQL không lộ game, SQL anon/authenticated không CRUD, temp escalation thất bại, Auth outbox worker xóa thật; cleanup **0 accounts/ảnh/hai outbox**, hp_game TEMP=false (`d14b-live-cleanup.json`). Không còn simulator thử đang chạy. Còn cho C2: gộp FK/D9, nâng managed pool, lập lịch worker/backup và kiểm tải1.200; S3 thật chờ khóa chủ dự án tạo.
+
 ## Kiến trúc
 
 Mô phỏng/cache ở RAM; dữ liệu game hiện có ở PostgreSQL schema `game`. Sửa bộ lọc quản trị ở `server_documents`, không phụ thuộc ổ đĩa nhà. Ảnh ở Storage riêng tư; `private_images` giữ chủ sở hữu và trạng thái upload, `storage_deletions` là hàng đợi xóa chịu restart. Các bảng hội/xe/đồ/thư của nhánh khác được bảo vệ khi C2 gộp, không giả định tính năng đó đã có trong nhánh này.
@@ -10,7 +63,7 @@ Runner dùng advisory lock cả lúc tạo sổ migration và từng migration, 
 
 Runtime chỉ nhận role `hp_game`, không superuser/CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS/thành viên role khác, không sở hữu schema/bảng. Role được CRUD dữ liệu và sequence, chỉ SELECT sổ migration. Runtime từ chối DDL/migration; công cụ admin chạy riêng. Trigger cache/bằng chứng/xóa ảnh có SECURITY DEFINER và search_path cố định, không cấp EXECUTE cho client. Không dùng postgres/service_role cho truy vấn game thường; service_role chỉ dùng Storage HTTP trong runtime.
 
-Session pooler 5432, Node TLS xác minh CA và hostname. Không có rejectUnauthorized:false. Tham số SSL/options trong URL bị loại để không ghi đè cấu hình an toàn. Mỗi kết nối mới đọc URL/CA từ tệp gốc, lifetime 60s; timeout kết nối 10s, statement 15s. Khi đổi endpoint phải dừng game cũ, sửa tệp rồi khởi động lại, tránh ghi hai DB trong lúc xoay pool. Log giấu toàn bộ URL, kể cả mật khẩu query string.
+Session pooler 5432, Node TLS xác minh CA và hostname. Không có rejectUnauthorized:false. Tham số SSL/options trong URL bị loại để không ghi đè cấu hình an toàn. Mỗi kết nối mới đọc URL/CA từ tệp gốc, lifetime 1.800s (30 minutes); timeout kết nối 10s, statement 15s. Khi đổi endpoint phải dừng game cũ, sửa tệp rồi khởi động lại, tránh ghi hai DB trong lúc xoay pool. Log giấu toàn bộ URL, kể cả mật khẩu query string.
 
 Role URL riêng ở `C:/Users/Admin/.supabase/phocang_game_role.txt`, ACL chỉ Admin đã kiểm. Khóa backup `phocang_backup_key.bin` cũng ACL Admin. Không có khóa trong repo/báo cáo. Admin URL chỉ cấp cho provisioning/migration/transfer, không mount vào runtime/VPS.
 
@@ -45,7 +98,7 @@ Runtime cần các biến sau, bên cạnh bí mật game hiện có:
 DB_DRIVER=pg
 DB_SCHEMA=game
 DB_MIGRATE=false
-DB_POOL_MAX=4
+DB_POOL_MAX=12
 DB_URL_FILE=/private/game_db_url
 DB_CA_FILE=/private/db_ca.crt
 SUPABASE_CONFIG_FILE=/private/supabase.json
@@ -53,7 +106,7 @@ SUPABASE_SERVICE_ROLE_FILE=/private/storage_key
 SUPABASE_PRIVATE_BUCKET=game-private
 ```
 
-supabase.json là tệp URL/anonKey gốc; Storage key đọc lại mỗi request. Giữ nguyên JWT/ticket/recovery/admin secrets khi chuyển máy. Công cụ `supabase-check.mjs` tạo/kiểm bucket private; nếu bucket đã public sẽ từ chối. Không đưa admin DB URL vào runtime.
+supabase.json là tệp URL/anonKey gốc; Storage key đọc lại mỗi request. Giữ nguyên JWT/ticket/recovery/admin secrets khi chuyển máy. Công cụ `supabase-storage-provision.mjs` chỉ tạo/kiểm bucket private; nếu bucket đã public sẽ từ chối. Probe `supabase-check.mjs --i-stopped-the-game` chỉ chạy khi game đã dừng. Không đưa admin DB URL vào runtime.
 
 ## Ghi gom và số đo
 

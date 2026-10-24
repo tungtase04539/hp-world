@@ -5,7 +5,7 @@ import {createDb} from '../src/db/db.js';
 const sourceUrl=new URL(fs.readFileSync(process.env.SOURCE_DB_URL_FILE,'utf8').trim());
 if(!['localhost','127.0.0.1'].includes(sourceUrl.hostname))throw new Error('Source must be a local rehearsal copy');
 const source=await createDb({driver:'pg',urlFile:process.env.SOURCE_DB_URL_FILE,poolMax:1});
-const target=await createDb({driver:'pg',urlFile:process.env.TARGET_DB_URL_FILE,caFile:process.env.DB_CA_FILE,schema:'game',poolMax:1});
+const target=await createDb({driver:'pg',urlFile:process.env.TARGET_DB_URL_FILE,caFile:process.env.DB_CA_FILE,schema:'game',poolMax:1,backgroundOnly:true,statementTimeoutMs:0});
 const id=s=>'"'+s.replaceAll('"','""')+'"';
 const summary=[];const rollback=Symbol('rehearsal');
 try {

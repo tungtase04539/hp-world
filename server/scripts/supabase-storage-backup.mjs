@@ -1,3 +1,4 @@
+import {checkBackupLocation} from './backup-location.mjs';
 ﻿// Encrypted private-bucket snapshot, separate from pg_dump (Supabase DB backups exclude object bytes).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -5,11 +6,12 @@ import crypto from 'node:crypto';
 import {privateStorage} from '../src/api/private_storage.js';
 const [mode,dir]=process.argv.slice(2);
 if(!['dump','verify','restore'].includes(mode)||!dir)throw new Error('Usage: supabase-storage-backup.mjs dump|verify|restore DIRECTORY');
+checkBackupLocation(process.env.BACKUP_KEY_FILE,process.env.BACKUP_OFFSITE_DIR || dir);
 const key=fs.readFileSync(process.env.BACKUP_KEY_FILE);if(key.length!==32)throw new Error('Expected 32-byte backup key');
 const seal=bytes=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([Buffer.from('HPIM1'),iv,c.update(bytes),c.final(),c.getAuthTag()]);};
 const open=bytes=>{if(bytes.subarray(0,5).toString()!=='HPIM1')throw new Error('Invalid image archive');const d=crypto.createDecipheriv('aes-256-gcm',key,bytes.subarray(5,17));d.setAuthTag(bytes.subarray(-16));return Buffer.concat([d.update(bytes.subarray(17,-16)),d.final()]);};
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-const storage=mode==='verify'?null:privateStorage({configFile:process.env.SUPABASE_CONFIG_FILE,keyFile:process.env.SUPABASE_SERVICE_ROLE_FILE,bucket:process.env.SUPABASE_PRIVATE_BUCKET||'game-private'});
+const storage=mode==='verify'?null:privateStorage({disableS3:true,configFile:process.env.SUPABASE_CONFIG_FILE,keyFile:process.env.SUPABASE_SERVICE_ROLE_FILE,bucket:process.env.SUPABASE_PRIVATE_BUCKET||'game-private'});
 try{
  if(mode==='dump'){
   fs.mkdirSync(dir,{mode:0o700});const entries=[];

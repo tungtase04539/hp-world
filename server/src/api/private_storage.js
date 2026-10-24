@@ -1,6 +1,9 @@
+import {s3Storage} from './storage_s3.js';
 // Private bucket access stays on server; credentials are reread for each request.
 import fs from 'node:fs';
 export function privateStorage(config) {
+  const s3File=config.disableS3 ? '' : config.s3File || 'C:/Users/Admin/.supabase/phocang_storage_s3.json';
+  if(s3File && fs.existsSync(s3File))return s3Storage({...config,s3File});
   const read = () => {
     const {url} = JSON.parse(fs.readFileSync(config.configFile,'utf8'));
     return {url: new URL(url).origin, key:fs.readFileSync(config.keyFile,'utf8').trim()};
