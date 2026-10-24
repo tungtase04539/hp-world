@@ -1,6 +1,10 @@
 import { t, tx, onLangChange, setVars } from './i18n.js';
 import { LANDMARKS } from './landmarks.js';
 import { BUILD_RADIUS } from './world.js';
+import { collectionFromLegacy } from './passport3_core.js';
+
+// Read-only bridge: the existing save, quest semantics and DOT2 badges stay intact.
+export function legacyCollection() { return collectionFromLegacy(quests); }
 
 // Đợt 3 (WP8): mục tiêu "Nhà thám hiểm" CHỈ tính địa danh nằm trong VÙNG CHƠI (đĩa BUILD_RADIUS − 12 = PLAY_RADIUS của
 // main.js). Trước đây LANDMARK_GOAL = 26 nhưng cầu Bính, Đồ Sơn, Hòn Dấu, Cát Bà nằm ngoài → tối đa 22/26, allDone

@@ -1,0 +1,214 @@
+// Server map/action adapter. Only accepted STATEs establish presence; intents
+// select catalog objects and never supply position, duration or completion facts.
+import { questNpcPublicPoints } from '../../../js/quest_mapbridge.js';
+import { randomUUID } from 'node:crypto';
+import { LM, LM_FACE } from '../../../js/mapdata.js';
+import { inPlayDisc, landOk } from '../../../js/shared/move.js';
+import { PASSPORT_IDS } from '../../../js/shared/quest3_catalog.js';
+import { loadQuest3Content } from './quest3_engine.js';
+
+// The public signs used by landmarks.js. Keep this thin adapter until map2
+// supplies a shared point API; no landmark/world geometry is modified here.
+export function quest3PublicPoints(isFree = () => true) {
+  const offset = (id, x, z) => [LM[id][0] + x, LM[id][1] + z];
+  const face = (id, d) => offset(id, LM_FACE[id][0] * d, LM_FACE[id][1] * d);
+  const positions = {
+    station: offset('station', 42, 8), opera: offset('opera', 40, 45),
+    quanhoa: offset('quanhoa', 25, 14), lechan: offset('lechan', 20, 20),
+    lake: offset('lake', 0, 68), market: offset('market', 85, 0),
+    cathedral: face('cathedral', 27), postoffice: face('postoffice', 24),
+    museum: face('museum', 22), bridge: [-36, -915], port: offset('port', -340, 130),
+    dennghe: face('dennghe', 22), dinhhk: face('dinhhk', 22), chuahang: face('chuahang', 25),
+  };
+  return PASSPORT_IDS.map(id => {
+    // Default procedural landmarks may move a sign away from the raw footprint.
+    // Measured against buildLandmarkSigns on this map revision (Wave E browser probe).
+    const effective = { cathedral: [-129.406, -324], museum: [87.45, -470.61],
+      dennghe: [-146.275818710069, 300.5892335870732], dinhhk: [270, 1264] };
+    const [x, z] = effective[id] ?? positions[id];
+    return Object.freeze({ id, landmarkId: id, x, z, public: true,
+      reachable: inPlayDisc(x, z) && landOk(x, z) && isFree(x, z) });
+  });
+}
+
+export function createQuest3World({ content, points, now = Date.now, sessions } = {}) {
+  const byId = new Map(points.map(p => [p.id, p]));
+  const npcPoints = questNpcPublicPoints(content.npcs?.npcs, Object.fromEntries(points.map(p => [p.id, p])));
+  const records = new WeakMap();
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const record = s => {
+    let r = records.get(s);
+    if (!r) { r = { epoch: s.corrEpoch, near: new Map(), visits: [], emitted: new Set(), work: new Map() }; records.set(s, r); }
+    if (r.epoch !== s.corrEpoch) { r.epoch = s.corrEpoch; r.near.clear(); r.visits = []; r.emitted.clear(); r.work.clear(); }
+    return r;
+  };
+  const targetPoint = target => {
+    if (!target || Object.keys(target).filter(k => ['landmarkId', 'npcId', 'zoneId', 'serviceId'].includes(k)).length !== 1) return null;
+    const point = target.npcId ? npcPoints[target.npcId] : byId.get(target.landmarkId);
+    return point?.reachable ? point : null;
+  };
+  const event = (s, kind, target, extra = {}) => ({ eventId: randomUUID(), accountId: s.accountId,
+    serverAt: Math.floor(now()), kind, target, ...extra });
+  function eventsForState(s) {
+    const r = record(s), t = now(), result = [];
+    if (s.v?.pending || !s.entity || !Number.isFinite(s.lastAcceptT) || t - s.lastAcceptT > 2000) return result;
+    if (Number.isFinite(r.lastSample) && t - r.lastSample > 2000) { r.near.clear(); r.emitted.clear(); }
+    r.lastSample = t;
+    for (const [id, p] of Object.entries(npcPoints)) {
+      const key = `npc:${id}`;
+      if (!p.reachable || distance(s.entity, p) > 4) r.near.delete(key);
+      else if (!r.near.has(key)) r.near.set(key, t);
+    }
+    for (const p of points) {
+      if (!p.reachable || distance(s.entity, p) > 4) { r.near.delete(p.id); r.emitted.delete(p.id); continue; }
+      if (!r.near.has(p.id)) r.near.set(p.id, t);
+      if (t - r.near.get(p.id) < 1000 || r.emitted.has(p.id)) continue;
+      r.emitted.add(p.id);
+      r.visits.push({ id: p.id, at: t, enteredAt: r.near.get(p.id), epoch: s.corrEpoch });
+      r.visits = r.visits.filter(v => t - v.at <= 1200000).slice(-256);
+      result.push(event(s, 'enter_zone', { landmarkId: p.id }, { dwellMs: t - r.near.get(p.id) }));
+    }
+    return result;
+  }
+  function perform(s, intent, story) {
+    if (!s.entity || s.v?.pending || !Number.isFinite(s.lastAcceptT) || now() - s.lastAcceptT > 2000) return null;
+    const r = record(s);
+    if (story) {
+      const { action, progress, quest } = story;
+      const step = quest?.steps.find(t => t.id === progress?.stepId);
+      if (!step || progress.status !== 'active' || quest.id !== intent.targetId) return null;
+      const p = targetPoint(action.target);
+      if (!p || distance(s.entity, p) > 4) return null;
+      if (!action.dialogueOnly && ['collect', 'deliver', 'photo', 'wait', 'goto'].includes(action.kind)) {
+        // Landmark dwell is measured only from accepted movement samples.
+        const anchor = action.target.landmarkId ?? `npc:${action.target.npcId}`;
+        if (!r.near.has(anchor) || now() - r.near.get(anchor) < 1000) return null;
+      }
+      if (action.kind === 'deliver') {
+        const carried = progress.choices?.carried, from = targetPoint(carried?.from);
+        if (!carried || !from || !Number.isFinite(carried.at) || now() - carried.at < distance(from, p) / 17.6 * 1000) return null;
+      }
+      // Camera telemetry is not attested by STATE. Photo means the explicit
+      // player-selected board-reading fallback, never a camera attestation.
+      if (action.kind === 'photo' && action.photoFallback !== true) return null;
+      return event(s, 'story_action', action.target, { storyVerified: true });
+    }
+    const target = intent.kind === 'talk' ? { npcId: intent.targetId } : { landmarkId: intent.targetId };
+    const p = targetPoint(target);
+    if (!p || distance(s.entity, p) > 4) return null;
+    // Talk schedule is checked again by the engine against the server clock.
+    if (intent.kind === 'talk') return event(s, 'talk_npc', target);
+    if (intent.kind === 'read' && r.near.has(p.id) && now() - r.near.get(p.id) >= 1000)
+      return event(s, 'interact_service', target, { readBoard: true, enteredAt: r.near.get(p.id) });
+    // STATE contains avatar yaw, not camera yaw. It cannot prove a photo pose.
+    return null;
+  }
+  function planJob(_account, { jobId, level = 1 }) {
+    // Seat and region capabilities stay closed until their independent adapters ship.
+    const routes = { shipper: ['station', 'postoffice'], guide: ['opera', 'quanhoa', 'lechan'],
+      quancoc: ['market', 'quanhoa'], photographer: ['opera'], musician: ['quanhoa'] };
+    let ids = routes[jobId];
+    if (!ids) return null;
+    if (jobId === 'photographer' && level >= 5) ids = level >= 10 ? ['opera', 'lechan', 'lake'] : ['opera', 'lechan'];
+    if (jobId === 'musician' && level >= 5) ids = level >= 10 ? ['quanhoa', 'opera', 'lechan'] : ['quanhoa', 'opera'];
+    const route = ids.map(id => byId.get(id));
+    if (route.some(p => !p?.reachable || p.public !== true)) return null;
+    const work = jobId === 'quancoc' ? ['prepare', 'serve'] : jobId === 'photographer' ? ['frame'] : jobId === 'musician' ? ['beat'] : [];
+    return { route: route.map((p, i) => ({ ...p, work: jobId === 'quancoc' ? [work[i]] : work })),
+      routeDistanceM: route.slice(1).reduce((n, p, i) => n + distance(route[i], p), 0) };
+  }
+  function beginJob(account, contract) {
+    const s = sessions?.()?.byAccount.get(account);
+    if (!s || contract?.status !== 'accepted') return;
+    const first = contract.route?.[0]?.landmarkId;
+    if (!first || !byId.has(first)) return;
+    const r = record(s);
+    // A pre-acceptance visit cannot prove pickup. Re-arm the first anchor;
+    // only subsequent accepted STATEs and a new full dwell establish work.
+    r.near.delete(first); r.emitted.delete(first);
+    r.visits = r.visits.filter(visit => visit.id !== first);
+  }
+  function performJob(account, contract, intent) {
+    const s = sessions?.()?.byAccount.get(account), t = now();
+    if (!s?.entity || s.state !== 'active' || s.v?.pending || !Number.isFinite(s.lastAcceptT) || t - s.lastAcceptT > 2000) return null;
+    const r = record(s), start = new Date(contract.accepted_at).getTime();
+    const level = Number(contract.route?.[0]?.pay?.variant?.match(/l(\d+)$/)?.[1] ?? 1);
+    const plan = planJob(account, { jobId: contract.job_id, level });
+    if (!plan || !Number.isFinite(start) || start > t) return null;
+    let w = r.work.get(contract.offer_id);
+    if (!w) {
+      for (const [id, old] of r.work) if (old.expiresAt <= t) r.work.delete(id);
+      if (r.work.size >= 64) r.work.delete(r.work.keys().next().value);
+      w = { expiresAt: new Date(contract.expires_at ?? t + 600000).getTime(), index: 0, beat: 0, at: 0, start, epoch: s.corrEpoch, seen: new Map() }; r.work.set(contract.offer_id, w); }
+    if (w.start !== start || w.epoch !== s.corrEpoch) return null;
+    if (w.seen.has(intent.reqId)) return w.seen.get(intent.reqId);
+    const p = plan.route[w.index];
+    if (!p || !p.work.includes(intent.action) || distance(s.entity, p) > 4) return null;
+    const visit = r.visits.find(v => v.id === p.id && v.enteredAt >= start && v.epoch === s.corrEpoch);
+    if (!visit) return null;
+    if (contract.job_id === 'quancoc') {
+      // Preparation and NPC service are separate timed stages; no P2P sale.
+      if (t - (w.at || visit.at) < 3000) return null;
+    } else if (contract.job_id === 'photographer') {
+      // Framing is an intention, checked against server position and catalog target.
+      // This metadata does not claim to attest the physical client camera.
+      const landmark = LM[p.landmarkId];
+      if (!landmark || !Number.isFinite(intent.yaw)) return null;
+      const bearing = Math.atan2(landmark[0] - s.entity.x, landmark[1] - s.entity.z);
+      const delta = Math.atan2(Math.sin(intent.yaw - bearing), Math.cos(intent.yaw - bearing));
+      if (Math.abs(delta) > 35 * Math.PI / 180) return null;
+    } else if (contract.job_id === 'musician') {
+      // 31 taps over 60 seconds. Server time, never client elapsed time.
+      if (w.beat && (t - w.at < 2000 || t - w.at > 3000)) { w.beat = 0; w.at = 0; return null; }
+      w.beat++;
+      if (w.beat < 31) {
+        w.at = t;
+        const result = { step: w.index, beats: w.beat, complete: false };
+        w.seen.set(intent.reqId, result); return result;
+      }
+      w.beat = 0;
+    }
+    w.at = t; w.index++;
+    const result = { step: w.index, complete: w.index === plan.route.length };
+    w.seen.set(intent.reqId, result);
+    return result;
+  }
+  function verifyJob(account, contract) {
+    const s = sessions()?.byAccount.get(account);
+    if (!s?.entity || s.state !== 'active' || s.v?.pending) return null;
+    const r = record(s), start = new Date(contract.accepted_at).getTime();
+    const level = Number(contract.route?.[0]?.pay?.variant?.match(/l(\d+)$/)?.[1] ?? 1);
+    const plan = planJob(account, { jobId: contract.job_id, level });
+    if (!plan || !Array.isArray(contract.route) || contract.route.length !== plan.route.length) return null;
+    let previous = start;
+    for (let i = 0; i < plan.route.length; i++) {
+      const p = plan.route[i], pinned = contract.route[i];
+      if (p.landmarkId !== pinned.landmarkId || p.x !== pinned.x || p.z !== pinned.z) return null;
+      const visit = r.visits.find(v => v.id === p.id && v.enteredAt >= previous && v.epoch === s.corrEpoch);
+      if (!visit) return null;
+      previous = visit.at;
+    }
+    if (distance(s.entity, plan.route.at(-1)) > 4 || now() - s.lastAcceptT > 2000) return null;
+    if (plan.route.some(p => p.work.length) && r.work.get(contract.offer_id)?.index !== plan.route.length) return null;
+    return { verified: true, afkMs: Math.max(0, now() - s.lastActiveMs), corrected: false, teleported: false };
+  }
+  function supportsQuest(q) {
+    // Advertise only definitions for which this production adapter can emit
+    // every required fact. New evidence adapters must opt in when implemented.
+    const supported = (branch, parent) => ['talk', 'goto', 'interact', 'collect', 'deliver', 'photo', 'choice', 'wait'].includes(branch.kind) &&
+      !(branch.kind === 'collect' && (parent.count ?? 1) > 1) && !!targetPoint(branch.target ?? q.giver);
+    return Array.isArray(q?.steps) && q.steps.every(step => [step, ...(step.anyOf ?? [])].some(branch => supported(branch, step)));
+  }
+  return Object.freeze({ resolveTarget: targetPoint, eventsForState, perform, planJob, beginJob, performJob, verifyJob, supportsQuest,
+    verifiedContext: () => ({}) });
+}
+
+export async function register(app) {
+  const content = app.has('quest3Content') ? app.get('quest3Content') : await loadQuest3Content();
+  if (!app.has('quest3Content')) app.provide('quest3Content', content);
+  // Existing signs are the official public interaction anchors. The coarse
+  // building footprint index overlaps four signs; it is not a sign validator.
+  const points = quest3PublicPoints();
+  app.provide('quest3World', createQuest3World({ content, points, now: () => app.nowMs(),
+    sessions: () => app.has('sessions') ? app.get('sessions') : null }));
+}

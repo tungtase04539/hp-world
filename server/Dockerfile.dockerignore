@@ -9,6 +9,12 @@
 !server/admin/
 !server/data/filter/
 !js/shared/
+!js/passport3.js
+!js/passport3_core.js
+!js/onboarding3.js
+!js/quest3_adapters.js
+!js/quest_mapbridge.js
+!content/dot3q/
 !js/terrain.js
 !js/mapdata.js
 !js/brands.js

@@ -596,3 +596,12 @@ body:has(#chatBox.open #chatPhrases:not(.hidden)) #questPanel { visibility: hidd
 }
 /* hộp "Máy chủ lạ" là việc PHẢI làm trước: lời gợi ý xoay ngang (z 60) không được phủ lên nó (z 56) */
 body:has(#mpTrust) #rotateHint { display: none !important; }
+
+/* Quest menu belongs to the integration package; scroll above touch controls. */
+.dot3q-menu { position: fixed; z-index: 98; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(440px, calc(100vw - 16px)); max-height: calc(100dvh - 180px); overflow: auto; padding: 18px; background: #17343f; color: #fff6df; border: 1px solid #8faaa8; border-radius: 14px; font: 15px/1.5 system-ui; }
+.dot3q-menu[hidden] { display: none; }
+.dot3q-menu button { min-height: 48px; width: 100%; padding: 8px; margin: 4px 0; background: #31515b; color: white; border: 1px solid #91aeb0; border-radius: 9px; font: inherit; touch-action: manipulation; }
+#btnQuest3 { min-width: 48px; min-height: 48px; }
+.dot3q-onboarding .dot3q-primary:hover, .dot3q-onboarding .dot3q-primary:focus-visible { background: #f2cf87; color: #172f39; }
+body:has(.dot3q-book:not([hidden])) #chatBox, body:has(.dot3q-menu:not([hidden])) #chatBox { visibility: hidden; }
+@media (max-width: 650px) { .dot3q-onboarding { max-height: calc(100dvh - 210px); width: min(440px, calc(100vw - 16px)); } }

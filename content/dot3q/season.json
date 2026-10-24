@@ -1,0 +1,41 @@
+{
+  "quests": [
+    {
+      "id": "season.rainy_letters",
+      "version": 1,
+      "kind": "season",
+      "status": "draft",
+      "phase": "personal",
+      "title": {
+        "vi": "Thư mùa mưa",
+        "en": "Rainy-season letters"
+      },
+      "summary": {
+        "vi": "Một sự kiện đọc lời nhắn ấm áp, chưa bật.",
+        "en": "A warm note-reading event; not enabled yet."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "kind": "interact",
+          "text": {
+            "vi": "Đọc bảng tin công cộng.",
+            "en": "Read the public notice board."
+          },
+          "target": {
+            "landmarkId": "postoffice",
+            "radiusM": 20
+          }
+        }
+      ],
+      "rewards": {}
+    }
+  ]
+}

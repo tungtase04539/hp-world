@@ -27,8 +27,11 @@ import { vmaxOf, clampY, isMountedMode } from '../../../js/shared/move.js';
 import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
 import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
-import { chooseSpawn } from './spawn.js';
+import { chooseQuest3Spawn } from './spawn.js';
 import { registerChannels } from './channels.js';
+import { performTutorial3 } from './tutorial3_world.js';
+import { createQuest3Store } from './quest3_store.js';
+import { createTutorial3Ride } from './tutorial3_ride.js';
 import { canPlay, chatModeFor } from '../../../js/shared/safety.js';
 import { presetId } from '../../../js/shared/quickchat.js';
 import { followVerdict } from '../../../js/shared/channels.js';
@@ -75,6 +78,55 @@ export function register(app) {
   const chat = () => app.get('chat');
   // D1-7: every social use is guarded — a trimmed feature list (unit tests) has no 'social' service.
   const social = () => (app.has('social') ? app.get('social') : null);
+  const questWorld = () => app.has('quest3World') ? app.get('quest3World') : null;
+  const questEnabled = () => config.quest3?.enabled === true && app.has('quest3');
+  const ridingTutorial = s => app.has('tutorial3Ride') && app.get('tutorial3Ride').active(s);
+  // A live session and the validated world service are the only sources of quest facts.
+  // Missing map/action adapters fail closed until the D3-10 integration supplies them.
+  app.provide('quest3Authority', {
+    async context(accountId) {
+      const s = S?.byAccount.get(accountId);
+      if (!s || s.state !== 'active' || !s.entity || !s.conn) return null;
+      const blocked = app.has('playtime') ? await app.get('playtime').blocked(accountId, s.ageBand) : { blocked: false };
+      const world = questWorld();
+      const facts = world?.verifiedContext?.(s) ?? {};
+      return { canPlay: !blocked.blocked, dailyLimitReached: blocked.blocked, age: s.ageBand,
+        sessionId: s.id, gameHour: W.dayT(now()) * 24, position: { x: s.entity.x, z: s.entity.z },
+        accountCreatedAt: s.accountCreatedMs || now(), jobIdleMs: now() - (s.questJobActionAt ?? 0) < 5000 ? s.questJobIdleMs : now() - s.lastActiveMs,
+        cameraYaw: facts.cameraYaw,
+        vehicle: s.entity.mode, orders: facts.orders, pickups: facts.pickups,
+        nextCheckpoint: facts.nextCheckpoint, dialogueNode: facts.dialogueNode,
+        questSupported: q => world?.supportsQuest?.(q) === true,
+        features: { QUEST3_ENABLED: true, QUEST3_XE2_BIKE_SEAT_READY: config.quest3?.xe2BikeSeatReady === true,
+          QUEST3_XE2_CAR_SEAT_READY: config.quest3?.xe2CarSeatReady === true, QUEST3_DOSON_READY: config.quest3?.dosonReady === true },
+        perform: async (intent, tutorial, story) => ridingTutorial(s) ? null : intent.kind === 'tutorial' ? performTutorial3(s, intent, tutorial, world, now(), {
+          seated: !!s.bench, emoting: !!s.emote?.lastAt && now() - s.emote.lastAt < 5000,
+          stationStamped: tutorial?.step === 'T13' && !!(await app.db.one("SELECT 1 FROM passport_stamps WHERE account_id=$1 AND landmark_id='station'", [accountId])),
+        }) : world?.perform?.(s, intent, story) ?? null };
+    },
+    resolveTarget: (target, ctx) => questWorld()?.resolveTarget?.(target, ctx) ?? null,
+    planJob: (account, request) => questWorld()?.planJob?.(account, request) ?? null,
+    verifyJob: (account, contract, ctx) => questWorld()?.verifyJob?.(account, contract, ctx) ?? null,
+  });
+  app.provide('tutorial3Ride', createTutorial3Ride({
+    sessionOf: account => S?.byAccount.get(account),
+    state: (account, ctx) => app.get('quest3').state(account, ctx),
+    resolveTarget: target => questWorld()?.resolveTarget?.(target), now: () => now(),
+    move(s, point) {
+      const e = s.entity;
+      e.setPose(point.x, point.z, clampY(point.x, point.z, e.y, MODE.WALK), e.yaw, 0, MODE.WALK, 0);
+      S.world.relocate(e); s.dirty = true; s._activeAt = { x: e.x, z: e.z };
+      sendCorrect(s, CORRECT_REASON.SERVER_MOVE);
+      // Evidence adapters discard their records on the correction epoch.
+    },
+  }));
+  async function observeQuestEvent(s, event) {
+    if (!questEnabled() || !event || event.accountId !== s.accountId) return;
+    const ctx = await app.get('quest3Authority').context(s.accountId);
+    if (!ctx?.canPlay) return;
+    const state = await app.get('quest3').observe(s.accountId, event, ctx);
+    if (s.conn && (s.caps & CAPS.QUEST3)) send(s.conn, encodeEvent(w, EVENT.QUEST_DELTA, [Math.min(0x7fffffff, state.revision)]));
+  }
   // S3 temporary / permanent bans (sanctions table, cached in the chat service) → seconds left, 0 = not banned
   const banSecondsLeft = (accountId) => {
     const c = app.has('chat') ? chat() : null;
@@ -466,7 +518,8 @@ export function register(app) {
     // §2.5 / D2-10: a position /v1/join just chose and wrote (meet link / #khu= place) is never relocated — the joiner
     // must land where the link points even next to a wall.
     const relocateR = joinIntent && joinIntent.kind ? 0 : (Number.isFinite(config.relocateRadiusM) ? config.relocateRadiusM : 60);
-    const sp = chooseSpawn(S.world, c.x == null ? null : { x: c.x, z: c.z, yaw: c.yaw }, Math.random, undefined, relocateR);
+    const sp = chooseQuest3Spawn(S.world, c.x == null ? null : { x: c.x, z: c.z, yaw: c.yaw },
+      questWorld()?.resolveTarget?.({ landmarkId: 'station' }), config.quest3?.enabled === true, Math.random, undefined, relocateR);
     // Đợt 2 D2-7: a FRESH session gets its channel now — synchronously, right after the last await and before its first
     // snapshot. RESUME and takeover keep the channel of the session object that survived.
     if (chSvc) chSvc.assignFresh(s, sp.x, sp.z, joinIntent);
@@ -496,6 +549,9 @@ export function register(app) {
       else if (a === 'kick') { mKick.inc(1, { reason: 'ignored_correct' }); S.kick(s, KICK_REASON.CHEAT); }
       return;
     }
+    // The scene is a presentation adapter: only origin heartbeats enter movement validation.
+    // An abandoned scene releases automatically without moving or granting evidence.
+    if (ridingTutorial(s) && (m.mode !== MODE.WALK || Math.hypot(m.x - s.tutorial3Ride.from.x, m.z - s.tutorial3Ride.from.z) > 0.5)) return;
     // XE V2: the vehicle kind rides in mode + SFLAG.CARGO (car = MOTO|8, bicycle = CYCLO|8) — validation and the speed
     // cap work on that "vmode"; the entity still stores the 3-bit mode + flags (old clients see a moto / cyclo)
     const mode = vmodeOf(m.state ?? m.mode);
@@ -562,6 +618,11 @@ export function register(app) {
       // here. The service skips the fan-out entirely while no WP registered a state handler.
       const soc = social();
       if (soc) soc.state(s);
+      if (!ridingTutorial(s) && questEnabled() && questWorld()?.eventsForState) {
+        Promise.resolve(questWorld().eventsForState(s)).then(events => {
+          for (const event of Array.isArray(events) ? events : []) observeQuestEvent(s, event).catch(() => {});
+        }).catch(() => {});
+      }
       return;
     }
     mViol.inc(1, { reason: MV_NAMES[r.violation] || String(r.violation) });
@@ -611,6 +672,7 @@ export function register(app) {
   function onAction(conn, s, m) {
     if (s.state !== 'active') return;
     if (!s.bAction.take(performance.now())) { rateDrop(conn, s); return; }
+    if (m.type === ACTION.JOB_INTENT) { s.questJobIdleMs = now() - s.lastActiveMs; s.questJobActionAt = now(); }
     s.lastActiveMs = now();            // §0.1: any ACTION keeps the anti-farming idle window open
     const V2 = V.vehicles;
     const chSvc = channelsSvc();       // Đợt 2: CAPS/FOLLOW/CHANNEL_MOVE read the channel service
@@ -619,8 +681,19 @@ export function register(app) {
       // server may send the social events (TRUST now, FRIEND/BENCH by the later WPs through the bus).
       case ACTION.CAPS: {
         if (!(m.arg & CAPS.SOCIAL1)) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
-        s.caps = m.arg >>> 0;
+        s.caps = (m.arg >>> 0) & (questEnabled() ? 15 : 7);
         actionResult(s, m.reqId, ACTION_RESULT.OK);
+        if (s.caps & CAPS.QUEST3) {
+          const capsConn = s.conn;
+          createQuest3Store(app.db).grantStartMoney(s.accountId).then(async () => {
+            if (s.conn !== capsConn || !(s.caps & CAPS.QUEST3)) return;
+            const ctx = await app.get('quest3Authority').context(s.accountId);
+            if (!ctx?.canPlay) return;
+            const state = await app.get('quest3').state(s.accountId, ctx);
+            // A legacy server may ACK unknown bits; only this event enables the new client.
+            send(capsConn, encodeEvent(w, EVENT.QUEST_CAPS, [1, Math.min(0x7fffffff, state.revision)]));
+          }).catch(() => { /* quest service is optional; world play continues */ });
+        }
         refreshChatMode(s, { forceTrust: true });   // the current level, even if it did not change since admit
         // §2.2: only a connection that says it understands channels learns its channel (reason = the LAST change: the
         // admit reason on a fresh join, the stored one after RESUME, FOLLOW/MOVE after a move).
@@ -629,6 +702,38 @@ export function register(app) {
         }
         // friends.onCaps then answers FRIEND CHANNEL for every online friend that shows online (§2.2).
         app.bus.emit('social:caps', { session: s });
+        return;
+      }
+      case ACTION.QUEST_INTENT: case ACTION.JOB_INTENT: {
+        if (!(s.caps & CAPS.QUEST3) || !questEnabled()) { actionResult(s, m.reqId, ACTION_RESULT.UNSUPPORTED); return; }
+        const world = questWorld();
+        const handle = world?.resolveHandle?.(s, m.target >>> 0, m.type);
+        const target = typeof handle === 'string' ? handle : handle?.targetId;
+        if (!target || typeof target !== 'string') { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
+        Promise.resolve().then(async () => {
+          const ctx = await app.get('quest3Authority').context(s.accountId);
+          if (!ctx?.canPlay) return ACTION_RESULT.DENIED;
+          if (m.type === ACTION.JOB_INTENT) {
+            if (!app.has('jobs3')) return ACTION_RESULT.UNSUPPORTED;
+            const jobs = app.get('jobs3');
+            const r = m.arg === 1 ? await jobs.accept(s.accountId, target, m.reqId, ctx) : m.arg === 2 ? await jobs.finish(s.accountId, target, m.reqId, ctx) : null;
+            if (!r) return ACTION_RESULT.INVALID;
+            if (s.conn && (s.caps & CAPS.QUEST3)) send(s.conn, encodeEvent(w, EVENT.JOB_DELTA, [Math.min(0x7fffffff, r.revision | 0)]));
+          } else {
+            if (!app.has('quest3')) return ACTION_RESULT.UNSUPPORTED;
+            const kinds = { 1: 'start', 2: 'claim', 3: 'skip', 4: 'skipAll', 5: 'talk', 6: 'read', 7: 'photo', 8: 'choice' };
+            if (!kinds[m.arg]) return ACTION_RESULT.INVALID;
+            const engine = app.get('quest3'), state = await engine.state(s.accountId, ctx);
+            const intent = { reqId: m.reqId, kind: kinds[m.arg], targetId: target, sessionRevision: state.revision };
+            if (m.arg === 8) {
+              if (!handle || typeof handle !== 'object' || typeof handle.optionId !== 'string') return ACTION_RESULT.INVALID;
+              intent.optionId = handle.optionId;
+            }
+            const r = await engine.command(s.accountId, intent, ctx);
+            if (s.conn && (s.caps & CAPS.QUEST3)) send(s.conn, encodeEvent(w, EVENT.QUEST_DELTA, [Math.min(0x7fffffff, r.revision)]));
+          }
+          return ACTION_RESULT.OK;
+        }).then(code => { if (s.conn) actionResult(s, m.reqId, code); }, () => { if (s.conn) actionResult(s, m.reqId, ACTION_RESULT.DENIED); });
         return;
       }
       case ACTION.MOUNT: {
@@ -930,6 +1035,7 @@ export function register(app) {
       const d = conn.data;
       const s = d && d.session;
       if (s && s.conn === conn && !d.kicked && s.state !== 'closed') S.toLimbo(s);
+      if (s && app.has('quest3')) app.get('quest3').flush(s.accountId).catch(e => log.error('quest flush failed', { err: e.message }));
       app.bus.emit('conn:close', { conn, code });
     },
   };

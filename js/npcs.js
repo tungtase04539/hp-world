@@ -1,6 +1,49 @@
 import { makeHumanoid } from './character.js';
 import { tx, onLangChange } from './i18n.js';
 
+// D3-6 adapter: the catalog is fetched by the integration package. No JSON or net module is
+// imported here; the server supplies gameHour and remains authoritative for interaction.
+const QUEST_SCHEMES = Object.freeze([
+  { shirt: 0x477a9b, shorts: 0x354b61, hat: 'cap', cap: 0x375f7a, backpack: 0 },
+  { shirt: 0x8a704e, shorts: 0x4c4b56, hat: 'none', backpack: 0 },
+  { shirt: 0xb8757d, shorts: 0x55536c, hat: 'nonla', backpack: 0 },
+  { shirt: 0x528769, shorts: 0x47596c, hat: 'cap', cap: 0x528769, backpack: 0 },
+]);
+
+export function questNpcSchedule(npc, gameHour, features = {}) {
+  if (!npc || !Array.isArray(npc.hours) || npc.hours.length !== 2 || !Number.isFinite(gameHour) || gameHour < 0 || gameHour >= 24) return { open: false, nextOpen: null, fallback: null };
+  const ranges = Array.isArray(npc.hourRanges) && npc.hourRanges.length ? npc.hourRanges : [npc.hours];
+  const enabled = !npc.requires || features[npc.requires] === true;
+  const open = enabled && ranges.some(([from, to]) => from <= to ? gameHour >= from && gameHour < to : gameHour >= from || gameHour < to);
+  const nextOpen = enabled && !open ? (ranges.map(([from]) => from).filter(from => from > gameHour).sort((a, b) => a - b)[0] ?? ranges[0][0]) : null;
+  return { open, nextOpen, fallback: npc.afterHours ?? null };
+}
+
+export function questNpcEntries(catalog, publicSpots, gameHour, features = {}) {
+  if (!Array.isArray(catalog) || !publicSpots) return [];
+  const seen = new Set(NPC_DATA.map(n => n.id));
+  const out = [];
+  for (const n of catalog) {
+    if (!n || typeof n.id !== 'string' || seen.has(n.id)) continue;
+    const spot = publicSpots[n.landmarkId];
+    if (!spot || !Number.isFinite(spot.x) || !Number.isFinite(spot.z)) continue;
+    const schedule = questNpcSchedule(n, gameHour, features);
+    if (n.requires && features[n.requires] !== true) continue;
+    seen.add(n.id);
+    out.push({ id: n.id, x: spot.x, z: spot.z, face: spot.face ?? 0,
+      scheme: QUEST_SCHEMES[out.length % QUEST_SCHEMES.length], name: n.name,
+      lines: [{ vi: 'Chào bạn. Mình có một câu chuyện nhỏ ở đây.', en: 'Hello. I have a small story to share here.' }],
+      quest3: true, hours: n.hours, hourRanges: n.hourRanges, afterHours: n.afterHours,
+      active: schedule.open });
+  }
+  return out;
+}
+
+export function questNpcInteraction(npc, gameHour, features = {}) {
+  const state = questNpcSchedule(npc, gameHour, features);
+  return state.open ? { ok: true, id: npc.id } : { ok: false, code: 'NPC_CLOSED', nextOpen: state.nextOpen, fallback: state.fallback };
+}
+
 // NPC với hội thoại song ngữ (chữ có thể chứa {N} {F} — i18n.setVars). action: 'minigame' mở trò nấu ăn sau hội thoại
 export const NPC_DATA = [
   {
@@ -77,9 +120,9 @@ export const NPC_DATA = [
 // playRadius: NPC đứng ngoài vùng chơi (ngư dân Đồ Sơn, chị Thu Cát Bà — cách 20-40 km) KHÔNG dựng: không tới được,
 // chỉ tốn ~25 mesh + 1 sprite mỗi người (kiểm toán 2026-10-04 mục 36).
 const NPC_R = 0.7;
-export function buildNPCs(scene, world, playRadius = Infinity) {
+export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []) {
   const npcs = [];
-  for (const d of NPC_DATA) {
+  for (const d of [...NPC_DATA, ...questEntries]) {
     // vị trí tính từ dữ liệu bản đồ thật (world.npcSpots), fallback về tọa độ tĩnh
     if (world.npcSpots && world.npcSpots[d.id]) {
       d.x = world.npcSpots[d.id][0];
@@ -90,14 +133,27 @@ export function buildNPCs(scene, world, playRadius = Infinity) {
     const y = world.groundHeight(d.x, d.z);
     rig.group.position.set(d.x, y, d.z);
     rig.group.rotation.y = d.face;
+    if (d.quest3) rig.group.visible = d.active;
     scene.add(rig.group);
 
     let sprite = world.makeTextSprite(tx(d.name), { color: '#bfe8ff', size: 36 });
     sprite.scale.set(11, 2.75, 1);
     sprite.position.set(d.x, y + 3, d.z);
+    if (d.quest3) sprite.visible = d.active;
     scene.add(sprite);
 
-    npcs.push({ data: d, rig, sprite, baseFace: d.face });
+    let board = null;
+    if (d.quest3 && d.afterHours) {
+      const openings = (d.hourRanges?.length ? d.hourRanges : [d.hours]).map(([from]) => `${String(from).padStart(2, '0')}:00`).join(', ');
+      d.boardName = { vi: `Bảng tin · mở ${openings}`, en: `Notice board · opens ${openings}` };
+      board = world.makeTextSprite(tx(d.boardName), { color: '#ffe0a0', size: 31 });
+      board.scale.set(11, 2.75, 1);
+      board.position.set(d.x, y + 2, d.z);
+      board.visible = !d.active;
+      scene.add(board);
+    }
+
+    npcs.push({ data: d, rig, sprite, board, baseFace: d.face });
   }
 
   onLangChange(() => {
@@ -105,17 +161,36 @@ export function buildNPCs(scene, world, playRadius = Infinity) {
       const ns = world.makeTextSprite(tx(n.data.name), { color: '#bfe8ff', size: 36 });
       ns.scale.set(11, 2.75, 1);
       ns.position.copy(n.sprite.position);
+      ns.visible = n.sprite.visible;
       scene.remove(n.sprite);
       n.sprite.material.map.dispose();
       n.sprite.material.dispose();
       scene.add(ns);
       n.sprite = ns;
+      if (n.board) {
+        const nb = world.makeTextSprite(tx(n.data.boardName), { color: '#ffe0a0', size: 31 });
+        nb.scale.copy(n.board.scale);
+        nb.position.copy(n.board.position);
+        nb.visible = n.board.visible;
+        scene.remove(n.board);
+        n.board.material.map.dispose();
+        n.board.material.dispose();
+        scene.add(nb);
+        n.board = nb;
+      }
     }
   });
 
   // NPC nhìn về phía người chơi khi ở gần
-  function update(dt, time, playerPos) {
+  function update(dt, time, playerPos, gameHour) {
     for (const n of npcs) {
+      if (n.data.quest3 && Number.isFinite(gameHour)) {
+        const open = questNpcSchedule(n.data, gameHour).open;
+        n.rig.group.visible = open;
+        n.sprite.visible = open;
+        if (n.board) n.board.visible = !open;
+      }
+      if (!n.rig.group.visible) continue;
       n.rig.animate(dt, 0, time + n.data.x);
       const dx = playerPos.x - n.data.x, dz = playerPos.z - n.data.z;
       const dist = Math.hypot(dx, dz);
@@ -132,6 +207,7 @@ export function buildNPCs(scene, world, playRadius = Infinity) {
   // giờ có hiệu lực, người chơi đi xuyên NPC. ≤ 5 NPC → quét thẳng rẻ hơn mọi chỉ mục.
   function pushOut(p, r = 0.45) {
     for (const n of npcs) {
+      if (!n.rig.group.visible) continue;
       const dx = p.x - n.data.x, dz = p.z - n.data.z, d = Math.hypot(dx, dz), min = NPC_R + r;
       if (d < min && d > 1e-3) { p.x = n.data.x + (dx / d) * min; p.z = n.data.z + (dz / d) * min; }
     }

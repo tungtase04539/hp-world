@@ -8,6 +8,8 @@ import { emoteById } from '../shared/emotes.js';
 import { OUTFITS, PROPS, RP_MIN_GAP_MS, outfitById, propById, roleplayOf } from '../shared/roleplay.js';
 import { ACTION, ACTION_RESULT } from '../shared/protocol.js';
 import { t, tf, lang, onLangChange } from '../i18n.js';
+import { STARTER_ITEMS } from '../shared/quest3_catalog.js';
+import { passportSummary } from '../passport3_core.js';
 
 const MOVE2 = 0.25;              // (0,5 m)^2 — đi xa hơn chỗ bắt đầu cử chỉ thì tự dừng
 const SAVE_KEY = 'hp3d.rp';
@@ -17,6 +19,29 @@ let panel = null;                // { root, title, note, role, outfitH, propH, o
 let cur = { outfit: 0, prop: 0 };
 let lockedUntil = 0, lockTimer = 0;
 let hudBound = false, keyBound = false, langBound = false;
+let quest3Items = [], quest3Stamps = [];
+
+// Entitlements are separate from the 12 outfit/prop byte values and hp3d.rp.
+// The integration supplies committed server state or the solo reducer result.
+export function setQuest3Entitlements(items = [], stamps = []) {
+  quest3Items = [...new Set((Array.isArray(items) ? items : []).filter(id => STARTER_ITEMS.includes(id)))];
+  quest3Stamps = passportSummary(stamps).stamps;
+  relabel();
+}
+
+function entitlementText() {
+  const en = lang === 'en';
+  const names = {
+    starter_jacket: en ? 'Delivery jacket' : 'Áo giao hàng',
+    starter_helmet: en ? 'Plain helmet' : 'Mũ bảo hiểm trơn',
+    starter_bag: en ? 'Delivery bag' : 'Cặp hàng',
+    starter_ticket: en ? 'Free starter ticket' : 'Vé khởi đầu miễn phí',
+  };
+  const lines = quest3Items.map(id => `${names[id]} — ${en ? 'entitlement saved, awaiting wardrobe availability' : 'đã giữ quyền nhận, chờ tủ đồ hỗ trợ'}`);
+  const summary = passportSummary(quest3Stamps);
+  if (summary.count) lines.push(`${en ? 'Hai Phong passport' : 'Hộ chiếu Hải Phòng'}: ${summary.count}/${summary.total}${summary.title ? ` — ${en ? summary.title.en : summary.title.vi}` : ''}`);
+  return lines.join('\n');
+}
 
 const domReady = () => typeof document !== 'undefined' && !!document && typeof document.createElement === 'function' && !!document.body;
 
@@ -176,6 +201,9 @@ function ensurePanel() {
   head.appendChild(title); head.appendChild(close);
   const note = document.createElement('p'); note.className = 'rpNote';
   const role = document.createElement('div'); role.className = 'rpRole hidden';
+  const entitlements = document.createElement('p'); entitlements.className = 'rpNote hidden';
+  entitlements.style.whiteSpace = 'pre-line';
+  entitlements.setAttribute('aria-live', 'polite');
   const secO = document.createElement('div'); secO.className = 'rpSec';
   const outfitH = document.createElement('h4'); outfitH.className = 'rpSecTitle';
   const outfits = document.createElement('div'); outfits.className = 'rpGrid';
@@ -184,7 +212,7 @@ function ensurePanel() {
   const propH = document.createElement('h4'); propH.className = 'rpSecTitle';
   const props = document.createElement('div'); props.className = 'rpGrid';
   secP.appendChild(propH); secP.appendChild(props);
-  root.appendChild(head); root.appendChild(note); root.appendChild(role); root.appendChild(secO); root.appendChild(secP);
+  root.appendChild(head); root.appendChild(note); root.appendChild(role); root.appendChild(entitlements); root.appendChild(secO); root.appendChild(secP);
   document.body.appendChild(root);
 
   const outfitBtns = [], propBtns = [];
@@ -200,7 +228,7 @@ function ensurePanel() {
     b.addEventListener('click', () => applyProp(p.id));
     props.appendChild(b); propBtns.push(b);
   }
-  panel = { root, title, note, role, outfitH, propH, outfits, props, outfitBtns, propBtns };
+  panel = { root, title, note, role, entitlements, outfitH, propH, outfits, props, outfitBtns, propBtns };
   relabel();
   return panel;
 }
@@ -211,6 +239,8 @@ function relabel() {
   panel.note.textContent = t('rpNote');
   panel.outfitH.textContent = t('rpOutfit');
   panel.propH.textContent = t('rpProp');
+  panel.entitlements.textContent = entitlementText();
+  panel.entitlements.classList.toggle('hidden', !panel.entitlements.textContent);
   for (const b of panel.outfitBtns) {
     const o = outfitById(b.rpId);
     if (!o) continue;

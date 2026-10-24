@@ -43,6 +43,10 @@ import * as join from './api/join.js';
 import * as moderation from './api/moderation.js';
 import * as netprobe from './api/netprobe.js';
 import * as telemetry from './api/telemetry.js';
+import * as quest3World from './game/quest3_world.js';
+import * as quest3 from './api/quest3.js';
+import * as jobs3 from './api/jobs3.js';
+import * as quest3Metrics from './api/quest3_metrics.js';
 import * as admin from './admin/index.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
@@ -60,6 +64,7 @@ export const FEATURES = Object.freeze([
   ['game/resume', resume],
   ['game/queue', queue],
   ['game/sim', sim],
+  ['game/quest3_world', quest3World],
   ['game/gateway', gateway],
   ['social', social],
   ['api/auth', auth],
@@ -69,6 +74,9 @@ export const FEATURES = Object.freeze([
   ['api/moderation', moderation],
   ['api/netprobe', netprobe],
   ['api/telemetry', telemetry],
+  ['api/quest3', quest3],
+  ['api/jobs3', jobs3],
+  ['api/quest3_metrics', quest3Metrics],
   ['admin', admin],
 ]);
 

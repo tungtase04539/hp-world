@@ -1,0 +1,216 @@
+{
+  "quests": [
+    {
+      "id": "weekly.route_1",
+      "version": 1,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Một vòng trung tâm",
+        "en": "A city-center loop"
+      },
+      "summary": {
+        "vi": "Hai địa danh công cộng, bỏ qua tuần này cũng không mất chuỗi.",
+        "en": "Two public places; skipping a week loses no streak."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "text": {
+            "vi": "Ghé điểm đầu.",
+            "en": "Visit the first place."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "second",
+          "kind": "goto",
+          "text": {
+            "vi": "Ghé điểm tiếp theo.",
+            "en": "Visit the next place."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 40
+        }
+      }
+    },
+    {
+      "id": "weekly.route_2",
+      "version": 1,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai bờ phố",
+        "en": "Two sides of town"
+      },
+      "summary": {
+        "vi": "Hai địa danh công cộng, bỏ qua tuần này cũng không mất chuỗi.",
+        "en": "Two public places; skipping a week loses no streak."
+      },
+      "giver": {
+        "npcId": "loc_ho"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "text": {
+            "vi": "Ghé điểm đầu.",
+            "en": "Visit the first place."
+          },
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "second",
+          "kind": "goto",
+          "text": {
+            "vi": "Ghé điểm tiếp theo.",
+            "en": "Visit the next place."
+          },
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 40
+        }
+      }
+    },
+    {
+      "id": "weekly.route_3",
+      "version": 1,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Từ thư tới hoa",
+        "en": "From letters to flowers"
+      },
+      "summary": {
+        "vi": "Hai địa danh công cộng, bỏ qua tuần này cũng không mất chuỗi.",
+        "en": "Two public places; skipping a week loses no streak."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "text": {
+            "vi": "Ghé điểm đầu.",
+            "en": "Visit the first place."
+          },
+          "target": {
+            "landmarkId": "postoffice",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "second",
+          "kind": "goto",
+          "text": {
+            "vi": "Ghé điểm tiếp theo.",
+            "en": "Visit the next place."
+          },
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 40
+        }
+      }
+    },
+    {
+      "id": "weekly.route_4",
+      "version": 1,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Lối đi giữa hai điểm",
+        "en": "A walk between two places"
+      },
+      "summary": {
+        "vi": "Hai địa danh công cộng, bỏ qua tuần này cũng không mất chuỗi.",
+        "en": "Two public places; skipping a week loses no streak."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "text": {
+            "vi": "Ghé điểm đầu.",
+            "en": "Visit the first place."
+          },
+          "target": {
+            "landmarkId": "dennghe",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "second",
+          "kind": "goto",
+          "text": {
+            "vi": "Ghé điểm tiếp theo.",
+            "en": "Visit the next place."
+          },
+          "target": {
+            "landmarkId": "dinhhk",
+            "radiusM": 25
+          }
+        }
+      ],
+      "rewards": {
+        "xp": {
+          "citizen": 40
+        }
+      }
+    }
+  ]
+}

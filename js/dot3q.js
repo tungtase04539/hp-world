@@ -1,0 +1,264 @@
+// Single integration owner: optional quest failure never blocks the world.
+import { on, addInteraction } from './gamehooks.js';
+import { lang, onLangChange, tx } from './i18n.js';
+import { createTutorialSolo } from './quest3_solo_tutorial.js';
+import { createOnboardingPanel } from './ui/onboarding3.js';
+import { setQuest3Entitlements } from './ui/wardrobe.js';
+import { TUTORIAL_SIGNALS } from './onboarding3.js';
+import { JOB_IDS } from './shared/quest3_catalog.js';
+import { photoHeading } from './quest3_adapters.js';
+
+const HINTS_KEY = 'hp3d.quest3.hints';
+const copy = (vi, en) => tx({ vi, en });
+const button = (host, label, run) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+  b.onclick = run; host.appendChild(b); return b;
+};
+const jobNames = {
+  shipper: ['Shipper', 'Courier'], xeom: ['Xe ôm', 'Motorbike taxi'], taxi: ['Taxi', 'Taxi'],
+  quancoc: ['Quán cóc', 'Street stall'], guide: ['Hướng dẫn viên', 'Tour guide'],
+  photographer: ['Thợ ảnh', 'Photographer'], fisher: ['Ngư dân Đồ Sơn', 'Do Son fisher'], musician: ['Nhạc công đường phố', 'Street musician'],
+};
+export function tutorialFromSnapshot(row) {
+  if (!row) return { step: 'T0', skipped: [], finished: false };
+  if (typeof row.step === 'string' || row.step === null) return row;
+  const skipped = [];
+  for (let i = 0; i < 14; i++) if (row.skipped & (1 << i)) skipped.push(`T${i}`);
+  return { step: row.finished ? null : `T${row.step ?? 0}`, skipped, finished: row.finished === true, starterGranted: !!row.starter_granted_at };
+}
+export async function init(ctx) {
+  if (!ctx.quest3Content) throw new Error('quest_content_unavailable');
+  const online = !!ctx.net?.online, qnet = online ? ctx.net.quest3 : null;
+  let started, paused, choice = !!ctx.returning;
+  let offers = [], loading;
+  let backup, data, busy;
+  const entered = new Map();
+  const host = document.createElement('div'); host.id = 'dot3q-host'; host.hidden = true;
+  document.body.appendChild(host);
+  const menu = document.createElement('section'); menu.className = 'dot3q-menu'; menu.hidden = true; host.appendChild(menu);
+  const notice = document.createElement('p'); notice.setAttribute('role', 'status'); menu.appendChild(notice);
+  const actions = document.createElement('div'); menu.appendChild(actions);
+  const solo = !online ? createTutorialSolo({ returning: ctx.returning, savedPosition: ctx.returning ? ctx.pState.pos : null,
+    onQuota(info) { backup = info.backup; ctx.ui.toast(copy('Chưa lưu được tiến độ. Hãy tải bản lưu.', 'Progress could not be saved. Download a backup.')); } }) : null;
+  if (solo?.state.updatedAt) choice = false;
+  try { paused = localStorage.getItem(HINTS_KEY) === 'off'; } catch (_) {}
+  let onboarding;
+  const tutorial = () => online ? onboarding : solo.state.onboarding;
+  const playLandmarks = ctx.signs.map(s => s.lm);
+  const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
+  let book, story;
+  async function openStory() {
+    try {
+      const names = ['dialogues', ...(!online && !ctx.quest3Content.main ? ['main'] : [])];
+      const entries = await Promise.all(names.filter(name => !ctx.quest3Content[name]).map(async name => {
+        const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
+        if (!response.ok) throw new Error('quest_content_unavailable');
+        return [name, await response.json()];
+      }));
+      Object.assign(ctx.quest3Content, Object.fromEntries(entries));
+      await solo?.enableQuests();
+      if (online && qnet?.enabled()) {
+        const [state, content] = await Promise.all([qnet.sync(), qnet.catalog()]);
+        if (state?.ok && content?.ok) data = { ...state.data, catalog: content.data.quests };
+      }
+      if (!story) {
+        const { createStoryUI } = await import('./ui/story3.js');
+        story = createStoryUI({ ctx, host, solo, qnet, catalog,
+          progress: () => online ? data?.progress ?? [] : Object.values(solo.state.quests),
+          receive: state => { data = { ...state, catalog: state.catalog ?? data?.catalog }; }, refresh: render, lang: () => lang });
+      }
+      menu.hidden = true; panel.hide(); book?.hide(); story.show();
+    } catch (_) { unavailable(); }
+  }
+  const { createPracticeUI } = await import('./ui/tutorial3_practice.js');
+  const practice = createPracticeUI({ ctx, solo, online, qnet, tutorial, render, openBook, openMenu });
+  async function openBook() {
+    try {
+      story?.hide();
+      await solo?.enableQuests();
+      const { createQuestBook, questAction } = await import('./ui/questbook3.js');
+      if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: render, onAction: async (kind, q) => {
+        if (busy) return; busy = true;
+        try { await questAction(kind, q, { qnet, solo, gameHour: ctx.dayNight.hours }); render(); } catch (_) { unavailable(); } finally { busy = false; }
+      } });
+      if (!online && !ctx.quest3Content.main) {
+        const entries = await Promise.all(['main', 'side', 'daily', 'weekly', 'jobs', 'collections'].map(async name => {
+          const r = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
+          if (!r.ok) throw new Error('quest_content_unavailable');
+          return [name, await r.json()];
+        }));
+        Object.assign(ctx.quest3Content, Object.fromEntries(entries));
+      }
+      menu.hidden = true; panel.hide(); book.render(bookData(true)); book.show();
+      signal('open_passport');
+    } catch (_) { unavailable(); }
+  }
+  const panel = createOnboardingPanel({ host, lang, onShowAll: openMenu, onAction: act });
+  const launcher = button(document.getElementById('topRight'), '📖', openMenu); launcher.id = 'btnQuest3';
+  const off = [];
+  function prefs(value) { paused = value; try { localStorage.setItem(HINTS_KEY, value ? 'off' : 'on'); } catch (_) {} }
+  function openMenu() {
+    menu.hidden = false; panel.hide(); book?.hide(); story?.hide(); renderMenu();
+    if (online && qnet?.enabled() && !loading) {
+      loading = true;
+      qnet.jobs().then(r => { offers = r?.ok ? r.data.jobs ?? [] : []; renderMenu(); }).finally(() => { loading = false; });
+    }
+  }
+  function closeMenu() { menu.hidden = true; render(); }
+  async function act(action) {
+    if (action.type === 'later') { prefs(true); return; }
+    if (busy || online && !qnet?.enabled()) { unavailable(); return; }
+    busy = true;
+    try {
+      if (online) {
+        const r = await qnet.intent({ kind: action.type, targetId: action.type === 'skipAll' ? 'tutorial' : action.stepId });
+        if (!r?.ok) { unavailable(); return; }
+        data = { ...r.data, catalog: data?.catalog };
+      } else if (!solo.act(action).ok) return;
+      render();
+    } finally { busy = false; }
+  }
+  function unavailable() { ctx.ui.toast(copy('Nhiệm vụ tạm nghỉ', 'Quests temporarily unavailable')); }
+  function signal(name) {
+    if (online || !started || choice) return;
+    const t = tutorial();
+    if (t.finished) return;
+    const next = TUTORIAL_SIGNALS[t.step]?.[t.signalStep === t.step ? t.signals?.length ?? 0 : 0];
+    if (next !== name) return;
+    if (solo.signal({ signal: name, verified: true, eventId: `world:${name}` }).ok) render();
+  }
+  function renderMenu() {
+    actions.replaceChildren();
+    notice.textContent = choice ? copy('Bạn muốn thử nhập môn hay vào phố?', 'Try the introduction or enter the city?')
+      : online && !qnet?.enabled() ? copy('Nhiệm vụ tạm nghỉ. Bạn vẫn có thể tự do khám phá.', 'Quests temporarily unavailable. You can still explore freely.') : '';
+    if (choice) {
+      button(actions, copy('Thử nhập môn', 'Try introduction'), () => { choice = false; prefs(false); closeMenu(); });
+      button(actions, copy('Vào phố', 'Enter city'), async () => { choice = false; await act({ type: 'skipAll' }); closeMenu(); });
+    }
+    button(actions, copy('Sổ nhiệm vụ · Xem tất cả', 'Quest book · Show all'), openBook);
+    button(actions, copy('Chơi truyện thành phố', 'Play the city story'), openStory).dataset.storyOpen = 'menu';
+    button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
+    button(actions, copy('Tắt gợi ý nhập môn', 'Turn off introduction hints'), () => { prefs(true); closeMenu(); });
+    for (const id of JOB_IDS) {
+      const offer = offers.find(o => o.jobId === id);
+      const row = document.createElement('p');
+      row.textContent = copy(...jobNames[id]) + (offer?.available ? ` · ${copy('Cấp', 'Level')} ${offer.level}` : ` — ${copy('Sắp mở', 'Coming soon')}`);
+      actions.appendChild(row);
+      if (offer?.available && offer.offerId) {
+        const accepted = offer.status === 'accepted';
+        const targets = (offer.route ?? []).map(p => ctx.signs.find(s => s.lm.id === p.landmarkId)?.lm.name).filter(Boolean);
+        if (targets.length) { const route = document.createElement('p'); route.textContent = targets.map(x => typeof x === 'string' ? x : x[lang] ?? x.vi).join(' → '); actions.appendChild(route); }
+        if (accepted) for (const action of [...new Set((offer.route ?? []).flatMap(p => p.work ?? []))]) {
+          const names = { prepare: ['Pha món', 'Prepare'], serve: ['Phục vụ NPC', 'Serve NPC'], frame: ['Căn ảnh địa danh', 'Frame landmark'], beat: ['Gõ nhịp (2 giây)', 'Play beat (2 seconds)'] };
+          button(actions, copy(...(names[action] ?? [action, action])), async () => {
+            const r = await qnet.workJob(offer.offerId, action, action === 'frame' ? photoHeading(ctx.cam.yaw) : undefined);
+            ctx.ui.toast(r?.ok ? copy('Máy chủ đã kiểm thao tác', 'Action checked by server') : copy('Chưa đúng điểm hoặc nhịp', 'Check the location or timing'));
+          });
+        }
+        button(actions, accepted ? copy('Giao việc để máy chủ kiểm tra', 'Submit work for verification') : copy('Nhận việc', 'Accept job'), async () => {
+          if (busy) return; busy = true;
+          try {
+            const r = await (accepted ? qnet.finishJob(offer.offerId) : qnet.acceptJob(offer.offerId));
+            if (!r?.ok) { unavailable(); return; }
+            await qnet.sync();
+            const next = await qnet.jobs(); if (next?.ok) offers = next.data.jobs ?? [];
+            renderMenu();
+          } finally { busy = false; }
+        });
+      }
+    }
+    if (backup) button(actions, copy('Tải bản lưu', 'Download backup'), async () => (await import('./ui/questbook3.js')).downloadSave(backup));
+    button(actions, copy('Đóng', 'Close'), closeMenu);
+  }
+  function bookData(all) {
+    return { catalog: catalog(), progress: online ? data?.progress ?? [] : Object.values(solo.state.quests),
+      stamps: online ? data?.stamps ?? [] : solo.state.passport, tutorial: tutorial(), showAll: all,
+      landmarks: playLandmarks };
+  }
+  function render() {
+    if (!started) return;
+    if (online) onboarding = tutorialFromSnapshot(data?.onboarding);
+    const t = tutorial();
+    book?.render(bookData());
+    story?.render();
+    const items = online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements;
+    const stamps = online ? (data?.stamps ?? []).map(x => typeof x === 'string' ? x : x.landmark_id) : solo.state.passport;
+    setQuest3Entitlements(items, stamps);
+    panel.render(t, ctx.quest3Content.tutorial);
+    practice.controls(panel.element);
+    if (paused || choice || !menu.hidden || story && !story.element.hidden || online && !qnet?.enabled()) panel.hide();
+
+  }
+  if (online) {
+    const sync = async () => {
+      if (!qnet.enabled()) { data = null; render(); return; }
+      const [state, content] = await Promise.all([qnet.sync(), qnet.catalog()]);
+      if (state?.ok && content?.ok) { data = { ...state.data, catalog: content.data.quests }; render(); } else unavailable();
+    };
+    if (qnet) {
+      off.push(qnet.on('quest3Enabled', sync), qnet.on('quest3State', state => { data = { ...state, catalog: data?.catalog }; render(); }));
+      if (qnet.enabled()) await sync();
+    }
+  }
+  off.push(on('emote', practice.emote));
+  off.push(on('questBoard', lm => {
+    if (online) { qnet?.intent({ kind: 'read', targetId: lm.id }); return; }
+    const enteredAt = entered.get(lm.id);
+    solo.recordStamp({ kind: 'board_read', landmarkId: lm.id }, { position: ctx.pState.pos, enteredAt, now: performance.now(), playLandmarks });
+    if (lm.id === 'station' && solo.state.passport.includes('station')) signal('valid_station_stamp');
+    render();
+  }));
+  // Public notice desks use the existing landmark scene. No extra actor meshes or sprites.
+  let deskX = Infinity, deskZ = Infinity, desks = [];
+  off.push(addInteraction(pos => {
+    if (!started || Math.hypot(pos.x - deskX, pos.z - deskZ) < .25) return desks;
+    deskX = pos.x; deskZ = pos.z;
+    desks = (ctx.questEntries ?? []).flatMap(n => {
+      const d = Math.hypot(pos.x - n.x, pos.z - n.z);
+      return d <= 4 ? [{ kind: 'questDesk', label: copy('Bàn tin · ', 'Information desk · ') + (n.name[lang] ?? n.name.vi), d: d - .01,
+        run() { ctx.ui.toast(copy('Chào bạn đến phố Cảng!', 'Welcome to the city!')); practice.submit(n.id === 'man_ga' ? 'talk' : 'greet'); } }] : [];
+    });
+    return desks;
+  }));
+  let sample = 0;
+  off.push(on('frame', dt => {
+    if (!started) return;
+    // Sample region/practice state at 10 Hz; UI renders only on state changes.
+    // Pass accumulated time so the existing 0.5 s practice cadence stays intact.
+    sample += dt;
+    if (sample < .1) return;
+    if (!choice && !paused && !tutorial().finished) practice.tick(sample);
+    sample = 0;
+    story?.tick();
+    if (online) return;
+    const pos = ctx.pState.pos;
+    for (const lm of playLandmarks) {
+      const dx = pos.x - lm.x, dz = pos.z - lm.z;
+      if (dx * dx + dz * dz <= 16) { if (!entered.has(lm.id)) entered.set(lm.id, performance.now()); }
+      else entered.delete(lm.id);
+    }
+  }));
+  onLangChange(() => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
+  launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.hidden = true; book?.hide(); story?.hide(); render(); } });
+  return Object.freeze({
+    start() {
+      if (started) return; started = true; host.hidden = false;
+      if (!online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {
+        const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
+        if (station) { const point = ctx.world.findFree?.(station.x - 5, station.z + 5, .6, 15) ?? [station.x - 5, station.z + 5]; ctx.place(point[0], point[1], 0); solo.save(solo.state); }
+      }
+      const resume = solo?.state.tutorialPosition;
+      if (solo?.state.onboarding.spawnAtStation && !tutorial().finished && Number.isFinite(resume?.x) && Number.isFinite(resume?.z)) {
+        const point = ctx.world.findFree?.(resume.x, resume.z, .6, 15) ?? [resume.x, resume.z]; ctx.place(point[0], point[1], 0);
+      }
+      const storyResume = solo?.state.storyPosition;
+      if (Number.isFinite(storyResume?.x) && Number.isFinite(storyResume?.z) && Object.values(solo.state.quests).some(p => ['active', 'done', 'claimed'].includes(p.status) && p.choices?.definition?.kind === 'main')) {
+        const point = ctx.world.findFree?.(storyResume.x, storyResume.z, .6, 15) ?? [storyResume.x, storyResume.z];
+        ctx.place(point[0], point[1], 0);
+      }
+      render(); if (choice) openMenu();
+    },
+    destroy() { for (const fn of off) fn(); story?.destroy(); host.remove(); launcher.remove(); },
+  });
+}

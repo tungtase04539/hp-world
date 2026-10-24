@@ -1,0 +1,2361 @@
+{
+  "dialogues": [
+    {
+      "id": "dialogue.1_1",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Khoan đã, cháu. Có mẩu giấy cứ tuột khỏi bảng, như chưa muốn được cất đi.",
+            "en": "Wait a moment. This scrap keeps slipping off the board, as if it is not ready to be put away."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hình đèn thiếu nét có phải dấu riêng không?",
+                "en": "Could the missing line be a personal mark?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Cô có biết người viết không?",
+                "en": "Do you know who wrote it?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu đã nhặt trang 2; cùng đọc dòng cuối nhé.",
+                "en": "I found page 2. Let us read the last line."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Hình đèn cửa sổ đấy. Thiếu nét đáy bên phải. Cô cứ tưởng người vẽ quên.",
+            "en": "A lamp in a window. The bottom right line is missing. I thought the artist had forgotten it."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Vậy xem dòng bị gấp trước nhé.",
+                "en": "Let us check under the fold first."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cô trực bàn tin, thấy khách muộn là hay nán lại. Nhưng chữ này không phải chữ cô.",
+            "en": "I staff this desk and often stay for late arrivals. But that handwriting is not mine."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Cháu muốn biết trang này đang nhờ việc gì.",
+                "en": "I want to know what this page is asking us to do."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Có số 2 ở mép giấy. Cháu xem giúp dòng bị nếp gấp che đi nhé.",
+            "en": "There is a 2 at the edge. Could you read the line hidden under the fold?"
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu sẽ tìm trang giấy quanh bàn tin.",
+                "en": "I will look around the desk for the page."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Đi vòng phía bảng tin, tránh lối khách xuống tàu. Giấy nhẹ, cầm hai mép thôi.",
+            "en": "Go around by the board, clear of arriving passengers. Hold the paper gently by its edges."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Chưa thấy à? Tìm góc giấy gấp vào trong. Cô giữ chỗ này cho cháu, cứ thong thả.",
+            "en": "Still looking? Find the corner folded inward. I will keep this spot free. Take your time."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu đã nhặt trang 2; cùng đọc dòng cuối nhé.",
+                "en": "I found page 2. Let us read the last line."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "À, dòng cuối là “đèn còn sáng, cứ ngồi đợi”. Người viết chờ khách, không chờ thư.",
+            "en": "The last line says to wait while the lamp is lit. Someone was waiting for a traveler, not a letter."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Có nên ghi rõ ai đang trực không cô?",
+                "en": "Should we say who is still at the desk?"
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Có lẽ khách chỉ cần biết mình không đợi một mình.",
+                "en": "Maybe travelers just need to know they are not waiting alone."
+              },
+              "next": "reply_b"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cháu lo thế là phải. Cô sẽ ghi rõ bàn tin còn người trực; ai tới cũng hỏi được.",
+            "en": "Fair concern. I will add that someone is still at the desk, so anyone arriving can ask."
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Cháu nhờ cô thêm lời chỉ dẫn lên bảng.",
+                "en": "Please add those directions to the board."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Ừ, có người từng ngồi đây chờ cùng họ. Cô để thêm chiếc ghế, đỡ phải đứng ngóng.",
+            "en": "Yes, someone once sat here with them. I will put out a chair so nobody has to wait standing."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Cháu kéo ghế gọn vào cạnh bàn nhé.",
+                "en": "I will tuck the chair beside the desk."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Trang 2 cô giữ ở bảng tin. Bác Nghiêm bên Bưu điện có mảnh giấy cùng kiểu gấp.",
+            "en": "I will keep page 2 on the board. Mr. Nghiem at the post office has a sheet with the same fold."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Cháu mang câu hỏi về dấu gấp sang bác Nghiêm.",
+                "en": "I will ask Mr. Nghiem about the fold."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Còi tàu lại nổi rồi. Ghế còn trống; cô chưa về vội đâu.",
+            "en": "There goes the train whistle again. That chair is free. I am in no hurry to leave."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn cô, cháu nhớ rồi.",
+                "en": "Thank you. I will remember."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.1_2",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Phong bì ghi Bảo tàng rồi. Chỉ còn cái góc giấy này không chịu nằm ngay ngắn.",
+            "en": "I have addressed the envelope to the museum. Only this corner refuses to sit straight."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Góc gấp có giống trang ở ga không bác?",
+                "en": "Does the fold match the station page?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Sao bác chọn gửi Bảo tàng?",
+                "en": "Why did you choose the museum?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu chụp rồi; góc gấp che một nét cánh hoa.",
+                "en": "I took the photo. The fold hides a petal."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Trang số 3. Gấp đúng vào hình đèn, mà không hằn qua chữ. Có chủ ý đấy.",
+            "en": "Page 3. The fold crosses the lamp but misses the writing. That looks deliberate."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Cháu muốn đối chiếu hai dấu đèn.",
+                "en": "I would like to compare the two lamps."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Bác từng phân thư. Thấy giấy không tên là muốn tìm nơi nhận ngay. Bệnh nghề thôi.",
+            "en": "I used to sort mail. Unnamed paper makes me look for a recipient. An old occupational habit."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Mình cứ để phong bì mở đã nhé.",
+                "en": "Let us leave the envelope open for now."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Cô Mận giữ trang 2 à? Thế khoan dán phong bì. Ta xem hai dấu gấp có cùng hướng không.",
+            "en": "Ms. Man has page 2? Then I will leave this unsealed. Let us compare the folds."
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu ra chỗ sáng chụp rồi xem nếp gấp.",
+                "en": "I will take the photo, then inspect the fold in the light."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Chụp Bưu điện từ khoảng sáng ngoài này. Rồi nhìn trang giấy nghiêng, đừng miết phẳng vội.",
+            "en": "Photograph the post office from this bright spot. Tilt the page afterward; leave the fold intact."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Ảnh chưa rõ cũng được. Bác cần cháu nhìn nửa cánh hoa dưới góc giấy, không cần ảnh đẹp.",
+            "en": "A blurry photo is fine. Look at the half petal under the fold; it need not be a perfect picture."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu chụp rồi; góc gấp che một nét cánh hoa.",
+                "en": "I took the photo. The fold hides a petal."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Mở nhẹ có cánh hoa và chữ “gửi người giữ lối sạch”. Đây là lời chỉ đường sang Quán hoa.",
+            "en": "Unfold it: a petal, and a note for those who keep the path clean. It points to the Flower Kiosks."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Mình có nên giữ một bản chép không?",
+                "en": "Should we keep a copy?"
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Cháu muốn hỏi người nhận trước khi cất trang giấy.",
+                "en": "I would rather ask the recipient before filing the page away."
+              },
+              "next": "reply_b"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Giữ bản chép thì được. Bác suýt cất một lời nhắn còn đang cần được chuyển tiếp.",
+            "en": "We can keep a copy. I nearly filed away a message that still needed delivering."
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Vậy chép lại lời nhắn, giữ nguyên nếp gấp.",
+                "en": "Then let us copy the message and preserve the fold."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Đúng. Hỏi người quanh đó trước. Không phải tờ giấy cũ nào cũng muốn nằm yên trong hộp.",
+            "en": "Yes, ask around there first. Not every old sheet of paper is ready to settle in a box."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Cháu sẽ hỏi chị Thảo, không đoán hộ nữa.",
+                "en": "I will ask Ms. Thao rather than guess for her."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Trang 3 bác giữ, phong bì để mở. Cháu hỏi chị Thảo chuyện cánh hoa nhé.",
+            "en": "I will keep page 3 and leave the envelope open. Ask Ms. Thao about that petal."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Cháu nhớ rồi: trang 3 vẫn ở bác.",
+                "en": "Got it. Page 3 stays with you."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Lần này bác ghi nơi đến bằng bút chì. Nhỡ lại phải sửa, còn tẩy được.",
+            "en": "Pencil for the destination this time. Easier to correct if I have it wrong again."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé, hẹn gặp lại.",
+                "en": "Thank you. See you soon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.1_3",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Chị gấp thêm một bông rồi. Cứ đợi đúng người nhận thế này, bó hoa sắp to bằng chị mất.",
+            "en": "Another flower folded. At this rate the bouquet will outgrow me before its recipient turns up."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Chị có nhận ra cánh hoa trên trang 3 không?",
+                "en": "Do you recognize the petal on page 3?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Người chị chờ có từng giúp dọn phố không?",
+                "en": "Did the person you are waiting for help clean the street?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu đã đọc được cả tấm thiệp.",
+                "en": "I have read the whole card."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Cánh giống hình trang 3 à? Chị gấp từ giấy thừa, chẳng có mẫu bí mật nào đâu.",
+            "en": "The petals match page 3? I use spare paper. There is no secret pattern to it."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Vậy mình xem thiệp, đừng đoán theo hoa.",
+                "en": "Let us read the card instead of guessing from the flowers."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Chị làm hoa giấy. Nhớ người mua thì giỏi, nhớ người chỉ ghé nhặt rác giúp lại dở.",
+            "en": "I make paper flowers. I remember customers, but not everyone who stops to pick up litter."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Có khi thiệp nói rõ hơn trí nhớ mình.",
+                "en": "The card might tell us more than memory can."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Dây buộc che mất nửa tấm thiệp. Chị cứ nghĩ chỉ có tên một người ở dưới.",
+            "en": "The tie hides half the card. I assumed there was one person’s name underneath."
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu mang hoa ra rồi mở phần thiệp bị che.",
+                "en": "I will carry the flowers out and uncover the card."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Cháu mang ra chỗ trống ở Quán hoa nhé. Nâng dưới đáy, rồi xoay tấm thiệp ra cho dễ đọc.",
+            "en": "Take it to the clear spot at the kiosks. Support the base and turn the card outward so we can read it."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Chưa đặt được thì mang lại chị giữ. Đừng cố chen. Hoa giấy không vội đi đâu cả.",
+            "en": "If there is no room, bring it back to me. No squeezing through. Paper flowers can wait."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu đã đọc được cả tấm thiệp.",
+                "en": "I have read the whole card."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Ồ, thiệp ghi “cảm ơn những bàn tay giữ lối sạch”. Có cả người nhặt hộ một mẩu giấy.",
+            "en": "Oh, the card thanks every hand keeping the path clean. Even someone who picks up one scrap."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Mình ghi rõ công việc để ca sau cũng nhận được nhé?",
+                "en": "Shall we name the work so the next shift feels included?"
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Hay để lời cảm ơn mở cho ai từng giúp một tay?",
+                "en": "Or leave the thanks open to anyone who has lent a hand?"
+              },
+              "next": "reply_b"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Ghi công việc thì người đến ca sau cũng thấy mình được cảm ơn. Chị thêm chữ “mọi ca” nhé.",
+            "en": "Naming the work includes the next shift too. I will add “every shift.”"
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Vâng, ghi mọi ca, không riêng một người.",
+                "en": "Yes, every shift, rather than one person."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Để ai nhận ra phần mình cũng hay. Nhưng chị phải xoay thiệp ra, không giấu sau hoa nữa.",
+            "en": "People can recognize their own part, too. But I must stop hiding the card behind the flowers."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Cháu xoay thiệp ra phía lối đi.",
+                "en": "I will turn the card toward the path."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Trang 3 ở bác Nghiêm. Đây là trang 4 chị ép dưới giấy lót; vệt xanh dẫn sang chú Lộc.",
+            "en": "Page 3 is with Mr. Nghiem. Here is page 4 from under my paper liner. Ask Mr. Loc about its blue mark."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Cháu mang trang 4 sang hồ hỏi chú Lộc.",
+                "en": "I will take page 4 to Mr. Loc by the lake."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Bó này đặt vừa rồi. Chị thôi gấp thêm; chừa tay để phụ người ta dọn một chút.",
+            "en": "That bouquet fits now. Enough folding. I will lend a hand clearing up instead."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé, hẹn gặp lại.",
+                "en": "Thank you. See you soon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.2_1",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Đố cháu nhé: giấy xanh vì nước hồ hay vì ai cầm bút mà quên đậy nắp?",
+            "en": "A puzzle: is that blue from the lake, or from someone leaving a pen uncapped?"
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Chú đoán nước hồ dựa vào đâu?",
+                "en": "What makes you suspect lake water?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Chú có nhớ người giúp trong trang này không?",
+                "en": "Do you remember the helper on this page?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu chụp rồi; vệt xanh có một góc vuông.",
+                "en": "I took the photo. The blue mark has a square corner."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chú nghi nước hồ. Nhưng lạ thật, mép giấy không nhăn. Cháu đừng tin chú vội.",
+            "en": "I suspect lake water. Yet the edge is not wrinkled. Do not take my word for it just yet."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Cháu sẽ kiểm mép giấy trước.",
+                "en": "I will check the edge first."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chú chăm lối dạo. Ngày nào cũng nhặt giấy nên gặp vệt loang là nghĩ tới mưa trước.",
+            "en": "I look after this path. I pick up paper every day, so a stain makes me think of rain first."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Mình xem dấu còn đọc được nhé.",
+                "en": "Let us work with the marks we can read."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Trang 4 kể ai đó dắt xe hộ người tuột xích. Chỗ tên người giúp bị vệt xanh che mất.",
+            "en": "Page 4 tells of someone pushing a bike with a slipped chain. The stain hides the helper’s name."
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu đi chụp hồ rồi xem hình vệt xanh.",
+                "en": "I will photograph the lake and inspect the stain’s shape."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Đi dọc lối khô, chụp hồ rồi xem vệt ấy dưới sáng. Cứ đứng trên lối, không cần xuống mép nước.",
+            "en": "Take a photo along the dry path, then inspect the mark in the light. Stay on the path, away from the edge."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Cháu tìm đầu vệt nhé: nó có góc vuông hay tỏa tròn? Chú vẫn chờ ở lối dạo này.",
+            "en": "Look at where the mark starts. Is it square or spreading outward? I will be here on the path."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu chụp rồi; vệt xanh có một góc vuông.",
+                "en": "I took the photo. The blue mark has a square corner."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Góc vuông, còn cách mép giấy! Đây là mực đánh dấu chỗ khâu của bác Trực. Chú đoán trượt rồi.",
+            "en": "A square corner, short of the edge! Mr. Truc uses ink to mark stitch positions. My guess was off."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Tên bị che thì mình để trống nhé?",
+                "en": "Shall we leave the hidden name blank?"
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Mình hỏi bác Trực về vết mực, không hỏi đoán tên?",
+                "en": "Shall we ask Mr. Truc about the ink rather than guess the name?"
+              },
+              "next": "reply_b"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Đúng, chưa biết thì để trống. Việc dắt xe vẫn có trong lời kể, không cần mình điền tên hộ.",
+            "en": "Right, leave the name blank. The account still tells us someone helped push the bike."
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Cháu chỉ chép lại phần còn đọc rõ.",
+                "en": "I will copy only what is legible."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chú hỏi bác Trực về cách khâu thôi. Không bắt bác nhớ cả người từng đi ngang lối này.",
+            "en": "I will ask Mr. Truc about his stitching. No need to make him identify every passerby."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Cháu mang cả trang để bác đối chiếu.",
+                "en": "I will take the whole page for him to compare."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Cháu mang trang 4 tới Chợ Sắt giúp chú. Bác Trực đóng sổ, nhận nét mực nhanh hơn chú đoán đố.",
+            "en": "Take page 4 to Mr. Truc at Sat Market. He binds books and knows his ink better than I know my riddles."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Cháu sẽ nói rõ đây là trang 4 chị Thảo giữ hộ.",
+                "en": "I will tell him Ms. Thao was looking after page 4."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chú vừa học thêm một việc: nhìn kỹ rồi mới ra câu đố. Đỡ làm cháu chạy vòng.",
+            "en": "One lesson for me: look properly before setting a puzzle. Saves you an unnecessary lap."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé, hẹn gặp lại.",
+                "en": "Thank you. See you soon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.2_2",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Đặt giấy xuống miếng bìa này. Mực của bác thì bác nhận, còn cái kẹp lại trốn đâu rồi.",
+            "en": "Put the page on this board. I recognize my ink, but my clip seems to have gone into hiding."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Chiếc kẹp trông thế nào hả bác?",
+                "en": "What does the clip look like?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Bác nhận ra trang này bằng cách nào?",
+                "en": "How do you recognize this page?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu tìm được kẹp lưng tròn, một bên lệch.",
+                "en": "I found the round-backed clip with the uneven side."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Kẹp đồng, lưng tròn, một bên hơi lệch. Bác uốn lệch để không cấn chỗ khâu.",
+            "en": "Brass, with a rounded back and one uneven side. I bent it that way to spare the stitching."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Cháu sẽ tìm đúng bên kẹp bị lệch.",
+                "en": "I will look for that uneven side."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bác đóng sổ, không giỏi nhớ tên. Nhưng giấy này bác từng đỡ bằng đúng ngón tay dính mực.",
+            "en": "I bind books. Names escape me, but I held this very sheet with an ink-stained finger."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Cháu muốn nghe vì sao sổ rời gáy.",
+                "en": "I would like to know why the book came apart."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Cuốn ấy có bảy trang đã viết. Gáy bung, bác tháo ra sửa; hôm ấy giấy lại bị ẩm.",
+            "en": "That book had seven written pages. Its spine split, so I took it apart to mend it. The paper was damp too."
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu tìm kẹp trong khay, không xáo cuộn chỉ.",
+                "en": "I will search the tray without disturbing the thread."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Xem trong khay đồ ở Chợ Sắt giúp bác. Nhấc kẹp bằng lưng tròn, đừng kéo lẫn cuộn chỉ.",
+            "en": "Check my tray at the market. Lift the clip by its rounded back without pulling out the thread."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Cái nào sáng nhất chưa chắc đúng đâu. Tìm bên lệch ấy. Đồ bác làm ít khi đẹp đều.",
+            "en": "The shiniest one may be wrong. Find the uneven side. My handiwork is rarely perfectly symmetrical."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu tìm được kẹp lưng tròn, một bên lệch.",
+                "en": "I found the round-backed clip with the uneven side."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Đúng nó. Kẹp chỉ giữ thứ tự trang lúc hong, không đánh dấu chủ sổ. Ai cũng có thể ghi tiếp.",
+            "en": "That is it. The clip kept pages in order while drying; it never marked an owner. Anyone could add a line."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Mình lập danh sách nơi giữ trang nhé?",
+                "en": "Shall we list where the pages are kept?"
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Mình giữ thứ tự chuyện, dù chưa biết tên người viết?",
+                "en": "Shall we preserve the story order even without the writers’ names?"
+              },
+              "next": "reply_b"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bác sẽ ghi bút chì ở bìa lót: trang nào ở đâu. Đỡ bắt người giữ hộ phải nhớ.",
+            "en": "I will pencil a list on the lining: which page is where. Less for each keeper to remember."
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Cháu giúp bác ghi số trang trước.",
+                "en": "I will help you list the page numbers."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Giữ thứ tự chuyện trước cũng được. Người giúp không ghi tên thì bác không tự thêm.",
+            "en": "We can preserve the story order first. If a helper left no name, I will not supply one."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Vâng, mình không điền hộ tên ai.",
+                "en": "Agreed. We will not fill in anyone’s name for them."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Trang 4 ở bác từ giờ. Bác còn hộp đựng sổ và một gói giấy cần gửi. Cháu nghỉ tay chút đã.",
+            "en": "Page 4 can stay with me now. There is also the book box and a parcel to send. Rest your hands first."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Cháu chờ bác lau kẹp rồi nghe chuyện chiếc hộp.",
+                "en": "I will wait while you clean the clip, then hear about the box."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Kẹp vẫn dùng được. Bác lau nó, cháu khỏi tìm cái mới. Đồ cũ còn việc của nó.",
+            "en": "This clip still works. I will clean it; no need to find another. It has more use in it yet."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé, hẹn gặp lại.",
+                "en": "Thank you. See you soon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.2_3",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Chìa vẫn ở đây. Hộp lại trống. Bác nhớ sửa gáy sổ, mà quên mất đoạn sau mới khổ.",
+            "en": "The key is here, but the box is empty. I remember mending the spine. What followed has slipped my mind."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Hộp có dấu bị mở lạ không bác?",
+                "en": "Does the box show signs of being forced?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Bác thường ghi lời nhắc ở đâu?",
+                "en": "Where do you usually write reminders?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu giao gói rồi, mang lời trên phiếu về đây.",
+                "en": "I delivered the parcel and brought back the slip’s message."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Hộp không bị cạy. Khóa còn trơn. Bác chưa có lý gì để nghi ai lấy cả.",
+            "en": "No signs of forced entry. The lock works smoothly. I have no reason to suspect anyone took anything."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Mình kiểm phiếu trước khi nghĩ tới người mở hộp.",
+                "en": "Let us check the slip before wondering who opened the box."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bác hay ghi việc ra bìa lót. Khéo tay bác nhớ rồi mà đầu bác chưa nhớ ra.",
+            "en": "I jot reminders on book linings. Perhaps my hands recorded what my head has forgotten."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Cháu đi giao gói bìa để tìm lời nhắc ấy.",
+                "en": "I will deliver the lining parcel and look for that reminder."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Có gói bìa bác hẹn gửi người quen ở Bảo tàng, nhờ xem cách bọc. Phiếu nằm trong ấy.",
+            "en": "I promised a friend at the museum a lining parcel to check the wrapping. The slip is inside."
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu mang gói tới đúng điểm hẹn Bảo tàng.",
+                "en": "I will take it to the museum meeting point."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Cháu giao ở điểm hẹn công cộng thôi. Đọc bản chép phiếu kèm gói rồi về kể bác nghe nhé.",
+            "en": "Deliver it at the public meeting point. Read the enclosed copy of the slip, then come back and tell me."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Chưa tới thì cứ giữ gói khô. Bác không cần cháu vào kho hay hỏi mượn chìa cửa nào đâu.",
+            "en": "If you are still on your way, just keep it dry. No storeroom visit or borrowed keys needed."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu giao gói rồi, mang lời trên phiếu về đây.",
+                "en": "I delivered the parcel and brought back the slip’s message."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Đúng chữ bác: “chia trang hong riêng, trả sau khi sửa gáy”. Chính bác nhờ mọi người giữ hộ.",
+            "en": "My handwriting: dry pages separately; return after rebinding. I asked everyone to keep them safe."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Mình kiểm đủ số trang rồi mới gom nhé?",
+                "en": "Shall we check all the page numbers before collecting?"
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Hay nhờ mọi người giữ tới buổi ghép sổ?",
+                "en": "Or ask everyone to keep their pages until we assemble the book?"
+              },
+              "next": "reply_b"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Kiểm đủ rồi hãy gom, phải. Trang 1 cô Mận; 2 ở bảng tin; 3 bác Nghiêm; 4 ở đây.",
+            "en": "Check before collecting, yes. Ms. Man has 1, the board has 2, Mr. Nghiem has 3, and I have 4."
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Cháu sẽ tìm cặp trang 5, 6 còn thiếu.",
+                "en": "I will look for the missing pair, pages 5 and 6."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Giữ tới buổi ghép cũng tiện. Phiếu ghi trang 5, 6 kẹp chung gần Đền Nghè; 7 ở chú Lộc.",
+            "en": "They can keep them until assembly. Pages 5 and 6 are together near Nghe Temple; Mr. Loc has 7."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Vậy mình hẹn rõ chỗ ghép, đỡ chuyền tay nhiều.",
+                "en": "Then let us choose an assembly spot to avoid passing the pages around."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bác thêm cả hai dòng cho khỏi sót: 5, 6 cùng một bìa; 7 chú Lộc giữ. Hộp trống có lý do rồi.",
+            "en": "I will note both: 5 and 6 in one folder, 7 with Mr. Loc. That explains the empty box."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Cháu mang danh sách theo, bác giữ phiếu gốc.",
+                "en": "I will take the list. Please keep the original slip."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bác cất chìa vào túi. Lần này có phiếu đi cùng, không bắt cháu giải đố trí nhớ của bác nữa.",
+            "en": "The key goes in my pocket with the slip this time. No more making you puzzle out my memory."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé, hẹn gặp lại.",
+                "en": "Thank you. See you soon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.3_1",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Có hai trang mà chỉ một bìa. Cháu đừng đọc tờ đầu rồi tưởng đã đủ nhé.",
+            "en": "Two pages, one folder. Do not stop after the front sheet and think you have both."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Bìa có dấu nào để nhận ra?",
+                "en": "How will I recognize the folder?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Cháu cần gặp ai để lấy trang?",
+                "en": "Who should I meet to collect the pages?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu đã đọc đủ trang 5 và 6.",
+                "en": "I have read both pages 5 and 6."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bìa có hình đèn khuyết nét, góc gấp vào trong. Đúng hai dấu cháu thấy từ ga.",
+            "en": "The folder has that unfinished lamp and an inward fold. Both marks you first saw at the station."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Cháu sẽ xem cả hình đèn lẫn nếp gấp.",
+                "en": "I will check both the lamp and the fold."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Người giữ bìa đã để ở điểm hẹn công cộng gần Đền Nghè. Bác cũng có bản chép nếu cháu cần.",
+            "en": "Its keeper left it at the public spot near Nghe Temple. I have a copy too, if you need it."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Cháu muốn biết hai tờ đang nằm ở đâu.",
+                "en": "I would like to know where the two sheets are."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Trang 6 kể chuyện trên đường tới Đình Hàng Kênh, nhưng tờ giấy vẫn kẹp sau trang 5.",
+            "en": "Page 6 concerns a walk toward Hang Kenh. The sheet itself is still behind page 5."
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu kiểm đủ số 5 và 6, hoặc nghe bác đọc bản chép.",
+                "en": "I will check for both 5 and 6, or listen to your copy."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Cháu tới lấy cả bìa, đọc hai tờ rồi mang về. Chưa tiện đi thì bác đọc bản chép cho nghe.",
+            "en": "Collect the folder, read both sheets and bring it back. If you cannot go yet, I can read my copy."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Tìm được một tờ thì nhìn sau tấm bìa nhé. Trang 6 mỏng hơn, dễ dính sát vào lót.",
+            "en": "If you found only one sheet, check behind the board. Page 6 is thinner and can cling to the lining."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu đã đọc đủ trang 5 và 6.",
+                "en": "I have read both pages 5 and 6."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Trang 5: khách đưa áo che mưa. Trang 6: chính khách ấy lại hỏi đường. Bác cứ ngỡ hai người.",
+            "en": "On 5, a visitor offers shelter. On 6, that same visitor asks directions. I had imagined two people."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Vậy người giúp cũng có lúc cần được giúp.",
+                "en": "So a helper can need help too."
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Mình ghép sát hai trang để khỏi kể thiếu nhé?",
+                "en": "Shall we put the pages together so neither half gets left out?"
+              },
+              "next": "reply_b"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Ừ, giúp được lúc nào thì giúp. Rồi đến lượt mình cần người khác; chuyện không phải một chiều.",
+            "en": "Yes, help when you can, then ask when you need it. The kindness did not travel only one way."
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Cháu thích giữ cả đoạn hỏi đường ấy.",
+                "en": "I would like to keep the part about asking directions."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bác ghép liền hai trang, để người đọc thấy người giúp cũng có lúc lúng túng.",
+            "en": "I will bind these side by side so readers see the helper’s own moment of uncertainty."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Cháu sẽ đọc lại cả hai trang trước khi ghép.",
+                "en": "I will reread both pages before we bind them."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bác lo gom 5, 6 về cùng trang 4. Còn trang 7 chú Lộc giữ. Nét đèn khuyết vẫn giống ở ga.",
+            "en": "I will gather 5 and 6 to join 4. Mr. Loc has 7. The lamp is missing the same line as at the station."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Cháu sang chú Lộc hỏi trang 7 và nét đèn còn thiếu.",
+                "en": "I will ask Mr. Loc about page 7 and that missing lamp line."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Bác đặt bìa lên cho giấy khỏi cong. Nhẹ thôi; còn phải đọc cả hai mặt chuyện mà.",
+            "en": "A board on top to keep the paper flat. Gently; we still need both sides of the story."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé, hẹn gặp lại.",
+                "en": "Thank you. See you soon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.3_2",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Trang 7 chú giữ đây. Đố lần cuối: nét đèn thiếu vì bút hết mực, hay vì chưa đóng cửa?",
+            "en": "Here is page 7. One last puzzle: did the pen run dry, or is that window still open?"
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Chú có từng vẽ dấu đèn này không?",
+                "en": "Have you drawn this lamp yourself?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Vậy ai nối dấu từ trang nọ sang trang kia?",
+                "en": "Then who carried the mark from page to page?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu có ảnh cầu rồi; mình đọc trang 7 nhé.",
+                "en": "I have the bridge photo. Let us read page 7."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chú từng đồ lại dấu ấy. Cứ khép nét là người ta tưởng điểm hẹn đã thôi nhận trang.",
+            "en": "I once traced the symbol shut. People thought the meeting point was no longer accepting pages."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Cháu muốn nghe lời giải trên trang 7.",
+                "en": "I would like to hear page 7’s explanation."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chú chỉ nối dấu sau người trước. Trang 7 có mấy nét bút khác nhau, chẳng phải riêng tay chú.",
+            "en": "I carried on a mark others used before me. Page 7 has several kinds of handwriting, not just mine."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Có lẽ dấu đèn được nhiều người dùng tiếp.",
+                "en": "Perhaps several people kept the mark going."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chú định dùng hình cầu làm lời nhắc buổi ghép sổ. Cháu chọn góc dễ nhận đường nhé.",
+            "en": "I would like a bridge picture for the meeting reminder. Choose a view that helps people find their way."
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu đi chọn góc ảnh có thể nhận ra lối.",
+                "en": "I will look for a view that shows the way."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Ra điểm ngắm cầu, chờ lên đèn hoặc bỏ qua chờ nếu bận. Chụp ban ngày vẫn xem được đường.",
+            "en": "Go to the bridge viewpoint. Wait for the lights, or skip the wait. Daylight shows the route too."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chưa tới giờ thì khỏi đứng chờ mãi. Chú giữ trang 7; lúc nào có ảnh cháu quay lại cũng được.",
+            "en": "No need to stand around until evening. I will keep page 7. Come back whenever you have the photo."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu có ảnh cầu rồi; mình đọc trang 7 nhé.",
+                "en": "I have the bridge photo. Let us read page 7."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Trang 7 ghi: nét khuyết là cửa còn mở, còn chỗ gửi thêm chuyện. Không phải dấu tìm chủ sổ.",
+            "en": "Page 7 says the open line welcomes more stories. It is not a clue to the book’s owner."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Cháu muốn giữ góc đẹp nhất của cây cầu.",
+                "en": "I would like to keep the loveliest bridge view."
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Cháu muốn ảnh thấy cả lối đi cho người tới sau.",
+                "en": "I would like the path visible for people coming later."
+              },
+              "next": "reply_b"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Đẹp để ngắm cũng được. Chú thêm lời chỉ điểm hẹn, để tấm ảnh không phải làm hết mọi việc.",
+            "en": "A lovely view is fine too. I will add directions so the picture does not have to do all the work."
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Vậy mình ghi thêm lời chỉ đường cạnh ảnh.",
+                "en": "Then let us put directions beside the picture."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Có lối đi thì dễ nhận chỗ đứng hơn. Chú chừa phần ảnh ấy, không cắt cho cầu to lên đâu.",
+            "en": "Keeping the path helps people recognize the spot. I will not crop it just to make the bridge bigger."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Cháu giữ nguyên khung ảnh có lối đi.",
+                "en": "I will keep the framing that includes the path."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Cô Mận mang 1, 2; bác Nghiêm mang 3; bác Trực mang 4, 5, 6. Chú gửi 7 theo cháu về ga.",
+            "en": "Ms. Man brings 1 and 2; Mr. Nghiem, 3; Mr. Truc, 4, 5 and 6. Take my page 7 to the station."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Cháu mang trang 7 về cô Mận, hẹn ghép ở Nhà hát lớn.",
+                "en": "I will take page 7 to Ms. Man and confirm the Opera House meeting."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "loc_ho",
+          "text": {
+            "vi": "Chú thôi ra câu đố. Nhờ cháu chuyển lời hẹn Nhà hát lớn; để ai cũng tìm được nhau.",
+            "en": "Enough riddles from me. Pass on the Opera House meeting place so everyone can find each other."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn nhé, hẹn gặp lại.",
+                "en": "Thank you. See you soon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.3_3",
+      "version": 2,
+      "entry": "start",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Nhân vật và cuốn sổ là hư cấu.",
+            "en": "The characters and book are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Đủ bảy ô đánh dấu rồi. Cô vẫn kiểm lần nữa; thiếu một trang thì có người phải kể lại từ đầu.",
+            "en": "Seven boxes checked. I will count once more; a missing page would leave someone’s story incomplete."
+          },
+          "options": [
+            {
+              "id": "ask_object",
+              "text": {
+                "vi": "Trang đầu có tên chủ sổ không cô?",
+                "en": "Does the first page name the book’s owner?"
+              },
+              "next": "object"
+            },
+            {
+              "id": "ask_person",
+              "text": {
+                "vi": "Mọi người sẽ mang những trang nào?",
+                "en": "Which pages is everyone bringing?"
+              },
+              "next": "person"
+            },
+            {
+              "id": "return_midway",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu đã xem bảy trang ở Nhà hát lớn rồi.",
+                "en": "I have seen all seven pages at the Opera House."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Trang 1 cô giữ trong bìa. Có lời cảm ơn người ngồi chờ cùng, không có tên người sở hữu.",
+            "en": "I kept page 1 in the cover. It thanks someone for waiting alongside the writer, but names no owner."
+          },
+          "options": [
+            {
+              "id": "compare",
+              "text": {
+                "vi": "Cháu muốn đọc lời đầu khi ghép đủ sổ.",
+                "en": "I would like to read the opening note once the book is whole."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cô nhắc mỗi người mang phần mình giữ. Cháu đưa trang 7 đây, cô mang cùng 1 với 2.",
+            "en": "Everyone will bring the pages they kept. Give me page 7; I will take it with 1 and 2."
+          },
+          "options": [
+            {
+              "id": "listen",
+              "text": {
+                "vi": "Cháu giao trang 7, cô đánh dấu đã nhận nhé.",
+                "en": "Here is page 7. Please mark it as received."
+              },
+              "next": "notice"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Nhà hát lớn là chỗ hẹn. Bác Trực ghép sổ ở khoảng sân chung; cô mang sổ về ga sau buổi ấy.",
+            "en": "We meet outside the Opera House. Mr. Truc binds the pages in the public space; I bring the book back to the station."
+          },
+          "options": [
+            {
+              "id": "take_task",
+              "text": {
+                "vi": "Cháu tới Nhà hát lớn xem sổ rồi về ga.",
+                "en": "I will see the book at the Opera House, then return here."
+              },
+              "next": "task"
+            }
+          ]
+        },
+        {
+          "id": "task",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cháu tới xem thứ tự trang nhé. Đọc cả lời đầu, rồi về ga chọn việc mình đã giúp để ghi thêm.",
+            "en": "Check the page order and read the opening note. Then return here to choose a kindness to record."
+          },
+          "options": [
+            {
+              "id": "leave",
+              "text": {
+                "vi": "Cháu đi làm rồi quay lại báo.",
+                "en": "I will do that and come back to report."
+              }
+            },
+            {
+              "id": "need_hint",
+              "text": {
+                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
+                "en": "I am back with a question while I am still working on it."
+              },
+              "next": "midway"
+            }
+          ]
+        },
+        {
+          "id": "midway",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Chưa xem đủ thì cứ đọc tiếp. Cô giữ chỗ cuối trang 7, chưa ghi thay cháu chữ nào đâu.",
+            "en": "Take your time reading. I have left room at the end of page 7 without putting words in your mouth."
+          },
+          "options": [
+            {
+              "id": "keep_looking",
+              "text": {
+                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
+                "en": "Got it. I will carry on."
+              }
+            },
+            {
+              "id": "report",
+              "text": {
+                "vi": "Cháu đã xem bảy trang ở Nhà hát lớn rồi.",
+                "en": "I have seen all seven pages at the Opera House."
+              },
+              "next": "reveal"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Lời đầu cảm ơn người chờ, rồi mời người đọc viết tiếp. Hóa ra cô giữ sổ, chứ không phải chủ sổ.",
+            "en": "The first note thanks someone for waiting, then invites more entries. I was its keeper, not its owner."
+          },
+          "options": [
+            {
+              "id": "perspective_a",
+              "text": {
+                "vi": "Ghi: Cháu mang lời nhắn về người chờ tới bàn tin ga.",
+                "en": "Write: I brought the message about waiting back to the station desk."
+              },
+              "next": "reply_a"
+            },
+            {
+              "id": "perspective_b",
+              "text": {
+                "vi": "Ghi: Cháu giúp đọc tấm thiệp cảm ơn người giữ phố sạch.",
+                "en": "Write: I helped read the card thanking those who keep the street clean."
+              },
+              "next": "reply_b"
+            },
+            {
+              "id": "write_pages",
+              "text": {
+                "vi": "Ghi: Cháu mang trang 7 về để ghép đủ cuốn sổ.",
+                "en": "Write: I brought back page 7 to complete the book."
+              },
+              "next": "reply_c"
+            }
+          ]
+        },
+        {
+          "id": "reply_a",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cô ghi đúng câu cháu chọn. Nhờ lời nhắn ấy, cô biết nên giữ thêm chiếc ghế.",
+            "en": "I will write your words. That message showed me why another chair mattered."
+          },
+          "options": [
+            {
+              "id": "reflect_a",
+              "text": {
+                "vi": "Cháu muốn dòng ấy ngắn, đủ để nhớ việc.",
+                "en": "I would like a short line, just enough to remember the act."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_b",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cô ghi câu ấy. Nhờ cháu đọc, chị Thảo biết bó hoa cần gửi cho nhiều người.",
+            "en": "I will record that. Your reading helped Ms. Thao see how many people the flowers were meant for."
+          },
+          "options": [
+            {
+              "id": "reflect_b",
+              "text": {
+                "vi": "Cháu giữ câu đơn giản như vậy thôi.",
+                "en": "I will keep the sentence that simple."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "reply_c",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cô ghi rồi. Trang ấy qua tay cháu mà về đủ chỗ, thế là đáng một dòng.",
+            "en": "Written down. That page came back safely in your hands. That deserves a line."
+          },
+          "options": [
+            {
+              "id": "reflect_c",
+              "text": {
+                "vi": "Cháu chỉ ghi điều mình đã làm được thôi.",
+                "en": "I will record just what I actually did."
+              },
+              "next": "settle"
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cô chép xong, để trống dòng sau. Bảy trang đã nối lại; ai có chuyện nhỏ khác vẫn thêm được.",
+            "en": "Done. I will leave the next line blank. The seven pages are together, with room for another small story."
+          },
+          "options": [
+            {
+              "id": "carry_on",
+              "text": {
+                "vi": "Mình chừa chỗ cho người viết tiếp nhé cô.",
+                "en": "Let us leave room for the next person."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Cháu ngồi nghỉ đi. Lần này có cô chờ cùng, không cần tìm thêm trang nào tối nay nữa.",
+            "en": "Sit and rest. I will wait with you this time. No more pages to look for tonight."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn cô, cháu nhớ rồi.",
+                "en": "Thank you. I will remember."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

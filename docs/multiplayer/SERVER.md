@@ -2721,3 +2721,17 @@ Windows, máy chủ thử cục bộ, PGlite, bot cùng máy. Đây **không** p
   bạn bè/huy hiệu/liên kết/vị trí.
 - **Việc của đợt sau:** kênh ở tiến trình riêng / chia thành phố nhiều máy (chỉ khi đỉnh thật > 1.500 người); bảng thực thể
   dùng chung + AOI trong worker; huy hiệu trên bảng tên (GĐ3); giới hạn kết nối theo IP cho `/play` (CGNAT 4G); UPS/đường điện.
+
+## Đợt 3 — Nhiệm vụ: thử kín, số liệu và rollback (Sóng E)
+
+Client thử bật bằng `?quest3=1`; mặc định đóng. Server giữ `QUEST3_ENABLED=false`, ghế xe2/Đồ Sơn và mùa đều tắt cho tới khi đủ kiểm chứng. Không có bước push/phát hành trong Sóng E. Client chỉ đề nghị `QUEST3` khi opt-in và chỉ dùng online sau `EVENT QUEST_CAPS`. Máy chủ cũ hoặc dịch vụ tạm nghỉ vẫn cho chơi tự do; solo không import `js/net/*` và không gọi API.
+
+API mới được đăng ký từ `server/src/main.js`: `/v1/quest3/state`, `/catalog`, `/intent`, `/v1/jobs3`, `/accept`, `/finish`. Auth, tuổi và playtime đi qua authority của gateway. Bridge `quest3_world.js` lấy hiện diện từ STATE đã được chấp nhận, đứng trong 4 m ít nhất 1 giây, chặng sau thời điểm nhận việc và cùng corrEpoch; sửa vị trí huỷ chứng cứ. Chỉ talk/read/goto và tuyến Shipper/hướng dẫn viên có chứng cứ hiện tại. Ảnh/camera, quiz, nhịp nhạc, chế biến, ghế và các tín hiệu tutorial khác thiếu adapter thực thì từ chối; có đường bỏ qua, không phát thưởng giả. Không được bật thử rộng với giới hạn này.
+
+Dashboard JSON: `GET /admin/api/quest3/metrics?day=YYYY-MM-DD` trên cổng admin, cần xác thực admin hiện hữu. Ngày theo Asia/Ho_Chi_Minh. Tiền là integer VND; `grossWages`, `sinks`, dòng nguồn/tiêu, nghề chọn đầu, hợp đồng và dấu là số gộp. Phần tutorial có scope `current_all_accounts`; bước/bỏ qua/kẹt là snapshot hiện tại. Kẹt nghĩa là chưa xong và 24 giờ không cập nhật. `enteredToday` và `completedIn20To30Minutes` trả null do schema không có timestamp đầu/cuối đáng tin. Không suy thời lượng từ updated_at. Không trả account/IP/tuyến cá nhân/ảnh/chat. economy_daily giữ 180 ngày, dọn mỗi 6 giờ; xoá tài khoản không xoá các số gộp đã ẩn danh.
+
+Cân bằng: xuất dashboard theo ngày và so lương ròng/giờ cùng cấp; mục tiêu chênh ≤15%, cung tiền/người hoạt động tăng ≤5%/ngày. Không đủ mẫu hoặc chưa có bộ đếm người hoạt động thì ghi chưa đo, không kết luận đạt. Thay balance.json bằng version mới sau khi duyệt; không sửa định nghĩa đang được ghim trong hợp đồng, không giảm lương giữa phiên. Ghi nguồn/tiêu riêng, không lấy lương gộp thay lương ròng.
+
+Rollback: tắt QUEST3_ENABLED rồi bỏ opt-in client; không xoá migration, bảng tiến độ, ledger hay localStorage cũ. Có thể tắt từng capability ghế/vùng/mùa; việc đang dở không được quy thành hoàn thành. Khi mở lại phải đồng bộ snapshot/revision, không nhận thưởng lạc quan phía client. Docker copy thêm các module thuần passport/mapbridge và content/dot3q; thay đổi này mới là cấu hình build, chưa build/deploy thật.
+
+Kiểm an toàn nhanh: `node server/bots/quest3_probe.mjs` hoặc `runQuest3SafetyProbes()` từ scenarios.mjs. Probe dùng PGlite trong bộ nhớ, thực thi double claim/teleport/đổi giờ client/AFK/reconnect/ghế tắt. Đây không thay thế chạy 1.200 bot trên máy chủ thật hay phép đo CPU với 96 người gần. Kiểm UI hai GPU phải qua gpulock với lệnh trong .sh. Ngân sách render khi bật, đủ tám vòng nghề và tutorial 20–30 phút vẫn là cổng phải đóng trước phát hành.

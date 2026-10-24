@@ -85,6 +85,12 @@ export function register(app) {
   };
   const r = createRouter({ log, metrics: app.metrics, name: 'admin_ui', allowedOrigins: [], allowNoOrigin: true, bodyLimit: 64 * 1024, auth: { admin: authFn } });
   const A = { auth: 'admin' };
+  // /admin* is dispatched through this authenticated inner router, so routes
+  // registered only on app.admin would otherwise be hidden by its middleware.
+  r.get('/admin/api/quest3/metrics', req => {
+    if (!app.has('quest3Metrics')) throw httpError(404, 'not_found');
+    return app.get('quest3Metrics').read(req.queryObj);
+  }, A);
 
   // every /admin* request: IP → Host → same-origin → JSON-only writes → inner router (with security headers)
   // (IP + Host apply to the WHOLE admin port, /metrics and /healthz included: inside Docker it listens on the container

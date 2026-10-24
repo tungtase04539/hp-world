@@ -1,0 +1,298 @@
+{
+  "quests": [
+    {
+      "id": "side.station",
+      "version": 1,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Tấm biển bị xoay",
+        "en": "The turned sign"
+      },
+      "summary": {
+        "vi": "Chỉnh biển chỉ hướng để người đến ga khỏi đi vòng.",
+        "en": "Turn a public sign so arrivals need not walk in circles."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "visit",
+          "kind": "goto",
+          "text": {
+            "vi": "Chỉnh biển chỉ hướng để người đến ga khỏi đi vòng.",
+            "en": "Turn a public sign so arrivals need not walk in circles."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "interact",
+          "text": {
+            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
+            "en": "Done; the neighborhood has one more cheerful story."
+          },
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "side.opera",
+      "version": 1,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Tiếng nhịp quảng trường",
+        "en": "A square in rhythm"
+      },
+      "summary": {
+        "vi": "Giúp chị Mai tìm nhịp đi bộ vui cho buổi chiều.",
+        "en": "Help Ms. Mai find a cheerful walking rhythm."
+      },
+      "giver": {
+        "npcId": "mai_nhac"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "visit",
+          "kind": "goto",
+          "text": {
+            "vi": "Giúp chị Mai tìm nhịp đi bộ vui cho buổi chiều.",
+            "en": "Help Ms. Mai find a cheerful walking rhythm."
+          },
+          "target": {
+            "landmarkId": "opera",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "text": {
+            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
+            "en": "Done; the neighborhood has one more cheerful story."
+          },
+          "target": {
+            "npcId": "mai_nhac",
+            "radiusM": 4
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "side.quanhoa",
+      "version": 1,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Cánh hoa giấy",
+        "en": "A paper petal"
+      },
+      "summary": {
+        "vi": "Nhặt cánh hoa giấy rơi và gấp lại thành lời chào.",
+        "en": "Pick up a paper petal and fold it into a greeting."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "visit",
+          "kind": "goto",
+          "text": {
+            "vi": "Nhặt cánh hoa giấy rơi và gấp lại thành lời chào.",
+            "en": "Pick up a paper petal and fold it into a greeting."
+          },
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "interact",
+          "text": {
+            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
+            "en": "Done; the neighborhood has one more cheerful story."
+          },
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "side.lake",
+      "version": 1,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghế nhìn ra hồ",
+        "en": "The lakeside bench"
+      },
+      "summary": {
+        "vi": "Tìm ghế trống để kể một câu đố nhỏ về màu nước.",
+        "en": "Find a free bench for a small riddle about the lake."
+      },
+      "giver": {
+        "npcId": "loc_ho"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "visit",
+          "kind": "goto",
+          "text": {
+            "vi": "Tìm ghế trống để kể một câu đố nhỏ về màu nước.",
+            "en": "Find a free bench for a small riddle about the lake."
+          },
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "text": {
+            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
+            "en": "Done; the neighborhood has one more cheerful story."
+          },
+          "target": {
+            "npcId": "loc_ho",
+            "radiusM": 4
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "side.market",
+      "version": 1,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Giỏ không lạc",
+        "en": "The basket finds its way"
+      },
+      "summary": {
+        "vi": "Đưa chiếc giỏ nhầm tới bàn tin công cộng.",
+        "en": "Return a misplaced basket to the public notice desk."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "visit",
+          "kind": "goto",
+          "text": {
+            "vi": "Đưa chiếc giỏ nhầm tới bàn tin công cộng.",
+            "en": "Return a misplaced basket to the public notice desk."
+          },
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "interact",
+          "text": {
+            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
+            "en": "Done; the neighborhood has one more cheerful story."
+          },
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          }
+        }
+      ],
+      "rewards": {}
+    },
+    {
+      "id": "side.museum",
+      "version": 1,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Nét bút cuối",
+        "en": "The final stroke"
+      },
+      "summary": {
+        "vi": "Tìm góc chụp bảng ngoài sân để giữ một nét chữ đẹp.",
+        "en": "Find a photo angle for a sign outside the museum."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "visit",
+          "kind": "goto",
+          "text": {
+            "vi": "Tìm góc chụp bảng ngoài sân để giữ một nét chữ đẹp.",
+            "en": "Find a photo angle for a sign outside the museum."
+          },
+          "target": {
+            "landmarkId": "museum",
+            "radiusM": 25
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "text": {
+            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
+            "en": "Done; the neighborhood has one more cheerful story."
+          },
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          }
+        }
+      ],
+      "rewards": {}
+    }
+  ]
+}

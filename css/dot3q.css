@@ -1,0 +1,76 @@
+/* Đợt 3 D3-6. This stylesheet is loaded by the single integration package in Sóng E. */
+.dot3q-book, .dot3q-onboarding {
+  box-sizing: border-box;
+  color: #f4f4ed;
+  font: 500 15px/1.48 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: linear-gradient(145deg, #203943 0%, #132b35 65%, #10252e 100%);
+  border: 1px solid #8faaa8;
+  box-shadow: 0 16px 48px #07171ecc;
+  z-index: 96;
+}
+.dot3q-book[hidden], .dot3q-onboarding[hidden] { display: none !important; }
+.dot3q-book *, .dot3q-onboarding * { box-sizing: border-box; }
+.dot3q-book button, .dot3q-onboarding button {
+  min-width: 48px; min-height: 48px; border: 1px solid #91aeb0; border-radius: 10px;
+  color: inherit; background: #31515b; font: inherit; font-weight: 650; cursor: pointer;
+  touch-action: manipulation;
+}
+.dot3q-book button:hover, .dot3q-onboarding button:hover, .dot3q-book button:focus-visible, .dot3q-onboarding button:focus-visible {
+  background: #3d6570; outline: 2px solid #f2c976; outline-offset: 2px;
+}
+.dot3q-book {
+  position: fixed; top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right));
+  width: min(460px, calc(100vw - 36px)); max-height: min(760px, calc(100dvh - 36px));
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 18px;
+}
+.dot3q-book-head { display: flex; justify-content: space-between; align-items: center; padding: 17px 18px 12px; border-bottom: 1px solid #648189; }
+.dot3q-book-head, .dot3q-tabs, .dot3q-tools { flex-shrink: 0; }
+.dot3q-book h2, .dot3q-onboarding h2 { margin: 0; color: #fff6df; font-size: 1.45rem; letter-spacing: .01em; }
+.dot3q-book .dot3q-icon-button { width: 48px; padding: 0; font-size: 1.65rem; line-height: 1; }
+.dot3q-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 12px 14px 8px; scrollbar-width: thin; }
+.dot3q-book .dot3q-tab { flex: 0 0 auto; min-width: 88px; padding: 6px 11px; }
+.dot3q-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 0 14px 12px; border-bottom: 1px solid #648189; }
+.dot3q-tools button { padding: 5px 11px; }
+.dot3q-book button.is-active, .dot3q-book button[aria-pressed="true"] { color: #1b3038; background: #e9c77d; border-color: #f8e1aa; }
+.dot3q-book .dot3q-show-all { margin-left: auto; }
+.dot3q-quest-list { overflow: auto; padding: 14px; min-height: 0; flex: 1 1 auto; }
+.dot3q-quest-card { padding: 15px; margin: 0 0 11px; background: #e9eee9; color: #19313a; border: 1px solid #b9ceca; border-left: 5px solid #d59c58; border-radius: 11px; }
+.dot3q-quest-card h3 { margin: 0; font-size: 1.08rem; }
+.dot3q-quest-card p { margin: 8px 0 0; }
+.dot3q-quest-card .dot3q-step { color: #3a555b; font-size: .93rem; }
+.dot3q-quest-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.dot3q-status { color: #30505a; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.dot3q-book .dot3q-track { margin-top: 12px; padding: 6px 14px; color: #fff; background: #245662; border-color: #245662; }
+.dot3q-empty { padding: 24px 8px; text-align: center; color: #d7e8e5; }
+.dot3q-onboarding {
+  z-index: 36;
+  position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  max-height: calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto;
+  width: min(440px, calc(100vw - 32px)); padding: 20px 22px 18px; border-radius: 17px;
+}
+.dot3q-onboard-head { display: flex; justify-content: space-between; gap: 8px; color: #efca84; font-size: .75rem; font-weight: 800; letter-spacing: .09em; }
+.dot3q-onboarding h2 { margin-top: 12px; }
+.dot3q-onboarding p { margin: 10px 0; }
+.dot3q-onboarding .dot3q-hint { color: #cae4df; font-size: .9rem; }
+.dot3q-progress { width: 100%; height: 9px; margin: 10px 0 14px; accent-color: #efc877; }
+.dot3q-onboard-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dot3q-onboard-actions button { flex: 1 1 120px; padding: 7px 12px; }
+.dot3q-onboarding .dot3q-primary { background: #e5bb6b; color: #172f39; border-color: #f4d79c; }
+.dot3q-onboarding .dot3q-secondary { background: #355761; }
+.dot3q-onboarding .dot3q-text-button { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.dot3q-onboarding .dot3q-see-all { width: 100%; margin-top: 5px; }
+@media (max-width: 650px) {
+  .dot3q-book {
+    top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; width: auto;
+    max-height: calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: 14px;
+  }
+  .dot3q-onboarding {
+    top: max(8px, env(safe-area-inset-top)); width: calc(100vw - 16px); padding: 16px;
+    max-height: min(65dvh, 520px); overflow: auto;
+  }
+  .dot3q-book-head { padding: 11px 12px; }
+  .dot3q-tabs { padding: 8px; }
+  .dot3q-tools { padding: 0 8px 8px; }
+  .dot3q-quest-list { padding: 8px; }
+}

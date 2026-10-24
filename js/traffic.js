@@ -746,10 +746,12 @@ export function createTraffic(scene, world, opts = {}) {
   // camPos (tuỳ chọn, main.js: camera.position): tâm chọn LOD gần/xa; thiếu → dùng người chơi
   function update(dt, time, playerPos, camPos) {
     if (!enabled) return stats;
+    const px = playerPos.x, pz = playerPos.z;
     frameNo++;
     const now = performance.now();
-    const px = playerPos.x, pz = playerPos.z;
     KIT_U.uKitTime.value = time;
+    // Measurement keeps the seeded population and only updates camera LOD.
+    if (!opts.frozen) {
     if (now - bubAt > 1000 || Math.hypot(px - bubX, pz - bubZ) > 60) {
       // dịch chuyển xa (teleport) → rải lại toàn bộ trong bóng mới (từ 12 m — ảnh pano QA từng có ô tô đè lên camera)
       const jump = Math.hypot(px - bubX, pz - bubZ) > RB;
@@ -781,6 +783,7 @@ export function createTraffic(scene, world, opts = {}) {
       if (div > 1 && (frameNo + i) % div) continue;
       const st = Math.min(a.acc, 0.2); a.acc = 0;
       stepAgent(a, st, px, pz);
+    }
     }
     writeInstances(px, pz, camPos ? camPos.x : px, camPos ? camPos.z : pz, dt);
     // thống kê cho âm thanh: mức xe gần (0..1) + số còi phát sinh

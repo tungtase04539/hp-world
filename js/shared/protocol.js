@@ -82,7 +82,7 @@ export const CORRECT_REASON = Object.freeze({
 });
 
 // ---- ACTION types (C2S ACTION {reqId u16, type u8, target u32, arg u32}) --------------------------------------------
-export const ACTION = Object.freeze({
+export const ACTION = Object.freeze(Object.defineProperties({
   INTERACT: 1, BUY: 2, EAT: 3, DRINK: 4, MOUNT: 5, DISMOUNT: 6, JOB_ACCEPT: 7, JOB_PICKUP: 8, JOB_DELIVER: 9,
   EMOTE: 10, TALK: 11, CLAIM_PICKUP: 12, GIVE: 13, INVITE: 14, BLOCK_PLAYER: 15, UNBLOCK_PLAYER: 16, CALL_MOTO: 17,
   CAPS: 18,        // arg = CAPS bitmask (SOCIAL1); sent after READY and after every RESUMED — see §0.5
@@ -99,10 +99,14 @@ export const ACTION = Object.freeze({
   RIDE_ASK: 28,    // target = netId of the driver; friends sit down at once, a stranger's request waits for the driver
   RIDE_ANSWER: 29, // driver: target = requestId, arg = 1 accept / 0 decline
   RIDE_LEAVE: 30,  // target = 0: I get off (passenger) · target = passenger netId: the driver asks them to get off
-});
+}, {
+  // Non-enumerable additions keep legacy Object.entries(ACTION) snapshots byte-for-byte stable.
+  QUEST_INTENT: { value: 31 }, // target = catalog handle in this connection; arg = quest opcode
+  JOB_INTENT: { value: 32 },   // target = offer handle in this connection; arg = accept/finish opcode
+}));
 
 // ---- EVENT types (S2C EVENT {type u16, args i32[≤ 8]}) — codes + params, the client localises with i18n.t() --------
-export const EVENT = Object.freeze({
+export const EVENT = Object.freeze(Object.defineProperties({
   ACTION_RESULT: 1,     // args: [reqId, resultCode, ...]
   CHAT_REJECTED: 2,     // args: [CHAT_CODE, retryAfterMs]
   REPORT_RESULT: 3,     // args: [REPORT_CODE]
@@ -120,7 +124,11 @@ export const EVENT = Object.freeze({
   TRUST: 15,            // args: [level, nextLevel (−1 = none), waitS, needPlayS, needAgeS, reason, capsBits]
   CHANNEL: 16,          // Đợt 2: args: [channel (1..), openCount, CHANNEL_REASON]
   RIDE: 17,             // XE V2: args: [RIDE_KIND, otherNetId, requestId | seat, vmode of the vehicle] — only after CAPS.RIDE
-});
+}, {
+  QUEST_CAPS: { value: 20 },  // args: [1, revision]; the only proof the server supports QUEST3
+  QUEST_DELTA: { value: 21 }, // args: [revision]; gap requires GET /v1/quest3/state
+  JOB_DELTA: { value: 22 },   // args: [contract revision]; personal only
+}));
 // EVENT RIDE args[0]. To the passenger: SEATED [k, driver, seat, vmode] / DECLINED / EXPIRED [k, driver, reqId] /
 // LEFT [k, driver, seat, RIDE_END]. To the driver: ASK [k, passenger, reqId] / JOINED [k, passenger, seat] /
 // GONE [k, passenger, seat, RIDE_END].
@@ -141,7 +149,7 @@ export const CHAT_MODE_REASON = Object.freeze({
 // ---- Đợt 1 (DOT1_SPEC §2.1) — capability handshake and social kinds ---------------------------------------------------
 // Đợt 2 (DOT2_SPEC §2.1): SNAP2 = the connection decodes UPDATE P2 (§2.3); CHANNELS = it understands
 // EVENT CHANNEL and FRIEND_KIND.CHANNEL. Both bits belong to the CONNECTION and reset on every attach/RESUME.
-export const CAPS = Object.freeze({ SOCIAL1: 1, SNAP2: 2, CHANNELS: 4, RIDE: 8 });   // RIDE: XE V2 EVENT RIDE
+export const CAPS = Object.freeze(Object.defineProperty({ SOCIAL1: 1, SNAP2: 2, CHANNELS: 4, RIDE: 8 }, 'QUEST3', { value: 16 }));
 export const TEA_KIND = Object.freeze({ INVITE: 1, ACCEPTED: 2, DECLINED: 3, EXPIRED: 4 });
 // Đợt 2: CHANNEL = a friend is on another channel — EVENT FRIEND [6, fno, channel] (0 = same channel as me / unknown).
 export const FRIEND_KIND = Object.freeze({ ADDED: 1, REMOVED: 2, ONLINE: 3, OFFLINE: 4, AREA: 5, CHANNEL: 6 });

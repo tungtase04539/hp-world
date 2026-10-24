@@ -1,0 +1,41 @@
+{
+  "quests": [
+    {
+      "id": "collection.paper_lamps",
+      "version": 1,
+      "kind": "collection",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Những hình đèn",
+        "en": "Paper lamp sketches"
+      },
+      "summary": {
+        "vi": "Gom nét vẽ hư cấu từ những trang sổ.",
+        "en": "Collect fictional sketches from the book pages."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "look",
+          "kind": "interact",
+          "text": {
+            "vi": "Xem tranh ở bàn tin ga.",
+            "en": "View the sketches at the station board."
+          },
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 15
+          }
+        }
+      ],
+      "rewards": {}
+    }
+  ]
+}

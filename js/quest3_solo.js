@@ -1,0 +1,87 @@
+import { advance, eligible, validateQuest } from './shared/quest3.js';
+import { STARTER_ITEMS } from './shared/quest3_catalog.js';
+import { jobLevel } from './shared/jobs3.js';
+import { createTutorialSolo } from './quest3_solo_tutorial.js';
+import { storyIntent } from './shared/story3.js';
+export { SOLO_SAVE_KEY, SOLO_ONBOARDING_KEY, SOLO_JOBS_KEY } from './quest3_solo_tutorial.js';
+const questCycle = (q, time) => {
+  const day = new Date(time + 7 * 3600000);
+  if (q.repeat.mode === 'daily') return day.toISOString().slice(0, 10);
+  if (q.repeat.mode === 'weekly') { day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7); return `week:${day.toISOString().slice(0, 10)}`; }
+  if (q.repeat.mode === 'cooldown') return `cooldown:${Math.floor(time / ((q.repeat.cooldownS ?? 86400) * 1000))}`;
+  return 'once';
+};
+export function createQuestMethods({ getState, save, now }) {
+  const positionCheckpoint = ctx => Number.isFinite(ctx.position?.x) && Number.isFinite(ctx.position?.z)
+    ? { storyPosition: { x: ctx.position.x, z: ctx.position.z } } : {};
+  const keyOf = q => `${q.id}:${questCycle(q, now())}`;
+  const keyFor = (q, status) => Object.entries(getState().quests).find(([, p]) => p.questId === q.id && p.version === q.version && p.status === status)?.[0];
+  const doneQuests = () => [...new Set(Object.values(getState().quests).filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId))];
+  return {
+    startQuest(q, ctx = {}) {
+      if (!validateQuest(q).ok || !eligible(q, { doneQuests: doneQuests(), jobLevels: Object.fromEntries(Object.entries(getState().jobs).map(([id, j]) => [id, j.level])), age: ctx.age ?? 18, features: ctx.features ?? {} }, { gameHour: ctx.gameHour ?? 10 })) return { ok: false, reason: 'not_eligible', state: getState() };
+      const key = keyOf(q);
+      if (getState().quests[key] || keyFor(q, 'active')) return { ok: false, reason: 'already_started', state: getState() };
+      const progress = { questId: q.id, version: q.version, cycle: questCycle(q, now()), status: 'active', stepId: q.steps[0].id,
+        counters: {}, choices: { definition: structuredClone(q), startedAt: now(), ...(ctx.dialogues?.find(d => d.id === q.dialogueId) ? { dialogueDefinition: structuredClone(ctx.dialogues.find(d => d.id === q.dialogueId)) } : {}) }, eventIds: [], updatedAt: now(), claimedAt: null };
+      return save({ ...getState(), ...positionCheckpoint(ctx), quests: { ...getState().quests, [key]: progress } });
+    },
+    performStory(q, intent, ctx = {}) {
+      const key = keyFor(q, 'active'), progress = key && getState().quests[key];
+      if (!progress) return { ok: false, reason: 'not_started', state: getState() };
+      const definition = progress.choices?.definition ?? q, step = definition.steps.find(s => s.id === progress.stepId);
+      const context = { state: { age: ctx.age ?? 18, doneQuests: doneQuests(), features: ctx.features ?? {} }, now: { gameHour: ctx.gameHour ?? 10 }, serverAt: now() };
+      const action = storyIntent(definition, progress, intent, ctx.dialogues, context);
+      if (!action || !ctx.presence?.verify(ctx.position, action.target, !action.dialogueOnly && ['collect', 'deliver', 'photo', 'wait', 'goto'].includes(action.kind))) return { ok: false, reason: 'location_or_dwell', state: getState() };
+      if (action.target?.npcId && (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) && ctx.npcOpen?.(action.target.npcId) !== true) return { ok: false, reason: 'npc_closed', state: getState() };
+      if (action.kind === 'deliver') {
+        const carried = progress.choices?.carried, from = ctx.resolveTarget?.(carried?.from), to = ctx.resolveTarget?.(action.target);
+        if (!from || !to || now() - carried.at < Math.hypot(from.x - to.x, from.z - to.z) / 17.6 * 1000) return { ok: false, reason: 'not_carried', state: getState() };
+      }
+      let next = { ...progress, choices: action.choices, updatedAt: now() };
+      if (!action.dialogueOnly) {
+        const effectiveStep = { ...step, kind: action.kind };
+        delete effectiveStep.anyOf;
+        if (action.branch.target) effectiveStep.target = action.branch.target; else delete effectiveStep.target;
+        if (action.skipWait && step.kind === 'wait' && step.skippable === true) delete effectiveStep.when;
+        const effective = { ...definition, steps: definition.steps.map(s => s === step ? effectiveStep : s) };
+        const event = { kind: action.kind, target: action.target, serverAt: now(), eventId: `story:${definition.id}:${step.id}:${progress.eventIds.length}` };
+        const result = advance(effective, next, event, context);
+        if (result.progress === next) return { ok: false, reason: 'wait_until_hour', state: getState() };
+        next = result.progress;
+        if (result.events.length && step.nextStepId) next = { ...next, status: 'active', stepId: step.nextStepId };
+        next.choices = { ...next.choices, lastAction: { kind: action.kind, photoFallback: action.photoFallback === true, skippedWait: action.skipWait === true } };
+      }
+      return save({ ...getState(), ...positionCheckpoint(ctx), quests: { ...getState().quests, [key]: next } });
+    },
+    observeQuest(q, event, ctx = {}) {
+      if (event?.verified !== true || !validateQuest(q).ok) return { ok: false, reason: 'unverified', state: getState() };
+      const key = keyFor(q, 'active'), progress = key && getState().quests[key];
+      if (!progress) return { ok: false, reason: 'not_started', state: getState() };
+      const definition = progress.choices?.definition ?? q;
+      const result = advance(definition, progress, event, { state: { age: ctx.age ?? 18, doneQuests: doneQuests(), features: ctx.features ?? {} }, now: { gameHour: ctx.gameHour ?? 10 } });
+      if (result.progress === progress) return { ok: true, state: getState(), events: [] };
+      const saved = save({ ...getState(), quests: { ...getState().quests, [key]: result.progress } });
+      return { ...saved, events: saved.ok ? result.events : [] };
+    },
+    claimQuest(q) {
+      if (!validateQuest(q).ok) return { ok: false, reason: 'bad_quest', state: getState() };
+      const key = keyFor(q, 'done'), progress = key && getState().quests[key];
+      if (!progress || progress.version !== q.version || progress.status !== 'done') return { ok: false, reason: 'not_eligible', state: getState() };
+      const rewards = progress.choices?.definition?.rewards ?? q.rewards;
+      if (rewards.items?.length || rewards.stamps?.length) return { ok: false, reason: 'service_unavailable', state: getState() };
+      const money = rewards.money ?? 0;
+      if (!Number.isSafeInteger(money) || getState().wallet + money > 2_000_000_000) return { ok: false, reason: 'wallet_limit', state: getState() };
+      const jobs = { ...getState().jobs };
+      for (const [id, xp] of Object.entries(rewards.xp ?? {})) if (id !== 'citizen' && Number.isSafeInteger(xp)) {
+        const total = Math.min(1_000_000_000, (jobs[id]?.xp ?? 0) + xp);
+        jobs[id] = { xp: total, level: jobLevel(total) };
+      }
+      return save({ ...getState(), wallet: getState().wallet + money, jobs, citizenXp: (getState().citizenXp ?? 0) + (rewards.xp?.citizen ?? 0),
+        entitlements: [...new Set([...getState().entitlements, ...(rewards.entitlements ?? []).filter(id => STARTER_ITEMS.includes(id))])],
+        passport: getState().passport,
+        quests: { ...getState().quests, [key]: { ...progress, status: 'claimed', claimedAt: now() } } });
+    },
+  };
+}
+export function createQuest3Solo(options = {}) { return Object.freeze(createTutorialSolo({ ...options, questFactory: createQuestMethods })); }
