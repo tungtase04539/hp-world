@@ -1611,6 +1611,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q F2 D3-32):** Scripted tutorial ride server holds accepted WALK origin during the visual scene, then moves only to fixed T11 Post Office→Yen / T13 Yen→station via authoritative CORRECT. Authenticated ride API enforces step, fresh origin, 75s minimum or explicit scene skip; concurrent replay cannot move again. Cancel and 105s expiry release without moving/rewarding; session rate/queue bounded to 10. Correction epoch invalidates job evidence; ride generates no job/quest event. Related tests 32/32 pass, including 8 ride exploit/recovery tests.
+
 - **2026-10-24 (DOT3Q Wave F D3-31):** Accepted contracts have a twenty-minute execution window, so ordered visit evidence must survive that same window. The previous ten-minute visit cleanup silently deleted station pickup when the legitimate 643-second walk reached Post Office, causing finish 403. Retention now stays bounded to twenty minutes plus the existing 256-visit/session/correction-epoch checks; no evidence is synthesized. Actual world + PGlite regression samples movement for 643 injected seconds, pays its real ordered contract, then verifies a second journey beyond twenty minutes loses old pickup proof and cannot pay.
 
 

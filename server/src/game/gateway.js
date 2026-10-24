@@ -31,6 +31,7 @@ import { chooseQuest3Spawn } from './spawn.js';
 import { registerChannels } from './channels.js';
 import { performTutorial3 } from './tutorial3_world.js';
 import { createQuest3Store } from './quest3_store.js';
+import { createTutorial3Ride } from './tutorial3_ride.js';
 import { canPlay, chatModeFor } from '../../../js/shared/safety.js';
 import { presetId } from '../../../js/shared/quickchat.js';
 import { followVerdict } from '../../../js/shared/channels.js';
@@ -79,6 +80,7 @@ export function register(app) {
   const social = () => (app.has('social') ? app.get('social') : null);
   const questWorld = () => app.has('quest3World') ? app.get('quest3World') : null;
   const questEnabled = () => config.quest3?.enabled === true && app.has('quest3');
+  const ridingTutorial = s => app.has('tutorial3Ride') && app.get('tutorial3Ride').active(s);
   // A live session and the validated world service are the only sources of quest facts.
   // Missing map/action adapters fail closed until the D3-10 integration supplies them.
   app.provide('quest3Authority', {
@@ -96,7 +98,7 @@ export function register(app) {
         nextCheckpoint: facts.nextCheckpoint, dialogueNode: facts.dialogueNode,
         features: { QUEST3_ENABLED: true, QUEST3_XE2_BIKE_SEAT_READY: config.quest3?.xe2BikeSeatReady === true,
           QUEST3_XE2_CAR_SEAT_READY: config.quest3?.xe2CarSeatReady === true, QUEST3_DOSON_READY: config.quest3?.dosonReady === true },
-        perform: async (intent, tutorial) => intent.kind === 'tutorial' ? performTutorial3(s, intent, tutorial, world, now(), {
+        perform: async (intent, tutorial) => ridingTutorial(s) ? null : intent.kind === 'tutorial' ? performTutorial3(s, intent, tutorial, world, now(), {
           seated: !!s.bench, emoting: !!s.emote?.lastAt && now() - s.emote.lastAt < 5000,
           stationStamped: tutorial?.step === 'T13' && !!(await app.db.one("SELECT 1 FROM passport_stamps WHERE account_id=$1 AND landmark_id='station'", [accountId])),
         }) : world?.perform?.(s, intent) ?? null };
@@ -105,6 +107,18 @@ export function register(app) {
     planJob: (account, request) => questWorld()?.planJob?.(account, request) ?? null,
     verifyJob: (account, contract, ctx) => questWorld()?.verifyJob?.(account, contract, ctx) ?? null,
   });
+  app.provide('tutorial3Ride', createTutorial3Ride({
+    sessionOf: account => S?.byAccount.get(account),
+    state: (account, ctx) => app.get('quest3').state(account, ctx),
+    resolveTarget: target => questWorld()?.resolveTarget?.(target), now: () => now(),
+    move(s, point) {
+      const e = s.entity;
+      e.setPose(point.x, point.z, clampY(point.x, point.z, e.y, MODE.WALK), e.yaw, 0, MODE.WALK, 0);
+      S.world.relocate(e); s.dirty = true; s._activeAt = { x: e.x, z: e.z };
+      sendCorrect(s, CORRECT_REASON.SERVER_MOVE);
+      // Evidence adapters discard their records on the correction epoch.
+    },
+  }));
   async function observeQuestEvent(s, event) {
     if (!questEnabled() || !event || event.accountId !== s.accountId) return;
     const ctx = await app.get('quest3Authority').context(s.accountId);
@@ -534,6 +548,9 @@ export function register(app) {
       else if (a === 'kick') { mKick.inc(1, { reason: 'ignored_correct' }); S.kick(s, KICK_REASON.CHEAT); }
       return;
     }
+    // The scene is a presentation adapter: only origin heartbeats enter movement validation.
+    // An abandoned scene releases automatically without moving or granting evidence.
+    if (ridingTutorial(s) && (m.mode !== MODE.WALK || Math.hypot(m.x - s.tutorial3Ride.from.x, m.z - s.tutorial3Ride.from.z) > 0.5)) return;
     const mode = m.mode;
     const ref = (m.vehicleRef || 0) & 0xffff;
     // MOVE-BUSY-MOUNT-MODE-POINT: a shared vehicle ref held by ANOTHER session makes the claim fail. The honest client
@@ -595,7 +612,7 @@ export function register(app) {
       // here. The service skips the fan-out entirely while no WP registered a state handler.
       const soc = social();
       if (soc) soc.state(s);
-      if (questEnabled() && questWorld()?.eventsForState) {
+      if (!ridingTutorial(s) && questEnabled() && questWorld()?.eventsForState) {
         Promise.resolve(questWorld().eventsForState(s)).then(events => {
           for (const event of Array.isArray(events) ? events : []) observeQuestEvent(s, event).catch(() => {});
         }).catch(() => {});

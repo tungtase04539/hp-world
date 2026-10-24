@@ -55,4 +55,10 @@ export async function register(app) {
       throw e;
     }
   }), { bodyLimit: 2048 });
+  app.http.post('/v1/quest3/ride', req => safely(async () => {
+    const { account, ctx } = await identity(req);
+    if (!ctx.canPlay) throw httpError(403, 'not_eligible');
+    if (!app.has('tutorial3Ride')) throw httpError(503, 'service_unavailable');
+    return app.get('tutorial3Ride').request(account, req.json, ctx);
+  }), { bodyLimit: 512 });
 }
