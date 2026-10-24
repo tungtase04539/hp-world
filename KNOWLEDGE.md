@@ -158,7 +158,7 @@ với `ang = atan2(Δx, Δz)` của 2 đầu way thật.
   san phẳng (DT_BOX, thị trấn Cát Bà quanh `EXTRAS.catbaTown`, cảng quanh `LM.port`).
 - **NƯỚC 2 MÔ HÌNH theo bán kính r = hypot(x,z) quanh Nhà hát** (từ 2026-09-06, nhánh W5):
   - **r < R_POLY=1750 (thành phố): POLYGON OSM.** `waterSD(x,z)` = khoảng cách có dấu tới TẬP `WATER`
-    (ÂM = trong nước; hồ Tam Bạc dùng `LAKE_POLY` đủ 20 đỉnh thay bản simplify để `waterSD ≡ lakeSD`).
+    (ÂM = trong nước; hồ Tam Bạc dùng `LAKE_POLY` 48 đỉnh hiệu chỉnh dải bờ 10 m thay bản OSM simplify để `waterSD ≡ lakeSD`).
     `sd < 0 → h = lerp(-3, 1.7, smoothstep(-2, 0, sd))` (taluy kè 2 m, đáy −3); `sd ≥ 0 → baseHeight(x,z,1)`
     **MẶT NƯỚC:** plane toàn cục y 0, RIÊNG sông Tam Bạc nội đô y `waterLevelAt` = `TB_LEVEL` 1,1 · `tbRamp` (mesh 'water' thứ 2,
     world.js; §10 Đ3-W3 SỬA HỒI QUY AUDIT4) — vật NỔI phải cộng `waterLevelAt`, cao độ lòng sông/isWater KHÔNG đổi.
@@ -1683,6 +1683,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-25 (FIX-TB2, bờ hồ 10 m):** chủ dự án xác nhận đúng 10 m. `LAKE_POLY` vẽ tay 48 đỉnh từ mép ngoài dải FIX-TB offset vào 10 m (sai số rút gọn <0,05 m); dải lát/lan can/ghế/đèn/thùng/giàn/hai hàng cây và đào địa hình, mặt nước cùng bám polygon mới. Giới hạn `capAt=10` ở hai đầu có quảng trường; `paving_check --strict` đo đủ mọi khung 9,93–10,00 m, kiểm khe trong dải 10 m, không chồm nước/nhựa. Bản đồ `map2/render.js` thay riêng polygon Hồ Tam Bạc bằng `LAKE_POLY`; `mapdata.js` vẫn là dữ liệu OSM sinh tự động. Nền đá lớp 9 đổi (166,164,159) → (157,160,161) để bớt be-hồng, giữ viên đỏ. Bằng chứng/báo cáo: `C:/Users/Admin/hp-world-work/tambac/FIXTB_REPORT.md` mục “Độ rộng 10 m”.
 
 - **2026-10-25 (FIX-TB C, hai hàng cây hồ):** thay hàng giữa dải bằng hàng sát lan can (cách mép nước 1,3 m, nhịp 10 m) và thêm hàng thưa sát bó vỉa (lùi 1,0 m, nhịp 12 m, lệch pha 6 m). Chỉ đặt ở đoạn dải lát đủ rộng có bó vỉa đường; né cây cũ, ghế/đèn, vật cản, địa danh và vạch qua đường. Cả hai hàng dùng nắp gang phẳng theo mặt lát; `world.lakeTreeRows` ghi số gốc mỗi hàng cho QA. Không đổi bề rộng dải/mép hồ.
 

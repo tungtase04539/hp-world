@@ -257,7 +257,7 @@ export function genLayers(S) {
       const uc = U - c * 0.9, row = Math.min(5, Math.floor(D / 0.3));
       const strip = uc < 0.3, red = !strip && row % 2 === c;
       const tile = (row * 2 + c), info = red ? slabs[tile] : cols[tile];
-      const base = red ? [190, 156, 145] : [166, 164, 159];
+      const base = red ? [190, 156, 145] : [157, 160, 161];
       const grain = red ? (rnd() - 0.5) * 10 : (rnd() - 0.5) * 18 + (rnd() < 0.12 ? -30 : 0) + (rnd() < 0.05 ? 24 : 0);
       const m = (n[y * S + x] - 0.5) * 10 + grain + info.l;
       const edge = Math.min(uc < 0.3 ? uc : uc - 0.3, uc < 0.3 ? 0.3 - uc : 0.9 - uc, D - row * 0.3, (row + 1) * 0.3 - D);
@@ -266,7 +266,7 @@ export function genLayers(S) {
       F[o] = (base[0] + m) * k; F[o + 1] = (base[1] + m - (red ? (info.l * 0.2) : 0)) * k;
       F[o + 2] = (base[2] + m) * k;
       // Cùng màu tại bốn biên: mip lặp không tạo đường chỉ tương phản qua ô 1,8 m.
-      if (x === 0 || y === 0 || x === S - 1 || y === S - 1) { F[o] = 164; F[o + 1] = 161; F[o + 2] = 155; }
+      if (x === 0 || y === 0 || x === S - 1 || y === S - 1) { F[o] = 155; F[o + 1] = 157; F[o + 2] = 157; }
     }
     put(L_KEHO);
   }

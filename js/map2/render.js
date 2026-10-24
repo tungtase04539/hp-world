@@ -1,4 +1,5 @@
 import { ROADS_DT, RAIL, WATER, PARKS, BUILDINGS, STREETS, GARDENS } from '../mapdata.js';
+import { LAKE_POLY } from '../terrain.js';
 import { LANDMARKS } from '../landmarks.js';
 import { fabricData } from '../citygen.js';
 import { FABRIC } from '../world.js';
@@ -11,7 +12,7 @@ const cache = new Map();
 const bounds = (pts) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of pts) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return [a, b, c, d]; };
 const inside = (b, box) => b[0] <= box[2] && b[2] >= box[0] && b[1] <= box[3] && b[3] >= box[1];
 const roads = ROADS_DT.filter((r) => r.pts.length > 1).map((r) => ({ ...r, box: bounds(r.pts) }));
-const water = WATER.map((w) => ({ ...w, box: bounds(w.pts) }));
+const water = WATER.map((w) => ({ ...w, pts: w.n === 'Hồ Tam Bạc' ? LAKE_POLY : w.pts, box: bounds(w.n === 'Hồ Tam Bạc' ? LAKE_POLY : w.pts) }));
 const parks = PARKS.map((p) => ({ pts: p, box: bounds(p) }));
 const buildings = BUILDINGS.filter((b) => b.p.length > 2 && Math.hypot(b.p[0][0], b.p[0][1]) < 1800).map((b) => ({ ...b, box: bounds(b.p) }));
 let real = null;

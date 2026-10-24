@@ -1348,8 +1348,7 @@ export async function buildWorld(scene, prog = () => {}) {
     // 1-1,4 m ra mặt nước ngoài lan can, mép ngoài lấn 0,3 m lên nhựa. Nay: dải liền dọc LAKE_POLY (khung vát ở khúc lõm, QUẠT bo
     // tròn ở khúc lồi), mép trong −0,6 (dưới gờ lan can), mép ngoài = mép nhựa thật (roadNet.surfaceAt) − 0,24 viên bó vỉa, làm
     // mượt; MỘT cao độ = mặt vỉa hè + 2 cm; material roadnet chung với lớp lát hồ riêng 9 KE_HO.
-    // ĐẦU ĐÔNG (x > −480) là QUẢNG TRƯỜNG: lát rộng tới 42 m (user đối chiếu thực địa); bờ dài ≤ 22 m (bó vỉa
-    // phố ven hồ cách mép nước 8-19 m; bản cũ chặn 16 m + 0,3 m lấn nhựa).
+    // Giới hạn dải 10 m trên cả hai bờ và hai đầu, theo mép nước đã hiệu chỉnh.
     const PAVE_Y = LAKE_PAVE_Y;                                       // mặt lát kè (vỉa hè roadnet 2,25 + 2 cm)
     let lakeRail = null;
     {
@@ -1357,7 +1356,7 @@ export async function buildWorld(scene, prog = () => {}) {
       const R = buildLakeRibbon(LAKE_POLY, {
         lakeSD, groundHeightNoDeck, LAND_H, y: PAVE_Y, yBot: LAND_H - 0.05, dIn: -0.6, kerb: LAKE_KERB,
         surfaceAt: rn && rn.surfaceAt ? rn.surfaceAt : () => 0,
-        capAt: (x) => (x > -480 ? 42 : 22),
+        capAt: () => 10,
         roadDist: (x, z) => { let d = 1e9; for (const s of parSegs) d = Math.min(d, _sd(x, z, s[0], s[1], s[2], s[3])); return d; },
       });
       const g = R.geo, geo = new THREE.BufferGeometry();

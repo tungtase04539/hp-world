@@ -1,4 +1,4 @@
-// tools/paving_check.mjs — KIỂM HÌNH HỌC dải lát kè hồ Tam Bạc + dải dạo bờ sông (js/paving.js), KHÔNG GPU (node thuần).
+﻿// tools/paving_check.mjs — KIỂM HÌNH HỌC dải lát kè hồ Tam Bạc + dải dạo bờ sông (js/paving.js), KHÔNG GPU (node thuần).
 // Chạy:  node --import ./tests/net/register.mjs tools/paving_check.mjs [--json out.json] [--strict]
 // (register.mjs: 'three' → lib/three.module.js + canvas giả — riverbank.js dựng mesh three.)
 // Dựng roadnet thật (như world.js) → raster 0,25 m quanh hồ / đoạn sông cạnh hồ, đo:
@@ -116,7 +116,7 @@ const report = { tNetMs: Math.round(tNet) };
   const ta = performance.now();
   const lakeDeps = {
     lakeSD: T.lakeSD, groundHeightNoDeck: T.groundHeightNoDeck, LAND_H, y: LAND_H + SIDEWALK_TOP + 0.02, yBot: LAND_H - 0.05, dIn: -0.6,
-    surfaceAt: net.surfaceAt, capAt: (x) => (x > -480 ? 42 : 22),
+    surfaceAt: net.surfaceAt, capAt: () => 10,
     roadDist: (x, z) => { let d = 1e9; for (const s of parSegs) d = Math.min(d, sdSeg(x, z, s)); return d; },
   };
   const R = buildLakeRibbon(T.LAKE_POLY, { ...lakeDeps, kerb: LAKE_KERB });
@@ -137,7 +137,8 @@ const report = { tNetMs: Math.round(tNet) };
     if (roadCnt[ix] && road[ix]) { onRoad++; tally(roadCells, x, z); }
     if (cnt[ix] && sw[ix]) { overSw++; yMin = Math.min(yMin, yTop[ix] - swY[ix]); }
     if (!cnt[ix] && sw[ix] && sd < 25) swOnly[sw[ix] - 1] = (swOnly[sw[ix] - 1] || 0) + 1;
-    if (!cnt[ix] && !sw[ix] && !road[ix] && sd >= 0 && sd < 12 && Math.abs(T.groundHeightNoDeck(x, z) - LAND_H) < 0.4) {
+    // Chỉ kiểm khe trong dải 10 m; đất/quảng trường ngoài bó vỉa mới là vùng khác.
+    if (!cnt[ix] && !sw[ix] && !road[ix] && sd >= 0 && sd < 10 && Math.abs(T.groundHeightNoDeck(x, z) - LAND_H) < 0.4) {
       gap++; const k = Math.round(x / 5) * 5 + ',' + Math.round(z / 5) * 5; gapCells[k] = (gapCells[k] || 0) + 1;
     }
   }
@@ -212,6 +213,7 @@ console.log(JSON.stringify(report, null, 1));
 if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify(report, null, 1));
 if (process.argv.includes('--strict')) {
   const L = report.lake, Rv = report.river, bad = [];
+  if (L.outer[0] < 9.7 || L.outer[1] > 10.3) bad.push('lake width ' + L.outer.join('..'));
   if (L.gapM2 > 2) bad.push('lake gap ' + L.gapM2);
   if (L.waterM2 > 1) bad.push('lake water ' + L.waterM2);
   if (L.onRoadM2 > 1) bad.push('lake onRoad ' + L.onRoadM2);

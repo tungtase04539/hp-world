@@ -17,9 +17,10 @@ for (const S of [256, 512]) test(`Tam Bac paving ${S}`, () => {
   assert.ok(Math.abs(n[1] / (S * S) - 1 / 3) < 0.015);
   const mean = sums.map((a, i) => a.map(v => v / n[i]));
   for (let c = 0; c < 3; c++) {
-    assert.ok(mean[0][c] >= [160, 158, 152][c] && mean[0][c] <= [172, 170, 165][c]);
+    assert.ok(mean[0][c] >= [150, 153, 154][c] && mean[0][c] <= [158, 161, 163][c]);
     assert.ok(mean[1][c] >= [182, 148, 137][c] && mean[1][c] <= [198, 164, 153][c]);
   }
+  assert.ok(mean[0][2] >= mean[0][0]); // nền đá xám, tránh ánh be-hồng của bản trước
   const lum = mean.map(a => (a[0] + a[1] + a[2]) / 3);
   assert.ok(lum[1] / lum[0] >= 1 && lum[1] / lum[0] <= 1.08);
   assert.ok(mean[1][0] - mean[1][1] >= 28 && mean[1][0] - mean[1][1] <= 38);
