@@ -16,12 +16,14 @@ const taskFile = val('task-file');
 const base = strip(['max-agents', 'retries']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Đếm tác tử oa_codex đang chạy (trừ chính lượt này chưa khởi động).
+// Đếm tác tử oa_codex đang chạy CÙNG model (trừ chính lượt này chưa khởi động). Mỗi model có hạn mức TPM riêng
+// (25/10/2026: header x-ratelimit-limit-tokens = 4.000.000 cho cả gpt-6.1-sol lẫn gpt-6-sol) ⇒ cổng tính theo model.
+const MODEL = val('model', 'gpt-6.1-sol');
 function running() {
   try {
     const out = execFileSync('powershell', ['-NoProfile', '-Command',
-      "(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"], { encoding: 'utf8', windowsHide: true });
-    return Number(out.trim()) || 0;
+      "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' } | ForEach-Object { $_.CommandLine }"], { encoding: 'utf8', windowsHide: true });
+    return out.split(/\r?\n/).filter(Boolean).filter((c) => ((c.match(/--model\s+(\S+)/) || [])[1] || 'gpt-6.1-sol') === MODEL).length;
   } catch { return 0; }
 }
 

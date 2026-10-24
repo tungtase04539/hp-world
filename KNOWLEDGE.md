@@ -1311,6 +1311,10 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     Giới hạn TPM (24/10): tổ chức OpenAI có 4.000.000 token/phút cho gpt-6.1-sol; mỗi yêu cầu Codex mang ~300–400k token ngữ cảnh → 6 tác tử song song vượt
     trần, lượt bị `turn.failed`. Dùng `tools/ai/oa_codex_retry.mjs` (cùng tham số oa_codex + `--max-agents 4 --retries 3`): chờ khi đã đủ số tác tử, và khi lượt bị
     ngắt vì rate limit thì chờ 1,5–2,5 phút rồi chạy LƯỢT TIẾP với đề gốc + ghi chú "đọc trạng thái, làm nốt".
+    25/10: hạn mức TPM là THEO MODEL (header `x-ratelimit-limit-tokens` = 4.000.000 riêng cho gpt-6.1-sol và gpt-6-sol) ⇒ cổng `--max-agents` đếm tác tử CÙNG
+    model (`--model`, mặc định gpt-6.1-sol): chạy được 4 + 4 song song; việc nhẹ (thiết bị, nền tảng) giao gpt-6-sol, việc khó/bảo mật giữ gpt-6.1-sol.
+    Cổng tạm của nhiều tác tử: python http.server trên Windows bật allow_reuse_address ⇒ HAI tiến trình bind CÙNG cổng không báo lỗi, request rơi ngẫu nhiên vào
+    một trong hai (25/10: phép thử của Claude ở 9665 trúng server của D13) ⇒ mỗi việc song song phải có DẢI CỔNG RIÊNG trong đề, không dùng chung 9600–9699.
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.
