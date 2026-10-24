@@ -6,6 +6,7 @@ import { advance, eligible, validateQuest, chooseDialogue, tutorialTransition, T
 import { PASSPORT_IDS, stampFromEvidence } from '../../../js/passport3.js';
 import { createQuest3Store } from './quest3_store.js';
 import { storyIntent } from '../../../js/shared/story3.js';
+import { hasStoryDeskNotes } from '../../../js/shared/content4.js';
 
 const FILES = ['main', 'side', 'daily', 'weekly', 'jobs', 'season', 'collections', 'tutorial', 'dialogues', 'npcs', 'passport', 'balance'];
 const ID = /^[a-z0-9_.]{1,96}$/;
@@ -192,10 +193,11 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
     if (!point || point.reachable !== true || distance(ctx.position, point) > radius) fail('not_eligible', 403);
     return point;
   }
-  function npcOpen(target, ctx) {
+  function npcOpen(target, ctx, quest) {
     if (!target?.npcId) return;
     const npc = current.data.npcs?.npcs.find(n => n.id === target.npcId);
     if (!npc) fail('not_eligible', 403);
+    if (hasStoryDeskNotes(quest) && npc.afterHours?.serviceId) return;
     const h = ctx.gameHour, ranges = npc.hourRanges ?? [npc.hours];
     if (ranges.some(([a, b]) => a < b ? h >= a && h < b : h >= a || h < b)) return;
     const starts = ranges.map(([a]) => a).sort((a, b) => a - b);
@@ -246,11 +248,11 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const matches = step.anyOf ?? [step];
       const branch = matches.find(t => t.kind === e.kind && (!t.target || TARGETS.every(k => !t.target[k] || t.target[k] === e.target?.[k])));
       if (!branch) continue;
-      if (branch.when && !eligible({ ...q, requires: branch.when }, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) })) continue;
+      if (branch.when && !eligible({ ...q, requires: branch.when }, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour), utcMs: now() })) continue;
       if (db && !entry && await db.one('SELECT 1 FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND cycle<>$3 AND event_ids ? $4 LIMIT 1', [account, p.questId, p.cycle, e.eventId])) continue;
       if (branch.target) near(branch.target, ctx, Math.min(e.kind === 'talk' ? 4 : e.kind === 'photo' ? 30 : 50, branch.target.radiusM));
       if (e.kind === 'collect' && (p.choices?.pickups ?? []).includes(event.pickupId)) continue;
-      const result = advance(q, p, e, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour) } });
+      const result = advance(q, p, e, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour), utcMs: now() } });
       if (result.progress === p) continue;
       if (result.progress.eventIds.length > 512) fail('not_eligible', 403);
       if (e.kind === 'collect') result.progress.choices = { ...result.progress.choices, pickups: [...(p.choices?.pickups ?? []), event.pickupId] };
@@ -331,7 +333,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       }
       if (intent.kind === 'start') {
         const q = current.quests.find(q => q.id === intent.targetId);
-        if (!q || !eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) })) fail('not_eligible', 403);
+        if (!q || !eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour), utcMs: now() })) fail('not_eligible', 403);
         if (ctx.questSupported && !ctx.questSupported(q)) fail('service_unavailable', 503);
         if (cycleProgress(s, q)) fail('not_eligible', 403);
         if (s.progress.some(p => p.questId === q.id && p.status === 'active')) fail('not_eligible', 403);
@@ -339,9 +341,9 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         if (s.progress.filter(p => p.status === 'active').length >= 100) fail('not_eligible', 403);
         const cap = q.kind === 'daily' ? config.dailyCount ?? 3 : q.kind === 'weekly' ? config.weeklyCount ?? 2 : 100;
         if (s.progress.filter(p => p.status === 'active' && find(p)?.kind === q.kind).length >= cap) fail('not_eligible', 403);
-        if (q.giver) { near(q.giver, ctx, 4); npcOpen(q.giver, ctx); }
+        if (q.giver) { near(q.giver, ctx, 4); npcOpen(q.giver, ctx, q); }
         const dialogueDefinition = current.data.dialogues?.dialogues.find(d => d.id === q.dialogueId);
-        await store.saveProgress(account, { questId: q.id, version: q.version, status: 'active', stepId: q.steps[0].id, counters: {}, choices: { definition: q, startedAt: now(), ...(dialogueDefinition ? { dialogueDefinition } : {}) }, eventIds: [] }, { cycle: questCycle(q, now()) });
+        await store.saveProgress(account, { questId: q.id, version: q.version, status: 'active', stepId: q.steps[0].id, counters: {}, choices: { definition: q, startedAt: now(), stepStartedAt: now(), ...(dialogueDefinition ? { dialogueDefinition } : {}) }, eventIds: [] }, { cycle: questCycle(q, now()) });
         return finish();
       }
       if (intent.kind === 'claim') {
@@ -360,12 +362,12 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (storyProgress && ['talk', 'choice', 'collect', 'deliver', 'photo', 'wait', 'goto'].includes(intent.kind)) {
         const q = find(storyProgress), step = q?.steps.find(t => t.id === storyProgress.stepId);
         const action = storyIntent(q, storyProgress, intent, current.data.dialogues?.dialogues, {
-          state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour) }, serverAt: now(),
+          state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour), utcMs: now() }, serverAt: now(),
         });
         if (!action || typeof ctx.perform !== 'function') fail('not_eligible', 403);
         const proof = await ctx.perform(intent, onboardingState(s.onboarding), { quest: q, progress: storyProgress, action });
         if (!proof || proof.accountId !== account || proof.storyVerified !== true || !KEY.test(proof.eventId ?? '') || !int(proof.serverAt, Number.MAX_SAFE_INTEGER) || proof.serverAt > now() || proof.serverAt < now() - 2000) fail('not_eligible', 403);
-        if (action.target) { near(action.target, ctx, 4); if (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) npcOpen(action.target, ctx); }
+        if (action.target) { near(action.target, ctx, 4); if (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) npcOpen(action.target, ctx, q); }
         let next = { ...storyProgress, choices: action.choices, updatedAt: proof.serverAt };
         if (!action.dialogueOnly) {
           // anyOf remains a reducer alternative contract. A physical parent
@@ -374,13 +376,13 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
           const effectiveStep = { ...step, kind: action.kind };
           delete effectiveStep.anyOf;
           if (action.branch.target) effectiveStep.target = action.branch.target; else delete effectiveStep.target;
-          if (action.skipWait && step.kind === 'wait' && step.skippable === true) delete effectiveStep.when;
+          if (step.kind === 'wait' && (action.skipWait && step.skippable === true || action.boundedWait && action.branch === step)) delete effectiveStep.when;
           const effective = { ...q, steps: q.steps.map(t => t === step ? effectiveStep : t) };
-          const result = advance(effective, next, { eventId: proof.eventId, serverAt: proof.serverAt, kind: action.kind, target: action.target }, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour) } });
+          const result = advance(effective, next, { eventId: proof.eventId, serverAt: proof.serverAt, kind: action.kind, target: action.target }, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour), utcMs: now() } });
           if (result.progress === next) fail('not_eligible', 403);
           next = result.progress;
           if (result.events.length && step.nextStepId) next = { ...next, status: 'active', stepId: step.nextStepId };
-          next.choices = { ...next.choices, lastAction: { kind: action.kind, photoFallback: action.photoFallback === true, skippedWait: action.skipWait === true } };
+          next.choices = { ...next.choices, stepStartedAt: now(), lastAction: { kind: action.kind, photoFallback: action.photoFallback === true, skippedWait: action.skipWait === true } };
         }
         if (next.eventIds.length > 512) fail('not_eligible', 403);
         if (!action.dialogueOnly || JSON.stringify(next.choices) !== JSON.stringify(storyProgress.choices))
@@ -393,7 +395,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (intent.kind === 'choice') {
         const p = s.progress.find(p => p.questId === intent.targetId && p.status === 'active'), q = p && find(p);
         const d = current.data.dialogues?.dialogues.find(d => d.id === q?.dialogueId);
-        if (!d || !chooseDialogue(d, ctx.dialogueNode, intent.optionId, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour) } })) fail('not_eligible', 403);
+        if (!d || !chooseDialogue(d, ctx.dialogueNode, intent.optionId, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour), utcMs: now() } })) fail('not_eligible', 403);
       }
       const event = await ctx.perform(intent, onboardingState(s.onboarding));
       if (!event) fail('not_eligible', 403);
@@ -456,7 +458,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const s = await snapshot(account), active = new Set(s.progress.filter(p => ['active', 'done'].includes(p.status)).map(p => `${p.questId}:${p.version}`));
       const definitions = new Map([...archive.values(), ...s.progress.filter(p => ['active', 'done'].includes(p.status)).map(find)].filter(Boolean).map(q => [`${q.id}:${q.version}`, q]));
       const quests = [...definitions.values()].filter(q => active.has(`${q.id}:${q.version}`) ||
-        (!ctx.questSupported || ctx.questSupported(q)) && current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) }) && (q.kind === 'main' || distance(ctx.position, targetPoint(q.giver, ctx)) <= 50));
+        (!ctx.questSupported || ctx.questSupported(q)) && current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour), utcMs: now() }) && (q.kind === 'main' || q.deskFallback === true || distance(ctx.position, targetPoint(q.giver, ctx)) <= 50));
       const result = { version: current.version, quests: copy(quests), tutorial: copy(current.data.tutorial?.steps ?? []) };
       return { ...result, etag: `"${createHash('sha256').update(JSON.stringify(result)).digest('hex')}"` };
     },

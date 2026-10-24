@@ -21,6 +21,9 @@ test('quest3 command boundary, durable progression and authenticated API', async
   // This fixture exercises the generic observe contract, independent of the
   // story conversation adapter tested in quest3_story_runtime.test.js.
   delete q.dialogueId;
+  delete q.deskFallback;
+  q.version = 1; // Generic schedule/version fixture, independent of current story content.
+  q.steps = q.steps.filter(s => !s.id.startsWith('d4_'));
   q.status = 'live'; q.rewards = { money: 30000 };
   const custom = structuredClone(content); custom.main.quests = [q];
   const engine = createQuest3Engine({ db, store, content: custom, config, now: () => clock, resolveTarget });

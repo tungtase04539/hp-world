@@ -1,21 +1,40 @@
 {
+  "event": {
+    "id": "autumn_windows",
+    "title": {
+      "vi": "Phố Cảng · Cửa sổ mùa thu",
+      "en": "Pho Cang · Autumn windows"
+    },
+    "startAt": 1792861200000,
+    "durationDays": 14,
+    "milestones": [
+      1,
+      3,
+      6
+    ],
+    "rewards": [
+      "d4_frame_leaf",
+      "d4_frame_window",
+      "d4_title_lamplighter"
+    ]
+  },
   "quests": [
     {
-      "id": "season.rainy_letters",
-      "version": 1,
+      "id": "season.autumn.1",
+      "version": 2,
       "kind": "season",
-      "status": "draft",
+      "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Thư mùa mưa",
-        "en": "Rainy-season letters"
+        "vi": "Ô cửa 1 · Cầu Đất",
+        "en": "Window 1 · Cầu Đất"
       },
       "summary": {
-        "vi": "Một sự kiện đọc lời nhắn ấm áp, chưa bật.",
-        "en": "A warm note-reading event; not enabled yet."
+        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
+        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
       },
       "giver": {
-        "npcId": "nghiem_buu"
+        "npcId": "man_ga"
       },
       "requires": {},
       "repeat": {
@@ -23,19 +42,334 @@
       },
       "steps": [
         {
-          "id": "read",
-          "kind": "interact",
-          "text": {
-            "vi": "Đọc bảng tin công cộng.",
-            "en": "Read the public notice board."
-          },
+          "id": "look",
+          "kind": "photo",
           "target": {
-            "landmarkId": "postoffice",
-            "radiusM": 20
+            "landmarkId": "station",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem mẫu đèn cửa sổ trên bảng; đọc bảng cũng được tính.",
+            "en": "Observe the window lamp sample; reading the board counts too."
+          }
+        },
+        {
+          "id": "return",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin, để lại lời nhắn: lúc nào tiện lại ghé nhé.",
+            "en": "Leave a note at the desk: drop by whenever you can."
           }
         }
       ],
-      "rewards": {}
+      "rewards": {
+        "entitlements": [
+          "d4_frame_leaf"
+        ]
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "durationDays": 14
+      }
+    },
+    {
+      "id": "season.autumn.2",
+      "version": 2,
+      "kind": "season",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ô cửa 2 · Máy Tơ",
+        "en": "Window 2 · Máy Tơ"
+      },
+      "summary": {
+        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
+        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {
+        "questDone": "season.autumn.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "look",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "postoffice",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem mẫu đèn cửa sổ trên bảng; đọc bảng cũng được tính.",
+            "en": "Observe the window lamp sample; reading the board counts too."
+          }
+        },
+        {
+          "id": "return",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin, để lại lời nhắn: lúc nào tiện lại ghé nhé.",
+            "en": "Leave a note at the desk: drop by whenever you can."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 2000
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "durationDays": 14
+      }
+    },
+    {
+      "id": "season.autumn.3",
+      "version": 2,
+      "kind": "season",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ô cửa 3 · Gia Viên",
+        "en": "Window 3 · Gia Viên"
+      },
+      "summary": {
+        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
+        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {
+        "questDone": "season.autumn.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "look",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem mẫu đèn cửa sổ trên bảng; đọc bảng cũng được tính.",
+            "en": "Observe the window lamp sample; reading the board counts too."
+          }
+        },
+        {
+          "id": "return",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin, để lại lời nhắn: lúc nào tiện lại ghé nhé.",
+            "en": "Leave a note at the desk: drop by whenever you can."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_frame_window"
+        ]
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "durationDays": 14
+      }
+    },
+    {
+      "id": "season.autumn.4",
+      "version": 2,
+      "kind": "season",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ô cửa 4 · Tam Bạc",
+        "en": "Window 4 · Tam Bạc"
+      },
+      "summary": {
+        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
+        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {
+        "questDone": "season.autumn.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "look",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem mẫu đèn cửa sổ trên bảng; đọc bảng cũng được tính.",
+            "en": "Observe the window lamp sample; reading the board counts too."
+          }
+        },
+        {
+          "id": "return",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin, để lại lời nhắn: lúc nào tiện lại ghé nhé.",
+            "en": "Leave a note at the desk: drop by whenever you can."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 2000
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "durationDays": 14
+      }
+    },
+    {
+      "id": "season.autumn.5",
+      "version": 2,
+      "kind": "season",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ô cửa 5 · Phan Bội Châu",
+        "en": "Window 5 · Phan Bội Châu"
+      },
+      "summary": {
+        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
+        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {
+        "questDone": "season.autumn.4"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "look",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem mẫu đèn cửa sổ trên bảng; đọc bảng cũng được tính.",
+            "en": "Observe the window lamp sample; reading the board counts too."
+          }
+        },
+        {
+          "id": "return",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin, để lại lời nhắn: lúc nào tiện lại ghé nhé.",
+            "en": "Leave a note at the desk: drop by whenever you can."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 2000
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "durationDays": 14
+      }
+    },
+    {
+      "id": "season.autumn.6",
+      "version": 2,
+      "kind": "season",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ô cửa 6 · Hoàng Văn Thụ",
+        "en": "Window 6 · Hoàng Văn Thụ"
+      },
+      "summary": {
+        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
+        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {
+        "questDone": "season.autumn.5"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "look",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "cathedral",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem mẫu đèn cửa sổ trên bảng; đọc bảng cũng được tính.",
+            "en": "Observe the window lamp sample; reading the board counts too."
+          }
+        },
+        {
+          "id": "return",
+          "kind": "talk",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin, để lại lời nhắn: lúc nào tiện lại ghé nhé.",
+            "en": "Leave a note at the desk: drop by whenever you can."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_lamplighter"
+        ]
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "durationDays": 14
+      }
     }
   ]
 }

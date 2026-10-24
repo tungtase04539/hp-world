@@ -1,0 +1,16 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../css/uikit.css"><link rel="stylesheet" href="../../css/content4.css">
+<title>D4 photo integration fixture</title><canvas id="scene"></canvas><div id="fixture-hud">HUD fixture</div>
+<script type="module">
+import * as THREE from '../../lib/three.module.js';
+import { createPhotoMode } from '../../js/ui/photo4.js';
+import { emit } from '../../js/gamehooks.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color('#16484c');
+const camera=new THREE.PerspectiveCamera(55,1,.1,100);
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('scene')});renderer.setSize(800,600);
+const cube=new THREE.Mesh(new THREE.BoxGeometry(2,3,2),new THREE.MeshBasicMaterial({color:'#ffd178'}));cube.position.set(0,1.5,0);scene.add(cube);
+const ctx={camera,scene,renderer,pState:{pos:new THREE.Vector3()},surfaceY:()=>0,releaseKeys(){},quest3Content:{collections:{quests:[{id:'achievement.d4.1',title:{vi:'Người giữ chuyện · Chiếc cốc quay vào trong',en:'Story keeper · The cup facing inward'}}]}}};
+window.fixture={ctx,photo:createPhotoMode({ctx,entitlements:()=>['d4_frame_leaf','d4_frame_window','d4_frame_notebook','d4_title_lamplighter','d4_title_1'],lang:()=>document.documentElement.lang})};
+fixture.photo.show();
+renderer.setAnimationLoop(()=>{emit('frame',.016);renderer.render(scene,ctx.photoMode?.camera??camera);emit('rendered');});
+</script></html>

@@ -18,7 +18,10 @@ test('illustration registry has every size and stable relative files',()=>{
  const arts=JSON.parse(read('assets/uikit/art.json'));assert.equal(arts.filter(a=>a.id.startsWith('C_job')).length,8);
  for(const a of arts)for(const size of [64,128,256])for(const ext of ['png','webp']){const p=a.sizes[size][ext];assert.ok(p.startsWith('assets/uikit/art/'));assert.ok(fs.statSync(p).size>0);}
 });
-test('graphics settings use shared kit and motion has a reduced alternative',()=>{
+test('graphics settings and D4 use shared kit with reduced motion',()=>{
  assert.match(read('index.html'),/css\/uikit\.css/);assert.match(read('index.html'),/id="settingsDialog" class="pc-kit pc-dialog"/);assert.match(read('css/uikit.css'),/prefers-reduced-motion:reduce/);
+ assert.match(read('index.html'),/<link rel="stylesheet" href="css\/uikit.css">/);
+ assert.equal((read('index.html').match(/href="css\/uikit\.css"/g)||[]).length,1);
+ assert.match(read('index.html'),/<link rel="stylesheet" href="css\/content4.css" data-game-css disabled>/);
  const p=JSON.parse(read('docs/uikit/provenance.json'));assert.ok(p.conservativeEstimateUsd<=p.capUsd);
 });

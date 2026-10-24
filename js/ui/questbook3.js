@@ -4,14 +4,33 @@ import { cdeImage } from './cde_art.js';
 import { VI, EN } from '../i18n_dot3q.js';
 import { questMarker } from '../quest_mapbridge.js';
 import { PASSPORT_IDS } from '../shared/quest3_catalog.js';
+import { storyPlayable } from '../shared/story3.js';
+export { storyPlayable };
 
 const TABS = Object.freeze(['story', 'jobs', 'daily', 'passport', 'collection']);
 const TAB_KINDS = Object.freeze({ story: ['main', 'side'], jobs: ['job'], daily: ['daily', 'weekly'], passport: [], collection: ['collection', 'achievement', 'season'] });
 const text = (x, lang) => typeof x === 'string' ? x : x?.[lang] ?? x?.vi ?? '';
 const dictionary = lang => lang === 'en' ? EN : VI;
 
-export function questBookModel({ catalog = [], progress = [], stamps = [], tab = 'story', filter = 'active', trackedId = null, tutorial = null, showAll = false, staging = false, landmarks = [] } = {}) {
-  const known = new Map((Array.isArray(progress) ? progress : []).map(p => [p.questId, p]));
+function currentCycle(q, now) {
+  const day = new Date(now + 7 * 3600000);
+  if (q.repeat?.mode === 'daily') return day.toISOString().slice(0, 10);
+  if (q.repeat?.mode === 'weekly') {
+    day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
+    return `week:${day.toISOString().slice(0, 10)}`;
+  }
+  if (q.repeat?.mode === 'cooldown') return `cooldown:${Math.floor(now / Math.max(1000, (q.repeat.cooldownS ?? 86400) * 1000))}`;
+  return 'once';
+}
+
+export function questBookModel({ catalog = [], progress = [], stamps = [], tab = 'story', filter = 'active', trackedId = null, tutorial = null, showAll = false, staging = false, landmarks = [], now = Date.now() } = {}) {
+  const known = new Map();
+  for (const p of Array.isArray(progress) ? progress : []) {
+    if (!p?.questId) continue;
+    const key = `${p.questId}:${p.cycle ?? 'once'}`;
+    const prior = known.get(key);
+    if (!prior || Date.parse(p.updatedAt) > Date.parse(prior.updatedAt)) known.set(key, p);
+  }
   const visible = (Array.isArray(catalog) ? catalog : []).filter(q => q && (q.status === 'live' || (staging && q.status === 'reviewed')));
   const accessible = showAll || tutorial?.finished || tutorial?.skipped?.length > 0;
   const step = Number(String(tutorial?.step ?? 'T13').replace('T', ''));
@@ -21,7 +40,7 @@ export function questBookModel({ catalog = [], progress = [], stamps = [], tab =
   const landmarkNames = new Map((Array.isArray(landmarks) ? landmarks : []).map(x => [x.id, x.name]));
   const rows = selected === 'passport'
     ? PASSPORT_IDS.map(id => ({ id, title: landmarkNames.get(id), stamp: stampSet.has(id) }))
-    : visible.filter(q => TAB_KINDS[selected]?.includes(q.kind)).map(q => ({ ...q, progress: known.get(q.id) ?? null }));
+    : visible.filter(q => TAB_KINDS[selected]?.includes(q.kind)).map(q => ({ ...q, progress: known.get(`${q.id}:${currentCycle(q, now)}`) ?? null }));
   const filtered = rows.filter(q => selected === 'passport' ? (filter === 'done' ? q.stamp : !q.stamp)
     : filter === 'done' ? ['done', 'claimed'].includes(q.progress?.status) : !['done', 'claimed'].includes(q.progress?.status));
   return { tabs: unlocked, tab: selected, rows: filtered, trackedId: filtered.some(q => q.id === trackedId) ? trackedId : null, showAll: !!showAll };
@@ -36,7 +55,7 @@ function element(tag, cls, label) {
 
 export function createQuestBook({ host, map2 = null, onTrack = () => {}, onAction = () => {}, onClose = () => {}, lang = 'vi' } = {}) {
   if (!host || typeof document === 'undefined') return null;
-  const shell = element('section', 'dot3q-book');
+  const shell = element('section', 'dot3q-book pc-kit pc-panel pc-glass');
   shell.setAttribute('role', 'dialog');
   shell.setAttribute('aria-modal', 'false');
   shell.hidden = true;
@@ -66,9 +85,12 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onActio
     shell.appendChild(tools);
     const list = element('div', 'dot3q-quest-list'); list.setAttribute('role', 'list');
     for (const q of model.rows) {
-      const card = element('article', 'dot3q-quest-card'); card.setAttribute('role', 'listitem');
+      const card = element('article', 'dot3q-quest-card pc-card'); card.setAttribute('role', 'listitem');
       const artwork = q.stamp === true ? cdeImage('stamp', q.id) : q.kind === 'job' ? cdeImage('job', q.jobId || q.target?.jobId) : null;
       if (artwork) card.appendChild(artwork);
+      else if (['achievement','season'].includes(q.kind)) {
+        const art = element('img'); art.src = 'assets/uikit/art/achievement-64.webp'; art.alt = ''; art.loading = 'lazy'; card.appendChild(art);
+      }
       const top = element('div', 'dot3q-quest-top'); top.appendChild(element('h3', '', q.stamp !== undefined ? text(q.title, currentLang) || q.id : text(q.title, currentLang)));
       const status = q.stamp !== undefined ? (q.stamp ? d.done : d.active) : ['done', 'claimed'].includes(q.progress?.status) ? d.done : d.active;
       top.appendChild(element('span', 'dot3q-status', status)); card.appendChild(top);
@@ -76,9 +98,9 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onActio
         card.appendChild(element('p', '', text(q.summary, currentLang)));
         const step = q.steps?.find(s => s.id === q.progress?.stepId) ?? q.steps?.[0];
         if (step) card.appendChild(element('p', 'dot3q-step', text(step.text, currentLang)));
-        const action = q.progress?.status === 'done' ? 'claim' : !q.progress || q.progress.status === 'locked' ? 'start' : null;
+        const action = q.progress?.status === 'done' ? 'claim' : !q.progress || q.progress.status === 'locked' ? 'start' : storyPlayable(q) ? 'play' : null;
         if (action) {
-          const b = element('button', 'dot3q-track', currentLang === 'en' ? (action === 'claim' ? 'Claim reward' : 'Accept quest') : (action === 'claim' ? 'Nhận thưởng' : 'Nhận nhiệm vụ'));
+          const b = element('button', 'dot3q-track pc-btn', currentLang === 'en' ? (action === 'claim' ? 'Claim reward' : action === 'play' ? 'Continue' : 'Accept quest') : (action === 'claim' ? 'Nhận thưởng' : action === 'play' ? 'Làm tiếp' : 'Nhận nhiệm vụ'));
           b.type = 'button'; b.addEventListener('click', () => onAction(action, q)); card.appendChild(b);
         }
         const target = step?.target?.landmarkId;

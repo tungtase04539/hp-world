@@ -10,15 +10,16 @@ const dialogues = read('dialogues').dialogues;
 test('story: nine reviewed scenes retain the persisted event contract', () => {
   const npcs = ['man_ga', 'nghiem_buu', 'thao_hoa', 'loc_ho', 'truc_so', 'truc_so', 'truc_so', 'loc_ho', 'man_ga'];
   const kinds = ['collect', 'photo', 'deliver', 'photo', 'collect', 'deliver', 'collect', 'photo', 'goto'];
-  const landmarks = ['station', 'postoffice', 'quanhoa', 'lake', 'market', 'museum', 'dennghe', 'bridge', 'opera'];
+  const landmarks = ['station', 'postoffice', 'quanhoa', 'lake', 'market', 'museum', 'dennghe', 'opera', 'opera'];
   assert.equal(quests.length, 9);
   quests.forEach((q, i) => {
     assert.equal(q.status, 'reviewed');
-    assert.equal(q.version, 1);
+    assert.equal(q.version, i===0||i===7?4:3); // D4 adds desk notes, bounded waits and physical comparison errands.
     assert.deepEqual(validateQuest(q).errors, []);
     assert.equal(q.giver.npcId, npcs[i]);
     assert.equal(q.dialogueId, `dialogue.${Math.floor(i / 3) + 1}_${i % 3 + 1}`);
-    assert.deepEqual(q.steps.map(s => s.id), i === 7 ? ['opening', 'evening', 'search', 'closing'] : ['opening', 'search', 'closing']);
+    assert.deepEqual(q.steps.filter(s=>!s.id.startsWith('d4_')).map(s => s.id), i === 7 ? ['opening', 'evening', 'search', 'closing'] : ['opening', 'search', 'closing']);
+    assert.equal(q.steps.filter(s=>s.id.startsWith('d4_')).length,i<5?1:0);
     const search = q.steps.find(s => s.id === 'search');
     assert.equal(search.kind, kinds[i]);
     assert.deepEqual(search.target, { landmarkId: landmarks[i], radiusM: 25 });

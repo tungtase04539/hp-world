@@ -987,10 +987,10 @@ function animate(ts) {
   if (!perfStatic) time += dt;
 
   if (started) {
-    const modal = ui.isAnyModalOpen();
+    const modal = ui.isAnyModalOpen() || !!gameCtx.photoMode;
 
     if (consumeEscape()) { if (!ui.closeTopModal() && cine.active) cine.stop(); }   // Esc: đóng bảng trên cùng
-    if (consumeInteract() && !cine.active) handleInteract();   // free-cam đạo diễn dùng E để bay lên — không tương tác
+    if (consumeInteract() && !cine.active && !gameCtx.photoMode) handleInteract();   // free-cam đạo diễn dùng E để bay lên — không tương tác
     if (modal || cine.active) consumeJump();   // Space bấm lúc mở bảng/đạo diễn không được "để dành" thành cú nhảy
 
     if (cine.active) {
@@ -1167,7 +1167,7 @@ function animate(ts) {
   // Trước Start: chưa vẽ cho tới khi compileAsync xong (driver biên dịch song song, khung đầu không khựng giây) —
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
-  const rcam = (window.__hp && window.__hp._aerialCam) || camera;
+  const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);

@@ -7,11 +7,12 @@ import { setQuest3Entitlements } from './ui/wardrobe.js';
 import { TUTORIAL_SIGNALS } from './onboarding3.js';
 import { JOB_IDS } from './shared/quest3_catalog.js';
 import { photoHeading } from './quest3_adapters.js';
+import { icon } from './ui/port-kit.js';
 
 const HINTS_KEY = 'hp3d.quest3.hints';
 const copy = (vi, en) => tx({ vi, en });
 const button = (host, label, run) => {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pc-btn'; b.textContent = label;
   b.onclick = run; host.appendChild(b); return b;
 };
 const jobNames = {
@@ -35,7 +36,7 @@ export async function init(ctx) {
   const entered = new Map();
   const host = document.createElement('div'); host.id = 'dot3q-host'; host.hidden = true;
   document.body.appendChild(host);
-  const menu = document.createElement('section'); menu.className = 'dot3q-menu'; menu.hidden = true; host.appendChild(menu);
+  const menu = document.createElement('section'); menu.className = 'dot3q-menu pc-kit pc-panel pc-glass'; menu.hidden = true; host.appendChild(menu);
   const notice = document.createElement('p'); notice.setAttribute('role', 'status'); menu.appendChild(notice);
   const actions = document.createElement('div'); menu.appendChild(actions);
   const solo = !online ? createTutorialSolo({ returning: ctx.returning, savedPosition: ctx.returning ? ctx.pState.pos : null,
@@ -46,10 +47,26 @@ export async function init(ctx) {
   const tutorial = () => online ? onboarding : solo.state.onboarding;
   const playLandmarks = ctx.signs.map(s => s.lm);
   const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
-  let book, story;
-  async function openStory() {
+  let book, story, photo;
+  async function openPhoto() {
     try {
-      const names = ['dialogues', ...(!online && !ctx.quest3Content.main ? ['main'] : [])];
+      // Online catalogs omit already claimed achievements; load their public
+      // labels so owned titles never degrade to internal IDs in the photo UI.
+      if (!ctx.quest3Content.collections) {
+        const response=await fetch('./content/dot3q/collections.json',{signal:AbortSignal.timeout(5000)});
+        if (!response.ok) throw new Error('cosmetic_labels_unavailable');
+        ctx.quest3Content.collections=await response.json();
+      }
+      if (!photo) {
+        const { createPhotoMode } = await import('./ui/photo4.js');
+        photo = createPhotoMode({ ctx, lang: () => lang, entitlements: () => online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements });
+      }
+      menu.hidden = true; book?.hide(); story?.hide(); photo.show();
+    } catch (_) { ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
+  }
+  async function openStory(id) {
+    try {
+      const names = ['dialogues', ...(!online ? ['main','side','daily','weekly','season','collections'] : [])];
       const entries = await Promise.all(names.filter(name => !ctx.quest3Content[name]).map(async name => {
         const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
         if (!response.ok) throw new Error('quest_content_unavailable');
@@ -67,7 +84,7 @@ export async function init(ctx) {
           progress: () => online ? data?.progress ?? [] : Object.values(solo.state.quests),
           receive: state => { data = { ...state, catalog: state.catalog ?? data?.catalog }; }, refresh: render, lang: () => lang });
       }
-      menu.hidden = true; panel.hide(); book?.hide(); story.show();
+      menu.hidden = true; panel.hide(); book?.hide(); story.show(id);
     } catch (_) { unavailable(); }
   }
   const { createPracticeUI } = await import('./ui/tutorial3_practice.js');
@@ -76,13 +93,16 @@ export async function init(ctx) {
     try {
       story?.hide();
       await solo?.enableQuests();
-      const { createQuestBook, questAction } = await import('./ui/questbook3.js');
+      const { createQuestBook, questAction, storyPlayable } = await import('./ui/questbook3.js');
       if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: render, onAction: async (kind, q) => {
         if (busy) return; busy = true;
-        try { await questAction(kind, q, { qnet, solo, gameHour: ctx.dayNight.hours }); emit('demo:quest',{id:q.id,action:kind}); render(); } catch (_) { unavailable(); } finally { busy = false; }
+        try {
+          if (storyPlayable(q)) await openStory(q.id);
+          else { await questAction(kind,q,{qnet,solo,gameHour:ctx.dayNight.hours});emit('demo:quest',{id:q.id,action:kind});render(); }
+        } catch (_) { unavailable(); } finally { busy = false; }
       } });
-      if (!online && !ctx.quest3Content.main) {
-        const entries = await Promise.all(['main', 'side', 'daily', 'weekly', 'jobs', 'collections'].map(async name => {
+      if (!online) {
+        const entries = await Promise.all(['main', 'side', 'daily', 'weekly', 'jobs', 'collections', 'season'].filter(name => !ctx.quest3Content[name]).map(async name => {
           const r = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
           if (!r.ok) throw new Error('quest_content_unavailable');
           return [name, await r.json()];
@@ -145,6 +165,7 @@ export async function init(ctx) {
     }
     button(actions, copy('Sổ nhiệm vụ · Xem tất cả', 'Quest book · Show all'), openBook);
     button(actions, copy('Chơi truyện thành phố', 'Play the city story'), openStory).dataset.storyOpen = 'menu';
+    button(actions, copy('Chụp ảnh Phố Cảng', 'Pho Cang photography'), openPhoto).prepend(icon('camera'));
     button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
     button(actions, copy('Tắt gợi ý nhập môn', 'Turn off introduction hints'), () => { prefs(true); closeMenu(); });
     for (const id of JOB_IDS) {
@@ -183,7 +204,7 @@ export async function init(ctx) {
   function bookData(all) {
     return { catalog: catalog(), progress: online ? data?.progress ?? [] : Object.values(solo.state.quests),
       stamps: online ? data?.stamps ?? [] : solo.state.passport, tutorial: tutorial(), showAll: all,
-      landmarks: playLandmarks };
+      landmarks: playLandmarks, staging: ['localhost','127.0.0.1','[::1]'].includes(location.hostname) && new URLSearchParams(location.search).get('quest3Staging') === '1' };
   }
   function render() {
     if (!started) return;
@@ -269,6 +290,6 @@ export async function init(ctx) {
       }
       render(); if (choice) openMenu();
     },
-    destroy() { for (const fn of off) fn(); story?.destroy(); host.remove(); launcher.remove(); },
+    destroy() { for (const fn of off) fn(); story?.destroy(); photo?.destroy(); host.remove(); launcher.remove(); },
   });
 }

@@ -13,8 +13,13 @@ test('solo opening control follows an NPC closing while its conversation remains
     e.replaceChildren = () => { for (const c of [...e.children]) e.removeChild(c); };
     return e;
   };
+  document.createElementNS = (_ns, tag) => document.createElement(tag);
+  // SVG kit icons now prepend to action buttons in the real UI.
+  const prototype = Object.getPrototypeOf(document.body);
+  prototype.prepend = function (el) { this.insertBefore(el, this.firstChild); };
   const q = JSON.parse(fs.readFileSync(new URL('../../content/dot3q/main.json', import.meta.url))).quests[0];
   q.status = 'live';
+  delete q.deskFallback; // Exercise scheduled dialogue, independently of D4 written notes.
   const dayNight = { hours: 16.99, t: 16.99 / 24, clockString: '16:59' };
   const ui = createStoryUI({ host: document.body, ctx: { dayNight, pState: { pos: { x: 6, z: 4 } },
     signs: [{ lm: { id: 'station', x: 0, z: 0 } }],

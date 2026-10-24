@@ -2,7 +2,7 @@
   "quests": [
     {
       "id": "side.station",
-      "version": 1,
+      "version": 2,
       "kind": "side",
       "status": "reviewed",
       "phase": "personal",
@@ -36,7 +36,7 @@
         },
         {
           "id": "finish",
-          "kind": "interact",
+          "kind": "talk",
           "text": {
             "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
             "en": "Done; the neighborhood has one more cheerful story."
@@ -47,11 +47,12 @@
           }
         }
       ],
-      "rewards": {}
+      "rewards": {},
+      "deskFallback": true
     },
     {
       "id": "side.opera",
-      "version": 1,
+      "version": 2,
       "kind": "side",
       "status": "reviewed",
       "phase": "personal",
@@ -96,11 +97,12 @@
           }
         }
       ],
-      "rewards": {}
+      "rewards": {},
+      "deskFallback": true
     },
     {
       "id": "side.quanhoa",
-      "version": 1,
+      "version": 2,
       "kind": "side",
       "status": "reviewed",
       "phase": "personal",
@@ -134,7 +136,7 @@
         },
         {
           "id": "finish",
-          "kind": "interact",
+          "kind": "talk",
           "text": {
             "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
             "en": "Done; the neighborhood has one more cheerful story."
@@ -145,11 +147,12 @@
           }
         }
       ],
-      "rewards": {}
+      "rewards": {},
+      "deskFallback": true
     },
     {
       "id": "side.lake",
-      "version": 1,
+      "version": 2,
       "kind": "side",
       "status": "reviewed",
       "phase": "personal",
@@ -194,11 +197,12 @@
           }
         }
       ],
-      "rewards": {}
+      "rewards": {},
+      "deskFallback": true
     },
     {
       "id": "side.market",
-      "version": 1,
+      "version": 2,
       "kind": "side",
       "status": "reviewed",
       "phase": "personal",
@@ -232,7 +236,7 @@
         },
         {
           "id": "finish",
-          "kind": "interact",
+          "kind": "talk",
           "text": {
             "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
             "en": "Done; the neighborhood has one more cheerful story."
@@ -243,11 +247,12 @@
           }
         }
       ],
-      "rewards": {}
+      "rewards": {},
+      "deskFallback": true
     },
     {
       "id": "side.museum",
-      "version": 1,
+      "version": 2,
       "kind": "side",
       "status": "reviewed",
       "phase": "personal",
@@ -292,7 +297,815 @@
           }
         }
       ],
-      "rewards": {}
+      "rewards": {},
+      "deskFallback": true
+    },
+    {
+      "id": "side.d4.1",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Mẩu vé gấp làm dấu sách",
+        "en": "A folded ticket bookmark"
+      },
+      "summary": {
+        "vi": "Cầu Đất · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Cầu Đất · A small errand to share."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Gấp tờ vé mẫu thành dấu sách, rồi đưa lại bàn tin.",
+            "en": "Fold the sample ticket into a bookmark and return it."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Cầu Đất"
+    },
+    {
+      "id": "side.d4.2",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Phong bì chưa dán",
+        "en": "The unsealed envelope"
+      },
+      "summary": {
+        "vi": "Máy Tơ · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Máy Tơ · A small errand to share."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "postoffice",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn, gấp nắp phong bì để người sau mở dễ.",
+            "en": "Read the note and fold the flap so the next reader can open it."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Máy Tơ"
+    },
+    {
+      "id": "side.d4.3",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Bó hoa bằng giấy nháp",
+        "en": "Scrap-paper flowers"
+      },
+      "summary": {
+        "vi": "Gia Viên · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Gia Viên · A small errand to share."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem mẫu hoa giấy ở bảng, giữ lại mặt trắng để viết lời nhắn.",
+            "en": "Inspect the paper flower and keep its blank side for a note."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Gia Viên"
+    },
+    {
+      "id": "side.d4.4",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghế khô cạnh hiên",
+        "en": "A dry seat by the awning"
+      },
+      "summary": {
+        "vi": "Tam Bạc · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Tam Bạc · A small errand to share."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem chỗ đặt ghế dưới bảng tin, đọc lời mời ngồi nghỉ.",
+            "en": "Inspect the seat by the board and read its invitation to rest."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Tam Bạc"
+    },
+    {
+      "id": "side.d4.5",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Chiếc cân không cần hàng",
+        "en": "A scale without goods"
+      },
+      "summary": {
+        "vi": "Phan Bội Châu · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Phan Bội Châu · A small errand to share."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc mẩu giấy chỉ cách gói hàng, không cân hay mua đồ thật.",
+            "en": "Read the wrapping instructions without weighing or buying goods."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Phan Bội Châu"
+    },
+    {
+      "id": "side.d4.6",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Góc ảnh chừa lối đi",
+        "en": "A picture with room to pass"
+      },
+      "summary": {
+        "vi": "Hoàng Văn Thụ · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Hoàng Văn Thụ · A small errand to share."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "cathedral",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc bảng ở điểm công cộng, chọn góc ảnh không chắn cửa.",
+            "en": "Read the public board and choose a view clear of the entrance."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Hoàng Văn Thụ"
+    },
+    {
+      "id": "side.d4.7",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Tấm bìa đỡ góc sổ",
+        "en": "A cover supporting the page"
+      },
+      "summary": {
+        "vi": "Minh Khai · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Minh Khai · A small errand to share."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "museum",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Nhặt tấm bìa mẫu ở bảng tin, mang về lót trang sổ.",
+            "en": "Collect the sample cover at the board and return it to support the book."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Minh Khai"
+    },
+    {
+      "id": "side.d4.8",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Dây giày buộc lại",
+        "en": "A shoelace retied"
+      },
+      "summary": {
+        "vi": "Thượng Lý · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Thượng Lý · A small errand to share."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "bridge",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở mốc chân cầu; ngồi nghỉ ở chỗ an toàn rồi quay lại.",
+            "en": "Read the note at the public bridge marker and return along the safe route."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Thượng Lý"
+    },
+    {
+      "id": "side.d4.9",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Nhãn túi quay ra ngoài",
+        "en": "A visible bag label"
+      },
+      "summary": {
+        "vi": "Vạn Mỹ · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Vạn Mỹ · A small errand to share."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "port",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Tìm nhãn túi mẫu ở bảng công cộng, không vào khu cảng làm việc.",
+            "en": "Find the sample label at the public board; stay outside working port areas."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Vạn Mỹ"
+    },
+    {
+      "id": "side.d4.10",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Túi giấy giữ khô",
+        "en": "A dry paper pouch"
+      },
+      "summary": {
+        "vi": "An Biên · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "An Biên · A small errand to share."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "dennghe",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc cách gấp túi ở bảng công cộng bên ngoài, giữ lối vào thông thoáng.",
+            "en": "Read the pouch fold at the outside public board and keep the entrance clear."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "An Biên"
+    },
+    {
+      "id": "side.d4.11",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Cúc áo có sợi chỉ vàng",
+        "en": "A button with yellow thread"
+      },
+      "summary": {
+        "vi": "Hàng Kênh · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Hàng Kênh · A small errand to share."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "dinhhk",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Nhặt mẫu cúc ở bảng, quay về hỏi chuyện buổi vá áo.",
+            "en": "Collect the sample button at the board and ask about the mending afternoon."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Hàng Kênh"
+    },
+    {
+      "id": "side.d4.12",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Tờ giấy làm quạt",
+        "en": "A paper fan"
+      },
+      "summary": {
+        "vi": "Dư Hàng · Một việc nhỏ, có người chờ để cùng làm.",
+        "en": "Dư Hàng · A small errand to share."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "opening",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Có món này, bạn xem giúp mình nhé.",
+            "en": "Could you help me look at this?"
+          }
+        },
+        {
+          "id": "search",
+          "kind": "collect",
+          "target": {
+            "landmarkId": "chuahang",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem nếp gấp quạt ở bảng công cộng bên ngoài rồi mang mẫu về.",
+            "en": "Inspect the fan fold at the outside public board and return the sample."
+          }
+        },
+        {
+          "id": "closing",
+          "kind": "deliver",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
+            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Dư Hàng"
+    },
+    {
+      "id": "side.d4.bridge_lights",
+      "version": 2,
+      "kind": "side",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Lúc khác ra cầu",
+        "en": "The bridge another time"
+      },
+      "summary": {
+        "vi": "Muốn thì ra cầu Hoàng Văn Thụ xem thêm. Chụp ban ngày hoặc ghé khi trời tối; việc ghép sổ không phải chờ chuyến đi này.",
+        "en": "Visit Hoang Van Thu bridge whenever you like, by day or after dark. Assembling the book does not depend on this outing."
+      },
+      "giver": {
+        "npcId": "loc_ho"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "view",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "bridge",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem lối đi và hình cầu ở mốc công cộng; đọc bảng thay ảnh cũng được.",
+            "en": "Observe the path and bridge at the public marker; reading the board counts too."
+          }
+        },
+        {
+          "id": "report",
+          "kind": "talk",
+          "target": {
+            "npcId": "loc_ho",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay về kể chú Lộc góc nào dễ nhận đường.",
+            "en": "Return and tell Mr. Loc which view makes the path clear."
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": true,
+      "neighborhood": "Thượng Lý"
     }
   ]
 }
