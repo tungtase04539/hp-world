@@ -1,3 +1,4 @@
+import { supabaseUser, reconcileSupabaseAccounts } from './supabase_user.js';
 // api/auth.js — OWNER: S2. Guest accounts with invite codes, refresh-token rotation, recovery codes (SPEC §3.1),
 // plus the self-declared age band (Đợt 0 / DOT0_SPEC §2.6, D0-3).
 //   POST /v1/auth/guest   {nickname, deviceId, inviteCode, appearance?, ageBand} → 200 {accessToken, accessExpiresIn,
@@ -168,6 +169,7 @@ export async function purgeRefreshTokens(db) {
 export function register(app) {
   const log = app.log.child({ mod: 'auth' });
   const { config, db } = app;
+  if (config.db.schema === 'game') app.timers.every(2000, 'supabase_account_reconcile', () => reconcileSupabaseAccounts(app));
   const auth = createAuth({ config, db });
   const m = app.metrics.counter('auth_total', 'auth API results');
   const rl = () => app.get('ratelimit');
@@ -188,6 +190,15 @@ export function register(app) {
   // ---- POST /v1/auth/guest ----------------------------------------------------------------------------------------
   app.http.post('/v1/auth/guest', async (req) => {
     const b = req.json && typeof req.json === 'object' ? req.json : {};
+    const supabase = config.db.schema === 'game' ? await supabaseUser(config, b.supabaseAccessToken) : null;
+    if (supabase) {
+      const existing = await db.one(`SELECT a.*, c.nickname, c.discriminator, c.display_name FROM accounts a JOIN characters c ON c.account_id=a.id WHERE a.id=$1`, [supabase.id]);
+      if (existing) {
+        if (existing.status !== 'active' || !canPlay(existing.age_band)) throw httpError(403, 'banned');
+        const refresh = await db.tx(q => auth.newRefresh(q, existing.id, null));
+        return auth.session(existing, refresh);
+      }
+    }
     if (app.has('operations')) await app.get('operations').registration(req, b);
     const nickRaw = str(b.nickname, 64);
     const deviceId = str(b.deviceId, 64);
@@ -226,9 +237,9 @@ export function register(app) {
             inviteId = inv.id;
           }
           // Only the age BAND is stored; every other field of the body (birthYear, phone, …) is ignored, never logged.
-          const acc = await q.one(`INSERT INTO accounts (kind, invite_id, recovery_hash, recovery_hash_v, last_seen, age_band, age_set_at)
-              VALUES ('guest', $1, $2, 2, now(), $3, now())
-              RETURNING id, kind, age_band`, [inviteId, recoveryHash(recovery), ageBand]);
+          const acc = await q.one(`INSERT INTO accounts (id, kind, invite_id, recovery_hash, recovery_hash_v, last_seen, age_band, age_set_at)
+              VALUES ($4, 'guest', $1, $2, 2, now(), $3, now())
+              RETURNING id, kind, age_band`, [inviteId, recoveryHash(recovery), ageBand, supabase?.id || crypto.randomUUID()]);
           await q.query(`INSERT INTO identities (provider, subject, account_id) VALUES ('device', $1, $2) ON CONFLICT DO NOTHING`, [deviceId, acc.id]);
           const taken = await q.query('SELECT discriminator FROM characters WHERE lower(nickname) = lower($1)', [nickname]);
           if (taken.rows.length >= 10000) throw httpError(409, AUTH_ERR.NICK_TAKEN);

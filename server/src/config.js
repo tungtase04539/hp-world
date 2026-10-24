@@ -175,7 +175,8 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
   };
   if (secrets.adminToken.length < 24) throw new Error('config: ADMIN_TOKEN must be ≥ 24 characters');
 
-  const dbUrl = g.str('DB_URL', '');
+  const dbUrlFile = g.str('DB_URL_FILE', '');
+  const dbUrl = dbUrlFile ? fs.readFileSync(dbUrlFile, 'utf8').trim() : g.str('DB_URL', '');
   const dbDriver = g.oneOf('DB_DRIVER', dbUrl ? 'pg' : 'pglite', ['pg', 'pglite']);
   if (dbDriver === 'pg' && !dbUrl) throw new Error('config: DB_DRIVER=pg needs DB_URL');
 
@@ -236,9 +237,15 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     db: {
       driver: dbDriver,
       url: dbUrl,
+      urlFile: dbUrlFile,
+      schema: g.oneOf('DB_SCHEMA', 'public', ['public', 'game']),
+      requireSsl: g.str('DB_SCHEMA', 'public') === 'game',
+      caFile: g.str('DB_CA_FILE', ''),
+      migrate: g.bool('DB_MIGRATE', g.str('DB_SCHEMA', 'public') !== 'game'),
       pgliteDir: g.str('PGLITE_DIR', path.join(SERVER_ROOT, 'data', 'pglite')),   // 'memory' = in-process, volatile
-      poolMax: g.int('DB_POOL_MAX', 10, 1, 200),
+      poolMax: g.int('DB_POOL_MAX', g.str('DB_SCHEMA','public') === 'game' ? 4 : 10, 1, g.str('DB_SCHEMA','public') === 'game' ? 8 : 200),
     },
+    storage: { configFile: g.str('SUPABASE_CONFIG_FILE', ''), keyFile: g.str('SUPABASE_SERVICE_ROLE_FILE', ''), bucket: g.str('SUPABASE_PRIVATE_BUCKET', 'game-private') },
     secrets,
     demo: { public: g.bool('DEMO_PUBLIC', false), perIpDay: g.int('REGISTER_PER_IP_DAY', 10, 1, 1000), wsPerIp: g.int('WS_PER_IP', 64, 1, 1000), siteKey: g.str('TURNSTILE_SITE_KEY', ''), hostname: g.str('TURNSTILE_HOSTNAME', ''), via: g.str('TURNSTILE_VIA', '') },
     capacity: g.int('CAPACITY', g.bool('DEMO_PUBLIC', false) ? 500 : CAPACITY_DEFAULT, 1, 100000),
@@ -355,5 +362,5 @@ export function publicConfig(cfg) {
   const { secrets, ...rest } = cfg;
   const red = {};
   for (const [k, v] of Object.entries(secrets)) red[k] = v ? '[set]' : '';
-  return { ...rest, secrets: red, db: { ...cfg.db, url: cfg.db.url ? cfg.db.url.replace(/\/\/([^:@/]+):[^@]*@/, '//$1:***@') : '' } };
+  return { ...rest, secrets: red, db: { ...cfg.db, url: cfg.db.url ? '[set]' : '' } };
 }

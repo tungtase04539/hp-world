@@ -4,6 +4,7 @@
 // Each file runs in its own transaction under a transaction-level advisory lock (safe with several processes) and is
 // recorded in schema_migrations with a sha256 checksum. Editing an applied file only logs a warning: add a new file.
 import fs from 'node:fs';
+import { protectGameSchema } from './security.js';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -22,19 +23,23 @@ export function listMigrations(dir = MIGRATIONS_DIR) {
     const version = Number(m[1]);
     if (seen.has(version)) throw new Error(`migrate: duplicate version ${m[1]}: ${seen.get(version)} and ${f}`);
     seen.set(version, f);
-    const sql = fs.readFileSync(path.join(dir, f), 'utf8');
+    const sql = fs.readFileSync(path.join(dir, f), 'utf8').replace(/^\uFEFF/, '');
     out.push({ version, name: f, sql, checksum: crypto.createHash('sha256').update(sql.replace(/\r\n/g, '\n')).digest('hex') });
   }
   return out;
 }
 
 export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
-  await db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
+  await db.tx(async q => {
+    await q.query('SELECT pg_advisory_xact_lock($1)', [LOCK_KEY]);
+    await q.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
     version integer PRIMARY KEY,
     name text NOT NULL,
     checksum text NOT NULL,
     applied_at timestamptz NOT NULL DEFAULT now()
   )`);
+    if (db.schema === 'game') await protectGameSchema(q);
+  });
   const list = listMigrations(dir);
   const applied = [];
   for (const m of list) {
@@ -46,6 +51,7 @@ export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
         return false;
       }
       await q.exec(m.sql);
+      if (db.schema === 'game') await protectGameSchema(q);
       await q.query('INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)', [m.version, m.name, m.checksum]);
       return true;
     });
@@ -53,4 +59,13 @@ export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
   }
   const cur = await db.one('SELECT max(version) AS v FROM schema_migrations');
   return { applied, current: cur?.v ?? 0 };
+}
+
+// Runtime role has no DDL or migration-table write privileges. Fail closed on schema drift.
+export async function verifyMigrations(db) {
+  const rows = (await db.query('SELECT version, checksum FROM schema_migrations')).rows;
+  for (const m of listMigrations()) {
+    if (!rows.some(r => r.version === m.version && r.checksum === m.checksum)) throw new Error(`Database migration required: ${m.name}`);
+  }
+  return { applied: [], current: Math.max(0, ...rows.map(r => r.version)) };
 }

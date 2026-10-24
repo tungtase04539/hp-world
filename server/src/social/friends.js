@@ -374,6 +374,12 @@ export function register(app, social) {
     await cacheAdd(b, a, res.fnoB, via, res.since);
     const viaArg = via === 'code' ? 1 : 0;
     const sA = social.sessionOf(a), sB = social.sessionOf(b);
+    // Await lazy block hydration before acknowledging a new friendship. With a networked PG driver,
+    // an immediate DM to an offline friend must not mistake an unfinished block read for NOT_FRIEND.
+    const chat = chatSvc();
+    if ((sA || sB) && typeof chat?.loadAccount === 'function') {
+      await Promise.all([chat.loadAccount(a), chat.loadAccount(b)]);
+    }
     // Chỉ hỏi danh sách chặn khi có ít nhất một bên đang online — chat.blocks() nạp lười và giữ RAM theo tài khoản.
     const blocked = sA || sB ? social.blocked(a, b) : false;
     if (sendSocial(sA, EVENT.FRIEND, [FRIEND_KIND.ADDED, res.fnoA, viaArg])) {
