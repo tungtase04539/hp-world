@@ -49,11 +49,20 @@ export async function init(ctx) {
   const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
   let book, story, photo;
   async function openPhoto() {
-    if (!photo) {
-      const { createPhotoMode } = await import('./ui/photo4.js');
-      photo = createPhotoMode({ ctx, lang: () => lang, entitlements: () => online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements });
-    }
-    menu.hidden = true; book?.hide(); story?.hide(); photo.show();
+    try {
+      // Online catalogs omit already claimed achievements; load their public
+      // labels so owned titles never degrade to internal IDs in the photo UI.
+      if (!ctx.quest3Content.collections) {
+        const response=await fetch('./content/dot3q/collections.json',{signal:AbortSignal.timeout(5000)});
+        if (!response.ok) throw new Error('cosmetic_labels_unavailable');
+        ctx.quest3Content.collections=await response.json();
+      }
+      if (!photo) {
+        const { createPhotoMode } = await import('./ui/photo4.js');
+        photo = createPhotoMode({ ctx, lang: () => lang, entitlements: () => online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements });
+      }
+      menu.hidden = true; book?.hide(); story?.hide(); photo.show();
+    } catch (_) { ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
   }
   async function openStory(id) {
     try {

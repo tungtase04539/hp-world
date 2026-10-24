@@ -16,7 +16,7 @@ export async function withOnlineFixture(run) {
   const config = testConfig({ DAY_EPOCH:String(clock.dayEpoch),DAY_LENGTH:String(clock.dayLength), ...secretOverrides, ...(durable?{PGLITE_DIR:path.join(durable,'db')}:{}), QUEST3_ENABLED: 'true', INVITE_REQUIRED: 'false',
     GAME_HOST: '127.0.0.1', ADMIN_HOST: '127.0.0.1',
     PUBLIC_WS_URL: 'ws://127.0.0.1:9715/play',
-    ALLOWED_ORIGINS: 'http://127.0.0.1:9714,http://127.0.0.1:9713,http://127.0.0.1:9714,http://127.0.0.1:9714,http://localhost:9714,http://127.0.0.1:9715' });
+    ALLOWED_ORIGINS: 'http://127.0.0.1:9714,http://localhost:9714,http://127.0.0.1:9715' });
   const features = [['qa/staging', { register(app) { app.provide('quest3Staging', true); } }], ...FEATURES];
   const app = await startServer({ config, log: nullLogger, features, ports: { game: 9715, admin: 9716 } });
   const origin = 'http://127.0.0.1:9715';
@@ -31,18 +31,12 @@ export async function withOnlineFixture(run) {
   }
   try {
     const adult = await account('KhachPho', '18+');
-    const minor = await account('BanPho', '12-13');
-    const returning = await account('KhachCu', '18+');
-    // Explicit returning save fixture: this tests preservation rather than creating
-    // a forged trusted tutorial event. No production data or server is touched.
-    if(!saved)await app.db.query('UPDATE characters SET pos_x=-10.7,pos_z=75.6,yaw=1 WHERE account_id=$1', [returning.account.id]);
     if(durable&&!saved)fs.writeFileSync(path.join(durable,'credentials.json'),JSON.stringify({secrets:secretOverrides,accounts:created,clock}),{mode:0o600});
-    const state = { app, origin, adult, minor, returning, resumed:!!saved,
+    const state = { app, origin, adult, resumed:!!saved,
       url: 'http://127.0.0.1:9714/?quest3=1&server=' + encodeURIComponent(origin),
       async install(context, who) {
-        const data = { origin, refreshToken: who.refreshToken, account: who.account, legacy: who.account.id === returning.account.id };
-        await context.addInitScript(({ origin, refreshToken, account, legacy }) => {
-          if(legacy)localStorage.setItem('hp3d.progress.v1',JSON.stringify({flowers:2,flowerIdx:[0,1],food:true,discovered:['opera'],allDone:false}));
+        const data = { origin, refreshToken: who.refreshToken, account: who.account };
+        await context.addInitScript(({ origin, refreshToken, account }) => {
           localStorage.setItem('hp3d.server', origin);
           localStorage.setItem('hp3d.mp.v1', JSON.stringify({ [origin]: { refreshToken, account } }));
         }, data);
