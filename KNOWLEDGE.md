@@ -1611,6 +1611,14 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### 24/10/2026 — D12a: nền UI kit Phố Cảng
+
+- Bộ độc lập, chưa áp dụng lên index/game: css/uikit*.css, js/ui/port-kit.js; token CSS/JSON đồng bộ qua tools/gen_uikit.py, Be Vietnam Pro đủ subset VI, chữ to 125% bằng data-pc-text (adapter D11), reduced-motion, nền kính dự phòng, mục tiêu chạm 44 px.
+- 65 SVG tự vẽ 24 px + 23 minh hoạ alpha PNG/WebP 256/128/64. Giữ 8 nghề/4 POI CDE, tạo 11 ảnh + một tờ phong cách GPT Image 2.5; dự toán bảo thủ 0,658410 USD / trần 5 USD, nguồn/usage/hash trong docs/uikit/provenance.json. Raw ở phaseD/art-source/d12a, chỉ dẫn xuất nhỏ allowlist đích danh vào code.
+- Mẫu tools/qa/uikit.html và hud.html có desktop/portrait/landscape, thao tác keyboard, radial, mic/chat/Google fixture, minimap xoay, đi dạo gọn và chụp ảnh ẩn HUD. D12b mới nối màn và hành động thật. Hướng dẫn UI_KIT.md (bản sao phaseD/UI_KIT.md), tờ phaseD/uikit_contact.jpg.
+- QA qua tools/qa/d12a.sh + gpulock igpu, http.server 9652 và finally/trap; thư viện 4 test đạt, browser 4 kích thước + chữ to, diag full/lite 0 lỗi JS. Đã khôi phục keep và GLB thiếu từ repo chính chỉ để QA, không đổi ASSETS_SHA. Pages giữ xác minh byte/hash cho cả fullbleed D7b và minh hoạ D12a, không mở ngoại lệ ảnh theo thư mục. Xem docs/uikit/REVIEW.md.
+
+
 - **2026-10-24 (D7b — ảnh bìa full màn):** GPT Image 2 masked outpainting thay vùng xanh có sẵn trong raw D7; 16:9/21:9/9:16 → `assets/brand/fullbleed-*` AVIF/WebP. Cùng `<picture>` theo aspect ratio cho welcome/title/loading; cover + neo giữ hai nhân vật, gradient mềm + kính có fallback. GPU chuyển vào Cài đặt → Chẩn đoán, modal chặn điều khiển; nhắc xoay chỉ sau title. Logo PNG sẵn có giảm transfer. `tools/gen_fullbleed.mjs`, `tools/qa/d7b_capture.mjs` + `d7b_runtime.mjs`; gpulock igpu + .sh trap, HTTP 9647. Đã xem 12 ảnh/sáu kích thước + runtime desktop/portrait, 0 lỗi JS, TIER 1 Radeon 890M; Lighthouse 89 performance/100 accessibility, contrast pass, TBT 0. `phaseD/fullbleed_contact.jpg`; prompt/hash/accounting `docs/brand/d7b-provenance.json`, chi tiết `docs/brand/D7b.md`. 3 request medium, dự phòng $3 (CLI không lưu usage nên chưa có billed cost), không tạo thêm hai cảnh tùy chọn. Brand release check đạt, Pages 36/37 (bài Cloudflare bị HPW_NO_DEPLOY=1 chặn đúng môi trường). Không push/deploy.
 
 

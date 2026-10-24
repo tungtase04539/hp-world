@@ -166,6 +166,19 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
     assert.ok(paths.includes(record.path), record.path);
     BRAND_IMAGES.add(record.path); PHOTO_OK.add(record.path);
   }
+  // D7b outpainted covers and D12a original UI illustrations have exact,
+  // hashed provenance too. Keep the same strict checks as brand images.
+  for (const [file,prefix] of [['docs/brand/d7b-provenance.json','assets/brand/fullbleed-'],['docs/uikit/provenance.json','assets/uikit/art/']]) {
+    const evidence=JSON.parse(fs.readFileSync(path.join(ROOT,file),'utf8'));
+    for (const record of evidence.webDerivatives) {
+      assert.ok(record.path.startsWith(prefix) && rules.exact.has(record.path.toLowerCase()),record.path);
+      const bytes=execFileSync('git',['-C',ROOT,'show',`HEAD:${record.path}`],{maxBuffer:1<<26});
+      assert.equal(bytes.length,record.bytes,record.path);
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256,record.path);
+      assert.ok(paths.includes(record.path),record.path);
+      PHOTO_OK.add(record.path);BRAND_IMAGES.add(record.path);
+    }
+  }
   assert.ok(!paths.some((x) => !PHOTO_OK.has(x) && (/^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x))));
   // PNG duy nhất được phát hành: biểu tượng PWA của Đợt 0 (D0-11) — ghi ĐÍCH DANH trong manifest, nằm ở assets/icons/, và
   // TỪNG BYTE trùng bản tools/gen_icons.mjs vẽ lại ngay bây giờ (hình tự dựng bằng đa giác, không phải ảnh chụp/ảnh Google).

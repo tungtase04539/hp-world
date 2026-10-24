@@ -29,5 +29,37 @@
       "sha256": "863cd7c9e7916e39088f80785b13dd5509038f0f0a9849ff2c3b2366ca2d81fd",
       "maskSha256": "140f25bec5d0877e60e614a8064e1278002ff0f1c2ccbb0e0bc46982960419e8"
     }
+  ],
+  "webDerivatives": [
+    {
+      "path": "assets/brand/fullbleed-mobile.avif",
+      "bytes": 184060,
+      "sha256": "2b4e9c2d77b621ee3ea753eb5c04582e84c002ba16c431da0e27f807f567a54b"
+    },
+    {
+      "path": "assets/brand/fullbleed-mobile.webp",
+      "bytes": 311834,
+      "sha256": "c8f2136850f934ed2ee40ec9757257e5dc180b2ac87678ff1e85da4636332c93"
+    },
+    {
+      "path": "assets/brand/fullbleed-ultra.avif",
+      "bytes": 337278,
+      "sha256": "7d287e1b91c0c0a93808a2653fb3e06879dd96bf59d08ac12c8833dacb57517b"
+    },
+    {
+      "path": "assets/brand/fullbleed-ultra.webp",
+      "bytes": 643050,
+      "sha256": "1ef0755c0a01dca090a9ed7dc1e257d857612572223b53cf69a2d4dfb99c59f4"
+    },
+    {
+      "path": "assets/brand/fullbleed-wide.avif",
+      "bytes": 297928,
+      "sha256": "1c95fa933bdbcb1ed4a54faf8dc0282b88d31d0553f73dbaa8bf3aa87feecff9"
+    },
+    {
+      "path": "assets/brand/fullbleed-wide.webp",
+      "bytes": 539978,
+      "sha256": "2a79d42768c019e2b9765bd26b58624eee078734055685d8a2a8ec1eace4c478"
+    }
   ]
 }
