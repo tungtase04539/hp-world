@@ -29,6 +29,7 @@ import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
 import { chooseSpawn } from './spawn.js';
 import { registerChannels } from './channels.js';
+import { performTutorial3 } from './tutorial3_world.js';
 import { createQuest3Store } from './quest3_store.js';
 import { canPlay, chatModeFor } from '../../../js/shared/safety.js';
 import { presetId } from '../../../js/shared/quickchat.js';
@@ -95,7 +96,10 @@ export function register(app) {
         nextCheckpoint: facts.nextCheckpoint, dialogueNode: facts.dialogueNode,
         features: { QUEST3_ENABLED: true, QUEST3_XE2_BIKE_SEAT_READY: config.quest3?.xe2BikeSeatReady === true,
           QUEST3_XE2_CAR_SEAT_READY: config.quest3?.xe2CarSeatReady === true, QUEST3_DOSON_READY: config.quest3?.dosonReady === true },
-        perform: intent => world?.perform?.(s, intent) ?? null };
+        perform: async (intent, tutorial) => intent.kind === 'tutorial' ? performTutorial3(s, intent, tutorial, world, now(), {
+          seated: !!s.bench, emoting: !!s.emote?.lastAt && now() - s.emote.lastAt < 5000,
+          stationStamped: tutorial?.step === 'T13' && !!(await app.db.one("SELECT 1 FROM passport_stamps WHERE account_id=$1 AND landmark_id='station'", [accountId])),
+        }) : world?.perform?.(s, intent) ?? null };
     },
     resolveTarget: (target, ctx) => questWorld()?.resolveTarget?.(target, ctx) ?? null,
     planJob: (account, request) => questWorld()?.planJob?.(account, request) ?? null,

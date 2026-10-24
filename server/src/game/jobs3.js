@@ -9,7 +9,7 @@ const vnDay = t => new Date(t + 7 * 3600000).toISOString().slice(0, 10);
 const fail = (message, status = 403) => { const e = new Error(message); e.status = status; throw e; };
 const validRoute = route => Array.isArray(route) && route.length >= 1 && route.length <= 16 && route.every(p => p && typeof p === 'object' && p.reachable === true && p.public === true && Number.isFinite(p.x) && Number.isFinite(p.z));
 
-export function createJobs3({ db, store = db && createQuest3Store(db), config = {}, balance, authority, now = Date.now } = {}) {
+export function createJobs3({ db, store = db && createQuest3Store(db), config = {}, balance, authority, onFinished = async () => {}, now = Date.now } = {}) {
   if (!db || !store || !balance || !authority) throw new TypeError('jobs3_dependencies');
   const flags = () => ({ xe2BikeSeatReady: config.xe2BikeSeatReady, xe2CarSeatReady: config.xe2CarSeatReady, dosonReady: config.dosonReady });
   async function owned(account, offerId) {
@@ -54,7 +54,7 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       if (!Number.isSafeInteger(gross) || !Number.isSafeInteger(cost) || cost < 0 || cost > gross) continue;
       const offerId = `j3:${randomUUID()}`;
       const expiresAt = new Date(now() + 600000);
-      const route = plan.route.map(({ x, z, landmarkId, npcId, zoneId, serviceId, public: isPublic }) => ({ x, z, landmarkId, npcId, zoneId, serviceId, public: isPublic }));
+      const route = plan.route.map(({ x, z, landmarkId, npcId, zoneId, serviceId, work, public: isPublic }) => ({ x, z, landmarkId, npcId, zoneId, serviceId, work, public: isPublic }));
       route[0].pay = { balanceVersion: balance.version, gross, cost, net: gross - cost, variant: variant.id,
         capFirst: balance.dailyCapFirst72h ?? 1500000, capLater: balance.dailyCapLater ?? 3500000,
         routeDistanceM: plan.routeDistanceM };
@@ -79,6 +79,19 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       return { offerId, revision: Number(accepted.revision), accepted: true };
     });
   }
+  async function work(account, intent, ctx) {
+    if (config.enabled !== true) fail('unsupported', 404);
+    if (!intent || !Number.isSafeInteger(intent.reqId) || intent.reqId < 0 || intent.reqId > 65535 ||
+        !['prepare', 'serve', 'frame', 'beat'].includes(intent.action) ||
+        Object.keys(intent).some(k => !['offerId', 'reqId', 'action', 'yaw'].includes(k)) ||
+        (intent.yaw !== undefined && !Number.isFinite(intent.yaw))) fail('bad_request', 400);
+    if (ctx?.canPlay !== true || ctx.dailyLimitReached === true) fail('not_eligible');
+    const row = await owned(account, intent.offerId);
+    if (!row || row.status !== 'accepted' || new Date(row.expires_at).getTime() <= now() || !jobAvailable(row.job_id, flags())) fail('not_eligible');
+    const result = await authority.performJob?.(account, row, intent, ctx);
+    if (!result) fail('not_eligible');
+    return { offerId: row.offer_id, ...result };
+  }
   async function finish(account, offerId, reqId, ctx) {
     if (config.enabled !== true) fail('unsupported', 404);
     if (!Number.isSafeInteger(reqId) || reqId < 0 || reqId > 65535) fail('bad_request', 400);
@@ -87,7 +100,11 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
     if (!row && JOB_IDS.includes(offerId)) row = await db.one("SELECT id,offer_id,job_id,status,route,revision,accepted_at,finished_at,expires_at FROM job_contracts WHERE account_id=$1 AND job_id=$2 AND status IN ('accepted','done') ORDER BY (status='accepted') DESC,accepted_at DESC LIMIT 1", [account, offerId]);
     if (!row) fail('not_eligible');
     offerId = row.offer_id;
-    if (row.status === 'done') return { offerId, finished: true, revision: Number(row.revision), replay: true };
+    if (row.status === 'done') {
+      const paid = await db.one("SELECT amount FROM wallet_ledger WHERE account_id=$1 AND idempotency_key=$2 AND source='job_wage'", [account, `job:${offerId}`]);
+      if (paid) await onFinished(account, { offerId, jobId: row.job_id, wage: Number(paid.amount) }, ctx);
+      return { offerId, finished: true, revision: Number(row.revision), replay: true };
+    }
     if (row.status !== 'accepted' || !jobAvailable(row.job_id, flags()) || ctx?.canPlay !== true || ctx?.dailyLimitReached === true) fail('not_eligible');
     const proof = await authority.verifyJob?.(account, row, ctx);
     if (!proof || proof.verified !== true || proof.afkMs >= 300000 || ctx?.jobIdleMs >= 300000 || proof.corrected || proof.teleported) fail('not_eligible');
@@ -128,7 +145,8 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       }
       return paid;
     });
+    await onFinished(account, { offerId, jobId: row.job_id, wage }, ctx);
     return { offerId, finished: true, revision: Number(result.revision), wage, cost: pay.cost, xp, level: result.level, balanceVersion: pay.balanceVersion };
   }
-  return Object.freeze({ offers, accept, finish });
+  return Object.freeze({ offers, accept, work, finish });
 }

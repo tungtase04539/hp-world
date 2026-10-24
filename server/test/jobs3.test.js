@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDb } from '../src/db/db.js';
 import { migrate } from '../src/db/migrate.js';
+import { createQuest3World } from '../src/game/quest3_world.js';
+import { LM } from '../../js/mapdata.js';
 import { createJobs3 } from '../src/game/jobs3.js';
 
 const balance = { version: 1, salaries: { shipper: { 1: 40000 }, guide: { 1: 40000 } }, costs: { shipper: 1000, guide: 0 } };
@@ -81,4 +83,61 @@ test('aggregate failure rolls back contract, wallet and XP together', async t =>
   assert.equal((await db.one('SELECT count(*)::int AS n FROM job_levels WHERE account_id=$1', [account])).n, 0);
   assert.equal((await db.one("SELECT count(*)::int AS n FROM economy_daily WHERE job_id='shipper'", [])).n, 0);
   assert.equal((await jobs.finish(account, shipper.offerId, 3, playable)).finished, true);
+});
+
+
+test('D3-12: actual world bridge pays each public job once and never pays missing seat/region work', async t => {
+  const { db } = await setup(t);
+  let clock=Date.now();
+  const points=['station','postoffice','opera','quanhoa','lechan','market','lake'].map((id,i)=>({id,landmarkId:id,x:i*20,z:0,reachable:true,public:true}));
+  const sessions={byAccount:new Map()};
+  const world=createQuest3World({content:{},points,sessions:()=>sessions,now:()=>clock});
+  const ids=['shipper','guide','quancoc','photographer','musician'];
+  const pay={version:1,salaries:Object.fromEntries(ids.map(id=>[id,{1:40000}]))};
+  const jobs=createJobs3({db,config:{enabled:true,xe2BikeSeatReady:true,xe2CarSeatReady:true,dosonReady:true},balance:pay,authority:world,now:()=>clock});
+  let req=0;
+  for(const id of ids){
+    const account=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+    const s={accountId:account,entity:{x:0,z:0},state:'active',lastAcceptT:clock,lastActiveMs:clock,corrEpoch:0,v:{}};
+    sessions.byAccount.set(account,s);
+    const offers=await jobs.offers(account,playable);
+    assert.ok(!offers.some(o=>['xeom','taxi','fisher'].includes(o.jobId)&&o.offerId));
+    const offer=offers.find(o=>o.jobId===id);assert.ok(offer.offerId);
+    await jobs.accept(account,offer.offerId,++req,playable);
+    await db.query('UPDATE job_contracts SET accepted_at=$2 WHERE offer_id=$1',[offer.offerId,new Date(clock)]);
+    await assert.rejects(jobs.finish(account,offer.offerId,++req,playable),/not_eligible/);
+    const pulse=ms=>{clock+=ms;s.lastAcceptT=clock;s.lastActiveMs=clock;world.eventsForState(s);};
+    for(const p of offer.route){
+      s.entity={x:p.x,z:p.z};world.eventsForState(s);pulse(1100);
+      for(const action of p.work){
+        if(action==='beat'){
+          for(let beat=0;beat<31;beat++){if(beat)pulse(2000);await jobs.work(account,{offerId:offer.offerId,reqId:++req,action},playable);}
+        }else{
+          pulse(3100);
+          const yaw=action==='frame'?Math.atan2(LM[p.landmarkId][0]-p.x,LM[p.landmarkId][1]-p.z):undefined;
+          await jobs.work(account,{offerId:offer.offerId,reqId:++req,action,...(yaw===undefined?{}:{yaw})},playable);
+        }
+      }
+    }
+    pulse(60000);
+    const paid=await jobs.finish(account,offer.offerId,++req,playable);assert.equal(paid.finished,true);assert.ok(paid.wage>0);
+    assert.equal((await jobs.finish(account,offer.offerId,++req,playable)).replay,true);
+    assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1',[account])).n,1);
+  }
+});
+
+
+test('D3-12: paid completion callback retries after delivery failure without paying twice', async t => {
+  const { db, account, offer } = await setup(t);
+  let calls=0;
+  const jobs=createJobs3({db,config:{enabled:true},balance,authority,onFinished:async(who,paid)=>{
+    assert.equal(who,account);assert.equal(paid.jobId,'shipper');assert.equal(paid.wage,39000);
+    assert.equal((await db.one("SELECT status FROM job_contracts WHERE offer_id=$1",[paid.offerId])).status,'done');
+    if(++calls===1)throw new Error('tutorial_delivery_retry');
+  }});
+  const contract=await offer('shipper');await jobs.accept(account,contract.offerId,1,playable);
+  await db.query("UPDATE job_contracts SET accepted_at=now()-interval '2 minutes' WHERE offer_id=$1",[contract.offerId]);
+  await assert.rejects(jobs.finish(account,contract.offerId,2,playable),/tutorial_delivery_retry/);
+  assert.equal((await jobs.finish(account,contract.offerId,3,playable)).replay,true);assert.equal(calls,2);
+  assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1',[account])).n,1);
 });

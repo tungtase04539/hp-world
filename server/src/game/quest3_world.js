@@ -38,8 +38,8 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
   const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const record = s => {
     let r = records.get(s);
-    if (!r) { r = { epoch: s.corrEpoch, near: new Map(), visits: [], emitted: new Set() }; records.set(s, r); }
-    if (r.epoch !== s.corrEpoch) { r.epoch = s.corrEpoch; r.near.clear(); r.visits = []; r.emitted.clear(); }
+    if (!r) { r = { epoch: s.corrEpoch, near: new Map(), visits: [], emitted: new Set(), work: new Map() }; records.set(s, r); }
+    if (r.epoch !== s.corrEpoch) { r.epoch = s.corrEpoch; r.near.clear(); r.visits = []; r.emitted.clear(); r.work.clear(); }
     return r;
   };
   const targetPoint = target => {
@@ -76,20 +76,68 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     // STATE contains avatar yaw, not camera yaw. It cannot prove a photo pose.
     return null;
   }
-  function planJob(_account, { jobId }) {
-    // These loops are fully evidenced by ordered public pickup/tour stops.
-    // Other jobs require their own verified crafting/rhythm/seat adapters.
-    const ids = jobId === 'shipper' ? ['station', 'postoffice'] : jobId === 'guide' ? ['opera', 'quanhoa', 'lechan'] : null;
+  function planJob(_account, { jobId, level = 1 }) {
+    // Seat and region capabilities stay closed until their independent adapters ship.
+    const routes = { shipper: ['station', 'postoffice'], guide: ['opera', 'quanhoa', 'lechan'],
+      quancoc: ['market', 'quanhoa'], photographer: ['opera'], musician: ['quanhoa'] };
+    let ids = routes[jobId];
     if (!ids) return null;
+    if (jobId === 'photographer' && level >= 5) ids = level >= 10 ? ['opera', 'lechan', 'lake'] : ['opera', 'lechan'];
+    if (jobId === 'musician' && level >= 5) ids = level >= 10 ? ['quanhoa', 'opera', 'lechan'] : ['quanhoa', 'opera'];
     const route = ids.map(id => byId.get(id));
-    if (route.some(p => !p?.reachable)) return null;
-    return { route: route.map(p => ({ ...p })), routeDistanceM: route.slice(1).reduce((n, p, i) => n + distance(route[i], p), 0) };
+    if (route.some(p => !p?.reachable || p.public !== true)) return null;
+    const work = jobId === 'quancoc' ? ['prepare', 'serve'] : jobId === 'photographer' ? ['frame'] : jobId === 'musician' ? ['beat'] : [];
+    return { route: route.map((p, i) => ({ ...p, work: jobId === 'quancoc' ? [work[i]] : work })),
+      routeDistanceM: route.slice(1).reduce((n, p, i) => n + distance(route[i], p), 0) };
+  }
+  function performJob(account, contract, intent) {
+    const s = sessions?.()?.byAccount.get(account), t = now();
+    if (!s?.entity || s.state !== 'active' || s.v?.pending || !Number.isFinite(s.lastAcceptT) || t - s.lastAcceptT > 2000) return null;
+    const r = record(s), start = new Date(contract.accepted_at).getTime();
+    const level = Number(contract.route?.[0]?.pay?.variant?.match(/l(\d+)$/)?.[1] ?? 1);
+    const plan = planJob(account, { jobId: contract.job_id, level });
+    if (!plan || !Number.isFinite(start) || start > t) return null;
+    let w = r.work.get(contract.offer_id);
+    if (!w) { w = { index: 0, beat: 0, at: 0, start, epoch: s.corrEpoch, seen: new Map() }; r.work.set(contract.offer_id, w); }
+    if (w.start !== start || w.epoch !== s.corrEpoch) return null;
+    if (w.seen.has(intent.reqId)) return w.seen.get(intent.reqId);
+    const p = plan.route[w.index];
+    if (!p || !p.work.includes(intent.action) || distance(s.entity, p) > 4) return null;
+    const visit = r.visits.find(v => v.id === p.id && v.enteredAt >= start && v.epoch === s.corrEpoch);
+    if (!visit) return null;
+    if (contract.job_id === 'quancoc') {
+      // Preparation and NPC service are separate timed stages; no P2P sale.
+      if (t - (w.at || visit.at) < 3000) return null;
+    } else if (contract.job_id === 'photographer') {
+      // Framing is an intention, checked against server position and catalog target.
+      // This metadata does not claim to attest the physical client camera.
+      const landmark = LM[p.landmarkId];
+      if (!landmark || !Number.isFinite(intent.yaw)) return null;
+      const bearing = Math.atan2(landmark[0] - s.entity.x, landmark[1] - s.entity.z);
+      const delta = Math.atan2(Math.sin(intent.yaw - bearing), Math.cos(intent.yaw - bearing));
+      if (Math.abs(delta) > 35 * Math.PI / 180) return null;
+    } else if (contract.job_id === 'musician') {
+      // 31 taps over 60 seconds. Server time, never client elapsed time.
+      if (w.beat && (t - w.at < 2000 || t - w.at > 3000)) { w.beat = 0; w.at = 0; return null; }
+      w.beat++;
+      if (w.beat < 31) {
+        w.at = t;
+        const result = { step: w.index, beats: w.beat, complete: false };
+        w.seen.set(intent.reqId, result); return result;
+      }
+      w.beat = 0;
+    }
+    w.at = t; w.index++;
+    const result = { step: w.index, complete: w.index === plan.route.length };
+    w.seen.set(intent.reqId, result);
+    return result;
   }
   function verifyJob(account, contract) {
     const s = sessions()?.byAccount.get(account);
     if (!s?.entity || s.state !== 'active' || s.v?.pending) return null;
     const r = record(s), start = new Date(contract.accepted_at).getTime();
-    const plan = planJob(account, { jobId: contract.job_id });
+    const level = Number(contract.route?.[0]?.pay?.variant?.match(/l(\d+)$/)?.[1] ?? 1);
+    const plan = planJob(account, { jobId: contract.job_id, level });
     if (!plan || !Array.isArray(contract.route) || contract.route.length !== plan.route.length) return null;
     let previous = start;
     for (let i = 0; i < plan.route.length; i++) {
@@ -99,10 +147,11 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
       if (!visit) return null;
       previous = visit.at;
     }
-    if (distance(s.entity, plan.route.at(-1)) > 4) return null;
+    if (distance(s.entity, plan.route.at(-1)) > 4 || now() - s.lastAcceptT > 2000) return null;
+    if (plan.route.some(p => p.work.length) && r.work.get(contract.offer_id)?.index !== plan.route.length) return null;
     return { verified: true, afkMs: Math.max(0, now() - s.lastActiveMs), corrected: false, teleported: false };
   }
-  return Object.freeze({ resolveTarget: targetPoint, eventsForState, perform, planJob, verifyJob,
+  return Object.freeze({ resolveTarget: targetPoint, eventsForState, perform, planJob, performJob, verifyJob,
     verifiedContext: () => ({}) });
 }
 

@@ -8,10 +8,19 @@ export async function register(app) {
   // Feature registration order is fixed by main; resolve authority only when a request arrives.
   const authority = {
     planJob: (...args) => app.has('quest3Authority') ? app.get('quest3Authority').planJob?.(...args) : null,
+    performJob: (...args) => app.has('quest3World') ? app.get('quest3World').performJob?.(...args) : null,
     verifyJob: (...args) => app.has('quest3Authority') ? app.get('quest3Authority').verifyJob?.(...args) : null,
   };
   const jobs = createJobs3({ db: app.db, config: app.config.quest3, balance: content.balance,
-    authority, now: () => app.nowMs?.() ?? Date.now() });
+    authority,
+    async onFinished(account, paid) {
+      if (paid.jobId !== 'shipper' || paid.wage < 30000 || !app.has('quest3') || !app.has('quest3Authority')) return;
+      const ctx = await app.get('quest3Authority').context(account);
+      if (!ctx?.canPlay || ctx.dailyLimitReached) return;
+      await app.get('quest3').observe(account, { eventId: `tutorial:${paid.offerId}`, accountId: account,
+        kind: 'job_done', serverAt: app.nowMs?.() ?? Date.now(), verified: true,
+        tutorialStep: 'T10', tutorialVerified: true }, ctx);
+    }, now: () => app.nowMs?.() ?? Date.now() });
   app.provide('jobs3', jobs);
   async function identity(req) {
     if (app.config.quest3?.enabled !== true) throw httpError(404, 'unsupported');
@@ -40,6 +49,10 @@ export async function register(app) {
     const { account, ctx } = await identity(req), b = req.json;
     if (!b || Object.keys(b).sort().join(',') !== 'offerId,reqId') throw httpError(400, 'bad_request');
     return jobs.accept(account, b.offerId, b.reqId, ctx);
+  }), { bodyLimit: 2048 });
+  app.http.post('/v1/jobs3/work', req => safe(async () => {
+    const { account, ctx } = await identity(req);
+    return jobs.work(account, req.json, ctx);
   }), { bodyLimit: 2048 });
   app.http.post('/v1/jobs3/finish', req => safe(async () => {
     const { account, ctx } = await identity(req), b = req.json;
