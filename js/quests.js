@@ -1,7 +1,7 @@
 import { t, tx, onLangChange, setVars } from './i18n.js';
 import { LANDMARKS } from './landmarks.js';
 import { BUILD_RADIUS } from './world.js';
-import { collectionFromLegacy } from './passport3.js';
+import { collectionFromLegacy } from './passport3_core.js';
 
 // Read-only bridge: the existing save, quest semantics and DOT2 badges stay intact.
 export function legacyCollection() { return collectionFromLegacy(quests); }

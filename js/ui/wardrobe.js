@@ -9,7 +9,7 @@ import { OUTFITS, PROPS, RP_MIN_GAP_MS, outfitById, propById, roleplayOf } from 
 import { ACTION, ACTION_RESULT } from '../shared/protocol.js';
 import { t, tf, lang, onLangChange } from '../i18n.js';
 import { STARTER_ITEMS } from '../shared/quest3_catalog.js';
-import { passportSummary } from '../passport3.js';
+import { passportSummary } from '../passport3_core.js';
 
 const MOVE2 = 0.25;              // (0,5 m)^2 — đi xa hơn chỗ bắt đầu cử chỉ thì tự dừng
 const SAVE_KEY = 'hp3d.rp';
