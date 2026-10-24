@@ -31,6 +31,9 @@ import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
 import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './instcull.js';
+import { installSpatialCells } from './spatial_cull.js';
+import { installOcclusionProbe } from './occlusion_cull.js';
+import { D13_HORIZON, updateHorizon } from './horizon.js';
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
@@ -245,6 +248,8 @@ await boot.step('freeze');
 const _lateRoots = scene.children.filter((o) => !_preFreeze.has(o));
 for (const o of _lateRoots) scene.remove(o);
 world.freezeStatic(renderer.shadowMap.enabled);
+const d13 = installSpatialCells(scene, TIER);
+const d13Occlusion = installOcclusionProbe(scene, renderer, groundHeightNoDeck);
 for (const o of _lateRoots) scene.add(o);
 _preFreeze.clear();
 await boot.step('actors');
@@ -890,7 +895,7 @@ let _tick = 0;
 // A11Y: người bật "giảm chuyển động" của hệ điều hành (say chuyển động/tiền đình) → tắt lắc camera,
 // cánh hoa bay chậm lại.
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let _nearTiles = null, _nearCullLast = 0;
+let _nearTiles = null, _nearCullLast = 0, _nearOverview = false;
 let _instScanAt = -9999;
 function enableNearView() {
   dayNight.setNearView(true);                 // sương exp2 dày ×1.6 (1300 m ≈ 91%) — CÙNG kiểu sương, không biên dịch lại
@@ -910,9 +915,13 @@ function updateNearCull() {
   // nhịp theo ĐỒNG HỒ THẬT (không dùng dt game — dt bị clamp 0.05 nên máy càng yếu giờ-game càng
   // trôi chậm, mà máy yếu chính là nơi cần cull chạy đều)
   const _now = performance.now();
-  if (_now - _nearCullLast < 500) return;
+  const viewCamera = (window.__hp && window.__hp._aerialCam) || camera;
+  const overview = D13_HORIZON && (viewCamera.isOrthographicCamera
+    || viewCamera.position.y - groundHeightNoDeck(viewCamera.position.x, viewCamera.position.z) > 80);
+  if (overview === _nearOverview && _now - _nearCullLast < 500) return;
+  _nearOverview = overview;
   _nearCullLast = _now;
-  const px = pState.pos.x, pz = pState.pos.z, R = 1450;
+  const px = pState.pos.x, pz = pState.pos.z, R = overview ? Infinity : 1450;
   for (let i = 0; i < _nearTiles.length; i++) {
     const t3 = _nearTiles[i];
     const d = Math.hypot(t3[1] - px, t3[2] - pz) - (t3[3] || 0);   // khoảng cách tới MÉP ô
@@ -1129,6 +1138,7 @@ function animate() {
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
   const rcam = (window.__hp && window.__hp._aerialCam) || camera;
+  updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS);
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);
@@ -1174,6 +1184,8 @@ window.__cine = cine;
 
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
+  d13,
+  d13Occlusion,
   weather,
   renderer, scene, camera, THREE,   // chẩn đoán hiệu năng (draw calls / triangles / frustum)
   perfStatic,

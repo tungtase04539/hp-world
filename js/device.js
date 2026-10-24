@@ -60,6 +60,13 @@ const RE_DGPU = /NVIDIA|GeForce|\bRTX\b|Radeon (RX|Pro|VII)|Radeon\(TM\) (RX|Pro
 const RE_WEAK = /Mali-[T4-7]\d*|Mali-G[1-5]\d\b|Adreno(\(TM\))? [1-5]\d\d\b|PowerVR|Intel\(R\) HD Graphics [2-5]\d{3}|\bGMA\b/i;
 
 export const TIER = (() => {
+  // Local QA only: measure every tier on each physical adapter without spoofing
+  // the renderer string. Normal quality selection remains the product API.
+  const qa = new URLSearchParams(location.search);
+  if (qa.get('qa') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    const tier = qa.get('qaTier');
+    if (/^[123]$/.test(tier || '')) return +tier;
+  }
   if (QUALITY_PREF === 'full') return 3;
   if (QUALITY_PREF === 'lite') return 1;
   if (RE_SOFT.test(GPU_NAME)) return 0;
