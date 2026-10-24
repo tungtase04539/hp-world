@@ -1,3 +1,4 @@
+import { VI as VI_VOICE, EN as EN_VOICE } from './i18n_voice.js';
 // Song ngữ Việt - Anh
 // Đợt 1 (D1-2): chuỗi "Thấy nhau" nằm RIÊNG trong js/i18n_dot1.js (WP sau không sửa tệp i18n) rồi gộp vào
 // từ điển dưới đây — t()/tf() nhìn thấy mọi khoá mới như khoá cũ.
@@ -465,6 +466,8 @@ const dict = {
 
 // Đợt 1: gộp một lần, ngay sau khi từ điển Đợt 0 được khai báo. Khoá Đợt 1 không trùng tên khoá Đợt 0 (đã rà
 // toàn bộ §3 với i18n.js); nếu sau này trùng thì bản Đợt 1 thắng — đúng ý "D1-2 viết một lần".
+Object.assign(dict.vi, VI_VOICE);
+Object.assign(dict.en, EN_VOICE);
 Object.assign(dict.vi, VI_DOT1);
 Object.assign(dict.en, EN_DOT1);
 Object.assign(dict.vi, VI_DOT2);

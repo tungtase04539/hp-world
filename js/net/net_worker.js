@@ -180,7 +180,9 @@ function postClock(rtt) {
 // giải mã
 function onMessage(data) {
   lastRx = eNow();                    // mọi khung vào (SNAPSHOT, PONG, SYSTEM RESUMED…) = đường mạng còn sống
+  if (typeof data === 'string') { if (data.length <= 32768) { try { const m = JSON.parse(data); if (typeof m.type === 'string' && m.type.startsWith('voice.')) post({ t: 'voice', payload: m }); } catch {} } return; }
   if (!(data instanceof ArrayBuffer)) return;
+  if (data.byteLength <= 32768 && new Uint8Array(data)[0] === 123) { try { const m = JSON.parse(new TextDecoder().decode(data)); if (typeof m.type === 'string' && m.type.startsWith('voice.')) post({ t: 'voice', payload: m }); } catch {} return; }
   st.rx += data.byteLength;
   const m = decodeS2C(new Uint8Array(data), pool, snapState);
   if (m.err) {
@@ -308,6 +310,7 @@ self.onmessage = (ev) => {
       case 'state':
         if (phase === 'live') send(encodeState(W, m.s));
         break;
+      case 'voice': if (phase === 'live' && ws && ws.readyState === 1) ws.send(JSON.stringify(m.payload)); break;
       case 'ready': readyWanted = true; sendReady(); break;
       case 'chat': if (phase === 'live') send(encodeChat(W, m.channel | 0, String(m.text || ''))); break;
       case 'action': if (phase === 'live') send(encodeAction(W, m.reqId | 0, m.type | 0, m.target >>> 0, m.arg >>> 0)); break;

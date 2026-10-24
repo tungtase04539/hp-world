@@ -253,6 +253,7 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     logLevel: g.oneOf('LOG_LEVEL', nodeEnv === 'test' ? 'warn' : 'info', ['debug', 'info', 'warn', 'error', 'silent']),
     logFormat: g.oneOf('LOG_FORMAT', 'json', ['json', 'pretty']),
     dataDir: g.str('DATA_DIR', path.join(SERVER_ROOT, 'data')),
+    voice: { enabled: g.bool('HP_VOICE_ENABLED', false), credentialsFile: g.str('HP_VOICE_CREDENTIALS', 'C:/Users/Admin/.cloudflare/realtime.json') },
     // Đợt 0 child-safety knobs (DOT0_SPEC §2.4). Later WPs add their keys to this same object.
     // Dev/test accept a 1-second limit so a test can cross it quickly; production's stricter minimums are the real
     // floor the owner must never go under by accident.

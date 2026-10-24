@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Production voice client QA</title>
+<script type="module">
+import {createVoice} from '../../js/voice/client.js';
+import {createVoiceUI} from '../../js/ui/voice.js';
+window.captured=[];
+window.outboundMeters=[];
+const destination=AudioContext.prototype.createMediaStreamDestination;
+AudioContext.prototype.createMediaStreamDestination=function(){const dest=destination.call(this),source=this.createMediaStreamSource(dest.stream),meter=this.createAnalyser();meter.fftSize=256;source.connect(meter);outboundMeters.push(meter);return dest;};
+window.outputPeak=async()=>{let peak=0;for(let i=0;i<125;i++){for(const meter of outboundMeters){const a=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(a);for(const v of a)peak=Math.max(peak,Math.abs(v));}await new Promise(r=>setTimeout(r,10));}return peak;};
+const gum=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+navigator.mediaDevices.getUserMedia=async c=>{const stream=await gum(c);captured.push(stream);return stream;};
+window.startVoice=(id,tier='full')=>{let ui;window.voice=createVoice({tier,send:m=>window.relay(id,m),nameOf:id=>'QA '+id,changed:s=>ui?.update(s)});ui=createVoiceUI(voice,{friends:async()=>({ok:true,friends:[{fno:id===1?2:1,online:true,displayName:'QA friend'}]}),nameOf:id=>'QA '+id});return true;};
+window.tracks=()=>captured.flatMap(s=>s.getTracks()).map(t=>({enabled:t.enabled,state:t.readyState}));
+</script>

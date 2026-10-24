@@ -1610,6 +1610,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (voice pilot, khôi phục lượt trước):** rà và lưu bộ khung mic/phone, signaling qua socket đã xác thực, policy tuổi/trust/bạn bè/chặn và adapter Cloudflare SFU/TURN chỉ giữ secret backend. Voice mặc định tắt bằng HP_VOICE_ENABLED; local-direct dành riêng QA kín. 13 kiểm thử voice server/gateway/client đạt. Đo và cấu hình tiết kiệm/ẩn IP được hoàn thiện ở gói tiếp; chưa mở công khai.
+
 - **2026-10-23 (SỬA 2 LỖI TỪ ĐO TẢI, nhánh `dot2int`):** `POST /v1/auth/guest` kiểm tên (thuần, không CSDL) TRƯỚC, `limit('guestDevice')` dời xuống ngay trước giao dịch CSDL (sau kiểm mã mời bắt buộc) → tên bị lọc không còn tiêu token thiết bị (burst 5, 1/12 phút); `guestIp` giữ nguyên ở router. Bot: `botNick(idx)` (`server/bots/lib/bot.mjs`) kiểm bằng chính `checkNickname` của máy chủ, tên bị lọc (vd. `Trang`+3 chữ số → `personal`, 56/1.200) thì đổi tên gốc kế tiếp, giữ số. Test `server/test/fix_guest_nick_limit.test.js` (trượt trên mã cũ). `npm test` 574: 571 đạt, SO-9 trượt (được phép), `bots.test.js` e2e fake server trượt 1 lần lúc chạy cả bộ (resume 0/10, chập chờn thời gian), chạy riêng 2/2 đạt.
 - **2026-10-23 (ĐO TẢI ĐỢT 2 TRÊN DOCKER, nhánh `dot2int`, chỉ đo — không đổi mã):** bản thử `-TestMode` (project `hpmp-load`, cổng 9240/9241),
   ramp 1.144 CCU: `NET_WORKERS=0` tick p99 **59 ms** (lặp lại 59 ms), `NET_WORKERS=2` **30,7 ms**, `=4` 34,4 ms → cổng §7.4 (< 25 ms) KHÔNG đạt;
