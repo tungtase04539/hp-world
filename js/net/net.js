@@ -183,7 +183,7 @@ function build(deps) {
     if (!access.ok || typeof access.token !== 'string' || !access.token) return { ok: false, error: 'unauthorized' };
     try {
       const res = await fetch(cfg.http + path, { method, headers: { authorization: `Bearer ${access.token}`,
-        ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+        ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), ...(path === '/v1/quest3/ride' ? { signal: AbortSignal.timeout(8000) } : {}) });
       const data = res.status === 304 ? null : await res.json().catch(() => null);
       return res.ok ? { ok: true, data } : { ok: false, status: res.status, error: data?.error ?? 'service_unavailable', revision: data?.revision };
     } catch (e) { return { ok: false, error: 'service_unavailable' }; }
@@ -1673,6 +1673,7 @@ function build(deps) {
       acceptJob: (offerId) => qFetch('/v1/jobs3/accept', 'POST', { offerId, reqId: qRequest++ & 65535 }),
       finishJob: (jobId) => qFetch('/v1/jobs3/finish', 'POST', { jobId, reqId: qRequest++ & 65535 }),
       workJob: (offerId, action, yaw) => qFetch('/v1/jobs3/work', 'POST', { offerId, reqId: qRequest++ & 65535, action, ...(yaw === undefined ? {} : { yaw }) }),
+      ride: (action, stepId, rideId) => qFetch('/v1/quest3/ride', 'POST', { action, stepId, ...(rideId ? { rideId } : {}) }),
     },
     // nút Bắt đầu đã mở (boot.finish): đổi chữ thành "Vào thành phố"
     onBootReady() { try { labelTitle(); } catch (e) { } },

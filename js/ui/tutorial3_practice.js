@@ -17,7 +17,7 @@ export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, op
     render();
   }
   async function submit(action = 'sample') {
-    if (pending || tutorial().finished || !station) return;
+    if (pending || ctx.tutorialRide || tutorial().finished || !station) return;
     const t = tutorial();
     if (online) {
       if (!qnet?.enabled()) return;
@@ -67,6 +67,16 @@ export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, op
     if (step === 'T10') {
       if (online) add('Mở đơn Shipper', 'Open courier orders', 'orders', openMenu);
       else add('Nhận / giao đơn Shipper', 'Accept / deliver courier order', 'courier', localCourier);
+    }
+    if (step === 'T11' || step === 'T13') {
+      control(panel, tr('Đi xe ôm', 'Ride'), 'ride', async () => {
+        if (pending) return;
+        pending = true;
+        try {
+          await (await import('./tutorial3_ride.js')).offerRide({ ctx, qnet: online ? qnet : null, solo, step });
+        }
+        finally { pending = false; }
+      });
     }
     if (step === 'T11') add('Dùng phiếu phở', 'Use pho voucher', 'voucher');
     if (step === 'T12') add('Chúc bạn một ngày vui!', 'Have a lovely day!', 'greet');

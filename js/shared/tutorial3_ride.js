@@ -1,0 +1,52 @@
+// Scripted introduction only: no vehicle seat, job, money or player-supplied destinations.
+import { buildRoadGraph, edgePoint } from '../roadgraph.js';
+import { ROADS_DT } from '../mapdata.js';
+
+export const RIDE_MS = 75000;
+export function rideDefinition(step, points) {
+  const from = step === 'T11' ? points.postoffice : step === 'T13' ? points.tea : null;
+  const to = step === 'T11' ? points.tea : step === 'T13' ? points.station : null;
+  return from && to ? { stepId: step, from, to, durationMs: RIDE_MS } : null;
+}
+let graph;
+export function rideRoute(from, to) {
+  graph ??= buildRoadGraph(ROADS_DT);
+  const nearest = p => graph.nodes.reduce((a, n, i) => {
+    const d = Math.hypot(n.x - p.x, n.z - p.z);
+    return d < a.d ? { i, d } : a;
+  }, { i: 0, d: Infinity }).i;
+  const source = nearest(from), goal = nearest(to);
+  const costs = new Map([[source, 0]]), prev = new Map(), open = new Set([source]);
+  while (open.size) {
+    let n, best = Infinity;
+    for (const k of open) if (costs.get(k) < best) { best = costs.get(k); n = k; }
+    open.delete(n);
+    if (n === goal) break;
+    for (const code of graph.nodes[n].out) {
+      const e = graph.edges[code >> 1], reverse = code & 1;
+      if (e.oneway && e.oneway !== (reverse ? 2 : 1)) continue;
+      const next = reverse ? e.a : e.b, cost = best + e.L;
+      if (cost < (costs.get(next) ?? Infinity)) { costs.set(next, cost); prev.set(next, { n, code }); open.add(next); }
+    }
+  }
+  if (source !== goal && !prev.has(goal)) throw new Error('ride_route_unavailable');
+  const codes = [];
+  for (let n = goal; n !== source;) { const p = prev.get(n); codes.unshift(p.code); n = p.n; }
+  let length = 0;
+  const legs = codes.map(code => {
+    const edge = graph.edges[code >> 1], start = length;
+    length += edge.L;
+    return { code, edge, start, end: length };
+  });
+  if (!legs.length) throw new Error('ride_route_empty');
+  return { length, legs };
+}
+// Right-hand lane, including the directed dual-carriageway restriction above.
+export function ridePoint(route, fraction, out = {}) {
+  const distance = Math.max(0, Math.min(1, fraction)) * route.length;
+  const leg = route.legs.find(l => distance <= l.end) ?? route.legs.at(-1);
+  edgePoint(leg.edge, leg.code & 1, distance - leg.start, out);
+  const lane = Math.min(1.8, leg.edge.hw * .4);
+  out.x -= out.tz * lane; out.z += out.tx * lane;
+  return out;
+}

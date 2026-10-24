@@ -1,7 +1,6 @@
 // Đợt 3 tutorial controller. Data and rendering arrive in D3-2/D3-7; state changes only through shared reducer.
 import { TUTORIAL_STEPS, tutorialTransition } from './shared/quest3.js';
-import { chooseAppearance } from './quest3_adapters.js';
-import { optionalFeatureState, ticketEntitlement } from './quest3_adapters.js';
+import { chooseAppearance, optionalFeatureState, ticketEntitlement } from './quest3_adapters.js';
 
 export { TUTORIAL_STEPS, tutorialTransition };
 export const NEW_PLAYER_STEP = 'T0';
