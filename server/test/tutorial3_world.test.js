@@ -75,3 +75,39 @@ test('F tutorial: stale/future/corrected/forged samples fail and reconnect reset
   assert.equal(p.observe('T3',{...s,now:3000,epoch:1},'read_sign'),true);
   const reconnect=createTutorialPractice();assert.equal(reconnect.observe('T7',{...s,x:24,now:4000}),false);
 });
+
+
+test('F tutorial: fourteen online engine steps persist across restart, with T10 reserved for paid job service',async()=>{
+ const {createDb}=await import('../src/db/db.js');const {migrate}=await import('../src/db/migrate.js');
+ const {createQuest3Store}=await import('../src/game/quest3_store.js');
+ const {createQuest3Engine,loadQuest3Content}=await import('../src/game/quest3_engine.js');
+ const db=await createDb({driver:'pglite',pgliteDir:'memory'});
+ try{
+  await migrate(db);const account=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+  const store=createQuest3Store(db),content=await loadQuest3Content();let clock=1000;
+  const context={canPlay:true,age:13,gameHour:10,position:{x:0,z:0}};
+  const options={store,db,content,config:{enabled:true},now:()=>clock,staging:true};
+  let engine=createQuest3Engine(options);await engine.state(account,context);
+  let completed;
+  const session={accountId:account,entity:{x:0,z:0},corrEpoch:0,lastAcceptT:0};
+  const world={resolveTarget:()=>({x:0,z:0,reachable:true})};
+  const run=drive((t,s,a)=>{clock=s.now;session.entity={x:s.x,z:s.z};session.lastAcceptT=s.now;
+   const event=performTutorial3(session,{targetId:t,optionId:a},{step:t},world,clock,s);
+   if(event?.tutorialVerified)completed=event;return event?.tutorialVerified===true;
+  });
+  for(let i=0;i<14;i++){
+   const t='T'+i;completed=null;
+   if(i===10){
+    // Boundary contract: tutorial action alone can never pay or finish T10.
+    assert.equal(performTutorial3(session,{targetId:t},{step:t},world,clock).tutorialPending,true);
+    clock+=1000;completed={eventId:'paid:shipper:contract',accountId:account,serverAt:clock,kind:'job_done',verified:true,tutorialStep:t,tutorialVerified:true};
+   }else assert.ok(run(t),t);
+   const state=await engine.observe(account,completed,context);
+   assert.equal(state.onboarding.finished,i===13);
+   assert.equal(state.onboarding.step,i===13?null:i+1);
+   if(i===8){engine=createQuest3Engine(options);const restored=await engine.state(account,context);assert.equal(restored.onboarding.step,9);}
+  }
+  const final=await store.getState(account);assert.equal(final.onboarding.skipped,0);assert.equal(final.entitlements.length,4);
+  assert.ok(final.onboarding.started_at);assert.ok(final.onboarding.completed_at);
+ }finally{await db.close();}
+});

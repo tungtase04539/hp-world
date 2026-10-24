@@ -3,6 +3,16 @@ import { loadQuest3Content } from '../game/quest3_engine.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
 
+// Completion from an earlier lesson cannot be replayed as T10 work.
+export async function tutorialJobEligible(db, account, offerId) {
+  return !!await db.one(`SELECT 1 FROM onboarding o JOIN job_contracts c ON c.account_id=o.account_id
+    WHERE o.account_id=$1 AND c.offer_id=$2 AND o.step=10 AND o.finished=false AND c.status='done'
+      AND c.job_id='shipper' AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(o.history) h
+        WHERE (h->>'step')::int=10 AND (h->>'at')::timestamptz<=c.accepted_at
+      )`, [account, offerId]);
+}
+
 export async function register(app) {
   const content = app.has('quest3Content') ? app.get('quest3Content') : await loadQuest3Content();
   // Feature registration order is fixed by main; resolve authority only when a request arrives.
@@ -15,6 +25,7 @@ export async function register(app) {
     authority,
     async onFinished(account, paid) {
       if (paid.jobId !== 'shipper' || paid.wage < 30000 || !app.has('quest3') || !app.has('quest3Authority')) return;
+      if (!await tutorialJobEligible(app.db, account, paid.offerId)) return;
       const ctx = await app.get('quest3Authority').context(account);
       if (!ctx?.canPlay || ctx.dailyLimitReached) return;
       await app.get('quest3').observe(account, { eventId: `tutorial:${paid.offerId}`, accountId: account,

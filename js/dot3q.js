@@ -213,6 +213,10 @@ export async function init(ctx) {
         const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
         if (station) { const point = ctx.world.findFree?.(station.x - 5, station.z + 5, .6, 15) ?? [station.x - 5, station.z + 5]; ctx.place(point[0], point[1], 0); solo.save(solo.state); }
       }
+      const resume = solo?.state.tutorialPosition;
+      if (solo?.state.onboarding.spawnAtStation && !tutorial().finished && Number.isFinite(resume?.x) && Number.isFinite(resume?.z)) {
+        const point = ctx.world.findFree?.(resume.x, resume.z, .6, 15) ?? [resume.x, resume.z]; ctx.place(point[0], point[1], 0);
+      }
       render(); if (choice) openMenu();
     },
     destroy() { for (const fn of off) if (typeof fn === 'function') fn(); host.remove(); launcher.remove(); },

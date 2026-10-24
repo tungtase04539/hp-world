@@ -13,6 +13,7 @@ export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, op
   function complete() {
     const t = tutorial();
     for (const signal of TUTORIAL_SIGNALS[t.step] ?? []) solo.signal({ signal, verified: true, eventId: `practice:${t.step}:${signal}:${Date.now()}` });
+    solo.save({ ...solo.state, tutorialPosition: { x: ctx.pState.pos.x, z: ctx.pState.pos.z } });
     render();
   }
   async function submit(action = 'sample') {

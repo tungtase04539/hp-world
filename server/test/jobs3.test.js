@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createDb } from '../src/db/db.js';
 import { migrate } from '../src/db/migrate.js';
 import { createQuest3World } from '../src/game/quest3_world.js';
+import { tutorialJobEligible } from '../src/api/jobs3.js';
 import { LM } from '../../js/mapdata.js';
 import { createJobs3 } from '../src/game/jobs3.js';
 
@@ -140,4 +141,19 @@ test('D3-12: paid completion callback retries after delivery failure without pay
   await assert.rejects(jobs.finish(account,contract.offerId,2,playable),/tutorial_delivery_retry/);
   assert.equal((await jobs.finish(account,contract.offerId,3,playable)).replay,true);assert.equal(calls,2);
   assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1',[account])).n,1);
+});
+
+
+test('D3-13: T10 rejects paid work accepted before the lesson and allows its own paid contract', async t => {
+  const {db,account,jobs,offer}=await setup(t);
+  const contract=await offer('shipper');await jobs.accept(account,contract.offerId,1,playable);
+  await db.query("UPDATE job_contracts SET accepted_at=now()-interval '3 minutes' WHERE offer_id=$1",[contract.offerId]);
+  await jobs.finish(account,contract.offerId,2,playable);
+  await db.query(`INSERT INTO onboarding(account_id,step,history) VALUES($1,10,
+    jsonb_build_array(jsonb_build_object('at',now(),'step',10,'skipped',0,'finished',false)))`,[account]);
+  assert.equal(await tutorialJobEligible(db,account,contract.offerId),false,'old payment cannot stand in for T10');
+  await db.query("UPDATE onboarding SET history=jsonb_build_array(jsonb_build_object('at',now()-interval '4 minutes','step',10)) WHERE account_id=$1",[account]);
+  assert.equal(await tutorialJobEligible(db,account,contract.offerId),true,'contract accepted during T10 qualifies');
+  await db.query('UPDATE onboarding SET step=11 WHERE account_id=$1',[account]);
+  assert.equal(await tutorialJobEligible(db,account,contract.offerId),false,'delivery cannot change another lesson');
 });

@@ -198,6 +198,7 @@ function build(deps) {
     return r;
   }
   async function qIntent(kind, targetId, optionId) {
+    if (kind && typeof kind === 'object') ({ kind, targetId, optionId } = kind);
     if (!qEnabled || qRevision < 0) return { ok: false, error: 'unsupported' };
     const body = { reqId: (qRequest++ & 65535), kind, targetId, sessionRevision: qRevision };
     if (optionId !== undefined) body.optionId = optionId;
