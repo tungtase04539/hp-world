@@ -16,6 +16,7 @@
   "dependencies": {
     "jose": "6.2.12",
     "pg": "8.23.1",
+    "sharp": "0.35.5",
     "uWebSockets.js": "https://github.com/uNetworking/uWebSockets.js/archive/refs/tags/v20.71.0.tar.gz",
     "ws": "8.22.0"
   },

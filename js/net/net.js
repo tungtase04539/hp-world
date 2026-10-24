@@ -1,4 +1,5 @@
 import { genderOf, validGender } from '../shared/n1.js';
+import { publicRegistration } from './registration.js';
 // js/net/net.js — điều phối multiplayer phía game (MP-2 C1): màn tiêu đề online, phiên, worker mạng, STATE, CORRECT,
 // người chơi khác (js/net/remote_avatars*.js của C2), chat, ngày/đêm chung, trạng thái kết nối trên HUD.
 //
@@ -640,13 +641,20 @@ function build(deps) {
     if (ageGateActive()) { applyAgeGate(); return; }
     // D0-8: khai tuổi TRƯỚC khi tạo tài khoản. Nhóm đã chọn không được nhớ trên máy; chỉ gửi đúng nhóm trong body.
     ageAskBusy = true;
-    let band = null;
-    try { band = await askAgeBand(); } finally { ageAskBusy = false; }
+    let band = null, verification = {};
+    try {
+      const policy = await session.registration();
+      if (policy.ok && policy.body.enabled) {
+        verification = await publicRegistration(policy.body);
+        if (!verification) return;
+        band = new Date().getFullYear() - verification.birthYear < 18 ? '16-17' : '18+';
+      } else band = await askAgeBand();
+    } catch(e) { setErr(e.message); return; } finally { ageAskBusy = false; }
     if (!band) return;
     if (band === 'u12') { enterAgeBlocked(); return; }   // dưới 12: KHÔNG gửi tạo tài khoản (máy chủ cũng chặn)
     startBtn.disabled = true; soloBtn.disabled = true;
     setErr(t('mpWorking'));
-    const r = await session.guest(nick, $('mpInvite').value, band);
+    const r = await session.guest(nick, $('mpInvite').value, band, verification);
     startBtn.disabled = false; applySoloLock();
     if (!r.ok) { setErr(errText(r)); return; }
     setErr('');

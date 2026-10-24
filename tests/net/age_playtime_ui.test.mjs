@@ -160,11 +160,12 @@ function setup(opts = {}) {
   });
   return { doc, net, ui, calls, handler };
 }
-function clickStart(doc) {
+async function clickStart(doc) {
   const title = doc.getElementById('titleScreen');
   const btn = doc.getElementById('startBtn');
   const ev = { target: btn, currentTarget: btn, stopPropagation() { }, preventDefault() { } };
   for (const fn of title._listeners.get('click') || []) fn(ev);
+  await tick(); // D3 first discovers registration policy before showing the age form.
 }
 const ageButtons = (doc) => { const ov = doc.getElementById('mpAge'); return ov ? ov.querySelectorAll('.mpAgeBtn') : []; };
 const clickBand = (doc, band) => {
@@ -207,7 +208,7 @@ test('C-7: hộp khai tuổi có liên kết Chính sách dữ liệu (privacy.h
 test('tài khoản mới chọn "Dưới 12": KHÔNG gửi tạo tài khoản, hiện lời chặn + ghi hp3d.ageGate 24 giờ', async () => {
   const { doc, net, calls } = setup({ account: null });
   doc.getElementById('mpNick').value = 'Bé Na';
-  clickStart(doc);
+  await clickStart(doc);
   assert.ok(doc.getElementById('mpAge'), 'bấm "Vào thành phố" khi chưa có tài khoản phải hiện hộp khai tuổi');
   clickBand(doc, 'u12');
   await tick();
@@ -222,7 +223,7 @@ test('tài khoản mới chọn "Dưới 12": KHÔNG gửi tạo tài khoản, h
   assert.ok(doc.getElementById('startBtn').classList.contains('hidden'), '"Vào thành phố" phải ẩn');
   assert.equal(doc.getElementById('mpAge'), null, 'hộp khai tuổi phải đóng');
   // bấm lại "Vào thành phố" cũng không gửi gì
-  clickStart(doc);
+  await clickStart(doc);
   await tick();
   assert.equal(calls.filter((c) => c.path === '/v1/auth/guest' || c.path === '/v1/join').length, 0);
 });
@@ -230,7 +231,7 @@ test('tài khoản mới chọn "Dưới 12": KHÔNG gửi tạo tài khoản, h
 test('hộp khai tuổi có nút "Quay lại": đóng hộp, không gửi gì, không ghi chặn; bấm lại "Vào thành phố" thì hỏi lại', async () => {
   const { doc, calls } = setup({ account: null });
   doc.getElementById('mpNick').value = 'Bé Na';
-  clickStart(doc);
+  await clickStart(doc);
   const back = doc.getElementById('mpAge').querySelectorAll('.mpAgeBack')[0];
   assert.ok(back, 'phải có nút Quay lại');
   assert.equal(back.textContent, t('ageBack'));
@@ -240,11 +241,11 @@ test('hộp khai tuổi có nút "Quay lại": đóng hộp, không gửi gì, k
   assert.equal(calls.filter((c) => c.path === '/v1/auth/guest').length, 0);
   assert.equal(mem.get(AGE_GATE), undefined, 'quay lại không phải là khai dưới 12');
   assert.ok(!doc.getElementById('startBtn').classList.contains('hidden'));
-  clickStart(doc);
+  await clickStart(doc);
   assert.ok(doc.getElementById('mpAge'), 'bấm lại thì hộp hiện lại');
 });
 
-test('hp3d.ageGate còn hạn: mở trang đã thấy lời chặn, không panel, không hỏi lại', () => {
+test('hp3d.ageGate còn hạn: mở trang đã thấy lời chặn, không panel, không hỏi lại', async () => {
   setup({ account: null });
   mem.set(AGE_GATE, JSON.stringify({ blockedAt: Date.now() - 1000 }));
   const doc2 = makeDocument();
@@ -262,11 +263,11 @@ test('hp3d.ageGate còn hạn: mở trang đã thấy lời chặn, không panel
   assert.ok(blocked && !blocked.classList.contains('hidden'));
   assert.equal(blocked.textContent, t('ageBlocked'));
   assert.ok(doc2.getElementById('mpPanel').classList.contains('hidden'));
-  clickStart(doc2);
+  await clickStart(doc2);
   assert.equal(doc2.getElementById('mpAge'), null, 'đang trong 24 giờ chặn thì không mở lại hộp khai tuổi');
 });
 
-test('hp3d.ageGate quá 24 giờ: bỏ khoá, hiện lại panel và hộp khai tuổi', () => {
+test('hp3d.ageGate quá 24 giờ: bỏ khoá, hiện lại panel và hộp khai tuổi', async () => {
   setup({ account: null });
   mem.set(AGE_GATE, JSON.stringify({ blockedAt: Date.now() - 25 * 3600 * 1000 }));
   const doc2 = makeDocument();
@@ -283,7 +284,7 @@ test('hp3d.ageGate quá 24 giờ: bỏ khoá, hiện lại panel và hộp khai 
   assert.equal(doc2.getElementById('mpBlocked').classList.contains('hidden'), true);
   assert.equal(doc2.getElementById('mpPanel').classList.contains('hidden'), false);
   doc2.getElementById('mpNick').value = 'Bé Na';
-  clickStart(doc2);
+  await clickStart(doc2);
   assert.ok(doc2.getElementById('mpAge'), 'hết 24 giờ thì hỏi lại khi vào');
 });
 
@@ -301,7 +302,7 @@ test('tài khoản mới chọn 14–15: body guest mang ageBand, hiện mã kh�
   });
   doc.getElementById('mpNick').value = 'Bé Na';
   doc.getElementById('mpInvite').value = 'INV-1';
-  clickStart(doc);
+  await clickStart(doc);
   clickBand(doc, '14-15');
   assert.ok(await waitFor(() => guestBody), 'phải gọi /v1/auth/guest');
   assert.equal(guestBody.ageBand, '14-15');
@@ -322,7 +323,7 @@ test('tài khoản cũ (ageBand null): refresh trước, vẫn null thì hỏi r
       return respond(404, { error: 'not_found' });
     },
   });
-  clickStart(doc);
+  await clickStart(doc);
   assert.ok(await waitFor(() => doc.getElementById('mpAge')), 'tài khoản cũ chưa khai tuổi phải thấy hộp khai tuổi');
   clickBand(doc, '16-17');
   assert.ok(await waitFor(() => ageBody), 'phải gọi POST /v1/account/age');
@@ -341,7 +342,7 @@ test('tài khoản cũ: setAgeBand trả age_change_denied (máy chủ đã có 
       return respond(404, { error: 'not_found' });
     },
   });
-  clickStart(doc);
+  await clickStart(doc);
   assert.ok(await waitFor(() => doc.getElementById('mpAge')));
   clickBand(doc, '18+');
   assert.ok(await waitFor(() => calls.some((c) => c.path === '/v1/join')), 'máy chủ đã có nhóm thì cứ để máy chủ quyết, vẫn vào');
@@ -356,7 +357,7 @@ test('tài khoản cũ đã có nhóm sau refresh: KHÔNG hỏi lại, vào th�
       return respond(404, { error: 'not_found' });
     },
   });
-  clickStart(doc);
+  await clickStart(doc);
   assert.ok(await waitFor(() => calls.some((c) => c.path === '/v1/join')));
   assert.equal(doc.getElementById('mpAge'), null, 'refresh mang nhóm về thì không hỏi');
 });
@@ -432,7 +433,7 @@ test('/v1/join 403 playtime_over: hiện lời, lưu mốc, KHÔNG tự thử l�
       return respond(404, { error: 'not_found' });
     },
   });
-  clickStart(doc);
+  await clickStart(doc);
   const txt = t('mpErr_playtime_over');
   assert.ok(await waitFor(() => doc.getElementById('mpErr').textContent === txt), 'ô lỗi tiêu đề phải nói hết giờ');
   assert.equal(net.conn, 'closed');
@@ -455,7 +456,7 @@ test('/v1/join 403 age_blocked: lời chặn tuổi + hp3d.ageGate, KHÔNG thử
       return respond(404, { error: 'not_found' });
     },
   });
-  clickStart(doc);
+  await clickStart(doc);
   assert.ok(await waitFor(() => !doc.getElementById('mpBlocked').classList.contains('hidden')));
   assert.equal(doc.getElementById('mpBlocked').textContent, t('ageBlocked'));
   assert.equal(net.conn, 'closed');

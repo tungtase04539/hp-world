@@ -4,11 +4,17 @@
 #   ... -XoaDuLieuThu   CHỈ với -TestMode: xoá luôn dữ liệu của bản thử (docker compose down -v)
 # Mục tiêu: dừng hẳn trong ≤ 10 giây, rồi kiểm tra không còn gì nghe trên các cổng của máy chủ.
 param(
+  [string]$OpsConfig = '',
   [switch]$TestMode,
   [switch]$XoaDuLieuThu
 )
 . "$PSScriptRoot\chung.ps1"
 $s = Get-HpSettings -TestMode:$TestMode
+if ($OpsConfig) {
+  $ops = Get-Content -LiteralPath $OpsConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+  if (Test-Path -LiteralPath $ops.enabledFile) { Remove-Item -LiteralPath $ops.enabledFile -Force }
+  Wait-HpOpsIdle $ops.enabledFile
+}
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 Write-Host ''
 Write-Host '=== TẮT MÁY CHỦ GAME HẢI PHÒNG 3D ===' -ForegroundColor White

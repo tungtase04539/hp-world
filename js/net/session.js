@@ -269,12 +269,13 @@ export function createSession(cfg) {
     get hasAccess() { return !!(access && access.exp - performance.now() > 60000); },
     // Tạo tài khoản khách (biệt danh + mã mời + NHÓM TUỔI). Trả recoveryCode — CHỈ hiện một lần.
     // Chỉ gửi đúng nhóm tuổi (D0-8): KHÔNG BAO GIỜ gửi ngày/năm sinh hay số liệu tuổi khác.
-    async guest(nickname, inviteCode, ageBand) {
+    registration: () => req('GET', '/v1/registration'),
+    async guest(nickname, inviteCode, ageBand, verification = {}) {
       const body = { nickname: String(nickname || '').trim(), deviceId: deviceId(), appearance: randomAppearance() };
       const inv = String(inviteCode || '').trim();
       if (inv) body.inviteCode = inv;
       if (ageBand != null) body.ageBand = String(ageBand);
-      const r = await post('/v1/auth/guest', body);
+      const r = await post('/v1/auth/guest', { ...body, ...verification });
       if (!r.ok) return r;
       keepAccess(r.body);
       save(r.body.refreshToken, r.body.account);

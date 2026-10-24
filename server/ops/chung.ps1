@@ -36,6 +36,19 @@ function Wait-Dong {
 }
 function Exit-Ops([int]$code = 0) { Wait-Dong; exit $code }
 
+# Explicit stop/update wins after an in-flight supervisor action. Stale lock owners do not block forever.
+function Wait-HpOpsIdle([string]$enabledFile) {
+  $lockFile = $enabledFile + '.action.lock'
+  $until = (Get-Date).AddMinutes(5)
+  while (Test-Path -LiteralPath $lockFile) {
+    $ownerId = 0
+    try { $ownerId = [int](Get-Content -LiteralPath $lockFile -Raw -ErrorAction Stop) } catch { }
+    if ($ownerId -gt 0 -and -not (Get-Process -Id $ownerId -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $lockFile -Force -ErrorAction Stop; continue }
+    if ((Get-Date) -gt $until) { throw 'Supervisor action still active; stop/update refused. Inspect watchdog before retrying.' }
+    Start-Sleep -Seconds 1
+  }
+}
+
 function Write-Buoc([string]$text)  { Write-Host ''; Write-Host ('>> ' + $text) -ForegroundColor Cyan }
 function Write-Tot([string]$text)   { Write-Host ('   [OK] ' + $text) -ForegroundColor Green }
 function Write-Canh([string]$text)  { Write-Host ('   [CHÚ Ý] ' + $text) -ForegroundColor Yellow }

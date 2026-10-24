@@ -37,6 +37,7 @@ import * as sim from './game/sim.js';
 import * as gateway from './game/gateway.js';
 import * as social from './social/index.js';
 import * as auth from './api/auth.js';
+import * as operations from './api/operations.js';
 import * as google from './api/google.js';
 import * as badges from './api/badges.js';
 import * as join from './api/join.js';
@@ -68,6 +69,7 @@ export const FEATURES = Object.freeze([
   ['game/quest3_world', quest3World],
   ['game/gateway', gateway],
   ['social', social],
+  ['api/operations', operations],
   ['api/auth', auth],
   ['api/google', google],
   ['api/badges', badges],

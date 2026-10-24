@@ -1,0 +1,13 @@
+{
+  "project": "hpworld",
+  "baseUrl": "http://127.0.0.1:9100",
+  "enabledFile": "C:/PhoCangPrivate/watch.enabled",
+  "backup": {
+    "destination": "E:/PhoCangBackups",
+    "keyFile": "C:/PhoCangPrivate/backup.key"
+  },
+  "alertFile": "",
+  "intervalMs": 30000,
+  "minFreeBytes": 5368709120,
+  "test": false
+}

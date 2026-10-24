@@ -6,7 +6,7 @@
 # cho file này — khi đó phải nhập đúng 4 luật dưới đây trên web. Cách khuyên dùng là tạo bằng dòng lệnh (VAN_HANH.md §7).
 no-autoupdate: true
 ingress:
-  - path: ^/(play|probe|healthz)$
+  - path: ^/(play|probe|healthz|status|robots\.txt)$
     service: http://game:9100
   - path: ^/v1/
     service: http://game:9100

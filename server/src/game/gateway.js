@@ -360,7 +360,7 @@ export function register(app) {
     // Đợt 0 age gate: the band comes from the DB row, never the ticket or the JWT. A ticket asked before the account
     // lowered itself to 'u12' still lives 60 s → refuse it here exactly like auth.js does for a live session.
     const band = p.account.age_band ?? null;
-    if (!canPlay(band)) {
+    if (!canPlay(band) || (config.demo?.public && !['16-17', '18+'].includes(band))) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
       conn.data.kicked = true;
@@ -439,7 +439,7 @@ export function register(app) {
     }
     // The FRESH band is the one the session runs with (a lowering between loadPlayer and here applies at once).
     const freshBand = fresh.age_band ?? null;
-    if (!canPlay(freshBand)) {
+    if (!canPlay(freshBand) || (config.demo?.public && !['16-17', '18+'].includes(freshBand))) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
       conn.data.kicked = true;
@@ -974,8 +974,12 @@ export function register(app) {
   }
 
   // ---- socket handlers ----------------------------------------------------------------------------------------------
+  const livePerIp = new Map();
   const handlers = {
     open(conn) {
+      const liveKey = ipKey(conn.ip, 48);
+      if (!isExemptIp(conn.ip)) livePerIp.set(liveKey, (livePerIp.get(liveKey) || 0) + 1);
+      conn._opsIp = isExemptIp(conn.ip) ? null : liveKey;
       // pre-auth sockets per /48 for IPv6 (one host with a free /48 must not get 65k keys; SEC-7)
       const ipk = isExemptIp(conn.ip) ? '' : ipKey(conn.ip, 48);
       conn.data = { st: 'hello', bad: 0, t: now(), session: null, kicked: false, ipk, pings: 0 };
@@ -1032,6 +1036,7 @@ export function register(app) {
       }
     },
     close(conn, code) {
+      if (conn._opsIp) { const n = (livePerIp.get(conn._opsIp) || 1) - 1; if (n) livePerIp.set(conn._opsIp, n); else livePerIp.delete(conn._opsIp); conn._opsIp = null; }
       preAuthDone(conn);
       const d = conn.data;
       const s = d && d.session;
@@ -1043,6 +1048,7 @@ export function register(app) {
   app.ws.route('/play', handlers);
   app.ws.guard((info) => {
     if (info.path !== '/play' || isExemptIp(info.ip)) return null;
+    if ((livePerIp.get(ipKey(info.ip, 48)) || 0) >= (app.config.demo?.wsPerIp || 64)) return { status: 429, reason: 'connections per IP limit' };
     return app.get('ratelimit').http.wsNewIp.take(ipKey(info.ip)) ? null : { status: 429, reason: 'too many connections' };
   });
 

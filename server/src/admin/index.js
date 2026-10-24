@@ -93,6 +93,12 @@ export function register(app) {
     await audit(req,'demo_feedback_triage',req.params.id,{status:req.json.status});return r;
   },A);
   r.get('/admin/api/demo/replay/:id', req => app.get('demoFeedback').replay(req.params.id), A);
+  r.get('/admin/api/operations', () => app.get('operations').settings(), A);
+  r.post('/admin/api/operations', async req => {
+    const result = await app.get('operations').update(req.json || {});
+    await audit(req, 'operations', null, app.get('operations').settings());
+    return result;
+  }, A);
   // /admin* is dispatched through this authenticated inner router, so routes
   // registered only on app.admin would otherwise be hidden by its middleware.
   r.get('/admin/api/quest3/metrics', req => {

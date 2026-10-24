@@ -97,6 +97,7 @@ async function showApp() {
   startLive();
   initMap();
   refreshDeletionBadge();          // Đợt 0 D0-15S — the badge shows the pending deletion requests at login too
+  loadOperations();
   loadSocial();                    // Đợt 1 D1-25 — the social card on the overview tab
   loadChannels();                  // Đợt 2 D2-14 — the channel card on the overview tab
   loadBoot();                      // Đợt 2 D2-14 — the boot-time table
@@ -912,3 +913,23 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && li
     if (s.ok) { csrf = s.csrf; showApp(); } else showLogin();
   } catch { showLogin('Không kết nối được máy chủ.'); }
 })();
+
+async function loadOperations() {
+  const box = $('#opsBox');
+  try {
+    const s = await api('GET', '/admin/api/operations');
+    const open = h('input', {type:'checkbox'}); open.checked = s.registrationOpen;
+    const message = h('input', {value:s.message, maxlength:300, placeholder:'Thông báo hiển thị cho mọi người', 'aria-label':'Thông báo công khai'});
+    const start = h('input', {type:'datetime-local', 'aria-label':'Bắt đầu bảo trì'});
+    const end = h('input', {type:'datetime-local', 'aria-label':'Kết thúc bảo trì'});
+    const localDate = value => { const d = new Date(value); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,16); };
+    if(s.maintenanceStart) start.value = localDate(s.maintenanceStart);
+    if(s.maintenanceEnd) end.value = localDate(s.maintenanceEnd);
+    const note = h('p', {role:'status'});
+    const save = h('button', {onclick:async () => { try {
+      await api('POST','/admin/api/operations',{registrationOpen:open.checked,message:message.value,maintenanceStart:start.value ? new Date(start.value).toISOString() : null,maintenanceEnd:end.value ? new Date(end.value).toISOString() : null});
+      note.textContent = 'Đã lưu và thông báo trong game.';
+    } catch(e) { note.textContent = e.message; } }}, 'Lưu vận hành');
+    clear(box, h('h2',{},'Vận hành Phố Cảng'), h('label',{},open,' Mở đăng ký'), message, h('label',{},'Bảo trì từ ',start), h('label',{},' đến ',end), save, note);
+  } catch(e) { clear(box,h('p',{},e.message)); }
+}

@@ -188,6 +188,7 @@ export function register(app) {
   // ---- POST /v1/auth/guest ----------------------------------------------------------------------------------------
   app.http.post('/v1/auth/guest', async (req) => {
     const b = req.json && typeof req.json === 'object' ? req.json : {};
+    if (app.has('operations')) await app.get('operations').registration(req, b);
     const nickRaw = str(b.nickname, 64);
     const deviceId = str(b.deviceId, 64);
     const invite = b.inviteCode == null ? '' : str(b.inviteCode, 64);
@@ -208,14 +209,15 @@ export function register(app) {
     let appearance = null;
     if (typeof b.appearance === 'string' && /^[0-9a-fA-F]{16}$/.test(b.appearance)) appearance = Buffer.from(b.appearance, 'hex');
     if (!appearance) appearance = crypto.randomBytes(8);
-    const code = normalizeCode(invite);
-    if (config.inviteRequired && !code) { m.inc(1, { r: 'guest_noinvite' }); throw httpError(403, API_ERR.INVITE_REQUIRED); }
+    const code = config.demo?.public ? '' : normalizeCode(invite);
+    if (!config.demo?.public && config.inviteRequired && !code) { m.inc(1, { r: 'guest_noinvite' }); throw httpError(403, API_ERR.INVITE_REQUIRED); }
     limit('guestDevice', deviceId);
     const recovery = generateRecoveryCode();
 
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         const out = await db.tx(async (q) => {
+          if (app.has('operations')) await app.get('operations').quota(q, req.ip);
           let inviteId = null;
           if (code) {
             const inv = await q.one(`UPDATE invites SET uses_left = uses_left - 1

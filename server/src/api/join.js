@@ -41,6 +41,7 @@ export function register(app) {
   const rl = () => app.get('ratelimit');
 
   app.http.post('/v1/join', async (req) => {
+    if (app.has('operations') && app.get('operations').active()) throw httpError(503, 'maintenance');
     const b = req.json && typeof req.json === 'object' ? req.json : {};
     if (b.proto !== PROTO_VERSION) {
       m.inc(1, { r: 'proto' });
@@ -64,7 +65,7 @@ export function register(app) {
     }
     // Đợt 0: u12 may not enter the world (undeclared/NULL is a legacy account and may still join). The band comes from
     // the DB row above, not from the request or the JWT.
-    if (!canPlay(row.age_band)) { m.inc(1, { r: 'age' }); throw httpError(403, API_ERR.AGE_BLOCKED); }
+    if (!canPlay(row.age_band) || (app.config.demo?.public && !['16-17', '18+'].includes(row.age_band))) { m.inc(1, { r: 'age' }); throw httpError(403, API_ERR.AGE_BLOCKED); }
     // Đợt 0 D0-4: under-18 accounts that used up today's budget (Vietnam day) cannot join until 00:00 VN. The server
     // clock and the RAM counter/DB row decide; adults skip the lookup.
     if (isMinor(row.age_band)) {

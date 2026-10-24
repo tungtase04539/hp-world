@@ -216,7 +216,7 @@ function createUwsTransport(uWS, opts) {
         res.onData((chunk, isLast) => {
           if (!over) {
             size += chunk.byteLength;
-            if (size > limits.bodyLimit) { over = true; const e = new Error('payload too large'); e.status = 413; reject(e); }
+            if (size > (path === '/v1/feedback/image' ? 2 * 1024 * 1024 : limits.bodyLimit)) { over = true; const e = new Error('payload too large'); e.status = 413; reject(e); }
             else chunks.push(Buffer.from(chunk.slice(0)));   // copy: uWS reuses the chunk memory
           }
           if (isLast && !over) resolve(Buffer.concat(chunks));
@@ -372,7 +372,7 @@ async function createWsTransport(opts) {
         req.on('data', (c) => {
           if (over) return;   // keep draining so the 413 reaches the client
           size += c.length;
-          if (size > limits.bodyLimit) {
+          if (size > (path === '/v1/feedback/image' ? 2 * 1024 * 1024 : limits.bodyLimit)) {
             over = true; chunks.length = 0; state.closeAfter = true;
             const e = new Error('payload too large'); e.status = 413; reject(e);
             return;
