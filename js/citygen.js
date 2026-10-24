@@ -38,7 +38,7 @@ import {
 import { claimAt, claimOverlapFrac } from './claims.js';
 import * as RBM from './buildings_real.js';   // RB_PARK_KEEP (namespace: thiếu export → undefined)
 import { buildFacadeAtlas, MOD, ATLAS_N, ATLAS_ROWS, SIGN_CELLS, SIGN_EXT, SIGN_Y, PANEL_CELLS, BLADE_CELLS, BILL_CELLS } from './facade_atlas.js';
-import { overlayFacadeImages } from './facade_image.js';
+import { overlayFacadeImages, glassMembership } from './facade_image.js';
 import { FEF, FEZ, FE_OBS, FE_PANO } from './facade_evidence.js';
 import { TIER } from './device.js';
 import { ROADS_DT } from './mapdata.js';
@@ -435,7 +435,8 @@ function gmodTexture() {
 // THAY material.map (cùng "có map" → không đổi program). Sau upload GPU bản CPU (24 MB ở 2048×3072) được thả (onUpdate);
 // mất ngữ cảnh WebGL → map về texture chờ, khôi phục → vẽ lại atlas. Worker lỗi/không hỗ trợ → vẽ đồng bộ.
 // WebGL1: atlas NPOT (2048×3072) không mip được ở GL1 → tắt mip, lọc tuyến tính (cờ m.userData.webgl1 do onBeforeCompile đặt).
-let _atlasTex = null, _phTex = null, _atlasGen = 0;
+let _atlasTex = null, _phTex = null, _glassTex = null, _phGlassTex = null, _atlasGen = 0;
+const _glassUniform = { value: null };
 function atlasTexture(data, size, hgt, gl1) {
   const tex = new THREE.DataTexture(data, size, hgt, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = !gl1;
@@ -446,15 +447,33 @@ function atlasTexture(data, size, hgt, gl1) {
   tex.needsUpdate = true;
   return tex;
 }
+function glassTexture(data, size, hgt, gl1) {
+  // Alpha stores category IDs, not coverage. Filtering 128 (KEEP) with 255
+  // (WALL) produces 191 (GLASS), creating false emissive window edges.
+  // A separate one-channel membership texture can be filtered and mipmapped
+  // without ever inventing glass between two non-glass texels.
+  const membership = glassMembership(data);
+  const tex = new THREE.DataTexture(membership, size, hgt, gl1 ? THREE.LuminanceFormat : THREE.RedFormat, THREE.UnsignedByteType);
+  tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = !gl1;
+  tex.minFilter = gl1 ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.anisotropy = LITE_FAB ? 4 : 8;
+  tex.name = 'fabric_glass_membership';
+  tex.onUpdate = () => { tex.image.data = null; };
+  tex.needsUpdate = true;
+  return tex;
+}
 function startAtlas(size, m) {
   const gen = ++_atlasGen, hgt = (size / ATLAS_N) * ATLAS_ROWS;
   const imagesEnabled = typeof location === 'undefined' || new URLSearchParams(location.search).get('facadeImages') !== 'off';
   const done = (data, ms, how) => {
     if (gen !== _atlasGen) return;
-    const old = _atlasTex;
+    const old = _atlasTex, oldGlass = _glassTex;
+    _glassTex = glassTexture(data, size, hgt, !!m.userData.webgl1);
+    _glassUniform.value = _glassTex;
     _atlasTex = atlasTexture(data, size, hgt, !!m.userData.webgl1);
     m.map = _atlasTex;
     if (old) old.dispose();
+    if (oldGlass) oldGlass.dispose();
     _atlas = { size, height: hgt, ms, mods: Object.keys(MOD), how };
     console.log('[citygen] atlas ' + size + '×' + hgt + ' vẽ ' + Math.round(ms) + ' ms (' + how + ')');
   };
@@ -491,14 +510,18 @@ function makeMaterial() {
   _phTex = new THREE.DataTexture(new Uint8Array(16 * 4).fill(222), 4, 4, THREE.RGBAFormat, THREE.UnsignedByteType);
   _phTex.colorSpace = THREE.SRGBColorSpace; _phTex.minFilter = _phTex.magFilter = THREE.LinearFilter; _phTex.generateMipmaps = false;
   _phTex.name = 'fabric_atlas_wait'; _phTex.needsUpdate = true;
+  _phGlassTex = new THREE.DataTexture(new Uint8Array(16), 4, 4, THREE.RedFormat, THREE.UnsignedByteType);
+  _phGlassTex.colorSpace = THREE.NoColorSpace; _phGlassTex.minFilter = _phGlassTex.magFilter = THREE.LinearFilter;
+  _phGlassTex.generateMipmaps = false; _phGlassTex.needsUpdate = true;
+  _glassUniform.value = _phGlassTex;
   const m = new THREE.MeshLambertMaterial({ map: _phTex, vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0 });
   m.name = 'fabric_mat';
   startAtlas(size, m);
   // mất/khôi phục ngữ cảnh WebGL: bản CPU atlas đã thả → về texture chờ, rồi vẽ lại
   const cv = typeof document !== 'undefined' && document.getElementById ? document.getElementById('scene') : null;
   if (cv) {
-    cv.addEventListener('webglcontextlost', () => { m.map = _phTex; if (_atlasTex) { _atlasTex.dispose(); _atlasTex = null; } }, false);
-    cv.addEventListener('webglcontextrestored', () => { _phTex.needsUpdate = true; startAtlas(size, m); }, false);
+    cv.addEventListener('webglcontextlost', () => { m.map = _phTex; _glassUniform.value = _phGlassTex; if (_atlasTex) { _atlasTex.dispose(); _atlasTex = null; } if (_glassTex) { _glassTex.dispose(); _glassTex = null; } }, false);
+    cv.addEventListener('webglcontextrestored', () => { _phTex.needsUpdate = true; _phGlassTex.needsUpdate = true; startAtlas(size, m); }, false);
   }
   // W3-C: vết lấy mẫu → inset ĐỘNG trong ô (nửa vết + 1 texel, tối thiểu 3 px): mip cao/anisotropic không còn lấy lẫn màu ô
   // bên cạnh (vệt màu dọc mép bay ở xa — một nguồn "RAINBOW"); trần mip giữ như cũ (~ô còn 11 px).
@@ -507,6 +530,10 @@ function makeMaterial() {
   // ra nhiễu muối tiêu (pano_106 h090). Vết ×latBias (+1 mip) CHỈ trên các ô này; gần (vết < 1 texel) không đổi.
   const LAT_MODS = ['U_SLIDE0', 'G_GATE', 'U_NET', 'U_KTT1', 'U_CAGE', 'U_TEN', 'D_CAGE', 'U_TILE', 'D_SOLAR'].filter((k) => k in MOD);
   const LAT_GLSL = LAT_MODS.length ? LAT_MODS.map((k) => `abs(m - ${MOD[k]}.0) < 0.5`).join(' || ') : 'false';
+  const upperIds = [...new Set(Object.entries(MOD).filter(([name]) => name.startsWith('U_')).map(([, id]) => id))].sort((a, b) => a - b);
+  const upperRuns = [];
+  for (const id of upperIds) { const last = upperRuns.at(-1); if (last && id === last[1] + 1) last[1] = id; else upperRuns.push([id, id]); }
+  const UPPER_GLSL = upperRuns.map(([a, b]) => a === b ? `abs(m - ${a}.0) < 0.5` : `(m >= ${a - 0.5} && m < ${b + 0.5})`).join(' || ');
   const setsGlsl = Object.entries(SETS).map(([k, v]) => glslFloatArr(k, v)).join('\n');
   const n = (k) => SETS[k].length + '.0';
   const ni = (k) => SETS[k].length + 'u';
@@ -547,9 +574,11 @@ ${pickChainFP('pickFGi', 'FG', 'float u', (s) => `int(u * ${n(s)})`, N_FG)}`;
   m.onBeforeCompile = (sh, renderer) => {
     const gl1 = !!(renderer && renderer.capabilities && renderer.capabilities.isWebGL2 === false);
     const X = gl1 ? gl1Idx : (s) => s;
+    sh.uniforms.uGlassMap = _glassUniform;
     if (gl1) {
       sh.uniforms.uGMod = { value: gmodTexture() }; m.userData.webgl1 = true;
       if (_atlasTex && _atlasTex.generateMipmaps) { _atlasTex.generateMipmaps = false; _atlasTex.minFilter = THREE.LinearFilter; }   // NPOT ở GL1
+      for (const tex of [_phGlassTex, _glassTex]) if (tex) { tex.format = THREE.LuminanceFormat; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true; }
     }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aFac;\nattribute vec4 aFp;\nvarying vec4 vFac;\nvarying vec4 vFp;\nvarying vec2 vFUv;')
@@ -557,6 +586,8 @@ ${pickChainFP('pickFGi', 'FG', 'float u', (s) => `int(u * ${n(s)})`, N_FG)}`;
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', X(`#include <common>
 varying vec4 vFac; varying vec4 vFp; varying vec2 vFUv;
+uniform sampler2D uGlassMap;
+float fabGlass = 0.0;
 ${gl1 ? setsGlsl1 : setsGlsl}
 ${gl1 ? glslVec3Fn('SIGNC', SIGN_HEX) : glslVec3Arr('SIGNC', SIGN_HEX)}
 ${gl1 ? glslVec3Fn('WALLP', WALL_PALETTE) : glslVec3Arr('WALLP', WALL_PALETTE)}
@@ -581,6 +612,14 @@ vec4 fabSample(float m, vec2 f, vec2 gx, vec2 gy){
   float ins = max(3.0, 0.5 * lg + 1.0) / ${CPX}.0;               // inset động: không lấn sang ô kề
   vec2 auv = (cell + clamp(f, vec2(ins), vec2(1.0 - ins))) / N2;
   vec2 gxa = gxp / vec2(${size}.0, ${HGT}.0), gya = gyp / vec2(${size}.0, ${HGT}.0);
+  fabGlass = 0.0;
+  if (${UPPER_GLSL}) {
+${gl1 ? `#ifdef GL_EXT_shader_texture_lod
+    fabGlass = texture2DGradEXT(uGlassMap, auv, gxa, gya).r;
+#else
+    fabGlass = texture2D(uGlassMap, auv).r;
+#endif` : '    fabGlass = textureGrad(uGlassMap, auv, gxa, gya).r;'}
+  }
 ${gl1 ? `#ifdef GL_EXT_shader_texture_lod
   return texture2DGradEXT(map, auv, gxa, gya);
 #else
@@ -702,6 +741,16 @@ ${B4 ? '      if (fpU > 0.5) r = mainR;' : ''}
   float a = tx.a;
   float wW = clamp((a - 0.80) / 0.12, 0.0, 1.0);
   float gW = hat(a, 0.75, 0.125), kW = hat(a, 0.5, 0.125), sW = hat(a, 0.25, 0.125), tW = clamp((0.125 - a) / 0.125, 0.0, 1.0);
+  if (${UPPER_GLSL}) {
+    // Upper-floor masks contain WALL=255, GLASS=191, KEEP=128 only. The
+    // separately filtered glass membership is authoritative; solve the
+    // remaining two weights from the original filtered class-code alpha.
+    // Thus WALL+KEEP can never synthesize a glowing GLASS pixel or mip texel.
+    gW = clamp(fabGlass, 0.0, 1.0);
+    wW = clamp((a * 255.0 - 128.0 - 63.0 * gW) / 127.0, 0.0, 1.0 - gW);
+    kW = 1.0 - gW - wW;
+    sW = 0.0; tW = 0.0;
+  }
 ${B3 && B3P.softL0 < 50 ? `  { // WP7-B B3: xa (vết > 2^softL0 texel) → trọng số LỀU rộng 0,25 quanh mã 0/.25/.5/.75/1 (tổng = 1, liên tục theo alpha mip):
     // alpha trung bình ở mip không còn lật lớp tường ↔ kính ↔ nội thất từng pixel (nguồn lốm đốm muối tiêu 20–60 m)
     float sk = smoothstep(${B3P.softL0.toFixed(3)}, ${B3P.softL1.toFixed(3)}, lod0);
