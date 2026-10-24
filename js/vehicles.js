@@ -8,6 +8,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { carGeometry, kitMaterial, CAR_PAINT } from './models_kit.js';
 import { SEAT_POS } from './vehseats.js';
 import { TIER } from './device.js';
+import { TIERS } from './shared/economy.js';
+const economyByMesh = new WeakMap();
 
 function mat(color) { return new THREE.MeshLambertMaterial({ color }); }
 
@@ -24,7 +26,10 @@ function loadAssets() {
   return assetsP;
 }
 function flushMotoPending() {
-  for (const outer of motoPending) outer.add(motoTemplate.clone(true));
+  for (const outer of motoPending) {
+    outer.add(motoTemplate.clone(true));
+    const v=economyByMesh.get(outer);if(v)cosmetic(v,v.economyTier);
+  }
   motoPending.length = 0;
 }
 function normalizeMoto(gltf) {
@@ -47,6 +52,7 @@ function attachMoto(outer) {
 function makeMotoFallback() {   // dự phòng khi GLB lỗi mạng — khối tối giản, KHÔNG để xe tàng hình
   const p = new THREE.Group();
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.0, 4, 8), mat(0xd8332a));
+  body.userData.economyPaint = true;
   body.rotation.x = Math.PI / 2; body.position.set(0, 0.7, 0); p.add(body);
   for (const z of [0.75, -0.75]) { const w = wheel(0.32, 0.14); w.position.set(0, 0.32, z); p.add(w); }
   return p;
@@ -157,6 +163,7 @@ function makeBike() {
 // traffic gắn thuộc tính instance của nó lên chính đối tượng hình đó).
 const CAR_CAP = 24;
 let _carIM = null, _carN = 0;
+const freeCarSlots = [];
 function carIM(scene) {
   if (_carIM) return _carIM;
   const geo = carGeometry('sedan');
@@ -174,7 +181,7 @@ function makeCar(scene) {
   const im = carIM(scene);
   const g = new THREE.Group();
   g.add(blobShadow(1.6));
-  const slot = _carN < CAR_CAP ? _carN++ : -1;
+  const slot = freeCarSlots.length ? freeCarSlots.pop() : _carN < CAR_CAP ? _carN++ : -1;
   if (slot >= 0) {
     im.count = _carN;
     im.setColorAt(slot, new THREE.Color(CAR_PAINT[(slot * 7 + 3) % CAR_PAINT.length]));
@@ -187,6 +194,26 @@ function syncCar(v) {
   v.mesh.updateMatrixWorld(true);
   _carIM.setMatrixAt(v.carSlot, v.mesh.matrixWorld);
   _carIM.instanceMatrix.needsUpdate = true;
+}
+
+// E concepts: teal / navy / ivory / navy-gold. Material changes never touch physics.
+function cosmetic(v, tier) {
+  const style=TIERS[tier];if(!style || !v?.mesh)return false;
+  economyByMesh.set(v.mesh,v);
+  if(v.economyTrim){v.economyTrim.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});v.economyTrim.removeFromParent();}
+  const group=new THREE.Group();v.economyTrim=group;v.mesh.add(group);
+  if(v.type==='car' && v.carSlot>=0 && _carIM){_carIM.setColorAt(v.carSlot,new THREE.Color(style.color));_carIM.instanceColor.needsUpdate=true;}
+  const body=new THREE.MeshStandardMaterial({color:style.color,metalness:style.metalness,roughness:.3,emissive:style.emissive});
+  v.mesh.traverse(o=>{if(o.isMesh && o.userData.economyPaint){if(o.userData.economyPaintOwned)o.material.dispose();o.material=body.clone();o.userData.economyPaintOwned=true;}});
+  // Thin flank paint strips and trim, deliberately generic; no additional light sources.
+  const car=v.type==='car', width=car?.82:.22;
+  for(const side of [-1,1]){
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.025,car?.08:.07,car?2.6:.8),body.clone());
+    stripe.position.set(side*width,car?.72:.65,0);group.add(stripe);
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(car?.18:.05,.035,.025),new THREE.MeshStandardMaterial({color:tier===3?0xffd178:0xfff3db,emissive:tier>0?0x9a7436:0x171710,emissiveIntensity:tier>1?1:.3,metalness:.4,roughness:.2}));
+    lamp.position.set(side*width,car?.7:.75,car?1.8:.7);group.add(lamp);
+  }
+  body.dispose();v.economyTier=tier;return true;
 }
 
 function makeCyclo() {
@@ -456,5 +483,14 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
   }
 
   // đặt lại xe (gọi xe máy riêng / dời xe): ô tô chép lại ma trận instance
-  return { vehicles, update, spawn, sync: (v) => { if (v && v.type === 'car') syncCar(v); } };
+  function remove(v){
+    const i=vehicles.indexOf(v);if(i<0||v.mounted)return false;
+    vehicles.splice(i,1);v.mesh.removeFromParent();
+    if(v.carSlot>=0 && _carIM){_carIM.setMatrixAt(v.carSlot,new THREE.Matrix4().makeScale(0,0,0));_carIM.instanceMatrix.needsUpdate=true;freeCarSlots.push(v.carSlot);}
+    if(v.economyTrim)v.economyTrim.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
+    v.mesh.traverse(o=>{if(o.userData.economyPaintOwned)o.material.dispose();});
+    economyByMesh.delete(v.mesh);
+    return true;
+  }
+  return { vehicles, update, spawn, cosmetic, remove, sync: (v) => { if (v && v.type === 'car') syncCar(v); } };
 }

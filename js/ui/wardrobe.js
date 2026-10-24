@@ -216,7 +216,7 @@ function ensurePanel() {
   document.body.appendChild(root);
 
   const outfitBtns = [], propBtns = [];
-  for (const o of OUTFITS) {
+  for (const o of OUTFITS.filter(o => o.id < 32)) {
     const b = mkButton('rpItem', '');
     b.rpId = o.id;
     b.addEventListener('click', () => applyOutfit(o.id));

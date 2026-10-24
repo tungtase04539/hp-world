@@ -109,6 +109,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     await q.query('DELETE FROM quest_progress WHERE account_id = $1', [accountId]);
     await q.query('DELETE FROM job_contracts WHERE account_id = $1', [accountId]);
     await q.query('DELETE FROM job_levels WHERE account_id = $1', [accountId]);
+    for (const table of ['economy_items','economy_vehicles','economy_wheels','economy_daily_free','economy_receipts','economy_spins','economy_titles']) await q.query(`DELETE FROM ${table} WHERE account_id=$1`, [accountId]);
     await q.query('DELETE FROM wallet_ledger WHERE account_id = $1', [accountId]);
     await q.query('DELETE FROM onboarding WHERE account_id = $1', [accountId]);
     await q.query('DELETE FROM passport_stamps WHERE account_id = $1', [accountId]);

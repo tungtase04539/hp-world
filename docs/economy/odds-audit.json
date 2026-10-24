@@ -1,0 +1,48 @@
+{
+  "rng": "node:crypto randomInt(10000)",
+  "catalogVersion": 1,
+  "baseRareRate": 0.02,
+  "guarantee": 50,
+  "results": [
+    {
+      "theme": "phuong",
+      "samples": 100000,
+      "naturalRare": 2011,
+      "naturalRate": 0.02011,
+      "awardedRare": 3134,
+      "effectiveRate": 0.03134,
+      "forced": 1154,
+      "maxRareGap": 50
+    },
+    {
+      "theme": "bien",
+      "samples": 100000,
+      "naturalRare": 1965,
+      "naturalRate": 0.01965,
+      "awardedRare": 3122,
+      "effectiveRate": 0.03122,
+      "forced": 1178,
+      "maxRareGap": 50
+    },
+    {
+      "theme": "pho",
+      "samples": 100000,
+      "naturalRare": 1998,
+      "naturalRate": 0.01998,
+      "awardedRare": 3145,
+      "effectiveRate": 0.03145,
+      "forced": 1168,
+      "maxRareGap": 50
+    },
+    {
+      "theme": "hoi",
+      "samples": 100000,
+      "naturalRare": 2032,
+      "naturalRate": 0.02032,
+      "awardedRare": 3157,
+      "effectiveRate": 0.03157,
+      "forced": 1151,
+      "maxRareGap": 50
+    }
+  ]
+}

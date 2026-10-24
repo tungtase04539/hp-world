@@ -11,13 +11,13 @@ export function collectGlbUrls(read) {
   const urls = new Set();
   for (const f of GLB_SOURCE_FILES) {
     const src = read(f);
-    for (const m of src.matchAll(/['"`](assets\/[A-Za-z0-9_\-.]+\.glb)['"`]/g)) urls.add(m[1]);
+    for (const m of src.matchAll(/['"`](assets\/[A-Za-z0-9_/\-.]+\.glb)['"`]/g)) urls.add(m[1]);
     for (const m of src.matchAll(/HERO_FILES\s*=\s*\[([^\]]+)\]/g)) for (const x of m[1].matchAll(/['"]([^'"]+\.glb)['"]/g)) urls.add('assets/' + x[1]);
     for (const m of src.matchAll(/HERO_BED_FILE\s*=\s*['"]([^'"]+\.glb)['"]/g)) urls.add('assets/' + m[1]);
   }
   // Optional in historical commits and minimal build fixtures; required by the N4 catalog test when present.
   let npc4 = ''; try { npc4 = read('content/npc4/expand.json'); } catch (_) { /* pre-N4 tree */ }
-  for (const m of (npc4 || '').matchAll(/['"`](assets\/[A-Za-z0-9_\-.]+\.glb)['"`]/g)) urls.add(m[1]);
+  for (const m of (npc4 || '').matchAll(/['"`](assets\/[A-Za-z0-9_/\-.]+\.glb)['"`]/g)) urls.add(m[1]);
   return [...urls].sort();
 }
 
@@ -39,7 +39,7 @@ export function parseIpRemoved(assetsJs) {
 export function parseOversize(assetsJs) {
   const m = assetsJs.match(/const OVERSIZE\s*=\s*new Set\(\[([^\]]*)\]\)/);
   if (!m) return null;
-  return new Set([...m[1].matchAll(/'(assets\/[A-Za-z0-9_\-.]+\.glb)'/g)].map((x) => x[1]));
+  return new Set([...m[1].matchAll(/'(assets\/[A-Za-z0-9_/\-.]+\.glb)'/g)].map((x) => x[1]));
 }
 
 // GLB_PART_BYTES trong js/glbparts.js (dạng `a * b * …`, số nguyên dương) — cỡ mỗi phần; client và bản dựng dùng CÙNG giá trị.

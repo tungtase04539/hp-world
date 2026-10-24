@@ -345,6 +345,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     rig.group.scale.setScalar(sx);
     rig.sit(mode === MODE.SIT || mode === MODE.BOAT || mode === MODE.PILLION);
     rig.setPhone(n1Phone(mode, a.flags));
+    rig.setOutfit(a.app.outfit);
     rig.animate(dt, Math.min(1.4, a.v / 3), now * 0.001, a.v);
     rig.tickN1(dt, Math.sqrt(a.d2));
   }
@@ -537,7 +538,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         a.yDraw = py;
         // Near players use shared N1 geometry/textures with independent skeletons. The distant crowd stays instanced.
         const nearLimit = tier >= 3 ? 45 : tier >= 2 ? 32 : 20;
-        const useN1 = g === gPed && !a.app.outfit && !a.app.prop && !(a.pose && a.emoteId !== 1) && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
+        const useN1 = g === gPed && (!a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1) && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
         a.n1Near = useN1;
         if (useN1) {
           if (!a.rig) makeNearRig(a, now);

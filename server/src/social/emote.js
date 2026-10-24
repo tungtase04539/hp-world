@@ -257,7 +257,7 @@ export function createEmote({ app, social, log = null }) {
     if (!v) return Promise.resolve(true);
     pending.delete(accountId);
     const p = Promise.resolve()
-      .then(() => saveRoleplay(app.db, accountId, v.outfit, v.prop))
+      .then(() => saveRoleplay(app.db, accountId, v.outfit, v.prop, v.revision))
       .then(() => true, (e) => {
         log?.warn?.('saveRoleplay failed', { accountId, err: e.message });
         if (!pending.has(accountId)) pending.set(accountId, v);   // retry on the next flush / server stop
@@ -269,7 +269,7 @@ export function createEmote({ app, social, log = null }) {
   }
 
   function queuePersist(s, outfit, prop) {
-    pending.set(s.accountId, { outfit, prop });
+    pending.set(s.accountId, { outfit, prop, revision: s.rpRevision ?? 0 });
     const rp = s.rp;
     if (!rp || rp.timer) return;     // a scheduled write will carry the newest values
     rp.timer = after(PERSIST_DELAY_MS, () => {
@@ -283,9 +283,11 @@ export function createEmote({ app, social, log = null }) {
     const isOutfit = msg && msg.type === ACTION.OUTFIT;
     const id = msg ? msg.arg : undefined;
     if (isOutfit ? !outfitById(id) : !propById(id)) return ACTION_RESULT.INVALID;   // id 0 IS valid
+    if (isOutfit && id >= 32) return ACTION_RESULT.DENIED; // Paid outfits use transactional economy API only.
     const rp = roleplayState(s);
     const t = now();
     if (t - (rp.lastAt || 0) < RP_MIN_GAP_MS) return ACTION_RESULT.RATE;            // one gate for both actions
+    if (isOutfit && rp.outfit >= 32) return ACTION_RESULT.DENIED; // Unequip in wallet first.
     rp.lastAt = t;
     const outfit = isOutfit ? id : rp.outfit;
     const prop = isOutfit ? rp.prop : id;
@@ -380,6 +382,16 @@ export function createEmote({ app, social, log = null }) {
   }
 
   return {
+    committedOutfit(s, outfit, revision) {
+      if (!s?.entity) return;
+      if (Number(revision ?? 0) < Number(s.rpRevision ?? 0)) return;
+      const rp = roleplayState(s);
+      rp.outfit = outfit;
+      s.rpRevision = Number(revision ?? s.rpRevision ?? 0);
+      pending.delete(s.accountId);
+      s.entity.appearance.set(withRoleplay(s.entity.appearance, outfit, rp.prop));
+      sendLook(s);
+    },
     recentFor,
     sweepLoops,
     lookSelf,

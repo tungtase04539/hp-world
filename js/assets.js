@@ -10,6 +10,7 @@ import { LM } from './mapdata.js';               // tâm địa danh — CHỈ �
 import { configureN1Assets } from './n1_assets.js';
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
 // Shared with the asset scanner/build pipeline: both source and lite must exist at ASSETS_SHA.
+export const N2_FILES = ['assets/n2/phuong_do_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/anh_trang_bien_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/trung_thu_male.glb', 'assets/n2/trung_thu_female.glb'];
 export const N1_FILES = { male: 'assets/N1_Nam.glb', female: 'assets/N1_Nu.glb' };
 
 // ============================================================

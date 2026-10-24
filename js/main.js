@@ -1,3 +1,4 @@
+import { initEconomy } from './economy.js';
 import * as THREE from 'three';
 import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -284,7 +285,7 @@ const resolveAll = (p, r = 0.45) => {
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
 let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe máy (xe mọc trên mặt cầu người đang đứng, không dưới gầm)
 addRideSpawns(world);
-const { vehicles, update: updateVehicle, spawn: spawnVehicle } = createVehicles(
+const { vehicles, update: updateVehicle, spawn: spawnVehicle, cosmetic: cosmeticVehicle, remove: removeVehicle } = createVehicles(
   // W3-F: xe đang lái theo mặt cầu nâng (tham chiếu = cao độ xe); xe đỗ/không lái ở mặt đất (gọi ngay lúc tạo → _vehRefY)
   scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
@@ -764,6 +765,20 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
   scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam,
+  dismountNow: () => { if (!dismount()) forceDismount(); },
+  vehicleApi: {
+    cosmetic: cosmeticVehicle, remove: removeVehicle,
+    spawnApproved(type) {
+      const p=pState.pos,r=type==='car'?2:.8;
+      for(const [x,z] of spotsAround(p.x,p.z,pState.yaw,[3.5,2.5],[0,Math.PI/2,-Math.PI/2,Math.PI],7)) {
+        if(!freeSpot(x,z,r,p.y)||!clearPath(p.x,p.z,x,z))continue;
+        _vehRefOverride=p.y;
+        try{return spawnVehicle(type,x,z,pState.yaw);}finally{_vehRefOverride=null;}
+      }
+      ui.toast(tx({vi:'Ra chỗ thoáng trên bờ để lấy xe nhé.',en:'Step onto open land to get your vehicle.'}));
+      return null;
+    },
+  },
   signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys,
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
 };
@@ -772,6 +787,7 @@ const gameCtx = {
 initDot1(gameCtx);
 initDot2(gameCtx);   // Đợt 2 (D2-2/§2.11): module khung Đợt 2 nhận ctx đầy đủ khi thế giới xong
 initDemoFeedback(gameCtx);
+initEconomy(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
 let quest3UI = null;
 let quest3Go;

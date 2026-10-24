@@ -1,0 +1,50 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {PW_URL} from './pw.mjs';
+const {chromium}=await import(PW_URL);
+const root=fileURLToPath(new URL('../../',import.meta.url)),out=path.join(root,'docs/economy');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.glb':'model/gltf-binary'};
+const server=http.createServer((req,res)=>{
+  const name=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+  if(!name.startsWith(root)||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return;}
+  res.setHeader('content-type',mime[path.extname(name)]??'application/octet-stream');fs.createReadStream(name).pipe(res);
+});
+let browser;
+const errors=[],responses=[];
+try{
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen({port:9707,host:'127.0.0.1',exclusive:true},resolve);});
+  browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)responses.push({url:r.url(),status:r.status()});});
+  await page.goto('http://127.0.0.1:9707/tools/qa/economy.html');
+  await page.getByRole('heading',{name:'Ví & cửa hàng'}).waitFor();
+  await page.getByText('Phượng Đỏ',{exact:true}).first().waitFor();
+  await page.screenshot({path:path.join(out,'wallet-mobile.png'),fullPage:true});
+  assert.equal(await page.locator('body').evaluate(n=>n.scrollWidth>innerWidth),false);
+  await page.getByRole('button',{name:'Vòng quay',exact:true}).click();
+  await page.getByText('Đếm bảo hiểm: 49/50 · Còn tối đa 1',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Quay miễn phí',exact:true}).count(),4);
+  await page.screenshot({path:path.join(out,'wallet-wheel.png'),fullPage:true});
+  await page.getByRole('button',{name:'Cửa hàng',exact:true}).click();
+  await page.getByRole('button',{name:'Mặc thử 360°',exact:true}).first().click();
+  await page.locator('canvas').waitFor();
+  await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('phuong_do_male.glb')&&r.responseEnd>0));
+  await page.waitForTimeout(1500);
+  await page.getByRole('slider',{name:'Xoay 360°'}).fill('270');
+  await page.getByRole('button',{name:'Vẫy tay',exact:true}).click();
+  await page.screenshot({path:path.join(out,'wallet-preview.png'),fullPage:true});
+  await page.evaluate(()=>document.documentElement.dataset.pcText='large');
+  assert.equal(await page.locator('body').evaluate(n=>n.scrollWidth>innerWidth),false);
+  await page.evaluate(()=>window.__qaWallet.unmount());assert.equal(await page.locator('canvas').count(),0);
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto('http://127.0.0.1:9707/tools/qa/economy.html?lang=en');
+  await page.getByRole('heading',{name:'Wallet & shop'}).waitFor();
+  await page.getByRole('button',{name:'Garage',exact:true}).click();
+  await page.screenshot({path:path.join(out,'wallet-desktop.png'),fullPage:true});
+  assert.deepEqual(errors,[]);assert.deepEqual(responses.filter(r=>!r.url.endsWith('favicon.ico')),[]);
+  fs.writeFileSync(path.join(out,'UI_QA.json'),JSON.stringify({renderer:'SwiftShader (visual QA only)',mobile:[390,844],desktop:[1280,800],errors,responses,checks:['VI/EN','shop','four wheel odds and pity','3D fitting + rotate + wave','large text reflow','unmount disposes canvas','garage'],scope:'UI fixture; DB and real HTTP authority tested separately'},null,2)+'\n');
+  console.log('wallet UI QA passed');
+}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

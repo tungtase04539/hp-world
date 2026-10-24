@@ -325,6 +325,10 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     demoReportOnly: true,
     demoDiscordUrl: g.str('DEMO_DISCORD_URL', ''),
     telemetryBoot: g.bool('TELEMETRY_BOOT', true),
+    economy: {
+      demoStart: g.str('DEMO_START', ''),
+      demoEnd: g.str('DEMO_END', ''),
+    },
     quest3: {
       enabled: g.bool('QUEST3_ENABLED', false),
       tradeP2P: false, // Đợt 3 jobs never use the legacy GIVE switch, including quán cóc.

@@ -25,7 +25,7 @@ export async function loadPlayer(db, accountId) {
     `SELECT a.id, a.kind, a.status, a.play_seconds, a.idle_seconds, a.age_band, a.created_at, a.last_seen,
             a.trust_since, a.trust_cap, a.trust_l1_at, a.trust_l2_at, a.trust_free_at, a.last_play_at,
             c.id AS char_id, c.nickname, c.discriminator, c.display_name,
-            c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw, c.rp_outfit, c.rp_prop, c.n1_gender
+            c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw, c.rp_outfit, c.rp_prop, c.n1_gender, c.rp_revision
        FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [accountId]);
   if (!r) return null;
   const rpOutfit = outfitById(Number(r.rp_outfit)) ? Number(r.rp_outfit) : 0;
@@ -41,7 +41,7 @@ export async function loadPlayer(db, accountId) {
     character: r.char_id ? {
       id: r.char_id, nickname: r.nickname, discriminator: r.discriminator, displayName: r.display_name,
       appearance: withN1Gender(withRoleplay(r.appearance ? new Uint8Array(r.appearance) : null, rpOutfit, rpProp), r.n1_gender === 1 ? 'female' : 'male'),
-      rpOutfit, rpProp,
+      rpOutfit, rpProp, rpRevision: Number(r.rp_revision),
       x: r.pos_x, z: r.pos_z, y: r.pos_y, yaw: r.yaw,
     } : null,
   };
@@ -50,10 +50,12 @@ export async function loadPlayer(db, accountId) {
 // D1-8 — persist the role-play wardrobe (characters.rp_outfit / rp_prop). One statement; an id that is not a known
 // outfit/prop (or a missing account) writes 0. The caller (social/emote.js) coalesces writes: at most one per 5 s per
 // account plus one on session end, so a click storm never costs a write per click.
-export async function saveRoleplay(db, accountId, outfit, prop) {
+export async function saveRoleplay(db, accountId, outfit, prop, expectedRevision = null) {
   const o = outfitById(outfit) ? outfit : 0;
   const p = propById(prop) ? prop : 0;
-  await db.query(`UPDATE characters SET rp_outfit = $2, rp_prop = $3 WHERE account_id = $1`, [accountId, o, p]);
+  // A delayed legacy wardrobe flush must never overwrite a committed paid outfit.
+  await db.query(`UPDATE characters SET rp_outfit = CASE WHEN rp_outfit>=32 OR $2>=32 THEN rp_outfit ELSE $2 END,
+    rp_prop = $3 WHERE account_id = $1 AND ($4::bigint IS NULL OR rp_revision=$4)`, [accountId, o, p, expectedRevision]);
 }
 
 // rows: [{accountId, day?, x?, z?, y?, yaw?, cell?, play, idle?}]  (rows without x only add play/idle time)
