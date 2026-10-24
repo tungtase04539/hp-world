@@ -147,7 +147,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 // UI màn chờ gắn TRƯỚC khi dựng (trước: chỉ gắn sau 17-35 s → nút ngôn ngữ/chất lượng chết, không có tiến trình).
 initInput();
 ui.initUI();
-setLang('vi');
+setLang(document.documentElement.dataset.brandLang === 'en' ? 'en' : 'vi');
 initMinigame(audio);
 quests.bindQuestUI(ui, audio);
 const _hadProgress = quests.loadProgress();
@@ -1281,7 +1281,9 @@ if (net && !net.qaOn) {
 function startGame() {
   if (started) return;
   audio.initAudio();
-  document.getElementById('titleScreen').classList.add('hidden');
+  const titleScreen = document.getElementById('titleScreen');
+  const fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420 });
+  fade.finished.then(() => titleScreen.classList.add('hidden'));
   document.getElementById('hud').classList.remove('hidden');
   started = true;
   cam.snap = true;

@@ -68,6 +68,290 @@
     {
       "glob": "assets/icons/icon-maskable-512.png",
       "why": "Đợt 0 (D0-11): biểu tượng PWA maskable — manifest.json (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "assets/brand/OFL.txt",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/apple-touch.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-mobile.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-mobile.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-square.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-square.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-wide.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-1-wide.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-mobile.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-mobile.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-square.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-square.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-wide.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-2-wide.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-mobile.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-mobile.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-square.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-square.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-wide.avif",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/art-3-wide.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/avatar.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/community-cover.jpg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/demo-poster.jpg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/favicon.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/foliage.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-1.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-2.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-3.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/icon-192.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/icon-512.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-dark-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-dark-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-dark-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-dark.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-mono-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-mono-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-mono-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-mono.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-dark-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-dark-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-dark-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-dark.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-light-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-light-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-light-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-light.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-mono-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-mono-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-mono-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-2-mono.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-dark-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-dark-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-dark-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-dark.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-light-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-light-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-light-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-light.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-mono-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-mono-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-mono-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-3-mono.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/mark-1.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/mark-2.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/mark-3.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/maskable-512.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/og.jpg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
     }
   ],
   "exclude": [
@@ -724,7 +1008,11 @@
     "KỶ NIỆM NGÀY GIẢI PHÓNG HẢI PHÒNG 13/5/1955",
     "ĐẢNG | CỘNG SẢN | VIỆT NAM | QUANG VINH | MUÔN NĂM",
     "NƯỚC | CỘNG HÒA | XÃ HỘI | CHỦ NGHĨA | VIỆT NAM | MUÔN NĂM",
-    "NHÀ HÁT THÀNH PHỐ"
+    "NHÀ HÁT THÀNH PHỐ",
+    "CHƠI NGAY",
+    "HẢI PHÒNG · THÀNH PHỐ CỦA NHỮNG CUỘC GẶP",
+    "PLAY NOW",
+    "HAI PHONG · A CITY OF EVERYDAY ENCOUNTERS"
   ],
   "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình. 23/10/2026 (LMPROC đợt 2, địa danh tự dựng js/lm/): \"NGÂN HÀNG NHÀ NƯỚC\" = chữ nổi diềm hiên trụ sở NHNN chi nhánh Hải Phòng (nhnn.js), \"CHÙA DƯ HÀNG\" = biển tên trên vòm tam quan (chuahang.js) — tên chính thức công trình công cộng.",
   "limits": {

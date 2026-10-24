@@ -1,0 +1,669 @@
+{
+  "task": "D7",
+  "date": "2026-10-24",
+  "model": "gpt-image-2.5-sunburst",
+  "budgetUsd": 10,
+  "requests": 9,
+  "inputTokens": 14597,
+  "outputTokens": 13500,
+  "conservativeEstimateUsd": 0.84291,
+  "costNote": "Conservative planning estimate at $30/M for every input/output token, not an invoice. Approved bulk ledger pricing excludes image input and therefore understates edits. Actual invoice remains provider-side.",
+  "font": {
+    "name": "Be Vietnam Pro Bold",
+    "license": "SIL OFL 1.1",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "sha256": "7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847",
+    "outline": "opentype.js; flipY:false; precomposed Vietnamese glyphs"
+  },
+  "reference": {
+    "source": "Owner project N1 Meshy selected renders, not a third-party photo",
+    "paths": [
+      "char/meshy_compare.jpg",
+      "meshy/out/male_selected/render/front.png",
+      "meshy/out/female_selected/render/front.png"
+    ]
+  },
+  "originals": [
+    {
+      "name": "d7-art-1-original.png",
+      "sha256": "7489b658856ad8e5be75860ba18122b5751ec7dca9b1dcf930dac1a31daa417c"
+    },
+    {
+      "name": "d7-art-1-refined.png",
+      "sha256": "765e695174b7e5e01cfced185d3a4929e263fcf5fcd9c647627f9255ab72b116"
+    },
+    {
+      "name": "d7-art-1.png",
+      "sha256": "765e695174b7e5e01cfced185d3a4929e263fcf5fcd9c647627f9255ab72b116"
+    },
+    {
+      "name": "d7-art-2-original.png",
+      "sha256": "0366b4942bae37ea879749ae3e48f11a766bf7ac10aa04694038e07ee03d372f"
+    },
+    {
+      "name": "d7-art-2-refined.png",
+      "sha256": "6d0e7139c7eaa84236c69c8a087fcb8a97f1aead402ff0be57ca3709a32e842d"
+    },
+    {
+      "name": "d7-art-2.png",
+      "sha256": "6d0e7139c7eaa84236c69c8a087fcb8a97f1aead402ff0be57ca3709a32e842d"
+    },
+    {
+      "name": "d7-art-3-original.png",
+      "sha256": "f8b8f37eb2e6b07f44bf8f3f45d11b7571e78f004cc9a1a93d21d54c9161ea2f"
+    },
+    {
+      "name": "d7-art-3-refined.png",
+      "sha256": "6efee625cf0687ce70f98721eaa7d96ff5ce6b067d7aa3adf91616172b462ac3"
+    },
+    {
+      "name": "d7-art-3.png",
+      "sha256": "6efee625cf0687ce70f98721eaa7d96ff5ce6b067d7aa3adf91616172b462ac3"
+    },
+    {
+      "name": "d7-mark-1.png",
+      "sha256": "ba729f0740d3899345e467357afb2ba06a463c1054a50c777d8649869f639c99"
+    },
+    {
+      "name": "d7-mark-2.png",
+      "sha256": "ee75244881afec4d21b487c97b65a2d109337c07f5409b9f4117e2bee8c7008d"
+    },
+    {
+      "name": "d7-mark-3.png",
+      "sha256": "3a5fb63dc58f94ca6825c4e5df939d19b36f1c51f7428b04b4a7eb295596aaf7"
+    }
+  ],
+  "ledger": [
+    {
+      "at": "2026-10-24T12:29:31.937Z",
+      "tag": "bulk:d7-mark-1",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 65,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 65
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1821
+      },
+      "status": 200,
+      "prompt": "Original emblem design, isolated centered on pure black background, no text or letters. Circular harbor seal: five asymmetrical scarlet flamboyant petals with long stamens and a simple ivory anchor, deep teal disk, bold balanced flat shapes, restrained golden outline. No existing brands, no artist imitation.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T12:30:01.214Z",
+      "tag": "bulk:d7-mark-2",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 54,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 54
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1810
+      },
+      "status": 200,
+      "prompt": "Original emblem design, isolated centered on pure black background, no text or letters. Dynamic expressive scarlet flamboyant petal sweeping above three ivory river waves, strong handmade brush silhouette, energetic diagonal composition. No existing brands, no artist imitation.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T12:30:30.294Z",
+      "tag": "bulk:d7-mark-3",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1024x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 55,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 55
+        },
+        "output_tokens": 1756,
+        "output_tokens_details": {
+          "image_tokens": 1756,
+          "text_tokens": 0
+        },
+        "total_tokens": 1811
+      },
+      "status": 200,
+      "prompt": "Original emblem design, isolated centered on pure black background, no text or letters. Minimal terracotta tiled old-town roof above a teal river wave and small scarlet flamboyant flower, strong distinctive compact silhouette. No existing brands, no artist imitation.",
+      "references": []
+    },
+    {
+      "at": "2026-10-24T12:31:02.978Z",
+      "tag": "bulk:d7-art-1",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1536x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 1578,
+        "input_tokens_details": {
+          "image_tokens": 1408,
+          "text_tokens": 170
+        },
+        "output_tokens": 1372,
+        "output_tokens_details": {
+          "image_tokens": 1372,
+          "text_tokens": 0
+        },
+        "total_tokens": 2950
+      },
+      "status": 200,
+      "prompt": "Original cinematic illustrated Vietnamese northern port city, warm painterly 3D realism, scarlet Delonix regia flower clusters with fern-like leaves (never cherry blossoms), ochre French-era houses and terracotta roofs, river embankment, distant container cranes and an arch bridge, scooters and a cyclo. No text, letters, logos, watermarks, brand names or imitation of existing artwork. Leave left 43 percent visually quiet dark teal for later typography. Golden sunset on the Cam river, glowing clouds, welcoming and lived-in. Two young adult friends in the right third, wearing the exact ivory and navy jackets, red cuffs, navy trousers and white shoes of the reference. Natural relaxed stance, full figures, looking toward the harbor. Wide cinematic vista.",
+      "references": [
+        "C:/Users/Admin/hp-world-work/phaseD/art-source/n1-reference.jpg"
+      ]
+    },
+    {
+      "at": "2026-10-24T12:31:35.675Z",
+      "tag": "bulk:d7-art-2",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1536x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 1567,
+        "input_tokens_details": {
+          "image_tokens": 1408,
+          "text_tokens": 159
+        },
+        "output_tokens": 1372,
+        "output_tokens_details": {
+          "image_tokens": 1372,
+          "text_tokens": 0
+        },
+        "total_tokens": 2939
+      },
+      "status": 200,
+      "prompt": "Original cinematic illustrated Vietnamese northern port city, warm painterly 3D realism, scarlet Delonix regia flower clusters with fern-like leaves (never cherry blossoms), ochre French-era houses and terracotta roofs, river embankment, distant container cranes and an arch bridge, scooters and a cyclo. No text, letters, logos, watermarks, brand names or imitation of existing artwork. Leave left 43 percent visually quiet dark teal for later typography. Blue hour along Tam Bac river, amber shop lamps reflected in rippling water, old streets and red flowers framing the top, intimate local evening. The two reference adults walking together on the right, exact jackets and trousers. Cinematic luminous night.",
+      "references": [
+        "C:/Users/Admin/hp-world-work/phaseD/art-source/n1-reference.jpg"
+      ]
+    },
+    {
+      "at": "2026-10-24T12:32:09.676Z",
+      "tag": "bulk:d7-art-3",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1536x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 1571,
+        "input_tokens_details": {
+          "image_tokens": 1408,
+          "text_tokens": 163
+        },
+        "output_tokens": 1372,
+        "output_tokens_details": {
+          "image_tokens": 1372,
+          "text_tokens": 0
+        },
+        "total_tokens": 2943
+      },
+      "status": 200,
+      "prompt": "Original cinematic illustrated Vietnamese northern port city, warm painterly 3D realism, scarlet Delonix regia flower clusters with fern-like leaves (never cherry blossoms), ochre French-era houses and terracotta roofs, river embankment, distant container cranes and an arch bridge, scooters and a cyclo. No text, letters, logos, watermarks, brand names or imitation of existing artwork. Leave left 43 percent visually quiet dark teal for later typography. Sunlit city square with an originally illustrated French neoclassical opera house, a cyclo, scooters and shade under flamboyant trees, distant harbor skyline. Two reference adults on the right in the exact ivory/navy jackets and navy trousers. Joyful everyday discovery.",
+      "references": [
+        "C:/Users/Admin/hp-world-work/phaseD/art-source/n1-reference.jpg"
+      ]
+    },
+    {
+      "at": "2026-10-24T12:33:22.425Z",
+      "tag": "bulk:d7-art-1-refined",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1536x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 3235,
+        "input_tokens_details": {
+          "image_tokens": 3076,
+          "text_tokens": 159
+        },
+        "output_tokens": 1372,
+        "output_tokens_details": {
+          "image_tokens": 1372,
+          "text_tokens": 0
+        },
+        "total_tokens": 4607
+      },
+      "status": 200,
+      "prompt": "Original illustrated northern Vietnamese river harbor at golden sunset. Edit the first reference only: preserve the entire scene, scarlet Delonix regia flower clusters, cranes, bridge, ochre streets, cyclo, lighting and the quiet dark left area exactly. Correct the two adults in the lower right to one man and one woman, wearing the exact ivory/navy/red jackets with red flower embroidery, navy trousers and white shoes shown in the second and third references. Woman has a clearly visible long dark ponytail and feminine silhouette. Relaxed natural back three-quarter view. No words, letters, logos or watermarks.",
+      "references": [
+        "C:/Users/Admin/hp-world-work/phaseD/art-source/d7-art-1.png",
+        "C:/Users/Admin/hp-world-work/meshy/out/male_selected/render/front.png",
+        "C:/Users/Admin/hp-world-work/meshy/out/female_selected/render/front.png"
+      ]
+    },
+    {
+      "at": "2026-10-24T12:39:58.817Z",
+      "tag": "bulk:d7-art-2-refined",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1536x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 3236,
+        "input_tokens_details": {
+          "image_tokens": 3076,
+          "text_tokens": 160
+        },
+        "output_tokens": 1372,
+        "output_tokens_details": {
+          "image_tokens": 1372,
+          "text_tokens": 0
+        },
+        "total_tokens": 4608
+      },
+      "status": 200,
+      "prompt": "Original illustrated northern Vietnamese river harbor with the exact original time of day and lighting. Edit the first reference only: preserve the entire scene, scarlet Delonix regia flower clusters, architecture, vehicles, skyline, lighting and the quiet dark left area exactly. Correct the two adults in the lower right to one man and one woman, wearing the exact ivory/navy/red jackets with red flower embroidery, navy trousers and white shoes shown in the second and third references. Woman has a clearly visible long dark ponytail and feminine silhouette. Relaxed natural back three-quarter view. No words, letters, logos or watermarks.",
+      "references": [
+        "C:/Users/Admin/hp-world-work/phaseD/art-source/d7-art-2.png",
+        "C:/Users/Admin/hp-world-work/meshy/out/male_selected/render/front.png",
+        "C:/Users/Admin/hp-world-work/meshy/out/female_selected/render/front.png"
+      ]
+    },
+    {
+      "at": "2026-10-24T12:40:31.897Z",
+      "tag": "bulk:d7-art-3-refined",
+      "model": "gpt-image-2.5-sunburst",
+      "size": "1536x1024",
+      "quality": "high",
+      "n": 1,
+      "usage": {
+        "input_tokens": 3236,
+        "input_tokens_details": {
+          "image_tokens": 3076,
+          "text_tokens": 160
+        },
+        "output_tokens": 1372,
+        "output_tokens_details": {
+          "image_tokens": 1372,
+          "text_tokens": 0
+        },
+        "total_tokens": 4608
+      },
+      "status": 200,
+      "prompt": "Original illustrated northern Vietnamese river harbor with the exact original time of day and lighting. Edit the first reference only: preserve the entire scene, scarlet Delonix regia flower clusters, architecture, vehicles, skyline, lighting and the quiet dark left area exactly. Correct the two adults in the lower right to one man and one woman, wearing the exact ivory/navy/red jackets with red flower embroidery, navy trousers and white shoes shown in the second and third references. Woman has a clearly visible long dark ponytail and feminine silhouette. Relaxed natural back three-quarter view. No words, letters, logos or watermarks.",
+      "references": [
+        "C:/Users/Admin/hp-world-work/phaseD/art-source/d7-art-3.png",
+        "C:/Users/Admin/hp-world-work/meshy/out/male_selected/render/front.png",
+        "C:/Users/Admin/hp-world-work/meshy/out/female_selected/render/front.png"
+      ]
+    }
+  ],
+  "webDerivatives": [
+    {
+      "path": "assets/brand/OFL.txt",
+      "bytes": 4489,
+      "sha256": "75a14cd1f89802f35446011e692122e11f24c6616641302428c9fcbd29d9263e"
+    },
+    {
+      "path": "assets/brand/apple-touch.png",
+      "bytes": 26512,
+      "sha256": "d15712d6d43b4ccf6b6e6d9c6775a1c5c3e0bba53d8af4ff6913316cb4d78780"
+    },
+    {
+      "path": "assets/brand/art-1-mobile.avif",
+      "bytes": 96600,
+      "sha256": "8ea2641fca84e24e644de98d8a209b1aaad590372d909dfc0d8d0aa62a92e8b7"
+    },
+    {
+      "path": "assets/brand/art-1-mobile.webp",
+      "bytes": 174530,
+      "sha256": "e0dc07163250c61df5867875965987cb38324281bb65060d2086cd1f01e1db62"
+    },
+    {
+      "path": "assets/brand/art-1-square.avif",
+      "bytes": 112619,
+      "sha256": "cabe22bc9a00b78289b4d939338799720541d0739a504ed0fea6a862c2008ea5"
+    },
+    {
+      "path": "assets/brand/art-1-square.webp",
+      "bytes": 204020,
+      "sha256": "dac9948c0b8a5edf1371db1478e1dcd21bcbf57fb683f6cbc68ee5db601b3977"
+    },
+    {
+      "path": "assets/brand/art-1-wide.avif",
+      "bytes": 98127,
+      "sha256": "a4ea2f19d41a31e4716dd96b18e310e86aa6b05dff40ed36a95dd6dd6dba4e35"
+    },
+    {
+      "path": "assets/brand/art-1-wide.webp",
+      "bytes": 176316,
+      "sha256": "b51c683a592eadf2c23f995bd5781e71e9c36bf82679b31652fe7ab69d0cd8c3"
+    },
+    {
+      "path": "assets/brand/art-2-mobile.avif",
+      "bytes": 85091,
+      "sha256": "f6ba2ebbd8e13ee75884dab06a9409cc51e9b84ec7d5d55e72f80f29359f7392"
+    },
+    {
+      "path": "assets/brand/art-2-mobile.webp",
+      "bytes": 150212,
+      "sha256": "8af99839ce21ed1f581dc7eb7cb8e075b72639f9306ca223f131d06025f1b79a"
+    },
+    {
+      "path": "assets/brand/art-2-square.avif",
+      "bytes": 99369,
+      "sha256": "04d102b043125063a55747dee86954ba93a2bdbd47381546d9c14f2772a94607"
+    },
+    {
+      "path": "assets/brand/art-2-square.webp",
+      "bytes": 170544,
+      "sha256": "21ddcbeb8bb8801247908743f6bb156e7242abaf9bf6fdf062a9fd94f05a3d74"
+    },
+    {
+      "path": "assets/brand/art-2-wide.avif",
+      "bytes": 87277,
+      "sha256": "3db32e897f9c89c9f652a6daec6cce88ffda44bcb793e82bc2d8f21b1b2949c0"
+    },
+    {
+      "path": "assets/brand/art-2-wide.webp",
+      "bytes": 150742,
+      "sha256": "7b54e0ebd6da751c95d9dcf0b9afd5003b826f860e66e292d84c83aa51c8f412"
+    },
+    {
+      "path": "assets/brand/art-3-mobile.avif",
+      "bytes": 87119,
+      "sha256": "ec5750fac34f0f7ca312f62530faf38ae051c332d5672e1e26d09ab0d9f5ff28"
+    },
+    {
+      "path": "assets/brand/art-3-mobile.webp",
+      "bytes": 155016,
+      "sha256": "7b06e29987d6885c53b940b72e1d0124d06af053dba11a790f581040f1873678"
+    },
+    {
+      "path": "assets/brand/art-3-square.avif",
+      "bytes": 116470,
+      "sha256": "6c968b6e5a4254dbcec173a9f670bce016ed61056fc9c592494097e7333c1a18"
+    },
+    {
+      "path": "assets/brand/art-3-square.webp",
+      "bytes": 209216,
+      "sha256": "687271261835760f85f2f357c4c1e6b2fc702fe4528aa7e31b12d5ae8c2f6562"
+    },
+    {
+      "path": "assets/brand/art-3-wide.avif",
+      "bytes": 97275,
+      "sha256": "f32f45f73369eb1005e1fed511adbf13eceea081c0c77f94f0cdce15a3460e67"
+    },
+    {
+      "path": "assets/brand/art-3-wide.webp",
+      "bytes": 177976,
+      "sha256": "a30bb0835a3538389de8cf1f0a903c8b6e7e758e7d4ac1ca4665ebbeddd1a048"
+    },
+    {
+      "path": "assets/brand/avatar.png",
+      "bytes": 148941,
+      "sha256": "f442792ba0b8c61f753d36587bedfd48b8c58743083388cb468016543b0e0238"
+    },
+    {
+      "path": "assets/brand/community-cover.jpg",
+      "bytes": 372012,
+      "sha256": "ea27ce2031adcdac1c811b5ca500ec746e61a424ecce838c7995d2f03e783a56"
+    },
+    {
+      "path": "assets/brand/demo-poster.jpg",
+      "bytes": 251172,
+      "sha256": "ebf28e6c4de61c31dc61c896babf6bda6fc60a5cb8506f0176f08e7be2785f91"
+    },
+    {
+      "path": "assets/brand/favicon.png",
+      "bytes": 1489,
+      "sha256": "6246fc909dcaa617bed14695c88e9f5d99ccade294f6eec5c48a6d8d9bc0447a"
+    },
+    {
+      "path": "assets/brand/foliage.webp",
+      "bytes": 22624,
+      "sha256": "d558532e48d33aa61f2ab70d9f472d8440160d8bb5e93b882e5c7c68e663d0d1"
+    },
+    {
+      "path": "assets/brand/game-1.webp",
+      "bytes": 20656,
+      "sha256": "f8fbfadd1291a50aa7284f733c52f64ce2a64bd05bd756283819342201a005f5"
+    },
+    {
+      "path": "assets/brand/game-2.webp",
+      "bytes": 47426,
+      "sha256": "e9fd9094d43abf2f6be436ddcbe291b8091d26bf4f70f00f18d72a9fb4f96f55"
+    },
+    {
+      "path": "assets/brand/game-3.webp",
+      "bytes": 10466,
+      "sha256": "af96673f0bc8a2fc56e639321f9b5394a61ba2d187c908f2ad4a9aec0250d463"
+    },
+    {
+      "path": "assets/brand/icon-192.png",
+      "bytes": 29579,
+      "sha256": "92648acd9cc1983bba435de9ae4d02532c8ae731771ed5cae701116cb88117bd"
+    },
+    {
+      "path": "assets/brand/icon-512.png",
+      "bytes": 148941,
+      "sha256": "f442792ba0b8c61f753d36587bedfd48b8c58743083388cb468016543b0e0238"
+    },
+    {
+      "path": "assets/brand/logo-1-dark-1520.png",
+      "bytes": 77924,
+      "sha256": "bf4fe34bbab3c29d16329abdf1e072c4e35b6ffd8126b510a175327464ac7400"
+    },
+    {
+      "path": "assets/brand/logo-1-dark-380.png",
+      "bytes": 15147,
+      "sha256": "4751ca10478521f1fe2f33886b01b1406908320b172b4efa06aac5544f29baf4"
+    },
+    {
+      "path": "assets/brand/logo-1-dark-760.png",
+      "bytes": 34662,
+      "sha256": "a449b27eea4f12faed6d87b84a523f4389616a69645163c99a813d44c0eedff0"
+    },
+    {
+      "path": "assets/brand/logo-1-dark.svg",
+      "bytes": 97074,
+      "sha256": "76812801b810261ec379fc2e16217e178765264b708f9716168bf01ccfb41710"
+    },
+    {
+      "path": "assets/brand/logo-1-light-1520.png",
+      "bytes": 77111,
+      "sha256": "eb3d84f8cbe751f840ab9f0b52b175a35dd4d81e3f423662bfad9b0a9b58a7b8"
+    },
+    {
+      "path": "assets/brand/logo-1-light-380.png",
+      "bytes": 15009,
+      "sha256": "3e0705a3bd3c2b166ed01158dbc205bb16ff1e67f36fb1470a31f519400328ac"
+    },
+    {
+      "path": "assets/brand/logo-1-light-760.png",
+      "bytes": 34230,
+      "sha256": "c4aa58b8cdccd7272eb6a09fd47997a97bd5540f4f7528097572db86a730f51b"
+    },
+    {
+      "path": "assets/brand/logo-1-light.svg",
+      "bytes": 97074,
+      "sha256": "61e41afcbee5cbb6227a1b7843b40da66db51fa271311a2d4c62f2ba8838a48a"
+    },
+    {
+      "path": "assets/brand/logo-1-mono-1520.png",
+      "bytes": 39264,
+      "sha256": "6e270d55fc3a5a6336bc80c9974214e0fb247bba930a44391b64c13941f1658e"
+    },
+    {
+      "path": "assets/brand/logo-1-mono-380.png",
+      "bytes": 7684,
+      "sha256": "43384be7da114b3f9280fba9e5cb62ae5fb86739cef687ab8d71e6cfac0a0951"
+    },
+    {
+      "path": "assets/brand/logo-1-mono-760.png",
+      "bytes": 17234,
+      "sha256": "1dbaf3ac647409b1ef7b8fd4aac861575f5e790c0d80eccd2bb1b51603c6a412"
+    },
+    {
+      "path": "assets/brand/logo-1-mono.svg",
+      "bytes": 97062,
+      "sha256": "859a99532afd55b795b0914b996e614f3d4dec7b2222d0c912ab6011f8af6b06"
+    },
+    {
+      "path": "assets/brand/logo-2-dark-1520.png",
+      "bytes": 44339,
+      "sha256": "06f8f35518e0ae87aeac1a7aa2e924ff8a31641b898df42b56b1eb0dc9bf7c8a"
+    },
+    {
+      "path": "assets/brand/logo-2-dark-380.png",
+      "bytes": 8923,
+      "sha256": "49867dccb59844fc1bc442a910edcbc7c5b97b7aad5eb8da229cc7e00700ba1f"
+    },
+    {
+      "path": "assets/brand/logo-2-dark-760.png",
+      "bytes": 19783,
+      "sha256": "1eea0049523631b3af4e348e74de7b34e56b02ad3d2d31a0253fa4a0eacb2314"
+    },
+    {
+      "path": "assets/brand/logo-2-dark.svg",
+      "bytes": 42832,
+      "sha256": "b9832ba2b21d546b934bbe58612c927fb9a8a724d5da9e13f5fe52369347008d"
+    },
+    {
+      "path": "assets/brand/logo-2-light-1520.png",
+      "bytes": 43909,
+      "sha256": "0815cfb8fcfcdc3dc048e5872e0707f2a20afd6187a850ac708072c5c694b276"
+    },
+    {
+      "path": "assets/brand/logo-2-light-380.png",
+      "bytes": 8763,
+      "sha256": "574804539f5a5139103b4e307452a98140d574e75ac1599eeff5f99aa1bdf6fd"
+    },
+    {
+      "path": "assets/brand/logo-2-light-760.png",
+      "bytes": 19421,
+      "sha256": "344bd19a826a72174370cf422f0d4b5718438afdd5f6f21c8d9eb6aca793c18a"
+    },
+    {
+      "path": "assets/brand/logo-2-light.svg",
+      "bytes": 42832,
+      "sha256": "4ff80b11aeac4f03585a7bf70e325e2e2b25e223d45b689170e16a240c9d41dc"
+    },
+    {
+      "path": "assets/brand/logo-2-mono-1520.png",
+      "bytes": 30200,
+      "sha256": "5425a10d19f9db0e659643600249535324269c3bc37241895659a5076c141a60"
+    },
+    {
+      "path": "assets/brand/logo-2-mono-380.png",
+      "bytes": 5963,
+      "sha256": "ec7308e9f69e07dea17e246e4276e8df55c5251853f4e1c6d14fb7c8064dcf38"
+    },
+    {
+      "path": "assets/brand/logo-2-mono-760.png",
+      "bytes": 13382,
+      "sha256": "53f167b16c2a561c2eed37bd72f7a9778ed4d3743255cc79a5ab44ccde51b9d8"
+    },
+    {
+      "path": "assets/brand/logo-2-mono.svg",
+      "bytes": 42832,
+      "sha256": "6ae96b5d823023c0ab0c3337422b2a2305fa203543c46b47a0486681dc0e3a5e"
+    },
+    {
+      "path": "assets/brand/logo-3-dark-1520.png",
+      "bytes": 44710,
+      "sha256": "614211db349fdca593012c6e643a7899c7d85c1f3d19f2df77e2806114290752"
+    },
+    {
+      "path": "assets/brand/logo-3-dark-380.png",
+      "bytes": 9013,
+      "sha256": "18a1aa61f58671a04c57699602b5a2a996db9671c2763c1857904abf2ef2b85c"
+    },
+    {
+      "path": "assets/brand/logo-3-dark-760.png",
+      "bytes": 20109,
+      "sha256": "ce97e96c72037172a426c9270afa2c94b56cf5716829427549a149634c6121ad"
+    },
+    {
+      "path": "assets/brand/logo-3-dark.svg",
+      "bytes": 63181,
+      "sha256": "3ba5a04dd4bc1a5378a2cac9c02379a1913487a130653cee522a749d4fb5fad0"
+    },
+    {
+      "path": "assets/brand/logo-3-light-1520.png",
+      "bytes": 44051,
+      "sha256": "4e655dd5adb330c43121e486b0ade0125e9fee37d1feff87696e8ea0f646cff7"
+    },
+    {
+      "path": "assets/brand/logo-3-light-380.png",
+      "bytes": 8855,
+      "sha256": "bb5af52b81c4dbf5f38a07ecfd64daf5ae7218d533d8d0908a826712c8b442c7"
+    },
+    {
+      "path": "assets/brand/logo-3-light-760.png",
+      "bytes": 19735,
+      "sha256": "440fe0389670de8865e172d186c379cd126c502fcbbd6eede5365467658abed3"
+    },
+    {
+      "path": "assets/brand/logo-3-light.svg",
+      "bytes": 63181,
+      "sha256": "bbac387876e074fd62ac313a2806c9abca607e6ffea1135832451e219c94599f"
+    },
+    {
+      "path": "assets/brand/logo-3-mono-1520.png",
+      "bytes": 28267,
+      "sha256": "01989b419d865426adaad9731dd00b980630625cb5a036dd05e598b7546a8e49"
+    },
+    {
+      "path": "assets/brand/logo-3-mono-380.png",
+      "bytes": 5502,
+      "sha256": "e24212b45c57b7c8b02da4fbaf8298af34392ab1c636456b07b274d45dc5e96b"
+    },
+    {
+      "path": "assets/brand/logo-3-mono-760.png",
+      "bytes": 12414,
+      "sha256": "322035a05e77626e323264204982e200972558a2b89e6c138be0f9d640aa5fba"
+    },
+    {
+      "path": "assets/brand/logo-3-mono.svg",
+      "bytes": 63175,
+      "sha256": "39b6beabb6168975e21660499876ec3b842ee9f77feadf750b781b849be4a65d"
+    },
+    {
+      "path": "assets/brand/mark-1.webp",
+      "bytes": 56084,
+      "sha256": "b2e45816ea379218f0a2f1f3d7ff9f292b193a15d087d69b55b674e42896122b"
+    },
+    {
+      "path": "assets/brand/mark-2.webp",
+      "bytes": 24848,
+      "sha256": "a8353b76087744ff1d30774943b27edefe62ee0cf96a93f328eedb6c5272a32c"
+    },
+    {
+      "path": "assets/brand/mark-3.webp",
+      "bytes": 18506,
+      "sha256": "de711e2c5328a83e494d6e3215027e82d5b201a99741f5a8148d0347b2b165a2"
+    },
+    {
+      "path": "assets/brand/maskable-512.png",
+      "bytes": 148941,
+      "sha256": "f442792ba0b8c61f753d36587bedfd48b8c58743083388cb468016543b0e0238"
+    },
+    {
+      "path": "assets/brand/og.jpg",
+      "bytes": 183392,
+      "sha256": "fd302221759082be785e6c307835b4d6de76b527386d44a1ec260636a3ab14e9"
+    }
+  ]
+}

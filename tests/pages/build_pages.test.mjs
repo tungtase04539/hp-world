@@ -8,6 +8,7 @@ import { ROBOTS_TXT, releaseText, stripHtml } from '../../tools/build_pages.mjs'
 import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { globToRegExp, compileRules, denyReason, selectFiles, checkOutput, checkRefs, planBuild, buildPages, makeHeaders } from '../../tools/build_pages.mjs';
 import { parseIpRemoved, parseAssetsSha } from '../../tools/asset_urls.mjs';
 
@@ -150,10 +151,25 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   // NGOẠI LỆ ĐÍCH DANH duy nhất cho ảnh chụp: chân dung Chủ tịch Hồ Chí Minh trên Nhà hát lớn tự dựng (LMPROC đợt 2, 23/10/2026 —
   // chủ dự án giao "giữ chân dung Bác màu như GLB… làm ảnh riêng", chấp nhận rủi ro như bản dập trong nhahat.glb; KNOWLEDGE §5.6/§10)
   const PHOTO_OK = new Set(['assets/nhahat_portrait.jpg']);
+  // D7: owner-authorized original/generated web derivatives, individually allowlisted and hashed.
+  // Keep arbitrary photos/raw originals forbidden; this is an explicit provenance ledger, not a directory exemption.
+  const provenance = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/brand/provenance.json'), 'utf8'));
+  const BRAND_IMAGES = new Set();
+  assert.ok(provenance.conservativeEstimateUsd <= provenance.budgetUsd && provenance.budgetUsd === 10);
+  for (const record of provenance.webDerivatives) {
+    if (!/\.(png|jpe?g|avif|webp)$/.test(record.path)) continue;
+    assert.match(record.path, /^assets\/brand\/[^/]+$/);
+    assert.ok(record.bytes <= 500000 && rules.exact.has(record.path.toLowerCase()), record.path);
+    const bytes = execFileSync('git', ['-C', ROOT, 'show', `HEAD:${record.path}`], { maxBuffer: 1 << 26 });
+    assert.equal(bytes.length, record.bytes, record.path);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, record.path);
+    assert.ok(paths.includes(record.path), record.path);
+    BRAND_IMAGES.add(record.path); PHOTO_OK.add(record.path);
+  }
   assert.ok(!paths.some((x) => !PHOTO_OK.has(x) && (/^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x))));
   // PNG duy nhất được phát hành: biểu tượng PWA của Đợt 0 (D0-11) — ghi ĐÍCH DANH trong manifest, nằm ở assets/icons/, và
   // TỪNG BYTE trùng bản tools/gen_icons.mjs vẽ lại ngay bây giờ (hình tự dựng bằng đa giác, không phải ảnh chụp/ảnh Google).
-  const pngs = paths.filter((x) => /\.png$/i.test(x));
+  const pngs = paths.filter((x) => /\.png$/i.test(x) && !BRAND_IMAGES.has(x));
   if (pngs.length) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-icons-'));
     try {

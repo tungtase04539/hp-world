@@ -13,10 +13,10 @@ const fill = (s) => (typeof s === 'string' && s.includes('{') ? s.replace(/\{(\w
 
 const dict = {
   vi: {
-    title: 'Hải Phòng 3D',
+    title: 'Phố Cảng',
     subtitle: 'Thành phố Hoa Phượng Đỏ',
     intro: 'Dạo bộ, chạy xe máy giữa trung tâm Hải Phòng dựng 1:1 từ bản đồ thật: Nhà hát lớn, Quán hoa, chợ Sắt, nhà thờ lớn, ga, bưu điện, bờ sông Cấm và cầu Hoàng Văn Thụ.',
-    start: '▶ Bắt đầu khám phá',
+    start: 'CHƠI NGAY',
     ctlMove: 'Di chuyển', ctlRun: 'Chạy', ctlJump: 'Nhảy (đang lái: bấm còi)',
     ctlInteract: 'Tương tác / Lên & xuống xe',
     ctlCam: 'Kéo chuột (vuốt) xoay camera · lăn chuột (chụm 2 ngón) để zoom · Esc đóng bảng',
@@ -238,10 +238,10 @@ const dict = {
     mpKick_9: ' (tài khoản đã được xoá theo yêu cầu)',
   },
   en: {
-    title: 'Hai Phong 3D',
+    title: 'Phố Cảng',
     subtitle: 'City of Red Flamboyant Flowers',
     intro: 'Walk and ride a motorbike through downtown Hai Phong, built 1:1 from real map data: the Opera House, Flower Kiosks, Sat market, cathedral, station, post office, the Cam riverside and Hoang Van Thu bridge.',
-    start: '▶ Start exploring',
+    start: 'PLAY NOW',
     ctlMove: 'Move', ctlRun: 'Run', ctlJump: 'Jump (riding: horn)',
     ctlInteract: 'Interact / Mount & dismount',
     ctlCam: 'Drag (swipe) to rotate camera · scroll (pinch) to zoom · Esc closes panels',
