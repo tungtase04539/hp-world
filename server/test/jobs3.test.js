@@ -182,3 +182,23 @@ test('D3-26: accepting at an already visited pickup rearms dwell once; accept re
   pulse(60000);const paid=await jobs.finish(account,contract.offerId,3,playable);
   assert.equal(paid.wage,39000);assert.equal((await jobs.finish(account,contract.offerId,4,playable)).replay,true);
 });
+
+
+test('D3-28: ten-minute offers become bounded twenty-minute execution windows; retries cannot extend work', async t => {
+  const {db,account,jobs,offer}=await setup(t);
+  const contract=await offer('shipper');
+  const offered=await db.one('SELECT expires_at,now() AS measured_at FROM job_contracts WHERE offer_id=$1',[contract.offerId]);
+  const offerRemaining=new Date(offered.expires_at)-new Date(offered.measured_at);
+  assert.ok(offerRemaining>590000&&offerRemaining<=600000,'unaccepted offer remains ten minutes');
+  // Accept near offer expiry: work time starts at acceptance, not offer creation.
+  await db.query("UPDATE job_contracts SET expires_at=now()+interval '1 second' WHERE offer_id=$1",[contract.offerId]);
+  await jobs.accept(account,contract.offerId,1,playable);
+  const active=await db.one('SELECT expires_at,accepted_at FROM job_contracts WHERE offer_id=$1',[contract.offerId]);
+  assert.equal(new Date(active.expires_at)-new Date(active.accepted_at),1200000);
+  await jobs.accept(account,contract.offerId,2,playable);
+  const replay=await db.one('SELECT expires_at,accepted_at FROM job_contracts WHERE offer_id=$1',[contract.offerId]);
+  assert.equal(new Date(replay.expires_at).getTime(),new Date(active.expires_at).getTime(),'receipt retry never renews work');
+  assert.equal(new Date(replay.accepted_at).getTime(),new Date(active.accepted_at).getTime());
+  await db.query("UPDATE job_contracts SET expires_at=now()-interval '1 millisecond' WHERE offer_id=$1",[contract.offerId]);
+  await assert.rejects(jobs.finish(account,contract.offerId,3,playable),/not_eligible/);
+});

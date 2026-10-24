@@ -75,7 +75,7 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       if (current.status === 'accepted') return { offerId, revision: Number(current.revision), accepted: true, fresh: false };
       if (current.status !== 'offered') fail('not_eligible');
       if (await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' LIMIT 1", [account])) fail('not_eligible');
-      const accepted = await q.one("UPDATE job_contracts SET status='accepted',accepted_at=now(),revision=revision+1 WHERE account_id=$1 AND offer_id=$2 RETURNING revision", [account, offerId]);
+      const accepted = await q.one("UPDATE job_contracts SET status='accepted',accepted_at=now(),expires_at=now()+interval '20 minutes',revision=revision+1 WHERE account_id=$1 AND offer_id=$2 RETURNING revision", [account, offerId]);
       return { offerId, revision: Number(accepted.revision), accepted: true, fresh: true };
     });
     if (result.fresh) await authority.beginJob?.(account, await owned(account, offerId), ctx);

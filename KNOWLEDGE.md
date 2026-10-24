@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q Wave F D3-28):** Offers still expire ten minutes after issue. A NEW accepted contract receives a bounded twenty-minute execution window from server acceptance time, allowing the measured legal walking route (618 seconds before returning to submit) to finish. Existing accepted receipt retries neither extend expiry nor change accepted_at; expiry, AFK, age/day budgets, proof, wage caps and idempotent payment remain enforced. PGlite regression accepts near offer expiry, verifies exact twenty-minute work duration, retries without renewal and rejects expired completion. The five-to-eight-minute job duration remains a balancing target, not a hard execution timeout.
+
+
 - **2026-10-24 (DOT3Q Wave F D3-26):** A player often dwells at the pickup anchor before accepting a job. The new-accept commit now calls beginJob to rearm only that anchor's near/emitted state and discard its previous visit evidence. It never grants pickup; subsequent accepted STATE samples must establish a fresh full one-second dwell after acceptance. An accept replay does not call the hook, preserving later pickup/delivery evidence. The PGlite/world regression accepts while already at station, checks partial dwell cannot pass, completes pickup without leaving/reentering, replays accept and verifies one authoritative wage payment.
 
 
