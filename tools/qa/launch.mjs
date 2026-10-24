@@ -20,7 +20,7 @@ export function args(argv = process.argv.slice(2)) {
 export const defaultOut = (name) => path.join(os.tmpdir(), 'hp-qa', name);
 
 export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'full', viewport = { width: 1280, height: 720 },
-  mobile = false, start = true, extra = '', pin = true, chromeArgs = [], qa = true, seed = null, initialStorage = null } = {}) {
+  mobile = false, start = true, extra = '', pin = true, chromeArgs = [], qa = true, seed = null, initialStorage = null, captureNetwork = false } = {}) {
   const { chromium } = await import(PW);
   // KHOÁ GPU TOÀN MÁY (tools/qa/gpulock.mjs — SPEC Đợt 3 §2.0: nhiều Chrome GPU song song từng làm máy BSOD 0x133).
   // Giữ tới g.close() (hoặc tới khi tiến trình thoát). Chạy dưới `gpulock.mjs run --` thì tái nhập, không chờ.
@@ -51,6 +51,11 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
     }, Object.entries(initialStorage));
   }
   const pg = await ctx.newPage();
+  const networkRequests = [], webSockets = [];
+  if (captureNetwork) {
+    pg.on('request', request => networkRequests.push(request.url()));
+    pg.on('websocket', socket => webSockets.push(socket.url()));
+  }
   const errors = [];
   pg.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   pg.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 300)); });
@@ -78,7 +83,7 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
   if (pin && hpReadyMs) await pg.evaluate(() => window.__hp.pinQuality && window.__hp.pinQuality(true)).catch(() => {});
   const info = hpReadyMs ? await pg.evaluate(() => ({ tier: window.__hp.tier, gpu: window.__hp.gpu })).catch(() => ({})) : {};
   return {
-    br, ctx, pg, errors, t0, hpReadyMs, startReadyMs, ...info,
+    br, ctx, pg, errors, networkRequests, webSockets, t0, hpReadyMs, startReadyMs, ...info,
     // ẩn HUD/hội thoại/toast để ảnh sạch (giống shoot.mjs)
     async cleanUI() {
       await pg.evaluate(() => {

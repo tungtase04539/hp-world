@@ -1611,6 +1611,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **24/10/2026 — Đợt 3 D3-29, đo mạng từ boot:** `openGame({captureNetwork:true})` gắn listener request/socket trước lần goto đầu tiên, chỉ lưu URL, không header/token. Dùng để chứng minh solo không nạp `js/net/*`, không gọi `/v1/*` và không mở WebSocket; gắn listener sau khi tải game sẽ bỏ sót chứng cứ boot. Mặc định tắt, không thêm vào bản game phát hành.
+
 - **24/10/2026 — Đợt 3 D3-27, hướng ảnh nghề:** camera orbit đặt phía `(sin(yaw),cos(yaw))`, nên hướng nhìn trên mặt đất là `atan2(-sin(yaw),-cos(yaw))`, không phải `π-yaw`. UI Thợ ảnh gửi đúng metadata hướng nhìn; test so với `PerspectiveCamera.getWorldDirection()` thực ở bốn góc phần tư. Server tiếp tục kiểm vị trí/bearing và chỉ giữ metadata, không nhận ảnh cá nhân.
 
 - **2026-10-24 (DOT3Q Wave F D3-28):** Offers still expire ten minutes after issue. A NEW accepted contract receives a bounded twenty-minute execution window from server acceptance time, allowing the measured legal walking route (618 seconds before returning to submit) to finish. Existing accepted receipt retries neither extend expiry nor change accepted_at; expiry, AFK, age/day budgets, proof, wage caps and idempotent payment remain enforced. PGlite regression accepts near offer expiry, verifies exact twenty-minute work duration, retries without renewal and rejects expired completion. The five-to-eight-minute job duration remains a balancing target, not a hard execution timeout.
