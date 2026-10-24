@@ -1,8 +1,27 @@
 // Đợt 3 tutorial controller. Data and rendering arrive in D3-2/D3-7; state changes only through shared reducer.
-import { TUTORIAL_STEPS, tutorialTransition } from './shared/quest3.js';
+import { STARTER_ITEMS, TUTORIAL_IDS } from './shared/quest3_catalog.js';
+export const TUTORIAL_STEPS = Object.freeze(TUTORIAL_IDS.map(id => Object.freeze({ id })));
+const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const text = x => typeof x === 'string' && x.trim().length > 0 && x.length <= 280;
+const STARTER_REWARDS = Object.freeze([...STARTER_ITEMS].map(id => Object.freeze({ type: 'entitlement', id })));
+export function tutorialTransition(state, action) {
+  const current = obj(state) ? state : { step: 'T0', skipped: [], starterGranted: false, finished: false };
+  if (current.finished || !obj(action)) return { state: current, rewards: [] };
+  const i = TUTORIAL_IDS.indexOf(current.step);
+  if (i < 0) return { state: current, rewards: [] };
+  if (action.type !== 'skipAll' && (!['skip', 'complete'].includes(action.type) || action.stepId !== current.step)) return { state: current, rewards: [] };
+  if (action.type === 'complete' && (!text(action.eventId) || (current.eventIds ?? []).includes(action.eventId))) return { state: current, rewards: [] };
+  const all = action.type === 'skipAll';
+  const finished = all || i === 13;
+  const skipped = all ? [...new Set([...(current.skipped ?? []), ...TUTORIAL_IDS.slice(i)])] : action.type === 'skip' ? [...new Set([...(current.skipped ?? []), current.step])] : [...(current.skipped ?? [])];
+  const next = { ...current, step: finished ? null : TUTORIAL_IDS[i + 1], skipped, finished, starterGranted: current.starterGranted || finished,
+    ...(action.type === 'complete' ? { eventIds: [...(current.eventIds ?? []), action.eventId] } : {}) };
+  return { state: next, rewards: finished && !current.starterGranted ? STARTER_REWARDS : [] };
+}
+
+
 import { chooseAppearance, optionalFeatureState, ticketEntitlement } from './quest3_adapters.js';
 
-export { TUTORIAL_STEPS, tutorialTransition };
 export const NEW_PLAYER_STEP = 'T0';
 
 export function initialOnboarding({ returning = false, savedPosition = null, starterGranted = false } = {}) {

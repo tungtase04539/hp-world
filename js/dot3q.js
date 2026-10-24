@@ -1,7 +1,7 @@
 // Single integration owner: optional quest failure never blocks the world.
 import { on, addInteraction } from './gamehooks.js';
 import { lang, onLangChange, tx } from './i18n.js';
-import { createQuest3Solo } from './quest3_solo.js';
+import { createTutorialSolo } from './quest3_solo_tutorial.js';
 import { createOnboardingPanel } from './ui/onboarding3.js';
 import { setQuest3Entitlements } from './ui/wardrobe.js';
 import { TUTORIAL_SIGNALS } from './onboarding3.js';
@@ -31,7 +31,7 @@ export async function init(ctx) {
   const menu = document.createElement('section'); menu.className = 'dot3q-menu'; menu.hidden = true; host.appendChild(menu);
   const notice = document.createElement('p'); notice.setAttribute('role', 'status'); menu.appendChild(notice);
   const actions = document.createElement('div'); menu.appendChild(actions);
-  const solo = !online ? createQuest3Solo({ returning: ctx.returning, savedPosition: ctx.returning ? ctx.pState.pos : null,
+  const solo = !online ? createTutorialSolo({ returning: ctx.returning, savedPosition: ctx.returning ? ctx.pState.pos : null,
     onQuota(info) { backup = info.backup; ctx.ui.toast(copy('Chưa lưu được tiến độ. Hãy tải bản lưu.', 'Progress could not be saved. Download a backup.')); } }) : null;
   if (solo?.state.updatedAt) choice = false;
   try { paused = localStorage.getItem(HINTS_KEY) === 'off'; } catch (_) {}
@@ -42,6 +42,7 @@ export async function init(ctx) {
   const practice = createPracticeUI({ ctx, solo, online, qnet, tutorial, render, openBook, openMenu });
   async function openBook() {
     try {
+      await solo?.enableQuests();
       const { createQuestBook } = await import('./ui/questbook3.js');
       if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: () => render() });
       if (!online && !ctx.quest3Content.main) {

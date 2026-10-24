@@ -1,6 +1,6 @@
 import { PASSPORT_IDS, NPC_IDS, JOB_IDS, STARTER_ITEMS, TUTORIAL_IDS, QUEST_KINDS, STEP_KINDS, QUEST_STATUSES, PROGRESS_STATUSES, REPEAT_MODES, PHASES, FEATURE_FLAGS, TARGET_KEYS } from './quest3_catalog.js';
 
-export const TUTORIAL_STEPS = Object.freeze(TUTORIAL_IDS.map(id => Object.freeze({ id })));
+export { TUTORIAL_STEPS, tutorialTransition } from '../onboarding3.js';
 const ID = /^[a-z0-9_.]+$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -113,20 +113,5 @@ export function chooseDialogue(dialogue, nodeId, optionId, ctx = {}) {
   return { next, effect: effect ?? null, optionId };
 }
 
-const STARTER_REWARDS = Object.freeze([...STARTER_ITEMS].map(id => Object.freeze({ type: 'entitlement', id })));
-export function tutorialTransition(state, action) {
-  const current = obj(state) ? state : { step: 'T0', skipped: [], starterGranted: false, finished: false };
-  if (current.finished || !obj(action)) return { state: current, rewards: [] };
-  const i = TUTORIAL_IDS.indexOf(current.step);
-  if (i < 0) return { state: current, rewards: [] };
-  if (action.type !== 'skipAll' && (!['skip', 'complete'].includes(action.type) || action.stepId !== current.step)) return { state: current, rewards: [] };
-  if (action.type === 'complete' && (!text(action.eventId) || (current.eventIds ?? []).includes(action.eventId))) return { state: current, rewards: [] };
-  const all = action.type === 'skipAll';
-  const finished = all || i === 13;
-  const skipped = all ? [...new Set([...(current.skipped ?? []), ...TUTORIAL_IDS.slice(i)])] : action.type === 'skip' ? [...new Set([...(current.skipped ?? []), current.step])] : [...(current.skipped ?? [])];
-  const next = { ...current, step: finished ? null : TUTORIAL_IDS[i + 1], skipped, finished, starterGranted: current.starterGranted || finished,
-    ...(action.type === 'complete' ? { eventIds: [...(current.eventIds ?? []), action.eventId] } : {}) };
-  return { state: next, rewards: finished && !current.starterGranted ? STARTER_REWARDS : [] };
-}
 
 export { PASSPORT_IDS, NPC_IDS, JOB_IDS, STARTER_ITEMS };

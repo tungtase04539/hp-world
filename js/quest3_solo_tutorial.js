@@ -1,0 +1,57 @@
+import { initialOnboarding, tutorialSignal, tutorialTransition } from './onboarding3.js';
+import { STARTER_ITEMS } from './shared/quest3_catalog.js';
+import { stampFromEvidence } from './passport3_core.js';
+
+export const SOLO_SAVE_KEY = 'hp3d.quest3.v1';
+export const SOLO_ONBOARDING_KEY = 'hp3d.onboarding3.v1';
+export const SOLO_JOBS_KEY = 'hp3d.jobs3.v1';
+const VERSION = 1;
+const fresh = options => ({ version: VERSION, onboarding: initialOnboarding(options), quests: {}, jobs: {}, wallet: 150000,
+  entitlements: [], passport: [], voucher: true, updatedAt: 0 });
+const checksum = text => { let n = 2166136261; for (let i = 0; i < text.length; i++) n = Math.imul(n ^ text.charCodeAt(i), 16777619); return (n >>> 0).toString(16).padStart(8, '0'); };
+const memoryStorage = () => { const data = new Map(); return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) }; };
+const pack = data => { const payload = JSON.stringify(data); return JSON.stringify({ version: VERSION, payload, checksum: checksum(payload) }); };
+const unpack = raw => {
+  const box = JSON.parse(raw);
+  if (box.version !== VERSION || typeof box.payload !== 'string' || checksum(box.payload) !== box.checksum) throw new Error('solo_save_corrupt');
+  const data = JSON.parse(box.payload);
+  if (data.version !== VERSION || !data.onboarding || !Number.isSafeInteger(data.wallet) || data.wallet < 0 || !Array.isArray(data.entitlements)) throw new Error('solo_save_corrupt');
+  return data;
+};
+
+export function createTutorialSolo({ questFactory, storage = globalThis.localStorage ?? memoryStorage(), onQuota = () => {}, now = Date.now, returning = false, savedPosition = null } = {}) {
+  let state;
+  try { state = storage.getItem(SOLO_SAVE_KEY) ? unpack(storage.getItem(SOLO_SAVE_KEY)) : fresh({ returning, savedPosition }); }
+  catch (e) { let backup = null; try { backup = storage.getItem(SOLO_SAVE_KEY); } catch (_) {} onQuota({ reason: 'corrupt', backup }); state = fresh({ returning, savedPosition }); }
+  function save(next) {
+    const value = pack({ ...next, updatedAt: now() });
+    try { storage.setItem(SOLO_SAVE_KEY, value); state = unpack(value); return { ok: true, state }; }
+    catch (e) { onQuota({ reason: 'quota', backup: value }); return { ok: false, reason: 'quota', backup: value, state }; }
+  }
+  function finish(next, rewards) {
+    const entitlements = [...new Set([...state.entitlements, ...rewards.filter(r => r.type === 'entitlement' && STARTER_ITEMS.includes(r.id)).map(r => r.id)])];
+    return save({ ...state, onboarding: next, entitlements });
+  }
+  const options = { getState: () => state, save, now };
+  let quests = questFactory?.(options);
+  let loading;
+  const api = {
+    ...quests,
+    async enableQuests() {
+      if (!quests) await (loading ??= import('./quest3_solo.js').then(m => { quests = m.createQuestMethods(options); Object.assign(api, quests); }).catch(e => { loading = null; throw e; }));
+    },
+    get state() { return state; },
+    exportSave: () => pack(state),
+    save,
+    act(action) { const r = tutorialTransition(state.onboarding, action); return finish(r.state, r.rewards); },
+    signal(fact) { const r = tutorialSignal(state.onboarding, fact); return finish(r.state, r.rewards); },
+    recordStamp(evidence, context = {}) {
+      const stamps = stampFromEvidence(state.passport, evidence, { ...context, online: false });
+      if (stamps.length === state.passport.length) return { ok: true, state };
+      return save({ ...state, passport: stamps });
+    },
+    consumeVoucher() { if (!state.voucher) return { ok: true, state }; return save({ ...state, voucher: false, fullness: 100 }); },
+    importSave(raw) { try { return save(unpack(raw)); } catch (e) { return { ok: false, reason: 'corrupt', state }; } },
+  };
+  return api;
+}
