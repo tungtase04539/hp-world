@@ -20005,23 +20005,28 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     }
     lmSolidGLB('nhahat', F, 'opera');   // va chạm = viền GLB thật (thay LM_POLY nguyên khối / vòng tròn r15 cũ)
 
-    // quảng trường: sân lát gạch hoa văn tròn, đài phun nước, cột cờ, bồn hoa
+    // quảng trường: sân lát đá đều, đài phun nước, cột cờ, bồn hoa
     const paveTex = makeTex(256, 256, (gc, w, h) => {
       gc.fillStyle = '#d9d0b8';
       gc.fillRect(0, 0, w, h);
-      speckle(gc, w, h, 300, 0.06);
-      gc.strokeStyle = 'rgba(120,105,80,0.5)';
-      gc.lineWidth = 2;
-      for (let r2 = 14; r2 < 190; r2 += 16) { // vòng gạch đồng tâm
-        gc.beginPath(); gc.arc(w / 2, h / 2, r2, 0, Math.PI * 2); gc.stroke();
+      const tile = w / 4;
+      for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+        const shade = ((row * 7 + col * 11) % 7) - 3;
+        gc.fillStyle = `rgba(${shade < 0 ? 80 : 255},${shade < 0 ? 75 : 255},${shade < 0 ? 65 : 255},${Math.abs(shade) * 0.015})`;
+        gc.fillRect(col * tile + 1, row * tile + 1, tile - 2, tile - 2);
       }
-      for (let a = 0; a < 16; a++) { // nan quạt
+      speckle(gc, w, h, 300, 0.06);
+      gc.strokeStyle = 'rgba(120,105,80,0.28)';
+      gc.lineWidth = 2;
+      for (let i = 0; i <= 4; i++) {
         gc.beginPath();
-        gc.moveTo(w / 2, h / 2);
-        gc.lineTo(w / 2 + Math.cos(a / 16 * Math.PI * 2) * 190, h / 2 + Math.sin(a / 16 * Math.PI * 2) * 190);
+        gc.moveTo(i * tile, 0); gc.lineTo(i * tile, h);
+        gc.moveTo(0, i * tile); gc.lineTo(w, i * tile);
         gc.stroke();
       }
     });
+    paveTex.wrapS = paveTex.wrapT = THREE.RepeatWrapping;
+    paveTex.repeat.set(110 / 4.8, 110 / 4.8); // 4 phiến mỗi 4,8 m trên đĩa đường kính 110 m
     // quảng trường thật (way OSM) nằm trước mặt tiền nhà hát; đài phun nước là node OSM thật
     const pcx = EXTRAS.square[0] + LM_FACE.opera[0] * 9;
     const pcz = EXTRAS.square[1] + LM_FACE.opera[1] * 9;
@@ -20030,6 +20035,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       new THREE.MeshLambertMaterial({ map: paveTex }));
     plaza.rotation.x = -Math.PI / 2;
     plaza.position.set(pcx, LAND_H + 0.06, pcz);
+    plaza.name = 'lm_opera_square_paving';
     scene.add(plaza);
     const white2 = mat(0xfdf6e0);
     const pool = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 1, 16), white2);
