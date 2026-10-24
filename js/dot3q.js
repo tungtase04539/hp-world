@@ -253,7 +253,7 @@ export async function init(ctx) {
         const point = ctx.world.findFree?.(resume.x, resume.z, .6, 15) ?? [resume.x, resume.z]; ctx.place(point[0], point[1], 0);
       }
       const storyResume = solo?.state.storyPosition;
-      if (Number.isFinite(storyResume?.x) && Number.isFinite(storyResume?.z) && Object.values(solo.state.quests).some(p => p.status === 'active' && p.choices?.definition?.kind === 'main')) {
+      if (Number.isFinite(storyResume?.x) && Number.isFinite(storyResume?.z) && Object.values(solo.state.quests).some(p => ['active', 'done', 'claimed'].includes(p.status) && p.choices?.definition?.kind === 'main')) {
         const point = ctx.world.findFree?.(storyResume.x, storyResume.z, .6, 15) ?? [storyResume.x, storyResume.z];
         ctx.place(point[0], point[1], 0);
       }

@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q R4b D3-57):** Chơi trình duyệt thấy tải lại giữa hai cảnh solo trở về ga dù còn storyPosition: bộ khôi phục D3-56 chỉ nhận active. Nhận cả done/claimed của truyện main, vẫn qua world.findFree và ưu tiên sau checkpoint nhập môn; không đổi tiến độ/thưởng. tests/net/dot3q_review.test.mjs: 5/5, gồm active/done/claimed. QA cũng sửa ngưỡng dừng 3m thành 3,9m trong bán kính tương tác 4m, tránh đòi xuyên collider tại quầy Chợ Sắt. Bằng chứng R4_shots/R4b-attempt1-*; không đo cổng hiệu năng, push hoặc phát hành.
+
+
 - **2026-10-24 (DOT3Q R4 D3-56, tiếp tục solo tại checkpoint):** Browser chứng minh collect/node/carry sống qua reload nhưng vị trí quay về trung tâm (khoảng x=0,z=64) thay vì bảng tin ga (khoảng x=565,z=138). Quest solo ghi `storyPosition` từ pose thật ở ranh hành động; controller khôi phục bằng `findFree` khi còn main quest active, sau resume nhập môn. Không đưa solo lên online, không đổi spawn của người không có truyện đang dở. Test save/reload từng hành động kiểm cả tọa độ checkpoint; browser smoke riêng kiểm vị trí sau tải lại.
 
 - **2026-10-24 (DOT3Q R4 D3-55, UI sau ảnh thực):** Ảnh browser thấy select cảnh native chỉ cao khoảng 19 px dù các nút đã ≥48 px. Select truyện phải min-height 48 px, vừa bề ngang panel; panel trừ safe-area cả hai chiều và cuộn trong viewport thấp. Nhãn chọn cảnh dùng Chương/Cảnh thay ID nội bộ, giờ dùng HH:MM, thông báo lỗi VI/EN không lộ mã adapter. Đóng panel khôi phục gợi ý qua controller. Không sửa đồ họa/địa danh hoặc cờ production.

@@ -52,14 +52,17 @@ test('quest book exposes accept and claim actions with the actual definition', a
   book.destroy();
 });
 
-test('active solo story restores its safe checkpoint after the introduction checkpoint', async () => {
+for (const status of ['active', 'done', 'claimed']) test(`${status} solo story restores its safe checkpoint after the introduction checkpoint`, async () => {
   document = makeDocument(); localStorage = makeStorage();
   const saved = createTutorialSolo({ storage: localStorage });
   await saved.enableQuests();
   const q = JSON.parse(await readFile(new URL('../../content/dot3q/main.json', import.meta.url))).quests[0];
   q.status = 'live';
   assert.equal(saved.startQuest(q, { position: { x: 500, z: 140 } }).ok, true);
-  saved.save({ ...saved.state, tutorialPosition: { x: 10, z: 10 } });
+  const key = 'story.1.1:once';
+  saved.save({ ...saved.state, tutorialPosition: { x: 10, z: 10 }, quests: {
+    ...saved.state.quests, [key]: { ...saved.state.quests[key], status },
+  } });
   const placed = [], free = [];
   const ctx = { net: { online: false }, returning: false, quest3Content: { tutorial },
     signs: PASSPORT_IDS.map((id, i) => ({ lm: { id, x: 100 + i * 10, z: 100, reachable: true } })), questEntries: [],
@@ -71,6 +74,6 @@ test('active solo story restores its safe checkpoint after the introduction chec
     controller.start();
     assert.deepEqual(free, [[10, 10], [500, 140]]);
     assert.deepEqual(placed.at(-1), [501, 141]);
-    assert.equal(createTutorialSolo({ storage: localStorage }).state.quests['story.1.1:once'].status, 'active');
+    assert.equal(createTutorialSolo({ storage: localStorage }).state.quests[key].status, status);
   } finally { controller.destroy(); }
 });
