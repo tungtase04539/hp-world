@@ -62,7 +62,7 @@ import { buildProps, layRoadSurfaceY } from './props.js';                 // Đ�
 import { furnitureLine } from './xsection.js';
 // Mạng đường thật (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa + vạch kẻ trong shader
 import { buildRoadNet } from './roadnet.js';
-import { buildLakeRibbon, walkPolyline } from './paving.js';   // 21/10/2026: dải lát liền kè hồ / dải dạo sông (1 màu ca-rô, góc bo quạt)
+import { buildLakeRibbon, walkPolyline, LAKE_KERB } from './paving.js';
 import { hedgeGeometry, hedgeMaterial } from './hedges.js';   // Đợt 3 W3-D: bụi cắt tỉa lổn nhổn (vườn hoa, dải phân cách)
 // Đợt 3 W3-D: màu THẢM CỎ cell (đảo giao thông, vườn parterre, sân UBND, công viên ĐBP, nút Lạc Long) = xanh ô liu XỈN
 // như ảnh pano 10/2024 (cỏ nắng ~(100-125,115-135,60-80)); bản cũ 0x6f9a4f/0x5a8f43/0x5d8c45/#4e7a3a = "neon lawn" AUDIT3 PARK.
@@ -77,6 +77,7 @@ import { CB_WALLS, cbFitFence } from './anchorwalls.js';   // W3-A r2: tường 
 export { groundHeight, groundHeightNoDeck, isWater, landAt, WORLD_BOUNDS, LM, LM_DIR, LM_FACE, EXTRAS };
 
 const LAND_H = 2;
+const LAKE_PAVE_Y = LAND_H + 0.27;
 // Tháp ngân hàng nút Minh Khai–Trần Phú (pano_021 h135/h180) — khớp footprint OSM 757 m² góc đông-nam nút giao (cạnh ngắn 21,9 m
 // nhìn tây-bắc ra nút, sâu 34,5 m); rot theo quy ước three.js (local Z = mặt tiền → (sin, cos) = (−0,658, −0,753))
 const EXIM_TOWER = { x: 412.2, z: -6.5, w: 21, d: 33.5, rot: Math.atan2(-0.658, -0.753) };
@@ -1349,12 +1350,12 @@ export async function buildWorld(scene, prog = () => {}) {
     // mượt; MỘT cao độ = mặt vỉa hè + 2 cm; vật liệu = CHÍNH material vỉa hè roadnet lớp 3 CARO (cùng màu/ánh sáng với hè phố và
     // dải dạo bờ sông). ĐẦU ĐÔNG (x > −480) là QUẢNG TRƯỜNG: lát rộng tới 42 m (user đối chiếu thực địa); bờ dài ≤ 22 m (bó vỉa
     // phố ven hồ cách mép nước 8-19 m; bản cũ chặn 16 m + 0,3 m lấn nhựa).
-    const PAVE_Y = LAND_H + 0.27;                                     // mặt lát kè (vỉa hè roadnet 2,25 + 2 cm)
+    const PAVE_Y = LAKE_PAVE_Y;                                       // mặt lát kè (vỉa hè roadnet 2,25 + 2 cm)
     let lakeRail = null;
     {
       const rn = world.roadNet;
       const R = buildLakeRibbon(LAKE_POLY, {
-        lakeSD, groundHeightNoDeck, LAND_H, y: PAVE_Y, yBot: LAND_H - 0.05, dIn: -0.6,
+        lakeSD, groundHeightNoDeck, LAND_H, y: PAVE_Y, yBot: LAND_H - 0.05, dIn: -0.6, kerb: LAKE_KERB,
         surfaceAt: rn && rn.surfaceAt ? rn.surfaceAt : () => 0,
         capAt: (x) => (x > -480 ? 42 : 22),
         roadDist: (x, z) => { let d = 1e9; for (const s of parSegs) d = Math.min(d, _sd(x, z, s[0], s[1], s[2], s[3])); return d; },
@@ -21125,7 +21126,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
           if (lakeSD(tx, tz) < 2.5) continue;
           if (Math.abs(groundHeightNoDeck(tx, tz) - LAND_H) > 0.4 || _onRoadT(tx, tz)) break;
           if (veg.trunkNear(tx, tz, 5)) break;
-          veg.plant('street', tx, tz, { pit: 1 }); addCollider(tx, tz, 0.55);
+          veg.plant('street', tx, tz, { pit: 1, pitFlat: 1, y: LAKE_PAVE_Y - 0.043 }); addCollider(tx, tz, 0.55);
           break;
         }
       }

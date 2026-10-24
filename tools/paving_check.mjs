@@ -14,7 +14,7 @@ import { buildRoadNet } from '../js/roadnet.js';
 import { SIDEWALK_BY_ROAD, SIDEWALK_DEFAULT } from '../js/sidewalks.js';
 import * as RM from '../js/roadmarks.js';
 import { roadHW, sidewalkW, SIDEWALK_TOP } from '../js/xsection.js';
-import { buildLakeRibbon } from '../js/paving.js';
+import { buildLakeRibbon, LAKE_KERB } from '../js/paving.js';
 import { buildRiverbanks } from '../js/riverbank.js';
 import { PANO_CAM } from '../js/panoclear.js';
 
@@ -114,23 +114,27 @@ const report = { tNetMs: Math.round(tNet) };
   }
   const sdSeg = (px, pz, s) => { const dx = s[2] - s[0], dz = s[3] - s[1], l2 = dx * dx + dz * dz; const t = l2 ? Math.max(0, Math.min(1, ((px - s[0]) * dx + (pz - s[1]) * dz) / l2)) : 0; return Math.hypot(px - s[0] - t * dx, pz - s[1] - t * dz); };
   const ta = performance.now();
-  const R = buildLakeRibbon(T.LAKE_POLY, {
+  const lakeDeps = {
     lakeSD: T.lakeSD, groundHeightNoDeck: T.groundHeightNoDeck, LAND_H, y: LAND_H + SIDEWALK_TOP + 0.02, yBot: LAND_H - 0.05, dIn: -0.6,
     surfaceAt: net.surfaceAt, capAt: (x) => (x > -480 ? 42 : 22),
     roadDist: (x, z) => { let d = 1e9; for (const s of parSegs) d = Math.min(d, sdSeg(x, z, s)); return d; },
-  });
+  };
+  const R = buildLakeRibbon(T.LAKE_POLY, { ...lakeDeps, kerb: LAKE_KERB });
+  const roadCheck = buildLakeRibbon(T.LAKE_POLY, { ...lakeDeps, kerb: Math.max(0, LAKE_KERB) });
   const tLake = performance.now() - ta;
   const G = grid(-1215, -340, 140, 410);
   const { sw, road, swY } = rastNet(G);
   const cnt = new Uint8Array(G.NX * G.NZ), yTop = new Float32Array(G.NX * G.NZ);
   rastMesh(G, R.geo, cnt, yTop);
+  const roadCnt = new Uint8Array(G.NX * G.NZ), roadY = new Float32Array(G.NX * G.NZ);
+  rastMesh(G, roadCheck.geo, roadCnt, roadY);
   let gap = 0, water = 0, onRoad = 0, self = 0, overSw = 0, yMin = Infinity, swOnly = {}; const gapCells = {}, roadCells = {}, selfCells = {};
   const tally = (o, x, z) => { const k = Math.round(x / 5) * 5 + ',' + Math.round(z / 5) * 5; o[k] = (o[k] || 0) + 1; };
   for (let j = 0; j < G.NZ; j++) for (let i = 0; i < G.NX; i++) {
     const ix = j * G.NX + i, x = G.cx(i), z = G.cz(j), sd = T.lakeSD(x, z);
     if (cnt[ix] > 1) { self++; tally(selfCells, x, z); }
     if (cnt[ix] && sd < -0.65) water++;
-    if (cnt[ix] && road[ix]) { onRoad++; tally(roadCells, x, z); }
+    if (roadCnt[ix] && road[ix]) { onRoad++; tally(roadCells, x, z); }
     if (cnt[ix] && sw[ix]) { overSw++; yMin = Math.min(yMin, yTop[ix] - swY[ix]); }
     if (!cnt[ix] && sw[ix] && sd < 25) swOnly[sw[ix] - 1] = (swOnly[sw[ix] - 1] || 0) + 1;
     if (!cnt[ix] && !sw[ix] && !road[ix] && sd >= 0 && sd < 12 && Math.abs(T.groundHeightNoDeck(x, z) - LAND_H) < 0.4) {
@@ -139,7 +143,7 @@ const report = { tNetMs: Math.round(tNet) };
   }
   const dj = []; for (let i = 0; i < R.dOut.length; i++) { const a = R.dOut[i], b = R.dOut[(i + 1) % R.dOut.length]; if (Math.abs(a - b) > 0.6) dj.push(i); }
   report.lake = {
-    ms: Math.round(tLake), frames: R.F.length, fans: new Set(R.F.filter((f) => f.fan >= 0).map((f) => f.fan)).size, tris: R.geo.tris,
+    ms: Math.round(tLake), frames: R.F.length, fans: new Set(R.F.filter((f) => f.fan >= 0).map((f) => f.fan)).size, tris: R.geo.tris, kerbOverhangM: -LAKE_KERB,
     loops: R.geo.loopsO + R.geo.loopsI, outer: [+Math.min(...R.dOut).toFixed(2), +Math.max(...R.dOut).toFixed(2)], outerJumps06: dj.length,
     gapM2: m2(gap, G), waterM2: m2(water, G), onRoadM2: m2(onRoad, G), selfM2: m2(self, G), overSidewalkM2: m2(overSw, G),
     yAboveSidewalkMin: +yMin.toFixed(3),

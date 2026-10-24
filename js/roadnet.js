@@ -27,7 +27,7 @@ const RANK = { p: 5, s: 4, t: 3, r: 2, w: 1, h: 0 };
 // bán kính bo bó vỉa góc phố (m) theo cấp THẤP hơn của 2 nhánh — phố HP: góc bo nhỏ 3-7 m
 const CORNER_R = { p: 7, s: 6, t: 4.5, r: 3, w: 1.2, h: 1.2 };
 // lớp trong DataArrayTexture (roadtex.js)
-export const RL = { ASPHALT: 0, CONCRETE: 1, GACH_XAM: 2, CARO_DO_XAM: 3, TERRACOTTA: 4, CON_SAU: 5, CURB: 6, DECAL: 7, MACRO: 8 };
+export const RL = { ASPHALT: 0, CONCRETE: 1, GACH_XAM: 2, CARO_DO_XAM: 3, TERRACOTTA: 4, CON_SAU: 5, CURB: 6, DECAL: 7, MACRO: 8, KE_HO: 9 };
 const SW_LAYER = { gach_xam: 2, caro_do_xam: 3, terracotta: 4, con_sau: 5 };
 // mã vạch kẻ (bit) — shader roadtex.js giải mã
 export const MK = {

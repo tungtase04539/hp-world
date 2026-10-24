@@ -2213,7 +2213,7 @@ export function buildTrees(scene, ctx = {}) {
     return best;
   };
   for (const e of Q) {
-    let x = e.x, z = e.z, y;
+    let x = e.x, z = e.z, y = e.o && e.o.y;
     if (e.parent) {
       if (!inScene(e.parent)) continue;          // nhóm đã bị gỡ (cell sink) → bỏ cây trong đó
       _v.set(e.lx, 0, e.lz).applyMatrix4(e.parent.matrixWorld); x = _v.x; z = _v.z; y = _v.y;
@@ -2344,7 +2344,7 @@ export function buildTrees(scene, ctx = {}) {
       }
     }
     recs.push({ x, y, z, sp, kit, sy: 1, sxz: 1, yaw: o.yaw ?? hxz(x, z, 44) * Math.PI * 2, lx: (hxz(x, z, 45) - 0.5) * 0.07, lz: (hxz(x, z, 46) - 0.5) * 0.07,
-      rank, wash, pit: o.pit || 0, hero: heroOk ? o.hero : -1, full: fullP, H, B, Rr, cut, lift: 0, cs: 1, ox: 0, oz: 0,
+      rank, wash, pit: o.pit || 0, pitFlat: o.pitFlat ? 1 : 0, hero: heroOk ? o.hero : -1, full: fullP, H, B, Rr, cut, lift: 0, cs: 1, ox: 0, oz: 0,
       src: o.src || 0, tun: tun ? 1 : 0, tiltX, tiltZ, slim, big: o.big ? 1 : 0, ev: ev.palm + 2 * ev.young + 4 * ev.topi, park: park ? 1 : 0, lean: V.lean && !NOCUT && !o.median ? 1 : 0 });
   }
   const N = recs.length, recsMs = performance.now() - t0;
@@ -2614,7 +2614,7 @@ export function buildTrees(scene, ctx = {}) {
     pmesh.count = 0; pmesh.name = 'tree_pits'; pmesh.castShadow = false; pmesh.receiveShadow = true;
     pmesh.userData.noCull = true; pmesh.userData.noMerge = true; pmesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1);
     scene.add(pmesh);
-    for (const i of pitIdx) { const r = recs[i]; _e.set(0, r.yaw, 0); _q.setFromEuler(_e); _s.set(1, 1, 1); _p.set(r.x, r.y, r.z); _m.compose(_p, _q, _s); _m.toArray(PM, i * 16); }
+    for (const i of pitIdx) { const r = recs[i]; _e.set(0, r.yaw, 0); _q.setFromEuler(_e); _s.set(1, r.pitFlat ? 0.19 : 1, 1); _p.set(r.x, r.y, r.z); _m.compose(_p, _q, _s); _m.toArray(PM, i * 16); }
     pitG = { mesh: pmesh, cap: pitIdx.length, idx: new Int32Array(pitIdx.length).fill(-1), k: 0, dirty: false, pit: true, tris: pg.index.count / 3 };
   }
   const pitOf = new Uint8Array(N); for (const i of pitIdx) pitOf[i] = 1;

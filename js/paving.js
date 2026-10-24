@@ -140,7 +140,8 @@ function clipLoops(P, closed, W = 24) {
 // ---------- phát hình học ----------
 // F: khung, dIn: lệch mép trong (số), dOut: mảng lệch mép ngoài; y mặt trên; yBot đáy mặt đứng; faceIn/faceOut: có mặt đứng.
 // Trả { position, normal, uv, aSurf, aZeb, index (typed), tris, outer: [[x,z]] mép ngoài, inner: [[x,z]] mép trong }.
-export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, faceIn = true, faceOut = true } = {}) {
+export const LAKE_KERB = -0.02;
+export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, kerbBand = null, outerFaceLayer = RL.CURB, outerFaceFlag = MK.BACK, faceIn = true, faceOut = true } = {}) {
   const n = F.length, closed = !!F.closed;
   const O = F.map((f, i) => [f.x + f.mx * dOut[i], f.z + f.mz * dOut[i]]);
   const I = F.map((f) => [f.x + f.ix * dIn, f.z + f.iz * dIn]);
@@ -158,7 +159,8 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
     if (gx * gx + gy * gy + gz * gz < 1e-10) return;
     if (gx * nrm[0] + gy * nrm[1] + gz * nrm[2] >= 0) X.push(a, b, c); else X.push(a, c, b);
   };
-  const UP = [0, 1, 0], TOP = [layer, 0, 0, 99];
+  const UP = [0, 1, 0];
+  const top = (i, v) => [layer, 0, 0, kerbBand && kerbBand[i] ? Math.max(0, dOut[i] - v) : 99];
   const segs = closed ? n : n - 1;
   // mặt trên: dải thường (u = s) dùng chung đỉnh theo khung; quạt: đỉnh riêng, u cực quanh tâm quạt
   let last = -1, lastI = -1, lastO = -1;
@@ -167,7 +169,7 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
   const stripVerts = (i, wrap = false) => {
     if (last === i && !wrap) return [lastI, lastO];
     const f = F[i], u = wrap ? F.len : f.s;
-    lastI = vert(I[i][0], y, I[i][1], UP, u, dIn, TOP); lastO = vert(O[i][0], y, O[i][1], UP, u, dOut[i], TOP); last = wrap ? -1 : i;
+    lastI = vert(I[i][0], y, I[i][1], UP, u, dIn, top(i, dIn)); lastO = vert(O[i][0], y, O[i][1], UP, u, dOut[i], top(i, dOut[i])); last = wrap ? -1 : i;
     return [lastI, lastO];
   };
   for (let k = 0; k < segs; k++) {
@@ -175,9 +177,9 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
     if (a.fan >= 0 && a.fan === b.fan) {
       // tam giác quạt: tâm = điểm vát mép trong (chung), cung ngoài bán kính dOut
       const um = a.s, pm = a.th / 2;
-      const c0 = vert(I[i][0], y, I[i][1], UP, um, dIn, TOP);
-      const o0 = vert(O[i][0], y, O[i][1], UP, um + dOut[i] * (a.phi - pm), dOut[i], TOP);
-      const o1 = vert(O[j][0], y, O[j][1], UP, um + dOut[j] * (b.phi - pm), dOut[j], TOP);
+      const c0 = vert(I[i][0], y, I[i][1], UP, um, dIn, top(i, dIn));
+      const o0 = vert(O[i][0], y, O[i][1], UP, um + dOut[i] * (a.phi - pm), dOut[i], top(i, dOut[i]));
+      const o1 = vert(O[j][0], y, O[j][1], UP, um + dOut[j] * (b.phi - pm), dOut[j], top(j, dOut[j]));
       tri(c0, o0, o1, UP);
       last = -1;
       continue;
@@ -186,8 +188,8 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
     tri(i0, o0, o1, UP); tri(i0, o1, i1, UP);
   }
   // mặt đứng: quad dọc đa tuyến Q (mép), pháp tuyến ngang hướng ra ngoài dải (sgn: +1 = phía mx)
-  const face = (Q, sgn, flag) => {
-    const surf = [RL.CURB, MK.FACE | flag, 0, 0];
+  const face = (Q, sgn, flag, faceLayer = RL.CURB) => {
+    const surf = [faceLayer, MK.FACE | flag, 0, 0];
     for (let k = 0; k < segs; k++) {
       const i = k, j = (k + 1) % n, p = Q[i], q = Q[j];
       const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz); if (L < 0.02) continue;
@@ -200,7 +202,7 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
     }
   };
   if (faceIn) face(I, -1, MK.BACK);
-  if (faceOut) face(O, 1, MK.BACK);
+  if (faceOut) face(O, 1, outerFaceFlag, outerFaceLayer);
   return {
     position: new Float32Array(P), normal: new Float32Array(Nn), uv: new Float32Array(U), aSurf: new Float32Array(S), aZeb: new Float32Array(Z),
     index: P.length / 3 < 65536 ? new Uint16Array(X) : new Uint32Array(X), tris: X.length / 3, outer: O, inner: I, loopsO, loopsI,
@@ -218,15 +220,18 @@ export function buildLakeRibbon(POLY, deps) {
   const side = lakeSD((ax + bx) / 2 - (bz - az) / L * 3, (az + bz) / 2 + (bx - ax) / L * 3) > 0 ? 1 : -1;
   const F = ribbonFrames(POLY, { closed: true, side, step: 2 });
   const land = (x, z) => Math.abs(groundHeightNoDeck(x, z) - LAND_H) <= 0.4;
-  const raw = F.map((f) => {
+  const hits = [];
+  const raw = F.map((f, i) => {
     const cap = capAt(f.x, f.z);
-    const r = marchToKerb(f, { surfaceAt, stop: (x, z) => !land(x, z) || lakeSD(x, z) < -0.3, cap });
+    const r = marchToKerb(f, { surfaceAt, stop: (x, z) => !land(x, z) || lakeSD(x, z) < -0.3, cap, kerb: deps.kerb ?? 0.24 });
+    hits[i] = r.hit;
     if (r.hit === 'road') return r.d;
     if (r.hit === 'stop') return r.d;
     return roadDist && roadDist(f.x + f.mx * 2, f.z + f.mz * 2) > 60 ? Math.min(5, cap) : cap;
   });
   const dOut = smoothOuter(F, raw, { slope: 0.25 }).map((v) => Math.max(v, Math.max(0.4, dIn + 0.6)));
-  const geo = ribbonGeometry(F, dIn, dOut, { y: deps.y, yBot: deps.yBot, faceIn: true, faceOut: true });
+  const kerbBand = dOut.map((d, i) => hits[i] === 'road' && raw[i] - d < 0.05);
+  const geo = ribbonGeometry(F, dIn, dOut, { y: deps.y, yBot: deps.yBot, layer: RL.KE_HO, kerbBand, outerFaceLayer: RL.KE_HO, outerFaceFlag: 0, faceIn: true, faceOut: true });
   // đường lan can (mép nước −0,1 m): mép trong của khung (quạt dồn về 1 điểm vát) — bỏ điểm trùng
   const rail = [];
   for (const f of F) {
@@ -235,7 +240,7 @@ export function buildLakeRibbon(POLY, deps) {
     if (l && Math.abs(l[0] - p[0]) + Math.abs(l[1] - p[1]) < 0.01) continue;
     rail.push(p);
   }
-  return { F, raw, dOut, geo, rail, side };
+  return { F, raw, dOut, kerbBand, geo, rail, side };
 }
 
 // đặt vật theo đường gấp khúc P ([x,z,ok]) mỗi `every` m (vòng kín): cb(x, z, ux, uz, ok)
