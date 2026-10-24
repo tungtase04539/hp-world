@@ -270,6 +270,15 @@ export function createSession(cfg) {
     // Tạo tài khoản khách (biệt danh + mã mời + NHÓM TUỔI). Trả recoveryCode — CHỈ hiện một lần.
     // Chỉ gửi đúng nhóm tuổi (D0-8): KHÔNG BAO GIỜ gửi ngày/năm sinh hay số liệu tuổi khác.
     registration: () => req('GET', '/v1/registration'),
+    identityOptions: () => req('GET', '/v1/auth/supabase/options'),
+    async exchangeIdentity(supabaseToken, declaration = {}, sameAccount = false) {
+      const token = sameAccount ? await ensureAccess() : null;
+      if (sameAccount && !token.ok) return token;
+      const r = await post('/v1/auth/supabase/session', { ...declaration, supabaseToken, deviceId: deviceId(), ...(token ? { accessToken: token.token } : {}) });
+      if (!r.ok) return r;
+      keepAccess(r.body); save(r.body.refreshToken, r.body.account); clearDeletionMarker();
+      return { ok: true, account: r.body.account, googleLinked: r.body.googleLinked };
+    },
     async guest(nickname, inviteCode, ageBand, verification = {}) {
       const body = { nickname: String(nickname || '').trim(), deviceId: deviceId(), appearance: randomAppearance() };
       const inv = String(inviteCode || '').trim();

@@ -1,0 +1,51 @@
+# D9 — Chơi ngay và lưu nhân vật
+
+## Hợp đồng dữ liệu
+
+Danh tính mới dùng Supabase Anonymous Auth; dữ liệu game vẫn qua máy chủ game. `linkIdentity({provider:'google'})` giữ nguyên Supabase UUID. Migration `082_supabase_identity.sql` chạy bằng runner hiện có, theo `search_path` do D14 cấu hình (`game` trên Supabase Postgres); không mở kết nối Postgres cục bộ và không thêm truy vấn đồng bộ trong tick. Không sửa migration đã áp dụng. Cần phối hợp số 082 với D14 khi gộp nhánh.
+
+`supabase_accounts`: UUID Supabase → UUID tài khoản game, UNIQUE cả hai chiều, trạng thái Google lấy từ JWT đã xác minh. `account_terms`: tài khoản, phiên bản và thời điểm máy chủ. Không lưu năm sinh, email, Google profile, CAPTCHA hoặc access token. Từ chối dưới 16 trước mọi ghi dữ liệu game. Tên 3–16 ký tự theo bộ lọc hiện có, thêm danh sách chống giả danh người nổi tiếng (danh sách cần tiếp tục duy trì khi kiểm duyệt), kiểm trùng không phân biệt hoa thường và khoá giao dịch theo tên. Khi Supabase bật, endpoint tạo khách cũ trả `supabase_required`; phiên cũ vẫn làm mới/khôi phục bình thường.
+
+JWKS tải lười, cache bởi jose; chỉ ES256/RS256, issuer dự án + `/auth/v1`, audience `authenticated`, `exp/iat/sub` bắt buộc, UUID và role kiểm rõ. Không tin `user_metadata`. Google chỉ được xác nhận khi `is_anonymous=false` và `app_metadata.providers` có `google`. Nếu gửi token game hiện có, tài khoản đó phải đã ánh xạ đúng `sub`; không có đường chuyển tiền/đồ hoặc gắn danh tính người khác. Cùng `sub` gọi lại không tạo nhân vật/đồng ý mới. Đăng nhập ở máy khác tra cùng ánh xạ.
+
+Khách Supabase chưa liên kết bị giới hạn trust level 0 (câu nói nhanh), không có mic. Liên kết bỏ giới hạn riêng này; vẫn phải đạt luật tuổi/giờ chơi/kiểm duyệt Đợt 1/2 và mọi giới hạn của chủ dự án. `supabaseIdentity.canMic(accountId)` là cổng máy chủ cho nhánh mic; **worktree này chưa chứa bộ truyền mic/Cloudflare Realtime**, cần nhánh mic gọi cổng này khi cấp quyền. Không khẳng định mic thật đã được tích hợp hoặc kiểm thử.
+
+## Cấu hình
+
+- Chỉ đọc `C:/Users/Admin/.supabase/phocang.json` (`url`, `anonKey`) và file service role đã chỉ định. Không dùng dự án bot-ai-demo. Chỉ chấp nhận host `jenbqabgxlnefxaoxeoc.supabase.co` trong loader vận hành.
+- Docker/máy khác: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SITE_KEY`. Chuyển bí mật bằng cấu hình vận hành, không đưa vào image/repo. API options chỉ công khai URL/anon key/site key/phiên bản điều khoản.
+- Thiếu URL/anon key: endpoint options báo `enabled:false`, exchange báo `supabase_disabled`; không tự gọi dự án khác. Tests không đọc file cá nhân.
+- SDK MIT `@supabase/supabase-js` **2.79.0**, UMD tự host `lib/supabase/`, chỉ tải sau thao tác chơi/Google. API game được chọn qua cấu hình mạng hiện có; chưa tự bật địa chỉ máy chủ công khai hoặc phát hành.
+  Nguồn `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js`; SHA-256 `94c675049531a45f9c3e1a4b54e8ca7f558354965c5948f0e9ceb7a39de13d76`. MIT notice từ tag v2.79.0 của repo Supabase, nằm trong `lib/supabase/LICENSE.txt` và allowlist Pages.
+- Supabase: bật Anonymous sign-ins, Google, manual linking; CAPTCHA Turnstile phải khớp widget phocang-demo. Redirect allowlist phải chứa URL chính xác của trang game/localhost khi kiểm. PKCE dùng code một lần; không access/refresh token trên URL.
+- Client giữ phiên Supabase có tự làm mới và phiên game trong localStorage theo thiết kế hiện có; yêu cầu persistent storage khi trình duyệt hỗ trợ. Không hứa khách sống sót sau xoá dữ liệu hoặc đổi máy. Bản sao phiên khách khi liên kết chỉ giữ tạm trong sessionStorage và được dọn sau thành công/lỗi.
+
+## Xoá và xung đột
+
+Luồng xoá hiện có gọi Admin DELETE Supabase trước khi hoàn thành xoá dữ liệu game. Lỗi từ xa khiến thao tác báo thất bại để thử lại, không báo xoá hoàn tất. Chỉ máy chủ đọc service role. Dọn ánh xạ/đồng ý và giữ HMAC không đảo ngược để JWT cũ chưa hết hạn không tái tạo danh tính vừa xoá; xoá lặp idempotent. Không xoá cả hàng accounts vì hồ sơ an toàn cần bia mộ theo quy tắc hiện có.
+
+Khi Google đã thuộc nhân vật khác, giao diện cho giữ khách hoặc đăng nhập nhân vật Google; không gộp kinh tế. Callback so sánh UUID trước/sau và có bản sao phiên khách để trở lại. Người chơi chọn đăng nhập Google từ trang đầu khi đang có khách cũng thấy lựa chọn này. Không tự chọn hoặc xoá một trong hai tài khoản.
+
+## Kiểm thử tự động và kiểm thật
+
+`node --test server/test/d9_supabase.test.js` chạy từ repo (Node resolve jose từ server), `node --test tests/d9_identity.test.mjs`; bộ đầy đủ `cd server && npm test`. Bộ D9 tự sinh ES256/JWKS, không chấp nhận chữ ký giả ở môi trường chạy thật. Kiểm sai signature/exp/aud/iss/sub/role, đồng ý/tuổi, tên trùng, idempotency, chiếm tài khoản, giữ vị trí/giờ chơi và xoá idempotent/chặn JWT cũ.
+
+`node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/d9.sh`: HTTP tĩnh 9693, game fixture RAM 9694/admin 9695, desktop/mobile và diag full/lite. Fixture chỉ loopback, không đọc khoá thật và không phát hành. Mock chỉ thay Supabase/Turnstile; game HTTP/WS, JWT/JWKS và lưu nhân vật chạy thật trong fixture. Chrome đóng trong finally; shell trap tắt hai server. Đảm bảo các cổng trống trước khi chạy. Ảnh/log ở TEMP, không commit.
+
+`node tools/qa/d9_live.mjs`: chỉ dự án Phố Cảng, kiểm public settings/JWKS, CAPTCHA thiếu token; Admin generate_link tạo identity dùng một lần **không gửi email**, xác minh JWT thật rồi Admin DELETE trong finally. Không in token/khoá. Kiểm này không chứng minh đã đi qua Google hoặc CAPTCHA đăng ký khách thật.
+
+Quan sát thật ngày 25/10: Google bật, JWKS ES256; signup không CAPTCHA trả 400 `captcha_failed`. Public settings hiện quảng bá **`external.anonymous_users=false`**, khác thông tin ngày 24/10; cần kiểm lại cờ Anonymous trong dashboard trước chơi thử. Lượt JWT thật đã tạo phiên, xác minh đúng `sub` bằng JWKS và xoá identity thử thành công. Các lượt thử link email đầu bị `otp_expired` do Supabase chuyển loại xác minh thành `signup`; công cụ nay dùng `verification_type` trả về, mọi identity thử đều đã xoá.
+
+Kiểm tay khi chủ dự án chơi thử:
+
+1. Chọn API game thật và URL redirect đã allowlist. Trình duyệt sạch trên máy tính: CHƠI NGAY → một màn tên/năm sinh/nam-nữ/đồng ý; hoàn thành Turnstile thật. Dưới 16 bị từ chối, không có dữ liệu game mới.
+2. Kiểm tên tục/giả danh và tên đã dùng bị từ chối. Vào chơi, ghi UUID tài khoản và số dư/đồ/cấp/vị trí. Không chụp hoặc chia sẻ token.
+3. Sau khoảng 10 phút hoặc lần lương/mua đồ/lên cấp đầu, nút lưu phát ba nhịp bóng nhẹ; reduced-motion không chạy animation. Nhắc lại sau 10 phút khi tạm ẩn. Khách chỉ dùng câu nhanh, không cấp mic.
+4. Bấm Lưu nhân vật · Google, hoàn thành consent Google. Kiểm UUID Supabase, UUID game, số dư/đồ/cấp giữ nguyên; nút nhắc tắt hẳn. Tiếp tục chịu luật tin cậy hiện có.
+5. Trên điện thoại/máy khác, Đăng nhập bằng Google → đúng nhân vật và tiến độ. Không hỏi lại đồng ý khi chỉ đăng nhập cùng tài khoản. Thử đóng/mở trình duyệt và làm mới token.
+6. Google đã gắn nhân vật khác: thử hai lựa chọn giữ khách/đăng nhập Google; hai bộ tiền/đồ không cộng với nhau. Huỷ Google vẫn quay lại khách.
+7. Gửi yêu cầu xoá từ tài khoản thử, chủ dự án xử lý qua quản trị; xác nhận cả identity Supabase và dữ liệu game đã dọn, token cũ bị từ chối. Chỉ xoá tài khoản thử được chỉ định.
+
+Nếu headless không qua Turnstile thật, dùng **site key thử chính thức** `1x00000000000000000000AA` trên localhost để kiểm widget, cùng secret thử chính thức ở môi trường thử riêng. Không thay CAPTCHA secret trên dự án thật, không dùng token thử để tuyên bố đã qua CAPTCHA production. Luồng Google thật cần thao tác chủ tài khoản; không tự nhập mật khẩu hoặc tạo tài khoản Google.
+
+Tài liệu chính: [Supabase Anonymous](https://supabase.com/docs/guides/auth/auth-anonymous), [Identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking), [JWT/JWKS](https://supabase.com/docs/guides/auth/jwts).

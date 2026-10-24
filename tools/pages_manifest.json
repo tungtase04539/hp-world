@@ -1381,6 +1381,10 @@
     {
       "glob": "assets/art/cde/D_portrait_mai_nhac.webp",
       "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "lib/supabase/LICENSE.txt",
+      "why": "D9 pinned Supabase Auth SDK MIT notice"
     }
   ],
   "exclude": [
@@ -1629,41 +1633,279 @@
       "path": "js/net/session.js",
       "tokens": [
         {
-          "text": "/v1/auth/google/",
-          "maxHits": 3
-        },
-        {
-          "text": "async google",
-          "maxHits": 3
-        },
-        {
-          "text": "body.google",
+          "text": "ount:r.body.account,googleLinked:r.body.google",
           "maxHits": 1
         },
         {
-          "text": "google:typeof",
+          "text": "googleLinked:r.body.googleLinked}},async guest",
+          "maxHits": 1
+        },
+        {
+          "text": "st g=r.body&&r.body.google;return{...r,google:",
+          "maxHits": 1
+        },
+        {
+          "text": ".google;return{...r,google:typeof g===\"string\"",
+          "maxHits": 1
+        },
+        {
+          "text": "\"&&g?g:null}},async googleLink(idToken){const ",
+          "maxHits": 1
+        },
+        {
+          "text": "ed(\"POST\",\"/v1/auth/google/link\",{idToken:Stri",
+          "maxHits": 1
+        },
+        {
+          "text": "dy.already)}},async googleLogin(idToken){const",
+          "maxHits": 1
+        },
+        {
+          "text": "wait post(\"/v1/auth/google/login\",{idToken:Str",
+          "maxHits": 1
+        },
+        {
+          "text": "ody.account}},async googleUnlink(){const r=awa",
+          "maxHits": 1
+        },
+        {
+          "text": "ed(\"POST\",\"/v1/auth/google/unlink\",{},false);r",
           "maxHits": 1
         }
       ],
-      "why": "Đợt 2 D2-4 — đăng nhập/liên kết Google (chủ dự án duyệt DOT2_SPEC 23/10/2026, cùng lý do commit 0ceff85): route API §2.8 (/v1/auth/google/{link,login,unlink}), trường options.google, hàm session googleLink/googleLogin/googleUnlink §2. Tên dịch vụ đăng nhập, KHÔNG phải ghi chú nguồn ảnh."
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
     },
     {
       "path": "privacy.html",
       "tokens": [
         {
-          "text": "tài khoản Google",
-          "maxHits": 5
+          "text": ">Liên kết tài khoản Google:</b> khách dùng Sup",
+          "maxHits": 1
         },
         {
-          "text": "nút Google",
-          "maxHits": 3
+          "text": " email, tên hay ảnh Google.\r\n      Khách chỉ d",
+          "maxHits": 1
         },
         {
-          "text": "thư viện đăng nhập của Google",
+          "text": " liên kết tài khoản Google</td><td>giữ tới khi",
+          "maxHits": 1
+        },
+        {
+          "text": ">Liên kết tài khoản Google</b> để giữ nhân vật",
+          "maxHits": 1
+        },
+        {
+          "text": " kết hoặc đăng nhập Google, trình duyệt chuyển",
+          "maxHits": 1
+        },
+        {
+          "text": "lưu email, tên, ảnh Google hay access token.\r\n",
+          "maxHits": 1
+        },
+        {
+          "text": ">liên kết tài khoản Google</b> (chỉ mã băm) và",
+          "maxHits": 1
+        },
+        {
+          "text": " liên kết tài khoản Google (chỉ mã băm, gỡ đượ",
           "maxHits": 1
         }
       ],
-      "why": "Đợt 2 D2-17 (DOT2_SPEC §3 D2-17 chủ dự án duyệt 23/10/2026: trang chính sách PHẢI nói rõ liên kết Google chỉ lưu mã băm, gỡ được, Google biết khi bấm nút) — chỉ 3 cụm đích danh, không URL, không Street View/Earth"
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/brand.js",
+      "tokens": [
+        {
+          "text": "in)throw new Error(\"Google chưa sẵn sàng / Goo",
+          "maxHits": 1
+        },
+        {
+          "text": "gle chưa sẵn sàng / Google unavailable\");$(\"br",
+          "maxHits": 1
+        },
+        {
+          "text": "entityEntry();const google=document.createElem",
+          "maxHits": 1
+        },
+        {
+          "text": "teElement(\"button\");google.type=\"button\";googl",
+          "maxHits": 1
+        },
+        {
+          "text": "oogle.type=\"button\";google.className=\"pc-btn\";",
+          "maxHits": 1
+        },
+        {
+          "text": ".className=\"pc-btn\";google.textContent=\"Đăng n",
+          "maxHits": 1
+        },
+        {
+          "text": "ent=\"Đăng nhập bằng Google / Sign in with Goog",
+          "maxHits": 1
+        },
+        {
+          "text": "ogle / Sign in with Google\";google.onclick=()=",
+          "maxHits": 1
+        },
+        {
+          "text": "ign in with Google\";google.onclick=()=>identit",
+          "maxHits": 1
+        },
+        {
+          "text": "(\"brandPlay\").after(google);if(new URLSearchPa",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/entry.js",
+      "tokens": [
+        {
+          "text": "ntityClient,captcha,googleLink,redirectUrl}fro",
+          "maxHits": 1
+        },
+        {
+          "text": ");p.textContent=en?\"Google may already have a ",
+          "maxHits": 1
+        },
+        {
+          "text": "are never merged.\":\"Google có thể đã có nhân v",
+          "maxHits": 1
+        },
+        {
+          "text": "true,en?\"Sign in to Google character\":\"Dùng nh",
+          "maxHits": 1
+        },
+        {
+          "text": "ter\":\"Dùng nhân vật Google\"]]){const b=documen",
+          "maxHits": 1
+        },
+        {
+          "text": "ithOAuth({provider:\"google\",options:{redirectT",
+          "maxHits": 2
+        },
+        {
+          "text": "n.user.id){const useGoogle=await chooseAccount",
+          "maxHits": 1
+        },
+        {
+          "text": "eAccount(en);if(!useGoogle){const backup=JSON.",
+          "maxHits": 1
+        },
+        {
+          "text": "f(callbackError&&useGoogle){const r=await ctx.",
+          "maxHits": 1
+        },
+        {
+          "text": " nhân vật. Liên kết Google trong game để lưu.\"",
+          "maxHits": 1
+        },
+        {
+          "text": "our character. Link Google in game to save.\")}",
+          "maxHits": 1
+        },
+        {
+          "text": "nDialog(d)})}export{googleLink};\n",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/net/supabase.js",
+      "tokens": [
+        {
+          "text": "port async function googleLink(client){const{d",
+          "maxHits": 1
+        },
+        {
+          "text": "Identity({provider:\"google\",options:{redirectT",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/ui/save-character.js",
+      "tokens": [
+        {
+          "text": "port{identityClient,googleLink}from\"../net/sup",
+          "maxHits": 1
+        },
+        {
+          "text": "n?\"Save character · Google\":\"Lưu nhân vật · Go",
+          "maxHits": 1
+        },
+        {
+          "text": "le\":\"Lưu nhân vật · Google\");const text=docume",
+          "maxHits": 1
+        },
+        {
+          "text": "lient(o.body);await googleLink(client);const r",
+          "maxHits": 1
+        },
+        {
+          "text": ");if(r.ok){linked=r.googleLinked;root.hidden=l",
+          "maxHits": 1
+        },
+        {
+          "text": "ithOAuth({provider:\"google\",options:{redirectT",
+          "maxHits": 1
+        },
+        {
+          "text": "t.ok){linked=result.googleLinked;if(linked)roo",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/demo_content.js",
+      "tokens": [
+        {
+          "text": "n khách và liên kết Google sau để giữ nhân vật",
+          "maxHits": 1
+        },
+        {
+          "text": "nguyên tiến độ; nếu Google đã có nhân vật khác",
+          "maxHits": 1
+        },
+        {
+          "text": "Turnstile. Liên kết Google là tuỳ chọn, giữ ng",
+          "maxHits": 1
+        },
+        {
+          "text": "ema game. Supabase, Google và Cloudflare xử lý",
+          "maxHits": 1
+        },
+        {
+          "text": "ame không lưu email Google hay mật khẩu. Khách",
+          "maxHits": 1
+        },
+        {
+          "text": "as a guest and link Google later to keep your ",
+          "maxHits": 1
+        },
+        {
+          "text": "serves progress. If Google already has another",
+          "maxHits": 1
+        },
+        {
+          "text": "e CAPTCHA. Optional Google linking preserves t",
+          "maxHits": 1
+        },
+        {
+          "text": "ema game. Supabase, Google and Cloudflare proc",
+          "maxHits": 1
+        },
+        {
+          "text": "game does not store Google email or passwords.",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
     }
   ],
   "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",

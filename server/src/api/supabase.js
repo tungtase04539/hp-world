@@ -1,0 +1,110 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { httpError } from '../http/router.js';
+import { ageFromYear, parseTurnstileFile } from './operations.js';
+import { entryName } from '../../../js/shared/entry-name.js';
+import { POLICY_VERSION } from '../../../js/demo_content.js';
+
+export function loadSupabase(env = process.env, files = fs) {
+  let c = { url: env.SUPABASE_URL, anonKey: env.SUPABASE_ANON_KEY };
+  if (!c.url && files.existsSync('C:/Users/Admin/.supabase/phocang.json')) c = JSON.parse(files.readFileSync('C:/Users/Admin/.supabase/phocang.json', 'utf8'));
+  if (!c.url || !c.anonKey) return null;
+  const u = new URL(c.url);
+  if (u.protocol !== 'https:' || u.hostname !== 'jenbqabgxlnefxaoxeoc.supabase.co') throw new Error('Unexpected Phocang identity project');
+  return { url: u.origin, anonKey: c.anonKey };
+}
+
+export function createSupabaseVerifier({ url, keySet } = {}) {
+  const keys = keySet || createRemoteJWKSet(new URL(url + '/auth/v1/.well-known/jwks.json'), { timeoutDuration: 5000 });
+  return async token => {
+    try {
+      if (typeof token !== 'string' || token.length > 8192) throw new Error();
+      const { payload } = await jwtVerify(token, keys, { issuer: url + '/auth/v1', audience: 'authenticated', algorithms: ['ES256', 'RS256'], requiredClaims: ['exp', 'sub', 'iat'] });
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.sub) || payload.role !== 'authenticated' || typeof payload.is_anonymous !== 'boolean') throw new Error();
+      return payload;
+    } catch { throw httpError(401, 'supabase_bad_token'); }
+  };
+}
+
+export function registerSupabase(app, { deleteUser } = {}) {
+  // Tests never read the owner's configuration or secrets.
+  const c = app.has('supabaseConfig') ? app.get('supabaseConfig') : app.config.env === 'test' ? null : loadSupabase();
+  const verify = c && (app.has('supabaseVerify') ? app.get('supabaseVerify') : createSupabaseVerifier(c));
+  let siteKey = c?.siteKey || process.env.TURNSTILE_SITE_KEY || '';
+  if (c && app.config.env !== 'test' && fs.existsSync('C:/Users/Admin/.cloudflare/turnstile.json')) siteKey = parseTurnstileFile(fs.readFileSync('C:/Users/Admin/.cloudflare/turnstile.json', 'utf8')).siteKey;
+  app.http.get('/v1/auth/supabase/options', () => ({ enabled: !!c, ...(c ? {url:c.url,anonKey:c.anonKey} : {}), siteKey, policyVersion: POLICY_VERSION }));
+  const { db } = app, auth = app.get('auth');
+  const subjectHash = subject => crypto.createHmac('sha256', app.config.secrets.recoveryPepper).update('supabase:' + subject).digest('hex');
+  app.http.post('/v1/auth/supabase/session', async req => {
+    if (!c) throw httpError(404, 'supabase_disabled');
+    const b = req.json || {};
+    const lim = app.get('ratelimit').checkHttp('googleLoginIp', req.ip, { ip: true });
+    if (lim) throw httpError(429, 'rate_limited', { retryAfterS: lim.retryAfterS });
+    const p = await verify(b.supabaseToken);
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(b.deviceId || '')) throw httpError(400, 'device_invalid');
+    // An existing game token may only be updated by its own Supabase identity.
+    const current = b.accessToken ? await auth.verifyAccess(b.accessToken) : null;
+    if (b.accessToken && !current) throw httpError(401, 'unauthorized');
+    const out = await db.tx(async q => {
+      await q.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['supabase:' + p.sub]);
+      if (await q.one('SELECT 1 FROM revoked_supabase_subjects WHERE subject_hash=$1', [subjectHash(p.sub)])) throw httpError(401, 'unauthorized');
+      let row = await q.one(`SELECT a.*, c.nickname, c.discriminator, c.display_name FROM supabase_accounts s JOIN accounts a ON a.id=s.account_id LEFT JOIN characters c ON c.account_id=a.id WHERE s.subject=$1`, [p.sub]);
+      if (current && (!row || row.id !== current.sub)) throw httpError(409, 'identity_conflict');
+      if (!row) {
+        const band = ageFromYear(b.birthYear);
+        if (b.policyVersion !== POLICY_VERSION || b.acceptTerms !== true) throw httpError(400, 'terms_required');
+        const nickname = typeof b.nickname === 'string' ? b.nickname.normalize('NFC').trim() : '';
+        const nc = entryName(nickname);
+        if (app.has('chat') && !app.get('chat').nicknameCheck(nickname)?.ok) throw httpError(400, 'nick_invalid');
+        if (!nc?.ok) throw httpError(400, 'nick_invalid');
+        if (![0, 1].includes(b.gender)) throw httpError(400, 'bad_appearance');
+        if (app.has('operations')) {
+          const ops = app.get('operations');
+          if (!ops.settings().registrationOpen || ops.active()) throw httpError(503, 'registration_closed');
+          await ops.quota(q, req.ip);
+        }
+        // Serialize name reservation; no duplicate nickname even across concurrent registrations.
+        await q.query('SELECT pg_advisory_xact_lock(hashtext(lower($1)))', ['nickname:' + nickname]);
+        if (await q.one('SELECT 1 FROM characters WHERE lower(nickname)=lower($1)', [nickname])) throw httpError(409, 'nick_taken');
+        row = await q.one(`INSERT INTO accounts(kind,age_band,age_set_at,last_seen) VALUES('guest',$1,now(),now()) RETURNING *`, [band]);
+        await q.query('INSERT INTO supabase_accounts(subject,account_id) VALUES($1,$2)', [p.sub, row.id]);
+        const appearance = crypto.randomBytes(8); appearance[6] = 0xa0 | (b.gender << 2); appearance[7] = 0;
+        const ch = await q.one(`INSERT INTO characters(account_id,nickname,discriminator,display_name,appearance,n1_gender) VALUES($1,$2,0,$2,$3,$4) RETURNING nickname,discriminator,display_name`, [row.id, nickname, appearance, b.gender]);
+        Object.assign(row, ch);
+        await q.query('INSERT INTO account_terms(account_id,version,accepted_at) VALUES($1,$2,now())', [row.id, POLICY_VERSION]);
+      }
+      if (row.status !== 'active') throw httpError(403, 'banned');
+      const google = p.is_anonymous === false && Array.isArray(p.app_metadata?.providers) && p.app_metadata.providers.includes('google');
+      await q.query('UPDATE supabase_accounts SET google_linked=$2 WHERE subject=$1', [p.sub, google]);
+      await q.query('UPDATE accounts SET google_linked_at=CASE WHEN $2 THEN COALESCE(google_linked_at,now()) ELSE NULL END WHERE id=$1', [row.id, google]);
+      return { row, google, refresh: await auth.newRefresh(q, row.id, b.deviceId) };
+    });
+    const live = app.has('sessions') ? app.get('sessions').get(out.row.id) : null;
+    if (live && app.has('trust')) await app.get('trust').reload(live);
+    return { ...await auth.session(out.row, out.refresh), googleLinked: out.google };
+  });
+  app.provide('supabaseIdentity', {
+    enabled: !!c,
+    async canMic(accountId) {
+      const r = await db.one(`SELECT s.google_linked,a.status,a.age_band FROM supabase_accounts s JOIN accounts a ON a.id=s.account_id WHERE s.account_id=$1`, [accountId]);
+      return r?.google_linked === true && r.status === 'active' && ['16-17', '18+'].includes(r.age_band);
+    },
+    async erase(accountId) {
+      const s = await db.one('SELECT subject FROM supabase_accounts WHERE account_id=$1', [accountId]);
+      if (!s) return;
+      if (deleteUser) await deleteUser(s.subject);
+      else {
+        const key = process.env.SUPABASE_SERVICE_ROLE_KEY || fs.readFileSync('C:/Users/Admin/.supabase/phocang_service_role.txt', 'utf8').trim();
+        const r = await fetch(c.url + '/auth/v1/admin/users/' + encodeURIComponent(s.subject), { method: 'DELETE', headers: { apikey: key, authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(10000) });
+        if (!r.ok && r.status !== 404) throw new Error('Identity deletion failed; retry required');
+      }
+      await db.tx(async q => {
+        await q.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['supabase:' + s.subject]);
+        await q.query('INSERT INTO revoked_supabase_subjects(subject_hash) VALUES($1) ON CONFLICT DO NOTHING', [subjectHash(s.subject)]);
+        await q.query('DELETE FROM supabase_accounts WHERE account_id=$1', [accountId]);
+        await q.query('DELETE FROM account_terms WHERE account_id=$1', [accountId]);
+      });
+    },
+  });
+}

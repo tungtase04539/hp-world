@@ -187,6 +187,7 @@ export function register(app) {
 
   // ---- POST /v1/auth/guest ----------------------------------------------------------------------------------------
   app.http.post('/v1/auth/guest', async (req) => {
+    if (app.has('supabaseIdentity') && app.get('supabaseIdentity').enabled) throw httpError(409, 'supabase_required');
     const b = req.json && typeof req.json === 'object' ? req.json : {};
     if (app.has('operations')) await app.get('operations').registration(req, b);
     const nickRaw = str(b.nickname, 64);

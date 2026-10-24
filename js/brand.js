@@ -23,7 +23,20 @@ async function launch(){
     setTimeout(()=>clearInterval(timer),180000);
   }catch{loading=false;$('brandAge').close();$('welcome').hidden=false;document.body.classList.remove('brand-loading');$('brandPlayLabel').textContent=strings[lang].failure;$('brandPlay').onclick=()=>location.reload();}
 }
-$('brandPlay').onclick=()=>{$('brandAge').showModal();$('brandYear').focus();};
+let entering=false;
+async function identityEntry(login=false){
+  if(entering||loading)return;entering=true;$('brandPlay').disabled=true;
+  try {
+    const {entryContext,enterIdentity}=await import('./entry.js');
+    const ctx=await entryContext();
+    if(!ctx){if(login)throw new Error('Google chưa sẵn sàng / Google unavailable');$('brandAge').showModal();$('brandYear').focus();return;}
+    if(await enterIdentity(ctx,{login,lang}))launch();
+  }catch(e){$('brandPlayLabel').textContent=lang==='vi'?'Chưa đăng nhập được. Hãy thử lại.':'Unable to sign in. Please retry.';}
+  finally{entering=false;$('brandPlay').disabled=false;}
+}
+$('brandPlay').onclick=()=>identityEntry();
+const google=document.createElement('button');google.type='button';google.className='pc-btn';google.textContent='Đăng nhập bằng Google / Sign in with Google';google.onclick=()=>identityEntry(true);$('brandPlay').after(google);
+if(new URLSearchParams(location.search).has('code')||new URLSearchParams(location.search).has('error')) identityEntry();
 $('brandAgeClose').onclick=()=>$('brandAge').close();
 $('brandAgeForm').onsubmit=e=>{e.preventDefault();const year=Number($('brandYear').value),now=new Date().getFullYear();if(!Number.isInteger(year)||year<1900||year>now-16){$('brandAgeError').textContent=strings[lang].ageBlocked;return;}try{sessionStorage.setItem('phocang.age16','1');}catch{}launch();};
 // Existing automation explicitly opts in to game boot; public visits stay lightweight.

@@ -12,6 +12,7 @@
 // Thứ tự cổng của link (§2.8 v2): tắt → token truy cập → giới hạn tốc độ → xác minh ID token → tra mã băm → ghi.
 // Giới hạn tốc độ đứng TRƯỚC bộ xác minh để không biến máy chủ thành máy gọi Google hàng loạt; 429 không che 401.
 import crypto from 'node:crypto';
+import { registerSupabase } from './supabase.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { API_ERR } from '../../../js/shared/protocol.js';
 import { AUTH_ERR } from './auth.js';
@@ -84,6 +85,7 @@ async function linkGoogle(db, accountId, subject) {
 }
 
 export function register(app) {
+  registerSupabase(app);
   const log = app.log.child({ mod: 'google' });
   const { config, db } = app;
   const auth = app.get('auth');

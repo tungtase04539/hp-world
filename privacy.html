@@ -86,10 +86,10 @@
       <b>mã đăng nhập</b> và <b>mã khôi phục</b> — máy chủ chỉ giữ bản băm một chiều của mã đăng nhập và mã khôi phục.</li>
     <li><b>Mã khôi phục tạo lại:</b> bạn tạo được mã mới trong bảng <b>Tài khoản</b>; mã cũ <b>hết hiệu lực ngay</b>,
       tối đa <b>3 lần trong 24 giờ</b>. Máy chủ vẫn chỉ giữ bản băm một chiều của mã.</li>
-    <li><b>Liên kết tài khoản Google:</b> nếu bạn bấm nút Google trong bảng <b>Tài khoản</b> và đồng ý câu báo trước, máy chủ
-      chỉ giữ <b>một mã băm có khoá</b> của mã nhận diện do dịch vụ đăng nhập trả về — <b>không</b> giữ email, tên, ảnh hay
-      mã nhận diện gốc. Bạn gỡ liên kết lúc nào cũng được; mã khôi phục vẫn dùng được bình thường. Liên kết này <b>không</b>
-      nâng mức tin cậy, <b>không</b> chứng minh tuổi và <b>không</b> đổi nhóm tuổi của bạn.</li>
+    <li><b>Liên kết tài khoản Google:</b> khách dùng Supabase Auth ẩn danh với CAPTCHA Turnstile. Liên kết giữ nguyên
+      mã người dùng và tiến độ. Máy chủ lưu mã Supabase để ánh xạ tài khoản game, không lưu email, tên hay ảnh Google.
+      Khách chỉ dùng câu nói nhanh và không có mic; liên kết cho phép xét tin cậy theo tuổi, giờ chơi và kiểm duyệt hiện có.
+      Phiên bản điều khoản và thời điểm đồng ý được lưu trên máy chủ.</li>
     <li><b>Huy hiệu từ lần chơi trước:</b> lần đầu bạn chơi online bằng một tài khoản, trò chơi tự gửi tiến trình khám phá lưu trên
       máy bạn (số hoa, món ăn, địa danh đã tìm) để máy chủ tính huy hiệu; máy chủ không giữ tiến trình đó mà chỉ lưu
       <b>mã huy hiệu + ngày cấp</b> (tối đa 6 huy hiệu), <b>một lần</b> cho mỗi tài khoản. Huy hiệu chỉ để trang trí: không
@@ -169,7 +169,7 @@
         <tr><td>Lời mời trà đá, chỗ ngồi ghế đá, cử chỉ</td><td>chỉ trong bộ nhớ máy chủ (cử chỉ 10 phút); không ghi vào cơ sở dữ liệu</td></tr>
         <tr><td>Danh sách bạn bè, cài đặt riêng tư, trang phục nhập vai</td><td>xoá khi chủ dự án xử lý yêu cầu xoá tài khoản của bạn (xem mục 8)</td></tr>
         <tr><td>Báo cáo người khác gửi về một tài khoản đã xin xoá, kèm bằng chứng (bản chép chat) và lịch sử xử lý vi phạm</td><td>vẫn giữ theo đúng các hạn ở trên (xem mục 8)</td></tr>
-        <tr><td>Liên kết tài khoản Google (chỉ mã băm có khoá)</td><td>giữ tới khi bạn gỡ liên kết hoặc xoá tài khoản</td></tr>
+        <tr><td>Danh tính Supabase và liên kết tài khoản Google</td><td>giữ tới khi xoá tài khoản; yêu cầu xoá bao gồm danh tính Supabase</td></tr>
         <tr><td>Huy hiệu (chỉ mã huy hiệu + ngày cấp)</td><td>giữ cùng tài khoản; xoá cùng tài khoản</td></tr>
         <tr><td>Số liệu thời gian vào game (gộp, ẩn danh)</td><td>180 ngày</td></tr>
         <tr><td>Tài khoản và dữ liệu gắn với tài khoản</td><td>giữ cho tới khi bạn yêu cầu xoá tài khoản</td></tr>
@@ -183,7 +183,7 @@
     <li><b>Giữ an toàn</b>: lọc chat, xử lý báo cáo, khoá người quấy rối.</li>
     <li><b>Giới hạn 60 phút mỗi ngày</b> cho người dưới 18 tuổi — máy chủ đếm, không tin đồng hồ trên máy bạn.</li>
     <li><b>Chặn trẻ dưới 12 tuổi.</b></li>
-    <li><b>Liên kết tài khoản Google</b> để bạn giữ nhân vật khi đổi máy — liên kết không mở thêm quyền gì.</li>
+    <li><b>Liên kết tài khoản Google</b> để giữ nhân vật khi đổi máy và mở điều kiện xét tin cậy; không tự gộp tiền hay đồ.</li>
     <li><b>Đo thời gian vào game</b> (gộp, ẩn danh) để biết máy nào vào chậm mà cải thiện; không dùng để nhận diện ai.</li>
     <li><b>Kênh</b> để thành phố đông vẫn chơi được: kênh chỉ chia chỗ đứng và chat quanh đây, không đổi luật an toàn.</li>
   </ul>
@@ -205,7 +205,7 @@
     <li>trong phiên đang mở: một bộ đếm số lần tải lại trang (để phát hiện máy đang thiếu bộ nhớ);</li>
     <li><b>vị trí cuối của nhân vật trên máy này</b> (khoá <code>hp3d.lastPos</code>: làm tròn 1 m, kèm thời điểm) — chỉ nằm
       trên máy bạn, <b>không gửi đi đâu</b>, dùng để nạp trước khu vực quanh chỗ bạn đứng lần trước;</li>
-    <li>một dấu ghi nhớ trên máy này rằng tài khoản đã liên kết bằng nút Google (máy chủ không có đường đọc lại trạng thái này)
+    <li>phiên Supabase tự làm mới trên máy này; trạng thái liên kết do máy chủ xác minh từ token có chữ ký
       và dấu đã lưu mã khôi phục;</li>
     <li>mốc đã nhắc lưu nhân vật và lần hoãn nhắc ("Để sau" 3 ngày), tối đa 3 lần mỗi tài khoản;</li>
     <li>dấu đã thử chuyển huy hiệu từ tiến trình cũ (tiến trình trên máy không bị xoá);</li>
@@ -218,12 +218,11 @@
   <p>Trang và các tệp 3D của trò chơi được giao bởi một dịch vụ lưu trữ và mạng phân phối nội dung. Như mọi trang web,
   dịch vụ đó thấy địa chỉ IP của người tải tệp khi tệp được gửi xuống. Phông chữ của trò chơi được lưu ngay trên cùng
   trang, không gọi dịch vụ phông chữ bên ngoài.</p>
-  <p>Trình duyệt chỉ tải thư viện đăng nhập của Google sau khi bạn bấm nút Google và đồng ý một câu báo trước — không bao giờ
-  lúc mở trò chơi, nên trước lúc đó không có yêu cầu nào gửi tới dịch vụ đăng nhập. Khi bạn đồng ý, trình duyệt gọi thẳng tới
-  dịch vụ đăng nhập; máy chủ của dịch vụ đó thấy địa chỉ IP của bạn như mọi trang web khác và biết bạn đang dùng Hải Phòng 3D.
-  Máy chủ game nhận phiếu đăng nhập do dịch vụ đó cấp (phiếu có thể kèm email, tên, ảnh đại diện), kiểm chữ ký, chỉ lấy ra
-  mã nhận diện rồi băm ngay bằng khoá bí mật; phần còn lại của phiếu bị bỏ ngay, không lưu và không ghi nhật ký. Máy chủ không
-  lưu email, tên, ảnh hay mã gốc.</p>
+  <p>Thư viện Supabase được lưu cùng game và chỉ tải sau thao tác vào chơi hoặc đăng nhập. Khi tạo khách, trình duyệt gọi
+  Supabase và Cloudflare Turnstile; khi liên kết hoặc đăng nhập Google, trình duyệt chuyển tới nhà cung cấp đó.
+  Các dịch vụ thấy dữ liệu xác thực và IP theo chính sách riêng, có thể xử lý ở nước ngoài.
+  Máy chủ game xác minh chữ ký Supabase qua JWKS; không lưu email, tên, ảnh Google hay access token.
+  Xoá dữ liệu trình duyệt hoặc đổi máy có thể làm mất khách chưa liên kết. Yêu cầu xoá tài khoản bao gồm xoá danh tính Supabase.</p>
   <p>Khi có báo cáo, khi máy chủ tự khoá chat một người chơi hoặc phát hiện tin nhắn đáng lo ngại, máy chủ gửi một tin báo ngắn tới điện thoại của chủ dự án
   qua một dịch vụ nhắn tin (có thể gồm biệt danh của người báo cáo và người bị báo cáo, cùng lý do) để xử lý kịp thời.
   Máy chủ cũng gửi tin báo như vậy khi <b>một người lớn có từ 3 người bạn dưới 16 tuổi</b> trở lên (biệt danh của người lớn đó
