@@ -1,3 +1,4 @@
+import { prepareSupportEmail } from './cf_email.mjs';
 // Authorized preparation only: no Worker domains, public R2, or connector processes.
 import fs from 'node:fs';
 import { api, zone, credentials, privateDir, privateWrite, appendEnv, fail } from './cf_common.mjs';
@@ -56,10 +57,7 @@ async function main() {
     }],
   ]) { try { const v = await fn(); report[label] = { id: v.id, value: v.value, fight_mode: v.fight_mode }; } catch (e) { report.warnings.push(`${label}: ${e.message}`); } }
   report.email = await api(`/zones/${z.id}/email/routing`);
-  const emailRules = await api(`/zones/${z.id}/email/routing/rules`);
-  let emailRule = emailRules.find(r => r.name === 'phocang-hotro-pending-verification');
-  if (!emailRule) emailRule = await api(`/zones/${z.id}/email/routing/rules`, 'POST', { name: 'phocang-hotro-pending-verification', enabled: false, matchers: [{ type: 'literal', field: 'to', value: 'hotro@phocang.app' }], actions: [{ type: 'drop' }] });
-  report.emailPendingRule = { id: emailRule.tag || emailRule.id, enabled: emailRule.enabled, destination: 'unset' };
+  report.emailPendingRule = await prepareSupportEmail(api, z.id);
   report.workerDomains = await api(`/accounts/${a}/workers/domains`);
   const dns = await api(`/zones/${z.id}/dns_records?per_page=500`);
   report.unproxiedOrigins = dns.filter(d => ['A', 'AAAA', 'CNAME'].includes(d.type) && !d.proxied).map(d => ({ id: d.id, name: d.name, type: d.type }));

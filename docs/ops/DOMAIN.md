@@ -64,3 +64,6 @@ Thiết kế `assets.phocang.app`: custom domain R2, chỉ GET/HEAD qua CORS ori
 - `cf_go_live --dry-run` chỉ in kế hoạch; không gọi API/ghi cấu hình; không chạy `--publish`.
 
 Tham chiếu chính thức: [Turnstile testing](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), [Free rate limiting](https://developers.cloudflare.com/waf/rate-limiting-rules/), [Bot Management API](https://developers.cloudflare.com/api/resources/bot_management/methods/update/).
+
+## C integration ? 24/10/2026
+Email Routing ?? ???c ch? d? ?n b?t: hotro@phocang.app chuy?n ti?p t?i Gmail ?? x?c minh. Prepare nh?n di?n matcher + forward + enabled, gi? nguy?n k? c? ??i t?n lu?t; go-live ch? ki?m tra, kh?ng s?a lu?t email. Kh?ng ch?y prepare/publish trong pha C. Li?n h? hi?n th? tr?n ?i?u kho?n/quy?n ri?ng t?.

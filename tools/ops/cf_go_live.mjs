@@ -1,3 +1,4 @@
+import { supportRule } from './cf_email.mjs';
 // Never run --publish until the project owner says "phát hành".
 // --dry-run (also the default) makes no API calls or writes.
 import fs from 'node:fs';
@@ -31,6 +32,7 @@ async function main() {
   const config = { name: 'haiphong3d', main: './worker.mjs', compatibility_date: '2026-10-24', workers_dev: true, assets: { directory: './dist', binding: 'ASSETS', run_worker_first: true }, observability: { enabled: false } };
   fs.writeFileSync(path.join(work, 'wrangler.json'), JSON.stringify(config));
   const c = credentials(), z = await zone();
+  if (!supportRule(await api(`/zones/${z.id}/email/routing/rules`))) throw new Error('Enabled support forwarding required; existing email rules were preserved');
   // Only append the named public settings; conflicting existing values are preserved and require correction.
   appendEnv('DEMO_PUBLIC', 'true'); appendEnv('TURNSTILE_HOSTNAME', 'phocang.app');
   const deploy = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', 'wrangler@4', 'deploy', '--config', path.join(work, 'wrangler.json')], { cwd: work, env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: c.accountId, CLOUDFLARE_API_TOKEN: c.apiToken }, shell: process.platform === 'win32', stdio: 'pipe' });

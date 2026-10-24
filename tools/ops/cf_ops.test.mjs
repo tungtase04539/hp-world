@@ -18,3 +18,11 @@ test('ingress restricts status hostname, rejects admin and all unknown paths', (
   assert.equal(match('play.phocang.app', '/admin'), 'http_status:404');
   assert.equal(match('unknown.phocang.app', '/v1/status'), 'http_status:404');
 });
+
+import { prepareSupportEmail } from './cf_email.mjs';
+test('prepare preserves enabled support forwarding with an owner-changed name', async () => {
+ const rules=[{tag:'owner-rule', name:'Owner renamed',enabled:true,matchers:[{type:'literal',field:'to',value:'hotro@phocang.app'}],actions:[{type:'forward',value:['fixture@example.test']}]}];
+ let calls=0; const before=JSON.stringify(rules);
+ const result=await prepareSupportEmail(async (path,method)=>{calls++;assert.equal(method,undefined);return rules;},'fixture');
+ assert.equal(calls,1);assert.equal(result.id,'owner-rule');assert.equal(result.enabled,true);assert.equal(JSON.stringify(rules),before);
+});

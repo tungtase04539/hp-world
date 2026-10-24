@@ -132,6 +132,7 @@ export function initDemo() {
 
 export function renderDemoPage(kind) {
   const root = document.querySelector('main');
+  const retention = root.querySelector('details')?.cloneNode(true);
   const render = () => {
     const c = copy(); root.replaceChildren(); document.title = `${c[kind]} — ${c.brand}`;
     button(lang === 'vi' ? 'English' : 'Tiếng Việt', root, () => setLang(lang === 'vi' ? 'en' : 'vi'));
@@ -139,6 +140,8 @@ export function renderDemoPage(kind) {
     if (kind === 'terms' || kind === 'privacy') { el('p', c.draft, root); paragraphs(c[kind + 'Body'], root); }
     else el('p', c.installBody, root);
     for (const k of ['terms', 'privacy', 'download']) { const a = el('a', c[k], root); a.href = `${k}.html?lang=${lang}`; }
+    if (retention && kind === 'privacy') root.append(retention);
+    const contact = el('a', 'hotro@phocang.app', root); contact.href = 'mailto:hotro@phocang.app';
     const a = el('a', c.play, root); a.href = 'index.html';
   };
   onLangChange(render); setLang(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'vi');
