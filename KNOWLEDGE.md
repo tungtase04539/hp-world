@@ -1305,6 +1305,9 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     trung vị 3,9 s (DeepSeek 6,7 s). Codex 0.162 KHÔNG có sandbox ghi trên Windows (workspace-write tụt về chỉ đọc) → chủ dự án chọn chạy KHÔNG
     sandbox; hàng rào: --cwd phải là worktree dưới hp-world-work, `HPW_NO_PUSH=1` + git hook `.git/hooks/pre-push` (KHÔNG nằm trong repo — tạo lại
     nếu clone mới) chặn push, `HPW_NO_DEPLOY=1` chặn tools/deploy_pages.mjs, không truyền key Claude/DeepSeek. Sổ `hp-world-work/openai/codex_spend.jsonl`.
+    Thoát kẹt (24/10): tác tử để lại http.server/Chrome con giữ ống stdout → `close` không tới, sóng sau đứng chờ hàng giờ; codex.exe cũng có lúc
+    không thoát sau `turn.completed`. Bộ chạy nay: hết giờ → `taskkill /T /F` cả cây; `turn.completed` + 2 phút chưa thoát → dừng cây (tính là xong);
+    codex đã thoát mà ống còn bị giữ → 10 s sau tự đóng ống và kết thúc. Đề giao việc vẫn nên dặn: tự tắt máy chủ thử trước khi trả lời.
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.

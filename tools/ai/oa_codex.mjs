@@ -10,7 +10,7 @@
 //  - Đề qua stdin; lá chắn bí mật guardText; sổ C:/Users/Admin/hp-world-work/openai/codex_spend.jsonl (token theo sự kiện, để đối chiếu bill).
 import fs from 'fs';
 import path from 'path';
-import { spawn, execFileSync } from 'child_process';
+import { spawn, spawnSync, execFileSync } from 'child_process';
 import { guardText } from './ds_min.mjs';
 
 const CODEX = 'C:/Users/Admin/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe';
@@ -43,15 +43,27 @@ child.stdin.on('error', () => {});
 child.stdin.end(task, 'utf8');
 const ev = fs.createWriteStream(out + '.jsonl');
 let usage = null, buf = '';
+// Giết cả cây tiến trình (tác tử hay để lại http.server/Chrome con giữ ống stdout → 'close' không bao giờ tới; sự cố sóng B Đợt 3, 24/10).
+const killTree = () => { try { spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { windowsHide: true }); } catch {} try { child.kill(); } catch {} };
+let doneTimer = null;
 child.stdout.on('data', (d) => { ev.write(d); buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1);
-  try { const j = JSON.parse(l); const u = j.usage || (j.msg && j.msg.info && j.msg.info.total_token_usage) || (j.payload && j.payload.usage); if (u) usage = u; } catch {} } });
+  try { const j = JSON.parse(l); const u = j.usage || (j.msg && j.msg.info && j.msg.info.total_token_usage) || (j.payload && j.payload.usage); if (u) usage = u;
+    // Lượt đã xong mà codex.exe không thoát (gặp 24/10 ở char-n1v3) → chờ 2 phút rồi dừng cả cây.
+    if (j.type === 'turn.completed' && !doneTimer) doneTimer = setTimeout(() => { se += '\n[oa_codex] lượt xong nhưng không thoát — dừng cây'; killTree(); }, 120000); } catch {} } });
 let se = ''; child.stderr.on('data', (d) => (se += d));
-const timer = setTimeout(() => { se += '\n[oa_codex] hết giờ — dừng'; child.kill(); }, Number(arg('timeout-min', '180')) * 60000);
-child.on('close', (code) => {
-  clearTimeout(timer); ev.end();
+const timer = setTimeout(() => { se += '\n[oa_codex] hết giờ — dừng'; killTree(); }, Number(arg('timeout-min', '180')) * 60000);
+let finished = false;
+// codex.exe đã thoát nhưng cháu còn giữ ống → sau 10 s tự kết thúc, đóng đầu ống của mình.
+child.on('exit', (code) => setTimeout(() => { if (!finished) { child.stdout.destroy(); child.stderr.destroy(); finish(code); } }, 10000));
+child.on('close', (code) => finish(code));
+function finish(code) {
+  if (finished) return; finished = true;
+  clearTimeout(timer); clearTimeout(doneTimer); ev.end();
+  if (code === null && doneTimer && fs.existsSync(out + '.last.md')) code = 0; // lượt đã hoàn tất, chỉ là thoát kẹt
   let last = ''; try { last = fs.readFileSync(out + '.last.md', 'utf8'); } catch {}
   fs.appendFileSync(path.join(WORK, 'codex_spend.jsonl'), JSON.stringify({ at: new Date().toISOString(), tag, model: arg('model', 'gpt-6.1-sol'), usage, ms: Date.now() - t0, code }) + '\n');
   const ok = code === 0 && !!last;
   console.log(JSON.stringify({ ok, ms: Date.now() - t0, usage, last: last.slice(0, 1500), out, ...(ok ? {} : { code, stderrTail: se.slice(-800) }) }));
   process.exitCode = ok ? 0 : 1;
-});
+  setTimeout(() => process.exit(process.exitCode), 3000).unref();
+}
