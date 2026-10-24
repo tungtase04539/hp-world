@@ -1,3 +1,4 @@
+import { actorMaterial } from './actor_material.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -81,7 +82,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   const far=new THREE.InstancedMesh(farGeometry,farMaterial,budget.total);
   far.name='npc4_impostor';far.count=0;far.frustumCulled=false;far.userData.noCull=true;root.add(far);
   // Registry remains stable across hours; visibility is allocated by proximity.
-  const perRole = Math.max(4, Math.ceil(budget.ambient / Math.max(1, roles.length)));
+  const perRole = Math.max(8, Math.ceil(budget.ambient / Math.max(1, roles.length)));
   for (let i = 0; i < perRole; i++) for (const role of roles) {
     const preset = catalog.presets?.filter(p => p.archetypeId === role.id)[i % 4];
     const appearance = `${preset?.base ?? role.base}:${preset?.face ?? 0}:${preset?.outfit ?? 0}:${preset?.hair ?? 0}`;
@@ -241,7 +242,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       g.setAttribute('aNpcCloth', new THREE.BufferAttribute(mask, 1)); o.geometry = g; a.ownedGeometries.push(g);
       const tint = new THREE.Color(a.role.id==='22'?0xe5e8df:a.role.id==='21'?0x6faaa9:a.role.id==='25'?0x70787c:a.role.id==='17'?0xcba04b:SHIRTS[a.preset?.outfit ?? Number(a.role.id) % 4]);
       const materials = (Array.isArray(o.material) ? o.material : [o.material]).map(original => {
-        const material = original.clone();
+        const material = actorMaterial(original.clone());
         material.onBeforeCompile = shader => {
           shader.uniforms.uNpcClothTint = { value: tint }; shader.uniforms.uNpcClothSolid = { value: ['21','22','25','17'].includes(a.role.id) ? .85 : 0 };
           shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float aNpcCloth; varying float vNpcCloth;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNpcCloth = aNpcCloth;');

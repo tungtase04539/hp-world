@@ -1,3 +1,4 @@
+import { actorMaterial } from './actor_material.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeHumanoid } from './character.js';
@@ -48,7 +49,7 @@ function loadTemplate(gender, lite) {
           if (mats.has(m)) return mats.get(m);
           const out = TIER <= 1 ? new THREE.MeshLambertMaterial({ color: m.color, map: m.map,
             alphaTest: m.alphaTest, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite }) : m;
-          if (TIER >= 2) out.envMapIntensity = 0.35;
+          actorMaterial(out);
           skinGL1(out, bones); mats.set(m, out); return out;
         };
         o.material = Array.isArray(o.material) ? o.material.map(convert) : convert(o.material);

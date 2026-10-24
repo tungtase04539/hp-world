@@ -447,3 +447,22 @@ export function buildLandmarkSigns(scene, world) {
   });
   return signs;
 }
+
+// Run with the minimap at 10 Hz. World depth hides labels behind buildings/foliage.
+const labelProjection = new THREE.Vector3();
+export function updateLandmarkLabels(signs, camera, player, height) {
+  const focal = height / (2 * Math.tan(camera.fov * Math.PI / 360));
+  for (const sign of signs) {
+    const sprite = sign.sprite, distance = sprite.position.distanceTo(camera.position);
+    labelProjection.copy(sprite.position).project(camera);
+    const nearPlayer = Math.hypot(sprite.position.x-player.x, sprite.position.z-player.z) < 9;
+    const visible = !nearPlayer && distance < 300 && labelProjection.z > -1 && labelProjection.z < 1 && Math.abs(labelProjection.x) < .78 && Math.abs(labelProjection.y) < .88;
+    sprite.visible = visible;
+    if (!visible) continue;
+    sprite.material.depthTest = true; sprite.material.depthWrite = false;
+    const pixels = Math.max(16, 30 - distance * .045);
+    // Canvas text is 44/128 of the sprite height; cap the complete panel width too.
+    const h = Math.min(pixels / (44/128), 180/4) * distance / focal;
+    sprite.scale.set(h*4, h, 1);
+  }
+}
