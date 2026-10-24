@@ -45,11 +45,11 @@ const ev = fs.createWriteStream(out + '.jsonl');
 let usage = null, buf = '';
 // Giết cả cây tiến trình (tác tử hay để lại http.server/Chrome con giữ ống stdout → 'close' không bao giờ tới; sự cố sóng B Đợt 3, 24/10).
 const killTree = () => { try { spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { windowsHide: true }); } catch {} try { child.kill(); } catch {} };
-let doneTimer = null;
+let doneTimer = null, stuckAfterDone = false;
 child.stdout.on('data', (d) => { ev.write(d); buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1);
   try { const j = JSON.parse(l); const u = j.usage || (j.msg && j.msg.info && j.msg.info.total_token_usage) || (j.payload && j.payload.usage); if (u) usage = u;
     // Lượt đã xong mà codex.exe không thoát (gặp 24/10 ở char-n1v3) → chờ 2 phút rồi dừng cả cây.
-    if (j.type === 'turn.completed' && !doneTimer) doneTimer = setTimeout(() => { se += '\n[oa_codex] lượt xong nhưng không thoát — dừng cây'; killTree(); }, 120000); } catch {} } });
+    if (j.type === 'turn.completed' && !doneTimer) doneTimer = setTimeout(() => { se += '\n[oa_codex] lượt xong nhưng không thoát — dừng cây'; stuckAfterDone = true; killTree(); }, 120000); } catch {} } });
 let se = ''; child.stderr.on('data', (d) => (se += d));
 const timer = setTimeout(() => { se += '\n[oa_codex] hết giờ — dừng'; killTree(); }, Number(arg('timeout-min', '180')) * 60000);
 let finished = false;
@@ -59,7 +59,7 @@ child.on('close', (code) => finish(code));
 function finish(code) {
   if (finished) return; finished = true;
   clearTimeout(timer); clearTimeout(doneTimer); ev.end();
-  if (code === null && doneTimer && fs.existsSync(out + '.last.md')) code = 0; // lượt đã hoàn tất, chỉ là thoát kẹt
+  if (stuckAfterDone && fs.existsSync(out + '.last.md')) code = 0; // lượt đã hoàn tất, chỉ là thoát kẹt (taskkill trả mã 1, không phải null)
   let last = ''; try { last = fs.readFileSync(out + '.last.md', 'utf8'); } catch {}
   fs.appendFileSync(path.join(WORK, 'codex_spend.jsonl'), JSON.stringify({ at: new Date().toISOString(), tag, model: arg('model', 'gpt-6.1-sol'), usage, ms: Date.now() - t0, code }) + '\n');
   const ok = code === 0 && !!last;
