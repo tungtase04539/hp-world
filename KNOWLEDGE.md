@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q Wave F D3-30):** T11 voucher directions now identify Yen's Tam Bac Lake desk in VI/EN, matching canonical content/dot3q/npcs.json yen_tra.landmarkId=lake and existing client/server nearTea evidence. No NPC anchors/content/graphics change. UI regression renders both translations and proves voucher action fails at the old Quan Hoa position and succeeds at the canonical lake desk resolved by questNpcPublicPoints.
+
+
 - **24/10/2026 — Đợt 3 D3-29, đo mạng từ boot:** `openGame({captureNetwork:true})` gắn listener request/socket trước lần goto đầu tiên, chỉ lưu URL, không header/token. Dùng để chứng minh solo không nạp `js/net/*`, không gọi `/v1/*` và không mở WebSocket; gắn listener sau khi tải game sẽ bỏ sót chứng cứ boot. Mặc định tắt, không thêm vào bản game phát hành.
 
 - **24/10/2026 — Đợt 3 D3-27, hướng ảnh nghề:** camera orbit đặt phía `(sin(yaw),cos(yaw))`, nên hướng nhìn trên mặt đất là `atan2(-sin(yaw),-cos(yaw))`, không phải `π-yaw`. UI Thợ ảnh gửi đúng metadata hướng nhìn; test so với `PerspectiveCamera.getWorldDirection()` thực ở bốn góc phần tư. Server tiếp tục kiểm vị trí/bearing và chỉ giữ metadata, không nhận ảnh cá nhân.
