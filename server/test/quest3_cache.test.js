@@ -13,9 +13,10 @@ test('versioned quest session cache, durable batch ACK and failure paths', async
   const original = createQuest3Store(db), content = await loadQuest3Content();
   const q = content.main.quests[0]; q.status = 'live'; q.steps[1].count = 2; q.rewards = { money: 30000 };
   let failWrite = false, eventNo = 0, reads = 0;
+  const measuredDb = { ...db, tx: fn => { reads++; return db.tx(fn); } };
   const store = { ...original, getState: async (...args) => { reads++; return original.getState(...args); },
     updateProgress: (...args) => failWrite ? Promise.reject(new Error('injected_write_failure')) : original.updateProgress(...args) };
-  const options = { db, store, content, config: { enabled: true, intentRate: 100 }, resolveTarget };
+  const options = { db: measuredDb, store, content, config: { enabled: true, intentRate: 100 }, resolveTarget };
   const engines = [];
   const engine = () => { const e = createQuest3Engine(options); engines.push(e); return e; };
   const event = (id, kind, extra = {}) => ({ accountId: id, kind, target: kind === 'collect' ? { landmarkId: 'station' } : { npcId: 'man_ga' }, eventId: `cache:${++eventNo}`, serverAt: Date.now(), ...extra });
@@ -81,6 +82,51 @@ test('versioned quest session cache, durable batch ACK and failure paths', async
       await original.saveProgress(id, p, { cycle: p.cycle, expectedRevision: Number(p.revision) });
       await assert.rejects(e.flush(id), /stale_revision/); await rejected;
       assert.equal((await original.getState(id)).progress[0].counters.search, undefined);
+      const recovered = await e.observe(id, event(id, 'collect', { pickupId: 'page1' }), { ...ctx, sessionId: 'after-conflict' });
+      assert.equal(recovered.progress[0].counters.search, 1);
+    });
+    await t.test('job contract and entitlement mutations advance shared generation and invalidate stale writers', async () => {
+      const { e, id } = await setup();
+      const before = await db.one('SELECT quest_cache_version FROM accounts WHERE id=$1', [id]);
+      await original.offerContract(id, { offerId: 'cache.offer', jobId: 'shipper', route: [], expiresAt: new Date(Date.now() + 10000) });
+      const after = await db.one('SELECT quest_cache_version FROM accounts WHERE id=$1', [id]);
+      assert.equal(Number(after.quest_cache_version), Number(before.quest_cache_version) + 1);
+      // A changed event cannot use old eligibility even during the250ms read-cache TTL.
+      await assert.rejects(e.observe(id, event(id, 'collect', { pickupId: 'page1' }), ctx), /stale_revision/);
+      const state = await e.state(id, ctx);
+      assert.equal(state.contracts[0].offer_id, 'cache.offer');
+      const p = state.progress[0];
+      const { STARTER_ITEMS } = await import('../../js/shared/quest3.js');
+      await db.query('INSERT INTO account_entitlements(account_id,item_id,quantity) VALUES($1,$2,1)', [id, STARTER_ITEMS[0]]);
+      const generation = (await db.one('SELECT quest_cache_version FROM accounts WHERE id=$1', [id])).quest_cache_version;
+      await assert.rejects(original.updateProgress(id, p, { cycle: p.cycle, expectedRevision: Number(p.revision), expectedGeneration: Number(generation) - 1 }), /stale_revision/);
+    });
+    await t.test('cross-cycle event replay is rejected by the same atomic update without credit', async () => {
+      const { e, id } = await setup();
+      const p = (await original.getState(id)).progress[0];
+      await original.saveProgress(id, { ...p, eventIds: ['cross:reused'], status: 'done' }, { cycle: 'older-cycle' });
+      await e.state(id, ctx);
+      const work = e.observe(id, event(id, 'collect', { pickupId: 'page1', eventId: 'cross:reused' }), ctx);
+      const result = await work;
+      assert.equal(result.progress.find(p => p.cycle === 'once').counters.search, undefined);
+      assert.equal((await original.getState(id)).progress.find(p => p.cycle === 'once').counters.search, undefined);
+    });
+    await t.test('mixed replay and fresh partial counters cannot acknowledge discarded progress', async () => {
+      for (const reverse of [false, true]) {
+        const { e, id } = await setup();
+        const p = (await original.getState(id)).progress[0];
+        await original.saveProgress(id, { ...p, eventIds: ['mixed:replay'], status: 'done' }, { cycle: 'older-cycle' });
+        await e.state(id, ctx);
+        const replay = event(id, 'collect', { pickupId: 'page2', eventId: 'mixed:replay' });
+        const fresh = event(id, 'collect', { pickupId: 'page1' });
+        const pair = reverse ? [replay, fresh] : [fresh, replay];
+        const results = await Promise.all(pair.map(ev => e.observe(id, ev, ctx)));
+        assert.equal(results[reverse ? 1 : 0].progress.find(p => p.cycle === 'once').counters.search, 1);
+        const durable = (await original.getState(id)).progress.find(p => p.cycle === 'once');
+        assert.equal(durable.counters.search, 1);
+        assert.ok(durable.eventIds.includes(fresh.eventId));
+        assert.ok(!durable.eventIds.includes('mixed:replay'));
+      }
     });
     await t.test('cache invalidates on tombstone and changed content', async () => {
       const { e, id } = await setup();
@@ -88,7 +134,7 @@ test('versioned quest session cache, durable batch ACK and failure paths', async
       const s = await e.observe(id, event(id, 'talk_npc'), ctx);
       assert.equal(s.progress[0].stepId, 'search');
       await db.query("UPDATE accounts SET status='deleted' WHERE id=$1", [id]);
-      await assert.rejects(e.observe(id, event(id, 'collect', { pickupId: 'page1' }), ctx), { code: 'not_eligible' });
+      await assert.rejects(e.observe(id, event(id, 'collect', { pickupId: 'page1' }), ctx), e => e.code === 'not_eligible' || e.message === 'stale_revision');
     });
   } finally {
     failWrite = false;

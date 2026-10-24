@@ -91,6 +91,9 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
   //    identities → account_badges → characters → reports as reporter → filter reports → accounts tombstone →
   //    deletion_requests)
   const out = await app.db.tx(async (q) => {
+    // D3 generation triggers update accounts after deleting projection rows.
+    // Take the account lock first, matching quest/job writers, to avoid inversion.
+    await q.one('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [accountId]);
     const o = {};
     o.blocks = Number((await q.query('DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1', [accountId])).rowCount) || 0;
     o.chatLog = Number((await q.query(CHATLOG_SQL, [accountId])).rowCount) || 0;

@@ -85,11 +85,13 @@ export function createQuest3Store(db) {
 
     // One atomic statement for an existing, server-validated row. The materialized
     // account lock preserves the same ordering as all other account writers.
-    async updateProgress(accountId, progress, { cycle = 'once', expectedRevision } = {}) {
+    async updateProgress(accountId, progress, { cycle = 'once', expectedRevision, expectedGeneration = null } = {}) {
       validateProgress(progress, cycle, expectedRevision);
+      assert(expectedGeneration === null || int(expectedGeneration, 0, Number.MAX_SAFE_INTEGER), 'bad_generation');
       const row = await db.one(`WITH account AS MATERIALIZED (
-        SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE
-      ) UPDATE quest_progress p SET status=$5,step_id=$6,counters=$7,choices=$8,event_ids=$9,
+        SELECT id FROM accounts WHERE id=$1 AND status='active'
+          AND ($11::bigint IS NULL OR quest_cache_version=$11) FOR UPDATE
+      ), updated AS (UPDATE quest_progress p SET status=$5,step_id=$6,counters=$7,choices=$8,event_ids=$9,
           revision=p.revision+1,updated_at=now()
         FROM account a WHERE p.account_id=a.id AND p.quest_id=$2 AND p.cycle=$3
           AND p.quest_version=$4 AND p.revision=$10 AND p.status='active'
@@ -97,8 +99,18 @@ export function createQuest3Store(db) {
           AND NOT EXISTS (SELECT 1 FROM jsonb_each_text(p.counters) c
             WHERE NOT ($7::jsonb ? c.key) OR ($7::jsonb->>c.key)::integer < c.value::integer)
           AND p.event_ids <@ $9::jsonb
-        RETURNING p.revision,p.updated_at`, [accountId, progress.questId, cycle, progress.version,
-        progress.status, progress.stepId, progress.counters, progress.choices, progress.eventIds, expectedRevision]);
+          AND NOT EXISTS (SELECT 1 FROM quest_progress h WHERE h.account_id=$1 AND h.quest_id=$2
+            AND h.cycle<>$3 AND h.event_ids ?| ARRAY(SELECT jsonb_array_elements_text($9::jsonb)))
+        RETURNING p.revision,p.updated_at,false AS replayed)
+        SELECT * FROM updated
+        UNION ALL
+        SELECT p.revision,p.updated_at,true AS replayed FROM quest_progress p,account a
+          WHERE p.account_id=a.id AND p.quest_id=$2 AND p.cycle=$3
+            AND NOT EXISTS (SELECT 1 FROM updated)
+            AND EXISTS (SELECT 1 FROM quest_progress h WHERE h.account_id=$1 AND h.quest_id=$2
+              AND h.cycle<>$3 AND h.event_ids ?| ARRAY(SELECT jsonb_array_elements_text($9::jsonb)))`,
+        [accountId, progress.questId, cycle, progress.version,
+        progress.status, progress.stepId, JSON.stringify(progress.counters), JSON.stringify(progress.choices), JSON.stringify(progress.eventIds), expectedRevision, expectedGeneration]);
       assert(row, 'stale_revision');
       return row;
     },
