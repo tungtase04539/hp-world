@@ -5,6 +5,11 @@ import { EXTRAS } from './lib/roadgraph.mjs';
 import { ABUSE_CLASSES } from './lib/abuse.mjs';
 import { SPAWNS } from '../../js/shared/spawns.js';
 
+// Executable deterministic safety probes; separate from CCU load scenarios.
+export async function runQuest3SafetyProbes() {
+  return (await import('./quest3_probe.mjs')).runQuest3Probe();
+}
+
 const SQUARE = { x: EXTRAS.square[0], z: EXTRAS.square[1], r: 50 };
 
 // D2-16 buddy pairs: the first `P` bots are the "makers" (early join → channel 1), the next `P` the "redeemers"

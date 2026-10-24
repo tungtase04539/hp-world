@@ -46,6 +46,7 @@ import * as telemetry from './api/telemetry.js';
 import * as quest3World from './game/quest3_world.js';
 import * as quest3 from './api/quest3.js';
 import * as jobs3 from './api/jobs3.js';
+import * as quest3Metrics from './api/quest3_metrics.js';
 import * as admin from './admin/index.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
@@ -75,6 +76,7 @@ export const FEATURES = Object.freeze([
   ['api/telemetry', telemetry],
   ['api/quest3', quest3],
   ['api/jobs3', jobs3],
+  ['api/quest3_metrics', quest3Metrics],
   ['admin', admin],
 ]);
 

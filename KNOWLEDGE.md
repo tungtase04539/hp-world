@@ -1503,6 +1503,10 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `provenanceAcknowledged` (so khớp CHÍNH XÁC, phân biệt hoa/thường); `privacy.html` chỉ dùng 3 cụm đã duyệt ("tài khoản Google",
   "nút Google", "thư viện đăng nhập của Google") — viết "Tài khoản Google" hoa đầu câu KHÔNG khớp cụm (D2-17).
 
+### Ghi chú Đợt 3: kiểm chứng và số đo
+
+`?quest3=1` chỉ mở client thử; `QUEST3_ENABLED=false` trên server vẫn là cổng phát hành. Dashboard admin `/admin/api/quest3/metrics?day=YYYY-MM-DD` chỉ trả số gộp, ngày Việt Nam; bước/kẹt/bỏ qua là ảnh chụp hiện tại, không phải lịch sử theo ngày. Schema chưa có mốc bắt đầu/kết thúc tutorial nên thời lượng 20–30 phút trả `null`, không suy từ `updated_at`. `economy_daily` được dọn quá 180 ngày mỗi 6 giờ bằng timer quản lý của app. Probe an toàn: `node server/bots/quest3_probe.mjs`; không dùng dữ liệu thật. Số đo A/B bật/tắt phải ghi GPU/tier và không đánh đồng với A/B bản `dot3` tại thời điểm cắt nhánh.
+
 ## 9. Deploy
 
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
@@ -1606,6 +1610,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-24 (ĐỢT 3, Sóng E D3-11):** thêm API metrics chỉ admin, tổng nguồn/tiêu/lương/nghề/dấu và snapshot bước/bỏ qua/kẹt; không xuất ID tài khoản, tuyến, ảnh hay chat. Dọn economy_daily quá 180 ngày mỗi 6 giờ. Các chỉ số lượt vào/thời lượng tutorial trả `null` vì thiếu timestamp đáng tin; không báo số giả. Bot PGlite 7 tình huống: teleport, sửa giờ client, double claim, reconnect replay, ghế/vùng đóng, AFK, mất kết nối. Kiểm metrics có auth/date/số gộp/retention. Hướng dẫn cân bằng/rollback ở SERVER.md; ngân sách render khi bật còn vượt và các adapter thiếu vẫn là cổng chưa đạt.
 
 - **2026-10-24 (ĐỢT 3, Sóng E D3-10):** tích hợp opt-in `?quest3=1`, mặc định đóng; sổ tải động khi mở menu, solo không import `js/net/*`. Bảng gắn ngoài HUD vì `#hud` có `pointer-events:none`; `showAll` cần cập nhật biến riêng trong questbook, nút X gọi render trả bảng nhập môn. Server đăng ký quest/jobs, bridge chỉ tin STATE đã nhận, dwell ≥1 s, chặng sau accepted_at và xoá chứng cứ khi corrEpoch đổi. Bốn neo biển mặc định khác LM+offset, đã đo bằng browser; cần kiểm lại khi map2/landmark đổi. NPC dùng `questNpcPublicPoints` chung để tránh xếp chồng. Docker phải copy passport/mapbridge và content JSON khi đăng ký engine. **CHƯA đủ đặc tả:** một số tín hiệu T0–T13, sáu adapter nghề và ngân sách render khi bật; giữ cờ máy chủ tắt, không xem acceptance 6/6 là chứng minh toàn luồng.
 
