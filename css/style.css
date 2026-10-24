@@ -94,6 +94,14 @@ kbd { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35)
   border-radius: 16px; padding: 4px 12px; cursor: pointer; font-size: 12px; }
 .qualityPick.active { background: rgba(255,217,160,.9); color: #4a2e05; font-weight: 700; }
 .gpu-name { margin-top: 6px; font-size: 11px; color: #9fbfd8; font-family: Consolas, monospace; word-break: break-all; }
+.appearance-choice { border: 1px solid #91b4c8; border-radius: 12px; padding: 8px; margin: 8px auto 12px; max-width: 320px; color: #fff; }
+.appearance-choice legend { padding: 0 8px; font-size: 13px; }
+.appearance-choice button, .appearance-card > button { min-width: 96px; min-height: 48px; padding: 8px 14px; margin: 2px 5px; border: 1px solid #b8d2e2; border-radius: 10px; color: #fff; background: #244b65; cursor: pointer; font-size: 15px; }
+.appearance-choice button[aria-pressed="true"] { background: #f6d39b; color: #25364b; border-color: #fff1cf; font-weight: 700; }
+.appearance-choice button:focus-visible, .appearance-card button:focus-visible { outline: 3px solid #ffe099; outline-offset: 3px; }
+.appearance-modal { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; padding: 20px; background: #061322b8; color: #fff; }
+.appearance-card { width: min(100%, 420px); max-height: 90vh; overflow-y: auto; border: 1px solid #7093ab; border-radius: 18px; padding: 22px; background: #15354c; text-align: center; }
+.appearance-card p { font-size: 14px; line-height: 1.6; margin: 12px 0; }
 .gpu-warn { margin: 4px auto 12px; max-width: 560px; padding: 8px 12px; border-radius: 8px; background: rgba(255, 196, 0, 0.16);
   border: 1px solid rgba(255, 196, 0, 0.55); color: #fff3c4; font-size: 13px; line-height: 1.45; text-align: left; }
 

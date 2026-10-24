@@ -1,3 +1,4 @@
+import * as appearance from './appearance.js';
 // social/index.js — OWNER: D1-7. Dịch vụ 'social': bộ định tuyến cho các WP xã hội Đợt 1 (D1-8…D1-12).
 //
 // The gateway calls this service for ACTION types ≥ 18 (and EMOTE) and for CHANNEL.BENCH/DM chat. The service owns
@@ -116,7 +117,7 @@ export async function register(app) {
   const social = createSocial({ app, log });
   app.provide('social', social);
   // The per-feature modules fill these in: D1-8 emote, D1-9 friends, D1-10 bench, D1-11 meet, D1-12 dm.
-  for (const mod of [emote, friends, bench, meet, dm, mapPins, ride]) mod.register(app, social);
+  for (const mod of [emote, friends, bench, meet, dm, mapPins, ride, appearance]) mod.register(app, social);
   app.bus.on('social:caps', ({ session } = {}) => { if (session) social.caps(session); });
   app.bus.on('player:leave', ({ session } = {}) => { if (session) social.leave(session); });
 }

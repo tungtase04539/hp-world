@@ -7,7 +7,10 @@ import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB bị đ
 import { entryPoint } from './entrypoint.js';    // D2-13: điểm vào (#khu= / vị trí cuối của máy này) biết trước khi dựng thế giới
 import { SPAWNS } from './shared/spawns.js';
 import { LM } from './mapdata.js';               // tâm địa danh — CHỈ để xếp thứ tự preload, không phải toạ độ đặt model
+import { configureN1Assets } from './n1_assets.js';
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
+// Shared with the asset scanner/build pipeline: both source and lite must exist at ASSETS_SHA.
+export const N1_FILES = { male: 'assets/N1_Nam.glb', female: 'assets/N1_Nu.glb' };
 
 // ============================================================
 // Bộ nạp công trình GLB chất lượng cao — tải thông minh:
@@ -36,7 +39,7 @@ let _compileRT = () => null;   // RT của đường vẽ thật (composer: scen
 const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 // Ghim theo COMMIT SHA (không dùng tên nhánh) → jsDelivr cache IMMUTABLE + đồng nhất trên mọi edge.
 // PHẢI cập nhật SHA này mỗi khi đổi asset (= HEAD nhánh assets-storage). Kiểm: tools/check_assets.mjs.
-const ASSETS_SHA = '8b8e42c';
+const ASSETS_SHA = 'd9ff84d';
 const JSDELIVR = 'https://cdn.jsdelivr.net/gh/tungtase04539/hp-world@' + ASSETS_SHA + '/';
 const RAWGH = 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/';
 // jsDelivr GIỚI HẠN 20MB/file → 3 công trình bản gốc >20MB dùng raw.githubusercontent (không giới hạn).
@@ -74,6 +77,7 @@ const cdnURL = (u) => (ASSET_SRC === 'local' ? u
 export const assetURL = (url, forceFull) => cdnURL((LITE && !forceFull) ? url.replace(/^assets\//, 'assets_lite/') : url);
 // Bản lite của CÙNG model (twin LOD xa cho tier ≥ 2): luôn assets_lite/ — OVERSIZE chỉ áp cho tên bản gốc.
 export const assetLiteURL = (url) => cdnURL(url.replace(/^assets\//, 'assets_lite/'));
+configureN1Assets(N1_FILES, assetURL, assetLiteURL);
 
 // Cụm quanh ĐIỂM VÀO (D2-13: #khu= / vị trí cuối của máy này / tâm) tải NGAY ở màn chờ; công trình xa để streaming.
 const PRELOAD_RADIUS = IS_MOBILE ? 320 : 950;   // m — mobile chỉ preload cụm sát điểm xuất phát

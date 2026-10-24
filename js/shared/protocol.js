@@ -94,6 +94,7 @@ export const ACTION = Object.freeze(Object.defineProperties({
   OUTFIT: 24,      // arg = outfit id (0 = everyday clothes)
   PROP: 25,        // arg = held prop id (0 = empty hands)
   FOLLOW: 26,      // Đợt 2: target = fno (my friend number) → switch to that friend's channel
+  APPEARANCE: 38, // N1: arg 0 male / 1 female; no arbitrary appearance bytes accepted
   CHANNEL_MOVE: 27, // Đợt 2: arg = destination channel; only 1 is accepted (back to the main channel)
   // XE V2 (24/10/2026): passenger seats on any vehicle. The SERVER decides seat, distance, consent, age and channel.
   RIDE_ASK: 28,    // target = netId of the driver; friends sit down at once, a stranger's request waits for the driver

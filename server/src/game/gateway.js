@@ -1,3 +1,4 @@
+import { validatedN1Flags } from '../../../js/shared/n1.js';
 // game/gateway.js — OWNER: S2. WebSocket endpoint /play (ARCH §6.2, SPEC §3.1):
 //   open → (≤ 10 s) HELLO{ticket | resumeToken} → one session per account (the old socket gets SYSTEM
 //   DUPLICATE_SESSION + close 4002) → WELCOME + WORLD → READY → snapshots start with a keyframe.
@@ -607,7 +608,7 @@ export function register(app) {
       const y = clampY(m.x, m.z, m.y, mode);
       if (y !== m.y) mYClamp.inc();
       // XE V2: a passenger's CARGO/HORN bits carry the SEAT the server gave (others snap the avatar onto that seat)
-      let flags = m.flags;
+      let flags = validatedN1Flags(mode, m.flags);
       if (mode === MODE.PILLION) flags = (flags & ~(SFLAG.CARGO | SFLAG.HORN)) | (s.ride ? seatFlags(s.ride.seat) : 0);
       e.setPose(m.x, m.z, y, m.yaw, spd, mode, flags);
       S.world.relocate(e);

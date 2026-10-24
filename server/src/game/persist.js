@@ -1,3 +1,4 @@
+import { withN1Gender } from '../../../js/shared/n1.js';
 // game/persist.js — OWNER: S2. Character persistence (pos, appearance 8 B, display name) and playtime_daily.
 // Dirty characters are flushed every 30 s in ONE statement (jsonb_to_recordset), on disconnect and on shutdown.
 // Play time: seconds accumulate per session while it is active; each flush adds them to accounts.play_seconds and
@@ -24,7 +25,7 @@ export async function loadPlayer(db, accountId) {
     `SELECT a.id, a.kind, a.status, a.play_seconds, a.idle_seconds, a.age_band, a.created_at, a.last_seen,
             a.trust_since, a.trust_cap, a.trust_l1_at, a.trust_l2_at, a.trust_free_at, a.last_play_at,
             c.id AS char_id, c.nickname, c.discriminator, c.display_name,
-            c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw, c.rp_outfit, c.rp_prop
+            c.appearance, c.pos_x, c.pos_z, c.pos_y, c.yaw, c.rp_outfit, c.rp_prop, c.n1_gender
        FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1`, [accountId]);
   if (!r) return null;
   const rpOutfit = outfitById(Number(r.rp_outfit)) ? Number(r.rp_outfit) : 0;
@@ -39,8 +40,7 @@ export async function loadPlayer(db, accountId) {
     },
     character: r.char_id ? {
       id: r.char_id, nickname: r.nickname, discriminator: r.discriminator, displayName: r.display_name,
-      appearance: r.appearance ? withRoleplay(new Uint8Array(r.appearance), rpOutfit, rpProp)
-        : (rpOutfit || rpProp ? withRoleplay(null, rpOutfit, rpProp) : null),
+      appearance: withN1Gender(withRoleplay(r.appearance ? new Uint8Array(r.appearance) : null, rpOutfit, rpProp), r.n1_gender === 1 ? 'female' : 'male'),
       rpOutfit, rpProp,
       x: r.pos_x, z: r.pos_z, y: r.pos_y, yaw: r.yaw,
     } : null,

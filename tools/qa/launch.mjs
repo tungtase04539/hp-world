@@ -73,7 +73,11 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
   }
   if (!hpReadyMs) errors.push(aborted ? `ABORT: pageerror khi dựng thế giới, không có window.__hp sau ${((Date.now() - t0) / 1000).toFixed(0)} s` : 'TIMEOUT: window.__hp không xuất hiện sau 300 s');
   if (start && hpReadyMs) {
-    await pg.evaluate(() => { const b = document.getElementById('startBtn'); if (b) b.click(); }).catch(() => {});
+    await pg.evaluate(() => {
+      // Fresh QA contexts choose an appearance through the same entry control as a player.
+      document.querySelector('#appearanceChoice [data-gender="male"]')?.click();
+      const b = document.getElementById('startBtn'); if (b) b.click();
+    }).catch(() => {});
     for (let i = 0; i < 400; i++) {
       const ok = await pg.evaluate(() => { const b = document.getElementById('startBtn'); return !b || !b.classList.contains('loading'); }).catch(() => false);
       if (ok) { startReadyMs = Date.now() - t0; break; }

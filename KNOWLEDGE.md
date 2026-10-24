@@ -302,6 +302,25 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
   vẫn hiện), `matrixAutoUpdate = false` + `matrixWorld.copy(matrix)` (sau freezeStatic không ai tính lại ma trận vật tĩnh —
   quên dòng này băng nằm ở gốc toạ độ).
 
+### 5.7 Nhân vật N1 bằng Meshy API (24/10/2026, thử nghiệm local)
+
+- Công cụ `tools/ai/meshy.mjs`: key chỉ đọc từ `C:/Users/Admin/.meshy/key` trong mã, Bearer header; kiểm balance trước mỗi POST, sổ ngoài Git `C:/Users/Admin/hp-world-work/meshy/spend.jsonl`, trần cứng 600 credit. Timeout/5xx POST không gửi lại; sau ≥1 phút liệt kê task mới nhất và nhận lại ID. Tải mọi URL kết quả ngay, tài sản API chỉ giữ tối đa 3 ngày.
+- Đã đọc tài liệu vào `meshy/MESHY_NOTES.md`, giấy phép gói trả phí và rig/animation tích hợp vào `meshy/LICENSE_NOTE.md`; catalog thật 678 động tác ở `meshy/docs/animation-library-live.json`. Tài liệu webapp có bảng phí cũ khác API; dùng phí API và điều khoản hiện hành.
+- So mỗi giới tính A = multi 4 góc / geometry 2K, B = single front / geometry 4K; Meshy 7.1, base color 8K (PBR 4K), PBR bật, không remesh lúc sinh, A-pose. Mỗi bản 40 credit. Ảnh concept gốc tách riêng, nền trơn 1024²; phóng ảnh không sinh thêm chi tiết. Bản gốc và ảnh nằm ngoài Git ở `meshy/`.
+- Pipeline `tools/char/meshy/`: prepare → generate → render/so bằng mắt → selection → remesh trước rig → animation → export full/lite → validator → so ảnh/preview. Rig 5, remesh 5, animation 3 credit/động tác. Remesh giữ texture, UV unwrap chỉ khi cần; không remesh sau rig qua API vì có thể mất skin. Blender decimate lite giữ vertex groups/skin.
+- Full ≤30k tam giác, PNG 2048; lite ≤15k, PNG 1024; không nén ảnh lossy. Clip Meshy là một GLB có skin và nhiều animation; ánh xạ tên xương phải kèm rest transforms trước retarget, không chỉ đổi tên để tái sử dụng quaternion.
+- Bẫy đã gặp thật: Remesh yêu cầu 30k trả nam 30.979; export phải đếm thực. Animation GLB làm rơi normal/metallic/roughness: khôi phục material PNG của bản rig sau khi xác nhận UV và index đúng thứ tự không đổi. Tên clip thực là key (`Casual_Walk`, `Run_02`...), không phải nhãn catalog có dấu cách. Export tangents, giữ 4 trọng số lớn nhất và chuẩn hoá; đưa mesh thành scene root với matrix_world giữ nguyên để validator không cảnh báo.
+- Rig quan sát có 24 xương, không có ngón tay/mắt/hàm; ánh xạ 22 xương thân sang N1 55 xương, 2 helper đầu không ghép. Spine Meshy `Hips → Spine02 → Spine01 → Spine → neck` ứng với N1 `Hips → Spine → Spine1 → Spine2 → Neck`. Bảng và rest matrices: `tools/char/meshy/README.md`, script `bone_map.py`, JSON đầy đủ ngoài Git.
+- Lệnh tái hiện: `tools/char/meshy/commands.sh`. Preview dùng `tools/char/preview.html` qua server local ánh xạ asset ngoài repo, chỉ cổng 9560–9579; khóa `tools/qa/gpulock.mjs` riêng dgpu/igpu, đóng Chrome/server trong finally. Không push/phát hành, không commit ảnh/GLB nặng.
+
+### N1 trong game (B1, 24/10/2026)
+
+- `js/n1_character.js` là adapter đồng bộ trên API `makeHumanoid`, tải GLB bất đồng bộ và giữ hình cũ khi tải lỗi. Mẫu full/lite cache theo giới + LOD; bản sao dùng chung geometry/material/texture/clip nhưng xương, mixer và bone texture riêng. `js/n1_assets.js` nhận bộ phân giải URL từ `assets.js`: KHÔNG import bộ preload địa danh từ module nhân vật (làm harness mạng Node sinh Worker/fetch ngoài ý muốn).
+- N1 giữ cao thật Nam 1,75/Nữ 1,63 m; collider, camera/điều khiển/physics giữ hệ cũ. Idle/Walk/Run chọn theo tốc độ, hysteresis đi 0,08–0,16 m/s/chạy 3,4–4,2 m/s (đi thật3/chạy7), fade 0,22 s; ghế/xe dùng SitDown→Sit→Stand, chào dùng Wave. Có hook Phone nhưng game hiện chưa có ứng dụng điện thoại. Trang phục/đồ cầm và cử chỉ không có clip Meshy dùng hình kit tương thích khi hoạt động để không làm mất tính năng cũ.
+- TIER≤1 dùng GLB lite + Lambert, còn lại full; xa 30 m đổi lite, về 22 m đổi full. Nhịp mixer: gần <12 m mỗi khung, 12–30 m 30 Hz (lite 15 Hz), 30–60 m 10 Hz, xa hơn 5 Hz. Người mạng gần dùng N1 (bán kính tier3/2/1 = 45/32/20 m + hysteresis4 m); xa dùng kit instanced. Bóng thật N1 chỉ gần18 m; local giữ luật tắt bóng khi chạy để tránh shadow map cập nhật thưa bị kéo trễ.
+- Hồ sơ thiết bị `hp3d.appearance.v1`; chọn Nam/Nữ trước Start lần đầu, nút ⚙ đổi lại. Máy chủ migration064 thêm `characters.n1_gender` smallint CHECK0/1 mặc định Nam; ACTION38 kiểm arg0/1 và target0, giới hạn2 s, ghi DB trước LOOK, chỉ phát đúng kênh/lân cận. Appearance b6 marker `(b6 & ~3)` = a0/a4 cho Nam/Nữ; GIỮ hai bit shorts/sleeve thấp. Snapshot không tăng byte: dùng mode/tốc độ máy chủ đã kiểm, EMOTE chào hiện có; HORN+BUSY trên bộ/ngồi dành cho Phone. CAPS/self LOOK khôi phục hồ sơ sau reconnect.
+- Asset chỉ commit local `assets-storage` ở `d9ff84d30fbb142d4557a07ae5f148bcb1156f61`: 4 GLB N1 gốc/lite; không push. `N1_FILES` trong `assets.js` để scanner/build lịch sử không đòi module mới ở commit cũ. Đổi asset nhớ sinh lại `node tools/gen_assetsizes.mjs` (153/32 MiB làm tròn cho full/lite hiện tại).
+
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
 Chuẩn chất lượng = cầu Hoàng Văn Thụ (`js/bridges.js`): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu canvas tự vẽ, gộp theo
@@ -1859,6 +1878,233 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn; hình clear/mưa/sương theo TIER, nền ướt, âm thủ tục và móc gameplay tắt mặc định. Có 48 ảnh, contact sheet, test xác suất/đồng hồ/late join/chuyển pha/độ bám; diag full/lite 0 lỗi JS. Sunny khóa gió cây giữ >99,9% pixel. GPU và calls TIER1–3 nằm trong A3; CPU/frame toàn khung và phần mềm TIER0 chưa đạt cổng đầy đủ, ghi rõ số đo ở §8e và `docs/ENV5_WEATHER.md`. Không checkout audit/, không push/phát hành, không ai33/credit.
 
+### 24/10/2026 — B1 gắn N1 Meshy làm người chơi (n1int)
+
+- Tích hợp actor N1, hồ sơ Nam/Nữ lần đầu + cài đặt song ngữ, mixer/LOD theo TIER/khoảng cách, skeleton riêng/tài nguyên dùng chung, bóng và tương thích chức năng nhập vai cũ. Chi tiết/hợp đồng: §5.7 và `docs/spec-b1-n1-player.md`.
+- Mạng: ACTION38 + migration064, appearance marker giữ bit trang phục, giới tính lưu DB và LOOK đúng kênh, snapshot giữ nguyên kích thước. Test WebSocket+DB thật kiểm người bên cạnh, reconnect, client giả mạo và giá trị sai. Rà soát sửa: roleplay vô hình, bit trang phục bị ghi đè, cử chỉ xa bị phát lại sau khi hết hạn, hình kit bị hiện đôi lúc N1 đang tải, import preload địa danh làm hỏng harness Node.
+- Asset local `assets-storage` `d9ff84d`, code ghim SHA đó; check_assets đủ20 cặp, không push/phát hành. Bằng chứng full RTX4060/tier3 và lite Radeon890M/tier1 ngoài Git ở `C:/Users/Admin/hp-world-work/char/n1int_shots/`; lệnh tái hiện `tools/char/n1int_qa.sh`, kiểm tra chi tiết trong báo cáo QA đi kèm gói.
+- Cổng: syntax đạt; pages+wave7 trên commit 69 đạt/1 bỏ qua/0 lỗi; net394/394; test mới motion3, rig2, remote1, server3+WS/DB1 đạt; hai tệp hợp đồng server sau cập nhật35/35. Full server577:573 đạt/3 trượt/1 bỏ qua trong lượt cũ, 2 assertion hợp đồng đã sửa/chạy lại xanh, còn SO-9 ở `server/ops/sua-docker.ps1` không đổi. Herokit718/718, waterbfs tới mọi đích, diag full+lite0 lỗi JS. Đã tự soi/sửa và xem ảnh2 GPU + khung video.
+- A/B xen kẽ20/50 rig trong phố: frame p50 quanh16,5–16,8ms (kẹp60Hz); N1 mixer CPU trung bình full0,287/0,486ms, lite0,189/0,320ms; đúng2 geometry skin/2 texture cho cả20/50. A/B đường mạng instanced→N1 trên iGPU: call3→22 (20người),3→42 (50người, cap40), CPU EMA khoảng0,042→0,485 /0,066→0,867ms. Không coi FPS bị kẹp là tăng hiệu năng; chi tiết/phạm vi đo `docs/n1int-qa.md`. Video người chơi thật `igpu_lite_player_motion.mp4`4,06s; UI kiểm chọn lần đầu, cài đặt, reload, chạy→đi khi nhả Shift. Các Chrome/server sở hữu đều đã đóng; hàng chờ dGPU bổ sung dừng trước khi giữ khóa, không ngắt tác vụ khác. Ổ C còn khoảng49GB.
+
+### 24/10/2026 — A1 N1 Meshy chỉnh cận mặt/nách/tay/tóc (char-n1, nền 88b1af2)
+
+- `tools/char/meshy/POLISH.md` và `polish_commands.sh`: quy trình local, không push/phát hành. Bốn GLB gốc + hai MP4 giữ `_v3` ngoài Git; `_polish_input.glb` giữ nguồn sau bổ sung clip, mọi lần bake bắt đầu từ nguồn này. Nam vốn 10 clip, nữ thực tế chỉ 9: thêm **Excited Walk Female #39 → WalkHappy** trên rig nữ cũ, đúng **1 task / 3 credit** (ledger 418→421). Tất cả 10 clip nam / 9 clip nữ gốc giữ nguyên từng mẫu animation sau xuất và chỉnh; nữ nay đủ 10. `polish_motion.mjs` lưu receipt và đọc lại selection trước khi ghi để không đè thay đổi đồng thời.
+- Mặt: crop cận từ concept sunburst gốc → hai ảnh chỉnh chi tiết 1024² (giữ danh tính/bố cục), `tools/ai/oa_image_polish.mjs`, key chỉ đọc từ tệp. Usage hai ảnh: mỗi ảnh 1.163 input / 1.756 output token; ước tính bảo thủ **$0,12862 tổng**, trong trần $2. Ảnh/prompt/receipt tại `meshy/polish_faces/`. Không gửi lại request chưa rõ kết quả; pending marker chặn mất receipt. `polish.py` đăng ký landmark bằng mét qua raster CPU 600×650, Delaunay OpenCV, z-buffer phía trước + normal/màu da, feather và dừng dưới cằm; bake UV cũ. Nguồn concept nhỏ không tự có thêm chi tiết; ảnh chỉnh là nội dung AI có kiểm bằng mắt.
+- Nách: hàn logic vị trí trùng UV rồi làm mượt có feather các trọng số vai/cánh tay/spine, giữ 4 ảnh hưởng và chuẩn hoá. **Bẫy validator:** bỏ trọng số cực nhỏ phải đặt weight=0 TRƯỚC joint=0, nếu không có thể trùng joint Hips với trọng số >0. Tay: PCA từng bàn tay, tăng tách ngang ngón 12% ở phần xa cổ tay, giảm bề dày 10%, dịch tối đa ~7,49 mm nam / 4,99 mm nữ; không thêm xương/chuyển động ngón độc lập. Nữ: sửa texel sáng lạc trên tóc, giảm normal dạng hạt/dây; mask Head và loại tai/thái dương trước; camera nghiêng/sau đủ rộng để thấy đuôi tóc.
+- `polish_validate.py` kiểm chính xác **29.900 / 14.900 tam giác, 24 xương, 10 clip, ba PNG 2048² / 1024²**, UV/index/IBM/rest/material descriptor và mẫu animation không đổi; seam nhất quán, **0 tam giác tay lật**. Cả bốn GLB Khronos **0 lỗi / 0 cảnh báo**. Wave Blender khung43 = glTF **43/30 s**, p95 tỉ số cạnh posed/rest: nam full **1,255→1,228**, lite **1,307→1,255**; nữ full **1,135→1,132**, lite **1,124→1,098**. Clip Meshy bắt đầu ở 1/24 s, không giả định khung1 = 0 s. Đã đối chiếu tâm bbox CPU skinning với Blender frame43, lệch chỉ vài micromét. Cạnh xấu nhất nam còn ~4,33× (cũ 4,27×), không tuyên bố hết kéo tuyệt đối. Báo cáo `meshy/polish_validation.json`; đây là chỉnh cục bộ trong topology/rig hiện có.
+- Nách có thêm panel navy feather giảm tương phản nét sóng qua nếp gập, mask vật liệu làm mờ bảo vệ vải kem. Clip nữ WalkHappy mới được cố định Hips X/Z, giữ nhún Y; `merge()` nhận danh sách clip in-place tuỳ chọn, mặc định cũ không đổi. Ba test merge đạt, gồm kiểm clip mới không làm đổi hành vi mặc định.
+- Bẫy camera: không chọn bên giơ tay bằng pose bone head/rest bounds. Gán action Wave trực tiếp + action slot, mute NLA, cập nhật depsgraph; chọn theo Hand vertices đã skin và theo dõi patch nách từ rest qua pose. Camera theo bản TRƯỚC phải giữ nguyên cho bản SAU, khung rộng phải chứa tay đã giơ. `inspect.py` trong thư mục che stdlib `inspect` khi NumPy lazy-import median/percentile: nạp stdlib inspect trước với search path đã loại thư mục script.
+- Mốc chiếu mặt dùng chiều cao chuẩn **1,75 m nam / 1,63 m nữ**, không lấy đỉnh bounding box riêng mỗi LOD: decimate nữ lite nhô đỉnh tóc ~5 mm, nếu lấy max Y riêng sẽ dời mắt texture vài mm so với hốc mắt.
+- Video Wave/WalkHappy cần camera theo **toàn bộ frame đã skin**, không chỉ rest hoặc frame giữa: đo bbox mọi khung nguyên rồi fit một camera cố định/clip, chừa ≥8% biên và ≥13% phía trên cho nhãn. `render_anim.py --fit --keep-indices` sửa đúng thư mục/summary cũ, giữ tám clip khác; `polish_commands.sh repair` dựng lại bốn đoạn rồi gọi đúng `meshy/video/make_videos.sh` với `HPW_REUSE_FRAMES=1`. Không dùng lại camera đã cắt đầu/tay; QA kiểm bounds chiếu và số frame đo.
+- Kết quả MP4 cuối: **nam 69,7 s / nữ 59,933333 s**, H.264 720×1080/30fps, mỗi giới 10 đoạn có nhãn Việt; QA số PNG/vòng lặp/thời lượng và bảng 20 khung giải mã đạt. Đã xem lại Wave nam0043 và WalkHappy nữ0121 hết cắt tay. Receipt tại `meshy/video/qa_polish/`; ảnh so sánh `char/n1_polish_compare.jpg`. Giữ hai video `_v3`; GPU job đã thoát/nhả khóa, không mở Chrome/server; ổ C còn khoảng56GiB. Không push/phát hành.
+- Ảnh/video đối chiếu và kết quả duyệt cuối ghi ở `tools/char/meshy/POLISH.md`; GLB/ảnh/MP4 nặng ngoài Git. Lệnh Blender/GPU trong `.sh`, qua gpulock dGPU bao iGPU từ repo gốc; quy trình không mở Chrome/server.
+
+
+
+### 24/10/2026 — N1 nam đổi dáng đi thường (char-n1)
+
+- So Casual Walk #30 và prime trên rig nam cũ; chọn **prime**: tay vung gọn có nhịp, thân hơi nghiêng, bước dài tự nhiên hơn #30 giữ tay khá cứng; khác dáng nữ #1 thẳng người, bước hẹp. `Walk` mới 4 giây; giữ #40 thành `WalkHappy` — **Đi vui vẻ**. Prompt/task ID/lý do: `tools/char/meshy/WALK_V3.md`; chạy lại qua `walk.mjs`.
+- Tốn **16/40 credit** (3 catalog + 10 prime + 3 retarget), balance **2.698 → 2.682**, ledger tổng **418**. Nam full/lite **10 clip**, **Khronos 0 lỗi / 0 cảnh báo**; cả 9 clip cũ giữ nguyên từng keyframe (Walk cũ đổi tên WalkHappy). GLB/video nam cũ giữ `_v2`; hash GLB/video nữ không đổi. **20 test đạt**.
+- Đã dựng **chỉ Nam** bằng `make_videos.sh Nam` qua khóa dGPU bao iGPU từ repo gốc; MP4 **69,7 s**, H.264 720×1080/30 fps. Kiểm 6 khung giải mã, nhãn Việt đúng; đủ 10 đoạn, số PNG/vòng lặp/thời lượng khớp. Video: `C:/Users/Admin/hp-world-work/meshy/video/N1_Nam_dong_tac.mp4`; bằng chứng `meshy/video/qa_walk/`.
+
+### 24/10/2026 — N1 Meshy động tác riêng nam/nữ (char-n1)
+
+- Sửa phản hồi “chuyển động nam nữ giống nhau”: giữ nguyên `male_rig`/`female_rig`, không rig lại. Nam catalog Walk #40, Wave #28, SitDown #57, Sit #33, Stand #53; nữ Walk #1, Wave #290, Sit #32, Stand #52. Prime riêng từng người cho Idle/Run/Phone; nữ thêm SitDown prime. Cá tính: nam `Pocket`, nữ `HairTuck` (prime). Mỗi prime 10 + retarget 3 credit. Tổng **144/150** (nam 67, nữ 77), balance **2.842 → 2.698**, cộng lượt cũ **402**. Bảng task ID/nguồn/chi phí: `tools/char/meshy/GENDER_V2.md`; prompts tiếng Anh trong `gender.mjs`.
+- Cả 4 GLB full/lite: **9 clip**, **24 xương**, **Khronos 0 lỗi / 0 cảnh báo**; full 29.900 tam giác, PNG 2048; lite 14.900, PNG 1024. Giữ PBR của rig sau kiểm UV/index. `merge.mjs` remap channel theo tên xương + hierarchy/rest transforms (dung sai 1e-4 vì float Meshy). Prime Run vẫn tiến gần 9 m dù prompt “in place”: bản web cố định Hips XZ cho Walk/Run, giữ độ nảy Y và mọi rotation; raw API không đổi. **20 test offline đạt**.
+- Đã xem 54 khung hình full thật, bảng ngoài Git `meshy/gender_v2_comparison.jpg`: nam chân/tay mở, bước hứng khởi, vẫy cao, ngồi mở gối; nữ tay gọn, chân gần nhau, chạy nhẹ, vẫy cạnh mặt, ngồi khép/bắt chân. Pocket là tay gần hông/túi; HairTuck đưa tay cạnh tóc/cổ; rig không xương ngón tay nên tiếp xúc tay chưa chính xác, tóc đuôi vẫn cứng. Điện thoại/ghế chưa có prop như lượt trước.
+- Bản cũ giữ `_v1.glb` và `_v1.mp4` ngoài Git. Script video đã đưa vào `tools/char/meshy/`: đặt FPS trước import (tránh tăng tốc 24→30), chọn mesh theo Armature modifier, mute NLA trước khi chạy từng action, thêm nhãn Việt 2 clip cá tính và dừng nếu Blender lỗi. Đã dựng lại bằng đúng lệnh gpulock dGPU bao iGPU từ repo gốc: `C:/Users/Admin/hp-world-work/meshy/video/N1_Nam_dong_tac.mp4` (**72,4 s**), `N1_Nu_dong_tac.mp4` (**50,2 s**), H.264 720×1080/30 fps. Đã xem 8 khung giải mã MP4, nhãn Việt đúng; thời lượng từng clip lệch GLB tối đa 0,017 s (<1 khung), số PNG/đoạn khớp. Bằng chứng ngoài Git: `meshy/video/qa_gender/`.
+
+### 24/10/2026 — N1 Meshy API, chỉ local (char-n1)
+
+- So 4 bản thật Meshy 7.1: nam chọn B single 4K geometry, nữ chọn A multi 4 góc 2K geometry; cùng base color 8K/PBR 4K/A-pose. Hai lần Retexture 8K không cải thiện đủ, giữ bản gốc. 12 task hoàn tất, **258 credit**, balance **2.842**, dư trần **342/600**; sổ và receipt/ảnh/GLB ngoài Git ở `C:/Users/Admin/hp-world-work/meshy/`.
+- Mỗi giới tính: full **29.900 tam giác / PNG 2048**, lite **14.900 / PNG 1024**, **24 xương, 8 clip** Idle/Walk/Run/Wave/Phone/Sit/SitDown/Stand. Cả 4 GLB Khronos validator **0 lỗi, 0 cảnh báo**; phục hồi PBR bị API Animation làm rơi bằng material PNG của bản rig sau kiểm UV/index. Ánh xạ **22** xương sang N1, thiếu **33** xương ngón tay/mắt/hàm; `Spine02` Meshy ứng với `Spine` N1.
+- Preview `tools/char/preview.html` qua gpulock trên RTX 4060 + Radeon 890M, cổng 9560: cả full/lite khoảng **16,7 ms/khung**, **3 draw call** cho cặp nam/nữ + nền trong bộ đếm renderer; anim + cập nhật xương khoảng **0,127–0,239 ms/khung** ở các cảnh line. Đây là requestAnimationFrame giới hạn khoảng 60 Hz, không phải GPU timer/FPS tối đa. Đã xác nhận adapter thật, đủ 8 clip, không page error; Chrome/server của cả hai lượt đều đã đóng.
+- Ảnh thật: `C:/Users/Admin/hp-world-work/char/meshy_compare.jpg` và `meshy_anim_sheet.jpg`; 48 khung chuyển động + 10 góc/cận mặt bản chọn. Meshy có khối áo/cổ/mặt bên và đường nối cổ liên tục hơn Hunyuan LAI; mặt 2048 mềm/lệch nét concept, hoa văn nách kéo khi giơ tay, ngón tay thô, tóc nữ còn mảng sai màu/sợi mảnh cắt qua mặt và đuôi tóc cứng. **Dùng thử ở khoảng cách chơi; chưa chốt cho nhân vật chính cận cảnh.**
+- Công cụ `tools/ai/meshy.mjs` + `tools/char/meshy/`: chống tạo trùng cùng intent trong mutex, giữ đủ credit chưa quyết toán, kiểm phụ thuộc task khi resume, tải `.part` rồi đổi tên nguyên tử và manifest SHA256. 17 kiểm thử offline; đã xử lý các phát hiện review độc lập. Không push/phát hành, không commit asset nặng, không xoá file sinh ra.
+
+- **2026-10-24 (N1 texture LAI / char-n1, nền `2024ebb`)**:
+  Dùng nguyên `../h3d/out/N1_*_paint_2048.png` và GLB Paint, **không chạy lại Paint,
+  không tải model, không push/phát hành, không xoá tệp**. Script
+  `tools/char/h3d-paint/hybrid.py` chạy CPU numpy/OpenCV: raster Paint UV 2048,
+  cân LAB median/IQR giới hạn gain 0,8–1,25 và dịch L ±14/a,b ±9 theo vùng
+  áo/quần/da/tóc; đây là mask hình học + màu heuristic, không segmentation học máy.
+  Chiếu concept front/back/side và q34 (trọng số 0,35), cos^6, z-buffer 768×1536,
+  ngưỡng độ sâu 0,006 chiều cao, feather silhouette 3 px, hoà trong linear RGB.
+  Phía nghiêng còn thiếu dùng side lật gương: **không có reference độc lập cho bên đó**.
+  Mặt dùng ô cận trên sheet sunburst gốc 1536×1024, landmark mắt/mũi/miệng/cằm
+  đo tay, piecewise affine + feather convex hull/ellipse, kiểm front depth và màu da.
+  Nguồn cận chỉ khoảng 150–170 px ngang; bake 2048 không tạo thêm chi tiết thực.
+  Đầu ra `../h3d/out/N1_Nam_hybrid.glb`, `N1_Nu_hybrid.glb`, cùng `_hybrid_lite.glb`;
+  texture nhúng 2048²/1024². `hybrid_validate.py` xác nhận **19.800 tam giác, 52 xương,
+  Idle/Walk**, mọi buffer ngoài ảnh giống từng byte với Paint, descriptor bufferView
+  và document giữ nguyên trừ offset/độ dài ảnh. Đóng gói lại để lite không giữ PNG cũ.
+  Render `node tools/char/h3d-paint/hybrid_render.mjs` dùng gpulock, cùng ánh sáng/camera
+  lượt 3; `hybrid_compare.py` tạo `../h3d_hybrid_compare.jpg`:
+  **concept | Hunyuan chiếu | Paint | LAI**, 4 góc + cận mặt mỗi giới.
+  Nhận xét thật: mặt hết mức mờ nặng của Paint, nam rõ hơn; nét mặt/tỷ lệ vẫn khác
+  concept, má/cằm/cổ nữ còn mảng ghép và mắt chưa sạch hoàn toàn. Nối áo mềm hơn
+  atlas cắt cứng nhưng vẫn lệch ở sườn/cổ/tay, nghiêng nam còn bóng mắt/tóc gần tai.
+  Hoa phượng trước/lưng và vân sóng trở lại rõ, nhưng méo/đứt/nhân ở chỗ giao góc;
+  tay/ngón giữ lỗi hình học cũ và vệt tối, tóc vẫn khối đặc, đuôi tóc nữ thiếu sợi.
+  **Dùng được để thử kỹ thuật/NPC xa; chưa đạt nhân vật chính hay cảnh cận chính thức.**
+  Preview `node tools/char/h3d-paint/preview.mjs --hybrid` qua gpulock, localhost
+  9540–9559, full/lite Idle/Walk; server/Chrome sở hữu được đóng trong finally.
+  Báo cáo ở `../h3d/out/hybrid-validation.json`, `hybrid_preview_stats.json`,
+  `N1_*_hybrid_bake.json`; ảnh/render/log ở ngoài Git. Chỉ commit script + mục này.
+
+- **2026-10-24 (Hunyuan Paint lượt 3 / char-n1 — ĐÃ CHẠY, chất lượng chưa đạt)**:
+  CUDA 12.4/native extension và 10,24 GiB checkpoint cũ được dùng nguyên; không tải,
+  build lại, đóng ứng dụng chủ dự án, xoá tệp, push hay phát hành. UNet dùng
+  `init_empty_weights` (meta), đọc safetensors từng tensor → CUDA FP16; text encoder/VAE
+  `.bin` dùng `torch.load(mmap=True, weights_only=True)`, không sao chép state dict FP32
+  vào RAM. Delight nạp từng component FP16 lên CUDA ngay; chạy xong hai ảnh → del +
+  gc + empty_cache trước Paint. **Không CPU offload**. Giữ tỉ lệ portrait bằng letterbox
+  trước delight (upstream ép 512²; đưa portrait trực tiếp sẽ méo người).
+  Checkpoint còn tensor IP-adapter nhánh không dùng trong wrapper upstream: giữ đủ
+  trọng số trong module phụ, kiểm tên/kích thước chặt; không bật nhánh IP-adapter.
+  VAE dùng chuyển tên attention cũ của Diffusers; text encoder giữ position_ids cũ sau
+  khi kiểm đúng buffer xác định. Ghép `HunyuanPaintPipeline` trực tiếp vì validator
+  `from_pretrained` không nhận wrapper `nn.Module` là `ModelMixin`.
+  `tools/char/h3d-paint/guard.py` giám sát tiến trình RIÊNG, không import torch:
+  GlobalMemoryStatusEx trước mỗi lần nạp + nhịp 2 giây (khoảng cách lớn nhất đo 2,015 s),
+  dừng khi commit trống <4 GiB hoặc C: <38 GiB. Theo dõi đúng Python con dưới venv
+  launcher; chặn/thu hồi cả cây tiến trình sở hữu khi chạm ngưỡng. VRAM đo riêng bằng
+  nvidia-smi 500 ms, không chặn canh gác. Blender export cũng qua guard. Kiểm biên 4/38
+  GiB và thử dừng cây launcher/worker/grandchild thật đều đạt, không sót PID.
+  **Lượt cuối:** Nam **27,82 s**, Nữ **22,93 s** (suy luận + bake/export surface),
+  delight **12,60 s**, tổng worker **79,62 s**. Đỉnh device VRAM **5.883 MiB**;
+  torch allocated **5.398,02 MiB**, reserved **5.764 MiB**. Peak working set tiến trình
+  **5,44 GiB**, process commit **10,85 GiB**; toàn máy RAM **27,67 GiB**, commit
+  **57,61/73,68 GiB**. Commit trống thấp nhất **16,07 GiB**, C: thấp nhất **53,41 GiB**.
+  Đã xuất `../h3d/out/N1_Nam_paint.glb`, `N1_Nu_paint.glb` + `_paint_lite.glb`:
+  mỗi bản **19.800 tam giác, 52 xương đúng tên/thứ tự cũ, Idle 2 s / Walk 0,833 s**,
+  texture nhúng **2048²/1024²**, skin weights chuẩn hoá; UV đối ứng sai số **0 m**.
+  `validate.py` kiểm GLB thật, không chỉ metadata Blender. Idle gốc là clip tĩnh
+  (max channel change 0), Walk có thay đổi; không thêm hoạt ảnh mới trong lượt Paint.
+  Ảnh `../h3d_paint_compare.jpg`: concept | MakeHuman v3 | Hunyuan chiếu | Paint,
+  mặt + 4 góc mỗi giới. Nhận xét THẬT: mặt Paint mờ/lem mắt-môi, kém bản chiếu;
+  nối cổ/chân tóc và cổ áo còn mảng màu; hoa/vân sóng mất nhiều, lưng gần trơn;
+  tay/ngón còn dính, ít chi tiết; tóc vẫn khối đặc. **GLB chạy được để thử kỹ thuật,
+  CHƯA đạt chất lượng nhân vật chính/game chính thức**. Không thay asset game.
+  Preview qua `gpulock.mjs`, cổng 9540–9559, full/lite + Idle/Walk đều đạt, không lỗi JS;
+  T3/T1 RTX4060: 39.602 tam giác/cảnh hai người + sàn, 3 draw calls. Browser/server
+  preview tự thu hồi. Kết quả ở `../h3d/paint-summary-turn3.json`,
+  `out/paint-validation.json`, `out/paint_preview_stats.json`, guard/CSV/log cùng thư mục.
+  Không tự xoá: Claude có thể duyệt `../h3d/tmp/cuda-wheel-trial` **56,606 MiB**,
+  `tmp/Library` **10,924 MiB** (bootstrap micromamba), `tmp/micromamba.tar.bz2`
+  **4,361 MiB**, `tmp/build-paint.cmd` **878 B**; giữ cuda124/venv/hf và đầu ra Paint.
+
+- **2026-10-24 (Hunyuan Paint tiếp nối — DỪNG do crash CPU và ngưỡng ổ)**:
+  Không build lại CUDA/native extension của `7f641e4`. Đã tải đủ Paint turbo + delight
+  chính thức revision `9cd649ba6913f7a852e3286bad86bfa9a2d83dcf`: **10,997,897,050 byte**,
+  HF_HOME=`../h3d/hf`, local_dir=`hf/paint-checkpoint`, không dùng cache HF toàn máy.
+  C: đầu lượt **57.44 GiB**, sau tải **47.01 GiB**. Loader checkpoint hardcode UNet
+  `.bin` FP32 **7,325,432,923 byte**; safetensors FP16 đã có nhưng loader không tự đọc.
+  Script thử cung cấp UNet cùng lớp checkpoint, `load_state_dict(strict=True)` và
+  component override Diffusers, nạp trên CPU trước model offload; cấu hình attention
+  slicing (cả hai UNet con), VAE slicing/tiling. **Chưa tới offload hay PAINT_START**:
+  Windows Event 1000 xác nhận `torch_cpu.dll`, exception **0xc0000005**, 09:05:09 +07.
+  Trong lúc crash/reporting, C: đo được **25.55 GiB**, sau tiến trình kết thúc hồi
+  **46.10 GiB**. Không khẳng định do pagefile hay dump; không sửa hệ thống/torch,
+  không chạy lại sau chạm ngưỡng. Đây **không phải kết quả CUDA OOM**.
+  `nvidia-smi` lấy mẫu 0.5 giây: VRAM toàn thiết bị trong lượt nạp **0 MiB**;
+  khoảng giám sát ~39.2 giây, **không phải thời gian tô**. Chưa có GLB Paint,
+  texture 2048/1024 hay preview Paint; script export/preview mới chưa chạy thực tế.
+  Mesh chiếu cũ giữ **19,800 tam giác/mẫu, 52 xương, Idle/Walk**. Ảnh
+  `../h3d_paint_compare.jpg` đủ concept | MakeHuman v3 | Hunyuan chiếu | ô Paint
+  ghi **NO PAINT RESULT**, mặt + 4 góc mỗi giới; không tráo bản chiếu thành Paint.
+  Nhìn ảnh chiếu: mặt mềm/mờ, đường nối texture còn thấy, ngón tay thiếu chi tiết,
+  tóc thành khối; **không có cơ sở duyệt Paint dùng trong game**.
+  Script ở `tools/char/h3d-paint/`; `commands.sh` chủ động dừng trước chuỗi lệnh
+  tái lập vì lỗi chưa giải quyết. Đã rà soát agent, sửa loader/offload, chọn cổng
+  9540–9559 có readiness, tier URL rõ ràng, teardown finally, chặn render cũ,
+  kiểm dung lượng/giám sát; chỉ kiểm cú pháp, **không tuyên bố pipeline chạy thành công**.
+  Chênh dùng toàn ổ cuối lượt khoảng **+11.34 GiB**, trọng số chiếm **10.24 GiB**;
+  không quy toàn bộ phần chênh cho CUDA hay cache. Lệnh PowerShell `Remove-Item`
+  dọn cache/tạm và cả hai tệp cụ thể đều bị automatic approval review chặn với
+  `blocked by policy`; chưa dọn được, không đụng hf/venv/cuda124. Không mở server/
+  Chrome; monitor đã tắt, không push/phát hành. Chẩn đoán ngoài Git:
+  `../h3d/REVIEW_PAINT.md`, `paint-results.json`, `paint-inference.log`, `paint-vram.csv`.
+
+- **2026-10-24 (Hunyuan Paint / char-n1)**: Đã có CUDA **12.4.131** cục bộ ở
+  `../h3d/cuda124`, không admin, không đổi PATH/registry hệ thống. Wheel NVIDIA
+  Windows không có nvcc.exe nên chuyển sang micromamba chính thức 2.9.0 + kênh
+  `nvidia/label/cuda-12.4.1`. Gói cuda-toolkit bị ngắt ở Nsight do đường dẫn cache
+  quá dài; cài tiếp `cuda-compiler=12.4.1` + `cuda-libraries-dev=12.4.1` thành công.
+  **custom_rasterizer 0.1 + mesh_processor 0.0.0 đã build/import OK** trong venv
+  torch 2.6.0+cu124: vcvars64 VS2022/MSVC14.44, DISTUTILS_USE_SDK=1, arch8.9,
+  MAX_JOBS=2, không bypass compiler. Script: `tools/char/h3d-paint/`; lệnh trong
+  `commands.sh`; môi trường tái lập ở `env.ps1` (HF_HOME=`../h3d/hf`).
+  **DỪNG trước tải trọng số vì dung lượng**: C còn 44.27 GiB, bộ Paint turbo +
+  delight chính thức cần 10,997,897,050 byte (10.24 GiB), dự kiến chỉ còn 34.02 GiB.
+  Revision Tencent: `9cd649ba6913f7a852e3286bad86bfa9a2d83dcf`; chọn UNet
+  safetensors, nhưng text_encoder/VAE turbo vẫn cần .bin. Cần thêm >=6 GiB và
+  dự phòng đầu ra trước chạy tiếp. License Paint chỉ khác khoảng trắng marker
+  3(e) so với mini; bản đầy đủ lưu `../h3d/LICENSE_Paint_weights.txt`.
+  **CHƯA chạy Paint/delight**, chưa đo thời gian/VRAM Paint; không có GLB _paint,
+  ảnh `h3d_paint_compare.jpg` hay preview Paint. Không được gán chất lượng bản
+  chiếu cũ cho Paint. GLB cũ giữ nguyên 19,800 tam giác, 52 xương, Idle/Walk.
+  Lượt này tăng dùng ổ khoảng 6.46 GiB (chênh dung lượng trống toàn ổ, gồm cache,
+  không phải riêng CUDA). Dọn cache micromamba lỗi đường dẫn dài; automatic review
+  chặn lệnh xoá tệp/thư mục tạm với lý do `blocked by policy`, nên còn cache/tạm.
+  Không mở http.server/Chrome; không push/phát hành; chưa đủ cơ sở duyệt Paint
+  cho game. Log ngoài Git: `../h3d/paint-build.log`, `cuda-repair.log`,
+  `paint-preflight.json`.
+
+
+- **2026-10-24 (N1 BẢN 3 — mặt Á Đông + texture GPT + hair cards, nhánh `char-n1`, CHƯA thay player game):**
+  `tools/char/v3/build_v3.py` mở rộng opt-in pipeline MakeHuman CC0, v2 vẫn chạy độc lập. `face.py`: Asian=1.0,
+  giảm mắt tròn/cằm nhọn/mũi Greek, chỉnh mí/mũi/môi/cằm/gò má riêng. GPT Image qua CLI chủ dự án chỉ định:
+  2 sheet front/profile + 1 clump tóc alpha, medium1024, prompt lưu `v3/prompt_*.txt`; **3 ảnh = 0,042495 USD**,
+  không sinh thêm ảnh khi sửa. `prepare_textures.py` giữ bản gốc, crop tóc + JSON calibration; ảnh mới cần căn lại landmark.
+  `skin.py` raster CPU2048 lên UV gốc, đăng ký mắt/mũi/môi/cằm theo topology + fitted eyeballs; không vẽ iris lên da,
+  profile chỉ dùng má sạch để tránh nhân đôi mặt ở tai; giữ da cổ/thân CC0 và feather cổ. `hair.py`: scalp opaque tối
+  + hair cards BVH bám đầu, nam ngắn rối, nữ crown phồng/mái rẽ/đuôi buộc thấp; hair MASK cutoff0.4, doubleSided,
+  depthWrite (không alpha BLEND), TIER1 ít cards + giảm lưới + Lambert. Khung52xương,8clip; Idle đứng tay hạ, render POSE.
+  Full nam/nữ **29.251/29.990 tris**, **8 primitive/người**, GLB2,24/2,27MB; lite **26.009/26.596 tris**,
+  GLB2,10/2,12MB (~11% ít tam giác, shader Lambert). `preview.html?v=3` tự chọn out_v3/out_v3_lite; không cần GLB v1 để mở v3.
+  `shoot_preview.mjs --v 3`, `v3/render_saved.py`, `sheet.py`, `check_glb.py`; server9520, mọi GPU qua gpulock.
+  Web cuối: RTX4060/full + Radeon890M/lite đều4cảnh,0lỗi; cặpIdle **60.363/53.727 tris,21draw calls** (cả sàn/bóng).
+  Đám đông50người: full1.509.027tris/501calls, anim2,557ms/frame9,28ms; lite1.343.127tris/501calls, anim2,357ms/frame9,16ms
+  (headless không khóa60fps; số đo cảnh preview, không suy ra FPS game).
+  Kết quả ảnh ngoài Git: `hp-world-work/char/n1v3_compare.jpg` (concept|v2|v3), `n1v3_sheet_views.jpg`, `preview_v3/`.
+  BẪY đã sửa sau xem Blender+web: (1) chiếu tuyến tính crown/chin làm mắt/môi kép; (2) head centerY thực ~−0,05,
+  không phải0,007: tóc cũ xuyên trán; (3) ray lọn thái dương miss tạo dải ngang mặt → bỏ lọn phụ đó;
+  (4) nhóm N1_dec sinh SAU strip_nonbone_groups có thể bị exporter chọn sai → strip lần2 sau DEC trước export
+  (không xóa group để tránh bug chỉ số Blender5.2); cổ/tay vẫn xấu với skin DEC dù pose GLB khớp blend p99<0,001mm,
+  không custom normals lỗi → giữ skin nguyên17.256tris ở lite, chỉ giảm tóc/áo/giày. Kiểm GLB4bản: weights chuẩn hóa,52joints,
+  8clips, finite positions, tócMASK; build smoke v2 đạt. Diag fullRTX4060/lite890M đều **0 lỗi JS, thực thể OK**.
+  Khác concept còn: likeness/ánh mắt chưa khớp hoàn toàn, tóc vẫn lộ dải/card và đuôi chưa mềm tự nhiên như concept;
+  áo thun/quần nền CC0 chưa phải áo khoác hoạ tiết của concept (N2). Tài sản/usage: `tools/char/ASSETS_USED.md`,
+  đồng bộ `hp-world-work/char/ASSETS_USED.md`; không commit GLB/blend/ảnh nặng.
+
+- **2026-10-24 (N1 BẢN 2 — nền MAKEHUMAN CC0 qua MPFB 2.0.18, CHƯA gắn game, nhánh `char-n1`):** `tools/char/mh/` — `build_mh.py --id <lớp>`
+  (Blender 5.2 `--background` KHÔNG `--factory-startup` vì cần extension MPFB; 8–17 s/nhân vật) dựng từ `classes.py`: cặp chính N1_Nam 1,75 m /
+  N1_Nu 1,63 m + 7 lớp/giới (sinh viên, công nhân, văn phòng, nghệ sĩ, vận động viên, trung niên, ông/bà; ghi `gait` đề xuất, không chỉ số) =
+  16 glb; macro + ~45 target mặt; chiều cao đúng bằng dựng 2 lần (đo rồi đặt `scale`); khung MPFB `mixamo` 52 xương bỏ tiền tố → trùng tên
+  bản 1; retarget 8 clip bản 1 (lớp phụ chỉ Idle+Walk) bằng xoay THẾ GIỚI + bù hướng xương lúc nghỉ; vật liệu Principled + texture CC0
+  (glTF/webp), tóc MASK, mày/mi BLEND; áo `male_casualsuit06` bỏ logo MakeHuman + nhuộm áo/quần bằng numpy (`tee`/`pants`).
+  `render_lineup.py` xếp hàng lớp từ glb; `preview.html?v=2` + `shoot_preview.mjs --v 2`. Tài sản: `hp-world-work/char/ASSETS_USED.md`
+  (glb/tài sản KHÔNG commit, `tools/char/out_v2/` gitignore). Đo: nam 29,1 k tam giác (thân 17,3 k, áo 5 k, tóc 3,3 k, mắt 2 k), nữ 31,1 k,
+  lớp phụ 23–34 k; 7 draw call/nhân vật; glb 2,3–3,8 MB; 50 nhân vật đi bộ: 2,6 ms hoạt cảnh+xương, 1,53 M tam giác gồm bóng, khung 9,7 ms
+  (RTX 4060 TIER 3) / 10,5 ms (890M TIER 1) → cần LOD + nén texture trước khi vào game. BẪY: (1) `detailed_helpers` PHẢI bật — tắt thì MPFB
+  khớp xương sai (tay xương lệch ~35 cm, ~3.400 đỉnh bám sai; `bad_weights()` trong log đo việc này); (2) Blender 5.2 `vertex_groups.remove()`
+  làm lệch trọng số → chỉ rút đỉnh khỏi nhóm thừa (`g.remove(idx)`), vì exporter chọn 4 ảnh hưởng tính CẢ nhóm không phải xương (đỉnh mất trọng
+  số → gai về gốc trong three.js); (3) glTF không lưu đuôi xương → bù hướng lúc nghỉ dùng đầu xương→đầu xương con, không dùng tail của importer;
+  (4) nhóm `Delete.*` MPFB ra rỗng ở chế độ nền → tự đọc `delete_verts` từ .mhclo; (5) giảm lưới thân làm da xuyên cổ áo → chỉ giảm áo/giày.
+  Khác concept: mặt vẫn kiểu tả thực MakeHuman (chưa "đẹp cách điệu", chưa cười), tóc nữ buộc sát đầu lộ trán cao (concept có mái/lọn rủ),
+  tóc nam ít bồng; đồ theo concept là N2.
+- **2026-10-24 (NHÂN VẬT MẪU N1 — bán tả thực, dựng bằng SCRIPT BLENDER, CHƯA gắn vào game, nhánh `char-n1`):** `tools/char/`
+  (README) — `build_char.py --sex m|f` (Blender 5.2 `--background`, 3–25 s) sinh thân Skin modifier→Subsurf 2 (quad, vòng cạnh ở khớp) + chỉnh
+  mặt cắt elip, đầu lưới tham số (hốc mắt ôm nhãn cầu elip: da lùi SAU nhãn cầu trong khe hạnh nhân), tóc khối tạc 2 kiểu/giới (đẩy va chạm BVH),
+  55 xương tên Mixamo không tiền tố, 8 clip (Idle/Walk 1,4 m/s/Run 4 m/s/Jump_Start/Jump_Loop/Jump_Land/Sit/Wave: khoá Catmull-Rom + IK chân của
+  Blender rồi NƯỚNG keyframe 30 fps vào action + rãnh NLA), shape key `Gay`/`DayDan`; GLB vá JSON vật liệu (baseColorFactor = màu da/tóc, COLOR_0 =
+  má/môi/vải). Đo: nam 13,9 k + tóc 2,1–2,5 k, nữ 14,6 k + tóc 3,5–4,6 k tam giác, 5 draw call/nhân vật; 50 N1 đi bộ 0,04–0,09 ms/nhân vật hoạt cảnh+xương
+  (cũ ~0,004–0,01), 872 k tam giác gồm bóng — cần LOD (đặc tả `hp-world-work/char/N1_SPEC.md`). BẪY: (1) `keys()` cần khoá TĂNG dần (bảng mũi giảm dần
+  → mất mũi); (2) cảnh factory 24 fps → clip glTF dài sai 25 % — đặt `scene.render.fps = 30`; (3) Solidify `use_even_offset` trên mặt suy biến → gai
+  tóc dài 0,5 m; (4) lib/jsm vendored KHÔNG có SkeletonUtils (preview tự clone); (5) three r160 chưa có `scene.environmentIntensity` (dùng
+  `material.envMapIntensity`); (6) BVHTree.ray_cast trả pháp tuyến theo thứ tự đỉnh gốc — ép hướng trước khi bù. GLB/ảnh để ở `hp-world-work/char/`
+  (`tools/char/out/` gitignore). Render Eevee qua gpulock dGPU.
 - **2026-10-23 (SỬA 2 LỖI TỪ ĐO TẢI, nhánh `dot2int`):** `POST /v1/auth/guest` kiểm tên (thuần, không CSDL) TRƯỚC, `limit('guestDevice')` dời xuống ngay trước giao dịch CSDL (sau kiểm mã mời bắt buộc) → tên bị lọc không còn tiêu token thiết bị (burst 5, 1/12 phút); `guestIp` giữ nguyên ở router. Bot: `botNick(idx)` (`server/bots/lib/bot.mjs`) kiểm bằng chính `checkNickname` của máy chủ, tên bị lọc (vd. `Trang`+3 chữ số → `personal`, 56/1.200) thì đổi tên gốc kế tiếp, giữ số. Test `server/test/fix_guest_nick_limit.test.js` (trượt trên mã cũ). `npm test` 574: 571 đạt, SO-9 trượt (được phép), `bots.test.js` e2e fake server trượt 1 lần lúc chạy cả bộ (resume 0/10, chập chờn thời gian), chạy riêng 2/2 đạt.
 - **2026-10-23 (ĐO TẢI ĐỢT 2 TRÊN DOCKER, nhánh `dot2int`, chỉ đo — không đổi mã):** bản thử `-TestMode` (project `hpmp-load`, cổng 9240/9241),
   ramp 1.144 CCU: `NET_WORKERS=0` tick p99 **59 ms** (lặp lại 59 ms), `NET_WORKERS=2` **30,7 ms**, `=4` 34,4 ms → cổng §7.4 (< 25 ms) KHÔNG đạt;
