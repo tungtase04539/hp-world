@@ -244,6 +244,7 @@ export async function init(ctx) {
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.hidden = true; book?.hide(); story?.hide(); render(); } });
   return Object.freeze({
+    phoneSnapshot: () => bookData(false),
     start() {
       if (started) return; started = true; host.hidden = false;
       if (!online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {

@@ -27,6 +27,8 @@ import './audio_game.js';
 audio.configureFiles(TIER);
 import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance } from './map2/index.js';
+import { initPhone } from './phone/registry.js';
+import { installPhoneApps } from './phone/apps.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
@@ -302,7 +304,7 @@ quests.attachFlowers(world.flowerPickups);
 initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
   yaw: pState.mounted ? pState.mounted.heading : pState.yaw,
   speed: pState.mounted ? Math.abs(pState.mounted.vel || 0) : 0,
-  type: pState.mounted?.type || null }), social: () => net?.social?.http });
+  type: pState.mounted?.type || null, passenger: !!pState.ride }), social: () => net?.social?.http });
 
 // (gán castShadow/_noCast đã chuyển vào world.freezeStatic — PHẢI chạy TRƯỚC merge-pass,
 //  vì merge nuốt tên roads_*/sidewalk_* vào mesh gộp mrg*)
@@ -748,6 +750,7 @@ function handleInteract() {
   else if (act.kind === 'mount') mount(act.v);
   else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); gamehooks.emit('questBoard', act.lm); }
   else if (act.kind === 'npc') {
+    try { const key='hp3d.phone.met.v1',seen=JSON.parse(localStorage.getItem(key)||'[]');if(!seen.includes(act.npc.data.id)){seen.push(act.npc.data.id);localStorage.setItem(key,JSON.stringify(seen.slice(-80)));} } catch {}
     gamehooks.emit('questTalk', act.npc.data);
     ui.startDialogue(act.npc, (npc) => {
       if (npc.data.action === 'minigame' && !quests.quests.food) openMinigame(() => {});
@@ -767,6 +770,8 @@ const gameCtx = {
   signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys,
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
 };
+initPhone({ game: gameCtx, keys: releaseKeys });
+installPhoneApps();
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
 initDot1(gameCtx);
@@ -783,6 +788,7 @@ let quest3UI = null;
 let quest3Go;
 const quest3Ready = QUEST3_ON ? new Promise(resolve => { quest3Go = resolve; }).then(() => import('./dot3q.js')).then(m => m.init(gameCtx)).then(controller => {
   quest3UI = controller;
+  gameCtx.questPhoneData = () => controller.phoneSnapshot?.();
   if (started) controller.start();
 }).catch(error => { console.warn('[quest3 init]', error); ui.toast(tx({ vi: 'Nhiệm vụ tạm nghỉ', en: 'Quests temporarily unavailable' })); }) : Promise.resolve();
 
