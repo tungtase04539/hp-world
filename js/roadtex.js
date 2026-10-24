@@ -1,5 +1,5 @@
 import { WEATHER_WET_U, WEATHER_SURFACE_U } from './weather.js';
-// roadtex.js — VẬT LIỆU MẶT ĐƯỜNG (Đợt 3 WP6): 1 DataArrayTexture thủ tục (9 lớp) + 1 MeshPhongMaterial có shader
+// roadtex.js — VẬT LIỆU MẶT ĐƯỜNG (Đợt 3 WP6): 1 DataArrayTexture thủ tục (10 lớp) + 1 MeshPhongMaterial có shader
 // vạch kẻ cho TOÀN BỘ mạng đường (roadnet.js): nhựa, bê tông ngõ, 4 kiểu vỉa hè (theo SIDEWALK_BY_ROAD), bó vỉa, nắp
 // cống/song chắn rác, lớp "macro" (vết nứt, vá, dầu). Tất cả 1 draw call / ô / loại mesh.
 //
@@ -11,8 +11,8 @@ import { WEATHER_WET_U, WEATHER_SURFACE_U } from './weather.js';
 // - Texture sRGB → mẫu trả về TUYẾN TÍNH. Sinh tất định (seed cố định) — A/B so ảnh được.
 // - DataArrayTexture (KHÔNG canvas) → không premultiply alpha; mipmap do GPU sinh.
 
-const L_ASPHALT = 0, L_CONCRETE = 1, L_GACH = 2, L_CARO = 3, L_TERRA = 4, L_CONSAU = 5, L_CURB = 6, L_DECAL = 7, L_MACRO = 8;
-export const ROAD_LAYERS = 9;
+const L_ASPHALT = 0, L_CONCRETE = 1, L_GACH = 2, L_CARO = 3, L_TERRA = 4, L_CONSAU = 5, L_CURB = 6, L_DECAL = 7, L_MACRO = 8, L_KEHO = 9;
+export const ROAD_LAYERS = 10;
 
 function mulberry(seed) {
   let a = seed >>> 0;
@@ -78,7 +78,7 @@ function tiles(L, S, N, rnd, pick, grout, bevel = 0.1) {
   }
 }
 
-function genLayers(S) {
+export function genLayers(S) {
   const P = S * S * 4, data = new Uint8Array(P * ROAD_LAYERS);
   const F = new Float32Array(P);   // lớp tạm dạng float
   const put = (layer, alpha) => { const off = layer * P; for (let i = 0; i < S * S; i++) { data[off + i * 4] = clamp255(F[i * 4]); data[off + i * 4 + 1] = clamp255(F[i * 4 + 1]); data[off + i * 4 + 2] = clamp255(F[i * 4 + 2]); data[off + i * 4 + 3] = alpha ? clamp255(alpha[i] * 255) : 255; } };
@@ -247,6 +247,29 @@ function genLayers(S) {
     for (let i = 0; i < 10; i++) blot(F, S, rnd() * S, rnd() * S, (10 + rnd() * 24) * px, (o, k) => { const m = 1 + 0.07 * k; F[o] *= m; F[o + 1] *= m * 0.99; F[o + 2] *= m * 0.96; });   // bụi cát
     put(L_MACRO, lo);
   }
+  // Hồ Tam Bạc: nền đá xám, viên 60×30 cm đỏ đất nung so le giữa hai cột.
+  {
+    const rnd = mulberry(149), n = fbm(S, [6, 18], [1, 0.5], rnd);
+    const cols = Array.from({ length: 12 }, () => ({ l: (rnd() - 0.5) * 8 }));
+    const slabs = Array.from({ length: 12 }, () => ({ l: (rnd() - 0.5) * 10 }));
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const U = x * 1.8 / S, D = y * 1.8 / S, c = U < 0.9 ? 0 : 1;
+      const uc = U - c * 0.9, row = Math.min(5, Math.floor(D / 0.3));
+      const strip = uc < 0.3, red = !strip && row % 2 === c;
+      const tile = (row * 2 + c), info = red ? slabs[tile] : cols[tile];
+      const base = red ? [190, 156, 145] : [157, 160, 161];
+      const grain = red ? (rnd() - 0.5) * 10 : (rnd() - 0.5) * 18 + (rnd() < 0.12 ? -30 : 0) + (rnd() < 0.05 ? 24 : 0);
+      const m = (n[y * S + x] - 0.5) * 10 + grain + info.l;
+      const edge = Math.min(uc < 0.3 ? uc : uc - 0.3, uc < 0.3 ? 0.3 - uc : 0.9 - uc, D - row * 0.3, (row + 1) * 0.3 - D);
+      const k = edge < 1.8 / S ? 0.85 : edge < 3.6 / S ? 0.96 : 1;
+      const o = (y * S + x) * 4;
+      F[o] = (base[0] + m) * k; F[o + 1] = (base[1] + m - (red ? (info.l * 0.2) : 0)) * k;
+      F[o + 2] = (base[2] + m) * k;
+      // Cùng màu tại bốn biên: mip lặp không tạo đường chỉ tương phản qua ô 1,8 m.
+      if (x === 0 || y === 0 || x === S - 1 || y === S - 1) { F[o] = 155; F[o + 1] = 157; F[o + 2] = 157; }
+    }
+    put(L_KEHO);
+  }
   return data;
 }
 
@@ -295,6 +318,7 @@ const MAIN = /* glsl */`
       // mặt đứng: bó vỉa / mép lưng / nắp — bê tông, u dọc (2 m/ô), v = cao
       col = textureGrad(tRoad, vec3(vRUv.x * 0.5, 1.0 - vRUv.y * 2.0, 6.0), dUx * vec2(0.5, 2.0), dUy * vec2(0.5, 2.0)).rgb;
       if ((MKb & 1024) != 0) col *= 0.82;
+      if (Ly == 9) col *= 1.08;
       if ((MKb & 2048) != 0) col *= fract(vRUv.x * 1.0) < 0.5 ? vec3(1.2, 0.13, 0.09) : vec3(1.45);   // sơn đỏ-trắng (cầu)
       rnSpec = 0.1;
     } else if (Ly == 0) {
@@ -394,6 +418,25 @@ const MAIN = /* glsl */`
       vec2 gx = (MKb & 128) != 0 ? dWx / 3.0 : dUx / 3.0, gy = (MKb & 128) != 0 ? dWy / 3.0 : dUy / 3.0;
       col = textureGrad(tRoad, vec3(t, 1.0), gx, gy).rgb * macro * mix(0.9, 1.06, mac.a);
       rnSpec = 0.12;
+    } else if (Ly == 9) {
+      // Dải ven hồ riêng: 1.8 m theo cả hai trục, granite tại 30 cm sát đường.
+      col = textureGrad(tRoad, vec3(vRUv / 1.8, 9.0), dUx / 1.8, dUy / 1.8).rgb;
+      float cu = floor(vRUv.x / 0.9), uc = vRUv.x - cu * 0.9;
+      float th = rnHash(vec2(cu * 2.0 + step(0.3, uc), floor(vRUv.y / 0.3)) + vec2(seed * 1.7, 41.0));
+      bool redSlab = uc >= 0.3 && mod(floor(vRUv.y / 0.3), 2.0) == mod(cu, 2.0);
+      if (redSlab && th < 0.03) col *= vec3(0.90, 0.83, 0.80);
+      else if (redSlab && th < 0.05) col *= vec3(0.84, 0.99, 1.01);
+#ifndef RN_LITE
+      float tf = 1.0 - smoothstep(0.03, 0.08, max(aaU, aaV));
+      col *= 1.0 + tf * (th - 0.5) * 0.08;
+#endif
+      col *= mix(0.88, 1.04, mac.a) * mix(vec3(1.0), macro, 0.5);
+      if (dcurb < 0.30) {
+        col = textureGrad(tRoad, vec3(vRUv.x * 0.5, dcurb * 2.0, 6.0), dUx.xx * 0.5, dUy.xx * 0.5).rgb;
+        col *= 1.0 - 0.12 * (1.0 - smoothstep(0.0, 0.02, dcurb));
+        col *= 1.0 - 0.22 * smoothstep(0.285, 0.298, dcurb);
+      }
+      rnSpec = 0.08;
     } else {
       // ---- VỈA HÈ (2..5): ô gạch theo dải (u dọc, d ngang) hoặc thế giới; viên bó vỉa khi d < 0,24 m ----
       bool w = (MKb & 128) != 0;
@@ -469,11 +512,11 @@ const WET_REFLECT = /* glsl */`
 // makeRoadMaterial(THREE, {size, anisotropy, lite}) → MeshPhongMaterial dùng chung cho mọi ô 'roads_*' / 'sidewalk_*'
 // Màu tạm mỗi lớp (trước khi Worker sinh xong texture ~100 ms — buildWorld còn chạy nhiều giây nên thực tế không thấy)
 const PLACEHOLDER = [[156, 153, 148, 128], [166, 162, 152, 255], [176, 172, 164, 255], [172, 136, 122, 255], [172, 134, 121, 255],
-  [156, 152, 145, 255], [190, 188, 180, 255], [0, 0, 0, 0], [200, 200, 200, 128]];
+  [156, 152, 145, 255], [190, 188, 180, 255], [0, 0, 0, 0], [200, 200, 200, 128], [174, 161, 154, 255]];
 // Sinh texture TRONG WORKER (Blob từ chính mã các hàm ở trên) → không tốn ~100 ms main thread lúc tải; lỗi → sinh đồng bộ.
 function genInWorker(S, done) {
   const fns = [mulberry, vnoise, fbm, blot, crack, tiles, genLayers].map((f) => f.toString()).join('\n');
-  const src = 'const L_ASPHALT=0,L_CONCRETE=1,L_GACH=2,L_CARO=3,L_TERRA=4,L_CONSAU=5,L_CURB=6,L_DECAL=7,L_MACRO=8,ROAD_LAYERS=' + ROAD_LAYERS + ';\n' +
+  const src = 'const L_ASPHALT=0,L_CONCRETE=1,L_GACH=2,L_CARO=3,L_TERRA=4,L_CONSAU=5,L_CURB=6,L_DECAL=7,L_MACRO=8,L_KEHO=9,ROAD_LAYERS=' + ROAD_LAYERS + ';\n' +
     'const clamp255=(v)=>(v<0?0:v>255?255:v|0);\n' + fns + '\nonmessage=(e)=>{const d=genLayers(e.data);postMessage(d,[d.buffer]);};';
   const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
   const w = new Worker(url);
@@ -487,7 +530,7 @@ function genInWorker(S, done) {
 function gl1Patch(sh) {
   const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
   const col = (l) => { const c = PLACEHOLDER[l]; return `vec3(${lin(c[0]).toFixed(4)}, ${lin(c[1]).toFixed(4)}, ${lin(c[2]).toFixed(4)})`; };
-  let chain = col(6);   // ≥6: bó vỉa (mặt đứng)
+  let chain = `L > 8.5 ? ${col(9)} : ${col(6)}`;   // WebGL1 lake fallback
   for (let l = 5; l >= 0; l--) chain = `L < ${l}.5 ? ${col(l)} : ${chain}`;
   sh.vertexShader = sh.vertexShader
     .replace('#include <common>', '#include <common>\nattribute vec4 aSurf;\nvarying float vLay;')
