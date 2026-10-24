@@ -1,9 +1,14 @@
-import { resolveServer } from './net/config.js';
-import { createSession } from './net/session.js';
-import { identityClient, captcha, googleLink, redirectUrl } from './net/supabase.js';
+import { resolveServer } from './server-config.js';
+import { PUBLIC_SOLO } from './solo.js';
 import { icon, openDialog } from './ui/port-kit.js';
 import { entryName } from './shared/entry-name.js';
 import { POLICY_VERSION } from './demo_content.js';
+
+const redirectUrl = () => location.origin + location.pathname;
+export async function googleLink(client) {
+  if (PUBLIC_SOLO) throw new Error('solo');
+  return (await import('./net/supabase.js')).googleLink(client);
+}
 
 export async function chooseAccount(en) {
   const register = window.__hp ? (await import('./ui.js')).registerModal : null;
@@ -29,17 +34,28 @@ function rememberEntry(gender) {
 }
 
 export async function entryContext() {
+  if (PUBLIC_SOLO) return null;
   const cfg = resolveServer(); if (!cfg || cfg.untrusted) return null;
+  const { createSession } = await import('./net/session.js');
+  const { identityClient } = await import('./net/supabase.js');
   const session = createSession(cfg), r = await session.identityOptions();
   return r.ok && r.body.enabled ? { session, options: r.body, client: await identityClient(r.body) } : null;
 }
 export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
+  if (PUBLIC_SOLO) return false;
   const en = lang === 'en', say = (vi, english) => en ? english : vi;
   if (login) {
     if (ctx.session.hasAccount && !await chooseAccount(en)) return false;
     const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
     if (r.error) throw r.error;
     return false;
+  }
+  // Resume before touching Supabase: never replace a stored character implicitly.
+  if (ctx.session.hasAccount && !sessionStorage.getItem('phocang.linking') && !new URLSearchParams(location.search).has('code') && !new URLSearchParams(location.search).has('error')) {
+    const resumed = await ctx.session.refresh();
+    if (!resumed.ok) throw new Error(resumed.error);
+    rememberEntry(ctx.session.account?.gender);
+    return true;
   }
   const { data, error } = await ctx.client.auth.getSession();
   const callbackError = new URLSearchParams(location.search).get('error') || (error && sessionStorage.getItem('phocang.linking') ? 'link_failed' : null);
@@ -82,7 +98,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       try {
         let session = (await ctx.client.auth.getSession()).data.session;
         if (!session) {
-          const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken: await captcha(ctx.options.siteKey) } });
+          const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken: await (await import('./net/supabase.js')).captcha(ctx.options.siteKey) } });
           if (r.error) throw r.error; session = r.data.session;
         }
         const r = await ctx.session.exchangeIdentity(session.access_token, { nickname, birthYear, gender: Number(f.get('gender')), acceptTerms: f.get('terms') === 'on', policyVersion: ctx.options.policyVersion });
@@ -102,4 +118,3 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     document.body.append(root); openDialog(d);
   });
 }
-export { googleLink };

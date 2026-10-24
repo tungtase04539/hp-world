@@ -219,7 +219,22 @@ export function createSession(cfg) {
         syncFromStore();                           // tab khác có thể đã xoay vòng token trong lúc ta chờ khoá
         if (!saved || !saved.refreshToken) return { ok: false, error: 'no_account' };
         const used = saved.refreshToken;           // token THỰC SỰ gửi đi (để kiểm tra trước khi xoá kho)
-        const r = await post('/v1/auth/refresh', { refreshToken: used });
+        let supabaseAccessToken;
+        try {
+          if (localStorage.getItem('phocang.identity.v1')) {
+            const options = await req('GET', '/v1/auth/supabase/options');
+            if (!options.ok) return options;
+            if (options.body.enabled) {
+              const { identityClient } = await import('./supabase.js');
+              const { data, error } = await (await identityClient(options.body)).auth.getSession();
+              if (error || !data?.session || data.session.user.id !== saved.account?.id) return { ok: false, error: 'supabase_auth_required' };
+              supabaseAccessToken = data.session.access_token;
+            }
+          }
+        } catch { return { ok: false, error: 'identity_unavailable' }; }
+        const r = await post('/v1/auth/refresh', { refreshToken: used, ...(supabaseAccessToken ? { supabaseAccessToken } : {}) });
+        if (r.error === 'supabase_auth_required') return r; // Identity outage must not destroy game recovery.
+
         if (r.ok) {
           keepAccess(r.body);
           save(r.body.refreshToken || used, r.body.account || saved.account);

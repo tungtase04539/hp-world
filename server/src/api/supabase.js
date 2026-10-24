@@ -1,3 +1,4 @@
+import { googleSubject, verifiedGoogleSubject, syncGoogleIdentity } from './linked-identity.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -47,6 +48,8 @@ export function registerSupabase(app, { deleteUser } = {}) {
     // An existing game token may only be updated by its own Supabase identity.
     const current = b.accessToken ? await auth.verifyAccess(b.accessToken) : null;
     if (b.accessToken && !current) throw httpError(401, 'unauthorized');
+    const google = p.is_anonymous === false && Array.isArray(p.app_metadata?.providers) && p.app_metadata.providers.includes('google');
+    const providerSub = google ? await verifiedGoogleSubject(c, b.supabaseToken, p.sub, app.has('supabaseUserFetch') ? app.get('supabaseUserFetch') : fetch) : null;
     const out = await db.tx(async q => {
       await q.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['supabase:' + p.sub]);
       if (await q.one('SELECT 1 FROM revoked_supabase_subjects WHERE subject_hash=$1', [subjectHash(p.sub)])) throw httpError(401, 'unauthorized');
@@ -92,7 +95,7 @@ export function registerSupabase(app, { deleteUser } = {}) {
       }
       if (row.status !== 'active') throw httpError(403, 'banned');
       if (!['16-17','18+'].includes(row.age_band)) throw httpError(403,'age_blocked');
-      const google = p.is_anonymous === false && Array.isArray(p.app_metadata?.providers) && p.app_metadata.providers.includes('google');
+      await syncGoogleIdentity(q, row.id, providerSub ? googleSubject(app.config.secrets.recoveryPepper, providerSub) : null);
       await q.query('UPDATE supabase_accounts SET google_linked=$2 WHERE subject=$1', [p.sub, google]);
       await q.query('UPDATE accounts SET google_linked_at=CASE WHEN $2 THEN COALESCE(google_linked_at,now()) ELSE NULL END WHERE id=$1', [row.id, google]);
       return { row, google, refresh: await auth.newRefresh(q, row.id, b.deviceId) };

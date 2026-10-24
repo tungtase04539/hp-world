@@ -42,7 +42,7 @@ if (fs.existsSync(keyPath)) {
     if (claims.sub !== testId) throw new Error('Identity subject mismatch');
     console.log(JSON.stringify({realJwtVerified:true,algorithm:'ES256',anonymousFlow:'requires real CAPTCHA; not bypassed'}));
     const authorize=new URL(c.url+'/auth/v1/user/identities/authorize');
-    authorize.search=new URLSearchParams({provider:'google',redirect_to:'http://127.0.0.1:9693/',skip_http_redirect:'true',code_challenge:crypto.createHash('sha256').update(crypto.randomBytes(32)).digest('base64url'),code_challenge_method:'s256'}).toString();
+    authorize.search=new URLSearchParams({provider:'google',redirect_to:'http://127.0.0.1:9803/',skip_http_redirect:'true',code_challenge:crypto.createHash('sha256').update(crypto.randomBytes(32)).digest('base64url'),code_challenge_method:'s256'}).toString();
     const linked=await fetch(authorize,{headers:{...headers,authorization:'Bearer '+session.access_token},redirect:'manual'});
     const linkResult=await linked.json().catch(()=>({}));
     console.log(JSON.stringify({manualGoogleLinkAuthorizeStatus:linked.status,manualGoogleLinkAuthorizeReady:linked.ok&&typeof linkResult.url==='string',error:linked.ok?undefined:linkResult.error_code}));

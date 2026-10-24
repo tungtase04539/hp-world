@@ -8,7 +8,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 try {
   const captchaContext=await browser.newContext(),captchaPage=await captchaContext.newPage();
   try {
-    await captchaPage.goto('http://127.0.0.1:9693/');
+    await captchaPage.goto('http://127.0.0.1:9803/');
     const sdk=await captchaPage.evaluate(async()=>{
       const {identityClient}=await import('./js/net/supabase.js');
       const c=await identityClient({enabled:true,url:'https://jenbqabgxlnefxaoxeoc.supabase.co',anonKey:'fixture-public-only'});
@@ -24,7 +24,8 @@ try {
   for (const viewport of [{width:1280,height:800},{width:390,height:844}]) {
     const context = await browser.newContext({ viewport, reducedMotion:'reduce', ...(viewport.width===390?{isMobile:true,hasTouch:true,deviceScaleFactor:2}:{}) });
     const page = await context.newPage(), errors=[]; page.on('pageerror',e=>errors.push(e.message));
-    await page.goto('http://127.0.0.1:9693/index.html');
+    await page.goto('http://127.0.0.1:9803/index.html?server=http://127.0.0.1:9804');
+    await page.evaluate(()=>history.replaceState(null,'',location.pathname));
     await page.evaluate(async () => {
       const { enterIdentity } = await import('./js/entry.js');
       let identity=null;
@@ -83,7 +84,7 @@ try {
     await context.close();
   }
   const sdkMock = `window.supabase={createClient:()=>({auth:{
-    getSession:async()=>{if(!localStorage.getItem('d9.fixture.identity'))return {data:{session:null}};const linked=localStorage.getItem('d9.fixture.linked')==='1';const r=await fetch('http://127.0.0.1:9694/qa/d9/token'+(linked?'?linked=1':''));const j=await r.json();return {data:{session:{access_token:j.token,refresh_token:'fixture',user:{id:'12345678-2222-4333-8444-123456789012'}}}};},
+    getSession:async()=>{if(!localStorage.getItem('d9.fixture.identity'))return {data:{session:null}};const linked=localStorage.getItem('d9.fixture.linked')==='1';const r=await fetch('http://127.0.0.1:9804/qa/d9/token'+(linked?'?linked=1':''));const j=await r.json();return {data:{session:{access_token:j.token,refresh_token:'fixture',user:{id:'12345678-2222-4333-8444-123456789012'}}}};},
     signInAnonymously:async function(){localStorage.setItem('d9.fixture.identity','1');return this.getSession();},
     linkIdentity:async function(o){window.d9Provider=o.provider;localStorage.setItem('d9.fixture.linked','1');return {data:{}};},
     refreshSession:async function(){return this.getSession();},
@@ -96,7 +97,7 @@ try {
     p.on('pageerror',e=>errors.push(e.message));
     await p.route('**/lib/supabase/supabase-2.79.0.js',r=>r.fulfill({contentType:'text/javascript',body:sdkMock}));
     await p.addInitScript(()=>{window.turnstile={render:(_el,o)=>{setTimeout(()=>o.callback('fixture-captcha'),0);return 1;},remove:()=>{}};});
-    await p.goto('http://127.0.0.1:9693/?server=http://127.0.0.1:9694&quality='+quality);
+    await p.goto('http://127.0.0.1:9803/?server=http://127.0.0.1:9804&quality='+quality);
     const t=Date.now();
     if(viewport.width===390){
       await p.locator('#brandGoogle').click();await p.waitForFunction(()=>window.d9LoginProvider==='google');
@@ -119,14 +120,14 @@ try {
       await p.locator('.pc-save .primary').click();await p.waitForFunction(()=>window.d9Provider==='google');
     }
     await p.waitForFunction(()=>document.querySelector('.pc-save')?.hidden);
-    const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9694'].account.id);
+    const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9804'].account.id);
     if(viewport.width===390)assert.equal(saved,desktopAccount);else desktopAccount=saved;
-    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9694'].account.nickname),'KhachDesktop');
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9804'].account.nickname),'KhachDesktop');
     assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.appearance.v1')).gender),'female');
-    await p.evaluate(q=>history.replaceState(null,'',location.pathname+'?server=http://127.0.0.1:9694&quality='+q),quality);
+    await p.evaluate(q=>history.replaceState(null,'',location.pathname+'?server=http://127.0.0.1:9804&quality='+q),quality);
     await p.reload();await p.evaluate(()=>history.replaceState(null,'',location.href+'&qa=1'));await p.locator('#brandPlay').click();
     await p.waitForFunction(()=>window.__hp?.net?.status()?.conn==='live' && !document.getElementById('hud').classList.contains('hidden'),null,{timeout:120000});
-    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9694'].account.id),saved);
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hp3d.mp.v1'))['http://127.0.0.1:9804'].account.id),saved);
     console.log(JSON.stringify({viewport,quality,gameEntryMs:entered,mockedGoogle:true,sameGameAccountOnReturn:true,jsErrors:errors.length}));
     await ctx.close();
   }

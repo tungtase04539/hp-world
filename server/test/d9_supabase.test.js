@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from 'jose';
 import { createSupabaseVerifier, registerSupabase, loadSupabase } from '../src/api/supabase.js';
 import { bootCore, post, guest, deviceId } from './core_util.mjs';
+import { googleSubject } from '../src/api/linked-identity.js';
 import { POLICY_VERSION } from '../../js/demo_content.js';
 const url = 'https://jenbqabgxlnefxaoxeoc.supabase.co', sub = '11111111-2222-4333-8444-555555555555';
 test('D9 configuration: missing is disabled, D14 secret-file layout works, other projects refused',()=>{
@@ -36,6 +37,8 @@ test('D9 identity transaction: consent, age, duplicate names, replay, linking, r
     await s.app.db.exec('ALTER TABLE accounts ADD CONSTRAINT d9_auth_fk FOREIGN KEY(id) REFERENCES auth.users(id) ON DELETE CASCADE');
     // Register isolated routes after boot with an injected real cryptographic verifier.
     s.app.provide('supabaseConfig', { url, anonKey: 'test-public' }); s.app.provide('supabaseVerify', f.verify);
+    let verifiedUser = { id: sub, is_anonymous: false, identities: [{provider:'google',identity_data:{sub:'verified-google-fixture'}}] };
+    s.app.provide('supabaseUserFetch', async () => ({ok:true,json:async()=>verifiedUser}));
     // Existing disabled routes are already registered: invoke handlers directly with a route collector.
     const routes = new Map(), services = new Map();
     let erased = 0, failDelete = false;
@@ -52,14 +55,32 @@ test('D9 identity transaction: consent, age, duplicate names, replay, linking, r
     const race = await Promise.all([call(base),call(base)]);
     assert.ok(race.every(r=>r.account.id===a.account.id));
     assert.equal((await s.app.db.one('SELECT count(*) AS n FROM account_terms')).n, 1);
+    assert.equal(await s.app.db.one("SELECT subject FROM identities WHERE account_id=$1 AND provider='google'",[a.account.id]), null);
     assert.equal(await services.get('supabaseIdentity').canMic(a.account.id), false);
     assert.equal((await s.app.get('trust').inputs(a.account.id)).trustCap,0);
     await s.app.db.query('UPDATE accounts SET play_seconds=7200 WHERE id=$1',[a.account.id]);
     await s.app.db.query('UPDATE characters SET pos_x=123,pos_z=456 WHERE account_id=$1',[a.account.id]);
     const g = await f.sign({ is_anonymous: false, app_metadata: { providers: ['anonymous', 'google'] } });
+    const googleHash=googleSubject(s.app.config.secrets.recoveryPepper,'verified-google-fixture');
+    await s.app.db.query("INSERT INTO identities(provider,subject,account_id) VALUES('google',$1,$2)",[googleHash,b.account.id]);
+    await assert.rejects(call({supabaseToken:g,deviceId:deviceId()}),e=>e.code==='identity_conflict');
+    assert.equal(await services.get('supabaseIdentity').canMic(a.account.id),false);
+    await s.app.db.query("DELETE FROM identities WHERE account_id=$1 AND provider='google'",[b.account.id]);
     const linked = await call({ supabaseToken: g, deviceId: deviceId(), accessToken: a.accessToken });
+    assert.ok(await s.app.db.one("SELECT subject FROM identities WHERE account_id=$1 AND provider='google'",[a.account.id]));
     assert.equal(linked.account.id, a.account.id); assert.equal(linked.googleLinked, true);
     assert.equal(await services.get('supabaseIdentity').canMic(a.account.id), true);
+    // A verified Auth identity belongs to exactly one game account; metadata alone never supplies a subject.
+    const realUser = verifiedUser;
+    verifiedUser={id:b.account.id,is_anonymous:false,identities:[{provider:'google',identity_data:{sub:'stolen'}}]};
+    await assert.rejects(call({supabaseToken:g,deviceId:deviceId()}), e=>e.code==='identity_conflict');
+    verifiedUser={id:sub,is_anonymous:false,user_metadata:{sub:'untrusted-google-sub'},identities:[]};
+    await assert.rejects(call({supabaseToken:g,deviceId:deviceId()}), e=>e.code==='identity_conflict');
+    verifiedUser=realUser;
+    await call({supabaseToken:token,deviceId:deviceId()});
+    assert.equal(await s.app.db.one("SELECT subject FROM identities WHERE account_id=$1 AND provider='google'",[a.account.id]),null);
+    assert.equal(await services.get('supabaseIdentity').canMic(a.account.id),false);
+    await call({supabaseToken:g,deviceId:deviceId()});
     const returned = await call({ supabaseToken: g, deviceId: deviceId() }); assert.equal(returned.account.id, a.account.id);
     assert.equal(returned.account.gender,'female');
     assert.equal((await s.app.db.one('SELECT play_seconds FROM accounts WHERE id=$1',[a.account.id])).play_seconds,7200);

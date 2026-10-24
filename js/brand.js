@@ -1,4 +1,5 @@
 // Lightweight front door. Do not import game modules or probe WebGL before the play gesture.
+import { PUBLIC_SOLO } from './solo.js';
 import {BRAND_LINKS} from './brand_config.js';
 import {icon} from './ui/port-kit.js';
 const $=id=>document.getElementById(id);
@@ -29,6 +30,7 @@ let entering=false;
 async function identityEntry(login=false){
   if(entering||loading)return;entering=true;$('brandPlay').disabled=true;
   try {
+    if (PUBLIC_SOLO) { if (!login) { $('brandAge').showModal(); $('brandYear').focus(); } return; }
     const {entryContext,enterIdentity}=await import('./entry.js');
     const ctx=await entryContext();
     if(!ctx){if(login)throw new Error('Google chưa sẵn sàng / Google unavailable');$('brandAge').showModal();$('brandYear').focus();return;}
@@ -37,8 +39,8 @@ async function identityEntry(login=false){
   finally{entering=false;$('brandPlay').disabled=false;}
 }
 $('brandPlay').onclick=()=>identityEntry();
-const google=document.createElement('button');google.id='brandGoogle';google.type='button';google.className='pc-btn';const googleLabel=document.createElement('span');googleLabel.id='brandGoogleLabel';google.append(icon('save'),googleLabel);google.onclick=()=>identityEntry(true);$('brandPlay').after(google);
-if(new URLSearchParams(location.search).has('code')||new URLSearchParams(location.search).has('error')) identityEntry();
+const google=document.createElement('button');google.id='brandGoogle';google.type='button';google.className='pc-btn';const googleLabel=document.createElement('span');googleLabel.id='brandGoogleLabel';google.append(icon('save'),googleLabel);google.onclick=()=>identityEntry(true);if (!PUBLIC_SOLO) $('brandPlay').after(google);
+if(!PUBLIC_SOLO && (new URLSearchParams(location.search).has('code')||new URLSearchParams(location.search).has('error'))) identityEntry();
 $('brandAgeClose').onclick=()=>$('brandAge').close();
 $('brandAgeForm').onsubmit=e=>{e.preventDefault();const year=Number($('brandYear').value),now=new Date().getFullYear();if(!Number.isInteger(year)||year<1900||year>now-16){$('brandAgeError').textContent=strings[lang].ageBlocked;return;}try{sessionStorage.setItem('phocang.age16','1');}catch{}launch();};
 // Existing automation explicitly opts in to game boot; public visits stay lightweight.

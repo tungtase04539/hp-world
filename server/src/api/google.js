@@ -11,7 +11,6 @@
 // Google KHÔNG nâng mức tin cậy, KHÔNG chứng minh tuổi, KHÔNG đổi nhóm tuổi: login chỉ đọc age_band từ hàng accounts.
 // Thứ tự cổng của link (§2.8 v2): tắt → token truy cập → giới hạn tốc độ → xác minh ID token → tra mã băm → ghi.
 // Giới hạn tốc độ đứng TRƯỚC bộ xác minh để không biến máy chủ thành máy gọi Google hàng loạt; 429 không che 401.
-import crypto from 'node:crypto';
 import { registerSupabase } from './supabase.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { API_ERR } from '../../../js/shared/protocol.js';
@@ -27,9 +26,8 @@ function isNetError(e) {
   return !!e && (NET_CODES.has(e.code) || e.name === 'TypeError');
 }
 
-export function googleSubject(pepper, sub) {
-  return 'g1:' + crypto.createHmac('sha256', String(pepper)).update('google:' + sub).digest('base64url');
-}
+export { googleSubject } from './linked-identity.js';
+import { googleSubject } from './linked-identity.js';
 
 // Bộ xác minh ID token. `verify` (tuỳ chọn) chỉ thay phần KIỂM CHỮ KÝ (test tiêm vào); các kiểm aud/iss/exp/sub
 // LUÔN chạy trên payload trả về, cả đường tiêm lẫn đường jose. JWKS chỉ được tạo/tải LƯỜI (không lúc khởi động,
