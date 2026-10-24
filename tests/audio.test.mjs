@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { settingsFrom, musicFor, SpeechPolicy, BUDGETS } from '../js/audio_policy.js';
+import { FileAudio, pilotEnabled } from '../js/audio_files.js';
+import { catalog } from '../js/audio_catalog.js';
+import { createHash } from 'node:crypto';
+test('hour boundaries and task/weather precedence', () => {
+  for (const [hour,id] of [[4.99,'night'],[5,'dawn'],[9.99,'dawn'],[10,'afternoon'],[18,'evening'],[23,'night']]) assert.equal(musicFor({hour}), 'music-'+id);
+  assert.equal(musicFor({task:true,rain:1,fog:1}), 'music-quest');
+  assert.equal(musicFor({rain:1,fog:1}), 'music-rain');
+  assert.equal(musicFor({fog:1}), 'music-mist');
+});
+test('settings reject invalid values and clamp each independent bus', () => {
+  assert.equal(settingsFrom(null).voice,1);
+  assert.deepEqual(settingsFrom({music:-1,voice:NaN,sfx:2,muted:'false'}), {music:0,voice:1,sfx:1,ambience:.6,muted:false,saveData:false});
+});
+test('street cooldown, priority protection, no immediately repeated variant', () => {
+  const p = new SpeechPolicy(() => 0), pool=[{id:'a'},{id:'b'},{id:'c'}];
+  assert.equal(p.choose(pool,'x').id,'a'); assert.equal(p.choose(pool,'x').id,'b');
+  assert.ok(p.admit('one',0,0,3)); assert.ok(!p.admit('two',0,1)); assert.ok(p.admit('guide',2,1));
+  assert.ok(!p.admit('three',1,2)); assert.ok(!p.admit('one',0,9)); assert.ok(p.admit('two',0,22));
+  const same=new SpeechPolicy();assert.ok(same.admit('npc',0,0));assert.ok(same.admit('npc',2,.1));assert.ok(!same.admit('npc',2,.2));
+});
+test('production origins cannot enable internal pilot', () => {
+  assert.equal(pilotEnabled({hostname:'example.com',search:'?audioPilot=1'}),false);
+  assert.equal(pilotEnabled({hostname:'localhost',search:'?audioPilot=1'}),true);
+});
+class Param { constructor(){this.value=1;} setTargetAtTime(v){this.value=v;} }
+const node = () => ({gain:new Param(),connect(){},disconnect(){}});
+const context = () => ({sampleRate:48000,currentTime:0,createGain:node});
+test('HTTP failure backs off, in-flight loads deduplicate and memory stays bounded', async () => {
+  let calls=0, release;
+  const mixer = new FileAudio(context(),node(),0,{ clock:()=>10, fetch:()=> {calls++;return new Promise(r=>release=r);} });
+  const e=catalog.entries.find(v=>v.kind==='voice');
+  const a=mixer.load(e), b=mixer.load(e); assert.equal(calls,1);
+  release({ok:false,status:404}); assert.equal(await a,null); assert.equal(await b,null);
+  assert.equal(await mixer.load(e),null);assert.equal(calls,1);assert.equal(mixer.reserved,0);
+  const huge={...e,id:'huge',duration:500}; assert.equal(await mixer.load(huge),null); assert.equal(calls,1);
+  assert.ok(mixer.pcm<=BUDGETS[0].pcm);mixer.dispose();
+});
+test('hidden/disposed mixer cancels demand loads', async () => {
+  let calls=0; const mixer=new FileAudio(context(),node(),1,{fetch:async()=>{calls++;throw Error('unexpected');}});
+  mixer.hidden=true;assert.equal(await mixer.load(catalog.entries[0]),null);mixer.dispose();assert.equal(await mixer.load(catalog.entries[0]),null);assert.equal(calls,0);
+});
+test('catalog uses final casual situations and complete bilingual timed cues', () => {
+  assert.equal(catalog.entries.length,211);
+  const voices=catalog.entries.filter(v=>v.kind==='voice');assert.equal(voices.length,150);
+  for (const v of voices) { assert.ok(v.subtitles.vi.length);assert.equal(v.subtitles.vi.length,v.subtitles.en.length); for (const c of v.subtitles.vi) assert.ok(c.start>=0 && c.end>c.start); }
+  for (const ideaId of ['traffic_collision','traffic_near_miss','traffic_blocked','traffic_horn']) assert.ok(voices.filter(v=>v.ideaId===ideaId).length>=3);
+});
+test('decode completed after disposal cannot repopulate the cache', async () => {
+  const bytes=new Uint8Array([1,2,3]);let resolveDecode, started;
+  const decoding=new Promise(r=>started=r);
+  const ctx={...context(),decodeAudioData:()=>{started();return new Promise(r=>resolveDecode=r);}};
+  const meta={path:'assets/audio/voice/test.ogg',bytes:3,sha256:createHash('sha256').update(bytes).digest('hex')};
+  const entry={id:'test',kind:'voice',duration:1,channels:1,full:meta,lite:meta};
+  const mixer=new FileAudio(ctx,node(),0,{fetch:async()=>({ok:true,arrayBuffer:async()=>bytes.buffer})});
+  const work=mixer.load(entry);await decoding;mixer.dispose();resolveDecode({length:48000,numberOfChannels:1});
+  assert.equal(await work,null);assert.equal(mixer.cache.size,0);assert.equal(mixer.pcm,0);assert.equal(mixer.reserved,0);
+});
+test('active PCM is protected from eviction; unloaded clips respect the cap', () => {
+  const mixer=new FileAudio(context(),node(),0);mixer.budget={pcm:100,cache:100};
+  const protectedBuffer={};mixer.cache.set('active',{buffer:protectedBuffer,bytes:60,encoded:60});mixer.pcm=60;mixer.encoded=60;
+  mixer.sources.add({buffer:protectedBuffer,stop(){}});
+  assert.equal(mixer.evict(50,50),false);assert.equal(mixer.cache.size,1);
+  mixer.sources.clear();assert.equal(mixer.evict(50,50),true);assert.equal(mixer.pcm,0);mixer.dispose();
+});
+test('rejected chatter does not advance the spoken variant history', async () => {
+  let now=1;const mixer=new FileAudio(context(),node(),1,{clock:()=>now});mixer.settings.voice=0;
+  mixer.speech.random=()=>0;
+  const query={ideaId:'traffic_near_miss'}, key=JSON.stringify(query);
+  assert.equal(await mixer.say(query,null,'street',0),true);const first=mixer.speech.last.get(key);
+  now=2;assert.equal(await mixer.say(query,null,'other',0),false);assert.equal(mixer.speech.last.get(key),first);
+  now=30;assert.equal(await mixer.say(query,null,'other',0),true);assert.notEqual(mixer.speech.last.get(key),first);mixer.dispose();
+});

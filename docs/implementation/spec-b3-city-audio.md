@@ -2,7 +2,7 @@
 title: B3 — nối âm thanh và thời tiết vào game
 type: feature
 created: 2026-10-24
-status: draft
+status: approved
 review_loop_iteration: 0
 context: [CLAUDE.md, KNOWLEDGE.md, docs/ENV5_SPEC.md, docs/ENV5_SFX.md]
 ---
@@ -51,14 +51,14 @@ context: [CLAUDE.md, KNOWLEDGE.md, docs/ENV5_SPEC.md, docs/ENV5_SFX.md]
 
 **Execution:**
 - [x] Merge env5-weather including A4: merge commit be535e5b, no conflicts.
-- [ ] `content/audio/manifest.json`, `content/audio/provenance.jsonl`, `tools/package_audio.mjs`: validate final selections, codec/hash/bytes and sanitize provenance; package full/lite on assets-storage locally without pushing. Preserve real quarantine/approval status and pilot-only access.
-- [ ] `js/audio.js`, `js/audio_catalog.js`: implement bounded file loading, streamed music decks, priority/ducking, independent buses, positioned short clips and instrumentation. Keep cheap procedural effects and replace only mapped file effects.
-- [ ] `js/main.js`, `js/npcs.js`, `js/quests.js` and existing interaction modules: connect real events, region/hour/weather and task transitions; animate available mouth geometry only during speech. Document absent rig support.
-- [ ] `index.html`, `js/ui.js`, `js/i18n.js`: add persistent controls and timed bilingual subtitle rendering.
-- [ ] `tools/check_assets.mjs`, `tools/build_pages.mjs`: include audio storage validation and selected packaging without putting binaries on env5.
-- [ ] `tests/audio.test.mjs`: cover selection boundaries, cooldown/priority, variant repetition, settings, load failure, cancellation and memory limits.
-- [ ] `qa/audio/run.sh`, `qa/audio/results.json`, `docs/B3-audio.md`: capture reproducible event log plus screenshots or audible recording where supported; measure payload/PCM/performance and record limitations.
-- [ ] `KNOWLEDGE.md`: update technical rules and §10; self-review once, fix findings once, commit integration package.
+- [x] `content/audio/manifest.json`, `content/audio/provenance.jsonl`, `tools/package_audio.mjs`: validate final selections, codec/hash/bytes and sanitize provenance; package full/lite on assets-storage locally without pushing. Preserve real quarantine/approval status and pilot-only access.
+- [x] `js/audio.js`, `js/audio_catalog.js`: implement bounded file loading, streamed music decks, priority/ducking, independent buses, positioned short clips and instrumentation. Keep cheap procedural effects and replace only mapped file effects.
+- [x] `js/main.js`, `js/npcs.js`, `js/quests.js` and existing interaction modules: connect real events, region/hour/weather and task transitions; animate available mouth geometry only during speech. Document absent rig support.
+- [x] `index.html`, `js/ui.js`, `js/i18n.js`: add persistent controls and timed bilingual subtitle rendering.
+- [x] `tools/check_assets.mjs`, `tools/build_pages.mjs`: include audio storage validation and selected packaging without putting binaries on env5.
+- [x] `tests/audio.test.mjs`: cover selection boundaries, cooldown/priority, variant repetition, settings, load failure, cancellation and memory limits.
+- [x] `qa/audio/run.sh`, `qa/audio/results.json`, `docs/B3-audio.md`: capture reproducible event log plus screenshots or audible recording where supported; measure payload/PCM/performance and record limitations. Final full/lite ran on 890M; RTX rerun blocked by another long GPU journey, initial RTX evidence retained separately.
+- [x] `KNOWLEDGE.md`: update technical rules and §10; self-review once, fix findings once, commit integration package.
 
 **Acceptance Criteria:**
 - Given a gameplay event, when the corresponding pilot feature is enabled internally, then the expected catalog ID and positioned source appear in the event log with correct subtitle cues.

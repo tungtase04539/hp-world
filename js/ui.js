@@ -36,6 +36,7 @@ export function isDialogueOpen() { return dlg.open; }
 export function startDialogue(npc, onEnd) {
   dlg.npc = npc; dlg.idx = 0; dlg.onEnd = onEnd || null;
   showLine();
+  audio.say({ group: 'greeting', situation: 'clicked_conversation', role:npc.data.voiceRole }, { x:npc.data.x, z:npc.data.z }, npc.data.id, 2);
   document.getElementById('dialogue').classList.remove('hidden');
   audio.sfx('talk');
 }
@@ -50,6 +51,7 @@ export function advanceDialogue() {
     document.getElementById('dialogue').classList.add('hidden');
     const npc = dlg.npc, end = dlg.onEnd;
     dlg.npc = null; dlg.onEnd = null;
+    audio.stopSpeech();
     if (end) end(npc);
   } else {
     showLine();

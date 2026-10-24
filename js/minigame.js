@@ -44,6 +44,9 @@ function renderGrid() {
 }
 
 export function openMinigame(done) {
+  audio?.setTask(true);
+  audio?.event('quest.accept');
+  audio?.say({ ideaId: 'I59' }, undefined, 'coba', 2);
   onDone = done;
   selected = new Set();
   document.getElementById('mgMsg').textContent = '';
@@ -53,6 +56,8 @@ export function openMinigame(done) {
 }
 
 export function closeMinigame() {
+  audio?.setTask(false);
+  audio?.stopSpeech();
   document.getElementById('minigame').classList.add('hidden');
   if (onDone) { const f = onDone; onDone = null; f(false); }
 }

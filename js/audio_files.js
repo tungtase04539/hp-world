@@ -1,0 +1,210 @@
+import { catalog } from './audio_catalog.js';
+import { BUDGETS, settingsFrom, musicFor, SpeechPolicy } from './audio_policy.js';
+
+// Intentionally inaccessible on production origins. Assets are not published by this package.
+export function pilotEnabled(location = globalThis.location) {
+  return !!location && ['localhost','127.0.0.1','[::1]'].includes(location.hostname) && new URLSearchParams(location.search).get('audioPilot') === '1';
+}
+export class FileAudio {
+  constructor(ctx, destination, tier = 1, options = {}) {
+    this.ctx = ctx; this.tier = Math.max(0, Math.min(3, tier)); this.budget = BUDGETS[this.tier];
+    // Short clips and beds can be decoded at 24 kHz on low tiers; music stays streamed.
+    this.decoder = this.tier < 2 && globalThis.OfflineAudioContext ? new OfflineAudioContext(2,1,24000) : ctx;
+    this.fetch = options.fetch || globalThis.fetch.bind(globalThis); this.clock = options.clock || (() => performance.now()/1000);
+    this.entries = catalog.entries; this.cache = new Map(); this.pending = new Map(); this.failed = new Map(); this.sources = new Set();
+    this.events = []; this.bytes = 0; this.pcm = 0; this.encoded = 0; this.reserved = 0; this.generation = 0;
+    this.speech = new SpeechPolicy(); this.decks = []; this.loops = new Map(); this.loopPending = new Set(); this.musicId = null; this.candidate = null;
+    this.task = false; this.hidden = false; this.destroyed = false; this.musicBusy = false; this.voiceToken = 0; this.nextStinger = 0;
+    let stored; try { stored = JSON.parse(localStorage.getItem('hp.audio.v1')); } catch {}
+    this.settings = settingsFrom(stored); this.buses = {};
+    for (const kind of ['music','voice','sfx','ambience']) { const g = ctx.createGain(); g.connect(destination); this.buses[kind] = g; }
+    this.setSettings(this.settings);
+    this.visibility = () => {
+      this.hidden = document.hidden; this.generation++; this.cancelSpeech();
+      for (const work of this.pending.values()) work.controller.abort();
+      for (const source of this.sources) source.stop();
+      this.loops.clear();
+      for (const deck of this.decks) { if (this.hidden) deck.el.pause(); else deck.el.play().catch(() => {}); }
+      if (this.hidden) ctx.suspend?.(); else ctx.resume?.().catch(() => {});
+    };
+    globalThis.document?.addEventListener('visibilitychange', this.visibility);
+  }
+  log(type, data = {}) { const snapshot={...data}; if (data.position) snapshot.position={x:data.position.x,y:data.position.y || 1.5,z:data.position.z}; this.events.push({ at: this.clock(), type, ...snapshot }); if (this.events.length > 240) this.events.shift(); }
+  setSettings(patch) {
+    this.settings = settingsFrom({ ...this.settings, ...patch });
+    for (const kind of Object.keys(this.buses)) this.buses[kind].gain.setTargetAtTime(this.settings.muted ? 0 : this.settings[kind], this.ctx.currentTime, .08);
+    for (const deck of this.decks) { if (this.settings.muted || !this.settings.music || this.hidden) deck.el.pause(); else deck.el.play().catch(() => {}); }
+    try { localStorage.setItem('hp.audio.v1', JSON.stringify(this.settings)); } catch {}
+  }
+  meta(entry) { return this.tier < 2 || this.settings.saveData ? entry.lite : entry.full; }
+  url(entry) { return '/' + this.meta(entry).path; }
+  evict(bytes, encoded) {
+    for (const [key, item] of this.cache) {
+      if (this.pcm + this.reserved + bytes <= this.budget.pcm && this.encoded + encoded <= this.budget.cache) break;
+      if ([...this.sources].some(s => s.buffer === item.buffer)) continue;
+      this.cache.delete(key); this.pcm -= item.bytes; this.encoded -= item.encoded;
+    }
+    return this.pcm + this.reserved + bytes <= this.budget.pcm && this.encoded + encoded <= this.budget.cache;
+  }
+  async load(entry) {
+    if (this.destroyed || this.hidden || this.clock() < (this.failed.get(entry.id) || 0)) return null;
+    const cached = this.cache.get(entry.id);
+    if (cached) { this.cache.delete(entry.id); this.cache.set(entry.id, cached); return cached.buffer; }
+    if (this.pending.has(entry.id)) return this.pending.get(entry.id).promise;
+    if (this.pending.size >= 2) return null;
+    const estimate = Math.ceil((entry.duration + .1)*this.decoder.sampleRate*entry.channels*4), metadata = this.meta(entry);
+    if (!this.evict(estimate, metadata.bytes)) return null;
+    this.reserved += estimate;
+    const generation = this.generation, controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const promise = (async () => {
+      try {
+        const response = await this.fetch(this.url(entry), { signal: controller.signal, cache: 'no-store' });
+        if (!response.ok) throw Error(`HTTP ${response.status}`);
+        const bytes = await response.arrayBuffer(); this.bytes += bytes.byteLength;
+        if (bytes.byteLength !== metadata.bytes) throw Error('asset size mismatch');
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(v => v.toString(16).padStart(2,'0')).join('');
+        if (hash !== metadata.sha256) throw Error('asset hash mismatch');
+        const buffer = await this.decoder.decodeAudioData(bytes);
+        const size = buffer.length*buffer.numberOfChannels*4;
+        if (generation !== this.generation || this.hidden || this.destroyed || size > estimate) return null;
+        this.cache.set(entry.id, { buffer, bytes: size, encoded: metadata.bytes }); this.pcm += size; this.encoded += metadata.bytes;
+        this.log('loaded', { id: entry.id, bytes: metadata.bytes, pcm: size }); return buffer;
+      } catch (error) {
+        if (generation === this.generation) { this.failed.set(entry.id, this.clock()+60); this.log('load-failed', { id: entry.id, reason: error.message }); }
+        return null;
+      } finally { clearTimeout(timeout); this.reserved -= estimate; this.pending.delete(entry.id); }
+    })();
+    this.pending.set(entry.id, { promise, controller }); return promise;
+  }
+  playBuffer(entry, buffer, position, loop = false) {
+    if (this.hidden || this.destroyed || this.sources.size >= this.budget.sources + 2) return null;
+    const source = this.ctx.createBufferSource(); source.buffer = buffer; source.loop = loop;
+    let output = source, panner;
+    if (position) {
+      panner = this.ctx.createPanner(); panner.panningModel = 'HRTF'; panner.distanceModel = 'inverse'; panner.refDistance = 2; panner.maxDistance = entry.distance || 35;
+      panner.positionX.value = position.x; panner.positionY.value = position.y || 1.5; panner.positionZ.value = position.z;
+      source.connect(panner); output = panner;
+    }
+    output.connect(this.buses[entry.kind]); this.sources.add(source);
+    source.onended = () => { this.sources.delete(source); source.disconnect(); panner?.disconnect(); };
+    source.start(); this.log('play', { id: entry.id, kind: entry.kind, position, loop }); return source;
+  }
+  async effect(event, position) {
+    if (this.settings.muted || !this.settings.sfx) return true;
+    const pool = this.entries.filter(v => v.kind === 'sfx' && v.event === event);
+    if (!pool.length) return false;
+    const now = this.clock(); this.effectTimes ||= new Map();
+    if (now < (this.effectTimes.get(event) || 0)) return true;
+    const entry = this.speech.choose(pool, event, false);
+    this.effectTimes.set(event, now + Math.max(.15, entry.cooldown || .3));
+    const generation = this.generation, buffer = await this.load(entry);
+    const played = !!(buffer && generation === this.generation && this.playBuffer(entry, buffer, position));
+    if (played) this.speech.last.set(event,entry.id);
+    return played;
+  }
+  cancelSpeech() {
+    this.lastCue = null;
+    this.voiceToken++; this.voiceSource?.stop(); this.voiceSource = null; this.speaking = null;
+    if (this.speech.active) this.speech.active.until = 0;
+    globalThis.dispatchEvent?.(new CustomEvent('hp-subtitle', { detail: null }));
+  }
+  async say(query, position, speaker = 'street', priority = 0) {
+    if (this.hidden || this.destroyed) return false;
+    const pool = this.entries.filter(v => v.kind === 'voice' && Object.entries(query).every(([k,val]) => v[k] === val));
+    if (!pool.length || !this.speech.admit(speaker, priority, this.clock(), Math.max(...pool.map(v=>v.duration))+1)) return false;
+    const key = JSON.stringify(query), entry = this.speech.choose(pool,key,false);
+    this.cancelSpeech(); this.speech.active = { speaker, priority, until: this.clock()+entry.duration+1 };
+    const token = this.voiceToken, generation = this.generation;
+    const buffer = this.settings.voice && !this.settings.muted ? await this.load(entry) : null;
+    if (token !== this.voiceToken || generation !== this.generation || this.hidden) return false;
+    this.voiceSource = buffer ? this.playBuffer(entry, buffer, position) : null;
+    this.speech.last.set(key,entry.id);
+    this.speaking = { entry, speaker, start: this.clock(), until: this.clock()+entry.duration };
+    this.log('speech', { id: entry.id, speaker, priority, position, audible: !!this.voiceSource }); return true;
+  }
+  async music(id) {
+    if (this.musicBusy || this.hidden || this.destroyed || id === this.musicId || this.clock() < (this.failed.get(id) || 0)) return;
+    const entry = this.entries.find(v => v.id === id); if (!entry) return;
+    this.musicBusy = true;
+    const generation = this.generation;
+    const el = new Audio(); el.preload = 'none'; el.loop = true; el.src = this.url(entry);
+    const node = this.ctx.createMediaElementSource(el), gain = this.ctx.createGain(); gain.gain.value = 0; node.connect(gain); gain.connect(this.buses.music);
+    const cleanup = () => { el.pause(); el.removeAttribute('src'); el.load(); node.disconnect(); gain.disconnect(); };
+    let timeout;
+    try {
+      await Promise.race([el.play(), new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('stream timeout')), 10000); })]);
+      if (generation !== this.generation || this.destroyed) { cleanup(); return; }
+      for (const deck of this.decks) deck.retire = this.clock()+5;
+      this.decks.push({ el, node, gain, cleanup, start: this.clock() });
+      this.musicId = id; this.musicSince = this.clock(); this.log('music', { id });
+      el.onerror = () => { this.failed.set(id, this.clock()+60); this.log('music-failed', { id }); cleanup(); this.decks = this.decks.filter(d => d.el !== el); if (this.musicId === id) this.musicId = null; };
+    } catch { cleanup(); this.failed.set(id, this.clock()+60); this.log('music-failed', { id }); }
+    finally { clearTimeout(timeout); this.musicBusy = false; }
+  }
+  async ambience(id, level) {
+    const existing = this.loops.get(id);
+    if (existing) return;
+    if (this.loopPending.has(id) || level <= .01) return;
+    const entry = this.entries.find(v => v.id === id); if (!entry) return;
+    this.loopPending.add(id); const generation = this.generation;
+    try { const buffer = await this.load(entry); if (buffer && generation === this.generation && this.wantedLoops?.has(id)) { const source = this.playBuffer(entry, buffer, null, true); if (source) this.loops.set(id, source); } }
+    finally { this.loopPending.delete(id); }
+  }
+  update(env) {
+    if (this.destroyed || this.hidden) return;
+    const now = this.clock(), t = this.ctx.currentTime, speaking = this.speaking && now < this.speaking.until;
+    this.buses.music.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.music*(speaking ? .398 : 1), t, speaking ? .1 : .8);
+    if (speaking) {
+      const elapsed = now-this.speaking.start, subtitles = this.speaking.entry.subtitles;
+      const cue = Object.fromEntries(['vi','en'].map(lang => [lang, subtitles[lang].find(v => elapsed >= v.start && elapsed < v.end)?.text || '']));
+      const key = cue.vi+'\n'+cue.en;
+      if (key !== this.lastCue) { this.lastCue = key; globalThis.dispatchEvent?.(new CustomEvent('hp-subtitle', { detail: cue })); }
+    } else if (this.speaking) this.cancelSpeech();
+    const p = env.position;
+    if (p && env.grounded) {
+      if (this.footPosition) {
+        const distance = Math.hypot(p.x-this.footPosition.x,p.z-this.footPosition.z);
+        if (distance < 3) this.footDistance = (this.footDistance || 0)+distance;
+        if (this.footDistance > 1.6) { this.footDistance = 0; void this.effect(env.wetness > .5 ? 'player.footstep:puddle' : env.green ? 'player.footstep:stone' : 'player.footstep:tile',p); }
+      }
+      this.footPosition = {x:p.x,z:p.z};
+    } else this.footPosition = null;
+    if (p) { const l = this.ctx.listener; if (l.positionX) { l.positionX.value=p.x; l.positionY.value=p.y; l.positionZ.value=p.z; if (env.forward) { l.forwardX.value=env.forward.x; l.forwardY.value=env.forward.y; l.forwardZ.value=env.forward.z; l.upX.value=0; l.upY.value=1; l.upZ.value=0; } } }
+    const wanted = musicFor({ hour: env.hour, task: this.task, rain: env.precipitation, fog: env.fog });
+    if (wanted !== this.candidate) { this.candidate = wanted; this.candidateSince = now; }
+    const taskTransition = this.task || this.musicId === 'music-quest';
+    if (!this.settings.muted && this.settings.music && (!this.musicId || (now-this.candidateSince >= (taskTransition ? 1 : 20) && now-this.musicSince >= (taskTransition ? 1 : 60)))) {
+      if (this.decks.length < 2) void this.music(wanted);
+    }
+    for (const deck of [...this.decks]) {
+      if (deck.retire && now >= deck.retire) { deck.cleanup(); this.decks.splice(this.decks.indexOf(deck),1); continue; }
+      const value = deck.retire ? Math.sin(Math.max(0, (deck.retire-now)/5)*Math.PI/2) : Math.sin(Math.min(1,(now-deck.start)/5)*Math.PI/2);
+      deck.gain.gain.setTargetAtTime(value, t, .05);
+    }
+    const region = env.region || 'street';
+    if (region !== this.regionCandidate) { this.regionCandidate = region; this.regionSince = now; }
+    if (!this.region || now-this.regionSince > 15) this.region = region;
+    this.wantedLoops = new Set([env.precipitation > .15 ? 'ambience-rain' : `ambience-${this.region}`]);
+    if (env.wetness > .5 && env.engine > .08) this.wantedLoops.add('sfx-wet-tires');
+    if (env.vehicleType === 'cyclo' && env.engine > .08) this.wantedLoops.add('sfx-cyclo');
+    if (env.precipitation > .15 && env.roofMaterial === 'tin') this.wantedLoops.add('sfx-rain-tin');
+    if (env.precipitation > .15 && env.umbrella) this.wantedLoops.add('sfx-rain-umbrella');
+    this.buses.ambience.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.ambience * (env.precipitation > .15 ? Math.min(1,env.precipitation)*(env.shelter ? .4 : 1) : 1-.4*(env.night||0)), t, 1);
+    for (const [id,source] of this.loops) if (!this.wantedLoops.has(id)) { source.stop(); this.loops.delete(id); }
+    if (!this.settings.muted && this.settings.ambience) for (const id of this.wantedLoops) void this.ambience(id, 1);
+    if (this.stingerPending && !speaking) { this.stingerPending = false; this.complete(); }
+  }
+  complete() {
+    this.task = false;
+    if (this.speaking) { this.stingerPending = true; return; }
+    if (this.clock() < this.nextStinger) return;
+    this.nextStinger = this.clock()+3;
+    const entry = this.entries.find(v => v.id === 'music-complete');
+    const generation = this.generation;
+    void this.load(entry).then(buffer => { if (buffer && generation === this.generation) this.playBuffer(entry, buffer); });
+    this.task = false;
+  }
+  stats() { return { tier: this.tier, music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
+  dispose() { this.destroyed = true; this.generation++; this.cancelSpeech(); for (const v of this.pending.values()) v.controller.abort(); for (const s of this.sources) s.stop(); for (const d of this.decks) d.cleanup(); this.decks=[]; this.cache.clear(); this.pcm=0; this.encoded=0; for (const g of Object.values(this.buses)) g.disconnect(); globalThis.document?.removeEventListener('visibilitychange',this.visibility); }
+}

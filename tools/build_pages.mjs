@@ -233,6 +233,8 @@ export function signFindings(p, src, rules, shipped = null) {
 // src: bản PHÁT HÀNH (đã gỡ chú thích); orig: mã gốc (quét chữ biển theo dòng, lọc theo src) — mặc định = src
 export function checkContent(p, src, rules, orig = null) {
   const errors = [];
+
+
   for (const d of CONTENT_DENY) {
     const m = d.re.exec(src);
     if (m) errors.push(`${p}:${lineOf(src, m.index)}: nội dung bị CẤM (${d.why})`);
@@ -484,6 +486,16 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   if (signBaseline === null) signBaseline = byPath.has(SIGN_BASELINE_PATH) ? JSON.parse(show(SIGN_BASELINE_PATH)) : { files: {} };
   rules.signBaseline = parseSignBaseline(signBaseline);
   const errors = [];
+  // Internal audio pilots stay out of release payloads until independently enabled.
+  if (byPath.has('content/audio/manifest.json')) {
+    const audio = JSON.parse(show('content/audio/manifest.json'));
+    if (audio.production !== false) errors.push('B3 audio production approval is not enabled');
+    for (const e of tree) if (/^(?:assets|assets_lite)\/audio\/.+\.ogg$/.test(e.path)) errors.push(`Audio binary on code branch: ${e.path}`);
+    if (byPath.has('js/audio_catalog.js')) {
+      const generated = show('js/audio_catalog.js');
+      if (!generated.includes(JSON.stringify(audio))) errors.push('Audio manifest/catalog mismatch; run package_audio');
+    }
+  }
 
   // 1. mã nguồn
   const blobs = tree.filter((e) => e.type === 'blob' && e.mode !== '120000');   // bỏ symlink

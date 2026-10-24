@@ -1,3 +1,4 @@
+import * as audio from './audio.js';
 import { makeHumanoid } from './character.js';
 import { tx, onLangChange } from './i18n.js';
 
@@ -77,6 +78,7 @@ export const NPC_DATA = [
 // playRadius: NPC đứng ngoài vùng chơi (ngư dân Đồ Sơn, chị Thu Cát Bà — cách 20-40 km) KHÔNG dựng: không tới được,
 // chỉ tốn ~25 mesh + 1 sprite mỗi người (kiểm toán 2026-10-04 mục 36).
 const NPC_R = 0.7;
+const VOICE_ROLES = { guide:'V08', coba:'V08', xichlo:'V13', captain:'V07', florist:'V14', fisherman:'V07', catba:'V08' };
 export function buildNPCs(scene, world, playRadius = Infinity) {
   const npcs = [];
   for (const d of NPC_DATA) {
@@ -86,6 +88,7 @@ export function buildNPCs(scene, world, playRadius = Infinity) {
       d.z = world.npcSpots[d.id][1];
     }
     if (Math.hypot(d.x, d.z) > playRadius - 4) continue;
+    d.voiceRole = VOICE_ROLES[d.id];
     const rig = makeHumanoid(d.scheme);
     const y = world.groundHeight(d.x, d.z);
     rig.group.position.set(d.x, y, d.z);
@@ -117,8 +120,18 @@ export function buildNPCs(scene, world, playRadius = Infinity) {
   function update(dt, time, playerPos) {
     for (const n of npcs) {
       n.rig.animate(dt, 0, time + n.data.x);
+      if (!n.audioFaceChecked) {
+        n.audioFaceChecked = true;
+        n.rig.group.traverse(object => { if (object.morphTargetDictionary?.mouthOpen != null) n.audioMouth = object; });
+      }
+      if (n.audioMouth) n.audioMouth.morphTargetInfluences[n.audioMouth.morphTargetDictionary.mouthOpen] = audio.isSpeaking(n.data.id) ? .25 + .2*Math.sin(time*22) : 0;
       const dx = playerPos.x - n.data.x, dz = playerPos.z - n.data.z;
       const dist = Math.hypot(dx, dz);
+      if (dist < 6 && dist > 2 && (!n.audioAt || time > n.audioAt)) {
+        n.audioAt = time + 30 + Math.random()*20;
+        const query = audio.weatherVoice() ? { ideaId: 'I42', role:n.data.voiceRole } : n.data.id === 'xichlo' ? { ideaId:'I38',role:n.data.voiceRole } : { group:'greeting',situation:'passing_greeting',role:n.data.voiceRole };
+        audio.say(query, { x:n.data.x, y:n.rig.group.position.y+1.5, z:n.data.z }, n.data.id, 0);
+      }
       const targetY = dist < 8 ? Math.atan2(dx, dz) : n.baseFace;
       let diff = targetY - n.rig.group.rotation.y;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -133,7 +146,7 @@ export function buildNPCs(scene, world, playRadius = Infinity) {
   function pushOut(p, r = 0.45) {
     for (const n of npcs) {
       const dx = p.x - n.data.x, dz = p.z - n.data.z, d = Math.hypot(dx, dz), min = NPC_R + r;
-      if (d < min && d > 1e-3) { p.x = n.data.x + (dx / d) * min; p.z = n.data.z + (dz / d) * min; }
+      if (d < min && d > 1e-3) { audio.say({ ideaId: 'traffic_collision', role:n.data.voiceRole }, { x:n.data.x, z:n.data.z }, n.data.id, 1); audio.event('collision.pedestrian', { x:n.data.x, z:n.data.z }); p.x = n.data.x + (dx / d) * min; p.z = n.data.z + (dz / d) * min; }
     }
   }
 

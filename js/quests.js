@@ -119,6 +119,8 @@ export function pickFlower(i = -1) {
 export function completeFood() {
   if (quests.food) return;
   quests.food = true;
+  audio?.say({ ideaId: 'I55' }, undefined, 'coba', 2);
+  audio?.completeTask();
   ui?.banner(`${t('questComplete')}: ${t('q2')}!`);
   audio?.sfx('quest');
   renderQuests();
