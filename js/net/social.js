@@ -92,5 +92,7 @@ export function createSocial(deps) {
       const c = String(code == null ? '' : code).trim();
       return call('/v1/meet/' + encodeURIComponent(c), { auth: false });
     },
+    pinSend: (fno, pin) => call('/v1/map/pins', { method: 'POST', body: { fno, pin: { x: pin.x, z: pin.z, color: pin.color } } }),
+    pinInbox: () => call('/v1/map/pins'),
   };
 }

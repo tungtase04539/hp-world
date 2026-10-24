@@ -57,6 +57,9 @@ function normalizeCfg(cfg) {
 export function readsFree(band) {
   return band === '16-17' || band === '18+';
 }
+export function canShareExactPin(senderBand, receiverBand, friends, blocked = false) {
+  return readsFree(senderBand) && readsFree(receiverBand) && friends === true && blocked === false;
+}
 
 // Distance between two declared bands, in AGE_BANDS steps. Unknown / missing bands are infinitely far apart.
 export function bandDistance(a, b) {

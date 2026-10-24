@@ -22,7 +22,7 @@ const Q = 1.5;   // lượng tử gom đỉnh (m)
 
 const LV_TOL = 1.0;   // lệch cao độ mặt đường tối đa để 2 tuyến được nối (m)
 
-export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel = 2.11 } = {}) {
+export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel = 2.11, includeFootways = false } = {}) {
   const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
   const R2 = (radius + margin) * (radius + margin);
   const G0 = groundLevel;
@@ -31,7 +31,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
   // --- 0. cắt polyline theo đĩa (giữ đoạn có ít nhất 1 đầu trong đĩa) ---
   const lines = [];
   roads.forEach((r, ri) => {
-    if (!DRIVE[r.c]) return;
+    if (!DRIVE[r.c] && !(includeFootways && (r.c === 'w' || r.c === 'h'))) return;   // h = ngõ/hẻm OSM (ROADS_DT không có 'w')
     let cur = null;
     for (let i = 0; i < r.pts.length - 1; i++) {
       const a = r.pts[i], b = r.pts[i + 1];
