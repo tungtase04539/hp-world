@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { calendarEligible, CONTENT4_COSMETICS } from '../js/shared/content4.js';
+import { calendarEligible, CONTENT4_COSMETICS, hasStoryDeskNotes } from '../js/shared/content4.js';
 import { eligible, validateQuest, REWARD_ENTITLEMENTS, STARTER_ITEMS } from '../js/shared/quest3.js';
 import { storyIntent, storyPlayable } from '../js/shared/story3.js';
 import { createQuest3Solo } from '../js/quest3_solo.js';
@@ -68,6 +68,27 @@ test('D4 wait cap uses saved step-entry authority time and survives reload',()=>
   assert.equal(storyIntent(q,JSON.parse(JSON.stringify(p)),{kind:'wait'},[],context(start+120000)).boundedWait,true);
   assert.equal(storyIntent(q,p,{kind:'wait',optionId:'skip_wait'},[],context(start)).skipWait,true);
   assert.equal(validateQuest({...q,steps:[{...wait,maxWaitS:181}]}).ok,false);
+});
+
+test('R4 pinned snapshots keep desk notes and a three minute clock-only wait cap',()=>{
+  const q=live(read('main').quests.find(q=>q.id==='story.3.2'));
+  q.version=1;delete q.deskFallback;q.requires={};
+  const wait=q.steps.find(s=>s.kind==='wait');delete wait.maxWaitS;wait.skippable=false;
+  q.steps=[wait];
+  const p={questId:q.id,stepId:wait.id,status:'active',choices:{},updatedAt:new Date(start).toISOString()};
+  const context=t=>({state:{age:12,features:{}},now:{gameHour:10,utcMs:t},serverAt:t});
+  assert.equal(hasStoryDeskNotes(q),true);
+  assert.equal(hasStoryDeskNotes({...q,dialogueId:undefined}),false);
+  assert.equal(storyIntent(q,p,{kind:'wait'},[],context(start+179999)),null);
+  assert.equal(storyIntent(q,p,{kind:'wait'},[],context(start+180000)).boundedWait,true);
+  wait.when={...wait.when,ageGate:16};
+  assert.equal(storyIntent(q,p,{kind:'wait'},[],context(start+180000)),null,'clock cap cannot bypass an age gate');
+  const opening=live(read('main').quests[0]);opening.version=1;delete opening.deskFallback;opening.requires={};
+  const solo=createQuest3Solo({now:()=>start});
+  const ctx={gameHour:2,position:{x:0,z:0},npcOpen:()=>false,presence:{verify:()=>true},dialogues:read('dialogues').dialogues};
+  assert.equal(solo.startQuest(opening,ctx).ok,true);
+  assert.equal(solo.performStory(opening,{kind:'talk'},ctx).ok,true);
+  assert.equal(Object.values(solo.state.quests)[0].choices.definition.deskFallback,undefined,'retain the pinned definition');
 });
 
 test('D4 solo calendar, distance evidence, claim once and cosmetic persist together',()=>{

@@ -1,6 +1,7 @@
 // Pure story intentions. Authority owns position/time; callers persist choices
 // and the matching progress together, so an interrupted conversation can resume.
 import { chooseDialogue, eligible } from './quest3.js';
+import { hasStoryDeskNotes } from './content4.js';
 
 export const storyBranches = step => step ? [step, ...(step.anyOf ?? [])] : [];
 export const storyPlayable = q => q?.kind !== 'job' && Array.isArray(q?.steps) && q.steps.length > 0 &&
@@ -17,8 +18,13 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
   let branch = branches.find(s => s.kind === intent.kind && [storyBranchOption(s), storyBranchOption(s, 'read_board'), storyBranchOption(s, 'skip_wait')].includes(intent.optionId));
   if (!branch && !intent.optionId?.startsWith('branch.')) branch = branches.find(s => s.kind === intent.kind);
   const successor = () => step.nextStepId ? q.steps.find(s => s.id === step.nextStepId) : q.steps[q.steps.indexOf(step) + 1];
-  const boundedWait = branch?.kind === 'wait' && Number.isFinite(branch.maxWaitS) && Number.isFinite(p.choices?.stepStartedAt) &&
-    context.serverAt - p.choices.stepStartedAt >= branch.maxWaitS * 1000;
+  const rawEntered = p.choices?.stepStartedAt ?? p.updatedAt;
+  const entered = Number.isFinite(rawEntered) ? rawEntered : rawEntered instanceof Date || typeof rawEntered === 'string' ? new Date(rawEntered).getTime() : NaN;
+  const cap = branch?.maxWaitS ?? (hasStoryDeskNotes(q) ? 180 : null);
+  // A time cap releases only the time-of-day gate, never age/feature gates.
+  const clockOnly = branch?.when && Object.keys(branch.when).length === 1 && Array.isArray(branch.when.hourRange);
+  const boundedWait = branch?.kind === 'wait' && clockOnly && Number.isFinite(cap) && Number.isFinite(entered) &&
+    context.serverAt - entered >= cap * 1000;
   const permitted = (b, skip) => !b?.when || skip || eligible({ ...q, requires: b.when }, context.state ?? {}, context.now ?? {});
   if (intent.kind === 'choice' && choices.dialogue?.stepId === step.id) {
     const state = choices.dialogue, d = choices.dialogueDefinition;

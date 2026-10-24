@@ -3,7 +3,7 @@ import { createStoryPresence, storyBranches, storyBranchOption, storyTargets, st
 import { questNpcPublicPoints } from '../quest_mapbridge.js';
 import { eligible } from '../shared/quest3.js';
 import { icon } from './port-kit.js';
-import { calendarEligible } from '../shared/content4.js';
+import { calendarEligible, hasStoryDeskNotes } from '../shared/content4.js';
 
 // Loaded from the quest menu, outside the introduction's initial payload.
 export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receive, refresh, lang }) {
@@ -75,7 +75,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         const context = { gameHour: Math.floor(ctx.dayNight.hours), position: ctx.pState.pos, presence, resolveTarget: point, npcOpen, dialogues: ctx.quest3Content.dialogues?.dialogues ?? [] };
         const p = states().find(p => p.questId === q.id && p.status === 'active');
         const target = kind === 'start' ? q.giver : q.steps.find(s => s.id === p?.stepId)?.target;
-        if (kind === 'start' && (!presence.verify(ctx.pState.pos, target) || target?.npcId && !npcOpen(target.npcId) && !q.deskFallback)) throw new Error('npc_closed_or_distance');
+        if (kind === 'start' && (!presence.verify(ctx.pState.pos, target) || target?.npcId && !npcOpen(target.npcId) && !hasStoryDeskNotes(q))) throw new Error('npc_closed_or_distance');
         const result = kind === 'start' ? solo.startQuest(q, context) : kind === 'claim' ? solo.claimQuest(q) : solo.performStory(q, { kind, optionId }, context);
         if (!result.ok) throw new Error(result.reason);
       }
@@ -115,7 +115,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     select.value = selectedId; select.onchange = () => { selectedId = select.value; message = ''; render(); }; shell.appendChild(select);
     const current = quests.find(q => q.id === selectedId), p = ps.find(p => p.questId === selectedId);
     const q = p?.choices?.definition ?? current;
-    shell.dataset.deskFallback = String(q.deskFallback === true);
+    shell.dataset.deskFallback = String(hasStoryDeskNotes(q));
     if (q.kind === 'season') {
       const count = states().filter(p => /^season\.autumn\./.test(p.questId) && ['done','claimed'].includes(p.status)).length;
       const art = document.createElement('img'); art.src = 'assets/uikit/art/achievement-64.webp'; art.alt = ''; art.width = art.height = 64; shell.append(art);
@@ -143,14 +143,14 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       append('h4', text(npc?.name)); append('p', text(npc?.bio));
       const hours = (npc?.hourRanges ?? [npc?.hours]).filter(Boolean);
       append('p', tr('Giờ gặp: ', 'Opening hours: ') + hours.map(r => r.join('–')).join(', '));
-      if (q.deskFallback) append('p', tr('Ngoài ca: đọc lời nhắn để sẵn tại bàn tin, tiếp tục được ngay.', 'Outside the shift: read the written note at the desk and continue.'));
+      if (hasStoryDeskNotes(q)) append('p', tr('Ngoài ca: đọc lời nhắn để sẵn tại bàn tin, tiếp tục được ngay.', 'Outside the shift: read the written note at the desk and continue.'));
       else if (!online) openingControl = button(tr('Chuyển giờ game tới lúc mở cửa', 'Set game time to opening'), () => { ctx.dayNight.t = hours[0][0] / 24; render(); }, 'set_time');
     }
     if (!p) gated(tr('Nhận nhiệm vụ tại bàn tin', 'Accept quest at the desk'), 'start', q, q.giver);
     else if (dialogue?.stepId === step?.id && dialogue.nodeId) {
       const node = p.choices.dialogueDefinition.nodes.find(n => n.id === dialogue.nodeId);
       shell.dataset.nodeId = node.id;
-      if (q.deskFallback && !npcOpen(dialogue.target?.npcId)) append('p',tr('Lời ghi sẵn ở bàn tin:', 'Written note at the desk:'));
+      if (hasStoryDeskNotes(q) && !npcOpen(dialogue.target?.npcId)) append('p',tr('Lời ghi sẵn ở bàn tin:', 'Written note at the desk:'));
       if (node.narration) append('p',tr('Trong cuốn sổ:', 'In the notebook:'));
       const line = append('p', text(node.text)); line.dataset.storyDialogue = 'line';
       for (const option of node.options ?? []) gated(text(option.text), 'choice', q, dialogue.target, option.id);
@@ -172,11 +172,12 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         append('p', tr('Giờ game cần chờ: ', 'Required game hours: ') + (branch.when?.hourRange ?? []).join('–'));
         gated(tr('Kiểm tra giờ game và tiếp tục', 'Check game time and continue'), 'wait', q, branch.target ?? q.giver, optionFor());
         if (!online && branch.when?.hourRange) button(tr('Chuyển tới giờ hẹn', 'Set game time to meeting'), () => { ctx.dayNight.t = branch.when.hourRange[0] / 24; render(); }, 'set_time');
-        if (branch.maxWaitS) append('p', tr('Sau tối đa 2 phút thật có thể tiếp tục dù chưa tối. Hoặc đọc lời nhắn ngay.', 'Continue after at most two real minutes, even before dark, or read the note now.'));
+        const cap = branch.maxWaitS ?? (hasStoryDeskNotes(q) ? 180 : null);
+        if (cap && branch.when?.hourRange) append('p', tr('Thời gian chờ tối đa: ', 'Maximum wait: ') + Math.ceil(cap / 60) + tr(' phút thật. Có thể quay lại xem đèn lúc khác.', ' real minutes. Come back to see the lamps another time.'));
         if (branch.skippable) gated(tr('Đọc lời nhắn, hẹn xem đèn lúc khác', 'Read the note; see the lamps another time'), 'wait', q, branch.target ?? q.giver, optionFor('skip_wait'));
       } else {
         const labels = { talk: ['Trò chuyện', 'Talk'], collect: ['Nhặt vật và đọc', 'Collect and read'], deliver: ['Giao vật đang mang', 'Deliver carried item'], goto: ['Xem địa điểm', 'Visit point'], choice: ['Mở lựa chọn hội thoại', 'Open dialogue choices'] };
-        const label = branch.kind === 'talk' && q.deskFallback && !npcOpen(branch.target?.npcId) ? ['Đọc lời nhắn ở bàn tin','Read the desk note'] : labels[branch.kind];
+        const label = branch.kind === 'talk' && hasStoryDeskNotes(q) && !npcOpen(branch.target?.npcId) ? ['Đọc lời nhắn ở bàn tin','Read the desk note'] : labels[branch.kind];
         if (label) gated(tr(...label), branch.kind, q, branch.target ?? q.giver, optionFor());
       }
       }

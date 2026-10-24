@@ -3,6 +3,7 @@ import { STARTER_ITEMS } from './shared/quest3_catalog.js';
 import { jobLevel } from './shared/jobs3.js';
 import { createTutorialSolo } from './quest3_solo_tutorial.js';
 import { storyIntent } from './shared/story3.js';
+import { hasStoryDeskNotes } from './shared/content4.js';
 export { SOLO_SAVE_KEY, SOLO_ONBOARDING_KEY, SOLO_JOBS_KEY } from './quest3_solo_tutorial.js';
 const questCycle = (q, time) => {
   const day = new Date(time + 7 * 3600000);
@@ -33,7 +34,7 @@ export function createQuestMethods({ getState, save, now }) {
       const context = { state: { age: ctx.age ?? 18, doneQuests: doneQuests(), features: ctx.features ?? {} }, now: { gameHour: ctx.gameHour ?? 10, utcMs: now() }, serverAt: now() };
       const action = storyIntent(definition, progress, intent, ctx.dialogues, context);
       if (!action || !ctx.presence?.verify(ctx.position, action.target, !action.dialogueOnly && ['collect', 'deliver', 'photo', 'wait', 'goto'].includes(action.kind))) return { ok: false, reason: 'location_or_dwell', state: getState() };
-      if (action.target?.npcId && (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) && ctx.npcOpen?.(action.target.npcId) !== true && definition.deskFallback !== true) return { ok: false, reason: 'npc_closed', state: getState() };
+      if (action.target?.npcId && (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) && ctx.npcOpen?.(action.target.npcId) !== true && !hasStoryDeskNotes(definition)) return { ok: false, reason: 'npc_closed', state: getState() };
       if (action.kind === 'deliver') {
         const carried = progress.choices?.carried, from = ctx.resolveTarget?.(carried?.from), to = ctx.resolveTarget?.(action.target);
         if (!from || !to || now() - carried.at < Math.hypot(from.x - to.x, from.z - to.z) / 17.6 * 1000) return { ok: false, reason: 'not_carried', state: getState() };
@@ -43,7 +44,7 @@ export function createQuestMethods({ getState, save, now }) {
         const effectiveStep = { ...step, kind: action.kind };
         delete effectiveStep.anyOf;
         if (action.branch.target) effectiveStep.target = action.branch.target; else delete effectiveStep.target;
-        if ((action.skipWait || action.boundedWait) && step.kind === 'wait') delete effectiveStep.when;
+        if (step.kind === 'wait' && (action.skipWait && step.skippable === true || action.boundedWait && action.branch === step)) delete effectiveStep.when;
         const effective = { ...definition, steps: definition.steps.map(s => s === step ? effectiveStep : s) };
         const event = { kind: action.kind, target: action.target, serverAt: now(), eventId: `story:${definition.id}:${step.id}:${progress.eventIds.length}` };
         const result = advance(effective, next, event, context);

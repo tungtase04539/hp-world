@@ -62,5 +62,15 @@ test('D4 authority: outside-shift notes, calendar, cosmetics, replay and bounded
       await command('claim',daily.id);
     }
     assert.equal((await store.getState(account)).wallet.balance,3000,'both daily routes use the real authoritative ledger');
+    // A pre-D4 save keeps its pinned definition and still reads the public
+    // note outside the NPC shift after upgrading the client/server adapter.
+    const old=structuredClone(content.main.quests[0]);
+    old.version=1;delete old.deskFallback;old.requires={};
+    await store.saveProgress(account,{questId:old.id,version:1,status:'active',stepId:old.steps[0].id,counters:{},choices:{definition:old},eventIds:[]});
+    arrive(old.giver);
+    const resumed=await command('talk',old.id);
+    const pinned=resumed.progress.find(p=>p.questId===old.id);
+    assert.equal(pinned.choices.dialogue.nodeId,'start');
+    assert.equal(pinned.choices.definition.deskFallback,undefined);
   } finally {await engine.close();await db.close();}
 });

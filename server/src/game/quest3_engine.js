@@ -6,6 +6,7 @@ import { advance, eligible, validateQuest, chooseDialogue, tutorialTransition, T
 import { PASSPORT_IDS, stampFromEvidence } from '../../../js/passport3.js';
 import { createQuest3Store } from './quest3_store.js';
 import { storyIntent } from '../../../js/shared/story3.js';
+import { hasStoryDeskNotes } from '../../../js/shared/content4.js';
 
 const FILES = ['main', 'side', 'daily', 'weekly', 'jobs', 'season', 'collections', 'tutorial', 'dialogues', 'npcs', 'passport', 'balance'];
 const ID = /^[a-z0-9_.]{1,96}$/;
@@ -196,7 +197,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
     if (!target?.npcId) return;
     const npc = current.data.npcs?.npcs.find(n => n.id === target.npcId);
     if (!npc) fail('not_eligible', 403);
-    if (quest?.deskFallback === true && npc.afterHours?.serviceId) return;
+    if (hasStoryDeskNotes(quest) && npc.afterHours?.serviceId) return;
     const h = ctx.gameHour, ranges = npc.hourRanges ?? [npc.hours];
     if (ranges.some(([a, b]) => a < b ? h >= a && h < b : h >= a || h < b)) return;
     const starts = ranges.map(([a]) => a).sort((a, b) => a - b);
@@ -375,7 +376,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
           const effectiveStep = { ...step, kind: action.kind };
           delete effectiveStep.anyOf;
           if (action.branch.target) effectiveStep.target = action.branch.target; else delete effectiveStep.target;
-          if ((action.skipWait || action.boundedWait) && step.kind === 'wait') delete effectiveStep.when;
+          if (step.kind === 'wait' && (action.skipWait && step.skippable === true || action.boundedWait && action.branch === step)) delete effectiveStep.when;
           const effective = { ...q, steps: q.steps.map(t => t === step ? effectiveStep : t) };
           const result = advance(effective, next, { eventId: proof.eventId, serverAt: proof.serverAt, kind: action.kind, target: action.target }, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour), utcMs: now() } });
           if (result.progress === next) fail('not_eligible', 403);
