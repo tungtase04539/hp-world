@@ -15,6 +15,11 @@ let humGain = null, buzzGain = null, buzzFilter = null, insectGain = null, windG
 let engOsc = null, engOsc2 = null, engGain = null, engFilter = null;
 let muted = false;
 let started = false;
+let rainGain = null, weatherWindGain = null;
+// ENV5 D replacement hook: approved file mixer can consume these names later.
+export const WEATHER_AMBIENCE = Object.freeze({ rain: "rain_street", shelter: "rain_awning", wind: "wind" });
+let ambienceHook = null;
+export function setWeatherAmbienceHook(fn) { ambienceHook = typeof fn === "function" ? fn : null; }
 let noiseBuf = null;
 // D1-23: feel xe đang lái + rít lốp + "cộc" ổ gà (node chỉ tạo khi có người lái).
 let feel = null, _sq = 0, _sqG = null, _thuds = 0, _thudT = -9, _tFeat = 0, _engHz = 0;
@@ -42,6 +47,12 @@ export function initAudio() {
 
   // --- Sóng biển: nhiễu trắng lọc thấp ---
   noiseBuf = makeNoise(2, false);
+  for (const kind of ["rain", "wind"]) {
+    const src = loopSrc(noiseBuf), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    filter.type = "lowpass"; filter.frequency.value = kind === "rain" ? 2400 : 420;
+    gain.gain.value = 0; src.connect(filter); filter.connect(gain); gain.connect(master);
+    if (kind === "rain") rainGain = gain; else weatherWindGain = gain;
+  }
   const noise = loopSrc(noiseBuf);
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass'; lp.frequency.value = 380;
@@ -155,6 +166,11 @@ export function updateAudio(dt, env) {
   const k = Math.min(1, dt * 2);
   const night = env.night || 0, traffic = env.traffic || 0, day = 1 - night;
   // sóng biển to dần khi gần nước
+  const rain = Math.max(0, Math.min(1, env.precipitation || 0));
+  const wind = Math.max(0, Math.min(1, env.weatherWind || 0));
+  lerpTo(rainGain.gain, rain * .11 * (env.shelter ? .4 : 1), Math.min(1, dt / 3));
+  lerpTo(weatherWindGain.gain, wind * .035, Math.min(1, dt / 3));
+  if (ambienceHook) ambienceHook({ name: env.shelter ? WEATHER_AMBIENCE.shelter : WEATHER_AMBIENCE.rain, intensity: rain, wind });
   lerpTo(waveGain.gain, 0.03 + env.seaFactor * 0.3, k);
   // phố: ù + rì máy theo mật độ xe (đêm vắng hơn)
   lerpTo(humGain.gain, (0.03 + 0.16 * traffic) * (1 - 0.45 * night) * (1 - env.seaFactor * 0.6), k);
