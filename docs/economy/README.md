@@ -63,3 +63,7 @@ Nhiệm vụ ngày/tuần hiện chỉ XP, nên nguồn tiền từ đó là 0. 
 - Máy chủ D1 HTTP/WS mới dùng 9707–9709 và đóng trong finally; đã kiểm không còn listen các cổng này. Không push hoặc phát hành.
 
 Chưa nghiệm thu Supabase thật sau gộp D14, toàn game trên điện thoại vật lý, và skin xe mới qua wire tới người khác; không đánh dấu các phần này là đã đạt.
+
+## S?a sau so?t F-D1
+
+?? s?a BLOCKER Pages N2 full b?ng chia ph?n nguy?n byte v? t?i/gh?p tr??c parse; lite gi? t?i nguy?n t?p. Pending t?ch theo net/account, ki?m danh t?nh c? sau accessToken v? khi ph?n h?i v?; ??i t?i kho?n ??ng state c?. Fallback ?n ? solo v? c?p nh?t khi chuy?n online. Sync quy?n xe c?p nh?t t?ng/timer tr?n xe ?? l?y, mua ??t h?y timer thu?. Test h?i quy: `node --test tests/net/economy_review.test.mjs` (5/5).

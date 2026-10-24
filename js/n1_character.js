@@ -6,7 +6,7 @@ import { TIER } from './device.js';
 import { n1Clip, n1Interval } from './n1_motion.js';
 import { outfitById } from './shared/roleplay.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { n1AssetURL, n2AssetURL } from './n1_assets.js';
+import { n1AssetURL, n2AssetURL, loadN1Asset } from './n1_assets.js';
 
 const templates = new Map();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -42,7 +42,7 @@ function skinGL1(m, bones) {
 function loadTemplate(gender, lite, costume = null) {
   const key = `${gender}/${lite}/${costume ?? "base"}`;
   if (!templates.has(key)) {
-    const promise = Promise.resolve().then(() => loader.loadAsync(costume ? n2AssetURL(costume, gender, lite) : n1AssetURL(gender, lite))).then((gltf) => {
+    const promise = Promise.resolve().then(() => loadN1Asset(loader, costume ? n2AssetURL(costume, gender, lite) : n1AssetURL(gender, lite))).then((gltf) => {
       const mats = new Map();
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;

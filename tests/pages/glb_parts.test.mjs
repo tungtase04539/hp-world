@@ -30,7 +30,9 @@ const ab = (buf) => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length
 
 test('parseOversize / parseGlbPartBytes đọc đúng mã nguồn; PART client = PART bản dựng, < giới hạn Cloudflare', () => {
   const ov = parseOversize(assetsJs);
-  assert.deepEqual([...ov].sort(), ['assets/baotang.glb', 'assets/lechan.glb', 'assets/quanhoa.glb']);
+  const n2 = [...assetsJs.match(/export const N2_FILES = \[([^\]]+)\]/)[1].matchAll(/'(assets\/n2\/[^']+)'/g)].map(m=>m[1]);
+  assert.equal(n2.length,16);
+  assert.deepEqual([...ov].sort(), ['assets/baotang.glb', 'assets/lechan.glb', 'assets/quanhoa.glb', ...n2].sort());
   assert.equal(parseOversize('const X = 1;'), null);
   assert.deepEqual([...parseOversize("const OVERSIZE = new Set(['assets/a.glb', 'assets/b_c.glb']);")], ['assets/a.glb', 'assets/b_c.glb']);
   assert.equal(parseGlbPartBytes(partsJs), GLB_PART_BYTES, 'build_pages đọc CÙNG hằng số js/glbparts.js export');
