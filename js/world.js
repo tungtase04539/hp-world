@@ -1674,29 +1674,46 @@ export async function buildWorld(scene, prog = () => {}) {
     if (waterG.length) addMerged(waterG, new THREE.MeshLambertMaterial({ color: 0x2f7fb5, transparent: true, opacity: 0.82, emissive: 0x18506f, emissiveIntensity: 0.15 }), 'fountain_water');
   }
 
-  // ---------- CÂY XĂNG PETROLIMEX (mái che khung thép sơn khoang xanh–cam đặc trưng) ----------
+  // ---------- TRẠM XĂNG MÉP ĐÔNG PHỐ BÊN VƯỜN HOA (pano_475, vệ tinh tile 6) ----------
+  // (205.4,35.1) là CAMERA trên tim đường, không phải tâm mái. Pano nhìn đông thấy trạm ở bên phải
+  // mặt đường, sân bê tông và các dãy bơm; phía tây là vườn hoa, không được đặt mái lên lối lát.
+  // OSM osm_buildings chưa gắn amenity=fuel tại đây: pano + vệ tinh xác nhận vị trí; 2 trạm xa dùng herokit.
   {
-    const whiteG = [], orangeG = [], blueG = [], pumpG = [], darkG = [];
-    const RAW = [[205.4,35.1],[-897,-471.1],[664.9,-799]];   // 3 điểm cũ là tọa độ PANO=tim đường (cell_donggiua): trạm thật ~(205,35)
-    const GAS = []; for (const c of RAW) { if (!GAS.some((k) => Math.hypot(k[0]-c[0], k[1]-c[1]) < 60)) GAS.push(c); }
-    for (const [x, z] of GAS) {
-      const gy = groundHeight(x, z); if (gy < LAND_H - 0.5 || isWater(x, z)) continue;
-      // 4 trụ
-      for (const [px, pz] of [[3,4],[-3,4],[3,-4],[-3,-4]]) { const pil = new THREE.BoxGeometry(0.28, 5, 0.28); pil.translate(x+px, gy+2.5, z+pz); whiteG.push(pil); }
-      const roof = new THREE.BoxGeometry(7.2, 0.35, 10.2); roof.translate(x, gy + 5.1, z); whiteG.push(roof);
-      const fasO = new THREE.BoxGeometry(7.4, 0.42, 10.4); fasO.translate(x, gy + 4.78, z); orangeG.push(fasO);   // khoang cam
-      const fasB = new THREE.BoxGeometry(7.5, 0.3, 10.5); fasB.translate(x, gy + 4.5, z); blueG.push(fasB);       // khoang xanh
-      // 2 trụ bơm
-      for (const [px, pz] of [[1.2,0],[-1.2,0]]) { const pm = new THREE.BoxGeometry(0.6, 1.7, 0.95); pm.translate(x+px, gy+0.85, z+pz); pumpG.push(pm); const hd = new THREE.BoxGeometry(0.64, 0.4, 0.99); hd.translate(x+px, gy+1.55, z+pz); darkG.push(hd); }
-      addCollider(x+3, z+4, 0.4); addCollider(x-3, z-4, 0.4);
+    const cx = 220, cz = 35.1, gy = groundHeight(cx, cz);
+    if (gy >= LAND_H - 0.5 && !isWater(cx, cz)) {
+      const concrete = mat(0xb4b6b2), white = mat(0xe7e9e7), blue = mat(0x506b79), dark = mat(0x313b42);
+      const put = (name, w, h, d, x, y, z, material) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+        m.name = name; m.position.set(x, y, z); m.castShadow = h > 0.3; m.receiveShadow = true; scene.add(m);
+        return m;
+      };
+      // Sân x=210..232: giữa đường ở x≈205 và vườn hoa Nguyễn Bỉnh Khiêm bắt đầu x≈234.
+      // Hai lối mở nối mặt đường ở hai đầu sân; dải giữa vẫn là lối đi bộ ven vườn hoa.
+      put('gas_concrete_yard', 22, 0.1, 42, 221, gy + 0.04, cz, concrete);
+      for (const z of [cz - 15, cz + 15]) put('gas_driveway', 4, 0.08, 7, 209.5, gy + 0.045, z, concrete);
+      // Mái 12 × 25 m (trục bắc-nam); màu vật liệu chung, không nhận diện hãng.
+      put('gas_canopy', 12, 0.32, 25, cx, gy + 5.05, cz, white);
+      put('gas_canopy_fascia', 12.16, 0.45, 25.16, cx, gy + 4.72, cz, blue);
+      for (const x of [cx - 5.1, cx + 5.1]) for (const z of [cz - 10.5, cz + 10.5]) {
+        put('gas_column', 0.28, 4.55, 0.28, x, gy + 2.27, z, white);
+        addCollider(x, z, 0.3);
+      }
+      for (const z of [cz - 5, cz + 5]) {
+        put('gas_pump_island', 1.3, 0.23, 5.0, cx, gy + 0.16, z, concrete);
+        for (const pz of [z - 1.35, z + 1.35]) {
+          put('gas_pump', 0.74, 1.65, 0.72, cx, gy + 1.09, pz, white);
+          put('gas_pump_display', 0.78, 0.36, 0.76, cx, gy + 1.55, pz, dark);
+          addCollider(cx, pz, 0.53);
+        }
+      }
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.0),
+        new THREE.MeshBasicMaterial({ map: signTexture('XĂNG DẦU', '#506b79', '#ffffff'), side: THREE.DoubleSide,
+          depthTest: false, depthWrite: false }));
+      label.name = 'gas_generic_sign'; label.rotation.y = -Math.PI / 2; label.renderOrder = 10;
+      for (const z of [cz - 3, cz + 3]) put('gas_sign_bracket', 1.25, 0.09, 0.09, cx - 6.7, gy + 4.72, z, dark);
+      label.position.set(cx - 7.3, gy + 4.72, cz); scene.add(label);
     }
-    if (whiteG.length) addMerged(whiteG, mat(0xe9e6df), 'gasstation_frame');
-    if (orangeG.length) addMerged(orangeG, mat(0xe87a1e), 'gasstation_orange');
-    if (blueG.length) addMerged(blueG, mat(0x1e5aa8), 'gasstation_blue');
-    if (pumpG.length) addMerged(pumpG, mat(0xd8d2c6), 'gasstation_pumps');
-    if (darkG.length) addMerged(darkG, mat(0x2a2d31), 'gasstation_pumpheads');
   }
-
   // ---------- CHỮ 3D "HẢI PHÒNG" (cụm chữ check-in đỏ khổ lớn, pano_009 [-718,219] bờ hồ Tam Bạc) ----------
   {
     // BÀI HỌC PANO-LOOP V1: tọa độ pano = TIM ĐƯỜNG (xe Google) → không đặt đồ vật tại đó.

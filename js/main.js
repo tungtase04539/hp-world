@@ -517,6 +517,7 @@ function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
 function mount(v) {
   pState.mounted = v;
   v.mounted = true;
+  player.ride?.(v.type === 'motorbike');
   v.mesh.traverse((o) => { o.frustumCulled = false; });   // xe đang cưỡi không được cull (nhấp nháy khi lái)
   player.sit(true);
   consumeJump();
@@ -568,6 +569,7 @@ function dismount() {
   const [nx, nz] = spot;
   pState.mounted = null;
   v.mounted = false;
+  player.ride?.(false);
   v.vel = 0;
   pState.pos.set(nx, spotY(nx, nz, ref), nz);
   pState.vy = 0;
@@ -586,6 +588,7 @@ function forceDismount() {
   v.mounted = false; v.vel = 0;
   pState.mounted = null;
   pState.sit = false;
+  player.ride?.(false);
   player.sit(false);
   if (net) net.onDismount(v);
   // D1-2/§2.9. `typeof` vì tests/net/mounted_rejoin_spawn + takeover_rejoin_snap CẮT NGUYÊN VĂN hàm này khỏi
@@ -1234,7 +1237,7 @@ window.__hp = {
     // MULTIPLAYER: người chơi thật không dùng được nút dịch chuyển gỡ lỗi khi đang online (chỉ localhost / ?qa=1 —
     // js/qagate.js; máy chủ vẫn kéo về nếu ai đó tự sửa vị trí). Chơi một mình: giữ nguyên như cũ.
     if (net && net.online && !net.qaOn) { console.warn('[hp] __hp.teleport tắt khi chơi online (cần ?qa=1)'); return false; }
-    if (pState.mounted) { pState.mounted.mounted = false; pState.mounted = null; player.sit(false); }
+    if (pState.mounted) { pState.mounted.mounted = false; pState.mounted = null; player.ride?.(false); player.sit(false); }
     x = Math.max(WORLD_BOUNDS.minX + 31, Math.min(WORLD_BOUNDS.maxX - 31, x));   // clamp vào biên đi-được (tránh kẹt ngoài map — tryMove chặn mọi bước khi ở ngoài)
     z = Math.max(WORLD_BOUNDS.minZ + 31, Math.min(WORLD_BOUNDS.maxZ - 31, z));
     pState.pos.set(x, Math.max(spawnY(x, z), 0), z);   // W3-F: pano trên mặt cầu (285) đứng TRÊN cầu

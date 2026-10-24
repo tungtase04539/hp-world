@@ -1,73 +1,29 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { WORLD_BOUNDS, waterLevelAt, ROADS_DT, ELEVATED_RI } from './terrain.js';
 import { createFeel, stepFeel, gripMul } from './vehfeel.js';
 import { createRoadProbe } from './roadprobe.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { carGeometry, kitMaterial, CAR_PAINT } from './models_kit.js';
+import { carGeometry, motorbikeGeometry, kitMaterial, CAR_PAINT } from './models_kit.js';
 import { SEAT_POS } from './vehseats.js';
 import { TIER } from './device.js';
 
 function mat(color) { return new THREE.MeshLambertMaterial({ color }); }
 
-// ---- Xe máy Meshy (ảnh thật Honda Cub) — nạp 1 lần rồi CLONE cho mỗi xe ----
-// GLB nén meshopt: KHÔNG đụng geometry (applyMatrix4 làm hỏng). Chỉ transform Object3D/Group.
-// assets.js nạp ĐỘNG: nó dựng Worker + fetch ngay lúc nạp nên node test (không DOM) không import được.
-const ASSET_BASE = (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
-  ? 'assets/' : 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/assets/';
-let motoTemplate = null;           // Group đã chuẩn-hoá (tâm XZ, đáy y=0, dài theo +Z, tỉ lệ thật)
-const motoPending = [];            // các outer group chờ template tải xong
-let assetsP = null;
-function loadAssets() {
-  if (!assetsP) assetsP = import('./assets.js').catch(() => null);
-  return assetsP;
+// Xe người chơi dùng hình học xe ga tự dựng chung với giao thông; không phụ thuộc GLB đã gỡ vì bản quyền.
+// Kênh PAINT của kit lấy instanceColor; mesh đơn lẻ cần ghi màu sơn thẳng vào vertex color.
+let motoGeometry = null;
+function playerMotoGeometry() {
+  if (motoGeometry) return motoGeometry;
+  const g = motorbikeGeometry('scooter', { rider: 'none', det: 2 });
+  const kit = g.getAttribute('aKit'), color = g.getAttribute('color');
+  const paint = new THREE.Color(0x5283a2);
+  for (let i = 0; i < kit.count; i++) if (Math.abs(kit.getX(i) - 1) < 0.1) {
+    kit.setX(i, 0);
+    color.setXYZ(i, color.getX(i) * paint.r, color.getY(i) * paint.g, color.getZ(i) * paint.b);
+  }
+  kit.needsUpdate = color.needsUpdate = true;
+  return (motoGeometry = g);
 }
-function flushMotoPending() {
-  for (const outer of motoPending) outer.add(motoTemplate.clone(true));
-  motoPending.length = 0;
-}
-function normalizeMoto(gltf) {
-  const model = gltf.scene;
-  const box = new THREE.Box3().setFromObject(model);
-  const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
-  const lenX = Math.max(1e-3, box.max.x - box.min.x);   // trục dài mô hình (đầu xe ở −X)
-  const s = 1.98 / lenX;             // Honda Cub thật ~1.95–2.0 m
-  model.position.set(-cx, -box.min.y, -cz);   // tâm XZ, bánh chạm y=0
-  const pivot = new THREE.Group();
-  pivot.add(model);
-  pivot.rotation.y = Math.PI / 2;    // đầu xe (−X) → +Z (hướng tiến trong game)
-  pivot.scale.setScalar(s);
-  pivot.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
-  return pivot;
-}
-function attachMoto(outer) {
-  outer.add(motoTemplate.clone(true));
-}
-function makeMotoFallback() {   // dự phòng khi GLB lỗi mạng — khối tối giản, KHÔNG để xe tàng hình
-  const p = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.0, 4, 8), mat(0xd8332a));
-  body.rotation.x = Math.PI / 2; body.position.set(0, 0.7, 0); p.add(body);
-  for (const z of [0.75, -0.75]) { const w = wheel(0.32, 0.14); w.position.set(0, 0.32, z); p.add(w); }
-  return p;
-}
-(function loadMoto() {
-  loadAssets().then((A) => {
-    // BẢN QUYỀN 21/10/2026: moto.glb dựng từ ảnh sản phẩm có thương hiệu → gỡ; dùng xe tự dựng (chờ bản thủ tục đẹp hơn).
-    if (!A || A.IP_REMOVED.has('assets/moto.glb')) { motoTemplate = makeMotoFallback(); flushMotoPending(); return; }
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    loader.load(ASSET_BASE + 'moto.glb', (gltf) => {
-      if (A.shrinkTexturesForMobile) A.shrinkTexturesForMobile(gltf.scene);
-      motoTemplate = normalizeMoto(gltf);
-      flushMotoPending();
-    }, undefined, (err) => {
-      console.error('moto.glb', err);
-      motoTemplate = makeMotoFallback();          // clone-able group
-      flushMotoPending();
-    });
-  });
-})();
-
 function wheel(r, w) {
   const g = new THREE.Group();
   const tire = new THREE.Mesh(new THREE.TorusGeometry(r * 0.78, r * 0.24, 8, 14), mat(0x24262a));
@@ -89,12 +45,11 @@ function blobShadow(r) {
 }
 
 function makeMotorbike() {
-  // Mô hình Meshy ảnh-thật (Honda Cub đỏ). Xe chạy = di chuyển GROUP ngoài, không đụng geometry.
   const g = new THREE.Group();
   g.add(blobShadow(0.95));
-  if (motoTemplate) attachMoto(g);
-  else motoPending.push(g);       // template chưa tải xong → gắn sau
-  // yên xe thật ~0.72 m; công thức đặt nhân vật (main.js): hip_world = pos.y + seatY + 0.09
+  const body = new THREE.Mesh(playerMotoGeometry(), kitMaterial({ name: 'veh', std: TIER >= 2 }));
+  body.name = 'player_motorbike'; body.castShadow = true; body.receiveShadow = true;
+  g.add(body);
   return { mesh: g, ...seatOf('motorbike') };
 }
 // XE V2: chỗ người lái lấy từ bảng ghế dùng chung (js/vehseats.js)
