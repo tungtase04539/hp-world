@@ -21,7 +21,10 @@ const server=http.createServer(async(req,res)=>{
   else if(req.url==='/jobs'){
    clock=Math.max(clock,Date.now()+1000);
    for(let i=0;i<3;i++)await db.query("INSERT INTO job_contracts(account_id,offer_id,job_id,status,finished_at,expires_at) VALUES($1,$2,'shipper','done',$3,$4)",[id,randomUUID(),new Date(clock),new Date(clock+86400000)]);
+   await createQuest3Store(db).walletEntry(id,{key:`fixture-earned:${id}`,source:'job_wage',amount:3000});
    data={ok:true};
+  } else if(req.url==='/season-title'){
+   await db.query("INSERT INTO game.club_items(account_id,item_id,badge) SELECT $1,'season-2-title',c.badge FROM game.clubs c JOIN game.club_members m ON m.club_id=c.id WHERE m.account_id=$1 ON CONFLICT DO NOTHING",[id]);data={ok:true};
   } else if(req.url==='/state')data=await clubs.state(id);
   else if(req.url==='/command')data=await clubs.command(id,b);
   else throw Error('unknown_path');

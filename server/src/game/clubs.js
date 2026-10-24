@@ -217,7 +217,9 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
       if(b.kind==='enter') {
        const p=await near(id,e.kind==='music'?'opera':'station');
        if(e.kind==='race')requireThat([4,5,12,13].includes(p.mode),'vehicle_required',403);
-       await q.query('INSERT INTO game.club_entries(event_id,account_id,club_id,identity_key,progress) VALUES($1,$2,$3,$4,$5) ON CONFLICT(event_id,account_id) DO NOTHING',[e.id,id,c.id,key||null,json({next:0,start:now(),last:now(),x:p.x,z:p.z,epoch:p.epoch})]);
+       await q.query(`INSERT INTO game.club_entries(event_id,account_id,club_id,identity_key,progress) VALUES($1,$2,$3,$4,$5) ON CONFLICT(event_id,account_id) DO UPDATE SET progress=CASE WHEN $6 THEN game.club_entries.progress || jsonb_build_object('epoch',EXCLUDED.progress->'epoch','last',EXCLUDED.progress->'last','x',EXCLUDED.progress->'x','z',EXCLUDED.progress->'z') ELSE jsonb_set(EXCLUDED.progress,'{raceStart}',COALESCE(game.club_entries.progress->'raceStart',game.club_entries.progress->'start')) END
+         WHERE (NOT game.club_entries.finished OR $6) AND game.club_entries.club_id=EXCLUDED.club_id
+         AND game.club_entries.progress->'epoch' IS DISTINCT FROM EXCLUDED.progress->'epoch'`,[e.id,id,c.id,key||null,json({next:0,start:now(),last:now(),x:p.x,z:p.z,epoch:p.epoch}),e.kind==='relay']);
       } else {
        const r=await q.one('SELECT * FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[e.id,id]);requireThat(r,'entry_required',403);
        requireThat(r.club_id===c.id,'club_changed',403);
@@ -245,7 +247,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
          for(const a of companions){const ap=await position?.(a.account_id);if(ap&&now()-ap.at<2000&&Math.hypot(ap.x-p.x,ap.z-p.z)<30)nearby++;}
          requireThat(nearby>=2,'gather_together',409);
         }
-        const score=finished?(e.kind==='relay'?(n+1)*10:e.kind==='race'?Math.max(1,1000-Math.floor((now()-r.progress.start)/1000)):100):0;
+        const score=finished?(e.kind==='relay'?(n+1)*10:e.kind==='race'?Math.max(1,1000-Math.floor((now()-(r.progress.raceStart??r.progress.start))/1000)):100):0;
         await q.query('UPDATE game.club_entries SET progress=$3,finished=$4,score=$5 WHERE event_id=$1 AND account_id=$2',[e.id,id,json({...r.progress,next:n+1,last:now(),x:p.x,z:p.z}),finished,score]);
         if(finished&&(e.kind!=='relay'||n===0)) {
          // Per-account weekly activity budget prevents schedule farming.
@@ -272,12 +274,13 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
  }
  async function state(id) {
   const m=await db.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
-  const [clubs,merit,items,invitations,ranking]=await Promise.all([
+  const [clubs,merit,items,invitations,ranking,leasedClubs]=await Promise.all([
    db.query("SELECT c.*,EXISTS(SELECT 1 FROM game.club_loadout l JOIN game.club_members m USING(account_id) WHERE m.club_id=c.id AND l.slot='furniture') AS furnished FROM game.clubs c ORDER BY COALESCE(c.id=$1,false) DESC,EXISTS(SELECT 1 FROM game.club_requests r WHERE r.club_id=c.id AND r.account_id=$2 AND r.expires_at>$3) DESC,points DESC,id LIMIT 100",[m?.club_id??null,id,new Date(now())]),
    db.one('SELECT balance FROM game.club_merit WHERE account_id=$1',[id]),
    db.query('SELECT * FROM game.club_items WHERE account_id=$1',[id]),
    db.query('SELECT * FROM game.club_requests WHERE account_id=$1 AND expires_at>$2 ORDER BY expires_at LIMIT 100',[id,new Date(now())]),
    db.query('SELECT s.*,c.name,c.badge FROM game.club_seasons s JOIN game.clubs c ON c.id=s.club_id WHERE season=$1 ORDER BY score DESC,club_id LIMIT 100',[seasonAt(now())]),
+   db.query("SELECT c.*,EXISTS(SELECT 1 FROM game.club_loadout l JOIN game.club_members m USING(account_id) WHERE m.club_id=c.id AND l.slot='furniture') AS furnished FROM game.clubs c WHERE headquarters IS NOT NULL AND lease_until>$1 ORDER BY id LIMIT 3",[new Date(now())]),
   ]);
   let members=[],events=[],log=[],requests=[],weekly={n:0};
   if(m)[members,events,log,requests,weekly]=await Promise.all([
@@ -293,7 +296,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
    db.query("SELECT en.club_id,c.name,c.badge,MAX((en.progress->>'next')::int) AS checkpoints FROM game.club_entries en JOIN game.club_events ev ON ev.id=en.event_id JOIN game.clubs c ON c.id=en.club_id WHERE ev.kind='reputation' AND ev.season=$1 GROUP BY en.club_id,c.name,c.badge ORDER BY en.club_id LIMIT 40",[seasonAt(now())]),
   ]);
   const flags=claims.rows.flatMap(r=>CLUB_CLUES.slice(0,r.checkpoints??0).flatMap(clue=>{const p=pointMap.get(clue.point);return p?[{clubId:r.club_id,name:r.name,badge:r.badge,point:p.id,x:p.x,z:p.z}]:[];}));
-  return {accountId:id,member:m,clubs:clubs.rows,merit:merit?.balance??0,items:items.rows,loadout:loadout.rows,entries:entries.rows,trophies:trophies.rows,flags,invitations:invitations.rows,members,events,log,requests,weekly:{progress:Math.min(20,weekly.n),target:20},ranking:ranking.rows,season:seasonAt(now()),headquarters,catalog:CLUB_ITEMS,activities:CLUB_ACTIVITIES,serverAt:now()};
+  return {accountId:id,member:m,clubs:clubs.rows,leasedClubs:leasedClubs.rows,merit:merit?.balance??0,items:items.rows,loadout:loadout.rows,entries:entries.rows,trophies:trophies.rows,flags,invitations:invitations.rows,members,events,log,requests,weekly:{progress:Math.min(20,weekly.n),target:20},ranking:ranking.rows,season:seasonAt(now()),headquarters,catalog:CLUB_ITEMS,activities:CLUB_ACTIVITIES,serverAt:now()};
  }
  // Safe to run on a low-frequency maintenance timer; never the game tick.
  async function rewardSeasons() {
@@ -313,8 +316,12 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
  async function settleExpired(){return db.tx(async q=>{await q.query('SELECT pg_advisory_xact_lock(901003)');const expired=(await q.query('SELECT * FROM game.club_events WHERE ends_at<=$1 AND NOT settled ORDER BY ends_at,id LIMIT 100 FOR UPDATE',[new Date(now())])).rows;for(const e of expired)await settle(q,e);return expired.length;});}
  async function erase(q,id) {
   const m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
+  if(m)await q.one('SELECT id FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[m.club_id]);
+  const affected=(await q.query('SELECT e.id,e.settled FROM game.club_events e WHERE EXISTS(SELECT 1 FROM game.club_entries en WHERE en.event_id=e.id AND en.account_id=$1) OR EXISTS(SELECT 1 FROM game.club_votes v WHERE v.event_id=e.id AND (v.account_id=$1 OR v.candidate=$1)) ORDER BY e.id FOR UPDATE',[id])).rows;
+  const removed=(await q.query('DELETE FROM game.club_votes WHERE account_id=$1 OR candidate=$1 RETURNING event_id,candidate',[id])).rows;
+  for(const e of affected.filter(e=>!e.settled))for(const candidate of new Set(removed.filter(v=>v.event_id===e.id).map(v=>v.candidate)))
+   await q.query('UPDATE game.club_entries SET score=(SELECT count(*) FROM game.club_votes WHERE event_id=$1 AND candidate=$2) WHERE event_id=$1 AND account_id=$2',[e.id,candidate]);
   if(m){
-   await q.one('SELECT id FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[m.club_id]);
    await q.query('DELETE FROM game.club_members WHERE account_id=$1',[id]);
    if(m.role==='leader'){
     const members=(await roster(q,m.club_id)).sort((a,b)=>roles.indexOf(b.role)-roles.indexOf(a.role)||new Date(a.joined_at)-new Date(b.joined_at));
@@ -323,7 +330,6 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
    }
   }
   for(const table of ['club_requests','club_receipts','club_merit','club_items','club_entries','club_weekly'])await q.query(`DELETE FROM game.${table} WHERE account_id=$1`,[id]);
-  await q.query('DELETE FROM game.club_votes WHERE account_id=$1 OR candidate=$1',[id]);
   await q.query("UPDATE game.club_ledger SET account_id=NULL,event_key='erased:'||id::text WHERE account_id=$1",[id]);
   await q.query("UPDATE game.club_log SET actor=NULL WHERE actor=$1",[id]);
   await q.query("UPDATE game.club_log SET detail=detail-'target' WHERE detail->>'target'=$1",[id]);

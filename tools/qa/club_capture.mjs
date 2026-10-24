@@ -18,6 +18,22 @@ try{
  await b.evaluate(()=>call('jobs',{}));await b.getByRole('button',{name:'Ghi công việc đã làm',exact:true}).click();await b.getByText('3/20',{exact:true}).waitFor();
  await b.getByRole('button',{name:'Đồ hội',exact:true}).click();await b.getByRole('button',{name:'Đổi đồ',exact:true}).first().click();await b.getByRole('button',{name:'Đã có',exact:true}).waitFor();
  await b.getByRole('button',{name:'Dùng đồ này',exact:true}).click();await b.waitForFunction(async()=>{const s=await call('state');return s.loadout.some(x=>x.item_id==='uniform');});
+ // Server commits, response is lost, app closes before the result: reload retries same UUID.
+ await b.getByRole('button',{name:'Hội',exact:true}).click();
+ await b.getByLabel('Tiền trong game',{exact:true}).fill('1000');
+ await b.evaluate(()=>{const original=window.call;window.call=async(path,body)=>{const r=await original(path,body);if(path==='command'&&body.kind==='donate'){window.lostRequest=body;return {ok:false,error:'network'};}return r;};});
+ await b.getByRole('button',{name:'Góp quỹ',exact:true}).click();
+ await b.getByRole('button',{name:'Gửi lại lượt này',exact:true}).waitFor();
+ const uncertain=await b.evaluate(()=>({body:lostRequest,key:localStorage.getItem(`hp3d.club.pending.v1:${new URLSearchParams(location.search).get('account')}`)}));
+ assert.equal(JSON.parse(uncertain.key).reqId,uncertain.body.reqId);
+ await b.reload();await b.getByRole('button',{name:'Gửi lại lượt này',exact:true}).click();
+ await b.waitForFunction(async()=>{const s=await call('state');return !localStorage.getItem(`hp3d.club.pending.v1:${s.accountId}`);});
+ assert.equal((await b.evaluate(()=>call('state'))).clubs.find(c=>c.id===cid).fund,1000);
+ await b.evaluate(()=>call('season-title',{}));await b.evaluate(()=>remount());
+ await b.getByRole('button',{name:'Đồ hội',exact:true}).click();
+ await b.getByRole('article').filter({has:b.getByText('Danh hiệu mùa 2',{exact:true})}).getByRole('button',{name:'Dùng đồ này',exact:true}).click();
+ await b.locator('header').getByText('Danh hiệu mùa 2',{exact:true}).waitFor();
+ report.checks.push('lost response + app reload retries original UUID without double donation; season reward equip and visible title');
  report.checks.push('two browser clients: create, invite, accept, weekly DB jobs, redeem and equip bound uniform');
  for(const activity of ['race','treasure']){
   const info=await (await fetch('http://127.0.0.1:9731/fixture')).json();

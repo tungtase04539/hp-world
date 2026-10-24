@@ -7,7 +7,7 @@ export function createClubWorld(ctx) {
  let signature='',flagSignature='',dead=false,version=0;
  const clear=target=>{for(const group of [...target.children]){group.traverse(o=>{if(o.material){o.material.map?.dispose();o.material.dispose();}if(o.isInstancedMesh)o.dispose();if(o.userData.clubDynamic)o.geometry?.dispose();});group.removeFromParent();}};
  async function apply(state){
-  const live=state.clubs.filter(c=>c.headquarters&&Date.parse(c.lease_until)>state.serverAt).slice(0,3);
+  const live=(state.leasedClubs??state.clubs).filter(c=>c.headquarters&&Date.parse(c.lease_until)>state.serverAt).slice(0,3);
   const key=JSON.stringify([live.map(c=>[c.id,c.name,c.badge,c.level,c.headquarters,c.notice,c.furnished]),state.trophies]),flagKey=JSON.stringify(state.flags||[]);
   const hqChanged=signature!==key,flagsChanged=flagSignature!==flagKey;if(!hqChanged&&!flagsChanged)return;
   const mine=++version;if(hqChanged)clear(hqRoot);if(flagsChanged)clear(flagRoot);

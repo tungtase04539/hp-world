@@ -9,6 +9,10 @@ node tools/qa/club_fixture.mjs > "$out/fixture.log" 2>&1 &
 fixture=$!
 trap 'kill "$static" "$fixture" 2>/dev/null || true' EXIT
 node -e "let n=0; const check=()=>Promise.all([fetch('http://127.0.0.1:9731/fixture'),fetch('http://127.0.0.1:9730/tools/qa/club.html')]).then(rs=>{if(rs.some(r=>!r.ok))throw Error();}).catch(e=>{if(++n>100)process.exit(1);setTimeout(check,200)});check()"
+if [[ "${1:-}" == "--software-browser" ]]; then
+ node tools/qa/club_capture.mjs --software > "$out/browser-cpu.log" 2>&1
+ exit
+fi
 if [[ "${1:-}" == "--software-render" ]]; then
  node tools/qa/club_render.mjs --software > "$out/render-cpu.log" 2>&1
  node tools/qa/club_render.mjs --software --lite > "$out/render-cpu-lite.log" 2>&1

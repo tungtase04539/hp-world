@@ -67,9 +67,18 @@ test('D10 durable clubs: rights, ledger, anti-abuse, competitions and seasons',a
   loc={x:100,z:0,epoch:1};clock+=100;
   await assert.rejects(cmd(member,'step',{eventId:ev}),{code:'checkpoint_range'});
   loc={x:0,z:0,epoch:2};clock+=5000;await assert.rejects(cmd(member,'step',{eventId:ev}),{code:'movement_invalid'});
-  loc.epoch=1;
-  for(const p of [points[0],points[1],points[2],points[0]]){clock+=10000;loc={...p,epoch:1};await cmd(member,'step',{eventId:ev});}
+  const original=(await db.one('SELECT progress FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,member])).progress.start;
+  loc={...points[1],epoch:2};await assert.rejects(cmd(member,'enter',{eventId:ev}),{code:'checkpoint_range'});
+  loc={...points[0],epoch:2};await cmd(member,'enter',{eventId:ev});
+  const restarted=(await db.one('SELECT progress FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,member])).progress;
+  assert.equal(restarted.epoch,2);assert.equal(restarted.next,0);assert.equal(restarted.raceStart,original);
+  clock+=5000;await cmd(member,'enter',{eventId:ev});
+  assert.equal((await db.one('SELECT progress FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,member])).progress.start,restarted.start);
+  for(const p of [points[0],points[1],points[2],points[0]]){clock+=10000;loc={...p,epoch:2};await cmd(member,'step',{eventId:ev});}
   await assert.rejects(cmd(member,'step',{eventId:ev}),{code:'already_finished'});
+  loc={...points[0],epoch:3};await cmd(member,'enter',{eventId:ev});
+  assert.equal((await db.one('SELECT progress FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,member])).progress.epoch,2);
+  assert.equal((await db.one("SELECT count(*)::int AS n FROM game.club_ledger WHERE event_key=$1",[`activity:${ev}:${member}`])).n,1);
   clock+=20*60000;await cmd(member,'settle',{eventId:ev});await cmd(member,'settle',{eventId:ev});
   const result=await db.one('SELECT score FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,member]);
   assert.equal((await db.one('SELECT score FROM game.club_seasons WHERE club_id=$1',[club])).score,result.score);
@@ -104,8 +113,8 @@ test('D10 durable clubs: rights, ledger, anti-abuse, competitions and seasons',a
 
 test('D10 capacity, rank identity, votes, relay and automated settlement',async t=>{
  const db=await createDb({driver:'pglite',pgliteDir:'memory'});await migrate(db);
- let clock=Date.now(),point='station';const points=[{id:'station',x:0,z:0},{id:'opera',x:100,z:0},{id:'quanhoa',x:100,z:100}],keys=new Map();
- const clubs=createClubs({db,now:()=>clock,points,identity:async(q,id)=>keys.get(id),position:async()=>({...points.find(p=>p.id===point),at:clock,epoch:1,mode:13}),photo:{ownsInGame:async(q,id,key)=>key===`photo:${id}`}});
+ let clock=Date.now(),point='station',epoch=1;const points=[{id:'station',x:0,z:0},{id:'opera',x:100,z:0},{id:'quanhoa',x:100,z:100}],keys=new Map();
+ const clubs=createClubs({db,now:()=>clock,points,identity:async(q,id)=>keys.get(id),position:async()=>({...points.find(p=>p.id===point),at:clock,epoch,mode:13}),photo:{ownsInGame:async(q,id,key)=>key===`photo:${id}`}});
  const account=async()=>(await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id;
  const cmd=(id,kind,data={})=>clubs.command(id,{reqId:randomUUID(),kind,...data});
  const leader=await account(),one=await account(),two=await account(),alt=await account();
@@ -123,6 +132,18 @@ test('D10 capacity, rank identity, votes, relay and automated settlement',async 
    await assert.rejects(cmd(one,'vote',{eventId:ev,target:one}),{code:'bad_vote'});
    await cmd(two,'vote',{eventId:ev,target:one});await assert.rejects(cmd(two,'vote',{eventId:ev,target:one}),e=>e.code==='23505');
    assert.equal((await db.one('SELECT score FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,one])).score,1);
+   await db.tx(q=>clubs.erase(q,two));
+   assert.equal((await db.one('SELECT count(*)::int AS n FROM game.club_votes WHERE event_id=$1',[ev])).n,0);
+   assert.equal((await db.one('SELECT score FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,one])).score,0);
+   // Settled results remain historical even when evidence must be erased.
+   await cmd(leader,'vote',{eventId:ev,target:one});
+   await db.query('UPDATE game.club_events SET settled=true WHERE id=$1',[ev]);
+   await db.tx(q=>clubs.erase(q,leader));
+   assert.equal((await db.one('SELECT score FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,one])).score,1);
+   // Restore membership for the independent scenarios below.
+   await db.query("INSERT INTO game.club_members(account_id,club_id,role) VALUES($1,$2,'member'),($3,$2,'member')",[leader,club,two]);
+   await db.query("UPDATE game.club_members SET role='member' WHERE club_id=$1",[club]);
+   await db.query("UPDATE game.club_members SET role='leader' WHERE account_id=$1",[leader]);
   });
   await t.test('relay scores delivery work during its 20 minute window, rejects fast claims, settles unattended once',async()=>{
    const ev=(await cmd(leader,'schedule',{activity:'relay',startsAt:new Date(clock).toISOString(),ranked:true})).eventId;
@@ -130,9 +151,24 @@ test('D10 capacity, rank identity, votes, relay and automated settlement',async 
    clock+=1000;await assert.rejects(cmd(one,'step',{eventId:ev}),{code:'relay_too_fast'});
    for(const p of ['station','opera','quanhoa']){point=p;clock+=61000;await cmd(one,'step',{eventId:ev});}
    assert.equal((await db.one('SELECT score FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,one])).score,30);
+   epoch=2;point='station';clock+=61000;
+   await assert.rejects(cmd(one,'step',{eventId:ev}),{code:'movement_invalid'});
+   await cmd(one,'enter',{eventId:ev});clock+=1000;
+   await cmd(one,'step',{eventId:ev});
+   assert.equal((await db.one('SELECT score FROM game.club_entries WHERE event_id=$1 AND account_id=$2',[ev,one])).score,40);
+   assert.equal((await db.one("SELECT count(*)::int AS n FROM game.club_ledger WHERE event_key=$1",[`activity:${ev}:${one}`])).n,1);
+
    clock+=1200000;await clubs.settleExpired();await clubs.settleExpired();
-   assert.equal((await db.one('SELECT score FROM game.club_seasons WHERE club_id=$1',[club])).score,30);
+   assert.equal((await db.one('SELECT score FROM game.club_seasons WHERE club_id=$1',[club])).score,40);
    await assert.rejects(cmd(one,'step',{eventId:ev}),{code:'event_closed'});
+  });
+  await t.test('public leased frontage survives top-100 directory truncation',async()=>{
+   await db.query("UPDATE game.clubs SET headquarters='front-opera',lease_until=$2 WHERE id=$1",[club,new Date(clock+86400000)]);
+   for(let i=0;i<101;i++)await db.query("INSERT INTO game.clubs(id,name,badge,points) VALUES($1,$2,'{}',10000)",[randomUUID(),`Public ${i}`]);
+   const visitor=await account(),state=await clubs.state(visitor);
+   assert.equal(state.clubs.length,100);assert.ok(!state.clubs.some(c=>c.id===club));
+   assert.equal(state.leasedClubs.length,1);assert.equal(state.leasedClubs[0].id,club);
+   clock+=86400001;assert.equal((await clubs.state(visitor)).leasedClubs.length,0);
   });
   await t.test('last membership slot serialized; upgrade and rent use fund ledger only; erasure transfers leadership',async()=>{
    for(let i=0;i<15;i++){const id=await account();await db.query("INSERT INTO game.club_members(account_id,club_id,role) VALUES($1,$2,'member')",[id,club]);}

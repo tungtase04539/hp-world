@@ -20,10 +20,11 @@ try{
   const extension=renderer.getContext().getExtension('WEBGL_debug_renderer_info'),gpu=extension?renderer.getContext().getParameter(extension.UNMASKED_RENDERER_WEBGL):'';
   const world=createClubWorld({scene,surfaceY:()=>0});const hqs=[-6,0,6].map((x,i)=>({id:'front-'+i,x,z:-3,yaw:0}));
   const state={serverAt:Date.now(),headquarters:hqs,trophies:[{club_id:'c0'}],clubs:hqs.map((h,i)=>({id:'c'+i,name:'Hội phố '+i,badge:{part:['flower','anchor','wave'][i],color:'#168b88'},level:10,furnished:true,headquarters:h.id,lease_until:new Date(Date.now()+86400000).toISOString(),notice:'Ghé ngồi cùng nhé.'}))};
+  state.leasedClubs=state.clubs;state.clubs=[];
   const parts=['flower','anchor','wave','motorbike','camera','music'];state.flags=Array.from({length:120},(_,i)=>({clubId:'flag-'+i,point:'point-'+i%3,x:(i%12-6)*1.2,z:-5-Math.floor(i/12)*1.2,badge:{part:parts[i%6],color:'#168b88'}}));
   camera.position.set(0,4,17);camera.lookAt(0,2,-3);
-  const start=performance.now();await world.apply(state);renderer.render(scene,camera);const calls=renderer.info.render.calls,textures=renderer.info.memory.textures;
-  for(let i=0;i<10;i++){state.clubs[0].notice='Lịch hội '+i;await world.apply(state);renderer.render(scene,camera);}
+  const start=performance.now();await world.apply(state);if(scene.getObjectByName('club-frontages').children[0].children.length!==3)throw Error('public leases omitted');renderer.render(scene,camera);const calls=renderer.info.render.calls,textures=renderer.info.memory.textures;
+  for(let i=0;i<10;i++){state.leasedClubs[0].notice='Lịch hội '+i;await world.apply(state);renderer.render(scene,camera);}
   const after=renderer.info.memory.textures,ms=performance.now()-start;window.renderState.world=world;
   return {gpu,tier:(await import('/js/device.js')).TIER,baseline,uniform,banners:{calls,textures,after,updatesMs:ms},n1:player.n1Status()};
  });

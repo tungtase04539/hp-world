@@ -1,3 +1,4 @@
+import {clubPending,saveClubPending,clearClubPending,clubItemLabel} from './club_pending.js';
 import { CLUB_ITEMS, CLUB_ACTIVITIES, BADGE_COLORS, BADGE_PARTS, capacity, CLUB_CLUES } from './shared/club.js';
 import { badgeURL } from './club_badge.js';
 import { icon, openDialog, toast } from './ui/port-kit.js';
@@ -9,6 +10,8 @@ import {registerModal} from './ui.js';
 
 const errors={
  not_eligible:['Hội dành cho người chơi từ 16 tuổi.','Clubs are for players aged 16+.'],
+ movement_invalid:['Vị trí vừa được máy chủ sửa. Về điểm xuất phát và bấm Tham gia để bắt đầu lại lượt chưa hoàn thành; thời gian đua vẫn tính từ đầu.','Position corrected. Return to the start and Join again to restart an unfinished attempt; race time still counts from the original start.'],
+ pending_storage:['Chưa lưu được mã giao dịch. Cho phép bộ nhớ trình duyệt rồi thử lại nhé.','Cannot save the request. Enable browser storage and try again.'],
  network:['Mất mạng rồi, thử lại nhé.','Connection lost. Try again.'],
  insufficient_merit:['Chưa đủ công trạng rồi.','Not enough merit.'],
  insufficient_funds:['Ví chưa đủ tiền.','Not enough money.'],insufficient_fund:['Quỹ hội chưa đủ.','Club fund is too low.'],
@@ -48,23 +51,26 @@ export function mountClub(container,ctx={}) {
  function card(title){const c=make('article');c.className='pc-card';make('h3',title,c);return c;}
  function emblem(b,parent){const i=make('img','',parent);i.src=badgeURL(b);i.width=i.height=48;i.alt=tr('Huy hiệu hội','Club badge');}
  async function act(kind,data={}){
-  if(pending)return;generation++;pending={reqId:crypto.randomUUID(),kind,...data};
+  if(pending||!state?.accountId)return;generation++;
+  try{pending=saveClubPending(state.accountId,{reqId:crypto.randomUUID(),kind,...data});}catch{status(errors.pending_storage[en?1:0]);return;}
   await transmit();
  }
  async function transmit(){
-  const body=pending,r=await request(body);if(disposed)return;
+  const body=pending;if(!body)return;let r;try{r=await request(body);}catch{r={ok:false,error:'network'};}if(disposed)return;
   if(!r.ok&&r.error==='network'){status(tr('Mạng chập chờn. Gửi lại cùng lượt để khỏi tính hai lần nhé.','Connection uncertain. Retry the same request to avoid duplicate charges.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);return;}
-  pending=null;
+  clearClubPending(state.accountId,body.reqId);pending=null;
   if(!r.ok){const msg=errors[r.error||r.code]||[tr('Chưa làm được, kiểm tra lại nhé.','Could not complete this. Please check and retry.'), 'Could not complete this. Please check and retry.'];status(msg[en?1:0]);return;}
   if(body.kind==='mic'){const voice=ctx.clubVoice??ctx.game?.clubVoice;if(!voice?.join){status(errors.voice_unavailable[en?1:0]);return;}try{await voice.join(r);}catch{status(errors.voice_unavailable[en?1:0]);return;}}
   await refresh();
  }
  function status(msg){if(disposed)return;let s=container.querySelector('[role=status]');if(!s){s=make('p');s.role='status';}s.textContent=msg;}
- async function refresh(){const mine=generation,r=await request();if(disposed||mine!==generation)return;if(!r.ok){renderOffline();return;}state=r;const uniform=r.loadout?.find(x=>x.slot==='uniform');ctx.game?.player?.setClubUniform?.(uniform?.badge??null);ctx.player?.setClubUniform?.(uniform?.badge??null);(ctx.game?.clubDecorations||ctx.clubDecorations)?.set(r.loadout);render();remind(r,ctx,container,en);ctx.onClubState?.(r);}
+ async function refresh(){const mine=generation,r=await request();if(disposed||mine!==generation)return;if(!r.ok){renderOffline();return;}state=r;try{pending=clubPending(r.accountId);}catch{status(errors.pending_storage[en?1:0]);return;}const uniform=r.loadout?.find(x=>x.slot==='uniform');ctx.game?.player?.setClubUniform?.(uniform?.badge??null);ctx.player?.setClubUniform?.(uniform?.badge??null);(ctx.game?.clubDecorations||ctx.clubDecorations)?.set(r.loadout);render();remind(r,ctx,container,en);ctx.onClubState?.(r);}
  function renderOffline(){container.replaceChildren();make('h2',tr('Hội phố mình','Our street clubs'));make('p',tr('Vào máy chủ để gặp hội nhé. Tiến độ hội được giữ trên tài khoản.','Join a server to meet your club. Progress stays with your account.'));btn(container,tr('Thử lại','Retry'),refresh);}
  function render(){
   const focus=container.contains(document.activeElement);if(focus&&document.activeElement.matches('input,select,textarea'))return;
   container.replaceChildren();const h=make('header');h.className='club-header';h.append(icon('club'));make('h2',tr('Hội phố mình','Our street clubs'),h);
+  if(pending){make('p',tr('Có lượt chưa rõ kết quả. Gửi lại cùng mã trước khi làm việc mới.','A request has an uncertain result. Retry it before starting another action.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);}
+  const title=state.loadout?.find(x=>x.slot==='title');if(title)make('p',clubItemLabel(title.item_id,en),h);
   const c=state.clubs.find(c=>c.id===state.member?.club_id), m=state.member;
   if(c){emblem(c.badge,h);make('p',`${c.name} · ${tr('Cấp','Level')} ${c.level} · ${state.members.length}/${capacity(c.level)}`,h);make('p',`${tr('Công trạng','Merit')}: ${state.merit} · ${tr('Quỹ','Fund')}: ${c.fund}`,h);}
   const nav=make('nav');nav.className='club-actions';
@@ -118,6 +124,7 @@ export function mountClub(container,ctx={}) {
     const owned=state.items.some(x=>x.item_id===item.id);btn(r,owned?tr('Đã có','Owned'):tr('Đổi đồ','Redeem'),()=>act('buy',{item:item.id}),owned||c.level<item.level||state.merit<item.cost);
     if(owned){btn(r,tr('Dùng đồ này','Use this item'),()=>act('equip',{item:item.id}));if(item.id==='salute')btn(r,tr('Chào anh em','Salute your club'),()=>ctx.net?.social?.emote?.(2));}
    }
+   for(const item of state.items.filter(x=>!CLUB_ITEMS.some(c=>c.id===x.item_id))){const r=card(clubItemLabel(item.item_id,en));make('p',tr('Phần thưởng gắn tài khoản.','Account-bound reward.'),r);btn(r,tr('Dùng đồ này','Use this item'),()=>act('equip',{item:item.item_id}));}
   } else if(tab==='events') {
    if(m.role!=='member'){
     const r=card(tr('Hẹn anh em','Plan a gathering')),activity=select(r,tr('Hoạt động','Activity'),CLUB_ACTIVITIES.map(x=>[x.id,x[en?'en':'vi']]));
