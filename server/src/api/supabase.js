@@ -51,6 +51,20 @@ export function registerSupabase(app, { deleteUser } = {}) {
       await q.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['supabase:' + p.sub]);
       if (await q.one('SELECT 1 FROM revoked_supabase_subjects WHERE subject_hash=$1', [subjectHash(p.sub)])) throw httpError(401, 'unauthorized');
       let row = await q.one(`SELECT a.*, c.nickname, c.discriminator, c.display_name FROM supabase_accounts s JOIN accounts a ON a.id=s.account_id LEFT JOIN characters c ON c.account_id=a.id WHERE s.subject=$1`, [p.sub]);
+      // D14 may already have a character with this Auth UUID before D9's mapping table was installed.
+      // Only the signed sub can adopt that exact id; never move an unrelated character or its economy.
+      if (!row) {
+        const legacy = await q.one(`SELECT a.*,c.nickname,c.discriminator,c.display_name FROM accounts a LEFT JOIN characters c ON c.account_id=a.id WHERE a.id=$1`,[p.sub]);
+        if (legacy) {
+          if (current && legacy.id !== current.sub) throw httpError(409,'identity_conflict');
+          if (legacy.status !== 'active') throw httpError(403,'banned');
+          if (!['16-17','18+'].includes(legacy.age_band)) throw httpError(403,'age_blocked');
+          if (b.policyVersion !== POLICY_VERSION || b.acceptTerms !== true) throw httpError(400,'terms_required');
+          await q.query('INSERT INTO supabase_accounts(subject,account_id) VALUES($1,$1)',[p.sub]);
+          await q.query('INSERT INTO account_terms(account_id,version,accepted_at) VALUES($1,$2,now()) ON CONFLICT DO NOTHING',[p.sub,POLICY_VERSION]);
+          row = legacy;
+        }
+      }
       if (current && (!row || row.id !== current.sub)) throw httpError(409, 'identity_conflict');
       if (!row) {
         const band = ageFromYear(b.birthYear);
@@ -77,6 +91,7 @@ export function registerSupabase(app, { deleteUser } = {}) {
         await q.query('INSERT INTO account_terms(account_id,version,accepted_at) VALUES($1,$2,now())', [row.id, POLICY_VERSION]);
       }
       if (row.status !== 'active') throw httpError(403, 'banned');
+      if (!['16-17','18+'].includes(row.age_band)) throw httpError(403,'age_blocked');
       const google = p.is_anonymous === false && Array.isArray(p.app_metadata?.providers) && p.app_metadata.providers.includes('google');
       await q.query('UPDATE supabase_accounts SET google_linked=$2 WHERE subject=$1', [p.sub, google]);
       await q.query('UPDATE accounts SET google_linked_at=CASE WHEN $2 THEN COALESCE(google_linked_at,now()) ELSE NULL END WHERE id=$1', [row.id, google]);

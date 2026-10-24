@@ -28,7 +28,8 @@ export function saveCharacter(session, { getClient = identityClient } = {}) {
         if (r.ok) { linked = r.googleLinked; root.hidden = linked; }
       }
     } catch (e) {
-      if (['identity_already_exists','identity_already_linked','identity_conflict'].includes(e.code)) {
+      if (e.code === 'manual_linking_disabled') status.textContent = en ? 'Account linking is temporarily unavailable. Your character remains on this device.' : 'Liên kết tài khoản tạm chưa sẵn sàng. Nhân vật vẫn còn trên thiết bị này.';
+      else if (['identity_already_exists','identity_already_linked','identity_conflict'].includes(e.code)) {
         try {
           const { chooseAccount } = await import('../entry.js');
           if (await chooseAccount(en)) {

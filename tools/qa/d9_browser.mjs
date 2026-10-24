@@ -42,6 +42,17 @@ try {
     assert.ok(Date.now()-started<30000); assert.equal(await page.evaluate(()=>window.d9.calls[0].fields.gender),1);
     assert.equal(new URL(page.url()).search,'');
     await page.evaluate(async()=>{
+      const {enterIdentity}=await import('./js/entry.js');const auth=window.d9.ctx.client.auth,original=auth.getSession;
+      sessionStorage.setItem('phocang.linkBackup',JSON.stringify({access_token:'backup',refresh_token:'fixture'}));
+      auth.getSession=async()=>({data:{session:null},error:{code:'callback_failed'}});
+      auth.setSession=async()=>{window.d9.restored=true;auth.getSession=original;return original();};
+      history.replaceState(null,'',location.pathname+'?error=identity_already_exists');
+      enterIdentity(window.d9.ctx).then(r=>{window.d9.recovered=r;});
+    });
+    await page.locator('dialog[aria-labelledby=pc-account-choice-title] button').first().click();
+    await page.waitForFunction(()=>window.d9.recovered===true&&window.d9.restored===true);
+    assert.equal(new URL(page.url()).search,'');
+    await page.evaluate(async()=>{
       const {googleLink}=await import('./js/net/supabase.js'); await googleLink(window.d9.ctx.client);
       const {saveCharacter}=await import('./js/ui/save-character.js');
       window.reminder=saveCharacter({identityOptions:async()=>({ok:true,body:{enabled:true}}),exchangeIdentity:async()=>({ok:true,googleLinked:false})},{getClient:async()=>window.d9.ctx.client});

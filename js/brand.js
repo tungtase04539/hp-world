@@ -12,11 +12,12 @@ function motion(){let lite=new URLSearchParams(location.search).get('quality')==
 motion();reduced.addEventListener('change',motion);
 document.querySelector('.brand-hero').addEventListener('pointermove',e=>{if(document.documentElement.classList.contains('brand-still'))return;const el=e.currentTarget;el.style.setProperty('--bx',`${(e.clientX/innerWidth-.5)*10}px`);el.style.setProperty('--by',`${(e.clientY/innerHeight-.5)*7}px`);},{passive:true});
 function loadGameStyles(){return Promise.all([...document.querySelectorAll('link[data-game-css]')].map(el=>new Promise((resolve,reject)=>{if(!el.disabled){resolve();return;}el.addEventListener('load',resolve,{once:true});el.addEventListener('error',reject,{once:true});el.disabled=false;})));}
-async function launch(){
+async function launch(identity=false){
   if(loading)return;loading=true;
   try{
     await loadGameStyles();
     $('welcome').hidden=true;$('brandAge').close();$('titleScreen').inert=false;document.documentElement.dataset.brandLang=lang;document.body.classList.add('brand-loading');
+    document.dispatchEvent(new CustomEvent('phocang:entered',{detail:{identity}}));
     await import('./bootguard.js');
     // Leave account/age/Turnstile handling to the existing multiplayer start interceptor.
     const timer=setInterval(()=>{const b=$('startBtn');if(b&&!b.classList.contains('loading')){clearInterval(timer);b.click();}},300);
@@ -30,7 +31,7 @@ async function identityEntry(login=false){
     const {entryContext,enterIdentity}=await import('./entry.js');
     const ctx=await entryContext();
     if(!ctx){if(login)throw new Error('Google chưa sẵn sàng / Google unavailable');$('brandAge').showModal();$('brandYear').focus();return;}
-    if(await enterIdentity(ctx,{login,lang}))launch();
+    if(await enterIdentity(ctx,{login,lang}))launch(true);
   }catch(e){$('brandPlayLabel').textContent=lang==='vi'?'Chưa đăng nhập được. Hãy thử lại.':'Unable to sign in. Please retry.';}
   finally{entering=false;$('brandPlay').disabled=false;}
 }

@@ -76,5 +76,15 @@ test('D9 identity transaction: consent, age, duplicate names, replay, linking, r
     assert.equal(erased,1);
     assert.equal((await s.app.db.one('SELECT count(*) AS n FROM account_terms')).n,0);
     await assert.rejects(call({ ...base, supabaseToken: g }), e => e.code === 'unauthorized');
+    const legacyId='bbbbbbbb-cccc-4ddd-8eee-ffffffffffff';
+    await s.app.db.query('INSERT INTO auth.users(id) VALUES($1)',[legacyId]);
+    await s.app.db.query("INSERT INTO accounts(id,kind,age_band,play_seconds) VALUES($1,'guest','18+',9999)",[legacyId]);
+    await s.app.db.query("INSERT INTO characters(account_id,nickname,discriminator,display_name,pos_x) VALUES($1,'LegacyDock',1,'LegacyDock#0001',444)",[legacyId]);
+    const legacyToken=await f.sign({sub:legacyId});
+    await assert.rejects(call({supabaseToken:legacyToken,deviceId:deviceId()}),e=>e.code==='terms_required');
+    const adopted=await call({supabaseToken:legacyToken,deviceId:deviceId(),acceptTerms:true,policyVersion:POLICY_VERSION});
+    assert.equal(adopted.account.id,legacyId); assert.equal(adopted.account.nickname,'LegacyDock');
+    assert.equal((await s.app.db.one('SELECT pos_x FROM characters WHERE account_id=$1',[legacyId])).pos_x,444);
+    assert.equal((await s.app.db.one('SELECT play_seconds FROM accounts WHERE id=$1',[legacyId])).play_seconds,9999);
   } finally { await s.app.stop(); }
 });

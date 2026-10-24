@@ -13,6 +13,7 @@ try {
   const body = await r.json(); created = body.user?.id || (body.id && body.id);
   const report = { project: new URL(c.url).hostname, google: settings.external?.google === true, anonymousAdvertised: settings.external?.anonymous_users === true, jwksAlgorithms: jwks.keys?.map(k=>k.alg), missingCaptchaStatus: r.status, missingCaptchaCode: body.error_code || body.code, testUserCreated: !!created };
   console.log(JSON.stringify(report));
+  if (!report.anonymousAdvertised) process.exitCode=1;
   if (r.status !== 400 || !['captcha_failed'].includes(report.missingCaptchaCode)) process.exitCode=1;
 } finally {
   if (created) {
@@ -40,6 +41,12 @@ if (fs.existsSync(keyPath)) {
     const claims = await createSupabaseVerifier(c)(session.access_token);
     if (claims.sub !== testId) throw new Error('Identity subject mismatch');
     console.log(JSON.stringify({realJwtVerified:true,algorithm:'ES256',anonymousFlow:'requires real CAPTCHA; not bypassed'}));
+    const authorize=new URL(c.url+'/auth/v1/user/identities/authorize');
+    authorize.search=new URLSearchParams({provider:'google',redirect_to:'http://127.0.0.1:9693/',skip_http_redirect:'true',code_challenge:crypto.createHash('sha256').update(crypto.randomBytes(32)).digest('base64url'),code_challenge_method:'s256'}).toString();
+    const linked=await fetch(authorize,{headers:{...headers,authorization:'Bearer '+session.access_token},redirect:'manual'});
+    const linkResult=await linked.json().catch(()=>({}));
+    console.log(JSON.stringify({manualGoogleLinkAuthorizeStatus:linked.status,manualGoogleLinkAuthorizeReady:linked.ok&&typeof linkResult.url==='string',error:linked.ok?undefined:linkResult.error_code}));
+    if (!linked.ok || typeof linkResult.url!=='string') process.exitCode=1;
   } finally {
     if (testId) {
       const r = await fetch(c.url+'/auth/v1/admin/users/'+encodeURIComponent(testId),{method:'DELETE',headers:adminHeaders});

@@ -40,9 +40,10 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     if (r.error) throw r.error;
     return false;
   }
-  const { data, error } = await ctx.client.auth.getSession(); if (error) throw error;
-  const callbackError = new URLSearchParams(location.search).get('error');
-  if (callbackError || (sessionStorage.getItem('phocang.linking') && data.session && sessionStorage.getItem('phocang.linking') !== data.session.user.id)) {
+  const { data, error } = await ctx.client.auth.getSession();
+  const callbackError = new URLSearchParams(location.search).get('error') || (error && sessionStorage.getItem('phocang.linking') ? 'link_failed' : null);
+  if (error && !callbackError) throw error;
+  if (callbackError || (sessionStorage.getItem('phocang.linking') && data?.session && sessionStorage.getItem('phocang.linking') !== data.session.user.id)) {
     const useGoogle = await chooseAccount(en);
     if (!useGoogle) {
       const backup = JSON.parse(sessionStorage.getItem('phocang.linkBackup') || 'null');
@@ -57,12 +58,12 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     }
     return enterIdentity(ctx, { lang });
   }
-  if (data.session) {
+  if (data?.session) {
     const expected = sessionStorage.getItem('phocang.linking');
     if (expected && expected !== data.session.user.id) throw new Error('identity_conflict');
     const r = await ctx.session.exchangeIdentity(data.session.access_token);
     if (r.ok) { sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup'); rememberEntry(); return true; }
-    if (r.error !== 'age_blocked') throw new Error(r.error);
+    if (!['age_blocked','terms_required'].includes(r.error)) throw new Error(r.error);
   }
   return new Promise(resolve => {
     const d = document.createElement('dialog'); d.className = 'pc-kit pc-dialog pc-entry';
@@ -89,6 +90,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       } catch (e) {
         const code = e.code || e.message;
         alert.textContent = code === 'nick_taken' ? say('Tên này đã có người dùng. Hãy chọn tên khác.','This name is taken. Please choose another.')
+          : code === 'anonymous_provider_disabled' ? say('Chơi khách tạm chưa sẵn sàng. Vui lòng thử lại sau.','Guest play is temporarily unavailable. Please try later.')
           : code === 'registration_closed' ? say('Máy chủ đang tạm đóng đăng ký. Hãy thử lại sau.','Registration is temporarily closed. Please try later.')
           : code === 'captcha_failed' ? say('Chưa xác minh được. Hãy thử lại.','Verification failed. Please try again.')
           : say('Chưa vào được. Hãy kiểm tra kết nối và thử lại.','Unable to enter. Check your connection and try again.');

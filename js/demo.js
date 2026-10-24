@@ -117,6 +117,8 @@ export function requestDemoConsent() {
 export function initDemo() {
   const toolbar = el('nav'); toolbar.id = 'demoToolbar'; toolbar.setAttribute('aria-label', copy().settings);
   document.body.append(toolbar);
+  const welcome = document.getElementById('welcome');
+  toolbar.hidden = !!welcome && !welcome.hidden;
   const render = () => {
     toolbar.replaceChildren(); const c = copy();
     button(c.settings, toolbar, showSettings); button(c.feedback, toolbar, showFeedback);
@@ -127,7 +129,9 @@ export function initDemo() {
     document.title = c.brand + ' — ' + c.about;
   };
   render(); onLangChange(render);
-  try { if (localStorage.getItem('hp3d.demoSeen.v1') !== POLICY_VERSION) showAbout(); } catch { showAbout(); }
+  const firstAbout = () => { try { if (localStorage.getItem('hp3d.demoSeen.v1') !== POLICY_VERSION) showAbout(); } catch { showAbout(); } };
+  if (!toolbar.hidden) firstAbout();
+  document.addEventListener('phocang:entered', e => { toolbar.hidden = false; if (!e.detail?.identity) firstAbout(); });
 }
 
 export function renderDemoPage(kind) {
