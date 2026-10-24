@@ -29,3 +29,7 @@ $('brandAgeForm').onsubmit=e=>{e.preventDefault();const year=Number($('brandYear
 // Existing automation explicitly opts in to game boot; public visits stay lightweight.
 if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('qa')==='1'){ $('welcome').hidden=true;$('titleScreen').inert=false;document.body.classList.add('brand-loading');loadGameStyles().then(()=>import('./bootguard.js')); }
 translate();
+
+const settings=document.getElementById('settingsDialog');
+document.querySelectorAll('.diagnostics-open').forEach(b=>b.addEventListener('click',()=>settings.showModal()));
+document.getElementById('settingsClose').onclick=()=>settings.close();

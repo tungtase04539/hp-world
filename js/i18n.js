@@ -13,6 +13,7 @@ const fill = (s) => (typeof s === 'string' && s.includes('{') ? s.replace(/\{(\w
 
 const dict = {
   vi: {
+    settingsTitle: 'Cài đặt', diagnosticsTitle: 'Chẩn đoán',
     title: 'Phố Cảng',
     subtitle: 'Thành phố Hoa Phượng Đỏ',
     intro: 'Dạo bộ, chạy xe máy giữa trung tâm Hải Phòng dựng 1:1 từ bản đồ thật: Nhà hát lớn, Quán hoa, chợ Sắt, nhà thờ lớn, ga, bưu điện, bờ sông Cấm và cầu Hoàng Văn Thụ.',
@@ -238,6 +239,7 @@ const dict = {
     mpKick_9: ' (tài khoản đã được xoá theo yêu cầu)',
   },
   en: {
+    settingsTitle: 'Settings', diagnosticsTitle: 'Diagnostics',
     title: 'Phố Cảng',
     subtitle: 'City of Red Flamboyant Flowers',
     intro: 'Walk and ride a motorbike through downtown Hai Phong, built 1:1 from real map data: the Opera House, Flower Kiosks, Sat market, cathedral, station, post office, the Cam riverside and Hoang Van Thu bridge.',

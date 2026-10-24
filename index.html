@@ -40,18 +40,18 @@
 <link rel="stylesheet" href="css/account.css" data-game-css disabled>
 <link rel="stylesheet" href="css/dot3q.css" data-game-css disabled>
 <link rel="stylesheet" href="css/channel.css" data-game-css disabled>
-<link rel="preload" as="image" href="assets/brand/logo-1-light.svg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/brand/logo-1-light-760.png" fetchpriority="high">
 <link rel="stylesheet" href="css/brand_fonts.css">
 <link rel="stylesheet" href="css/brand.css">
 </head>
 <body>
 <main id="welcome">
  <section class="brand-hero" aria-label="Phố Cảng">
-  <picture class="brand-art"><source media="(max-width:700px)" type="image/avif" srcset="assets/brand/art-1-mobile.avif"><source media="(max-width:700px)" srcset="assets/brand/art-1-mobile.webp"><source type="image/avif" srcset="assets/brand/art-1-wide.avif"><img src="assets/brand/art-1-wide.webp" width="1600" height="900" alt="Phố Cảng — tranh minh hoạ bên sông" fetchpriority="high"></picture>
+  <picture class="brand-art" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="assets/brand/fullbleed-mobile.avif"><source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="assets/brand/fullbleed-mobile.webp"><source media="(min-aspect-ratio: 2/1)" type="image/avif" srcset="assets/brand/fullbleed-ultra.avif"><source media="(min-aspect-ratio: 2/1)" type="image/webp" srcset="assets/brand/fullbleed-ultra.webp"><source type="image/avif" srcset="assets/brand/fullbleed-wide.avif"><source type="image/webp" srcset="assets/brand/fullbleed-wide.webp"><img src="assets/brand/fullbleed-wide.webp" width="2048" height="1152" alt="" fetchpriority="high"></picture>
   <div class="brand-shade"></div><div class="brand-foliage"></div><div class="brand-river"></div>
   <div class="brand-petals" aria-hidden="true"><i style="--x:20%;--d:16s;--delay:-0s"></i><i style="--x:44%;--d:19s;--delay:-4s"></i><i style="--x:68%;--d:22s;--delay:-8s"></i><i style="--x:79%;--d:25s;--delay:-12s"></i><i style="--x:93%;--d:28s;--delay:-16s"></i><i style="--x:33%;--d:31s;--delay:-20s"></i></div>
-  <nav class="brand-nav" aria-label="Language"><img src="assets/brand/logo-1-light.svg" width="760" height="220" alt="Phố Cảng"><button id="brandLang" type="button" aria-label="Switch language / Đổi ngôn ngữ">EN</button></nav>
-  <div class="brand-copy"><div class="brand-eyebrow" data-brand="eyebrow"></div><img class="brand-logo" fetchpriority="high" src="assets/brand/logo-1-light.svg" width="760" height="220" alt="Phố Cảng"><h1 data-brand="tagline">Một ngày sống ở Phố Cảng</h1><p data-brand="intro"></p><button class="brand-play" id="brandPlay" type="button"><span id="brandPlayLabel" data-brand="play">CHƠI NGAY</span><span aria-hidden="true">↗</span></button><small data-brand="note"></small></div>
+  <nav class="brand-nav" aria-label="Language"><img src="assets/brand/logo-1-light-760.png" width="760" height="220" alt="Phố Cảng"><button id="brandLang" type="button" aria-label="Switch language / Đổi ngôn ngữ">EN</button></nav>
+  <div class="brand-copy"><div class="brand-eyebrow" data-brand="eyebrow"></div><img class="brand-logo" fetchpriority="high" src="assets/brand/logo-1-light-760.png" width="760" height="220" alt="Phố Cảng"><h1 data-brand="tagline">Một ngày sống ở Phố Cảng</h1><p data-brand="intro"></p><button class="brand-play" id="brandPlay" type="button"><span id="brandPlayLabel" data-brand="play">CHƠI NGAY</span><span aria-hidden="true">↗</span></button><small data-brand="note"></small></div>
   <div class="brand-bottom"><a href="#brandFeatures" data-brand="more"></a><span data-brand="place"></span></div>
  </section>
  <section class="brand-features" id="brandFeatures"><div class="brand-eyebrow">PHOCANG.APP</div><h2 data-brand="features"></h2><div class="brand-grid"><article class="brand-card"><img src="assets/brand/game-1.webp" loading="lazy" width="480" height="360" alt="Ảnh chụp thực tế trong game Phố Cảng"><h3 data-brand="f1"></h3><p data-brand="d1"></p></article><article class="brand-card"><img src="assets/brand/game-2.webp" loading="lazy" width="480" height="360" alt="Ảnh chụp thực tế trong game Phố Cảng"><h3 data-brand="f2"></h3><p data-brand="d2"></p></article><article class="brand-card"><img src="assets/brand/game-3.webp" loading="lazy" width="480" height="360" alt="Ảnh chụp thực tế trong game Phố Cảng"><h3 data-brand="f3"></h3><p data-brand="d3"></p></article><article class="brand-card"><img src="assets/brand/game-1.webp" loading="lazy" width="480" height="360" alt="Ảnh chụp thực tế trong game Phố Cảng"><h3 data-brand="f4"></h3><p data-brand="d4"></p></article><article class="brand-card"><img src="assets/brand/game-2.webp" loading="lazy" width="480" height="360" alt="Ảnh chụp thực tế trong game Phố Cảng"><h3 data-brand="f5"></h3><p data-brand="d5"></p></article></div></section>
@@ -60,9 +60,11 @@
 <dialog id="brandAge" aria-labelledby="brandAgeTitle"><button id="brandAgeClose" type="button" aria-label="Đóng / Close">×</button><form id="brandAgeForm"><h2 id="brandAgeTitle" data-brand="ageTitle"></h2><label for="brandYear" data-brand="ageLabel"></label><input id="brandYear" type="number" min="1900" max="2026" placeholder="2000" required inputmode="numeric"><p data-brand="ageNote"></p><p id="brandAgeError" role="alert"></p><button class="brand-play" type="submit" data-brand="ageGo"></button></form></dialog>
 
 <canvas id="scene"></canvas>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle"><button id="settingsClose" type="button" aria-label="Đóng / Close">×</button><h2 id="settingsTitle" data-i18n="settingsTitle">Cài đặt</h2><details><summary data-i18n="diagnosticsTitle">Chẩn đoán</summary><div id="gpuName" class="gpu-name">Chưa khởi tạo đồ hoạ / Graphics not initialized</div></details></dialog>
 
 <!-- Title screen -->
 <div id="titleScreen" inert>
+  <picture class="title-art" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="assets/brand/fullbleed-mobile.avif"><source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="assets/brand/fullbleed-mobile.webp"><source media="(min-aspect-ratio: 2/1)" type="image/avif" srcset="assets/brand/fullbleed-ultra.avif"><source media="(min-aspect-ratio: 2/1)" type="image/webp" srcset="assets/brand/fullbleed-ultra.webp"><source type="image/avif" srcset="assets/brand/fullbleed-wide.avif"><source type="image/webp" srcset="assets/brand/fullbleed-wide.webp"><img src="assets/brand/fullbleed-wide.webp" width="2048" height="1152" alt="" fetchpriority="high"></picture>
   <div class="title-inner">
     <div class="title-flower">🌺</div>
     <h1 data-i18n="title">Phố Cảng</h1>
@@ -87,7 +89,7 @@
       <button class="qualityPick" data-q="full" data-i18n="qFull">Đầy đủ</button>
       <button class="qualityPick" data-q="lite" data-i18n="qLite">Nhẹ</button>
     </div>
-    <div id="gpuName" class="gpu-name"></div>
+    <button type="button" class="diagnostics-open" data-i18n="settingsTitle">Cài đặt</button>
     <p id="privacyRow" style="margin:4px 0 0">
       <a id="privacyLink" href="privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink"
          style="color:#bfe3ff;font-size:13px;text-decoration:underline">Chính sách dữ liệu</a>
@@ -109,6 +111,7 @@
     <button id="btnMoto" title="Gọi xe máy">🏍️</button>
     <button id="btnLang" title="Language">🌐 VI</button>
     <button id="btnSound" title="Sound">🔊</button>
+    <button type="button" class="diagnostics-open" title="Cài đặt / Settings">⚙️</button>
     <button id="btnHelp" title="Help">❓</button>
   </div>
   <canvas id="minimap"></canvas>

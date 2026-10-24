@@ -1,0 +1,33 @@
+{
+  "task": "D7b",
+  "model": "gpt-image-2",
+  "mode": "bundled imagegen CLI edit, masked outpainting",
+  "quality": "medium",
+  "requests": 3,
+  "budgetUsd": 3,
+  "reservedUsdPerRequest": 1,
+  "reservedUsdTotal": 3,
+  "actualBilledUsd": null,
+  "accountingNote": "Bundled CLI does not persist response usage. Reservation is a conservative planning estimate, not verified billing. No additional paid requests made. Two optional alternate covers deferred to preserve budget. Initial SDK TypeError occurred before any HTTP request.",
+  "prompt": "Use case: compositing. Masked outpainting of an original painterly cinematic Vietnamese port illustration. Preserve the unmasked two adult friends exactly, their faces, ivory and navy jackets, red cuffs, bodies and perspective. Fill ALL transparent masked space with a continuous Cam river sunset scene: extend river, distant arch bridge, container harbor cranes, small boats, warm glowing clouds and paved river embankment. Match existing golden light, colors, detailed painterly rendering and perspective seamlessly. Remove the dark teal blank fade on the left by painting real scenery there. For portrait extend the sky upward naturally, keeping both friends clearly visible in the lower part. No flat color zones, no seams, no extra foreground people, no text, letters, logos, brands or watermarks.",
+  "images": [
+    {
+      "name": "wide",
+      "source": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d7b\\wide.png",
+      "sha256": "a173500ea2f3d108974ec741b6b80a4c2a1bcb7dcec918a8647112e4fc3c302f",
+      "maskSha256": "bcafd1a5f57e4f800723a6a767c04ce51a596d71b485ea1973c4df71618a3d74"
+    },
+    {
+      "name": "ultra",
+      "source": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d7b\\ultra.png",
+      "sha256": "4a217311e52511814fbe596a09d410adcc54ba41780e918686abb93d85863c04",
+      "maskSha256": "fe76f732ebe79d550d9ff54ecc51ceea924e4588ab27c73c9529d91b8f17ff3f"
+    },
+    {
+      "name": "mobile",
+      "source": "C:\\Users\\Admin\\hp-world-work\\phaseD\\art-source\\d7b\\mobile.png",
+      "sha256": "863cd7c9e7916e39088f80785b13dd5509038f0f0a9849ff2c3b2366ca2d81fd",
+      "maskSha256": "140f25bec5d0877e60e614a8064e1278002ff0f1c2ccbb0e0bc46982960419e8"
+    }
+  ]
+}

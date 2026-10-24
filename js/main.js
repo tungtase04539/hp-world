@@ -182,7 +182,9 @@ if (net && net.social && typeof net.social.on === 'function') {
     if (c && typeof c === 'object') gamehooks.emit('channel', { id: c.id, open: c.open, reason: c.reason });
   });
 }
-{ // Nút chọn chất lượng + tên GPU trên màn chờ (kiểm toán 2026-09-05: người chơi phải THẤY mình đang ở tier nào).
+{ // D7b: raw renderer details live under Settings > Diagnostics.
+  const settings = document.getElementById('settingsDialog');
+  if (settings) ui.registerModal({ isOpen: () => settings.open, close: () => settings.close(), blocking: true });
   const gpuEl = document.getElementById('gpuName');
   if (gpuEl) gpuEl.textContent = `${GPU_NAME || 'GPU ?'} · ${['tier 0', 'LITE', 'iGPU', 'FULL'][TIER]}`;
   // WebGL chạy bằng CPU (SwiftShader/Basic Render…): người chơi thấy NGAY lý do giật + cách bật tăng tốc phần cứng.

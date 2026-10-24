@@ -352,6 +352,30 @@
     {
       "glob": "assets/brand/og.jpg",
       "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/fullbleed-wide.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-wide.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-ultra.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-ultra.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-mobile.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-mobile.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
     }
   ],
   "exclude": [
