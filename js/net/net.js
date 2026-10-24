@@ -180,9 +180,9 @@ function build(deps) {
   async function qFetch(path, method = 'GET', body) {
     if (!qEnabled || mode !== 'online' || conn !== 'live') return { ok: false, error: 'unsupported' };
     const access = await session.ensureAccess();
-    if (!access.ok || !session.accessToken()) return { ok: false, error: 'unauthorized' };
+    if (!access.ok || typeof access.token !== 'string' || !access.token) return { ok: false, error: 'unauthorized' };
     try {
-      const res = await fetch(cfg.http + path, { method, headers: { authorization: `Bearer ${session.accessToken()}`,
+      const res = await fetch(cfg.http + path, { method, headers: { authorization: `Bearer ${access.token}`,
         ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
       const data = res.status === 304 ? null : await res.json().catch(() => null);
       return res.ok ? { ok: true, data } : { ok: false, status: res.status, error: data?.error ?? 'service_unavailable', revision: data?.revision };

@@ -1611,6 +1611,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **24/10/2026 — Đợt 3 D3-24, token quest online:** `session.accessToken()` là async; mã E ghép Promise vào Bearer nên GET state/catalog trả 401 dù CAPS đã bật và server có T0. `qFetch` dùng token string từ `await ensureAccess()`. Regression `tests/net/quest3_http.test.mjs` chạy createNet/session thật, HTTP stub chỉ chấp nhận Bearer đã resolve, kiểm capability/snapshot/ý định object và revision không đổi không dựng lại UI. Bảng T2 chỉ rõ chạy từ biển ga; nút giữ ngoại hình không lộ tên gói nội bộ.
+
 - **24/10/2026 — Đợt 3 D3-23, lớp UI và chẩn đoán:** browser thật phát hiện panel nhập môn z96 chặn nút bánh xe cử chỉ z46 ở T6. Chỉ hạ panel gợi ý xuống z36 (sổ giữ lớp riêng), không nâng bánh xe qua hộp bảo vệ thời lượng/tuổi. Browser đã thao tác T6 thành công sau sửa. Lỗi init quest có cảnh báo console rõ; QA status mạng đọc thêm capability/revision/bước tutorial để phân biệt lỗi capability với panel ẩn, không có quyền sửa trạng thái mới.
 
 - **2026-10-24 (DOT3Q F dashboard route integration):** Admin middleware dispatches all /admin* requests to its inner router, hiding routes registered only on app.admin. Register quest3 metrics on the inner router with existing admin auth; both inner and trimmed outer routes delegate to one quest3Metrics.read service with daily/history validation. A real full-FEATURES HTTP regression verifies bearer and login-cookie history access, anonymous/bad-token 401, foreign-origin 403, bad date/range 400, and no account identifiers in the aggregate response. Mock route-registration tests alone did not catch this middleware integration error.

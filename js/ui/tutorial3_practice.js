@@ -40,6 +40,7 @@ export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, op
     if (!step || t.finished) return;
     const note = document.createElement('p'); note.className = 'dot3q-hint';
     const notes = {
+      T2: ['Từ biển ga, chạy 25 m phía Đông.', 'From the station sign, run 25 m east.'],
       T3: ['Dự phòng: đọc bảng ga hai lần, cách 1 giây.', 'Alternative: read the station sign twice, one second apart.'],
       T4: ['Chỉ đường dự phòng: bàn tin cách biển ga 6 m Đông, 4 m Nam.', 'Public directions: desk 6 m east, 4 m south of station sign.'],
       T5: ['Chào tại bàn tin, rồi ngồi ghế đá gần ga.', 'Greet at the desk, then sit on the station bench.'],
@@ -52,7 +53,7 @@ export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, op
     };
     if (notes[step]) { note.textContent = tr(...notes[step]); panel.appendChild(note); }
     const add = (vi, en, action, run) => control(panel, tr(vi, en), action, run);
-    if (step === 'T1') add('Giữ ngoại hình hiện có · chờ N1', 'Keep current look · N1 pending', 'appearance');
+    if (step === 'T1') add('Giữ ngoại hình hiện có', 'Keep current look', 'appearance');
     if (step === 'T3') add('Đọc bảng ga', 'Read station sign', 'read_sign');
     if (step === 'T4') {
       add('Mở bảng chỉ đường', 'Open public directions', 'open_directions');
