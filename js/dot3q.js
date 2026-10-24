@@ -35,7 +35,14 @@ export async function init(ctx) {
     onQuota(info) { backup = info.backup; ctx.ui.toast(copy('Chưa lưu được tiến độ. Hãy tải bản lưu.', 'Progress could not be saved. Download a backup.')); } }) : null;
   if (solo?.state.updatedAt) choice = false;
   try { paused = localStorage.getItem(HINTS_KEY) === 'off'; } catch (_) {}
-  const tutorial = () => online ? tutorialFromSnapshot(data?.onboarding) : solo.state.onboarding;
+  let tutorialSource, tutorialCache;
+  const tutorial = () => {
+    if (!online) return solo.state.onboarding;
+    const row = data?.onboarding;
+    if (!tutorialCache || tutorialSource !== row) { tutorialSource = row; tutorialCache = tutorialFromSnapshot(row); }
+    return tutorialCache;
+  };
+  const playLandmarks = ctx.signs.map(s => s.lm);
   const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
   let book = null;
   const { createPracticeUI } = await import('./ui/tutorial3_practice.js');
@@ -144,7 +151,7 @@ export async function init(ctx) {
   function bookData(all = false) {
     return { catalog: catalog(), progress: online ? data?.progress ?? [] : Object.values(solo.state.quests),
       stamps: online ? data?.stamps ?? [] : solo.state.passport, tutorial: tutorial(), ...(all ? { showAll: true } : {}),
-      landmarks: ctx.signs.map(s => s.lm) };
+      landmarks: playLandmarks };
   }
   function render() {
     if (!started) return;
@@ -174,7 +181,7 @@ export async function init(ctx) {
   off.push(on('questBoard', lm => {
     if (online) { qnet?.intent({ kind: 'read', targetId: lm.id }); return; }
     const enteredAt = stampEntered.get(lm.id);
-    solo.recordStamp({ kind: 'board_read', landmarkId: lm.id }, { position: ctx.pState.pos, enteredAt, now: performance.now(), playLandmarks: ctx.signs.map(s => s.lm) });
+    solo.recordStamp({ kind: 'board_read', landmarkId: lm.id }, { position: ctx.pState.pos, enteredAt, now: performance.now(), playLandmarks });
     if (lm.id === 'station' && solo.state.passport.includes('station')) signal('valid_station_stamp');
     render();
   }));
@@ -193,15 +200,17 @@ export async function init(ctx) {
   let sampleS = 0;
   off.push(on('frame', dt => {
     if (!started || choice || paused || tutorial().finished) return;
-    practice.tick(dt);
-    if (online) return;
-    // Scalar clocks only; no object allocations on frames without a sampled event.
+    // Sample region/practice state at 10 Hz; UI renders only on state changes.
+    // Pass accumulated time so the existing 0.5 s practice cadence stays intact.
     sampleS += dt;
     if (sampleS < .1) return;
-    sampleS = 0;
+    const sampledDt = sampleS; sampleS = 0;
+    practice.tick(sampledDt);
+    if (online) return;
     const pos = ctx.pState.pos;
     for (const { lm } of ctx.signs) {
-      if (Math.hypot(pos.x - lm.x, pos.z - lm.z) <= 4) { if (!stampEntered.has(lm.id)) stampEntered.set(lm.id, performance.now()); }
+      const dx = pos.x - lm.x, dz = pos.z - lm.z;
+      if (dx * dx + dz * dz <= 16) { if (!stampEntered.has(lm.id)) stampEntered.set(lm.id, performance.now()); }
       else stampEntered.delete(lm.id);
     }
     if (choice || tutorial().finished) return;

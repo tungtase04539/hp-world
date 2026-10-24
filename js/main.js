@@ -32,6 +32,10 @@ import { initDot2Early, initDot2 } from './dot2.js';
 import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
 
+// QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
+const perfQuery = new URLSearchParams(location.search);
+const PERF_STATIC = qaAllowed() && perfQuery.get('qa') === '1' && perfQuery.get('perfstatic') === '1';
+
 // ============ Khởi tạo đồ họa ============
 // CẢM ỨNG chỉ quyết định UI (joystick/✦). Chất lượng render quyết định bằng TIER (device.js) — laptop RTX
 // màn cảm ứng từng bị coi là điện thoại: tắt bóng/AA/bloom, khoá 30 fps (kiểm toán 2026-09-05).
@@ -268,7 +272,7 @@ const { vehicles, update: updateVehicle, spawn: spawnVehicle } = createVehicles(
   scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
-const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp });
+const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, measurementFrozen: PERF_STATIC });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
 initMinimap();
@@ -902,7 +906,7 @@ function animate() {
   if (FRAME_DIV > 1 && (++_tick % FRAME_DIV)) return;   // điện thoại: đúng mỗi vsync thứ 2, không lỡ nhịp
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const dt = Math.min(clock.getDelta(), 0.05);
-  time += dt;
+  if (!PERF_STATIC) time += dt;
 
   if (started) {
     const modal = ui.isAnyModalOpen();
@@ -968,17 +972,18 @@ function animate() {
       }
     }
 
-    updateNPCs(dt, time, pState.pos, dayNight.hours);
-    for (const fn of world.updaters) fn(dt, time);
+    const sceneDt = PERF_STATIC ? 0 : dt;
+    updateNPCs(sceneDt, time, pState.pos, dayNight.hours);
+    for (const fn of world.updaters) fn(sceneDt, time);
     for (const v of vehicles) {
-      if (!v.mounted && !v.land) updateVehicle(v, dt, 0, 0, time);
+      if (!v.mounted && !v.land) updateVehicle(v, sceneDt, 0, 0, time);
     }
 
     const tStat = traffic.update(dt, time, pState.pos, camera.position);   // camera: chọn LOD xe gần/xa
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
     else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
     if (net) net.frame(dt, camera.position);   // MP-2: người chơi khác (nội suy) + ngày/đêm chung + trạng thái HUD
-    const sky = dayNight.update(dt, pState.pos, camera);   // camera: hộp bóng bám hướng nhìn
+    const sky = dayNight.update(sceneDt, pState.pos, camera);   // camera: hộp bóng bám hướng nhìn
     traffic.setNight(sky.night);   // đèn xe máy/ô tô tự sáng về đêm
     // bloom CHỈ chạy khi trời tối (đèn phố/cửa sổ) — ban ngày tắt hẳn pass (tiết kiệm GPU; vùng sáng ban ngày đã do
     // tone mapping ACES xử lý, bloom ngày làm mặt tường nắng loé "mơ màng").
@@ -992,7 +997,7 @@ function animate() {
 
     // cánh phượng rơi dưới tán cây phượng ĐANG NỞ gần nhất (js/trees.js qua world.treeBloomNear — Đợt 3 WP4;
     // trước: tâm cố định lệch từ thời bản đồ 1:10 nên lúc spawn không có). A11Y: "giảm chuyển động" → dịu lại
-    petals.update(dt, time, pState.pos, REDUCED_MOTION ? 0.35 : 1, groundHeight, world.treeBloomNear);
+    petals.update(sceneDt, time, pState.pos, REDUCED_MOTION ? 0.35 : 1, groundHeight, world.treeBloomNear);
 
     // âm thanh môi trường: sóng biển gần mép nước (theo lưới đất/biển thật), còi tàu gần cảng
     const onWater = pState.mounted && !pState.mounted.land;
@@ -1044,7 +1049,8 @@ function animate() {
       // SỚM khi đã đi >6 m hoặc quay >0.3 rad (W2-F; trước 2 m/0.15 rad = 6,6 lần/s khi chạy xe — hộp bóng bám hướng
       // nhìn, đứng yên thì không tốn gì); sàn 0.1/0.25 s để kéo chuột xoay camera không bắn shadow pass mỗi khung.
       const cap = (TIER === 2 ? 0.5 : 0.22) * _shadowSlow, floor = (TIER === 2 ? 0.25 : 0.1) * _shadowSlow;
-      if (shadowTimer > cap || (shadowTimer > floor && dayNight.shadowMoved())) {
+      // Static measurement refreshes shadows once after camera/player moves, then reuses them.
+      if (PERF_STATIC ? dayNight.shadowMoved() : shadowTimer > cap || (shadowTimer > floor && dayNight.shadowMoved())) {
         shadowTimer = 0; dayNight.markShadow(); renderer.shadowMap.needsUpdate = true;
       }
     }
@@ -1106,6 +1112,7 @@ window.__cine = cine;
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
   renderer, scene, camera, THREE,   // chẩn đoán hiệu năng (draw calls / triangles / frustum)
+  perfStatic: PERF_STATIC,
   tier: TIER, gpu: GPU_NAME,        // tier chất lượng đang chạy + adapter WebGL (ghi vào mọi phép đo!)
   assetFetchLog, setPR,             // chẩn đoán: mốc tải GLB trong worker; đổi pixelRatio (cả composer)
   get bloomPass() { return bloomPass; }, get dayNight() { return dayNight; },   // A/B bóng/bloom lúc đo perf

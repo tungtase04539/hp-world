@@ -746,6 +746,13 @@ export function createTraffic(scene, world, opts = {}) {
   // camPos (tuỳ chọn, main.js: camera.position): tâm chọn LOD gần/xa; thiếu → dùng người chơi
   function update(dt, time, playerPos, camPos) {
     if (!enabled) return stats;
+    // Fixed seeded initial population: keep all actors, update camera LOD only.
+    // No refill, avoidance, simulation, or wall-clock scheduling in measurement mode.
+    if (opts.measurementFrozen) {
+      KIT_U.uKitTime.value = 0;
+      writeInstances(playerPos.x, playerPos.z, camPos ? camPos.x : playerPos.x, camPos ? camPos.z : playerPos.z, 0);
+      return stats;
+    }
     frameNo++;
     const now = performance.now();
     const px = playerPos.x, pz = playerPos.z;
