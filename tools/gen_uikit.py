@@ -44,7 +44,7 @@ glyph={
 'trophy':'M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v4q0 5 5 5M17 5h4v4q0 5-5 5M12 15v6M8 21h8',
 'check':'M4 12l5 5L20 6','info':'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 10v7M12 7h.01',
 'warning':'M12 3l10 18H2ZM12 9v5M12 18h.01','search':'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
-'menu':'M4 6h16M4 12h16M4 18h16','more':'M5 12h.01M12 12h.01M19 12h.01','chevron':'M8 4l8 8-8 8',
+'menu':'M3 3h4v4H3ZM10 3h4v4h-4ZM17 3h4v4h-4ZM3 10h4v4H3ZM10 10h4v4h-4ZM17 10h4v4h-4ZM3 17h4v4H3ZM10 17h4v4h-4ZM17 17h4v4h-4Z','more':'M5 12h.01M12 12h.01M19 12h.01','chevron':'M8 4l8 8-8 8',
 'jump':'M4 21h16M12 17V3M6 9l6-6 6 6','interact':'M9 11V5a2 2 0 0 1 4 0v7M13 8h3l4 4-2 9H9l-6-8 3-2 3 4',
 'vehicle-enter':'M12 5h7l3 7v7h-3v-3h-5M14 12h8M2 9h10M8 5l4 4-4 4',
 'vehicle-exit':'M3 12l3-7h7M3 12v7h3v-3h5M3 12h8M12 9h10M18 5l4 4-4 4',
@@ -64,11 +64,13 @@ symbols=[]
 for name,paths in glyph.items():
  body=''.join(f'<path d="{d}" fill="var(--pc-icon-fill, #86c5c0)" fill-opacity=".18"/>' if 'Z' in d else f'<path d="{d}"/>' for d in paths.split('|'))
  # All artwork is bespoke; accent is optional CSS currentColor override in monochrome contexts.
- body+='<circle cx="20" cy="4" r="1.5" stroke="none" fill="var(--pc-icon-accent, #b83138)"/>'
+ # Notification dots belong to live UI state, never to ordinary icon artwork.
  attrs='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
  put(f'assets/uikit/icons/{name}.svg',f'<svg xmlns="http://www.w3.org/2000/svg" {attrs}>{body}</svg>\n')
  symbols.append(f'<symbol id="pc-{name}" {attrs}>{body}</symbol>')
 put('assets/uikit/icons.svg','<svg xmlns="http://www.w3.org/2000/svg">'+''.join(symbols)+'</svg>\n')
 put('assets/uikit/icons.json',json.dumps(list(glyph),indent=2)+'\n')
+for gender,hair,shirt in [('male','M17 27V21Q17 6 32 7Q48 7 47 26L40 18 20 23Z','#b83138'),('female','M13 40V23Q13 5 32 5Q51 5 51 25V43L44 38 43 20Q32 27 20 20L20 40Z','#16484c')]:
+ put(f'assets/uikit/avatars/{gender}.svg',f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fff3db"/><path d="{hair}" fill="#092a2e"/><path d="M8 64Q10 43 25 43H39Q55 44 56 64" fill="{shirt}"/><path d="M26 39H38V46Q32 52 26 46" fill="#dca77c"/><ellipse cx="32" cy="28" rx="12" ry="16" fill="#f3c79e"/><path d="M20 22Q34 21 43 16Q40 8 30 10Q18 10 18 24" fill="#092a2e"/><path d="M25 29h2m10 0h2m-11 7q4 3 8 0" stroke="#092a2e" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>\n')
 put('assets/uikit/LICENSE.txt','Original Phố Cảng interaction icons, authored for this project, 2026. No third-party icon paths copied. Project license applies. Be Vietnam Pro: SIL OFL 1.1, see ../fonts/OFL.txt. Generated illustrations: provenance in docs/uikit/provenance.json. Account save uses a generic save glyph, no identity provider logo.\n')
 print(f'{len(glyph)} original SVG icons; tokens and fonts generated')

@@ -30,14 +30,16 @@ function renderGrid() {
   const grid = document.getElementById('mgGrid');
   grid.innerHTML = '';
   for (const ing of INGREDIENTS) {
-    const div = document.createElement('div');
+    const div = document.createElement('button'); div.type='button';
     div.className = 'mgItem' + (selected.has(ing.id) ? ' sel' : '');
-    div.innerHTML = `<span class="emo">${ing.emo}</span><span class="nm">${lang === 'en' ? ing.en : ing.vi}</span>`;
+    div.setAttribute('aria-pressed',String(selected.has(ing.id)));
+    div.innerHTML = `<span class="emo" aria-hidden="true">${ing.emo}</span><span class="nm">${lang === 'en' ? ing.en : ing.vi}</span>`;
     div.addEventListener('click', () => {
       audio?.sfx('click');
       if (selected.has(ing.id)) selected.delete(ing.id);
       else selected.add(ing.id);
       div.classList.toggle('sel');
+      div.setAttribute('aria-pressed',String(selected.has(ing.id)));
     });
     grid.appendChild(div);
   }

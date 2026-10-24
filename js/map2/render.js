@@ -3,6 +3,7 @@ import { LANDMARKS } from '../landmarks.js';
 import { fabricData } from '../citygen.js';
 import { FABRIC } from '../world.js';
 import { TIER } from '../device.js';
+import { lang } from '../i18n.js';
 import { worldToScreen, screenToWorld } from './core.js';
 
 const TILE = 512, MAX_TILES = TIER <= 1 ? 12 : 36;
@@ -43,6 +44,12 @@ const DISTRICTS = [
   { n: 'Khu Bến Bính', x: 350, z: -1050 },
 ];
 export function palette(style, night) { return PALETTE[style + (night ? '-night' : '')] || PALETTE.clean; }
+const markerImages=new Map();
+function markerImage(id) {
+  const name={station:'map',port:'anchor',market:'shop',opera:'emote',lake:'location',bridge:'compass'}[id] || 'flag';
+  if(!markerImages.has(name)){const img=new Image();img.src=new URL(`../../assets/uikit/icons/${name}.svg`,import.meta.url).href;markerImages.set(name,img);}
+  const img=markerImages.get(name);return img.complete&&img.naturalWidth?img:null;
+}
 function path(o, pts, close = false) { o.beginPath(); o.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) o.lineTo(pts[i][0], pts[i][1]); if (close) o.closePath(); }
 function paintTile(ix, iz, ppm, style, night) {
   const key = `${ix},${iz},${ppm.toFixed(4)},${style},${night}`;
@@ -123,9 +130,9 @@ export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, lar
   if (layers?.landmarks !== false) for (const lm of LANDMARKS) {
     if (Math.hypot(lm.x, lm.z) > 1600) continue;
     const [x, y] = plot(lm.x, lm.z); if (x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
-    const found = discovered?.has(lm.id), name = lm.name.vi;
+    const found = discovered?.has(lm.id), name = lm.name[lang] || lm.name.vi;
     o.fillStyle = found ? '#1e9d78' : p.accent; o.beginPath(); o.arc(x, y, large ? 7 : 4, 0, Math.PI * 2); o.fill();
-    o.fillStyle = '#fff'; o.font = `${large ? 12 : 8}px system-ui`; o.fillText(lm.id === 'opera' ? '♬' : '✦', x, y + .5);
+    if(large){const img=markerImage(lm.id);o.fillStyle='#fff3db';o.fillRect(x-10,y-10,20,20);o.strokeStyle=found?'#1e9d78':p.accent;o.lineWidth=2;o.strokeRect(x-11,y-11,22,22);if(img)o.drawImage(img,x-9,y-9,18,18);}
     if ((large || ppm > .5) && free(x,y-14,name.length*(large?6:4))) { o.font = `${large ? 600 : 500} ${large ? 12 : 9}px system-ui`; o.lineWidth = 3; o.strokeStyle = p.land; o.strokeText(name, x, y - 14); o.fillStyle = p.ink; o.fillText(name, x, y - 14); }
   }
 }

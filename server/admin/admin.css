@@ -13,6 +13,11 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* D12b minimal admin skin, same semantic palette as assets/uikit/tokens.json.
+   Keep local: the authenticated admin static allowlist intentionally excludes game assets. */
+:root {--bg:#092a2e;--panel:#16484c;--ink:#fff3db;--muted:#b9d1cd;--line:#739e9c;--accent:#ffd178;--accent-ink:#092a2e;--ok:#8cddb3;--warn:#ffd178;--bad:#ffb6b4;--chip:#16484c;}
+button,input,select,textarea {min-height:44px;font:inherit;}
+:focus-visible {outline:3px solid #ffe5a3;outline-offset:3px;}
 [hidden] { display: none !important; }
 h1 { font-size: 1.35rem; margin: 0 0 .6rem; }
 h2 { font-size: 1.02rem; margin: 0 0 .6rem; }

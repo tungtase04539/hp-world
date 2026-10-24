@@ -57,6 +57,7 @@ export function showAbout() {
 }
 export function showSettings() {
   const c = copy(), d = modal(c.settings);
+  document.dispatchEvent(new CustomEvent('hp:hud-settings',{detail:d}));
   for (const key of ['terms', 'privacy', 'download']) {
     const a = el('a', c[key], d); a.href = `${key}.html?lang=${lang}`; a.target = '_blank'; a.rel = 'noopener';
   }

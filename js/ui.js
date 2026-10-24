@@ -1,10 +1,12 @@
 import { t, tx, lang, setLang } from './i18n.js';
 import * as audio from './audio.js';
 import { emit } from './gamehooks.js';
+import { cdeImage } from './ui/cde_art.js';
 
 let toastTimer = null, bannerTimer = null;
 
 export function toast(msg, ms = 2600) {
+  document.dispatchEvent(new Event('hp:hud-wake'));
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.remove('hidden');
@@ -13,6 +15,7 @@ export function toast(msg, ms = 2600) {
 }
 
 export function banner(msg, ms = 3400) {
+  document.dispatchEvent(new Event('hp:hud-wake'));
   const el = document.getElementById('banner');
   el.textContent = msg;
   el.classList.remove('hidden');
@@ -42,6 +45,9 @@ export function startDialogue(npc, onEnd) {
   audio.sfx('talk');
 }
 function showLine() {
+  document.querySelector('#dialogue > .cde-art')?.remove();
+  const portrait = cdeImage('portrait', dlg.npc.data.id);
+  if (portrait) document.getElementById('dialogue').prepend(portrait);
   document.getElementById('dlgName').textContent = tx(dlg.npc.data.name);
   document.getElementById('dlgText').textContent = tx(dlg.npc.data.lines[dlg.idx]);
   const line = dlg.npc.data.lines[dlg.idx];
@@ -112,6 +118,7 @@ export function setClock(str) {
 
 // ---------- Khởi tạo nút bấm ----------
 export function initUI() {
+  document.getElementById('btnSound').setAttribute('aria-pressed',String(audio.isMuted()));
   document.getElementById('infoClose').addEventListener('click', () =>
     document.getElementById('infoPanel').classList.add('hidden'));
   document.getElementById('helpClose').addEventListener('click', () =>
@@ -126,12 +133,13 @@ export function initUI() {
   document.getElementById('btnSound').addEventListener('click', (e) => {
     const m = !audio.isMuted();
     audio.setMuted(m);
-    e.target.textContent = m ? '🔇' : '🔊';
+    e.currentTarget.textContent = m ? '🔇' : '🔊';
+    e.currentTarget.setAttribute('aria-pressed',String(m));
   });
   document.getElementById('btnLang').addEventListener('click', (e) => {
     const next = lang === 'vi' ? 'en' : 'vi';
     setLang(next);
-    e.target.textContent = next === 'vi' ? '🌐 VI' : '🌐 EN';
+    e.currentTarget.textContent = next === 'vi' ? '🌐 VI' : '🌐 EN';
     audio.sfx('click');
   });
   // bấm vào hộp thoại để tiếp tục
