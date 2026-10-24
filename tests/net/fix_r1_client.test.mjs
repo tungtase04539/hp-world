@@ -101,7 +101,8 @@ test('wardrobe: LOOK của CHÍNH mình áp lên nhân vật; máy chủ từ ch
   // chọn lại đúng đồ máy chủ đang giữ = không làm gì (trước đây localStorage cũ làm nó gửi sai)
   wr.openWardrobe();
   const outfitBtn = (id) => document.body.descendants().find((e) => e.rpId === id && e.parentNode && e.parentNode.className === 'rpGrid'
-    && e.parentNode.parentNode && e.parentNode.parentNode.children[0].className === 'rpSecTitle' && e.parentNode === byId('rpPanel').children[3].children[1]);
+    && e.parentNode.parentNode && e.parentNode.parentNode.children[0].className === 'rpSecTitle'
+    && e.parentNode === byId('rpPanel').children.find(section => section.children?.[0]?.className === 'rpSecTitle').children[1]);
   worn.length = 0;
   outfitBtn(5).click();
   assert.deepEqual(actions, [], 'đồ 5 đang mặc rồi');

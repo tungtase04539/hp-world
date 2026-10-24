@@ -195,6 +195,20 @@ test('tủ đồ (DOM giả): nút 👕 mở bảng, đủ nhãn vi, chọn đ�
     assert.deepEqual(calls.pop(), ['prop', 1]);
     assert.equal(JSON.parse(store.get('hp3d.rp')).prop, 1);
   } finally { Date.now = realNow; }
+  // Đợt 3 rights are display-only and never rewrite the existing outfit save.
+  const savedBytes = store.get('hp3d.rp');
+  const { PASSPORT_IDS } = await import('../../js/passport3.js');
+  w.setQuest3Entitlements(['starter_ticket', 'starter_jacket', 'admin'], PASSPORT_IDS);
+  const rights = walk(panel).find(x => x.getAttribute('aria-live') === 'polite');
+  assert.ok(rights.textContent.includes('Vé khởi đầu miễn phí'));
+  assert.ok(rights.textContent.includes('chờ tủ đồ hỗ trợ'));
+  assert.ok(rights.textContent.includes('14/14 — Người quen phố Cảng'));
+  assert.equal(rights.textContent.includes('admin'), false);
+  assert.equal(store.get('hp3d.rp'), savedBytes);
+  assert.equal(outfitBtns.length, 13);
+  assert.equal(propBtns.length, 13);
+  w.setQuest3Entitlements();
+  assert.equal(rights.classList.contains('hidden'), true);
   // ✕ đóng; mở lại rồi Esc
   all.find((x) => x.className === 'rpClose').click();
   assert.equal(w.isWardrobeOpen(), false);
