@@ -252,7 +252,7 @@ export function register(app) {
         loop.record(total);
       });
     }, { external: true });
-    app.timers.every(SESSION.FLUSH_MS, 'persist_flush', () => sessions.flush());
+    app.timers.every(app.config.db.schema === 'game' ? SESSION.FLUSH_MS : 30000, 'persist_flush', () => sessions.flush());
     app.timers.every(60000, 'world_sweep', () => sessions.world.sweepRecent());
   });
   app.onStop(async () => {

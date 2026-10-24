@@ -1002,6 +1002,13 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         }
         if (merged[k] === undefined) missing.push(k);
       }
+      if (config?.db?.schema === 'game') {
+        const persisted = await db.query("SELECT key,body FROM server_documents WHERE key LIKE 'filter:%'");
+        for (const row of persisted.rows) {
+          const name = row.key.slice(7);
+          if (LIST_FILES.includes(name)) { merged[name] = row.body; files[name] = { source: 'database', bytes: Buffer.byteLength(row.body) }; }
+        }
+      }
       const changes = {};
       for (const k of Object.keys(merged)) {
         const a = new Set(String(prev[k] ?? '').split('\n').map((s) => s.trim()).filter((s) => s && !s.startsWith('#')));
@@ -1027,6 +1034,10 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (Buffer.byteLength(body) > 256 * 1024) throw new Error('list too big');
       const prev = getLists();
       try { setLists({ [name]: body }); } finally { setLists(prev); }   // compiles? (throws on a broken list)
+      if (config?.db?.schema === 'game') {
+        await db.query(`INSERT INTO server_documents(key,body) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET body=EXCLUDED.body, updated_at=now()`, ['filter:'+name,body]);
+        return chat.reloadLists(actor, 'reload');
+      }
       const dir = dirs[0];
       fs.mkdirSync(dir, { recursive: true });
       const tmp = path.join(dir, `.${name}.txt.tmp`);
@@ -1127,7 +1138,7 @@ export async function register(app) {
   log.info('chat retention', { days });
   // owner overrides (written by the admin page) live in <dataDir>/filter; the committed lists are the fallback
   const dataFilter = path.join(app.config.dataDir, 'filter');
-  const dirs = path.resolve(dataFilter) === path.resolve(DEFAULT_FILTER_DIR) ? [DEFAULT_FILTER_DIR] : [dataFilter, DEFAULT_FILTER_DIR];
+  const dirs = app.config.db.schema === 'game' ? [DEFAULT_FILTER_DIR] : path.resolve(dataFilter) === path.resolve(DEFAULT_FILTER_DIR) ? [DEFAULT_FILTER_DIR] : [dataFilter, DEFAULT_FILTER_DIR];
   const chat = createChat({
     db: app.db, log, alerts: app.has('alerts') ? app.get('alerts') : null,
     config: app.config, metrics: app.metrics, bus: app.bus, filterDirs: dirs, retentionDays: days,

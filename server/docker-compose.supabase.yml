@@ -1,0 +1,62 @@
+﻿# Linux/VPS: no database container, no published ports. Cloudflare Tunnel is the only ingress.
+name: hpworld-supabase
+services:
+  game:
+    image: hpworld-game:d14
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    env_file: ${HP_RUNTIME_ENV:?absolute path to private runtime env}
+    environment:
+      NODE_ENV: production
+      TRUST_PROXY: cloudflare
+      TUNNEL_TOKEN: ''
+      IN_DOCKER: 'true'
+      GAME_HOST: 0.0.0.0
+      ADMIN_HOST: 127.0.0.1
+      DB_DRIVER: pg
+      DB_SCHEMA: game
+      DB_MIGRATE: 'false'
+      DB_POOL_MAX: ${DB_POOL_MAX:-12}
+      DB_URL_FILE: /run/secrets/game_db_url
+      DB_CA_FILE: /run/secrets/db_ca.crt
+      SUPABASE_CONFIG_FILE: /run/secrets/supabase.json
+      SUPABASE_STORAGE_S3_FILE: ${HP_STORAGE_S3_FILE_IN_CONTAINER:-}
+      SUPABASE_SERVICE_ROLE_FILE: /run/secrets/storage_key
+      SUPABASE_PRIVATE_BUCKET: game-private
+      DATA_DIR: /data
+    volumes:
+      - ${HP_GAME_DB_FILE:?private game role URL}:/run/secrets/game_db_url:ro
+      - ${HP_DB_CA_FILE:?CA certificate}:/run/secrets/db_ca.crt:ro
+      - ${HP_SUPABASE_CONFIG_FILE:?Supabase URL and anon key}:/run/secrets/supabase.json:ro
+      - ${HP_STORAGE_KEY_FILE:?Storage service key}:/run/secrets/storage_key:ro
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+      - /data:uid=1000,gid=1000,mode=0700,size=16m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    mem_limit: 2g
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  tunnel:
+    image: cloudflare/cloudflared:2026.7.2@sha256:4f6655284ab3d252b7f28fedb19fe6c8fc82ee5b1295c20ac74d475e5398a52d
+    command: [tunnel, --no-autoupdate, run, --token-file, /run/secrets/tunnel_token]
+    volumes:
+      - ${HP_TUNNEL_TOKEN_FILE:?private tunnel token file}:/run/secrets/tunnel_token:ro
+    depends_on:
+      game: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}

@@ -11,7 +11,7 @@ import { createMetrics } from './metrics.js';
 import { createTransport } from './net/transport.js';
 import { createRouter } from './http/router.js';
 import { createDb } from './db/db.js';
-import { migrate } from './db/migrate.js';
+import { migrate, verifyMigrations } from './db/migrate.js';
 import { createBus, createTimers, createServices } from './app.js';
 import { nowMs } from '../../js/shared/clock.js';
 import { PROTO_VERSION } from '../../js/shared/protocol.js';
@@ -118,7 +118,15 @@ export async function startServer({ config, env, envFile, overrides, log, featur
   }
 
   async function startRest() {
-    const mig = await migrate(db, { log: log.child({ mod: 'migrate' }) });
+    if (config.db.schema === 'game') {
+      if (config.db.migrate !== false) throw new Error('Run Supabase migrations separately before starting game runtime');
+      const role = await db.one('SELECT current_user AS name, rolsuper,rolcreatedb,rolcreaterole,rolbypassrls FROM pg_roles WHERE rolname=current_user');
+      const inherited = await db.one("SELECT count(*) AS n FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname=current_user)");
+      if (Number(inherited.n) || role.name !== 'hp_game' || role.rolsuper || role.rolcreatedb || role.rolcreaterole || role.rolbypassrls) throw new Error('Game runtime requires unprivileged hp_game role');
+    }
+    const mig = config.db.migrate === false
+      ? await verifyMigrations(db)
+      : await migrate(db, { log: log.child({ mod: 'migrate' }) });
 
     // D2-10: one 2D footprint index (real buildings RB + landmark footprints) for the whole process, and the id
     // /healthz reports (= sha of the same footprint data, 12 hex). RELOCATE_RADIUS_M lands with D2-1 (Sóng A).
@@ -167,13 +175,7 @@ export async function startServer({ config, env, envFile, overrides, log, featur
     const wsConn = metrics.gauge('ws_connections', 'open WebSocket connections (game port)', () => gameT.connections);
     void wsConn;
 
-    let dbOk = { at: 0, ok: true, ms: 0 };
-    const health = async () => {
-      if (Date.now() - dbOk.at > 1000) {
-        try { const ms = await db.ping(); dbOk = { at: Date.now(), ok: true, ms }; } catch { dbOk = { at: Date.now(), ok: false, ms: -1 }; }
-      }
-      return { ok: dbOk.ok, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, workers: gameT.workers ?? 0, world: worldId, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: dbOk.ok ? 'ok' : 'error', dbMs: Math.round(dbOk.ms * 100) / 100, ccu: gameT.connections, serverTime: nowMs() };
-    };
+    const health = async () => ({ ok: true, version: config.version, build: config.build, proto: PROTO_VERSION, transport: gameT.kind, workers: gameT.workers ?? 0, world: worldId, uptimeS: Math.round((Date.now() - startedAt) / 1000), db: 'not-probed', ccu: gameT.connections, serverTime: nowMs() });
     const healthRoute = async (req, res) => { const h = await health(); res.json(h, h.ok ? 200 : 503); };
     http.get('/healthz', healthRoute);
     adminHttp.get('/healthz', healthRoute);

@@ -13,11 +13,12 @@ for (const kind of ['uws', 'ws']) {
     const s = await bootTestServer({ TRANSPORT: kind });
     try {
       assert.equal(s.app.ws.kind, kind);
+      s.app.db.ping = async () => { throw new Error('liveness must not query DB'); };
       // health on both ports
       for (const base of [s.game, s.admin]) {
         const h = await getJson(base + '/healthz');
         assert.equal(h.status, 200);
-        assert.equal(h.body.ok, true); assert.equal(h.body.db, 'ok'); assert.equal(h.body.proto, PROTO_VERSION);
+        assert.equal(h.body.ok, true); assert.equal(h.body.db, 'not-probed'); assert.equal(h.body.proto, PROTO_VERSION);
         assert.equal(h.body.transport, kind);
       }
       // migrations applied

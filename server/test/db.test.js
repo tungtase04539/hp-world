@@ -79,6 +79,7 @@ test(`[${label}] query / one / tx / types`, async () => {
     const r = await db.query(`UPDATE invites SET note = 'x' WHERE id = $1`, [inv.id]);
     assert.equal(r.rowCount, 1);
     assert.equal(await db.one(`SELECT 1 AS x WHERE false`), null);
+    assert.equal((await db.one("SELECT DATE '2026-10-25' AS day")).day, '2026-10-25', 'calendar date must survive JSON in VN timezone');
     assert.ok((await db.ping()) >= 0);
     // playtime upsert pattern
     for (let i = 0; i < 2; i++) {

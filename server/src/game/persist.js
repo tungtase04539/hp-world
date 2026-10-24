@@ -1,6 +1,6 @@
 import { withN1Gender } from '../../../js/shared/n1.js';
 // game/persist.js — OWNER: S2. Character persistence (pos, appearance 8 B, display name) and playtime_daily.
-// Dirty characters are flushed every 30 s in ONE statement (jsonb_to_recordset), on disconnect and on shutdown.
+// Dirty characters are flushed every 2 s in ONE statement (jsonb_to_recordset), on disconnect and on shutdown.
 // Play time: seconds accumulate per session while it is active; each flush adds them to accounts.play_seconds and
 // playtime_daily (day = Vietnam local date, UTC+7).
 //

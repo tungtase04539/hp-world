@@ -26,7 +26,7 @@ import { trustFor } from '../../../js/shared/trust.js';
 
 export const SESSION = Object.freeze({
   LIMBO_MS: NET.RESUME_S * 1000,
-  FLUSH_MS: 30000,
+  FLUSH_MS: 2000,
   CHAT_GW_RATE: [2, 6],         // gateway hard cap for CHAT (S3 applies the real policy: 1 / 2 s, burst 3)
   RATE_DROP_CLOSE: 500,         // messages dropped by rate limits within RATE_DROP_WINDOW_MS → close 4006
   RATE_DROP_WINDOW_MS: 10000,
@@ -74,7 +74,7 @@ export class Session {
     this.lastActiveMs = now;       // last accepted STATE move > 0.5 m / ACTION / CHAT (gateway updates it, D1-6b)
     this.idleAcc = 0;              // unflushed "standing still" seconds → accounts.idle_seconds (§0.1)
     this.idleSeconds = 0;          // monotonic idle seconds of this session object (the trust ladder subtracts the part
-                                   // since its last DB read — idleAcc is zeroed by every 30 s flush; vòng sửa 1)
+                                   // since its last DB read — idleAcc is zeroed by every 2 s flush; vòng sửa 1)
     const t = performance.now();
     this.bState = new TokenBucket(RATE.STATE[0], RATE.STATE[1], t);
     this.bAction = new TokenBucket(RATE.ACTION[0], RATE.ACTION[1], t);

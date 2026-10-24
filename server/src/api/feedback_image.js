@@ -1,3 +1,5 @@
+import { privateImages } from './private_images.js';
+import { privateStorage } from './private_storage.js';
 // Raster-only decoder; generated filename, no original metadata/name retained, never served on public port.
 import sharp from 'sharp';
 import fs from 'node:fs/promises';
@@ -21,6 +23,11 @@ export async function safeImage(data) {
   } catch { throw httpError(415, 'image_invalid'); }
 }
 export function registerImage(app) {
+  const storageEnabled = app.config.db.schema === 'game' || app.config.storage?.driver === 'supabase';
+  const storage = storageEnabled && app.config.storage?.configFile ? privateStorage(app.config.storage) : null;
+  if (storageEnabled && !storage) throw new Error('Supabase Storage requires configuration file');
+  const images = storage ? privateImages(app,storage) : null;
+  if (images) app.provide('privateImages',images);
   const dir = path.join(app.paths.dataDir, 'feedback-images');
   app.http.post('/v1/feedback/image', async req => {
     const token = String(req.headers.authorization || '').replace(/^Bearer /, '');
@@ -31,6 +38,12 @@ export function registerImage(app) {
     busy = true;
     try {
       const output = await safeImage(req.rawBody);
+      if (output.length > 8 * 1024 * 1024) throw httpError(413, 'image_too_large');
+      if (storage) {
+        const id = crypto.randomBytes(16).toString('hex') + '.png';
+        await images.put(user.sub,id,output);
+        return { id };
+      }
       await fs.mkdir(dir, { recursive: true, mode: 0o700 });
       const files = await fs.readdir(dir); let used = 0;
       if (files.length >= 10000) throw httpError(507, 'storage_full');
@@ -43,8 +56,10 @@ export function registerImage(app) {
       return { id };
     } finally { busy = false; }
   }, { raw: true, bodyLimit: 2 * 1024 * 1024 });
+  if (storage) app.admin.get('/feedback-images/:id', async req => ({ url: await images.signed(req.params.id) }), { auth: 'admin' });
   // Private authenticated summary only. Image bytes have no public route.
   app.admin.get('/feedback-images', async () => {
+    if (storage) return { images: (await app.db.query("SELECT id FROM private_images WHERE status='ready' ORDER BY created_at DESC LIMIT 1000")).rows.map(o=>o.id) };
     const names = await fs.readdir(dir).catch(e => e.code === 'ENOENT' ? [] : Promise.reject(e));
     return { images: names.filter(n => /^[a-f0-9]{32}\.png$/.test(n)) };
   }, { auth: 'admin' });

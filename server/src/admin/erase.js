@@ -95,6 +95,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     // D3 generation triggers update accounts after deleting projection rows.
     // Take the account lock first, matching quest/job writers, to avoid inversion.
     await q.one('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [accountId]);
+    if (app.config?.db?.schema === 'game' || app.config?.storage?.driver === 'supabase') await q.query('DELETE FROM private_images WHERE account_id=$1', [accountId]);
     const o = {};
     o.blocks = Number((await q.query('DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1', [accountId])).rowCount) || 0;
     o.chatLog = Number((await q.query(CHATLOG_SQL, [accountId])).rowCount) || 0;
@@ -128,6 +129,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
         verified_phone_at = NULL, locale = 'vi', google_linked_at = NULL, trust_since = NULL, trust_cap = NULL, trust_l1_at = NULL, trust_l2_at = NULL, trust_free_at = NULL,
         idle_seconds = 0, last_play_at = NULL, friend_seq = 0, show_area = true, show_online = true, tea_invites = true,
         badges_imported_at = NULL WHERE id = $1`, [accountId]);
+    if (app.config?.db?.schema === 'game') await q.query('INSERT INTO auth_deletions(account_id) VALUES($1) ON CONFLICT DO NOTHING',[accountId]);
     await q.query(`UPDATE deletion_requests SET status = 'done', done_at = now(), done_by = $2
         WHERE account_id = $1 AND status = 'pending'`, [accountId, actor]);
     return o;
