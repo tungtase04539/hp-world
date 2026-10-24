@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// oa_codex_retry.mjs — chạy tools/ai/oa_codex.mjs có (1) cổng số tác tử đồng thời và (2) tự chạy tiếp khi lượt bị ngắt vì giới hạn token/phút.
+// Bối cảnh 24/10/2026: 6 tác tử gpt-6.1-sol song song (mỗi yêu cầu ~375k token ngữ cảnh) vượt TPM 4.000.000 của tổ chức → sóng R4 Đợt 3 "turn.failed".
+// Dùng như oa_codex.mjs: node tools/ai/oa_codex_retry.mjs --cwd <worktree> --task-file <đề> --tag <tên> [--timeout-min N] [--max-agents 4] [--retries 3]
+import fs from 'fs';
+import path from 'path';
+import { spawnSync, execFileSync } from 'child_process';
+
+const argv = process.argv.slice(2);
+const val = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
+const strip = (names) => { const a = [...argv]; for (const n of names) { const i = a.indexOf(`--${n}`); if (i >= 0) a.splice(i, 2); } return a; };
+const MAX = Number(val('max-agents', '4'));
+const RETRIES = Number(val('retries', '3'));
+const tag = val('tag', 'codex');
+const taskFile = val('task-file');
+const base = strip(['max-agents', 'retries']);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Đếm tác tử oa_codex đang chạy (trừ chính lượt này chưa khởi động).
+function running() {
+  try {
+    const out = execFileSync('powershell', ['-NoProfile', '-Command',
+      "(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"], { encoding: 'utf8', windowsHide: true });
+    return Number(out.trim()) || 0;
+  } catch { return 0; }
+}
+
+let last = null;
+for (let attempt = 0; attempt <= RETRIES; attempt++) {
+  while (running() >= MAX) await sleep(60000);
+  let args = base;
+  if (attempt > 0 && taskFile) {
+    // Lượt tiếp: đề gốc + ghi chú để tác tử đọc trạng thái hiện có thay vì làm lại.
+    const cont = path.join(path.dirname(taskFile), `${path.basename(taskFile, '.md')}.cont${attempt}.md`);
+    fs.writeFileSync(cont, `LƯỢT TIẾP THEO (${attempt}) — lượt trước bị NGẮT vì giới hạn token/phút của OpenAI, không phải vì lỗi việc. ĐỌC trạng thái hiện có trước
+(git log, git status, báo cáo/tệp dở trong thư mục việc), KHÔNG làm lại phần đã commit, làm NỐT phần còn thiếu theo đề gốc dưới đây. Giữ ngữ cảnh gọn (đọc đúng phần cần).
+
+${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
+    args = [...base]; args[args.indexOf('--task-file') + 1] = cont;
+    const ti = args.indexOf('--tag'); if (ti >= 0) args[ti + 1] = `${tag}-cont${attempt}`;
+  }
+  const r = spawnSync(process.execPath, ['tools/ai/oa_codex.mjs', ...args], { encoding: 'utf8', windowsHide: true, maxBuffer: 64 << 20 });
+  const line = (r.stdout || '').trim().split('\n').pop() || '{}';
+  try { last = JSON.parse(line); } catch { last = { ok: false, raw: line.slice(0, 400) }; }
+  if (last.ok) break;
+  // Chỉ chạy tiếp khi bị ngắt vì giới hạn tốc độ (đọc nhật ký sự kiện của lượt).
+  let rate = /rate limit/i.test(String(last.stderrTail || ''));
+  try { rate = rate || /"turn\.failed"[^\n]*rate limit/i.test(fs.readFileSync(`${last.out}.jsonl`, 'utf8').slice(-4000)); } catch {}
+  if (!rate) break;
+  await sleep(90000 + Math.floor(Math.random() * 60000));
+}
+console.log(JSON.stringify(last));
+process.exitCode = last && last.ok ? 0 : 1;

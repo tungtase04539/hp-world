@@ -1308,6 +1308,9 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     Thoát kẹt (24/10): tác tử để lại http.server/Chrome con giữ ống stdout → `close` không tới, sóng sau đứng chờ hàng giờ; codex.exe cũng có lúc
     không thoát sau `turn.completed`. Bộ chạy nay: hết giờ → `taskkill /T /F` cả cây; `turn.completed` + 2 phút chưa thoát → dừng cây (tính là xong);
     codex đã thoát mà ống còn bị giữ → 10 s sau tự đóng ống và kết thúc. Đề giao việc vẫn nên dặn: tự tắt máy chủ thử trước khi trả lời.
+    Giới hạn TPM (24/10): tổ chức OpenAI có 4.000.000 token/phút cho gpt-6.1-sol; mỗi yêu cầu Codex mang ~300–400k token ngữ cảnh → 6 tác tử song song vượt
+    trần, lượt bị `turn.failed`. Dùng `tools/ai/oa_codex_retry.mjs` (cùng tham số oa_codex + `--max-agents 4 --retries 3`): chờ khi đã đủ số tác tử, và khi lượt bị
+    ngắt vì rate limit thì chờ 1,5–2,5 phút rồi chạy LƯỢT TIẾP với đề gốc + ghi chú "đọc trạng thái, làm nốt".
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.
