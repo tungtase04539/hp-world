@@ -1684,6 +1684,24 @@ function build(deps) {
     get conn() { return conn; },
     get online() { return mode === 'online'; },
     qaOn: QA_ON,     // main.js: __hp.teleport khi đang online chỉ cho localhost / ?qa=1
+    async clubGallery(eventId) {
+      try {
+        const token=await session.accessToken();if(!token)return {ok:false,error:'unauthorized'};
+        const r=await fetch(cfg.http+'/v1/clubs/gallery/'+encodeURIComponent(eventId),{headers:{authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)}),data=await r.json();
+        return {...data,ok:r.ok,gallery:data.gallery?.map(p=>({...p,url:new URL(p.url,cfg.http).href}))};
+      } catch {return {ok:false,error:'network'};}
+    },
+    async club(body) {
+      try {
+        const token = await session.accessToken();
+        if (!token) return { ok:false,error:'unauthorized' };
+        const r = await fetch(cfg.http + '/v1/clubs' + (body ? '/command' : ''), {
+          method:body?'POST':'GET', headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+          ...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000),
+        });
+        return {...await r.json(),ok:r.ok};
+      } catch { return {ok:false,error:'network'}; }
+    },
     async demo(path, method = 'GET', body) {
       try {
         const token = await session.accessToken();

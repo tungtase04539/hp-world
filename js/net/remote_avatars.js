@@ -332,6 +332,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   // ---------- mỗi khung ----------
   function makeNearRig(a, now) {
     a.rig = makeN1Player({ gender: a.app.gender });
+    a.rig.setClubUniform?.(clubUniforms.get(a.netId)||null);
     a.rig.group.visible = false;
     scene.add(a.rig.group);
     if (a.emoteId && now < a.emoteUntil) a.rig.playEmote(a.emoteId);
@@ -689,7 +690,9 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     } catch (e) { }
   }
 
+  const clubUniforms=new Map();
   return {
+    clubLooks(looks=[]) {clubUniforms.clear();for(const l of looks)clubUniforms.set(l.netId,l.badge);for(const a of list)a.rig?.setClubUniform?.(clubUniforms.get(a.netId)||null);},
     enter, update, leave, names: namesFn, self, frame, markers, dispose, keep, hide, emote, look,
     setEmoteFilter(fn) { emoteFilter = typeof fn === 'function' ? fn : null; },
     isHidden: (netId) => hidden.has(netId | 0),

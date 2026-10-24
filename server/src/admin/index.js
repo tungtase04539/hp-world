@@ -217,6 +217,13 @@ export function register(app) {
   }, A);
 
   // ---- reports -----------------------------------------------------------------------------------------------------
+  r.get('/admin/api/club-reports', async () => ({ reports:(await app.db.query("SELECT r.*,c.name FROM game.club_reports r JOIN game.clubs c ON c.id=r.club_id WHERE r.status='open' ORDER BY r.created_at LIMIT 100")).rows }), A);
+  r.post('/admin/api/club-reports/:id/action', async req => {
+    if(!isUuid(req.params.id))throw httpError(400,'bad_request');
+    const b=body(req);if(!['actioned','dismissed'].includes(b.status))throw httpError(400,'bad_request');
+    await app.db.query('UPDATE game.club_reports SET status=$2 WHERE id=$1',[req.params.id,b.status]);
+    await audit(req,'club_report',req.params.id,{status:b.status});return {ok:true};
+  }, A);
   r.get('/admin/api/reports', async (req) => {
     const st = req.queryObj.status || 'open';
     const params = [intParam(req.queryObj.limit, 50, 1, 200)];

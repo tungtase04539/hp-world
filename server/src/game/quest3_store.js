@@ -15,7 +15,7 @@ async function lockAccount(q, accountId) {
   assert(row, 'account_unavailable');
 }
 
-async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant') {
+export async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant') {
   assert(typeof key === 'string' && KEY.test(key), 'bad_idempotency_key');
   assert(typeof source === 'string' && ID.test(source), 'bad_source');
   assert(int(amount, -1_500_000, 1_500_000) && amount !== 0, 'bad_amount');

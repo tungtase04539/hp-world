@@ -29,7 +29,9 @@ test('minor: REMINDER → WARN → OVER → SYS KICK(8) + close 4009; /v1/join �
     assert.equal(warn.args[1], 0); assert.equal(warn.args[2], 1); assert.ok(warn.args[3] >= 1);
     const over = await pt(c, PLAYTIME_KIND.OVER);
     assert.equal(over.args[2], 1); assert.ok(over.args[3] >= 1);
-    const sys = await c.op(S2C.SYSTEM, 5000);
+    // DEGRADE is also a legal SYSTEM packet when the machine is busy. Wait for
+    // the actual kick, preserving the reason/deadline assertions below.
+    const sys = await c.wait(m => m.op === S2C.SYSTEM && m.code === SYS.KICK, 5000);
     assert.equal(sys.code, SYS.KICK);
     assert.equal(sys.arg, KICK_REASON.PLAYTIME);
     assert.equal(KICK_REASON.PLAYTIME, 8);

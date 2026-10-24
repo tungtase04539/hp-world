@@ -5,6 +5,7 @@ import { makeHumanoid } from './character.js';
 import { TIER } from './device.js';
 import { n1Clip, n1Interval } from './n1_motion.js';
 import { n1AssetURL } from './n1_assets.js';
+import { applyClubUniform } from './club_cosmetics.js';
 
 const templates = new Map();
 const loader = new GLTFLoader();
@@ -70,10 +71,14 @@ export function makeN1Player(scheme = {}) {
   let gender = scheme.gender === 'female' ? 'female' : 'male', root = null, mixer = null, clips = [], action = null;
   let clip = 'Idle', speed = 0, seated = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', error = null, transition = null, shadow = true, lastShadow = null;
+  let clubBadge=null,clubKey='',clubUndo=null,clubGeneration=0;
+  async function updateClub(){const generation=++clubGeneration;clubUndo?.();clubUndo=null;if(!clubBadge||!root)return;const target=root,undo=await applyClubUniform(target,clubBadge);if(dead||generation!==clubGeneration||root!==target)undo();else clubUndo=undo;}
+  rig.setClubUniform=badge=>{const key=JSON.stringify(badge);if(key===clubKey)return Promise.resolve();clubKey=key;clubBadge=badge;return updateClub().catch(()=>{});};
   // Existing wardrobe meshes and non-Meshy gestures retain their procedural representation.
   // Their bones/props must remain visible until those modes end; default gameplay uses N1.
   const compatibility = () => !!(rig.outfitId() || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
   function release() {
+    clubGeneration++;clubUndo?.();clubUndo=null;
     if (!root) return;
     mixer.stopAllAction(); mixer.uncacheRoot(root);
     root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
@@ -99,6 +104,7 @@ export function makeN1Player(scheme = {}) {
       const nextRoot = cloneN1(gltf.scene), nextMixer = new THREE.AnimationMixer(nextRoot);
       release(); root = nextRoot; clips = gltf.animations; mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
       root.name = 'N1_' + gender; rig.group.add(root); rig.mesh.visible = compatibility(); root.visible = !rig.mesh.visible; error = null;
+      await updateClub();
       rig.tris = 0;
       root.traverse((o) => { if (o.isMesh) rig.tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
       change(n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));

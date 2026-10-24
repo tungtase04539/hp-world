@@ -49,6 +49,7 @@ import * as quest3 from './api/quest3.js';
 import * as jobs3 from './api/jobs3.js';
 import * as quest3Metrics from './api/quest3_metrics.js';
 import * as demoFeedback from './api/demo_feedback.js';
+import * as clubs from './api/clubs.js';
 import * as admin from './admin/index.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
@@ -81,6 +82,7 @@ export const FEATURES = Object.freeze([
   ['api/jobs3', jobs3],
   ['api/quest3_metrics', quest3Metrics],
   ['api/demo_feedback', demoFeedback],
+  ['api/clubs', clubs],
   ['admin', admin],
 ]);
 

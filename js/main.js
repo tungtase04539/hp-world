@@ -36,6 +36,7 @@ import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './
 import * as gamehooks from './gamehooks.js';
 import { initDot1Early, initDot1 } from './dot1.js';
 import { initDemoFeedback } from './demo_feedback.js';
+import { initClubs } from './club_app.js';
 import { installDemoDiagnostics } from './demo_diagnostics.js';
 // Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
 import { initDot2Early, initDot2 } from './dot2.js';
@@ -772,6 +773,7 @@ const gameCtx = {
 initDot1(gameCtx);
 initDot2(gameCtx);   // Đợt 2 (D2-2/§2.11): module khung Đợt 2 nhận ctx đầy đủ khi thế giới xong
 initDemoFeedback(gameCtx);
+initClubs(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
 let quest3UI = null;
 let quest3Go;

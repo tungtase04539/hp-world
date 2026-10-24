@@ -1,0 +1,11 @@
+@import url('./uikit.css');
+#clubButton[hidden]{display:none!important}
+.club-app{padding:var(--pc-space-3);overflow:auto;max-height:100%;color:var(--pc-color-cream);overflow-wrap:anywhere}
+.club-app .pc-field{display:block;margin-block:var(--pc-space-2)}
+.club-app .pc-input{max-width:100%;width:100%;box-sizing:border-box}
+.club-app .club-actions{display:flex;flex-wrap:wrap;gap:var(--pc-space-2);margin-block:var(--pc-space-2)}
+.club-app .pc-card{margin-block:var(--pc-space-2);padding:var(--pc-space-3);overflow-wrap:anywhere}
+.club-app img{object-fit:contain;vertical-align:middle}
+.club-app progress{width:100%}
+.club-dialog{width:min(680px,calc(100vw - 32px));max-height:86dvh;padding:0}
+.club-app .club-header{display:flex;align-items:center;gap:var(--pc-space-2);flex-wrap:wrap}
