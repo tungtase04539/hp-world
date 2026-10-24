@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
 import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, spawnY } from './world.js';
 import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
+import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
 import { makeN1Player } from './n1_character.js';
 import { initAppearance } from './ui/appearance.js';
@@ -245,7 +246,8 @@ const _preFreeze = new Set(scene.children);
 await boot.step('freeze');
 const _lateRoots = scene.children.filter((o) => !_preFreeze.has(o));
 for (const o of _lateRoots) scene.remove(o);
-world.freezeStatic(renderer.shadowMap.enabled);
+// Keep caster/receiver flags through a saved shadows=false boot, so the menu can restore shadows in this session.
+world.freezeStatic(!WEAK_GPU);
 for (const o of _lateRoots) scene.add(o);
 _preFreeze.clear();
 await boot.step('actors');
@@ -328,7 +330,7 @@ const pState = {
 appearance.bind({ player, pState, getNet: () => net });
 _vehRefY = () => (_vehRefOverride ?? (pState.mounted ? pState.mounted.pos.y : 2));
 player.group.position.copy(pState.pos);
-if (renderer.shadowMap.enabled) {
+if (!WEAK_GPU) {
   player.group.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; } });
 }
 // ============ Bóng nhân vật ============
@@ -805,7 +807,7 @@ function saveLastPos() {
 window.addEventListener('pagehide', saveLastPos);
 // AUTO-QUALITY ĐA-BƯỚC + LIÊN TỤC (sửa 2026-09-05 theo kiểm toán):
 //  - đo bằng ĐỒNG HỒ THẬT (giờ-game bị kẹp dt 0.05 → khung 300 ms từng chỉ đếm là 50 ms, fps ảo cao);
-//  - ngưỡng so với NHỊP ĐẠT ĐƯỢC (REFRESH_HZ / FRAME_DIV) thay vì 24/50 cố định — dưới trần 30 fps
+//  - ngưỡng so với NHỊP GIỚI HẠN thay vì 24/50 cố định — dưới trần 30 fps
 //    của điện thoại, ngưỡng "≥50 mới nâng" khiến việc nâng độ phân giải KHÔNG BAO GIỜ xảy ra;
 //  - bước hạ 1 KHÔNG được TĂNG pixelRatio (bug cũ: máy LITE đang 1.0 bị "hạ" lên 1.2 = +44% pixel);
 //  - bỏ qua cửa sổ đo khi còn đang tải/hiện model (khựng streaming từng làm máy mạnh bị hạ cấp oan).
@@ -844,7 +846,7 @@ function autoQuality() {
   const fps = _fpsN * 1000 / (now - _fpsT0);
   _fpsT0 = now; _fpsN = 0; _qChecks++;
   // Mục tiêu TUYỆT ĐỐI tối đa 60 fps: màn 120/144 Hz từng bị coi là "chậm" ở 80 fps rồi hạ cấp oan (§3 #39).
-  const target = Math.min(60, REFRESH_HZ / FRAME_DIV);
+  const target = Math.min(REFRESH_HZ, FRAME_CAP);
   // MÁY NGHẼN CPU (đo 2026-09-05 trên Radeon 890M: tắt bóng + bloom + hạ PR đều không đổi fps): hạ cấp chỉ
   // mất đẹp mà không mượt hơn → mỗi bước hạ phải CHỨNG MINH tăng ≥20% fps ở cửa sổ 4 s sau (nhiễu fps khi
   // di chuyển ±10%), không thì HOÀN TÁC và khoá không hạ tiếp (trừ khi fps tụt dưới 30% nhịp màn = quá tải thật).
@@ -884,16 +886,15 @@ let _qPending = null, _qLocked = false;
 // NẤC CHẤT LƯỢNG 3 (máy rất yếu): sương mù co về 1300m + ẨN các tile thế giới ngoài 1450m
 // quanh người chơi (tile 450m đã tách sẵn — chỉ bật/tắt visible, không đổi nội dung).
 let _ctxLost = false;
-// GIỚI HẠN NHỊP VẼ — CHỈ ĐIỆN THOẠI (nhiệt/pin): chia tick RAF (mỗi 2 vsync = 30 fps trên 60 Hz), KHÔNG so
-// performance.now() như trước (callback trễ >2 ms là lỡ nhịp → khung 33/50 ms xen kẽ = giật). Laptop/desktop
-// mọi tier KHÔNG giới hạn (kiểm toán 2026-09-05: laptop RTX 4060 từng bị khoá 30 fps chỉ vì màn cảm ứng).
-let FRAME_DIV = 1;
+// Lịch theo timestamp RAF: trên màn 90/144 Hz, mức 60 fps phải đạt trung bình 60, không bị chia nguyên còn 45/48.
+let FRAME_CAP = 60;
+const _frameState = { lastTs: null, credit: 0 };
 function updateFrameCap() {
-  const cap = GRAPHICS.battery || GRAPHICS.fps === '30' || (GRAPHICS.fps === 'auto' && IS_MOBILE) ? 30 : 60;
-  FRAME_DIV = Math.max(1, Math.ceil(REFRESH_HZ / cap));
+  FRAME_CAP = GRAPHICS.battery || GRAPHICS.fps === '30' || (GRAPHICS.fps === 'auto' && IS_MOBILE) ? 30 : 60;
+  _frameState.lastTs = null;
+  _frameState.credit = 0;
 }
 updateFrameCap();
-let _tick = 0;
 // A11Y: người bật "giảm chuyển động" của hệ điều hành (say chuyển động/tiền đình) → tắt lắc camera,
 // cánh hoa bay chậm lại.
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -969,10 +970,10 @@ function applyGraphicsSettings() {
 applyGraphicsSettings();
 window.addEventListener('hp-graphics-change', (event) => { Object.assign(GRAPHICS, event.detail); applyGraphicsSettings(); });
 
-function animate() {
+function animate(ts) {
   requestAnimationFrame(animate);
   if (_ctxLost) return;                       // GPU đang mất ngữ cảnh: vẽ lúc này chỉ gây lỗi tràn console
-  if (FRAME_DIV > 1 && (++_tick % FRAME_DIV)) return;
+  if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const dt = Math.min(clock.getDelta(), 0.05);
   if (!perfStatic) time += dt;

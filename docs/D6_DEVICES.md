@@ -9,7 +9,7 @@
 
 ## Đo mạng và giới hạn bằng chứng
 
-Chạy `node tools/qa/d6_devices.mjs` (script tự mở/đóng cổng 9720). Chrome headless: cáp 50 Mb/s, trễ 20 ms, CPU 1×; 4G 4 Mb/s, trễ 150 ms, CPU 4×. Máy đo dùng GPU trình duyệt trên PC; device emulation đổi viewport/touch/UA, không đổi thành GPU điện thoại. Số byte là `Network.loadingFinished.encodedDataLength`, làm tròn.
+Chạy `node tools/qa/gpulock.mjs run --gpu igpu -- bash tools/qa/d6_review.sh front` (script tự mở/đóng cổng 9810). Chrome headless: cáp 50 Mb/s, trễ 20 ms, CPU 1×; 4G 4 Mb/s, trễ 150 ms, CPU 4×. Máy đo dùng GPU trình duyệt trên PC; device emulation đổi viewport/touch/UA, không đổi thành GPU điện thoại. Số byte là `Network.loadingFinished.encodedDataLength`, làm tròn.
 
 | Hồ sơ | Trang mở đầu tới chữ giới thiệu | Dữ liệu đã nhận trong phép đo | Kết quả |
 |---|---:|---:|---|
@@ -17,7 +17,7 @@ Chạy `node tools/qa/d6_devices.mjs` (script tự mở/đóng cổng 9720). Chr
 | Android Pixel 5 mô phỏng, 4G | 2,56 s | 0,79 MB / 38 request | WebGL2, cùng GPU host và TIER 2; cảm ứng không hạ cấp |
 | iPhone 13 viewport trong Chrome, 4G | 2,76 s | 0,79 MB / 38 request | WebGL2, TIER 2 của GPU host; **không phải Safari** |
 
-Chạy thêm `node tools/qa/d6_devices.mjs --game` với mức **Thấp**, profile sạch:
+Chạy thêm `node tools/qa/gpulock.mjs run --gpu igpu -- bash tools/qa/d6_review.sh game` với mức **Thấp**, profile sạch:
 
 | Hồ sơ | Thời gian tới nút Bắt đầu sẵn sàng | Đã tải tới lúc đó | Công trình trung tâm |
 |---|---:|---:|---|
@@ -26,9 +26,13 @@ Chạy thêm `node tools/qa/d6_devices.mjs --game` với mức **Thấp**, profi
 
 Nút Bắt đầu có thể bấm khi thế giới dựng xong; GLB trung tâm tiếp tục tải dần. Vì vậy thời gian trên **không phải** thời gian mọi địa danh hiện đủ. `js/assetsizes.js` ghi tổng bộ GLB 77 MB mức nhẹ, 265 MB mức đầy đủ (đã loại các GLB không phát hành); đó là tổng kho, không phải byte bắt buộc trước khi bấm Chơi. Ở 4 Mb/s, riêng truyền hết 77 MB có sàn lý thuyết khoảng 154 giây, chưa tính trễ/giải mã. Kết quả 4G trên CPU 4× là phép mô phỏng có thể lặp lại, không phải số đo máy Android thật.
 
-`node tools/qa/d6_devices.mjs --phone` đi qua màn mở đầu, chọn nhân vật đã lưu, đóng giới thiệu/gợi ý xoay ngang và mở điện thoại: 5 thao tác hiện, dialog mở được, nút điện thoại vẫn nằm trọn trong viewport ngang 844×390, không có lỗi JavaScript (Chrome device emulation, 15,69 s trên cáp). Chưa thử truyền mic vì bản demo không có đường truyền giọng nói.
+`node tools/qa/gpulock.mjs run --gpu igpu -- bash tools/qa/d6_review.sh phone` đi qua màn mở đầu, chọn nhân vật đã lưu, đóng giới thiệu/gợi ý xoay ngang và mở điện thoại: 5 thao tác hiện, dialog mở được, nút điện thoại vẫn nằm trọn trong viewport ngang 844×390, không có lỗi JavaScript (Chrome device emulation, 15,69 s trên cáp). Chưa thử truyền mic vì bản demo không có đường truyền giọng nói.
 
-`node tools/qa/d6_devices.mjs --cache` đăng ký service worker rồi lấy GLB fixture có URL bất biến hai lần: cả hai trả cùng nội dung, máy chủ chỉ nhận **1** request; cache `hpworld-heavy-v2` tồn tại. Fixture thử đường cache, không thay thế phép đo dung lượng GLB thật.
+`node tools/qa/gpulock.mjs run --gpu igpu -- bash tools/qa/d6_review.sh cache` đăng ký service worker rồi lấy GLB fixture có URL bất biến hai lần: cả hai trả cùng nội dung, máy chủ chỉ nhận **1** request; cache `hpworld-heavy-v3` tồn tại. Fixture thử đường cache, không thay thế phép đo dung lượng GLB thật. Worker mới chờ tab cũ đóng trước khi kích hoạt/xoá cache cũ.
+
+### Kiểm lại sau soát (dGPU, 25/10)
+
+Lệnh `d6_review.sh` chạy dưới `gpulock --gpu dgpu` trên cổng 9810. Màn mở đầu: 0,32 s cáp, 2,78 s Android 4G và 2,55 s iPhone viewport 4G; cả ba là WebGL2/TIER 3 trên RTX 4060 Laptop, 8 điều khiển, không có lỗi JS. Thế giới mức Thấp sẵn sàng sau 18,06 s cáp (10,38 MB) và 122,69 s Android 4G + CPU 4× (10,26 MB); GLB trung tâm còn 0% lúc đo. Điện thoại: 5 thao tác, nút nằm trong viewport ngang 844×390, không có lỗi JS. Cache v3: 2 lần lấy fixture, 1 request máy chủ. `--shadows` kiểm riêng tình huống đã lưu bóng tắt rồi bật lại trong phiên. Số đo trên dGPU không thay thế số đo iGPU ở bảng gốc.
 
 ## Bảng tương thích
 

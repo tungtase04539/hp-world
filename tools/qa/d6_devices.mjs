@@ -1,11 +1,12 @@
-// D6 browser smoke + network measurements. Uses only port 9720, closes it in finally.
+// D6 browser smoke + network measurements. Uses only port 9810, closes it in finally.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { chromium, devices } from 'playwright-core';
+import { gpuChromeArgs } from './gpulock.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
-const port = 9720;
+const port = 9810;
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.avif': 'image/avif', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
 let cacheFixtureHits = 0;
 const server = createServer(async (req, res) => {
@@ -24,9 +25,11 @@ await new Promise((ok, fail) => server.once('error', fail).listen(port, '127.0.0
 let browser;
 const results = [];
 try {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...gpuChromeArgs()] });
   for (const profile of (process.argv.includes('--cache') ? [
     { name: 'cache', context: { viewport: { width: 800, height: 600 } }, down: 50e6 / 8, latency: 20, cpu: 1 },
+  ] : process.argv.includes('--shadows') ? [
+    { name: 'shadow-restore', context: { viewport: { width: 1365, height: 768 } }, down: 50e6 / 8, latency: 20, cpu: 1 },
   ] : process.argv.includes('--phone') ? [
     { name: 'phone-controls', context: devices['Pixel 5'], down: 50e6 / 8, latency: 20, cpu: 1 },
   ] : process.argv.includes('--game') ? [
@@ -39,6 +42,7 @@ try {
   ])) {
     const context = await browser.newContext({ ...profile.context, serviceWorkers: 'allow' });
     if (process.argv.includes('--phone')) await context.addInitScript(() => localStorage.setItem('hp3d.appearance.v1', JSON.stringify({ gender: 'male' })));
+    if (process.argv.includes('--shadows')) await context.addInitScript(() => localStorage.setItem('hp3d.graphics.v1', JSON.stringify({ shadows: false })));
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send('Network.enable');
@@ -49,7 +53,7 @@ try {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message.slice(0, 180)));
     const start = Date.now();
-    await page.goto(`http://127.0.0.1:${port}/${process.argv.includes('--game') || process.argv.includes('--phone') ? '?qa=1&quality=lite' : ''}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(`http://127.0.0.1:${port}/${process.argv.includes('--game') || process.argv.includes('--phone') || process.argv.includes('--shadows') ? process.argv.includes('--shadows') ? '?qa=1' : '?qa=1&quality=lite' : ''}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     if (process.argv.includes('--cache')) {
       const cache = await page.evaluate(async () => {
         await navigator.serviceWorker.register('/sw.js');
@@ -57,20 +61,38 @@ try {
         if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
         const url = '/d6-test.glb?v=abcdef0';
         const first = await (await fetch(url)).text();
-        const storage = await caches.open('hpworld-heavy-v2');
+        const storage = await caches.open('hpworld-heavy-v3');
         for (let i = 0; i < 30 && !(await storage.match(url)); i++) await new Promise(resolve => setTimeout(resolve, 50));
         const second = await (await fetch(url)).text();
         return { controlled: !!navigator.serviceWorker.controller, first, second, caches: await caches.keys() };
       });
+      if (!cache.controlled || cache.first !== 'd6-cache-fixture' || cache.second !== cache.first || !cache.caches.includes('hpworld-heavy-v3') || cacheFixtureHits !== 1) throw new Error('cache regression: ' + JSON.stringify({ cache, cacheFixtureHits }));
       results.push({ profile: profile.name, ...cache, serverHits: cacheFixtureHits });
       await context.close();
       continue;
     }
-    if (process.argv.includes('--game') || process.argv.includes('--phone')) {
+    if (process.argv.includes('--game') || process.argv.includes('--phone') || process.argv.includes('--shadows')) {
       let ready = false;
       try { await page.waitForFunction(() => !document.getElementById('startBtn')?.classList.contains('loading'), null, { timeout: 120000 }); ready = true; } catch { /* report timeout as partial result */ }
-      if (process.argv.includes('--phone') && ready) {
-        await page.evaluate(() => document.getElementById('startBtn').click());
+      if (process.argv.includes('--shadows') && !ready) throw new Error('shadow restore: world did not finish booting');
+      if (process.argv.includes('--shadows') && ready) {
+        const shadow = await page.evaluate(() => {
+          const hp = window.__hp;
+          const count = (root) => { let n = 0; root.traverse(o => { if (o.isMesh && o.castShadow) n++; }); return n; };
+          const before = { tier: hp.tier, gpu: hp.gpu, enabled: hp.renderer.shadowMap.enabled, worldCasters: count(hp.scene), playerCasters: count(hp.player.group) };
+          document.querySelector('[data-graphics="shadows"]').checked = true;
+          document.querySelector('[data-graphics="shadows"]').dispatchEvent(new Event('change', { bubbles: true }));
+          const after = { enabled: hp.renderer.shadowMap.enabled, worldCasters: count(hp.scene), playerCasters: count(hp.player.group) };
+          return { before, after };
+        });
+        if (errors.length || shadow.before.tier < 2 || shadow.before.enabled || !shadow.after.enabled || shadow.after.worldCasters <= shadow.after.playerCasters || shadow.after.playerCasters === 0 || shadow.before.worldCasters !== shadow.after.worldCasters) throw new Error('shadow restore regression: ' + JSON.stringify({ shadow, errors }));
+        results.push({ profile: profile.name, ready, shadow, errors: errors.slice(0, 5) });
+      } else if (process.argv.includes('--phone') && ready) {
+        await page.evaluate(() => {
+          document.querySelector('#appearanceChoice [data-gender="male"]')?.click();
+          document.getElementById('startBtn').click();
+        });
+        await page.waitForFunction(() => document.getElementById('titleScreen').classList.contains('hidden'), null, { timeout: 10000 });
         const phone = page.locator('#devicePhoneButton');
         await phone.waitFor({ timeout: 5000 });
         await page.evaluate(() => document.querySelectorAll('dialog.demo-dialog[open]').forEach(d => d.close()));
