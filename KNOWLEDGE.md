@@ -8679,3 +8679,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   chuẩn hóa quy trình ảnh thật. Nhà hát lớn GLB 43.8MB (text-to-3d cũ) trên assets-storage.
 - **2026-07-01**: Tích hợp OSM đầy đủ (mask ray-casting, 432 phố, 1211 footprint, sông, lens 2.2x);
   audit diag/waterbfs; autoQuality; RoomEnvironment PMREM; assets-storage CDN.
+
+- **2026-10-24 Phase C integration round 1**: tonghop preserves xe2 RIDE action28-30/event17/cap8; quest3 now action31-32/event20-22/cap16 (shared constants on client/server). N1 appearance remains action38. Feedback migration080, operations081 avoid duplicate-version boot failure. Audio asset check import deduplicated; local full/lite fixtures must be extracted from pinned storage before browser QA. No push/release.

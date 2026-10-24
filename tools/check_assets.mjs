@@ -1,4 +1,3 @@
-import {checkAudioAssets} from './audio_assets.mjs';
 // KIỂM ASSET TRÊN CDN: mọi URL 'assets/x.glb' mà code dùng phải tồn tại ở COMMIT ASSETS_SHA ghim trong
 // js/assets.js — CẢ bản gốc lẫn bản assets_lite/ (tier LITE). Bài học 2026-09-05: assets_lite/ chưa bao giờ
 // được đẩy lên nhánh assets-storage → mọi máy LITE 404 rồi tải lại bản gốc 238MB; ASSETS_SHA cũ 2 commit.

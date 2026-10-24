@@ -13,7 +13,7 @@ import { createVehicles } from './vehicles.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries } from './npcs.js';
 import { createNpc4 } from './npc4.js';
-import { buildLandmarkSigns } from './landmarks.js';
+import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js';
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
 import { initInput, input, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';
@@ -227,7 +227,7 @@ if (net && net.social && typeof net.social.on === 'function') {
   });
 }
 const boot = createBoot();
-audio.configureFiles(TIER);
+
 boot.armStart(() => startGame(), () => audio.initAudio());   // AudioContext tạo trong CỬ CHỈ bấm (kể cả bấm sớm)
 // Nhường 1 nhịp cho worker tải GLB khởi động TRƯỚC buildWorld: worker chỉ chạy khi luồng chính tạm nhả — không
 // chờ thì mọi fetch chỉ bắt đầu SAU khi dựng xong thế giới (đo 2026-09-05). Rồi vẽ màn chờ 1 khung trước khối
@@ -1096,6 +1096,7 @@ function animate() {
       minimapTimer = 0;
       drawMinimap(pState.pos.x, pState.pos.z, pState.mounted ? pState.mounted.heading : pState.yaw, net ? net.markers() : undefined);
       drawGuidance(camera, pState.pos);
+      updateLandmarkLabels(signs, camera, pState.pos, innerHeight);
     }
 
     // shadow map: mặt trời trôi rất chậm — render bóng 8Hz thay vì mỗi khung

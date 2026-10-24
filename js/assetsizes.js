@@ -1,3 +1,3 @@
 // TỆP SINH TỰ ĐỘNG — chạy node tools/gen_assetsizes.mjs
 // Tổng dung lượng GLB người chơi tải (assets/ = full; assets_lite/ = lite, điện thoại cũng dùng bộ lite), đã trừ IP_REMOVED.
-export const ASSET_MB = { full: 153, lite: 32, mobile: 32 };
+export const ASSET_MB = { full: 265, lite: 77, mobile: 77 };
