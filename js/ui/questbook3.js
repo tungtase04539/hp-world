@@ -12,8 +12,25 @@ const TAB_KINDS = Object.freeze({ story: ['main', 'side'], jobs: ['job'], daily:
 const text = (x, lang) => typeof x === 'string' ? x : x?.[lang] ?? x?.vi ?? '';
 const dictionary = lang => lang === 'en' ? EN : VI;
 
-export function questBookModel({ catalog = [], progress = [], stamps = [], tab = 'story', filter = 'active', trackedId = null, tutorial = null, showAll = false, staging = false, landmarks = [] } = {}) {
-  const known = new Map((Array.isArray(progress) ? progress : []).map(p => [p.questId, p]));
+function currentCycle(q, now) {
+  const day = new Date(now + 7 * 3600000);
+  if (q.repeat?.mode === 'daily') return day.toISOString().slice(0, 10);
+  if (q.repeat?.mode === 'weekly') {
+    day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
+    return `week:${day.toISOString().slice(0, 10)}`;
+  }
+  if (q.repeat?.mode === 'cooldown') return `cooldown:${Math.floor(now / Math.max(1000, (q.repeat.cooldownS ?? 86400) * 1000))}`;
+  return 'once';
+}
+
+export function questBookModel({ catalog = [], progress = [], stamps = [], tab = 'story', filter = 'active', trackedId = null, tutorial = null, showAll = false, staging = false, landmarks = [], now = Date.now() } = {}) {
+  const known = new Map();
+  for (const p of Array.isArray(progress) ? progress : []) {
+    if (!p?.questId) continue;
+    const key = `${p.questId}:${p.cycle ?? 'once'}`;
+    const prior = known.get(key);
+    if (!prior || Date.parse(p.updatedAt) > Date.parse(prior.updatedAt)) known.set(key, p);
+  }
   const visible = (Array.isArray(catalog) ? catalog : []).filter(q => q && (q.status === 'live' || (staging && q.status === 'reviewed')));
   const accessible = showAll || tutorial?.finished || tutorial?.skipped?.length > 0;
   const step = Number(String(tutorial?.step ?? 'T13').replace('T', ''));
@@ -23,7 +40,7 @@ export function questBookModel({ catalog = [], progress = [], stamps = [], tab =
   const landmarkNames = new Map((Array.isArray(landmarks) ? landmarks : []).map(x => [x.id, x.name]));
   const rows = selected === 'passport'
     ? PASSPORT_IDS.map(id => ({ id, title: landmarkNames.get(id), stamp: stampSet.has(id) }))
-    : visible.filter(q => TAB_KINDS[selected]?.includes(q.kind)).map(q => ({ ...q, progress: known.get(q.id) ?? null }));
+    : visible.filter(q => TAB_KINDS[selected]?.includes(q.kind)).map(q => ({ ...q, progress: known.get(`${q.id}:${currentCycle(q, now)}`) ?? null }));
   const filtered = rows.filter(q => selected === 'passport' ? (filter === 'done' ? q.stamp : !q.stamp)
     : filter === 'done' ? ['done', 'claimed'].includes(q.progress?.status) : !['done', 'claimed'].includes(q.progress?.status));
   return { tabs: unlocked, tab: selected, rows: filtered, trackedId: filtered.some(q => q.id === trackedId) ? trackedId : null, showAll: !!showAll };
