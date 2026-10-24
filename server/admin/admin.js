@@ -100,6 +100,7 @@ async function showApp() {
   loadSocial();                    // Đợt 1 D1-25 — the social card on the overview tab
   loadChannels();                  // Đợt 2 D2-14 — the channel card on the overview tab
   loadBoot();                      // Đợt 2 D2-14 — the boot-time table
+  loadQuest3History();
 }
 $('#loginForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -748,7 +749,45 @@ async function loadBoot() {
       h('p', { class: 'muted small' }, 'Số liệu ẩn danh, chỉ gộp theo ngày + mức chất lượng + lớp GPU + lần đầu + loại link; p50/p95 ước từ thùng thời gian (không phải số đo chính xác).'));
   } catch (e) { fail(e); }
 }
-loaders.overview = () => { loadSocial(); loadChannels(); loadBoot(); };
+async function loadQuest3History() {
+  const box = $('#quest3History'), detail = $('#quest3Steps');
+  const dayInput = $('#quest3Day');
+  dayInput.value ||= new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+  const days = Number($('#quest3Days').value);
+  if (!dayInput.checkValidity() || !Number.isInteger(days) || days < 1 || days > 31) {
+    clear(box, h('p', { class: 'msg' }, 'Chọn ngày hợp lệ và số ngày từ 1 đến 31.')); clear(detail); return;
+  }
+  const button = $('#quest3Refresh'); button.disabled = true;
+  clear(box, h('p', { class: 'muted' }, 'Đang tải…')); clear(detail);
+  try {
+    const result = await api('GET', '/admin/api/quest3/metrics?day=' + encodeURIComponent(dayInput.value) + '&days=' + days);
+    const history = result.history ?? [];
+    function showSteps(row) {
+      const tutorial = row.tutorial;
+      clear(detail, h('h3', {}, 'Các bước cuối ngày ' + row.day),
+        h('div', { class: 'scroll-x' }, h('table', {},
+          h('tr', {}, ['Bước', 'Đang ở bước', 'Đã bỏ qua bước', 'Kẹt ≥24 giờ'].map(x => h('th', {}, x))),
+          Array.from({ length: 14 }, (_, step) => {
+            const state = tutorial.steps.filter(s => s.step === step && !s.finished);
+            return h('tr', {}, h('td', {}, 'T' + step), h('td', {}, state.reduce((n, s) => n + s.players, 0)),
+              h('td', {}, tutorial.skippedSteps.find(s => s.step === step)?.players ?? 0),
+              h('td', {}, state.reduce((n, s) => n + s.stuck, 0)));
+          }))),
+        h('p', { class: 'muted small' }, 'Tài khoản cũ thiếu mốc bắt đầu: ' + tutorial.legacyUnknownEntry + '. Các số bước/bỏ qua/kẹt là trạng thái tại cuối ngày; hôm nay tính tới lúc tải.'));
+    }
+    if (!history.length) { clear(box, h('p', { class: 'muted' }, 'Chưa có số liệu.')); return; }
+    clear(box, h('div', { class: 'scroll-x' }, h('table', {},
+      h('tr', {}, ['Ngày', 'Bắt đầu', 'Hoàn thành', 'Đủ 20–30 phút', 'Kẹt ≥24 giờ'].map(x => h('th', {}, x))),
+      history.map(row => h('tr', {}, h('td', {}, h('button', { onclick: () => showSteps(row) }, row.day)),
+        h('td', {}, row.tutorial.enteredToday), h('td', {}, row.tutorial.completedToday),
+        h('td', {}, row.tutorial.completedIn20To30Minutes),
+        h('td', {}, row.tutorial.steps.reduce((n, s) => n + s.stuck, 0)))))));
+    showSteps(history.at(-1));
+  } catch (e) { clear(box, h('p', { class: 'msg' }, 'Không tải được số liệu nhập môn.')); fail(e); }
+  finally { button.disabled = false; }
+}
+$('#quest3Refresh').addEventListener('click', loadQuest3History);
+loaders.overview = () => { loadSocial(); loadChannels(); loadBoot(); loadQuest3History(); };
 $('#socialRefresh').addEventListener('click', () => loadSocial());
 $('#channelsRefresh').addEventListener('click', () => loadChannels());
 $('#bootRefresh').addEventListener('click', () => loadBoot());

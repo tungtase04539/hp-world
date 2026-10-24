@@ -68,6 +68,16 @@
           <button id="bootRefresh">Tải lại</button></div>
         <div id="bootBox"><p class="muted">Đang tải…</p></div>
       </div>
+      <div class="card">
+        <div class="card-head"><h2>Nhập môn theo ngày</h2>
+          <label class="small">Đến ngày <input id="quest3Day" type="date"></label>
+          <label class="small">Số ngày <input id="quest3Days" type="number" min="1" max="31" value="7"></label>
+          <button id="quest3Refresh">Tải lại</button></div>
+        <p class="muted small">Ngày theo giờ Việt Nam. Chọn ngày để xem từng bước. Kẹt = chưa xong và không chuyển bước trong 24 giờ.
+          Thời lượng 20–30 phút dùng giờ máy chủ, gồm thời gian mất kết nối, chỉ tính hành trình không bỏ qua.</p>
+        <div id="quest3History" aria-live="polite"><p class="muted">Đang tải…</p></div>
+        <div id="quest3Steps"></div>
+      </div>
     </section>
 
     <section id="tab-reports" class="tab">

@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q Wave F D3-19):** Admin overview now consumes /admin/api/quest3/metrics?day=YYYY-MM-DD&days=1..31 under the existing admin session. The history card lists daily tutorial entries, completions, uninterrupted-without-skip 20-30 minute completions and stuck counts; selecting a day shows T0-T13 current step, cumulative skip and stuck counts as of Vietnam day end. Labels explain that server elapsed duration includes disconnections, stuck means 24 hours without transition, and legacy missing entry timestamps remain explicit. Only anonymous aggregate data is rendered with text nodes. Validation: node --check server/admin/admin.js; metrics + safety_admin tests 15/15.
+
+
 - **24/10/2026 — Đợt 3 D3-18, sửa sau phản biện/browser:** `net.quest3.intent` nhận cả object của controller lẫn tham số rời; trước đây UI online gửi sai kiểu. Lưu vị trí tại ranh bước solo và khôi phục bằng `findFree` cho hành trình mới đang dở, không chuyển người cũ về ga. Browser phát hiện reload giữ T5 nhưng nhân vật về Nhà hát khiến đường thẳng bot kẹt collider; phải chạy lại để nghiệm thu. Test online engine đủ 14 bước/tuổi 13/restart dùng fixture paid-job ở T10, không phải e2e. Guard T10 từ chối replay hợp đồng nhận trước mốc vào T10 bền.
 
 - **2026-10-24 (DOT3Q F T10 replay guard):** Paid Shipper completion advances T10 only while onboarding remains at T10 and the contract was accepted after the durable server history recorded entry to that lesson. Replaying earlier paid work cannot substitute for the accept/deliver lesson; retries of its own paid contract remain safe. PGlite regression covers before/during/after-T10 eligibility.
