@@ -15,6 +15,7 @@ test('versioned quest session cache, durable batch ACK and failure paths', async
   // This fixture exercises generic observed-event batching, not story dialogue.
   // The story command boundary has separate production-world regression tests.
   delete q.dialogueId;
+  q.steps = q.steps.filter(s => !s.id.startsWith('d4_'));
   let failWrite = false, eventNo = 0, reads = 0;
   const measuredDb = { ...db, tx: fn => { reads++; return db.tx(fn); } };
   const store = { ...original, getState: async (...args) => { reads++; return original.getState(...args); },
@@ -160,7 +161,7 @@ test('hard-killed process preserves acknowledged partial counters and replay ids
     import {createQuest3Store} from ${JSON.stringify(imports[2])};
     import {createQuest3Engine,loadQuest3Content} from ${JSON.stringify(imports[3])};
     const db=await createDb({driver:'pglite',pgliteDir:process.env.QUEST_CRASH_DIRECTORY});await migrate(db);
-    const content=await loadQuest3Content(),q=content.main.quests[0];q.status='live';q.steps[1].count=2;delete q.dialogueId;
+    const content=await loadQuest3Content(),q=content.main.quests[0];q.status='live';q.steps[1].count=2;delete q.dialogueId;q.steps=q.steps.filter(s=>!s.id.startsWith('d4_'));
     const ctx=${JSON.stringify(ctx)},store=createQuest3Store(db);
     const e=createQuest3Engine({db,store,content,config:{enabled:true},resolveTarget:()=>({x:0,z:0,reachable:true})});
     const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;

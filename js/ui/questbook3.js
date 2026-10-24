@@ -36,7 +36,7 @@ function element(tag, cls, label) {
 
 export function createQuestBook({ host, map2 = null, onTrack = () => {}, onAction = () => {}, onClose = () => {}, lang = 'vi' } = {}) {
   if (!host || typeof document === 'undefined') return null;
-  const shell = element('section', 'dot3q-book');
+  const shell = element('section', 'dot3q-book pc-kit pc-panel pc-glass');
   shell.setAttribute('role', 'dialog');
   shell.setAttribute('aria-modal', 'false');
   shell.hidden = true;
@@ -66,9 +66,12 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onActio
     shell.appendChild(tools);
     const list = element('div', 'dot3q-quest-list'); list.setAttribute('role', 'list');
     for (const q of model.rows) {
-      const card = element('article', 'dot3q-quest-card'); card.setAttribute('role', 'listitem');
+      const card = element('article', 'dot3q-quest-card pc-card'); card.setAttribute('role', 'listitem');
       const artwork = q.stamp === true ? cdeImage('stamp', q.id) : q.kind === 'job' ? cdeImage('job', q.jobId || q.target?.jobId) : null;
       if (artwork) card.appendChild(artwork);
+      else if (['achievement','season'].includes(q.kind)) {
+        const art = element('img'); art.src = 'assets/uikit/art/achievement-64.webp'; art.alt = ''; art.loading = 'lazy'; card.appendChild(art);
+      }
       const top = element('div', 'dot3q-quest-top'); top.appendChild(element('h3', '', q.stamp !== undefined ? text(q.title, currentLang) || q.id : text(q.title, currentLang)));
       const status = q.stamp !== undefined ? (q.stamp ? d.done : d.active) : ['done', 'claimed'].includes(q.progress?.status) ? d.done : d.active;
       top.appendChild(element('span', 'dot3q-status', status)); card.appendChild(top);
@@ -76,9 +79,9 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onActio
         card.appendChild(element('p', '', text(q.summary, currentLang)));
         const step = q.steps?.find(s => s.id === q.progress?.stepId) ?? q.steps?.[0];
         if (step) card.appendChild(element('p', 'dot3q-step', text(step.text, currentLang)));
-        const action = q.progress?.status === 'done' ? 'claim' : !q.progress || q.progress.status === 'locked' ? 'start' : null;
+        const action = q.progress?.status === 'done' ? 'claim' : !q.progress || q.progress.status === 'locked' ? 'start' : 'play';
         if (action) {
-          const b = element('button', 'dot3q-track', currentLang === 'en' ? (action === 'claim' ? 'Claim reward' : 'Accept quest') : (action === 'claim' ? 'Nhận thưởng' : 'Nhận nhiệm vụ'));
+          const b = element('button', 'dot3q-track pc-btn', currentLang === 'en' ? (action === 'claim' ? 'Claim reward' : action === 'play' ? 'Continue' : 'Accept quest') : (action === 'claim' ? 'Nhận thưởng' : action === 'play' ? 'Làm tiếp' : 'Nhận nhiệm vụ'));
           b.type = 'button'; b.addEventListener('click', () => onAction(action, q)); card.appendChild(b);
         }
         const target = step?.target?.landmarkId;

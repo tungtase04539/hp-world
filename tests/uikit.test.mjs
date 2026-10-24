@@ -18,7 +18,7 @@ test('illustration registry has every size and stable relative files',()=>{
  const arts=JSON.parse(read('assets/uikit/art.json'));assert.equal(arts.filter(a=>a.id.startsWith('C_job')).length,8);
  for(const a of arts)for(const size of [64,128,256])for(const ext of ['png','webp']){const p=a.sizes[size][ext];assert.ok(p.startsWith('assets/uikit/art/'));assert.ok(fs.statSync(p).size>0);}
 });
-test('foundation stays opt-in and motion has a reduced alternative',()=>{
- assert.doesNotMatch(read('index.html'),/uikit|port-kit|port-hud/);assert.match(read('css/uikit.css'),/prefers-reduced-motion:reduce/);
+test('D4 loads the shared foundation with game CSS and keeps reduced motion',()=>{
+ assert.match(read('index.html'),/<link rel="stylesheet" href="css\/uikit.css" data-game-css disabled>/);assert.match(read('css/uikit.css'),/prefers-reduced-motion:reduce/);
  const p=JSON.parse(read('docs/uikit/provenance.json'));assert.ok(p.conservativeEstimateUsd<=p.capUsd);
 });

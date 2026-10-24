@@ -1,0 +1,15 @@
+/* D4 layout only; visual language comes from the shared Phố Cảng kit. */
+.pc-kit[hidden], .story3-panel[hidden], .d4-photo[hidden] { display:none !important; }
+.story3-panel .pc-btn { min-height:48px; }
+.d4-photo { position:fixed; z-index:100; left:var(--pc-space-4); bottom:max(var(--pc-space-4),env(safe-area-inset-bottom)); max-width:calc(100vw - 2 * var(--pc-space-4)); max-height:80dvh; overflow:auto; padding:var(--pc-space-4); pointer-events:auto; }
+.d4-photo .pc-btn { margin:var(--pc-space-1); }
+.d4-photo .pc-field { display:block; margin-block:var(--pc-space-2); }
+body.d4-photograph > :not(#scene):not(.d4-photo):not(script):not(style):not(link) { visibility:hidden !important; }
+body.d4-photograph #scene { filter:var(--d4-photo-filter,none); }
+.d4-collection-art { width:64px; height:64px; object-fit:contain; }
+/* Adapt the existing book/menu selectors to the shared kit, without a new palette. */
+.dot3q-menu.pc-kit button, .dot3q-book.pc-kit button { color:var(--pc-color-cream); background:var(--pc-color-panel); border-color:var(--pc-color-line); border-radius:var(--pc-radius-small); }
+.dot3q-menu.pc-kit button:hover, .dot3q-book.pc-kit button:hover { background:var(--pc-color-deep); }
+.dot3q-book.pc-kit button[aria-pressed="true"] { color:var(--pc-color-deep); background:var(--pc-color-sun); border-color:var(--pc-color-sun); }
+.dot3q-book.pc-kit .dot3q-step, .dot3q-book.pc-kit .dot3q-status { color:var(--pc-color-muted); }
+.dot3q-book.pc-kit .dot3q-quest-card { border-left:1px solid var(--pc-color-line); }

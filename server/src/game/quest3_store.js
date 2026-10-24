@@ -1,6 +1,6 @@
 // Transactional Đợt 3 persistence. All account mutations take the account row lock first.
 // The HTTP/WS engine supplies verified events; this layer never accepts client claims as facts.
-import { JOB_IDS, PASSPORT_IDS, STARTER_ITEMS, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
+import { JOB_IDS, PASSPORT_IDS, STARTER_ITEMS, REWARD_ENTITLEMENTS, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
 
 const ID = /^[a-z0-9_.]{1,96}$/;
 const KEY = /^[a-z0-9_.:-]{1,160}$/;
@@ -35,7 +35,7 @@ async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 
 }
 
 async function entitlement(q, accountId, itemId) {
-  assert(STARTER_ITEMS.includes(itemId), 'bad_entitlement');
+  assert(REWARD_ENTITLEMENTS.includes(itemId), 'bad_entitlement');
   const r = await q.query(`INSERT INTO account_entitlements (account_id,item_id,quantity) VALUES ($1,$2,1)
     ON CONFLICT (account_id,item_id) DO NOTHING`, [accountId, itemId]);
   return r.rowCount > 0;

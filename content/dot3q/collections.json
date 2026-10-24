@@ -36,6 +36,1636 @@
         }
       ],
       "rewards": {}
+    },
+    {
+      "id": "achievement.d4.1",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Trang sổ ở ga",
+        "en": "Story keeper · A page at the station"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {
+        "questDone": "story.1.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_1"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.2",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Lời nhắn qua phố",
+        "en": "Story keeper · A note across town"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {
+        "questDone": "story.1.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_2"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.3",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Bó hoa chung",
+        "en": "Story keeper · Flowers for everyone"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {
+        "questDone": "story.1.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_3"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.4",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Dấu xanh bên hồ",
+        "en": "Story keeper · Blue mark by the lake"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "loc_ho"
+      },
+      "requires": {
+        "questDone": "story.2.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "loc_ho",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_4"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.5",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Chiếc kẹp đồng",
+        "en": "Story keeper · The brass clip"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {
+        "questDone": "story.2.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_5"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.6",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Hộp sổ rỗng",
+        "en": "Story keeper · The empty box"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {
+        "questDone": "story.2.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_6"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.7",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Mỗi nhà một trang",
+        "en": "Story keeper · A page in every home"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {
+        "questDone": "story.3.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_7"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.8",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Đèn cửa sổ",
+        "en": "Story keeper · Window lights"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "loc_ho"
+      },
+      "requires": {
+        "questDone": "story.3.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "loc_ho",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_8"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.9",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Sổ không có chủ",
+        "en": "Story keeper · The unsigned book"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {
+        "questDone": "story.3.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_9"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.10",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Chiếc cúc trong phong bì",
+        "en": "Story keeper · The button in the envelope"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {
+        "questDone": "story.4.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_10"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.11",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Sợi chỉ không cùng màu",
+        "en": "Story keeper · A different thread"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {
+        "questDone": "story.4.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_11"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.12",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Áo vá để mặc tiếp",
+        "en": "Story keeper · A coat to wear again"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {
+        "questDone": "story.4.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_12"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.13",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Chiếc cốc quay vào trong",
+        "en": "Story keeper · The cup facing inward"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {
+        "questDone": "story.5.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_13"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.14",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Một chỗ khô trên bàn",
+        "en": "Story keeper · A dry place on the table"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {
+        "questDone": "story.5.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_14"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.15",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Cốc không cần thành bộ",
+        "en": "Story keeper · Cups need not match"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {
+        "questDone": "story.5.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_15"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.16",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Dây buộc còn thừa",
+        "en": "Story keeper · The spare flower tie"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {
+        "questDone": "story.6.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_16"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.17",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Tờ thiệp để trống tên",
+        "en": "Story keeper · The unsigned card"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {
+        "questDone": "story.6.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_17"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.18",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Đèn ở trang cuối",
+        "en": "Story keeper · A lamp on the last page"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {
+        "questDone": "story.6.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_18"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.19",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Mẩu vé gấp làm dấu sách",
+        "en": "Story keeper · A folded ticket bookmark"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {
+        "questDone": "side.d4.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_19"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.20",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Phong bì chưa dán",
+        "en": "Story keeper · The unsealed envelope"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {
+        "questDone": "side.d4.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_20"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.21",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Bó hoa bằng giấy nháp",
+        "en": "Story keeper · Scrap-paper flowers"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {
+        "questDone": "side.d4.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_21"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.22",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Ghế khô cạnh hiên",
+        "en": "Story keeper · A dry seat by the awning"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {
+        "questDone": "side.d4.4"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_22"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.23",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Chiếc cân không cần hàng",
+        "en": "Story keeper · A scale without goods"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {
+        "questDone": "side.d4.5"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_23"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.24",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Góc ảnh chừa lối đi",
+        "en": "Story keeper · A picture with room to pass"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {
+        "questDone": "side.d4.6"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_24"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.25",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Tấm bìa đỡ góc sổ",
+        "en": "Story keeper · A cover supporting the page"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {
+        "questDone": "side.d4.7"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_25"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.26",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Dây giày buộc lại",
+        "en": "Story keeper · A shoelace retied"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {
+        "questDone": "side.d4.8"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_26"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.27",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Nhãn túi quay ra ngoài",
+        "en": "Story keeper · A visible bag label"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {
+        "questDone": "side.d4.9"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_27"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.28",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Túi giấy giữ khô",
+        "en": "Story keeper · A dry paper pouch"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {
+        "questDone": "side.d4.10"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_28"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.29",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Cúc áo có sợi chỉ vàng",
+        "en": "Story keeper · A button with yellow thread"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {
+        "questDone": "side.d4.11"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_29"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "achievement.d4.30",
+      "version": 2,
+      "kind": "achievement",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Người giữ chuyện · Tờ giấy làm quạt",
+        "en": "Story keeper · A paper fan"
+      },
+      "summary": {
+        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
+        "en": "Finish the story, then visit its desk to claim a title."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {
+        "questDone": "side.d4.12"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "id": "title",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
+            "en": "Thank you for keeping a neighborhood story."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_title_30"
+        ]
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "checkin.d4.1",
+      "version": 2,
+      "kind": "collection",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghé phố · ngày 1",
+        "en": "Drop by · day 1"
+      },
+      "summary": {
+        "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
+        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "hello",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin ga chào một câu, nhận quà nhỏ.",
+            "en": "Say hello at the station desk for a small gift."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 1000
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "dayIndex": 0
+      }
+    },
+    {
+      "id": "checkin.d4.2",
+      "version": 2,
+      "kind": "collection",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghé phố · ngày 2",
+        "en": "Drop by · day 2"
+      },
+      "summary": {
+        "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
+        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "hello",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin ga chào một câu, nhận quà nhỏ.",
+            "en": "Say hello at the station desk for a small gift."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 1250
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "dayIndex": 1
+      }
+    },
+    {
+      "id": "checkin.d4.3",
+      "version": 2,
+      "kind": "collection",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghé phố · ngày 3",
+        "en": "Drop by · day 3"
+      },
+      "summary": {
+        "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
+        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "hello",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin ga chào một câu, nhận quà nhỏ.",
+            "en": "Say hello at the station desk for a small gift."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "dayIndex": 2
+      }
+    },
+    {
+      "id": "checkin.d4.4",
+      "version": 2,
+      "kind": "collection",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghé phố · ngày 4",
+        "en": "Drop by · day 4"
+      },
+      "summary": {
+        "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
+        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "hello",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin ga chào một câu, nhận quà nhỏ.",
+            "en": "Say hello at the station desk for a small gift."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 1750
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "dayIndex": 3
+      }
+    },
+    {
+      "id": "checkin.d4.5",
+      "version": 2,
+      "kind": "collection",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghé phố · ngày 5",
+        "en": "Drop by · day 5"
+      },
+      "summary": {
+        "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
+        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "hello",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin ga chào một câu, nhận quà nhỏ.",
+            "en": "Say hello at the station desk for a small gift."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 2000
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "dayIndex": 4
+      }
+    },
+    {
+      "id": "checkin.d4.6",
+      "version": 2,
+      "kind": "collection",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghé phố · ngày 6",
+        "en": "Drop by · day 6"
+      },
+      "summary": {
+        "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
+        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "hello",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin ga chào một câu, nhận quà nhỏ.",
+            "en": "Say hello at the station desk for a small gift."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 2250
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "dayIndex": 5
+      }
+    },
+    {
+      "id": "checkin.d4.7",
+      "version": 2,
+      "kind": "collection",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghé phố · ngày 7",
+        "en": "Drop by · day 7"
+      },
+      "summary": {
+        "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
+        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "hello",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bàn tin ga chào một câu, nhận quà nhỏ.",
+            "en": "Say hello at the station desk for a small gift."
+          }
+        }
+      ],
+      "rewards": {
+        "entitlements": [
+          "d4_frame_notebook"
+        ]
+      },
+      "deskFallback": true,
+      "calendar": {
+        "startAt": 1792861200000,
+        "dayIndex": 6
+      }
     }
   ]
 }

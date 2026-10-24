@@ -15,6 +15,8 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
   let branch = branches.find(s => s.kind === intent.kind && [storyBranchOption(s), storyBranchOption(s, 'read_board'), storyBranchOption(s, 'skip_wait')].includes(intent.optionId));
   if (!branch && !intent.optionId?.startsWith('branch.')) branch = branches.find(s => s.kind === intent.kind);
   const successor = () => step.nextStepId ? q.steps.find(s => s.id === step.nextStepId) : q.steps[q.steps.indexOf(step) + 1];
+  const boundedWait = branch?.kind === 'wait' && Number.isFinite(branch.maxWaitS) && Number.isFinite(p.choices?.stepStartedAt) &&
+    context.serverAt - p.choices.stepStartedAt >= branch.maxWaitS * 1000;
   const permitted = (b, skip) => !b?.when || skip || eligible({ ...q, requires: b.when }, context.state ?? {}, context.now ?? {});
   if (intent.kind === 'choice' && choices.dialogue?.stepId === step.id) {
     const state = choices.dialogue, d = choices.dialogueDefinition;
@@ -34,7 +36,7 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
   // Repeated request IDs must never turn one public object into many items.
   if (branch.kind === 'collect' && (step.count ?? 1) > 1) return null;
   const skipWait = branch.kind === 'wait' && [ 'skip_wait', storyBranchOption(branch, 'skip_wait') ].includes(intent.optionId);
-  if (skipWait && !branch.skippable || !permitted(branch, skipWait) || !permitted(step, skipWait && branch === step)) return null;
+  if (skipWait && !branch.skippable || !permitted(branch, skipWait || boundedWait) || !permitted(step, (skipWait || boundedWait) && branch === step)) return null;
   const target = branch.target ?? (['talk', 'wait', 'choice'].includes(branch.kind) ? q.giver : undefined);
   if (intent.kind === 'talk') {
     const definition = choices.dialogueDefinition ?? dialogues.find(d => d.id === q.dialogueId);
@@ -62,7 +64,7 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
     choices.carried = { id: `${q.id}:${successor().id}`, questId: q.id, from: target, at: context.serverAt };
   const photoFallback = branch.kind === 'photo' && ['read_board', storyBranchOption(branch, 'read_board')].includes(intent.optionId);
   if (branch.kind === 'photo' && !photoFallback) return null;
-  return { kind: branch.kind, target, branch, choices, skipWait, photoFallback };
+  return { kind: branch.kind, target, branch, choices, skipWait, boundedWait, photoFallback };
 }
 
 // Solo samples the real player pose. The online world separately samples only

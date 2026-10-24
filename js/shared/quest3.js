@@ -1,4 +1,6 @@
 import { PASSPORT_IDS, NPC_IDS, JOB_IDS, STARTER_ITEMS, TUTORIAL_IDS, QUEST_KINDS, STEP_KINDS, QUEST_STATUSES, PROGRESS_STATUSES, REPEAT_MODES, PHASES, FEATURE_FLAGS, TARGET_KEYS } from './quest3_catalog.js';
+import { CONTENT4_COSMETICS, calendarEligible } from './content4.js';
+export const REWARD_ENTITLEMENTS = Object.freeze([...STARTER_ITEMS, ...CONTENT4_COSMETICS]);
 
 export { TUTORIAL_STEPS, tutorialTransition } from '../onboarding3.js';
 const ID = /^[a-z0-9_.]+$/;
@@ -35,7 +37,8 @@ function checkTarget(t, refs) {
 }
 
 function checkStep(s, refs, depth = 0) {
-  if (depth > 4 || !allowed(s, ['id', 'kind', 'text', 'target', 'count', 'anyOf', 'when', 'marker', 'hint', 'skippable', 'nextStepId'])) return false;
+  if (depth > 4 || !allowed(s, ['id', 'kind', 'text', 'target', 'count', 'anyOf', 'when', 'marker', 'hint', 'skippable', 'nextStepId', 'maxWaitS'])) return false;
+  if (own(s, 'maxWaitS') && (s.kind !== 'wait' || !integer(s.maxWaitS, 1, 180))) return false;
   if (!validId(s.id) || !STEP_KINDS.includes(s.kind) || !localized(s.text)) return false;
   if (own(s, 'target') && !checkTarget(s.target, refs)) return false;
   if (own(s, 'count') && !integer(s.count, 1, 1000)) return false;
@@ -50,7 +53,11 @@ function checkStep(s, refs, depth = 0) {
 
 export function validateQuest(q, refs = {}) {
   const errors = [];
-  if (!allowed(q, ['id', 'version', 'kind', 'status', 'phase', 'title', 'summary', 'giver', 'requires', 'repeat', 'steps', 'rewards', 'dialogueId', 'party'])) errors.push('unknown quest field');
+  if (!allowed(q, ['id', 'version', 'kind', 'status', 'phase', 'title', 'summary', 'giver', 'requires', 'repeat', 'steps', 'rewards', 'dialogueId', 'party', 'deskFallback', 'neighborhood', 'pacing', 'calendar'])) errors.push('unknown quest field');
+  if (own(q ?? {}, 'deskFallback') && typeof q.deskFallback !== 'boolean') errors.push('deskFallback');
+  if (own(q ?? {}, 'neighborhood') && !text(q.neighborhood)) errors.push('neighborhood');
+  if (own(q ?? {}, 'pacing') && (!allowed(q.pacing, ['minMinutes', 'maxMinutes']) || !integer(q.pacing.minMinutes, 1, 60) || !integer(q.pacing.maxMinutes, q.pacing.minMinutes, 60))) errors.push('pacing');
+  if (own(q ?? {}, 'calendar') && (!allowed(q.calendar, ['startAt', 'durationDays', 'dayIndex']) || !integer(q.calendar.startAt, 0, Number.MAX_SAFE_INTEGER) || own(q.calendar, 'durationDays') && !integer(q.calendar.durationDays, 1, 366) || own(q.calendar, 'dayIndex') && !integer(q.calendar.dayIndex, 0, 6))) errors.push('calendar');
   if (!validId(q?.id) || !integer(q?.version, 1, 1_000_000) || !QUEST_KINDS.includes(q?.kind) || !QUEST_STATUSES.includes(q?.status) || !PHASES.includes(q?.phase)) errors.push('identity');
   if (!localized(q?.title) || !localized(q?.summary)) errors.push('translation');
   if (!allowed(q?.giver, ['npcId', 'serviceId']) || Object.keys(q.giver).length !== 1 || !validId(Object.values(q.giver)[0]) || (q.giver.npcId && Array.isArray(refs.npcIds) && !refs.npcIds.includes(q.giver.npcId)) || (q.giver.serviceId && Array.isArray(refs.serviceIds) && !refs.serviceIds.includes(q.giver.serviceId))) errors.push('giver');
@@ -61,7 +68,7 @@ export function validateQuest(q, refs = {}) {
     const ids = q.steps.map(s => s.id);
     if (new Set(ids).size !== ids.length || q.steps.some((s, i) => s.nextStepId && (!ids.includes(s.nextStepId) || ids.indexOf(s.nextStepId) <= i))) errors.push('step graph');
   }
-  if (!allowed(q?.rewards, ['money', 'xp', 'items', 'entitlements', 'stamps']) || (own(q.rewards ?? {}, 'money') && !integer(q.rewards.money, 0, 1_500_000)) || (q.rewards?.xp && (!obj(q.rewards.xp) || Object.entries(q.rewards.xp).some(([k, x]) => !['citizen', ...JOB_IDS].includes(k) || !integer(x, 0, 10500)))) || (q.rewards?.items && (!Array.isArray(q.rewards.items) || q.rewards.items.some(x => !validId(x) || (Array.isArray(refs.itemIds) && !refs.itemIds.includes(x))))) || (q.rewards?.entitlements && (!Array.isArray(q.rewards.entitlements) || q.rewards.entitlements.some(x => !STARTER_ITEMS.includes(x)))) || (q.rewards?.stamps && (!Array.isArray(q.rewards.stamps) || q.rewards.stamps.some(x => !PASSPORT_IDS.includes(x))))) errors.push('rewards');
+  if (!allowed(q?.rewards, ['money', 'xp', 'items', 'entitlements', 'stamps']) || (own(q.rewards ?? {}, 'money') && !integer(q.rewards.money, 0, 1_500_000)) || (q.rewards?.xp && (!obj(q.rewards.xp) || Object.entries(q.rewards.xp).some(([k, x]) => !['citizen', ...JOB_IDS].includes(k) || !integer(x, 0, 10500)))) || (q.rewards?.items && (!Array.isArray(q.rewards.items) || q.rewards.items.some(x => !validId(x) || (Array.isArray(refs.itemIds) && !refs.itemIds.includes(x))))) || (q.rewards?.entitlements && (!Array.isArray(q.rewards.entitlements) || q.rewards.entitlements.some(x => !REWARD_ENTITLEMENTS.includes(x)))) || (q.rewards?.stamps && (!Array.isArray(q.rewards.stamps) || q.rewards.stamps.some(x => !PASSPORT_IDS.includes(x))))) errors.push('rewards');
   if (own(q ?? {}, 'dialogueId') && !validId(q.dialogueId)) errors.push('dialogueId');
   return { ok: errors.length === 0, errors };
 }
@@ -80,11 +87,11 @@ function condition(w, state, now, depth = 0) {
 }
 
 export function eligible(q, state = {}, now = {}) {
-  return validateQuest(q).ok && q.status === 'live' && (!Object.keys(q.requires).length || condition(q.requires, state, now)) && !(q.repeat.mode === 'once' && (state.doneQuests ?? []).includes(q.id));
+  return validateQuest(q).ok && q.status === 'live' && calendarEligible(q.calendar, now.utcMs) && (!Object.keys(q.requires).length || condition(q.requires, state, now)) && !(q.repeat.mode === 'once' && (state.doneQuests ?? []).includes(q.id));
 }
 
 export function advance(q, progress, event, ctx = {}) {
-  if (!validateQuest(q).ok || q.status !== 'live' || (Object.keys(q.requires).length && !condition(q.requires, ctx.state ?? {}, ctx.now ?? {})) || !obj(progress) || progress.questId !== q.id || progress.version !== q.version || progress.status !== 'active' || !text(event?.eventId) || !integer(event?.serverAt, 0, Number.MAX_SAFE_INTEGER)) return { progress, events: [] };
+  if (!validateQuest(q).ok || q.status !== 'live' || !calendarEligible(q.calendar, ctx.now?.utcMs) || (Object.keys(q.requires).length && !condition(q.requires, ctx.state ?? {}, ctx.now ?? {})) || !obj(progress) || progress.questId !== q.id || progress.version !== q.version || progress.status !== 'active' || !text(event?.eventId) || !integer(event?.serverAt, 0, Number.MAX_SAFE_INTEGER)) return { progress, events: [] };
   const seen = Array.isArray(progress.eventIds) ? progress.eventIds : [];
   if (seen.includes(event.eventId)) return { progress, events: [] };
   const i = q.steps.findIndex(s => s.id === progress.stepId);
@@ -97,7 +104,7 @@ export function advance(q, progress, event, ctx = {}) {
   const n = Math.min((progress.counters?.[key] ?? 0) + 1, 1000);
   const done = n >= (step.count ?? 1);
   const next = done ? q.steps[i + 1]?.id ?? null : step.id;
-  const updated = { ...progress, counters: { ...progress.counters, [key]: n }, eventIds: [...seen, event.eventId], stepId: next, status: next ? 'active' : 'done', updatedAt: event.serverAt };
+  const updated = { ...progress, ...(done ? { choices: { ...progress.choices, stepStartedAt: event.serverAt } } : {}), counters: { ...progress.counters, [key]: n }, eventIds: [...seen, event.eventId], stepId: next, status: next ? 'active' : 'done', updatedAt: event.serverAt };
   return { progress: updated, events: done ? [{ type: next ? 'stepDone' : 'questDone', stepId: key }] : [] };
 }
 

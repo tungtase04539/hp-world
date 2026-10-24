@@ -12,7 +12,7 @@ import { questNpcPublicPoints } from '../../js/quest_mapbridge.js';
 const memory = () => { const data = new Map(); return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }; };
 const terminalOption = (definition, nodeId) => definition.nodes.find(n => n.id === nodeId).options[0].id;
 
-test('R4: nine reviewed scenes use production world authority, durable dialogue/carry, replay and board fallback', async () => {
+test('R4: eighteen reviewed scenes use production world authority, durable dialogue/carry, replay and board fallback', async () => {
   const content = await loadQuest3Content(), db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
   await migrate(db);
   const account = (await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
@@ -47,11 +47,11 @@ test('R4: nine reviewed scenes use production world authority, durable dialogue/
     const production = createQuest3Engine({ ...options, staging: false });
     assert.equal((await production.catalog(account, context())).quests.length, 0);
     await production.close();
-    for (const q of content.main.quests.filter(q => /^story\.[123]\.[123]$/.test(q.id))) {
+    for (const q of content.main.quests.filter(q => /^story\.[1-6]\.[123]$/.test(q.id))) {
       arrive(q.giver);
       let { state } = await command('start', q.id);
       let p = state.progress.find(p => p.questId === q.id);
-      assert.equal(p.choices.dialogueDefinition.version, 2);
+      assert.equal(p.choices.dialogueDefinition.version, Number(q.id.split('.')[1]) <= 3 ? 2 : 1);
       const beforeLegacy = state.revision;
       const legacyTalk = world.perform(s, { kind: 'talk', targetId: q.giver.npcId });
       assert.ok(legacyTalk);
@@ -99,7 +99,7 @@ test('R4: nine reviewed scenes use production world authority, durable dialogue/
       await command('claim', q.id);
     }
     const final = await engine.state(account, context());
-    assert.equal(final.progress.filter(p => p.status === 'claimed').length, 9);
+    assert.equal(final.progress.filter(p => p.status === 'claimed').length, 18);
     assert.equal(content.main.quests[0].status, 'reviewed');
     const counted = { ...structuredClone(content.main.quests[0]), id: 'runtime.counter', status: 'live', requires: {}, rewards: {} };
     delete counted.dialogueId;
@@ -177,7 +177,7 @@ test('R4 alternatives honor conditional branches, explicit same-kind targets, gr
   assert.equal(storyIntent(multiCollect, p, { kind: 'collect' }, [], ctx), null);
 });
 
-test('R4 solo persists nine scenes and pinned branching, rejects forged range, permits only explicit wait skip', async () => {
+test('R4 solo persists eighteen scenes and pinned branching, rejects forged range, permits only explicit wait skip', async () => {
   const content = await loadQuest3Content(), storage = memory();
   let time = 1800000000000, pos = { x: 0, z: 0 };
   const targets = new Map();
@@ -192,7 +192,7 @@ test('R4 solo persists nine scenes and pinned branching, rejects forged range, p
     const point = resolveTarget(target); time += Math.hypot(point.x - pos.x, point.z - pos.z) / 4 * 1000 + 2000; pos = { ...point };
     presence.sample(pos, [target]); time += 1100; presence.sample(pos, [target]); context.position = pos;
   }
-  for (const raw of content.main.quests.filter(q => /^story\.[123]\.[123]$/.test(q.id))) {
+  for (const raw of content.main.quests.filter(q => /^story\.[1-6]\.[123]$/.test(q.id))) {
     const q = { ...raw, status: 'live' };
     assert.equal(solo.startQuest(q, context).ok, true, q.id);
     let p = Object.values(solo.state.quests).find(p => p.questId === q.id);
@@ -223,7 +223,7 @@ test('R4 solo persists nine scenes and pinned branching, rejects forged range, p
     assert.equal(solo.claimQuest(q).ok, true);
     assert.equal(solo.claimQuest(q).ok, false);
   }
-  assert.equal(Object.values(solo.state.quests).filter(p => p.status === 'claimed').length, 9);
+  assert.equal(Object.values(solo.state.quests).filter(p => p.status === 'claimed').length, 18);
 });
 
 test('R4 generic collect→deliver, no-dialogue handoff, explicit choice and untargeted skippable wait survive reload', async () => {

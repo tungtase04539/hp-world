@@ -1,18 +1,18 @@
 {
   "quests": [
     {
-      "id": "weekly.route_1",
-      "version": 1,
+      "id": "weekly.d4.1",
+      "version": 2,
       "kind": "weekly",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Một vòng trung tâm",
-        "en": "A city-center loop"
+        "vi": "Hai lời nhắn · Cầu Đất",
+        "en": "Two notes · Cầu Đất"
       },
       "summary": {
-        "vi": "Hai địa danh công cộng, bỏ qua tuần này cũng không mất chuỗi.",
-        "en": "Two public places; skipping a week loses no streak."
+        "vi": "Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.",
+        "en": "Visit two boards this week and bring a small story back. No seven-day attendance required."
       },
       "giver": {
         "npcId": "man_ga"
@@ -25,100 +25,58 @@
         {
           "id": "first",
           "kind": "goto",
-          "text": {
-            "vi": "Ghé điểm đầu.",
-            "en": "Visit the first place."
-          },
           "target": {
             "landmarkId": "station",
-            "radiusM": 25
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở điểm đầu.",
+            "en": "Read the first note."
           }
         },
         {
           "id": "second",
-          "kind": "goto",
-          "text": {
-            "vi": "Ghé điểm tiếp theo.",
-            "en": "Visit the next place."
-          },
+          "kind": "photo",
           "target": {
-            "landmarkId": "opera",
-            "radiusM": 25
-          }
-        }
-      ],
-      "rewards": {
-        "xp": {
-          "citizen": 40
-        }
-      }
-    },
-    {
-      "id": "weekly.route_2",
-      "version": 1,
-      "kind": "weekly",
-      "status": "reviewed",
-      "phase": "personal",
-      "title": {
-        "vi": "Hai bờ phố",
-        "en": "Two sides of town"
-      },
-      "summary": {
-        "vi": "Hai địa danh công cộng, bỏ qua tuần này cũng không mất chuỗi.",
-        "en": "Two public places; skipping a week loses no streak."
-      },
-      "giver": {
-        "npcId": "loc_ho"
-      },
-      "requires": {},
-      "repeat": {
-        "mode": "weekly"
-      },
-      "steps": [
-        {
-          "id": "first",
-          "kind": "goto",
-          "text": {
-            "vi": "Ghé điểm đầu.",
-            "en": "Visit the first place."
+            "landmarkId": "postoffice",
+            "radiusM": 4
           },
-          "target": {
-            "landmarkId": "lake",
-            "radiusM": 25
+          "text": {
+            "vi": "Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.",
+            "en": "Observe the second board; reading can replace a photo."
           }
         },
         {
-          "id": "second",
-          "kind": "goto",
-          "text": {
-            "vi": "Ghé điểm tiếp theo.",
-            "en": "Visit the next place."
-          },
+          "id": "finish",
+          "kind": "talk",
           "target": {
-            "landmarkId": "market",
-            "radiusM": 25
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại kể điều mình thấy dễ dùng hơn.",
+            "en": "Return and share what seemed more useful."
           }
         }
       ],
       "rewards": {
-        "xp": {
-          "citizen": 40
-        }
-      }
+        "money": 6000
+      },
+      "deskFallback": true
     },
     {
-      "id": "weekly.route_3",
-      "version": 1,
+      "id": "weekly.d4.2",
+      "version": 2,
       "kind": "weekly",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Từ thư tới hoa",
-        "en": "From letters to flowers"
+        "vi": "Hai lời nhắn · Máy Tơ",
+        "en": "Two notes · Máy Tơ"
       },
       "summary": {
-        "vi": "Hai địa danh công cộng, bỏ qua tuần này cũng không mất chuỗi.",
-        "en": "Two public places; skipping a week loses no streak."
+        "vi": "Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.",
+        "en": "Visit two boards this week and bring a small story back. No seven-day attendance required."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -131,47 +89,58 @@
         {
           "id": "first",
           "kind": "goto",
-          "text": {
-            "vi": "Ghé điểm đầu.",
-            "en": "Visit the first place."
-          },
           "target": {
             "landmarkId": "postoffice",
-            "radiusM": 25
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở điểm đầu.",
+            "en": "Read the first note."
           }
         },
         {
           "id": "second",
-          "kind": "goto",
-          "text": {
-            "vi": "Ghé điểm tiếp theo.",
-            "en": "Visit the next place."
-          },
+          "kind": "photo",
           "target": {
             "landmarkId": "quanhoa",
-            "radiusM": 25
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.",
+            "en": "Observe the second board; reading can replace a photo."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại kể điều mình thấy dễ dùng hơn.",
+            "en": "Return and share what seemed more useful."
           }
         }
       ],
       "rewards": {
-        "xp": {
-          "citizen": 40
-        }
-      }
+        "money": 6000
+      },
+      "deskFallback": true
     },
     {
-      "id": "weekly.route_4",
-      "version": 1,
+      "id": "weekly.d4.3",
+      "version": 2,
       "kind": "weekly",
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Lối đi giữa hai điểm",
-        "en": "A walk between two places"
+        "vi": "Hai lời nhắn · Gia Viên",
+        "en": "Two notes · Gia Viên"
       },
       "summary": {
-        "vi": "Hai địa danh công cộng, bỏ qua tuần này cũng không mất chuỗi.",
-        "en": "Two public places; skipping a week loses no streak."
+        "vi": "Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.",
+        "en": "Visit two boards this week and bring a small story back. No seven-day attendance required."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -184,33 +153,364 @@
         {
           "id": "first",
           "kind": "goto",
-          "text": {
-            "vi": "Ghé điểm đầu.",
-            "en": "Visit the first place."
-          },
           "target": {
-            "landmarkId": "dennghe",
-            "radiusM": 25
+            "landmarkId": "quanhoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở điểm đầu.",
+            "en": "Read the first note."
           }
         },
         {
           "id": "second",
-          "kind": "goto",
-          "text": {
-            "vi": "Ghé điểm tiếp theo.",
-            "en": "Visit the next place."
-          },
+          "kind": "photo",
           "target": {
-            "landmarkId": "dinhhk",
-            "radiusM": 25
+            "landmarkId": "lake",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.",
+            "en": "Observe the second board; reading can replace a photo."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại kể điều mình thấy dễ dùng hơn.",
+            "en": "Return and share what seemed more useful."
           }
         }
       ],
       "rewards": {
-        "xp": {
-          "citizen": 40
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.4",
+      "version": 2,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Tam Bạc",
+        "en": "Two notes · Tam Bạc"
+      },
+      "summary": {
+        "vi": "Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.",
+        "en": "Visit two boards this week and bring a small story back. No seven-day attendance required."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở điểm đầu.",
+            "en": "Read the first note."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.",
+            "en": "Observe the second board; reading can replace a photo."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại kể điều mình thấy dễ dùng hơn.",
+            "en": "Return and share what seemed more useful."
+          }
         }
-      }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.5",
+      "version": 2,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Phan Bội Châu",
+        "en": "Two notes · Phan Bội Châu"
+      },
+      "summary": {
+        "vi": "Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.",
+        "en": "Visit two boards this week and bring a small story back. No seven-day attendance required."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở điểm đầu.",
+            "en": "Read the first note."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "cathedral",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.",
+            "en": "Observe the second board; reading can replace a photo."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại kể điều mình thấy dễ dùng hơn.",
+            "en": "Return and share what seemed more useful."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.6",
+      "version": 2,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Hoàng Văn Thụ",
+        "en": "Two notes · Hoàng Văn Thụ"
+      },
+      "summary": {
+        "vi": "Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.",
+        "en": "Visit two boards this week and bring a small story back. No seven-day attendance required."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "cathedral",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở điểm đầu.",
+            "en": "Read the first note."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "museum",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.",
+            "en": "Observe the second board; reading can replace a photo."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại kể điều mình thấy dễ dùng hơn.",
+            "en": "Return and share what seemed more useful."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.7",
+      "version": 2,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Minh Khai",
+        "en": "Two notes · Minh Khai"
+      },
+      "summary": {
+        "vi": "Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.",
+        "en": "Visit two boards this week and bring a small story back. No seven-day attendance required."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "museum",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở điểm đầu.",
+            "en": "Read the first note."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "bridge",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.",
+            "en": "Observe the second board; reading can replace a photo."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại kể điều mình thấy dễ dùng hơn.",
+            "en": "Return and share what seemed more useful."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.8",
+      "version": 2,
+      "kind": "weekly",
+      "status": "reviewed",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Thượng Lý",
+        "en": "Two notes · Thượng Lý"
+      },
+      "summary": {
+        "vi": "Ghé hai bảng tin trong tuần, mang một câu chuyện nhỏ về bàn. Không cần đủ bảy ngày.",
+        "en": "Visit two boards this week and bring a small story back. No seven-day attendance required."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "bridge",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đọc lời nhắn ở điểm đầu.",
+            "en": "Read the first note."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "port",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Xem bảng ở điểm thứ hai; có thể đọc thay ảnh.",
+            "en": "Observe the second board; reading can replace a photo."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại kể điều mình thấy dễ dùng hơn.",
+            "en": "Return and share what seemed more useful."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
     }
   ]
 }
