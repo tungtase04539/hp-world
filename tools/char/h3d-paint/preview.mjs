@@ -5,10 +5,12 @@ import { PW_URL } from '../../qa/pw.mjs';
 import { acquireGpu, gpuChromeArgs } from '../../qa/gpulock.mjs';
 const { chromium } = await import(PW_URL);
 const root = 'C:/Users/Admin/hp-world-work/char/h3d';
-const release = await acquireGpu('Paint preview',180000,'dgpu');
+const variant = process.argv.includes('--hybrid') ? 'hybrid' : 'paint';
+const release = await acquireGpu(`${variant} preview`,180000,'dgpu');
 let browser, server;
+const result = {errors:[],shots:{}};
 try {
-  server = spawn(`${root}/venv/Scripts/python.exe`, ['-u',new URL('serve.py',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'),'9540'], { windowsHide:true, stdio:['ignore','pipe','ignore'] });
+  server = spawn(`${root}/venv/Scripts/python.exe`, ['-u',new URL('serve.py',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'),'9540',variant], { windowsHide:true, stdio:['ignore','pipe','ignore'] });
   const port = await new Promise((resolve,reject) => {
     let output = '';
     const timer = setTimeout(()=>reject(new Error('Preview server readiness timeout')),10000);
@@ -20,11 +22,12 @@ try {
       if (match) {clearTimeout(timer);resolve(Number(match[1]));}
     });
   });
+  result.port = port;
+  result.serverPid = server.pid;
   browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu',...gpuChromeArgs('dgpu')]});
   const page = await browser.newPage({viewport:{width:1280,height:900}});
   let activeQuality = 'full';
   await page.route('**/out_h3d/*.glb', route => route.continue({url: `${route.request().url()}?tier=${activeQuality}`}));
-  const result = {errors:[],shots:{}};
   page.on('pageerror',e=>result.errors.push(e.message));
   for (const quality of ['full','lite']) {
     activeQuality = quality;
@@ -34,13 +37,13 @@ try {
       await page.waitForFunction(()=>window.__n1?.ready,null,{timeout:60000});
       await page.waitForTimeout(2500);
       result.shots[name] = await page.evaluate(()=>({stats:window.__n1.stats(),info:window.__n1.info}));
-      await page.screenshot({path:`${root}/out/paint_preview_${name}.png`});
+      await page.screenshot({path:`${root}/out/${variant}_preview_${name}.png`});
       for (const clips of [result.shots[name].info.clips,result.shots[name].info.femaleClips]) {
         if (!['Idle','Walk'].every(n=>clips.some(c=>c.startsWith(n+' ')))) throw new Error('Missing animation');
       }
     }
   }
-  fs.writeFileSync(`${root}/out/paint_preview_stats.json`,JSON.stringify(result,null,2));
+  fs.writeFileSync(`${root}/out/${variant}_preview_stats.json`,JSON.stringify(result,null,2));
   console.log(JSON.stringify(result));
   if (result.errors.length) throw new Error('Preview errors');
 } finally {
@@ -48,6 +51,10 @@ try {
   finally {
     try {
       if (server && server.exitCode === null) { server.kill(); await new Promise(resolve=>server.once('exit',resolve)); }
-    } finally { release(); }
+    } finally {
+      result.teardown = {browserClosed: !browser?.isConnected(), serverStopped: !server || server.exitCode !== null || server.signalCode !== null};
+      fs.writeFileSync(`${root}/out/${variant}_preview_stats.json`,JSON.stringify(result,null,2));
+      release();
+    }
   }
 }

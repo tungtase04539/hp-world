@@ -1598,6 +1598,36 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (N1 texture LAI / char-n1, nền `2024ebb`)**:
+  Dùng nguyên `../h3d/out/N1_*_paint_2048.png` và GLB Paint, **không chạy lại Paint,
+  không tải model, không push/phát hành, không xoá tệp**. Script
+  `tools/char/h3d-paint/hybrid.py` chạy CPU numpy/OpenCV: raster Paint UV 2048,
+  cân LAB median/IQR giới hạn gain 0,8–1,25 và dịch L ±14/a,b ±9 theo vùng
+  áo/quần/da/tóc; đây là mask hình học + màu heuristic, không segmentation học máy.
+  Chiếu concept front/back/side và q34 (trọng số 0,35), cos^6, z-buffer 768×1536,
+  ngưỡng độ sâu 0,006 chiều cao, feather silhouette 3 px, hoà trong linear RGB.
+  Phía nghiêng còn thiếu dùng side lật gương: **không có reference độc lập cho bên đó**.
+  Mặt dùng ô cận trên sheet sunburst gốc 1536×1024, landmark mắt/mũi/miệng/cằm
+  đo tay, piecewise affine + feather convex hull/ellipse, kiểm front depth và màu da.
+  Nguồn cận chỉ khoảng 150–170 px ngang; bake 2048 không tạo thêm chi tiết thực.
+  Đầu ra `../h3d/out/N1_Nam_hybrid.glb`, `N1_Nu_hybrid.glb`, cùng `_hybrid_lite.glb`;
+  texture nhúng 2048²/1024². `hybrid_validate.py` xác nhận **19.800 tam giác, 52 xương,
+  Idle/Walk**, mọi buffer ngoài ảnh giống từng byte với Paint, descriptor bufferView
+  và document giữ nguyên trừ offset/độ dài ảnh. Đóng gói lại để lite không giữ PNG cũ.
+  Render `node tools/char/h3d-paint/hybrid_render.mjs` dùng gpulock, cùng ánh sáng/camera
+  lượt 3; `hybrid_compare.py` tạo `../h3d_hybrid_compare.jpg`:
+  **concept | Hunyuan chiếu | Paint | LAI**, 4 góc + cận mặt mỗi giới.
+  Nhận xét thật: mặt hết mức mờ nặng của Paint, nam rõ hơn; nét mặt/tỷ lệ vẫn khác
+  concept, má/cằm/cổ nữ còn mảng ghép và mắt chưa sạch hoàn toàn. Nối áo mềm hơn
+  atlas cắt cứng nhưng vẫn lệch ở sườn/cổ/tay, nghiêng nam còn bóng mắt/tóc gần tai.
+  Hoa phượng trước/lưng và vân sóng trở lại rõ, nhưng méo/đứt/nhân ở chỗ giao góc;
+  tay/ngón giữ lỗi hình học cũ và vệt tối, tóc vẫn khối đặc, đuôi tóc nữ thiếu sợi.
+  **Dùng được để thử kỹ thuật/NPC xa; chưa đạt nhân vật chính hay cảnh cận chính thức.**
+  Preview `node tools/char/h3d-paint/preview.mjs --hybrid` qua gpulock, localhost
+  9540–9559, full/lite Idle/Walk; server/Chrome sở hữu được đóng trong finally.
+  Báo cáo ở `../h3d/out/hybrid-validation.json`, `hybrid_preview_stats.json`,
+  `N1_*_hybrid_bake.json`; ảnh/render/log ở ngoài Git. Chỉ commit script + mục này.
+
 - **2026-10-24 (Hunyuan Paint lượt 3 / char-n1 — ĐÃ CHẠY, chất lượng chưa đạt)**:
   CUDA 12.4/native extension và 10,24 GiB checkpoint cũ được dùng nguyên; không tải,
   build lại, đóng ứng dụng chủ dự án, xoá tệp, push hay phát hành. UNet dùng

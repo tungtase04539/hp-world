@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 ROOT = Path('C:/Users/Admin/hp-world-work/char/h3d')
 WORKTREE = Path(__file__).resolve().parents[3]
+VARIANT = sys.argv[2] if len(sys.argv) > 2 else 'paint'
+assert VARIANT in ('paint', 'hybrid')
 class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Cache-Control','no-store')
@@ -17,7 +19,7 @@ class Handler(SimpleHTTPRequestHandler):
             name = url.rsplit('/',1)[-1]
             if name in ('N1_Nam.glb','N1_Nu.glb'):
                 lite = parse_qs(urlsplit(path).query).get('tier') == ['lite']
-                return str(ROOT/'out'/name.replace('.glb','_paint_lite.glb' if lite else '_paint.glb'))
+                return str(ROOT/'out'/name.replace('.glb',f'_{VARIANT}_lite.glb' if lite else f'_{VARIANT}.glb'))
             return str(ROOT/'NO_SUCH_ASSET')
         return super().translate_path(path)
 port = int(sys.argv[1])
