@@ -242,7 +242,7 @@ test('net.js: CAPS = 7, EVENT 16 → channel, FRIEND 6 → friendChannel, follow
   assert.equal(caps.arg, CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE, '§2.2 + XE V2: SOCIAL1|SNAP2|CHANNELS|RIDE = 15');
   N.feed({ t: 'event', type: EVENT.ACTION_RESULT, args: [caps.reqId, ACTION_RESULT.OK] });
   // XE V2 (24/10/2026, chủ dự án): đổi hợp đồng CÓ CHỦ Ý — CAPS thêm bit RIDE (8)
-  assert.equal(got.caps, 15);
+  assert.equal(got.caps, CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE);
 
   N.feed({ t: 'event', type: EVENT.CHANNEL, args: [2, 3, CHANNEL_REASON.OVERFLOW] });
   assert.deepEqual(got.channel, { id: 2, open: 3, reason: CHANNEL_REASON.OVERFLOW });
