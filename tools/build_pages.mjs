@@ -274,7 +274,7 @@ export function checkContent(p, src, rules, orig = null) {
 // ---------- GỠ CHÚ THÍCH khỏi tệp phát hành (chủ dự án 21/10/2026) ----------
 // Dữ liệu dẫn xuất (số tầng, màu tường, cây, vật thể theo góc nhìn: sự kiện, không phải ảnh) được giữ; ghi chú nguồn ("Street
 // View", "Google", pano, audit/, C:/Users) KHÔNG được phát hành → gỡ MỌI chú thích bằng bộ phân tích thật (esbuild transform
-// từng tệp: ESM vào → ESM ra, không gộp, không đổi tên biến, charset utf8 giữ nguyên chữ có dấu). lib/ giữ chú thích giấy phép
+// từng tệp: ESM vào → ESM ra, không gộp, charset utf8 giữ nguyên chữ có dấu; chỉ allowlist quest bên dưới rút gọn biến nội bộ). lib/ giữ chú thích giấy phép
 // (`/*!`, `@license`, `@preserve` — legalComments 'inline'); js/, sw.js, Worker: gỡ hết. HTML: gỡ <!-- --> và chú thích trong
 // <script>/<style> nội tuyến (importmap/JSON giữ nguyên). CSS: gỡ hết. esbuild ghim phiên bản trong tools/qa/package.json.
 let _esbuild = null;
@@ -285,9 +285,19 @@ function esbuild() {
   return _esbuild;
 }
 const keepLegal = (p) => p.startsWith('lib/');
+// Quest-only ESM compression. Keep the graphics/vehicle/map release transformation unchanged.
+const QUEST_COMPACT = new Set([
+  'js/dot3q.js', 'js/i18n_dot3q.js', 'js/onboarding3.js', 'js/passport3.js',
+  'js/quest3_adapters.js', 'js/quest3_solo.js', 'js/quest_mapbridge.js',
+  'js/shared/jobs3.js', 'js/shared/quest3.js', 'js/shared/quest3_catalog.js',
+  'js/shared/tutorial3_practice.js', 'js/ui/onboarding3.js', 'js/ui/questbook3.js',
+  'js/ui/tutorial3_practice.js',
+]);
 function tx(p, src, loader, legal) {
   try {
-    return esbuild().transformSync(src, { loader, charset: 'utf8', legalComments: legal ? 'inline' : 'none', minifyWhitespace: true, target: 'esnext', logLevel: 'silent' }).code;
+    const compact = QUEST_COMPACT.has(p);
+    return esbuild().transformSync(src, { loader, charset: 'utf8', legalComments: legal ? 'inline' : 'none', minifyWhitespace: true,
+      ...(compact ? { minifySyntax: true, minifyIdentifiers: true, format: 'esm' } : {}), target: 'esnext', logLevel: 'silent' }).code;
   } catch (e) {
     const m = (e.errors && e.errors[0]) || {};
     throw new Error(`${p}: esbuild không đọc được (${m.text || e.message}${m.location ? ` dòng ${m.location.line}` : ''}) — không thể gỡ chú thích, không dựng`);

@@ -16,6 +16,29 @@ const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages_manifes
 const rules = compileRules(MANIFEST);
 const MiB = 1024 * 1024;
 
+test('quest release compression preserves the public ESM API and practice observations', async () => {
+  const file = 'js/shared/tutorial3_practice.js';
+  const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const original = await import('../../js/shared/tutorial3_practice.js');
+  const released = await import(`data:text/javascript;base64,${Buffer.from(releaseText(file, source).out).toString('base64')}`);
+  assert.deepEqual(Object.keys(released).sort(), Object.keys(original).sort());
+  assert.deepEqual(released.PRACTICE_POINTS, original.PRACTICE_POINTS);
+  assert.deepEqual(released.SAFETY_ANSWERS, original.SAFETY_ANSWERS);
+  const a = original.createTutorialPractice(), b = released.createTutorialPractice();
+  const observations = [
+    ['T1', 'appearance', 0, 1000, true],
+    ['T7', 'sample', 0, 1000, false],
+    ['T7', 'sample', 12, 2000, false],
+    ['T7', 'sample', 24, 3000, true],
+    ['T13', 'passport', 0, 4000, true],
+  ];
+  for (const [step, action, x, now, expected] of observations) {
+    const sample = { x, z: 0, now, epoch: 1, station: { x: 0, z: 0 }, stationStamped: true };
+    assert.equal(a.observe(step, sample, action), expected);
+    assert.equal(b.observe(step, sample, action), expected);
+  }
+});
+
 test('glob: ** nhiều cấp, * một tên, {a,b}, không phân biệt hoa thường', () => {
   assert.ok(globToRegExp('js/**/*.js').test('js/main.js'));
   assert.ok(globToRegExp('js/**/*.js').test('js/net/net.js'));
