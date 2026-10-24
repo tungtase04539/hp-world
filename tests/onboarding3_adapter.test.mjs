@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialOnboarding, onboardingAction, selectTutorialAppearance, tutorialAccess } from '../js/onboarding3.js';
+import { initialOnboarding, onboardingAction, selectTutorialAppearance, tutorialAccess, tutorialSignal } from '../js/onboarding3.js';
 import { optionalFeatureState, ticketEntitlement } from '../js/quest3_adapters.js';
 import { questMarker, questRoute } from '../js/quest_mapbridge.js';
 
@@ -25,4 +25,18 @@ test('map bridge exposes only finite public points and checked routes', () => {
   assert.equal(questMarker(map2, 'bad id'), null);
   assert.deepEqual(questRoute(map2, { x: 0, z: 0 }, 'station'), [{ x: 0, z: 0 }, { x: 1, z: 2 }]);
   assert.equal(questRoute(null, { x: 0, z: 0 }, 'station'), null);
+});
+
+test('T7 rejects an early second checkpoint and replay, then advances in order', () => {
+  let state = { ...initialOnboarding(), step: 'T7' };
+  const signal = (name, eventId) => tutorialSignal(state, { signal: name, eventId, verified: true });
+  const early = signal('bicycle_checkpoint_2', 'early');
+  assert.equal(early.state, state);
+  state = signal('bicycle_checkpoint_1', 'first').state;
+  assert.deepEqual(state.signals, ['bicycle_checkpoint_1']);
+  assert.equal(signal('bicycle_checkpoint_1', 'replay').state, state);
+  state = signal('bicycle_checkpoint_2', 'second').state;
+  assert.equal(state.step, 'T8');
+  assert.deepEqual(state.signals, []);
+  assert.equal(tutorialSignal(state, { signal: 'bicycle_checkpoint_2', verified: true }).state, state);
 });
