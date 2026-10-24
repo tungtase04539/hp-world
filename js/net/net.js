@@ -1759,6 +1759,7 @@ function build(deps) {
     // ---- QA (window.__hp.net) — chỉ khi localhost / ?qa=1 (js/qagate.js) ----
     qa: !QA_ON ? null : {
       status: () => ({ mode, conn, netId, corrEpoch, started, attached, clockSynced: Number.isFinite(clockOff), visible: visible.size,
+        quest3Enabled: qEnabled, quest3Revision: qRevision, tutorialStep: qState?.onboarding?.step,
         names: names.size, serverNow: serverNow(), dayT: G && G.dayNight ? G.dayNight.t : null,
         serverDayT: Number.isFinite(dayEpoch) && Number.isFinite(serverNow()) ? dayTAt(serverNow(), dayEpoch, dayLength) : null,
         tel: tel.snapshot(), correct: corr ? corr.stats() : null, ra: ra ? ra.stats() : null, account: session.displayName }),

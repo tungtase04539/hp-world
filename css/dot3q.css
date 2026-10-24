@@ -43,6 +43,7 @@
 .dot3q-book .dot3q-track { margin-top: 12px; padding: 6px 14px; color: #fff; background: #245662; border-color: #245662; }
 .dot3q-empty { padding: 24px 8px; text-align: center; color: #d7e8e5; }
 .dot3q-onboarding {
+  z-index: 36;
   position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   width: min(440px, calc(100vw - 32px)); padding: 20px 22px 18px; border-radius: 17px;
 }

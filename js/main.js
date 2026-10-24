@@ -728,7 +728,7 @@ let quest3UI = null;
 const quest3Ready = QUEST3_ON ? import('./dot3q.js').then(m => m.init(gameCtx)).then(controller => {
   quest3UI = controller;
   if (started) controller.start();
-}).catch(() => { ui.toast(tx({ vi: 'Nhi?m v? t?m ngh?', en: 'Quests temporarily unavailable' })); }) : Promise.resolve();
+}).catch(error => { console.warn('[quest3 init]', error); ui.toast(tx({ vi: 'Nhiệm vụ tạm nghỉ', en: 'Quests temporarily unavailable' })); }) : Promise.resolve();
 
 // ============ Vòng lặp chính ============
 const clock = new THREE.Clock();
