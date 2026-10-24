@@ -1717,11 +1717,11 @@
       "path": "js/brand.js",
       "tokens": [
         {
-          "text": "ang=lang;if($(\"brandGoogle\"))$(\"brandGoogle\").",
+          "text": "ang=lang;if($(\"brandGoogleLabel\"))$(\"brandGoog",
           "maxHits": 1
         },
         {
-          "text": "andGoogle\"))$(\"brandGoogle\").textContent=lang=",
+          "text": "ogleLabel\"))$(\"brandGoogleLabel\").textContent=",
           "maxHits": 1
         },
         {
@@ -1761,7 +1761,27 @@
           "maxHits": 1
         },
         {
-          "text": ".className=\"pc-btn\";google.onclick=()=>identit",
+          "text": "Name=\"pc-btn\";const googleLabel=document.creat",
+          "maxHits": 1
+        },
+        {
+          "text": "eateElement(\"span\");googleLabel.id=\"brandGoogl",
+          "maxHits": 1
+        },
+        {
+          "text": "oogleLabel.id=\"brandGoogleLabel\";google.append",
+          "maxHits": 1
+        },
+        {
+          "text": "=\"brandGoogleLabel\";google.append(icon(\"save\")",
+          "maxHits": 1
+        },
+        {
+          "text": "append(icon(\"save\"),googleLabel);google.onclic",
+          "maxHits": 1
+        },
+        {
+          "text": "save\"),googleLabel);google.onclick=()=>identit",
           "maxHits": 1
         },
         {
