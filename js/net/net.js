@@ -174,7 +174,39 @@ function build(deps) {
   }
   // Gửi CAPS sau READY và sau MỖI RESUMED. Máy chủ đặt lại caps mỗi lần gắn kết nối → hỏi lại theo connEpoch.
   // §2.2: client Đợt 2 nói đủ 3 bit (SOCIAL1|SNAP2|CHANNELS = 7); máy chủ Đợt 1 trả OK và bỏ qua bit lạ.
-  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS;
+  // D3-10 opts the integrated UI in. Existing clients keep the exact legacy CAPS byte.
+  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | (deps.quest3 === true ? CAPS.QUEST3 : 0);
+  let qEnabled = false, qState = null, qRevision = -1, qRequest = 1, qSyncSeq = 0;
+  async function qFetch(path, method = 'GET', body) {
+    if (!qEnabled || mode !== 'online' || conn !== 'live') return { ok: false, error: 'unsupported' };
+    const access = await session.ensureAccess();
+    if (!access.ok || !session.accessToken()) return { ok: false, error: 'unauthorized' };
+    try {
+      const res = await fetch(cfg.http + path, { method, headers: { authorization: `Bearer ${session.accessToken()}`,
+        ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+      const data = res.status === 304 ? null : await res.json().catch(() => null);
+      return res.ok ? { ok: true, data } : { ok: false, status: res.status, error: data?.error ?? 'service_unavailable', revision: data?.revision };
+    } catch (e) { return { ok: false, error: 'service_unavailable' }; }
+  }
+  async function qSync() {
+    const epoch = connEpoch;
+    const sequence = ++qSyncSeq;
+    const r = await qFetch('/v1/quest3/state');
+    if (epoch === connEpoch && sequence === qSyncSeq && qEnabled && r.ok && Number.isSafeInteger(r.data?.revision) && r.data.revision >= qRevision) {
+      qState = r.data; qRevision = r.data.revision; sEmit('quest3State', qState);
+    }
+    return r;
+  }
+  async function qIntent(kind, targetId, optionId) {
+    if (!qEnabled || qRevision < 0) return { ok: false, error: 'unsupported' };
+    const body = { reqId: (qRequest++ & 65535), kind, targetId, sessionRevision: qRevision };
+    if (optionId !== undefined) body.optionId = optionId;
+    const epoch = connEpoch;
+    const r = await qFetch('/v1/quest3/intent', 'POST', body);
+    if (epoch === connEpoch && qEnabled && r.ok && Number.isSafeInteger(r.data?.revision) && r.data.revision >= qRevision) { qState = r.data; qRevision = r.data.revision; sEmit('quest3State', qState); }
+    else if (r.status === 409) await qSync();
+    return r;
+  }
   function sendCaps(force) {
     if (mode !== 'online' || conn !== 'live') return;
     if (!force && (!started || !readySent)) return;
@@ -1028,11 +1060,13 @@ function build(deps) {
   function onStatus(m) {
     if (m.s === 'wait' || m.s === 'resuming') {
       sEnabled = false;
+      qEnabled = false; qRevision = -1; qState = null; qSyncSeq++;
       if (conn === 'live') { tel.inc('reconnects'); enterExplore(); }
       // NET-NEVER-LIVE-STUCK: worker 'wait' trước WELCOME mà đồng hồ đã hết hạn → đang ở một mình, phải nói cho người chơi.
       else if ((conn === 'connecting' || conn === 'joining') && connectWatchExpired()) { enterExplore(); notifyConnectFail(); }
     } else if (m.s === 'closed') {
       sEnabled = false;
+      qEnabled = false; qRevision = -1; qState = null; qSyncSeq++;
       if (m.code === CLOSE.NORMAL && mode !== 'online') { conn = 'off'; stopConnectWatch(); renderPill(); return; }
       stopConnectWatch();          // worker đã đóng hẳn; nhánh máy-chủ-cũ bên dưới tự hẹn 60 s
       conn = 'closed';
@@ -1057,7 +1091,7 @@ function build(deps) {
     dayEpoch = m.dayEpoch; dayLength = m.dayLength || 1440;
     // D1-13: máy chủ đặt caps = 0 mỗi lần gắn kết nối → tắt xã hội tới khi CAPS mới trả OK; thời tiết lấy từ WELCOME.
     connEpoch++;
-    sEnabled = false; sTrust = null;
+    sEnabled = false; sTrust = null; qEnabled = false; qRevision = -1; qState = null; qSyncSeq++;
     wNow = m.weather && typeof m.weather === 'object' ? { ...m.weather } : null;
     wPlan = null;
     if (!Number.isFinite(clockOff) && Number.isFinite(m.serverTime)) clockOff = m.serverTime - (performance.timeOrigin + performance.now());
@@ -1239,6 +1273,16 @@ function build(deps) {
       case EVENT.TRUST: {
         sTrust = trustPayload(a);
         sEmit('trust', sTrust);
+        return;
+      }
+      case EVENT.QUEST_CAPS:
+        if ((a[0] | 0) === 1 && conn === 'live') { qEnabled = true; qSync(); sEmit('quest3Enabled', {}); }
+        return;
+      case EVENT.QUEST_DELTA: case EVENT.JOB_DELTA: {
+        if (!qEnabled) return;
+        const revision = a[0] | 0;
+        // Delta carries only codes/revision. HTTP snapshot owns strings and reward balances.
+        if (type === EVENT.JOB_DELTA || revision > qRevision) qSync();
         return;
       }
       default: return;
@@ -1613,6 +1657,17 @@ function build(deps) {
       wetness,
       invite: () => (invite ? { ...invite } : null),
       http: socialHttp,
+    },
+    quest3: {
+      enabled: () => qEnabled,
+      state: () => qState,
+      on: sOn,
+      sync: qSync,
+      intent: qIntent,
+      catalog: version => qFetch('/v1/quest3/catalog' + (version ? `?version=${encodeURIComponent(version)}` : '')),
+      jobs: () => qFetch('/v1/jobs3'),
+      acceptJob: (offerId) => qFetch('/v1/jobs3/accept', 'POST', { offerId, reqId: qRequest++ & 65535 }),
+      finishJob: (jobId) => qFetch('/v1/jobs3/finish', 'POST', { jobId, reqId: qRequest++ & 65535 }),
     },
     // nút Bắt đầu đã mở (boot.finish): đổi chữ thành "Vào thành phố"
     onBootReady() { try { labelTitle(); } catch (e) { } },
