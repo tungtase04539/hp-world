@@ -46,11 +46,35 @@ export async function init(ctx) {
   const tutorial = () => online ? onboarding : solo.state.onboarding;
   const playLandmarks = ctx.signs.map(s => s.lm);
   const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
-  let book;
+  let book, story;
+  async function openStory() {
+    try {
+      const names = ['dialogues', ...(!online && !ctx.quest3Content.main ? ['main'] : [])];
+      const entries = await Promise.all(names.filter(name => !ctx.quest3Content[name]).map(async name => {
+        const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
+        if (!response.ok) throw new Error('quest_content_unavailable');
+        return [name, await response.json()];
+      }));
+      Object.assign(ctx.quest3Content, Object.fromEntries(entries));
+      await solo?.enableQuests();
+      if (online && qnet?.enabled()) {
+        const [state, content] = await Promise.all([qnet.sync(), qnet.catalog()]);
+        if (state?.ok && content?.ok) data = { ...state.data, catalog: content.data.quests };
+      }
+      if (!story) {
+        const { createStoryUI } = await import('./ui/story3.js');
+        story = createStoryUI({ ctx, host, solo, qnet, catalog,
+          progress: () => online ? data?.progress ?? [] : Object.values(solo.state.quests),
+          receive: state => { data = { ...state, catalog: state.catalog ?? data?.catalog }; }, refresh: render, lang: () => lang });
+      }
+      menu.hidden = true; panel.hide(); book?.hide(); story.show();
+    } catch (_) { unavailable(); }
+  }
   const { createPracticeUI } = await import('./ui/tutorial3_practice.js');
   const practice = createPracticeUI({ ctx, solo, online, qnet, tutorial, render, openBook, openMenu });
   async function openBook() {
     try {
+      story?.hide();
       await solo?.enableQuests();
       const { createQuestBook, questAction } = await import('./ui/questbook3.js');
       if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: render, onAction: async (kind, q) => {
@@ -74,7 +98,7 @@ export async function init(ctx) {
   const off = [];
   function prefs(value) { paused = value; try { localStorage.setItem(HINTS_KEY, value ? 'off' : 'on'); } catch (_) {} }
   function openMenu() {
-    menu.hidden = false; panel.hide(); book?.hide(); renderMenu();
+    menu.hidden = false; panel.hide(); book?.hide(); story?.hide(); renderMenu();
     if (online && qnet?.enabled() && !loading) {
       loading = true;
       qnet.jobs().then(r => { offers = r?.ok ? r.data.jobs ?? [] : []; renderMenu(); }).finally(() => { loading = false; });
@@ -112,6 +136,7 @@ export async function init(ctx) {
       button(actions, copy('Vào phố', 'Enter city'), async () => { choice = false; await act({ type: 'skipAll' }); closeMenu(); });
     }
     button(actions, copy('Sổ nhiệm vụ · Xem tất cả', 'Quest book · Show all'), openBook);
+    button(actions, copy('Chơi truyện thành phố', 'Play the city story'), openStory).dataset.storyOpen = 'menu';
     button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
     button(actions, copy('Tắt gợi ý nhập môn', 'Turn off introduction hints'), () => { prefs(true); closeMenu(); });
     for (const id of JOB_IDS) {
@@ -155,12 +180,13 @@ export async function init(ctx) {
     if (online) onboarding = tutorialFromSnapshot(data?.onboarding);
     const t = tutorial();
     book?.render(bookData());
+    story?.render();
     const items = online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements;
     const stamps = online ? (data?.stamps ?? []).map(x => typeof x === 'string' ? x : x.landmark_id) : solo.state.passport;
     setQuest3Entitlements(items, stamps);
     panel.render(t, ctx.quest3Content.tutorial);
     practice.controls(panel.element);
-    if (paused || choice || !menu.hidden || online && !qnet?.enabled()) panel.hide();
+    if (paused || choice || !menu.hidden || story && !story.element.hidden || online && !qnet?.enabled()) panel.hide();
 
   }
   if (online) {
@@ -203,6 +229,7 @@ export async function init(ctx) {
     if (sample < .1) return;
     if (!choice && !paused && !tutorial().finished) practice.tick(sample);
     sample = 0;
+    story?.tick();
     if (online) return;
     const pos = ctx.pState.pos;
     for (const lm of playLandmarks) {
@@ -213,7 +240,7 @@ export async function init(ctx) {
   }));
   onLangChange(() => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.hidden = true; book?.hide(); render(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.hidden = true; book?.hide(); story?.hide(); render(); } });
   return Object.freeze({
     start() {
       if (started) return; started = true; host.hidden = false;
@@ -227,6 +254,6 @@ export async function init(ctx) {
       }
       render(); if (choice) openMenu();
     },
-    destroy() { for (const fn of off) fn(); host.remove(); launcher.remove(); },
+    destroy() { for (const fn of off) fn(); story?.destroy(); host.remove(); launcher.remove(); },
   });
 }
