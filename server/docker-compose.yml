@@ -200,8 +200,8 @@ services:
     pids_limit: 256
     stop_grace_period: 8s
 
-  # Cloudflare NAMED tunnel (tên miền riêng). Token chỉ nằm trong server/.env (TUNNEL_TOKEN). Ingress khoá cứng bên dưới:
-  # chỉ /play, /probe, /healthz, /v1/* tới game:9100; còn lại 404. Không bao giờ tới cổng admin 9101.
+  # Cloudflare NAMED tunnel phocang-game (remote config, tools/ops/cf_prepare.mjs).
+  # Token chỉ nằm trong server/.env. play/status chỉ tới game:9100; không bao giờ tới admin 9101.
   tunnel:
     <<: *hardening
     profiles: ["tunnel"]
@@ -209,7 +209,8 @@ services:
     build:
       context: ./ops/cloudflared
     image: ${HPMP_TUNNEL_IMAGE:-hpworld-tunnel:local}
-    command: ["tunnel", "--config", "/etc/cloudflared/config.yml", "--metrics", "127.0.0.1:20241", "run"]
+    # D8: phocang-game is remotely managed; ingress is provisioned by tools/ops/cf_prepare.mjs.
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:20241", "run"]
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     networks:

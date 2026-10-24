@@ -85,6 +85,9 @@ test('public registration, no invite/account ceiling, quota atomic, close and ma
   const s=await bootCore({DEMO_PUBLIC:'true',REGISTER_PER_IP_DAY:'1', DATA_DIR:temp});
   try {
     assert.equal(s.config.capacity,500);
+    const statusRoot = await fetch(s.game + '/', { redirect: 'manual' });
+    assert.equal(statusRoot.status, 302);
+    assert.equal(statusRoot.headers.get('location'), '/status');
     await probe(s.game);
     const get=async p=>{const r=await fetch(s.game+p);return {r,j:await r.json()};};
     const before=await s.app.db.one('SELECT count(*) AS n FROM accounts');

@@ -359,6 +359,15 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
 
 ## 6. Lưu trữ & phân phối asset nặng
 
+**D8 (24/10/2026) — R2 chuẩn bị, chưa đổi nguồn tải:** bucket riêng tư `phocang-assets`, r2.dev tắt, chưa custom domain.
+`tools/ops/cf_r2_sync.mjs --source <dist> --dry-run` lấy GLB và âm/ảnh lớn từ marker của bản dựng `build_pages` đã qua kiểm provenance;
+`--upload` dùng S3 SigV4, HEAD trước PUT, SHA-256 metadata, key bất biến `releases/<release-sha>/<path>`, không xóa object.
+GLB chia phần >25 MiB được ghép nguyên byte và kiểm hash trước upload. Không đồng bộ nguyên nhánh assets-storage vì có asset đã loại.
+`assets-storage` vẫn là kho nguồn lịch sử; loader hiện tại vẫn giữ nguồn cũ cho tới migration được duyệt.
+Thiết kế phát hành: `assets.phocang.app` custom domain R2 + CORS GET/HEAD origin game + cache immutable theo release;
+phải cập nhật loader/build/service-worker và kiểm full/lite trước khi bật domain. R2 bỏ giới hạn 25 MiB Worker, không tự giảm số byte lần tải đầu.
+Chi tiết và bước phát hành: `docs/ops/DOMAIN.md`; go-live mặc định dry-run, không chạy publish khi chưa được chủ dự án cho phép.
+
 - GLB nặng KHÔNG được nằm trong nhánh deploy: GitHub Pages **fail build nếu file >25MB**
   và build fail chặn MỌI cập nhật site.
 - Nhánh mồ côi **`assets-storage`** chứa `assets/*.glb`; game tải qua
@@ -1610,6 +1619,20 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+### D8 — phocang.app chuẩn bị Cloudflare, chưa phát hành (24/10/2026)
+
+- Tạo Turnstile managed phocang-demo (phocang.app/www/localhost); khóa ngoài repo `.cloudflare/turnstile.json`, ACL chỉ Admin.
+  D3 đã nối file/env; sửa Content-Type Siteverify. Test HTTPS thật bằng khóa test chính thức Cloudflare accept/reject đạt.
+- Tạo tunnel mới phocang-game `08558516-4edf-40e2-92ad-848085071008`, play/status CNAME proxied; remote ingress chỉ tới game:9100,
+  không admin:9101. Token ghi thêm server/.env; không sửa 4 tunnel cũ, không chạy connector (0 kết nối). Named Compose dùng remote config.
+- R2 phocang-assets riêng tư + S3 sync theo release/provenance (§6). Chưa upload/public/domain R2; Worker domains rỗng.
+- SSL strict, always HTTPS, Free rate-limit auth 10/10s/IP đã bật; DNS không lộ IP nhà. Bot Fight Mode API trả 400/10400,
+  GET vẫn false: cần chủ dự án bật dashboard/kiểm quyền Bot Management Write, không báo nhầm hoàn tất.
+- Email Routing ready, rule hotro tắt/chưa đặt destination; chủ dự án tự chọn Gmail và xác minh. Hướng dẫn 1 bước trong báo cáo.
+- cf_prepare chạy lại an toàn; cf_go_live mặc định chỉ in kế hoạch, chỉ --publish sau lệnh “phát hành”, kèm OpsConfig backup mã hóa.
+  Worker canonical 308 + HSTS được chuẩn bị và test; chưa deploy. Báo cáo `docs/ops/DOMAIN.md` và bản ngoài repo `phaseD/DOMAIN.md`.
+
 
 ### D3 — vận hành và bảo vệ máy nhà (24/10/2026)
 

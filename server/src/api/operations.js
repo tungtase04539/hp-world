@@ -45,7 +45,7 @@ export async function verifyTurnstile({ secret, token, ip, via, hostname, fetchF
   const body = new URLSearchParams({ secret, response: token, remoteip: ip }).toString();
   let data;
   if (!via) {
-    const r = await fetchFn('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body, signal: AbortSignal.timeout(5000) });
+    const r = await fetchFn('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(5000) });
     if (!r.ok) return false; data = await r.json();
   } else data = await new Promise((resolve, reject) => {
     const [host, port] = via.split(':');
@@ -112,6 +112,8 @@ export async function register(app) {
     return { enabled: !!cfg.public, open: settings.registrationOpen && !active(), siteKey: turnstile.secret ? turnstile.siteKey : '', proof: cfg.public && !turnstile.secret ? proof.issue(ipKey(req.ip)) : null };
   });
   app.http.get('/v1/status', publicStatus);
+  // status.phocang.app lands here; only the public status page is reachable through this hostname.
+  app.http.get('/', (req, res) => res.text('', 302, 'text/plain', { Location: '/status' }));
   app.http.get('/status', (req, res) => res.text(`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng — trạng thái</title><h1>Phố Cảng</h1><p id="state">Đang kiểm tra…</p><script>async function refresh(){try{const s=await(await fetch('/v1/status')).json();document.getElementById('state').textContent=(s.state==='maintenance'?'Bảo trì':'Đang chạy')+' · khoảng '+s.onlineApprox+' người · '+s.message+(s.maintenanceStart?' · Lịch: '+s.maintenanceStart+' → '+s.maintenanceEnd:'')}catch{document.getElementById('state').textContent='Không kết nối được máy chủ'}}refresh();setInterval(refresh,30000)</script></html>`, 200, 'text/html; charset=utf-8'));
   app.http.get('/robots.txt', (req, res) => res.text('User-agent: *\nDisallow: /\n'));
   let wasActive = active();
