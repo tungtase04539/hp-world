@@ -1,5 +1,7 @@
 # Kết quả thí điểm N2 — Phượng Đỏ, nam + nữ
 
+> **Quyết định mới 24/10/2026:** chủ dự án chọn **B**, thay kết luận C bên dưới. Nội dung A3 này giữ làm lịch sử thí điểm. Gói sản xuất 8 bộ theo B, Phượng Đỏ B là bản chính: xem [B2_RESULT.md](B2_RESULT.md) và [wardrobe.json](wardrobe.json).
+
 **Chọn cách C: lớp trang phục riêng trên N1, dùng lại rig và clip N1.** Retexture chỉ dùng để chuẩn bị vật liệu bên trong quy trình C. Hai cách đã thực chạy là B (đổi vật liệu trên N1) và C (thêm hình học trang phục có skin), cho cả hai giới. Đây là kết luận về quy trình; mẫu C còn các lỗi cắt may/độ rủ bên dưới.
 
 ## Chất lượng, danh tính và chi phí

@@ -1,5 +1,7 @@
 # N2 pilot — Phượng Đỏ (nam + nữ)
 
+> **B2 hiện hành (24/10/2026): cách B, đủ 8 bộ × nam/nữ × full/lite.** Xem [B2_RESULT.md](B2_RESULT.md), [B2_INTEGRATION.md](B2_INTEGRATION.md), [wardrobe.json](wardrobe.json). Chủ dự án đã thay lựa chọn C của pilot. Các lệnh C bên dưới chỉ mô tả lịch sử A3, không dùng cho B2.
+
 Phạm vi: thử **B Retexture trên N1** và **C lớp trang phục riêng trên N1**. Không nối game, không push/phát hành. Không tái sinh đầu người bằng image-to-3D: hình học mặt/vóc và khung N1 là ràng buộc cứng. A dựng lại cả người không phải một lượt đã chạy trong thí điểm này.
 
 Dữ liệu và bằng chứng nặng nằm ngoài Git tại `C:/Users/Admin/hp-world-work/char/n2/`; ảnh/video giao ở thư mục cha `char/`. N1 gốc Meshy là nguồn, không phải các bản MakeHuman/hình học thủ tục khác trong repository. `source/manifest.json` pin snapshot GLB, vì nguồn dùng chung có thể được tác tử N1 sửa song song.

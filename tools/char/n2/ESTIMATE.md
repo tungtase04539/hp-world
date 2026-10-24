@@ -1,5 +1,7 @@
 # Dự toán 7 bộ còn lại — chọn C (wardrobe có lớp riêng trên N1)
 
+> **Lưu lịch sử A3.** Chủ dự án đổi sang B ngày 24/10/2026; kết quả thực đủ 8 bộ tại [B2_RESULT.md](B2_RESULT.md): 140 credit mới, 163 kể cả pilot, ảnh mới 0 USD. Dự toán cách C bên dưới không dùng cho B2.
+
 Mọi bộ giữ snapshot đầu/tóc/thân N1 và 24 xương. Cắt may lớp áo/quần/giày theo từng concept, gán vào các xương có sẵn; dùng lại 10 clip. Không áp cùng tà áo dài cho bảy concept khác nhau. Retexture chỉ là nguồn vật liệu tùy chọn, không phải nguồn rig/đầu mới.
 
 | Bộ | Việc chính trong C | Meshy cơ sở, cả nam+nữ | Giờ công dự kiến, cả nam+nữ |
