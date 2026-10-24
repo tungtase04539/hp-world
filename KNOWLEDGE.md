@@ -1611,6 +1611,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q F3 D3-38):** Ride module remains dynamic; warm its import at T10 once, share the promise with boarding, clear failed loads for retry. No route/scene/timing changes. ReleaseText/LF independent gzip vs dot3: total30550B, initial solo18506B, cumulative pre-book including both ride modules22507B <=22528B. Excludes full quest reducer/jobs/solo extension/book and unused passport adapter only while genuinely unloaded. New FULL solo and A/B/A/B measurements recorded separately in F3; no borrowed F2 timing claim.
+
 - **2026-10-24 (DOT3Q F3 D3-37):** Keep tutorial reducer in the small onboarding module, reexport the same shared API, and load full quest rules/jobs/solo methods only when opening the book. Existing createQuest3Solo retains synchronous frozen API; lazy tutorial and quest methods share one live save closure. Concurrent activation, replay, resume and eager compatibility verified by F3_shots/lazy_check.mjs; pure16/16, net394/394, acceptance6/6, targeted server41/41. FULL solo verification in progress; no completion/performance claim in this package.
 
 - **2026-10-24 (DOT3Q F3 D3-36):** Split passport evidence/summary/legacy collection from the optional createPassport adapter without changing public exports. Tutorial consumers import the small core. Docker copies and whitelist include passport3_core, onboarding3 and quest3_adapters, including transitive pure imports needed by the reducer extraction. Pure16/16, net394/394, acceptance6/6; targeted server+Docker import closure41/41. No graphics or production flags changed.

@@ -4,6 +4,8 @@ import { tx } from '../i18n.js';
 const tr = (vi, en) => tx({ vi, en });
 export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, openBook, openMenu }) {
   const practice = createTutorialPractice();
+  let rideModule;
+  const loadRide = () => rideModule ??= import('./tutorial3_ride.js').catch(e => { rideModule = null; throw e; });
   let pending = false, elapsed = 0, emoteAt = -Infinity;
   const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
   const nearNpc = id => {
@@ -38,6 +40,7 @@ export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, op
   function controls(panel) {
     const t = tutorial(), step = t.step;
     if (!step || t.finished) return;
+    if (step === 'T10' && !rideModule) loadRide().catch(() => {});
     const note = document.createElement('p'); note.className = 'dot3q-hint';
     const notes = {
       T2: ['Từ biển ga, chạy 25 m phía Đông.', 'From the station sign, run 25 m east.'],
@@ -73,7 +76,7 @@ export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, op
         if (pending) return;
         pending = true;
         try {
-          await (await import('./tutorial3_ride.js')).offerRide({ ctx, qnet: online ? qnet : null, solo, step });
+          await (await loadRide()).offerRide({ ctx, qnet: online ? qnet : null, solo, step });
         }
         finally { pending = false; }
       });
