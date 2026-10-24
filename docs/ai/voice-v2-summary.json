@@ -1,0 +1,459 @@
+{
+  "utc": "2026-10-24T06:20:55.932099+00:00",
+  "clips": 150,
+  "output_files": 300,
+  "groups": {
+    "traffic": 32,
+    "greeting": 30,
+    "hawker": 20,
+    "weather": 20,
+    "task": 16,
+    "tutorial": 28,
+    "story": 4
+  },
+  "tags": {
+    "startled": 11,
+    "annoyed": 10,
+    "gasps": 6,
+    "curious": 20,
+    "chuckles": 16,
+    "cheerfully": 37,
+    "sighs": 18,
+    "shouting": 6,
+    "excited": 22,
+    "exhausted": 2,
+    "laughs": 6,
+    "whispers": 1
+  },
+  "metrics_median": {
+    "f0_sd_hz": {
+      "old": 38.721345158356264,
+      "new": 55.791851644814386
+    },
+    "f0_sd_st": {
+      "old": 3.588898887150072,
+      "new": 4.144597141498284
+    },
+    "f0_range_st": {
+      "old": 11.39557621269017,
+      "new": 12.669648776291933
+    },
+    "intensity_range_db": {
+      "old": 20.326452196338305,
+      "new": 22.042664132559214
+    },
+    "rate_envelope_cv": {
+      "old": 0.22291450998610063,
+      "new": 0.3172007837114896
+    },
+    "word_rate_cv_AB8": {
+      "old": 0.32638079934292635,
+      "new": 0.4745646079575948
+    }
+  },
+  "credit_gross": 13051,
+  "credit_cap": 25000,
+  "task_count": 227,
+  "invalid_encoding_probe_cost": 248,
+  "lufs_range": [
+    -16.65,
+    -15.57
+  ],
+  "max_true_peak_dbtp": -1.38,
+  "qa_exact": 82,
+  "qa_mean_wer": 0.06441991341991342,
+  "qa_flags": [
+    {
+      "source": "hp_voice_001",
+      "wer": 0.2222222222222222,
+      "transcript": "Ôi giời ơi! Chậm thôi nhá! Đừng còn ướt!"
+    },
+    {
+      "source": "hp_voice_002",
+      "wer": 0.09090909090909091,
+      "transcript": "Ở kìa! Đi đứng thế à?  Trơn đấy! Từ từ thôi!"
+    },
+    {
+      "source": "hp_voice_003",
+      "wer": 0.1111111111111111,
+      "transcript": "Ơi! Có sao không? Để tôi đỡ xe cho!"
+    },
+    {
+      "source": "hp_voice_004",
+      "wer": 0.1,
+      "transcript": "giật cá mình, người ổn chứ, dựng xe lên nào."
+    },
+    {
+      "source": "hp_voice_005",
+      "wer": 0.1111111111111111,
+      "transcript": "Ờ, cho tôi qua một tí được không nhỉ?"
+    },
+    {
+      "source": "hp_voice_007",
+      "wer": 0.25,
+      "transcript": "Rồi ạ, coi vừa thôi! Nghe rồi mà!"
+    },
+    {
+      "source": "hp_voice_010",
+      "wer": 0.1,
+      "transcript": "Ơ hay, ngó hai bên đã rổi hãy sang chứ"
+    },
+    {
+      "source": "hp_voice_011",
+      "wer": 0.2222222222222222,
+      "transcript": "Đó rồi kìa! Đợi một nát, vôi cái gì!"
+    },
+    {
+      "source": "hp_voice_012",
+      "wer": 0.2,
+      "transcript": "Đen chưa đổi mà! Cứ thông thả ai dục đâu!"
+    },
+    {
+      "source": "hp_voice_014",
+      "wer": 0.1111111111111111,
+      "transcript": "Đứng nại đã! Để tôi tránh trước, suyết nữa!"
+    },
+    {
+      "source": "hp_voice_017",
+      "wer": 0.2222222222222222,
+      "transcript": "Khoan, giữ khoảng cách, xe trước rừng rồi kia."
+    },
+    {
+      "source": "hp_voice_018",
+      "wer": 0.1111111111111111,
+      "transcript": "Ờ, phía trước dừng rồi, giảm tốc ngay nhá!"
+    },
+    {
+      "source": "hp_voice_019",
+      "wer": 0.1,
+      "transcript": "Rẽ chậm thôi, góc lầy khuất, có thấy gì đâu."
+    },
+    {
+      "source": "hp_voice_020",
+      "wer": 0.1111111111111111,
+      "transcript": "Ngõ góc đường chưa? Rồi, rẽ từ từ nhé!"
+    },
+    {
+      "source": "hp_voice_021",
+      "wer": 0.2222222222222222,
+      "transcript": "Đông thế lầy, xuống rắt xe cho chắc nào!"
+    },
+    {
+      "source": "hp_voice_023",
+      "wer": 0.2,
+      "transcript": "Ôi vũn nước, tránh nhẹ thôi, đừng đánh lái gấp"
+    },
+    {
+      "source": "hp_voice_031",
+      "wer": 0.09090909090909091,
+      "transcript": "Úi! Quệt rồi! Người có sao không?  Xem lại xe đã!"
+    },
+    {
+      "source": "hp_voice_032",
+      "wer": 0.1,
+      "transcript": "Mầy quá, không ai đau, giờ kiểm tra xe nhá!"
+    },
+    {
+      "source": "hp_voice_038",
+      "wer": 0.2222222222222222,
+      "transcript": "Nắng thế lầy, vào bóng mát ngồi đá nào."
+    },
+    {
+      "source": "hp_voice_039",
+      "wer": 0.1111111111111111,
+      "transcript": "Chiều mát rồi đấy! Đi dạo một vòng nhé!"
+    },
+    {
+      "source": "hp_voice_040",
+      "wer": 0.1111111111111111,
+      "transcript": "Chào buổi chiều! Phố Diệu Hẳn dễ chịu quá!"
+    },
+    {
+      "source": "hp_voice_042",
+      "wer": 0.09090909090909091,
+      "transcript": "Chào bạn! Về à! Đi lối con đèn cho rõ nhá!"
+    },
+    {
+      "source": "hp_voice_043",
+      "wer": 0.25,
+      "transcript": "Húi! Nãy gặp rồi! Vui quá đi mất!"
+    },
+    {
+      "source": "hp_voice_044",
+      "wer": 0.1,
+      "transcript": "Quên mặt quá rồi, hôm nay định đi đâu đấy?"
+    },
+    {
+      "source": "hp_voice_047",
+      "wer": 0.2,
+      "transcript": "Ngồi đá, vội gì nhế, chân có chạy mất đâu."
+    },
+    {
+      "source": "hp_voice_050",
+      "wer": 0.1111111111111111,
+      "transcript": "Rõ rồi! Để tôi trả lời luôn nào!"
+    },
+    {
+      "source": "hp_voice_051",
+      "wer": 0.2222222222222222,
+      "transcript": "Cứ xem thông thả, đã ứng cái nào chưa?"
+    },
+    {
+      "source": "hp_voice_052",
+      "wer": 0.16666666666666666,
+      "transcript": "Tròn ký vào, tôi còn ở đây, có đi đâu mà sợ."
+    },
+    {
+      "source": "hp_voice_053",
+      "wer": 0.1111111111111111,
+      "transcript": "Mai nảy ghé nhá! Chuyện còn chưa hết đâu!"
+    },
+    {
+      "source": "hp_voice_056",
+      "wer": 0.1,
+      "transcript": "Cười tươi thế, hôm nay được tin gì vui hữu?"
+    },
+    {
+      "source": "hp_voice_057",
+      "wer": 0.1111111111111111,
+      "transcript": "Ngố quanh mãi, tìm người quen ở đây à!"
+    },
+    {
+      "source": "hp_voice_060",
+      "wer": 0.1,
+      "transcript": "Chờ tí, chuyện lầy phải hỏi lại cho chắc đã."
+    },
+    {
+      "source": "hp_voice_061",
+      "wer": 0.2222222222222222,
+      "transcript": "Mài quả! Cảm ơn nhá! Giúp đúng lúc thật!"
+    },
+    {
+      "source": "hp_voice_063",
+      "wer": 0.125,
+      "transcript": "Cha lóng đây, ghé nghỉ chân, khách ơi!"
+    },
+    {
+      "source": "hp_voice_066",
+      "wer": 0.09090909090909091,
+      "transcript": "Bát phở lóng hội đây, ghé ăn cho ấm bụng nào."
+    },
+    {
+      "source": "hp_voice_067",
+      "wer": 0.2222222222222222,
+      "transcript": "Xía sẵn rồi. Đi đâu đấy, tôi chờ cho."
+    },
+    {
+      "source": "hp_voice_068",
+      "wer": 0.1,
+      "transcript": "Anh cần xe nào? Có chuyến là gọi tôi nhé!"
+    },
+    {
+      "source": "hp_voice_071",
+      "wer": 0.2,
+      "transcript": "Gốc lầy lên ảnh đẹp lắm, đứng thử xem nào!"
+    },
+    {
+      "source": "hp_voice_076",
+      "wer": 0.1,
+      "transcript": "Lước sẵn rồi đấy. Gé ngồi, uống một cốc nào."
+    },
+    {
+      "source": "hp_voice_077",
+      "wer": 0.18181818181818182,
+      "transcript": "Đây câu xong rồi, chọn chỗ nào cho chắc chân nhí."
+    },
+    {
+      "source": "hp_voice_078",
+      "wer": 0.2,
+      "transcript": "Định ngồi cao à, tìm chỗ khô đá, trơn đấy!"
+    },
+    {
+      "source": "hp_voice_081",
+      "wer": 0.2,
+      "transcript": "Xe vega đây, ai về ga thì ghé nào!"
+    },
+    {
+      "source": "hp_voice_082",
+      "wer": 0.1,
+      "transcript": "Cần về ga hứa, hỏi tôi, xe đang sẵn đây."
+    },
+    {
+      "source": "hp_voice_084",
+      "wer": 0.1,
+      "transcript": "Ơ, mưa ảo xuống rồi, vào chú mau, ướt hết"
+    },
+    {
+      "source": "hp_voice_085",
+      "wer": 0.1111111111111111,
+      "transcript": "Lắng lên rồi kìa, phố sáng bừng, thích nhẹ"
+    },
+    {
+      "source": "hp_voice_086",
+      "wer": 0.1111111111111111,
+      "transcript": "Hừng rồi đấy! Đi dạo được rồi! Vui chưa?"
+    },
+    {
+      "source": "hp_voice_087",
+      "wer": 0.2222222222222222,
+      "transcript": "Khíếp, gió ngoài sông mạnh thế, giữ bũ lại"
+    },
+    {
+      "source": "hp_voice_088",
+      "wer": 0.1111111111111111,
+      "transcript": "Sắp bay kìa! Nắm chắc cán vào nhá!"
+    },
+    {
+      "source": "hp_voice_089",
+      "wer": 0.2222222222222222,
+      "transcript": "Xương kiếm cả đường, đi thông thả thôi nhé!"
+    },
+    {
+      "source": "hp_voice_092",
+      "wer": 0.16666666666666666,
+      "transcript": "Dô lạnh thế lầy, có cốc trà ấm thì tốt biết mấy?"
+    },
+    {
+      "source": "hp_voice_093",
+      "wer": 0.1111111111111111,
+      "transcript": "Nong quá, vào bóng cây nghỉ một tí thôi."
+    },
+    {
+      "source": "hp_voice_094",
+      "wer": 0.1,
+      "transcript": "Ai quá nhỉ, cho tôi ngồi một nát, mệt quá."
+    },
+    {
+      "source": "hp_voice_098",
+      "wer": 0.125,
+      "transcript": "Nghe sấm chưa? Tìm chỗ chủ ngay thôi!"
+    },
+    {
+      "source": "hp_voice_100",
+      "wer": 0.09090909090909091,
+      "transcript": "Tạch rồi! Qua vũng cẩn thận, đừng mừng quá mà trượt!"
+    },
+    {
+      "source": "hp_voice_101",
+      "wer": 0.1,
+      "transcript": "Ôi, bóng phố dưới nước đẹp nhẹ, nhìn mà xem!"
+    },
+    {
+      "source": "hp_voice_102",
+      "wer": 0.09090909090909091,
+      "transcript": "Chục góc này này, bóng đèn in dưới nước đẹp quá!"
+    },
+    {
+      "source": "hp_voice_106",
+      "wer": 0.2,
+      "transcript": "Nhanh đu cả rồi! Yên tâm nhá! Cảm ơn nhiều!"
+    },
+    {
+      "source": "hp_voice_107",
+      "wer": 0.125,
+      "transcript": "Tiền công đây, kiểm lại cho chắc nha!"
+    },
+    {
+      "source": "hp_voice_112",
+      "wer": 0.2222222222222222,
+      "transcript": "Thông thả thôi, sẵn sàng rồi hẳn nhận nhá!"
+    },
+    {
+      "source": "hp_voice_117",
+      "wer": 0.1111111111111111,
+      "transcript": "Cứ làm từ từ, tôi đợi được, đừng cuốn."
+    },
+    {
+      "source": "hp_voice_122",
+      "wer": 0.14285714285714285,
+      "transcript": "Chợn dáng xong rồi, đi tiếp nào."
+    },
+    {
+      "source": "hp_voice_126",
+      "wer": 0.125,
+      "transcript": "Thấy bảng ra rồi, mình đi tiếp nhé!"
+    },
+    {
+      "source": "hp_voice_134",
+      "wer": 0.14285714285714285,
+      "transcript": "Đủ cả 2 mốc rồi, giỏi lắm!"
+    },
+    {
+      "source": "hp_voice_135",
+      "wer": 0.08333333333333333,
+      "transcript": "Đi số 8, qua đoạn hẹp nhé, rồi trả lời an toàn."
+    },
+    {
+      "source": "hp_voice_138",
+      "wer": 0.1111111111111111,
+      "transcript": "Vào đúng ô rồi, dừng em quá, giỏi ghê!"
+    },
+    {
+      "source": "hp_voice_146",
+      "wer": 0.1111111111111111,
+      "transcript": "Có dấu ra rồi, xem điểm còn lại thôi."
+    },
+    {
+      "source": "hp_voice_149",
+      "wer": 0.1,
+      "transcript": "Xong việc rồi, ngồi chill, nghe gió một lát nha."
+    },
+    {
+      "source": "hp_voice_150",
+      "wer": 0.1,
+      "transcript": "May gặp lại ở góc phố nhé! Nhớ ghé đấy!"
+    }
+  ],
+  "retakes_selected": 6,
+  "voice_roles": {
+    "V05": {
+      "count": 20,
+      "qa_exact": 18
+    },
+    "V06": {
+      "count": 20,
+      "qa_exact": 12
+    },
+    "V07": {
+      "count": 20,
+      "qa_exact": 12
+    },
+    "V08": {
+      "count": 20,
+      "qa_exact": 13
+    },
+    "V13": {
+      "count": 30,
+      "qa_exact": 13
+    },
+    "V14": {
+      "count": 40,
+      "qa_exact": 14
+    }
+  },
+  "limitations": [
+    "No human listening approval or regional/age certification",
+    "Undocumented ai33 voice_settings forwarding remains unverified",
+    "Three roles have no confirmed Northern accent",
+    "Acoustic variation is descriptive; not an emotion classifier",
+    "Scripts rewritten; before/after measures the entire pipeline, not isolated stability"
+  ],
+  "reel_v2_seconds": 550.377896,
+  "reel_ab_seconds": 55.316833,
+  "qa_flags_count": 68,
+  "queue_active_at_close": 0,
+  "reels_verified": {
+    "reel_voice_v2.mp3": {
+      "sha256": "2a8481c563808d14fd11498684faac0b2d1dd87ac5c4a389c51fcad645020a48",
+      "bytes": 8807085,
+      "lufs": -15.99,
+      "true_peak_dbtp": -4.43
+    },
+    "reel_voice_AB.mp3": {
+      "sha256": "382b7d8ddc17838877794a71bca14c34f208073cde2e818915fa6151d57d27d8",
+      "bytes": 1328877,
+      "lufs": -16.02,
+      "true_peak_dbtp": -4.78
+    }
+  }
+}
