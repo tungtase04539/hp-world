@@ -12,20 +12,27 @@ const HINTS_KEY = 'hp3d.quest3.hints';
 const copy = (vi, en) => tx({ vi, en });
 const button = (host, label, run) => {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-  b.addEventListener('click', run); host.appendChild(b); return b;
+  b.onclick = run; host.appendChild(b); return b;
+};
+const jobNames = {
+  shipper: ['Shipper', 'Courier'], xeom: ['Xe ôm', 'Motorbike taxi'], taxi: ['Taxi', 'Taxi'],
+  quancoc: ['Quán cóc', 'Street stall'], guide: ['Hướng dẫn viên', 'Tour guide'],
+  photographer: ['Thợ ảnh', 'Photographer'], fisher: ['Ngư dân Đồ Sơn', 'Do Son fisher'], musician: ['Nhạc công đường phố', 'Street musician'],
 };
 export function tutorialFromSnapshot(row) {
   if (!row) return { step: 'T0', skipped: [], finished: false };
   if (typeof row.step === 'string' || row.step === null) return row;
-  return { step: row.finished ? null : `T${row.step ?? 0}`, skipped: Array.from({ length: 14 }, (_, i) => i).filter(i => (row.skipped ?? 0) & (1 << i)).map(i => `T${i}`), finished: row.finished === true, starterGranted: !!row.starter_granted_at };
+  const skipped = [];
+  for (let i = 0; i < 14; i++) if (row.skipped & (1 << i)) skipped.push(`T${i}`);
+  return { step: row.finished ? null : `T${row.step ?? 0}`, skipped, finished: row.finished === true, starterGranted: !!row.starter_granted_at };
 }
 export async function init(ctx) {
   if (!ctx.quest3Content) throw new Error('quest_content_unavailable');
   const online = !!ctx.net, qnet = ctx.net?.quest3;
-  let ready = false, started = false, paused = false, choice = !!ctx.returning;
-  let jobOffers = [], jobLoading = false;
-  let backup = null, data = null, busy = false, serial = 0, lastStep = null;
-  const stampEntered = new Map();
+  let started, paused, choice = !!ctx.returning;
+  let offers = [], loading;
+  let backup, data, busy;
+  const entered = new Map();
   const host = document.createElement('div'); host.id = 'dot3q-host'; host.hidden = true;
   document.body.appendChild(host);
   const menu = document.createElement('section'); menu.className = 'dot3q-menu'; menu.hidden = true; host.appendChild(menu);
@@ -35,23 +42,18 @@ export async function init(ctx) {
     onQuota(info) { backup = info.backup; ctx.ui.toast(copy('Chưa lưu được tiến độ. Hãy tải bản lưu.', 'Progress could not be saved. Download a backup.')); } }) : null;
   if (solo?.state.updatedAt) choice = false;
   try { paused = localStorage.getItem(HINTS_KEY) === 'off'; } catch (_) {}
-  let tutorialSource, tutorialCache;
-  const tutorial = () => {
-    if (!online) return solo.state.onboarding;
-    const row = data?.onboarding;
-    if (!tutorialCache || tutorialSource !== row) { tutorialSource = row; tutorialCache = tutorialFromSnapshot(row); }
-    return tutorialCache;
-  };
+  let onboarding;
+  const tutorial = () => online ? onboarding : solo.state.onboarding;
   const playLandmarks = ctx.signs.map(s => s.lm);
   const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
-  let book = null;
+  let book;
   const { createPracticeUI } = await import('./ui/tutorial3_practice.js');
   const practice = createPracticeUI({ ctx, solo, online, qnet, tutorial, render, openBook, openMenu });
   async function openBook() {
     try {
       await solo?.enableQuests();
       const { createQuestBook } = await import('./ui/questbook3.js');
-      if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: () => render() });
+      if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: render });
       if (!online && !ctx.quest3Content.main) {
         const entries = await Promise.all(['main', 'side', 'daily', 'weekly', 'jobs', 'collections'].map(async name => {
           const r = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
@@ -64,15 +66,15 @@ export async function init(ctx) {
       signal('open_passport');
     } catch (_) { unavailable(); }
   }
-  const panel = createOnboardingPanel({ host, lang, onShowAll: () => openMenu(), onAction: act });
+  const panel = createOnboardingPanel({ host, lang, onShowAll: openMenu, onAction: act });
   const launcher = button(document.getElementById('topRight'), '📖', openMenu); launcher.id = 'btnQuest3';
   const off = [];
   function prefs(value) { paused = value; try { localStorage.setItem(HINTS_KEY, value ? 'off' : 'on'); } catch (_) {} }
   function openMenu() {
     menu.hidden = false; panel.hide(); book?.hide(); renderMenu();
-    if (online && qnet?.enabled() && !jobLoading) {
-      jobLoading = true;
-      qnet.jobs().then(r => { jobOffers = r?.ok ? r.data.jobs ?? [] : []; renderMenu(); }).finally(() => { jobLoading = false; });
+    if (online && qnet?.enabled() && !loading) {
+      loading = true;
+      qnet.jobs().then(r => { offers = r?.ok ? r.data.jobs ?? [] : []; renderMenu(); }).finally(() => { loading = false; });
     }
   }
   function closeMenu() { menu.hidden = true; render(); }
@@ -91,12 +93,12 @@ export async function init(ctx) {
   }
   function unavailable() { ctx.ui.toast(copy('Nhiệm vụ tạm nghỉ', 'Quests temporarily unavailable')); }
   function signal(name) {
-    if (online || !started || choice || tutorial().finished) return;
+    if (online || !started || choice) return;
     const t = tutorial();
+    if (t.finished) return;
     const next = TUTORIAL_SIGNALS[t.step]?.[t.signalStep === t.step ? t.signals?.length ?? 0 : 0];
     if (next !== name) return;
-    const result = solo.signal({ signal: name, verified: true, eventId: `world:${++serial}:${performance.now()}` });
-    if (result.ok) render();
+    if (solo.signal({ signal: name, verified: true, eventId: `world:${name}` }).ok) render();
   }
   function renderMenu() {
     actions.replaceChildren();
@@ -109,13 +111,8 @@ export async function init(ctx) {
     button(actions, copy('Sổ nhiệm vụ · Xem tất cả', 'Quest book · Show all'), openBook);
     button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
     button(actions, copy('Tắt gợi ý nhập môn', 'Turn off introduction hints'), () => { prefs(true); closeMenu(); });
-    const jobNames = {
-      shipper: ['Shipper', 'Courier'], xeom: ['Xe ôm', 'Motorbike taxi'], taxi: ['Taxi', 'Taxi'],
-      quancoc: ['Quán cóc', 'Street stall'], guide: ['Hướng dẫn viên', 'Tour guide'],
-      photographer: ['Thợ ảnh', 'Photographer'], fisher: ['Ngư dân Đồ Sơn', 'Do Son fisher'], musician: ['Nhạc công đường phố', 'Street musician'],
-    };
     for (const id of JOB_IDS) {
-      const offer = jobOffers.find(o => o.jobId === id);
+      const offer = offers.find(o => o.jobId === id);
       const row = document.createElement('p');
       row.textContent = copy(...jobNames[id]) + (offer?.available ? ` · ${copy('Cấp', 'Level')} ${offer.level}` : ` — ${copy('Sắp mở', 'Coming soon')}`);
       actions.appendChild(row);
@@ -136,7 +133,7 @@ export async function init(ctx) {
             const r = await (accepted ? qnet.finishJob(offer.offerId) : qnet.acceptJob(offer.offerId));
             if (!r?.ok) { unavailable(); return; }
             await qnet.sync();
-            const next = await qnet.jobs(); if (next?.ok) jobOffers = next.data.jobs ?? [];
+            const next = await qnet.jobs(); if (next?.ok) offers = next.data.jobs ?? [];
             renderMenu();
           } finally { busy = false; }
         });
@@ -148,15 +145,15 @@ export async function init(ctx) {
     });
     button(actions, copy('Đóng', 'Close'), closeMenu);
   }
-  function bookData(all = false) {
+  function bookData(all) {
     return { catalog: catalog(), progress: online ? data?.progress ?? [] : Object.values(solo.state.quests),
-      stamps: online ? data?.stamps ?? [] : solo.state.passport, tutorial: tutorial(), ...(all ? { showAll: true } : {}),
+      stamps: online ? data?.stamps ?? [] : solo.state.passport, tutorial: tutorial(), showAll: all,
       landmarks: playLandmarks };
   }
   function render() {
     if (!started) return;
+    if (online) onboarding = tutorialFromSnapshot(data?.onboarding);
     const t = tutorial();
-
     book?.render(bookData());
     const items = online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements;
     const stamps = online ? (data?.stamps ?? []).map(x => typeof x === 'string' ? x : x.landmark_id) : solo.state.passport;
@@ -177,10 +174,10 @@ export async function init(ctx) {
       if (qnet.enabled()) await sync();
     }
   }
-  off.push(on('emote', () => { practice.emote(); }));
+  off.push(on('emote', practice.emote));
   off.push(on('questBoard', lm => {
     if (online) { qnet?.intent({ kind: 'read', targetId: lm.id }); return; }
-    const enteredAt = stampEntered.get(lm.id);
+    const enteredAt = entered.get(lm.id);
     solo.recordStamp({ kind: 'board_read', landmarkId: lm.id }, { position: ctx.pState.pos, enteredAt, now: performance.now(), playLandmarks });
     if (lm.id === 'station' && solo.state.passport.includes('station')) signal('valid_station_stamp');
     render();
@@ -197,32 +194,28 @@ export async function init(ctx) {
     });
     return desks;
   }));
-  let sampleS = 0;
+  let sample = 0;
   off.push(on('frame', dt => {
     if (!started || choice || paused || tutorial().finished) return;
     // Sample region/practice state at 10 Hz; UI renders only on state changes.
     // Pass accumulated time so the existing 0.5 s practice cadence stays intact.
-    sampleS += dt;
-    if (sampleS < .1) return;
-    const sampledDt = sampleS; sampleS = 0;
-    practice.tick(sampledDt);
+    sample += dt;
+    if (sample < .1) return;
+    practice.tick(sample); sample = 0;
     if (online) return;
     const pos = ctx.pState.pos;
-    for (const { lm } of ctx.signs) {
+    for (const lm of playLandmarks) {
       const dx = pos.x - lm.x, dz = pos.z - lm.z;
-      if (dx * dx + dz * dz <= 16) { if (!stampEntered.has(lm.id)) stampEntered.set(lm.id, performance.now()); }
-      else stampEntered.delete(lm.id);
+      if (dx * dx + dz * dz <= 16) { if (!entered.has(lm.id)) entered.set(lm.id, performance.now()); }
+      else entered.delete(lm.id);
     }
-    if (choice || tutorial().finished) return;
-
   }));
   onLangChange(() => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.hidden = true; book?.hide(); render(); } });
-  ready = true;
   return Object.freeze({
     start() {
-      if (!ready || started) return; started = true; host.hidden = false;
+      if (started) return; started = true; host.hidden = false;
       if (!online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {
         const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
         if (station) { const point = ctx.world.findFree?.(station.x - 5, station.z + 5, .6, 15) ?? [station.x - 5, station.z + 5]; ctx.place(point[0], point[1], 0); solo.save(solo.state); }
@@ -233,6 +226,6 @@ export async function init(ctx) {
       }
       render(); if (choice) openMenu();
     },
-    destroy() { for (const fn of off) if (typeof fn === 'function') fn(); host.remove(); launcher.remove(); },
+    destroy() { for (const fn of off) fn(); host.remove(); launcher.remove(); },
   });
 }

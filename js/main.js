@@ -33,8 +33,8 @@ import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
 
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
-const perfQuery = new URLSearchParams(location.search);
-const PERF_STATIC = qaAllowed() && perfQuery.get('qa') === '1' && perfQuery.get('perfstatic') === '1';
+const params = new URLSearchParams(location.search);
+const perfStatic = qaAllowed() && params.get('qa') === '1' && params.get('perfstatic') === '1';
 
 // ============ Khởi tạo đồ họa ============
 // CẢM ỨNG chỉ quyết định UI (joystick/✦). Chất lượng render quyết định bằng TIER (device.js) — laptop RTX
@@ -159,14 +159,14 @@ const NET_DEFAULT_ON = false;
 let net = null;
 {
   let want = NET_DEFAULT_ON;
-  try { want = want || new URLSearchParams(location.search).has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
+  try { want = want || params.has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
   if (want) {
     try {
       const [{ resolveServer }, { createNet }] = await Promise.all([import('./net/config.js'), import('./net/net.js')]);
       const cfg = resolveServer();
       if (cfg) {
         net = createNet({ cfg, ui, tier: TIER, i18n: { t, tf, onLangChange }, input: { input, releaseKeys, onChatKey },
-          audioGesture: () => audio.initAudio(), quest3: new URLSearchParams(location.search).get('quest3') === '1' });
+          audioGesture: () => audio.initAudio(), quest3: params.get('quest3') === '1' });
       }
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
@@ -238,7 +238,7 @@ const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
-const QUEST3_ON = new URLSearchParams(location.search).get('quest3') === '1';
+const QUEST3_ON = params.get('quest3') === '1';
 let quest3Content = null;
 try {
   if (!QUEST3_ON) throw new Error('quest_disabled');
@@ -272,7 +272,7 @@ const { vehicles, update: updateVehicle, spawn: spawnVehicle } = createVehicles(
   scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
-const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, measurementFrozen: PERF_STATIC });
+const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
 initMinimap();
@@ -784,7 +784,7 @@ function setPR(v) {
 let _shadowSlow = 1;
 // QA tất định: trình duyệt tự động hoá (navigator.webdriver — playwright/puppeteer) hoặc ?aq=0 → KHÔNG hạ cấp giữa chừng
 // (máy chạy nhiều agent song song làm fps dao động → AO/bloom/bóng bị tắt ngẫu nhiên giữa các ảnh so sánh).
-const AQ_OFF = navigator.webdriver === true || new URLSearchParams(location.search).get('aq') === '0';
+const AQ_OFF = navigator.webdriver === true || params.get('aq') === '0';
 function autoQuality() {
   if (AQ_OFF) return;
   const now = performance.now();
@@ -906,7 +906,7 @@ function animate() {
   if (FRAME_DIV > 1 && (++_tick % FRAME_DIV)) return;   // điện thoại: đúng mỗi vsync thứ 2, không lỡ nhịp
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const dt = Math.min(clock.getDelta(), 0.05);
-  if (!PERF_STATIC) time += dt;
+  if (!perfStatic) time += dt;
 
   if (started) {
     const modal = ui.isAnyModalOpen();
@@ -972,14 +972,14 @@ function animate() {
       }
     }
 
-    const sceneDt = PERF_STATIC ? 0 : dt;
+    const sceneDt = perfStatic ? 0 : dt;
     updateNPCs(sceneDt, time, pState.pos, dayNight.hours);
     for (const fn of world.updaters) fn(sceneDt, time);
     for (const v of vehicles) {
       if (!v.mounted && !v.land) updateVehicle(v, sceneDt, 0, 0, time);
     }
 
-    const tStat = traffic.update(dt, time, pState.pos, camera.position);   // camera: chọn LOD xe gần/xa
+    const tStat = traffic.update(sceneDt, time, pState.pos, camera.position);   // camera: chọn LOD xe gần/xa
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
     else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
     if (net) net.frame(dt, camera.position);   // MP-2: người chơi khác (nội suy) + ngày/đêm chung + trạng thái HUD
@@ -1050,7 +1050,7 @@ function animate() {
       // nhìn, đứng yên thì không tốn gì); sàn 0.1/0.25 s để kéo chuột xoay camera không bắn shadow pass mỗi khung.
       const cap = (TIER === 2 ? 0.5 : 0.22) * _shadowSlow, floor = (TIER === 2 ? 0.25 : 0.1) * _shadowSlow;
       // Static measurement refreshes shadows once after camera/player moves, then reuses them.
-      if (PERF_STATIC ? dayNight.shadowMoved() : shadowTimer > cap || (shadowTimer > floor && dayNight.shadowMoved())) {
+      if (perfStatic ? dayNight.shadowMoved() : shadowTimer > cap || (shadowTimer > floor && dayNight.shadowMoved())) {
         shadowTimer = 0; dayNight.markShadow(); renderer.shadowMap.needsUpdate = true;
       }
     }
@@ -1112,7 +1112,7 @@ window.__cine = cine;
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
   renderer, scene, camera, THREE,   // chẩn đoán hiệu năng (draw calls / triangles / frustum)
-  perfStatic: PERF_STATIC,
+  perfStatic,
   tier: TIER, gpu: GPU_NAME,        // tier chất lượng đang chạy + adapter WebGL (ghi vào mọi phép đo!)
   assetFetchLog, setPR,             // chẩn đoán: mốc tải GLB trong worker; đổi pixelRatio (cả composer)
   get bloomPass() { return bloomPass; }, get dayNight() { return dayNight; },   // A/B bóng/bloom lúc đo perf
