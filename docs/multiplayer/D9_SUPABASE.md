@@ -31,6 +31,8 @@ Khi Google đã thuộc nhân vật khác, giao diện cho giữ khách hoặc �
 
 ## Kiểm thử tự động và kiểm thật
 
+Kết quả đã có: server toàn bộ 673 kiểm thử, 670 pass/2 skip/chỉ SO-9; nhóm D9 + đóng gói Docker 13/13; D9 client + D5 8/8; pages + wave7 + D5 + D9 85 pass/1 skip. Diag full TIER3 và lite TIER1 trên Radeon 890M đều 0 lỗi JS. Desktop lite đã vào game 12,48 giây, liên kết giả lập và vào lại cùng tài khoản, 0 lỗi JS. Biểu mẫu desktop/mobile, khôi phục callback lỗi, reduced-motion, SDK ghim thật và widget Turnstile khoá thử chính thức đã đạt. Vòng đăng nhập trên máy mới sau sửa phục hồi N1 đang chờ khoá GPU của QA D13; không coi phần đó là đã xác nhận.
+
 `node --test server/test/d9_supabase.test.js` chạy từ repo (Node resolve jose từ server), `node --test tests/d9_identity.test.mjs`; bộ đầy đủ `cd server && npm test`. Bộ D9 tự sinh ES256/JWKS, không chấp nhận chữ ký giả ở môi trường chạy thật. Kiểm sai signature/exp/aud/iss/sub/role, đồng ý/tuổi, tên trùng, idempotency, chiếm tài khoản, giữ vị trí/giờ chơi và xoá idempotent/chặn JWT cũ.
 
 `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/d9.sh`: HTTP tĩnh 9693, game fixture RAM 9694/admin 9695, desktop/mobile và diag full/lite. Fixture chỉ loopback, không đọc khoá thật và không phát hành. Mock chỉ thay Supabase/Turnstile; game HTTP/WS, JWT/JWKS và lưu nhân vật chạy thật trong fixture. Chrome đóng trong finally; shell trap tắt hai server. Đảm bảo các cổng trống trước khi chạy. Ảnh/log ở TEMP, không commit.

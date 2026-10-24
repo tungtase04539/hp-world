@@ -23,7 +23,7 @@ export function saveCharacter(session, { getClient = identityClient } = {}) {
       const o = await session.identityOptions(); if (!o.ok || !o.body.enabled) throw new Error('supabase_disabled');
       const client = await getClient(o.body);
       await googleLink(client);
-      const refreshed = await client.auth.refreshSession();
+      const refreshed = await client.auth.getSession();
       if (refreshed.data?.session) {
         const r = await session.exchangeIdentity(refreshed.data.session.access_token, {}, true);
         if (r.ok) { linked = r.googleLinked; root.hidden = linked; }
