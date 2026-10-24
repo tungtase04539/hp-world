@@ -1598,6 +1598,31 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (Hunyuan Paint / char-n1)**: Đã có CUDA **12.4.131** cục bộ ở
+  `../h3d/cuda124`, không admin, không đổi PATH/registry hệ thống. Wheel NVIDIA
+  Windows không có nvcc.exe nên chuyển sang micromamba chính thức 2.9.0 + kênh
+  `nvidia/label/cuda-12.4.1`. Gói cuda-toolkit bị ngắt ở Nsight do đường dẫn cache
+  quá dài; cài tiếp `cuda-compiler=12.4.1` + `cuda-libraries-dev=12.4.1` thành công.
+  **custom_rasterizer 0.1 + mesh_processor 0.0.0 đã build/import OK** trong venv
+  torch 2.6.0+cu124: vcvars64 VS2022/MSVC14.44, DISTUTILS_USE_SDK=1, arch8.9,
+  MAX_JOBS=2, không bypass compiler. Script: `tools/char/h3d-paint/`; lệnh trong
+  `commands.sh`; môi trường tái lập ở `env.ps1` (HF_HOME=`../h3d/hf`).
+  **DỪNG trước tải trọng số vì dung lượng**: C còn 44.27 GiB, bộ Paint turbo +
+  delight chính thức cần 10,997,897,050 byte (10.24 GiB), dự kiến chỉ còn 34.02 GiB.
+  Revision Tencent: `9cd649ba6913f7a852e3286bad86bfa9a2d83dcf`; chọn UNet
+  safetensors, nhưng text_encoder/VAE turbo vẫn cần .bin. Cần thêm >=6 GiB và
+  dự phòng đầu ra trước chạy tiếp. License Paint chỉ khác khoảng trắng marker
+  3(e) so với mini; bản đầy đủ lưu `../h3d/LICENSE_Paint_weights.txt`.
+  **CHƯA chạy Paint/delight**, chưa đo thời gian/VRAM Paint; không có GLB _paint,
+  ảnh `h3d_paint_compare.jpg` hay preview Paint. Không được gán chất lượng bản
+  chiếu cũ cho Paint. GLB cũ giữ nguyên 19,800 tam giác, 52 xương, Idle/Walk.
+  Lượt này tăng dùng ổ khoảng 6.46 GiB (chênh dung lượng trống toàn ổ, gồm cache,
+  không phải riêng CUDA). Dọn cache micromamba lỗi đường dẫn dài; automatic review
+  chặn lệnh xoá tệp/thư mục tạm với lý do `blocked by policy`, nên còn cache/tạm.
+  Không mở http.server/Chrome; không push/phát hành; chưa đủ cơ sở duyệt Paint
+  cho game. Log ngoài Git: `../h3d/paint-build.log`, `cuda-repair.log`,
+  `paint-preflight.json`.
+
 
 - **2026-10-24 (N1 BẢN 3 — mặt Á Đông + texture GPT + hair cards, nhánh `char-n1`, CHƯA thay player game):**
   `tools/char/v3/build_v3.py` mở rộng opt-in pipeline MakeHuman CC0, v2 vẫn chạy độc lập. `face.py`: Asian=1.0,
