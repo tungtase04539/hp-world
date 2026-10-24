@@ -165,7 +165,14 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     if (plan.route.some(p => p.work.length) && r.work.get(contract.offer_id)?.index !== plan.route.length) return null;
     return { verified: true, afkMs: Math.max(0, now() - s.lastActiveMs), corrected: false, teleported: false };
   }
-  return Object.freeze({ resolveTarget: targetPoint, eventsForState, perform, planJob, beginJob, performJob, verifyJob,
+  function supportsQuest(q) {
+    // Advertise only definitions for which this production adapter can emit
+    // every required fact. New evidence adapters must opt in when implemented.
+    const supported = step => (step.kind === 'talk' ? !!step.target?.npcId :
+      ['goto', 'interact'].includes(step.kind) && !!step.target?.landmarkId) && !!targetPoint(step.target);
+    return Array.isArray(q?.steps) && q.steps.every(step => (step.anyOf ?? [step]).some(supported));
+  }
+  return Object.freeze({ resolveTarget: targetPoint, eventsForState, perform, planJob, beginJob, performJob, verifyJob, supportsQuest,
     verifiedContext: () => ({}) });
 }
 

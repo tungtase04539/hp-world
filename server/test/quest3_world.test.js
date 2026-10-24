@@ -43,6 +43,15 @@ test('D3-10: default public anchors retain exactly fourteen reachable IDs', () =
   assert.deepEqual(points.find(p => p.id === 'museum'), { id: 'museum', landmarkId: 'museum', x: 87.45, z: -470.61, public: true, reachable: true });
 });
 
+test('production quest capability refuses missing evidence adapters and targets', () => {
+  const world = createQuest3World({ content: {}, points: [{ id: 'station', landmarkId: 'station', x: 0, z: 0, reachable: true }] });
+  const target = { landmarkId: 'station' };
+  assert.equal(world.supportsQuest({ steps: [{ kind: 'goto', target }, { kind: 'interact', target }] }), true);
+  for (const kind of ['collect', 'deliver', 'photo', 'choice', 'wait']) assert.equal(world.supportsQuest({ steps: [{ kind, target }] }), false);
+  assert.equal(world.supportsQuest({ steps: [{ kind: 'goto', target: { landmarkId: 'missing' } }] }), false);
+  assert.equal(world.supportsQuest({ steps: [{ anyOf: [{ kind: 'photo', target }, { kind: 'goto', target }] }] }), true);
+});
+
 
 test('D3-12: all five public jobs plan; seat and region adapters fail closed', () => {
   const points = ['station','postoffice','opera','quanhoa','lechan','market','lake'].map((id,i) => ({id,landmarkId:id,x:i*20,z:0,reachable:true,public:true}));

@@ -33,7 +33,7 @@ function element(tag, cls, label) {
   return e;
 }
 
-export function createQuestBook({ host, map2 = null, onTrack = () => {}, onClose = () => {}, lang = 'vi' } = {}) {
+export function createQuestBook({ host, map2 = null, onTrack = () => {}, onAction = () => {}, onClose = () => {}, lang = 'vi' } = {}) {
   if (!host || typeof document === 'undefined') return null;
   const shell = element('section', 'dot3q-book');
   shell.setAttribute('role', 'dialog');
@@ -73,6 +73,11 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onClose
         card.appendChild(element('p', '', text(q.summary, currentLang)));
         const step = q.steps?.find(s => s.id === q.progress?.stepId) ?? q.steps?.[0];
         if (step) card.appendChild(element('p', 'dot3q-step', text(step.text, currentLang)));
+        const action = q.progress?.status === 'done' ? 'claim' : !q.progress || q.progress.status === 'locked' ? 'start' : null;
+        if (action) {
+          const b = element('button', 'dot3q-track', currentLang === 'en' ? (action === 'claim' ? 'Claim reward' : 'Accept quest') : (action === 'claim' ? 'Nhận thưởng' : 'Nhận nhiệm vụ'));
+          b.type = 'button'; b.addEventListener('click', () => onAction(action, q)); card.appendChild(b);
+        }
         const target = step?.target?.landmarkId;
         const publicPoint = target && questMarker(map2, target);
         if (publicPoint && !['done', 'claimed'].includes(q.progress?.status)) {
@@ -94,4 +99,23 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onClose
     destroy() { shell.remove(); },
     get element() { return shell; },
   });
+}
+
+// Loaded with the book, outside the introduction's JavaScript budget.
+export async function questAction(kind, q, { qnet, solo, gameHour }) {
+  if (qnet) {
+    const result = await qnet.intent({ kind, targetId: q.id });
+    if (!result?.ok) throw new Error('quest_unavailable');
+    return result.data;
+  }
+  await solo.enableQuests();
+  const result = kind === 'start' ? solo.startQuest(q, { gameHour: Math.floor(gameHour) }) : solo.claimQuest(q);
+  if (!result.ok) throw new Error('quest_unavailable');
+  return null;
+}
+
+export function downloadSave(backup) {
+  const url = URL.createObjectURL(new Blob([backup], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'hai-phong-save.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

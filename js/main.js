@@ -729,7 +729,8 @@ initDot1(gameCtx);
 initDot2(gameCtx);   // Đợt 2 (D2-2/§2.11): module khung Đợt 2 nhận ctx đầy đủ khi thế giới xong
 gamehooks.emit('worldReady', gameCtx);
 let quest3UI = null;
-const quest3Ready = QUEST3_ON ? import('./dot3q.js').then(m => m.init(gameCtx)).then(controller => {
+let quest3Go;
+const quest3Ready = QUEST3_ON ? new Promise(resolve => { quest3Go = resolve; }).then(() => import('./dot3q.js')).then(m => m.init(gameCtx)).then(controller => {
   quest3UI = controller;
   if (started) controller.start();
 }).catch(error => { console.warn('[quest3 init]', error); ui.toast(tx({ vi: 'Nhiệm vụ tạm nghỉ', en: 'Quests temporarily unavailable' })); }) : Promise.resolve();
@@ -1285,7 +1286,7 @@ function startGame() {
   started = true;
   cam.snap = true;
   _progressToast();
-  if (quest3UI) quest3UI.start();
+  quest3Go?.();
   if (net) net.onStart();   // MP-2: READY + đặt ở điểm xuất hiện máy chủ + khung chat
   setTimeout(() => {
     const guide = npcs.find((n) => n.data.id === 'guide');

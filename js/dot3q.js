@@ -28,7 +28,7 @@ export function tutorialFromSnapshot(row) {
 }
 export async function init(ctx) {
   if (!ctx.quest3Content) throw new Error('quest_content_unavailable');
-  const online = !!ctx.net, qnet = ctx.net?.quest3;
+  const online = !!ctx.net?.online, qnet = online ? ctx.net.quest3 : null;
   let started, paused, choice = !!ctx.returning;
   let offers = [], loading;
   let backup, data, busy;
@@ -52,8 +52,11 @@ export async function init(ctx) {
   async function openBook() {
     try {
       await solo?.enableQuests();
-      const { createQuestBook } = await import('./ui/questbook3.js');
-      if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: render });
+      const { createQuestBook, questAction } = await import('./ui/questbook3.js');
+      if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: render, onAction: async (kind, q) => {
+        if (busy) return; busy = true;
+        try { await questAction(kind, q, { qnet, solo, gameHour: ctx.dayNight.hours }); render(); } catch (_) { unavailable(); } finally { busy = false; }
+      } });
       if (!online && !ctx.quest3Content.main) {
         const entries = await Promise.all(['main', 'side', 'daily', 'weekly', 'jobs', 'collections'].map(async name => {
           const r = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
@@ -139,10 +142,7 @@ export async function init(ctx) {
         });
       }
     }
-    if (backup) button(actions, copy('Tải bản lưu', 'Download backup'), () => {
-      const url = URL.createObjectURL(new Blob([backup], { type: 'application/json' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'hai-phong-save.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
+    if (backup) button(actions, copy('Tải bản lưu', 'Download backup'), async () => (await import('./ui/questbook3.js')).downloadSave(backup));
     button(actions, copy('Đóng', 'Close'), closeMenu);
   }
   function bookData(all) {
@@ -196,12 +196,13 @@ export async function init(ctx) {
   }));
   let sample = 0;
   off.push(on('frame', dt => {
-    if (!started || choice || paused || tutorial().finished) return;
+    if (!started) return;
     // Sample region/practice state at 10 Hz; UI renders only on state changes.
     // Pass accumulated time so the existing 0.5 s practice cadence stays intact.
     sample += dt;
     if (sample < .1) return;
-    practice.tick(sample); sample = 0;
+    if (!choice && !paused && !tutorial().finished) practice.tick(sample);
+    sample = 0;
     if (online) return;
     const pos = ctx.pState.pos;
     for (const lm of playLandmarks) {

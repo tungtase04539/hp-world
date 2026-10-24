@@ -62,6 +62,13 @@ export function createQuest3Store(db) {
       return { progress: progress.rows, jobs: jobs.rows, contracts: contracts.rows, onboarding, stamps: stamps.rows, entitlements: entitlements.rows, wallet: wallet ?? { balance: 0, balance_version: 0 } };
     },
 
+    async getClaimable(accountId, questId) {
+      assert(ID.test(questId), 'bad_quest');
+      return db.one(`SELECT quest_id AS "questId",cycle,quest_version AS version,status,choices,revision
+        FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND status='done'
+        ORDER BY updated_at,cycle LIMIT 1`, [accountId, questId]);
+    },
+
     async saveProgress(accountId, progress, { cycle = 'once', expectedRevision = 0 } = {}) {
       validateProgress(progress, cycle, expectedRevision);
       return db.tx(async q => {
@@ -193,9 +200,14 @@ export function createQuest3Store(db) {
       assert(KEY.test(offerId) && JOB_IDS.includes(jobId) && Array.isArray(route) && route.length <= 16 && Number.isFinite(new Date(expiresAt).getTime()), 'bad_offer');
       return db.tx(async q => {
         await lockAccount(q, accountId);
+        // The account lock spans lookup and insertion, including other workers.
+        const live = await q.one(`SELECT id,offer_id,job_id,status,revision,expires_at,route FROM job_contracts
+          WHERE account_id=$1 AND job_id=$2 AND status IN ('offered','accepted') AND expires_at>now()
+          ORDER BY expires_at DESC LIMIT 1`, [accountId, jobId]);
+        if (live) return live;
         return q.one(`INSERT INTO job_contracts (account_id,offer_id,job_id,status,route,expires_at)
           VALUES ($1,$2,$3,'offered',$4,$5) ON CONFLICT (account_id,offer_id) DO UPDATE SET offer_id=job_contracts.offer_id
-          RETURNING id,offer_id,job_id,status,revision,expires_at`, [accountId, offerId, jobId, route, expiresAt]);
+          RETURNING id,offer_id,job_id,status,revision,expires_at,route`, [accountId, offerId, jobId, route, expiresAt]);
       });
     },
 

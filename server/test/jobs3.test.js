@@ -24,6 +24,16 @@ async function setup(t) {
   return { db, account, jobs, offer };
 }
 
+test('concurrent lists across service instances issue one live offer per account and job', async t => {
+  const { db, account, jobs } = await setup(t);
+  const other = createJobs3({ db, config: { enabled: true }, balance, authority });
+  const lists = await Promise.all(Array.from({ length: 8 }, (_, i) => (i % 2 ? jobs : other).offers(account, playable)));
+  for (const id of ['shipper', 'guide']) {
+    assert.equal(new Set(lists.map(list => list.find(j => j.jobId === id).offerId)).size, 1);
+    assert.equal((await db.one("SELECT count(*)::int AS n FROM job_contracts WHERE account_id=$1 AND job_id=$2 AND status='offered'", [account, id])).n, 1);
+  }
+});
+
 test('expired accepted work frees the account lock without disturbing live work', async t => {
   const { db, account, jobs, offer } = await setup(t);
   const shipper = await offer('shipper');

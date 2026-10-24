@@ -322,6 +322,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (intent.kind === 'start') {
         const q = current.quests.find(q => q.id === intent.targetId);
         if (!q || !eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) })) fail('not_eligible', 403);
+        if (ctx.questSupported && !ctx.questSupported(q)) fail('service_unavailable', 503);
         if (cycleProgress(s, q)) fail('not_eligible', 403);
         if (s.progress.some(p => p.questId === q.id && p.status === 'active')) fail('not_eligible', 403);
         if (q.repeat.mode === 'cooldown' && now() - (s.cooldowns?.[q.id] ?? -Infinity) < q.repeat.cooldownS * 1000) fail('not_eligible', 403);
@@ -333,7 +334,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         return finish();
       }
       if (intent.kind === 'claim') {
-        const p = s.progress.find(p => p.questId === intent.targetId && p.status === 'done');
+        const p = s.progress.find(p => p.questId === intent.targetId && p.status === 'done') ?? await store.getClaimable?.(account, intent.targetId);
         const q = p && find(p);
         if (!q) fail('not_eligible', 403);
         // Rewards are read from the pinned server definition, never from intent fields.
@@ -408,9 +409,10 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       guard(ctx);
       if (version && version !== current.version) fail('not_eligible', 403);
       await serial(account, () => release(account));
-      const s = await snapshot(account), active = new Set(s.progress.filter(p => p.status === 'active').map(p => `${p.questId}:${p.version}`));
-      const definitions = new Map([...archive.values(), ...s.progress.filter(p => p.status === 'active').map(find)].filter(Boolean).map(q => [`${q.id}:${q.version}`, q]));
-      const quests = [...definitions.values()].filter(q => active.has(`${q.id}:${q.version}`) || current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) }) && distance(ctx.position, targetPoint(q.giver, ctx)) <= 50);
+      const s = await snapshot(account), active = new Set(s.progress.filter(p => ['active', 'done'].includes(p.status)).map(p => `${p.questId}:${p.version}`));
+      const definitions = new Map([...archive.values(), ...s.progress.filter(p => ['active', 'done'].includes(p.status)).map(find)].filter(Boolean).map(q => [`${q.id}:${q.version}`, q]));
+      const quests = [...definitions.values()].filter(q => active.has(`${q.id}:${q.version}`) ||
+        (!ctx.questSupported || ctx.questSupported(q)) && current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) }) && distance(ctx.position, targetPoint(q.giver, ctx)) <= 50);
       const result = { version: current.version, quests: copy(quests), tutorial: copy(current.data.tutorial?.steps ?? []) };
       return { ...result, etag: `"${createHash('sha256').update(JSON.stringify(result)).digest('hex')}"` };
     },

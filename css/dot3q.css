@@ -45,6 +45,7 @@
 .dot3q-onboarding {
   z-index: 36;
   position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  max-height: calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto;
   width: min(440px, calc(100vw - 32px)); padding: 20px 22px 18px; border-radius: 17px;
 }
 .dot3q-onboard-head { display: flex; justify-content: space-between; gap: 8px; color: #efca84; font-size: .75rem; font-weight: 800; letter-spacing: .09em; }

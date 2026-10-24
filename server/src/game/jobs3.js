@@ -58,8 +58,8 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       route[0].pay = { balanceVersion: balance.version, gross, cost, net: gross - cost, variant: variant.id,
         capFirst: balance.dailyCapFirst72h ?? 1500000, capLater: balance.dailyCapLater ?? 3500000,
         routeDistanceM: plan.routeDistanceM };
-      await store.offerContract(account, { offerId, jobId: id, route, expiresAt });
-      result.push({ jobId: id, level, available: true, offerId, expiresAt, variant: variant.id, route: plan.route, balanceVersion: balance.version });
+      const issued = await store.offerContract(account, { offerId, jobId: id, route, expiresAt });
+      result.push({ jobId: id, level, available: true, offerId: issued.offer_id, expiresAt: issued.expires_at, status: issued.status, variant: variant.id, route: issued.route, balanceVersion: balance.version });
     }
     return result;
   }
