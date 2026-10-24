@@ -1,5 +1,6 @@
 import { t, tx, lang, setLang } from './i18n.js';
 import * as audio from './audio.js';
+import { emit } from './gamehooks.js';
 
 let toastTimer = null, bannerTimer = null;
 
@@ -43,12 +44,18 @@ export function startDialogue(npc, onEnd) {
 function showLine() {
   document.getElementById('dlgName').textContent = tx(dlg.npc.data.name);
   document.getElementById('dlgText').textContent = tx(dlg.npc.data.lines[dlg.idx]);
+  const line = dlg.npc.data.lines[dlg.idx];
+  if (line.clip) {
+    const detail = { clip: line.clip, text: { vi: line.vi, en: line.en }, situation: 'dialogue', priority: 3, npcId: dlg.npc.data.id, ambient: false, line: dlg.idx, position: { x: dlg.npc.data.x, y: dlg.npc.rig.group.position.y + 1.5, z: dlg.npc.data.z } };
+    emit('npcVoice', detail); window.dispatchEvent(new CustomEvent('hp:npc4-speech', { detail }));
+  }
 }
 export function advanceDialogue() {
   if (!dlg.open) return;
   dlg.idx++;
   if (dlg.idx >= dlg.npc.data.lines.length) {
     document.getElementById('dialogue').classList.add('hidden');
+    audio.stopSpeech();
     const npc = dlg.npc, end = dlg.onEnd;
     dlg.npc = null; dlg.onEnd = null;
     audio.stopSpeech();

@@ -1794,6 +1794,45 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 - **24/10/2026 — Đợt 3 D3-20, bot resume:** `tools/qa/launch.mjs` nhận `initialStorage` là bảng string→string, chỉ điền khóa còn thiếu trước tải game. Dùng lại bản lưu từ hành trình thực để sửa driver sau khi bị collider chặn; không dùng để tạo bước hoàn thành giả. Luôn phân biệt lượt kiểm chức năng với lượt đo nhịp người (số từ/180 từ-phút + phản ứng 2 giây/quyết định).
 
+### 2026-10-24 — B4/N4: tám gốc, bốn mươi nghề và tích hợp sau cờ QA
+- Tiếp nối A2; thêm P7 nữ cao tuổi/P8 nữ thiếu niên. Chi thêm 156/300 Meshy credit + USD0.09096/4 ảnh; ledger riêng, mutex dùng chung, tối đa hai chuỗi paid task, không retry POST. 96 GLB near/lite: validator 0 lỗi/0 cảnh báo; 160 preset là ứng viên, chưa có blind human review.
+- js/npc4.js + policy thuần, bật local bằng ?qa=1&npc4=1&quest3=1, không mở production. Giữ ID/truyện/quyền thưởng. Net đã đồng bộ dayNight từ server; accept/complete vẫn kiểm tại server; ambient không thưởng quest. Named và ambient dùng cùng allocator.
+- Cap tổng người bộ 24/56/112/176 theo TIER; thay walkers cũ, ẩn hai batch props_people qua layer31 để cull callback không bật lại. Tắt A/B phục hồi cả walkers/static. Rider vẫn thuộc traffic xe, báo riêng.
+- LOD gần skin nhập riêng, không shader11 xương; vừa batch kit971 tam giác; xa atlas8 hướng×2 tư thế,2 tam giác. Mixer30Hz, phase vừa12Hz, AI5/1/0.2Hz, ngoài frustum không tick mixer. Một fetch/decode, cache texture16/32/64/96MiB; dispose cả bitmap/blob/mixer refs khi rời cache.
+- Neo kiểm footprint/nước/đường/vùng chơi và hành lang đường-ray OSM; surfaceAt một mình bỏ sót khoảng trống ray. Story face1/ambient face0, biến dạng đầu sau mixer + clothing mask không nhuộm da/mắt. Nam vóc vừa dẫn xuất local P3; props thủ tục gắn socket, không mua40 model.
+- B3 đã có 816c2193: dùng lại core audio/catalog/422 OGG full-lite trên assets-storage, local audioPilot=1. N4 nối lời chào đúng nhóm tuổi/giới, phụ đề thật và âm vị trí; 80 câu nghề vẫn text/tên clip tương lai, không giả nhận có bản thu. Hook hp:npc4-speech/gamehooks npcVoice giữ nguyên. Không thêm phí TTS/không bật production.
+- Asset nặng chỉ trong local assets-storage f61725749d67c352b62bc02e674064be9f69eaac, đủ112 đường full/lite gồm alias/biến thể; không push. ASSETS_SHA ghim commit này; check_assets đủ. asset_urls đọc catalog tùy chọn để dựng được lịch sử trước N4. Pages có catalog/JSON quest; nhãn daily EN đổi Street perspective tránh cụm bị chặn. Test CDN nhận SHA7–40 ký tự; test deploy tôn trọng HPW_NO_DEPLOY=1, không gỡ rào.
+- Gates: syntax47; N4 tests17, audio10, server quest21 + contract4; full/lite diag0 lỗi JS. Endurance602047ms qua ba khu, heap sau warm tăng193523 byte, texture139–143. Audio hook probe TIER1 có PCM +6 phụ đề khác rỗng, phát thật clip043/P7,035/P8,042/P3. Pages+wave7:70 pass/1 skip fixture sparse. Ảnh8 góc×2GPU và OFF/ON/OFF/ON có tier/gpu/CPU host; số liệu chi tiết ở report. QA poll350ms chỉ đổi nhịp đợi, không đổi quyền/guard khóa.
+- Báo cáo/evidence: docs/npc4/EXPAND_REVIEW.md + EXPAND_REPORT.json; raw ngoài Git C:/Users/Admin/hp-world-work/npc4/expand/. Commute hiện ở patch quanh neo; vừa/xa chưa giữ mọi Meshy face/props, atlas8 hướng vẽ cục bộ, chưa bake từ Meshy. Không tự nhận human acceptance hay duyệt production. Số đo/gates cuối cập nhật cùng gói.
+
+
+- **2026-10-24 — NPC4/N4 pilot theo nghề (npc4):** được chủ dự án duyệt 6 mẫu P1–P6,
+  trần 600 Meshy credit + $8 ảnh, chưa nối game/push/phát hành. Công cụ và hướng dẫn:
+  `tools/npc4/README.md`; tài sản nặng/biên nhận nằm ngoài Git tại
+  `C:/Users/Admin/hp-world-work/npc4/`. 24 concept rời bằng GPT Image Sunburst medium
+  1024×1536 thực chi **$0,27308**. Meshy 7.1 standard multi-image/PBR/A-pose →
+  remesh target 6.500 → rig 24 xương → clip nghề, hai Retexture/gốc; xuất near ≤6.900,
+  LOD ≤1.900 tam giác trước đồ rời, 2 hình đầu/gốc. `content/npc4/dialogue.json` có
+  4 câu VI/EN tự viết/người; preset là ứng viên, không giả nhận duyệt nhận nghề của 5 người.
+  **Bẫy API/DCC:** rig có thể tách thêm seam vertex nhưng vẫn giữ corner UV; kiểm số
+  góc tam giác và UV từng corner thay vì đòi vertex count của Retexture bằng rig.
+  Animation GLB có thể mất normal/roughness nên phục hồi material rig sau kiểm UV.
+  Khi chuẩn hoá trọng số Blender, chép `(group, weight)` thành tuple trước khi sửa
+  vertex group; RNA group references có thể mất hiệu lực ngay sau `add/remove`.
+  Socket bàn tay dùng bone **head** (cổ tay), không dùng terminal bone tail do
+  Blender tự suy: đã đo tail lệch hàng chục mét dù skin đúng. Windows có thể giữ
+  `archive-manifest.json` trong chốc lát; retry rename cục bộ EPERM/EACCES/EBUSY
+  tối đa 2 giây, không retry POST và không bỏ kiểm hash để né lỗi.
+  Render qua gpulock và lệnh `.sh`; export CPU không dựng hình có thể làm khi GPU bận.
+  Kết quả cuối/credit/kiểm GLB: `docs/npc4/PILOT_REPORT.json`; không suy perf game hoặc
+  độ trượt chân/contact đạt chuẩn từ ảnh/clip pilot.
+  Meshy thực chi **482/600 credit** cho 46 task thành công; không mua thêm gói.
+  Bản near dùng màu 1K, normal/ORM 512; LOD dùng màu 512, normal/ORM 256, PNG.
+  Preview cuối dùng Cycles CPU 16 sample/denoise, 8 thread khi GPU chung bận;
+  không có số đo GPU game. Clip dưỡng sinh bỏ đoạn squat ngoài ý định bằng nửa
+  đầu + đảo nhịp, khóa chân giải hai khớp theo joint head. Ảnh tĩnh phải đo bbox
+  ở REST: glTF có thể tự bật clip ngồi đầu tiên, làm camera cận mặt nhắm vào ngực.
+
 - **2026-10-24 (DOT3Q Wave F D3-19):** Admin overview now consumes /admin/api/quest3/metrics?day=YYYY-MM-DD&days=1..31 under the existing admin session. The history card lists daily tutorial entries, completions, uninterrupted-without-skip 20-30 minute completions and stuck counts; selecting a day shows T0-T13 current step, cumulative skip and stuck counts as of Vietnam day end. Labels explain that server elapsed duration includes disconnections, stuck means 24 hours without transition, and legacy missing entry timestamps remain explicit. Only anonymous aggregate data is rendered with text nodes. Validation: node --check server/admin/admin.js; metrics + safety_admin tests 15/15.
 
 

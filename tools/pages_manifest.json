@@ -73,6 +73,19 @@
     {
       "glob": "assets/icons/icon-maskable-512.png",
       "why": "Đợt 0 (D0-11): biểu tượng PWA maskable — manifest.json (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "content/npc4/expand.json",
+      "why": "B4 QA occupational NPC catalog, schedules, clip names and pinned assets inventory."
+    },
+    {
+      "glob": "content/dot3q/*.json",
+      "why": "Existing authoritative quest NPC schedules and public metadata required by the N4 adapter."
+    },
+    {
+      "glob": "content/audio/*.json",
+      "required": false,
+      "why": "internal audio metadata; recordings remain on pinned assets storage"
     }
   ],
   "exclude": [

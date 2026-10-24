@@ -1,0 +1,4120 @@
+{
+  "version": 1,
+  "qaOnly": true,
+  "roles": [
+    {
+      "id": "01",
+      "name": {
+        "vi": "Trà đá",
+        "en": "Tea seller"
+      },
+      "base": "P1",
+      "anchors": [
+        "lake",
+        "street"
+      ],
+      "schedule": [
+        [
+          8,
+          22
+        ]
+      ],
+      "loop": "pour",
+      "loopSeconds": 8,
+      "prop": "kettle",
+      "jobBindings": [
+        "QC"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Nước mát đây, ngồi nghỉ tí nhá.",
+          "en": "Cool tea here. Have a seat.",
+          "clip": "npc4_role_01_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_01_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "name": {
+        "vi": "Bánh mì",
+        "en": "Bread seller"
+      },
+      "base": "P2",
+      "anchors": [
+        "station",
+        "street"
+      ],
+      "schedule": [
+        [
+          6,
+          10
+        ],
+        [
+          16,
+          21
+        ]
+      ],
+      "loop": "serve",
+      "loopSeconds": 15,
+      "prop": "tongs",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Bánh còn giòn, ăn luôn cho nóng nhá.",
+          "en": "Fresh bread. Eat it while it is warm.",
+          "clip": "npc4_role_02_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_02_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "name": {
+        "vi": "Bánh đa cua",
+        "en": "Noodle seller"
+      },
+      "base": "P1",
+      "anchors": [
+        "lake"
+      ],
+      "schedule": [
+        [
+          6,
+          14
+        ],
+        [
+          17,
+          21
+        ]
+      ],
+      "loop": "serve",
+      "loopSeconds": 22,
+      "prop": "ladle",
+      "jobBindings": [
+        "QC"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Bát vừa xong, cầm từ từ thôi.",
+          "en": "Your bowl is ready. Careful, it is hot.",
+          "clip": "npc4_role_03_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_03_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "name": {
+        "vi": "Gánh hoa quả",
+        "en": "Fruit vendor"
+      },
+      "base": "P1",
+      "anchors": [
+        "market",
+        "lake"
+      ],
+      "schedule": [
+        [
+          6,
+          12
+        ]
+      ],
+      "loop": "arrange",
+      "loopSeconds": 29,
+      "prop": "basket",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Quả ngọt đây, chọn từ từ nhá.",
+          "en": "Sweet fruit here. Take your time.",
+          "clip": "npc4_role_04_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_04_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "name": {
+        "vi": "Hàng hoa",
+        "en": "Florist"
+      },
+      "base": "P6",
+      "anchors": [
+        "quanhoa"
+      ],
+      "schedule": [
+        [
+          7,
+          18
+        ]
+      ],
+      "loop": "arrange",
+      "loopSeconds": 13,
+      "prop": "flowers",
+      "jobBindings": [
+        "AN"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Bó này vừa tay, bạn xem nhá.",
+          "en": "This bunch is a nice size. Have a look.",
+          "clip": "npc4_role_05_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_05_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "name": {
+        "vi": "Bán rau",
+        "en": "Vegetable seller"
+      },
+      "base": "P1",
+      "anchors": [
+        "market"
+      ],
+      "schedule": [
+        [
+          5,
+          11
+        ]
+      ],
+      "loop": "arrange",
+      "loopSeconds": 20,
+      "prop": "basket",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Rau tươi đấy, để tôi cân cho.",
+          "en": "Fresh greens. Let me weigh them.",
+          "clip": "npc4_role_06_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_06_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "name": {
+        "vi": "Bán cá",
+        "en": "Fish seller"
+      },
+      "base": "P2",
+      "anchors": [
+        "market"
+      ],
+      "schedule": [
+        [
+          5,
+          11
+        ]
+      ],
+      "loop": "arrange",
+      "loopSeconds": 27,
+      "prop": "tray",
+      "jobBindings": [
+        "CA"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Nền hơi ướt, đi cẩn thận nhá.",
+          "en": "The ground is wet. Watch your step.",
+          "clip": "npc4_role_07_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_07_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "name": {
+        "vi": "Cà phê",
+        "en": "Coffee server"
+      },
+      "base": "P6",
+      "anchors": [
+        "street",
+        "opera"
+      ],
+      "schedule": [
+        [
+          7,
+          22
+        ]
+      ],
+      "loop": "pour",
+      "loopSeconds": 11,
+      "prop": "tray",
+      "jobBindings": [
+        "QC"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Cà phê xong rồi, mời bạn.",
+          "en": "Your coffee is ready.",
+          "clip": "npc4_role_08_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_08_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "name": {
+        "vi": "Sách cũ",
+        "en": "Bookseller"
+      },
+      "base": "P4",
+      "anchors": [
+        "market"
+      ],
+      "schedule": [
+        [
+          9,
+          17
+        ]
+      ],
+      "loop": "read",
+      "loopSeconds": 18,
+      "prop": "book",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Quyển này hay, cứ xem đã nhá.",
+          "en": "That is a good book. Have a look.",
+          "clip": "npc4_role_09_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_09_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "name": {
+        "vi": "Thợ khóa",
+        "en": "Locksmith"
+      },
+      "base": "P3",
+      "anchors": [
+        "street",
+        "market"
+      ],
+      "schedule": [
+        [
+          8,
+          18
+        ]
+      ],
+      "loop": "repair",
+      "loopSeconds": 25,
+      "prop": "key",
+      "jobBindings": [],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Đợi tôi thử chìa một tí.",
+          "en": "Let me check the key.",
+          "clip": "npc4_role_10_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_10_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "name": {
+        "vi": "Xe ôm",
+        "en": "Motorbike driver"
+      },
+      "base": "P2",
+      "anchors": [
+        "station"
+      ],
+      "schedule": [
+        [
+          6,
+          22
+        ]
+      ],
+      "loop": "wait",
+      "loopSeconds": 9,
+      "prop": "helmet",
+      "jobBindings": [
+        "XO"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Đi đâu đấy, đội mũ chắc nhá.",
+          "en": "Where to? Fasten your helmet.",
+          "clip": "npc4_role_11_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_11_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "name": {
+        "vi": "Shipper",
+        "en": "Delivery worker"
+      },
+      "base": "P2",
+      "anchors": [
+        "station",
+        "street"
+      ],
+      "schedule": [
+        [
+          6,
+          22
+        ]
+      ],
+      "loop": "deliver",
+      "loopSeconds": 16,
+      "prop": "parcel",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Gói của bạn đây, kiểm lại nhá.",
+          "en": "Here is your parcel. Please check it.",
+          "clip": "npc4_role_12_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_12_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "name": {
+        "vi": "Taxi",
+        "en": "Taxi driver"
+      },
+      "base": "P3",
+      "anchors": [
+        "station",
+        "opera"
+      ],
+      "schedule": [
+        [
+          6,
+          22
+        ]
+      ],
+      "loop": "wait",
+      "loopSeconds": 23,
+      "prop": "phone",
+      "jobBindings": [
+        "TX"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Bạn đợi bên hè, tôi ghé vào.",
+          "en": "Wait on the pavement. I will pull in.",
+          "clip": "npc4_role_13_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_13_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "name": {
+        "vi": "Xích lô",
+        "en": "Cyclo driver"
+      },
+      "base": "P3",
+      "anchors": [
+        "opera",
+        "lake"
+      ],
+      "schedule": [
+        [
+          7,
+          19
+        ]
+      ],
+      "loop": "wait",
+      "loopSeconds": 30,
+      "prop": "hat",
+      "jobBindings": [
+        "HD"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Gió mát phết, đi một vòng không?",
+          "en": "Lovely breeze. Fancy a ride?",
+          "clip": "npc4_role_14_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_14_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "name": {
+        "vi": "Lái buýt",
+        "en": "Bus driver"
+      },
+      "base": "P3",
+      "anchors": [
+        "street"
+      ],
+      "schedule": [
+        [
+          6,
+          21
+        ]
+      ],
+      "loop": "wait",
+      "loopSeconds": 14,
+      "prop": "book",
+      "jobBindings": [
+        "HD"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Lên từ từ thôi, còn chỗ mà.",
+          "en": "Take your time. There is room.",
+          "clip": "npc4_role_15_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_15_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "name": {
+        "vi": "Xe đạp hàng",
+        "en": "Cargo cyclist"
+      },
+      "base": "P2",
+      "anchors": [
+        "market",
+        "street"
+      ],
+      "schedule": [
+        [
+          6,
+          17
+        ]
+      ],
+      "loop": "deliver",
+      "loopSeconds": 21,
+      "prop": "basket",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Để tôi buộc lại giỏ đã nhá.",
+          "en": "Let me secure this basket.",
+          "clip": "npc4_role_16_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_16_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "name": {
+        "vi": "Công nhân cảng",
+        "en": "Port worker"
+      },
+      "base": "P3",
+      "anchors": [
+        "port"
+      ],
+      "schedule": [
+        [
+          6,
+          14
+        ],
+        [
+          14,
+          22
+        ]
+      ],
+      "loop": "carry",
+      "loopSeconds": 28,
+      "prop": "parcel",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Nép bên này, tôi bê qua đã.",
+          "en": "Step this way while I carry this past.",
+          "clip": "npc4_role_17_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_17_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "name": {
+        "vi": "Ngư dân",
+        "en": "Fisher"
+      },
+      "base": "P3",
+      "anchors": [
+        "port"
+      ],
+      "schedule": [
+        [
+          5,
+          12
+        ]
+      ],
+      "loop": "net",
+      "loopSeconds": 12,
+      "prop": "rope",
+      "jobBindings": [
+        "CA"
+      ],
+      "ageBand": "adult",
+      "featureGate": "QUEST3_DOSON_READY",
+      "dialogue": [
+        {
+          "vi": "Đợi tôi gỡ nốt mắt lưới này.",
+          "en": "Let me untangle this mesh.",
+          "clip": "npc4_role_18_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_18_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "name": {
+        "vi": "Thủy thủ dân sự",
+        "en": "Civilian sailor"
+      },
+      "base": "P3",
+      "anchors": [
+        "port"
+      ],
+      "schedule": [
+        [
+          7,
+          18
+        ]
+      ],
+      "loop": "net",
+      "loopSeconds": 19,
+      "prop": "rope",
+      "jobBindings": [
+        "HD"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Dây gọn rồi, nghỉ tay tí nhá.",
+          "en": "The rope is tidy. Time for a break.",
+          "clip": "npc4_role_19_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_19_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "name": {
+        "vi": "Thuyền trưởng dân sự",
+        "en": "Civilian captain"
+      },
+      "base": "P3",
+      "anchors": [
+        "port"
+      ],
+      "schedule": [
+        [
+          7,
+          18
+        ]
+      ],
+      "loop": "read",
+      "loopSeconds": 26,
+      "prop": "book",
+      "jobBindings": [
+        "HD"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Bạn đứng trên bờ chờ tôi nhá.",
+          "en": "Please wait here on the bank.",
+          "clip": "npc4_role_20_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_20_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "name": {
+        "vi": "Điều dưỡng",
+        "en": "Nurse"
+      },
+      "base": "P2",
+      "anchors": [
+        "street"
+      ],
+      "schedule": [
+        [
+          6,
+          8
+        ],
+        [
+          16,
+          19
+        ]
+      ],
+      "loop": "commute",
+      "loopSeconds": 10,
+      "prop": "medical_bag",
+      "jobBindings": [
+        "XO",
+        "TX"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Tôi vừa hết ca, về nghỉ tí đã.",
+          "en": "My shift is over. Time for a rest.",
+          "clip": "npc4_role_21_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_21_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "name": {
+        "vi": "Bác sĩ",
+        "en": "Doctor"
+      },
+      "base": "P6",
+      "anchors": [
+        "street"
+      ],
+      "schedule": [
+        [
+          7,
+          9
+        ],
+        [
+          16,
+          19
+        ]
+      ],
+      "loop": "read",
+      "loopSeconds": 17,
+      "prop": "book",
+      "jobBindings": [
+        "TX"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Để tôi cất tập hồ sơ đã nhá.",
+          "en": "Let me put these papers away.",
+          "clip": "npc4_role_22_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_22_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "name": {
+        "vi": "Giáo viên",
+        "en": "Teacher"
+      },
+      "base": "P6",
+      "anchors": [
+        "thptnq",
+        "thcsnq"
+      ],
+      "schedule": [
+        [
+          6.5,
+          8
+        ],
+        [
+          16,
+          18
+        ]
+      ],
+      "loop": "commute",
+      "loopSeconds": 24,
+      "prop": "book",
+      "jobBindings": [
+        "XO"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Các em đi gọn bên hè nhá.",
+          "en": "Keep to the pavement, everyone.",
+          "clip": "npc4_role_23_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_23_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "name": {
+        "vi": "Văn phòng",
+        "en": "Office worker"
+      },
+      "base": "P2",
+      "anchors": [
+        "street",
+        "postoffice"
+      ],
+      "schedule": [
+        [
+          7,
+          9
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          17,
+          19
+        ]
+      ],
+      "loop": "phone",
+      "loopSeconds": 8,
+      "prop": "satchel",
+      "jobBindings": [
+        "QC",
+        "TX"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Xong việc rồi, kiếm cốc nước thôi.",
+          "en": "Work is done. Time for a drink.",
+          "clip": "npc4_role_24_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_24_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "name": {
+        "vi": "Bảo vệ dân sự",
+        "en": "Civilian guard"
+      },
+      "base": "P3",
+      "anchors": [
+        "station",
+        "postoffice"
+      ],
+      "schedule": [
+        [
+          6,
+          14
+        ],
+        [
+          14,
+          22
+        ]
+      ],
+      "loop": "patrol",
+      "loopSeconds": 15,
+      "prop": "radio",
+      "jobBindings": [
+        "QC"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Lối vào bên kia, tôi chỉ cho.",
+          "en": "The entrance is over there. Let me show you.",
+          "clip": "npc4_role_25_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_25_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "name": {
+        "vi": "Lao công",
+        "en": "Street cleaner"
+      },
+      "base": "P1",
+      "anchors": [
+        "lake",
+        "street"
+      ],
+      "schedule": [
+        [
+          5,
+          8
+        ],
+        [
+          20,
+          23
+        ]
+      ],
+      "loop": "sweep",
+      "loopSeconds": 22,
+      "prop": "broom",
+      "jobBindings": [
+        "QC"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Tôi quét nốt, bạn đi bên này nhá.",
+          "en": "This side please while I finish sweeping.",
+          "clip": "npc4_role_26_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_26_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "name": {
+        "vi": "Thợ sửa xe",
+        "en": "Mechanic"
+      },
+      "base": "P3",
+      "anchors": [
+        "street"
+      ],
+      "schedule": [
+        [
+          7,
+          19
+        ]
+      ],
+      "loop": "repair",
+      "loopSeconds": 29,
+      "prop": "wrench",
+      "jobBindings": [
+        "SH",
+        "XO"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Bánh hơi non, bơm thêm tí là được.",
+          "en": "The tyre is low. A little air will do.",
+          "clip": "npc4_role_27_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_27_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "name": {
+        "vi": "Thợ may",
+        "en": "Tailor"
+      },
+      "base": "P1",
+      "anchors": [
+        "street",
+        "market"
+      ],
+      "schedule": [
+        [
+          8,
+          18
+        ]
+      ],
+      "loop": "sew",
+      "loopSeconds": 13,
+      "prop": "cloth",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Để tôi đo lại cho vừa nhá.",
+          "en": "Let me measure it for a good fit.",
+          "clip": "npc4_role_28_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_28_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "name": {
+        "vi": "Thợ ảnh",
+        "en": "Photographer"
+      },
+      "base": "P6",
+      "anchors": [
+        "opera",
+        "quanhoa"
+      ],
+      "schedule": [
+        [
+          9,
+          20
+        ]
+      ],
+      "loop": "photo",
+      "loopSeconds": 20,
+      "prop": "camera",
+      "jobBindings": [
+        "AN"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Đứng bên này, ánh sáng đẹp hơn đấy.",
+          "en": "The light is nicer over here.",
+          "clip": "npc4_role_29_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_29_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "name": {
+        "vi": "Nhạc công phố",
+        "en": "Street musician"
+      },
+      "base": "P6",
+      "anchors": [
+        "opera"
+      ],
+      "schedule": [
+        [
+          17,
+          22
+        ]
+      ],
+      "loop": "guitar",
+      "loopSeconds": 27,
+      "prop": "guitar",
+      "jobBindings": [
+        "NH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Ngồi nghe một đoạn tôi mới nghĩ nhá.",
+          "en": "Listen to a little tune I just made.",
+          "clip": "npc4_role_30_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_30_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "name": {
+        "vi": "Hướng dẫn viên",
+        "en": "Guide"
+      },
+      "base": "P2",
+      "anchors": [
+        "opera",
+        "station"
+      ],
+      "schedule": [
+        [
+          6,
+          14
+        ]
+      ],
+      "loop": "point",
+      "loopSeconds": 11,
+      "prop": "map",
+      "jobBindings": [
+        "HD"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Đi cùng tôi, qua lối bên này nhá.",
+          "en": "Follow me. We will go this way.",
+          "clip": "npc4_role_31_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_31_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "name": {
+        "vi": "Bưu chính",
+        "en": "Postal worker"
+      },
+      "base": "P3",
+      "anchors": [
+        "postoffice"
+      ],
+      "schedule": [
+        [
+          8,
+          16
+        ]
+      ],
+      "loop": "sort",
+      "loopSeconds": 18,
+      "prop": "satchel",
+      "jobBindings": [
+        "SH"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Thư đã xếp rồi, đợi tôi tí nhá.",
+          "en": "The letters are sorted. Just a moment.",
+          "clip": "npc4_role_32_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_32_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "name": {
+        "vi": "Cụ dưỡng sinh",
+        "en": "Elder exercise"
+      },
+      "base": "P7",
+      "anchors": [
+        "lake"
+      ],
+      "schedule": [
+        [
+          5,
+          7
+        ],
+        [
+          16,
+          18
+        ]
+      ],
+      "loop": "exercise",
+      "loopSeconds": 25,
+      "prop": "none",
+      "jobBindings": [
+        "QC"
+      ],
+      "ageBand": "elder",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Cứ chậm thôi, có vội gì đâu.",
+          "en": "Take it slowly. There is no hurry.",
+          "clip": "npc4_role_33_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_33_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "34",
+      "name": {
+        "vi": "Học sinh",
+        "en": "Pupil"
+      },
+      "base": "P8",
+      "anchors": [
+        "thptnq",
+        "thcsnq"
+      ],
+      "schedule": [
+        [
+          6.5,
+          8
+        ],
+        [
+          16,
+          18
+        ]
+      ],
+      "loop": "student",
+      "loopSeconds": 9,
+      "prop": "backpack",
+      "jobBindings": [
+        "HD"
+      ],
+      "ageBand": "teen",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Bài nhóm xong rồi, chill tí nhá.",
+          "en": "Our group project looks good. Wait a moment.",
+          "clip": "npc4_role_34_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Nhóm mình có vibe vui phết nhá.",
+          "en": "Brilliant. We can finish tomorrow.",
+          "clip": "npc4_role_34_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "35",
+      "name": {
+        "vi": "Sinh viên",
+        "en": "Student"
+      },
+      "base": "P6",
+      "anchors": [
+        "lake",
+        "street"
+      ],
+      "schedule": [
+        [
+          7,
+          9
+        ],
+        [
+          16,
+          21
+        ]
+      ],
+      "loop": "student",
+      "loopSeconds": 16,
+      "prop": "book",
+      "jobBindings": [
+        "NH",
+        "QC"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Ra hồ chill tí, rồi về làm bài nhá.",
+          "en": "A little break by the lake, then back to studying.",
+          "clip": "npc4_role_35_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Xong bài rồi, chill tí nhá.",
+          "en": "All good. Time for a break.",
+          "clip": "npc4_role_35_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "36",
+      "name": {
+        "vi": "Phụ huynh",
+        "en": "Parent"
+      },
+      "base": "P1",
+      "anchors": [
+        "thptnq",
+        "thcsnq"
+      ],
+      "schedule": [
+        [
+          6.5,
+          8
+        ],
+        [
+          16,
+          18
+        ]
+      ],
+      "loop": "wait",
+      "loopSeconds": 23,
+      "prop": "satchel",
+      "jobBindings": [
+        "XO",
+        "TX"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Đợi con tan học, tôi đứng gọn đây.",
+          "en": "Waiting for school to finish. I will stand here.",
+          "clip": "npc4_role_36_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_36_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "37",
+      "name": {
+        "vi": "Du khách",
+        "en": "Visitor"
+      },
+      "base": "P2",
+      "anchors": [
+        "station",
+        "opera",
+        "quanhoa"
+      ],
+      "schedule": [
+        [
+          8,
+          21
+        ]
+      ],
+      "loop": "photo",
+      "loopSeconds": 30,
+      "prop": "camera",
+      "jobBindings": [
+        "HD",
+        "AN",
+        "TX"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Phố đẹp nhể, để tôi xem bản đồ.",
+          "en": "Lovely streets. Let me check the map.",
+          "clip": "npc4_role_37_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_37_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "38",
+      "name": {
+        "vi": "Chạy bộ",
+        "en": "Runner"
+      },
+      "base": "P6",
+      "anchors": [
+        "lake"
+      ],
+      "schedule": [
+        [
+          5,
+          8
+        ],
+        [
+          17,
+          20
+        ]
+      ],
+      "loop": "run",
+      "loopSeconds": 14,
+      "prop": "bottle",
+      "jobBindings": [
+        "QC"
+      ],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Một vòng nữa thôi, rồi nghỉ nhá.",
+          "en": "One more lap, then a rest.",
+          "clip": "npc4_role_38_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_38_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "39",
+      "name": {
+        "vi": "Chăm hồ/cây",
+        "en": "Gardener"
+      },
+      "base": "P3",
+      "anchors": [
+        "lake"
+      ],
+      "schedule": [
+        [
+          6,
+          12
+        ],
+        [
+          16,
+          21
+        ]
+      ],
+      "loop": "water",
+      "loopSeconds": 21,
+      "prop": "watering_can",
+      "jobBindings": [],
+      "ageBand": "adult",
+      "featureGate": null,
+      "dialogue": [
+        {
+          "vi": "Cây vừa tưới, đi vòng bên này nhá.",
+          "en": "I have just watered the plants. Come this way.",
+          "clip": "npc4_role_39_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_39_work",
+          "situation": "work"
+        }
+      ]
+    },
+    {
+      "id": "40",
+      "name": {
+        "vi": "Kể chuyện đảo",
+        "en": "Island storyteller"
+      },
+      "base": "P2",
+      "anchors": [
+        "catba"
+      ],
+      "schedule": [
+        [
+          7,
+          18
+        ]
+      ],
+      "loop": "point",
+      "loopSeconds": 28,
+      "prop": "map",
+      "jobBindings": [
+        "HD"
+      ],
+      "ageBand": "adult",
+      "featureGate": "REGION_CATBA_READY",
+      "dialogue": [
+        {
+          "vi": "Để tôi kể chuyện bến này cho nghe.",
+          "en": "Let me tell you about this harbour.",
+          "clip": "npc4_role_40_greet",
+          "situation": "greet"
+        },
+        {
+          "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+          "en": "Just a moment. I will be done soon.",
+          "clip": "npc4_role_40_work",
+          "situation": "work"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "r01_v0",
+      "archetypeId": "01",
+      "base": "P1",
+      "identitySeed": 4,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "kettle",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r01_v1",
+      "archetypeId": "01",
+      "base": "P3",
+      "identitySeed": 5,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "kettle",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r01_v2",
+      "archetypeId": "01",
+      "base": "P1",
+      "identitySeed": 6,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "kettle",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r01_v3",
+      "archetypeId": "01",
+      "base": "P3",
+      "identitySeed": 7,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "kettle",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r02_v0",
+      "archetypeId": "02",
+      "base": "P2",
+      "identitySeed": 8,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "tongs",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r02_v1",
+      "archetypeId": "02",
+      "base": "P3",
+      "identitySeed": 9,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "tongs",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r02_v2",
+      "archetypeId": "02",
+      "base": "P2",
+      "identitySeed": 10,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "tongs",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r02_v3",
+      "archetypeId": "02",
+      "base": "P3",
+      "identitySeed": 11,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "tongs",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r03_v0",
+      "archetypeId": "03",
+      "base": "P1",
+      "identitySeed": 12,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "ladle",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r03_v1",
+      "archetypeId": "03",
+      "base": "P3",
+      "identitySeed": 13,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "ladle",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r03_v2",
+      "archetypeId": "03",
+      "base": "P1",
+      "identitySeed": 14,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "ladle",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r03_v3",
+      "archetypeId": "03",
+      "base": "P3",
+      "identitySeed": 15,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "ladle",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r04_v0",
+      "archetypeId": "04",
+      "base": "P1",
+      "identitySeed": 16,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "basket",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r04_v1",
+      "archetypeId": "04",
+      "base": "P3",
+      "identitySeed": 17,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "basket",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r04_v2",
+      "archetypeId": "04",
+      "base": "P1",
+      "identitySeed": 18,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "basket",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r04_v3",
+      "archetypeId": "04",
+      "base": "P3",
+      "identitySeed": 19,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "basket",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r05_v0",
+      "archetypeId": "05",
+      "base": "P6",
+      "identitySeed": 20,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "flowers",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r05_v1",
+      "archetypeId": "05",
+      "base": "P3",
+      "identitySeed": 21,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "flowers",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r05_v2",
+      "archetypeId": "05",
+      "base": "P7",
+      "identitySeed": 22,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "flowers",
+      "hair": 1,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r05_v3",
+      "archetypeId": "05",
+      "base": "P3",
+      "identitySeed": 23,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "flowers",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r06_v0",
+      "archetypeId": "06",
+      "base": "P1",
+      "identitySeed": 24,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "basket",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r06_v1",
+      "archetypeId": "06",
+      "base": "P3",
+      "identitySeed": 25,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "basket",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r06_v2",
+      "archetypeId": "06",
+      "base": "P1",
+      "identitySeed": 26,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "basket",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r06_v3",
+      "archetypeId": "06",
+      "base": "P3",
+      "identitySeed": 27,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "basket",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r07_v0",
+      "archetypeId": "07",
+      "base": "P2",
+      "identitySeed": 28,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "tray",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r07_v1",
+      "archetypeId": "07",
+      "base": "P3",
+      "identitySeed": 29,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "tray",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r07_v2",
+      "archetypeId": "07",
+      "base": "P2",
+      "identitySeed": 30,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "tray",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r07_v3",
+      "archetypeId": "07",
+      "base": "P3",
+      "identitySeed": 31,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "tray",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r08_v0",
+      "archetypeId": "08",
+      "base": "P6",
+      "identitySeed": 32,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "tray",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r08_v1",
+      "archetypeId": "08",
+      "base": "P3",
+      "identitySeed": 33,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "tray",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r08_v2",
+      "archetypeId": "08",
+      "base": "P6",
+      "identitySeed": 34,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "tray",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r08_v3",
+      "archetypeId": "08",
+      "base": "P3",
+      "identitySeed": 35,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "tray",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r09_v0",
+      "archetypeId": "09",
+      "base": "P7",
+      "identitySeed": 36,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r09_v1",
+      "archetypeId": "09",
+      "base": "P4",
+      "identitySeed": 37,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r09_v2",
+      "archetypeId": "09",
+      "base": "P7",
+      "identitySeed": 38,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r09_v3",
+      "archetypeId": "09",
+      "base": "P4",
+      "identitySeed": 39,
+      "look": 0,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r10_v0",
+      "archetypeId": "10",
+      "base": "P2",
+      "identitySeed": 40,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "key",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r10_v1",
+      "archetypeId": "10",
+      "base": "P3",
+      "identitySeed": 41,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "key",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r10_v2",
+      "archetypeId": "10",
+      "base": "P2",
+      "identitySeed": 42,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "key",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r10_v3",
+      "archetypeId": "10",
+      "base": "P3",
+      "identitySeed": 43,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "key",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r11_v0",
+      "archetypeId": "11",
+      "base": "P2",
+      "identitySeed": 44,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "helmet",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r11_v1",
+      "archetypeId": "11",
+      "base": "P3",
+      "identitySeed": 45,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "helmet",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r11_v2",
+      "archetypeId": "11",
+      "base": "P2",
+      "identitySeed": 46,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "helmet",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r11_v3",
+      "archetypeId": "11",
+      "base": "P3",
+      "identitySeed": 47,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "helmet",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r12_v0",
+      "archetypeId": "12",
+      "base": "P2",
+      "identitySeed": 48,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "parcel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r12_v1",
+      "archetypeId": "12",
+      "base": "P3",
+      "identitySeed": 49,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "parcel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r12_v2",
+      "archetypeId": "12",
+      "base": "P2",
+      "identitySeed": 50,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "parcel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r12_v3",
+      "archetypeId": "12",
+      "base": "P3",
+      "identitySeed": 51,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "parcel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r13_v0",
+      "archetypeId": "13",
+      "base": "P2",
+      "identitySeed": 52,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "phone",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r13_v1",
+      "archetypeId": "13",
+      "base": "P3",
+      "identitySeed": 53,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "phone",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r13_v2",
+      "archetypeId": "13",
+      "base": "P2",
+      "identitySeed": 54,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "phone",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r13_v3",
+      "archetypeId": "13",
+      "base": "P3",
+      "identitySeed": 55,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "phone",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r14_v0",
+      "archetypeId": "14",
+      "base": "P2",
+      "identitySeed": 56,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "hat",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r14_v1",
+      "archetypeId": "14",
+      "base": "P3",
+      "identitySeed": 57,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "hat",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r14_v2",
+      "archetypeId": "14",
+      "base": "P2",
+      "identitySeed": 58,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "hat",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r14_v3",
+      "archetypeId": "14",
+      "base": "P3",
+      "identitySeed": 59,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "hat",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r15_v0",
+      "archetypeId": "15",
+      "base": "P2",
+      "identitySeed": 60,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r15_v1",
+      "archetypeId": "15",
+      "base": "P3",
+      "identitySeed": 61,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r15_v2",
+      "archetypeId": "15",
+      "base": "P2",
+      "identitySeed": 62,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r15_v3",
+      "archetypeId": "15",
+      "base": "P3",
+      "identitySeed": 63,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r16_v0",
+      "archetypeId": "16",
+      "base": "P2",
+      "identitySeed": 64,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "basket",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r16_v1",
+      "archetypeId": "16",
+      "base": "P3",
+      "identitySeed": 65,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "basket",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r16_v2",
+      "archetypeId": "16",
+      "base": "P2",
+      "identitySeed": 66,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "basket",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r16_v3",
+      "archetypeId": "16",
+      "base": "P3",
+      "identitySeed": 67,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "basket",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r17_v0",
+      "archetypeId": "17",
+      "base": "P2",
+      "identitySeed": 68,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "parcel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r17_v1",
+      "archetypeId": "17",
+      "base": "P3",
+      "identitySeed": 69,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "parcel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r17_v2",
+      "archetypeId": "17",
+      "base": "P2",
+      "identitySeed": 70,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "parcel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r17_v3",
+      "archetypeId": "17",
+      "base": "P3",
+      "identitySeed": 71,
+      "look": 0,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "parcel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r18_v0",
+      "archetypeId": "18",
+      "base": "P2",
+      "identitySeed": 72,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "rope",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r18_v1",
+      "archetypeId": "18",
+      "base": "P3",
+      "identitySeed": 73,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "rope",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r18_v2",
+      "archetypeId": "18",
+      "base": "P2",
+      "identitySeed": 74,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "rope",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r18_v3",
+      "archetypeId": "18",
+      "base": "P3",
+      "identitySeed": 75,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "rope",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r19_v0",
+      "archetypeId": "19",
+      "base": "P2",
+      "identitySeed": 76,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "rope",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r19_v1",
+      "archetypeId": "19",
+      "base": "P3",
+      "identitySeed": 77,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "rope",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r19_v2",
+      "archetypeId": "19",
+      "base": "P2",
+      "identitySeed": 78,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "rope",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r19_v3",
+      "archetypeId": "19",
+      "base": "P3",
+      "identitySeed": 79,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "rope",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r20_v0",
+      "archetypeId": "20",
+      "base": "P2",
+      "identitySeed": 80,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r20_v1",
+      "archetypeId": "20",
+      "base": "P3",
+      "identitySeed": 81,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r20_v2",
+      "archetypeId": "20",
+      "base": "P2",
+      "identitySeed": 82,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r20_v3",
+      "archetypeId": "20",
+      "base": "P3",
+      "identitySeed": 83,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r21_v0",
+      "archetypeId": "21",
+      "base": "P2",
+      "identitySeed": 84,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "medical_bag",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r21_v1",
+      "archetypeId": "21",
+      "base": "P3",
+      "identitySeed": 85,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "medical_bag",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r21_v2",
+      "archetypeId": "21",
+      "base": "P2",
+      "identitySeed": 86,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "medical_bag",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r21_v3",
+      "archetypeId": "21",
+      "base": "P3",
+      "identitySeed": 87,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "medical_bag",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r22_v0",
+      "archetypeId": "22",
+      "base": "P6",
+      "identitySeed": 88,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r22_v1",
+      "archetypeId": "22",
+      "base": "P3",
+      "identitySeed": 89,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r22_v2",
+      "archetypeId": "22",
+      "base": "P6",
+      "identitySeed": 90,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r22_v3",
+      "archetypeId": "22",
+      "base": "P3",
+      "identitySeed": 91,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r23_v0",
+      "archetypeId": "23",
+      "base": "P6",
+      "identitySeed": 92,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r23_v1",
+      "archetypeId": "23",
+      "base": "P3",
+      "identitySeed": 93,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r23_v2",
+      "archetypeId": "23",
+      "base": "P6",
+      "identitySeed": 94,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r23_v3",
+      "archetypeId": "23",
+      "base": "P3",
+      "identitySeed": 95,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r24_v0",
+      "archetypeId": "24",
+      "base": "P2",
+      "identitySeed": 96,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "satchel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r24_v1",
+      "archetypeId": "24",
+      "base": "P3",
+      "identitySeed": 97,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "satchel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r24_v2",
+      "archetypeId": "24",
+      "base": "P2",
+      "identitySeed": 98,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "satchel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r24_v3",
+      "archetypeId": "24",
+      "base": "P3",
+      "identitySeed": 99,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "satchel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r25_v0",
+      "archetypeId": "25",
+      "base": "P2",
+      "identitySeed": 100,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "radio",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r25_v1",
+      "archetypeId": "25",
+      "base": "P3",
+      "identitySeed": 101,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "radio",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r25_v2",
+      "archetypeId": "25",
+      "base": "P2",
+      "identitySeed": 102,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "radio",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r25_v3",
+      "archetypeId": "25",
+      "base": "P3",
+      "identitySeed": 103,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "radio",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r26_v0",
+      "archetypeId": "26",
+      "base": "P1",
+      "identitySeed": 104,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "broom",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r26_v1",
+      "archetypeId": "26",
+      "base": "P3",
+      "identitySeed": 105,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "broom",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r26_v2",
+      "archetypeId": "26",
+      "base": "P1",
+      "identitySeed": 106,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "broom",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r26_v3",
+      "archetypeId": "26",
+      "base": "P3",
+      "identitySeed": 107,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "broom",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r27_v0",
+      "archetypeId": "27",
+      "base": "P2",
+      "identitySeed": 108,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "wrench",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r27_v1",
+      "archetypeId": "27",
+      "base": "P3",
+      "identitySeed": 109,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "wrench",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r27_v2",
+      "archetypeId": "27",
+      "base": "P2",
+      "identitySeed": 110,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "wrench",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r27_v3",
+      "archetypeId": "27",
+      "base": "P3",
+      "identitySeed": 111,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "wrench",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r28_v0",
+      "archetypeId": "28",
+      "base": "P1",
+      "identitySeed": 112,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "cloth",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r28_v1",
+      "archetypeId": "28",
+      "base": "P3",
+      "identitySeed": 113,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "cloth",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r28_v2",
+      "archetypeId": "28",
+      "base": "P1",
+      "identitySeed": 114,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "cloth",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r28_v3",
+      "archetypeId": "28",
+      "base": "P3",
+      "identitySeed": 115,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "cloth",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r29_v0",
+      "archetypeId": "29",
+      "base": "P6",
+      "identitySeed": 116,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "camera",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r29_v1",
+      "archetypeId": "29",
+      "base": "P3",
+      "identitySeed": 117,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "camera",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r29_v2",
+      "archetypeId": "29",
+      "base": "P6",
+      "identitySeed": 118,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "camera",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r29_v3",
+      "archetypeId": "29",
+      "base": "P3",
+      "identitySeed": 119,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "camera",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r30_v0",
+      "archetypeId": "30",
+      "base": "P6",
+      "identitySeed": 120,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "guitar",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r30_v1",
+      "archetypeId": "30",
+      "base": "P3",
+      "identitySeed": 121,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "guitar",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r30_v2",
+      "archetypeId": "30",
+      "base": "P6",
+      "identitySeed": 122,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "guitar",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r30_v3",
+      "archetypeId": "30",
+      "base": "P3",
+      "identitySeed": 123,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "guitar",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r31_v0",
+      "archetypeId": "31",
+      "base": "P2",
+      "identitySeed": 124,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "map",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r31_v1",
+      "archetypeId": "31",
+      "base": "P3",
+      "identitySeed": 125,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "map",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r31_v2",
+      "archetypeId": "31",
+      "base": "P2",
+      "identitySeed": 126,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "map",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r31_v3",
+      "archetypeId": "31",
+      "base": "P3",
+      "identitySeed": 127,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "map",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r32_v0",
+      "archetypeId": "32",
+      "base": "P2",
+      "identitySeed": 128,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "satchel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r32_v1",
+      "archetypeId": "32",
+      "base": "P3",
+      "identitySeed": 129,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "satchel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r32_v2",
+      "archetypeId": "32",
+      "base": "P2",
+      "identitySeed": 130,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "satchel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r32_v3",
+      "archetypeId": "32",
+      "base": "P3",
+      "identitySeed": 131,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "satchel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r33_v0",
+      "archetypeId": "33",
+      "base": "P7",
+      "identitySeed": 132,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "none",
+      "hair": 0,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r33_v1",
+      "archetypeId": "33",
+      "base": "P4",
+      "identitySeed": 133,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "none",
+      "hair": 0,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r33_v2",
+      "archetypeId": "33",
+      "base": "P7",
+      "identitySeed": 134,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "none",
+      "hair": 1,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r33_v3",
+      "archetypeId": "33",
+      "base": "P4",
+      "identitySeed": 135,
+      "look": 0,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "none",
+      "hair": 1,
+      "ageBand": "elder",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r34_v0",
+      "archetypeId": "34",
+      "base": "P8",
+      "identitySeed": 136,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "backpack",
+      "hair": 0,
+      "ageBand": "teen",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r34_v1",
+      "archetypeId": "34",
+      "base": "P5",
+      "identitySeed": 137,
+      "look": 0,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "backpack",
+      "hair": 0,
+      "ageBand": "teen",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r34_v2",
+      "archetypeId": "34",
+      "base": "P8",
+      "identitySeed": 138,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "backpack",
+      "hair": 1,
+      "ageBand": "teen",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r34_v3",
+      "archetypeId": "34",
+      "base": "P5",
+      "identitySeed": 139,
+      "look": 0,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "backpack",
+      "hair": 1,
+      "ageBand": "teen",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r35_v0",
+      "archetypeId": "35",
+      "base": "P6",
+      "identitySeed": 140,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r35_v1",
+      "archetypeId": "35",
+      "base": "P3",
+      "identitySeed": 141,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "book",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r35_v2",
+      "archetypeId": "35",
+      "base": "P6",
+      "identitySeed": 142,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r35_v3",
+      "archetypeId": "35",
+      "base": "P3",
+      "identitySeed": 143,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "book",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r36_v0",
+      "archetypeId": "36",
+      "base": "P1",
+      "identitySeed": 144,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "satchel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r36_v1",
+      "archetypeId": "36",
+      "base": "P3",
+      "identitySeed": 145,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "satchel",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r36_v2",
+      "archetypeId": "36",
+      "base": "P1",
+      "identitySeed": 146,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "satchel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r36_v3",
+      "archetypeId": "36",
+      "base": "P3",
+      "identitySeed": 147,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "satchel",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r37_v0",
+      "archetypeId": "37",
+      "base": "P2",
+      "identitySeed": 148,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "camera",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r37_v1",
+      "archetypeId": "37",
+      "base": "P3",
+      "identitySeed": 149,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "camera",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r37_v2",
+      "archetypeId": "37",
+      "base": "P2",
+      "identitySeed": 150,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "camera",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r37_v3",
+      "archetypeId": "37",
+      "base": "P3",
+      "identitySeed": 151,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "camera",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r38_v0",
+      "archetypeId": "38",
+      "base": "P6",
+      "identitySeed": 152,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "bottle",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r38_v1",
+      "archetypeId": "38",
+      "base": "P3",
+      "identitySeed": 153,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "bottle",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r38_v2",
+      "archetypeId": "38",
+      "base": "P6",
+      "identitySeed": 154,
+      "look": 2,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "bottle",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r38_v3",
+      "archetypeId": "38",
+      "base": "P3",
+      "identitySeed": 155,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "bottle",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r39_v0",
+      "archetypeId": "39",
+      "base": "P2",
+      "identitySeed": 156,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "watering_can",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r39_v1",
+      "archetypeId": "39",
+      "base": "P3",
+      "identitySeed": 157,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "watering_can",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r39_v2",
+      "archetypeId": "39",
+      "base": "P2",
+      "identitySeed": 158,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "watering_can",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r39_v3",
+      "archetypeId": "39",
+      "base": "P3",
+      "identitySeed": 159,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "watering_can",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r40_v0",
+      "archetypeId": "40",
+      "base": "P2",
+      "identitySeed": 160,
+      "look": 0,
+      "face": 0,
+      "outfit": 0,
+      "propSet": "map",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r40_v1",
+      "archetypeId": "40",
+      "base": "P3",
+      "identitySeed": 161,
+      "look": 1,
+      "face": 1,
+      "outfit": 1,
+      "propSet": "map",
+      "hair": 0,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r40_v2",
+      "archetypeId": "40",
+      "base": "P2",
+      "identitySeed": 162,
+      "look": 0,
+      "face": 0,
+      "outfit": 2,
+      "propSet": "map",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    },
+    {
+      "id": "r40_v3",
+      "archetypeId": "40",
+      "base": "P3",
+      "identitySeed": 163,
+      "look": 1,
+      "face": 1,
+      "outfit": 3,
+      "propSet": "map",
+      "hair": 1,
+      "ageBand": "adult",
+      "review": "candidate; blind recognition pending"
+    }
+  ],
+  "assets": {
+    "P1": {
+      "full": "assets/npc4_P1.glb",
+      "lite": "assets_lite/npc4_P1.glb",
+      "variants": [
+        {
+          "look": 0,
+          "face": 0,
+          "full": "assets/npc4_P1_l0_f0.glb",
+          "lite": "assets_lite/npc4_P1_l0_f0.glb"
+        },
+        {
+          "look": 0,
+          "face": 1,
+          "full": "assets/npc4_P1_l0_f1.glb",
+          "lite": "assets_lite/npc4_P1_l0_f1.glb"
+        },
+        {
+          "look": 1,
+          "face": 0,
+          "full": "assets/npc4_P1_l1_f0.glb",
+          "lite": "assets_lite/npc4_P1_l1_f0.glb"
+        },
+        {
+          "look": 1,
+          "face": 1,
+          "full": "assets/npc4_P1_l1_f1.glb",
+          "lite": "assets_lite/npc4_P1_l1_f1.glb"
+        },
+        {
+          "look": 2,
+          "face": 0,
+          "full": "assets/npc4_P1_l2_f0.glb",
+          "lite": "assets_lite/npc4_P1_l2_f0.glb"
+        },
+        {
+          "look": 2,
+          "face": 1,
+          "full": "assets/npc4_P1_l2_f1.glb",
+          "lite": "assets_lite/npc4_P1_l2_f1.glb"
+        }
+      ]
+    },
+    "P2": {
+      "full": "assets/npc4_P2.glb",
+      "lite": "assets_lite/npc4_P2.glb",
+      "variants": [
+        {
+          "look": 0,
+          "face": 0,
+          "full": "assets/npc4_P2_l0_f0.glb",
+          "lite": "assets_lite/npc4_P2_l0_f0.glb"
+        },
+        {
+          "look": 0,
+          "face": 1,
+          "full": "assets/npc4_P2_l0_f1.glb",
+          "lite": "assets_lite/npc4_P2_l0_f1.glb"
+        },
+        {
+          "look": 1,
+          "face": 0,
+          "full": "assets/npc4_P2_l1_f0.glb",
+          "lite": "assets_lite/npc4_P2_l1_f0.glb"
+        },
+        {
+          "look": 1,
+          "face": 1,
+          "full": "assets/npc4_P2_l1_f1.glb",
+          "lite": "assets_lite/npc4_P2_l1_f1.glb"
+        },
+        {
+          "look": 2,
+          "face": 0,
+          "full": "assets/npc4_P2_l2_f0.glb",
+          "lite": "assets_lite/npc4_P2_l2_f0.glb"
+        },
+        {
+          "look": 2,
+          "face": 1,
+          "full": "assets/npc4_P2_l2_f1.glb",
+          "lite": "assets_lite/npc4_P2_l2_f1.glb"
+        }
+      ]
+    },
+    "P3": {
+      "full": "assets/npc4_P3.glb",
+      "lite": "assets_lite/npc4_P3.glb",
+      "variants": [
+        {
+          "look": 0,
+          "face": 0,
+          "full": "assets/npc4_P3_l0_f0.glb",
+          "lite": "assets_lite/npc4_P3_l0_f0.glb"
+        },
+        {
+          "look": 0,
+          "face": 1,
+          "full": "assets/npc4_P3_l0_f1.glb",
+          "lite": "assets_lite/npc4_P3_l0_f1.glb"
+        },
+        {
+          "look": 1,
+          "face": 0,
+          "full": "assets/npc4_P3_l1_f0.glb",
+          "lite": "assets_lite/npc4_P3_l1_f0.glb"
+        },
+        {
+          "look": 1,
+          "face": 1,
+          "full": "assets/npc4_P3_l1_f1.glb",
+          "lite": "assets_lite/npc4_P3_l1_f1.glb"
+        },
+        {
+          "look": 2,
+          "face": 0,
+          "full": "assets/npc4_P3_l2_f0.glb",
+          "lite": "assets_lite/npc4_P3_l2_f0.glb"
+        },
+        {
+          "look": 2,
+          "face": 1,
+          "full": "assets/npc4_P3_l2_f1.glb",
+          "lite": "assets_lite/npc4_P3_l2_f1.glb"
+        }
+      ]
+    },
+    "P4": {
+      "full": "assets/npc4_P4.glb",
+      "lite": "assets_lite/npc4_P4.glb",
+      "variants": [
+        {
+          "look": 0,
+          "face": 0,
+          "full": "assets/npc4_P4_l0_f0.glb",
+          "lite": "assets_lite/npc4_P4_l0_f0.glb"
+        },
+        {
+          "look": 0,
+          "face": 1,
+          "full": "assets/npc4_P4_l0_f1.glb",
+          "lite": "assets_lite/npc4_P4_l0_f1.glb"
+        },
+        {
+          "look": 1,
+          "face": 0,
+          "full": "assets/npc4_P4_l1_f0.glb",
+          "lite": "assets_lite/npc4_P4_l1_f0.glb"
+        },
+        {
+          "look": 1,
+          "face": 1,
+          "full": "assets/npc4_P4_l1_f1.glb",
+          "lite": "assets_lite/npc4_P4_l1_f1.glb"
+        },
+        {
+          "look": 2,
+          "face": 0,
+          "full": "assets/npc4_P4_l2_f0.glb",
+          "lite": "assets_lite/npc4_P4_l2_f0.glb"
+        },
+        {
+          "look": 2,
+          "face": 1,
+          "full": "assets/npc4_P4_l2_f1.glb",
+          "lite": "assets_lite/npc4_P4_l2_f1.glb"
+        }
+      ]
+    },
+    "P5": {
+      "full": "assets/npc4_P5.glb",
+      "lite": "assets_lite/npc4_P5.glb",
+      "variants": [
+        {
+          "look": 0,
+          "face": 0,
+          "full": "assets/npc4_P5_l0_f0.glb",
+          "lite": "assets_lite/npc4_P5_l0_f0.glb"
+        },
+        {
+          "look": 0,
+          "face": 1,
+          "full": "assets/npc4_P5_l0_f1.glb",
+          "lite": "assets_lite/npc4_P5_l0_f1.glb"
+        },
+        {
+          "look": 1,
+          "face": 0,
+          "full": "assets/npc4_P5_l1_f0.glb",
+          "lite": "assets_lite/npc4_P5_l1_f0.glb"
+        },
+        {
+          "look": 1,
+          "face": 1,
+          "full": "assets/npc4_P5_l1_f1.glb",
+          "lite": "assets_lite/npc4_P5_l1_f1.glb"
+        },
+        {
+          "look": 2,
+          "face": 0,
+          "full": "assets/npc4_P5_l2_f0.glb",
+          "lite": "assets_lite/npc4_P5_l2_f0.glb"
+        },
+        {
+          "look": 2,
+          "face": 1,
+          "full": "assets/npc4_P5_l2_f1.glb",
+          "lite": "assets_lite/npc4_P5_l2_f1.glb"
+        }
+      ]
+    },
+    "P6": {
+      "full": "assets/npc4_P6.glb",
+      "lite": "assets_lite/npc4_P6.glb",
+      "variants": [
+        {
+          "look": 0,
+          "face": 0,
+          "full": "assets/npc4_P6_l0_f0.glb",
+          "lite": "assets_lite/npc4_P6_l0_f0.glb"
+        },
+        {
+          "look": 0,
+          "face": 1,
+          "full": "assets/npc4_P6_l0_f1.glb",
+          "lite": "assets_lite/npc4_P6_l0_f1.glb"
+        },
+        {
+          "look": 1,
+          "face": 0,
+          "full": "assets/npc4_P6_l1_f0.glb",
+          "lite": "assets_lite/npc4_P6_l1_f0.glb"
+        },
+        {
+          "look": 1,
+          "face": 1,
+          "full": "assets/npc4_P6_l1_f1.glb",
+          "lite": "assets_lite/npc4_P6_l1_f1.glb"
+        },
+        {
+          "look": 2,
+          "face": 0,
+          "full": "assets/npc4_P6_l2_f0.glb",
+          "lite": "assets_lite/npc4_P6_l2_f0.glb"
+        },
+        {
+          "look": 2,
+          "face": 1,
+          "full": "assets/npc4_P6_l2_f1.glb",
+          "lite": "assets_lite/npc4_P6_l2_f1.glb"
+        }
+      ]
+    },
+    "P7": {
+      "full": "assets/npc4_P7.glb",
+      "lite": "assets_lite/npc4_P7.glb",
+      "variants": [
+        {
+          "look": 0,
+          "face": 0,
+          "full": "assets/npc4_P7_l0_f0.glb",
+          "lite": "assets_lite/npc4_P7_l0_f0.glb"
+        },
+        {
+          "look": 0,
+          "face": 1,
+          "full": "assets/npc4_P7_l0_f1.glb",
+          "lite": "assets_lite/npc4_P7_l0_f1.glb"
+        },
+        {
+          "look": 1,
+          "face": 0,
+          "full": "assets/npc4_P7_l1_f0.glb",
+          "lite": "assets_lite/npc4_P7_l1_f0.glb"
+        },
+        {
+          "look": 1,
+          "face": 1,
+          "full": "assets/npc4_P7_l1_f1.glb",
+          "lite": "assets_lite/npc4_P7_l1_f1.glb"
+        },
+        {
+          "look": 2,
+          "face": 0,
+          "full": "assets/npc4_P7_l2_f0.glb",
+          "lite": "assets_lite/npc4_P7_l2_f0.glb"
+        },
+        {
+          "look": 2,
+          "face": 1,
+          "full": "assets/npc4_P7_l2_f1.glb",
+          "lite": "assets_lite/npc4_P7_l2_f1.glb"
+        }
+      ]
+    },
+    "P8": {
+      "full": "assets/npc4_P8.glb",
+      "lite": "assets_lite/npc4_P8.glb",
+      "variants": [
+        {
+          "look": 0,
+          "face": 0,
+          "full": "assets/npc4_P8_l0_f0.glb",
+          "lite": "assets_lite/npc4_P8_l0_f0.glb"
+        },
+        {
+          "look": 0,
+          "face": 1,
+          "full": "assets/npc4_P8_l0_f1.glb",
+          "lite": "assets_lite/npc4_P8_l0_f1.glb"
+        },
+        {
+          "look": 1,
+          "face": 0,
+          "full": "assets/npc4_P8_l1_f0.glb",
+          "lite": "assets_lite/npc4_P8_l1_f0.glb"
+        },
+        {
+          "look": 1,
+          "face": 1,
+          "full": "assets/npc4_P8_l1_f1.glb",
+          "lite": "assets_lite/npc4_P8_l1_f1.glb"
+        },
+        {
+          "look": 2,
+          "face": 0,
+          "full": "assets/npc4_P8_l2_f0.glb",
+          "lite": "assets_lite/npc4_P8_l2_f0.glb"
+        },
+        {
+          "look": 2,
+          "face": 1,
+          "full": "assets/npc4_P8_l2_f1.glb",
+          "lite": "assets_lite/npc4_P8_l2_f1.glb"
+        }
+      ]
+    }
+  },
+  "approvedCount": 0,
+  "storyRole": {
+    "guide": "31",
+    "coba": "03",
+    "xichlo": "14",
+    "captain": "20",
+    "fisherman": "18",
+    "catba": "40",
+    "florist": "05",
+    "man_ga": "31",
+    "nghiem_buu": "32",
+    "thao_hoa": "05",
+    "loc_ho": "39",
+    "truc_so": "09",
+    "yen_tra": "01",
+    "hien_lai": "11",
+    "binh_giao": "12",
+    "phuc_anh": "29",
+    "sau_bien3": "18",
+    "mai_nhac": "30"
+  },
+  "voice": {
+    "event": "hp:npc4-speech",
+    "resolver": "clip name; B3 supplies playback",
+    "cooldownSeconds": 30,
+    "simultaneous": 1
+  },
+  "provenance": "Original fictional occupational dialogue. Youth vocabulary: docs/TU_LONG_GIOI_TRE.md. No TTS spend. Candidates are not human-approved identities.",
+  "storyBase": {
+    "guide": "P2",
+    "coba": "P1",
+    "xichlo": "P3",
+    "captain": "P3",
+    "florist": "P7",
+    "man_ga": "P1",
+    "nghiem_buu": "P3",
+    "thao_hoa": "P6",
+    "loc_ho": "P3",
+    "truc_so": "P4",
+    "yen_tra": "P1",
+    "hien_lai": "P3",
+    "binh_giao": "P2",
+    "phuc_anh": "P3",
+    "sau_bien3": "P3",
+    "mai_nhac": "P6"
+  }
+}

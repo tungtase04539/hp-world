@@ -1,49 +1,40 @@
-// oa_image_bulk.mjs — tạo ảnh SONG SONG tận dụng hạn mức tài khoản (chủ dự án 24/10/2026: "150 ảnh/phút, nên tận dụng").
-//   node tools/ai/oa_image_bulk.mjs --in <prompts.jsonl> --out <thư mục> [--rpm 140] [--conc 40] [--cap-usd 40] [--model gpt-image-2.5-sunburst]
-// Mỗi dòng JSONL: {"id":"...", "prompt":"...", "size":"1536x1024", "quality":"high", "background":"opaque|transparent"}.
-// Bỏ qua id đã có ảnh (chạy lại an toàn). Chặn tên game/thương hiệu (BANNED của oa_image.mjs) + bí mật (guardText).
-// Sổ chung C:/Users/Admin/hp-world-work/openai/spend.jsonl (câu lệnh = hồ sơ nguồn gốc). Trần chi tổng --cap-usd tính theo bảng giá
-// API thường: ảnh ra $30/M token, chữ vào $5/M (gpt-image-2.5-*), cộng dồn cả sổ; vượt trần thì dừng nhận việc mới.
-import fs from 'fs';
-import path from 'path';
-import { BANNED } from './oa_image.mjs';
-import { guardText } from './ds_min.mjs';
-
-const KEY = fs.readFileSync('C:/Users/Admin/.openai/key', 'utf8').trim();
-const LEDGER = 'C:/Users/Admin/hp-world-work/openai/spend.jsonl';
-function arg(n, d) { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; }
-const costOf = (u) => (u ? ((u.output_tokens || 0) * 30 + ((u.input_tokens_details && u.input_tokens_details.text_tokens) || u.input_tokens || 0) * 5) / 1e6 : 0.045);
-const spentSoFar = () => (fs.existsSync(LEDGER) ? fs.readFileSync(LEDGER, 'utf8').split('\n').filter(Boolean).reduce((s, l) => { try { return s + costOf(JSON.parse(l).usage); } catch { return s; } }, 0) : 0);
-
-const inFile = arg('in'), out = arg('out');
-if (!inFile || !out) { console.error('oa_image_bulk: cần --in và --out'); process.exit(2); }
-fs.mkdirSync(out, { recursive: true });
-const rpm = Number(arg('rpm', '140')), conc = Number(arg('conc', '40')), cap = Number(arg('cap-usd', '40')), model = arg('model', 'gpt-image-2.5-sunburst');
-const jobs = fs.readFileSync(inFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((j) => !fs.existsSync(path.join(out, `${j.id}.png`)));
-let spent = spentSoFar(), done = 0, failed = 0, refused = 0;
-const t0 = Date.now(); const starts = [];
-async function slot() { for (;;) { const now = Date.now(); while (starts.length && now - starts[0] > 60000) starts.shift(); if (starts.length < rpm) { starts.push(now); return; } await new Promise((r) => setTimeout(r, 250)); } }
-async function one(j) {
-  if (BANNED.test(j.prompt)) { refused++; return; }
-  try { guardText(j.prompt, 'oa_image_bulk'); } catch { refused++; return; }
-  if (spent >= cap) { refused++; return; }
-  await slot();
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const body = { model, prompt: j.prompt, n: 1, size: j.size || '1536x1024', quality: j.quality || 'high', ...(j.background ? { background: j.background } : {}) };
-    const r = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + KEY }, body: JSON.stringify(body) }).catch((e) => ({ ok: false, status: 0, json: async () => ({ error: { message: String(e) } }) }));
-    const d = await r.json().catch(() => ({}));
-    if (r.ok && d.data && d.data[0] && d.data[0].b64_json) {
-      fs.writeFileSync(path.join(out, `${j.id}.png`), Buffer.from(d.data[0].b64_json, 'base64'));
-      spent += costOf(d.usage); done++;
-      fs.appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), tag: `bulk:${j.id}`, model, size: body.size, quality: body.quality, n: 1, usage: d.usage || null, status: r.status, prompt: j.prompt.slice(0, 2000) }) + '\n');
-      return;
-    }
-    if (r.status === 429 || r.status >= 500 || r.status === 0) { await new Promise((res) => setTimeout(res, 2000 * attempt)); continue; }
-    break;
-  }
-  failed++;
+// Resumable image generation with shared reservations and a separate NPC4 ceiling.
+// No POST retries: an ambiguous response retains its reservation for reconciliation.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {BANNED} from './oa_image.mjs';
+import {guardText} from './ds_min.mjs';
+import {reserve,settle,ceiling,cost,spent,entries,append} from './oa_image_budget.mjs';
+const arg=(n,d)=>{const i=process.argv.indexOf('--'+n);return i<0?d:process.argv[i+1];};
+const input=arg('in'),out=arg('out'),model=arg('model','gpt-image-2.5-sunburst');
+if(!input||!out)throw Error('Expected --in and --out');
+const cap=Number(arg('cap-usd','40')),localCap=Number(arg('local-cap-usd','8'));
+const prefix=arg('tag-prefix','npc4_');
+const localSpent=()=>{
+ const rows=entries(),settled=new Set(rows.filter(r=>r.event==='settled').map(r=>r.reservation));
+ return rows.reduce((s,r)=>s+(String(r.tag||'').startsWith('bulk:'+prefix)?(r.usd??cost(r.usage)):r.event==='reserve'&&String(r.tag||'').startsWith('reservation:'+prefix)&&!settled.has(r.reservation)?r.usd:0),0);
+};
+const jobs=fs.readFileSync(input,'utf8').split(/\r?\n/).filter(Boolean).map(JSON.parse);
+fs.mkdirSync(out,{recursive:true});
+let done=0;
+for(const j of jobs){
+ if(!j.id.startsWith(prefix)||!/^[\w.-]+$/.test(j.id))throw Error('ID outside tag prefix or unsafe filename');
+ if(fs.existsSync(path.join(out,j.id+'.png')))continue;
+ const rows=entries(),settled=new Set(rows.filter(r=>r.event==='settled').map(r=>r.reservation));
+ if(rows.some(r=>r.tag==='bulk:'+j.id&&r.n>0))throw Error('Billed image missing local output; reconcile before regeneration: '+j.id);
+ if(rows.some(r=>r.event==='reserve'&&r.tag==='reservation:'+j.id&&!settled.has(r.reservation)))throw Error('Unresolved reservation for '+j.id+'; reconcile before retry');
+ if(BANNED.test(j.prompt))throw Error('Prohibited prompt');guardText(j.prompt,'oa_image_bulk');
+ const body={model,prompt:j.prompt,n:1,size:j.size,quality:j.quality,...(j.background?{background:j.background}:{})};
+ const bound=ceiling(body,false);
+ if(localSpent()+bound>localCap||spent()+bound>cap)throw Error('Image cap including reservation exceeded');
+ const reservation=crypto.randomUUID();await reserve(reservation,bound,{mode:'npc4_standard',tag:'reservation:'+j.id});
+ const r=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+fs.readFileSync('C:/Users/Admin/.openai/key','utf8').trim()},body:JSON.stringify(body)});
+ const data=await r.json();
+ if(!r.ok){if(r.status<500&&r.status!==408)await settle(reservation);throw Error('Image HTTP '+r.status+'; no automatic retry');}
+ if(!data.data?.[0]?.b64_json||!data.usage)throw Error('Incomplete result; retain reservation and reconcile');
+ const usd=cost(data.usage);append({tag:'bulk:'+j.id,model,size:j.size,quality:j.quality,n:1,usage:data.usage,usd,prompt:j.prompt,reservation,status:r.status});
+ await settle(reservation);fs.writeFileSync(path.join(out,j.id+'.png'),Buffer.from(data.data[0].b64_json,'base64'));done++;
+ console.log(JSON.stringify({id:j.id,usd,localSpentUsd:localSpent()}));
 }
-const queue = jobs.slice(); const workers = [];
-for (let w = 0; w < conc; w++) workers.push((async () => { while (queue.length) await one(queue.shift()); })());
-await Promise.all(workers);
-console.log(JSON.stringify({ ok: failed === 0, total: jobs.length, done, failed, refused, spentUsdEst: +spent.toFixed(2), cap, min: +((Date.now() - t0) / 60000).toFixed(1), out }));
+console.log(JSON.stringify({ok:true,done,localSpentUsd:localSpent(),sharedSpentUsd:spent()}));

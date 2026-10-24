@@ -12,6 +12,7 @@ import { createWeather } from './weatherfx.js';
 import { createVehicles } from './vehicles.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries } from './npcs.js';
+import { createNpc4 } from './npc4.js';
 import { buildLandmarkSigns } from './landmarks.js';
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
@@ -23,7 +24,7 @@ import * as ui from './ui.js';
 import * as audio from './audio.js';
 import './audio_ui.js';
 import './audio_game.js';
-
+audio.configureFiles(TIER);
 import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance } from './map2/index.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
@@ -248,6 +249,7 @@ const petals = createPetals(scene);
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
 const QUEST3_ON = params.get('quest3') === '1';
+const NPC4_ON = qaAllowed() && new URLSearchParams(location.search).get('npc4') === '1';
 let quest3Content = null;
 try {
   if (!QUEST3_ON) throw new Error('quest_disabled');
@@ -263,7 +265,7 @@ const publicQuestSpots = Object.fromEntries(signs.map(s => [s.lm.id, { x: s.lm.x
 const questEntries = quest3Content ? questNpcEntries(quest3Content.npcs.npcs, publicQuestSpots, dayNight.hours) : [];
 const npcQuestPoints = questNpcPublicPoints(quest3Content?.npcs.npcs, publicQuestSpots);
 for (const entry of questEntries) Object.assign(entry, npcQuestPoints[entry.id]);
-const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS);
+const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS, NPC4_ON ? questEntries : []);
 // Va chạm chung cho người & xe: collider thế giới + NPC (collider NPC trước đây push vào world.colliders SAU khi
 // chỉ mục lưới đã dựng → không bao giờ có hiệu lực, npcs.js:99 cũ).
 let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi tạo giao thông)
@@ -283,7 +285,13 @@ const { vehicles, update: updateVehicle, spawn: spawnVehicle } = createVehicles(
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
 const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
-const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic });
+let npc4 = null;
+if (NPC4_ON) {
+  try { npc4 = await createNpc4({ scene, world, footprints: fp, points: publicQuestSpots, named: npcs, tier: TIER, radius: PLAY_RADIUS,
+    greet: line => ui.toast(line, 2300), onEnabled: value => traffic.setWalkCap(value ? 0 : undefined) }); }
+  catch (_) { /* Keep the existing crowd if the optional QA catalog cannot load. */ }
+}
+const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic, walkCap: npc4 ? 0 : undefined });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
 initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
@@ -696,6 +704,7 @@ function nearestInteraction() {
     best = { kind: 'dismount', label: `<b>E</b> — ${t('dismount')} ${t('v' + cap(pState.mounted.type))}` };
   } else {
     for (const n of npcs) {
+      if (!n.rig.group.visible || n.data.active === false) continue;
       const d = Math.hypot(pState.pos.x - n.data.x, pState.pos.z - n.data.z);
       if (d < 4 && (!best || d < best.d)) best = { kind: 'npc', npc: n, d, label: `<b>E</b> — ${t('talkTo')} ${tx(n.data.name).split('—')[0].trim()}` };
     }
@@ -1006,7 +1015,8 @@ function animate() {
     }
 
     const sceneDt = perfStatic ? 0 : dt;
-    updateNPCs(sceneDt, time, pState.pos, dayNight.hours);
+    updateNPCs(sceneDt, time, pState.pos, dayNight.hours, !npc4?.isEnabled());
+    npc4?.update(sceneDt, time, pState.pos, dayNight.hours, camera, ui.isDialogueOpen());
     for (const fn of world.updaters) fn(sceneDt, time);
     for (const v of vehicles) {
       if (!v.mounted && !v.land) updateVehicle(v, sceneDt, 0, 0, time);
@@ -1168,7 +1178,7 @@ window.__hp = {
   cine,
   vehicles, mount, player,   // chẩn đoán/thử nghiệm cưỡi xe
   get net() { return net ? net.qa : null; },   // MP-2 QA: status()/say()/players()/drop()… (null khi chơi một mình)
-  world, pState, traffic, footprints: fp, PLAY_RADIUS,   // Đợt 3 WP8: tool/harness đọc trực tiếp
+  world, pState, traffic, npc4, footprints: fp, PLAY_RADIUS,   // Đợt 3 WP8: tool/harness đọc trực tiếp
   bootProfile: boot.durs,    // ms từng bước khởi động (code/ground/…/freeze/actors/shaders)
   camOcclusion(on) { if (on !== undefined) cam.occlude = !!on; return cam.occlude; },   // A/B cần boom chống xuyên tường
   // Khoá autoQuality ở nấc hiện tại (tools/qa/shoot.mjs, perf.mjs gọi ngay sau Bắt đầu). Lý do: headless trên máy

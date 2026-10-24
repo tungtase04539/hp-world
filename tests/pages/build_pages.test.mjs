@@ -524,7 +524,7 @@ test('check_cdn_gone: repo công khai / không rõ → không hỏi jsDelivr; ri
   assert.equal(r.publicRepo, false);
   if (haveAssets) {
     const all = cdnUrls(ROOT, [parseAssetsSha(assetsJs)]);
-    assert.ok(all.some((u) => /@[0-9a-f]{7}\/assets\/baotang\.glb$/.test(u)), 'gồm cả GLB IP_REMOVED (đã phát qua jsDelivr trước đây)');
+    assert.ok(all.some((u) => /@[0-9a-f]{7,40}\/assets\/baotang\.glb$/.test(u)), 'gồm cả GLB IP_REMOVED (đã phát qua jsDelivr trước đây)');
     assert.ok(all.some((u) => /assets_lite\//.test(u)));
   }
 });

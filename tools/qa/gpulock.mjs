@@ -32,6 +32,10 @@ const pidOf = (dir) => { try { return +((fs.readFileSync(path.join(dir, 'owner.t
 const alive = (pid) => { if (!pid) return false; try { process.kill(pid, 0); return true; } catch (err) { return err.code === 'EPERM'; } };
 
 // Lấy khoá thư mục `dir` (mkdir nguyên tử trên NTFS). Chủ khoá đã chết → cướp ngay; khoá cũ quá 20 phút → cướp.
+// Optional short polling for a queued QA job; never changes ownership or stale/live guards.
+export function gpuWaitPollMs(value=process.env.HPW_GPU_WAIT_POLL_MS) {
+  const n=Number(value);return value && Number.isFinite(n)?Math.max(250,Math.min(5000,n)):3000;
+}
 async function acquireDir(dir, who, timeoutMs) {
   const t0 = Date.now();
   for (;;) {
@@ -55,7 +59,7 @@ async function acquireDir(dir, who, timeoutMs) {
       // Không đọc được pid (owner.txt hỏng) → cướp sau 20 phút như cũ.
       try { const st = fs.statSync(dir); const lim = pid && alive(pid) ? 3 * 60 * 60 * 1000 : STALE_MS; if (Date.now() - st.mtimeMs > lim) { fs.rmSync(dir, { recursive: true, force: true }); continue; } } catch {}
       if (Date.now() - t0 > timeoutMs) throw new Error('gpulock: hết thời gian chờ khoá GPU');
-      await new Promise((r) => setTimeout(r, 3000 + Math.random() * 2000));
+      await new Promise((r) => setTimeout(r, gpuWaitPollMs() + Math.random() * (process.env.HPW_GPU_WAIT_POLL_MS ? 100 : 2000)));
     }
   }
 }

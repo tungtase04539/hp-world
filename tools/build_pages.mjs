@@ -507,6 +507,14 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     }
   }
 
+  // Metadata stays local-pilot-only; heavy recordings belong on assets-storage.
+  if (byPath.has('content/audio/manifest.json')) {
+    const audio = JSON.parse(show('content/audio/manifest.json'));
+    if (audio.production !== false) errors.push('B3 audio production approval is not enabled');
+    for (const e of tree) if (/^(?:assets|assets_lite)\/audio\/.+\.ogg$/.test(e.path)) errors.push('Audio binary on code branch: '+e.path);
+    if (byPath.has('js/audio_catalog.js') && !show('js/audio_catalog.js').includes(JSON.stringify(audio))) errors.push('Audio manifest/catalog mismatch');
+  }
+
   // 1. mã nguồn
   const blobs = tree.filter((e) => e.type === 'blob' && e.mode !== '120000');   // bỏ symlink
   const { files, refused } = selectFiles(blobs.map((e) => e.path), rules);

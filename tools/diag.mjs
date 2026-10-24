@@ -21,7 +21,7 @@ else {
   await g.pg.waitForTimeout(+A.get('settle', '4000'));
   const r = await g.pg.evaluate(() => {
     const hp = window.__hp;
-    const out = { diag: hp.diag(), boats: [], traffic: hp.traffic.check(), stats: hp.traffic.stats() };
+    const out = { diag: hp.diag(), boats: [], traffic: hp.traffic.check(), stats: hp.traffic.stats(), npc4: hp.npc4?.check() };
     for (const v of hp.vehicles) out.boats.push([v.type, Math.round(v.pos.x), Math.round(v.pos.z), +hp.gh(v.pos.x, v.pos.z).toFixed(2), v.land]);
     const ql = document.querySelectorAll('#questList .qprog');
     out.questText = [...ql].map((e) => e.textContent);
@@ -42,7 +42,8 @@ else {
   if (t.walkInBuilding > 0.01 * tw) problems.push(`giao thông: ${t.walkInBuilding}/${t.walkers} người đi bộ trong nhà ${ex}`);
   if (t.walkOnRoad > 0.03 * tw) problems.push(`giao thông: ${t.walkOnRoad}/${t.walkers} người đi bộ giữa lòng đường (ngoài ngã tư) ${ex}`);
   if (t.outside) problems.push(`giao thông: ${t.outside} tác tử ngoài vùng chơi`);
-  if (!r.stats.bikes || !r.stats.cars || !r.stats.walkers) problems.push('giao thông: thiếu xe máy/ô tô/người đi bộ ' + JSON.stringify(r.stats));
+  if (r.npc4 && (r.npc4.invalid.length || r.npc4.overCap)) problems.push('NPC4: ' + JSON.stringify(r.npc4));
+  if (!r.stats.bikes || !r.stats.cars || !(r.stats.walkers || r.npc4?.active)) problems.push('giao thông: thiếu xe máy/ô tô/người đi bộ ' + JSON.stringify(r.stats));
   console.log('Phương tiện:', r.boats.map((b) => b.join(' ')).join(' | '));
   console.log('Giao thông:', JSON.stringify(r.stats), '| bất biến:', JSON.stringify(t));
   console.log('Nhiệm vụ:', r.questText.join(' · '));

@@ -1,0 +1,12 @@
+﻿import fs from 'node:fs';
+const root='C:/Users/Admin/hp-world-work/npc4';
+const s=JSON.parse(fs.readFileSync('tools/npc4/subjects.json'));
+s.P7='A fictional Vietnamese elderly woman aged 73, short sturdy elderly proportions, softly stooped back, lined oval face and warm medium skin, silver hair neatly tied into a low bun. Loose muted lavender exercise blouse, dark indigo loose trousers, plain black flat cloth shoes. Empty hands, no jewelry, no props.';
+s.P8='A fictional Vietnamese teenage girl aged 16, age appropriate slender adolescent proportions, youthful round face, straight black hair tied in a simple ponytail, warm medium skin. Plain white short sleeve school shirt without badges, dark navy straight trousers and gray white sneakers. Empty hands, no jewelry, backpack separate.';
+fs.writeFileSync('tools/npc4/subjects.json',JSON.stringify(s,null,2)+'\n');
+const original=JSON.parse(fs.readFileSync('tools/npc4/concept_prompts.jsonl','utf8').split('\n')[0]);
+const prefix=original.prompt.split(' A fictional')[0];
+const views={front:'Camera straight front, orthographic.',side:'Camera left profile, orthographic.',back:'Camera straight back, orthographic.',q34:'Camera front three-quarter view, orthographic.'};
+const jobs=Object.entries(s).filter(([id])=>['P7','P8'].includes(id)).flatMap(([id,subject])=>Object.entries(views).map(([view,camera])=>({id:`npc4_expand_${id}_${view}`,prompt:`${prefix} ${subject} ${camera}`,size:'1024x1536',quality:'medium'})));
+fs.mkdirSync(root+'/expand/concept',{recursive:true});fs.writeFileSync(root+'/expand/concept/prompts.jsonl',jobs.map(JSON.stringify).join('\n')+'\n');
+fs.writeFileSync('tools/npc4/expand_prompts.jsonl',jobs.map(JSON.stringify).join('\n')+'\n');

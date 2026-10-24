@@ -71,7 +71,12 @@ const canonical = v => JSON.stringify((function sort(x) {
 function atomicWrite(file,data) {
   const temporary=file+'.'+crypto.randomUUID()+'.part';
   fs.writeFileSync(temporary,data,{flag:'wx'});
-  fs.renameSync(temporary,file); // An error retains the unique partial file for inspection.
+  // Windows scanners can briefly hold the existing manifest open. Retry only
+  // the local atomic rename, never the paid HTTP POST or a partial promotion.
+  for(let attempt=0;;attempt++) {
+    try {fs.renameSync(temporary,file);break;}
+    catch(e) {if(!['EPERM','EACCES','EBUSY'].includes(e.code)||attempt>=39)throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,50);}
+  } // An error retains the unique partial file for inspection.
 }
 function manifestFile(file) {return path.join(path.dirname(file),'archive-manifest.json');}
 function readManifest(file) {
