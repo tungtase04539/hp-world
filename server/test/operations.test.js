@@ -31,7 +31,7 @@ test('test mode rejects live env/ports and strips inherited secrets and live Doc
     assert.equal(env.HPMP_GAME_PORT,'9668'); assert.equal(env.HPMP_IMAGE,'hp-d3-isolated:local');
     await fs.writeFile(envFile,'HPMP_GAME_PORT=9100\nHPMP_ADMIN_PORT=9669\n');
     await assert.rejects(isolateTestEnvironment(c,{}),/Unsafe test ports/);
-    await assert.rejects(isolateTestEnvironment({...c,envFile:path.resolve('server/.env')},{}),/Production env file/);
+    await assert.rejects(isolateTestEnvironment({...c,envFile:new URL('../.env',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1')},{}),/Production env file/);
   }finally{await fs.rm(temp,{recursive:true,force:true});}
 });
 test('supervisor actions serialize; disabling supervision prevents any later recovery action',async()=>{

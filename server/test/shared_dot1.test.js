@@ -37,7 +37,7 @@ test('protocol D1: new CHANNEL / ACTION / RESULT / EVENT / reason / code values'
   assert.deepEqual(Object.fromEntries(Object.entries(P.ACTION_RESULT).filter(([, v]) => v >= 5)),
     { RATE: 5, TOO_FAR: 6, ALREADY: 7 });
   assert.deepEqual(Object.fromEntries(Object.entries(P.EVENT).filter(([, v]) => v >= 10)),
-    { EMOTE: 10, LOOK: 11, TEA: 12, FRIEND: 13, BENCH: 14, TRUST: 15, CHANNEL: 16, RIDE: 17 });   // CHANNEL = Đợt 2 (D2-1), RIDE = XE V2
+    { EMOTE: 10, LOOK: 11, TEA: 12, FRIEND: 13, BENCH: 14, TRUST: 15, CHANNEL: 16, RIDE: 20 });   // CHANNEL = Đợt 2 (D2-1), RIDE = XE V2
   assert.deepEqual(Object.fromEntries(Object.entries(P.CHAT_MODE_REASON).filter(([, v]) => v >= 7)),
     { BACKLOG: 7, REPORTS: 8, OWNER_CAP: 9 });
   assert.deepEqual(Object.fromEntries(Object.entries(P.CHAT_CODE).filter(([, v]) => v >= 11)),
