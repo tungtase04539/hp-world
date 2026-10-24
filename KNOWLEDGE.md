@@ -1598,6 +1598,38 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (Hunyuan Paint tiếp nối — DỪNG do crash CPU và ngưỡng ổ)**:
+  Không build lại CUDA/native extension của `7f641e4`. Đã tải đủ Paint turbo + delight
+  chính thức revision `9cd649ba6913f7a852e3286bad86bfa9a2d83dcf`: **10,997,897,050 byte**,
+  HF_HOME=`../h3d/hf`, local_dir=`hf/paint-checkpoint`, không dùng cache HF toàn máy.
+  C: đầu lượt **57.44 GiB**, sau tải **47.01 GiB**. Loader checkpoint hardcode UNet
+  `.bin` FP32 **7,325,432,923 byte**; safetensors FP16 đã có nhưng loader không tự đọc.
+  Script thử cung cấp UNet cùng lớp checkpoint, `load_state_dict(strict=True)` và
+  component override Diffusers, nạp trên CPU trước model offload; cấu hình attention
+  slicing (cả hai UNet con), VAE slicing/tiling. **Chưa tới offload hay PAINT_START**:
+  Windows Event 1000 xác nhận `torch_cpu.dll`, exception **0xc0000005**, 09:05:09 +07.
+  Trong lúc crash/reporting, C: đo được **25.55 GiB**, sau tiến trình kết thúc hồi
+  **46.10 GiB**. Không khẳng định do pagefile hay dump; không sửa hệ thống/torch,
+  không chạy lại sau chạm ngưỡng. Đây **không phải kết quả CUDA OOM**.
+  `nvidia-smi` lấy mẫu 0.5 giây: VRAM toàn thiết bị trong lượt nạp **0 MiB**;
+  khoảng giám sát ~39.2 giây, **không phải thời gian tô**. Chưa có GLB Paint,
+  texture 2048/1024 hay preview Paint; script export/preview mới chưa chạy thực tế.
+  Mesh chiếu cũ giữ **19,800 tam giác/mẫu, 52 xương, Idle/Walk**. Ảnh
+  `../h3d_paint_compare.jpg` đủ concept | MakeHuman v3 | Hunyuan chiếu | ô Paint
+  ghi **NO PAINT RESULT**, mặt + 4 góc mỗi giới; không tráo bản chiếu thành Paint.
+  Nhìn ảnh chiếu: mặt mềm/mờ, đường nối texture còn thấy, ngón tay thiếu chi tiết,
+  tóc thành khối; **không có cơ sở duyệt Paint dùng trong game**.
+  Script ở `tools/char/h3d-paint/`; `commands.sh` chủ động dừng trước chuỗi lệnh
+  tái lập vì lỗi chưa giải quyết. Đã rà soát agent, sửa loader/offload, chọn cổng
+  9540–9559 có readiness, tier URL rõ ràng, teardown finally, chặn render cũ,
+  kiểm dung lượng/giám sát; chỉ kiểm cú pháp, **không tuyên bố pipeline chạy thành công**.
+  Chênh dùng toàn ổ cuối lượt khoảng **+11.34 GiB**, trọng số chiếm **10.24 GiB**;
+  không quy toàn bộ phần chênh cho CUDA hay cache. Lệnh PowerShell `Remove-Item`
+  dọn cache/tạm và cả hai tệp cụ thể đều bị automatic approval review chặn với
+  `blocked by policy`; chưa dọn được, không đụng hf/venv/cuda124. Không mở server/
+  Chrome; monitor đã tắt, không push/phát hành. Chẩn đoán ngoài Git:
+  `../h3d/REVIEW_PAINT.md`, `paint-results.json`, `paint-inference.log`, `paint-vram.csv`.
+
 - **2026-10-24 (Hunyuan Paint / char-n1)**: Đã có CUDA **12.4.131** cục bộ ở
   `../h3d/cuda124`, không admin, không đổi PATH/registry hệ thống. Wheel NVIDIA
   Windows không có nvcc.exe nên chuyển sang micromamba chính thức 2.9.0 + kênh
