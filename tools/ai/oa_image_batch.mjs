@@ -9,7 +9,8 @@ export function loadPrompts(file) {
   const ids=new Set();return fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean).map(line=>{
     const r=JSON.parse(line);if(!/^[a-zA-Z0-9_-]{1,80}$/.test(r.id)||ids.has(r.id))throw Error('Invalid/duplicate id');ids.add(r.id);
     if(typeof r.prompt!=='string'||!r.prompt.trim()||BANNED.test(r.prompt))throw Error('Missing/banned prompt');
-    r.prompt=guardText(r.prompt,'oa_image_batch');ceiling(r);return {id:r.id,prompt:r.prompt,size:r.size,quality:r.quality,model:r.model};
+    if(r.background!==undefined&&!['opaque','transparent','auto'].includes(r.background))throw Error('Invalid background');
+    r.prompt=guardText(r.prompt,'oa_image_batch');ceiling(r);return {id:r.id,prompt:r.prompt,size:r.size,quality:r.quality,model:r.model,...(r.background?{background:r.background}:{})};
   });
 }
 async function main() {
@@ -23,7 +24,7 @@ async function main() {
    if(fs.existsSync(stateFile))throw Error('State exists; use poll to resume, or choose new directory');
    const rows=loadPrompts(arg('input')),usd=rows.reduce((s,r)=>s+ceiling(r),0);
    if(!rows.length)throw Error('Empty input');
-   const input=rows.map(r=>JSON.stringify({custom_id:r.id,method:'POST',url:'/v1/images/generations',body:{model:r.model,prompt:r.prompt,size:r.size,quality:r.quality,n:1}})).join('\n')+'\n';
+   const input=rows.map(r=>JSON.stringify({custom_id:r.id,method:'POST',url:'/v1/images/generations',body:{model:r.model,prompt:r.prompt,size:r.size,quality:r.quality,n:1,...(r.background?{background:r.background}:{})}})).join('\n')+'\n';
    fs.writeFileSync(path.join(out,'requests.jsonl'),input);console.log(JSON.stringify({count:rows.length,reserveUSD:usd,committedUSD:spent()}));
    if(command==='prepare')return;
    const reservation=randomUUID();await reserve(reservation,usd,{batch:true,prompts:rows});

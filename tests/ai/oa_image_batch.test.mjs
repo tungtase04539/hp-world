@@ -17,6 +17,8 @@ test('batch rejects banned prompts, unsafe IDs and duplicate output IDs before u
  try{
   const write=rows=>fs.writeFileSync(file,rows.map(r=>JSON.stringify(r)).join('\n'));
   write([row]);assert.equal(loadPrompts(file).length,1);
+  write([{...row,background:'transparent'}]);assert.equal(loadPrompts(file)[0].background,'transparent');
+  write([{...row,background:'fake-alpha'}]);assert.throws(()=>loadPrompts(file),/background/);
   write([row,row]);assert.throws(()=>loadPrompts(file),/duplicate/);
   write([{...row,id:'../escape'}]);assert.throws(()=>loadPrompts(file),/id/);
   write([{...row,prompt:'starbucks storefront'}]);assert.throws(()=>loadPrompts(file),/banned/);
