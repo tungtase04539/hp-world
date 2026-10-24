@@ -48,7 +48,7 @@ test('protocol D1: new CHANNEL / ACTION / RESULT / EVENT / reason / code values'
     BAD_PLACE: 'bad_place', FRIEND_CONFIRM: 'friend_confirm',
   })) assert.equal(P.API_ERR[k], v, k);
   // new enums
-  assert.deepEqual({ ...P.CAPS }, { SOCIAL1: 1, SNAP2: 2, CHANNELS: 4, RIDE: 8 });   // Đợt 2 (D2-1) appends two bits, XE V2 the RIDE bit
+  assert.deepEqual({ ...P.CAPS }, { SOCIAL1: 1, SNAP2: 2, CHANNELS: 4, RIDE: 16 });   // Đợt 2 (D2-1) appends two bits, XE V2 the RIDE bit
   assert.deepEqual({ ...P.TEA_KIND }, { INVITE: 1, ACCEPTED: 2, DECLINED: 3, EXPIRED: 4 });
   assert.deepEqual({ ...P.FRIEND_KIND }, { ADDED: 1, REMOVED: 2, ONLINE: 3, OFFLINE: 4, AREA: 5, CHANNEL: 6 });
   assert.deepEqual({ ...P.BENCH_KIND }, { SEATED: 1, LEFT: 2, JOINED: 3, LEFT_OTHER: 4 });
@@ -678,4 +678,11 @@ test('filter D1: nicknames — a code is personal, ordinary names still pass', (
   for (const n of ['Minh2005', 'Lan Anh 99', 'Tùng Hải Phòng', 'Hai_Phong_99', 'Đức Anh']) {
     assert.deepEqual(checkNickname(n), { ok: true, reason: null }, n);
   }
+});
+
+test('integrated quest, ride and appearance wire allocations are disjoint including hidden properties', () => {
+ for(const table of [P.ACTION,P.EVENT,P.CAPS]) {
+  const entries=Object.getOwnPropertyNames(table).map(key=>[key,table[key]]);
+  assert.equal(new Set(entries.map(([,value])=>value)).size,entries.length,JSON.stringify(entries));
+ }
 });
