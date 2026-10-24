@@ -1,7 +1,7 @@
 import { Box3, Vector3, RGBAFormat, UnsignedByteType, NearestFilter, LinearFilter, REVISION } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { IS_MOBILE, LITE, TIER } from './device.js';
+import { IS_MOBILE, LITE, TIER, GRAPHICS } from './device.js';
 import { fetchGlbParts } from './glbparts.js';
 import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB bị địa danh tự dựng thay — không preload, không đăng ký
 import { entryPoint } from './entrypoint.js';    // D2-13: điểm vào (#khu= / vị trí cuối của máy này) biết trước khi dựng thế giới
@@ -80,7 +80,7 @@ export const assetLiteURL = (url) => cdnURL(url.replace(/^assets\//, 'assets_lit
 configureN1Assets(N1_FILES, assetURL, assetLiteURL);
 
 // Cụm quanh ĐIỂM VÀO (D2-13: #khu= / vị trí cuối của máy này / tâm) tải NGAY ở màn chờ; công trình xa để streaming.
-const PRELOAD_RADIUS = IS_MOBILE ? 320 : 950;   // m — mobile chỉ preload cụm sát điểm xuất phát
+const PRELOAD_RADIUS = GRAPHICS.data ? 220 : IS_MOBILE ? 320 : 950;
 const PRELOAD_PARALLEL = IS_MOBILE ? 1 : 4;     // số model PARSE song song (parse là việc main thread)
 const STREAM_PARALLEL = 1;                      // trong game: 1 cái/lúc để không giật khung hình khi parse
 const FETCH_PARALLEL = IS_MOBILE ? 1 : 4;       // số file TẢI song song trong worker
@@ -225,7 +225,7 @@ const hintDist = (u) => {
 // điểm vào tải trước; sort ổn định nên model không rõ vị trí (Infinity) giữ nguyên thứ tự tương đối và xuống cuối.
 const HINTS = ENTRY.src === 'center' ? PRELOAD_HINT : PRELOAD_HINT.slice().sort((a, b) => hintDist(a) - hintDist(b));
 const _hinted = new Map();
-for (const u of (IS_MOBILE ? HINTS.slice(0, 3) : HINTS).filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x))) {
+for (const u of (GRAPHICS.data ? HINTS.slice(0, 1) : IS_MOBILE ? HINTS.slice(0, 3) : HINTS).filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x))) {
   const p = fetchBuffer(assetURL(u, false));
   p.catch(() => { });
   _hinted.set(u, p);
@@ -602,7 +602,7 @@ function lodTick(p) {
       r.full.traverse((o) => { if (o.isMesh) o.castShadow = cast; });
     }
   }
-  pumpLite();
+  if (!GRAPHICS.data) pumpLite();
 }
 
 // Chẩn đoán (console: `(await import('./js/assets.js')).assetLodStats()`): trạng thái twin + cự ly + caster từng root.

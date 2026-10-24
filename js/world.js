@@ -18080,7 +18080,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const bg = ['#a8463e', '#3d5f8f', '#3e6b4b', '#b98a4c', '#3a3a40', '#7a4f76'];
     // MOBILE: atlas 4096² ≈ 85MB VRAM/tấm không nén — thu 1/4 cạnh (1024², chữ vẫn đọc được
     // ở cự ly chơi trên màn nhỏ); desktop giữ nguyên 100%
-    const MS = (IS_MOBILE || LITE) ? 0.25 : 1;   // 4096²(85MB/tấm) → 1024²(5MB/tấm) cho MỌI máy yếu
+    const MS = LITE ? 0.25 : 1;   // độ phân giải theo GPU/TIER; cảm ứng/mobile không tự ép atlas nhẹ
     // LUẬT CHỦ DỰ ÁN: KHÔNG tên thương hiệu thật trên biển — catalog pano còn sót vài cái (WP3 làm sạch tận gốc
     // gen_shopsigns.mjs; đây là lưới an toàn lúc dựng): biển khớp danh sách → bỏ (cả 2 nhánh FABRIC).
     // (lưới an toàn TẠM cho tới khi WP3 sinh lại js/shopsigns.js theo js/brands.js — nguồn DUY NHẤT; danh sách này phủ đủ

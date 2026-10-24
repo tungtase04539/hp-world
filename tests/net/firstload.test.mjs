@@ -22,7 +22,7 @@ test('js/assetsizes.js: TỆP SINH TỰ ĐỘNG, đủ ba hồ sơ chất lượ
     assert.ok(ASSET_MB[k] > 0, `ASSET_MB.${k} phải > 0`);
   }
   assert.ok(ASSET_MB.full >= ASSET_MB.lite, 'bộ full không thể nhỏ hơn bộ lite');
-  assert.equal(ASSET_MB.mobile, ASSET_MB.lite, 'điện thoại chạy bộ lite (device.js: IS_MOBILE → TIER 1)');
+  assert.equal(ASSET_MB.mobile, ASSET_MB.lite, 'hồ sơ mobile lite dùng cùng bộ asset; mobile GPU mạnh có thể dùng full');
 });
 
 test('gen_assetsizes: render tất định + đúng dòng đầu (chạy lại cho cùng byte)', () => {

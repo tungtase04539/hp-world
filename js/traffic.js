@@ -68,6 +68,7 @@ const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 export function createTraffic(scene, world, opts = {}) {
   // N4 replaces walkers within the shared pedestrian budget; vehicle/rider caps stay unchanged.
   let walkCap = Number.isFinite(opts.walkCap) ? Math.max(0, Math.min(CAP.walk, opts.walkCap | 0)) : CAP.walk;
+  let walkDensity = 1;
   const { groundHeight } = world;
   const PLAY_R = opts.playRadius || 1588;
   const fp = opts.footprints || null;
@@ -362,7 +363,7 @@ export function createTraffic(scene, world, opts = {}) {
     }
     want.bike = Math.min(CAP.bike, Math.round(km.bike));
     want.car = Math.min(CAP.car, Math.round(km.car));
-    want.walk = Math.min(walkCap, Math.round(km.walk));
+    want.walk = Math.min(walkCap, Math.round(km.walk * walkDensity));
   }
 
   function groupFor(type) {
@@ -887,6 +888,11 @@ export function createTraffic(scene, world, opts = {}) {
 
   console.info('[traffic] đồ thị:', nodes.length, 'nút,', edges.length, 'cạnh,', G.ms, 'ms — bóng', RB, 'm, trần', JSON.stringify(CAP));
   return {
+    setWalkDensity(value) {
+      walkDensity = Number.isFinite(value) ? Math.max(0, Math.min(2, value)) : 1;
+      bubAt = -1e9;
+      return walkDensity;
+    },
     setWalkCap(value) {
       walkCap = Number.isFinite(value) ? Math.max(0, Math.min(CAP.walk, value | 0)) : CAP.walk;
       if (!walkCap) { for (const a of [...agents]) if (a.type === 'walk') removeAgent(a); }

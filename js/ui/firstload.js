@@ -59,7 +59,7 @@ async function qualityInUse() {
   try {
     const d = await import('../device.js');
     if (!d.LITE) return 'full';
-    return d.IS_MOBILE ? 'mobile' : 'lite';   // điện thoại luôn chạy bộ lite (TIER 1)
+    return d.IS_MOBILE ? 'mobile' : 'lite';   // mobile chỉ dùng lite khi GPU/TIER tương ứng
   } catch (e) {
     let q = '';
     try { q = new URLSearchParams(location.search).get('quality') || ''; } catch (err) { }

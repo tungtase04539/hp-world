@@ -87,7 +87,7 @@ test('js/assets.js: nạp trước lấy TÂM từ entryPoint (location.hash + h
   // thứ tự gợi ý theo khoảng cách (giữ nguyên danh sách khi điểm vào = tâm)
   assert.match(src, /const HINTS = ENTRY\.src === 'center' \? PRELOAD_HINT : PRELOAD_HINT\.slice\(\)\.sort/);
   // bán kính + số song song + danh sách mô hình y nguyên
-  assert.ok(src.includes('const PRELOAD_RADIUS = IS_MOBILE ? 320 : 950;'));
+  assert.ok(src.includes('const PRELOAD_RADIUS = GRAPHICS.data ? 220 : IS_MOBILE ? 320 : 950;'));
   assert.ok(src.includes('const PRELOAD_PARALLEL = IS_MOBILE ? 1 : 4;'));
   assert.ok(src.includes(`const PRELOAD_HINT = ['assets/nhahat.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb',
   'assets/baotang.glb', 'assets/ga.glb', 'assets/thptnq.glb', 'assets/dennghe.glb', 'assets/nhnn.glb'];`));

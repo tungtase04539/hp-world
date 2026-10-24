@@ -1,6 +1,7 @@
 // Lightweight front door. Do not import game modules or probe WebGL before the play gesture.
 import { PUBLIC_SOLO } from './solo.js';
 import {BRAND_LINKS} from './brand_config.js';
+import { loadGraphicsSettings, mountGraphicsSettings } from './graphics_settings.js';
 const $=id=>document.getElementById(id);
 for(const key of ['zalo','discord']){const el=document.querySelector(`[data-community="${key}"]`);const url=BRAND_LINKS[key];if(el&&/^https:\/\//.test(url)){el.href=url;el.target='_blank';el.rel='noopener noreferrer';el.removeAttribute('aria-disabled');el.removeAttribute('title');}}
 document.querySelector('[data-brand="terms"]').href=BRAND_LINKS.terms;
@@ -10,7 +11,7 @@ let lang='vi',loading=false;
 function translate(){document.querySelectorAll('[data-brand]').forEach(el=>{el.textContent=strings[lang][el.dataset.brand]||'';});$('brandLang').textContent=lang==='vi'?'EN':'VI';document.documentElement.lang=lang;}
 $('brandLang').onclick=()=>{lang=lang==='vi'?'en':'vi';translate();};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-function motion(){let lite=new URLSearchParams(location.search).get('quality')==='lite';try{lite ||= localStorage.getItem('hp3d.quality')==='lite';}catch{}const still=reduced.matches||lite||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||navigator.connection?.saveData;document.documentElement.classList.toggle('brand-still',!!still);}
+function motion(){let lite=new URLSearchParams(location.search).get('quality')==='lite';try{lite ||= localStorage.getItem('hp3d.quality')==='lite';}catch{}const graphics=loadGraphicsSettings();const still=reduced.matches||lite||graphics.quality==='low'||graphics.battery||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||navigator.connection?.saveData;document.documentElement.classList.toggle('brand-still',!!still);}
 motion();reduced.addEventListener('change',motion);
 document.querySelector('.brand-hero').addEventListener('pointermove',e=>{if(document.documentElement.classList.contains('brand-still'))return;const el=e.currentTarget;el.style.setProperty('--bx',`${(e.clientX/innerWidth-.5)*10}px`);el.style.setProperty('--by',`${(e.clientY/innerHeight-.5)*7}px`);},{passive:true});
 function loadGameStyles(){return Promise.all([...document.querySelectorAll('link[data-game-css]')].map(el=>new Promise((resolve,reject)=>{if(!el.disabled){resolve();return;}el.addEventListener('load',resolve,{once:true});el.addEventListener('error',reject,{once:true});el.disabled=false;})));}
@@ -35,3 +36,5 @@ document.querySelectorAll('.diagnostics-open').forEach(b=>b.addEventListener('cl
 document.getElementById('settingsClose').onclick=()=>settings.close();
 
 if (PUBLIC_SOLO) document.querySelectorAll('[data-community]').forEach(el => { if (!BRAND_LINKS[el.dataset.community]) el.hidden=true; });
+mountGraphicsSettings();
+window.addEventListener('hp-graphics-change',motion);

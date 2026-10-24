@@ -75,7 +75,7 @@ export function createBoot() {
     tipEl = document.createElement('div');
     tipEl.id = 'bootTip';
     tipEl.className = 'boot-tip';
-    tipEl.style.cssText = 'margin:8px auto 0;max-width:min(560px,86vw);font-size:13px;line-height:1.45;color:#bfe3ff;text-align:center;min-height:19px';
+    tipEl.classList.add('pc-kit');
     bar.insertAdjacentElement('afterend', tipEl);
     paintTip();
     tipTimer = setInterval(() => { tipN = (tipN + 1) % TIP_COUNT; paintTip(); }, TIP_MS);
@@ -120,6 +120,8 @@ export function createBoot() {
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(durs)); } catch (e) { }
     console.info('[boot] sẵn sàng sau', ms, 'ms (từ lúc dựng UI) — từng bước:', JSON.stringify(durs));
     if (bar) { bar.classList.add('ready'); bar.setAttribute('aria-valuenow', '100'); }
+    if (fill) fill.style.width = '100%';
+    if (txt) txt.textContent = tx({ vi: 'Thành phố đã sẵn sàng · 100%', en: 'City ready · 100%' });
     if (btn) {
       btn.classList.remove('loading');
       btn.removeAttribute('aria-disabled');

@@ -27,7 +27,7 @@ self.addEventListener('fetch', (e) => {
     if (hit && new URL(req.url).origin === self.location.origin && /\.glb(\?v=[0-9a-f]{7,40}|\.part\d+\?v=[0-9a-f]{7,40}&p=\d+)$/i.test(req.url)) return hit;
     // URL theo nhánh (raw.githubusercontent) có thể đổi → stale-while-revalidate như cũ
     const fetching = fetch(req).then((res) => {
-      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+      if (res && (res.ok || res.type === 'opaque')) e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
       return res;
     }).catch(() => null);
     // có cache thì trả ngay (nhanh); đồng thời cập nhật ngầm cho lần sau

@@ -7,7 +7,8 @@
 //
 // TIER  0 = GPU phần mềm / rất yếu        1 = điện thoại hoặc máy yếu  (LITE)
 //       2 = iGPU hiện đại / desktop thường  3 = GPU rời mạnh
-// Ép tay: ?quality=full|lite|auto trên URL (ưu tiên nhất) hoặc nút chọn ở màn chờ (localStorage hp3d.quality).
+// Ép tay: menu đồ hoạ hoặc ?quality=full|lite|auto cũ.
+import { loadGraphicsSettings, saveGraphicsSettings } from './graphics_settings.js';
 
 export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 export const IS_MOBILE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
@@ -42,11 +43,14 @@ export const QUALITY_PREF = (() => {
   } catch (e) { }
   return 'auto';
 })();
+export const GRAPHICS = loadGraphicsSettings();
 export function setQualityPref(v) {
   try {
     if (v === 'auto') localStorage.removeItem('hp3d.quality');
     else localStorage.setItem('hp3d.quality', v);
   } catch (e) { }
+  GRAPHICS.quality = v === 'full' ? 'high' : v === 'lite' ? 'low' : 'auto';
+  saveGraphicsSettings(GRAPHICS);
 }
 
 // GPU phần mềm (headless/máy ảo/driver hỏng) → TIER 0
@@ -55,19 +59,26 @@ const RE_SOFT = /SwiftShader|llvmpipe|Software|Basic Render|Microsoft Basic|Mesa
 // Đo 21/10/2026: máy i5-12400F + RTX 5060 (quán net), Chrome 155 "WebGL: Software only" (SwANGLE) → fps rất thấp kể cả Nhẹ.
 export const SOFTWARE_GL = RE_SOFT.test(GPU_NAME);
 // GPU rời mạnh → TIER 3 (Radeon RX/Pro/VII là card rời; "Radeon(TM) 890M Graphics" là iGPU → KHÔNG khớp)
-const RE_DGPU = /NVIDIA|GeForce|\bRTX\b|Radeon (RX|Pro|VII)|Radeon\(TM\) (RX|Pro)|Apple (M\d|GPU)|Arc\(TM\) [AB]\d{3}|Intel.*Arc/i;
+const RE_DGPU = /NVIDIA|GeForce|\bRTX\b|Radeon (RX|Pro|VII)|Radeon\(TM\) (RX|Pro)|Apple M\d|Arc\(TM\) [AB]\d{3}|Intel.*Arc/i;
 // GPU di động/iGPU cũ thật sự yếu → TIER 1
 const RE_WEAK = /Mali-[T4-7]\d*|Mali-G[1-5]\d\b|Adreno(\(TM\))? [1-5]\d\d\b|PowerVR|Intel\(R\) HD Graphics [2-5]\d{3}|\bGMA\b/i;
+const RE_MODERN_MOBILE = /Adreno.*[6-9]\d\d|Mali-G(?:6\d|7\d|8\d)|Immortalis|Apple GPU/i;
 
 export const TIER = (() => {
+  const urlQuality = new URLSearchParams(location.search).get('quality');
+  if (urlQuality === 'full') return 3;
+  if (urlQuality === 'lite') return 1;
+  if (GRAPHICS.quality === 'high') return 3;
+  if (GRAPHICS.quality === 'medium') return 2;
+  if (GRAPHICS.quality === 'low') return 1;
   if (QUALITY_PREF === 'full') return 3;
   if (QUALITY_PREF === 'lite') return 1;
   if (RE_SOFT.test(GPU_NAME)) return 0;
-  if (IS_MOBILE) return 1;                       // điện thoại: giữ LITE vì nhiệt/pin, kể cả GPU tốt
   if (RE_WEAK.test(GPU_NAME)) return 1;
-  if (CORES <= 4 || MEM <= 4) return 1;
   if (RE_DGPU.test(GPU_NAME)) return 3;
-  return 2;                                      // iGPU hiện đại (Radeon 8x0M, Iris Xe...) hoặc không rõ
+  if (RE_MODERN_MOBILE.test(GPU_NAME)) return 2;
+  if (CORES <= 4 || MEM <= 4) return 1;
+  return 2;                                      // GPU chưa rõ: mức vừa, không suy ra yếu từ cảm ứng/mobile
 })();
 export const LITE = TIER <= 1;
 
