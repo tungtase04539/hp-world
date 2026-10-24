@@ -74,6 +74,7 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
   if (!hpReadyMs) errors.push(aborted ? `ABORT: pageerror khi dựng thế giới, không có window.__hp sau ${((Date.now() - t0) / 1000).toFixed(0)} s` : 'TIMEOUT: window.__hp không xuất hiện sau 300 s');
   if (start && hpReadyMs) {
     await pg.evaluate(() => {
+      for (const dialog of document.querySelectorAll('dialog.demo-dialog[open]')) dialog.close();
       // Fresh QA contexts choose an appearance through the same entry control as a player.
       document.querySelector('#appearanceChoice [data-gender="male"]')?.click();
       const b = document.getElementById('startBtn'); if (b) b.click();
@@ -92,6 +93,8 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
     // ẩn HUD/hội thoại/toast để ảnh sạch (giống shoot.mjs)
     async cleanUI() {
       await pg.evaluate(() => {
+        for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+        const toolbar = document.getElementById('demoToolbar'); if (toolbar) toolbar.hidden = true;
         for (const id of ['titleScreen', 'hud', 'dialogue', 'prompt', 'toast', 'banner', 'touchControls']) {
           const el = document.getElementById(id); if (el) el.style.display = 'none';
         }

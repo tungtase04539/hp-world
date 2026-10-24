@@ -642,19 +642,23 @@ function build(deps) {
     if (ageGateActive()) { applyAgeGate(); return; }
     // D0-8: khai tuổi TRƯỚC khi tạo tài khoản. Nhóm đã chọn không được nhớ trên máy; chỉ gửi đúng nhóm trong body.
     ageAskBusy = true;
-    let band = null, verification = {};
+    let band = null, verification = {}, publicDemo = false;
     try {
       const policy = await session.registration();
       if (policy.ok && policy.body.enabled) {
+        publicDemo = true;
         verification = await publicRegistration(policy.body);
         if (!verification) return;
         band = new Date().getFullYear() - verification.birthYear < 18 ? '16-17' : '18+';
       } else band = await askAgeBand();
     } catch(e) { setErr(e.message); return; } finally { ageAskBusy = false; }
     if (!band) return;
-    const declaration = await requestDemoConsent();
-    if (!declaration || declaration.band !== band) return;
-    verification.consent = declaration.receipt;
+    if (band === 'u12') { enterAgeBlocked(); return; }
+    if (publicDemo) {
+      const declaration = await requestDemoConsent();
+      if (!declaration) return;
+      band = declaration.band; verification.consent = declaration.receipt;
+    }
     if (band === 'u12') { enterAgeBlocked(); return; }   // dưới 12: KHÔNG gửi tạo tài khoản (máy chủ cũng chặn)
     startBtn.disabled = true; soloBtn.disabled = true;
     setErr(t('mpWorking'));

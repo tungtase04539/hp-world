@@ -56,6 +56,7 @@ test('§8: dòng chat trong báo cáo thành "người chơi đã xoá", báo c�
 test('không email / điện thoại / mailto; link "Về trang chơi" ghi hp3d.navIntent (bootguard không đếm là tải lại)', () => {
   assert.doesNotMatch(html, /mailto:|@[a-z0-9-]+\.[a-z]{2,}|\[liên hệ\]/i);
   assert.doesNotMatch(text, /\b0\d{9}\b/);
-  assert.match(html, /sessionStorage\.setItem\('hp3d\.navIntent'/);
-  assert.match(html, /a\[href="index\.html"\]/);
+  const demo = fs.readFileSync(new URL('../../js/demo.js', import.meta.url), 'utf8');
+  assert.match(demo, /sessionStorage\.setItem\('hp3d\.navIntent'/);
+  assert.match(demo, /mailto:hotro@phocang\.app/);
 });

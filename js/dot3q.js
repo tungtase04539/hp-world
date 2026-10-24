@@ -143,6 +143,7 @@ export async function init(ctx) {
       const offer = offers.find(o => o.jobId === id);
       const row = document.createElement('p');
       row.textContent = copy(...jobNames[id]) + (offer?.available ? ` · ${copy('Cấp', 'Level')} ${offer.level}` : ` — ${copy('Sắp mở', 'Coming soon')}`);
+      const icon = document.createElement('img'); icon.src = `assets/art/cde/C_job_${id}.webp`; icon.alt = ''; icon.width = icon.height = 40; icon.loading = 'lazy'; icon.style.verticalAlign = 'middle'; row.prepend(icon);
       actions.appendChild(row);
       if (offer?.available && offer.offerId) {
         const accepted = offer.status === 'accepted';

@@ -199,7 +199,7 @@ test('C-7: hộp khai tuổi có liên kết Chính sách dữ liệu (privacy.h
   assert.equal(a.rel, 'noopener');
   assert.equal(a.textContent, t('privacyLink'));
   setLang('en');
-  assert.equal(a.textContent, 'Privacy & data (in Vietnamese)', 'đổi ngôn ngữ phải cập nhật liên kết');
+  assert.equal(a.textContent, 'Privacy & data', 'đổi ngôn ngữ phải cập nhật liên kết');
   assert.equal(doc.getElementById('mpAge').querySelector('.mpAgeNote').textContent, t('ageNote'), 'lời ghi chú cũng theo ngôn ngữ mới');
   setLang('vi');
   assert.equal(a.textContent, 'Chính sách dữ liệu');

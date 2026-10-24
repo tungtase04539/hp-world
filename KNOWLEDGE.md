@@ -8681,3 +8681,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   audit diag/waterbfs; autoQuality; RoomEnvironment PMREM; assets-storage CDN.
 
 - **2026-10-24 Phase C integration round 1**: tonghop preserves xe2 RIDE action28-30/event17/cap8; quest3 now action31-32/event20-22/cap16 (shared constants on client/server). N1 appearance remains action38. Feedback migration080, operations081 avoid duplicate-version boot failure. Audio asset check import deduplicated; local full/lite fixtures must be extracted from pinned storage before browser QA. No push/release.
+
+- **2026-10-24 Phase C round 2**: Keep the independently tested quest3 wire contract (cap8/actions28-29/events17-19); move unreleased xe2 to cap16/actions31-33/event20. Codes are symbolic at every endpoint. Bot F5 crash had NO first tick and no Windows Node application fault entry: native startup failure is not proven OOM/stack/uWS. Optional serialStartup waits for each worker READY before a common START (no bots connect during staggered initialization); incomplete worker/quota now explicitly FAIL in reports. No retry is counted as a successful original run.

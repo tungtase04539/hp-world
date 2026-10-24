@@ -250,11 +250,11 @@ export async function runScenario(opts) {
   };
   const workerFile = path.join(HERE, 'worker.mjs');
   for (let w = 0; w < nW; w++) {
-    const cfg = { workerId: w, seed, bots: slices[w], tickMs: +(o.tickMs || 20) };
+    const cfg = { workerId: w, seed, bots: slices[w], tickMs: +(o.tickMs || 20), deferredStart: !!o.serialStartup };
     if (proc === 'fork') {
       const cp = fork(workerFile, [], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], execArgv: (process.env.HPBOT_EXEC_ARGV || '').split(' ').filter(Boolean) });
       cp.on('message', onMsg);
-      cp.on('exit', (code, sig) => { if (code !== 0 && !workers[w].finalSeen) console.error(`[bots] worker ${w} exited ${code} ${sig || ''} before its final result`); });
+      cp.on('exit', (code, sig) => { workers[w].exitCode = code; workers[w].exitSignal = sig; if (code !== 0 && !workers[w].finalSeen) console.error(`[bots] worker ${w} exited ${code} ${sig || ''} before its final result`); });
       cp.on('error', (e) => { if (!workers[w].finalSeen) log(`[bots] worker ${w} ipc error ${e.code || e.message}`); });
       workers.push({ id: w, send: (m) => { try { if (cp.connected) cp.send(m); } catch { /* gone */ } }, kill: () => { try { cp.kill(); } catch { /* ignore */ } }, ready: false });
       cp.send({ type: 'init', cfg });
@@ -265,9 +265,18 @@ export async function runScenario(opts) {
       workers.push({ id: w, send: (m) => wt.postMessage(m), kill: () => wt.terminate(), ready: false });
       wt.postMessage({ type: 'init', cfg });
     }
+    if (o.serialStartup) {
+      const deadline = Date.now() + 30000;
+      while (!workers[w].ready && workers[w].exitCode == null && Date.now() < deadline) await new Promise(r => setTimeout(r, 50));
+      if (!workers[w].ready) {
+        for (const worker of workers) worker.kill();
+        throw new Error(`worker ${w} failed before ready; complete bot quota is required`);
+      }
+    }
   }
   const tReady = Date.now();
   while (!workers.every((w) => w.ready) && Date.now() - tReady < 30000) await new Promise((r) => setTimeout(r, 50));
+  if (o.serialStartup) for (const worker of workers) worker.send({ type: 'start' });
 
   const meta = {
     scenario, startedAt: new Date().toISOString(), durS: plan.durS, n: plan.n, mode, url: httpUrl, wsUrl, adminUrl, seed,
@@ -379,6 +388,9 @@ export async function runScenario(opts) {
   if (post) rep.post = post;
   rep.summary = buildSummary(rep, post);
   rep.acceptance = accept(rep, meta);
+  rep.workerHealth = { expected: workers.length, finals: finals.length, exits: workers.map(w => ({ id: w.id, code: w.exitCode ?? null, signal: w.exitSignal ?? null })) };
+  rep.acceptance.push({ name: 'complete worker results', value: finals.length, limit: workers.length, result: finals.length === workers.length ? 'PASS' : 'FAIL' });
+  if (scenario === 'ramp' && mode === 'full') rep.acceptance.push({ name: 'complete ramp bot quota', value: rep.connect.everLive, limit: plan.n, result: rep.connect.everLive === plan.n ? 'PASS' : 'FAIL' });
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(rep, null, 1));
   fs.writeFileSync(path.join(out, 'timeseries.json'), JSON.stringify(ts));
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(rep.summary, null, 1));

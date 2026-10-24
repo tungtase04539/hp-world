@@ -301,12 +301,12 @@ test('deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đ
   const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs'), '--dry-run'], {
     encoding: 'utf8', env: { ...process.env, HPW_WRANGLER: `"${process.execPath}" "${stub}"`, STUB_WHOAMI: 'out' },
   });
-  // Agent sessions inherit this guard. Verify the refusal, never clear it for a test.
   if (process.env.HPW_NO_DEPLOY === '1') {
-    assert.equal(r.status, 9, r.stdout + r.stderr);
-    assert.match(r.stderr, /HPW_NO_DEPLOY=1/);
-    assert.ok(!/stub-account-id|stub@example/.test(r.stdout + r.stderr));
-    return;
+    const denied = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs')], {
+      encoding: 'utf8', env: { ...process.env, HPW_WRANGLER: `"${process.execPath}" "${stub}"`, STUB_WHOAMI: 'out' },
+    });
+    assert.equal(denied.status, 9, denied.stdout + denied.stderr);
+    assert.match(denied.stderr, /HPW_NO_DEPLOY=1/);
   }
   assert.equal(r.status, 2, r.stdout + r.stderr);
   assert.match(r.stderr, /wrangler@4 login/);

@@ -257,7 +257,7 @@ const VI = {
   delErr_rate_limited: 'Bạn vừa gửi nhiều lần. Hãy thử lại sau ít phút.',
   delErr_unauthorized: 'Máy chủ không còn tài khoản này (có thể đã được xoá).',
   delErr_banned: 'Tài khoản này đang bị cấm chơi nên hiện chưa gửi được yêu cầu xoá từ trong game.',
-  delGone: 'Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Hải Phòng 3D!',
+  delGone: 'Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Phố Cảng!',
   mpKick_9: ' (tài khoản đã được xoá theo yêu cầu)',
 };
 const CO_Dau = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;

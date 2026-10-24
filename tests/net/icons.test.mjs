@@ -102,33 +102,15 @@ const isPetalRed = (p) => p[0] >= 235 && p[1] >= 55 && p[1] <= 180 && p[2] <= 14
 // vàng của cánh trên
 const isYellow = (p) => p[0] >= 230 && p[1] >= 180 && p[2] <= 200;
 
-test('ICON_SPECS khớp manifest.json và index.html; không còn glyph emoji trong manifest/favicon', () => {
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-  const pngs = manifest.icons.filter((i) => i.type === 'image/png');
-  assert.equal(pngs.length, 3, 'manifest phải có đúng 3 mục PNG');
-  const bySrc = new Map(pngs.map((i) => [i.src, i]));
-  assert.equal(bySrc.get('assets/icons/icon-192.png')?.sizes, '192x192');
-  assert.equal(bySrc.get('assets/icons/icon-192.png')?.purpose, 'any');
-  assert.equal(bySrc.get('assets/icons/icon-512.png')?.sizes, '512x512');
-  assert.equal(bySrc.get('assets/icons/icon-512.png')?.purpose, 'any');
-  assert.equal(bySrc.get('assets/icons/icon-maskable-512.png')?.sizes, '512x512');
-  assert.equal(bySrc.get('assets/icons/icon-maskable-512.png')?.purpose, 'maskable');
-  const allowed = new Set([...ICON_SPECS.map((s) => `assets/icons/${s.file}`), 'assets/icons/icon.svg']);
-  for (const icon of manifest.icons) {
-    assert.ok(!icon.src.startsWith('data:'), 'manifest không được nhúng data URI cũ');
-    assert.ok(allowed.has(icon.src), `manifest trỏ tệp lạ: ${icon.src}`);
-  }
-  assert.doesNotMatch(JSON.stringify(manifest), /\p{Extended_Pictographic}/u, 'manifest còn glyph emoji');
-
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.match(html, /<link rel="apple-touch-icon" href="assets\/icons\/apple-touch-icon\.png">/);
-  const fav = html.match(/<link rel="icon"[^>]*>/);
-  assert.ok(fav, 'index.html thiếu <link rel="icon">');
-  assert.doesNotMatch(fav[0], /\p{Extended_Pictographic}/u, 'favicon còn glyph emoji');
-  const href = fav[0].match(/href="([^"]+)"/);
-  assert.ok(href && href[1].startsWith('assets/icons/'), 'favicon phải trỏ vào assets/icons/');
-  const name = href[1].slice('assets/icons/'.length);
-  assert.ok(name === 'icon.svg' || ICON_SPECS.some((s) => s.file === name), `favicon trỏ tệp không sinh: ${href[1]}`);
+test('D7 manifest and favicon reference exact original branded derivatives', () => {
+ const manifest=JSON.parse(fs.readFileSync(path.join(ROOT,'manifest.json'),'utf8'));
+ const provenance=JSON.parse(fs.readFileSync(path.join(ROOT,'docs/brand/provenance.json'),'utf8'));
+ for(const icon of manifest.icons){
+  assert.ok(icon.src.startsWith('assets/brand/'));assert.ok(provenance.webDerivatives.some(r=>r.path===icon.src));
+  const size=Number(icon.sizes.split('x')[0]);const decoded=parsePng(fs.readFileSync(path.join(ROOT,icon.src)));
+  assert.equal(decoded.width,size);assert.equal(decoded.height,size);
+ }
+ const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');assert.match(html,/href="assets\/brand\/favicon.png"/);assert.match(html,/href="assets\/brand\/apple-touch.png"/);
 });
 
 test('PNG đúng cỡ, đục, nền đỏ #c62828 ở bốn góc', () => {

@@ -143,6 +143,7 @@ export function renderDemoPage(kind) {
     if (retention && kind === 'privacy') root.append(retention);
     const contact = el('a', 'hotro@phocang.app', root); contact.href = 'mailto:hotro@phocang.app';
     const a = el('a', c.play, root); a.href = 'index.html';
+    a.addEventListener('click', () => { try { sessionStorage.setItem('hp3d.navIntent', String(Date.now())); } catch {} });
   };
   onLangChange(render); setLang(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'vi');
 }

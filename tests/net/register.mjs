@@ -15,5 +15,7 @@ globalThis.document = globalThis.document || {
   createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx2d, toDataURL: () => '' }),
 };
 // node 21+ đã có navigator (chỉ đọc) — không cần giả
+if (!globalThis.document.addEventListener) globalThis.document.addEventListener = () => {};
+if (!globalThis.document.removeEventListener) globalThis.document.removeEventListener = () => {};
 globalThis.window = globalThis.window || globalThis;
 globalThis.location = globalThis.location || { search: '', hostname: 'localhost' };
