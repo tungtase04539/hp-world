@@ -89,7 +89,7 @@ export function createQuestBook({ host, map2 = null, onTrack = () => {}, onClose
   render();
   return Object.freeze({
     show() { shell.hidden = false; render(); }, hide() { shell.hidden = true; },
-    render(next = {}) { data = next; render(); },
+    render(next = {}) { data = next; if (typeof next.showAll === 'boolean') showAll = next.showAll; render(); },
     setLanguage(next) { currentLang = next === 'en' ? 'en' : 'vi'; render(); },
     destroy() { shell.remove(); },
     get element() { return shell; },

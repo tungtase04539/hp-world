@@ -16,3 +16,16 @@ export function questRoute(map2, from, landmarkId) {
   const cleaned = route.map(point);
   return cleaned.every(Boolean) ? Object.freeze(cleaned) : null;
 }
+
+// Stable public NPC placement shared by server and integration; avoid stacked rigs.
+export function questNpcPublicPoints(catalog, landmarks) {
+  const counts = new Map(), result = {};
+  for (const npc of catalog ?? []) {
+    const anchor = landmarks[npc.landmarkId];
+    if (!anchor) continue;
+    const index = counts.get(npc.landmarkId) ?? 0;
+    counts.set(npc.landmarkId, index + 1);
+    result[npc.id] = { ...anchor, x: anchor.x + 6 + index * 12, z: anchor.z + 4 };
+  }
+  return result;
+}

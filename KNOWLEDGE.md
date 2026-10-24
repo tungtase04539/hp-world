@@ -1607,6 +1607,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (ĐỢT 3, Sóng E D3-10):** tích hợp opt-in `?quest3=1`, mặc định đóng; sổ tải động khi mở menu, solo không import `js/net/*`. Bảng gắn ngoài HUD vì `#hud` có `pointer-events:none`; `showAll` cần cập nhật biến riêng trong questbook, nút X gọi render trả bảng nhập môn. Server đăng ký quest/jobs, bridge chỉ tin STATE đã nhận, dwell ≥1 s, chặng sau accepted_at và xoá chứng cứ khi corrEpoch đổi. Bốn neo biển mặc định khác LM+offset, đã đo bằng browser; cần kiểm lại khi map2/landmark đổi. NPC dùng `questNpcPublicPoints` chung để tránh xếp chồng. Docker phải copy passport/mapbridge và content JSON khi đăng ký engine. **CHƯA đủ đặc tả:** một số tín hiệu T0–T13, sáu adapter nghề và ngân sách render khi bật; giữ cờ máy chủ tắt, không xem acceptance 6/6 là chứng minh toàn luồng.
+
 - **2026-10-24 (ĐỢT 3, Sóng D phản biện D3-5/7):** Hợp đồng `offered`/`accepted` quá hạn được chuyển `expired` dưới khóa tài khoản trước khi xem/nhận/hoàn tất, giải phóng chỗ nhận việc mới; đơn còn hạn không bị đổi. Hoàn tất nghề ghi ví, XP, nguồn thu gộp thực trả (`job_gross` = lương ròng sau điều chỉnh + chi phí ghim) và chi phí (`job_cost`) trong cùng transaction; dòng `job_wage` ròng trong thống kê được triệt tiêu để không đếm hai lần. Retry/concurrent chỉ trả một lần; lỗi thống kê rollback cả ví/XP/hợp đồng. T7 chỉ ghi checkpoint xe đạp 1 rồi 2; checkpoint 2 đến sớm và tín hiệu lặp không tiến bước. Kiểm PGlite 3 ca, onboarding 4 ca và acceptance hợp đồng 4 ca đều xanh; không chạy GPU.
 
 

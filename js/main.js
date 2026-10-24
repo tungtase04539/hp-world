@@ -7,7 +7,7 @@ import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, setQualityPref, IGP
 import { createTraffic } from './traffic.js';
 import { makeHumanoid } from './character.js';
 import { createVehicles } from './vehicles.js';
-import { buildNPCs } from './npcs.js';
+import { buildNPCs, questNpcEntries } from './npcs.js';
 import { buildLandmarkSigns } from './landmarks.js';
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
@@ -29,6 +29,7 @@ import * as gamehooks from './gamehooks.js';
 import { initDot1Early, initDot1 } from './dot1.js';
 // Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
 import { initDot2Early, initDot2 } from './dot2.js';
+import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
 
 // ============ Khởi tạo đồ họa ============
@@ -161,7 +162,7 @@ let net = null;
       const cfg = resolveServer();
       if (cfg) {
         net = createNet({ cfg, ui, tier: TIER, i18n: { t, tf, onLangChange }, input: { input, releaseKeys, onChatKey },
-          audioGesture: () => audio.initAudio() });
+          audioGesture: () => audio.initAudio(), quest3: new URLSearchParams(location.search).get('quest3') === '1' });
       }
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
@@ -233,7 +234,23 @@ const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
-const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS);
+const QUEST3_ON = new URLSearchParams(location.search).get('quest3') === '1';
+let quest3Content = null;
+try {
+  if (!QUEST3_ON) throw new Error('quest_disabled');
+  const names = ['tutorial', 'npcs'];
+  const entries = await Promise.all(names.map(async name => {
+    const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error('quest_content_unavailable');
+    return [name, await response.json()];
+  }));
+  quest3Content = Object.fromEntries(entries);
+} catch (_) { /* Quest content failure must never prevent free play. */ }
+const publicQuestSpots = Object.fromEntries(signs.map(s => [s.lm.id, { x: s.lm.x, z: s.lm.z }]));
+const questEntries = quest3Content ? questNpcEntries(quest3Content.npcs.npcs, publicQuestSpots, dayNight.hours) : [];
+const npcQuestPoints = questNpcPublicPoints(quest3Content?.npcs.npcs, publicQuestSpots);
+for (const entry of questEntries) Object.assign(entry, npcQuestPoints[entry.id]);
+const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS, questEntries);
 // Va chạm chung cho người & xe: collider thế giới + NPC (collider NPC trước đây push vào world.colliders SAU khi
 // chỉ mục lưới đã dựng → không bao giờ có hiệu lực, npcs.js:99 cũ).
 let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi tạo giao thông)
@@ -681,8 +698,9 @@ function handleInteract() {
   }
   if (act.kind === 'dismount') dismount();
   else if (act.kind === 'mount') mount(act.v);
-  else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); }
+  else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); gamehooks.emit('questBoard', act.lm); }
   else if (act.kind === 'npc') {
+    gamehooks.emit('questTalk', act.npc.data);
     ui.startDialogue(act.npc, (npc) => {
       if (npc.data.action === 'minigame' && !quests.quests.food) openMinigame(() => {});
     });
@@ -697,7 +715,8 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // ============ Đợt 1: móc trò chơi (D1-2/§2.9) ============
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
-  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net,
+  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, dayNight, cam,
+  signs, npcs, returning: _hadProgress, quest3Content,
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
 };
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
@@ -705,6 +724,11 @@ const gameCtx = {
 initDot1(gameCtx);
 initDot2(gameCtx);   // Đợt 2 (D2-2/§2.11): module khung Đợt 2 nhận ctx đầy đủ khi thế giới xong
 gamehooks.emit('worldReady', gameCtx);
+let quest3UI = null;
+const quest3Ready = QUEST3_ON ? import('./dot3q.js').then(m => m.init(gameCtx)).then(controller => {
+  quest3UI = controller;
+  if (started) controller.start();
+}).catch(() => { ui.toast(tx({ vi: 'Nhi?m v? t?m ngh?', en: 'Quests temporarily unavailable' })); }) : Promise.resolve();
 
 // ============ Vòng lặp chính ============
 const clock = new THREE.Clock();
@@ -944,7 +968,7 @@ function animate() {
       }
     }
 
-    updateNPCs(dt, time, pState.pos);
+    updateNPCs(dt, time, pState.pos, dayNight.hours);
     for (const fn of world.updaters) fn(dt, time);
     for (const v of vehicles) {
       if (!v.mounted && !v.land) updateVehicle(v, dt, 0, 0, time);
@@ -1254,10 +1278,11 @@ function startGame() {
   started = true;
   cam.snap = true;
   _progressToast();
+  if (quest3UI) quest3UI.start();
   if (net) net.onStart();   // MP-2: READY + đặt ở điểm xuất hiện máy chủ + khung chat
   setTimeout(() => {
     const guide = npcs.find((n) => n.data.id === 'guide');
-    if (guide) ui.startDialogue(guide);
+    if (guide && !QUEST3_ON) ui.startDialogue(guide);
   }, 700);
   // Laptop 2 GPU mà WebGL đang chạy trên iGPU (Windows gán, cờ powerPreference vô tác dụng): nhắc 1 lần.
   if (IGPU_ON_BIG_MACHINE) {
