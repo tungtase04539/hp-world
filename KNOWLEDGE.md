@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q Wave F D3-26):** A player often dwells at the pickup anchor before accepting a job. The new-accept commit now calls beginJob to rearm only that anchor's near/emitted state and discard its previous visit evidence. It never grants pickup; subsequent accepted STATE samples must establish a fresh full one-second dwell after acceptance. An accept replay does not call the hook, preserving later pickup/delivery evidence. The PGlite/world regression accepts while already at station, checks partial dwell cannot pass, completes pickup without leaving/reentering, replays accept and verifies one authoritative wage payment.
+
+
 - **2026-10-24 (DOT3Q Wave F D3-25):** app.nowMs uses performance.timeOrigin + performance.now and can be fractional. Trusted world/tutorial/paid-job events must floor serverAt at creation because engine and shared reducers require integer event timestamps. Keep the underlying clock, dwell/sample timestamps and rhythm precision unchanged; rounding up could create a future event. Fractional-clock tests now drive all online tutorial transitions (including restart and a representative paid T10 event) through the actual engine; world dwell regression checks 999.999 ms still fails and emitted event timestamps are integers. Do not loosen the shared validator to hide this integration bug.
 
 

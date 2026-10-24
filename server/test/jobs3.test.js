@@ -157,3 +157,28 @@ test('D3-13: T10 rejects paid work accepted before the lesson and allows its own
   await db.query('UPDATE onboarding SET step=11 WHERE account_id=$1',[account]);
   assert.equal(await tutorialJobEligible(db,account,contract.offerId),false,'delivery cannot change another lesson');
 });
+
+
+test('D3-26: accepting at an already visited pickup rearms dwell once; accept replay preserves proof', async t => {
+  const {db,account}=await setup(t);
+  let clock=Date.now();
+  const points=['station','postoffice'].map((id,i)=>({id,landmarkId:id,x:i*20,z:0,reachable:true,public:true}));
+  const session={accountId:account,entity:{x:0,z:0},state:'active',lastAcceptT:clock,lastActiveMs:clock,corrEpoch:0,v:{}};
+  const world=createQuest3World({content:{},points,now:()=>clock,sessions:()=>({byAccount:new Map([[account,session]])})});
+  const jobs=createJobs3({db,config:{enabled:true},balance,authority:world,now:()=>clock});
+  function pulse(ms){clock+=ms;session.lastAcceptT=clock;session.lastActiveMs=clock;return world.eventsForState(session);}
+  world.eventsForState(session);assert.equal(pulse(1100).length,1,'player visited station before taking work');
+  const contract=(await jobs.offers(account,playable)).find(o=>o.jobId==='shipper');
+  await jobs.accept(account,contract.offerId,1,playable);
+  // Pin SQL acceptance to the injected test clock, just as real app/db clocks align.
+  await db.query('UPDATE job_contracts SET accepted_at=$2 WHERE offer_id=$1',[contract.offerId,new Date(clock)]);
+  const row=()=>db.one('SELECT * FROM job_contracts WHERE offer_id=$1',[contract.offerId]);
+  assert.equal(world.verifyJob(account,await row()),null,'accept does not itself fabricate pickup');
+  assert.equal(pulse(100).length,0);assert.equal(pulse(999).length,0);
+  assert.equal(pulse(1).length,1,'a fresh full dwell works without leaving/reentering station');
+  await jobs.accept(account,contract.offerId,2,playable);
+  session.entity.x=20;world.eventsForState(session);pulse(1100);
+  assert.equal(world.verifyJob(account,await row()).verified,true,'accept retry did not erase fresh pickup');
+  pulse(60000);const paid=await jobs.finish(account,contract.offerId,3,playable);
+  assert.equal(paid.wage,39000);assert.equal((await jobs.finish(account,contract.offerId,4,playable)).replay,true);
+});

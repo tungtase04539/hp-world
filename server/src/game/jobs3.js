@@ -67,17 +67,20 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
     if (config.enabled !== true) fail('unsupported', 404);
     if (!Number.isSafeInteger(reqId) || reqId < 0 || reqId > 65535) fail('bad_request', 400);
     if (ctx?.canPlay !== true || ctx?.dailyLimitReached === true) fail('not_eligible');
-    return db.tx(async q => {
+    const result = await db.tx(async q => {
       // The account row serializes simultaneous accepts, including requests on other workers.
       await lockAndExpire(q, account);
       const current = await q.one('SELECT job_id,status,revision,expires_at FROM job_contracts WHERE account_id=$1 AND offer_id=$2 FOR UPDATE', [account, offerId]);
       if (!current || !jobAvailable(current.job_id, flags()) || new Date(current.expires_at).getTime() <= now()) fail('not_eligible');
-      if (current.status === 'accepted') return { offerId, revision: Number(current.revision), accepted: true };
+      if (current.status === 'accepted') return { offerId, revision: Number(current.revision), accepted: true, fresh: false };
       if (current.status !== 'offered') fail('not_eligible');
       if (await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' LIMIT 1", [account])) fail('not_eligible');
       const accepted = await q.one("UPDATE job_contracts SET status='accepted',accepted_at=now(),revision=revision+1 WHERE account_id=$1 AND offer_id=$2 RETURNING revision", [account, offerId]);
-      return { offerId, revision: Number(accepted.revision), accepted: true };
+      return { offerId, revision: Number(accepted.revision), accepted: true, fresh: true };
     });
+    if (result.fresh) await authority.beginJob?.(account, await owned(account, offerId), ctx);
+    const { fresh, ...response } = result;
+    return response;
   }
   async function work(account, intent, ctx) {
     if (config.enabled !== true) fail('unsupported', 404);

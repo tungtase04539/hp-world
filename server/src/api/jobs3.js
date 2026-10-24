@@ -17,6 +17,7 @@ export async function register(app) {
   const content = app.has('quest3Content') ? app.get('quest3Content') : await loadQuest3Content();
   // Feature registration order is fixed by main; resolve authority only when a request arrives.
   const authority = {
+    beginJob: (...args) => app.has('quest3World') ? app.get('quest3World').beginJob?.(...args) : null,
     planJob: (...args) => app.has('quest3Authority') ? app.get('quest3Authority').planJob?.(...args) : null,
     performJob: (...args) => app.has('quest3World') ? app.get('quest3World').performJob?.(...args) : null,
     verifyJob: (...args) => app.has('quest3Authority') ? app.get('quest3Authority').verifyJob?.(...args) : null,

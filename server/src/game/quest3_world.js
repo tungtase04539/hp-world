@@ -90,6 +90,17 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     return { route: route.map((p, i) => ({ ...p, work: jobId === 'quancoc' ? [work[i]] : work })),
       routeDistanceM: route.slice(1).reduce((n, p, i) => n + distance(route[i], p), 0) };
   }
+  function beginJob(account, contract) {
+    const s = sessions?.()?.byAccount.get(account);
+    if (!s || contract?.status !== 'accepted') return;
+    const first = contract.route?.[0]?.landmarkId;
+    if (!first || !byId.has(first)) return;
+    const r = record(s);
+    // A pre-acceptance visit cannot prove pickup. Re-arm the first anchor;
+    // only subsequent accepted STATEs and a new full dwell establish work.
+    r.near.delete(first); r.emitted.delete(first);
+    r.visits = r.visits.filter(visit => visit.id !== first);
+  }
   function performJob(account, contract, intent) {
     const s = sessions?.()?.byAccount.get(account), t = now();
     if (!s?.entity || s.state !== 'active' || s.v?.pending || !Number.isFinite(s.lastAcceptT) || t - s.lastAcceptT > 2000) return null;
@@ -154,7 +165,7 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     if (plan.route.some(p => p.work.length) && r.work.get(contract.offer_id)?.index !== plan.route.length) return null;
     return { verified: true, afkMs: Math.max(0, now() - s.lastActiveMs), corrected: false, teleported: false };
   }
-  return Object.freeze({ resolveTarget: targetPoint, eventsForState, perform, planJob, performJob, verifyJob,
+  return Object.freeze({ resolveTarget: targetPoint, eventsForState, perform, planJob, beginJob, performJob, verifyJob,
     verifiedContext: () => ({}) });
 }
 
