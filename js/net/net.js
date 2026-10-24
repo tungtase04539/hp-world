@@ -1640,6 +1640,17 @@ function build(deps) {
     get conn() { return conn; },
     get online() { return mode === 'online'; },
     qaOn: QA_ON,     // main.js: __hp.teleport khi đang online chỉ cho localhost / ?qa=1
+    async demo(path, method = 'GET', body) {
+      try {
+        const token = await session.accessToken();
+        if (!token) return { ok: false, error: 'unauthorized' };
+        const r = await fetch(cfg.http + '/v1/demo/' + path, {
+          method, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(10000),
+        });
+        return { ...await r.json(), ok: r.ok };
+      } catch { return { ok: false, error: 'network' }; }
+    },
     chat: () => chat,
     ra: () => ra,
     // D1-13 (§2.10) — API giữa mạng và mọi UI xã hội. Không ném; máy chủ là trọng tài cho mọi quyết định.

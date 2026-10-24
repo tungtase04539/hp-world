@@ -27,6 +27,8 @@ import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
 import { initDot1Early, initDot1 } from './dot1.js';
+import { initDemoFeedback } from './demo_feedback.js';
+import { installDemoDiagnostics } from './demo_diagnostics.js';
 // Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
 import { initDot2Early, initDot2 } from './dot2.js';
 import { questNpcPublicPoints } from './quest_mapbridge.js';
@@ -173,6 +175,7 @@ let net = null;
 }
 // Đợt 1 (D1-2/§2.9): móc sớm lúc màn tiêu đề (trước khi dựng thế giới). ctxEarly = { ui, net, input, isTouch };
 // js/dot1.js bọc try/catch RIÊNG từng module nên lỗi một module không chặn module khác, không làm hỏng game.
+installDemoDiagnostics(body => net?.demo?.('errors','POST',body));
 initDot1Early({ ui, net, input, isTouch: () => input.isTouch });
 // Đợt 2 (D2-2/§2.11): khung client — phần solo (tĩnh) + phần online (dot2.js import động khi net khác null).
 initDot2Early({ ui, net, input, isTouch: () => input.isTouch });
@@ -720,13 +723,14 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
   scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, dayNight, cam,
-  signs, npcs, questEntries, returning: _hadProgress, quest3Content,
+  signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys,
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
 };
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
 initDot1(gameCtx);
 initDot2(gameCtx);   // Đợt 2 (D2-2/§2.11): module khung Đợt 2 nhận ctx đầy đủ khi thế giới xong
+initDemoFeedback(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
 let quest3UI = null;
 let quest3Go;
@@ -1071,6 +1075,7 @@ function animate() {
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);
+  gamehooks.emit('rendered');
   if (!_firstFrameAt) { _firstFrameAt = performance.now(); _T.firstRenderMs = Math.round(_firstFrameAt - _f0); }
 }
 let _warm = false, _firstFrameAt = 0;

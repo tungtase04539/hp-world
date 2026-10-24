@@ -168,7 +168,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     ring.push(line);
     if (line.ref != null) byRef.set(line.ref, line);
     while (ring.length > POLICY.RING) { const old = ring.shift(); if (byRef.get(old.ref) === old) byRef.delete(old.ref); }
-    pending.push(line);
+    // D2: only report snapshots persist player words. Ordinary chat stays in RAM.
+    if (!config?.demoReportOnly) pending.push(line);
     return line;
   }
   function newRef() { const r = nextRef >>> 0 || 1; nextRef = (r + 1) >>> 0 || 1; return r; }
@@ -247,7 +248,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const anchor = raw && raw.accountId === targetId && (sys || insider(raw, reporterId)) && Math.abs(now() - raw.at) <= POLICY.EVIDENCE_MS ? raw : null;
     const other = sys && anchor && anchor.channel === CHANNEL.DM ? anchor.toAccount : reporterId;
     const T = anchor ? anchor.at : now();
-    const W = POLICY.CONTEXT_WINDOW_MS;
+    const W = config?.demoReportOnly ? 30000 : POLICY.CONTEXT_WINDOW_MS;
     const isDm = !!anchor && anchor.channel === CHANNEL.DM;
     const isBench = !!anchor && anchor.channel === CHANNEL.BENCH;
     // Đợt 2 (§0.1 "Kênh"): the game channel a report context belongs to — the anchor's line when it is known, else the
@@ -322,6 +323,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         && (l.accountId === targetId || (reporterId && l.accountId === reporterId) || l.channel === CHANNEL.SYSTEM
           || (center && Number.isFinite(l.x) && (l.x - center.x) ** 2 + (l.z - center.z) ** 2 <= R2)));
     }
+    if(config?.demoReportOnly)rel=rel.filter(l=>Math.abs(l.at-T)<=W);
     const score = (l) => (l.at <= T ? T - l.at : (l.at - T) * 2);
     rel.sort((a, b) => score(a) - score(b));
     return rel.slice(0, POLICY.CONTEXT_LINES).sort((a, b) => a.at - b.at).map((l) => ({
@@ -642,6 +644,38 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     return reject(reason, code, retryAfterMs, { ref: line.ref, flagged: true, support: true });
   }
 
+  async function recheckReports(target, reportId, t = now()) {
+    const check = async () => {
+      // ≥ 3 distinct reporters with evidence (distinct accounts AND distinct public IPs) in 10 min → automatic mute
+      const c = await db.one(`SELECT count(DISTINCT reporter_id)::int AS n,
+          count(DISTINCT COALESCE(reporter_ip, reporter_id::text))::int AS nip,
+          COALESCE(bool_or(reporter_trusted), false) AS trusted
+        FROM reports WHERE target_id = $1 AND source = 'player' AND counts AND status <> 'dismissed' AND at > $2`,
+      [target, new Date(t - POLICY.REPORT_WINDOW_MS)]);
+      const n = Math.min(c.n, c.nip);
+      if (n >= POLICY.REPORT_THRESHOLD && remaining(target, 'mute') === 0 && remaining(target, 'shadow') === 0) {
+        // mark BEFORE the sanction: its bus event reaches the player synchronously and the owner queue must already
+        // show these reports at the top by then
+        await db.query(`UPDATE reports SET escalated = true WHERE target_id = $1 AND source = 'player' AND counts
+          AND status <> 'dismissed' AND at > $2`, [target, new Date(t - POLICY.REPORT_WINDOW_MS)]);
+        const why = `${n} người báo cáo trong 10 phút`;
+        if (c.trusted) {
+          await autoSanction(target, 'auto_report', why, reportId);
+        } else {
+          // no trusted reporter among them (the first-night case): temporary 10-minute lock only, never the ladder
+          await sanction({ accountId: target, kind: 'mute', ms: POLICY.LADDER[0].ms, reason: why, source: 'auto_report', reportId: reportId, actor: 'system' });
+          alerts?.send('automute', `Tự động khoá chat tạm thời 10 phút một người chơi (${why}) do báo cáo từ người báo cáo mới. Các báo cáo đã được đưa lên đầu hàng chờ quản trị — hãy xem ngay.`).catch(() => {});
+        }
+      }
+    };
+    const run = (escalating.get(target) || Promise.resolve()).then(check).catch((e) => {
+      log?.warn('report escalation failed', { targetId: target, reportId: reportId, err: e.message });
+    });
+    escalating.set(target, run);
+    await run;
+    if (escalating.get(target) === run) escalating.delete(target);
+  }
+
   const chat = {
     POLICY,
 
@@ -756,6 +790,12 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       return { ok: true, deliverText: f.text, shadow, reason: null, code: CHAT_CODE.OK, ref: line.ref, flagged: f.flag, support: f.support, retryAfterMs: 0 };
     },
 
+    async countVoiceReport(reportId) {
+      const row = await db.one(`UPDATE reports r SET evidence=true,counts=true WHERE id=$1 AND source='player'
+        AND EXISTS (SELECT 1 FROM demo_voice_evidence e WHERE e.report_id=r.id) RETURNING target_id`,[reportId]);
+      if(row) await recheckReports(row.target_id,reportId);
+    },
+
     async report(reporterSession, targetAccountId, reason, chatRef = 0) {
       const rep = reporterSession?.accountId;
       if (!rep) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
@@ -850,35 +890,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       // the ladder later); simply SKIPPING a check while another is in flight would instead lose the deciding report when
       // the in-flight check counted before that report's row existed. The report row is already queued: an escalation
       // failure must not turn the player's report into an error.
-      const check = async () => {
-        // ≥ 3 distinct reporters with evidence (distinct accounts AND distinct public IPs) in 10 min → automatic mute
-        const c = await db.one(`SELECT count(DISTINCT reporter_id)::int AS n,
-            count(DISTINCT COALESCE(reporter_ip, reporter_id::text))::int AS nip,
-            COALESCE(bool_or(reporter_trusted), false) AS trusted
-          FROM reports WHERE target_id = $1 AND source = 'player' AND counts AND status <> 'dismissed' AND at > $2`,
-        [target, new Date(t - POLICY.REPORT_WINDOW_MS)]);
-        const n = Math.min(c.n, c.nip);
-        if (n >= POLICY.REPORT_THRESHOLD && remaining(target, 'mute') === 0 && remaining(target, 'shadow') === 0) {
-          // mark BEFORE the sanction: its bus event reaches the player synchronously and the owner queue must already
-          // show these reports at the top by then
-          await db.query(`UPDATE reports SET escalated = true WHERE target_id = $1 AND source = 'player' AND counts
-            AND status <> 'dismissed' AND at > $2`, [target, new Date(t - POLICY.REPORT_WINDOW_MS)]);
-          const why = `${n} người báo cáo trong 10 phút`;
-          if (c.trusted) {
-            await autoSanction(target, 'auto_report', why, row.id);
-          } else {
-            // no trusted reporter among them (the first-night case): temporary 10-minute lock only, never the ladder
-            await sanction({ accountId: target, kind: 'mute', ms: POLICY.LADDER[0].ms, reason: why, source: 'auto_report', reportId: row.id, actor: 'system' });
-            alerts?.send('automute', `Tự động khoá chat tạm thời 10 phút một người chơi (${why}) do báo cáo từ người báo cáo mới. Các báo cáo đã được đưa lên đầu hàng chờ quản trị — hãy xem ngay.`).catch(() => {});
-          }
-        }
-      };
-      const run = (escalating.get(target) || Promise.resolve()).then(check).catch((e) => {
-        log?.warn('report escalation failed', { targetId: target, reportId: row.id, err: e.message });
-      });
-      escalating.set(target, run);
-      await run;
-      if (escalating.get(target) === run) escalating.delete(target);
+      await recheckReports(target, row.id, t);
       return { ok: true, code: REPORT_CODE.OK, reportId: row.id };
     },
 
@@ -1060,8 +1072,16 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     flush,
     async init() {
       if (db) {
-        const r = await db.one('SELECT ref FROM chat_log ORDER BY id DESC LIMIT 1');
+        const r = config?.demoReportOnly
+          ? await db.one(`SELECT max(ref) AS ref FROM (
+              SELECT ref FROM chat_log UNION ALL SELECT chat_ref AS ref FROM reports WHERE chat_ref IS NOT NULL
+              UNION ALL SELECT (e->>'ref')::bigint AS ref FROM reports CROSS JOIN jsonb_array_elements(context) e
+              WHERE e->>'ref' ~ '^[0-9]{1,10}$') refs`)
+          : await db.one('SELECT ref FROM chat_log ORDER BY id DESC LIMIT 1');
         nextRef = r ? ((Number(r.ref) + 1) >>> 0) || 1 : 1;
+        if(config?.demoReportOnly) await db.query(`DELETE FROM chat_log c WHERE NOT EXISTS (
+          SELECT 1 FROM reports r WHERE r.chat_ref=c.ref OR EXISTS (
+            SELECT 1 FROM jsonb_array_elements(r.context) e WHERE e->>'ref'=c.ref::text))`);
         await loadSanctions();
       }
       return chat.reloadLists('system', 'load');

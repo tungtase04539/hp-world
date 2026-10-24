@@ -1,5 +1,5 @@
 // Single integration owner: optional quest failure never blocks the world.
-import { on, addInteraction } from './gamehooks.js';
+import { on, emit, addInteraction } from './gamehooks.js';
 import { lang, onLangChange, tx } from './i18n.js';
 import { createTutorialSolo } from './quest3_solo_tutorial.js';
 import { createOnboardingPanel } from './ui/onboarding3.js';
@@ -79,7 +79,7 @@ export async function init(ctx) {
       const { createQuestBook, questAction } = await import('./ui/questbook3.js');
       if (!book) book = createQuestBook({ host, lang, map2: ctx.questMap2 ?? null, onClose: render, onAction: async (kind, q) => {
         if (busy) return; busy = true;
-        try { await questAction(kind, q, { qnet, solo, gameHour: ctx.dayNight.hours }); render(); } catch (_) { unavailable(); } finally { busy = false; }
+        try { await questAction(kind, q, { qnet, solo, gameHour: ctx.dayNight.hours }); emit('demo:quest',{id:q.id,action:kind}); render(); } catch (_) { unavailable(); } finally { busy = false; }
       } });
       if (!online && !ctx.quest3Content.main) {
         const entries = await Promise.all(['main', 'side', 'daily', 'weekly', 'jobs', 'collections'].map(async name => {
@@ -160,6 +160,7 @@ export async function init(ctx) {
           try {
             const r = await (accepted ? qnet.finishJob(offer.offerId) : qnet.acceptJob(offer.offerId));
             if (!r?.ok) { unavailable(); return; }
+            emit('demo:job',{id:offer.jobId ?? offer.job_id ?? 'unknown',action:accepted?'finish':'accept'});
             await qnet.sync();
             const next = await qnet.jobs(); if (next?.ok) offers = next.data.jobs ?? [];
             renderMenu();

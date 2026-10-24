@@ -118,6 +118,38 @@ $('#logoutBtn').addEventListener('click', async () => { try { await api('POST', 
 
 // ---- tabs -------------------------------------------------------------------------------------------------------
 const loaders = {};
+loaders.demo = async () => {
+  try {
+    const r=await api('GET','/admin/api/demo');
+    const root=$('#demoSummary'); clear(root);
+    const table=(title,rows,keys) => {
+      root.append(h('h3',{},title)); const t=h('table',{},h('thead',{},h('tr',{},keys.map(k=>h('th',{},k)))));
+      const body=h('tbody'); for(const row of rows) body.append(h('tr',{},keys.map(k=>h('td',{},String(row[k]??'')))));t.append(body);root.append(t);
+    };
+    table('Góp ý mới',r.feedback,['id','at','kind','description','status']);
+    for(const f of r.feedback) root.append(h('button',{onclick:async()=>{
+      try {const d=await api('GET','/admin/api/demo/feedback/'+f.id);const box=$('#demoDetail');
+        clear(box,h('h3',{},'Góp ý #'+f.id),h('p',{},d.description),h('pre',{},JSON.stringify(d.diagnostics,null,2)));
+        if(d.screenshot) box.append(h('img',{src:d.screenshot,alt:'Ảnh game gửi kèm',width:640}));
+        for(const status of ['reviewed','resolved'])box.append(h('button',{onclick:async()=>{try{await api('POST','/admin/api/demo/feedback/'+f.id,{status});loaders.demo();}catch(e){fail(e);}}},status==='reviewed'?'Đã xem':'Đã xử lý'));
+      } catch(e){fail(e);}
+    }},'Xem #'+f.id));
+    table('Lỗi theo tần suất',r.errors,['hits','version','message','last_at']);
+    table('Khảo sát theo ngày',r.survey,['day','n','score','will_return']);
+    table('Câu trả lời khảo sát',r.surveyAnswers,['day','score','favorite','annoyance','will_return']);
+    table('Người mới và quay lại theo ngày chơi đầu tiên (số tuyệt đối; chỉ kết luận khi mature=true)',r.retention,['day','new_players','returning_players','d1','d1_mature','d3','d3_mature','d7','d7_mature']);
+    root.append(h('h3',{},'Phiên có đồng ý — xem lại sự kiện'));
+    for(const s of r.sessions) root.append(h('button',{onclick:async()=>{
+      try {const events=await api('GET','/admin/api/demo/replay/'+s.id);clear($('#demoDetail'),h('h3',{},'Phiên '+s.at),
+        h('ol',{},events.map(e=>h('li',{},e.at+' '+JSON.stringify(e.event)))));}catch(e){fail(e);}
+    }},s.at));
+    const day=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+    const q=await api('GET','/admin/api/quest3/metrics?day='+day);
+    table('Bước nhập môn bị kẹt',q.tutorial.steps,['step','players','stuck']);
+    table('Nghề đầu tiên được chọn',q.firstJobs,['job_id','players']);
+  }catch(e){fail(e);}
+};
+$('#demoRefresh').addEventListener('click',()=>loaders.demo());
 let currentTab = 'overview';
 function openTab(name) {
   currentTab = name;
@@ -370,6 +402,11 @@ function reportCard(rep) {
       rep.open_on_target > 1 ? h('span', { class: 'pill bad' }, `${rep.open_on_target} báo cáo đang chờ về người này`) : null,
       sanctionPills(rep.sanction)),
     ctx.length ? h('div', { class: 'ctx' }, ctx) : h('p', { class: 'muted small' }, 'Không có dòng chat nào quanh thời điểm báo cáo.'),
+    h('button',{onclick:async ev=>{
+      try {const v=await api('GET','/admin/api/demo/voice/'+rep.id);if(!v){toast('Không có bằng chứng mic.');return;}
+        const host=ev.target.parentNode;for(const s of v.audio) host.append(h('audio',{controls:true,src:'data:'+v.mime+';base64,'+s}));ev.target.disabled=true;
+      }catch(e){fail(e);}
+    }},'Nghe bằng chứng mic (nếu có)'),
     rep.status === 'open'
       ? h('div', { class: 'actions' }, actionBar(act), h('button', { onclick: () => act('dismiss') }, 'Bỏ qua'))
       : h('p', { class: 'muted small' }, `Đã ${rep.status === 'dismissed' ? 'bỏ qua' : 'xử lý'} (${rep.resolution || ''}) lúc ${dt(rep.resolved_at)} bởi ${rep.resolved_by || '?'}`));

@@ -68,6 +68,7 @@ async function anonymiseReports(q, accountId, out) {
 }
 
 export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
+  if (app.has('demoFeedback')) await app.get('demoFeedback').erase(accountId);
   const sessions = app.has('sessions') ? app.get('sessions') : null;
   const chat = app.has('chat') ? app.get('chat') : null;
 
@@ -136,6 +137,10 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
   //    once more (all idempotent) and kick again (a session may have joined while the tombstone was being written).
   try { await app.db.tx((q) => anonymiseReports(q, accountId, out)); } catch (e) { app.log?.warn?.('erase second pass failed', { err: e.message }); }
   try { if (sessions) sessions.kick(accountId, KICK_REASON.ACCOUNT_DELETED); } catch { /* already gone */ }
+  if (app.has('demoFeedback')) {
+    await app.get('demoFeedback').erase(accountId);
+    await app.db.query('DELETE FROM demo_consent WHERE account_id=$1',[accountId]);
+  }
   try { app.bus?.emit?.('account:deleted', { accountId }); } catch { /* a listener error never fails the erase */ }
   return out;
 }

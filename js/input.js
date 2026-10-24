@@ -61,7 +61,7 @@ function recompute() {
 }
 
 // Phím gõ vào ô nhập (ô chat, biệt danh…) không được điều khiển nhân vật
-const typing = (e) => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
+const typing = (e) => { const t = e.target; return !!document.querySelector('#demoFeedbackDialog[open]') || t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
 
 // MP-2 C1: phím mở chat (T hoặc /). Enter đang là TƯƠNG TÁC nên không dùng để mở chat. main/net đăng ký callback;
 // callback trả true = đã mở chat (phím bị nuốt: ký tự '/' hay 't' không lọt vào ô nhập vừa focus).
