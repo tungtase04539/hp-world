@@ -1611,6 +1611,33 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 — NPC4/N4 pilot theo nghề (npc4):** được chủ dự án duyệt 6 mẫu P1–P6,
+  trần 600 Meshy credit + $8 ảnh, chưa nối game/push/phát hành. Công cụ và hướng dẫn:
+  `tools/npc4/README.md`; tài sản nặng/biên nhận nằm ngoài Git tại
+  `C:/Users/Admin/hp-world-work/npc4/`. 24 concept rời bằng GPT Image Sunburst medium
+  1024×1536 thực chi **$0,27308**. Meshy 7.1 standard multi-image/PBR/A-pose →
+  remesh target 6.500 → rig 24 xương → clip nghề, hai Retexture/gốc; xuất near ≤6.900,
+  LOD ≤1.900 tam giác trước đồ rời, 2 hình đầu/gốc. `content/npc4/dialogue.json` có
+  4 câu VI/EN tự viết/người; preset là ứng viên, không giả nhận duyệt nhận nghề của 5 người.
+  **Bẫy API/DCC:** rig có thể tách thêm seam vertex nhưng vẫn giữ corner UV; kiểm số
+  góc tam giác và UV từng corner thay vì đòi vertex count của Retexture bằng rig.
+  Animation GLB có thể mất normal/roughness nên phục hồi material rig sau kiểm UV.
+  Khi chuẩn hoá trọng số Blender, chép `(group, weight)` thành tuple trước khi sửa
+  vertex group; RNA group references có thể mất hiệu lực ngay sau `add/remove`.
+  Socket bàn tay dùng bone **head** (cổ tay), không dùng terminal bone tail do
+  Blender tự suy: đã đo tail lệch hàng chục mét dù skin đúng. Windows có thể giữ
+  `archive-manifest.json` trong chốc lát; retry rename cục bộ EPERM/EACCES/EBUSY
+  tối đa 2 giây, không retry POST và không bỏ kiểm hash để né lỗi.
+  Render qua gpulock và lệnh `.sh`; export CPU không dựng hình có thể làm khi GPU bận.
+  Kết quả cuối/credit/kiểm GLB: `docs/npc4/PILOT_REPORT.json`; không suy perf game hoặc
+  độ trượt chân/contact đạt chuẩn từ ảnh/clip pilot.
+  Meshy thực chi **482/600 credit** cho 46 task thành công; không mua thêm gói.
+  Bản near dùng màu 1K, normal/ORM 512; LOD dùng màu 512, normal/ORM 256, PNG.
+  Preview cuối dùng Cycles CPU 16 sample/denoise, 8 thread khi GPU chung bận;
+  không có số đo GPU game. Clip dưỡng sinh bỏ đoạn squat ngoài ý định bằng nửa
+  đầu + đảo nhịp, khóa chân giải hai khớp theo joint head. Ảnh tĩnh phải đo bbox
+  ở REST: glTF có thể tự bật clip ngồi đầu tiên, làm camera cận mặt nhắm vào ngực.
+
 - **2026-10-24 (DOT3Q Wave F D3-19):** Admin overview now consumes /admin/api/quest3/metrics?day=YYYY-MM-DD&days=1..31 under the existing admin session. The history card lists daily tutorial entries, completions, uninterrupted-without-skip 20-30 minute completions and stuck counts; selecting a day shows T0-T13 current step, cumulative skip and stuck counts as of Vietnam day end. Labels explain that server elapsed duration includes disconnections, stuck means 24 hours without transition, and legacy missing entry timestamps remain explicit. Only anonymous aggregate data is rendered with text nodes. Validation: node --check server/admin/admin.js; metrics + safety_admin tests 15/15.
 
 
