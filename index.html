@@ -3,14 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Hải Phòng 3D — Thành phố Hoa Phượng Đỏ</title>
+<title>Phố Cảng — Thành phố Hoa Phượng Đỏ</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="application-name" content="Phố Cảng">
+<meta name="apple-mobile-web-app-title" content="Phố Cảng">
+<link rel="stylesheet" href="css/demo.css">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="description" content="Khám phá trung tâm Hải Phòng dựng 1:1 từ bản đồ thật — Nhà hát lớn, Quán hoa, tượng Nữ tướng Lê Chân, Đền Nghè, chợ Sắt và hàng trăm con phố.">
 <meta name="theme-color" content="#c62828">
 <!-- Chia sẻ mạng xã hội (Facebook/Zalo/X): trước đây dán link ra chỉ hiện URL trơ -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Hải Phòng 3D — Thành phố Hoa Phượng Đỏ">
+<meta property="og:title" content="Phố Cảng — Thành phố Hoa Phượng Đỏ">
 <meta property="og:description" content="Dạo bộ, chạy xe máy, chèo thuyền giữa trung tâm Hải Phòng dựng 1:1 từ bản đồ thật.">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
@@ -40,8 +44,8 @@
 <!-- Title screen -->
 <div id="titleScreen">
   <div class="title-inner">
-    <div class="title-flower">🌺</div>
-    <h1 data-i18n="title">Hải Phòng 3D</h1>
+    <div class="title-flower" aria-hidden="true">⌁</div>
+    <h1 data-i18n="title">Phố Cảng</h1>
     <h2 data-i18n="subtitle">Thành phố Hoa Phượng Đỏ</h2>
     <p data-i18n="intro">Dạo bộ, chạy xe máy giữa trung tâm Hải Phòng dựng 1:1 từ bản đồ thật.</p>
     <div class="controls-hint">
@@ -149,5 +153,6 @@
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/jsm/" } }</script>
 <!-- D0-12: cổng chặn vòng lặp tải lại (iOS) — tự import ./main.js khi máy không ở vòng lặp. Importmap phải đứng trước. -->
 <script type="module" src="js/bootguard.js"></script>
+<script type="module">import { initDemo } from "./js/demo.js"; initDemo();</script>
 </body>
 </html>

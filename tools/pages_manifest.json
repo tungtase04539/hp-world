@@ -68,6 +68,14 @@
     {
       "glob": "assets/icons/icon-maskable-512.png",
       "why": "Đợt 0 (D0-11): biểu tượng PWA maskable — manifest.json (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "terms.html",
+      "why": "D5 bilingual demo page"
+    },
+    {
+      "glob": "download.html",
+      "why": "D5 bilingual demo page"
     }
   ],
   "exclude": [

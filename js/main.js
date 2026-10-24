@@ -49,7 +49,7 @@ const _probe = document.createElement('canvas');
 if (!_probe.getContext('webgl2') && !_probe.getContext('webgl')) {
   document.body.innerHTML = '<div style="font:16px/1.6 system-ui;padding:32px;max-width:640px;margin:auto;color:#eee;background:#1a1a1f;height:100vh">'
     + '<h2>😕 Trình duyệt chưa bật WebGL</h2>'
-    + '<p>Hải Phòng 3D cần WebGL để dựng hình. Thử: cập nhật trình duyệt, bật “tăng tốc phần cứng” '
+    + '<p>Phố Cảng cần WebGL để dựng hình. Thử: cập nhật trình duyệt, bật “tăng tốc phần cứng” '
     + '(Cài đặt → Hệ thống), hoặc mở bằng Chrome/Edge/Safari bản mới.</p>'
     + '<p style="opacity:.7">Browser does not support WebGL. Please update your browser or enable hardware acceleration.</p></div>';
   throw new Error('WebGL không khả dụng');

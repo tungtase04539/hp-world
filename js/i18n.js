@@ -3,6 +3,7 @@
 // từ điển dưới đây — t()/tf() nhìn thấy mọi khoá mới như khoá cũ.
 import { VI as VI_DOT1, EN as EN_DOT1 } from './i18n_dot1.js';
 import { VI as VI_DOT2, EN as EN_DOT2 } from './i18n_dot2.js';   // Đợt 2 (D2-2, DOT2_SPEC §2.9) — cùng cách gộp
+export const dictionaries = {};
 export let lang = 'vi';
 
 // Chữ trong từ điển có thể chứa biến {N} {F}... (số địa danh/hoa thật của giai đoạn — quests.js đặt qua setVars).
@@ -13,7 +14,7 @@ const fill = (s) => (typeof s === 'string' && s.includes('{') ? s.replace(/\{(\w
 
 const dict = {
   vi: {
-    title: 'Hải Phòng 3D',
+    title: 'Phố Cảng',
     subtitle: 'Thành phố Hoa Phượng Đỏ',
     intro: 'Dạo bộ, chạy xe máy giữa trung tâm Hải Phòng dựng 1:1 từ bản đồ thật: Nhà hát lớn, Quán hoa, chợ Sắt, nhà thờ lớn, ga, bưu điện, bờ sông Cấm và cầu Hoàng Văn Thụ.',
     start: '▶ Bắt đầu khám phá',
@@ -180,8 +181,8 @@ const dict = {
     ageOpt_14_15: '14–15 tuổi',
     ageOpt_16_17: '16–17 tuổi',
     ageOpt_18: 'Từ 18 tuổi trở lên',
-    ageBlocked: 'Hải Phòng 3D dành cho người từ 12 tuổi trở lên. Cảm ơn bạn đã ghé thăm! Khi đủ 12 tuổi, bạn quay lại chơi cùng mọi người nhé.',
-    mpErr_age_blocked: 'Hải Phòng 3D dành cho người từ 12 tuổi trở lên. Cảm ơn bạn đã ghé thăm! Khi đủ 12 tuổi, bạn quay lại chơi cùng mọi người nhé.',
+    ageBlocked: 'Phố Cảng dành cho người từ 16 tuổi trở lên. Cảm ơn bạn đã ghé thăm! Khi đủ 16 tuổi, bạn quay lại chơi cùng mọi người nhé.',
+    mpErr_age_blocked: 'Phố Cảng dành cho người từ 16 tuổi trở lên. Cảm ơn bạn đã ghé thăm! Khi đủ 16 tuổi, bạn quay lại chơi cùng mọi người nhé.',
     mpErr_age_band_required: 'Bạn hãy chọn nhóm tuổi trước khi vào thành phố.',
     mpErr_bad_age_band: 'Nhóm tuổi không hợp lệ — hãy chọn lại.',
     mpErr_age_change_denied: 'Nhóm tuổi đã khai chỉ có thể giữ nguyên hoặc chọn nhóm nhỏ hơn.',
@@ -234,11 +235,11 @@ const dict = {
     delErr_rate_limited: 'Bạn vừa gửi nhiều lần. Hãy thử lại sau ít phút.',
     delErr_unauthorized: 'Máy chủ không còn tài khoản này (có thể đã được xoá).',
     delErr_banned: 'Tài khoản này đang bị cấm chơi nên hiện chưa gửi được yêu cầu xoá từ trong game.',
-    delGone: 'Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Hải Phòng 3D!',
+    delGone: 'Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Phố Cảng!',
     mpKick_9: ' (tài khoản đã được xoá theo yêu cầu)',
   },
   en: {
-    title: 'Hai Phong 3D',
+    title: 'Pho Cang — Port Town',
     subtitle: 'City of Red Flamboyant Flowers',
     intro: 'Walk and ride a motorbike through downtown Hai Phong, built 1:1 from real map data: the Opera House, Flower Kiosks, Sat market, cathedral, station, post office, the Cam riverside and Hoang Van Thu bridge.',
     start: '▶ Start exploring',
@@ -405,8 +406,8 @@ const dict = {
     ageOpt_14_15: '14–15 years old',
     ageOpt_16_17: '16–17 years old',
     ageOpt_18: '18 and over',
-    ageBlocked: 'Hai Phong 3D is for players aged 12 and up. Thanks for visiting! Come back and play with everyone when you turn 12.',
-    mpErr_age_blocked: 'Hai Phong 3D is for players aged 12 and up. Thanks for visiting! Come back and play with everyone when you turn 12.',
+    ageBlocked: 'Pho Cang — Port Town is for players aged 16 and up. Thanks for visiting! Come back and play with everyone when you turn 16.',
+    mpErr_age_blocked: 'Pho Cang — Port Town is for players aged 16 and up. Thanks for visiting! Come back and play with everyone when you turn 16.',
     mpErr_age_band_required: 'Please choose your age group before entering the city.',
     mpErr_bad_age_band: 'Invalid age group — please choose again.',
     mpErr_age_change_denied: 'A declared age group can only stay the same or go down.',
@@ -437,7 +438,7 @@ const dict = {
     chatMode_5: 'Typing is temporarily turned off on the server; everyone is using preset phrases.',
     chatMode_6: 'Declare your age group on the main screen to use the full chat features.',
     // ---- D0-12: data policy + reload-loop dialog (js/bootguard.js) ----
-    privacyLink: 'Privacy & data (in Vietnamese)',
+    privacyLink: 'Privacy & data',
     reloadLoopTitle: 'Reloading again and again',
     reloadLoopBody: 'This page has been reloaded several times — your device may be low on memory. Close some tabs and other apps, then try again.',
     reloadLoopRetry: 'Try again',
@@ -458,7 +459,7 @@ const dict = {
     delErr_rate_limited: 'You have sent this several times. Please try again in a few minutes.',
     delErr_unauthorized: 'The server no longer has this account (it may already be deleted).',
     delErr_banned: 'This account is banned, so the deletion request cannot be sent from the game for now.',
-    delGone: 'Your account has been deleted as requested. Thank you for playing Hai Phong 3D!',
+    delGone: 'Your account has been deleted as requested. Thank you for playing Pho Cang — Port Town!',
     mpKick_9: ' (account deleted on request)',
   },
 };
@@ -469,6 +470,8 @@ Object.assign(dict.vi, VI_DOT1);
 Object.assign(dict.en, EN_DOT1);
 Object.assign(dict.vi, VI_DOT2);
 Object.assign(dict.en, EN_DOT2);
+
+Object.assign(dictionaries, dict);
 
 export function t(key) {
   return fill((dict[lang] && dict[lang][key]) ?? dict.vi[key] ?? key);
