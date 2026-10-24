@@ -49,7 +49,9 @@ export function createWeather(scene, world, dayNight, net, footprints) {
   if(qa&&STATES.includes(resolve(q.get('weather')))) forced=resolve(q.get('weather'));
   if(qa&&q.get('weather')==='off') enabled=false;
   const flags={ vehicleGrip:false, npcUmbrella:false, npcShelter:false };
+  let visualEffects = true;
   const api={ flags, get current(){return current;}, get rendered(){return rendered;}, get enabled(){return enabled;},
+    setVisualEffects(v){ visualEffects=!!v; rain.visible=visualEffects && (rendered?.precipitation||0)>.005; },
     setEnabled(v){if(qa)enabled=!!v;},
     releaseSoloClock(){soloClock=false;if(!net?.online)dayNight.syncTo(null);},
     force(state, immediate=false){
@@ -112,13 +114,13 @@ export function createWeather(scene, world, dayNight, net, footprints) {
         if(a>=1)correction=null;
       }
       w.windVector={x:w.wind,z:w.wind*.3};
-      rendered=w; WEATHER_WET_U.value=w.wetness;
+      rendered=w; WEATHER_WET_U.value=visualEffects?w.wetness:0;
       WEATHER_SURFACE_U.time.value=(ms%3600000)/1000;
-      WEATHER_SURFACE_U.rain.value=w.precipitation;
+      WEATHER_SURFACE_U.rain.value=visualEffects?w.precipitation:0;
       WEATHER_SURFACE_U.night.value=dayNight.night;
       if(lastState!==w.state){const from=lastState;lastState=w.state;window.dispatchEvent(new CustomEvent('weatherchange',{detail:{...current,from}}));}
-      dayNight.setWeather(w);
-      rain.visible=w.precipitation>.005;
+      dayNight.setWeather(visualEffects?w:{...w,cloud:.4,precipitation:0,fog:0,wetness:0});
+      rain.visible=visualEffects && w.precipitation>.005;
       u.uTime.value=(ms%3600000)/1000; u.uRain.value=w.precipitation; u.uWind.value=w.wind;
       return w;
     },
@@ -126,7 +128,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
       const w=rendered;if(!w)return;
       const x=camera.position.x,z=camera.position.z;
       if(performance.now()-waterAt>750){waterAt=performance.now();nearWater=1-Math.min(1,Math.max(0,waterSD(x,z))/180);}
-      dayNight.setWeather({...w,fog:w.fog*(.18+.82*nearWater)});
+      dayNight.setWeather(visualEffects?{...w,fog:w.fog*(.18+.82*nearWater)}:{...w,cloud:.4,precipitation:0,fog:0,wetness:0});
       if(TIER>=2 && dayNight.night>.01 && w.wetness>.001 && performance.now()-lampAt>750){
         lampAt=performance.now();
         const nearest=(world.weatherLampHeads||[]).map(h=>({h,d:(h.x-x)**2+(h.z-z)**2})).filter(p=>p.d<10000).sort((a,b)=>a.d-b.d).slice(0,4);
