@@ -6,6 +6,7 @@ import { rewriteSiteUrls, makeHeaders, soloPage } from '../tools/build_pages.mjs
 import { resolveServer } from '../js/net/config.js';
 import { ageBandFromYear } from '../js/demo.js';
 import { SOLO_COPY } from '../js/solo_content.js';
+import { PUBLIC_SOLO_SITE } from '../js/site_mode.js';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('solo follows URL, remembered server and explicit off',()=>{
  const data=new Map(); globalThis.localStorage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
@@ -14,6 +15,13 @@ test('solo follows URL, remembered server and explicit off',()=>{
  assert.equal(resolveServer({search:'?server=off'}),null); assert.equal(data.size,0);
  assert.ok(resolveServer({search:'?server=wss://example.org'})); delete globalThis.localStorage;
 });
+test('public Pages pins solo independently of server URL or storage',()=>{
+ assert.equal(PUBLIC_SOLO_SITE,false);
+ assert.match(read('tools/build_pages.mjs'),/e\.path === 'js\/site_mode\.js'\) src = 'export const PUBLIC_SOLO_SITE = true;'/);
+ assert.match(read('js/solo.js'),/PUBLIC_SOLO_SITE \|\| !resolveServer\(\)/);
+ assert.match(read('js/main.js'),/if \(!PUBLIC_SOLO_SITE\) try \{ want = want \|\| params\.has\('server'\)/);
+ assert.match(read('js/main.js'),/if \(want\) \{/);
+});
 test('2010 is blocked in 2026, 2009 accepted; front door agrees',()=>{
  assert.equal(ageBandFromYear('2010',new Date('2026-10-25')),null);assert.equal(ageBandFromYear('2009',new Date('2026-10-25')),'16-17');assert.match(read('js/brand.js'),/year>now-17/);
 });
@@ -21,6 +29,8 @@ test('solo VI/EN has no internal promises and covers storage and hosting',()=>{
  for(const c of Object.values(SOLO_COPY)) {
  const s=JSON.stringify(c); assert.doesNotMatch(s,/Bản nháp|chủ dự án|pha kinh tế|24\/7|2 tuần|\uFFFD|\p{L}\?\p{L}/u); assert.match(s,/Cloudflare/);assert.match(s,/hp3d.boots/);assert.match(s,/hotro@phocang.app/);
  }
+ assert.match(SOLO_COPY.vi.privacyBody.join(' '),/hp3d\.phone\.met\.v1/);
+ assert.match(SOLO_COPY.en.privacyBody.join(' '),/hp3d\.phone\.met\.v1/);
  assert.match(read('js/demo.js'),/if \(PUBLIC_SOLO\) \{/);assert.match(read('js/main.js'),/if \(net\?\.online\) initDemoFeedback/);
  assert.match(read('css/demo.css'),/box-sizing:border-box; max-width:min\(650px,calc\(100vw - 24px\)\)/);
 });

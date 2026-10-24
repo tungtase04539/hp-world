@@ -31,3 +31,41 @@
 #map2Turn { position:fixed; z-index:22; top:max(86px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); pointer-events:none; background:#1a3549df; color:#fff4d7; border:1px solid #f2bd78; border-radius:20px; padding:7px 15px; font:600 13px system-ui; box-shadow:0 3px 12px #102b37aa; max-width:80vw; text-align:center; }
 #map2Turn[hidden] { display:none; }
 @media(max-width:600px) { #map2 { font-size:12px; } #map2 header strong { font-size:12px; } #map2 header { gap:7px; } #map2 .map2Tools button { min-height:32px; padding:4px 7px; } #map2 footer { max-height:104px; overflow:auto; } #map2Layers { gap:2px 8px; } .map2Legend { margin-left:0; } }
+/* Phone map: the canvas fills the app; every control sits on the canvas. */
+#map2,#phone #map2{display:block;position:relative;min-height:0;padding:0;overflow:hidden}
+#map2[hidden]{display:none}
+#phone #map2[hidden]{display:none}
+#map2View,#phone #map2View{position:absolute;inset:0;min-height:0;border:0;border-radius:0}
+#map2Top{position:absolute;z-index:2;top:10px;left:10px;right:66px}
+#map2Search,#phone #map2Search{width:100%;min-width:0;min-height:46px;border:0;border-radius:25px;padding:10px 17px;background:#f8f4e9;box-shadow:0 3px 15px #08273380}
+#map2Results{display:flex;flex-direction:column;max-height:35vh;overflow:auto;margin-top:5px;border-radius:13px;background:#183b44e8}
+#map2Results:empty{display:none}
+#map2Results button{text-align:left;border:0;border-bottom:1px solid #ffffff20;border-radius:0}
+#map2Actions{position:absolute;z-index:2;top:10px;right:10px;display:flex;flex-direction:column;gap:7px}
+#map2Actions button{width:46px;height:46px;padding:0!important;border:1px solid #ddcfb4!important;border-radius:50%!important;background:#f8f4e9!important;color:#183b44!important;font-size:23px!important;box-shadow:0 2px 12px #08273370}
+#map2LayerPanel{position:absolute;z-index:4;top:61px;right:63px;max-width:min(270px,calc(100% - 85px));max-height:50%;overflow:auto;padding:12px;border-radius:17px;background:#193841ed;box-shadow:0 6px 20px #061d2688}
+#map2LayerPanel[hidden]{display:none}
+#map2Layers{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#map2 .map2LayerChip{border-radius:20px;min-height:40px}
+#map2 .map2LayerChip[aria-pressed=true],#map2Modes button[aria-pressed=true]{background:#f5c777;color:#162b34;border-color:#f5c777}
+#map2Sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;max-height:67%;overflow:auto;padding:0 12px max(10px,env(safe-area-inset-bottom));border-radius:23px 23px 0 0;background:#173b43f2;box-shadow:0 -5px 24px #08232f80}
+#map2SheetHandle{display:block;width:100%;height:24px;min-height:24px!important;border:0!important;background:transparent!important;padding:0!important}
+#map2SheetHandle span{display:block;width:45px;height:5px;margin:auto;border-radius:4px;background:#c8d8d1}
+#map2Summary{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+#map2Info{display:block;flex:1;min-height:20px;margin:0;font-weight:700;color:#fff3db}
+#map2RouteAction[hidden]{display:none}
+#map2Modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#map2Modes button{min-height:49px!important;padding:4px!important;font-size:12px!important}
+#map2Modes small{display:block;font-size:11px;white-space:nowrap}
+#map2Details{display:none;padding-top:8px}
+#map2Sheet.expanded #map2Details{display:block}
+#map2Place:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:6px;border-radius:12px;background:#24525a}
+#map2Place span{flex:1;min-width:100px}
+#map2Pins{flex-wrap:wrap;max-width:none}
+#map2Options{margin-top:8px}
+#map2Options summary{cursor:pointer;min-height:40px}
+#map2OptionButtons{display:flex;flex-wrap:wrap;gap:5px}
+#map2Status{z-index:1;left:8px;bottom:158px;max-width:55%;font-size:11px}
+#map2Attribution{position:absolute;z-index:1;right:5px;bottom:158px;padding:2px 5px;border-radius:4px;background:#f8f4e9dc;color:#203943;font-size:9px;white-space:nowrap}
+#map2View:has(#map2Sheet.expanded) #map2Attribution{top:65px;right:65px;bottom:auto}
+#phone #map2Expand{display:block}

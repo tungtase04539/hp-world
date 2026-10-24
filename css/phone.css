@@ -41,3 +41,11 @@
 @keyframes phoneIn{from{opacity:.65;transform:translateX(22px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes phoneNotice{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
 @keyframes phoneAppIn{from{opacity:.5;transform:translateY(12px)}to{opacity:1;transform:none}}
+body:has(#phone:not([hidden])) #minimap{visibility:hidden}
+body:has(#phone:not([hidden])) #phoneLauncher{right:calc(min(390px,100vw - 24px) + 35px);z-index:49}
+body:has(#phone.phoneExpanded:not([hidden])) #phoneLauncher{display:none}
+@media(max-width:600px){body:has(#phone:not([hidden])) #phoneLauncher{display:none}}
+#phone #map2View{position:absolute;inset:0;min-height:0;border:0;border-radius:0}
+#phone #map2Search{width:100%;min-width:0;min-height:46px;border:0;border-radius:25px}
+#phone #map2Modes button{min-height:49px}
+@media(max-width:600px){#phone #map2Expand{display:none}}

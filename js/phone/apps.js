@@ -4,6 +4,7 @@ import { NPC_DATA } from '../npcs.js';
 import { LANDMARKS } from '../landmarks.js';
 import { quests } from '../quests.js';
 import { cdeImage } from '../ui/cde_art.js';
+import { callNearbyMoto } from './moto.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -46,9 +47,9 @@ function contacts(host,ctx,onlineFriends=null) {
     if(ctx.solo&&key!=='npcs')continue;
     add(host,'h2',title);const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?'Hãy trò chuyện với người trong thành phố để lưu danh bạ.':'Chưa có liên hệ.','phoneMuted');
     for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?'Đang online':'Ngoại tuyến','phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,'Gọi',()=>ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person}));if(!ctx.solo)button(actions,'Nhắn',()=>ctx.notify({title:'Tin nhắn mở sau khi kết nối máy chủ'}));if(Number.isFinite(person.x))button(actions,'Chỉ đường',()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
-      if(person.kind==='npc'){button(actions,'Hỏi việc',()=>ctx.notify({app:'quests',title:taskHint(ctx.game)}));if(/xe ôm/i.test(person.label))button(actions,'Gọi xe ôm',()=>{document.getElementById('btnMoto')?.click();ctx.notify({title:'Đã gọi xe máy tới gần bạn'});});}
+      if(person.kind==='npc'){button(actions,'Hỏi việc',()=>ctx.notify({app:'quests',title:taskHint(ctx.game)}));if(/xe ôm/i.test(person.label))button(actions,'Gọi xe ôm',()=>callNearbyMoto(ctx));}
     }
-    if(key==='npcs')button(host,'Gọi xe máy gần đây',()=>{document.getElementById('btnMoto')?.click();ctx.notify({title:'Đã gọi xe máy tới gần bạn'});});
+    if(key==='npcs')button(host,'Gọi xe máy gần đây',()=>callNearbyMoto(ctx));
   }
 }
 function questsApp(host,ctx){host.replaceChildren();add(host,'h2','Nhiệm vụ đang làm');

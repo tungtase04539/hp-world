@@ -106,26 +106,26 @@ export function drawBase(o, w, h, cx, cz, metres, yaw, northUp, style, night) {
   o.restore();
   return ppm;
 }
-export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, large, layers, discovered) {
+export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, large, layers, discovered, labels) {
   const p = palette(style, night), plot = (x, z) => { const q = worldToScreen(x, z, cx, cz, ppm, yaw, northUp); return [q[0] + w / 2, q[1] + h / 2]; };
-  const used = [], free = (x, y, width = 100) => { if (used.some(([a,b,c]) => Math.abs(a-x)<(c+width)/2 && Math.abs(b-y)<20)) return false; used.push([x,y,width]); return true; };
+  const free=(text,x,y,size,key)=>labels.claim(text,x,y,size,key);
   o.textAlign = 'center'; o.textBaseline = 'middle';
-  if (large || ppm > .45) for (const st of STREETS) {
-    const [sx, sy] = plot(st.x, st.z); if (sx < -45 || sy < -15 || sx > w + 45 || sy > h + 15) continue;
-    const name = st.n.replace(/^(Đường|Phố) /, ''); if (!free(sx, sy, name.length * (large ? 6 : 4))) continue;
-    o.save(); o.translate(sx, sy);
-    let a = Math.atan2(st.d[1], st.d[0]) + (northUp ? 0 : Math.PI - yaw);
-    if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
-    o.rotate(a); o.font = `${large ? 12 : 9}px system-ui`; o.lineWidth = 3; o.strokeStyle = p.land; o.strokeText(name, 0, 0); o.fillStyle = p.ink; o.fillText(name, 0, 0); o.restore();
-  }
-  if (large) for (const g of GARDENS) { const [x, y] = plot(g.x, g.z); if (x > 0 && x < w && y > 0 && y < h) { o.font = 'italic 12px "Times New Roman","Noto Serif",serif'; o.fillStyle = p.ink; o.fillText(g.n, x, y); } }
-  if (large && ppm < 1) for (const d of DISTRICTS) { const [x,y]=plot(d.x,d.z);if(x>60&&x<w-60&&y>24&&y<h-24&&free(x,y,120)){o.font='600 13px "Times New Roman","Noto Serif",serif';o.fillStyle=p.ink;o.globalAlpha=.65;o.fillText(d.n,x,y);o.globalAlpha=1;} }
   if (layers?.landmarks !== false) for (const lm of LANDMARKS) {
     if (Math.hypot(lm.x, lm.z) > 1600) continue;
     const [x, y] = plot(lm.x, lm.z); if (x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
     const found = discovered?.has(lm.id), name = lm.name.vi;
     o.fillStyle = found ? '#1e9d78' : p.accent; o.beginPath(); o.arc(x, y, large ? 7 : 4, 0, Math.PI * 2); o.fill();
     o.fillStyle = '#fff'; o.font = `${large ? 12 : 8}px system-ui`; o.fillText(lm.id === 'opera' ? '♬' : '✦', x, y + .5);
-    if ((large || ppm > .5) && free(x,y-14,name.length*(large?6:4))) { o.font = `${large ? 600 : 500} ${large ? 12 : 9}px system-ui`; o.lineWidth = 3; o.strokeStyle = p.land; o.strokeText(name, x, y - 14); o.fillStyle = p.ink; o.fillText(name, x, y - 14); }
+    if ((large || ppm > .5) && free(name,x,y-14,large?12:9,`lm:${lm.id}`)) { o.font = `${large ? 600 : 500} ${large ? 12 : 9}px system-ui`; o.lineWidth = 3; o.strokeStyle = p.land; o.strokeText(name, x, y - 14); o.fillStyle = p.ink; o.fillText(name, x, y - 14); }
   }
+  if (labels.showStreet) for (const st of STREETS) {
+    const [sx, sy] = plot(st.x, st.z); if (sx < -45 || sy < -15 || sx > w + 45 || sy > h + 15) continue;
+    const name = st.n.replace(/^(Đường|Phố) /, ''); if (!free(name,sx,sy,large?12:9,`street:${name}`)) continue;
+    o.save(); o.translate(sx, sy);
+    let a = Math.atan2(st.d[1], st.d[0]) + (northUp ? 0 : Math.PI - yaw);
+    if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
+    o.rotate(a); o.font = `${large ? 12 : 9}px system-ui`; o.lineWidth = 3; o.strokeStyle = p.land; o.strokeText(name, 0, 0); o.fillStyle = p.ink; o.fillText(name, 0, 0); o.restore();
+  }
+  if (large) for (const g of GARDENS) { const [x, y] = plot(g.x, g.z); if (free(g.n,x,y,12,`garden:${g.n}`)) { o.font = 'italic 12px "Times New Roman","Noto Serif",serif'; o.fillStyle = p.ink; o.fillText(g.n, x, y); } }
+  if (large && ppm < 1) for (const d of DISTRICTS) { const [x,y]=plot(d.x,d.z);if(free(d.n,x,y,13,`district:${d.n}`)){o.font='600 13px "Times New Roman","Noto Serif",serif';o.fillStyle=p.ink;o.globalAlpha=.65;o.fillText(d.n,x,y);o.globalAlpha=1;} }
 }

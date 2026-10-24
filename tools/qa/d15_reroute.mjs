@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { openGame } from './launch.mjs';
-const out='C:/Users/Admin/hp-world-work/phaseD/phone_review';
-const g=await openGame({port:9770,quality:'full',viewport:{width:1366,height:768}});
+const out=process.env.HPW_PHONE_OUT||'C:/Users/Admin/hp-world-work/phaseD/phone_review';fs.mkdirSync(out,{recursive:true});
+const g=await openGame({port:Number(process.env.HPW_PHONE_PORT||9770),quality:'full',viewport:{width:1366,height:768}});
 const result={tier:g.tier,gpu:g.gpu,errors:g.errors};
 try{
   const pg=g.pg;

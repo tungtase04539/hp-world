@@ -43,6 +43,7 @@ import { installDemoDiagnostics } from './demo_diagnostics.js';
 import { initDot2Early, initDot2 } from './dot2.js';
 import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
+import { PUBLIC_SOLO_SITE } from './site_mode.js';
 
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
@@ -171,8 +172,8 @@ const _hadProgress = quests.loadProgress();
 const NET_DEFAULT_ON = false;
 let net = null;
 {
-  let want = NET_DEFAULT_ON;
-  try { want = want || params.has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
+  let want = NET_DEFAULT_ON && !PUBLIC_SOLO_SITE;
+  if (!PUBLIC_SOLO_SITE) try { want = want || params.has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
   if (want) {
     try {
       const [{ resolveServer }, { createNet }] = await Promise.all([import('./net/config.js'), import('./net/net.js')]);
@@ -609,11 +610,11 @@ function placePlayer(x, z, yaw) {
 
 // ============ Nút "Gọi xe máy" ============
 let personalMoto = null;
-function callMoto() {
-  if (pState.mounted) { dismount(); return; }   // đang cưỡi → bấm lần nữa để xuống
+function callMoto(fromPhone=false) {
+  if (pState.mounted) { if(!fromPhone){dismount();return {ok:false,reason:'Đã xuống xe.'};} return {ok:false,reason:'Bạn đang ở trên xe. Xuống xe trước khi gọi xe mới.'}; }
   if (spotY(pState.pos.x, pState.pos.z, pState.pos.y) < 0.35) {   // đang trên nước/thuyền (mặt cầu nâng = trên cạn)
     ui.toast(tx({ vi: '🏍️ Cần đứng trên bờ mới gọi được xe máy!', en: '🏍️ Stand on land to call a motorbike!' }));
-    return;
+    return {ok:false,reason:'Cần đứng trên bờ mới gọi được xe máy.'};
   }
   // đặt xe ngay trước mặt (rồi hai bên, sau lưng, rồi xoắn ốc tới 6 m) ở chỗ trống — không cắm xe vào tường/cột/nhà.
   // Không còn chỗ nào trống → KHÔNG gọi xe (trước: xe mọc ngay chỗ người đứng, kẹt trong collider = soft-lock).
@@ -625,7 +626,7 @@ function callMoto() {
   if (!spot && freeSpot(px, pz, 0.8, pState.pos.y)) spot = [px, pz];   // chỗ đứng đủ rộng cho xe → xe hiện ngay dưới chân
   if (!spot) {
     ui.toast(tx({ vi: '🏍️ Chỗ này chật quá — ra chỗ thoáng hơn rồi gọi xe nhé!', en: '🏍️ No room for a motorbike here — step into the open and call again!' }));
-    return;
+    return {ok:false,reason:'Chỗ này chật quá. Ra chỗ thoáng hơn rồi gọi xe.'};
   }
   const [bx, bz] = spot;
   if (!personalMoto) {
@@ -641,7 +642,9 @@ function callMoto() {
   if (personalMoto) {
     mount(personalMoto);
     ui.toast(tx({ vi: '🏍️ Lên xe! WASD để chạy, Space bấm còi, bấm lại để xuống.', en: '🏍️ Hop on! WASD to ride, Space to honk, tap again to get off.' }));
+    return {ok:true};
   }
+  return {ok:false,reason:'Không tạo được xe máy ở vị trí này.'};
 }
 document.getElementById('btnMoto').addEventListener('click', (e) => { e.currentTarget.blur(); callMoto(); });
 
@@ -768,7 +771,7 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 const gameCtx = {
   scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam,
   signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys,
-  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
+  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true),
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
 installPhoneApps();
