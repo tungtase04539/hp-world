@@ -241,7 +241,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       // Legacy NPC interactions cannot finish a pinned story conversation.
       // Its tree, selected node and handoff inventory are committed together
       // by the story command path, including alternative talk branches.
-      if (q.dialogueId && ['talk', 'choice'].includes(e.kind)) continue;
+      if (q.dialogueId && (['talk', 'choice'].includes(e.kind) || step.anyOf && step.kind !== e.kind)) continue;
       if (event.serverAt < (p.choices?.startedAt ?? 0)) continue;
       const matches = step.anyOf ?? [step];
       const branch = matches.find(t => t.kind === e.kind && (!t.target || TARGETS.every(k => !t.target[k] || t.target[k] === e.target?.[k])));

@@ -33,8 +33,10 @@ test('R4: nine reviewed scenes use production world authority, durable dialogue/
     const p = position(target); assert.ok(p, JSON.stringify(target));
     time += Math.ceil(Math.hypot(p.x - s.entity.x, p.z - s.entity.z) / 4 * 1000) + 100;
     s.entity = { x: p.x, z: p.z }; s.lastAcceptT = time; world.eventsForState(s);
-    if (dwell) { time += 1100; s.lastAcceptT = time; world.eventsForState(s); }
+    let events = [];
+    if (dwell) { time += 1100; s.lastAcceptT = time; events = world.eventsForState(s); }
     if (target.npcId) gameHour = content.npcs.npcs.find(n => n.id === target.npcId).hours[0] + 1;
+    return events;
   }
   async function command(kind, id, optionId) {
     const state = await engine.state(account, context());
@@ -62,7 +64,13 @@ test('R4: nine reviewed scenes use production world authority, durable dialogue/
         const step = p.choices.definition.steps.find(s => s.id === p.stepId);
         const dialogue = p.choices.dialogue;
         const inDialogue = dialogue?.stepId === step.id && dialogue.nodeId;
-        arrive(inDialogue ? dialogue.target : step.target ?? q.giver);
+        const arrivalEvents = arrive(inDialogue ? dialogue.target : step.target ?? q.giver);
+        if (step.kind === 'deliver' && !inDialogue) {
+          for (const arrivalEvent of arrivalEvents) await engine.observe(account, arrivalEvent, context());
+          const arrived = (await engine.state(account, context())).progress.find(p => p.questId === q.id);
+          assert.equal(arrived.stepId, step.id, 'automatic zone entry must not steal the explicit delivery via an alternative');
+          assert.ok(arrived.choices.carried);
+        }
         if (step.kind === 'wait') gameHour = 18;
         const kind = inDialogue ? 'choice' : step.kind;
         const optionId = inDialogue ? terminalOption(p.choices.dialogueDefinition, dialogue.nodeId) : kind === 'photo' ? 'read_board' : undefined;
