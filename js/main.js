@@ -34,6 +34,7 @@ import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './
 import { installSpatialCells } from './spatial_cull.js';
 import { installOcclusionProbe } from './occlusion_cull.js';
 import { D13_HORIZON, updateHorizon } from './horizon.js';
+import { createHorizonCity } from './horizon_city.js';
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
@@ -376,7 +377,7 @@ function updatePlayerShadow(dt) {
 // cao → rút ngắn ngay (không trễ, không lọt vào trong nhà), nhả ra từ từ khi thoáng. Chỉ áp ở tầm chơi (≤ 40 m) —
 // góc "drone" của __hp.teleport (dist 120-160) giữ nguyên để ảnh QA so sánh được.
 const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true };
-const CAM_MIN = 3, CAM_MAX = 36;
+const CAM_MIN = 3, CAM_MAX = 640;
 const _ptrs = new Map();   // pointerId → {x, y}
 let _pinch0 = 0;
 const _pinchDist = () => { const [a, b] = [..._ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -403,7 +404,7 @@ const _ptrUp = (e) => { _ptrs.delete(e.pointerId); if (_ptrs.size < 2) _pinch0 =
 window.addEventListener('pointerup', _ptrUp);
 window.addEventListener('pointercancel', _ptrUp);
 canvas.addEventListener('wheel', (e) => {
-  cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012));
+  cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012 * Math.max(1, cam.dist / 24)));
 }, { passive: true });
 
 // vector tạm dùng lại mỗi khung hình (tránh cấp phát → GC giật)
@@ -916,7 +917,7 @@ function updateNearCull() {
   // trôi chậm, mà máy yếu chính là nơi cần cull chạy đều)
   const _now = performance.now();
   const viewCamera = (window.__hp && window.__hp._aerialCam) || camera;
-  const overview = D13_HORIZON && (viewCamera.isOrthographicCamera
+  const overview = (D13_HORIZON || horizonCity.ready) && (viewCamera.isOrthographicCamera
     || viewCamera.position.y - groundHeightNoDeck(viewCamera.position.x, viewCamera.position.z) > 80);
   if (overview === _nearOverview && _now - _nearCullLast < 500) return;
   _nearOverview = overview;
@@ -1138,7 +1139,8 @@ function animate() {
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
   const rcam = (window.__hp && window.__hp._aerialCam) || camera;
-  updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS);
+  horizonCity.update(rcam, dayNight.night, dt);
+  updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);
@@ -1334,6 +1336,8 @@ window.__hp = {
 };
 // D1-2/§2.9: móc QA Đợt 1 — CHỈ khi qaAllowed() (localhost, hoặc LAN có ?qa=1); trên máy chủ công khai KHÔNG
 // thêm gì. __hp.net (đã có) giữ nguyên. Playwright dùng đúng các móc này: camYaw/camDist/input/vehicle/audio/hooks.
+const horizonCity = createHorizonCity(scene,world);
+window.__hp.horizonCity = horizonCity;
 if (qaAllowed()) {
   window.__hp.camYaw = () => cam.yaw;
   window.__hp.camDist = () => cam.dist;
@@ -1362,6 +1366,7 @@ function startGame() {
   fade.finished.then(() => titleScreen.classList.add('hidden'));
   document.getElementById('hud').classList.remove('hidden');
   started = true;
+  horizonCity.start();
   cam.snap = true;
   _progressToast();
   quest3Go?.();

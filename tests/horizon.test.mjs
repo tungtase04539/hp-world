@@ -15,3 +15,13 @@ test('default/off path and orthographic cameras retain projection and fog',()=>{
   updateHorizon(camera,scene,()=>0,bounds,false);assert.equal(camera.far,2600);assert.equal(scene.fog.density,0.00075);
   const ortho=new THREE.OrthographicCamera(-1,1,1,-1,1,100);updateHorizon(ortho,scene,()=>0,bounds,true);assert.equal(ortho.far,100);
 });
+test('aloft haze preserves ENV5 weather extinction while clearing only the baseline air',()=>{
+  const camera=new THREE.PerspectiveCamera(60,1,.3,2600),scene=new THREE.Scene();camera.position.y=600;
+  scene.fog=new THREE.FogExp2(0xffffff,.00475);updateHorizon(camera,scene,()=>0,bounds,true);
+  assert.ok(scene.fog.density>=.004);assert.ok(scene.fog.density<.00475);
+});
+test('autoQuality near-view fog does not restore the white horizon wall',()=>{
+  const camera=new THREE.PerspectiveCamera(60,1,.3,2600),scene=new THREE.Scene();camera.position.y=600;
+  scene.fog=new THREE.FogExp2(0xffffff,.0012);updateHorizon(camera,scene,()=>0,bounds,true,.0012);assert.ok(scene.fog.density<.0001);
+  scene.fog.density=.0032;updateHorizon(camera,scene,()=>0,bounds,true,.0012);assert.ok(scene.fog.density>=.002);
+});

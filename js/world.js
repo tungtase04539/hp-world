@@ -20381,6 +20381,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   function bridgeGroup(b) {
     const g = new THREE.Group();
     g.name = 'bridge_group';   // tên cho kiểm toán khoảng trống W2-A (cầu nằm TRÊN tuyến đường là đúng)
+    g.userData.horizonKeep = true;
     g.position.set(b.x, 0, b.zc);
     g.rotation.y = b.ang;
     scene.add(g);
@@ -20553,6 +20554,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   {
     const g = new THREE.Group();
     const quay = new THREE.Mesh(new THREE.BoxGeometry(240, 3, 45), mat(0x9a9a96));
+    g.userData.horizonKeep = true;
     quay.position.set(PORT_X, 1.2, quayZ);
     g.add(quay);
     // cần cẩu STS thật: chân cao ~50m, dầm vươn ~60m ra phía sông
@@ -22645,7 +22647,16 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
         if (Math.hypot(_c.x, _c.z) - rad > BUILD_RADIUS) doomed.push(o);
       });
       // KHÔNG dispose geometry: có thể DÙNG CHUNG với mesh gần (clone) — chỉ remove, GC tự dọn phần không tham chiếu
-      for (const o of doomed) { if (o.parent) o.parent.remove(o); }
+      for (const o of doomed) {
+        let p=o,keep=false;while(p){if(p.userData.horizonKeep)keep=true;p=p.parent;}
+        if(keep){
+          // Retain the existing georeferenced bridge/port silhouette for the
+          // post-entry HLOD ring. Keep its world transform after detaching.
+          o.matrixWorld.decompose(o.position,o.quaternion,o.scale);o.updateMatrix();
+          (world.horizonObjects ||= []).push(o);
+        }
+        if (o.parent) o.parent.remove(o);
+      }
       console.log('[world] giai đoạn trung tâm: cắt', doomed.length, 'mesh ngoài', BUILD_RADIUS, 'm');
     }
     // ===== GỘP TĨNH TOÀN CỤC (playbook mobile: draw calls + object count là kẻ giết FPS) =====

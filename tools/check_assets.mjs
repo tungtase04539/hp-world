@@ -4,12 +4,14 @@
 //   node tools/check_assets.mjs        (cần đã fetch origin/assets-storage)
 import fs from 'node:fs';
 import { checkAudioAssets } from './audio_assets.mjs';
+import { checkHorizonAssets } from './horizon_assets.mjs';
 import { execSync } from 'node:child_process';
 import { collectGlbUrls, parseAssetsSha, liteOf } from './asset_urls.mjs';
 const root = new URL('..', import.meta.url);
 console.log('Audio storage:', checkAudioAssets(root));
 const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
 const sha = parseAssetsSha(read('js/assets.js'));
+console.log('Horizon storage:',checkHorizonAssets(root,sha));
 if (!sha) { console.error('Không tìm thấy ASSETS_SHA trong js/assets.js'); process.exit(1); }
 const urls = collectGlbUrls(read);   // cùng bộ quy tắc với tools/build_pages.mjs (bản dựng Cloudflare Pages)
 let tree;

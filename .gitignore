@@ -29,3 +29,5 @@ __pycache__/
 # B3 audio binaries live only on assets-storage (local QA copies).
 /assets/audio/
 /assets_lite/audio/
+/assets/horizon/
+/assets_lite/horizon/

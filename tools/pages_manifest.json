@@ -2,6 +2,30 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "assets/horizon/land.png",
+      "why": "Open ESA WorldCover CC BY 4.0 palette with ODbL roof/road overlays; immutable paired storage asset"
+    },
+    {
+      "glob": "assets/horizon/classes.png",
+      "why": "ESA WorldCover 2021 class codes, CC BY 4.0; no satellite photographs"
+    },
+    {
+      "glob": "assets_lite/horizon/land.png",
+      "why": "40 m lite derivative of the attributed open WorldCover palette"
+    },
+    {
+      "glob": "assets_lite/horizon/classes.png",
+      "why": "Paired lite WorldCover classes, CC BY 4.0"
+    },
+    {
+      "glob": "content/horizon/manifest.json",
+      "why": "Open data horizon tile catalog; paired heavy payloads come from ASSETS_SHA"
+    },
+    {
+      "glob": "content/horizon/LICENSE.txt",
+      "why": "ODbL derived geographic database notice and ESA WorldCover attribution"
+    },
+    {
       "glob": "assets/facades/manifest.json",
       "why": "generated facade module layout and TIER atlas dimensions"
     },

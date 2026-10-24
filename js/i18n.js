@@ -66,6 +66,7 @@ const dict = {
       Trời sẽ tối dần — ngắm hoàng hôn trên sông Cấm nhé!
       <p style="margin-top:10px;font-size:11px;color:#8fb8d8">Dữ liệu bản đồ © OpenStreetMap contributors (ODbL) ·
       footprint nhà: Overture Maps (OSM ODbL, Microsoft ML Buildings ODbL, Google Open Buildings CC BY 4.0) ·
+      Phủ đất xa: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; Zanaga et al. (2022), CC BY 4.0, doi:10.5281/zenodo.7254221 ·
       mô hình địa danh: Meshy AI dựng từ ảnh, phần lớn từ Wikimedia Commons (giấy phép theo từng ảnh) — danh sách tác giả và giấy phép từng ảnh đang được bổ sung</p>`,
     time: 'Giờ',
     // ---- MP-2 C1: màn tiêu đề online, trạng thái mạng, chat (js/net/net.js, js/ui/chat.js) ----
@@ -297,6 +298,7 @@ const dict = {
       flamboyant flowers lie along downtown streets. Time passes — enjoy the sunset over the Cam river!
       <p style="margin-top:10px;font-size:11px;color:#8fb8d8">Map data © OpenStreetMap contributors (ODbL) ·
       building footprints: Overture Maps (OSM ODbL, Microsoft ML Buildings ODbL, Google Open Buildings CC BY 4.0) ·
+      Distant land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; Zanaga et al. (2022), CC BY 4.0, doi:10.5281/zenodo.7254221 ·
       landmark models: Meshy AI from photos, mostly from Wikimedia Commons (licence per photo) — the list of photo authors and licences is being compiled</p>`,
     time: 'Time',
     // ---- MP-2 C1 ----
