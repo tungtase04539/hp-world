@@ -1,6 +1,11 @@
 {
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
+    { "glob": "assets/facades/manifest.json", "why": "generated facade module layout and TIER atlas dimensions" },
+    { "glob": "assets/facades/full.png", "why": "generated upper-floor RGB atlas, opaque image; existing shared facade material" },
+    { "glob": "assets/facades/full-mask.png", "why": "semantic WALL/GLASS/KEEP masks in an opaque PNG red channel" },
+    { "glob": "assets/facades/lite.png", "why": "TIER lite generated upper-floor RGB atlas" },
+    { "glob": "assets/facades/lite-mask.png", "why": "TIER lite semantic facade masks" },
     {
       "glob": "index.html",
       "why": "trang game (importmap three → lib/, nạp js/main.js, css/style.css, manifest.json)"
