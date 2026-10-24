@@ -1275,6 +1275,18 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
 
 ## 8d. PHỐI HỢP CLAUDE ⇄ DEEPSEEK (từ 2026-10-19)
 
+### ai33 — công cụ âm thanh thí điểm (24/10/2026)
+
+- Chủ dự án đã cho phép ai33, trần 100.000 credit; không push/phát hành, không Edge/clone. Công cụ `node tools/ai/ai33.mjs credits|voices|tts|dialogue|sfx|music|task`; key chỉ đọc từ `C:/Users/Admin/.ai33/key`, header, không URL/log/Git. Lệnh tạo dùng `--json FILE --asset ID --estimate MAX_CREDIT`; budget giảm được bằng `--budget`, không tăng trên 100.000. Audio chỉ được xuất trong `C:/Users/Admin/hp-world-work/ai33/pilot`.
+- Retry429/503 có Retry-After/backoff/jitter; chỉ retry503 khi response xác nhận server_busy. active_task_limit dừng tạo để poll. Timeout/mất kết nối/503mơ hồ giữ reservation và KHÔNG gửi lại tạo; `task` liệt kê /v1/tasks, `task ID --no-wait` nhận lại; `task ID --recover-request UUID --no-wait` gắn request mất phản hồi sau đối chiếu prompt/voice và tránh ghi đè task khác.
+- Sổ ngoài Git: ai33/spend.jsonl (credit_cost snapshot thực, credit_delta khi đổi), provenance.jsonl (prompt nguyên văn/model/voice/upstream/quyền thí điểm, quarantine), downloads.jsonl (SHA256), requests.jsonl, budget.json. Tải URL audio ngay cả task doing/STT chưa xong; cost đã trừ được ghi khi doing. Lock phục hồi PID, ID chống tạo trùng, ghi sổ idempotent theo event. Không cộng tất cả snapshot cost của một task thành nhiều lần chi.
+- Giá đo thật: 10 mẫu cùng 63 ký tự, mỗi task 80 credit tổng, metadata ghi transcript_credit_cost 10; suy phần TTS 70/63=1.111,11 credit/1000 ký tự mẫu, cả STT 1.269,84/1000. Cả ElevenLabs/Vbee/MiniMax đã thấy cùng 80. Có thể có làm tròn request; không coi đây là công thức giá tuyến tính hoặc giá toàn bộ model. Nhạc 3600/task và SFX 50/s vẫn là giá tài liệu CHƯA đo được. Không đổi USD khi thiếu hóa đơn/tỷ giá.
+- Trần local tính spent+reservation, bắt estimate hữu hạn và mức dự phòng tối thiểu theo loại (TTS4×ký tự+100+STT50; nhạc5000; SFX50×giây+100; STT100). Đây là phong bì bảo thủ theo tài liệu/giá đo, API không có max_cost phía server: không thể bảo đảm nhà bán lại không tự đổi giá trước request. Cost vượt estimate được ghi thực và khóa mọi tạo tiếp; không tự tăng trần. Chặn tên/phong cách và dùng chung danh sách thương hiệu js/brands.js (ngoại lệ ngữ cảnh bamboo flute/sharp crack); blacklist không chứng minh mọi tên người/bài trên thế giới đã bị nhận diện, vẫn chỉ dùng prompt tự viết đã soát.
+- Route /v3 không đồng nghĩa model Eleven v3: metadata thực trả eleven_multilingual_v2; MiniMax speech-02-hd; Vbee không công bố model. Không gửi thẻ cảm xúc v3 khi chưa xác minh hỗ trợ. Search “đất Cảng”/northern có thể báo total>0 nhưng data rỗng; Fish có fuzzy hit sai. Không nhận nhãn northern là giọng Hải Phòng thật.
+- Thư mục dùng chung: ai33/GIONG_HAI_PHONG.md, KICH_BAN_THU_GIONG.md; pilot/script.json150câu đã khóa tutorial với dot3q4259e9d…, đúng phân bổ,24 câu N/L cố ý và VI=text/EN chuẩn. Ngữ phong không bảo đảm ngữ điệu; nhân bản đúng giọng cần người Hải Phòng đồng ý bằng văn bản, hiện không clone.
+- Hậu kỳ ngoài repo ai33/pilot/postprocess.py: cắt lặng, nén động giọng nhẹ, loudnorm2lượt, kiểm decode Opus/MP3 + truepeak, crossfade loop cyclic, SHA256; reel/timeline. Có 15 test offline mocked trong pilot/client-tests.mjs (không API thật), kiểm timeout/retry/budget/ledger/recovery/download. Không dùng STT làm bằng chứng nghe-duyệt con người.
+
+
 Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, chấm, chốt); DeepSeek-V4.1-Flash (`deepseek-flash`, KHÔNG dùng pro) THỰC THI.
 - **Chỉ giờ thấp điểm (chủ dự án 21/10/2026, mọi việc kể cả nhỏ):** `ds_min.chat` và `ds_cc` tự chờ (`tools/ai/ds_offpeak.mjs`:
   `offPeakDelay`, `waitOffPeak`); `ds_cc` cần ≥ 20 phút trước cao điểm kế tiếp. Vượt chốt chỉ khi CHỦ DỰ ÁN đặt `HPW_DS_ALLOW_PEAK=1`.
@@ -1609,6 +1621,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **24/10/2026 — ENV5 ai33 pilot, chưa hoàn tất do API:** thêm tools/ai/ai33.mjs, sổ phong cách Hải Phòng + kịch bản thu 2–3 phút, script 150 thoại và plan 8 nhạc / 6 nền ngoài Git. Đã tạo/tải/hậu kỳ 10/16 mẫu casting;800 credit thực, số dư 977.600. Cả 10 task kẹt doing90%/transcript processing, API active_task_limit10/10 từ chối TTS tiếp/nhạc/STT độc lập; chưa có transcript nên0/10 kiểm xong (không gọi0%đạt), chưa chốt 6 giọng, chưa tạo150 thoại / 8 nhạc / 6 nền. Chỉ có pilot/reel_voice.mp3 (~44s,10mẫu), LISTEN.md ghi đúng phần thiếu.20 bản OGG/MP3 đo−16,63..−15,93LUFS, peak≤−1,69dBTP. Không xác nhận giọng HP thật, không nghe-duyệt giả, không xóa/tạo trùng task để vượt hàng đợi. Không commit audio, không push/phát hành. Chi tiết §8d; tiếp tục poll task đã lưu khi dịch vụ trả STT.
+
 
 - **2026-10-23 (SỬA 2 LỖI TỪ ĐO TẢI, nhánh `dot2int`):** `POST /v1/auth/guest` kiểm tên (thuần, không CSDL) TRƯỚC, `limit('guestDevice')` dời xuống ngay trước giao dịch CSDL (sau kiểm mã mời bắt buộc) → tên bị lọc không còn tiêu token thiết bị (burst 5, 1/12 phút); `guestIp` giữ nguyên ở router. Bot: `botNick(idx)` (`server/bots/lib/bot.mjs`) kiểm bằng chính `checkNickname` của máy chủ, tên bị lọc (vd. `Trang`+3 chữ số → `personal`, 56/1.200) thì đổi tên gốc kế tiếp, giữ số. Test `server/test/fix_guest_nick_limit.test.js` (trượt trên mã cũ). `npm test` 574: 571 đạt, SO-9 trượt (được phép), `bots.test.js` e2e fake server trượt 1 lần lúc chạy cả bộ (resume 0/10, chập chờn thời gian), chạy riêng 2/2 đạt.
 - **2026-10-23 (ĐO TẢI ĐỢT 2 TRÊN DOCKER, nhánh `dot2int`, chỉ đo — không đổi mã):** bản thử `-TestMode` (project `hpmp-load`, cổng 9240/9241),
