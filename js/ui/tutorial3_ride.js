@@ -48,6 +48,8 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
   panel.append(line, status, skip); document.body.append(panel);
   const onboarding = document.querySelector('.dot3q-onboarding'), oldVisibility = onboarding?.style.visibility;
   if (onboarding) onboarding.style.visibility = 'hidden';
+  const hud = [...document.querySelectorAll('#touchControls,#minimap,#questPanel,#topRight,#banner,#toast')].map(el => [el, el.style.visibility]);
+  for (const [el] of hud) el.style.visibility = 'hidden';
   const hidden = [];
   // A protected scripted scene has no traffic collision participants. Restore exact visibility on exit.
   ctx.scene.traverse(o => { if (o.name.startsWith('traffic_') && o.visible) { hidden.push(o); o.visible = false; } });
@@ -80,6 +82,7 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
     for (const o of hidden) o.visible = true;
     ctx.player.group.visible = playerVisible;
     if (onboarding) onboarding.style.visibility = oldVisibility;
+    for (const [el, visibility] of hud) el.style.visibility = visibility;
     ctx.scene.remove(mesh); geometry.dispose(); panel.remove(); releaseKeys();
   };
   async function finish(action) {
