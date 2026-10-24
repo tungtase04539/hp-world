@@ -1,5 +1,7 @@
 # Nhóm A sản xuất + nhóm B mẫu — 24/10/2026
 
+Hiệu chỉnh màu sau sản xuất: xem [GATE.md](../../GATE.md). Thử S×1,6/V^0,75 cải thiện ba chỉ số màu trên đúng 200 góc, nhưng A/B nhanh khối nhà chưa đạt cổng không tụt; **giữ nguyên PNG 47ec943**. Công cụ offline `tools/qa/color_facades.py` đọc một thư mục nguồn bất biến và xuất hai RGB PNG sang thư mục khác (`--saturation 1.6 --gamma .75`, cần Pillow/numpy/zopfli), giữ mask và vị trí pixel, kiểm byte/lossless trước khi xuất. Không dùng đầu ra đã chỉnh làm nguồn lần tiếp theo; không áp dụng bản thử khi tái đóng gói atlas.
+
 Tiếp nối pilot `3542400`, chủ dự án đã duyệt làm tiếp. Không push/phát hành.
 
 ## Ảnh và nguồn gốc

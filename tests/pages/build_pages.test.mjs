@@ -128,16 +128,27 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   // chủ dự án giao "giữ chân dung Bác màu như GLB… làm ảnh riêng", chấp nhận rủi ro như bản dập trong nhahat.glb; KNOWLEDGE §5.6/§10)
   const PHOTO_OK = new Set(['assets/nhahat_portrait.jpg']);
   assert.ok(!paths.some((x) => !PHOTO_OK.has(x) && (/^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x))));
-  // PNG duy nhất được phát hành: biểu tượng PWA của Đợt 0 (D0-11) — ghi ĐÍCH DANH trong manifest, nằm ở assets/icons/, và
-  // TỪNG BYTE trùng bản tools/gen_icons.mjs vẽ lại ngay bây giờ (hình tự dựng bằng đa giác, không phải ảnh chụp/ảnh Google).
+  // PNG đã duyệt: bốn atlas/mask nhóm A đích danh, cùng biểu tượng PWA tự dựng.
+  // Biểu tượng vẫn phải trùng TỪNG BYTE bản tools/gen_icons.mjs sinh ra.
+  const facadePngs = new Map([
+    ['assets/facades/full.png', [2048, 3584]], ['assets/facades/full-mask.png', [2048, 3584]],
+    ['assets/facades/lite.png', [1024, 1792]], ['assets/facades/lite-mask.png', [1024, 1792]],
+  ]);
   const pngs = paths.filter((x) => /\.png$/i.test(x));
+  for (const x of facadePngs.keys()) assert.ok(paths.includes(x), `Thiếu atlas/mask đã duyệt: ${x}`);
   if (pngs.length) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-icons-'));
     try {
       execFileSync(process.execPath, [path.join(ROOT, 'tools/gen_icons.mjs'), tmp]);
       for (const x of pngs) {
-        assert.ok(/^assets\/icons\/[^/]+\.png$/.test(x) && rules.exact.has(x.toLowerCase()), `PNG ngoài danh sách biểu tượng đích danh: ${x}`);
+        assert.ok(rules.exact.has(x.toLowerCase()), `PNG ngoài danh sách đích danh: ${x}`);
         const shipped = execFileSync('git', ['-C', ROOT, 'show', `HEAD:${x}`], { maxBuffer: 1 << 26 });
+        if (facadePngs.has(x)) {
+          assert.equal(shipped.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', x);
+          assert.deepEqual([shipped.readUInt32BE(16), shipped.readUInt32BE(20)], facadePngs.get(x), x);
+          continue;
+        }
+        assert.ok(/^assets\/icons\/[^/]+\.png$/.test(x), `PNG ngoài atlas/biểu tượng: ${x}`);
         assert.ok(shipped.equals(fs.readFileSync(path.join(tmp, path.basename(x)))), `${x} không phải bản tools/gen_icons.mjs sinh ra`);
       }
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
