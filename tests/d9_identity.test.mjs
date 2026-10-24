@@ -10,7 +10,9 @@ test('D9 reminder: ten minutes, first economy event, snooze and linked suppressi
   assert.equal(reminderState({...s,milestone:true,snoozeUntil:600000},600000),true);
   assert.equal(reminderState({...s,elapsed:900,linked:true},900000),false);
   assert.equal(economicMilestone({wallet:{balance_version:0}}),false);
-  assert.equal(economicMilestone({wallet:{balance_version:1}}),true);
+  assert.equal(economicMilestone({wallet:{balance_version:1}}),false); // initial start_money is not a wage
+  assert.equal(economicMilestone({wallet:{balance_version:2}}),true);
+  assert.equal(economicMilestone({jobs:[{level:1,xp:1}]}),true);
   assert.equal(economicMilestone({jobs:[{level:2}]}),true);
 });
 test('D9 name moderation includes famous-name impersonation and existing filter',()=>{

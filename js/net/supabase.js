@@ -15,7 +15,7 @@ export async function identityClient(options) {
 export async function captcha(siteKey) {
   if (!siteKey) throw new Error('captcha_unavailable');
   return new Promise((resolve, reject) => {
-    const box = document.createElement('div'); document.body.append(box); let widget, done = false;
+    const box = document.createElement('div'); (document.querySelector('dialog[open]') || document.body).append(box); let widget, done = false;
     const finish = (error, token) => { if (done) return; done = true; clearTimeout(timer); if (widget != null) window.turnstile?.remove(widget); box.remove(); error ? reject(new Error('captcha_failed')) : resolve(token); };
     const timer = setTimeout(() => finish(true), 120000);
     const render = () => { if (done) return; widget = window.turnstile.render(box, { sitekey: siteKey, appearance: 'interaction-only', callback: token => finish(false, token), 'error-callback': () => finish(true), 'expired-callback': () => finish(true) }); };

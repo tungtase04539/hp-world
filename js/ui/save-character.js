@@ -5,7 +5,8 @@ export function reminderState({ elapsed, milestone, linked, snoozeUntil = 0 }, n
   return !linked && now >= snoozeUntil && (elapsed >= 600 || milestone);
 }
 export function economicMilestone(state) {
-  return Number(state?.wallet?.balance_version) > 0 || state?.jobs?.some(job => Number(job.level) > 1) === true;
+  // CAPS grants start_money as ledger version 1. Wait for a wage/purchase/reward after that initial grant.
+  return Number(state?.wallet?.balance_version) > 1 || state?.jobs?.some(job => Number(job.level) > 1 || Number(job.xp) > 0) === true;
 }
 export function saveCharacter(session, { getClient = identityClient } = {}) {
   const root = document.createElement('aside'); root.className = 'pc-kit pc-panel pc-save'; root.hidden = true;
@@ -14,8 +15,8 @@ export function saveCharacter(session, { getClient = identityClient } = {}) {
   const text = document.createElement('p'); text.textContent = en ? 'Clearing browser data or changing devices may lose your guest character.' : 'Xoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật khách.';
   const later = document.createElement('button'); later.className = 'pc-btn'; later.textContent = en ? 'Remind me later' : 'Nhắc lại sau';
   const status = document.createElement('p'); status.setAttribute('role', 'status'); root.append(button, text, later, status); document.body.append(root);
-  let elapsed = 0, milestone = false, linked = true, snoozeUntil = 0, pulse = false, busy = false;
-  later.onclick = () => { snoozeUntil = performance.now()+600000; root.hidden = true; pulse = false; root.classList.remove('pc-save-pulse'); };
+  let elapsed = 0, milestone = false, linked = true, snoozeUntil = 0, pulsed = 0, busy = false;
+  later.onclick = () => { snoozeUntil = performance.now()+600000; root.hidden = true; pulsed = 0; root.classList.remove('pc-save-pulse'); };
   button.onclick = async () => {
     if (busy) return; busy = true; button.disabled = true;
     try {
@@ -58,7 +59,12 @@ export function saveCharacter(session, { getClient = identityClient } = {}) {
       }).catch(() => { checked = false; nextCheck = performance.now()+30000; }); }
       const show = reminderState({ elapsed, milestone, linked, snoozeUntil }, performance.now());
       root.hidden = linked || performance.now() < snoozeUntil;
-      if (show && !pulse) { pulse = true; root.classList.add('pc-save-pulse'); }
+      const triggers = (elapsed >= 600 ? 1 : 0) | (milestone ? 2 : 0);
+      if (show && (triggers & ~pulsed)) {
+        pulsed |= triggers;
+        root.classList.remove('pc-save-pulse'); void root.offsetWidth;
+        root.classList.add('pc-save-pulse');
+      }
     },
     destroy() { root.remove(); },
   };
