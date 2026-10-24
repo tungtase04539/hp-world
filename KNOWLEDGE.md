@@ -1598,6 +1598,33 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+
+- **2026-10-24 (N1 BẢN 3 — mặt Á Đông + texture GPT + hair cards, nhánh `char-n1`, CHƯA thay player game):**
+  `tools/char/v3/build_v3.py` mở rộng opt-in pipeline MakeHuman CC0, v2 vẫn chạy độc lập. `face.py`: Asian=1.0,
+  giảm mắt tròn/cằm nhọn/mũi Greek, chỉnh mí/mũi/môi/cằm/gò má riêng. GPT Image qua CLI chủ dự án chỉ định:
+  2 sheet front/profile + 1 clump tóc alpha, medium1024, prompt lưu `v3/prompt_*.txt`; **3 ảnh = 0,042495 USD**,
+  không sinh thêm ảnh khi sửa. `prepare_textures.py` giữ bản gốc, crop tóc + JSON calibration; ảnh mới cần căn lại landmark.
+  `skin.py` raster CPU2048 lên UV gốc, đăng ký mắt/mũi/môi/cằm theo topology + fitted eyeballs; không vẽ iris lên da,
+  profile chỉ dùng má sạch để tránh nhân đôi mặt ở tai; giữ da cổ/thân CC0 và feather cổ. `hair.py`: scalp opaque tối
+  + hair cards BVH bám đầu, nam ngắn rối, nữ crown phồng/mái rẽ/đuôi buộc thấp; hair MASK cutoff0.4, doubleSided,
+  depthWrite (không alpha BLEND), TIER1 ít cards + giảm lưới + Lambert. Khung52xương,8clip; Idle đứng tay hạ, render POSE.
+  Full nam/nữ **29.251/29.990 tris**, **8 primitive/người**, GLB2,24/2,27MB; lite **26.009/26.596 tris**,
+  GLB2,10/2,12MB (~11% ít tam giác, shader Lambert). `preview.html?v=3` tự chọn out_v3/out_v3_lite; không cần GLB v1 để mở v3.
+  `shoot_preview.mjs --v 3`, `v3/render_saved.py`, `sheet.py`, `check_glb.py`; server9520, mọi GPU qua gpulock.
+  Web cuối: RTX4060/full + Radeon890M/lite đều4cảnh,0lỗi; cặpIdle **60.363/53.727 tris,21draw calls** (cả sàn/bóng).
+  Đám đông50người: full1.509.027tris/501calls, anim2,557ms/frame9,28ms; lite1.343.127tris/501calls, anim2,357ms/frame9,16ms
+  (headless không khóa60fps; số đo cảnh preview, không suy ra FPS game).
+  Kết quả ảnh ngoài Git: `hp-world-work/char/n1v3_compare.jpg` (concept|v2|v3), `n1v3_sheet_views.jpg`, `preview_v3/`.
+  BẪY đã sửa sau xem Blender+web: (1) chiếu tuyến tính crown/chin làm mắt/môi kép; (2) head centerY thực ~−0,05,
+  không phải0,007: tóc cũ xuyên trán; (3) ray lọn thái dương miss tạo dải ngang mặt → bỏ lọn phụ đó;
+  (4) nhóm N1_dec sinh SAU strip_nonbone_groups có thể bị exporter chọn sai → strip lần2 sau DEC trước export
+  (không xóa group để tránh bug chỉ số Blender5.2); cổ/tay vẫn xấu với skin DEC dù pose GLB khớp blend p99<0,001mm,
+  không custom normals lỗi → giữ skin nguyên17.256tris ở lite, chỉ giảm tóc/áo/giày. Kiểm GLB4bản: weights chuẩn hóa,52joints,
+  8clips, finite positions, tócMASK; build smoke v2 đạt. Diag fullRTX4060/lite890M đều **0 lỗi JS, thực thể OK**.
+  Khác concept còn: likeness/ánh mắt chưa khớp hoàn toàn, tóc vẫn lộ dải/card và đuôi chưa mềm tự nhiên như concept;
+  áo thun/quần nền CC0 chưa phải áo khoác hoạ tiết của concept (N2). Tài sản/usage: `tools/char/ASSETS_USED.md`,
+  đồng bộ `hp-world-work/char/ASSETS_USED.md`; không commit GLB/blend/ảnh nặng.
+
 - **2026-10-24 (N1 BẢN 2 — nền MAKEHUMAN CC0 qua MPFB 2.0.18, CHƯA gắn game, nhánh `char-n1`):** `tools/char/mh/` — `build_mh.py --id <lớp>`
   (Blender 5.2 `--background` KHÔNG `--factory-startup` vì cần extension MPFB; 8–17 s/nhân vật) dựng từ `classes.py`: cặp chính N1_Nam 1,75 m /
   N1_Nu 1,63 m + 7 lớp/giới (sinh viên, công nhân, văn phòng, nghệ sĩ, vận động viên, trung niên, ông/bà; ghi `gait` đề xuất, không chỉ số) =

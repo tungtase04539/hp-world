@@ -16,7 +16,13 @@ const br = await chromium.launch({ executablePath: CHROME, headless: true,
   args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...gpuChromeArgs(),
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const V2 = arg('v', '1') === '2';
-const shots = V2 ? [
+const V3 = arg('v', '1') === '3';
+const shots = V3 ? [
+  ['v3_line_idle', 'v=3&view=line&clip=Idle', 2500],
+  ['v3_face', 'v=3&view=face&clip=Idle', 2500],
+  ['v3_line_walk', 'v=3&view=line&clip=Walk', 2600],
+  ['v3_crowd', 'v=3&view=crowd&n=25&clip=Walk', 5000],
+] : V2 ? [
   ['v2_line_idle', 'v=2&view=line&clip=Idle', 2500], ['v2_line_walk', 'v=2&view=line&clip=Walk', 2600], ['v2_line_run', 'v=2&view=line&clip=Run', 2600],
   ['v2_line_wave', 'v=2&view=line&clip=Wave', 2600], ['v2_line_sit', 'v=2&view=line&clip=Sit', 2600], ['v2_face', 'v=2&view=face&clip=Idle', 2500],
   ['v2_crowd', 'v=2&view=crowd&n=25&clip=Walk', 5000],

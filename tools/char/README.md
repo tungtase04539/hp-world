@@ -37,3 +37,11 @@ Quy ước trục: trong Blender Z hướng lên, mặt nhìn −Y, bên trái n
 HPW_GPU=dgpu node tools/char/shoot_preview.mjs --port 9503 --out <dir> --quality full --v 2   # glb chép vào tools/char/out_v2/
 ```
 `classes.py` = bảng lớp (macro, target mặt, tóc/mày/áo CC0, màu, `gait`); `montage.py` ghép tờ duyệt. Không dùng `--factory-startup` (cần MPFB).
+
+## Bản 3 — mặt Á Đông, texture GPT và hair cards
+
+Xem [v3/README.md](v3/README.md) cho lệnh dựng, chuẩn bị texture, render và kiểm tra.
+`v3/build_v3.py` giữ pipeline v2, thêm macro/target mặt, chiếu portrait vào UV da gốc,
+scalp + tóc dạng tấm, Idle tay hạ và bản lite giảm tóc/áo/giày, giữ nguyên lưới da.
+Preview `?v=3` dùng `out_v3/` hoặc `out_v3_lite/`; cổng 9520–9539, GPU qua gpulock.
+Nguồn và chi phí: [ASSETS_USED.md](ASSETS_USED.md). GLB/blend/ảnh nằm ngoài Git.

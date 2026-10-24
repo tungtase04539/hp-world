@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><title>N1 — nhân vật mẫu (thử)</title>
+<html lang="vi"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>N1 — nhân vật mẫu (thử)</title>
 <style>html,body{margin:0;height:100%;background:#222;overflow:hidden;font:13px system-ui,sans-serif}
 #hud{position:fixed;left:8px;top:6px;color:#eee;text-shadow:0 1px 2px #000;white-space:pre}</style></head>
 <body><div id="hud">đang nạp…</div>
@@ -80,8 +80,7 @@ function addN1(gltf, x, z, hair, clip, phase = 0) {
   scene.add(root);
   const mx = new THREE.AnimationMixer(root);
   const a = THREE.AnimationClip.findByName(gltf.animations, clip) || gltf.animations[0];
-  const act = mx.clipAction(a); act.play(); act.time = phase * a.duration;
-  mixers.push(mx);
+  if (a) { const act = mx.clipAction(a); act.play(); act.time = phase * a.duration; mixers.push(mx); }
   return root;
 }
 function addOld(x, z, scheme) {
@@ -92,9 +91,11 @@ function addOld(x, z, scheme) {
   return h;
 }
 const V2 = Q.get('v') === '2';
-const [nam1, nu1, nam2, nu2] = await Promise.all([load('./out/N1_Nam.glb'), load('./out/N1_Nu.glb'),
-  ...(V2 ? [load('./out_v2/N1_Nam.glb'), load('./out_v2/N1_Nu.glb')] : [])]);
-const nam = V2 ? nam2 : nam1, nu = V2 ? nu2 : nu1;
+const V3 = Q.get('v') === '3';
+const v3dir = TIER <= 1 ? 'out_v3_lite' : 'out_v3';
+const [nam1, nu1, nam2, nu2] = await Promise.all([...(V3 ? [Promise.resolve(null), Promise.resolve(null)] : [load('./out/N1_Nam.glb'), load('./out/N1_Nu.glb')]),
+  ...((V2 || V3) ? [load(`./${V3 ? v3dir : 'out_v2'}/N1_Nam.glb`), load(`./${V3 ? v3dir : 'out_v2'}/N1_Nu.glb`)] : [])]);
+const nam = V2 || V3 ? nam2 : nam1, nu = V2 || V3 ? nu2 : nu1;
 const info = { clips: nam.animations.map((a) => `${a.name} ${a.duration.toFixed(2)}s`) };
 if (VIEW === 'crowd') {
   const k = Math.max(1, N);
@@ -106,15 +107,17 @@ if (VIEW === 'crowd') {
   }
   camera.position.set(0, 4.5, 9); camera.lookAt(0, 0.6, -3);
 } else {
-  addOld(-2.4, 0, { hat: null });
-  if (V2) {
+  if (!V3) addOld(-2.4, 0, { hat: null });
+  if (V3) {
+    addN1(nam, -0.55, 0, 'A', CLIP); addN1(nu, 0.55, 0, 'A', CLIP);
+  } else if (V2) {
     addN1(nam1, -1.2, 0, 'A', CLIP); addN1(nam2, 0, 0, 'A', CLIP, 0.3);
     addN1(nu2, 1.2, 0, 'A', CLIP, 0.5); addN1(nu1, 2.4, 0, 'A', CLIP, 0.7);
   } else {
     addN1(nam, -1.2, 0, 'A', CLIP); addN1(nam, 0, 0, 'B', CLIP, 0.3);
     addN1(nu, 1.2, 0, 'A', CLIP, 0.5); addN1(nu, 2.4, 0, 'B', CLIP, 0.7);
   }
-  if (VIEW === 'face') { camera.position.set(0.6, 1.62, 2.4); camera.lookAt(0.6, 1.56, 0); }
+  if (VIEW === 'face') { camera.position.set(V3 ? 0 : 0.6, 1.62, V3 ? 3.8 : 2.4); camera.lookAt(V3 ? 0 : 0.6, 1.56, 0); }
   else { camera.position.set(0, 1.15, 5.0); camera.lookAt(0, 0.88, 0); }
 }
 const hud = document.getElementById('hud');

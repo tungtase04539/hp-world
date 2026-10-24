@@ -20,6 +20,20 @@ def arg(k, d=None):
 C = BY_ID[arg('id', 'N1_Nam')]
 OUT = arg('out'); os.makedirs(OUT, exist_ok=True)
 LOG = dict(id=C['id'], label=C['label'])
+V3 = os.environ.get('N1_V3') == '1'
+if V3:
+    sys.path.insert(0, os.path.join(HERE, '..', 'v3'))
+    from hair import build as build_cards
+    from skin import project as project_skin
+    TEXTURES = arg('textures', os.path.join(OUT, '..', 'v3_textures'))
+    LITE = arg('lite', '0') == '1'
+    LOG['version'] = 3
+    LOG['lite'] = LITE
+    LOG['race'] = C['race']
+    LOG['macro'] = C['macro']
+    LOG['regional_targets'] = {k: v for k, v in C['targets'].items() if v > 0}
+    LOG['textures'] = dict(hair=os.path.join(TEXTURES, 'hair.png'),
+                           portrait=os.path.join(TEXTURES, 'female.png' if C['sex'] == 'f' else 'male.png'))
 
 from bl_ext.user_default.mpfb.services.humanservice import HumanService
 from bl_ext.user_default.mpfb.services.targetservice import TargetService
@@ -37,7 +51,7 @@ def clear():
 def human_info(full):
     hi = HumanService._create_default_human_info_dict()
     hi['name'] = C['id']
-    ph = dict(C['macro']); ph['race'] = dict(asian=0.85, caucasian=0.15, african=0.0)
+    ph = dict(C['macro']); ph['race'] = C.get('race', dict(asian=0.85, caucasian=0.15, african=0.0))
     hi['phenotype'] = ph
     hi['targets'] = [dict(target=k, value=v) for k, v in C['targets'].items() if v > 0]
     if full:
@@ -173,6 +187,8 @@ def tex_nodes(o):
     return out
 
 def kind_of(o):
+    if o.get('n1kind'):
+        return o['n1kind']
     n = o.name.lower()
     for k in ('eyebrow', 'eyelash', 'eyes', 'high-poly', 'shoes'):
         if k in n:
@@ -192,6 +208,10 @@ def make_mat(name, kind, diffuse, normal=None, color=None):
     nt = m.node_tree; p = nt.nodes['Principled BSDF']
     p.inputs['Roughness'].default_value = dict(skin=0.52, hair=0.55, eyes=0.12, cloth=0.85, shoes=0.6).get(kind, 0.7)
     p.inputs['Specular IOR Level'].default_value = dict(skin=0.35, hair=0.18, eyes=0.5).get(kind, 0.2)
+    if V3 and kind in ('hair', 'haircap'):
+        p.inputs['Roughness'].default_value = .8
+        p.inputs['Specular IOR Level'].default_value = .08
+        p.inputs['Base Color'].default_value = (.012, .009, .008, 1)
     if diffuse:
         t = nt.nodes.new('ShaderNodeTexImage'); t.image = diffuse
         if color:
@@ -259,6 +279,12 @@ def clean_tee(im, tee, pants):
     return nim
 
 MATS = {}
+if V3:
+    for o in list(kids):
+        if kind_of(o) == 'hair':
+            kids.remove(o)
+            bpy.data.objects.remove(o, do_unlink=True)
+    kids.extend(build_cards(bm, rig, C, os.path.join(TEXTURES, 'hair.png'), LITE))
 for o in [bm] + kids:
     k = kind_of(o)
     tn = tex_nodes(o)
@@ -286,6 +312,12 @@ for o in [bm] + kids:
         color = tuple(min(1.0, c * 1.4) for c in C['hair_color'])
     if k == 'skin':
         color = C.get('skin_tint', (1.0, 0.86, 0.74))     # da CC0 hơi xám → ấm hơn theo concept
+        if V3:
+            dif, LOG['skin_projection'] = project_skin(bm, dif, os.path.join(TEXTURES, 'female.png' if C['sex'] == 'f' else 'male.png'), C, OUT)
+            color = None
+    if V3 and k == 'hair':
+        dif = img(o['atlas_path'])
+        color = None
     if k == 'eyebrow':
         color = tuple(min(1.0, 0.05 + c * 1.2) for c in C['hair_color'])
     if k == 'cloth' and dif is not None and 'male_casualsuit06_diffuse' in dif.name:
@@ -297,7 +329,7 @@ LOG['mats'] = MATS
 
 # tóc: texture gốc có màu → khử bão hoà ngay trên ảnh (để màu nhân ra đúng sắc)
 for o in kids:
-    if MATS[o.name] == 'hair':
+    if MATS[o.name] == 'hair' and not V3:
         im = o.data.materials[0].node_tree.nodes['Image Texture'].image
         import numpy as np
         px = np.array(im.pixels[:], dtype=np.float32).reshape(-1, 4)
@@ -310,6 +342,10 @@ for o in kids:
 
 # --- giảm lưới cho web: áo 0,7, giày 0,3; thân mặc định KHÔNG giảm (phần bị áo che đã xoá; giảm cổ/tay làm da xuyên cổ áo — đã thử 0,45)
 DEC = dict(skin=float(arg('dec_body', '1.0')), cloth=float(arg('dec_cloth', '0.7')), shoes=float(arg('dec_shoes', '0.3')))
+if V3 and LITE:
+    # Keep the source neck and forearm surface: decimation creates visible facets
+    # under Tier 1 Lambert even when exported skin weights and positions are valid.
+    DEC = dict(skin=float(arg('dec_body', '1.0')), cloth=float(arg('dec_cloth', '0.45')), shoes=float(arg('dec_shoes', '0.18')))
 for o in [bm] + kids:
     k = MATS[o.name]
     if k not in DEC or DEC[k] >= 0.999:
@@ -325,6 +361,12 @@ for o in [bm] + kids:
     bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True)
     bpy.ops.object.modifier_move_to_index(modifier='N1Dec', index=0)
     bpy.ops.object.modifier_apply(modifier='N1Dec')
+
+# Decimation may create the protection group N1_dec after the first cleanup.
+# glTF chooses four weights before discarding nonbone groups, so clear it again.
+if V3:
+    for o in [bm] + kids:
+        strip_nonbone_groups(o)
 
 def tris(o):
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -431,14 +473,54 @@ if anim:
     for pb in rig.pose.bones:
         pb.matrix_basis = Matrix()
 
+idle_v3 = None
+if V3:
+    rig.animation_data_create()
+    rig.animation_data.action = None
+    for tr in list(rig.animation_data.nla_tracks):
+        if tr.name == 'Idle':
+            rig.animation_data.nla_tracks.remove(tr)
+        else:
+            tr.mute = True
+    for pb in rig.pose.bones:
+        pb.matrix_basis = Matrix()
+        pb.rotation_mode = 'QUATERNION'
+    bpy.context.view_layer.update()
+    for side, sign in (('Left', 1), ('Right', -1)):
+        name = side + 'Arm'
+        pb = rig.pose.bones.get(name)
+        if pb:
+            bone = rig.data.bones[name]
+            child = rig.data.bones.get(side + 'ForeArm')
+            direction = ((child.head_local if child else bone.tail_local) - bone.head_local).normalized()
+            target = Vector((sign * .13, -.025, -1)).normalized()
+            rotation = direction.rotation_difference(target) @ bone.matrix_local.to_quaternion()
+            pb.matrix = Matrix.Translation(bone.head_local) @ rotation.to_matrix().to_4x4()
+    bpy.context.view_layer.update()
+    idle_v3 = bpy.data.actions.new('Idle')
+    rig.animation_data.action = idle_v3
+    for pb in rig.pose.bones:
+        pb.keyframe_insert('rotation_quaternion', frame=1)
+        pb.keyframe_insert('rotation_quaternion', frame=60)
+        if pb.name == 'Hips':
+            pb.keyframe_insert('location', frame=1)
+            pb.keyframe_insert('location', frame=60)
+    idle_v3.use_fake_user = True
+    tr = rig.animation_data.nla_tracks.new(); tr.name = 'Idle'
+    tr.strips.new('Idle', 1, idle_v3)
+    rig.animation_data.action = None
+    for tr in rig.animation_data.nla_tracks:
+        tr.mute = False
+    LOG['natural_pose'] = 'Idle: arms 7.4 degrees from vertical'
+
 # --- xuất ---
 glb = os.path.join(OUT, C['id'] + '.glb')
 bpy.ops.object.select_all(action='DESELECT')
 for o in [rig, bm] + kids:
     o.select_set(True)
 bpy.context.view_layer.objects.active = rig
-bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_animation_mode='NLA_TRACKS' if anim else 'ACTIONS',
-                          export_animations=bool(anim), export_skins=True, export_morph=False, export_yup=True, export_apply=False,
+bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_animation_mode='NLA_TRACKS' if anim or V3 else 'ACTIONS',
+                          export_animations=bool(anim or V3), export_skins=True, export_morph=False, export_yup=True, export_apply=False,
                           export_force_sampling=True, export_optimize_animation_size=True, export_image_format='WEBP',
                           export_image_quality=88, export_materials='EXPORT', export_def_bones=False)
 
@@ -456,6 +538,14 @@ def patch_glb(path):
             m['alphaMode'] = 'BLEND'; m['doubleSided'] = True
     J.setdefault('asset', {})['extras'] = dict(n1v2=dict(id=C['id'], sex=C['sex'], label=C['label'], height=C['height_m'], gait=C['gait'],
         source='MakeHuman system assets CC0 via MPFB 2.0.18', generator='tools/char/mh/build_mh.py'))
+    if V3:
+        meta = J['asset']['extras'].pop('n1v2')
+        meta.update(generator='tools/char/v3/build_v3.py', tier='lite' if LITE else 'full',
+                    skin='GPT Image original portrait UV projection; original CC0 neck/body',
+                    hair='scripted skinned cards, GPT Image alpha atlas',
+                    race=C['race'], textures=LOG['textures'], version=3,
+                    pose='natural Idle; original rest bind retained')
+        J['asset']['extras']['n1v3'] = meta
     js = json.dumps(J, separators=(',', ':')).encode('utf8'); js += b' ' * ((4 - len(js) % 4) % 4)
     open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + len(rest)) + struct.pack('<II', len(js), 0x4E4F534A) + js + rest)
     return J
@@ -464,6 +554,12 @@ LOG['glb_bytes'] = os.path.getsize(glb)
 LOG['joints'] = [len(s['joints']) for s in J.get('skins', [])]
 LOG['animations'] = [a['name'] for a in J.get('animations', [])]
 LOG['draw_prims'] = sum(len(m['primitives']) for m in J['meshes'])
+if V3:
+    rig.data.pose_position = 'POSE'
+    for tr in rig.animation_data.nla_tracks:
+        tr.mute = True
+    rig.animation_data.action = idle_v3
+    bpy.context.scene.frame_set(1)
 
 # --- render ---
 rdir = arg('render')
@@ -472,7 +568,12 @@ if rdir:
     from n1 import render as R
     os.makedirs(rdir, exist_ok=True)
     cam = R.setup()
-    rig.data.pose_position = 'REST'
+    rig.data.pose_position = 'POSE' if V3 else 'REST'
+    if V3:
+        for tr in rig.animation_data.nla_tracks:
+            tr.mute = True
+        rig.animation_data.action = idle_v3
+        bpy.context.scene.frame_set(1)
     H = C['height_m']
     # vị trí mắt ~ 0,936 H; mặt nhìn −Y
     eye = Vector((0, 0, 0.935 * H))
