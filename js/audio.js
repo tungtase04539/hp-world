@@ -1,3 +1,25 @@
+import { FileAudio, pilotEnabled } from './audio_files.js';
+let fileAudio = null, fileTier = 1, effectBus = null, ambienceBus = null;
+let captureOutput = null;
+export function configureFiles(tier) { fileTier = tier; }
+export function fileStats() { return fileAudio?.stats() || { enabled: false }; }
+export function audioSettings(patch) { if (patch) fileAudio?.setSettings(patch); return fileAudio ? { ...fileAudio.settings } : null; }
+export function say(query, position, speaker, priority) { return fileAudio?.say(query, position, speaker, priority); }
+export function event(name, position) { return fileAudio?.effect(name, position); }
+// Future job/onboarding modules can emit exact catalog IDs without guessing task state.
+export function narrative(ideaId, position, speaker = 'guide', priority = 2) { return say({ ideaId }, position, speaker, priority); }
+export function setTask(active) { if (fileAudio) fileAudio.task = !!active; }
+export function completeTask() { fileAudio?.complete(); }
+export function stopSpeech() { fileAudio?.cancelSpeech(); }
+export function isSpeaking(speaker) { return fileAudio?.speaking?.speaker === speaker; }
+export function weatherVoice() { return fileAudio?.rain > .15; }
+export function disposeFiles() { fileAudio?.dispose(); fileAudio = null; }
+export function captureStream() {
+  if (!fileAudio || !pilotEnabled()) return null;
+  const tap = ctx.createMediaStreamDestination();
+  (captureOutput || master).connect(tap);
+  return { stream:tap.stream, stop() { (captureOutput || master).disconnect(tap); for (const track of tap.stream.getTracks()) track.stop(); } };
+}
 // Âm thanh WebAudio hoàn toàn procedural — không cần file
 //
 // Đợt 3 (WP8): NỀN ÂM PHỐ THẬT thay cho vòng nhạc 16 nốt là thứ duy nhất nghe được giữa phố:
@@ -15,6 +37,11 @@ let humGain = null, buzzGain = null, buzzFilter = null, insectGain = null, windG
 let engOsc = null, engOsc2 = null, engGain = null, engFilter = null;
 let muted = false;
 let started = false;
+let rainGain = null, weatherWindGain = null;
+// ENV5 D replacement hook: approved file mixer can consume these names later.
+export const WEATHER_AMBIENCE = Object.freeze({ rain: "rain_street", shelter: "rain_awning", wind: "wind" });
+let ambienceHook = null;
+export function setWeatherAmbienceHook(fn) { ambienceHook = typeof fn === "function" ? fn : null; }
 let noiseBuf = null;
 // D1-23: feel xe đang lái + rít lốp + "cộc" ổ gà (node chỉ tạo khi có người lái).
 let feel = null, _sq = 0, _sqG = null, _thuds = 0, _thudT = -9, _tFeat = 0, _engHz = 0;
@@ -33,15 +60,33 @@ function makeNoise(seconds, brown) {
 function loopSrc(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
 
 export function initAudio() {
-  if (started) return;
+  if (started) { ctx?.resume?.().catch(() => {}); return; }
   started = true;
-  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; return; }
+  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; started = false; return; }
   master = ctx.createGain();
   master.gain.value = muted ? 0 : 0.55;
   master.connect(ctx.destination);
+  if (pilotEnabled()) {
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .003; limiter.release.value = .15;
+    master.disconnect(); master.connect(limiter); limiter.connect(ctx.destination);
+    captureOutput = limiter;
+    fileAudio = new FileAudio(ctx, master, fileTier);
+    muted = fileAudio.settings.muted;
+    master.gain.value = muted ? 0 : .55;
+    effectBus = ctx.createGain(); effectBus.connect(master);
+    ambienceBus = ctx.createGain(); ambienceBus.connect(master);
+    globalThis.dispatchEvent(new CustomEvent('hp-audio-ready'));
+  }
 
   // --- Sóng biển: nhiễu trắng lọc thấp ---
   noiseBuf = makeNoise(2, false);
+  for (const kind of ["rain", "wind"]) {
+    const src = loopSrc(noiseBuf), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    filter.type = "lowpass"; filter.frequency.value = kind === "rain" ? 2400 : 420;
+    gain.gain.value = 0; src.connect(filter); filter.connect(gain); gain.connect(ambienceBus || master);
+    if (kind === "rain") rainGain = gain; else weatherWindGain = gain;
+  }
   const noise = loopSrc(noiseBuf);
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass'; lp.frequency.value = 380;
@@ -51,23 +96,23 @@ export function initAudio() {
   lfoGain.gain.value = 180;
   lfo.connect(lfoGain); lfoGain.connect(lp.frequency);
   waveGain = ctx.createGain(); waveGain.gain.value = 0;
-  noise.connect(lp); lp.connect(waveGain); waveGain.connect(master);
+  noise.connect(lp); lp.connect(waveGain); waveGain.connect(ambienceBus || master);
   lfo.start();
 
   // --- Ù phố: nhiễu nâu lọc thấp ---
   const brown = loopSrc(makeNoise(3, true));
   const hl = ctx.createBiquadFilter(); hl.type = 'lowpass'; hl.frequency.value = 300;
   humGain = ctx.createGain(); humGain.gain.value = 0;
-  brown.connect(hl); hl.connect(humGain); humGain.connect(master);
+  brown.connect(hl); hl.connect(humGain); humGain.connect(ambienceBus || master);
   // --- Rì rì máy xe máy (nhiều xe xa gộp lại): nhiễu trắng qua bộ lọc dải, tần số trôi chậm ---
   const n2 = loopSrc(noiseBuf);
   buzzFilter = ctx.createBiquadFilter(); buzzFilter.type = 'bandpass'; buzzFilter.frequency.value = 700; buzzFilter.Q.value = 1.3;
   const bl = ctx.createOscillator(); bl.frequency.value = 0.07;
   const blg = ctx.createGain(); blg.gain.value = 160; bl.connect(blg); blg.connect(buzzFilter.frequency); bl.start();
   buzzGain = ctx.createGain(); buzzGain.gain.value = 0;
-  n2.connect(buzzFilter); buzzFilter.connect(buzzGain); buzzGain.connect(master);
+  n2.connect(buzzFilter); buzzFilter.connect(buzzGain); buzzGain.connect(ambienceBus || master);
   // --- Dế đêm: 2 sóng sin ~4,4/4,9 kHz, điều biên xung 25-30 Hz (tiếng "rỉ rả") ---
-  insectGain = ctx.createGain(); insectGain.gain.value = 0; insectGain.connect(master);
+  insectGain = ctx.createGain(); insectGain.gain.value = 0; insectGain.connect(ambienceBus || master);
   for (const [f, am, slow] of [[4400, 27, 0.55], [4920, 31, 0.37]]) {
     const o = ctx.createOscillator(); o.frequency.value = f;
     const g = ctx.createGain(); g.gain.value = 0;
@@ -81,7 +126,7 @@ export function initAudio() {
   const n3 = loopSrc(noiseBuf);
   const wh = ctx.createBiquadFilter(); wh.type = 'bandpass'; wh.frequency.value = 900; wh.Q.value = 0.5;
   windGain = ctx.createGain(); windGain.gain.value = 0;
-  n3.connect(wh); wh.connect(windGain); windGain.connect(master);
+  n3.connect(wh); wh.connect(windGain); windGain.connect(effectBus || master);
   // --- Máy xe máy người chơi: 2 răng cưa lệch nhẹ + lọc thấp ---
   engFilter = ctx.createBiquadFilter(); engFilter.type = 'lowpass'; engFilter.frequency.value = 520; engFilter.Q.value = 2;
   engGain = ctx.createGain(); engGain.gain.value = 0;
@@ -89,7 +134,7 @@ export function initAudio() {
   engOsc2 = ctx.createOscillator(); engOsc2.type = 'square'; engOsc2.frequency.value = 20.3;
   const e2g = ctx.createGain(); e2g.gain.value = 0.4;
   engOsc.connect(engFilter); engOsc2.connect(e2g); e2g.connect(engFilter);
-  engFilter.connect(engGain); engGain.connect(master);
+  engFilter.connect(engGain); engGain.connect(effectBus || master);
   engOsc.start(); engOsc2.start();
 
   // --- Nhạc nền: giai điệu ngũ cung nhẹ nhàng (nhỏ — nền cho tiếng phố) ---
@@ -100,6 +145,7 @@ export function initAudio() {
 
 export function setMuted(m) {
   muted = m;
+  fileAudio?.setSettings({ muted: !!m });
   if (master) master.gain.value = m ? 0 : 0.55;
 }
 export function isMuted() { return muted; }
@@ -112,17 +158,21 @@ function note(freq, when, dur, type = 'triangle', vol = 1, dest = null) {
   g.gain.setValueAtTime(0, when);
   g.gain.linearRampToValueAtTime(vol, when + 0.03);
   g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-  osc.connect(g); g.connect(dest || master);
+  osc.connect(g); g.connect(dest || effectBus || master);
   osc.start(when); osc.stop(when + dur + 0.05);
 }
 
 // Còi xe máy "bíp": 2 sóng vuông hợp âm ~ quãng 3 trưởng qua lọc dải (loa còi nhỏ)
 function horn(when, vol, dur = 0.22, base = 430) {
+  if (fileAudio) { void fileAudio.effect('vehicle.horn:motorcycle').then(ok => { if (!ok && !muted) proceduralHorn(ctx.currentTime, vol, dur, base); }); return; }
+  proceduralHorn(when, vol, dur, base);
+}
+function proceduralHorn(when, vol, dur = 0.22, base = 430) {
   const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.9;
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vol, when + 0.015);
   g.gain.setValueAtTime(vol, when + dur - 0.03); g.gain.linearRampToValueAtTime(0, when + dur);
-  bp.connect(g); g.connect(master);
+  bp.connect(g); g.connect(effectBus || master);
   for (const f of [base, base * 1.26]) {
     const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f;
     o.connect(bp); o.start(when); o.stop(when + dur + 0.02);
@@ -137,7 +187,7 @@ function birdCall(when, vol) {
     o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (1.25 + Math.random() * 0.4), t + 0.06);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1);
+    o.connect(g); g.connect(effectBus || master); o.start(t); o.stop(t + 0.1);
   }
 }
 
@@ -151,10 +201,24 @@ const lerpTo = (param, v, k) => { param.value += (v - param.value) * k; };
 
 // env: {seaFactor 0..1, night 0..1, traffic 0..1, honk (số còi phát sinh), engine (0..1 | −1 không lái), green 0/1}
 export function updateAudio(dt, env) {
-  if (!ctx || muted) return;
+  if (!ctx) return;
+  if (fileAudio) {
+    fileAudio.rain = env.precipitation || 0;
+    fileAudio.update(env);
+    effectBus.gain.value = fileAudio.settings.sfx;
+    ambienceBus.gain.value = fileAudio.settings.ambience;
+    // Keep the procedural bed until each corresponding file actually starts.
+    musicGain.gain.value = fileAudio.decks.length ? 0 : .075 * fileAudio.settings.music;
+  }
+  if (muted) return;
   const k = Math.min(1, dt * 2);
   const night = env.night || 0, traffic = env.traffic || 0, day = 1 - night;
   // sóng biển to dần khi gần nước
+  const rain = Math.max(0, Math.min(1, env.precipitation || 0));
+  const wind = Math.max(0, Math.min(1, env.weatherWind || 0));
+  lerpTo(rainGain.gain, rain * .11 * (env.shelter ? .4 : 1) * (fileAudio?.loops.has('ambience-rain') ? 0 : 1), Math.min(1, dt / 3));
+  lerpTo(weatherWindGain.gain, wind * .035, Math.min(1, dt / 3));
+  if (ambienceHook) ambienceHook({ name: env.shelter ? WEATHER_AMBIENCE.shelter : WEATHER_AMBIENCE.rain, intensity: rain, wind });
   lerpTo(waveGain.gain, 0.03 + env.seaFactor * 0.3, k);
   // phố: ù + rì máy theo mật độ xe (đêm vắng hơn)
   lerpTo(humGain.gain, (0.03 + 0.16 * traffic) * (1 - 0.45 * night) * (1 - env.seaFactor * 0.6), k);
@@ -221,14 +285,28 @@ export function tryHorn(time, portFactor) {
   if (!ctx || muted) return;
   if (portFactor > 0.15 && time - lastHorn > 34) {
     lastHorn = time;
-    const t0 = ctx.currentTime + 0.1;
     const vol = 0.35 * portFactor;
-    note(87, t0, 2.4, 'sawtooth', vol);
-    note(110, t0, 2.4, 'square', vol * 0.5);
+    const fallback = () => {
+      if (muted) return;
+      const t0 = ctx.currentTime + .1;
+      note(87, t0, 2.4, 'sawtooth', vol);
+      note(110, t0, 2.4, 'square', vol * .5);
+    };
+    if (fileAudio) void fileAudio.effect('port.horn').then(ok => { if (!ok) fallback(); });
+    else fallback();
   }
 }
 
+const FILE_EVENTS = { pickup: 'ui.map.marker', discover: 'ui.map.marker', quest: 'quest.complete', fanfare: 'player.levelup', talk: 'ui.button', click: 'ui.button', error: 'ui.notify', mount: 'vehicle.mount:start', horn: 'vehicle.horn:motorcycle', splash: 'player.footstep:puddle' };
 export function sfx(kind) {
+  if (fileAudio && FILE_EVENTS[kind]) {
+    if (kind === 'quest' || kind === 'fanfare') fileAudio.complete();
+    void fileAudio.effect(FILE_EVENTS[kind]).then(ok => { if (!ok) proceduralSfx(kind); });
+    return;
+  }
+  proceduralSfx(kind);
+}
+function proceduralSfx(kind) {
   if (!ctx || muted) return;
   const t0 = ctx.currentTime;
   switch (kind) {
@@ -262,7 +340,7 @@ export function sfx(kind) {
       note(587, t0 + 0.08, 0.2, 'triangle', 0.4);
       break;
     case 'horn':   // còi xe của người chơi (Space khi đang lái)
-      horn(t0, 0.22, 0.28, 460);
+      proceduralHorn(t0, 0.22, 0.28, 460);
       break;
     case 'splash':
       note(240, t0, 0.3, 'sine', 0.3);
@@ -273,6 +351,7 @@ export function sfx(kind) {
 // feel xe đang lái {rpm, gear, shift, slip, bump} hoặc null khi xuống xe.
 export function setVehicleFeel(f) {
   feel = f && typeof f === 'object' ? f : null;
+  if (feel && feel.slip > .65) event('vehicle.brake');
   if (!feel) { _sq = 0; if (_sqG) _sqG.gain.value = 0; }
 }
 // QA: cao độ máy thật khung này, mức rít 0..1, số "cộc" từ lúc mở.
@@ -281,11 +360,11 @@ export function stats() { return { engHz: _engHz, squeal: _sq, thuds: _thuds }; 
 function mkSq() {
   const n = loopSrc(noiseBuf), b = ctx.createBiquadFilter(), g = ctx.createGain();
   b.type = 'bandpass'; b.frequency.value = 2500; b.Q.value = 1.5;
-  n.connect(b); b.connect(g); g.connect(master); _sqG = g;
+  n.connect(b); b.connect(g); g.connect(effectBus || master); _sqG = g;
 }
 function thud(t) {
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.1);
   g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.12); _thuds++;
+  o.connect(g); g.connect(effectBus || master); o.start(t); o.stop(t + 0.12); _thuds++;
 }

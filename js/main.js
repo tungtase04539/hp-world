@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
@@ -6,6 +7,7 @@ import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXT
 import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { createTraffic } from './traffic.js';
 import { makeHumanoid } from './character.js';
+import { createWeather } from './weatherfx.js';
 import { createVehicles } from './vehicles.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries } from './npcs.js';
@@ -18,6 +20,9 @@ import { footprintIndex } from './footprints.js';
 import { t, tx, tf, setLang, onLangChange } from './i18n.js';
 import * as ui from './ui.js';
 import * as audio from './audio.js';
+import './audio_ui.js';
+import './audio_game.js';
+
 import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance } from './map2/index.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
@@ -214,6 +219,7 @@ if (net && net.social && typeof net.social.on === 'function') {
   });
 }
 const boot = createBoot();
+audio.configureFiles(TIER);
 boot.armStart(() => startGame(), () => audio.initAudio());   // AudioContext tạo trong CỬ CHỈ bấm (kể cả bấm sớm)
 // Nhường 1 nhịp cho worker tải GLB khởi động TRƯỚC buildWorld: worker chỉ chạy khi luồng chính tạm nhả — không
 // chờ thì mọi fetch chỉ bắt đầu SAU khi dựng xong thế giới (đo 2026-09-05). Rồi vẽ màn chờ 1 khung trước khối
@@ -274,6 +280,7 @@ const { vehicles, update: updateVehicle, spawn: spawnVehicle } = createVehicles(
   scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
+const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
 const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
@@ -463,7 +470,7 @@ function updatePlayerOnFoot(dt, time) {
   if (consumeJump() && pState.onGround) { pState.vy = JUMP; pState.onGround = false; }
   pState.vy -= GRAV * dt;
   let y = pState.pos.y + pState.vy * dt;
-  if (y <= gy) { y = gy; pState.vy = 0; pState.onGround = true; }
+  if (y <= gy) { if (!pState.onGround) audio.event('player.land', pState.pos); y = gy; pState.vy = 0; pState.onGround = true; }
   pState.pos.y = y;
 
   player.group.position.copy(pState.pos);
@@ -516,6 +523,7 @@ function* spotsAround(x, z, h, rings, angles, maxR) {
   }
 }
 function dismount() {
+  audio.event('vehicle.dismount:stop', pState.pos);
   const v = pState.mounted;
   // 1) 2 bên hông trước (như người thật bước xuống), rồi sau/trước 1,3 → 2,6 m; 2) xoắn ốc tới 8 m (thuyền 3,2 m) —
   // chỗ trống thật (freeSpot) và đường tới đó không xuyên tường; 3) luật cũ dot3: chỉ cần trên cạn + trong vùng chơi;
@@ -618,7 +626,11 @@ document.getElementById('btnMoto').addEventListener('click', (e) => { e.currentT
 function updateMounted(dt, time) {
   const v = pState.mounted;
   player.sit(true);   // áp lại MỖI khung: mọi animate() lỡ chạy trước đó không làm "đứng trên yên" nữa
-  if (consumeJump() && v.land) audio.sfx('horn');   // Space khi lái = bấm còi (không để dồn thành cú nhảy lúc xuống)
+  if (consumeJump() && v.land) {
+    audio.sfx('horn');
+    const near = npcs.find(n => Math.hypot(n.data.x-pState.pos.x,n.data.z-pState.pos.z) < 14);
+    if (near) audio.say({ideaId:'traffic_horn',role:near.data.voiceRole}, {x:near.data.x,z:near.data.z}, near.data.id, 1);
+  }   // Space khi lái = bấm còi (không để dồn thành cú nhảy lúc xuống)
   updateVehicle(v, dt, input.forward, input.right, time);
   // xe cũng bị giữ trong vùng chơi (trước: chỉ kẹp pState.pos SAU khi xe đã chạy ra ngoài → xe đi tiếp, người trôi theo)
   if (clampToPlayArea(v.pos)) { v.vel *= 0.6; v.mesh.position.copy(v.pos); }
@@ -730,7 +742,7 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // ============ Đợt 1: móc trò chơi (D1-2/§2.9) ============
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
-  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, dayNight, cam,
+  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam,
   signs, npcs, questEntries, returning: _hadProgress, quest3Content,
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
 };
@@ -995,6 +1007,8 @@ function animate() {
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
     else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
     if (net) net.frame(dt, camera.position);   // MP-2: người chơi khác (nội suy) + ngày/đêm chung + trạng thái HUD
+    const weatherState = weather.update();
+    weather.visuals(camera);
     const sky = dayNight.update(sceneDt, pState.pos, camera);   // camera: hộp bóng bám hướng nhìn
     traffic.setNight(sky.night);   // đèn xe máy/ô tô tự sáng về đêm
     // bloom CHỈ chạy khi trời tối (đèn phố/cửa sổ) — ban ngày tắt hẳn pass (tiết kiệm GPU; vùng sáng ban ngày đã do
@@ -1019,6 +1033,11 @@ function animate() {
     // phố: tiếng xe theo mật độ xe quanh người chơi (traffic.js), chim ban ngày / dế đêm, máy xe mình đang lái
     const mv = pState.mounted;
     audio.updateAudio(dt, {
+      position: pState.pos, forward: {x:-Math.sin(cam.yaw),y:0,z:-Math.cos(cam.yaw)}, grounded: pState.onGround && !pState.mounted, wetness: weatherState.wetness, hour: sky.hours, fog: weatherState.fog,
+      region: Math.hypot(pState.pos.x-world.portAnchor[0],pState.pos.z-world.portAnchor[1]) < 180 ? 'harbour' : Math.hypot(pState.pos.x-AUDIO_LM.station[0],pState.pos.z-AUDIO_LM.station[1]) < 100 ? 'station' : Math.hypot(pState.pos.x-AUDIO_LM.market[0],pState.pos.z-AUDIO_LM.market[1]) < 150 ? 'market' : 'street',
+      precipitation: weatherState.precipitation, weatherWind: weatherState.wind,
+      vehicleType: mv?.type,
+      shelter: fp.topAt(pState.pos.x, pState.pos.z) > pState.pos.y + 1.5 ? 1 : 0,
       seaFactor, night: sky.night, traffic: tStat ? tStat.near : 0, honk: tStat ? tStat.honk : 0,
       engine: mv && mv.land && mv.type === 'motorbike' ? Math.abs(mv.vel) / mv.speed : -1,
       green: world.inPark ? (world.inPark(pState.pos.x, pState.pos.z) ? 1 : 0) : 0,
@@ -1056,7 +1075,11 @@ function animate() {
 
     // shadow map: mặt trời trôi rất chậm — render bóng 8Hz thay vì mỗi khung
     // (PCFSoft 2048² từng tốn ~745 draw call + ~2M tam giác PHỤ mỗi khung)
-    if (renderer.shadowMap.enabled && dayNight.sun.castShadow) {
+    // Covered sun/fog: retain the shader variant and cached map, but do not spend
+    // shadow draws on direct light that is almost extinguished. Reopening skies
+    // request a fresh map in daynight before it becomes visible again.
+    if (!dayNight.shadowsVisible) renderer.shadowMap.needsUpdate = false;
+    if (renderer.shadowMap.enabled && dayNight.sun.castShadow && dayNight.shadowsVisible) {
       shadowTimer += dt;
       // Trần theo đồng hồ (4.5 Hz FULL / 2 Hz TIER 2 — mỗi lần làm mới bóng là 1 khung +20 ms trên 890M) + làm mới
       // SỚM khi đã đi >6 m hoặc quay >0.3 rad (W2-F; trước 2 m/0.15 rad = 6,6 lần/s khi chạy xe — hộp bóng bám hướng
@@ -1124,6 +1147,7 @@ window.__cine = cine;
 
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
+  weather,
   renderer, scene, camera, THREE,   // chẩn đoán hiệu năng (draw calls / triangles / frustum)
   perfStatic,
   tier: TIER, gpu: GPU_NAME,        // tier chất lượng đang chạy + adapter WebGL (ghi vào mọi phép đo!)
@@ -1194,7 +1218,7 @@ window.__hp = {
     );
     camera.lookAt(x, pState.pos.y + 2.2, z);
   },
-  setTime(v) { dayNight.t = v; },   // 0..1 (0 = nửa đêm); URL ?time=14.5 | 14:30 | 0.6 (&timefreeze=1)
+  setTime(v) { weather.releaseSoloClock(); dayNight.t = v; },   // 0..1 (0 = nửa đêm); URL ?time=14.5 | 14:30 | 0.6 (&timefreeze=1)
   // HẬU KỲ (QA/tinh chỉnh): AO_CFG/GRADE sửa trực tiếp; finalPass.setGrade({...}); timeAO() = ms GPU của AO
   post: {
     get composer() { return composer; }, get scenePass() { return scenePass; }, get finalPass() { return finalPass; },

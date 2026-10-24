@@ -3,9 +3,11 @@
 // được đẩy lên nhánh assets-storage → mọi máy LITE 404 rồi tải lại bản gốc 238MB; ASSETS_SHA cũ 2 commit.
 //   node tools/check_assets.mjs        (cần đã fetch origin/assets-storage)
 import fs from 'node:fs';
+import { checkAudioAssets } from './audio_assets.mjs';
 import { execSync } from 'node:child_process';
 import { collectGlbUrls, parseAssetsSha, liteOf } from './asset_urls.mjs';
 const root = new URL('..', import.meta.url);
+console.log('Audio storage:', checkAudioAssets(root));
 const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
 const sha = parseAssetsSha(read('js/assets.js'));
 if (!sha) { console.error('Không tìm thấy ASSETS_SHA trong js/assets.js'); process.exit(1); }

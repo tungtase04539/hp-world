@@ -1640,6 +1640,8 @@ function build(deps) {
   // API cho main.js (không bao giờ ném)
   const api = {
     cfg,
+    // Reuse ClockSync; seed/version are ENV5 shared constants until server schema v2.
+    weatherClock() { const now = serverNow(); return Number.isFinite(now) && Number.isFinite(dayEpoch) ? { now, dayEpoch, dayLength, key: `${dayEpoch}:${dayLength}` } : null; },
     get mode() { return mode; },
     get conn() { return conn; },
     get online() { return mode === 'online'; },

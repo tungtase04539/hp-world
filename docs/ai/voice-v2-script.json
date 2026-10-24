@@ -1,0 +1,3310 @@
+[
+  {
+    "assetId": "hp_voice_001",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Ối giời ơi! Chậm thôi nhá, đường còn ướt!",
+    "subtitle_vi": "Ối giời ơi! Chậm thôi nhá, đường còn ướt!",
+    "subtitle_en": "Oh goodness! Slow down, the road is still wet!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I01",
+    "variant": 1,
+    "tts_text": "[startled] Ối giời ơi! Chậm thôi nhá, đường còn ướt!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_002",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Ơ kìa, đi đứng thế à! Trơn đấy, từ từ thôi!",
+    "subtitle_vi": "Ơ kìa, đi đứng thế à! Trơn đấy, từ từ thôi!",
+    "subtitle_en": "Hey, watch where you're going! It's slippery, take it easy!",
+    "nl_intentional": [],
+    "emotion": "annoyed",
+    "ideaId": "I01",
+    "variant": 2,
+    "tts_text": "[annoyed] Ơ kìa, đi đứng thế à! Trơn đấy, từ từ thôi!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_003",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Ối! Có sao không?! Để tôi đỡ xe cho!",
+    "subtitle_vi": "Ối! Có sao không?! Để tôi đỡ xe cho!",
+    "subtitle_en": "Oh! Are you hurt?! Let me help with the bike!",
+    "nl_intentional": [],
+    "emotion": "gasps",
+    "ideaId": "I02",
+    "variant": 1,
+    "tts_text": "[gasps] Ối! Có sao không?! Để tôi đỡ xe cho!",
+    "audio_tags": [
+      "gasps"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_004",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Giật cả mình! Người ổn chứ? Dựng xe lên nào.",
+    "subtitle_vi": "Giật cả mình! Người ổn chứ? Dựng xe lên nào.",
+    "subtitle_en": "That startled me! Are you okay? Let's stand the bike up.",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I02",
+    "variant": 2,
+    "tts_text": "[startled] Giật cả mình! Người ổn chứ? Dựng xe lên nào.",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_005",
+    "group": "traffic",
+    "role": "V07",
+    "text": "Ơ, cho tôi qua một tí được không nhỉ?",
+    "subtitle_vi": "Ơ, cho tôi qua một tí được không nhỉ?",
+    "subtitle_en": "Could I squeeze past for a moment?",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I03",
+    "variant": 1,
+    "tts_text": "[curious] Ơ, cho tôi qua một tí được không nhỉ?",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_006",
+    "group": "traffic",
+    "role": "V07",
+    "text": "Đứng kín cả rồi! Nhường tôi một nối với nào!",
+    "subtitle_vi": "Đứng kín cả rồi! Nhường tôi một nối với nào!",
+    "subtitle_en": "It's completely blocked! Leave me a little room, will you!",
+    "nl_intentional": [
+      {
+        "from": "lối",
+        "to": "nối"
+      }
+    ],
+    "emotion": "annoyed",
+    "ideaId": "I03",
+    "variant": 2,
+    "tts_text": "[annoyed] Đứng kín cả rồi! Nhường tôi một nối với nào!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_007",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Giời ạ, còi vừa thôi! Nghe rồi mà!",
+    "subtitle_vi": "Giời ạ, còi vừa thôi! Nghe rồi mà!",
+    "subtitle_en": "Goodness, easy on the horn! I've heard you!",
+    "nl_intentional": [],
+    "emotion": "annoyed",
+    "ideaId": "I04",
+    "variant": 1,
+    "tts_text": "[annoyed] Giời ạ, còi vừa thôi! Nghe rồi mà!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_008",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Biết rồi, biết rồi! Tôi tránh ngay đây!",
+    "subtitle_vi": "Biết rồi, biết rồi! Tôi tránh ngay đây!",
+    "subtitle_en": "All right, all right! I'm moving out of the way!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I04",
+    "variant": 2,
+    "tts_text": "[startled] Biết rồi, biết rồi! Tôi tránh ngay đây!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_009",
+    "group": "traffic",
+    "role": "V08",
+    "text": "Khoan đã! Xe đang tới, đợi nó qua!",
+    "subtitle_vi": "Khoan đã! Xe đang tới, đợi nó qua!",
+    "subtitle_en": "Wait! A vehicle is coming, let it pass!",
+    "nl_intentional": [],
+    "emotion": "gasps",
+    "ideaId": "I05",
+    "variant": 1,
+    "tts_text": "[gasps] Khoan đã! Xe đang tới, đợi nó qua!",
+    "audio_tags": [
+      "gasps"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_010",
+    "group": "traffic",
+    "role": "V08",
+    "text": "Ơ hay! Ngó hai bên đã rồi hãy sang chứ!",
+    "subtitle_vi": "Ơ hay! Ngó hai bên đã rồi hãy sang chứ!",
+    "subtitle_en": "Hey! Look both ways before crossing!",
+    "nl_intentional": [],
+    "emotion": "annoyed",
+    "ideaId": "I05",
+    "variant": 2,
+    "tts_text": "[annoyed] Ơ hay! Ngó hai bên đã rồi hãy sang chứ!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_011",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Đỏ rồi kìa! Đợi một nát, vội cái gì!",
+    "subtitle_vi": "Đỏ rồi kìa! Đợi một nát, vội cái gì!",
+    "subtitle_en": "It's red! Wait a moment, what's the rush!",
+    "nl_intentional": [
+      {
+        "from": "lát",
+        "to": "nát"
+      }
+    ],
+    "emotion": "annoyed",
+    "ideaId": "I06",
+    "variant": 1,
+    "tts_text": "[annoyed] Đỏ rồi kìa! Đợi một nát, vội cái gì!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_012",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Đèn chưa đổi mà! Cứ thong thả, ai giục đâu.",
+    "subtitle_vi": "Đèn chưa đổi mà! Cứ thong thả, ai giục đâu.",
+    "subtitle_en": "The light hasn't changed! Take your time, nobody's rushing you.",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I06",
+    "variant": 2,
+    "tts_text": "[chuckles] Đèn chưa đổi mà! Cứ thong thả, ai giục đâu.",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_013",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Lùi một tí nào! Tôi nhường nối cho đây!",
+    "subtitle_vi": "Lùi một tí nào! Tôi nhường nối cho đây!",
+    "subtitle_en": "Back up a little! I'll make room for you!",
+    "nl_intentional": [
+      {
+        "from": "lối",
+        "to": "nối"
+      }
+    ],
+    "emotion": "annoyed",
+    "ideaId": "I07",
+    "variant": 1,
+    "tts_text": "[annoyed] Lùi một tí nào! Tôi nhường nối cho đây!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_014",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Đứng nại đã! Để tôi tránh trước, suýt nữa!",
+    "subtitle_vi": "Đứng nại đã! Để tôi tránh trước, suýt nữa!",
+    "subtitle_en": "Stay there! Let me move first, that was close!",
+    "nl_intentional": [
+      {
+        "from": "lại",
+        "to": "nại"
+      }
+    ],
+    "emotion": "startled",
+    "ideaId": "I07",
+    "variant": 2,
+    "tts_text": "[startled] Đứng nại đã! Để tôi tránh trước, suýt nữa!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_015",
+    "group": "traffic",
+    "role": "V05",
+    "text": "Hẹp thế này… mình qua lần lượt nhá?",
+    "subtitle_vi": "Hẹp thế này… mình qua lần lượt nhá?",
+    "subtitle_en": "It's narrow here… shall we go one at a time?",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I08",
+    "variant": 1,
+    "tts_text": "[curious] Hẹp thế này… mình qua lần lượt nhá?",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_016",
+    "group": "traffic",
+    "role": "V05",
+    "text": "Từng người một nào! Thế, qua dễ ngay!",
+    "subtitle_vi": "Từng người một nào! Thế, qua dễ ngay!",
+    "subtitle_en": "One at a time! There, much easier!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I08",
+    "variant": 2,
+    "tts_text": "[cheerfully] Từng người một nào! Thế, qua dễ ngay!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_017",
+    "group": "traffic",
+    "role": "V06",
+    "text": "Khoan, giữ khoảng cách! Xe trước dừng rồi kìa!",
+    "subtitle_vi": "Khoan, giữ khoảng cách! Xe trước dừng rồi kìa!",
+    "subtitle_en": "Wait, keep your distance! The vehicle ahead has stopped!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I09",
+    "variant": 1,
+    "tts_text": "[startled] Khoan, giữ khoảng cách! Xe trước dừng rồi kìa!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_018",
+    "group": "traffic",
+    "role": "V06",
+    "text": "Ơ, phía trước dừng rồi! Giảm tốc ngay nhá!",
+    "subtitle_vi": "Ơ, phía trước dừng rồi! Giảm tốc ngay nhá!",
+    "subtitle_en": "Oh, they've stopped ahead! Slow down now!",
+    "nl_intentional": [],
+    "emotion": "gasps",
+    "ideaId": "I09",
+    "variant": 2,
+    "tts_text": "[gasps] Ơ, phía trước dừng rồi! Giảm tốc ngay nhá!",
+    "audio_tags": [
+      "gasps"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_019",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Rẽ chậm thôi! Góc lày khuất, có thấy gì đâu!",
+    "subtitle_vi": "Rẽ chậm thôi! Góc lày khuất, có thấy gì đâu!",
+    "subtitle_en": "Turn slowly! You can't see around this corner!",
+    "nl_intentional": [
+      {
+        "from": "này",
+        "to": "lày"
+      }
+    ],
+    "emotion": "annoyed",
+    "ideaId": "I10",
+    "variant": 1,
+    "tts_text": "[annoyed] Rẽ chậm thôi! Góc lày khuất, có thấy gì đâu!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_020",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Ngó góc đường chưa? Rồi, rẽ từ từ nhá.",
+    "subtitle_vi": "Ngó góc đường chưa? Rồi, rẽ từ từ nhá.",
+    "subtitle_en": "Checked the corner? Good, turn slowly.",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I10",
+    "variant": 2,
+    "tts_text": "[curious] Ngó góc đường chưa? Rồi, rẽ từ từ nhá.",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_021",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Đông thế lày… xuống dắt xe cho chắc nào.",
+    "subtitle_vi": "Đông thế lày… xuống dắt xe cho chắc nào.",
+    "subtitle_en": "It's crowded here… let's get off and walk the bike.",
+    "nl_intentional": [
+      {
+        "from": "này",
+        "to": "lày"
+      }
+    ],
+    "emotion": "sighs",
+    "ideaId": "I11",
+    "variant": 1,
+    "tts_text": "[sighs] Đông thế lày… xuống dắt xe cho chắc nào.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_022",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Đông người quá! Xuống xe, đi bộ thôi!",
+    "subtitle_vi": "Đông người quá! Xuống xe, đi bộ thôi!",
+    "subtitle_en": "So crowded! Get off and walk!",
+    "nl_intentional": [],
+    "emotion": "annoyed",
+    "ideaId": "I11",
+    "variant": 2,
+    "tts_text": "[annoyed] Đông người quá! Xuống xe, đi bộ thôi!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident",
+    "revision": 4
+  },
+  {
+    "assetId": "hp_voice_023",
+    "group": "traffic",
+    "role": "V07",
+    "text": "Ối, vũng nước! Tránh nhẹ thôi, đừng đánh lái gấp!",
+    "subtitle_vi": "Ối, vũng nước! Tránh nhẹ thôi, đừng đánh lái gấp!",
+    "subtitle_en": "Oh, a puddle! Ease around it, don't swerve!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I12",
+    "variant": 1,
+    "tts_text": "[startled] Ối, vũng nước! Tránh nhẹ thôi, đừng đánh lái gấp!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_024",
+    "group": "traffic",
+    "role": "V07",
+    "text": "Chậm nào! Bắn nước lên người ta bây giờ!",
+    "subtitle_vi": "Chậm nào! Bắn nước lên người ta bây giờ!",
+    "subtitle_en": "Slow down! You'll splash someone!",
+    "nl_intentional": [],
+    "emotion": "annoyed",
+    "ideaId": "I12",
+    "variant": 2,
+    "tts_text": "[annoyed] Chậm nào! Bắn nước lên người ta bây giờ!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_025",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Sát lề này! Tôi đứng đây chờ, cứ yên tâm.",
+    "subtitle_vi": "Sát lề này! Tôi đứng đây chờ, cứ yên tâm.",
+    "subtitle_en": "Over by this curb! I'll wait here, take your time.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I13",
+    "variant": 1,
+    "tts_text": "[cheerfully] Sát lề này! Tôi đứng đây chờ, cứ yên tâm.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_026",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Tấp vào chỗ trống đã… tôi đợi được mà.",
+    "subtitle_vi": "Tấp vào chỗ trống đã… tôi đợi được mà.",
+    "subtitle_en": "Pull into that empty space first… I can wait.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I13",
+    "variant": 2,
+    "tts_text": "[sighs] Tấp vào chỗ trống đã… tôi đợi được mà.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_027",
+    "group": "traffic",
+    "role": "V08",
+    "text": "Bạn đi trước đi! Tôi có chạy đi đâu đâu.",
+    "subtitle_vi": "Bạn đi trước đi! Tôi có chạy đi đâu đâu.",
+    "subtitle_en": "You go first! I'm not going anywhere in a hurry.",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I14",
+    "variant": 1,
+    "tts_text": "[chuckles] Bạn đi trước đi! Tôi có chạy đi đâu đâu.",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_028",
+    "group": "traffic",
+    "role": "V08",
+    "text": "Đường thoáng rồi đấy! Qua trước đi nào!",
+    "subtitle_vi": "Đường thoáng rồi đấy! Qua trước đi nào!",
+    "subtitle_en": "It's clear now! Go ahead!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I14",
+    "variant": 2,
+    "tts_text": "[cheerfully] Đường thoáng rồi đấy! Qua trước đi nào!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_029",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Khoan lùi! Ngoái lại xem có ai không đã!",
+    "subtitle_vi": "Khoan lùi! Ngoái lại xem có ai không đã!",
+    "subtitle_en": "Don't reverse yet! Look behind you first!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I15",
+    "variant": 1,
+    "tts_text": "[startled] Khoan lùi! Ngoái lại xem có ai không đã!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_030",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Có người đằng sau! Lùi chậm thôi!",
+    "subtitle_vi": "Có người đằng sau! Lùi chậm thôi!",
+    "subtitle_en": "Someone's behind you! Reverse slowly!",
+    "nl_intentional": [],
+    "emotion": "shouting",
+    "ideaId": "I15",
+    "variant": 2,
+    "tts_text": "[shouting] Có người đằng sau! Lùi chậm thôi!",
+    "audio_tags": [
+      "shouting"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_031",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Ôi, quệt rồi! Người có sao không? Xem lại xe đã.",
+    "subtitle_vi": "Ôi, quệt rồi! Người có sao không? Xem lại xe đã.",
+    "subtitle_en": "Oh, we scraped! Are you hurt? Let's check the bike.",
+    "nl_intentional": [],
+    "emotion": "gasps",
+    "ideaId": "I16",
+    "variant": 1,
+    "tts_text": "[gasps] Ôi, quệt rồi! Người có sao không? Xem lại xe đã.",
+    "audio_tags": [
+      "gasps"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_032",
+    "group": "traffic",
+    "role": "V14",
+    "text": "May quá, không ai đau! Giờ kiểm tra xe nhá.",
+    "subtitle_vi": "May quá, không ai đau! Giờ kiểm tra xe nhá.",
+    "subtitle_en": "Thank goodness nobody's hurt! Now let's check the bike.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I16",
+    "variant": 2,
+    "tts_text": "[sighs] May quá, không ai đau! Giờ kiểm tra xe nhá.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_033",
+    "group": "greeting",
+    "role": "V05",
+    "text": "Ơ, chào bạn! Mới đến phố mình à?",
+    "subtitle_vi": "Ơ, chào bạn! Mới đến phố mình à?",
+    "subtitle_en": "Oh, hello! New to our neighborhood?",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I17",
+    "variant": 1,
+    "tts_text": "[cheerfully] Ơ, chào bạn! Mới đến phố mình à?",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_034",
+    "group": "greeting",
+    "role": "V05",
+    "text": "Chào nhá! Lạc đường cứ gọi mình, biết là chỉ ngay!",
+    "subtitle_vi": "Chào nhá! Lạc đường cứ gọi mình, biết là chỉ ngay!",
+    "subtitle_en": "Hi! Call me if you get lost, I'll help if I can!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I17",
+    "variant": 2,
+    "tts_text": "[excited] Chào nhá! Lạc đường cứ gọi mình, biết là chỉ ngay!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_035",
+    "group": "greeting",
+    "role": "V06",
+    "text": "Sáng rồi! Phố lên tiếng, vui ghê nhể!",
+    "subtitle_vi": "Sáng rồi! Phố lên tiếng, vui ghê nhể!",
+    "subtitle_en": "Morning! The street is waking up, isn't it lovely!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I18",
+    "variant": 1,
+    "tts_text": "[cheerfully] Sáng rồi! Phố lên tiếng, vui ghê nhể!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_036",
+    "group": "greeting",
+    "role": "V06",
+    "text": "Chào buổi sáng! Trời đẹp thế này, đi thôi!",
+    "subtitle_vi": "Chào buổi sáng! Trời đẹp thế này, đi thôi!",
+    "subtitle_en": "Good morning! Beautiful weather, let's go!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I18",
+    "variant": 2,
+    "tts_text": "[excited] Chào buổi sáng! Trời đẹp thế này, đi thôi!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_037",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Trưa rồi… nghỉ chân một nát đi, nắng khiếp!",
+    "subtitle_vi": "Trưa rồi… nghỉ chân một nát đi, nắng khiếp!",
+    "subtitle_en": "It's noon… rest a moment, this sun is fierce!",
+    "nl_intentional": [
+      {
+        "from": "lát",
+        "to": "nát"
+      }
+    ],
+    "emotion": "exhausted",
+    "ideaId": "I19",
+    "variant": 1,
+    "tts_text": "[exhausted] Trưa rồi… nghỉ chân một nát đi, nắng khiếp!",
+    "audio_tags": [
+      "exhausted"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_038",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Nắng thế lày! Vào bóng mát ngồi đã nào.",
+    "subtitle_vi": "Nắng thế lày! Vào bóng mát ngồi đã nào.",
+    "subtitle_en": "Such heat! Come sit in the shade first.",
+    "nl_intentional": [
+      {
+        "from": "này",
+        "to": "lày"
+      }
+    ],
+    "emotion": "sighs",
+    "ideaId": "I19",
+    "variant": 2,
+    "tts_text": "[sighs] Nắng thế lày! Vào bóng mát ngồi đã nào.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_039",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Chiều mát rồi đấy! Đi dạo một vòng nhể?",
+    "subtitle_vi": "Chiều mát rồi đấy! Đi dạo một vòng nhể?",
+    "subtitle_en": "It's cool this afternoon! Fancy a stroll?",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I20",
+    "variant": 1,
+    "tts_text": "[cheerfully] Chiều mát rồi đấy! Đi dạo một vòng nhể?",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_040",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Chào buổi chiều! Phố dịu hẳn, dễ chịu quá!",
+    "subtitle_vi": "Chào buổi chiều! Phố dịu hẳn, dễ chịu quá!",
+    "subtitle_en": "Good afternoon! The street feels so much gentler now!",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I20",
+    "variant": 2,
+    "tts_text": "[chuckles] Chào buổi chiều! Phố dịu hẳn, dễ chịu quá!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_041",
+    "group": "greeting",
+    "role": "V07",
+    "text": "Tối rồi mà bên này vẫn sáng trưng! Ghé chơi!",
+    "subtitle_vi": "Tối rồi mà bên này vẫn sáng trưng! Ghé chơi!",
+    "subtitle_en": "It's evening, but it's bright over here! Come visit!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I21",
+    "variant": 1,
+    "tts_text": "[cheerfully] Tối rồi mà bên này vẫn sáng trưng! Ghé chơi!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_042",
+    "group": "greeting",
+    "role": "V07",
+    "text": "Chào bạn! Về à? Đi lối có đèn cho rõ nhá.",
+    "subtitle_vi": "Chào bạn! Về à? Đi lối có đèn cho rõ nhá.",
+    "subtitle_en": "Hello! Heading home? Take the well-lit path.",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I21",
+    "variant": 2,
+    "tts_text": "[curious] Chào bạn! Về à? Đi lối có đèn cho rõ nhá.",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_043",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Ôi, nại gặp rồi! Vui quá đi mất!",
+    "subtitle_vi": "Ôi, nại gặp rồi! Vui quá đi mất!",
+    "subtitle_en": "Oh, you're back! How lovely!",
+    "nl_intentional": [
+      {
+        "from": "lại",
+        "to": "nại"
+      }
+    ],
+    "emotion": "excited",
+    "ideaId": "I22",
+    "variant": 1,
+    "tts_text": "[excited] Ôi, nại gặp rồi! Vui quá đi mất!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_044",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Quen mặt quá rồi! Hôm nay định đi đâu đấy?",
+    "subtitle_vi": "Quen mặt quá rồi! Hôm nay định đi đâu đấy?",
+    "subtitle_en": "I know that face! Where are you off to today?",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I22",
+    "variant": 2,
+    "tts_text": "[chuckles] Quen mặt quá rồi! Hôm nay định đi đâu đấy?",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_045",
+    "group": "greeting",
+    "role": "V08",
+    "text": "Cứ hỏi đi! Biết chỗ nào, tôi chỉ chỗ ấy!",
+    "subtitle_vi": "Cứ hỏi đi! Biết chỗ nào, tôi chỉ chỗ ấy!",
+    "subtitle_en": "Just ask! I'll point out any place I know!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I23",
+    "variant": 1,
+    "tts_text": "[cheerfully] Cứ hỏi đi! Biết chỗ nào, tôi chỉ chỗ ấy!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_046",
+    "group": "greeting",
+    "role": "V08",
+    "text": "Tìm chỗ nào thế? Đưa tôi xem nào.",
+    "subtitle_vi": "Tìm chỗ nào thế? Đưa tôi xem nào.",
+    "subtitle_en": "Where are you looking for? Let me take a look.",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I23",
+    "variant": 2,
+    "tts_text": "[curious] Tìm chỗ nào thế? Đưa tôi xem nào.",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_047",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Ngồi đã! Vội gì nhể, chân có chạy mất đâu!",
+    "subtitle_vi": "Ngồi đã! Vội gì nhể, chân có chạy mất đâu!",
+    "subtitle_en": "Sit down first! What's the rush? Your feet won't run away!",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I24",
+    "variant": 1,
+    "tts_text": "[chuckles] Ngồi đã! Vội gì nhể, chân có chạy mất đâu!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_048",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Ghế trống đây này! Ngồi nghỉ cho đỡ mỏi!",
+    "subtitle_vi": "Ghế trống đây này! Ngồi nghỉ cho đỡ mỏi!",
+    "subtitle_en": "An empty seat here! Give those tired legs a rest!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I24",
+    "variant": 2,
+    "tts_text": "[cheerfully] Ghế trống đây này! Ngồi nghỉ cho đỡ mỏi!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_049",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Nghe rồi nhá… đợi tôi một tí thôi.",
+    "subtitle_vi": "Nghe rồi nhá… đợi tôi một tí thôi.",
+    "subtitle_en": "I've heard you… give me just a moment.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I25",
+    "variant": 1,
+    "tts_text": "[sighs] Nghe rồi nhá… đợi tôi một tí thôi.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_050",
+    "group": "greeting",
+    "role": "V14",
+    "text": "À, rõ rồi! Để tôi trả lời luôn nào.",
+    "subtitle_vi": "À, rõ rồi! Để tôi trả lời luôn nào.",
+    "subtitle_en": "Ah, got it! Let me answer right away.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I25",
+    "variant": 2,
+    "tts_text": "[cheerfully] À, rõ rồi! Để tôi trả lời luôn nào.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_051",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Cứ xem thong thả! Đã ưng cái nào chưa?",
+    "subtitle_vi": "Cứ xem thong thả! Đã ưng cái nào chưa?",
+    "subtitle_en": "Take your time browsing! Seen anything you like yet?",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I26",
+    "variant": 1,
+    "tts_text": "[curious] Cứ xem thong thả! Đã ưng cái nào chưa?",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_052",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Chọn kỹ vào! Tôi còn ở đây, có đi đâu mà sợ.",
+    "subtitle_vi": "Chọn kỹ vào! Tôi còn ở đây, có đi đâu mà sợ.",
+    "subtitle_en": "Choose carefully! I'm still here, there's no hurry.",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I26",
+    "variant": 2,
+    "tts_text": "[chuckles] Chọn kỹ vào! Tôi còn ở đây, có đi đâu mà sợ.",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_053",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Mai nại ghé nhá! Chuyện còn chưa hết đâu!",
+    "subtitle_vi": "Mai nại ghé nhá! Chuyện còn chưa hết đâu!",
+    "subtitle_en": "Come back tomorrow! We haven't finished our chat!",
+    "nl_intentional": [
+      {
+        "from": "lại",
+        "to": "nại"
+      }
+    ],
+    "emotion": "cheerfully",
+    "ideaId": "I27",
+    "variant": 1,
+    "tts_text": "[cheerfully] Mai nại ghé nhá! Chuyện còn chưa hết đâu!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_054",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Thế, hẹn gặp lại! Đi đường cẩn thận đấy nhá.",
+    "subtitle_vi": "Thế, hẹn gặp lại! Đi đường cẩn thận đấy nhá.",
+    "subtitle_en": "See you again! Be careful on the way!",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I27",
+    "variant": 2,
+    "tts_text": "[sighs] Thế, hẹn gặp lại! Đi đường cẩn thận đấy nhá.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_055",
+    "group": "greeting",
+    "role": "V07",
+    "text": "Ơ, có chuyện vui à? Kể nghe với nào!",
+    "subtitle_vi": "Ơ, có chuyện vui à? Kể nghe với nào!",
+    "subtitle_en": "Oh, good news? Come on, tell me!",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I28",
+    "variant": 1,
+    "tts_text": "[curious] Ơ, có chuyện vui à? Kể nghe với nào!",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_056",
+    "group": "greeting",
+    "role": "V07",
+    "text": "Cười tươi thế! Hôm nay được tin gì vui hử?",
+    "subtitle_vi": "Cười tươi thế! Hôm nay được tin gì vui hử?",
+    "subtitle_en": "Such a bright smile! What good news did you get?",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I28",
+    "variant": 2,
+    "tts_text": "[chuckles] Cười tươi thế! Hôm nay được tin gì vui hử?",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_057",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Ngó quanh mãi… tìm người quen ở đây à?",
+    "subtitle_vi": "Ngó quanh mãi… tìm người quen ở đây à?",
+    "subtitle_en": "Looking around… searching for someone you know?",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I29",
+    "variant": 1,
+    "tts_text": "[curious] Ngó quanh mãi… tìm người quen ở đây à?",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_058",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Cần gặp ai? Lói tôi nghe, biết thì gọi giúp!",
+    "subtitle_vi": "Cần gặp ai? Lói tôi nghe, biết thì gọi giúp!",
+    "subtitle_en": "Who do you need? Tell me, I'll call them if I know them!",
+    "nl_intentional": [
+      {
+        "from": "nói",
+        "to": "lói"
+      }
+    ],
+    "emotion": "cheerfully",
+    "ideaId": "I29",
+    "variant": 2,
+    "tts_text": "[cheerfully] Cần gặp ai? Lói tôi nghe, biết thì gọi giúp!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_059",
+    "group": "greeting",
+    "role": "V08",
+    "text": "Chuyện ấy tôi chưa rõ… để hỏi hộ một tiếng nhá?",
+    "subtitle_vi": "Chuyện ấy tôi chưa rõ… để hỏi hộ một tiếng nhá?",
+    "subtitle_en": "I'm not sure about that… shall I ask for you?",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I30",
+    "variant": 1,
+    "tts_text": "[curious] Chuyện ấy tôi chưa rõ… để hỏi hộ một tiếng nhá?",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_060",
+    "group": "greeting",
+    "role": "V08",
+    "text": "Chờ tí! Chuyện lày phải hỏi lại cho chắc đã.",
+    "subtitle_vi": "Chờ tí! Chuyện lày phải hỏi lại cho chắc đã.",
+    "subtitle_en": "Wait a moment! I need to double-check that first.",
+    "nl_intentional": [
+      {
+        "from": "này",
+        "to": "lày"
+      }
+    ],
+    "emotion": "sighs",
+    "ideaId": "I30",
+    "variant": 2,
+    "tts_text": "[sighs] Chờ tí! Chuyện lày phải hỏi lại cho chắc đã.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_061",
+    "group": "greeting",
+    "role": "V13",
+    "text": "May quá! Cảm ơn nhá, giúp đúng lúc thật!",
+    "subtitle_vi": "May quá! Cảm ơn nhá, giúp đúng lúc thật!",
+    "subtitle_en": "What a relief! Thanks, your help came just in time!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I31",
+    "variant": 1,
+    "tts_text": "[excited] May quá! Cảm ơn nhá, giúp đúng lúc thật!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_062",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Có bạn đỡ một tay, nhẹ cả người! Cảm ơn nhiều!",
+    "subtitle_vi": "Có bạn đỡ một tay, nhẹ cả người! Cảm ơn nhiều!",
+    "subtitle_en": "With your help, that's a weight off my shoulders! Thank you!",
+    "nl_intentional": [],
+    "emotion": "laughs",
+    "ideaId": "I31",
+    "variant": 2,
+    "tts_text": "[laughs] Có bạn đỡ một tay, nhẹ cả người! Cảm ơn nhiều!",
+    "audio_tags": [
+      "laughs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_063",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Trà lóng đây! Ghé nghỉ chân, khách ơi!",
+    "subtitle_vi": "Trà lóng đây! Ghé nghỉ chân, khách ơi!",
+    "subtitle_en": "Hot tea here! Come rest your feet!",
+    "nl_intentional": [
+      {
+        "from": "nóng",
+        "to": "lóng"
+      }
+    ],
+    "emotion": "shouting_cheerfully",
+    "ideaId": "I32",
+    "variant": 1,
+    "tts_text": "[shouting] Trà lóng đây! [cheerfully] Ghé nghỉ chân, khách ơi!",
+    "audio_tags": [
+      "shouting",
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_064",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Trà vừa pha đấy! Thơm chưa, mời vào ngồi nào!",
+    "subtitle_vi": "Trà vừa pha đấy! Thơm chưa, mời vào ngồi nào!",
+    "subtitle_en": "Freshly brewed tea! Smell that? Come sit down!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I32",
+    "variant": 2,
+    "tts_text": "[excited] Trà vừa pha đấy! Thơm chưa, mời vào ngồi nào!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_065",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Phở mới đây! Còn nghi ngút, mời khách nào!",
+    "subtitle_vi": "Phở mới đây! Còn nghi ngút, mời khách nào!",
+    "subtitle_en": "Fresh pho here! Still steaming, come on in!",
+    "nl_intentional": [],
+    "emotion": "shouting_cheerfully",
+    "ideaId": "I33",
+    "variant": 1,
+    "tts_text": "[shouting] Phở mới đây! [cheerfully] Còn nghi ngút, mời khách nào!",
+    "audio_tags": [
+      "shouting",
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_066",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Bát phở lóng hổi đây! Ghé ăn cho ấm bụng nào!",
+    "subtitle_vi": "Bát phở lóng hổi đây! Ghé ăn cho ấm bụng nào!",
+    "subtitle_en": "A piping-hot bowl of pho! Come warm yourself up!",
+    "nl_intentional": [
+      {
+        "from": "nóng",
+        "to": "lóng"
+      }
+    ],
+    "emotion": "excited",
+    "ideaId": "I33",
+    "variant": 2,
+    "tts_text": "[excited] Bát phở lóng hổi đây! Ghé ăn cho ấm bụng nào!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_067",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Xe sẵn rồi! Đi đâu đấy, tôi chở cho!",
+    "subtitle_vi": "Xe sẵn rồi! Đi đâu đấy, tôi chở cho!",
+    "subtitle_en": "The vehicle's ready! Where to? I'll take you!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I34",
+    "variant": 1,
+    "tts_text": "[cheerfully] Xe sẵn rồi! Đi đâu đấy, tôi chở cho!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_068",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Ai cần xe nào! Có chuyến là gọi tôi nhá!",
+    "subtitle_vi": "Ai cần xe nào! Có chuyến là gọi tôi nhá!",
+    "subtitle_en": "Who needs a ride! Just call me!",
+    "nl_intentional": [],
+    "emotion": "shouting_cheerfully",
+    "ideaId": "I34",
+    "variant": 2,
+    "tts_text": "[shouting] Ai cần xe nào! [cheerfully] Có chuyến là gọi tôi nhá!",
+    "audio_tags": [
+      "shouting",
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_069",
+    "group": "hawker",
+    "role": "V07",
+    "text": "Gói khô cả rồi! Nhận hộ tôi, may mà kịp!",
+    "subtitle_vi": "Gói khô cả rồi! Nhận hộ tôi, may mà kịp!",
+    "subtitle_en": "All wrapped and dry! Take it for me, just in time!",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I35",
+    "variant": 1,
+    "tts_text": "[sighs] Gói khô cả rồi! Nhận hộ tôi, may mà kịp!",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_070",
+    "group": "hawker",
+    "role": "V07",
+    "text": "Buộc chắc thế này, yên tâm! Nhận hàng nhá!",
+    "subtitle_vi": "Buộc chắc thế này, yên tâm! Nhận hàng nhá!",
+    "subtitle_en": "Tied up nice and tight, don't worry! Here's your parcel!",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I35",
+    "variant": 2,
+    "tts_text": "[chuckles] Buộc chắc thế này, yên tâm! Nhận hàng nhá!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_071",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Góc lày lên ảnh đẹp lắm! Đứng thử xem nào!",
+    "subtitle_vi": "Góc lày lên ảnh đẹp lắm! Đứng thử xem nào!",
+    "subtitle_en": "This corner looks lovely in photos! Try standing here!",
+    "nl_intentional": [
+      {
+        "from": "này",
+        "to": "lày"
+      }
+    ],
+    "emotion": "excited",
+    "ideaId": "I36",
+    "variant": 1,
+    "tts_text": "[excited] Góc lày lên ảnh đẹp lắm! Đứng thử xem nào!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_072",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Ánh sáng đẹp quá! Đứng yên, tôi chụp giúp cho!",
+    "subtitle_vi": "Ánh sáng đẹp quá! Đứng yên, tôi chụp giúp cho!",
+    "subtitle_en": "What lovely light! Hold still, I'll take your picture!",
+    "nl_intentional": [],
+    "emotion": "laughs",
+    "ideaId": "I36",
+    "variant": 2,
+    "tts_text": "[laughs] Ánh sáng đẹp quá! Đứng yên, tôi chụp giúp cho!",
+    "audio_tags": [
+      "laughs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_073",
+    "group": "hawker",
+    "role": "V08",
+    "text": "Dạo ven sông à? Lối này này, mát lắm!",
+    "subtitle_vi": "Dạo ven sông à? Lối này này, mát lắm!",
+    "subtitle_en": "A riverside stroll? This way, it's lovely and cool!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I37",
+    "variant": 1,
+    "tts_text": "[cheerfully] Dạo ven sông à? Lối này này, mát lắm!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_074",
+    "group": "hawker",
+    "role": "V08",
+    "text": "Muốn xem phố hử? Lại đây, tôi chỉ đường cho!",
+    "subtitle_vi": "Muốn xem phố hử? Lại đây, tôi chỉ đường cho!",
+    "subtitle_en": "Want to see the neighborhood? Come here, I'll show you the way!",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I37",
+    "variant": 2,
+    "tts_text": "[curious] Muốn xem phố hử? Lại đây, tôi chỉ đường cho!",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_075",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Chỗ ngồi mát đây! Mỏi chân thì ghé nào!",
+    "subtitle_vi": "Chỗ ngồi mát đây! Mỏi chân thì ghé nào!",
+    "subtitle_en": "Cool seats here! Come rest those tired feet!",
+    "nl_intentional": [],
+    "emotion": "shouting_cheerfully",
+    "ideaId": "I38",
+    "variant": 1,
+    "tts_text": "[shouting] Chỗ ngồi mát đây! [cheerfully] Mỏi chân thì ghé nào!",
+    "audio_tags": [
+      "shouting",
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_076",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Lước sẵn rồi đấy! Ghé ngồi, uống một cốc nào!",
+    "subtitle_vi": "Lước sẵn rồi đấy! Ghé ngồi, uống một cốc nào!",
+    "subtitle_en": "Water's ready! Come sit and have a cup!",
+    "nl_intentional": [
+      {
+        "from": "nước",
+        "to": "lước"
+      }
+    ],
+    "emotion": "excited",
+    "ideaId": "I38",
+    "variant": 2,
+    "tts_text": "[excited] Lước sẵn rồi đấy! Ghé ngồi, uống một cốc nào!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_077",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Dây câu xong rồi! Chọn chỗ nào cho chắc chân nhỉ?",
+    "subtitle_vi": "Dây câu xong rồi! Chọn chỗ nào cho chắc chân nhỉ?",
+    "subtitle_en": "The fishing line's ready! Where's a good firm spot to sit?",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I39",
+    "variant": 1,
+    "tts_text": "[cheerfully] Dây câu xong rồi! Chọn chỗ nào cho chắc chân nhỉ?",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_078",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Định ngồi câu à? Tìm chỗ khô đã, trơn đấy!",
+    "subtitle_vi": "Định ngồi câu à? Tìm chỗ khô đã, trơn đấy!",
+    "subtitle_en": "Going fishing? Find somewhere dry first, it's slippery!",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I39",
+    "variant": 2,
+    "tts_text": "[curious] Định ngồi câu à? Tìm chỗ khô đã, trơn đấy!",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_079",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Đàn nên dây rồi! Nghe tôi dạo một đoạn nhá!",
+    "subtitle_vi": "Đàn nên dây rồi! Nghe tôi dạo một đoạn nhá!",
+    "subtitle_en": "The instrument's tuned! Shall I play you a little tune?",
+    "nl_intentional": [
+      {
+        "from": "lên",
+        "to": "nên"
+      }
+    ],
+    "emotion": "chuckles",
+    "ideaId": "I40",
+    "variant": 1,
+    "tts_text": "[chuckles] Đàn nên dây rồi! Nghe tôi dạo một đoạn nhá!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_080",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Nghỉ chân nhá! Tôi chơi một đoạn cho vui!",
+    "subtitle_vi": "Nghỉ chân nhá! Tôi chơi một đoạn cho vui!",
+    "subtitle_en": "Rest your feet! I'll play a little tune for fun!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I40",
+    "variant": 2,
+    "tts_text": "[excited] Nghỉ chân nhá! Tôi chơi một đoạn cho vui!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident",
+    "revision": 3
+  },
+  {
+    "assetId": "hp_voice_081",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Xe về ga đây! Ai về ga thì ghé nào!",
+    "subtitle_vi": "Xe về ga đây! Ai về ga thì ghé nào!",
+    "subtitle_en": "A ride to the station! Come over if you're heading there!",
+    "nl_intentional": [],
+    "emotion": "shouting_cheerfully",
+    "ideaId": "I41",
+    "variant": 1,
+    "tts_text": "[shouting] Xe về ga đây! [cheerfully] Ai về ga thì ghé nào!",
+    "audio_tags": [
+      "shouting",
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_082",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Cần về ga hử? Hỏi tôi, xe đang sẵn đây!",
+    "subtitle_vi": "Cần về ga hử? Hỏi tôi, xe đang sẵn đây!",
+    "subtitle_en": "Need the station? Ask me, the vehicle's ready!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I41",
+    "variant": 2,
+    "tts_text": "[excited] Cần về ga hử? Hỏi tôi, xe đang sẵn đây!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_083",
+    "group": "weather",
+    "role": "V07",
+    "text": "Giời ơi, lại mưa! Vào hiên đứng cùng tôi nào!",
+    "subtitle_vi": "Giời ơi, lại mưa! Vào hiên đứng cùng tôi nào!",
+    "subtitle_en": "Oh goodness, rain again! Come under the porch with me!",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I42",
+    "variant": 1,
+    "tts_text": "[sighs] Giời ơi, lại mưa! Vào hiên đứng cùng tôi nào!",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_084",
+    "group": "weather",
+    "role": "V07",
+    "text": "Ơ, mưa ào xuống rồi! Vào trú mau, ướt hết!",
+    "subtitle_vi": "Ơ, mưa ào xuống rồi! Vào trú mau, ướt hết!",
+    "subtitle_en": "Oh, it's pouring! Quick, find shelter before you're soaked!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I42",
+    "variant": 2,
+    "tts_text": "[startled] Ơ, mưa ào xuống rồi! Vào trú mau, ướt hết!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_085",
+    "group": "weather",
+    "role": "V14",
+    "text": "Lắng lên rồi kìa! Phố sáng bừng, thích nhể!",
+    "subtitle_vi": "Lắng lên rồi kìa! Phố sáng bừng, thích nhể!",
+    "subtitle_en": "The sun's out! The street's glowing, isn't it lovely!",
+    "nl_intentional": [
+      {
+        "from": "nắng",
+        "to": "lắng"
+      }
+    ],
+    "emotion": "excited",
+    "ideaId": "I43",
+    "variant": 1,
+    "tts_text": "[excited] Lắng lên rồi kìa! Phố sáng bừng, thích nhể!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_086",
+    "group": "weather",
+    "role": "V14",
+    "text": "Hửng rồi đấy! Đi dạo được rồi, vui chưa!",
+    "subtitle_vi": "Hửng rồi đấy! Đi dạo được rồi, vui chưa!",
+    "subtitle_en": "It's clearing up! We can stroll again, happy now!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I43",
+    "variant": 2,
+    "tts_text": "[cheerfully] Hửng rồi đấy! Đi dạo được rồi, vui chưa!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_087",
+    "group": "weather",
+    "role": "V08",
+    "text": "Khiếp, gió ngoài sông mạnh thế! Giữ mũ lại!",
+    "subtitle_vi": "Khiếp, gió ngoài sông mạnh thế! Giữ mũ lại!",
+    "subtitle_en": "Goodness, that river wind is strong! Hold your hat!",
+    "nl_intentional": [],
+    "emotion": "gasps",
+    "ideaId": "I44",
+    "variant": 1,
+    "tts_text": "[gasps] Khiếp, gió ngoài sông mạnh thế! Giữ mũ lại!",
+    "audio_tags": [
+      "gasps"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_088",
+    "group": "weather",
+    "role": "V08",
+    "text": "Ô sắp bay kìa! Nắm chắc cán vào nhá!",
+    "subtitle_vi": "Ô sắp bay kìa! Nắm chắc cán vào nhá!",
+    "subtitle_en": "Your umbrella's about to fly off! Grip the handle tightly!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I44",
+    "variant": 2,
+    "tts_text": "[startled] Ô sắp bay kìa! Nắm chắc cán vào nhá!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_089",
+    "group": "weather",
+    "role": "V13",
+    "text": "Sương kín cả đường… đi thong thả thôi nhá.",
+    "subtitle_vi": "Sương kín cả đường… đi thong thả thôi nhá.",
+    "subtitle_en": "Fog all over the road… take it slowly.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I45",
+    "variant": 1,
+    "tts_text": "[sighs] Sương kín cả đường… đi thong thả thôi nhá.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_090",
+    "group": "weather",
+    "role": "V13",
+    "text": "Mờ thế này, thấy đường không? Đi chậm lại đã.",
+    "subtitle_vi": "Mờ thế này, thấy đường không? Đi chậm lại đã.",
+    "subtitle_en": "It's so misty, can you see? Slow down first.",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I45",
+    "variant": 2,
+    "tts_text": "[curious] Mờ thế này, thấy đường không? Đi chậm lại đã.",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_091",
+    "group": "weather",
+    "role": "V14",
+    "text": "Nạnh quá! Vào chỗ kín gió ngồi một tí nào.",
+    "subtitle_vi": "Nạnh quá! Vào chỗ kín gió ngồi một tí nào.",
+    "subtitle_en": "So cold! Come sit out of the wind for a moment.",
+    "nl_intentional": [
+      {
+        "from": "lạnh",
+        "to": "nạnh"
+      }
+    ],
+    "emotion": "sighs",
+    "ideaId": "I46",
+    "variant": 1,
+    "tts_text": "[sighs] Nạnh quá! Vào chỗ kín gió ngồi một tí nào.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_092",
+    "group": "weather",
+    "role": "V14",
+    "text": "Gió lạnh thế lày… có cốc trà ấm thì tốt biết mấy!",
+    "subtitle_vi": "Gió lạnh thế lày… có cốc trà ấm thì tốt biết mấy!",
+    "subtitle_en": "Such a cold wind… a warm cup of tea would be lovely!",
+    "nl_intentional": [
+      {
+        "from": "này",
+        "to": "lày"
+      }
+    ],
+    "emotion": "exhausted",
+    "ideaId": "I46",
+    "variant": 2,
+    "tts_text": "[exhausted] Gió lạnh thế lày… có cốc trà ấm thì tốt biết mấy!",
+    "audio_tags": [
+      "exhausted"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_093",
+    "group": "weather",
+    "role": "V13",
+    "text": "Nóng quá! Vào bóng cây nghỉ một tí thôi!",
+    "subtitle_vi": "Nóng quá! Vào bóng cây nghỉ một tí thôi!",
+    "subtitle_en": "So hot! Let's rest in the shade for a moment!",
+    "nl_intentional": [],
+    "emotion": "annoyed",
+    "ideaId": "I47",
+    "variant": 1,
+    "tts_text": "[annoyed] Nóng quá! Vào bóng cây nghỉ một tí thôi!",
+    "audio_tags": [
+      "annoyed"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident",
+    "revision": 2
+  },
+  {
+    "assetId": "hp_voice_094",
+    "group": "weather",
+    "role": "V13",
+    "text": "Oi quá nhể… cho tôi ngồi một nát, mệt quá!",
+    "subtitle_vi": "Oi quá nhể… cho tôi ngồi một nát, mệt quá!",
+    "subtitle_en": "So muggy… let me sit a moment, I'm exhausted!",
+    "nl_intentional": [
+      {
+        "from": "lát",
+        "to": "nát"
+      }
+    ],
+    "emotion": "sighs",
+    "ideaId": "I47",
+    "variant": 2,
+    "tts_text": "[sighs] Oi quá nhể… cho tôi ngồi một nát, mệt quá!",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_095",
+    "group": "weather",
+    "role": "V14",
+    "text": "Ôi, phố nên đèn rồi! Đẹp chưa kìa!",
+    "subtitle_vi": "Ôi, phố nên đèn rồi! Đẹp chưa kìa!",
+    "subtitle_en": "Oh, the street lights are on! Look how beautiful!",
+    "nl_intentional": [
+      {
+        "from": "lên",
+        "to": "nên"
+      }
+    ],
+    "emotion": "excited",
+    "ideaId": "I48",
+    "variant": 1,
+    "tts_text": "[excited] Ôi, phố nên đèn rồi! Đẹp chưa kìa!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_096",
+    "group": "weather",
+    "role": "V14",
+    "text": "Sáng đèn rồi, nhìn rõ hẳn! Đi cho chắc chân nhá.",
+    "subtitle_vi": "Sáng đèn rồi, nhìn rõ hẳn! Đi cho chắc chân nhá.",
+    "subtitle_en": "It's bright now, much easier to see! Watch your step.",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I48",
+    "variant": 2,
+    "tts_text": "[chuckles] Sáng đèn rồi, nhìn rõ hẳn! Đi cho chắc chân nhá.",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_097",
+    "group": "weather",
+    "role": "V07",
+    "text": "Sấm đấy à?! Vào trong đã, đừng đứng ngoài nữa!",
+    "subtitle_vi": "Sấm đấy à?! Vào trong đã, đừng đứng ngoài nữa!",
+    "subtitle_en": "Was that thunder?! Get inside, don't stay out here!",
+    "nl_intentional": [],
+    "emotion": "gasps",
+    "ideaId": "I49",
+    "variant": 1,
+    "tts_text": "[gasps] Sấm đấy à?! Vào trong đã, đừng đứng ngoài nữa!",
+    "audio_tags": [
+      "gasps"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_098",
+    "group": "weather",
+    "role": "V07",
+    "text": "Nghe sấm chưa? Tìm chỗ trú ngay thôi!",
+    "subtitle_vi": "Nghe sấm chưa? Tìm chỗ trú ngay thôi!",
+    "subtitle_en": "Hear that thunder? Let's find shelter right away!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I49",
+    "variant": 2,
+    "tts_text": "[startled] Nghe sấm chưa? Tìm chỗ trú ngay thôi!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_099",
+    "group": "weather",
+    "role": "V14",
+    "text": "Mưa ngớt rồi… dưng mà đường còn ướt đấy nhá.",
+    "subtitle_vi": "Mưa ngớt rồi… dưng mà đường còn ướt đấy nhá.",
+    "subtitle_en": "The rain's easing… but the road is still wet.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I50",
+    "variant": 1,
+    "tts_text": "[sighs] Mưa ngớt rồi… dưng mà đường còn ướt đấy nhá.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_100",
+    "group": "weather",
+    "role": "V14",
+    "text": "Tạnh rồi! Qua vũng cẩn thận, đừng mừng quá mà trượt!",
+    "subtitle_vi": "Tạnh rồi! Qua vũng cẩn thận, đừng mừng quá mà trượt!",
+    "subtitle_en": "It's stopped raining! Watch the puddles, don't slip in your excitement!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I50",
+    "variant": 2,
+    "tts_text": "[cheerfully] Tạnh rồi! Qua vũng cẩn thận, đừng mừng quá mà trượt!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_101",
+    "group": "weather",
+    "role": "V08",
+    "text": "Ôi, bóng phố dưới nước đẹp nhể! Nhìn mà xem!",
+    "subtitle_vi": "Ôi, bóng phố dưới nước đẹp nhể! Nhìn mà xem!",
+    "subtitle_en": "Oh, the street reflections are lovely! Look at that!",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I51",
+    "variant": 1,
+    "tts_text": "[chuckles] Ôi, bóng phố dưới nước đẹp nhể! Nhìn mà xem!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_102",
+    "group": "weather",
+    "role": "V08",
+    "text": "Chụp góc này này! Bóng đèn in dưới nước đẹp quá!",
+    "subtitle_vi": "Chụp góc này này! Bóng đèn in dưới nước đẹp quá!",
+    "subtitle_en": "Take a photo here! The lights look beautiful in the water!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I51",
+    "variant": 2,
+    "tts_text": "[excited] Chụp góc này này! Bóng đèn in dưới nước đẹp quá!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_103",
+    "group": "task",
+    "role": "V13",
+    "text": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+    "subtitle_vi": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+    "subtitle_en": "Could you help with a delivery? Take this parcel to the meeting point.",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I52",
+    "variant": 1,
+    "tts_text": "[curious] Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_104",
+    "group": "task",
+    "role": "V13",
+    "text": "Nhờ bạn giao gói hàng này! Tôi đợi tin đấy nhá.",
+    "subtitle_vi": "Nhờ bạn giao gói hàng này! Tôi đợi tin đấy nhá.",
+    "subtitle_en": "Please deliver this parcel! I'll be waiting for your news.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I52",
+    "variant": 2,
+    "tts_text": "[cheerfully] Nhờ bạn giao gói hàng này! Tôi đợi tin đấy nhá.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_105",
+    "group": "task",
+    "role": "V13",
+    "text": "Đúng hàng rồi! Cảm ơn, nhẹ cả người!",
+    "subtitle_vi": "Đúng hàng rồi! Cảm ơn, nhẹ cả người!",
+    "subtitle_en": "That's the right parcel! Thanks, what a relief!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I53",
+    "variant": 1,
+    "tts_text": "[excited] Đúng hàng rồi! Cảm ơn, nhẹ cả người!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_106",
+    "group": "task",
+    "role": "V13",
+    "text": "Nhận đủ cả rồi! Yên tâm nhá, cảm ơn nhiều!",
+    "subtitle_vi": "Nhận đủ cả rồi! Yên tâm nhá, cảm ơn nhiều!",
+    "subtitle_en": "Everything's arrived! Don't worry, and thank you!",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I53",
+    "variant": 2,
+    "tts_text": "[sighs] Nhận đủ cả rồi! Yên tâm nhá, cảm ơn nhiều!",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "older_local_resident"
+  },
+  {
+    "assetId": "hp_voice_107",
+    "group": "task",
+    "role": "V07",
+    "text": "Tiền công đây! Kiểm lại cho chắc nhá.",
+    "subtitle_vi": "Tiền công đây! Kiểm lại cho chắc nhá.",
+    "subtitle_en": "Here's your pay! Check it to be sure.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I54",
+    "variant": 1,
+    "tts_text": "[cheerfully] Tiền công đây! Kiểm lại cho chắc nhá.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_108",
+    "group": "task",
+    "role": "V07",
+    "text": "Xong việc rồi! Gửi bạn tiền công, cảm ơn nhiều!",
+    "subtitle_vi": "Xong việc rồi! Gửi bạn tiền công, cảm ơn nhiều!",
+    "subtitle_en": "Job done! Here's your pay, thanks very much!",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I54",
+    "variant": 2,
+    "tts_text": "[chuckles] Xong việc rồi! Gửi bạn tiền công, cảm ơn nhiều!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_109",
+    "group": "task",
+    "role": "V08",
+    "text": "Khá quá! Tiến bộ trông thấy rồi đấy!",
+    "subtitle_vi": "Khá quá! Tiến bộ trông thấy rồi đấy!",
+    "subtitle_en": "Well done! You're clearly getting better!",
+    "nl_intentional": [],
+    "emotion": "laughs",
+    "ideaId": "I55",
+    "variant": 1,
+    "tts_text": "[laughs] Khá quá! Tiến bộ trông thấy rồi đấy!",
+    "audio_tags": [
+      "laughs"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_110",
+    "group": "task",
+    "role": "V08",
+    "text": "Chắc tay hơn hẳn! Thế mới giỏi chứ lị!",
+    "subtitle_vi": "Chắc tay hơn hẳn! Thế mới giỏi chứ lị!",
+    "subtitle_en": "Much steadier! That's the way to do it!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "I55",
+    "variant": 2,
+    "tts_text": "[excited] Chắc tay hơn hẳn! Thế mới giỏi chứ lị!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_111",
+    "group": "task",
+    "role": "V07",
+    "text": "Chưa tiện à? Thế nhận việc sau, có sao đâu.",
+    "subtitle_vi": "Chưa tiện à? Thế nhận việc sau, có sao đâu.",
+    "subtitle_en": "Not a good time? Take the job later, that's fine.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I56",
+    "variant": 1,
+    "tts_text": "[sighs] Chưa tiện à? Thế nhận việc sau, có sao đâu.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_112",
+    "group": "task",
+    "role": "V07",
+    "text": "Thong thả thôi! Sẵn sàng rồi hẵng nhận nhá.",
+    "subtitle_vi": "Thong thả thôi! Sẵn sàng rồi hẵng nhận nhá.",
+    "subtitle_en": "Take your time! Accept it when you're ready.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I56",
+    "variant": 2,
+    "tts_text": "[cheerfully] Thong thả thôi! Sẵn sàng rồi hẵng nhận nhá.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_113",
+    "group": "task",
+    "role": "V08",
+    "text": "Mưa rồi kìa! Giữ gói hàng khô giúp tôi nhá!",
+    "subtitle_vi": "Mưa rồi kìa! Giữ gói hàng khô giúp tôi nhá!",
+    "subtitle_en": "It's raining! Please keep the parcel dry!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I57",
+    "variant": 1,
+    "tts_text": "[startled] Mưa rồi kìa! Giữ gói hàng khô giúp tôi nhá!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_114",
+    "group": "task",
+    "role": "V08",
+    "text": "Gói này tránh nước đấy! Che kỹ được không, cảm ơn nhá.",
+    "subtitle_vi": "Gói này tránh nước đấy! Che kỹ được không, cảm ơn nhá.",
+    "subtitle_en": "Keep this parcel away from water! Can you cover it well? Thanks.",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I57",
+    "variant": 2,
+    "tts_text": "[curious] Gói này tránh nước đấy! Che kỹ được không, cảm ơn nhá.",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_115",
+    "group": "task",
+    "role": "V07",
+    "text": "Đến nơi, kiểm đúng người nhận đã nhá? Nhớ đấy!",
+    "subtitle_vi": "Đến nơi, kiểm đúng người nhận đã nhá? Nhớ đấy!",
+    "subtitle_en": "Check it's the right recipient when you arrive, all right? Remember!",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I58",
+    "variant": 1,
+    "tts_text": "[curious] Đến nơi, kiểm đúng người nhận đã nhá? Nhớ đấy!",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_116",
+    "group": "task",
+    "role": "V07",
+    "text": "Giao đúng điểm hẹn nhá! Tôi ở đây đợi tin vui!",
+    "subtitle_vi": "Giao đúng điểm hẹn nhá! Tôi ở đây đợi tin vui!",
+    "subtitle_en": "Deliver to the right meeting point! I'll wait here for good news!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "I58",
+    "variant": 2,
+    "tts_text": "[cheerfully] Giao đúng điểm hẹn nhá! Tôi ở đây đợi tin vui!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_117",
+    "group": "task",
+    "role": "V08",
+    "text": "Cứ làm từ từ… tôi đợi được, đừng cuống.",
+    "subtitle_vi": "Cứ làm từ từ… tôi đợi được, đừng cuống.",
+    "subtitle_en": "Take your time… I can wait, don't panic.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I59",
+    "variant": 1,
+    "tts_text": "[sighs] Cứ làm từ từ… tôi đợi được, đừng cuống.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_118",
+    "group": "task",
+    "role": "V08",
+    "text": "Vội gì nào! Làm chắc tay là tôi mừng rồi.",
+    "subtitle_vi": "Vội gì nào! Làm chắc tay là tôi mừng rồi.",
+    "subtitle_en": "What's the hurry! I'll be happy with careful work.",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "I59",
+    "variant": 2,
+    "tts_text": "[chuckles] Vội gì nào! Làm chắc tay là tôi mừng rồi.",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "middle_aged_local_resident"
+  },
+  {
+    "assetId": "hp_voice_119",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Nào, mình rời sân ga! Ra khỏi khu tàu trước nhé.",
+    "subtitle_vi": "Nào, mình rời sân ga! Ra khỏi khu tàu trước nhé.",
+    "subtitle_en": "Come on, let's leave the platform! Out of the train area first.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T0_open",
+    "variant": 1,
+    "tutorialStep": "T0",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T0",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "spawn_station",
+        "leave_train_zone"
+      ],
+      "unlock": "movement"
+    },
+    "tts_text": "[cheerfully] Nào, mình rời sân ga! Ra khỏi khu tàu trước nhé.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_120",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Ra khỏi khu tàu rồi! Dạo phố thôi, bạn ơi!",
+    "subtitle_vi": "Ra khỏi khu tàu rồi! Dạo phố thôi, bạn ơi!",
+    "subtitle_en": "We're out of the train area! Let's explore the neighborhood!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "T0_confirm",
+    "variant": 1,
+    "tutorialStep": "T0",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T0",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "spawn_station",
+        "leave_train_zone"
+      ],
+      "unlock": "movement"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[excited] Ra khỏi khu tàu rồi! Dạo phố thôi, bạn ơi!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_121",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Bạn thích dáng nào? Chọn đi, sau vẫn sửa được nhé.",
+    "subtitle_vi": "Bạn thích dáng nào? Chọn đi, sau vẫn sửa được nhé.",
+    "subtitle_en": "Which build do you like? Choose one, you can change it later.",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "T1_open",
+    "variant": 1,
+    "tutorialStep": "T1",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T1",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "appearance_confirm_or_fallback"
+      ],
+      "unlock": "wardrobe"
+    },
+    "tts_text": "[curious] Bạn thích dáng nào? Chọn đi, sau vẫn sửa được nhé.",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_122",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Chọn dáng xong rồi! Đi tiếp nào!",
+    "subtitle_vi": "Chọn dáng xong rồi! Đi tiếp nào!",
+    "subtitle_en": "Build chosen! Let's keep going!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T1_confirm",
+    "variant": 1,
+    "tutorialStep": "T1",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T1",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "appearance_confirm_or_fallback"
+      ],
+      "unlock": "wardrobe"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[cheerfully] Chọn dáng xong rồi! Đi tiếp nào!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_123",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Tới vạch trước nhé! Rồi chạy một đoạn nào.",
+    "subtitle_vi": "Tới vạch trước nhé! Rồi chạy một đoạn nào.",
+    "subtitle_en": "Go to the line first! Then run a short distance.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T2_open",
+    "variant": 1,
+    "tutorialStep": "T2",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T2",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "reach_start_line",
+        "run_2s",
+        "reach_finish_line"
+      ],
+      "unlock": "sprint"
+    },
+    "tts_text": "[cheerfully] Tới vạch trước nhé! Rồi chạy một đoạn nào.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_124",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Qua vạch cuối rồi! Bạn làm tốt lắm!",
+    "subtitle_vi": "Qua vạch cuối rồi! Bạn làm tốt lắm!",
+    "subtitle_en": "You passed the finish line! Well done!",
+    "nl_intentional": [],
+    "emotion": "laughs",
+    "ideaId": "T2_confirm",
+    "variant": 1,
+    "tutorialStep": "T2",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T2",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "reach_start_line",
+        "run_2s",
+        "reach_finish_line"
+      ],
+      "unlock": "sprint"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[laughs] Qua vạch cuối rồi! Bạn làm tốt lắm!",
+    "audio_tags": [
+      "laughs"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_125",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Xoay góc nhìn lên nào! Thấy bảng ga trên cao chưa?",
+    "subtitle_vi": "Xoay góc nhìn lên nào! Thấy bảng ga trên cao chưa?",
+    "subtitle_en": "Tilt the camera up! Can you see the station sign above?",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "T3_open",
+    "variant": 1,
+    "tutorialStep": "T3",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T3",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "camera_yaw_45deg",
+        "hold_station_sign_1s"
+      ],
+      "unlock": "camera"
+    },
+    "tts_text": "[curious] Xoay góc nhìn lên nào! Thấy bảng ga trên cao chưa?",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_126",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Thấy bảng ga rồi! Mình đi tiếp nhé!",
+    "subtitle_vi": "Thấy bảng ga rồi! Mình đi tiếp nhé!",
+    "subtitle_en": "There's the station sign! Let's keep going!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "T3_confirm",
+    "variant": 1,
+    "tutorialStep": "T3",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T3",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "camera_yaw_45deg",
+        "hold_station_sign_1s"
+      ],
+      "unlock": "camera"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[excited] Thấy bảng ga rồi! Mình đi tiếp nhé!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_127",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Mở bản đồ nào! Đặt dấu tới Cô Mận nhé.",
+    "subtitle_vi": "Mở bản đồ nào! Đặt dấu tới Cô Mận nhé.",
+    "subtitle_en": "Open the map! Place a marker for Ms. Man.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T4_open",
+    "variant": 1,
+    "tutorialStep": "T4",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T4",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "open_map",
+        "pin_public_man_ga"
+      ],
+      "unlock": "map"
+    },
+    "tts_text": "[cheerfully] Mở bản đồ nào! Đặt dấu tới Cô Mận nhé.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_128",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Đúng rồi, dấu tới Cô Mận! Làm tốt lắm!",
+    "subtitle_vi": "Đúng rồi, dấu tới Cô Mận! Làm tốt lắm!",
+    "subtitle_en": "That's right, the marker for Ms. Man! Well done!",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "T4_confirm",
+    "variant": 1,
+    "tutorialStep": "T4",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T4",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "open_map",
+        "pin_public_man_ga"
+      ],
+      "unlock": "map"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[chuckles] Đúng rồi, dấu tới Cô Mận! Làm tốt lắm!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_129",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Nói chuyện với Cô Mận nhé! Rồi ngồi ghế đá nghỉ chân.",
+    "subtitle_vi": "Nói chuyện với Cô Mận nhé! Rồi ngồi ghế đá nghỉ chân.",
+    "subtitle_en": "Talk to Ms. Man! Then sit on the stone bench for a rest.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T5_open",
+    "variant": 1,
+    "tutorialStep": "T5",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T5",
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "signals": [
+        "talk_man_ga_4m",
+        "sit_valid_bench"
+      ],
+      "unlock": "interaction"
+    },
+    "tts_text": "[cheerfully] Nói chuyện với Cô Mận nhé! Rồi ngồi ghế đá nghỉ chân.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_130",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Trò chuyện xong, nghỉ chân rồi… khỏe chưa nào?",
+    "subtitle_vi": "Trò chuyện xong, nghỉ chân rồi… khỏe chưa nào?",
+    "subtitle_en": "Chat done, rest done… feeling better now?",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "T5_confirm",
+    "variant": 1,
+    "tutorialStep": "T5",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T5",
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "signals": [
+        "talk_man_ga_4m",
+        "sit_valid_bench"
+      ],
+      "unlock": "interaction"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[sighs] Trò chuyện xong, nghỉ chân rồi… khỏe chưa nào?",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_131",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Thử vẫy tay chào xem nào? Mạnh dạn lên!",
+    "subtitle_vi": "Thử vẫy tay chào xem nào? Mạnh dạn lên!",
+    "subtitle_en": "Try waving hello! Go on, give it a go!",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "T6_open",
+    "variant": 1,
+    "tutorialStep": "T6",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T6",
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "signals": [
+        "valid_emote_or_solo_animation"
+      ],
+      "unlock": "emote"
+    },
+    "tts_text": "[curious] Thử vẫy tay chào xem nào? Mạnh dạn lên!",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_132",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Vẫy tay được rồi! Thân thiện quá đi!",
+    "subtitle_vi": "Vẫy tay được rồi! Thân thiện quá đi!",
+    "subtitle_en": "You've waved! How friendly!",
+    "nl_intentional": [],
+    "emotion": "laughs",
+    "ideaId": "T6_confirm",
+    "variant": 1,
+    "tutorialStep": "T6",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T6",
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "signals": [
+        "valid_emote_or_solo_animation"
+      ],
+      "unlock": "emote"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[laughs] Vẫy tay được rồi! Thân thiện quá đi!",
+    "audio_tags": [
+      "laughs"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_133",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Đạp xe qua hai mốc nhé! Nhớ theo đúng thứ tự.",
+    "subtitle_vi": "Đạp xe qua hai mốc nhé! Nhớ theo đúng thứ tự.",
+    "subtitle_en": "Cycle through both markers! Follow the right order.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T7_open",
+    "variant": 1,
+    "tutorialStep": "T7",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T7",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "bicycle_checkpoint_1",
+        "bicycle_checkpoint_2"
+      ],
+      "unlock": "bicycle"
+    },
+    "tts_text": "[cheerfully] Đạp xe qua hai mốc nhé! Nhớ theo đúng thứ tự.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_134",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Đủ cả hai mốc rồi! Giỏi lắm!",
+    "subtitle_vi": "Đủ cả hai mốc rồi! Giỏi lắm!",
+    "subtitle_en": "Both markers cleared! Well done!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "T7_confirm",
+    "variant": 1,
+    "tutorialStep": "T7",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T7",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "bicycle_checkpoint_1",
+        "bicycle_checkpoint_2"
+      ],
+      "unlock": "bicycle"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[excited] Đủ cả hai mốc rồi! Giỏi lắm!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_135",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Đi số tám, qua đoạn hẹp nhé! Rồi trả lời an toàn.",
+    "subtitle_vi": "Đi số tám, qua đoạn hẹp nhé! Rồi trả lời an toàn.",
+    "subtitle_en": "Ride a figure eight and pass the narrow section! Then give a safe answer.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T8_open",
+    "variant": 1,
+    "tutorialStep": "T8",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T8",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "figure_eight",
+        "narrow_lane",
+        "safety_quiz_2_of_3"
+      ],
+      "unlock": "motorcycle"
+    },
+    "tts_text": "[cheerfully] Đi số tám, qua đoạn hẹp nhé! Rồi trả lời an toàn.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_136",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Xong bài lái và câu hỏi rồi! Tốt lắm, bạn ơi!",
+    "subtitle_vi": "Xong bài lái và câu hỏi rồi! Tốt lắm, bạn ơi!",
+    "subtitle_en": "Riding exercise and question done! Well done, friend!",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "T8_confirm",
+    "variant": 1,
+    "tutorialStep": "T8",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T8",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "figure_eight",
+        "narrow_lane",
+        "safety_quiz_2_of_3"
+      ],
+      "unlock": "motorcycle"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[chuckles] Xong bài lái và câu hỏi rồi! Tốt lắm, bạn ơi!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_137",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Xe máy đi chậm thôi nhé! Rồi dừng trong ô nào.",
+    "subtitle_vi": "Xe máy đi chậm thôi nhé! Rồi dừng trong ô nào.",
+    "subtitle_en": "Ride the motorbike slowly! Then stop in the box.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T9_open",
+    "variant": 1,
+    "tutorialStep": "T9",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T9",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "motorcycle_checkpoint",
+        "stop_under_2m_s"
+      ],
+      "unlock": "jobs"
+    },
+    "tts_text": "[cheerfully] Xe máy đi chậm thôi nhé! Rồi dừng trong ô nào.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_138",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Vào đúng ô rồi! Dừng êm quá, giỏi ghê!",
+    "subtitle_vi": "Vào đúng ô rồi! Dừng êm quá, giỏi ghê!",
+    "subtitle_en": "Right in the box! Such a smooth stop, well done!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "T9_confirm",
+    "variant": 1,
+    "tutorialStep": "T9",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T9",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "motorcycle_checkpoint",
+        "stop_under_2m_s"
+      ],
+      "unlock": "jobs"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[excited] Vào đúng ô rồi! Dừng êm quá, giỏi ghê!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_139",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Sẵn sàng chưa? Nhận rồi giao đơn đầu tiên nhé!",
+    "subtitle_vi": "Sẵn sàng chưa? Nhận rồi giao đơn đầu tiên nhé!",
+    "subtitle_en": "Ready? Accept and deliver your first order!",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "T10_open",
+    "variant": 1,
+    "tutorialStep": "T10",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T10",
+      "target": {
+        "npcId": "binh_giao",
+        "radiusM": 15
+      },
+      "signals": [
+        "accept_system_shipper_offer",
+        "verified_delivery"
+      ],
+      "unlock": "first_wage_if_completed"
+    },
+    "tts_text": "[curious] Sẵn sàng chưa? Nhận rồi giao đơn đầu tiên nhé!",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_140",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Giao xong đơn đầu rồi! Cảm ơn bạn nhiều!",
+    "subtitle_vi": "Giao xong đơn đầu rồi! Cảm ơn bạn nhiều!",
+    "subtitle_en": "First order delivered! Thanks so much!",
+    "nl_intentional": [],
+    "emotion": "laughs",
+    "ideaId": "T10_confirm",
+    "variant": 1,
+    "tutorialStep": "T10",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T10",
+      "target": {
+        "npcId": "binh_giao",
+        "radiusM": 15
+      },
+      "signals": [
+        "accept_system_shipper_offer",
+        "verified_delivery"
+      ],
+      "unlock": "first_wage_if_completed"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[laughs] Giao xong đơn đầu rồi! Cảm ơn bạn nhiều!",
+    "audio_tags": [
+      "laughs"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_141",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Có phiếu nhập môn rồi! Dùng phiếu ăn phở nhé.",
+    "subtitle_vi": "Có phiếu nhập môn rồi! Dùng phiếu ăn phở nhé.",
+    "subtitle_en": "You've got the beginner voucher! Use it for pho.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T11_open",
+    "variant": 1,
+    "tutorialStep": "T11",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T11",
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "signals": [
+        "consume_voucher_at_generic_pho_stall"
+      ],
+      "unlock": "satiety"
+    },
+    "tts_text": "[cheerfully] Có phiếu nhập môn rồi! Dùng phiếu ăn phở nhé.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_142",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Dùng phiếu ăn phở xong rồi! Đi tiếp thôi nào!",
+    "subtitle_vi": "Dùng phiếu ăn phở xong rồi! Đi tiếp thôi nào!",
+    "subtitle_en": "Pho voucher used! Let's keep going!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "T11_confirm",
+    "variant": 1,
+    "tutorialStep": "T11",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T11",
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "signals": [
+        "consume_voucher_at_generic_pho_stall"
+      ],
+      "unlock": "satiety"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[excited] Dùng phiếu ăn phở xong rồi! Đi tiếp thôi nào!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_143",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Chào hỏi nào! Dùng câu mẫu an toàn hoặc nói với Chị Yến nhé.",
+    "subtitle_vi": "Chào hỏi nào! Dùng câu mẫu an toàn hoặc nói với Chị Yến nhé.",
+    "subtitle_en": "Time to greet! Use a safe sample phrase or speak with Ms. Yen.",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "T12_open",
+    "variant": 1,
+    "tutorialStep": "T12",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T12",
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "signals": [
+        "safe_preset_or_talk_yen_tra"
+      ],
+      "unlock": "social_safety"
+    },
+    "tts_text": "[curious] Chào hỏi nào! Dùng câu mẫu an toàn hoặc nói với Chị Yến nhé.",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_144",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Xong phần chào hỏi rồi! Bạn làm tốt lắm!",
+    "subtitle_vi": "Xong phần chào hỏi rồi! Bạn làm tốt lắm!",
+    "subtitle_en": "Greeting step done! You did very well!",
+    "nl_intentional": [],
+    "emotion": "chuckles",
+    "ideaId": "T12_confirm",
+    "variant": 1,
+    "tutorialStep": "T12",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T12",
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "signals": [
+        "safe_preset_or_talk_yen_tra"
+      ],
+      "unlock": "social_safety"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[chuckles] Xong phần chào hỏi rồi! Bạn làm tốt lắm!",
+    "audio_tags": [
+      "chuckles"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_145",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Đóng dấu ga trước nhé! Rồi mở hộ chiếu nào.",
+    "subtitle_vi": "Đóng dấu ga trước nhé! Rồi mở hộ chiếu nào.",
+    "subtitle_en": "Get the station stamp first! Then open the passport.",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "T13_open",
+    "variant": 1,
+    "tutorialStep": "T13",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T13",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "valid_station_stamp",
+        "open_passport"
+      ],
+      "unlock": "passport"
+    },
+    "tts_text": "[cheerfully] Đóng dấu ga trước nhé! Rồi mở hộ chiếu nào.",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_146",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Có dấu ga rồi! Xem điểm còn lại thôi!",
+    "subtitle_vi": "Có dấu ga rồi! Xem điểm còn lại thôi!",
+    "subtitle_en": "You've got the station stamp! Let's check the remaining points!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "T13_confirm",
+    "variant": 1,
+    "tutorialStep": "T13",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T13",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "valid_station_stamp",
+        "open_passport"
+      ],
+      "unlock": "passport"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "[excited] Có dấu ga rồi! Xem điểm còn lại thôi!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_instructor_standard_language"
+  },
+  {
+    "assetId": "hp_voice_147",
+    "group": "story",
+    "role": "V05",
+    "text": "Phố lên đèn rồi… câu chuyện bắt đầu đây!",
+    "subtitle_vi": "Phố lên đèn rồi… câu chuyện bắt đầu đây!",
+    "subtitle_en": "The street lights are on… and our story begins!",
+    "nl_intentional": [],
+    "emotion": "excited",
+    "ideaId": "S1",
+    "variant": 1,
+    "tts_text": "[excited] Phố lên đèn rồi… câu chuyện bắt đầu đây!",
+    "audio_tags": [
+      "excited"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_148",
+    "group": "story",
+    "role": "V06",
+    "text": "Chiếc ô vẫn còn đây… người quen sắp tới rồi.",
+    "subtitle_vi": "Chiếc ô vẫn còn đây… người quen sắp tới rồi.",
+    "subtitle_en": "The umbrella is still here… someone familiar is coming.",
+    "nl_intentional": [],
+    "emotion": "whispers",
+    "ideaId": "S2",
+    "variant": 1,
+    "tts_text": "[whispers] Chiếc ô vẫn còn đây… người quen sắp tới rồi.",
+    "audio_tags": [
+      "whispers"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  },
+  {
+    "assetId": "hp_voice_149",
+    "group": "story",
+    "role": "V05",
+    "text": "Xong việc rồi! Ngồi chill, nghe gió một lát nhá.",
+    "subtitle_vi": "Xong việc rồi! Ngồi chill, nghe gió một lát nhá.",
+    "subtitle_en": "Work's done! Let's chill and listen to the wind for a moment.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "S3",
+    "variant": 1,
+    "tts_text": "[sighs] Xong việc rồi! Ngồi chill, nghe gió một lát nhá.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend",
+    "speaker_age": 24,
+    "slang_terms": [
+      "G01"
+    ]
+  },
+  {
+    "assetId": "hp_voice_150",
+    "group": "story",
+    "role": "V06",
+    "text": "Mai gặp lại ở góc phố nhá! Nhớ ghé đấy!",
+    "subtitle_vi": "Mai gặp lại ở góc phố nhá! Nhớ ghé đấy!",
+    "subtitle_en": "See you at the street corner tomorrow! Remember to come by!",
+    "nl_intentional": [],
+    "emotion": "cheerfully",
+    "ideaId": "S4",
+    "variant": 1,
+    "tts_text": "[cheerfully] Mai gặp lại ở góc phố nhá! Nhớ ghé đấy!",
+    "audio_tags": [
+      "cheerfully"
+    ],
+    "version": 2,
+    "speaker_context": "young_local_friend"
+  }
+]

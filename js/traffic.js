@@ -1,3 +1,4 @@
+import * as audio from './audio.js';
 import * as THREE from 'three';
 import { ROADS_DT } from './terrain.js';
 import { TIER } from './device.js';
@@ -433,6 +434,7 @@ export function createTraffic(scene, world, opts = {}) {
     a.opt = optWord(bits, Math.floor(rnd() * 256));
     a.shirt = new THREE.Color(top);
     a.shirt2 = new THREE.Color(top2);
+    a.audioId = agents.length; a.audioRole = female ? 'V14' : 'V07';
     grp.list.push(a);
     agents.push(a);
     return a;
@@ -553,11 +555,12 @@ export function createTraffic(scene, world, opts = {}) {
       }
       avT = Math.max(lo - a.latCur, Math.min(hi - a.latCur, avT));
     }
+    if (Math.abs(avT) > .5 && ahead > 0 && ahead < 3) audio.say({ ideaId: 'traffic_near_miss', role:a.audioRole }, {x:a.x,y:a.y,z:a.z}, 'traffic-'+a.audioId, 1);
     a.avT = avT;
     let lim = 1e9;
     if (ahead > 0 && ahead < look + 4 && Math.abs(plBase - avT) < STOPW[a.type]) {
       lim = Math.max(0, (ahead - (a.type === 'walk' ? 0.9 : 3)) * 0.8);
-      if (a.type !== 'walk' && lim < 0.5) { a.blockedT += 0.1; if (a.blockedT > 1.2 && rnd() < 0.08) honk++; }
+      if (a.type !== 'walk' && lim < 0.5) { a.blockedT += 0.1; if (a.blockedT > 1.2 && rnd() < 0.08) { honk++; audio.event(a.type === 'car' ? 'vehicle.horn:car' : 'vehicle.horn:motorcycle', { x:a.x,y:a.y,z:a.z }); audio.say({ ideaId: 'traffic_blocked', role:a.audioRole }, { x:a.x,y:a.y,z:a.z }, 'traffic-'+a.audioId, 1); } }
     } else a.blockedT = 0;
     return lim;
   }
@@ -874,7 +877,7 @@ export function createTraffic(scene, world, opts = {}) {
         for (const o of offs) {
           const cx = b.x + fx * o, cz = b.z + fz * o;
           const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz), min = rr + r;
-          if (d < min && d > 1e-3) { p.x = cx + (dx / d) * min; p.z = cz + (dz / d) * min; }
+          if (d < min && d > 1e-3) { audio.event('collision.vehicle', {x:b.x,y:b.y,z:b.z}); audio.say({ideaId:'traffic_collision',role:b.audioRole}, {x:b.x,y:b.y,z:b.z}, 'traffic-'+b.audioId, 1); p.x = cx + (dx / d) * min; p.z = cz + (dz / d) * min; }
         }
       }
     }

@@ -23,3 +23,7 @@ server/data/*
 # Python cache (21/10/2026: một tệp .pyc từng bị commit qua nhánh đợt 6)
 __pycache__/
 *.pyc
+
+# B3 audio binaries live only on assets-storage (local QA copies).
+/assets/audio/
+/assets_lite/audio/

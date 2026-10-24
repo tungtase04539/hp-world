@@ -269,7 +269,7 @@ test('kế hoạch dựng với manifest cho phép audit/** → có lỗi, build
 
 test('deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản', () => {
   const stub = path.join(ROOT, 'tests/pages/stub_wrangler.mjs');
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs')], {
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs'), '--dry-run'], {
     encoding: 'utf8', env: { ...process.env, HPW_WRANGLER: `"${process.execPath}" "${stub}"`, STUB_WHOAMI: 'out' },
   });
   // Agent sessions inherit this guard. Verify the refusal, never clear it for a test.
@@ -282,7 +282,7 @@ test('deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đ
   assert.equal(r.status, 2, r.stdout + r.stderr);
   assert.match(r.stderr, /wrangler@4 login/);
   assert.ok(!/stub-account-id|stub@example/.test(r.stdout + r.stderr));
-  const bad = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs'), '--project', 'Bad Name;rm'], { encoding: 'utf8' });
+  const bad = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs'), '--dry-run', '--project', 'Bad Name;rm'], { encoding: 'utf8' });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /không hợp lệ/);
 });

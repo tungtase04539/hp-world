@@ -5,7 +5,21 @@
 //   2. mọi HERO[i] khớp đúng 1 nhà (heroOfPoly, ≤ 0,6 m)
 // usage: node tools/check_herokit.mjs   (thoát 1 nếu lệch) — tools/diag.mjs gọi checkHerokit() trước khi mở trình duyệt.
 import fs from 'fs';
-import { pathToFileURL } from 'url';
+import { pathToFileURL, fileURLToPath } from 'url';
+import { execFileSync } from 'node:child_process';
+
+function readKeep(name) {
+  try { return fs.readFileSync(new URL('../audit/' + name, import.meta.url), 'utf8'); }
+  catch (e) {
+    if (e.code !== 'ENOENT' || !/^[A-Za-z0-9_.-]+$/.test(name)) throw e;
+    // Sparse worktrees deliberately omit audit/. Read the committed input
+    // directly, retaining the same hash gate without materializing audit/.
+    return execFileSync('git', ['show', `HEAD:audit/${name}`], {
+      cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8', maxBuffer: 4e6,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  }
+}
 
 // tệp keep (audit/herokit_keep_v1.json {heroes:[…]} hoặc .js cũ 'export const HERO = [') → mảng hero
 export function parseHeroKeep(txt) {
@@ -32,7 +46,7 @@ export async function checkHerokit() {
   else if (HERO_META.keep !== 'none') {
     let kh = null;
     // keep = tên tệp trong audit/ (đầu vào CAM KẾT — keep ngoài repo thì không tái tạo được ⇒ báo lỗi)
-    try { kh = rbHash(JSON.stringify(parseHeroKeep(fs.readFileSync(new URL('../audit/' + HERO_META.keep, import.meta.url), 'utf8')))); }
+    try { kh = rbHash(JSON.stringify(parseHeroKeep(readKeep(HERO_META.keep)))); }
     catch (e) { out.push(`herokit: không đọc được tệp keep audit/${HERO_META.keep} (keep phải là tệp cam kết trong audit/): ${e.message}${fix}`); }
     if (kh && kh !== HERO_META.keepHash) out.push(`herokit: băm tệp keep ${HERO_META.keep} ${kh} ≠ HERO_META.keepHash ${HERO_META.keepHash}${fix}`);
   }
