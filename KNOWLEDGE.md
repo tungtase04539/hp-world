@@ -1678,6 +1678,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+- **2026-10-25 (F-C1b soát sửa):** RESUME/CAPS không chứng minh WALK đã được chấp nhận. API xe nhập môn tách `ride_state_pending` (STATE quá 2 giây/không hợp lệ hoặc correction pending) khỏi `ride_wrong_origin` (điểm đón/mode sai). Client retry mã pending cùng action/rideId trong deadline cảnh cũ; không nới freshness, epoch, phiên, vị trí hay hạn receipt 105 giây. Test nối finish client thật với service ở cả T11/T13 và finish/skip; test socket HTTP thật finish ngay sau RESUME trước heartbeat; kiểm expiry và mode sai vẫn từ chối. Online đầy đủ vẫn chưa xác minh: thử `.sh` qua gpulock dGPU bị chặn trước T0 bởi PID115796 (`tools/qa/horizon.sh`); không vượt khóa hay tác động việc khác.
 
 - **C1b kết quả 25/10/2026:** máy chủ 672 bài/669 pass/2 skip/chỉ SO-9 lỗi; test C1b đạt. Online FULL **chưa xác minh**: chờ gpulock dGPU >30 phút, nghẽn trước T0 bởi công việc khác PID70124; dừng riêng waiter C1b, 9740–9749 sạch, không Chrome/server sót. Chạy lại bằng `node tools/qa/gpulock.mjs run --gpu dgpu -- bash tools/qa/c1b/run.sh` khi GPU rảnh; không được suy online PASS từ test máy chủ.
 

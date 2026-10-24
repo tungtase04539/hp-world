@@ -15,6 +15,7 @@ Bằng chứng Pha C: `C:/Users/Admin/hp-world-work/phaseC/journey/auto/browser_
 - Máy chủ trả `origin` đã kiểm trong biên nhận và mã lỗi công khai có giới hạn; giữ nguyên vị trí đích cố định, thời lượng tối thiểu, kiểm STATE mới, corrEpoch, phiên, tuổi/giờ chơi và giới hạn tốc độ gọi.
 - Client neo người thật về `origin` của máy chủ; ngừng vật lý đi bộ/xe trong cảnh nhập môn, vẫn chạy net/CORRECT/heartbeat bình thường.
 - Lỗi transport/CAPS, 429, 5xx, phiên tạm chưa sẵn sàng hoặc finish sớm được thử lại cùng rideId trong thời hạn cảnh. Phản hồi thất lạc sau commit dùng lại biên nhận hoàn tất; lỗi bất biến vẫn hủy/thoát cảnh. Không cấp lương/đồ từ API xe.
+- F-C1b soát sửa: server tách `ride_state_pending` cho STATE cũ/correction pending; client retry mã này cùng action/rideId trong deadline cảnh hiện có. Điểm đón/mode sai vẫn lỗi terminal; không thay đổi kiểm chống gian lận hay hạn receipt.
 
 ## Kiểm chứng
 
@@ -33,3 +34,13 @@ Harness: `tools/qa/c1b/`, chuyển từ harness Pha C, chỉ cổng 9740 (HTTP),
 Đầu ra lớn ngoài Git: `C:/Users/Admin/hp-world-work/phaseD/c1b-evidence/`. Test đầy đủ dùng input joystick/collider thật, không ghi vị trí/complete/skip; cố ý ngắt kết nối sau T4, lúc đơn Shipper đang dở và trong cả T11/T13. Đồ và tiền được đối chiếu trực tiếp DB. Dependencies cục bộ được `npm ci`; herokit keep khôi phục từ HEAD, GLB lấy từ worktree Pha C cùng ASSETS_SHA `f61725749d67c352b62bc02e674064be9f69eaac`, không commit asset.
 
 Cuối việc: waiter C1b đã tắt; không có Chrome C1b được mở, không có listener ở 9740–9749, không có runner probe/browser C1b còn chạy. Các máy chủ integration được `app.stop()` trong finally. Không tác động tiến trình/khóa của công việc khác. Kết quả tóm tắt máy đọc được: `phaseD/C1B_VALIDATION.json`.
+
+## F-C1b-online-t11 — lượt sửa sau soát duy nhất
+
+Đã sửa HIGH finish ngay sau RESUME/CAPS khi chưa có WALK mới: trả `409 ride_state_pending`, giữ receipt và retry cùng action/rideId trong deadline hiện có. Không đổi điều kiện chấp nhận STATE hay kiểm vị trí/mode/epoch/phiên/thời lượng. Mã `ride_wrong_origin` vẫn là lỗi terminal.
+
+Hồi quy không GPU: 30/30 đạt (`tests/tutorial3_ride.test.mjs`, practice hint, server tutorial3 ride/world, jobs3 và c1b_resume). Bổ sung cả T11/T13 × finish/skip với finish client thật nối service thật; STATE cũ → correction pending → heartbeat mới → hoàn tất một lần, không cancel; giữ action ban đầu. Transport thật kiểm thêm RESUME lần hai sát finish, chưa gửi heartbeat. Test âm kiểm mode sai và receipt hết hạn vẫn từ chối. Syntax hai module sửa và `git diff --check` đạt.
+
+NOTE online đầy đủ chưa khắc phục được: đã thử `bash C:/Users/Admin/hp-world-work/phaseD/c1b-evidence/review_fix_online.sh` với `HPW_GPU=dgpu`, gọi `acquireGpu` trước khi import harness và hết hạn chờ khóa. Chủ khóa còn sống PID115796, `tools/qa/horizon.sh`, owner timestamp `2026-10-24T22:39:15.007Z`. Không mở Chrome/server, không vượt khóa hay tắt tiến trình khác. Vì vậy chưa có online T0–T13 hay đối chiếu DB thưởng qua trình duyệt mới; không ghi online PASS. Harness vẫn chỉ dùng 9740–9742, transport test 9743–9744. Log lần sửa: `focused-fix.log`, `server-test-fix.log`, `online-fix-attempt.log` trong thư mục bằng chứng ngoài Git.
+
+Kết quả cuối lần sửa: `cd server && npm test`: 673 bài, 670 pass, 2 skip, chỉ SO-9 fail (`bao-ve-bi-mat.ps1` thiếu giữ cửa sổ); exit 1 đúng ngoại lệ đề gốc. Bộ tập trung 30/30 pass. Sau khi xong không còn listener 9740–9749, Chrome/server/waiter C1b; không tác động tiến trình khác.

@@ -56,8 +56,10 @@ export function createTutorial3Ride({ sessionOf, state, resolveTarget, move, now
     }
     if (currentStep(snapshot) !== body.stepId) fail('ride_wrong_step');
     const t = now();
-    if (!from?.reachable || !to?.reachable || !close(s.entity, from) || s.entity.mode !== MODE.WALK || s.v?.pending ||
-        !Number.isFinite(s.lastAcceptT) || t < s.lastAcceptT || t - s.lastAcceptT > 2000) fail('ride_wrong_origin');
+    if (!from?.reachable || !to?.reachable || !close(s.entity, from) || s.entity.mode !== MODE.WALK) fail('ride_wrong_origin');
+    // RESUME/CAPS may precede the next accepted WALK. Keep the receipt while
+    // the client waits for fresh state; all authority checks still run on retry.
+    if (s.v?.pending || !Number.isFinite(s.lastAcceptT) || t < s.lastAcceptT || t - s.lastAcceptT > 2000) fail('ride_state_pending');
     if (body.action === 'start') {
       if (previous) return receipt(previous);
       if (s.tutorial3Ride || rides.size >= 2) fail('ride_busy');

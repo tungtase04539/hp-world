@@ -20,7 +20,7 @@ test('C1b real socket resume keeps both introductory ride receipts and finishes 
    const ride=await post(s,'/v1/quest3/ride',{action:'start',stepId:step},headers);assert.equal(ride.status,200,JSON.stringify(ride.body));
    for(let i=0;i<15;i++)await heartbeat(a.c);
    await a.c.terminate();await sleep(60);
-   const b=await Client.open(s.ws+'/play');b.hello('',a.welcome.resumeToken);await b.op(S2C.WELCOME);
+   let b=await Client.open(s.ws+'/play');b.hello('',a.welcome.resumeToken);const resumed=await b.op(S2C.WELCOME);
    assert.equal((await b.op(S2C.SYSTEM)).code,SYS.RESUMED);
    assert.equal(s.app.get('sessions').get(id),session);
    for(let i=0;i<138;i++)await heartbeat(b);
@@ -29,8 +29,12 @@ test('C1b real socket resume keeps both introductory ride receipts and finishes 
    const accepted=session.lastAcceptT;
    for(let i=0;i<6;i++)await heartbeat(b,.7);
    assert.equal(session.lastAcceptT,accepted);
+   await b.terminate();await sleep(60);
+   b=await Client.open(s.ws+'/play');b.hello('',resumed.resumeToken);await b.op(S2C.WELCOME);
+   assert.equal((await b.op(S2C.SYSTEM)).code,SYS.RESUMED);
+   // Finish immediately after RESUME, before the next accepted heartbeat.
    const rejected=await post(s,'/v1/quest3/ride',{action:'finish',stepId:step,rideId:ride.body.rideId},headers);
-   assert.equal(rejected.status,409);assert.equal(rejected.body.error,'ride_wrong_origin');
+   assert.equal(rejected.status,409);assert.equal(rejected.body.error,'ride_state_pending');
    assert.ok(session.tutorial3Ride,'failed finish must leave the receipt recoverable');
    await heartbeat(b);
    const status=await post(s,'/v1/quest3/ride',{action:'status',stepId:step},headers);assert.equal(status.body.rideId,ride.body.rideId);

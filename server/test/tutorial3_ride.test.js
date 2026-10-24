@@ -54,6 +54,18 @@ test('transient reconnect recovers receipt; disconnect, changed epoch or session
   f.replace(); await assert.rejects(f.call({ action: 'skip', rideId: ride.rideId }), /ride_unavailable/);
   assert.equal(f.moves(), 0);
 });
+
+test('pending STATE has a retryable code while wrong mode stays terminal and receipt expiry stays enforced', async () => {
+  const f = fixture(), ride = await f.call({ action: 'start' });
+  f.tick(76000); f.s.lastAcceptT -= 3000;
+  await assert.rejects(f.call({ action: 'finish', rideId: ride.rideId }), { code: 'ride_state_pending', status: 409 });
+  assert.equal(f.s.tutorial3Ride.id, ride.rideId); assert.equal(f.moves(), 0);
+  f.s.entity.mode = 4;
+  await assert.rejects(f.call({ action: 'finish', rideId: ride.rideId }), { code: 'ride_wrong_origin', status: 409 });
+  f.s.entity.mode = 0; f.tick(30000);
+  await assert.rejects(f.call({ action: 'finish', rideId: ride.rideId }), { code: 'ride_mismatch', status: 409 });
+  assert.equal(f.s.tutorial3Ride, null); assert.equal(f.moves(), 0);
+});
 test('finish checks current origin and progress again; T13 uses tea to station', async () => {
   const f = fixture(), ride = await f.call({ action: 'start' }); f.tick(75000);
   f.s.entity.x += 5; await assert.rejects(f.call({ action: 'finish', rideId: ride.rideId }), /ride_wrong_origin/);

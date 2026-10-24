@@ -95,7 +95,7 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
         const r = await qnet.ride(requestedAction, step, receipt.rideId);
         // A dropped response may already have committed. Replay the same receipt
         // after CAPS/transport recovery; the server moves it at most once.
-        if (!r?.ok && (!r?.status || r.status >= 500 || r.status === 429 || r.error === 'ride_unavailable' || r.error === 'ride_too_soon')) {
+        if (!r?.ok && (!r?.status || r.status >= 500 || r.status === 429 || r.error === 'ride_unavailable' || r.error === 'ride_too_soon' || r.error === 'ride_state_pending')) {
           retryAt = performance.now() + 1000;
           return;
         }
