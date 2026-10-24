@@ -110,10 +110,10 @@ test('đồ thị tham chiếu: import thiếu → báo; importmap; chú thích 
   assert.ok(r.reached.has('js/w.js') && r.reached.has('lib/jsm/loaders/G.js') && r.reached.has('css/s.css'));
 });
 
-test('_headers: GLB cache dài, index/version.json không cache, không có CSP/COEP làm hỏng Worker/WebSocket', () => {
+test('_headers: assets revalidate, index/version.json không cache, không có CSP/COEP làm hỏng Worker/WebSocket', () => {
   const h = makeHeaders();
-  assert.match(h, /\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
-  assert.match(h, /\/assets_lite\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(h, /\/assets\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate/);
+  assert.match(h, /\/assets_lite\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate/);
   assert.match(h, /\/index\.html\n {2}Cache-Control: no-cache/);
   assert.match(h, /\/version\.json\n {2}Cache-Control: no-store/);
   assert.ok(!/Content-Security-Policy|Cross-Origin-Embedder-Policy/.test(h));
@@ -131,6 +131,14 @@ try { execFileSync('git', ['-C', ROOT, 'cat-file', '-e', parseAssetsSha(assetsJs
 test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD', { skip: !haveAssets && 'thiếu ASSETS_SHA ở local (git fetch origin assets-storage)' }, () => {
   const p = planBuild({ repo: ROOT, commit: 'HEAD', manifest: MANIFEST });
   assert.deepEqual(p.errors, []);
+  const releasedIndex = p.plan.find(e => e.path === 'index.html').content;
+  assert.match(releasedIndex, /https:\/\/haiphong3d\.legendarytvst-d1d\.workers\.dev\//);
+  assert.doesNotMatch(releasedIndex, /https:\/\/phocang\.app/);
+  assert.ok(!p.plan.some(e => e.path === 'netprobe.html'));
+  for (const e of p.plan.filter(e => /^(privacy|terms|download)\.html$|^js\/demo_content_online\.js$/.test(e.path))) {
+    assert.doesNotMatch(e.content, /Bản nháp|chủ dự án|pha kinh tế/i);
+  }
+
   assert.ok(!('js/world.js' in p.signKnown), 'world.js không còn tên biển thật đã biết (đã đổi sang từ chung 21/10/2026)');
   assert.deepEqual(Object.keys(p.signKnown), ['js/brands.js'], 'chỉ danh sách chặn thương hiệu brands.js còn được đếm');
   assert.equal(p.provenanceHits['js/i18n.js'], 2, 'chỉ cụm ghi công giấy phép đã duyệt');
@@ -211,7 +219,7 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   assert.ok(glbs.length > 0);
   for (const g of glbs) assert.ok(!ip.has(g.replace(/^assets_lite\//, 'assets/')), `GLB gỡ vì bản quyền lọt vào: ${g}`);
   for (const g of glbs.filter((x) => x.startsWith('assets/'))) assert.ok(paths.includes(g.replace(/^assets\//, 'assets_lite/')), `thiếu lite của ${g}`);
-  for (const must of ['index.html', 'js/main.js', 'js/assets.js', 'lib/three.module.js', 'css/style.css', 'sw.js', 'netprobe.html', 'version.json', '_headers', '404.html', 'robots.txt']) assert.ok(paths.includes(must), must);
+  for (const must of ['index.html', 'js/main.js', 'js/assets.js', 'lib/three.module.js', 'css/style.css', 'sw.js', 'version.json', '_headers', '404.html', 'robots.txt']) assert.ok(paths.includes(must), must);
   const v = JSON.parse(p.plan.find((e) => e.path === 'version.json').content);
   assert.equal(v.sha, execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
   assert.match(v.date, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);

@@ -12,6 +12,7 @@
 // thread — không cần luồng chính) → màn hình không bao giờ "chết đứng".
 // Trọng số % từng bước: đo thật trên máy này ở lần khởi động trước (localStorage hp3d.bootProfile.v1), lần đầu
 // dùng số mặc định đo trên Radeon 890M (TIER 3, 2026-10-04).
+import { PUBLIC_SOLO } from './solo.js';
 import { t, tf, tx, onLangChange } from './i18n.js';
 
 const STEPS = {
@@ -123,9 +124,11 @@ export function createBoot() {
       btn.classList.remove('loading');
       btn.removeAttribute('aria-disabled');
       btn.setAttribute('data-i18n', 'start');   // trả lại cho setLang
-      btn.textContent = t('start');
+      btn.textContent = PUBLIC_SOLO ? tx({ vi: 'VÀO PHỐ', en: 'ENTER THE CITY' }) : t('start');
+      if (PUBLIC_SOLO) btn.removeAttribute('data-i18n');
     }
     if (pendingStart && onStart) onStart();
+    window.dispatchEvent(new Event('hp3d:boot-ready'));
     return { ms, durs };
   }
   // Nút Bắt đầu: bấm sớm thì GHI NHẬN (vào ngay khi dựng xong) — harness/ người chơi không bao giờ bị "nuốt" cú bấm.

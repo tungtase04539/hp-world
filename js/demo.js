@@ -1,3 +1,4 @@
+import { PUBLIC_SOLO } from './solo.js';
 import { COPY, POLICY_VERSION, COMMUNITY } from './demo_content.js';
 import { lang, setLang, onLangChange } from './i18n.js';
 import { registerModal } from './ui.js';
@@ -47,7 +48,7 @@ function community(parent) {
   for (const [key, label] of [['zalo', 'Zalo'], ['discord', 'Discord']]) {
     if (COMMUNITY[key]) {
       const a = el('a', label, parent); a.href = COMMUNITY[key]; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    } else el('p', `${label}: ${copy().unavailable}`, parent);
+    }
   }
 }
 export function showAbout() {
@@ -60,8 +61,8 @@ export function showSettings() {
   for (const key of ['terms', 'privacy', 'download']) {
     const a = el('a', c[key], d); a.href = `${key}.html?lang=${lang}`; a.target = '_blank'; a.rel = 'noopener';
   }
-  el('p', c.analytics + ': ' + (detailedConsent() ? '✓' : '—'), d);
-  button(c.withdraw, d, () => { withdrawAnalytics(); d.close(); });
+  if (!PUBLIC_SOLO) el('p', c.analytics + ': ' + (detailedConsent() ? '✓' : '—'), d);
+  if (!PUBLIC_SOLO) button(c.withdraw, d, () => { withdrawAnalytics(); d.close(); });
   button(c.about, d, () => { d.close(); showAbout(); });
   button(c.close, d, () => d.close());
 }
@@ -115,6 +116,11 @@ export function requestDemoConsent() {
 }
 
 export function initDemo() {
+  if (PUBLIC_SOLO) {
+    const settings = document.getElementById('settingsDialog');
+    if (settings) { const b = button(copy().about, settings, () => { settings.close(); showAbout(); }); onLangChange(() => { b.textContent = copy().about; }); }
+    return;
+  }
   const toolbar = el('nav'); toolbar.id = 'demoToolbar'; toolbar.setAttribute('aria-label', copy().settings);
   document.body.append(toolbar);
   const render = () => {
@@ -137,10 +143,10 @@ export function renderDemoPage(kind) {
     const c = copy(); root.replaceChildren(); document.title = `${c[kind]} — ${c.brand}`;
     button(lang === 'vi' ? 'English' : 'Tiếng Việt', root, () => setLang(lang === 'vi' ? 'en' : 'vi'));
     el('h1', c[kind], root); el('p', c.brand, root);
-    if (kind === 'terms' || kind === 'privacy') { el('p', c.draft, root); paragraphs(c[kind + 'Body'], root); }
-    else el('p', c.installBody, root);
+    if (kind === 'terms' || kind === 'privacy') { if (!PUBLIC_SOLO) el('p', c.draft, root); paragraphs(c[kind + 'Body'], root); }
+    else { el('p', c.installBody, root); if (PUBLIC_SOLO) paragraphs(c.privacyBody, root); }
     for (const k of ['terms', 'privacy', 'download']) { const a = el('a', c[k], root); a.href = `${k}.html?lang=${lang}`; }
-    if (retention && kind === 'privacy') root.append(retention);
+    if (!PUBLIC_SOLO && retention && kind === 'privacy') root.append(retention);
     const contact = el('a', 'hotro@phocang.app', root); contact.href = 'mailto:hotro@phocang.app';
     const a = el('a', c.play, root); a.href = 'index.html';
     a.addEventListener('click', () => { try { sessionStorage.setItem('hp3d.navIntent', String(Date.now())); } catch {} });

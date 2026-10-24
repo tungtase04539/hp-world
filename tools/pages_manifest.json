@@ -46,10 +46,6 @@
       "why": "Service Worker cache GLB — js/main.js đăng ký './sw.js' trên https"
     },
     {
-      "glob": "netprobe.html",
-      "why": "trang đo mạng gửi cho người thử (docs/multiplayer/VAN_HANH.md §12); import js/shared/codec.js, protocol.js, clock.js"
-    },
-    {
       "glob": "privacy.html",
       "why": "Đợt 0 (D0-12): trang chính sách dữ liệu / quyền riêng tư — index.html (chân màn tiêu đề) + js/net/net.js (hộp khai tuổi, hàng chờ xoá tài khoản) mở"
     },
@@ -2041,7 +2037,9 @@
     "CHƠI NGAY",
     "HẢI PHÒNG · THÀNH PHỐ CỦA NHỮNG CUỘC GẶP",
     "PLAY NOW",
-    "HAI PHONG · A CITY OF EVERYDAY ENCOUNTERS"
+    "HAI PHONG · A CITY OF EVERYDAY ENCOUNTERS",
+    "VÀO PHỐ",
+    "ENTER THE CITY"
   ],
   "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình. 23/10/2026 (LMPROC đợt 2, địa danh tự dựng js/lm/): \"NGÂN HÀNG NHÀ NƯỚC\" = chữ nổi diềm hiên trụ sở NHNN chi nhánh Hải Phòng (nhnn.js), \"CHÙA DƯ HÀNG\" = biển tên trên vòm tam quan (chuahang.js) — tên chính thức công trình công cộng.",
   "limits": {
@@ -2054,7 +2052,8 @@
       "url": "https://haiphong3d.legendarytvst-d1d.workers.dev/",
       "project": "haiphong3d",
       "active": true,
-      "_doc": "tools/deploy_pages.mjs lấy tên Worker mặc định ở đây và so địa chỉ wrangler deploy in ra với url này (khác → thoát 3); server/ops (chung.ps1) so version.json của mọi site active. Subdomain workers.dev mang tên tài khoản Cloudflare: chủ dự án đổi subdomain hoặc thêm tên miền riêng → sửa url ở đây + ALLOWED_ORIGINS (VAN_HANH mục 17)."
+      "_doc": "tools/deploy_pages.mjs lấy tên Worker mặc định ở đây và so địa chỉ wrangler deploy in ra với url này (khác → thoát 3); server/ops (chung.ps1) so version.json của mọi site active. Subdomain workers.dev mang tên tài khoản Cloudflare: chủ dự án đổi subdomain hoặc thêm tên miền riêng → sửa url ở đây + ALLOWED_ORIGINS (VAN_HANH mục 17).",
+      "publicSolo": true
     },
     {
       "name": "GitHub Pages (mirror cũ)",

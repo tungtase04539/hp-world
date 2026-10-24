@@ -2,11 +2,12 @@
 // nhưng TỰ CẬP NHẬT khi asset đổi (stale-while-revalidate) để không kẹt bản cũ.
 // Mục tiêu: lần đầu tải xong lưu trong máy → lần sau hiện đủ NGAY; nếu asset trên CDN
 // đã đổi thì lần tải kế tiếp tự lấy bản mới ngầm. KHÔNG cache HTML/JS/CSS.
-const CACHE = 'hpworld-heavy-v2';           // ĐỔI version này mỗi khi muốn xoá sạch cache cũ
+const CACHE = 'hpworld-heavy-v3';           // ĐỔI version này mỗi khi muốn xoá sạch cache cũ
 // GLB quá khổ trên Cloudflare tải theo phần `x.glb.part<i>?v=<SHA>&p=<cỡ phần>` (js/glbparts.js) — cũng là tệp nặng bất biến.
 const HEAVY = /\.(glb|hdr|bin|ktx2)(\.part\d+)?(\?|$)/i;
 
-self.addEventListener('install', () => self.skipWaiting());
+// Wait for existing tabs to close before activation deletes their cache.
+self.addEventListener('install', () => {});
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('hpworld-')) await caches.delete(k);
   await self.clients.claim();

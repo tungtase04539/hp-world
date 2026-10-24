@@ -409,6 +409,16 @@ export function checkRefs(files, all) {
 }
 
 // ---------- Tệp sinh ----------
+export function rewriteSiteUrls(src, site) {
+  if (!site?.url) return src;
+  const url = new URL(site.url);
+  return src.replaceAll('https://phocang.app/', url.href)
+    .replaceAll('PHOCANG.APP', url.host.toUpperCase())
+    .replace(/(?<!@)phocang\.app/g, url.host);
+}
+export function soloPage(kind) {
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
+}
 export function makeHeaders() {
   // Không đặt CSP script/connect: game tạo Worker từ Blob (assets.js, landuse.js, roadtex.js), importmap nội tuyến, và nối
   // WebSocket/HTTP tới máy chủ game do người chơi chọn (?server=) — CSP chặt sẽ làm hỏng. Không đặt COEP (chặn tài nguyên
@@ -422,9 +432,9 @@ export function makeHeaders() {
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     '  X-Robots-Tag: noindex, nofollow',
     '/assets/*',
-    '  Cache-Control: public, max-age=31536000, immutable',
+    '  Cache-Control: public, max-age=0, must-revalidate',
     '/assets_lite/*',
-    '  Cache-Control: public, max-age=31536000, immutable',
+    '  Cache-Control: public, max-age=0, must-revalidate',
     '/',
     '  Cache-Control: no-cache',
     '/index.html',
@@ -491,6 +501,8 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const byPath = new Map(tree.map((e) => [e.path, e]));
   const show = (p) => { const e = byPath.get(p); if (!e) throw new Error(`${p} không có trong commit ${sha.slice(0, 7)}`); return gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'); };
   if (!manifest) manifest = JSON.parse(show('tools/pages_manifest.json'));
+  const site = manifest.sites?.find(s => s.project === (manifest.targetProject || 'haiphong3d'));
+  const publicSolo = site?.publicSolo === true;
   const rules = compileRules(manifest);
   // danh sách chữ biển ĐÃ BIẾT (băm) — đọc từ CHÍNH commit, như manifest
   if (signBaseline === null) signBaseline = byPath.has(SIGN_BASELINE_PATH) ? JSON.parse(show(SIGN_BASELINE_PATH)) : { files: {} };
@@ -602,6 +614,13 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       try { const r = releaseText(e.path, src); e.content = r.out; e.size = Buffer.byteLength(r.out); src = r.out; check = r.check; }
       catch (err) { errors.push(err.message); continue; }
     }
+    if (publicSolo && e.path === 'js/demo_content_online.js') {
+      src = "export { SOLO_COPY as COPY } from './solo_content.js'; export const POLICY_VERSION='solo-2026-10-25'; export const COMMUNITY={}; export const DEMO_REWARD={};";
+    }
+    if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0]);
+    if (publicSolo && e.path === 'js/i18n.js') src = src.replace(/chủ dự án/gi, 'bộ phận hỗ trợ');
+    if (e.path === 'index.html') src = rewriteSiteUrls(src, site);
+    if (src !== e.content) { e.content = src; e.size = Buffer.byteLength(src); check = src; }
     if (/\.(js|html)$/.test(e.path)) text.set(e.path, src);
     // 6. lưới nội dung trên MỌI tệp không phải GLB (mã, css, json, tệp sinh)
     const c = checkContent(e.path, check, rules, e.kind === 'code' ? orig : null);

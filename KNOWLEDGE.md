@@ -1577,6 +1577,11 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 9. Deploy
 
+### Public solo release (REL-SOLO, 2026-10-25)
+`js/solo.js` uses `resolveServer()` (URL > hp3d.server > DEFAULT_SERVER). Without a server, use solo VI/EN copy and hide server feedback, survey and toolbar. About opens from Settings only. Preserve online policy in `js/demo_content_online.js` and source HTML; publicSolo site builds replace the released policy with the solo notice. Birth-year validation uses youngest possible age (2010 blocked in 2026). Start waits for `hp3d:boot-ready`; choosing gender resumes entry automatically.
+`build_pages` rewrites canonical/OG/Twitter and visible hostname from `sites[].url`, selected by targetProject (default haiphong3d); retain email addresses. Future phocang.app builds use their own URL. Assets revalidate including 404s; SW v3 caches GLBs by SHA and waits for old tabs before deleting old caches. Remove netprobe from public allowlist; gate quest3/lmproc on QA hosts.
+
+
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
   chết GitHub Pages (gói free), jsDelivr và raw.githubusercontent ⇒ game + GLB phục vụ CÙNG origin **`https://haiphong3d.legendarytvst-d1d.workers.dev/`**
   (Worker `haiphong3d` CHỈ có static assets — wrangler 4.15x không còn tạo dự án Pages, xem §10; `legendarytvst-d1d` = subdomain
@@ -1678,6 +1683,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- 2026-10-25 REL-SOLO: public solo VI/EN, truthful static notices and site-specific URL rewriting; preserve online policy sources. Fix start-before-armStart race; QA-gate story/landmark overrides; waiting SW v3 and revalidating assets. Release validation and screenshots: external `rel/REL_SOLO_REPORT.md`, `rel/qa/solo/`.
 - **2026-10-24 (DOT3Q R4b D3-59):** Đã chơi thật 9 cảnh chương 1–3 ở solo và online (18/18), UI/collider, đọc 180 từ/phút +2s/quyết định; không completion writes/teleport/skip_wait/nhảy giờ online. 18 ảnh + logs tại dot3q/waves/R4_shots, báo cáo bền docs/reviews/dot3q-r4.md. Solo/online cuối passed 0JS; solo 0net/0WS; DB bền có đúng 9 claimed, search/closing mỗi cảnh một lần; reconnect giữ step/choices. Mobile ngang 812×375 VI/EN/đóng mở đạt, nút hiển thị ≥48px; QA phải bỏ phần tử hidden khỏi phép đo kích thước (nút giờ D3-58 có thể 0px khi ẩn). Diag lite tier1/full tier3 RTX4060 đều 0JS/exit0; UI/story10/10, runtime4/4. KHÔNG nhận cổng hiệu năng, không đo lại roadprobe. Chức năng đã đủ nhưng STATUS failed về nhịp 5–10 phút: online 3.2 mất2679,927s do trễ khung17–22 rồi NPC hết ca khi quay lại; cảnh ngắn sau nhận cũng <5m, 3 phép đo gián đoạn chỉ nhận số đoạn/tổng đoạn. DAY_START phải tính khi khởi tạo fixture giờ game; lượt này giữ đồng hồ tự nhiên, không reset để né lịch. D3-57/D3-58 khép hai lỗi khôi phục vị trí và nút đổi giờ solo. Cleanup clean=true: cổng9780/9781/9784/9785 tắt, không runner/khóa GPU của lượt; không đụng tác vụ khác, không push/phát hành/cờ production/commit credentials.
 
 - **2026-10-24 (imga — cổng màu nhóm A, KEEP-OLD):** thử S×1,6/V^0,75 trên RGB 29 ô, giữ mask/hình/kích thước; PNG lossless full −4.032 B, lite −3.585 B. Đo đúng 200 affected GATE và A/B 80 affected + 20 control, k=2/thinking/seed7, **$0.150327** thấp điểm. Khối nhà 0:1:78, mean −0,006, `inconclusive`: không đạt tiêu chí bảo thủ thắng≥thua và điểm≥0 nên **giữ byte atlas 47ec943**, không tuyên bố suy giảm có ý nghĩa thống kê. 77/77 pages+wave7, syntax, diag full/lite 0 lỗi JS đạt. Sửa test Pages để nhận đúng bốn PNG atlas đã có trong manifest. `tools/qa/color_facades.py` tái lập từ nguồn bất biến, kiểm byte/giải mã pixel trước khi xuất cả hai tier; chưa áp dụng màu thử vào game. Số đo và giới hạn: `GATE.md`; bằng chứng máy chủ dự án: `C:/Users/Admin/hp-world-work/imga/color-run/`.

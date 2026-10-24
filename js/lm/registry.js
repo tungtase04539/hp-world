@@ -38,7 +38,8 @@ export const LM_REPLACES = {
   nhahat: 'assets/nhahat.glb',
 };
 
-export const LM_FLAG = (() => { try { return new URLSearchParams(location.search).get('lmproc') || ''; } catch (e) { return ''; } })();
+import { qaAllowed } from '../qagate.js';
+export const LM_FLAG = (() => { try { return qaAllowed() ? new URLSearchParams(location.search).get('lmproc') || '' : ''; } catch (e) { return ''; } })();
 // ?lmproc=dummy:<tên> ⇒ tên được _dummy.js dựng (khung + TARGETS của <tên>, không phải target 'trienlam' của module);
 // ?lmproc=dummy2:<tên> ⇒ _dummy2.js (bảng mẫu thành phần kit đợt 2: gothic, mansard, đồng hồ, cột đôi, tam quan…)
 const _dm = /^dummy(2?):(.+)$/.exec(LM_FLAG);

@@ -177,7 +177,7 @@ let net = null;
       const cfg = resolveServer();
       if (cfg) {
         net = createNet({ cfg, ui, tier: TIER, i18n: { t, tf, onLangChange }, input: { input, releaseKeys, onChatKey },
-          audioGesture: () => audio.initAudio(), quest3: params.get('quest3') === '1' });
+          audioGesture: () => audio.initAudio(), quest3: qaAllowed() && params.get('quest3') === '1' });
       }
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
@@ -253,7 +253,7 @@ const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
-const QUEST3_ON = params.get('quest3') === '1';
+const QUEST3_ON = qaAllowed() && params.get('quest3') === '1';
 const NPC4_ON = qaAllowed() && new URLSearchParams(location.search).get('npc4') === '1';
 let quest3Content = null;
 try {
@@ -771,7 +771,13 @@ const gameCtx = {
 // riêng từng module nên một module lỗi không chặn module khác.
 initDot1(gameCtx);
 initDot2(gameCtx);   // Đợt 2 (D2-2/§2.11): module khung Đợt 2 nhận ctx đầy đủ khi thế giới xong
-initDemoFeedback(gameCtx);
+if (net?.online) initDemoFeedback(gameCtx);
+else if (net) {
+  // Registration/join completes after the world loads. Keep online feedback available then.
+  const off = gamehooks.on('frame', () => {
+    if (net.online) { off(); initDemoFeedback(gameCtx); }
+  });
+}
 gamehooks.emit('worldReady', gameCtx);
 let quest3UI = null;
 let quest3Go;
