@@ -52,6 +52,13 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
   function eventsForState(s) {
     const r = record(s), t = now(), result = [];
     if (s.v?.pending || !s.entity || !Number.isFinite(s.lastAcceptT) || t - s.lastAcceptT > 2000) return result;
+    if (Number.isFinite(r.lastSample) && t - r.lastSample > 2000) { r.near.clear(); r.emitted.clear(); }
+    r.lastSample = t;
+    for (const [id, p] of Object.entries(npcPoints)) {
+      const key = `npc:${id}`;
+      if (!p.reachable || distance(s.entity, p) > 4) r.near.delete(key);
+      else if (!r.near.has(key)) r.near.set(key, t);
+    }
     for (const p of points) {
       if (!p.reachable || distance(s.entity, p) > 4) { r.near.delete(p.id); r.emitted.delete(p.id); continue; }
       if (!r.near.has(p.id)) r.near.set(p.id, t);
@@ -63,9 +70,29 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     }
     return result;
   }
-  function perform(s, intent) {
+  function perform(s, intent, story) {
     if (!s.entity || s.v?.pending || !Number.isFinite(s.lastAcceptT) || now() - s.lastAcceptT > 2000) return null;
     const r = record(s);
+    if (story) {
+      const { action, progress, quest } = story;
+      const step = quest?.steps.find(t => t.id === progress?.stepId);
+      if (!step || progress.status !== 'active' || quest.id !== intent.targetId) return null;
+      const p = targetPoint(action.target);
+      if (!p || distance(s.entity, p) > 4) return null;
+      if (!action.dialogueOnly && ['collect', 'deliver', 'photo', 'wait', 'goto'].includes(action.kind)) {
+        // Landmark dwell is measured only from accepted movement samples.
+        const anchor = action.target.landmarkId ?? `npc:${action.target.npcId}`;
+        if (!r.near.has(anchor) || now() - r.near.get(anchor) < 1000) return null;
+      }
+      if (action.kind === 'deliver') {
+        const carried = progress.choices?.carried, from = targetPoint(carried?.from);
+        if (!carried || !from || !Number.isFinite(carried.at) || now() - carried.at < distance(from, p) / 17.6 * 1000) return null;
+      }
+      // Camera telemetry is not attested by STATE. Photo means the explicit
+      // player-selected board-reading fallback, never a camera attestation.
+      if (action.kind === 'photo' && action.photoFallback !== true) return null;
+      return event(s, 'story_action', action.target, { storyVerified: true });
+    }
     const target = intent.kind === 'talk' ? { npcId: intent.targetId } : { landmarkId: intent.targetId };
     const p = targetPoint(target);
     if (!p || distance(s.entity, p) > 4) return null;
@@ -168,9 +195,9 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
   function supportsQuest(q) {
     // Advertise only definitions for which this production adapter can emit
     // every required fact. New evidence adapters must opt in when implemented.
-    const supported = step => (step.kind === 'talk' ? !!step.target?.npcId :
-      ['goto', 'interact'].includes(step.kind) && !!step.target?.landmarkId) && !!targetPoint(step.target);
-    return Array.isArray(q?.steps) && q.steps.every(step => (step.anyOf ?? [step]).some(supported));
+    const supported = (branch, parent) => ['talk', 'goto', 'interact', 'collect', 'deliver', 'photo', 'choice', 'wait'].includes(branch.kind) &&
+      !(branch.kind === 'collect' && (parent.count ?? 1) > 1) && !!targetPoint(branch.target ?? q.giver);
+    return Array.isArray(q?.steps) && q.steps.every(step => [step, ...(step.anyOf ?? [])].some(branch => supported(branch, step)));
   }
   return Object.freeze({ resolveTarget: targetPoint, eventsForState, perform, planJob, beginJob, performJob, verifyJob, supportsQuest,
     verifiedContext: () => ({}) });

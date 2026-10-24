@@ -18,6 +18,9 @@ test('quest3 command boundary, durable progression and authenticated API', async
   let clock = 1800000000000;
   const config = { enabled: true, intentRate: 10 };
   const q = structuredClone(content.main.quests[0]);
+  // This fixture exercises the generic observe contract, independent of the
+  // story conversation adapter tested in quest3_story_runtime.test.js.
+  delete q.dialogueId;
   q.status = 'live'; q.rewards = { money: 30000 };
   const custom = structuredClone(content); custom.main.quests = [q];
   const engine = createQuest3Engine({ db, store, content: custom, config, now: () => clock, resolveTarget });

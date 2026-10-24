@@ -43,11 +43,13 @@ test('D3-10: default public anchors retain exactly fourteen reachable IDs', () =
   assert.deepEqual(points.find(p => p.id === 'museum'), { id: 'museum', landmarkId: 'museum', x: 87.45, z: -470.61, public: true, reachable: true });
 });
 
-test('production quest capability refuses missing evidence adapters and targets', () => {
+test('production quest capability supports story adapters and refuses missing targets', () => {
   const world = createQuest3World({ content: {}, points: [{ id: 'station', landmarkId: 'station', x: 0, z: 0, reachable: true }] });
   const target = { landmarkId: 'station' };
   assert.equal(world.supportsQuest({ steps: [{ kind: 'goto', target }, { kind: 'interact', target }] }), true);
-  for (const kind of ['collect', 'deliver', 'photo', 'choice', 'wait']) assert.equal(world.supportsQuest({ steps: [{ kind, target }] }), false);
+  for (const kind of ['collect', 'deliver', 'photo', 'choice', 'wait']) assert.equal(world.supportsQuest({ steps: [{ kind, target }] }), true);
+  for (const kind of ['ride', 'consume', 'quiz']) assert.equal(world.supportsQuest({ steps: [{ kind, target }] }), false);
+  assert.equal(world.supportsQuest({ steps: [{ kind: 'collect', count: 2, target }] }), false, 'one object cannot prove multi-item collection');
   assert.equal(world.supportsQuest({ steps: [{ kind: 'goto', target: { landmarkId: 'missing' } }] }), false);
   assert.equal(world.supportsQuest({ steps: [{ anyOf: [{ kind: 'photo', target }, { kind: 'goto', target }] }] }), true);
 });

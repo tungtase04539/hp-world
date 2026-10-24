@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { advance, eligible, validateQuest, chooseDialogue, tutorialTransition, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
 import { PASSPORT_IDS, stampFromEvidence } from '../../../js/passport3.js';
 import { createQuest3Store } from './quest3_store.js';
+import { storyIntent } from '../../../js/shared/story3.js';
 
 const FILES = ['main', 'side', 'daily', 'weekly', 'jobs', 'season', 'collections', 'tutorial', 'dialogues', 'npcs', 'passport', 'balance'];
 const ID = /^[a-z0-9_.]{1,96}$/;
@@ -33,7 +34,7 @@ export function questCycle(q, now) {
 
 export function validateQuestIntent(b) {
   if (!own(b, ['reqId', 'kind', 'targetId', 'optionId', 'sessionRevision']) || !int(b.reqId, 65535) || !int(b.sessionRevision) || typeof b.targetId !== 'string' || !KEY.test(b.targetId)) return false;
-  return ['start', 'claim', 'skip', 'skipAll', 'talk', 'photo', 'read', 'choice', 'tutorial'].includes(b.kind) && (b.optionId === undefined || typeof b.optionId === 'string' && ID.test(b.optionId));
+  return ['start', 'claim', 'skip', 'skipAll', 'talk', 'photo', 'read', 'choice', 'collect', 'deliver', 'wait', 'goto', 'tutorial'].includes(b.kind) && (b.optionId === undefined || typeof b.optionId === 'string' && ID.test(b.optionId));
 }
 
 function onboardingState(row) {
@@ -237,6 +238,10 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const q = find(p);
       if (!q) fail('service_unavailable', 503); // Missing historical content must never silently upgrade an active quest.
       const step = q.steps.find(t => t.id === p.stepId);
+      // Legacy NPC interactions cannot finish a pinned story conversation.
+      // Its tree, selected node and handoff inventory are committed together
+      // by the story command path, including alternative talk branches.
+      if (q.dialogueId && ['talk', 'choice'].includes(e.kind)) continue;
       if (event.serverAt < (p.choices?.startedAt ?? 0)) continue;
       const matches = step.anyOf ?? [step];
       const branch = matches.find(t => t.kind === e.kind && (!t.target || TARGETS.every(k => !t.target[k] || t.target[k] === e.target?.[k])));
@@ -250,6 +255,11 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (result.progress.eventIds.length > 512) fail('not_eligible', 403);
       if (e.kind === 'collect') result.progress.choices = { ...result.progress.choices, pickups: [...(p.choices?.pickups ?? []), event.pickupId] };
       if (result.events.length && step.nextStepId) result.progress = { ...result.progress, status: 'active', stepId: step.nextStepId };
+      const successor = q.steps.find(t => t.id === result.progress.stepId);
+      if (result.progress.stepId !== p.stepId && e.kind === 'talk' && successor?.kind === 'deliver' && !result.progress.choices?.carried)
+        result.progress.choices = { ...result.progress.choices, carried: { id: `${q.id}:${successor.id}`, questId: q.id, from: e.target, at: e.serverAt } };
+      if (e.kind === 'collect') result.progress.choices = { ...result.progress.choices, carried: { id: `${q.id}:${step.id}`, questId: q.id, from: e.target, at: e.serverAt } };
+      if (e.kind === 'deliver') result.progress.choices = { ...result.progress.choices, carried: null };
       // Partial counters can wait for a batch, but a replay must not contaminate
       // that batch. This lookup is only for partial counts; step boundaries do
       // the same cross-cycle check inside their single atomic write statement.
@@ -330,7 +340,8 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         const cap = q.kind === 'daily' ? config.dailyCount ?? 3 : q.kind === 'weekly' ? config.weeklyCount ?? 2 : 100;
         if (s.progress.filter(p => p.status === 'active' && find(p)?.kind === q.kind).length >= cap) fail('not_eligible', 403);
         if (q.giver) { near(q.giver, ctx, 4); npcOpen(q.giver, ctx); }
-        await store.saveProgress(account, { questId: q.id, version: q.version, status: 'active', stepId: q.steps[0].id, counters: {}, choices: { definition: q, startedAt: now() }, eventIds: [] }, { cycle: questCycle(q, now()) });
+        const dialogueDefinition = current.data.dialogues?.dialogues.find(d => d.id === q.dialogueId);
+        await store.saveProgress(account, { questId: q.id, version: q.version, status: 'active', stepId: q.steps[0].id, counters: {}, choices: { definition: q, startedAt: now(), ...(dialogueDefinition ? { dialogueDefinition } : {}) }, eventIds: [] }, { cycle: questCycle(q, now()) });
         return finish();
       }
       if (intent.kind === 'claim') {
@@ -341,6 +352,39 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         if (q.rewards.items?.length || Object.keys(q.rewards.xp ?? {}).some(k => k !== 'citizen')) fail('service_unavailable', 503);
         const rewards = Object.fromEntries(Object.entries(q.rewards).filter(([k]) => ['money', 'entitlements', 'stamps'].includes(k)));
         await store.claimQuest(account, q.id, { cycle: p.cycle, expectedRevision: Number(p.revision), rewards });
+        return finish();
+      }
+      // Story actions select an active, pinned definition. The world checks the
+      // real session and public object; intents never carry completion facts.
+      const storyProgress = s.progress.find(p => p.questId === intent.targetId && p.status === 'active');
+      if (storyProgress && ['talk', 'choice', 'collect', 'deliver', 'photo', 'wait', 'goto'].includes(intent.kind)) {
+        const q = find(storyProgress), step = q?.steps.find(t => t.id === storyProgress.stepId);
+        const action = storyIntent(q, storyProgress, intent, current.data.dialogues?.dialogues, {
+          state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour) }, serverAt: now(),
+        });
+        if (!action || typeof ctx.perform !== 'function') fail('not_eligible', 403);
+        const proof = await ctx.perform(intent, onboardingState(s.onboarding), { quest: q, progress: storyProgress, action });
+        if (!proof || proof.accountId !== account || proof.storyVerified !== true || !KEY.test(proof.eventId ?? '') || !int(proof.serverAt, Number.MAX_SAFE_INTEGER) || proof.serverAt > now() || proof.serverAt < now() - 2000) fail('not_eligible', 403);
+        if (action.target) { near(action.target, ctx, 4); if (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) npcOpen(action.target, ctx); }
+        let next = { ...storyProgress, choices: action.choices, updatedAt: proof.serverAt };
+        if (!action.dialogueOnly) {
+          // anyOf remains a reducer alternative contract. A physical parent
+          // action and the explicit, board-read photo fallback are normalized
+          // only inside this trusted adapter boundary.
+          const effectiveStep = { ...step, kind: action.kind };
+          delete effectiveStep.anyOf;
+          if (action.branch.target) effectiveStep.target = action.branch.target; else delete effectiveStep.target;
+          if (action.skipWait && step.kind === 'wait' && step.skippable === true) delete effectiveStep.when;
+          const effective = { ...q, steps: q.steps.map(t => t === step ? effectiveStep : t) };
+          const result = advance(effective, next, { eventId: proof.eventId, serverAt: proof.serverAt, kind: action.kind, target: action.target }, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour) } });
+          if (result.progress === next) fail('not_eligible', 403);
+          next = result.progress;
+          if (result.events.length && step.nextStepId) next = { ...next, status: 'active', stepId: step.nextStepId };
+          next.choices = { ...next.choices, lastAction: { kind: action.kind, photoFallback: action.photoFallback === true, skippedWait: action.skipWait === true } };
+        }
+        if (next.eventIds.length > 512) fail('not_eligible', 403);
+        if (!action.dialogueOnly || JSON.stringify(next.choices) !== JSON.stringify(storyProgress.choices))
+          await store.saveProgress(account, next, { cycle: storyProgress.cycle, expectedRevision: Number(storyProgress.revision) });
         return finish();
       }
       // Action intents must be resolved by the trusted game service, which owns objects/camera/dialogue state.
@@ -412,7 +456,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const s = await snapshot(account), active = new Set(s.progress.filter(p => ['active', 'done'].includes(p.status)).map(p => `${p.questId}:${p.version}`));
       const definitions = new Map([...archive.values(), ...s.progress.filter(p => ['active', 'done'].includes(p.status)).map(find)].filter(Boolean).map(q => [`${q.id}:${q.version}`, q]));
       const quests = [...definitions.values()].filter(q => active.has(`${q.id}:${q.version}`) ||
-        (!ctx.questSupported || ctx.questSupported(q)) && current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) }) && distance(ctx.position, targetPoint(q.giver, ctx)) <= 50);
+        (!ctx.questSupported || ctx.questSupported(q)) && current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) }) && (q.kind === 'main' || distance(ctx.position, targetPoint(q.giver, ctx)) <= 50));
       const result = { version: current.version, quests: copy(quests), tutorial: copy(current.data.tutorial?.steps ?? []) };
       return { ...result, etag: `"${createHash('sha256').update(JSON.stringify(result)).digest('hex')}"` };
     },

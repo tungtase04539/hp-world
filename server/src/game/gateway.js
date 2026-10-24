@@ -99,10 +99,10 @@ export function register(app) {
         questSupported: q => world?.supportsQuest?.(q) === true,
         features: { QUEST3_ENABLED: true, QUEST3_XE2_BIKE_SEAT_READY: config.quest3?.xe2BikeSeatReady === true,
           QUEST3_XE2_CAR_SEAT_READY: config.quest3?.xe2CarSeatReady === true, QUEST3_DOSON_READY: config.quest3?.dosonReady === true },
-        perform: async (intent, tutorial) => ridingTutorial(s) ? null : intent.kind === 'tutorial' ? performTutorial3(s, intent, tutorial, world, now(), {
+        perform: async (intent, tutorial, story) => ridingTutorial(s) ? null : intent.kind === 'tutorial' ? performTutorial3(s, intent, tutorial, world, now(), {
           seated: !!s.bench, emoting: !!s.emote?.lastAt && now() - s.emote.lastAt < 5000,
           stationStamped: tutorial?.step === 'T13' && !!(await app.db.one("SELECT 1 FROM passport_stamps WHERE account_id=$1 AND landmark_id='station'", [accountId])),
-        }) : world?.perform?.(s, intent) ?? null };
+        }) : world?.perform?.(s, intent, story) ?? null };
     },
     resolveTarget: (target, ctx) => questWorld()?.resolveTarget?.(target, ctx) ?? null,
     planJob: (account, request) => questWorld()?.planJob?.(account, request) ?? null,
