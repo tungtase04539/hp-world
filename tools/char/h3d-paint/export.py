@@ -9,9 +9,10 @@ from mathutils import Vector, Matrix
 from mathutils.kdtree import KDTree
 
 ROOT = Path('C:/Users/Admin/hp-world-work/char/h3d')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from guard import check
 def disk_guard():
-    if shutil.disk_usage(ROOT).free < 40.1 * 1024**3:
-        raise RuntimeError('STOP: insufficient disk reserve for export/render')
+    check('Blender export/render')
 disk_guard()
 cid = sys.argv[sys.argv.index('--') + 1]
 sys.path.insert(0, str(ROOT.parent / 'n1_wt' / 'tools' / 'char'))

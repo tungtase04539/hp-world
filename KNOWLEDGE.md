@@ -1598,6 +1598,48 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (Hunyuan Paint lượt 3 / char-n1 — ĐÃ CHẠY, chất lượng chưa đạt)**:
+  CUDA 12.4/native extension và 10,24 GiB checkpoint cũ được dùng nguyên; không tải,
+  build lại, đóng ứng dụng chủ dự án, xoá tệp, push hay phát hành. UNet dùng
+  `init_empty_weights` (meta), đọc safetensors từng tensor → CUDA FP16; text encoder/VAE
+  `.bin` dùng `torch.load(mmap=True, weights_only=True)`, không sao chép state dict FP32
+  vào RAM. Delight nạp từng component FP16 lên CUDA ngay; chạy xong hai ảnh → del +
+  gc + empty_cache trước Paint. **Không CPU offload**. Giữ tỉ lệ portrait bằng letterbox
+  trước delight (upstream ép 512²; đưa portrait trực tiếp sẽ méo người).
+  Checkpoint còn tensor IP-adapter nhánh không dùng trong wrapper upstream: giữ đủ
+  trọng số trong module phụ, kiểm tên/kích thước chặt; không bật nhánh IP-adapter.
+  VAE dùng chuyển tên attention cũ của Diffusers; text encoder giữ position_ids cũ sau
+  khi kiểm đúng buffer xác định. Ghép `HunyuanPaintPipeline` trực tiếp vì validator
+  `from_pretrained` không nhận wrapper `nn.Module` là `ModelMixin`.
+  `tools/char/h3d-paint/guard.py` giám sát tiến trình RIÊNG, không import torch:
+  GlobalMemoryStatusEx trước mỗi lần nạp + nhịp 2 giây (khoảng cách lớn nhất đo 2,015 s),
+  dừng khi commit trống <4 GiB hoặc C: <38 GiB. Theo dõi đúng Python con dưới venv
+  launcher; chặn/thu hồi cả cây tiến trình sở hữu khi chạm ngưỡng. VRAM đo riêng bằng
+  nvidia-smi 500 ms, không chặn canh gác. Blender export cũng qua guard. Kiểm biên 4/38
+  GiB và thử dừng cây launcher/worker/grandchild thật đều đạt, không sót PID.
+  **Lượt cuối:** Nam **27,82 s**, Nữ **22,93 s** (suy luận + bake/export surface),
+  delight **12,60 s**, tổng worker **79,62 s**. Đỉnh device VRAM **5.883 MiB**;
+  torch allocated **5.398,02 MiB**, reserved **5.764 MiB**. Peak working set tiến trình
+  **5,44 GiB**, process commit **10,85 GiB**; toàn máy RAM **27,67 GiB**, commit
+  **57,61/73,68 GiB**. Commit trống thấp nhất **16,07 GiB**, C: thấp nhất **53,41 GiB**.
+  Đã xuất `../h3d/out/N1_Nam_paint.glb`, `N1_Nu_paint.glb` + `_paint_lite.glb`:
+  mỗi bản **19.800 tam giác, 52 xương đúng tên/thứ tự cũ, Idle 2 s / Walk 0,833 s**,
+  texture nhúng **2048²/1024²**, skin weights chuẩn hoá; UV đối ứng sai số **0 m**.
+  `validate.py` kiểm GLB thật, không chỉ metadata Blender. Idle gốc là clip tĩnh
+  (max channel change 0), Walk có thay đổi; không thêm hoạt ảnh mới trong lượt Paint.
+  Ảnh `../h3d_paint_compare.jpg`: concept | MakeHuman v3 | Hunyuan chiếu | Paint,
+  mặt + 4 góc mỗi giới. Nhận xét THẬT: mặt Paint mờ/lem mắt-môi, kém bản chiếu;
+  nối cổ/chân tóc và cổ áo còn mảng màu; hoa/vân sóng mất nhiều, lưng gần trơn;
+  tay/ngón còn dính, ít chi tiết; tóc vẫn khối đặc. **GLB chạy được để thử kỹ thuật,
+  CHƯA đạt chất lượng nhân vật chính/game chính thức**. Không thay asset game.
+  Preview qua `gpulock.mjs`, cổng 9540–9559, full/lite + Idle/Walk đều đạt, không lỗi JS;
+  T3/T1 RTX4060: 39.602 tam giác/cảnh hai người + sàn, 3 draw calls. Browser/server
+  preview tự thu hồi. Kết quả ở `../h3d/paint-summary-turn3.json`,
+  `out/paint-validation.json`, `out/paint_preview_stats.json`, guard/CSV/log cùng thư mục.
+  Không tự xoá: Claude có thể duyệt `../h3d/tmp/cuda-wheel-trial` **56,606 MiB**,
+  `tmp/Library` **10,924 MiB** (bootstrap micromamba), `tmp/micromamba.tar.bz2`
+  **4,361 MiB**, `tmp/build-paint.cmd` **878 B**; giữ cuda124/venv/hf và đầu ra Paint.
+
 - **2026-10-24 (Hunyuan Paint tiếp nối — DỪNG do crash CPU và ngưỡng ổ)**:
   Không build lại CUDA/native extension của `7f641e4`. Đã tải đủ Paint turbo + delight
   chính thức revision `9cd649ba6913f7a852e3286bad86bfa9a2d83dcf`: **10,997,897,050 byte**,
