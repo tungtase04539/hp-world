@@ -85,10 +85,24 @@ export function setPose(fn) {
 
 // Kết quả provider tư thế, hoặc null. Provider ném lỗi / trả dữ liệu hỏng → null (game chạy như không có ai
 // đăng ký, không bao giờ ném).
+// XE V2: provider tư thế THÊM (ghế khách trên xe người khác — js/ride.js) — hỏi TRƯỚC provider chính (ghế đá), trả
+// null thì nhường. Trả hàm gỡ.
+const posePrio = [];
+export function addPose(fn) {
+  if (typeof fn !== 'function') return () => {};
+  posePrio.push(fn);
+  return () => { const i = posePrio.indexOf(fn); if (i >= 0) posePrio.splice(i, 1); };
+}
+const poseOk = (p) => !!p && typeof p === 'object' && Number.isFinite(p.x) && Number.isFinite(p.z);
 export function pose(ctx) {
+  for (const fn of posePrio) {
+    let q;
+    try { q = fn(ctx); } catch (err) { warnOnce(fn, err); continue; }
+    if (poseOk(q)) return q;
+  }
   if (!poseProvider) return null;
   let p;
   try { p = poseProvider(ctx); } catch (err) { warnOnce(poseProvider, err); return null; }
-  if (!p || typeof p !== 'object' || !Number.isFinite(p.x) || !Number.isFinite(p.z)) return null;
+  if (!poseOk(p)) return null;
   return p;
 }

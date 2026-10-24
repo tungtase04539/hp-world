@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Validator } from '../src/game/validate.js';
 import { MOVE, MCF } from '../../js/shared/move.js';
-import { MODE, REJOIN_SNAP_M } from '../../js/shared/constants.js';
+import { MODE, SPEED, REJOIN_SNAP_M } from '../../js/shared/constants.js';
 import { S2C } from '../../js/shared/protocol.js';
 import { SPAWNS } from '../../js/shared/spawns.js';
 import { Bot } from '../bots/lib/bot.mjs';
@@ -196,9 +196,10 @@ test('WALK↔MOTO toggle on every STATE cannot out-run a motorbike: 60 / 120 m/s
     assert.ok(long.kick || long.corr >= 5, `${speed} m/s toggling 25 s: ${JSON.stringify(long)}`);
   }
   // 1.5 × moto speed while toggling: corrected (the toggle buys at most 2 × MOUNT_SLACK_M per 4 s)
-  assert.ok(toggleRun({ speed: 24 }).corr >= 1);
+  // XE V2: tốc độ xe máy 16 → 11,11 m/s — mốc của test tính theo SPEED.moto (trước: hằng 24 = 1,5 × 16, 15,5 ≈ 16)
+  assert.ok(toggleRun({ speed: Math.max(24, SPEED.moto * 1.5) }).corr >= 1);
   // control: honest moto speed while toggling, and an honest moto without toggling → never a violation
-  for (const r of [toggleRun({ speed: 15.5 }), toggleRun({ speed: 15.5, toggle: false })]) assert.equal(r.viol, 0, JSON.stringify(r));
+  for (const r of [toggleRun({ speed: SPEED.moto * 0.97 }), toggleRun({ speed: SPEED.moto * 0.97, toggle: false })]) assert.equal(r.viol, 0, JSON.stringify(r));
 });
 
 test('honest personal-moto spam (call 2.4 m ahead, step off 1.3 m aside, every 60 ms) stays at 0 violations', () => {

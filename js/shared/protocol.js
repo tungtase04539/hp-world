@@ -95,6 +95,10 @@ export const ACTION = Object.freeze({
   PROP: 25,        // arg = held prop id (0 = empty hands)
   FOLLOW: 26,      // Đợt 2: target = fno (my friend number) → switch to that friend's channel
   CHANNEL_MOVE: 27, // Đợt 2: arg = destination channel; only 1 is accepted (back to the main channel)
+  // XE V2 (24/10/2026): passenger seats on any vehicle. The SERVER decides seat, distance, consent, age and channel.
+  RIDE_ASK: 28,    // target = netId of the driver; friends sit down at once, a stranger's request waits for the driver
+  RIDE_ANSWER: 29, // driver: target = requestId, arg = 1 accept / 0 decline
+  RIDE_LEAVE: 30,  // target = 0: I get off (passenger) · target = passenger netId: the driver asks them to get off
 });
 
 // ---- EVENT types (S2C EVENT {type u16, args i32[≤ 8]}) — codes + params, the client localises with i18n.t() --------
@@ -115,7 +119,13 @@ export const EVENT = Object.freeze({
   BENCH: 14,            // args: [BENCH_KIND, benchIdx + 1, seat, freeHere 0|1, netId (JOINED/LEFT_OTHER) or 0]
   TRUST: 15,            // args: [level, nextLevel (−1 = none), waitS, needPlayS, needAgeS, reason, capsBits]
   CHANNEL: 16,          // Đợt 2: args: [channel (1..), openCount, CHANNEL_REASON]
+  RIDE: 17,             // XE V2: args: [RIDE_KIND, otherNetId, requestId | seat, vmode of the vehicle] — only after CAPS.RIDE
 });
+// EVENT RIDE args[0]. To the passenger: SEATED [k, driver, seat, vmode] / DECLINED / EXPIRED [k, driver, reqId] /
+// LEFT [k, driver, seat, RIDE_END]. To the driver: ASK [k, passenger, reqId] / JOINED [k, passenger, seat] /
+// GONE [k, passenger, seat, RIDE_END].
+export const RIDE_KIND = Object.freeze({ ASK: 1, SEATED: 2, DECLINED: 3, EXPIRED: 4, LEFT: 5, JOINED: 6, GONE: 7 });
+export const RIDE_END = Object.freeze({ SELF: 1, DRIVER: 2, DISMOUNT: 3, FAR: 4, OFFLINE: 5, CHANNEL: 6 });
 
 // EVENT PLAYTIME args[0]
 export const PLAYTIME_KIND = Object.freeze({ REMINDER: 1, WARN: 2, OVER: 3 });
@@ -131,7 +141,7 @@ export const CHAT_MODE_REASON = Object.freeze({
 // ---- Đợt 1 (DOT1_SPEC §2.1) — capability handshake and social kinds ---------------------------------------------------
 // Đợt 2 (DOT2_SPEC §2.1): SNAP2 = the connection decodes UPDATE P2 (§2.3); CHANNELS = it understands
 // EVENT CHANNEL and FRIEND_KIND.CHANNEL. Both bits belong to the CONNECTION and reset on every attach/RESUME.
-export const CAPS = Object.freeze({ SOCIAL1: 1, SNAP2: 2, CHANNELS: 4 });
+export const CAPS = Object.freeze({ SOCIAL1: 1, SNAP2: 2, CHANNELS: 4, RIDE: 8 });   // RIDE: XE V2 EVENT RIDE
 export const TEA_KIND = Object.freeze({ INVITE: 1, ACCEPTED: 2, DECLINED: 3, EXPIRED: 4 });
 // Đợt 2: CHANNEL = a friend is on another channel — EVENT FRIEND [6, fno, channel] (0 = same channel as me / unknown).
 export const FRIEND_KIND = Object.freeze({ ADDED: 1, REMOVED: 2, ONLINE: 3, OFFLINE: 4, AREA: 5, CHANNEL: 6 });

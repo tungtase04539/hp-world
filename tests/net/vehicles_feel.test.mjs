@@ -42,7 +42,7 @@ test('mỗi xe có v.feel + v.pitch/lean/heave; mesh Euler YXZ và mesh.position
   assert.equal(v.feel.type, 'moto');
   assert.equal(v.mesh.rotation.order, 'YXZ');
   for (let i = 0; i < 400; i++) update(v, DT, 1, 0, i * DT);
-  assert.ok(v.vel > 15 && v.vel <= 16 + 1e-9, `tốc độ tối đa giữ nguyên (${v.vel})`);
+  assert.ok(v.vel > 10.5 && v.vel <= 11.11 + 1e-9, `tốc độ tối đa XE V2 40 km/h (${v.vel})`);
   assert.equal(v.feel.gear, 4);
   for (const k of ['pitch', 'lean', 'heave']) assert.ok(Number.isFinite(v[k]), `${k} hữu hạn`);
   assert.equal(v.mesh.rotation.x, v.pitch, 'mesh Euler X = v.pitch (main.js đọc v.pitch)');
@@ -58,7 +58,7 @@ test('xe máy dùng yawRate của vehfeel: nghiêng vượt trần cũ 0,45 và 
   const h0 = v.heading;
   for (let i = 0; i < 300; i++) update(v, DT, 1, 1, i * DT);
   assert.ok(Math.abs(v.lean) > 0.45, `lean theo mô hình nghiêng (${v.lean})`);
-  assert.ok(Math.abs(v.lean) <= 0.62 + 1e-9);
+  assert.ok(Math.abs(v.lean) <= 0.75 + 1e-9);   // XE V2 leanMax
   assert.ok(Math.abs(v.vel * v.feel.yawRate) <= v.feel.latMax * 1.001 + 0.05, 'trần gia tốc ngang');
   assert.ok(Math.abs(v.heading - h0) > 0.2, 'xe đã đổi hướng');
   assert.equal(v.mesh.rotation.z, v.lean);
@@ -70,7 +70,7 @@ test('ướt: brakeMax = 6 (8 × 0,75) và phanh bị kẹp theo brakeMax', () =
   const v = vehicles[0];
   update(v, DT, 1, 0, 0);
   near(v.feel.brakeMax, 6, 1e-9, 'brakeMax ướt');
-  near(v.feel.latMax, 9.8 * Math.tan(0.62) * 0.75, 1e-9, 'latMax ướt');
+  near(v.feel.latMax, 9.8 * Math.tan(0.75) * 0.75, 1e-9, 'latMax ướt');
   v.vel = 8;
   const before = v.vel;
   update(v, DT, -1, 0, DT);

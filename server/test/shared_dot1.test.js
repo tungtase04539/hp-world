@@ -32,12 +32,12 @@ test('protocol D1: new CHANNEL / ACTION / RESULT / EVENT / reason / code values'
   assert.deepEqual(
     Object.fromEntries(Object.entries(P.ACTION).filter(([, v]) => v >= 18)),
     { CAPS: 18, TEA_INVITE: 19, TEA_ANSWER: 20, DM_OPEN: 21, SIT: 22, STAND: 23, OUTFIT: 24, PROP: 25,
-      FOLLOW: 26, CHANNEL_MOVE: 27 },   // Đợt 2 (D2-1) appends these two
+      FOLLOW: 26, CHANNEL_MOVE: 27, RIDE_ASK: 28, RIDE_ANSWER: 29, RIDE_LEAVE: 30 },   // Đợt 2 (D2-1) + XE V2 (28–30) append
   );
   assert.deepEqual(Object.fromEntries(Object.entries(P.ACTION_RESULT).filter(([, v]) => v >= 5)),
     { RATE: 5, TOO_FAR: 6, ALREADY: 7 });
   assert.deepEqual(Object.fromEntries(Object.entries(P.EVENT).filter(([, v]) => v >= 10)),
-    { EMOTE: 10, LOOK: 11, TEA: 12, FRIEND: 13, BENCH: 14, TRUST: 15, CHANNEL: 16 });   // CHANNEL = Đợt 2 (D2-1)
+    { EMOTE: 10, LOOK: 11, TEA: 12, FRIEND: 13, BENCH: 14, TRUST: 15, CHANNEL: 16, RIDE: 17 });   // CHANNEL = Đợt 2 (D2-1), RIDE = XE V2
   assert.deepEqual(Object.fromEntries(Object.entries(P.CHAT_MODE_REASON).filter(([, v]) => v >= 7)),
     { BACKLOG: 7, REPORTS: 8, OWNER_CAP: 9 });
   assert.deepEqual(Object.fromEntries(Object.entries(P.CHAT_CODE).filter(([, v]) => v >= 11)),
@@ -48,7 +48,7 @@ test('protocol D1: new CHANNEL / ACTION / RESULT / EVENT / reason / code values'
     BAD_PLACE: 'bad_place', FRIEND_CONFIRM: 'friend_confirm',
   })) assert.equal(P.API_ERR[k], v, k);
   // new enums
-  assert.deepEqual({ ...P.CAPS }, { SOCIAL1: 1, SNAP2: 2, CHANNELS: 4 });   // Đợt 2 (D2-1) appends the two bits
+  assert.deepEqual({ ...P.CAPS }, { SOCIAL1: 1, SNAP2: 2, CHANNELS: 4, RIDE: 8 });   // Đợt 2 (D2-1) appends two bits, XE V2 the RIDE bit
   assert.deepEqual({ ...P.TEA_KIND }, { INVITE: 1, ACCEPTED: 2, DECLINED: 3, EXPIRED: 4 });
   assert.deepEqual({ ...P.FRIEND_KIND }, { ADDED: 1, REMOVED: 2, ONLINE: 3, OFFLINE: 4, AREA: 5, CHANNEL: 6 });
   assert.deepEqual({ ...P.BENCH_KIND }, { SEATED: 1, LEFT: 2, JOINED: 3, LEFT_OTHER: 4 });

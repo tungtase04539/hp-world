@@ -10,14 +10,15 @@ const run = (st, inp, n, dt = DT) => { for (let k = 0; k < n; k++) stepFeel(st, 
 
 test('bảng hằng số §2.11 đúng nguyên văn và đóng băng', () => {
   assert.ok(Object.isFrozen(FEEL) && Object.isFrozen(FEEL.moto) && Object.isFrozen(FEEL.cyclo) && Object.isFrozen(FEEL.boat));
-  assert.equal(FEEL.moto.leanMax, 0.62);
+  // XE V2 (24/10/2026, chủ dự án): đổi hợp đồng CÓ CHỦ Ý — leanMax 0,62 → 0,75 (R ở 16 m/s ≈ 28 m)
+  assert.equal(FEEL.moto.leanMax, 0.75);
   assert.equal(FEEL.moto.counterMs, 140);
   assert.equal(FEEL.moto.counterGain, 0.35);
   assert.equal(FEEL.moto.minLeanSpeed, 3);
   assert.equal(FEEL.moto.wheelbase, 1.25);
   assert.equal(FEEL.moto.wetGripMul, 0.75);
   assert.equal(FEEL.moto.brakeDecel, 8);
-  assert.deepEqual(FEEL.moto.gears, [0, 4.5, 8.5, 12.5]);
+  assert.deepEqual(FEEL.moto.gears, [0, 3.5, 6.5, 9]);   // XE V2: số theo trần 40 km/h
   assert.equal(FEEL.moto.gearDownHyst, 0.6);
   assert.equal(FEEL.moto.rpmIdle, 0.18);
   assert.equal(FEEL.moto.rpmShiftDrop, 0.3);
@@ -83,14 +84,16 @@ test('trơn mưa: trần nghiêng và trần gia tốc ngang nhỏ hơn, slip �
   const capWet = Math.atan(Math.tan(FEEL.moto.leanMax) * 0.75);
   assert.ok(Math.abs(wet.lean) <= capWet + 1e-9, `ướt: |lean| ≤ ${capWet}`);
   assert.ok(Math.abs(wet.lean) < Math.abs(dry.lean) - 0.05, 'ướt nghiêng ít hơn khô');
-  near(wet.latMax, 9.8 * Math.tan(0.62) * 0.75, 1e-9);
+  near(wet.latMax, 9.8 * Math.tan(FEEL.moto.leanMax) * 0.75, 1e-9);
   near(wet.brakeMax, 6, 1e-9);
   assert.ok(dry.latMax > wet.latMax && dry.brakeMax > wet.brakeMax);
 
   // slipLat theo đúng định nghĩa, không suy từ việc kẹp ω
   const s = createFeel('moto');
   stepFeel(s, { vel: 16, steer: 1, wet: 1, accel: 0 }, DT);
-  assert.ok(s.slip > 0.8 && s.slip < 0.9, `slip ướt ≈ 0,84 (${s.slip})`);
+  // XE V2: cùng định nghĩa §2.11, leanMax 0,75 → (0,75 − atan(tan 0,75 · 0,75)) / 0,15 ≈ 0,93 (bản 0,62: ≈ 0,84)
+  const want = (FEEL.moto.leanMax - Math.atan(Math.tan(FEEL.moto.leanMax) * 0.75)) / 0.15;
+  assert.ok(Math.abs(s.slip - want) < 0.03, `slip ướt ≈ ${want} (${s.slip})`);
   const sd = createFeel('moto');
   stepFeel(sd, { vel: 16, steer: 1, wet: 0, accel: 0 }, DT);
   assert.equal(sd.slip, 0, 'đường khô bẻ hết lái → slip đúng bằng 0');
@@ -152,9 +155,9 @@ test('số: hysteresis xuống số và rpm liên tục trong một số', () =>
   const st = createFeel('moto');
   run(st, { vel: 16, accel: 0 }, 10);
   assert.equal(st.gear, 4);
-  stepFeel(st, { vel: 11.95, accel: 0 }, DT);           // trên ngưỡng 12,5 − 0,6 = 11,9
+  stepFeel(st, { vel: 8.45, accel: 0 }, DT);            // XE V2: trên ngưỡng 9 − 0,6 = 8,4
   assert.equal(st.gear, 4);
-  stepFeel(st, { vel: 11.85, accel: 0 }, DT);
+  stepFeel(st, { vel: 8.35, accel: 0 }, DT);
   assert.equal(st.gear, 3, 'dưới ngưỡng trễ → xuống số 3');
   const a = createFeel('moto');
   stepFeel(a, { vel: 5, accel: 1 }, DT);

@@ -7,10 +7,22 @@
 //   ngóc đầu → pitch DƯƠNG (phanh → accel âm → pitch âm = chúi).
 
 export const FEEL = Object.freeze({
-  moto: Object.freeze({ leanMax: 0.62, leanK: 38, leanZeta: 0.75, counterMs: 140, counterGain: 0.35, minLeanSpeed: 3,
+  // XE V2 (24/10/2026): leanMax 0,62 → 0,75 = bán kính cua R = v²/(g·tan leanMax) ≈ 28 m ở 16 m/s (phương án dự phòng chủ dự
+  // án duyệt ở Đợt 1); leanK 38 → 50 (vào cua nhanh hơn); lái xe đạp tốc độ thấp steerLow 0,62 → 0,7, giảm theo
+  // 1 + v/steerFall (9 → 12) = bẻ lái nhạy hơn khi chậm. Số 4 cấp theo trần 40 km/h (11,1 m/s): vTop 12.
+  moto: Object.freeze({ leanMax: 0.75, leanK: 50, leanZeta: 0.75, counterMs: 140, counterGain: 0.35, minLeanSpeed: 3,
     pitchPerAccel: 0.0085, pitchDownMax: 0.08, pitchUpMax: 0.05, pitchK: 55, pitchZeta: 0.55,
-    wheelbase: 1.25, susK: 220, susZeta: 0.45, wetGripMul: 0.75, brakeDecel: 8, g: 9.8,
-    gears: Object.freeze([0, 4.5, 8.5, 12.5]), gearDownHyst: 0.6, rpmIdle: 0.18, rpmShiftDrop: 0.3 }),
+    wheelbase: 1.25, susK: 220, susZeta: 0.45, wetGripMul: 0.75, brakeDecel: 8, g: 9.8, steerLow: 0.7, steerFall: 12,
+    gears: Object.freeze([0, 3.5, 6.5, 9]), vTop: 12, gearDownHyst: 0.6, rpmIdle: 0.18, rpmShiftDrop: 0.3 }),
+  // XE V2: xe đạp — nghiêng nhẹ, không số; ô tô — không nghiêng (lăn thân rất nhỏ), lái Ackermann đơn giản:
+  // ω = v/L·tan δ, δ = steerLow/(1 + v/steerFall) ⇒ bán kính nhỏ nhất L/tan(0,41) ≈ 6 m khi chậm; trần gia tốc ngang latCap.
+  bike: Object.freeze({ leanMax: 0.38, leanK: 40, leanZeta: 0.8, counterMs: 0, counterGain: 0, minLeanSpeed: 1.5,
+    pitchPerAccel: 0.005, pitchDownMax: 0.05, pitchUpMax: 0.03, pitchK: 50, pitchZeta: 0.6,
+    wheelbase: 1.05, susK: 200, susZeta: 0.5, wetGripMul: 0.8, brakeDecel: 4, g: 9.8, steerLow: 0.6, steerFall: 10, gears: null }),
+  car: Object.freeze({ leanMax: 0.03, leanK: 30, leanZeta: 0.9, counterMs: 0, counterGain: 0, minLeanSpeed: 99,
+    pitchPerAccel: 0.006, pitchDownMax: 0.04, pitchUpMax: 0.03, pitchK: 40, pitchZeta: 0.7,
+    wheelbase: 2.6, susK: 120, susZeta: 0.6, wetGripMul: 0.8, brakeDecel: 6.5, g: 9.8, steerLow: 0.41, steerFall: 15,
+    latCap: 5.5, gears: null }),
   cyclo: Object.freeze({ leanMax: 0.04, leanK: 30, leanZeta: 0.9, counterMs: 0, counterGain: 0, minLeanSpeed: 99,
     pitchPerAccel: 0.006, pitchDownMax: 0.05, pitchUpMax: 0.03, pitchK: 45, pitchZeta: 0.6,
     wheelbase: 1.5, susK: 160, susZeta: 0.5, wetGripMul: 0.75, brakeDecel: 3, g: 9.8, gears: null }),
@@ -56,7 +68,7 @@ export function waveHeight(x, z, t, open) {
 
 // Trạng thái cảm giác của MỘT xe. Mọi trường ra của stepFeel() đều có sẵn ở đây (số, không NaN).
 export function createFeel(type, opts = {}) {
-  const kind = type === 'cyclo' || type === 'boat' ? type : 'moto';
+  const kind = FEEL[type] && type !== 'moto' ? type : 'moto';
   const C = FEEL[kind];
   const o = opts || EMPTY;
   // 'manual' (xe số) là mặc định của xe máy; 'cvt' cho xe ga (đợt sau); xích lô/thuyền không sang số.
@@ -118,7 +130,7 @@ export function stepFeel(st, i, dt) {
   // Trọng số trộn = s(v) (0 dưới minLeanSpeed → thuần xe đạp; 1 từ 8 m/s → thuần mô hình nghiêng).
   // Nhờ vậy xe vẫn bẻ lái được ở 2–4 m/s (nếu trộn theo v/minLeanSpeed thì đúng ngưỡng 3 m/s
   // lean = 0 mà lái xe đạp cũng đã tắt → xe không cua được — lỗi cảm giác).
-  const bikeSteer = steer * 0.62 / (1 + av / 9);
+  const bikeSteer = steer * (C.steerLow || 0.62) / (1 + av / (C.steerFall || 9));
   const bikeYaw = av > 1e-6 ? (vel / C.wheelbase) * Math.tan(bikeSteer) : 0;
   const leanYaw = av > 1e-6 ? -C.g * Math.tan(lean) / av : 0;
   let omega = sv * leanYaw + (1 - sv) * bikeYaw;
@@ -147,8 +159,8 @@ export function stepFeel(st, i, dt) {
   }
 
   // ——— Trần gia tốc ngang chỉ áp cho mô hình nghiêng (xe đạp ở tốc độ rất thấp / xích lô không bị trần này) ———
-  if (av >= C.minLeanSpeed && av > 0.05) {
-    const cap = latMax / av;
+  if ((av >= C.minLeanSpeed || C.latCap) && av > 0.05) {
+    const cap = (C.latCap ? C.latCap * gm : latMax) / av;
     if (omega > cap) omega = cap;
     else if (omega < -cap) omega = -cap;
   }
@@ -212,7 +224,7 @@ export function stepFeel(st, i, dt) {
     while (g < 4 && av >= C.gears[g]) { g++; shifted = true; }                    // lên số ở ngưỡng
     while (g > 1 && av < C.gears[g - 1] - C.gearDownHyst) { g--; shifted = true; } // xuống số trễ hơn (hysteresis)
     const vLo = C.gears[g - 1];
-    const vHi = g < 4 ? C.gears[g] : 16.5;                                        // số 4: 12,5 → 16,5 m/s
+    const vHi = g < 4 ? C.gears[g] : (C.vTop || 16.5);                            // số 4: 9 → 12 m/s (XE V2)
     let rpm = C.rpmIdle + (1 - C.rpmIdle) * (av - vLo) / (vHi - vLo);
     if (rpm < C.rpmIdle) rpm = C.rpmIdle; else if (rpm > 1) rpm = 1;
     st.gear = g;

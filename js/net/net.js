@@ -174,7 +174,8 @@ function build(deps) {
   }
   // Gửi CAPS sau READY và sau MỖI RESUMED. Máy chủ đặt lại caps mỗi lần gắn kết nối → hỏi lại theo connEpoch.
   // §2.2: client Đợt 2 nói đủ 3 bit (SOCIAL1|SNAP2|CHANNELS = 7); máy chủ Đợt 1 trả OK và bỏ qua bit lạ.
-  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS;
+  // XE V2: + CAPS.RIDE (EVENT RIDE — ghế khách); máy chủ cũ bỏ qua bit lạ.
+  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE;
   function sendCaps(force) {
     if (mode !== 'online' || conn !== 'live') return;
     if (!force && (!started || !readySent)) return;
@@ -1222,6 +1223,7 @@ function build(deps) {
         return;
       }
       case EVENT.TEA: sEmit('tea', { kind: a[0] | 0, netId: a[1] | 0, inviteId: a[2] >>> 0 }); return;
+      case EVENT.RIDE: sEmit('ride', { kind: a[0] | 0, netId: a[1] | 0, arg: a[2] | 0, extra: a[3] | 0 }); return;   // XE V2
       case EVENT.FRIEND: {
         const kind = a[0] | 0, fno = a[1] | 0, arg = a[2] | 0;
         sEmit('friend', { kind, fno, arg });
@@ -1451,7 +1453,8 @@ function build(deps) {
   function resetVel() { lx = NaN; vx = 0; vz = 0; }
   function curMode() {
     const ps = G.pState, v = ps.mounted;
-    if (v) return v.type === 'boat' ? MODE.BOAT : v.type === 'cyclo' ? MODE.CYCLO : MODE.MOTO;
+    if (v) return v.type === 'boat' ? MODE.BOAT : v.type === 'cyclo' || v.type === 'bike' ? MODE.CYCLO : MODE.MOTO;
+    if (ps.ride) return MODE.PILLION;                  // XE V2: đang ngồi ghế khách (js/ride.js)
     if (ps.sit) return MODE.SIT;                       // D1-13: ghế đá (provider pose đặt pState.sit)
     if (!ps.onGround) return MODE.AIR;
     const inp = deps.input.input;
@@ -1460,6 +1463,7 @@ function build(deps) {
   function vehicleRef(v) {
     if (!v || !G.vehicles) return 0;
     const i = G.vehicles.indexOf(v);
+    if (i >= 0 && i < G.sharedCount && v.ref) return v.ref & 0xffff;   // XE V2: xe thêm ở js/vehspots.js — số cố định theo điểm
     return i >= 0 && i < G.sharedCount ? i + 1 : 0;    // xe dùng chung của thế giới; xe máy gọi riêng = 0
   }
   function sendState(now) {
@@ -1473,7 +1477,8 @@ function build(deps) {
       x: p.x, z: p.z, y: v ? v.pos.y : ps.pos.y,
       yaw: v ? v.heading : ps.yaw,
       vx, vz,
-      state: packState(mode, busy ? SFLAG.BUSY : 0),
+      // XE V2: ô tô / xe đạp = MOTO / CYCLO + cờ CARGO (constants.js vmodeOf) — máy chủ kiểm tốc độ theo loại
+      state: packState(mode, (busy ? SFLAG.BUSY : 0) | (v && (v.type === 'car' || v.type === 'bike') ? SFLAG.CARGO : 0)),
       corrEpoch, vehicleRef: vehicleRef(v),
     };
     wpost({ t: 'state', s: st });
@@ -1601,6 +1606,10 @@ function build(deps) {
       action: socialAction,
       dmOpen: (fno) => socialAction(ACTION.DM_OPEN, Number(fno) | 0, 0),
       follow: (fno) => channelAction(ACTION.FOLLOW, Number(fno) | 0, 0),     // D2-8
+      // XE V2: ghế khách — xin đi nhờ (netId tài xế), tài xế trả lời (requestId, đồng ý?), xuống / mời xuống
+      rideAsk: (netId) => socialAction(ACTION.RIDE_ASK, Number(netId) | 0, 0),
+      rideAnswer: (reqId, yes) => socialAction(ACTION.RIDE_ANSWER, Number(reqId) >>> 0, yes ? 1 : 0),
+      rideLeave: (netId) => socialAction(ACTION.RIDE_LEAVE, Number(netId) | 0, 0),
       backToMain: () => channelAction(ACTION.CHANNEL_MOVE, 0, 1),           // D2-8 — chỉ Kênh 1
       sendDm: (text) => sendChannel(CHANNEL.DM, text),
       sendBench: (text) => sendChannel(CHANNEL.BENCH, text),
@@ -1670,7 +1679,16 @@ function build(deps) {
     frame(dt, camPos) {
       if (!attached || mode !== 'online') return;
       try {
-        if (ra) ra.frame(dt, serverNow(), camPos);
+        if (ra) {
+          // XE V2: khách của MÌNH ngồi đúng ghế xe mình đang lái (vị trí khách tới chậm một nhịp nội suy)
+          const mv = G && G.pState && G.pState.mounted;
+          if (mv && ra.setLocalCarrier) {
+            const lc = api._lc || (api._lc = { kind: '', x: 0, y: 0, z: 0, yaw: 0 });
+            lc.kind = mv.type; lc.x = mv.pos.x; lc.y = mv.pos.y; lc.z = mv.pos.z; lc.yaw = mv.heading;
+            ra.setLocalCarrier(lc);
+          } else if (ra.setLocalCarrier) ra.setLocalCarrier(null);
+          ra.frame(dt, serverNow(), camPos);
+        }
         syncDay(false);
         const now = performance.now();
         if (now - (api._pillAt || 0) > 1000) { api._pillAt = now; renderPill(); }

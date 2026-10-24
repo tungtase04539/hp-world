@@ -29,7 +29,10 @@ import { TIER as DEVICE_TIER } from '../device.js';
 import { surfaceY as worldSurfaceY } from '../world.js';
 import { pedestrianGeometry, motorbikeGeometry, motorbikeFarGeometry, kitMaterial, kitShadowMaterial, shared,
   contactShadowGeometry, OPT, optWord, BIKE_PAINT, SHIRT, JACKET, KIT_POSE, kitPoseWalk } from '../models_kit.js';
-import { MODE, SFLAG } from '../shared/constants.js';
+import { MODE, SFLAG, VMODE, vmodeOf, seatOfFlags } from '../shared/constants.js';
+import { carGeometry } from '../models_kit.js';
+import { bikeGeometry } from '../vehicles.js';
+import { seatWorld, kindOfVmode, seatCount } from '../vehseats.js';
 import { ROAD_TOP, SIDEWALK_TOP } from '../xsection.js';
 import { Track } from './interp.js';
 import { createNameTags, cleanName } from './nametags.js';
@@ -98,7 +101,11 @@ const LOCAL_HIP = 0.86;             // main.js updateMounted: pState.pos.y = hô
 // vòng sáng người đi bộ trên mặt VỈA HÈ + 2 cm (không bị vỉa hè che — trên lòng đường thì nổi 16 cm, chấp nhận được)
 const RING_DY = SIDEWALK_TOP + 0.02;
 // D2-11 (VL-H): chế độ → loại cảm giác của vehfeel.js (tên loại như FEEL). '' = người đi bộ/ngồi (không nghiêng).
-const feelTypeOf = (m) => (m === MODE.MOTO || m === MODE.PILLION ? 'moto' : m === MODE.CYCLO ? 'cyclo' : m === MODE.BOAT ? 'boat' : '');
+// XE V2: nhận vmode (ô tô 12 / xe đạp 13 — constants.js vmodeOf); người ngồi ghế khách (PILLION) không tự nghiêng.
+const feelTypeOf = (m) => (m === MODE.MOTO ? 'moto' : m === MODE.CYCLO ? 'cyclo' : m === MODE.BOAT ? 'boat'
+  : m === VMODE.CAR ? 'car' : m === VMODE.BIKE ? 'bike' : m === MODE.PILLION ? 'moto' : '');
+const _sp = { x: 0, y: 0, z: 0 };
+const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v1 = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1);
 
 export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true, wet = 0 } = {}) {
   const sY = surfaceY || (world && world.surfaceY) || worldSurfaceY;
@@ -139,6 +146,26 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   const gBike = makeGroup('bike', shared('ride_scooter', () => motorbikeGeometry('scooter', { rider: 'ride' })), CAP, vehMat, false);
   const gBikeFar = makeGroup('bike_far', shared('ride_far', motorbikeFarGeometry), CAP, vehMat, false);
   const groups = [gPed, gBike, gBikeFar];
+  // XE V2: ô tô (mô hình ô tô giao thông, vật liệu kit chung) + xe đạp — dựng LƯỜI khi lần đầu thấy một chiếc (0 lượt vẽ trước đó)
+  let gCar = null, bikeIM = null, nBikeIM = 0;
+  const CAP_VEH = 16;
+  function carGroup() {
+    if (!gCar) { gCar = makeGroup('car', carGeometry('sedan'), CAP_VEH, vehMat, false); groups.push(gCar); }
+    return gCar;
+  }
+  function bikeMesh() {
+    if (!bikeIM) {
+      bikeIM = new THREE.InstancedMesh(bikeGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), CAP_VEH);
+      bikeIM.name = 'mp_bicycle'; bikeIM.count = 0; bikeIM.visible = false; bikeIM.frustumCulled = false;
+      bikeIM.userData.noCull = true; bikeIM.raycast = () => {};
+      bikeIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      if (scene) scene.add(bikeIM);
+      meshes.push(bikeIM);
+    }
+    return bikeIM;
+  }
+  // xe CỦA MÌNH đang lái (net.js đặt mỗi khung): {kind, x, y, z, yaw} hoặc null — khách người khác ngồi lên ghế xe mình
+  let localCarrier = null;
   // bóng tiếp đất: 1 InstancedMesh trong suốt (cùng chương trình 'hp-kit-shadow' với giao thông)
   const shGeo = contactShadowGeometry(1, 1, 1);
   const shSets = [];
@@ -322,7 +349,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         const a = list[i];
         a.tr.sample(now, out);
         const snapped = out.snapped;
-        a.mode = out.state & 7; a.flags = (out.state >> 3) & 31;
+        a.mode = out.state & 7; a.flags = (out.state >> 3) & 31; a.vm = vmodeOf(out.state);
         if (out.extrap > 0) nEx++;
         if (snapped || !(a.px === a.px)) { a.v = out.spd; a.lean = 0; }
         else {
@@ -343,7 +370,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         // D2-11 (VL-H): cảm giác XE NGƯỜI KHÁC bằng đúng mô hình vehfeel.js của xe mình (VL-A): ω từ yaw nội suy,
         // gia tốc dọc từ spd → nghiêng dẫn lái + đánh lái nghịch, chúi/ngóc; thuyền dùng waveHeight 4 phao.
         // Xe hạng ≥ farRank tính cách 1 khung (vẫn nội suy vị trí mỗi khung).
-        const ft = feelTypeOf(a.mode);
+        const ft = feelTypeOf(a.vm);
         if (ft !== a.feelType) {   // đổi chế độ đi bộ ↔ xe (hoặc loại xe): đặt lại cảm giác, không văng nghiêng
           a.feelType = ft; a.feelAcc = 0;
           if (!ft) { a.lean = 0; a.pitch = 0; a.heave = 0; }
@@ -362,7 +389,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         }
         const dx = a.x - cx, dz = a.z - cz;
         a.d2 = dx * dx + dz * dz;
-        a.pillion = null; a.riding = null;
+        a.pillion = null; a.riding = null; a.seatTo = null;
         if (a.pose) tickPose(a, dt);
       }
       st.extrap = nEx;
@@ -394,17 +421,30 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           }
         } else for (let i = 0; i < nr; i++) list[i].rank = i;
       }
-      // 3) người ngồi sau: gắn vào người lái xe máy gần nhất trong 3 m → bật bit PILLION trên xe đó
+      // 3) người ngồi ghế khách: máy chủ ghi SỐ GHẾ vào cờ (seatOfFlags) → gắn vào tài xế gần nhất có ghế đó (xe máy: thân
+      //    người ngồi sau nằm trong mô hình xe — bit PILLION; xe khác: vẽ người NGỒI đúng chỗ ghế theo xe tài xế, kể cả xe
+      //    CỦA MÌNH). Bán kính 3 m + 0,35 s đường đi (vị trí khách tới chậm hơn một nhịp nội suy).
       for (const p of list) {
         if (!p.sel || p.mode !== MODE.PILLION) continue;
-        let best = null, bd = 9;
+        const k = seatOfFlags(p.flags);
+        let best = null, bd = 9 + (p.v * 0.35) ** 2, bkind = '';
         for (const d of list) {
-          if (d === p || !d.sel || d.mode !== MODE.MOTO || d.pillion) continue;
+          if (d === p || !d.sel || d.mode === MODE.PILLION || d.pillion) continue;
+          const kind = kindOfVmode(d.vm);
+          if (seatCount(kind) <= k) continue;
           const q = (d.x - p.x) ** 2 + (d.z - p.z) ** 2;
-          if (q < bd) { bd = q; best = d; }
+          if (q < bd) { bd = q; best = d; bkind = kind; }
         }
-        if (best) { best.pillion = p; p.riding = best; }
+        const lc = localCarrier;
+        if (lc && seatCount(lc.kind) > k && (lc.x - p.x) ** 2 + (lc.z - p.z) ** 2 < bd) {
+          p.seatTo = { kind: lc.kind, k, x: lc.x, y: lc.y, z: lc.z, yaw: lc.yaw }; continue;
+        }
+        if (!best) continue;
+        if (bkind === 'motorbike') { best.pillion = p; p.riding = best; continue; }
+        const by = best.vm === MODE.BOAT ? best.yRec - 0.19 : best.gy + ROAD_TOP + (best.heave || 0);
+        p.seatTo = { kind: bkind, k, x: best.x, y: by, z: best.z, yaw: best.yaw };
       }
+      nBikeIM = 0;
       // 4) ghi instance + bóng + vòng sáng + bảng tên
       for (const g of groups) { g.k = (g.k + 1) % NSET; g.n = 0; g.arr = g.sets[g.k].ib.array; }
       shK = (shK + 1) % NSET;
@@ -421,7 +461,31 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           continue;
         }
         let g, opt, sx = 1, py = a.gy + ROAD_TOP, sh2 = a.shirt, walk = false;
-        const m = a.mode;
+        let m = a.mode, ax = a.x, az = a.z, ayaw = a.yaw, seatRoot = NaN;
+        // XE V2: ô tô / xe đạp của người khác = hình xe + người NGỒI ở ghế lái; khách = người ngồi đúng ghế
+        if (a.vm === VMODE.CAR || a.vm === VMODE.BIKE) {
+          const kind = kindOfVmode(a.vm), base = a.gy + ROAD_TOP + (a.heave || 0);
+          _e.set(-(a.pitch || 0), a.yaw, a.vm === VMODE.BIKE ? a.lean || 0 : 0);
+          _m4.compose(_v1.set(a.x, base, a.z), _q.setFromEuler(_e), _one);
+          if (a.vm === VMODE.CAR) {
+            const gc = carGroup();
+            if (gc.n < gc.cap) {
+              const o = gc.n * STRIDE, ar = gc.arr || (gc.arr = gc.sets[gc.k].ib.array);
+              for (let j = 0; j < 16; j++) ar[o + j] = _m4.elements[j];
+              ar[o + 16] = a.paint.r; ar[o + 17] = a.paint.g; ar[o + 18] = a.paint.b;
+              for (let j = 19; j < 28; j++) ar[o + j] = 0;
+              gc.n++;
+            }
+          } else {
+            const bm = bikeMesh();
+            if (nBikeIM < CAP_VEH) bm.setMatrixAt(nBikeIM++, _m4);
+          }
+          seatWorld(kind, -1, a.x, base, a.z, a.yaw, _sp);
+          ax = _sp.x; az = _sp.z; seatRoot = _sp.y - LOCAL_HIP; m = MODE.PILLION;
+        } else if (m === MODE.PILLION && a.seatTo) {
+          const c = a.seatTo;
+          if (seatWorld(c.kind, c.k, c.x, c.y, c.z, c.yaw, _sp)) { ax = _sp.x; az = _sp.z; ayaw = c.yaw; seatRoot = _sp.y - LOCAL_HIP; }
+        }
         if (m === MODE.MOTO || m === MODE.CYCLO) {
           const lim = BIKE_NEAR - (a.far ? LOD_HYST : 0);
           a.far = a.d2 > lim * lim;
@@ -435,6 +499,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           const sit = m === MODE.SIT || m === MODE.BOAT || m === MODE.PILLION;
           opt = sit ? a.optSit : a.optPed;
           if (m === MODE.AIR) py = Math.max(a.gy + ROAD_TOP, a.yRec);
+          else if (seatRoot === seatRoot) py = seatRoot + LOCAL_HIP - SEAT_HIP;   // XE V2: đúng ghế xe
           else if (m === MODE.BOAT || m === MODE.PILLION) py = a.yRec + LOCAL_HIP - SEAT_HIP;   // hông lên ghế (thuyền: mặt nước + ghế)
           else if (m === MODE.SIT) py = a.gy + ROAD_TOP;
           walk = !sit;
@@ -454,12 +519,12 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         // người đi bộ/ngồi giữ nguyên ma trận yaw×lean cũ (lean = 0).
         const att = m === MODE.MOTO || m === MODE.CYCLO || m === MODE.BOAT;
         const lp = att ? a.pitch : 0, lh = att ? a.heave : 0;
-        const ch = Math.cos(a.yaw), shh = Math.sin(a.yaw), cl = att ? Math.cos(a.lean) : 1, sl = att ? Math.sin(a.lean) : 0;
+        const ch = Math.cos(ayaw), shh = Math.sin(ayaw), cl = att ? Math.cos(a.lean) : 1, sl = att ? Math.sin(a.lean) : 0;
         const cp = att && lp !== 0 ? Math.cos(lp) : 1, sp = att ? Math.sin(lp) : 0;
         arr[o] = (ch * cl - shh * sp * sl) * sx; arr[o + 1] = cp * sl * sx; arr[o + 2] = (-shh * cl - ch * sp * sl) * sx; arr[o + 3] = 0;
         arr[o + 4] = (-ch * sl - shh * sp * cl) * sx; arr[o + 5] = cp * cl * sx; arr[o + 6] = (shh * sl - ch * sp * cl) * sx; arr[o + 7] = 0;
         arr[o + 8] = shh * cp * sx; arr[o + 9] = sp * sx; arr[o + 10] = ch * cp * sx; arr[o + 11] = 0;
-        arr[o + 12] = a.x; arr[o + 13] = py + lh; arr[o + 14] = a.z; arr[o + 15] = 1;
+        arr[o + 12] = ax; arr[o + 13] = py + lh; arr[o + 14] = az; arr[o + 15] = 1;
         const pc = g === gPed ? a.shirt : a.paint;
         arr[o + 16] = pc.r; arr[o + 17] = pc.g; arr[o + 18] = pc.b;
         arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
@@ -469,7 +534,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         arr[o + 27] = opt;
         g.n++;
         // bóng tiếp đất (mặt nền, không theo độ cao nhảy/ghế thuyền)
-        if (m !== MODE.BOAT && ns < CAP) {
+        if (m !== MODE.BOAT && seatRoot !== seatRoot && ns < CAP) {
           const shp = g === gPed ? gPed.sh : gBike.sh, ks = g === gPed ? sx : 1, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;
           sa[q] = ch * rx; sa[q + 1] = 0; sa[q + 2] = -shh * rx; sa[q + 3] = 0;
           sa[q + 4] = 0; sa[q + 5] = 1; sa[q + 6] = 0; sa[q + 7] = 0;
@@ -519,6 +584,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       if (timeTags) { TM[3] += (performance.now() - tT0 - TM[3]) * 0.2; st.tagMs = Math.round(TM[3] * 1000) / 1000; }
       // 5) tải dữ liệu instance (1 lần/nhóm/khung, chỉ phần đã ghi)
       let calls = 0, nDrawn = 0;
+      if (bikeIM) { bikeIM.count = nBikeIM; bikeIM.visible = nBikeIM > 0; if (nBikeIM) { bikeIM.instanceMatrix.needsUpdate = true; calls++; } }
       for (const g of groups) {
         const s = g.sets[g.k];
         g.mesh.count = g.n;
@@ -589,6 +655,26 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     setFriends(ids) { friends.clear(); for (const id of ids || []) friends.add(id | 0); },
     setMarkerAll(on) { markerAll = !!on; },
     setEnabled,
+    setLocalCarrier(c) { localCarrier = c || null; },
+    // XE V2 (js/ride.js): tư thế đang VẼ của một người (tài xế mình xin đi nhờ / mình đang ngồi xe họ) — null nếu không vẽ
+    poseOf(netId) {
+      const a = avatars.get(netId | 0);
+      if (!a || !(a.x === a.x)) return null;
+      const base = a.vm === MODE.BOAT ? a.yRec - 0.19 : a.gy + ROAD_TOP + (a.heave || 0);
+      return { x: a.x, z: a.z, y: base, yaw: a.yaw, vm: a.vm, mode: a.mode, kind: kindOfVmode(a.vm), v: a.v };
+    },
+    // người lái gần (x, z) trong r m có ghế khách (cho nút "Xin đi nhờ")
+    driversNear(x, z, r) {
+      const outL = [];
+      for (const a of list) {
+        if (!(a.x === a.x) || a.mode === MODE.PILLION) continue;
+        const kind = kindOfVmode(a.vm);
+        if (!seatCount(kind)) continue;
+        const d = Math.hypot(a.x - x, a.z - z);
+        if (d <= r) outL.push({ netId: a.netId, d, kind });
+      }
+      return outL;
+    },
     // QA (window.__hp.net.players() — tools/qa/mp2_*): vị trí đang VẼ (sau nội suy) + tên
     positions() {
       const r = [];

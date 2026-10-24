@@ -654,10 +654,15 @@ export function shareUrl(base, code)  // → base (bỏ hash cũ) + '#meet=' + c
 ### 2.11 Hằng số VL-A — `js/vehfeel.js` (D1-3). ESM thuần, KHÔNG import three/DOM (chỉ được import `./shared/*.js` nếu cần)
 ```js
 export const FEEL = Object.freeze({
-  moto: Object.freeze({ leanMax: 0.62, leanK: 38, leanZeta: 0.75, counterMs: 140, counterGain: 0.35, minLeanSpeed: 3,
+  // XE V2 (24/10/2026): leanMax 0.62 → 0.75, leanK 38 → 50, steerLow/steerFall, gears theo trần 40 km/h, vTop 12 (KNOWLEDGE §10)
+  moto: Object.freeze({ leanMax: 0.75, leanK: 50, leanZeta: 0.75, counterMs: 140, counterGain: 0.35, minLeanSpeed: 3,
     pitchPerAccel: 0.0085, pitchDownMax: 0.08, pitchUpMax: 0.05, pitchK: 55, pitchZeta: 0.55,
-    wheelbase: 1.25, susK: 220, susZeta: 0.45, wetGripMul: 0.75, brakeDecel: 8, g: 9.8,
-    gears: Object.freeze([0, 4.5, 8.5, 12.5]), gearDownHyst: 0.6, rpmIdle: 0.18, rpmShiftDrop: 0.3 }),
+    wheelbase: 1.25, susK: 220, susZeta: 0.45, wetGripMul: 0.75, brakeDecel: 8, g: 9.8, steerLow: 0.7, steerFall: 12,
+    gears: Object.freeze([0, 3.5, 6.5, 9]), vTop: 12, gearDownHyst: 0.6, rpmIdle: 0.18, rpmShiftDrop: 0.3 }),
+  bike: Object.freeze({ leanMax: 0.38, leanK: 40, leanZeta: 0.8, counterMs: 0, counterGain: 0, minLeanSpeed: 1.5, /* … */ wheelbase: 1.05,
+    brakeDecel: 4, steerLow: 0.6, steerFall: 10, gears: null }),   // XE V2
+  car: Object.freeze({ leanMax: 0.03, minLeanSpeed: 99, /* … */ wheelbase: 2.6, brakeDecel: 6.5, steerLow: 0.41, steerFall: 15, latCap: 5.5,
+    gears: null }),                                                  // XE V2 (Ackermann, R nhỏ nhất ~6 m)
   cyclo: Object.freeze({ leanMax: 0.04, leanK: 30, leanZeta: 0.9, counterMs: 0, counterGain: 0, minLeanSpeed: 99,
     pitchPerAccel: 0.006, pitchDownMax: 0.05, pitchUpMax: 0.03, pitchK: 45, pitchZeta: 0.6,
     wheelbase: 1.5, susK: 160, susZeta: 0.5, wetGripMul: 0.75, brakeDecel: 3, g: 9.8, gears: null }),
@@ -674,7 +679,8 @@ export function stepFeel(st, i, dt)           // st cập nhật tại chỗ và
 export function gripMul(wet, type = 'moto')  // → 1 − (1 − wetGripMul)·clamp(wet,0,1)
 export function waveHeight(x, z, t, open)    // → m; tổng 3 sóng sin tất định; |h| ≤ waveAmpRiver + (waveAmpOpen − waveAmpRiver)·open
 ```
-Hành vi bắt buộc (test `a9`): xem §4. Tốc độ tối đa, tăng tốc, phanh danh định KHÔNG đổi (`vehicles.js TEMPLATES`): vehfeel chỉ cho
+Hành vi bắt buộc (test `a9`): xem §4. Tốc độ tối đa, tăng tốc, phanh danh định KHÔNG đổi (`vehicles.js TEMPLATES`; XE V2 24/10/2026 chủ dự án
+ĐỔI: xe đạp 18 · xích lô 12 · xe máy 40 · ô tô 50 · thuyền 25 km/h — constants.js SPEED): vehfeel chỉ cho
 cảm giác + giới hạn ướt (trần gia tốc ngang `latMax = g·tan(leanMax)·gripMul`, phanh `brakeMax = brakeDecel·gripMul`).
 **`slip` (định nghĩa, để rít lốp thật sự kêu được):** `leanDemand = |steer|·leanMax·s(v)` (độ nghiêng tay lái ĐÒI, chưa kẹp),
 `leanCap = atan(tan(leanMax)·gripMul)`; `slipLat = clamp((leanDemand − leanCap)/0,15, 0, 1)`; `slipBrake = clamp((−accel − brakeMax)/2, 0, 1)`

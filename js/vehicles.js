@@ -4,6 +4,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { WORLD_BOUNDS, waterLevelAt, ROADS_DT, ELEVATED_RI } from './terrain.js';
 import { createFeel, stepFeel, gripMul } from './vehfeel.js';
 import { createRoadProbe } from './roadprobe.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { carGeometry, kitMaterial, CAR_PAINT } from './models_kit.js';
+import { SEAT_POS } from './vehseats.js';
+import { TIER } from './device.js';
 
 function mat(color) { return new THREE.MeshLambertMaterial({ color }); }
 
@@ -91,7 +95,98 @@ function makeMotorbike() {
   if (motoTemplate) attachMoto(g);
   else motoPending.push(g);       // template chưa tải xong → gắn sau
   // yên xe thật ~0.72 m; công thức đặt nhân vật (main.js): hip_world = pos.y + seatY + 0.09
-  return { mesh: g, seatY: 0.64, seatZ: -0.05 };
+  return { mesh: g, ...seatOf('motorbike') };
+}
+// XE V2: chỗ người lái lấy từ bảng ghế dùng chung (js/vehseats.js)
+function seatOf(kind) { const d = SEAT_POS[kind].driver; return { seatX: d[0], seatY: d[1], seatZ: d[2] }; }
+
+// ---- XE V2: xe đạp thủ tục (khung + 2 bánh + yên + ghi-đông GỘP 1 hình màu đỉnh; giò đạp quay riêng) ----
+let _bikeGeo = null, _crankGeo = null;
+function colored(geo, hex) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') g.deleteAttribute(k);
+  return g;
+}
+function rod(a, b, r, hex) {   // ống từ a tới b
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B);
+  const g = new THREE.CylinderGeometry(r, r, L, 6, 1);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()));
+  g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+  return colored(g, hex);
+}
+export function bikeGeometry() {
+  if (_bikeGeo) return _bikeGeo;
+  const R = 0.34, F = 0x2f6f9f, K = 0x1c1d20, S = 0xb8bcc2, parts = [];
+  for (const z of [0.52, -0.52]) {
+    const t = new THREE.TorusGeometry(R, 0.03, 6, 20); t.rotateY(Math.PI / 2); t.translate(0, R, z); parts.push(colored(t, K));
+    const h = new THREE.CylinderGeometry(0.04, 0.04, 0.08, 6); h.rotateZ(Math.PI / 2); h.translate(0, R, z); parts.push(colored(h, S));
+    for (let k = 0; k < 4; k++) {   // nan hoa (4 nan chéo — đủ đọc là bánh xe đạp ở tầm nhìn chơi)
+      const a = (k * Math.PI) / 4;
+      parts.push(rod([0, R + Math.sin(a) * R * 0.95, z + Math.cos(a) * R * 0.95], [0, R - Math.sin(a) * R * 0.95, z - Math.cos(a) * R * 0.95], 0.006, S));
+    }
+  }
+  const BB = [0, 0.3, -0.02], ST = [0, 0.82, -0.2], HT = [0, 0.86, 0.38], HB = [0, 0.66, 0.43];
+  parts.push(rod(BB, ST, 0.022, F), rod(ST, HT, 0.02, F), rod(BB, HB, 0.024, F), rod(HT, HB, 0.024, F));
+  parts.push(rod(BB, [0, R, -0.52], 0.016, F), rod(ST, [0, R, -0.52], 0.014, F));            // tam giác sau
+  parts.push(rod(HB, [0, R, 0.52], 0.016, S), rod(HT, [0, 1.0, 0.36], 0.018, S));              // càng trước + cổ lái
+  parts.push(rod([-0.27, 1.02, 0.33], [0.27, 1.02, 0.33], 0.016, S));                            // ghi-đông
+  parts.push(rod(ST, [0, 0.9, -0.21], 0.014, S));
+  const seat = new THREE.BoxGeometry(0.15, 0.06, 0.26); seat.translate(0, 0.92, -0.2); parts.push(colored(seat, K));
+  _bikeGeo = mergeGeometries(parts);
+  const cr = [rod([0.09, 0, 0], [0.09, -0.16, 0], 0.014, S), rod([-0.09, 0, 0], [-0.09, 0.16, 0], 0.014, S)];
+  for (const [x, y] of [[0.14, -0.16], [-0.14, 0.16]]) { const p = new THREE.BoxGeometry(0.09, 0.02, 0.05); p.translate(x, y, 0); cr.push(colored(p, K)); }
+  const ring = new THREE.CylinderGeometry(0.09, 0.09, 0.02, 12); ring.rotateZ(Math.PI / 2); cr.push(colored(ring, S));
+  _crankGeo = mergeGeometries(cr);
+  return _bikeGeo;
+}
+const _bikeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+function makeBike() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(bikeGeometry(), _bikeMat); body.castShadow = true; g.add(body);
+  const crank = new THREE.Mesh(_crankGeo, _bikeMat); crank.position.set(0, 0.3, -0.02); g.add(crank);
+  // không bóng tròn (mỗi xe đạp = 2 lượt vẽ: khung + giò đạp); khung đổ bóng thật ở TIER có bóng
+  return { mesh: g, crank, ...seatOf('bike') };
+}
+
+// ---- XE V2: ô tô lái được = MÔ HÌNH Ô TÔ GIAO THÔNG (models_kit carGeometry 'sedan', vật liệu kit chung với traffic.js →
+// 0 chương trình shader mới). MỘT InstancedMesh cho mọi ô tô lái được (1 lượt vẽ); xe là Group rỗng, ma trận thế giới của
+// nó chép vào ô instance của xe mỗi lần xe đổi chỗ (syncCar). Hình RIÊNG (không dùng shared('car_sedan') của traffic:
+// traffic gắn thuộc tính instance của nó lên chính đối tượng hình đó).
+const CAR_CAP = 24;
+let _carIM = null, _carN = 0;
+function carIM(scene) {
+  if (_carIM) return _carIM;
+  const geo = carGeometry('sedan');
+  geo.setAttribute('aShirt', new THREE.InstancedBufferAttribute(new Float32Array(CAR_CAP * 3), 3));
+  geo.setAttribute('aShirt2', new THREE.InstancedBufferAttribute(new Float32Array(CAR_CAP * 3), 3));
+  geo.setAttribute('aOpt', new THREE.InstancedBufferAttribute(new Float32Array(CAR_CAP), 1));
+  const im = new THREE.InstancedMesh(geo, kitMaterial({ name: 'veh', shirts: true, std: TIER >= 2 }), CAR_CAP);
+  im.name = 'ride_cars'; im.count = 0; im.castShadow = true; im.receiveShadow = true;
+  im.userData.noCull = true; im.frustumCulled = false; im.raycast = () => {};
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(im);
+  return (_carIM = im);
+}
+function makeCar(scene) {
+  const im = carIM(scene);
+  const g = new THREE.Group();
+  g.add(blobShadow(1.6));
+  const slot = _carN < CAR_CAP ? _carN++ : -1;
+  if (slot >= 0) {
+    im.count = _carN;
+    im.setColorAt(slot, new THREE.Color(CAR_PAINT[(slot * 7 + 3) % CAR_PAINT.length]));
+    im.instanceColor.needsUpdate = true;
+  }
+  return { mesh: g, carSlot: slot, ...seatOf('car') };
+}
+function syncCar(v) {
+  if (!_carIM || !(v.carSlot >= 0)) return;
+  v.mesh.updateMatrixWorld(true);
+  _carIM.setMatrixAt(v.carSlot, v.mesh.matrixWorld);
+  _carIM.instanceMatrix.needsUpdate = true;
 }
 
 function makeCyclo() {
@@ -113,7 +208,7 @@ function makeCyclo() {
   const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.36), mat(0x2a2a2e));
   saddle.position.set(0, 1.05, -0.65); g.add(saddle);
   g.add(blobShadow(1.1));
-  return { mesh: g, seatY: 1.15, seatZ: -0.6 };
+  return { mesh: g, ...seatOf('cyclo') };
 }
 
 function makeBoat() {
@@ -149,7 +244,7 @@ function makeBoat() {
   const star = new THREE.Mesh(new THREE.CircleGeometry(0.14, 5), new THREE.MeshBasicMaterial({ color: 0xffe14d, side: THREE.DoubleSide }));
   star.position.set(0.46, 3.4, -1.19);
   g.add(star);
-  return { mesh: g, seatY: 1.05, seatZ: 0.4, flag };
+  return { mesh: g, ...seatOf('boat'), flag };
 }
 
 // type: 'motorbike' | 'cyclo' | 'boat'
@@ -190,25 +285,29 @@ export function vehicleEuler(pitch, heading, lean) {
     z: Number.isFinite(lean) ? lean : 0,
   };
 }
-const feelTypeOf = (type) => (type === 'cyclo' || type === 'boat' ? type : 'moto');
+const feelTypeOf = (type) => (type === 'cyclo' || type === 'boat' || type === 'car' || type === 'bike' ? type : 'moto');
 // 0 = sông nội đô (sóng nhỏ) → 1 = gần cửa sông/biển (bán kính thành phố 1,2–1,8 km).
 function openFactor(x, z) {
   const r = Math.hypot(x, z);
   return r <= 1200 ? 0 : r >= 1800 ? 1 : (r - 1200) / 600;
 }
 
+// XE V2 (chủ dự án 24/10/2026) — "chậm, an toàn": xe đạp 18 km/h, xích lô 12, xe máy 40, ô tô 50, thuyền 25 (m/s, KHỚP
+// js/shared/constants.js SPEED/ACCEL — máy chủ kiểm tốc độ theo LOẠI). r = bán kính va chạm (ô tô cồng kềnh trong ngõ).
 const TEMPLATES = {
-  motorbike: { maker: makeMotorbike, speed: 16, accel: 3.6, brake: 8, rev: 2.5, wb: 1.25, steer: 0.62, yawCap: 2.4, nameKey: 'vMotorbike', land: true },
-  cyclo: { maker: makeCyclo, speed: 4.2, accel: 1.1, brake: 3, rev: 1.2, wb: 1.5, steer: 0.55, yawCap: 1.3, nameKey: 'vCyclo', land: true },
-  boat: { maker: makeBoat, speed: 10, accel: 1.5, brake: 2.2, rev: 2.5, wb: 4.5, steer: 0.55, yawCap: 0.7, nameKey: 'vBoat', land: false },
+  motorbike: { maker: makeMotorbike, speed: 11.11, accel: 3.2, brake: 8, rev: 2.2, wb: 1.25, steer: 0.62, yawCap: 2.4, nameKey: 'vMotorbike', land: true, r: 0.8 },
+  cyclo: { maker: makeCyclo, speed: 3.33, accel: 0.9, brake: 3, rev: 1.0, wb: 1.5, steer: 0.55, yawCap: 1.3, nameKey: 'vCyclo', land: true, r: 0.8 },
+  boat: { maker: makeBoat, speed: 6.94, accel: 1.2, brake: 2, rev: 2, wb: 4.5, steer: 0.55, yawCap: 0.7, nameKey: 'vBoat', land: false, r: 1.6 },
+  bike: { maker: makeBike, speed: 5, accel: 1.3, brake: 4, rev: 1.0, wb: 1.05, steer: 0.6, yawCap: 2.5, nameKey: 'vBike', land: true, r: 0.6 },
+  car: { maker: makeCar, speed: 13.89, accel: 2.6, brake: 6.5, rev: 3, wb: 2.6, steer: 0.41, yawCap: 1.2, nameKey: 'vCar', land: true, r: 1.25 },
 };
 export function createVehicles(scene, groundHeight, waterHeight, spawns, resolveCollisions, opts = {}) {
   const R = opts.playRadius || Infinity;
   // phương tiện ngoài vùng chơi (thuyền Bến Nghiêng Đồ Sơn cách 20 km) không dựng — không tới được
   const defs = spawns.filter((s) => Math.hypot(s.x, s.z) <= R - 4)
-    .map((s) => ({ ...TEMPLATES[s.type], type: s.type, x: s.x, z: s.z, heading: s.heading || 0 }));
+    .map((s) => ({ ...TEMPLATES[s.type], type: s.type, x: s.x, z: s.z, heading: s.heading || 0, ref: s.ref || 0 }));
   const vehicles = defs.map((d) => {
-    const built = d.maker();
+    const built = d.maker(scene);
     built.mesh.position.set(d.x, d.land ? groundHeight(d.x, d.z) : waterLevelAt(d.x, d.z) + 0.1, d.z);
     built.mesh.rotation.order = 'YXZ';   // VL-A: yaw → pitch → lean/roll
     built.mesh.rotation.y = d.heading;
@@ -220,6 +319,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
       feel: createFeel(feelTypeOf(d.type)), pitch: 0, lean: 0, heave: 0,
     };
   });
+  for (const v of vehicles) if (v.type === 'car') syncCar(v);
 
   function blockedAt(v, nx, nz) {
     if (v.land) {
@@ -285,7 +385,8 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
       }
       stepFeel(st, { vel: v.vel, accel, steer: turnInput, wet: _envWet, hF, hR }, step);
       // Xe máy: mô hình nghiêng dẫn lái (đánh lái nghịch + trần gia tốc ngang). Xích lô: lái xe đạp cũ.
-      yaw = v.type === 'motorbike' ? st.yawRate : legacyYaw(v, turnInput);
+      // XE V2: xe đạp cũng nghiêng dẫn lái; ô tô = Ackermann đơn giản trong vehfeel (FEEL.car, không nghiêng)
+      yaw = v.type === 'motorbike' || v.type === 'bike' || v.type === 'car' ? st.yawRate : legacyYaw(v, turnInput);
     } else {
       stepFeel(st, {
         vel: v.vel, accel, steer: turnInput, wet: _envWet,
@@ -306,7 +407,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
       // không xuyên nhà cửa / cột / NPC / đảo đá
       if (resolveCollisions) {
         const bx = v.pos.x, bz = v.pos.z;
-        resolveCollisions(v.pos, v.land ? 0.8 : 1.6);
+        resolveCollisions(v.pos, v.r || (v.land ? 0.8 : 1.6));
         if (Math.hypot(v.pos.x - bx, v.pos.z - bz) > 0.01) {
           // cú ĐẨY ra khỏi vật cản không được đưa xe qua mép mặt cầu (riders fixer 15/10/2026: xe kẹt sát lan can nhịp cầu
           // HVT chỗ dốc xoắn gặp nhịp chính (−48, −905), lùi–tiến nhiều lần → bị đẩy ra ngoài mép, rơi 14,5 m xuống đất dưới
@@ -330,13 +431,15 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     }
     v.mesh.rotation.set(e.x, e.y, e.z);
     v.mesh.position.copy(v.pos);
+    if (v.crank) v.crank.rotation.x = (v.crankA = ((v.crankA || 0) + v.vel * step / 0.34 * 0.5) % (Math.PI * 2));   // giò đạp (líp ~2:1)
+    if (v.type === 'car') syncCar(v);
   }
 
   // Gọi/sinh thêm một phương tiện tại chỗ (nút "gọi xe máy")
   function spawn(type, x, z, heading = 0) {
     const t = TEMPLATES[type];
     if (!t) return null;
-    const built = t.maker();
+    const built = t.maker(scene);
     const y = t.land ? groundHeight(x, z) : waterLevelAt(x, z) + 0.1;
     built.mesh.position.set(x, y, z);
     built.mesh.rotation.order = 'YXZ';   // VL-A: yaw → pitch → lean/roll
@@ -348,8 +451,10 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
       feel: createFeel(feelTypeOf(type)), pitch: 0, lean: 0, heave: 0,
     };
     vehicles.push(v);
+    if (type === 'car') syncCar(v);
     return v;
   }
 
-  return { vehicles, update, spawn };
+  // đặt lại xe (gọi xe máy riêng / dời xe): ô tô chép lại ma trận instance
+  return { vehicles, update, spawn, sync: (v) => { if (v && v.type === 'car') syncCar(v); } };
 }

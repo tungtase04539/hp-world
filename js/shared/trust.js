@@ -76,6 +76,13 @@ export function canFriendByTea(a, b) {
   return bandDistance(a, b) <= 1;
 }
 
+// XE V2: may two people who are NOT friends share a vehicle (the driver still has to agree)? Exactly the iced-tea matrix:
+// adults with adults, minors within one band — an adult never carries an under-18 stranger (and nobody carries an
+// undeclared / u12 account). Friends may always ride together (the friendship already passed a matrix or a code).
+export function canRideStranger(a, b) {
+  return canFriendByTea(a, b);
+}
+
 // A hand-over code works for every declared band pair except u12 (children under 12 cannot enter the world).
 export function canFriendByCode(a, b) {
   return isAgeBand(a) && isAgeBand(b) && a !== 'u12' && b !== 'u12';
