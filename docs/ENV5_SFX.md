@@ -1,5 +1,9 @@
 # ENV5 — SFX ai33, 24/10/2026
 
+**Kiểm lại lúc 06:51 UTC:** thêm hai probe còi nguồn 0,5s, yêu cầu lần lượt `eleven_text_to_sound_v2` và `eleven_text_to_sound_v3`. Cả hai đều kết thúc `error_message=sound_effect_error`, `audio_url=null`, phí 50 credit/task. ID: `4631c41f-c8db-43a9-8826-b9aece33c450`, `a3dcda8e-c4fe-44f7-b683-9be8322d0690`. Gross kiểm lại 100; cộng ba SFX cũ là **250/30.000, còn 29.750**. Sáu nền lỗi ở pilot cũ giữ riêng trong sổ chung, không cộng nhầm thành phí mới. Hai probe đã terminal, không còn reservation của chúng; không có worker nền. Chưa tạo được **0/47 SFX, 0/6 nền**, thiếu cả hai reel và không có đầu vào để hậu kỳ. Không gửi lại cả bộ khi hai probe vẫn lỗi; bỏ STT ai33. `sfx/recheck-results.json` giữ response; spend/provenance ghi qua client. Do lượt thoại khác chạy đồng thời, không quy biến động số dư thành refund SFX. Bảng dưới là kế hoạch, chưa phải asset đã sinh.
+
+Lịch sử lượt trước:
+
 Chưa hoàn tất: **0/47 tệp SFX, chưa có reel_sfx.mp3**. Lần đầu POST bị429 active_task_limit10/10. Sau đó danh sách task trả rỗng và API nhận3 yêu cầu còi xe máy0,5/0,7/0,8s; cả3 model `eleven_text_to_sound_v2` kết thúc `error_message=sound_effect_error`, không có audio_url. Dừng gửi44mục còn lại, không tạo lại task lỗi, không có tiến trình nền. API ghi50credit/task, tổng **150 credit**, còn trần bảo thủ **29.850/30.000**. Số dư trước3request977.700, sau thu977.550, cuối977.700: số dư phục hồi150 (net quan sát0); API không trả refund event và task credit_cost vẫn50, nên giữ nguyên sổ gross150 và ghi reconciliation riêng. Chênh+100 so lượt casting trước chưa giải thích, không quy cho SFX. Đây là phí quan sát cho task thất bại, chưa chứng minh giá SFX thành công hay công thức dài hơn1s.
 
 ## Thay tệp / giữ thủ tục
@@ -16,9 +20,9 @@ Khi API có chỗ: từ worktree chạy `node C:/Users/Admin/hp-world-work/ai33/
 
 master.py: ffmpeg decode mono48k; cắt lặng hai đầu -55dB với đệm10ms, giữ khoảng nghỉ bên trong; shot fade8ms, loop cyclic crossfade theo postprocess.py và nghe hai vòng trong reel. Loudnorm đo tham chiếu rồi gain tuyến tính có giới hạn peak: UI−20, traffic−18, người/phố/thời tiết−22 LUFS. Shot <400ms đo bằng bản lặp liên tiếp 3s (ghi rõ phương pháp), không giả LUFS tích hợp hữu hạn cho shot ngắn. Opus OGG48/64k + MP3 nghe128k; giải mã kiểm im lặng/NaN, đo peak sau nén ≤−1,5dBTP, hash và thống kê seam. Loop không fade về im lặng mỗi vòng; crossfade là chống click thay fade của shot. Cần nghe vì seam/crossfade và 3s sấm có thể còn gấp; không tự đánh đạt bằng máy. Reel đích `pilot/reel_sfx.mp3`, nghỉ650ms, loop nghe2vòng; **chưa tồn tại reel thật**.
 
-Jingle theo hướng nhạc đã viết (acoustic/pluck/flute, D major pentatonic). Nhạc thí điểm chưa sinh được nên chưa thể khẳng định hợp hòa âm/timbre với bản nghe; phải A/B khi nhạc có thật. Chưa nghe được bất cứ SFX nào, không đánh giá giả chất lượng hay quyền phát hành.
+Jingle theo hướng acoustic/pluck/flute, D major pentatonic. Nhạc thí điểm hiện đã có `reel_music.mp3`; khi SFX sinh thành công cần A/B với music-complete và music-quest. Chưa có SFX để đánh giá độ hợp nhạc, chất lượng hoặc nghe duyệt.
 
-Danh mục **47** SFX, tổng **52.55s**, thay vì ép ~40 mà bỏ biến thể. Giá tài liệu max(50,50×giây) từng request: **3280 credit**, chỉ dự toán. Tổng reservation theo client **7327,5**, dưới30.000; ba task thử đều ghi50credit/task rồi lỗi; chưa có giá cho tệp thành công. Client còn áp trần cộng dồn30.000 gồm chi/reservation cũ nên bảo thủ hơn trần riêng đợt này.
+Danh mục **47** SFX, tổng **52.55s**, giữ đủ biến thể yêu cầu. Giá tài liệu max(50,50×giây) từng request: **3.280 credit**, chỉ dự toán. Tổng reservation theo client **7.385**, sau khi nâng nguồn ngắn lên tối thiểu 0,5s; chưa có giá tệp thành công. SFX có trần riêng 30.000; client vẫn giữ trần chung pilot 100.000. Không dùng `--budget 30000` với sổ chung đã chi hơn 30.000, vì sẽ chặn cả khi phần SFX còn ngân sách. Runner cũ chỉ nối lại task lỗi rồi dừng; không chạy nó như một lệnh retry toàn bộ.
 
 ## Sự kiện → tệp (đề xuất, chưa cài)
 
@@ -88,3 +92,9 @@ Chỉ tải OGG hoặc codec fallback được chọn, không cả OGG và MP3. 
 | 3 | 47 | 361.5 kB | 9.62 MiB | 10 |
 
 TIER0 giữ thủ tục sẵn có. TIER1 gồm UI/footstep/giao thông/nghề one-shot; TIER2 thêm weather và loop theo vùng; TIER3 cùng asset pool, chỉ tăng polyphony, không tự tăng bitrate. TIER thấp có thể nghe ít biến thể hơn nhờ tải lười; ưu tiên voice/UI, hạn chế panner; steal nguồn xa và nhỏ nhất, không cắt xác nhận nhiệm vụ. Đo byte thực, peak/LUFS, seam và nghe trên loa điện thoại/tai nghe sau khi có tệp rồi mới chốt tích hợp.
+
+## Sáu nền bổ sung (2b)
+
+Theo production-plan.json: ambience-rain 30s, ambience-thunder 6s, ambience-harbour 30s, ambience-market 30s, ambience-station 30s, ambience-street 30s; tổng 156s. Năm bed loop, sấm xa là one-shot 6s đúng plan. Đích `pilot/ambience/` và `reel_ambience.mp3`. Dự phòng 8.400 credit theo client (giá task lỗi cũ 7.800, chưa phải giá thành công). Manifest sao lưu `sfx/ambience-plan.json`. Chỉ gửi sau khi probe trả audio thật; không tạo lại sáu task lỗi hàng loạt. Bỏ STT ai33 theo yêu cầu.
+
+Upstream xác nhận duration 0,5–30s và model v2/v3: [tài liệu ElevenLabs](https://elevenlabs.io/docs/api-reference/text-to-sound-effects/convert), kiểm 24/10/2026. Shot thành phẩm 0,3–0,45s tạo nguồn 0,5s rồi trim; manifest đã sửa thời lượng nguồn và estimate. Ai33 nhận model trong metadata chưa chứng minh routing thành công. Bằng chứng thực lưu tại `ai33/responses/`.
