@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><link rel="icon" href="data:,"><title>N2 B review</title>
+<style>body{margin:0;overflow:hidden;background:#353941}canvas{display:block}#label{position:fixed;left:10px;top:10px;color:white;background:#222a;padding:5px;font:16px Arial}</style><div id="label"></div>
+<script type="importmap">{"imports":{"three":"../../../lib/three.module.js","three/addons/":"../../../lib/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {TIER,GPU_NAME} from '../../../js/device.js';
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(1);
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
+document.body.append(renderer.domElement);
+const scene=new T.Scene();scene.background=new T.Color(0x51565e);
+const pm=new T.PMREMGenerator(renderer),env=pm.fromScene(new RoomEnvironment(),0.04);scene.environment=env.texture;pm.dispose();
+scene.add(new T.HemisphereLight(0xe8f0ff,0x696052,1.2));
+const key=new T.DirectionalLight(0xfff3e5,2.5);key.position.set(3,5,6);scene.add(key);
+const fill=new T.DirectionalLight(0xdce6ff,1);fill.position.set(-4,2,-3);scene.add(fill);
+const ground=new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshStandardMaterial({color:0x72757a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.04;scene.add(ground);
+const camera=new T.PerspectiveCamera(32,innerWidth/innerHeight,0.01,200);
+let models=[];const loader=new GLTFLoader();
+function dispose(){const seen=new Set();for(const m of models){m.mx.stopAllAction();m.mx.uncacheRoot(m.root);scene.remove(m.root);m.root.traverse(o=>{if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}for(const mat of (Array.isArray(o.material)?o.material:[o.material]).filter(Boolean)){if(seen.has(mat))continue;seen.add(mat);for(const v of Object.values(mat)){if(v?.isTexture&&!seen.has(v)){seen.add(v);v.dispose();}}mat.dispose();}});}models=[];}
+async function load(id,quality){dispose();for(const sex of ['male','female']){const g=await loader.loadAsync(`/n2-b2/${quality==='lite'?'assets_lite':'assets'}/n2/${id}_${sex}.glb`);const root=g.scene;scene.add(root);root.updateMatrixWorld(true);const box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
+// N1 is authored in centimetres with a scene transform. Normalize presentation only.
+const height=sex==='male'?1.75:1.63,scale=height/size.y;root.scale.multiplyScalar(scale);root.position.add(new T.Vector3(-center.x*scale,-box.min.y*scale,-center.z*scale));
+root.traverse(o=>{if(o.isMesh)for(const mat of (Array.isArray(o.material)?o.material:[o.material])){mat.envMapIntensity=0.5;}});
+models.push({sex,root,mx:new T.AnimationMixer(root),clips:g.animations,base:root.position.clone(),height});}
+return models.map(m=>({sex:m.sex,clips:m.clips.map(c=>({name:c.name,duration:c.duration}))}));}
+function pose(clip,time,sex){for(const m of models){m.mx.stopAllAction();if(clip&&(sex==='pair'||sex===m.sex)){const c=m.clips.find(c=>c.name===clip);if(!c)throw Error(`Missing ${m.sex}/${clip}`);m.mx.clipAction(c).play();m.mx.setTime(time%c.duration);}m.root.updateMatrixWorld(true);}}
+function draw({sex='pair',view='front',clip=null,time=0}={}){pose(clip,time,sex);document.getElementById('label').textContent=`N2 B | ${sex==='pair'?'Male / Female':sex} | ${clip||view}`;for(const m of models){m.root.visible=sex==='pair'||sex===m.sex;m.root.position.copy(m.base);if(sex==='pair')m.root.position.x+=m.sex==='male'?-0.6:0.6;}
+const face=view==='face',height=sex==='female'?1.63:1.75,target=new T.Vector3(0,face?height*.925:.84,0);const angle=({front:0,q34:-35,side:90,back:180,face:0,motion:-20}[view]??0)*Math.PI/180;const dist=face?0.82:sex==='pair'?4.7:3.65;
+camera.position.set(Math.sin(angle)*dist,target.y+(face?0:.04),Math.cos(angle)*dist);camera.lookAt(target);const start=performance.now();renderer.render(scene,camera);const ms=performance.now()-start;
+return {tier:TIER,gpu:GPU_NAME,triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,cpuSubmitMs:ms,textures:renderer.info.memory.textures};}
+window.__hp={tier:TIER,gpu:GPU_NAME};window.__b2={load,draw,dispose,ready:true};
+</script></html>
