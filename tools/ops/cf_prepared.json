@@ -1,0 +1,102 @@
+{
+  "zoneId": "d47465703df73d134ebcb72c45a81f47",
+  "preparedAt": "2026-10-24T14:57:21.001Z",
+  "warnings": [
+    "botFight: Cloudflare PUT /zones/d47465703df73d134ebcb72c45a81f47/bot_management: HTTP 400; codes 10400"
+  ],
+  "turnstile": {
+    "siteKey": "0x4AAAAAAFkBJ10JLuGtx7nJ",
+    "mode": "managed",
+    "domains": [
+      "localhost",
+      "phocang.app",
+      "www.phocang.app"
+    ]
+  },
+  "tunnel": {
+    "id": "08558516-4edf-40e2-92ad-848085071008",
+    "name": "phocang-game",
+    "ingress": [
+      {
+        "hostname": "play.phocang.app",
+        "path": "^/(play|probe|healthz|v1/.*)$",
+        "service": "http://game:9100"
+      },
+      {
+        "hostname": "status.phocang.app",
+        "path": "^/(status|v1/status|robots\\.txt)?$",
+        "service": "http://game:9100"
+      },
+      {
+        "service": "http_status:404"
+      }
+    ]
+  },
+  "dns": [
+    {
+      "id": "b4328418e1543c06637e4cabe4064e62",
+      "name": "play.phocang.app",
+      "proxied": true
+    },
+    {
+      "id": "55b9b352dc5ec0c9bd4acf18a5d90db0",
+      "name": "status.phocang.app",
+      "proxied": true
+    }
+  ],
+  "r2": {
+    "bucket": "phocang-assets",
+    "managedPublic": false,
+    "customDomains": []
+  },
+  "ssl": {
+    "id": "ssl",
+    "value": "strict"
+  },
+  "https": {
+    "id": "always_use_https",
+    "value": "on"
+  },
+  "rateLimit": {
+    "id": "81d6a8ac05d94a1b9b36ce1386935fbb"
+  },
+  "email": {
+    "id": "d47465703df73d134ebcb72c45a81f47",
+    "tag": "d47465703df73d134ebcb72c45a81f47",
+    "name": "phocang.app",
+    "enabled": true,
+    "created": "2026-10-24T14:54:46.836617Z",
+    "modified": "2026-10-24T14:56:58.236859Z",
+    "skip_wizard": false,
+    "support_subaddress": false,
+    "synced": false,
+    "admin_locked": false,
+    "status": "ready"
+  },
+  "emailPendingRule": {
+    "id": "bb982d19dac34c4dae258289381d2e5b",
+    "enabled": false,
+    "destination": "unset"
+  },
+  "workerDomains": [],
+  "unproxiedOrigins": [],
+  "connectorCount": 0,
+  "otherTunnels": [
+    {
+      "id": "45f304a8-a8f6-4fca-ad43-7c6375338803",
+      "name": "clone-video"
+    },
+    {
+      "id": "44ca8e9b-6dcc-4c58-8361-9e1bcdd543b5",
+      "name": "image-api"
+    },
+    {
+      "id": "c9f7c2e2-1d23-4a69-b975-91db47c808c6",
+      "name": "openclaw"
+    },
+    {
+      "id": "1df9ab24-41f7-411b-ba8a-e59492df7401",
+      "name": "tiktok-tool"
+    }
+  ]
+}

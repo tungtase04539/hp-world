@@ -378,6 +378,15 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
 
 ## 6. Lưu trữ & phân phối asset nặng
 
+**D8 (24/10/2026) — R2 chuẩn bị, chưa đổi nguồn tải:** bucket riêng tư `phocang-assets`, r2.dev tắt, chưa custom domain.
+`tools/ops/cf_r2_sync.mjs --source <dist> --dry-run` lấy GLB và âm/ảnh lớn từ marker của bản dựng `build_pages` đã qua kiểm provenance;
+`--upload` dùng S3 SigV4, HEAD trước PUT, SHA-256 metadata, key bất biến `releases/<release-sha>/<path>`, không xóa object.
+GLB chia phần >25 MiB được ghép nguyên byte và kiểm hash trước upload. Không đồng bộ nguyên nhánh assets-storage vì có asset đã loại.
+`assets-storage` vẫn là kho nguồn lịch sử; loader hiện tại vẫn giữ nguồn cũ cho tới migration được duyệt.
+Thiết kế phát hành: `assets.phocang.app` custom domain R2 + CORS GET/HEAD origin game + cache immutable theo release;
+phải cập nhật loader/build/service-worker và kiểm full/lite trước khi bật domain. R2 bỏ giới hạn 25 MiB Worker, không tự giảm số byte lần tải đầu.
+Chi tiết và bước phát hành: `docs/ops/DOMAIN.md`; go-live mặc định dry-run, không chạy publish khi chưa được chủ dự án cho phép.
+
 - GLB nặng KHÔNG được nằm trong nhánh deploy: GitHub Pages **fail build nếu file >25MB**
   và build fail chặn MỌI cập nhật site.
 - Nhánh mồ côi **`assets-storage`** chứa `assets/*.glb`; game tải qua
@@ -1735,6 +1744,20 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Hợp đồng tích hợp chưa có ở nền: transport mic phát `voice:remoteStream`/`voice:remoteLeave`, thông báo trước cho người nói và thực thi mute; mua bán phát `demo:trade` sau server xác nhận. Không tự tạo transport Realtime/mở cờ các nhánh khác. Hướng dẫn đầy đủ: `docs/demo/D2_FEEDBACK.md`; cập nhật privacy.html.
 - Tự soi + sửa: dùng `lang` là biến (không gọi hàm), vị trí từ `pState.pos` (player là wrapper group), modal thả phím/chặn movement, capture sau render/giới hạn cạnh dài, serialize thao tác consent và bỏ response cũ, dừng recorder/xoá evidence khi tắt, bắt lỗi recorder, giữ stream đã có để bật giữa phiên. Test cũ Bench/DM/social sửa theo quy tắc không lưu chat; test BUSY cần nhịp ≥200 ms để không đụng limiter ACTION 5/s. Test Pages tôn trọng `HPW_NO_DEPLOY=1`, không gỡ cờ cấm phát hành để chạy stub.
 - QA D2: 10/10 kiểm thử mới (API/DB, cohort, watermark ref, cửa sổ chat 30 giây, diagnostics/recorder), 18/18 kiểm thử kiểm duyệt; tests/pages + wave7 + client D2 trên bản commit đạt 73 pass/1 skip audit tuỳ chọn. `server/npm test`: 643 tests, 641 pass, 1 skip PostgreSQL vì không có TEST_DB_URL, chỉ SO-9 (`sua-docker.ps1`) lỗi theo ngoại lệ được giao. Diag full TIER 3 và lite TIER 1 trên AMD Radeon 890M đều 0 lỗi JS qua gpulock; UI desktop/mobile kiểm JPEG payload, consent, khảo sát bỏ qua và MediaRecorder với âm tổng hợp đạt 0 lỗi JS. Script `.sh` cổng 9662 có trap tắt server; Chrome đóng trong finally. Không đo cổng hiệu năng toàn game, không push/phát hành.
+
+
+### D8 — phocang.app chuẩn bị Cloudflare, chưa phát hành (24/10/2026)
+
+- Tạo Turnstile managed phocang-demo (phocang.app/www/localhost); khóa ngoài repo `.cloudflare/turnstile.json`, ACL chỉ Admin.
+  D3 đã nối file/env; sửa Content-Type Siteverify. Test HTTPS thật bằng khóa test chính thức Cloudflare accept/reject đạt.
+- Tạo tunnel mới phocang-game `08558516-4edf-40e2-92ad-848085071008`, play/status CNAME proxied; remote ingress chỉ tới game:9100,
+  không admin:9101. Token ghi thêm server/.env; không sửa 4 tunnel cũ, không chạy connector (0 kết nối). Named Compose dùng remote config.
+- R2 phocang-assets riêng tư + S3 sync theo release/provenance (§6). Chưa upload/public/domain R2; Worker domains rỗng.
+- SSL strict, always HTTPS, Free rate-limit auth 10/10s/IP đã bật; DNS không lộ IP nhà. Bot Fight Mode API trả 400/10400,
+  GET vẫn false: cần chủ dự án bật dashboard/kiểm quyền Bot Management Write, không báo nhầm hoàn tất.
+- Email Routing ready, rule hotro tắt/chưa đặt destination; chủ dự án tự chọn Gmail và xác minh. Hướng dẫn 1 bước trong báo cáo.
+- cf_prepare chạy lại an toàn; cf_go_live mặc định chỉ in kế hoạch, chỉ --publish sau lệnh “phát hành”, kèm OpsConfig backup mã hóa.
+  Worker canonical 308 + HSTS được chuẩn bị và test; chưa deploy. Báo cáo `docs/ops/DOMAIN.md` và bản ngoài repo `phaseD/DOMAIN.md`.
 
 
 ### D3 — vận hành và bảo vệ máy nhà (24/10/2026)
