@@ -91,12 +91,14 @@ function addOld(x, z, scheme) {
   return h;
 }
 const V2 = Q.get('v') === '2';
-const V3 = Q.get('v') === '3';
-const v3dir = TIER <= 1 ? 'out_v3_lite' : 'out_v3';
+const H3D = Q.get('v') === 'h3d';
+const V3 = Q.get('v') === '3' || H3D;
+const v3dir = H3D ? 'out_h3d' : TIER <= 1 ? 'out_v3_lite' : 'out_v3';
 const [nam1, nu1, nam2, nu2] = await Promise.all([...(V3 ? [Promise.resolve(null), Promise.resolve(null)] : [load('./out/N1_Nam.glb'), load('./out/N1_Nu.glb')]),
   ...((V2 || V3) ? [load(`./${V3 ? v3dir : 'out_v2'}/N1_Nam.glb`), load(`./${V3 ? v3dir : 'out_v2'}/N1_Nu.glb`)] : [])]);
 const nam = V2 || V3 ? nam2 : nam1, nu = V2 || V3 ? nu2 : nu1;
-const info = { clips: nam.animations.map((a) => `${a.name} ${a.duration.toFixed(2)}s`) };
+const info = { clips: nam.animations.map((a) => `${a.name} ${a.duration.toFixed(2)}s`),
+  femaleClips: nu.animations.map((a) => `${a.name} ${a.duration.toFixed(2)}s`) };
 if (VIEW === 'crowd') {
   const k = Math.max(1, N);
   for (let i = 0; i < k; i++) {
