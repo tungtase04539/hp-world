@@ -189,6 +189,7 @@ export function register(app) {
 
   // ---- POST /v1/auth/guest ----------------------------------------------------------------------------------------
   app.http.post('/v1/auth/guest', async (req) => {
+    if (app.has('supabaseIdentity') && app.get('supabaseIdentity').enabled) throw httpError(409, 'supabase_required');
     const b = req.json && typeof req.json === 'object' ? req.json : {};
     checkLoadTest(b, process.env.NODE_ENV === 'production' ? 'production' : config.env);
     const supabase = config.db.schema === 'game' ? await supabaseUser(config, b.supabaseAccessToken) : null;

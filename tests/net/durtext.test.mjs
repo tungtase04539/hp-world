@@ -95,6 +95,7 @@ class El {
       this.appendChild(el);
     }
   }
+  append(...nodes) { for (const node of nodes) this.appendChild(typeof node === 'string' ? Object.assign(new El('span'), { textContent: node }) : node); }
   appendChild(el) { el.parentNode = this; this.children.push(el); if (el.id) idMap.set(el.id, el); return el; }
   insertBefore(el, ref) {
     el.parentNode = this;
@@ -133,6 +134,7 @@ function makeDocument() {
     body,
     documentElement: new El('html'),
     createElement: (tag) => new El(tag),
+    createElementNS: (ns, tag) => Object.assign(new El(tag), { namespaceURI: ns }),
     createTextNode: (text) => ({ nodeType: 3, textContent: String(text ?? '') }),
     getElementById: (id) => idMap.get(id) || null,
     querySelector: () => null,

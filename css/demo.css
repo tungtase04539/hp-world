@@ -1,4 +1,5 @@
 #demoToolbar { position:fixed; bottom:8px; right:8px; z-index:65; display:flex; gap:6px; }
+#demoToolbar[hidden] { display:none; }
 #titleScreen h1 { letter-spacing:.045em; text-shadow:0 2px 0 #10283c; }
 #titleScreen h1::after { content:''; display:block; margin:8px auto; width:90px; height:8px; border-top:3px solid #f6c778; border-bottom:2px solid #66ded5; transform:skewX(-20deg); }
 #demoToolbar button,.demo-dialog button,body.demo-page button { min-height:44px; padding:8px 14px; cursor:pointer; }

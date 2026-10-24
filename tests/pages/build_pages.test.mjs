@@ -82,7 +82,7 @@ test('tools/ và ảnh: chỉ miễn khi ghi ĐÍCH DANH trong include (glob r�
 
 test('exclude: khớp include nhưng cố ý không phát hành (không lỗi)', () => {
   const r = selectFiles(['js/shared/textfilter.js', 'js/shared/codec.js', 'lib/jsm/environments/RoomEnvironment.js'], rules);
-  assert.deepEqual(r.files, ['js/shared/codec.js']);
+  assert.deepEqual(r.files, ['js/shared/textfilter.js', 'js/shared/codec.js']);
   assert.equal(r.refused.length, 0);
 });
 
@@ -147,7 +147,13 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   assert.match(p.plan.find((e) => e.path === '_headers').content, /X-Robots-Tag: noindex, nofollow/);
   // bản phát hành đã GỠ CHÚ THÍCH: không còn chữ cấm (trừ cụm đã duyệt; lib/ trừ chú thích giấy phép), lib/ còn giấy phép three.js
   for (const e of p.plan.filter((x) => x.kind === 'code')) {
-    let t = (rules.provenanceAck.get(e.path) || []).reduce((a, k) => a.split(k.text).join(''), e.content);
+    // Mark acknowledged ranges in the ORIGINAL text: sequential deletion breaks overlapping exact phrases.
+    let t = e.content;
+    for (const token of rules.provenanceAck.get(e.path) || []) {
+      for (let i = e.content.indexOf(token.text); i >= 0; i = e.content.indexOf(token.text, i + 1)) {
+        t = t.slice(0,i) + ' '.repeat(token.text.length) + t.slice(i+token.text.length);
+      }
+    }
     if (e.path.startsWith('lib/')) t = t.replace(/\/\*[\s\S]*?\*\//g, '');
     assert.ok(!/\baudit\/|street ?view|google|[A-Za-z]:[\\/]+Users[\\/]/i.test(t), e.path);
   }

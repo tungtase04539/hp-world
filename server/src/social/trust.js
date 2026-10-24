@@ -34,7 +34,7 @@ const int31 = (v) => {
   return n < 0 ? 0 : n > MAX_I32 ? MAX_I32 : n;
 };
 
-export function createTrust({ db, log, config, bus, timers = null, now = () => Date.now(), safetySwitch = null, sessions = null } = {}) {
+export function createTrust({ db, log, config, bus, timers = null, now = () => Date.now(), safetySwitch = null, sessions = null, identityRequired = () => false } = {}) {
   const w = new Writer(64);
   const trustCfg = config?.trust || {};
   const reportDays = Number(trustCfg.l2?.reportDays) || 30;
@@ -86,8 +86,9 @@ export function createTrust({ db, log, config, bus, timers = null, now = () => D
   async function readInputs(accountId) {
     if (!db) return null;
     const row = await db.one(
-      `SELECT age_band, created_at, trust_since, trust_cap, trust_l1_at, trust_l2_at, trust_free_at,
-              play_seconds, idle_seconds, last_play_at
+      `SELECT kind, google_linked_at, age_band, created_at, trust_since, trust_cap, trust_l1_at, trust_l2_at, trust_free_at,
+              play_seconds, idle_seconds, last_play_at,
+              (SELECT google_linked FROM supabase_accounts WHERE account_id=accounts.id) AS identity_linked
          FROM accounts WHERE id = $1`, [accountId]);
     if (!row) return null;
     const srow = await db.one(
@@ -109,7 +110,7 @@ export function createTrust({ db, log, config, bus, timers = null, now = () => D
       trustSinceMs: msOrNull(row.trust_since),
       dbRealPlayS: real,
       playSeconds: real,        // §2.2 name: play_seconds − idle_seconds (the figure trustFor() consumes)
-      trustCap: row.trust_cap == null ? null : Number(row.trust_cap),
+      trustCap: row.identity_linked === false || (identityRequired() && row.kind === 'guest' && !row.google_linked_at) ? 0 : row.trust_cap == null ? null : Number(row.trust_cap),
       l1ReachedMs: msOrNull(row.trust_l1_at),
       l2ReachedMs: msOrNull(row.trust_l2_at),
       freeReachedMs: msOrNull(row.trust_free_at),
@@ -358,6 +359,7 @@ export async function register(app) {
     now: () => app.nowMs(),
     safetySwitch: () => (app.has('safetySwitch') ? app.get('safetySwitch') : null),
     sessions: () => (app.has('sessions') ? app.get('sessions') : null),
+    identityRequired: () => app.has('supabaseIdentity') && app.get('supabaseIdentity').enabled === true,
   });
   // Count the queue once before the first admit; a failure is already handled fail-closed inside.
   await service.refreshAll().catch(() => {});

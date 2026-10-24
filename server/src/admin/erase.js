@@ -68,6 +68,7 @@ async function anonymiseReports(q, accountId, out) {
 }
 
 export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
+  if (app.has('supabaseIdentity')) await app.get('supabaseIdentity').erase(accountId);
   if (app.has('demoFeedback')) await app.get('demoFeedback').erase(accountId);
   const sessions = app.has('sessions') ? app.get('sessions') : null;
   const chat = app.has('chat') ? app.get('chat') : null;

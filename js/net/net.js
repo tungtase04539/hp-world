@@ -1,5 +1,6 @@
 import { genderOf, validGender } from '../shared/n1.js';
 import { publicRegistration } from './registration.js';
+import { saveCharacter, economicMilestone } from '../ui/save-character.js';
 import { requestDemoConsent } from '../demo.js';
 // js/net/net.js — điều phối multiplayer phía game (MP-2 C1): màn tiêu đề online, phiên, worker mạng, STATE, CORRECT,
 // người chơi khác (js/net/remote_avatars*.js của C2), chat, ngày/đêm chung, trạng thái kết nối trên HUD.
@@ -78,6 +79,7 @@ function build(deps) {
   const { cfg, ui, tier } = deps;
   const { t, tf, onLangChange } = deps.i18n;
   const session = createSession(cfg);
+  let identityReminder = null;
   const tel = createTelemetry();
   const log = (...a) => { try { console.info('[net]', ...a); } catch (e) { } };
 
@@ -207,6 +209,7 @@ function build(deps) {
     const r = await qFetch('/v1/quest3/state');
     if (epoch === connEpoch && sequence === qSyncSeq && qEnabled && r.ok && Number.isSafeInteger(r.data?.revision) && r.data.revision >= qRevision) {
       qState = r.data; qRevision = r.data.revision; sEmit('quest3State', qState);
+      if (economicMilestone(qState)) identityReminder?.milestone();
     }
     return r;
   }
@@ -220,6 +223,7 @@ function build(deps) {
     if (epoch === connEpoch && qEnabled && r.ok && Number.isSafeInteger(r.data?.revision) && r.data.revision >= qRevision) {
       const changed = r.data.revision > qRevision;
       qState = r.data; qRevision = r.data.revision; if (changed) sEmit('quest3State', qState);
+      if (economicMilestone(qState)) identityReminder?.milestone();
     }
     else if (r.status === 409) await qSync();
     return r;
@@ -1671,6 +1675,7 @@ function build(deps) {
   // ---------------------------------------------------------------------------------------------------------------
   // API cho main.js (không bao giờ ném)
   const api = {
+    identityMilestone() { identityReminder?.milestone(); },
     cfg,
     // Reuse ClockSync; seed/version are ENV5 shared constants until server schema v2.
     weatherClock() { const now = serverNow(); return Number.isFinite(now) && Number.isFinite(dayEpoch) ? { now, dayEpoch, dayLength, key: `${dayEpoch}:${dayLength}` } : null; },
@@ -1754,6 +1759,7 @@ function build(deps) {
     onStart() {
       try {
         started = true;
+        if (mode === 'online' && !identityReminder) { identityReminder = saveCharacter(session); if (economicMilestone(qState)) identityReminder.milestone(); }
         if (mode !== 'online') { renderPill(); return; }
         if (!ra && G) ra = createRemoteAvatars({ scene: G.scene, world: G.world, camera: G.camera, tier, wet: (s) => wetness(s * 1000) });
         makeChat();
@@ -1790,6 +1796,7 @@ function build(deps) {
     // mỗi khung, sau camera: người chơi khác + ngày/đêm + HUD
     frame(dt, camPos) {
       if (!attached || mode !== 'online') return;
+      identityReminder?.tick(dt);
       try {
         if (ra) {
           // XE V2: khách của MÌNH ngồi đúng ghế xe mình đang lái (vị trí khách tới chậm một nhịp nội suy)

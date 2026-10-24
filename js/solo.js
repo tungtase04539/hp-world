@@ -1,3 +1,3 @@
-import { resolveServer } from './net/config.js';
-// Same resolver as multiplayer: URL override > saved server > DEFAULT_SERVER.
+import { resolveServer } from './server-config.js';
+// Release builds may pin this flag true. Never import net modules here.
 export const PUBLIC_SOLO = !resolveServer();

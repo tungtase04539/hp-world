@@ -31,7 +31,7 @@ export class El {
     }
   }
   appendChild(el) { el.parentNode = this; this.children.push(el); return el; }
-  append(...els) { for (const el of els) this.appendChild(el); }
+  append(...els) { for (const el of els) this.appendChild(typeof el === 'string' ? Object.assign(new El('span'), { textContent: el }) : el); }
   insertBefore(el, ref) {
     el.parentNode = this;
     const i = ref ? this.children.indexOf(ref) : -1;
@@ -96,6 +96,7 @@ export function makeDocument() {
   const doc = {
     body, documentElement: new El('html'), lang: 'vi',
     createElement: (tag) => new El(tag),
+    createElementNS: (ns, tag) => Object.assign(new El(tag), { namespaceURI: ns }),
     createTextNode: (text) => ({ nodeType: 3, textContent: String(text ?? '') }),
     getElementById: (id) => idMap.get(id) || null,
     querySelector: () => null, querySelectorAll: () => [],
