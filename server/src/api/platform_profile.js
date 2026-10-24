@@ -34,9 +34,9 @@ export async function register(app) {
   });
   app.http.get('/v1/platform/photo/:id',async (req,res)=>{
     if(!isUuid(req.params.id)) throw httpError(400,'bad_id');
-    const row=await app.db.one('SELECT image FROM game.player_photo WHERE id=$1',[req.params.id]);
+    const row=await app.db.one("SELECT p.image FROM game.player_photo p JOIN accounts a ON a.id=p.account_id WHERE p.id=$1 AND a.status='active'",[req.params.id]);
     if(!row) throw httpError(404,'not_found');
-    res.send(200,{'content-type':'image/webp','cache-control':'public,max-age=86400'},row.image);
+    res.send(200,{'content-type':'image/webp','cache-control':'no-store'},row.image);
   });
   app.http.post('/v1/platform/photos',async req=>{
     const id=await account(req),s=app.get('social').sessionOf(id),data=req.json?.image;
@@ -47,6 +47,7 @@ export async function register(app) {
     catch { throw httpError(400,'bad_photo'); }
     if(image.length>80000) throw httpError(400,'bad_photo');
     const row=await app.db.tx(async q=>{
+      if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id])) throw httpError(403,'account_deleted');
       const old=(await q.query('SELECT id FROM game.player_photo WHERE account_id=$1 ORDER BY created_at DESC OFFSET 19',[id])).rows;
       const added=await q.one('INSERT INTO game.player_photo(account_id,image) VALUES($1,$2) RETURNING id',[id,image]);
       for(const x of old) await q.query('DELETE FROM game.player_photo WHERE id=$1',[x.id]);
@@ -61,8 +62,11 @@ export async function register(app) {
     if(b.photo && !await app.db.one('SELECT 1 FROM game.player_photo WHERE id=$1 AND account_id=$2',[b.photo,id])) throw httpError(403,'photo_not_owned');
     if(b.title && !await app.db.one('SELECT 1 FROM game.platform_grant WHERE account_id=$1 AND kind=$2 AND item_id=$3',[id,'title',b.title])) throw httpError(403,'title_not_owned');
     if(b.highlight && !await app.db.one('SELECT 1 FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND status=$3',[id,b.highlight,'claimed'])) throw httpError(403,'highlight_not_owned');
-    await app.db.query(`INSERT INTO game.profile(account_id,title_id,highlight_id,photo_id) VALUES($1,$2,$3,$4)
-      ON CONFLICT(account_id) DO UPDATE SET title_id=EXCLUDED.title_id,highlight_id=EXCLUDED.highlight_id,photo_id=EXCLUDED.photo_id,updated_at=now()`,[id,b.title||null,b.highlight||null,b.photo||null]);
+    await app.db.tx(async q=>{
+      if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id])) throw httpError(403,'account_deleted');
+      await q.query(`INSERT INTO game.profile(account_id,title_id,highlight_id,photo_id) VALUES($1,$2,$3,$4)
+        ON CONFLICT(account_id) DO UPDATE SET title_id=EXCLUDED.title_id,highlight_id=EXCLUDED.highlight_id,photo_id=EXCLUDED.photo_id,updated_at=now()`,[id,b.title||null,b.highlight||null,b.photo||null]);
+    });
     return {saved:true};
   },{bodyLimit:1024});
 }

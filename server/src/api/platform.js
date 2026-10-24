@@ -22,15 +22,20 @@ export async function register(app) {
     return claims.sub;
   };
   const googleLinked = async (q,id) => !!await q.one("SELECT 1 FROM identities WHERE account_id=$1 AND provider='google'",[id]);
-  // C2/D1 can replace this adapter with an economy service. The fallback is the existing append-only ledger.
+  // D1 uses this same ledger and balance limit. Its service has no grantTx method.
   const grantTx = async (q,id,key,attachment) => {
     if (attachment.kind === 'money') {
-      if (app.has('economy')) return app.get('economy').grantTx(q,id,key,attachment.amount);
-      await q.query('SELECT id FROM accounts WHERE id=$1 FOR UPDATE',[id]);
+      const service=app.has('economy') ? app.get('economy') : null;
+      if (typeof service?.grantTx === 'function') return service.grantTx(q,id,key,attachment.amount);
+      if (!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id])) bad('not_eligible',403);
       const prior = await q.one('SELECT 1 FROM wallet_ledger WHERE idempotency_key=$1',[key]);
       if (prior) return;
       const last = await q.one('SELECT balance,balance_version FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]);
-      await q.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'platform', $3,$4,$5)",[id,key,attachment.amount,Number(last?.balance||0)+attachment.amount,Number(last?.balance_version||0)+1]);
+      const balance=Number(last?.balance||0)+attachment.amount;
+      if (!Number.isSafeInteger(balance) || balance>2000000000) bad('wallet_limit',409);
+      await q.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'platform',$3,$4,$5)",[id,key,attachment.amount,balance,Number(last?.balance_version||0)+1]);
+      if (service) await q.query(`INSERT INTO economy_daily(day,job_id,flow,source,transactions,total_amount) VALUES((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,'none','income','platform',1,$1)
+        ON CONFLICT(day,job_id,flow,source) DO UPDATE SET transactions=economy_daily.transactions+1,total_amount=economy_daily.total_amount+EXCLUDED.total_amount`,[attachment.amount]);
     } else {
       await q.query('INSERT INTO game.platform_grant(account_id,grant_key,kind,item_id) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING',[id,key,attachment.kind,attachment.itemId]);
     }
@@ -100,6 +105,7 @@ export async function register(app) {
     async claim(id,mailId) {
       if (!isUuid(mailId)) bad();
       return app.db.tx(async q => {
+        if (!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id])) bad('not_eligible',403);
         const r = await q.one(`SELECT r.claimed_at,m.attachment FROM game.mail_receipt r JOIN game.mail_campaign m ON m.id=r.campaign_id WHERE r.account_id=$1 AND r.campaign_id=$2 AND m.state='sent' AND m.expires_at>now() FOR UPDATE OF r`,[id,mailId]);
         if (!r) bad('mail_unavailable',404);
         if (r.claimed_at) return { claimed:true,already:true };
@@ -117,7 +123,7 @@ export async function register(app) {
     async invite(id,to) {
       if (!isUuid(to) || id===to) bad();
       return app.db.tx(async q => {
-        await q.query('SELECT id FROM accounts WHERE id=$1 FOR UPDATE',[id]);
+        for (const who of [id,to].sort()) if (!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[who])) bad('not_eligible',403);
         let p = await q.one('SELECT party_id FROM game.party_member WHERE account_id=$1',[id]);
         if (!p) { const r=await q.one('INSERT INTO game.party(leader_id) VALUES($1) RETURNING id',[id]); await q.query('INSERT INTO game.party_member(account_id,party_id) VALUES($1,$2)',[id,r.id]); p={party_id:r.id}; }
         const n=await q.one('SELECT count(*)::int AS n FROM game.party_member WHERE party_id=$1',[p.party_id]);
@@ -131,12 +137,19 @@ export async function register(app) {
     async accept(id,inviteId) {
       if (!isUuid(inviteId)) bad();
       return app.db.tx(async q => {
+        const preview=await q.one('SELECT from_id FROM game.party_invite WHERE id=$1 AND to_id=$2',[inviteId,id]);
+        if (!preview) bad('invite_expired',404);
+        for (const who of [id,preview.from_id].sort()) if (!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[who])) bad('invite_expired',404);
         const inv=await q.one('SELECT * FROM game.party_invite WHERE id=$1 AND to_id=$2 FOR UPDATE',[inviteId,id]);
         if (!inv || Date.parse(inv.expires_at)<=Date.now()) bad('invite_expired',404);
         const party=await q.one('SELECT id FROM game.party WHERE id=$1 FOR UPDATE',[inv.party_id]);
         if (!party) bad('invite_expired',404);
         const existing=await q.one('SELECT party_id FROM game.party_member WHERE account_id=$1',[id]);
         if (existing) { if(existing.party_id===inv.party_id) return {partyId:inv.party_id,already:true}; bad('already_in_party',409); }
+        if (inv.accepted_at) bad('invite_consumed',409);
+        if (!await q.one('SELECT 1 FROM game.party_member WHERE account_id=$1 AND party_id=$2',[inv.from_id,inv.party_id])) bad('invite_expired',404);
+        if (!await q.one('SELECT 1 FROM friends WHERE account_id=$1 AND friend_id=$2',[inv.from_id,id])) bad('friends_only',403);
+        if (await q.one("SELECT 1 FROM social_blocks WHERE kind='block' AND ((account_id=$1 AND target_id=$2) OR (account_id=$2 AND target_id=$1))",[inv.from_id,id]) || (app.has('social') && app.get('social').blocked(inv.from_id,id))) bad('blocked',403);
         const n=await q.one('SELECT count(*)::int AS n FROM game.party_member WHERE party_id=$1',[inv.party_id]);
         if(n.n>=4) bad('party_full',409);
         await q.query('INSERT INTO game.party_member(account_id,party_id) VALUES($1,$2)',[id,inv.party_id]);
@@ -157,13 +170,21 @@ export async function register(app) {
     },
     async rewardParty(eventId, actorId, amount, sceneRadius=40) {
       if (!validId(eventId)) bad();
-      const p=await platform.partyOf(actorId); if(!p || p.members.length<2) bad('no_party',409);
-      const social=app.has('social')?app.get('social'):null, actor=social?.sessionOf(actorId);
-      if(!actor?.entity) bad('not_present',403);
-      const present=p.members.map(m=>m.account_id).filter(id=>{const s=social.sessionOf(id);return s?.entity && s.channel===actor.channel && Math.hypot(s.entity.x-actor.entity.x,s.entity.z-actor.entity.z)<=sceneRadius;});
-      if(present.length<2) bad('not_present',403);
-      const shares=splitReward(amount,present);
       return app.db.tx(async q=>{
+        await q.query('SELECT pg_advisory_xact_lock(hashtext($1))',[`platform-reward:${eventId}`]);
+        const prior=await q.one('SELECT shares FROM game.party_reward_event WHERE event_id=$1',[eventId]);
+        if (prior) return {eventId,shares:prior.shares,already:true};
+        const party=await q.one('SELECT party_id FROM game.party_member WHERE account_id=$1',[actorId]);
+        const members=party ? (await q.query('SELECT account_id FROM game.party_member WHERE party_id=$1 ORDER BY joined_at',[party.party_id])).rows : [];
+        if(members.length<2) bad('no_party',409);
+        const social=app.has('social')?app.get('social'):null, actor=social?.sessionOf(actorId);
+        if(!actor?.entity) bad('not_present',403);
+        const present=members.map(m=>m.account_id).filter(id=>{const s=social.sessionOf(id);return s?.entity && s.channel===actor.channel && Math.hypot(s.entity.x-actor.entity.x,s.entity.z-actor.entity.z)<=sceneRadius;});
+        if(present.length<2) bad('not_present',403);
+        const shares=splitReward(amount,present);
+        // Match erasure's account-first lock order before creating the event row.
+        for (const s of shares) if (!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[s.id])) bad('not_eligible',403);
+        await q.query('INSERT INTO game.party_reward_event(event_id,amount,shares) VALUES($1,$2,$3)',[eventId,amount,JSON.stringify(shares)]);
         for(const s of shares) {
           const row=await q.one('INSERT INTO game.party_reward(event_id,account_id,amount) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING amount',[eventId,s.id,s.amount]);
           if(row && s.amount) await grantTx(q,s.id,`party:${eventId}:${s.id}`,{kind:'money',amount:s.amount});
@@ -202,7 +223,7 @@ export async function register(app) {
       if(!row || Date.now()-Date.parse(row.created_at)>7*86400000) bad('referral_expired',403);
       if(!await app.db.one("SELECT 1 FROM accounts WHERE id=$1 AND status='active'",[inviterId])) bad('bad_referral',403);
       try { await app.db.tx(async q=>{
-        await q.query('SELECT id FROM accounts WHERE id=$1 FOR UPDATE',[inviterId]);
+        for(const who of [id,inviterId].sort()) if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[who])) bad('bad_referral',403);
         const n=await q.one('SELECT count(*)::int AS n FROM game.referral WHERE inviter_id=$1',[inviterId]);
         if(n.n>=20)bad('referral_limit',429);
         await q.query('INSERT INTO game.referral(invitee_id,inviter_id,device_hash) VALUES($1,$2,$3)',[id,inviterId,deviceHash]);
@@ -213,6 +234,9 @@ export async function register(app) {
     async finishReferral(id, tutorialDone) {
       if(!tutorialDone) bad('tutorial_required',403);
       return app.db.tx(async q=>{
+        const preview=await q.one('SELECT inviter_id FROM game.referral WHERE invitee_id=$1',[id]);
+        if(!preview) bad('not_found',404);
+        for(const who of [id,preview.inviter_id].sort()) if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[who])) bad('bad_referral',403);
         const r=await q.one("SELECT * FROM game.referral WHERE invitee_id=$1 FOR UPDATE",[id]);
         if(!r) bad('not_found',404); if(r.status==='paid') return {paid:true,already:true};
         if(!await googleLinked(q,id)) bad('google_required',403);
@@ -238,7 +262,7 @@ export async function register(app) {
   app.http.post('/v1/platform/visit/consent',async req=>platform.visitConsent(await account(req),req.json?.from),{bodyLimit:512});
   app.http.post('/v1/platform/visit',async req=>platform.visit(await account(req),req.json?.targetId),{bodyLimit:512});
   app.http.get('/v1/platform/settings',async req=>({value:(await app.db.one('SELECT value FROM game.settings WHERE account_id=$1',[await account(req)]))?.value||SETTINGS}));
-  app.http.post('/v1/platform/settings',async req=>{const id=await account(req),v=validateSettings(req.json);await app.db.query('INSERT INTO game.settings(account_id,value) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[id,JSON.stringify(v)]);return {value:v};},{bodyLimit:2048});
+  app.http.post('/v1/platform/settings',async req=>{const id=await account(req),v=validateSettings(req.json);await app.db.tx(async q=>{if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))bad('not_eligible',403);await q.query('INSERT INTO game.settings(account_id,value) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[id,JSON.stringify(v)]);});return {value:v};},{bodyLimit:2048});
   app.http.get('/v1/platform/referral',async req=>{const id=await account(req);return {code:await platform.referralCode(id),invites:(await app.db.query('SELECT invitee_id,status,created_at,completed_at FROM game.referral WHERE inviter_id=$1 ORDER BY created_at DESC LIMIT 30',[id])).rows};});
   app.http.post('/v1/platform/referral/redeem',async req=>platform.redeemReferral(await account(req),req.json?.inviterId,req.json?.code),{bodyLimit:1024});
   app.http.post('/v1/platform/referral/finish',async req=>{const id=await account(req);const tutorial=await app.db.one('SELECT finished FROM onboarding WHERE account_id=$1',[id]);return platform.finishReferral(id,tutorial?.finished===true);},{bodyLimit:128});

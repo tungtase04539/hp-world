@@ -14,7 +14,7 @@ const mock=async path=>{
    known_issue:[{vi:'Một số máy chưa hỗ trợ thông báo đẩy.',en:'Some devices do not support push.'}],
    party:{id:'party',members:[{account_id:id,display_name:'Lan#0001'},{account_id:'222',display_name:'Minh#0002'}]},
    'party/invites':[],mail:[{id,subjectVi:'Có quà đây, bạn ơi',subjectEn:'A gift for you',bodyVi:'Đi dạo phố thêm vui nhé.',bodyEn:'Enjoy your walk through the city.',attachments:[{kind:'decor',itemId:'port_flag'}],expiresAt:new Date(Date.now()+86400000).toISOString(),claimedAt:null}],
-   'profile/me':{id},['profile/'+id]:{name:'Lan#0001',title:'Bạn phố Cảng',job_level:2,guild:'Hội Hoa Phượng',stamps:['station','opera'],photo:null},photos:[],referral:{code:'demo-code',invites:[]},
+   'profile/me':{id},['profile/'+id]:{name:'Lan#0001',title:'Bạn phố Cảng',job_level:2,guild:'Hội Hoa Phượng',stamps:['station','opera'],photo:null},'profile/222':{name:'Minh#0002',title:null,job_level:1,guild:null,stamps:[],photo:null},photos:[],referral:{code:'demo-code',invites:[]},
  };
  return {ok:true,data:data[path]??[]};
 };

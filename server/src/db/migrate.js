@@ -36,6 +36,22 @@ export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
     applied_at timestamptz NOT NULL DEFAULT now()
   )`);
   const list = listMigrations(dir);
+  // Early D11 installations used 090–092, subsequently reserved by D10.
+  // Move only matching, already-applied D11 rows; never claim a D10 migration.
+  for (const [oldVersion, newVersion, oldName] of [[90,110,'090_platform.sql'],[91,111,'091_platform_photos.sql'],[92,112,'092_platform_party_chat.sql']]) {
+    const replacement = list.find(m => m.version === newVersion);
+    if (!replacement) continue;
+    await db.tx(async q => {
+      await q.query('SELECT pg_advisory_xact_lock($1)', [LOCK_KEY]);
+      const old = await q.one('SELECT name,checksum FROM schema_migrations WHERE version=$1 FOR UPDATE', [oldVersion]);
+      if (old?.name !== oldName) return;
+      if (old.checksum !== replacement.checksum) throw new Error(`migrate: legacy D11 checksum mismatch at ${oldVersion}`);
+      const next = await q.one('SELECT name,checksum FROM schema_migrations WHERE version=$1', [newVersion]);
+      if (next && (next.name !== replacement.name || next.checksum !== replacement.checksum)) throw new Error(`migrate: version ${newVersion} already occupied`);
+      if (next) await q.query('DELETE FROM schema_migrations WHERE version=$1', [oldVersion]);
+      else await q.query('UPDATE schema_migrations SET version=$2,name=$3 WHERE version=$1', [oldVersion,newVersion,replacement.name]);
+    });
+  }
   const applied = [];
   for (const m of list) {
     const done = await db.tx(async (q) => {

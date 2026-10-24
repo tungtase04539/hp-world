@@ -14,8 +14,10 @@ test('D11 three live clients form a party; server splits verified shared reward 
     }
     await sleep(300);
     const p=s.app.get('platform');
+    const invites=new Map();
     for(const id of ids.slice(1)) {
       const invitation=await p.invite(ids[0],id);
+      invites.set(id,invitation.id);
       await p.accept(id,invitation.id);
     }
     assert.equal((await p.partyOf(ids[0])).members.length,3);
@@ -34,6 +36,19 @@ test('D11 three live clients form a party; server splits verified shared reward 
     assert.deepEqual(paid.shares.map(x=>x.amount),[34,33,33]);
     await p.rewardParty('job.shared.1',ids[0],100);
     for(const id of ids) assert.equal((await s.app.db.one("SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1 AND source='platform'",[id])).n,1);
-    await p.leave(ids[0]);assert.equal((await p.partyOf(ids[1])).members.length,2);
+    await p.leave(ids[2]);
+    await assert.rejects(p.accept(ids[2],invites.get(ids[2])),/invite_consumed/);
+    const auth=id=>({authorization:'Bearer '+players[ids.indexOf(id)].tokens.accessToken});
+    const before=await getJson(s.game+'/v1/platform/party/chat',{method:'POST',headers:{...auth(ids[1]),'content-type':'application/json'},body:JSON.stringify({text:'Tin từ Hoa'})});
+    assert.equal(before.status,200);
+    await s.app.db.query("INSERT INTO social_blocks(account_id,target_id,kind) VALUES($1,$2,'block')",[ids[0],ids[1]]);
+    for(const id of ids.slice(0,2)) {
+      const history=await getJson(s.game+'/v1/platform/party/chat',{headers:auth(id)});
+      assert.equal(history.status,200);
+      assert.equal(history.body.some(x=>x.account_id===ids[1-(ids.indexOf(id))]),false);
+      const denied=await getJson(s.game+'/v1/platform/party/chat',{method:'POST',headers:{...auth(id),'content-type':'application/json'},body:JSON.stringify({text:'Không được gửi'} )});
+      assert.equal(denied.status,403);
+    }
+    await p.leave(ids[0]);assert.equal((await p.partyOf(ids[1])).members.length,1);
   } finally {for(const x of players) await x.c.close();await s.app.stop();}
 });

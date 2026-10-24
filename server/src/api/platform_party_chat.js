@@ -25,12 +25,16 @@ export async function register(app) {
     const id=await account(req),party=await member(id);
     if(!await eligible(id))throw httpError(403,'google_required');
     return (await app.db.query(`SELECT p.id,p.account_id,c.display_name,p.text,p.created_at FROM game.party_chat p JOIN characters c ON c.account_id=p.account_id
-      WHERE p.party_id=$1 ORDER BY p.id DESC LIMIT 50`,[party])).rows.reverse();
+      WHERE p.party_id=$1 AND NOT EXISTS (SELECT 1 FROM social_blocks b WHERE b.kind='block' AND ((b.account_id=$2 AND b.target_id=p.account_id) OR (b.account_id=p.account_id AND b.target_id=$2)))
+      ORDER BY p.id DESC LIMIT 50`,[party,id])).rows.reverse();
   });
   app.http.post('/v1/platform/party/chat',async req=>{
     const id=await account(req),party=await member(id),session=app.get('social').sessionOf(id),raw=req.json?.text;
     if(!session)throw httpError(403,'not_online');
     if(!await eligible(id))throw httpError(403,'google_required');
+    if(await app.db.one(`SELECT 1 FROM game.party_member m JOIN social_blocks b ON
+      (b.account_id=$1 AND b.target_id=m.account_id) OR (b.target_id=$1 AND b.account_id=m.account_id)
+      WHERE m.party_id=$2 AND b.kind='block' LIMIT 1`,[id,party]))throw httpError(403,'blocked');
     if(typeof raw!=='string'||raw.length>300)throw httpError(400,'bad_chat');
     const sanction=app.get('chat').sanctionOf(id);
     if(sanction.mute!==0||sanction.ban!==0||sanction.shadow!==0)throw httpError(403,'chat_muted');
@@ -38,7 +42,10 @@ export async function register(app) {
     const filtered=analyzeChat(raw);
     if(!filtered.ok||filtered.action==='block'||filtered.action==='blockflag')throw httpError(400,'chat_filtered');
     last.set(id,Date.now());
-    const row=await app.db.one('INSERT INTO game.party_chat(party_id,account_id,text,flagged) VALUES($1,$2,$3,$4) RETURNING id,created_at',[party,id,filtered.text,filtered.action==='flag']);
+    const row=await app.db.tx(async q=>{
+      if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))throw httpError(403,'account_deleted');
+      return q.one('INSERT INTO game.party_chat(party_id,account_id,text,flagged) VALUES($1,$2,$3,$4) RETURNING id,created_at',[party,id,filtered.text,filtered.action==='flag']);
+    });
     if(filtered.action==='flag')app.bus.emit('alert',{kind:'party_chat',text:'Một tin nhắn nhóm cần quản trị xem lại.'});
     return {id:row.id,createdAt:row.created_at};
   },{bodyLimit:1024});

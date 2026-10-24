@@ -27,6 +27,12 @@ try {
       await page.waitForTimeout(50);
       if(await page.locator('dialog .pc-error').count())throw Error(name+': '+label+' screen failed');
       if(label==='News')await page.getByText('Notice board',{exact:true}).waitFor();
+      if(label==='Profile'){
+        await page.getByLabel('Account ID to view').fill('222');
+        await page.getByRole('button',{name:'View profile'}).click();
+        await page.getByRole('button',{name:'Create friend code to share'}).click();
+        await page.getByText('Share this code for your friend to enter in Friends: ABCD1234').waitFor();
+      }
     }
     if(errors.length)throw Error(name+': '+errors.join(' | '));
     await context.close();

@@ -34,10 +34,16 @@ Thiết lập lưu trong `game.settings`: phím di chuyển/nhảy/tương tác,
 
 ## Kiểm tra
 
-- `node --test --test-concurrency=1 server/test/platform.test.js server/test/platform_http.test.js server/test/platform_party_http.test.js`: 5/5, gồm Postgres giả PGlite, HTTP thật trên 9760/9761 và ba WebSocket client.
+- `node --test --test-concurrency=1 server/test/platform.test.js server/test/platform_http.test.js server/test/platform_party_http.test.js server/test/platform_erase.test.js`: kiểm PGlite, HTTP thật trên 9760/9761, ba WebSocket client và hồi quy xóa dữ liệu. Bài ba client gọi thưởng trực tiếp sau khi dịch chuyển bằng adapter; chưa chứng minh luồng nghề thật kết thúc qua giao thức nghề.
 - `node --test --test-concurrency=1 tests/pages/*.test.mjs tests/wave7_*.test.mjs`: 77 đạt, 1 bỏ qua, 0 lỗi sau `npm ci` trong `tools/qa`.
-- `tools/qa/d11.sh` dựng Pages đủ GLB rồi phục vụ game trên 9762, giao diện thử trên 9763; dùng `gpulock`, trap tắt cả hai server, diag full/lite, capture desktop/mobile VI/EN qua tám màn, và phát sự kiện Push vào service worker trên localhost bằng Chrome DevTools. Log và ảnh ở `%TEMP%/hp-d11-qa`.
+- `tools/qa/d11.sh` dựng Pages đủ GLB rồi phục vụ game trên 9762, giao diện thử trên 9763; dùng `gpulock`, trap tắt cả hai server, diag full/lite, capture desktop/mobile VI/EN qua tám màn, và phát sự kiện Push vào service worker trên localhost bằng Chrome DevTools. Capture UI dùng dữ liệu mô phỏng để kiểm bố cục/ngôn ngữ; chưa chứng minh thao tác nhận quà, chụp ảnh, lưu thiết lập với server thật. Log và ảnh ở `%TEMP%/hp-d11-qa`.
 - Bản Pages chạy thử qua SwiftShader trên 9764: diag full tier 3 và lite tier 1 đều `TẤT CẢ THỰC THỂ OK — 0 lỗi JS` (`full-software-dist.log`, `lite-software-dist.log`).
 - Lượt `d11.sh` giữ khóa dGPU: bản Pages 731 tệp từ HEAD D11, full tier 3 và lite tier 1 trên RTX 4060 D3D11 đều `TẤT CẢ THỰC THỂ OK — 0 lỗi JS`; capture VI/EN trên desktop/mobile và sự kiện Push localhost đạt. Script thoát 0, cổng 9760–9769 sạch sau khi kết thúc.
+
+### Kiểm sau soát 25/10
+
+- D11 server 8/8; các test xóa tài khoản sẵn có 6/6. Pages/Wave7: 77 đạt, 1 bỏ qua do `audit/facade_fp.json` không có trong sparse checkout.
+- `d11.sh` dưới `gpulock` dGPU: full tier 3 và lite tier 1 đều 0 lỗi JS; capture desktop/mobile VI/EN và Push localhost đạt, cổng 9762–9763 đã tắt.
+- Đã chạy service economy thật từ nhánh D1 trên PGlite với migration 100 của D1: nhận thư 9 tiền, `economy.state()` trả số dư 9. Đây là kiểm adapter liên nhánh; luồng nghề thật nhiều client vẫn cần kiểm sau khi C2 gộp các nhánh.
 
 Không push/phát hành. C2 cần ghép D1/D9/D10 và kiểm tra migration D14 trước khi bật dịch vụ ngoài demo.

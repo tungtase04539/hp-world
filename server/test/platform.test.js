@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDb } from '../src/db/db.js';
 import { migrate } from '../src/db/migrate.js';
+import { listMigrations } from '../src/db/migrate.js';
 import { register } from '../src/api/platform.js';
 import { splitReward, RaceGuard, validateSettings } from '../src/api/platform_core.js';
 
@@ -38,6 +39,15 @@ test('D11 config hot revision and rollback; mail grant is durable and idempotent
     await p.rewardParty('job.demo.1',a,10);
     assert.equal((await db.one("SELECT count(*)::int AS n FROM game.party_reward WHERE event_id='job.demo.1'")).n,3);
     assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1',[a])).n,2);
+    await p.leave(c);
+    const d=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+    await db.query('INSERT INTO game.party_member(account_id,party_id) VALUES($1,$2)',[d,party]);
+    sessions.set(d,{accountId:d,channel:1,entity:{x:2,z:0}});
+    const retried=await p.rewardParty('job.demo.1',a,10);
+    assert.equal(retried.already,true);
+    assert.deepEqual(retried.shares,shares);
+    assert.equal((await db.one("SELECT coalesce(sum(amount),0)::int AS n FROM game.party_reward WHERE event_id='job.demo.1'")).n,10);
+    assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1',[d])).n,0);
   } finally {await db.close();}
 });
 
@@ -48,8 +58,40 @@ test('D11 race validation checks speed, jumps, order and minimum checkpoint time
   assert.equal(g.checkpoint('a',1).reason,'checkpoint');
   now=1100;assert.equal(g.sample('a',5,0).ok,true);assert.equal(g.checkpoint('a',0).ok,true);
   now=2200;assert.equal(g.sample('a',10,0).ok,true);assert.equal(g.checkpoint('a',1).finished,true);
+  const h=new RaceGuard({checkpoints:[{x:0,z:0,radius:2},{x:1,z:0,radius:2}],speedMps:{walk:5},minMs:1000,now:()=>now});
+  now=0;assert.equal(h.sample('b',0,0).ok,true);
+  now=1000;assert.equal(h.checkpoint('b',0).ok,true);
+  now=1100;assert.equal(h.sample('b',1,0).ok,true);assert.equal(h.checkpoint('b',1).ok,false);
+  now=2000;assert.equal(h.checkpoint('b',1).finished,true);
   assert.deepEqual(splitReward(7,['c','a','b']),[{id:'a',amount:3},{id:'b',amount:2},{id:'c',amount:2}]);
   assert.throws(()=>validateSettings({colorVision:'unknown'}));
+});
+
+test('D11 legacy migration rows relocate without rerunning SQL or occupying D10 versions',async()=>{
+  const db=await createDb({driver:'pglite'});
+  try {
+    await migrate(db);
+    const files=listMigrations().filter(x=>x.version>=110 && x.version<=112);
+    for(const m of files) await db.query('UPDATE schema_migrations SET version=$1,name=$2 WHERE version=$3',[m.version-20,m.name.replace(/^11/,'09'),m.version]);
+    await migrate(db);
+    const rows=(await db.query('SELECT version,name FROM schema_migrations WHERE version BETWEEN 90 AND 112 ORDER BY version')).rows;
+    assert.deepEqual(rows.map(x=>x.version),[110,111,112]);
+    assert.deepEqual(rows.map(x=>x.name),files.map(x=>x.name));
+  } finally {await db.close();}
+});
+
+test('D11 accepts D1 economy service without grantTx and records daily flow',async()=>{
+  const db=await createDb({driver:'pglite'});
+  try {
+    await migrate(db);
+    const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+    const services=new Map([['economy',{state(){},transact(){},vehicle(){},grantDemoTitle(){}}]]);
+    const app={db,config:{secrets:{recoveryPepper:'test-pepper'}},http:{get(){},post(){}},has:k=>services.has(k),get:k=>services.get(k),provide:(k,v)=>services.set(k,v)};
+    await register(app);const p=app.get('platform');
+    const mail=await p.draftMail({subjectVi:'Quà',subjectEn:'Gift',bodyVi:'Quà đây',bodyEn:'A gift',attachments:[{kind:'money',amount:7}],audience:{kind:'accounts',ids:[id]},expiresAt:new Date(Date.now()+86400000).toISOString()},'owner');
+    await p.approveMail(mail.id,'owner');await p.claim(id,mail.id);await p.claim(id,mail.id);
+    assert.equal((await db.one("SELECT total_amount FROM economy_daily WHERE source='platform'")).total_amount,7);
+  } finally {await db.close();}
 });
 
 test('D11 referral rejects invalid code and duplicate claims, grants only after tutorial and Google',async()=>{

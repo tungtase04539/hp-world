@@ -103,7 +103,7 @@ async function showProfile(id,myId){
   body.append(el('p','pc-muted',`${L('Dấu hộ chiếu','Passport stamps')}: ${(p.stamps||[]).join(', ')||'—'}`));
   if(p.photo){const img=el('img');img.src=ctx.net.platformAsset('photo/'+p.photo);img.alt=L('Ảnh trong game','In-game photo');img.width=320;body.append(img);}
   if(id!==self){row(body,
-    btn(L('Kết bạn','Add friend'),async()=>{try{const r=await ctx.net.social.http.makeCode();if(!r.ok)throw Error(r.error);msg(L('Mã kết bạn: ','Friend code: ')+r.code);}catch(e){msg(e.message,true);}}),
+    btn(L('Tạo mã kết bạn để chia sẻ','Create friend code to share'),async()=>{try{const r=await ctx.net.social.http.makeCode();if(!r.ok)throw Error(r.error);msg(L('Gửi mã này cho bạn nhập trong mục Bạn bè: ','Share this code for your friend to enter in Friends: ')+r.code);}catch(e){msg(e.message,true);}}),
     btn(L('Mời nhóm','Invite to party'),async()=>{try{await call('party/invite','POST',{to:id});msg(L('Đã gửi lời mời','Invite sent'));}catch(e){msg(e.message,true);}}),
     btn(L('Báo cáo','Report'),async()=>{try{await call('profile/'+id+'/report','POST',{});msg(L('Đã gửi báo cáo','Report sent'));}catch(e){msg(e.message,true);}}));return;}
   const photos=await call('photos');for(const x of photos){const b=btn(new Date(x.created_at).toLocaleString(),async()=>{try{await call('profile','POST',{title:p.title,highlight:p.highlight,photo:x.id});msg(L('Đã chọn ảnh','Photo selected'));}catch(e){msg(e.message,true);}});body.append(b);}

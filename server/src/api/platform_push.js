@@ -27,8 +27,11 @@ export async function register(app) {
       const host=(()=>{try{return new URL(sub?.endpoint).hostname.toLowerCase();}catch{return '';}})();
       const provider=host==='fcm.googleapis.com'||host==='updates.push.services.mozilla.com'||host==='web.push.apple.com'||host.endsWith('.push.apple.com')||host.endsWith('.notify.windows.com');
       if (!sub || typeof sub.endpoint !== 'string' || !sub.endpoint.startsWith('https://') || !provider || sub.endpoint.length > 2048 || !sub.keys || typeof sub.keys.p256dh !== 'string' || typeof sub.keys.auth !== 'string' || !/^[A-Za-z0-9_-]{40,150}$/.test(sub.keys.p256dh) || !/^[A-Za-z0-9_-]{16,100}$/.test(sub.keys.auth)) throw httpError(400,'bad_subscription');
-      await app.db.query(`INSERT INTO game.push_subscription(account_id,endpoint,p256dh,auth,enabled) VALUES($1,$2,$3,$4,true)
-        ON CONFLICT(endpoint) DO UPDATE SET p256dh=EXCLUDED.p256dh,auth=EXCLUDED.auth,enabled=true WHERE game.push_subscription.account_id=EXCLUDED.account_id`,[accountId,sub.endpoint,sub.keys.p256dh,sub.keys.auth]);
+      await app.db.tx(async q=>{
+        if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[accountId])) throw httpError(403,'account_deleted');
+        await q.query(`INSERT INTO game.push_subscription(account_id,endpoint,p256dh,auth,enabled) VALUES($1,$2,$3,$4,true)
+          ON CONFLICT(endpoint) DO UPDATE SET p256dh=EXCLUDED.p256dh,auth=EXCLUDED.auth,enabled=true WHERE game.push_subscription.account_id=EXCLUDED.account_id`,[accountId,sub.endpoint,sub.keys.p256dh,sub.keys.auth]);
+      });
       return {enabled:true};
     },
     async unsubscribe(accountId,endpoint) {
@@ -37,11 +40,11 @@ export async function register(app) {
     async send(kind,title,body,accountIds=null) {
       if(!['event','guild_race','gift'].includes(kind) || typeof title!=='string' || title.length>100 || typeof body!=='string' || body.length>300) throw httpError(400,'bad_push');
       vapid();
-      const rows=(await app.db.query(`SELECT account_id,endpoint,p256dh,auth FROM game.push_subscription WHERE enabled=true AND ($1::uuid[] IS NULL OR account_id=ANY($1::uuid[])) LIMIT 5000`,[accountIds])).rows;
+      const rows=(await app.db.query(`SELECT s.account_id,s.endpoint,s.p256dh,s.auth FROM game.push_subscription s JOIN accounts a ON a.id=s.account_id WHERE s.enabled=true AND a.status='active' AND ($1::uuid[] IS NULL OR s.account_id=ANY($1::uuid[])) LIMIT 5000`,[accountIds])).rows;
       let sent=0;
       for(const s of rows) {
         const admitted=await app.db.one(`UPDATE game.push_subscription SET sent_day=current_date,sent_count=CASE WHEN sent_day=current_date THEN sent_count+1 ELSE 1 END
-          WHERE endpoint=$1 AND (sent_day IS DISTINCT FROM current_date OR sent_count<3) RETURNING endpoint`,[s.endpoint]);
+          WHERE endpoint=$1 AND EXISTS (SELECT 1 FROM accounts a WHERE a.id=game.push_subscription.account_id AND a.status='active') AND (sent_day IS DISTINCT FROM current_date OR sent_count<3) RETURNING endpoint`,[s.endpoint]);
         if(!admitted) continue;
         try { await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},JSON.stringify({kind,title,body}),{TTL:3600,urgency:'normal'}); sent++; }
         catch(e) { if(e.statusCode===404 || e.statusCode===410) await app.db.query('DELETE FROM game.push_subscription WHERE endpoint=$1',[s.endpoint]); else app.log.warn('push failed',{status:e.statusCode}); }
