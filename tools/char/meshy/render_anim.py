@@ -61,6 +61,11 @@ r = sc.render
 for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
     try: r.engine = eng; break
     except TypeError: pass
+if '--cpu' in argv:
+    r.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.samples = 16
+    sc.cycles.use_denoising = True
 r.resolution_x, r.resolution_y, r.resolution_percentage = rw, rh, 100
 r.fps = fps
 r.image_settings.file_format = 'PNG'
@@ -72,6 +77,10 @@ ad = arm.animation_data or arm.animation_data_create()
 for track in ad.nla_tracks: track.mute = True
 acts = {a.name: a for a in bpy.data.actions}
 names = [n for n in ORDER if n in acts] + [n for n in acts if n not in ORDER]
+if '--clips' in argv:
+    requested = argv[argv.index('--clips') + 1].split(',')
+    assert all(n in acts for n in requested), requested
+    names = requested
 summary = {'fps': fps, 'clips': []}
 for i, name in enumerate(names):
     a = acts[name]
@@ -83,6 +92,19 @@ for i, name in enumerate(names):
     if '--test' in argv: s = e = (s + e) // 2  # thử khung hình: 1 ảnh giữa mỗi động tác
     sc.frame_start, sc.frame_end = s, e
     d = out / f'{i:02d}_{name}'; d.mkdir(parents=True, exist_ok=True)
+    if '--samples' in argv:
+        count = int(argv[argv.index('--samples') + 1])
+        assert count >= 2
+        assert not list(d.glob('*.png')), f'Sample directory must be empty: {d}'
+        summary['mode'] = 'samples'
+        summary['clips'][-1]['sampled_frames'] = []
+        for sample in range(count):
+            frame = round(s + (e-s)*sample/(count-1))
+            summary['clips'][-1]['sampled_frames'].append(frame)
+            sc.frame_set(frame)
+            r.filepath = str(d / f'{sample:04d}.png')
+            bpy.ops.render.render(write_still=True)
+        continue
     r.filepath = str(d) + '/'
     bpy.ops.render.render(animation=True)
     print(f'RENDERED {name} {s}-{e} -> {d}', flush=True)

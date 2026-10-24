@@ -9,13 +9,19 @@ cp -f C:/Windows/Fonts/arial.ttf "$V/arial.ttf"
 declare -A VI=([Idle]="Đứng chờ" [Walk]="Đi bộ" [Run]="Chạy" [Wave]="Vẫy chào" [Phone]="Gọi điện" [SitDown]="Ngồi xuống" [Sit]="Ngồi" [Stand]="Đứng dậy")
 VI[Pocket]="Đút tay túi"
 VI[HairTuck]="Vén tóc"
+VI[WalkHappy]="Đi vui vẻ"
 
 declare -A LOOPS=([Run]=4 [Walk]=2 [Idle]=1)
-for who in Nam Nu; do
+CHARACTERS=("$@")
+if (( ${#CHARACTERS[@]} == 0 )); then CHARACTERS=(Nam Nu); fi
+for who in "${CHARACTERS[@]}"; do
+  [[ "$who" == Nam || "$who" == Nu ]] || { echo "Expected Nam or Nu" >&2; exit 2; }
+done
+for who in "${CHARACTERS[@]}"; do
   F="$V/frames_$who"
   [[ "$(realpath -m "$F")" == "$(realpath -m "$V")/frames_$who" ]] || exit 2
   rm -rf "$F"; mkdir -p "$F"
-  "$BL" -b --python "$(dirname "$0")/render_anim.py" -- "C:/Users/Admin/hp-world-work/meshy/web/full/N1_$who.glb" "$F" --fps 30 --res 720x1080 > "$V/render_$who.log" 2>&1
+  "$BL" -b --python-exit-code 1 --python "$(dirname "$0")/render_anim.py" -- "C:/Users/Admin/hp-world-work/meshy/web/full/N1_$who.glb" "$F" --fps 30 --res 720x1080 > "$V/render_$who.log" 2>&1
   grep -E "RENDERED|Error|Traceback" "$V/render_$who.log" || true
   : > "$V/list_$who.txt"
   for d in "$F"/*/; do

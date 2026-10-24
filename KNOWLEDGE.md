@@ -1609,6 +1609,12 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### 24/10/2026 — N1 nam đổi dáng đi thường (char-n1)
+
+- So Casual Walk #30 và prime trên rig nam cũ; chọn **prime**: tay vung gọn có nhịp, thân hơi nghiêng, bước dài tự nhiên hơn #30 giữ tay khá cứng; khác dáng nữ #1 thẳng người, bước hẹp. `Walk` mới 4 giây; giữ #40 thành `WalkHappy` — **Đi vui vẻ**. Prompt/task ID/lý do: `tools/char/meshy/WALK_V3.md`; chạy lại qua `walk.mjs`.
+- Tốn **16/40 credit** (3 catalog + 10 prime + 3 retarget), balance **2.698 → 2.682**, ledger tổng **418**. Nam full/lite **10 clip**, **Khronos 0 lỗi / 0 cảnh báo**; cả 9 clip cũ giữ nguyên từng keyframe (Walk cũ đổi tên WalkHappy). GLB/video nam cũ giữ `_v2`; hash GLB/video nữ không đổi. **20 test đạt**.
+- Đã dựng **chỉ Nam** bằng `make_videos.sh Nam` qua khóa dGPU bao iGPU từ repo gốc; MP4 **69,7 s**, H.264 720×1080/30 fps. Kiểm 6 khung giải mã, nhãn Việt đúng; đủ 10 đoạn, số PNG/vòng lặp/thời lượng khớp. Video: `C:/Users/Admin/hp-world-work/meshy/video/N1_Nam_dong_tac.mp4`; bằng chứng `meshy/video/qa_walk/`.
+
 ### 24/10/2026 — N1 Meshy động tác riêng nam/nữ (char-n1)
 
 - Sửa phản hồi “chuyển động nam nữ giống nhau”: giữ nguyên `male_rig`/`female_rig`, không rig lại. Nam catalog Walk #40, Wave #28, SitDown #57, Sit #33, Stand #53; nữ Walk #1, Wave #290, Sit #32, Stand #52. Prime riêng từng người cho Idle/Run/Phone; nữ thêm SitDown prime. Cá tính: nam `Pocket`, nữ `HairTuck` (prime). Mỗi prime 10 + retarget 3 credit. Tổng **144/150** (nam 67, nữ 77), balance **2.842 → 2.698**, cộng lượt cũ **402**. Bảng task ID/nguồn/chi phí: `tools/char/meshy/GENDER_V2.md`; prompts tiếng Anh trong `gender.mjs`.

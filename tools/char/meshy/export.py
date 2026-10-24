@@ -60,7 +60,7 @@ renames={'Idle':'Idle','Casual Walk':'Walk','Run 2':'Run','Big Wave Hello':'Wave
 renames.update({'Casual_Walk':'Walk','Run_02':'Run','Big_Wave_Hello':'Wave','Phone_Call_Gesture':'Phone','Chair_Sit_Idle_F':'Sit','Chair_Sit_Idle_M':'Sit','Sit_to_Stand_Transition_F':'Stand','Sit_to_Stand_Transition_M':'Stand','Step_to_Sit_Transition':'SitDown'})
 tracks=list(rig.animation_data.nla_tracks)
 if plan[sex].get('gender_v2'):
-    renames={n:n for n in ['Idle','Walk','Run','Wave','Phone','SitDown','Sit','Stand','Pocket','HairTuck']}
+    renames={n:n for n in ['Idle','Walk','WalkHappy','Run','Wave','Phone','SitDown','Sit','Stand','Pocket','HairTuck']}
 for tr in tracks:
     for old,new in renames.items():
         if tr.name==old or tr.name.startswith(old+'.'):
@@ -71,6 +71,7 @@ for tr in tracks:
             break
 expected={'Idle','Walk','Run','Wave','Phone','Sit','Stand','SitDown'}
 if plan[sex].get('gender_v2'): expected.add('Pocket' if sex=='male' else 'HairTuck')
+if plan[sex].get('walk_v3'): expected.add('WalkHappy')
 assert len(tracks)==len(expected), [(tr.name,len(tr.strips)) for tr in tracks]
 assert expected=={tr.name for tr in tracks}, [tr.name for tr in tracks]
 rig.animation_data.action=None

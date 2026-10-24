@@ -16,7 +16,8 @@ for(const tier of ['full','lite'])for(const cid of characters) {
  const skins=gltf.skins??[], clips=(gltf.animations??[]).map(a=>a.name);
  const selection=JSON.parse(fs.readFileSync(path.join(root,'selection.json'),'utf8'));
  const sex=cid==='N1_Nam'?'male':'female';
- if(selection[sex]?.gender_v2 && (clips.length!==9 || new Set(clips).size!==9 || !clips.includes(sex==='male'?'Pocket':'HairTuck')))throw Error(`Gender v2 clip set failed ${file}`);
+ const expectedCount=selection[sex]?.walk_v3?10:9;
+ if(selection[sex]?.gender_v2 && (clips.length!==expectedCount || new Set(clips).size!==expectedCount || !clips.includes(sex==='male'?'Pocket':'HairTuck') || (selection[sex]?.walk_v3&&!clips.includes('WalkHappy'))))throw Error(`Gender clip set failed ${file}`);
  const max=tier==='full'?30000:15000;
  if(triangles>max||!skins.length||!['Idle','Walk','Run','Wave','Phone','Sit','Stand','SitDown'].every(c=>clips.includes(c)))throw Error(`Tier/skin/clips failed ${file}`);
  const entry={file,triangles,skins:skins.length,bones:skins.map(s=>s.joints.length),clips,validator:report};
