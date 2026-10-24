@@ -1,5 +1,6 @@
 import { genderOf, validGender } from '../shared/n1.js';
 import { publicRegistration } from './registration.js';
+import { requestDemoConsent } from '../demo.js';
 // js/net/net.js — điều phối multiplayer phía game (MP-2 C1): màn tiêu đề online, phiên, worker mạng, STATE, CORRECT,
 // người chơi khác (js/net/remote_avatars*.js của C2), chat, ngày/đêm chung, trạng thái kết nối trên HUD.
 //
@@ -651,6 +652,9 @@ function build(deps) {
       } else band = await askAgeBand();
     } catch(e) { setErr(e.message); return; } finally { ageAskBusy = false; }
     if (!band) return;
+    const declaration = await requestDemoConsent();
+    if (!declaration || declaration.band !== band) return;
+    verification.consent = declaration.receipt;
     if (band === 'u12') { enterAgeBlocked(); return; }   // dưới 12: KHÔNG gửi tạo tài khoản (máy chủ cũng chặn)
     startBtn.disabled = true; soloBtn.disabled = true;
     setErr(t('mpWorking'));

@@ -1,0 +1,17 @@
+#demoToolbar { position:fixed; bottom:8px; right:8px; z-index:65; display:flex; gap:6px; }
+#titleScreen h1 { letter-spacing:.045em; text-shadow:0 2px 0 #10283c; }
+#titleScreen h1::after { content:''; display:block; margin:8px auto; width:90px; height:8px; border-top:3px solid #f6c778; border-bottom:2px solid #66ded5; transform:skewX(-20deg); }
+#demoToolbar button,.demo-dialog button,body.demo-page button { min-height:44px; padding:8px 14px; cursor:pointer; }
+.demo-dialog { max-width:650px; width:calc(100% - 32px); max-height:85dvh; overflow:auto; color:#eaf4ff; background:#10283c; border:2px solid #5ccbc7; border-radius:16px; padding:20px; font:16px/1.6 system-ui,sans-serif; }
+.demo-dialog::backdrop { background:#001724cc; }
+.demo-dialog a,body.demo-page a { display:inline-block; padding:10px; color:#66ded5; }
+.demo-dialog label { display:block; margin:12px 0; }
+.demo-dialog input[type=checkbox] { width:22px; height:22px; vertical-align:middle; margin-right:10px; }
+.demo-dialog input[type=number],.demo-dialog textarea { display:block; box-sizing:border-box; padding:10px; width:100%; font:inherit; }
+.demo-dialog textarea { min-height:140px; }
+.demo-reader { height:190px; overflow:auto; border:1px solid #87aaba; padding:10px; }
+.demo-dialog summary { cursor:pointer; padding:12px 0; }
+body.demo-page { background:#10283c; color:#eaf4ff; font:17px/1.7 system-ui,sans-serif; margin:0; }
+body.demo-page main { max-width:800px; margin:auto; padding:24px; }
+button:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid #f6c778; outline-offset:3px; }
+@media(max-width:600px) { #demoToolbar { bottom:4px; right:4px; } #demoToolbar button { font-size:12px; padding:4px; } }

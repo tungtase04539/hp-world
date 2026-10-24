@@ -86,6 +86,15 @@
       "glob": "content/audio/*.json",
       "required": false,
       "why": "internal audio metadata; recordings remain on pinned assets storage"
+
+    },
+    {
+      "glob": "terms.html",
+      "why": "D5 bilingual demo page"
+    },
+    {
+      "glob": "download.html",
+      "why": "D5 bilingual demo page"
     }
   ],
   "exclude": [
