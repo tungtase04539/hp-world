@@ -18,6 +18,6 @@ export function performTutorial3(session, intent, tutorial, world, now, facts = 
   const completed = practice.observe(tutorial.step, { now, x: session.entity.x, z: session.entity.z, station,
     epoch: session.corrEpoch, nearGuide: close('man_ga'), nearTea: close('yen_tra'), seated: facts.seated === true,
     emoting: facts.emoting === true, stationStamped: facts.stationStamped === true }, intent.optionId ?? 'sample');
-  if (!completed) return { eventId: randomUUID(), accountId: session.accountId, serverAt: now, kind: 'emote', tutorialPending: true };
-  return { eventId: randomUUID(), accountId: session.accountId, serverAt: now, kind: 'emote', tutorialStep: tutorial.step, tutorialVerified: true };
+  if (!completed) return { eventId: randomUUID(), accountId: session.accountId, serverAt: Math.floor(now), kind: 'emote', tutorialPending: true };
+  return { eventId: randomUUID(), accountId: session.accountId, serverAt: Math.floor(now), kind: 'emote', tutorialStep: tutorial.step, tutorialVerified: true };
 }

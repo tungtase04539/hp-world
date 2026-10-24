@@ -29,7 +29,7 @@ export async function register(app) {
       const ctx = await app.get('quest3Authority').context(account);
       if (!ctx?.canPlay || ctx.dailyLimitReached) return;
       await app.get('quest3').observe(account, { eventId: `tutorial:${paid.offerId}`, accountId: account,
-        kind: 'job_done', serverAt: app.nowMs?.() ?? Date.now(), verified: true,
+        kind: 'job_done', serverAt: Math.floor(app.nowMs?.() ?? Date.now()), verified: true,
         tutorialStep: 'T10', tutorialVerified: true }, ctx);
     }, now: () => app.nowMs?.() ?? Date.now() });
   app.provide('jobs3', jobs);

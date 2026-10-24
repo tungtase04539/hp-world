@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q Wave F D3-25):** app.nowMs uses performance.timeOrigin + performance.now and can be fractional. Trusted world/tutorial/paid-job events must floor serverAt at creation because engine and shared reducers require integer event timestamps. Keep the underlying clock, dwell/sample timestamps and rhythm precision unchanged; rounding up could create a future event. Fractional-clock tests now drive all online tutorial transitions (including restart and a representative paid T10 event) through the actual engine; world dwell regression checks 999.999 ms still fails and emitted event timestamps are integers. Do not loosen the shared validator to hide this integration bug.
+
+
 - **24/10/2026 — Đợt 3 D3-24, token quest online:** `session.accessToken()` là async; mã E ghép Promise vào Bearer nên GET state/catalog trả 401 dù CAPS đã bật và server có T0. `qFetch` dùng token string từ `await ensureAccess()`. Regression `tests/net/quest3_http.test.mjs` chạy createNet/session thật, HTTP stub chỉ chấp nhận Bearer đã resolve, kiểm capability/snapshot/ý định object và revision không đổi không dựng lại UI. Bảng T2 chỉ rõ chạy từ biển ga; nút giữ ngoại hình không lộ tên gói nội bộ.
 
 - **24/10/2026 — Đợt 3 D3-23, lớp UI và chẩn đoán:** browser thật phát hiện panel nhập môn z96 chặn nút bánh xe cử chỉ z46 ở T6. Chỉ hạ panel gợi ý xuống z36 (sổ giữ lớp riêng), không nâng bánh xe qua hộp bảo vệ thời lượng/tuổi. Browser đã thao tác T6 thành công sau sửa. Lỗi init quest có cảnh báo console rõ; QA status mạng đọc thêm capability/revision/bước tutorial để phân biệt lỗi capability với panel ẩn, không có quyền sửa trạng thái mới.

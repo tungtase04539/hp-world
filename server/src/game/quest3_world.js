@@ -48,7 +48,7 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     return point?.reachable ? point : null;
   };
   const event = (s, kind, target, extra = {}) => ({ eventId: randomUUID(), accountId: s.accountId,
-    serverAt: now(), kind, target, ...extra });
+    serverAt: Math.floor(now()), kind, target, ...extra });
   function eventsForState(s) {
     const r = record(s), t = now(), result = [];
     if (s.v?.pending || !s.entity || !Number.isFinite(s.lastAcceptT) || t - s.lastAcceptT > 2000) return result;

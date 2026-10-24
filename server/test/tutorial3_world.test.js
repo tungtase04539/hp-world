@@ -7,7 +7,7 @@ import { TUTORIAL_SIGNALS, tutorialAdapters } from '../../js/onboarding3.js';
 
 // Human-speed 500 ms accepted-STATE samples; no client positions enter the adapter.
 function drive(observe) {
-  let clock=1000, pos={x:0,z:0}, facts={}, action='sample', step;
+  let clock=1000.125, pos={x:0,z:0}, facts={}, action='sample', step;
   const sample=()=>observe(step,{now:clock+=500,...pos,station:{x:0,z:0},epoch:0,...facts},action);
   const at=(x,z,speed=5)=>{ const from={...pos}, length=Math.hypot(x-pos.x,z-pos.z), n=Math.max(1,Math.ceil(length/speed*2)); let done=false;
     for(let i=1;i<=n;i++){pos={x:from.x+(x-from.x)*i/n,z:from.z+(z-from.z)*i/n};done=sample()||done;} return done; };
@@ -40,6 +40,8 @@ test('F tutorial: thirteen adapter lessons complete with N1/map2/xe2 closed in s
   const runServer=drive((t,s,a)=>{
     session.entity={x:s.x,z:s.z};session.lastAcceptT=s.now;
     const event=performTutorial3(session,{targetId:t,optionId:a,position:{x:9999,z:9999}}, {step:t},world,s.now,s);
+    assert.equal(Number.isSafeInteger(event?.serverAt),true);
+    assert.ok(event.serverAt<=s.now);
     return event?.tutorialVerified===true;
   });
   for(const t of steps){assert.equal(runLocal(t),true,'solo '+t);assert.equal(runServer(t),true,'online '+t);}
@@ -84,7 +86,7 @@ test('F tutorial: fourteen online engine steps persist across restart, with T10 
  const db=await createDb({driver:'pglite',pgliteDir:'memory'});
  try{
   await migrate(db);const account=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
-  const store=createQuest3Store(db),content=await loadQuest3Content();let clock=1000;
+  const store=createQuest3Store(db),content=await loadQuest3Content();let clock=1000.125;
   const context={canPlay:true,age:13,gameHour:10,position:{x:0,z:0}};
   const options={store,db,content,config:{enabled:true},now:()=>clock,staging:true};
   let engine=createQuest3Engine(options);await engine.state(account,context);
@@ -93,6 +95,7 @@ test('F tutorial: fourteen online engine steps persist across restart, with T10 
   const world={resolveTarget:()=>({x:0,z:0,reachable:true})};
   const run=drive((t,s,a)=>{clock=s.now;session.entity={x:s.x,z:s.z};session.lastAcceptT=s.now;
    const event=performTutorial3(session,{targetId:t,optionId:a},{step:t},world,clock,s);
+   assert.equal(Number.isSafeInteger(event?.serverAt),true);assert.ok(event.serverAt<=clock);
    if(event?.tutorialVerified)completed=event;return event?.tutorialVerified===true;
   });
   for(let i=0;i<14;i++){
@@ -100,7 +103,7 @@ test('F tutorial: fourteen online engine steps persist across restart, with T10 
    if(i===10){
     // Boundary contract: tutorial action alone can never pay or finish T10.
     assert.equal(performTutorial3(session,{targetId:t},{step:t},world,clock).tutorialPending,true);
-    clock+=1000;completed={eventId:'paid:shipper:contract',accountId:account,serverAt:clock,kind:'job_done',verified:true,tutorialStep:t,tutorialVerified:true};
+    clock+=1000;completed={eventId:'paid:shipper:contract',accountId:account,serverAt:Math.floor(clock),kind:'job_done',verified:true,tutorialStep:t,tutorialVerified:true};
    }else assert.ok(run(t),t);
    const state=await engine.observe(account,completed,context);
    assert.equal(state.onboarding.finished,i===13);

@@ -88,3 +88,18 @@ test('D3-12: crafting, framing and 60 second rhythm require server presence and 
   now+=3000;assert.equal(world.verifyJob('a',music),null,'stale accepted position fails');
   advance();s.corrEpoch++;assert.equal(world.verifyJob('a',music),null,'correction erases work');
 });
+
+
+test('D3-25: fractional real-clock world events emit integer timestamps without rounding dwell',()=>{
+  let clock=1000.125;
+  const s={accountId:'a',entity:{x:0,z:0},lastAcceptT:clock,corrEpoch:0,v:{},state:'active'};
+  const world=createQuest3World({content:{},points:[{id:'station',landmarkId:'station',x:0,z:0,reachable:true,public:true}],now:()=>clock});
+  assert.deepEqual(world.eventsForState(s),[]);
+  clock=2000.124;s.lastAcceptT=clock;
+  assert.deepEqual(world.eventsForState(s),[],'999.999 ms must not pass the 1000 ms dwell');
+  clock=2000.126;s.lastAcceptT=clock;
+  const event=world.eventsForState(s)[0];
+  assert.equal(event.serverAt,2000);assert.ok(event.dwellMs>=1000);
+  const read=world.perform(s,{kind:'read',targetId:'station'});
+  assert.equal(read.serverAt,2000);assert.equal(read.enteredAt,1000.125,'internal sample precision is retained');
+});
