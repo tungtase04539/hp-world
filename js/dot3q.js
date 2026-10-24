@@ -3,7 +3,7 @@ import { on, addInteraction } from './gamehooks.js';
 import { lang, onLangChange, tx } from './i18n.js';
 import { createQuest3Solo } from './quest3_solo.js';
 import { createOnboardingPanel } from './ui/onboarding3.js';
-import { setQuest3Entitlements, openWardrobe } from './ui/wardrobe.js';
+import { setQuest3Entitlements } from './ui/wardrobe.js';
 import { TUTORIAL_SIGNALS } from './onboarding3.js';
 import { JOB_IDS } from './shared/quest3_catalog.js';
 
@@ -24,7 +24,7 @@ export async function init(ctx) {
   let ready = false, started = false, paused = false, choice = !!ctx.returning;
   let jobOffers = [], jobLoading = false;
   let backup = null, data = null, busy = false, serial = 0, lastStep = null;
-  let runS = 0, heldS = 0, yawStart = 0, stampEntered = new Map();
+  const stampEntered = new Map();
   const host = document.createElement('div'); host.id = 'dot3q-host'; host.hidden = true;
   document.body.appendChild(host);
   const menu = document.createElement('section'); menu.className = 'dot3q-menu'; menu.hidden = true; host.appendChild(menu);
@@ -37,6 +37,8 @@ export async function init(ctx) {
   const tutorial = () => online ? tutorialFromSnapshot(data?.onboarding) : solo.state.onboarding;
   const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
   let book = null;
+  const { createPracticeUI } = await import('./ui/tutorial3_practice.js');
+  const practice = createPracticeUI({ ctx, solo, online, qnet, tutorial, render, openBook, openMenu });
   async function openBook() {
     try {
       const { createQuestBook } = await import('./ui/questbook3.js');
@@ -112,6 +114,13 @@ export async function init(ctx) {
         const accepted = offer.status === 'accepted';
         const targets = (offer.route ?? []).map(p => ctx.signs.find(s => s.lm.id === p.landmarkId)?.lm.name).filter(Boolean);
         if (targets.length) { const route = document.createElement('p'); route.textContent = targets.map(x => typeof x === 'string' ? x : x[lang] ?? x.vi).join(' → '); actions.appendChild(route); }
+        if (accepted) for (const action of [...new Set((offer.route ?? []).flatMap(p => p.work ?? []))]) {
+          const names = { prepare: ['Pha món', 'Prepare'], serve: ['Phục vụ NPC', 'Serve NPC'], frame: ['Căn ảnh địa danh', 'Frame landmark'], beat: ['Gõ nhịp (2 giây)', 'Play beat (2 seconds)'] };
+          button(actions, copy(...(names[action] ?? [action, action])), async () => {
+            const r = await qnet.workJob(offer.offerId, action, action === 'frame' ? -ctx.cam.yaw + Math.PI : undefined);
+            ctx.ui.toast(r?.ok ? copy('Máy chủ đã kiểm thao tác', 'Action checked by server') : copy('Chưa đúng điểm hoặc nhịp', 'Check the location or timing'));
+          });
+        }
         button(actions, accepted ? copy('Giao việc để máy chủ kiểm tra', 'Submit work for verification') : copy('Nhận việc', 'Accept job'), async () => {
           if (busy) return; busy = true;
           try {
@@ -138,20 +147,15 @@ export async function init(ctx) {
   function render() {
     if (!started) return;
     const t = tutorial();
-    if (t.step !== lastStep) { lastStep = t.step; runS = 0; heldS = 0; yawStart = ctx.cam.yaw; }
+
     book?.render(bookData());
     const items = online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements;
     const stamps = online ? (data?.stamps ?? []).map(x => typeof x === 'string' ? x : x.landmark_id) : solo.state.passport;
     setQuest3Entitlements(items, stamps);
     panel.render(t, ctx.quest3Content.tutorial);
+    practice.controls(panel.element);
     if (paused || choice || !menu.hidden || online && !qnet?.enabled()) panel.hide();
-    if (t.step === 'T1' && !online && !paused && !choice) {
-      button(panel.element, copy('Chọn ngoại hình hiện có', 'Choose an existing look'), () => {
-        openWardrobe();
-        solo.save({ ...solo.state, onboarding: { ...t, appearancePending: true } });
-        signal('appearance_confirm_or_fallback');
-      });
-    }
+
   }
   if (online) {
     const sync = async () => {
@@ -164,12 +168,7 @@ export async function init(ctx) {
       if (qnet.enabled()) await sync();
     }
   }
-  off.push(on('questTalk', npc => {
-    if (online) { qnet?.intent({ kind: 'talk', targetId: npc.id }); return; }
-    if (npc.id === 'man_ga' && Math.hypot(ctx.pState.pos.x - npc.x, ctx.pState.pos.z - npc.z) <= 4) signal('talk_man_ga_4m');
-    if (npc.id === 'yen_tra') signal('safe_preset_or_talk_yen_tra');
-  }));
-  off.push(on('emote', () => signal('valid_emote_or_solo_animation')));
+  off.push(on('emote', () => { practice.emote(); }));
   off.push(on('questBoard', lm => {
     if (online) { qnet?.intent({ kind: 'read', targetId: lm.id }); return; }
     const enteredAt = stampEntered.get(lm.id);
@@ -177,48 +176,31 @@ export async function init(ctx) {
     if (lm.id === 'station' && solo.state.passport.includes('station')) signal('valid_station_stamp');
     render();
   }));
+  // Public notice desks use the existing landmark scene. No extra actor meshes or sprites.
   off.push(addInteraction(pos => {
-    if (online || !started || tutorial().step !== 'T11' || !solo.state.voucher) return [];
-    const npc = ctx.npcs.find(n => n.data.id === 'yen_tra')?.data;
-    if (!npc) return [];
-    const d = Math.hypot(pos.x - npc.x, pos.z - npc.z);
-    return d <= 4 ? [{ kind: 'voucher', label: copy('Dùng phiếu phở', 'Use pho voucher'), d: d - 0.01, run() {
-      if (solo.consumeVoucher().ok) signal('consume_voucher_at_generic_pho_stall');
-    } }] : [];
+    if (!started) return [];
+    return (ctx.questEntries ?? []).flatMap(n => {
+      const d = Math.hypot(pos.x - n.x, pos.z - n.z);
+      return d <= 4 ? [{ kind: 'questDesk', label: copy('Bàn tin · ', 'Information desk · ') + (n.name[lang] ?? n.name.vi), d: d - .01,
+        run() { ctx.ui.toast(copy('Chào bạn đến phố Cảng!', 'Welcome to the city!')); practice.submit(n.id === 'man_ga' ? 'talk' : 'greet'); } }] : [];
+    });
   }));
   let sampleS = 0;
   off.push(on('frame', dt => {
-    if (!started || online) return;
+    if (!started || choice || paused || tutorial().finished) return;
+    practice.tick(dt);
+    if (online) return;
     // Scalar clocks only; no object allocations on frames without a sampled event.
     sampleS += dt;
     if (sampleS < .1) return;
-    const elapsed = sampleS; sampleS = 0;
+    sampleS = 0;
     const pos = ctx.pState.pos;
     for (const { lm } of ctx.signs) {
       if (Math.hypot(pos.x - lm.x, pos.z - lm.z) <= 4) { if (!stampEntered.has(lm.id)) stampEntered.set(lm.id, performance.now()); }
       else stampEntered.delete(lm.id);
     }
     if (choice || tutorial().finished) return;
-    const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
-    if (!station) return;
-    const d = Math.hypot(pos.x - station.x, pos.z - station.z);
-    switch (tutorial().step) {
-      case 'T0': if (d <= 15) signal('spawn_station'); if (d > 15 && d < 70) signal('leave_train_zone'); break;
-      case 'T2':
-        if (d <= 6) signal('reach_start_line');
-        runS = ctx.input.run && (Math.abs(ctx.input.forward ?? 0) + Math.abs(ctx.input.right ?? 0) > 0 || false) ? runS + elapsed : 0;
-        if (runS >= 2) signal('run_2s');
-        if (d >= 20 && d <= 45) signal('reach_finish_line'); break;
-      case 'T3': {
-        const delta = Math.atan2(Math.sin(ctx.cam.yaw - yawStart), Math.cos(ctx.cam.yaw - yawStart));
-        if (Math.abs(delta) >= Math.PI / 4) signal('camera_yaw_45deg');
-        const angle = Math.atan2(station.x - pos.x, station.z - pos.z);
-        const error = Math.atan2(Math.sin(-ctx.cam.yaw + Math.PI - angle), Math.cos(-ctx.cam.yaw + Math.PI - angle));
-        heldS = d < 50 && Math.abs(error) < .25 ? heldS + elapsed : 0;
-        if (heldS >= 1) signal('hold_station_sign_1s'); break;
-      }
-      case 'T5': if (ctx.pState.sit) signal('sit_valid_bench'); break;
-    }
+
   }));
   onLangChange(() => { launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);

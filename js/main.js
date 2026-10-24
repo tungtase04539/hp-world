@@ -250,7 +250,7 @@ const publicQuestSpots = Object.fromEntries(signs.map(s => [s.lm.id, { x: s.lm.x
 const questEntries = quest3Content ? questNpcEntries(quest3Content.npcs.npcs, publicQuestSpots, dayNight.hours) : [];
 const npcQuestPoints = questNpcPublicPoints(quest3Content?.npcs.npcs, publicQuestSpots);
 for (const entry of questEntries) Object.assign(entry, npcQuestPoints[entry.id]);
-const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS, questEntries);
+const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS);
 // Va chạm chung cho người & xe: collider thế giới + NPC (collider NPC trước đây push vào world.colliders SAU khi
 // chỉ mục lưới đã dựng → không bao giờ có hiệu lực, npcs.js:99 cũ).
 let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi tạo giao thông)
@@ -716,7 +716,7 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
   scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, dayNight, cam,
-  signs, npcs, returning: _hadProgress, quest3Content,
+  signs, npcs, questEntries, returning: _hadProgress, quest3Content,
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
 };
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch

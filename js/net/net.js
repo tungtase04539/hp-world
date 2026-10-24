@@ -1668,6 +1668,7 @@ function build(deps) {
       jobs: () => qFetch('/v1/jobs3'),
       acceptJob: (offerId) => qFetch('/v1/jobs3/accept', 'POST', { offerId, reqId: qRequest++ & 65535 }),
       finishJob: (jobId) => qFetch('/v1/jobs3/finish', 'POST', { jobId, reqId: qRequest++ & 65535 }),
+      workJob: (offerId, action, yaw) => qFetch('/v1/jobs3/work', 'POST', { offerId, reqId: qRequest++ & 65535, action, ...(yaw === undefined ? {} : { yaw }) }),
     },
     // nút Bắt đầu đã mở (boot.finish): đổi chữ thành "Vào thành phố"
     onBootReady() { try { labelTitle(); } catch (e) { } },
