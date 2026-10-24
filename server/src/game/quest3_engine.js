@@ -91,9 +91,9 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
     // a snapshot can never pair old rows with a newer revision, even across workers.
     return db.tx(async tx => {
       await tx.one('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [account]);
-      const s = await createQuest3Store({ ...tx, tx: fn => fn(tx) }).getState(account);
-      s.progress = (await tx.query(`SELECT quest_id AS "questId",cycle,quest_version AS version,status,step_id AS "stepId",counters,choices,event_ids AS "eventIds",revision,updated_at AS "updatedAt",claimed_at AS "claimedAt"
-        FROM quest_progress WHERE account_id=$1 ORDER BY (status='active') DESC,updated_at DESC LIMIT 100`, [account])).rows;
+      // Read active-first once: getState used to fetch history first, then this
+      // snapshot discarded that progress and issued the same projection again.
+      const s = await createQuest3Store({ ...tx, tx: fn => fn(tx) }).getState(account, { activeFirst: true });
       const history = (await tx.query(`SELECT quest_id,status,updated_at,choices->'definition'->'rewards'->'xp'->>'citizen' AS xp FROM quest_progress WHERE account_id=$1 AND status IN ('done','claimed')`, [account])).rows;
       s.completedQuests = [...new Set(history.map(p => p.quest_id))];
       s.citizenXp = history.filter(p => p.status === 'claimed').reduce((n, p) => n + (Number(p.xp) || 0), 0);

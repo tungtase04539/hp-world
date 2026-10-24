@@ -44,10 +44,10 @@ async function entitlement(q, accountId, itemId) {
 export function createQuest3Store(db) {
   assert(db && typeof db.tx === 'function', 'db_required');
   return Object.freeze({
-    async getState(accountId, { limit = 100 } = {}) {
+    async getState(accountId, { limit = 100, activeFirst = false } = {}) {
       assert(int(limit, 1, 100), 'bad_limit');
       const [progress, jobs, contracts, onboarding, stamps, entitlements, wallet] = await Promise.all([
-        db.query(`SELECT quest_id AS "questId",cycle,quest_version AS version,status,step_id AS "stepId",counters,choices,event_ids AS "eventIds",revision,updated_at AS "updatedAt",claimed_at AS "claimedAt" FROM quest_progress WHERE account_id=$1 ORDER BY updated_at DESC LIMIT $2`, [accountId, limit]),
+        db.query(`SELECT quest_id AS "questId",cycle,quest_version AS version,status,step_id AS "stepId",counters,choices,event_ids AS "eventIds",revision,updated_at AS "updatedAt",claimed_at AS "claimedAt" FROM quest_progress WHERE account_id=$1 ORDER BY ${activeFirst ? "(status='active') DESC," : ''}updated_at DESC LIMIT $2`, [accountId, limit]),
         db.query('SELECT job_id,xp,level FROM job_levels WHERE account_id=$1', [accountId]),
         db.query(`SELECT id,offer_id,job_id,status,route,expires_at,revision FROM job_contracts WHERE account_id=$1 AND status IN ('offered','accepted') ORDER BY expires_at LIMIT 100`, [accountId]),
         db.one('SELECT step,skipped,finished,starter_granted_at,appearance_pending,revision,started_at,completed_at FROM onboarding WHERE account_id=$1', [accountId]),
