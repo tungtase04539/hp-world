@@ -15,7 +15,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   shell.className = 'dot3q-book story3-panel'; shell.setAttribute('aria-label', 'Story conversation');
   Object.assign(shell.style, { position: 'fixed', top: 'auto', left: 'auto', right: 'max(12px, env(safe-area-inset-right))', bottom: 'max(76px, calc(env(safe-area-inset-bottom) + 12px))', width: 'min(420px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px))', maxHeight: 'min(65dvh, calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))', overflowY: 'auto', display: 'block', zIndex: '28', padding: '14px', background: 'rgba(15,28,40,.96)', color: 'white', borderRadius: '14px', pointerEvents: 'auto' });
   host.appendChild(shell);
-  let selectedId = null, busy = false, message = '', targetText, gates = [], currentTarget, sampleTargets = [];
+  let selectedId = null, busy = false, message = '', targetText, openingControl, gates = [], currentTarget, sampleTargets = [];
   const text = value => typeof value === 'string' ? value : value?.[lang()] ?? value?.vi ?? '';
   const tr = (vi, en) => lang() === 'en' ? en : vi;
   const targetLabel = target => text(target?.npcId ? npcs.find(n => n.id === target.npcId)?.name : landmarks[target?.landmarkId]?.name);
@@ -80,7 +80,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   }
   function render() {
     if (shell.hidden) return;
-    shell.replaceChildren(); gates = []; currentTarget = null;
+    shell.replaceChildren(); gates = []; currentTarget = null; openingControl = null; targetText = null;
     button(tr('Đóng', 'Close'), () => { shell.hidden = true; presence.reset(); refresh(); });
     shell.setAttribute('aria-label', tr('Hội thoại truyện', 'Story conversation'));
     append('h2', tr('Truyện thành phố', 'City story'));
@@ -119,7 +119,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       append('h4', text(npc?.name)); append('p', text(npc?.bio));
       const hours = (npc?.hourRanges ?? [npc?.hours]).filter(Boolean);
       append('p', tr('Giờ gặp: ', 'Opening hours: ') + hours.map(r => r.join('–')).join(', '));
-      if (!online && !npcOpen(npc?.id)) button(tr('Chuyển giờ game tới lúc mở cửa', 'Set game time to opening'), () => { ctx.dayNight.t = hours[0][0] / 24; render(); }, 'set_time');
+      if (!online) openingControl = button(tr('Chuyển giờ game tới lúc mở cửa', 'Set game time to opening'), () => { ctx.dayNight.t = hours[0][0] / 24; render(); }, 'set_time');
     }
     if (!p) gated(tr('Nhận nhiệm vụ tại bàn tin', 'Accept quest at the desk'), 'start', q, q.giver);
     else if (dialogue?.stepId === step?.id && dialogue.nodeId) {
@@ -159,6 +159,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   }
   function tick() {
     if (shell.hidden) return;
+    if (openingControl) openingControl.hidden = npcOpen(currentTarget?.npcId);
     presence.sample(ctx.pState.pos, sampleTargets);
     const pos = ctx.pState.pos, target = point(currentTarget);
     if (targetText && target) targetText.textContent = `${tr('Điểm hẹn', 'Meeting point')}: ${targetLabel(currentTarget)} · ${direction(target)} · ${Math.hypot(pos.x - target.x, pos.z - target.z).toFixed(1)} m · ${tr('giờ game', 'game hour')} ${ctx.dayNight.clockString}${currentTarget?.npcId && !npcOpen(currentTarget.npcId) ? tr(' · Đang đóng cửa; chờ giờ mở.', ' · Closed; wait until opening.') : ''}`;

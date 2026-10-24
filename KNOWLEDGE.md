@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q R4b D3-58):** Cảnh solo 2.2 phát hiện NPC hết giờ giữa lúc đọc thoại: tick khóa lựa chọn nhưng nút đổi giờ chỉ được dựng lúc render ban đầu, gây chờ tới ngày sau. Nút mở giờ solo nay được tạo sẵn và tick cập nhật hidden theo lịch; dọn targetText cũ khi render lại. Không đổi lịch online/thưởng/tiến độ. Hai tệp kiểm hồi quy UI/vị trí đạt 6/6; tests/net/story3_schedule.test.mjs mô phỏng đang mở→đóng cửa→đổi giờ. Chỉ đóng Chrome PID110756 của chính lượt R4b, checkpoint thoại giữ nguyên; không push/deploy/cổng hiệu năng.
+
+
 - **2026-10-24 (DOT3Q R4b D3-57):** Chơi trình duyệt thấy tải lại giữa hai cảnh solo trở về ga dù còn storyPosition: bộ khôi phục D3-56 chỉ nhận active. Nhận cả done/claimed của truyện main, vẫn qua world.findFree và ưu tiên sau checkpoint nhập môn; không đổi tiến độ/thưởng. tests/net/dot3q_review.test.mjs: 5/5, gồm active/done/claimed. QA cũng sửa ngưỡng dừng 3m thành 3,9m trong bán kính tương tác 4m, tránh đòi xuyên collider tại quầy Chợ Sắt. Bằng chứng R4_shots/R4b-attempt1-*; không đo cổng hiệu năng, push hoặc phát hành.
 
 
