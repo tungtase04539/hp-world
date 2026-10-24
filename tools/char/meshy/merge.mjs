@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 function readGlb(file){const b=fs.readFileSync(file),n=b.readUInt32LE(12);return {g:JSON.parse(b.subarray(20,20+n)),bin:b.subarray(28+n)};}
 function writeGlb(file,g,bin){let j=Buffer.from(JSON.stringify(g));j=Buffer.concat([j,Buffer.alloc((4-j.length%4)%4,32)]);bin=Buffer.concat([bin,Buffer.alloc((4-bin.length%4)%4)]);const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.writeUInt32LE(0x46546c67);h.writeUInt32LE(2,4);h.writeUInt32LE(28+j.length+bin.length,8);h.writeUInt32LE(j.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length);bh.writeUInt32LE(0x004e4942,4);fs.writeFileSync(file,Buffer.concat([h,j,bh,bin]));}
-export function merge(parts,file,expectedCount=9){
+export function merge(parts,file,expectedCount=9,inPlaceClips=['Walk','Run']){
  const base=readGlb(parts[0].file);base.g.animations.forEach(a=>{assert(parts[0].names[a.name],`Unknown clip ${a.name}`);a.name=parts[0].names[a.name];});
  for(const part of parts.slice(1)){
   const {g,bin}=readGlb(part.file),offset=base.bin.length;
@@ -27,7 +27,7 @@ export function merge(parts,file,expectedCount=9){
  }
  // Retarget can ignore "in place" and travel metres. Gameplay locomotion
  // keeps vertical bounce and all rotations while fixing horizontal root drift.
- for(const animation of base.g.animations.filter(a=>['Walk','Run'].includes(a.name))){
+ for(const animation of base.g.animations.filter(a=>inPlaceClips.includes(a.name))){
   for(const channel of animation.channels.filter(c=>c.target.path==='translation'&&base.g.nodes[c.target.node].name==='Hips')){
    const sampler=animation.samplers[channel.sampler],a=base.g.accessors[sampler.output],v=base.g.bufferViews[a.bufferView];
    assert.equal(a.componentType,5126);assert.equal(a.type,'VEC3');assert.notEqual(sampler.interpolation,'CUBICSPLINE');

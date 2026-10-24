@@ -19,10 +19,14 @@ for who in "${CHARACTERS[@]}"; do
 done
 for who in "${CHARACTERS[@]}"; do
   F="$V/frames_$who"
-  [[ "$(realpath -m "$F")" == "$(realpath -m "$V")/frames_$who" ]] || exit 2
-  rm -rf "$F"; mkdir -p "$F"
-  "$BL" -b --python-exit-code 1 --python "$(dirname "$0")/render_anim.py" -- "C:/Users/Admin/hp-world-work/meshy/web/full/N1_$who.glb" "$F" --fps 30 --res 720x1080 > "$V/render_$who.log" 2>&1
-  grep -E "RENDERED|Error|Traceback" "$V/render_$who.log" || true
+  if [[ "${HPW_REUSE_FRAMES:-0}" != 1 ]]; then
+    [[ "$(realpath -m "$F")" == "$(realpath -m "$V")/frames_$who" ]] || exit 2
+    rm -rf "$F"; mkdir -p "$F"
+    "$BL" -b --python-exit-code 1 --python "$(dirname "$0")/render_anim.py" -- "C:/Users/Admin/hp-world-work/meshy/web/full/N1_$who.glb" "$F" --fps 30 --res 720x1080 > "$V/render_$who.log" 2>&1
+    grep -E "RENDERED|Error|Traceback" "$V/render_$who.log" || true
+  else
+    [[ -s "$F/render_summary.json" ]] || { echo "Missing rendered summary: $F" >&2; exit 2; }
+  fi
   : > "$V/list_$who.txt"
   for d in "$F"/*/; do
     act=$(basename "$d" | cut -d_ -f2-)

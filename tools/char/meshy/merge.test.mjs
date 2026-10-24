@@ -35,3 +35,12 @@ test('locomotion fixes only horizontal Hips drift and retains source archive and
  assert.deepEqual(Array.from({length:6},(_,i)=>bin.readFloatLE(v.byteOffset+i*4)),[1,10,2,1,20,2]);
  assert.deepEqual(fs.readFileSync(a),original);
 });
+test('optional locomotion set keeps a new happy-walk in place without changing defaults',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'meshy-happy-')),a=path.join(dir,'a.glb'),out=path.join(dir,'out.glb');
+ fixture(a,[{name:'Hips'}],0,[1,10,2,100,20,900],'Generated');
+ const values=()=>{const b=fs.readFileSync(out),n=b.readUInt32LE(12),g=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n);return Array.from({length:6},(_,i)=>bin.readFloatLE(g.bufferViews[1].byteOffset+i*4));};
+ merge([{file:a,names:{Generated:'WalkHappy'}}],out,1);
+ assert.deepEqual(values(),[1,10,2,100,20,900]);
+ merge([{file:a,names:{Generated:'WalkHappy'}}],out,1,['Walk','Run','WalkHappy']);
+ assert.deepEqual(values(),[1,10,2,1,20,2]);
+});
