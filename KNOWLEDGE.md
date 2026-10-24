@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q F dashboard route integration):** Admin middleware dispatches all /admin* requests to its inner router, hiding routes registered only on app.admin. Register quest3 metrics on the inner router with existing admin auth; both inner and trimmed outer routes delegate to one quest3Metrics.read service with daily/history validation. A real full-FEATURES HTTP regression verifies bearer and login-cookie history access, anonymous/bad-token 401, foreign-origin 403, bad date/range 400, and no account identifiers in the aggregate response. Mock route-registration tests alone did not catch this middleware integration error.
+
+
 - **24/10/2026 — Đợt 3 D3-21, giảm việc thừa khi đứng yên:** ý định lấy mẫu chưa đổi revision không dựng lại toàn bộ DOM; snapshot mạng vẫn được cập nhật. Danh sách bàn tin dùng lại khi người chơi đứng yên, làm mới khi đi ≥0,25 m hoặc đổi ngôn ngữ. Đây là tối ưu allocation/UI; ngân sách p95 vẫn phải đo A/B, không suy đạt từ thay đổi mã.
 
 - **24/10/2026 — Đợt 3 D3-20, bot resume:** `tools/qa/launch.mjs` nhận `initialStorage` là bảng string→string, chỉ điền khóa còn thiếu trước tải game. Dùng lại bản lưu từ hành trình thực để sửa driver sau khi bị collider chặn; không dùng để tạo bước hoàn thành giả. Luôn phân biệt lượt kiểm chức năng với lượt đo nhịp người (số từ/180 từ-phút + phản ứng 2 giây/quyết định).

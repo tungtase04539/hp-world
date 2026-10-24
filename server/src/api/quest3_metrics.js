@@ -73,10 +73,17 @@ export function register(app) {
   app.bus?.on('start', () => {
     app.timers?.every(6 * 3600000, 'quest3_metrics_purge', () => purgeQuest3Metrics(app.db, app.nowMs?.() ?? Date.now()));
   });
-  app.provide('quest3Metrics', { daily: day => quest3DailyMetrics(app.db, day), purge: () => purgeQuest3Metrics(app.db, app.nowMs?.() ?? Date.now()) });
-  app.admin.get('/admin/api/quest3/metrics', async req => {
-    const day = req.queryObj.day ?? new Date((app.nowMs?.() ?? Date.now()) + 7 * 3600000).toISOString().slice(0, 10);
-    if (req.queryObj.days !== undefined) return { history: await quest3MetricsHistory(app.db, day, Number(req.queryObj.days)) };
-    return quest3DailyMetrics(app.db, day);
-  }, { auth: 'admin' });
+  const service = {
+    daily: day => quest3DailyMetrics(app.db, day),
+    history: (day, days) => quest3MetricsHistory(app.db, day, days),
+    purge: () => purgeQuest3Metrics(app.db, app.nowMs?.() ?? Date.now()),
+    async read(query) {
+      const day = query.day ?? new Date((app.nowMs?.() ?? Date.now()) + 7 * 3600000).toISOString().slice(0, 10);
+      if (query.days !== undefined) return { history: await service.history(day, Number(query.days)) };
+      return service.daily(day);
+    },
+  };
+  app.provide('quest3Metrics', service);
+  // Also supports trimmed feature configurations without the admin UI router.
+  app.admin.get('/admin/api/quest3/metrics', req => service.read(req.queryObj), { auth: 'admin' });
 }

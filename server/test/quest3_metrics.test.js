@@ -1,4 +1,6 @@
 ﻿import test from 'node:test';
+import { bootTestServer } from './helpers/client.mjs';
+import { rawRequest } from './helpers/safety.mjs';
 import assert from 'node:assert/strict';
 import { createQuest3Store } from '../src/game/quest3_store.js';
 import { createDb } from '../src/db/db.js';
@@ -83,4 +85,33 @@ test('D3-14: entry and completion survive reconnect; historical days retain step
     await store.enterOnboarding(second);
     assert.equal(String((await store.getState(second)).onboarding.completed_at), String(complete.completed_at));
   } finally { await db.close(); }
+});
+
+
+test('D3-19: full admin router serves real aggregate history to bearer and cookie sessions only', async () => {
+  const server = await bootTestServer({ TRANSPORT: 'ws' });
+  try {
+    const account = (await server.app.db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+    const store = createQuest3Store(server.app.db);
+    await store.enterOnboarding(account);
+    const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0,10);
+    const url = server.admin + '/admin/api/quest3/metrics?day=' + day + '&days=2';
+    assert.equal((await rawRequest(url)).status, 401);
+    assert.equal((await rawRequest(url, {headers:{authorization:'Bearer invalid-admin-token'}})).status, 401);
+    assert.equal((await rawRequest(url, {headers:{origin:'https://evil.example'}})).status, 403);
+    const bearer = {authorization:'Bearer ' + server.config.secrets.adminToken};
+    const result = await rawRequest(url, {headers:bearer});
+    assert.equal(result.status,200);assert.equal(result.json.history.length,2);
+    assert.equal(result.json.history[1].tutorial.enteredToday,1);
+    assert.equal(result.json.history[1].tutorial.steps.find(s=>s.step===0).players,1);
+    assert.equal(result.text.includes(account),false,'no account identifiers in aggregate output');
+    const login = await rawRequest(server.admin + '/admin/api/login', {method:'POST',headers:{'content-type':'application/json'},body:{token:server.config.secrets.adminToken}});
+    assert.equal(login.status,200);
+    const cookie = login.headers['set-cookie'][0].split(';')[0];
+    const session = await rawRequest(url,{headers:{cookie}});
+    assert.equal(session.status,200);assert.deepEqual(session.json,result.json);
+    assert.equal((await rawRequest(url.replace('days=2','days=32'),{headers:{cookie}})).status,400);
+    assert.equal((await rawRequest(url.replace(day,'2026-02-31'),{headers:bearer})).status,400);
+    assert.equal((await rawRequest(server.admin+'/admin/api/quest3/metrics',{headers:bearer})).status,200);
+  } finally { await server.app.stop(); }
 });
