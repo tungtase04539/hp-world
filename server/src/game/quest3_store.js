@@ -41,6 +41,10 @@ async function entitlement(q, accountId, itemId) {
   return r.rowCount > 0;
 }
 
+function validateProgress(progress, cycle, expectedRevision) {
+  assert(plain(progress) && ID.test(progress.questId) && int(progress.version, 1, 1_000_000) && statuses.has(progress.status) && progress.status !== 'claimed' && (progress.stepId === null || ID.test(progress.stepId)) && plain(progress.counters) && Object.entries(progress.counters).every(([id, value]) => ID.test(id) && int(value, 0, 1000)) && plain(progress.choices) && Array.isArray(progress.eventIds) && progress.eventIds.length <= 512 && progress.eventIds.every(id => typeof id === 'string' && KEY.test(id)) && int(expectedRevision, 0, 1_000_000_000) && KEY.test(cycle), 'bad_progress');
+}
+
 export function createQuest3Store(db) {
   assert(db && typeof db.tx === 'function', 'db_required');
   return Object.freeze({
@@ -59,7 +63,7 @@ export function createQuest3Store(db) {
     },
 
     async saveProgress(accountId, progress, { cycle = 'once', expectedRevision = 0 } = {}) {
-      assert(plain(progress) && ID.test(progress.questId) && int(progress.version, 1, 1_000_000) && statuses.has(progress.status) && progress.status !== 'claimed' && (progress.stepId === null || ID.test(progress.stepId)) && plain(progress.counters) && Object.entries(progress.counters).every(([id, value]) => ID.test(id) && int(value, 0, 1000)) && plain(progress.choices) && Array.isArray(progress.eventIds) && progress.eventIds.length <= 512 && progress.eventIds.every(id => typeof id === 'string' && KEY.test(id)) && int(expectedRevision, 0, 1_000_000_000) && KEY.test(cycle), 'bad_progress');
+      validateProgress(progress, cycle, expectedRevision);
       return db.tx(async q => {
         await lockAccount(q, accountId);
         const old = await q.one('SELECT revision,status,quest_version,counters,event_ids FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND cycle=$3 FOR UPDATE', [accountId, progress.questId, cycle]);
@@ -77,6 +81,26 @@ export function createQuest3Store(db) {
           RETURNING revision,updated_at`, [accountId, progress.questId, cycle, progress.version, progress.status, progress.stepId, progress.counters, progress.choices, progress.eventIds]);
         return row;
       });
+    },
+
+    // One atomic statement for an existing, server-validated row. The materialized
+    // account lock preserves the same ordering as all other account writers.
+    async updateProgress(accountId, progress, { cycle = 'once', expectedRevision } = {}) {
+      validateProgress(progress, cycle, expectedRevision);
+      const row = await db.one(`WITH account AS MATERIALIZED (
+        SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE
+      ) UPDATE quest_progress p SET status=$5,step_id=$6,counters=$7,choices=$8,event_ids=$9,
+          revision=p.revision+1,updated_at=now()
+        FROM account a WHERE p.account_id=a.id AND p.quest_id=$2 AND p.cycle=$3
+          AND p.quest_version=$4 AND p.revision=$10 AND p.status='active'
+          AND $5 IN ('active','done')
+          AND NOT EXISTS (SELECT 1 FROM jsonb_each_text(p.counters) c
+            WHERE NOT ($7::jsonb ? c.key) OR ($7::jsonb->>c.key)::integer < c.value::integer)
+          AND p.event_ids <@ $9::jsonb
+        RETURNING p.revision,p.updated_at`, [accountId, progress.questId, cycle, progress.version,
+        progress.status, progress.stepId, progress.counters, progress.choices, progress.eventIds, expectedRevision]);
+      assert(row, 'stale_revision');
+      return row;
     },
 
     async claimQuest(accountId, questId, { cycle = 'once', expectedRevision, rewards = {} } = {}) {

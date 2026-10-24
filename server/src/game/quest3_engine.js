@@ -44,6 +44,70 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
   if (!store || !content) throw new TypeError('quest3_dependencies');
   let current;
   const archive = new Map(), queues = new Map(), rates = new Map(), replies = new Map();
+  // Session-local projections are never used without checking the durable version.
+  // Only partial counters wait for a batch; steps/rewards are committed before ACK.
+  const sessions = new Map();
+  const BATCH_MS = 250, MAX_DIRTY_MS = 1000;
+  async function version(account) {
+    return db.one(`SELECT status,
+      (COALESCE((SELECT SUM(revision) FROM quest_progress WHERE account_id=$1),0)
+      + COALESCE((SELECT revision FROM onboarding WHERE account_id=$1),0)
+      + (SELECT COUNT(*) FROM passport_stamps WHERE account_id=$1)
+      + COALESCE((SELECT MAX(balance_version) FROM wallet_ledger WHERE account_id=$1),0)) AS revision,
+      COALESCE((SELECT SUM(xp::bigint*11+level) FROM job_levels WHERE account_id=$1),0) AS jobs
+      FROM accounts WHERE id=$1`, [account]);
+  }
+  async function flushEntry(account, entry) {
+    clearTimeout(entry.timer); entry.timer = null;
+    try {
+    for (const [key, pending] of entry.dirty) {
+      const row = await store.updateProgress(account, pending.progress, { cycle: pending.progress.cycle, expectedRevision: pending.revision });
+      const p = entry.s.progress.find(p => p.questId === pending.progress.questId && p.cycle === pending.progress.cycle);
+      p.revision = Number(row.revision); p.updatedAt = row.updated_at;
+      entry.s.revision += Number(row.revision) - pending.revision;
+      entry.dirty.delete(key);
+    }
+    for (const waiter of entry.waiters ?? []) waiter.resolve();
+    entry.waiters = [];
+    } catch (error) {
+      entry.error = error;
+      for (const waiter of entry.waiters ?? []) waiter.reject(error);
+      entry.waiters = [];
+      throw error;
+    }
+  }
+  function schedule(account, entry) {
+    if (entry.timer) return;
+    entry.timer = setTimeout(() => {
+      entry.timer = null;
+      serial(account, () => flushEntry(account, entry)).catch(error => { entry.error = error; for (const waiter of entry.waiters ?? []) waiter.reject(error); entry.waiters = []; });
+    }, BATCH_MS);
+  }
+  async function release(account) {
+    const entry = sessions.get(account);
+    if (!entry) return;
+    await flushEntry(account, entry);
+    sessions.delete(account);
+  }
+  async function sessionState(account, ctx) {
+    let entry = sessions.get(account);
+    if (entry?.error) throw entry.error;
+    if (entry && entry.session !== ctx.sessionId) { await release(account); entry = null; }
+    const v = await version(account);
+    if (v?.status !== 'active') fail('not_eligible', 403);
+    if (entry && (entry.s.revision !== Number(v.revision) || entry.jobs !== Number(v.jobs) || entry.s.catalogVersion !== current.version)) {
+      // Never overwrite another writer. Pending rows still carry their original CAS revision.
+      await release(account); entry = null;
+    }
+    if (!entry) {
+      if (sessions.size >= 1000) await release(sessions.keys().next().value);
+      const s = await snapshot(account);
+      entry = { session: ctx.sessionId, s, jobs: Number(v.jobs), dirty: new Map(), timer: null };
+      sessions.set(account, entry);
+    }
+    for (const pending of entry.dirty.values()) if (performance.now() - pending.at >= MAX_DIRTY_MS) { await flushEntry(account, entry); break; }
+    return entry;
+  }
   const enabled = () => config.enabled === true;
   function reload(next) {
     const data = copy(next), quests = [];
@@ -146,7 +210,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
     if (['consume', 'job', 'sit', 'quiz'].includes(kind) && event.verified !== true) fail('not_eligible', 403);
     return { eventId: event.eventId, serverAt: event.serverAt, kind, target };
   }
-  async function apply(account, event, ctx, s) {
+  async function apply(account, event, ctx, s, entry) {
     if (event.accountId !== account) fail('not_eligible', 403);
     const e = normalized(event, ctx);
     if (e.target?.landmarkId && (event.kind === 'photo_pose' || event.kind === 'interact_service' && event.readBoard === true)) {
@@ -173,7 +237,26 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (result.progress.eventIds.length > 512) fail('not_eligible', 403);
       if (e.kind === 'collect') result.progress.choices = { ...result.progress.choices, pickups: [...(p.choices?.pickups ?? []), event.pickupId] };
       if (result.events.length && step.nextStepId) result.progress = { ...result.progress, status: 'active', stepId: step.nextStepId };
-      await store.saveProgress(account, result.progress, { cycle: p.cycle, expectedRevision: Number(p.revision) });
+      if (entry && store.updateProgress) {
+        const next = { ...result.progress, cycle: p.cycle, revision: Number(p.revision) };
+        const key = `${p.questId}:${p.cycle}`;
+        const pending = entry.dirty.get(key);
+        if (next.stepId !== p.stepId || next.status !== p.status) {
+          const row = await store.updateProgress(account, next, { cycle: p.cycle, expectedRevision: pending?.revision ?? Number(p.revision) });
+          next.revision = Number(row.revision); next.updatedAt = row.updated_at;
+          s.revision += next.revision - Number(p.revision);
+          entry.dirty.delete(key);
+          if (!entry.dirty.size) { for (const waiter of entry.waiters ?? []) waiter.resolve(); entry.waiters = []; }
+          if (next.status === 'done') {
+            s.completedQuests = [...new Set([...(s.completedQuests ?? []), next.questId])];
+            s.cooldowns = { ...s.cooldowns, [next.questId]: now() };
+          }
+        } else {
+          entry.dirty.set(key, { progress: next, revision: pending?.revision ?? Number(p.revision), at: pending?.at ?? performance.now() });
+          schedule(account, entry);
+        }
+        s.progress[s.progress.indexOf(p)] = next;
+      } else await store.saveProgress(account, result.progress, { cycle: p.cycle, expectedRevision: Number(p.revision) });
     }
     // Tutorial completion facts come only from a server adapter that verified all signals for this step.
     const tutorial = onboardingState(s.onboarding);
@@ -181,6 +264,8 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const transition = tutorialTransition(tutorial, { type: 'complete', stepId: tutorial.step, eventId: e.eventId });
       await store.saveOnboarding(account, transition.state, { expectedRevision: Number(s.onboarding?.revision ?? 0) });
     }
+    if (entry && !event.tutorialStep && !(e.target?.landmarkId && (event.kind === 'photo_pose' || event.kind === 'interact_service' && event.readBoard === true))) return copy(s);
+    if (entry) { await flushEntry(account, entry); sessions.delete(account); }
     return snapshot(account);
   }
   async function command(account, intent, ctx) {
@@ -188,11 +273,17 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
     if (!validateQuestIntent(intent)) fail('bad_request');
     rate(account);
     return serial(account, async () => {
+      await release(account);
       const receipt = `${account}:${ctx.sessionId ?? 'http'}:${intent.sessionRevision}:${intent.reqId}`, fingerprint = JSON.stringify(intent);
       const previous = replies.get(receipt);
       if (previous) { if (previous.fingerprint !== fingerprint) fail('bad_request'); return copy(previous.value); }
       const finish = async () => {
         const value = await snapshot(account);
+        if (db) {
+          const v = await version(account);
+          // A concurrent writer between the snapshot and version read must force reload.
+          if (Number(v?.revision) === value.revision) sessions.set(account, { session: ctx.sessionId, s: copy(value), jobs: Number(v.jobs), dirty: new Map(), timer: null });
+        }
         replies.set(receipt, { fingerprint, value: copy(value) });
         if (replies.size > 1000) replies.delete(replies.keys().next().value);
         return value;
@@ -252,11 +343,38 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
   }
   return Object.freeze({
     command, reload,
-    async state(account, ctx) { guard(ctx); await store.enterOnboarding?.(account); return snapshot(account); },
-    observe(account, event, ctx) { guard(ctx); return serial(account, async () => apply(account, event, ctx, await snapshot(account))); },
+    flush(account) { return serial(account, () => release(account)); },
+    async close() { for (const account of [...sessions.keys()]) await serial(account, () => release(account)); },
+    async state(account, ctx) { guard(ctx); return serial(account, async () => { await release(account); await store.enterOnboarding?.(account); return snapshot(account); }); },
+    observe(account, event, ctx) {
+      guard(ctx);
+      const work = serial(account, async () => {
+        if (!db || !store.updateProgress) return { result: await apply(account, event, ctx, await snapshot(account)) };
+        const entry = await sessionState(account, ctx);
+        try {
+          const result = await apply(account, event, ctx, entry.s, entry);
+          if (!entry.dirty.size) return { result };
+          // Release the per-account queue while the short batch collects. The ACK
+          // waits for durable commit, so a crash loses zero acknowledged progress.
+          let resolve, reject;
+          const durable = new Promise((yes, no) => { resolve = yes; reject = no; });
+          (entry.waiters ??= []).push({ resolve, reject });
+          return { result, durable, entry };
+        } catch (error) {
+          if (entry.dirty.size && !error.code) entry.error = error;
+          else if (!entry.dirty.size) sessions.delete(account);
+          throw error;
+        }
+      });
+      return work.then(async ({ result, durable, entry }) => {
+        if (durable) { await durable; return copy(entry.s); }
+        return result;
+      });
+    },
     async catalog(account, ctx, version) {
       guard(ctx);
       if (version && version !== current.version) fail('not_eligible', 403);
+      await serial(account, () => release(account));
       const s = await snapshot(account), active = new Set(s.progress.filter(p => p.status === 'active').map(p => `${p.questId}:${p.version}`));
       const definitions = new Map([...archive.values(), ...s.progress.filter(p => p.status === 'active').map(find)].filter(Boolean).map(q => [`${q.id}:${q.version}`, q]));
       const quests = [...definitions.values()].filter(q => active.has(`${q.id}:${q.version}`) || current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour) }) && distance(ctx.position, targetPoint(q.giver, ctx)) <= 50);

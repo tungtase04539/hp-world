@@ -11,6 +11,7 @@ export async function register(app) {
     now: () => app.nowMs?.() ?? Date.now(),
     resolveTarget: (target, ctx) => app.has('quest3Authority') ? app.get('quest3Authority').resolveTarget(target, ctx) : null });
   app.provide('quest3', engine);
+  app.onStop?.(() => engine.close());
 
   async function identity(req) {
     if (app.config.quest3?.enabled !== true) throw httpError(404, 'unsupported');

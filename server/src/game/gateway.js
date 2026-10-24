@@ -1029,6 +1029,7 @@ export function register(app) {
       const d = conn.data;
       const s = d && d.session;
       if (s && s.conn === conn && !d.kicked && s.state !== 'closed') S.toLimbo(s);
+      if (s && app.has('quest3')) app.get('quest3').flush(s.accountId).catch(e => log.error('quest flush failed', { err: e.message }));
       app.bus.emit('conn:close', { conn, code });
     },
   };
