@@ -302,6 +302,17 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
   vẫn hiện), `matrixAutoUpdate = false` + `matrixWorld.copy(matrix)` (sau freezeStatic không ai tính lại ma trận vật tĩnh —
   quên dòng này băng nằm ở gốc toạ độ).
 
+### 5.7 Nhân vật N1 bằng Meshy API (24/10/2026, thử nghiệm local)
+
+- Công cụ `tools/ai/meshy.mjs`: key chỉ đọc từ `C:/Users/Admin/.meshy/key` trong mã, Bearer header; kiểm balance trước mỗi POST, sổ ngoài Git `C:/Users/Admin/hp-world-work/meshy/spend.jsonl`, trần cứng 600 credit. Timeout/5xx POST không gửi lại; sau ≥1 phút liệt kê task mới nhất và nhận lại ID. Tải mọi URL kết quả ngay, tài sản API chỉ giữ tối đa 3 ngày.
+- Đã đọc tài liệu vào `meshy/MESHY_NOTES.md`, giấy phép gói trả phí và rig/animation tích hợp vào `meshy/LICENSE_NOTE.md`; catalog thật 678 động tác ở `meshy/docs/animation-library-live.json`. Tài liệu webapp có bảng phí cũ khác API; dùng phí API và điều khoản hiện hành.
+- So mỗi giới tính A = multi 4 góc / geometry 2K, B = single front / geometry 4K; Meshy 7.1, base color 8K (PBR 4K), PBR bật, không remesh lúc sinh, A-pose. Mỗi bản 40 credit. Ảnh concept gốc tách riêng, nền trơn 1024²; phóng ảnh không sinh thêm chi tiết. Bản gốc và ảnh nằm ngoài Git ở `meshy/`.
+- Pipeline `tools/char/meshy/`: prepare → generate → render/so bằng mắt → selection → remesh trước rig → animation → export full/lite → validator → so ảnh/preview. Rig 5, remesh 5, animation 3 credit/động tác. Remesh giữ texture, UV unwrap chỉ khi cần; không remesh sau rig qua API vì có thể mất skin. Blender decimate lite giữ vertex groups/skin.
+- Full ≤30k tam giác, PNG 2048; lite ≤15k, PNG 1024; không nén ảnh lossy. Clip Meshy là một GLB có skin và nhiều animation; ánh xạ tên xương phải kèm rest transforms trước retarget, không chỉ đổi tên để tái sử dụng quaternion.
+- Bẫy đã gặp thật: Remesh yêu cầu 30k trả nam 30.979; export phải đếm thực. Animation GLB làm rơi normal/metallic/roughness: khôi phục material PNG của bản rig sau khi xác nhận UV và index đúng thứ tự không đổi. Tên clip thực là key (`Casual_Walk`, `Run_02`...), không phải nhãn catalog có dấu cách. Export tangents, giữ 4 trọng số lớn nhất và chuẩn hoá; đưa mesh thành scene root với matrix_world giữ nguyên để validator không cảnh báo.
+- Rig quan sát có 24 xương, không có ngón tay/mắt/hàm; ánh xạ 22 xương thân sang N1 55 xương, 2 helper đầu không ghép. Spine Meshy `Hips → Spine02 → Spine01 → Spine → neck` ứng với N1 `Hips → Spine → Spine1 → Spine2 → Neck`. Bảng và rest matrices: `tools/char/meshy/README.md`, script `bone_map.py`, JSON đầy đủ ngoài Git.
+- Lệnh tái hiện: `tools/char/meshy/commands.sh`. Preview dùng `tools/char/preview.html` qua server local ánh xạ asset ngoài repo, chỉ cổng 9560–9579; khóa `tools/qa/gpulock.mjs` riêng dgpu/igpu, đóng Chrome/server trong finally. Không push/phát hành, không commit ảnh/GLB nặng.
+
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
 Chuẩn chất lượng = cầu Hoàng Văn Thụ (`js/bridges.js`): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu canvas tự vẽ, gộp theo
@@ -1597,6 +1608,14 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+### 24/10/2026 — N1 Meshy API, chỉ local (char-n1)
+
+- So 4 bản thật Meshy 7.1: nam chọn B single 4K geometry, nữ chọn A multi 4 góc 2K geometry; cùng base color 8K/PBR 4K/A-pose. Hai lần Retexture 8K không cải thiện đủ, giữ bản gốc. 12 task hoàn tất, **258 credit**, balance **2.842**, dư trần **342/600**; sổ và receipt/ảnh/GLB ngoài Git ở `C:/Users/Admin/hp-world-work/meshy/`.
+- Mỗi giới tính: full **29.900 tam giác / PNG 2048**, lite **14.900 / PNG 1024**, **24 xương, 8 clip** Idle/Walk/Run/Wave/Phone/Sit/SitDown/Stand. Cả 4 GLB Khronos validator **0 lỗi, 0 cảnh báo**; phục hồi PBR bị API Animation làm rơi bằng material PNG của bản rig sau kiểm UV/index. Ánh xạ **22** xương sang N1, thiếu **33** xương ngón tay/mắt/hàm; `Spine02` Meshy ứng với `Spine` N1.
+- Preview `tools/char/preview.html` qua gpulock trên RTX 4060 + Radeon 890M, cổng 9560: cả full/lite khoảng **16,7 ms/khung**, **3 draw call** cho cặp nam/nữ + nền trong bộ đếm renderer; anim + cập nhật xương khoảng **0,127–0,239 ms/khung** ở các cảnh line. Đây là requestAnimationFrame giới hạn khoảng 60 Hz, không phải GPU timer/FPS tối đa. Đã xác nhận adapter thật, đủ 8 clip, không page error; Chrome/server của cả hai lượt đều đã đóng.
+- Ảnh thật: `C:/Users/Admin/hp-world-work/char/meshy_compare.jpg` và `meshy_anim_sheet.jpg`; 48 khung chuyển động + 10 góc/cận mặt bản chọn. Meshy có khối áo/cổ/mặt bên và đường nối cổ liên tục hơn Hunyuan LAI; mặt 2048 mềm/lệch nét concept, hoa văn nách kéo khi giơ tay, ngón tay thô, tóc nữ còn mảng sai màu/sợi mảnh cắt qua mặt và đuôi tóc cứng. **Dùng thử ở khoảng cách chơi; chưa chốt cho nhân vật chính cận cảnh.**
+- Công cụ `tools/ai/meshy.mjs` + `tools/char/meshy/`: chống tạo trùng cùng intent trong mutex, giữ đủ credit chưa quyết toán, kiểm phụ thuộc task khi resume, tải `.part` rồi đổi tên nguyên tử và manifest SHA256. 17 kiểm thử offline; đã xử lý các phát hiện review độc lập. Không push/phát hành, không commit asset nặng, không xoá file sinh ra.
 
 - **2026-10-24 (N1 texture LAI / char-n1, nền `2024ebb`)**:
   Dùng nguyên `../h3d/out/N1_*_paint_2048.png` và GLB Paint, **không chạy lại Paint,
