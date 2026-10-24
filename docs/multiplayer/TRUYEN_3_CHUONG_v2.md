@@ -86,7 +86,7 @@ Lưu ý tích hợp: các node `start`, `end` và các ID quest/step/dialogue/NP
 
 **Node `start` — Cô Mận:**
 
-> Khoan ?i ??, ch?u. C? m?u gi?y c? tu?t kh?i b?ng, nh? ch?a mu?n ???c c?t ?i.
+> Khoan đã, cháu. Có mẩu giấy cứ tuột khỏi bảng, như chưa muốn được cất đi.
 > EN: Wait a moment. This scrap keeps slipping off the board, as if it is not ready to be put away.
 
 - **Người chơi** (`ask_object`): Hình đèn thiếu nét có phải dấu riêng không?
@@ -1339,7 +1339,7 @@ _Ghi chú dữ kiện: nhân vật, cuốn sổ và các việc nhỏ đều hư
 
 - **Người chơi** (`compare`): Cháu muốn đọc lời đầu khi ghép đủ sổ.
   EN: I would like to read the opening note once the book is whole.
-  → `notice` — **Cô Mận:** Nh? h?t l?n l? ch? h?n. B?c Tr?c gh?p s? ? kho?ng c?ng c?ng; c? mang s? v? ga sau bu?i ?y.
+  → `notice` — **Cô Mận:** Nhà hát lớn là chỗ hẹn. Bác Trực ghép sổ ở khoảng sân chung; cô mang sổ về ga sau buổi ấy.
   EN: We meet outside the Opera House. Mr. Truc binds the pages in the public space; I bring the book back to the station.
 
 **Node `person` — Cô Mận:**
@@ -1349,12 +1349,12 @@ _Ghi chú dữ kiện: nhân vật, cuốn sổ và các việc nhỏ đều hư
 
 - **Người chơi** (`listen`): Cháu giao trang 7, cô đánh dấu đã nhận nhé.
   EN: Here is page 7. Please mark it as received.
-  → `notice` — **Cô Mận:** Nh? h?t l?n l? ch? h?n. B?c Tr?c gh?p s? ? kho?ng c?ng c?ng; c? mang s? v? ga sau bu?i ?y.
+  → `notice` — **Cô Mận:** Nhà hát lớn là chỗ hẹn. Bác Trực ghép sổ ở khoảng sân chung; cô mang sổ về ga sau buổi ấy.
   EN: We meet outside the Opera House. Mr. Truc binds the pages in the public space; I bring the book back to the station.
 
 **Node `notice` — Cô Mận:**
 
-> Nh? h?t l?n l? ch? h?n. B?c Tr?c gh?p s? ? kho?ng c?ng c?ng; c? mang s? v? ga sau bu?i ?y.
+> Nhà hát lớn là chỗ hẹn. Bác Trực ghép sổ ở khoảng sân chung; cô mang sổ về ga sau buổi ấy.
 > EN: We meet outside the Opera House. Mr. Truc binds the pages in the public space; I bring the book back to the station.
 
 - **Người chơi** (`take_task`): Cháu tới Nhà hát lớn xem sổ rồi về ga.

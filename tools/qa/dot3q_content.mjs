@@ -19,6 +19,8 @@ const localized = (x, where) => {
   if (!x || typeof x.vi !== 'string' || !x.vi.trim() || typeof x.en !== 'string' || !x.en.trim()) fail(where, 'thiếu VI/EN');
   else for (const [lang, value] of Object.entries(x)) {
     if (value.length > 280) fail(where, `${lang} quá 280 ký tự`);
+    // Dấu tiếng Việt bị thay bằng "?" khi tác tử ghi tệp qua bảng mã ANSI (gặp 24/10: "Khoan ?i ??, ch?u").
+    if (/\p{L}\?\p{L}|\?\?|(?:^|\s)\?\p{L}/u.test(value)) fail(where, `${lang} mất dấu (ký tự bị thay bằng "?")`);
     const hit = brandWatchHit(value);
     if (hit) fail(where, `${lang} chứa thương hiệu ${hit}`);
     if (/\b(?:phone number|home address|school address|social media|real money|gambling)\b/i.test(value) || /(?:số điện thoại|địa chỉ nhà|địa chỉ trường|mạng xã hội|cờ bạc)/i.test(value)) fail(where, `${lang} chứa chủ đề riêng tư/nhạy cảm`);
