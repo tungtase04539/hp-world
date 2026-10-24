@@ -34,3 +34,16 @@ export function chooseSpawn(world, char, rand = Math.random, fp = FP, radius = F
   const p = pickSpawn(counts, rand);
   return { x: p.x, z: p.z, yaw: p.yaw, id: p.id };
 }
+
+
+// Quest onboarding selects a public station only for characters without a saved
+// position. Meet/place intent and returning players retain the existing rules.
+export function chooseQuest3Spawn(world, char, station, enabled, rand = Math.random, fp = FP, radius = FP_RADIUS) {
+  if (enabled === true && !char && station?.reachable === true && station.public === true && savedSpawnOk(station.x, station.z)) {
+    const free = !fp || fp.free(station.x, station.z, CLEAR_M);
+    const point = free ? station : relocate(fp, station.x, station.z, 12);
+    if (point && savedSpawnOk(point.x, point.z) && Math.hypot(point.x - station.x, point.z - station.z) <= 12)
+      return { x: point.x, z: point.z, yaw: 0, id: 'tutorial_station' };
+  }
+  return chooseSpawn(world, char, rand, fp, radius);
+}

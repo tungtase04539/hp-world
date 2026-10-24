@@ -24,7 +24,7 @@ import { canPlay, isMinor, msUntilVnMidnight } from '../../../js/shared/safety.j
 import { SPAWNS, SPAWN_JITTER_M } from '../../../js/shared/spawns.js';
 import { httpError } from '../http/router.js';
 import { createTicketer } from '../game/tickets.js';
-import { chooseSpawn } from '../game/spawn.js';
+import { chooseQuest3Spawn } from '../game/spawn.js';
 import { AUTH_ERR } from './auth.js';
 
 const placeById = (id) => (typeof id === 'string' ? SPAWNS.find((s) => s.id === id) || null : null);
@@ -119,8 +119,9 @@ export function register(app) {
         // D2-10: a saved position the city data has built over → id 'relocated' (nearest free spot, §2.5). The config
         // key lands with D2-1; read it as config.relocateRadiusM ?? 60 meanwhile (Sóng A). resume/meet/place never come here.
         const fp = app.has('footprints') ? app.get('footprints') : null;
-        const normal = chooseSpawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw },
-          Math.random, fp, app.config.relocateRadiusM ?? 60);
+        const station = app.has('quest3World') ? app.get('quest3World').resolveTarget({ landmarkId: 'station' }) : null;
+        const normal = chooseQuest3Spawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw },
+          station, app.config.quest3?.enabled === true, Math.random, fp, app.config.relocateRadiusM ?? 60);
         sp = ignoredMeet ? { ...normal, id: 'meet_ignored' } : normal;
       }
       // The gateway loads characters.pos_* at HELLO, so a used link/place is saved BEFORE the ticket is issued

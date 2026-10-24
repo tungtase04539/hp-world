@@ -1611,6 +1611,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-24 (DOT3Q Wave F D3-13 spawn):** With QUEST3 enabled, a character with no saved position starts at the reachable public station anchor in both join hint and HELLO. Footprint clearance can relocate at most 12 m so T0 still observes station arrival. Returning saved positions, resume and explicit meet/place choices keep existing spawn rules. Job evidence maps prune expired contracts and retain at most 64 per live session.
+
+
 - **2026-10-24 (DOT3Q Wave F D3-12):** Five public job bridges now issue server routes and require accepted-state evidence: shipper, guide, street stall (prepare then NPC serve), photographer (framing intention validated against catalog landmark bearing; metadata does not attest physical camera), musician (31 server-timed beats 2-3 seconds apart, at least 60 seconds per anchor). POST /v1/jobs3/work accepts only fixed action intentions, never client reward/time/position. Seat/region jobs have no funded plan until their independent adapters ship, even with config flags accidentally enabled. Work is bound to session/correction epoch/contract acceptance; repeated request IDs cannot add beats. Real server-world/PGlite tests pay each of five jobs once, reject missing seat/region proof and test ordering, stale states, correction, framing and rhythm. Paid Shipper completion invokes a shared post-commit callback for trusted T10 job_done through both HTTP and WS; replay rechecks durable wage and retries tutorial delivery without a second payment. Verify: node --test server/test/jobs3.test.js server/test/quest3_world.test.js.
 
 

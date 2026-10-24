@@ -98,7 +98,10 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     const plan = planJob(account, { jobId: contract.job_id, level });
     if (!plan || !Number.isFinite(start) || start > t) return null;
     let w = r.work.get(contract.offer_id);
-    if (!w) { w = { index: 0, beat: 0, at: 0, start, epoch: s.corrEpoch, seen: new Map() }; r.work.set(contract.offer_id, w); }
+    if (!w) {
+      for (const [id, old] of r.work) if (old.expiresAt <= t) r.work.delete(id);
+      if (r.work.size >= 64) r.work.delete(r.work.keys().next().value);
+      w = { expiresAt: new Date(contract.expires_at ?? t + 600000).getTime(), index: 0, beat: 0, at: 0, start, epoch: s.corrEpoch, seen: new Map() }; r.work.set(contract.offer_id, w); }
     if (w.start !== start || w.epoch !== s.corrEpoch) return null;
     if (w.seen.has(intent.reqId)) return w.seen.get(intent.reqId);
     const p = plan.route[w.index];

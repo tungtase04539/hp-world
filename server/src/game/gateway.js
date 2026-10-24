@@ -27,7 +27,7 @@ import { vmaxOf, clampY, isMountedMode } from '../../../js/shared/move.js';
 import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
 import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
-import { chooseSpawn } from './spawn.js';
+import { chooseQuest3Spawn } from './spawn.js';
 import { registerChannels } from './channels.js';
 import { performTutorial3 } from './tutorial3_world.js';
 import { createQuest3Store } from './quest3_store.js';
@@ -503,7 +503,8 @@ export function register(app) {
     // §2.5 / D2-10: a position /v1/join just chose and wrote (meet link / #khu= place) is never relocated — the joiner
     // must land where the link points even next to a wall.
     const relocateR = joinIntent && joinIntent.kind ? 0 : (Number.isFinite(config.relocateRadiusM) ? config.relocateRadiusM : 60);
-    const sp = chooseSpawn(S.world, c.x == null ? null : { x: c.x, z: c.z, yaw: c.yaw }, Math.random, undefined, relocateR);
+    const sp = chooseQuest3Spawn(S.world, c.x == null ? null : { x: c.x, z: c.z, yaw: c.yaw },
+      questWorld()?.resolveTarget?.({ landmarkId: 'station' }), config.quest3?.enabled === true, Math.random, undefined, relocateR);
     // Đợt 2 D2-7: a FRESH session gets its channel now — synchronously, right after the last await and before its first
     // snapshot. RESUME and takeover keep the channel of the session object that survived.
     if (chSvc) chSvc.assignFresh(s, sp.x, sp.z, joinIntent);
