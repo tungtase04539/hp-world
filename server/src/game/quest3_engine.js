@@ -33,7 +33,7 @@ export function questCycle(q, now) {
 
 export function validateQuestIntent(b) {
   if (!own(b, ['reqId', 'kind', 'targetId', 'optionId', 'sessionRevision']) || !int(b.reqId, 65535) || !int(b.sessionRevision) || typeof b.targetId !== 'string' || !KEY.test(b.targetId)) return false;
-  return ['start', 'claim', 'skip', 'skipAll', 'talk', 'photo', 'read', 'choice'].includes(b.kind) && (b.optionId === undefined || typeof b.optionId === 'string' && ID.test(b.optionId));
+  return ['start', 'claim', 'skip', 'skipAll', 'talk', 'photo', 'read', 'choice', 'tutorial'].includes(b.kind) && (b.optionId === undefined || typeof b.optionId === 'string' && ID.test(b.optionId));
 }
 
 function onboardingState(row) {
@@ -156,7 +156,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         { playLandmarks, position: ctx.position, now: event.serverAt, enteredAt: event.enteredAt, corrected: event.corrected, teleported: event.teleport });
       if (next.length > stamps.length) await store.addStamp(account, e.target.landmarkId);
     }
-    for (const p of s.progress.filter(p => p.status === 'active')) {
+    for (const p of s.progress.filter(p => p.status === 'active' && !event.tutorialStep)) {
       const q = find(p);
       if (!q) fail('service_unavailable', 503); // Missing historical content must never silently upgrade an active quest.
       const step = q.steps.find(t => t.id === p.stepId);
@@ -243,15 +243,16 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         const d = current.data.dialogues?.dialogues.find(d => d.id === q?.dialogueId);
         if (!d || !chooseDialogue(d, ctx.dialogueNode, intent.optionId, { state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour) } })) fail('not_eligible', 403);
       }
-      const event = await ctx.perform(intent);
+      const event = await ctx.perform(intent, onboardingState(s.onboarding));
       if (!event) fail('not_eligible', 403);
+      if (event.tutorialPending === true) return finish();
       await apply(account, event, ctx, s);
       return finish();
     });
   }
   return Object.freeze({
     command, reload,
-    async state(account, ctx) { guard(ctx); return snapshot(account); },
+    async state(account, ctx) { guard(ctx); await store.enterOnboarding?.(account); return snapshot(account); },
     observe(account, event, ctx) { guard(ctx); return serial(account, async () => apply(account, event, ctx, await snapshot(account))); },
     async catalog(account, ctx, version) {
       guard(ctx);

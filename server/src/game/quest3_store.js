@@ -50,7 +50,7 @@ export function createQuest3Store(db) {
         db.query(`SELECT quest_id AS "questId",cycle,quest_version AS version,status,step_id AS "stepId",counters,choices,event_ids AS "eventIds",revision,updated_at AS "updatedAt",claimed_at AS "claimedAt" FROM quest_progress WHERE account_id=$1 ORDER BY updated_at DESC LIMIT $2`, [accountId, limit]),
         db.query('SELECT job_id,xp,level FROM job_levels WHERE account_id=$1', [accountId]),
         db.query(`SELECT id,offer_id,job_id,status,route,expires_at,revision FROM job_contracts WHERE account_id=$1 AND status IN ('offered','accepted') ORDER BY expires_at LIMIT 100`, [accountId]),
-        db.one('SELECT step,skipped,finished,starter_granted_at,appearance_pending,revision FROM onboarding WHERE account_id=$1', [accountId]),
+        db.one('SELECT step,skipped,finished,starter_granted_at,appearance_pending,revision,started_at,completed_at FROM onboarding WHERE account_id=$1', [accountId]),
         db.query('SELECT landmark_id,stamped_at FROM passport_stamps WHERE account_id=$1 ORDER BY stamped_at', [accountId]),
         db.query('SELECT item_id,quantity FROM account_entitlements WHERE account_id=$1', [accountId]),
         db.one('SELECT balance,balance_version FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1', [accountId]),
@@ -111,6 +111,17 @@ export function createQuest3Store(db) {
       return db.tx(async q => { await lockAccount(q, accountId); return ledger(q, accountId, `start:${accountId}`, 'start_money', 150000); });
     },
 
+    // Idempotent first entry, including reconnects and server restarts. Revision zero
+    // keeps first intents compatible; all timestamps originate in PostgreSQL.
+    async enterOnboarding(accountId) {
+      return db.tx(async q => {
+        await lockAccount(q, accountId);
+        await q.query(`INSERT INTO onboarding(account_id,step,appearance_pending,started_at,history)
+          VALUES($1,0,true,now(),jsonb_build_array(jsonb_build_object('at',now(),'step',0,'skipped',0,'finished',false)))
+          ON CONFLICT(account_id) DO NOTHING`, [accountId]);
+      });
+    },
+
     async saveOnboarding(accountId, state, { expectedRevision = 0 } = {}) {
       const step = state?.step === null ? null : TUTORIAL_STEPS.findIndex(s => s.id === state?.step);
       assert((step === null || step >= 0) && Array.isArray(state?.skipped) && state.skipped.every(s => TUTORIAL_STEPS.some(t => t.id === s)) && typeof state.finished === 'boolean' && typeof state.appearancePending === 'boolean' && typeof state.starterGranted === 'boolean' && state.finished === (step === null) && (!state.finished || state.starterGranted) && int(expectedRevision, 0, 1_000_000_000), 'bad_onboarding');
@@ -124,12 +135,15 @@ export function createQuest3Store(db) {
         assert(!old || (skipped & old.skipped) === old.skipped, 'skipped_regression');
         const grant = state.starterGranted === true && !old?.starter_granted_at;
         if (grant) for (const item of STARTER_ITEMS) await entitlement(q, accountId, item);
-        const row = await q.one(`INSERT INTO onboarding (account_id,step,skipped,finished,starter_granted_at,appearance_pending,revision)
-          VALUES ($1,$2,$3,$4,$5,$6,1)
+        const row = await q.one(`INSERT INTO onboarding (account_id,step,skipped,finished,starter_granted_at,appearance_pending,revision,started_at,completed_at,history)
+          VALUES ($1,$2,$3,$4,$5,$6,1,now(),CASE WHEN $4 THEN now() END,
+            jsonb_build_array(jsonb_build_object('at',now(),'step',$2::smallint,'skipped',$3::integer,'finished',$4::boolean)))
           ON CONFLICT (account_id) DO UPDATE SET step=EXCLUDED.step,skipped=EXCLUDED.skipped,finished=EXCLUDED.finished,
             starter_granted_at=COALESCE(onboarding.starter_granted_at,EXCLUDED.starter_granted_at),
-            appearance_pending=EXCLUDED.appearance_pending,revision=onboarding.revision+1,updated_at=now()
-          RETURNING revision,starter_granted_at`, [accountId, step, skipped, state.finished, grant ? new Date() : old?.starter_granted_at ?? null, state.appearancePending]);
+            appearance_pending=EXCLUDED.appearance_pending,revision=onboarding.revision+1,updated_at=now(),
+            completed_at=COALESCE(onboarding.completed_at,CASE WHEN EXCLUDED.finished THEN now() END),
+            history=onboarding.history || EXCLUDED.history
+          RETURNING revision,starter_granted_at,started_at,completed_at`, [accountId, step, skipped, state.finished, grant ? new Date() : old?.starter_granted_at ?? null, state.appearancePending]);
         return { ...row, granted: grant };
       });
     },
