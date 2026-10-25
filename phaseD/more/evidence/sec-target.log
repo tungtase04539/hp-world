@@ -1,0 +1,25 @@
+▶ D10 durable clubs: rights, ledger, anti-abuse, competitions and seasons
+  ✔ create filtered badge, invite membership, no takeover or role escalation (294.7069ms)
+  ✔ donation atomic, replay survives restart, conflict rollback, insufficient money (56.1478ms)
+  ✔ weekly credit requires finished jobs after joining, once across retries; bound shop (193.2867ms)
+  ✔ linked accounts can rank on day one; unlinked rejected; checkpoints and epoch (206.301ms)
+  ✔ treasure cannot skip clues, once only, restart preserves progress (86.232ms)
+  ✔ photo ownership fail closed; no custom upload/reward injection (48.7646ms)
+  ✔ 14 day succession deterministic, no new-member seizure; seasons once and data remains (69.245ms)
+✔ D10 durable clubs: rights, ledger, anti-abuse, competitions and seasons (4072.1786ms)
+▶ D10 capacity, rank identity, votes, relay and automated settlement
+  ✔ ranked photo uses trusted image ownership, unique linked identity, one vote and no self-vote (127.8337ms)
+  ✔ relay scores delivery work during its 20 minute window, rejects fast claims, settles unattended once (107.637ms)
+  ✔ public leased frontage survives top-100 directory truncation (85.6694ms)
+  ✔ last membership slot serialized; upgrade and rent use fund ledger only; erasure transfers leadership (124.8438ms)
+✔ D10 capacity, rank identity, votes, relay and automated settlement (2994.7688ms)
+✔ D10 HTTP boundary: authentication, 16+, closed mic, moderation, no persisted chat body (3655.609ms)
+✔ SEC-AUDIT: Hội chặn số liên hệ ghép nhiều tin, kể cả đổi requestId và khoảng trắng (3067.062ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14925.174

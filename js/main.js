@@ -17,6 +17,7 @@ import { createVehicles } from './vehicles.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries } from './npcs.js';
 import { createNpc4 } from './npc4.js';
+import { setNpcTalkContext } from './npc_talk_runtime.js';
 import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js';
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
@@ -34,8 +35,11 @@ import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/ind
 import { initGameHUD } from './ui/game-hud.js';
 import { initResident } from './coach/runtime.js';
 import { initPhone } from './phone/registry.js';
+import { initHome } from './home.js';
+import { initInteriors } from './interior/index.js';
 import { installPhoneApps } from './phone/apps.js';
 import { registerWallet } from './phone/wallet.js';
+import { registerQuanPhone,initQuanWorld } from './phone/quan.js';
 import { registerMessages } from './phone/messages.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
@@ -316,6 +320,12 @@ const { vehicles, update: updateVehicle, spawn: spawnVehicle, cosmetic: cosmetic
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
 const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
+setNpcTalkContext(() => {
+  const active = quest3UI?.phoneSnapshot?.().progress?.find(p => p.status === 'active');
+  return { weather:weather.current, newPlayer:!_hadProgress, riding:!!pState.mounted,
+    quest:active?.questId ?? active?.id ?? (quests.quests.flowers > 0 && quests.quests.flowers < quests.quests.FLOWER_GOAL ? 'flowers'
+      : quests.discoveredCount() > 0 && !quests.quests.allDone ? 'explore' : undefined) };
+});
 let npc4 = null;
 if (NPC4_ON) {
   try { npc4 = await createNpc4({ scene, world, footprints: fp, points: publicQuestSpots, named: npcs, tier: TIER, radius: PLAY_RADIUS,
@@ -548,7 +558,7 @@ function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
 function mount(v) {
   pState.mounted = v;
   v.mounted = true;
-  player.ride?.(v.type === 'motorbike');
+  player.ride?.(v.type === 'motorbike' || v.type === 'bike', { type: v.type === 'bike' ? 'bike' : 'scooter' });
   v.mesh.traverse((o) => { o.frustumCulled = false; });   // xe đang cưỡi không được cull (nhấp nháy khi lái)
   player.sit(true);
   consumeJump();
@@ -711,6 +721,13 @@ function updateMounted(dt, time) {
   // thành "nằm bẹp ra đất cạnh xe" (user báo). Người thật chỉ ngả theo xe một phần.
   player.group.rotation.x = Math.max(-0.3, Math.min(0.3, v.pitch ?? 0));
   player.group.rotation.z = Math.max(-0.62, Math.min(0.62, v.lean ?? 0));   // trước kẹp 0,45 → lệch khỏi xe ~10° khi xe nghiêng 0,62
+  // Rotate around the seat, rather than the avatar's ground origin.
+  _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyQuaternion(v.mesh.quaternion).add(v.pos);
+  player.group.position.copy(_seat);
+  player.group.position.sub(_seat.set(0, .86, 0).applyQuaternion(player.group.quaternion));
+  pState.pos.copy(player.group.position);
+  if (v.type === 'motorbike' || v.type === 'bike') player.ride?.(true, {
+    type: v.type === 'bike' ? 'bike' : 'scooter', steer: v.steerAngle || 0, crank: v.crankA, stopped: Math.abs(v.vel) < .12 });
 }
 
 // ============ Tư thế do module Đợt 1 đặt (D1-2/§2.9) ============
@@ -725,10 +742,11 @@ function applyPose(p) {
   pState.vy = 0;
   pState.onGround = true;
   if (Number.isFinite(p.yaw)) { pState.yaw = p.yaw; player.group.rotation.y = p.yaw; }
-  player.group.rotation.x = 0;
-  player.group.rotation.z = 0;
+  player.group.rotation.x = p.pitch || 0;
+  player.group.rotation.z = p.lean || 0;
   player.group.position.copy(pState.pos);
   player.sit(!!p.sit);
+  player.ride?.(!!p.riding, { passenger: true });
   pState.sit = !!p.sit;
   _poseActive = true;
 }
@@ -737,6 +755,7 @@ function clearPose() {
   _poseActive = false;
   pState.sit = false;
   player.sit(false);
+  player.ride?.(false);
 }
 
 // ============ Tương tác ============
@@ -771,6 +790,7 @@ function nearestInteraction() {
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 function handleInteract() {
+  if (gameCtx.interior?.active || gameCtx.home?.active) return;
   if (isMinigameOpen()) return;
   if (ui.isDialogueOpen()) { ui.advanceDialogue(); return; }
   if (ui.isInfoOpen() || ui.isHelpOpen()) { ui.closeTopModal(); return; }   // E cũng đóng bảng Hướng dẫn
@@ -802,6 +822,7 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
   scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam, npc4,
+  openFoodMinigame:openMinigame, completeFood:quests.completeFood,
   dismountNow: () => { if (!dismount()) forceDismount(); },
   vehicleApi: {
     cosmetic: cosmeticVehicle, remove: removeVehicle,
@@ -822,9 +843,13 @@ const gameCtx = {
 initPhone({ game: gameCtx, keys: releaseKeys });
 installPhoneApps();
 registerWallet(registerPhoneApp);
+registerQuanPhone(registerPhoneApp);
+initQuanWorld(gameCtx);
 registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);
 initLife2(gameCtx);
+initInteriors(gameCtx);
+initHome(gameCtx);
 gameCtx.clubVoice={join:result=>net?.voice?.joinClub(result)};
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
@@ -1047,6 +1072,13 @@ function animate(ts) {
   if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (gameCtx.interior?.active || gameCtx.home?.active) {
+    net?.preFrame(dt);
+    net?.frame(dt, camera.position);
+    if (consumeEscape()) gameCtx.interior?.active ? gameCtx.interior.leave() : gameCtx.home.leave();
+    gameCtx.interior?.active ? gameCtx.interior.render(renderer) : gameCtx.home.render(renderer);
+    return;
+  }
   trafficClockMs = net?.weatherClock?.()?.now ?? Date.now();
   if (!perfStatic) time += dt;
 
@@ -1237,6 +1269,7 @@ function animate(ts) {
   // Trước Start: chưa vẽ cho tới khi compileAsync xong (driver biên dịch song song, khung đầu không khựng giây) —
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
+  if (gameCtx.home?.active) { gameCtx.home.render(renderer); return; }
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   horizonCity.update(rcam, dayNight.night, dt);
   updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
@@ -1287,6 +1320,8 @@ window.__cine = cine;
 window.__hp = {
   life: qaAllowed() ? gameCtx.life : null,
   resident: qaAllowed() ? gameCtx.resident : null,
+  home: gameCtx.home,
+  interior: gameCtx.interior,
   d13,
   d13Occlusion,
   weather,

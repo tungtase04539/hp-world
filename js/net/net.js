@@ -1822,6 +1822,26 @@ function build(deps) {
 
       }catch{return {ok:false,error:'network'};}
     },
+    async interior(path='',body,expectedAccount=session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live'||session.account?.id!==expectedAccount)return {ok:false,error:'offline'};
+        const token=await session.accessToken();
+        if(!token||session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const res=await fetch(cfg.http+'/v1/interiors'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(1800)});
+        const data=await res.json();if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      }catch{return {ok:false,error:'network'};}
+    },
+    async home(path='',body,expectedAccount=session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live'||session.account?.id!==expectedAccount)return {ok:false,error:'offline'};
+        const token=await session.accessToken();
+        if(!token||session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const res=await fetch(cfg.http+'/v1/homes'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(1800)});
+        const data=await res.json();if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      }catch{return {ok:false,error:'network'};}
+    },
     async economy(method = 'GET', body, expectedAccount = session.account?.id) {
       try {
         if(mode !== 'online' || conn !== 'live') return {ok:false,error:'offline'};
@@ -1850,6 +1870,15 @@ function build(deps) {
         const r=await fetch(cfg.http+'/v1/clubs/gallery/'+encodeURIComponent(eventId),{headers:{authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)}),data=await r.json();
         return {...data,ok:r.ok,gallery:data.gallery?.map(p=>({...p,url:new URL(p.url,cfg.http).href}))};
       } catch {return {ok:false,error:'network'};}
+    },
+    async quan(body) {
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        const account=session.account?.id,token=await session.accessToken();
+        if(!token||account!==session.account?.id)return {ok:false,error:'account_changed'};
+        const r=await fetch(cfg.http+'/v1/quan'+(body?'/command':''),{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
+        return {...await r.json(),ok:r.ok};
+      }catch{return {ok:false,error:'network'};}
     },
     async club(body) {
       try {

@@ -1,0 +1,18 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Nhà — kiểm nội bộ</title>
+<link rel="stylesheet" href="../../css/uikit.css"><link rel="stylesheet" href="../../css/phone.css">
+<script type="importmap">{"imports":{"three":"../../lib/three.module.js","three/addons/":"../../lib/jsm/"}}</script>
+<body style="margin:0;background:#adc9c5"><div id="toast" role="status" style="position:fixed;top:8px;left:8px;z-index:999;background:#092a2e;color:#fff3db;padding:8px"></div><script type="module">
+import * as THREE from 'three';
+import {initHome} from '../../js/home.js';
+import {initPhone,openPhone} from '../../js/phone/registry.js';
+import {installPhoneApps} from '../../js/phone/apps.js';
+import {registerWallet} from '../../js/phone/wallet.js';
+import {registerPhoneApp} from '../../js/phone/registry.js';
+const f=window.homeFixture;
+const request=async(path,body)=>{try{const r=await fetch(f.origin+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+f.token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const data=await r.json();return r.ok?{ok:true,data}:{ok:false,error:data.error,status:r.status};}catch{return {ok:false,error:'network'};}};
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);document.body.append(renderer.domElement);
+window.game={renderer,tier:1,pState:{pos:{x:0,y:2,z:0}},ui:{toast:t=>document.getElementById('toast').textContent=t,registerModal(){}},net:f?{online:true,economyAccountId:()=>f.id,home:(path='',body)=>request('/v1/homes'+path,body),economy:(method,body)=>request('/v1/economy',body),social:{http:{friends:async()=>{const r=await request('/v1/friends');return {...r.data,ok:r.ok};}}}}:null};
+initPhone({game});installPhoneApps();registerWallet(registerPhoneApp);initHome(game);window.openPhone=openPhone;openPhone('home');
+function draw(){requestAnimationFrame(draw);if(game.home.active)game.home.render(renderer);}draw();
+window.addEventListener('resize',()=>renderer.setSize(innerWidth,innerHeight));
+</script></body></html>

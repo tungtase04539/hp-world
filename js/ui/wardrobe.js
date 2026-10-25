@@ -3,7 +3,7 @@
 // - Online: gửi ACTION.OUTFIT / ACTION.PROP cho MÁY CHỦ (trọng tài lưu characters.rp_outfit/rp_prop).
 // - Chơi một mình: lưu {outfit, prop} vào localStorage hp3d.rp, khôi phục lúc init.
 // - Mọi vùng chạm ≥ 48 px; đóng bằng Esc hoặc nút ✕; nhãn vi/en lấy từ dữ liệu dùng chung.
-import { on } from '../gamehooks.js';
+import { on, emit } from '../gamehooks.js';
 import { emoteById } from '../shared/emotes.js';
 import { OUTFITS, PROPS, RP_MIN_GAP_MS, outfitById, propById, roleplayOf } from '../shared/roleplay.js';
 import { ACTION, ACTION_RESULT } from '../shared/protocol.js';
@@ -39,7 +39,7 @@ function entitlementText() {
   };
   const lines = quest3Items.map(id => `${names[id]} — ${en ? 'entitlement saved, awaiting wardrobe availability' : 'đã giữ quyền nhận, chờ tủ đồ hỗ trợ'}`);
   const summary = passportSummary(quest3Stamps);
-  if (summary.count) lines.push(`${en ? 'Hai Phong passport' : 'Hộ chiếu Hải Phòng'}: ${summary.count}/${summary.total}${summary.title ? ` — ${en ? summary.title.en : summary.title.vi}` : ''}`);
+  if (summary.count) lines.push(`${en ? 'Hải Phòng passport' : 'Hộ chiếu Hải Phòng'}: ${summary.count}/${summary.total}${summary.title ? ` — ${en ? summary.title.en : summary.title.vi}` : ''}`);
   return lines.join('\n');
 }
 
@@ -165,8 +165,9 @@ function applyOutfit(id) {
   if (!o || id === cur.outfit || locked()) return false;
   const prev = cur.outfit;
   wear(o.id, cur.prop);
+  emit('npcTalkOutfitChanged');
   afterChange();
-  send(ACTION.OUTFIT, o.id, () => { if (cur.outfit === o.id) wear(prev, cur.prop); });
+  send(ACTION.OUTFIT, o.id, () => { if (cur.outfit === o.id) { wear(prev, cur.prop); emit('npcTalkOutfitChanged', false); } });
   return true;
 }
 function applyProp(id) {

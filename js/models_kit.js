@@ -467,12 +467,12 @@ function handlebar(K, hy, hz, gx, my, det) {
 export const BIKE_TYPES = ['scooter', 'underbone', 'bigscooter'];
 // tham số dáng ngồi theo kiểu xe (tay nắm trái, mặt yên, bàn chân) — dùng cho cả người lái lẫn ước lượng chỗ ngồi
 const RIDE = {
-  scooter: { seat: [0.8, -0.2], seat2: [0.83, -0.62], grip: [0.31, 1.06, 0.38], foot: [0.12, 0.32, 0.16], foot2: [0.2, 0.36, -0.42], lean: 0.08, hb: [1.06, 0.4, 0.27, 1.3] },
-  underbone: { seat: [0.84, -0.2], seat2: [0.86, -0.62], grip: [0.32, 1.06, 0.37], foot: [0.17, 0.3, 0.02], foot2: [0.2, 0.33, -0.45], lean: 0.16, hb: [1.05, 0.39, 0.28, 1.29] },
-  bigscooter: { seat: [0.87, -0.22], seat2: [0.91, -0.66], grip: [0.33, 1.12, 0.4], foot: [0.13, 0.4, 0.16], foot2: [0.2, 0.44, -0.46], lean: 0.06, hb: [1.12, 0.44, 0.29, 1.36] },
+  scooter: { seat: [0.8, -0.2], seat2: [0.83, -0.62], grip: [0.30, 1.06, 0.397], foot: [0.12, 0.32, 0.16], foot2: [0.2, 0.36, -0.42], lean: 0.08, hb: [1.06, 0.4, 0.27, 1.3] },
+  underbone: { seat: [0.84, -0.2], seat2: [0.86, -0.62], grip: [0.31, 1.05, 0.387], foot: [0.17, 0.3, 0.02], foot2: [0.2, 0.33, -0.45], lean: 0.16, hb: [1.05, 0.39, 0.28, 1.29] },
+  bigscooter: { seat: [0.87, -0.22], seat2: [0.91, -0.66], grip: [0.32, 1.12, 0.437], foot: [0.13, 0.4, 0.16], foot2: [0.2, 0.44, -0.46], lean: 0.06, hb: [1.12, 0.44, 0.29, 1.36] },
 };
 // det: 2 = xe đỗ gần (props, đủ chi tiết), 1 = xe chạy có người (giao thông gần), 0 = rút gọn
-export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false, det = rider === 'ride' ? 1 : 2 } = {}) {
+export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false, det = rider === 'ride' ? 1 : 2, handlebars = true } = {}) {
   if (lo) det = 0;
   const K = new Kit();
   const paint = { ch: CH.PAINT, r: 0.28 };
@@ -540,7 +540,7 @@ export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false
     // thùng sau (cổng TOPBOX — chỉ xe đỗ; xe chạy dùng bit này cho hàng chở)
     if (rider === 'none') K.add(slab([[-1.04, 0.95], [-0.68, 0.95], [-0.7, 1.2], [-0.82, 1.27], [-1.02, 1.24]], 0.42, 0, 0.04), { c: 0x2b2c2f, gate: OPT.TOPBOX + 1, r: 0.4 });
   }
-  handlebar(K, R.hb[0], R.hb[1], R.hb[2], R.hb[3], det);
+  if (handlebars) handlebar(K, R.hb[0], R.hb[1], R.hb[2], R.hb[3], det);
   // Mũ bảo hiểm treo gương (xe đỗ, cổng MIRRORHELM)
   if (rider === 'none') K.add(ell([R.grip[0] - 0.02, R.grip[1] - 0.12, R.grip[2] + 0.02], 0.125, 0.115, 0.145, 8, 4, 0, Math.PI * 0.6), { ch: CH.HELM, gate: OPT.MIRRORHELM + 1, r: 0.3 });
   if (rider === 'ride') {
@@ -557,6 +557,21 @@ export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false
   const g = K.build();
   g.userData.shadow = [0.42, 1.12, 0.5];
   return g;
+}
+// Same builder as the static/instanced traffic model; pivot is the steering stem.
+export function motorbikeHandlebarGeometry(type = 'scooter') {
+  const K = new Kit(), R = RIDE[type];
+  handlebar(K, R.hb[0], R.hb[1], R.hb[2], R.hb[3], 2);
+  return K.build();
+}
+export function riderContacts(type = 'scooter', passenger = false, steer = 0) {
+  if (type === 'bike') return { seat: [0, 1.04, -.18], grip: [.24, 1.02, .33],
+    foot: [.12, .38, -.12], pivot: .36, steer, passenger };
+  const r = RIDE[type] || RIDE.scooter, s = passenger ? r.seat2 : r.seat;
+  const foot = passenger ? r.foot2 : r.foot;
+  return { seat: [0, s[0] + .11, s[1] + (passenger ? 0 : type === 'bigscooter' ? .20 : .15)],
+    grip: [r.hb[2] + .03, r.hb[0], r.hb[1] - .003],
+    foot: [foot[0], foot[1] + .08, foot[2] - .04], pivot: r.hb[1], steer, passenger };
 }
 // LOD XA xe máy (+người lái): bóng dáng ~150 tam giác
 export function motorbikeFarGeometry({ rider = true } = {}) {

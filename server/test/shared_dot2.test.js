@@ -207,9 +207,9 @@ test('followVerdict D2: junk input → DENIED', () => {
 const BADGE_TABLE = [
   ['hoa_5', 'Người nhặt hoa phượng', 'Flame-flower picker'],
   ['hoa_10', 'Mùa phượng đỏ', 'Red flame season'],
-  ['an_ngon', 'Đã ăn món Hải Phòng', 'Tasted Hai Phong food'],
+  ['an_ngon', 'Đã ăn món Hải Phòng', 'Tasted Hải Phòng food'],
   ['dia_danh_5', 'Dạo phố Cảng', 'Port-city stroller'],
-  ['dia_danh_15', 'Thuộc đường Hải Phòng', 'Knows Hai Phong streets'],
+  ['dia_danh_15', 'Thuộc đường Hải Phòng', 'Knows Hải Phòng streets'],
   ['tron_ven', 'Khám phá trọn vẹn', 'Explored it all'],
 ];
 

@@ -11,7 +11,7 @@ const tr = (vi, en) => tx({ vi, en });
     T8: ['Đi bộ dự phòng qua mốc Đông/Nam (m): 0/0 → 12/8 → 24/0 → 12/−8 → 0/0 → 24/0. Quiz sau cùng; thử lại miễn phí.', 'Walking alternative, east/south (m): 0/0 → 12/8 → 24/0 → 12/−8 → 0/0 → 24/0. Then quiz; free retries.'],
     T9: ['Đi bộ dự phòng: biển ga → 24 m Đông → 32 m Đông, dừng.', 'Walking alternative: station sign → 24 m east → 32 m east, stop.'],
     T10: ['Lấy kiện ở ga, giao Bưu điện. Lương chỉ khi giao thật.', 'Collect at station, deliver at Post Office. Pay for real delivery.'],
-    T11: ['Dùng phiếu tại bàn Yến ở Hồ Tam Bạc.', 'Use voucher at Yen’s Tam Bac Lake desk.'],
+    T11: ['Dùng phiếu tại bàn Yến ở Hồ Tam Bạc.', 'Use the voucher at Yến’s desk by Hồ Tam Bạc (lake).'],
     T13: ['Đọc bảng ga đóng dấu, rồi mở hộ chiếu.', 'Read station sign for stamp, then open passport.'],
   };
 export function createPracticeUI({ ctx, solo, online, qnet, tutorial, render, openBook, openMenu }) {

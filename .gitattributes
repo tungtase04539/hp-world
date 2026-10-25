@@ -15,3 +15,7 @@ tools/qa/quan.sh text eol=lf
 
 tools/qa/tut_review.sh text eol=lf
 tools/qa/tut_online.sh text eol=lf
+tools/qa/merge_fixride.sh text eol=lf
+tools/qa/fixlamps*.sh text eol=lf
+tools/qa/merge_batch1.sh text eol=lf
+tools/qa/merge_en_polish.sh text eol=lf

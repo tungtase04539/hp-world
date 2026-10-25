@@ -18,7 +18,7 @@ const button = (host, label, run) => {
 const jobNames = {
   shipper: ['Shipper', 'Courier'], xeom: ['Xe ôm', 'Motorbike taxi'], taxi: ['Taxi', 'Taxi'],
   quancoc: ['Quán cóc', 'Street stall'], guide: ['Hướng dẫn viên', 'Tour guide'],
-  photographer: ['Thợ ảnh', 'Photographer'], fisher: ['Ngư dân Đồ Sơn', 'Do Son fisher'], musician: ['Nhạc công đường phố', 'Street musician'],
+  photographer: ['Thợ ảnh', 'Photographer'], fisher: ['Ngư dân Đồ Sơn', 'Đồ Sơn fisher'], musician: ['Nhạc công đường phố', 'Street musician'],
 };
 export function tutorialFromSnapshot(row) {
   if (!row) return { step: 'T0', skipped: [], finished: false };
@@ -168,7 +168,7 @@ export async function init(ctx) {
     }
     button(actions, copy('Sổ nhiệm vụ · Xem tất cả', 'Quest book · Show all'), openBook);
     button(actions, copy('Chơi truyện thành phố', 'Play the city story'), openStory).dataset.storyOpen = 'menu';
-    const photoButton=button(actions, copy('Chụp ảnh Phố Cảng', 'Pho Cang photography'), openPhoto);photoButton.prepend(icon('camera'));photoButton.dataset.coach='quest.photo';
+    const photoButton=button(actions, copy('Chụp ảnh Phố Cảng', 'Ph? C?ng photography'), openPhoto);photoButton.prepend(icon('camera'));photoButton.dataset.coach='quest.photo';
     button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
     button(actions, copy('Tắt gợi ý nhập môn', 'Turn off introduction hints'), () => { prefs(true); closeMenu(); });
     for (const id of JOB_IDS) {

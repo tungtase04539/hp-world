@@ -165,7 +165,7 @@ export function init(ctx) {
     const R = ra();
     const p = R && R.poseOf ? R.poseOf(S.seat.driver) : null;
     if (p && seatWorld(S.seat.kind || p.kind, S.seat.seat, p.x, p.y, p.z, p.yaw, _sp)) {
-      S.lastPose = { x: _sp.x, z: _sp.z, y: _sp.y - 0.86, yaw: p.yaw, sit: true };
+      S.lastPose = { x: _sp.x, z: _sp.z, y: _sp.y - 0.86, yaw: p.yaw, sit: true, riding: S.seat.kind === 'motorbike' };
     }
     return S.lastPose;
   });

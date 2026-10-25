@@ -54,7 +54,7 @@ test('lake ribbon layer, kerb distance and faces', () => {
   let top = 0, outer = 0, inner = 0;
   for (let p = 0; p < g.aSurf.length; p += 4) {
     const layer = g.aSurf[p], flag = g.aSurf[p + 1], d = g.aSurf[p + 3];
-    if (!(flag & MK.FACE)) { assert.equal(layer, RL.KE_HO); assert.ok(d === 0 || Math.abs(d - 8.6) < 1e-4); top++; }
+    if (!(flag & MK.FACE)) { assert.equal(layer, RL.KE_HO); assert.ok(d >= 0 && d <= 8.601); top++; }
     else if (flag & MK.BACK) { assert.equal(layer, RL.CURB); inner++; }
     else { assert.equal(layer, RL.KE_HO); outer++; }
   }

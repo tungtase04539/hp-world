@@ -1,6 +1,7 @@
 {
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
+    {"glob":"assets/uikit/icons/home.svg","why":"Original LD-HOME phone app icon"},
     {"glob":"assets/uikit/avatars/male.svg","why":"D12b original player portrait, generated with UI kit"},
     {"glob":"assets/uikit/avatars/female.svg","why":"D12b original player portrait, generated with UI kit"},
     {
@@ -50,6 +51,10 @@
     {
       "glob": "index.html",
       "why": "trang game (importmap three → lib/, nạp js/main.js, css/style.css, manifest.json)"
+    },
+    {
+      "glob": "cam-nang/index.html",
+      "why": "cẩm nang cư dân mới song ngữ, trang tĩnh dẫn từ trang đầu và điện thoại"
     },
     {
       "glob": "css/**/*.css",
@@ -1484,6 +1489,14 @@
   ],
   "provenanceAcknowledged": [
     {
+      "path": "js/guide.js",
+      "tokens": [
+        {"text":"liên kết Google để giữ nhân vật", "maxHits":1},
+        {"text":"link Google to keep your character", "maxHits":1}
+      ],
+      "why": "Chủ dự án yêu cầu cẩm nang giải thích đúng cách lưu nhân vật bằng dịch vụ đăng nhập; đây là chữ hướng dẫn tài khoản, không phải nguồn ảnh hoặc logo."
+    },
+    {
       "path":"js/ui/game-hud.js",
       "tokens":[
         {"text":"Lưu nhân vật · Google / mã khôi phục","maxHits":1},
@@ -1757,6 +1770,10 @@
       "path": "js/brand.js",
       "tokens": [
         {
+          "text": "if($(\"brandGoogleLabel\"))",
+          "maxHits": 1
+        },
+        {
           "text": "ang=lang;if($(\"brandGoogleLabel\"))$(\"brandGoog",
           "maxHits": 1
         },
@@ -1982,6 +1999,11 @@
   ],
   "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",
   "signTextAllowed": [
+    "TT THƯƠNG MẠI",
+    "TRÀ CHANH",
+    "KHU ẨM THỰC",
+    "KHU VUI CHƠI",
+    "SÂN KHẤU SỰ KIỆN",
     "NGÂN HÀNG NHÀ NƯỚC",
     "...BẢN",
     "| LITE",
@@ -2355,7 +2377,7 @@
     "CHƠI NGAY",
     "HẢI PHÒNG · THÀNH PHỐ CỦA NHỮNG CUỘC GẶP",
     "PLAY NOW",
-    "HAI PHONG · A CITY OF EVERYDAY ENCOUNTERS",
+    "HẢI PHÒNG · A CITY OF EVERYDAY ENCOUNTERS",
     "VÀO PHỐ",
     "ENTER THE CITY"
   ],

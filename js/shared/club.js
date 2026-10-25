@@ -19,12 +19,12 @@ export const CLUB_ACTIVITIES = [
  ['photo','Buổi chụp ảnh hội','Photo gathering'],['ward_day','Ngày hội phường','Ward day'],
  ['race','Cúp đua xe đất Cảng','Port racing cup'],['relay','Tiếp sức giao hàng','Delivery relay'],
  ['treasure','Săn kho báu đất Cảng','Port treasure hunt'],['contest','Thi ảnh đẹp','Photo contest'],
- ['quiz','Đố vui Hải Phòng','Hai Phong quiz'],['reputation','Uy tín phường','Ward reputation'],
+ ['quiz','Đố vui Hải Phòng','Hải Phòng quiz'],['reputation','Uy tín phường','Ward reputation'],
  ['friendly','Giao hữu hẹn lịch','Scheduled friendly'],
 ].map(([id,vi,en])=>({id,vi,en}));
 // Original clues; no political/current-event trivia. Answers follow the named landmarks.
 export const CLUB_CLUES = [
  {vi:'Nơi tàu đến phố mình.',en:'Where trains arrive in town.',point:'station'},
- {vi:'Gặp nhau trước Nhà hát nhé.',en:'Meet outside the Opera House.',point:'opera'},
+ {vi:'Gặp nhau trước Nhà hát nhé.',en:'Meet outside Nhà hát lớn.',point:'opera'},
  {vi:'Tìm góc hoa bên dải trung tâm.',en:'Find the flower pavilion downtown.',point:'quanhoa'},
 ];

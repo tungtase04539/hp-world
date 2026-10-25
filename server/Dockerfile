@@ -29,7 +29,7 @@ COPY js/passport3_core.js js/onboarding3.js js/quest3_adapters.js /app/js/
 COPY js/weather.js js/game_time.js /app/js/
 COPY content/dot3q/ /app/content/dot3q/
 # Đợt 2 D2-10: js/shared/footprints.js (dời người kẹt trong nhà) giải mã RB + LM_POLY/LM_PARTS lúc khởi động
-COPY js/buildings_real.js js/buildings_data.js js/landmark_polys.js /app/js/
+COPY js/buildings_real.js js/buildings_data.js js/landmark_polys.js js/rbdata.js /app/js/
 COPY --from=deps /app/server/node_modules ./node_modules
 # server code (+ admin page / chat filter lists when present; see the .dockerignore whitelist)
 COPY server/ ./

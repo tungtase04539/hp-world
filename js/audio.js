@@ -35,7 +35,13 @@ let ctx = null;
 let master = null, musicGain = null, waveGain = null;
 let humGain = null, buzzGain = null, buzzFilter = null, insectGain = null, windGain = null;
 let engOsc = null, engOsc2 = null, engGain = null, engFilter = null;
-let muted = false;
+let muted = false, interiorMode = false;
+let indoorSource=null,indoorGain=null;
+export function setInterior(active){
+ interiorMode=!!active;if(master)master.gain.setTargetAtTime(muted||interiorMode?0:.55,ctx.currentTime,.06);
+ if(indoorSource){indoorSource.stop();indoorSource.disconnect();indoorSource=null;indoorGain.disconnect();indoorGain=null;}
+ if(interiorMode&&ctx){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(Math.random()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=muted?0:.035*(fileAudio?.settings.ambience??1);indoorSource.connect(indoorGain);indoorGain.connect(ctx.destination);indoorSource.start();}
+}
 let started = false;
 let rainGain = null, weatherWindGain = null;
 // ENV5 D replacement hook: approved file mixer can consume these names later.
@@ -145,8 +151,9 @@ export function initAudio() {
 
 export function setMuted(m) {
   muted = m;
+  if(indoorGain)indoorGain.gain.value=m?0:.035*(fileAudio?.settings.ambience??1);
   fileAudio?.setSettings({ muted: !!m });
-  if (master) master.gain.value = m ? 0 : 0.55;
+  if (master) master.gain.value = m || interiorMode ? 0 : 0.55;
 }
 export function isMuted() { return muted; }
 // Original club concert phrase, aligned to server UTC beats. Reuses the master

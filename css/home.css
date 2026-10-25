@@ -1,0 +1,6 @@
+.homeRoom {position:fixed;inset:0;z-index:44;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding:16px;box-sizing:border-box}
+.homeRoom .homeControls {pointer-events:auto;background:var(--pc-color-deep,#092a2e);color:#fff3db;border:1px solid #739e9c;border-radius:16px;padding:12px;max-width:760px;width:100%;max-height:42vh;overflow:auto;box-shadow:0 8px 32px #0006}
+.homeRoom h2,.homeRoom p {margin:4px 0 8px}.homeRoom .homeRow {display:flex;flex-wrap:wrap;gap:8px;align-items:center}.homeRoom button,.homeRoom input,.homeRoom select {min-height:44px;font:inherit}.homeRoom input[type=number]{width:64px}.homeRoom .homeChat {max-height:80px;overflow:auto;font-size:14px}.homeRoom canvas {pointer-events:auto}
+.homeApp .pc-btn {margin:4px}.homeApp label {display:block;margin:8px 0}.homeApp input,.homeApp select {min-height:44px;font:inherit;max-width:100%}
+body.homeInside #hud,body.homeInside #touchControls,body.homeInside #prompt {display:none!important}
+@media(max-width:600px){.homeRoom{padding:8px}.homeRoom .homeControls{max-height:46vh}.homeRoom h2{font-size:18px}}

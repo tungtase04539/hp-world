@@ -5,8 +5,8 @@
 import { SEATS, VMODE_KIND } from './shared/constants.js';
 
 export const SEAT_POS = Object.freeze({
-  bike: Object.freeze({ driver: [0, 0.95, -0.18], seats: [] }),
-  motorbike: Object.freeze({ driver: [0, 0.64, -0.05], seats: [[0, 0.7, -0.55]] }),
+  bike: Object.freeze({ driver: [0, 1.04, -0.18], seats: [] }),
+  motorbike: Object.freeze({ driver: [0, 0.91, -0.05], seats: [[0, 0.94, -0.62]] }),
   // xích lô Việt Nam: khách ngồi ghế PHÍA TRƯỚC, người đạp ngồi yên sau cao hơn
   cyclo: Object.freeze({ driver: [0, 1.15, -0.6], seats: [[0, 1.08, 0.5]] }),
   // ô tô tay lái thuận (Việt Nam đi bên phải): tài xế trái trước; ghế phụ phải trước, 2 ghế sau

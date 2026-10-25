@@ -94,7 +94,7 @@ export function initDemoFeedback(ctx) {
     ctx.resident?.signal('feedback:open');
     releaseKeys();
     if (panel.open) panel.close(); panel.replaceChildren();
-    const title=el('h2',copy('Góp ý Phố Cảng','Pho Cang feedback'),panel);
+    const title=el('h2',copy('Góp ý Phố Cảng','Phố Cảng feedback'),panel);
     title.id='demoFeedbackTitle';panel.setAttribute('aria-labelledby',title.id);
     button(panel,copy('Đóng','Close'),() => panel.close());
     const kind = input(copy('Loại','Category'),'select');

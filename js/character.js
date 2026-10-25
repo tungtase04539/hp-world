@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { humanoidGeometry, SK, tube, box, ell } from './models_kit.js';
+import { humanoidGeometry, SK, tube, box, ell, riderJoints, riderContacts, ik2 } from './models_kit.js';
 import { TIER } from './device.js';
 import { EMOTE_ANIM } from './emote_anim.js';   // D1-17a: dữ liệu 24 cử chỉ (thuần) — xem playEmote/tickEmote
 import { outfitById, propById } from './shared/roleplay.js';
@@ -227,6 +227,43 @@ export function makeHumanoid(scheme = {}) {
     shinL: B.shinL, shinR: B.shinR, foreL: B.foreL, foreR: B.foreR, hips: B.hips,
     tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3,
     walkT: 0,
+    ride(on, options = {}) {
+      if (!on) {
+        for (const k of order) { B[k].position.copy(v(W[k], parent[k] ? W[parent[k]] : null)); B[k].quaternion.identity(); }
+        return;
+      }
+      const c = { ...riderContacts(options.type, options.passenger, options.steer), ...options };
+      const J = riderJoints({ seat: [c.seat[1] - .095, c.seat[2]], grip: c.grip,
+        foot: [c.foot[0], c.foot[1], c.foot[2]], lean: .22, handsOnLap: c.passenger });
+      if (!c.passenger) for (const [sd, sx] of [['L', 1], ['R', -1]]) {
+        const contact = new THREE.Vector3(sx*c.grip[0], c.grip[1], c.grip[2]-c.pivot)
+          .applyAxisAngle(new THREE.Vector3(0,1,0), c.steer || 0); contact.z += c.pivot;
+        const upper = new THREE.Vector3(SK.elX-SK.shX, SK.elY-SK.shY, SK.elZ-SK.shZ).length();
+        const fore = new THREE.Vector3(SK.wrX-SK.elX, SK.wrY-SK.elY, SK.wrZ-SK.elZ).length();
+        J['el'+sd] = ik2(J['sh'+sd], contact.toArray(), upper, fore+.06, [sx*.8,-.6,-.2]);
+        J['wr'+sd] = new THREE.Vector3().fromArray(J['el'+sd]).lerp(contact, fore/(fore+.06)).toArray();
+      }
+      const shift = new THREE.Vector3(0, .86 - J.pelvis[1], -c.seat[2]);
+      const q = new THREE.Quaternion(), start = new THREE.Vector3(), end = new THREE.Vector3();
+      const set = (bone, a, b, restA, restB) => {
+        start.fromArray(a).add(shift); end.fromArray(b).add(shift);
+        q.setFromUnitVectors(new THREE.Vector3().fromArray(restB).sub(new THREE.Vector3().fromArray(restA)).normalize(), end.clone().sub(start).normalize());
+        g.localToWorld(start); bone.parent.worldToLocal(start); bone.position.copy(start);
+        const world = g.getWorldQuaternion(new THREE.Quaternion()).multiply(q);
+        bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world));
+        bone.updateMatrixWorld(true);
+      };
+      g.updateMatrixWorld(true);
+      set(B.hips, J.pelvis, J.waist, W.hips, W.torso);
+      set(B.torso, J.waist, J.neck, W.torso, W.head);
+      set(B.head, J.neck, J.head, W.head, [0, SK.headY, -.005]);
+      for (const [sd, sx] of [['L', 1], ['R', -1]]) {
+        set(B['arm'+sd], J['sh'+sd], J['el'+sd], W['arm'+sd], W['fore'+sd]);
+        set(B['fore'+sd], J['el'+sd], J['wr'+sd], W['fore'+sd], [sx*SK.wrX, SK.wrY, SK.wrZ]);
+        set(B['leg'+sd], J['hip'+sd], J['kn'+sd], W['leg'+sd], W['shin'+sd]);
+        set(B['shin'+sd], J['kn'+sd], J['an'+sd], W['shin'+sd], [sx*SK.anX, SK.anY, SK.anZ]);
+      }
+    },
     // dáng đi (cùng công thức với vertex shader đám đông — models_kit kitPose): hông ±0,42·a, gối gập khi chân
     // đang đưa ra trước, tay đánh ngược chân, khuỷu gập nhẹ; hạ hông theo cos góc đùi để chân trụ không nhấc khỏi đất
     pose(ph, a) {

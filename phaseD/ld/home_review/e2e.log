@@ -1,0 +1,11 @@
+PASS D1 paid furniture purchase from phone wallet
+PASS grid placement and rotation persist
+PASS two real authenticated WS sessions join through Contacts and see each other
+PASS moderated proximity chat between two clients
+PASS chair seating server-confirmed
+PASS owner block ejects guest and revokes next admission
+PASS exit returns immediately and delayed movement cannot reopen the room
+PASS interior E cannot mount a street vehicle parked at the return position
+PASS all six furniture pieces and nine residents stay inside the low-tier room budget
+PASS real game solo saves locally, reopens furniture, hides guest/chat controls
+PASS solo furniture survives a fresh document on the same origin

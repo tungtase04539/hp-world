@@ -17,7 +17,7 @@ test('D3-30: T11 hint and voucher action use canonical Yen lake desk in both lan
   const ui=createPracticeUI({ctx,solo,online:false,tutorial:()=>({step:'T11'}),render(){}});
   try{
     setLang('en');let panel=document.createElement('section');ui.controls(panel);
-    assert.match(panel.textContent,/Tam Bac Lake/);assert.doesNotMatch(panel.textContent,/Quan Hoa/);
+    assert.match(panel.textContent,/Hồ Tam Bạc \(lake\)/);assert.doesNotMatch(panel.textContent,/Quán hoa/);
     await ui.submit('voucher');assert.equal(consumed,0,'wrong Quan Hoa location cannot redeem the voucher');
     pos.x=points.yen_tra.x;pos.z=points.yen_tra.z;
     await ui.submit('voucher');assert.equal(consumed,1);assert.ok(signals>0,'canonical lake desk completes the lesson');
