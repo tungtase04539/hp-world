@@ -29,6 +29,14 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     toggle.onclick = () => { if(id==='map'){openPhone('maps');return;} const open = folded(prefs,id,strolling); prefs.collapsed[id] = !open; prefs.manual[id] = open; if(open){notices[id]=0;groups[id].classList.remove('has-news');} if(id==='bottom') unread=0; save(); wake(); render(); if(!open)toggle.focus(); };
   }
   const move = (id,group) => {const node=document.getElementById(id); if(node && node.parentNode !== bodies[group]) bodies[group].append(node);};
+  const talentBonus=document.createElement('small');talentBonus.className='talent-xp-bonus';talentBonus.hidden=true;bodies.left.append(talentBonus);
+  let talentBonusPct=0;
+  window.addEventListener('hp3d:talent-state',event=>{
+    const value=event.detail?.snapshot?.groupXpBonusPct;
+    talentBonusPct=Number.isInteger(value)&&value>0&&value<=100?value:0;
+    talentBonus.hidden=!talentBonusPct;
+    talentBonus.textContent=text(['Chơi chung','Playing together'])+` +${talentBonusPct}% XP`;
+  });
   move('questPanel','left'); move('topRight','right'); move('clock','top'); move('banner','top'); move('minimap','map');
   const quest=document.getElementById('questPanel');
   quest.tabIndex=0;quest.setAttribute('role','button');quest.setAttribute('aria-expanded','false');
@@ -55,6 +63,7 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     saveReminder.onclick=()=>{saveReminder.hidden=true;e.detail.open();};
   });
   function render() {
+    talentBonus.textContent=text(['Chơi chung','Playing together'])+` +${talentBonusPct}% XP`;
     for(const id of GROUPS) {
       const closed=folded(prefs,id,strolling);
       groups[id].classList.toggle('is-folded',closed); bodies[id].inert=closed; bodies[id].setAttribute('aria-hidden',String(closed));
@@ -133,7 +142,7 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
   function update({weather,clock,yaw=0,moving=false,playerId='solo',playerName,avatarGender='male',progress=0,mic,nearPin=false,news=false}={}) {
     if(!hud.classList.contains('hidden')) move('demoToolbar','right');
     const banner=document.getElementById('banner');groups.top.classList.toggle('has-news',folded(prefs,'top',strolling)&&(!banner.classList.contains('hidden')||notices.top>0));
-    if(String(playerId)!==owner){owner=String(playerId);prefs=read();saveReminder.hidden=true;document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();}
+    if(String(playerId)!==owner){owner=String(playerId);prefs=read();saveReminder.hidden=true;talentBonusPct=0;talentBonus.hidden=true;document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();}
     if(prefs.auto && moving && performance.now()-lastAction>=5000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;render();}
     time.textContent=(clock || '').replace(/^[^0-9]*/, ''); name.textContent=playerName || text(['Người dạo phố','City explorer']);
     const symbol=weather==='thunderstorm'?'storm':weather==='fog'?'fog':['drizzle','showers'].includes(weather)?'rain':['cloudy','overcast','cold'].includes(weather)?'cloud':'sun';

@@ -57,7 +57,13 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
     }, Object.entries(initialStorage));
   }
   const pg = await ctx.newPage();
-  const networkRequests = [], webSockets = [];
+  const networkRequests = [], webSockets = [], failedResponses = [];
+  pg.on('response', response => {
+    if (response.status() < 400) return;
+    const url = new URL(response.url());
+    // Record no query strings, headers or bodies: evidence must not retain tokens.
+    failedResponses.push({status: response.status(), path: url.pathname});
+  });
   if (captureNetwork) {
     pg.on('request', request => networkRequests.push(request.url()));
     pg.on('websocket', socket => webSockets.push(socket.url()));
@@ -94,7 +100,7 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
   if (pin && hpReadyMs) await pg.evaluate(() => window.__hp.pinQuality && window.__hp.pinQuality(true)).catch(() => {});
   const info = hpReadyMs ? await pg.evaluate(() => ({ tier: window.__hp.tier, gpu: window.__hp.gpu })).catch(() => ({})) : {};
   return {
-    br, ctx, pg, errors, networkRequests, webSockets, t0, hpReadyMs, startReadyMs, ...info,
+    br, ctx, pg, errors, networkRequests, webSockets, failedResponses, t0, hpReadyMs, startReadyMs, ...info,
     // ẩn HUD/hội thoại/toast để ảnh sạch (giống shoot.mjs)
     async cleanUI() {
       await pg.evaluate(() => {

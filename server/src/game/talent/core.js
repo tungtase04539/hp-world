@@ -62,7 +62,7 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
     if(!s.spentPoints)fail('not_eligible');
     validateAllocation(catalog(),b.nodes,s);if(b.primaryRole!==null&&!b.nodes.includes(b.primaryRole+'.t5'))fail('not_eligible');
     if(!ledger)fail('service_unavailable');
-    try{await ledger(q,id,'talent:respec:'+b.reqId,'talent_respec',-30000,'none','expense');}catch(e){if(['insufficient_funds','insufficient_money'].includes(e.message))fail('insufficient_money');throw e;}
+    try{await ledger(q,id,'talent:respec:'+id.toLowerCase()+':'+b.reqId.toLowerCase(),'talent_respec',-30000,'none','expense');}catch(e){if(['insufficient_funds','insufficient_money'].includes(e.message))fail('insufficient_money');throw e;}
     await q.query('INSERT INTO game.talent_respecs(account_id,req_id,fee,applied_at,old_nodes,new_nodes) VALUES($1,$2,30000,$3,$4,$5)',[id,b.reqId,time,JSON.stringify(s.nodes),JSON.stringify(b.nodes)]);
     await q.query('DELETE FROM game.talent_nodes WHERE account_id=$1',[id]);
     for(const n of b.nodes)await q.query('INSERT INTO game.talent_nodes VALUES($1,$2,$3)',[id,n,time]);

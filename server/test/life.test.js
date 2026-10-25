@@ -4,6 +4,8 @@ import { createDb } from '../src/db/db.js';
 import { migrate } from '../src/db/migrate.js';
 import { createLife } from '../src/game/life.js';
 import { LIFE_POINTS,LAP_POINTS } from '../../js/shared/life.js';
+import {parametersB} from '../src/game/talent/effects-b.js';
+import {snapshot} from '../src/game/talent/store.js';
 async function setup(t){
   const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
   const ids=[];for(let i=0;i<7;i++){const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;ids.push(id);await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[id,id]);}
@@ -12,6 +14,24 @@ async function setup(t){
   const call=(id,action,point,extra={})=>svc.command(id,{action,point,requestId:crypto.randomUUID(),...extra});
   return {db,ids,positions,svc,opts,call,advance:n=>clock+=n,setHour:n=>hour=n};
 }
+
+test('TAL sport timing reaches real LIFE rhythm and shuttle authority without changing inventory or money',async t=>{
+  const {db,ids:[id],positions,call,advance}=await setup(t);
+  await db.query('INSERT INTO game.talent_accounts(account_id) VALUES($1)',[id]);
+  db.talentHooks={lifeParameters:async(q,accountId,activity,base)=>parametersB(await snapshot(q,accountId,Date.now()),{activity},base).values};
+  const exercise=LIFE_POINTS.find(p=>p.kind==='exercise');positions.set(id,{...exercise});
+  await call(id,'exercise',exercise.id);advance(1200);
+  assert.equal((await call(id,'beat',exercise.id)).progress.exercise.hits,0);
+  await db.query("INSERT INTO game.talent_nodes VALUES($1,'sport.t1',0),($1,'sport.t2',0)",[id]);
+  advance(1000);assert.equal((await call(id,'beat',exercise.id)).progress.exercise.hits,1);
+  const shuttle=LIFE_POINTS.find(p=>p.kind==='shuttle');positions.set(id,{...shuttle});
+  await call(id,'join',shuttle.id);advance(1850);
+  assert.equal((await call(id,'kick',shuttle.id)).hits,1);
+  await db.query('DELETE FROM game.talent_nodes WHERE account_id=$1',[id]);
+  // The single-player shuttle returns automatically; next human return is due 3.2s later.
+  advance(3450);await assert.rejects(call(id,'kick',shuttle.id),/missed/);
+  assert.equal((await db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id])).balance,100000);
+});
 test('D1 atomic coffee receipt, concurrent replay, conflicting intent and erasure cascade',async t=>{
   const {db,ids:[id],svc,call,positions,opts}=await setup(t),point=LIFE_POINTS[0].id;
   await call(id,'join',point);const b={action:'drink',point,item:'brown',requestId:crypto.randomUUID()};

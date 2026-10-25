@@ -36,7 +36,15 @@ export function groupBonusPct(members,accountId,{fullRoles=false,startedAt=0}={}
  const real=[...new Map(members.filter(m=>!m.npc&&m.verified===true).map(m=>[m.accountId,m])).values()];
  const self=real.find(m=>m.accountId===accountId);if(!self||real.length<2)return 0;
  const guild=real.some(m=>m.accountId!==accountId&&self.clubId&&m.clubId===self.clubId&&m.clubJoinedAt<=startedAt&&self.clubJoinedAt<=startedAt);
- return Math.min(100,([0,0,20,35,50][Math.min(4,real.length)])+(guild?25:0)+(fullRoles?25:0));
+ const complete=fullRoles&&real.length===4&&new Set(real.map(m=>m.roleId)).size===4&&real.every(m=>BRANCHES.includes(m.roleId));
+ return Math.min(100,([0,0,20,35,50][Math.min(4,real.length)])+(guild?25:0)+(complete?25:0));
 }
 
-export const masteryRewards=xp=>[1,5,10,25,50].filter(rank=>masteryFor(xp)>=rank).map(rank=>({id:'talent.mastery.'+rank,rank,bound:true,kind:rank===1?'title':rank===5||rank===25?'name_frame':'decoration'}));
+const masteryCosmetics=[
+ {rank:1,kind:'title',name:{vi:'Bền bước cùng phố',en:'A Steady Neighbor'}},
+ {rank:5,kind:'name_frame',name:{vi:'Khung Nắng bên hiên',en:'Porchlight Frame'}},
+ {rank:10,kind:'decoration',name:{vi:'Dấu Gió cửa biển',en:'Sea Breeze Mark'}},
+ {rank:25,kind:'name_frame',name:{vi:'Khung Đèn phố đêm',en:'Evening Lights Frame'}},
+ {rank:50,kind:'decoration',name:{vi:'Dấu Sao trên bến',en:'Harbor Star Mark'}},
+];
+export const masteryRewards=xp=>masteryCosmetics.filter(reward=>masteryFor(xp)>=reward.rank).map(reward=>({...reward,name:{...reward.name},id:'talent.mastery.'+reward.rank,bound:true}));

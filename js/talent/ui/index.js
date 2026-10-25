@@ -18,6 +18,11 @@ export function renderTalentProfile(container,profile,{lang='vi'}={}) {
  const badge=el('span');renderRoleBadge(badge,profile,{lang});root.append(badge);
  root.append(el('p',name(profile?.roleTitle,lang)||(BRANCHES.includes(profile?.primaryRole)?text(lang,'role.'+profile.primaryRole):'')||name(profile?.title,lang)||(profile?.branchName||profile?.primaryRole?`${text(lang,'studying')} · ${name(profile.branchName,lang)||profile.primaryRole}`:text(lang,'empty'))));
  for(const id of new Set(profile?.titles||[])){const branchId=typeof id==='string'?id.replace(/\.t5$/,''):'';if(BRANCHES.includes(branchId))root.append(el('span',text(lang,'role.'+branchId),'talent-title'));}
+ for(const reward of profile?.masteryRewards||[]){
+  if(reward.bound!==true||![1,5,10,25,50].includes(reward.rank))continue;
+  const cosmetic=el('span',name(reward.name,lang),'talent-mastery');cosmetic.dataset.rank=String(reward.rank);root.append(cosmetic);
+  if(reward.kind==='name_frame')root.dataset.masteryFrame=String(reward.rank);
+ }
  // Public rendering deliberately ignores private XP, fee, receipts and activity evidence.
  container.append(root);return ()=>root.remove();
 }
@@ -64,7 +69,7 @@ export function mountTalentApp(container,deps={}) {
   busy=true;uncertain=false;say('pending');const token=epoch;
   try {
    const response=await adapter.command(pending);if(!alive||token!==epoch)return;
-   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){validateSnapshot(response.snapshot);snapshot=response.snapshot;pending=null;preview=false;confirmed=false;message=t(deps.solo?'localSaved':'saved');}
+   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){validateSnapshot(response.snapshot);snapshot=response.snapshot;if(pending.kind==='respec_apply')tab='tree';pending=null;preview=false;confirmed=false;message=t(deps.solo?'localSaved':'saved');}
    else if(response?.ok!==false||typeof response?.code!=='string'){uncertain=true;message=t('unknown');}
    else if(response?.code==='account_changed'){pending=null;snapshot=null;catalog=null;accountChanged=true;message=t('account_changed');}
    else if(['revision_conflict','req_reused','active_session'].includes(response?.code)||response?.status===409){pending=null;const refreshed=await load();if(alive&&refreshed){message=t('refresh')+(response.code==='revision_conflict'?'':' '+t(response.code));render();}}

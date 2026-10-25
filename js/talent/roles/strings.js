@@ -1,4 +1,4 @@
-// Mirrored role copy; regenerate with tools/econ/talent/update-text.mjs.
+// Reviewed role copy mirrored from js/shared/talent/text.js; keep titles consistent.
 export const roleStrings={
   "talent.roles.trade.title": {
     "vi": "Chủ hai quán",

@@ -1,4 +1,4 @@
-import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning,beatScore } from '../../../js/shared/life.js';
+import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning } from '../../../js/shared/life.js';
 import { newGame,play,expire,chooseMove } from '../../../js/shared/xiangqi.js';
 import { vnHour } from '../../../js/game_time.js';
 import { createEconomy } from './economy.js';
@@ -71,7 +71,8 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       }else if(b.action==='kick') {
         if(point.kind!=='shuttle')fail('wrong_activity');member();
         const f=room.flight,n=Math.max(2,room.players.length),index=room.players.indexOf(id);
-        if(!f||f.to!==index||Math.abs(t-f.at-1600)>240)fail('missed');
+        const timing=db.talentHooks?.lifeParameters?await db.talentHooks.lifeParameters(q,id,'shuttle',{shuttleWindowMs:240}):{shuttleWindowMs:240};
+        if(!f||f.to!==index||Math.abs(t-f.at-1600)>timing.shuttleWindowMs)fail('missed');
         room.hits++;room.flight={at:t,from:index,to:(index+1)%n};
       }else if(b.action==='exercise') {
         if(point.kind!=='exercise'||!morning(hour()))fail('morning_only');
@@ -80,7 +81,9 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       }else if(b.action==='beat') {
         const e=p.exercise;if(point.kind!=='exercise'||!morning(hour())||!e||e.point!==point.id||t-e.start>180000)fail('start_exercise');member();
         if(t-e.last<650)fail('too_fast');e.last=t;
-        if(beatScore(t,e.start)){e.hits++;if(e.hits%16===0)await achieve(q,id,'morning_rhythm');}
+        const timing=db.talentHooks?.lifeParameters?await db.talentHooks.lifeParameters(q,id,'rhythm',{rhythmWindowMs:180}):{rhythmWindowMs:180};
+        const phase=((t-e.start)%1000+1000)%1000;
+        if(Math.min(phase,1000-phase)<=timing.rhythmWindowMs){e.hits++;if(e.hits%16===0)await achieve(q,id,'morning_rhythm');}
       }else if(b.action==='walk') {
         if(point.id!=='exercise-lake'||!morning(hour()))fail('morning_only');
         if(pos.mode!==undefined&&pos.mode!==0)fail('on_foot_only');

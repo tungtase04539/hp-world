@@ -51,6 +51,11 @@ export async function register(app){
  },identity:{async canView(viewer,id){return uuid(id)&&!await app.db.one('SELECT 1 FROM social_blocks WHERE (account_id=$1 AND target_id=$2) OR (account_id=$2 AND target_id=$1)',[viewer,id]);}}});
  const bridge=createTalentBridge({db:app.db,talents,publish:event=>app.bus.emit(event.name,event)});
  bridge.reelExpiry=async(q,id,cast)=>{const s=await talents.stateInTransaction(q,id);if(!s.nodes.includes('river.t2'))return cast.baselineExpiresAt;if(!effectsB?.reelDeadlineB)fail('service_unavailable');return effectsB.reelDeadlineB(s,cast);};app.provide('talents',talents);app.provide('talentBridge',bridge);app.db.talentHooks=bridge;
+ bridge.lifeParameters=async(q,id,activity,base)=>{
+  if(!effectsB?.parametersB)fail('service_unavailable');
+  const snapshot=await talents.stateInTransaction(q,id);
+  return effectsB.parametersB(snapshot,{activity},base).values;
+ };
  const instances=instanceStore(),deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,
   positions:{async accepted(q,id){
    const session=app.has('sessions')?app.get('sessions').byAccount.get(id):null,age=app.nowMs()-(session?.lastAcceptT??-Infinity);

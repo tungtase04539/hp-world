@@ -50,10 +50,17 @@ test('TAL CORE: immediate respec charges once, validation and active session rol
  const blocked=createTalents({...args,authority:{...args.authority,activeSession:async()=>true}});
  await assert.rejects(blocked.command(id,body('respec_apply',1,{nodes:[],primaryRole:null})),/active_session/);
  await assert.rejects(svc.command(id,body('respec_apply',1,{nodes:['craft.t2'],primaryRole:null})),/story_required/);
- const cmd=body('respec_apply',1,{nodes:[],primaryRole:null}),done=await svc.command(id,cmd);
+ const cmd=body('respec_apply',1,{nodes:[],primaryRole:null});cmd.reqId=cmd.reqId.toUpperCase();const done=await svc.command(id,cmd);
  assert.equal(done.snapshot.spentPoints,0);assert.deepEqual(await svc.command(id,cmd),done);
  assert.equal((await db.one("SELECT count(*)::int n FROM wallet_ledger WHERE source='talent_respec'")).n,1);
  assert.equal((await db.one('SELECT balance FROM wallet_ledger ORDER BY id DESC LIMIT 1')).balance,70000);
+ const other=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+ await svc.state(other);await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[other]);
+ await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.1.3.claimed','fixture',0)",[other]);
+ await db.tx(q=>ledger(q,other,'fixture-other','fixture',100000));
+ await svc.command(other,body('learn',0,{nodeId:'trade.t1'}));
+ await svc.command(other,cmd);
+ assert.equal((await db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[other])).balance,70000);
 });
 
 test('TAL CORE: outbox replay and erase retain source dedupe, no duplicate reward',async t=>{
