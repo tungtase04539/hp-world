@@ -16,11 +16,16 @@ sleep 2
 if [[ "${1:-}" == diag ]]; then
  failed=0
  for quality in lite full; do
-  node tools/diag.mjs --port "$port" --quality "$quality" > "$out/diag-$quality.log" 2>&1 || failed=1
+  node tools/diag.mjs --port "$port" --quality "$quality" > "$out/diag-$quality.log" 2>&1
+  result=$?
+  printf '\nQA node exit: %s\n' "$result" >> "$out/diag-$quality.log"
+  if [[ "$result" != 0 ]]; then failed=1; fi
  done
  exit "$failed"
 fi
-node tools/qa/story2.mjs > "$out/${HPW_STORY2_LOG:-browser.log}" 2>&1
+runner=tools/qa/story2.mjs
+if [[ "${1:-}" == fixes ]]; then runner=tools/qa/story2_fixes.mjs; fi
+node "$runner" > "$out/${HPW_STORY2_LOG:-browser.log}" 2>&1
 result=$?
 printf '\nQA node exit: %s\n' "$result" >> "$out/${HPW_STORY2_LOG:-browser.log}"
 exit "$result"

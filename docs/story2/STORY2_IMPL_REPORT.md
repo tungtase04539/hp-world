@@ -58,3 +58,13 @@ Bằng chứng ở `phaseD/story2/` ngoài Git: `timed.json`, `browser-timed.log
 ## Bàn giao
 
 Commit triển khai `f45754f3`; gói QA và báo cáo có commit riêng. Không push, không phát hành, không chạy migration trên dịch vụ thật. Các fixture/browser/server do lượt QA sở hữu được đóng trong finally/trap.
+
+## F-STORY2 sau so?t (2026-10-26)
+
+Kh?i ph?c NPC c?ng khai khi ??i/??ng/h?y c?nh, g?m rig, nh?n, b?ng tin v? home NPC4; kh?ng thay c?c ?i?m authority ngh?/discovery. B? timer20 gi?y ACK ?n cu?i: ph?i b?m ?n v? ho?n t?t b?a ?n hi?n h?u. H?i quy CPU v? browser ???c ghi ? cu?i `phaseD/REVIEW_STORY2.md`.
+
+HIGH th?i l??ng v?n m?: kh?ng thay c?u ch? ch?t, kh?ng t?ng timer ?n/?? c?u/xe ho?c ?p ch? ?? b?116,279 gi?y. B?ng trong b?n th?o l? d? to?n, ch?a ph?i b?ng ch?ng ??t26?32 ph?t. Kh?ng ?o l?i to?n tuy?n v? kh?ng tuy?n b? ??t m?c n?y. B?n xu?t tho?i `TRUYEN_V2_DUNG.md` kh?ng ??i v? kh?ng s?a graph/c?u ch?.
+
+Ki?m l?i F-STORY2: c? ph?p31 t?p0 l?i; content143/48/13 PASS; quest/story/h?i quy20/20; Pages+Wave7 79 PASS/1 SKIP; net454 PASS/1 SKIP/1 l?i D16 k?t40 xe; server798 PASS/3 SKIP/1 l?i SO-9. Browser lifecycle10/10, errors=[]; diag lite/full QA node exit0 v?0 l?i JS tr?n Radeon890M (TIER1/3). Log m?i c? ti?n t? `fixes-` t?i phaseD/story2; diag d?ng t?n `diag-lite.log`/`diag-full.log`.
+
+Smoke sau s?a: solo ngu?n + online ??u18/18 claimed, completed=true, unhandledErrors=[], QA node exit0 (`fixes-smoke.log`, `smoke.json`). B?a ?n cu?i ho?n t?t b?ng thao t?c th?t; b? th?i gian ??c/xe trong smoke. Kh?ng ?o l?i th?i l??ng v? kh?ng ch?y l?i b?n solo c?ng khai ? l??t n?y.

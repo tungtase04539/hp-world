@@ -6,7 +6,6 @@ import { story2Flags, story2Flag, story2ScenePoint } from '../shared/story2.js';
 export function createStory2Actions({ctx,progress,render,button,append,lang}) {
   let current=null,last={x:ctx.pState.pos.x,z:ctx.pState.pos.z},walk=0,run=0,yaw=ctx.cam?.yaw??0,turned=false,round=null;
   const ready=new Map(),failures=new Map(),off=[];
-  const entered=new Map();
   const attempts=new Map();
   let basicStatus=null;
   const tr=(vi,en)=>lang()==='en'?en:vi;
@@ -52,7 +51,6 @@ export function createStory2Actions({ctx,progress,render,button,append,lang}) {
       current=null;
       if(q.version<32||!node?.ack)return null;
       const key=q.id+':'+node.id,point=story2ScenePoint(q.id);
-      if(!entered.has(key))entered.set(key,Date.now());
       const mapPoint=q.id==='story.1.3'?{x:-16,z:138}:{x:-12,z:105};
       current={q,p,node,key,point,mapPoint};
       if(node.image&&ready.has(key)){const img=append('img','');img.src=node.image;img.alt=tr('Ảnh cũ: ba người, bốn suất','Old photo: three people, four portions');img.style.width='100%';}
@@ -71,7 +69,6 @@ export function createStory2Actions({ctx,progress,render,button,append,lang}) {
       if(basicStatus)basicStatus.textContent=tr('Xoay camera','Turn camera')+`: ${turned?'✓':'…'} · ${Math.floor(walk)}/8 m · `+tr('Chạy','Run')+`: ${Math.floor(run)}/2 m`;
       if(current?.node.ack==='coach:basic'&&turned&&walk>=8&&run>=2&&!ready.has(current.key))signal('coach:basic');
       if(current?.node.ack==='seat:sat'&&ctx.pState.sit&&!ready.has(current.key))signal('seat:sat');
-      if(current?.q.id==='story.6.3'&&current.node.ack==='food:eaten'&&Date.now()-entered.get(current.key)>=20000&&!ready.has(current.key))signal('food:eaten');
       if(round){
         const s=ctx.life.states.get('shuttle-opera'),hits=s?.hits??0;
         round.hits=Math.max(round.hits,hits);if(hits<round.last)round.drops++;round.last=hits;

@@ -1,3 +1,4 @@
+import { createStory2Staging } from './story2_staging.js';
 import { cdeImage } from './cde_art.js';
 import { createStoryPresence, storyBranches, storyBranchOption, storyTargets, storyPlayable } from '../shared/story3.js';
 import { questNpcPublicPoints } from '../quest_mapbridge.js';
@@ -8,7 +9,7 @@ import { saveTimeMode } from '../game_time.js';
 import { notify, openPhone, registerPhoneApp } from '../phone/registry.js';
 import { isStory30, storyFarewellRide, STORY_RIDES } from '../shared/story30.js';
 import { VI, EN } from '../i18n_dot3q.js';
-import { story2ScenePoint, story2Anchor, story2Flags } from '../shared/story2.js';
+import { story2ScenePoint, story2Flags } from '../shared/story2.js';
 import { createStory2Actions } from './story2_actions.js';
 import { STORY2_TEXT } from '../i18n_story2.js';
 
@@ -103,6 +104,8 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (optionId) b.dataset.optionId = optionId;
     b.onclick = e => { e.stopPropagation(); run(); }; return b;
   }
+  const staging=createStory2Staging(ctx);
+  const close=()=>{shell.hidden=true;actions.clear();staging.restore();presence.reset();};
   const actions=createStory2Actions({ctx,progress,render,button,append,lang});
   let props=null,dead=false;
   if(ctx.scene)import('../lm/story2_props.js').then(({createStory2Props})=>{if(!dead)props=createStory2Props(ctx);});
@@ -149,10 +152,11 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   }
   function render() {
     if (shell.hidden) return;
+    staging.restore();
     actions.clear();
     shell.replaceChildren();
     gates = []; currentTarget = null; openingControl = null; introductoryControl = null; targetText = null;
-    button(tr('Đóng', 'Close'), () => { shell.hidden = true; presence.reset(); refresh(); });
+    button(tr('Đóng', 'Close'), () => { close(); refresh(); });
     shell.setAttribute('aria-label', tr('Hội thoại truyện', 'Story conversation'));
     append('h2', (lang()==='en'?EN:VI).storyLength);
     const quests = rows(), ps = states();
@@ -174,7 +178,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const q = p?.choices?.definition ?? current;
     if(q.version>=32){
       if(q.id==='story.1.1'&&!p)introductoryControl=button(tr('Linh nhờ xe ôm đón bạn','Linh sent a ride to pick you up'),async()=>{const {startTutorialRide}=await import('./tutorial3_ride.js');await startTutorialRide({ctx,qnet,solo,step:'S30_1',points:{...npcPoints,origin:{x:ctx.pState.pos.x,z:ctx.pState.pos.z}}});},'intro_ride');
-      for(const n of ctx.npcs??[]){const anchor=story2Anchor(q.id,n.data.id);if(['linh_sang','phuc_anh','thao_hoa','truc_so','sau_bien3'].includes(n.data.id))n.data.storySceneHidden=!anchor;if(!anchor)continue;n.data.storyAnchor=anchor;Object.assign(n.data,{x:anchor.x,z:anchor.z});const y=ctx.surfaceY(anchor.x,anchor.z);n.rig.group.position.set(anchor.x,y,anchor.z);n.sprite.position.set(anchor.x,y+2.2,anchor.z);}
+      staging.apply(q.id);
     }
     shell.dataset.deskFallback = String(hasStoryDeskNotes(q));
     if (q.kind === 'season') {
@@ -298,5 +302,5 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (targetText && target) targetText.textContent = `${tr('Điểm hẹn', 'Meeting point')}: ${targetLabel(currentTarget)} · ${direction(target)} · ${Math.hypot(pos.x - target.x, pos.z - target.z).toFixed(1)} m · ${tr('giờ game', 'game hour')} ${ctx.dayNight.clockString}${currentTarget?.npcId && !npcOpen(currentTarget.npcId) ? shell.dataset.deskFallback === 'true' ? tr(' · Có lời nhắn ngoài ca.', ' · Written note available.') : tr(' · Đang đóng cửa; chờ giờ mở.', ' · Closed; wait until opening.') : ''}`;
     for (const { b, target: t, schedule } of gates) b.disabled = b.dataset.awaitAck==='true' || busy || !presence.verify(pos, t) || schedule && !!t?.npcId && !npcOpen(t.npcId) && shell.dataset.deskFallback !== 'true';
   }
-  return { show(id) { if (id) selectedId = id; presence.reset(); shell.hidden = false; render(); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide() { shell.hidden = true; presence.reset(); }, destroy() { dead=true;props?.destroy();actions.destroy();unregisterMessage();shell.remove(); presence.reset(); }, get element() { return shell; } };
+  return { show(id) { if (id) selectedId = id; presence.reset(); shell.hidden = false; render(); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide() { close(); }, destroy() { close();dead=true;props?.destroy();actions.destroy();unregisterMessage();shell.remove(); presence.reset(); }, get element() { return shell; } };
 }
