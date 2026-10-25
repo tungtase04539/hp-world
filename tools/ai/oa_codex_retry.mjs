@@ -29,7 +29,8 @@ function running() {
 
 // Luồng 3 (25/10): khi luồng chính thức của model đã đầy thì TRÀN sang bộ chuyển tiếp cục bộ "cx/<model>" (tối đa CX_MAX tác tử cx cùng lúc);
 // lượt cx thất bại (không phải lỗi việc) thì lượt sau quay về model chính thức.
-const CX_MAX = Number(process.env.HPW_CX_MAX || 10);   // 25/10: chủ dự án tăng luồng cục bộ (có thể bổ sung nhiều)
+const lanes = () => { try { return JSON.parse(fs.readFileSync('C:/Users/Admin/.codex-hp/lanes.json', 'utf8')); } catch { return {}; } };
+const CX_MAX = Number(process.env.HPW_CX_MAX || lanes().cx_max || 10);   // 25/10: chủ dự án tăng luồng cục bộ (có thể bổ sung nhiều)
 const countModel = (m) => { try { return execFileSync('powershell', ['-NoProfile', '-Command',
   "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' } | ForEach-Object { $_.CommandLine }"], { encoding: 'utf8', windowsHide: true })
   .split(/\r?\n/).filter(Boolean).filter((c) => (m === 'cx' ? /--model\s+cx\//.test(c) : ((c.match(/--model\s+(\S+)/) || [])[1] || 'gpt-6.1-sol') === m)).length; } catch { return 99; } };
@@ -56,6 +57,8 @@ for (let attempt = 0; attempt <= RETRIES; attempt++) {
       if (countTag(`${MODEL}@${P.name}`) < (P.max || 4) && await provUp(P)) { picked = `${MODEL}@${P.name}`; break; }
     }
     if (picked) { useModel = picked; break; }
+    // lanes.json (chủ dự án 25/10): official=false ⇒ KHÔNG dùng luồng OpenAI chính thức, chờ luồng cục bộ còn chỗ
+    if (lanes().official === false) { if (!MODEL.startsWith('cx/') && !MODEL.includes('@')) { await sleep(30000); continue; } }
     if (running() < MAX) break;
     await sleep(60000);
   }
@@ -75,7 +78,7 @@ ${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
   try { last = JSON.parse(line); } catch { last = { ok: false, raw: line.slice(0, 400) }; }
   if (last.ok) break;
   // Lượt qua bộ chuyển tiếp cục bộ hỏng → lượt sau dùng model chính thức (không tính là lỗi việc).
-  if (useModel !== MODEL) { if (useModel.includes('@')) failedProv.add(useModel.split('@')[1]); else cxFailed = true; continue; }
+  if (useModel !== MODEL) { if (useModel.includes('@')) failedProv.add(useModel.split('@')[1]); else if (lanes().official !== false) cxFailed = true; continue; }
   // Chỉ chạy tiếp khi bị ngắt vì giới hạn tốc độ (đọc nhật ký sự kiện của lượt).
   let rate = /rate limit/i.test(String(last.stderrTail || ''));
   try { rate = rate || /"turn\.failed"[^\n]*rate limit/i.test(fs.readFileSync(`${last.out}.jsonl`, 'utf8').slice(-4000)); } catch {}
