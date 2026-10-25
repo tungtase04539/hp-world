@@ -1,55 +1,57 @@
-// Đợt 0 vòng sửa 1 — privacy.html phải nói ĐÚNG những gì máy chủ/client làm (các phát hiện về trang chính sách):
-// dòng bị chặn có địa chỉ/số điện thoại vẫn nằm trong nhật ký 14 ngày + báo cáo ≤ 90 ngày; nhật ký chat có vị trí nhân vật;
-// IP người báo cáo xoá sau 30 ngày; báo cáo chưa xử lý xoá sau 365 ngày; báo cáo tự động của bộ lọc; dữ liệu lưu trên máy
-// (tài khoản + nhóm tuổi, dấu "Dưới 12" 24 giờ, dấu hết giờ, dấu đã xin xoá); sau khi xoá: dòng chat trong báo cáo thành
-// "người chơi đã xoá"; tài khoản bị cấm chưa gửi được yêu cầu; link "Về trang chơi" ghi mốc điều hướng có chủ ý.
+// Current demo privacy: bounded evidence, private audience, age/local storage,
+// account erasure and deliberate navigation. Browser QA also checks solo/online selection.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const html = fs.readFileSync(new URL('../../privacy.html', import.meta.url), 'utf8');
 const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-const section = (n) => {
-  const i = html.indexOf(`<h2>${n}.`);
-  const j = html.indexOf('<h2>', i + 4);
-  assert.ok(i >= 0, `mục ${n}`);
-  return html.slice(i, j < 0 ? undefined : j).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-};
+// PRE-C2C replaces the obsolete numbered policy with current demo retention.
+const section = () => text;
 
-test('§3: không còn hứa tuyệt đối "không lưu địa chỉ nhà" — nói rõ dòng bị chặn giữ 14 ngày / tối đa 90 ngày', () => {
+test('chat stays in RAM; report context has 30/90 day bounds', () => {
   const s3 = section(3);
-  assert.match(s3, /gõ số điện thoại, địa chỉ nhà/);
-  assert.match(s3, /14 ngày/);
+  assert.match(s3, /Chat thường.*chỉ giữ tạm trong RAM/);
+  assert.match(s3, /Ngữ cảnh báo cáo đã xử lý: 30 ngày/);
   assert.match(s3, /tối đa 90 ngày/);
 });
 
-test('§2: nhật ký chat có vị trí nhân vật; IP người báo cáo xoá sau 30 ngày; có báo cáo tự động của bộ lọc', () => {
+test('private evidence preserves audience and omits street location; reporter IP expires', () => {
   const s2 = section(2);
-  assert.match(s2, /vị trí của nhân vật/);
-  assert.match(s2, /bị xoá sau 30 ngày/);
-  assert.match(s2, /Báo cáo tự động của bộ lọc/);
+  assert.match(s2, /vị trí trong game/);
+  assert.match(s2, /IP người báo cáo: 30 ngày/);
+  assert.match(s2, /trong phạm vi người được đọc/);
+  assert.match(s2, /tin riêng và chat nhà không kèm vị trí phố/);
 });
 
-test('§4: bảng thời hạn có IP người báo cáo (30 ngày) và báo cáo chưa xử lý (365 ngày)', () => {
+test('report metadata expires in 365 days; dismissed reports 90 days; IP 30 days', () => {
   const s4 = section(4);
-  assert.match(s4, /Địa chỉ IP của người báo cáo xoá sau 30 ngày/);
-  assert.match(s4, /Báo cáo chưa được xử lý \(biệt danh, lý do\) xoá sau 365 ngày/);
+  assert.match(s4, /IP người báo cáo: 30 ngày/);
+  assert.match(s4, /Báo cáo bỏ qua: 90 ngày/);
+  assert.match(s4, /siêu dữ liệu báo cáo đã xử lý hoặc còn mở: tối đa 365 ngày/);
 });
 
-test('§6: liệt kê dữ liệu trên máy — tài khoản + nhóm tuổi, dấu "Dưới 12", dấu hết giờ, dấu đã xin xoá', () => {
+test('age stores a band, not birth year; solo discloses local age and progress keys', async () => {
   const s6 = section(6);
   assert.match(s6, /nhóm tuổi/);
-  assert.match(s6, /Dưới 12 tuổi/);
-  assert.match(s6, /hết giờ chơi hôm nay/);
-  assert.match(s6, /đã gửi yêu cầu xoá tài khoản/);
+  assert.match(s6, /lưu nhóm tuổi thay vì năm sinh/);
+  const { SOLO_COPY } = await import('../../js/solo_content.js');
+  for (const lang of ['vi', 'en']) {
+    const copy = SOLO_COPY[lang].privacyBody.join(' ');
+    for (const key of ['phocang.age16', 'hp3d.navIntent', 'hp3d.home.solo.v1', 'hp3d.quan.solo.v1', 'hp3d.interior.solo.v1']) assert.ok(copy.includes(key), key);
+    assert.match(copy, lang === 'vi' ? /Năm sinh không được lưu/ : /birth year is not stored/);
+  }
 });
 
-test('§8: dòng chat trong báo cáo thành "người chơi đã xoá", báo cáo bộ lọc bị xoá, tài khoản bị cấm, báo khi ngoại tuyến', () => {
+test('erasure covers account and Supabase identity; withdrawal deletes detailed sessions; retention online only', async () => {
   const s8 = section(8);
-  assert.match(s8, /người chơi đã xoá/);
-  assert.match(s8, /báo cáo tự động của bộ lọc/);
-  assert.match(s8, /đang bị cấm chơi hiện chưa gửi được yêu cầu xoá/);
-  assert.match(s8, /lần mở trò chơi sau trên máy đã gửi yêu cầu/);
+  assert.match(s8, /giữ tới khi xử lý xoá tài khoản/);
+  assert.match(s8, /Yêu cầu xoá bao gồm danh tính Supabase/);
+  assert.match(s8, /Rút đồng ý xoá phiên chi tiết/);
+  const demo = fs.readFileSync(new URL('../../js/demo.js', import.meta.url), 'utf8');
+  assert.match(demo, /!PUBLIC_SOLO && retention && kind === 'privacy'/);
+  const { COPY } = await import('../../js/demo_content_online.js');
+  assert.match(COPY.vi.privacyBody.join(' '), /tài khoản bị cấm/);
   assert.doesNotMatch(s8, /không còn tên bạn\)/, 'câu cũ chỉ nói "không còn tên" (dòng chat cũng đã bị xoá)');
 });
 

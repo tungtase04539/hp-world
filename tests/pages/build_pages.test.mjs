@@ -512,8 +512,10 @@ test('pages_sign_baseline.json: chỉ BĂM (không chép tên thật), chỉ THU
 test('ghi công trong game: không nói "ghi công các tác giả" khi chưa có tên tác giả; không nói mọi mô hình từ Commons', () => {
   const i18n = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
   assert.ok(!/ghi công các tác giả ảnh|credit to the photo authors/.test(i18n));
-  assert.match(i18n, /phần lớn từ Wikimedia Commons/);
-  assert.match(i18n, /mostly from Wikimedia Commons/);
+  assert.doesNotMatch(i18n, /phần lớn từ Wikimedia Commons|mostly from Wikimedia Commons/);
+  assert.match(i18n, /hồ sơ nguồn ảnh của một số tài sản chưa đầy đủ/);
+  assert.match(i18n, /some image source records remain incomplete/);
+  assert.match(i18n, /content\/horizon\/LICENSE\.txt/);
 });
 
 test('biển hiệu: tên kinh doanh / tên người → từ chung theo loại; địa danh công cộng giữ; js/shopsigns.js chỉ có từ chung', () => {
