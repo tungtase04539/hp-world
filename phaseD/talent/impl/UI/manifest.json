@@ -1,0 +1,53 @@
+{
+  "apiVersion": 1,
+  "package": "UI",
+  "imports": [
+    "js/talent/ui/index.js"
+  ],
+  "hooks": [
+    {
+      "service": "phone",
+      "event": "register",
+      "handler": "registerTalentPhone",
+      "transactional": false
+    },
+    {
+      "service": "profile",
+      "event": "render",
+      "handler": "renderTalentProfile",
+      "transactional": false
+    },
+    {
+      "service": "remote",
+      "event": "badge",
+      "handler": "renderRoleBadge",
+      "transactional": false
+    }
+  ],
+  "catalogFiles": [],
+  "i18nFiles": [
+    "js/talent/ui/strings.js",
+    "js/talent/ui/effects.js"
+  ],
+  "pagesFiles": [
+    "js/talent/ui/index.js",
+    "js/talent/ui/model.js",
+    "js/talent/ui/strings.js",
+    "css/talent.css",
+    "assets/talent/talents.svg",
+    "assets/talent/trade.svg",
+    "assets/talent/drive.svg",
+    "assets/talent/craft.svg",
+    "assets/talent/social.svg",
+    "assets/talent/river.svg",
+    "assets/talent/heritage.svg",
+    "assets/talent/sport.svg",
+    "assets/talent/arts.svg",
+    "js/talent/ui/effects.js"
+  ],
+  "dockerFiles": [
+    "js/talent/ui",
+    "css/talent.css",
+    "assets/talent"
+  ]
+}
