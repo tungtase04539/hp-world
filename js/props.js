@@ -2107,10 +2107,13 @@ export function buildProps(ctx) {
   const NEAR_PED = LITE ? 140 : 240, MID_PED = LITE ? 45 : 60;
   const pedGeo = shared('ped', pedestrianGeometry), pedTris = triCount(pedGeo);
   const people = [
-    ...walkI.map((p) => ({ ...p })),
-    ...standI.map((p) => ({ ...p, walk: [0, 0, hash3(p.x, p.z, 151), 0] })),
-    ...sitI.map((p) => ({ ...p, walk: [0, 0, 0, 0], sit: 1 })),
+    ...walkI.map((p) => ({ ...p, npc4Kind: 'walk' })),
+    ...standI.map((p) => ({ ...p, walk: [0, 0, hash3(p.x, p.z, 151), 0], npc4Kind: 'stand' })),
+    ...sitI.map((p) => ({ ...p, walk: [0, 0, 0, 0], sit: 1, npc4Kind: 'sit' })),
   ];
+  // N4 reuses the authored pavement, stall and cafe placements. These are
+  // placement data only; the legacy batches remain available for fallback.
+  scene.userData.npc4PropsPeople = people;
   for (const it of people) { const f = hash3(it.x, it.z, 153) < 0.45, s = f ? 0.92 + hash3(it.x, it.z, 154) * 0.06 : 0.97 + hash3(it.x, it.z, 154) * 0.07; it.fem = f; it.sc = [s, s, s]; }
   const pedOpt = (it) => {
     const h = (k) => hash3(it.x, it.z, k), b = [];

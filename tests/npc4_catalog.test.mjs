@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {collectGlbUrls} from '../tools/asset_urls.mjs';
 const d=JSON.parse(fs.readFileSync('content/npc4/expand.json'));
 test('40 role contracts provide four candidates each and stable story bindings',()=>{
- assert.equal(d.roles.length,40);assert.equal(d.presets.length,160);assert.equal(d.approvedCount,0);
+ assert.equal(d.qaOnly,false);assert.equal(d.roles.length,40);assert.equal(d.presets.length,160);assert.equal(d.approvedCount,0);
  assert.equal(new Set(d.presets.map(p=>p.id)).size,160);
  for(const r of d.roles){assert.equal(d.presets.filter(p=>p.archetypeId===r.id).length,4);assert.ok(r.anchors.length);assert.ok(r.schedule.length);assert.ok(r.loop);assert.ok(r.dialogue.every(l=>l.vi&&l.en&&/^npc4_role_\d\d_/.test(l.clip)));}
  assert.equal(d.storyRole.loc_ho,'39');assert.equal(d.storyRole.binh_giao,'12');assert.equal(d.roles.find(r=>r.id==='18').featureGate,'QUEST3_DOSON_READY');

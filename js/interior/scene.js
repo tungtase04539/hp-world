@@ -1,10 +1,31 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { makeHumanoid } from '../character.js';
 import {MALL_ZONES,ROOM_BUDGETS} from '../shared/interior.js';
 // Furniture batched by material, AO baked into per-face vertex colors at construction.
 export function createRoomScene(place,tier=1){
  const scene=new THREE.Scene();scene.background=new THREE.Color('#192e35');
  const camera=new THREE.PerspectiveCamera(43,1,.1,100);scene.add(new THREE.HemisphereLight('#fff1cf','#698486',.95));const sun=new THREE.DirectionalLight('#ffddac',1.05);sun.position.set(2,10,6);scene.add(sun);
  const resources=[],cells=[],people=new THREE.Group();scene.add(people);
+ const npcLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),npcSources=new Map(),npcMixers=[],npcFallbacks=[];
+ let disposed=false;
+ function cloneRig(source){const copy=source.clone(true),mapping=new Map();function pair(a,b){mapping.set(a,b);a.children.forEach((child,i)=>pair(child,b.children[i]));}pair(source,copy);source.traverse(o=>{if(!o.isSkinnedMesh)return;const target=mapping.get(o),skeleton=o.skeleton.clone();skeleton.bones=o.skeleton.bones.map(b=>mapping.get(b));target.bind(skeleton,o.bindMatrix.clone());});return copy;}
+ function resident(group,x,z,base,color){
+  const fallback=makeHumanoid({shirt:color,shorts:0x394954,hair:0x292622,backpack:0});
+  fallback.group.position.set(x,0,z);group.add(fallback.group);npcFallbacks.push(fallback);
+  let source=npcSources.get(base);
+  if(!source){source=import('../assets.js').then(({assetURL})=>npcLoader.loadAsync(assetURL(`${tier<=1?'assets_lite':'assets'}/npc4_${base}_l0_f0.glb`)));npcSources.set(base,source);}
+  source.then(gltf=>{
+    if(disposed)return;
+    const model=cloneRig(gltf.scene),box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
+    if(!(size.y>.1))return;
+    const scale=1.67/size.y;model.scale.multiplyScalar(scale);
+    model.position.set(-((box.min.x+box.max.x)/2)*scale,-box.min.y*scale,-((box.min.z+box.max.z)/2)*scale);
+    const holder=new THREE.Group();holder.position.set(x,0,z);holder.add(model);group.add(holder);fallback.group.visible=false;
+    const clip=gltf.animations.find(c=>/idle|rest/i.test(c.name));if(clip){const mixer=new THREE.AnimationMixer(model);mixer.clipAction(clip).play();npcMixers.push(mixer);}
+  }).catch(()=>{}); // The kit resident remains visible when an asset is unavailable.
+ }
  if(tier>=2){const faces=[];for(let i=0;i<6;i++){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),gradient=g.createLinearGradient(0,0,0,32);gradient.addColorStop(0,i===2?'#ead8b2':'#c7beaa');gradient.addColorStop(1,'#3f6168');g.fillStyle=gradient;g.fillRect(0,0,32,32);g.fillStyle='#f3ddb3';g.fillRect(8,5,14,3);faces.push(c);}const environment=new THREE.CubeTexture(faces);environment.needsUpdate=true;scene.environment=environment;resources.push(environment);}
  const cube=new THREE.BoxGeometry(1,1,1),colors=[];const normals=cube.attributes.normal;
  for(let i=0;i<normals.count;i++){const k=normals.getY(i)>.5?1:normals.getY(i)<-.5?.52:.78;colors.push(k,k,k);}cube.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));resources.push(cube);
@@ -31,8 +52,10 @@ export function createRoomScene(place,tier=1){
   if(zone===3){for(let i=0;i<3;i++){const x=7+i*6;box(x,1,5,3,2,2,palette[1]);box(x,2.5,4.3,2.9,1.2,.2,'#243e56');box(x,2.5,4.45,2.2,.65,.08,['#edb15e','#9acdbf','#e49b93'][i]);box(x,1.65,5.8,2.5,.2,1.2,'#ca8356');}box(7,3,4.65,.95,.05,.95,'#df9c55');}
   if(zone===4){box(13,.35,4,15,.7,6,palette[2]);box(13,2.2,.1,13,3.2,.2,palette[1]);for(const x of [5,21])box(x,1.2,2,.8,2.4,.8,'#293e48');for(const x of [7,12,17])for(const z of [10,13])chair(x,z);}
   for(const x of [2,22]){box(x,.3,14,.65,.6,.65,'#b87453');for(let i=0;i<3;i++)box(x+(i-1)*.2,1+i*.15,14,.45,.9,.45,'#4f7e63');}
-  // Seller and two local customers; never counted as online players.
-  for(const [x,z] of [[5,2],[10,9],[18,11]]){box(x,.65,z,.22,.8,.24,'#304a59');box(x,1.2,z,.5,.6,.35,palette[1]);box(x,1.72,z,.35,.4,.35,'#e2ad85');}
+  // Seller and two local customers use the same N4 sources as the street.
+  if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('npc4')==='0'){
+   for(const [x,z] of [[5,2],[10,9],[18,11]]){box(x,.65,z,.22,.8,.24,'#304a59');box(x,1.2,z,.5,.6,.35,palette[1]);box(x,1.72,z,.35,.4,.36,'#e2ad85');}
+  }else{resident(group,5,2,'P1',0x698b89);resident(group,10,9,'P2',0x9d7972);resident(group,18,11,'P4',0x889184);}
   if(shadows.length){
    const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const c=canvas.getContext('2d'),gradient=c.createRadialGradient(64,64,12,64,64,63);gradient.addColorStop(0,'rgba(20,32,30,.4)');gradient.addColorStop(1,'rgba(20,32,30,0)');c.fillStyle=gradient;c.fillRect(0,0,128,128);const texture=new THREE.CanvasTexture(canvas),material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}),geometry=new THREE.PlaneGeometry(1,1),mesh=new THREE.InstancedMesh(geometry,material,shadows.length);shadows.forEach(([x,z,w,d],i)=>{dummy.position.set(x,.035,z);dummy.rotation.x=-Math.PI/2;dummy.scale.set(w,d,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});dummy.rotation.set(0,0,0);mesh.computeBoundingSphere();group.add(mesh);resources.push(texture,material,geometry,mesh);
   }
@@ -43,6 +66,13 @@ export function createRoomScene(place,tier=1){
  function select(index){cell=index;people.position.y=place.kind==='mall'&&[2,3,4].includes(cell)?4.6:0;for(let i=0;i<cells.length;i++)if(cells[i])cells[i].visible=i===cell;if(!cells[cell])build(cell);}
  select(0);
  function update(snapshot){select(snapshot.cell||0);let n=0;for(const p of snapshot.people||[]){if((p.cell||0)!==cell||n>=90)continue;for(const [y,w,h,d] of [[.4,.3,.8,.3],[1.1,.5,.65,.35],[1.65,.36,.4,.36]]){dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();}
- function render(renderer){const previousTone=renderer.toneMapping,previousExposure=renderer.toneMappingExposure;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;const k=Math.max(1,.9/camera.aspect);const floor=people.position.y;camera.position.set(28*k,26*k+floor,32*k);camera.lookAt(11,floor,7);camera.updateProjectionMatrix();renderer.setRenderTarget(null);try{renderer.render(scene,camera);}finally{renderer.toneMapping=previousTone;renderer.toneMappingExposure=previousExposure;}}
- return {scene,camera,update,render,budget:ROOM_BUDGETS[tier]||ROOM_BUDGETS[1],dispose(){for(const r of resources)r.dispose();scene.clear();}};
+ const npcClock=new THREE.Clock();
+ function render(renderer){const delta=Math.min(.05,npcClock.getDelta());for(const mixer of npcMixers)mixer.update(delta);const previousTone=renderer.toneMapping,previousExposure=renderer.toneMappingExposure;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;const k=Math.max(1,.9/camera.aspect);const floor=people.position.y;camera.position.set(28*k,26*k+floor,32*k);camera.lookAt(11,floor,7);camera.updateProjectionMatrix();renderer.setRenderTarget(null);try{renderer.render(scene,camera);}finally{renderer.toneMapping=previousTone;renderer.toneMappingExposure=previousExposure;}}
+ return {scene,camera,update,render,budget:ROOM_BUDGETS[tier]||ROOM_BUDGETS[1],dispose(){
+  disposed=true;for(const r of resources)r.dispose();
+  const fallbackResources=new Set();
+  for(const rig of npcFallbacks){rig.group.traverse(o=>{if(o.geometry)fallbackResources.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){fallbackResources.add(m);for(const v of Object.values(m))if(v?.isTexture)fallbackResources.add(v);}o.skeleton?.dispose();});}
+  for(const r of fallbackResources)r.dispose();
+  for(const source of npcSources.values())source.then(gltf=>{const geometries=new Set(),materials=new Set(),textures=new Set();gltf.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const x of textures)x.dispose();for(const x of materials)x.dispose();for(const x of geometries)x.dispose();}).catch(()=>{});
+  scene.clear();}};
 }

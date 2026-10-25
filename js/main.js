@@ -284,7 +284,9 @@ const petals = createPetals(scene);
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
 const QUEST3_ON = qaAllowed() && params.get('quest3') === '1';
-const NPC4_ON = qaAllowed() && new URLSearchParams(location.search).get('npc4') === '1';
+// The public solo and online worlds share the same crowd. QA can compare the
+// legacy crowd with ?npc4=0 without changing the production default.
+const NPC4_ON = params.get('npc4') !== '0';
 let quest3Content = null;
 try {
   if (!QUEST3_ON) throw new Error('quest_disabled');
@@ -329,10 +331,10 @@ setNpcTalkContext(() => {
 let npc4 = null;
 if (NPC4_ON) {
   try { npc4 = await createNpc4({ scene, world, footprints: fp, points: publicQuestSpots, named: npcs, tier: TIER, radius: PLAY_RADIUS,
-    greet: line => ui.toast(line, 2300), onEnabled: value => traffic.setWalkCap(value ? 0 : undefined) }); }
-  catch (_) { /* Keep the existing crowd if the optional QA catalog cannot load. */ }
+    greet: line => ui.toast(line, 2300), onEnabled: value => { traffic.setWalkCap(value ? npc4.walkerReserve : undefined); traffic.setRiderSkin(value); } }); }
+  catch (error) { console.warn('[npc4] legacy crowd restored after startup failure', error); }
 }
-const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic, walkCap: npc4 ? 0 : undefined });
+const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic, walkCap: npc4?.walkerReserve, riderSkin: !!npc4 });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
 initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
@@ -1154,14 +1156,29 @@ function animate(ts) {
 
     const sceneDt = perfStatic ? 0 : dt;
     updateNPCs(sceneDt, time, pState.pos, dayNight.hours, !npc4?.isEnabled());
-    npc4?.update(sceneDt, time, pState.pos, dayNight.hours, camera, ui.isDialogueOpen());
+    if (npc4?.isEnabled()) {
+      try { npc4.update(sceneDt, time, pState.pos, dayNight.hours, camera, ui.isDialogueOpen()); }
+      catch (error) { console.warn('[npc4] legacy crowd restored after update failure', error); npc4.setEnabled(false); }
+    }
     for (const fn of world.updaters) fn(sceneDt, time);
     for (const v of vehicles) {
       if (!v.mounted && !v.land) updateVehicle(v, sceneDt, 0, 0, time);
     }
 
     const trafficView = gameCtx.photoMode?.camera || window.__hp?._aerialCam || camera;
+    if (npc4?.isEnabled()) {
+      try { npc4.prepareRiders(traffic.agents, trafficView); }
+      catch (error) { console.warn('[npc4] rider preparation failed; restoring legacy traffic', error); npc4.setEnabled(false); }
+    }
     const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView);   // LOD/recovery follow the camera actually rendered.
+    if (npc4?.isEnabled()) {
+      try { npc4.updateTrafficWalkers(traffic.agents, trafficView, sceneDt, time, pState.pos); }
+      catch (error) { console.warn('[npc4] walker rendering failed; restoring legacy traffic', error); npc4.setEnabled(false); }
+    }
+    if (npc4?.isEnabled()) {
+      try { npc4.updateRiders(traffic.agents, trafficView, sceneDt, pState.pos); }
+      catch (error) { console.warn('[npc4] rider rendering failed; restoring legacy traffic', error); npc4.setEnabled(false); }
+    }
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
     else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
     if (net) net.frame(dt, camera.position);   // MP-2: người chơi khác (nội suy) + ngày/đêm chung + trạng thái HUD

@@ -1738,6 +1738,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 NPC4-PROD:** NPC4 mặc định cho solo/online, `?npc4=0` phục hồi đám đông cũ; lỗi tải GLB hoặc vượt ngân sách texture cũng phục hồi lớp người cũ và walker/rider của giao thông. Các vị trí người trong `props_people` được giữ làm registry ổn định, gán vai theo chợ/quán/khu/giờ, kiểm tra vỉa hè và dời điểm không an toàn; NPC truyện giữ ID/đối thoại và gán mặt/trang phục riêng. Walker D16 giữ mô phỏng vạch qua đường và đèn nhưng vẽ bằng GLB gần, kit giữa, atlas xa; rider giữ xe gốc, dùng GLB có tay/chân tiếp xúc gần, GLB lite cự ly vừa, atlas ngồi xa. Người trong INTERIOR dùng GLB cùng ASSETS_SHA, kit dự phòng. QA và số đo ở `phaseD/npc4prod/NPC4_PROD_REPORT.md` (ngoài repo); không push/deploy.
+
 - **2026-10-26 M-PRE-C2B merge:** No textual conflicts; preserve public solo and prior integrations, all tests, restricted Auth LIFE cascade and archive restore preflight. Functional lite/full diag0JS, port10238 through gpulock + tools/qa/merge_pre_c2b.sh; no performance campaign. See phaseD/MERGE_PRE-C2B.md for validation and existing D16/SO-9 exceptions.
 ### 26/10/2026 — F-TUT: phục hồi bài ăn từ kết quả đã lưu
 

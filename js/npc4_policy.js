@@ -12,7 +12,7 @@ export function shiftOpen(ranges, hour, gate, features = {}) {
   return (ranges ?? [[0, 24]]).some(([a, b]) => a <= b ? hour >= a && hour < b : hour >= a || hour < b);
 }
 export function chooseLOD(distance, previous, tier) {
-  const [near, mid, far] = tier === 0 ? [10, 30, 80] : [18, 55, 140];
+  const [near, mid, far] = tier === 0 ? [12, 30, 80] : tier === 1 ? [22, 45, 110] : [28, 55, 140];
   const h = 4;
   if (distance > far + (previous === 'far' ? h : 0)) return 'hidden';
   if (distance < near + (previous === 'near' ? h : -h)) return 'near';
@@ -38,6 +38,32 @@ export function npc4Phase(role, hour, elapsed, distance, lastGreet = -Infinity, 
   return phase < period * .78 ? 'WORK' : 'BREAK';
 }
 export function identityKey(role, index) { return `${role.base}:${index % 3}:${index % 2}:${index % 4}`; }
+
+// Stable per-resident timetable. Crowds change with local time without
+// rerolling a person's face or outfit as the player walks between districts.
+export function authoredShift(kind, hour, seed) {
+  if (!Number.isFinite(hour)) return true;
+  const h = ((hour % 24) + 24) % 24;
+  const morning = h >= 5 && h < 9, evening = h >= 17 && h < 23, overnight = h >= 23 || h < 5;
+  const density = kind === 'walk' ? morning ? .82 : evening ? .88 : overnight ? .25 : .68
+    : kind === 'sit' ? morning ? .5 : evening ? .83 : overnight ? .2 : .67
+    : morning ? .72 : evening ? .78 : overnight ? .32 : .75;
+  return ((Math.imul(seed | 0, 2654435761) >>> 0) / 4294967296) < density;
+}
+
+export function storyBase(data = {}, seed = 0) {
+  const age = String(data.ageBand ?? data.age ?? '').toLowerCase();
+  const gender = String(data.gender ?? data.sex ?? '').toLowerCase();
+  const female = /female|woman|girl|nữ|nu\b/.test(gender);
+  const male = !female && /male|man|boy|nam/.test(gender);
+  if (/teen|youth|student|adolesc|thiếu niên|học sinh/.test(age)) return female ? 'P8' : 'P5';
+  if (/elder|senior|old|cao tuổi|lớn tuổi/.test(age)) return female ? 'P7' : 'P4';
+  const work = String(data.role ?? data.occupation ?? data.job ?? '').toLowerCase();
+  if (/fisher|porter|dock|worker|thợ|cảng|ngư dân/.test(work)) return 'P3';
+  if (data.scheme?.hat === 'nonla') return female ? 'P1' : 'P3';
+  const choices = female ? ['P1','P2','P6'] : male ? ['P3','P4'] : ['P1','P2','P3','P6'];
+  return choices[(seed >>> 0) % choices.length];
+}
 
 // Indexed physical carriageways and rail corridors also cover gaps in rendered surface queries.
 export function makeCorridorGuard(roads, rails, halfWidth) {

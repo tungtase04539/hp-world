@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "qaOnly": true,
+  "qaOnly": false,
   "roles": [
     {
       "id": "01",

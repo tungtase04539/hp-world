@@ -20,7 +20,9 @@ export function args(argv = process.argv.slice(2)) {
 export const defaultOut = (name) => path.join(os.tmpdir(), 'hp-qa', name);
 
 export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'full', viewport = { width: 1280, height: 720 },
-  mobile = false, start = true, extra = '', pin = true, chromeArgs = [], qa = true, seed = null, initialStorage = null, captureNetwork = false, software = false, beforeLaunch = null } = {}) {
+  mobile = false, start = true, extra = '', pin = true, chromeArgs = [], qa = true, publicEntry = false,
+  seed = null, initialStorage = null, captureNetwork = false, software = false, beforeLaunch = null, beforeNavigate = null,
+  blockServiceWorkers = false } = {}) {
   const { chromium } = await import(PW);
   // KHOÁ GPU TOÀN MÁY (tools/qa/gpulock.mjs — SPEC Đợt 3 §2.0: nhiều Chrome GPU song song từng làm máy BSOD 0x133).
   // Giữ tới g.close() (hoặc tới khi tiến trình thoát). Chạy dưới `gpulock.mjs run --` thì tái nhập, không chờ.
@@ -39,8 +41,8 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
       ...chromeArgs],   // vd. ['--disable-gpu-vsync', '--disable-frame-rate-limit'] → fps không kẹp 60 (đo A/B MP-2)
   });
   const ctx = await br.newContext(mobile
-    ? { viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
-    : { viewport });
+    ? { viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2, ...(blockServiceWorkers?{serviceWorkers:'block'}:{}) }
+    : { viewport, ...(blockServiceWorkers?{serviceWorkers:'block'}:{}) });
   // Optional repeatable QA randomness, before any world/client modules execute.
   if (Number.isInteger(seed)) await ctx.addInitScript(value => {
     let state = value >>> 0;
@@ -57,17 +59,25 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
     }, Object.entries(initialStorage));
   }
   const pg = await ctx.newPage();
-  const networkRequests = [], webSockets = [];
+  const networkRequests = [], networkFailures = [], webSockets = [];
   if (captureNetwork) {
     pg.on('request', request => networkRequests.push(request.url()));
+    pg.on('requestfailed', request => networkFailures.push({url:request.url(),error:request.failure()?.errorText??''}));
     pg.on('websocket', socket => webSockets.push(socket.url()));
   }
   const errors = [];
   pg.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   pg.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 300)); });
+  if(beforeNavigate)await beforeNavigate(pg);
   const t0 = Date.now();
   const q = quality ? `?quality=${quality}` : '?';
   await pg.goto(`http://${host}:${port}/index.html${q}${qa ? '&qa=1' : ''}${extra}${process.env.HPW_QA_EXTRA || ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  if (publicEntry && !qa) {
+    await pg.waitForFunction(() => typeof document.getElementById('brandPlay')?.onclick === 'function', { timeout: 30000 });
+    await pg.locator('#brandPlay').click();
+    await pg.locator('#brandYear').fill('1990');
+    await pg.locator('#brandAgeForm button[type="submit"]').click();
+  }
   let hpReadyMs = 0, startReadyMs = 0, tErr = 0, aborted = false;
   for (let i = 0; i < 600; i++) {
     if (await pg.evaluate(() => !!(window.__hp && window.__hp.teleport)).catch(() => false)) { hpReadyMs = Date.now() - t0; break; }
@@ -94,7 +104,7 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
   if (pin && hpReadyMs) await pg.evaluate(() => window.__hp.pinQuality && window.__hp.pinQuality(true)).catch(() => {});
   const info = hpReadyMs ? await pg.evaluate(() => ({ tier: window.__hp.tier, gpu: window.__hp.gpu })).catch(() => ({})) : {};
   return {
-    br, ctx, pg, errors, networkRequests, webSockets, t0, hpReadyMs, startReadyMs, ...info,
+    br, ctx, pg, errors, networkRequests, networkFailures, webSockets, t0, hpReadyMs, startReadyMs, ...info,
     // ẩn HUD/hội thoại/toast để ảnh sạch (giống shoot.mjs)
     async cleanUI() {
       await pg.evaluate(() => {
