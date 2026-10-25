@@ -9,7 +9,7 @@ import { waterSD, LM, ROADS_DT, RAIL } from './terrain.js';
 import { assetURL } from './assets.js';
 import { npc4Budget, chooseLOD, safeNpcPoint, npc4Phase, identityKey, shiftOpen, makeCorridorGuard, activityLoop, activityPoint } from './npc4_policy.js';
 import { emit } from './gamehooks.js';
-import { npc4SpokenLine } from './npc4_audio.js';
+import { everydayTalk } from './npc_talk_runtime.js';
 import { lang } from './i18n.js';
 import { roadHW } from './xsection.js';
 
@@ -307,8 +307,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         else if(a.state==='GREET'&&time-lastGlobalGreet<5)a.state='WORK';
       if (a.state === 'GREET' && time-a.greetAt>=30 && !a.namedRef && !interacting && time - lastGlobalGreet >= 5) {
           a.greetAt = time; lastGlobalGreet = time;
-          const original = a.role.dialogue?.[0];
-          const line = original && npc4SpokenLine(original,a.role.base);
+          const line = everydayTalk(a.role.id, a.id, { npcAge:a.role.talkAge, sameCohort:a.sameCohort === true });
           if (line) {
             greet(line[lang] ?? line.vi ?? 'Chào bạn nhé.');
             const detail = { clip: line.clip, originalClip: line.originalClip, recorded: !!line.recorded, text: { vi: line.vi, en: line.en }, situation: line.situation, priority: 1, npcId: a.id, roleId: a.role.id, ambient: true, position: { x: a.x, y: a.y + 1.5, z: a.z } };

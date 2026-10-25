@@ -2,6 +2,7 @@ import { t, tx, lang, setLang } from './i18n.js';
 import * as audio from './audio.js';
 import { emit } from './gamehooks.js';
 import { cdeImage } from './ui/cde_art.js';
+import { everydayTalk } from './npc_talk_runtime.js';
 
 let toastTimer = null, bannerTimer = null;
 
@@ -32,15 +33,15 @@ export function setPrompt(html) {
 
 // ---------- Hội thoại ----------
 const dlg = {
-  npc: null, idx: 0, onEnd: null,
+  npc: null, idx: 0, onEnd: null, lines: [],
   get open() { return !document.getElementById('dialogue').classList.contains('hidden'); },
 };
 export function isDialogueOpen() { return dlg.open; }
 
 export function startDialogue(npc, onEnd) {
   dlg.npc = npc; dlg.idx = 0; dlg.onEnd = onEnd || null;
+  dlg.lines = [everydayTalk(npc.data.talkRole ?? npc.data.id, npc.data.id, { sameCohort:npc.data.sameCohort === true }), ...npc.data.lines];
   showLine();
-  audio.say({ group: 'greeting', situation: 'clicked_conversation', role:npc.data.voiceRole }, { x:npc.data.x, z:npc.data.z }, npc.data.id, 2);
   document.getElementById('dialogue').classList.remove('hidden');
   audio.sfx('talk');
 }
@@ -49,21 +50,21 @@ function showLine() {
   const portrait = cdeImage('portrait', dlg.npc.data.id);
   if (portrait) document.getElementById('dialogue').prepend(portrait);
   document.getElementById('dlgName').textContent = tx(dlg.npc.data.name);
-  document.getElementById('dlgText').textContent = tx(dlg.npc.data.lines[dlg.idx]);
-  const line = dlg.npc.data.lines[dlg.idx];
+  document.getElementById('dlgText').textContent = tx(dlg.lines[dlg.idx]);
+  const line = dlg.lines[dlg.idx];
   if (line.clip) {
-    const detail = { clip: line.clip, text: { vi: line.vi, en: line.en }, situation: 'dialogue', priority: 3, npcId: dlg.npc.data.id, ambient: false, line: dlg.idx, position: { x: dlg.npc.data.x, y: dlg.npc.rig.group.position.y + 1.5, z: dlg.npc.data.z } };
+    const detail = { clip: line.clip, text: { vi: line.vi, en: line.en }, situation: 'dialogue', priority: 3, npcId: dlg.npc.data.id, ambient: false, line: dlg.idx - 1, position: { x: dlg.npc.data.x, y: dlg.npc.rig.group.position.y + 1.5, z: dlg.npc.data.z } };
     emit('npcVoice', detail); window.dispatchEvent(new CustomEvent('hp:npc4-speech', { detail }));
   }
 }
 export function advanceDialogue() {
   if (!dlg.open) return;
   dlg.idx++;
-  if (dlg.idx >= dlg.npc.data.lines.length) {
+  if (dlg.idx >= dlg.lines.length) {
     document.getElementById('dialogue').classList.add('hidden');
     audio.stopSpeech();
     const npc = dlg.npc, end = dlg.onEnd;
-    dlg.npc = null; dlg.onEnd = null;
+    dlg.npc = null; dlg.onEnd = null; dlg.lines = [];
     audio.stopSpeech();
     if (end) end(npc);
   } else {

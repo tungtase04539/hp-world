@@ -1719,6 +1719,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 NPC-TALK:** `js/npc_talk{,_data,_runtime}.js` cung cấp 46 vai ×33 câu VI/EN (258 cặp riêng biệt; 5 câu nghề/vai +28 câu điều kiện chung), ánh xạ đủ 40 vai N4 và18 NPC truyện. Bộ chọn chỉ chạy khi nói, giờ thực UTC+7, weather.current, dữ kiện người mới/nhiệm vụ/xe/đồ/đồng khóa xác nhận; lịch sử256 người, không lặp liền. N4 thay câu cố định ở GREET; UI thêm câu xã giao trước thoại gốc, giữ callback và chỉ số clip gốc. Text mới chưa thu âm không dùng clip khác lời. Vai34/35 có tuổi hư cấu16/21, chỉ chill/vibe với bản chuẩn và cổng cảnh/tuổi; `npcTalkSlangEnabled` tắt được, tự hết hạn24/04/2027. Tủ đồ phát `npcTalkOutfitChanged` (false khi rollback); NPC cửa hàng dùng `data.talkRole`, đồng khóa chỉ `data.sameCohort===true`, không đoán quan hệ. Không timer/listener frame mới. Test NPC28/28; cổng net435 có roadprobe timing và traffic16_sim kẹt40 xe trên mã giao thông nền không đổi, không nới assertion. Chi tiết và trạng thái cổng cuối: `phaseD/more/NPC_TALK_REPORT.md`. Không GPU/browser/push/phát hành.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.
