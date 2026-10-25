@@ -2,7 +2,7 @@
 // BÀI HỌC 2026-10-04: 8 agent song song cùng mở Chrome headless (ANGLE d3d11) dựng cảnh 5-10 M tam giác trên
 // Radeon 890M → máy BSOD 0x133 DPC_WATCHDOG_VIOLATION 3 lần (driver đồ hoạ treo). Quy tắc:
 //   - Chụp ảnh kiểm tra (nhìn) → SwiftShader (CPU, không đụng driver GPU): mặc định của tools/qa/shoot.mjs.
-//   - Đo perf trên GPU thật → PHẢI giữ khoá này (1 tiến trình GPU tại một thời điểm, cả máy).
+//   - GPU thật → PHẢI giữ khoá này: tối đa 2 Chrome/GPU; HPW_GPU_SLOTS=1..2, TDR override=1.
 // Dùng làm module: const rel = await acquireGpu('wp2 perf'); try { ... } finally { rel(); }
 // Dùng CLI:        node tools/qa/gpulock.mjs run -- node my_probe.mjs --gpu ...
 import fs from 'fs';
@@ -12,7 +12,7 @@ import { spawn } from 'child_process';
 
 const LOCK = path.join(os.tmpdir(), 'hpworld_gpu.lock');
 // HAI GPU (2026-10-19, chủ dự án: "máy có 2 GPU, tận dụng cả 2"): Radeon 890M (iGPU, mặc định) + RTX 4060 Laptop (dGPU).
-// MỖI GPU MỘT KHOÁ, MỖI GPU TỐI ĐA 1 CHROME (8 Chrome dồn trên 1 GPU từng BSOD 0x133). Chọn GPU bằng env HPW_GPU=igpu|dgpu
+// Mỗi GPU có 2 khe: khoá cũ là khe 1, thêm thư mục .lock.2 cho khe 2. Chọn GPU bằng env HPW_GPU=igpu|dgpu
 // (hoặc `gpulock.mjs run --gpu dgpu -- …`); Chrome phải được mở với gpuChromeArgs() — `--force_high_performance_gpu` chọn
 // RTX 4060 (đo: WebGL renderer 'NVIDIA GeForce RTX 4060 Laptop GPU'), `--force_low_power_gpu` giữ Radeon 890M;
 // cờ đánh dấu `--hpw-slot=` cho tools/qa/gpu_watchdog.ps1 đếm Chrome theo từng GPU.
@@ -20,6 +20,12 @@ export const GPU_SLOT = () => (String(process.env.HPW_GPU || '').toLowerCase() =
 const LOCK_DGPU = path.join(os.tmpdir(), 'hpworld_gpu_dgpu.lock');
 const lockFor = (slot) => (slot === 'dgpu' ? LOCK_DGPU : LOCK);
 const envFor = (slot) => (slot === 'dgpu' ? 'HPWORLD_GPU_LOCK_DGPU' : 'HPWORLD_GPU_LOCK');
+export const GPU_SLOTS_OVERRIDE = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'hpworld', 'gpu_slots_override');
+export function gpuSlots() {
+  try { if (fs.readFileSync(GPU_SLOTS_OVERRIDE, 'utf8').trim() === '1') return 1; } catch {}
+  return process.env.HPW_GPU_SLOTS === undefined || process.env.HPW_GPU_SLOTS === '2' ? 2 : 1;
+}
+const slotDir = (gpu, n) => lockFor(gpu) + (n === 1 ? '' : `.${n}`);
 export function gpuChromeArgs(slot = GPU_SLOT()) {
   return slot === 'dgpu' ? ['--force_high_performance_gpu', '--hpw-slot=dgpu'] : ['--force_low_power_gpu', '--hpw-slot=igpu'];
 }
@@ -36,7 +42,7 @@ const alive = (pid) => { if (!pid) return false; try { process.kill(pid, 0); ret
 export function gpuWaitPollMs(value=process.env.HPW_GPU_WAIT_POLL_MS) {
   const n=Number(value);return value && Number.isFinite(n)?Math.max(250,Math.min(5000,n)):3000;
 }
-async function acquireDir(dir, who, timeoutMs) {
+async function acquireDir(dir, who, timeoutMs, once = false) {
   const t0 = Date.now();
   for (;;) {
     try {
@@ -48,9 +54,10 @@ async function acquireDir(dir, who, timeoutMs) {
       const release = () => { if (released) return; released = true; clearInterval(beat); try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} };
       process.on('exit', release);
       for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { release(); process.exit(130); });
+      release.lockDir = dir;
       return release;
     } catch (e) {
-      if (e.code === 'ENOENT' && dir !== LOCK) return acquireDir(LOCK, who, timeoutMs);   // khoá cha vừa nhả → xin khoá thường
+      if (e.code === 'ENOENT' && path.basename(dir) === 'child') return null; // Parent released: retry GPU allocation.
       if (e.code !== 'EEXIST') throw e;
       // chủ khoá đã chết (bị kill cứng / harness hết giờ) → cướp NGAY, không đợi 20 phút
       const pid = pidOf(dir);
@@ -58,6 +65,7 @@ async function acquireDir(dir, who, timeoutMs) {
       // chủ CÒN SỐNG: chỉ cướp khi mất nhịp tim quá 3 giờ (treo thật); bản cũ không có nhịp tim vẫn được giữ trọn lượt chụp dài.
       // Không đọc được pid (owner.txt hỏng) → cướp sau 20 phút như cũ.
       try { const st = fs.statSync(dir); const lim = pid && alive(pid) ? 3 * 60 * 60 * 1000 : STALE_MS; if (Date.now() - st.mtimeMs > lim) { fs.rmSync(dir, { recursive: true, force: true }); continue; } } catch {}
+      if (once) return null;
       if (Date.now() - t0 > timeoutMs) throw new Error('gpulock: hết thời gian chờ khoá GPU');
       await new Promise((r) => setTimeout(r, gpuWaitPollMs() + Math.random() * (process.env.HPW_GPU_WAIT_POLL_MS ? 100 : 2000)));
     }
@@ -87,10 +95,33 @@ export async function acquireGpu(who = 'unknown', timeoutMs = 3 * 60 * 60 * 1000
   // thường sẽ chờ chính tiến trình cha). Chỉ tái nhập khi owner.txt đúng pid đó VÀ còn sống — env cũ/sai thì xin khoá
   // thường. Tái nhập vẫn phải lấy KHOÁ CON `<LOCK>/child`: 2 hậu duệ chạy SONG SONG (`run -- bash -c "a & b"`) không
   // được mở 2 Chrome GPU cùng lúc; nối tiếp (`a; b`) thì lần lượt vào. Cha nhả khoá → khoá con mất theo.
-  const L = lockFor(slot);
   const env = +(process.env[envFor(slot)] || 0);
-  if (env && pidOf(L) === env && alive(env)) return acquireDir(path.join(L, 'child'), who, timeoutMs);
-  return acquireDir(L, who, timeoutMs);
+  const t0 = Date.now();
+  for (;;) {
+    await waitServerIdle(who, Math.max(0, timeoutMs - (Date.now() - t0)));
+    // Inspect both slots for inheritance even after a safety downgrade. Existing
+    // holders remain serialized by their child lock until the watchdog closes extras.
+    for (let n = 1; n <= 2; n++) {
+      const L = slotDir(slot, n);
+      if (env && pidOf(L) === env && alive(env)) {
+        // A downgraded slot-2 wrapper may finish its batch only after slot 1 drains.
+        if (n === 2 && gpuSlots() === 1 && alive(pidOf(slotDir(slot, 1)))) break;
+        const rel = await acquireDir(path.join(L, 'child'), who, Math.max(0, timeoutMs - (Date.now() - t0)));
+        if (rel) return rel;
+      }
+    }
+    for (let n = 1; n <= gpuSlots(); n++) {
+      // With one slot, drain an existing slot-2 owner before admitting slot 1.
+      if (gpuSlots() === 1 && alive(pidOf(slotDir(slot, 2)))) break;
+      const rel = await acquireDir(slotDir(slot, n), who, timeoutMs, true);
+      if (rel) {
+        if (n > gpuSlots()) { rel(); break; }
+        return rel;
+      }
+    }
+    if (Date.now() - t0 > timeoutMs) throw new Error('gpulock: hết thời gian chờ khoá GPU');
+    await new Promise(r => setTimeout(r, gpuWaitPollMs()));
+  }
 }
 
 // CLI: node tools/qa/gpulock.mjs run -- <cmd> [args...]
