@@ -17,7 +17,7 @@ Hội dùng tài khoản máy chủ từ 16 tuổi. Trên PC/mobile, mở nút *
 
 ## Máy chủ và dữ liệu bền
 
-- Migrations **090–093**, runner `server/src/db/migrate.js`, schema `game`. Không sửa migration Đợt 3, không cần PostgreSQL cục bộ. PGlite chỉ dùng kiểm thử. D14 giữ nguyên tên bảng khi chuyển pool lên Supabase Mumbai.
+- Migrations **120–123**, runner `server/src/db/migrate.js`, schema `game`. Không sửa migration Đợt 3, không cần PostgreSQL cục bộ. PGlite chỉ dùng kiểm thử. D14 giữ nguyên tên bảng khi chuyển pool lên Supabase Mumbai.
 - `GET /v1/clubs`: trạng thái cá nhân, danh sách hội, yêu cầu, lịch, việc tuần, quyền sở hữu/loadout, kết quả mùa và mặt tiền công khai. `POST /v1/clubs/command`: `{reqId:UUID,kind,...}`; trường không thuộc hợp đồng bị từ chối. JWT, trạng thái tài khoản và tuổi được kiểm lại mỗi yêu cầu.
 - Command có receipt bền theo tài khoản + UUID và fingerprint; lặp giữ kết quả, đổi payload bị 409. Client giữ UUID khi mạng không xác định kết quả. Ghi ví/quỹ/công trạng/quyền sở hữu/receipt chung giao dịch. Khóa tài khoản trước, đích theo thứ tự UUID, rồi hội. Chỉ một trưởng/hội, chỉ một hội/tài khoản ở DB. Thuê có khóa advisory chung; vào chỗ cuối được serialize.
 - Ví trừ qua hàm `ledger(q,...)` xuất từ store Đợt 3. Adapter D1 thay bằng `{entry(q,accountId,key,source,amount,jobId,flow),contributionBudget?(q,accountId)}` của `createClubs`; **phải dùng transaction q hiện tại**, không mở giao dịch ví độc lập.
@@ -60,8 +60,12 @@ Hai GPU đang được việc khác giữ ở lượt cuối; dùng SwiftShader 
 ## Sửa sau soát F-D10 (25/10/2026)
 
 - Migration Hội 120–123 tránh d-platform090–092/110–113, d-econ100 và d-db140+. Runner dời receipt090–093 có tên/checksum khớp trong transaction advisory lock trước vòng áp dụng SQL; giữ applied_at, không chạy lại CREATE TABLE. Checksum khác/đích đã có thì từ chối. Chưa chạy DB thật.
-- Correction: về Ga (Nhà hát cho nhạc), bấm Tham gia để reset lượt chưa xong. Giữ raceStart gốc khi tính điểm đua; không reset lượt đã xong, không nhân thưởng.
+- Correction: về Ga (Nhà hát cho nhạc), bấm Tham gia để reset lượt chưa xong. Giữ raceStart gốc khi tính điểm đua; không reset lượt đã xong, không nhân thưởng. Tiếp sức giữ số chuyến/điểm và mốc tính tốc độ khi đổi epoch, kể cả sau chuyến đầu đã thưởng.
 - UUID donate/rent/upgrade/buy chưa rõ kết quả lưu payload tối thiểu trong localStorage theo accountId, qua đóng app/tải lại. Phải thử lại cùng lượt trước việc mới; không token/chat. Lưu thất bại thì không gửi giao dịch tiền. Lệnh khác chỉ giữ trong bộ nhớ phiên.
 - `state.leasedClubs` chứa tối đa ba trụ sở còn hạn, bảng tin/trang trí, độc lập danh sách hội100; renderer dùng tập này, tương thích state cũ.
 - Erase khoá hội rồi event theo id; xoá phiếu và tính lại score giải chưa chốt. Giữ kết quả lịch sử giải đã chốt, vẫn xoá phiếu chứa tài khoản.
 - Shop hiển thị đồ thưởng ngoài catalog, nhãn VI/EN, nút Dùng đồ này; danh hiệu đã dùng hiện trên đầu app Hội. C2 nối slot `title` trong `state.loadout` vào bảng tên nhân vật/renderer xa khi gộp: nhánh này chưa có hệ thống bảng tên danh hiệu dùng chung. `clubItemLabel(item_id,en)` xuất nhãn mùa.
+
+QA sửa sau soát: 18/18 test Hội/hồi quy; browser hai client, mất phản hồi→reload→retry cùng UUID, danh hiệu mùa, VI/EN và bốn viewport đều đạt, 0 lỗi JS/HTTP. Render CPU SwiftShader full/lite: áo2→2 call, ba trụ sở+cờ24 call, texture9→9 /7→7 qua10 cập nhật; kiểm cả leasedClubs khi clubs rỗng. Diag full/T3 + lite/T1 CPU 0 lỗi JS. d10.sh --software exit0, server9730/9731 và Chrome tự đóng. Đây là kiểm CPU, chưa đo hiệu năng GPU thật mới. Bằng chứng ngoài Git: phaseD/club-qa/fix-targeted-final.log, browser-cpu.json, render-cpu*.json, diag-*-cpu.log.
+
+Lượt tiếp sau ngắt: Hội/hồi quy18/18, N1 remote1/1, wave7 đạt40/bỏ qua1; Pages36/37 lượt đầu (Git packfile không map được khi máy thiếu tài nguyên), ca lỗi chạy lại riêng1/1 đạt. d10.sh --software exit0, diag full/lite0JS, cổng9730/9731 đã đóng. Full server lượt đầu679ca:671đạt/2bỏ qua/6trượt (SO-9 sẵn có, chat_gate hết bộ nhớ Node và4ca fix1 không cấp phát được WebAssembly). Dừng riêng tiến trình fix1 sau ca cuối bị treo để suite tiếp tục. Chạy lại chat_gate9/9 và fix1 đạt20/21, chỉ SO-9 bao-ve-bi-mat.ps1 trượt; không sửa mã ngoài phạm vi Hội. Log resume-server.log/resume-chat-retry.log/resume-fix1-retry.log/resume-pages-retry.log trong phaseD/club-qa.
