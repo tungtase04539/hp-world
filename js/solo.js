@@ -1,3 +1,4 @@
 import { resolveServer } from './server-config.js';
-// Release builds may pin this flag true. Never import net modules here.
-export const PUBLIC_SOLO = !resolveServer();
+import { PUBLIC_SOLO_SITE } from './site_mode.js';
+// Release site mode takes precedence; never import net modules here.
+export const PUBLIC_SOLO = PUBLIC_SOLO_SITE || !resolveServer();

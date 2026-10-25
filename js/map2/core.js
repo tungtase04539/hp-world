@@ -99,3 +99,29 @@ export function distanceToPolyline(point, pts) {
   }
   return { metres: best, along: bestAlong, remaining: Math.max(0, along - bestAlong) };
 }
+
+// Stateful guidance policy; caller owns route calculation and calls this at minimap cadence.
+export function createReroutePolicy({ delay = 2000, cooldown = 7000 } = {}) {
+  let anchor = null, lastMovingAt = 0, offSince = 0, reverseSince = 0, reverseDistance = 0, lastReroute = -Infinity, lastAlong = null;
+  return {
+    reset() { anchor = null; lastMovingAt = offSince = reverseSince = reverseDistance = 0; lastAlong = null; lastReroute = -Infinity; },
+    update({ position, points, mode = 'walk', now, passenger = false }) {
+      if (!position || !points?.length || !Number.isFinite(now)) return false;
+      if (passenger) { this.reset(); return false; }
+      const near = distanceToPolyline(position, points);
+      if (!anchor) { anchor = { x:position.x, z:position.z, now }; lastMovingAt=now; lastAlong=near.along; return false; }
+      const distance=Math.hypot(position.x-anchor.x,position.z-anchor.z);
+      const sampled=distance>=1.2;
+      const speed=sampled ? distance/Math.max(.001,(now-anchor.now)/1000) : 0;
+      if(sampled){anchor={x:position.x,z:position.z,now};if(speed>=.6)lastMovingAt=now;}
+      if(now-lastMovingAt>1000){offSince=reverseSince=reverseDistance=0;lastAlong=near.along;return false;}
+      const threshold = mode === 'boat' ? 40 : mode === 'drive' ? 30 : 20;
+      offSince = near.metres > threshold ? (offSince || now) : 0;
+      if(sampled)reverseDistance = lastAlong != null && lastAlong - near.along > .8 && near.metres < threshold ? reverseDistance + lastAlong - near.along : 0;
+      reverseSince = reverseDistance > 8 ? (reverseSince || now) : 0;
+      if(sampled)lastAlong = near.along;
+      if (now - lastReroute < cooldown || !(offSince && now - offSince >= delay || reverseSince && now - reverseSince >= delay)) return false;
+      lastReroute = now; offSince = reverseSince = reverseDistance = 0; return true;
+    },
+  };
+}

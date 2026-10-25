@@ -1,0 +1,51 @@
+#phone[hidden],#phoneBanner[hidden],#phoneScreen[hidden],#phoneHome[hidden]{display:none!important}
+#phone{position:fixed;z-index:47;right:18px;top:7vh;width:min(390px,calc(100vw - 24px));height:min(800px,86vh);font:400 16px/1.45 'Be Vietnam Pro',sans-serif;color:#fff3db;pointer-events:none}
+.phoneShell{box-sizing:border-box;display:flex;flex-direction:column;height:100%;overflow:hidden;border:3px solid #8db7ae;border-radius:36px;background:linear-gradient(160deg,#16484c,#092a2e 65%);box-shadow:0 20px 70px #001619b8,0 0 0 5px #113b3e;pointer-events:auto;animation:phoneIn .22s cubic-bezier(.2,.8,.2,1)}
+.phoneStatus{display:flex;justify-content:space-between;gap:12px;padding:15px 24px 5px;font-size:12px;font-weight:700}
+#phone header{display:flex;align-items:center;gap:8px;padding:0 10px 8px;border-bottom:1px solid #739e9c}
+#phone header strong{flex:1;text-align:center;font-size:18px}
+#phone button{cursor:pointer;color:inherit;font:inherit}
+#phoneBack,#phoneClose{border:0;background:transparent;width:44px;height:44px;font-size:30px;line-height:1}
+#phoneHome{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:18px 8px;flex:1;overflow:auto;padding:24px 16px}
+.phoneHero{position:relative;display:flex;flex-direction:column;justify-content:center;grid-column:1/-1;min-height:150px;overflow:hidden;margin-bottom:9px;padding:16px 20px;border:1px solid #739e9c;border-radius:22px;background:radial-gradient(circle at 90% 5%,#ffd17855 0 20%,transparent 21%),linear-gradient(145deg,#215a5a,#0a3035 75%);box-shadow:inset 0 -18px 30px #071d2270}
+.phoneHero::after{content:'';position:absolute;right:3px;bottom:-7px;width:150px;height:82px;opacity:.45;background:linear-gradient(90deg,transparent 8%,#a9c5ae 8% 11%,transparent 11% 23%,#a9c5ae 23% 26%,transparent 26% 45%,#a9c5ae 45% 48%,transparent 48% 64%,#a9c5ae 64% 67%,transparent 67%),linear-gradient(0deg,#a9c5ae 0 12%,transparent 12%);clip-path:polygon(0 100%,0 59%,16% 59%,16% 30%,25% 30%,25% 0,29% 0,29% 31%,40% 31%,40% 57%,51% 57%,51% 42%,64% 42%,64% 23%,70% 23%,70% 61%,100% 61%,100% 100%)}
+.phoneHero span{font-size:12px;font-weight:700;letter-spacing:.12em;color:#ffd178}.phoneHero strong{font-size:40px;line-height:1.2}.phoneHero small{font-size:14px;color:#d1dfd6}
+.phoneTile{position:relative;display:flex;align-items:center;flex-direction:column;gap:6px;min-height:90px;border:0;background:transparent;font-size:14px!important;text-align:center}
+.phoneTile img{width:52px;height:52px;box-sizing:border-box;padding:10px;border-radius:16px;background:#fff3db;box-shadow:0 4px 12px #001b1c70}
+.phoneBadge{position:absolute;top:-4px;right:15px;min-width:19px;border-radius:20px;background:#b83138;color:#fff3db;font-size:12px}
+#phoneScreen{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;padding:12px}
+#phoneScreen.phoneAppIn{animation:phoneAppIn .22s cubic-bezier(.2,.8,.2,1)}
+#phoneScreen:has(#map2){padding:0;overflow:hidden}
+#phoneScreen h2{font-size:18px;margin:12px 4px}
+.phoneCard{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:12px;margin:5px 0;border:1px solid #739e9c;border-radius:16px;background:#16484c}
+.phoneCard strong{flex:1}.phoneCard img{width:48px;height:48px;object-fit:cover;border-radius:12px}.phoneRow{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.phoneAction{min-height:44px;border:1px solid #739e9c;border-radius:10px;background:#245960;padding:7px 11px}
+.phoneAction:hover,.phoneAction:focus-visible,.phoneTile:focus-visible{outline:3px solid #ffe5a3}
+.phoneMuted{color:#b9d1cd;padding:0 4px}
+#phoneBanner{padding:6px 12px;background:#ffd178;color:#092a2e;animation:phoneNotice .22s cubic-bezier(.2,.8,.2,1)}#phoneBanner button{border:0;background:transparent;color:#092a2e;font-size:14px;text-align:left}
+#phoneDock{min-height:18px;display:flex;justify-content:center;gap:8px;border-top:1px solid #739e9c;flex:none}#phoneDock:has(button){padding:6px}#phoneDock button{min-height:44px;padding:7px 14px;border:1px solid #739e9c;border-radius:10px;background:#245960}
+#phoneLauncher{position:fixed;z-index:28;right:12px;bottom:12px;width:52px;height:52px;border:2px solid #ffd178;border-radius:16px;background:#16484c;color:#fff3db;box-shadow:0 3px 12px #001b1caa;cursor:pointer}#phoneLauncher svg{width:25px;height:25px}
+#phoneLauncher:focus-visible{outline:3px solid #ffe5a3}
+#phone #map2{position:relative;inset:auto;z-index:auto;width:100%;height:100%;padding:0;background:#092a2e;font:14px/1.4 'Be Vietnam Pro',sans-serif}
+#phone #map2 header{padding:4px;min-height:36px;gap:5px}#phone #map2 header strong{font:700 13px 'Be Vietnam Pro',sans-serif;letter-spacing:0}#phone #map2Info{font-size:12px}
+#phone #map2 .map2Tools{max-height:145px;overflow:auto}#phone #map2 footer{max-height:110px;overflow:auto}#phone #map2 button,#phone #map2Mode,#phone #map2Search{min-height:44px}
+#phone #map2Options{width:100%}#phone #map2Options summary{display:flex;align-items:center;min-height:44px;cursor:pointer;padding:5px 8px;color:#ffd178}#phone #map2Options button{margin:3px}
+#phone #map2View{min-height:110px}
+#phone #map2Place:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:5px;border:1px solid #739e9c;border-radius:12px;background:#16484c;font-size:13px}#map2Place[hidden]{display:none}#phone #map2Place img{width:38px;height:38px}#phone #map2Place span{flex:1;min-width:90px}
+#phone #map2Mode{border:1px solid #739e9c;border-radius:9px;background:#16484c;color:#fff3db;font:inherit}
+#phone.phoneExpanded{left:12px;right:12px;top:12px;width:auto;height:calc(100vh - 24px)}
+#phone.phoneExpanded .phoneShell{border-radius:20px}
+@media(max-width:600px){#phone{inset:0;width:100vw;height:100dvh}#phone .phoneShell{border:0;border-radius:0;box-shadow:none}#phoneLauncher{right:10px;bottom:calc(90px + env(safe-area-inset-bottom))}#phone.phoneExpanded{inset:0;width:100vw;height:100dvh}#phone #map2Expand{display:none}}
+@media(prefers-reduced-motion:reduce){.phoneShell,#phoneBanner,#phoneScreen.phoneAppIn{animation:none!important}#phone *{transition:none!important}}
+#phone.phoneStill .phoneShell,#phone.phoneStill #phoneBanner{animation:none!important}
+@keyframes phoneIn{from{opacity:.65;transform:translateX(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes phoneNotice{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes phoneAppIn{from{opacity:.5;transform:translateY(12px)}to{opacity:1;transform:none}}
+body:has(#phone:not([hidden])) #minimap{visibility:hidden}
+body:has(#phone:not([hidden])) #phoneLauncher{right:calc(min(390px,100vw - 24px) + 35px);z-index:49}
+body:has(#phone.phoneExpanded:not([hidden])) #phoneLauncher{display:none}
+@media(max-width:600px){body:has(#phone:not([hidden])) #phoneLauncher{display:none}}
+#phone #map2View{position:absolute;inset:0;min-height:0;border:0;border-radius:0}
+#phone #map2Search{width:100%;min-width:0;min-height:46px;border:0;border-radius:25px}
+#phone #map2Modes button{min-height:49px}
+@media(max-width:600px){#phone #map2Expand{display:none}}

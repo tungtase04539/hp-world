@@ -1,3 +1,4 @@
+import { PUBLIC_SOLO_SITE } from './site_mode.js';
 // js/net/config.js — địa chỉ máy chủ multiplayer (MP-2 C1). Không import gì, không chạm mạng.
 //
 // Thứ tự: `?server=<địa chỉ>` trên URL (được NHỚ vào localStorage `hp3d.server`) > localStorage > DEFAULT_SERVER.
@@ -70,6 +71,7 @@ export function forgetServer() { try { localStorage.removeItem(STORE_KEY); } cat
 // Đọc cấu hình hiện hành. Trả null = không có máy chủ → chơi một mình. ?server= của máy TIN CẬY được nhớ ngay; máy lạ
 // trả {…, untrusted: true} và KHÔNG nhớ (net.js hỏi trước).
 export function resolveServer(loc = (typeof location !== 'undefined' ? location : null)) {
+  if (PUBLIC_SOLO_SITE) return null;
   let fromUrl = null, hasParam = false;
   try {
     const q = new URLSearchParams(loc ? loc.search : '');

@@ -29,6 +29,8 @@ audio.configureFiles(TIER);
 import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/index.js';
 import { initGameHUD } from './ui/game-hud.js';
+import { initPhone } from './phone/registry.js';
+import { installPhoneApps } from './phone/apps.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
@@ -44,6 +46,7 @@ import { installDemoDiagnostics } from './demo_diagnostics.js';
 import { initDot2Early, initDot2 } from './dot2.js';
 import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
+import { PUBLIC_SOLO_SITE } from './site_mode.js';
 
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
@@ -173,8 +176,8 @@ const _hadProgress = quests.loadProgress();
 const NET_DEFAULT_ON = false;
 let net = null;
 {
-  let want = NET_DEFAULT_ON;
-  try { want = want || params.has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
+  let want = NET_DEFAULT_ON && !PUBLIC_SOLO_SITE;
+  if (!PUBLIC_SOLO_SITE) try { want = want || params.has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
   if (want) {
     try {
       const [{ resolveServer }, { createNet }] = await Promise.all([import('./net/config.js'), import('./net/net.js')]);
@@ -307,7 +310,7 @@ quests.attachFlowers(world.flowerPickups);
 initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
   yaw: pState.mounted ? pState.mounted.heading : pState.yaw,
   speed: pState.mounted ? Math.abs(pState.mounted.vel || 0) : 0,
-  type: pState.mounted?.type || null }), social: () => net?.social?.http });
+  type: pState.mounted?.type || null, passenger: !!pState.ride }), social: () => net?.social?.http });
 
 // (gán castShadow/_noCast đã chuyển vào world.freezeStatic — PHẢI chạy TRƯỚC merge-pass,
 //  vì merge nuốt tên roads_*/sidewalk_* vào mesh gộp mrg*)
@@ -612,11 +615,11 @@ function placePlayer(x, z, yaw) {
 
 // ============ Nút "Gọi xe máy" ============
 let personalMoto = null;
-function callMoto() {
-  if (pState.mounted) { dismount(); return; }   // đang cưỡi → bấm lần nữa để xuống
+function callMoto(fromPhone=false) {
+  if (pState.mounted) { if(!fromPhone){dismount();return {ok:false,reason:'Đã xuống xe.'};} return {ok:false,reason:'Bạn đang ở trên xe. Xuống xe trước khi gọi xe mới.'}; }
   if (spotY(pState.pos.x, pState.pos.z, pState.pos.y) < 0.35) {   // đang trên nước/thuyền (mặt cầu nâng = trên cạn)
     ui.toast(tx({ vi: '🏍️ Cần đứng trên bờ mới gọi được xe máy!', en: '🏍️ Stand on land to call a motorbike!' }));
-    return;
+    return {ok:false,reason:'Cần đứng trên bờ mới gọi được xe máy.'};
   }
   // đặt xe ngay trước mặt (rồi hai bên, sau lưng, rồi xoắn ốc tới 6 m) ở chỗ trống — không cắm xe vào tường/cột/nhà.
   // Không còn chỗ nào trống → KHÔNG gọi xe (trước: xe mọc ngay chỗ người đứng, kẹt trong collider = soft-lock).
@@ -628,7 +631,7 @@ function callMoto() {
   if (!spot && freeSpot(px, pz, 0.8, pState.pos.y)) spot = [px, pz];   // chỗ đứng đủ rộng cho xe → xe hiện ngay dưới chân
   if (!spot) {
     ui.toast(tx({ vi: '🏍️ Chỗ này chật quá — ra chỗ thoáng hơn rồi gọi xe nhé!', en: '🏍️ No room for a motorbike here — step into the open and call again!' }));
-    return;
+    return {ok:false,reason:'Chỗ này chật quá. Ra chỗ thoáng hơn rồi gọi xe.'};
   }
   const [bx, bz] = spot;
   if (!personalMoto) {
@@ -644,7 +647,9 @@ function callMoto() {
   if (personalMoto) {
     mount(personalMoto);
     ui.toast(tx({ vi: '🏍️ Lên xe! WASD để chạy, Space bấm còi, bấm lại để xuống.', en: '🏍️ Hop on! WASD to ride, Space to honk, tap again to get off.' }));
+    return {ok:true};
   }
+  return {ok:false,reason:'Không tạo được xe máy ở vị trí này.'};
 }
 document.getElementById('btnMoto').addEventListener('click', (e) => { e.currentTarget.blur(); callMoto(); });
 
@@ -753,6 +758,7 @@ function handleInteract() {
   else if (act.kind === 'mount') mount(act.v);
   else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); gamehooks.emit('questBoard', act.lm); }
   else if (act.kind === 'npc') {
+    try { const key='hp3d.phone.met.v1',seen=JSON.parse(localStorage.getItem(key)||'[]');if(!seen.includes(act.npc.data.id)){seen.push(act.npc.data.id);localStorage.setItem(key,JSON.stringify(seen.slice(-80)));} } catch {}
     gamehooks.emit('questTalk', act.npc.data);
     ui.startDialogue(act.npc, (npc) => {
       if (npc.data.action === 'minigame' && !quests.quests.food) openMinigame(() => {});
@@ -770,8 +776,10 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 const gameCtx = {
   scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam,
   signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys,
-  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
+  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true),
 };
+initPhone({ game: gameCtx, keys: releaseKeys });
+installPhoneApps();
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
 initDot1(gameCtx);
@@ -789,6 +797,7 @@ let quest3UI = null;
 let quest3Go;
 const quest3Ready = QUEST3_ON ? new Promise(resolve => { quest3Go = resolve; }).then(() => import('./dot3q.js')).then(m => m.init(gameCtx)).then(controller => {
   quest3UI = controller;
+  gameCtx.questPhoneData = () => controller.phoneSnapshot?.();
   if (started) controller.start();
 }).catch(error => { console.warn('[quest3 init]', error); ui.toast(tx({ vi: 'Nhiệm vụ tạm nghỉ', en: 'Quests temporarily unavailable' })); }) : Promise.resolve();
 
