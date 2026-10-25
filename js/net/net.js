@@ -1799,6 +1799,19 @@ function build(deps) {
         const data=await res.json();return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
       }catch{return {ok:false,error:'network'};}
     },
+    async life(body, expectedAccount = session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const token=await session.accessToken();
+        if(session.account?.id!==expectedAccount||!token)return {ok:false,error:'account_changed'};
+        const r=await fetch(cfg.http+'/v1/life',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+        const data=await r.json();
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        return {...data,ok:r.ok,status:r.status};
+
+      }catch{return {ok:false,error:'network'};}
+    },
     async economy(method = 'GET', body, expectedAccount = session.account?.id) {
       try {
         if(mode !== 'online' || conn !== 'live') return {ok:false,error:'offline'};

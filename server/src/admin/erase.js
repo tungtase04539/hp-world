@@ -92,6 +92,8 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
   //    identities → account_badges → characters → reports as reporter → filter reports → accounts tombstone →
   //    deletion_requests)
   const out = await app.db.tx(async (q) => {
+    // Match LD-LIFE1 HTTP writers before taking account/FK locks.
+    if(app.has('life'))await q.query('SELECT pg_advisory_xact_lock($1)',[72420160]);
     // Revoke the D9 projection in this transaction. Auth cascade must happen LAST,
     // through D14's durable outbox, after clubs/party/evidence have been cleaned.
     if (app.config?.db?.schema === 'game' && app.has('supabaseIdentity'))
@@ -101,6 +103,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     await q.one('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [accountId]);
     if (app.config?.db?.schema === 'game' || app.config?.storage?.driver === 'supabase') await q.query('DELETE FROM private_images WHERE account_id=$1', [accountId]);
     if(app.has('clubs'))await app.get('clubs').erase(q,accountId);
+    if(app.has('life'))await app.get('life').erase(q,accountId);
     const o = {};
     o.blocks = Number((await q.query('DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1', [accountId])).rowCount) || 0;
     o.chatLog = Number((await q.query(CHATLOG_SQL, [accountId])).rowCount) || 0;

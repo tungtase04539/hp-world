@@ -1,3 +1,4 @@
+import { vnHour } from './game_time.js';
 import * as THREE from 'three';
 import { WEATHER_SURFACE_U } from './weather.js';
 import { GFX } from './device.js';
@@ -516,6 +517,8 @@ export function createDayNight(scene, world) {
     get night() { return out.night; },
     get clearAirFogDensity() { return LIGHT.fogDensity * (nearView ? LIGHT.fogNearView : 1); },
     get hours() { return dayT * 24; },
+    // Event schedule is independent of personal rendering speed or QA sun position.
+    activityHour(now = Date.now()) { return vnHour(now); },
     get frozen() { return frozen; },
     set frozen(v) { frozen = !!v; },
     get clockString() {

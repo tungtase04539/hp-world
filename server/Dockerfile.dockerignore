@@ -9,6 +9,7 @@
 !server/admin/
 !server/data/filter/
 !js/shared/
+!js/game_time.js
 !js/passport3.js
 !js/passport3_core.js
 !js/onboarding3.js
