@@ -42,6 +42,7 @@ const cxUp = async () => { try { const r = await fetch('http://localhost:20127/v
       if (q.healthy === 0) return false;
       const wk = q.accounts.filter((a) => !a.err && a.w != null); const wAvg = wk.length ? wk.reduce((t, a) => t + a.w, 0) / wk.length : 0;
       let cap = Math.round(q.sessionLeft / 40); if (wAvg > 80) cap = Math.floor(cap / 2);
+      const Lc = lanes(); if (Number.isFinite(Lc.cx_cap) && Date.now() - Date.parse(Lc.cx_cap_at || 0) < 30 * 60e3) cap = Lc.cx_cap;   // bộ điều tốc cx_pacer
       cap = Math.max(1, Math.min(CX_MAX, cap));
       if (countModel('cx') >= cap) return false; } } catch { /* không đọc được hạn mức → theo cx_max */ }
   return true; };
