@@ -34,6 +34,7 @@ import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/ind
 import { initGameHUD } from './ui/game-hud.js';
 import { initPhone } from './phone/registry.js';
 import { initHome } from './home.js';
+import { initInteriors } from './interior/index.js';
 import { installPhoneApps } from './phone/apps.js';
 import { registerWallet } from './phone/wallet.js';
 import { registerQuanPhone,initQuanWorld } from './phone/quan.js';
@@ -781,7 +782,7 @@ function nearestInteraction() {
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 function handleInteract() {
-  if (gameCtx.home?.active) return;
+  if (gameCtx.interior?.active || gameCtx.home?.active) return;
   if (isMinigameOpen()) return;
   if (ui.isDialogueOpen()) { ui.advanceDialogue(); return; }
   if (ui.isInfoOpen() || ui.isHelpOpen()) { ui.closeTopModal(); return; }   // E cũng đóng bảng Hướng dẫn
@@ -839,6 +840,7 @@ initQuanWorld(gameCtx);
 registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);
 initLife2(gameCtx);
+initInteriors(gameCtx);
 initHome(gameCtx);
 gameCtx.clubVoice={join:result=>net?.voice?.joinClub(result)};
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
@@ -1061,6 +1063,11 @@ function animate(ts) {
   if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (gameCtx.interior?.active || gameCtx.home?.active) {
+    if (consumeEscape()) gameCtx.interior?.active ? gameCtx.interior.leave() : gameCtx.home.leave();
+    gameCtx.interior?.active ? gameCtx.interior.render(renderer) : gameCtx.home.render(renderer);
+    return;
+  }
   trafficClockMs = net?.weatherClock?.()?.now ?? Date.now();
   if (!perfStatic) time += dt;
 
@@ -1302,6 +1309,7 @@ window.__cine = cine;
 window.__hp = {
   life: qaAllowed() ? gameCtx.life : null,
   home: gameCtx.home,
+  interior: gameCtx.interior,
   d13,
   d13Occlusion,
   weather,

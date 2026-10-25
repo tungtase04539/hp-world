@@ -4,7 +4,8 @@ import {isUuid} from '../chat/util.js';
 import {createKeyedLimiter} from '../game/ratelimit.js';
 export function register(app){
  const limiter=createKeyedLimiter({rate:2,burst:15,max:20000});
- const quan=createQuan({db:app.db,position:async id=>{
+ const quan=createQuan({db:app.db,position:async (id,q=app.db)=>{
+  if(app.has('interiors')){const p=await app.get('interiors').presence(q,id).catch(()=>null);if(p){const place=await app.get('interiors').resolve(q,p.location);if(place)return {x:place.x,z:place.z,at:Date.now(),room:p.location,cell:p.cell};}}
   const s=app.has('sessions')?app.get('sessions').byAccount.get(id):null,t=app.nowMs();
   if(!s?.entity||s.state!=='active'||s.v?.pending||!Number.isFinite(s.lastAcceptT)||t-s.lastAcceptT>2500)return null;
   return {x:s.entity.x,z:s.entity.z,at:Date.now()-(t-s.lastAcceptT)};

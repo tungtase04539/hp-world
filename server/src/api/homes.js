@@ -29,7 +29,7 @@ export function register(app) {
   app.http.post('/v1/homes/edit',safe(async req=>homes.edit(await identity(req),req.json)),{bodyLimit:8192});
   app.http.post('/v1/homes/room',safe(async req=>{
     const id=await identity(req);if(!session(id))throw httpError(409,'session_required');
-    try{const r=await homes.room(id,req.json);mark(id,r.owner||null);
+    try{const r=await homes.room(id,req.json);if(r.owner)await app.db.query('DELETE FROM game.interior_presence WHERE account_id=$1',[id]);mark(id,r.owner||null);
       if(r.owner){const me=r.people.find(p=>p.account_id===id),s=session(id);r.people=r.people.filter(p=>p.account_id===id||!app.get('social').blocked(id,p.account_id));r.messages=(messages.get(r.owner)||[]).filter(m=>Date.now()-m.at<60000&&m.recipients.includes(id)&&Math.hypot(me.x-m.x,me.z-m.z)<=6&&(m.only===null||m.only===id)&&(m.from===id||presetId(m.text)>0||s?.trust?.caps?.readFree)&&!app.get('social').blocked(id,m.from)).slice(-30);}
       return r;
     }catch(e){throw e;}

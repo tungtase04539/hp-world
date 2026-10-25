@@ -1,3 +1,4 @@
+import {placeById} from '../shared/interior.js';
 import * as THREE from 'three';
 import {DISHES,dish,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../shared/quan.js';
 import {settleQuanRequest} from './quan_pending.js';
@@ -26,29 +27,30 @@ function makeVisual(game){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const c=canvas.getContext('2d');c.fillStyle='#fff1cf';c.fillRect(0,0,512,96);c.fillStyle='#173e42';c.font='bold 38px sans-serif';c.textAlign='center';c.fillText(stall.name,256,61,490);
   const tex=new THREE.CanvasTexture(canvas),signMaterial=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}),sign=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.39),signMaterial);sign.position.set(0,1.83,.53);g.add(sign);g.userData.tex=tex;g.userData.signMaterial=signMaterial;
  }
- const sync=stalls=>{const open=stalls.filter(s=>s&&s.open!==false),signature=JSON.stringify(open.map(s=>[s.account_id,s.name,s.x,s.z,s.stock]));if(signature===lastVisual)return;lastVisual=signature;for(const child of [...group.children]){child.userData.tex?.dispose();child.userData.signMaterial?.dispose();child.traverse(o=>{o.geometry?.dispose();});group.remove(child);}for(const s of open)model(s);};
+ const sync=stalls=>{const open=stalls.filter(s=>s&&s.open!==false),signature=JSON.stringify(open.map(s=>[s.account_id,s.name,s.x,s.z,s.stock]));if(signature===lastVisual)return;lastVisual=signature;for(const child of [...group.children]){child.userData.tex?.dispose();child.userData.signMaterial?.dispose();child.traverse(o=>{o.geometry?.dispose();});group.remove(child);}for(const s of open)if(!s.mode||s.mode==='cart')model(s);};
  return {sync,dispose(){sync([]);game.scene?.remove(group);}};
 }
 function visualFor(game){let v=visuals.get(game);if(!v){v=makeVisual(game);visuals.set(game,v);}return v;}
 export function initQuanWorld(game){
  const visual=visualFor(game);
- const update=async()=>{try{const r=game.net?.online?await game.net.quan():soloState(game);if(r?.ok)visual.sync([r.stall,...(r.nearby||[])]);}catch{}};
+ const update=async()=>{try{const r=game.net?.online?await game.net.quan():soloState(game);if(r?.ok){visual.sync([r.stall,...(r.nearby||[])]);game.interior?.setQuanPlaces?.([r.stall,...(r.nearby||[])].filter(Boolean));}}catch{}};
  update();setInterval(update,20000);
 }
 function soloState(game){const s=readSolo(),day=vnDay(Date.now());if(s.day!==day){s.day=day;s.earned=0;}const p=game?.pState?.pos;return {ok:true,stall:s.stall||null,dailyEarned:s.earned||0,food:Object.entries(s.food||{}).map(([dish_id,quantity])=>({dish_id,quantity})),nearby:[],dishes:DISHES,zone:QUAN_ZONE,cap:QUAN_DAILY_CAP,version:QUAN_VERSION,soloBalance:s.balance??150000,position:p};}
 function soloAction(game,b){
  const s=readSolo(),day=vnDay(Date.now());if(s.day!==day){s.day=day;s.earned=0;}
  s.balance??=150000;s.food??={};const p=game?.pState?.pos,st=s.stall,d=dish(st?.dish_id);
- const near=()=>p&&st&&Math.hypot(p.x-st.x,p.z-st.z)<=6;
+ const near=()=>p&&st&&(st.mode&&st.mode!=='cart'?game.interior?.snapshot?.location==='quan:'+(st.account_id||'solo'):Math.hypot(p.x-st.x,p.z-st.z)<=6);
  let error=null;
  if(b.kind==='open'){
   const name=cleanQuanName(b.name);if(!name||!dish(b.dishId))error='Tên quán hoặc món chưa hợp lệ.';
-  else if(!p||!inQuanZone(p.x,p.z))error='Đứng ở lối chợ Sắt rồi mở quán nhé.';
+  else if(!p||(!(b.mode&&b.mode!=='cart')&&!inQuanZone(p.x,p.z))||(b.mode&&b.mode!=='cart'&&(!placeById(b.facade)||Math.hypot(p.x-placeById(b.facade).x,p.z-placeById(b.facade).z)>6)))error='Đứng ở lối chợ Sắt rồi mở quán nhé.';
   else if(st&&st.dish_id!==b.dishId&&st.stock>0)error='Dùng hết món đã nấu trước khi đổi thực đơn nhé.';
-  else s.stall={name,zone:QUAN_ZONE.id,x:p.x,z:p.z,open:true,dish_id:b.dishId,stock:st?.dish_id===b.dishId?st.stock:0,ingredients:st?.ingredients||0};
+  else if(b.mode&&b.mode!=='cart'&&st?.mode!==b.mode&&s.balance<5000)error='Ví chưa đủ tiền thuê gian.';
+  else {if(b.mode&&b.mode!=='cart'&&st?.mode!==b.mode)s.balance-=5000;s.stall={account_id:'solo',mode:b.mode||'cart',facade:b.facade||null,name,zone:QUAN_ZONE.id,x:p.x,z:p.z,open:true,dish_id:b.dishId,stock:st?.dish_id===b.dishId?st.stock:0,ingredients:st?.ingredients||0};}
  }else if(b.kind==='close'){if(st)st.open=false;}
  else if(b.kind==='ingredients'){
-  if(!p||Math.hypot(p.x-QUAN_ZONE.x,p.z-QUAN_ZONE.z)>30)error='Đến chợ Sắt mua nguyên liệu nhé.';
+  if(!p||(st?.mode&&st.mode!=='cart'?!near():Math.hypot(p.x-QUAN_ZONE.x,p.z-QUAN_ZONE.z)>30))error='Đến chợ Sắt mua nguyên liệu nhé.';
   else if(!st||!Number.isInteger(b.quantity)||b.quantity<1||b.quantity>10||s.balance<b.quantity*500||st.ingredients+b.quantity>80)error='Chưa đủ tiền hoặc túi nguyên liệu đã đầy.';
   else{s.balance-=b.quantity*500;st.ingredients+=b.quantity;}
  }else if(b.kind==='cook'){
@@ -83,7 +85,7 @@ export function createQuanApp(){
   };
   const notify=message=>{let n=host.querySelector('[role=status]');if(!n)n=e('p',null,host);n.role='status';n.textContent=message;};
   const call=async b=>ctx.solo?soloAction(ctx.game,b):ctx.net.quan(b);
-  async function refresh(){const r=ctx.solo?soloState(ctx.game):await ctx.net.quan();if(!alive)return;if(!r.ok){notify(message(r.error));return;}state=r;visual.sync([r.stall,...(r.nearby||[])]);render();}
+  async function refresh(){const r=ctx.solo?soloState(ctx.game):await ctx.net.quan();if(!alive)return;if(!r.ok){notify(message(r.error));return;}state=r;visual.sync([r.stall,...(r.nearby||[])]);ctx.game.interior?.setQuanPlaces?.([r.stall,...(r.nearby||[])].filter(Boolean));render();}
   async function submit(b){
    if(sending)return;sending=true;
    let r,uncertain;
@@ -117,7 +119,9 @@ export function createQuanApp(){
     const select=e('select',null,e('label',tr('Món chính','Main dish'),card,'pc-field'),'pc-input');for(const d of DISHES){const o=e('option',en?d.en:d.vi,select);o.value=d.id;}if(st?.dish_id)select.value=st.dish_id;
     const story=e('p',en?dish(select.value)?.storyEn:dish(select.value)?.story,card);select.onchange=()=>{const selected=dish(select.value);story.textContent=(en?selected?.storyEn:selected?.story)||'';};
     button(card,tr('Mở quán tại đây','Open stall here'),()=>act('open',{name:name.value,dishId:select.value}));
+    button(card,tr('Thuê gian trong nhà · 5.000 đ','Rent indoor shop · 5,000'),()=>{const p=ctx.game.pState.pos,facade=ctx.game.interior?.places.filter(d=>!d.id.startsWith('quan:')).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];if(facade)act('open',{name:name.value,dishId:select.value,mode:facade.kind==='mall'?'mall':'indoor',facade:facade.id});});
    }else{
+    if(st.mode&&st.mode!=='cart'){const base=placeById(st.facade);if(base)button(host,tr('Vào quán trong nhà','Enter indoor shop'),()=>ctx.game.interior?.enter({...base,id:'quan:'+(st.account_id||'solo'),kind:'quan',label:st.name,owner:st.account_id||'solo'}));}
     const d=dish(st.dish_id),card=e('article',null,host,'pc-card');e('h3',st.name,card);e('p',`${en?d.en:d.vi} · ${money(d.price)} đ · ${en?d.storyEn:d.story}`,card);
     e('p',`${tr('Nguyên liệu','Ingredients')}: ${st.ingredients} · ${tr('Món sẵn','Ready')}: ${st.stock}`,card);
     button(card,tr('Mua 5 phần nguyên liệu ở chợ · 2.500 đ','Buy 5 ingredients at market · 2,500'),()=>act('ingredients',{quantity:5}));
@@ -135,7 +139,7 @@ export function createQuanApp(){
     button(card,tr('Cất một phần vào túi','Pack one for later'),()=>act('take'));
     button(card,tr('Dọn quán','Close stall'),()=>act('close'));
    }
-   if(!ctx.solo){const list=e('section',null,host);e('h3',tr('Quán gần đây','Nearby stalls'),list);for(const other of state.nearby||[]){const d=dish(other.dish_id),row=e('article',null,list,'pc-card');e('strong',other.name,row);e('p',`${en?d?.en||'':d?.vi||''} · ${money(d?.price||0)} đ · ${other.stock} ${tr('phần','servings')}`,row);button(row,tr('Mua một phần','Buy one'),()=>act('buy',{sellerId:other.account_id,quantity:1}));}}
+   if(!ctx.solo){const list=e('section',null,host);e('h3',tr('Quán gần đây','Nearby stalls'),list);for(const other of state.nearby||[]){const d=dish(other.dish_id),row=e('article',null,list,'pc-card');e('strong',other.name,row);if(other.mode&&other.mode!=='cart'){const base=placeById(other.facade);if(base)button(row,'Vào quán',()=>ctx.game.interior?.enter({...base,id:'quan:'+other.account_id,kind:'quan',label:other.name,owner:other.account_id}));}e('p',`${en?d?.en||'':d?.vi||''} · ${money(d?.price||0)} đ · ${other.stock} ${tr('phần','servings')}`,row);button(row,tr('Mua một phần','Buy one'),()=>act('buy',{sellerId:other.account_id,quantity:1}));}}
    const bag=e('section',null,host);e('h3',tr('Túi món ăn','Food bag'),bag);for(const f of state.food||[]){if(!f.quantity)continue;const d=dish(f.dish_id),row=e('article',`${en?d?.en:d?.vi} × ${f.quantity}`,bag,'pc-card');button(row,tr('Ăn một phần','Eat one'),()=>act('eat',{dishId:f.dish_id}));}
   }
   refresh();const timer=setInterval(()=>{if(!pending)refresh();},10000);unmount=()=>{alive=false;clearInterval(timer);host.classList.remove('quan-app');};

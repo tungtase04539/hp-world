@@ -1,0 +1,66 @@
+import {placeById,ROOM_CAPACITY,ROOM_LEASE,GOODS,ARCADE} from '../../../js/shared/interior.js';
+import {ledger} from './quest3_store.js';
+import {randomInt} from 'node:crypto';
+const fail=(s,status=409)=>{throw Object.assign(Error(s),{status});};
+export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100)}={}){
+ const expiry=()=>new Date(now()+ROOM_LEASE);
+ async function resolve(q,location){if(typeof location!=='string')return null;if(!location.startsWith('quan:'))return placeById(location);const owner=location.slice(5);if(!/^[0-9a-f-]{36}$/.test(owner))return null;const st=await q.one("SELECT * FROM player_quan WHERE account_id=$1 AND open AND mode IN ('indoor','mall') AND updated_at>$2",[owner,new Date(now()-60000)]);const base=st&&placeById(st.facade);return base?{...base,id:location,kind:'quan',label:st.name}:null;}
+ async function presence(q,id){const p=await q.one('SELECT p.*,r.location,r.shard FROM game.interior_presence p JOIN game.interior_rooms r ON r.id=p.room_id WHERE p.account_id=$1 AND p.expires_at>$2',[id,new Date(now())]);if(!p)fail('not_in_room');return p;}
+ async function snapshot(q,id){const p=await presence(q,id);const people=(await q.query('SELECT p.account_id,p.x,p.z,p.cell,c.display_name FROM game.interior_presence p LEFT JOIN characters c USING(account_id) WHERE p.room_id=$1 AND p.expires_at>$2',[p.room_id,new Date(now())])).rows;const items=(await q.query('SELECT item,quantity FROM game.interior_items WHERE account_id=$1 AND quantity>0',[id])).rows,phone=await q.one('SELECT phone_case,phone_wallpaper FROM game.interior_phone WHERE account_id=$1',[id]);return {items,phone,roomId:p.room_id,location:p.location,shard:p.shard,cell:p.cell,people,capacity:ROOM_CAPACITY};}
+ async function command(id,b){
+  const fields={join:['location'],leave:[],poll:[],move:['x','z','cell'],buy:['item','requestId'],use:['item'],play:['game','requestId']};
+  if(!b||typeof b!=='object'||Array.isArray(b)||!Object.hasOwn(fields,b.action)||Object.keys(b).some(k=>!['action',...fields[b.action]].includes(k))||fields[b.action].some(k=>!Object.hasOwn(b,k)))fail('bad_request',400);
+  return db.tx(async q=>{
+   if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))fail('not_eligible',403);
+   if(b.action==='buy'||b.action==='play'){
+    if(typeof b.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.requestId))fail('bad_request',400);
+    const prior=await q.one('SELECT intent,result FROM game.interior_receipts WHERE account_id=$1 AND request_id=$2',[id,b.requestId]);if(prior){if(prior.intent.action!==b.action||prior.intent.item!==b.item||prior.intent.game!==b.game)fail('idempotency_conflict');return prior.result;}
+   }
+   if(b.action==='use'){
+    if(!['phone_case','phone_wallpaper'].includes(b.item))fail('bad_request',400);
+    if(!await q.one('SELECT 1 FROM game.interior_items WHERE account_id=$1 AND item=$2 AND quantity>0',[id,b.item]))fail('not_owned',403);
+    await q.query('INSERT INTO game.interior_phone(account_id) VALUES($1) ON CONFLICT DO NOTHING',[id]);
+    await q.query(b.item==='phone_case'?'UPDATE game.interior_phone SET phone_case=true WHERE account_id=$1':'UPDATE game.interior_phone SET phone_wallpaper=true WHERE account_id=$1',[id]);return {ok:true,phone:await q.one('SELECT phone_case,phone_wallpaper FROM game.interior_phone WHERE account_id=$1',[id])};
+   }
+   if(b.action==='leave'){await q.query('DELETE FROM game.interior_presence WHERE account_id=$1',[id]);return {left:true};}
+   if(b.action==='join'){
+    const place=await resolve(q,b.location);if(!place)fail('unknown_location',400);
+    const p=await position(id);if(!p||now()-p.at>2500||Math.hypot(p.x-place.x,p.z-place.z)>6)fail('door_far',403);
+    await q.query('SELECT pg_advisory_xact_lock(hashtext($1))',['interior:'+place.id]);
+    await q.query('DELETE FROM game.interior_presence WHERE expires_at<=$1',[new Date(now())]);
+    const old=await q.one('SELECT p.*,r.location FROM game.interior_presence p JOIN game.interior_rooms r ON r.id=p.room_id WHERE account_id=$1',[id]);
+    if(old?.location===place.id){await q.query('UPDATE game.interior_presence SET expires_at=$2 WHERE account_id=$1',[id,expiry()]);return snapshot(q,id);}
+    let rooms=(await q.query('SELECT r.*,count(p.account_id)::int AS used FROM game.interior_rooms r LEFT JOIN game.interior_presence p ON p.room_id=r.id WHERE r.location=$1 GROUP BY r.id ORDER BY r.shard',[place.id])).rows;
+    let room=rooms.find(r=>r.used<r.capacity);if(!room)room=await q.one('INSERT INTO game.interior_rooms(location,shard,capacity) VALUES($1,$2,$3) RETURNING *',[place.id,rooms.length?Math.max(...rooms.map(r=>r.shard))+1:0,ROOM_CAPACITY]);
+    await q.query('DELETE FROM game.home_presence WHERE account_id=$1',[id]);
+    await q.query('INSERT INTO game.interior_presence(account_id,room_id,expires_at) VALUES($1,$2,$3) ON CONFLICT(account_id) DO UPDATE SET room_id=$2,x=2,z=7,cell=0,expires_at=$3',[id,room.id,expiry()]);
+   }else{
+    const p=await presence(q,id);if(b.action==='poll'&&p.location==='quan:'+id)await q.query('UPDATE player_quan SET updated_at=$2 WHERE account_id=$1 AND open',[id,new Date(now())]);const place=await resolve(q,p.location);if(!place)fail('location_closed');
+    if(b.action==='move'){
+     if(!Number.isInteger(b.x)||!Number.isInteger(b.z)||!Number.isInteger(b.cell)||b.x<0||b.x>23||b.z<0||b.z>15||b.cell<0||b.cell>(place.kind==='mall'?5:0)||Math.hypot(b.x-p.x,b.z-p.z)>3)fail('bad_move',400);
+     await q.query('UPDATE game.interior_presence SET x=$2,z=$3,cell=$4 WHERE account_id=$1',[id,b.x,b.z,b.cell]);
+    }
+    if(b.action==='buy'||b.action==='play'){
+     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.requestId))fail('bad_request',400);
+     const intent={action:b.action,location:p.location,cell:p.cell,...(b.item?{item:b.item}:{game:b.game})};
+     const prior=await q.one('SELECT intent,result FROM game.interior_receipts WHERE account_id=$1 AND request_id=$2',[id,b.requestId]);
+     if(prior){if(JSON.stringify(prior.intent)!==JSON.stringify(intent)&&JSON.stringify(Object.entries(prior.intent).sort())!==JSON.stringify(Object.entries(intent).sort()))fail('idempotency_conflict');return prior.result;}
+     const good=GOODS.find(g=>g.id===b.item),arcade=ARCADE[b.game];
+     if(b.action==='play'&&(!arcade||place.kind!=='mall'||p.cell!==3))fail('wrong_zone',400);
+     if(b.action==='buy'&&(!good||(good.id.startsWith('phone_')?!(place.type==='ĐIỆN THOẠI'||place.kind==='mall'&&p.cell===5):(good.id.startsWith('meal_')||good.id.startsWith('food_'))?!(place.kind==='mall'&&p.cell===2||place.kind==='shop'&&['CƠM','PHỞ','BÚN','BÁNH ĐA CUA','CÀ PHÊ','TRÀ CHANH'].includes(place.type)):!(place.type==='TẠP HOÁ'||place.type==='NHÀ THUỐC'&&good.id==='medicine'||place.kind==='mall'&&p.cell===1))))fail('wrong_zone',400);
+     const item=good?.id||'arcade_plush',owned=Number((await q.one('SELECT quantity FROM game.interior_items WHERE account_id=$1 AND item=$2',[id,item]))?.quantity||0);if(owned>=999)fail('bag_full');
+     await ledger(q,id,`interior:${id}:${b.requestId}`,'interior_purchase',-(good?.price||arcade.price),'none','expense');
+     const won=b.action==='play'?roll()<arcade.chance:true;
+     if(won&&item==='ingredients'){
+      const stall=await q.one('SELECT ingredients FROM player_quan WHERE account_id=$1 FOR UPDATE',[id]);if(!stall)fail('open_quan_first');if(stall.ingredients>=80)fail('bag_full');await q.query('UPDATE player_quan SET ingredients=ingredients+1 WHERE account_id=$1',[id]);
+     }
+     if(won&&item.startsWith('food_')){const food=item.slice(5);const n=await q.one('SELECT quantity FROM player_quan_food WHERE account_id=$1 AND dish_id=$2',[id,food]);if(Number(n?.quantity||0)>=40)fail('bag_full');await q.query('INSERT INTO player_quan_food(account_id,dish_id,quantity) VALUES($1,$2,1) ON CONFLICT(account_id,dish_id) DO UPDATE SET quantity=player_quan_food.quantity+1',[id,food]);}
+     if(won&&item!=='ingredients'&&!item.startsWith('food_'))await q.query('INSERT INTO game.interior_items(account_id,item,quantity) VALUES($1,$2,1) ON CONFLICT(account_id,item) DO UPDATE SET quantity=game.interior_items.quantity+1',[id,item]);
+     const result={ok:true,item,won,price:good?.price||arcade.price};await q.query('INSERT INTO game.interior_receipts VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);return result;
+    }
+   }
+   await q.query('UPDATE game.interior_presence SET expires_at=$2 WHERE account_id=$1',[id,expiry()]);return snapshot(q,id);
+  });
+ }
+ return {command,presence,snapshot,resolve};
+}
