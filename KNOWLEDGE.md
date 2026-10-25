@@ -1719,6 +1719,10 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 SEC-AUDIT (mở thêm):** Rà homes/quán/câu cá/LIFE1/CCU/góp ý/Hội/ví/nhập môn/danh bạ/tuổi. HIGH chat Hội lọt số liên hệ chia nhiều tin đã vá tại `server/src/game/clubs.js`: cửa sổ 60 giây, tối đa 4 mảnh số/tài khoản, kiểm bằng `isPhoneDigits`, không đếm receipt phát lại, cache giới hạn 20.000 và đóng khi đầy; erase xoá cache. Test mới chứng minh trượt trên mã cũ, đạt sau vá; thêm test bán cá đồng thời sát trần VN, giá/giờ client và reel sớm. Cache theo tiến trình như chat chính, không coi là bảo đảm chống mọi kênh/chia sẻ liên hệ. Báo cáo `phaseD/more/SEC_AUDIT_REPORT.md` ghi rõ các MEDIUM còn mở: status upload local, giờ LIFE2 tăng tốc, cày thành tích resign; hiện diện Hội cần làm rõ phạm vi chính sách nên không tính lỗi đã xác nhận. Không trình duyệt/GPU/push/phát hành.
+
+- **SEC-AUDIT kiểm chứng:** node --check 113/113; test mới 2/2, nhóm Hội 15/15; máy chủ 755 bài: 751 đạt/3 bỏ qua/chỉ SO-9 trượt. Pages+wave7 79 đạt/1 bỏ qua. Net 431 đạt/3 trượt/1 bỏ qua: nametag chạy riêng đã đạt; roadprobe vẫn 2,871 µs >2 µs; D16 chạy riêng vẫn 40 xe kẹt >150 giây. Không nới assertion, không sửa traffic trong gói audit; cổng net còn đỏ, xem evidence trong báo cáo.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.

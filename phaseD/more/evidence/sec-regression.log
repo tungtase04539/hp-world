@@ -1,0 +1,10 @@
+✔ SEC-AUDIT: Hội chặn số liên hệ ghép nhiều tin, kể cả đổi requestId và khoảng trắng (6889.7638ms)
+✔ SEC-AUDIT: câu cá không tin giá/giờ client; bán đồng thời không vượt trần VN, phát lại không nhân tiền (6548.8078ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14378.5865
