@@ -590,6 +590,7 @@ export function createDayNight(scene, world) {
       // biển hiệu chữ thật neo mặt tiền (world.js real_shop_signs_*): hộp đèn sáng vừa phải về đêm (W2-F)
       if (world.signMats) for (const m of world.signMats) m.emissiveIntensity = glow * LIGHT.signGlow;
       if (lampPools) { lampPools.mesh.visible = glow > 0.03; lampPools.mat.opacity = Math.min(1, glow) * LIGHT.poolOpacity; }
+      if (world.nightParks) world.nightParks.update(glow, weather.precipitation > 0.05, camera, now);
       if (world.lighthouseLamp) {
         world.lighthouseLamp.emissiveIntensity = 0.2 + glow * (1.2 + Math.sin(now * 0.004) * 0.8);
       }
