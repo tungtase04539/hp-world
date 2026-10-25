@@ -19,7 +19,7 @@ export function register(app){
     const id=await identity(req);
     if(!req.json||typeof req.json!=='object'||Array.isArray(req.json)||Object.keys(req.json).length)throw httpError(400,'bad_request');
     if(!app.has('social'))throw httpError(503,'service_unavailable');
-    cohort??=createResidentCohort({db:app.db,progress:store,social:app.get('social')});
+    cohort??=createResidentCohort({db:app.db,progress:store,social:app.get('social'),canPlay:async account=>app.has('quest3Authority')&&(await app.get('quest3Authority').context(account))?.canPlay===true});
     try{return await cohort.find(id);}catch(e){if(e.message==='not_eligible')throw httpError(403,'not_eligible');throw e;}
   }),{bodyLimit:64});
   app.http.get('/v1/resident',safe(async req=>store.read(await identity(req))));
