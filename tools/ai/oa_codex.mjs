@@ -35,7 +35,12 @@ Object.assign(env, { CODEX_HOME: HOME, HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
 // Codex 0.162 KHÔNG có sandbox ghi trên Windows (tính năng windows sandbox: đã gỡ / đang phát triển) → workspace-write tụt về chỉ đọc.
 // Chủ dự án 24/10/2026 chọn "chạy thẳng trên Windows": bỏ sandbox; hàng rào còn lại = worktree-only + HPW_NO_PUSH (hook) + HPW_NO_DEPLOY + đề có luật.
 const SANDBOX = arg('sandbox', 'bypass');
-const args = ['exec', '-m', arg('model', 'gpt-6.1-sol'), ...(SANDBOX === 'bypass' ? ['--dangerously-bypass-approvals-and-sandbox'] : ['-s', SANDBOX]), '-C', cwd, '--json', '-o', out + '.last.md', '--skip-git-repo-check', '-'];
+// Luồng 3 (chủ dự án 25/10 duyệt): model "cx/…" đi qua bộ chuyển tiếp cục bộ của chủ dự án http://localhost:20127/v1 (API Responses, đã thử: tool call,
+// 406k token ngữ cảnh, tác tử Codex sửa-test đạt). Không dùng khoá OpenAI; LP_KEY chỉ là giá trị giả cho bộ chuyển tiếp.
+const MODEL = arg('model', 'gpt-6.1-sol');
+const LOCAL = MODEL.startsWith('cx/') ? ['-c', 'model_provider=lp', '-c', 'model_providers.lp={name="local",base_url="http://localhost:20127/v1",wire_api="responses",env_key="LP_KEY"}'] : [];
+if (LOCAL.length) env.LP_KEY = 'local';
+const args = ['exec', ...LOCAL, '-m', MODEL, ...(SANDBOX === 'bypass' ? ['--dangerously-bypass-approvals-and-sandbox'] : ['-s', SANDBOX]), '-C', cwd, '--json', '-o', out + '.last.md', '--skip-git-repo-check', '-'];
 if (arg('add-dir')) args.splice(1, 0, '--add-dir', arg('add-dir'));
 const t0 = Date.now();
 const child = spawn(CODEX, args, { cwd, env, windowsHide: true });

@@ -27,10 +27,25 @@ function running() {
   } catch { return 0; }
 }
 
+// Luồng 3 (25/10): khi luồng chính thức của model đã đầy thì TRÀN sang bộ chuyển tiếp cục bộ "cx/<model>" (tối đa CX_MAX tác tử cx cùng lúc);
+// lượt cx thất bại (không phải lỗi việc) thì lượt sau quay về model chính thức.
+const CX_MAX = Number(process.env.HPW_CX_MAX || 4);
+const countModel = (m) => { try { return execFileSync('powershell', ['-NoProfile', '-Command',
+  "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' } | ForEach-Object { $_.CommandLine }"], { encoding: 'utf8', windowsHide: true })
+  .split(/\r?\n/).filter(Boolean).filter((c) => (m === 'cx' ? /--model\s+cx\//.test(c) : ((c.match(/--model\s+(\S+)/) || [])[1] || 'gpt-6.1-sol') === m)).length; } catch { return 99; } };
+const cxUp = async () => { try { const r = await fetch('http://localhost:20127/v1/models', { signal: AbortSignal.timeout(5000) }); return r.ok; } catch { return false; } };
+let useModel = MODEL, cxFailed = false;
+const withModel = (a, m) => { const b = [...a]; const i = b.indexOf('--model'); if (i >= 0) b[i + 1] = m; else b.push('--model', m); return b; };
+
 let last = null;
 for (let attempt = 0; attempt <= RETRIES; attempt++) {
-  while (running() >= MAX) await sleep(60000);
-  let args = base;
+  useModel = MODEL;
+  for (;;) {
+    if (running() < MAX) break;
+    if (!MODEL.startsWith('cx/') && !cxFailed && process.env.HPW_NO_CX !== '1' && countModel('cx') < CX_MAX && await cxUp()) { useModel = 'cx/' + MODEL; break; }
+    await sleep(60000);
+  }
+  let args = useModel === MODEL ? base : withModel(base, useModel);
   if (attempt > 0 && taskFile) {
     // Lượt tiếp: đề gốc + ghi chú để tác tử đọc trạng thái hiện có thay vì làm lại.
     const cont = path.join(path.dirname(taskFile), `${path.basename(taskFile, '.md')}.cont${attempt}.md`);
@@ -38,13 +53,15 @@ for (let attempt = 0; attempt <= RETRIES; attempt++) {
 (git log, git status, báo cáo/tệp dở trong thư mục việc), KHÔNG làm lại phần đã commit, làm NỐT phần còn thiếu theo đề gốc dưới đây. Giữ ngữ cảnh gọn (đọc đúng phần cần).
 
 ${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
-    args = [...base]; args[args.indexOf('--task-file') + 1] = cont;
+    args = withModel([...base], useModel); args[args.indexOf('--task-file') + 1] = cont;
     const ti = args.indexOf('--tag'); if (ti >= 0) args[ti + 1] = `${tag}-cont${attempt}`;
   }
   const r = spawnSync(process.execPath, ['tools/ai/oa_codex.mjs', ...args], { encoding: 'utf8', windowsHide: true, maxBuffer: 64 << 20 });
   const line = (r.stdout || '').trim().split('\n').pop() || '{}';
   try { last = JSON.parse(line); } catch { last = { ok: false, raw: line.slice(0, 400) }; }
   if (last.ok) break;
+  // Lượt qua bộ chuyển tiếp cục bộ hỏng → lượt sau dùng model chính thức (không tính là lỗi việc).
+  if (useModel !== MODEL) { cxFailed = true; continue; }
   // Chỉ chạy tiếp khi bị ngắt vì giới hạn tốc độ (đọc nhật ký sự kiện của lượt).
   let rate = /rate limit/i.test(String(last.stderrTail || ''));
   try { rate = rate || /"turn\.failed"[^\n]*rate limit/i.test(fs.readFileSync(`${last.out}.jsonl`, 'utf8').slice(-4000)); } catch {}

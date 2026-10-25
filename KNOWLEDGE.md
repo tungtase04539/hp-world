@@ -1315,6 +1315,9 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     model (`--model`, mặc định gpt-6.1-sol): chạy được 4 + 4 song song; việc nhẹ (thiết bị, nền tảng) giao gpt-6-sol, việc khó/bảo mật giữ gpt-6.1-sol.
     Cổng tạm của nhiều tác tử: python http.server trên Windows bật allow_reuse_address ⇒ HAI tiến trình bind CÙNG cổng không báo lỗi, request rơi ngẫu nhiên vào
     một trong hai (25/10: phép thử của Claude ở 9665 trúng server của D13) ⇒ mỗi việc song song phải có DẢI CỔNG RIÊNG trong đề, không dùng chung 9600–9699.
+    25/10 (LUỒNG 3, chủ dự án duyệt): bộ chuyển tiếp cục bộ của chủ dự án http://localhost:20127/v1 (node custom-server.js; model "cx/gpt-6.1-sol", "cx/gpt-6-sol"…, API Responses).
+    Đã thử: 5/5 câu, tool call, 12 song song, ngữ cảnh 406k token, tác tử Codex sửa-test đạt. oa_codex.mjs: --model cx/… ⇒ thêm -c model_provider=lp (base_url trên, env_key LP_KEY giả).
+    oa_codex_retry: luồng chính thức đầy ⇒ TRÀN sang cx/<model> (tối đa HPW_CX_MAX=4 tác tử cx cùng lúc, kiểm /v1/models sống); lượt cx hỏng ⇒ lượt sau về model chính thức; HPW_NO_CX=1 tắt.
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.
