@@ -1719,6 +1719,11 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### EXP-FACADE (25/10/2026) — mặt tiền cho ô chi tiết vùng mở rộng
+
+- `js/exp_facade.js` nhận các building từ EXP-DATA theo `p`/`kind`/`holes` (hoặc `footprint`/`type`) trong hệ game x/z, `height` mét và `frontEdge` tùy chọn; `selectExpFacades(buildings,{tier})` trả định nghĩa ổn định cùng thứ tự đầu vào. Để tránh trùng kiểu qua ranh 250 m, EXP-ENGINE chọn cho ô cần nạp cùng một vòng lô kề bên (halo), sau đó chỉ dựng lô thuộc ô đích. Không dùng tên doanh nghiệp từ nguồn; nhãn công trình là chữ chung. Chi tiết hợp đồng và kết quả ở `phaseD/exp/EXP_FACADE_REPORT.md` ngoài worktree.
+- Dùng đúng `MOD` của `facade_atlas.js` qua `buildFacadeAtlas(8,{layoutOnly:true})`, dùng lại `fabricMaterial()`/atlas RGB+mask hiện có. Ngân sách định nghĩa: TIER1 ≤180, TIER2 ≤450, TIER3 ≤900 tam giác/nhà, tính quad cạnh, nắp mái và hộp chi tiết 12 tam giác; engine cần giữ phép đếm đó khi dựng. Test Node `tests/exp_facade.test.mjs` bao phủ 8 loại, chỉ số atlas, tính tất định, dãy liền kề, nhãn chung và ngân sách. Không thêm ảnh/texture/material.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.
