@@ -3,7 +3,7 @@ import {nextStep} from '../../../js/coach/progress.js';
 export function createResidentCohort({db,progress,social,now=Date.now}){
  const pool=new Map(),TTL=120000;
  const eligible=a=>a?.status==='active'&&['16-17','18+'].includes(a.age_band);
- async function account(id){return db.one('SELECT id,display_name,status,age_band FROM accounts WHERE id=$1',[id]);}
+ async function account(id){return db.one('SELECT a.id,c.display_name,a.status,a.age_band FROM accounts a LEFT JOIN characters c ON c.account_id=a.id WHERE a.id=$1',[id]);}
  async function stage(id){return nextStep((await progress.read(id)).progress,{online:true})?.chapter??null;}
  return {async find(id){
   const me=await account(id),session=social.sessionOf(id);

@@ -60,6 +60,7 @@ export function mountClub(container,ctx={}) {
   if(!r.ok&&r.error==='network'){status(tr('Mạng chập chờn. Gửi lại cùng lượt để khỏi tính hai lần nhé.','Connection uncertain. Retry the same request to avoid duplicate charges.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);return;}
   clearClubPending(state.accountId,body.reqId);pending=null;
   if(!r.ok){const msg=errors[r.error||r.code]||[tr('Chưa làm được, kiểm tra lại nhé.','Could not complete this. Please check and retry.'), 'Could not complete this. Please check and retry.'];status(msg[en?1:0]);return;}
+  if(['apply','accept'].includes(body.kind))ctx.game?.resident?.signal('club:joined');
   if(body.kind==='mic'){const voice=ctx.clubVoice??ctx.game?.clubVoice;if(!voice?.join){status(errors.voice_unavailable[en?1:0]);return;}try{await voice.join(r);}catch{status(errors.voice_unavailable[en?1:0]);return;}}
   await refresh();
  }
@@ -86,7 +87,7 @@ export function mountClub(container,ctx={}) {
    [...color.options].forEach((o,i)=>o.disabled=i>0);
    const preview=make('img','',f);preview.width=preview.height=64;preview.alt=tr('Huy hiệu đang ghép','Badge preview');const update=()=>preview.src=badgeURL({part:part.value,color:color.value});part.onchange=color.onchange=update;update();
    btn(f,tr('Lập hội','Create club'),()=>act('create',{name:name.value,description:description.value,badge:{part:part.value,color:color.value}}));
-   for(const club of state.clubs){const r=card(club.name);emblem(club.badge,r);make('p',club.description,r);btn(r,tr('Xin vào hội','Apply'),()=>act('apply',{clubId:club.id}));if(state.invitations.some(x=>x.club_id===club.id&&x.kind==='invite'))btn(r,tr('Nhận lời mời','Accept invite'),()=>act('accept',{clubId:club.id}));}
+   for(const club of state.clubs){const r=card(club.name);emblem(club.badge,r);make('p',club.description,r);btn(r,tr('Xin vào hội','Apply'),()=>act('apply',{clubId:club.id})).dataset.coach='club.join';if(state.invitations.some(x=>x.club_id===club.id&&x.kind==='invite'))btn(r,tr('Nhận lời mời','Accept invite'),()=>act('accept',{clubId:club.id})).dataset.coach='club.join';}
    return;
   }
   if(tab==='home') {
