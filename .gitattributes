@@ -13,3 +13,4 @@ tools/qa/ld_clock.sh text eol=lf
 tools/qa/ld_clock_online.sh text eol=lf
 tools/qa/quan.sh text eol=lf
 tools/qa/merge_fixride.sh text eol=lf
+tools/qa/fixlamps*.sh text eol=lf

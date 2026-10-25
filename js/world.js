@@ -1643,6 +1643,7 @@ export async function buildWorld(scene, prog = () => {}) {
           const gy = groundHeight(cx, cz);
           if (gy < LAND_H - 0.5 || isWater(cx, cz)) continue;
           const BW = 6, BH = 0.85, PH = 4.6;
+          if ([-1,1].some(e => onCarriageDisc(cx+dxn*BW/2*e,cz+dzn*BW/2*e,.6))) continue;
           // 2 cột 2 đầu băng rôn
           for (const e2 of [-1, 1]) { const ex = cx + dxn * (BW / 2) * e2, ez = cz + dzn * (BW / 2) * e2; const pole = new THREE.CylinderGeometry(0.07, 0.09, PH, 6); pole.translate(ex, gy + PH / 2, ez); banPoles.push(pole); propReserved.push([ex, ez, 0.25]); }
           const pl = new THREE.PlaneGeometry(BW, BH);
@@ -4564,7 +4565,7 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
     // Đ3-W5-D (chấm W4: "median hedge too tall/blobby" 216/478): thật bụi cắt tỉa cao ~0,55-0,65 m trên gờ, mặt trên PHẲNG hơi
     // gợn, xanh tươi hơn; bản cũ gờ 0,32 + bụi 0,85 × (1 ± 0,21) wild 0,6 = tường xanh lổn nhổn ~1,3 m ngang tầm mắt camera
     const hm = new THREE.Mesh(hedgeGeometry(hedgeG, (x, z) => groundHeight(x, z) + 0.18, { h: 0.6, w: 1.05, seg: 0.7, rough: 0.05, top: 0.04, wild: 0.25, seed: 9, base: [0.42, 0.57, 0.25], maxHalf: 0.66 }), hedgeMaterial());
-    hm.castShadow = true; hm.name = 'lqd_median_hedge'; scene.add(hm); (world.hedgeRuns ||= []).push(...hedgeG);
+    hm.castShadow = true; hm.name = 'lqd_median_hedge'; hm.userData.placementExempt = 'designed median on lqd_median_curb'; scene.add(hm); (world.hedgeRuns ||= []).push(...hedgeG);
   }
 }
 
@@ -7496,7 +7497,7 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
   for (const off of [7.7, -7.7]) {                     // lan can trắng 2 mép, chừa khe giao #200
     for (const [t0, t1] of [[0, 24], [42, 112]]) {
       const [x1, z1] = P(t0, off), [x2, z2] = P(t1, off);
-      const m = bsRingRail(x1, z1, x2, z2, 0xf2f2ee, { step: 3.2, h: 1.15 });
+      const m = bsRingRail(x1, z1, x2, z2, 0xf2f2ee, { step: 3.2, h: 1.15, guard: (x,z) => !onCarriageDisc(x,z,1.9) });
       if (m) m.name = 'bs_laclong_rail';
     }
   }
@@ -10875,7 +10876,9 @@ const dmBox = (cx, cz, ry, W, D, FL, FH, wallMat, name) => {
     if ((d | 0) % 12 < 5) veg.plant('catcut', px, pz, { h: 7.6 });   // Đợt 3 WP4: kit cắt trụi instanced
     // rào cây thấp mép quảng trường
     const hx = bx - nx * 4.5, hz = bz - nz * 4.5;   // W3-D: bụi cắt tỉa lổn nhổn (js/hedges.js) thay hộp 4,6 m
-    hedgeG.push([[hx - u[0] * 2.3, hz - u[1] * 2.3], [hx + u[0] * 2.3, hz + u[1] * 2.3]]);
+    let hedgeClear = true;
+    for (let q=-2.5;q<=2.5;q+=.5) if(onCarriageDisc(hx+u[0]*q,hz+u[1]*q,.7)) {hedgeClear=false;break;}
+    if (hedgeClear) hedgeG.push([[hx-u[0]*2.3,hz-u[1]*2.3],[hx+u[0]*2.3,hz+u[1]*2.3]]);
   }
   // dải lát caro (2 hình chữ nhật dài phủ mép park)
   const plaza = new THREE.Mesh(new THREE.PlaneGeometry(L - 10, 12), new THREE.MeshLambertMaterial({ map: checker }));
@@ -21421,7 +21424,11 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       }
       const curve = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 6.5, H, 18, 1, false, Math.PI * 0.5, Math.PI * 0.55), glassM);
       curve.position.set(-W / 2 + 1.5, H / 2, -D / 2 + 3); g.add(curve);   // khối kính cong góc
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 9, 6), mat(0xd8dce0)); pole.position.set(-W / 2 - 5, 4.5, 4); g.add(pole);
+      const poleX = cx-W/2-5, poleZ = cz+4;
+      if (!onCarriageDisc(poleX,poleZ,.6)) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 9, 6), mat(0xd8dce0));
+        pole.position.set(-W/2-5,4.5,4);g.add(pole);
+      }
       g.position.set(cx, groundHeight(cx, cz), cz); scene.add(g);
       addCollider(cx, cz, W * 0.55);
     }
@@ -21844,7 +21851,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     //    trên làn + đầu đèn thấp trên cột + hộp đếm ngược. InstancedMesh: 1 draw call cột/đầu + 1 draw call bóng đèn
     //    (thay 19 nút × 6 mesh + 57 cầu MeshBasic riêng lẻ). Pha: 2 trục vuông góc ngược pha, chu kỳ 30 s lệch theo nút.
     {
-      const SIG = ((world.roadNet && world.roadNet.signals) || []).filter((s) => !clrNearPano(s.x, s.z, 3.3));   // W2-A: cột không đứng sát camera pano
+      const SIG = ((world.roadNet && world.roadNet.signals) || []).filter((s) => !clrNearPano(s.x, s.z, 3.3) && !onCarriageDisc(s.x,s.z,.5));   // W2-A: cột không đứng sát camera pano
       if (SIG.length) {
         const parts = [];
         const colored = (g, hex) => {
@@ -22328,7 +22335,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       const barAng = Math.atan2(ux, uz) + Math.PI / 2;
       for (let t = 1.3; t < L; t += 2.6) {
         const cx0 = ax + ux * t + nx * 1.2, cz0 = az + uz * t + nz * 1.2;
-        if (Math.abs(groundHeightNoDeck(cx0, cz0) - LAND_H) > 0.5 || onCarriageDisc(cx0, cz0, 1.0)) continue;   // W2-A: lan can không chắn lòng đường ven hồ
+        if (Math.abs(groundHeightNoDeck(cx0, cz0) - LAND_H) > 0.5 || onCarriageDisc(cx0, cz0, 1.65)) continue;   // W2-A: lan can không chắn lòng đường ven hồ
         // chân trụ trên MẶT THẬT (21/10/2026): trụ đứng trên vỉa hè roadnet (+0,25) từng chìm 25 cm (lan can còn 0,85 m)
         const by = LAND_H + Math.max(0, world.roadNet && world.roadNet.surfaceAt ? world.roadNet.surfaceAt(cx0, cz0) : 0);
         const post = new THREE.CylinderGeometry(0.06, 0.07, 1.1, 5); post.translate(cx0, by + 0.55, cz0); railG.push(post);
@@ -22603,9 +22610,25 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // chân prop chạm MẶT ĐANG VẼ: WP6 roadnet (vỉa mọi cấp +0,25) nếu đã gộp, không thì mặt layRoad cũ (vỉa p/s/t +0,18,
     // phố r không vỉa → nền +0,012). Hằng +0,25 cũ làm prop lơ lửng 7-24 cm (phản biện WP7).
     surfaceY: world.roadNet && world.roadNet.surfaceAt
-      ? (x, z) => Math.max(groundHeightNoDeck(x, z), LAND_H) + Math.max(0.012, world.roadNet.surfaceAt(x, z))
+      ? (x, z) => {
+        const s = world.roadNet.surfaceAt(x,z),g = groundHeightNoDeck(x,z);
+        return (s>0 ? Math.max(g,LAND_H) : g) + Math.max(.012,s);
+      }
       : layRoadSurfaceY(ROADS_GROUND, groundHeightNoDeck, LAND_H),
-    stringLights: [[EXTRAS.square[0] - 10, EXTRAS.square[1] + 10], [-430, 195]],
+    // Old square-to-lake chord cut diagonally through Quang Trung. Follow the actual
+    // An Bien polygon edges, inset 1.5 m into the garden; never connect separate edges.
+    roadSurfaceAt: world.roadNet.surfaceAt,
+    stringLightPaths: (() => {
+      const g = GARDENS[0];
+      const poly = PARKS.reduce((best, p) => {
+        const distance = q => Math.min(...q.map(([x,z]) => Math.hypot(x-g.x,z-g.z)));
+        return !best || distance(p)<distance(best) ? p : best;
+      }, null);
+      if (!poly) return [];
+      const cx=poly.reduce((v,p)=>v+p[0],0)/poly.length,cz=poly.reduce((v,p)=>v+p[1],0)/poly.length;
+      const inset=poly.map(([x,z])=>{const d=Math.hypot(cx-x,cz-z);return [x+(cx-x)*1.5/d,z+(cz-z)*1.5/d];});
+      return inset.slice(1).map((b,i)=>[inset[i],b]).filter(([a,b])=>Math.hypot(b[0]-a[0],b[1]-a[1])>80);
+    })(),
     keepClear: [
       [EXTRAS.square[0] - 5, EXTRAS.square[1] + 23, 18],                     // = SPAWN main.js (khung hình đầu tiên)
       ...world.vehicleSpawns.map((v) => [v.x, v.z, 4]),                        // xe máy/xích lô mặc định

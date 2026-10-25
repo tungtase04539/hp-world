@@ -709,8 +709,8 @@ export function placeStreetLife(P) {
     // (không gọi flat(): ô 3 m đã kiểm dốc/nước ở parkingLine lúc lấy mẫu; groundHeightNoDeck+isWater là truy vấn đắt nhất
     //  của vòng chợ — đo hồ sơ CPU node: okAt 36 ms trong 92 ms)
     if (inBuilding(x, z)) return false;
-    if (road) { if (roadIdx.blocked(x, z, S.ri, S.si, 4)) return false; }
-    else if (P.onCarriageFast(x, z)) return false;   // đệm lưới 0,5 m (ô mép → tính chính xác) — clearance.js
+    if (P.onCarriageFast(x, z)) return false;
+    if (roadIdx.blocked(x, z, S.ri, S.si, .3)) return false;   // đệm lưới 0,5 m (ô mép → tính chính xác) — clearance.js
     return true;
   };
   const headRoad = (S) => Math.atan2(-S.nx, -S.nz);   // local +Z → lòng đường
@@ -1320,7 +1320,7 @@ export function placeStreetLife(P) {
         const s = t + dt; if (s < 2 || s > S.L - 2) continue;
         const lat = X.hw - 0.85;
         const x = S.ax + S.ux * s + S.nx * lat, z = S.az + S.uz * s + S.nz * lat;
-        if (nearPano(x, z, CAM_R + 1.6) || roadIdx.nearCross?.(x, z, S.ri, 6, 3) || obst.hit(x, z, 1.4) || inBuilding(x, z)) continue;
+        if (P.onCarriageFast(x, z) || nearPano(x, z, CAM_R + 1.6) || roadIdx.nearCross?.(x, z, S.ri, 6, 3) || obst.hit(x, z, 1.4) || inBuilding(x, z)) continue;
         const hd = Math.atan2(S.ux * (S.side > 0 ? -1 : 1), S.uz * (S.side > 0 ? -1 : 1));   // xuôi chiều làn bên phải
         spillI.push({ x, z, heading: hd, v: 7, col: pick([0x2f5a90, 0x3f7a4a, 0x7a7e82, 0x8a3a2a], hash3(x, z, 411)), road: 1 });
         stallsRoad.push({ x, z, heading: Math.atan2(S.ux, S.uz), len: 2.9, hw: 0.7, kind: 'bagac' });
