@@ -2,13 +2,16 @@ import {createLife2} from '../game/life2.js';
 import {httpError} from '../http/router.js';
 import {isUuid} from '../chat/util.js';
 import {createKeyedLimiter} from '../game/ratelimit.js';
+import {createWeatherSchedule} from '../../../js/weather.js';
 export function register(app){
  const limiter=createKeyedLimiter({rate:3,burst:12,max:20000});
+ const weather=createWeatherSchedule({dayEpoch:app.config.dayEpoch,dayLength:app.config.dayLength});
  const life2=createLife2({db:app.db,position:id=>{
   const s=app.has('sessions')?app.get('sessions').byAccount.get(id):null,t=app.nowMs();
   if(!s?.entity||s.state!=='active'||s.v?.pending||!Number.isFinite(s.lastAcceptT))return null;
   return {x:s.entity.x,z:s.entity.z,mode:s.entity.mode,age:t-s.lastAcceptT};
- },now:()=>Date.now(),hour:()=>app.has('worldclock')?app.get('worldclock').dayT(app.nowMs())*24:9});
+ },now:()=>Date.now(),hour:()=>app.has('worldclock')?app.get('worldclock').dayT(app.nowMs())*24:9,
+ weather:()=>weather.sample(app.nowMs())});
  app.provide('life2',life2);
  async function account(req){
   const token=/^Bearer (.{1,4096})$/.exec(req.headers.authorization||'')?.[1];

@@ -1,5 +1,5 @@
 import {randomInt} from 'node:crypto';
-import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near} from '../../../js/shared/life2.js';
+import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,kiteWeatherOk} from '../../../js/shared/life2.js';
 import {ledger} from './quest3_store.js';
 import {MODE} from '../../../js/shared/constants.js';
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
@@ -9,7 +9,7 @@ const change=async(q,id,what,delta)=>{
  const have=await item(q,id,what);if(have+delta<0||have+delta>1000)fail('no_item',409);
  await q.query('INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,$2,$3) ON CONFLICT(account_id,item_id) DO UPDATE SET quantity=EXCLUDED.quantity',[id,what,have+delta]);
 };
-export function createLife2({db,position,now=Date.now,hour=()=>9}) {
+export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({wind:1,precipitation:0})}) {
  async function state(id){const p=position(id);const [items,stamps,cast,kites]=await Promise.all([
   db.query('SELECT item_id,quantity FROM life2_items WHERE account_id=$1 AND quantity>0',[id]),
   db.query('SELECT stamp_id FROM life2_stamps WHERE account_id=$1',[id]),
@@ -35,7 +35,8 @@ export function createLife2({db,position,now=Date.now,hour=()=>9}) {
     const offer=b.item===GEAR.rod.id?GEAR.rod:b.item===GEAR.bait.id?GEAR.bait:GEAR.kites.find(k=>k.id===b.item);
     if(!offer)fail('bad_item');
     if(b.item!==GEAR.bait.id&&await item(q,id,b.item))fail('already_owned',409);
-    await ledger(q,id,`life2:${id}:${b.requestId}`,'life2_buy',-offer.price,'life2','expense');
+    try { await ledger(q,id,`life2:${id}:${b.requestId}`,'life2_buy',-offer.price,'life2','expense'); }
+    catch(e){if(e.message==='insufficient_funds')fail('insufficient_funds',409);throw e;}
     await change(q,id,b.item,b.item===GEAR.bait.id?5:1);
    }else if(b.action==='cast'){
     const spot=FISHING_SPOTS.find(s=>s.id===b.item);if(!spot||!near(pos,spot,22))fail('riverbank_required',409);
@@ -68,7 +69,8 @@ export function createLife2({db,position,now=Date.now,hour=()=>9}) {
     await q.query('INSERT INTO life2_stamps(account_id,stamp_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[id,point.id]);
    }else if(b.action==='kite'){
     const field=KITE_FIELDS.find(s=>s.id===b.item);if(!field||!near(pos,field,85))fail('kite_field_required',409);
-    if(hour()<14||hour()>18)fail('afternoon_required',409);
+    const kiteHour=hour();if(kiteHour<14||kiteHour>18)fail('afternoon_required',409);
+    const sky=weather();if(!kiteWeatherOk(kiteHour,sky.wind,sky.precipitation))fail('kite_weather_required',409);
     const kite=GEAR.kites.find(k=>k.id===b.kiteId);if(!kite||!await item(q,id,kite.id))fail('gear_required',409);
     const line=Number(b.line);if(!Number.isFinite(line)||line<5||line>45)fail('bad_line');
     await q.query("INSERT INTO life2_kites(account_id,kite_id,x,z,line,expires_at) VALUES($1,$2,$3,$4,$5,now()+interval '12 seconds') ON CONFLICT(account_id) DO UPDATE SET kite_id=EXCLUDED.kite_id,x=EXCLUDED.x,z=EXCLUDED.z,line=EXCLUDED.line,expires_at=EXCLUDED.expires_at",[id,kite.id,pos.x,pos.z,line]);
