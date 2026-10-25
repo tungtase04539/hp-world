@@ -5,6 +5,7 @@ let host, screen, home, title, status, banner, active = null, game = null, relea
 const listeners = new Map();
 const solo = () => !game?.net?.online;
 const lang = () => document.documentElement.lang === 'en' ? 'en' : 'vi';
+const tr = (vi, en) => lang() === 'en' ? en : vi;
 const label = app => app.title?.[lang()] || app.title?.vi || app.id;
 const emit = (event, detail = {}) => { document.dispatchEvent(new CustomEvent(`hp3d:phone-${event}`, { detail })); for (const fn of listeners.get(event) || []) fn(detail); };
 export function phoneKeyAction(e, visible) {
@@ -23,15 +24,15 @@ function renderHome() {
   if (!home) return;
   home.replaceChildren();
   const hero=document.createElement('div');hero.className='phoneHero';
-  const place=document.createElement('span');place.textContent='Hải Phòng · hôm nay';
+  const place=document.createElement('span');place.textContent=tr('Hải Phòng · hôm nay','Hải Phòng · today');
   const clock=document.createElement('strong');clock.id='phoneHeroClock';clock.textContent=game?.dayNight?.clockString||'08:00';
-  const line=document.createElement('small');line.textContent='Đi một vòng phố Cảng nhé.';
+  const line=document.createElement('small');line.textContent=tr('Đi một vòng phố Cảng nhé.','Take a stroll around the harbour city.');
   hero.append(place,clock,line);home.append(hero);
   for (const app of visiblePhoneApps()) {
     const button=document.createElement('button'); button.type='button';button.className='phoneTile';button.setAttribute('aria-label',label(app));
     const img=document.createElement('img'); img.src=app.icon;img.alt='';img.width=48;img.height=48;
     const name=document.createElement('span');name.textContent=label(app);button.append(img,name);
-    const count=Number(app.badge?.() || 0)+(pendingBadges.get(app.id)||0);if(count>0){button.setAttribute('aria-label',`${label(app)} · ${count} thông báo`);const badge=document.createElement('b');badge.className='phoneBadge';badge.textContent=String(Math.min(99,count));button.append(badge);}
+    const count=Number(app.badge?.() || 0)+(pendingBadges.get(app.id)||0);if(count>0){button.setAttribute('aria-label',`${label(app)} · ${count} ${tr('thông báo','notifications')}`);const badge=document.createElement('b');badge.className='phoneBadge';badge.textContent=String(Math.min(99,count));button.append(badge);}
     button.onclick=()=>openPhone(app.id);home.append(button);
   }
 }
@@ -40,12 +41,12 @@ export function openPhone(appId, params) {
   if (appId && !visiblePhoneApps().some(a=>a.id===appId)) return false;
   if (active?.id === appId && appId) { active.onParams?.(params); host.hidden=false; return true; }
   if (active) { active.unmount?.(); screen.replaceChildren(); active=null;host.classList.remove('phoneExpanded'); }
-  host.hidden=false;document.getElementById('phoneLauncher')?.setAttribute('aria-label','Cất điện thoại'); game?.pState && (game.pState.phoneOpen=true); releaseKeys();syncStatus();
+  host.hidden=false;document.getElementById('phoneLauncher')?.setAttribute('aria-label',tr('Cất điện thoại','Put phone away')); game?.pState && (game.pState.phoneOpen=true); releaseKeys();syncStatus();
   if (appId) { active=apps.get(appId);pendingBadges.delete(appId);title.textContent=label(active);home.hidden=true;screen.hidden=false;screen.classList.remove('phoneAppIn');if(!host.classList.contains('phoneStill')){void screen.offsetWidth;screen.classList.add('phoneAppIn');}active.mount(screen,context(),params);emit('app',{id:appId}); }
   else { title.textContent='Phố Cảng';screen.hidden=true;home.hidden=false;renderHome();syncStatus(); }
   emit('open',{id:appId||null}); return true;
 }
-export function closePhone() { if (!host || host.hidden) return; if(active){active.unmount?.();screen.replaceChildren();active=null;} host.classList.remove('phoneExpanded');host.hidden=true;document.getElementById('phoneLauncher')?.setAttribute('aria-label','Mở điện thoại');game?.pState && (game.pState.phoneOpen=false);emit('close'); }
+export function closePhone() { if (!host || host.hidden) return; if(active){active.unmount?.();screen.replaceChildren();active=null;} host.classList.remove('phoneExpanded');host.hidden=true;document.getElementById('phoneLauncher')?.setAttribute('aria-label',tr('Mở điện thoại','Open phone'));game?.pState && (game.pState.phoneOpen=false);emit('close'); }
 export function backPhone() { if(host?.hidden)return false; if(active?.onBack?.())return true; if(active)openPhone();else closePhone();return true; }
 export function notify({app,title:heading,body,action}={}) {
   if(!host || !heading)return;
@@ -65,13 +66,24 @@ export function initPhone({ game:ctx, keys }={}) {
   document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const action=phoneKeyAction(e,!host.hidden);if(!action)return;e.preventDefault();e.stopImmediatePropagation();
     if(action==='back')backPhone();else if(action==='home')openPhone();else openPhone('maps');
   },true);
-  const launcher=document.createElement('button');launcher.id='phoneLauncher';launcher.type='button';launcher.setAttribute('aria-label','Mở điện thoại');launcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>';
+  const launcher=document.createElement('button');launcher.id='phoneLauncher';launcher.type='button';launcher.setAttribute('aria-label',tr('Mở điện thoại','Open phone'));launcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>';
   launcher.onclick=()=>host.hidden?openPhone():closePhone();document.body.append(launcher);
   const dock=host.querySelector('#phoneDock');
   for(const [target,text] of [['btnChat','Trò chuyện'],['demoFeedbackButton','Góp ý']]){
     if(!document.getElementById(target))continue;
-    const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{closePhone();document.getElementById(target)?.click();};dock.append(b);
+    const b=document.createElement('button');b.type='button';b.textContent=target==='btnChat'?tr('Trò chuyện','Chat'):tr('Góp ý','Feedback');b.onclick=()=>{closePhone();document.getElementById(target)?.click();};dock.append(b);
   }
-  let lastSolo=solo();syncStatus=()=>{if(host.hidden)return;const time=game?.dayNight?.clockString||'08:00';host.querySelector('#phoneClock').textContent=time;const hero=host.querySelector('#phoneHeroClock');if(hero)hero.textContent=time;const isSolo=solo();host.querySelector('#phoneNetwork').textContent=isSolo?'Độc lập':'Trực tuyến';if(isSolo!==lastSolo){lastSolo=isSolo;if(active&&!active.solo&&isSolo)openPhone();else renderHome();}host.querySelector('#phoneWeather').textContent=(game?.weather?.current?.precipitation||0)>.05?'☂':'☀';};setInterval(syncStatus,1000);
-  renderHome();
+  let lastSolo=solo();syncStatus=()=>{if(host.hidden)return;const time=game?.dayNight?.clockString||'08:00';host.querySelector('#phoneClock').textContent=time;const hero=host.querySelector('#phoneHeroClock');if(hero)hero.textContent=time;const isSolo=solo();host.querySelector('#phoneNetwork').textContent=isSolo?tr('Độc lập','Solo'):tr('Trực tuyến','Online');if(isSolo!==lastSolo){lastSolo=isSolo;if(active&&!active.solo&&isSolo)openPhone();else renderHome();}host.querySelector('#phoneWeather').textContent=(game?.weather?.current?.precipitation||0)>.05?'☂':'☀';};setInterval(syncStatus,1000);
+  const translateShell=()=>{
+    host.setAttribute('aria-label',tr('Điện thoại Phố Cảng','Phố Cảng phone'));
+    host.querySelector('#phoneBack').setAttribute('aria-label',tr('Lùi','Back'));
+    host.querySelector('#phoneClose').setAttribute('aria-label',tr('Cất điện thoại','Put phone away'));
+    launcher.setAttribute('aria-label',host.hidden?tr('Mở điện thoại','Open phone'):tr('Cất điện thoại','Put phone away'));
+    dock.setAttribute('aria-label',tr('Ứng dụng nhanh','Quick apps'));
+    for(const [i,target] of ['btnChat','demoFeedbackButton'].filter(id=>document.getElementById(id)).entries())dock.children[i].textContent=target==='btnChat'?tr('Trò chuyện','Chat'):tr('Góp ý','Feedback');
+    if(active)title.textContent=label(active);
+    renderHome();syncStatus();
+  };
+  new MutationObserver(translateShell).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  translateShell();
 }

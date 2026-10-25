@@ -1,5 +1,7 @@
 # SỔ TAY KỸ THUẬT — Hải Phòng 3D
 
+- **2026-10-25 PRE-C2A phone integration:** `phone/activities.js` owns the single `activities` launcher. LIFE1/LIFE2 register sections there; world interactions pass `{activity,point}` so an already-open phone switches families correctly and unmounts the prior view. Keep enterable-place selection inside `#map2Options`; a heading/select before the map shrinks its full-screen phone canvas. The shell translates status/accessibility labels on language changes. Functional QA runners `tools/qa/pre_c2a_*.sh` use gpulock, ports10200–10219 and external evidence under phaseD/c2/pre-c2a-evidence; no performance acceptance or new tutorial certification.
+
 - **2026-10-25 M-ECON-BAL integration:** Preserve interior placeById/atStall authority and transaction position adapter while adopting shared ingredient price/NPC interval and 18000 VN-day stall cap. NPC and player sales share the cap; retain all interior and cap/retry/race regressions. Functional diag uses gpulock + tools/qa/merge_econ_bal.sh on port 10320; C2 owns performance acceptance.
 
 - **2026-10-25 M-LD-INTERIOR integration:** Resolve guide conflict by documenting enterable shops/mall and indoor food-stall rental while retaining canonical H?i Ph?ng names and Ch? S?t translation. Keep public solo and all prior phone/HUD/account-erasure wiring; migration152 extends interiors with account cascading erasure. Functional merge QA uses gpulock + tools/qa/merge_interior.sh on ports10100?10102, with no performance collection.
@@ -8913,3 +8915,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   F-LD-INTERIOR final validation: focused regression5/5; UI E2E15/15 and errors=[]; lite/full diag0JS, tour27 images0JS. Pages/wave7 79pass1skip; net (register.mjs, concurrency1)436pass1skip, only prior D16 congestion fails; server npm test755 total751pass3skip, only prior SO-9 fails. Evidence phaseD/ld/interior_review/fixes-*.log and existing GPU report files. No production migration or publication.
 
 - **2026-10-25 M-NPC-TALK merge:** No textual conflicts. Keep everyday NPC lines and wardrobe context together with public solo/legal/feedback/site URL guards and all prior interior/phone/HUD/account-erasure integrations. Functional diag lite/full uses gpulock + tools/qa/merge_npc_talk.sh on port 10300; no separate performance run. Keep both sides' tests.
+
+- **2026-10-25 PRE-C2A (section 10 log):** Consolidate LIFE1/LIFE2 phone entry, preserve map full-app layout after interior integration, translate phone shell, and add reproducible functional-only QA with allocated ports and owned child-process cleanup. Regression: phone/life lifecycle and rerouting unit checks; browser evidence is recorded in phaseD/c2/PRE_C2A_REPORT.md.

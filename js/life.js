@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { on,addInteraction,addPose } from './gamehooks.js';
-import { registerPhoneApp,openPhone } from './phone/registry.js';
+import { openPhone } from './phone/registry.js';
+import { registerActivityApp as registerPhoneApp } from './phone/activities.js';
 import { setDestination } from './map2/index.js';
 import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning,shuttleAt } from './shared/life.js';
 import { GLYPHS,PIECES,initialBoard,side,legalMove,inCheck } from './shared/xiangqi.js';
@@ -39,7 +40,7 @@ export function initLife(ctx) {
     }catch{pending=request;return {ok:false,error:'network'};}finally{busy=false;}
   }
   buildWorld();
-  const api={points:LIFE_POINTS,states,command,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;openPhone('activities',{point});},get active(){return active;}};
+  const api={points:LIFE_POINTS,states,command,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;openPhone('activities',{activity:'activities',point});},get active(){return active;}};
   ctx.life=api;
   addPose(()=>{
     if(!joinedPoint||!near(ctx.pState.pos,joinedPoint,8))return null;

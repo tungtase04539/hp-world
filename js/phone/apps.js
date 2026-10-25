@@ -112,7 +112,18 @@ export function installPhoneApps() {
     const link=add(host,'a',ctx.lang==='en'?'Read the guide ↗':'Đọc cẩm nang ↗','phoneAction');
     link.href='cam-nang/'+(ctx.lang==='en'?'?lang=en':'')+'#'+section;link.target='_blank';link.rel='noopener';
   }});
-  registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx){const places=ctx.game?.interior?.places||[];if(places.length){add(host,'h2',ctx.lang==='en'?'Places you can enter':'Địa điểm vào được');const select=add(host,'select',null,'pc-input');select.setAttribute('aria-label','Địa điểm vào được');for(const p of places){const option=add(select,'option',p.label+' · '+p.id);option.value=p.id;}button(host,'Chỉ đường',()=>{const p=places.find(p=>p.id===select.value);setDestination({...p,label:p.label});});}const map=add(host,'div');map.style.height='70vh';mountMap(map);},unmount(){closeMap();}});
+  registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx){
+    mountMap(host);
+    host.querySelector('.phoneMapPlaces')?.remove();
+    const places=ctx.game?.interior?.places||[],options=host.querySelector('#map2Options');
+    if(places.length&&options){
+      const group=add(options,'div',null,'phoneMapPlaces');
+      add(group,'h2',tr(ctx,'Địa điểm vào được','Places you can enter'));
+      const select=add(group,'select',null,'pc-input');select.setAttribute('aria-label',tr(ctx,'Địa điểm vào được','Places you can enter'));
+      for(const p of places){const option=add(select,'option',p.label+' · '+p.id);option.value=p.id;}
+      button(group,tr(ctx,'Chỉ đường','Directions'),()=>{const p=places.find(p=>p.id===select.value);if(p)setDestination({...p,label:p.label});});
+    }
+  },unmount(){closeMap();}});
   registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('phone'),order:2,solo:true,mount:contacts});
   registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2',tr(ctx,'Lịch sử cuộc gọi','Call history'));if(!callHistory.length)add(host,'p',tr(ctx,'Chưa có cuộc gọi.','No calls yet.'),'phoneMuted');for(const item of callHistory)add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
   registerPhoneApp({id:'quests',title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp});
