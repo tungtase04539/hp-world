@@ -30,6 +30,9 @@ export function listMigrations(dir = MIGRATIONS_DIR) {
 }
 
 export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
+  // D11's immutable 110 predates D14. Apply this narrow, idempotent bridge inside
+  // the migration transaction so the guard can still reject every unknown FK.
+  const platformFks = fs.readFileSync(path.join(MIGRATIONS_DIR, '147_platform_account_fks.sql'), 'utf8');
   await db.tx(async q => {
     await q.query('SELECT pg_advisory_xact_lock($1)', [LOCK_KEY]);
     await q.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -38,7 +41,7 @@ export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
     checksum text NOT NULL,
     applied_at timestamptz NOT NULL DEFAULT now()
   )`);
-    if (db.schema === 'game') await protectGameSchema(q);
+    if (db.schema === 'game') { await q.exec(platformFks); await protectGameSchema(q); }
   });
   const list = listMigrations(dir);
   // Early D11 installations used 090–092, subsequently reserved by D10.
@@ -80,6 +83,7 @@ export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
         return false;
       }
       await q.exec(m.sql);
+      if (db.schema === 'game' && m.version === 110) await q.exec(platformFks);
       if (db.schema === 'game') await protectGameSchema(q);
       await q.query('INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)', [m.version, m.name, m.checksum]);
       return true;

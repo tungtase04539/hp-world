@@ -51,20 +51,14 @@ test('service worker keeps v3 cache and waits for old tabs before activation', a
 });
 
 
-test('touch phone keeps online feedback and hides it in public solo', () => {
-  const code = source('../js/ui/device_phone.js').replace(/^import .*;$/gm, '').replace('export function', 'function');
-  for (const solo of [true, false]) {
-    const labels = [];
-    const element = () => ({ append() {}, setAttribute() {}, addEventListener() {} });
-    const context = {
-      PUBLIC_SOLO: solo, window: { ontouchstart: null }, navigator: { maxTouchPoints: 1 },
-      icon: () => ({}), document: {
-        getElementById: () => element(), createElement: element,
-        createTextNode: text => { labels.push(text); return {}; }, body: element(),
-      },
-    };
-    vm.runInNewContext(code + '\ninitDevicePhone({pState:{},releaseKeys(){}});', context);
-    assert.equal(labels.length, solo ? 4 : 5);
-    assert.equal(labels.some(text => text.endsWith('/ Feedback')), !solo);
-  }
+test('touch phone reuses the D15 launcher without creating a second surface', () => {
+  const code = source('../js/ui/device_phone.js').replace('export function', 'function');
+  const launcher = {dataset:{}, setAttribute() {}};
+  let lookedUp;
+  vm.runInNewContext(code + '\ninitDevicePhone();', {
+    window:{ontouchstart:null}, navigator:{maxTouchPoints:1},
+    document:{getElementById(id){lookedUp=id;return launcher;},createElement(){throw Error('duplicate launcher');}},
+  });
+  assert.equal(lookedUp,'phoneLauncher');
+  assert.equal(launcher.dataset.devicePhone,'true');
 });

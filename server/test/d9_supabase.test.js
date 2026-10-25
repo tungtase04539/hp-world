@@ -90,6 +90,14 @@ test('D9 identity transaction: consent, age, duplicate names, replay, linking, r
     const other = await f.sign({ sub: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' });
     await assert.rejects(call({ ...base,supabaseToken:other,accessToken:a.accessToken }),e=>e.code==='identity_conflict');
     await assert.rejects(call({ ...base, supabaseToken: other }), e => e.code === 'nick_taken');
+    await assert.rejects(s.app.db.tx(async q=>{
+      await services.get('supabaseIdentity').prepareErase(q,a.account.id);
+      assert.equal(erased,0,'D9 transaction must not delete Auth before D14 cleanup');
+      assert.ok(await q.one('SELECT id FROM auth.users WHERE id=$1',[sub]));
+      assert.equal((await q.one('SELECT count(*) AS n FROM supabase_accounts WHERE account_id=$1',[a.account.id])).n,0);
+      throw Error('rollback prepare fixture');
+    }),/rollback prepare fixture/);
+    assert.equal((await s.app.db.one('SELECT count(*) AS n FROM account_terms')).n,1,'rollback keeps identity projection');
     failDelete=true;
     await assert.rejects(services.get('supabaseIdentity').erase(a.account.id),/remote unavailable/);
     assert.equal((await s.app.db.one('SELECT count(*) AS n FROM account_terms')).n,1);

@@ -11,6 +11,18 @@ const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(t
 const button = (host,text,fn) => { const e=add(host,'button',text,'phoneAction');e.type='button';e.onclick=fn;return e; };
 const name = (obj,lang) => obj?.[lang]||obj?.vi||'';
 let callHistory=[];
+let stopSettingsMic=()=>{};
+function settingsApp(host,ctx) {
+  host.replaceChildren();add(host,'h2',ctx.lang==='en'?'Phone settings':'Cài đặt điện thoại');
+  button(host,ctx.lang==='en'?'Graphics settings':'Mở cài đặt đồ hoạ',()=>document.getElementById('settingsDialog')?.showModal());
+  add(host,'p','P: Home · M: Map · Esc: Back','phoneMuted');
+  const mic=button(host,ctx.lang==='en'?'Hold to test mic':'Giữ để thử mic',()=>{});
+  const status=add(host,'p',ctx.lang==='en'?'Local mic test; audio is not sent.':'Chỉ thử tại máy; âm thanh không được gửi.','phoneMuted');
+  let held=false,stream;
+  stopSettingsMic=()=>{held=false;stream?.getTracks().forEach(t=>t.stop());stream=null;mic.removeAttribute('aria-pressed');};
+  mic.onpointerdown=async e=>{e.preventDefault();held=true;try{mic.setPointerCapture(e.pointerId);stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!held){stopSettingsMic();return;}mic.setAttribute('aria-pressed','true');status.textContent=ctx.lang==='en'?'Mic active (local only)':'Mic đang mở (chỉ tại máy)';}catch{stopSettingsMic();status.textContent=ctx.lang==='en'?'Microphone unavailable':'Không mở được mic';}};
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])mic.addEventListener(event,stopSettingsMic);
+}
 function knownNPCs(game) {
   let seen=[];try{seen=JSON.parse(localStorage.getItem('hp3d.phone.met.v1')||'[]');}catch{}
   return [...NPC_DATA,...(game?.questEntries||[])].filter(n=>seen.includes(n.id));
@@ -30,6 +42,16 @@ function taskHint(game) {
   return 'Hôm nay xong hết việc rồi. Đi dạo một vòng cho thoáng nhá.';
 }
 function callScreen(host,ctx,who) {
+  if(who.kind!=='npc' && ctx.net?.voice) {
+    host.replaceChildren();add(host,'h2',who.label||'Cuộc gọi');
+    const status=add(host,'p','','phoneMuted'),voice=ctx.net.voice;
+    const update=()=>{const s=voice.snapshot();status.textContent=s.error||s.call?.action||'Đang gọi…';};
+    if(who.kind==='player')voice.call(who.id).then(update).catch(()=>{status.textContent='Không gọi được.';});
+    else status.textContent='Thêm thành viên Hội vào Bạn bè để gọi riêng.';
+    button(host,'Nghe',()=>voice.answer());button(host,'Kết thúc',()=>voice.hangup());
+    const timer=setInterval(()=>{if(!status.isConnected){clearInterval(timer);return;}update();},500);
+    return;
+  }
   host.replaceChildren();const title=add(host,'h2',who.label||'Cuộc gọi');const status=add(host,'p','Đang đổ chuông…','phoneMuted');
   if(ctx.solo)button(host,'‹ Danh bạ',()=>contacts(host,ctx));
   const row=add(host,'div',null,'phoneRow');let ended=false;
@@ -46,7 +68,7 @@ function contacts(host,ctx,onlineFriends=null) {
   for(const [key,title] of [['friends','Bạn bè'],['club','Hội'],['npcs','NPC đã gặp']]) {
     if(ctx.solo&&key!=='npcs')continue;
     add(host,'h2',title);const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?'Hãy trò chuyện với người trong thành phố để lưu danh bạ.':'Chưa có liên hệ.','phoneMuted');
-    for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?'Đang online':'Ngoại tuyến','phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,'Gọi',()=>ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person}));if(!ctx.solo)button(actions,'Nhắn',()=>ctx.notify({title:'Tin nhắn mở sau khi kết nối máy chủ'}));if(Number.isFinite(person.x))button(actions,'Chỉ đường',()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
+    for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?'Đang online':'Ngoại tuyến','phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,'Gọi',()=>ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person}));if(!ctx.solo)button(actions,'Nhắn',()=>ctx.openApp('messages',{who:person}));if(Number.isFinite(person.x))button(actions,'Chỉ đường',()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
       if(person.kind==='npc'){button(actions,'Hỏi việc',()=>ctx.notify({app:'quests',title:taskHint(ctx.game)}));if(/xe ôm/i.test(person.label))button(actions,'Gọi xe ôm',()=>callNearbyMoto(ctx));}
     }
     if(key==='npcs')button(host,'Gọi xe máy gần đây',()=>callNearbyMoto(ctx));
@@ -69,6 +91,6 @@ export function installPhoneApps() {
   registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('phone'),order:2,solo:true,mount:contacts});
   registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2','Lịch sử cuộc gọi');if(!callHistory.length)add(host,'p','Chưa có cuộc gọi.','phoneMuted');for(const item of callHistory)add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
   registerPhoneApp({id:'quests',title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp});
-  registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount(host){host.replaceChildren();add(host,'h2','Cài đặt điện thoại');button(host,'Mở cài đặt đồ hoạ',()=>document.getElementById('settingsDialog')?.showModal());add(host,'p','Phím P: màn hình chính · M: bản đồ · Esc: lùi','phoneMuted');}});
+  registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount:settingsApp,unmount(){stopSettingsMic();}});
   for(const [id,vi,en,ico,order] of [['messages','Tin nhắn & thư quà','Messages & gifts','chat',6],['wallet','Ví & cửa hàng','Wallet & shop','bag',7],['club','Hội','Club','club',8]])registerPhoneApp({id,title:{vi,en},icon:icon(ico),order,solo:false,mount(host){host.replaceChildren();add(host,'h2','Sắp mở');add(host,'p','Tính năng sẽ có sau khi kết nối.','phoneMuted');}});
 }

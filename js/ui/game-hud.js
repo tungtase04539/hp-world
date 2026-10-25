@@ -1,6 +1,7 @@
 import {icon, setLargeText} from './port-kit.js';
 import {lang, onLangChange} from '../i18n.js';
 import {GROUPS, preferences, folded} from './hud-state.js';
+import {openPhone} from '../phone/registry.js';
 
 const labels = {
   left:['Nhân vật và nhiệm vụ','Character and quests'],right:['Menu','Menu'],top:['Giờ và thời tiết','Time and weather'],
@@ -25,7 +26,7 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     const body = document.createElement('div'); body.id = 'hud-'+id+'-body'; body.className = 'hud-body';
     toggle.setAttribute('aria-controls',body.id); group.append(toggle,body); hud.append(group);
     groups[id] = group; toggles[id] = toggle; bodies[id] = body;
-    toggle.onclick = () => { const open = folded(prefs,id,strolling); prefs.collapsed[id] = !open; prefs.manual[id] = open; if(open){notices[id]=0;groups[id].classList.remove('has-news');} if(id==='bottom') unread=0; save(); wake(); render(); if(!open)toggle.focus(); };
+    toggle.onclick = () => { if(id==='map'){openPhone('maps');return;} const open = folded(prefs,id,strolling); prefs.collapsed[id] = !open; prefs.manual[id] = open; if(open){notices[id]=0;groups[id].classList.remove('has-news');} if(id==='bottom') unread=0; save(); wake(); render(); if(!open)toggle.focus(); };
   }
   const move = (id,group) => {const node=document.getElementById(id); if(node && node.parentNode !== bodies[group]) bodies[group].append(node);};
   move('questPanel','left'); move('topRight','right'); move('clock','top'); move('banner','top'); move('minimap','map');

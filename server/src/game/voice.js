@@ -16,7 +16,7 @@ export function voicePolicy(s) {
   return { enabled, calls: enabled, proximity: enabled && s.trust.level >= 2 };
 }
 
-export function createVoice({ sessions, social, friends, trust, provider, now = Date.now, enabled = true }) {
+export function createVoice({ sessions, social, friends, trust, provider, now = Date.now, enabled = true, authorizeClub = async()=>false }) {
   const states = new Map(), calls = new Map();
   const send = (s, m) => { try { s.conn?.send(new TextEncoder().encode(JSON.stringify(m))); } catch {} };
   const state = (s) => {
@@ -48,13 +48,16 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
   function peers(s) {
     const c = callFor(s);
     if (c?.accepted && eligibleCall(c.a,c.b)) return [{s:s===c.a?c.b:c.a,kind:'call',callId:c.callId}];
+    const room=state(s).clubRoom;
+    if(room && policy(s).enabled && state(s).ready && provider.mode==='cloudflare')
+      return live().filter(r=>r!==s && state(r).clubRoom===room && state(r).ready && policy(r).enabled && !callFor(r) && canFreeDm(s.ageBand,r.ageBand) && !blocked(s,r)).sort((a,b)=>id(a)-id(b)).slice(0,6).map(r=>({s:r,kind:'club'}));
     return nearby(s).filter(r => nearby(r).includes(s)).map(r=>({s:r,kind:'proximity'}));
   }
   function roster(s) {
     send(s,{type:'voice.roster',selfId:id(s),peers:peers(s).map(p=>({id:id(p.s),kind:p.kind,callId:p.callId,relay:provider.mode==='cloudflare',x:p.s.entity.x,y:p.s.entity.y,z:p.s.entity.z}))});
   }
   const mayPublish = s => state(s).microphone===true && policy(s).enabled
-    && ((state(s).proximity&&policy(s).proximity) || callFor(s)?.accepted===true);
+    && ((state(s).proximity&&policy(s).proximity) || !!state(s).clubRoom || callFor(s)?.accepted===true);
   function closeSlot(v,key) {
     const slot=v.slots.get(key);if(!slot)return;v.slots.delete(key);slot.revoked=true;
     // A revoke can race a tracks/new response. Close only after that caller's queued
@@ -73,6 +76,7 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
     }
   }
   async function sfu(s,m) {
+    if(state(s).clubRoom && !await authorizeClub(s,state(s).clubRoom)){state(s).clubRoom=null;sweep();throw new Error('denied');}
     const v=state(s),key=m.slot==='publish'?'publish':m.slot;
     const target=()=>peers(s).find(p=>id(p.s)===key)?.s;
     const allowed=()=>policy(s).enabled && (key==='publish'?mayPublish(s):(Number.isInteger(key)&&!!target()));
@@ -89,6 +93,7 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
       if(m.operation==='publish'&&key==='publish'&&desc(m.description)&&typeof m.mid==='string'&&m.mid.length<12) {
         result=await provider.sfu(slot.sessionId,'tracks/new',{sessionDescription:desc(m.description),tracks:[{location:'local',mid:m.mid,trackName:'voice'}]});
       } else if(m.operation==='subscribe'&&key!=='publish') {
+        const other=target();if(state(s).clubRoom && (!other || !await authorizeClub(other,state(s).clubRoom)))throw new Error('denied');
         const pub=states.get(target())?.slots.get('publish');if(!pub||!pub.mids.length||pub.revoked)throw new Error('publisher unavailable');
         result=await provider.sfu(slot.sessionId,'tracks/new',{tracks:[{location:'remote',sessionId:pub.sessionId,trackName:'voice'}]});
       } else if(m.operation==='answer'&&desc(m.description)?.type==='answer') {
@@ -150,7 +155,10 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
       c.accepted=true; for(const r of [c.a,c.b])send(r,{type:'voice.call',action:'accepted',callId:c.callId,peer:id(r===c.a?c.b:c.a)});sweep();
     } else if(['reject','hangup'].includes(m.action)) {end(c);sweep();}
   }
-  return {handle,sweep,peers,leave(s){const c=callFor(s);if(c)end(c);const v=states.get(s);if(v)for(const key of v.slots.keys())closeSlot(v,key);states.delete(s);},size:()=>states.size};
+  return {handle,sweep,peers,
+    async joinClub(s,room){if(provider.mode!=='cloudflare'||!policy(s).enabled||!await authorizeClub(s,room))throw new Error('voice_unavailable');state(s).clubRoom=room;sweep();return {ok:true,voiceRoom:room,provider:'cloudflare',sfuOnly:true,hideIp:true};},
+    async refreshClubs(){for(const [s,v]of states)if(v.clubRoom&&!await authorizeClub(s,v.clubRoom))v.clubRoom=null;sweep();},
+    leave(s){const c=callFor(s);if(c)end(c);const v=states.get(s);if(v)for(const key of v.slots.keys())closeSlot(v,key);states.delete(s);},size:()=>states.size};
 }
 
 export function loadRealtimeCredentials(file = process.env.HP_VOICE_CREDENTIALS || 'C:/Users/Admin/.cloudflare/realtime.json') {
@@ -178,8 +186,16 @@ export function register(app) {
   const provider=createRealtimeProvider(loadRealtimeCredentials(app.config.voice?.credentialsFile));
   // Local direct is a deliberately isolated QA mode, never an automatic public fallback.
   const localTest=app.config.voice?.localTest===true && ['127.0.0.1','::1','localhost'].includes(app.config.game.host);
-  const service=createVoice({sessions:app.get('sessions'),social:app.get('social'),friends:app.get('friends'),trust:app.get('trust'),provider,enabled:app.config.voice?.enabled===true && (provider.mode==='cloudflare'||localTest)});
+  const authorizeClub=async(s,room)=>{
+    if(!s||!/^club:[0-9a-f-]{36}$/.test(room))return false;
+    const member=await app.db.one('SELECT club_id FROM game.club_members WHERE account_id=$1',[s.accountId]);
+    if(!member||room!==`club:${member.club_id}`)return false;
+    return !!(app.has('clubIdentity')?await app.get('clubIdentity').key(app.db,s.accountId):(await app.db.one("SELECT subject FROM identities WHERE account_id=$1 AND provider='google'",[s.accountId]))?.subject);
+  };
+  const service=createVoice({sessions:app.get('sessions'),social:app.get('social'),friends:app.get('friends'),trust:app.get('trust'),provider,authorizeClub,enabled:app.config.voice?.enabled===true && (provider.mode==='cloudflare'||localTest)});
   app.provide('voice',service);
+  app.provide('clubVoice',{join:({accountId,room,sfuOnly,hideIp})=>{if(!sfuOnly||!hideIp)throw new Error('voice_unavailable');return service.joinClub(app.get('sessions').byAccount.get(accountId),room);}});
+  app.bus.on('start',()=>app.timers.every(5000,'club_voice_membership',()=>service.refreshClubs().catch(()=>{})));
   app.get('social').onAdmit(s=>service.leave(s));
   app.bus.on('start',()=>app.timers.every(500,'voice_roster',()=>service.sweep()));
   app.bus.on('conn:close',({conn})=>{const s=conn.data?.session;if(s&&(!s.conn||s.conn===conn))service.leave(s);});

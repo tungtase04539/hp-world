@@ -163,10 +163,12 @@ export function registerClubPhone(registerPhoneApp){registerPhoneApp(clubPhoneAp
 export function initClubs(ctx){
  if(!ctx.net)return ()=>{};
  stylesheet();let dispose,dialog,world=ctx.scene?createClubWorld(ctx):null,inflight=false;
+ let contactMembers=[];
+ ctx.club={members:()=>contactMembers};
  const decor=createClubDecorations(ctx);ctx.clubDecorations=decor;const notices=document.createElement('div');notices.className='pc-kit';document.body.append(notices);
  let concertState=null,receivedAt=0;
  const concertOff=on('frame',()=>{if(!concertState)return;const time=concertState.serverAt+performance.now()-receivedAt;const event=concertState.events.find(e=>e.kind==='music'&&Date.parse(e.starts_at)<=time&&Date.parse(e.ends_at)>time&&concertState.entries?.some(x=>x.event_id===e.id));const p=ctx.pState?.pos,opera=concertState.headquarters.find(h=>h.point==='opera');if(event&&p&&opera&&Math.hypot(p.x-opera.x,p.z-opera.z)<150)ctx.audio?.clubMusic?.(time);});
- const sync=async()=>{b.hidden=!ctx.net?.online;if(inflight||!ctx.net?.online)return;inflight=true;try{const s=await ctx.net.club();if(s.ok){remind(s,ctx,notices,lang==='en');concertState=s;receivedAt=performance.now();await world?.apply(s);ctx.player?.setClubUniform?.(s.loadout?.find(x=>x.slot==='uniform')?.badge??null);ctx.net.ra?.()?.clubLooks?.(s.uniforms||[]);decor.set(s.loadout);}}finally{inflight=false;}};
+ const sync=async()=>{b.hidden=!ctx.net?.online;if(!ctx.net?.online)contactMembers=[];if(inflight||!ctx.net?.online)return;inflight=true;try{const s=await ctx.net.club();if(s.ok){contactMembers=(s.members||[]).map(m=>({...m,id:m.account_id,name:m.display_name||m.account_id}));remind(s,ctx,notices,lang==='en');concertState=s;receivedAt=performance.now();await world?.apply(s);ctx.player?.setClubUniform?.(s.loadout?.find(x=>x.slot==='uniform')?.badge??null);ctx.net.ra?.()?.clubLooks?.(s.uniforms||[]);decor.set(s.loadout);}}finally{inflight=false;}};
  const b=document.createElement('button');b.className='pc-kit pc-btn';b.textContent=lang==='en'?'Club':'Hội';b.id='clubButton';b.prepend(icon('club'));
  (document.getElementById('topRight')||document.body).append(b);
  const worldTimer=setInterval(sync,30000);sync();

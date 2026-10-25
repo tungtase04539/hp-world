@@ -68,7 +68,6 @@ async function anonymiseReports(q, accountId, out) {
 }
 
 export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
-  if (app.has('supabaseIdentity')) await app.get('supabaseIdentity').erase(accountId);
   if (app.has('demoFeedback')) await app.get('demoFeedback').erase(accountId);
   const sessions = app.has('sessions') ? app.get('sessions') : null;
   const chat = app.has('chat') ? app.get('chat') : null;
@@ -93,6 +92,10 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
   //    identities → account_badges → characters → reports as reporter → filter reports → accounts tombstone →
   //    deletion_requests)
   const out = await app.db.tx(async (q) => {
+    // Revoke the D9 projection in this transaction. Auth cascade must happen LAST,
+    // through D14's durable outbox, after clubs/party/evidence have been cleaned.
+    if (app.config?.db?.schema === 'game' && app.has('supabaseIdentity'))
+      await app.get('supabaseIdentity').prepareErase(q,accountId);
     // D3 generation triggers update accounts after deleting projection rows.
     // Take the account lock first, matching quest/job writers, to avoid inversion.
     await q.one('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [accountId]);
@@ -174,5 +177,6 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     await app.db.query('DELETE FROM demo_consent WHERE account_id=$1',[accountId]);
   }
   try { app.bus?.emit?.('account:deleted', { accountId }); } catch { /* a listener error never fails the erase */ }
+  if (app.config?.db?.schema !== 'game' && app.has('supabaseIdentity')) await app.get('supabaseIdentity').erase(accountId);
   return out;
 }

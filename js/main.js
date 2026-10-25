@@ -32,6 +32,8 @@ import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/ind
 import { initGameHUD } from './ui/game-hud.js';
 import { initPhone } from './phone/registry.js';
 import { installPhoneApps } from './phone/apps.js';
+import { registerWallet } from './phone/wallet.js';
+import { registerMessages } from './phone/messages.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
@@ -806,7 +808,10 @@ const gameCtx = {
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
 installPhoneApps();
+registerWallet(registerPhoneApp);
+registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);
+gameCtx.clubVoice={join:result=>net?.voice?.joinClub(result)};
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
 initDot1(gameCtx);

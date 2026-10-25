@@ -108,6 +108,14 @@ export function registerSupabase(app, { deleteUser } = {}) {
   });
   app.provide('supabaseIdentity', {
     enabled: !!c,
+    async prepareErase(q,accountId) {
+      const s=await q.one('SELECT subject FROM supabase_accounts WHERE account_id=$1',[accountId]);
+      if(!s)return;
+      await q.query('SELECT pg_advisory_xact_lock(hashtext($1))',['supabase:'+s.subject]);
+      await q.query('INSERT INTO revoked_supabase_subjects(subject_hash) VALUES($1) ON CONFLICT DO NOTHING',[subjectHash(s.subject)]);
+      await q.query('DELETE FROM supabase_accounts WHERE account_id=$1',[accountId]);
+      await q.query('DELETE FROM account_terms WHERE account_id=$1',[accountId]);
+    },
     async canMic(accountId) {
       const r = await db.one(`SELECT s.google_linked,a.status,a.age_band FROM supabase_accounts s JOIN accounts a ON a.id=s.account_id WHERE s.account_id=$1`, [accountId]);
       return r?.google_linked === true && r.status === 'active' && ['16-17', '18+'].includes(r.age_band);

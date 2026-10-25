@@ -32,6 +32,7 @@ export class El {
   }
   appendChild(el) { el.parentNode = this; this.children.push(el); return el; }
   append(...els) { for (const el of els) this.appendChild(typeof el === 'string' ? Object.assign(new El('span'), { textContent: el }) : el); }
+  replaceChildren(...els) { for(const child of this.children)child.parentNode=null;this.children=[];this._text='';this.append(...els); }
   insertBefore(el, ref) {
     el.parentNode = this;
     const i = ref ? this.children.indexOf(ref) : -1;

@@ -109,6 +109,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
     dnd(on) { dnd = !!on; config(); notify(); },
     async call(target) { if (policy.calls && await enable()) tx({ type: 'voice.call', action: 'invite', target: Number(target) }); },
     async answer() { const call = activeCall; if (call && await enable() && activeCall?.callId === call.callId) tx({ type: 'voice.call', action: 'accept', callId: call.callId }); },
+    async joinClub(result) { if(!result?.ok || result.provider!=='cloudflare' || !result.sfuOnly || !result.hideIp || policy.provider!=='cloudflare')throw Error('voice_unavailable');if(!await enable())throw Error('microphone'); },
     hangup() { if (activeCall) tx({ type: 'voice.call', action: activeCall.action === 'incoming' ? 'reject' : 'hangup', callId: activeCall.callId }); for (const [id,p] of peers) if (p.row.kind === 'call') closePeer(id); silence(); if (!proximity) stop(); notify(); },
     volume(id,v) { volumes.set(Number(id),Math.max(0,Math.min(1,Number(v)||0))); notify(); },
     block(id) { blocked.add(Number(id)); closePeer(Number(id)); notify(); },
@@ -118,7 +119,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
       const l = context.listener; l.setPosition(position.x||0,position.y||0,position.z||0); l.setOrientation(-Math.sin(yaw),0,-Math.cos(yaw),0,1,0);
       if (rms(capture?.meter) > .015) voiceUntil = performance.now() + 180;
       gate();
-      for (const p of peers.values()) { if (!p.pan) continue; const r = p.row; const call = r.kind === 'call'; p.pan.setPosition(call ? position.x||0 : r.x||0, call ? position.y||0 : r.y||0, call ? position.z||0 : r.z||0); p.gain.gain.value = volumes.get(p.id) ?? 1; p.talking = rms(p.analyser) > .015; }
+      for (const p of peers.values()) { if (!p.pan) continue; const r = p.row; const call = r.kind === 'call'||r.kind === 'club'; p.pan.setPosition(call ? position.x||0 : r.x||0, call ? position.y||0 : r.y||0, call ? position.z||0 : r.z||0); p.gain.gain.value = volumes.get(p.id) ?? 1; p.talking = rms(p.analyser) > .015; }
       notify();
     },
     snapshot: () => ({ policy: { ...policy }, microphone: !!stream, proximity, dnd, automatic, held, speaking, call: activeCall && { ...activeCall }, error, peers: [...peers.values()].map(p => ({ id:p.id, name:nameOf(p.id), kind:p.row.kind, talking:p.talking, volume:volumes.get(p.id)??1, state:p.pc?.connectionState || 'connecting' })) }),

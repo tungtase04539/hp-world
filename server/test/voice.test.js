@@ -106,3 +106,16 @@ test('Cloudflare calls always relay and redact every forwarded player address',a
  await f.svc.handle(a,{type:'voice.signal',to:2,description:{type:'offer',sdp:'o=- 1 1 IN IP4 192.168.1.4\r\nc=IN IP4 198.51.100.2\r\na=candidate:1 1 udp 1 192.168.1.4 123 typ host\r\na='+relay+'\r\n'}});
  assert.doesNotMatch(JSON.stringify(f.last(b,'voice.signal')),/192\.168\.1\.4|198\.51\.100\.2|typ host|typ srflx/);
 });
+
+test('C2 club voice is SFU-only, isolates rooms, and revokes membership',async()=>{
+  let allowed=true;
+  const players=Array.from({length:3},(_,i)=>({accountId:'c'+i,netId:i+1,kind:'full',state:'active',ageBand:'18+',trust:{level:2},entity:{x:i*100,z:0,y:0,channel:1},conn:{send(){}}}));
+  const options={sessions:{active:players},social:{blocked:()=>false},friends:{},provider:{mode:'cloudflare',ice:async()=>[]},authorizeClub:async()=>allowed};
+  const svc=createVoice(options);
+  for(const p of players)await svc.handle(p,{type:'voice.config',microphone:true});
+  await svc.joinClub(players[0],'club:a');await svc.joinClub(players[1],'club:a');await svc.joinClub(players[2],'club:b');
+  assert.deepEqual(svc.peers(players[0]).map(p=>[p.s.netId,p.kind]),[[2,'club']]);
+  allowed=false;await svc.refreshClubs();assert.deepEqual(svc.peers(players[0]),[]);
+  await assert.rejects(svc.joinClub(players[0],'club:a'));
+  await assert.rejects(createVoice({...options,provider:{mode:'local-direct'}}).joinClub(players[0],'club:a'));
+});
