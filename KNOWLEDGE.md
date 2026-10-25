@@ -1321,6 +1321,9 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     25/10: 9Router nhánh hp-sticky-sessions (C:/Users/Admin/gateway/9router, dựng vào NEXT_DIST_DIR=.next-hp*): mỗi phiên Codex gắn MỘT tài khoản (giữ cache/reasoning), phiên mới vào tài khoản ít phiên + còn nhiều hạn mức 5h,
     tránh tài khoản ≥95% 5h/≥98% tuần; GET http://localhost:20127/api/hp/quota (chỉ localhost). tools/ai/cx_quota.mjs đọc hạn mức; oa_codex_retry không mở việc cx khi không còn tài khoản khoẻ, tối đa ≈ 3 × số tài khoản khoẻ.
     lanes.json (C:/Users/Admin/.codex-hp): official=false, cx_max, cx_model=gpt-6.1-sol (thuê bao 9Router không tính theo token).
+    26/10 (chủ dự án "tăng tối đa tốc độ"): lanes.json thêm overflow_model=gpt-6-sol (TPM chính thức RIÊNG 4M), overflow_max, overflow_exclude (regex tag): gpt-6.1-sol chính thức đầy → việc mới tràn sang
+    gpt-6-sol, TRỪ việc viết chữ (W-/WRITE/…STORY) vẫn chờ gpt-6.1-sol. Lượt tràn hỏng xử như lượt chính thức (chỉ chạy tiếp khi rate limit). Wrapper đang chạy giữ mã cũ → khởi động lại để dùng.
+    cx_pacer: chế độ đẩy (tuần còn > dự trữ 20%) dùng cap_5h = Σ%5h còn / 25 (trước /40); dưới dự trữ vẫn /40. Lượt cx chạm trần 5h giữa chừng → 9Router đổi tài khoản / oa_codex_retry chạy tiếp.
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.

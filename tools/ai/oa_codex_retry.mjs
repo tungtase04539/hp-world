@@ -71,6 +71,9 @@ for (let attempt = 0; attempt <= RETRIES; attempt++) {
     // lanes.json (chủ dự án 25/10): official=false ⇒ KHÔNG dùng luồng OpenAI chính thức, chờ luồng cục bộ còn chỗ
     if (lanes().official === false) { if (!MODEL.startsWith('cx/') && !MODEL.includes('@')) { await sleep(30000); continue; } }
     if (running() < MAX) break;
+    // Làn tràn (chủ dự án 26/10 "tăng tối đa tốc độ"): model chính thức đầy → dùng overflow_model (hạn mức TPM riêng), TRỪ việc viết chữ (overflow_exclude) vẫn chờ gpt-6.1-sol.
+    { const L = lanes(), ov = L.overflow_model;
+      if (ov && ov !== MODEL && !MODEL.startsWith('cx/') && !MODEL.includes('@') && !new RegExp(L.overflow_exclude || '^(W-|WRITE)|STORY').test(tag) && countModel(ov) < (L.overflow_max || MAX)) { useModel = ov; break; } }
     await sleep(60000);
   }
   let args = useModel === MODEL ? base : withModel(base, useModel);
@@ -89,7 +92,7 @@ ${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
   try { last = JSON.parse(line); } catch { last = { ok: false, raw: line.slice(0, 400) }; }
   if (last.ok) break;
   // Lượt qua bộ chuyển tiếp cục bộ hỏng → lượt sau dùng model chính thức (không tính là lỗi việc).
-  if (useModel !== MODEL) { if (useModel.includes('@')) failedProv.add(useModel.split('@')[1]); else if (lanes().official !== false) cxFailed = true; continue; }
+  if (useModel !== MODEL && useModel !== lanes().overflow_model) { if (useModel.includes('@')) failedProv.add(useModel.split('@')[1]); else if (lanes().official !== false) cxFailed = true; continue; }
   // Chỉ chạy tiếp khi bị ngắt vì giới hạn tốc độ (đọc nhật ký sự kiện của lượt).
   let rate = /rate limit/i.test(String(last.stderrTail || ''));
   try { rate = rate || /"turn\.failed"[^\n]*rate limit/i.test(fs.readFileSync(`${last.out}.jsonl`, 'utf8').slice(-4000)); } catch {}

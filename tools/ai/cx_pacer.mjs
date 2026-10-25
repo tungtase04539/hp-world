@@ -26,7 +26,7 @@ async function tick() {
   if (old) { const wUsedNow = ok.reduce((t, a) => t + (a.w ?? 0), 0); const dUsed = wUsedNow - old.wUsed; const dh = (now - old.t) / 3600e3; const avgRun = (old.run + run) / 2;
     if (dUsed > 0 && avgRun > 0.5) burn = Math.min(20, Math.max(0.3, dUsed / dh / avgRun)); }
   const L = readJ(LANES, {}); const max = L.cx_max || 12;
-  const capWeek = target / burn, cap5h = Math.round(q.sessionLeft / 40);
+  const capWeek = target / burn, cap5h = Math.round(q.sessionLeft / (wLeft > 0.2 * 100 * ok.length ? 25 : 40));
   // Đang có việc gấp (demo): khi % tuần còn lại > mức dự trữ (20% tổng của mọi tài khoản) thì chạy NHANH theo trần 5h; xuống dưới dự trữ thì chuyển sang
   // nhịp đều để còn hạn mức tới lúc làm mới (liền mạch). Như vậy không bỏ phí hạn mức tuần mà cũng không cạn giữa tuần.
   const reserve = 0.2 * 100 * ok.length;
