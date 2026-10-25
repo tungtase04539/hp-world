@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {openGame} from './launch.mjs';
-const out=fileURLToPath(new URL('../../phaseD/ld/quan_review/',import.meta.url));fs.mkdirSync(out,{recursive:true});
-const g=await openGame({port:10020,quality:'lite',viewport:{width:1366,height:768},software:false,captureNetwork:true,extra:'&time=14&timefreeze=1'});
+const out=process.env.QUAN_OUT?process.env.QUAN_OUT+'/':fileURLToPath(new URL('../../phaseD/ld/quan_review/',import.meta.url));fs.mkdirSync(out,{recursive:true});
+const g=await openGame({port:Number(process.env.QUAN_PORT||10020),quality:'lite',viewport:{width:1366,height:768},software:false,captureNetwork:true,extra:'&time=14&timefreeze=1'});
 try{
  if(!g.hpReadyMs)throw Error('game did not boot: '+g.errors.join(' | '));
  const pg=g.pg;await pg.waitForFunction(()=>{const t=document.getElementById('titleScreen');return !t||t.hidden||getComputedStyle(t).display==='none';},null,{timeout:45000});

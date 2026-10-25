@@ -16,7 +16,7 @@ const app={db,nowMs:()=>1000,http:{get:(path,fn)=>routes.set('GET '+path,fn),pos
  get:name=>name==='auth'?{verifyAccess:async token=>({sub:token})}:name==='sessions'?sessions:services.get(name),log:{warn:()=>{}}};
 registerQuan(app);
 const server=http.createServer(async(req,res)=>{
- res.setHeader('Access-Control-Allow-Origin','http://127.0.0.1:10020');res.setHeader('Access-Control-Allow-Headers','content-type,authorization');res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');res.setHeader('Content-Type','application/json; charset=utf-8');
+ res.setHeader('Access-Control-Allow-Origin',`http://127.0.0.1:${process.env.QUAN_PORT||10020}`);res.setHeader('Access-Control-Allow-Headers','content-type,authorization');res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');res.setHeader('Content-Type','application/json; charset=utf-8');
  if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
  try{const u=new URL(req.url,'http://127.0.0.1'),id=u.searchParams.get('id');let result;
   if(u.pathname==='/ids')result={ids};
@@ -29,5 +29,5 @@ const server=http.createServer(async(req,res)=>{
   res.writeHead(200);res.end(JSON.stringify(result));
  }catch(e){res.writeHead(e.status||500);res.end(JSON.stringify({ok:false,error:e.message}));}
 });
-server.listen(10021,'127.0.0.1',()=>console.log('quan fixture ready'));
+server.listen(Number(process.env.QUAN_FIXTURE_PORT||10021),'127.0.0.1',()=>console.log('quan fixture ready'));
 process.on('SIGTERM',async()=>{server.close();await db.close();});

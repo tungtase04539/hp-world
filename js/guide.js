@@ -1,6 +1,4 @@
-// Cẩm nang công khai: trạng thái kiểm theo tonghop 7c1f5136 (25/10/2026).
-// C2: home phụ thuộc d-ld-home; quan phụ thuộc d-ld-quan; mẹo tải phụ thuộc d-ld-load.
-// C2: không đổi nhãn "đang chuẩn bị" trước khi các nhánh được gộp và kiểm lại trong game.
+// Cẩm nang tonghop sau M-BATCH1 (25/10/2026); phát hành công khai vẫn do C2 quyết định.
 const $ = id => document.getElementById(id);
 const en = new URLSearchParams(location.search).get('lang') === 'en';
 const lang = en ? 'en' : 'vi';
@@ -33,10 +31,10 @@ const sections = [
  {id:'wallet',title:['Ví, cửa hàng & trang phục','Wallet, shops and outfits'],online:true,body:[
   ['Ví theo dõi đồng trong game; cửa hàng bán đồ và trang phục, gara dành cho xe. Vòng quay chủ đề hiển thị tỉ lệ trước khi quay và có bảo hiểm nhận món hiếm, lượt miễn phí theo ngày và xử lý món trùng.','The wallet tracks in-game money; shops offer items and outfits, while the garage handles vehicles. The themed wheel shows its odds before a spin and includes a rare-item guarantee, a daily free spin and duplicate handling.'],
   ['Chỉ dùng tiền trong game. Phố Cảng không bán tiền hay lượt quay bằng tiền thật.','Only in-game money is used. Phố Cảng does not sell money or spins for real money.']]},
- // C2 dependency: d-ld-home and d-ld-quan are built in separate branches, absent from this tonghop base.
- {id:'home',title:['Nhà của tôi & Quán của tôi','My home and my food stall'],pending:true,body:[
-  ['Nhánh Nhà đã có căn riêng và nội thất để thử ở chế độ solo; bản trực tuyến có quyền ghé nhà bạn và lời mời. Chức năng này đang chờ gộp vào bản công khai.','The Home branch has a personal room and solo furniture trials; online play includes friend visits and invitations. This feature is awaiting integration into the public build.'],
-  ['Nhánh Quán đã có xe đẩy cạnh chợ Sắt, tám món Hải Phòng, thao tác nấu và phục vụ. Việc mua của người khác cần máy chủ; Quán cũng đang chờ gộp. Trung tâm thương mại hiện chưa có không gian mua sắm bên trong để vào.','The Food stall branch has a cart near Chợ Sắt, eight Hai Phong dishes, cooking and serving. Purchases by other players need a server; this branch also awaits integration. The shopping centre does not yet have an enterable retail interior.']]},
+ // Nhà và Quán đã gộp; solo lưu tại máy, thao tác nhiều người cần máy chủ.
+ {id:'home',title:['Nhà của tôi & Quán của tôi','My home and my food stall'],body:[
+  ['Mở Nhà của tôi trong điện thoại để thử căn riêng và nội thất ở chế độ solo; bản trực tuyến có quyền ghé nhà bạn và lời mời.','Open My home on the phone to try a personal room and furniture in solo play; online play includes friend visits and invitations.'],
+  ['Mở Quán trong điện thoại, tới lối chợ Sắt để dựng xe đẩy, chọn trong tám món Hải Phòng, mua nguyên liệu rồi nấu và phục vụ. Solo lưu thử tại máy; việc mua của người khác cần máy chủ. Trung tâm thương mại hiện chưa có không gian mua sắm bên trong để vào.','Open Food stall on the phone and visit the Chợ Sắt entrance to set up a cart, choose from eight Hai Phong dishes, buy ingredients, cook and serve. Solo trials stay on this device; purchases by other players need a server. The shopping centre does not yet have an enterable retail interior.']]},
  {id:'life',title:['Một ngày thong thả','Everyday activities'],body:[
   ['Ghé cà phê, chơi cờ tướng, thể dục sáng hay đá cầu trong Hoạt động; vào Thú vui để câu cá, thả diều và đánh dấu điểm check-in. Bản solo có phần chơi với NPC và tiến độ lưu tại máy.','Stop for coffee, play xiangqi, join morning exercise or shuttlecock in Activities; open Leisure to fish, fly a kite and collect check-ins. Solo play includes NPC activities and locally saved progress.'],
   ['Chơi cùng người khác, ghi nhận thành tích và giao dịch dùng máy chủ. Một số hoạt động chỉ diễn ra đúng giờ Việt Nam hoặc khi thời tiết phù hợp.','Playing with others, recorded achievements and transactions require the server. Some activities happen only at the right Vietnam time or in suitable weather.']]},
@@ -100,5 +98,5 @@ for(const item of sections){
 const fold=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 function search(){const term=fold($('search').value.trim());let shown=0;for(const card of root.children){const hit=!term||fold(card.textContent).includes(term);card.hidden=!hit;toc.querySelector(`a[href="#${card.id}"]`).hidden=!hit;if(hit)shown++;}$('empty').hidden=shown>0;}
 $('search').addEventListener('input',search);
-if(location.hash){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));target?.scrollIntoView();}
+if(location.hash){try{const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));target?.scrollIntoView();}catch{/* Ignore malformed external fragment; the guide is still readable. */}}
 document.documentElement.classList.add('guide-ready');

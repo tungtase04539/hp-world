@@ -4,7 +4,7 @@
 import {createQuanApp} from '/js/phone/quan.js';
 import * as THREE from 'three';
 const params=new URLSearchParams(location.search),id=params.get('id'),solo=params.has('solo');
-const endpoint='http://127.0.0.1:10021';
+const endpoint='http://127.0.0.1:'+(Number(location.port)+1);
 const net={online:!solo,quan:async body=>{const r=await fetch(endpoint+(body?'/command':'/state')+'?id='+id,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+id},...(body?{body:JSON.stringify(body)}:{})});return r.json();}};
 const scene=new THREE.Scene(),game={scene,surfaceY:()=>0,pState:{pos:{x:-1060,z:id?.endsWith('1')?216:210}}};
 // Fixture IDs map to the two legal points; the first stall is at the central marker.

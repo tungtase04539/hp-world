@@ -5,8 +5,8 @@ import {setTimeout as delay} from 'node:timers/promises';
 const {chromium}=await import((await import('./pw.mjs')).PW_URL);
 import {gpuChromeArgs} from './gpulock.mjs';
 
-const port=10120;
-const out='C:/Users/Admin/hp-world-work/phaseD/ld/guide_review';
+const port=Number(process.env.HPW_GUIDE_PORT||10120);
+const out=process.env.HPW_GUIDE_OUT||'C:/Users/Admin/hp-world-work/phaseD/ld/guide_review';
 fs.mkdirSync(out,{recursive:true});
 const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:['ignore',fs.openSync(out+'/server.log','w'),fs.openSync(out+'/server.log','a')]});
 let browser;
@@ -40,6 +40,7 @@ try{
     assert.ok(await page.locator('.section:visible').count()<17);
     await page.locator('#search').fill('zz-no-match-948');
     assert.ok(await page.locator('#empty').isVisible());
+    assert.equal(await page.locator('#toc a:visible').count(),0);
     if(lang==='vi'){
       await page.locator('#search').fill('di lai');
       assert.ok(await page.locator('#travel').isVisible(),'accent-insensitive Vietnamese search');
@@ -47,10 +48,11 @@ try{
     await page.locator('#search').fill('');
     await page.locator('#toc a[href="#places"]').click();
     assert.equal(new URL(page.url()).hash,'#places');
-    await page.goto(url,{waitUntil:'networkidle'});
+    await page.goto(url+'#%',{waitUntil:'networkidle'});
+    assert.ok(await page.locator('#welcome').isVisible(),'malformed fragment keeps guide readable');
     await page.screenshot({path:`${out}/guide-${mobile?'mobile':'desktop'}-${lang}.png`});
     assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
-    const perf=await page.evaluate(()=>({transfer:performance.getEntriesByType('resource').reduce((s,x)=>s+x.transferSize,0),dom:document.querySelectorAll('*').length}));
+    const perf=process.env.HPW_FUNCTIONAL_ONLY==='1'?{}:await page.evaluate(()=>({transfer:performance.getEntriesByType('resource').reduce((s,x)=>s+x.transferSize,0),dom:document.querySelectorAll('*').length}));
     results.push({width,height,lang,errors,bad,...perf});
     await ctx.close();
   }

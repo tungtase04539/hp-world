@@ -13,4 +13,4 @@ http.createServer((req,res)=>{
   res.writeHead(200,{'content-type':mime[path.extname(target)]||'application/octet-stream','content-length':stat.size});
   fs.createReadStream(target).pipe(res);
  });
-}).listen(10020,'127.0.0.1');
+}).listen(Number(process.env.QUAN_PORT||10020),'127.0.0.1');

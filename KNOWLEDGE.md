@@ -1,5 +1,7 @@
 # SỔ TAY KỸ THUẬT — Hải Phòng 3D
 
+- **2026-10-25 M-BATCH1 integration:** Merge order `d-ld-quan`, `fix-lamps`, `fix-tbc`, `d-ld-guide`. Preserve LIFE2 and QUAN API registrations together, `npc4` plus food minigame hooks in gameCtx, and both prop grounding rules: clamp to LAND_H only on a paved surface, then raise to LAKE_JOIN_Y inside a lake corner connector. QUAN migration151 coexists with HOME150; account-owned QUAN tables retain cascading erasure. Guide now describes merged Home/Quan, tolerates malformed URL fragments and hides filtered table-of-contents links. Functional QA is `tools/qa/merge_batch1.sh` under gpulock, ports10140–10144, logs outside the repo in phaseD/merge-batch1-evidence. QUAN and guide harness ports/output are configurable; `HPW_FUNCTIONAL_ONLY=1` omits guide performance collection. C2 still owns LIFE1/LIFE2 phone consolidation and caught-fish ingredient wiring.
+
 > **File này là bộ nhớ dài hạn của dự án.** Bất kỳ AI/người nào tiếp tục phát triển
 > (Claude Code local, AI khác, phiên mới) PHẢI đọc file này trước khi sửa code.
 > **Quy tắc cập nhật:** mỗi khi thêm kiến thức, công thức, kỹ thuật, cách xử lý mới —
