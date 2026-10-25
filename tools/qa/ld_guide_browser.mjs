@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {spawn} from 'node:child_process';
+import {setTimeout as delay} from 'node:timers/promises';
+const {chromium}=await import((await import('./pw.mjs')).PW_URL);
+import {gpuChromeArgs} from './gpulock.mjs';
+
+const port=10120;
+const out='C:/Users/Admin/hp-world-work/phaseD/ld/guide_review';
+fs.mkdirSync(out,{recursive:true});
+const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:['ignore',fs.openSync(out+'/server.log','w'),fs.openSync(out+'/server.log','a')]});
+let browser;
+const results=[];
+try{
+  let ready=false;
+  for(let i=0;i<30;i++){
+    if(server.exitCode!==null)throw new Error('Guide server stopped');
+    try{const r=await fetch(`http://127.0.0.1:${port}/cam-nang/`);if(r.ok){ready=true;break;}}catch{}
+    await delay(200);
+  }
+  assert.ok(ready,'guide server did not start');
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu',...gpuChromeArgs()]});
+  for(const [width,height,mobile] of [[1366,768,false],[390,844,true]])for(const lang of ['vi','en']){
+    const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+    const page=await ctx.newPage();const errors=[],bad=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('response',r=>{if(r.status()>=400)bad.push(`${r.status()} ${r.url()}`);});
+    const url=`http://127.0.0.1:${port}/cam-nang/${lang==='en'?'?lang=en':''}`;
+    await page.goto(url,{waitUntil:'networkidle'});
+    assert.equal(await page.locator('html').getAttribute('lang'),lang);
+    assert.equal(await page.locator('.section').count(),17);
+    assert.equal(await page.locator('#toc a').count(),17);
+    assert.ok(await page.locator('#welcome').isVisible());
+    assert.equal(await page.locator('#privacy').getAttribute('href'),'../privacy.html');
+    assert.ok(await page.locator('#places li').count()>=15);
+    assert.ok(await page.locator('.section img').count()===3);
+    assert.equal(await page.locator('body').evaluate(e=>e.scrollWidth<=innerWidth+1),true,'horizontal overflow');
+    await page.locator('#search').fill(lang==='vi'?'bản đồ':'map');
+    assert.ok(await page.locator('.section:visible').count()>0);
+    assert.ok(await page.locator('.section:visible').count()<17);
+    await page.locator('#search').fill('zz-no-match-948');
+    assert.ok(await page.locator('#empty').isVisible());
+    if(lang==='vi'){
+      await page.locator('#search').fill('di lai');
+      assert.ok(await page.locator('#travel').isVisible(),'accent-insensitive Vietnamese search');
+    }
+    await page.locator('#search').fill('');
+    await page.locator('#toc a[href="#places"]').click();
+    assert.equal(new URL(page.url()).hash,'#places');
+    await page.goto(url,{waitUntil:'networkidle'});
+    await page.screenshot({path:`${out}/guide-${mobile?'mobile':'desktop'}-${lang}.png`});
+    assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
+    const perf=await page.evaluate(()=>({transfer:performance.getEntriesByType('resource').reduce((s,x)=>s+x.transferSize,0),dom:document.querySelectorAll('*').length}));
+    results.push({width,height,lang,errors,bad,...perf});
+    await ctx.close();
+  }
+  const landing=await browser.newPage();
+  await landing.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded'});
+  assert.equal(await landing.locator('#brandGuide').getAttribute('href'),'cam-nang/');
+  assert.ok(await landing.locator('#brandGuide').isVisible());
+  await landing.close();
+  fs.writeFileSync(out+'/results.json',JSON.stringify(results,null,2)+'\n');
+  console.log(JSON.stringify(results));
+}finally{await browser?.close();server.kill();}

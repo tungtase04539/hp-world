@@ -52,6 +52,10 @@
       "why": "trang game (importmap three → lib/, nạp js/main.js, css/style.css, manifest.json)"
     },
     {
+      "glob": "cam-nang/index.html",
+      "why": "cẩm nang cư dân mới song ngữ, trang tĩnh dẫn từ trang đầu và điện thoại"
+    },
+    {
       "glob": "css/**/*.css",
       "why": "css/style.css — index.html <link rel=stylesheet>"
     },
@@ -1484,6 +1488,14 @@
   ],
   "provenanceAcknowledged": [
     {
+      "path": "js/guide.js",
+      "tokens": [
+        {"text":"liên kết Google để giữ nhân vật", "maxHits":1},
+        {"text":"link Google to keep your character", "maxHits":1}
+      ],
+      "why": "Chủ dự án yêu cầu cẩm nang giải thích đúng cách lưu nhân vật bằng dịch vụ đăng nhập; đây là chữ hướng dẫn tài khoản, không phải nguồn ảnh hoặc logo."
+    },
+    {
       "path":"js/ui/game-hud.js",
       "tokens":[
         {"text":"Lưu nhân vật · Google / mã khôi phục","maxHits":1},
@@ -1756,6 +1768,10 @@
     {
       "path": "js/brand.js",
       "tokens": [
+        {
+          "text": "if($(\"brandGoogleLabel\"))",
+          "maxHits": 1
+        },
         {
           "text": "ang=lang;if($(\"brandGoogleLabel\"))$(\"brandGoog",
           "maxHits": 1

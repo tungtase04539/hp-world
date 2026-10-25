@@ -24,6 +24,7 @@ function settingsApp(host,ctx) {
   timeSelect.onchange=()=>saveTimeMode(timeSelect.value);
   add(host,'p',ctx.lang==='en'?'Online quest times always follow Vietnam time.':'Giờ nhiệm vụ trực tuyến luôn theo giờ Việt Nam.','phoneMuted');
   button(host,ctx.lang==='en'?'Graphics settings':'Mở cài đặt đồ hoạ',()=>document.getElementById('settingsDialog')?.showModal());
+  button(host,ctx.lang==='en'?'New resident guide · controls':'Cẩm nang cư dân mới · điều khiển',()=>ctx.openApp('guide',{section:'controls'}));
   add(host,'p','P: Home · M: Map · Esc: Back','phoneMuted');
   const mic=button(host,ctx.lang==='en'?'Hold to test mic':'Giữ để thử mic',()=>{});
   const status=add(host,'p',ctx.lang==='en'?'Local mic test; audio is not sent.':'Chỉ thử tại máy; âm thanh không được gửi.','phoneMuted');
@@ -84,6 +85,7 @@ function contacts(host,ctx,onlineFriends=null) {
   }
 }
 function questsApp(host,ctx){host.replaceChildren();add(host,'h2','Nhiệm vụ đang làm');
+  button(host,ctx.lang==='en'?'Guide to quests':'Xem cẩm nang nhiệm vụ',()=>ctx.openApp('guide',{section:'quests'}));
   const p=ctx.game?.pState?.pos||{x:0,z:0},nearest=points=>points.filter(x=>Number.isFinite(x?.x)&&Number.isFinite(x?.z)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
   const flower=nearest((ctx.game?.world?.flowerPickups||[]).filter(x=>x.visible!==false).map(x=>x.position));
   const landmark=nearest(LANDMARKS.filter(x=>!quests.discovered.has(x.id)));
@@ -96,6 +98,13 @@ function questsApp(host,ctx){host.replaceChildren();add(host,'h2','Nhiệm vụ 
   if(!quests.discovered.size)add(host,'p','Địa danh đã khám phá sẽ hiện ở đây.','phoneMuted');
 }
 export function installPhoneApps() {
+  registerPhoneApp({id:'guide',title:{vi:'Cẩm nang',en:'Guide'},icon:icon('quest'),order:0,solo:true,mount(host,ctx,params){
+    host.replaceChildren();add(host,'h2',ctx.lang==='en'?'New resident guide':'Cẩm nang cư dân mới');
+    add(host,'p',ctx.lang==='en'?'Open the guide for controls, maps, activities and safety.':'Đọc về điều khiển, bản đồ, hoạt động và an toàn trong phố.','phoneMuted');
+    const section=/^[a-z-]+$/.test(params?.section||'')?params.section:'welcome';
+    const link=add(host,'a',ctx.lang==='en'?'Read the guide ↗':'Đọc cẩm nang ↗','phoneAction');
+    link.href='cam-nang/'+(ctx.lang==='en'?'?lang=en':'')+'#'+section;link.target='_blank';link.rel='noopener';
+  }});
   registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host){mountMap(host);},unmount(){closeMap();}});
   registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('phone'),order:2,solo:true,mount:contacts});
   registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2','Lịch sử cuộc gọi');if(!callHistory.length)add(host,'p','Chưa có cuộc gọi.','phoneMuted');for(const item of callHistory)add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
