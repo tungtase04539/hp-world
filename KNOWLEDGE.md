@@ -1724,6 +1724,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+- **2026-10-25 EXP-LIFE (nhánh riêng d-exp-life):** `js/exp_life.js` lập mạng làn bằng roadgraph + luật/control/clock D16 và điểm sinh xe/N4 theo ô HPDT 250 m; role theo nhà ở/thương mại/polygon park rõ, không suy park từ WorldCover. Registry nhận đầy đủ data.layers, dedup layer/id, owner theo floor(x/250), giữ lõi1600 m; budget toàn resident TIER0–3:4/9/16/25 ô,24/56/112/176 xe và N4 (trừ core counts),64/160/320/560 cây,80/200/400/700 props. Props bắt buộc dấu chân kit thực, kiểm fix-lamps toàn support; ground ngoài mặt lát không ép LAND_H. prepare/commit/dispose có rollback và eviction fail-closed; consumer chỉ dispose tài nguyên sở hữu. 46 Node test đạt; audit SHA/bytes HPDT735 ô và20 đổi ô×4TIER, dispose cân bằng. Dữ liệu thật chưa có arms/stop-line:0 controlled approaches, không bịa đèn. Gói CPU registry/definitions chưa nối consumer scene/D16/N4 vào main vì ENGINE nhánh riêng; nối sau demo, tính chi phí kit thực và tắt placeholder trùng. Không browser/GPU/merge/push/phát hành. Hợp đồng/giới hạn: `phaseD/exp/EXP_LIFE_REPORT.md`; audit ngoài Git `exp/out/life-real-check.json`.
 
 ### EN-POLISH (25/10/2026) — tên địa danh và điện thoại song ngữ
 
