@@ -1,6 +1,7 @@
 # SỔ TAY KỸ THUẬT — Hải Phòng 3D
 
 - **2026-10-25 PRE-C2B operations:** `bash server/ops/vps-supabase.sh --dry-run` validates required readable secret files and Compose quietly, then exits before build/up; unknown or extra arguments fail closed. Use this for preflight without deployment. Regression: `server/test/pre_c2b_ops.test.js`; functional QA entry `tools/qa/pre_c2b.sh` keeps listeners within 10220–10239 and collects no performance samples.
+- **2026-10-25 PRE-C2B Storage restore:** Authenticate/decrypt/hash-check the entire encrypted object archive before any destination bucket creation or upload. A damaged later object must not leave an earlier object restored. Preflight reads one object at a time; the write pass revalidates each object. This prevents partial restores from pre-existing archive corruption, but remote write failures still require retry/recovery into an empty target. Regression uses a local HTTP storage fixture, including corruption of the second object's GCM tag and a successful retry after repair.
 
 - **2026-10-25 M-ECON-BAL integration:** Preserve interior placeById/atStall authority and transaction position adapter while adopting shared ingredient price/NPC interval and 18000 VN-day stall cap. NPC and player sales share the cap; retain all interior and cap/retry/race regressions. Functional diag uses gpulock + tools/qa/merge_econ_bal.sh on port 10320; C2 owns performance acceptance.
 
