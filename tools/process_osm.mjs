@@ -1,6 +1,7 @@
 // Xử lý dữ liệu OSM Hải Phòng -> js/mapdata.js
 // Phép chiếu: 1:1 MÉT THẬT — không thu nhỏ, không kính lúp (yêu cầu 2026-07-05)
 import fs from 'fs';
+import { toXZ } from './osm_projection.mjs';
 import { osmTraffic } from '../js/traffic_rules.js';
 
 const LON0 = 106.68182, LAT0 = 20.85750; // Nhà hát lớn THẬT (OSM way/242055606) = gốc
@@ -21,11 +22,6 @@ function warpR(r) {
   const i0 = Math.floor(i);
   return rTable[i0] + (rTable[i0 + 1] - rTable[i0]) * (i - i0);
 }
-function toXZ(lon, lat) {
-  // 1:1 — không warp
-  return [(lon - LON0) * UX, -(lat - LAT0) * UZ];
-}
-// chia nhỏ đoạn dài trước khi warp (warp làm cong đường thẳng)
 function subdiv(geo, step = 50) {
   const out = [];
   for (let i = 0; i < geo.length; i++) {

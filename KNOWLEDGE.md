@@ -1719,6 +1719,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 EXP-DATA (nh?nh ri?ng `d-exp-data`, ch?a g?p demo):** `tools/tiles/` sinh ? chi ti?t HPDT v1 250 m t? OSM + Overture 2026-09-23.0 + WorldCover 2021. T?a ?? d?ng chung `tools/osm_projection.mjs` v?i process_osm (kh?ng ??i mapdata). Nh? ph?n header 12 byte HPDT/version/codec/decoded-size + Brotli JSON lossless; index tr?c ti?p `{tx_tz:{bytes,sha256,layers,bbox}}`. Geometry world-space ???c l?p theo bbox, ENGINE ph?i dedup `(layer,id)` v? reference-count qua bi?n; ch?a thay quy?n l?i 1600 m/HLOD. D?ng osmTraffic (oneway=2 ng??c th? t? ?i?m), street_fit.chooseWidths v? xsection offsets; lo?i nguy?n footprint ?? ???ng ??t, seed tr?nh ???ng/nh?/n??c. Kh?ng sao ch?p t?n kinh doanh, `shop=mall` th?nh retail + ?Trung t?m th??ng m?i?. Build/validate/tests Node kh?ng GPU/browser; raw + output ch? t?i `C:/Users/Admin/hp-world-work/exp/out/`, kh?ng ??i ASSETS_SHA/kh?ng commit asset. Xem `tools/tiles/README.md`; b?o c?o ngo?i worktree `phaseD/exp/EXP_DATA_REPORT.md`. C?n m?: n??c relation, ch?nh ngu?n footprint b? lo?i, chi?u cao thi?u, mesh v?a/n?t + t?ch h?p ENGINE/GPU C2. Kh?ng push/ph?t h?nh.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.
