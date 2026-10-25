@@ -19,13 +19,13 @@ try{
  for(const online of process.env.HPW_STORY30_ONLY==='solo'?[false]:process.env.HPW_STORY30_ONLY==='online'?[true]:[false,true]){
   let extra='',initialStorage,accountId;
   if(online){
-   server=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:10501,admin:10502}});
+   server=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:Number(process.env.HPW_S30_GAME_PORT||10501),admin:Number(process.env.HPW_S30_ADMIN_PORT||10502)}});
    const auth=await guest(server,'StoryThirty');
    accountId=auth.account.id;
    initialStorage={'hp3d.mp.v1':JSON.stringify({[server.game]:{refreshToken:auth.refreshToken,account:auth.account}})};
    extra='&server='+encodeURIComponent(server.game);
   }
-  const g=await openGame({port:10500,quality:'lite',extra,initialStorage,software:process.env.HPW_STORY30_SOFTWARE==='1',captureNetwork:process.env.HPW_STORY30_PUBLIC==='1'});running=g;const p=g.pg;
+  const g=await openGame({port:Number(process.env.HPW_S30_PORT||10500),quality:'lite',extra,initialStorage,software:process.env.HPW_STORY30_SOFTWARE==='1',captureNetwork:process.env.HPW_STORY30_PUBLIC==='1'});running=g;const p=g.pg;
   const run={mode:online?'online':'solo',smoke:fast,tier:g.tier,gpu:g.gpu,chapters:[],errors:g.errors};results.push(run);
   console.log('ready',run.mode,run.gpu);fs.writeFileSync(new URL('browser.json',out),JSON.stringify(results,null,2));
   try{

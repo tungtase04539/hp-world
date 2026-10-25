@@ -18,7 +18,7 @@ test('cooldown and disabled toasts preserve unannounced first visits',()=>{
 });
 test('public online boot enables existing job service, content and hosts without QA flags',()=>{
  const main=readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
- assert.match(main,/quest3: true/);assert.match(main,/const QUEST3_ON = !!net \|\|/);assert.match(main,/\(NPC4_ON \|\| !!net\) \? questEntries/);
+ assert.match(main,/quest3: true/);assert.match(main,/const QUEST3_ON = !!net \|\|/);assert.match(main,/buildNPCs\(scene, world, PLAY_RADIUS, questEntries\)/);assert.doesNotMatch(main,/if \(!QUEST3_ON\) throw/);
  const expression=main.match(/const QUEST3_ON = (.*);/)[1];
  for(const online of [false,true])assert.equal(vm.runInNewContext(expression,{net:{online},qaAllowed:()=>false,params:new URLSearchParams()}),true);
  assert.equal(vm.runInNewContext(expression,{net:null,qaAllowed:()=>false,params:new URLSearchParams('quest3=1')}),false);

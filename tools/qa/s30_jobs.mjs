@@ -4,12 +4,12 @@ import {openGame} from './launch.mjs';
 
 const out=path.resolve('phaseD/story30/jobs_review');fs.mkdirSync(out,{recursive:true});
 const results=[];
-const fast=process.env.HPW_JOBS_FAST==='1';
+const fast=process.env.HPW_JOBS_FAST==='1'||process.env.HPW_FUNCTIONAL_ONLY==='1';
 for(const {quality,viewport,mobile} of [{quality:'lite',viewport:{width:1366,height:768},mobile:false},{quality:'full',viewport:{width:390,height:844},mobile:true}].filter(s=>!process.env.HPW_JOBS_ONLY||s.quality===process.env.HPW_JOBS_ONLY)){
  let g;
  try{
   console.log('Opening',quality,viewport);
-  g=await openGame({port:10520,quality,viewport,mobile,software:process.env.HPW_JOBS_SOFTWARE==='1'});const p=g.pg;
+  g=await openGame({port:Number(process.env.HPW_S30_PORT||10520),quality,viewport,mobile,software:process.env.HPW_JOBS_SOFTWARE==='1'});const p=g.pg;
   console.log('Boot',quality,{hpReadyMs:g.hpReadyMs,startReadyMs:g.startReadyMs,errors:g.errors});
   if(!mobile)console.log('Interior anchors',await p.evaluate(()=>window.__hp.interior?.places.filter(x=>['rb-20832','rb-4191'].includes(x.id)).map(x=>x.id)));
   if(!g.hpReadyMs)throw Error('world did not become ready');
@@ -66,7 +66,7 @@ for(const {quality,viewport,mobile} of [{quality:'lite',viewport:{width:1366,hei
     await p.locator('.pc-life button').filter({hasText:'Rời hoạt động'}).first().evaluate(el=>el.click());
     await p.waitForFunction(id=>window.__hp.life.states.get(id)?.you<0,trial.source,{timeout:10000});
    }
-   await p.evaluate(async()=>{document.getElementById('phoneClose')?.click();window.__hp.teleport(40,45);const {openPhone}=await import('/js/phone/registry.js');openPhone('thu-vui');});
+   await p.evaluate(async()=>{document.getElementById('phoneClose')?.click();window.__hp.teleport(40,45);const {openPhone}=await import('/js/phone/registry.js');openPhone('activities',{activity:'thu-vui'});});
    console.log('Trial start photo-opera');
    await p.locator('.life2-tabs button').filter({hasText:'Check-in'}).first().evaluate(el=>el.click());
    await p.locator('[data-coach="life.checkin"]').first().evaluate(el=>el.click());

@@ -294,7 +294,6 @@ const QUEST3_ON = !!net || (qaAllowed() && params.get('quest3') === '1');
 const NPC4_ON = qaAllowed() && new URLSearchParams(location.search).get('npc4') === '1';
 let quest3Content = null;
 try {
-  if (!QUEST3_ON) throw new Error('quest_disabled');
   const names = ['tutorial', 'npcs', 'main'];
   const entries = await Promise.all(names.map(async name => {
     const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
