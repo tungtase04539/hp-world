@@ -19,5 +19,6 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='HEAD')return res.end();fs.createReadStream(file,{start,end}).on('error',()=>res.destroy()).pipe(res);
  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });
-server.listen({port:9730,host:'127.0.0.1',exclusive:true},()=>console.log('D10 exclusive static ready 9730'));
+const port=Number(process.env.LD_CLOCK_PORT||9730);
+server.listen({port,host:'127.0.0.1',exclusive:true},()=>console.log(`QA exclusive static ready ${port}`));
 const close=()=>server.close(()=>process.exit());process.on('SIGTERM',close);process.on('SIGINT',close);

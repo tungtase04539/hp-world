@@ -1,4 +1,5 @@
 // Shared graphics preferences. Keep this module independent of WebGL and game startup.
+import { loadTimeMode, saveTimeMode } from './game_time.js';
 const KEY = 'hp3d.graphics.v1';
 const DEFAULTS = Object.freeze({ quality: 'auto', view: 'auto', shadows: true, npc: 'normal', weather: true, fps: 'auto', battery: false, data: false });
 const OPTIONS = { quality: ['auto', 'low', 'medium', 'high'], view: ['auto', 'near', 'normal', 'far'], npc: ['low', 'normal', 'high'], fps: ['auto', '30', '60'] };
@@ -19,6 +20,12 @@ export function saveGraphicsSettings(settings) {
 
 export function mountGraphicsSettings(root = document.getElementById('graphicsSettings')) {
   if (!root) return;
+  const timeControl = document.getElementById('timeModeSetting');
+  if (timeControl) {
+    timeControl.value = loadTimeMode();
+    timeControl.addEventListener('change', () => saveTimeMode(timeControl.value));
+    window.addEventListener('hp-time-mode-change', e => { timeControl.value = e.detail; });
+  }
   const settings = loadGraphicsSettings();
   for (const control of root.querySelectorAll('[data-graphics]')) {
     const key = control.dataset.graphics;

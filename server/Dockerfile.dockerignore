@@ -14,6 +14,7 @@
 !js/onboarding3.js
 !js/quest3_adapters.js
 !js/quest_mapbridge.js
+!js/game_time.js
 !content/dot3q/
 !js/terrain.js
 !js/mapdata.js

@@ -39,7 +39,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
     if(vSplash>.5)a=(1.-smoothstep(.035,.13,abs(length(p)-mix(.08,.4,vPhase))))*.6;
     gl_FragColor=vec4(.32,.40,.48,a*vAlpha*.45); }` });
   const rain=new THREE.Points(geo,mat); rain.name='weather_rain'; rain.frustumCulled=false; rain.visible=false; scene.add(rain);
-  let schedule=createWeatherSchedule(), clockKey='', pendingClock=null, correction=null, lastClockOffset=null, forced=null, forceAt=0, forceFrom=null, current=null, rendered=null, lastState=null, roofAt=-Infinity, waterAt=-Infinity, nearWater=0, maskRow=9, lampAt=-Infinity;
+  let schedule=createWeatherSchedule({timeMode:dayNight.mode}), clockKey=`${dayNight.mode}:solo`, pendingClock=null, correction=null, lastClockOffset=null, forced=null, forceAt=0, forceFrom=null, current=null, rendered=null, lastState=null, roofAt=-Infinity, waterAt=-Infinity, nearWater=0, maskRow=9, lampAt=-Infinity;
   const anchor=Date.now()-performance.now(); let enabled=true, disconnectLimit=null, wasLive=false;
   const qa=qaAllowed();
   const q=new URLSearchParams(location.search);
@@ -64,15 +64,16 @@ export function createWeather(scene, world, dayNight, net, footprints) {
     update(){
       const clock=net?.weatherClock?.();
       const off=clock?clock.now-performance.now():null;
-      if(clock && (clock.key!==clockKey || lastClockOffset===null || Math.abs(off-lastClockOffset)>1000)) {
+      const nextKey=`${dayNight.mode}:${clock?.key||'solo'}`;
+      if(nextKey!==clockKey || (clock && (lastClockOffset===null || Math.abs(off-lastClockOffset)>1000))) {
         if(current)correction={from:{...(rendered||current)},at:performance.now()};
-        if(clock.key!==clockKey && pendingClock?.key!==clock.key){
-          const candidate=createWeatherSchedule({dayEpoch:clock.dayEpoch,dayLength:clock.dayLength});
-          const request={key:clock.key};pendingClock=request;
+        if(nextKey!==clockKey && pendingClock?.key!==nextKey){
+          const candidate=createWeatherSchedule(clock ? {dayEpoch:clock.dayEpoch,dayLength:clock.dayLength,timeMode:dayNight.mode} : {timeMode:dayNight.mode});
+          const request={key:nextKey};pendingClock=request;
           const prepare=()=>{
             if(pendingClock!==request)return;
-            if(!candidate.prepare(clock.now)){setTimeout(prepare,0);return;}
-            schedule=candidate;clockKey=clock.key;pendingClock=null;
+            if(!candidate.prepare(clock?.now||now())){setTimeout(prepare,0);return;}
+            schedule=candidate;clockKey=nextKey;pendingClock=null;
             if(current)correction={from:{...(rendered||current)},at:performance.now()};
           };
           setTimeout(prepare,0);
@@ -90,7 +91,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
       }
       wasLive=live;
       // Solo shares the same world phase too; QA timefreeze remains authoritative.
-      if (!net?.online && soloClock) dayNight.syncTo(schedule.hourAt(ms)/24);
+      if (!net?.online && soloClock && dayNight.mode==='fast' && clockKey===nextKey) dayNight.syncTo(schedule.hourAt(ms)/24);
       let w=schedule.sample(Math.max(WEATHER_EPOCH,ms));
       if(forced || forceAt){
         const p=forced?PRESETS[forced]:[w.cloud,w.precipitation,w.humidity,w.fog,w.wind];
@@ -159,7 +160,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
     },
     dispose(){pendingClock=null;scene.remove(rain);geo.dispose();mat.dispose();tex.dispose();}
   };
-  function now(){return net?.weatherClock?.()?.now || anchor+performance.now();}
+  function now(){return net?.weatherClock?.()?.now || (dayNight.mode==='vietnam' ? Date.now() : anchor+performance.now());}
   // Replay once during world construction, before Start, not on first gameplay frame.
   schedule.sample(Math.max(WEATHER_EPOCH,now()));
   return api;

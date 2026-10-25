@@ -10093,6 +10093,23 @@ const cbWallRun = (pts0, tex, name) => {
     arc.translate(ax, y0 + 0.2, az); arcG.push(arc);
   }
   if (arcG.length) { const arch = new THREE.Mesh(mergeGeometries(arcG), mat(0xf1f1ec)); arch.castShadow = true; arch.name = 'cb_garden_pergola'; scene.add(arch); arcG.forEach((x) => x.dispose()); }
+  // Small bulbs along the existing pergola use the city night material, so they follow the selected clock.
+  const gardenBulbs = [];
+  for (let k = 0; k <= 8; k++) {
+    const t = k / 8, ax = 600 + 80 * t, az = -320 - 90 * t;
+    if (!cbOK(ax, az)) continue;
+    const y = groundHeight(ax, az) + 3.1;
+    for (const dz of [-1.6, 0, 1.6]) {
+      const bulb = new THREE.SphereGeometry(0.12, 6, 4);
+      bulb.translate(ax, y, az + dz);
+      gardenBulbs.push(bulb);
+    }
+  }
+  if (gardenBulbs.length) {
+    const bulbs = new THREE.Mesh(mergeGeometries(gardenBulbs), sharedMats.lampGlow);
+    bulbs.name = 'cb_garden_night_bulbs'; scene.add(bulbs);
+    gardenBulbs.forEach(g => g.dispose());
+  }
   // hàng cau vua (thân cao mảnh, tán gọn) dọc mép vườn
   for (const [px, pz] of [[560, -270], [600, -300], [640, -350], [660, -360], [690, -405], [715, -420]]) {
     if (cbOK(px, pz)) veg.plant('cau', px, pz, { h: 11 });   // Đợt 3 WP4: cau vua instanced (js/trees.js)

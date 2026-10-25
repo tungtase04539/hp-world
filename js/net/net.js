@@ -33,6 +33,7 @@ import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../s
 import { qaAllowed } from '../qagate.js';
 import { packState } from '../shared/quant.js';
 import { dayTAt } from '../shared/clock.js';
+import { vnDayT } from '../game_time.js';
 
 // bố cục gói SNAPSHOT từ worker (js/net/net_worker.js — sửa cả hai)
 const SNAP_HDR = 11, ENTER_F = 9, UPD_F = 7;
@@ -149,6 +150,12 @@ function build(deps) {
     reportPeer: id => wpost({ t: 'report', target: id, reason: 0, chatRef: 0 }) }); }
 
   const serverNow = () => (Number.isFinite(clockOff) ? performance.timeOrigin + performance.now() + clockOff : NaN);
+  const serverDayT = () => {
+    const ms = serverNow();
+    if (!Number.isFinite(ms)) return null;
+    if (G?.dayNight?.mode === 'vietnam') return vnDayT(ms);
+    return Number.isFinite(dayEpoch) ? dayTAt(ms, dayEpoch, dayLength) : null;
+  };
 
   // ---------------------------------------------------------------------------------------------------------------
   // D1-13 — mạng xã hội: bắt tay CAPS, phân phối EVENT 10–15 + kênh 3/4/5, API net.social (§2.10).
@@ -1592,7 +1599,8 @@ function build(deps) {
     nextDayAt = now + 1000;
     const sn = serverNow();
     if (!Number.isFinite(sn) || !Number.isFinite(dayEpoch)) return;
-    G.dayNight.syncTo(dayTAt(sn, dayEpoch, dayLength), dayLength);
+    G.dayNight.setWallClock(serverNow);
+    if (G.dayNight.mode === 'fast') G.dayNight.syncTo(dayTAt(sn, dayEpoch, dayLength), dayLength);
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -1910,7 +1918,7 @@ function build(deps) {
       status: () => ({ mode, conn, netId, corrEpoch, started, attached, clockSynced: Number.isFinite(clockOff), visible: visible.size,
         quest3Enabled: qEnabled, quest3Revision: qRevision, tutorialStep: qState?.onboarding?.step,
         names: names.size, serverNow: serverNow(), dayT: G && G.dayNight ? G.dayNight.t : null,
-        serverDayT: Number.isFinite(dayEpoch) && Number.isFinite(serverNow()) ? dayTAt(serverNow(), dayEpoch, dayLength) : null,
+        serverDayT: serverDayT(),
         tel: tel.snapshot(), correct: corr ? corr.stats() : null, ra: ra ? ra.stats() : null, account: session.displayName }),
       workerStats: () => new Promise((res) => { statsWait = res; wpost({ t: 'stats' }); setTimeout(() => { if (statsWait === res) { statsWait = null; res(null); } }, 2000); }),
       say: (text) => { if (!chat) return false; return chat && conn === 'live' ? (wpost({ t: 'chat', channel: CHANNEL.SAY, text }), tel.inc('chatSent'), true) : false; },

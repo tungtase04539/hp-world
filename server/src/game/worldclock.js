@@ -1,6 +1,7 @@
-// game/worldclock.js — OWNER: S2. Shared day clock (ARCH §7.2): every client computes the same dayT from server time
-// with js/shared/clock.js dayTAt(serverNow, dayEpoch, dayLength) — dayEpoch is fixed in config (stable across
-// restarts) and sent in WELCOME / WORLD. Weather is a fixed "clear" schedule entry until GĐ4 (the WORLD message
+// game/worldclock.js — OWNER: S2. The accelerated option computes dayT from server time
+// with js/shared/clock.js dayTAt(serverNow, dayEpoch, dayLength). The default Vietnam mode uses
+// js/game_time.js vnDayT(serverNow) instead. dayEpoch remains stable across restarts and is sent in WELCOME / WORLD.
+// Weather is a fixed "clear" schedule entry until GĐ4 (the WORLD message
 // layout already carries the schedule: kind, intensity, wind, seed, t0, t1).
 //
 // Service 'worldclock': { dayEpoch, dayLength, now(), dayT(now?), weather(now?), world(now?) → WORLD message object }

@@ -1,4 +1,5 @@
 import { validatedN1Flags } from '../../../js/shared/n1.js';
+import { vnHour } from '../../../js/game_time.js';
 // game/gateway.js — OWNER: S2. WebSocket endpoint /play (ARCH §6.2, SPEC §3.1):
 //   open → (≤ 10 s) HELLO{ticket | resumeToken} → one session per account (the old socket gets SYSTEM
 //   DUPLICATE_SESSION + close 4002) → WELCOME + WORLD → READY → snapshots start with a keyframe.
@@ -92,7 +93,7 @@ export function register(app) {
       const world = questWorld();
       const facts = world?.verifiedContext?.(s) ?? {};
       return { canPlay: !blocked.blocked, dailyLimitReached: blocked.blocked, age: s.ageBand,
-        sessionId: s.id, gameHour: W.dayT(now()) * 24, position: { x: s.entity.x, z: s.entity.z },
+        sessionId: s.id, gameHour: vnHour(now()), position: { x: s.entity.x, z: s.entity.z },
         accountCreatedAt: s.accountCreatedMs || now(), jobIdleMs: now() - (s.questJobActionAt ?? 0) < 5000 ? s.questJobIdleMs : now() - s.lastActiveMs,
         cameraYaw: facts.cameraYaw,
         vehicle: s.entity.mode, orders: facts.orders, pickups: facts.pickups,
