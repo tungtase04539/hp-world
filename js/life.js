@@ -40,7 +40,7 @@ export function initLife(ctx) {
     }catch{pending=request;return {ok:false,error:'network'};}finally{busy=false;}
   }
   buildWorld();
-  const api={points:LIFE_POINTS,states,command,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;openPhone('activities',{activity:'activities',point});},get active(){return active;}};
+  const api={points:LIFE_POINTS,states,command,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:point}}));openPhone('activities',{activity:'activities',point});},get active(){return active;}};
   ctx.life=api;
   addPose(()=>{
     if(!joinedPoint||!near(ctx.pState.pos,joinedPoint,8))return null;
@@ -50,7 +50,7 @@ export function initLife(ctx) {
   });
   const app={id:'activities',title:{vi:'Hoạt động',en:'Activities'},icon:'assets/uikit/icons/quest.svg',order:35,solo:true,mount};
   registerPhoneApp(app);
-  addInteraction(pos=>LIFE_POINTS.filter(p=>near(pos,p,3.5)).map(p=>({kind:'life',d:Math.hypot(pos.x-p.x,pos.z-p.z),label:p.vi,run:()=>api.open(p.id)})));
+  addInteraction(pos=>LIFE_POINTS.filter(p=>near(pos,p,3.5)).map(p=>({kind:'life',d:Math.hypot(pos.x-p.x,pos.z-p.z),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
   let lastPoll=0,lastSound=0,lastN4=0,lastWalk=0;let audioContext=null;
   on('frame',(dt,time)=>{
     const hour=ctx.dayNight.activityHour(activityNow()),t=activityNow();
@@ -94,6 +94,7 @@ export function initLife(ctx) {
       }
       if(!alive)return;
       if(r?.ok&&action==='drink')ctx.resident?.signal('life:drink');
+      if(r?.ok&&['join','drink','exercise','beat','kick'].includes(action))document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:p.id}}));
       if(!r){notice.textContent=tr('Đang xử lý…','Working…');return;}
       notice.textContent=r.ok?tr('Xong rồi nhé.','Done.'):(errors[r.error]?.[en?1:0]||tr('Chưa xong: ','Incomplete: ')+r.error);
       if(r.ok&&action==='leave'&&p.kind==='cafe')standUp(ctx);
@@ -124,7 +125,7 @@ export function initLife(ctx) {
         if(online())select(tr('Bạn cờ','Opponent'),[['false',tr('Người chơi','Player')],['true',tr('Ông cụ NPC','NPC elder')]],'npc');
         select(tr('Mức NPC','NPC level'),[[1,tr('Làm quen','Beginner')],[2,tr('Vừa sức','Intermediate')],[3,tr('Chắc tay','Advanced')]],'level');
         select(tr('Đồng hồ mỗi bên','Clock per side'),[[0,tr('Không đồng hồ','Untimed')],[180000,tr('3 phút','3 minutes')],[300000,tr('5 phút','5 minutes')]],'clock');
-        button(controls,tr('Ngồi chơi / ván mới','Play / new game'),()=>{selected=null;act('join');});
+        button(controls,tr('Ngồi chơi / ván mới','Play / new game'),()=>{selected=null;act('join');}).dataset.coach='life.chess.join';
         const g=s?.game;if(g){const color=g.turn==='red'?tr('Đỏ','Red'):tr('Đen','Black');body.append(el('p',g.winner?tr('Kết thúc: ','Result: ')+(g.winner==='red'?tr('Đỏ thắng','Red wins'):g.winner==='black'?tr('Đen thắng','Black wins'):tr('Hoà','Draw'))+' · '+(en?g.reason:reasons[g.reason]||g.reason):tr('Lượt: ','Turn: ')+color+(inCheck(g.board,g.turn)?tr(' · Chiếu tướng',' · Check'):'')));
           if(g.clock.some(Boolean)){const clock=el('p');clock.setAttribute('aria-label',tr('Đồng hồ Đỏ / Đen','Red / Black clock'));body.append(clock);root._clock=clock;}
           const wrap=el('div',undefined,'life-board-wrap'),board=el('div',undefined,'life-board');board.setAttribute('role','group');board.setAttribute('aria-label',tr('Bàn cờ tướng 9 cột 10 hàng','Xiangqi board, 9 files, 10 ranks'));wrap.append(board);body.append(wrap);
@@ -138,7 +139,7 @@ export function initLife(ctx) {
         body.append(el('p',tr('Đứng gần bàn để xem; chọn quân rồi chọn ô đến. Ba lần lặp thế hoặc 120 nước không ăn quân: hoà.','Watch near the table. Select a piece, then its destination. Threefold repetition or 120 quiet plies: draw.')));
       }else if(p.kind==='exercise'){
         body.append(el('p',tr('Nhóm tập 5–7 giờ sáng theo giờ Việt Nam.','Group exercise: 05:00–07:00 Vietnam time.')));
-        button(body,tr('Vào nhóm tập','Join exercise'),()=>act('exercise'));
+        button(body,tr('Vào nhóm tập','Join exercise'),()=>act('exercise')).dataset.coach='life.exercise.join';
         const beat=el('progress');beat.max=1000;beat.value=0;beat.setAttribute('aria-label',tr('Nhịp tập: bấm khi thanh đầy','Exercise beat: tap when full'));beat.className='pc-progress';body.append(beat);root._beat=beat;
         button(body,tr('Bấm theo nhịp · mỗi giây','Tap the beat · every second'),()=>act('beat'));
         button(body,tr('Nhạc nhẹ: bật / tắt','Soft pulse: on / off'),()=>{if(audioContext){audioContext.close();audioContext=null;}else{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio)audioContext=new Audio();}});
@@ -146,7 +147,7 @@ export function initLife(ctx) {
         if(p.id==='exercise-lake'){const next=s?.progress?.walk?.next||0;button(body,tr('Đi bộ vòng hồ · chỉ đường điểm kế','Lake walk · next waypoint'),()=>{walking=true;setDestination({...LAP_POINTS[next],label:tr('Vòng hồ · điểm ','Lake lap · checkpoint ')+(next+1)});phone.openApp('maps');});button(body,tr('Ghi nhận điểm đi bộ','Check in at waypoint'),()=>act('walk'));body.append(el('p',`${next}/${LAP_POINTS.length} · `+tr('Đi đủ vòng; tự đếm điểm khi tới, không đi xe.','Waypoints count automatically on foot.')));}
       }else if(p.kind==='shuttle'){
         body.append(el('p',tr('2–6 người, NPC thế chỗ trống. Chạm lúc cầu tới chân mình.','2–6 players; an NPC fills the empty slot. Tap as it reaches your foot.')));
-        button(body,tr('Vào vòng đá cầu','Join the circle'),()=>act('join'));const meter=el('progress');meter.className='pc-progress';meter.max=1600;meter.value=0;meter.setAttribute('aria-label',tr('Cầu tới chân khi thanh đầy','Shuttle reaches your foot when full'));body.append(meter);root._shuttle=meter;
+        button(body,tr('Vào vòng đá cầu','Join the circle'),()=>act('join')).dataset.coach='life.shuttle.join';const meter=el('progress');meter.className='pc-progress';meter.max=1600;meter.value=0;meter.setAttribute('aria-label',tr('Cầu tới chân khi thanh đầy','Shuttle reaches your foot when full'));body.append(meter);root._shuttle=meter;
         button(body,tr('Đá cầu','Kick'),()=>act('kick'));body.append(el('p',tr('Chuỗi chuyền: ','Rally: ')+(s?.hits||0)));const turn=el('p');root._turn=turn;body.append(turn);
       }
       if(s?.you>=0)button(body,tr('Rời hoạt động','Leave activity'),()=>act('leave'));

@@ -62,6 +62,19 @@
 #map2Details{display:none;padding-top:8px}
 #map2Sheet.expanded #map2Details{display:block}
 #map2Place:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:6px;border-radius:12px;background:#24525a}
+#map2Experience{display:grid;gap:6px;padding:8px;border-radius:12px;background:var(--pc-color-deep,#092a2e);color:var(--pc-color-cream,#fff3db)}
+.map2ExperienceFilters{display:flex;gap:4px;overflow-x:auto;padding-bottom:3px}
+.map2ExperienceFilters button{flex:0 0 auto;white-space:nowrap}
+.map2ExperienceFilters button,.map2ExperienceRow{border:1px solid var(--pc-color-sun,#ffd178);border-radius:9px;background:var(--pc-color-panel,#16484c);color:var(--pc-color-cream,#fff3db);padding:6px 9px;cursor:pointer}
+.map2ExperienceFilters button[aria-pressed=true]{background:var(--pc-color-sun,#ffd178);color:var(--pc-color-deep,#092a2e)}
+.map2ExperienceRow{text-align:left;width:100%}
+#map2Place p{width:100%;margin:2px 0}
+#experienceSigns{position:fixed;inset:0;pointer-events:none;z-index:18;overflow:hidden}
+.experienceSign{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;border:2px solid var(--pc-color-sun,#ffd178);border-radius:10px;background:var(--pc-color-panel,#16484c);color:var(--pc-color-cream,#fff3db);padding:5px 8px;font:600 12px system-ui;box-shadow:0 3px 10px #09262b99;cursor:pointer}
+.experienceSign.first{animation:experienceHint 2s ease-in-out infinite}
+@keyframes experienceHint{50%{box-shadow:0 0 18px #ffc668}}
+@media(prefers-reduced-motion:reduce){.experienceSign.first{animation:none}}
+#experienceHelp{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50;pointer-events:none;max-width:min(88vw,420px);padding:10px 14px;border:1px solid var(--pc-color-sun,#ffd178);border-radius:12px;background:var(--pc-color-deep,#092a2e);color:var(--pc-color-cream,#fff3db);font:600 13px/1.4 system-ui;box-shadow:0 4px 18px #09262b88}
 #map2Place span{flex:1;min-width:100px}
 #map2Pins{flex-wrap:wrap;max-width:none}
 #map2Options{margin-top:8px}

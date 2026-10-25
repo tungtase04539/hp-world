@@ -6,6 +6,7 @@ import { quests } from '../quests.js';
 import { cdeImage } from '../ui/cde_art.js';
 import { callNearbyMoto } from './moto.js';
 import { loadTimeMode, saveTimeMode } from '../game_time.js';
+import {experienceSpots,experienceTried,experienceOptions,setExperienceOption} from '../discover.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -27,6 +28,7 @@ function settingsApp(host,ctx) {
   button(host,ctx.lang==='en'?'Graphics settings':'Mở cài đặt đồ hoạ',()=>document.getElementById('settingsDialog')?.showModal());
   const coachLabel=add(host,'label',ctx.lang==='en'?'Tutorial hints':'Chỉ dẫn nhập môn','pc-field');
   const coachToggle=add(coachLabel,'input');coachToggle.type='checkbox';coachToggle.dataset.coach='settings.coach';coachToggle.checked=ctx.game?.coach?.enabled!==false;coachToggle.onchange=()=>ctx.game?.coach?.setEnabled(coachToggle.checked);
+  for(const [key,vi,en] of [['signs','Biển Trải nghiệm trong phố','Experience signs in the city'],['toasts','Gợi ý Trải nghiệm gần bạn','Nearby experience tips']]){const row=add(host,'label',tr(ctx,vi,en),'pc-field pc-switch');const input=add(row,'input');input.type='checkbox';input.checked=experienceOptions()[key];input.onchange=()=>setExperienceOption(key,input.checked);}
   button(host,ctx.lang==='en'?'New resident guide · controls':'Cẩm nang cư dân mới · điều khiển',()=>ctx.openApp('guide',{section:'controls'}));
   add(host,'p','P: Home · M: Map · Esc: Back','phoneMuted');
   const mic=button(host,ctx.lang==='en'?'Hold to test mic':'Giữ để thử mic',()=>{});
@@ -105,6 +107,7 @@ function questsApp(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Nhiệ
   const q3=ctx.game?.questPhoneData?.();if(q3){for(const q of q3.catalog||[]){const progress=(q3.progress||[]).find(x=>x.questId===q.id);if(progress?.status==='active'){const step=q.steps?.find(s=>s.id===progress.stepId)||q.steps?.[0];const lm=ctx.game?.signs?.find(s=>s.lm.id===step?.target?.landmarkId)?.lm||LANDMARKS.find(l=>l.id===step?.target?.landmarkId);showTask(name(q.title,ctx.lang)||q.id,lm);}}}
   add(host,'h2',tr(ctx,'Hộ chiếu','Passport'));for(const lm of LANDMARKS.filter(l=>quests.discovered.has(l.id))){const card=add(host,'article',null,'phoneCard');const portrait=cdeImage('stamp',lm.id);if(portrait)card.append(portrait);add(card,'strong',name(lm.name,ctx.lang));button(card,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...lm,label:name(lm.name,ctx.lang)});ctx.openApp('maps');});}
   if(!quests.discovered.size)add(host,'p',tr(ctx,'Địa danh đã khám phá sẽ hiện ở đây.','Landmarks you discover will appear here.'),'phoneMuted');
+  const spots=experienceSpots(),tried=experienceTried();add(host,'h2',`${tr(ctx,'Đã thử','Tried')} · ${tried.size}/${spots.length}`);add(host,'p',tr(ctx,'Danh sách này để bạn tự khám phá, không phải nhiệm vụ bắt buộc.','Explore at your own pace; this list is optional.'),'phoneMuted');for(const s of spots){const row=add(host,'article',null,'phoneCard');add(row,'strong',`${tried.has(s.id)?'✓':'◇'} ${name(s.name,ctx.lang)}`);button(row,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...s,label:name(s.name,ctx.lang)});ctx.openApp('maps');});}
 }
 export function installPhoneApps() {
   let photo=null,photoLoading=false;

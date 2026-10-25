@@ -1,0 +1,839 @@
+✔ C-6: refresh 401 + có mốc yêu cầu xoá → hộp #mpGone (delGone), không mở ô mã khôi phục, xoá mốc (6.3156ms)
+✔ C-6: KHÔNG có mốc yêu cầu xoá → vẫn là "phiên hết hạn" như cũ (mở ô mã khôi phục) (4.9861ms)
+✔ C-6: mốc hỏng (thiếu/at không hợp lệ) coi như không có → vẫn luồng "phiên hết hạn" cũ (1.3786ms)
+✔ nagDue: đủ 1200 s, chưa liên kết/chưa lưu mã, tối đa 3 lần, tôn trọng "Để sau" (0.7762ms)
+✔ formatRecovery: làm sạch + IN HOA + nhóm 4-4-4 khi đúng 12 ký tự (0.1561ms)
+✔ inAppView: Zalo/Facebook/Messenger/TikTok, Android có intent https, iOS không intent (0.8271ms)
+✔ isIosSafari: iOS Safari không cài như app; Chrome iOS / đã cài → false (0.1264ms)
+✔ authOptions: GET công khai, KHÔNG làm mới access, trả {google} (0.5547ms)
+✔ authOptions: mất mạng → {ok:false, error:"network"}, không ném (0.1701ms)
+✔ googleLink: refresh rồi POST /v1/auth/google/link {accessToken, idToken}; 401 → làm mới MỘT lần (1.9358ms)
+✔ googleLink: 409 google_conflict / google_already_linked giữ nguyên mã lỗi (0.6179ms)
+✔ googleLogin: POST {idToken, deviceId}, KHÔNG cần tài khoản cũ, lưu token y như recover (2.2361ms)
+✔ googleUnlink + rotateRecovery: POST {accessToken} → {linked:false} / {recoveryCode} (0.5104ms)
+✔ importBadges + badges: Bearer cho /v1/account/*, body {progress}, 401 → làm mới MỘT lần (0.4868ms)
+✔ importBadges: 409 badges_done / 403 giữ nguyên mã lỗi (0.2834ms)
+✔ account.js: early() KHÔNG nạp GIS, chỉ hiện nút Google ở màn tiêu đề; bấm → đồng ý mới nạp ĐÚNG MỘT LẦN (1403.6844ms)
+✔ account.js: bảng Tài khoản — gỡ/liên kết Google, mã khôi phục một lần, huy hiệu (262.5652ms)
+✔ account.js: nhắc 20 phút — đủ 1200 s thì hiện, "Để sau" hoãn 3 ngày (1224.2867ms)
+✔ tệp: account.js chỉ nạp động, accountmath thuần, index.html có css/account.css, nút 👤 ≥ 48 px (29.805ms)
+✔ C-8: #ppAge hiện với nhóm 12-13 trở lên, chữ "Đổi nhóm tuổi", bấm → đóng bảng + gọi onChangeAge (2.0388ms)
+✔ C-8: nhóm u12 / chưa khai (null) / không rõ → ẩn nút (không còn nhóm nào nhỏ hơn để chọn) (1.3405ms)
+✔ C-8: lowerAgeBands chỉ trả các nhóm NHỎ HƠN, đúng thứ tự nhỏ → lớn, gồm cả u12 (1.5468ms)
+✔ C-8: khoá i18n mới có đủ bản vi (có dấu) và en (0.4006ms)
+✔ qa.showAgeBox: 5 nút nhỏ → lớn, không nút nào chọn sẵn, đủ nhãn tiếng Việt (5.4023ms)
+✔ C-7: hộp khai tuổi có liên kết Chính sách dữ liệu (privacy.html, tab mới, noopener) và đổi được ngôn ngữ (1.1169ms)
+✔ tài khoản mới chọn "Dưới 12": KHÔNG gửi tạo tài khoản, hiện lời chặn + ghi hp3d.ageGate 24 giờ (8.871ms)
+✔ hộp khai tuổi có nút "Quay lại": đóng hộp, không gửi gì, không ghi chặn; bấm lại "Vào thành phố" thì hỏi lại (9.4271ms)
+✔ hp3d.ageGate còn hạn: mở trang đã thấy lời chặn, không panel, không hỏi lại (15.3317ms)
+✔ hp3d.ageGate quá 24 giờ: bỏ khoá, hiện lại panel và hộp khai tuổi (15.1969ms)
+✔ tài khoản mới chọn 14–15: body guest mang ageBand, hiện mã khôi phục (18.2485ms)
+[net] join lỗi banned 403
+✔ tài khoản cũ (ageBand null): refresh trước, vẫn null thì hỏi rồi gọi setAgeBand, sau đó mới vào (2.5926ms)
+[net] join lỗi banned 403
+[net] join lỗi banned 403
+✔ tài khoản cũ: setAgeBand trả age_change_denied (máy chủ đã có nhóm) → vẫn vào thành phố (9.2543ms)
+[net] join lỗi playtime_over 403
+✔ tài khoản cũ đã có nhóm sau refresh: KHÔNG hỏi lại, vào thẳng (1.6369ms)
+✔ EVENT PLAYTIME: REMINDER người lớn → toast 6 s + dòng chat; REMINDER trẻ em có {M}/{R} (0.7184ms)
+✔ EVENT PLAYTIME WARN → banner 8 s với số phút còn lại (0.3762ms)
+✔ EVENT PLAYTIME OVER → hộp phủ ptOver + "Đã hiểu", lưu hp3d.playtimeOver, khoá "Chơi một mình" (0.4387ms)
+✔ hp3d.playtimeOver đã qua mốc: mở trang lại thì nút "Chơi một mình" mở, khoá bị xoá (0.4479ms)
+[net] join lỗi age_blocked 403
+✔ /v1/join 403 playtime_over: hiện lời, lưu mốc, KHÔNG tự thử lại (304.7947ms)
+✔ /v1/join 403 age_blocked: lời chặn tuổi + hp3d.ageGate, KHÔNG thử lại (306.5559ms)
+✔ initAudio nạp được trong node với AudioContext giả; stats() có đủ 3 số (1.2971ms)
+✖ setVehicleFeel(null): cao độ máy y HỆT công thức cũ (34 + 78·engine, làm mượt dt·4) (0.7378ms)
+✖ feel theo rpm: sang số làm cao độ máy tụt ≥ 15 % (0.1976ms)
+✖ slip → rít lốp > 0 (0.1336ms)
+✖ bump 0,5 → +1 tiếng "cộc"; chưa đủ 0,125 s thì không thêm (0.3839ms)
+✖ vehfx + potholes nạp được trong node và có init/early/probe (122.4219ms)
+✖ vehfx: đưa feel vào audio, rung khi bump (≤4/s), FOV nới +8° rồi về gốc (0.9556ms)
+✔ pickSeat: chỗ trống gần nhất trong 2,5 m, bỏ qua chỗ BUSY, ngoài bán kính → null (0.808ms)
+✔ seatPose: đúng toạ độ, cao độ mặt ghế (đá 0,5 m / ghế đẩu 0,42 m), hướng nhìn (0.4412ms)
+✔ benchChannels: thêm/bớt đúng, giữ kênh WP khác, freeHere chọn kênh ghế trước (0.7417ms)
+✔ một mình: Ngồi ngay, tư thế đúng, đẩy cần/Đứng dậy → thôi ngồi (0.6629ms)
+✔ online: SIT/STAND qua máy chủ, kênh Ghế đá, BUSY/TOO_FAR, onSend (0.9588ms)
+✔ channelView: Kênh 1 không hiện nhãn; Kênh 2 có nhãn + toast OVERFLOW; DRAINING có thẻ (1.5948ms)
+✔ friendChannelView: > 0 → nhãn Kênh N + nút Theo bạn; 0/không rõ → không hiện (71.793ms)
+✔ EVENT CHANNEL: Kênh 1 không dựng nhãn; Kênh 2 hiện nhãn + báo OVERFLOW; máy chủ cũ = không gì (1.6996ms)
+✔ DRAINING: thẻ có nút "Về Kênh 1" (≥ 48 px trên CSS), bấm gửi backToMain rồi thẻ ẩn (4.8401ms)
+✔ FOLLOW/MOVE: đổi kênh → toast chanMoved; nhãn ẩn khi về Kênh 1 (0.5004ms)
+✔ bạn ở kênh khác: dòng có "Kênh 2" + nút Theo bạn; DENIED → chanFollowDenied (59.6727ms)
+✔ net.js: CAPS = 7, EVENT 16 → channel, FRIEND 6 → friendChannel, follow/backToMain đúng mã (10.9189ms)
+[net] join lỗi banned 403
+✔ C-1: tài khoản cũ KHÔNG có trường ageBand (máy chủ cũ) → vào thành phố ngay, không hỏi tuổi, không gọi route tuổi (8.6707ms)
+[net] join lỗi banned 403
+✔ C-1: refresh trả ageBand:null (máy chủ mới) nhưng /v1/account/age trả 404 → coi là máy chủ cũ, vẫn vào thành phố (6.4614ms)
+✔ CORRECT nhỏ (kéo mượt) → đúng 1 CORRECT, không bị đuổi (60/30 Hz, RTT 5/50/150 ms, lệch 1,5–6 m) (19.1757ms)
+✔ CORRECT lớn (> SNAP_M, nhảy hẳn) → 1 CORRECT (2.4182ms)
+✔ đối chứng: bỏ luật giữ STATE (bản trước NC-1) thì CORRECT dây chuyền (2.7405ms)
+✔ requestDeletion gửi ĐÚNG {accessToken} tới /v1/account/delete-request (không trường nào khác) (3.5583ms)
+✔ already = true (đã có yêu cầu đang chờ) đi qua cùng request, không tạo gì thêm (0.3016ms)
+✔ access hết hạn sớm (401) → làm mới MỘT lần rồi thử lại với token mới (đúng hai lần gọi) (0.3559ms)
+✔ 429 rate_limited → trả lỗi chuẩn (không ném, không thử lại) (0.2893ms)
+✔ mất mạng → lỗi network của post() (không ném) (0.3683ms)
+✔ deletionErrorKey ánh xạ đúng lỗi → khoá chữ (0.1318ms)
+✔ C-6: requestDeletion thành công ghi mốc hp3d.delRequested {accountId, at} (0.5835ms)
+✔ C-6: deletionGone chỉ đúng với 401/unauthorized/no_account VÀ có mốc (0.162ms)
+✔ C-6: mốc hỏng/thiếu at → readDeletionMarker trả null (rơi về luồng "phiên hết hạn" cũ) (0.3205ms)
+✔ C-6: khôi phục tài khoản (recover) thành công xoá mốc yêu cầu xoá cũ (2.2718ms)
+✔ formatRequestedAt: HH:MM DD/MM/YYYY theo giờ máy, hỏng/thiếu → chuỗi rỗng (0.7752ms)
+✔ i18n: đủ khoá D0-15C ở CẢ vi và en; bản vi đúng nguyên văn, có dấu (1.8689ms)
+✔ configured server with solo selection keeps local skips and post-graduation passport working (2224.1196ms)
+✔ quest book exposes accept and claim actions with the actual definition (23.2364ms)
+✔ active solo story restores its safe checkpoint after the introduction checkpoint (9.1183ms)
+✔ done solo story restores its safe checkpoint after the introduction checkpoint (4.4601ms)
+✔ claimed solo story restores its safe checkpoint after the introduction checkpoint (4.3324ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\durtext.test.mjs (3144.0285ms)
+✔ pending A stays isolated from B and survives remount, stale mounted callbacks cannot POST (25.0748ms)
+✔ account change during await discards stale response and preserves pending (3.5932ms)
+✔ solo fallback hides, online transition enables; purchase cancels rental expiry even queued callback (1.5769ms)
+✔ all sixteen N2 full assets split below Pages limit; actor parser receives reassembled bytes, lite loads whole (54.1461ms)
+✔ HTTP adapters refuse identity changes while awaiting a token (2.6794ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\economy_vehicle.test.mjs (641.2748ms)
+✔ EMOTE_ANIM: đủ 24 id, cờ loop khớp js/shared/emotes.js (1.6364ms)
+✔ khoá: khoá đầu t = 0, t tăng dần, xương hợp lệ, góc hữu hạn |góc| ≤ π (1.9392ms)
+✔ một lần: khoá cuối ≤ durMs/1000; lặp: chu kỳ dương và khoá cuối trùng tư thế khoá đầu (0.3482ms)
+✖ character: playEmote/tickEmote/emoteId/stopEmote trên bộ xương thật (11 xương) (51.8269ms)
+✔ wardrobe: nối cử chỉ, tự dừng khi đi > 0,5 m / lên xe, gửi EMOTE 0 chỉ cho cử chỉ lặp (16.2301ms)
+✔ entryPoint: #khu=<id> hợp lệ → đúng toạ độ SPAWNS, src "khu" (mọi khu, id không phân biệt hoa/thường) (1.487ms)
+✔ entryPoint: danh sách spawns truyền vào được dùng (không hard-code SPAWNS) (0.1858ms)
+✔ entryPoint: hash lạ / #khu sai / #meet= → tâm (0,0), KHÔNG rơi về vị trí cuối (0.1966ms)
+✔ entryPoint: không có link + hp3d.lastPos hợp lệ → src "last", giữ nguyên toạ độ (0.1128ms)
+✔ entryPoint: vị trí ngoài vùng chơi / quá 30 ngày / ở tương lai → tâm (0.1161ms)
+✔ entryPoint: hp3d.lastPos hỏng/thiếu/kiểu sai → tâm, không ném (0.1476ms)
+✔ js/assets.js: entryPoint drives LD radius and quality-based preload pool (1.6293ms)
+✖ js/assets.js: LD filters distant hints and preserves entry priority (94.3875ms)
+✔ entryPoint: THUẦN — gọi lại cho cùng kết quả, không sửa spawns, kết quả chỉ có {x,z,src} (0.4452ms)
+✔ js/assetsizes.js: TỆP SINH TỰ ĐỘNG, đủ ba hồ sơ chất lượng, số nguyên dương (1.7965ms)
+✔ gen_assetsizes: render tất định + đúng dòng đầu (chạy lại cho cùng byte) (0.2204ms)
+✔ gen_assetsizes: tệp js/assetsizes.js đã commit khớp đầu ra generator (chạy lại = cùng byte) (312.9861ms)
+✔ firstLoadText: đã có trong bộ nhớ đệm → null; chưa có → {mb, wifi} theo chất lượng (0.5418ms)
+✔ firstLoadText: nên dùng Wi-Fi — mạng di động, tiết kiệm dữ liệu, 2g/3g (không phải 4g/wifi) (0.4085ms)
+✔ gpuClass: igpu / dgpu / mobile / unknown theo chuỗi renderer (0.7016ms)
+✔ js/boot.js: mẹo đổi mỗi 6 s, chỉ đọc tip1..tip20; js/net/telemetry_boot.js nạp được (11.287ms)
+✔ i18n: đủ khoá hiển thị của D2-12 (firstLoadSize/firstLoadWifi/relocated) + 20 mẹo ≤ 90 ký tự (0.8141ms)
+✔ wheel: ô cử chỉ dựng khi đang trên xe — xuống xe thì bỏ khoá, bỏ lớp off và bấm được (10.589ms)
+✔ wheel: chơi một mình (không chat) — chạm nhanh 💬 mở bánh xe chỉ có Cử chỉ + Gần đây; chạm lần nữa thì đóng (4.0574ms)
+✔ net.js: nút 💬 hiện khi chơi một mình đã vào game (0.8517ms)
+✔ wardrobe: cử chỉ trên xe không tự dừng khi xe chạy; đi bộ quá 0,5 m thì dừng (8.1747ms)
+✔ wardrobe: LOOK của CHÍNH mình áp lên nhân vật; máy chủ từ chối đổi đồ → trả đồ cũ (9.8934ms)
+✔ touch.js: khung chat ĐÓNG và nhãn #prompt không phải vùng chết của joystick (1.3077ms)
+✔ css: nút tên dòng ghế đá ≥ 32 px trên cảm ứng (lối vào Báo cáo/Chặn) (40.4786ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\fixride.test.mjs (383.9281ms)
+✔ fmtLeft: mm:ss, làm tròn lên, không âm (0.5761ms)
+✔ withChannel / withoutChannel: giữ kênh khác, thay kênh cùng id, không sửa mảng gốc (0.5788ms)
+✔ errKey: mã lỗi xã hội → khoá i18n có thật; lạ → teaDenied (0.1543ms)
+✔ trustLines: mức hiện tại + mức kế + trợ giúp, không tự tính mức (0.2269ms)
+✔ init: dựng tab Bạn bè trong bảng 👥 khi máy chủ đã bật xã hội (0.9518ms)
+✔ tab Bạn bè: danh sách bạn + trạng thái + gần khu; mở DM và khoá ô nhập khi chưa free (96.8399ms)
+✔ mã kết bạn: tạo mã hiện to + đồng hồ; nhập mã báo lỗi qua i18n (68.2148ms)
+✔ lời mời trà đá: thẻ có tên, Nhận lời gửi TEA_ANSWER, thẻ tự đóng (25.3597ms)
+✔ FRIEND ONLINE: cập nhật trạng thái + toast "vừa vào thành phố"; DECLINED có toast (13.3227ms)
+✔ ô nhập chữ tự do mở lại khi rời kênh Riêng (312.0037ms)
+✔ mã người lớn: thẻ cảnh báo, KHÔNG tự xác nhận; Huỷ không gửi lại; đồng ý mới confirm (103.2008ms)
+✔ báo cáo từng dòng tin riêng: nút Báo cáo + chọn lý do → social.report(0, lý do, msgRef) (46.1921ms)
+✔ ẩn cử chỉ người lạ: bộ lọc chỉ cho tên trong danh sách bạn; tắt → bỏ bộ lọc (0.4201ms)
+✔ kênh không phải của mình: bộ gửi trả undefined (chat không coi là gửi hỏng) (0.125ms)
+✔ on/emit/off: gọi đúng thứ tự, truyền tham số, gỡ được và gọi gỡ nhiều lần vô hại (1.1862ms)
+✔ listener ném lỗi bị nuốt, không chặn listener khác, chỉ cảnh báo MỘT lần cho mỗi fn (0.1871ms)
+✔ listener tự gỡ mình giữa emit không làm hỏng lượt emit (0.0933ms)
+✔ interactions: gộp provider, bỏ mục thiếu run/d không hữu hạn, provider lỗi không chặn provider khác (0.2358ms)
+✔ setPose/pose: chỉ một provider (gọi lại = thay), dữ liệu hỏng hoặc lỗi → null (0.1662ms)
+✔ i18n Đợt 1: VI và EN cùng bộ khoá, đủ chuỗi, không dùng {N}/{F} (0.5688ms)
+✔ i18n Đợt 1: t()/tf() nhìn thấy khoá mới (đã gộp vào js/i18n.js) (0.1608ms)
+✔ index.html: đủ 7 link CSS khung + 2 ô HUD ẩn mặc định (13.8087ms)
+✔ css/style.css: #btnWardrobe/#btnShare có vùng chạm ≥ 48 px, không co giãn (2.247ms)
+✔ manifest.json có "id": "./" (PWA) và vẫn giữ start_url/scope (2.2788ms)
+✔ js/dot1.js: import TĨNH 9 module solo + import ĐỘNG ui/friends, export initDot1Early/initDot1 (4.5696ms)
+✖ js/dot1.js: initDot1Early/initDot1 gọi được với ctx giả (khung), không ném (108.854ms)
+✖ js/dot1.js: có net → nạp động ui/friends và gọi init(ctx) sau khi thế giới xong (0.2908ms)
+✔ js/main.js: gọi đủ móc §2.9, tư thế người lái, pState.sit và móc QA có cổng qaAllowed (1.0794ms)
+✔ D7 manifest and favicon reference exact original branded derivatives (152.4248ms)
+✔ PNG đúng cỡ, đục, nền đỏ #c62828 ở bốn góc (147.3621ms)
+✔ hoa phượng: 4 cánh đỏ cam, cánh trên vàng có đốm, tâm hoa khác nền (14.5795ms)
+✔ bản maskable: ngoài vòng tròn an toàn 80 % chỉ có nền (6.314ms)
+✔ khử răng cưa: mép cánh có điểm ảnh trung gian (43.1967ms)
+✔ hình học tự dựng: đa giác đóng, đủ cạnh, màu hex hợp lệ, nằm trong khung (6.2938ms)
+✔ cùng đầu vào → cùng byte; SVG tự vẽ, không có <text> hay glyph (14.4865ms)
+✔ chạy như script: ghi đủ 5 PNG + icon.svg, in ra từng tệp, byte khớp bản trong bộ nhớ (618.4715ms)
+✔ tools/gen_icons.mjs không chứa emoji (không chép hình của hãng font) (3.6366ms)
+✔ submitAllowed: Enter (kể cả keyCode 229) mới gửi; đang soạn thì hoãn (2.1343ms)
+✔ cleanOut: NFD → NFC, trim, gộp khoảng trắng (1.1335ms)
+✔ cleanOut: cắt đúng 140 code point SAU NFC, không cắt đôi cặp surrogate (0.6142ms)
+✔ cleanOut: 140 emoji → 105 emoji (≤ 420 byte); "a" + 139 emoji → nguyên code point, không surrogate lẻ (0.9901ms)
+✔ clampBytes: hàm dùng chung (chat.js capInput, net.js cleanText); không bao giờ cắt đôi code point (0.6564ms)
+✔ liftPx: null → 0; hiệu chiều cao đã làm tròn; không âm (0.5292ms)
+✔ D1-15: setChannels chọn kênh đầu; kênh ≠ SAY đi chat.onSend, SAY đi đường onSend cũ (5.8399ms)
+✔ D1-15: Enter trong lúc soạn bị hoãn, gửi ngay sau compositionend (NFC) (1.2208ms)
+✔ D1-15: keyCode 229 + key Enter khi KHÔNG soạn vẫn gửi (1.8051ms)
+✔ D1-15: sự kiện input cắt 140 code point + 420 byte khi KHÔNG soạn, không đụng giá trị khi đang soạn (1.187ms)
+✔ D1-15: ô nhập không có maxlength; nút Gửi là submit và presetButton trả nút 💬 (1.7969ms)
+✔ D1-15: chat.line — DM tím nhạt có tiền tố dmFrom/dmTo, ghế đá xanh lá nhạt; bỏ người đã chặn (3.0762ms)
+✔ D1-15: addMenuItem thêm mục vào menu Báo cáo/Chặn, visible + run đúng người (1.7278ms)
+✔ D1-15: focus ô nhập trên cảm ứng đẩy #chatBox lên trên bàn phím ảo (visualViewport) (1.9258ms)
+✔ D1-15: nghe net.social dm/benchChat để in dòng (khi được truyền net.social) (0.7179ms)
+✔ solo shop ownership, HOME furniture and shared earned balance survive reopen (1.9951ms)
+✔ solo UI permits wallet and room notifications remain visible; network continues indoors (13.656ms)
+✔ each mall cell renders alone at both floors and resources are disposed (124.0002ms)
+✔ wrapAngle / lerpAngle đi cung ngắn nhất (0.9574ms)
+✔ nội suy tuyến tính giữa 2 mẫu kẹp renderT (0.6573ms)
+✔ delay tự chỉnh trong [100, 150] ms theo nhịp mẫu (9.0497ms)
+✔ ngoại suy theo vận tốc, chặn 250 ms rồi đứng (0.3554ms)
+✔ người đứng (spd 0) không bị ngoại suy trôi (0.1377ms)
+✔ lệch > 8 m so với quỹ đạo dự đoán → NHẢY (xoá đệm) (0.1768ms)
+✔ mẫu cũ / đảo thứ tự bị bỏ, cùng t thì ghi đè (0.1236ms)
+✔ đứng lâu rồi đi: chèn mẫu giữ chỗ → bắt đầu đi đúng lúc (0.1287ms)
+✔ gói trễ sau khi đã ngoại suy: không giật (độ lệch tắt dần), không nhảy (0.3108ms)
+✔ createSnapClock: đường bao dưới khử rung (1.189ms)
+✔ TickBase: máy chủ bỏ K tick (quá tải) → dấu thời gian hồi trong ≤ 1,5 s, rung thường không lấy lại mốc (NC-3) (2.6289ms)
+✔ mô phỏng luồng 10 Hz rung + TCP kẹt chùm + resume: sai số nhỏ, không giật (105.7195ms)
+[net] join lỗi banned 403
+[net] onStart lỗi: TypeError: friendList.replaceChildren is not a function
+    at renderFriends (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/ui/voice.js:25:41)
+    at relabel (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/ui/voice.js:26:291)
+    at createVoiceUI (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/ui/voice.js:40:26)
+    at makeVoiceUI (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/net/net.js:163:52)
+    at Object.onStart (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/net/net.js:1982:9)
+    at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/join_error_title.test.mjs:221:11)
+    at async Test.run (node:internal/test_runner/test:1208:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+[net] join lỗi unauthorized 401
+✔ banned trước onStart: lý do hiện trên ô lỗi màn tiêu đề, vẫn toast (16.0182ms)
+[net] join lỗi refresh_reused 401
+✔ unauthorized trước onStart: ô lỗi tiêu đề + mở sẵn ô mã khôi phục (8.7486ms)
+[net] join lỗi banned 403
+✔ refresh_reused trước onStart: ô lỗi tiêu đề + mở sẵn ô mã khôi phục (5.6263ms)
+[net] join lỗi banned 403
+[net] join lỗi network
+✔ sau onStart: vẫn toast + dòng chat, không ghi đè ô lỗi tiêu đề nữa (18.839ms)
+✔ lỗi mạng thường trước onStart giữ nguyên hành vi cũ (ô lỗi tiêu đề) (3.857ms)
+✔ hàng chờ trước onStart: thông báo vị trí hiện trên ô lỗi tiêu đề (không chỉ toast) (2.7631ms)
+✔ cưỡi xe (150,0) → máy chủ khởi động lại, WELCOME mới spawn (0,0): không STATE ở chỗ cũ, STATE đầu ở spawn, Validator nhận hết (426.0038ms)
+✔ leo xe trước WELCOME ĐẦU TIÊN, chạy tới (0,140), WELCOME spawn (2,3): cùng bất biến (18.1526ms)
+✔ xuống xe BÌNH THƯỜNG (không do máy chủ đặt lại) vẫn gửi đúng 1 STATE ngay tại chỗ xuống (74.7243ms)
+✔ WELCOME resumed khi đang cưỡi: KHÔNG dời vị trí, KHÔNG xuống xe (16.3509ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\n1_remote.test.mjs (1819.5165ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\n1_rig.test.mjs (688.5671ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\nametags.test.mjs (1698.7565ms)
+[net] cần vé mới: auth
+[net] cần vé mới: auth
+[net] không có WELCOME sau 15000 ms (conn=connecting) — chuyển Khám phá, vẫn thử lại
+[net] cần vé mới: auth
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+[net] cần vé mới: auth
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+[net] cần vé mới: auth
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+[net] cần vé mới: auth
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+✔ vòng AUTH: vé có nhưng WELCOME không bao giờ tới → hết 15 s: conn lost, pill Khám phá, toast MỘT lần, vẫn thử lại (393.9154ms)
+[net] worker lỗi: worker 404
+[net] worker lỗi: worker 404
+[net] worker lỗi: worker lỗi sau khi đã sống
+[net] worker lỗi: worker 404 lặp
+[net] worker lỗi: worker 404 lặp
+[net] worker lỗi: worker 404 lặp
+[net] worker lỗi: worker 404 lặp
+[net] worker lỗi: worker 404 lặp
+[net] không có WELCOME sau 15000 ms (conn=connecting) — chuyển Khám phá, vẫn thử lại
+✔ worker câm (socket treo, không close/không needTicket) → vẫn hết 15 s là Khám phá + thử lại (122.4686ms)
+✔ WELCOME bình thường trong 2 s: KHÔNG đổi gì (live, không toast mất kết nối) (216.7394ms)
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+✔ worker.onerror (script 404) trước WELCOME: Khám phá + toast MỘT lần dù lỗi lặp lại (308.6556ms)
+✔ worker lỗi NẠP trước khi gửi tin nào → bị terminate/bỏ; lần thử kế dựng worker MỚI và nhận connect (49.3332ms)
+✔ worker ĐÃ gửi tin rồi mới lỗi: KHÔNG bị terminate (giữ hành vi cũ cho worker đang sống) (137.3286ms)
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+[net] không có WELCOME sau 15000 ms (conn=lost) — chuyển Khám phá, vẫn thử lại
+✔ worker lỗi nạp lặp lại: số worker dựng lại có trần (không sinh Worker mãi mãi) (522.9036ms)
+✔ C-2: SYS KICK(8) KHÔNG hiện banner "bị mời ra khỏi máy chủ", mở hộp #mpOver; đóng 4009 giữ hộp (11.2589ms)
+✔ C-2: "Đã hiểu" gọi location.reload() (màn đầu trở lại, "Chơi một mình" bị khoá bởi hp3d.playtimeOver) (2.5068ms)
+✔ C-2: đóng 4009 ngay sau OVER (SYS KICK 8 không tới) vẫn phải có hộp phủ #mpOver (1.0918ms)
+✔ C-2: KICK vì lý do KHÁC vẫn giữ banner chung như cũ (1.0617ms)
+✔ chat stays in RAM; report context has 30/90 day bounds (3.391ms)
+✔ private evidence preserves audience and omits street location; reporter IP expires (0.671ms)
+✔ report metadata expires in 365 days; dismissed reports 90 days; IP 30 days (0.4828ms)
+✔ age stores a band, not birth year; solo discloses local age and progress keys (3.8841ms)
+✔ erasure covers account and Supabase identity; withdrawal deletes detailed sessions; retention online only (8.0389ms)
+✔ không email / điện thoại / mailto; link "Về trang chơi" ghi hp3d.navIntent (bootguard không đếm là tải lại) (1.3326ms)
+[net] join lỗi proto_mismatch 409
+[net] join lỗi proto_mismatch 409
+[net] join lỗi proto_mismatch 409
+✔ 409 serverProto = PROTO_VERSION - 1 (máy chủ CŨ): báo máy chủ bản cũ, KHÔNG nút tải lại, hẹn thử lại ~60 s (47.6674ms)
+[net] join lỗi proto_mismatch 409
+✔ serverProto = PROTO_VERSION + 1 (máy chủ MỚI hơn): giữ nguyên banner tải lại như cũ (2.1517ms)
+✔ 409 không có serverProto (không rõ): giữ nguyên banner tải lại như cũ (12.2926ms)
+✔ SYS.RELOAD arg = PROTO_VERSION - 1 + close 4004: báo máy chủ cũ, không banner tải lại, hẹn ~60 s (1.7122ms)
+✔ SYS.RELOAD arg = PROTO_VERSION + 1 (máy chủ MỚI hơn): giữ banner tải lại (0.6504ms)
+✔ quán retry preserves the request ID while uncertain, clears it after definitive failure (2.4347ms)
+✔ quán keeps a pending receipt across a temporary 503 (0.4567ms)
+✔ D3-24: quest HTTP uses resolved session token; pending intent stays quiet, changed revision publishes state (25.3701ms)
+✔ PHRASE_GROUPS: 7 nhóm, phủ đúng 1..44 một lần, theo thứ tự (2.0587ms)
+✔ displayText: tiếng Việt giữ nguyên chữ nhận được (0.2909ms)
+✔ displayText: giao diện tiếng Anh + câu soạn sẵn → bản en (0.4758ms)
+✔ displayText: câu KHÔNG phải soạn sẵn thì giữ nguyên cả khi giao diện tiếng Anh (0.3513ms)
+✔ displayText: NFD và khoảng trắng thừa vẫn nhận ra câu soạn sẵn (0.2481ms)
+✔ modeNoteKey: chỉ PRESET với lý do 1–6 mới có lời giải thích (0.2229ms)
+✔ mọi khoá i18n bảng câu có thể dùng đều có trong CẢ từ điển vi và en (2.3058ms)
+✔ public form returns ephemeral birth year and valid bounded PoW, never ageBand override (60.7143ms)
+✔ public form refuses under16 and closed registration; cancel creates no proof (1.8729ms)
+✔ C-4: mọi nút trong #chatForm giữ vùng chạm ≥ 44 × 44 px dù ô nhập bị ẩn (PRESET) (3.6657ms)
+✔ C-5: #questPanel bị ẩn khi #chatBox mở VÀ bảng câu đang hiện — không chỉ trong media query điện thoại (1.5535ms)
+✔ C-7: #privacyLink ở màn tiêu đề cao ≥ 44 px (C-10: trước chỉ 16 px) (0.3387ms)
+✔ C-7: liên kết Chính sách dữ liệu trong hộp khai tuổi cao ≥ 44 px (0.2202ms)
+✔ C-7: #privacyLink trong index.html mở tab mới an toàn (target=_blank + rel=noopener) (0.2334ms)
+✔ C-8: nút "Đổi nhóm tuổi" trong bảng 👥 cao ≥ 44 px (0.174ms)
+✔ Opus: màn tiêu đề cuộn được và tràn thì bắt đầu từ trên (1280×720 không đẩy link chính sách ra ngoài màn hình) (0.1617ms)
+✔ RELOAD_LOOP giữ đúng hợp đồng: 3 lần / 3 phút / ổn định 2 phút / khoá sessionStorage (2.1516ms)
+✔ lần khởi động đầu tiên: thêm nowMs, chưa phải vòng lặp (0.8135ms)
+✔ đủ MAX mốc trong cửa sổ → loop = true (đúng bằng MAX cũng tính) (0.1622ms)
+✔ MAX − 1 mốc trong cửa sổ → chưa loop (0.1136ms)
+✔ cửa sổ là nửa mở (nowMs − WINDOW_MS, nowMs]: mốc đúng biên cũ bị loại (0.1139ms)
+✔ mốc quá cũ rơi khỏi cửa sổ → không còn tính là vòng lặp (0.098ms)
+✔ starts không phải mảng → coi như [] (0.2078ms)
+✔ phần tử rác trong mảng bị bỏ qua (không phải số hữu hạn) (0.1765ms)
+✔ KHÔNG sửa mảng đầu vào và trả về mảng mới (0.1605ms)
+✔ opts riêng thay MAX/WINDOW_MS; opts thiếu trường thì lấy mặc định (0.2245ms)
+✔ bốn lần liên tiếp: lần 3 bật cờ, lần 4 vẫn bật (0.156ms)
+✔ C-3: khoá + cửa sổ của dấu điều hướng (0.0895ms)
+✔ C-3: intentFresh — mốc ≤ 15 giây là điều hướng có ý định, cũ hơn/tương lai/rác thì không (0.2083ms)
+✔ C-3: bootguard đọc + XOÁ dấu điều hướng TRƯỚC recordBoot và chỉ nạp game khi dấu còn hạn (1.2009ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\remote_avatars.test.mjs (876.627ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\remote_feel.test.mjs (864.9118ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\remote_look.test.mjs (849.1883ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\remote_pose.test.mjs (1745.5337ms)
+✔ lòng đường / vỉa hè / ngoài đường theo bề rộng cấp phố (xsection) (1.4882ms)
+✔ bề rộng riêng của way (w, sw) được tôn trọng; sw = 0 không có vỉa (1.676ms)
+✔ cấp lạ coi như r (đúng quy ước xsection) (0.2431ms)
+✔ opts.skip bỏ đường cầu nâng theo chỉ số way (Set / hàm / mảng) (0.4187ms)
+✔ ô lưới tuỳ chọn vẫn cho cùng phân loại mặt đường (0.2519ms)
+✔ ổ gà CHỈ trên r/w/h, không trên p/s/t (5.9419ms)
+✔ ổ gà tất định: cùng (x, z) → cùng số; hai probe cùng dữ liệu → cùng kết quả (5.2112ms)
+✔ potholesNear: ghi out [{x,z,r,depth}], trả số ổ, tâm nằm trên lòng phố nhỏ (0.8083ms)
+✔ mật độ ổ gà xấp xỉ 1 ổ/40 m làn trên phố nhỏ (1.1137ms)
+✔ ổ gà bám toạ độ âm và đường chéo, không phụ thuộc điểm truy vấn lân cận (1.0828ms)
+✔ ROADS_DT thật: dựng lưới ≤ 150 ms, mọi đỉnh tim đường là road (15.8148ms)
+✖ ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố nhỏ thật (52.4095ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/roleplay_wardrobe.test.mjs:9:26
+
+Node.js v24.15.0
+✖ tests\net\roleplay_wardrobe.test.mjs (1443.1003ms)
+✔ live im lặng > RX_TIMEOUT_MS → đóng cục bộ, onLost → wait → resuming (RESUME như close thật) (40.2555ms)
+✔ mọi khung VÀO gia hạn watchdog: background nhưng frame còn tới thì không cắt (5.0244ms)
+✔ guest gửi ageBand trong body, không gửi ngày/năm sinh, và lưu account mang ageBand (3.0196ms)
+✔ guest không có ageBand thì bỏ hẳn trường (máy chủ trả age_band_required) (0.2202ms)
+✔ setAgeBand: refresh trước, POST /v1/account/age {accessToken, ageBand}, lưu account mới vào kho (1.1169ms)
+✔ setAgeBand: u12 bị 403 age_blocked — trả lỗi nguyên vẹn (máy chủ vẫn là nơi lưu) (0.2089ms)
+✔ setAgeBand: nâng nhóm khi đã khai → 403 age_change_denied, account trên máy không đổi (0.2619ms)
+✔ setAgeBand: access hết hạn sớm (401) → làm mới một lần rồi thử lại (0.3866ms)
+✔ setAgeBand: tab khác xoay vòng token trong lúc gửi → giữ token MỚI của kho (0.4129ms)
+✔ i18n: đủ chuỗi D0-8 + D0-9 ở vi và en (0.453ms)
+✔ hai tab: tab cũ nhận token mới trong kho, không bị thu hồi tài khoản (3.4382ms)
+✔ hai tab refresh cùng một lúc: cả hai đều thành công (bên thua 409 đọc lại kho) (1.3199ms)
+✔ 409 refresh_race: chờ rồi đọc lại kho, không gửi lại token cũ (803.6001ms)
+✔ 401 khi kho đã có token mới hơn: giữ nguyên kho, không xoá đăng nhập của tab khác (1.3518ms)
+✔ 401 khi kho vẫn giữ đúng token hỏng: xoá kho, hasAccount = false (hành vi cũ) (0.3938ms)
+✔ một tab: guest → refresh → join giữ nguyên hành vi (4.6394ms)
+✔ setItem hỏng: lần refresh sau dùng token trong RAM, không nhận lại token cũ trong kho (3.1697ms)
+✔ 401 khi lần ghi token mới thất bại: kho cũ KHÔNG phải bản mới hơn (0.8888ms)
+✔ đã nhận token của tab khác rồi ghi hỏng: không nhận lại token vừa xoay vòng từ kho (0.3113ms)
+✔ tab khác ghi được token mới sau khi lần ghi của ta hỏng: vẫn nhận token đó (0.285ms)
+✔ installMode: installed > prompt > ios-hint > none (1.2687ms)
+✔ isIOS: iPhone/iPad/iPod + Macintosh cần maxTouchPoints > 1; js/vehfx.js gọi isIOS(navigator) (0.2073ms)
+✔ staticLink: bỏ hash cũ, gắn #khu= (link khu tĩnh, không bao giờ có toạ độ) (0.1723ms)
+✔ share: chơi một mình — 📍 mở hộp, chọn khu rồi tạo link #khu= (2.0589ms)
+✔ share.early: link #khu= hiện băng "Bạn được rủ tới" + nút Tới đó (0.5508ms)
+✔ share.early: link #meet= hỏi GET /v1/meet/:code (không token) rồi hiện tên khu (4.6003ms)
+✔ share.early: link hết hạn → câu mpErr_meet_not_found, vẫn vào thành phố bình thường (1.0036ms)
+✔ install.early: beforeinstallprompt → nút Cài; iOS → thẻ hướng dẫn MỘT lần; không fullscreen trên iOS (0.7646ms)
+✔ worker: KEYFRAME + ENTER, rồi P2 delta → tin "snap" giữ nguyên dạng và đúng vị trí (25.7501ms)
+✔ worker: KEYFRAME xoá bảng → bản ghi P2 cho slot cũ bị từ chối, không giao vị trí sai (8.8484ms)
+✔ worker: kết nối MỚI (socket mới) bắt đầu bảng P2 mới (4.4575ms)
+✔ parseInvite: #meet → mã Crockford 10 ký tự (bỏ gạch/khoảng, in hoa) (1.4517ms)
+✔ parseInvite: #khu chỉ nhận id có trong SPAWNS; hash khác → null (62.6784ms)
+✔ shareUrl: bỏ hash cũ, giữ query, gắn #meet= (0.5255ms)
+✔ createSocial: gắn Bearer, đường dẫn + thân JSON của bạn bè/chặn/prefs/xác nhận (0.9709ms)
+✔ createSocial: link hẹn — tạo/kê khai/huỷ, resolve KHÔNG gửi token (0.406ms)
+✔ createSocial: lỗi mạng/không có token KHÔNG ném (0.1866ms)
+✔ session.join gửi meet/place khi có; accessToken trả token còn hạn (1.8058ms)
+✔ D1-13: CAPS sau READY + sau RESUMED; OK mở xã hội; join mang meet; sự kiện 10–15 và kênh 3/4/5 (11.4319ms)
+✔ D1-13: máy chủ cũ trả UNSUPPORTED → xã hội tắt + dòng hệ thống socialOff (8.3565ms)
+✔ D1-13: sendDm/sendBench gửi đúng kênh, NFC + cắt 140 điểm mã; action/emote trả mã (3.9845ms)
+✔ solo opening control follows an NPC closing while its conversation remains open (24.0675ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\sweep_park_spawn.test.mjs (894.4334ms)
+✔ TAKEOVER (bonus=false) sau khi client đi lệch 6 m: snap về anchor, STATE đầu được Validator nhận, không CORRECT (4299.9057ms)
+✔ takeover lệch 0,3 m (≤ 0,5 m): giữ nguyên chỗ cũ, không G.place, STATE đầu vẫn được nhận (16.8695ms)
+✔ takeover lệch > REJOIN_SNAP_M vẫn snap + báo mpMoved như cũ (15.4084ms)
+✔ WELCOME đầu tiên (chưa từng live) vẫn luôn đặt theo spawn máy chủ, không toast (15.2168ms)
+✔ TOUCH: đúng hằng số §0.1 và đóng băng (1.9809ms)
+✔ zoneOf: dải trên cùng là UI; nửa trái joy; nửa phải cam (0.1871ms)
+✔ zoneOf: hình chữ nhật HUD, biên tính là TRONG (0.1089ms)
+✔ joyVector: hướng, kẹp bán kính, vùng chết, cờ chạy (0.2111ms)
+✔ autoRunStep: giữ đẩy lên ≥ 0,9 đủ 1 s mới khoá; kéo lùi mở khoá (0.1241ms)
+✔ autoRunStep: thả tay (fwd dưới ngưỡng) đếm lại, mốc 0 vẫn là mốc thật (0.0726ms)
+✔ contextKey: đúng bảng khoá §D1-14 (0.1004ms)
+✔ throttleFromSlider: chết 8 %, tuyến tính tới 1 ở 40 %, kẹp, đúng dấu (0.0997ms)
+✖ js/ui/touch.js: early()/init() không ném khi DOM tối thiểu (node) (10.2639ms)
+✔ index.html + css/touch.css + js/ui/touch.js: đủ khối điều khiển §D1-14 (9.5261ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\traffic16_review.test.mjs (664.0861ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\net\traffic16_sim.test.mjs (592.7898ms)
+✔ D3-30: T11 hint and voucher action use canonical Yen lake desk in both languages (9.0767ms)
+✔ bảng hằng số §2.11 đúng nguyên văn và đóng băng (1.7804ms)
+✔ gripMul: khô 1, ướt ×0,75, thuyền không trơn, kẹp 0..1 và chịu rác (0.2567ms)
+✔ xe máy: nghiêng dẫn lái + đánh lái nghịch rồi vào cua đúng dấu (1.6617ms)
+✔ xe máy: tốc độ thấp vẫn bẻ lái được (trộn mô hình xe đạp) (0.1651ms)
+✔ xích lô: gần như không nghiêng nhưng vẫn lái (0.3498ms)
+✔ trơn mưa: trần nghiêng và trần gia tốc ngang nhỏ hơn, slip ≈ 0,84 khi bẻ hết lái ở 16 m/s (0.9168ms)
+✔ slip khi xin phanh quá độ bám; phanh trong giới hạn thì 0 (0.2547ms)
+✔ chúi khi phanh, ngóc khi ga; phẳng thì bump = 0 tuyệt đối (0.625ms)
+✔ nhún bó vỉa: bump theo đạo hàm độ cao bánh, heave đi theo mặt đường (0.4869ms)
+✔ số 4 cấp: sang số đúng ngưỡng, rpm rơi ≥ rpmShiftDrop ngay bước sang số (1.3045ms)
+✔ số: hysteresis xuống số và rpm liên tục trong một số (0.1691ms)
+✔ cvt: gear 1, không bao giờ shift, rpm đơn điệu không giảm khi tăng tốc (0.3114ms)
+✔ thuyền: waveHeight tất định, đúng biên độ theo open (1.7774ms)
+✔ thuyền: 4 phao cho pitch/roll/heave; mũi ngóc thêm theo tốc độ (1.9064ms)
+✔ dt kẹp vào (0, 0,05]; dt ≤ 0 không đổi trạng thái; trả chính st (0.5853ms)
+✔ tất định: hai trạng thái giống nhau cho cùng kết quả sau 120 bước (0.6118ms)
+✔ đầu vào rác không làm NaN lan vào trạng thái (0.401ms)
+✔ chi phí: stepFeel ≤ 5 µs/lần (node, máy dev) (9.7748ms)
+✔ thuyền: latMax/brakeMax luôn là số hữu hạn (Opus duyệt D1-3: bản đầu cho NaN vì FEEL.boat không có g/leanMax) (0.2747ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/vehicles_feel.test.mjs:8:57
+
+Node.js v24.15.0
+✖ tests\net\vehicles_feel.test.mjs (330.5909ms)
+✔ voice starts only with explicit config; repeated policy cannot create a WS feedback loop (2.2212ms)
+✔ voice policy revocation fails closed without trusting a local age or permission claim (0.2388ms)
+✔ Opus munging requests FEC-compatible DTX and twenty millisecond minimum (0.3198ms)
+✔ Cloudflare uses server SDP operations and closes every connection on teardown (1.3621ms)
+[D1-16] js/ui/wheel.js gzip -9 = 5100 bytes (raw 14508 ) · dữ liệu + hàm THUẦN = 1160
+✔ ngân sách: JS D1-16 ≤ 5 KB gzip (mục tiêu 1.6 KB — xem specGaps) (3.9397ms)
+✔ WHEEL_SECTORS: đúng 8 khu, đúng thứ tự, nhãn vi/en khớp i18n (1.2629ms)
+✔ WHEEL_SECTORS: câu 1–38 xuất hiện đúng một lần, 39–44 không có (0.3756ms)
+✔ WHEEL_SECTORS: khu Cử chỉ / Gần đây có phrases null; cờ emotes/recent đúng (0.1876ms)
+✔ sectorAt: 0 = trên, tăng theo chiều kim đồng hồ, vùng chết → −1 (0.219ms)
+✔ pushRecent: mới lên đầu, không trùng, tối đa 8, không sửa mảng gốc (0.2946ms)
+✔ itemFrom: câu/cử chỉ hợp lệ, chơi một mình bỏ câu, mã lạ → null (0.4003ms)
+✔ giao diện: #wheel có data-hud; chơi một mình chỉ hiện Cử chỉ + Gần đây (1.7035ms)
+✔ giao diện: bảng 💬 có MỘT mục #wheelEmotes với đủ 24 nút cử chỉ (0.7012ms)
+✔ css/wheel.css: nút ≥ 48 px, chặn callout/menu hệ thống trên 💬 và bánh xe (3.0518ms)
+✔ giao diện: online có đủ 8 khu; chạm khu Chào hỏi → 8 câu, chạm câu → chat.sendPhrase (0.8828ms)
+✔ giao diện: khu Gần đây lấy từ hp3d.recent (mới nhất trước) (0.5786ms)
+✔ giao diện: lưới cử chỉ trong bánh xe gửi cử chỉ; cử chỉ sai chế độ bị khoá (0.5733ms)
+✔ giao diện: 24 nút trong #wheelEmotes cũng gửi cử chỉ như bánh xe (0.1731ms)
+✔ bàn phím: V mở giữa màn, 1–8 chọn khu, 1–9/0 chọn mục, Esc đóng; không mở khi đang gõ (4.2474ms)
+✔ cảm ứng: giữ 💬 400 ms → bánh xe tại ngón; trượt lên khu 1, dừng 150 ms → 8 câu; thả → gửi (686.9521ms)
+✔ cảm ứng: chạm nhanh 💬 (nhả trước 400 ms) KHÔNG mở bánh xe — click cũ mở lưới câu (462.9381ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13
+export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+                                                                           ^
+
+ReferenceError: window is not defined
+    at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/xe2.test.mjs:12:28
+
+Node.js v24.15.0
+✖ tests\net\xe2.test.mjs (417.3462ms)
+ℹ tests 371
+ℹ suites 0
+ℹ pass 343
+ℹ fail 28
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18551.0967
+
+✖ failing tests:
+
+test at tests\net\audio_feel.test.mjs:41:1
+✖ setVehicleFeel(null): cao độ máy y HỆT công thức cũ (34 + 78·engine, làm mượt dt·4) (0.7378ms)
+  AssertionError [ERR_ASSERTION]: engine 0.2: 0 ≉ 40.64
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/audio_feel.test.mjs:47:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\net\audio_feel.test.mjs:51:1
+✖ feel theo rpm: sang số làm cao độ máy tụt ≥ 15 % (0.1976ms)
+  AssertionError [ERR_ASSERTION]: bám rpm cao (0)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/audio_feel.test.mjs:55:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\net\audio_feel.test.mjs:62:1
+✖ slip → rít lốp > 0 (0.1336ms)
+  AssertionError [ERR_ASSERTION]: squeal 0
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/audio_feel.test.mjs:65:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\net\audio_feel.test.mjs:70:1
+✖ bump 0,5 → +1 tiếng "cộc"; chưa đủ 0,125 s thì không thêm (0.3839ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/audio_feel.test.mjs:74:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\net\audio_feel.test.mjs:79:1
+✖ vehfx + potholes nạp được trong node và có init/early/probe (122.4219ms)
+  ReferenceError: window is not defined
+      at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/audio_feel.test.mjs:80:14)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\net\audio_feel.test.mjs:88:1
+✖ vehfx: đưa feel vào audio, rung khi bump (≤4/s), FOV nới +8° rồi về gốc (0.9556ms)
+  ReferenceError: window is not defined
+      at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/audio_feel.test.mjs:80:14)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\net\durtext.test.mjs:1:1
+✖ tests\net\durtext.test.mjs (3144.0285ms)
+  'test failed'
+
+test at tests\net\economy_vehicle.test.mjs:1:1
+✖ tests\net\economy_vehicle.test.mjs (641.2748ms)
+  'test failed'
+
+test at tests\net\emote_anim.test.mjs:50:1
+✖ character: playEmote/tickEmote/emoteId/stopEmote trên bộ xương thật (11 xương) (51.8269ms)
+  ReferenceError: window is not defined
+      at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/emote_anim.test.mjs:51:28)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\net\entrypoint.test.mjs:97:1
+✖ js/assets.js: LD filters distant hints and preserves entry priority (94.3875ms)
+  ReferenceError: window is not defined
+      at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async run (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/entrypoint.test.mjs:114:5)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/entrypoint.test.mjs:119:22)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\net\fixride.test.mjs:1:1
+✖ tests\net\fixride.test.mjs (383.9281ms)
+  'test failed'
+
+test at tests\net\gamehooks.test.mjs:232:1
+✖ js/dot1.js: initDot1Early/initDot1 gọi được với ctx giả (khung), không ném (108.854ms)
+  ReferenceError: window is not defined
+      at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/gamehooks.test.mjs:233:16)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\net\gamehooks.test.mjs:243:1
+✖ js/dot1.js: có net → nạp động ui/friends và gọi init(ctx) sau khi thế giới xong (0.2908ms)
+  ReferenceError: window is not defined
+      at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/gamehooks.test.mjs:233:16)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\net\n1_remote.test.mjs:1:1
+✖ tests\net\n1_remote.test.mjs (1819.5165ms)
+  'test failed'
+
+test at tests\net\n1_rig.test.mjs:1:1
+✖ tests\net\n1_rig.test.mjs (688.5671ms)
+  'test failed'
+
+test at tests\net\nametags.test.mjs:1:1
+✖ tests\net\nametags.test.mjs (1698.7565ms)
+  'test failed'
+
+test at tests\net\remote_avatars.test.mjs:1:1
+✖ tests\net\remote_avatars.test.mjs (876.627ms)
+  'test failed'
+
+test at tests\net\remote_feel.test.mjs:1:1
+✖ tests\net\remote_feel.test.mjs (864.9118ms)
+  'test failed'
+
+test at tests\net\remote_look.test.mjs:1:1
+✖ tests\net\remote_look.test.mjs (849.1883ms)
+  'test failed'
+
+test at tests\net\remote_pose.test.mjs:1:1
+✖ tests\net\remote_pose.test.mjs (1745.5337ms)
+  'test failed'
+
+test at tests\net\roadprobe.test.mjs:184:1
+✖ ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố nhỏ thật (52.4095ms)
+  AssertionError [ERR_ASSERTION]: truy vấn 2.631 µs > 2 µs
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/roadprobe.test.mjs:198:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\net\roleplay_wardrobe.test.mjs:1:1
+✖ tests\net\roleplay_wardrobe.test.mjs (1443.1003ms)
+  'test failed'
+
+test at tests\net\sweep_park_spawn.test.mjs:1:1
+✖ tests\net\sweep_park_spawn.test.mjs (894.4334ms)
+  'test failed'
+
+test at tests\net\touchmath.test.mjs:137:1
+✖ js/ui/touch.js: early()/init() không ném khi DOM tối thiểu (node) (10.2639ms)
+  ReferenceError: window is not defined
+      at file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/js/device.js:13:76
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-s30-jobs/tests/net/touchmath.test.mjs:138:15)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\net\traffic16_review.test.mjs:1:1
+✖ tests\net\traffic16_review.test.mjs (664.0861ms)
+  'test failed'
+
+test at tests\net\traffic16_sim.test.mjs:1:1
+✖ tests\net\traffic16_sim.test.mjs (592.7898ms)
+  'test failed'
+
+test at tests\net\vehicles_feel.test.mjs:1:1
+✖ tests\net\vehicles_feel.test.mjs (330.5909ms)
+  'test failed'
+
+test at tests\net\xe2.test.mjs:1:1
+✖ tests\net\xe2.test.mjs (417.3462ms)
+  'test failed'

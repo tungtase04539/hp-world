@@ -33,6 +33,7 @@ import './audio_game.js';
 audio.configureFiles(TIER);
 import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/index.js';
+import { initDiscover } from './discover.js';
 import { initGameHUD } from './ui/game-hud.js';
 import { initPhone } from './phone/registry.js';
 import { initHome } from './home.js';
@@ -287,6 +288,9 @@ const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
+// The adapter is still idle on the title screen; online mode is selected later.
+// Production jobs need their content before world NPCs are built.
+const QUEST3_ON = !!net || (qaAllowed() && params.get('quest3') === '1');
 const NPC4_ON = qaAllowed() && new URLSearchParams(location.search).get('npc4') === '1';
 let quest3Content = null;
 try {
@@ -868,6 +872,7 @@ else if (net) {
 }
 initDevicePhone({ pState, releaseKeys });
 initLife(gameCtx);
+initDiscover(gameCtx);
 initEconomy(gameCtx);
 initClubs(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
@@ -1478,6 +1483,7 @@ window.__hp = {
 const horizonCity = createHorizonCity(scene,world);
 window.__hp.horizonCity = horizonCity;
 if (qaAllowed()) {
+  Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
   window.__hp.camYaw = () => cam.yaw;
   window.__hp.camDist = () => cam.dist;
   window.__hp.input = input;                           // đối tượng input đang dùng

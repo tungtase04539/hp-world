@@ -98,6 +98,7 @@ export function createQuanApp(){
    if(!alive)return;
    if(uncertain){render();notify(message(r.error));return;}
    if(!r.ok){render();notify(message(r.error));return;}
+   if(b.kind==='open')document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:'cho_sat'}}));
    if(b.kind==='open')ctx.game?.resident?.signal('quan:opened');
    if(b.kind==='cook')ctx.game?.resident?.signal('quan:cooked');
    if(b.kind==='eat')ctx.game?.completeFood?.();await refresh();

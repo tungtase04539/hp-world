@@ -40,7 +40,7 @@ test('site rewrite retains email and supports future main domain',()=>{
  assert.equal(rewriteSiteUrls(src,{url:'https://phocang.app/'}),src);assert.match(soloPage('terms'),/renderDemoPage\('terms'\)/);assert.match(read('js/brand_config.js'),/terms: 'terms.html'/);
 });
 test('public content overrides require QA; netprobe is not published',()=>{
- assert.match(read('js/main.js'),/QUEST3_ON = qaAllowed\(\) &&/);assert.match(read('js/lm/registry.js'),/return qaAllowed\(\) \?/);
+ assert.match(read('js/main.js'),/QUEST3_ON = !!net \|\| \(qaAllowed\(\) &&/);assert.match(read('js/lm/registry.js'),/return qaAllowed\(\) \?/);
  assert.ok(!JSON.parse(read('tools/pages_manifest.json')).include.some(x=>x.glob==='netprobe.html'));assert.doesNotMatch(makeHeaders(),/immutable/);
 });
 test('SW waits for old tabs then deletes only obsolete hpworld caches',async()=>{
