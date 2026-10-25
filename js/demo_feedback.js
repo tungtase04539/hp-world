@@ -8,6 +8,11 @@ const DAY = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0,10);
 export function redactDiagnostic(v) {
   return cleanDiagnostic(v);
 }
+export function safeFeedbackDiagnostics(logs, lastError) {
+  const sensitive=/(?:chat|voice|mic|\bdm\b|recovery|token|password|secret|bearer)/i;
+  return {logs:logs.filter(v=>!sensitive.test(v)).slice(-50).map(redactDiagnostic),
+    lastError:sensitive.test(lastError)?'':redactDiagnostic(lastError)};
+}
 export function createEventQueue() {
   let enabled = false, events = []; const start=performance.now();
   return {
@@ -18,55 +23,143 @@ export function createEventQueue() {
   };
 }
 
+// The feedback endpoint has no idempotency key. Keep one request in flight and
+// require an explicit choice before repeating a request with an unknown outcome.
+export function createFeedbackSubmit({ request, capture, online }) {
+  let sending = false, uncertain = false;
+  return {
+    get sending() { return sending; },
+    get uncertain() { return uncertain; },
+    async submit(draft, allowRepeat = false) {
+      if (sending) return { state: 'busy' };
+      if (uncertain && !allowRepeat) return { state: 'uncertain' };
+      if (!online()) return { state: 'offline' };
+      const description = draft.description.trim();
+      const steps = draft.steps.trim();
+      if (!description || !['bug', 'idea', 'other'].includes(draft.kind)) return { state: 'invalid' };
+      const combined = steps ? `${description}\n\n${lang === 'en' ? 'Steps to reproduce' : 'Bước tái hiện'}:\n${steps}` : description;
+      if (combined.length > 2000) return { state: 'too_long' };
+      sending = true;
+      try {
+        let screenshot = null;
+        if (draft.withImage) {
+          try { screenshot = await capture(); } catch { return { state: 'image_failed' }; }
+          if (!screenshot) return { state: 'image_failed' };
+        }
+        if (!online()) return { state: 'offline' };
+        let result;
+        try { result = await request({kind:draft.kind,description:combined,screenshot,diagnostics:draft.diagnostics()}); }
+        catch { uncertain = true; return { state: 'uncertain' }; }
+        if (result?.ok && result.id != null) { uncertain = false; return { state: 'sent', id:result.id }; }
+        const error = String(result?.error || 'network');
+        if (result?.ok || !['bad_request','unauthorized','account_inactive','rate_limited','image_too_large','image_invalid','image_type','consent_required'].includes(error)) {
+          uncertain = true;
+          return { state:'uncertain', error };
+        }
+        uncertain = false;
+        return { state:'rejected', error };
+      } finally { sending = false; }
+    },
+  };
+}
+
 export function initDemoFeedback(ctx) {
+  if (ctx.solo || !ctx.net) return null;
   const releaseKeys=ctx.releaseKeys ?? (()=>{});
   const net = ctx.net, queue = createEventQueue(), logs = diagnosticState.logs;
   const sessionId = crypto.randomUUID();
-  let busy = false, ready = false, surveyShown = false, consentEpoch=0;
+  let ready = false, surveyShown = false, consentEpoch=0;
   let version = 'dot3q-D2-local';
   const call = (path, method, body) => net?.demo?.(path,method,body) ?? Promise.resolve({ ok: false, error: 'offline' });
+  const draft = {kind:'bug',description:'',steps:'',withImage:true};
+  const submitter = createFeedbackSubmit({request:body=>call('feedback','POST',body),capture,online:()=>net?.online===true});
+  let feedbackMessage='';
   const record = recordDiagnostic;
   // Keep diagnostic codes only: never copy player chat or arbitrary console objects.
   record('demo_ui_ready');
   const el = (tag, text, parent) => { const n = document.createElement(tag); if (text) n.textContent = text; parent?.appendChild(n); return n; };
-  const button = (parent,text,fn) => { const n = el('button',text,parent); n.type = 'button'; n.onclick = fn; return n; };
+  const button = (parent,text,fn) => { const n = el('button',text,parent); n.type = 'button'; n.classList.add('pc-btn'); n.onclick = fn; return n; };
   const launcher = button(document.getElementById('topRight') || document.body,copy('Góp ý / Báo lỗi','Feedback / Report bug'),() => open());
   launcher.id = 'demoFeedbackButton';
-  const panel = el('dialog',null,document.body); panel.id = 'demoFeedbackDialog';
+  const panel = el('dialog',null,document.body); panel.id = 'demoFeedbackDialog';panel.classList.add('pc-dialog','pc-kit');
   const voiceNotice=el('div'); wireVoiceEvidence(ctx,voiceNotice);
-  const status = () => el('p','',panel);
+  const status = () => { const n=el('p','',panel); n.setAttribute('role','status'); n.setAttribute('aria-live','polite'); return n; };
   const input = (title, tag = 'input') => {
     const label = el('label',title,panel), n = el(tag,null,label);
+    label.classList.add('pc-field');n.classList.add('pc-input');
     if (tag === 'textarea') n.maxLength = 2000;
     return n;
   };
   function open() {
     releaseKeys();
     if (panel.open) panel.close(); panel.replaceChildren();
-    el('h2',copy('Góp ý Phố Cảng','Pho Cang feedback'),panel);
+    const title=el('h2',copy('Góp ý Phố Cảng','Pho Cang feedback'),panel);
+    title.id='demoFeedbackTitle';panel.setAttribute('aria-labelledby',title.id);
     button(panel,copy('Đóng','Close'),() => panel.close());
     const kind = input(copy('Loại','Category'),'select');
     for (const [value,vi,en] of [['bug','Lỗi','Bug'],['idea','Ý tưởng','Idea'],['other','Khác','Other']]) { const o=el('option',copy(vi,en),kind); o.value=value; }
+    kind.value=draft.kind;kind.onchange=()=>{draft.kind=kind.value;};
     const description = input(copy('Mô tả','Description'),'textarea');
-    el('p',copy('Gửi kèm ảnh game nén, vị trí/hướng nhìn, phiên bản, TIER/GPU, tối đa 50 mã nhật ký và lỗi JS gần nhất. Không gửi nội dung chat/giọng. Giữ 30 ngày.','Includes compressed game image, pose, version, TIER/GPU, up to 50 diagnostic entries and latest JS error. No chat/voice. Kept 30 days.'),panel);
-    const note = status();
-    const send = button(panel,copy('Gửi góp ý','Send feedback'),async () => {
-      if (!description.value.trim() || busy) return;
-      busy = true; send.disabled = true;
+    description.id='feedbackDescription';
+    description.value=draft.description;description.oninput=()=>{draft.description=description.value;};
+    const steps = input(copy('Bước tái hiện (nếu có)','Steps to reproduce (if any)'),'textarea');
+    steps.id='feedbackSteps';
+    steps.value=draft.steps;steps.oninput=()=>{draft.steps=steps.value;};
+    const imageLabel=el('label','',panel), imageCheck=el('input',null,imageLabel);
+    imageLabel.classList.add('pc-switch');
+    imageCheck.type='checkbox';imageCheck.checked=draft.withImage;
+    imageLabel.append(document.createTextNode(copy(' Kèm ảnh màn hình game',' Include game screenshot')));
+    imageCheck.onchange=()=>{draft.withImage=imageCheck.checked;};
+    el('p',copy('Khi gửi: kèm vị trí/hướng nhìn, phiên bản, TIER/GPU, tối đa 50 mã chẩn đoán và lỗi JS gần nhất; ảnh chỉ khi chọn. Không nhập chat, mật khẩu, mã khôi phục hay thông tin nhạy cảm. Giữ 30 ngày.','On send: includes pose, version, TIER/GPU, up to 50 diagnostic codes and latest JS error; image only if selected. Do not enter chat, passwords, recovery codes or sensitive details. Kept 30 days.'),panel);
+    const note = status();note.id='feedbackSendStatus';
+    note.textContent=feedbackMessage || (submitter.uncertain?copy('Kết quả lần gửi trước chưa rõ. Gửi lại có thể tạo bản trùng.','Previous result is unknown. Sending again may create a duplicate.'):'');
+    const send = button(panel,submitter.uncertain?copy('Gửi lại (có thể trùng)','Send again (may duplicate)'):copy('Gửi góp ý','Send feedback'),async () => {
+      if (submitter.sending) return;
+      const allowRepeat=submitter.uncertain;
+      draft.kind=kind.value;draft.description=description.value;draft.steps=steps.value;draft.withImage=imageCheck.checked;
+      const submittedText=draft.description, submittedSteps=draft.steps;
+      send.disabled = true;
+      feedbackMessage=copy('Đang gửi…','Sending…');note.textContent=feedbackMessage;
       try {
-        const screenshot = await capture();
-        const p = ctx.pState.pos;
-        const r = await call('feedback','POST',{ kind:kind.value,description:description.value,screenshot,
-          diagnostics:{ version,tier:ctx.tier,gpu:window.__hp?.gpu ?? '',logs,lastError:diagnosticState.lastError,position:{x:p.x,y:p.y,z:p.z,yaw:ctx.cam.yaw} } });
-        note.textContent = r.ok ? copy('Đã gửi. Cảm ơn bạn!','Sent. Thank you!') : copy('Chưa gửi được. Vui lòng thử lại sau.','Could not send. Please retry later.');
-        if (r.ok) description.value = '';
-      } finally { busy = false; send.disabled = false; }
+        const r=await submitter.submit({...draft,diagnostics:()=>{
+          const p=ctx.pState.pos;
+          return {version,tier:ctx.tier,gpu:redactDiagnostic(window.__hp?.gpu ?? ''),
+            ...safeFeedbackDiagnostics(logs,diagnosticState.lastError),position:{x:p.x,y:p.y,z:p.z,yaw:ctx.cam.yaw}};
+        }},allowRepeat);
+        const messages={
+          sent:copy('Đã gửi. Cảm ơn bạn!','Sent. Thank you!'),
+          busy:copy('Đang gửi, vui lòng chờ.','Sending, please wait.'),
+          offline:copy('Chưa kết nối. Bản nháp còn trong phiên này; hãy bấm Gửi khi online.','Offline. Draft stays in this session; press Send when online.'),
+          invalid:copy('Vui lòng nhập mô tả.','Please enter a description.'),
+          too_long:copy('Mô tả và bước tái hiện tối đa 2.000 ký tự.','Description and steps must fit within 2,000 characters.'),
+          image_failed:copy('Không chụp được ảnh. Thử lại hoặc bỏ chọn ảnh rồi bấm Gửi; nội dung vẫn còn.','Could not capture the image. Retry or uncheck image and send; your text is kept.'),
+          uncertain:copy('Kết quả chưa rõ. Máy chủ có thể đã nhận. Chỉ bấm Gửi lại nếu bạn chấp nhận có thể trùng.','Result unknown. The server may have received it. Send again only if you accept a possible duplicate.'),
+        };
+        const errors={bad_request:copy('Nội dung không hợp lệ; kiểm tra độ dài và ảnh.','Invalid content; check length and image.'),unauthorized:copy('Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi gửi.','Session expired. Sign in again before sending.'),account_inactive:copy('Tài khoản không hoạt động.','Account is inactive.'),rate_limited:copy('Gửi quá nhanh. Đợi một lúc rồi thử lại.','Too many requests. Wait and retry.'),image_too_large:copy('Ảnh quá lớn. Bỏ chọn ảnh hoặc thử lại.','Image too large. Uncheck image or retry.'),image_invalid:copy('Ảnh không hợp lệ. Bỏ chọn ảnh hoặc thử lại.','Image invalid. Uncheck image or retry.'),image_type:copy('Định dạng ảnh không được hỗ trợ.','Unsupported image format.')};
+        feedbackMessage=r.state==='rejected'?(errors[r.error]||copy('Chưa gửi được. Thử lại sau.','Could not send. Retry later.')):(messages[r.state]||messages.uncertain);
+        const liveNote=document.getElementById('feedbackSendStatus');if(liveNote)liveNote.textContent=feedbackMessage;
+        send.textContent=submitter.uncertain?copy('Gửi lại (có thể trùng)','Send again (may duplicate)'):copy('Gửi góp ý','Send feedback');
+        if(r.state==='sent'){
+          if(draft.description===submittedText){
+            draft.description='';
+            const active=document.getElementById('feedbackDescription');if(active?.value===submittedText)active.value='';
+          }
+          if(draft.steps===submittedSteps){
+            draft.steps='';
+            const active=document.getElementById('feedbackSteps');if(active?.value===submittedSteps)active.value='';
+          }
+        }
+      } finally {
+        const liveSend=document.getElementById('feedbackSendButton');
+        if(liveSend){liveSend.disabled=false;liveSend.textContent=submitter.uncertain?copy('Gửi lại (có thể trùng)','Send again (may duplicate)'):copy('Gửi góp ý','Send feedback');}
+      }
     });
+    send.id='feedbackSendButton';send.disabled=submitter.sending;
     button(panel,copy('Cài đặt dữ liệu / Xoá dữ liệu','Data settings / Delete data'),settings);
     button(panel,copy('Khảo sát cuối buổi','End-session survey'),survey);
     const links = el('div','',panel);
-    call('config').then(r => { for (const key of ['zalo','discord']) if (r[key]) {
-      try { const u=new URL(r[key]); if(u.protocol!=='https:') continue;
+    if(net?.online) call('config').then(r => { for (const key of ['zalo','discord']) if (r?.[key]) {
+      try { const u=new URL(r[key]); if(u.protocol!=='https:' || u.username || u.password) continue;
         const a=el('a',key==='zalo'?'Zalo':'Discord',links); a.href=u.href; a.target='_blank'; a.rel='noopener noreferrer'; } catch {}
     } });
     panel.showModal();
@@ -103,7 +196,7 @@ export function initDemoFeedback(ctx) {
       try {
         const r=await call('consent','POST',{enabled});
         if(r.ok) { queue.set(r.enabled); note.textContent=copy('Đã lưu lựa chọn.','Choice saved.'); }
-        else note.textContent=copy('Chưa lưu được. Chưa bật thu thập.','Could not save. Collection remains disabled.');
+        else note.textContent=copy('Chưa lưu được trên máy chủ. Thu thập đã dừng ở máy này; hãy thử lại khi online.','Server choice was not saved. Collection stopped on this device; retry when online.');
       }finally{changing=false;for(const b of controls)b.disabled=false;}
     };
     controls.push(button(panel,copy('Đồng ý bật','I agree: enable'),() => set(true)));
@@ -148,7 +241,7 @@ export function initDemoFeedback(ctx) {
       previous.copy(p);
     }
     if(flush>=15) {
-      flush=0;const events=queue.take();if(events.length) call('events','POST',{sessionId,events}).then(r=>{if(r.error==='consent_required')queue.set(false);});
+      flush=0;const events=queue.take();if(events.length && net?.online) call('events','POST',{sessionId,events}).then(r=>{if(r.error==='consent_required')queue.set(false);});
     }
     if(!ready && net?.online && elapsed>=nextConsent) { ready=true;nextConsent=elapsed+30;const epoch=consentEpoch;call('consent').then(r => { if(epoch!==consentEpoch)return;if(r.ok) {queue.set(r.enabled);if(!r.enabled) settings();} else ready=false; }); }
   });
