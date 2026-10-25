@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from 'node:crypto';
-import { checkNickname, analyzeChat } from '../../../js/shared/textfilter.js';
+import { checkNickname, analyzeChat, isPhoneDigits } from '../../../js/shared/textfilter.js';
 import { CLUB_ITEMS, CLUB_ACTIVITIES, BADGE_PARTS, BADGE_COLORS, capacity, seasonAt, weekAt, WEEK, CLUB_EPOCH, CLUB_CLUES } from '../../../js/shared/club.js';
 import { ledger } from './quest3_store.js';
 
@@ -27,6 +27,7 @@ export async function clubContributionBudget(q,id){return (await q.one("SELECT C
 // No DB work runs in the simulation tick. Integration adapters must use q for
 // wallet writes (same transaction), never a second connection/transaction.
 export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, position, points=[], fronts, chat, voice, photo}={}) {
+ const chatDigits=new Map();
  const pointMap = new Map(points.map(p=>[p.id,p]));
  const headquarters = fronts??points.filter(p=>['opera','quanhoa','market'].includes(p.id)).map(p=>({id:`front-${p.id}`,point:p.id,x:p.x+12,z:p.z+8,price:10000}));
  async function linked(q,id) {
@@ -260,6 +261,19 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
      }
     } else if(b.kind==='chat') {
      text(b.text,240);requireThat(chat,'chat_unavailable',503);
+     // Apply the same 60-second split-contact rule as street chat. Check before
+     // issuing a receipt; a rejected retry must never become a delivery receipt.
+     const digits=analyzeChat(b.text).digits;
+     if(digits){
+      const recent=(chatDigits.get(id)||[]).filter(x=>now()-x.at<60000).slice(-3);
+      requireThat(!recent.some((_,i)=>isPhoneDigits(recent.slice(i).map(x=>x.d).join('')+digits)),'text_filtered');
+      if(chatDigits.size>=20000&&!chatDigits.has(id)){
+       for(const [key,rows] of chatDigits)if(now()-rows.at(-1).at>=60000)chatDigits.delete(key);
+       requireThat(chatDigits.size<20000,'chat_busy',429);
+      }
+      const remember=()=>{chatDigits.set(id,[...recent,{d:digits,at:now()}]);};
+      if(q.beforeCommit)q.beforeCommit(remember);else remember();
+     }
      // Chat is an external effect: delivery happens after COMMIT via the API.
      result={ok:true,delivery:{clubId:c.id}};
     } else if(b.kind==='mic') {
@@ -315,6 +329,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
  }
  async function settleExpired(){return db.tx(async q=>{await q.query('SELECT pg_advisory_xact_lock(901003)');const expired=(await q.query('SELECT * FROM game.club_events WHERE ends_at<=$1 AND NOT settled ORDER BY ends_at,id LIMIT 100 FOR UPDATE',[new Date(now())])).rows;for(const e of expired)await settle(q,e);return expired.length;});}
  async function erase(q,id) {
+  chatDigits.delete(id);
   const m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
   if(m)await q.one('SELECT id FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[m.club_id]);
   const affected=(await q.query('SELECT e.id,e.settled FROM game.club_events e WHERE EXISTS(SELECT 1 FROM game.club_entries en WHERE en.event_id=e.id AND en.account_id=$1) OR EXISTS(SELECT 1 FROM game.club_votes v WHERE v.event_id=e.id AND (v.account_id=$1 OR v.candidate=$1)) ORDER BY e.id FOR UPDATE',[id])).rows;
