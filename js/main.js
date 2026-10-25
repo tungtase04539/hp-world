@@ -1,3 +1,4 @@
+import { setTrafficClock } from './traffic_rules.js';
 import { initEconomy } from './economy.js';
 import * as THREE from 'three';
 import { LM as AUDIO_LM } from './mapdata.js';
@@ -182,6 +183,8 @@ const _hadProgress = quests.loadProgress();
 // NET_DEFAULT_ON PHẢI = (DEFAULT_SERVER trong js/net/config.js khác rỗng) — tools/qa/mp2_c1_unit.mjs báo đỏ khi lệch.
 const NET_DEFAULT_ON = false;
 let net = null;
+let trafficClockMs = Date.now();
+setTrafficClock(() => trafficClockMs);
 {
   let want = NET_DEFAULT_ON && !PUBLIC_SOLO_SITE;
   if (!PUBLIC_SOLO_SITE) try { want = want || params.has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
@@ -1026,6 +1029,7 @@ function animate(ts) {
   if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const dt = Math.min(clock.getDelta(), 0.05);
+  trafficClockMs = net?.weatherClock?.()?.now ?? Date.now();
   if (!perfStatic) time += dt;
 
   if (started) {
@@ -1105,7 +1109,8 @@ function animate(ts) {
       if (!v.mounted && !v.land) updateVehicle(v, sceneDt, 0, 0, time);
     }
 
-    const tStat = traffic.update(sceneDt, time, pState.pos, camera.position);   // camera: chọn LOD xe gần/xa
+    const trafficView = gameCtx.photoMode?.camera || window.__hp?._aerialCam || camera;
+    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView);   // LOD/recovery follow the camera actually rendered.
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
     else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
     if (net) net.frame(dt, camera.position);   // MP-2: người chơi khác (nội suy) + ngày/đêm chung + trạng thái HUD

@@ -38,7 +38,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       const inA = a[0] * a[0] + a[1] * a[1] <= R2, inB = b[0] * b[0] + b[1] * b[1] <= R2;
       if (!inA && !inB) { cur = null; continue; }
       // W3-A: giữ lòng/vỉa riêng phố (w/sw); W3-F: ri/kind/hw mặt cầu + cao độ đỉnh p[2] + cờ cắt đầu mút
-      if (!cur) { cur = { c: r.c, w: r.w, sw: r.sw, ri, kind: r.kind || null, hw: r.hw || 0, lvl: a.length > 2, cutA: !!(r.cut && r.cut[0] && i === 0), pts: [[a[0], a[1], a[2]]] }; lines.push(cur); }
+      if (!cur) { cur = { c: r.c, w: r.w, sw: r.sw, traffic: r.traffic, osmId: r.id, name: r.name, ri, kind: r.kind || null, hw: r.hw || 0, lvl: a.length > 2, cutA: !!(r.cut && r.cut[0] && i === 0), pts: [[a[0], a[1], a[2]]] }; lines.push(cur); }
       cur.pts.push([b[0], b[1], b[2]]);
     }
     if (cur && r.cut && r.cut[1]) cur.cutB = true;
@@ -151,7 +151,8 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
     let start = 0;
     for (let k = 1; k < l.pts.length; k++) {
       const isEnd = k === l.pts.length - 1;
-      if (!isEnd && useAt(l.pts[k]) < 2) continue;
+      const closed = Math.hypot(l.pts[0][0]-l.pts[l.pts.length-1][0],l.pts[0][1]-l.pts[l.pts.length-1][1])<1;
+      if (!isEnd && useAt(l.pts[k]) < 2 && !(closed && k===Math.floor(l.pts.length/2))) continue;
       const pts = l.pts.slice(start, k + 1);
       start = k;
       // bỏ đỉnh trùng liên tiếp
@@ -173,12 +174,14 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       const mx = (xs[0] + xs[P.length - 1]) / 2, mz = (zs[0] + zs[P.length - 1]) / 2;
       let lv = G0; if (ys) { lv = 0; for (let i = 0; i < ys.length; i++) lv += ys[i]; lv /= ys.length; }
       // hw: mặt cầu nâng (W3-F deckRoads) > lòng riêng phố (W3-A roadHW(way)) > 2,75
-      edges.push({ a, b, xs, zs, cum, L, c: l.c, hw: l.hw || roadHW(l) || 2.75, sw: sidewalkW(l), mx, mz, ri: l.ri, kind: l.kind, ys, lv });
+      edges.push({ a, b, xs, zs, cum, L, c: l.c, hw: l.hw || roadHW(l) || 2.75, sw: sidewalkW(l), mx, mz, ri: l.ri, kind: l.kind, ys, lv, traffic: l.traffic, osmId: l.osmId, name: l.name });
       nodes[a].out.push(ei * 2);       // cạnh ei theo chiều a→b
       nodes[b].out.push(ei * 2 + 1);   // chiều b→a
     }
   }
   markDualCarriageways(edges);
+  // OSM is authoritative; geometry may identify a median, never invent a legal direction.
+  for (const e of edges) if (e.traffic) e.oneway = e.traffic.oneway;
   const ms = Math.round((typeof performance !== 'undefined' ? performance : Date).now() - t0);
   return { nodes, edges, ms, lvSkip };
 }

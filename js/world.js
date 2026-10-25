@@ -1,3 +1,4 @@
+import { signalPhase, trafficNow } from './traffic_rules.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -21817,22 +21818,21 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
           // tay vươn cố định 3,4 m: cột ở mép vỉa hè (v = −hw−0,6) → đầu đèn trên làn xe tới với mọi cấp p/s/t/r
           M.setPosition(s.x, s.y, s.z);
           poleIM.setMatrixAt(i, M);
-          const ph = ((Math.sin(s.jx * 0.0123 + s.jz * 0.0371) * 43758.5453) % 1 + 1) % 1 * 30;
-          sigInfo.push({ ph: ph + s.phase * 15, on: -1 });
+          sigInfo.push({ ...s, on: -1, ped: false });
           lampOff.forEach(([lx, ly, lz], k) => { Ml.makeTranslation(lx, ly, lz); Ml.premultiply(M); Ml.toArray(slotM, (i * 7 + k) * 16); });
         });
         poleIM.instanceMatrix.needsUpdate = true;
         const OFF = new THREE.Color(0x141414), COL = [new THREE.Color(1.0, 0.12, 0.06), new THREE.Color(1.0, 0.62, 0.0), new THREE.Color(0.1, 1.0, 0.45)];
         const lm = lampIM.instanceMatrix.array;
-        const setPhase = (i, on) => {
+        const setPhase = (i, on, ped = false) => {
           lm.set(slotM.subarray((i * 7 + on) * 16, (i * 7 + on) * 16 + 16), (i * 3) * 16);
-          lm.set(slotM.subarray((i * 7 + 3 + on) * 16, (i * 7 + 3 + on) * 16 + 16), (i * 3 + 1) * 16);
+          lm.set(slotM.subarray((i * 7 + 3 + (ped ? 2 : 0)) * 16, (i * 7 + 3 + (ped ? 2 : 0)) * 16 + 16), (i * 3 + 1) * 16);
           lm.set(slotM.subarray((i * 7 + 6) * 16, (i * 7 + 6) * 16 + 16), (i * 3 + 2) * 16);
-          lampIM.setColorAt(i * 3, COL[on]); lampIM.setColorAt(i * 3 + 1, COL[on]);
+          lampIM.setColorAt(i * 3, COL[on]); lampIM.setColorAt(i * 3 + 1, COL[ped ? 2 : 0]);
           lampIM.setColorAt(i * 3 + 2, on === 1 ? OFF : COL[on]);   // đếm ngược: đỏ/xanh, tắt khi vàng
         };
-        // pha: xanh 12 s → vàng 3 s → đỏ 15 s; trục vuông góc lệch 15 s → xanh/vàng của trục này nằm GỌN trong đỏ trục kia
-        const phaseOf = (i, time) => { const t = (time + sigInfo[i].ph) % 30; return t < 12 ? 2 : t < 15 ? 1 : 0; };
+        // D16: pha chung theo đồng hồ server/UTC; thời lượng và khoảng giải phóng ở traffic_rules.js.
+        const phaseOf = (i) => signalPhase(sigInfo[i]).vehicle;
         for (let i = 0; i < SIG.length; i++) { sigInfo[i].on = phaseOf(i, 0); setPhase(i, sigInfo[i].on); }
         lampIM.instanceColor.setUsage(THREE.DynamicDrawUsage);
         lampIM.instanceMatrix.needsUpdate = true; lampIM.instanceColor.needsUpdate = true;
@@ -21843,12 +21843,13 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
           // freezeStatic (chạy SAU buildWorld) bật castShadow cho mọi mesh không khớp _noCast → ~1.300 đĩa bóng đèn vào
           // pass bóng vô ích; tắt lại ở khung đầu (không đụng dòng regex dùng chung)
           if (lampIM.castShadow) lampIM.castShadow = false;
-          const tq = Math.floor(time * 4);           // 4 Hz là đủ (đèn đổi theo giây)
+          const tq = Math.floor(trafficNow() * 4);           // 4 Hz là đủ (đèn đổi theo giây)
           if (tq === lastT) return; lastT = tq;
           let dirty = false;
           for (let i = 0; i < SIG.length; i++) {
             const on = phaseOf(i, time);
-            if (on !== sigInfo[i].on) { sigInfo[i].on = on; setPhase(i, on); dirty = true; }
+            const ped = signalPhase(sigInfo[i]).pedestrian;
+            if (on !== sigInfo[i].on || ped !== sigInfo[i].ped) { sigInfo[i].on = on; sigInfo[i].ped = ped; setPhase(i, on, ped); dirty = true; }
           }
           if (dirty) { lampIM.instanceMatrix.needsUpdate = true; lampIM.instanceColor.needsUpdate = true; }
         });

@@ -1,0 +1,21 @@
+import fs from 'node:fs';
+import { Session } from 'node:inspector';
+import { Scene,PerspectiveCamera } from 'three';
+import { createTraffic } from '../../js/traffic.js';
+import { buildRoadNet } from '../../js/roadnet.js';
+import { ROADS_DT } from '../../js/mapdata.js';
+import { OSM_SIGNALS,OSM_CROSSINGS,ROAD_MARK_EVIDENCE } from '../../js/roadmarks.js';
+import { setTrafficClock } from '../../js/traffic_rules.js';
+const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
+const traffic=createTraffic(new Scene(),{groundHeight:()=>2,roadNet:net});
+const cam=new PerspectiveCamera(55,16/9,.1,2000);cam.position.set(-5,8.5,84);cam.lookAt(-5,4,72);
+const session=new Session();session.connect();
+const post=(method,args={})=>new Promise((resolve,reject)=>session.post(method,args,(error,value)=>error?reject(error):resolve(value)));
+await post('Profiler.enable');await post('Profiler.start');
+let time=0;setTrafficClock(()=>time*1000);
+const start=performance.now();
+for(let i=0;i<1200;i++){time=i*.05;traffic.update(.05,time,{x:-5,z:72,y:100},cam.position,cam);}
+const elapsed=performance.now()-start;
+const {profile}=await post('Profiler.stop');session.disconnect();
+const top=profile.nodes.filter(n=>n.hitCount).sort((a,b)=>b.hitCount-a.hitCount).slice(0,25).map(n=>({name:n.callFrame.functionName,url:n.callFrame.url,line:n.callFrame.lineNumber+1,samples:n.hitCount}));
+fs.writeFileSync('C:/Users/Admin/hp-world-work/phaseD/traffic_review/cpu-profile.json',JSON.stringify({elapsed,averageMs:elapsed/1200,top},null,2));
