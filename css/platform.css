@@ -3,6 +3,10 @@
 .pc-platform-dialog{width:min(720px,calc(100vw - 24px));max-height:86dvh;overflow:auto}
 .pc-platform-body{display:grid;align-content:start;gap:var(--pc-space-4);margin-top:var(--pc-space-4)}
 .pc-platform-actions{display:flex;gap:var(--pc-space-2);flex-wrap:wrap}
+.pc-platform-actions .pc-btn{min-height:44px}
+.pc-platform-launch[data-unread]:not([data-unread=''])::after{content:attr(data-unread);display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-left:.35em;border-radius:999px;background:var(--pc-accent,#d45d36);color:#fff;font-size:.8em}
+.pc-platform-friends{display:grid;gap:var(--pc-space-2)}
+.pc-platform-friends .pc-card{display:flex;align-items:center;justify-content:space-between;gap:var(--pc-space-2)}
 .pc-platform-field{display:grid;gap:var(--pc-space-2)}
 .pc-platform-field input,.pc-platform-field select,.pc-platform-field textarea{width:100%}
 .pc-platform-banner{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:var(--pc-layer-hud,30);width:min(90vw,640px);text-align:center;pointer-events:none;overflow:hidden}
@@ -15,4 +19,4 @@ html[data-pc-color='red-green'] :is(#map2Canvas,#map2Guidance,.map2Legend,.pc-ic
 html[data-pc-color='blue-yellow'] :is(#map2Canvas,#map2Guidance,.map2Legend,.pc-icon){filter:sepia(.35) hue-rotate(265deg) saturate(1.6)}
 html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-size:1.4em!important;background:#092a2ef2!important;padding:.3em .6em}
 html[data-pc-motion='reduce'] *,html[data-pc-motion='reduce'] *::before,html[data-pc-motion='reduce'] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-@media(max-width:600px){.pc-platform-party{top:auto;bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));max-width:140px}.pc-platform-launch{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px))}}
+@media(max-width:600px){.pc-platform-party{left:auto;right:max(12px,env(safe-area-inset-right));top:max(64px,calc(env(safe-area-inset-top) + 64px));max-width:140px}.pc-platform-launch{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px))}.pc-platform-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 24px)}}

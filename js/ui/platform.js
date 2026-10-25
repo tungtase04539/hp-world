@@ -2,12 +2,18 @@
 import { lang, onLangChange } from '../i18n.js';
 import { setBindings, pressInteract } from '../input.js';
 import { icon, toast, openDialog, setLargeText, setupRadial } from './port-kit.js';
+import { openPhone } from '../phone/registry.js';
 
 const L=(vi,en)=>lang==='en'?en:vi;
 const el=(tag,cls='',value='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=value;return x;};
 const btn=(label,fn,primary=false)=>{const b=el('button','pc-btn'+(primary?' primary':''),label);b.type='button';b.onclick=fn;return b;};
 const row=(root,...children)=>{const d=el('div','pc-platform-actions');d.append(...children);root.append(d);return d;};
-let mounted=false,ctx,root,dialog,body,banner,partyBox,settings,currentScreen='mail';
+let mounted=false,ctx,root,dialog,body,banner,partyBox,settings,currentScreen='mail',newsButton,newsRecords=[];
+const newsKey=r=>`hp3d.platform.news.${r.id}.${r.revision}`;
+const isRead=r=>{try{return localStorage.getItem(newsKey(r))==='1';}catch{return false;}};
+const markRead=r=>{try{localStorage.setItem(newsKey(r),'1');}catch{}};
+function paintNewsBadge(){const count=newsRecords.filter(r=>!isRead(r)).length;if(newsButton){newsButton.textContent=L('Tin mới','News')+(count?` (${count})`:'');newsButton.setAttribute('aria-label',L('Tin mới','News')+(count?` · ${count}`:''));}launchBadge(count);}
+let launchBadge=()=>{};
 const call=async(path,method='GET',data)=>{const r=await ctx.net.platform(path,method,data);if(!r.ok)throw Error(r.error||'network');return r.data;};
 const msg=(m,error=false)=>toast(root,m,{error});
 function applySettings(v){
@@ -33,24 +39,45 @@ async function inbox(){
 async function party(){
   const [p,invites]=await Promise.all([call('party'),call('party/invites')]);
   body.append(el('h3','',L('Nhóm bạn','Friends party')));
+  body.append(el('p','pc-muted',L('Hẹn nhau ven hồ Tam Bạc hoặc ở quảng trường. Cùng đi dạo, chụp một tấm ảnh hay vẫy tay chào.','Meet by Tam Bac Lake or at the square. Take a walk, capture a photo or wave hello.')));
+  const routeTo=async id=>{try{const [{LANDMARKS},{setDestination}]=await Promise.all([import('../landmarks.js'),import('../map2/index.js')]);const point=LANDMARKS.find(x=>x.id===id);if(!point||!openPhone('maps')||!setDestination({...point,label:L(point.name.vi,point.name.en)}))throw Error('map');dialog.close();}catch{msg(L('Bản đồ chưa sẵn sàng.','Map is unavailable.'),true);}};
+  row(body,btn(L('Ven hồ Tam Bạc','Tam Bac lakeside'),()=>routeTo('lake')),btn(L('Quảng trường Nhà hát','Opera square'),()=>routeTo('opera')),btn(L('Mở Hội','Open Club'),()=>{if(!openPhone('club')){msg(L('Hội chưa sẵn sàng.','Club is unavailable.'),true);return;}dialog.close();}));
+  row(body,btn(L('Động tác','Gestures'),()=>show('emotes')),btn(L('Hồ sơ','Profile'),()=>show('profile')));
   if(p){for(const m of p.members)body.append(el('p','pc-card',m.display_name));row(body,btn(L('Rời nhóm','Leave party'),async()=>{try{await call('party/leave','POST',{});await show('party');}catch(e){msg(e.message,true);}}));}
   else body.append(el('p','pc-muted',L('Mời bạn để lập nhóm 2–4 người.','Invite friends to form a party of 2–4.')));
   for(const i of invites)row(body,el('span','',i.display_name),btn(L('Nhận lời','Accept'),async()=>{try{await call('party/accept','POST',{inviteId:i.id});await show('party');}catch(e){msg(e.message,true);}},true));
-  if(p){const lines=el('div','pc-list'),input=field(body,L('Kênh nhóm (cần liên kết Google)','Party chat (Google link required)'));body.append(lines);
+  if(!invites.length)body.append(el('p','pc-muted',L('Chưa có lời mời đang chờ.','No pending invitations.')));
+  if(p){const lines=el('div','pc-list'),input=field(body,L('Kênh nhóm (cần liên kết Google)','Party chat (Google link required)'));body.append(el('p','pc-muted',L('Chỉ từ 16 tuổi trở lên.','Available from age 16.')),lines);
     const refresh=async()=>{const messages=await call('party/chat');lines.replaceChildren(...messages.map(m=>el('p','pc-card',`${m.display_name}: ${m.text}`)));};
     row(body,btn(L('Gửi nhóm','Send to party'),async()=>{try{await call('party/chat','POST',{text:input.value});input.value='';await refresh();}catch(e){msg(e.message,true);}},true),btn(L('Đọc lại','Refresh'),async()=>{try{await refresh();}catch(e){msg(e.message,true);}}));
-    refresh().catch(()=>{});
+    refresh().catch(e=>lines.replaceChildren(el('p','pc-error',L('Không đọc được kênh nhóm: ','Party chat unavailable: ')+e.message)));
   }
   const target=field(body,L('Mã tài khoản bạn bè','Friend account ID'));
-  row(body,btn(L('Mời vào nhóm','Invite'),async()=>{try{await call('party/invite','POST',{to:target.value.trim()});msg(L('Đã gửi lời mời','Invite sent'));}catch(e){msg(e.message,true);}},true),
-    btn(L('Đồng ý cho bạn tới chỗ mình','Allow a visit'),async()=>{try{await call('visit/consent','POST',{from:target.value.trim()});msg(L('Bạn có 1 phút để tới','Your friend has one minute'));}catch(e){msg(e.message,true);}}),
-    btn(L('Đến chỗ bạn','Visit friend'),async()=>{try{await call('visit','POST',{targetId:target.value.trim()});dialog.close();}catch(e){msg(e.message,true);}}));
+  row(body,btn(L('Mời vào nhóm','Invite'),async()=>{try{await call('party/invite','POST',{to:target.value.trim()});msg(L('Đã gửi lời mời','Invite sent'));}catch(e){msg(e.message,true);}},true));
+  const friendsApi=ctx.net.social?.http;
+  if(friendsApi?.friends&&friendsApi?.block&&friendsApi?.setPrefs){
+    const area=el('section','pc-platform-friends');body.append(area);
+    try{const result=await friendsApi.friends();if(!result.ok)throw Error(result.error||'network');
+      area.append(el('h4','',L('Bạn bè và riêng tư','Friends and privacy')));
+      if(!result.friends?.length)area.append(el('p','pc-muted',L('Chưa có bạn bè. Kết bạn qua mã trong Danh bạ.','No friends yet. Exchange a code in Contacts.')));
+      for(const f of result.friends||[]){const card=el('div','pc-card');card.append(el('span','',f.displayName||String(f.fno)));
+        card.append(btn(L('Chặn','Block'),async()=>{try{const r=await friendsApi.block(f.fno);if(!r.ok)throw Error(r.error||'network');card.remove();msg(L('Đã chặn bạn này.','Friend blocked.'));}catch(e){msg(e.message,true);}}));area.append(card);}
+      const prefs=result.prefs||{};for(const [key,vi,en] of [['showOnline','Hiện trực tuyến','Show online status'],['showArea','Hiện khu vực','Show area'],['teaInvites','Cho phép lời mời trà','Allow tea invitations']]){
+        const label=el('label','pc-switch'),input=el('input');input.type='checkbox';input.checked=prefs[key]===true;
+        input.onchange=async()=>{const previous=!input.checked;input.disabled=true;try{const r=await friendsApi.setPrefs({[key]:input.checked});if(!r.ok)throw Error(r.error||'network');input.checked=r[key]===true;}catch(e){input.checked=previous;msg(e.message,true);}finally{input.disabled=false;}};
+        label.append(input,document.createTextNode(L(vi,en)));area.append(label);
+      }
+    }catch(e){area.append(el('p','pc-error',L('Không tải được bạn bè: ','Friends unavailable: ')+e.message));}
+  }
 }
 async function news(){
   body.append(el('h3','',L('Tin mới ở Phố Cảng','What is new in Port City')));
   for(const [kind,label] of [['announcement',L('Bảng thông báo','Notice board')],['whats_new',L('Có gì mới','What is new')],['faq',L('Hỏi đáp','FAQ')],['known_issue',L('Lỗi đã biết','Known issues')]]){
-    const records=await call(kind);body.append(el('h4','',label));
-    for(const r of records)body.append(el('p','pc-card',lang==='en'?r.en:r.vi));
+    body.append(el('h4','',label));
+    try{const records=await call(kind);if(kind==='whats_new'){newsRecords=records;for(const r of records)markRead(r);paintNewsBadge();}
+      if(!records.length)body.append(el('p','pc-muted',L('Chưa có mục nào.','Nothing here yet.')));
+      for(const r of records)body.append(el('p','pc-card',lang==='en'?r.en:r.vi));
+    }catch(e){body.append(el('p','pc-error',L('Không tải được mục này: ','Could not load this section: ')+e.message));}
   }
 }
 async function emotes(){
@@ -125,22 +152,25 @@ async function show(screen){currentScreen=screen;body.replaceChildren();dialog.s
 function shell(){
   const style=el('link');style.rel='stylesheet';style.href=new URL('../../css/platform.css',import.meta.url).href;document.head.append(style);
   root=el('div','pc-kit');document.body.append(root);
-  const launch=btn(L('Phố Cảng','Port City'),()=>openDialog(dialog,launch),true);launch.classList.add('pc-platform-launch');launch.prepend(icon('map'));root.append(launch);
+  const launch=btn(L('Phố Cảng','Port City'),()=>{ctx.releaseKeys?.();openDialog(dialog,launch);},true);launch.classList.add('pc-platform-launch');launch.prepend(icon('map'));root.append(launch);
   dialog=el('dialog','pc-dialog pc-platform-dialog');const title=el('h2','',L('Sổ tay Phố Cảng','Port City desk'));dialog.append(title);
   const nav=el('div','pc-platform-actions');
   const navItems=[['mail','Thư','Mail'],['party','Nhóm','Party'],['emotes','Động tác','Gestures'],['news','Tin mới','News'],['profile','Hồ sơ','Profile'],['referral','Mời bạn','Invite'],['push','Thông báo','Push'],['settings','Tuỳ chỉnh','Settings']];
-  const paintNav=()=>nav.replaceChildren(...navItems.map(([key,vi,en])=>btn(L(vi,en),()=>show(key))));paintNav();
+  const paintNav=()=>{nav.replaceChildren(...navItems.map(([key,vi,en])=>{const b=btn(L(vi,en),()=>show(key));if(key==='news')newsButton=b;return b;}));paintNewsBadge();};paintNav();
   dialog.append(nav);body=el('div','pc-platform-body');dialog.append(body);const close=btn(L('Đóng','Close'),()=>dialog.close());dialog.append(close);root.append(dialog);
   dialog.addEventListener('close',()=>ctx.releaseKeys?.());launch.addEventListener('click',()=>show('mail'));
+  dialog.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable]'))e.stopPropagation();});
+  dialog.addEventListener('keyup',e=>{if(e.target.closest('input,textarea,select,[contenteditable]'))e.stopPropagation();});
+  launchBadge=count=>{launch.setAttribute('aria-label',L('Sổ tay Phố Cảng','Port City desk')+(count?` · ${count} ${L('tin mới','new items')}`:''));launch.dataset.unread=count?String(count):'';};
   banner=el('aside','pc-panel pc-platform-banner');root.append(banner);
   partyBox=el('aside','pc-panel pc-platform-party');partyBox.hidden=true;root.append(partyBox);
-  onLangChange(()=>{launch.replaceChildren(icon('map'),document.createTextNode(L('Phố Cảng','Port City')));title.textContent=L('Sổ tay Phố Cảng','Port City desk');close.textContent=L('Đóng','Close');paintNav();show(currentScreen);refresh();});
+  onLangChange(()=>{launch.replaceChildren(icon('map'),document.createTextNode(L('Phố Cảng','Port City')));title.textContent=L('Sổ tay Phố Cảng','Port City desk');close.textContent=L('Đóng','Close');paintNav();if(dialog.open)show(currentScreen);refresh();});
 }
 async function refresh(){
-  try{const [ann,p]=await Promise.all([call('announcement'),call('party')]);
-    banner.replaceChildren(ann[0]?el('span','pc-platform-ticker-text',lang==='en'?ann[0].en:ann[0].vi):'');banner.hidden=!ann.length;
-    partyBox.replaceChildren(el('b','',L('Nhóm bạn','Party')),...(p?.members||[]).map(m=>el('p','',m.display_name)));partyBox.hidden=!p;
-    const updates=await call('whats_new'),latest=updates[0];if(latest){const key='hp3d.platform.news.'+latest.id+'.'+latest.revision;if(!localStorage.getItem(key)){localStorage.setItem(key,'1');openDialog(dialog);show('news');}}
-  }catch{}
+  if(!ctx.net?.online){banner.hidden=true;partyBox.hidden=true;return;}
+  const [ann,p,updates]=await Promise.allSettled([call('announcement'),call('party'),call('whats_new')]);
+  if(ann.status==='fulfilled'){const items=ann.value;banner.replaceChildren(items[0]?el('span','pc-platform-ticker-text',lang==='en'?items[0].en:items[0].vi):'');banner.hidden=!items.length;}else banner.hidden=true;
+  if(p.status==='fulfilled'){const party=p.value;partyBox.replaceChildren(el('b','',L('Nhóm bạn','Party')),...(party?.members||[]).map(m=>el('p','',m.display_name)));partyBox.hidden=!party;}else partyBox.hidden=true;
+  if(updates.status==='fulfilled'){newsRecords=updates.value;paintNewsBadge();}
 }
 export function init(game){if(mounted||!game?.net)return;mounted=true;ctx=game;shell();call('settings').then(r=>applySettings(r.value)).catch(()=>{});refresh();setInterval(refresh,30000);}
