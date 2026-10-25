@@ -28,6 +28,8 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
     if (r.data.status === 'completed') return true;
     if (r.data.status !== 'active') return false;
     receipt = r.data;
+    // The scene travels only visually; heartbeats stay at the server's pickup.
+    if (receipt.origin) ctx.place(receipt.origin.x, receipt.origin.z, ctx.pState.yaw);
   }
   const geometry = motorbikeGeometry('scooter', { rider: 'ride' });
   geometry.setAttribute('aOpt', new THREE.InstancedBufferAttribute(new Float32Array([optWord([OPT.PILLION], 17)]), 1));
@@ -66,7 +68,7 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
   // Keep skip usable despite the scene's input shield.
   skip.addEventListener('click', () => finish('skip'));
   const started = performance.now(), duration = receipt?.durationMs ?? def.durationMs;
-  let done = false, busy = false, shot = -1;
+  let done = false, busy = false, shot = -1, retryAt = 0, requestedAction = null;
   const p = {}, camera = new THREE.Vector3(), target = new THREE.Vector3();
   ridePoint(route, 0, p);
   camera.set(p.x - p.tx * 7 - p.tz * 3, ctx.surfaceY(p.x, p.z, 2.11) + 4.2, p.z - p.tz * 7 + p.tx * 3);
@@ -86,10 +88,17 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
     ctx.scene.remove(mesh); geometry.dispose(); panel.remove(); releaseKeys();
   };
   async function finish(action) {
-    if (busy || done) return; busy = true;
+    if (busy || done || performance.now() < retryAt) return; busy = true;
+    requestedAction ??= action;
     try {
       if (qnet) {
-        const r = await qnet.ride(action, step, receipt.rideId);
+        const r = await qnet.ride(requestedAction, step, receipt.rideId);
+        // A dropped response may already have committed. Replay the same receipt
+        // after CAPS/transport recovery; the server moves it at most once.
+        if (!r?.ok && (!r?.status || r.status >= 500 || r.status === 429 || r.error === 'ride_unavailable' || r.error === 'ride_too_soon' || r.error === 'ride_state_pending')) {
+          retryAt = performance.now() + 1000;
+          return;
+        }
         if (!r?.ok || r.data.status !== 'completed') throw new Error('ride_unavailable');
         // Only CORRECT from the authoritative server moves the real online player.
       } else {
@@ -116,7 +125,7 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
     camera.set(p.x - p.tx * 7 - p.tz * 3, y + 4.2, p.z - p.tz * 7 + p.tx * 3);
     target.set(p.x + p.tx * 5, y + 1.2, p.z + p.tz * 5);
     status.textContent = tr('Chuyến hướng dẫn · lược cảnh qua phố · không tính lương', 'Introductory trip · scenic time cuts · no job pay');
-    if (elapsed >= duration) finish('finish');
+    if (requestedAction || elapsed >= duration) finish(requestedAction ?? 'finish');
   });
   // Network timeouts cannot trap the player in a camera/input override.
   const deadline = setTimeout(() => { if (qnet) qnet.ride('cancel', step, receipt.rideId).catch(() => {}); cleanup(); ctx.ui.toast(tr('Cảnh chở đã dừng. Hãy thử lại ở điểm đón.', 'Ride scene ended. Try again at the pickup.')); }, duration + 15000);

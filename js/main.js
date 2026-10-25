@@ -1011,7 +1011,10 @@ function animate(ts) {
         applyPose(pv);
       } else {
         clearPose();
-        if (!modal) {
+        // Scripted ride keeps the validated pickup stationary. Hidden traffic still
+        // has colliders; running on-foot physics here would push the hidden player
+        // outside the server's protected heartbeat radius and stale the receipt.
+        if (!modal && !gameCtx.tutorialRide) {
           if (pState.mounted) updateMounted(dt, time);
           else updatePlayerOnFoot(dt, time);
         } else if (!pState.mounted) {

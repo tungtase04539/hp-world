@@ -241,3 +241,29 @@ test('D3-31: real bridge retains pickup through a ten-minute walk; execution bey
   await assert.rejects(jobs.finish(account,expired.offerId,3,playable),/not_eligible/);
   assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1',[account])).n,1);
 });
+
+test('C1b accepted courier survives reconnect at pickup, between stops and at delivery; wage replays once', async t => {
+  const {db,account}=await setup(t);
+  let clock=Date.now();
+  const points=['station','postoffice'].map((id,i)=>({id,landmarkId:id,x:i*20,z:0,reachable:true,public:true}));
+  const session={accountId:account,conn:{},entity:{x:0,z:0},state:'active',lastAcceptT:clock,lastActiveMs:clock,corrEpoch:0,v:{}};
+  const world=createQuest3World({content:{},points,now:()=>clock,sessions:()=>({byAccount:new Map([[account,session]])})});
+  const jobs=createJobs3({db,config:{enabled:true},balance,authority:world,now:()=>clock});
+  const offer=(await jobs.offers(account,playable)).find(o=>o.jobId==='shipper');
+  await jobs.accept(account,offer.offerId,1,playable);
+  await db.query('UPDATE job_contracts SET accepted_at=$2,expires_at=$3 WHERE offer_id=$1',[offer.offerId,new Date(clock),new Date(clock+1200000)]);
+  const pulse=()=>{clock+=1100;session.lastAcceptT=clock;session.lastActiveMs=clock;world.eventsForState(session);};
+  let req=2;
+  async function reconnect(){
+    session.state='limbo';session.conn=null;clock+=3000;
+    await assert.rejects(jobs.finish(account,offer.offerId,req++,playable),/not_eligible/);
+    session.state='active';session.conn={};pulse();
+    assert.equal((await db.one('SELECT status FROM job_contracts WHERE offer_id=$1',[offer.offerId])).status,'accepted');
+  }
+  world.eventsForState(session);await reconnect();pulse();
+  session.entity.x=10;for(let i=0;i<60;i++)pulse();await reconnect();
+  session.entity.x=20;world.eventsForState(session);pulse();await reconnect();pulse();
+  const result=await jobs.finish(account,offer.offerId,req++,playable);assert.equal(result.wage,39000);
+  assert.equal((await jobs.finish(account,offer.offerId,req++,playable)).replay,true);
+  assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1',[account])).n,1);
+});
