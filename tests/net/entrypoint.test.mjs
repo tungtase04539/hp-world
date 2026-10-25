@@ -73,7 +73,7 @@ test('entryPoint: hp3d.lastPos hỏng/thiếu/kiểu sai → tâm, không ném',
   assert.deepEqual(entryPoint('', last(1, 2, 0), SPAWNS), CENTER);
 });
 
-test('js/assets.js: nạp trước lấy TÂM từ entryPoint (location.hash + hp3d.lastPos, try/catch); bán kính/số song song/danh sách KHÔNG đổi', () => {
+test('js/assets.js: entryPoint drives LD radius and quality-based preload pool', () => {
   const src = read('../../js/assets.js');
   assert.match(src, /import \{ entryPoint \} from '\.\/entrypoint\.js';/);
   assert.match(src, /localStorage\.getItem\('hp3d\.lastPos'\)/);
@@ -86,15 +86,15 @@ test('js/assets.js: nạp trước lấy TÂM từ entryPoint (location.hash + h
   assert.match(src, /const isCentral = \(def\.x - ENTRY\.x\) \* \(def\.x - ENTRY\.x\) \+ \(def\.z - ENTRY\.z\) \* \(def\.z - ENTRY\.z\) < PRELOAD_RADIUS \* PRELOAD_RADIUS;/);
   // thứ tự gợi ý theo khoảng cách (giữ nguyên danh sách khi điểm vào = tâm)
   assert.match(src, /const HINTS = ENTRY\.src === 'center' \? PRELOAD_HINT : PRELOAD_HINT\.slice\(\)\.sort/);
-  // bán kính + số song song + danh sách mô hình y nguyên
-  assert.ok(src.includes('const PRELOAD_RADIUS = GRAPHICS.data ? 220 : IS_MOBILE ? 320 : 950;'));
-  assert.ok(src.includes('const PRELOAD_PARALLEL = IS_MOBILE ? 1 : 4;'));
+  // LD radius/pool follow quality; the model catalog stays intact.
+  assert.ok(src.includes('const PRELOAD_RADIUS = GRAPHICS.data ? 220 : 320;'));
+  assert.ok(src.includes('const PRELOAD_PARALLEL = LITE ? 1 : 4;'));
   assert.ok(src.includes(`const PRELOAD_HINT = ['assets/nhahat.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb',
   'assets/baotang.glb', 'assets/ga.glb', 'assets/thptnq.glb', 'assets/dennghe.glb', 'assets/nhnn.glb'];`));
 });
 
 // Chạy THẬT js/assets.js trong node: Worker/fetch giả, ?lmproc=off (để mọi model gợi ý còn sống) → ghi thứ tự request.
-test('js/assets.js: điểm vào = tâm giữ NGUYÊN thứ tự gốc; #khu= / vị trí cuối đổi thứ tự theo khoảng cách', async () => {
+test('js/assets.js: LD filters distant hints and preserves entry priority', async () => {
   const saved = {
     location: globalThis.location, localStorage: globalThis.localStorage,
     fetch: globalThis.fetch, Worker: globalThis.Worker,
@@ -115,16 +115,16 @@ test('js/assets.js: điểm vào = tâm giữ NGUYÊN thứ tự gốc; #khu= / 
     return calls;
   };
   try {
-    // A/B: điểm vào = tâm ⇒ y hệt danh sách gốc (đã lọc IP_REMOVED; ?lmproc=off nên GLB chưa bị địa danh tự dựng thay)
+    // LD center retains mandatory hints; distant models wait for streaming.
     assert.deepEqual(await run('center', '', null),
-      ['assets/nhahat.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb', 'assets/ga.glb', 'assets/nhnn.glb'],
-      'điểm vào = tâm phải giữ nguyên thứ tự trước D2-13');
+      ['assets/nhahat.glb', 'assets/lechan.glb'],
+      'center uses the reviewed LD hint policy');
     // #khu=ga: GA gần điểm vào nhất → tải trước
     assert.deepEqual(await run('khu-ga', '#khu=ga', null),
-      ['assets/ga.glb', 'assets/nhahat.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb', 'assets/nhnn.glb']);
+      ['assets/ga.glb', 'assets/nhahat.glb', 'assets/lechan.glb']);
     // vị trí cuối ở Hồ Tam Bạc: Lê Chân gần nhất → tải trước (không còn thứ tự gốc)
     assert.deepEqual(await run('last-tambac', '', last(-909.6, 339.3, Date.now())),
-      ['assets/lechan.glb', 'assets/nhahat.glb', 'assets/nhatho.glb', 'assets/nhnn.glb', 'assets/buudien.glb', 'assets/ga.glb']);
+      ['assets/lechan.glb', 'assets/nhahat.glb']);
   } finally {
     globalThis.location = saved.location; globalThis.localStorage = saved.localStorage;
     globalThis.fetch = saved.fetch; globalThis.Worker = saved.Worker;

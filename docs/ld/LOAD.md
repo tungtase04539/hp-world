@@ -7,7 +7,7 @@ BASE cố định: `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481` (`tonghop` lúc nh
 - Trước: vòng preload desktop 950 m; mobile quyết định pool; hint có thể tải xa hơn vòng preload, rồi bị fetch lại khi streaming.
 - Sau: vòng preload 320 m, data 220 m; giữ `def.preload`, Nhà hát/Lê Chân trong hint bắt buộc, lọc IP_REMOVED/lmReplaced như cũ. Dùng nguyên streaming/radius/place/collider của world. Pool theo LITE/TIER; không suy chất lượng từ cảm ứng.
 - Hint được chuyển vào registry kể cả khi model chưa preload. Request cùng URL đang chạy dùng chung promise; lỗi được xoá khỏi bảng để retry gửi request mới. Không giữ thêm cache GLB đã parse.
-- Worker và fallback abort request sau 60 s; worker chết giải phóng pending và retry qua fetch chính. Giữ giới hạn 3 lượt/bản và backoff 2/8 s; lite lỗi chuyển full một lần. Trước parse nhường task cho UI.
+- Worker và fallback abort khi không có tiến triển trong 60 s; đọc response bằng reader và đặt lại timer khi nhận chunk có dữ liệu, nên GLB lớn trên mạng chậm vẫn hoàn tất dù tổng thời gian vượt 60 s. Worker chết giải phóng pending và retry qua fetch chính. Giữ giới hạn 3 lượt/bản và backoff 2/8 s; lite lỗi chuyển full một lần. Trước parse nhường task cho UI.
 - Thanh tải ghi số model gần, body GLB đã hoàn tất (MiB), lỗi/retry. Byte này không bao gồm fetch chưa xong, HLOD, mã, texture ngoài GLB hay overhead HTTP. Danh mục GLB sinh trong assetsizes được ghi rõ là ước lượng tối đa tải dần, không phải dung lượng trước vào game. Boot profile/một GLB cache không còn làm ẩn thông báo.
 - `boot.finish`, `main.js`, world lifecycle, readiness, shader/reveal, nguồn full/lite và `ASSETS_SHA` không thay. Status tải không tự mở Bắt đầu.
 
@@ -49,7 +49,7 @@ Test riêng 21/21. Pages + wave7 79 pass/0 fail/1 skip: W7D-14 thiếu `audit/fa
 
 ## Hạn chế và tích hợp
 
-Hai test cũ trong `tests/net/entrypoint.test.mjs` khóa bán kính/pool/danh sách request trước LD. LD được phép đổi chính sách này; không sửa test chung ngoài allowlist, không skip/nới ngưỡng. Báo cáo tách rõ hai thất bại do thay đổi này với lỗi thời gian/cấp phát tái hiện trên BASE. Người gộp cần cập nhật kỳ vọng chính sách preload theo hợp đồng LD và chạy lại toàn bộ suite; không coi suite đang đỏ là xanh.
+Lượt sửa F-LD-LOAD được duyệt cập nhật hai test cũ trong `tests/net/entrypoint.test.mjs` theo bán kính/pool/danh sách hint LD. Giữ kiểm tra thứ tự theo điểm vào; các ca LD riêng tiếp tục kiểm tra def.preload, model gần spawn và full/lite. `tests/ld_load_idle.test.mjs` chạy đồng hồ ảo trên đúng mã worker sinh ra và đường fetchOne fallback: body tiến triển vượt 60 s phải hoàn tất đúng byte, body đứng phải abort, trả pool/reader và xoá in-flight/timer. Số test ở đoạn kết quả bên trên là lịch sử gói ban đầu; kết quả sửa ở mục “Đã sửa” của REVIEW_LD-LOAD.md ngoài repo.
 
 Không mở rộng sang world streaming, SW, manifest, main/device, server queue, cloud, tiền/đồ, phone hay dữ liệu thật. Chưa có tổng byte trước vào theo mọi vị trí/mạng WAN/điện thoại thật. Đổi sâu hơn cần hook/readiness riêng ngoài phạm vi này.
 

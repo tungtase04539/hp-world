@@ -101,15 +101,46 @@ const DETAIL_MAP_PX = 64;
 
 // ---------- Tải ngầm trong Worker (mạng chạy khi main thread đang bận buildWorld) ----------
 const FETCH_TIMEOUT_MS = 60000;               // một request treo không chiếm pool vô hạn
+// Shared by the worker and main-thread fallback. Only idle time is bounded;
+// large GLBs may take minutes while the response continues making progress.
+async function fetchWithIdleTimeout(url, idleMs) {
+  const controller = new AbortController();
+  let timer;
+  const reset = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), idleMs);
+  };
+  reset();
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    reset();
+    if (!response.body) return await response.arrayBuffer();
+    const reader = response.body.getReader();
+    try {
+      const chunks = [];
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value.byteLength) { reset(); chunks.push(value); size += value.byteLength; }
+      }
+      const bytes = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+      return bytes.buffer;
+    } finally { reader.releaseLock(); }
+  } finally { clearTimeout(timer); }
+}
 let fetchWorker = (() => {
   try {
     const src = 'const q=[];let active=0;const MAX=' + FETCH_PARALLEL + ';'
-      + 'function next(){while(active<MAX&&q.length){const j=q.shift();active++;const t0=Date.now();const c=new AbortController();'
-      + 'const timer=setTimeout(()=>c.abort(),' + FETCH_TIMEOUT_MS + ');'
-      + 'fetch(j.url,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})'
+      + fetchWithIdleTimeout.toString()
+      + 'function next(){while(active<MAX&&q.length){const j=q.shift();active++;const t0=Date.now();'
+      + 'fetchWithIdleTimeout(j.url,' + FETCH_TIMEOUT_MS + ')'
       + '.then(b=>{self.postMessage({id:j.id,buf:b,t0,t1:Date.now()},[b]);})'
       + '.catch(e=>{self.postMessage({id:j.id,error:String(e&&e.message||e),t0,t1:Date.now()});})'
-      + '.finally(()=>{clearTimeout(timer);active--;next();});}}'
+      + '.finally(()=>{active--;next();});}}'
       + 'self.onmessage=e=>{if(e.data.ping){self.postMessage({pong:1});return;}q.push(e.data);next();};';
     const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
     try { return new Worker(url); } finally { URL.revokeObjectURL(url); }
@@ -161,18 +192,14 @@ function fetchOne(url) {
     _pending.set(id, { resolve, reject, url });
     fetchWorker.postMessage({ id, url: abs });
   }) : (async () => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     try {
-      const r = await fetch(abs, { signal: controller.signal });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const buf = await r.arrayBuffer();
+      const buf = await fetchWithIdleTimeout(abs, FETCH_TIMEOUT_MS);
       _fetchLog.push({ url, started, done: Date.now(), bytes: buf.byteLength, error: null });
       return buf;
     } catch (err) {
       _fetchLog.push({ url, started, done: Date.now(), bytes: 0, error: String(err.message || err) });
       throw err;
-    } finally { clearTimeout(timer); }
+    }
   })();
   _inflight.set(abs, p);
   const clear = () => _inflight.delete(abs);
