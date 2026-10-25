@@ -3,7 +3,7 @@
 // quan trọng là chất lượng"). KHÔNG đổi model; chỉ đặt số việc song song cx_cap trong C:/Users/Admin/.codex-hp/lanes.json, mỗi 10 phút:
 //   tốc độ đốt mục tiêu (% tuần/giờ) = Σ(% tuần còn lại) / số giờ tới lúc làm mới  → dùng HẾT hạn mức tuần đúng lúc làm mới, không cạn sớm;
 //   tốc độ đốt mỗi việc (% tuần / việc·giờ) ước từ lịch sử thật (mặc định 2,0); cap_tuần = mục tiêu / đốt_mỗi_việc;
-//   cap_5h = Σ(% hạn mức 5h còn lại của tài khoản khoẻ) / 40 (tránh chạm trần 5h giữa lượt); cx_cap = clamp(min(cap_tuần×1,15, cap_5h), 1, cx_max).
+//   cap_5h = Σ(% hạn mức 5h còn lại của tài khoản khoẻ) / 40 (tránh chạm trần 5h giữa lượt); còn > dự trữ 20% ⇒ cx_cap = cap_5h (đẩy nhanh), dưới dự trữ ⇒ min(cap_tuần×1,15, cap_5h).
 // Chạy: node tools/ai/cx_pacer.mjs [--once]   (nhật ký C:/Users/Admin/hp-world-work/openai/cx_pacer.jsonl)
 import fs from 'fs';
 import { execFileSync } from 'child_process';
@@ -27,9 +27,13 @@ async function tick() {
     if (dUsed > 0 && avgRun > 0.5) burn = Math.min(20, Math.max(0.3, dUsed / dh / avgRun)); }
   const L = readJ(LANES, {}); const max = L.cx_max || 12;
   const capWeek = target / burn, cap5h = Math.round(q.sessionLeft / 40);
-  const cap = q.healthy === 0 ? 0 : Math.max(1, Math.min(max, Math.round(Math.min(capWeek * 1.15, cap5h))));
+  // Đang có việc gấp (demo): khi % tuần còn lại > mức dự trữ (20% tổng của mọi tài khoản) thì chạy NHANH theo trần 5h; xuống dưới dự trữ thì chuyển sang
+  // nhịp đều để còn hạn mức tới lúc làm mới (liền mạch). Như vậy không bỏ phí hạn mức tuần mà cũng không cạn giữa tuần.
+  const reserve = 0.2 * 100 * ok.length;
+  const capRaw = wLeft > reserve ? cap5h : Math.min(capWeek * 1.15, cap5h);
+  const cap = q.healthy === 0 ? 0 : Math.max(1, Math.min(max, Math.round(capRaw)));
   L.cx_cap = cap; L.cx_cap_at = new Date(now).toISOString(); fs.writeFileSync(LANES, JSON.stringify(L, null, 1));
-  const rec = { t: now, run, wUsed: ok.reduce((t, a) => t + (a.w ?? 0), 0), wLeft, hoursToReset: +hoursToReset.toFixed(1), target: +target.toFixed(2), burn: +burn.toFixed(2), capWeek: +capWeek.toFixed(1), cap5h, cap, healthy: q.healthy, n: q.accounts.length };
+  const rec = { t: now, mode: wLeft > reserve ? 'push' : 'even', run, wUsed: ok.reduce((t, a) => t + (a.w ?? 0), 0), wLeft, hoursToReset: +hoursToReset.toFixed(1), target: +target.toFixed(2), burn: +burn.toFixed(2), capWeek: +capWeek.toFixed(1), cap5h, cap, healthy: q.healthy, n: q.accounts.length };
   fs.appendFileSync(LOG, JSON.stringify(rec) + '\n'); console.log(JSON.stringify(rec));
 }
 if (process.argv.includes('--once')) await tick();
