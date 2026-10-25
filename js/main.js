@@ -50,6 +50,7 @@ import { initDemoFeedback } from './demo_feedback.js';
 import { initDevicePhone } from './ui/device_phone.js';
 import { initClubs, registerClubPhone } from './club_app.js';
 import { registerPhoneApp } from './phone/registry.js';
+import { initLife2 } from './life2.js';
 import { installDemoDiagnostics } from './demo_diagnostics.js';
 // Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
 import { initDot2Early, initDot2 } from './dot2.js';
@@ -817,6 +818,7 @@ installPhoneApps();
 registerWallet(registerPhoneApp);
 registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);
+initLife2(gameCtx);
 gameCtx.clubVoice={join:result=>net?.voice?.joinClub(result)};
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
