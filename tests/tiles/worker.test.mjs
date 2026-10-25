@@ -14,7 +14,7 @@ test('actual Worker handler verifies hash, enforces response limit and transfers
  globalThis.fetch=async()=>new Response(packed);
  await import('../../js/tiles/worker.js');
  await self.onmessage({data:{id:1,url:'http://fixture/8_0.bin',sha256,maxBytes:packed.length}});
- assert.equal(output.id,1);assert.equal(output.result.id,'8_0');assert.equal(output.result.meshes.length,1);assert.equal(transfer.length,2);assert(output.result.meshes[0].normals.every(Number.isFinite));
+ assert.equal(output.id,1);assert.equal(output.result.id,'8_0');assert.equal(output.result.meshes.length,2);assert.equal(transfer.length,6);assert(output.result.meshes[0].normals.every(Number.isFinite));
  await self.onmessage({data:{id:2,url:'http://fixture',sha256:'0'.repeat(64),maxBytes:packed.length}});assert.match(output.error,/checksum/);
  await self.onmessage({data:{id:3,url:'http://fixture',sha256,maxBytes:1}});assert.match(output.error,/byte limit/);
 });

@@ -7,12 +7,14 @@ import { tileId } from './policy.js';
 
 export const tilesEnabled = (search=globalThis.location?.search||'') => new URLSearchParams(search).get('tiles')==='1';
 
-export function mountTile(scene,id,data,coreRadius=1600) {
+export function mountTile(scene,id,data,coreRadius=1600, atlasMaterial=null) {
   const group=new THREE.Group();group.name=`detail_tile_${id}`;
   const resources=new Set();
   const own=r=>{resources.add(r);return r;};
   const clipCore=material=>{
-    material.onBeforeCompile=shader=>{
+    const previous=material.onBeforeCompile;
+    material.onBeforeCompile=(shader,renderer)=>{
+      previous.call(material,shader,renderer);
       shader.uniforms.uDetailCore={value:coreRadius};
       shader.vertexShader='varying vec2 vDetailXZ;\n'+shader.vertexShader;
       shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`vec4 detailPosition=vec4(transformed,1.);
@@ -31,8 +33,24 @@ export function mountTile(scene,id,data,coreRadius=1600) {
   try {
     for(const m of data.meshes) {
       const geometry=own(new THREE.BufferGeometry());geometry.setAttribute('position',new THREE.BufferAttribute(m.positions,3));geometry.setAttribute('normal',new THREE.BufferAttribute(m.normals,3));
-      const material=own(clipCore(new THREE.MeshLambertMaterial({color:m.material==='road'?0x55595c:m.material==='sidewalk'?0xaaa69d:0xb7afa0,side:THREE.DoubleSide})));
-      const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;group.add(mesh);
+      const base=new THREE.MeshLambertMaterial({color:m.material==='road'?0x55595c:m.material==='sidewalk'?0xaaa69d:0xb7afa0,side:THREE.DoubleSide});
+      if(m.material==='facade'){
+        geometry.setAttribute('uv',new THREE.BufferAttribute(m.uv,2));geometry.setAttribute('aModule',new THREE.BufferAttribute(m.modules,1));
+        base.color.setHex(0xffffff);base.map=atlasMaterial?.map||null;
+        base.onBeforeCompile=shader=>{
+          shader.vertexShader='attribute float aModule; varying float vModule; varying vec2 vTileUV;\n'+shader.vertexShader;
+          shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvModule=aModule;vTileUV=uv;');
+          shader.fragmentShader='varying float vModule;varying vec2 vTileUV;\n'+shader.fragmentShader;
+          shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+            float moduleId=floor(vModule+0.5);
+            vec2 cell=vec2(mod(moduleId,8.0),floor(moduleId/8.0));
+            vec2 tileUV=(cell+clamp(fract(vTileUV),vec2(0.02),vec2(0.98)))/vec2(8.0,14.0);
+            diffuseColor *= texture2D(map,tileUV);
+          #endif`);
+        };
+      }
+      const material=own(clipCore(base));
+      const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;if(m.material==='facade')mesh.onBeforeRender=()=>{if(atlasMaterial&&material.map!==atlasMaterial.map){material.map=atlasMaterial.map;material.needsUpdate=true;}};group.add(mesh);
     }
     for(const batch of data.instances) {
       const geometry=own(new THREE.BoxGeometry(batch.kind==='trees'?2:.3,batch.kind==='trees'?5:3,batch.kind==='trees'?2:.3));geometry.translate(0,batch.kind==='trees'?2.5:1.5,0);
@@ -44,7 +62,7 @@ export function mountTile(scene,id,data,coreRadius=1600) {
 }
 
 // No worker, fetch or scene ownership unless explicitly opted in.
-export function createDetailTiles({scene,tier,indexURL=new URL('../../tiles/index.json',import.meta.url),coreRadius=1600,groundHeight=()=>2}) {
+export function createDetailTiles({scene,tier,indexURL=new URL('../../tiles/index.json',import.meta.url),coreRadius=1600,groundHeight=()=>2,atlasMaterial=null,landmarks=false}) {
   const api={enabled:tilesEnabled(),state:'disabled',registry:createTileRegistries(),engine:null,error:null};
   api.roadnet=createTileRoadnet(api.registry.stores,groundHeight);
   api.canEnter=(x,z,radius=2)=>{
@@ -74,7 +92,7 @@ export function createDetailTiles({scene,tier,indexURL=new URL('../../tiles/inde
       if(data.result?.id!==id&&!data.error){finish(new Error('Tile payload ID mismatch'));return;}
       finish(data.error?new Error(data.error):null,data.result);
     };
-    current.postMessage({id:token,url:new URL(meta.url||`../assets_tiles/${id}.bin`,indexURL).href,sha256:meta.sha256,maxBytes:Math.min(8*1048576,meta.bytes)});
+    current.postMessage({tier,landmarks,id:token,url:new URL(meta.url||`../assets_tiles/${id}.bin`,indexURL).href,sha256:meta.sha256,maxBytes:Math.min(8*1048576,meta.bytes)});
   });
   api.start=async()=>{
     if(!api.enabled||api.state!=='disabled'||disposed)return;
@@ -91,7 +109,7 @@ export function createDetailTiles({scene,tier,indexURL=new URL('../../tiles/inde
         if(Math.hypot(fx,fz)>=coreRadius)filtered[id]=meta;
       }
       if(disposed)return;
-      api.engine=new TileEngine({index:filtered,tier,load,mount:(id,data)=>mountTile(scene,id,data,coreRadius),registries:api.registry.registries,onError:e=>{api.error=e.message;}});
+      api.engine=new TileEngine({index:filtered,tier,load,mount:(id,data)=>mountTile(scene,id,data,coreRadius,atlasMaterial),registries:api.registry.registries,onError:e=>{api.error=e.message;}});
       api.state='ready';
     }catch(e){if(!disposed){api.state='error';api.error=e.message;}}
   };

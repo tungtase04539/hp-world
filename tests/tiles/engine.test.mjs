@@ -40,5 +40,5 @@ test('actual byte/triangle budgets, bounded retries and registration rollback',a
  for(let i=0;i<6;i++){bad.update({x:0,z:0});await flush(bad);}assert.equal(bad.stats.errors,3);assert.equal(registered,0);assert.equal(bad.stats.tiles,0);bad.dispose();
 });
 test('worker builder merges materials, triangulates concave roofs, instances seeds',()=>{
- const d=buildTile(fixture());assert.equal(d.meshes.length,2);assert.equal(d.instances.length,2);assert.equal(d.collisions.length,1);assert(d.bytes>0);assert.equal(d.meshes[0].positions.length/9,13);
+ const d=buildTile(fixture());assert.equal(d.meshes.length,3);assert.equal(d.instances.length,2);assert.equal(d.collisions.length,1);assert(d.bytes>0);assert.equal(d.meshes.find(m=>m.material==='building').positions.length/9,3);assert.equal(d.meshes.find(m=>m.material==='facade').positions.length/9,20);
 });

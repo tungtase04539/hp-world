@@ -39,14 +39,14 @@ export function expFacadeType(b) {
   return type;
 }
 
-function normalized(b) {
+function normalized(b, allowSmallEdges=false) {
   const input = b.footprint ?? b.p;
   if (!Array.isArray(input) || input.length < 3) throw new TypeError('EXP facade: footprint cần ít nhất 3 đỉnh');
   const poly = input.map(point);
   if (poly.some(p => p.length !== 2 || !p.every(Number.isFinite))) throw new TypeError('EXP facade: tọa độ không hợp lệ');
   if (dist(poly[0], poly.at(-1)) < 1e-7) poly.pop();
   if (poly.length < 3) throw new TypeError('EXP facade: footprint suy biến');
-  if (poly.some((p, i) => dist(p, poly[(i + 1) % poly.length]) < 0.1)) throw new TypeError('EXP facade: cạnh footprint quá ngắn');
+  if (poly.some((p, i) => dist(p, poly[(i + 1) % poly.length]) < (allowSmallEdges ? 1e-7 : 0.1))) throw new TypeError('EXP facade: cạnh footprint quá ngắn');
   const height = Number(b.height);
   if (!Number.isFinite(height) || height < 2 || height > 300) throw new RangeError('EXP facade: chiều cao ngoài 2..300 m');
   const area2 = poly.reduce((v, p, i) => v + p[0] * poly[(i + 1) % poly.length][1] - poly[(i + 1) % poly.length][0] * p[1], 0);
@@ -74,9 +74,9 @@ function adjacent(a, b) {
   return false;
 }
 
-export function selectExpFacades(buildings, { tier = 2 } = {}) {
+export function selectExpFacades(buildings, { tier = 2, stable = false } = {}) {
   if (!EXP_FACADE_BUDGET[tier]) throw new RangeError('EXP facade: TIER phải là 1, 2 hoặc 3');
-  const entries = buildings.map((b, index) => ({ b, index, geo: normalized(b), type: expFacadeType(b) }));
+  const entries = buildings.map((b, index) => ({ b, index, geo: normalized(b, stable), type: expFacadeType(b) }));
   entries.sort((a, b) => String(a.b.id ?? `${a.geo.cx},${a.geo.cz}`).localeCompare(String(b.b.id ?? `${b.geo.cx},${b.geo.cz}`)));
   const chosen = [];
   for (const e of entries) {
@@ -92,7 +92,7 @@ export function selectExpFacades(buildings, { tier = 2 } = {}) {
       return { type, variant: n, upper, ground, roof, label: recipe.label, balcony, wallTint: WALL_TINT[n % WALL_TINT.length] };
     };
     const signature = (s) => `${s.upper}/${s.ground}/${s.roof}/${s.balcony}/${s.wallTint}`;
-    const used = new Set(chosen.filter(c => c.type === type && (adjacent(geo, c.geo) || adjacent(c.geo, geo))).map(c => signature(c.definition.style)));
+    const used = new Set((stable ? [] : chosen).filter(c => c.type === type && (adjacent(geo, c.geo) || adjacent(c.geo, geo))).map(c => signature(c.definition.style)));
     for (let n = 0; n < 256 && used.has(signature(makeStyle(variant))); n++) variant++;
     if (used.has(signature(makeStyle(variant)))) throw new RangeError('EXP facade: hết biến thể cho cụm nhà kề');
     const floors = Math.max(1, Math.min(60, Number.isInteger(b.floors) && b.floors > 0 ? b.floors : Math.round(geo.height / 3.3)));
@@ -103,7 +103,7 @@ export function selectExpFacades(buildings, { tier = 2 } = {}) {
     // Chỉ sinh thêm chi tiết gần khi còn đủ tam giác; không tăng material/draw call.
     for (const [ring, points] of [geo.poly, ...geo.holes].entries()) for (let i = 0; i < points.length; i++) {
       const a = points[i], c = points[(i + 1) % points.length], length = dist(a, c);
-      if (length < 0.1) continue;
+      if (length < 1e-7) continue;
       const front = ring === 0 && (Number.isInteger(b.frontEdge) ? b.frontEdge === i : i === 0);
       quads.push({ ring, edge: i, from: a, to: c, y0: 0, y1: geo.height, bayWidth: Math.max(2, Math.min(5, length / Math.max(1, Math.round(length / 4)))), floors, ground: MOD[front ? ground : 'S_BACK'], upper: MOD[front ? upper : 'S_WIN'], front });
     }

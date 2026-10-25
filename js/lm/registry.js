@@ -52,7 +52,7 @@ const LM_DUMMY_FILE = _dm && _dm[1] ? '_dummy2.js' : '_dummy.js';
 // [[tên, tệp]] các module ĐANG BẬT theo URL
 export function lmActiveList() {
   if (LM_FLAG === 'off') return [];
-  const list = Object.entries(LM_MODULES).filter(([, f]) => f);
+  const list = Object.entries(LM_MODULES).filter(([n, f]) => f && (!n.startsWith('exp') || new URLSearchParams(globalThis.location?.search || '').get('tiles') === '1'));
   if (LM_FLAG.startsWith('only:')) { const want = new Set(LM_FLAG.slice(5).split(',')); return list.filter(([n]) => want.has(n)); }
   if (LM_FLAG === 'dummy') return [...list.filter(([n]) => n !== 'trienlam'), ['trienlam', '_dummy.js']];
   if (LM_DUMMY_AT) return [...list.filter(([n]) => n !== LM_DUMMY_AT), [LM_DUMMY_AT, LM_DUMMY_FILE]];

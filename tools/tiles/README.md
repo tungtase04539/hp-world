@@ -82,3 +82,42 @@ union. Whole-footprint rejection leaves gaps requiring later source correction.
 No facade imagery, arbitrary branded signs or synthetic replacement buildings are
 introduced. Node acceptance covers geometry/data invariants only; engine render,
 collision handoff, traffic routing and GPU budgets remain EXP-ENGINE/C2 work.
+
+## EXP-INT local integration (separate `d-expand` branch)
+
+The real source output stays outside Git at
+`C:/Users/Admin/hp-world-work/exp/out/detail-v1`. Prepare a **new** output root:
+
+```powershell
+node tools/tiles/integrate_data.mjs C:/Users/Admin/hp-world-work/exp/out/detail-v1 C:/Users/Admin/hp-world-work/exp/out/detail-int-v1
+node tools/tiles/integration_check.mjs C:/Users/Admin/hp-world-work/exp/out/detail-int-v1 C:/Users/Admin/hp-world-work/exp/out/integration-final-check.json
+```
+
+`integrate_data` verifies source hashes, computes nearest ground-road frontage
+against the global database (100 m search), and replicates identical `frontEdge`,
+`street`, `frontSource` metadata with each building. It preserves footprints,
+heights, IDs and all source/license files, regenerates compressed bytes/index
+hashes/manifest sizes, and refuses an existing destination. The runtime consumes
+this metadata before its compatibility fallback for older raw tiles.
+Position-based facade variants use `stable:true`: neighbouring residency does not
+change them; unlike the standalone facade selector this mode does not guarantee
+that every adjacent lot has a distinct style.
+
+Only after final QA permits browser/GPU use, serve the code and external payload:
+
+```powershell
+node tools/tiles/serve.mjs C:/Users/Admin/hp-world-work/exp/out/detail-int-v1 10420
+```
+
+This command starts a loopback Node HTTP server and **never opens a browser**.
+`/tiles/index.json`, `/tiles/manifest.json`, `/tiles/LICENSE.txt` and
+`/assets_tiles/<id>.bin` map to that output. App files map to this worktree;
+private/source directories and dotfiles are refused. No ASSETS_SHA, remote asset
+storage, deployment or production URL is changed. Browser acceptance is deferred
+and described in `phaseD/exp/EXP_INT_REPORT.md`; default URLs leave tiles and all
+three expansion landmarks off.
+
+Tracked `tiles/index.json` is an empty placeholder required by the static resource
+audit. The local server overrides it with the real external catalogue. Without
+that mount, opting in retains core/HLOD and loads no detail-tile payload; the
+three procedural landmarks still follow the tiles flag.

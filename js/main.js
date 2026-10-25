@@ -48,6 +48,8 @@ import { installSpatialCells } from './spatial_cull.js';
 import { installOcclusionProbe } from './occlusion_cull.js';
 import { D13_HORIZON, updateHorizon } from './horizon.js';
 import { createHorizonCity } from './horizon_city.js';
+import { fabricMaterial } from './citygen.js';
+import { lmActiveList } from './lm/registry.js';
 import { createDetailTiles } from './tiles/runtime.js';
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
@@ -261,7 +263,7 @@ boot.armStart(() => startGame(), () => audio.initAudio());   // AudioContext t�
 await workerReady();
 await boot.step('code', true);
 const world = await buildWorld(scene, boot.step);
-const detailTiles = createDetailTiles({scene,tier:TIER,coreRadius:BUILD_RADIUS,groundHeight:groundHeightNoDeck});
+const detailTiles = createDetailTiles({scene,tier:TIER,coreRadius:BUILD_RADIUS,groundHeight:groundHeightNoDeck,atlasMaterial: new URLSearchParams(location.search).get('tiles')==='1'?fabricMaterial():null,landmarks:lmActiveList().filter(([n])=>n.startsWith('exp')).map(([n])=>n)});
 // Tile consumers own registrations separately; core collider/road arrays stay intact.
 world.detailTiles = detailTiles;
 function footSurfaceY(x,z,yRef) {

@@ -27,7 +27,7 @@ test('mount releases every geometry, material and instance buffer owner',()=>{
  const scene=new THREE.Scene(),resource=mountTile(scene,'0_0',data,0);let geometries=0,materials=0,instances=0;
  scene.traverse(o=>{if(o.geometry)o.geometry.addEventListener('dispose',()=>geometries++);if(o.material)o.material.addEventListener('dispose',()=>materials++);if(o.isInstancedMesh)o.addEventListener('dispose',()=>instances++);});
  for(const mesh of data.meshes)for(let i=0;i<mesh.positions.length;i+=3)assert(mesh.positions[i]>=0&&mesh.positions[i]<=250);
- resource.dispose();assert.equal(scene.children.length,0);assert.equal(geometries,2);assert.equal(materials,2);assert.equal(instances,1);
+ resource.dispose();assert.equal(scene.children.length,0);assert.equal(geometries,3);assert.equal(materials,3);assert.equal(instances,1);
 });
 test('updating pose while load in flight does not enqueue duplicate owner',async()=>{
  let finish,mounts=0,disposed=0;
