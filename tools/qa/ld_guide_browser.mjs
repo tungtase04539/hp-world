@@ -61,6 +61,22 @@ try{
   assert.equal(await landing.locator('#brandGuide').getAttribute('href'),'cam-nang/');
   assert.ok(await landing.locator('#brandGuide').isVisible());
   await landing.close();
+  // PRE-C2C: the legal page must select the truthful solo copy or the online draft.
+  for(const lang of ['vi','en'])for(const online of [false,true]){
+    const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(`http://127.0.0.1:${port}/privacy.html?lang=${lang}${online?'&server=wss://example.invalid':''}`,{waitUntil:'networkidle'});
+    const text=await page.locator('main').innerText();
+    if(online){
+      assert.match(text,lang==='vi'?/Bản nháp/:/Draft/);
+      assert.match(text,lang==='vi'?/xoá phiên chi tiết/:/delete stored detailed sessions/);
+      assert.doesNotMatch(text,/chưa triển khai bộ thu|has no such collector|Dưới 12|under 12/);
+    }else{
+      assert.doesNotMatch(text,/Bản nháp|Draft|14 ngày|14 days/);
+      assert.match(text,/hp3d\.quan\.solo\.v1/);assert.match(text,/hp3d\.interior\.phone\.solo\.v1/);
+    }
+    assert.deepEqual(errors,[]);await page.screenshot({path:`${out}/privacy-${online?'online':'solo'}-${lang}.png`});
+    results.push({page:'privacy',lang,online,errors});await page.close();
+  }
   fs.writeFileSync(out+'/results.json',JSON.stringify(results,null,2)+'\n');
   console.log(JSON.stringify(results));
 }finally{await browser?.close();server.kill();}
