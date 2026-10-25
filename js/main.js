@@ -204,7 +204,7 @@ setTrafficClock(() => trafficClockMs);
       const cfg = resolveServer();
       if (cfg) {
         net = createNet({ cfg, ui, tier: TIER, i18n: { t, tf, onLangChange }, input: { input, releaseKeys, onChatKey },
-          audioGesture: () => audio.initAudio(), quest3: qaAllowed() && params.get('quest3') === '1' });
+          audioGesture: () => audio.initAudio(), quest3: true });
       }
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
@@ -284,7 +284,9 @@ const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
-const QUEST3_ON = qaAllowed() && params.get('quest3') === '1';
+// The adapter is still idle on the title screen; online mode is selected later.
+// Production jobs need their content before world NPCs are built.
+const QUEST3_ON = !!net || (qaAllowed() && params.get('quest3') === '1');
 const NPC4_ON = qaAllowed() && new URLSearchParams(location.search).get('npc4') === '1';
 let quest3Content = null;
 try {
@@ -301,7 +303,7 @@ const publicQuestSpots = Object.fromEntries(signs.map(s => [s.lm.id, { x: s.lm.x
 const questEntries = quest3Content ? questNpcEntries(quest3Content.npcs.npcs, publicQuestSpots, dayNight.hours) : [];
 const npcQuestPoints = questNpcPublicPoints(quest3Content?.npcs.npcs, publicQuestSpots);
 for (const entry of questEntries) Object.assign(entry, npcQuestPoints[entry.id]);
-const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS, NPC4_ON ? questEntries : []);
+const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS, (NPC4_ON || !!net) ? questEntries : []);
 // Va chạm chung cho người & xe: collider thế giới + NPC (collider NPC trước đây push vào world.colliders SAU khi
 // chỉ mục lưới đã dựng → không bao giờ có hiệu lực, npcs.js:99 cũ).
 let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi tạo giao thông)

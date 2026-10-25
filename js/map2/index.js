@@ -7,7 +7,7 @@ import { waterSD } from '../terrain.js';
 import { buildRoadGraph } from '../roadgraph.js';
 import { groundHeightNoDeck } from '../world.js';
 import * as THREE from 'three';
-import { LIMIT, SPEED, validPoint, search, route, worldToScreen, screenToWorld, zoomBy, distanceToPolyline, createReroutePolicy } from './core.js';
+import { LIMIT, SPEED, validPoint, search, route, worldToScreen, screenToWorld, zoomBy, distanceToPolyline, createReroutePolicy, nearestExperience } from './core.js';
 import { openPhone, notify } from '../phone/registry.js';
 import { drawBase, drawLabels, palette } from './render.js';
 import { lang, onLangChange } from '../i18n.js';
@@ -204,7 +204,7 @@ function buildUI() {
   const cv=$('map2Canvas'); let drag=null,moved=false; const active=new Map();
   cv.addEventListener('pointerdown',(e)=>{cv.setPointerCapture(e.pointerId);active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===1){drag={x:e.clientX,y:e.clientY,cx:state.center.x,cz:state.center.z};moved=false;}});
   cv.addEventListener('pointermove',(e)=>{if(!active.has(e.pointerId))return;const old=active.get(e.pointerId);active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===2){const arr=[...active.values()],d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);if(state._pinch){state.metres=zoomBy(state._pinch.metres,d/state._pinch.dist);drawLarge();}state._pinch={dist:d,metres:state.metres};moved=true;return;}if(!drag)return;const ppm=cv.getBoundingClientRect().width/state.metres;state.center={x:drag.cx-(e.clientX-drag.x)/ppm,z:drag.cz-(e.clientY-drag.y)/ppm};if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)moved=true;drawLarge();});
-  cv.addEventListener('pointerup',(e)=>{active.delete(e.pointerId);state._pinch=null;if(!moved&&active.size===0){const r=cv.getBoundingClientRect(),p=screenToWorld(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,state.center.x,state.center.z,r.width/state.metres);const near=state.layers.experience?state.experience.filter(s=>state.experienceKind==='all'||state.experienceKind===s.kind).find(s=>Math.hypot(s.x-p.x,s.z-p.z)<Math.max(20,state.metres/r.width*16)):null;if(near)showExperience(near);else if(validPoint(p)){setDestination(p);addPin(p);}}drag=null;});
+  cv.addEventListener('pointerup',(e)=>{active.delete(e.pointerId);state._pinch=null;if(!moved&&active.size===0){const r=cv.getBoundingClientRect(),p=screenToWorld(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,state.center.x,state.center.z,r.width/state.metres);const near=state.layers.experience?nearestExperience(state.experience,p,Math.max(20,state.metres/r.width*16),state.experienceKind):null;if(near)showExperience(near);else if(validPoint(p)){setDestination(p);addPin(p);}}drag=null;});
   cv.addEventListener('pointercancel',(e)=>{active.delete(e.pointerId);drag=null;state._pinch=null;});
   cv.addEventListener('wheel',(e)=>{e.preventDefault();state.metres=zoomBy(state.metres,e.deltaY<0?1.2:1/1.2);drawLarge();},{passive:false});
   window.addEventListener('resize',drawLarge);

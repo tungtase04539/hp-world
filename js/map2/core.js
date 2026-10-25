@@ -125,3 +125,8 @@ export function createReroutePolicy({ delay = 2000, cooldown = 7000 } = {}) {
     },
   };
 }
+export function nearestExperience(spots,p,radius,kind='all') {
+ let nearest=null,best=radius;
+ for(const s of spots){if(kind!=='all'&&s.kind!==kind)continue;const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<best){nearest=s;best=d;}}
+ return nearest;
+}

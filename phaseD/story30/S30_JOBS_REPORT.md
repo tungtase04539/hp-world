@@ -26,3 +26,14 @@ Ngày 26/10/2026 · nhánh `d-s30-jobs` · cổng QA 10520.
 - E2E chưa hoàn tất thể dục sáng và thả diều vì khung giờ/thời tiết lúc chạy QA không hợp lệ; năm nghề D4 cần phiên trực tuyến và xác nhận việc của máy chủ. Không đánh dấu “Đã thử” thay cho các điều kiện đó.
 - Vị trí TTTM `rb-4191` là điểm tạm của INTERIOR. Thẻ ghi rõ điều đó.
 - Tệp `vendor/humanizer/SKILL.md`, `docs/HUMANIZE_VI.md` và `PHONE_API.md` được nêu trong việc giao nhưng không có trong worktree hoặc cây `hp-world-work`; lời VI/EN được biên tập theo giọng ngắn, tự nhiên của nội dung hiện có.
+
+
+## Đã sửa
+
+- F-S30-JOBS: sửa HIGH bằng cách bật capability QUEST3 và nạp nội dung/NPC nghề của hệ hiện có khi có adapter online, không phụ thuộc hostname/query QA. Xét adapter ngay ở màn tiêu đề (mode còn idle); dot3q khởi tạo sau khi vào game. Giữ cổng QA cho các công cụ debug khác. E báo tạm nghỉ nếu menu chưa sẵn sàng.
+- Sửa cả hai NOTE: bản đồ chọn điểm gần nhất trong ngưỡng và bộ lọc; chỉ ghi ID đã chào sau khi gửi toast, không tiêu thụ lượt khi tắt/cooldown.
+- Test hồi quy cho cả ba lỗi: `tests/discover_review.test.mjs`, gồm boot public với adapter idle/online và solo không adapter; cập nhật assertion cổng nghề cũ trong `tests/solo_public.test.mjs`.
+- Kiểm: node --check 5 module thay đổi và git diff --check đạt; catalog/map/phone/public-solo/hồi quy 28/28; Pages + wave7 79 đạt/1 skip; net 437 đạt/1 skip/1 lỗi D16 `traffic16_sim` (xe đứng >150s), không sửa giao thông ngoài phạm vi. SO-9 chạy riêng vẫn lỗi nền `bao-ve-bi-mat.ps1` thiếu pause, không sửa script vận hành trong gói JOBS. Log: `C:/Users/Admin/hp-world-work/phaseD/story30/jobs-*-fix.log`.
+- Không còn finding HIGH/NOTE nào để lại. Chưa tái chứng nhận E2E online hoàn tất năm nghề, mobile/PC, diag lite/full hoặc ảnh/perf GPU; lượt sửa này chạy phần không cần GPU theo yêu cầu. Các giới hạn E2E/tài nguyên của báo cáo gốc vẫn giữ nguyên. Không push/phát hành.
+
+- Full server npm test: 765 total, 761 pass, 3 skip, 1 fail (SO-9 only), 939 s. No additional server failures. Final focused suite: 28/28.

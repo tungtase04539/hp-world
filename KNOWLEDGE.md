@@ -1738,6 +1738,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 F-S30-JOBS:** Configured online adapter loads existing job content/hosts without QA query flags and advertises QUEST3 capability. Check adapter presence while title-screen mode is idle; dot3q selects online/solo after entry. Missing job menus show an unavailable message. Experience map taps choose nearest filtered anchor. Nearby IDs persist only after notification delivery, preserving disabled/cooldown visits. Regression: tests/discover_review.test.mjs.
+
+
 - **2026-10-26 S30-JOBS QA:** Danh mục 15 điểm qua kiểm schema/đất/đường; unit map/phone/discover 17/17, Pages + wave7 79 đạt/1 skip. E2E gpulock trên PC 1366×768 và di động 390×844 xác nhận hợp đồng mở lớp, lọc, chỉ đường; PC hoàn tất sáu hoạt động solo bằng ACK, bổ sung câu cá và mở xe đẩy trên SwiftShader. Số đo TIER 1 ở Nhà hát và Chợ Sắt trong `phaseD/story30/jobs_review/browser.json`. `diag` lite/full không có `pageerror` nhưng công cụ ghi một lỗi JS do ảnh chân trời nền HTTP 404; `tests/net` còn 28 lỗi nền. Thể dục sáng, thả diều và năm việc cần trực tuyến chưa có E2E hoàn tất theo điều kiện thật.
 
 - **2026-10-26 S30-JOBS:** `content/discover/spots.json` là danh mục trải nghiệm VI/EN, chỉ trỏ vào ID và tọa độ của LIFE1/LIFE2, QUAN, INTERIOR và năm nghề D4 hiện sẵn; ba nghề `xeom`, `taxi`, `fisher` chưa có điều kiện mở nên không quảng cáo. `js/discover.js` quan sát ACK hoạt động thật để lưu “Đã thử” cục bộ, không cấp tiền/XP. Map2 dùng lớp Trải nghiệm, tuyến đường có sẵn và danh sách theo khoảng cách; một `InstancedMesh` vẽ tối đa 8/16/24 biểu tượng theo TIER (+1 draw call khi có biểu tượng), nhãn DOM cập nhật 250 ms. Sự kiện hợp đồng `window hp3d:phone-open` với `{app:'map',layer:'experience'}` mở lớp. Test dữ liệu `tests/discover.test.mjs`; QA `tools/qa/s30_jobs.sh`, cổng 10520; bằng chứng `phaseD/story30/jobs_review/`.
