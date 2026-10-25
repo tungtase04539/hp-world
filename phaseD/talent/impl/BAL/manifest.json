@@ -1,0 +1,10 @@
+{
+  "apiVersion": 1,
+  "package": "BAL",
+  "imports": ["tools/econ/talent/model.mjs", "tools/econ/talent/audit.mjs"],
+  "hooks": [],
+  "catalogFiles": [],
+  "i18nFiles": [],
+  "pagesFiles": [],
+  "dockerFiles": []
+}

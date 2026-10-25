@@ -1,0 +1,10 @@
+# §10 — TAL-BAL, 26/10/2026
+
+- BAL sở hữu `tools/econ/talent/`, `tests/talent/balance/`, `tools/qa/tal_bal*` và bàn giao `phaseD/talent/impl/BAL/`; không sửa KNOWLEDGE gốc, hợp đồng đóng băng hoặc mã gói khác.
+- Mô hình14 ngày tách60 phút TUT/180 phút truyện/đi lại/nghề/phụ/vai; không cộng nhiệm vụ vào nghề mặc định. Hồ sơ30 phút phải kéo TUT sang ngày2. Nguồn15k chỉ khi hoàn tất, tiền khởi điểm150k một lần; nguồn TUT chưa nối dùng namespace model riêng.
+- 24 tổ hợp ×6 mức phân điểm (cây0/đầu/giữa/cuối/đỉnh/hai đỉnh) ×2 lịch tiết kiệm/chi thật;108 lượt độ nhạy seed1/25/891, phụ20/30, role10/20, floor1phút/lịch10phút. Truyện lấy thưởng catalog thật một lần; không thưởng ngày/tuần nếu chưa có lịch authority. Tiền/vật tư và respec trừ ngay lúc chi, không trừ giả ở cuối14 ngày. Respec cần đã học nút: lịch chuẩn xin ngày2/ready ngày9; cây0 không bị thu phí.
+- Ledger source−sink=wallet và khoảng thời gian không chồng được audit riêng. Cap cá12k/quán18k gom theo tài khoản/ngày, cả quan_npc + quan_sale; không chia theo stallId. XP cap720/5800/20điểm; lương D1 giảm đúng150/240 phút. Không tăng giá/lương/cap để đạt mốc xe.
+- `baselineDue` là floor60s hoặc distance/17.6, không thêm10 phút vào nghề cũ. Lịch10 phút là giả định mô hình; floor1phút chỉ là bound sensitivity. Tour/thuyền chưa có workSlot/wage adapter dùng bao dưới không trả tiền cho phút thay nghề, không ACK giả.
+- Catalog audit đọc module thật theo root tường minh; A absolute units và B delta percent cần CORE normalize theo op/baseline đã ghim. Không tự đổi API/key hoặc sửa hệ số gói khác. Repro trong INTEGRATION.
+- Service audit dùng CORE SQL/migrations + A/B thật ở PGlite isolated, fixture authority allowlist; phân biệt recreate service với restart process/storage bền. Không coi kiểm SQL hoặc fixture UI là nghiệm thu gameplay/perf. Runner browser chỉ qua gpulock, listener10470; CPU server dùng preload ép ephemeral10470–10479/chặn fixed ngoài dải. Chạy server và browser tuần tự để tránh tự chiếm cùng dải.
+- Bằng chứng nặng/log/ảnh nằm ngoài Git tại `C:/Users/Admin/hp-world-work/phaseD/tal-bal-evidence`. Báo cáo: `phaseD/talent/TAL_BAL_REPORT.md`; không push/deploy/DB production.

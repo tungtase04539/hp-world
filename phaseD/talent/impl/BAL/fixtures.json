@@ -1,0 +1,396 @@
+{
+  "testOnly": true,
+  "apiVersion": 1,
+  "catalogVersion": "talent-1",
+  "accountId": "00000000-0000-4000-8000-000000000001",
+  "instanceId": "00000000-0000-4000-8000-000000000002",
+  "snapshots": {
+    "level0": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947600000,
+      "level": 0,
+      "xp": 0,
+      "nextXp": 100,
+      "earnedPoints": 0,
+      "spentPoints": 0,
+      "unlockedBranches": [],
+      "nodes": [],
+      "milestones": [],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    "trial": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947600000,
+      "level": 1,
+      "xp": 100,
+      "nextXp": 220,
+      "earnedPoints": 1,
+      "spentPoints": 0,
+      "unlockedBranches": [
+        "craft"
+      ],
+      "nodes": [],
+      "milestones": [
+        "talent.trial.chosen"
+      ],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    "craft_full": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947600000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 10,
+      "unlockedBranches": [
+        "craft"
+      ],
+      "nodes": [
+        "craft.t1",
+        "craft.t2",
+        "craft.t3",
+        "craft.t4",
+        "craft.t5"
+      ],
+      "milestones": [
+        "talent.trial.chosen",
+        "story.1.3.claimed",
+        "story.2.3.claimed",
+        "story.3.3.claimed",
+        "story.4.3.claimed",
+        "story.5.3.claimed",
+        "story.6.3.claimed"
+      ],
+      "primaryRole": "craft",
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    "two_peaks": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947600000,
+      "level": 20,
+      "xp": 5800,
+      "nextXp": null,
+      "earnedPoints": 20,
+      "spentPoints": 20,
+      "unlockedBranches": [
+        "craft",
+        "trade"
+      ],
+      "nodes": [
+        "craft.t1",
+        "craft.t2",
+        "craft.t3",
+        "craft.t4",
+        "craft.t5",
+        "trade.t1",
+        "trade.t2",
+        "trade.t3",
+        "trade.t4",
+        "trade.t5"
+      ],
+      "milestones": [
+        "talent.trial.chosen",
+        "story.1.3.claimed",
+        "story.2.3.claimed",
+        "story.3.3.claimed",
+        "story.4.3.claimed",
+        "story.5.3.claimed",
+        "story.6.3.claimed"
+      ],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    "unspent20": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947600000,
+      "level": 20,
+      "xp": 5800,
+      "nextXp": null,
+      "earnedPoints": 20,
+      "spentPoints": 0,
+      "unlockedBranches": [],
+      "nodes": [],
+      "milestones": [],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    "missing_gate": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947600000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 0,
+      "unlockedBranches": [],
+      "nodes": [],
+      "milestones": [],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    "daily719": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947600000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 0,
+      "unlockedBranches": [],
+      "nodes": [],
+      "milestones": [],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 719,
+        "eligibleSeconds": 14340
+      },
+      "respec": null,
+      "rank": {}
+    },
+    "vn_midnight": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947599999,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 0,
+      "unlockedBranches": [],
+      "nodes": [],
+      "milestones": [],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-25",
+        "xp": 719,
+        "eligibleSeconds": 14340
+      },
+      "respec": null,
+      "rank": {}
+    },
+    "respec_pending": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1792947600000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 0,
+      "unlockedBranches": [],
+      "nodes": [],
+      "milestones": [],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "requestedAt": 1792947600000,
+        "readyAt": 1793552400000,
+        "fee": 30000
+      },
+      "rank": {}
+    },
+    "respec_ready": {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 1,
+      "serverNow": 1793552400000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 0,
+      "unlockedBranches": [],
+      "nodes": [],
+      "milestones": [],
+      "primaryRole": null,
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "requestedAt": 1792947600000,
+        "readyAt": 1793552400000,
+        "fee": 30000
+      },
+      "rank": {}
+    }
+  },
+  "roster": [
+    {
+      "accountId": "00000000-0000-4000-8000-000000000010",
+      "roleId": "trade",
+      "consentedAt": 1792947600000
+    },
+    {
+      "accountId": "00000000-0000-4000-8000-000000000011",
+      "roleId": "drive",
+      "consentedAt": 1792947600000
+    },
+    {
+      "accountId": "00000000-0000-4000-8000-000000000012",
+      "roleId": "craft",
+      "consentedAt": 1792947600000
+    },
+    {
+      "accountId": "00000000-0000-4000-8000-000000000013",
+      "roleId": "social",
+      "consentedAt": 1792947600000
+    }
+  ],
+  "cases": [
+    "npc_practice",
+    "service_absent",
+    "retry_same_uuid",
+    "req_reused",
+    "vi_en_large_text"
+  ],
+  "intent": {
+    "apiVersion": 1,
+    "reqId": "00000000-0000-4000-8000-000000000004",
+    "expectedRevision": 1,
+    "kind": "learn",
+    "nodeId": "craft.t1"
+  },
+  "labels": {
+    "vi": "Ch?i th? t?i m?y. Ch?a ?? ?i?m ?? h?c n?t n?y.",
+    "en": "Local practice. You need more points to learn this talent."
+  },
+  "scenarios": {
+    "npc_practice": {
+      "testOnly": true,
+      "mode": "solo",
+      "opponent": "npc",
+      "ranked": false,
+      "serverWalletMutation": false
+    },
+    "service_absent": {
+      "testOnly": true,
+      "adapter": null,
+      "expected": {
+        "ok": false,
+        "code": "service_unavailable"
+      }
+    },
+    "retry_same_uuid": {
+      "testOnly": true,
+      "intents": [
+        {
+          "apiVersion": 1,
+          "reqId": "00000000-0000-4000-8000-000000000004",
+          "expectedRevision": 1,
+          "kind": "learn",
+          "nodeId": "craft.t1"
+        },
+        {
+          "apiVersion": 1,
+          "reqId": "00000000-0000-4000-8000-000000000004",
+          "expectedRevision": 1,
+          "kind": "learn",
+          "nodeId": "craft.t1"
+        }
+      ],
+      "expectedReceipts": 1
+    },
+    "req_reused": {
+      "testOnly": true,
+      "intents": [
+        {
+          "apiVersion": 1,
+          "reqId": "00000000-0000-4000-8000-000000000004",
+          "expectedRevision": 1,
+          "kind": "learn",
+          "nodeId": "craft.t1"
+        },
+        {
+          "apiVersion": 1,
+          "reqId": "00000000-0000-4000-8000-000000000004",
+          "expectedRevision": 1,
+          "kind": "learn",
+          "nodeId": "trade.t1"
+        }
+      ],
+      "expectedCode": "req_reused"
+    },
+    "vi_en_large_text": {
+      "testOnly": true,
+      "textScale": 1.25,
+      "labels": {
+        "vi": "Ch?i th? t?i m?y. Ch?a ?? ?i?m ?? h?c n?t n?y.",
+        "en": "Local practice. You need more points to learn this talent."
+      }
+    }
+  }
+}
