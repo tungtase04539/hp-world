@@ -59,7 +59,9 @@ const KIND_OF = Object.fromEntries(SP_NAME.map((n, i) => [n, i]));
 // Tầm LOD theo TIER (KHÔNG theo cảm ứng). Cây hero GLB 85-101k tam giác: chỉ trong HERO_R.
 const LOW = TIER <= 1;
 const NEAR_R = LOW ? 110 : 180;
-const FAR_R = LOW ? 520 : 1000;
+// D13 overview: keep distant green masses as the existing six-triangle impostor.
+// Near/hero kits retain their old distance budgets.
+const FAR_R = new URLSearchParams(globalThis.location?.search || '').get('d13horizon') === '1' ? Infinity : LOW ? 520 : 1000;
 const HERO_R = 150;
 const CARD_Q = LOW ? 0.55 : 1;          // tỉ lệ số thẻ lá kit gần (LITE: + không cành cấp 3 / ít cạnh ống)
 const ATLAS_S = TIER >= 2 ? 512 : 256;  // cỡ 1 ô atlas (8×3 ô)

@@ -65,6 +65,13 @@ const RE_WEAK = /Mali-[T4-7]\d*|Mali-G[1-5]\d\b|Adreno(\(TM\))? [1-5]\d\d\b|Powe
 const RE_MODERN_MOBILE = /Adreno.*[6-9]\d\d|Mali-G(?:6\d|7\d|8\d)|Immortalis|Apple GPU/i;
 
 export const TIER = (() => {
+  // Local QA only: measure every tier on each physical adapter without spoofing
+  // the renderer string. Normal quality selection remains the product API.
+  const qa = new URLSearchParams(location.search);
+  if (qa.get('qa') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    const tier = qa.get('qaTier');
+    if (/^[123]$/.test(tier || '')) return +tier;
+  }
   const urlQuality = new URLSearchParams(location.search).get('quality');
   if (urlQuality === 'full') return 3;
   if (urlQuality === 'lite') return 1;

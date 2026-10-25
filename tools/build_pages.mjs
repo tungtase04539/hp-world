@@ -555,6 +555,29 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     catch (e) { errors.push(`ASSETS_SHA ${aSha} không có ở local — chạy: git fetch origin assets-storage`); }
     if (aFull) {
       const aTree = new Map(lsTree(repo, aFull).map((e) => [e.path, e]));
+      if(byPath.has('content/horizon/manifest.json')) {
+        const horizon=JSON.parse(show('content/horizon/manifest.json'));
+        const entries=[];
+        for(const f of horizon.files) {
+          if(!/^(assets|assets_lite)\/horizon\/(land\.png|classes\.png|(?:core|-?\d+_-?\d+)\.bin\.gz)$/.test(f.path)){errors.push('Unsafe HLOD asset path');continue;}
+          const e=aTree.get(f.path);
+          if(!e||e.size!==f.bytes){errors.push(`HLOD asset missing/mismatched: ${f.path}`);continue;}
+          entries.push({path:f.path,oid:e.oid,size:e.size,kind:'hlod',sha256:f.sha256});
+        }
+        // Read immutable blobs in one batch, verify the catalog, and reuse the
+        // buffers when writing the build. Avoid ~1,700 Windows git startups.
+        if(entries.length){
+          const blobs=gitRun(repo,['cat-file','--batch'],{input:entries.map(e=>`${e.oid}\n`).join('')});let offset=0;
+          for(const e of entries){
+            const end=blobs.indexOf(10,offset),header=blobs.subarray(offset,end).toString(),match=header.match(/^([0-9a-f]+) blob (\d+)$/);
+            if(!match||match[1]!==e.oid||Number(match[2])!==e.size){errors.push(`HLOD blob header mismatch: ${e.path}`);break;}
+            e.content=blobs.subarray(end+1,end+1+e.size);offset=end+e.size+2;
+            if(createHash('sha256').update(e.content).digest('hex')!==e.sha256)errors.push(`HLOD hash mismatch: ${e.path}`);
+            if(e.path.endsWith('.png'))errors.push(...checkContent(e.path,e.content.toString('latin1'),rules).errors);
+            glbs.push(e);
+          }
+        }
+      }
       for (const u of collectGlbUrls(show)) {
         if (ipRemoved.has(u)) { skippedIp.push(u); continue; }
         for (const p of [u, liteOf(u)]) {
@@ -593,7 +616,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const all = new Set(plan.map((e) => e.path));
   const text = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
   for (const e of plan) {
-    if (e.kind === 'glb') continue;
+    if (e.kind === 'glb' || e.kind === 'hlod') continue;
     if (e.kind === 'bin') {
       // không gán e.content (buildPages chép blob nguyên byte); lưới nội dung chạy trên latin1 (1 byte = 1 ký tự, không mất
       // byte nào) để chuỗi ASCII lộ trong tệp (siêu dữ liệu tEXt của PNG…) vẫn bị quét khoá / "Google" / C:/Users

@@ -208,7 +208,17 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
       execFileSync(process.execPath, [path.join(ROOT, 'tools/gen_icons.mjs'), tmp]);
       for (const x of pngs) {
         assert.ok(rules.exact.has(x.toLowerCase()), `PNG ngoài danh sách đích danh: ${x}`);
-        const shipped = execFileSync('git', ['-C', ROOT, 'show', `HEAD:${x}`], { maxBuffer: 1 << 26 });
+        const entry = p.plan.find(e => e.path === x);
+        const shipped = execFileSync('git', ['-C', ROOT, 'cat-file', 'blob', entry.oid], { maxBuffer: 1 << 27 });
+        if (entry.kind === 'hlod') {
+          assert.match(x, /^(assets|assets_lite)\/horizon\/(land|classes)\.png$/);
+          const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/horizon/manifest.json'), 'utf8'));
+          const record = catalog.files.find(f => f.path === x);
+          assert.ok(record, x);
+          assert.equal(shipped.length, record.bytes, x);
+          assert.equal(createHash('sha256').update(shipped).digest('hex'), record.sha256, x);
+          continue;
+        }
         if (facadePngs.has(x)) {
           assert.equal(shipped.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', x);
           assert.deepEqual([shipped.readUInt32BE(16), shipped.readUInt32BE(20)], facadePngs.get(x), x);
@@ -236,8 +246,11 @@ test('kế hoạch dựng từ HEAD: phông woff2 + biểu tượng PNG là kind
   const bins = p.plan.filter((e) => /\.(woff2|png)$/i.test(e.path));
   assert.ok(bins.some((e) => e.path.endsWith('.woff2')) && bins.some((e) => e.path.endsWith('.png')));
   for (const e of bins) {
-    assert.equal(e.kind, 'bin', e.path);
-    assert.equal(e.content, undefined, `${e.path}: không được có bản chuỗi`);
+    assert.equal(e.kind, /^(assets|assets_lite)\/horizon\/(land|classes)\.png$/.test(e.path) ? 'hlod' : 'bin', e.path);
+    if (e.kind === 'hlod') {
+      assert.ok(Buffer.isBuffer(e.content), `${e.path}: payload HLOD giữ buffer đã kiểm hash`);
+      assert.equal(e.content.length, e.size, e.path);
+    } else assert.equal(e.content, undefined, `${e.path}: không được có bản chuỗi`);
     assert.equal(e.size, Number(execFileSync('git', ['-C', ROOT, 'cat-file', '-s', e.oid], { encoding: 'utf8' }).trim()), `${e.path}: cỡ = blob git`);
   }
 });

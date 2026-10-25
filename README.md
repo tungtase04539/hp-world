@@ -6,6 +6,14 @@ tắm biển Đồ Sơn và giong thuyền ra vịnh Lan Hạ — Cát Bà.
 
 An interactive 3D world of Hai Phong, Vietnam, running entirely in the browser (Three.js, no build step).
 
+Toàn cảnh xa / distant panorama: geographic HLOD data © OpenStreetMap contributors
+and Overture Maps Foundation (ODbL 1.0); ESA WorldCover 10 m 2021 v200, Zanaga et al.
+(2022), [CC BY 4.0](https://esa-worldcover.org/en/data-access),
+[doi:10.5281/zenodo.7254221](https://doi.org/10.5281/zenodo.7254221).
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021)
+processed by ESA WorldCover consortium. Resampled, recolored and overlaid with
+building roofs and road geometry. [Data notice and binary format](content/horizon/LICENSE.txt).
+
 ## Chơi thử / Run
 
 ```bash

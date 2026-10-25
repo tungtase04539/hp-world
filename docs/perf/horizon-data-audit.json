@@ -1,0 +1,34 @@
+{
+  "buildings": 475132,
+  "tiles": 839,
+  "files": 1684,
+  "variants": {
+    "assets": {
+      "bytes": 44999952,
+      "triangles": 5227956,
+      "largestTileBytes": 1911679,
+      "tileFiles": 839,
+      "coreFiles": 1,
+      "textureSize": [
+        4500,
+        2750
+      ],
+      "textureMiBWithMips": 62.9425048828125,
+      "waterMaskFraction": 0.5439816565656566
+    },
+    "assets_lite": {
+      "bytes": 33467618,
+      "triangles": 3754220,
+      "largestTileBytes": 1485611,
+      "tileFiles": 839,
+      "coreFiles": 1,
+      "textureSize": [
+        2250,
+        1375
+      ],
+      "textureMiBWithMips": 15.735626220703125,
+      "waterMaskFraction": 0.5375912727272727
+    }
+  },
+  "errors": []
+}

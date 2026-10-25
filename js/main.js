@@ -36,6 +36,10 @@ import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
 import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './instcull.js';
+import { installSpatialCells } from './spatial_cull.js';
+import { installOcclusionProbe } from './occlusion_cull.js';
+import { D13_HORIZON, updateHorizon } from './horizon.js';
+import { createHorizonCity } from './horizon_city.js';
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
@@ -256,6 +260,8 @@ const _lateRoots = scene.children.filter((o) => !_preFreeze.has(o));
 for (const o of _lateRoots) scene.remove(o);
 // Keep caster/receiver flags through a saved shadows=false boot, so the menu can restore shadows in this session.
 world.freezeStatic(!WEAK_GPU);
+const d13 = installSpatialCells(scene, TIER);
+const d13Occlusion = installOcclusionProbe(scene, renderer, groundHeightNoDeck);
 for (const o of _lateRoots) scene.add(o);
 _preFreeze.clear();
 await boot.step('actors');
@@ -382,7 +388,7 @@ function updatePlayerShadow(dt) {
 // cao → rút ngắn ngay (không trễ, không lọt vào trong nhà), nhả ra từ từ khi thoáng. Chỉ áp ở tầm chơi (≤ 40 m) —
 // góc "drone" của __hp.teleport (dist 120-160) giữ nguyên để ảnh QA so sánh được.
 const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true };
-const CAM_MIN = 3, CAM_MAX = 36;
+const CAM_MIN = 3, CAM_MAX = 640;
 const _ptrs = new Map();   // pointerId → {x, y}
 let _pinch0 = 0;
 const _pinchDist = () => { const [a, b] = [..._ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -409,7 +415,7 @@ const _ptrUp = (e) => { _ptrs.delete(e.pointerId); if (_ptrs.size < 2) _pinch0 =
 window.addEventListener('pointerup', _ptrUp);
 window.addEventListener('pointercancel', _ptrUp);
 canvas.addEventListener('wheel', (e) => {
-  cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012));
+  cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012 * Math.max(1, cam.dist / 24)));
 }, { passive: true });
 
 // vector tạm dùng lại mỗi khung hình (tránh cấp phát → GC giật)
@@ -938,7 +944,7 @@ updateFrameCap();
 // A11Y: người bật "giảm chuyển động" của hệ điều hành (say chuyển động/tiền đình) → tắt lắc camera,
 // cánh hoa bay chậm lại.
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let _nearTiles = null, _nearCullLast = 0;
+let _nearTiles = null, _nearCullLast = 0, _nearOverview = false;
 let _instScanAt = -9999;
 function enableNearView() {
   dayNight.setNearView(true);                 // sương exp2 dày ×1.6 (1300 m ≈ 91%) — CÙNG kiểu sương, không biên dịch lại
@@ -958,9 +964,13 @@ function updateNearCull() {
   // nhịp theo ĐỒNG HỒ THẬT (không dùng dt game — dt bị clamp 0.05 nên máy càng yếu giờ-game càng
   // trôi chậm, mà máy yếu chính là nơi cần cull chạy đều)
   const _now = performance.now();
-  if (_now - _nearCullLast < 500) return;
+  const viewCamera = (window.__hp && window.__hp._aerialCam) || camera;
+  const overview = (D13_HORIZON || horizonCity.ready) && (viewCamera.isOrthographicCamera
+    || viewCamera.position.y - groundHeightNoDeck(viewCamera.position.x, viewCamera.position.z) > 80);
+  if (overview === _nearOverview && _now - _nearCullLast < 500) return;
+  _nearOverview = overview;
   _nearCullLast = _now;
-  const px = pState.pos.x, pz = pState.pos.z, R = 1450;
+  const px = pState.pos.x, pz = pState.pos.z, R = overview ? Infinity : 1450;
   for (let i = 0; i < _nearTiles.length; i++) {
     const t3 = _nearTiles[i];
     const d = Math.hypot(t3[1] - px, t3[2] - pz) - (t3[3] || 0);   // khoảng cách tới MÉP ô
@@ -1203,6 +1213,8 @@ function animate(ts) {
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
+  horizonCity.update(rcam, dayNight.night, dt);
+  updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);
@@ -1248,6 +1260,8 @@ window.__cine = cine;
 
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
+  d13,
+  d13Occlusion,
   weather,
   renderer, scene, camera, THREE,   // chẩn đoán hiệu năng (draw calls / triangles / frustum)
   perfStatic,
@@ -1396,6 +1410,8 @@ window.__hp = {
 };
 // D1-2/§2.9: móc QA Đợt 1 — CHỈ khi qaAllowed() (localhost, hoặc LAN có ?qa=1); trên máy chủ công khai KHÔNG
 // thêm gì. __hp.net (đã có) giữ nguyên. Playwright dùng đúng các móc này: camYaw/camDist/input/vehicle/audio/hooks.
+const horizonCity = createHorizonCity(scene,world);
+window.__hp.horizonCity = horizonCity;
 if (qaAllowed()) {
   window.__hp.camYaw = () => cam.yaw;
   window.__hp.camDist = () => cam.dist;
@@ -1424,6 +1440,7 @@ function startGame() {
   fade.finished.then(() => titleScreen.classList.add('hidden'));
   document.getElementById('hud').classList.remove('hidden');
   started = true;
+  horizonCity.start();
   cam.snap = true;
   _progressToast();
   quest3Go?.();

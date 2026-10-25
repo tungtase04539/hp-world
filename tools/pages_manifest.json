@@ -4,6 +4,30 @@
     {"glob":"assets/uikit/avatars/male.svg","why":"D12b original player portrait, generated with UI kit"},
     {"glob":"assets/uikit/avatars/female.svg","why":"D12b original player portrait, generated with UI kit"},
     {
+      "glob": "assets/horizon/land.png",
+      "why": "Open ESA WorldCover CC BY 4.0 palette with ODbL roof/road overlays; immutable paired storage asset"
+    },
+    {
+      "glob": "assets/horizon/classes.png",
+      "why": "ESA WorldCover 2021 class codes, CC BY 4.0; no satellite photographs"
+    },
+    {
+      "glob": "assets_lite/horizon/land.png",
+      "why": "40 m lite derivative of the attributed open WorldCover palette"
+    },
+    {
+      "glob": "assets_lite/horizon/classes.png",
+      "why": "Paired lite WorldCover classes, CC BY 4.0"
+    },
+    {
+      "glob": "content/horizon/manifest.json",
+      "why": "Open data horizon tile catalog; paired heavy payloads come from ASSETS_SHA"
+    },
+    {
+      "glob": "content/horizon/LICENSE.txt",
+      "why": "ODbL derived geographic database notice and ESA WorldCover attribution"
+    },
+    {
       "glob": "assets/facades/manifest.json",
       "why": "generated facade module layout and TIER atlas dimensions"
     },

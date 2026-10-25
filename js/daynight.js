@@ -514,6 +514,7 @@ export function createDayNight(scene, world) {
     get synced() { return !!_sync; },
     get shadowsVisible() { return directVisibility > .025; },
     get night() { return out.night; },
+    get clearAirFogDensity() { return LIGHT.fogDensity * (nearView ? LIGHT.fogNearView : 1); },
     get hours() { return dayT * 24; },
     get frozen() { return frozen; },
     set frozen(v) { frozen = !!v; },
