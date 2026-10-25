@@ -81,10 +81,10 @@ export const assetLiteURL = (url) => cdnURL(url.replace(/^assets\//, 'assets_lit
 configureN1Assets(N1_FILES, assetURL, assetLiteURL, fetchBuffer);
 
 // Cụm quanh ĐIỂM VÀO (D2-13: #khu= / vị trí cuối của máy này / tâm) tải NGAY ở màn chờ; công trình xa để streaming.
-const PRELOAD_RADIUS = GRAPHICS.data ? 220 : IS_MOBILE ? 320 : 950;
-const PRELOAD_PARALLEL = IS_MOBILE ? 1 : 4;     // số model PARSE song song (parse là việc main thread)
+const PRELOAD_RADIUS = GRAPHICS.data ? 220 : 320;
+const PRELOAD_PARALLEL = LITE ? 1 : 4;     // chất lượng theo TIER; cảm ứng chỉ quyết định UI
 const STREAM_PARALLEL = 1;                      // trong game: 1 cái/lúc để không giật khung hình khi parse
-const FETCH_PARALLEL = IS_MOBILE ? 1 : 4;       // số file TẢI song song trong worker
+const FETCH_PARALLEL = LITE || GRAPHICS.data ? 1 : 4;
 const MOBILE_TEX_MAX = 512;                     // px — trần texture GLB khi tier ≤ 1 (điện thoại/máy yếu)
 const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
 const HIDE_LAYER = 31;                          // layer camera không vẽ: giấu model trong lúc biên dịch/upload
@@ -100,16 +100,50 @@ const LOD_TICK_MS = 500;
 const DETAIL_MAP_PX = 64;
 
 // ---------- Tải ngầm trong Worker (mạng chạy khi main thread đang bận buildWorld) ----------
-const fetchWorker = (() => {
+const FETCH_TIMEOUT_MS = 60000;               // một request treo không chiếm pool vô hạn
+// Shared by the worker and main-thread fallback. Only idle time is bounded;
+// large GLBs may take minutes while the response continues making progress.
+async function fetchWithIdleTimeout(url, idleMs) {
+  const controller = new AbortController();
+  let timer;
+  const reset = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), idleMs);
+  };
+  reset();
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    reset();
+    if (!response.body) return await response.arrayBuffer();
+    const reader = response.body.getReader();
+    try {
+      const chunks = [];
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value.byteLength) { reset(); chunks.push(value); size += value.byteLength; }
+      }
+      const bytes = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+      return bytes.buffer;
+    } finally { reader.releaseLock(); }
+  } finally { clearTimeout(timer); }
+}
+let fetchWorker = (() => {
   try {
     const src = 'const q=[];let active=0;const MAX=' + FETCH_PARALLEL + ';'
+      + fetchWithIdleTimeout.toString()
       + 'function next(){while(active<MAX&&q.length){const j=q.shift();active++;const t0=Date.now();'
-      + 'fetch(j.url).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})'
+      + 'fetchWithIdleTimeout(j.url,' + FETCH_TIMEOUT_MS + ')'
       + '.then(b=>{self.postMessage({id:j.id,buf:b,t0,t1:Date.now()},[b]);})'
       + '.catch(e=>{self.postMessage({id:j.id,error:String(e&&e.message||e),t0,t1:Date.now()});})'
       + '.finally(()=>{active--;next();});}}'
       + 'self.onmessage=e=>{if(e.data.ping){self.postMessage({pong:1});return;}q.push(e.data);next();};';
-    return new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    try { return new Worker(url); } finally { URL.revokeObjectURL(url); }
   } catch (e) { return null; }
 })();
 const _pending = new Map();
@@ -134,22 +168,43 @@ if (fetchWorker) {
     _fetchLog.push({ url: p.url, started: e.data.t0, done: e.data.t1, bytes: e.data.buf ? e.data.buf.byteLength : 0, error: e.data.error || null });
     if (e.data.error) p.reject(new Error(e.data.error)); else p.resolve(e.data.buf);
   };
+  fetchWorker.onerror = (event) => {
+    event?.preventDefault?.();     // lỗi đã được chuyển thành retry, không báo thành lỗi dựng world
+    if (!fetchWorker) return;
+    fetchWorker.terminate(); fetchWorker = null;
+    if (_readyResolve) _readyResolve(false);
+    for (const p of _pending.values()) p.reject(new Error('Asset worker failed'));
+    _pending.clear();           // các lượt retry dùng fetch trên main thread, không gửi vào worker đã chết
+  };
 }
 // Bản gốc OVERSIZE ở chế độ 'pages' (Cloudflare): tải theo phần rồi nối (js/glbparts.js). 'local'/'cdn' tải nguyên tệp.
 function fetchBuffer(url) {
   if (ASSET_SRC === 'pages' && OVERSIZE.has(url.split('?')[0])) return fetchGlbParts(url, fetchOne);
   return fetchOne(url);
 }
+const _inflight = new Map();
 function fetchOne(url) {
   const abs = new URL(url, location.href).href;   // worker Blob có base URL blob: → URL tương đối KHÔNG resolve được
-  if (!fetchWorker) {
-    return fetch(abs).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); });
-  }
-  return new Promise((resolve, reject) => {
+  if (_inflight.has(abs)) return _inflight.get(abs);
+  const started = Date.now();
+  const p = fetchWorker ? new Promise((resolve, reject) => {
     const id = ++_fid;
     _pending.set(id, { resolve, reject, url });
     fetchWorker.postMessage({ id, url: abs });
-  });
+  }) : (async () => {
+    try {
+      const buf = await fetchWithIdleTimeout(abs, FETCH_TIMEOUT_MS);
+      _fetchLog.push({ url, started, done: Date.now(), bytes: buf.byteLength, error: null });
+      return buf;
+    } catch (err) {
+      _fetchLog.push({ url, started, done: Date.now(), bytes: 0, error: String(err.message || err) });
+      throw err;
+    }
+  })();
+  _inflight.set(abs, p);
+  const clear = () => _inflight.delete(abs);
+  p.then(clear, clear);         // lỗi không được cache: lần thử lại phải thực sự gửi request mới
+  return p;
 }
 
 // Hạ cỡ texture cho máy yếu NGAY sau khi load (canvas downscale) + giải phóng ảnh gốc khỏi RAM.
@@ -226,7 +281,8 @@ const hintDist = (u) => {
 // điểm vào tải trước; sort ổn định nên model không rõ vị trí (Infinity) giữ nguyên thứ tự tương đối và xuống cuối.
 const HINTS = ENTRY.src === 'center' ? PRELOAD_HINT : PRELOAD_HINT.slice().sort((a, b) => hintDist(a) - hintDist(b));
 const _hinted = new Map();
-for (const u of (GRAPHICS.data ? HINTS.slice(0, 1) : IS_MOBILE ? HINTS.slice(0, 3) : HINTS).filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x))) {
+for (const u of HINTS.filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x)
+  && (hintDist(x) < PRELOAD_RADIUS * PRELOAD_RADIUS || x === 'assets/nhahat.glb' || x === 'assets/lechan.glb'))) {
   const p = fetchBuffer(assetURL(u, false));
   p.catch(() => { });
   _hinted.set(u, p);
@@ -246,10 +302,10 @@ export function registerModel(def) {
   if (IP_REMOVED.has(def.url)) { console.info('[asset] gỡ vì bản quyền, chờ bản tự dựng:', def.url); return; }
   if (lmReplaced(def.url)) { console.info('[asset] địa danh tự dựng thay GLB (js/lm/registry.js; ?lmproc=off = GLB cũ):', def.url); return; }
   const isCentral = (def.x - ENTRY.x) * (def.x - ENTRY.x) + (def.z - ENTRY.z) * (def.z - ENTRY.z) < PRELOAD_RADIUS * PRELOAD_RADIUS;   // D2-13: quanh ĐIỂM VÀO
-  const d = { ...def, state: 'idle', preload: def.preload || isCentral, buf: null };
+  const d = { ...def, state: 'idle', preload: def.preload || isCentral, buf: _hinted.get(def.url) || null };
+  _hinted.delete(def.url);          // giữ và dùng lại cả hint của model được streaming sau này
   if (d.preload) {                 // bấm nút tải NGAY (worker) — buildWorld đang bận nhưng mạng thì rảnh
-    d.buf = _hinted.get(d.url) || fetchBuffer(assetURL(d.url, false));
-    _hinted.delete(d.url);
+    d.buf = d.buf || fetchBuffer(assetURL(d.url, false));
     d.buf.catch(() => { });        // lỗi xử lý ở start() (404 lite → thử bản gốc)
   }
   REGISTRY.push(d);
@@ -265,7 +321,12 @@ function start(d) {
   if (toastFn && d.name && !d.forceFull && !d.fails) toastFn(`⏳ Đang tải ${d.name}…`);
   const p = (d.buf && !d.forceFull) ? d.buf : fetchBuffer(assetURL(d.url, d.forceFull));
   d.buf = null;
-  p.then((buf) => new Promise((res, rej) => loader.parse(buf, '', res, rej)))
+  p.then(async (buf) => {
+    // Không nối parse GLB nặng vào cùng chuỗi microtask cập nhật màn chờ.
+    if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+    else await new Promise((resolve) => setTimeout(resolve, 0));
+    return new Promise((res, rej) => loader.parse(buf, '', res, rej));
+  })
     .then((gltf) => onLoaded(d, gltf))
     .catch((err) => onFail(d, err));
 }
@@ -617,10 +678,21 @@ export function assetLodStats() {
 }
 
 function report() {
-  if (!progressFn) return;
   const pre = REGISTRY.filter((d) => d.preload);
   const done = pre.filter((d) => d.state === 'done').length;
-  progressFn(done, pre.length);
+  if (progressFn) progressFn(done, pre.length);
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('hp3d:asset-progress', { detail: {
+      done, total: pre.length, failed: pre.filter((d) => d.state === 'failed').length,
+      retrying: pre.filter((d) => d.state === 'retry').length,
+      // Body bytes đã nhận đủ, không phải transfer hay tổng dung lượng tải cả thành phố.
+      bodyBytes: _fetchLog.reduce((s, r) => s + r.bytes, 0),
+    } }));
+  }
+}
+
+export function assetLoadStats() {
+  return REGISTRY.map(({ url, x, z, preload, state, fails, forceFull }) => ({ url, x, z, preload, state, fails: fails || 0, forceFull: !!forceFull }));
 }
 
 // Lấp đầy pool preload song song

@@ -157,6 +157,21 @@ export function createBoot() {
   };
   window.addEventListener('error', onFail);
   window.addEventListener('unhandledrejection', onFail);
+  // Chỉ mô tả tải GLB; finish()/readiness vẫn thuộc chuỗi boot của main.js.
+  let assetStatus = null;
+  const paintAssets = () => {
+    const el = document.getElementById('preloadTxt');
+    if (!el || !assetStatus) return;
+    const s = assetStatus;
+    const mib = (s.bodyBytes / 1048576).toFixed(1);
+    let label = tx({ vi: `Công trình gần: ${s.done}/${s.total} · GLB đã nhận đủ: ${mib} MiB`, en: `Nearby landmarks: ${s.done}/${s.total} · Completed GLB bodies: ${mib} MiB` });
+    if (s.retrying) label += tx({ vi: ` · Đang chờ thử lại: ${s.retrying} (tối đa 3 lần/bản)`, en: ` · Retrying: ${s.retrying} (up to 3 attempts/variant)` });
+    if (s.failed) label += tx({ vi: ` · Lỗi: ${s.failed}; tải lại trang để thử lại`, en: ` · Failed: ${s.failed}; reload to retry` });
+    el.textContent = label;
+    el.setAttribute('role', 'status');
+  };
+  window.addEventListener('hp3d:asset-progress', (e) => { assetStatus = e.detail; paintAssets(); });
+  onLangChange(paintAssets);
   render(0.01);
   return { step, finish, armStart, get ready() { return ready; }, durs, t0 };
 }
