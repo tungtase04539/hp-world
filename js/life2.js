@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {on,addInteraction,addPose} from './gamehooks.js';
-import {registerPhoneApp,openPhone,closePhone,notify} from './phone/registry.js';
+import {openPhone,closePhone,notify} from './phone/registry.js';
+import {registerActivityApp as registerPhoneApp} from './phone/activities.js';
 import {addPoint,setDestination} from './map2/index.js';
 import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,life2Now,castPhase,kiteWeatherOk} from './shared/life2.js';
 import {lang} from './i18n.js';
@@ -29,7 +30,7 @@ export function initLife2(game){
  languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const count=id=>current()?Number(serverState?.items?.find(i=>i.item_id===id)?.quantity||0):Number(state.items[id]||0);
  const stamps=()=>current()?serverState?.stamps||[]:state.stamps;
- const issue=(message)=>{if(notice)notice.textContent=message;notify({app:'thu-vui',title:message});};
+ const issue=(message)=>{if(notice)notice.textContent=message;notify({app:'activities',title:message});};
  const nearest=(list,r)=>list.find(x=>near(p(),x,r));
  const saveLocal=()=>write(state);
  async function refresh(){online=!!game.net?.online;if(!online){serverState=null;render();return;}const r=await game.net.life2();if(r.ok){serverState=r.data;remote=r.data.nearbyKites||[];const c=r.data.cast;if(c&&(!Number.isFinite(now())||Date.parse(c.expires_at)>now())){if(c.spot_id!==cast?.spotId)pull=0;cast={spotId:c.spot_id,biteAt:c.bite_at,expiresAt:c.expires_at};}else cast=null;render();}}
@@ -126,7 +127,7 @@ export function initLife2(game){
  }
  const app={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host){root=host;active||='fish';render();refresh();},unmount(){root=null;notice=null;}};
  registerPhoneApp(app);
- const offInteract=addInteraction(pos=>{const hits=[];for(const [list,kind,r] of [[FISHING_SPOTS,'fish',22],[KITE_FIELDS,'kite',85],[CHECKINS,'photo',12]])for(const spot of list){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);if(d<r)hits.push({kind:'life2',label:`${kind==='fish'?tr('Câu cá','Fishing'):kind==='kite'?tr('Thả diều','Kites'):'Check-in'} · ${name(spot)}`,d,run(){active=kind;openPhone('thu-vui');}});}return hits;});
+ const offInteract=addInteraction(pos=>{const hits=[];for(const [list,kind,r] of [[FISHING_SPOTS,'fish',22],[KITE_FIELDS,'kite',85],[CHECKINS,'photo',12]])for(const spot of list){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);if(d<r)hits.push({kind:'life2',label:`${kind==='fish'?tr('Câu cá','Fishing'):kind==='kite'?tr('Thả diều','Kites'):'Check-in'} · ${name(spot)}`,d,run(){active=kind;openPhone('activities',{activity:'thu-vui'});}});}return hits;});
  const offPose=addPose(()=>{const spot=cast&&castPhase(cast,now())!=='expired'&&FISHING_SPOTS.find(s=>s.id===cast.spotId);return spot&&near(p(),spot,8)?{x:p().x,z:p().z,yaw:spot.waterDz<0?0:Math.PI,sit:true}:null;});
  const offFrame=on('frame',(dt)=>{if(cast){if(Number.isFinite(now())&&now()>Date.parse(cast.expiresAt)+8000){cast=null;clearGroup(fishGroup);}else if(Math.random()<.02)paintFishing();}if(kiteId){const field=KITE_FIELDS.find(s=>s.id===kiteField);if(!field||!near(p(),field,85)||!canFly()){stopKite();if(field&&near(p(),field,85))issue(tr('Gió hoặc thời tiết đã đổi, thu diều nhé.','The wind or weather changed; kite reeled in.'));}else{flyingLine+=(windLine-flyingLine)*Math.min(1,dt*.8)*Math.max(.2,wind());if(Math.random()<.02)paintKites();}}for(const actor of company){actor.rig.group.visible=Math.hypot(p().x-actor.x,actor.z-p().z)<110;if(actor.rig.group.visible)actor.rig.head.rotation.y=Math.sin(performance.now()*.0007+actor.x)*.12;}
   if(root?.isConnected){const key=[nearest([MARKET],60)?.id,nearest(FISHING_SPOTS,22)?.id,nearest(KITE_FIELDS,85)?.id,nearest(CHECKINS,12)?.id].join('|');if(key!==lastLocationKey){lastLocationKey=key;render();}}
