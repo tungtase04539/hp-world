@@ -453,7 +453,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     if(!riderContactCache.has(key))riderContactCache.set(key,riderContacts(kind,passenger,0));
     return riderContactCache.get(key);
   };
-  let chosenRiders=new Set(),riderPrepAt=0,riderFarAt=0,nextFarCrowdAt=0;
+  let chosenRiders=new Set(),modelRiders=new Set(),riderPrepAt=0,riderFarAt=0,nextFarCrowdAt=0;
   function prepareRiders(agents,camera){
     if(!enabled)return;
     const started=performance.now();
@@ -461,7 +461,9 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     riderPrepAt=started+150;
     const p=camera.position??camera;
     const bikes=agents.filter(a=>a.type==='bike').map(a=>({a,d:Math.hypot(a.x-p.x,a.z-p.z)})).sort((a,b)=>a.d-b.d);
-    chosenRiders=new Set(bikes.filter(v=>v.d<bikeNear+5).slice(0,riderNearCap).map(v=>v.a));
+    // Distance controls 3D versus atlas; the cap only controls GLB allocation.
+    chosenRiders=new Set(bikes.filter(v=>v.d<bikeNear+5).map(v=>v.a));
+    modelRiders=new Set([...chosenRiders].slice(0,riderNearCap));
     for(const {a} of bikes){a.npc4Skinned=true;a.npc4RiderFar=!chosenRiders.has(a);}
     stats.riderPrepMs=performance.now()-started;
   }
@@ -532,7 +534,9 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       seen.add(agent);a.x=agent.x;a.y=agent.y;a.z=agent.z;a.yaw=agent.h;
       const cameraDistance=Math.hypot(agent.x-p.x,agent.z-p.z),lite=a.useLite?cameraDistance>10:cameraDistance>14;
       if(tier>=2&&!!a.useLite!==lite){releaseActor(a,root);a.useLite=lite;}
-      ensureRig(a);requestBase(a);setModel(a);
+      ensureRig(a);
+      if(modelRiders.has(agent)){requestBase(a);setModel(a);}
+      else if(a.model){releaseActor(a,root);ensureRig(a);}
       const target=a.model??a.rig.group;
       target.position.set(agent.x,agent.y,agent.z);target.rotation.order='YZX';target.rotation.set(0,agent.h,agent.lean||0);
       let posed=false;
@@ -550,7 +554,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     };
     for(const agent of agents){
       if(agent.type!=='bike'||!agent.npc4Skinned||Math.hypot(agent.x-player.x,agent.z-player.z)>bikeDraw)continue;
-      if(agent.far||agent.npc4RiderFar){
+      if(agent.npc4RiderFar){
         if(refreshFar){farPerson(agent);if((agent.opt|0)&1)farPerson(agent,true);}
       }else if(chosenRiders.has(agent)){
         nearPerson(agent);if((agent.opt|0)&1)nearPerson(agent,true);

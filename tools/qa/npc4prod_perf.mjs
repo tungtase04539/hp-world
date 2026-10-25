@@ -34,7 +34,7 @@ async function measure(pg, spot, tod) {
 
 for(const tier of tiers)for(const mode of modes){
   const extra=`&assetsrc=pages&qaTier=${tier}${mode==='old'?'&npc4=0':''}`;
-  const g=await openGame({port,quality:'full',extra,viewport:{width:1280,height:720},seed:26010,captureNetwork:true});
+  const g=await openGame({port,quality:'full',extra,chromeArgs:['--disable-frame-rate-limit','--disable-gpu-vsync'],viewport:{width:1280,height:720},seed:26010,captureNetwork:true});
   try{
     if(!g.hpReadyMs)throw new Error(`boot ${tier}/${mode}: ${g.errors.join('; ')}`);
     await g.cleanUI();

@@ -19,7 +19,7 @@ export function createRoomScene(place,tier=1){
   source.then(gltf=>{
     if(disposed)return;
     const model=cloneRig(gltf.scene),box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
-    if(!(size.y>.1))return;
+    if(!(size.y>.1)){const skeletons=new Set();model.traverse(o=>{if(o.skeleton)skeletons.add(o.skeleton);});for(const skeleton of skeletons)skeleton.dispose();return;}
     const scale=1.67/size.y;model.scale.multiplyScalar(scale);
     model.position.set(-((box.min.x+box.max.x)/2)*scale,-box.min.y*scale,-((box.min.z+box.max.z)/2)*scale);
     const holder=new THREE.Group();holder.position.set(x,0,z);holder.add(model);group.add(holder);fallback.group.visible=false;
@@ -69,10 +69,15 @@ export function createRoomScene(place,tier=1){
  const npcClock=new THREE.Clock();
  function render(renderer){const delta=Math.min(.05,npcClock.getDelta());for(const mixer of npcMixers)mixer.update(delta);const previousTone=renderer.toneMapping,previousExposure=renderer.toneMappingExposure;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;const k=Math.max(1,.9/camera.aspect);const floor=people.position.y;camera.position.set(28*k,26*k+floor,32*k);camera.lookAt(11,floor,7);camera.updateProjectionMatrix();renderer.setRenderTarget(null);try{renderer.render(scene,camera);}finally{renderer.toneMapping=previousTone;renderer.toneMappingExposure=previousExposure;}}
  return {scene,camera,update,render,budget:ROOM_BUDGETS[tier]||ROOM_BUDGETS[1],dispose(){
-  disposed=true;for(const r of resources)r.dispose();
+  if(disposed)return;disposed=true;
+  for(const mixer of npcMixers){mixer.stopAllAction();mixer.uncacheRoot(mixer.getRoot());}
+  npcMixers.length=0;
+  const skeletons=new Set();scene.traverse(o=>{if(o.skeleton)skeletons.add(o.skeleton);});
+  for(const skeleton of skeletons)skeleton.dispose();
+  for(const r of resources)r.dispose();
   const fallbackResources=new Set();
-  for(const rig of npcFallbacks){rig.group.traverse(o=>{if(o.geometry)fallbackResources.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){fallbackResources.add(m);for(const v of Object.values(m))if(v?.isTexture)fallbackResources.add(v);}o.skeleton?.dispose();});}
+  for(const rig of npcFallbacks){rig.group.traverse(o=>{if(o.geometry)fallbackResources.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){fallbackResources.add(m);for(const v of Object.values(m))if(v?.isTexture)fallbackResources.add(v);}});}
   for(const r of fallbackResources)r.dispose();
   for(const source of npcSources.values())source.then(gltf=>{const geometries=new Set(),materials=new Set(),textures=new Set();gltf.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const x of textures)x.dispose();for(const x of materials)x.dispose();for(const x of geometries)x.dispose();}).catch(()=>{});
-  scene.clear();}};
+  npcFallbacks.length=0;npcSources.clear();scene.clear();}};
 }
