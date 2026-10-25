@@ -1,0 +1,17 @@
+{
+  "results": [
+    {
+      "case": "cohort opt-in, NPC fallback and same-stage matching on real server",
+      "pass": true
+    },
+    {
+      "case": "friend via real mobile UI and server ACK",
+      "pass": true
+    },
+    {
+      "case": "two real game clients share an authoritative home",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

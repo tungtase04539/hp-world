@@ -1,0 +1,40 @@
+✔ lòng đường / vỉa hè / ngoài đường theo bề rộng cấp phố (xsection) (2.1392ms)
+✔ bề rộng riêng của way (w, sw) được tôn trọng; sw = 0 không có vỉa (3.0293ms)
+✔ cấp lạ coi như r (đúng quy ước xsection) (0.3271ms)
+✔ opts.skip bỏ đường cầu nâng theo chỉ số way (Set / hàm / mảng) (0.5031ms)
+✔ ô lưới tuỳ chọn vẫn cho cùng phân loại mặt đường (0.4586ms)
+✔ ổ gà CHỈ trên r/w/h, không trên p/s/t (9.088ms)
+✔ ổ gà tất định: cùng (x, z) → cùng số; hai probe cùng dữ liệu → cùng kết quả (6.2522ms)
+✔ potholesNear: ghi out [{x,z,r,depth}], trả số ổ, tâm nằm trên lòng phố nhỏ (0.6544ms)
+✔ mật độ ổ gà xấp xỉ 1 ổ/40 m làn trên phố nhỏ (0.6791ms)
+✔ ổ gà bám toạ độ âm và đường chéo, không phụ thuộc điểm truy vấn lân cận (1.6956ms)
+✔ ROADS_DT thật: dựng lưới ≤ 150 ms, mọi đỉnh tim đường là road (36.5296ms)
+✖ ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố nhỏ thật (72.5222ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 629.629
+
+✖ failing tests:
+
+test at tests\net\roadprobe.test.mjs:184:1
+✖ ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố nhỏ thật (72.5222ms)
+  AssertionError [ERR_ASSERTION]: truy vấn 3.487 µs > 2 µs
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-tut/tests/net/roadprobe.test.mjs:198:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

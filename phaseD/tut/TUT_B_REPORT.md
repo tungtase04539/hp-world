@@ -15,25 +15,31 @@ Nhánh `d-tut`, worktree được giao. Không gọi tác tử con, không push/
 - `/v1/resident/cohort` chỉ nhận `{}`, xác thực cùng auth/rate limit, kiểm phiên sống, tài khoản active/16+, cùng nhóm tuổi và giai đoạn, chặn hai chiều. Danh sách chỉ gồm người đã chủ động tìm bạn trong hai phút; tối đa ba gợi ý, không vị trí/chat/mic, không tự kết bạn hoặc vào nhóm. Khi không có người phù hợp, app ghi rõ Linh là NPC. Bài tập NPC lưu trạng thái `practiced`, phân biệt với `done`; hoàn thành thật có ưu tiên khi merge. Tiến độ này không mở thưởng.
 - Cẩm nang LD-GUIDE liên kết `?lesson=<id>` tới replay tương ứng; app Cẩm nang mở `resident-guide` với `{step}`. Replay không xoá hoàn thành hoặc biên nhận.
 - Chuyển đổi save cũ phân biệt `skipped:true` với mảng skip/bitmask từng bước; không ép người đã bỏ toàn bộ học lại. Bước ăn T11 không được tính thành chuyến xe ôm.
+- Bước kết bạn biết dẫn qua nút mở chat khi form Bạn bè đang ẩn; không bắt người mới tự tìm nút không có chỉ dẫn.
+- Sửa lỗi thẻ nhập môn đè hộp thoại NPC: thẻ nhường chỗ, vòng sáng tạm chỉ hộp thoại để nghe tiếp. Không tự đóng lời chào hoặc bỏ qua kết quả học trong game.
 
 ## Kiểm chứng
 
-Ảnh và JSON thực chạy: [tờ xem nhanh](review_b/index.html). Kết quả trong phần này sẽ được cập nhật sau các lượt đang chờ gpulock.
+Ảnh và JSON thực chạy: [tờ xem nhanh](review_b/index.html). Đây là kiểm riêng từng chặng, không phải chứng nhận hoàn thành cả khóa.
 
 | Kiểm | Kết quả hiện có |
 |---|---|
-| Controller/projection/traffic/migration/VI-EN | 13/13 đạt, `focused-final.log` |
-| Resident/cohort: unit + DB + HTTP/WS | 4/4 đạt, `resident-server.log`; gồm xác thực, opt-in, khác giai đoạn, banned, giới hạn input |
+| Controller/projection/traffic/migration/VI-EN | 13/13 đạt, `focused-latest.log` |
+| Resident/cohort: unit + DB + HTTP/WS | 5/5 đạt, `resident-server-final.log`; gồm xác thực, opt-in, khác giai đoạn, banned, input, hạn giờ hiện hành và phiên đổi giữa lúc kiểm policy |
 | Cohort qua net client/token thật đã resolve | 1/1 đạt, `cohort-net.log` |
-| Pages + wave7 | 79 đạt, 1 skip, 0 lỗi, `pages-wave7-current.log` (commit trước bổ sung cohort); ba ca kiểm HEAD riêng đạt 3/3 |
-| Net toàn bộ | 435 đạt, 1 skip, 2 lỗi trên 438, `net.log`: roadprobe và traffic16_sim 40 xe không tiến đủ 1 m trong hơn 150 giây; giữ nguyên assertion |
-| `npm test` máy chủ | 759 bài: 755 đạt, 3 skip, chỉ SO-9 trượt (`bao-ve-bi-mat.ps1`), `server.log`; bộ resident/cohort mới chạy bổ sung 4/4 |
-| Browser solo PC | Chặng Nhà/chậu lá/cửa hàng/TTTM/Quán/ảnh qua thao tác thật, 0 lỗi JS; dùng replay và đặt vị trí QA cho chặng đi xa |
-| Browser điện thoại | Lượt đầu bị rotateHint chặn click; harness đã sửa để đóng gợi ý, đang chờ chạy lại |
-| Diag lite/full | Lượt đầu đều exit 0, 0 lỗi JS, Radeon 890M TIER1/TIER3; chưa thay kiểm trọn chuỗi |
-| Online hai client thật | Harness đã thêm; kết quả chưa được chứng nhận |
+| Pages + wave7 | 79 đạt, 1 skip, 0 lỗi, `pages-wave7-current.log` (commit trước bổ sung cohort); kiểm lại HEAD có cohort 3/3, `pages-cohort-head.log`; chạy lại trọn tệp build_pages 28/28, `pages-final-head.log` |
+| Net toàn bộ | Lượt chạy lại: 435 đạt, 1 skip, 2 lỗi trên 438, `net-current.log`: roadprobe và traffic16_sim 40 xe không tiến đủ 1 m trong hơn 150 giây; giữ nguyên assertion |
+| `npm test` máy chủ | 759 bài: 755 đạt, 3 skip, chỉ SO-9 trượt (`bao-ve-bi-mat.ps1`), `server.log`; bộ resident/cohort mới chạy bổ sung 5/5 |
+| Browser solo PC | Chặng Nhà/chậu lá/cửa hàng/TTTM/Quán/ảnh qua thao tác thật, 0 lỗi JS; dùng replay và đặt vị trí QA cho chặng đi xa, `feature-browser.json` |
+| Browser điện thoại | Chạy lại cùng các chặng PC đạt, 0 lỗi JS, `feature-browser.json`; lượt đầu bị rotateHint chặn click, harness đã sửa đóng gợi ý bằng nút thật |
+| Diag lite/full | Chạy lại sau sửa hộp thoại: mọi thực thể OK, 0 lỗi JS, Radeon 890M TIER1/TIER3, `diag-lite.log`, `diag-full.log`; wrapper solo PC/mobile + hai diag exit **0**, `gpu-final.exit`. Không thay kiểm trọn chuỗi |
+| Online hai client thật | 3 chặng đạt: tìm bạn/NPC + matching qua máy chủ, kết bạn bằng UI điện thoại/ACK, hai người cùng phòng Nhà; `two-client.json`, 0 lỗi JS. Một Chrome, hai browser context PC/mobile; không phải chuỗi toàn khóa |
 
 Các lỗi Pages ở lượt trước đến từ snapshot merge còn chuỗi TUT-A không qua bộ lọc nội dung. Đã chỉnh lời dẫn/phím; giữ log cũ và log kiểm lại, không nới bộ lọc hoặc ngưỡng.
+
+Roadprobe chạy riêng cũng còn lỗi tốc độ: 3,487 µs so với ngưỡng 2 µs (`roadprobe-isolated.log`). Không coi lỗi này là đã xanh khi chạy tách bộ. `coverage.json` liệt kê đủ 58 ID và ghi `verifiedContinuous:false`; không suy ảnh từng chặng thành bằng chứng toàn khóa.
+
+Các lượt online đầu phát hiện hộp dữ liệu mở muộn, form chat đang thu và thẻ coach đè lời chào. Giữ log `two-client-first.log` đến `two-client-fifth.log`; harness chờ/đóng hộp dữ liệu bằng nút thật, đi qua HUD/chat, bấm lời chào. Lượt sau sửa UI đạt ba chặng nêu trên; không che lỗi bằng forced click hoặc tự phát tín hiệu hoàn thành.
 
 ## Phần còn thiếu để nghiệm thu
 
@@ -50,3 +56,5 @@ node tools/qa/tut_b_index.mjs
 ```
 
 Shell trap đóng HTTP 10130 của chính lượt chạy; browser/online server đóng trong `finally`, online dùng 10131/10132. Test resident dùng 10133–10136. Không dọn tiến trình hoặc khoá của việc khác.
+
+Kiểm dọn cuối tại `review_b/cleanup.json`: không còn listener trong 10130–10139 hoặc tiến trình bot TUT-B; không giết tiến trình của công việc khác. Tờ xem nhanh có 22 ảnh. Mã chức năng kiểm cuối gồm sửa ưu tiên hộp thoại ở `72b6a0ca`; chỉ báo cáo/bằng chứng được chốt sau đó. Không push/phát hành.
