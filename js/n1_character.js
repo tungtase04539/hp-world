@@ -8,6 +8,18 @@ import { n1AssetURL } from './n1_assets.js';
 
 const templates = new Map();
 const loader = new GLTFLoader();
+const soleVertices = new WeakMap();
+function soleSamples(geometry) {
+  let indices = soleVertices.get(geometry);
+  if (indices) return indices;
+  indices = [];
+  const p = geometry.attributes.position;
+  // Include the entire shoe and ankle region. During Walk/Run the heel can
+  // rotate below vertices that were lowest in the bind pose.
+  for (let i = 0; i < p.count; i++) if (p.getY(i) < 0.35 && i % 3 === 0) indices.push(i);
+  soleVertices.set(geometry, indices);
+  return indices;
+}
 // Independent skeleton/bone texture per actor; geometry, materials, textures and clips are shared.
 export function cloneN1(src) {
   const dst = src.clone(true), map = new Map();
@@ -71,6 +83,23 @@ export function makeN1Player(scheme = {}) {
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', error = null, transition = null, shadow = true, lastShadow = null;
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
+  const solePoint = new THREE.Vector3();
+  function alignSoles() {
+    if (!root || riding || seated || compatibility()) return;
+    root.updateMatrixWorld(true);
+    let lowest = Infinity;
+    root.traverse((o) => {
+      if (!o.isSkinnedMesh) return;
+      const p = o.geometry.attributes.position;
+      for (const i of soleSamples(o.geometry)) {
+        solePoint.fromBufferAttribute(p, i);
+        o.applyBoneTransform(i, solePoint);
+        o.localToWorld(solePoint);
+        if (solePoint.y < lowest) lowest = solePoint.y;
+      }
+    });
+    if (Number.isFinite(lowest)) root.position.y += Math.max(0, Math.min(0.3, rig.group.position.y - lowest));
+  }
   const shoulder = new THREE.Vector3(), elbow = new THREE.Vector3(), hand = new THREE.Vector3();
   const target = new THREE.Vector3(), bend = new THREE.Vector3(), axis = new THREE.Vector3();
   const parentQ = new THREE.Quaternion(), turn = new THREE.Quaternion(), localTurn = new THREE.Quaternion();
@@ -193,7 +222,7 @@ export function makeN1Player(scheme = {}) {
       else transition = null;
     } else transition = null;
     change(next, next === 'SitDown' || next === 'Stand');
-    mixer.update(elapsed); elapsed = 0; poseRider();
+    mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles();
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), error });
   rig.disposeN1 = () => { dead = true; token++; release(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();

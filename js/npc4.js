@@ -101,7 +101,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       if (!chosen) continue;
       reservations.push(chosen);
       const a = { id: `ambient:${role.id}:${i}`, role: { ...role, base: preset?.base ?? role.base }, preset, appearance, anchorId, identity: identityKey(role, i + Number(role.id)),
-        x: chosen.x, z: chosen.z, home: chosen, y: world.groundHeight(chosen.x, chosen.z) + Math.max(.015, world.roadNet?.surfaceAt(chosen.x, chosen.z) ?? 0),
+        x: chosen.x, z: chosen.z, home: chosen, y: world.footSurfaceY(chosen.x, chosen.z, world.groundHeight(chosen.x, chosen.z)),
         yaw: Number(role.id) * .7, lod: 'hidden', state: 'OFF_SHIFT', tick: 0, aiAt: 0, greetAt: -Infinity,
         scale: 0.96 + ((Number(role.id) * 7 + i) % 9) * .01, rig: null, model: null, mixer: null };
       a.mobile=['patrol','student','run','commute','deliver','carry'].includes(role.loop);
@@ -334,7 +334,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         }
         else if(a.yieldTarget){const distance=Math.hypot(a.yieldTarget.x-a.x,a.yieldTarget.z-a.z);const step=Math.min(1,dt*.9/Math.max(.001,distance));a.x+=(a.yieldTarget.x-a.x)*step;a.z+=(a.yieldTarget.z-a.z)*step;}
         if((a.x!==previousX||a.z!==previousZ)&&(occupiedNow(a.x,a.z,a)||(a.yieldTarget||a.returningToRoute)&&!safeNpcPoint(a.x,a.z,{...safety,occupied:reservations.filter(p=>p!==a.home)}))){a.x=previousX;a.z=previousZ;a.walking=false;a.state='BREAK';}
-        a.y=world.groundHeight(a.x,a.z)+Math.max(.015,world.roadNet?.surfaceAt(a.x,a.z)??0);
+        a.y=world.footSurfaceY(a.x,a.z,world.groundHeight(a.x,a.z));
       }
       if (lod === 'near') {
         ensureRig(a); requestBase(a); setModel(a);

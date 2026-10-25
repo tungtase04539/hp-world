@@ -63,6 +63,7 @@ import { furnitureLine } from './xsection.js';
 // Mạng đường thật (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa + vạch kẻ trong shader
 import { buildRoadNet } from './roadnet.js';
 import { buildLakeRibbon, walkPolyline, LAKE_KERB } from './paving.js';
+import { footSurfaceLevel } from './foot_surface.js';
 import { hedgeGeometry, hedgeMaterial } from './hedges.js';   // Đợt 3 W3-D: bụi cắt tỉa lổn nhổn (vườn hoa, dải phân cách)
 // Đợt 3 W3-D: màu THẢM CỎ cell (đảo giao thông, vườn parterre, sân UBND, công viên ĐBP, nút Lạc Long) = xanh ô liu XỈN
 // như ảnh pano 10/2024 (cỏ nắng ~(100-125,115-135,60-80)); bản cũ 0x6f9a4f/0x5a8f43/0x5d8c45/#4e7a3a = "neon lawn" AUDIT3 PARK.
@@ -83,14 +84,36 @@ const LAKE_PAVE_Y = LAND_H + 0.27;
 const EXIM_TOWER = { x: 412.2, z: -6.5, w: 21, d: 33.5, rot: Math.atan2(-0.658, -0.753) };
 // ---- Đợt 3 W3-F: MẶT CẦU NÂNG (js/bridges.js) — tra cao độ CÓ THAM CHIẾU (nút xoắn HVT 2 tầng, cầu vượt trên phố) ----
 // groundHeight(x,z) KHÔNG gồm mặt cầu nâng (đặt cây/prop/nhà vẫn ở mặt đất bên dưới). Người chơi/xe/giao thông/camera dùng:
-//   surfaceY(x, z, yRef) = max(mặt đất, mặt cầu cao nhất ≤ yRef + 1,2 m) — giữ đúng tầng đang đi, lên cầu bằng dốc
+//   surfaceY(x, z, yRef) = max(mặt đất, mặt cầu cao nhất ≤ yRef + 1,2 m) — mốc vật lý, xe, tầng cầu
+//   footSurfaceY(x,z,yRef) = mặt vẽ dưới đế giày: thêm nhựa/vỉa/dải hồ/đá quảng trường cho hình nhân
 //   spawnY(x, z)         = cao độ đặt khi KHÔNG có tham chiếu (teleport/camera pano/spawn): mặt cầu có tim gần nhất NẾU
 //                          bên dưới không phải lòng/vỉa hè phố mặt đất (pano_285 trên nhịp chính; pano_349 dưới vòng xoắn).
 export const DECKS = makeDeckIndex(BRIDGE_WAYS || []);
 let _roadSurf = null;
+let _lakeWalkAt = null;
 export function surfaceY(x, z, yRef) {
   const g = groundHeight(x, z), d = DECKS.yAt(x, z, yRef);
   return d > g ? d : g;
+}
+// Ground contact for pedestrians. surfaceY remains the bare terrain/deck reference
+// used by vehicles and bridge-level collision checks.
+export function footSurfaceY(x, z, yRef) {
+  const ground = groundHeight(x, z);
+  const deck = DECKS.yAt(x, z, yRef);
+  const road = _roadSurf ? _roadSurf(x, z) : 0;
+  let plaza = false;
+  // The theatre forecourt stone is a separate slab above terrain.
+  if (x >= 12 && x <= 78 && z >= 45 && z <= 152) {
+    const ring = [[12,45],[62,58],[78,140],[20,152]];
+    let inside = false;
+    for (let i = 0, j = 3; i < 4; j = i++) {
+      const a = ring[i], b = ring[j];
+      if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    plaza = inside;
+  }
+  return footSurfaceLevel({ ground, deck, terrain: road > 0 ? groundHeightNoDeck(x, z) : ground,
+    road, lake: !!(_lakeWalkAt && _lakeWalkAt(x, z)), plaza, landH: LAND_H, lakeY: LAKE_PAVE_Y });
 }
 // spawnY: mặt cầu nếu tim mặt cầu GẦN hơn tim phố mặt đất gần nhất (pano_074 trên Cầu Lạc Long: tim cầu 2,9 m, đầu cụt
 // phố Bạch Đằng dưới cầu 10,6 m; pano_349 dưới vòng xoắn: tim phố mặt đất 0,5 m < tim dốc 3,6 m → mặt đất)
@@ -647,7 +670,7 @@ export async function buildWorld(scene, prog = () => {}) {
   const world = {
     colliders, updaters, groundHeight, groundHeightNoDeck, isWater, sharedMats,
     vehicleSpawns: [], npcSpots: {}, walkPaths: [],
-    surfaceY, spawnY, decks: DECKS,   // W3-F: mặt cầu nâng (xem trên)
+    surfaceY, footSurfaceY, spawnY, decks: DECKS,   // W3-F: mặt cầu nâng (xem trên)
     trafficRoads, roadsTrimmed: _net.trimmed,   // W3-F r4: đường cho đồ thị giao thông (traffic.js)
   };
   // W3-F: ROADS_DT cho các hệ đặt đồ THEO PHỐ MẶT ĐẤT (cây, prop, khoảng trống W2-A): way cầu nâng (ELEVATED_RI) thu về
@@ -1360,6 +1383,29 @@ export async function buildWorld(scene, prog = () => {}) {
         roadDist: (x, z) => { let d = 1e9; for (const s of parSegs) d = Math.min(d, _sd(x, z, s[0], s[1], s[2], s[3])); return d; },
       });
       const g = R.geo, geo = new THREE.BufferGeometry();
+      // Query exactly the same top triangles that are rendered, including the
+      // rounded corners and the varying outer edge of the promenade.
+      const cells = new Map(), cell = 4, key = (ix, iz) => `${ix},${iz}`;
+      for (let k = 0; k < g.index.length; k += 3) {
+        const ids = [g.index[k], g.index[k + 1], g.index[k + 2]];
+        if (!ids.every(i => Math.abs(g.position[i * 3 + 1] - PAVE_Y) < 0.001)) continue;
+        const t = ids.map(i => [g.position[i * 3], g.position[i * 3 + 2]]);
+        const xs = t.map(p => p[0]), zs = t.map(p => p[1]);
+        for (let ix = Math.floor(Math.min(...xs) / cell); ix <= Math.floor(Math.max(...xs) / cell); ix++)
+          for (let iz = Math.floor(Math.min(...zs) / cell); iz <= Math.floor(Math.max(...zs) / cell); iz++) {
+            const id = key(ix, iz); if (!cells.has(id)) cells.set(id, []); cells.get(id).push(t);
+          }
+      }
+      _lakeWalkAt = (x, z) => {
+        const ts = cells.get(key(Math.floor(x / cell), Math.floor(z / cell)));
+        if (!ts) return false;
+        for (const [a, b, c] of ts) {
+          const cross = (p, q) => (q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]);
+          const u = cross(a, b), v = cross(b, c), w = cross(c, a);
+          if ((u >= -0.0001 && v >= -0.0001 && w >= -0.0001) || (u <= 0.0001 && v <= 0.0001 && w <= 0.0001)) return true;
+        }
+        return false;
+      };
       geo.setAttribute('position', new THREE.BufferAttribute(g.position, 3));
       geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
       if (rn && rn.material) {
