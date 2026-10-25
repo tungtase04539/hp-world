@@ -187,8 +187,8 @@ export const LANDMARKS = [
     id: 'port', x: P.port[0], z: P.port[1],
     name: { vi: 'Cảng Hải Phòng', en: 'Cảng Hải Phòng' },
     text: {
-      vi: 'Cảng Hải Phòng nằm bên sông Cấm, với những dãy cần cẩu và container làm việc ngày đêm. Nhìn từ khu vực công cộng ven sông, bạn sẽ thấy một phần nhịp sống của thành phố Cảng.',
-      en: 'Cranes and containers line Hải Phòng’s port on the Cấm River. The public riverside offers a glimpse of the work behind the city’s port identity.',
+      vi: 'Cảng Hải Phòng nằm bên sông Cấm, có những dãy cần cẩu và container. Công việc ở cảng diễn ra cả ngày lẫn đêm; từ khu vực công cộng ven sông, bạn có thể nhìn thấy một phần hoạt động ấy.',
+      en: 'Cranes and containers line Hải Phòng’s port on the Cấm River. Work goes on day and night. From the public riverside, you can see some of that activity.',
     },
     fact: {
       vi: '💡 Còi tàu và tiếng máy từ bến là những âm thanh quen thuộc ven sông Cấm.',
@@ -260,7 +260,7 @@ export const LANDMARKS = [
     name: { vi: 'Trường THCS Trần Phú', en: 'Trường THCS Trần Phú' },
     text: {
       vi: 'Trường THCS Trần Phú nằm gần dải vườn hoa trung tâm và hồ Tam Bạc. Từ khu vực này có thể đi bộ sang hồ và những phố lân cận.',
-      en: 'Trần Phú Secondary School is near the central gardens and Tam Bạc Lake, within walking distance of the lake and surrounding streets.',
+      en: 'Trần Phú Secondary School is near the central gardens and Tam Bạc Lake. You can walk from here to the lake and the surrounding streets.',
     },
     fact: {
       vi: '💡 Từ dải vườn hoa gần trường, đi bộ một đoạn là tới hồ Tam Bạc.',

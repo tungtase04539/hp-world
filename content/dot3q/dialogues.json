@@ -338,7 +338,7 @@
           "speakerId": "nghiem_buu",
           "text": {
             "vi": "Bác từng phân thư. Thấy giấy không tên là muốn tìm nơi nhận ngay. Bệnh nghề thôi.",
-            "en": "I used to sort mail. Unnamed paper makes me look for a recipient. An old occupational habit."
+            "en": "I used to sort mail. Whenever I see a loose sheet with no name, I start looking for someone to send it to. Old habit."
           },
           "options": [
             {
@@ -664,8 +664,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "À, mình xem tiếp nhé.",
-                "en": "Ah, I’ll keep looking."
+                "vi": "Vâng, để cháu xem tiếp.",
+                "en": "Yes, I’ll keep looking."
               }
             },
             {
@@ -956,8 +956,8 @@
             {
               "id": "perspective_b",
               "text": {
-                "vi": "Mình hỏi bác Trực về vết mực, không hỏi đoán tên?",
-                "en": "Shall we ask Mr. Truc about the ink rather than guess the name?"
+                "vi": "Cháu hỏi bác Trực về vết mực nhé?",
+                "en": "Shall I ask Mr. Truc about the ink?"
               },
               "next": "reply_b"
             }
@@ -2560,8 +2560,8 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Vâng, cháu để cả hai ở đây nhé.",
+                "en": "Yes, I’ll leave both here."
               }
             }
           ]
@@ -2771,8 +2771,8 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Vâng, cháu giữ nguyên đường chỉ vàng.",
+                "en": "Yes, I’ll leave the yellow stitches as they are."
               }
             }
           ]
@@ -2982,8 +2982,8 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Vâng, cháu sang hỏi chuyện chiếc cốc.",
+                "en": "Yes, I’ll go and ask about the cup."
               }
             }
           ]
@@ -3131,7 +3131,7 @@
               "id": "keep",
               "text": {
                 "vi": "Giữ cốc cũ cắm bút, xoay quai cốc nguyên nhé.",
-                "en": "Keep the old cup for pens and turn the sound cups’ handles out."
+                "en": "Keep the old cup for pens and turn the handles of the undamaged cups out."
               },
               "next": "reply_a"
             },
@@ -3187,14 +3187,14 @@
           "narration": true,
           "text": {
             "vi": "Cốc mẻ cắm bút, cốc nguyên để uống. Quai quay ra hết rồi. Ngồi thử xem, lần này khỏi với qua khay.",
-            "en": "Pens in the chipped cup, drinks in the sound ones. Handles all facing out. Try sitting down—no reaching across the tray now."
+            "en": "The chipped cup is for pens; the undamaged ones are for drinks. All the handles face out now. Try sitting down. You won’t have to reach across the tray."
           },
           "options": [
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Để mình ngồi thử nhé.",
+                "en": "Let me try sitting down."
               }
             }
           ]
@@ -3404,8 +3404,8 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Ừ, mình chừa góc bàn này nhé.",
+                "en": "Yes, let’s keep this corner of the table free."
               }
             }
           ]
@@ -3615,8 +3615,8 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Cảm ơn bạn, uống xong mình sang Cầu Đất.",
+                "en": "Thanks. I’ll head over to Cầu Đất after my drink."
               }
             }
           ]
@@ -3826,8 +3826,8 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Vâng, cháu để túi dây vào sổ nhé.",
+                "en": "Yes, I’ll tuck the bag of ties into the notebook."
               }
             }
           ]
@@ -4037,8 +4037,8 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Vâng, cháu chừa dòng sau cho người viết tiếp.",
+                "en": "Yes, I’ll leave the next line for someone else."
               }
             }
           ]
@@ -4248,8 +4248,8 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
-                "en": "Yes, I will drop by again."
+                "vi": "Vâng, mỏi chân cháu lại ghé.",
+                "en": "Yes, I’ll come back when I need a rest."
               }
             }
           ]
@@ -4474,7 +4474,7 @@
           "id": "answer",
           "speakerId": "phuc_anh",
           "text": {
-            "vi": "Chừa phần cửa cho người qua. Mẫu góc ảnh đẹp mà vẫn thấy được lối đi là được.",
+            "vi": "Góc ảnh cần thấy rõ lối đi. Chừa cửa cho người qua nhé.",
             "en": "Leave room at the entrance. A good sample picture still shows the path."
           },
           "options": [
@@ -4674,7 +4674,7 @@
           "id": "answer",
           "speakerId": "nghiem_buu",
           "text": {
-            "vi": "Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi tháo cả hộp ra tìm.",
+            "vi": "Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi đổ cả hộp ra tìm.",
             "en": "Keep each spool by its matching sample so nobody has to empty the whole box."
           },
           "options": [
@@ -5035,7 +5035,7 @@
           "speakerId": "binh_giao",
           "text": {
             "vi": "Chữ mẫu phải đọc được từ chỗ đứng công cộng. Không cần tới sát lan can đâu.",
-            "en": "The sample should be readable from the public standing point."
+            "en": "You should be able to read the sample from the public path, without going up to the railing."
           },
           "options": [
             {

@@ -359,8 +359,8 @@
         "en": "The brass clip"
       },
       "summary": {
-        "vi": "Bác Trực nhận nét mực nhưng chưa thấy chiếc kẹp. Một mẩu đồng cong giữ lời giải về gáy sổ.",
-        "en": "Mr. Truc recognizes his ink but cannot find his clip. A bent piece of brass explains the book’s loose spine."
+        "vi": "Bác Trực nhận ra nét mực của mình nhưng chưa tìm thấy chiếc kẹp. Mẩu đồng cong ấy giúp bác nhớ chuyện gáy sổ.",
+        "en": "Mr. Truc recognizes his own ink but cannot find the clip. The bent piece of brass helps him remember the book’s loose spine."
       },
       "giver": {
         "npcId": "truc_so"
@@ -440,8 +440,8 @@
         "en": "The empty box"
       },
       "summary": {
-        "vi": "Chìa khóa ở bác Trực nhưng hộp trống. Gói giấy mang tới Bảo tàng giúp bác đọc lại việc mình đã quên.",
-        "en": "Mr. Truc has the key, yet the box is empty. A parcel delivered to the museum recovers his own forgotten note."
+        "vi": "Bác Trực vẫn giữ chìa khóa, nhưng hộp sổ lại trống. Gói giấy gửi tới Bảo tàng có lời ghi giúp bác nhớ lại.",
+        "en": "Mr. Truc has the key, but the box is empty. A parcel delivered to the museum contains a note that helps him remember."
       },
       "giver": {
         "npcId": "truc_so"
@@ -837,7 +837,7 @@
       },
       "summary": {
         "vi": "Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.",
-        "en": "Hàng Kênh · Mr. Nghiem wants a photograph of the shirt button. Mr. Truc is unsure whether to include the patch in the picture."
+        "en": "Hàng Kênh · Mr. Truc is keeping the notebooks Mr. Nghiem sent. He asks you to take a button sample to the board outside Đình Hàng Kênh."
       },
       "giver": {
         "npcId": "truc_so"

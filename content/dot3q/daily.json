@@ -11,7 +11,7 @@
         "en": "The station arrow · Cầu Đất"
       },
       "summary": {
-        "vi": "Khách mới tới ga hay đi vòng. Xem giúp mũi tên trên mẫu nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Khách mới tới ga hay đi vòng. Xem giúp mũi tên trên mẫu nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "New arrivals are taking a detour. Check the sample arrow. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -55,7 +55,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -83,7 +83,7 @@
         "en": "The open envelope · Máy Tơ"
       },
       "summary": {
-        "vi": "Phong bì cần mở lại để đọc lời nhắn. Xem nếp nắp bác Nghiêm để sẵn nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Phong bì cần mở lại để đọc lời nhắn. Xem nếp nắp bác Nghiêm để sẵn nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The envelope needs to open again. Check the flap fold Nghiem left out. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -127,7 +127,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -155,7 +155,7 @@
         "en": "The little card tie · Gia Viên"
       },
       "summary": {
-        "vi": "Thiệp nhỏ bị dây che mất chữ. Xem cách buộc gọn ở mép nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Thiệp nhỏ bị dây che mất chữ. Xem cách buộc gọn ở mép nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The tie is covering the little card. Check the edge knot. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -199,7 +199,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -227,7 +227,7 @@
         "en": "A cup away from the edge · Tam Bạc"
       },
       "summary": {
-        "vi": "Cốc sát mép bàn quá. Xem mẫu đặt cốc để người ngồi dễ cầm. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Cốc sát mép bàn quá. Xem mẫu đặt cốc để người ngồi dễ cầm. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The cup is near the table edge. Check a layout that is easier to reach. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -271,7 +271,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -299,7 +299,7 @@
         "en": "Square paper corners · Phan Bội Châu"
       },
       "summary": {
-        "vi": "Túi giấy cứ nghiêng. Xem mẫu gấp đáy vuông trước khi bỏ tờ giấy vào. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Túi giấy cứ nghiêng. Xem mẫu gấp đáy vuông trước khi bỏ tờ giấy vào. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The paper bag keeps tipping. Check its square-bottom fold. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -343,7 +343,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -371,7 +371,7 @@
         "en": "Room at the entrance · Hoàng Văn Thụ"
       },
       "summary": {
-        "vi": "Góc ảnh đẹp còn cần chừa cửa cho người qua. Xem khung mẫu nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Góc ảnh đẹp còn cần chừa cửa cho người qua. Xem khung mẫu nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "A good photo needs room for the doorway too. Check the sample frame. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -415,7 +415,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -443,7 +443,7 @@
         "en": "An unfolded sample page · Minh Khai"
       },
       "summary": {
-        "vi": "Góc trang có chữ nhỏ. Xem chỗ kẹp để mở ra không bị mất dòng. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Góc trang có chữ nhỏ. Xem chỗ kẹp để mở ra không bị mất dòng. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "There’s tiny writing in the corner. Check where to clip the page. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -487,7 +487,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -515,7 +515,7 @@
         "en": "A knot on the sample · Thượng Lý"
       },
       "summary": {
-        "vi": "Nút buộc trên mẫu có vẻ lỏng. Xem cách giữ hai đầu dây nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Nút buộc trên mẫu có vẻ lỏng. Xem cách giữ hai đầu dây nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The sample knot looks loose. Check how its two ends hold. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -559,7 +559,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -587,7 +587,7 @@
         "en": "A label facing outward · Vạn Mỹ"
       },
       "summary": {
-        "vi": "Xoay túi mãi mới thấy nhãn. Xem cách để chữ quay ra ngoài. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Xoay túi mãi mới thấy nhãn. Xem cách để chữ quay ra ngoài. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The label takes some finding. Check how to face it out. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -631,7 +631,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -659,7 +659,7 @@
         "en": "A dry paper edge · An Biên"
       },
       "summary": {
-        "vi": "Mép giấy dễ dính nước đọng. Xem chỗ đặt tờ lót còn khô. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Mép giấy dễ dính nước đọng. Xem chỗ đặt tờ lót còn khô. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The paper edge is near a puddle. Check the dry place for the liner. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -703,7 +703,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -731,7 +731,7 @@
         "en": "Thread sorted by color · Hàng Kênh"
       },
       "summary": {
-        "vi": "Mấy cuộn chỉ lẫn màu. Xem mẫu chia hộp cho khỏi phải lục tìm. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Mấy cuộn chỉ lẫn màu. Xem mẫu chia hộp cho khỏi phải lục tìm. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The thread colours are mixed up. Check the box arrangement. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -775,7 +775,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -803,7 +803,7 @@
         "en": "An evenly folded fan · Dư Hàng"
       },
       "summary": {
-        "vi": "Quạt cũ mở hơi khó. Xem mẫu nếp gấp đều, đừng ép giấy quá chặt. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Quạt cũ mở hơi khó. Xem mẫu nếp gấp đều, đừng ép giấy quá chặt. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The old fan is stiff. Check the even folds without crushing them. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -847,7 +847,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -875,7 +875,7 @@
         "en": "A seat for a late arrival · Cầu Đất"
       },
       "summary": {
-        "vi": "Khách xuống tàu muộn cũng cần ngồi nghỉ. Xem mẫu chỗ để ghế cạnh bàn. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Khách xuống tàu muộn cũng cần ngồi nghỉ. Xem mẫu chỗ để ghế cạnh bàn. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "Late arrivals need a seat too. Check the chair layout by the desk. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -919,7 +919,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -947,7 +947,7 @@
         "en": "A clear ink sample · Máy Tơ"
       },
       "summary": {
-        "vi": "Bản chép cần rõ chữ mà vẫn chừa chỗ viết thêm. Xem mẫu màu mực nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Bản chép cần rõ chữ mà vẫn chừa chỗ viết thêm. Xem mẫu màu mực nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The copy needs legible ink and room for another line. Check the ink sample. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -991,7 +991,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1019,7 +1019,7 @@
         "en": "A card with visible words · Gia Viên"
       },
       "summary": {
-        "vi": "Tờ thiệp xoay vào trong khó đọc quá. Xem mẫu treo ngang tầm mắt. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Tờ thiệp xoay vào trong khó đọc quá. Xem mẫu treo ngang tầm mắt. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The card faces in and is hard to read. Check the eye-level layout. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1063,7 +1063,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1091,7 +1091,7 @@
         "en": "A liner under the tray · Tam Bạc"
       },
       "summary": {
-        "vi": "Tờ lót đang che lời nhắn. Xem mẫu để dưới khay, chừa góc khô để cầm. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Tờ lót đang che lời nhắn. Xem mẫu để dưới khay, chừa góc khô để cầm. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The liner covers the note. Check the sample under the tray with a dry corner to hold. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1135,7 +1135,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1163,7 +1163,7 @@
         "en": "A basket liner · Phan Bội Châu"
       },
       "summary": {
-        "vi": "Mép vải dễ mắc đồ trong giỏ. Xem cách vuốt gọn vào trong. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Mép vải dễ mắc đồ trong giỏ. Xem cách vuốt gọn vào trong. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The cloth edge catches things in the basket. Check how to tuck it in. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1207,7 +1207,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1235,7 +1235,7 @@
         "en": "A picture with room to stand · Hoàng Văn Thụ"
       },
       "summary": {
-        "vi": "Ảnh cần chừa một chỗ đứng dễ nhận. Xem khoảng trống cạnh lối đi nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Ảnh cần chừa một chỗ đứng dễ nhận. Xem khoảng trống cạnh lối đi nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The photo needs a clear place to stand. Check the space beside the path. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1279,7 +1279,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1307,7 +1307,7 @@
         "en": "A page support · Minh Khai"
       },
       "summary": {
-        "vi": "Sổ cũ không mở phẳng được. Xem tấm bìa đỡ trang, khỏi bẻ gáy. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Sổ cũ không mở phẳng được. Xem tấm bìa đỡ trang, khỏi bẻ gáy. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The old book won’t lie flat. Check the page support that spares its spine. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1351,7 +1351,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1379,7 +1379,7 @@
         "en": "Words at the bridge marker · Thượng Lý"
       },
       "summary": {
-        "vi": "Chữ ở chân cầu cần đọc được từ lối công cộng. Xem mẫu, không cần sát lan can. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Chữ ở chân cầu cần đọc được từ lối công cộng. Xem mẫu, không cần sát lan can. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The bridge marker should be readable from the public path. Check the sample, clear of the railing. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1423,7 +1423,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1451,7 +1451,7 @@
         "en": "An untwisted cloth tie · Vạn Mỹ"
       },
       "summary": {
-        "vi": "Dây xoắn che nét vẽ. Xem mẫu trải phẳng dây trước khi buộc. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Dây xoắn che nét vẽ. Xem mẫu trải phẳng dây trước khi buộc. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "A twisted tie covers the drawing. Check the flat-tie sample. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1495,7 +1495,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1523,7 +1523,7 @@
         "en": "A corner for a note · An Biên"
       },
       "summary": {
-        "vi": "Có người muốn góp thêm lời nhắn. Xem mẫu chừa góc giấy bên cạnh. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Có người muốn góp thêm lời nhắn. Xem mẫu chừa góc giấy bên cạnh. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "Someone wants to add a note. Check the space left beside the sample. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1567,7 +1567,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1595,7 +1595,7 @@
         "en": "A blue thread kept aside · Hàng Kênh"
       },
       "summary": {
-        "vi": "Sợi chỉ xanh còn dùng được. Xem mẫu quấn vào bìa để khỏi rối. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Sợi chỉ xanh còn dùng được. Xem mẫu quấn vào bìa để khỏi rối. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The blue thread can still be used. Check how to wind it onto a card. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1639,7 +1639,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1667,7 +1667,7 @@
         "en": "A paper fan handle · Dư Hàng"
       },
       "summary": {
-        "vi": "Cầm vào cánh quạt dễ nhàu giấy. Xem mẫu quai gấp dày hơn một chút. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Cầm vào cánh quạt dễ nhàu giấy. Xem mẫu quai gấp dày hơn một chút. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "Holding the fan’s leaf creases it. Check the slightly thicker handle fold. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1711,7 +1711,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1739,7 +1739,7 @@
         "en": "A gentle pencil line · Cầu Đất"
       },
       "summary": {
-        "vi": "Giấy mỏng dễ hằn sang trang dưới. Xem mẫu nét chì nhẹ tay. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Giấy mỏng dễ hằn sang trang dưới. Xem mẫu nét chì nhẹ tay. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "Thin paper takes pressure marks. Check the light pencil sample. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1783,7 +1783,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1811,7 +1811,7 @@
         "en": "A paper lamp stamp · Máy Tơ"
       },
       "summary": {
-        "vi": "Tem giấy hình đèn chỉ để chơi thôi. Xem mẫu nét hở phía lối vào. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Tem giấy hình đèn chỉ để chơi thôi. Xem mẫu nét hở phía lối vào. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The paper lamp stamp is just for fun. Check the opening on the entrance side. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1855,7 +1855,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1883,7 +1883,7 @@
         "en": "A color-test scrap · Gia Viên"
       },
       "summary": {
-        "vi": "Tẩy trên sổ cũ thì tiếc giấy. Xem mẫu thử màu trên mẩu rời trước. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Tẩy trên sổ cũ thì tiếc giấy. Xem mẫu thử màu trên mẩu rời trước. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "Erasing could hurt the old page. Check a colour test on scrap paper first. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1927,7 +1927,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -1955,7 +1955,7 @@
         "en": "A little saucer · Tam Bạc"
       },
       "summary": {
-        "vi": "Cốc cần đĩa lót mà vẫn dễ nhấc. Xem mẫu để quai quay ra nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Cốc cần đĩa lót mà vẫn dễ nhấc. Xem mẫu để quai quay ra nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The cup needs a saucer and room to lift it. Check the outward handle. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -1999,7 +1999,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -2027,7 +2027,7 @@
         "en": "A readable parcel label · Phan Bội Châu"
       },
       "summary": {
-        "vi": "Mở túi lên lại phải xoay nhãn. Xem mẫu đặt chữ cùng chiều miệng túi. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Mở túi lên lại phải xoay nhãn. Xem mẫu đặt chữ cùng chiều miệng túi. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "Opening the bag leaves the label turned away. Check its alignment with the opening. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -2071,7 +2071,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]
@@ -2099,7 +2099,7 @@
         "en": "A frame with room for words · Hoàng Văn Thụ"
       },
       "summary": {
-        "vi": "Ảnh còn thiếu chỗ ghi chuyện ở đâu. Xem mẫu chừa một dòng dưới ảnh. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Ảnh còn thiếu chỗ ghi chuyện ở đâu. Xem mẫu chừa một dòng dưới ảnh. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "The photo needs a place to say where it was taken. Check the line beneath it. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -2143,7 +2143,7 @@
               },
               "text": {
                 "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
-                "en": "Ask at the desk, or read its note outside the shift."
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
               }
             }
           ]

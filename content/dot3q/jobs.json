@@ -172,7 +172,7 @@
       },
       "summary": {
         "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 1.",
-        "en": "A city character needs a ride, with public pickup and drop-off points. Level 1 job."
+        "en": "A passenger in town needs a ride. Pickup and drop-off points are both in public places. Level 1 job."
       },
       "giver": {
         "npcId": "hien_lai"
@@ -224,7 +224,7 @@
       },
       "summary": {
         "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 5.",
-        "en": "A city character needs a ride, with public pickup and drop-off points. Level 5 job."
+        "en": "A passenger in town needs a ride. Pickup and drop-off points are both in public places. Level 5 job."
       },
       "giver": {
         "npcId": "hien_lai"
@@ -286,7 +286,7 @@
       },
       "summary": {
         "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 10.",
-        "en": "A city character needs a ride, with public pickup and drop-off points. Level 10 job."
+        "en": "A passenger in town needs a ride. Pickup and drop-off points are both in public places. Level 10 job."
       },
       "giver": {
         "npcId": "hien_lai"

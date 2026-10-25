@@ -262,3 +262,52 @@
 - VI sau: Có lời nhắn rồi, chắc không ai nối nhầm nữa.
 - EN trước: I will leave a line open.
 - EN sau: With the note there, people should know to leave the gap.
+
+## W-FIX-2 · Mẫu bổ sung sau vòng soát 2
+
+Đối chiếu bản trước vòng sửa `73fe7a1e`. Các mẫu ở trên giữ nguyên như hồ sơ từng lượt.
+
+### V2-001 · `content/dot3q/main.json`
+
+- Trước: Hàng Kênh · Mr. Nghiem wants a photograph of the shirt button. Mr. Truc is unsure whether to include the patch in the picture.
+- Sau: Hàng Kênh · Mr. Truc is keeping the notebooks Mr. Nghiem sent. He asks you to take a button sample to the board outside Đình Hàng Kênh.
+
+### V2-006 · `content/dot3q/dialogues.json`
+
+- Trước: I used to sort mail. Unnamed paper makes me look for a recipient. An old occupational habit.
+- Sau: I used to sort mail. Whenever I see a loose sheet with no name, I start looking for someone to send it to. Old habit.
+
+### V2-009 · `content/dot3q/dialogues.json`
+
+- Trước: Ừ, lúc nào tiện cháu lại ghé.
+- Sau: Vâng, cháu giữ nguyên đường chỉ vàng.
+
+### V2-015 · `content/dot3q/dialogues.json`
+
+- Trước: Pens in the chipped cup, drinks in the sound ones. Handles all facing out. Try sitting down—no reaching across the tray now.
+- Sau: The chipped cup is for pens; the undamaged ones are for drinks. All the handles face out now. Try sitting down. You won’t have to reach across the tray.
+
+### V2-017 · `content/dot3q/daily.json`
+
+- Trước: Ask at the desk, or read its note outside the shift.
+- Sau: Ask at the information desk, or read the note left there if no one is on duty.
+
+### V2-028 · `js/npc_talk_data.js`
+
+- Trước: Float’s not moving. Looks like another afternoon watching the water.
+- Sau: The float’s not moving. Looks like I’ll mostly be watching the water again.
+
+### V2-035 · `js/club_app.js`
+
+- Trước: Có lượt chưa rõ kết quả. Gửi lại cùng mã trước khi làm việc mới.
+- Sau: Chưa biết lượt vừa rồi đã xong chưa. Bấm Gửi lại lượt này trước khi làm việc khác nhé.
+
+### V2-039 · `js/landmarks.js`
+
+- Trước: Cảng Hải Phòng nằm bên sông Cấm, với những dãy cần cẩu và container làm việc ngày đêm. Nhìn từ khu vực công cộng ven sông, bạn sẽ thấy một phần nhịp sống của thành phố Cảng.
+- Sau: Cảng Hải Phòng nằm bên sông Cấm, có những dãy cần cẩu và container. Công việc ở cảng diễn ra cả ngày lẫn đêm; từ khu vực công cộng ven sông, bạn có thể nhìn thấy một phần hoạt động ấy.
+
+### Rà thêm · Người quét phố, không có điều kiện giờ
+
+- Trước: This broom fits my grip. Easier on the hands after a morning’s sweeping.
+- Sau: This broom fits my grip. Easier on the hands when I sweep for hours.

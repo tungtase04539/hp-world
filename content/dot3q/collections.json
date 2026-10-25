@@ -1369,7 +1369,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1413,7 +1413,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1457,7 +1457,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1501,7 +1501,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1545,7 +1545,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1589,7 +1589,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1633,7 +1633,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"

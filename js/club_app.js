@@ -17,7 +17,7 @@ const errors={
  insufficient_funds:['Ví chưa đủ tiền.','Not enough money.'],insufficient_fund:['Quỹ hội chưa đủ.','Club fund is too low.'],
  donation_earned_only:['Chỉ góp phần tiền đã kiếm từ nghề và nhiệm vụ nhé. Tiền khởi đầu không góp quỹ được.','Only money earned from jobs and quests can be contributed. Starter grants cannot enter the fund.'],
  link_required:['Liên kết tài khoản để vào xếp hạng và mic hội nhé.','Link your account for ranked events and club voice.'],
- voice_unavailable:['Mic hội mở khi máy chủ hỗ trợ.','Club voice opens when supported by the server.'],
+ voice_unavailable:['Máy chủ này chưa hỗ trợ mic Hội.','Club voice chat is not available on this server.'],
  ranked_eligibility:['Liên kết tài khoản để tính xếp hạng nhé.','Link your account for ranked events.'],
  checkpoint_range:['Đến đúng điểm hẹn rồi hãy xác nhận nhé.','Reach the meeting point first.'],
  role_required:['Bạn chưa có quyền làm việc này trong Hội.','Your club role does not have permission for this action.'],
@@ -36,7 +36,7 @@ const errors={
  rate_limited:['Chờ một chút rồi làm tiếp nhé.','Wait a moment and try again.'],
 };
 const reminders=new Set();let clubBadgeCount=0;
-function remind(state,ctx,root,en){for(const event of state.events||[]){if(event.club_id!==state.member?.club_id&&event.opponent!==state.member?.club_id)continue;const delta=Date.parse(event.starts_at)-state.serverAt;if(delta<0||delta>120000||reminders.has(event.id))continue;reminders.add(event.id);if(reminders.size>200)reminders.delete(reminders.values().next().value);const a=CLUB_ACTIVITIES.find(a=>a.id===event.kind),body=en?`${a?.en}: meeting in two minutes.`:`${a?.vi}: sắp đến giờ hẹn rồi nhé.`;clubBadgeCount++;if(ctx.notify)ctx.notify({app:'club',title:en?'Club':'Hội',body,action:{app:'club'}});else if(root)toast(root,body);}}
+function remind(state,ctx,root,en){for(const event of state.events||[]){if(event.club_id!==state.member?.club_id&&event.opponent!==state.member?.club_id)continue;const delta=Date.parse(event.starts_at)-state.serverAt;if(delta<0||delta>120000||reminders.has(event.id))continue;reminders.add(event.id);if(reminders.size>200)reminders.delete(reminders.values().next().value);const a=CLUB_ACTIVITIES.find(a=>a.id===event.kind),body=en?`${a?.en}: starting within the next two minutes.`:`${a?.vi}: sắp đến giờ hẹn rồi nhé.`;clubBadgeCount++;if(ctx.notify)ctx.notify({app:'club',title:en?'Club':'Hội',body,action:{app:'club'}});else if(root)toast(root,body);}}
 function stylesheet(){if(document.querySelector('link[data-club-css]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('../css/club.css',import.meta.url);l.dataset.clubCss='';document.head.append(l);}
 export function mountClub(container,ctx={}) {
  stylesheet();container.classList.add('pc-kit','club-app');
@@ -69,7 +69,7 @@ export function mountClub(container,ctx={}) {
  function render(){
   const focus=container.contains(document.activeElement);if(focus&&document.activeElement.matches('input,select,textarea'))return;
   container.replaceChildren();const h=make('header');h.className='club-header';h.append(icon('club'));make('h2',tr('Hội phố mình','Our street clubs'),h);
-  if(pending){make('p',tr('Có lượt chưa rõ kết quả. Gửi lại cùng mã trước khi làm việc mới.','A request has an uncertain result. Retry it before starting another action.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);}
+  if(pending){make('p',tr('Chưa biết lượt vừa rồi đã xong chưa. Bấm Gửi lại lượt này trước khi làm việc khác nhé.','We don’t know whether that action finished. Tap Retry this request before doing anything else.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);}
   const title=state.loadout?.find(x=>x.slot==='title');if(title)make('p',clubItemLabel(title.item_id,en),h);
   const c=state.clubs.find(c=>c.id===state.member?.club_id), m=state.member;
   if(c){emblem(c.badge,h);make('p',`${c.name} · ${tr('Cấp','Level')} ${c.level} · ${state.members.length}/${capacity(c.level)}`,h);make('p',`${tr('Công trạng','Merit')}: ${state.merit} · ${tr('Quỹ','Fund')}: ${c.fund}`,h);}

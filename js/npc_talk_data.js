@@ -36,7 +36,7 @@ const occupations = {
     ['Rau mình bó nhỏ, nấu một bữa vừa xinh.', 'These small bundles are handy for one meal.'],
     ['Bạn cứ xem lá rồi chọn nhé.', 'Have a look at the leaves before choosing.'],
     ['Rau thơm mình để riêng giỏ này.', 'The herbs are in this separate basket.'],
-    ['Túi nhẹ thôi, đừng ép rau nhá.', 'Keep the bag loose so the greens are not crushed.'],
+    ['Để túi lỏng thôi, đừng ép rau nhá.', 'Keep the bag loose so the greens are not crushed.'],
     ['Mình nhặt gọn phần lá già rồi.', 'I have trimmed off the older leaves.']],
   '07': [
     ['Bạn muốn để nguyên hay làm sạch cá?', 'Would you like the fish whole or cleaned?'],
@@ -81,7 +81,7 @@ const occupations = {
     ['Trong xe hơi nóng nhỉ. Bạn thấy có bí không?', 'A bit warm in here. Is it feeling stuffy?'],
     ['Mình xem đường trước khi khởi hành.', 'I check the route before setting off.']],
   '14': [
-    ['Đi xích lô một vòng không? Ngồi ngắm phố cho thong thả.', 'Take in the streets at a gentle cyclo pace.'],
+    ['Đi xích lô một vòng không? Ngồi ngắm phố cho thong thả.', 'Fancy a ride in the cyclo? We can take it slowly and enjoy the streets.'],
     ['Bạn bước lên khi xe đứng yên nhé.', 'Step aboard while the cyclo is still.'],
     ['Đệm ghế mình vừa chỉnh lại rồi.', 'I have just adjusted the seat cushion.'],
     ['Dạo một vòng hay nghỉ đây cũng được.', 'We can go for a ride or rest here.'],
@@ -141,7 +141,7 @@ const occupations = {
     ['Cuốn vở gọn nhìn cũng vui mắt nhể.', 'A tidy notebook is pleasing to look at.'],
     ['Giờ nghỉ mình tranh thủ đi vài bước.', 'I take a short walk during the break.']],
   '24': [
-    ['Ngồi bàn cả buổi, ra đi mấy bước cho giãn lưng.', 'A whole morning at my desk. A little walk to stretch my back.'],
+    ['Ngồi bàn cả buổi, ra đi mấy bước cho giãn lưng.', 'Been at my desk for hours. A little walk to stretch my back.'],
     ['Bình nước này mình mang theo mỗi ngày.', 'I bring this water bottle every day.'],
     ['Xếp xong giấy tờ thấy bàn rộng hẳn.', 'The desk feels bigger with the papers sorted.'],
     ['Mình ghi việc vào sổ cho khỏi quên.', 'I write tasks down so I do not forget.'],
@@ -157,7 +157,7 @@ const occupations = {
     ['Chỗ mới lau còn ướt, bạn bước chậm nhá.', 'The freshly mopped floor is wet. Walk slowly.'],
     ['Lá rụng mình gom vào giỏ này.', 'I collect the fallen leaves in this basket.'],
     ['Cảm ơn bạn giữ lối đi sạch nhé.', 'Thank you for keeping the path clean.'],
-    ['Cái chổi này vừa tay, quét cả buổi đỡ mỏi.', 'This broom fits my grip. Easier on the hands after a morning’s sweeping.']],
+    ['Cái chổi này vừa tay, quét cả buổi đỡ mỏi.', 'This broom fits my grip. Easier on the hands when I sweep for hours.']],
   '27': [
     ['Xe kêu lúc nổ máy hay lúc chạy? Bạn tả mình nghe.', 'Does it rattle at idle or on the move? Tell me what you hear.'],
     ['Mình tắt máy rồi mới kiểm xe.', 'I turn the engine off before checking the bike.'],
@@ -165,7 +165,7 @@ const occupations = {
     ['Bạn đợi ngoài vạch cho rộng chỗ làm nhá.', 'Please wait outside the line so I have room.'],
     ['Lốp đủ hơi đi nhẹ hơn đấy, để mình xem.', 'Properly inflated tyres roll easier. Let me check.']],
   '28': [
-    ['Mình so màu chỉ vào vải nhé, chọn dưới sáng cho rõ.', 'Let’s hold the thread against the fabric. Easier to match in the light.'],
+    ['Để mình đặt sợi chỉ cạnh vải, ra chỗ sáng xem màu cho rõ nhé.', 'Let’s hold the thread against the fabric. Easier to match in the light.'],
     ['Đường gấu này mình khâu lại cho gọn.', 'I am tidying up this hem.'],
     ['Vải này mềm, đừng miết mạnh, lại hằn nếp.', 'Soft cloth, this. Don’t press too hard or it’ll crease.'],
     ['Kim mình cất trong hộp cho an toàn.', 'I keep the needles safely in a box.'],
@@ -249,7 +249,7 @@ const occupations = {
     ['Thua thì xếp lại, chơi cho vui mà.', 'If I lose, we reset. It is just for fun.'],
     ['Cháu xem bàn cờ từ bên này cho rõ.', 'You can see the board better from this side.']],
   angler: [
-    ['Phao im thế này, chắc lại ngồi ngắm nước là chính.', 'Float’s not moving. Looks like another afternoon watching the water.'],
+    ['Phao im thế này, chắc lại ngồi ngắm nước là chính.', 'The float’s not moving. Looks like I’ll mostly be watching the water again.'],
     ['Mình gom dây gọn, đỡ vướng lối đi.', 'I keep the line tidy and off the path.'],
     ['Hôm nay ngắm nước cũng đủ vui rồi.', 'Watching the water is enough for me today.'],
     ['Mình chỉ câu ở chỗ được phép thôi.', 'I only fish where it is permitted.'],
@@ -285,7 +285,7 @@ export const COMMON_TALK = [
   ['Chào bạn, ghé chơi đấy à?', 'Hello! Out for a stroll?', {}],
   ['Ngồi nghỉ chút rồi đi tiếp nhá.', 'Rest a little before heading on.', {}],
   ['Hôm nay bạn có chuyện gì vui không?', 'Has anything nice happened today?', {}],
-  ['Đi thong thả, mình còn gặp nhau mà.', 'Take your time. We will see each other again.', {}],
+  ['Đi thong thả nhé.', 'Take your time.', {}],
   ['Góc phố quen mà ngắm mãi vẫn thích.', 'I never tire of this familiar corner.', {}],
   ['Sáng rồi, bạn ăn gì chưa?', 'Morning already. Have you eaten?', { period: 'morning' }],
   ['Buổi sáng ra ngoài thấy tỉnh người nhể.', 'Getting outside in the morning feels refreshing.', { period: 'morning' }],
