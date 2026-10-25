@@ -1738,6 +1738,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 F-S30-STORY (sửa một phần):** nút xe S30_2..5 dựa trên receipt `story.[1-4].3` đã claim, không dựa version definition. UI giữ farewell v3 khi catalog online đã bỏ cảnh; dùng điểm đón từ `STORY_RIDES`, không dùng giver cũ. Không sửa receipt/ledger hoặc quyền backend. Hồi quy bao phủ C1–C4, solo/online, v3/v30 và trạng thái không đủ quyền. Hai HIGH về hành động C2–C6 và thời lượng 25–30 phút còn mở; không dùng metadata hoặc chờ rỗng để tuyên bố đạt.
+
 - **S30-STORY, nghiệm thu:** solo công khai build fe0f840e đi hết18 claim/4 starter, không API/WS, 0JS; đọc15ký tự/s, input bộ thường/collision + bốn cảnh chở đủ75s. Tổng11:07, C1 2:40; **chưa đạt25–30 phút**, không dùng pacing metadata để chứng nhận. Diag public lite/full Radeon890M 0JS. Backup nhập trong phiên phải gọi cùng `migrateStory30` như lúc boot; nếu chỉ chuyển lúc boot, import cũ có thể kẹt giữa definition v3 và catalog v30. Hồi quy tập trung23/23; các kết quả và lỗi nền ở báo cáo.
 
 - **S30-STORY, catalog sau claim:** authority bỏ cảnh once đã claim khỏi catalog. UI phải giữ definition v30 đã ghim trong tiến độ done/claimed để nút chào/cảnh tiếp/xe chở không biến mất sau ACK. Chỉ đọc để trình bày, không đổi quyền claim. Hồi quy `tests/net/story30_farewell.test.mjs` kiểm trường hợp catalog chỉ còn chương kế, không có nút claim lặp.

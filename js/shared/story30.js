@@ -12,3 +12,9 @@ export function migrateStory30(quests) {
   return Object.fromEntries(Object.entries(quests).filter(([,p]) => !/^story\.[1-6]\.[1-3]$/.test(p.questId) || !reset.has(p.questId.split('.')[1])));
 }
 export const isStory30 = q => q?.kind === 'main' && q.version >= STORY30_VERSION && /^story\.[1-6]\.[1-3]$/.test(q.id);
+// Ride entitlement follows the stable chapter receipt, including pre-v30 saves.
+export function storyFarewellRide(progress) {
+  if (progress?.status !== 'claimed') return null;
+  const chapter = /^story\.([1-4])\.3$/.exec(progress.questId)?.[1];
+  return chapter ? `S30_${Number(chapter) + 1}` : null;
+}

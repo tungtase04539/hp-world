@@ -1,5 +1,9 @@
 # S30-STORY
 
+F-S30-STORY (26/10): sửa một phần sau soát. Đã khôi phục nút xe cho receipt C1–C4 v3 trên solo/online, hiển thị điểm đón S30 cố định và giữ nguyên claim/ledger. Hồi quy tập trung 33/33, farewell cuối 17/17, quest/story/coach 21/21. Hai HIGH về thao tác thật C2–C6 và thời lượng 25–30 phút **còn mở**; không có phép đo GPU mới. Chi tiết và kết quả kiểm rộng ở `C:/Users/Admin/hp-world-work/phaseD/REVIEW_S30-STORY.md`, mục “Đã sửa”; log ở `phaseD/story30/fixes/` ngoài worktree.
+
+Kiểm rộng lượt sửa: content lint đạt; pages/wave7 79 pass, 1 skip; net 452 pass, 3 fail, 1 skip (nametags, roadprobe, D16; nametags chạy riêng lại 7/7); server 764 pass, 1 fail SO-9, 3 skip. Không hạ ngưỡng kiểm.
+
 Nhánh `d-s30-story`, base `tonghop`. Không push, phát hành hay thay cờ production.
 
 **Chưa đạt mục tiêu thời lượng 25–30 phút.** Lượt đi thẳng trên solo công khai đo được **11 phút 7 giây**. Nội dung và luồng chơi đã thay xong; phần nhịp chơi còn ngắn hơn yêu cầu.

@@ -6,7 +6,7 @@ import { icon } from './port-kit.js';
 import { calendarEligible, hasStoryDeskNotes } from '../shared/content4.js';
 import { saveTimeMode } from '../game_time.js';
 import { notify, openPhone, registerPhoneApp } from '../phone/registry.js';
-import { isStory30 } from '../shared/story30.js';
+import { isStory30, storyFarewellRide, STORY_RIDES } from '../shared/story30.js';
 import { VI, EN } from '../i18n_dot3q.js';
 
 // Loaded from the quest menu, outside the introduction's initial payload.
@@ -57,7 +57,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     // trusted pinned farewell so the next-scene and NPC-ride controls survive.
     for(const p of progress().filter(p=>['done','claimed'].includes(p.status))){
       const pinned=p.choices?.definition;
-      if(isStory30(pinned)&&!visible.some(q=>q.id===pinned.id))visible.push({...pinned,status:'live'});
+      if((isStory30(pinned)||storyFarewellRide(p))&&storyPlayable(pinned)&&pinned.id===p.questId&&!visible.some(q=>q.id===pinned.id))visible.push({...pinned,status:'live'});
     }
     return visible;
   };
@@ -160,12 +160,17 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (p?.status === 'done' || p?.status === 'claimed') {
       append('p', tr('Cảnh đã hoàn thành.', 'Scene complete.'));
       if (p.status === 'done') button(tr('Nhận thưởng', 'Claim reward'), () => act('claim', q), 'claim');
-      if (isStory30(q) && p.status === 'claimed' && /^story\.[1-4]\.3$/.test(q.id)) button(tr('Ngồi sau xe ôm sang chỗ hẹn', 'Ride pillion to the next meeting'),async()=>{
-        if(ctx.pState.sit){const {standUp}=await import('./bench.js');standUp(ctx);await new Promise(resolve=>setTimeout(resolve,350));}
-        const {startTutorialRide}=await import('./tutorial3_ride.js');
-        const ok=await startTutorialRide({ctx,qnet,solo,step:`S30_${Number(q.id.split('.')[1])+1}`,points:npcPoints});
-        if(!ok)ctx.ui.toast(tr('Lại gần chỗ vừa chào để lên xe nhé.','Come back to the last meeting point to board.'));
-      },'ride');
+      const ride = storyFarewellRide(p);
+      if (ride) {
+        const pickupId = STORY_RIDES[ride][0], pickup = npcPoints[pickupId];
+        append('p', tr('Điểm đón xe: ', 'Ride pickup: ') + targetLabel({npcId:pickupId}) + (pickup ? ` · ${direction(pickup)} · ${Math.hypot(ctx.pState.pos.x-pickup.x,ctx.pState.pos.z-pickup.z).toFixed(1)} m` : ''));
+        button(tr('Ngồi sau xe ôm sang chỗ hẹn', 'Ride pillion to the next meeting'),async()=>{
+          if(ctx.pState.sit){const {standUp}=await import('./bench.js');standUp(ctx);await new Promise(resolve=>setTimeout(resolve,350));}
+          const {startTutorialRide}=await import('./tutorial3_ride.js');
+          const ok=await startTutorialRide({ctx,qnet,solo,step:ride,points:npcPoints});
+          if(!ok)ctx.ui.toast(tr('Đến điểm đón xe ghi ở trên để lên xe nhé.','Go to the pickup listed above to board.'));
+        },'ride');
+      }
       const next = available.find(x => !done().includes(x.id));
       if (next) button(tr('Cảnh tiếp theo', 'Next scene'), () => { selectedId = next.id; render(); }, 'next');
       return;
