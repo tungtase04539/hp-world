@@ -5,9 +5,9 @@
 export const BADGES = Object.freeze([
   Object.freeze({ id: 'hoa_5', vi: 'Người nhặt hoa phượng', en: 'Flame-flower picker' }),      // ≥ 5 bông
   Object.freeze({ id: 'hoa_10', vi: 'Mùa phượng đỏ', en: 'Red flame season' }),                 // đủ 10 bông
-  Object.freeze({ id: 'an_ngon', vi: 'Đã ăn món Hải Phòng', en: 'Tasted Hai Phong food' }),     // food === true
+  Object.freeze({ id: 'an_ngon', vi: 'Đã ăn món Hải Phòng', en: 'Tasted Hải Phòng food' }),     // food === true
   Object.freeze({ id: 'dia_danh_5', vi: 'Dạo phố Cảng', en: 'Port-city stroller' }),            // ≥ 5 địa danh
-  Object.freeze({ id: 'dia_danh_15', vi: 'Thuộc đường Hải Phòng', en: 'Knows Hai Phong streets' }),   // ≥ 15 địa danh
+  Object.freeze({ id: 'dia_danh_15', vi: 'Thuộc đường Hải Phòng', en: 'Knows Hải Phòng streets' }),   // ≥ 15 địa danh
   Object.freeze({ id: 'tron_ven', vi: 'Khám phá trọn vẹn', en: 'Explored it all' }),            // allDone + hoa 10 + food + 15
 ]);
 

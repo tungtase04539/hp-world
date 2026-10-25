@@ -1,7 +1,7 @@
 // D5: owner-review draft. Do not infer release approval from this content.
 export { POLICY_VERSION } from './shared/policy.js';
 export const DEMO_REWARD = Object.freeze({ id: 'pho_cang_pioneer', permanent: true, grantPhase: 'economy',
-  name: { vi: 'Người khai phá Phố Cảng', en: 'Pho Cang Pioneer' } });
+  name: { vi: 'Người khai phá Phố Cảng', en: 'Phố Cảng Pioneer' } });
 // The owner must supply official invitation links; never send players to guessed groups.
 export const COMMUNITY = Object.freeze({ zalo: null, discord: null });
 export const COPY = {
@@ -40,12 +40,12 @@ export const COPY = {
     play: 'Vào chơi', callBike: 'Gọi xe máy', language: 'Ngôn ngữ', sound: 'Âm thanh', help: 'Hướng dẫn',
   },
   en: {
-    brand: 'Pho Cang — Port Town', subtitle: 'The city of red flamboyant flowers', settings: 'Demo settings', close: 'Close',
+    brand: 'Phố Cảng — Port Town', subtitle: 'The city of red flamboyant flowers', settings: 'Demo settings', close: 'Close',
     terms: 'Terms', privacy: 'Privacy', about: 'About the demo', feedback: 'Feedback / Appeals', download: 'Get / Install the game',
     draft: 'Draft — project owner approval required; seek legal advice before public release.',
     termsBody: [
       'You may play as a guest and link Google later to keep your character across devices. Linking preserves progress. If Google already has another character, choose which account to continue; money and items are never merged. Unlinked guests have quick phrases and no microphone.',
-      'Pho Cang is a non-commercial demo for ages 16 and over. Enter your birth year when registering; younger players cannot create an account. There are no real-money purchases, only in-game currency.',
+      'Phố Cảng is a non-commercial demo for ages 16 and over. Enter your birth year when registering; younger players cannot create an account. There are no real-money purchases, only in-game currency.',
       'The demo runs for two weeks, 24/7, with all content open from day one. Progress WILL carry over to the full release; data changes must preserve progress through migration. Your request to delete your account still takes priority.',
       'Chat and microphone rules: respect others. No harassment, discrimination, threats, scams, disclosure of private information or unlawful content. Do not record others without appropriate consent. You can mute your microphone, block players and report abuse.',
       'Use Report in a player’s menu for abuse, or Feedback / Appeals for bugs and requests to reconsider moderation. Include the nickname, time, description and necessary evidence; never share passwords or recovery codes. The project owner reviews requests and replies through your contact channel. You may ask for another review or complain to the competent authority.',
@@ -62,9 +62,9 @@ export const COPY = {
       'You may access, correct, request a copy or deletion, restrict processing, withdraw consent and complain. Use Request account deletion in the Players panel; for other requests or banned accounts, contact the organiser through your invitation channel. The owner uses minimal verification to prevent mistaken deletion and responds within applicable legal deadlines. Withdrawing consent needed for an account may end the service; deleting progress is irreversible. Unresolved safety evidence may be retained where the law permits.',
       'Your device stores preferences, local progress and session credentials for returning visits; protect them on shared devices. Data is not sold. External account linking is optional and the provider has its own policy. New purposes or collectors require notice and appropriate renewed consent.',
     ],
-    aboutBody: ['Welcome to Pho Cang! Enjoy two weeks of round-the-clock access, with all content open from day one. Your progress will carry over to the full release.',
+    aboutBody: ['Welcome to Phố Cảng! Enjoy two weeks of round-the-clock access, with all content open from day one. Your progress will carry over to the full release.',
       'Use the in-game Feedback button and join the official Zalo and Discord groups once the owner publishes their links. Thank you for helping make this town a better place!',
-      'Demo thank-you gift: the permanent “Pho Cang Pioneer” title. Its data definition is ready; demo eligibility and grants will be implemented in the economy phase. This introduction does not grant the reward.'],
+      'Demo thank-you gift: the permanent “Phố Cảng Pioneer” title. Its data definition is ready; demo eligibility and grants will be implemented in the economy phase. This introduction does not grant the reward.'],
     consent: 'Demo registration — read and agree', year: 'Birth year', readTerms: 'I have read the Terms', readPrivacy: 'I have read the Privacy policy',
     accept: 'I agree to the terms and the necessary data processing described here.', register: 'Agree and continue', cancel: 'Cancel', ageError: 'This demo is for ages 16 and over. Please check your birth year.',
     analytics: 'Allow detailed analytics (once a collector is implemented)', withdraw: 'Withdraw detailed analytics consent', withdrawn: 'Detailed analytics consent withdrawn.',

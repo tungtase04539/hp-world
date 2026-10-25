@@ -40,9 +40,9 @@ async function inbox(){
 async function party(){
   const [p,invites]=await Promise.all([call('party'),call('party/invites')]);
   body.append(el('h3','',L('Nhóm bạn','Friends party')));
-  body.append(el('p','pc-muted',L('Hẹn nhau ven hồ Tam Bạc hoặc ở quảng trường. Cùng đi dạo, chụp một tấm ảnh hay vẫy tay chào.','Meet by Tam Bac Lake or at the square. Take a walk, capture a photo or wave hello.')));
+  body.append(el('p','pc-muted',L('Hẹn nhau ven hồ Tam Bạc hoặc ở quảng trường. Cùng đi dạo, chụp một tấm ảnh hay vẫy tay chào.','Meet by Tam Bạc Lake or at the square. Take a walk, capture a photo or wave hello.')));
   const routeTo=async id=>{try{const [{LANDMARKS},{setDestination}]=await Promise.all([import('../landmarks.js'),import('../map2/index.js')]);const point=LANDMARKS.find(x=>x.id===id);if(!point||!openPhone('maps')||!setDestination({...point,label:L(point.name.vi,point.name.en)}))throw Error('map');dialog.close();}catch{msg(L('Bản đồ chưa sẵn sàng.','Map is unavailable.'),true);}};
-  row(body,btn(L('Ven hồ Tam Bạc','Tam Bac lakeside'),()=>routeTo('lake')),btn(L('Quảng trường Nhà hát','Opera square'),()=>routeTo('opera')),btn(L('Mở Hội','Open Club'),()=>{if(!openPhone('club')){msg(L('Hội chưa sẵn sàng.','Club is unavailable.'),true);return;}dialog.close();}));
+  row(body,btn(L('Ven hồ Tam Bạc','Tam Bạc lakeside'),()=>routeTo('lake')),btn(L('Quảng trường Nhà hát','Opera square'),()=>routeTo('opera')),btn(L('Mở Hội','Open Club'),()=>{if(!openPhone('club')){msg(L('Hội chưa sẵn sàng.','Club is unavailable.'),true);return;}dialog.close();}));
   row(body,btn(L('Động tác','Gestures'),()=>show('emotes')),btn(L('Hồ sơ','Profile'),()=>show('profile')));
   if(p){for(const m of p.members)body.append(el('p','pc-card',m.display_name));row(body,btn(L('Rời nhóm','Leave party'),async()=>{try{await call('party/leave','POST',{});await show('party');}catch(e){msg(e.message,true);}}));}
   else body.append(el('p','pc-muted',L('Mời bạn để lập nhóm 2–4 người.','Invite friends to form a party of 2–4.')));

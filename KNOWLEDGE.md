@@ -1719,6 +1719,12 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### EN-POLISH (25/10/2026) — tên địa danh và điện thoại song ngữ
+
+- Nhãn địa danh `LANDMARKS.name` giữ tiếng Việt có dấu ở cả VI/EN; chú thích Anh nằm trong intro/cẩm nang/hội thoại/mô tả để nhãn 3D không tràn. Bảng thuật ngữ và kết quả kiểm ở `phaseD/more/EN_POLISH_REPORT.md`.
+- `js/phone/apps.js` có `tr(ctx,vi,en)` cho Danh bạ, cuộc gọi, nhiệm vụ, hộ chiếu. Kiểm xe ôm qua tên VI gốc thay vì nhãn đang dịch. `tools/en_polish_names.mjs` quét tên bỏ dấu; `tests/en_polish.test.mjs` khoá tên và cặp từ điển. Khi thêm địa danh, cập nhật bảng quét và lời chú thích EN lần đầu.
+- `check_i18n.mjs` đạt trên từ điển chính; test liên quan T11 dùng `Hồ Tam Bạc (lake)`. Wave7 42 đạt/1 skip; net tổng 340 đạt/27 lỗi môi trường hoặc nền hiện có (thiếu gói `three`, roadprobe thời gian, DOM và âm thanh/xe). Pages test không trả kết quả trên máy đang tải nặng; không chạy GPU/browser cho gói này.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.
