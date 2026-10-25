@@ -62,7 +62,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   let selectedId = null, busy = false, message = '', targetText, openingControl, introductoryControl, gates = [], currentTarget, sampleTargets = [];
   const text = value => typeof value === 'string' ? value : value?.[lang()] ?? value?.vi ?? '';
   const tr = (vi, en) => lang() === 'en' ? en : vi;
-  const targetLabel = target => text(target?.npcId ? npcs.find(n => n.id === target.npcId)?.name : landmarks[target?.landmarkId]?.name);
+  const targetLabel = target => target?.zoneId?.startsWith('story_v2_') ? text(catalog().find(q=>q.steps.some(s=>s.target?.zoneId===target.zoneId))?.title) : text(target?.npcId ? npcs.find(n => n.id === target.npcId)?.name : landmarks[target?.landmarkId]?.name);
   const direction = target => {
     const angle = Math.atan2(target.x - ctx.pState.pos.x, ctx.pState.pos.z - target.z);
     const index = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
@@ -247,7 +247,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       if (node.speakerName) append('h4', text(node.speakerName));
       if(node.stage)append('em',text(node.stage));
       if (hasStoryDeskNotes(q) && !npcOpen(dialogue.target?.npcId)) append('p',tr('Lời ghi sẵn ở bàn tin:', 'Written note at the desk:'));
-      if (node.narration) append('p',tr('Trong cuốn sổ:', 'In the notebook:'));
+      if (node.narration&&q.version<32) append('p',tr('Trong cuốn sổ:', 'In the notebook:'));
       const line = append('p', text(STORY2_TEXT[node.textKey]??node.text)); line.dataset.storyDialogue = 'line';
       if(node.experience)button(tr('Xem chỗ Trải nghiệm','See Try-it spots'),experience,'experience');
       if(node.image&&!node.ack){const img=append('img','');img.src=node.image;img.alt=tr('Ba người, bốn suất','Three people, four portions');img.style.width='100%';if(node.imageBack){const back=append('img','');back.src=node.imageBack;back.alt=tr('Mặt sau ảnh','Back of photo');back.style.width='100%';}}

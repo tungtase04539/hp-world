@@ -28,3 +28,10 @@ Neo cảnh ưu tiên lịch, 24 giờ; điểm công cộng: tea(17.60,68.57), q
 | story.6.3 | linh_sang | opera-tea | goto; seat:sat; talk; reserved food:eaten or20s; messages; closing | read food_*+spice,ke_ngay/de_anh,tin_linh/nghi_linh | story.v2.6.3.* VI/EN |
 
 Kiểm: schema + node --check; hồi quy flags/ACK/save/authority; quest3/story; pages+wave7; net; npm test server (chỉ SO-9 được ngoại lệ); browser gpulock .sh online+public solo; diag lite/full0JS. Đo đường chơi15ký tự/s, báo thật từng chương, không thêm chờ giả để đạt26–32phút. Xuất từ catalog thành TRUYEN_V2_DUNG.md.
+
+## Chốt ánh xạ runtime sau dựng
+Preset NPC4 (namedRole / base): linh_sang=31/P2, phuc_anh=29/P2, thao_hoa=05/P7, truc_so=09/P3, sau_bien3=18/P3. Mỗi cảnh dùng preset tương ứng NPC trong bảng; các vai phụ cùng cảnh lấy story2Anchor, không tạo người dân thứ hai.
+Tọa độ public thực thi: tea=(20.1,68.57), flowers=(-16,138), shuttle=(-9,102), port=(829,-916), lechan=(-208,190), phuong=(-12,105); tâm ghế opera-tea=(17.6,68.57). Zone ID story_v2_C_S; i18n node story.v2.C.S.NODE, option có hậu tố lựa chọn.
+Bảng trên là ý định dựng ban đầu. Graph thực thi dùng một bước talk conversation với ACK tại node; goto được thực hiện bằng chỉ đường và kiểm khoảng cách khi start/talk online. Di chuyển 2.3→3.1 ở đầu 3.1, không bắt đi khỏi NPC trước claim 2.3.
+Ngoại lệ xe được V2_NOTES cho phép: 4.1 nói tại sân trước khi lên V2_3, claim 4.1 rồi xe75s tới cảng; 5.1 nói tại cảng trước khi lên V2_4, claim 5.1 rồi xe75s tới Lê Chân. ID .3 và thưởng chương không thay đổi. Các câu thoại giữ nguyên; không phụ đề giữa chuyến.
+Mỗi chương tổng rewards={} (0 tiền/XP/vật phẩm); quà khởi nghiệp đi qua cơ chế ledger cũ. Lựa chọn nằm trong choices.flags và truyền qua mọi cảnh. Cảnh thiếu cờ dùng biến thể đầu; cau_it là mặc định khi chưa có kết quả đá cầu.

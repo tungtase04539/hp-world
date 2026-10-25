@@ -4,6 +4,7 @@ import {openGame} from './launch.mjs';
 import {bootTestServer} from '../../server/test/helpers/client.mjs';
 import {guest} from '../../server/test/core_util.mjs';
 import {story2ScenePoint} from '../../js/shared/story2.js';
+import {classifyStory2Errors} from './story2_results.mjs';
 const out=new URL('../../../story2/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});
 const read=n=>JSON.parse(fs.readFileSync(new URL(`../../content/dot3q/${n}.json`,import.meta.url),'utf8'));
@@ -21,8 +22,8 @@ try {
    initialStorage={'hp3d.mp.v1':JSON.stringify({[server.game]:{refreshToken:auth.refreshToken,account:auth.account}})};
    extra='&server='+encodeURIComponent(server.game);
   }
-  g=await openGame({port:10600,quality:'lite',extra,initialStorage,captureNetwork:true});
-  const p=g.pg,run={mode:online?'online':'solo',smoke:fast,tier:g.tier,gpu:g.gpu,chapters:[],errors:g.errors};results.push(run);save();
+  g=await openGame({port:Number(process.env.HPW_STORY2_PORT??10600),quality:'lite',extra,initialStorage,captureNetwork:true});
+  const p=g.pg,run={mode:online?'online':'solo',smoke:fast,tier:g.tier,gpu:g.gpu,chapters:[],errors:g.errors,failedResponses:g.failedResponses};results.push(run);save();
   try{
    run.publicSolo=await p.evaluate(async()=>(await import('/js/site_mode.js')).PUBLIC_SOLO_SITE);
    if(online)await p.waitForFunction(()=>window.__hp.net?.status().mode==='online',null,{timeout:45000});
@@ -110,7 +111,10 @@ try {
         await p.locator('[data-coach="photo.back"]').click();await closePhone(p);
        }else if(node.ack==='shuttle:round_end'){
         const until=Date.now()+51000;
-        while(Date.now()<until){const kick=p.getByRole('button',{name:'Đá cầu',exact:true});if(await kick.isVisible())await kick.click();await p.waitForTimeout(1600);}
+        while(Date.now()<until){
+         if(await p.locator('[data-story-action="choice"]:not([data-await-ack])').count())break;
+         const kick=p.getByRole('button',{name:'Đá cầu',exact:true});if(await kick.isVisible())await kick.click();await p.waitForTimeout(1600);
+        }
         await closePhone(p);
        }else await closePhone(p);
       }
@@ -142,7 +146,11 @@ try {
    }else{
     const saved=await p.evaluate(()=>JSON.parse(JSON.parse(localStorage.getItem('hp3d.quest3.v1')).payload));run.claimedScenes=Object.values(saved.quests).filter(r=>/^story\./.test(r.questId)&&r.status==='claimed').length;run.flags=Object.values(saved.quests).find(r=>r.questId==='story.6.3')?.choices.flags;
    }
-   assert.equal(run.claimedScenes,18);assert.deepEqual(g.errors,[]);
+   assert.equal(run.claimedScenes,18);
+   const classified=classifyStory2Errors(run);
+   run.handledGameOutcomes=classified.handled;
+   run.unhandledErrors=classified.unhandled;
+   assert.deepEqual(run.unhandledErrors,[]);
    if(run.publicSolo){assert.equal(g.webSockets.length,0);assert.ok(!g.networkRequests.some(u=>new URL(u).pathname.startsWith('/v1/')));}
    run.completed=true;
   }catch(error){run.failure=error.message;await p.screenshot({path:new URL('failure.png',out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});throw error;}

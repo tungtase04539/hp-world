@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {storyIntent} from '../js/shared/story3.js';
+import {dialogueNodeAllowed} from '../js/shared/quest3.js';
 import {story2Flags,story2Flag,setStory2Flag,story2ScenePoint} from '../js/shared/story2.js';
 import {migrateStory30,storyFarewellRide} from '../js/shared/story30.js';
 const read=n=>JSON.parse(fs.readFileSync(new URL(`../content/dot3q/${n}.json`,import.meta.url),'utf8'));
@@ -44,4 +45,35 @@ test('V2 physical acknowledgements exist at the narrative action, not an answer 
  assert.deepEqual(story2ScenePoint('story.4.1'),story2ScenePoint('story.3.3'),'ride dialogue is spoken before boarding');
  assert.deepEqual(story2ScenePoint('story.5.1'),story2ScenePoint('story.4.3'));
  for(const q of quests)assert.deepEqual(q.rewards,{});
+});
+
+test('all 512 persistent choice combinations survive scene reloads and reach the ending without showing a false callback',()=>{
+ const namedPairs=[['tin_linh','nghi_linh'],['food_banhda','food_banhmi'],['an_cay','it_cay'],['doan_nguoi_chup','doan_an_hai'],['hua_mua_hoa','chi_hoi'],['do_phuc','day_phuc'],['ke_ngay','de_anh'],['thuong_phuc','treu_phuc'],['cau_it','cau_nhieu']];
+ for(let mask=0;mask<512;mask++){
+  let flags={};
+  for(const q of quests){
+   const d=dialogues.find(d=>d.id===q.dialogueId);
+   let p={questId:q.id,status:'active',stepId:'conversation',choices:{}};
+   let result=storyIntent(q,p,{kind:'talk'},dialogues,{state:{flags}});
+   assert.ok(result,`${mask}: ${q.id} opens`);p.choices=result.choices;
+   let steps=0;
+   while(p.choices.dialogue.nodeId!==null){
+    assert.ok(++steps<200,`${mask}: ${q.id} terminates`);
+    const node=d.nodes.find(n=>n.id===p.choices.dialogue.nodeId);
+    assert.equal(dialogueNodeAllowed(node,{flags:p.choices.flags},{}),true,`${mask}: ${q.id}/${node.id} callback is true`);
+    const option=node.options.find(o=>{
+     const pairIndex=namedPairs.findIndex(pair=>pair.includes(o.effect?.value));
+     return pairIndex>=0&&o.effect.value===namedPairs[pairIndex][mask>>pairIndex&1];
+    })??node.options[0];
+    result=storyIntent(q,p,{kind:'choice',optionId:option.id},dialogues,{state:{flags}});
+    assert.ok(result,`${mask}: ${q.id}/${node.id} advances`);
+    p.choices=JSON.parse(JSON.stringify(result.choices));
+   }
+   flags=JSON.parse(JSON.stringify(p.choices.flags));
+  }
+  for(let bit=0;bit<namedPairs.length;bit++){
+   const pair=namedPairs[bit];assert.equal(flags[pair[mask>>bit&1]],true,`${mask}: retained ${pair}`);
+   assert.equal(flags[pair[1-(mask>>bit&1)]],false);
+  }
+ }
 });
