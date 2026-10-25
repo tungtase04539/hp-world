@@ -56,6 +56,10 @@ import { initDemoFeedback } from './demo_feedback.js';
 import { initDevicePhone } from './ui/device_phone.js';
 import { initClubs, registerClubPhone } from './club_app.js';
 import { registerPhoneApp } from './phone/registry.js';
+import {registerTalentPhone} from './talent/ui/index.js';
+import {nodesA} from './shared/talent/branches-a.js';
+import {nodesB} from './shared/talent/branches-b.js';
+import {BRANCHES as TALENT_BRANCHES} from './shared/talent/core.js';
 import { initLife2 } from './life2.js';
 import { installDemoDiagnostics } from './demo_diagnostics.js';
 // Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
@@ -294,6 +298,8 @@ try {
     return [name, await response.json()];
   }));
   quest3Content = Object.fromEntries(entries);
+  const talentOverlay=await fetch('./content/talent/story/overlay.json',{signal:AbortSignal.timeout(5000)});
+  if(talentOverlay.ok)quest3Content.talentStoryOverlay=await talentOverlay.json();
 } catch (_) { /* Quest content failure must never prevent free play. */ }
 const publicQuestSpots = Object.fromEntries(signs.map(s => [s.lm.id, { x: s.lm.x, z: s.lm.z }]));
 const questEntries = quest3Content ? questNpcEntries(quest3Content.npcs.npcs, publicQuestSpots, dayNight.hours) : [];
@@ -843,6 +849,7 @@ initPhone({ game: gameCtx, keys: releaseKeys });
 installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);
+registerTalentPhone(registerPhoneApp,{soloCatalog:{apiVersion:1,catalogVersion:'talent-1',nodes:[...nodesA,...nodesB],branches:TALENT_BRANCHES,roles:[]}});
 initQuanWorld(gameCtx);
 registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);

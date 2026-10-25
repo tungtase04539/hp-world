@@ -1736,6 +1736,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 TALENT:** [CORE](docs/knowledge/10/TAL_CORE.md) / [UI](docs/knowledge/10/TAL_UI.md) / [A](docs/knowledge/10/TAL_A.md) / [B](docs/knowledge/10/TAL_B.md) / [ROLES](docs/knowledge/10/TAL_ROLES.md) / [GROUP](docs/knowledge/10/TAL_GROUP.md) / [STORY](docs/knowledge/10/TAL_STORY.md) / [BAL](docs/knowledge/10/TAL_BAL.md). CORE owns legacy integration; see CORE report for open acceptance gates.
+
+
 - **2026-10-26 M-PRE-C2B merge:** No textual conflicts; preserve public solo and prior integrations, all tests, restricted Auth LIFE cascade and archive restore preflight. Functional lite/full diag0JS, port10238 through gpulock + tools/qa/merge_pre_c2b.sh; no performance campaign. See phaseD/MERGE_PRE-C2B.md for validation and existing D16/SO-9 exceptions.
 
 ### EN-POLISH (25/10/2026) — tên địa danh và điện thoại song ngữ

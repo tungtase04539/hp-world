@@ -75,6 +75,7 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       if (current.status === 'accepted') return { offerId, revision: Number(current.revision), accepted: true, fresh: false };
       if (current.status !== 'offered') fail('not_eligible');
       if (await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' LIMIT 1", [account])) fail('not_eligible');
+      if(db.talentHooks)await db.talentHooks.workSlots.reserve(q,account,'jobs3:'+offerId,Date.now(),new Date(current.expires_at).getTime());
       const accepted = await q.one("UPDATE job_contracts SET status='accepted',accepted_at=now(),expires_at=now()+interval '20 minutes',revision=revision+1 WHERE account_id=$1 AND offer_id=$2 RETURNING revision", [account, offerId]);
       return { offerId, revision: Number(accepted.revision), accepted: true, fresh: true };
     });
@@ -153,6 +154,7 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
         if(wage+pay.cost)deferEconomy(q,row.job_id,'income','job_gross',wage+pay.cost);
         if(pay.cost)deferEconomy(q,row.job_id,'expense','job_cost',pay.cost);
       }else await aggregate();
+      if(db.talentHooks)await db.talentHooks.jobFinished(q,account,offerId);
       return paid;
     });
     await onFinished(account, { offerId, jobId: row.job_id, wage }, ctx);

@@ -1,3 +1,4 @@
+import {renderTalentProfile,renderRoleBadge} from '../talent/ui/index.js';
 // D11 in-game surface. All player strings use textContent; the server remains the authority.
 import { lang, onLangChange } from '../i18n.js';
 import { setBindings, pressInteract } from '../input.js';
@@ -131,6 +132,7 @@ async function showProfile(id,myId){
   const target=field(body,L('Mã tài khoản cần xem','Account ID to view'),'text',id);
   row(body,btn(L('Xem hồ sơ','View profile'),async()=>{try{await showProfile(target.value.trim());}catch(e){msg(e.message,true);}},true));
   const p=await call('profile/'+id),self=myId|| (await call('profile/me')).id;
+  if(p.talents){const talentHost=el('section');body.append(talentHost);renderTalentProfile(talentHost,p.talents,{lang});const badge=el('span');body.append(badge);renderRoleBadge(badge,p.talents,{lang});}
   body.append(el('h3','',p.name),el('p','pc-card',`${L('Danh hiệu','Title')}: ${p.title||'—'} · ${L('Cấp nghề','Job level')}: ${p.job_level||1} · ${L('Hội','Guild')}: ${p.guild||'—'}`));
   body.append(el('p','pc-muted',`${L('Dấu hộ chiếu','Passport stamps')}: ${(p.stamps||[]).join(', ')||'—'}`));
   if(p.photo){const img=el('img');img.src=ctx.net.platformAsset('photo/'+p.photo);img.alt=L('Ảnh trong game','In-game photo');img.width=320;body.append(img);}

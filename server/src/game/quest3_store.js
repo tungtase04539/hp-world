@@ -162,6 +162,7 @@ export function createQuest3Store(db) {
         }
         const done = await q.one(`UPDATE quest_progress SET status='claimed',claimed_at=now(),revision=revision+1,updated_at=now()
           WHERE account_id=$1 AND quest_id=$2 AND cycle=$3 RETURNING revision,claimed_at`, [accountId, questId, cycle]);
+        if(db.talentHooks)await db.talentHooks.questClaimed(q,accountId,questId,cycle);
         return { claimed: true, ...done, wallet };
       });
     },

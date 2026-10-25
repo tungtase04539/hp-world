@@ -1,0 +1,60 @@
+{
+  "A": {
+    "js/shared/talent/branches-a.js": "af080ca345a1ad69d241c637ecf97d4b9091cca0f90fe25832a2850931e81dcb",
+    "server/src/game/talent/effects-a.js": "ad13acd01236e02531f2c864d669a5a6ef303ba5f23adc5f2508953885ce1ed4"
+  },
+  "B": {
+    "js/shared/talent/branches-b.js": "99ff52bad0e63e3a84be18c6a80e249a91c213ba3b2aff9f10322d69e99a68da",
+    "server/src/game/talent/effects-b.js": "a5a87d5c39ddc16b8d754bbecda82283df9aacaf1d4c68e35a6ceadd2fb0152b"
+  },
+  "ROLES": {
+    "js/talent/roles/river.js": "663ef2ff6cdec7801908f000b9163067e556924d591422185a4fb2aedb16e644",
+    "server/src/game/talent/roles/definitions.js": "e3d399f598ce413cc31961f746fad8befcf42a0bc6a3f868d5b534b54e7d6f53",
+    "js/talent/roles/craft.js": "01fd0ffe9b69fa1933d97f993ab0954a5f62acb07c081badb9eaaa4e6a675e5a",
+    "js/talent/roles/sport.js": "494dda1e241ccca30e03de5fac834aef95c98a12bfb2593eb3b507895def2d9c",
+    "js/talent/roles/boat.js": "0f16072cdd823ea59223b6eed77dd43c8f4450b148ff630b80ffa96162e427ed",
+    "js/talent/roles/trade.js": "c5c0e6610fb81f9951f5db152d30754ba7ed762998a460c8ed60ff9f92bd0d0e",
+    "content/talent/roles/strings.json": "e60b0388adcc1994ab07741a36c793dd02102a285571181be80b5cd496e178db",
+    "js/talent/roles/heritage.js": "b71d25faf14a72c739f27f60db9445b1ed8d3853818af71fa234300cb02aa736",
+    "js/talent/roles/arts.js": "aca560abf4f5b002ce63b0c7ad083525a2a19631ee112d9f47d522e58d4e1ba3",
+    "js/talent/roles/view.js": "f3880bb4bef2bd2f865b4e1f35b1f89dac28acde112421ec83ed41a5353a7f89",
+    "js/talent/roles/practice.js": "c01943f654e9f16491f9d1f4cd4e37500a6bd7b21fea44521453431d0f5c5197",
+    "server/src/game/talent/roles/index.js": "3eeedc0bebd736035a4e6a9146ac90eb953279ea8a0a7adf51080e9767f1e124",
+    "js/talent/roles/audio.js": "5690a1b7fe3b1d1f91ca80c8c1660f02a2615dae1f41cb81e89a0d5f5176d927",
+    "js/talent/roles/strings.js": "7a85c3057380d91f4231f95830bad81cd4eb8d50c66645e6e553ed8476695d01",
+    "js/talent/roles/social.js": "018234e0fa3c786897a3303924eb306dfadb426d2ee42740dda45b1da77b50ef",
+    "js/talent/roles/drive.js": "b453d5a1615de6ebca8003b33bb2a9777facdd493d553546e02c6ab9d8cd8155"
+  },
+  "GROUP": {
+    "server/src/game/talent/group/evidence.js": "963be69752b93e21a1b7671573d41079259369fb97f499b8e080a8d1ea10cf96",
+    "server/src/game/talent/group/index.js": "c21a90cdf77042218e07780e12f51e88363937e13e9a2d0cd8709e490c36c191",
+    "js/talent/group/view.js": "420b5dad468c623f0291fe525ed79313a245cf988f96ad6d2cebb658371365e7",
+    "server/src/game/talent/group/store.js": "a5da6ccf86be553538bf304bc1ba18a144b55300c214642762ab54acc047f16e",
+    "content/talent/group/catalog.js": "358a3f89569640ecb01743e20ca5ecf862789e5151f37f3409c8f8038cb4083f",
+    "js/talent/group/rank.js": "c2d03e87681300d4604f46495105b320ed04db44e5216ce2d68a6d4ef9d494dd"
+  },
+  "STORY": {
+    "js/talent/story/view.js": "02423fa8e689156b3e0a61e093ccac2d67fa3938b43d99bf86e92855e4314a39",
+    "content/talent/story/overlay.json": "b1ae281032362a31089a6719125a87a0d06a63b087bf86341b91f72e34d65390",
+    "content/talent/story/catalog.js": "b7071bbf2618afd164210c5f032d355c6310234a387d28f32960cef985b392ad",
+    "content/talent/story/strings.js": "e0fc042c1c313873c5b5338b4a38f1fb1fdbff3cda5a086d351fbb1d9befeba1",
+    "js/talent/story/controller.js": "8c6ef687f4a12fbdbfd78e812794e7b50f178008841636a1c2d2859e56768c46",
+    "server/src/game/talent/story/index.js": "5115d9cdb4e39e05455899d021de7d7926a347171bb4870946769e4673b25340"
+  },
+  "UI": {
+    "css/talent.css": "40aae732bc6814e372a754fceb81e6d3a521aa1242c5de0b77b5ee998dd27943",
+    "assets/talent/drive.svg": "2aa1c119e4735d7d0ed990f17d8f90e744405284678840a1e1b2481d4c6c36bf",
+    "assets/talent/sport.svg": "3976a0ab9729d886b6b3ee664888409eb9c29db752300a3902b60cf82da90eb2",
+    "assets/talent/trade.svg": "9c7540e6381003a8130ad634ea48381338c89d90e3a9d67b43c56f4620c5c3c9",
+    "js/talent/ui/effects.js": "ed5f7a2bde63f30fa9845784b4900743a61842982e16a92c994fd94d52bbc957",
+    "assets/talent/heritage.svg": "56739d10c87acf4686569a26f6e9881d5908a1f93715c30a4f68d806e91495d5",
+    "assets/talent/craft.svg": "22165f75837acfbc5b694559951276ae3f8119bea03c08b94e9107d47e208b06",
+    "assets/talent/social.svg": "7e61927b798505d14ba2e3ca62ee108b7bfea754d37d8a4de55be8e41f36f7f9",
+    "js/talent/ui/strings.js": "fd60362f3f98b3b706578fe6e6e28739170b7d4f053ce0ea713b5456ae2e5e66",
+    "assets/talent/arts.svg": "9870e86f288cc958d9e65e89e16126004c17b712f659f411efd9341d6ade1264",
+    "js/talent/ui/index.js": "3c4119635006ab66b23a774b1cf26f148296c56bf3e08871cdbf4edbe291897c",
+    "assets/talent/talents.svg": "559480c7048835b2a378ffe35427140a61dc749ec8dda1d37e17a9ac9762ebd3",
+    "assets/talent/river.svg": "ef558216714f16f87ea2ec25a7ca7befea0de69b28492d1d2c939f13957fab2c",
+    "js/talent/ui/model.js": "8ceeed80844927fc0bbf642ced5511ae9dfb2e68b80873263ac0946ed205418e"
+  }
+}

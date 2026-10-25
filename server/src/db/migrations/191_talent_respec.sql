@@ -1,0 +1,2 @@
+CREATE TABLE game.talent_respecs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,fee integer NOT NULL DEFAULT 30000 CHECK(fee=30000),requested_at bigint NOT NULL,ready_at bigint NOT NULL,applied_at bigint,status text NOT NULL CHECK(status IN ('pending','applied')),CHECK(ready_at>=requested_at+604800000));
+CREATE UNIQUE INDEX talent_respec_pending ON game.talent_respecs(account_id) WHERE status='pending';
