@@ -18,8 +18,8 @@
           "id": "start",
           "speakerId": "man_ga",
           "text": {
-            "vi": "Khoan đã, cháu. Có mẩu giấy cứ tuột khỏi bảng, như chưa muốn được cất đi.",
-            "en": "Wait a moment. This scrap keeps slipping off the board, as if it is not ready to be put away."
+            "vi": "Khoan đã, cháu. Mẩu giấy này cứ tuột khỏi bảng. Cô kẹp lại mấy lần rồi đấy.",
+            "en": "Wait a moment. This scrap keeps slipping off the board. I’ve clipped it back up several times."
           },
           "options": [
             {
@@ -41,8 +41,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Cho cháu hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -121,15 +121,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để cháu xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chỉ lại chỗ cần xem giúp cháu nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -146,8 +146,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, cháu xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -300,8 +300,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Cho cháu hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -380,15 +380,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để cháu xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chỉ lại chỗ cần xem giúp cháu nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -405,8 +405,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, cháu xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -467,8 +467,8 @@
           "id": "reply_b",
           "speakerId": "nghiem_buu",
           "text": {
-            "vi": "Đúng. Hỏi người quanh đó trước. Không phải tờ giấy cũ nào cũng muốn nằm yên trong hộp.",
-            "en": "Yes, ask around there first. Not every old sheet of paper is ready to settle in a box."
+            "vi": "Đúng. Hỏi chị Thảo trước đã. Bác giữ phong bì mở, chưa cất trang giấy đi vội.",
+            "en": "Yes. Ask Thao first. I will keep the envelope open and leave the page out for now."
           },
           "options": [
             {
@@ -559,8 +559,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chị ơi, mình hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -639,15 +639,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để mình xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chị chỉ lại chỗ cần xem nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -664,8 +664,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, mình xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -818,8 +818,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Cho cháu hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -898,15 +898,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để cháu xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chỉ lại chỗ cần xem giúp cháu nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -923,8 +923,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, cháu xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -967,8 +967,8 @@
           "id": "reply_a",
           "speakerId": "loc_ho",
           "text": {
-            "vi": "Đúng, chưa biết thì để trống. Việc dắt xe vẫn có trong lời kể, không cần mình điền tên hộ.",
-            "en": "Right, leave the name blank. The account still tells us someone helped push the bike."
+            "vi": "Ừ, chỗ tên cứ để trống. Đoạn dắt xe vẫn đọc được đây, mình chép lại phần ấy nhé.",
+            "en": "Yes, leave the name blank. We can still read the part about helping with the bike. Let us copy that."
           },
           "options": [
             {
@@ -1077,8 +1077,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Cho cháu hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -1157,15 +1157,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để cháu xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chỉ lại chỗ cần xem giúp cháu nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -1182,8 +1182,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, cháu xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -1336,8 +1336,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Cho cháu hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -1416,15 +1416,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để cháu xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chỉ lại chỗ cần xem giúp cháu nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -1441,8 +1441,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, cháu xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -1595,8 +1595,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Cho cháu hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -1675,15 +1675,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để cháu xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chỉ lại chỗ cần xem giúp cháu nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -1700,8 +1700,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, cháu xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -1744,8 +1744,8 @@
           "id": "reply_a",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Ừ, giúp được lúc nào thì giúp. Rồi đến lượt mình cần người khác; chuyện không phải một chiều.",
-            "en": "Yes, help when you can, then ask when you need it. The kindness did not travel only one way."
+            "vi": "Ừ, trang trước che mưa hộ, trang sau lại đứng hỏi đường. Bác ghép liền hai trang nhé.",
+            "en": "Yes, lending a coat on one page, asking for directions on the next. I will put the two pages together."
           },
           "options": [
             {
@@ -1798,8 +1798,8 @@
           "id": "end",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Bác đặt bìa lên cho giấy khỏi cong. Nhẹ thôi; còn phải đọc cả hai mặt chuyện mà.",
-            "en": "A board on top to keep the paper flat. Gently; we still need both sides of the story."
+            "vi": "Bác lót bìa cho giấy khỏi cong. Nhẹ thôi, mặt sau còn chữ đấy.",
+            "en": "I will support it with card so the paper stays flat. Gently—there is writing on the back too."
           },
           "options": [
             {
@@ -1854,8 +1854,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Cho cháu hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -1934,15 +1934,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để cháu xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chỉ lại chỗ cần xem giúp cháu nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -1959,8 +1959,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, cháu xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -2113,8 +2113,8 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Cho cháu hỏi thêm chút nhé.",
+                "en": "Could I ask one more thing?"
               },
               "next": "midway"
             },
@@ -2193,15 +2193,15 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Cháu đi làm rồi quay lại báo.",
-                "en": "I will do that and come back to report."
+                "vi": "Để cháu xem rồi quay lại nhé.",
+                "en": "I’ll take a look and come back."
               }
             },
             {
               "id": "need_hint",
               "text": {
-                "vi": "Cháu quay lại hỏi lúc đang làm dở.",
-                "en": "I am back with a question while I am still working on it."
+                "vi": "Chỉ lại chỗ cần xem giúp cháu nhé.",
+                "en": "Could you show me what to look for again?"
               },
               "next": "midway"
             }
@@ -2218,8 +2218,8 @@
             {
               "id": "keep_looking",
               "text": {
-                "vi": "Cháu hiểu rồi, cháu làm tiếp nhé.",
-                "en": "Got it. I will carry on."
+                "vi": "À, cháu xem tiếp nhé.",
+                "en": "Ah, I’ll keep looking."
               }
             },
             {
@@ -2376,8 +2376,8 @@
           "speakerId": "man_ga",
           "narration": true,
           "text": {
-            "vi": "Phong bì kẹp ở trang 8 cứ kêu lách cách. Bác Nghiêm bảo chắc ai gửi nhầm đồ. Mở ra mới thấy một chiếc cúc áo xanh, chỉ còn vướng sợi chỉ vàng.",
-            "en": "The envelope on page 8 rattles. Mr. Nghiem suspects a packing mistake. Inside is a blue button with a yellow thread."
+            "vi": "Bác Nghiêm gửi cô phong bì kẹp trang 8 này. Cứ kêu lách cách. Bên trong có cái cúc xanh, còn vướng sợi chỉ vàng.",
+            "en": "Nghiem sent me this envelope from page 8. It keeps rattling. There is a blue button inside, with some yellow thread still caught on it."
           },
           "options": [
             {
@@ -2411,15 +2411,15 @@
           "speakerId": "man_ga",
           "narration": true,
           "text": {
-            "vi": "Bác định bỏ nó vào hộp đồ thất lạc. Nhưng bên ngoài có hình đèn cửa sổ, cùng nét đáy còn hở. Người gửi có viết thêm: đừng tìm áo giống hệt, tìm chỗ có người biết khâu.",
-            "en": "He was going to file it as lost property. The envelope bears the unfinished window lamp and a note: look for someone who can sew, not a matching coat."
+            "vi": "Bác ấy định cho vào hộp đồ thất lạc. Nhưng ngoài bì có dấu đèn, lại ghi: đừng tìm áo giống hệt, tìm người biết khâu.",
+            "en": "He was going to put it in lost property. But the envelope has the lamp mark and a note: don’t look for a matching shirt. Find someone who can sew."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Cái cúc còn chỉ vàng à bác?",
+                "en": "Is that yellow thread still on the button?"
               },
               "next": "task"
             }
@@ -2429,8 +2429,8 @@
           "id": "memory",
           "speakerId": "man_ga",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Bác Nghiêm quen phân thư, thấy đồ rời là tìm nơi trả. Cô nghĩ nên đọc hết lời nhắn rồi hẵng cất.",
+            "en": "Nghiem is used to sorting mail, always looking for somewhere to return a loose item. I think we should finish reading before putting this away."
           },
           "options": [
             {
@@ -2472,8 +2472,8 @@
           "id": "hint",
           "speakerId": "man_ga",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Mẫu ở bảng tin bên ngoài Đình Hàng Kênh. Cô có lời nhắn sẵn nếu bạn ghé lúc ngoài ca.",
+            "en": "The sample is on the outside board at Đình Hàng Kênh. I have left a note if you arrive outside my shift."
           },
           "options": [
             {
@@ -2490,23 +2490,23 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "À, cúc không rơi từ áo nào cả. Người ta gửi mẫu cho buổi vá áo ở đầu ngõ. Bác cứ lo trả lại đúng chủ, hóa ra chủ muốn cho hàng xóm dùng chung.",
-            "en": "The button was a sample for a neighborhood mending afternoon. Its owner wanted to share it, rather than have it returned."
+            "vi": "À, cúc mẫu cho buổi vá áo đầu ngõ. Bác Nghiêm cứ lo trả đúng chủ, mà người gửi lại muốn hàng xóm dùng chung.",
+            "en": "Ah, a sample for the mending session down the lane. Nghiem wanted to return it, but the sender meant it for the neighbours to share."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Mình giữ cả sợi chỉ nhé.",
+                "en": "Let’s keep the thread too."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Ghi rõ cúc mẫu để mọi người cùng dùng nhé.",
+                "en": "Let’s label it as a sample for everyone."
               },
               "next": "reply_b"
             }
@@ -2516,8 +2516,8 @@
           "id": "reply_a",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Ừ, giữ cả sợi chỉ vàng. Bác cho cúc vào túi, khỏi lăn mất.",
+            "en": "Yes, keep the yellow thread too. I’ll bag the button before it rolls away."
           },
           "options": [
             {
@@ -2534,8 +2534,8 @@
           "id": "reply_b",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Bác ghi “cúc mẫu, ai cần cứ hỏi”. Thế là rõ, khỏi ai tưởng đồ thất lạc.",
+            "en": "I’ll label it “sample button—ask if you need it.” That should keep it out of lost property."
           },
           "options": [
             {
@@ -2553,8 +2553,8 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Cất cúc vào túi giấy, ghi “ai cần cứ hỏi”. Bác để cuộn chỉ bên cạnh, thế là người tới sau khỏi phải tìm. Trang 8 giữ cả vết chỉ rút, không tẩy đi nữa.",
-            "en": "Keep it in a paper pouch marked “ask if you need one.” He leaves thread beside it. Page 8 keeps its little thread mark."
+            "vi": "Túi cúc đây, cuộn chỉ để cạnh. Trang 8 cứ giữ vết chỉ cũ. Người sau cần là có cả hai.",
+            "en": "Here’s the bag, with the thread beside it. We’ll leave the old thread marks on page 8. Everything is here for the next person."
           },
           "options": [
             {
@@ -2587,8 +2587,8 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Bác Nghiêm đã tìm được chỉ xanh, nhưng tờ mẫu lại ghi chỉ vàng. “Khâu thế lộ hết, hay là mình chờ cuộn đúng màu?” Bác đặt hai cuộn xuống, chưa dám gửi.",
-            "en": "Mr. Nghiem found blue thread, yet the sample asks for yellow. He wonders whether to wait for a matching spool."
+            "vi": "Bác Nghiêm tìm được chỉ xanh, mà tờ mẫu ghi chỉ vàng. Bác ấy hỏi khâu thế có lộ quá không. Cháu xem cùng bác nhé.",
+            "en": "Nghiem found blue thread, but the sample asks for yellow. He wondered if the stitches would stand out too much. Take a look with me."
           },
           "options": [
             {
@@ -2622,15 +2622,15 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Trong sổ có hình tay áo bé, đường khâu xiêu một đoạn. Bác tưởng người khâu vụng. Cơ mà cạnh đó còn một bàn tay khác giữ vải, nét vẽ nhỏ hơn hẳn.",
-            "en": "The sketch shows a crooked seam and a second, smaller hand holding the cloth. Perhaps the seam was made together."
+            "vi": "Cháu xem tay áo trong sổ này. Đường khâu hơi xiêu, bên cạnh lại có bàn tay nhỏ giữ vải. Bác nhìn sót mất.",
+            "en": "Look at the sleeve in the book. The stitches wander a little. There’s a smaller hand holding the cloth beside it—I missed that."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Hai bàn tay trong hình đang khâu cùng nhau à?",
+                "en": "Are those two hands sewing together?"
               },
               "next": "task"
             }
@@ -2640,8 +2640,8 @@
           "id": "memory",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Bác ấy sợ gửi nhầm màu. Bác làm sổ thì lại hay dùng chỉ khác màu cho dễ nhìn mũi khâu. Để xem tờ mẫu nói gì đã.",
+            "en": "He is worried about sending the wrong colour. For bookbinding, I sometimes use contrasting thread to see the stitches. Let’s check the sample."
           },
           "options": [
             {
@@ -2683,8 +2683,8 @@
           "id": "hint",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Mẫu ở bảng tin bên ngoài Đình Hàng Kênh. Bác có lời nhắn sẵn nếu bạn ghé lúc ngoài ca.",
+            "en": "The sample is on the outside board at Đình Hàng Kênh. There is a note ready if you arrive outside my shift."
           },
           "options": [
             {
@@ -2701,23 +2701,23 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Thì ra chỉ vàng để người mới tập nhìn rõ mũi khâu. Khâu tháo ra được, làm sai cũng sửa được. Bác già rồi mà cứ muốn mọi thứ thẳng ngay từ đầu.",
-            "en": "Yellow thread lets a beginner see each stitch. It can be undone and tried again. He had expected it to be perfect at once."
+            "vi": "Ra thế. Chỉ vàng cho người mới tập nhìn rõ mũi khâu. Bác nhắn bác Nghiêm nhé, màu ấy là có ý cả.",
+            "en": "Of course. Yellow lets a beginner see each stitch. I will tell Nghiem—the colour was chosen for a reason."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Giữ đường chỉ vàng cho người mới tập nhé.",
+                "en": "Let’s keep the yellow stitches for beginners."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Ghi thêm chỉ vàng dùng để tập nhé.",
+                "en": "Let’s note that the yellow thread is for practice."
               },
               "next": "reply_b"
             }
@@ -2727,8 +2727,8 @@
           "id": "reply_a",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Giữ đường chỉ vàng nhé. Người mới học còn nhìn vào đó mà làm theo.",
+            "en": "Let’s keep the yellow stitches. A beginner can use them as a guide."
           },
           "options": [
             {
@@ -2745,8 +2745,8 @@
           "id": "reply_b",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Bác ghi thêm “chỉ vàng để tập”. Ngắn thế thôi, kẻo lại tưởng bác gửi nhầm màu.",
+            "en": "I’ll add “yellow thread for practice.” That’s enough to explain the colour."
           },
           "options": [
             {
@@ -2764,8 +2764,8 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Bác ghi thêm: ngồi cạnh nhau rồi khâu, đừng vội. Bác gửi cả hai cuộn, ai thích màu nào thì lấy. Trang sổ hôm nay có một đường chỉ vàng đi qua hình cửa sổ.",
-            "en": "He sends both spools with a note to sit together and take time. A yellow stitch crosses the window sketch."
+            "vi": "Bác nhắn bác Nghiêm gửi cả hai cuộn. Thêm một dòng: cứ ngồi cạnh nhau mà khâu, đừng vội. Đường chỉ vàng trong sổ để nguyên nhé.",
+            "en": "I will ask Nghiem to send both spools. Add a line: sit together and take your time. We will leave the yellow stitches in the book."
           },
           "options": [
             {
@@ -2798,8 +2798,8 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Phong bì cuối có lời nhờ chụp chiếc cúc. Bác Nghiêm vuốt áo cho phẳng: “Chụp mặt mới thôi nhỉ, chỗ vá quay vào trong?” Bác sợ người nhận thấy ngại.",
-            "en": "The last envelope asks for a picture of the button. Mr. Nghiem wonders whether the repaired patch should be hidden."
+            "vi": "Bác Nghiêm nhờ chụp chiếc cúc này. Bác ấy muốn quay chỗ vá vào trong, sợ người nhận ngại. Cháu thấy nên chụp thế nào?",
+            "en": "Nghiem asked for a photo of this button. He wants the patch turned away, in case it embarrasses the recipient. How do you think we should take it?"
           },
           "options": [
             {
@@ -2833,15 +2833,15 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Trang 9 còn trắng ở chỗ đáng ra có bức ảnh. Dưới cùng ghi một câu rất thường: áo vẫn mặc được, đừng mua vội. Bác đọc hai lần rồi để yên chiếc áo trên ghế.",
-            "en": "Page 9 has an empty picture space and a simple note: the coat still works; there is no hurry to buy another."
+            "vi": "Trang 9 chừa chỗ dán ảnh. Dưới có câu “áo vẫn mặc được, đừng mua vội”. Bác đọc rồi, mà vẫn chưa biết chụp mặt nào.",
+            "en": "Page 9 has a space for the photo. Underneath: “The shirt still has wear in it. No rush to buy another.” I’m still unsure which side to photograph."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Chỗ vá này có ghi chú gì không bác?",
+                "en": "Is there a note about this patch?"
               },
               "next": "task"
             }
@@ -2851,8 +2851,8 @@
           "id": "memory",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Bác ấy cứ nghĩ gửi áo đi thì phải sửa cho khỏi thấy vết. Mà người nhờ chụp lại dặn giữ nguyên cái cúc.",
+            "en": "He thought a shirt ought to look neatly mended before sending it on. But the person asking for the photo said to keep this button."
           },
           "options": [
             {
@@ -2894,8 +2894,8 @@
           "id": "hint",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Mẫu ở bảng tin bên ngoài Đình Hàng Kênh. Bác có lời nhắn sẵn nếu bạn ghé lúc ngoài ca.",
+            "en": "The sample is on the outside board at Đình Hàng Kênh. There is a note ready if you arrive outside my shift."
           },
           "options": [
             {
@@ -2912,23 +2912,23 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Bên góc giấy có tên mũi khâu đầu tiên của một người mới học. Chỗ vá không phải điều cần giấu. Chính nó mới là chuyện người gửi muốn nhớ.",
-            "en": "The corner names a beginner’s first stitch. The patch is the part its owner wants to remember."
+            "vi": "Đây rồi, góc giấy ghi mũi khâu đầu tiên của người mới học. Người ta muốn nhớ chỗ vá ấy. Bác Nghiêm đọc được chắc thôi lo.",
+            "en": "Here it is: the note says these were someone’s first stitches. They want to remember the patch. That should put Nghiem’s mind at rest."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Mình chụp cả đường vá nhé.",
+                "en": "Let’s include the patch in the photo."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Ghi mũi khâu đầu tiên cạnh ảnh nhé.",
+                "en": "Let’s put “first stitches” beside the photo."
               },
               "next": "reply_b"
             }
@@ -2938,8 +2938,8 @@
           "id": "reply_a",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Ừ, chụp cả đường vá. Đúng chiếc áo ấy thì phải có chỗ này.",
+            "en": "Yes, include the patch. It’s part of this particular shirt."
           },
           "options": [
             {
@@ -2956,8 +2956,8 @@
           "id": "reply_b",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Bác ghi cạnh ảnh: mũi khâu đầu tiên. Nhìn hơi xiêu mà nhớ được lâu.",
+            "en": "I’ll write “first stitches” beside the photo. A little crooked, and all the more memorable."
           },
           "options": [
             {
@@ -2975,8 +2975,8 @@
           "speakerId": "truc_so",
           "narration": true,
           "text": {
-            "vi": "Bác kẹp ảnh cả đường vá vào sổ. “Ừ, thế này mới đúng cái áo của nhà mình.” Trang sau nhắc chiếc cốc mẻ ở quán ven hồ. Mình mang câu chuyện sang đó nhé.",
-            "en": "He files a picture including the seam. The next page mentions a chipped cup by the lake. There is another story to visit."
+            "vi": "Ảnh có cả đường vá rồi. Bác kẹp vào trang 9 nhé. Trang sau nhắc chiếc cốc mẻ ở quán ven hồ, cháu sang hỏi thử xem.",
+            "en": "The patch is in the photo. I’ll clip it to page 9. The next page mentions a chipped cup at the lakeside stall. Perhaps ask there."
           },
           "options": [
             {
@@ -3009,8 +3009,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Yến kê chiếc cốc mẻ dưới chân khay, còn bộ cốc mới xếp ngay ngắn. “Cái này cũ rồi, mình giữ làm chặn giấy thôi.” Mép cốc có vệt sơn hình cửa sổ.",
-            "en": "Yen uses a chipped cup as a paperweight beside the new set. A tiny painted window sits on its rim."
+            "vi": "Cốc mẻ này mình giữ chặn giấy thôi. Cốc uống nước ở bên kia nhé. Bạn thấy vệt sơn hình cửa sổ trên mép không?",
+            "en": "I keep this chipped cup as a paperweight. The drinking cups are over there. See the little painted window on the rim?"
           },
           "options": [
             {
@@ -3044,15 +3044,15 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Trang 10 vẽ đúng chiếc cốc ấy nhưng quai quay ra ngoài. Yến nhớ có người hay ngồi đây, chỉ xin nước ấm. Hôm nay người ấy chưa ghé, khay trà cứ thấy thiếu gì.",
-            "en": "Page 10 shows that cup with its handle facing out. A regular used to ask for warm water. The tray feels incomplete today."
+            "vi": "Trang 10 vẽ đúng cái cốc này, quai lại quay ra ngoài. Có người hay ghé xin nước ấm. Nay chưa thấy tới, mình cứ quen tay để cốc sẵn.",
+            "en": "Page 10 shows this cup, handle facing out. Someone often stops by for warm water. They haven’t come today. I keep setting a cup out by habit."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Cho mình xem hình quai cốc nhé.",
+                "en": "Let me see the drawing of the handle."
               },
               "next": "task"
             }
@@ -3062,8 +3062,8 @@
           "id": "memory",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Khách ấy hay chọn chiếc dễ cầm. Mình cứ tưởng thích hình cửa sổ, giờ nhìn trang này mới phân vân.",
+            "en": "That customer always picks an easy grip. I thought it was the window picture they liked. Now I’m not so sure."
           },
           "options": [
             {
@@ -3080,8 +3080,8 @@
           "id": "task",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc mình gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for my cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Nhặt hình cốc mình gửi ở bảng tin công cộng trước Nhà thờ lớn. Chừa lối cửa nhé.",
+            "en": "Collect my cup sample at the public noticeboard outside the cathedral. Leave the doorway clear."
           },
           "options": [
             {
@@ -3105,8 +3105,8 @@
           "id": "hint",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Ở bảng tin công cộng trước Nhà thờ lớn nhé. Mình nghỉ ca thì bạn đọc lời nhắn để sẵn, vẫn xem mẫu được.",
+            "en": "At the public board outside the cathedral. If I am off shift, my note is there so you can still check the sample."
           },
           "options": [
             {
@@ -3123,23 +3123,23 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Dòng nhắn không đòi cất cốc cũ lên cao. Nó nhờ để quai ra ngoài cho người tay yếu dễ cầm. Yến tưởng khách thích đồ đẹp, hóa ra họ cần đồ dễ dùng.",
-            "en": "The note asks for an accessible handle for someone with a weak grip. Yen had focused on appearance rather than ease of use."
+            "vi": "À, lời nhắn bảo quay quai ra cho người tay yếu dễ cầm. Mình mải xếp cho đẹp, quên mất người ngồi bên kia với tay thế nào.",
+            "en": "Ah, the note says to turn the handles out for a weaker grip. I was arranging them nicely and forgot how far someone has to reach."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Giữ cốc cũ cắm bút, xoay quai cốc nguyên nhé.",
+                "en": "Keep the old cup for pens and turn the sound cups’ handles out."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Ghi quai hướng về ghế cạnh hình nhé.",
+                "en": "Let’s note that the handle faces the seat."
               },
               "next": "reply_b"
             }
@@ -3149,8 +3149,8 @@
           "id": "reply_a",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Giữ hình cửa sổ nhé. Cốc mẻ để cắm bút, còn cốc nguyên mình xoay quai ra.",
+            "en": "Let’s keep the painted window. The chipped cup can hold pens; I’ll turn the sound cups’ handles out."
           },
           "options": [
             {
@@ -3167,8 +3167,8 @@
           "id": "reply_b",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Mình ghi cạnh hình cốc: quai hướng về ghế. Lần sau xếp khay nhìn là nhớ.",
+            "en": "I’ll note “handle towards the seat” beside the drawing. A reminder for setting the tray next time."
           },
           "options": [
             {
@@ -3186,8 +3186,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Cốc mẻ chỉ để cắm bút nhé, uống bằng chiếc nguyên. Yến xoay quai cả khay ra ngoài. “Vibe bàn này dễ ngồi hơn rồi đấy.” Trang sổ có thêm hình chiếc bút.",
-            "en": "The chipped cup stays a pen holder; drinks use sound cups. Yen turns the other handles outward. The page gains a pen sketch."
+            "vi": "Cốc mẻ cắm bút, cốc nguyên để uống. Quai quay ra hết rồi. Ngồi thử xem, lần này khỏi với qua khay.",
+            "en": "Pens in the chipped cup, drinks in the sound ones. Handles all facing out. Try sitting down—no reaching across the tray now."
           },
           "options": [
             {
@@ -3220,8 +3220,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Gió hồ lật tờ giấy dưới cốc. Yến chặn lại bằng cả khay, làm góc giấy ướt một khoanh. “Ôi, thế là phải viết lại từ đầu à?” Chữ cuối vẫn còn đọc được.",
-            "en": "A lake breeze lifts the note. Yen catches it with the tray, leaving a wet ring on the corner. The final words remain legible."
+            "vi": "Ôi, gió lật tờ giấy rồi. Mình chặn bằng khay, lại làm ướt một khoanh. Chữ cuối còn đọc được không bạn?",
+            "en": "Oh, the wind caught the paper. I held it down with the tray and left a wet ring. Can you still read the last line?"
           },
           "options": [
             {
@@ -3255,15 +3255,15 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Mình có thể tìm tờ sạch thay vào, hoặc hong tờ cũ rồi ghi chú. Yến muốn tờ nào cũng phẳng đẹp. Cơ mà những trang trước đều còn nếp gấp của người từng cầm.",
-            "en": "We could replace the sheet or dry it and add a note. Yen wants perfect pages, yet the earlier ones keep their readers’ folds."
+            "vi": "Thay tờ sạch thì nhanh, hong tờ này cũng được. Mình cứ thích giấy phẳng, nhưng mấy trang trước còn nguyên nếp gấp đấy.",
+            "en": "A fresh sheet would be quick. We could dry this one too. I like things flat, but the earlier pages still have their folds."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Dòng cuối còn rõ không, cho mình xem với.",
+                "en": "Let me check if the last line is still clear."
               },
               "next": "task"
             }
@@ -3273,8 +3273,8 @@
           "id": "memory",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Lúc đặt khay xuống mình không nhìn mặt giấy. May mà chỉ ướt góc. Bạn xem giúp dòng cuối chỉ vào chỗ nào nhé.",
+            "en": "I didn’t look before putting the tray down. Luckily it’s only the corner. Can you check where the last line points?"
           },
           "options": [
             {
@@ -3291,8 +3291,8 @@
           "id": "task",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc mình gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for my cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Mang mẫu tới bảng tin công cộng trước Nhà thờ lớn, đối chiếu hình cốc mình gửi. Chừa lối cửa nhé.",
+            "en": "Take the sample to the public noticeboard outside the cathedral and compare it with my cup sample. Leave the doorway clear."
           },
           "options": [
             {
@@ -3316,8 +3316,8 @@
           "id": "hint",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Ở bảng tin công cộng trước Nhà thờ lớn nhé. Mình nghỉ ca thì bạn đọc lời nhắn để sẵn, vẫn xem mẫu được.",
+            "en": "At the public board outside the cathedral. If I am off shift, my note is there so you can still check the sample."
           },
           "options": [
             {
@@ -3334,23 +3334,23 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Khoanh nước chỉ đúng chỗ chiếc cốc từng đứng. Xóa nó đi thì câu “chừa chỗ này cho người đến muộn” lại chẳng biết chỉ vào đâu. Giữ được cả vết lẫn lời mới đủ.",
-            "en": "The ring marks the place once held by the cup. Without it, “leave this spot for a late arrival” would lose its meaning."
+            "vi": "“Chừa chỗ này cho người đến muộn.” À, chỉ đúng khoanh cốc này. Chép sang tờ mới thì mất chỗ để chỉ rồi.",
+            "en": "“Leave this spot for whoever arrives late.” Ah, it means this cup ring. On a clean copy, we’d lose the spot it points to."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Giữ khoanh nước để còn hiểu lời nhắn nhé.",
+                "en": "Let’s keep the ring so the note still makes sense."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Ghi chỗ đặt cốc cạnh khoanh nhé.",
+                "en": "Let’s mark the cup spot beside the ring."
               },
               "next": "reply_b"
             }
@@ -3360,8 +3360,8 @@
           "id": "reply_a",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Ừ, giữ khoanh nước. Mình hong cho khô đã, đừng để dính vào trang bên.",
+            "en": "Yes, let’s keep the ring. I’ll dry it first so it doesn’t stick to the next page."
           },
           "options": [
             {
@@ -3378,8 +3378,8 @@
           "id": "reply_b",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Mình ghi cạnh khoanh: chỗ đặt cốc. Một dòng nhỏ thôi là hiểu.",
+            "en": "I’ll write “cup goes here” beside the ring. One little line should do."
           },
           "options": [
             {
@@ -3397,8 +3397,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Yến hong giấy trên tấm bìa khô rồi kẹp vào sổ. Trên bàn chừa một góc trống, không đặt biển giữ chỗ. “Ai ghé cũng ngồi được, thế cho dễ.”",
-            "en": "Yen dries the sheet on cardboard and leaves a clear place at the table, open to anyone who drops by."
+            "vi": "Giấy khô rồi, mình kẹp vào sổ nhé. Góc bàn này cứ để trống. Ai ghé cũng có chỗ ngồi.",
+            "en": "It’s dry now. I’ll clip it into the book. We’ll leave this corner of the table free for anyone who stops by."
           },
           "options": [
             {
@@ -3431,8 +3431,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Yến mượn ba chiếc cốc để vẽ trang 11. Mỗi chiếc một kiểu, bày vào cứ lệch nhau. “Hay mình vẽ cùng màu cho gọn?” Yến cầm bút mà còn ngập ngừng.",
-            "en": "Yen borrows three different cups to draw page 11 and considers giving them one color so the picture looks tidier."
+            "vi": "Mình mượn ba chiếc cốc vẽ trang 11, mỗi chiếc một kiểu. Hay tô cùng màu cho gọn nhỉ? Mà lại sợ nhìn chẳng ra cốc của ai.",
+            "en": "I borrowed three cups to draw on page 11. They’re all different. One colour might look tidier, but then whose cup is whose?"
           },
           "options": [
             {
@@ -3466,15 +3466,15 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Chiếc cao có quai rộng, chiếc thấp có đáy chắc, chiếc còn lại chỉ để cắm thìa. Bày thẳng hàng đẹp thật, nhưng ai cần dùng lại phải với qua cả khay.",
-            "en": "One has a broad handle, another a stable base, and the last holds spoons. A neat row would make them awkward to reach."
+            "vi": "Chiếc cao quai rộng, chiếc thấp đáy chắc, chiếc này cắm thìa. Xếp một hàng thì đẹp, lấy ra dùng lại vướng cả khay.",
+            "en": "The tall one has a wide handle, the low one a steady base, and this one holds spoons. A neat row looks good, but it’s awkward to use."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Mặt sau có tên người cho mượn không?",
+                "en": "Are the lenders’ names on the back?"
               },
               "next": "task"
             }
@@ -3484,8 +3484,8 @@
           "id": "memory",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Ba chiếc mượn ba người. Mình nhớ lúc nhận, đến lúc trả mà tô giống nhau thì chắc đứng ngẩn ra mất.",
+            "en": "Three cups from three people. I remember borrowing them. If I paint them alike, I’ll be stuck when it’s time to return them."
           },
           "options": [
             {
@@ -3502,8 +3502,8 @@
           "id": "task",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc mình gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for my cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Chụp hình cốc mình gửi ở bảng tin công cộng trước Nhà thờ lớn, hoặc đọc bảng thay ảnh. Chừa lối cửa nhé.",
+            "en": "Photograph my cup sample at the public noticeboard outside the cathedral, or read the board instead. Leave the doorway clear."
           },
           "options": [
             {
@@ -3527,8 +3527,8 @@
           "id": "hint",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Ở bảng tin công cộng trước Nhà thờ lớn nhé. Mình nghỉ ca thì bạn đọc lời nhắn để sẵn, vẫn xem mẫu được.",
+            "en": "At the public board outside the cathedral. If I am off shift, my note is there so you can still check the sample."
           },
           "options": [
             {
@@ -3545,23 +3545,23 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Mặt sau tờ mẫu ghi tên người đã cho mượn từng chiếc. Màu khác nhau để họ nhận lại đúng đồ. Yến bật cười: “Mình chăm chút quá, suýt làm người ta tìm mãi.”",
-            "en": "The reverse lists each lender. Different colors help them find their cups again. Yen laughs at almost making that harder."
+            "vi": "Mặt sau có tên người cho mượn đây rồi. Giữ ba màu mới trả đúng được. Suýt nữa mình sửa cho đẹp rồi tự làm khó mình.",
+            "en": "The lenders’ names are on the back. We need all three colours to return them properly. Nearly made more work for myself there."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Giữ ba màu để trả đúng cốc nhé.",
+                "en": "Let’s keep all three colours to return the right cups."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Ghi tên cạnh từng hình cốc nhé.",
+                "en": "Let’s put each name beside its cup."
               },
               "next": "reply_b"
             }
@@ -3571,8 +3571,8 @@
           "id": "reply_a",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Ừ, giữ từng màu. Mình xếp lại cho tay lấy cốc không vướng chiếc bên cạnh.",
+            "en": "Yes, keep each colour. I’ll leave room to lift a cup without catching the next one."
           },
           "options": [
             {
@@ -3589,8 +3589,8 @@
           "id": "reply_b",
           "speakerId": "yen_tra",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Mình chép tên cạnh từng hình nhé. Tới lúc trả đỡ phải đoán.",
+            "en": "I’ll put the names beside the drawings. No guessing when I return them."
           },
           "options": [
             {
@@ -3608,8 +3608,8 @@
           "speakerId": "yen_tra",
           "narration": true,
           "text": {
-            "vi": "Mình giữ nguyên ba màu, chừa lối để tay. Yến rót thêm nước ấm rồi đưa trang 11. Trang 12 có dây buộc bó hoa, hẹn ở Cầu Đất; không cần mua gì mang theo.",
-            "en": "We keep all three colors and leave room for hands. Page 12 points toward a flower tie in Cau Dat; there is nothing to buy."
+            "vi": "Ba màu giữ nguyên nhé. Nước ấm đây, bạn uống đã. Trang 12 hẹn ở Cầu Đất, có chuyện sợi dây buộc hoa; cứ sang, không cần mua gì.",
+            "en": "All three colours stay. Here’s some warm water before you go. Page 12 points to Cầu Đất and a flower tie. No need to buy anything."
           },
           "options": [
             {
@@ -3642,8 +3642,8 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Thảo cắt dây buộc hoa, đoạn thừa rơi lên trang 12. “Ngắn thế này buộc gì nữa nhỉ?” Đầu dây có nút nhỏ, giống chấm đèn trong những trang sổ trước.",
-            "en": "Thao drops a short spare flower tie onto page 12. A knot at its end resembles the lamp dot in the earlier pages."
+            "vi": "Đoạn dây thừa rơi đúng trang 12 này. Ngắn thế còn buộc được gì nhỉ? Nút ở đầu trông giống chấm đèn trong sổ ghê.",
+            "en": "This offcut landed right on page 12. What could you tie with a piece this short? The knot looks like the little lamp dot in the book."
           },
           "options": [
             {
@@ -3677,15 +3677,15 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Thảo đang gom dây dài cho bảng lời nhắn. Mẩu ngắn tưởng chẳng giúp được gì. Nhưng có tờ thiệp nhỏ cứ trượt qua khe, buộc dây dài lại che hết chữ.",
-            "en": "Thao is collecting long ties for a message board. A tiny card slips through its gap, while a long tie would cover its words."
+            "vi": "Chị đang gom dây dài treo lời nhắn. Mà tấm thiệp bé cứ tuột, buộc dây dài vào lại che hết chữ.",
+            "en": "I’m collecting long ties for the message board. But this tiny card keeps slipping, and a long tie covers the writing."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Cho mình xem thử tờ thiệp bé nhé.",
+                "en": "Let me see that little card."
               },
               "next": "task"
             }
@@ -3695,8 +3695,8 @@
           "id": "memory",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Chị để riêng dây ngắn rồi, chưa nỡ bỏ. Thiệp bé thế này, biết đâu lại vừa.",
+            "en": "I saved the short pieces. Couldn’t quite throw them away. One might fit this tiny card."
           },
           "options": [
             {
@@ -3713,8 +3713,8 @@
           "id": "task",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp mình gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for my card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Nhặt thiệp chị gửi ở bảng tin ga Hải Phòng. Chừa lối cửa nhé.",
+            "en": "Collect my card sample at the Hải Phòng Station noticeboard. Leave the doorway clear."
           },
           "options": [
             {
@@ -3738,8 +3738,8 @@
           "id": "hint",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Thiệp ở bảng tin ga nhé. Chị nghỉ ca thì bạn đọc lời nhắn để sẵn, không phải đợi.",
+            "en": "The card is on the station board. If I am off shift, read the note I left; no need to wait."
           },
           "options": [
             {
@@ -3756,23 +3756,23 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Dây ngắn vừa đủ giữ thiệp nhỏ mà vẫn mở ra đọc được. Không phải thứ nào cũng cần dài, mới hay nhiều. Thảo thử kéo nhẹ, tờ thiệp nằm yên thật.",
-            "en": "The short tie holds the small card and still lets it open. Thao gives it a gentle tug; the card stays put."
+            "vi": "Vừa thật này! Thiệp nằm yên mà vẫn mở ra đọc được. Chị cứ đi tìm dây dài, cái cần dùng lại ở ngay đây.",
+            "en": "It fits! The card stays put and still opens. I kept looking for a long tie when this little piece was right here."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Giữ đoạn dây có nút nhỏ nhé.",
+                "en": "Let’s keep the short piece with the knot."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Ghi lên túi là dây buộc thiệp nhé.",
+                "en": "Let’s label the bag as card ties."
               },
               "next": "reply_b"
             }
@@ -3782,8 +3782,8 @@
           "id": "reply_a",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Ừ, giữ cái nút nhỏ. Buộc sát mép thôi, đừng đè lên chữ.",
+            "en": "Yes, keep the little knot. Tie it by the edge, clear of the words."
           },
           "options": [
             {
@@ -3800,8 +3800,8 @@
           "id": "reply_b",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Chị ghi lên túi: dây ngắn buộc thiệp. Lần sau đỡ ngồi bới cả đống.",
+            "en": "I’ll label the bag “short card ties.” Saves rummaging next time."
           },
           "options": [
             {
@@ -3819,8 +3819,8 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Thảo gói riêng mấy đoạn ngắn, ghi rõ dùng buộc thiệp. Cuốn sổ hôm nay thêm một túi giấy bé. “Cứ tưởng đồ thừa, hóa ra thiếu đúng nó.”",
-            "en": "Thao keeps the short ties in a labeled paper pouch. The book gains a tiny pocket for the thing that seemed spare."
+            "vi": "Chị gói riêng mấy đoạn ngắn, kẹp túi vào sổ nhé. Cứ tưởng thừa, hóa ra thiếu đúng nó.",
+            "en": "I’ll bag the short pieces and tuck them into the book. Thought they were leftovers. Turns out they were just what we needed."
           },
           "options": [
             {
@@ -3853,8 +3853,8 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Tấm thiệp buộc xong, mục tên vẫn để trống. Thảo lo người nhận chẳng biết cảm ơn ai. “Mình hỏi một vòng nhé?” Cuốn sổ chỉ có hình chiếc đèn, không có tên.",
-            "en": "The card is tied, but unsigned. Thao wants its recipient to know whom to thank. The book offers a lamp sketch rather than a name."
+            "vi": "Thiệp buộc xong rồi, mà tên người gửi vẫn trống. Chị định hỏi một vòng. Trong sổ chỉ có hình đèn, chẳng thấy tên đâu.",
+            "en": "The card is tied up, but the sender’s name is blank. I was going to ask around. There’s only a lamp in the book, no name."
           },
           "options": [
             {
@@ -3888,15 +3888,15 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Có lời nhắn nhờ để ở nơi nhiều người cùng đọc. Thảo tưởng phải tìm được tác giả mới treo được thiệp. Trong lúc chờ, bảng vẫn trống mất một góc.",
-            "en": "The note asks for a place where anyone can read it. Thao thinks the author must be found first, leaving one board corner empty."
+            "vi": "Người gửi nhờ treo chỗ nhiều người đọc. Chị cứ đợi tìm ra tên, thành ra góc bảng này trống từ nãy.",
+            "en": "They asked us to hang it where people can read it. I’ve been waiting for a name, leaving this corner empty."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Mở mặt trong thiệp xem nhé.",
+                "en": "Let’s look inside the card."
               },
               "next": "task"
             }
@@ -3906,8 +3906,8 @@
           "id": "memory",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Chị quen làm thiệp là phải hỏi tên để viết cho đúng. Tấm này lại chừa hẳn một khoảng.",
+            "en": "With cards, I always ask for the name so I get it right. This one has a whole space left blank."
           },
           "options": [
             {
@@ -3924,8 +3924,8 @@
           "id": "task",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp mình gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for my card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Mang mẫu tới bảng tin ga Hải Phòng, đối chiếu thiệp chị gửi. Chừa lối cửa nhé.",
+            "en": "Take the sample to the Hải Phòng Station noticeboard and compare it with my card sample. Leave the doorway clear."
           },
           "options": [
             {
@@ -3949,8 +3949,8 @@
           "id": "hint",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Thiệp ở bảng tin ga nhé. Chị nghỉ ca thì bạn đọc lời nhắn để sẵn, không phải đợi.",
+            "en": "The card is on the station board. If I am off shift, read the note I left; no need to wait."
           },
           "options": [
             {
@@ -3967,23 +3967,23 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Mặt trong ghi: hôm nào rảnh, bạn viết tiếp một dòng. Người gửi chừa tên để người sau không ngại góp lời. Thảo gật đầu, thôi không đi hỏi quanh nữa.",
-            "en": "Inside it says: add a line when you have time. The empty name gives the next person room to join in."
+            "vi": "Mặt trong ghi “hôm nào rảnh, bạn viết tiếp một dòng”. À, chừa cho người sau viết cùng. Thế chị khỏi đi hỏi nữa.",
+            "en": "Inside it says “add a line when you have a moment.” Ah, they left room for the next person. No need to ask around after all."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Tên cứ để trống cho người sau viết cùng.",
+                "en": "Leave the name blank for others to join in."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Ghi bên cạnh lời mời viết tiếp nhé.",
+                "en": "Let’s put an invitation to add a line beside it."
               },
               "next": "reply_b"
             }
@@ -3993,8 +3993,8 @@
           "id": "reply_a",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Ừ, để tên trống. Ai có lời muốn nhắn thì mở thiệp ra viết.",
+            "en": "Yes, leave the name blank. Anyone with something to add can open the card."
           },
           "options": [
             {
@@ -4011,8 +4011,8 @@
           "id": "reply_b",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Chị ghi nhỏ bên cạnh: mở ra viết tiếp nhé. Chừa phần trong cho người ta.",
+            "en": "I’ll add a small note beside it: “Open to add a line.” Keep the inside free for them."
           },
           "options": [
             {
@@ -4030,8 +4030,8 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Thảo treo thiệp ngang tầm mắt, buộc lỏng để mở dễ. Mình ký “người ghé qua” trong sổ. Dòng tiếp theo để trắng, có người đến sau sẽ viết, chẳng cần thúc.",
-            "en": "Thao hangs it within easy reach. We sign “a passerby” in the book and leave the next line for someone else."
+            "vi": "Treo ngang tầm mắt, dây buộc lỏng rồi nhé. Ai thích thì ký “người ghé qua”. Dòng sau cứ để đấy, lúc nào có người viết thì viết.",
+            "en": "Eye level, with a loose tie. Anyone can sign “a passer-by” if they like. We’ll leave the next line for whenever someone feels like adding to it."
           },
           "options": [
             {
@@ -4064,8 +4064,8 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Trang cuối chỉ còn nét đáy bên phải của chiếc đèn. Thảo đặt bút xuống: “Giờ nối vào là xong nhỉ?” Những trang trước đủ cúc, cốc, dây mà hình đèn vẫn hở.",
-            "en": "Only the lower right line of the lamp remains on the last page. Thao wonders whether connecting it will finish the whole book."
+            "vi": "Trang cuối còn thiếu nét đáy bên phải. Chị nối vào là xong nhỉ? Qua bao nhiêu trang cúc, cốc, dây rồi mà cái đèn vẫn hở.",
+            "en": "The last page is missing the bottom right line. Shall I join it up? All those buttons, cups and ties, and the lamp is still open."
           },
           "options": [
             {
@@ -4099,15 +4099,15 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Mình đã đi một vòng cùng những chuyện rất nhỏ. Có áo để mặc tiếp, chỗ ngồi không cần đặt trước, tờ thiệp ai cũng mở được. Nét hở ấy lúc nào cũng ở phía lối vào.",
-            "en": "The journey brought a coat to wear again, an open seat and a readable card. The missing line always faces the entrance."
+            "vi": "Áo vá mặc tiếp, ghế ai ghé cũng ngồi, thiệp ai mở cũng được. Bạn nhìn xem, chỗ hở của đèn cứ nằm phía lối vào.",
+            "en": "A shirt to wear again, a seat for anyone, a card anyone can open. Look—the lamp’s gap is always on the entrance side."
           },
           "options": [
             {
               "id": "consider",
               "text": {
-                "vi": "Mình thử đọc cả mặt sau nhé.",
-                "en": "Let us read the reverse too."
+                "vi": "Nét hở có lời nhắn gì không?",
+                "en": "Is there a note about the gap?"
               },
               "next": "task"
             }
@@ -4117,8 +4117,8 @@
           "id": "memory",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Cuốn sổ qua tay mấy người rồi. Có người để nguyên nếp gấp, có người kẹp thêm giấy. Mình chỉ biết đoạn ở đây, bạn cứ hỏi chỗ nào chưa rõ nhé.",
-            "en": "Several people have held the book, keeping its folds or adding a sheet. I know this part; ask if anything is unclear."
+            "vi": "Hồi đầu chị còn tưởng người vẽ quên. Tới trang cuối vẫn chừa đúng chỗ ấy, chắc phải có lời nhắn đâu đây.",
+            "en": "At first I thought the artist forgot. Same gap on the last page, though. There must be a note about it somewhere."
           },
           "options": [
             {
@@ -4135,8 +4135,8 @@
           "id": "task",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp mình gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for my card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Chụp thiệp chị gửi ở bảng tin ga Hải Phòng, hoặc đọc bảng thay ảnh. Chừa lối cửa nhé.",
+            "en": "Photograph my card sample at the Hải Phòng Station noticeboard, or read the board instead. Leave the doorway clear."
           },
           "options": [
             {
@@ -4160,8 +4160,8 @@
           "id": "hint",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Ngay bảng tin công cộng thôi, đừng vào nhà hay lục đồ của ai. Nếu mình đang nghỉ ca thì để sẵn lời nhắn ở đó, bạn đọc rồi làm tiếp được.",
-            "en": "Use the public board, leaving homes and belongings alone. Outside my shift, my written note is there so you can continue."
+            "vi": "Thiệp ở bảng tin ga nhé. Chị nghỉ ca thì bạn đọc lời nhắn để sẵn, không phải đợi.",
+            "en": "The card is on the station board. If I am off shift, read the note I left; no need to wait."
           },
           "options": [
             {
@@ -4178,23 +4178,23 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Dòng cuối bảo: đừng vẽ kín cửa, để người sau còn ghé. Thảo nhìn lại rồi cười: “Ừ nhỉ. Mình cứ nghĩ khép hết mới là xong.” Cây bút vẫn còn đủ mực.",
-            "en": "The last note asks us to leave the doorway open for the next visitor. Thao had assumed finishing meant closing every line."
+            "vi": "Đây rồi: “đừng vẽ kín cửa, để người sau còn ghé”. Ừ nhỉ, chị cứ nghĩ phải nối hết. Bút còn mực mà khỏi cần thêm nét.",
+            "en": "Here: “Don’t close the doorway. Leave room for the next visitor.” Of course. I thought I had to join every line. Plenty of ink, but no need for another stroke."
           },
           "options": [
             {
               "id": "keep",
               "text": {
-                "vi": "Giữ cả dấu cũ nhé, nó có chuyện riêng.",
-                "en": "Keep the old mark; it has its own story."
+                "vi": "Giữ lối hở, vẽ ánh đèn ra ngoài nhé.",
+                "en": "Keep the opening and draw the light spilling out."
               },
               "next": "reply_a"
             },
             {
               "id": "explain",
               "text": {
-                "vi": "Thêm lời ghi chú cho người tới sau nhé.",
-                "en": "Add a note for the next visitor."
+                "vi": "Chép lời nhắn cạnh hình đèn nhé.",
+                "en": "Let’s copy the note beside the lamp."
               },
               "next": "reply_b"
             }
@@ -4204,8 +4204,8 @@
           "id": "reply_a",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Ừ, mình giữ lại. Cũ một chút có sao đâu, miễn vẫn dùng được. Bạn giúp kê nó ngay ngắn thôi, đừng làm mất dấu vừa tìm thấy.",
-            "en": "Yes, let us keep it. A little wear is fine if it still works. Set it neatly without losing the mark we found."
+            "vi": "Ừ, giữ lối hở. Vẽ thêm ánh đèn ra ngoài thôi nhé.",
+            "en": "Yes, leave the gap. We’ll just draw the light spilling out."
           },
           "options": [
             {
@@ -4222,8 +4222,8 @@
           "id": "reply_b",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Được đấy. Mình viết vừa đủ hiểu thôi, chừa chỗ cho người sau góp thêm. Có gì chưa chắc thì ghi là chưa biết, khỏi đoán hộ người ta.",
-            "en": "Good idea. Write enough to help and leave room for the next person. We can say when we do not know instead of guessing for someone."
+            "vi": "Chị chép lời nhắn cạnh hình. Để người sau khỏi cầm bút nối như chị vừa định làm.",
+            "en": "I’ll copy the note beside the drawing. Save the next person from joining it up as I nearly did."
           },
           "options": [
             {
@@ -4241,8 +4241,8 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Mình vẽ ánh đèn ra ngoài, giữ nguyên lối hở. Thảo cất sổ ở bàn tin, cạnh một tờ giấy sạch. “Đi chơi tiếp đi, lúc nào mỏi chân lại ghé.” Phố vẫn còn chỗ ngồi.",
-            "en": "We draw light spilling outward and keep the gap. Thao leaves the book beside a fresh sheet. There is always a place to return to."
+            "vi": "Sổ để ở bàn tin, giấy sạch ngay bên cạnh nhé. Bạn đi chơi tiếp đi. Mỏi chân thì lại ghé, ghế còn đây.",
+            "en": "The book stays at the desk, with fresh paper beside it. Go enjoy the city. Come back when your feet need a rest—the seat’s still here."
           },
           "options": [
             {

@@ -30,8 +30,8 @@
         "en": "Window 1 · Cầu Đất"
       },
       "summary": {
-        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
-        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+        "vi": "Khách mới đến ga cần một lời mời ngồi đợi. Đọc lời nhắn rồi ghé bàn tin. Cả sáu ô cửa mở từ ngày đầu.",
+        "en": "New arrivals at the station could use a welcome to sit. Read the note, then visit the desk. All six windows open on day one."
       },
       "giver": {
         "npcId": "man_ga"
@@ -88,8 +88,8 @@
         "en": "Window 2 · Máy Tơ"
       },
       "summary": {
-        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
-        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+        "vi": "Có phong bì chưa dán, còn chỗ cho một lời nhắn. Đọc lời nhắn rồi ghé bàn tin. Cả sáu ô cửa mở từ ngày đầu.",
+        "en": "An unsealed envelope still has room for a note. Read the note, then visit the desk. All six windows open on day one."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -146,8 +146,8 @@
         "en": "Window 3 · Gia Viên"
       },
       "summary": {
-        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
-        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+        "vi": "Bên hoa giấy còn một tấm thiệp trắng. Đọc lời nhắn rồi ghé bàn tin. Cả sáu ô cửa mở từ ngày đầu.",
+        "en": "There’s a blank card beside the paper flowers. Read the note, then visit the desk. All six windows open on day one."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -206,8 +206,8 @@
         "en": "Window 4 · Tam Bạc"
       },
       "summary": {
-        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
-        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+        "vi": "Bàn ven hồ chừa một chỗ cho khách ghé muộn. Đọc lời nhắn rồi ghé bàn tin. Cả sáu ô cửa mở từ ngày đầu.",
+        "en": "The lakeside table has room for a late visitor. Read the note, then visit the desk. All six windows open on day one."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -264,8 +264,8 @@
         "en": "Window 5 · Phan Bội Châu"
       },
       "summary": {
-        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
-        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+        "vi": "Giữa những trang sổ cũ vẫn còn chỗ viết thêm. Đọc lời nhắn rồi ghé bàn tin. Cả sáu ô cửa mở từ ngày đầu.",
+        "en": "There’s still room to write among the old pages. Read the note, then visit the desk. All six windows open on day one."
       },
       "giver": {
         "npcId": "truc_so"
@@ -322,8 +322,8 @@
         "en": "Window 6 · Hoàng Văn Thụ"
       },
       "summary": {
-        "vi": "Đọc một lời nhắn, giữ một chỗ trống cho người tới sau. Sáu ô cửa đều mở từ ngày đầu.",
-        "en": "Read a note and leave room for the next visitor. All six windows open on day one."
+        "vi": "Một góc ảnh có thể giữ cả lối cho người đến sau. Đọc lời nhắn rồi ghé bàn tin. Cả sáu ô cửa mở từ ngày đầu.",
+        "en": "A photo can leave room for the next visitor’s way in. Read the note, then visit the desk. All six windows open on day one."
       },
       "giver": {
         "npcId": "phuc_anh"

@@ -1,5 +1,6 @@
 ﻿import fs from 'node:fs';
 // Original short speech; only mild youth words from docs/TU_LONG_GIOI_TRE.md.
+import { TALK_ROLES } from '../../js/npc_talk_data.js';
 const rows=`Trà đá|Tea seller|P1|lake,street|8-22|pour|kettle|QC|Nước mát đây, ngồi nghỉ tí nhá.|Cool tea here. Have a seat.
 Bánh mì|Bread seller|P2|station,street|6-10,16-21|serve|tongs|SH|Bánh còn giòn, ăn luôn cho nóng nhá.|Fresh bread. Eat it while it is warm.
 Bánh đa cua|Noodle seller|P1|lake|6-14,17-21|serve|ladle|QC|Bát vừa xong, cầm từ từ thôi.|Your bowl is ready. Careful, it is hot.
@@ -41,6 +42,16 @@ Chạy bộ|Runner|P6|lake|5-8,17-20|run|bottle|QC|Một vòng nữa thôi, rồ
 Chăm hồ/cây|Gardener|P3|lake|6-12,16-21|water|watering_can||Cây vừa tưới, đi vòng bên này nhá.|I have just watered the plants. Come this way.
 Kể chuyện đảo|Island storyteller|P4|catba|7-18|point|map|HD|Để tôi kể chuyện bến này cho nghe.|Let me tell you about this harbour.`;
 const roles=rows.split('\n').map((row,i)=>{const [vi,en,base,a,h,loop,prop,j,line,english]=row.split('|');return {id:String(i+1).padStart(2,'0'),name:{vi,en},base,anchors:a.split(','),schedule:h.split(',').map(v=>v.split('-').map(Number)),loop,loopSeconds:8+(i*7%23),prop,jobBindings:j?j.split(','):[],ageBand:i===33?'teen':i===32?'elder':'adult',featureGate:i===17?'QUEST3_DOSON_READY':i===39?'REGION_CATBA_READY':null,dialogue:[{vi:line,en:english,clip:`npc4_role_${String(i+1).padStart(2,'0')}_greet`,situation:'greet'},{vi:i===33?'Nhóm mình có vibe vui phết nhá.':i===34?'Xong bài rồi, chill tí nhá.':'Đợi một tí nhá, tôi xong ngay đây.',en:i===33?'Brilliant. We can finish tomorrow.':i===34?'All good. Time for a break.':'Just a moment. I will be done soon.',clip:`npc4_role_${String(i+1).padStart(2,'0')}_work`,situation:'work'}]};});
+// Text hooks share the authored occupation copy; this does not generate audio.
+for (const role of roles) {
+  if (!['31','34','35'].includes(role.id)) {
+    const line = TALK_ROLES[role.id].find(line => line.id === `${role.id}:work:1`);
+    Object.assign(role.dialogue[1], { vi:line.vi, en:line.en });
+  }
+}
+Object.assign(roles.find(role => role.id === '14').dialogue[0], { vi:'Ngồi xích lô đi một vòng không?', en:'Fancy a turn in the cyclo?' });
+roles.find(role => role.id === '34').dialogue[0].en = 'Group project done. Time for a little break.';
+roles.find(role => role.id === '34').dialogue[1].en = 'Our group has such a fun feel.';
 const presets=roles.flatMap(r=>Array.from({length:4},(_,v)=>({id:`r${r.id}_v${v}`,archetypeId:r.id,base:r.id==='34'?(v%2?'P5':'P8'):r.id==='33'?(v%2?'P4':'P7'):r.base,identitySeed:Number(r.id)*4+v,look:0,face:v%2,outfit:v,propSet:r.prop,hair:v>>1,ageBand:r.ageBand,review:'candidate; blind recognition pending'})));
 const assets=Object.fromEntries(Array.from({length:8},(_,i)=>['P'+(i+1),{full:`assets/npc4_P${i+1}.glb`,lite:`assets_lite/npc4_P${i+1}.glb`} ]));
 const data={version:1,qaOnly:true,roles,presets,assets,approvedCount:0,storyRole:{guide:'31',coba:'03',xichlo:'14',captain:'20',fisherman:'18',catba:'40',florist:'05',man_ga:'31',nghiem_buu:'32',thao_hoa:'05',loc_ho:'39',truc_so:'09',yen_tra:'01',hien_lai:'11',binh_giao:'12',phuc_anh:'29',sau_bien3:'18',mai_nhac:'30'},voice:{event:'hp:npc4-speech',resolver:'clip name; B3 supplies playback',cooldownSeconds:30,simultaneous:1},provenance:'Original fictional occupational dialogue. Youth vocabulary: docs/TU_LONG_GIOI_TRE.md. No TTS spend. Candidates are not human-approved identities.'};

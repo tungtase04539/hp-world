@@ -77,9 +77,9 @@ function callScreen(host,ctx,who) {
 function contacts(host,ctx,onlineFriends=null) {
   host.replaceChildren();const groups=entries(ctx.game,ctx.solo,onlineFriends||[],ctx.lang);
   if(!ctx.solo&&onlineFriends===null&&typeof ctx.game?.net?.social?.http?.friends==='function')ctx.game.net.social.http.friends().then(r=>{if(host.isConnected&&r?.ok)contacts(host,ctx,r.friends||[]);}).catch(()=>{});
-  for(const [key,titleVi,titleEn] of [['friends','Bạn bè','Friends'],['club','Hội','Club'],['npcs','NPC đã gặp','People met']]) {
+  for(const [key,titleVi,titleEn] of [['friends','Bạn bè','Friends'],['club','Hội','Club'],['npcs','Người đã gặp','People met']]) {
     if(ctx.solo&&key!=='npcs')continue;
-    add(host,'h2',tr(ctx,titleVi,titleEn));const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?tr(ctx,'Hãy trò chuyện với người trong thành phố để lưu danh bạ.','Talk to people around town to add them to your contacts.'):tr(ctx,'Chưa có liên hệ.','No contacts yet.'),'phoneMuted');
+    add(host,'h2',tr(ctx,titleVi,titleEn));const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?tr(ctx,'Trò chuyện với ai trong phố, người ấy sẽ có tên ở đây.','People you talk to around town will appear here.'):tr(ctx,'Chưa có liên hệ.','No contacts yet.'),'phoneMuted');
     for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?tr(ctx,'Đang online','Online'):tr(ctx,'Ngoại tuyến','Offline'),'phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,tr(ctx,'Gọi','Call'),()=>ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person}));if(!ctx.solo)button(actions,tr(ctx,'Nhắn','Message'),()=>ctx.openApp('messages',{who:person}));if(Number.isFinite(person.x))button(actions,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
       if(person.kind!=='npc'&&!ctx.solo){
         const target=person.kind==='player'?{friendNo:person.id}:{target:person.id};

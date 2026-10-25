@@ -11,8 +11,8 @@
         "en": "The turned sign"
       },
       "summary": {
-        "vi": "Chỉnh biển chỉ hướng để người đến ga khỏi đi vòng.",
-        "en": "Turn a public sign so arrivals need not walk in circles."
+        "vi": "Biển chỉ hướng ở ga bị xoay, khách mới cứ đi vòng. Cô Mận nhờ bạn xem giúp.",
+        "en": "The station sign has turned around and newcomers keep taking the long way. Ms. Man could use another pair of eyes."
       },
       "giver": {
         "npcId": "man_ga"
@@ -26,8 +26,8 @@
           "id": "visit",
           "kind": "goto",
           "text": {
-            "vi": "Chỉnh biển chỉ hướng để người đến ga khỏi đi vòng.",
-            "en": "Turn a public sign so arrivals need not walk in circles."
+            "vi": "Ghé ga xem tấm biển chỉ hướng bị xoay.",
+            "en": "Stop by the station to check the turned sign."
           },
           "target": {
             "landmarkId": "station",
@@ -38,8 +38,8 @@
           "id": "finish",
           "kind": "talk",
           "text": {
-            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
-            "en": "Done; the neighborhood has one more cheerful story."
+            "vi": "Quay lại nói cô Mận chỗ tấm biển bị lệch, để khách sau đỡ đi vòng.",
+            "en": "Tell Ms. Man where the sign is out of place, to spare the next visitor a detour."
           },
           "target": {
             "npcId": "man_ga",
@@ -61,8 +61,8 @@
         "en": "A square in rhythm"
       },
       "summary": {
-        "vi": "Giúp chị Mai tìm nhịp đi bộ vui cho buổi chiều.",
-        "en": "Help Ms. Mai find a cheerful walking rhythm."
+        "vi": "Chị Mai đang tìm một nhịp vừa chân cho buổi đi bộ chiều. Ghé quảng trường nghe thử nhé.",
+        "en": "Mai is finding a comfortable rhythm for an afternoon walk. Stop by the square and listen."
       },
       "giver": {
         "npcId": "mai_nhac"
@@ -76,8 +76,8 @@
           "id": "visit",
           "kind": "goto",
           "text": {
-            "vi": "Giúp chị Mai tìm nhịp đi bộ vui cho buổi chiều.",
-            "en": "Help Ms. Mai find a cheerful walking rhythm."
+            "vi": "Ra quảng trường nghe nhịp chị Mai đang thử.",
+            "en": "Head to the square to hear the rhythm Mai is trying."
           },
           "target": {
             "landmarkId": "opera",
@@ -88,8 +88,8 @@
           "id": "finish",
           "kind": "talk",
           "text": {
-            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
-            "en": "Done; the neighborhood has one more cheerful story."
+            "vi": "Kể chị Mai nhịp nào dễ bước theo. Chậm một chút cũng được.",
+            "en": "Tell Mai which beat feels easy to walk to. A slower pace is fine too."
           },
           "target": {
             "npcId": "mai_nhac",
@@ -111,8 +111,8 @@
         "en": "A paper petal"
       },
       "summary": {
-        "vi": "Nhặt cánh hoa giấy rơi và gấp lại thành lời chào.",
-        "en": "Pick up a paper petal and fold it into a greeting."
+        "vi": "Cánh hoa giấy rơi quanh Quán Hoa. Chị Thảo muốn gấp lại, bỏ đi thì tiếc.",
+        "en": "Paper petals have scattered around Quán Hoa. Thao would rather fold them again than throw them away."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -126,8 +126,8 @@
           "id": "visit",
           "kind": "goto",
           "text": {
-            "vi": "Nhặt cánh hoa giấy rơi và gấp lại thành lời chào.",
-            "en": "Pick up a paper petal and fold it into a greeting."
+            "vi": "Ghé Quán Hoa xem những cánh giấy chị Thảo đang tìm.",
+            "en": "Visit Quán Hoa to look at the paper petals Thao is after."
           },
           "target": {
             "landmarkId": "quanhoa",
@@ -138,8 +138,8 @@
           "id": "finish",
           "kind": "talk",
           "text": {
-            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
-            "en": "Done; the neighborhood has one more cheerful story."
+            "vi": "Về hỏi chị Thảo cách gấp lại cánh hoa. Giấy hơi nhăn vẫn dùng được.",
+            "en": "Ask Thao how to refold the petals. A few creases needn’t waste the paper."
           },
           "target": {
             "npcId": "thao_hoa",
@@ -161,8 +161,8 @@
         "en": "The lakeside bench"
       },
       "summary": {
-        "vi": "Tìm ghế trống để kể một câu đố nhỏ về màu nước.",
-        "en": "Find a free bench for a small riddle about the lake."
+        "vi": "Chú Lộc có câu đố về màu nước, đang chờ người ngồi nghe ở ghế bên hồ.",
+        "en": "Loc has a riddle about the water’s colour and a lakeside seat waiting for company."
       },
       "giver": {
         "npcId": "loc_ho"
@@ -176,8 +176,8 @@
           "id": "visit",
           "kind": "goto",
           "text": {
-            "vi": "Tìm ghế trống để kể một câu đố nhỏ về màu nước.",
-            "en": "Find a free bench for a small riddle about the lake."
+            "vi": "Ra hồ xem còn ghế nào nhìn rõ mặt nước.",
+            "en": "Visit the lake and look for a seat with a clear view of the water."
           },
           "target": {
             "landmarkId": "lake",
@@ -188,8 +188,8 @@
           "id": "finish",
           "kind": "talk",
           "text": {
-            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
-            "en": "Done; the neighborhood has one more cheerful story."
+            "vi": "Gặp chú Lộc kể màu nước bạn vừa thấy. Lần này ai đoán đúng nhỉ?",
+            "en": "Tell Loc what colour you saw. Whose guess was right this time?"
           },
           "target": {
             "npcId": "loc_ho",
@@ -211,8 +211,8 @@
         "en": "The basket finds its way"
       },
       "summary": {
-        "vi": "Đưa chiếc giỏ nhầm tới bàn tin công cộng.",
-        "en": "Return a misplaced basket to the public notice desk."
+        "vi": "Có chiếc giỏ bị đưa nhầm. Bác Trực nhờ xem chỗ bàn tin để tìm đường trả lại.",
+        "en": "A basket has gone to the wrong place. Truc wants to check the information desk before returning it."
       },
       "giver": {
         "npcId": "truc_so"
@@ -226,8 +226,8 @@
           "id": "visit",
           "kind": "goto",
           "text": {
-            "vi": "Đưa chiếc giỏ nhầm tới bàn tin công cộng.",
-            "en": "Return a misplaced basket to the public notice desk."
+            "vi": "Ghé bàn tin ở chợ xem chuyện chiếc giỏ nhầm.",
+            "en": "Check the market information desk about the misplaced basket."
           },
           "target": {
             "landmarkId": "market",
@@ -238,8 +238,8 @@
           "id": "finish",
           "kind": "talk",
           "text": {
-            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
-            "en": "Done; the neighborhood has one more cheerful story."
+            "vi": "Quay lại báo bác Trực chuyện chiếc giỏ, để bác còn biết chỗ hỏi.",
+            "en": "Report back to Truc about the basket so he knows where to ask next."
           },
           "target": {
             "npcId": "truc_so",
@@ -261,8 +261,8 @@
         "en": "The final stroke"
       },
       "summary": {
-        "vi": "Tìm góc chụp bảng ngoài sân để giữ một nét chữ đẹp.",
-        "en": "Find a photo angle for a sign outside the museum."
+        "vi": "Phúc muốn giữ lại nét chữ trên bảng ngoài sân. Tìm một góc đứng chụp cho rõ nhé.",
+        "en": "Phuc wants to keep a record of the lettering on the courtyard board. Help find a clear camera angle."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -276,8 +276,8 @@
           "id": "visit",
           "kind": "goto",
           "text": {
-            "vi": "Tìm góc chụp bảng ngoài sân để giữ một nét chữ đẹp.",
-            "en": "Find a photo angle for a sign outside the museum."
+            "vi": "Ghé sân Bảo tàng xem góc nào nhìn rõ bảng chữ.",
+            "en": "Visit the museum courtyard to find a clear view of the lettering."
           },
           "target": {
             "landmarkId": "museum",
@@ -288,8 +288,8 @@
           "id": "finish",
           "kind": "talk",
           "text": {
-            "vi": "Xong rồi; người trong phố có thêm một chuyện vui.",
-            "en": "Done; the neighborhood has one more cheerful story."
+            "vi": "Nói Phúc góc bạn vừa tìm được. Đứng gọn một bên là vẫn lấy đủ nét chữ.",
+            "en": "Tell Phuc about the angle you found. There’s room to stand aside and keep the whole line in view."
           },
           "target": {
             "npcId": "phuc_anh",
@@ -311,8 +311,8 @@
         "en": "A folded ticket bookmark"
       },
       "summary": {
-        "vi": "Cầu Đất · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Cầu Đất · A small errand to share."
+        "vi": "Cô Mận giữ một tờ vé mẫu, muốn gấp làm dấu sách cho khách chờ tàu.",
+        "en": "Ms. Man has a sample ticket she wants to fold into a bookmark for waiting passengers."
       },
       "giver": {
         "npcId": "man_ga"
@@ -330,8 +330,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi cô Mận về tờ vé mẫu làm dấu sách.",
+            "en": "Ask Ms. Man about the sample-ticket bookmark."
           }
         },
         {
@@ -354,8 +354,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang mẫu về cô Mận ở bàn tin, giữ nguyên nếp gấp. Khách chờ tàu có thứ đánh dấu trang rồi.",
+            "en": "Return the sample to Ms. Man at the desk, folds intact. Something to mark a waiting passenger’s page."
           }
         }
       ],
@@ -374,8 +374,8 @@
         "en": "The unsealed envelope"
       },
       "summary": {
-        "vi": "Máy Tơ · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Máy Tơ · A small errand to share."
+        "vi": "Bác Nghiêm muốn gấp phong bì sao cho mở ra vẫn đọc được lời nhắn.",
+        "en": "Nghiem wants an envelope fold that leaves the note easy to open and read."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -393,8 +393,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi bác Nghiêm vì sao phong bì chưa dán.",
+            "en": "Ask Nghiem why the envelope is unsealed."
           }
         },
         {
@@ -417,8 +417,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Trả mẫu cho bác Nghiêm ở bàn tin, đừng miết mất nếp. Lần này nắp cứ để mở.",
+            "en": "Return the sample to Nghiem at the desk without flattening the folds. This flap can stay open."
           }
         }
       ],
@@ -437,8 +437,8 @@
         "en": "Scrap-paper flowers"
       },
       "summary": {
-        "vi": "Gia Viên · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Gia Viên · A small errand to share."
+        "vi": "Chị Thảo còn giấy nháp, đang tìm cách gấp hoa mà vẫn chừa chỗ viết.",
+        "en": "Thao has scrap paper for flowers and wants to leave room for a message."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -456,8 +456,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi chị Thảo chỗ giấy nháp dùng gấp hoa.",
+            "en": "Ask Thao about the scrap paper for folding flowers."
           }
         },
         {
@@ -480,8 +480,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang mẫu về chị Thảo ở bàn tin, giữ nếp gấp. Mặt trắng còn chỗ cho một lời nhắn.",
+            "en": "Return the folded sample to Thao at the desk. There’s still space on the blank side for a note."
           }
         }
       ],
@@ -500,8 +500,8 @@
         "en": "A dry seat by the awning"
       },
       "summary": {
-        "vi": "Tam Bạc · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Tam Bạc · A small errand to share."
+        "vi": "Yến muốn đặt ghế khô cạnh hiên để ai đi qua cũng có chỗ nghỉ.",
+        "en": "Yen wants a dry seat by the porch for anyone passing by."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -519,8 +519,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi Yến về chiếc ghế cạnh hiên.",
+            "en": "Ask Yen about the porch seat."
           }
         },
         {
@@ -543,8 +543,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang mẫu về Yến ở bàn tin, giữ nguyên nếp giấy. Lời mời ngồi nghỉ cũng cần để chỗ dễ thấy.",
+            "en": "Return the sample to Yen at the desk, keeping its folds. A welcome to sit should be easy to spot."
           }
         }
       ],
@@ -563,8 +563,8 @@
         "en": "A scale without goods"
       },
       "summary": {
-        "vi": "Phan Bội Châu · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Phan Bội Châu · A small errand to share."
+        "vi": "Bác Trực có tờ hướng dẫn gói hàng. Chỉ xem mẫu thôi, chẳng cần mang hàng tới cân.",
+        "en": "Truc has a wrapping guide to look over. No goods or weighing needed."
       },
       "giver": {
         "npcId": "truc_so"
@@ -582,8 +582,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi bác Trực về tờ mẫu cạnh chiếc cân.",
+            "en": "Ask Truc about the sample beside the scales."
           }
         },
         {
@@ -606,8 +606,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Trả mẫu cho bác Trực ở bàn tin, giữ nguyên nếp gấp. Gói gọn rồi, khỏi cân thêm chuyện gì.",
+            "en": "Return the folded sample to Truc at the desk. All wrapped up, with nothing more to weigh."
           }
         }
       ],
@@ -626,8 +626,8 @@
         "en": "A picture with room to pass"
       },
       "summary": {
-        "vi": "Hoàng Văn Thụ · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Hoàng Văn Thụ · A small errand to share."
+        "vi": "Phúc đang chọn góc ảnh nhìn rõ lối vào mà không chắn cửa.",
+        "en": "Phuc is finding an angle that shows the entrance without blocking it."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -645,8 +645,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi Phúc về góc ảnh chừa lối đi.",
+            "en": "Ask Phuc about leaving room in the photo."
           }
         },
         {
@@ -669,8 +669,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang mẫu về Phúc ở bàn tin, giữ nếp giấy. Có góc ảnh rồi, lối cửa vẫn thoáng.",
+            "en": "Return the sample to Phuc at the desk, folds intact. A picture found, a doorway kept clear."
           }
         }
       ],
@@ -689,8 +689,8 @@
         "en": "A cover supporting the page"
       },
       "summary": {
-        "vi": "Minh Khai · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Minh Khai · A small errand to share."
+        "vi": "Bác Nghiêm cần miếng bìa đỡ trang sổ cũ, để mở ra không phải bẻ gáy.",
+        "en": "Nghiem needs a card support so an old book can stay open without straining its spine."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -708,8 +708,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi bác Nghiêm về tấm bìa lót sổ.",
+            "en": "Ask Nghiem about the book support."
           }
         },
         {
@@ -732,8 +732,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang bìa về bác Nghiêm ở bàn tin, giữ nguyên nếp. Trang sổ có chỗ tựa rồi.",
+            "en": "Return the card to Nghiem at the desk, folds intact. The old page has some support now."
           }
         }
       ],
@@ -752,8 +752,8 @@
         "en": "A shoelace retied"
       },
       "summary": {
-        "vi": "Thượng Lý · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Thượng Lý · A small errand to share."
+        "vi": "Bình có lời nhắc buộc dây giày ở mốc chân cầu. Dừng nghỉ một lát rồi hẵng đi.",
+        "en": "Binh left a shoelace reminder at the bridge marker. A short pause before carrying on."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -771,8 +771,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi Bình về lời nhắn ở chân cầu.",
+            "en": "Ask Binh about the note by the bridge."
           }
         },
         {
@@ -795,8 +795,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang mẫu về Bình ở bàn tin, giữ nếp giấy. Dây gọn rồi thì đi thong thả nhé.",
+            "en": "Return the folded sample to Binh at the desk. Laces tidy; no need to rush."
           }
         }
       ],
@@ -815,8 +815,8 @@
         "en": "A visible bag label"
       },
       "summary": {
-        "vi": "Vạn Mỹ · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Vạn Mỹ · A small errand to share."
+        "vi": "Bình muốn nhãn túi quay ra ngoài cho dễ đọc. Mẫu để ở bảng công cộng, ngoài khu cảng làm việc.",
+        "en": "Binh wants bag labels facing out for easy reading. The sample is on a public board outside the working port."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -834,8 +834,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi Bình về chiếc nhãn túi mẫu.",
+            "en": "Ask Binh about the sample bag label."
           }
         },
         {
@@ -858,8 +858,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Trả mẫu cho Bình ở bàn tin, giữ nguyên nếp. Nhãn quay ra là khỏi xoay túi tìm chữ.",
+            "en": "Return the folded sample to Binh at the desk. Label out, no turning the bag to find the words."
           }
         }
       ],
@@ -878,8 +878,8 @@
         "en": "A dry paper pouch"
       },
       "summary": {
-        "vi": "An Biên · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "An Biên · A small errand to share."
+        "vi": "Chị Thảo tìm cách gấp túi giấy để giữ đồ khô. Mẫu có ở bảng bên ngoài.",
+        "en": "Thao is trying a paper-bag fold to keep things dry. The sample is on the outside board."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -897,8 +897,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi chị Thảo về mẫu túi giấy giữ khô.",
+            "en": "Ask Thao about the dry paper-bag fold."
           }
         },
         {
@@ -921,8 +921,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang mẫu về chị Thảo ở bàn tin, giữ nếp gấp. Chỗ giấy khô để dành cầm tay nhé.",
+            "en": "Return the folded sample to Thao at the desk. Leave the dry edge handy to hold."
           }
         }
       ],
@@ -941,8 +941,8 @@
         "en": "A button with yellow thread"
       },
       "summary": {
-        "vi": "Hàng Kênh · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Hàng Kênh · A small errand to share."
+        "vi": "Một chiếc cúc còn sợi chỉ vàng gợi bác Nghiêm nhớ buổi vá áo.",
+        "en": "A button with yellow thread reminds Nghiem of a mending session."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -960,8 +960,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi bác Nghiêm về chiếc cúc còn chỉ vàng.",
+            "en": "Ask Nghiem about the button with yellow thread."
           }
         },
         {
@@ -984,8 +984,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang mẫu về bác Nghiêm ở bàn tin, giữ nếp giấy. Để bác kể nốt chuyện buổi vá áo.",
+            "en": "Return the sample to Nghiem at the desk, folds intact. He has the rest of the mending story to tell."
           }
         }
       ],
@@ -1004,8 +1004,8 @@
         "en": "A paper fan"
       },
       "summary": {
-        "vi": "Dư Hàng · Một việc nhỏ, có người chờ để cùng làm.",
-        "en": "Dư Hàng · A small errand to share."
+        "vi": "Bác Trực đang xem nếp gấp quạt giấy. Gấp đều tay thì quạt cũ vẫn mở ngon.",
+        "en": "Truc is checking a paper-fan fold. Even folds can keep an old fan opening smoothly."
       },
       "giver": {
         "npcId": "truc_so"
@@ -1023,8 +1023,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Có món này, bạn xem giúp mình nhé.",
-            "en": "Could you help me look at this?"
+            "vi": "Hỏi bác Trực về tờ giấy làm quạt.",
+            "en": "Ask Truc about the paper fan."
           }
         },
         {
@@ -1047,8 +1047,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về bàn tin; giữ nguyên nếp gấp để người sau biết cách làm.",
-            "en": "Return the sample to the desk, keeping its fold for the next visitor."
+            "vi": "Mang mẫu về bác Trực ở bàn tin, đừng ép nếp quá chặt. Quạt mở được là còn dùng được.",
+            "en": "Return the sample to Truc at the desk without crushing the folds. If it opens, it still has some use."
           }
         }
       ],

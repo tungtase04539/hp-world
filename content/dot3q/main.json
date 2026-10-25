@@ -787,8 +787,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi cô Mận về phong bì kẹp trang 8, rồi tìm mẫu chỉ bác Nghiêm nhắn tới.",
+            "en": "Ask Ms. Man about the envelope on page 8 and the thread sample Nghiem mentioned."
           }
         },
         {
@@ -811,8 +811,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
-            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
+            "vi": "Gặp bác Trực ở Chợ Sắt, đọc lời nhắn bác Nghiêm gửi rồi chọn cách giữ chiếc cúc và sợi chỉ.",
+            "en": "Meet Truc at Chợ Sắt, read Nghiem’s note and choose how to keep the button and thread."
           }
         }
       ],
@@ -857,8 +857,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi bác Trực chuyện hai màu chỉ trong mẫu bác Nghiêm gửi.",
+            "en": "Ask Truc about the two thread colours in Nghiem’s sample."
           }
         },
         {
@@ -881,8 +881,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
-            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
+            "vi": "Về bác Trực ở Chợ Sắt, đọc lời bác Nghiêm rồi chọn cách giữ mẫu chỉ vàng.",
+            "en": "Return to Truc at Chợ Sắt, read Nghiem’s words and choose how to keep the yellow-thread sample."
           }
         }
       ],
@@ -927,8 +927,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Gặp bác Trực xem lời nhờ chụp cúc áo và đường vá.",
+            "en": "See Truc about the request to photograph the button and patch."
           }
         },
         {
@@ -951,8 +951,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
-            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
+            "vi": "Về bác Trực ở Chợ Sắt, đọc trang bác Nghiêm gửi rồi chọn cách giữ ảnh đường vá.",
+            "en": "Return to Truc at Chợ Sắt, read Nghiem’s page and choose how to keep the patch photo."
           }
         }
       ],
@@ -997,8 +997,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi Yến vì sao giữ chiếc cốc mẻ dưới khay.",
+            "en": "Ask Yen why she keeps the chipped cup beneath the tray."
           }
         },
         {
@@ -1009,8 +1009,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc Yến gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for Yen’s cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Nhặt mẫu hình cốc Yến gửi ở bảng tin công cộng trước Nhà thờ lớn. Chừa lối cho người ra vào nhé.",
+            "en": "Collect Yen’s cup sample at the public noticeboard outside the cathedral. Keep the entrance clear."
           }
         },
         {
@@ -1021,8 +1021,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Yến, đọc mặt sau rồi chọn cách giữ chiếc cốc và lời nhắn về quai cầm.",
+            "en": "Return to Yen, read the back and choose how to keep the cup and handle note."
           }
         }
       ],
@@ -1067,8 +1067,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Ghé Yến xem tờ giấy vừa bị nước làm ướt một góc.",
+            "en": "See Yen about the paper with a wet corner."
           }
         },
         {
@@ -1079,8 +1079,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc Yến gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for Yen’s cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Mang mẫu tới bảng tin công cộng trước Nhà thờ lớn, đối chiếu mẫu hình cốc Yến gửi. Chừa lối cho người ra vào nhé.",
+            "en": "Take the sample to the public noticeboard outside the cathedral and compare it with Yen’s cup sample. Keep the entrance clear."
           }
         },
         {
@@ -1091,8 +1091,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Yến đọc dòng cuối, chọn cách giữ khoanh nước cùng lời nhắn.",
+            "en": "Return to Yen, read the last line and choose how to keep the ring with its note."
           }
         }
       ],
@@ -1137,8 +1137,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi Yến về ba chiếc cốc mượn để vẽ trang 11.",
+            "en": "Ask Yen about the three borrowed cups on page 11."
           }
         },
         {
@@ -1149,8 +1149,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc Yến gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for Yen’s cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Chụp mẫu hình cốc Yến gửi ở bảng tin công cộng trước Nhà thờ lớn, hoặc đọc bảng thay ảnh. Chừa lối cho người ra vào nhé.",
+            "en": "Photograph Yen’s cup sample at the public noticeboard outside the cathedral, or read the board instead. Keep the entrance clear."
           }
         },
         {
@@ -1161,8 +1161,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Yến đọc tên sau tờ mẫu, chọn cách giữ ba màu cốc.",
+            "en": "Return to Yen, read the names on the back and choose how to keep the three cup colours."
           }
         }
       ],
@@ -1207,8 +1207,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi Thảo xem đoạn dây ngắn trên trang 12 còn buộc được gì.",
+            "en": "Ask Thao what the short tie on page 12 might hold."
           }
         },
         {
@@ -1219,8 +1219,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp Thảo gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for Thao’s card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Nhặt mẫu thiệp Thảo gửi ở bảng tin ga Hải Phòng. Chừa lối cho người ra vào nhé.",
+            "en": "Collect Thao’s card sample at the Hải Phòng Station noticeboard. Keep the entrance clear."
           }
         },
         {
@@ -1231,8 +1231,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Thảo đọc mặt sau, chọn cách cất đoạn dây buộc thiệp.",
+            "en": "Return to Thao, read the back and choose how to keep the card tie."
           }
         }
       ],
@@ -1277,8 +1277,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi Thảo về tấm thiệp còn để trống tên người gửi.",
+            "en": "Ask Thao about the card with no sender’s name."
           }
         },
         {
@@ -1289,8 +1289,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp Thảo gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for Thao’s card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Mang mẫu tới bảng tin ga Hải Phòng, đối chiếu mẫu thiệp Thảo gửi. Chừa lối cho người ra vào nhé.",
+            "en": "Take the sample to the Hải Phòng Station noticeboard and compare it with Thao’s card sample. Keep the entrance clear."
           }
         },
         {
@@ -1301,8 +1301,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Thảo đọc mặt trong thiệp, chọn cách giữ chỗ cho người viết tiếp.",
+            "en": "Return to Thao, read inside the card and choose how to leave space for another writer."
           }
         }
       ],
@@ -1347,8 +1347,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Gặp Thảo xem nét đèn còn hở ở trang cuối.",
+            "en": "See Thao about the lamp’s gap on the last page."
           }
         },
         {
@@ -1359,8 +1359,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp Thảo gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for Thao’s card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Chụp mẫu thiệp Thảo gửi ở bảng tin ga Hải Phòng, hoặc đọc bảng thay ảnh. Chừa lối cho người ra vào nhé.",
+            "en": "Photograph Thao’s card sample at the Hải Phòng Station noticeboard, or read the board instead. Keep the entrance clear."
           }
         },
         {
@@ -1371,8 +1371,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Thảo đọc lời cuối, chọn cách giữ lối hở trong hình đèn.",
+            "en": "Return to Thao, read the last note and choose how to keep the lamp’s opening."
           }
         }
       ],

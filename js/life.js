@@ -110,11 +110,11 @@ export function initLife(ctx) {
       button(body,tr('Chỉ đường tới đây','Directions here'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});
       body.append(el('p',tr('Có mặt: ','Present: ')+(s?.players||0)+(online()?'':tr(' + hàng xóm NPC',' + NPC neighbours'))));
       if(p.kind==='cafe'){
-        const chat=[['Ngồi nghỉ đã, uống gì tôi lấy?','Take a seat. What would you like?'],['Hôm nay mát nhể.','Nice and cool today.'],['Sáng nay đông vui đấy.','Lively this morning.'],['Để tôi kê ghế cho.','Let me pull up a chair.']][Math.floor(Date.now()/6000)%4];body.append(el('p','“'+chat[en?1:0]+'”'));
+        const chat=[['Ngồi nghỉ đã, uống gì tôi lấy?','Take a seat. What would you like?'],['Ngồi đây nhìn phố cũng nhanh hết buổi.','An afternoon slips by watching the street here.'],['Cốc để bên này nhé, khỏi vướng tay.','I’ll put the cup this side, out of your way.'],['Để tôi kê ghế cho.','Let me pull up a chair.']][Math.floor(Date.now()/6000)%4];body.append(el('p','“'+chat[en?1:0]+'”'));
         button(body,tr('Ngồi cùng bàn','Sit at this table'),()=>act('join'));
         for(const d of DRINKS)button(body,`${en?d.en:d.vi} · ${d.price.toLocaleString(en?'en-US':'vi-VN')} đ`,()=>act('drink',{item:d.id}));
         if(s?.progress?.drink)body.append(el('p',tr('Ví sau lần gọi nước: ','Balance after last order: ')+s.progress.drink.balance.toLocaleString()+' đ'));
-        body.append(el('p',tr('Ngồi cùng bàn để ưu tiên kênh chat Ghế đá; vẫn áp dụng quyền chat hiện có.','Sitting together prioritizes table chat under existing chat permissions.')));
+        body.append(el('p',tr('Ngồi cùng bàn để chọn kênh Ghế đá khi trò chuyện. Quyền chat của bạn vẫn như cũ.','Sit together to use table chat. Your usual chat permissions apply.')));
       }else if(p.kind==='chess'){
         body.append(el('p',tr('“Đánh thong thả thôi, tôi đợi được.” Không cược tiền.','“Take your time.” No betting.')));
         const controls=el('details');controls.open=!s?.game;controls.append(el('summary',tr('Bạn cờ, mức chơi và đồng hồ','Opponent, level and clock')));body.append(controls);

@@ -30,6 +30,6 @@ export function registerMessages(registerPhoneApp) {
           }
         }catch(e){if(alive)status.textContent=e.message;}
       }
-      action(host,tr('Đọc lại','Refresh'),load);load();
+      action(host,tr('Tải lại thư','Refresh inbox'),load);load();
     },unmount(){dispose?.();dispose=null;}});
 }

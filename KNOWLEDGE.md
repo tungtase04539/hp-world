@@ -1729,6 +1729,14 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### Giọng văn · WRITE-A (26/10/2026)
+
+- Biên tập VI/EN theo `ai33/GIONG_HAI_PHONG.md` và `TU_LONG_GIOI_TRE.md`: câu có việc cụ thể, giọng theo `speakerId`, không biến NPC thành người kể chuyện ở ngôi thứ ba. Chương 4 là chuyện bác Nghiêm được cô Mận/bác Trực chuyển lời; không đổi người nói hoặc đường đi nhiệm vụ để hợp câu.
+- Nội dung ở `content/dot3q/`; thoại đời thường hiện hành ở `js/npc_talk_data.js`. Hook cũ trong `content/npc4/{expand,voice_manifest}.json` phải khớp nhau. `tools/npc4/expand_catalog.mjs` lấy câu nghề từ catalog thoại để không sinh lại câu chờ chung; giữ riêng vai hướng dẫn và hai vai trẻ. Không sinh audio trong gói chữ.
+- Lint bổ sung: `node tools/qa/writing_content.mjs --base 1c802b7f01b06099d0d2ede7f8bc57b80914f745`. Kiểm dữ liệu ngoài VI/EN và code runtime ngoài literal bất biến, biến nguyên vẹn, Unicode NFC, chuỗi mới ≤280 ký tự; gói này tối đa 173 ký tự. Kiểm nguyên văn tutorial/Linh; không coi kiểm độ dài tĩnh là ảnh nghiệm thu chống tràn.
+- Bảng giọng 11 NPC, 30 cặp trước–sau, mẫu thư vận hành và báo cáo tại `phaseD/writing/`. Tuổi biên tập có dấu * trong VOICES chưa phải metadata để mở quyền/tiếng lóng. Thư thật được soạn ở quản trị, không tự gửi mẫu. Không sửa nhập môn d-tut, không đổi ID/điều kiện/giá, không push/phát hành.
+- CPU QA: nội dung/điện thoại/N4/Quán 86/86; Pages+wave7 79 pass/1 skip sau cài phụ thuộc QA. Net có lỗi ngưỡng roadprobe và ùn giao thông tái hiện trên bản gốc; kiểm heap nametags dao động, lượt chạy riêng đạt 7/7. Số lượt và log đầy đủ ở WRITE_A_REPORT, không mở trình duyệt/GPU.
+
 ### EN-POLISH (25/10/2026) — tên địa danh và điện thoại song ngữ
 
 - Nhãn địa danh `LANDMARKS.name` giữ tiếng Việt có dấu ở cả VI/EN; chú thích Anh nằm trong intro/cẩm nang/hội thoại/mô tả để nhãn 3D không tràn. Bảng thuật ngữ và kết quả kiểm ở `phaseD/more/EN_POLISH_REPORT.md`.
