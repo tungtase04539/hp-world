@@ -41,8 +41,9 @@ let last = null;
 for (let attempt = 0; attempt <= RETRIES; attempt++) {
   useModel = MODEL;
   for (;;) {
-    if (running() < MAX) break;
+    // 25/10 chủ dự án: luồng cục bộ "uy tín" ⇒ ƯU TIÊN cx trước (đỡ tiền API), đầy/hỏng mới dùng luồng chính thức.
     if (!MODEL.startsWith('cx/') && !cxFailed && process.env.HPW_NO_CX !== '1' && countModel('cx') < CX_MAX && await cxUp()) { useModel = 'cx/' + MODEL; break; }
+    if (running() < MAX) break;
     await sleep(60000);
   }
   let args = useModel === MODEL ? base : withModel(base, useModel);
