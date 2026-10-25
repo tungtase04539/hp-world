@@ -9,6 +9,7 @@ const el=(tag,cls='',value='')=>{const x=document.createElement(tag);x.className
 const btn=(label,fn,primary=false)=>{const b=el('button','pc-btn'+(primary?' primary':''),label);b.type='button';b.onclick=fn;return b;};
 const row=(root,...children)=>{const d=el('div','pc-platform-actions');d.append(...children);root.append(d);return d;};
 let mounted=false,ctx,root,dialog,body,banner,partyBox,settings,currentScreen='mail',newsButton,newsRecords=[];
+let screenGeneration=0,refreshGeneration=0;
 const newsKey=r=>`hp3d.platform.news.${r.id}.${r.revision}`;
 const isRead=r=>{try{return localStorage.getItem(newsKey(r))==='1';}catch{return false;}};
 const markRead=r=>{try{localStorage.setItem(newsKey(r),'1');}catch{}};
@@ -71,13 +72,17 @@ async function party(){
   }
 }
 async function news(){
+  const generation=screenGeneration;
+  const visible=()=>generation===screenGeneration&&currentScreen==='news'&&dialog.open;
   body.append(el('h3','',L('Tin mới ở Phố Cảng','What is new in Port City')));
   for(const [kind,label] of [['announcement',L('Bảng thông báo','Notice board')],['whats_new',L('Có gì mới','What is new')],['faq',L('Hỏi đáp','FAQ')],['known_issue',L('Lỗi đã biết','Known issues')]]){
+    if(!visible())return;
     body.append(el('h4','',label));
-    try{const records=await call(kind);if(kind==='whats_new'){newsRecords=records;for(const r of records)markRead(r);paintNewsBadge();}
+    try{const records=await call(kind);if(!visible())return;
       if(!records.length)body.append(el('p','pc-muted',L('Chưa có mục nào.','Nothing here yet.')));
       for(const r of records)body.append(el('p','pc-card',lang==='en'?r.en:r.vi));
-    }catch(e){body.append(el('p','pc-error',L('Không tải được mục này: ','Could not load this section: ')+e.message));}
+      if(kind==='whats_new'){newsRecords=records;for(const r of records)markRead(r);paintNewsBadge();}
+    }catch(e){if(!visible())return;body.append(el('p','pc-error',L('Không tải được mục này: ','Could not load this section: ')+e.message));}
   }
 }
 async function emotes(){
@@ -148,7 +153,7 @@ async function options(){
   row(body,btn(L('Lưu thiết lập','Save settings'),async()=>{try{const keys=Object.fromEntries(Object.entries(keyInputs).map(([k,x])=>[k,x.value]));const next={...v,keys,cameraSensitivity:Number(sensitivity.value),textScale:Number(textScale.value),colorVision:color.value,invertCamera:invert.checked,largeSubtitles:subtitle.checked,subtitleBackdrop:true,reduceMotion:motion.checked};const r=await call('settings','POST',next);applySettings(r.value);msg(L('Đã lưu thiết lập','Settings saved'));}catch(e){msg(e.message,true);}},true));
 }
 const screens={mail:inbox,party,emotes,news,profile,referral,push,settings:options};
-async function show(screen){currentScreen=screen;body.replaceChildren();dialog.scrollTop=0;try{await screens[screen]();}catch(e){body.append(el('p','pc-error',e.message));}}
+async function show(screen){const generation=++screenGeneration;currentScreen=screen;body.replaceChildren();dialog.scrollTop=0;try{await screens[screen]();}catch(e){if(generation===screenGeneration&&dialog.open)body.append(el('p','pc-error',e.message));}}
 function shell(){
   const style=el('link');style.rel='stylesheet';style.href=new URL('../../css/platform.css',import.meta.url).href;document.head.append(style);
   root=el('div','pc-kit');document.body.append(root);
@@ -158,7 +163,7 @@ function shell(){
   const navItems=[['mail','Thư','Mail'],['party','Nhóm','Party'],['emotes','Động tác','Gestures'],['news','Tin mới','News'],['profile','Hồ sơ','Profile'],['referral','Mời bạn','Invite'],['push','Thông báo','Push'],['settings','Tuỳ chỉnh','Settings']];
   const paintNav=()=>{nav.replaceChildren(...navItems.map(([key,vi,en])=>{const b=btn(L(vi,en),()=>show(key));if(key==='news')newsButton=b;return b;}));paintNewsBadge();};paintNav();
   dialog.append(nav);body=el('div','pc-platform-body');dialog.append(body);const close=btn(L('Đóng','Close'),()=>dialog.close());dialog.append(close);root.append(dialog);
-  dialog.addEventListener('close',()=>ctx.releaseKeys?.());launch.addEventListener('click',()=>show('mail'));
+  dialog.addEventListener('close',()=>{screenGeneration++;ctx.releaseKeys?.();});launch.addEventListener('click',()=>show('mail'));
   dialog.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable]'))e.stopPropagation();});
   dialog.addEventListener('keyup',e=>{if(e.target.closest('input,textarea,select,[contenteditable]'))e.stopPropagation();});
   launchBadge=count=>{launch.setAttribute('aria-label',L('Sổ tay Phố Cảng','Port City desk')+(count?` · ${count} ${L('tin mới','new items')}`:''));launch.dataset.unread=count?String(count):'';};
@@ -167,8 +172,10 @@ function shell(){
   onLangChange(()=>{launch.replaceChildren(icon('map'),document.createTextNode(L('Phố Cảng','Port City')));title.textContent=L('Sổ tay Phố Cảng','Port City desk');close.textContent=L('Đóng','Close');paintNav();if(dialog.open)show(currentScreen);refresh();});
 }
 async function refresh(){
+  const generation=++refreshGeneration;
   if(!ctx.net?.online){banner.hidden=true;partyBox.hidden=true;return;}
   const [ann,p,updates]=await Promise.allSettled([call('announcement'),call('party'),call('whats_new')]);
+  if(generation!==refreshGeneration||!ctx.net?.online){if(!ctx.net?.online){banner.hidden=true;partyBox.hidden=true;}return;}
   if(ann.status==='fulfilled'){const items=ann.value;banner.replaceChildren(items[0]?el('span','pc-platform-ticker-text',lang==='en'?items[0].en:items[0].vi):'');banner.hidden=!items.length;}else banner.hidden=true;
   if(p.status==='fulfilled'){const party=p.value;partyBox.replaceChildren(el('b','',L('Nhóm bạn','Party')),...(party?.members||[]).map(m=>el('p','',m.display_name)));partyBox.hidden=!party;}else partyBox.hidden=true;
   if(updates.status==='fulfilled'){newsRecords=updates.value;paintNewsBadge();}

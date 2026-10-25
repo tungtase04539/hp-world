@@ -1,9 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd 'C:/Users/Admin/hp-world-work/phaseD/ld/wt-social'
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+if [[ "${1:-}" == '--print-root' ]]; then
+  git rev-parse --show-toplevel
+  git rev-parse HEAD
+  exit 0
+fi
+export LD_SOCIAL_SHA="$(git rev-parse HEAD)"
 export LD_SOCIAL_OUT='C:/Users/Admin/hp-world-work/phaseD/ld/evidence-social'
 export LD_SOCIAL_PORT=9960
 mkdir -p "$LD_SOCIAL_OUT"
+if [[ "${1:-}" == '--tour' ]]; then
+  printf '%s\n' "$LD_SOCIAL_SHA" > "$LD_SOCIAL_OUT/tour-checked-sha.txt"
+  export NODE_PATH='C:/Users/Admin/hp-world/tools/qa/node_modules'
+  python -m http.server 9962 --bind 127.0.0.1 --directory "$LD_SOCIAL_OUT/pages-dist" > "$LD_SOCIAL_OUT/tour-http.log" 2>&1 &
+  tourserver=$!
+  trap 'kill "$tourserver" 2>/dev/null || true' EXIT
+  node tools/tour.mjs --port 9962 --quality lite --out "$LD_SOCIAL_OUT/tour" > "$LD_SOCIAL_OUT/tour.log" 2>&1
+  exit
+fi
+printf '%s\n' "$LD_SOCIAL_SHA" > "$LD_SOCIAL_OUT/checked-sha.txt"
 python -m http.server "$LD_SOCIAL_PORT" --bind 127.0.0.1 --directory "$PWD" > "$LD_SOCIAL_OUT/http.log" 2>&1 &
 server=$!
 distserver=''

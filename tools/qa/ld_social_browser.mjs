@@ -98,6 +98,58 @@ try {
     results.push({ label, passed: true, tier: 'UI fixture only', gpu: 'software Chrome', errors });
     await context.close();
   }
+  // Deferred responses reproduce the two races from REVIEW_LD-SOCIAL.
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.route('**/ld-social-empty', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="vi"><meta charset="utf-8"></html>' }));
+    await page.goto(`http://127.0.0.1:${port}/ld-social-empty`);
+    await page.evaluate(async () => {
+      const state = window.__race = { holds: [], newsHold: false };
+      const net = state.net = {
+        online: true,
+        platform: async path => {
+          if (path === 'settings') return { ok: true, data: { value: { keys: {}, textScale: 1 } } };
+          if (path === 'party' && state.holdParty) return new Promise(resolve => state.holds.push(resolve));
+          if (path === 'party') return { ok: true, data: null };
+          if (path === 'party/invites') return { ok: true, data: [] };
+          if (path === 'whats_new' && state.newsHold) return new Promise(resolve => { state.newsResolve = resolve; });
+          if (path === 'whats_new') return { ok: true, data: [{ id: 'race-news', revision: 1, vi: 'Race news', en: 'Race news' }] };
+          return { ok: true, data: [] };
+        },
+      };
+      window.setInterval = fn => { window.__poll = fn; return 1; };
+      (await import('/js/ui/platform.js')).init({ net, cam: {}, releaseKeys() {} });
+    });
+    await page.waitForFunction(() => document.querySelector('.pc-platform-launch')?.dataset.unread === '1');
+    const nav = page.locator('dialog .pc-platform-actions').first();
+    await page.locator('.pc-platform-launch').click();
+    await page.evaluate(() => { window.__race.newsHold = true; });
+    await nav.locator('button').nth(3).click();
+    await page.waitForFunction(() => !!window.__race.newsResolve);
+    await nav.locator('button').nth(1).click();
+    await page.evaluate(() => window.__race.newsResolve({ ok: true, data: [{ id: 'race-news', revision: 1, vi: 'Race news', en: 'Race news' }] }));
+    assert.equal(await page.evaluate(() => localStorage.getItem('hp3d.platform.news.race-news.1')), null);
+    assert.equal(await page.locator('.pc-platform-launch').getAttribute('data-unread'), '1');
+    assert.equal(await page.getByText('Race news').count(), 0);
+    await page.evaluate(() => { window.__race.newsResolve = null; });
+    await nav.locator('button').nth(3).click();
+    await page.waitForFunction(() => !!window.__race.newsResolve);
+    await page.locator('dialog button').last().click();
+    await page.evaluate(() => window.__race.newsResolve({ ok: true, data: [{ id: 'race-news', revision: 1, vi: 'Race news', en: 'Race news' }] }));
+    assert.equal(await page.evaluate(() => localStorage.getItem('hp3d.platform.news.race-news.1')), null);
+    assert.equal(await page.locator('.pc-platform-launch').getAttribute('data-unread'), '1');
+    await page.evaluate(() => { window.__race.newsHold = false; window.__race.holdParty = true; window.__poll(); });
+    await page.waitForFunction(() => window.__race.holds.length === 1);
+    await page.evaluate(() => { window.__race.net.online = false; window.__poll(); });
+    assert.equal(await page.locator('.pc-platform-party').evaluate(el => el.hidden), true);
+    await page.evaluate(() => window.__race.holds.shift()({ ok: true, data: { members: [{ display_name: 'Stale member' }] } }));
+    await page.waitForTimeout(0);
+    assert.equal(await page.locator('.pc-platform-party').evaluate(el => el.hidden), true);
+    assert.equal(await page.getByText('Stale member').count(), 0);
+    await context.close();
+    results.push({ label: 'deferred-news-and-party', passed: true });
+  }
 } finally { await browser.close(); }
 fs.writeFileSync(path.join(out, 'browser.json'), JSON.stringify(results, null, 2));
 console.log(JSON.stringify(results));
