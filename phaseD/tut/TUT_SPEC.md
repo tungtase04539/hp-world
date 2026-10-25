@@ -2,6 +2,8 @@
 
 Chủ dự án duyệt ngày 25/10/2026. Mục tiêu đầy đủ: **58 phút, 56 thao tác, 6 chương**. Thời lượng là ngân sách thiết kế, chưa phải số đo phiên người mới. TUT-A cung cấp bộ chỉ dẫn và nối tính năng có sẵn; TUT-B nối các nhánh còn thiếu rồi chạy nghiệm thu trọn giờ đầu.
 
+**Cập nhật TUT-B:** thêm hai thao tác vào cửa hàng và TTTM thật sau Nhà; catalog hiện là **58 thao tác, 60 phút thiết kế**. Các ID cũ giữ nguyên. Mục tiêu thực nghiệm vẫn 45–65 phút; chưa được thay ngân sách thiết kế bằng số đo QA có replay/đặt vị trí. Báo cáo TUT-B ghi riêng tình trạng từng phần còn thiếu và bằng chứng thực chạy.
+
 Linh — hướng dẫn viên có sẵn (`guide`, x=10,z=14) ở quảng trường Nhà hát — đón người chơi trực tiếp. “Mới đến à? Lại đây Linh chỉ một vòng nhé.” Sau phần đầu, Linh giao việc qua thông báo điện thoại và cuộc gọi NPC trong Danh bạ. Cuộc gọi không dùng mic thật. Câu ngắn, thân thuộc; không buộc người chơi chọn cách xưng hô hoặc giới tính.
 
 Luôn chỉ dẫn một việc. Người chơi được đi bất cứ đâu, mở bất cứ tính năng nào, bỏ qua một bước/cả chương hoặc Làm sau. Không khoá tính năng, không tự chi tiền, không ép quay trả phí hoặc xin quyền mic. Mỗi dòng dưới đây chỉ có một điều kiện hoàn thành. Những đường đi dài được tính vào ngân sách bước đó; không kéo dài bằng đồng hồ chờ giả.
@@ -81,7 +83,7 @@ Thưởng trong bảng là ngân sách **chờ sổ cái TUT-B**, không phải 
 | 21. `reroute` · Đi cho đúng đường | 1 | Rẽ sang phố bên cạnh. Bản đồ sẽ tìm lại lối. | `map:reroute` | 0 | tonghop |
 | 22. `bicycle` · Đi cho đúng đường | 2 | Mượn xe đạp, đạp một vòng ngắn. | `ride:bicycle` | 0 | tonghop |
 | 23. `motorbike` · Đi cho đúng đường | 2 | Lên xe máy, đi chậm cho quen tay. | `ride:motorbike` | 0 | tonghop |
-| 24. `red-light` · Đi cho đúng đường | 1 | Dừng trước vạch khi đèn đỏ nhé. | `traffic:legal-stop` | 0 | d-traffic |
+| 24. `red-light` · Đi cho đúng đường | 1 | Dừng trước vạch khi đèn đỏ nhé. | `traffic:legal-stop` | 0 | tonghop |
 | 25. `moto-call` · Đi cho đúng đường | 1 | Gọi xe ôm trong Danh bạ. | `moto:called` | 0 | tonghop |
 | 26. `moto-ride` · Đi cho đúng đường | 1 | Ngồi xe ôm tới điểm hẹn. | `moto:arrived` | 0 | TUT-B/xeom |
 | 27. `boat` · Đi cho đúng đường | 3 | Lên thuyền ngắm bến sông một đoạn. | `ride:boat` | 3.000 đ/chương (TUT-B) | tonghop |
@@ -92,25 +94,27 @@ Thưởng trong bảng là ngân sách **chờ sổ cái TUT-B**, không phải 
 | 32. `wheel` · Tự kiếm đồng đầu | 0.5 | Xem tỉ lệ công khai trước khi quay. | `wallet:wheel` | 0 | tonghop · online |
 | 33. `free-spin` · Tự kiếm đồng đầu | 0.5 | Dùng lượt miễn phí. Hết lượt thì để mai nhé. | `wallet:free-spin` | 0 | tonghop · online |
 | 34. `garage` · Tự kiếm đồng đầu | 0.5 | Mở Gara xem xe của mình. | `wallet:garage` | 3.000 đ/chương (TUT-B) | tonghop · online |
-| 35. `home-enter` · Một mái nhà, một góc phố | 1.5 | Vào nhà mình, nghỉ chân một chút. | `home:entered` | 0 | d-ld-home |
-| 36. `home-place` · Một mái nhà, một góc phố | 2 | Đặt chậu lá vào góc nhà nhé. | `home:placed` | 0 | d-ld-home |
-| 37. `quan-open` · Một mái nhà, một góc phố | 2 | Mở quán nhỏ, chọn một món đất Cảng. | `quan:opened` | 0 | d-ld-quan |
-| 38. `quan-cook` · Một mái nhà, một góc phố | 2 | Nấu một phần bánh đa cua mời khách. | `quan:cooked` | 0 | d-ld-quan |
-| 39. `food` · Một mái nhà, một góc phố | 1 | Ăn một món Hải Phòng cho ấm bụng. | `food:eaten` | 0 | tonghop |
-| 40. `leisure` · Một mái nhà, một góc phố | 1 | Mở Hoạt động, tìm bàn cà phê vườn hoa nhé. | `app:activities` | 0 | tonghop |
-| 41. `cafe-seat` · Một mái nhà, một góc phố | 1 | Ngồi vào bàn cà phê, nghỉ chân một chút. | `life:cafe-seated` | 0 | tonghop |
-| 42. `cafe-drink` · Một mái nhà, một góc phố | 1 | Gọi một cốc trà cho mát nhé. | `life:drink` | 0 | tonghop |
-| 43. `check-in` · Một mái nhà, một góc phố | 1 | Check-in một góc phố mình vừa ghé. | `life:checkin` | 0 | tonghop |
-| 44. `photo` · Một mái nhà, một góc phố | 1 | Mở chế độ ảnh, lưu một tấm kỷ niệm. | `photo:saved` | 0 | TUT-B/photo |
-| 45. `clock` · Một mái nhà, một góc phố | 0.5 | Xem giờ Việt Nam và trời hôm nay. | `hud:top` | 0 | tonghop |
-| 46. `landmark` · Một mái nhà, một góc phố | 1 | Đọc bảng địa danh ngay gần mình. | `landmark:read` | 0 | tonghop |
-| 47. `passport` · Một mái nhà, một góc phố | 0.5 | Mở Sổ tay xem dấu hộ chiếu vừa nhận. | `app:quests` | 2.000 đ/chương (TUT-B) | tonghop |
-| 48. `cohort` · Bạn đồng khoá · nhận chìa khoá | 1 | Tìm bạn đồng khoá. Vắng bạn thì tập cùng Linh. | `social:cohort` | 0 | TUT-B/social · online |
-| 49. `friend` · Bạn đồng khoá · nhận chìa khoá | 1 | Gửi lời kết bạn tới bạn đồng khoá. | `social:friend` | 0 | TUT-B/social · online |
-| 50. `group` · Bạn đồng khoá · nhận chìa khoá | 1 | Lập nhóm nhỏ cùng bạn mới nhé. | `social:group` | 0 | TUT-B/social · online |
-| 51. `club` · Bạn đồng khoá · nhận chìa khoá | 1 | Mở Hội, xem một Hội hợp với mình. | `app:club` | 0 | tonghop · online |
-| 52. `club-join` · Bạn đồng khoá · nhận chìa khoá | 1 | Gửi đề nghị tham gia Hội mình chọn. | `club:joined` | 0 | TUT-B/social · online |
-| 53. `chat` · Bạn đồng khoá · nhận chìa khoá | 1 | Chào bạn bằng một câu trong trò chuyện. | `social:chat` | 0 | TUT-B/social · online |
-| 54. `mic` · Bạn đồng khoá · nhận chìa khoá | 0.5 | Đủ tuổi và đã liên kết Google thì thử mic nhé. | `social:mic` | 0 | TUT-B/social · online |
-| 55. `feedback` · Bạn đồng khoá · nhận chìa khoá | 0.5 | Mở Góp ý. Có gì vướng cứ nói Linh nghe. | `feedback:open` | 0 | tonghop |
-| 56. `keys` · Bạn đồng khoá · nhận chìa khoá | 3 | Về Nhà hát nhận chìa khoá cùng Linh nhé. | `starter:ceremony` | 3.000 đ/chương (TUT-B) + gói đồ + lễ ảnh | TUT-B/ledger |
+| 35. `home-enter` · Một mái nhà, một góc phố | 1.5 | Vào nhà mình, nghỉ chân một chút. | `home:entered` | 0 | tonghop |
+| 36. `home-place` · Một mái nhà, một góc phố | 2 | Đặt chậu lá vào góc nhà nhé. | `home:placed` | 0 | tonghop |
+| 37. `interior-shop` · Một mái nhà, một góc phố | 1 | Ra phố, ghé cửa hàng có cửa vào rồi bấm E nhé. | `interior:shop` | 0 | tonghop |
+| 38. `interior-mall` · Một mái nhà, một góc phố | 1 | Ghé Trung tâm thương mại, xem các khu bên trong nhé. | `interior:mall` | 0 | tonghop |
+| 39. `quan-open` · Một mái nhà, một góc phố | 2 | Mở quán nhỏ, chọn một món đất Cảng. | `quan:opened` | 0 | tonghop |
+| 40. `quan-cook` · Một mái nhà, một góc phố | 2 | Nấu một phần bánh đa cua mời khách. | `quan:cooked` | 0 | tonghop |
+| 41. `food` · Một mái nhà, một góc phố | 1 | Ăn một món Hải Phòng cho ấm bụng. | `food:eaten` | 0 | tonghop |
+| 42. `leisure` · Một mái nhà, một góc phố | 1 | Mở Hoạt động, tìm bàn cà phê vườn hoa nhé. | `app:activities` | 0 | tonghop |
+| 43. `cafe-seat` · Một mái nhà, một góc phố | 1 | Ngồi vào bàn cà phê, nghỉ chân một chút. | `life:cafe-seated` | 0 | tonghop |
+| 44. `cafe-drink` · Một mái nhà, một góc phố | 1 | Gọi một cốc trà cho mát nhé. | `life:drink` | 0 | tonghop |
+| 45. `check-in` · Một mái nhà, một góc phố | 1 | Check-in một góc phố mình vừa ghé. | `life:checkin` | 0 | tonghop |
+| 46. `photo` · Một mái nhà, một góc phố | 1 | Mở chế độ ảnh, lưu một tấm kỷ niệm. | `photo:saved` | 0 | tonghop |
+| 47. `clock` · Một mái nhà, một góc phố | 0.5 | Xem giờ Việt Nam và trời hôm nay. | `hud:top` | 0 | tonghop |
+| 48. `landmark` · Một mái nhà, một góc phố | 1 | Đọc bảng địa danh ngay gần mình. | `landmark:read` | 0 | tonghop |
+| 49. `passport` · Một mái nhà, một góc phố | 0.5 | Mở Sổ tay xem dấu hộ chiếu vừa nhận. | `app:quests` | 2.000 đ/chương (TUT-B) | tonghop |
+| 50. `cohort` · Bạn đồng khoá · nhận chìa khoá | 1 | Tìm bạn đồng khoá. Vắng bạn thì tập cùng Linh. | `social:cohort` | 0 | TUT-B/social · online |
+| 51. `friend` · Bạn đồng khoá · nhận chìa khoá | 1 | Gửi lời kết bạn tới bạn đồng khoá. | `social:friend` | 0 | tonghop · online |
+| 52. `group` · Bạn đồng khoá · nhận chìa khoá | 1 | Lập nhóm nhỏ cùng bạn mới nhé. | `social:group` | 0 | tonghop · online |
+| 53. `club` · Bạn đồng khoá · nhận chìa khoá | 1 | Mở Hội, xem một Hội hợp với mình. | `app:club` | 0 | tonghop · online |
+| 54. `club-join` · Bạn đồng khoá · nhận chìa khoá | 1 | Gửi đề nghị tham gia Hội mình chọn. | `club:joined` | 0 | tonghop · online |
+| 55. `chat` · Bạn đồng khoá · nhận chìa khoá | 1 | Chào bạn bằng một câu trong trò chuyện nhóm. | `social:chat` | 0 | tonghop · online |
+| 56. `mic` · Bạn đồng khoá · nhận chìa khoá | 0.5 | Đủ tuổi và đã liên kết tài khoản thì thử mic; không muốn nói thì Bỏ qua bước nhé. | `social:mic` | 0 | tonghop · online |
+| 57. `feedback` · Bạn đồng khoá · nhận chìa khoá | 0.5 | Mở Góp ý. Có gì vướng cứ nói Linh nghe. | `feedback:open` | 0 | tonghop |
+| 58. `keys` · Bạn đồng khoá · nhận chìa khoá | 3 | Về Nhà hát nhận chìa khoá cùng Linh nhé. | `starter:ceremony` | 3.000 đ/chương (TUT-B) + gói đồ + lễ ảnh | TUT-B/ledger |

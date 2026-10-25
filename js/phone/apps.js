@@ -107,9 +107,19 @@ function questsApp(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Nhiệ
   if(!quests.discovered.size)add(host,'p',tr(ctx,'Địa danh đã khám phá sẽ hiện ở đây.','Landmarks you discover will appear here.'),'phoneMuted');
 }
 export function installPhoneApps() {
+  let photo=null,photoLoading=false;
+  registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx){
+    button(host,ctx.lang==='en'?'Open camera':'Mở máy ảnh',async()=>{
+      if(photoLoading)return;photoLoading=true;
+      try{if(!photo){const {createPhotoMode}=await import('../ui/photo4.js');photo=createPhotoMode({ctx:ctx.game,entitlements:()=>[],lang:()=>ctx.lang});}ctx.close();photo.show();}
+      catch{add(host,'p',ctx.lang==='en'?'Camera unavailable. Try again.':'Chưa mở được máy ảnh. Thử lại nhé.');}
+      finally{photoLoading=false;}
+    }).dataset.coach='photo.open';
+  }});
   registerPhoneApp({id:'guide',title:{vi:'Cẩm nang',en:'Guide'},icon:icon('quest'),order:0,solo:true,mount(host,ctx,params){
     host.replaceChildren();add(host,'h2',ctx.lang==='en'?'New resident guide':'Cẩm nang cư dân mới');
     add(host,'p',ctx.lang==='en'?'Open the guide for controls, maps, activities and safety.':'Đọc về điều khiển, bản đồ, hoạt động và an toàn trong phố.','phoneMuted');
+    button(host,ctx.lang==='en'?'Practice with Linh':'Tập từng bước cùng Linh',()=>ctx.openApp('resident-guide',{step:params?.step})).dataset.coach='guide.practice';
     const section=/^[a-z-]+$/.test(params?.section||'')?params.section:'welcome';
     const link=add(host,'a',ctx.lang==='en'?'Read the guide ↗':'Đọc cẩm nang ↗','phoneAction');
     link.href='cam-nang/'+(ctx.lang==='en'?'?lang=en':'')+'#'+section;link.target='_blank';link.rel='noopener';

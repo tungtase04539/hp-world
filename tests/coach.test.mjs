@@ -21,7 +21,7 @@ test('single-action events, skip chapter and replay cannot unlock deferred steps
   let s=normalize();s=transition(s,{type:'event',id:'phone',event:'app:maps'});assert.deepEqual(s.done,{});
   s=transition(s,{type:'event',id:'phone',event:'phone:home'});assert.equal(s.done.phone,'done');
   assert.deepEqual(transition(s,{type:'event',id:'phone',event:'phone:home'}),s);
-  assert.deepEqual(transition(s,{type:'event',id:'home-enter',event:'home:entered'}).done,s.done);
+  assert.deepEqual(transition(s,{type:'event',id:'keys',event:'starter:ceremony'}).done,s.done);
   const skipped=transition(s,{type:'skipChapter',chapter:0});assert.equal(STEPS.filter(x=>x.chapter===0).every(x=>skipped.done[x.id]==='skipped'),true);
   const replay=transition(s,{type:'replay',id:'phone'});assert.equal(replay.done.phone,undefined);
   assert.equal(mergeProgress(replay,s).done.phone,'done');
@@ -35,6 +35,8 @@ test('old T0–T14 migration preserves learning and never issues rewards',()=>{
     assert.equal('rewards' in s,false);
   }
   assert.equal(Object.keys(migrateLegacy({finished:true}).done).length,STEPS.length);
+  assert.equal(Object.keys(migrateLegacy({skipped:true}).done).length,STEPS.length);
+  assert.equal(migrateLegacy({step:'T12'}).done['moto-ride'],undefined,'eating T11 never proves a taxi trip');
   assert.equal(Object.keys(migrateLegacy(null,true).done).length,STEPS.length);
 });
 test('local resume, bad JSON, quota denial and isolated account keys',()=>{

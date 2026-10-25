@@ -9,7 +9,7 @@ const button=(root,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button'
 const errors={home_private:'Nhà đang khoá hoặc chưa cấp quyền.',home_full:'Nhà đã đủ khách. Thử lại sau nhé.',host_offline:'Chủ nhà chưa ở nhà.',not_in_home:'Bạn đã rời nhà hoặc được chủ nhà mời ra.',revision_conflict:'Bố trí đã thay đổi. Hãy mở lại để tải bản mới.',bad_layout:'Ô đặt bị trùng, chắn cửa hoặc nằm ngoài lưới.',occupied:'Ô này có đồ đạc.',seat_taken:'Ghế đã có người ngồi.',too_far:'Mỗi bước đi tối đa 3 ô.',network:'Chưa liên lạc được máy chủ. Hãy thử lại.',session_required:'Hãy chờ kết nối vào phố.',preset_only:'Tài khoản đang dùng câu soạn sẵn. Bấm Chào nhanh để gửi lời chào nhé.',rate_limited:'Gửi chậm lại một chút nhé.'};
 export function initHome(game) {
   const link=el('link');link.rel='stylesheet';link.href='css/home.css';document.head.append(link);
-  let room=null,view=null,overlay=null,pollTimer=null,busy=false,pending=null,account=null,online=false,solo=null,selected=FURNITURE[0].id,rotation=0,epoch=0,entering=false,appMount=0;
+  let room=null,view=null,overlay=null,pollTimer=null,busy=false,pending=null,account=null,online=false,solo=null,selected='home_plant',rotation=0,epoch=0,entering=false,appMount=0;
   const api={get active(){return !!room;},get snapshot(){return room;},render:r=>view?.render(r),hasHome:()=>true,enter,leave};game.home=api;
   function loadSolo(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&validLayout(s.layout,s.items)&&Array.isArray(s.items)&&s.items.every(i=>FURNITURE.some(f=>f.id===i)))return s;}catch{}
     return {account_id:'solo',layout:[],items:[],revision:0,access:'locked',guest_limit:0};}
@@ -34,6 +34,7 @@ export function initHome(game) {
       const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);game.interior?.adopt({render:r=>view?.render(r),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
       if(token!==epoch)return;
       api.enterMs=performance.now()-started;
+      game.resident?.signal('home:entered');
       if(online)pollTimer=setInterval(poll,1000);
     }catch(e){if(token===epoch){game.interior?.adopt(null);room=null;view?.dispose();view=null;notice(e);}}finally{if(token===epoch)entering=false;}
   }
@@ -68,7 +69,7 @@ export function initHome(game) {
     button(row,'→',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x+1,p.z);});
     peopleHost=el('div');chatHost=el('div',undefined,'homeChat');chatHost.setAttribute('aria-live','polite');panel.append(peopleHost,chatHost);
     if(online){const form=el('form',undefined,'homeRow'),input=el('input',undefined,'pc-input');input.maxLength=240;input.placeholder='Chat gần trong nhà (6 ô)';input.setAttribute('aria-label','Tin nhắn trong nhà');form.append(input);const send=el('button','Gửi','pc-btn');send.type='submit';form.append(send);const say=async text=>{try{await call('/chat',{text});input.value='';await poll();}catch(err){notice(err);}};form.onsubmit=e=>{e.preventDefault();say(input.value);};button(form,'Chào nhanh',()=>say('Xin chào!'));panel.append(form);}
-    if(room.owner===(online?account:'solo'))button(row,'Trang trí',()=>import('./phone/registry.js').then(m=>m.openPhone('home')));
+    if(room.owner===(online?account:'solo'))button(row,'Trang trí',()=>import('./phone/registry.js').then(m=>m.openPhone('home'))).dataset.coach='home.decorate';
     for(const type of ['keydown','keyup','pointerdown','pointermove','wheel'])panel.addEventListener(type,e=>e.stopPropagation());refreshPeople();
   }
   game.ui?.registerModal?.({blocking:true,isOpen:()=>!!room,close:leave});
@@ -81,9 +82,9 @@ export function initHome(game) {
       try{state=online?await call(''):solo;}catch(e){status.textContent=errors[e.message]||e.message;return;}
       if(!status.isConnected)return;
       function render(){if(mountId!==appMount)return;host.replaceChildren();host.append(el('h2','Nhà của tôi'),el('p','Một căn riêng luôn sẵn có. Không cần mua lô đất.'));
-        button(host,'Vào nhà',()=>enter());
+        button(host,'Vào nhà',()=>enter()).dataset.coach='home.enter';
         if(doors.length)button(host,'Chỉ đường đến cửa căn hộ',async()=>{const p=game.pState.pos,door=doors.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b);(await import('./map2/index.js')).setDestination({...door,label:'Cửa căn hộ'});ctx.openApp('maps');});
-        if(online){button(host,'Mua đồ nội thất',()=>ctx.openApp('wallet'));for(const invite of state.invites||[])button(host,`Ghé nhà ${invite.display_name}`,()=>enter({target:invite.owner_id}));}
+        if(online){button(host,'Mua đồ nội thất',()=>ctx.openApp('wallet',{page:'furniture'})).dataset.coach='home.furniture';for(const invite of state.invites||[])button(host,`Ghé nhà ${invite.display_name}`,()=>enter({target:invite.owner_id}));}
         else host.append(el('p','Bản chơi một mình: lưu tại máy, nội thất thử tự do.'));
         if(online){const access=el('select',undefined,'pc-input');access.setAttribute('aria-label','Quyền ghé nhà');for(const [i,label] of ['Chỉ bạn bè','Cả Hội','Ai cũng vào','Khoá'].entries()){const o=el('option',label);o.value=HOME_ACCESS[i];access.append(o);}access.value=state.access;
           const limit=el('input',undefined,'pc-input');limit.type='number';limit.min=0;limit.max=8;limit.value=state.guest_limit;limit.setAttribute('aria-label','Số khách tối đa');host.append(access,limit);
@@ -91,7 +92,7 @@ export function initHome(game) {
           for(const id of state.blocks||[])button(host,'Bỏ chặn '+id.slice(0,8),async()=>{if(await mutate({action:'unblock',target:id})){state=await call('');render();}});
           host.append(el('p','Mời bạn qua Danh bạ → Mời tới nhà. Bạn bấm “Ghé nhà” khi chủ nhà đang ở nhà.'));
         }
-        const select=el('select',undefined,'pc-input');select.setAttribute('aria-label','Chọn đồ nội thất');for(const item of FURNITURE.filter(i=>!online||state.items.includes(i.id))){const o=el('option',item.vi);o.value=item.id;select.append(o);}if(![...select.options].some(o=>o.value===selected))selected=select.options[0]?.value||'';select.value=selected;select.onchange=()=>selected=select.value;host.append(select);
+        const select=el('select',undefined,'pc-input');select.dataset.coach='home.item';select.setAttribute('aria-label','Chọn đồ nội thất');for(const item of FURNITURE.filter(i=>!online||state.items.includes(i.id))){const o=el('option',item.vi);o.value=item.id;select.append(o);}if(![...select.options].some(o=>o.value===selected))selected=select.options[0]?.value||'';select.value=selected;select.onchange=()=>selected=select.value;host.append(select);
         if(!select.options.length)host.append(el('p','Chưa có đồ nội thất. Mở Ví để mua món đầu tiên nhé.'));
         const fields=el('div'),x=el('input',undefined,'pc-input'),z=el('input',undefined,'pc-input');for(const [input,label,max] of [[x,'Ô ngang (0–11)',11],[z,'Ô dọc (0–9)',9]]){input.type='number';input.min=0;input.max=max;input.value=2;const l=el('label',label);l.append(input);fields.append(l);}host.append(fields);
         const rot=button(host,'Xoay: '+rotation*90+'°',()=>{rotation=(rotation+1)%4;rot.textContent='Xoay: '+rotation*90+'°';});
@@ -100,8 +101,9 @@ export function initHome(game) {
           const item=select.value,layout=[...state.layout.filter(p=>p.item!==item),{item,x:Number(x.value),z:Number(z.value),rotation}];
           if(!online&&!solo.items.includes(item))solo.items.push(item);
           if(!validLayout(layout,online?state.items:solo.items)){game.ui.toast(errors.bad_layout);return;}
-          if(await mutate({action:'layout',layout,revision:state.revision})){state=online?await call(''):solo;render();}
+          if(await mutate({action:'layout',layout,revision:state.revision})){state=online?await call(''):solo;if(item==='home_plant')game.resident?.signal('home:placed');render();}
         });
+        place.dataset.coach='home.place';
         place.disabled=!select.options.length;
         for(const p of state.layout){const row=el('p',`${FURNITURE.find(i=>i.id===p.item)?.vi} · (${p.x}, ${p.z}) · ${p.rotation*90}°`);button(row,'Cất đồ',async()=>{if(await mutate({action:'layout',layout:state.layout.filter(i=>i.item!==p.item),revision:state.revision})){state=online?await call(''):solo;render();}});host.append(row);}
       }render();

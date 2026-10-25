@@ -8,7 +8,7 @@ const el = (tag, cls, text) => {const n=document.createElement(tag);if(cls)n.cla
 export function createWalletApp() {
   let dispose = null;
   return { id:'wallet',title:{vi:'Ví & cửa hàng',en:'Wallet & shop'},icon:new URL('../../assets/uikit/icons/coin.svg',import.meta.url).href,order:40,solo:true,
-    mount(container,ctx) {
+    mount(container,ctx,params) {
       dispose?.();
       if(!document.querySelector('link[data-pc-economy]')) {const link=el('link');link.rel='stylesheet';link.href=css;link.dataset.pcEconomy='1';document.head.append(link);}
       const en=ctx.lang==='en', tr=(vi,enText)=>en?enText:vi, money=n=>new Intl.NumberFormat(en?'en-US':'vi-VN').format(n)+' đ';
@@ -26,7 +26,7 @@ export function createWalletApp() {
       const accountPending=pendingByNet.get(net);
       function current(){if(!alive)return false;if(!accountId || net?.economyAccountId?.()!==accountId){dispose?.();return false;}return true;}
       let saved=null;try{saved=JSON.parse(sessionStorage.getItem(pendingKey));}catch{}
-      let state=null, page='shop', busy=false, alive=true, fitting=null, selected=null, pending=accountPending?.get(accountId)??saved;
+      let state=null, page=params?.page==='furniture'?'furniture':'shop', busy=false, alive=true, fitting=null, selected=null, pending=accountPending?.get(accountId)??saved;
       if(pending?.accountId!==accountId)pending=null;
       function remember(){if(accountPending){if(pending)accountPending.set(accountId,pending);else accountPending.delete(accountId);}try{if(pending)sessionStorage.setItem(pendingKey,JSON.stringify(pending));else sessionStorage.removeItem(pendingKey);}catch{}}
       function button(parent,label,fn,name='bag') {const b=el('button','pc-btn',label);b.type='button';b.prepend(icon(name));b.addEventListener('click',fn);parent.append(b);return b;}

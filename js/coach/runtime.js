@@ -10,6 +10,8 @@ import { createWorldCoach } from './world.js';
 import { createProgress, SAVE_KEY } from './progress.js';
 import { STEPS, CHAPTERS, BY_ID } from './catalog.js';
 import { installCoachKeys } from './keys.js';
+import {stopTargets,legalStop} from './traffic.js';
+import {trafficNow} from '../traffic_rules.js';
 
 export function initResident(ctx,{legacy}={}) {
   const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('../../css/coach.css',import.meta.url).href;document.head.append(style);
@@ -23,9 +25,12 @@ export function initResident(ctx,{legacy}={}) {
   const text=s=>stepText(s,lang==='en');
   const chapters=()=>lang==='en'?EN_CHAPTERS:CHAPTERS;
   const online=()=>!!ctx.net?.online;
+  const stops=stopTargets(ctx.world.roadNet);let stopDwell=0,stopTarget=null;
   function usable(s){return s.connected&&(!s.online||online())&&(!s.id.startsWith('job-')||!!ctx.quest3Content);}
   function current(){return replay?BY_ID.get(replay):STEPS.find(s=>usable(s)&&(!progress.state.done[s.id]||online()&&progress.state.done[s.id]==='online-later'));}
   function target(s){
+    if(s.id==='red-light'){stopTarget=stops.slice().sort((a,b)=>Math.hypot(a.x-ctx.pState.pos.x,a.z-ctx.pState.pos.z)-Math.hypot(b.x-ctx.pState.pos.x,b.z-ctx.pState.pos.z))[0];return stopTarget;}
+    if(s.id==='interior-shop'||s.id==='interior-mall')return ()=>ctx.interior?.places.filter(p=>s.id==='interior-mall'?p.kind==='mall':p.kind==='shop').sort((a,b)=>Math.hypot(a.x-ctx.pState.pos.x,a.z-ctx.pState.pos.z)-Math.hypot(b.x-ctx.pState.pos.x,b.z-ctx.pState.pos.z))[0];
     if(s.target==='world.guide')return NPC_DATA.find(n=>n.id==='guide');
     if(s.target==='world.destination')return ()=>getMapInfo().destination;
     if(s.target==='world.food')return NPC_DATA.find(n=>n.id==='coba');
@@ -36,6 +41,7 @@ export function initResident(ctx,{legacy}={}) {
   }
   function button(host,text,fn,key){const b=document.createElement('button');b.type='button';b.textContent=text;if(key)b.dataset.coach=key;b.onclick=fn;host.append(b);return b;}
   function action(a){progress.act(a);dirty=true;render();}
+  function practice(id){const step=BY_ID.get(id);if(!step||!usable(step))return false;replay=id;progress.act({type:'pause',value:false});render();return true;}
   function guide(host){
     guideHost=host;host.replaceChildren();const h=document.createElement('h2');h.textContent=tr('Cẩm nang · Cư dân mới','Guide · New resident');host.append(h);
     const p=document.createElement('p');p.textContent=tr('Linh dẫn từng việc thôi. Cứ đi chơi tự do, thích thì quay lại nhé. ✓ Đã học · ↷ Đã bỏ qua · ◷ Mở khi trực tuyến · ⧖ Chờ nối tính năng','One lesson at a time. Explore freely and return whenever you like. ✓ Learned · ↷ Skipped · ◷ Online later · ⧖ Awaiting integration');host.append(p);
@@ -57,7 +63,7 @@ export function initResident(ctx,{legacy}={}) {
     button(card,tr('Bỏ qua bước','Skip step'),()=>{if(replay){replay=null;render();}else action({type:'skip',id:active.id});},'resident.skip');
     button(card,tr('Làm sau','Later'),()=>action({type:'pause',value:true}),'resident.later');
     button(card,tr('Cẩm nang','Guide'),()=>import('../phone/registry.js').then(m=>m.openPhone('resident-guide')),'resident.guide');
-    move=run=ride=0;yaw=ctx.cam.yaw;idle=0;reminded=false;
+    move=run=ride=stopDwell=0;yaw=ctx.cam.yaw;idle=0;reminded=false;
     if(active.id==='reroute'&&!getMapInfo().destination)setDestination({...NPC_DATA.find(n=>n.id==='guide'),label:'Linh · Nhà hát'});
     coach.point(target(active),{text:text(active),key:active.key,pulse:true,world:active.world});
     if(guideHost?.isConnected)guide(guideHost);
@@ -94,10 +100,11 @@ export function initResident(ctx,{legacy}={}) {
     if(move>=8)signal('move:8');if(run>=2)signal('run:2');
     const delta=Math.atan2(Math.sin(ctx.cam.yaw-yaw),Math.cos(ctx.cam.yaw-yaw));if(Math.abs(delta)>=Math.PI/4)signal('camera:45');
     const v=ctx.pState.mounted;if(v&&d<5){ride+=d;if(ride>=20)signal('ride:'+(v.type==='bike'?'bicycle':v.type));}
+    if(active?.id==='red-light'){stopDwell=dt>0&&dt<.5&&legalStop(stopTarget,{pos,yaw:ctx.pState.yaw,speed:d/dt,mounted:!!v},trafficNow())?stopDwell+dt:0;if(stopDwell>=2)signal('traffic:legal-stop');}
     if(quests.food&&!food)signal('food:eaten');food=quests.food;
   }));
-  const unregister=registerPhoneApp({id:'resident-guide',title:{vi:'Cẩm nang · Cư dân mới',en:'New resident guide'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount:guide,unmount(){guideHost=null;}});off.push(unregister);
+  const unregister=registerPhoneApp({id:'resident-guide',title:{vi:'Cẩm nang · Cư dân mới',en:'New resident guide'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_ctx,params){if(params?.step)practice(params.step);guide(host);},onParams(params){if(params?.step)practice(params.step);},unmount(){guideHost=null;}});off.push(unregister);
   let destroyed=false;onLangChange(()=>{if(!destroyed)render();});off.push(()=>{destroyed=true;});
-  ctx.coach=coach;ctx.resident={signal,get progress(){return progress;},get taskText(){return active?text(active):tr('Xong việc rồi. Đi dạo phố Cảng nhé.','All done. Enjoy a walk around Port City.');},guide,coach};
-  return {start(){started=true;progress.save();render();sync();},destroy(){for(const fn of off)fn();coach.destroy();world.destroy();card.remove();style.remove();delete ctx.resident;delete ctx.coach;}};
+  ctx.coach=coach;ctx.resident={signal,get progress(){return progress;},get taskText(){return active?text(active):tr('Xong việc rồi. Đi dạo phố Cảng nhé.','All done. Enjoy a walk around Port City.');},guide,coach,practice};
+  return {start(){started=true;progress.save();render();const lesson=new URLSearchParams(location.search).get('lesson');if(lesson)practice(lesson);sync();},destroy(){for(const fn of off)fn();coach.destroy();world.destroy();card.remove();style.remove();delete ctx.resident;delete ctx.coach;}};
 }

@@ -13,12 +13,27 @@ export function createCoach({ document:doc = document, window:win = window, worl
   function lookup(key) { return [...doc.querySelectorAll('[data-coach]')].find(el=>el.dataset.coach===key && visible(el)); }
   function resolve(target) {
     const rotate=doc.getElementById('rotateDismiss');if(visible(rotate))return rotate;
+    if(target==='quan.open'&&lookup('quan.name')&&!lookup('quan.name').value.trim())return lookup('quan.name');
+    if(target==='quan.cook'){
+      if(lookup('quan.prepare'))return lookup('quan.prepare');
+      if(lookup('quan.cook')?.disabled)return lookup('quan.ingredients');
+    }
+    if(target==='home.place'&&lookup('home.place')?.disabled)return lookup('home.furniture');
+    if(target==='home.place'&&lookup('home.item')?.value!=='home_plant'&&lookup('home.item'))return lookup('home.item');
     if(typeof target!=='string')return visible(target)?target:null;
     const exact=lookup(target);if(exact)return exact;
+    if(target==='social.mic')return lookup('social.voice');
+    if(target==='club.join')return lookup('app.club')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
+    if(target==='social.group'||target==='social.party.chat')return lookup('social.party')||lookup('social.desk');
+    if(target==='social.friend')return lookup('social.friends')||lookup('social.players');
     const hidden=[...doc.querySelectorAll('[data-coach]')].find(el=>el.dataset.coach===target);
     const group=hidden?.closest('.hud-group');
     if(group){const toggle=group.querySelector('.hud-toggle');if(visible(toggle))return toggle;}
+    if(target==='app.photo'&&(lookup('photo.camera')||lookup('photo.open')))return lookup('photo.camera')||lookup('photo.open');
     if(target.startsWith('app.'))return lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
+    if(target.startsWith('home.'))return lookup('home.decorate')||lookup('app.home')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
+    if(target.startsWith('quan.'))return lookup('quan.prepare')||lookup('quan.ingredients')||lookup('app.quan')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
+    if(target==='quest.photo')return lookup('photo.camera')||lookup('photo.save')||lookup('quest.menu')||lookup('hud.right');
     if(target.startsWith('wallet.')){const app=lookup('app.wallet');if(app)return app;const tab=lookup('wallet.shop');if(tab)return tab;return lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');}
     if(target==='map.route')return lookup('map.result')||lookup('map.search');
     if(target==='life.checkin')return lookup('life.checkin.route')||lookup('life.checkin.tab')||lookup('app.thu-vui')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');

@@ -82,6 +82,7 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
   const sendBtn = box.querySelector('#chatSendBtn');
   const hint = box.querySelector('#chatHint');
   const peopleBtn = box.querySelector('#chatPeopleBtn');
+  peopleBtn.dataset.coach='social.players';
   const phraseBtn = box.querySelector('#chatPhraseBtn');
   const phrasesEl = box.querySelector('#chatPhrases');
   const phrasesTitle = box.querySelector('#chatPhrasesTitle');

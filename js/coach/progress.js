@@ -10,7 +10,7 @@ export function migrateLegacy(legacy, returning=false) {
   state.migrated=true;
   // Completed/skipped old tutorials never force a new course. Replay is optional.
   const index=typeof legacy?.step==='number'?legacy.step:Number(String(legacy?.step||'T0').slice(1));
-  for(const s of STEPS)if(legacy?.finished||returning&&!legacy||s.legacy&&Number(s.legacy.slice(1))<index)state.done[s.id]='migrated';
+  for(const s of STEPS)if(legacy?.finished||legacy?.skipped||returning&&!legacy||s.legacy&&Number(s.legacy.slice(1))<index)state.done[s.id]='migrated';
   return state;
 }
 export function nextStep(state,{online=false}={}) { return STEPS.find(s=>s.connected&&(!state.done[s.id]||online&&state.done[s.id]==='online-later')&&(!s.online||online))||null; }

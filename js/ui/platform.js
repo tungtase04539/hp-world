@@ -15,7 +15,7 @@ const isRead=r=>{try{return localStorage.getItem(newsKey(r))==='1';}catch{return
 const markRead=r=>{try{localStorage.setItem(newsKey(r),'1');}catch{}};
 function paintNewsBadge(){const count=newsRecords.filter(r=>!isRead(r)).length;if(newsButton){newsButton.textContent=L('Tin mới','News')+(count?` (${count})`:'');newsButton.setAttribute('aria-label',L('Tin mới','News')+(count?` · ${count}`:''));}launchBadge(count);}
 let launchBadge=()=>{};
-const call=async(path,method='GET',data)=>{const r=await ctx.net.platform(path,method,data);if(!r.ok)throw Error(r.error||'network');return r.data;};
+const call=async(path,method='GET',data)=>{const r=await ctx.net.platform(path,method,data);if(!r.ok)throw Error(r.error||'network');if(path==='party'&&r.data?.members?.length>=2)ctx.resident?.signal('social:group');if(method==='POST'&&path==='party/chat')ctx.resident?.signal('social:chat');return r.data;};
 const msg=(m,error=false)=>toast(root,m,{error});
 function applySettings(v){
   settings=v;setBindings(v.keys||{});ctx.cam.sensitivity=v.cameraSensitivity||1;ctx.cam.invert=!!v.invertCamera;ctx.cam.reduceMotion=!!v.reduceMotion;
@@ -50,11 +50,11 @@ async function party(){
   if(!invites.length)body.append(el('p','pc-muted',L('Chưa có lời mời đang chờ.','No pending invitations.')));
   if(p){const lines=el('div','pc-list'),input=field(body,L('Kênh nhóm (cần liên kết Google)','Party chat (Google link required)'));body.append(el('p','pc-muted',L('Chỉ từ 16 tuổi trở lên.','Available from age 16.')),lines);
     const refresh=async()=>{const messages=await call('party/chat');lines.replaceChildren(...messages.map(m=>el('p','pc-card',`${m.display_name}: ${m.text}`)));};
-    row(body,btn(L('Gửi nhóm','Send to party'),async()=>{try{await call('party/chat','POST',{text:input.value});input.value='';await refresh();}catch(e){msg(e.message,true);}},true),btn(L('Đọc lại','Refresh'),async()=>{try{await refresh();}catch(e){msg(e.message,true);}}));
+    const send=btn(L('Gửi nhóm','Send to party'),async()=>{try{await call('party/chat','POST',{text:input.value});input.value='';await refresh();}catch(e){msg(e.message,true);}},true);send.dataset.coach='social.party.chat';input.dataset.coach='social.party.message';row(body,send,btn(L('Đọc lại','Refresh'),async()=>{try{await refresh();}catch(e){msg(e.message,true);}}));
     refresh().catch(e=>lines.replaceChildren(el('p','pc-error',L('Không đọc được kênh nhóm: ','Party chat unavailable: ')+e.message)));
   }
   const target=field(body,L('Mã tài khoản bạn bè','Friend account ID'));
-  row(body,btn(L('Mời vào nhóm','Invite'),async()=>{try{await call('party/invite','POST',{to:target.value.trim()});msg(L('Đã gửi lời mời','Invite sent'));}catch(e){msg(e.message,true);}},true));
+  const invite=btn(L('Mời vào nhóm','Invite'),async()=>{try{await call('party/invite','POST',{to:target.value.trim()});msg(L('Đã gửi lời mời','Invite sent'));}catch(e){msg(e.message,true);}},true);invite.dataset.coach='social.group';target.dataset.coach='social.party.target';row(body,invite);
   const friendsApi=ctx.net.social?.http;
   if(friendsApi?.friends&&friendsApi?.block&&friendsApi?.setPrefs){
     const area=el('section','pc-platform-friends');body.append(area);
@@ -157,11 +157,11 @@ async function show(screen){const generation=++screenGeneration;currentScreen=sc
 function shell(){
   const style=el('link');style.rel='stylesheet';style.href=new URL('../../css/platform.css',import.meta.url).href;document.head.append(style);
   root=el('div','pc-kit');document.body.append(root);
-  const launch=btn(L('Phố Cảng','Port City'),()=>{ctx.releaseKeys?.();openDialog(dialog,launch);},true);launch.classList.add('pc-platform-launch');launch.prepend(icon('map'));root.append(launch);
+  const launch=btn(L('Phố Cảng','Port City'),()=>{ctx.releaseKeys?.();openDialog(dialog,launch);},true);launch.dataset.coach='social.desk';launch.classList.add('pc-platform-launch');launch.prepend(icon('map'));root.append(launch);
   dialog=el('dialog','pc-dialog pc-platform-dialog');const title=el('h2','',L('Sổ tay Phố Cảng','Port City desk'));dialog.append(title);
   const nav=el('div','pc-platform-actions');
   const navItems=[['mail','Thư','Mail'],['party','Nhóm','Party'],['emotes','Động tác','Gestures'],['news','Tin mới','News'],['profile','Hồ sơ','Profile'],['referral','Mời bạn','Invite'],['push','Thông báo','Push'],['settings','Tuỳ chỉnh','Settings']];
-  const paintNav=()=>{nav.replaceChildren(...navItems.map(([key,vi,en])=>{const b=btn(L(vi,en),()=>show(key));if(key==='news')newsButton=b;return b;}));paintNewsBadge();};paintNav();
+  const paintNav=()=>{nav.replaceChildren(...navItems.map(([key,vi,en])=>{const b=btn(L(vi,en),()=>show(key));b.dataset.coach='social.'+(key==='party'?'party':key);if(key==='news')newsButton=b;return b;}));paintNewsBadge();};paintNav();
   dialog.append(nav);body=el('div','pc-platform-body');dialog.append(body);const close=btn(L('Đóng','Close'),()=>dialog.close());dialog.append(close);root.append(dialog);
   dialog.addEventListener('close',()=>{screenGeneration++;ctx.releaseKeys?.();});launch.addEventListener('click',()=>show('mail'));
   dialog.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable]'))e.stopPropagation();});

@@ -147,6 +147,7 @@ function build() {
   tabs.append(bN, bF);
   pp.insertBefore(tabs, pp.firstChild);
   E.tabs = tabs;
+  bF.dataset.coach='social.friends';
   const pane = mk('div', 'frPane', 'frPane');
   if (!pane) return;
   pp.appendChild(pane);
@@ -182,7 +183,7 @@ function build() {
   E.codeIn.placeholder = t('frCodeEnter');
   E.codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { try { e.preventDefault(); } catch (_) { } redeem(); } });
   E.codeGo = mk('button', 'frBtn frSend', 'frCodeGo');
-  E.codeGo.type = 'button';
+  E.codeGo.type = 'button';E.codeGo.dataset.coach='social.friend';
   lb(E.codeGo, 'chatSend');
   E.codeGo.addEventListener('click', redeem);
   r2.append(E.codeIn, E.codeGo);
@@ -634,6 +635,7 @@ async function redeem() {
   } catch (e) { showErr('teaDenied'); } finally { if (E.codeGo) E.codeGo.disabled = false; }
 }
 function doneRedeem(r) {
+  C?.resident?.signal('social:friend');
   showErr('');
   if (E.codeIn) E.codeIn.value = '';
   tst(tf('frCodeOk', { NAME: r && r.friend && r.friend.displayName ? String(r.friend.displayName) : '' }));

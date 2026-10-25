@@ -168,7 +168,7 @@ export async function init(ctx) {
     }
     button(actions, copy('Sổ nhiệm vụ · Xem tất cả', 'Quest book · Show all'), openBook);
     button(actions, copy('Chơi truyện thành phố', 'Play the city story'), openStory).dataset.storyOpen = 'menu';
-    const photoButton=button(actions, copy('Chụp ảnh Phố Cảng', 'Ph? C?ng photography'), openPhoto);photoButton.prepend(icon('camera'));photoButton.dataset.coach='quest.photo';
+    const photoButton=button(actions, copy('Chụp ảnh Phố Cảng', 'Phố Cảng photography'), openPhoto);photoButton.prepend(icon('camera'));photoButton.dataset.coach='quest.photo';
     button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
     button(actions, copy('Tắt gợi ý nhập môn', 'Turn off introduction hints'), () => { prefs(true); closeMenu(); });
     for (const id of JOB_IDS) {

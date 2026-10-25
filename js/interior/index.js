@@ -20,7 +20,7 @@ export function initInteriors(game){
   if(api.active||busy)return;if(Math.hypot(game.pState.pos.x-place.x,game.pState.pos.z-place.z)>6){game.ui.toast('Đến gần cửa rồi bấm E để vào.');return;}busy=true;const token=++epoch,started=performance.now();online=!!game.net?.online;account=online?game.net.economyAccountId():null;try{pending=JSON.parse(sessionStorage.getItem('hp3d.interior.pending.'+(account||'solo')));}catch{pending=null;}
   try{const next=online?await call({action:'join',location:place.id}):{location:place.id,cell:0,shard:0,people:[{account_id:'solo',display_name:'Bạn',x:2,z:7,cell:0}],messages:[],phone:JSON.parse(localStorage.getItem('hp3d.interior.phone.solo.v1')||'null')};if(token!==epoch)return;
    await fade(()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();for(let i=0;i<8&&game.ui.isDialogueOpen?.();i++)if(!game.ui.closeTopModal?.())break;closePhone();room={...next,place};view=cache?.id===place.id?cache.view:createRoomScene(place,game.tier);if(cache&&cache.view!==view)cache.view.dispose();cache=null;view.update(room);mount();document.body.classList.add('interiorInside');game.audio?.setInterior?.(true);});
-   if(token!==epoch)return;api.enterMs=performance.now()-started;if(online)timer=setInterval(poll,1500);
+   if(token!==epoch)return;api.enterMs=performance.now()-started;game.resident?.signal('interior:'+place.kind);if(online)timer=setInterval(poll,1500);
   }catch(err){if(token===epoch){room=null;view?.dispose();view=null;panel?.remove();panel=null;document.body.classList.remove('interiorInside');game.audio?.setInterior?.(false);if(online)game.net?.interior('',{action:'leave'},account);}game.ui.toast(err.message);}finally{busy=false;}
  }
  async function leave(){
