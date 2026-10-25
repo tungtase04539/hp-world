@@ -149,6 +149,19 @@ export function setMuted(m) {
   if (master) master.gain.value = m ? 0 : 0.55;
 }
 export function isMuted() { return muted; }
+// Original club concert phrase, aligned to server UTC beats. Reuses the master
+// bus and the player's music/mute choice; no recording or external audio source.
+let clubBeat=-1,clubMusicGain=null;
+export function clubMusic(serverAt) {
+  if(!ctx||!master||!started||muted||document.hidden||!Number.isFinite(serverAt))return;
+  const volume=fileAudio?.settings?.music??1;if(volume<=0)return;
+  const beat=Math.floor(serverAt/500);if(beat===clubBeat)return;clubBeat=beat;
+  if(!clubMusicGain){clubMusicGain=ctx.createGain();clubMusicGain.gain.value=.075;clubMusicGain.connect(master);}
+  const phrase=[220,293.665,329.628,440,391.995,329.628,293.665,261.626];
+  const frequency=phrase[((beat%phrase.length)+phrase.length)%phrase.length],t=ctx.currentTime+.025;
+  note(frequency,t,.42,'triangle',.12*volume,clubMusicGain);
+  if(beat%4===0)note(110,t,.8,'sine',.08*volume,clubMusicGain);
+}
 
 function note(freq, when, dur, type = 'triangle', vol = 1, dest = null) {
   if (!ctx) return;

@@ -7,6 +7,7 @@ import { n1Clip, n1Interval } from './n1_motion.js';
 import { outfitById } from './shared/roleplay.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { n1AssetURL, n2AssetURL, loadN1Asset } from './n1_assets.js';
+import { applyClubUniform } from './club_cosmetics.js';
 
 const templates = new Map();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -118,10 +119,14 @@ export function makeN1Player(scheme = {}) {
     solve(riderArms, [0.31, 1.28, 0.43], [1, -0.45, 0]);
     solve(riderLegs, [0.12, 0.54, 0.21], [0.1, 0, 1]);
   }
+  let clubBadge=null,clubKey='',clubUndo=null,clubGeneration=0;
+  async function updateClub(){const generation=++clubGeneration;clubUndo?.();clubUndo=null;if(!clubBadge||!root)return;const target=root,undo=await applyClubUniform(target,clubBadge);if(dead||generation!==clubGeneration||root!==target)undo();else clubUndo=undo;}
+  rig.setClubUniform=badge=>{const key=JSON.stringify(badge);if(key===clubKey)return Promise.resolve();clubKey=key;clubBadge=badge;return updateClub().catch(()=>{});};
   // Existing wardrobe meshes and non-Meshy gestures retain their procedural representation.
   // Their bones/props must remain visible until those modes end; default gameplay uses N1.
   const compatibility = () => !!((rig.outfitId() && !costume) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
   function release() {
+    clubGeneration++;clubUndo?.();clubUndo=null;
     if (!root) return;
     mixer.stopAllAction(); mixer.uncacheRoot(root); riderArms = riderLegs = riderHips = null;
     root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
@@ -153,6 +158,7 @@ export function makeN1Player(scheme = {}) {
       if (riderArms.some(pair => pair.some(b => !b))) riderArms = null;
       riderLegs = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'UpLeg'), root.getObjectByName(s + 'Leg'), root.getObjectByName(s + 'Foot'), i ? 1 : -1]);
       if (riderLegs.some(pair => pair.some(b => !b))) riderLegs = null;
+      await updateClub();
       rig.tris = 0;
       root.traverse((o) => { if (o.isMesh) rig.tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
       change(riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));

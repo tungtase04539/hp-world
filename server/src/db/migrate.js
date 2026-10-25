@@ -57,6 +57,19 @@ export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
       else await q.query('UPDATE schema_migrations SET version=$2,name=$3 WHERE version=$1', [oldVersion,newVersion,replacement.name]);
     });
   }
+  // Relocate only byte-identical D10 receipts before any old version can be reused.
+  // Keep applied_at and never execute CREATE TABLE again on an existing club DB.
+  await db.tx(async q=>{
+    await q.query('SELECT pg_advisory_xact_lock($1)', [LOCK_KEY]);
+    for(const m of list.filter(m=>/^12[0-3]_club/.test(m.name))){
+      const oldVersion=m.version-30,oldName=String(oldVersion).padStart(3,'0')+m.name.slice(3);
+      const old=await q.one('SELECT * FROM schema_migrations WHERE version=$1 AND name=$2',[oldVersion,oldName]);
+      if(!old)continue;
+      if(old.checksum!==m.checksum)throw new Error(`migrate: legacy checksum mismatch ${oldName}`);
+      if(await q.one('SELECT 1 FROM schema_migrations WHERE version=$1',[m.version]))throw new Error(`migrate: relocation target occupied ${m.name}`);
+      await q.query('UPDATE schema_migrations SET version=$1,name=$2 WHERE version=$3',[m.version,m.name,oldVersion]);
+    }
+  });
   const applied = [];
   for (const m of list) {
     const done = await db.tx(async (q) => {

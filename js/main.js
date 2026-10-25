@@ -42,6 +42,8 @@ import * as gamehooks from './gamehooks.js';
 import { initDot1Early, initDot1 } from './dot1.js';
 import { initDemoFeedback } from './demo_feedback.js';
 import { initDevicePhone } from './ui/device_phone.js';
+import { initClubs, registerClubPhone } from './club_app.js';
+import { registerPhoneApp } from './phone/registry.js';
 import { installDemoDiagnostics } from './demo_diagnostics.js';
 // Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
 import { initDot2Early, initDot2 } from './dot2.js';
@@ -798,6 +800,7 @@ const gameCtx = {
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
 installPhoneApps();
+registerClubPhone(registerPhoneApp);
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
 initDot1(gameCtx);
@@ -811,6 +814,7 @@ else if (net) {
 }
 initDevicePhone({ pState, releaseKeys });
 initEconomy(gameCtx);
+initClubs(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
 let quest3UI = null;
 let quest3Go;

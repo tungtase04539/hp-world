@@ -1,0 +1,31 @@
+// Account-scoped unresolved commands survive phone unmount and page reload.
+// Only economic payloads enter storage; never tokens or player-authored text.
+const memory=new Map(),durable=new Set(['donate','rent','upgrade','buy']);
+const key=id=>`hp3d.club.pending.v1:${id}`;
+export function clubPending(id,storage=globalThis.localStorage){
+ if(!id)return null;
+ if(memory.has(id))return memory.get(id);
+ const raw=storage?.getItem(key(id));if(!raw)return null;
+ const body=JSON.parse(raw);
+ if(!durable.has(body.kind)||typeof body.reqId!=='string')throw Error('pending_storage');
+ memory.set(id,body);return body;
+}
+export function saveClubPending(id,body,storage=globalThis.localStorage){
+ if(!id||clubPending(id,storage))throw Error('pending_request');
+ if(durable.has(body.kind)){
+  if(!storage)throw Error('pending_storage');
+  // Whitelist fields; do not accidentally persist new command metadata.
+  const fields={donate:['amount'],rent:['front'],upgrade:[],buy:['item']}[body.kind];
+  body=Object.fromEntries(['reqId','kind',...fields].map(k=>[k,body[k]]));
+  storage.setItem(key(id),JSON.stringify(body));
+ }
+ memory.set(id,body);return body;
+}
+export function clearClubPending(id,reqId,storage=globalThis.localStorage){
+ if(clubPending(id,storage)?.reqId!==reqId)return;
+ storage?.removeItem(key(id));memory.delete(id);
+}
+export function clubItemLabel(id,en=false){
+ const season=/^season-(\d+)-title$/.exec(id);
+ return season?(en?`Season ${season[1]} title`:`Danh hiệu mùa ${season[1]}`):id;
+}

@@ -30,7 +30,7 @@ export function deferEconomy(q,job,flow,source,amount,transactions=1){
  prior.transactions+=transactions;prior.amount+=amount;q.economy.set(key,prior);return true;
 }
 
-async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant') {
+export async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant') {
   assert(typeof key === 'string' && KEY.test(key), 'bad_idempotency_key');
   assert(typeof source === 'string' && ID.test(source), 'bad_source');
   assert(int(amount, -1_500_000, 1_500_000) && amount !== 0, 'bad_amount');
