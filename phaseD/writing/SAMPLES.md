@@ -311,3 +311,32 @@
 
 - Trước: This broom fits my grip. Easier on the hands after a morning’s sweeping.
 - Sau: This broom fits my grip. Easier on the hands when I sweep for hours.
+
+## W-FIX-3 · Mẫu bổ sung sau vòng soát 3
+
+Đối chiếu bản trước vòng sửa `5c0329d0`.
+
+### V3-001 · Đúng người sang hỏi
+
+- Trước: Chú hỏi bác Trực về cách khâu thôi. Không bắt bác nhớ cả người từng đi ngang lối này.
+- Sau: Cháu hỏi bác Trực về cách khâu thôi nhé. Không cần bắt bác nhớ cả người từng đi ngang lối này.
+
+### V3-006 · Lời kết nhận đúng việc vừa nói
+
+- Trước: Cảm ơn nhé, hẹn gặp lại.
+- Sau: Vâng, bác lau kẹp đi, cháu ngồi đợi.
+
+### V3-011 · Bio bác Nghiêm
+
+- Trước: Người phân loại thư đã nghỉ; cẩn thận, hài khô. Hay nói “để bác kiểm”; luôn chừa phong bì mở tới khi chắc nơi nhận.
+- Sau: Bác Nghiêm đã nghỉ việc phân thư. Bác cẩn thận, hay bảo “để bác kiểm”, giữ phong bì mở đến khi chắc nơi nhận. Thỉnh thoảng bác đùa một câu tỉnh bơ.
+
+### V3-021 · Giữ đủ ý về khách muộn
+
+- Trước: Keep the seat beside the desk and clear of arriving passengers.
+- Sau: Put the seat beside the desk, leaving room for passengers getting off the train. Late arrivals will have somewhere to rest too.
+
+### Rà thêm · Bio chị Thảo
+
+- Trước: Thợ gấp hoa giấy; nhanh nhẹn, hay đùa về đồ mình làm. Thường bảo “để chị xoay lại”; vừa nói vừa vuốt nếp giấy.
+- Sau: Chị Thảo gấp hoa giấy, tay làm thoăn thoắt, miệng hay đùa về món vừa gấp. “Để chị xoay lại”, chị bảo rồi vuốt nếp giấy.

@@ -16,7 +16,7 @@ const check=(a,b,where)=>{
  assert.ok([...b].length<=280,`${where}: over 280 characters`);
  if(a!==b)changed.push({where,before:a,after:b,characters:[...b].length});
 };
-for(const file of [...['main','side','daily','weekly','season','collections','dialogues','jobs'].map(name=>`content/dot3q/${name}.json`),'content/npc4/expand.json','content/npc4/voice_manifest.json']){
+for(const file of [...['main','side','daily','weekly','season','collections','dialogues','jobs'].map(name=>`content/dot3q/${name}.json`),'content/dot3q/npcs.json','content/npc4/expand.json','content/npc4/voice_manifest.json']){
  const walk=(a,b,path)=>{
   assert.equal(typeof a,typeof b,path);
   if(a&&typeof a==='object'){
@@ -38,6 +38,13 @@ for(const file of ['js/npc_talk_data.js','js/npcs.js','js/landmarks.js','js/i18n
   assert.ok(before&&after,'Missing club reminder template');
   check(before,after,`${file}:reminder`);
   a=a.replace(reminder,'<REMINDER>');b=b.replace(reminder,'<REMINDER>');
+ }
+ if(file==='js/phone/apps.js'){
+  const task=/`[^`]*\$\{name\(active\.title,lang\)\|\|active\.id\}[^`]*`/g;
+  const before=[...a.matchAll(task)],after=[...b.matchAll(task)];
+  assert.equal(before.length,2);assert.equal(after.length,2);
+  for(let i=0;i<2;i++)check(before[i][0],after[i][0],`${file}:activeTask${i}`);
+  a=a.replace(task,'<ACTIVE_TASK>');b=b.replace(task,'<ACTIVE_TASK>');
  }
  const at=[...a.matchAll(literals)],bt=[...b.matchAll(literals)];
  assert.equal(at.length,bt.length,`${file}: literal count changed`);

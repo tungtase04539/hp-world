@@ -144,7 +144,7 @@ export const LANDMARKS = [
     },
     fact: {
       vi: '💡 Mặt tiền có nhiều chi tiết nhỏ; ngắm từ dưới tán cây sẽ dễ thấy toàn cảnh hơn.',
-      en: '💡 There are small details across the facade; the trees offer a useful spot for a wider view.',
+      en: '💡 To take in the facade and its small details, try looking from beneath the trees.',
     },
   },
   {
@@ -336,7 +336,7 @@ export const LANDMARKS = [
     },
     fact: {
       vi: '💡 Khu phố quanh đây có nhiều công sở từ thời Pháp.',
-      en: '💡 Several buildings in the surrounding quarter date from the French period.',
+      en: '💡 Several government office buildings in this quarter date from the French period.',
     },
   },
   {

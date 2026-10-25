@@ -529,11 +529,11 @@
       "phase": "personal",
       "title": {
         "vi": "Người giữ chuyện · Áo vá để mặc tiếp",
-        "en": "Story keeper · A coat to wear again"
+        "en": "Story keeper · A shirt to wear again"
       },
       "summary": {
         "vi": "Xong chuyện “Áo vá để mặc tiếp”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
-        "en": "Finish “A coat to wear again”, then collect a keepsake title at the desk."
+        "en": "Finish “A shirt to wear again”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "truc_so"
@@ -554,7 +554,7 @@
           },
           "text": {
             "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Áo vá để mặc tiếp”.",
-            "en": "Visit the desk for your “A coat to wear again” title."
+            "en": "Visit the desk for your “A shirt to wear again” title."
           }
         }
       ],

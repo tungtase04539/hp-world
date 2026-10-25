@@ -119,7 +119,7 @@ const occupations = {
   '20': [
     ['Trước chuyến đi mình kiểm tàu kỹ lắm.', 'I check the boat carefully before each trip.'],
     ['Áo phao vừa người thì mặc dễ chịu hơn.', 'A well-fitted life jacket is more comfortable.'],
-    ['Bạn xem lối lên tàu rồi đi chậm nhá.', 'Watch the boarding path and take your time.'],
+    ['Bạn xem lối lên tàu rồi đi chậm nhá.', 'Watch your step as you board. Take it slowly.'],
     ['Tôi cuộn dây sang bên rồi, lối boong đi thoáng đấy.', 'I’ve coiled the ropes aside. The deck passage is clear.'],
     ['Mỗi chuyến về lại có chuyện. Kể hết chắc lỡ chuyến sau.', 'Every trip brings a story. Tell them all and I’d miss the next sailing.']],
   '21': [
@@ -138,7 +138,7 @@ const occupations = {
     ['Mình đang soạn vài câu hỏi cho lớp.', 'I am preparing a few questions for class.'],
     ['Soạn bài xong mới nhớ hết phấn. Lại phải tìm hộp khác.', 'Lesson’s ready, and now I remember we’re out of chalk. Time to find another box.'],
     ['Có hình vẽ dễ hiểu hơn nhỉ. Mình đang sửa lại bài cho lớp.', 'Pictures help, don’t they? I’m reworking something for class.'],
-    ['Cuốn vở gọn nhìn cũng vui mắt nhể.', 'A tidy notebook is pleasing to look at.'],
+    ['Vở gọn gàng thế này, nhìn cũng thích nhể.', 'Nice to see a notebook this tidy.'],
     ['Giờ nghỉ mình tranh thủ đi vài bước.', 'I take a short walk during the break.']],
   '24': [
     ['Ngồi bàn cả buổi, ra đi mấy bước cho giãn lưng.', 'Been at my desk for hours. A little walk to stretch my back.'],
@@ -171,7 +171,7 @@ const occupations = {
     ['Kim mình cất trong hộp cho an toàn.', 'I keep the needles safely in a box.'],
     ['Bạn thích túi áo sâu hơn chút à?', 'Would you like the pocket a little deeper?']],
   '29': [
-    ['Góc này có bóng cây dịu mắt nhể.', 'The tree shade looks gentle from this angle.'],
+    ['Góc này có bóng cây dịu mắt nhể.', 'The shade under the trees looks lovely from here.'],
     ['Bạn muốn chụp ngang hay dọc?', 'Would you like a landscape or portrait shot?'],
     ['Mình lau kính máy trước đã nhá.', 'Let me clean the lens first.'],
     ['Để mình xem ảnh có rung không đã.', 'Let me check the shot for blur.'],
@@ -296,7 +296,7 @@ export const COMMON_TALK = [
   ['Tối rồi, đi lối có đèn nhá.', 'It is evening. Take a well-lit path.', { period: 'evening' }],
   ['Tối rồi mới rảnh ngồi chuyện trò thế này.', 'Evening at last. Finally time to sit and talk.', { period: 'evening' }],
   ['Muộn rồi đấy, mai mình chuyện tiếp nhé.', 'Getting late. Let’s pick this up tomorrow.', { period: 'late' }],
-  ['Giờ này nói khẽ cho phố yên nhá.', 'Let us speak softly at this late hour.', { period: 'late' }],
+  ['Giờ này nói khẽ cho phố yên nhá.', 'Keep your voice down a little. It’s late.', { period: 'late' }],
   ['Nắng đấy, đứng chỗ râm cùng mình nhé.', 'It is sunny. Join me in the shade.', { weather: 'sunny' }],
   ['Mưa rồi, tìm mái hiên trú một lát nhá.', 'Rain’s started. Best find a porch for a bit.', { weather: 'rain' }],
   ['Gió lên đấy, giữ đồ cho chắc nhé.', 'The wind is picking up. Hold your things securely.', { weather: 'wind' }],

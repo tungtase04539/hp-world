@@ -510,8 +510,8 @@
             {
               "id": "thanks",
               "text": {
-                "vi": "Cảm ơn nhé, hẹn gặp lại.",
-                "en": "Thank you. See you soon."
+                "vi": "Cháu cảm ơn bác, cháu sang hỏi chị Thảo đây.",
+                "en": "Thank you. I’ll go and ask Ms. Thao."
               }
             }
           ]
@@ -769,8 +769,8 @@
             {
               "id": "thanks",
               "text": {
-                "vi": "Cảm ơn nhé, hẹn gặp lại.",
-                "en": "Thank you. See you soon."
+                "vi": "Cháu cảm ơn chị. Cháu mang trang này sang chú Lộc nhé.",
+                "en": "Thank you. I’ll take this page to Mr. Loc."
               }
             }
           ]
@@ -985,8 +985,8 @@
           "id": "reply_b",
           "speakerId": "loc_ho",
           "text": {
-            "vi": "Chú hỏi bác Trực về cách khâu thôi. Không bắt bác nhớ cả người từng đi ngang lối này.",
-            "en": "I will ask Mr. Truc about his stitching. No need to make him identify every passerby."
+            "vi": "Cháu hỏi bác Trực về cách khâu thôi nhé. Không cần bắt bác nhớ cả người từng đi ngang lối này.",
+            "en": "Ask Mr. Truc about his stitching. No need to make him identify every passerby."
           },
           "options": [
             {
@@ -1028,8 +1028,8 @@
             {
               "id": "thanks",
               "text": {
-                "vi": "Cảm ơn nhé, hẹn gặp lại.",
-                "en": "Thank you. See you soon."
+                "vi": "Vâng, cháu sang Chợ Sắt đây.",
+                "en": "I’ll head over to Chợ Sắt, then."
               }
             }
           ]
@@ -1287,8 +1287,8 @@
             {
               "id": "thanks",
               "text": {
-                "vi": "Cảm ơn nhé, hẹn gặp lại.",
-                "en": "Thank you. See you soon."
+                "vi": "Vâng, bác lau kẹp đi, cháu ngồi đợi.",
+                "en": "I’ll wait here while you clean the clip."
               }
             }
           ]
@@ -1546,8 +1546,8 @@
             {
               "id": "thanks",
               "text": {
-                "vi": "Cảm ơn nhé, hẹn gặp lại.",
-                "en": "Thank you. See you soon."
+                "vi": "Cháu cảm ơn bác. Cháu đi tìm hai trang còn lại nhé.",
+                "en": "Thank you. I’ll go and look for pages 5 and 6."
               }
             }
           ]
@@ -1639,8 +1639,8 @@
             {
               "id": "listen",
               "text": {
-                "vi": "Cháu muốn biết hai tờ đang nằm ở đâu.",
-                "en": "I would like to know where the two sheets are."
+                "vi": "Vâng, bác có bản chép thì cho cháu xem với.",
+                "en": "Could I see your copy, please?"
               },
               "next": "notice"
             }
@@ -1805,8 +1805,8 @@
             {
               "id": "thanks",
               "text": {
-                "vi": "Cảm ơn nhé, hẹn gặp lại.",
-                "en": "Thank you. See you soon."
+                "vi": "Vâng, cháu cầm nhẹ thôi. Cháu sang chú Lộc đây.",
+                "en": "I’ll be careful with it. I’m off to see Mr. Loc."
               }
             }
           ]
@@ -2064,8 +2064,8 @@
             {
               "id": "thanks",
               "text": {
-                "vi": "Cảm ơn nhé, hẹn gặp lại.",
-                "en": "Thank you. See you soon."
+                "vi": "Vâng, cháu nhắn mọi người hẹn ở Nhà hát lớn.",
+                "en": "I’ll tell everyone we’re meeting at Nhà hát lớn."
               }
             }
           ]
@@ -4755,7 +4755,7 @@
           "speakerId": "man_ga",
           "text": {
             "vi": "Ghế để sát cạnh bàn, chừa lối khách xuống tàu. Tới muộn cũng có chỗ nghỉ chân.",
-            "en": "Keep the seat beside the desk and clear of arriving passengers."
+            "en": "Put the seat beside the desk, leaving room for passengers getting off the train. Late arrivals will have somewhere to rest too."
           },
           "options": [
             {
@@ -4835,7 +4835,7 @@
           "speakerId": "thao_hoa",
           "text": {
             "vi": "Thiệp treo ngang tầm mắt. Người đi qua mở được mà không phải kéo cả bó dây.",
-            "en": "Hang the card within easy reach so it opens without pulling the whole tie."
+            "en": "Hang the card at eye level so passers-by can open it without tugging on the whole bundle of ties."
           },
           "options": [
             {
@@ -5075,7 +5075,7 @@
           "speakerId": "binh_giao",
           "text": {
             "vi": "Trải dây cho phẳng rồi mới xem mẫu buộc. Một chỗ xoắn nhỏ cũng che mất nét vẽ.",
-            "en": "Flatten the cloth tie before reading its knot sample; a twist can hide the drawing."
+            "en": "Lay the cloth tie flat before looking at the knot diagram. Even a small twist can hide a line."
           },
           "options": [
             {

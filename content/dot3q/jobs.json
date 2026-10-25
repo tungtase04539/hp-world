@@ -168,7 +168,7 @@
       "phase": "personal",
       "title": {
         "vi": "Chở khách trong phố cấp 1",
-        "en": "Carry a city passenger level 1"
+        "en": "Passenger ride · level 1"
       },
       "summary": {
         "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 1.",
@@ -220,7 +220,7 @@
       "phase": "personal",
       "title": {
         "vi": "Chở khách trong phố cấp 5",
-        "en": "Carry a city passenger level 5"
+        "en": "Passenger ride · level 5"
       },
       "summary": {
         "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 5.",
@@ -282,7 +282,7 @@
       "phase": "personal",
       "title": {
         "vi": "Chở khách trong phố cấp 10",
-        "en": "Carry a city passenger level 10"
+        "en": "Passenger ride · level 10"
       },
       "summary": {
         "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 10.",

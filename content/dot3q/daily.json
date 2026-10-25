@@ -895,7 +895,7 @@
           },
           "text": {
             "vi": "Ghế để sát cạnh bàn, chừa lối khách xuống tàu. Tới muộn cũng có chỗ nghỉ chân.",
-            "en": "Keep the seat beside the desk and clear of arriving passengers."
+            "en": "Put the seat beside the desk, leaving room for passengers getting off the train. Late arrivals will have somewhere to rest too."
           },
           "anyOf": [
             {
@@ -1039,7 +1039,7 @@
           },
           "text": {
             "vi": "Thiệp treo ngang tầm mắt. Người đi qua mở được mà không phải kéo cả bó dây.",
-            "en": "Hang the card within easy reach so it opens without pulling the whole tie."
+            "en": "Hang the card at eye level so passers-by can open it without tugging on the whole bundle of ties."
           },
           "anyOf": [
             {
@@ -1471,7 +1471,7 @@
           },
           "text": {
             "vi": "Trải dây cho phẳng rồi mới xem mẫu buộc. Một chỗ xoắn nhỏ cũng che mất nét vẽ.",
-            "en": "Flatten the cloth tie before reading its knot sample; a twist can hide the drawing."
+            "en": "Lay the cloth tie flat before looking at the knot diagram. Even a small twist can hide a line."
           },
           "anyOf": [
             {

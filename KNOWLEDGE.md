@@ -1731,6 +1731,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ### Giọng văn · WRITE-A (26/10/2026)
 
+- **2026-10-26 W-FIX-3 (giọng văn):** Lint `tools/qa/writing_content.mjs` kiểm thêm bio NPC và template nhắc nhiệm vụ active, giữ biểu thức tên/ID. Arcade chọn ngôn ngữ từ document; gọi xe dùng ctx.lang, giữ nguyên reason động từ game. Không đổi luật chơi, xác suất, thưởng hay nhập môn.
+
 - W-FIX-2: sửa V2-001–039 và rà bản sao/lời kết cảnh liền kề. `writing_content.mjs` kiểm thêm `js/life2.js`; câu nhắc Hội dùng template literal được kiểm riêng biến/Unicode/độ dài trước khi so phần code bất biến. Giữ riêng summary cảnh mang mẫu cúc và cảnh chụp áo dù EN cũ trùng nhau. Báo cáo: `phaseD/writing/W_REVIEW_2.md`, mục Đã sửa.
 
 - W-FIX-1: sửa 78 mục vòng soát 1, đồng bộ VI/EN và hook N4; sửa thêm đáp theo đồ vật/việc ở chương 4–6. `speakerId` có thể đổi giữa cảnh (4.1 mở bằng Mận nhưng reply_a/reply_b do Trực nói), phải kiểm từng node trước khi đổi xưng hô. Lint `writing_content.mjs` nay kiểm thêm `js/shared/life2.js`; `js/ui/story3.js` kiểm diff riêng vì bộ tách literal đơn giản không đọc được dấu nháy trong comment. Báo cáo: `phaseD/writing/W_REVIEW_1.md`, mục Đã sửa.

@@ -47,7 +47,7 @@ function entries(game,solo,onlineFriends=[],lang='vi') {
 function taskHint(game,lang='vi') {
   const en=lang==='en';
   const q3=game?.questPhoneData?.();const active=(q3?.catalog||[]).find(q=>(q3.progress||[]).some(p=>p.questId===q.id&&p.status==='active'));
-  if(active)return en?`Your task, ${name(active.title,lang)||active.id}, is waiting. Check the notebook for your destination.`:`Việc ${name(active.title,lang)||active.id} đang chờ đấy. Mở sổ tay xem điểm đến nhá.`;
+  if(active)return en?`You’re working on ${name(active.title,lang)||active.id}. Check your notebook to see where to go next.`:`Việc ${name(active.title,lang)||active.id} đang chờ đấy. Mở sổ tay xem điểm đến nhá.`;
   if(quests.flowers<quests.FLOWER_GOAL)return en?'Fallen flamboyant flowers are scattered around the square. Pick up a few more.':'Quanh quảng trường có hoa phượng rơi đấy. Nhặt thêm mấy bông nhá.';
   if(!quests.food)return en?'Hungry? Try a nearby food stall.':'Ăn gì chưa? Ghé một hàng ăn gần đây thử xem.';
   if(quests.discovered.size<quests.LANDMARK_GOAL)return en?'Open the map to find more landmarks around town.':'Mở bản đồ tìm thêm địa danh nhé, quanh phố còn nhiều chỗ hay.';
