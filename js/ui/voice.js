@@ -12,7 +12,8 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
   let snapshot = voice.snapshot(), friendRows = [], lastPeers = '';
   const run = fn => () => Promise.resolve(fn()).catch(() => {});
   toggle.onclick = run(async () => { panel.hidden = !panel.hidden; if (!panel.hidden) { const r = await friends(); friendRows = r?.ok ? r.friends || [] : []; renderFriends(); } });
-  mic.onclick = run(() => snapshot.microphone ? voice.disable() : voice.enable());
+  toggle.dataset.coach='social.voice';mic.dataset.coach='social.mic';
+  mic.onclick = run(async () => {if(snapshot.microphone){voice.disable();return;}if(await voice.enable())document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event:'social:mic'}}));});
   prox.box.onchange = run(async () => { if (prox.box.checked && !await voice.enable()) prox.box.checked = false; voice.proximity(prox.box.checked); });
   auto.box.onchange = () => voice.automatic(auto.box.checked); dnd.box.onchange = () => voice.dnd(dnd.box.checked);
   accept.onclick = run(() => voice.answer()); end.onclick = () => voice.hangup();

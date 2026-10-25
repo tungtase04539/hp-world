@@ -91,6 +91,7 @@ export function initDemoFeedback(ctx) {
     return n;
   };
   function open() {
+    ctx.resident?.signal('feedback:open');
     releaseKeys();
     if (panel.open) panel.close(); panel.replaceChildren();
     const title=el('h2',copy('Góp ý Phố Cảng','Phố Cảng feedback'),panel);

@@ -1,0 +1,21 @@
+✔ hint stays inside every requested viewport, including orientation changes and edge controls (4.8986ms)
+✔ offscreen and behind-camera targets intersect the viewport edge without NaN (5.4889ms)
+✔ single-action events, skip chapter and replay cannot unlock deferred steps or duplicate completion (14.9225ms)
+✔ old T0–T14 migration preserves learning and never issues rewards (10.8476ms)
+✔ NPC practice remains visibly distinct from real completion and cannot replace it during merge (1.3706ms)
+✔ local resume, bad JSON, quota denial and isolated account keys (6.7024ms)
+✔ full target course is 55–60 minutes and IDs/events are permanent and unique (4.5942ms)
+✔ stop lesson uses a real signal stripe, red phase, incoming direction, elevation and a stopped vehicle (1.6246ms)
+✔ real 3D projection, marker lifecycle and route overlay use the existing camera and path (5.6321ms)
+✔ VI and EN keys and interpolation slots match (4.6403ms)
+✔ landmark labels retain their Vietnamese names in EN (188.9439ms)
+✔ player-facing copy uses accented place names (637.6091ms)
+✔ phone contact, call and quest labels have EN paths (1.1661ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1438.1795

@@ -37,6 +37,12 @@ test('D3-24: quest HTTP uses resolved session token; pending intent stays quiet,
       return response(200,{accessToken:'resolved-access-token',accessExpiresIn:900,refreshToken:'refresh-two',account});
     }
     if(path==='/v1/join')return response(200,{ticket:'ticket',serverTime:Date.now(),spawnHint:{id:'ga'}});
+    if(path==='/v1/resident')return response(200,{progress:{version:1,done:{}},analyticsConsent:false});
+    if(path==='/v1/resident/cohort'){
+      assert.equal(init.headers?.authorization,'Bearer resolved-access-token');
+      assert.deepEqual(JSON.parse(init.body),{});
+      return response(200,{members:[],npc:true});
+    }
     if(path.startsWith('/v1/quest3/')){
       requests.push({path,authorization:init.headers?.authorization,body:init.body&&JSON.parse(init.body)});
       if(init.headers?.authorization!=='Bearer resolved-access-token')return response(401,{error:'unauthorized'});
@@ -59,6 +65,10 @@ test('D3-24: quest HTTP uses resolved session token; pending intent stays quiet,
   try{
     feed({t:'welcome',netId:7,serverTime:Date.now(),dayEpoch:0,dayLength:1440,spawn:{x:0,z:0,yaw:0},resumed:false});
     assert.equal(net.quest3.enabled(),false,'WELCOME alone cannot grant quest capability');
+    assert.equal((await net.quest3.resident()).ok,true,'learning preferences do not require the legacy quest capability');
+    assert.equal((await net.quest3.residentCohort()).data.npc,true,'cohort uses resolved access without legacy quest capability');
+    assert.equal((await net.quest3.residentCohort('another-account')).error,'account_changed');
+    assert.equal((await net.quest3.resident({version:1,done:{}},undefined,'another-account')).error,'account_changed');
     feed({t:'event',type:EVENT.QUEST_CAPS,args:[1,3]});
     await until(()=>net.quest3.state()?.revision===3);
     assert.equal(net.quest3.enabled(),true);

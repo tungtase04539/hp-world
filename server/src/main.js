@@ -46,6 +46,7 @@ import * as moderation from './api/moderation.js';
 import * as netprobe from './api/netprobe.js';
 import * as telemetry from './api/telemetry.js';
 import * as quest3World from './game/quest3_world.js';
+import * as resident from './api/resident.js';
 import * as quest3 from './api/quest3.js';
 import * as jobs3 from './api/jobs3.js';
 import * as economy from './api/economy.js';
@@ -91,6 +92,7 @@ export const FEATURES = Object.freeze([
   ['api/netprobe', netprobe],
   ['api/telemetry', telemetry],
   ['api/quest3', quest3],
+  ['api/resident', resident],
   ['api/jobs3', jobs3],
   ['api/economy', economy],
   ['api/life', life],

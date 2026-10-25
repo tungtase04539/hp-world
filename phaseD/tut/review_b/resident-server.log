@@ -1,0 +1,12 @@
+✔ resident DB resume, consent revocation, concurrent merge, no monetary writes and cascade erasure (1948.5648ms)
+✔ newcomer cohort requires opt-in, live age-compatible peers at the same stage and no block in either direction (2.502ms)
+✔ resident real HTTP: authentication, account isolation, input limits and idempotent learning save (2407.9226ms)
+✔ resident cohort real HTTP/WS: opt-in, same phase, blocked eligibility and bounded input (2247.0764ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5377.5335

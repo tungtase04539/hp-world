@@ -41,7 +41,7 @@ export function initLife2(game){
    if(!pending){pending={accountId,body:{action,item,requestId:crypto.randomUUID(),...extra}};remember();}
    const r=await game.net.life2(pending.body,accountId);if(!r.ok){if(r.status&&r.status<500){pending=null;remember();}issue(({insufficient_funds:tr('Chưa đủ tiền trong túi.','Not enough money.'),market_required:tr('Ghé chợ Tam Bạc đã nhá.','Go to Tam Bạc market first.'),riverbank_required:tr('Ra đúng bờ kè mới câu được.','Go to the riverbank to fish.'),gear_required:tr('Thiếu đồ rồi, ghé chợ nhé.','You need gear from the market.'),daily_cap:tr('Hôm nay bán vừa đủ rồi, để mai tiếp.','You have reached today’s fish sales limit.'),position_unavailable:tr('Đợi nhân vật đứng yên trên bờ một lát.','Wait on the bank for your position to sync.')})[r.error]||tr(`Chưa xong: ${r.error}`,`Could not complete: ${r.error}`));return null;}
    pending=null;remember();
-   await refresh();return r.data;
+   await refresh();if(action==='stamp')game.resident?.signal('life:checkin');if(action==='reel'&&r.data?.caught)game.resident?.signal('life:activity');return r.data;
   }
   const today=vnDay();if(state.daily.day!==today)state.daily={day:today,earned:0};
   let out={action,item};
@@ -64,7 +64,7 @@ export function initLife2(game){
    const spot=CHECKINS.find(x=>x.id===item);if(!spot||!near(p(),spot,12)||spot.night&&day()>=6&&day()<18)return issue(tr('Đứng đúng chỗ và đúng giờ đã nhá.','Stand at the right spot at the right time.')),null;
    if(!state.stamps.includes(item))state.stamps.push(item);
   }else if(action==='kite')return out;
-  saveLocal();render();return out;
+  saveLocal();render();if(action==='stamp')game.resident?.signal('life:checkin');if(action==='reel'&&out.caught)game.resident?.signal('life:activity');return out;
  }
  const fishGroup=new THREE.Group(),kiteGroup=new THREE.Group();fishGroup.name='life2_fishing';kiteGroup.name='life2_kites';game.scene.add(fishGroup,kiteGroup);
  // Small ambient company uses the same humanoid rig as the local crowd; poses are authored here.
@@ -103,7 +103,7 @@ export function initLife2(game){
  function section(title){root.append(box('h3',title));}
  function render(){if(!root?.isConnected)return;root.replaceChildren();notice=box('p','','life2-notice');notice.setAttribute('role','status');root.append(box('h2',tr('Thú vui phố Cảng','Harbour City Leisure')),notice);
   if(current()&&pending?.accountId===game.net.economyAccountId?.())button(root,tr('Thử lại giao dịch đang chờ','Retry pending transaction'),()=>command(pending.body.action,pending.body.item));
-  const tabs=box('nav',null,'life2-tabs');root.append(tabs);for(const [id,label] of [['fish',tr('Câu cá','Fishing')],['kite',tr('Thả diều','Kites')],['photo','Check-in']])button(tabs,label,()=>{if(id!=='kite'&&kiteId)stopKite();active=id;render();});
+  const tabs=box('nav',null,'life2-tabs');root.append(tabs);for(const [id,label] of [['fish',tr('Câu cá','Fishing')],['kite',tr('Thả diều','Kites')],['photo','Check-in']])button(tabs,label,()=>{if(id!=='kite'&&kiteId)stopKite();active=id;render();}).dataset.coach=id==='photo'?'life.checkin.tab':'life.tab.'+id;
   root.append(box('p',current()?tr('Đồ và dấu được giữ trên máy chủ.','Gear and stamps are saved on the server.'):tr(`Túi solo · ${money(state.coins)}`,`Solo bag · ${money(state.coins)}`),'phoneMuted'));
   if(active==='fish'){
    section(tr('Câu ở bờ kè, bến sông','Fish at riverbanks and landings'));root.append(box('p',tr('Chỉ câu trên sông Cấm, Lạch Tray, Tam Bạc. Hồ cảnh quan trong phố để ngắm thôi nhé. Ngồi cạnh nhau thì cứ trò chuyện gần.','Fish only on the Cấm, Lạch Tray and Tam Bạc rivers. City ponds are for viewing. Chat nearby while fishing together.')));
@@ -121,7 +121,7 @@ export function initLife2(game){
    if(!nearest(KITE_FIELDS,85))nav(tr('Chỉ đường tới bãi thả','Directions to kite field'),KITE_FIELDS[0]);
   }else{
    section(tr(`Dấu check-in · ${stamps().length}/${CHECKINS.length}`,`Check-in stamps · ${stamps().length}/${CHECKINS.length}`));root.append(box('p',tr('Đứng đúng chỗ sẽ hiện gợi ý khung hình. Ảnh lưu trên máy của bạn, không tải lên đâu.','Stand at the spot for a framing tip. Photos stay on your device and are never uploaded.')));
-   for(const spot of CHECKINS){const row=box('article',null,'life2-card pc-card'),here=near(p(),spot,12);row.append(box('strong',`${stamps().includes(spot.id)?'✓ ':'◇ '}${name(spot)}`));if(here){row.append(box('small',lang==='en'?spot.frameEn:spot.frame));if(spot.night&&day()>=6&&day()<18)row.append(box('small',tr('Ghé lại khi lên đèn nhé.','Come back after the lights turn on.')));else button(row,tr('Lấy dấu','Collect stamp'),async()=>{if(await command('stamp',spot.id))issue(tr('Đã có dấu check-in rồi!','Check-in stamp collected!'));});button(row,tr('Mở chế độ ảnh','Open photo mode'),()=>{closePhone();game.openPhoto?.();});}else button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...spot,label:name(spot)});openPhone('maps');});root.append(row);}
+   for(const spot of CHECKINS){const row=box('article',null,'life2-card pc-card'),here=near(p(),spot,12);row.append(box('strong',`${stamps().includes(spot.id)?'✓ ':'◇ '}${name(spot)}`));if(here){row.append(box('small',lang==='en'?spot.frameEn:spot.frame));if(spot.night&&day()>=6&&day()<18)row.append(box('small',tr('Ghé lại khi lên đèn nhé.','Come back after the lights turn on.')));else button(row,tr('Lấy dấu','Collect stamp'),async()=>{if(await command('stamp',spot.id))issue(tr('Đã có dấu check-in rồi!','Check-in stamp collected!'));}).dataset.coach='life.checkin';button(row,tr('Mở chế độ ảnh','Open photo mode'),()=>{closePhone();game.openPhoto?.();});}else button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...spot,label:name(spot)});openPhone('maps');}).dataset.coach='life.checkin.route';root.append(row);}
   }
  }
  const app={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host){root=host;active||='fish';render();refresh();},unmount(){root=null;notice=null;}};

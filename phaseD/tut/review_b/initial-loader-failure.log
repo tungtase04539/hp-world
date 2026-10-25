@@ -1,0 +1,40 @@
+✔ hint stays inside every requested viewport, including orientation changes and edge controls (0.7107ms)
+✔ offscreen and behind-camera targets intersect the viewport edge without NaN (0.2476ms)
+✔ single-action events, skip chapter and replay cannot unlock deferred steps or duplicate completion (0.7419ms)
+✔ old T0–T14 migration preserves learning and never issues rewards (0.4272ms)
+✔ local resume, bad JSON, quota denial and isolated account keys (0.5015ms)
+✔ full target course is 55–60 minutes and IDs/events are permanent and unique (0.206ms)
+node:internal/modules/package_json_reader:301
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'three' imported from C:\Users\Admin\hp-world-work\phaseD\d-tut\js\coach\world.js
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:301:9)
+    at packageResolve (node:internal/modules/esm/resolve:764:81)
+    at moduleResolve (node:internal/modules/esm/resolve:855:18)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:162:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.15.0
+✖ tests\coach_world.test.mjs (389.7321ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 455.7974
+
+✖ failing tests:
+
+test at tests\coach_world.test.mjs:1:1
+✖ tests\coach_world.test.mjs (389.7321ms)
+  'test failed'

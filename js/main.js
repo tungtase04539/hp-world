@@ -33,6 +33,7 @@ audio.configureFiles(TIER);
 import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/index.js';
 import { initGameHUD } from './ui/game-hud.js';
+import { initResident } from './coach/runtime.js';
 import { initPhone } from './phone/registry.js';
 import { initHome } from './home.js';
 import { initInteriors } from './interior/index.js';
@@ -866,6 +867,7 @@ initLife(gameCtx);
 initEconomy(gameCtx);
 initClubs(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
+const residentUI = !QUEST3_ON ? initResident(gameCtx) : null;
 let quest3UI = null;
 let quest3Go;
 const quest3Ready = QUEST3_ON ? new Promise(resolve => { quest3Go = resolve; }).then(() => import('./dot3q.js')).then(m => m.init(gameCtx)).then(controller => {
@@ -1317,6 +1319,7 @@ window.__cine = cine;
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
   life: qaAllowed() ? gameCtx.life : null,
+  resident: qaAllowed() ? gameCtx.resident : null,
   home: gameCtx.home,
   interior: gameCtx.interior,
   d13,
@@ -1499,6 +1502,7 @@ function startGame() {
   fade.finished.then(() => titleScreen.classList.add('hidden'));
   document.getElementById('hud').classList.remove('hidden');
   started = true;
+  residentUI?.start();
   horizonCity.start();
   cam.snap = true;
   _progressToast();

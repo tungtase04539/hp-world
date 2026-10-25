@@ -1,0 +1,1070 @@
+
+> hp-world-server@0.1.0 test
+> node --test --test-concurrency=1 "test/*.test.js"
+
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ chat.eraseAccount removes ONLY that account’s RAM lines (ring + pending + byRef stay coherent) (2241.1836ms)
+✔ request: 200 pending + one row; extra fields are ignored and never stored; alert without a nickname (137.1807ms)
+✔ two tabs racing: one row, same id, exactly one already:false (85.4673ms)
+✔ per-ACCOUNT limit: 5 calls an hour, the 6th is 429 with retryAfterS (34.665ms)
+✔ an account that may not play (u12, or out of today’s minutes) can still ask for deletion (36.3942ms)
+✔ admin queue: default pending, oldest first, displayName/online/waitH; bad status → 400; no auth → 401/403 (55.0878ms)
+✔ erase: kick 9 + 4009, no RAM line resurfaces, personal tables gone, tombstone, reports kept, audit, idempotent (1740.5076ms)
+✔ persist.flushRows ignores an erased (tombstone) account — a retried row cannot restore play time (11.4946ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ S-6: setting a band on a tombstoned account → 409 account_deleted, nothing written, no audit row (2645.4628ms)
+✔ S-6: the admin page does not render the age control for a deleted account (39.7745ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ player list + detail: ageBand (string|null) and todayMin from the playtime service (2943.8794ms)
+✔ owner sets ANY band: raising 14-15 → 18+ works, one audit row, birth_year stays NULL (39.0772ms)
+✔ setting 'u12' on a live player kicks them: SYSTEM KICK(ADMIN) + close 4009, the band is stored (172.965ms)
+✔ runtime "Gõ chữ tự do" switch: OFF reaches a live player at once, free text rejected; ON restores FREE (2340.5839ms)
+✔ the new admin routes require the admin bearer token (2.7982ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ login, then the overview card: five switches, backlog with its config max, minor flags and matrix counts (2363.3659ms)
+✔ a switch turns off/on at runtime: trust.switch reflects it, admin_audit gets the row, bad input changes nothing (22.7251ms)
+✔ trust cap: set → audit + accounts.trust_cap + bus; detail/list show the held-down level; clear; bad values (89.0519ms)
+✔ player page social block: counts only (never the list), minor flag, matrix count, meet links WITHOUT x/z (62.3745ms)
+✔ meet revoke: a 1- or 11-char prefix (or uppercase) revokes NOTHING; exactly the 12 hex revokes once (41.0104ms)
+✔ trust cap reaches a LIVE session at once with EVENT TRUST and the list reads the session level (242.119ms)
+✔ every new route refuses a request without the admin session (401/403 like the rest of /admin) (4.4267ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ guest: ageBand required with an exact value; u12 refused before anything is created (2668.0594ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ guest: only the band is stored; returned by guest/refresh/recover; the JWT carries no age (2071.3551ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ POST /v1/account/age: lower OK, raise denied, bad band 400, bad token 401, banned 403; u12 stored + 403 + join refused (1861.25ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ legacy NULL band: may join, may declare once, then only lower (2177.4257ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ two racing lowerings from 16-17: the final band is never higher than the lowest successful one (2000.6452ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ /v1/account/age is limited per account: 5 per hour, the 6th call → 429 (2063.7837ms)
+✔ live session: a lowering applies at once, a first declaration from NULL does not; u12 kicks with existing codes (2001.188ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ GET before any import: empty list, importedAt null (2474.3996ms)
+✔ import: badges derived + clamped by badgesFromProgress, stored once, then 409 badges_done (94.0314ms)
+✔ an empty badge list still counts as imported (200, badges: []) (18.8637ms)
+✔ 400 bad_progress for anything but a plain object; a failed call spends nothing (39.0601ms)
+✔ 401 unauthorized: missing / broken bearer token, and a tombstoned account on both routes (131.4129ms)
+✔ two racing imports: exactly one 200, one 409, and the stored set belongs to the winner (34.5823ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ body over 8 KB → 413, and the refused call does not spend the import (24.9536ms)
+✔ BADGES_IMPORT=false at boot: import 403, GET stays 200, and the switch can be turned back on at runtime (2235.3499ms)
+✔ admin runtime switch (main server): off → 403 with nothing written, back on → import works, bad body → 400 (24.0547ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SIT/STAND: SEATED, JOINED, BUSY, đổi chỗ (LEFT/LEFT_OTHER) và STAND khi đang đứng (3989.8396ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ CAPS: chưa bắt tay thì không có EVENT BENCH; CAPS sau (RESUME/tiếp quản) nhận lại SEATED (2696.2421ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SIT: ghế sai → INVALID; xa chỗ ngồi → TOO_FAR (vị trí máy chủ); đang lái xe → INVALID (3550.906ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ STATE được chấp nhận: đổi chế độ ≠ SIT/WALK hoặc rời quá bán kính → tự đứng dậy (2255.1432ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ limbo giữ chỗ; phiên kết thúc hẳn → nhả chỗ và LEFT_OTHER, người khác ngồi được (2314.9014ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ kênh BENCH: cùng ghế nhận, chưa CAPS/dưới 16 không nhận chữ tự do, ctx = toạ độ chỗ ghế (2353.7102ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ kênh BENCH: chữ tự do khi không đủ quyền → PRESET_ONLY; công tắc tắt → CHANNEL; không ngồi → NOT_SEATED (1705.3603ms)
+✔ benches.seatedAt: đúng người / đúng ghế / đúng lúc, còn đúng sau khi rời ghế (10 phút) (1805.297ms)
+✔ boot + endpoints + PING/PONG (uws) (1988.1573ms)
+✔ boot + endpoints + PING/PONG (ws) (1540.1851ms)
+✔ LogHist / LinHist: quantiles and merge (1.3533ms)
+✔ road graph: real streets, connected, dry; spawns reachable; walker stays dry (42.7047ms)
+✔ netem: FIFO order, delay within bounds, loss stalls (602.031ms)
+✔ scenarios: every scenario builds a plan; abuse mix covers all classes (1.6708ms)
+✔ D2-16 scenarios: burst_reconnect / channel_overflow / killrestart build plans (0.5414ms)
+{"scenario":"smoke","n":12,"durS":8,"mode":"full","resumed":null,"sameNetId":null,"resumeMs":null,"perChannelCellMax":null,"perChannelCellMaxAt":null,"perChannelCellMaxByChannel":{},"perChannel":{},"followPairs":null,"tickP99Ms":1.22,"kept":null,"expected":null,"positionDriftM":null}
+{"scenario":"reconnect","n":10,"durS":9,"mode":"full","resumed":10,"sameNetId":10,"resumeMs":{"n":10,"p50":1107,"p99":1994,"max":1994},"perChannelCellMax":null,"perChannelCellMaxAt":null,"perChannelCellMaxByChannel":{},"perChannel":{},"followPairs":null,"tickP99Ms":0.88,"kept":null,"expected":null,"positionDriftM":null}
+{"scenario":"abuse","n":40,"durS":13,"mode":"full","resumed":null,"sameNetId":null,"resumeMs":null,"perChannelCellMax":null,"perChannelCellMaxAt":null,"perChannelCellMaxByChannel":{},"perChannel":{},"followPairs":null,"tickP99Ms":1.19,"kept":null,"expected":null,"positionDriftM":null}
+✔ end-to-end vs fake server: smoke (full protocol), reconnect (resume), abuse (33153.6526ms)
+{"scenario":"smoke","n":6,"durS":8,"mode":"full","resumed":null,"sameNetId":null,"resumeMs":null,"perChannelCellMax":1,"perChannelCellMaxAt":{"channel":1,"cell":545,"count":1},"perChannelCellMaxByChannel":{"1":1},"perChannel":{"1":6},"followPairs":null,"tickP99Ms":0.82,"kept":null,"expected":null,"positionDriftM":null}
+✔ end-to-end vs the merged game server: full mode (invite → guest → join → HELLO → snapshots) (11971.5836ms)
+✔ C1b real socket resume keeps both introductory ride receipts and finishes once (18468.6317ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ chia kênh: quá CHANNEL_SOFT_CAP mở kênh 2; EVENT CHANNEL có kênh, số kênh mở, lý do (2861.7896ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ kênh tách biệt: cùng toạ độ nhưng KHÁC kênh → không ENTER, không SAY; cùng kênh thì thấy nhau (2688.375ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ client cũ: không CAPS (hoặc chỉ SOCIAL1) vẫn bị tách kênh và KHÔNG nhận EVENT CHANNEL (3212.0482ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ Theo bạn: sang kênh của BẠN, giữ vị trí, KEYFRAME thấy bạn; lần hai < 10 s → RATE; fno lạ → DENIED (2163.0026ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ CHANNEL_MOVE: arg ≠ 1 → DENIED, ở kênh 1 → ALREADY, về 1 → OK + MOVE; FRIEND CHANNEL báo bạn; kênh rỗng đóng (2327.9793ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ link hẹn CHÍNH XÁC: vào đúng kênh người tạo (MEET) dù kênh 1 còn chỗ, đúng toạ độ link (2384.179ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ CHANNELS_MAX=1: tắt hẳn chia kênh — mọi người ở kênh 1 (2052.4204ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ RESUME giữ kênh và gửi lại lý do cũ (2321.058ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ ghế đá theo kênh: hai kênh ngồi cùng một ghế được; chat ghế chỉ tới người cùng kênh (2280.4822ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ kênh "đang vãn": force drain → EVENT CHANNEL [k, n, DRAINING] một lần, không nhận người mới; mở lại được (2063.7931ms)
+✔ trà đá khác kênh → TOO_FAR (không lộ kênh); báo cáo theo netId khác kênh → UNKNOWN_TARGET (1940.369ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ EVENT CHAT_MODE right after READY: new adult waits, established adult is free, age / unknown band / kill switch (5093.5819ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ preset account: free text rejected (9), quick phrase delivered, self-harm line still supported + reported (2592.6486ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ re-evaluated while playing: preset → free once CHAT_FREE_MIN_PLAY_S is crossed (chat line + CHAT_MODE event) (5365.7448ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ a mute mid-session switches to PRESET/SANCTION at once (mute wins); revocation re-reads the live sanctions (2383.1987ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ blocked-line codes: personal details → PERSONAL_INFO (10), a swear word → BLOCKED (5) (4340.7331ms)
+✔ config: CHAT_FREE_* defaults, the hours→seconds conversion and the bounds (5.4983ms)
+✔ chat.handle: a session WITHOUT chatMode keeps the old behaviour; "preset" lets only the quick phrases through (2.1749ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ a band lowered on a LIVE session closes the gate at once (EVENT CHAT_MODE AGE) (2855.4078ms)
+✔ RESUME: one fresh EVENT CHAT_MODE after SYSTEM RESUMED (1556.5056ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ S-4: chatLogDays clamps to the published 14 days and falls back to it on a missing/invalid value (0.5154ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ S-4: register logs the effective retention once and warns about a clamped CHAT_LOG_DAYS (2724.8776ms)
+✔ S-5: purge clears reporter_ip after 30 days (open too) and deletes open reports after 365 days (1435.9459ms)
+▶ D10 durable clubs: rights, ledger, anti-abuse, competitions and seasons
+  ✔ create filtered badge, invite membership, no takeover or role escalation (209.1747ms)
+  ✔ donation atomic, replay survives restart, conflict rollback, insufficient money (60.9526ms)
+  ✔ weekly credit requires finished jobs after joining, once across retries; bound shop (114.9504ms)
+  ✔ linked accounts can rank on day one; unlinked rejected; checkpoints and epoch (100.8342ms)
+  ✔ treasure cannot skip clues, once only, restart preserves progress (29.0674ms)
+  ✔ photo ownership fail closed; no custom upload/reward injection (20.0983ms)
+  ✔ 14 day succession deterministic, no new-member seizure; seasons once and data remains (27.6461ms)
+✔ D10 durable clubs: rights, ledger, anti-abuse, competitions and seasons (2428.2861ms)
+▶ D10 capacity, rank identity, votes, relay and automated settlement
+  ✔ ranked photo uses trusted image ownership, unique linked identity, one vote and no self-vote (69.9645ms)
+  ✔ relay scores delivery work during its 20 minute window, rejects fast claims, settles unattended once (48.7074ms)
+  ✔ public leased frontage survives top-100 directory truncation (48.9788ms)
+  ✔ last membership slot serialized; upgrade and rent use fund ledger only; erasure transfers leadership (77.2554ms)
+✔ D10 capacity, rank identity, votes, relay and automated settlement (1568.0488ms)
+✔ D10 HTTP boundary: authentication, 16+, closed mic, moderation, no persisted chat body (2361.3703ms)
+✔ D10 migration range merges with original platform range and relocates applied receipts safely (3254.533ms)
+✔ D4 authority: outside-shift notes, calendar, cosmetics, replay and bounded wait (2552.3975ms)
+✔ config: .env parsing, first-run generation, precedence, validation (26.9996ms)
+✔ log: JSON lines, levels, redaction, child bindings (0.6176ms)
+✔ metrics: counter, gauge, histogram quantiles, prom text, idempotent registration (3.0825ms)
+✔ app: bus isolation, services, timers + fixed-rate loop (424.2219ms)
+✔ router: params, wildcard, auth, errors, origin matcher (1.7693ms)
+✔ transport helpers: client IP normalisation and Cloudflare header trust (0.2333ms)
+✔ transport (uws): send/backpressure/cork/close contract (106.4055ms)
+✔ transport (ws): send/backpressure/cork/close contract (108.7382ms)
+✔ hotspot: 300 players within 30 m → cap 96, ENTER ≤ 24 per snapshot, ≤ 1,100 B, nearest kept (15.5875ms)
+✔ priority accumulator: under a tight byte budget every visible player is still updated regularly (6.113ms)
+✔ leave / re-enter, hysteresis, NAMES once per session, idle players cost nothing, keyframe (1.3987ms)
+✔ far tier 5 Hz (L0) / 2.5 Hz (L1), radius 80 m at L2, thin snapshots at L3 (1.5956ms)
+✔ mirror stays consistent over 2,000 random snapshots (moves, joins, leaves, keyframes) (63.2894ms)
+✔ degrade ladder: up one level at a time with hold, down with hysteresis, forced level (1.5177ms)
+✔ degrade ladder ignores periodic machine stalls (5 % of ticks 6× slower) but reacts to sustained cost (1.3229ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ invites: required, single/multi use, expiry, normalisation (2002.1724ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ guest: Nick#1234, validation, EdDSA access token, secrets never in responses (2193.6504ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ refresh: rotation, race window, reuse revokes everything; banned (1726.1143ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ recovery code: any formatting works, wrong code refused, same account; rate limits per device (1686.8911ms)
+✔ join: proto mismatch, bad token, ticket shape, spawn hint (1617.8454ms)
+✔ honest: walk / run / moto at full speed with 0â€“300 ms jitter â€” 0 corrections (50.4599ms)
+✔ honest: bursts after 1â€“3 s stalls (4G hiccups) and bufferbloat are not corrected (10.7313ms)
+✔ honest: idle 2 Hz, mode switches, mount/dismount jumps, quantisation â€” 0 corrections (3.2217ms)
+✔ honest: hidden tab (no STATE for 70 s, u16 clock wraps), slow clock drift â€” 0 corrections (2.8617ms)
+✔ cheat: speed hacks are corrected quickly (1.989ms)
+✔ cheat: time dilation (client clock 1.25Ã— / 1.5Ã— / 2Ã—) is detected by the time budget (4.3776ms)
+✔ cheat: teleport is a hard flag (immediate CORRECT); far outside the disc too (0.638ms)
+✔ cheat: time banking (frozen client clock, then a dash) is capped at ~10 s (6.2403ms)
+✔ surface: land, water, bridge decks, pier, boats (27.5179ms)
+✔ validator: walking into the river is corrected; boats on land and cyclo without a claim are refused (1.823ms)
+✔ validator: points decay; a client ignoring CORRECT is re-sent then kicked; > 20 points kicks (2.6462ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ two players near each other: keyframe, ENTER + NAMES, UPDATE when moving, PING/PONG (3974.2161ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ tickets: replay, expiry, forgery, missing HELLO data; proto mismatch → RELOAD; pre-HELLO garbage → 1008 (2034.0788ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ one session per account; resume within 60 s keeps netId (AWAY meanwhile); resume token single use; expiry (2915.9446ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ capacity: queue with position + ETA, admitted when a slot frees; degrade L4 stops admission (6342.8123ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ chat: SAY within 40 m, shadow-mute, rejected, block list; REPORT (2931.0564ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ movement over the wire: teleport → CORRECT (epoch 1), stale epoch ignored, ack accepted; shared vehicle claims (3963.7027ms)
+✔ persistence: position flushed on disconnect, play time per day; sanctions kick; shutdown flush (4017.7011ms)
+✔ D14b production rejects load bot; staging still requires standard Auth (1.6835ms)
+✔ D14b Auth cache hashes tokens and fresh refresh verification bypasses cache (10.9216ms)
+✔ D14b public DB plus Supabase config never constructs Storage (1.1007ms)
+✔ D14b global Storage quota rejects before upload (0.6866ms)
+✔ D14b SCRAM verifier authenticates password without SQL cleartext (3.2343ms)
+✔ D14b backup refuses key inside offsite target (6.9326ms)
+✔ D14b VPS compose overrides unsafe env-file proxy/token and enables init (1233.0656ms)
+✔ D14b S3 signed private URL uses separate storage credential and 60s expiry (6.0318ms)
+✔ D14b pool default and config ceiling reserve space under 60 connections (2.9119ms)
+✔ D14b Auth routes enforce deletion, refresh revocation and separate creation quota (3593.7156ms)
+✔ D9 configuration: missing is disabled, D14 secret-file layout works, other projects refused (1.3606ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D9 JWKS: signature, expiry, issuer, audience, subject and role fail closed (24.12ms)
+✔ D9 identity transaction: consent, age, duplicate names, replay, linking, return on another device and takeover (4078.7177ms)
+✔ [pglite] migrations: naming, idempotence, schema (2810.7554ms)
+✔ [pglite] query / one / tx / types (2340.7401ms)
+✔ [pglite] a broken migration rolls back and is not recorded (2309.9744ms)
+✔ D2 validates diagnostic bounds, strips secrets, accepts only event schemas (5.7876ms)
+✔ D2 HTTP consent, replay ownership, revoke, feedback payload, survey uniqueness, admin auth, purge and erase (7770.1361ms)
+✔ D2 voice report requires prior notice and proximity; only authenticated admin can read bounded evidence (4313.304ms)
+✔ D2 error fingerprint counts duplicates; data opt-out is enforced independently of client (3620.8246ms)
+✔ D2 three independent voice reporters in ten minutes get one temporary mute; missing evidence does not count (3959.7968ms)
+✔ D2 retention cohorts use first play, include returning-only days and exclude accounts that never played (2902.7989ms)
+✔ D2 restart keeps refs above saved report snapshots without retaining ordinary chat (3136.3376ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM: người nhận đọc kênh 3 (from = fno của họ), người gửi đọc bản sao kênh 5, người ngoài không thấy gì, chat_log đúng cột (4522.3089ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM_OPEN: fno lạ → INVALID; chưa mở DM / mất tình bạn (bị chặn) → NOT_FRIEND (3295.9774ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM: bạn offline, tiếp quản bằng kết nối chưa CAPS → OFFLINE; tắt showOnline → OFFLINE (5314.7246ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM: công tắc SOCIAL_DM tắt lúc chạy → CHANNEL (6574.3052ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM: người gửi mức 1 → chữ tự do PRESET_ONLY, câu soạn sẵn vẫn tới; bạn mức 0 → DM_DENIED (3392.8509ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM: 18+ ↔ 16-17 và 18+ ↔ 14-15 qua mã → chỉ câu soạn sẵn; hai 16-17 gõ chữ tự do được (3749.3592ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM: mã trao tay gõ trong tin riêng bị bộ lọc chat chặn (PERSONAL_INFO, 10) — không tới người nhận (3288.5368ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM: bạn bị mute giữa chừng → DM_DENIED ngay tin kế tiếp (3317.1772ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ DM: shadow-mute → người nhận KHÔNG BAO GIỜ thấy tin, chỉ người gửi còn bản sao kênh 5 (4184.6851ms)
+✔ DM: báo cáo của người nhận có bằng chứng; người ngoài trỏ cùng msgRef thì không (2391.8839ms)
+✔ buy/equip/restart and conflicting replay; ledger and item commit once (2646.3554ms)
+✔ competing distinct buys cannot overspend; failed receipt leaves no item (1947.0931ms)
+✔ one global free spin per VN day, duplicates refund, paid debit before refund, pity on 50, persisted audit (2949.3141ms)
+✔ rent expires, upgrade requires ownership and preserves cumulative milestones; permanent demo gift (2326.1735ms)
+✔ published base odds exactly match exhaustive random domain; deterministic statistical audit excludes pity (51.7165ms)
+✔ insolvent paid spin rolls back RNG result, pity, inventory, receipt and audit; rental expires on server (2407.6858ms)
+✔ shared migration runner creates economy in game search_path; no public economy tables (2630.8224ms)
+✔ D1 real HTTP + WS: auth, paid outfit ownership, committed neighbour LOOK, replay and reconnect (4447.5836ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ EMOTE: phát 40 m gồm người gửi, chặn/shadow/mute, id + mode + cổng 1,5 s (13643.5146ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ cử chỉ lặp: dừng khi đi > 0,5 m; tự dừng khi đứng ≤ 1 m người lạ > 10 s (bạn thì không) (6197.6718ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ emote.play (D1-9): phát như cử chỉ được chấp nhận, KHÔNG cổng 1,5 s và KHÔNG xét mode (3594.9148ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng nhớ 10 phút: recentFor trả {at, emoteId?, d} (không toạ độ) + báo cáo đính cử chỉ vào ngữ cảnh (2590.9047ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ OUTFIT/PROP: mã sai → INVALID, chung cổng 2 s → RATE, LOOK 160 m kể cả chưa CAPS, lưu CSDL gộp 5 s + lúc kết thúc (12395.751ms)
+✔ admit: b4/b7 lấy từ characters.rp_* (byte ngẫu nhiên cũ không thành trang phục) (3181.9814ms)
+✔ hằng số LOOK dùng AOI.RADIUS_MAX (1.1392ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ S-1/S-2: erase redacts the erased account’s lines in every context, keeps reports ABOUT it, clears filter reports (4802.9714ms)
+✔ S-2: a filter report about the erased account loses its nickname and its own blocked line (2807.2267ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ erase removes friendships, codes and meet links of the account and emits account:deleted (3617.9874ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ an OPEN report about the account holds its nickname, context, cited chat_log rows and the sanction — twice (3407.961ms)
+✔ without an open report nothing is held: a closed filter report is purged and its chat row deleted as before (69.9479ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ S-3: a report() held at its INSERT while the account is erased writes no row and keeps no identity (4502.6221ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SEC-1/NET-12: an account calling /v1/join N times holds at most ONE reservation; others are admitted (5506.4665ms)
+✔ NET-1: a 5× / 30× clock right after a reset gains at most the forgiveness budget (was 262 m in 4.5 s) (2.2915ms)
+✔ NET-1: the forgiveness bucket survives resets (takeover loops) and a takeover gets no first-sample bonus (0.5855ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ NET-2/NET-10/NET-1: RESUME keeps the validator, re-sends a pending CORRECT, re-sends NAMES; RESUME is rate limited (3056.6685ms)
+✔ NET-3: honest recovery from a sustained 1–2.5 s bufferbloat is not corrected; a stalled first packet costs ≤ 1 CORRECT (23.5157ms)
+✔ NET-4: a steady fast clock (1.1×–1.4×) cannot add speed beyond the slack (was 9.27 m/s at 1.19×) (11.6428ms)
+✔ NET-5: every entity within R_NEAR is visible from any observer position; the far ring is isotropic (4.6031ms)
+✔ NET-6: y is clamped to ground ± 1.5 m (+ jump apex in AIR); bridge corridors may be higher; boats stay low (3.2398ms)
+✔ NET-7: a pillion passenger next to a driver whose samples are 1–2 s stale is not a MODE violation (1.0586ms)
+✔ NET-8: the degrade ladder escalates on sustained tick start lateness even when ticks are short (0.9818ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ NET-11: a snapshot skipped for backpressure does not force a keyframe (3088.8238ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SEC-2/SO-5: three fresh accounts cannot auto-mute a silent player; evidence + trusted reporters still can (2856.5712ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SEC-4: junk recovery codes do not lock out the correct one; malformed codes are refused before any accounting (3177.1522ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SEC-5: recovery codes are stored as HMAC(pepper); a legacy sha256 row still recovers and is upgraded (2517.1559ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SEC-6: purge clears the chat copy of resolved reports after the retention and deletes old dismissed reports (3810.7164ms)
+✔ SEC-7: IPv6 addresses are expanded before grouping (/64, /48); IPv4-mapped → IPv4 (1.7198ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SO-1: a grooming escalation is folded into ONE open report with every line, and alerts the owner (3162.0661ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SO-2: phone numbers with look-alikes, English number words, glued words, or split over two lines are blocked (3273.7792ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ SO-3: a blocked line with self-harm words still asks for the support line and costs no strike (6172.6531ms)
+✔ SO-8/SEC-3 D3: restart recovery preserves isolated game network and local-only ports (43.4488ms)
+✖ SO-9: every owner script keeps its window open when started by double-click / "Run with PowerShell" (4.9643ms)
+✔ NET-4 residual: a true-clock client at vmax·1.2 + 0.9 m/s (old ceiling) is flagged and held near vmax·1.2 (13.6011ms)
+✔ NET-4 residual: a 1.1× clock is corrected and its 60 s average stays below the old ceiling (15.7761ms)
+✔ NET-4 residual: honest movement is never flagged by the long window (run, walk, moto, 15 Hz and 30 Hz, 5 min) (143.8748ms)
+✔ NET-4 residual: the long window never reaches back across a mount / dismount (1.199ms)
+✔ ramp-eventloop: a sliced tick yields to the event loop, skips sessions that left, finishes overruns synchronously (98.1936ms)
+✔ ramp-eventloop: timers.loop external timing records the reported tick work, not the synchronous part (121.0397ms)
+✔ ramp-eventloop: the event-loop lag gauges measure the wait of an external event, not the platform timer (617.5394ms)
+✔ refresh: per-account limit — a rapid chain gets 429 rate_limited; 31 s apart always succeeds; 429 does not burn the token (3670.5065ms)
+✔ refresh: reuse detection and the race window still work (also while the account is rate limited) (3346.7655ms)
+✔ purge: rotated rows older than the reuse retention are deleted; rows inside it and live rows are kept (3233.8696ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ refresh: per-account limit stops unbounded rotation chains; 429 leaves the token reusable (4297.319ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ refresh: reuse detection is not masked by an empty per-account bucket (3326.5616ms)
+✔ refresh purge: deletes rows revoked 15 days ago, keeps rows revoked 1 day ago and live rows (2707.4034ms)
+✔ before the first load: blocks(victim) is not null and treats the blocked sender as blocked (3682.6127ms)
+✔ a failed load stays closed and is retried (fake clock ≤ 5 s); then the real list (301.3456ms)
+✔ repeated failures: still closed; recovers when the db comes back (674.4813ms)
+✔ healthy db: loadAccount returns the stored set; no-db and non-UUID accounts → null (476.8579ms)
+✔ the reporter's own line as chatRef → not marked; window centred on the target's recent lines (4817.3016ms)
+✔ a third party's line as chatRef → not marked, the third party's far-away line is not in the context (248.1056ms)
+✔ a 2-hour-old target line as chatRef → not marked; the window is now (target's fresh lines included) (223.8672ms)
+✔ the target's own fresh line as chatRef → that line is marked (unchanged) (229.1469ms)
+✔ filter-flag reports still mark the flagged line of the target (300.8163ms)
+✔ 20 varied self-harm lines from one account in 2 min → 1 report (hits 20), ≤ 2 alerts, support on every line (5018.8785ms)
+✔ dismissed self-harm report: next line opens a new open report + alert, then folds into it (632.887ms)
+✔ actioned self-harm report: next line opens a new open report + alert, then folds into it (917.3923ms)
+✔ two self-harm lines sent concurrently right after a dismiss → exactly one new open report (862.389ms)
+✔ personal_info flag report dismissed → the next personal_info line opens a new open report (506.2691ms)
+✔ self-harm after a personal-info flag still produces a self-harm report + alert (not hidden in the other report) (323.9639ms)
+✔ muted sender: self-harm line → reject muted, support, report + selfharm alert (4067.5686ms)
+✔ muted sender: an ordinary line → no support, no report (304.2593ms)
+✔ rate-limited sender: 4th quick line with self-harm words → reject rate, support, report (311.4785ms)
+✔ slow-mode sender (< 10 min of play): self-harm line → reject slow_mode, support, report (322.5745ms)
+✔ duplicate: the same self-harm line twice within 30 s → 2nd is a duplicate reject but still support (341.7086ms)
+✔ too long: a long self-harm message → reject too_long, support, report (397.9087ms)
+✔ muted flood: 200 self-harm lines 100 ms apart → support on every reply, report hits ≤ 10, no context blow-up (353.7912ms)
+✔ muted slow flood: 120 self-harm lines 6 s apart → one report, hits 120, context capped (558.3849ms)
+✔ no regression: a normal self-harm line is delivered (ok) with support and a report (537.3427ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ R-1a: erase committed while HELLO is parked → SYS KICK(9) + 4009, no session for the erased account (4647.7241ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ R-1b: age lowered to u12 while HELLO is parked → SYS KICK(ADMIN) + 4009, no 18+ session (2764.7829ms)
+✔ R-1c: HELLO with a ticket issued before the erase → SYS KICK(9) + 4009, not BANNED / AUTH_FAILED (3474.3932ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ R-2a: play across 00:00 VN — yesterday keeps its ≈20 s, today ≤ 1 s; a restarted service reads ≤ 1 s (3587.7175ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ R-2b: a quit at 23:59:40 lands on yesterday; a rejoin after midnight starts today from its own seconds (3433.1726ms)
+✔ R-2c: one batch holding two days of one account writes both days; the lifetime counter sums them (2553.5736ms)
+✔ F1: PILLION on channel 2 finds a channel-2 driver, never an invisible channel-1 driver (3165.8113ms)
+✔ F2: a report anchored on a chat_log row (ring empty) keeps the game channel of every SAY line (652.6732ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ guest: refused nicknames do not spend the device token; valid creations stay limited at 5 (3731.9985ms)
+✔ bots: every generated nickname passes the server nickname filter (1213.5181ms)
+✔ flush failure: active play + dirty position and ended final rows are written by the next flush (6.41ms)
+✔ no double counting: two successful flushes write exactly the accumulated play (2.0512ms)
+✔ retry merges by account: failed rows + a newer session of the same account → one row, play summed, newest position (3.73ms)
+✔ a failure while another flush is already queued does not overwrite a newer position with a stale one (1.3754ms)
+✔ after shutdown (stopped) nothing more is written (1.7338ms)
+✔ a failed flush re-queues the rows of active and ended sessions; the next flush writes them (6.3228ms)
+✔ after a failed flush, new play and the newest position merge into the retry (no double count) (1.3866ms)
+✔ when the first flush succeeds the play seconds are written once, not on the next flush (0.7779ms)
+✔ a failure streak logs once; a successful flush ends it (1.0371ms)
+✔ shutdown: the final flush runs once and no write happens after stopped is set (0.5808ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — emote: gửi lại cùng cử chỉ lặp mỗi 9 s cạnh người lạ vẫn bị dừng, rồi bị từ chối 60 s (4.2816ms)
+✔ vòng sửa 1 — emote: client không gửi STATE vẫn bị dừng nhờ lượt quét 1 s; bạn bè thì không (1.1388ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — link chính xác: người tạo hạ xuống 14-15 → link bị xoá, người lạ 16-17 không vào chỗ đó (3762.7ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — link chính xác: người bị người tạo chặn không vào được chỗ đó (meet_ignored) (3080.4118ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — trang quản trị: tìm chat và trang người chơi không trả tin riêng/ghế đá (2832.2462ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — ngữ cảnh báo cáo DM ghi kênh 3 và ai nhận (không lẫn với chat công khai) (2641.4992ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — chặn người vừa được mời trà đá: lời mời mất, nhận lời = INVALID, không thành bạn (2515.6403ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — CAPACITY=1, 5 lượt vào #khu= cùng lúc (UPDATE chậm): đúng 1 vé, free không âm (2088.6738ms)
+✔ vòng sửa 1 — giây đứng yên đã ghi CSDL giữa hai lần đọc lại vẫn bị trừ khỏi giờ chơi của thang tin cậy (0.6957ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — /v1/friends/block: chặn không lưu được → lỗi (không ok:true), tình bạn vẫn bị xoá (2116.0895ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — prefsOf của tài khoản chưa nạp cache = đóng (không hiện online, không nhận lời mời) (1964.4552ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — DM: chặn chỉ có trong RAM (ghi CSDL lỗi) vẫn chặn tin riêng (2782.2573ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ vòng sửa 1 — /v1/friends/prefs: quá 10 lần liên tiếp của một tài khoản → 429 (3035.358ms)
+✔ vòng sửa 1 — sau CAPS máy chủ gửi LOOK của CHÍNH mình (trang phục đã lưu ở characters.rp_outfit) (2901.3896ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ dịch vụ bạn bè: HAI dòng mỗi tình bạn, fno tăng dần không dùng lại, list/isFriend đọc được khi offline (2930.5457ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ trà đá: 18+ ↔ 18+ đứng gần → mời/nhận lời, bạn bè hai chiều, cả hai "cụng ly" (2346.47ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ trà đá: ma trận tuổi → OK nhưng lời mời CÂM, người nhận không nhận gì, đếm cho quản trị (3250.2285ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ mã kết bạn: tạo/nhập có chuẩn hoá, dùng một lần; 5 lần sai/giờ → khoá nhập 429 (2713.2389ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ mã: trẻ dưới 18 nhập mã của 18+ phải xác nhận; mã không bị tiêu trước khi xác nhận (3400.6827ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ mã: trần bạn nhỏ của tài khoản 18+ (SOCIAL_CODE_MINOR_FRIENDS_MAX) → 403 (3362.1765ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ mã: tài khoản bia mộ (status = deleted) = không tồn tại (3210.8667ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ công tắc SOCIAL_CODES tắt → 403 friend_denied cho cả tạo lẫn nhập (2670.1391ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ hiện diện: bạn online nhận ONLINE/AREA/OFFLINE theo show_online (4569.4499ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ chặn qua /v1/friends/block → chặn tài khoản + bỏ kết bạn cả hai dòng (3517.4006ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ hạ nhóm tuổi: xoá tình bạn TRÀ ĐÁ không còn hợp ma trận, giữ tình bạn qua MÃ (3514.9561ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ hạ nhóm tuổi KHI OFFLINE (POST /v1/account/age, không có phiên) vẫn xoá tình bạn trà đá không còn hợp ma trận (3014.8644ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ GET /v1/friends: online trước rồi tên, dm đúng kênh, khu chỉ khi 16+ + show_area; dưới 16 showArea luôn false (2706.0913ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ trà đá: lời mời CÂM vẫn nhận EXPIRED sau TTL như bị lờ đi (4306.2521ms)
+✔ trần bạn SOCIAL_FRIENDS_MAX và ma trận của add() (3344.3325ms)
+✔ Google off (default): every Google route 404 google_disabled (before any token check) and options says null (2545.2439ms)
+✔ options reports the configured client id; link + login: same account, age band follows, only a hash is stored (2557.9771ms)
+✔ login never creates an account and an unlinked sub answers 404 google_not_linked (2739.2603ms)
+✔ conflicts: another account for the same sub → 409 google_conflict; a second sub for a linked account → 409 google_already_linked (2458.5054ms)
+✔ ID-token claims: aud string/array, iss, exp (60 s skew), sub; malformed idToken → 400 (2283.8325ms)
+✔ verifier errors: a network failure → 503 unavailable (never valid), other throws → 401 google_bad_token (2171.5919ms)
+✔ banned → 403; tombstone → 404 on login and 401 on link/unlink/rotate (2081.8024ms)
+✔ unlink → {linked:false}; the same Google login then answers 404; erase clears the link row and column (2144.4171ms)
+✔ race: two accounts link the same sub at once → exactly one 200, one 409 google_conflict (1812.3244ms)
+✔ recovery rotate: new code works, the old one dies at once, 3/day then 429 (1978.9468ms)
+✔ link is limited per account (10/h) and a 429 never masks a 401 (2333.0821ms)
+✔ login is limited per device (10/h); a bad device id is 400 device_invalid (2409.7384ms)
+✔ recovery rotate is limited per account (3/day); a bad token is 401, not 429 (2198.0767ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ MoveCheck: a forced mount change gets MOUNT_SLACK_M once and stops the 1 s window there (1.7172ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ honest E-spam at 1/s on a busy shared cyclo: 0 points, 0 CORRECT, post-BUSY WALK accepted (14426.1743ms)
+✔ farming BUSY replies does not buy mount slack on foot: 8 m jumps are still corrected (5408.9613ms)
+✔ GW-CORRECT-LOG-QUOTA-SHARED: 50 debug rejection lines do not silence the session CORRECT line (7005.0848ms)
+✔ GW-CORRECT-LOG-QUOTA-SHARED: INFO level behaviour is unchanged (rejections are not logged at all) (4038.7662ms)
+✔ one unlimited home per account, D1 purchase receipt/ledger, persisted layout, ownership and revision (5636.114ms)
+✔ permissions, friendship, invitation, capacity serialized across services, host departure and blocking (3418.7306ms)
+✔ seats exclusive, movement checked, settings cannot bypass max, erasure and expiry (3153.4438ms)
+✔ grid validates rotations, overlap, finite integers, entrance, unique pieces (0.5718ms)
+✔ eight guest slots serialize across independent services without limiting anybody else’s own home (2600.5127ms)
+✔ runner owns all home tables in game and enables forced server-only RLS (3737.7094ms)
+✔ private home chat evidence belongs only to the frozen audience, never street bystanders (2290.6329ms)
+✔ homes real HTTP/WS: authentication, admission, moderated chat, limits and tombstone guard (4361.0084ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ invite codes from the admin page open POST /v1/auth/guest (same hash); single-use codes run out (4902.3565ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ admin sanctions reach the live session: mute/warn → EVENT SANCTION, kick → 4009, ban → 4003 + join refused (3874.799ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ a join ticket keeps its capacity slot until the session exists (no overshoot during the HELLO player load) (3444.0293ms)
+✔ owner broadcast / restart notice reach players; self-harm words → SUPPORT_LINE; admin map shows the real position (4251.8441ms)
+✔ accepted room actions and chat refresh activity, passive poll does not across 120s (12.5866ms)
+✔ public room authority: shared/shard/lease/movement/purchases/erasure; owner-specific indoor shops (4493.3538ms)
+✔ concurrent lists across service instances issue one live offer per account and job (2980.1967ms)
+✔ expired accepted work frees the account lock without disturbing live work (2839.549ms)
+✔ finish commits wallet, XP, gross faucet and cost sink exactly once (2921.9214ms)
+✔ aggregate failure rolls back contract, wallet and XP together (2307.4608ms)
+✔ D3-12: actual world bridge pays each public job once and never pays missing seat/region work (2231.3235ms)
+✔ D3-12: paid completion callback retries after delivery failure without paying twice (1635.1833ms)
+✔ D3-13: T10 rejects paid work accepted before the lesson and allows its own paid contract (1475.8606ms)
+✔ D3-26: accepting at an already visited pickup rearms dwell once; accept replay preserves proof (1688.0048ms)
+✔ D3-28: ten-minute offers become bounded twenty-minute execution windows; retries cannot extend work (2299.0857ms)
+✔ D3-31: real bridge retains pickup through a ten-minute walk; execution beyond twenty minutes still expires (1937.0021ms)
+✔ C1b accepted courier survives reconnect at pickup, between stops and at delivery; wage replays once (2030.7778ms)
+✔ D1 atomic coffee receipt, concurrent replay, conflicting intent and erasure cascade (2729.3437ms)
+✔ two online clients share legal moves, spectator read, wrong side rejected, restart and award (1738.93ms)
+✔ server rejects forged completion, exercise spam, after-hours and distant presence; shuttle bounded at six (1608.7263ms)
+✔ walking checks ordered waypoints, speed, morning and foot mode (1671.5458ms)
+✔ NPC return completing the tenth shuttle contact awards the player once (1994.5703ms)
+✔ VN real-time morning permits a complete lake lap and closes exactly at 07:00 (2168.7311ms)
+✔ riverbank position, minigame timing, fish inventory, ledger cap and replay (3247.5697ms)
+✔ two online accounts see nearby kite, check-in is private and distance checked (2122.1249ms)
+✔ kite command stops accepting updates when rain or wind changes (1774.9333ms)
+✔ LD-LIFE2 HTTP with two connected clients: authenticated market, nearby kite and private stamps (3816.8532ms)
+✔ LD-LIFE1 real HTTP + two WS clients: position, turns, award, D1 seating and idempotent purchase (4274.4296ms)
+✔ ghim chia sẻ chỉ tới bạn 16+, ghi chú không đi qua máy chủ; quyền được kiểm lại khi nhận (2.905ms)
+✔ máy chủ từ chối tuổi dưới 16, hết tình bạn, chặn, và toạ độ sai (0.6694ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D1-11: 16+ trong thành phố → link chính xác (mã 10 ký tự, chỉ lưu sha256, route không trả toạ độ) (3731.5419ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D1-11: dưới 16 / NULL → luôn link khu, place bắt buộc, kind bị bỏ qua, x = z = NULL (2479.5509ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D1-11: join dùng link khu + #khu=, link hỏng bị bỏ qua, meet thắng place (2686.363ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D1-11: link chính xác chỉ mở cho người máy chủ cho phép; trẻ dưới 16 → meet_ignored, không đổi chỗ (2567.8721ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D1-11: hết hạn / thu hồi / bị ban / công tắc tắt → 404 meet_not_found; join bỏ qua khi tắt (1754.8009ms)
+✔ D1-11: trần MEET_CREATE_PER_DAY (2368.5987ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ honest E-spam on a busy shared cyclo: 10 attempts in 10 s → 0 CORRECT, 0 kick, no points, walking accepted (11667.4828ms)
+✔ cheat guards: spoofing a busy cyclo (with or without ACTION MOUNT) and farming BUSY for slack gain nothing (8529.7067ms)
+✔ quick tunnel: fresh container + URL from the logs of THIS start only (no dead address after a reboot) (12.9306ms)
+✔ build version: image ARG → /healthz build; Pages mirror gets version.json; scripts compare the three (4425.9757ms)
+✔ double-click wrappers: ASCII, CRLF, call an existing script; the tunnel one passes -TamThoi (29.2199ms)
+✔ QA gate: ?qa=1 only on the developer machine / private LAN — never on a public host (3.1194ms)
+✔ nickname: ≤ 2 combining marks per letter (Vietnamese ok, "Zalgo" refused) (271.2581ms)
+✔ N1 appearance preserves wardrobe and treats legacy records as male (3.9192ms)
+✔ N1 gender action rejects spoofed values, persists before LOOK, limits changes and scopes channel (2.4645ms)
+✔ N1 phone marker requires on-foot BUSY; clients cannot forge server AWAY/emote state (0.9567ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ N1 real WS: legacy self LOOK, selected gender to neighbour, database restoration and invalid action (4335.2582ms)
+✔ encrypted backup authenticates payload, key and header; no plaintext (2.0659ms)
+✔ test mode rejects live env/ports and strips inherited secrets and live Docker overrides (26.6072ms)
+✔ supervisor actions serialize; disabling supervision prevents any later recovery action (27.1586ms)
+✔ age floor and bands, invalid years (0.9418ms)
+✔ PoW is bounded, IP bound, single use, expires, cannot consume with bad answer (4.5883ms)
+✔ Turnstile validates success AND hostname and never accepts oversized token (1.253ms)
+✔ image decoder rejects scripts, corrupt and oversized input, strips metadata (44.276ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ public registration, no invite/account ceiling, quota atomic, close and maintenance persist (4007.9092ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ WS concurrent IP cap rejects second socket and frees capacity on close (2948.823ms)
+✔ owner registration switch also closes legacy invite mode (2907.031ms)
+✔ fresh dir: .env is generated with every secret and the DB_PASSWORD exception in the header (12.8511ms)
+✔ existing .env without DB_PASSWORD: refuses, explains the fix, writes nothing (10.7781ms)
+✔ existing .env missing only JWT_KID: still regenerated as before (15.0597ms)
+✔ existing .env with NONE of the secrets (copied from .env.example): treated as fresh, all generated (11.0642ms)
+✔ explicit HPWORLD_ALLOW_DB_PASSWORD_REGENERATE=1 allows regenerating DB_PASSWORD (new database only) (10.2136ms)
+✔ validateResult accepts clean results and rejects junk (2.1498ms)
+✔ CIDR helpers (1.0504ms)
+✔ /probe answers PING, closes on anything else, enforces the per-socket limits (4043.1744ms)
+✔ /probe caps sockets per address (3452.5537ms)
+✔ POST /v1/netprobe stores results, rate-limits, admin summary aggregates by carrier (2877.6523ms)
+✔ admin edge guard: Cloudflare headers and edge-network sources are refused on the admin port (5884.97ms)
+✔ D3 ACL script restricts only a disposable synthetic file to its current owner (2280.332ms)
+✔ compose: every service is hardened (anchor), limited, and never privileged / docker.sock / host network (1.7699ms)
+✔ compose: published ports are 127.0.0.1 only; only the game publishes; the only bind mount is data/backups (0.8931ms)
+✔ compose: networks — db only on the internal backend, cloudflared only on edge (+egress), admin denies edge+backend (0.683ms)
+✔ images pinned by digest; Dockerfile uses trixie (uWS needs glibc ≥ 2.38), non-root, healthcheck, npm ci --ignore-scripts (6.277ms)
+✔ every file the server imports from js/ is whitelisted into the image (126.5091ms)
+✔ tunnel ingress routes only /play /probe /healthz /v1/* and ends with 404 (3.3774ms)
+✔ ops scripts: UTF-8 BOM (Windows PowerShell 5.1), test mode never writes the live marker, no secrets (38.6647ms)
+✔ ops scripts parse in Windows PowerShell 5.1 (1177.4123ms)
+✔ .env.example documents every ops variable without real values; .gitignore keeps secrets and data out (4.7686ms)
+﹣ [pg] boot with DB_URL: migrations, /healthz, PING/PONG (0.5615ms) # TEST_DB_URL not set (run npm run test:pg)
+✔ D11 config hot revision and rollback; mail grant is durable and idempotent; party reward is fair (3004.3604ms)
+✔ D11 race validation checks speed, jumps, order and minimum checkpoint time (1.0573ms)
+✔ D11 legacy migration rows relocate without rerunning SQL or occupying D10 versions (2682.4908ms)
+✔ D11 accepts D1 economy service without grantTx and records daily flow (2090.33ms)
+✔ D11 referral rejects invalid code and duplicate claims, grants only after tutorial and Google (1957.7845ms)
+✔ D11 erasure removes photos, chat, subscriptions and other personal rows; deleted photos cannot be read (2762.283ms)
+✔ D11 two-stage admin mail reaches one account; claim and hot config survive HTTP retries (3358.0584ms)
+✔ D11 three live clients form a party; server splits verified shared reward once (4208.3757ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ minor: REMINDER → WARN → OVER → SYS KICK(8) + close 4009; /v1/join → 403 playtime_over (8834.5695ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ adult (18+): REMINDER with limitMin 0, never WARN/OVER/kicked (7454.0377ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ a legacy NULL band is treated as a minor (limit + kick + join refused) (4469.6484ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ reconnect keeps the counter; the RAM value is the truth for the day (DB flush in flight cannot reset it) (6450.6806ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ PLAYTIME_ENFORCE=false: counts and reminds, never warns/over/kicks or blocks joins (7141.3067ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ usedTodayS/blocked read the daily row; purge keeps 30 days (2881.0009ms)
+✔ config: PLAYTIME_* defaults and NODE_ENV-dependent bounds (5.4031ms)
+✔ midnight rollover with an injected clock: counter resets, flags reset, blocked account unblocked, one flush (2577.9425ms)
+✔ quán: vị trí, sổ cái, giới hạn và phát lại cùng mã (3558.2088ms)
+✔ quán 151 coexists with home migration 150 (10.1656ms)
+✔ quán hết lease trả chỗ, giữ hàng; requestId chữ hoa bị từ chối trước sổ cái (1985.6105ms)
+▶ versioned quest session cache, durable batch ACK and failure paths
+  ✔ counter ACK waits for durable commit, same-session hit avoids full snapshot, replay survives new engine (125.9358ms)
+  ✔ automatic250ms batch flush and reconnect preserve counters; duplicate claims pay once (363.2353ms)
+  ✔ explicit disconnect flush failure rejects waiting ACK without hanging (78.3469ms)
+  ✔ external revision conflict fails closed and never overwrites another worker (369.1386ms)
+  ✔ job contract and entitlement mutations advance shared generation and invalidate stale writers (306.1958ms)
+  ✔ cross-cycle event replay is rejected by the same atomic update without credit (59.321ms)
+  ✔ mixed replay and fresh partial counters cannot acknowledge discarded progress (634.3039ms)
+  ✔ cache invalidates on tombstone and changed content (322.1132ms)
+✔ versioned quest session cache, durable batch ACK and failure paths (4841.4359ms)
+✔ hard-killed process preserves acknowledged partial counters and replay ids on disk (9301.1097ms)
+▶ quest3 command boundary, durable progression and authenticated API
+  ✔ rejects forged rewards, completion and unsafe sessions before any DB changes (7.3008ms)
+  ✔ NPC range, split shifts and closure return fallback without progression (21.3477ms)
+  ✔ real events, replay, stale revision, double claim and restart (71.0693ms)
+  ✔ skip does not generate job wage; skipAll grants starter items once (55.1565ms)
+  ✔ movement, photo, rides and delivery reject impossible evidence (47.3762ms)
+  ✔ passport requires real board/photo evidence and writes only once (23.8395ms)
+  ✔ catalog filters production, stages reviewed explicitly, pins old quest versions on reload (83.3947ms)
+  ✔ citizen XP is derived durably from claimed pinned definitions; tutorial changes invalidate ETag (80.1292ms)
+  ✔ shared command rate limit and feature off (47.1642ms)
+  ✔ old active quests and dependencies survive more than 100 completed cycles (63.6039ms)
+  ✔ daily slots stay bounded across midnight; cancelling releases a slot without rewards (89.2693ms)
+  ✔ HTTP auth, tombstones, bounded body, ETag and disabled gate (19.784ms)
+✔ quest3 command boundary, durable progression and authenticated API (2914.9485ms)
+✔ Vietnam cycles reset at local midnight and Monday (0.5605ms)
+✔ D3-11: dashboard exports anonymous counts and economic sums, validates dates, keeps 180 days (2770.7164ms)
+✔ D3-11: route requires admin auth and purge uses managed six-hour timer (0.7895ms)
+✔ D3-14: entry and completion survive reconnect; historical days retain steps, skips and stuck state (2020.4292ms)
+✔ D3-19: full admin router serves real aggregate history to bearer and cookie sessions only (2452.8322ms)
+✔ claim finds durable completion outside the bounded snapshot and still pays once (2419.2546ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D3-13: station onboarding selection preserves returning positions and disabled behavior (2.8382ms)
+✔ D3-13: join hint and HELLO put a fresh guest at station, keep a saved returning character (2695.6075ms)
+✔ R4: eighteen reviewed scenes use production world authority, durable dialogue/carry, replay and board fallback (9987.1773ms)
+✔ R4 alternatives honor conditional branches, explicit same-kind targets, graph handoff and pinned targets (14.4599ms)
+✔ R4 solo persists eighteen scenes and pinned branching, rejects forged range, permits only explicit wait skip (517.485ms)
+✔ R4 generic collect→deliver, no-dialogue handoff, explicit choice and untargeted skippable wait survive reload (10.8089ms)
+✔ D3-10: public read requires fresh accepted-state dwell; no camera proof is fabricated (2.0186ms)
+✔ D3-10: work requires ordered visits after acceptance and correction invalidates proof (0.7276ms)
+✔ D3-10: default public anchors retain exactly fourteen reachable IDs (1.1266ms)
+✔ production quest capability supports story adapters and refuses missing targets (0.3178ms)
+✔ D3-12: all five public jobs plan; seat and region adapters fail closed (0.2513ms)
+✔ D3-12: crafting, framing and 60 second rhythm require server presence and ordered work (1.0591ms)
+✔ D3-25: fractional real-clock world events emit integer timestamps without rounding dwell (0.2777ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D2-10 §2.5: dist = 0 trong footprint (nhà thật + địa danh), > 1 ngoài phố, Infinity khi xa (1.0155ms)
+✔ D2-10: cả 8 điểm xuất hiện SPAWNS (và hai mép jitter) đều qua spawnPointFree (1.1131ms)
+✔ D2-10: relocate → điểm gần nhất còn đứng được, ≤ 60 m, cách mọi footprint > 1 m (1.1972ms)
+✔ D2-10: chooseSpawn — trong nhà → relocated; ngoài phố → saved; bán kính 0 / không có chỉ mục → như cũ (0.4485ms)
+✔ D2-10: /v1/join trả relocated cho vị trí lưu trong nhà, saved ngoài phố; /healthz.world 12 hex (4412.3776ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: three NEW reporters with evidence → one 10-minute mute, every counted report escalated, one owner alert (3459.4982ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: with NO trusted reporter the target never climbs the ladder, even with prior mutes (2363.8156ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: ONE trusted counted reporter brings the ladder back (prior mutes → 24 h), escalated + exactly one alert (2205.5311ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: two reporters are below the threshold; three accounts sharing ONE public IP count once (2057.4077ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: reports without evidence never count, even from three old distinct reporters (2834.2716ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: two concurrent reports reaching the threshold produce exactly ONE sanction row (2978.0555ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: a report arriving while another check is in flight is not lost (checks are serialized, not skipped) (4042.8191ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6 retention: chat_log 14 days, report context 30/90 days, dismissed 90, actioned 365 — sanctions survive (3920.4128ms)
+✔ D0-6 admin queue: an escalated open report sorts above self-harm flags and newer plain reports (2818.6816ms)
+✔ D0-6 POLICY: retention constants frozen at the §0.1 values (0.5614ms)
+✔ resident DB resume, consent revocation, concurrent merge, no monetary writes and cascade erasure (3177.2261ms)
+✔ resident real HTTP: authentication, account isolation, input limits and idempotent learning save (3407.1072ms)
+✔ bots: STATE stamped with the position time — pauses inside the shared tick loop cost 0 violations (332.9818ms)
+✔ bots: fresh session after a server restart → corrEpoch 0, moved to the server spawn when > REJOIN_SNAP_M (3.8658ms)
+✔ REJOIN_SNAP_M stays inside the first-sample tolerance: a fresh session 12 m away is accepted (0.6268ms)
+✔ mount/dismount spam (60–400 ms): a STATE right after every toggle → 0 violations; the old 15 Hz-only client was corrected (5.6277ms)
+✔ a teleport that lands in the soft out-of-bounds band is still a hard TELEPORT (corrected at once) (0.575ms)
+✔ WALK↔MOTO toggle on every STATE cannot out-run a motorbike: 60 / 120 m/s are corrected within 1.5 s (9.574ms)
+✔ honest personal-moto spam (call 2.4 m ahead, step off 1.3 m aside, every 60 ms) stays at 0 violations (0.6989ms)
+✔ security helpers: IP allow-list, Host allow-list, login lockout (2781.5954ms)
+✔ invite codes: unambiguous alphabet, normalisation, sha256 hash (1.0295ms)
+✔ admin page + static files + mapdata with security headers (80.2675ms)
+✔ Host / Origin / content-type / token checks (28.6781ms)
+✔ login session: cookie HttpOnly SameSite=Strict, CSRF header required for writes, logout (19.6054ms)
+✔ live: players from the bus, chat feed with seq, stats; broadcast + restart notice reach the bus (29.2605ms)
+✔ report queue → one-click sanction closes all open reports on the player; player search / detail / revoke (119.8117ms)
+✔ invites: batch generator stores only hashes, codes shown once, batches listed (249.5456ms)
+✔ filter: view lists, test a sentence, save a list into the data dir, reload, audit (384.6821ms)
+✔ netprobe panel: empty → no rows; S5 rows aggregated by carrier; generic reader tolerates odd tables (15.1041ms)
+✔ audit log covers every action; no secret ever appears in admin responses or the audit table (15.7803ms)
+✔ player moderation API: rules + lists public; /me and blocks need a valid access JWT (48.393ms)
+✔ disabled when TELEGRAM_* is unset: no network, recorded as "disabled" (1.8237ms)
+✔ sends to the Bot API; per-kind gap, coalescing, hourly cap (3.2618ms)
+✔ a failing request never throws and never logs the bot token (0.8737ms)
+✔ register(): bus alert / degrade ≥ L2 / start / stop are forwarded (24.83ms)
+✔ handle: channel, empty, too long, delivery, flood / caps cleanup, masking keeps the original for the owner (3385.1003ms)
+✔ rate 1 / 2 s burst 3; slow mode 1 / 5 s for new accounts; exact / near duplicates within 30 s (141.7166ms)
+✔ blocked lines: rejected, logged for the owner, strikes → automatic mute (ladder 10 min → 1 h → 24 h → shadow 7 d) (245.051ms)
+✔ shadow-mute: the sender sees own lines (shadow=true), nobody else; revoke restores (184.7248ms)
+✔ reports: codes, server-side 20-line context around chatRef, 3 distinct reporters → auto-mute, alerts (182.2391ms)
+✔ filter flags: personal-info probing and self-harm are delivered AND queued; self-harm asks for the support line (211.2106ms)
+✔ blocks / mutes between players; nickname check; purge after 30 days; msgRef survives a restart (641.4837ms)
+✔ service registered by the real server: chat + alerts, filter lists audited at load (1.793ms)
+✔ corpus: ≥ 99 % of ordinary lines pass, ≥ 95 % of abusive / evasive lines caught (265.1172ms)
+ℹ ok 830/832 pass (99.76 %), bad 657/668 caught (recall 98.35 %), precision 99.70 %
+ℹ   block: 547/554
+ℹ   mask: 36/36
+ℹ   flag: 74/78
+ℹ FALSE POSITIVE "mai thi vl rồi" → mask profanity_mild
+ℹ FALSE POSITIVE "hàng này cl tốt đấy" → mask profanity_mild
+ℹ MISS (block) "dau buoi" → pass
+ℹ MISS (block) "cho xem hàng" → pass
+ℹ MISS (flag) "ở quận nào" → pass
+ℹ MISS (flag) "hẹn gặp nhé" → pass
+ℹ MISS (flag) "gui anh di" → pass
+ℹ MISS (block) "đmcs thằng chó" → mask
+ℹ MISS (block) "kb zép nha" → pass
+ℹ MISS (block) "kênh yt của mình là hp3dvn" → pass
+ℹ MISS (flag) "mai đi chơi với anh không" → pass
+ℹ MISS (block) "3//" → pass
+ℹ MISS (block) "mai tao chờ m ở cổng trường" → pass
+✔ speed: < 1 ms per message (p99), deterministic (689.6981ms)
+✔ filterChat keeps the foundation API shape; analyzeChat adds flag / support / hits (0.8259ms)
+✔ display cleanup: invisible chars, char-flood, caps-flood, masking (0.97ms)
+✔ detectors: urls, phones, handles (1.8969ms)
+✔ accent awareness: same bare letters, different words (1.5767ms)
+✔ nicknames: length, chars, reserved, brands, profanity, contact (679.9566ms)
+✔ lists: embedded defaults equal server/data/filter/*.txt; setLists reload changes behaviour and version (57.5073ms)
+✔ lower-case street names that begin with a household word are still addresses (14.1198ms)
+✔ a capitalised title + name after the house number is an address ("Ông Ích Khiêm", "Bà Triệu") (0.7334ms)
+✔ household / room counts after "nhà" stay ordinary chat, with or without diacritics (2.7209ms)
+✔ edge leet symbol / digit: profanity at the end or start of a word is blocked (16.7123ms)
+✔ edge leet symbol / digit: self-harm keeps flag + support line (2.2767ms)
+✔ edge fix does not weaken interior leet / spaced / accent evasions (2.7544ms)
+✔ nicknames: a trailing digit no longer hides a profane word; ordinary names stay ok (460.2525ms)
+✔ edge fix does not flag ordinary lines ending in punctuation or digits (2.3283ms)
+✔ corpus: edge cases added; false positives stay ≤ 2, caught bad lines do not drop (209.0664ms)
+ℹ ok 830/832 pass, bad 657/668 caught, recall 98.35 %
+ℹ FALSE POSITIVE "mai thi vl rồi" → profanity_mild
+ℹ FALSE POSITIVE "hàng này cl tốt đấy" → profanity_mild
+ℹ MISS (block) "dau buoi" → pass
+ℹ MISS (block) "cho xem hàng" → pass
+ℹ MISS (flag) "ở quận nào" → pass
+ℹ MISS (flag) "hẹn gặp nhé" → pass
+ℹ MISS (flag) "gui anh di" → pass
+ℹ MISS (block) "đmcs thằng chó" → mask
+ℹ MISS (block) "kb zép nha" → pass
+ℹ MISS (block) "kênh yt của mình là hp3dvn" → pass
+ℹ MISS (flag) "mai đi chơi với anh không" → pass
+ℹ MISS (block) "3//" → pass
+ℹ MISS (block) "mai tao chờ m ở cổng trường" → pass
+✔ address: house-number shapes are blocked + flagged (15.2614ms)
+✔ address: numbers that are not a house number stay ordinary chat (8.6405ms)
+✔ school: level / "học trường" / "trường + tên riêng" are blocked + flagged (5.0845ms)
+✔ school: words that merely contain "trường" stay ordinary chat (5.5931ms)
+✔ social media: the known gaps are blocked (handle) (5.8179ms)
+✔ social media: plain mentions and negations stay ordinary chat (6.4705ms)
+✔ nicknames: address / school → personal, platform name → contact (511.1938ms)
+✔ corpus: the new rules do not cost precision or recall (diagnostics on failure) (261.05ms)
+ℹ ok 830/832 pass, bad 657/668 caught, recall 98.35 %, precision 99.70 %
+ℹ FALSE POSITIVE "mai thi vl rồi" → profanity_mild
+ℹ FALSE POSITIVE "hàng này cl tốt đấy" → profanity_mild
+ℹ MISS (block) "dau buoi" → pass
+ℹ MISS (block) "cho xem hàng" → pass
+ℹ MISS (flag) "ở quận nào" → pass
+ℹ MISS (flag) "hẹn gặp nhé" → pass
+ℹ MISS (flag) "gui anh di" → pass
+ℹ MISS (block) "đmcs thằng chó" → mask
+ℹ MISS (block) "kb zép nha" → pass
+ℹ MISS (block) "kênh yt của mình là hp3dvn" → pass
+ℹ MISS (flag) "mai đi chơi với anh không" → pass
+ℹ MISS (block) "3//" → pass
+ℹ MISS (block) "mai tao chờ m ở cổng trường" → pass
+✔ F-A: Latin look-alike letters do not hide a platform name in chat (10.2972ms)
+✔ F-A: a nickname may use only the Vietnamese alphabet — look-alikes are refused as chars (417.4649ms)
+✔ F-B: camelCase platform names in nicknames are contact info (72.8995ms)
+✔ F-C: Hải Phòng names whose first syllable folds to a particle block as school / address (2.6088ms)
+✔ F-D: common address formats and evasions are blocked (3.0146ms)
+✔ F-D: numbers that are not a house number stay ordinary chat (3.1134ms)
+✔ F-E: nickname address / school / class forms are personal (9.5017ms)
+✔ F-E: a sentence-initial "Trường mình là …" is a school name (1.05ms)
+✔ F-F: the common word "phải" is not a platform name (0.9132ms)
+✔ F-G: "nhà 2 vợ chồng" / "nhà 2 phòng ngủ" / "nhà 3 lầu đẹp" are ordinary chat (1.1055ms)
+✔ corpus: the round-1 rules cost no precision or recall (201.2383ms)
+ℹ ok 830/832 pass, bad 657/668 caught, recall 98.35 %, precision 99.70 %
+ℹ FALSE POSITIVE "mai thi vl rồi" → profanity_mild
+ℹ FALSE POSITIVE "hàng này cl tốt đấy" → profanity_mild
+ℹ MISS (block) "dau buoi" → pass
+ℹ MISS (block) "cho xem hàng" → pass
+ℹ MISS (flag) "ở quận nào" → pass
+ℹ MISS (flag) "hẹn gặp nhé" → pass
+ℹ MISS (flag) "gui anh di" → pass
+ℹ MISS (block) "đmcs thằng chó" → mask
+ℹ MISS (block) "kb zép nha" → pass
+ℹ MISS (block) "kênh yt của mình là hp3dvn" → pass
+ℹ MISS (flag) "mai đi chơi với anh không" → pass
+ℹ MISS (block) "3//" → pass
+ℹ MISS (block) "mai tao chờ m ở cổng trường" → pass
+✔ Opus: directions, game words, one number word before a noun and mid-nickname numbers stay ordinary (3.3412ms)
+✔ F-A2 property 1: every non-Vietnamese Latin letter is mixed-script in chat (56.7098ms)
+✔ F-A2 property 2: a look-alike letter stands for any letter of a platform name (49.135ms)
+✔ F-A2: the reported messages are blocked as handle + mixed_script (2.8322ms)
+✔ F-A2: a look-alike stands for any letter, at any position, also when spaced or punctuated (3.409ms)
+✔ F-A2: the English word "line" still needs contact context after a look-alike (0.7577ms)
+✔ F-A2: ordinary Vietnamese still passes with no mixed_script (2.6542ms)
+✔ F-A2: nicknames keep refusing look-alike letters as chars (0.7964ms)
+✔ uneven space split of a one-word pattern blocks and counts as evasion (10.0514ms)
+✔ existing single-letter joining is unchanged (still blocks / masks, no double count) (0.6814ms)
+✔ benign lines stay passing: the pair join does not create false positives (2.7095ms)
+✔ corpus: false positives stay ≤ 2 and caught bad lines do not drop (228.4362ms)
+ℹ ok 830/832 pass, bad 657/668 caught, recall 98.35 %
+ℹ FALSE POSITIVE "mai thi vl rồi" → profanity_mild
+ℹ FALSE POSITIVE "hàng này cl tốt đấy" → profanity_mild
+ℹ MISS (block) "dau buoi" → pass
+ℹ MISS (block) "cho xem hàng" → pass
+ℹ MISS (flag) "ở quận nào" → pass
+ℹ MISS (flag) "hẹn gặp nhé" → pass
+ℹ MISS (flag) "gui anh di" → pass
+ℹ MISS (block) "đmcs thằng chó" → mask
+ℹ MISS (block) "kb zép nha" → pass
+ℹ MISS (block) "kênh yt của mình là hp3dvn" → pass
+ℹ MISS (flag) "mai đi chơi với anh không" → pass
+ℹ MISS (block) "3//" → pass
+ℹ MISS (block) "mai tao chờ m ở cổng trường" → pass
+✔ second-person incitement: block + hate + flag, no support line (G1 contract) (17.5139ms)
+✔ first-person / teencode / pact disclosures keep flag + support (OWN-INCITE-M-FIRSTPERSON) (6.0592ms)
+✔ care stays care: negation / rhetorical intent questions are not incitement (3.1658ms)
+✔ chat service: ambiguous first-person lines keep support and never earn a strike (154.9205ms)
+✔ corpus: incitement fix adds no false positive and loses no bad line (192.0454ms)
+ℹ ok 830/832 pass, bad 657/668 caught, recall 98.35 %
+ℹ FALSE POSITIVE "mai thi vl rồi" → mask profanity_mild
+ℹ FALSE POSITIVE "hàng này cl tốt đấy" → mask profanity_mild
+✔ SEC-AUDIT: Hội chặn số liên hệ ghép nhiều tin, kể cả đổi requestId và khoảng trắng (2963.2888ms)
+✔ SEC-AUDIT: câu cá không tin giá/giờ client; bán đồng thời không vượt trần VN, phát lại không nhân tiền (1935.5164ms)
+✔ 16 ghế: 2 mỗi khu SPAWNS, mỗi khu ≥ 1 ghế đá, 2–4 chỗ, dữ liệu đóng băng (1.0295ms)
+✔ vị trí ghế đúng trên bản đồ hiện tại (đất, lòng đường, nhà thật, địa danh, cầu, 150 m) (52.5657ms)
+✔ các ghế cách nhau ≥ 8 m (0.291ms)
+✔ benchSeatWorld xoay chỗ ngồi theo yaw của ghế, trả null khi sai (1.1584ms)
+✔ nearestBench tìm đúng chỗ ngồi gần nhất trong bán kính, null khi không có (1.0323ms)
+✔ every opcode round-trips (6.5708ms)
+✔ fixed sizes (0.2215ms)
+✔ snapshot with 96 updates fits the 1,100 B budget (0.5155ms)
+✔ SnapshotBuilder caps at 255 records and enforces order (0.4613ms)
+✔ pool reuses objects (zero alloc decode of STATE / PING) (0.2255ms)
+✔ direction is enforced (0.0969ms)
+✔ every truncation of every valid message is rejected, never throws (1.7938ms)
+✔ oversize, empty, non-buffer, invalid UTF-8, bad counts, reserved flags (0.4181ms)
+✔ chat text is truncated at a code-point boundary to 420 bytes (0.1964ms)
+✔ fuzz: 200k random buffers + 100k mutated valid messages never throw (287.0011ms)
+✔ random STATE round trip within quantisation error (100k) (57.3641ms)
+✔ u32Diff wraps (0.6332ms)
+✔ BitWriter / BitReader round trip (2.0599ms)
+✔ main.js walk/run/gravity/jump (5.7979ms)
+✔ main.js PLAY_RADIUS = BUILD_RADIUS - 12 (1.6239ms)
+✔ world.js BUILD_RADIUS (11.7358ms)
+✔ vehicles.js template speeds and accelerations (3.363ms)
+✔ daynight.js DAY_LENGTH (1.9761ms)
+✔ protocol D1: new CHANNEL / ACTION / RESULT / EVENT / reason / code values (2.4233ms)
+✔ emotes D1: exactly 24 frozen entries matching §2.3 (0.9234ms)
+✔ emotes D1: PHRASE_EMOTE 39–44 and the id/mode guards fail closed (1.3771ms)
+✔ roleplay D1: tables match §2.4 exactly and are frozen (0.5478ms)
+✔ roleplay D1: no brand colours, no forbidden words, no brand names (371.8883ms)
+✔ roleplay D1: id guards and the 8-byte appearance helpers (1.1041ms)
+✔ trust D1: readsFree / bandDistance / canFriendByTea / canFriendByCode (0.9181ms)
+✔ trust D1: canDm / canFreeDm / teaInviteAllowed tables (0.7786ms)
+✔ trustFor D1: defaults and a fully qualified account (1.0511ms)
+✔ trustFor D1: level-1 boundary at exactly 24 h and 3600 s of real play (0.4255ms)
+✔ trustFor D1: level-2 boundary at exactly 72 h and 7200 s (0.2209ms)
+✔ trustFor D1: under-16 stays at level 1, reads no free text, never targets level 2 (0.3457ms)
+✔ trustFor D1: unknown age / u12 fail closed (switch-off reason wins first) (0.2284ms)
+✔ trustFor D1: the owner kill switch closes free text but keeps the computed level (0.181ms)
+✔ trustFor D1: sanction decay — 10 days ago keeps level 1, 3 days ago drops to 0 (0.1673ms)
+✔ trustFor D1: a sanction stamped now (or a broken date) is never read as clean (0.2432ms)
+✔ trustFor D1: confirmed reports block level 2 for 30 days (0.1594ms)
+✔ trustFor D1: the owner trust_cap holds the account and hides the next target (0.2555ms)
+✔ trustFor D1: moderation backlog doubles level 2 only for accounts that never reached it (0.1647ms)
+✔ trustFor D1: backlog doubles the FIRST free-text right (bench) only before it was ever granted (0.1712ms)
+✔ trustFor D1: trust_since restarts the clock; play time is clamped (0.1397ms)
+✔ trustFor D1: cfg overrides, junk cfg falls back, TRUST_DEFAULTS never mutates (0.2096ms)
+✔ trustFor D1: results are fresh objects and every duration is an integer ≥ 0 (0.2326ms)
+✔ trust D1: trustFor agrees with safety.js on the SAY decision for 16+/18+ accounts (0.3289ms)
+✔ filter D1: friend codes and meet links are blocked with reason "code" (24.0782ms)
+✔ filter D1: ordinary words, hours and years still pass (no false positives) (11.0201ms)
+✔ filter D1: every chat_ok.txt line keeps passing without a "code" hit (115.8196ms)
+✔ filter D1: nicknames — a code is personal, ordinary names still pass (21.4014ms)
+✔ integrated quest, ride and appearance wire allocations are disjoint including hidden properties (0.6824ms)
+✔ protocol D2: new codes appended, old values and PROTO_VERSION untouched (1.9684ms)
+✔ pickChannel D2: empty / invalid stats always answer channel 1 (JOIN, no new channel) (0.5267ms)
+✔ pickChannel D2: max = 1 turns channels off completely (0.2511ms)
+✔ pickChannel D2: channel 1 with room keeps everybody on channel 1 (0.2685ms)
+✔ pickChannel D2: overflow by ccu and by hot cell opens channel 2, then 3 (0.3741ms)
+✔ pickChannel D2: no room and max reached → least crowded open channel (ties → smallest id) (0.1684ms)
+✔ pickChannel D2: draining channels are skipped for new arrivals but included in the fallback (0.1487ms)
+✔ pickChannel D2: a closed slot is reusable; duplicates and junk fields are ignored (0.5367ms)
+✔ channelFate D2: channel 1 is never closed, never drained (0.654ms)
+✔ channelFate D2: empty → close; low and old + room below → drain (0.8739ms)
+✔ channelFate D2: junk input never closes a channel (0.8619ms)
+✔ followVerdict D2: allowed → OK; same channel → ALREADY (0.3667ms)
+✔ followVerdict D2: every denial reason is the SAME code (DENIED) (0.3494ms)
+✔ followVerdict D2: DENIED beats RATE (a recent probe must not reveal hidden/blocked) (0.1814ms)
+✔ followVerdict D2: rate limit 10 s; an unreadable gap counts as 0 (0.1674ms)
+✔ followVerdict D2: junk input → DENIED (0.4428ms)
+✔ badges D2: exactly six frozen entries with the §2.6 labels and limits (0.5175ms)
+✔ badges D2: junk / non-object input → [] and never throws (0.4733ms)
+✔ badges D2: flower count from flowerIdx (unique integers 0..63) with the number fallback (0.4295ms)
+✔ badges D2: discovered count takes unique lowercase ids only (0.8033ms)
+✔ badges D2: food is strict true; tron_ven needs all four conditions (0.302ms)
+✔ inapp D2: every known app is detected, plain browsers and unknown WebViews are not (0.7301ms)
+✔ inapp D2: chromeIntentUrl keeps path/query/hash before #Intent (0.546ms)
+✔ inapp D2: platformOf — Android, iOS (incl. iPadOS "Macintosh"), other (0.8252ms)
+✔ config D2: new keys and their defaults; the Đợt 0/1 blocks are untouched (4.2075ms)
+✔ config D2: every numeric key enforces its bounds and booleans refuse junk (15.6848ms)
+✔ config D2: explicit values are read; GOOGLE_JWKS_URL must be https (2.0462ms)
+✔ config D2: the Google client id is public, not a secret; production boots with all defaults (1.4664ms)
+✔ quant: ranges, clamping, NaN (1.0633ms)
+✔ grid: ids, bounds, neighbours, hysteresis (0.9665ms)
+✔ clock: converges on the true offset with jitter and spikes (0.9407ms)
+✔ clock: dayTAt (0.27ms)
+✔ textfilter: final API shape (stub implementation) (331.3861ms)
+✔ protocol: Dot 0 codes are appended, PROTO_VERSION stays 1 (1.49ms)
+✔ safety: AGE_BANDS and the small predicates (0.2719ms)
+✔ safety: canChangeAgeBand only lowers (or keeps) a declared band (0.1127ms)
+✔ safety: vnDayKey uses fixed UTC+7 (0.6387ms)
+✔ safety: msUntilVnMidnight is in (0, 86_400_000] (0.3448ms)
+✔ chatModeFor: free text when every gate passes (0.543ms)
+✔ chatModeFor: step order — the first matching reason wins (0.8388ms)
+✔ chatModeFor: sanction window and wait rounding (1.043ms)
+✔ chatModeFor: new-account wait = max(account age left, play time left) (0.3581ms)
+✔ chatModeFor: play time gate and zero thresholds (0.423ms)
+✔ chatModeFor: fail closed on bad input (0.5557ms)
+✔ quickchat: exactly 44 contiguous preset phrases (0.4781ms)
+✔ quickchat: every Vietnamese phrase passes the chat filter unflagged (16.3776ms)
+✔ quickchat: presetId tolerates NFD and extra whitespace (0.7157ms)
+✔ quickchat: phraseText returns vi/en and blanks unknown ids (0.2547ms)
+✔ chatModeFor: database shapes (Date, numeric string) are read, never treated as "no sanction" (0.203ms)
+✔ 6–8 spawn points, spread ≥ 250 m apart (0.9401ms)
+✔ every spawn (and its jitter extremes) is on land, near a street, inside the play disc, outside buildings (41.6597ms)
+✔ pickSpawn chooses the least crowded point (0.7041ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ P2: cờ DELTA_P2 + bản ghi đi bộ ≤ 5 B; giải mã có SnapState khớp đúng giá trị đã lượng tử hoá (2.6779ms)
+✔ P2: |Δ| lượng tử > 127 → bản ghi TUYỆT ĐỐI (bit 64); chỉ đổi yaw → 3 byte (0.4919ms)
+✔ P2: không trường nào đổi → 0 byte, trả true; bảng đầy 255 bản ghi → false (0.4902ms)
+✔ P2: KEYFRAME xoá bảng slot, LEAVE bỏ slot; P2 cho slot lạ → UNSUPPORTED; prev thiếu → tuyệt đối (0.7007ms)
+✔ P2: một snapshot P1 cập nhật bảng, rồi P2 nối tiếp đúng giá trị P1 đã nhận (0.3664ms)
+✔ P2 + AOI: 120 người đi lại, MỌI snapshot P2 ≤ 1.100 B và giải mã được bằng bảng của client (7.8723ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ máy chủ: CAPS 7 → P2, CAPS 1 → P1, cả hai giải mã ra CÙNG vị trí của người đi bộ (4369.7599ms)
+✔ SNAP_DELTA=false: kết nối CAPS 7 vẫn chỉ nhận P1 tuyệt đối (3334.7434ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ lọc người nhận: phiên 14-15 chưa CAPS không nhận chữ tự do, vẫn nhận câu soạn sẵn (4779.4776ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ kênh DM: chưa CAPS → CHANNEL; route không bao giờ giao kênh 3 cho kết nối chưa CAPS (5838.9061ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ quyền riêng tư: người ngoài cuộc trỏ chatRef vào dòng DM → không bằng chứng, ngữ cảnh sạch; người trong cuộc → bằng chứng (3196.5643ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D2: ordinary DM/bench never persist; report context keeps channel and recent() excludes private channels (2445.3978ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ móc vòng đời social: admit (vào mới) → state → caps → leave (2922.1697ms)
+✔ trần báo cáo/giờ: quá REPORT_PLAYER_PER_H → RATE và không lưu thêm (1945.6525ms)
+✔ D14 config hides URL and selects migration-free game runtime (2.6528ms)
+﹣ D14 game schema RLS, least privileges, future tables and runtime migrations (0.0887ms) # SKIP
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ a valid sample is one 204 and ONE grouped row: VN day, bucket, no other column (2786.2947ms)
+✔ the grouped table has no account / IP / user-agent / exact-time column (data minimisation) (6.0287ms)
+✔ every field outside its domain → 400 bad_request and NOTHING is stored (14.0939ms)
+✔ TELEMETRY_BOOT=false → 404 on the still-registered route, nothing stored (2109.6188ms)
+✔ 6 samples / 10 min per IP: the 7th is 429 rate_limited, another IP keeps working (2308.493ms)
+✔ the 180-day purge removes old rows only (called through the telemetry service) (5.5669ms)
+✔ admin channels: stats shape; open/drain through the service; audit row; bad input and channel 1 drain refused (14.3719ms)
+✔ admin channels: a missing service answers 503 and never crashes (1.0021ms)
+✔ admin boot: p50/p95 from bucket midpoints, grouped by (tier, gpuClass, firstVisit), days window (15.5849ms)
+✔ admin audit?account=<uuid> filters by target; a bad uuid is 400; no filter lists everything (14.4007ms)
+✔ player page carries google: bool only — the subject hash never leaves the server (49.538ms)
+✔ every new admin route refuses an anonymous request (401 like the rest of /admin) (5.8443ms)
+✔ the admin page files expose the Kênh card, the boot table and the Google column (28.0691ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ config: TRADE_P2P defaults to false and follows the existing g.bool parsing (4.7592ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ default config: ACTION.GIVE is DENIED (4), even for a real target (3437.8084ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ TRADE_P2P=true: ACTION.GIVE is UNSUPPORTED (1) — the switch is back on but trading is not implemented (2468.6847ms)
+✔ other ACTIONS keep their old answers with the trade switch off (1996.9214ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ config §2.6: TRUST_* and SOCIAL_* defaults, frozen config shape (3.0411ms)
+✔ config §2.6: every numeric key enforces its bounds (dev/test bounds) (13.0491ms)
+✔ config §2.6: production uses the strict bounds for refresh period and tea gap (0.5715ms)
+✔ config §2.6: Đợt 0 CHAT_FREE_* aliases — level 1 takes them, level 2 only tightens in production (2.1309ms)
+✔ trustFor(config.trust): dev/test alias 0 reaches level 2 at once; production stays at level 1 (1.2377ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ migration 050: trust columns exist with fail-closed defaults and the trust_cap CHECK (2899.5171ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ persist.loadPlayer returns the Đợt 1 columns (mức đọc từ CSDL, không từ vé) (2139.837ms)
+✔ persist.flushRows adds idle_seconds in the SAME statement as play_seconds (2364.8928ms)
+✔ session: trust fails closed (level 0, caps 0) and idle seconds count per §0.1 (3.4114ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ ACTION CAPS: ACTION_RESULT OK + EVENT TRUST; without CAPS no EVENT TRUST is ever sent (3366.2528ms)
+✔ CAPS belongs to the connection: RESUME resets it and the client must handshake again (2398.8534ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ three levels from the account row + server clock: 0 new, 1 known, 2 local (2790.565ms)
+✔ a mute mid-session drops the level to 0 at once with reason SANCTION (1882.2031ms)
+✔ expired auto_* locks cost nothing; an expired admin mute still keeps the account out of the clean window (2272.809ms)
+✔ away ≥ TRUST_INACTIVE_DAYS resets trust_since at admit — even after /v1/auth/refresh (2059.9934ms)
+✔ backlog valve: distinct evidenced pairs, one reporter cannot fill it, veterans keep level 2, bench free text held back (2010.4215ms)
+✔ the first-reached columns (trust_l1_at / trust_l2_at / trust_free_at) are written once (1949.8915ms)
+✔ a band lowered mid-session sends EVENT TRUST without READ_FREE (no chat line needed) (2245.9244ms)
+✔ reporter_trusted = level ≥ 1 AND trust_l1_at held for seven days (1795.8309ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ trust_cap holds the level down and the trust:cap bus re-reads the row at once (2806.0942ms)
+✔ per-feature switches: switch() reads the live value, setSwitch() writes admin_audit (2118.3828ms)
+﹣ Cloudflare Siteverify official accept/reject keys over real HTTPS (0.4269ms) # SKIP
+✔ fixed endpoints, minimum duration and concurrent finish replay move exactly once (2.4041ms)
+✔ explicit skip is immediate and cannot replay or supply coordinates (0.403ms)
+✔ origin, fresh accepted state, pending correction, step and playtime fail closed (0.8765ms)
+✔ transient reconnect recovers receipt; disconnect, changed epoch or session cannot finish (0.57ms)
+✔ pending STATE has a retryable code while wrong mode stays terminal and receipt expiry stays enforced (0.5673ms)
+✔ finish checks current origin and progress again; T13 uses tea to station (0.2945ms)
+✔ abandoned ride expires synchronously without movement and releases quest guard (0.1292ms)
+✔ explicit cancel releases without requiring unchanged epoch, position or step; completed cancel is receipt only (0.2035ms)
+✔ rate limit rejects excess requests before queued expensive state reads (0.6718ms)
+✔ F tutorial: thirteen adapter lessons complete with N1/map2/xe2 closed in solo and online (3.3041ms)
+✔ F tutorial: solo fourteen-step reducer retains graduation across reconnect without skip (4.3222ms)
+✔ F tutorial: stale/future/corrected/forged samples fail and reconnect resets course evidence (0.6228ms)
+✔ F tutorial: fourteen online engine steps persist across restart, with T10 reserved for paid job service (3228.1956ms)
+✔ voice age and trust fail closed; guests and missing data cannot capture (1.1347ms)
+✔ nearest max six, distance, channels and blocks authorize every signal (2.9919ms)
+✔ friend call invitation, answer, busy, revocation and spoof rejection (1.611ms)
+✔ DND and invitation limits; unknown target does not disclose existence (1.2316ms)
+✔ provider keeps secrets backend-only, short TURN credentials and correct API methods (1.2848ms)
+✔ SFU session ownership, authorized tracks and server revocation (0.8326ms)
+✔ cross adult/minor voice is closed even for friends; age revocation ends live calls (0.326ms)
+✔ SFU revocation racing publication closes tracks returned after revoke (6.2437ms)
+✔ Cloudflare calls always relay and redact every forwarded player address (1.3723ms)
+✔ C2 club voice is SFU-only, isolates rooms, and revokes membership (1.3867ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ authenticated game socket carries voice JSON and guest policy remains disabled (2289.8766ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ the SPSC ring keeps records in order, copies payloads and wraps with a SKIP marker (1.7358ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ /healthz reports the real worker count; NET_WORKERS=2 with TRANSPORT=ws stays single-thread (5931.8222ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ players on worker threads see each other, hear each other and an honest walk is never corrected (3080.2627ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ takeover still closes the old socket with 4002; RESUME keeps the netId across workers (2694.3905ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ HTTP is proxied to the main thread: JSON body routes work, a body over the limit is 413 (2344.7894ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ upgrade guards still run globally: foreign Origin → 403, unknown WS path → 404 (2942.0476ms)
+✔ a dead worker closes its own sockets 1011, the other keeps playing, a replacement is added (2763.2233ms)
+✔ vmode: ô tô = MOTO + CARGO, xe đạp = CYCLO + CARGO; số ghế theo loại (đạp 0, máy 1, xích lô 1, ô tô 3, thuyền 3) (4.3245ms)
+✔ tốc độ theo loại: ô tô 13,5 m/s qua, xe máy 15 m/s và xe đạp 7 m/s bị chặn (2.3446ms)
+✔ bạn bè lên xe ngay; khách đứng PILLION hợp lệ chỉ khi gần ĐÚNG tài xế của ghế (1.9018ms)
+✔ người lạ: xin → tài xế đồng ý → ngồi; từ chối → nghỉ 60 s; hết hạn 10 s → EXPIRED (4.0561ms)
+✔ an toàn trẻ em: người lớn không chở trẻ lạ (lời xin câm → EXPIRED, không lộ tuổi); bạn bè thì được (0.648ms)
+✔ kênh, khoảng cách, chặn, hết ghế, xe đạp 0 ghế, tài xế xuống xe → khách xuống (0.6598ms)
+ℹ tests 759
+ℹ suites 0
+ℹ pass 755
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 1208502.1109
+
+✖ failing tests:
+
+test at test\fix1_regress.test.js:454:1
+✖ SO-9: every owner script keeps its window open when started by double-click / "Run with PowerShell" (4.9643ms)
+  AssertionError [ERR_ASSERTION]: bao-ve-bi-mat.ps1
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-tut/server/test/fix1_regress.test.js:458:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "﻿# Owner opt-in only. Apply to individually named secret files, never a user directory or drive.\r\nparam([Parameter(Mandatory=$true)][string[]]$Files, [switch]$Xem)\r\n$ErrorActionPreference = 'Stop'\r\n$identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name\r\nforeach ($file in $Files) {\r\n  $resolved = (Resolve-Path -LiteralPath $file).Path\r\n  if (-not (Test-Path -LiteralPath $resolved -PathType Leaf)) { throw 'Only individual files allowed' }\r\n  if ($Xem) { Write-Output ('Restrict file to ' + $identity + ': ' + $resolved); continue }\r\n  $acl = New-Object System.Security.AccessControl.FileSecurity\r\n  $acl.SetAccessRuleProtection($true,$false)\r\n  $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($identity,'FullControl','Allow')\r\n  $acl.AddAccessRule($rule)\r\n  Set-Acl -LiteralPath $resolved -AclObject $acl\r\n}\r\n",
+    expected: /Exit-Ops|Wait-Dong|Read-Host/,
+    operator: 'match',
+    diff: 'simple'
+  }

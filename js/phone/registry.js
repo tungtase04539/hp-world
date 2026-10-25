@@ -28,7 +28,7 @@ function renderHome() {
   const line=document.createElement('small');line.textContent='Đi một vòng phố Cảng nhé.';
   hero.append(place,clock,line);home.append(hero);
   for (const app of visiblePhoneApps()) {
-    const button=document.createElement('button'); button.type='button';button.className='phoneTile';button.setAttribute('aria-label',label(app));
+    const button=document.createElement('button'); button.type='button';button.className='phoneTile';button.dataset.coach='app.'+app.id;button.setAttribute('aria-label',label(app));
     const img=document.createElement('img'); img.src=app.icon;img.alt='';img.width=48;img.height=48;
     const name=document.createElement('span');name.textContent=label(app);button.append(img,name);
     const count=Number(app.badge?.() || 0)+(pendingBadges.get(app.id)||0);if(count>0){button.setAttribute('aria-label',`${label(app)} · ${count} thông báo`);const badge=document.createElement('b');badge.className='phoneBadge';badge.textContent=String(Math.min(99,count));button.append(badge);}
@@ -65,12 +65,12 @@ export function initPhone({ game:ctx, keys }={}) {
   document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const action=phoneKeyAction(e,!host.hidden);if(!action)return;e.preventDefault();e.stopImmediatePropagation();
     if(action==='back')backPhone();else if(action==='home')openPhone();else openPhone('maps');
   },true);
-  const launcher=document.createElement('button');launcher.id='phoneLauncher';launcher.type='button';launcher.setAttribute('aria-label','Mở điện thoại');launcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>';
+  const launcher=document.createElement('button');launcher.id='phoneLauncher';launcher.dataset.coach='hud.phone';launcher.type='button';launcher.setAttribute('aria-label','Mở điện thoại');launcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>';
   launcher.onclick=()=>host.hidden?openPhone():closePhone();document.body.append(launcher);
   const dock=host.querySelector('#phoneDock');
   for(const [target,text] of [['btnChat','Trò chuyện'],['demoFeedbackButton','Góp ý']]){
     if(!document.getElementById(target))continue;
-    const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{closePhone();document.getElementById(target)?.click();};dock.append(b);
+    const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.coach='phone.dock.'+target;b.onclick=()=>{closePhone();document.getElementById(target)?.click();};dock.append(b);
   }
   let lastSolo=solo();syncStatus=()=>{if(host.hidden)return;const time=game?.dayNight?.clockString||'08:00';host.querySelector('#phoneClock').textContent=time;const hero=host.querySelector('#phoneHeroClock');if(hero)hero.textContent=time;const isSolo=solo();host.querySelector('#phoneNetwork').textContent=isSolo?'Độc lập':'Trực tuyến';if(isSolo!==lastSolo){lastSolo=isSolo;if(active&&!active.solo&&isSolo)openPhone();else renderHome();}host.querySelector('#phoneWeather').textContent=(game?.weather?.current?.precipitation||0)>.05?'☂':'☀';};setInterval(syncStatus,1000);
   renderHome();

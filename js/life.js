@@ -88,10 +88,11 @@ export function initLife(ctx) {
         seating=true;
         try{
           const seated=await seatCafe(BENCHES[index].seats.length,seat=>sitAt(ctx,index,seat),()=>command(p,'leave'));
-          if(!seated){r.error='full';r.ok=false;}
+          if(!seated){r.error='full';r.ok=false;}else ctx.resident?.signal('life:cafe-seated');
         }finally{seating=false;}
       }
       if(!alive)return;
+      if(r?.ok&&action==='drink')ctx.resident?.signal('life:drink');
       if(!r){notice.textContent=tr('Đang xử lý…','Working…');return;}
       notice.textContent=r.ok?tr('Xong rồi nhé.','Done.'):(errors[r.error]?.[en?1:0]||tr('Chưa xong: ','Incomplete: ')+r.error);
       if(r.ok&&action==='leave'&&p.kind==='cafe')standUp(ctx);
@@ -104,15 +105,15 @@ export function initLife(ctx) {
       if(pending)button(body,tr('Thử lại yêu cầu đang chờ','Retry pending request'),()=>{active=LIFE_POINTS.find(p=>p.id===pending.point);act(pending.action,pending.extra);});
       body.append(el('p',online()?tr('Chơi cùng mọi người · thành tích máy chủ','Online · server achievements'):tr('Chơi với NPC · ví và thành tích lưu trên máy','NPC play · wallet and achievements on this device')));
       if(!active){
-        for(const p of LIFE_POINTS){const row=el('article',undefined,'pc-card');row.append(el('strong',en?p.en:p.vi));button(row,tr('Xem hoạt động','View activity'),()=>{active=p;rendered=null;render();command(p,'poll');});button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});body.append(row);}return;
+        for(const p of LIFE_POINTS){const row=el('article',undefined,'pc-card');row.append(el('strong',en?p.en:p.vi));button(row,tr('Xem hoạt động','View activity'),()=>{active=p;rendered=null;render();command(p,'poll');}).dataset.coach=p.kind==='cafe'?'life.cafe.view':'life.view.'+p.id;button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});body.append(row);}return;
       }
       const p=active;button(body,tr('← Các điểm khác','← Other places'),()=>{active=null;rendered=null;render();});body.append(el('h3',en?p.en:p.vi));
       button(body,tr('Chỉ đường tới đây','Directions here'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});
       body.append(el('p',tr('Có mặt: ','Present: ')+(s?.players||0)+(online()?'':tr(' + hàng xóm NPC',' + NPC neighbours'))));
       if(p.kind==='cafe'){
         const chat=[['Ngồi nghỉ đã, uống gì tôi lấy?','Take a seat. What would you like?'],['Hôm nay mát nhể.','Nice and cool today.'],['Sáng nay đông vui đấy.','Lively this morning.'],['Để tôi kê ghế cho.','Let me pull up a chair.']][Math.floor(Date.now()/6000)%4];body.append(el('p','“'+chat[en?1:0]+'”'));
-        button(body,tr('Ngồi cùng bàn','Sit at this table'),()=>act('join'));
-        for(const d of DRINKS)button(body,`${en?d.en:d.vi} · ${d.price.toLocaleString(en?'en-US':'vi-VN')} đ`,()=>act('drink',{item:d.id}));
+        button(body,tr('Ngồi cùng bàn','Sit at this table'),()=>act('join')).dataset.coach='life.cafe.join';
+        for(const d of DRINKS)button(body,`${en?d.en:d.vi} · ${d.price.toLocaleString(en?'en-US':'vi-VN')} đ`,()=>act('drink',{item:d.id})).dataset.coach=d.id==='tea'?'life.cafe.drink':'life.drink.'+d.id;
         if(s?.progress?.drink)body.append(el('p',tr('Ví sau lần gọi nước: ','Balance after last order: ')+s.progress.drink.balance.toLocaleString()+' đ'));
         body.append(el('p',tr('Ngồi cùng bàn để ưu tiên kênh chat Ghế đá; vẫn áp dụng quyền chat hiện có.','Sitting together prioritizes table chat under existing chat permissions.')));
       }else if(p.kind==='chess'){

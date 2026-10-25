@@ -86,11 +86,13 @@ $('language').textContent=en?'Tiếng Việt':'English';
 $('language').href=en?'./':'?lang=en';
 const toc=$('toc'),root=$('sections');
 const create=(tag,text,parent)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;parent.append(el);return el;};
+const lessons={welcome:'linh',controls:'walk',phone:'phone',map:'map',travel:'bicycle',jobs:'job-accept',wallet:'shop',home:'home-enter',life:'leisure',quests:'notebook',clubs:'club',social:'friend',clock:'clock',places:'landmark',safety:'feedback'};
 for(const item of sections){
  const a=create('a',item.title[en?1:0],toc);a.href='#'+item.id;
  const card=create('section',null,root);card.className='section';card.id=item.id;
  if(item.online||item.pending){const badge=create('span',item.pending?pending:online,card);badge.className='badge';}
  create('h2',item.title[en?1:0],card);
+ if(lessons[item.id]){const lesson=create('a',en?'Practice this lesson with Linh ↗':'Tập bước này cùng Linh ↗',card);lesson.href='../?lesson='+encodeURIComponent(lessons[item.id])+(en?'&lang=en':'');lesson.dataset.coach='guide.lesson.'+lessons[item.id];}
  for(const pair of item.body||[])create('p',pair[en?1:0],card);
  if(item.list){const ul=create('ul',null,card);for(const [name,vi,english] of item.list){const li=create('li',null,ul);create('strong',name+' — ',li);li.append(document.createTextNode(en?english:vi));}}
  if(item.faq)for(const [qVi,aVi,qEn,aEn] of item.faq){const details=create('details',null,card);create('summary',en?qEn:qVi,details);create('p',en?aEn:aVi,details);}

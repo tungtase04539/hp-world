@@ -29,7 +29,9 @@ export function tutorialFromSnapshot(row) {
 }
 export async function init(ctx) {
   if (!ctx.quest3Content) throw new Error('quest_content_unavailable');
+  const initResident=ctx.scene&&ctx.camera&&ctx.renderer?(await import('./coach/runtime.js')).initResident:null;
   const online = !!ctx.net?.online, qnet = online ? ctx.net.quest3 : null;
+  let resident;
   let started, paused, choice = !!ctx.returning;
   let offers = [], loading;
   let backup, data, busy;
@@ -166,7 +168,7 @@ export async function init(ctx) {
     }
     button(actions, copy('Sổ nhiệm vụ · Xem tất cả', 'Quest book · Show all'), openBook);
     button(actions, copy('Chơi truyện thành phố', 'Play the city story'), openStory).dataset.storyOpen = 'menu';
-    button(actions, copy('Chụp ảnh Phố Cảng', 'Phố Cảng photography'), openPhoto).prepend(icon('camera'));
+    const photoButton=button(actions, copy('Chụp ảnh Phố Cảng', 'Phố Cảng photography'), openPhoto);photoButton.prepend(icon('camera'));photoButton.dataset.coach='quest.photo';
     button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
     button(actions, copy('Tắt gợi ý nhập môn', 'Turn off introduction hints'), () => { prefs(true); closeMenu(); });
     for (const id of JOB_IDS) {
@@ -186,7 +188,7 @@ export async function init(ctx) {
             ctx.ui.toast(r?.ok ? copy('Máy chủ đã kiểm thao tác', 'Action checked by server') : copy('Chưa đúng điểm hoặc nhịp', 'Check the location or timing'));
           });
         }
-        button(actions, accepted ? copy('Giao việc để máy chủ kiểm tra', 'Submit work for verification') : copy('Nhận việc', 'Accept job'), async () => {
+        const jobButton=button(actions, accepted ? copy('Giao việc để máy chủ kiểm tra', 'Submit work for verification') : copy('Nhận việc', 'Accept job'), async () => {
           if (busy) return; busy = true;
           try {
             const r = await (accepted ? qnet.finishJob(offer.offerId) : qnet.acceptJob(offer.offerId));
@@ -197,6 +199,7 @@ export async function init(ctx) {
             renderMenu();
           } finally { busy = false; }
         });
+        jobButton.dataset.coach=accepted?'quest.job.finish':'quest.job.'+id;
       }
     }
     if (backup) button(actions, copy('Tải bản lưu', 'Download backup'), async () => (await import('./ui/questbook3.js')).downloadSave(backup));
@@ -217,6 +220,7 @@ export async function init(ctx) {
     const stamps = online ? (data?.stamps ?? []).map(x => typeof x === 'string' ? x : x.landmark_id) : solo.state.passport;
     setQuest3Entitlements(items, stamps);
     panel.render(t, ctx.quest3Content.tutorial);
+    if(resident)panel.hide();
     practice.controls(panel.element);
     if (paused || choice || !menu.hidden || story && !story.element.hidden || online && !qnet?.enabled()) panel.hide();
 
@@ -277,7 +281,8 @@ export async function init(ctx) {
     phoneSnapshot: () => bookData(false),
     start() {
       if (started) return; started = true; host.hidden = false;
-      if (!online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {
+      if(initResident){resident=initResident(ctx,{legacy:tutorial()});resident.start();}
+      else if (!online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {
         const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
         if (station) { const point = ctx.world.findFree?.(station.x - 5, station.z + 5, .6, 15) ?? [station.x - 5, station.z + 5]; ctx.place(point[0], point[1], 0); solo.save(solo.state); }
       }
@@ -292,6 +297,6 @@ export async function init(ctx) {
       }
       render(); if (choice) openMenu();
     },
-    destroy() { for (const fn of off) fn(); story?.destroy(); photo?.destroy(); host.remove(); launcher.remove(); },
+    destroy() { resident?.destroy();for (const fn of off) fn(); story?.destroy(); photo?.destroy(); host.remove(); launcher.remove(); },
   });
 }

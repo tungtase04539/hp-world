@@ -30,4 +30,7 @@
 **/*.pem
 **/*.key
 
+!js/coach/
+!js/coach/catalog.js
+!js/coach/progress.js
 !js/rbdata.js

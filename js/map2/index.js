@@ -16,6 +16,7 @@ import { createLabelPlacer } from './labels.js';
 import { cdeImage } from '../ui/cde_art.js';
 import { TIER } from '../device.js';
 
+const coachEvent=event=>document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event}}));
 const $ = (id) => document.getElementById(id);
 const LAYER_LABELS = { landmarks: 'Địa danh', quests: 'Nhiệm vụ', jobs: 'Nghề', friends: 'Bạn bè', parking: 'Bãi xe', food: 'Quán ăn', collectibles: 'Sưu tầm' };
 const LAYER_EN={landmarks:'Landmarks',quests:'Quests',jobs:'Jobs',friends:'Friends',parking:'Parking',food:'Food',collectibles:'Collections'};
@@ -68,7 +69,7 @@ export function registerLayer(id, layer) {
   state.custom.set(id, { label: String(layer.label || id).slice(0, 40), draw: layer.draw }); state.layers[id] = layer.enabled !== false; refreshControls(); return true;
 }
 export function unregisterLayer(id) { delete state.layers[id]; const ok = state.custom.delete(id); refreshControls(); return ok; }
-export function setDestination(p) { if (!validPoint(p)) return false; state.destination = { x: p.x, z: p.z, label: String(p.label || local('Điểm đến','Destination')).slice(0, 80) }; reroutePolicy.reset(); makeRoute(); drawLarge(); return true; }
+export function setDestination(p) { if (!validPoint(p)) return false; state.destination = { x: p.x, z: p.z, label: String(p.label || local('Điểm đến','Destination')).slice(0, 80) }; reroutePolicy.reset(); makeRoute(); drawLarge(); if(state.route)coachEvent('map:destination');return true; }
 export function setTravelSpeed(kind, metresPerSecond) { if (!(kind in SPEED) || !Number.isFinite(metresPerSecond) || metresPerSecond<.5 || metresPerSecond>60) return false; state.speeds[kind]=metresPerSecond;state._etaKey=null;drawLarge();return true; }
 export function clearDestination() { state.destination = null; state.route = null; reroutePolicy.reset(); drawLarge(); }
 export function openMap() { if (!state.big) return; if(!state.big.closest('#phone')){openPhone('maps');return;} state.open = true; state.big.hidden = false; state.center = { x: pos().x, z: pos().z }; drawLarge(); receivePins(); }
@@ -76,6 +77,12 @@ export function hudMapStatus() {const p=pos();return {nearPin:state.pins.some(q=
 export function closeMap() { if (!state.big) return; state.open = false; state.big.hidden = true; }
 export function mountMap(container) { container.append(state.big); openMap(); }
 export function getMapInfo() { const p=pos(), near=state.route ? distanceToPolyline(p,state.route.points) : null; return { destination:state.destination, route:state.route, mode:state.mode, remaining:near?.remaining ?? null, position:p }; }
+// A coach preview shares the real street graph without replacing the player's destination.
+export function previewRoute(destination) {
+  if(!validPoint(destination))return null;const p=pos(),mode=modeOf(p);
+  const graph=mode==='boat'?waterGraph():(roadGraph ||= buildRoadGraph(state.world?.trafficRoads?.()||ROADS_DT,{radius:LIMIT,margin:50,includeFootways:true}));
+  return route(graph,p,destination,mode);
+}
 function fitCanvas(canvas, w, h) { const dpr = Math.min(TIER<=1?1:2, window.devicePixelRatio || 1); if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); } const o = canvas.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0); return o; }
 function point(o, x, y, color, text, radius = 6, labels=null, forceLabel=false) { o.fillStyle = color; o.beginPath(); o.arc(x, y, radius, 0, Math.PI * 2); o.fill(); o.lineWidth = 1.5; o.strokeStyle = '#fff'; o.stroke(); if (text && (forceLabel||labels?.claim(text,x+12+text.length*3,y-8,11,`${text}:${Math.round(x/12)}:${Math.round(y/12)}`))) { o.font = '600 11px system-ui'; o.lineWidth = 3; o.strokeStyle = '#182832'; o.strokeText(text, x + 12, y - 8); o.fillStyle = '#fff'; o.fillText(text, x + 12, y - 8); } }
 function drawFog(o, w, h, cx, cz, ppm, yaw, northUp) {
@@ -151,7 +158,7 @@ function refreshPins() {
 }
 async function receivePins(){const api=state.social?.();if(!api)return;const r=await api.pinInbox();if(!r.ok||!Array.isArray(r.pins)||!r.pins.length)return;for(const p of r.pins)if(validPoint(p)){if(state.pins.length>=12)state.pins.shift();state.pins.push({id:`friend-${Date.now()}-${state.pins.length}`,x:p.x,z:p.z,color:p.color,note:'Bạn chia sẻ'});}save();refreshPins();drawLarge();}
 function refreshControls() { const box=$('map2Layers'); if(!box)return; box.replaceChildren(); const icons={landmarks:'✦',quests:'◎',jobs:'⚒',friends:'●',parking:'▣',food:'♨',collectibles:'◆'}; for(const [id,label] of Object.entries({...LAYER_LABELS,...Object.fromEntries([...state.custom].map(([id,l])=>[id,l.label]))})) { const chip=document.createElement('button');chip.type='button';chip.className='map2LayerChip';chip.textContent=`${icons[id]||'◉'} ${lang==='en'&&LAYER_EN[id]?LAYER_EN[id]:label}`;chip.setAttribute('aria-pressed',String(state.layers[id]!==false));chip.onclick=()=>{state.layers[id]=state.layers[id]===false;chip.setAttribute('aria-pressed',String(state.layers[id]));drawLarge();};box.append(chip); } }
-function showPlace(item) { const box=$('map2Place');box.replaceChildren();box.hidden=false;$('map2Sheet').classList.add('expanded');$('map2SheetHandle').setAttribute('aria-expanded','true');const img=item.id?cdeImage(item.imageKind||'stamp',item.id):null;if(img)box.append(img);const text=document.createElement('span');text.textContent=`${item.name} · ${Math.round(Math.hypot(pos().x-item.x,pos().z-item.z))} m`;box.append(text);const go=document.createElement('button');go.type='button';go.textContent='Chỉ đường';go.onclick=()=>{setDestination({...item,label:item.name});$('map2Sheet').classList.remove('expanded');$('map2SheetHandle').setAttribute('aria-expanded','false');};box.append(go);const pin=document.createElement('button');pin.type='button';pin.textContent='Ghim';pin.onclick=()=>addPin(item);box.append(pin);state.center={x:item.x,z:item.z};drawLarge();}
+function showPlace(item) { const box=$('map2Place');box.replaceChildren();box.hidden=false;$('map2Sheet').classList.add('expanded');$('map2SheetHandle').setAttribute('aria-expanded','true');const img=item.id?cdeImage(item.imageKind||'stamp',item.id):null;if(img)box.append(img);const text=document.createElement('span');text.textContent=`${item.name} · ${Math.round(Math.hypot(pos().x-item.x,pos().z-item.z))} m`;box.append(text);const go=document.createElement('button');go.type='button';go.dataset.coach='map.route';go.textContent='Chỉ đường';go.onclick=()=>{setDestination({...item,label:item.name});$('map2Sheet').classList.remove('expanded');$('map2SheetHandle').setAttribute('aria-expanded','false');};box.append(go);const pin=document.createElement('button');pin.type='button';pin.textContent='Ghim';pin.onclick=()=>addPin(item);box.append(pin);state.center={x:item.x,z:item.z};drawLarge();}
 function relabelMap(){
  if(!state.big)return;
  state.big.setAttribute('aria-label',local('Bản đồ Hải Phòng','Hải Phòng map'));
@@ -184,7 +191,7 @@ function buildUI() {
   $('map2Clear').onclick=clearDestination;
   $('map2RouteAction').onclick=clearDestination;
   const entries=[...STREETS.map(s=>({name:s.n,x:s.x,z:s.z,kind:'Đường'})),...LANDMARKS.filter(l=>Math.hypot(l.x,l.z)<LIMIT).map(l=>({id:l.id,name:l.name.vi,x:l.x,z:l.z,kind:'Địa danh'})),...NPC_DATA.map(n=>{const name=n.name?.vi||'',specialty=name.match(/bánh đa cua|cà phê|phở|bún/i),food=/quán|bánh|ăn|phở|cà phê/i.test(name);return {id:n.id,imageKind:'portrait',name:food?(specialty?`Quán ${specialty[0]}`:'Quán ăn'):name,x:n.x,z:n.z,kind:'Điểm'};})];
-  $('map2Search').addEventListener('input',()=>{const results=search($('map2Search').value,entries),box=$('map2Results');box.replaceChildren();for(const item of results){const b=document.createElement('button');b.type='button';b.textContent=`${item.kind} · ${item.name}`;b.onclick=()=>{showPlace(item);box.replaceChildren();};box.append(b);}});
+  $('map2Search').addEventListener('input',()=>{const results=search($('map2Search').value,entries);if($('map2Search').value.trim())coachEvent('map:search');const box=$('map2Results');box.replaceChildren();for(const item of results){const b=document.createElement('button');b.type='button';b.dataset.coach='map.result';b.textContent=`${item.kind} · ${item.name}`;b.onclick=()=>{showPlace(item);box.replaceChildren();};box.append(b);}});
   const cv=$('map2Canvas'); let drag=null,moved=false; const active=new Map();
   cv.addEventListener('pointerdown',(e)=>{cv.setPointerCapture(e.pointerId);active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===1){drag={x:e.clientX,y:e.clientY,cx:state.center.x,cz:state.center.z};moved=false;}});
   cv.addEventListener('pointermove',(e)=>{if(!active.has(e.pointerId))return;const old=active.get(e.pointerId);active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===2){const arr=[...active.values()],d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);if(state._pinch){state.metres=zoomBy(state._pinch.metres,d/state._pinch.dist);drawLarge();}state._pinch={dist:d,metres:state.metres};moved=true;return;}if(!drag)return;const ppm=cv.getBoundingClientRect().width/state.metres;state.center={x:drag.cx-(e.clientX-drag.x)/ppm,z:drag.cz-(e.clientY-drag.y)/ppm};if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)moved=true;drawLarge();});
@@ -200,7 +207,7 @@ export function drawMinimap(px,pz,yaw,markers=[]) {
   if(!state.mini)return;state.markers=markers||[];const p=pos(),v=Math.abs(Number(p.speed)||0),metres=v>7?540:v>3?440:360;
   drawCanvas(state.mini,{x:px,z:pz},metres,yaw,state.northUp,false);
   const ix=Math.floor(px/120),iz=Math.floor(pz/120);let changed=false;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const key=(ix+dx+100)*1000+iz+dz+100;if(!state.visited.has(key)){state.visited.add(key);changed=true;}}if(changed)save();
-  if(state.destination){const m=state.preferredMode||modeOf(p); if(m!==state.mode||(!state.route&&performance.now()-state.lastRouteAttempt>2000)){reroutePolicy.reset();makeRoute();} else if(state.route&&reroutePolicy.update({position:p,points:state.route.points,mode:m,now:performance.now(),passenger:!!p.passenger})){makeRoute();notify({app:'maps',title:'Đã tìm đường mới',body:'Tuyến từ vị trí hiện tại đã cập nhật.'});} if(Math.hypot(p.x-state.destination.x,p.z-state.destination.z)<12){clearDestination();notify({app:'maps',title:'Đã tới nơi',body:'Chỉ đường đã kết thúc.'});}}
+  if(state.destination){const m=state.preferredMode||modeOf(p); if(m!==state.mode||(!state.route&&performance.now()-state.lastRouteAttempt>2000)){reroutePolicy.reset();makeRoute();} else if(state.route&&reroutePolicy.update({position:p,points:state.route.points,mode:m,now:performance.now(),passenger:!!p.passenger})){makeRoute();if(state.route)coachEvent('map:reroute');notify({app:'maps',title:'Đã tìm đường mới',body:'Tuyến từ vị trí hiện tại đã cập nhật.'});} if(Math.hypot(p.x-state.destination.x,p.z-state.destination.z)<12){clearDestination();coachEvent('map:arrive');notify({app:'maps',title:'Đã tới nơi',body:'Chỉ đường đã kết thúc.'});}}
   if(state.open && (!state.lastLargeFrame || performance.now()-state.lastLargeFrame > (TIER<=1?200:100))){state.lastLargeFrame=performance.now();drawLarge();}
 }
 const v3=new THREE.Vector3();
