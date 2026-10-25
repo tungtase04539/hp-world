@@ -17,7 +17,7 @@ export function register(app){
   let cohort;
   app.http.post('/v1/resident/cohort',safe(async req=>{
     const id=await identity(req);
-    if(!req.json||Object.keys(req.json).length)throw httpError(400,'bad_request');
+    if(!req.json||typeof req.json!=='object'||Array.isArray(req.json)||Object.keys(req.json).length)throw httpError(400,'bad_request');
     if(!app.has('social'))throw httpError(503,'service_unavailable');
     cohort??=createResidentCohort({db:app.db,progress:store,social:app.get('social')});
     try{return await cohort.find(id);}catch(e){if(e.message==='not_eligible')throw httpError(403,'not_eligible');throw e;}

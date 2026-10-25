@@ -29,6 +29,7 @@ test('resident cohort real HTTP/WS: opt-in, same phase, blocked eligibility and 
   const first=await post(s,'/v1/resident/cohort',{},ha);assert.equal(first.status,200);assert.equal(first.body.npc,true);
   const second=await post(s,'/v1/resident/cohort',{},hb);assert.equal(second.status,200);assert.equal(second.body.members[0]?.id,a.account.id);
   assert.equal((await post(s,'/v1/resident/cohort',{accountId:b.account.id},ha)).status,400);
+  assert.equal((await post(s,'/v1/resident/cohort',[],ha)).status,400);
   const done=Object.fromEntries(['linh','walk','camera','run','hud-left','hud-right','hud-top','hud-map','hud-bottom'].map(id=>[id,'done']));
   await s.app.get('resident').write(b.account.id,{progress:{version:1,done}});
   assert.equal((await post(s,'/v1/resident/cohort',{},ha)).body.npc,true,'peer changed phase after opting in');

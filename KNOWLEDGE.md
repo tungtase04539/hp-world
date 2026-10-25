@@ -1,6 +1,6 @@
 # SỔ TAY KỸ THUẬT — Hải Phòng 3D
 
-- **2026-10-25 TUT-B (đang triển khai):** hoàn tất merge `tonghop` đang dở vào `d-tut`, giữ đồng thời coach, Home/Interior/Quán, bản dịch và Docker allowlist. Catalog nhập môn có 58 bước/60 phút thiết kế; 55 adapter, còn `moto-ride`, `cohort`, `keys` chưa nối. Home/Quán chỉ phát sự kiện học sau ACK; đặt nhà phải là `home_plant`. Máy ảnh điện thoại dùng D4 và chỉ phát `photo:saved` khi đã tạo blob/tải ảnh. Stop lesson dùng đúng stripe geometry/phase traffic, hướng xe/cao độ/tốc độ và dừng liên tục 2 s; không phải chứng cứ cấp thưởng. Guide hỗ trợ `?lesson=<id>` và `resident-guide` params `{step}` qua con trỏ replay riêng. Save cũ `skipped` không ép nhập môn lại, T11 ăn không ánh xạ sang xe ôm. Không có cấp tiền/đồ mới từ tiến độ client. QA `tools/qa/tut_b.sh`, gpulock, 10130; bằng chứng `phaseD/tut/review_b/` phải phân biệt chặng replay/đặt vị trí QA với hành trình đầy đủ.
+- **2026-10-25 TUT-B (đang triển khai):** hoàn tất merge `tonghop` đang dở vào `d-tut`, giữ đồng thời coach, Home/Interior/Quán, bản dịch và Docker allowlist. Catalog nhập môn có 58 bước/60 phút thiết kế; 56 adapter, còn `moto-ride`, `keys` chưa nối. Home/Quán chỉ phát sự kiện học sau ACK; đặt nhà phải là `home_plant`. Máy ảnh điện thoại dùng D4 và chỉ phát `photo:saved` khi đã tạo blob/tải ảnh. Stop lesson dùng đúng stripe geometry/phase traffic, hướng xe/cao độ/tốc độ và dừng liên tục 2 s; không phải chứng cứ cấp thưởng. Guide hỗ trợ `?lesson=<id>` và `resident-guide` params `{step}` qua con trỏ replay riêng. Save cũ `skipped` không ép nhập môn lại, T11 ăn không ánh xạ sang xe ôm. Không có cấp tiền/đồ mới từ tiến độ client. QA `tools/qa/tut_b.sh`, gpulock, 10130; bằng chứng `phaseD/tut/review_b/` phải phân biệt chặng replay/đặt vị trí QA với hành trình đầy đủ.
 
 - **2026-10-25 M-ECON-BAL integration:** Preserve interior placeById/atStall authority and transaction position adapter while adopting shared ingredient price/NPC interval and 18000 VN-day stall cap. NPC and player sales share the cap; retain all interior and cap/retry/race regressions. Functional diag uses gpulock + tools/qa/merge_econ_bal.sh on port 10320; C2 owns performance acceptance.
 
@@ -1726,6 +1726,14 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+### 25/10/2026 — TUT-B: nối các tính năng đã gộp, chưa nghiệm thu toàn khóa
+
+- Catalog 58 bước/60 phút thiết kế, 56 adapter; còn xe ôm tới đích và lễ nhận chìa khoá/sổ cái. Không dùng tổng phút thiết kế hay replay/teleport QA làm thời gian hoàn thành thực tế.
+- Nhà/đặt chậu lá, Quán/nấu, nội thất cửa hàng/TTTM, lưu ảnh và social phát sự kiện sau kết quả thật; callback kiểm chủ tài khoản. Bài dừng đèn dùng stripe/phase hiện có, không phải bằng chứng thưởng.
+- `/v1/resident/cohort`: opt-in TTL120s, cùng chương/nhóm tuổi, active16+, kiểm block hai chiều; không tự kết bạn/nhóm. Linh NPC được ghi `practiced`, khác `done`; tập lại thật nâng trạng thái. Chỉ boolean `skipped:true` mới là bỏ toàn khóa khi chuyển đổi save cũ.
+- LD-GUIDE liên kết `?lesson=<id>`; replay dùng con trỏ riêng, không reset receipt. Tiến độ client không cấp tiền/đồ. Không sửa hợp đồng C1b để giả hoàn thành xe ôm.
+- QA thật theo chặng PC/mobile ở `tools/qa/tut_b.sh`, hai context ở `tut_b_online.sh`, gpulock + cổng10130–10136. Báo cáo và ảnh `phaseD/tut/TUT_B_REPORT.md`, `review_b/index.html` ghi rõ giới hạn, không coi harness là PASS.
 
 ### 25/10/2026 — TUT-A: Cư dân mới và bộ chỉ dẫn
 
