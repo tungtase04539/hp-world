@@ -75,7 +75,7 @@ export function createEconomy({ db, now = Date.now, random = () => randomInt(100
         const updated = await q.query('UPDATE characters SET rp_outfit=$2,rp_revision=rp_revision+1 WHERE account_id=$1', [account, look]);
         if (!updated.rowCount) fail('character_unavailable', 409);
         result.look = look;
-      } else if (b.action === 'buy' && item?.kind === 'outfit') {
+      } else if (b.action === 'buy' && ['outfit','furniture'].includes(item?.kind)) {
         if (await q.one('SELECT 1 FROM economy_items WHERE account_id=$1 AND item_id=$2', [account,b.item])) fail('already_owned',409);
         amount = -item.price;
         await q.query('INSERT INTO economy_items(account_id,item_id) VALUES($1,$2)', [account,b.item]);

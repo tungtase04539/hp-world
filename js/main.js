@@ -31,6 +31,7 @@ import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/index.js';
 import { initGameHUD } from './ui/game-hud.js';
 import { initPhone } from './phone/registry.js';
+import { initHome } from './home.js';
 import { installPhoneApps } from './phone/apps.js';
 import { registerWallet } from './phone/wallet.js';
 import { registerMessages } from './phone/messages.js';
@@ -764,6 +765,7 @@ function nearestInteraction() {
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 function handleInteract() {
+  if (gameCtx.home?.active) return;
   if (isMinigameOpen()) return;
   if (ui.isDialogueOpen()) { ui.advanceDialogue(); return; }
   if (ui.isInfoOpen() || ui.isHelpOpen()) { ui.closeTopModal(); return; }   // E cũng đóng bảng Hướng dẫn
@@ -817,6 +819,7 @@ installPhoneApps();
 registerWallet(registerPhoneApp);
 registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);
+initHome(gameCtx);
 gameCtx.clubVoice={join:result=>net?.voice?.joinClub(result)};
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
@@ -1224,6 +1227,7 @@ function animate(ts) {
   // Trước Start: chưa vẽ cho tới khi compileAsync xong (driver biên dịch song song, khung đầu không khựng giây) —
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
+  if (gameCtx.home?.active) { gameCtx.home.render(renderer); return; }
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   horizonCity.update(rcam, dayNight.night, dt);
   updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
@@ -1272,6 +1276,7 @@ window.__cine = cine;
 
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
+  home: gameCtx.home,
   d13,
   d13Occlusion,
   weather,

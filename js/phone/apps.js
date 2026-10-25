@@ -69,6 +69,11 @@ function contacts(host,ctx,onlineFriends=null) {
     if(ctx.solo&&key!=='npcs')continue;
     add(host,'h2',title);const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?'Hãy trò chuyện với người trong thành phố để lưu danh bạ.':'Chưa có liên hệ.','phoneMuted');
     for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?'Đang online':'Ngoại tuyến','phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,'Gọi',()=>ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person}));if(!ctx.solo)button(actions,'Nhắn',()=>ctx.openApp('messages',{who:person}));if(Number.isFinite(person.x))button(actions,'Chỉ đường',()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
+      if(person.kind!=='npc'&&!ctx.solo){
+        const target=person.kind==='player'?{friendNo:person.id}:{target:person.id};
+        button(actions,'Ghé nhà',()=>ctx.game.home?.enter(target));
+        button(actions,'Mời tới nhà',async()=>{const r=await ctx.net.home('/edit',{action:'invite',...target,requestId:crypto.randomUUID()});ctx.notify({app:'home',title:r.ok?'Đã mời. Vào nhà và nhắn bạn bấm Ghé nhà.':'Chưa mời được: '+r.error});});
+      }
       if(person.kind==='npc'){button(actions,'Hỏi việc',()=>ctx.notify({app:'quests',title:taskHint(ctx.game)}));if(/xe ôm/i.test(person.label))button(actions,'Gọi xe ôm',()=>callNearbyMoto(ctx));}
     }
     if(key==='npcs')button(host,'Gọi xe máy gần đây',()=>callNearbyMoto(ctx));

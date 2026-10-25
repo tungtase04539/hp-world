@@ -36,11 +36,12 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
     for (const s of [c.a,c.b]) send(s,{type:'voice.call',action,callId:c.callId,peer:id(s === c.a ? c.b : c.a)});
   }
   function nearby(s) {
+    if ((s.entity?.homeUntil || 0) > Date.now()) return [];
     if (!policy(s).proximity || !state(s).proximity || callFor(s)) return [];
     const candidates=[];
     if(typeof social.sessionsNear==='function')social.sessionsNear(s.entity.x,s.entity.z,25,r=>candidates.push(r),s.entity.channel);
     else candidates.push(...live());
-    return candidates.filter(r => r !== s && state(r).ready && state(r).proximity && !callFor(r)
+    return candidates.filter(r => (r.entity?.homeUntil || 0) <= Date.now() && r !== s && state(r).ready && state(r).proximity && !callFor(r)
       && policy(r).proximity && canFreeDm(s.ageBand,r.ageBand) && !blocked(s,r) && s.entity?.channel === r.entity?.channel)
       .map(r => ({s:r,d:Math.hypot(s.entity.x-r.entity.x,s.entity.z-r.entity.z,(s.entity.y||0)-(r.entity.y||0))}))
       .filter(r => r.d <= 25).sort((a,b) => a.d-b.d || id(a.s)-id(b.s)).slice(0,6).map(r=>r.s);

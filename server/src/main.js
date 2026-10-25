@@ -49,6 +49,7 @@ import * as quest3World from './game/quest3_world.js';
 import * as quest3 from './api/quest3.js';
 import * as jobs3 from './api/jobs3.js';
 import * as economy from './api/economy.js';
+import * as homes from './api/homes.js';
 import * as quest3Metrics from './api/quest3_metrics.js';
 import * as demoFeedback from './api/demo_feedback.js';
 import * as platform from './api/platform.js';
@@ -88,6 +89,7 @@ export const FEATURES = Object.freeze([
   ['api/quest3', quest3],
   ['api/jobs3', jobs3],
   ['api/economy', economy],
+  ['api/homes', homes],
   ['api/quest3_metrics', quest3Metrics],
   ['api/demo_feedback', demoFeedback],
   ['api/platform', platform],

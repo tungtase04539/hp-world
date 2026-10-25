@@ -859,6 +859,7 @@ export function register(app) {
   const mayReceive = (r, s, isPreset) => r === s || isPreset || !r.trust || !!(r.trust.caps && r.trust.caps.readFree);
   // SAY: everyone active within CHAT.RADIUS (sender included, so it learns msgRef); shadow → sender only
   function deliverSay(s, channel, text, shadow, ref) {
+    if ((s.entity.homeUntil || 0) > Date.now()) return 0;
     const bytes = encodeChatS(w, s.entity.netId, channel, ref, text);
     if (shadow) { send(s.conn, bytes); return 1; }
     const isPreset = presetId(text) > 0;
@@ -868,6 +869,7 @@ export function register(app) {
     S.world.forNear(e.x, e.z, CHAT.RADIUS, (o) => {
       const r = o.session;
       if (!r || !r.conn || r.state !== 'active') return false;
+      if ((r.entity.homeUntil || 0) > Date.now()) return false;
       if (r !== s && isBlocked(r, s)) return false;
       if (!mayReceive(r, s, isPreset)) return false;
       send(r.conn, bytes); n++;
