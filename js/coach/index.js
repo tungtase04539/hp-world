@@ -27,7 +27,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
     if(target==='social.cohort')return lookup('app.resident-social')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(target==='club.join')return lookup('app.club')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(target==='social.group'||target==='social.party.chat')return lookup('social.party')||lookup('social.desk');
-    if(target==='social.friend')return lookup('social.friends')||lookup('social.players');
+    if(target==='social.friend')return lookup('social.friends')||lookup('social.players')||resolve('social.chat');
     const hidden=[...doc.querySelectorAll('[data-coach]')].find(el=>el.dataset.coach===target);
     const group=hidden?.closest('.hud-group');
     if(group){const toggle=group.querySelector('.hud-toggle');if(visible(toggle))return toggle;}
