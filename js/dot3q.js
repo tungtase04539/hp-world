@@ -32,7 +32,7 @@ export async function init(ctx) {
   const initResident=ctx.scene&&ctx.camera&&ctx.renderer?(await import('./coach/runtime.js')).initResident:null;
   const online = !!ctx.net?.online, qnet = online ? ctx.net.quest3 : null;
   let resident;
-  let started, paused, choice = !!ctx.returning;
+  let started, paused, choice = !ctx.story30 && !!ctx.returning;
   let offers = [], loading;
   let backup, data, busy;
   const entered = new Map();
@@ -151,7 +151,7 @@ export async function init(ctx) {
   }
   function unavailable() { ctx.ui.toast(copy('Nhiệm vụ tạm nghỉ', 'Quests temporarily unavailable')); }
   function signal(name) {
-    if (online || !started || choice) return;
+    if (ctx.story30 || online || !started || choice) return;
     const t = tutorial();
     if (t.finished) return;
     const next = TUTORIAL_SIGNALS[t.step]?.[t.signalStep === t.step ? t.signals?.length ?? 0 : 0];
@@ -169,7 +169,7 @@ export async function init(ctx) {
     button(actions, copy('Sổ nhiệm vụ · Xem tất cả', 'Quest book · Show all'), openBook);
     button(actions, copy('Chơi truyện thành phố', 'Play the city story'), openStory).dataset.storyOpen = 'menu';
     const photoButton=button(actions, copy('Chụp ảnh Phố Cảng', 'Phố Cảng photography'), openPhoto);photoButton.prepend(icon('camera'));photoButton.dataset.coach='quest.photo';
-    button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
+    if (!ctx.story30) button(actions, copy('Tiếp tục nhập môn', 'Resume introduction'), () => { prefs(false); closeMenu(); });
     button(actions, copy('Tắt gợi ý nhập môn', 'Turn off introduction hints'), () => { prefs(true); closeMenu(); });
     for (const id of JOB_IDS) {
       const offer = offers.find(o => o.jobId === id);
@@ -220,7 +220,7 @@ export async function init(ctx) {
     const stamps = online ? (data?.stamps ?? []).map(x => typeof x === 'string' ? x : x.landmark_id) : solo.state.passport;
     setQuest3Entitlements(items, stamps);
     panel.render(t, ctx.quest3Content.tutorial);
-    if(resident)panel.hide();
+    if(resident || ctx.story30)panel.hide();
     practice.controls(panel.element);
     if (paused || choice || !menu.hidden || story && !story.element.hidden || online && !qnet?.enabled()) panel.hide();
 
@@ -252,7 +252,7 @@ export async function init(ctx) {
     desks = (ctx.questEntries ?? []).flatMap(n => {
       const d = Math.hypot(pos.x - n.x, pos.z - n.z);
       return d <= 4 ? [{ kind: 'questDesk', label: copy('Bàn tin · ', 'Information desk · ') + (n.name[lang] ?? n.name.vi), d: d - .01,
-        run() { ctx.ui.toast(copy('Chào bạn đến phố Cảng!', 'Welcome to the city!')); practice.submit(n.id === 'man_ga' ? 'talk' : 'greet'); } }] : [];
+        run() { if(ctx.story30){openStory();return;}ctx.ui.toast(copy('Chào bạn đến phố Cảng!', 'Welcome to the city!')); practice.submit(n.id === 'man_ga' ? 'talk' : 'greet'); } }] : [];
     });
     return desks;
   }));
@@ -263,7 +263,7 @@ export async function init(ctx) {
     // Pass accumulated time so the existing 0.5 s practice cadence stays intact.
     sample += dt;
     if (sample < .1) return;
-    if (!choice && !paused && !tutorial().finished) practice.tick(sample);
+    if (!ctx.story30 && !choice && !paused && !tutorial().finished) practice.tick(sample);
     sample = 0;
     story?.tick();
     if (online) return;
@@ -281,7 +281,7 @@ export async function init(ctx) {
     phoneSnapshot: () => bookData(false),
     start() {
       if (started) return; started = true; host.hidden = false;
-      if(initResident){resident=initResident(ctx,{legacy:tutorial()});resident.start();}
+      if(initResident){resident=initResident(ctx,{legacy:tutorial(),storyMode:ctx.story30});resident.start();}
       else if (!online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {
         const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
         if (station) { const point = ctx.world.findFree?.(station.x - 5, station.z + 5, .6, 15) ?? [station.x - 5, station.z + 5]; ctx.place(point[0], point[1], 0); solo.save(solo.state); }
@@ -296,6 +296,7 @@ export async function init(ctx) {
         ctx.place(point[0], point[1], 0);
       }
       render(); if (choice) openMenu();
+      if (ctx.story30 && !ctx.returning) openStory('story.1.1');
     },
     destroy() { resident?.destroy();for (const fn of off) fn(); story?.destroy(); photo?.destroy(); host.remove(); launcher.remove(); },
   });

@@ -1738,6 +1738,14 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **S30-STORY, nghiệm thu:** solo công khai build fe0f840e đi hết18 claim/4 starter, không API/WS, 0JS; đọc15ký tự/s, input bộ thường/collision + bốn cảnh chở đủ75s. Tổng11:07, C1 2:40; **chưa đạt25–30 phút**, không dùng pacing metadata để chứng nhận. Diag public lite/full Radeon890M 0JS. Backup nhập trong phiên phải gọi cùng `migrateStory30` như lúc boot; nếu chỉ chuyển lúc boot, import cũ có thể kẹt giữa definition v3 và catalog v30. Hồi quy tập trung23/23; các kết quả và lỗi nền ở báo cáo.
+
+- **S30-STORY, catalog sau claim:** authority bỏ cảnh once đã claim khỏi catalog. UI phải giữ definition v30 đã ghim trong tiến độ done/claimed để nút chào/cảnh tiếp/xe chở không biến mất sau ACK. Chỉ đọc để trình bày, không đổi quyền claim. Hồi quy `tests/net/story30_farewell.test.mjs` kiểm trường hợp catalog chỉ còn chương kế, không có nút claim lặp.
+
+- **S30-STORY, điểm vào online:** S30_1 đón người chưa bắt đầu C1 tại chính pose WALK đã được server chấp nhận, đưa tới bàn Linh. Không nhận tọa độ từ client; tránh bắt người mới đi >400 m từ ga và tránh tuyến bộ mắc ở mép nhà ga. `claimedQuests` lấy từ cùng truy vấn lịch sử để quyền xe chở không mất khi claim chương trước ra ngoài snapshot100 dòng. Bốn chặng sau vẫn có hai đầu cố định; kiểm tra receipt, phiên, epoch, pose, STATE mới và thời gian như cũ.
+
+- **2026-10-26 S30-STORY:** main v30 thay 18 cảnh tìm trang sổ bằng sáu cuộc gặp tại Quán hoa/Chợ Sắt/cảng/hồ Tam Bạc/tượng Lê Chân/Nhà hát. Giữ `story.N.3` và thưởng main `{}`; quà nhập môn cấp cùng transaction claim `story.1.3`, không đổi tiền đầu. Migration181 và solo `migrateStory30` đưa chương cũ chưa claim cuối chương về đầu, giữ nguyên receipt chương đã claim. Browser mở main không cần cờ QA; online vẫn cần cờ QUEST3 máy chủ hiện hành, không đổi production config. TUT-B chỉ tự gợi ý thao tác cơ bản trong C1; bài cũ chỉ còn đường tập lại tự chọn, Bạn đồng khoá độc lập. C1 dùng bàn `opera-tea` gần Quán hoa, ngồi qua D1 SIT, bữa Linh mời không gọi nghề nấu ăn; props được tháo khi đóng. Bốn chặng dài dùng receipt xe chở S30_2..5 cố định, máy chủ kiểm claim chương trước/vị trí/STATE/thời gian, không nhận đích từ client. Tin Linh phát đúng `hp3d:phone-open {app:'map',layer:'experience'}`; không sửa lớp trải nghiệm/cẩm nang. QA và giới hạn thời lượng ghi trong `phaseD/story30/S30_STORY_REPORT.md`; chưa suy thời gian thực từ pacing metadata.
+
 - **2026-10-26 M-PRE-C2B merge:** No textual conflicts; preserve public solo and prior integrations, all tests, restricted Auth LIFE cascade and archive restore preflight. Functional lite/full diag0JS, port10238 through gpulock + tools/qa/merge_pre_c2b.sh; no performance campaign. See phaseD/MERGE_PRE-C2B.md for validation and existing D16/SO-9 exceptions.
 ### 26/10/2026 — F-TUT: phục hồi bài ăn từ kết quả đã lưu
 
@@ -8963,3 +8971,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   F-LD-INTERIOR final validation: focused regression5/5; UI E2E15/15 and errors=[]; lite/full diag0JS, tour27 images0JS. Pages/wave7 79pass1skip; net (register.mjs, concurrency1)436pass1skip, only prior D16 congestion fails; server npm test755 total751pass3skip, only prior SO-9 fails. Evidence phaseD/ld/interior_review/fixes-*.log and existing GPU report files. No production migration or publication.
 
 - **2026-10-25 M-NPC-TALK merge:** No textual conflicts. Keep everyday NPC lines and wardrobe context together with public solo/legal/feedback/site URL guards and all prior interior/phone/HUD/account-erasure integrations. Functional diag lite/full uses gpulock + tools/qa/merge_npc_talk.sh on port 10300; no separate performance run. Keep both sides' tests.
+
+- **2026-10-26 S30 returning C1 (?10):** Legacy C1 claimed with deferred onboarding receives missing starter entitlements idempotently in SQL181 and solo/import upgrade; no cash or repeated claim. SQL repeat regression and production quest/ride runtime: 16/16.

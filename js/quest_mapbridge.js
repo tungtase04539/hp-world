@@ -1,3 +1,4 @@
+import { BENCHES } from './shared/benches.js';
 // Map v2 adapter: only public quest points cross this boundary. The map2 package supplies these APIs after merge.
 const point = value => value && Number.isFinite(value.x) && Number.isFinite(value.z)
   ? Object.freeze({ x: value.x, z: value.z }) : null;
@@ -26,6 +27,10 @@ export function questNpcPublicPoints(catalog, landmarks) {
     const index = counts.get(npc.landmarkId) ?? 0;
     counts.set(npc.landmarkId, index + 1);
     result[npc.id] = { ...anchor, x: anchor.x + 6 + index * 12, z: anchor.z + 4 };
+    if (npc.id === 'linh_sang') {
+      const table=BENCHES.find(b=>b.id==='opera-tea');
+      result[npc.id]={...anchor,x:table.x+2.5,z:table.z};
+    }
   }
   return result;
 }

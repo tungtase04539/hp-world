@@ -33,7 +33,6 @@ audio.configureFiles(TIER);
 import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/index.js';
 import { initGameHUD } from './ui/game-hud.js';
-import { initResident } from './coach/runtime.js';
 import { initPhone } from './phone/registry.js';
 import { initHome } from './home.js';
 import { initInteriors } from './interior/index.js';
@@ -203,7 +202,7 @@ setTrafficClock(() => trafficClockMs);
       const cfg = resolveServer();
       if (cfg) {
         net = createNet({ cfg, ui, tier: TIER, i18n: { t, tf, onLangChange }, input: { input, releaseKeys, onChatKey },
-          audioGesture: () => audio.initAudio(), quest3: qaAllowed() && params.get('quest3') === '1' });
+          audioGesture: () => audio.initAudio(), quest3: true });
       }
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
@@ -283,11 +282,9 @@ const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
-const QUEST3_ON = qaAllowed() && params.get('quest3') === '1';
 const NPC4_ON = qaAllowed() && new URLSearchParams(location.search).get('npc4') === '1';
 let quest3Content = null;
 try {
-  if (!QUEST3_ON) throw new Error('quest_disabled');
   const names = ['tutorial', 'npcs'];
   const entries = await Promise.all(names.map(async name => {
     const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
@@ -300,7 +297,7 @@ const publicQuestSpots = Object.fromEntries(signs.map(s => [s.lm.id, { x: s.lm.x
 const questEntries = quest3Content ? questNpcEntries(quest3Content.npcs.npcs, publicQuestSpots, dayNight.hours) : [];
 const npcQuestPoints = questNpcPublicPoints(quest3Content?.npcs.npcs, publicQuestSpots);
 for (const entry of questEntries) Object.assign(entry, npcQuestPoints[entry.id]);
-const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS, NPC4_ON ? questEntries : []);
+const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS, questEntries);
 // Va chạm chung cho người & xe: collider thế giới + NPC (collider NPC trước đây push vào world.colliders SAU khi
 // chỉ mục lưới đã dựng → không bao giờ có hiệu lực, npcs.js:99 cũ).
 let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi tạo giao thông)
@@ -837,7 +834,7 @@ const gameCtx = {
       return null;
     },
   },
-  signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys,
+  signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys, story30: true,
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true),
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
@@ -867,14 +864,13 @@ initLife(gameCtx);
 initEconomy(gameCtx);
 initClubs(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
-const residentUI = !QUEST3_ON ? initResident(gameCtx) : null;
 let quest3UI = null;
 let quest3Go;
-const quest3Ready = QUEST3_ON ? new Promise(resolve => { quest3Go = resolve; }).then(() => import('./dot3q.js')).then(m => m.init(gameCtx)).then(controller => {
+const quest3Ready = new Promise(resolve => { quest3Go = resolve; }).then(() => import('./dot3q.js')).then(m => m.init(gameCtx)).then(controller => {
   quest3UI = controller;
   gameCtx.questPhoneData = () => controller.phoneSnapshot?.();
   if (started) controller.start();
-}).catch(error => { console.warn('[quest3 init]', error); ui.toast(tx({ vi: 'Nhiệm vụ tạm nghỉ', en: 'Quests temporarily unavailable' })); }) : Promise.resolve();
+}).catch(error => { console.warn('[quest3 init]', error); ui.toast(tx({ vi: 'Nhiệm vụ tạm nghỉ', en: 'Quests temporarily unavailable' })); });
 
 // ============ Vòng lặp chính ============
 const clock = new THREE.Clock();
@@ -1502,16 +1498,11 @@ function startGame() {
   fade.finished.then(() => titleScreen.classList.add('hidden'));
   document.getElementById('hud').classList.remove('hidden');
   started = true;
-  residentUI?.start();
   horizonCity.start();
   cam.snap = true;
   _progressToast();
   quest3Go?.();
   if (net) net.onStart();   // MP-2: READY + đặt ở điểm xuất hiện máy chủ + khung chat
-  setTimeout(() => {
-    const guide = npcs.find((n) => n.data.id === 'guide');
-    if (guide && !QUEST3_ON) ui.startDialogue(guide);
-  }, 700);
   // Laptop 2 GPU mà WebGL đang chạy trên iGPU (Windows gán, cờ powerPreference vô tác dụng): nhắc 1 lần.
   if (IGPU_ON_BIG_MACHINE) {
     try {

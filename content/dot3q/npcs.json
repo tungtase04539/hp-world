@@ -102,8 +102,8 @@
       },
       "landmarkId": "market",
       "hours": [
-        9,
-        17
+        0,
+        23
       ],
       "afterHours": {
         "kind": "service",
@@ -113,7 +113,17 @@
       "bio": {
         "vi": "Thợ đóng sổ; điềm đạm, nhớ dấu tay trên đồ hơn tên người. Hay nhắc “nhẹ thôi”; lót bìa sạch trước khi đặt giấy xuống.",
         "en": "Bookbinder; quiet, remembers wear on objects better than names. Says “gently” and puts down a clean board before handling paper."
-      }
+      },
+      "hourRanges": [
+        [
+          0,
+          23
+        ],
+        [
+          23,
+          24
+        ]
+      ]
     },
     {
       "id": "yen_tra",
@@ -123,13 +133,23 @@
       },
       "landmarkId": "lake",
       "hours": [
-        8,
-        22
+        0,
+        23
       ],
       "afterHours": {
         "kind": "service",
         "serviceId": "tea_board"
-      }
+      },
+      "hourRanges": [
+        [
+          0,
+          23
+        ],
+        [
+          23,
+          24
+        ]
+      ]
     },
     {
       "id": "hien_lai",
@@ -169,15 +189,25 @@
         "vi": "Anh Phúc",
         "en": "Mr. Phuc"
       },
-      "landmarkId": "opera",
+      "landmarkId": "lechan",
       "hours": [
-        9,
-        20
+        0,
+        23
       ],
       "afterHours": {
         "kind": "service",
         "serviceId": "photo_board"
-      }
+      },
+      "hourRanges": [
+        [
+          0,
+          23
+        ],
+        [
+          23,
+          24
+        ]
+      ]
     },
     {
       "id": "sau_bien3",
@@ -187,14 +217,23 @@
       },
       "landmarkId": "port",
       "hours": [
-        5,
-        12
+        0,
+        23
       ],
       "afterHours": {
         "kind": "service",
         "serviceId": "dock_board"
       },
-      "requires": "QUEST3_DOSON_READY"
+      "hourRanges": [
+        [
+          0,
+          23
+        ],
+        [
+          23,
+          24
+        ]
+      ]
     },
     {
       "id": "mai_nhac",
@@ -211,6 +250,68 @@
         "kind": "service",
         "serviceId": "music_board"
       }
+    },
+    {
+      "id": "linh_sang",
+      "name": {
+        "vi": "Linh",
+        "en": "Linh"
+      },
+      "landmarkId": "quanhoa",
+      "hours": [
+        0,
+        23
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "story_meeting"
+      },
+      "age": 24,
+      "bio": {
+        "vi": "Bạn hẹn cùng đi dạo phố.",
+        "en": "A friend you meet for a walk."
+      },
+      "hourRanges": [
+        [
+          0,
+          23
+        ],
+        [
+          23,
+          24
+        ]
+      ]
+    },
+    {
+      "id": "linh_toi",
+      "name": {
+        "vi": "Linh",
+        "en": "Linh"
+      },
+      "landmarkId": "opera",
+      "hours": [
+        0,
+        23
+      ],
+      "afterHours": {
+        "kind": "service",
+        "serviceId": "story_meeting"
+      },
+      "age": 24,
+      "bio": {
+        "vi": "Bạn hẹn cùng đi dạo phố.",
+        "en": "A friend you meet for a walk."
+      },
+      "hourRanges": [
+        [
+          0,
+          23
+        ],
+        [
+          23,
+          24
+        ]
+      ]
     }
   ]
 }

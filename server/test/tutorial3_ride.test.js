@@ -15,6 +15,35 @@ function fixture() {
   return { s, ctx, active: () => api.active(s), call: body => api.request('account', { stepId: 'T11', ...body }, ctx),
     tick(ms) { t += ms; s.lastAcceptT = t; }, setStep(n) { step = n; }, replace() { session = { ...s, id: 8 }; }, moves: () => moves };
 }
+
+test('S30 ride requires a claimed previous chapter, fixed origin and fresh WALK; finish is replay safe', async()=>{
+  let t=10000,moves=0;
+  const progress=[{questId:'story.1.3',status:'done'}];
+  const s={id:9,conn:{},state:'active',entity:{x:0,z:0,mode:0},lastAcceptT:t,corrEpoch:0,v:{}};
+  const ctx={sessionId:9,canPlay:true};
+  const api=createTutorial3Ride({sessionOf:()=>s,state:async()=>({onboarding:{step:0,finished:true},progress}),
+    resolveTarget:target=>({x:target.npcId==='linh_sang'?0:100,z:0,reachable:true}),now:()=>t,
+    move:(_s,to)=>{moves++;Object.assign(s.entity,to);s.corrEpoch++;}});
+  const call=body=>api.request('account',{stepId:'S30_2',...body},ctx);
+  await assert.rejects(call({action:'start'}),/ride_wrong_step/);
+  progress[0].status='claimed';const r=await call({action:'start'});
+  await assert.rejects(call({action:'finish',rideId:r.rideId}),/ride_too_soon/);
+  t+=75000;s.lastAcceptT=t;
+  await call({action:'finish',rideId:r.rideId});await call({action:'finish',rideId:r.rideId});assert.equal(moves,1);
+  assert.deepEqual({x:s.entity.x,z:s.entity.z},{x:100,z:0});
+});
+
+test('S30 first pickup uses accepted pose, rejects client pins and cannot precede an already active C1',async()=>{
+  let time=10000,moves=0;const progress=[];
+  const s={id:10,conn:{},state:'active',entity:{x:570,z:120,mode:0},lastAcceptT:time,corrEpoch:0,v:{}};
+  const ctx={sessionId:10,canPlay:true};
+  const api=createTutorial3Ride({sessionOf:()=>s,state:async()=>({progress}),resolveTarget:()=>({x:20.1,z:68.57,reachable:true}),now:()=>time,move:(_s,to)=>{moves++;Object.assign(s.entity,to);s.corrEpoch++;}});
+  const call=b=>api.request('a',{stepId:'S30_1',...b},ctx);
+  await assert.rejects(call({action:'start',position:{x:0,z:0}}),/bad_request/);
+  progress.push({questId:'story.1.1',status:'active'});await assert.rejects(call({action:'start'}),/ride_wrong_step/);progress.length=0;
+  const r=await call({action:'start'});assert.deepEqual(r.origin,{x:570,z:120});
+  time+=75000;s.lastAcceptT=time;await call({action:'finish',rideId:r.rideId});await call({action:'finish',rideId:r.rideId});assert.equal(moves,1);
+});
 test('fixed endpoints, minimum duration and concurrent finish replay move exactly once', async () => {
   const f = fixture(), ride = await f.call({ action: 'start' });
   assert.equal(ride.durationMs, 75000); assert.deepEqual(ride.destination, { x: 1000, z: 1000 });

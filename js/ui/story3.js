@@ -5,11 +5,22 @@ import { eligible } from '../shared/quest3.js';
 import { icon } from './port-kit.js';
 import { calendarEligible, hasStoryDeskNotes } from '../shared/content4.js';
 import { saveTimeMode } from '../game_time.js';
+import { notify, openPhone, registerPhoneApp } from '../phone/registry.js';
+import { isStory30 } from '../shared/story30.js';
+import { VI, EN } from '../i18n_dot3q.js';
 
 // Loaded from the quest menu, outside the introduction's initial payload.
 export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receive, refresh, lang }) {
   const localStaging = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && new URLSearchParams(location.search).get('quest3Staging') === '1';
   const online = !!qnet, now = Date.now;
+  const experience = () => window.dispatchEvent(new CustomEvent('hp3d:phone-open',{detail:{app:'map',layer:'experience'}}));
+  const messageCopy = () => lang() === 'en' ? 'Want to try something? Pick a place in Experiences.' : 'Muốn thử việc gì thì xem mục Trải nghiệm nhé. Thích chỗ nào ghé chỗ ấy.';
+  const unregisterMessage = registerPhoneApp({id:'story-messages',title:{vi:'Linh nhắn',en:'From Linh'},icon:'assets/uikit/icons/chat.svg',order:12,solo:true,mount(host){
+    const finished = progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed');
+    const p=document.createElement('p');p.textContent=finished?messageCopy():tr('Mình ở hàng vỉa hè bên Quán hoa. Ra đây ăn sáng nhé.','I’m at the stall by Quán hoa. Come and have breakfast.');host.append(p);
+    if(!finished)return;
+    const b=document.createElement('button');b.type='button';b.className='pc-btn';b.textContent=lang()==='en'?'Open Experiences map':'Mở bản đồ Trải nghiệm';b.onclick=experience;host.append(b);
+  }});
   const jumpToHour = hour => {
     saveTimeMode('fast');
     ctx.weather?.releaseSoloClock();
@@ -27,7 +38,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   host.appendChild(shell);
   // Layout remains local; colors, type, spacing and controls belong to the kit.
   Object.assign(shell.style, { padding: 'var(--pc-space-4)', background: 'var(--pc-color-panel)', color: 'var(--pc-color-cream)', borderRadius: 'var(--pc-radius-medium)' });
-  let selectedId = null, busy = false, message = '', targetText, openingControl, gates = [], currentTarget, sampleTargets = [];
+  let selectedId = null, busy = false, message = '', targetText, openingControl, introductoryControl, gates = [], currentTarget, sampleTargets = [];
   const text = value => typeof value === 'string' ? value : value?.[lang()] ?? value?.vi ?? '';
   const tr = (vi, en) => lang() === 'en' ? en : vi;
   const targetLabel = target => text(target?.npcId ? npcs.find(n => n.id === target.npcId)?.name : landmarks[target?.landmarkId]?.name);
@@ -41,6 +52,12 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (!online && localStaging) for (const p of progress().filter(p => p.status === 'active')) {
       const pinned = p.choices?.definition;
       if (storyPlayable(pinned) && !visible.some(q => q.id === pinned.id)) visible.push(pinned);
+    }
+    // The authority catalog drops once-only scenes after claim. Keep their
+    // trusted pinned farewell so the next-scene and NPC-ride controls survive.
+    for(const p of progress().filter(p=>['done','claimed'].includes(p.status))){
+      const pinned=p.choices?.definition;
+      if(isStory30(pinned)&&!visible.some(q=>q.id===pinned.id))visible.push({...pinned,status:'live'});
     }
     return visible;
   };
@@ -87,6 +104,14 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         if (!result.ok) throw new Error(result.reason);
       }
       refresh();
+      if (isStory30(q)) {
+        ctx.storyChapter = Number(q.id.split('.')[1]);
+        if (kind==='talk'&&ctx.storyChapter===1)ctx.resident?.signal('talk:guide');
+        if (kind === 'claim' && q.id === 'story.1.3') {
+          ctx.storyChapter = 2;
+          notify({app:'story-messages',title:tr('Linh nhắn','From Linh'),body:messageCopy(),action:()=>openPhone('story-messages')});
+        }
+      }
     } catch (error) {
       const reasons = {
         not_carried: ['Bạn chưa giữ vật cần giao.', 'You are not carrying the required item.'],
@@ -101,10 +126,10 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   function render() {
     if (shell.hidden) return;
     shell.replaceChildren();
-    gates = []; currentTarget = null; openingControl = null; targetText = null;
+    gates = []; currentTarget = null; openingControl = null; introductoryControl = null; targetText = null;
     button(tr('Đóng', 'Close'), () => { shell.hidden = true; presence.reset(); refresh(); });
     shell.setAttribute('aria-label', tr('Hội thoại truyện', 'Story conversation'));
-    append('h2', tr('Chuyện và việc trong phố', 'City stories and errands'));
+    append('h2', (lang()==='en'?EN:VI).storyLength);
     const quests = rows(), ps = states();
     sampleTargets = storyTargets([...quests, ...ps.filter(p => p.status === 'active').map(p => p.choices?.definition)]);
     const available = quests.filter(q => ps.some(p => p.questId === q.id) || eligible(q, { age: 18, doneQuests: done() }, { gameHour: Math.floor(ctx.dayNight.hours), utcMs: now() }));
@@ -135,6 +160,12 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (p?.status === 'done' || p?.status === 'claimed') {
       append('p', tr('Cảnh đã hoàn thành.', 'Scene complete.'));
       if (p.status === 'done') button(tr('Nhận thưởng', 'Claim reward'), () => act('claim', q), 'claim');
+      if (isStory30(q) && p.status === 'claimed' && /^story\.[1-4]\.3$/.test(q.id)) button(tr('Ngồi sau xe ôm sang chỗ hẹn', 'Ride pillion to the next meeting'),async()=>{
+        if(ctx.pState.sit){const {standUp}=await import('./bench.js');standUp(ctx);await new Promise(resolve=>setTimeout(resolve,350));}
+        const {startTutorialRide}=await import('./tutorial3_ride.js');
+        const ok=await startTutorialRide({ctx,qnet,solo,step:`S30_${Number(q.id.split('.')[1])+1}`,points:npcPoints});
+        if(!ok)ctx.ui.toast(tr('Lại gần chỗ vừa chào để lên xe nhé.','Come back to the last meeting point to board.'));
+      },'ride');
       const next = available.find(x => !done().includes(x.id));
       if (next) button(tr('Cảnh tiếp theo', 'Next scene'), () => { selectedId = next.id; render(); }, 'next');
       return;
@@ -153,10 +184,26 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       if (hasStoryDeskNotes(q)) append('p', tr('Ngoài ca: đọc lời nhắn để sẵn tại bàn tin, tiếp tục được ngay.', 'Outside the shift: read the written note at the desk and continue.'));
       else if (!online) openingControl = button(tr('Chuyển sang giờ game tăng tốc tới lúc mở cửa', 'Use accelerated game time at opening'), () => jumpToHour(hours[0][0]), 'set_time');
     }
-    if (!p) gated(tr('Nhận nhiệm vụ tại bàn tin', 'Accept quest at the desk'), 'start', q, q.giver);
+    if (isStory30(q)) {
+      const pt = point(currentTarget);
+      if(q.id==='story.1.1'&&!p)introductoryControl=button(tr('Linh nhờ xe ôm đón bạn', 'Linh sent a ride to pick you up'),async()=>{
+        const {startTutorialRide}=await import('./tutorial3_ride.js');
+        const ok=await startTutorialRide({ctx,qnet,solo,step:'S30_1',points:{...npcPoints,origin:{x:ctx.pState.pos.x,z:ctx.pState.pos.z}}});
+        if(!ok)ctx.ui.toast(tr('Đứng ở chỗ thoáng, xuống xe rồi gọi lại nhé.','Stand in a clear spot, dismount and try again.'));
+      },'intro_ride');
+      if (pt) button(tr('Chỉ đường tới chỗ hẹn', 'Directions to the meeting'), async () => {const {setDestination}=await import('../map2/index.js');setDestination({...pt,label:targetLabel(currentTarget)});openPhone('maps');}, 'directions');
+      if (q.id.startsWith('story.1.')) button(tr('Mở điện thoại · Linh nhắn', 'Open phone · From Linh'),()=>openPhone('story-messages'),'phone');
+      if (q.id.startsWith('story.1.')) {
+        button(tr('Ngồi ăn sáng cùng Linh', 'Have breakfast with Linh'),async()=>{const {breakfast}=await import('./story30_breakfast.js');breakfast(ctx,()=>{shell.hidden=false;render();});},'breakfast');
+        button(tr('Tìm ghế ngồi · gọi nước', 'Find a seat · order a drink'),()=>openPhone('activities'),'seat');
+        button(tr('Mở máy ảnh', 'Open camera'),()=>openPhone('photo'),'camera');
+      }
+    }
+    if (!p) gated(isStory30(q) ? tr('Ghé lại trò chuyện', 'Stop and say hello') : tr('Nhận nhiệm vụ tại bàn tin', 'Accept quest at the desk'), 'start', q, q.giver);
     else if (dialogue?.stepId === step?.id && dialogue.nodeId) {
       const node = p.choices.dialogueDefinition.nodes.find(n => n.id === dialogue.nodeId);
       shell.dataset.nodeId = node.id;
+      if (node.speakerName) append('h4', text(node.speakerName));
       if (hasStoryDeskNotes(q) && !npcOpen(dialogue.target?.npcId)) append('p',tr('Lời ghi sẵn ở bàn tin:', 'Written note at the desk:'));
       if (node.narration) append('p',tr('Trong cuốn sổ:', 'In the notebook:'));
       const line = append('p', text(node.text)); line.dataset.storyDialogue = 'line';
@@ -198,8 +245,9 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (openingControl) openingControl.hidden = npcOpen(currentTarget?.npcId);
     presence.sample(ctx.pState.pos, sampleTargets);
     const pos = ctx.pState.pos, target = point(currentTarget);
+    if(introductoryControl)introductoryControl.hidden=!target||Math.hypot(pos.x-target.x,pos.z-target.z)<=400;
     if (targetText && target) targetText.textContent = `${tr('Điểm hẹn', 'Meeting point')}: ${targetLabel(currentTarget)} · ${direction(target)} · ${Math.hypot(pos.x - target.x, pos.z - target.z).toFixed(1)} m · ${tr('giờ game', 'game hour')} ${ctx.dayNight.clockString}${currentTarget?.npcId && !npcOpen(currentTarget.npcId) ? shell.dataset.deskFallback === 'true' ? tr(' · Có lời nhắn ngoài ca.', ' · Written note available.') : tr(' · Đang đóng cửa; chờ giờ mở.', ' · Closed; wait until opening.') : ''}`;
     for (const { b, target: t, schedule } of gates) b.disabled = busy || !presence.verify(pos, t) || schedule && !!t?.npcId && !npcOpen(t.npcId) && shell.dataset.deskFallback !== 'true';
   }
-  return { show(id) { if (id) selectedId = id; presence.reset(); shell.hidden = false; render(); }, render, tick, hide() { shell.hidden = true; presence.reset(); }, destroy() { shell.remove(); presence.reset(); }, get element() { return shell; } };
+  return { show(id) { if (id) selectedId = id; presence.reset(); shell.hidden = false; render(); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide() { shell.hidden = true; presence.reset(); }, destroy() { unregisterMessage();shell.remove(); presence.reset(); }, get element() { return shell; } };
 }

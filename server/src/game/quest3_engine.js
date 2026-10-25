@@ -163,7 +163,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
   async function snapshot(account) {
     if (!db) {
       const s = await store.getState(account);
-      return { ...s, revision: s.progress.reduce((n, p) => n + Number(p.revision), 0) + Number(s.onboarding?.revision ?? 0) + s.stamps.length + Number(s.wallet?.balance_version ?? 0), catalogVersion: current.version };
+      return { ...s, claimedQuests: [...new Set(s.progress.filter(p=>p.status==='claimed').map(p=>p.questId))], revision: s.progress.reduce((n, p) => n + Number(p.revision), 0) + Number(s.onboarding?.revision ?? 0) + s.stamps.length + Number(s.wallet?.balance_version ?? 0), catalogVersion: current.version };
     }
     // All D3 stores lock the account before mutating. Read under that same lock so
     // a snapshot can never pair old rows with a newer revision, even across workers.
@@ -175,6 +175,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const s = await createQuest3Store({ ...tx, tx: fn => fn(tx) }).getState(account, { activeFirst: true });
       const history = (await tx.query(`SELECT quest_id,status,updated_at,choices->'definition'->'rewards'->'xp'->>'citizen' AS xp FROM quest_progress WHERE account_id=$1 AND status IN ('done','claimed')`, [account])).rows;
       s.completedQuests = [...new Set(history.map(p => p.quest_id))];
+      s.claimedQuests = [...new Set(history.filter(p=>p.status==='claimed').map(p=>p.quest_id))];
       s.citizenXp = history.filter(p => p.status === 'claimed').reduce((n, p) => n + (Number(p.xp) || 0), 0);
       s.cooldowns = Object.fromEntries(history.map(p => [p.quest_id, new Date(p.updated_at).getTime()]).sort((a, b) => a[1] - b[1]));
       const row = await tx.one(`SELECT (COALESCE((SELECT SUM(revision) FROM quest_progress WHERE account_id=$1),0)
@@ -353,7 +354,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         // Rewards are read from the pinned server definition, never from intent fields.
         if (q.rewards.items?.length || Object.keys(q.rewards.xp ?? {}).some(k => k !== 'citizen')) fail('service_unavailable', 503);
         const rewards = Object.fromEntries(Object.entries(q.rewards).filter(([k]) => ['money', 'entitlements', 'stamps'].includes(k)));
-        await store.claimQuest(account, q.id, { cycle: p.cycle, expectedRevision: Number(p.revision), rewards });
+        await store.claimQuest(account, q.id, { cycle: p.cycle, expectedRevision: Number(p.revision), rewards, finishIntro: q.id === 'story.1.3' && q.version >= 30 });
         return finish();
       }
       // Story actions select an active, pinned definition. The world checks the

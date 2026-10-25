@@ -41,11 +41,11 @@ for (const n of npcRows) {
   if (!landmarkIds.has(n.landmarkId)) fail(`npc ${n.id}`, 'địa danh lạ');
   if (!Array.isArray(n.hours) || n.hours.length !== 2 || n.hours.some(h => !Number.isInteger(h) || h < 0 || h > 23) || n.hours[0] >= n.hours[1]) fail(`npc ${n.id}`, 'lịch giờ game sai');
   if (n.hourRanges !== undefined) {
-    if (!Array.isArray(n.hourRanges) || !n.hourRanges.length || n.hourRanges.some((r, i) => !Array.isArray(r) || r.length !== 2 || r.some(h => !Number.isInteger(h) || h < 0 || h > 23) || r[0] >= r[1] || (i && r[0] < (n.hourRanges[i - 1]?.[1] ?? 24))) || JSON.stringify(n.hourRanges[0]) !== JSON.stringify(n.hours)) fail(`npc ${n.id}`, 'ca giờ game sai hoặc không khớp hours');
+    if (!Array.isArray(n.hourRanges) || !n.hourRanges.length || n.hourRanges.some((r, i) => !Array.isArray(r) || r.length !== 2 || r.some((h,j) => !Number.isInteger(h) || h < 0 || h > (j?24:23)) || r[0] >= r[1] || (i && r[0] < (n.hourRanges[i - 1]?.[1] ?? 24))) || JSON.stringify(n.hourRanges[0]) !== JSON.stringify(n.hours)) fail(`npc ${n.id}`, 'ca giờ game sai hoặc không khớp hours');
   }
   if (n.id === 'loc_ho' && JSON.stringify(n.hourRanges) !== '[[6,12],[16,21]]') fail(`npc ${n.id}`, 'phải có ca 06–12 và 16–21');
   if (!n.afterHours?.serviceId) fail(`npc ${n.id}`, 'thiếu bảng/người thay trực ngoài giờ');
-  if (n.id === 'sau_bien3' && n.requires !== 'QUEST3_DOSON_READY') fail(`npc ${n.id}`, 'phải khóa khi Đồ Sơn chưa mở');
+  if (n.landmarkId === 'doson' && n.requires !== 'QUEST3_DOSON_READY') fail(`npc ${n.id}`, 'phải khóa khi Đồ Sơn chưa mở');
 }
 const refs = { npcIds: NPC_IDS, landmarkIds: [...landmarkIds], itemIds: [] };
 const all = [];
@@ -67,7 +67,7 @@ for (const name of ['main', 'side', 'daily', 'weekly', 'jobs', 'season', 'collec
   }
 }
 if (new Set(all.map(q => q.id)).size !== all.length) fail('quests', 'ID nhiệm vụ trùng');
-if (files.main.quests?.filter(q => q.status === 'reviewed' && /^story\.[123]\./.test(q.id)).length < 9) fail('main', 'cần 9 cảnh reviewed ở ba chương');
+if (files.main.quests?.filter(q => q.status === 'live' && q.version >= 30 && /^story\.[1-6]\.[1-3]$/.test(q.id)).length !== 18) fail('main', 'cần đủ sáu chương S30 với mốc cuối .3');
 if (files.side.quests?.filter(q => q.status === 'reviewed').length < 6) fail('side', 'cần 6 truyện phụ reviewed');
 if (files.daily.quests?.length < 12) fail('daily', 'cần ít nhất 12 mẫu');
 if (files.weekly.quests?.length < 4) fail('weekly', 'cần ít nhất 4 mẫu');

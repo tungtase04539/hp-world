@@ -35,11 +35,10 @@ test('D4 authority: outside-shift notes, calendar, cosmetics, replay and bounded
     arrive(content.season.quests[1].giver);
     await assert.rejects(command('start',content.season.quests[1].id),{code:'not_eligible'});
 
-    // Isolate the existing wait step as a real trusted fixture definition, with
-    // the same production adapter and persistence, to exercise its boundary.
+    // Authored stories need no wait; exercise the retained adapter independently.
     const wait=structuredClone(content.main.quests.find(q=>q.id==='story.3.2'));
     wait.id='d4.wait_probe';wait.requires={};delete wait.dialogueId;
-    wait.steps=[wait.steps.find(s=>s.kind==='wait')];
+    wait.steps=[{id:'evening',kind:'wait',text:{vi:'Đợi giờ hẹn',en:'Wait for the meeting'},target:{...wait.giver,radiusM:4},when:{hourRange:[17,22]},maxWaitS:120}];
     const next=structuredClone(content);next.main.quests.push(wait);engine.reload(next);
     arrive(wait.giver);await command('start',wait.id);arrive(wait.steps[0].target??wait.giver);
     const p=(await engine.state(account,ctx())).progress.find(p=>p.questId===wait.id);
@@ -66,7 +65,8 @@ test('D4 authority: outside-shift notes, calendar, cosmetics, replay and bounded
     // note outside the NPC shift after upgrading the client/server adapter.
     const old=structuredClone(content.main.quests[0]);
     old.version=1;delete old.deskFallback;old.requires={};
-    await store.saveProgress(account,{questId:old.id,version:1,status:'active',stepId:old.steps[0].id,counters:{},choices:{definition:old},eventIds:[]});
+    const dialogueDefinition={id:old.dialogueId,entry:'start',nodes:[{id:'start',speakerId:old.giver.npcId,text:{vi:'Chào bạn.',en:'Hello.'},options:[{id:'leave',text:{vi:'Chào nhé.',en:'See you.'},next:null}]}]};
+    await store.saveProgress(account,{questId:old.id,version:1,status:'active',stepId:old.steps[0].id,counters:{},choices:{definition:old,dialogueDefinition},eventIds:[]});
     arrive(old.giver);
     const resumed=await command('talk',old.id);
     const pinned=resumed.progress.find(p=>p.questId===old.id);

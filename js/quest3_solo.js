@@ -79,7 +79,8 @@ export function createQuestMethods({ getState, save, now }) {
         jobs[id] = { xp: total, level: jobLevel(total) };
       }
       return save({ ...getState(), wallet: getState().wallet + money, jobs, citizenXp: (getState().citizenXp ?? 0) + (rewards.xp?.citizen ?? 0),
-        entitlements: [...new Set([...getState().entitlements, ...(rewards.entitlements ?? []).filter(id => REWARD_ENTITLEMENTS.includes(id))])],
+        entitlements: [...new Set([...getState().entitlements, ...(q.id === 'story.1.3' && q.version >= 30 ? STARTER_ITEMS : []), ...(rewards.entitlements ?? []).filter(id => REWARD_ENTITLEMENTS.includes(id))])],
+        onboarding: q.id === 'story.1.3' && q.version >= 30 ? { ...getState().onboarding, step: null, finished: true, starterGranted: true } : getState().onboarding,
         passport: getState().passport,
         quests: { ...getState().quests, [key]: { ...progress, status: 'claimed', claimedAt: now() } } });
     },

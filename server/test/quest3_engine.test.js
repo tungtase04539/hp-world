@@ -6,6 +6,7 @@ import { createQuest3Store } from '../src/game/quest3_store.js';
 import { createQuest3Engine, loadQuest3Content, questCycle, validateQuestIntent } from '../src/game/quest3_engine.js';
 import { register } from '../src/api/quest3.js';
 import { createRouter } from '../src/http/router.js';
+import { genericQuest } from './fixtures/quest3_generic.js';
 
 const ctx = { canPlay: true, age: 18, gameHour: 10, position: { x: 0, z: 2 }, cameraYaw: Math.PI };
 const resolveTarget = t => t ? { x: 0, z: 0, reachable: true, playable: true } : null;
@@ -17,7 +18,8 @@ test('quest3 command boundary, durable progression and authenticated API', async
   const store = createQuest3Store(db), content = await loadQuest3Content();
   let clock = 1800000000000;
   const config = { enabled: true, intentRate: 10 };
-  const q = structuredClone(content.main.quests[0]);
+  for (const entry of content.main.quests) entry.status='reviewed';
+  const q = genericQuest();
   // This fixture exercises the generic observe contract, independent of the
   // story conversation adapter tested in quest3_story_runtime.test.js.
   delete q.dialogueId;
