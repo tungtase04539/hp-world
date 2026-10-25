@@ -26,7 +26,7 @@ import { LITE } from './device.js';
 import { rbData, rbGrid } from './rbdata.js';   // footprint thật giải mã 1 lần cho cả trang (W2-F)
 import { claimAt } from './claims.js';
 import { motorbikeGeometry, motorbikeFarGeometry, carGeometry, carFarGeometry, carFar2Geometry, CAR_FAR_SCALE, pedestrianGeometry, pedestrianFarGeometry, kitMaterial, shared, KIT_U, OPT, optWord } from './models_kit.js';
-import { onCarriage, onCarriageFast, clearPt, clearDisc, nearPano } from './clearance.js';   // Đợt 3 W2-A: lòng đường thật (biết khe đường đôi/nút giao) + 3 m quanh camera pano
+import { onCarriage, onCarriageFast, onCarriageDisc, safeLightRuns, propFootprint, propFitsCarriageway, clearPt, clearDisc, nearPano } from './clearance.js';   // Đợt 3 W2-A: lòng đường thật (biết khe đường đôi/nút giao) + 3 m quanh camera pano
 import { PROPS_MARKETS } from './props_evidence.js';
 import { HAS_VIEW_EV, evDensity, evLife, EV_BIKE, EV_CAR } from './viewev.js';   // Đợt 6 W6-D: đời sống phố theo TỪNG VIEW ảnh thật
 import { trunkInSq } from './trees.js';   // Đ3-W5-C (phản biện): thân cây xuyên tán ô vuông hiên quán
@@ -1906,8 +1906,29 @@ export function buildProps(ctx) {
   const QR = new THREE.Quaternion(), ZAX = new THREE.Vector3(0, 0, 1);
   const meshes = [];
   let drawGroups = 0;
+  const rejectedSupports = new Set(), placementRejects = [];
+  const supportKey = it => it.x.toFixed(4)+','+it.z.toFixed(4);
+  const solidGround = /^props_(furniture|clutter|aframes|market_(over|ground)|spill|green|gates)/;
+  const supportDependents = /^props_(furniture|lamp_glow|lamp_pools|flags|people|market_produce)/;
+
   // list: item {x,z,heading,lean?,roll?,y?,yo?,sc?, v (biến thể), col?}
   function inst(name, geo, material, list, { y = yWalk, cast = true, rMin = 0, rMax = 900, keepBehind = 30, color = null, extra = null } = {}) {
+    // Final emission contract: validate the actual selected model's support footprint.
+    // This also covers late offsets, variants and generated market placements.
+    if (solidGround.test(name) || supportDependents.test(name)) {
+      list = list.filter(it => {
+        const key = supportKey(it);
+        const bad = rejectedSupports.has(key) || (solidGround.test(name) && !propFitsCarriageway(propFootprint(geo,it.v||0,it.g,1.6/(it.sc?.[1]||1)),it));
+        if (!bad) return true;
+        if (!rejectedSupports.has(key)) {
+          rejectedSupports.add(key);placementRejects.push({type:name,x:it.x,z:it.z,variant:it.v||0});
+          // Detach only the collider belonging to this rejected support; the index
+          // may already exist, so follow clearance's established detached sentinel.
+          for (const col of ctx.colliders || []) if(Math.abs(col.x-it.x)<.01 && Math.abs(col.z-it.z)<.01 && col.r<=2.2) col.x=1e7;
+        }
+        return false;
+      });
+    }
     if (!list.length) return null;
     const m = new THREE.InstancedMesh(geo, material, list.length);
     const iv = new Float32Array(list.length);
@@ -2001,22 +2022,19 @@ export function buildProps(ctx) {
   const NEAR_POLE = LITE ? 140 : 200, FAR_POLE = LITE ? 600 : 1100;
   const poleTint = (it) => { if (it.col) return it.col; const v = 0.86 + hash3(it.x, it.z, 131) * 0.2; COL.setRGB(v, v, v * 0.98); return COL.getHex(); };
   const posts = [], bulbs = [];
-  if (ctx.stringLights) {   // dây đèn trang trí quảng trường → đầu đông hồ (thay ~150 mesh lẻ cũ)
-    const [p0, p1] = ctx.stringLights;
-    const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-    const dx = (p1[0] - p0[0]) / L, dz = (p1[1] - p0[1]) / L;
+  const lightRuns = safeLightRuns(ctx.stringLightPaths || [], {
+    surfaceAt: ctx.roadSurfaceAt || (() => 0), groundHeight: groundHeightNoDeck, isWater, landH: LAND_H,
+  });
+  for (const run of lightRuns) {
     let prev = null;
-    for (let s = 0; s <= L; s += 16) {
-      const px = p0[0] + dx * s, pz = p0[1] + dz * s;
-      if (isWater(px, pz)) continue;
-      const y = groundHeightNoDeck(px, pz);
-      if (Math.abs(y - LAND_H) > 1) { prev = null; continue; }
-      posts.push({ x: px, z: pz, heading: 0, y, col: 0xffffff });
+    for (const p of run) {
+      posts.push({ ...p, heading: 0, col: 0xffffff });
       if (prev) for (let k = 1; k < 7; k++) {
         const t = k / 7, sag = Math.sin(t * Math.PI) * 0.55;
-        bulbs.push({ x: prev[0] + (px - prev[0]) * t, z: prev[1] + (pz - prev[1]) * t, heading: 0, y: y + 3.55 - sag });
+        bulbs.push({ x: prev.x + (p.x - prev.x) * t, z: prev.z + (p.z - prev.z) * t,
+          heading: 0, y: prev.y + (p.y - prev.y) * t + 3.55 - sag });
       }
-      prev = [px, pz];
+      prev = p;
     }
   }
   for (const L of cobraI) L.col = 0xffffff;
@@ -2179,6 +2197,7 @@ export function buildProps(ctx) {
   });
   console.log('[props]', JSON.stringify(stats));
   // móc gỡ lỗi/QA (không dùng trong game): window.__hpProps.sides / .cull()
+  stats.placementRejects = placementRejects;
   if (typeof window !== 'undefined') window.__hpProps = { stats, sides, carRejPts, spans: QA_PTS ? spans : null, cull: () => CULL.map((t) => [t.mesh.name, t.mesh.count, t.n]), bikeRows, lists: { stoolI, cartI, aframeI, walkI, standI, sitI, cars: carI.flat(), bikes: bikeI.flat().filter((b) => !b.road), bikesCov: bikeCov, cobraI, ornI, poleI, poleLampI, trafoI, binI,
     // W3-E (mkRoad = hàng chợ CỐ Ý lấn dải 1,1 m lòng đường sát bó vỉa — clearance_page bỏ qua như ô tô đỗ)
     mkOver: LIFE.overI.filter((g) => !g.road), mkGround: LIFE.groundI.filter((g) => !g.road), mkRoad: [...LIFE.groundI, ...LIFE.overI, ...LIFE.spillI, ...bikeI.flat()].filter((g) => g.road), spill: LIFE.spillI.filter((g) => !g.road),
