@@ -16,6 +16,14 @@ import { PROTO_VERSION } from '../shared/protocol.js';
 const STORE = 'hp3d.mp.v1';
 const DEVICE = 'hp3d.device';
 const TIMEOUT_MS = 10000;
+// Retry-After may be seconds or an HTTP date; never retry before either server hint.
+export function joinRetryAfter(headers, body, now = Date.now()) {
+  const raw = headers.get('retry-after');
+  const n = Number(raw);
+  const headerS = raw && Number.isFinite(n) ? n : raw ? (Date.parse(raw) - now) / 1000 : 0;
+  return Math.max(0, Number.isFinite(headerS) ? headerS : 0, Number.isFinite(Number(body?.retryAfterS)) ? Number(body.retryAfterS) : 0);
+}
+
 const REFRESH_LOCK = 'hp3d-refresh';             // khoá liên tab (Web Locks) quanh mỗi lần xoay vòng token
 
 function readStore() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
@@ -154,8 +162,11 @@ export function createSession(cfg) {
     if (writeStore(all)) storeSeen = rt || null;  // ghi hỏng → giữ storeSeen cũ để không nhận lại bản cũ
   }
 
-  async function post(path, body) {
+  async function post(path, body, signal) {
     const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const cancel = () => ac?.abort();
+    signal?.addEventListener('abort', cancel, { once: true });
+    if (signal?.aborted) cancel();
     const tm = ac ? setTimeout(() => ac.abort(), TIMEOUT_MS) : 0;
     try {
       const r = await fetch(base + path, {
@@ -164,12 +175,12 @@ export function createSession(cfg) {
       });
       let j = null;
       try { j = await r.json(); } catch (e) { j = null; }
-      const ra = +(r.headers.get('retry-after') || 0) || (j && j.retryAfterS) || 0;
+      const ra = joinRetryAfter(r.headers, j);
       if (r.ok && j) return { ok: true, status: r.status, body: j };
       return { ok: false, status: r.status, error: (j && j.error) || ('http_' + r.status), reason: j && j.reason, retryAfterS: ra, body: j || {} };
     } catch (e) {
       return { ok: false, status: 0, error: e && e.name === 'AbortError' ? 'timeout' : 'network' };
-    } finally { if (tm) clearTimeout(tm); }
+    } finally { if (tm) clearTimeout(tm); signal?.removeEventListener('abort', cancel); }
   }
 
   // D2-4: gửi HTTP chung (GET/POST) — cùng khuôn lỗi post(); thêm header Authorization khi có token.
@@ -186,7 +197,7 @@ export function createSession(cfg) {
       });
       let j = null;
       try { j = await r.json(); } catch (e) { j = null; }
-      const ra = +(r.headers.get('retry-after') || 0) || (j && j.retryAfterS) || 0;
+      const ra = joinRetryAfter(r.headers, j);
       if (r.ok) return { ok: true, status: r.status, body: j || {} };
       return { ok: false, status: r.status, error: (j && j.error) || ('http_' + r.status), reason: j && j.reason, retryAfterS: ra, body: j || {} };
     } catch (e) {
@@ -408,13 +419,15 @@ export function createSession(cfg) {
       if (o.meet != null && String(o.meet) !== '') extra.meet = String(o.meet);
       if (o.place != null && String(o.place) !== '') extra.place = String(o.place);
       let a = await ensureAccess();
+      if (o.signal?.aborted) return { ok: false, error: 'cancelled' };
       if (!a.ok) return a;
-      let r = await post('/v1/join', { accessToken: a.token, proto: PROTO_VERSION, tier: tier | 0, ...extra });
+      let r = await post('/v1/join', { accessToken: a.token, proto: PROTO_VERSION, tier: tier | 0, ...extra }, o.signal);
       if (!r.ok && r.status === 401) {                  // access hết hạn sớm (máy chủ khởi động lại với khoá mới…) → làm mới 1 lần
         access = null;
         a = await ensureAccess();
         if (!a.ok) return a;
-        r = await post('/v1/join', { accessToken: a.token, proto: PROTO_VERSION, tier: tier | 0, ...extra });
+        if (o.signal?.aborted) return { ok: false, error: 'cancelled' };
+        r = await post('/v1/join', { accessToken: a.token, proto: PROTO_VERSION, tier: tier | 0, ...extra }, o.signal);
       }
       if (!r.ok) return r;
       if (r.body.queue) return { ok: true, queue: r.body.queue };
