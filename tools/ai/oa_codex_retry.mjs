@@ -49,7 +49,7 @@ for (let attempt = 0; attempt <= RETRIES; attempt++) {
   useModel = MODEL;
   for (;;) {
     // 25/10 chủ dự án: luồng cục bộ "uy tín" ⇒ ƯU TIÊN cx trước (đỡ tiền API), đầy/hỏng mới dùng luồng chính thức.
-    if (!MODEL.startsWith('cx/') && !MODEL.includes('@') && !cxFailed && process.env.HPW_NO_CX !== '1' && countModel('cx') < CX_MAX && await cxUp()) { useModel = 'cx/' + MODEL; break; }
+    if (!MODEL.startsWith('cx/') && !MODEL.includes('@') && !cxFailed && process.env.HPW_NO_CX !== '1' && countModel('cx') < CX_MAX && await cxUp()) { useModel = 'cx/' + (lanes().cx_model || MODEL); break; }
     // các provider khác trong providers.json (theo thứ tự, mỗi cái tối đa "max"), chỉ provider có map model này và đang sống
     let picked = null;
     if (!MODEL.includes('@') && process.env.HPW_NO_CX !== '1') for (const P of providers()) {
