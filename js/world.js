@@ -65,7 +65,7 @@ import { buildProps, layRoadSurfaceY } from './props.js';                 // Đ�
 import { furnitureLine } from './xsection.js';
 // Mạng đường thật (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa + vạch kẻ trong shader
 import { buildRoadNet } from './roadnet.js';
-import { buildLakeRibbon, walkPolyline, LAKE_KERB } from './paving.js';
+import { buildLakeRibbon, lakeCornerConnectors, walkPolyline, LAKE_KERB } from './paving.js';
 import { footSurfaceLevel } from './foot_surface.js';
 import { hedgeGeometry, hedgeMaterial } from './hedges.js';   // Đợt 3 W3-D: bụi cắt tỉa lổn nhổn (vườn hoa, dải phân cách)
 // Đợt 3 W3-D: màu THẢM CỎ cell (đảo giao thông, vườn parterre, sân UBND, công viên ĐBP, nút Lạc Long) = xanh ô liu XỈN
@@ -73,7 +73,7 @@ import { hedgeGeometry, hedgeMaterial } from './hedges.js';   // Đợt 3 W3-D: 
 const LAWN_OLIVE = 0x6a7b48;
 import { makeRoadMaterial } from './roadtex.js';
 import { ROAD_MARK_EVIDENCE, ROAD_MARK_LABELS, ROAD_MARK_DEFAULT, OSM_SIGNALS, OSM_CROSSINGS, ROAD_PAVE_EVIDENCE } from './roadmarks.js';
-import { ROAD_W as XS_ROAD_W, roadHW as XS_HW, facadeLine as XS_FL, sidewalkW as XS_SW, SIDEWALK_W } from './xsection.js';   // W3-A: XS_HW(way) = nửa lòng RIÊNG từng phố
+import { ROAD_W as XS_ROAD_W, roadHW as XS_HW, facadeLine as XS_FL, sidewalkW as XS_SW, SIDEWALK_W, SIDEWALK_TOP } from './xsection.js';   // W3-A: XS_HW(way) = nửa lòng RIÊNG từng phố
 import { CB_WALLS, cbFitFence } from './anchorwalls.js';   // W3-A r2: tường mỏ neo Hải quân dùng chung với process_buildings
 
 // Thế giới dựng từ dữ liệu OpenStreetMap thật của Hải Phòng (tỉ lệ 1:10,
@@ -82,6 +82,7 @@ export { groundHeight, groundHeightNoDeck, isWater, landAt, WORLD_BOUNDS, LM, LM
 
 const LAND_H = 2;
 const LAKE_PAVE_Y = LAND_H + 0.27;
+const LAKE_JOIN_Y = LAND_H + SIDEWALK_TOP - 0.006;
 // Tháp ngân hàng nút Minh Khai–Trần Phú (pano_021 h135/h180) — khớp footprint OSM 757 m² góc đông-nam nút giao (cạnh ngắn 21,9 m
 // nhìn tây-bắc ra nút, sâu 34,5 m); rot theo quy ước three.js (local Z = mặt tiền → (sin, cos) = (−0,658, −0,753))
 const EXIM_TOWER = { x: 412.2, z: -6.5, w: 21, d: 33.5, rot: Math.atan2(-0.658, -0.753) };
@@ -94,8 +95,9 @@ const EXIM_TOWER = { x: 412.2, z: -6.5, w: 21, d: 33.5, rot: Math.atan2(-0.658, 
 export const DECKS = makeDeckIndex(BRIDGE_WAYS || []);
 let _roadSurf = null;
 let _lakeWalkAt = null;
+let _lakeCornerAt = null;
 export function surfaceY(x, z, yRef) {
-  const g = groundHeight(x, z), d = DECKS.yAt(x, z, yRef);
+  const g = Math.max(groundHeight(x, z), _lakeCornerAt?.(x, z) ? LAKE_JOIN_Y : -Infinity), d = DECKS.yAt(x, z, yRef);
   return d > g ? d : g;
 }
 // Ground contact for pedestrians. surfaceY remains the bare terrain/deck reference
@@ -116,7 +118,7 @@ export function footSurfaceY(x, z, yRef) {
     plaza = inside;
   }
   return footSurfaceLevel({ ground, deck, terrain: road > 0 ? groundHeightNoDeck(x, z) : ground,
-    road, lake: !!(_lakeWalkAt && _lakeWalkAt(x, z)), plaza, landH: LAND_H, lakeY: LAKE_PAVE_Y });
+    road, lake: !!(_lakeWalkAt && _lakeWalkAt(x, z)), lakeJoinY: _lakeCornerAt?.(x, z) ? LAKE_JOIN_Y : null, plaza, landH: LAND_H, lakeY: LAKE_PAVE_Y });
 }
 // spawnY: mặt cầu nếu tim mặt cầu GẦN hơn tim phố mặt đất gần nhất (pano_074 trên Cầu Lạc Long: tim cầu 2,9 m, đầu cụt
 // phố Bạch Đằng dưới cầu 10,6 m; pano_349 dưới vòng xoắn: tim phố mặt đất 0,5 m < tim dốc 3,6 m → mặt đất)
@@ -1124,7 +1126,7 @@ export async function buildWorld(scene, prog = () => {}) {
     }
     // API cho hệ khác (cây/prop/giao thông/người chơi): nút giao thật + cột đèn tín hiệu + tra cứu "gần ngã tư" +
     // surfaceAt(x,z) = độ cao mặt nhựa/vỉa hè so với groundHeight (0 ngoài đường) để chân người/xe không lún vào vỉa hè
-    world.roadNet = { junctions: net.junctions, signals: net.signals, nearJunction: net.nearJunction, surfaceAt: net.surfaceAt, stats: net.stats, material: rmat };
+    world.roadNet = { junctions: net.junctions, signals: net.signals, nearJunction: net.nearJunction, surfaceAt: net.surfaceAt, stats: net.stats, material: rmat, _lakeJoinTiles: net.tiles };
     _roadSurf = net.surfaceAt;   // W3-F spawnY: phố mặt đất dưới mặt cầu nâng?
     console.log('[world] mạng đường:', net.junctions.length, 'nút giao,', net.signals.length, 'cột đèn,', tris, 'tam giác,',
       net.stats.ms, 'ms dựng +', rmat.userData.genMs.toFixed(0), 'ms texture');
@@ -1386,12 +1388,26 @@ export async function buildWorld(scene, prog = () => {}) {
         roadDist: (x, z) => { let d = 1e9; for (const s of parSegs) d = Math.min(d, _sd(x, z, s[0], s[1], s[2], s[3])); return d; },
       });
       const g = R.geo, geo = new THREE.BufferGeometry();
+      if (rn?._lakeJoinTiles) {
+        const join = lakeCornerConnectors(LAKE_POLY, g, rn._lakeJoinTiles, { lakeSD, groundHeightNoDeck, LAND_H });
+        delete rn._lakeJoinTiles;
+        const jg = new THREE.BufferGeometry();
+        jg.setAttribute('position', new THREE.BufferAttribute(join.position, 3));
+        jg.setAttribute('normal', new THREE.BufferAttribute(join.normal, 3));
+        jg.setAttribute('uv', new THREE.BufferAttribute(join.uv, 2));
+        jg.setAttribute('aSurf', new THREE.BufferAttribute(join.aSurf, 4));
+        jg.setAttribute('aZeb', new THREE.BufferAttribute(join.aZeb, 2));
+        jg.setIndex(new THREE.BufferAttribute(join.index, 1)); jg.computeBoundingSphere();
+        const jm = new THREE.Mesh(jg, rn.material);
+        jm.name = 'lake_street_corner_connectors'; jm.receiveShadow = true;
+        scene.add(jm); world.lakeCornerJoin = join.stats; _lakeCornerAt = join.contains;
+      }
       // Query exactly the same top triangles that are rendered, including the
       // rounded corners and the varying outer edge of the promenade.
       const cells = new Map(), cell = 4, key = (ix, iz) => `${ix},${iz}`;
       for (let k = 0; k < g.index.length; k += 3) {
         const ids = [g.index[k], g.index[k + 1], g.index[k + 2]];
-        if (!ids.every(i => Math.abs(g.position[i * 3 + 1] - PAVE_Y) < 0.001)) continue;
+        if (!ids.every(i => g.position[i * 3 + 1] >= PAVE_Y - 0.021)) continue;
         const t = ids.map(i => [g.position[i * 3], g.position[i * 3 + 2]]);
         const xs = t.map(p => p[0]), zs = t.map(p => p[1]);
         for (let ix = Math.floor(Math.min(...xs) / cell); ix <= Math.floor(Math.max(...xs) / cell); ix++)
@@ -22612,7 +22628,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     surfaceY: world.roadNet && world.roadNet.surfaceAt
       ? (x, z) => {
         const s = world.roadNet.surfaceAt(x,z),g = groundHeightNoDeck(x,z);
-        return (s>0 ? Math.max(g,LAND_H) : g) + Math.max(.012,s);
+        return Math.max((s>0 ? Math.max(g,LAND_H) : g) + Math.max(.012,s), _lakeCornerAt?.(x,z) ? LAKE_JOIN_Y : -Infinity);
       }
       : layRoadSurfaceY(ROADS_GROUND, groundHeightNoDeck, LAND_H),
     // Old square-to-lake chord cut diagonally through Quang Trung. Follow the actual
