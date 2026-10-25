@@ -323,9 +323,11 @@ test('kế hoạch dựng với manifest cho phép audit/** → có lỗi, build
   assert.ok(p.errors.some((e) => /^audit\/.*bị CẤM/.test(e)));
 });
 
-test('deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản', () => {
+test('deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản', (t) => {
   const stub = path.join(ROOT, 'tests/pages/stub_wrangler.mjs');
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs'), '--dry-run'], {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-pages-deploy-test-'));
+  t.after(() => fs.rmSync(temp, {recursive:true,force:true}));
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/deploy_pages.mjs'), '--dry-run', '--out', path.join(temp,'dist')], {
     encoding: 'utf8', env: { ...process.env, HPW_WRANGLER: `"${process.execPath}" "${stub}"`, STUB_WHOAMI: 'out' },
   });
   if (process.env.HPW_NO_DEPLOY === '1') {

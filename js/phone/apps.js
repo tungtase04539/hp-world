@@ -45,7 +45,7 @@ function callScreen(host,ctx,who) {
   if(who.kind!=='npc' && ctx.net?.voice) {
     host.replaceChildren();add(host,'h2',who.label||'Cuộc gọi');
     const status=add(host,'p','','phoneMuted'),voice=ctx.net.voice;
-    const update=()=>{const s=voice.snapshot();status.textContent=s.error||s.call?.action||'Đang gọi…';};
+    const update=()=>{const s=voice.snapshot();status.textContent=s.error||s.call?.action||(s.policy.calls?'Chưa có cuộc gọi đang mở.':'Máy chủ chưa cấp quyền gọi thoại.');};
     if(who.kind==='player')voice.call(who.id).then(update).catch(()=>{status.textContent='Không gọi được.';});
     else status.textContent='Thêm thành viên Hội vào Bạn bè để gọi riêng.';
     button(host,'Nghe',()=>voice.answer());button(host,'Kết thúc',()=>voice.hangup());

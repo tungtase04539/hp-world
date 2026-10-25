@@ -15,3 +15,4 @@ run reroute node tools/qa/d15_reroute.mjs
 export HPW_PHONE_CLOSED=1
 run reroute-stowed node tools/qa/d15_reroute.mjs
 run tour node tools/tour.mjs --port 9950 --out ../c2/tour
+run video node tools/qa/c2_video.mjs

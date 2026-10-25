@@ -156,8 +156,8 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
     } else if(['reject','hangup'].includes(m.action)) {end(c);sweep();}
   }
   return {handle,sweep,peers,
-    async joinClub(s,room){if(provider.mode!=='cloudflare'||!policy(s).enabled||!await authorizeClub(s,room))throw new Error('voice_unavailable');state(s).clubRoom=room;sweep();return {ok:true,voiceRoom:room,provider:'cloudflare',sfuOnly:true,hideIp:true};},
-    async refreshClubs(){for(const [s,v]of states)if(v.clubRoom&&!await authorizeClub(s,v.clubRoom))v.clubRoom=null;sweep();},
+    async joinClub(s,room){if(provider.mode!=='cloudflare'||!policy(s).enabled||!await authorizeClub(s,room))throw Object.assign(new Error('voice_unavailable'),{status:503,code:'voice_unavailable'});state(s).clubRoom=room;sweep();return {ok:true,voiceRoom:room,provider:'cloudflare',sfuOnly:true,hideIp:true};},
+    async refreshClubs(){for(const [s,v]of states)if(v.clubRoom){let allowed=false;try{allowed=await authorizeClub(s,v.clubRoom);}catch{}if(!allowed)v.clubRoom=null;}sweep();},
     leave(s){const c=callFor(s);if(c)end(c);const v=states.get(s);if(v)for(const key of v.slots.keys())closeSlot(v,key);states.delete(s);},size:()=>states.size};
 }
 
