@@ -1,0 +1,11 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../css/uikit.css"><title>ROLES contract preview</title>
+<body style="background:#092a2e;color:#fff3db;font:20px sans-serif;padding:24px"><p>ROLES · Chỉ kiểm giao diện · Không phải gameplay tích hợp</p><main id="role"></main>
+<script type="module">
+const id=new URLSearchParams(location.search).get('role')||'trade';
+const strings=await (await fetch('/content/talent/roles/strings.json')).json();
+const {mount}=await import(`/js/talent/roles/${id}.js`);
+const {roleDefinitions}=await import('/server/src/game/talent/roles/definitions.js');
+const calls=[];
+window.rolePreview={testOnly:true,calls,view:mount(document.querySelector('#role'),{lang:new URLSearchParams(location.search).get('lang')||'vi',definition:roleDefinitions.find(d=>d.id===id),transport:{accountId:'00000000-0000-4000-8000-000000000001',state:async()=>({revision:0}),command:async body=>{calls.push(body);if(window.rolePreview.nextResponse) {const response=window.rolePreview.nextResponse;delete window.rolePreview.nextResponse;return response;}throw Error('offline');}}})};
+</script></body></html>
