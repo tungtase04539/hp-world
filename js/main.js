@@ -3,7 +3,7 @@ import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
-import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, spawnY } from './world.js';
+import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, footSurfaceY, spawnY } from './world.js';
 import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { createTraffic } from './traffic.js';
 import { makeN1Player } from './n1_character.js';
@@ -327,6 +327,11 @@ const pState = {
 appearance.bind({ player, pState, getNet: () => net });
 _vehRefY = () => (_vehRefOverride ?? (pState.mounted ? pState.mounted.pos.y : 2));
 player.group.position.copy(pState.pos);
+function syncPlayerFeet() {
+  if (pState.mounted || (_poseActive && _poseOwnY)) return;
+  player.group.position.y = pState.pos.y + footSurfaceY(pState.pos.x, pState.pos.z, pState.pos.y)
+    - surfaceY(pState.pos.x, pState.pos.z, pState.pos.y);
+}
 if (renderer.shadowMap.enabled) {
   player.group.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; } });
 }
@@ -684,8 +689,9 @@ function updateMounted(dt, time) {
 // Provider (D1-21 ghế đá…) trả { x, z, yaw, sit } — khác null thì main BỎ cập nhật đi bộ, đặt nhân vật đúng chỗ,
 // player.sit(sit) và pState.sit = sit (net.js gửi MODE.SIT). Trả null lại → đi bộ như cũ. `y` là tuỳ chọn
 // (không có → mặt đất dưới chân, giữ tầng cầu nâng đang đứng).
-let _poseActive = false;
+let _poseActive = false, _poseOwnY = false;
 function applyPose(p) {
+  _poseOwnY = Number.isFinite(p.y);
   const y = Number.isFinite(p.y) ? p.y : surfaceY(p.x, p.z, pState.pos.y);
   pState.pos.set(p.x, y, p.z);
   pState.vy = 0;
@@ -992,6 +998,7 @@ function animate() {
       net.preFrame(dt);
       if (!pState.mounted) player.group.position.copy(pState.pos);
     }
+    syncPlayerFeet();
     player.setPhone(!!pState.phoneOpen);
     player.tickN1(dt);
     updatePlayerShadow(dt);

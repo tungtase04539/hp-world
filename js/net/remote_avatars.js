@@ -28,7 +28,7 @@ import { genderOf, n1Phone } from '../shared/n1.js';
 // hình (nametags.js xếp chỗ theo ưu tiên: gần · đang hiện · bạn · huy hiệu), mờ dần từ 17 m. Vòng sáng xanh mảnh dưới chân = người thật (NPC/người đi đường không có); xám + "vắng mặt" khi họ rớt mạng.
 import * as THREE from 'three';
 import { TIER as DEVICE_TIER } from '../device.js';
-import { surfaceY as worldSurfaceY } from '../world.js';
+import { surfaceY as worldSurfaceY, footSurfaceY as worldFootSurfaceY } from '../world.js';
 import { pedestrianGeometry, motorbikeGeometry, motorbikeFarGeometry, kitMaterial, kitShadowMaterial, shared,
   contactShadowGeometry, OPT, optWord, BIKE_PAINT, SHIRT, JACKET, KIT_POSE, kitPoseWalk } from '../models_kit.js';
 import { MODE, SFLAG, VMODE, vmodeOf, seatOfFlags } from '../shared/constants.js';
@@ -99,7 +99,7 @@ const DRAW_R = 200;                 // bán kính vẽ quanh camera (AOI máy ch
 const BIKE_NEAR = DEVICE_TIER >= 3 ? 50 : DEVICE_TIER === 2 ? 42 : 32, LOD_HYST = 5;   // = traffic.js NEAR_BIKE
 const SEAT_HIP = 0.9 - 0.53;        // hông người kit khi NGỒI (SK.hipY 0,9 − hạ 0,53 trong kitPose)
 const LOCAL_HIP = 0.86;             // main.js updateMounted: pState.pos.y = hông − 0,86
-// surfaceY = NỀN (không gồm lớp mặt nhựa/vỉa hè của xsection): xe/người đặt trên mặt nhựa (+ROAD_TOP, như traffic.js);
+// surfaceY = NỀN cho xe; footSurfaceY = mặt thật dưới giày cho avatar đi bộ/ngồi ghế.
 // vòng sáng người đi bộ trên mặt VỈA HÈ + 2 cm (không bị vỉa hè che — trên lòng đường thì nổi 16 cm, chấp nhận được)
 const RING_DY = SIDEWALK_TOP + 0.02;
 // D2-11 (VL-H): chế độ → loại cảm giác của vehfeel.js (tên loại như FEEL). '' = người đi bộ/ngồi (không nghiêng).
@@ -111,6 +111,7 @@ const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eul
 
 export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true, wet = 0 } = {}) {
   const sY = surfaceY || (world && world.surfaceY) || worldSurfaceY;
+  const fY = (world && world.footSurfaceY) || worldFootSurfaceY;
   const CAP = CAP_BY_TIER(tier);
   // cùng tham số vật liệu với traffic.js → CÙNG đối tượng vật liệu (cache kitMaterial) → 0 chương trình shader mới
   const STD = DEVICE_TIER >= 2;
@@ -530,7 +531,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           if (m === MODE.AIR) py = Math.max(a.gy + ROAD_TOP, a.yRec);
           else if (seatRoot === seatRoot) py = seatRoot + LOCAL_HIP - SEAT_HIP;   // XE V2: đúng ghế xe
           else if (m === MODE.BOAT || m === MODE.PILLION) py = a.yRec + LOCAL_HIP - SEAT_HIP;   // hông lên ghế (thuyền: mặt nước + ghế)
-          else if (m === MODE.SIT) py = a.gy + ROAD_TOP;
+          else if (m === MODE.SIT) py = fY(a.x, a.z, a.gref);
+          else py = fY(a.x, a.z, a.gref);
           walk = !sit;
           a.headY = py + (sit ? 1.25 : 1.72) * sx;
         }
