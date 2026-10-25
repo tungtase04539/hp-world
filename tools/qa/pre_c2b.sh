@@ -17,5 +17,6 @@ else
     server/test/ops_static.test.js server/test/ops_netprobe.test.js \
     server/test/ops_env_db_password.test.js server/test/admin_dot0.test.js \
     server/test/admin_dot1.test.js server/test/turnstile_live.test.js \
-    server/test/pre_c2b_ops.test.js server/test/safety_alerts.test.js
+    server/test/pre_c2b_ops.test.js server/test/safety_alerts.test.js \
+    server/test/pre_c2b_auth_cascade.test.js
 fi
