@@ -1,4 +1,4 @@
-import {DISHES,dish,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../../../js/shared/quan.js';
+import {DISHES,dish,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_INGREDIENT_PRICE,QUAN_NPC_INTERVAL_MS,QUAN_VERSION,vnDay} from '../../../js/shared/quan.js';
 import {ledger} from './quest3_store.js';
 const fail=(code,status=400)=>{throw Object.assign(new Error(code),{status});};
 const reqId=s=>typeof s==='string'&&/^[a-z0-9_-]{8,80}$/.test(s);
@@ -51,7 +51,7 @@ export function createQuan({db,position,now=Date.now}={}){
     if(!Number.isInteger(b.quantity)||b.quantity<1||b.quantity>10||!me)fail('bad_request');
     if(!fresh||Math.hypot(p.x-QUAN_ZONE.x,p.z-QUAN_ZONE.z)>30)fail('market_far',403);
     if(Number(me.ingredients)+b.quantity>80)fail('bag_full',409);
-    const cost=b.quantity*500;
+    const cost=b.quantity*QUAN_INGREDIENT_PRICE;
     await quanLedger(q,id,`quan:${id}:${b.requestId}`,'quan_ingredient',-cost,'none','expense');
     await q.query('UPDATE player_quan SET ingredients=ingredients+$2 WHERE account_id=$1',[id,b.quantity]);result.cost=cost;
    }else if(b.kind==='cook'){
@@ -61,7 +61,7 @@ export function createQuan({db,position,now=Date.now}={}){
     await q.query('UPDATE player_quan SET ingredients=ingredients-$2,stock=stock+$2 WHERE account_id=$1',[id,b.quantity]);result.dishId=me.dish_id;
    }else if(b.kind==='npc'){
     if(!me?.open||new Date(me.updated_at)<=cutoff||!me.stock||!fresh||Math.hypot(p.x-me.x,p.z-me.z)>6)fail('stall_far',403);
-    if(me.last_npc_at&&now()-new Date(me.last_npc_at).getTime()<30000)fail('npc_wait',429);
+    if(me.last_npc_at&&now()-new Date(me.last_npc_at).getTime()<QUAN_NPC_INTERVAL_MS)fail('npc_wait',429);
     const d=dish(me.dish_id),day=vnDay(now()),earned=Number((await q.one('SELECT earned FROM player_quan_daily WHERE account_id=$1 AND day=$2',[id,day]))?.earned||0);
     if(earned+d.price-d.cost>QUAN_DAILY_CAP)fail('daily_cap',409);
     await q.query('UPDATE player_quan SET stock=stock-1,last_npc_at=$2 WHERE account_id=$1',[id,new Date(now())]);

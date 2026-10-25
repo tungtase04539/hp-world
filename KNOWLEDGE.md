@@ -1719,6 +1719,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 ECON-BAL:** `tools/econ/sim.mjs` mô phỏng xác định 3 hồ sơ 30/120/240 phút ×14 ngày, đối chứng D1/hỗn hợp, tiết kiệm/chi thực; đọc lương/XP/catalog/nhiệm vụ và drawPrize thật, đối soát tiền và ngân sách thời gian. Quán giảm trần tín dụng từ30k xuống18k/ngày VN; cá giữ12k, tổng phụ ≤30k. Dùng cùng ngân sách NPC/P2P, không sửa tiền/receipt/quyền sở hữu cũ. Giá nguyên liệu500 và nhịpNPC30s xuất shared; server/mô phỏng cùng đọc. Nhịp120 phút hỗn hợp tiết kiệm giữ xe1/4/7; có ghế/nguyên liệu/quay trả phí thì VIP8, Đại gia21 (ngoại suy, ngoài demo14 ngày). Bộ mua thẳng2,5 giờ nghề; free spin có thể cấp bộ ngày1. Nhà/quán mở miễn phí, nhập môn/thành tựu/Hội merit không tạo tiền ví. TTTM/máy gắp/khu vui chơi và nối cá→quán chưa có giao dịch trong cây này: phải chạy lại sau merge, không coi là đã cân. Catalog cố định không chứng minh hết lạm phát; số dư vẫn tích lũy nếu không tiêu. Báo cáo và giới hạn: `phaseD/more/ECON_BAL_REPORT.md`, dữ liệu `ECON_BAL_SIM.json`, kết quả kiểm `ECON_BAL_VALIDATION.md`; chỉ Node, không browser/GPU. Test quán kiểm đúng biên/race/retry/đóng mở/qua ngàyVN và giữ tiền ngày cũ; không nới ngưỡng kiểm net.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.

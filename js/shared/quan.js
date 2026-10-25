@@ -3,7 +3,11 @@ import {ROADS_DT} from '../mapdata.js';
 
 // Giá và lượng là hằng số phiên bản 1; máy chủ không nhận giá từ client.
 export const QUAN_VERSION=1;
-export const QUAN_DAILY_CAP=30000;
+// ECON-BAL: with fish sales, repeatable side income stays within 30k/VN day.
+// Applies to new sales only; existing receipts, balances and inventory stay valid.
+export const QUAN_DAILY_CAP=18000;
+export const QUAN_INGREDIENT_PRICE=500;
+export const QUAN_NPC_INTERVAL_MS=30000;
 export const QUAN_ZONE={id:'cho_sat',vi:'Vỉa hè chợ Sắt',x:-1060,z:210,halfX:3,halfZ:14,densityRadius:15,maxNearby:2};
 const ROAD_WIDTH={p:13,s:10,t:8,r:5.5,w:3.5};
 const nearbyRoads=ROADS_DT.flatMap(r=>r.pts.slice(1).map((b,i)=>({a:r.pts[i],b,c:r.c}))).filter(r=>
