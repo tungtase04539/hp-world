@@ -1719,6 +1719,14 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 Quét lỗi — địa danh bị che:** Điểm ngoài footprint chưa đảm bảo nhìn thấy công trình. Lượt `finish.sh` bổ sung `tools/tour.mjs` lite/full ở 10152 (chọn chỗ đứng bằng quạt tia tới địa danh), giữ ảnh lưới bị che để đánh giá độ phủ. Không kết luận mọi landmark đạt từ tên điểm trong kế hoạch.
+
+- **2026-10-25 Quét lỗi — pixel sáng:** Không chỉ kiểm RGB>247: tone mapping có thể để cửa/mặt sáng lớn ở RGB 220–246. `analyze.py` thêm vùng trung tính minRGB>220, chroma<20 chiếm >12% dải cảnh dưới trời. Đây là nghi vấn để xem ảnh, có thể là kính/cửa hàng có đèn được thiết kế chủ ý; không tự đổi emissive. Test ảnh tổng hợp xác nhận phát hiện trắng đã tone-map, đối chứng chuyển động và màu hồng.
+
+- **2026-10-25 Quét lỗi — kiểm sống:** Bộ ảnh tĩnh dùng `perfstatic` để giảm nhiễu, vì vậy phải chạy thêm `tools/qa/sweep/live.mjs`: 150 điểm/quality (mọi địa danh, lưới cách 3 điểm, ven nước cách 6 điểm), giao thông thật, lưu kiểm va chạm/NPC và ảnh. `finish.sh` xếp review trước/sau, cận UV, live và diag nối tiếp dưới gpulock. `coverage.html` cho xem mọi view; top40 là tối đa 40 nghi vấn thực, không thêm lỗi giả cho đủ số.
+
+- **2026-10-25 Quét lỗi (QA-SWEEP — công cụ):** `tools/qa/sweep/run.sh` + gpulock, cổng 10150–10159; 584 vị trí (316 ô lưới 150 m, 25 địa danh, 125 nút giao, 118 ven nước), hai hướng × ngày/đêm × full/lite. Lưu ảnh gốc/đối chứng/microcamera 3 mm, JSONL resumable, top40 HTML/JPEG/JSON tại `phaseD/qasweep/`. Tái dùng audit fix-lamps trước freeze; đọc NaN/UV trước khi citygen onUpload giải phóng array. Điểm trong nhà dời ra vị trí công cộng ≤90 m, giữ tọa độ gốc và tọa độ chụp; `STOP` dừng có cleanup. `review` kiểm 7 điểm xe đỗ trước/sau từ git; `finish.sh` chạy review, diag và tờ ảnh. Weather QA dùng `weather.force('clear',true)` hoặc `?weather=clear`, không có `weather.qa.set`. Khác biệt ảnh/UV/màu chỉ là nghi vấn, cần xác minh; actor đóng băng cần kiểm live riêng; source-lint 1.154 biển, chưa OCR tiếng Việt. Test bộ dò 3 Node + 2 Python đạt, pages/wave7 79 pass/1 skip. Xem README cạnh công cụ; kết quả thực nghiệm ghi sau lượt quét.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.
