@@ -1,0 +1,125 @@
+import {describeEffect} from './effects.js';
+import {BRANCHES,validateCatalog,validateSnapshot,eligibility,spent,commandBody,createSoloAdapter} from './model.js';
+import {text} from './strings.js';
+const cleanups=new Set();
+const asset=id=>new URL(`../../../assets/talent/${id}.svg`,import.meta.url).href;
+const el=(tag,content,cls)=>{const e=document.createElement(tag);if(content!==undefined)e.textContent=String(content);if(cls)e.className=cls;return e;};
+const name=(value,lang)=>typeof value==='string'?value:value?.[lang]||value?.vi||'';
+export function renderRoleBadge(container,profile,{lang='vi'}={}) {
+ container.replaceChildren();
+ if(profile?.showRoleIcon!==true||!BRANCHES.includes(profile.primaryRole))return ()=>{};
+ const image=el('img');image.src=asset(profile.primaryRole);image.alt=name(profile.roleTitle,lang)||text(lang,'role.'+profile.primaryRole);image.width=24;image.height=24;image.className='talent-role-badge';container.append(image);
+ return ()=>image.remove();
+}
+export function renderTalentProfile(container,profile,{lang='vi'}={}) {
+ container.replaceChildren();const root=el('section',undefined,'talent-public pc-kit');root.lang=lang;root.setAttribute('aria-label',text(lang,'public'));
+ root.append(el('strong',`${text(lang,'level')} ${Number.isInteger(profile?.level)?profile.level:0}`));
+ const badge=el('span');renderRoleBadge(badge,profile,{lang});root.append(badge);
+ root.append(el('p',name(profile?.roleTitle,lang)||(BRANCHES.includes(profile?.primaryRole)?text(lang,'role.'+profile.primaryRole):'')||name(profile?.title,lang)||(profile?.branchName||profile?.primaryRole?`${text(lang,'studying')} · ${name(profile.branchName,lang)||profile.primaryRole}`:text(lang,'empty'))));
+ for(const id of new Set(profile?.titles||[])){const branchId=typeof id==='string'?id.replace(/\.t5$/,''):'';if(BRANCHES.includes(branchId))root.append(el('span',text(lang,'role.'+branchId),'talent-title'));}
+ // Public rendering deliberately ignores private XP, fee, receipts and activity evidence.
+ container.append(root);return ()=>root.remove();
+}
+export function registerTalentPhone(registerPhoneApp,deps={}) {
+ let disposeMount=()=>{},current=null;
+ const app={id:'talents',title:{vi:'Thiên phú',en:'Talents'},order:65,solo:true,icon:asset('talents'),mount(container,ctx,params){disposeMount();current={container,ctx};disposeMount=mountTalentApp(container,{...deps,...ctx,params,talents:ctx.solo?undefined:(deps.talents||ctx.net?.talents)});},onParams(params){if(current)app.mount(current.container,current.ctx,params);},unmount(){disposeMount();disposeMount=()=>{};current=null;}};
+ const unregister=registerPhoneApp(app)||(()=>{});
+ let disposed=false;const dispose=()=>{if(disposed)return;disposed=true;app.unmount();unregister();cleanups.delete(dispose);};cleanups.add(dispose);return dispose;
+}
+export function destroy(){for(const dispose of [...cleanups])dispose();}
+export function mountTalentApp(container,deps={}) {
+ const lang=deps.lang==='en'?'en':'vi',t=k=>text(lang,k);
+ let alive=true,epoch=0,snapshot=null,catalog=null,selected=null,branch='trade',tab='tree',allocation=[],preview=false,pending=null,uncertain=false,busy=false,message=t('loading'),confirmed=false;
+ if(BRANCHES.includes(deps.params?.branchId))branch=deps.params.branchId;
+ if(typeof deps.params?.nodeId==='string'&&new RegExp('^'+branch+'\\.t[1-5]$').test(deps.params.nodeId))selected=deps.params.nodeId;
+ if(['tree','profile','respec'].includes(deps.params?.tab))tab=deps.params.tab;
+ let focusKey=null,accountChanged=false;
+ let adapter=deps.talents;
+ const root=el('section',undefined,'talent-app pc-kit');root.lang=lang;root.dataset.coach='app.talents';container.replaceChildren(root);
+ const button=(label,fn,disabled=false)=>{const b=el('button',label,'talent-button');b.dataset.focus=encodeURIComponent(label);b.type='button';b.disabled=disabled;b.onclick=fn;return b;};
+ const say=key=>{message=t(key);render();};
+ const focusRender=()=>render();
+ function render(){
+  if(root.contains(document.activeElement)&&document.activeElement.dataset.focus)focusKey=document.activeElement.dataset.focus;
+  draw();
+  if(focusKey){let target=[...root.querySelectorAll('[data-focus]')].find(e=>e.dataset.focus===focusKey);if(target?.disabled)target=selected?[...root.querySelectorAll('[data-focus]')].find(e=>e.dataset.focus===selected):null;target?.focus({preventScroll:true});}
+ }
+
+ async function load(){
+  const token=++epoch;busy=true;say('loading');
+  try {
+   if(deps.solo){catalog=validateCatalog(await (typeof deps.soloCatalog==='function'?deps.soloCatalog():deps.soloCatalog));let storage=deps.storage;try{storage??=globalThis.localStorage;}catch{}adapter=createSoloAdapter(storage,catalog);}
+   if(!adapter?.catalog||!adapter?.state||!adapter?.command)throw Error('service_unavailable');
+   const [c,s]=await Promise.all([adapter.catalog(),adapter.state()]);if(!alive||token!==epoch)return;
+   const failure=[c,s].find(value=>value?.ok===false);if(failure)throw Error(failure.code||'service_unavailable');
+   validateCatalog(c);validateSnapshot(s);
+   catalog=c;snapshot=s;message='';return true;
+  }catch(e){if(alive&&token===epoch){const code=e.code||e.message;accountChanged=code==='account_changed';message=t(['service_unavailable','unauthorized','rate_limited','account_changed'].includes(code)?code:'offline');}}
+  finally{if(alive&&token===epoch){busy=false;render();}}
+ }
+ async function send(kind,payload={}) {
+  if(busy||!snapshot)return;
+  if(!pending)pending=commandBody(snapshot,kind,payload);
+  busy=true;uncertain=false;say('pending');const token=epoch;
+  try {
+   const response=await adapter.command(pending);if(!alive||token!==epoch)return;
+   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){validateSnapshot(response.snapshot);snapshot=response.snapshot;pending=null;preview=false;confirmed=false;message=t(deps.solo?'localSaved':'saved');}
+   else if(response?.ok!==false||typeof response?.code!=='string'){uncertain=true;message=t('unknown');}
+   else if(response?.code==='account_changed'){pending=null;snapshot=null;catalog=null;accountChanged=true;message=t('account_changed');}
+   else if(['revision_conflict','req_reused','active_session'].includes(response?.code)||response?.status===409){pending=null;const refreshed=await load();if(alive&&refreshed){message=t('refresh')+(response.code==='revision_conflict'?'':' '+t(response.code));render();}}
+   else if(response?.code==='service_unavailable'||response?.retryable){uncertain=true;message=t('unknown')+' '+t(response?.code);}
+   else {pending=null;message=t(response?.code||'service_unavailable');}
+  }catch{if(alive&&token===epoch){uncertain=true;message=t('unknown');}}
+  finally{if(alive&&token===epoch){busy=false;focusRender();}}
+ }
+ function draw(){
+  if(!alive)return;root.replaceChildren();root.setAttribute('aria-busy',String(busy));root.append(el('h2',t('title')));
+  if(deps.solo)root.append(el('p',t('solo'),'talent-local'),el('p',t('local')));
+  const status=el('p',message,'talent-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.append(status);
+  if(uncertain){const retry=button(t('retry'),()=>send(),busy);retry.dataset.focus='retry';root.append(retry);}
+  if(accountChanged)return;
+  if(!snapshot||!catalog){root.append(button(t('retry'),load,busy));return;}
+  root.append(el('p',`${t('level')} ${snapshot.level} · ${t('xp')} ${snapshot.xp} / ${snapshot.nextXp??'—'} · ${t('points')} ${snapshot.earnedPoints-snapshot.spentPoints}`));
+  const nav=el('nav');nav.setAttribute('aria-label',t('title'));
+  for(const id of ['tree','respec','profile']){const b=button(t(id),()=>{tab=id;confirmed=false;focusRender();},busy||!!pending);b.dataset.focus='tab-'+id;b.setAttribute('aria-pressed',String(tab===id));nav.append(b);}root.append(nav,button(t('reload'),load,busy||!!pending));
+  if(deps.solo)root.append(button(t('practice'),async()=>{try{snapshot=await adapter.practice();message=t('local');}catch{message=t('storage');}if(alive)render();},busy||!!pending));
+  if(tab==='profile'){
+   const profile=el('div');const r=(catalog.roles||[]).find(r=>(r.id||r.roleId)===snapshot.primaryRole);renderTalentProfile(profile,{...snapshot,roleTitle:r?.title||r?.name,titles:snapshot.nodes.filter(id=>id.endsWith('.t5')),branchName:snapshot.nodes.length?branchName(snapshot.nodes[0].split('.')[0]):null},{lang});root.append(profile);
+   const label=el('label',t('primary'));const select=el('select');select.dataset.focus='primary';select.disabled=busy||!!pending;
+   for(const id of [null,...BRANCHES.filter(id=>snapshot.nodes.includes(id+'.t5'))]){const o=el('option',id?branchName(id):t('none'));o.value=id||'';select.append(o);}select.value=snapshot.primaryRole||'';select.onchange=()=>send('set_primary',{branchId:select.value||null});label.append(select);root.append(label);
+   const toggle=el('input');toggle.type='checkbox';toggle.dataset.focus='icon';toggle.checked=snapshot.showRoleIcon;toggle.disabled=busy||!!pending;toggle.onchange=()=>send('set_icon',{visible:toggle.checked});const toggleLabel=el('label',t('icon'));toggleLabel.prepend(toggle);root.append(toggleLabel,el('p',t('server')));return;
+  }
+  if(tab==='respec'){
+   root.append(el('p',t('warning')));
+   if(snapshot.respec){root.append(el('p',`${t('ready')} ${new Intl.DateTimeFormat(lang==='vi'?'vi-VN':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(snapshot.respec.readyAt)} (UTC+7)`),el('p',t('wait')));
+    const ready=snapshot.serverNow>=snapshot.respec.readyAt;
+    root.append(button(t('preview'),()=>{preview=true;allocation=[];selected=null;render();},!ready||busy||!!pending));
+    if(preview){root.append(el('p',`${t('allocation')}: ${spent(allocation,catalog.nodes)} / ${snapshot.earnedPoints}`),button(t('reset'),()=>{allocation=[];render();},busy||!!pending));}
+   }
+   const check=el('input');check.type='checkbox';check.checked=confirmed;check.disabled=busy||!!pending;check.onchange=()=>{confirmed=check.checked;focusRender();};check.dataset.focus='consent';const label=el('label',t('confirm'));label.prepend(check);root.append(label);
+   const apply=!!snapshot.respec;
+   root.append(button(t(apply?'apply':'request'),()=>send(apply?'respec_apply':'respec_request',apply?{nodes:[...allocation],primaryRole:null}:{}),!confirmed||busy||!!pending||(apply?(!preview||snapshot.serverNow<snapshot.respec.readyAt):snapshot.spentPoints===0)));
+   if(!preview)return;
+  }
+  const cards=el('div',undefined,'talent-branches');cards.setAttribute('aria-label',t('tree'));
+  for(const id of BRANCHES){const b=button(branchName(id),()=>{branch=id;selected=null;focusRender();});b.dataset.coach='talent.branch.'+id;b.dataset.focus='branch-'+id;b.setAttribute('aria-pressed',String(branch===id));const image=el('img');image.src=asset(id);image.alt='';image.width=32;image.height=32;b.prepend(image);cards.append(b);}root.append(cards);
+  if(!snapshot.unlockedBranches.includes(branch)&&!preview)root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending));
+  const layout=el('div',undefined,'talent-layout'),list=el('ol',undefined,'talent-tree');list.setAttribute('aria-label',branchName(branch));
+  const nodes=catalog.nodes.filter(n=>n.branchId===branch).sort((a,b)=>a.tier-b.tier);
+  for(const [index,node] of nodes.entries()){
+   const state=eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes),li=el('li');const b=button(`${node.tier}. ${name(node.name,lang)} · ${t(state)}`,()=>{selected=node.id;focusRender();});b.dataset.coach='talent.node.'+node.id;b.dataset.focus=node.id;b.setAttribute('aria-pressed',String(selected===node.id));
+   b.onkeydown=e=>{let next;if(e.key==='ArrowDown')next=Math.min(4,index+1);if(e.key==='ArrowUp')next=Math.max(0,index-1);if(e.key==='Home')next=0;if(e.key==='End')next=4;if(next!==undefined){e.preventDefault();list.querySelectorAll('button')[next]?.focus();}};
+   li.append(b);list.append(li);
+  }
+  layout.append(list);
+  const node=catalog.nodes.find(n=>n.id===selected);
+  if(node){const panel=el('section',undefined,'talent-detail');panel.setAttribute('aria-label',name(node.name,lang));panel.append(el('h3',name(node.name,lang)),el('p',name(node.description,lang)),el('p',`${t('cost')}: ${node.cost}`),el('p',`${t('gate')}: ${node.minLevel} / ${node.tier===1?t('branchGate'):t('chapter')+' '+({2:2,3:3,4:4,5:6}[node.tier])}`),el('h4',t('effects')));
+   for(const effect of node.effects){const description=deps.describeEffect?.(effect,{lang,node,snapshot});panel.append(el('p',description||describeEffect(effect,lang)));}
+   const action=button(t(preview?'preview':'learn'),()=>{if(preview){allocation.push(node.id);focusRender();}else send('learn',{nodeId:node.id});},busy||!!pending||eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)!=='available');action.dataset.coach='talent.confirm';action.dataset.focus='confirm';panel.append(action);layout.append(panel);
+  }
+  root.append(layout);
+ }
+ function branchName(id){const def=(catalog.branches||[]).find(b=>b.id===id);return name(def?.name,lang)||t('branch.'+id);}
+ render();load();
+ return ()=>{alive=false;epoch++;root.replaceChildren();root.remove();};
+}

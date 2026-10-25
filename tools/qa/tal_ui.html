@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TAL-UI fixture · internal QA</title><link rel="stylesheet" href="../../css/uikit-tokens.css"><link rel="stylesheet" href="../../css/uikit.css"><link rel="stylesheet" href="../../css/talent.css"><style>body{margin:0;background:#061d20}#app{max-width:960px;height:100dvh;margin:auto}#profile{max-width:960px;margin:auto}</style><main id="app"></main><div id="profile"></div><script type="module">
+import {mountTalentApp,renderTalentProfile,renderRoleBadge} from '../../js/talent/ui/index.js';
+import {fixture} from '../../phaseD/talent/impl/UI/fixtures.mjs';
+const catalog=await (await fetch('../../phaseD/talent/impl/UI/catalog.fixture.json')).json();
+window.qa={catalog,fixture,mountTalentApp,renderTalentProfile,renderRoleBadge,requests:[],network:0,dispose:()=>{},mode:'ack',snapshot:fixture()};
+qa.mount=(which='level20',options={})=>{
+ qa.dispose();qa.snapshot=fixture(which);qa.requests=[];qa.mode='ack';
+ const adapter={catalog:async()=>catalog,state:async()=>structuredClone(qa.snapshot),command:async body=>{
+  qa.requests.push(structuredClone(body));
+  if(qa.mode==='delayed')await new Promise(resolve=>qa.release=resolve);
+  if(qa.mode==='offline')throw Error('offline');
+  if(qa.mode==='account_changed')return {ok:false,code:'account_changed',retryable:true};
+  if(qa.mode==='malformed')return {};
+  if(qa.mode==='missingAck')return {ok:true,snapshot:qa.snapshot};
+  if(qa.mode==='503')return {ok:false,code:'service_unavailable',retryable:true};
+  if(qa.mode==='409'){qa.snapshot.revision++;return {ok:false,code:'revision_conflict'};}
+  const s=structuredClone(qa.snapshot);s.revision++;
+  if(body.kind==='learn'){s.nodes.push(body.nodeId);s.spentPoints+=catalog.nodes.find(n=>n.id===body.nodeId).cost;}
+  if(body.kind==='set_primary')s.primaryRole=body.branchId;
+  if(body.kind==='set_icon')s.showRoleIcon=body.visible;
+  if(body.kind==='respec_apply'){s.nodes=body.nodes;s.primaryRole=body.primaryRole;s.respec=null;}
+  qa.snapshot=s;return {ok:true,reqId:body.reqId,snapshot:s,events:[]};
+ }};
+ qa.dispose=mountTalentApp(document.querySelector('#app'),{lang:document.documentElement.lang,talents:adapter,...options});
+};qa.mount();window.ready=true;
+</script></html>
