@@ -20,10 +20,10 @@
   ],
   "render": {
     "tier": 1,
-    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "calls": 25,
     "triangles": 288,
-    "enterMs": 17.5
+    "enterMs": 30.299999952316284
   },
   "entryState": {
     "active": true,
@@ -32,8 +32,8 @@
   },
   "solo": {
     "tier": 1,
-    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "enterMs": 4,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "enterMs": 4.299999952316284,
     "doors": 80,
     "layout": [
       {
@@ -48,7 +48,7 @@
   },
   "maxScene": {
     "tier": 1,
-    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "calls": 67,
     "triangles": 792
   }

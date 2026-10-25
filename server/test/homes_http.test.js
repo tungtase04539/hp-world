@@ -15,6 +15,10 @@ test('homes real HTTP/WS: authentication, admission, moderated chat, limits and 
     const session=s.app.get('social').sessionOf(b.account.id);assert.ok(session.entity.homeUntil>Date.now());
     assert.equal((await post(s,'/v1/homes/chat',{text:'Xin chào!'},hb)).status,200);
     const seen=await post(s,'/v1/homes/room',{action:'poll'},ha);assert.equal(seen.body.messages[0].text,'Xin chào!');
+    const chat=s.app.get('chat'),ref=seen.body.messages[0].ref;
+    assert.ok(!chat.recent().some(m=>m.ref===ref),'HTTP home chat never enters the street feed');
+    assert.deepEqual(await chat.context(b.account.id,ref,crypto.randomUUID(),1),[]);
+    assert.equal((await chat.context(b.account.id,ref,a.account.id,1))[0].text,seen.body.messages[0].text);
     const denied=await post(s,'/v1/homes/room',{action:'move',x:99,z:-1},hb);assert.equal(denied.status,400);assert.ok(session.entity.homeUntil>Date.now(),'invalid move cannot reveal a room avatar to street AOI');
     assert.equal((await post(s,'/v1/homes/edit',{action:'block',target:b.account.id,requestId:crypto.randomUUID()},ha)).status,200);
     assert.equal((await post(s,'/v1/homes/room',{action:'poll'},hb)).status,409);

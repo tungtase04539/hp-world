@@ -68,3 +68,49 @@ test('runner owns all home tables in game and enables forced server-only RLS',as
   for(const role of ['anon','authenticated']){await db.exec(`SET ROLE ${role}`);await assert.rejects(db.query('SELECT * FROM game.homes'),/permission denied/);await assert.rejects(db.query("INSERT INTO game.homes(account_id) VALUES('00000000-0000-4000-8000-000000000000')"),/permission denied/);await db.exec('RESET ROLE');}
   await db.exec('SET ROLE hp_game');assert.equal((await db.one('SELECT count(*)::int n FROM game.homes')).n,0);await db.exec('RESET ROLE');
 });
+
+
+test('private home chat evidence belongs only to the frozen audience, never street bystanders',async t=>{
+  const {createChat}=await import('../src/chat/index.js');
+  const {CHANNEL}=await import('../../js/shared/protocol.js');
+  const {db,ids,homes,edit}=await setup(t);const [host,visitor,...outsiders]=ids;
+  const chat=createChat({db});
+  const session=id=>({accountId:id,displayName:'Nguoi',channel:1,x:0,z:0,playSeconds:4000});
+  await homes.room(host,{action:'join'});
+  await edit(host,'settings',{access:'public',guestLimit:8});
+  await homes.room(visitor,{action:'join',target:host});
+  const staleStreet=await chat.handle({...session(host),entity:{homeUntil:Date.now()+15000}},CHANNEL.SAY,'Tin tu giao dien pho cu');
+  assert.equal(staleStreet.ok,false);assert.equal(staleStreet.reason,'channel');
+  const audience=[host,visitor];
+  const sent=await chat.handle(session(host),CHANNEL.SAY,'Toi dang sap xep sach trong nha',{home:{owner:host,recipients:audience}});
+  assert.equal(sent.ok,true);audience.push(outsiders[0]); // caller mutation cannot change the snapshot
+  assert.deepEqual(chat.recent(),[]);
+  await chat.flush();
+  assert.equal((await db.one('SELECT count(*)::int n FROM chat_log')).n,0,'no audience metadata lost through street persistence');
+  for(let i=0;i<3;i++){
+    const who=outsiders[i];
+    assert.deepEqual(await chat.context(host,sent.ref,who,1),[],'guessed private ref exposes no context');
+    assert.equal((await chat.report(session(who),host,0,i===0?sent.ref:0)).ok,true);
+  }
+  const rows=(await db.query("SELECT evidence,counts,context FROM reports WHERE source='player'")).rows;
+  assert.equal(rows.length,3);
+  for(const r of rows){assert.equal(r.evidence,false);assert.equal(r.counts,false);assert.deepEqual(r.context,[]);}
+  assert.equal(chat.isMuted(host),false);
+  assert.equal((await chat.context(host,0,visitor,1)).length,1,'no-ref reports by recipients keep private context');
+  const street=await chat.handle(session(outsiders[4]),CHANNEL.SAY,'Toi dang di dao tren pho');
+  assert.equal(street.ok,true);
+  assert.ok(!(await chat.context(host,street.ref,visitor,1)).some(l=>l.ref===sent.ref),'street context excludes even a known private line');
+  // The original recipient can still report after leaving; later visitors in another room cannot.
+  await homes.room(visitor,{action:'leave'});
+  assert.equal((await chat.context(host,sent.ref,visitor,1))[0].text,'Toi dang sap xep sach trong nha');
+  assert.equal((await chat.report(session(visitor),host,0,0)).ok,true);
+  const valid=await db.one('SELECT evidence,counts,context FROM reports WHERE reporter_id=$1',[visitor]);
+  assert.equal(valid.evidence,true);assert.equal(valid.counts,true);assert.equal(valid.context.length,1);
+  const other=outsiders[3];await homes.room(other,{action:'join'});
+  assert.deepEqual(await chat.context(host,0,other,1),[]);
+  await chat.sanction({accountId:other,kind:'shadow',ms:60000});
+  const shadow=await chat.handle(session(other),CHANNEL.SAY,'Toi dang doc sach',{home:{owner:other,recipients:[other,visitor]}});
+  assert.equal(shadow.ok,true);assert.equal(shadow.shadow,true);
+  assert.deepEqual(await chat.context(other,shadow.ref,visitor,1),[],'shadow audience is sender only');
+
+});

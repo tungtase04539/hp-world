@@ -44,3 +44,16 @@ Lượt online dùng hai trang trình duyệt với app Nhà/Danh bạ/Ví thậ
 Tất cả Chrome/server do lượt này mở đã được đóng. Runner Node giữ trực tiếp tiến trình Python do nó tạo và đóng đúng tiến trình đó; không quét/đóng listener của lượt chạy khác. Một lượt full từng bị mất listener giữa chừng đã bị loại, không dùng làm kết quả đạt. Asset chân trời thiếu ở worktree đã được hydrate cục bộ từ SHA ghim để QA, không đổi asset/SHA hoặc đưa asset vào commit.
 
 Rà soát cuối bổ sung từ chối trường payload thừa trước khi ghi receipt, và dọn cả cache chat phòng khi xoá tài khoản. Ghi cache chat khoá tài khoản người gửi/chủ nhà theo thứ tự ổn định, ngăn yêu cầu đến muộn khôi phục dòng chat đã xoá; test HTTP kiểm tin của khách biến mất khỏi cache sau erasure. Mã phát hành của 8 module JS phía client và CSS mới đã được minify/kiểm cú pháp sau các sửa cuối.
+
+
+## F-LD-HOME — sửa sau soát (25/10/2026)
+
+Đã sửa HIGH duy nhất của REVIEW_LD-HOME.md: chat nội thất có ngữ cảnh căn hộ và snapshot người đủ quyền nhận tại lúc gửi. Người ngoài, khách đến sau và người ở căn khác không được dùng ref đoán hoặc tọa độ phố làm bằng chứng. Người nhận thật vẫn báo cáo không-ref hợp lệ sau khi rời nhà; context chỉ gồm tin cùng căn thuộc audience của người báo cáo, shadow chỉ thuộc người gửi.
+
+Tin nhà không vào feed/context phố hoặc chat_log thiếu metadata phòng; ring RAM có giới hạn giữ metadata, snapshot báo cáo vẫn lưu bền. Giữ kiểm duyệt, rate limit, mute, xử lý tự hại. Chặn SAY phố không có ngữ cảnh khi session còn lease trong nhà, tránh gói WebSocket/UI cũ tạo bằng chứng cho tin chưa phát.
+
+Hồi quy bổ sung trong server/test/homes.test.js và homes_http.test.js: người ngoài không tạo counted evidence/mute; ref đoán, context phố, căn khác, sửa audience bên gọi, người nhận rời phòng vẫn báo cáo hợp lệ, shadow, gói phố cũ và endpoint thật.
+
+Kết quả cuối: node --check 21 tệp và diff check đạt; hồi quy 8/8; Pages/wave7 79 đạt + 1 skip; server 739 test, 735 đạt + 3 skip + duy nhất SO-9 trượt. Net lượt cuối 420/421 (roadprobe thời gian), hai nhóm benchmark nền chạy riêng 19/19. E2E 11/11; diag lite/full TIER1/TIER3 RTX 4060 đều 0 lỗi JS, đã tự đóng Chrome/server qua script giữ gpulock/cổng 10010–10014.
+
+Ảnh/tờ xem nhanh và log hồi quy ở phaseD/ld/home_review/. Giới hạn harness nhẹ hai client và Supabase sản xuất giữ nguyên như báo cáo gốc. Không còn HIGH chưa sửa; SO-9 và benchmark nền được giữ nguyên với lý do tại mục “Đã sửa” cuối báo cáo soát.

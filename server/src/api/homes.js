@@ -30,7 +30,7 @@ export function register(app) {
   app.http.post('/v1/homes/room',safe(async req=>{
     const id=await identity(req);if(!session(id))throw httpError(409,'session_required');
     try{const r=await homes.room(id,req.json);mark(id,r.owner||null);
-      if(r.owner){const me=r.people.find(p=>p.account_id===id),s=session(id);r.people=r.people.filter(p=>p.account_id===id||!app.get('social').blocked(id,p.account_id));r.messages=(messages.get(r.owner)||[]).filter(m=>Date.now()-m.at<60000&&Math.hypot(me.x-m.x,me.z-m.z)<=6&&(m.only===null||m.only===id)&&(m.from===id||presetId(m.text)>0||s?.trust?.caps?.readFree)&&!app.get('social').blocked(id,m.from)).slice(-30);}
+      if(r.owner){const me=r.people.find(p=>p.account_id===id),s=session(id);r.people=r.people.filter(p=>p.account_id===id||!app.get('social').blocked(id,p.account_id));r.messages=(messages.get(r.owner)||[]).filter(m=>Date.now()-m.at<60000&&m.recipients.includes(id)&&Math.hypot(me.x-m.x,me.z-m.z)<=6&&(m.only===null||m.only===id)&&(m.from===id||presetId(m.text)>0||s?.trust?.caps?.readFree)&&!app.get('social').blocked(id,m.from)).slice(-30);}
       return r;
     }catch(e){throw e;}
   }),{bodyLimit:512});
@@ -38,9 +38,13 @@ export function register(app) {
     const id=await identity(req),s=session(id);
     if(!s||typeof req.json?.text!=='string'||req.json.text.length>240)throw httpError(400,'bad_request');
     const r=await homes.room(id,{action:'poll'}),me=r.people.find(p=>p.account_id===id);
-    const result=await app.get('chat').handle(s,CHANNEL.SAY,req.json.text);
+    // Freeze the eligible nearby audience; later arrivals cannot inherit old private lines.
+    const recipients=r.people.filter(p=>Math.hypot(me.x-p.x,me.z-p.z)<=6
+      &&!app.get('social').blocked(id,p.account_id)
+      &&(p.account_id===id||presetId(req.json.text)>0||session(p.account_id)?.trust?.caps?.readFree)).map(p=>p.account_id);
+    const result=await app.get('chat').handle(s,CHANNEL.SAY,req.json.text,{home:{owner:r.owner,recipients}});
     if(!result.ok)throw httpError(403,result.reason||'chat_rejected');
-    // The same moderation, preset, mute, shadow and report log as street chat.
+    // Shared moderation and rate limits, with private room report evidence.
     const current=await homes.room(id,{action:'poll'});if(current.owner!==r.owner)throw httpError(409,'room_changed');
     await app.db.tx(async q=>{
       // Serialize with erasure of either sender or host before touching room RAM.
@@ -48,7 +52,7 @@ export function register(app) {
       const locked=await q.query("SELECT id FROM accounts WHERE id=ANY($1::uuid[]) AND status='active' ORDER BY id FOR UPDATE",[accounts]);
       if(locked.rows.length!==accounts.length)throw httpError(403,'not_eligible');
       if(!await q.one('SELECT 1 FROM game.home_presence WHERE account_id=$1 AND owner_id=$2 AND expires_at>now() FOR UPDATE',[id,r.owner]))throw httpError(409,'not_in_home');
-      const list=messages.get(r.owner)||[];list.push({from:id,name:s.displayName,text:result.deliverText,ref:result.ref,at:Date.now(),x:me.x,z:me.z,only:result.shadow?id:null});messages.set(r.owner,list.slice(-30));
+      const list=messages.get(r.owner)||[];list.push({recipients,from:id,name:s.displayName,text:result.deliverText,ref:result.ref,at:Date.now(),x:me.x,z:me.z,only:result.shadow?id:null});messages.set(r.owner,list.slice(-30));
     });return {ok:true};
   }),{bodyLimit:1024});
   app.timers.every(15000,'homes_cleanup',async()=>{
