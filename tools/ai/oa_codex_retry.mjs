@@ -29,7 +29,7 @@ function running() {
 
 // Luồng 3 (25/10): khi luồng chính thức của model đã đầy thì TRÀN sang bộ chuyển tiếp cục bộ "cx/<model>" (tối đa CX_MAX tác tử cx cùng lúc);
 // lượt cx thất bại (không phải lỗi việc) thì lượt sau quay về model chính thức.
-const CX_MAX = Number(process.env.HPW_CX_MAX || 4);
+const CX_MAX = Number(process.env.HPW_CX_MAX || 10);   // 25/10: chủ dự án tăng luồng cục bộ (có thể bổ sung nhiều)
 const countModel = (m) => { try { return execFileSync('powershell', ['-NoProfile', '-Command',
   "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' } | ForEach-Object { $_.CommandLine }"], { encoding: 'utf8', windowsHide: true })
   .split(/\r?\n/).filter(Boolean).filter((c) => (m === 'cx' ? /--model\s+cx\//.test(c) : ((c.match(/--model\s+(\S+)/) || [])[1] || 'gpt-6.1-sol') === m)).length; } catch { return 99; } };
