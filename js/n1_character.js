@@ -8,10 +8,42 @@ import { outfitById } from './shared/roleplay.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { n1AssetURL, n2AssetURL, loadN1Asset } from './n1_assets.js';
 import { applyClubUniform } from './club_cosmetics.js';
+import { riderContacts } from './models_kit.js';
 
 const templates = new Map();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const soleVertices = new WeakMap();
+// N1 has wrist joints but no finger joints. A shared, reversible morph curls
+// the distal hand vertices around a 23 mm grip; each actor owns its influence.
+function gripMorph(scene) {
+  scene.updateMatrixWorld(true);
+  scene.traverse(m => {
+    if (!m.isSkinnedMesh) return;
+    const g = m.geometry, p = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+    if (!si || !sw) return;
+    const delta = new Float32Array(p.count * 3), v = new THREE.Vector3(), curled = new THREE.Vector3();
+    for (const name of ['LeftHand', 'RightHand']) {
+      const index = m.skeleton.bones.findIndex(b => b.name === name); if (index < 0) continue;
+      const bone = m.skeleton.bones[index], scale = bone.getWorldScale(new THREE.Vector3()).y;
+      const into = m.skeleton.boneInverses[index].clone().multiply(m.bindMatrix), out = into.clone().invert();
+      for (let i = 0; i < p.count; i++) {
+        let weight = 0; for (let k = 0; k < 4; k++) if (si.array[i * 4 + k] === index) weight += sw.array[i * 4 + k];
+        if (weight < .5) continue;
+        v.fromBufferAttribute(p, i).applyMatrix4(into); const length = v.y * scale;
+        if (length <= .075) continue;
+        const angle = Math.min(3.4, (length - .075) / .023);
+        curled.copy(v); curled.y = (.075 + .023 * Math.sin(angle)) / scale;
+        curled.z += .023 * (1 - Math.cos(angle)) / scale;
+        curled.applyMatrix4(out).sub(v.fromBufferAttribute(p, i)).multiplyScalar(weight);
+        delta[i * 3] += curled.x; delta[i * 3 + 1] += curled.y; delta[i * 3 + 2] += curled.z;
+      }
+    }
+    g.morphTargetsRelative = true;
+    const morphs = g.morphAttributes.position || (g.morphAttributes.position = []);
+    m.userData.rideGripMorph = morphs.length;
+    morphs.push(new THREE.Float32BufferAttribute(delta, 3)); m.updateMorphTargets();
+  });
+}
 function soleSamples(geometry) {
   let indices = soleVertices.get(geometry);
   if (indices) return indices;
@@ -56,6 +88,7 @@ function loadTemplate(gender, lite, costume = null) {
   const key = `${gender}/${lite}/${costume ?? "base"}`;
   if (!templates.has(key)) {
     const promise = Promise.resolve().then(() => loadN1Asset(loader, costume ? n2AssetURL(costume, gender, lite) : n1AssetURL(gender, lite))).then((gltf) => {
+      gripMorph(gltf.scene);
       const mats = new Map();
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;
@@ -80,7 +113,7 @@ function loadTemplate(gender, lite, costume = null) {
   return templates.get(key);
 }
 export function makeN1Player(scheme = {}) {
-  const rig = makeHumanoid(scheme), oldAnimate = rig.animate.bind(rig), oldSit = rig.sit.bind(rig);
+  const rig = makeHumanoid(scheme), oldAnimate = rig.animate.bind(rig), oldSit = rig.sit.bind(rig), oldRide = rig.ride.bind(rig);
   const oldPlay = rig.playEmote.bind(rig), oldStop = rig.stopEmote.bind(rig);
   let costume = null;
   const oldOutfit = rig.setOutfit.bind(rig);
@@ -88,6 +121,7 @@ export function makeN1Player(scheme = {}) {
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', error = null, transition = null, shadow = true, lastShadow = null;
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
+  let rideRest = [], rideOptions = {}, footRest = [];
   const solePoint = new THREE.Vector3();
   function alignSoles() {
     if (!root || riding || seated || compatibility()) return;
@@ -120,19 +154,37 @@ export function makeN1Player(scheme = {}) {
   }
   function poseRider() {
     if (!root) return;
-    root.position.y = rootBaseY;
+    root.position.set(0, rootBaseY, 0);
     if (!riding || !riderHips) return;
+    if (compatibility()) { oldRide(true, rideOptions); return; }
+    // A locomotion/seat clip contains root translation and yaw. Riding owns the
+    // complete pose: start from bind transforms, never accumulate last frame's IK.
+    for (const [bone, p, q] of rideRest) { bone.position.copy(p); bone.quaternion.copy(q); }
     rig.group.updateMatrixWorld(true);
     root.updateMatrixWorld(true);
     riderHips.getWorldPosition(shoulder);
-    rig.group.localToWorld(target.set(0, 1.02, -0.15));
-    root.position.y += target.y - shoulder.y;
+    rig.group.localToWorld(target.set(0, 0.86, 0));
+    const delta = root.parent.worldToLocal(target.clone()).sub(root.parent.worldToLocal(shoulder.clone()));
+    root.position.add(delta);
     root.updateMatrixWorld(true);
     const solve = (chains, point, bendDir) => {
       if (!chains) return;
       for (const [arm, fore, palm, side] of chains) {
         arm.getWorldPosition(shoulder); fore.getWorldPosition(elbow); palm.getWorldPosition(hand);
-        rig.group.localToWorld(target.set(side * point[0], point[1], point[2]));
+        target.set(side * point[0], point[1], point[2]);
+        if (chains === riderLegs && side > 0 && rideOptions.stopped && !rideOptions.passenger && rideOptions.type !== 'bike') {
+          target.set(.22, .14 - rideOptions.seat[1] + .86, -.10 - rideOptions.seat[2]);
+        }
+        if (chains === riderLegs && rideOptions.type === 'bike' && Number.isFinite(rideOptions.crank)) {
+          const a = rideOptions.crank + (side < 0 ? Math.PI : 0);
+          target.y = .38 + .16 * Math.cos(a) - rideOptions.seat[1] + .86;
+          target.z = -.12 + .16 * Math.sin(a) - rideOptions.seat[2];
+        }
+        if (chains === riderArms && !rideOptions.passenger && rideOptions.steer) {
+          const pivot = (rideOptions.pivot ?? .4) - (rideOptions.seat?.[2] ?? -.05);
+          target.z -= pivot; target.applyAxisAngle(axis.set(0, 1, 0), rideOptions.steer); target.z += pivot;
+        }
+        rig.group.localToWorld(target);
         const a = shoulder.distanceTo(elbow), b = elbow.distanceTo(hand);
         axis.copy(target).sub(shoulder);
         const d = Math.max(0.01, Math.min(axis.length(), a + b - 0.005)); axis.normalize();
@@ -145,8 +197,48 @@ export function makeN1Player(scheme = {}) {
         aim(fore, palm, target);
       }
     }
-    solve(riderArms, [0.31, 1.28, 0.43], [1, -0.45, 0]);
-    solve(riderLegs, [0.12, 0.54, 0.21], [0.1, 0, 1]);
+    const seat = rideOptions.seat || [0, 0.91, -0.05];
+    const grip = rideOptions.grip || [0.30, 1.06, 0.397];
+    const foot = rideOptions.foot || [0.12, 0.40, 0.12];
+    const local = p => [p[0], p[1] - seat[1] + .86, p[2] - seat[2]];
+    const spine = riderHips;
+    if (spine) {
+      rig.group.getWorldQuaternion(parentQ);
+      axis.set(1, 0, 0).applyQuaternion(parentQ);
+      turn.setFromAxisAngle(axis, rideOptions.passenger ? .02 : (rideOptions.type === 'bike' ? .60 : rideOptions.type === 'bigscooter' ? .42 : .28) + Math.abs(rideOptions.steer || 0) * .3);
+      spine.parent.getWorldQuaternion(parentQ);
+      spine.quaternion.premultiply(localTurn.copy(parentQ).invert().multiply(turn).multiply(parentQ));
+      root.updateMatrixWorld(true);
+    }
+    const waist = root.getObjectByName('Spine02');
+    if (waist && !rideOptions.passenger && rideOptions.steer) {
+      rig.group.getWorldQuaternion(parentQ); axis.set(0, 1, 0).applyQuaternion(parentQ);
+      turn.setFromAxisAngle(axis, rideOptions.steer * .85);
+      waist.parent.getWorldQuaternion(parentQ);
+      waist.quaternion.premultiply(localTurn.copy(parentQ).invert().multiply(turn).multiply(parentQ));
+      root.updateMatrixWorld(true);
+    }
+    const wrist = [grip[0], grip[1] + .025, grip[2] - .065];
+    solve(riderArms, local(rideOptions.passenger ? [.15, seat[1] - .08, seat[2] + .14] : wrist), [1, -.45, 0]);
+    if (riderArms) for (const [, , palm] of riderArms) {
+      rig.group.getWorldQuaternion(turn);
+      turn.multiply(new THREE.Quaternion().setFromAxisAngle(axis.set(0, 1, 0), rideOptions.steer || 0));
+      turn.multiply(new THREE.Quaternion().setFromAxisAngle(axis.set(1, 0, 0), Math.PI / 2));
+      palm.parent.getWorldQuaternion(parentQ); palm.quaternion.copy(parentQ.invert().multiply(turn)); palm.updateMatrixWorld(true);
+    }
+    solve(riderLegs, local(foot), [.3, 0, 1]);
+    // IK owns the ankle position; retain a level sole rather than inheriting the shin's bend.
+    for (const [bone, q] of footRest) {
+      rig.group.getWorldQuaternion(turn); turn.multiply(q);
+      if (bone.name === 'LeftFoot' && rideOptions.stopped && !rideOptions.passenger && rideOptions.type !== 'bike') {
+        rig.group.getWorldQuaternion(parentQ); axis.set(1, 0, 0).applyQuaternion(parentQ);
+        turn.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, .35));
+      }
+      bone.parent.getWorldQuaternion(parentQ);
+      bone.quaternion.copy(parentQ.invert().multiply(turn)); bone.updateMatrixWorld(true);
+    }
+    root.traverse(m => { if (m.morphTargetInfluences && m.userData.rideGripMorph !== undefined)
+      m.morphTargetInfluences[m.userData.rideGripMorph] = rideOptions.passenger ? 0 : 1; });
   }
   let clubBadge=null,clubKey='',clubUndo=null,clubGeneration=0;
   async function updateClub(){const generation=++clubGeneration;clubUndo?.();clubUndo=null;if(!clubBadge||!root)return;const target=root,undo=await applyClubUniform(target,clubBadge);if(dead||generation!==clubGeneration||root!==target)undo();else clubUndo=undo;}
@@ -182,10 +274,16 @@ export function makeN1Player(scheme = {}) {
       release(); root = nextRoot; clips = gltf.animations; mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
       root.name = 'N1_' + gender; rig.group.add(root); rig.mesh.visible = compatibility(); root.visible = !rig.mesh.visible; error = null;
       rootBaseY = root.position.y;
+      rideRest = []; root.traverse(b => { if (b.isBone) rideRest.push([b, b.position.clone(), b.quaternion.clone()]); });
+      root.updateMatrixWorld(true);
+      footRest = ['LeftFoot', 'RightFoot', 'Head'].map(n => root.getObjectByName(n)).filter(Boolean).map(b => {
+        rig.group.getWorldQuaternion(parentQ);
+        return [b, parentQ.clone().invert().multiply(b.getWorldQuaternion(new THREE.Quaternion()))];
+      });
       riderHips = root.getObjectByName('Hips');
-      riderArms = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'Arm'), root.getObjectByName(s + 'ForeArm'), root.getObjectByName(s + 'Hand'), i ? 1 : -1]);
+      riderArms = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'Arm'), root.getObjectByName(s + 'ForeArm'), root.getObjectByName(s + 'Hand'), i ? -1 : 1]);
       if (riderArms.some(pair => pair.some(b => !b))) riderArms = null;
-      riderLegs = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'UpLeg'), root.getObjectByName(s + 'Leg'), root.getObjectByName(s + 'Foot'), i ? 1 : -1]);
+      riderLegs = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'UpLeg'), root.getObjectByName(s + 'Leg'), root.getObjectByName(s + 'Foot'), i ? -1 : 1]);
       if (riderLegs.some(pair => pair.some(b => !b))) riderLegs = null;
       await updateClub();
       rig.tris = 0;
@@ -215,7 +313,8 @@ export function makeN1Player(scheme = {}) {
     if (next !== seated) { transition = next ? (riding ? null : 'SitDown') : 'Stand'; elapsed = 0; }
     seated = next; oldSit(on);
   };
-  rig.ride = (on) => { riding = !!on; poseRider(); };
+  rig.ride = (on, options = {}) => { if (!on && !riding) return; riding = !!on; rideOptions = { ...riderContacts(options.type, options.passenger, options.steer), ...options }; if (riding) transition = null;
+    else { oldRide(false); root?.traverse(m => { if (m.morphTargetInfluences && m.userData.rideGripMorph !== undefined) m.morphTargetInfluences[m.userData.rideGripMorph] = 0; }); } poseRider(); };
   rig.setPhone = (on) => { phone = !!on; };
   rig.setN1Shadow = (on) => { shadow = !!on; };
   rig.playEmote = (id) => { const ok = oldPlay(id); if (ok && id === 1) waveLeft = 2; return ok; };
@@ -232,7 +331,7 @@ export function makeN1Player(scheme = {}) {
     elapsed += dt;
     if (elapsed < n1Interval(distance, TIER)) return;
     let next = riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0, previous: clip });
-    if (transition && speed < 0.16) {
+    if (transition && !riding && speed < 0.16) {
       if (clip !== transition) change(transition, true);
       if (action && action.time < action.getClip().duration) next = transition;
       else transition = null;

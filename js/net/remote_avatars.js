@@ -34,7 +34,7 @@ import { pedestrianGeometry, motorbikeGeometry, motorbikeFarGeometry, kitMateria
 import { MODE, SFLAG, VMODE, vmodeOf, seatOfFlags } from '../shared/constants.js';
 import { carGeometry } from '../models_kit.js';
 import { bikeGeometry } from '../vehicles.js';
-import { seatWorld, kindOfVmode, seatCount } from '../vehseats.js';
+import { seatWorld, kindOfVmode, seatCount, SEAT_POS } from '../vehseats.js';
 import { ROAD_TOP, SIDEWALK_TOP } from '../xsection.js';
 import { Track } from './interp.js';
 import { createNameTags, cleanName } from './nametags.js';
@@ -338,14 +338,21 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     scene.add(a.rig.group);
     if (a.emoteId && now < a.emoteUntil) a.rig.playEmote(a.emoteId);
   }
-  function drawNearRig(a, dt, now, py, sx, mode) {
+  function drawNearRig(a, dt, now, py, sx, mode, ax = a.x, az = a.z, ayaw = a.yaw, seatRoot = NaN) {
     const rig = a.rig;
     rig.group.visible = enabled;
     rig.blob.visible = false;
-    rig.group.position.set(a.x, py, a.z);
-    rig.group.rotation.y = a.yaw;
-    rig.group.scale.setScalar(sx);
+    const cycling = a.vm === VMODE.BIKE;
+    rig.group.position.set(ax, cycling && Number.isFinite(seatRoot) ? seatRoot : py, az);
+    rig.group.rotation.set(cycling ? -(a.pitch || 0) : 0, ayaw, cycling ? a.lean || 0 : 0, 'YXZ');
+    rig.group.scale.setScalar(cycling ? 1 : sx);
+    if (cycling) {
+      rig.group.position.set(a.x, a.gy + ROAD_TOP + (a.heave || 0), a.z)
+        .add(_v1.fromArray(SEAT_POS.bike.driver).applyQuaternion(rig.group.quaternion));
+      rig.group.position.sub(_v1.set(0, .86, 0).applyQuaternion(rig.group.quaternion));
+    }
     rig.sit(mode === MODE.SIT || mode === MODE.BOAT || mode === MODE.PILLION);
+    rig.ride(cycling, { type: 'bike' });
     rig.setPhone(n1Phone(mode, a.flags));
     rig.setOutfit(a.app.outfit);
     rig.animate(dt, Math.min(1.4, a.v / 3), now * 0.001, a.v);
@@ -545,7 +552,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         a.n1Near = useN1;
         if (useN1) {
           if (!a.rig) makeNearRig(a, now);
-          if (a.rig.n1Ready) drawNearRig(a, dt, now, py, sx, m);
+          if (a.rig.n1Ready) drawNearRig(a, dt, now, py, sx, m, ax, az, ayaw, seatRoot);
         }
         if (g.n >= g.cap) continue;
         // pha bước: chu kỳ 2 bước dài 1,4 m khi đi, tới ~2,8 m khi chạy 7 m/s; biên độ êm theo tốc độ

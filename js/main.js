@@ -541,7 +541,7 @@ function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
 function mount(v) {
   pState.mounted = v;
   v.mounted = true;
-  player.ride?.(v.type === 'motorbike');
+  player.ride?.(v.type === 'motorbike' || v.type === 'bike', { type: v.type === 'bike' ? 'bike' : 'scooter' });
   v.mesh.traverse((o) => { o.frustumCulled = false; });   // xe đang cưỡi không được cull (nhấp nháy khi lái)
   player.sit(true);
   consumeJump();
@@ -704,6 +704,13 @@ function updateMounted(dt, time) {
   // thành "nằm bẹp ra đất cạnh xe" (user báo). Người thật chỉ ngả theo xe một phần.
   player.group.rotation.x = Math.max(-0.3, Math.min(0.3, v.pitch ?? 0));
   player.group.rotation.z = Math.max(-0.62, Math.min(0.62, v.lean ?? 0));   // trước kẹp 0,45 → lệch khỏi xe ~10° khi xe nghiêng 0,62
+  // Rotate around the seat, rather than the avatar's ground origin.
+  _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyQuaternion(v.mesh.quaternion).add(v.pos);
+  player.group.position.copy(_seat);
+  player.group.position.sub(_seat.set(0, .86, 0).applyQuaternion(player.group.quaternion));
+  pState.pos.copy(player.group.position);
+  if (v.type === 'motorbike' || v.type === 'bike') player.ride?.(true, {
+    type: v.type === 'bike' ? 'bike' : 'scooter', steer: v.steerAngle || 0, crank: v.crankA, stopped: Math.abs(v.vel) < .12 });
 }
 
 // ============ Tư thế do module Đợt 1 đặt (D1-2/§2.9) ============
@@ -718,10 +725,11 @@ function applyPose(p) {
   pState.vy = 0;
   pState.onGround = true;
   if (Number.isFinite(p.yaw)) { pState.yaw = p.yaw; player.group.rotation.y = p.yaw; }
-  player.group.rotation.x = 0;
-  player.group.rotation.z = 0;
+  player.group.rotation.x = p.pitch || 0;
+  player.group.rotation.z = p.lean || 0;
   player.group.position.copy(pState.pos);
   player.sit(!!p.sit);
+  player.ride?.(!!p.riding, { passenger: true });
   pState.sit = !!p.sit;
   _poseActive = true;
 }
@@ -730,6 +738,7 @@ function clearPose() {
   _poseActive = false;
   pState.sit = false;
   player.sit(false);
+  player.ride?.(false);
 }
 
 // ============ Tương tác ============
