@@ -4,7 +4,7 @@ import {BENCHES,benchSeatWorld} from '../shared/benches.js';
 import {sitAt,standUp} from './bench.js';
 import {on} from '../gamehooks.js';
 import {lang} from '../i18n.js';
-export function breakfast(ctx,closed=()=>{}){
+export function breakfast(ctx,closed=()=>{},options=null){
   if(document.getElementById('story30-breakfast'))return;
   const i=BENCHES.findIndex(b=>b.id==='opera-tea'),table=BENCHES[i],pos=ctx.pState.pos;
   if(Math.hypot(pos.x-table.x,pos.z-table.z)>4){ctx.ui.toast(lang==='en'?'Come closer to the plastic stools beside Linh.':'Lại gần mấy ghế nhựa cạnh Linh nhé.');return;}
@@ -20,7 +20,7 @@ export function breakfast(ctx,closed=()=>{}){
   function button(text,run){const b=document.createElement('button');b.type='button';b.className='pc-btn';b.textContent=text;b.onclick=run;panel.append(b);return b;}
   const seats=button(lang==='en'?'Sit on a plastic stool':'Ngồi ghế nhựa',async()=>{
     if(busy)return;busy=true;
-    try{let seated=false;for(let seat=0;seat<4&&!seated;seat++){const p=benchSeatWorld(i,seat);if(Math.hypot(ctx.pState.pos.x-p.x,ctx.pState.pos.z-p.z)<=2.5)seated=await sitAt(ctx,i,seat);}if(seated){ctx.resident?.signal('life:cafe-seated');status.textContent=lang==='en'?'What would you like?':'Ăn gì nhỉ?';}else status.textContent=lang==='en'?'Come a little closer to a free stool.':'Lại gần một chiếc ghế trống nhé.';}finally{busy=false;}
+    try{let seated=false;for(let seat=0;seat<4&&!seated;seat++){const p=benchSeatWorld(i,seat);if(Math.hypot(ctx.pState.pos.x-p.x,ctx.pState.pos.z-p.z)<=2.5)seated=await sitAt(ctx,i,seat);}if(seated){ctx.resident?.signal('life:cafe-seated');status.textContent=lang==='en'?'What would you like?':'Ăn gì nhỉ?';}else{status.textContent=lang==='en'?'Come a little closer to a free stool.':'Lại gần một chiếc ghế trống nhé.';options?.failed?.();}}finally{busy=false;}
   });seats.dataset.storyMeal='sit';
   function serve(kind){
     if(!ctx.pState.sit||remaining>0)return;
@@ -29,8 +29,10 @@ export function breakfast(ctx,closed=()=>{}){
     if(kind==='bread')food.rotation.z=Math.PI/2;
     remaining=8;done=false;status.textContent=lang==='en'?'Eat slowly. Your coffee is on the table.':'Ăn thong thả thôi. Cà phê để trên bàn đấy.';
   }
-  button(lang==='en'?'Order bánh đa cua':'Gọi bánh đa cua',()=>serve('soup')).dataset.storyMeal='soup';
-  button(lang==='en'?'Order spicy breadsticks':'Gọi bánh mì que cay',()=>serve('bread')).dataset.storyMeal='bread';
+  if(!options){
+    button(lang==='en'?'Order bánh đa cua':'Gọi bánh đa cua',()=>serve('soup')).dataset.storyMeal='soup';
+    button(lang==='en'?'Order spicy breadsticks':'Gọi bánh mì que cay',()=>serve('bread')).dataset.storyMeal='bread';
+  }else if(!options.seatOnly){button(lang==='en'?'Eat':'Ăn',()=>serve(options.food==='food_banhmi'?'bread':'soup')).dataset.storyMeal='eat';}
   const stop=on('frame',dt=>{
     if(remaining<=0)return;
     if(!ctx.pState.sit||Math.hypot(ctx.pState.pos.x-table.x,ctx.pState.pos.z-table.z)>3){remaining=0;status.textContent=lang==='en'?'Sit down when you’re ready.':'Lúc nào ăn thì ngồi lại nhé.';return;}
@@ -42,4 +44,5 @@ export function breakfast(ctx,closed=()=>{}){
   const escape=e=>{if(e.key==='Escape')cleanup();};document.addEventListener('keydown',escape);
   button(lang==='en'?'Back to the conversation':'Quay lại chuyện',cleanup);
   document.body.append(panel);
+  return cleanup;
 }

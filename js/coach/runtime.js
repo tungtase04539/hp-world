@@ -1,6 +1,6 @@
 import { lang, onLangChange } from '../i18n.js';
 import { stepText, EN_CHAPTERS } from './copy.js';
-import { on } from '../gamehooks.js';
+import { on, emit } from '../gamehooks.js';
 import { registerPhoneApp, onPhone, notify } from '../phone/registry.js';
 import { NPC_DATA } from '../npcs.js';
 import { quests } from '../quests.js';
@@ -61,7 +61,7 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
     active=current();card.replaceChildren();card.hidden=progress.state.paused||!active||!remoteLoaded;
     if(card.hidden){coach.clear();if(guideHost?.isConnected)guide(guideHost);return;}
     const inStory=storyMode&&!replay;
-    const title=document.createElement('strong');title.textContent='Linh · '+(inStory?tr('Sáng đầu tiên','First morning'):chapters()[active.chapter]);card.append(title);
+    const title=document.createElement('strong');title.textContent='Linh · '+(inStory?tr('Ba người, bốn suất','Three people, four portions'):chapters()[active.chapter]);card.append(title);
     const bar=document.createElement('progress');bar.max=inStory?storyLessons.length:STEPS.length;bar.value=inStory?storyLessons.filter(s=>progress.state.done[s.id]).length:Object.keys(progress.state.done).length;bar.setAttribute('aria-label',inStory?tr('Làm quen trong chương một','Chapter one basics'):'Tiến độ Cư dân mới');card.append(bar);
     const p=document.createElement('p');p.textContent=text(active);card.append(p);
     button(card,tr('Bỏ qua bước','Skip step'),()=>{if(replay){replay=null;render();}else action({type:'skip',id:active.id});},'resident.skip');
@@ -72,7 +72,7 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
     coach.point(target(active),{text:text(active),key:active.key,pulse:true,world:active.world});
     if(guideHost?.isConnected)guide(guideHost);
   }
-  function signal(event,{npc=false}={}){if(!started||progress.state.paused||!remoteLoaded||event!==active?.event)return;
+  function signal(event,{npc=false}={}){emit('resident:signal',event);if(!started||progress.state.paused||!remoteLoaded||event!==active?.event)return;
     const id=active.id;if(replay){replay=null;if(progress.state.done[id]==='practiced'&&!npc)action({type:'event',id,event});else render();return;}action({type:'event',id,event,npc});
     if(!storyMode&&active?.chapter>0&&active.chapter!==BY_ID.get(id).chapter)notify({app:'resident-guide',title:'Linh nhắn',body:text(active)});
   }

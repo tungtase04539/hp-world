@@ -3,6 +3,7 @@ import { STARTER_ITEMS } from './shared/quest3_catalog.js';
 import { jobLevel } from './shared/jobs3.js';
 import { createTutorialSolo } from './quest3_solo_tutorial.js';
 import { storyIntent } from './shared/story3.js';
+import { story2Flags } from './shared/story2.js';
 import { hasStoryDeskNotes } from './shared/content4.js';
 export { SOLO_SAVE_KEY, SOLO_ONBOARDING_KEY, SOLO_JOBS_KEY } from './quest3_solo_tutorial.js';
 const questCycle = (q, time) => {
@@ -31,7 +32,7 @@ export function createQuestMethods({ getState, save, now }) {
       const key = keyFor(q, 'active'), progress = key && getState().quests[key];
       if (!progress) return { ok: false, reason: 'not_started', state: getState() };
       const definition = progress.choices?.definition ?? q, step = definition.steps.find(s => s.id === progress.stepId);
-      const context = { state: { age: ctx.age ?? 18, doneQuests: doneQuests(), features: ctx.features ?? {} }, now: { gameHour: ctx.gameHour ?? 10, utcMs: now() }, serverAt: now() };
+      const context = { state: { age: ctx.age ?? 18, doneQuests: doneQuests(), flags: story2Flags(Object.values(getState().quests)), features: ctx.features ?? {} }, now: { gameHour: ctx.gameHour ?? 10, utcMs: now() }, serverAt: now() };
       const action = storyIntent(definition, progress, intent, ctx.dialogues, context);
       if (!action || !ctx.presence?.verify(ctx.position, action.target, !action.dialogueOnly && ['collect', 'deliver', 'photo', 'wait', 'goto'].includes(action.kind))) return { ok: false, reason: 'location_or_dwell', state: getState() };
       if (action.target?.npcId && (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) && ctx.npcOpen?.(action.target.npcId) !== true && !hasStoryDeskNotes(definition)) return { ok: false, reason: 'npc_closed', state: getState() };

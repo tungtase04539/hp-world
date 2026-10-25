@@ -73,7 +73,7 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
   ridePoint(route, 0, p);
   camera.set(p.x - p.tx * 7 - p.tz * 3, ctx.surfaceY(p.x, p.z, 2.11) + 4.2, p.z - p.tz * 7 + p.tx * 3);
   target.set(p.x, ctx.surfaceY(p.x, p.z, 2.11) + 1.2, p.z);
-  const lines = step.startsWith('S30_') ? [
+  const lines = step.startsWith('V2_') ? [['',''],['',''],['','']] : step.startsWith('S30_') ? [
     ['Mũ cài rồi nhé. Ngắm phố đi.', 'Helmet fastened. Enjoy the view.'],
     ['Ngồi chắc nhé, tới đoạn rẽ rồi.', 'Hold on, there’s a turn here.'],
     ['Tới nơi mình dừng rồi xuống.', 'Wait till we stop before getting off.'],
@@ -107,7 +107,7 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
         // Only CORRECT from the authoritative server moves the real online player.
       } else {
         ctx.place(def.to.x, def.to.z, 0);
-        solo.save({ ...solo.state, [step.startsWith('S30_')?'storyPosition':'tutorialPosition']: { x: def.to.x, z: def.to.z }, tutorialRides: { ...solo.state.tutorialRides, [step]: { durationMs: performance.now() - started, skipped: action === 'skip' } } });
+        solo.save({ ...solo.state, [step.startsWith('S30_')||step.startsWith('V2_')?'storyPosition':'tutorialPosition']: { x: def.to.x, z: def.to.z }, tutorialRides: { ...solo.state.tutorialRides, [step]: { durationMs: performance.now() - started, skipped: action === 'skip' } } });
       }
       cleanup();
     } catch (_) {

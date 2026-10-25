@@ -8,9 +8,9 @@ const read=n=>JSON.parse(fs.readFileSync(new URL(`../content/dot3q/${n}.json`,im
 const quests=read('main').quests,dialogues=read('dialogues').dialogues,npcs=read('npcs').npcs;
 test('S30: six locations, stable receipts, no jobs or fetch chain',()=>{
   assert.equal(quests.length,18);
-  assert.equal(new Set(quests.filter(q=>q.id.endsWith('.1')).map(q=>npcs.find(n=>n.id===q.giver.npcId).landmarkId)).size,6);
+  assert.equal(new Set(quests.map(q=>q.steps[0].target.zoneId)).size,18);
   quests.forEach((q,i)=>{
-    assert.deepEqual(validateQuest(q).errors,[]);assert.equal(q.version,30);assert.equal(q.status,'live');
+    assert.deepEqual(validateQuest(q).errors,[]);assert.equal(q.version,32);assert.equal(q.status,'live');
     assert.deepEqual(q.rewards,{});assert.ok(q.steps.every(s=>['talk','choice','photo','goto'].includes(s.kind)));
     assert.deepEqual(q.requires,i?{questDone:quests[i-1].id}:{});
     assert.equal(q.id,`story.${Math.floor(i/3)+1}.${i%3+1}`);
@@ -24,15 +24,15 @@ test('S30: choices terminate, bilingual bubbles stay short',()=>{
       const d=dialogues.find(d=>d.id===q.dialogueId);assert.ok(d);
       const visit=(id,seen=new Set())=>{
         assert.ok(!seen.has(id));const node=d.nodes.find(n=>n.id===id);assert.ok(node);
-        assert.ok(node.options.length>=2&&node.options.length<=3);
-        for(const l of ['vi','en']){assert.ok(node.text[l]);assert.ok(node.text[l].length<=200);assert.ok(node.text[l].split(/[.!?]+/).filter(x=>x.trim()).length<=2);}
-        for(const o of node.options){assert.ok(o.text.vi&&o.text.en);const r=chooseDialogue(d,id,o.id);assert.ok(r);assert.equal(r.effect,null);if(r.next)visit(r.next,new Set([...seen,id]));}
+        assert.ok(node.options.length>=1&&node.options.length<=3);
+        for(const l of ['vi','en']){assert.ok(node.text[l]);assert.ok(node.text[l].length<=280);assert.ok(node.text[l].split(/[.!?]+/).filter(x=>/\p{L}/u.test(x)).length<=2);}
+        for(const o of node.options){assert.ok(o.text.vi&&o.text.en);const r=chooseDialogue(d,id,o.id);assert.ok(r);assert.ok(!r.effect||r.effect.type==='setLocalFlag');if(r.next)visit(r.next,new Set([...seen,id]));}
       };visit(d.entry);
       chars+=d.nodes.reduce((n,x)=>n+x.text.vi.length+x.options.reduce((a,o)=>a+o.text.vi.length,0),0);
     }
-    assert.ok(chars<=800,`${chapter}: ${chars}`);total+=chars;
+    assert.ok(chars<=6000,`${chapter}: ${chars}`);total+=chars;
   }
-  assert.ok(total<=5000);
+  assert.ok(total<=30000);
 });
 test('S30: reset unfinished chapter; preserve claimed chapter receipt and other quests',()=>{
   const rows={a:{questId:'story.2.1',version:3,status:'claimed'},b:{questId:'story.2.2',version:3,status:'active'},

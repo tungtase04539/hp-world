@@ -50,8 +50,8 @@
       },
       "landmarkId": "quanhoa",
       "hours": [
-        7,
-        18
+        0,
+        23
       ],
       "afterHours": {
         "kind": "service",
@@ -59,9 +59,19 @@
       },
       "age": 31,
       "bio": {
-        "vi": "Chị Thảo gấp hoa giấy, tay làm thoăn thoắt, miệng hay đùa về món vừa gấp. “Để chị xoay lại”, chị bảo rồi vuốt nếp giấy.",
-        "en": "Ms. Thao makes paper flowers, working quickly and joking about what she makes. “Let me turn it around,” she says, smoothing a fold."
-      }
+        "vi": "Chị Thảo bán hoa ở Quán Hoa từ bé.",
+        "en": "Thảo has sold flowers at Quán Hoa since she was little."
+      },
+      "hourRanges": [
+        [
+          0,
+          23
+        ],
+        [
+          23,
+          24
+        ]
+      ]
     },
     {
       "id": "loc_ho",
@@ -100,7 +110,7 @@
         "vi": "Bác Trực",
         "en": "Mr. Truc"
       },
-      "landmarkId": "market",
+      "landmarkId": "opera",
       "hours": [
         0,
         23
@@ -212,8 +222,8 @@
     {
       "id": "sau_bien3",
       "name": {
-        "vi": "Chú Sáu Biển",
-        "en": "Mr. Sau Bien"
+        "vi": "Chú Thắng",
+        "en": "Chú Thắng"
       },
       "landmarkId": "port",
       "hours": [

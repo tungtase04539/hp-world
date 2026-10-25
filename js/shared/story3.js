@@ -1,6 +1,7 @@
 // Pure story intentions. Authority owns position/time; callers persist choices
 // and the matching progress together, so an interrupted conversation can resume.
-import { chooseDialogue, eligible } from './quest3.js';
+import { chooseDialogue, eligible, dialogueNodeAllowed } from './quest3.js';
+import { setStory2Flag } from './story2.js';
 import { hasStoryDeskNotes } from './content4.js';
 
 export const storyBranches = step => step ? [step, ...(step.anyOf ?? [])] : [];
@@ -14,6 +15,15 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
   const step = q?.steps?.find(s => s.id === p?.stepId);
   if (!step || p.status !== 'active') return null;
   let choices = { ...p.choices };
+  choices.flags = { ...context.state?.flags, ...choices.flags };
+  const resolveNode = (d, id) => {
+    for (let guard=0; id && guard<200; guard++) {
+      const n=d.nodes.find(n=>n.id===id);
+      if (!n || dialogueNodeAllowed(n, {...context.state,flags:choices.flags}, context.now)) return id;
+      id=n.options?.[0]?.next ?? null;
+    }
+    return id;
+  };
   const branches = storyBranches(step);
   let branch = branches.find(s => s.kind === intent.kind && [storyBranchOption(s), storyBranchOption(s, 'read_board'), storyBranchOption(s, 'skip_wait')].includes(intent.optionId));
   if (!branch && !intent.optionId?.startsWith('branch.')) branch = branches.find(s => s.kind === intent.kind);
@@ -32,6 +42,8 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
     if (!permitted(branch, false) || !permitted(step, false)) return null;
     const selected = chooseDialogue(d, state.nodeId, intent.optionId, context);
     if (!selected) return null;
+    if (selected.effect?.type === 'setLocalFlag') choices.flags = setStory2Flag(choices.flags, selected.effect.value);
+    selected.next = resolveNode(d, selected.next);
     choices.dialogue = { ...state, nodeId: selected.next, selected: [...(state.selected ?? []), { nodeId: state.nodeId, optionId: intent.optionId }] };
     if (selected.next !== null) return { target: state.target, choices, dialogueOnly: true };
     // Opening/report shortcuts cannot bypass the physical search objective.
@@ -52,7 +64,7 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
       choices.dialogueDefinition = definition;
       const existing = choices.dialogue;
       if (!existing || existing.stepId !== step.id || existing.nodeId === null) {
-        const nodeId = step.id === 'closing' && definition.nodes.some(n => n.id === 'reveal') ? 'reveal' : definition.entry;
+        const nodeId = resolveNode(definition, step.id === 'closing' && definition.nodes.some(n => n.id === 'reveal') ? 'reveal' : definition.entry);
         choices.dialogue = { stepId: step.id, branchId: branch.id, nodeId, target, selected: [] };
       }
       return { target, branch, choices, dialogueOnly: true };

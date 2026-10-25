@@ -1,6 +1,7 @@
 // Server map/action adapter. Only accepted STATEs establish presence; intents
 // select catalog objects and never supply position, duration or completion facts.
 import { questNpcPublicPoints } from '../../../js/quest_mapbridge.js';
+import { story2ScenePoint } from '../../../js/shared/story2.js';
 import { randomUUID } from 'node:crypto';
 import { LM, LM_FACE } from '../../../js/mapdata.js';
 import { inPlayDisc, landOk } from '../../../js/shared/move.js';
@@ -43,6 +44,8 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     return r;
   };
   const targetPoint = target => {
+    const scene = /^story_v2_([1-6])_([1-3])$/.exec(target?.zoneId ?? '');
+    if (scene) return story2ScenePoint(`story.${scene[1]}.${scene[2]}`);
     if (!target || Object.keys(target).filter(k => ['landmarkId', 'npcId', 'zoneId', 'serviceId'].includes(k)).length !== 1) return null;
     const point = target.npcId ? npcPoints[target.npcId] : byId.get(target.landmarkId);
     return point?.reachable ? point : null;
