@@ -250,7 +250,7 @@ const dict = {
     settingsTitle: 'Settings', diagnosticsTitle: 'Diagnostics',
     title: 'Phố Cảng',
     subtitle: 'City of Red Flamboyant Flowers',
-    intro: 'Walk and ride a motorbike through downtown Hai Phong, built 1:1 from real map data: the Opera House, Flower Kiosks, Sat market, cathedral, station, post office, the Cam riverside and Hoang Van Thu bridge.',
+    intro: 'Explore central Hải Phòng at 1:1 scale: Nhà hát lớn (Opera House), Quán hoa (flower kiosks), Chợ Sắt (Iron Market), sông Cấm (Cấm River) and cầu Hoàng Văn Thụ (bridge).',
     start: 'PLAY NOW',
     ctlMove: 'Move', ctlRun: 'Run', ctlJump: 'Jump (riding: horn)',
     ctlInteract: 'Interact / Mount & dismount',
@@ -262,7 +262,7 @@ const dict = {
       'Check <b>chrome://gpu</b>: the WebGL line should say “Hardware accelerated”.',
     dlgNext: 'E / Tap to continue ▸ · Esc to skip',
     q1: 'Falling Petals', q1d: 'Collect {F} glowing flamboyant flowers downtown',
-    q2: 'Taste of the Port', q2d: 'Cook banh da cua with Ms. Ba',
+    q2: 'Taste of the Port', q2d: 'Cook bánh đa cua (crab noodle soup) with Cô Ba',
     q3: 'The Explorer', q3d: 'Discover {N} downtown landmarks',
     qDone: 'Done!',
     questComplete: '🎉 Quest complete',
@@ -274,11 +274,11 @@ const dict = {
     mount: 'Ride', dismount: 'Get off',
     pressE: 'Press', tapBtn: 'tap ✦',
     vMotorbike: 'motorbike', vCyclo: 'cyclo', vBoat: 'boat', vBike: 'bicycle', vCar: 'car',
-    mgTitle: '🍜 Cook Banh Da Cua',
-    mgDesc: 'Pick the 5 correct ingredients of Hai Phong\'s famous crab noodle soup!',
+    mgTitle: '🍜 Cook bánh đa cua',
+    mgDesc: 'Choose the five ingredients for Hải Phòng crab noodle soup.',
     mgCook: '🔥 Cook!',
     mgNeed5: 'Please pick exactly 5 ingredients!',
-    mgWin: '🎉 Perfect! A true Hai Phong banh da cua!',
+    mgWin: '🎉 Delicious! You made bánh đa cua.',
     mgLose: '😅 Not quite! Think about what this dish really needs...',
     rotateHint: 'Rotate your phone to landscape for the best experience!',
     rotateDismiss: 'Keep playing in portrait',
@@ -288,15 +288,15 @@ const dict = {
       <b>E</b> — talk, view landmarks, mount/dismount · <b>Esc</b> — close panels/dialogue<br>
       <b>Drag mouse</b> — rotate camera · <b>Scroll</b> — zoom · 🏍️ button — call a motorbike<br>
       On mobile: joystick on the left (push fully to run), ✦ to interact, ⤒ to jump, swipe to rotate, pinch to zoom.
-      <h4>The world — REAL downtown Hai Phong at 1:1 scale</h4>
+      <h4>The world — REAL downtown Hải Phòng at 1:1 scale</h4>
       One metre in the game is one metre in reality: streets, rivers, lakes and landmarks come from real map data
-      (OpenStreetMap), buildings from real footprints. This stage opens <b>downtown within ~1.6 km</b> of the Opera House:
-      Flower Kiosks, Le Chan monument, Tam Bac lake, Sat market, cathedral, station, post office, museum, Nghe temple,
-      the Cam riverside, Hoang Van Thu bridge and the port. <b>{N} landmarks</b> to discover — check the <b>minimap</b>!
+      (OpenStreetMap), buildings from real footprints. Explore <b>downtown within ~1.6 km</b> of Nhà hát lớn (Opera House):
+      Quán hoa (flower kiosks), Tượng đài Nữ tướng Lê Chân (monument), Hồ Tam Bạc (lake), Chợ Sắt (Iron Market),
+      Đền Nghè (temple), sông Cấm (Cấm River), cầu Hoàng Văn Thụ (bridge) and more. Find <b>{N} landmarks</b> on the <b>minimap</b>.
       <h4>Tips</h4>
       Walking ~11 km/h, running ~25 km/h, motorbike up to ~58 km/h — call a motorbike for longer trips. Traffic keeps to
-      the RIGHT like in real Vietnam, so look before crossing. Boats wait at Ben Binh pier (Cam river). Glowing
-      flamboyant flowers lie along downtown streets. Time passes — enjoy the sunset over the Cam river!
+      the RIGHT like in real Vietnam, so look before crossing. Boats wait at Bến Bính pier (sông Cấm). Glowing
+      flamboyant flowers lie along downtown streets. Time passes — enjoy the sunset over sông Cấm!
       <p style="margin-top:10px;font-size:11px;color:#8fb8d8">Map data © OpenStreetMap contributors (ODbL) ·
       building footprints: Overture Maps (OSM ODbL, Microsoft ML Buildings ODbL, Google Open Buildings CC BY 4.0) ·
       Distant land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; Zanaga et al. (2022), CC BY 4.0, doi:10.5281/zenodo.7254221 ·
@@ -421,8 +421,8 @@ const dict = {
     ageOpt_14_15: '14–15 years old',
     ageOpt_16_17: '16–17 years old',
     ageOpt_18: '18 and over',
-    ageBlocked: 'Pho Cang — Port Town is for players aged 16 and up. Thanks for visiting! Come back and play with everyone when you turn 16.',
-    mpErr_age_blocked: 'Pho Cang — Port Town is for players aged 16 and up. Thanks for visiting! Come back and play with everyone when you turn 16.',
+    ageBlocked: 'Phố Cảng is for players aged 16 and up. Thanks for visiting! Come back when you turn 16.',
+    mpErr_age_blocked: 'Phố Cảng is for players aged 16 and up. Thanks for visiting! Come back when you turn 16.',
     mpErr_age_band_required: 'Please choose your age group before entering the city.',
     mpErr_bad_age_band: 'Invalid age group — please choose again.',
     mpErr_age_change_denied: 'A declared age group can only stay the same or go down.',
@@ -474,7 +474,7 @@ const dict = {
     delErr_rate_limited: 'You have sent this several times. Please try again in a few minutes.',
     delErr_unauthorized: 'The server no longer has this account (it may already be deleted).',
     delErr_banned: 'This account is banned, so the deletion request cannot be sent from the game for now.',
-    delGone: 'Your account has been deleted as requested. Thank you for playing Pho Cang — Port Town!',
+    delGone: 'Your account has been deleted as requested. Thank you for playing Phố Cảng!',
     mpKick_9: ' (account deleted on request)',
   },
 };

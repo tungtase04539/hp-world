@@ -39,7 +39,7 @@ function entitlementText() {
   };
   const lines = quest3Items.map(id => `${names[id]} — ${en ? 'entitlement saved, awaiting wardrobe availability' : 'đã giữ quyền nhận, chờ tủ đồ hỗ trợ'}`);
   const summary = passportSummary(quest3Stamps);
-  if (summary.count) lines.push(`${en ? 'Hai Phong passport' : 'Hộ chiếu Hải Phòng'}: ${summary.count}/${summary.total}${summary.title ? ` — ${en ? summary.title.en : summary.title.vi}` : ''}`);
+  if (summary.count) lines.push(`${en ? 'Hải Phòng passport' : 'Hộ chiếu Hải Phòng'}: ${summary.count}/${summary.total}${summary.title ? ` — ${en ? summary.title.en : summary.title.vi}` : ''}`);
   return lines.join('\n');
 }
 

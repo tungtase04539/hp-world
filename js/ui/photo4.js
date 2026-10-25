@@ -22,7 +22,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   const status=document.createElement('p');status.setAttribute('role','status');
   function render() {
     root.replaceChildren();button(tr('Quay lại · Esc','Back · Esc'),'back',hide);
-    const heading=document.createElement('h2');heading.textContent=tr('Chụp ảnh Phố Cảng','Pho Cang photography');root.append(heading);
+    const heading=document.createElement('h2');heading.textContent=tr('Chụp ảnh Phố Cảng','Phố Cảng photography');root.append(heading);
     field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
     field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
     field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
@@ -33,7 +33,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
     choice(tr('Khung đã nhận','Owned frame'),owned.filter(id=>id.startsWith('d4_frame_')),frame,v=>frame=v);
     choice(tr('Danh hiệu đã nhận','Owned title'),owned.filter(id=>id.startsWith('d4_title_')),selectedTitle,v=>selectedTitle=v);
     const art=document.createElement('img');art.src='assets/uikit/art/achievement-64.webp';art.alt='';art.width=art.height=64;root.append(art);
-    button(tr('Lưu ảnh có chữ ký Phố Cảng','Save signed Pho Cang photo'),'camera',()=>{pending=true;status.textContent=tr('Đang lưu…','Saving…');});root.append(status);
+    button(tr('Lưu ảnh có chữ ký Phố Cảng','Save signed Phố Cảng photo'),'camera',()=>{pending=true;status.textContent=tr('Đang lưu…','Saving…');});root.append(status);
   }
   const offFrame=on('frame',()=>{
     if(!active)return;const p=ctx.pState.pos;
