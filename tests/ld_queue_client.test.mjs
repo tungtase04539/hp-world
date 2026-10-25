@@ -11,11 +11,13 @@ const workers = [];
 globalThis.Worker = class {
   constructor() { this.posts = []; workers.push(this); }
   postMessage(m) { this.posts.push(m); }
+  terminate() { this.terminated = true; }
 };
 const response = (status, body, retry = null) => ({ ok: status === 200, status, json: async () => body, headers: { get: () => retry } });
 function setup(reply) {
   globalThis.document = makeDocument();
-  globalThis.window = { addEventListener() {}, removeEventListener() {}, innerWidth: 1280, innerHeight: 720 };
+  const listeners = new Map();
+  globalThis.window = { addEventListener(t, fn) { listeners.set(t, fn); }, removeEventListener() {}, innerWidth: 1280, innerHeight: 720 };
   globalThis.location = { search: '', hostname: 'localhost', href: ORIGIN + '/' };
   globalThis.localStorage = makeStorage();
   globalThis.sessionStorage = makeStorage();
@@ -32,7 +34,7 @@ function setup(reply) {
     input: { input: { isTouch: false }, releaseKeys() {}, onChatKey() {} } });
   const btn = document.getElementById('startBtn');
   for (const fn of document.getElementById('titleScreen')._listeners.get('click') || []) fn({ target: btn, currentTarget: btn, stopPropagation() {}, preventDefault() {} });
-  return { net, doc: document, joins: () => joins };
+  return { net, doc: document, joins: () => joins, lifecycle: (t, persisted = true) => listeners.get(t)?.({ persisted }) };
 }
 async function settled(fn) { for (let i = 0; i < 100; i++) { if (fn()) return; await sleep(10); } assert.fail('not settled'); }
 
@@ -85,4 +87,60 @@ test('leaving while join is in flight aborts it; late success cannot open WS', a
   assert.equal(e.net.conn, 'off', 'late worker WELCOME cannot undo local mode');
   workers.at(-1).onmessage({ data: { t: 'system', code: SYS.KICK, arg: KICK_REASON.PLAYTIME } });
   assert.ok(e.doc.getElementById('mpOver'), 'late policy notices still enforce the existing solo lock');
+});
+
+for (const state of ['queue', 'live']) test(`BFCache restores ${state} with a fresh join and ignores retired worker`, async () => {
+  const e = setup(response(200, { queue: { position: 2, etaS: 5, retryAfterS: 60 } }));
+  await settled(() => e.net.conn === 'queue');
+  const old = workers.at(-1);
+  if (state === 'live') old.onmessage({ data: { t: 'welcome', netId: 7, resumed: true } });
+  assert.equal(e.net.conn, state);
+  e.lifecycle('pagehide');
+  assert.equal(old.terminated, true);
+  assert.equal(e.net.conn, 'off');
+  e.lifecycle('pageshow');
+  await settled(() => e.joins() === 2 && e.net.conn === 'queue');
+  old.onmessage({ data: { t: 'status', s: 'off' } });
+  assert.equal(e.net.conn, 'queue');
+  e.lifecycle('pageshow');
+  assert.equal(e.joins(), 2);
+  // Workers without a first message must not exhaust the script-load retry budget.
+  for (let count = 3; count <= 7; count++) {
+    e.lifecycle('pagehide');
+    e.lifecycle('pageshow');
+    await settled(() => e.joins() === count && e.net.conn === 'queue');
+  }
+  e.doc.getElementById('mpLeaveQueue').click();
+});
+
+test('BFCache preserves explicit solo and normal navigation does not resume', async () => {
+  for (const persisted of [true, false]) {
+    const e = setup(response(200, { queue: { position: 2, retryAfterS: 60 } }));
+    await settled(() => e.net.conn === 'queue');
+    if (persisted) e.doc.getElementById('mpLeaveQueue').click();
+    e.lifecycle('pagehide', persisted);
+    e.lifecycle('pageshow', true);
+    await sleep(20);
+    assert.equal(e.joins(), 1);
+    assert.equal(e.net.conn, 'off');
+  }
+});
+
+test('BFCache aborts pending join; its late reply cannot clear a restored pending join', async () => {
+  const pending = [];
+  const e = setup(opts => new Promise(resolve => pending.push({ resolve, signal: opts.signal })));
+  await settled(() => pending.length === 1);
+  e.lifecycle('pagehide');
+  assert.equal(pending[0].signal.aborted, true);
+  e.lifecycle('pageshow');
+  await settled(() => pending.length === 2);
+  pending[0].resolve(response(200, { ticket: 'stale' }));
+  await sleep(20);
+  e.doc.getElementById('netStatus').click();
+  await sleep(20);
+  assert.equal(pending.length, 2);
+  pending[1].resolve(response(200, { queue: { position: 1, retryAfterS: 60 } }));
+  await settled(() => e.net.conn === 'queue');
+  assert.equal(workers.at(-1).posts.some(m => m.t === 'connect'), false);
+  e.doc.getElementById('mpLeaveQueue').click();
 });

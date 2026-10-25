@@ -53,3 +53,9 @@ Lượt kiểm ngày 25/10: test riêng server/unit/frontage 8/8, client cùng h
 5. Owner quyết định mở sau các cổng C2 và chơi thử; gói này không đánh dấu demo ready. Rollback mã bằng revert commit gói trước phát hành, không có migration cần quay lui.
 
 Người gộp chép mảnh `docs/knowledge/10/LD_QUEUE.md` vào `KNOWLEDGE.md §10` trong commit tích hợp, giữ nguyên nhật ký gói khác.
+
+## F-LD-QUEUE review fixes (2026-10-25)
+
+On pagehide, save online intent only for BFCache restoration and clean up networking. On pageshow.persisted, request a fresh ticket once through existing admission/reconnect. Explicit solo stays solo. Retire the old worker without consuming its load-failure budget; stale join results cannot clear the new request's busy flag. Listener regressions cover queued/live, repeated restoration, explicit solo, ordinary navigation, abort and late results. These use DOM/Worker/fetch stubs, not a real browser BFCache certification.
+
+The net performance gate remains OPEN: delivery SHA 93dbf760 had 420 pass / 1 fail at nametags (126.8 B/frame total, 79.6 nametags; limits 64/16). Earlier green runs do not certify delivery or C2. The fix run and its baseline both fail roadprobe timing. Owner must recheck in a quiet window and fix rendering if reproduced. This queue patch changes neither renderer nor thresholds. See phaseD/REVIEW_LD-QUEUE.md and phaseD/ld/evidence-queue/fix-*.log for exact results and remaining GPU checks.

@@ -862,9 +862,11 @@ function build(deps) {
     doJoin();
     renderPill();
   }
+  let resumeAfterPageShow = false;
   function goSolo() {
+    resumeAfterPageShow = false;
     mode = 'solo';
-    joinEpoch++; joinAbort?.abort(); joinAbort = null;
+    joinEpoch++; joinAbort?.abort(); joinAbort = null; joinBusy = false;
     clearTimeout(joinTimer); joinTimer = 0;
     clearTimeout(exploreTimer); exploreTimer = 0;
     clearTimeout(newLinkTimer); newLinkTimer = 0;
@@ -877,7 +879,21 @@ function build(deps) {
     conn = 'off';
     renderPill();
   }
-  window.addEventListener('pagehide', goSolo);
+  window.addEventListener('pagehide', (ev) => {
+    const resume = ev.persisted && mode === 'online' && !noRejoin;
+    goSolo();
+    // Retire this worker so delayed close/status messages cannot affect the restored page.
+    if (worker) {
+      try { worker.terminate(); } catch (e) { } worker = null;
+      workerBuilds = Math.max(0, workerBuilds - 1); // Lifecycle retirement is not a worker load failure.
+    }
+    resumeAfterPageShow = resume;
+  });
+  window.addEventListener('pageshow', (ev) => {
+    if (!ev.persisted || !resumeAfterPageShow) return;
+    resumeAfterPageShow = false;
+    goOnline();
+  });
 
   async function doJoin() {
     if (mode !== 'online' || joinBusy || joinTimer || noRejoin) return;
@@ -894,8 +910,8 @@ function build(deps) {
     const joinOpts = inviteFresh && invite ? (invite.meet ? { meet: invite.meet } : { place: invite.khu }) : null;
     let r;
     try { r = await session.join(tier, { ...joinOpts, signal: joinAbort.signal }); } catch (e) { r = { ok: false, error: 'network' }; }
-    joinBusy = false;
     if (mode !== 'online' || epoch !== joinEpoch) return;
+    joinBusy = false;
     joinAbort = null;
     if (r.ok && r.ticket) {
       queueInfo = null; admissionText = ''; admissionError = null;
