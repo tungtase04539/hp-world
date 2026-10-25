@@ -64,6 +64,7 @@ export async function init(ctx) {
       menu.hidden = true; book?.hide(); story?.hide(); photo.show();
     } catch (_) { ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
   }
+  ctx.openPhoto = openPhoto;
   async function openStory(id) {
     try {
       const names = ['dialogues', ...(!online ? ['main','side','daily','weekly','season','collections'] : [])];
