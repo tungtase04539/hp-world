@@ -32,6 +32,7 @@ import './audio_game.js';
 audio.configureFiles(TIER);
 import * as quests from './quests.js';
 import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/index.js';
+import { initDiscover } from './discover.js';
 import { initGameHUD } from './ui/game-hud.js';
 import { initResident } from './coach/runtime.js';
 import { initPhone } from './phone/registry.js';
@@ -864,6 +865,7 @@ else if (net) {
 }
 initDevicePhone({ pState, releaseKeys });
 initLife(gameCtx);
+initDiscover(gameCtx);
 initEconomy(gameCtx);
 initClubs(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
@@ -1475,6 +1477,7 @@ window.__hp = {
 const horizonCity = createHorizonCity(scene,world);
 window.__hp.horizonCity = horizonCity;
 if (qaAllowed()) {
+  Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
   window.__hp.camYaw = () => cam.yaw;
   window.__hp.camDist = () => cam.dist;
   window.__hp.input = input;                           // đối tượng input đang dùng

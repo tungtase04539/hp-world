@@ -1,0 +1,235 @@
+[
+  {
+    "quality": "lite",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "mobile": false,
+    "eventOpened": true,
+    "filterOk": true,
+    "route": "Cà phê vỉa hè · 120 m · khoảng 1 phút",
+    "cafeOk": true,
+    "soloTrials": [
+      "chess-opera",
+      "shuttle-opera",
+      "photo-opera",
+      "shop-opera",
+      "mall-central"
+    ],
+    "tried": [
+      "cafe-opera",
+      "chess-opera",
+      "shuttle-opera",
+      "photo-opera",
+      "shop-opera",
+      "mall-central"
+    ],
+    "catalogCount": 15,
+    "captures": [
+      {
+        "id": "cafe-opera",
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 476,
+        "triangles": 1460657,
+        "signs": 4,
+        "iconCount": 4
+      },
+      {
+        "id": "chess-opera",
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 566,
+        "triangles": 1410379,
+        "signs": 7,
+        "iconCount": 7
+      },
+      {
+        "id": "fish-tambac",
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 301,
+        "triangles": 906034,
+        "signs": 1,
+        "iconCount": 1
+      },
+      {
+        "id": "kite-opera",
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 478,
+        "triangles": 1442077,
+        "signs": 6,
+        "iconCount": 6
+      },
+      {
+        "id": "quan-chosat",
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 287,
+        "triangles": 1074411,
+        "signs": 1,
+        "iconCount": 1
+      },
+      {
+        "id": "mall-central",
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 402,
+        "triangles": 1120083,
+        "signs": 1,
+        "iconCount": 1
+      }
+    ],
+    "perfCompare": [
+      {
+        "label": "opera",
+        "off": {
+          "calls": 471,
+          "triangles": 1377944
+        },
+        "on": {
+          "calls": 473,
+          "triangles": 1377960,
+          "signs": 4,
+          "iconCount": 4
+        },
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      {
+        "label": "market",
+        "off": {
+          "calls": 288,
+          "triangles": 1080743
+        },
+        "on": {
+          "calls": 289,
+          "triangles": 1079857,
+          "signs": 1,
+          "iconCount": 1
+        },
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      }
+    ],
+    "errors": [],
+    "resourceErrors": [
+      "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+      "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+      "console: Failed to load resource: the server responded with a status of 404 (File not found)"
+    ]
+  },
+  {
+    "quality": "full",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "mobile": true,
+    "eventOpened": true,
+    "filterOk": true,
+    "route": "Cà phê vỉa hè · 120 m · khoảng 1 phút",
+    "cafeOk": true,
+    "soloTrials": [],
+    "tried": [
+      "cafe-opera"
+    ],
+    "catalogCount": 15,
+    "captures": [
+      {
+        "id": "cafe-opera",
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 1,
+        "triangles": 1,
+        "signs": 2,
+        "iconCount": 2
+      },
+      {
+        "id": "chess-opera",
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 1,
+        "triangles": 1,
+        "signs": 2,
+        "iconCount": 2
+      },
+      {
+        "id": "fish-tambac",
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 1,
+        "triangles": 1,
+        "signs": 1,
+        "iconCount": 1
+      },
+      {
+        "id": "kite-opera",
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 1,
+        "triangles": 1,
+        "signs": 2,
+        "iconCount": 2
+      },
+      {
+        "id": "quan-chosat",
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 1,
+        "triangles": 1,
+        "signs": 1,
+        "iconCount": 1
+      },
+      {
+        "id": "mall-central",
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "calls": 1,
+        "triangles": 1,
+        "signs": 1,
+        "iconCount": 1
+      }
+    ],
+    "perfCompare": [
+      {
+        "label": "opera",
+        "off": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "on": {
+          "calls": 1,
+          "triangles": 1,
+          "signs": 2,
+          "iconCount": 2
+        },
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      {
+        "label": "market",
+        "off": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "on": {
+          "calls": 1,
+          "triangles": 1,
+          "signs": 1,
+          "iconCount": 1
+        },
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      }
+    ],
+    "errors": [],
+    "resourceErrors": [
+      "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+      "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+      "console: Failed to load resource: the server responded with a status of 404 (File not found)"
+    ]
+  }
+]

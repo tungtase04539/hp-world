@@ -193,6 +193,7 @@ export async function init(ctx) {
           try {
             const r = await (accepted ? qnet.finishJob(offer.offerId) : qnet.acceptJob(offer.offerId));
             if (!r?.ok) { unavailable(); return; }
+            if(accepted)document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:id}}));
             emit('demo:job',{id:offer.jobId ?? offer.job_id ?? 'unknown',action:accepted?'finish':'accept'});
             await qnet.sync();
             const next = await qnet.jobs(); if (next?.ok) offers = next.data.jobs ?? [];
