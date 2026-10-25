@@ -1,5 +1,12 @@
 // Generated facade modules share the existing RGBA atlas and its semantic masks.
 // RGB and masks travel in separate OPAQUE PNGs: canvas alpha must never premultiply them.
+export function glassMembership(data) {
+  if (data.length % 4) throw Error('facade atlas RGBA');
+  const glass = new Uint8Array(data.length / 4);
+  for (let i = 0; i < glass.length; i++) glass[i] = data[i * 4 + 3] === 191 ? 255 : 0;
+  return glass;
+}
+
 export function applyFacadePixels(atlas, manifest, rgb, mask) {
   const { size: width, height, MOD, data } = atlas;
   if (!Number.isInteger(width) || width < 8 || width % 8 || height !== width / 8 * 14 ||
@@ -26,7 +33,15 @@ export function applyFacadePixels(atlas, manifest, rgb, mask) {
       const sy = manifest.flipY === false ? oy + y : height - 1 - oy - y;
       const src = (sy * width + ox + x) * 4, dst = ((oy + y) * width + ox + x) * 4;
       if (!mask[src]) continue;
-      data[dst] = rgb[src]; data[dst + 1] = rgb[src + 1]; data[dst + 2] = rgb[src + 2]; data[dst + 3] = mask[src];
+      const r = rgb[src], g = rgb[src + 1], b = rgb[src + 2];
+      // The packed image tiles contain a neutral white seam and pale plaster/trim
+      // marked KEEP (128). KEEP bypasses the house tint; at night these pixels
+      // become bright stripes. Treat only pale neutral KEEP pixels as plaster.
+      // Colored shutters/metal and genuine glass (191) keep their classes.
+      const palePlaster = mask[src] === 128 && r + g + b >= 525 &&
+        Math.max(r, g, b) - Math.min(r, g, b) <= 52;
+      data[dst] = r; data[dst + 1] = g; data[dst + 2] = b;
+      data[dst + 3] = palePlaster ? 255 : mask[src];
     }
   }
   return cells.length;

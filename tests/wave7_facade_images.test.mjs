@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyFacadePixels, overlayFacadeImages } from '../js/facade_image.js';
+import { applyFacadePixels, overlayFacadeImages, glassMembership } from '../js/facade_image.js';
 
 function fixture() {
   const atlas = { size: 8, height: 14, MOD: { U_TEST: 0, G_TEST: 1, U_LAST: 111 }, data: new Uint8Array(8 * 14 * 4).fill(72) };
@@ -38,8 +38,29 @@ test('opaque RGB and separate masks decode successfully without modifying other 
     decode: async (url) => url.pathname.endsWith('full-mask.png') ? mask : rgb,
   });
   assert.deepEqual(result, { applied: true, cells: 1 });
-  assert.deepEqual([...atlas.data.slice(0, 4)], [180, 190, 200, 128]);
+  assert.deepEqual([...atlas.data.slice(0, 4)], [180, 190, 200, 255]);
   assert.deepEqual(atlas.data.slice(4), before.slice(4));
+});
+
+test('pale neutral image borders receive wall tint; colored trim and actual panes retain classes', () => {
+  const atlas = { size: 32, height: 56, MOD: { U_TEST: 0 }, data: new Uint8Array(32 * 56 * 4).fill(72) };
+  const rgb = new Uint8Array(atlas.data.length).fill(255), mask = new Uint8Array(rgb.length).fill(255);
+  for (const [x, color, klass] of [
+    [0, [219, 219, 218], 128], [1, [195, 180, 104], 128],
+    [2, [80, 92, 107], 191], [3, [100, 99, 98], 128],
+  ]) {
+    const p = (55 * 32 + x) * 4;
+    rgb.set([...color, 255], p); mask[p] = klass;
+  }
+  applyFacadePixels(atlas, { cells: ['U_TEST'] }, rgb, mask);
+  assert.deepEqual([0, 1, 2, 3].map(x => atlas.data[x * 4 + 3]), [255, 128, 191, 128]);
+});
+
+test('glass membership cannot be synthesized by filtering wall and keep class IDs', () => {
+  const rgba = new Uint8Array([200, 200, 200, 128, 220, 220, 220, 255, 90, 100, 110, 191]);
+  assert.deepEqual([...glassMembership(rgba)], [0, 0, 255]);
+  // In the former alpha-only shader, a 50/50 WALL/KEEP sample was read as GLASS.
+  assert.equal((128 + 255) / 2, 191.5);
 });
 
 test('bounds, aliased cell overlap and non-opaque semantic pixels fail atomically', () => {

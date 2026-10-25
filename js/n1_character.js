@@ -72,14 +72,58 @@ export function makeN1Player(scheme = {}) {
   let costume = null;
   const oldOutfit = rig.setOutfit.bind(rig);
   let gender = scheme.gender === 'female' ? 'female' : 'male', root = null, mixer = null, clips = [], action = null;
-  let clip = 'Idle', speed = 0, seated = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
+  let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', error = null, transition = null, shadow = true, lastShadow = null;
+  let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
+  const shoulder = new THREE.Vector3(), elbow = new THREE.Vector3(), hand = new THREE.Vector3();
+  const target = new THREE.Vector3(), bend = new THREE.Vector3(), axis = new THREE.Vector3();
+  const parentQ = new THREE.Quaternion(), turn = new THREE.Quaternion(), localTurn = new THREE.Quaternion();
+  function aim(bone, child, point) {
+    bone.getWorldPosition(shoulder); child.getWorldPosition(elbow);
+    const from = elbow.sub(shoulder).normalize(), to = point.clone().sub(shoulder).normalize();
+    if (from.lengthSq() < 0.5 || to.lengthSq() < 0.5) return;
+    turn.setFromUnitVectors(from, to);
+    bone.parent.getWorldQuaternion(parentQ);
+    localTurn.copy(parentQ).invert().multiply(turn).multiply(parentQ);
+    bone.quaternion.premultiply(localTurn);
+    bone.updateMatrixWorld(true);
+  }
+  function poseRider() {
+    if (!root) return;
+    root.position.y = rootBaseY;
+    if (!riding || !riderHips) return;
+    rig.group.updateMatrixWorld(true);
+    root.updateMatrixWorld(true);
+    riderHips.getWorldPosition(shoulder);
+    rig.group.localToWorld(target.set(0, 1.02, -0.15));
+    root.position.y += target.y - shoulder.y;
+    root.updateMatrixWorld(true);
+    const solve = (chains, point, bendDir) => {
+      if (!chains) return;
+      for (const [arm, fore, palm, side] of chains) {
+        arm.getWorldPosition(shoulder); fore.getWorldPosition(elbow); palm.getWorldPosition(hand);
+        rig.group.localToWorld(target.set(side * point[0], point[1], point[2]));
+        const a = shoulder.distanceTo(elbow), b = elbow.distanceTo(hand);
+        axis.copy(target).sub(shoulder);
+        const d = Math.max(0.01, Math.min(axis.length(), a + b - 0.005)); axis.normalize();
+        const along = (a * a - b * b + d * d) / (2 * d);
+        const high = Math.sqrt(Math.max(0, a * a - along * along));
+        rig.group.getWorldQuaternion(parentQ);
+        bend.set(side * bendDir[0], bendDir[1], bendDir[2]).applyQuaternion(parentQ).addScaledVector(axis, -bend.dot(axis)).normalize();
+        const wantedElbow = shoulder.clone().addScaledVector(axis, along).addScaledVector(bend, high);
+        aim(arm, fore, wantedElbow);
+        aim(fore, palm, target);
+      }
+    }
+    solve(riderArms, [0.31, 1.28, 0.43], [1, -0.45, 0]);
+    solve(riderLegs, [0.12, 0.54, 0.21], [0.1, 0, 1]);
+  }
   // Existing wardrobe meshes and non-Meshy gestures retain their procedural representation.
   // Their bones/props must remain visible until those modes end; default gameplay uses N1.
   const compatibility = () => !!((rig.outfitId() && !costume) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
   function release() {
     if (!root) return;
-    mixer.stopAllAction(); mixer.uncacheRoot(root);
+    mixer.stopAllAction(); mixer.uncacheRoot(root); riderArms = riderLegs = riderHips = null;
     root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
     root.removeFromParent(); root = null; mixer = null; action = null;
   }
@@ -103,9 +147,15 @@ export function makeN1Player(scheme = {}) {
       const nextRoot = cloneN1(gltf.scene), nextMixer = new THREE.AnimationMixer(nextRoot);
       release(); root = nextRoot; clips = gltf.animations; mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
       root.name = 'N1_' + gender; rig.group.add(root); rig.mesh.visible = compatibility(); root.visible = !rig.mesh.visible; error = null;
+      rootBaseY = root.position.y;
+      riderHips = root.getObjectByName('Hips');
+      riderArms = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'Arm'), root.getObjectByName(s + 'ForeArm'), root.getObjectByName(s + 'Hand'), i ? 1 : -1]);
+      if (riderArms.some(pair => pair.some(b => !b))) riderArms = null;
+      riderLegs = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'UpLeg'), root.getObjectByName(s + 'Leg'), root.getObjectByName(s + 'Foot'), i ? 1 : -1]);
+      if (riderLegs.some(pair => pair.some(b => !b))) riderLegs = null;
       rig.tris = 0;
       root.traverse((o) => { if (o.isMesh) rig.tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
-      change(n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));
+      change(riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));
     } catch (e) { if (mine === token && !dead) { error = String(e.message || e); requested = ''; if (!root) rig.mesh.visible = true; } }
   }
   rig.setOutfit = id => {
@@ -127,9 +177,10 @@ export function makeN1Player(scheme = {}) {
   };
   rig.sit = (on) => {
     const next = !!on;
-    if (next !== seated) { transition = next ? 'SitDown' : 'Stand'; elapsed = 0; }
+    if (next !== seated) { transition = next ? (riding ? null : 'SitDown') : 'Stand'; elapsed = 0; }
     seated = next; oldSit(on);
   };
+  rig.ride = (on) => { riding = !!on; poseRider(); };
   rig.setPhone = (on) => { phone = !!on; };
   rig.setN1Shadow = (on) => { shadow = !!on; };
   rig.playEmote = (id) => { const ok = oldPlay(id); if (ok && id === 1) waveLeft = 2; return ok; };
@@ -145,14 +196,14 @@ export function makeN1Player(scheme = {}) {
     if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh) o.castShadow = cast; }); lastShadow = cast; }
     elapsed += dt;
     if (elapsed < n1Interval(distance, TIER)) return;
-    let next = n1Clip({ speed, seated, phone, wave: waveLeft > 0, previous: clip });
+    let next = riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0, previous: clip });
     if (transition && speed < 0.16) {
       if (clip !== transition) change(transition, true);
       if (action && action.time < action.getClip().duration) next = transition;
       else transition = null;
     } else transition = null;
     change(next, next === 'SitDown' || next === 'Stand');
-    mixer.update(elapsed); elapsed = 0;
+    mixer.update(elapsed); elapsed = 0; poseRider();
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), error });
   rig.disposeN1 = () => { dead = true; token++; release(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();

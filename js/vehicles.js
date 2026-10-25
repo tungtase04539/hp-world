@@ -1,11 +1,9 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { WORLD_BOUNDS, waterLevelAt, ROADS_DT, ELEVATED_RI } from './terrain.js';
 import { createFeel, stepFeel, gripMul } from './vehfeel.js';
 import { createRoadProbe } from './roadprobe.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { carGeometry, kitMaterial, CAR_PAINT } from './models_kit.js';
+import { carGeometry, motorbikeGeometry, kitMaterial, CAR_PAINT } from './models_kit.js';
 import { SEAT_POS } from './vehseats.js';
 import { TIER } from './device.js';
 import { TIERS } from './shared/economy.js';
@@ -13,66 +11,24 @@ const economyByMesh = new WeakMap();
 
 function mat(color) { return new THREE.MeshLambertMaterial({ color }); }
 
-// ---- Xe máy Meshy (ảnh thật Honda Cub) — nạp 1 lần rồi CLONE cho mỗi xe ----
-// GLB nén meshopt: KHÔNG đụng geometry (applyMatrix4 làm hỏng). Chỉ transform Object3D/Group.
-// assets.js nạp ĐỘNG: nó dựng Worker + fetch ngay lúc nạp nên node test (không DOM) không import được.
-const ASSET_BASE = (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
-  ? 'assets/' : 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/assets/';
-let motoTemplate = null;           // Group đã chuẩn-hoá (tâm XZ, đáy y=0, dài theo +Z, tỉ lệ thật)
-const motoPending = [];            // các outer group chờ template tải xong
-let assetsP = null;
-function loadAssets() {
-  if (!assetsP) assetsP = import('./assets.js').catch(() => null);
-  return assetsP;
-}
-function flushMotoPending() {
-  for (const outer of motoPending) {
-    outer.add(motoTemplate.clone(true));
-    const v=economyByMesh.get(outer);if(v)cosmetic(v,v.economyTier);
+// Xe người chơi dùng hình học xe ga tự dựng chung với giao thông; không phụ thuộc GLB đã gỡ vì bản quyền.
+// Kênh PAINT của kit lấy instanceColor; mesh đơn lẻ cần ghi màu sơn thẳng vào vertex color.
+let motoGeometry = null;
+function playerMotoGeometry() {
+  if (motoGeometry) return motoGeometry;
+  const g = motorbikeGeometry('scooter', { rider: 'none', det: 2 });
+  const kit = g.getAttribute('aKit'), color = g.getAttribute('color');
+  g.userData.paintSource = Array.from(color.array);
+  g.userData.paintVertices = [];
+  const paint = new THREE.Color(0x5283a2);
+  for (let i = 0; i < kit.count; i++) if (Math.abs(kit.getX(i) - 1) < 0.1) {
+    g.userData.paintVertices.push(i);
+    kit.setX(i, 0);
+    color.setXYZ(i, color.getX(i) * paint.r, color.getY(i) * paint.g, color.getZ(i) * paint.b);
   }
-  motoPending.length = 0;
+  kit.needsUpdate = color.needsUpdate = true;
+  return (motoGeometry = g);
 }
-function normalizeMoto(gltf) {
-  const model = gltf.scene;
-  const box = new THREE.Box3().setFromObject(model);
-  const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
-  const lenX = Math.max(1e-3, box.max.x - box.min.x);   // trục dài mô hình (đầu xe ở −X)
-  const s = 1.98 / lenX;             // Honda Cub thật ~1.95–2.0 m
-  model.position.set(-cx, -box.min.y, -cz);   // tâm XZ, bánh chạm y=0
-  const pivot = new THREE.Group();
-  pivot.add(model);
-  pivot.rotation.y = Math.PI / 2;    // đầu xe (−X) → +Z (hướng tiến trong game)
-  pivot.scale.setScalar(s);
-  pivot.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
-  return pivot;
-}
-function attachMoto(outer) {
-  outer.add(motoTemplate.clone(true));
-}
-function makeMotoFallback() {   // dự phòng khi GLB lỗi mạng — khối tối giản, KHÔNG để xe tàng hình
-  const p = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.0, 4, 8), mat(0xd8332a));
-  body.userData.economyPaint = true;
-  body.rotation.x = Math.PI / 2; body.position.set(0, 0.7, 0); p.add(body);
-  for (const z of [0.75, -0.75]) { const w = wheel(0.32, 0.14); w.position.set(0, 0.32, z); p.add(w); }
-  return p;
-}
-(function loadMoto() {
-  loadAssets().then((A) => {
-    // BẢN QUYỀN 21/10/2026: moto.glb dựng từ ảnh sản phẩm có thương hiệu → gỡ; dùng xe tự dựng (chờ bản thủ tục đẹp hơn).
-    if (!A || A.IP_REMOVED.has('assets/moto.glb')) { motoTemplate = makeMotoFallback(); flushMotoPending(); return; }
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    loader.load(ASSET_BASE + 'moto.glb', (gltf) => {
-      if (A.shrinkTexturesForMobile) A.shrinkTexturesForMobile(gltf.scene);
-      motoTemplate = normalizeMoto(gltf);
-      flushMotoPending();
-    }, undefined, (err) => {
-      console.error('moto.glb', err);
-      motoTemplate = makeMotoFallback();          // clone-able group
-      flushMotoPending();
-    });
-  });
-})();
 
 function wheel(r, w) {
   const g = new THREE.Group();
@@ -95,12 +51,11 @@ function blobShadow(r) {
 }
 
 function makeMotorbike() {
-  // Mô hình Meshy ảnh-thật (Honda Cub đỏ). Xe chạy = di chuyển GROUP ngoài, không đụng geometry.
   const g = new THREE.Group();
   g.add(blobShadow(0.95));
-  if (motoTemplate) attachMoto(g);
-  else motoPending.push(g);       // template chưa tải xong → gắn sau
-  // yên xe thật ~0.72 m; công thức đặt nhân vật (main.js): hip_world = pos.y + seatY + 0.09
+  const body = new THREE.Mesh(playerMotoGeometry(), kitMaterial({ name: 'veh', std: TIER >= 2 }));
+  body.name = 'player_motorbike'; body.castShadow = true; body.receiveShadow = true;
+  g.add(body);
   return { mesh: g, ...seatOf('motorbike') };
 }
 // XE V2: chỗ người lái lấy từ bảng ghế dùng chung (js/vehseats.js)
@@ -204,7 +159,14 @@ function cosmetic(v, tier) {
   const group=new THREE.Group();v.economyTrim=group;v.mesh.add(group);
   if(v.type==='car' && v.carSlot>=0 && _carIM){_carIM.setColorAt(v.carSlot,new THREE.Color(style.color));_carIM.instanceColor.needsUpdate=true;}
   const body=new THREE.MeshStandardMaterial({color:style.color,metalness:style.metalness,roughness:.3,emissive:style.emissive});
-  v.mesh.traverse(o=>{if(o.isMesh && o.userData.economyPaint){if(o.userData.economyPaintOwned)o.material.dispose();o.material=body.clone();o.userData.economyPaintOwned=true;}});
+  v.mesh.traverse(o=>{
+    if(o.isMesh && o.name === 'player_motorbike'){
+      if(!o.userData.economyGeometryOwned){o.geometry=o.geometry.clone();o.userData.economyGeometryOwned=true;}
+      const colors=o.geometry.getAttribute('color'), source=o.geometry.userData.paintSource, paint=new THREE.Color(style.color);
+      for(const i of o.geometry.userData.paintVertices)colors.setXYZ(i,source[i*3]*paint.r,source[i*3+1]*paint.g,source[i*3+2]*paint.b);
+      colors.needsUpdate=true;
+    }
+    if(o.isMesh && o.userData.economyPaint){if(o.userData.economyPaintOwned)o.material.dispose();o.material=body.clone();o.userData.economyPaintOwned=true;}});
   // Thin flank paint strips and trim, deliberately generic; no additional light sources.
   const car=v.type==='car', width=car?.82:.22;
   for(const side of [-1,1]){
@@ -488,7 +450,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     vehicles.splice(i,1);v.mesh.removeFromParent();
     if(v.carSlot>=0 && _carIM){_carIM.setMatrixAt(v.carSlot,new THREE.Matrix4().makeScale(0,0,0));_carIM.instanceMatrix.needsUpdate=true;freeCarSlots.push(v.carSlot);}
     if(v.economyTrim)v.economyTrim.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
-    v.mesh.traverse(o=>{if(o.userData.economyPaintOwned)o.material.dispose();});
+    v.mesh.traverse(o=>{if(o.userData.economyPaintOwned)o.material.dispose();if(o.userData.economyGeometryOwned)o.geometry.dispose();});
     economyByMesh.delete(v.mesh);
     return true;
   }
