@@ -1,8 +1,13 @@
 # SỔ TAY KỸ THUẬT — Hải Phòng 3D
 
+- **2026-10-26 M-PRE-C2B integration:** No textual conflicts; retain public solo/legal/feedback/site URL behavior and all prior phone/HUD/account-erasure/interior integrations. Migration161 hardens only LIFE room cleanup for restricted Auth FK cascades; keep Auth unable to read game tables. Storage restore validates the complete encrypted archive before writing. Functional merge QA uses gpulock + tools/qa/merge_pre_c2b.sh on port10238; C2 owns performance acceptance.
+
 - **2026-10-25 M-PRE-C2C integration:** No textual conflicts. Preserve public solo selection, legal/feedback guards, site URL rewriting and all prior phone/HUD/account-erasure/interior integrations. Keep both sides tests; updated VI/EN privacy copy describes local mic checks and solo storage, with retention details online only. Functional QA: gpulock + tools/qa/merge_pre_c2c.sh, port 10241, lite/full; no performance acceptance. Asset provenance gaps remain documented in docs/SOURCES_PRE_C2C.md for C2.
 
 - **2026-10-25 PRE-C2C (kiểm sớm, §10):** `tools/pre_c2c_content.mjs` kiểm Unicode/VI-EN và policy chữ phát hành, mở rộng sang 1.474 chuỗi VI trong catalog; không OCR/không xác nhận quyền ảnh. Hồi quy `bash tools/qa/pre_c2c.sh` dùng gpulock, cổng10240, `HPW_FUNCTIONAL_ONLY=1`, không đo hiệu năng. Pháp lý online phải theo D2 hiện có (opt-in event replay30ngày, revoke xoá phiên) và config `demoReportOnly:true`, không dùng mô tả cũ “chưa có collector/giữ mọi chat14ngày”. Solo bổ sung nhóm khoá Home/Quan/Life/Interior/Economy và mô tả thử mic tại máy. `docs/SOURCES_PRE_C2C.md` ghi nguồn và khoảng trống quyền; ngoại lệ Lê Chân/ảnh chân dung Nhà hát không phải giấy phép. Bảng/báo cáo đầu vào C2-P ở phaseD/c2/PRE_C2C_*.md; chưa chứng nhận bản cuối, d-tut/d-qasweep phải kiểm lại sau.
+- **2026-10-25 PRE-C2B operations:** `bash server/ops/vps-supabase.sh --dry-run` validates required readable secret files and Compose quietly, then exits before build/up; unknown or extra arguments fail closed. Use this for preflight without deployment. Regression: `server/test/pre_c2b_ops.test.js`; functional QA entry `tools/qa/pre_c2b.sh` keeps listeners within 10220–10239 and collects no performance samples.
+- **2026-10-25 PRE-C2B Storage restore:** Authenticate/decrypt/hash-check the entire encrypted object archive before any destination bucket creation or upload. A damaged later object must not leave an earlier object restored. Preflight reads one object at a time; the write pass revalidates each object. This prevents partial restores from pre-existing archive corruption, but remote write failures still require retry/recovery into an empty target. Regression uses a local HTTP storage fixture, including corruption of the second object's GCM tag and a successful retry after repair.
+- **2026-10-25 PRE-C2B Auth cascade:** Supabase Auth DELETE returned500 for synthetic accounts after LIFE1 migration160. Forward migration161 makes only `game.life_forget_account()` SECURITY DEFINER with pinned `pg_catalog, game, pg_temp`; keep all game RLS/revocations and restricted Auth role unchanged. The same two Auth users deleted successfully200 after161. Never edit applied160. Local PGlite checks trigger security metadata, cleanup isolation and denied direct Auth-role access; live Auth before/after is the reproduction evidence. All merged migrations through161 are now installed on Phocang; final report/evidence are under `phaseD/c2/` outside the worktree.
 
 - **2026-10-25 M-ECON-BAL integration:** Preserve interior placeById/atStall authority and transaction position adapter while adopting shared ingredient price/NPC interval and 18000 VN-day stall cap. NPC and player sales share the cap; retain all interior and cap/retry/race regressions. Functional diag uses gpulock + tools/qa/merge_econ_bal.sh on port 10320; C2 owns performance acceptance.
 
@@ -1728,6 +1733,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-26 M-PRE-C2B merge:** No textual conflicts; preserve public solo and prior integrations, all tests, restricted Auth LIFE cascade and archive restore preflight. Functional lite/full diag0JS, port10238 through gpulock + tools/qa/merge_pre_c2b.sh; no performance campaign. See phaseD/MERGE_PRE-C2B.md for validation and existing D16/SO-9 exceptions.
 
 ### EN-POLISH (25/10/2026) — tên địa danh và điện thoại song ngữ
 

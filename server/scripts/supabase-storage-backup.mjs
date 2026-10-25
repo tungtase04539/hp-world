@@ -30,14 +30,21 @@ try{
   console.log('Encrypted private object snapshot complete:',entries.length);
  }else{
   const entries=JSON.parse(open(fs.readFileSync(path.join(dir,'manifest.enc'))));
+  const readEntry=entry=>{
+   if(!/^[a-f0-9]{32}\.png$/.test(entry.name))throw new Error('Invalid manifest object name');
+   const bytes=open(fs.readFileSync(path.join(dir,entry.name+'.enc')));
+   if(bytes.length!==entry.bytes||hash(bytes)!==entry.sha256)throw new Error('Object hash mismatch');
+   return bytes;
+  };
+  // Preflight the COMPLETE archive before creating a bucket or writing any object.
+  // Read one object at a time so a full 10 GiB snapshot is never held in RAM.
+  for(const entry of entries)readEntry(entry);
   if(mode==='restore'){
    if(process.env.RESTORE_STORAGE_TO_EMPTY!=='yes')throw new Error('Restore requires RESTORE_STORAGE_TO_EMPTY=yes');
    await storage.ensureBucket();if((await storage.list()).length)throw new Error('Restore destination must be empty');
   }
   for(const entry of entries){
-   if(!/^[a-f0-9]{32}\.png$/.test(entry.name))throw new Error('Invalid manifest object name');
-   const bytes=open(fs.readFileSync(path.join(dir,entry.name+'.enc')));
-   if(bytes.length!==entry.bytes||hash(bytes)!==entry.sha256)throw new Error('Object hash mismatch');
+   const bytes=readEntry(entry);
    if(mode==='restore')await storage.put(entry.name,bytes);
   }
   console.log('Private object archive '+mode+' succeeded:',entries.length);
