@@ -841,7 +841,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       if (!STREET[a.c] || a.runLen < 14 || !(a.sw > 0)) continue;
       const nA = nR(a.d), off = a.hw + Math.min(0.6, a.sw * 0.5), pts = [];
       for (let t = a.s + 1.2; t <= a.s + 8.01 && t < a.runLen - 2; t += 1) pts.push(lineAt(a.O, -nA[0], -nA[1], off, a.d, t));
-      const axis = Math.abs(Math.sin(a.ang - a0.ang)) > 0.7 ? 1 : 0;
+      const axis = Math.abs(a.d[0])>=Math.abs(a.d[1])?0:1;
       sigCands.push({ pts, s: { dx: a.d[0], dz: a.d[1], nx: nA[0], nz: nA[1], hw: a.hw, phase: axis, jx: J.x, jz: J.z } });
     }
   }
@@ -1461,7 +1461,7 @@ export function buildRoadNet(ROADS_DT, deps) {
   // tra cứu nút giao cho hệ khác (cây/prop/biển tránh miệng ngã tư) + mặt đi được. Dữ liệu tra cứu được ĐÓNG GÓI gọn
   // (typed array) rồi dựng hàm ở makeQueries() NGOÀI phạm vi này: closure trả về trong buildRoadNet giữ sống CẢ ngữ cảnh
   // (ways/nodes/arms/lưới… ~43 MB heap, đo node --expose-gc) — nay chỉ giữ ~1-2 MB.
-  const pub = junctions.map((J) => ({ x: J.x, z: J.z, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, hw: a.hw, sw: a.sw })) }));
+  const pub = junctions.map((J) => ({ x: J.x, z: J.z, h: J.h, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, trim: a.spec?.trim ?? a.s ?? 0, zebra: !!a.spec?.zebra, stop: !!a.spec?.stop, hw: a.hw, sw: a.sw })) }));
   let nSeg = 0; for (const w of ways) nSeg += w.pts.length - 1;
   const segs = new Float32Array(nSeg * 7);
   { let k = 0;

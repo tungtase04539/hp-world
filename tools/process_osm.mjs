@@ -1,6 +1,7 @@
 // Xử lý dữ liệu OSM Hải Phòng -> js/mapdata.js
 // Phép chiếu: 1:1 MÉT THẬT — không thu nhỏ, không kính lúp (yêu cầu 2026-07-05)
 import fs from 'fs';
+import { osmTraffic } from '../js/traffic_rules.js';
 
 const LON0 = 106.68182, LAT0 = 20.85750; // Nhà hát lớn THẬT (OSM way/242055606) = gốc
 const UX = 111320 * Math.cos(LAT0 * Math.PI / 180);
@@ -291,6 +292,27 @@ for (const S of SPLIT_WAYS) {
   r.pts = head;
   ROADS_DT.push({ c: r.c, pts: tail, name: r.name, id: `${S.id}:s`, tags: r.tags, sp: ri });   // sp = chỉ số way gốc (xuất ra mapdata: roadnet dùng chung NHÃN VẠCH ảnh của 2 nửa như trước khi tách)
   console.log(`  tách way ${S.id} (ri ${ri}) tại ${ax ? 'z' : 'x'} ${v}: đầu ${head.length} đỉnh, sau → ri ${ROADS_DT.length - 1} (${tail.length} đỉnh)`);
+}
+
+// D16: refresh road tags without recomputing the already reviewed fitted geometry.
+// Run from tools/: node process_osm.mjs --traffic-only. Ordering is fixed above (including split tails).
+if (process.argv.includes('--traffic-only')) {
+  const target = new URL('../js/mapdata.js', import.meta.url);
+  const previous = fs.readFileSync(target, 'utf8');
+  const match = previous.match(/export const ROADS_DT = (.*);/);
+  const fitted = JSON.parse(match[1]);
+  const endpointDistance = (p,q) => Math.hypot(p[0]-q[0],p[1]-q[1]);
+  const sameRoad = (r,i) => {
+    const source=ROADS_DT[i];
+    return r.c===source.c && (r.id==null || r.id===source.id) &&
+      endpointDistance(r.pts[0],source.pts[0])<30 &&
+      endpointDistance(r.pts.at(-1),source.pts.at(-1))<30;
+  };
+  if (fitted.length !== ROADS_DT.length || fitted.some((r,i) => !sameRoad(r,i))) throw Error('Road ordering changed; full generation required');
+  const enriched = fitted.map((r,i) => ({ ...r, id: ROADS_DT[i].id, name: ROADS_DT[i].name, traffic: osmTraffic(ROADS_DT[i].tags) }));
+  fs.writeFileSync(target, previous.replace(match[0], `export const ROADS_DT = ${JSON.stringify(enriched)};`));
+  console.log(`traffic-only: ${enriched.length} roads; geometry retained`);
+  process.exit(0);
 }
 
 // ---------- 3c. MẶT CẮT PHỐ THẬT + TIM KHỚP VẾT XE PANO (Đợt 3 W3-A, tools/street_fit.mjs) ----------
@@ -1045,7 +1067,7 @@ export const WORLD = ${JSON.stringify(WORLD)};
 export const DT_BOX = ${JSON.stringify(dtBox)};
 export const MASK = { w: ${MW}, h: ${MH}, cell: ${CELL}, b64: '${maskB64}' };
 export const RIVERS = ${JSON.stringify(RIVERS)};
-export const ROADS_DT = ${JSON.stringify(ROADS_DT.map(({ c, pts, w, sw, sp }) => ({ ...(w > 0 ? (sw >= 0 ? { c, pts, w, sw } : { c, pts, w }) : { c, pts }), ...(sp >= 0 ? { sp } : {}) })))};
+export const ROADS_DT = ${JSON.stringify(ROADS_DT.map(({ c, pts, w, sw, sp, id, name, tags }) => ({ id, name, traffic: osmTraffic(tags), ...(w > 0 ? (sw >= 0 ? { c, pts, w, sw } : { c, pts, w }) : { c, pts }), ...(sp >= 0 ? { sp } : {}) })))};
 export const ROADS_REGION = ${JSON.stringify(ROADS_REGION.map(({ pts }) => ({ pts })))};
 export const LM = ${JSON.stringify(LM)};
 export const LM_DIR = ${JSON.stringify(LM_DIR)};
