@@ -50,7 +50,7 @@ export function initResident(ctx,{legacy}={}) {
     for(let chapter=0;chapter<CHAPTERS.length;chapter++){
       const details=document.createElement('details'),summary=document.createElement('summary');const list=STEPS.filter(s=>s.chapter===chapter),count=list.filter(s=>progress.state.done[s.id]).length;summary.textContent=`${chapters()[chapter]} · ${count}/${list.length}`;details.append(summary);host.append(details);
       button(details,tr('Bỏ qua chương','Skip chapter'),()=>action({type:'skipChapter',chapter}));
-      for(const s of list){const status=progress.state.done[s.id];const b=button(details,`${status==='done'||status==='migrated'?'✓':status==='skipped'?'↷':s.online&&!online()?'◷':!s.connected?'⧖':'○'} ${text(s)}`,()=>{if(!usable(s))return;replay=s.id;progress.act({type:'pause',value:false});render();},'resident.step.'+s.id);b.className='resident-step';b.disabled=!usable(s);if(s.online&&!online()&&!status)button(details,tr('Mở khi chơi trực tuyến','Open when online'),()=>action({type:'onlineLater',id:s.id}));}
+      for(const s of list){const status=progress.state.done[s.id];const b=button(details,`${status==='practiced'?'NPC':status==='done'||status==='migrated'?'✓':status==='skipped'?'↷':s.online&&!online()?'◷':!s.connected?'⧖':'○'} ${text(s)}`,()=>{if(!usable(s))return;replay=s.id;progress.act({type:'pause',value:false});render();},'resident.step.'+s.id);b.className='resident-step';b.disabled=!usable(s);if(s.online&&!online()&&!status)button(details,tr('Mở khi chơi trực tuyến','Open when online'),()=>action({type:'onlineLater',id:s.id}));}
     }
   }
   function render(){
@@ -68,8 +68,8 @@ export function initResident(ctx,{legacy}={}) {
     coach.point(target(active),{text:text(active),key:active.key,pulse:true,world:active.world});
     if(guideHost?.isConnected)guide(guideHost);
   }
-  function signal(event){if(!started||progress.state.paused||!remoteLoaded||event!==active?.event)return;
-    const id=active.id;if(replay){replay=null;render();return;}action({type:'event',id,event});
+  function signal(event,{npc=false}={}){if(!started||progress.state.paused||!remoteLoaded||event!==active?.event)return;
+    const id=active.id;if(replay){replay=null;if(progress.state.done[id]==='practiced'&&!npc)action({type:'event',id,event});else render();return;}action({type:'event',id,event,npc});
     if(active?.chapter>0&&active.chapter!==BY_ID.get(id).chapter)notify({app:'resident-guide',title:'Linh nhắn',body:text(active)});
   }
   // UI signals describe observations only. They never grant wallet/items.
@@ -104,6 +104,21 @@ export function initResident(ctx,{legacy}={}) {
     if(quests.food&&!food)signal('food:eaten');food=quests.food;
   }));
   const unregister=registerPhoneApp({id:'resident-guide',title:{vi:'Cẩm nang · Cư dân mới',en:'New resident guide'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_ctx,params){if(params?.step)practice(params.step);guide(host);},onParams(params){if(params?.step)practice(params.step);},unmount(){guideHost=null;}});off.push(unregister);
+  off.push(registerPhoneApp({id:'resident-social',title:{vi:'Bạn đồng khoá',en:'Newcomer buddies'},icon:'assets/uikit/icons/chat.svg',order:11,solo:false,mount(host){
+    const p=document.createElement('p');p.textContent=tr('Chỉ gợi ý người cùng giai đoạn đã chủ động tìm bạn. Không tự kết bạn hay vào nhóm. Gợi ý hết hạn sau hai phút.','Only opted-in newcomers at the same stage are suggested. Friends and groups require your choice. Suggestions expire in two minutes.');host.append(p);
+    const status=document.createElement('p');status.setAttribute('role','status');host.append(status);let busy=false;
+    button(host,tr('Tìm bạn đồng khoá','Find newcomer buddies'),async()=>{
+      if(busy)return;busy=true;const requestOwner=owner;
+      try{const r=await ctx.net.quest3.residentCohort(owner);if(!host.isConnected||owner!==requestOwner)return;
+        if(!r?.ok){status.textContent=tr('Chưa tìm được bạn. Thử lại nhé.','Could not search. Try again.');return;}
+        host.querySelector('[data-cohort-results]')?.remove();const list=document.createElement('section');list.dataset.cohortResults='';host.append(list);
+        if(r.data.npc){status.textContent=tr('Linh · NPC: chưa có bạn phù hợp. Tập ở đây rồi thử lại với bạn thật nhé.','Linh · NPC: no suitable buddy yet. Practise here and try with a real friend later.');
+          for(const [id,event,vi,en] of [['friend','social:friend','Tập gửi lời kết bạn tới Linh · NPC','Practise a friend invitation to Linh · NPC'],['group','social:group','Tập mời Linh vào nhóm · NPC','Practise a group invitation · NPC'],['chat','social:chat','Chào Linh · NPC: Xin chào!','Greet Linh · NPC: Hello!']])button(list,tr(vi,en),()=>{signal(event,{npc:true});status.textContent=tr('Đã tập với NPC. Khi gặp bạn thật, mở Cẩm nang để tập lại nhé.','Practised with an NPC. Replay from the guide when a real friend is available.');},'social.npc.'+id);
+        }else{status.textContent=tr('Trao mã kết bạn qua mục Bạn bè; mỗi lời mời cần người nhận đồng ý.','Exchange friend codes in Friends; each invitation needs the recipient’s consent.');for(const member of r.data.members){const row=document.createElement('p');row.textContent=member.displayName+' · '+member.id;list.append(row);}}
+        signal('social:cohort');
+      }finally{busy=false;}
+    },'social.cohort');
+  }}));
   let destroyed=false;onLangChange(()=>{if(!destroyed)render();});off.push(()=>{destroyed=true;});
   ctx.coach=coach;ctx.resident={signal,get progress(){return progress;},get taskText(){return active?text(active):tr('Xong việc rồi. Đi dạo phố Cảng nhé.','All done. Enjoy a walk around Port City.');},guide,coach,practice};
   return {start(){started=true;progress.save();render();const lesson=new URLSearchParams(location.search).get('lesson');if(lesson)practice(lesson);sync();},destroy(){for(const fn of off)fn();coach.destroy();world.destroy();card.remove();style.remove();delete ctx.resident;delete ctx.coach;}};

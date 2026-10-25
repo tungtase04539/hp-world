@@ -47,7 +47,7 @@ export const STEPS=Object.freeze([
   step('clock',4,.5,'Xem giờ Việt Nam và trời hôm nay.','hud.top','hud:top'),
   step('landmark',4,1,'Đọc bảng địa danh ngay gần mình.','world.landmark','landmark:read','tonghop',{world:true,key:'E',legacy:'T13'}),
   step('passport',4,.5,'Mở Sổ tay xem dấu hộ chiếu vừa nhận.','app.quests','app:quests','tonghop',{legacy:'T13'}),
-  step('cohort',5,1,'Tìm bạn đồng khoá. Vắng bạn thì tập cùng Linh.','social.cohort','social:cohort','TUT-B/social',{online:true}),
+  step('cohort',5,1,'Tìm bạn đồng khoá. Vắng bạn thì tập cùng Linh.','social.cohort','social:cohort','tonghop',{online:true}),
   step('friend',5,1,'Gửi lời kết bạn tới bạn đồng khoá.','social.friend','social:friend','tonghop',{online:true}),
   step('group',5,1,'Lập nhóm nhỏ cùng bạn mới nhé.','social.group','social:group','tonghop',{online:true}),
   step('club',5,1,'Mở Hội, xem một Hội hợp với mình.','app.club','app:club','tonghop',{online:true}),

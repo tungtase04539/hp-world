@@ -36,8 +36,16 @@ test('old T0–T14 migration preserves learning and never issues rewards',()=>{
   }
   assert.equal(Object.keys(migrateLegacy({finished:true}).done).length,STEPS.length);
   assert.equal(Object.keys(migrateLegacy({skipped:true}).done).length,STEPS.length);
+  assert.deepEqual(migrateLegacy({step:'T0',skipped:[]}).done,{});
+  assert.notEqual(Object.keys(migrateLegacy({step:2,skipped:1}).done).length,STEPS.length,'partial server skip bitmask is not a full-course skip');
   assert.equal(migrateLegacy({step:'T12'}).done['moto-ride'],undefined,'eating T11 never proves a taxi trip');
   assert.equal(Object.keys(migrateLegacy(null,true).done).length,STEPS.length);
+});
+test('NPC practice remains visibly distinct from real completion and cannot replace it during merge',()=>{
+ const practice=transition(normalize(),{type:'event',id:'friend',event:'social:friend',npc:true});
+ assert.equal(practice.done.friend,'practiced');
+ assert.equal(mergeProgress(practice,normalize({done:{friend:'done'}})).done.friend,'done');
+ assert.equal(mergeProgress(normalize(),practice).done.friend,'practiced');
 });
 test('local resume, bad JSON, quota denial and isolated account keys',()=>{
   const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};

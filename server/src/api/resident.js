@@ -2,6 +2,7 @@ import { createResidentStore } from '../game/resident.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
 import { createKeyedLimiter } from '../game/ratelimit.js';
+import {createResidentCohort} from '../game/resident_cohort.js';
 export function register(app){
   const store=createResidentStore(app.db),limiter=createKeyedLimiter({rate:1,burst:8,max:20000});app.provide('resident',store);
   async function identity(req){
@@ -13,6 +14,14 @@ export function register(app){
     if(row?.status!=='active'||row.age_band==='u12')throw httpError(403,'not_eligible');return claims.sub;
   }
   const safe=fn=>async req=>{try{return await fn(req);}catch(e){if(e.status)throw e;throw httpError(e.message==='bad_request'?400:503,e.message==='bad_request'?'bad_request':'service_unavailable');}};
+  let cohort;
+  app.http.post('/v1/resident/cohort',safe(async req=>{
+    const id=await identity(req);
+    if(!req.json||Object.keys(req.json).length)throw httpError(400,'bad_request');
+    if(!app.has('social'))throw httpError(503,'service_unavailable');
+    cohort??=createResidentCohort({db:app.db,progress:store,social:app.get('social')});
+    try{return await cohort.find(id);}catch(e){if(e.message==='not_eligible')throw httpError(403,'not_eligible');throw e;}
+  }),{bodyLimit:64});
   app.http.get('/v1/resident',safe(async req=>store.read(await identity(req))));
   app.http.post('/v1/resident',safe(async req=>store.write(await identity(req),req.json)),{bodyLimit:8192});
   app.admin.get('/admin/api/resident/metrics',()=>store.metrics(),{auth:'admin'});

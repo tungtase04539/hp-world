@@ -10,7 +10,7 @@ export function createResidentStore(db) {
     },
     async write(account,body){
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['progress','analyticsConsent'].includes(k))||!body.progress||body.progress.version!==1||!body.progress.done||typeof body.progress.done!=='object'||Array.isArray(body.progress.done)||body.analyticsConsent!==undefined&&typeof body.analyticsConsent!=='boolean')throw new RangeError('bad_request');
-      for(const [id,value] of Object.entries(body.progress.done))if(!BY_ID.has(id)||!['done','skipped','online-later','migrated'].includes(value))throw new RangeError('bad_request');
+      for(const [id,value] of Object.entries(body.progress.done))if(!BY_ID.has(id)||!['done','skipped','online-later','migrated','practiced'].includes(value))throw new RangeError('bad_request');
       return db.tx(async q=>{
         const accountRow=await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[account]);if(!accountRow)throw new RangeError('account_unavailable');
         const old=await q.one('SELECT * FROM resident_progress WHERE account_id=$1 FOR UPDATE',[account]);

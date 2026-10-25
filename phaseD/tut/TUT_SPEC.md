@@ -109,7 +109,7 @@ Thưởng trong bảng là ngân sách **chờ sổ cái TUT-B**, không phải 
 | 47. `clock` · Một mái nhà, một góc phố | 0.5 | Xem giờ Việt Nam và trời hôm nay. | `hud:top` | 0 | tonghop |
 | 48. `landmark` · Một mái nhà, một góc phố | 1 | Đọc bảng địa danh ngay gần mình. | `landmark:read` | 0 | tonghop |
 | 49. `passport` · Một mái nhà, một góc phố | 0.5 | Mở Sổ tay xem dấu hộ chiếu vừa nhận. | `app:quests` | 2.000 đ/chương (TUT-B) | tonghop |
-| 50. `cohort` · Bạn đồng khoá · nhận chìa khoá | 1 | Tìm bạn đồng khoá. Vắng bạn thì tập cùng Linh. | `social:cohort` | 0 | TUT-B/social · online |
+| 50. `cohort` · Bạn đồng khoá · nhận chìa khoá | 1 | Tìm bạn đồng khoá. Vắng bạn thì tập cùng Linh. | `social:cohort` | 0 | tonghop · online |
 | 51. `friend` · Bạn đồng khoá · nhận chìa khoá | 1 | Gửi lời kết bạn tới bạn đồng khoá. | `social:friend` | 0 | tonghop · online |
 | 52. `group` · Bạn đồng khoá · nhận chìa khoá | 1 | Lập nhóm nhỏ cùng bạn mới nhé. | `social:group` | 0 | tonghop · online |
 | 53. `club` · Bạn đồng khoá · nhận chìa khoá | 1 | Mở Hội, xem một Hội hợp với mình. | `app:club` | 0 | tonghop · online |

@@ -21,6 +21,9 @@ try{
  await pb.waitForFunction(()=>window.__hp?.net?.status?.().mode==='online',null,{timeout:45000});
  await pb.keyboard.press('Escape');if(await pb.locator('#rotateDismiss').isVisible())await pb.locator('#rotateDismiss').click();
  const open=async(p,id)=>p.evaluate(async id=>{const m=await import('/js/phone/registry.js');m.openPhone(id);},id);
+ await pa.evaluate(()=>window.__hp.resident.practice('cohort'));await open(pa,'resident-social');await pa.locator('[data-coach="social.cohort"]').click();await pa.locator('[data-coach="social.npc.friend"]').waitFor();
+ await pa.screenshot({path:new URL('online-cohort-npc.png',out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});
+ const match=await post(s,'/v1/resident/cohort',{}, {authorization:'Bearer '+b.accessToken});assert.equal(match.status,200);assert.equal(match.body.members[0].id,a.account.id);results.push({case:'cohort opt-in, NPC fallback and same-stage matching on real server',pass:true});
  const code=await post(s,'/v1/friends/code',{}, {authorization:'Bearer '+a.accessToken});assert.equal(code.status,200);
  await pb.evaluate(()=>window.__hp.resident.practice('friend'));
  await pb.locator('[data-coach="social.players"]').click();await pb.locator('[data-coach="social.friends"]').click();await pb.locator('#frCodeIn').fill(code.body.code);

@@ -13,6 +13,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
   function lookup(key) { return [...doc.querySelectorAll('[data-coach]')].find(el=>el.dataset.coach===key && visible(el)); }
   function resolve(target) {
     const rotate=doc.getElementById('rotateDismiss');if(visible(rotate))return rotate;
+    if(['social.friend','social.group','social.party.chat'].includes(target)){const npc=lookup('social.npc.'+(target==='social.party.chat'?'chat':target.split('.').at(-1)));if(npc)return npc;}
     if(target==='quan.open'&&lookup('quan.name')&&!lookup('quan.name').value.trim())return lookup('quan.name');
     if(target==='quan.cook'){
       if(lookup('quan.prepare'))return lookup('quan.prepare');
@@ -23,6 +24,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
     if(typeof target!=='string')return visible(target)?target:null;
     const exact=lookup(target);if(exact)return exact;
     if(target==='social.mic')return lookup('social.voice');
+    if(target==='social.cohort')return lookup('app.resident-social')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(target==='club.join')return lookup('app.club')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(target==='social.group'||target==='social.party.chat')return lookup('social.party')||lookup('social.desk');
     if(target==='social.friend')return lookup('social.friends')||lookup('social.players');
