@@ -1064,6 +1064,8 @@ function animate(ts) {
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const dt = Math.min(clock.getDelta(), 0.05);
   if (gameCtx.interior?.active || gameCtx.home?.active) {
+    net?.preFrame(dt);
+    net?.frame(dt, camera.position);
     if (consumeEscape()) gameCtx.interior?.active ? gameCtx.interior.leave() : gameCtx.home.leave();
     gameCtx.interior?.active ? gameCtx.interior.render(renderer) : gameCtx.home.render(renderer);
     return;

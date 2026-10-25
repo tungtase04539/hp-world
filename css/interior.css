@@ -2,4 +2,5 @@ body::after{content:"";position:fixed;inset:0;background:#14272b;opacity:0;point
 body.interiorInside #hud,body.interiorInside #joy,body.interiorInside #actBtn,body.interiorInside #jumpBtn,body.interiorInside #speedometer,body.interiorInside #prompt{display:none!important}
 .interiorRoom{position:fixed;inset:0;z-index:35;pointer-events:none;display:flex;align-items:flex-end;padding:12px;box-sizing:border-box}.interiorControls{pointer-events:auto;background:#f9efddeF;color:#173d43;border:1px solid #c6b17a;border-radius:14px;padding:14px;max-width:600px;max-height:38vh;overflow:auto;box-shadow:0 5px 30px #142c4655}.interiorControls h2{margin:0 0 6px}.interiorControls p{margin:6px 0}.interiorControls button{margin:3px;min-height:40px}.interiorChat:empty{display:none}.interiorChat{max-height:80px;overflow:auto}.interiorControls input{min-height:36px;max-width:65%}@media(max-width:600px){.interiorRoom{padding:5px}.interiorControls{max-height:32vh;width:100%;padding:9px;font-size:13px}}
 
-body.interiorInside #dialogue,body.interiorInside #toast{display:none!important}
+body.interiorInside #dialogue{display:none!important}
+body.interiorInside #toast{z-index:10001}
