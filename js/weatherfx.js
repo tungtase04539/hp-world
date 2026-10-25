@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { TIER } from './device.js';
 import { waterSD, groundHeight, groundHeightNoDeck } from './terrain.js';
 import { qaAllowed } from './qagate.js';
-import { createWeatherSchedule, PRESETS, STATES, WEATHER_EPOCH, WEATHER_WET_U, WEATHER_SURFACE_U, weatherLabel, weatherGrip } from './weather.js';
+import { createWeatherSchedule, weatherScheduleOptions, PRESETS, STATES, WEATHER_EPOCH, WEATHER_WET_U, WEATHER_SURFACE_U, weatherLabel, weatherGrip } from './weather.js';
 
 // One non-shadow-casting GPU batch. Static random attributes; falling/wind in GLSL.
 // Shelter sampled on a 9x9 roof mask, not per particle raycasts.
@@ -39,7 +39,8 @@ export function createWeather(scene, world, dayNight, net, footprints) {
     if(vSplash>.5)a=(1.-smoothstep(.035,.13,abs(length(p)-mix(.08,.4,vPhase))))*.6;
     gl_FragColor=vec4(.32,.40,.48,a*vAlpha*.45); }` });
   const rain=new THREE.Points(geo,mat); rain.name='weather_rain'; rain.frustumCulled=false; rain.visible=false; scene.add(rain);
-  let schedule=createWeatherSchedule({timeMode:dayNight.mode}), clockKey=`${dayNight.mode}:solo`, pendingClock=null, correction=null, lastClockOffset=null, forced=null, forceAt=0, forceFrom=null, current=null, rendered=null, lastState=null, roofAt=-Infinity, waterAt=-Infinity, nearWater=0, maskRow=9, lampAt=-Infinity;
+  const initialOptions=weatherScheduleOptions(net?.online,dayNight.mode);
+  let schedule=createWeatherSchedule(initialOptions), clockKey=`${initialOptions.timeMode}:solo`, pendingClock=null, correction=null, lastClockOffset=null, forced=null, forceAt=0, forceFrom=null, current=null, rendered=null, lastState=null, roofAt=-Infinity, waterAt=-Infinity, nearWater=0, maskRow=9, lampAt=-Infinity;
   const anchor=Date.now()-performance.now(); let enabled=true, disconnectLimit=null, wasLive=false;
   const qa=qaAllowed();
   const q=new URLSearchParams(location.search);
@@ -64,11 +65,12 @@ export function createWeather(scene, world, dayNight, net, footprints) {
     update(){
       const clock=net?.weatherClock?.();
       const off=clock?clock.now-performance.now():null;
-      const nextKey=`${dayNight.mode}:${clock?.key||'solo'}`;
+      const options=weatherScheduleOptions(net?.online,dayNight.mode,clock);
+      const nextKey=`${options.timeMode}:${clock?.key||'solo'}`;
       if(nextKey!==clockKey || (clock && (lastClockOffset===null || Math.abs(off-lastClockOffset)>1000))) {
         if(current)correction={from:{...(rendered||current)},at:performance.now()};
         if(nextKey!==clockKey && pendingClock?.key!==nextKey){
-          const candidate=createWeatherSchedule(clock ? {dayEpoch:clock.dayEpoch,dayLength:clock.dayLength,timeMode:dayNight.mode} : {timeMode:dayNight.mode});
+          const candidate=createWeatherSchedule(options);
           const request={key:nextKey};pendingClock=request;
           const prepare=()=>{
             if(pendingClock!==request)return;
@@ -160,7 +162,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
     },
     dispose(){pendingClock=null;scene.remove(rain);geo.dispose();mat.dispose();tex.dispose();}
   };
-  function now(){return net?.weatherClock?.()?.now || (dayNight.mode==='vietnam' ? Date.now() : anchor+performance.now());}
+  function now(){return net?.weatherClock?.()?.now || (net?.online || dayNight.mode==='vietnam' ? Date.now() : anchor+performance.now());}
   // Replay once during world construction, before Start, not on first gameplay frame.
   schedule.sample(Math.max(WEATHER_EPOCH,now()));
   return api;

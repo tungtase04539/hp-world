@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { vnDayT, vnHour, loadTimeMode, saveTimeMode } from '../js/game_time.js';
 import { ClockSync } from '../js/shared/clock.js';
-import { createWeatherSchedule } from '../js/weather.js';
+import { createWeatherSchedule, weatherScheduleOptions } from '../js/weather.js';
 
 test('Vietnam clock follows UTC+7 at four daylight boundaries', () => {
   for (const hour of [0, 6, 12, 18]) {
@@ -38,4 +38,17 @@ test('weather schedule uses the same Vietnam hour in real-time mode', () => {
   const schedule = createWeatherSchedule({ timeMode: 'vietnam' });
   assert.equal(schedule.hourAt(Date.UTC(2026, 9, 25, 23)), 6);
   assert.equal(schedule.hourAt(Date.UTC(2026, 9, 25, 5)), 12);
+});
+
+test('online weather stays identical when clients select different display clock modes', () => {
+  const serverNow=Date.UTC(2026, 9, 25, 2);
+  const clock={now:serverNow,dayEpoch:Date.UTC(2026, 9, 24),dayLength:1440};
+  const vietnam=createWeatherSchedule(weatherScheduleOptions(true,'vietnam',clock)).sample(serverNow);
+  const fast=createWeatherSchedule(weatherScheduleOptions(true,'fast',clock)).sample(serverNow);
+  for(const key of ['state','precipitation','wetness'])assert.equal(fast[key],vietnam[key],key);
+  assert.deepEqual(fast,vietnam,'the whole authoritative weather snapshot matches');
+  assert.equal(weatherScheduleOptions(true,'fast',clock).timeMode,'vietnam');
+  assert.equal(weatherScheduleOptions(false,'fast',clock).timeMode,'fast','solo retains the selected clock');
+  assert.notEqual(createWeatherSchedule(weatherScheduleOptions(false,'fast',clock)).sample(serverNow).wetness,vietnam.wetness,
+    'fixture must reproduce the reviewed mode-dependent rain drift');
 });

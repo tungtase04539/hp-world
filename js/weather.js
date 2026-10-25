@@ -33,6 +33,12 @@ export function probabilities(season, hour) {
 function random(seed, n, lane) { let x = (seed ^ Math.imul(n+1,0x9e3779b1) ^ Math.imul(lane+1,0x85ebca6b))>>>0; x ^= x>>>16; x=Math.imul(x,0x7feb352d); x^=x>>>15; x=Math.imul(x,0x846ca68b); return ((x^(x>>>16))>>>0)/4294967296; }
 const mix = (a,b,t)=>a+(b-a)*t;
 const wetAt = (w,target,age)=>mix(w,target,1-Math.exp(-age/(target>w?20000:90000)));
+// The display clock is a local preference. Online weather always uses one
+// server-time policy, even when a player selects the accelerated day/night view.
+export function weatherScheduleOptions(online, displayMode, clock) {
+  const timeMode=online?'vietnam':displayMode;
+  return clock?{dayEpoch:clock.dayEpoch,dayLength:clock.dayLength,timeMode}:{timeMode};
+}
 export function createWeatherSchedule({ seed=WEATHER_SEED, epoch=WEATHER_EPOCH, dayEpoch=WEATHER_EPOCH, dayLength=1440, timeMode='fast' }={}) {
   if (![seed,epoch,dayEpoch,dayLength].every(Number.isFinite)||dayLength<=0) throw new RangeError('Invalid weather clock');
   const events=[];
