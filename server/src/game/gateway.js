@@ -1005,6 +1005,18 @@ export function register(app) {
     message(conn, bytes, isBinary) {
       bytesIn.inc(bytes.length);
       const d = conn.data;
+      // Voice JSON shares this socket's server-authenticated session; binary protocol retains its 512-byte limit.
+      if (!isBinary && d.session && app.has('voice') && bytes.length <= 16384) {
+        try {
+          const text = typeof bytes === 'string' ? bytes : new TextDecoder().decode(bytes);
+          const m = JSON.parse(text);
+          if (typeof m?.type === 'string' && m.type.startsWith('voice.')) {
+            Promise.resolve(app.get('voice').handle(d.session, m)).catch(() => {});
+            return;
+          }
+        } catch { /* ordinary malformed-message policy below */ }
+      }
+      if (bytes.length > NET.MAX_C2S_BYTES) { conn.close(1009, 'message too large'); return; }
       const m = isBinary ? decodeC2S(bytes, pool) : null;
       if (!m || m.err) { bad(conn); return; }
       msgIn.inc(1, { op: OP_NAMES[m.op] });

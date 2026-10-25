@@ -1,0 +1,2 @@
+# Preserve downloaded source bytes and manifest hashes on Windows checkout.
+* -text

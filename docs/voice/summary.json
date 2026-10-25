@@ -1,0 +1,125 @@
+{
+  "method": "Cross-correlation of sender fake-microphone AudioWorklet PCM against independent receiver decoded AudioWorklet PCM, 8 kHz. AudioContext output clock mapped to shared OS performance time. 128-frame/48kHz block and clock calibration uncertainty; excludes physical hardware, WAN, SFU and production game.",
+  "samples": 17,
+  "p50Ms": 52.375,
+  "p95Ms": 52.375,
+  "minCorrelation": 0.6780876632098055,
+  "windows": [
+    {
+      "inputWallMs": 1792847836831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6787318718703544
+    },
+    {
+      "inputWallMs": 1792847837831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6788153744776603
+    },
+    {
+      "inputWallMs": 1792847838831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6783750771209327
+    },
+    {
+      "inputWallMs": 1792847839831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6783889315512314
+    },
+    {
+      "inputWallMs": 1792847840831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6784209180741397
+    },
+    {
+      "inputWallMs": 1792847841831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6792744417567986
+    },
+    {
+      "inputWallMs": 1792847842831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6785843138398426
+    },
+    {
+      "inputWallMs": 1792847843831.493,
+      "delayMs": 52.375,
+      "correlation": 0.678514667859082
+    },
+    {
+      "inputWallMs": 1792847844831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6791780333804273
+    },
+    {
+      "inputWallMs": 1792847845831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6782565239992085
+    },
+    {
+      "inputWallMs": 1792847846831.493,
+      "delayMs": 52.375,
+      "correlation": 0.679286738775326
+    },
+    {
+      "inputWallMs": 1792847847831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6800282664250223
+    },
+    {
+      "inputWallMs": 1792847848831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6787360745965288
+    },
+    {
+      "inputWallMs": 1792847849831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6783871550876766
+    },
+    {
+      "inputWallMs": 1792847850831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6783936600215005
+    },
+    {
+      "inputWallMs": 1792847851831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6780876632098055
+    },
+    {
+      "inputWallMs": 1792847852831.493,
+      "delayMs": 52.375,
+      "correlation": 0.6786214614141672
+    }
+  ],
+  "rendererMetricsOnly": {
+    "one": [
+      {
+        "rendererMainThreadCpuPercentOfOneCore": 0.01407031900135263,
+        "jsHeapUsedMiB": 8.582756042480469,
+        "browserProcessTreeCpuPercentOfOneCore": 9.580015500237474,
+        "browserProcessTreeWorkingSetMiB": 515.70703125
+      },
+      {
+        "rendererMainThreadCpuPercentOfOneCore": 0.029883075207640938,
+        "jsHeapUsedMiB": 10.488231658935547,
+        "browserProcessTreeCpuPercentOfOneCore": 8.129680928896864,
+        "browserProcessTreeWorkingSetMiB": 550.375
+      }
+    ],
+    "six": [
+      {
+        "rendererMainThreadCpuPercentOfOneCore": 0.003374665383664925,
+        "jsHeapUsedMiB": 1.171417236328125,
+        "browserProcessTreeCpuPercentOfOneCore": 26.216945380422604,
+        "browserProcessTreeWorkingSetMiB": 502.09375
+      },
+      {
+        "rendererMainThreadCpuPercentOfOneCore": 0.19229267815661472,
+        "jsHeapUsedMiB": 1.1841316223144531,
+        "browserProcessTreeCpuPercentOfOneCore": 18.137797317993964,
+        "browserProcessTreeWorkingSetMiB": 536.7421875
+      }
+    ]
+  },
+  "errors": []
+}

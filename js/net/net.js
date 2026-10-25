@@ -2,6 +2,8 @@ import { genderOf, validGender } from '../shared/n1.js';
 import { publicRegistration } from './registration.js';
 import { saveCharacter, economicMilestone } from '../ui/save-character.js';
 import { requestDemoConsent } from '../demo.js';
+import { createVoice } from '../voice/client.js';
+import { createVoiceUI } from '../ui/voice.js';
 // js/net/net.js — điều phối multiplayer phía game (MP-2 C1): màn tiêu đề online, phiên, worker mạng, STATE, CORRECT,
 // người chơi khác (js/net/remote_avatars*.js của C2), chat, ngày/đêm chung, trạng thái kết nối trên HUD.
 //
@@ -138,6 +140,13 @@ function build(deps) {
   const pendingAct = new Map();// reqId → {type, target, cb}
   let reqId = 1;
   let statsWait = null;
+
+  let voiceUI = null;
+  const voice = createVoice({ tier, send: payload => { if (conn === 'live') wpost({ t: 'voice', payload }); },
+    nameOf: id => names.get(id) || '#' + id, changed: snapshot => voiceUI?.update(snapshot) });
+  function makeVoiceUI() { if (!voiceUI) voiceUI = createVoiceUI(voice, { friends: () => socialHttp.friends(), nameOf: id => names.get(id) || '',
+    blockPeer: id => { blockedIds.add(id); if (ra) ra.hide(id, true); action(ACTION.BLOCK_PLAYER, id, 0); },
+    reportPeer: id => wpost({ t: 'report', target: id, reason: 0, chatRef: 0 }) }); }
 
   const serverNow = () => (Number.isFinite(clockOff) ? performance.timeOrigin + performance.now() + clockOff : NaN);
 
@@ -1055,7 +1064,8 @@ function build(deps) {
   // tin từ worker
   function onWorker(m) {
     switch (m.t) {
-      case 'status': return onStatus(m);
+      case 'voice': voice.receive(m.payload); return;
+      case 'status': if (m.s !== 'live') voice.disconnected(); return onStatus(m);
       case 'welcome': return onWelcome(m);
       case 'snap': return onSnap(new Float64Array(m.buf));
       case 'names':
@@ -1155,8 +1165,8 @@ function build(deps) {
     syncDay(true);
     renderPill();
     // Sau RESUMED: gửi ngay (máy chủ không cần READY nữa). Phiên mới: chỉ sau khi luồng chính đã gửi READY.
-    if (m.resumed) sendCaps(true);
-    else if (started && readySent) sendCaps();
+    if (m.resumed) { sendCaps(true); voice.connect(); }
+    else if (started && readySent) { sendCaps(); voice.connect(); }
   }
 
   function applySpawn() {
@@ -1618,6 +1628,7 @@ function build(deps) {
       },
       onBlock(target, on, name) {
         if (conn !== 'live') { chat.system(t('chatOffline'), 'error'); return false; }
+        if (on) voice.block(target);
         if (on) blockedIds.add(target); else blockedIds.delete(target);
         if (ra) ra.hide(target, on);                      // SAFE-3: ẩn cả hình + vòng sáng + bảng tên người đã chặn
         action(on ? ACTION.BLOCK_PLAYER : ACTION.UNBLOCK_PLAYER, target, 0, (code) => {
@@ -1745,6 +1756,7 @@ function build(deps) {
     chat: () => chat,
     ra: () => ra,
     // D1-13 (§2.10) — API giữa mạng và mọi UI xã hội. Không ném; máy chủ là trọng tài cho mọi quyết định.
+    voice,
     social: {
       enabled: () => sEnabled,
       on: sOn,
@@ -1816,8 +1828,10 @@ function build(deps) {
         if (mode !== 'online') { renderPill(); return; }
         if (!ra && G) ra = createRemoteAvatars({ scene: G.scene, world: G.world, camera: G.camera, tier, wet: (s) => wetness(s * 1000) });
         makeChat();
+        makeVoiceUI();
         wpost({ t: 'ready' });
         readySent = true;
+        voice.connect();
         sendCaps();                                   // sau READY (máy chủ chỉ nhận ACTION khi phiên 'active')
         applySpawn();
         syncDay(true);
@@ -1860,6 +1874,11 @@ function build(deps) {
             ra.setLocalCarrier(lc);
           } else if (ra.setLocalCarrier) ra.setLocalCarrier(null);
           ra.frame(dt, serverNow(), camPos);
+        }
+        const vp = G.pState.mounted ? G.pState.mounted.pos : G.pState.pos;
+        voice.frame(vp, G.pState.yaw || 0);
+        if (voice.snapshot().call?.action === 'accepted' && !G.pState.mounted && G.player?.armR && G.player?.foreR) {
+          G.player.armR.rotation.set(-.45, -.1, -.75); G.player.foreR.rotation.set(-2.25, 0, -.15);
         }
         syncDay(false);
         const now = performance.now();
