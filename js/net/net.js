@@ -83,6 +83,8 @@ function build(deps) {
   const { cfg, ui, tier } = deps;
   const { t, tf, onLangChange } = deps.i18n;
   const session = createSession(cfg);
+  let talentAccount=null,talentRevision=-1;
+  const talentSeenEvents=new Set();
   let identityReminder = null;
   const tel = createTelemetry();
   const log = (...a) => { try { console.info('[net]', ...a); } catch (e) { } };
@@ -886,6 +888,7 @@ function build(deps) {
     if (worker) wpost({ t: 'close' });
     if (ra) { try { ra.dispose(); } catch (e) { } ra = null; }   // một mình: không giữ nhóm vẽ người khác
     conn = 'off';
+    talentAccount=null;talentRevision=-1;talentSeenEvents.clear();
     renderPill();
   }
   window.addEventListener('pagehide', (ev) => {
@@ -1578,6 +1581,7 @@ function build(deps) {
         // D0-15C: chủ dự án vừa xoá tài khoản theo yêu cầu → quên tài khoản trên MÁY NÀY + hộp báo rõ. Đóng hộp
         // xong labelTitle() đưa màn đầu về ô tạo tài khoản mới (không còn tài khoản để khôi phục).
         if (Number(arg) === KICK_REASON.ACCOUNT_DELETED) {
+          talentAccount=null;talentRevision=-1;talentSeenEvents.clear();
           try { session.forget(); } catch (e) { }
           showAccountGone();
         }
@@ -1871,6 +1875,35 @@ function build(deps) {
         return {...data,ok:r.ok,gallery:data.gallery?.map(p=>({...p,url:new URL(p.url,cfg.http).href}))};
       } catch {return {ok:false,error:'network'};}
     },
+    talents: Object.fromEntries(['state','catalog','command','profile'].map(method=>[method,async value=>{
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,code:'offline',retryable:true};
+        const account=session.account?.id,token=await session.accessToken();
+        if(!token||account!==session.account?.id)return {ok:false,code:'unauthorized',retryable:false};
+        const suffix=method==='state'?'':method==='profile'?'/profile/'+encodeURIComponent(value):'/'+method;
+        const r=await fetch(cfg.http+'/v1/talents'+suffix,{method:method==='command'?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(method==='command'?{body:JSON.stringify(value)}:{}),signal:AbortSignal.timeout(15000)});
+        const data=await r.json();if(account!==session.account?.id)return {ok:false,code:'account_changed',retryable:true};
+        // The D1 debit changes the quest session revision too. Refresh it before
+        // returning the ACK, so the next tutorial/story intent uses that revision.
+        if(method==='command'&&value?.kind==='respec_apply'&&data.ok===true&&qEnabled){
+          await qSync();
+          if(account!==session.account?.id)return {ok:false,code:'account_changed',retryable:true};
+        }
+        if(talentAccount!==account){talentAccount=account;talentRevision=-1;talentSeenEvents.clear();}
+        const snapshot=method==='state'?data:data.ok===true?data.snapshot:null;
+        const emit=(name,detail)=>{if(typeof globalThis.CustomEvent==='function')window.dispatchEvent(new CustomEvent(name,{detail}));};
+        if(snapshot?.apiVersion===1&&Number.isSafeInteger(snapshot.revision)&&snapshot.revision>=talentRevision){
+          talentRevision=snapshot.revision;emit('hp3d:talent-state',{apiVersion:1,revision:snapshot.revision,snapshot});
+          for(const event of data.events||[]){
+            if(!event.eventId||talentSeenEvents.has(event.eventId))continue;talentSeenEvents.add(event.eventId);
+            if(talentSeenEvents.size>256)talentSeenEvents.delete(talentSeenEvents.values().next().value);
+            if(value?.kind==='choose_branch'&&snapshot.unlockedBranches.includes(value.branchId))emit('hp3d:talent-unlocked',{branchId:value.branchId,milestone:'talent.trial.chosen'});
+            if(data.result?.id&&data.result?.state)emit('hp3d:talent-role',{instanceId:data.result.id,state:data.result.state,revision:data.result.revision});
+          }
+        }
+        return data;
+      }catch{return {ok:false,code:'network',retryable:true};}
+    }])),
     async quan(body) {
       try {
         if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};

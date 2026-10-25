@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {PGlite} from '@electric-sql/pglite';
+import {createGroupStore} from '../src/game/talent/group/store.js';
+// API192 fixture schema, deliberately isolated from production migrations.
+test('GROUP store: durable load, cross-instance uniqueness, atomic rollback and terminal release',async t=>{
+  const db=new PGlite();t.after(()=>db.close());
+  await db.exec(`CREATE TABLE accounts(id uuid PRIMARY KEY);
+    CREATE TABLE talent_receipts(account_id uuid,response jsonb);
+    CREATE TABLE talent_instances(id uuid PRIMARY KEY,kind text,definition_id text,owner_id uuid REFERENCES accounts(id),state text,revision bigint,config jsonb,roster_snapshot jsonb,catalog_version text,lease_until bigint,ended_at bigint);
+    CREATE TABLE talent_members(instance_id uuid REFERENCES talent_instances(id) ON DELETE CASCADE,account_id uuid REFERENCES accounts(id),role_id text NOT NULL,consented_at bigint,joined_at bigint,left_at bigint,PRIMARY KEY(instance_id,account_id));
+    CREATE UNIQUE INDEX talent_member_active ON talent_members(account_id) WHERE left_at IS NULL;
+    CREATE TABLE talent_instance_steps(instance_id uuid,step_id text,account_id uuid,source_id text,result jsonb,PRIMARY KEY(instance_id,step_id,account_id),UNIQUE(instance_id,source_id),FOREIGN KEY(instance_id,account_id) REFERENCES talent_members(instance_id,account_id) ON DELETE CASCADE);`);
+  const wrap=p=>({query:(sql,args)=>p.query(sql,args),one:async(sql,args)=>(await p.query(sql,args)).rows[0]??null});
+  const tx=fn=>db.transaction(p=>fn(wrap(p))),store=createGroupStore({now:()=>5000});
+  const a=randomUUID(),b=randomUUID(),id=randomUUID();
+  await db.query('INSERT INTO accounts VALUES($1),($2)',[a,b]);
+  const state={id,ownerId:a,definitionId:'dinner',state:'forming',revision:0,catalogVersion:'talent-1',members:[{accountId:a,roleId:'trade',joinedAt:1000},{accountId:b,roleId:'drive',joinedAt:1000}],steps:[]};
+  await tx(async q=>{await store.claim(q,a,id);await store.save(q,state);});
+  const restored=await tx(q=>createGroupStore().load(q,id));assert.deepEqual(restored,state);
+  await assert.rejects(tx(q=>store.claim(q,a,randomUUID())),/active_session/);
+  await assert.rejects(tx(async q=>{await store.save(q,{...state,state:'active',revision:1});throw Error('rollback');}),/rollback/);
+  assert.equal((await tx(q=>store.load(q,id))).state,'forming');
+  const completed={...state,state:'completed',endedAt:4000,revision:2,steps:[{stepId:'mission.dinner.step.1',accountId:a,sourceId:`talent_group:${id}:1`,at:2000}]};
+  await tx(async q=>{await store.release(q,a,id);await store.release(q,b,id);await store.save(q,completed);});
+  assert.equal((await db.query('SELECT * FROM talent_members WHERE left_at IS NULL')).rows.length,0);
+  await tx(q=>store.claim(q,a,randomUUID()));
+  assert.equal((await db.query('SELECT * FROM talent_instance_steps')).rows.length,1);
+  await tx(q=>store.save(q,completed));assert.equal((await db.query('SELECT * FROM talent_instance_steps')).rows.length,1);
+  await db.query('INSERT INTO talent_receipts VALUES($1,$2)',[a,JSON.stringify({ok:true,result:{instanceId:id,ownerId:b,members:[{accountId:a},{accountId:b}]}})]);
+  await tx(q=>store.erase(q,b));assert.equal((await db.query('SELECT * FROM talent_instances')).rows.length,0);assert.equal((await db.query('SELECT * FROM talent_instance_steps')).rows.length,0);
+  const receipt=(await db.query('SELECT response FROM talent_receipts')).rows[0].response;
+  assert.equal(receipt.result.ownerId,null);assert.deepEqual(receipt.result.members,[{accountId:a}]);assert.equal(receipt.ok,true);
+});

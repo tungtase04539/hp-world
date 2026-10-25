@@ -1,6 +1,9 @@
 {
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
+    {"glob":"assets/talent/*.svg","why":"Original talent phone and branch icons"},
+    {"glob":"content/talent/story/*.{js,json}","why":"Talent story overlay and bilingual original text"},
+    {"glob":"content/talent/group/*.js","why":"Public talent mission catalog"},
     {"glob":"assets/uikit/icons/home.svg","why":"Original LD-HOME phone app icon"},
     {"glob":"assets/uikit/avatars/male.svg","why":"D12b original player portrait, generated with UI kit"},
     {"glob":"assets/uikit/avatars/female.svg","why":"D12b original player portrait, generated with UI kit"},

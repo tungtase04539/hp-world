@@ -1,6 +1,6 @@
 import {placeById} from '../shared/interior.js';
 import * as THREE from 'three';
-import {DISHES,dish,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../shared/quan.js';
+import {DISHES,dish,cookingPreview,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../shared/quan.js';
 import {settleQuanRequest} from './quan_pending.js';
 const KEY='hp3d.quan.solo.v1';
 const visuals=new WeakMap();
@@ -126,7 +126,12 @@ export function createQuanApp(){
     if(st.mode&&st.mode!=='cart'){const base=placeById(st.facade);if(base)button(host,tr('Vào quán trong nhà','Enter indoor shop'),()=>ctx.game.interior?.enter({...base,id:'quan:'+(st.account_id||'solo'),kind:'quan',label:st.name,owner:st.account_id||'solo'}));}
     const d=dish(st.dish_id),card=e('article',null,host,'pc-card');e('h3',st.name,card);e('p',`${en?d.en:d.vi} · ${money(d.price)} đ · ${en?d.storyEn:d.story}`,card);
     e('p',`${tr('Nguyên liệu','Ingredients')}: ${st.ingredients} · ${tr('Món sẵn','Ready')}: ${st.stock}`,card);
+    if(state.cookingPreview?.steps>=3){
+     e('p',tr('Xem trước: ','Preview: ')+cookingPreview(d.id).slice(0,state.cookingPreview.steps).map(step=>en?step.en:step.vi).join(' → '),card);
+     e('p',st.ingredients>=1?tr('Đủ nguyên liệu cho một phần.','Enough ingredients for one serving.'):tr('Cần thêm nguyên liệu trước khi nấu.','Get ingredients before cooking.'),card);
+    }
     button(card,tr('Mua 5 phần nguyên liệu ở chợ · 2.500 đ','Buy 5 ingredients at market · 2,500'),()=>act('ingredients',{quantity:5})).dataset.coach='quan.ingredients';
+
     const cookButton=button(card,tr('Nấu một phần','Cook one'),()=>{
      if(d.id==='banh_da_cua'&&ctx.game?.openFoodMinigame){
       ctx.close?.();ctx.game.openFoodMinigame(async won=>{if(!won)return;const body={requestId:crypto.randomUUID(),kind:'cook',quantity:1};

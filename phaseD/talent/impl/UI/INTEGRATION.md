@@ -1,0 +1,25 @@
+# TAL-UI v1 integration
+
+Stable exports: `registerTalentPhone(registerPhoneApp,deps)`, `renderTalentProfile(container,publicProfile,{lang})`, `renderRoleBadge(container,publicProfile,{lang})`, `destroy()`. Registration returns disposer; profile/badge return disposers. Badge signature is explicit; CORE passes only server-verified public profile. App: talents/order65/solo:true; coach attributes follow API.
+
+CORE owns all legacy edits. Import index.js explicitly, load css/talent.css after UI kit CSS, add manifest pages/docker assets. `deps.talents` or ctx.net.talents supplies bound `catalog()`, `state()`, `command(body)`; missing methods show service_unavailable. No filesystem runtime discovery. Profile public shape: `{level,primaryRole,showRoleIcon,roleTitle?:{vi,en},title?,branchName?}`; CORE maps legacy service output here. No private XP/evidence rendered. CORE must clear/recreate registration on account or transport changes.
+
+Intent schema: `{apiVersion:1,reqId:UUID,expectedRevision:number,kind,...payload}`. UI uses choose_branch/learn/set_primary/set_icon/respec_request/respec_apply exactly as API. Unknown responses retain the exact request UUID and body; explicit retry only. revision_conflict reloads state/catalog. No client facts/XP/fee writes. Pending controls never mutate the snapshot before ACK. Unmount ignores delayed replies; reopening loads server state and does not auto-resubmit.
+
+Solo requires injected real local catalog (`soloCatalog`) and optional storage adapter (`storage`), persists only hp3d.talents.solo.v1. Default is level0, no granted points. Fixture must never be imported into product. The explicit local practice button enables a separate 20-point practice allocation. Automatic solo gameplay XP is not connected; unsupported respec/choose commands fail service_unavailable. No network in solo.
+
+`describeEffect(effect,{lang,node,snapshot})` is the optional localized formatter hook for authoritative base→new values. CORE/A/B must provide it from the frozen catalog/base values; UI fallback uses localized frozen talent-1 display summaries; reel/cooking dynamic baselines are shown as percentage changes, never invented numeric baselines. No shared stringsA/B, font/token/icon registry edits. UI strings exported as `i18n` with talent.ui.* keys.
+
+Fixtures/tests/QA and current limits are documented in TAL_UI_REPORT.md. This manifest is ready for explicit CORE import now. Integrated world/profile/remote acceptance remains pending CORE merge. No changes requested to frozen v1 keys.
+
+## Compatibility repro for coordinator
+
+A/B catalogs encode tier-one milestone `talent.trial.chosen`. SPEC §4 also allows story-unlocked branches without taking that trial. Repro: unlockedBranches=[trade], milestones=[story.1.3.claimed], level1/earned1; trade.t1 must be available. UI treats server unlockedBranches as authority for tier1 and applies catalog milestone gates only at tier2+. No frozen key is changed. CORE must preserve the same semantic or report an integration failure.
+
+Deep links: openPhone('talents',{branchId,nodeId,tab:'tree'|'respec'|'profile'}); onParams remounts safely. All disposers are idempotent. Catalog branches support either the CORE string array or objects `{id,name:{vi,en}}`. Role labels accept title/name fields; public title IDs `<branch>.t5` are localized. No legacy mapping needed for current CORE profile output. `effectI18n` supplies talent.ui.effect.* in effects.js; fixed v1 display summaries are fallbacks, and describeEffect can supply actual versioned dynamic baselines.
+
+Solo has an explicit restart-local-practice button that grants 20 practice points and resets only the talent solo namespace. It never grants currency or online authority. Local unsupported choose/respec operations fail closed; economic respec requires the online service.
+
+Public learning label limitation: current CORE public profile omits a branch name when no capstone/primaryRole exists. Own profile derives the learning label from the verified own snapshot. For other players the renderer accepts optional public branchName, but currently shows “No primary role” until CORE supplies public learning metadata. Repro: craft.t1, primaryRole=null, public level1 with no branchName. Compatible proposal: CORE provides branchName from approved public branch metadata; do not expose activity XP, receipts or evidence. This remains an integration decision, not a frozen API edit.
+
+QA commands: `node --test tests/talent/ui/*.test.mjs`; `node --test tests/pages/*.test.mjs tests/wave7*.test.mjs`; `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/net/*.test.mjs`; `(cd server && npm test)`; syntax `node --check` on each JS/MJS. Browser only via `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/tal_ui.sh` (optional `game` skips already-passed fixture captures). QA-only static server serves exact pinned horizon PNG/bin.gz Git blobs on10410; no runtime product filesystem loading. Account_changed explicitly clears pending and requires remount; CORE must destroy/recreate on account changes so unresolved requests cannot cross accounts.

@@ -23,6 +23,9 @@ export const DISHES=[
  ['che','Chè phố','Sweet dessert cup','Cốc chè mát lành, ăn lúc nghỉ chân sau một vòng phố.','A cup of cool chè to enjoy while resting after a walk through town.',2500,700],
 ].map(([id,vi,en,story,storyEn,price,cost])=>({id,vi,en,story,storyEn,price,cost}));
 export const dish=id=>DISHES.find(d=>d.id===id);
+export const cookingPreview=id=>id==='banh_da_cua'?
+ [{vi:'Chọn năm nguyên liệu',en:'Choose five ingredients'},{vi:'Nấu bánh đa cua',en:'Cook the crab noodles'},{vi:'Dọn bát',en:'Serve'}]:
+ [{vi:'Rửa rau',en:'Wash herbs'},{vi:'Nêm nước',en:'Season broth'},{vi:'Dọn bát',en:'Serve'}];
 export function cleanQuanName(value){
  const s=String(value??'').normalize('NFC').trim().replace(/\s+/g,' ');
  const folded=s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/giu,'d').toLowerCase();

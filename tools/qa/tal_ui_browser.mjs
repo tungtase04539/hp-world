@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {PW_URL} from './pw.mjs';
+import {gpuChromeArgs} from './gpulock.mjs';
+const out='C:/Users/Admin/hp-world-work/phaseD/talent/ui-evidence';
+const {chromium}=await import(PW_URL);
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:gpuChromeArgs()});
+for(const signal of ['SIGINT','SIGTERM'])process.once(signal,async()=>{await browser.close();process.exit(1);});
+const results=[],errors=[];
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:768}});page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto('http://127.0.0.1:10410/tools/qa/tal_ui.html');await page.waitForFunction(()=>window.ready);await page.evaluate(()=>document.fonts.ready);
+ const mount=async(name='level20',options={})=>{await page.evaluate(({name,options})=>qa.mount(name,options),{name,options});await page.waitForFunction(()=>document.querySelector('.talent-branches'));};
+ const node=id=>page.locator(`[data-coach="talent.node.${id}"]`);
+ const confirm=()=>page.locator('[data-coach="talent.confirm"]');
+ const check=(label,fn)=>Promise.resolve(fn()).then(()=>results.push(label));
+ await mount();await node('trade.t1').click();
+ await check('preview sends no command',async()=>assert.equal(await page.evaluate(()=>qa.requests.length),0));
+ await page.evaluate(()=>qa.mode='delayed');await confirm().click();
+ await check('pending waits for delayed ACK',async()=>{assert.equal(await page.evaluate(()=>qa.snapshot.nodes.length),0);assert.equal(await confirm().isDisabled(),true);});
+ await page.evaluate(()=>qa.release());await page.waitForFunction(()=>qa.snapshot.nodes.length===1);
+ await check('ACK applies snapshot',async()=>assert.match(await node('trade.t1').innerText(),/Đã học/));
+ await mount();await node('trade.t1').click();await page.evaluate(()=>qa.mode='503');await confirm().click();
+ await page.getByRole('button',{name:'Thử lại',exact:true}).waitFor();await page.evaluate(()=>qa.mode='ack');await page.getByRole('button',{name:'Thử lại',exact:true}).click();await page.waitForFunction(()=>qa.requests.length===2&&qa.snapshot.nodes.length===1);
+ await check('503 retry keeps exact UUID and fingerprint',async()=>assert.equal(await page.evaluate(()=>JSON.stringify(qa.requests[0])===JSON.stringify(qa.requests[1])),true));
+ await mount();await node('trade.t1').click();await page.evaluate(()=>qa.mode='offline');await confirm().click();
+ await check('offline holds snapshot and intent',async()=>{assert.equal(await page.evaluate(()=>qa.snapshot.nodes.length),0);assert.match(await page.locator('.talent-status').innerText(),/Chưa rõ/);});
+ await mount();await node('trade.t1').click();await page.evaluate(()=>qa.mode='account_changed');await confirm().click();assert.equal(await page.getByRole('button',{name:'Thử lại',exact:true}).count(),0);results.push('account change cannot replay an old intent');
+ for(const mode of ['malformed','missingAck']){await mount();await node('trade.t1').click();await page.evaluate(mode=>qa.mode=mode,mode);await confirm().click();await check(mode+' response retains unknown intent',async()=>{assert.match(await page.locator('.talent-status').innerText(),/Chưa rõ/);assert.equal(await page.evaluate(()=>qa.snapshot.nodes.length),0);});}
+ await mount();await node('trade.t1').click();await page.evaluate(()=>qa.mode='409');await confirm().click();await page.waitForFunction(()=>document.querySelector('.talent-status').textContent.includes('Đã tải lại'));
+ await check('409 refresh does not learn',async()=>assert.equal(await page.evaluate(()=>qa.snapshot.nodes.length),0));
+ await mount();await node('trade.t1').click();await page.evaluate(()=>qa.mode='delayed');await confirm().click();await page.evaluate(()=>{qa.dispose();qa.release();qa.mount('level0');});await page.waitForTimeout(100);
+ await check('unmount ignores stale ACK',async()=>assert.equal(await page.locator('[data-coach="talent.confirm"]').count(),0));
+ for(let i=0;i<12;i++)await mount();await node('trade.t1').click();await confirm().click();await page.waitForFunction(()=>qa.snapshot.nodes.length===1);
+ await check('repeated mounts produce one command',async()=>assert.equal(await page.evaluate(()=>qa.requests.length),1));
+ await mount('readyRespec');await page.getByRole('button',{name:'Đổi thiên phú',exact:true}).click();await page.getByRole('button',{name:'Xem trước phân bổ mới',exact:true}).click();await node('trade.t1').click();await confirm().click();
+ await check('respec allocation remains preview',async()=>assert.equal(await page.evaluate(()=>qa.requests.length),0));
+ await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Xác nhận phân bổ mới',exact:true}).click();await page.waitForFunction(()=>qa.requests.length===1);
+ await check('respec submits exact allocation',async()=>assert.deepEqual(await page.evaluate(()=>({kind:qa.requests[0].kind,nodes:qa.requests[0].nodes,primaryRole:qa.requests[0].primaryRole})),{kind:'respec_apply',nodes:['trade.t1'],primaryRole:null}));
+ await page.evaluate(()=>{qa.dispose();qa.renderTalentProfile(document.querySelector('#app'),{...qa.fixture('profile'),xp:'PRIVATE',receipt:'PRIVATE'});});
+ await check('public profile never renders private evidence',async()=>{assert.doesNotMatch(await page.locator('#app').innerText(),/PRIVATE/);assert.equal(await page.locator('#app img').count(),1);});
+ await page.screenshot({path:out+'/profile.png'});
+ await page.evaluate(()=>qa.renderRoleBadge(document.querySelector('#profile'),{primaryRole:'trade',showRoleIcon:false}));assert.equal(await page.locator('#profile img').count(),0);results.push('server icon preference honored');
+ await page.evaluate(()=>{qa.dispose();qa.network=0;qa.dispose=qa.mountTalentApp(document.querySelector('#app'),{solo:true,soloCatalog:qa.catalog,talents:{state(){qa.network++;},catalog(){qa.network++;},command(){qa.network++;}}});});
+ await page.getByRole('button',{name:'Bắt đầu lại bài thử 20 điểm tại máy',exact:true}).click();await node('trade.t1').click();await confirm().click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('hp3d.talents.solo.v1')).nodes.length===1);
+ await check('solo persists only local namespace and calls no online adapter',async()=>{assert.equal(await page.evaluate(()=>qa.network),0);assert.match(await page.locator('.talent-status').innerText(),/Đã lưu bài thử tại máy/);} );
+ await mount('onePoint');await node('trade.t1').click();await node('trade.t1').focus();await page.keyboard.press('ArrowDown');assert.equal(await page.locator(':focus').getAttribute('data-coach'),'talent.node.trade.t2');results.push('keyboard ArrowDown selects next tier');
+ await page.keyboard.press('Enter');assert.equal(await confirm().isDisabled(),true);results.push('one point cannot buy gated tier');
+ for(const [width,height] of [[1366,768],[390,844],[360,740],[740,360]]){
+  await page.setViewportSize({width,height});await mount('missingGate');await node('trade.t2').click();
+  await page.evaluate(()=>document.documentElement.dataset.pcText='large');
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(overflow,false,`overflow ${width}`);assert.match(await page.locator('.talent-app').evaluate(e=>getComputedStyle(e).fontFamily),/Be Vietnam Pro/);
+  const size=await confirm().boundingBox();assert.ok(size.height>=52);results.push(`${width}x${height}: 125% reflow, 52px action`);
+  await page.screenshot({path:out+`/locked-${width}.png`});
+ }
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});await mount();await node('trade.t1').focus();assert.ok(await page.locator(':focus').count());await page.screenshot({path:out+'/forced-colors.png'});results.push('reduced motion, forced colors and focus');
+ await page.emulateMedia({forcedColors:'none'});await page.setViewportSize({width:1366,height:768});await mount();await node('trade.t1').click();await page.screenshot({path:out+'/tree.png'});
+ await mount('readyRespec');await page.getByRole('button',{name:'Đổi thiên phú',exact:true}).click();await page.screenshot({path:out+'/respec.png'});
+ await page.evaluate(()=>document.documentElement.lang='en');await mount();await node('trade.t1').click();assert.match(await confirm().innerText(),/Learn/);await page.screenshot({path:out+'/tree-en.png'});results.push('English UI and catalog');
+ await page.evaluate(async()=>{
+  const ui=await import('/js/talent/ui/index.js');let unregistered=0;let app;
+  const dispose=ui.registerTalentPhone(value=>{app=value;return ()=>unregistered++;});
+  if(app.id!=='talents'||app.order!==65||app.solo!==true)throw Error('phone contract');
+  ui.destroy();dispose();if(unregistered!==1)throw Error('double cleanup');
+ });results.push('phone registration exports and idempotent destroy');
+ assert.deepEqual(errors,[]);
+ await fs.writeFile(out+'/browser.json',JSON.stringify({results,errors,fixtureOnly:true},null,2));
+ await fs.writeFile(out+'/quick_review.html','<!doctype html><meta charset="utf-8"><title>TAL-UI · fixture evidence</title><h1>TAL-UI · kiểm fixture, chưa nghiệm thu CORE</h1>'+['tree','locked-360','respec','profile','tree-en','forced-colors'].map(n=>`<h2>${n}</h2><img style="max-width:100%" src="${n}.png">`).join(''));
+ console.log(JSON.stringify({results,errors},null,2));
+}finally{await browser.close();}

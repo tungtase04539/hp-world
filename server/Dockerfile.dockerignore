@@ -17,6 +17,11 @@
 !js/weather.js
 !js/quest_mapbridge.js
 !content/dot3q/
+!content/talent/
+!js/talent/
+!js/talent/group/rank.js
+!css/talent.css
+!assets/talent/
 !js/terrain.js
 !js/mapdata.js
 !js/brands.js

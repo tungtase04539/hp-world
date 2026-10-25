@@ -1,3 +1,4 @@
+import {branchDefinitions as talentBranchDefinitions,roleTitles as talentRoleTitles} from './shared/talent/text.js';
 import { setTrafficClock } from './traffic_rules.js';
 import { initEconomy } from './economy.js';
 import { initLife } from './life.js';
@@ -57,6 +58,10 @@ import { initDemoFeedback } from './demo_feedback.js';
 import { initDevicePhone } from './ui/device_phone.js';
 import { initClubs, registerClubPhone } from './club_app.js';
 import { registerPhoneApp } from './phone/registry.js';
+import {registerTalentPhone} from './talent/ui/index.js';
+import {nodesA} from './shared/talent/branches-a.js';
+import {nodesB} from './shared/talent/branches-b.js';
+import {BRANCHES as TALENT_BRANCHES} from './shared/talent/core.js';
 import { initLife2 } from './life2.js';
 import { installDemoDiagnostics } from './demo_diagnostics.js';
 // Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
@@ -288,7 +293,7 @@ const NPC4_ON = qaAllowed() && new URLSearchParams(location.search).get('npc4') 
 let quest3Content = null;
 try {
   if (!QUEST3_ON) throw new Error('quest_disabled');
-  const names = ['tutorial', 'npcs'];
+  const names = ['tutorial', 'npcs', 'main'];
   const entries = await Promise.all(names.map(async name => {
     const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error('quest_content_unavailable');
@@ -844,6 +849,7 @@ initPhone({ game: gameCtx, keys: releaseKeys });
 installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);
+registerTalentPhone(registerPhoneApp,{chapterTitles:Object.fromEntries((quest3Content?.main?.quests||[]).filter(q=>/^story\.[1-6]\.3$/.test(q.id)).map(q=>[Number(q.id.split('.')[1]),q.title])),soloCatalog:{apiVersion:1,catalogVersion:'talent-1',nodes:[...nodesA,...nodesB],branches:talentBranchDefinitions,roles:TALENT_BRANCHES.map(id=>({id,title:talentRoleTitles[id]}))}});
 initQuanWorld(gameCtx);
 registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);

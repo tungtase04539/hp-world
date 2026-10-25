@@ -135,6 +135,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (p?.status === 'done' || p?.status === 'claimed') {
       append('p', tr('Cảnh đã hoàn thành.', 'Scene complete.'));
       if (p.status === 'done') button(tr('Nhận thưởng', 'Claim reward'), () => act('claim', q), 'claim');
+
       const next = available.find(x => !done().includes(x.id));
       if (next) button(tr('Cảnh tiếp theo', 'Next scene'), () => { selectedId = next.id; render(); }, 'next');
       return;
