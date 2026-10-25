@@ -4,7 +4,7 @@ import {createDb} from '../src/db/db.js';
 import {migrate} from '../src/db/migrate.js';
 import {createQuan} from '../src/game/quan.js';
 import {QUAN_LEASE_MS} from '../src/game/quan.js';
-import {cleanQuanName,inQuanZone} from '../../js/shared/quan.js';
+import {cleanQuanName,inQuanZone,QUAN_DAILY_CAP} from '../../js/shared/quan.js';
 import {listMigrations} from '../src/db/migrate.js';
 import {mkdtempSync,writeFileSync,copyFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -35,9 +35,38 @@ test('quán: vị trí, sổ cái, giới hạn và phát lại cùng mã',async
  assert.equal(Number((await db.one('SELECT earned FROM player_quan_daily WHERE account_id=$1',[a])).earned),4300);
  assert.equal((await db.one("SELECT count(*)::int AS n FROM wallet_ledger WHERE source LIKE 'quan_%' AND account_id=$1",[a])).n,3);
  await db.query('UPDATE player_quan SET stock=1,last_npc_at=NULL WHERE account_id=$1',[a]);
- await db.query('UPDATE player_quan_daily SET earned=30000 WHERE account_id=$1',[a]);
+ await db.query('UPDATE player_quan_daily SET earned=$2 WHERE account_id=$1',[a,QUAN_DAILY_CAP]);
  await assert.rejects(svc.command(a,cmd('npc')),/daily_cap/);
  await assert.rejects(svc.command(b,cmd('buy',{sellerId:a,quantity:1})),/daily_cap/);
+ // Distinct concurrent player purchases have no NPC cooldown to mask the cap check.
+ await db.query('UPDATE player_quan_daily SET earned=$2 WHERE account_id=$1',[a,QUAN_DAILY_CAP-2500]);
+ await db.query('UPDATE player_quan SET stock=2 WHERE account_id=$1',[a]);
+ const sales=await Promise.allSettled([1,2].map(()=>svc.command(b,cmd('buy',{sellerId:a,quantity:1}))));
+ assert.equal(sales.filter(r=>r.status==='fulfilled').length,1);
+ assert.equal(sales.find(r=>r.status==='rejected').reason.message,'daily_cap');
+ assert.equal((await svc.state(a)).stall.stock,1);
+ assert.equal(Number((await db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[b])).balance),95000);
+ // Exact new cap, receipt replay and close/reopen must share the same day budget.
+ await db.query('UPDATE player_quan_daily SET earned=$2 WHERE account_id=$1',[a,QUAN_DAILY_CAP-1800]);
+ await db.query('UPDATE player_quan SET stock=2,last_npc_at=NULL WHERE account_id=$1',[a]);
+ const contenders=[cmd('npc'),cmd('npc')];
+ const attempts=await Promise.allSettled(contenders.map(c=>svc.command(a,c)));
+ assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1);
+ const edge=contenders[attempts.findIndex(r=>r.status==='fulfilled')];await svc.command(a,edge);
+ assert.equal(Number((await db.one('SELECT earned FROM player_quan_daily WHERE account_id=$1',[a])).earned),QUAN_DAILY_CAP);
+ await svc.command(a,cmd('close'));await svc.command(a,cmd('open',{name:'Quán Nhà Mình',dishId:'che'}));
+ clock+=30000;where.set(a,{...where.get(a),at:clock});where.set(b,{...where.get(b),at:clock});
+ await assert.rejects(svc.command(a,cmd('npc')),/daily_cap/);
+ await assert.rejects(svc.command(b,cmd('buy',{sellerId:a,quantity:1})),/daily_cap/);
+ // Existing 30k days are not rewritten; new sales stop and old receipts remain replayable.
+ await db.query('UPDATE player_quan_daily SET earned=30000 WHERE account_id=$1',[a]);
+ assert.equal((await svc.command(a,edge)).earned,1800);
+ await assert.rejects(svc.command(a,cmd('npc')),/daily_cap/);
+ clock=Date.UTC(2026,9,25,17);where.set(a,{...where.get(a),at:clock});
+ await svc.command(a,cmd('open',{name:'Quán Nhà Mình',dishId:'che'}));
+ await svc.command(a,cmd('npc'));
+ assert.equal((await svc.state(a)).dailyEarned,1800);
+ where.set(b,{...where.get(b),at:clock});
  await db.query('UPDATE wallet_ledger SET balance=0 WHERE id=(SELECT max(id) FROM wallet_ledger WHERE account_id=$1)',[b]);
  await assert.rejects(svc.command(b,cmd('ingredients',{quantity:1})),/insufficient_funds/);
  where.set(a,{x:-1060,z:200,at:clock});
