@@ -24,6 +24,9 @@ export const LM_MODULES = {
   chuahang: 'chuahang.js',    // Chùa Dư Hàng — key 'chuahang' (thay assets/chuahang.glb + khối thủ tục 'lm_chuahang')
   nhnn: 'nhnn.js',   // Ngân hàng Nhà nước — key 'nhnn'
   nhahat: 'nhahat.js',   // Nhà hát lớn — key 'opera' (thay assets/nhahat.glb; chân dung Bác + băng rôn chữ chuẩn dựng lại trong module)
+  expmall: 'expmall.js', // Trung tâm thương mại vùng mở rộng: footprint Overture/OSM
+  exptowers: 'exptowers.js', // Hai tháp cao tầng theo footprint Overture/OSM
+  exproundabout: 'exproundabout.js', // Vòng xuyến Ngô Quyền theo way OSM
 };
 
 // ===== GLB MESHY mà module THAY HẲN (khi module đang bật): assets.js không preload/đăng ký (cả bản lite), world.js không đặt
