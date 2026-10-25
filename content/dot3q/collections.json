@@ -48,8 +48,8 @@
         "en": "Story keeper · A page at the station"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Trang sổ ở ga”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A page at the station”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "man_ga"
@@ -69,8 +69,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Trang sổ ở ga”.",
+            "en": "Visit the desk for your “A page at the station” title."
           }
         }
       ],
@@ -92,8 +92,8 @@
         "en": "Story keeper · A note across town"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Lời nhắn qua phố”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A note across town”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -113,8 +113,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Lời nhắn qua phố”.",
+            "en": "Visit the desk for your “A note across town” title."
           }
         }
       ],
@@ -136,8 +136,8 @@
         "en": "Story keeper · Flowers for everyone"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Bó hoa chung”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “Flowers for everyone”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -157,8 +157,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Bó hoa chung”.",
+            "en": "Visit the desk for your “Flowers for everyone” title."
           }
         }
       ],
@@ -180,8 +180,8 @@
         "en": "Story keeper · Blue mark by the lake"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Dấu xanh bên hồ”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “Blue mark by the lake”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "loc_ho"
@@ -201,8 +201,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Dấu xanh bên hồ”.",
+            "en": "Visit the desk for your “Blue mark by the lake” title."
           }
         }
       ],
@@ -224,8 +224,8 @@
         "en": "Story keeper · The brass clip"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Chiếc kẹp đồng”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “The brass clip”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "truc_so"
@@ -245,8 +245,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Chiếc kẹp đồng”.",
+            "en": "Visit the desk for your “The brass clip” title."
           }
         }
       ],
@@ -268,8 +268,8 @@
         "en": "Story keeper · The empty box"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Hộp sổ rỗng”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “The empty box”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "truc_so"
@@ -289,8 +289,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Hộp sổ rỗng”.",
+            "en": "Visit the desk for your “The empty box” title."
           }
         }
       ],
@@ -312,8 +312,8 @@
         "en": "Story keeper · A page in every home"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Mỗi nhà một trang”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A page in every home”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "truc_so"
@@ -333,8 +333,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Mỗi nhà một trang”.",
+            "en": "Visit the desk for your “A page in every home” title."
           }
         }
       ],
@@ -356,8 +356,8 @@
         "en": "Story keeper · Window lights"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Đèn cửa sổ”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “Window lights”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "loc_ho"
@@ -377,8 +377,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Đèn cửa sổ”.",
+            "en": "Visit the desk for your “Window lights” title."
           }
         }
       ],
@@ -400,8 +400,8 @@
         "en": "Story keeper · The unsigned book"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Sổ không có chủ”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “The unsigned book”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "man_ga"
@@ -421,8 +421,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Sổ không có chủ”.",
+            "en": "Visit the desk for your “The unsigned book” title."
           }
         }
       ],
@@ -444,8 +444,8 @@
         "en": "Story keeper · The button in the envelope"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Chiếc cúc trong phong bì”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “The button in the envelope”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "man_ga"
@@ -465,8 +465,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Chiếc cúc trong phong bì”.",
+            "en": "Visit the desk for your “The button in the envelope” title."
           }
         }
       ],
@@ -488,8 +488,8 @@
         "en": "Story keeper · A different thread"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Sợi chỉ không cùng màu”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A different thread”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "truc_so"
@@ -509,8 +509,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Sợi chỉ không cùng màu”.",
+            "en": "Visit the desk for your “A different thread” title."
           }
         }
       ],
@@ -529,11 +529,11 @@
       "phase": "personal",
       "title": {
         "vi": "Người giữ chuyện · Áo vá để mặc tiếp",
-        "en": "Story keeper · A coat to wear again"
+        "en": "Story keeper · A shirt to wear again"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Áo vá để mặc tiếp”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A shirt to wear again”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "truc_so"
@@ -553,8 +553,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Áo vá để mặc tiếp”.",
+            "en": "Visit the desk for your “A shirt to wear again” title."
           }
         }
       ],
@@ -576,8 +576,8 @@
         "en": "Story keeper · The cup facing inward"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Chiếc cốc quay vào trong”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “The cup facing inward”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -597,8 +597,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Chiếc cốc quay vào trong”.",
+            "en": "Visit the desk for your “The cup facing inward” title."
           }
         }
       ],
@@ -620,8 +620,8 @@
         "en": "Story keeper · A dry place on the table"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Một chỗ khô trên bàn”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A dry place on the table”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -641,8 +641,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Một chỗ khô trên bàn”.",
+            "en": "Visit the desk for your “A dry place on the table” title."
           }
         }
       ],
@@ -664,8 +664,8 @@
         "en": "Story keeper · Cups need not match"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Cốc không cần thành bộ”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “Cups need not match”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -685,8 +685,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Cốc không cần thành bộ”.",
+            "en": "Visit the desk for your “Cups need not match” title."
           }
         }
       ],
@@ -708,8 +708,8 @@
         "en": "Story keeper · The spare flower tie"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Dây buộc còn thừa”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “The spare flower tie”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -729,8 +729,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Dây buộc còn thừa”.",
+            "en": "Visit the desk for your “The spare flower tie” title."
           }
         }
       ],
@@ -752,8 +752,8 @@
         "en": "Story keeper · The unsigned card"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Tờ thiệp để trống tên”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “The unsigned card”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -773,8 +773,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Tờ thiệp để trống tên”.",
+            "en": "Visit the desk for your “The unsigned card” title."
           }
         }
       ],
@@ -796,8 +796,8 @@
         "en": "Story keeper · A lamp on the last page"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Đèn ở trang cuối”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A lamp on the last page”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -817,8 +817,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Đèn ở trang cuối”.",
+            "en": "Visit the desk for your “A lamp on the last page” title."
           }
         }
       ],
@@ -840,8 +840,8 @@
         "en": "Story keeper · A folded ticket bookmark"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Mẩu vé gấp làm dấu sách”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A folded ticket bookmark”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "man_ga"
@@ -861,8 +861,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Mẩu vé gấp làm dấu sách”.",
+            "en": "Visit the desk for your “A folded ticket bookmark” title."
           }
         }
       ],
@@ -884,8 +884,8 @@
         "en": "Story keeper · The unsealed envelope"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Phong bì chưa dán”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “The unsealed envelope”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -905,8 +905,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Phong bì chưa dán”.",
+            "en": "Visit the desk for your “The unsealed envelope” title."
           }
         }
       ],
@@ -928,8 +928,8 @@
         "en": "Story keeper · Scrap-paper flowers"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Bó hoa bằng giấy nháp”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “Scrap-paper flowers”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -949,8 +949,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Bó hoa bằng giấy nháp”.",
+            "en": "Visit the desk for your “Scrap-paper flowers” title."
           }
         }
       ],
@@ -972,8 +972,8 @@
         "en": "Story keeper · A dry seat by the awning"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Ghế khô cạnh hiên”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A dry seat by the awning”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -993,8 +993,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Ghế khô cạnh hiên”.",
+            "en": "Visit the desk for your “A dry seat by the awning” title."
           }
         }
       ],
@@ -1016,8 +1016,8 @@
         "en": "Story keeper · A scale without goods"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Chiếc cân không cần hàng”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A scale without goods”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "truc_so"
@@ -1037,8 +1037,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Chiếc cân không cần hàng”.",
+            "en": "Visit the desk for your “A scale without goods” title."
           }
         }
       ],
@@ -1060,8 +1060,8 @@
         "en": "Story keeper · A picture with room to pass"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Góc ảnh chừa lối đi”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A picture with room to pass”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -1081,8 +1081,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Góc ảnh chừa lối đi”.",
+            "en": "Visit the desk for your “A picture with room to pass” title."
           }
         }
       ],
@@ -1104,8 +1104,8 @@
         "en": "Story keeper · A cover supporting the page"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Tấm bìa đỡ góc sổ”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A cover supporting the page”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -1125,8 +1125,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Tấm bìa đỡ góc sổ”.",
+            "en": "Visit the desk for your “A cover supporting the page” title."
           }
         }
       ],
@@ -1148,8 +1148,8 @@
         "en": "Story keeper · A shoelace retied"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Dây giày buộc lại”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A shoelace retied”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -1169,8 +1169,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Dây giày buộc lại”.",
+            "en": "Visit the desk for your “A shoelace retied” title."
           }
         }
       ],
@@ -1192,8 +1192,8 @@
         "en": "Story keeper · A visible bag label"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Nhãn túi quay ra ngoài”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A visible bag label”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -1213,8 +1213,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Nhãn túi quay ra ngoài”.",
+            "en": "Visit the desk for your “A visible bag label” title."
           }
         }
       ],
@@ -1236,8 +1236,8 @@
         "en": "Story keeper · A dry paper pouch"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Túi giấy giữ khô”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A dry paper pouch”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1257,8 +1257,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Túi giấy giữ khô”.",
+            "en": "Visit the desk for your “A dry paper pouch” title."
           }
         }
       ],
@@ -1280,8 +1280,8 @@
         "en": "Story keeper · A button with yellow thread"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Cúc áo có sợi chỉ vàng”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A button with yellow thread”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "nghiem_buu"
@@ -1301,8 +1301,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Cúc áo có sợi chỉ vàng”.",
+            "en": "Visit the desk for your “A button with yellow thread” title."
           }
         }
       ],
@@ -1324,8 +1324,8 @@
         "en": "Story keeper · A paper fan"
       },
       "summary": {
-        "vi": "Hoàn thành câu chuyện rồi ghé bàn tin nhận danh hiệu.",
-        "en": "Finish the story, then visit its desk to claim a title."
+        "vi": "Xong chuyện “Tờ giấy làm quạt”, ghé bàn tin nhận danh hiệu làm kỷ niệm.",
+        "en": "Finish “A paper fan”, then collect a keepsake title at the desk."
       },
       "giver": {
         "npcId": "truc_so"
@@ -1345,8 +1345,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cảm ơn bạn đã cùng giữ chuyện của phố.",
-            "en": "Thank you for keeping a neighborhood story."
+            "vi": "Ghé bàn tin nhận danh hiệu cho chuyện “Tờ giấy làm quạt”.",
+            "en": "Visit the desk for your “A paper fan” title."
           }
         }
       ],
@@ -1369,7 +1369,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1413,7 +1413,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1457,7 +1457,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1501,7 +1501,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1545,7 +1545,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1589,7 +1589,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"
@@ -1633,7 +1633,7 @@
       },
       "summary": {
         "vi": "Vòng bảy ngày theo lịch Việt Nam. Bỏ một ngày không mất quà đã nhận.",
-        "en": "A seven-day Vietnam calendar loop. Missing a day keeps earlier gifts."
+        "en": "A seven-day cycle based on the calendar in Vietnam. If you miss a day, you keep the gifts you have already claimed."
       },
       "giver": {
         "npcId": "man_ga"

@@ -49,7 +49,7 @@ function entries(game,solo,onlineFriends=[],lang='vi') {
 function taskHint(game,lang='vi') {
   const en=lang==='en';
   const q3=game?.questPhoneData?.();const active=(q3?.catalog||[]).find(q=>(q3.progress||[]).some(p=>p.questId===q.id&&p.status==='active'));
-  if(active)return en?`Your task, ${name(active.title,lang)||active.id}, is waiting. Check the notebook for your destination.`:`Việc ${name(active.title,lang)||active.id} đang chờ đấy. Mở sổ tay xem điểm đến nhá.`;
+  if(active)return en?`You’re working on ${name(active.title,lang)||active.id}. Check your notebook to see where to go next.`:`Việc ${name(active.title,lang)||active.id} đang chờ đấy. Mở sổ tay xem điểm đến nhá.`;
   if(quests.flowers<quests.FLOWER_GOAL)return en?'Fallen flamboyant flowers are scattered around the square. Pick up a few more.':'Quanh quảng trường có hoa phượng rơi đấy. Nhặt thêm mấy bông nhá.';
   if(!quests.food)return en?'Hungry? Try a nearby food stall.':'Ăn gì chưa? Ghé một hàng ăn gần đây thử xem.';
   if(quests.discovered.size<quests.LANDMARK_GOAL)return en?'Open the map to find more landmarks around town.':'Mở bản đồ tìm thêm địa danh nhé, quanh phố còn nhiều chỗ hay.';
@@ -72,16 +72,16 @@ function callScreen(host,ctx,who) {
   const end=(reason)=>{if(ended)return;ended=true;status.textContent=reason;callHistory.unshift({who:who.label||tr(ctx,'Cuộc gọi','Call'),reason,at:new Date().toLocaleTimeString(ctx.lang==='en'?'en-GB':'vi-VN')});callHistory=callHistory.slice(0,25);};
   if(who.busy){end(tr(ctx,'Máy bận','Busy'));return;}
   button(row,tr(ctx,'Từ chối','Decline'),()=>end(tr(ctx,'Đã từ chối','Declined')));
-  button(row,tr(ctx,'Nghe','Answer'),()=>{if(who.kind==='npc'){status.textContent=tr(ctx,'Đã kết nối','Connected');button(row,tr(ctx,'Kết thúc','End call'),()=>end(tr(ctx,'Đã kết thúc','Call ended')));}else end(tr(ctx,'Gọi thoại mở khi máy chủ hỗ trợ','Voice calls require server support'));});
-  setTimeout(()=>{if(!ended&&status.isConnected){if(who.kind==='npc')status.textContent=tr(ctx,'Đã kết nối','Connected');else end(tr(ctx,'Gọi thoại mở khi máy chủ hỗ trợ','Voice calls require server support'));}},1100);
+  button(row,tr(ctx,'Nghe','Answer'),()=>{if(who.kind==='npc'){status.textContent=tr(ctx,'Đã kết nối','Connected');button(row,tr(ctx,'Kết thúc','End call'),()=>end(tr(ctx,'Đã kết thúc','Call ended')));}else end(tr(ctx,'Máy chủ này chưa hỗ trợ gọi thoại.','This server does not yet support voice calls.'));});
+  setTimeout(()=>{if(!ended&&status.isConnected){if(who.kind==='npc')status.textContent=tr(ctx,'Đã kết nối','Connected');else end(tr(ctx,'Máy chủ này chưa hỗ trợ gọi thoại.','This server does not yet support voice calls.'));}},1100);
   setTimeout(()=>{if(!ended&&status.isConnected)end(tr(ctx,'Cuộc gọi nhỡ','Missed call'));},30000);
 }
 function contacts(host,ctx,onlineFriends=null) {
   host.replaceChildren();const groups=entries(ctx.game,ctx.solo,onlineFriends||[],ctx.lang);
   if(!ctx.solo&&onlineFriends===null&&typeof ctx.game?.net?.social?.http?.friends==='function')ctx.game.net.social.http.friends().then(r=>{if(host.isConnected&&r?.ok)contacts(host,ctx,r.friends||[]);}).catch(()=>{});
-  for(const [key,titleVi,titleEn] of [['friends','Bạn bè','Friends'],['club','Hội','Club'],['npcs','NPC đã gặp','People met']]) {
+  for(const [key,titleVi,titleEn] of [['friends','Bạn bè','Friends'],['club','Hội','Club'],['npcs','Người đã gặp','People met']]) {
     if(ctx.solo&&key!=='npcs')continue;
-    add(host,'h2',tr(ctx,titleVi,titleEn));const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?tr(ctx,'Hãy trò chuyện với người trong thành phố để lưu danh bạ.','Talk to people around town to add them to your contacts.'):tr(ctx,'Chưa có liên hệ.','No contacts yet.'),'phoneMuted');
+    add(host,'h2',tr(ctx,titleVi,titleEn));const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?tr(ctx,'Trò chuyện với ai trong phố, người ấy sẽ có tên ở đây.','People you talk to around town will appear here.'):tr(ctx,'Chưa có liên hệ.','No contacts yet.'),'phoneMuted');
     for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?tr(ctx,'Đang online','Online'):tr(ctx,'Ngoại tuyến','Offline'),'phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,tr(ctx,'Gọi','Call'),()=>{ctx.game?.resident?.signal('call:'+person.id);return ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person});}).dataset.coach='contact.'+person.id+'.call';if(!ctx.solo)button(actions,tr(ctx,'Nhắn','Message'),()=>ctx.openApp('messages',{who:person}));if(Number.isFinite(person.x))button(actions,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
       if(person.kind!=='npc'&&!ctx.solo){
         const target=person.kind==='player'?{friendNo:person.id}:{target:person.id};

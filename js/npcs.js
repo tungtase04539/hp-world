@@ -33,7 +33,7 @@ export function questNpcEntries(catalog, publicSpots, gameHour, features = {}) {
     seen.add(n.id);
     out.push({ id: n.id, x: spot.x, z: spot.z, face: spot.face ?? 0,
       scheme: QUEST_SCHEMES[out.length % QUEST_SCHEMES.length], name: n.name,
-      lines: [{ vi: 'Chào bạn. Mình có một câu chuyện nhỏ ở đây.', en: 'Hello. I have a small story to share here.' }],
+      lines: [{ vi: 'Ghé đây một lát nhé, có chuyện muốn hỏi.', en: 'Stop by for a moment. There’s something I wanted to ask.' }],
       quest3: true, hours: n.hours, hourRanges: n.hourRanges, afterHours: n.afterHours, requires: n.requires,
       active: schedule.open });
   }
@@ -62,8 +62,8 @@ export const NPC_DATA = [
     scheme: { shirt: 0xc0392b, shorts: 0x5b3256, skin: 0xe8b080, hat: 'nonla', backpack: 0 },
     name: { vi: 'Cô Ba — Quán bánh đa cua', en: 'Cô Ba — bánh đa cua stall' },
     lines: [
-      { vi: 'Cháu ơi, vào đây! Quán cô ngay bờ hồ Tam Bạc này bán bánh đa cua ngon nhất phố đấy. Chưa ăn bánh đa cua là chưa biết Hải Phòng đâu!', en: 'Come on over! My stall by Hồ Tam Bạc serves bánh đa cua (crab noodle soup). Try a bowl while you\'re in Hải Phòng!' },
-      { vi: 'Bát bánh đa cua ngon phải có sợi bánh đa đỏ đặc trưng, gạch cua đồng béo ngậy... Cháu có muốn thử nấu cùng cô không?', en: 'A true bowl needs the signature red noodles and rich field-crab paste... Want to try cooking with me?' },
+      { vi: 'Ăn gì chưa? Nồi bánh đa cua cô vừa nấu xong. Ngồi đây nhìn ra hồ cho mát.', en: 'Eaten yet? The crab noodle soup is just ready. Take a seat with a view of the lake.' },
+      { vi: 'Bánh đa đỏ với gạch cua đây. Bạn muốn thử nấu một bát cùng cô không?', en: 'Red noodles and field-crab paste, right here. Want to try making a bowl with me?' },
     ],
     action: 'minigame',
   },
@@ -72,9 +72,9 @@ export const NPC_DATA = [
     scheme: { shirt: 0xf0e6c8, shorts: 0x4a5568, skin: 0xd8a070, hat: 'nonla', backpack: 0 },
     name: { vi: 'Bác Tư — Xích lô', en: 'Mr. Tu — Cyclo driver' },
     lines: [
-      { vi: 'Ơ này du khách! Lên xích lô bác chở đi một vòng dải trung tâm không? Xe đậu ngay kia kìa.', en: 'Hey traveler! Fancy a cyclo ride around the central strip? It\'s parked right over there.' },
-      { vi: 'Bác chạy xích lô ba chục năm rồi. Hải Phòng đẹp nhất tháng 5, tháng 6 — mùa phượng nở đỏ trời. Người ta bảo hoa phượng là "lửa" của thành phố này đấy.', en: 'Thirty years on this cyclo. Hải Phòng is loveliest in May and June — flamboyant season paints the sky red. They say the flowers are this city\'s "fire".' },
-      { vi: 'Thấy hoa phượng phát sáng dọc phố không? Nhặt đủ {F} bông là có quà đấy, hehe!', en: 'See those glowing flowers along the streets? Collect all {F} and something nice happens, hehe!' },
+      { vi: 'Đi một vòng dải trung tâm không? Xích lô bác đậu ngay kia, ngồi ngắm phố cũng nhàn.', en: 'Fancy a turn around the central gardens? My cyclo’s just there. A comfortable way to watch the streets.' },
+      { vi: 'Bác đạp xe này ba chục năm rồi. Cứ tháng 5, tháng 6, phượng đỏ dọc đường. Đến mùa lại muốn đi chậm hơn.', en: 'Thirty years pedalling this cyclo. In May and June the roads fill with red flowers. Makes me want to slow down every time.' },
+      { vi: 'Hoa phượng sáng dọc phố kia kìa. Bạn nhặt đủ {F} bông thì có quà, cứ thong thả tìm.', en: 'See the glowing flowers along the streets? There’s a gift for collecting {F}. Take your time looking.' },
     ],
   },
   {
@@ -82,9 +82,9 @@ export const NPC_DATA = [
     scheme: { shirt: 0xf5f5f0, shorts: 0x24455f, skin: 0xd8a070, hat: 'cap', cap: 0x24455f, backpack: 0 },
     name: { vi: 'Thuyền trưởng Hải', en: 'Captain Hai' },
     lines: [
-      { vi: 'Chào cậu! Con thuyền này sẵn sàng ra khơi rồi. Cậu biết lái không? Cứ lên đi, nhấn E là chạy được!', en: 'Ahoy! This boat is ready to sail. Know how to steer? Hop on — press E and off you go!' },
-      { vi: 'Đây là Bến Bính. Chạy dọc sông Cấm mà ngắm cảng Hải Phòng với những cần cẩu, rồi vòng qua dưới cầu Hoàng Văn Thụ. Xa hơn — cửa biển, vịnh Lan Hạ, Cát Bà — để chuyến sau nhé!', en: 'This is Bến Bính pier. Cruise along the sông Cấm past the port cranes, then swing under Hoàng Văn Thụ bridge. Further out — the estuary, Lan Hạ bay, Cát Bà — that\'s for a later trip!' },
-      { vi: 'Sông Cấm nước chảy xiết, tàu lớn ra vào suốt ngày, cậu cứ đi chậm thôi. Nhìn bản đồ nhỏ mà đi cho khỏi lạc!', en: 'The sông Cấm runs fast and big ships come and go all day — take it easy. Follow the minimap so you don\'t get lost!' },
+      { vi: 'Thuyền sẵn rồi. Bạn muốn đi một đoạn không? Lên thuyền, nhấn E để cầm lái nhé.', en: 'The boat’s ready. Fancy a short trip? Step aboard and press E to take the helm.' },
+      { vi: 'Bến Bính đây. Dọc sông Cấm nhìn rõ cần cẩu cảng, đi tiếp là cầu Hoàng Văn Thụ. Cửa biển, Lan Hạ, Cát Bà thì để chuyến khác nhé.', en: 'This is Bến Bính. Along the Cấm River you’ll see the port cranes, then Hoàng Văn Thụ Bridge. The estuary, Lan Hạ and Cát Bà can wait for another trip.' },
+      { vi: 'Sông Cấm có tàu lớn ra vào, bạn đi chậm nhé. Xem bản đồ nhỏ để giữ đúng đường.', en: 'Big ships come through the Cấm River. Take it slowly and keep the minimap handy.' },
     ],
   },
   {
@@ -92,9 +92,9 @@ export const NPC_DATA = [
     scheme: { shirt: 0x6a8a5a, shorts: 0x4a4038, skin: 0xc89060, hat: 'nonla', backpack: 0 },
     name: { vi: 'Chú Sáu — Ngư dân Đồ Sơn', en: 'Mr. Sau — Đồ Sơn fisherman' },
     lines: [
-      { vi: 'Biển Đồ Sơn hôm nay đẹp quá ha! Chú vừa kéo lưới về, toàn tôm với ghẹ tươi roi rói.', en: 'Đồ Sơn sea is beautiful today! Just hauled in the nets — prawns and crabs, all fresh.' },
-      { vi: 'Thấy ngọn hải đăng ngoài kia không? Đảo Hòn Dấu đấy. Hơn trăm năm nay đèn chưa tắt đêm nào, dân biển tụi chú coi như mắt thần hộ mệnh.', en: 'See that lighthouse out there? Hòn Dấu island. Its light hasn\'t missed a night in a century — we sea folk call it our guardian eye.' },
-      { vi: 'Muốn ra đó thì bơi hơi xa đấy — lấy thuyền ở Bến Nghiêng ngay kia mà đi! Trên đồi sau lưng chú là biệt thự Bảo Đại, lên ngắm cảnh đẹp lắm.', en: 'Bit far to swim — take the boat at Bến Nghiêng pier right there! And up the hill behind me is Bảo Đại Villa, a great viewpoint.' },
+      { vi: 'Chú vừa kéo lưới về, có tôm với ghẹ đây. Đứng hóng gió một lát rồi chú mới dọn nốt.', en: 'Just brought the nets in—prawns and crabs today. Catching a bit of breeze before I finish sorting them.' },
+      { vi: 'Ngọn đèn ngoài kia là Hòn Dấu đấy. Đi biển về nhìn thấy đèn là chú biết gần tới nhà rồi.', en: 'That light out there is Hòn Dấu. When I see it coming back from sea, I know I’m nearly home.' },
+      { vi: 'Muốn ra Hòn Dấu thì đi thuyền ở Bến Nghiêng nhé. Còn trên đồi sau lưng chú là biệt thự Bảo Đại, từ đó nhìn được ra biển.', en: 'For Hòn Dấu, take a boat from Bến Nghiêng. Bảo Đại Villa is on the hill behind me, with a view out to sea.' },
     ],
   },
   {
@@ -102,9 +102,9 @@ export const NPC_DATA = [
     scheme: { shirt: 0x2ea08a, shorts: 0x4a4038, skin: 0xe8b080, hat: null, hair: 0x1a1210, backpack: 0 },
     name: { vi: 'Chị Thu — Người đảo Cát Bà', en: 'Ms. Thu — Cát Bà islander' },
     lines: [
-      { vi: 'Ôi, khách từ đất liền ra chơi! Chào mừng đến Cát Bà — hòn ngọc của vịnh Bắc Bộ đấy.', en: 'Oh, a visitor from the mainland! Welcome to Cát Bà — pearl of the Gulf of Tonkin.' },
-      { vi: 'Những dãy núi đá vôi ngoài kia là vịnh Lan Hạ. Chèo thuyền len giữa các đảo lúc hoàng hôn thì không gì bằng. Nước xanh như ngọc, lặng như gương.', en: 'Those limestone peaks out there are Lan Hạ bay. Nothing beats weaving between the islets at sunset — jade water, still as a mirror.' },
-      { vi: 'Trong rừng quốc gia còn loài voọc Cát Bà quý hiếm nhất thế giới, chỉ còn khoảng bảy chục con thôi. Người đảo tự hào lắm!', en: 'Our national park shelters the world\'s rarest langur — barely seventy left. We islanders are very proud of them!' },
+      { vi: 'Bạn từ đất liền ra à? Đi đường có mệt không, ngồi nghỉ đã.', en: 'Come over from the mainland? Tiring trip? Have a seat first.' },
+      { vi: 'Núi đá ngoài kia là phía vịnh Lan Hạ. Chiều ngồi nhìn nắng rút dần sau đảo, nhanh hết buổi lắm.', en: 'Those limestone islands are out towards Lan Hạ Bay. Watch the evening sun slip behind them and an afternoon soon goes.' },
+      { vi: 'Trong vườn quốc gia có voọc Cát Bà quý hiếm. Đi thăm rừng cứ giữ yên tĩnh, để chúng còn ở tự nhiên nhé.', en: 'The national park is home to the rare Cát Bà langur. Keep things quiet on a visit and give the wildlife its space.' },
     ],
   },
   {
@@ -112,8 +112,8 @@ export const NPC_DATA = [
     scheme: { shirt: 0xd87ca0, shorts: 0x5b3256, skin: 0xf0c090, hat: 'nonla', backpack: 0 },
     name: { vi: 'Bà Năm — Quán hoa', en: 'Mrs. Nam — Flower kiosk' },
     lines: [
-      { vi: 'Mua hoa đi cháu! Quán hoa này có từ năm 1944 đấy, bà ngồi bán ở đây từ thời con gái. À mà mùa này hoa đẹp nhất lại là hoa phượng trên cây kia kìa, bà có bán đâu.', en: 'Flowers, dear! These kiosks date from 1944 — I\'ve sold here since I was a girl. Though this season\'s prettiest blooms are the flamboyants on the trees — those I can\'t sell.' },
-      { vi: 'Hồi bà còn trẻ, cứ tan trường là nhặt cánh phượng ép vào trang vở. Cháu thử nhặt những bông hoa rơi quanh hồ xem — kỷ niệm đẹp lắm đấy.', en: 'When I was young we pressed fallen petals into our notebooks after school. Try gathering the fallen flowers around the lake — a lovely memory to keep.' },
+      { vi: 'Xem hoa không bạn? Bà bán ở Quán Hoa từ hồi còn trẻ. Mà hoa phượng đẹp trên cây kia thì bà chịu, không có trong giỏ đâu.', en: 'Care to look at the flowers? I’ve sold at Quán Hoa since I was young. Those lovely flamboyants up there, though—I haven’t got those in my basket.' },
+      { vi: 'Hồi đi học bà hay ép cánh phượng vào vở. Quanh hồ có hoa rơi đấy, bạn thích thì nhặt vài bông làm kỷ niệm.', en: 'At school I used to press flamboyant petals in my notebook. There are fallen flowers by the lake if you’d like a few to keep.' },
     ],
   },
 ];

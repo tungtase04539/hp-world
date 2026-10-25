@@ -26,7 +26,7 @@ function renderHome() {
   const hero=document.createElement('div');hero.className='phoneHero';
   const place=document.createElement('span');place.textContent=tr('Hải Phòng · hôm nay','Hải Phòng · today');
   const clock=document.createElement('strong');clock.id='phoneHeroClock';clock.textContent=game?.dayNight?.clockString||'08:00';
-  const line=document.createElement('small');line.textContent=tr('Đi một vòng phố Cảng nhé.','Take a stroll around the harbour city.');
+  const line=document.createElement('small');line.textContent=tr('Đi một vòng phố Cảng nhé.','Take a walk around the port city.');
   hero.append(place,clock,line);home.append(hero);
   for (const app of visiblePhoneApps()) {
     const button=document.createElement('button'); button.type='button';button.className='phoneTile';button.dataset.coach='app.'+app.id;button.setAttribute('aria-label',label(app));

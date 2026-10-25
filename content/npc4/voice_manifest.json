@@ -14,8 +14,8 @@
     {
       "role": "01",
       "base": "P1",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn uống ít đá hay nhiều đá?",
+      "en": "Would you like a little ice or plenty?",
       "clip": "npc4_role_01_work",
       "situation": "work"
     },
@@ -30,8 +30,8 @@
     {
       "role": "02",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn có muốn bớt rau không?",
+      "en": "Would you like fewer greens?",
       "clip": "npc4_role_02_work",
       "situation": "work"
     },
@@ -46,8 +46,8 @@
     {
       "role": "03",
       "base": "P1",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn ăn bánh đa đỏ hay bánh đa trắng?",
+      "en": "Would you like red or white noodles?",
       "clip": "npc4_role_03_work",
       "situation": "work"
     },
@@ -62,8 +62,8 @@
     {
       "role": "04",
       "base": "P1",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn chọn từng quả cũng được nhá.",
+      "en": "You can pick each piece yourself.",
       "clip": "npc4_role_04_work",
       "situation": "work"
     },
@@ -78,8 +78,8 @@
     {
       "role": "05",
       "base": "P6",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn thích bó màu dịu hay rực rỡ?",
+      "en": "Would you like soft or bright colours?",
       "clip": "npc4_role_05_work",
       "situation": "work"
     },
@@ -94,8 +94,8 @@
     {
       "role": "06",
       "base": "P1",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn cứ xem lá rồi chọn nhé.",
+      "en": "Have a look at the leaves before choosing.",
       "clip": "npc4_role_06_work",
       "situation": "work"
     },
@@ -110,8 +110,8 @@
     {
       "role": "07",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Mình gói kín rồi, bạn cầm phía quai.",
+      "en": "It is sealed. Hold it by the handles.",
       "clip": "npc4_role_07_work",
       "situation": "work"
     },
@@ -126,8 +126,8 @@
     {
       "role": "08",
       "base": "P6",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bàn sát cửa còn trống đấy.",
+      "en": "The table by the door is free.",
       "clip": "npc4_role_08_work",
       "situation": "work"
     },
@@ -142,8 +142,8 @@
     {
       "role": "09",
       "base": "P4",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Mở nhẹ tay nhé, gáy cuốn này yếu rồi.",
+      "en": "Easy with that one—the spine’s getting fragile.",
       "clip": "npc4_role_09_work",
       "situation": "work"
     },
@@ -158,8 +158,8 @@
     {
       "role": "10",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Mình thử lại ổ trước khi giao nhé.",
+      "en": "Let me test the lock before handing it over.",
       "clip": "npc4_role_10_work",
       "situation": "work"
     },
@@ -174,8 +174,8 @@
     {
       "role": "11",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Mình đợi ở chỗ đỗ cho gọn đường.",
+      "en": "I wait in the parking area to keep the road clear.",
       "clip": "npc4_role_11_work",
       "situation": "work"
     },
@@ -190,8 +190,8 @@
     {
       "role": "12",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Khoan, để mình so lại địa chỉ trên đơn.",
+      "en": "Hang on, let me check the address against the order.",
       "clip": "npc4_role_12_work",
       "situation": "work"
     },
@@ -206,24 +206,24 @@
     {
       "role": "13",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn muốn xuống chỗ nào thuận tiện?",
+      "en": "Where would be convenient to drop you off?",
       "clip": "npc4_role_13_work",
       "situation": "work"
     },
     {
       "role": "14",
       "base": "P3",
-      "vi": "Gió mát phết, đi một vòng không?",
-      "en": "Lovely breeze. Fancy a ride?",
+      "vi": "Ngồi xích lô đi một vòng không?",
+      "en": "Fancy a turn in the cyclo?",
       "clip": "npc4_role_14_greet",
       "situation": "greet"
     },
     {
       "role": "14",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn bước lên khi xe đứng yên nhé.",
+      "en": "Step aboard while the cyclo is still.",
       "clip": "npc4_role_14_work",
       "situation": "work"
     },
@@ -238,8 +238,8 @@
     {
       "role": "15",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Đợi xe dừng hẳn rồi hãy xuống nhá.",
+      "en": "Wait for the bus to stop before getting off.",
       "clip": "npc4_role_15_work",
       "situation": "work"
     },
@@ -254,8 +254,8 @@
     {
       "role": "16",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Xe đạp chở nhẹ, đi thong thả thôi.",
+      "en": "I keep the bicycle load light and ride slowly.",
       "clip": "npc4_role_16_work",
       "situation": "work"
     },
@@ -270,8 +270,8 @@
     {
       "role": "17",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Mũ bảo hộ mình cất gọn ở đây.",
+      "en": "I keep my hard hat here.",
       "clip": "npc4_role_17_work",
       "situation": "work"
     },
@@ -286,8 +286,8 @@
     {
       "role": "18",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Sợi dây này phơi khô rồi mới cất.",
+      "en": "I dry this rope before storing it.",
       "clip": "npc4_role_18_work",
       "situation": "work"
     },
@@ -302,8 +302,8 @@
     {
       "role": "19",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Lên boong nhớ vịn tay cho chắc nhá.",
+      "en": "Hold the rail firmly on deck.",
       "clip": "npc4_role_19_work",
       "situation": "work"
     },
@@ -318,8 +318,8 @@
     {
       "role": "20",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Áo phao vừa người thì mặc dễ chịu hơn.",
+      "en": "A well-fitted life jacket is more comfortable.",
       "clip": "npc4_role_20_work",
       "situation": "work"
     },
@@ -334,8 +334,8 @@
     {
       "role": "21",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Ghế chờ bên này còn chỗ đấy.",
+      "en": "There are seats available in this waiting area.",
       "clip": "npc4_role_21_work",
       "situation": "work"
     },
@@ -350,8 +350,8 @@
     {
       "role": "22",
       "base": "P6",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn cần hỏi chỗ tiếp đón à?",
+      "en": "Are you looking for reception?",
       "clip": "npc4_role_22_work",
       "situation": "work"
     },
@@ -366,8 +366,8 @@
     {
       "role": "23",
       "base": "P6",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Soạn bài xong mới nhớ hết phấn. Lại phải tìm hộp khác.",
+      "en": "Lesson’s ready, and now I remember we’re out of chalk. Time to find another box.",
       "clip": "npc4_role_23_work",
       "situation": "work"
     },
@@ -382,8 +382,8 @@
     {
       "role": "24",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bình nước này mình mang theo mỗi ngày.",
+      "en": "I bring this water bottle every day.",
       "clip": "npc4_role_24_work",
       "situation": "work"
     },
@@ -398,8 +398,8 @@
     {
       "role": "25",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Chừa lối này một chút nhé, còn người đi qua.",
+      "en": "A little room here, please. People need to get through.",
       "clip": "npc4_role_25_work",
       "situation": "work"
     },
@@ -414,8 +414,8 @@
     {
       "role": "26",
       "base": "P1",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Chỗ mới lau còn ướt, bạn bước chậm nhá.",
+      "en": "The freshly mopped floor is wet. Walk slowly.",
       "clip": "npc4_role_26_work",
       "situation": "work"
     },
@@ -430,8 +430,8 @@
     {
       "role": "27",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Mình tắt máy rồi mới kiểm xe.",
+      "en": "I turn the engine off before checking the bike.",
       "clip": "npc4_role_27_work",
       "situation": "work"
     },
@@ -446,8 +446,8 @@
     {
       "role": "28",
       "base": "P1",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Đường gấu này mình khâu lại cho gọn.",
+      "en": "I am tidying up this hem.",
       "clip": "npc4_role_28_work",
       "situation": "work"
     },
@@ -462,8 +462,8 @@
     {
       "role": "29",
       "base": "P6",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn muốn chụp ngang hay dọc?",
+      "en": "Would you like a landscape or portrait shot?",
       "clip": "npc4_role_29_work",
       "situation": "work"
     },
@@ -478,8 +478,8 @@
     {
       "role": "30",
       "base": "P6",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Mình chơi nhỏ thôi, bên kia còn người chuyện trò.",
+      "en": "I’ll keep it soft. People are talking over there.",
       "clip": "npc4_role_30_work",
       "situation": "work"
     },
@@ -510,8 +510,8 @@
     {
       "role": "32",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn ghi rõ địa chỉ giúp mình nhá.",
+      "en": "Please write the address clearly.",
       "clip": "npc4_role_32_work",
       "situation": "work"
     },
@@ -526,8 +526,8 @@
     {
       "role": "33",
       "base": "P7",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Cháu đứng rộng chỗ một chút nhé.",
+      "en": "Leave yourself a little space.",
       "clip": "npc4_role_33_work",
       "situation": "work"
     },
@@ -535,7 +535,7 @@
       "role": "34",
       "base": "P8",
       "vi": "Bài nhóm xong rồi, chill tí nhá.",
-      "en": "Our group project looks good. Wait a moment.",
+      "en": "Group project done. Time for a little break.",
       "clip": "npc4_role_34_greet",
       "situation": "greet"
     },
@@ -543,7 +543,7 @@
       "role": "34",
       "base": "P8",
       "vi": "Nhóm mình có vibe vui phết nhá.",
-      "en": "Brilliant. We can finish tomorrow.",
+      "en": "Our group has such a fun feel.",
       "clip": "npc4_role_34_work",
       "situation": "work"
     },
@@ -574,8 +574,8 @@
     {
       "role": "36",
       "base": "P1",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Túi nhỏ mà mang đủ thứ lặt vặt nhể.",
+      "en": "This little bag holds all sorts of things.",
       "clip": "npc4_role_36_work",
       "situation": "work"
     },
@@ -590,8 +590,8 @@
     {
       "role": "37",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Bạn biết chỗ nào ngồi nghỉ gần đây?",
+      "en": "Do you know a nearby place to sit?",
       "clip": "npc4_role_37_work",
       "situation": "work"
     },
@@ -606,8 +606,8 @@
     {
       "role": "38",
       "base": "P6",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Dây giày buộc gọn rồi mới chạy nhé.",
+      "en": "Tie your laces securely before running.",
       "clip": "npc4_role_38_work",
       "situation": "work"
     },
@@ -622,8 +622,8 @@
     {
       "role": "39",
       "base": "P3",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Mình tưới vừa thôi cho đất đỡ úng.",
+      "en": "I water lightly to avoid soaking the soil.",
       "clip": "npc4_role_39_work",
       "situation": "work"
     },
@@ -638,8 +638,8 @@
     {
       "role": "40",
       "base": "P2",
-      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
-      "en": "Just a moment. I will be done soon.",
+      "vi": "Thích ngồi ngắm mái thuyền ngoài xa.",
+      "en": "I like watching the roofs of the boats in the distance.",
       "clip": "npc4_role_40_work",
       "situation": "work"
     }

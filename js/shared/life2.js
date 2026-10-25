@@ -1,7 +1,7 @@
 // Stable IDs for LD-QUAN/C2: fish inventory is keyed by these values.
 export const FISH = Object.freeze([
   {id:'fish_ca_doi',vi:'Cá đối',en:'Mullet',description:'Hay theo con nước lợ vào cửa sông, thân bạc và bơi thành đàn.',descriptionEn:'A silver fish that follows the brackish tide into river mouths in shoals.',price:1800},
-  {id:'fish_ca_ro_phi',vi:'Cá rô phi',en:'Tilapia',description:'Loài cá nước ngọt quen thuộc, sống được ở đoạn sông nước pha.',descriptionEn:'A familiar freshwater fish that can live where river water mixes.',price:1400},
+  {id:'fish_ca_ro_phi',vi:'Cá rô phi',en:'Tilapia',description:'Loài cá nước ngọt quen thuộc, sống được cả ở đoạn sông nước lợ.',descriptionEn:'A familiar freshwater fish that can also live in brackish river water.',price:1400},
   {id:'fish_ca_chep',vi:'Cá chép',en:'Carp',description:'Cá sông khỏe, thích tìm thức ăn ở vùng nước lặng ven bờ.',descriptionEn:'A hardy river fish that feeds in quiet water along the bank.',price:2200},
   {id:'fish_ca_bong',vi:'Cá bống',en:'Goby',description:'Con cá nhỏ thường bám đáy, hay gặp ở đoạn nước lợ.',descriptionEn:'A small bottom dweller often found in brackish stretches.',price:1600},
 ]);

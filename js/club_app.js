@@ -17,26 +17,26 @@ const errors={
  insufficient_funds:['Ví chưa đủ tiền.','Not enough money.'],insufficient_fund:['Quỹ hội chưa đủ.','Club fund is too low.'],
  donation_earned_only:['Chỉ góp phần tiền đã kiếm từ nghề và nhiệm vụ nhé. Tiền khởi đầu không góp quỹ được.','Only money earned from jobs and quests can be contributed. Starter grants cannot enter the fund.'],
  link_required:['Liên kết tài khoản để vào xếp hạng và mic hội nhé.','Link your account for ranked events and club voice.'],
- voice_unavailable:['Mic hội mở khi máy chủ hỗ trợ.','Club voice opens when supported by the server.'],
+ voice_unavailable:['Máy chủ này chưa hỗ trợ mic Hội.','Club voice chat is not available on this server.'],
  ranked_eligibility:['Liên kết tài khoản để tính xếp hạng nhé.','Link your account for ranked events.'],
  checkpoint_range:['Đến đúng điểm hẹn rồi hãy xác nhận nhé.','Reach the meeting point first.'],
- role_required:['Việc này cần chức vụ cao hơn.','A higher club role is required.'],
+ role_required:['Bạn chưa có quyền làm việc này trong Hội.','Your club role does not have permission for this action.'],
  club_full:['Hội đủ người rồi, chờ nâng cấp nhé.','The club is full. An upgrade opens more places.'],
  leader_active:['Hội trưởng vẫn đang ở phố hoặc chưa vắng đủ 14 ngày.','The leader is online or has been away for less than 14 days.'],
- successor_required:['Quyền sẽ tới người có chức và thâm niên phù hợp trong hội.','Succession goes to an eligible member by role and seniority.'],
+ successor_required:['Người tiếp quản phải đáp ứng điều kiện về chức vụ và thời gian tham gia Hội.','The successor must meet the requirements for club rank and length of membership.'],
  vehicle_required:['Lên xe rồi hãy vào đường đua nhé.','Get on a vehicle before joining the race.'],
  free_chat_required:['Chữ tự do chưa mở cho tài khoản này.','Free text chat is not unlocked for this account.'],
- gather_together:['Rủ thêm một người trong hội tới cùng nhé.','Bring another club member to the same meeting point.'],
+ gather_together:['Cần thêm một người cùng Hội ở điểm hẹn nhé.','One more club member needs to be at the meeting point.'],
  event_closed:['Chưa đến giờ hoặc buổi này đã kết thúc rồi.','This event has not started or has already ended.'],
  points_required:['Hội cần thêm điểm trước khi nâng cấp.','The club needs more points before upgrading.'],
  in_game_photo_required:['Chọn ảnh đã chụp trong game và thuộc tài khoản nhé.','Choose an in-game photo owned by your account.'],
- photo_unavailable:['Ảnh dự thi mở khi máy chủ nối chế độ chụp ảnh nhé.','Contest photos open when the server connects in-game captures.'],
- text_filtered:['Sửa tên hoặc lời nhắn cho gọn, thân thiện nhé.','Please choose a friendly name or message.'],
+ photo_unavailable:['Máy chủ này chưa hỗ trợ dùng ảnh chụp trong game để dự thi.','This server does not yet support in-game photos for contest entries.'],
+ text_filtered:['Tên hoặc lời nhắn có từ chưa dùng được. Sửa lại rồi thử nhé.','The name or message contains wording that cannot be used. Please edit it and try again.'],
  badge_color_locked:['Màu này mở khi hội lên cấp cao hơn.','This colour unlocks at a higher club level.'],
  rate_limited:['Chờ một chút rồi làm tiếp nhé.','Wait a moment and try again.'],
 };
 const reminders=new Set();let clubBadgeCount=0;
-function remind(state,ctx,root,en){for(const event of state.events||[]){if(event.club_id!==state.member?.club_id&&event.opponent!==state.member?.club_id)continue;const delta=Date.parse(event.starts_at)-state.serverAt;if(delta<0||delta>120000||reminders.has(event.id))continue;reminders.add(event.id);if(reminders.size>200)reminders.delete(reminders.values().next().value);const a=CLUB_ACTIVITIES.find(a=>a.id===event.kind),body=en?`${a?.en}: meeting in two minutes.`:`${a?.vi}: sắp đến giờ hẹn rồi nhé.`;clubBadgeCount++;if(ctx.notify)ctx.notify({app:'club',title:en?'Club':'Hội',body,action:{app:'club'}});else if(root)toast(root,body);}}
+function remind(state,ctx,root,en){for(const event of state.events||[]){if(event.club_id!==state.member?.club_id&&event.opponent!==state.member?.club_id)continue;const delta=Date.parse(event.starts_at)-state.serverAt;if(delta<0||delta>120000||reminders.has(event.id))continue;reminders.add(event.id);if(reminders.size>200)reminders.delete(reminders.values().next().value);const a=CLUB_ACTIVITIES.find(a=>a.id===event.kind),body=en?`${a?.en}: starting within the next two minutes.`:`${a?.vi}: sắp đến giờ hẹn rồi nhé.`;clubBadgeCount++;if(ctx.notify)ctx.notify({app:'club',title:en?'Club':'Hội',body,action:{app:'club'}});else if(root)toast(root,body);}}
 function stylesheet(){if(document.querySelector('link[data-club-css]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('../css/club.css',import.meta.url);l.dataset.clubCss='';document.head.append(l);}
 export function mountClub(container,ctx={}) {
  stylesheet();container.classList.add('pc-kit','club-app');
@@ -70,7 +70,7 @@ export function mountClub(container,ctx={}) {
  function render(){
   const focus=container.contains(document.activeElement);if(focus&&document.activeElement.matches('input,select,textarea'))return;
   container.replaceChildren();const h=make('header');h.className='club-header';h.append(icon('club'));make('h2',tr('Hội phố mình','Our street clubs'),h);
-  if(pending){make('p',tr('Có lượt chưa rõ kết quả. Gửi lại cùng mã trước khi làm việc mới.','A request has an uncertain result. Retry it before starting another action.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);}
+  if(pending){make('p',tr('Chưa biết lượt vừa rồi đã xong chưa. Bấm Gửi lại lượt này trước khi làm việc khác nhé.','We don’t know whether that action finished. Tap Retry this request before doing anything else.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);}
   const title=state.loadout?.find(x=>x.slot==='title');if(title)make('p',clubItemLabel(title.item_id,en),h);
   const c=state.clubs.find(c=>c.id===state.member?.club_id), m=state.member;
   if(c){emblem(c.badge,h);make('p',`${c.name} · ${tr('Cấp','Level')} ${c.level} · ${state.members.length}/${capacity(c.level)}`,h);make('p',`${tr('Công trạng','Merit')}: ${state.merit} · ${tr('Quỹ','Fund')}: ${c.fund}`,h);}
@@ -146,10 +146,10 @@ export function mountClub(container,ctx={}) {
     btn(r,tr('Chốt kết quả khi hết giờ','Settle after closing'),()=>act('settle',{eventId:ev.id}));
    }
   } else if(tab==='ranking') {
-   make('h3',`${tr('Mùa','Season')} ${state.season} · ${tr('2 tuần','2 weeks')}`);make('p',tr('Giữ tiến độ qua bản chính. Thưởng mùa là cúp trụ sở và danh hiệu.','Progress carries into release. Season rewards are trophies and titles.'));
+   make('h3',`${tr('Mùa','Season')} ${state.season} · ${tr('2 tuần','2 weeks')}`);make('p',tr('Tiến độ của bạn được giữ khi chuyển sang bản chính thức. Phần thưởng mùa gồm cúp đặt ở trụ sở và danh hiệu.','Your progress carries over to the full release. Season rewards include a trophy for your headquarters and a title.'));
    for(const [i,r]of state.ranking.entries()){const e=card(`${i+1}. ${r.name}`);emblem(r.badge,e);make('p',`${r.score} ${tr('điểm','points')}`,e);}
   } else if(tab==='chat') {
-   make('p',tr('Chuyện trong hội thôi nhé. Tin chat tự mất sau 10 phút.','Keep it friendly. Chat expires after 10 minutes.'));
+   make('p',tr('Trò chuyện trong Hội nhé. Tin nhắn tự mất sau 10 phút.','Chat with your club here. Messages disappear after 10 minutes.'));
    for(const message of state.messages||[])make('p',message.text);
    const message=field(container,tr('Nhắn anh em','Message your club'));message.maxLength=240;btn(container,tr('Gửi','Send'),()=>act('chat',{text:message.value}));btn(container,tr('Vào mic hội','Join club voice'),()=>act('mic'));
   }

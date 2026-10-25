@@ -172,7 +172,7 @@
       },
       "summary": {
         "vi": "Chị Thảo chưa trao được bó hoa giấy. Trang số 3 chỉ tới nhiều người nhận hơn chị nghĩ.",
-        "en": "Ms. Thao cannot find a recipient for a paper bouquet. Page 3 suggests she has been looking for too few."
+        "en": "Ms. Thao has set a paper bouquet aside, unsure who should receive it. Page 3 suggests the flowers are meant for more people than she thought."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -323,7 +323,7 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bảng Chợ Sắt lấy sơ đồ chỗ ngồi bác Lộc nhờ giữ. Mang về so với hình ghế trong sổ; giữ lối chợ thông thoáng.",
+            "vi": "Ghé bảng Chợ Sắt lấy sơ đồ chỗ ngồi chú Lộc nhờ giữ. Mang về so với hình ghế trong sổ; giữ lối chợ thông thoáng.",
             "en": "Collect the seating sketch at the market board for Mr. Loc. Compare it with the book’s bench sketch and keep the market path clear."
           }
         },
@@ -359,8 +359,8 @@
         "en": "The brass clip"
       },
       "summary": {
-        "vi": "Bác Trực nhận nét mực nhưng chưa thấy chiếc kẹp. Một mẩu đồng cong giữ lời giải về gáy sổ.",
-        "en": "Mr. Truc recognizes his ink but cannot find his clip. A bent piece of brass explains the book’s loose spine."
+        "vi": "Bác Trực nhận ra nét mực của mình nhưng chưa tìm thấy chiếc kẹp. Mẩu đồng cong ấy giúp bác nhớ chuyện gáy sổ.",
+        "en": "Mr. Truc recognizes his own ink but cannot find the clip. The bent piece of brass helps him remember the book’s loose spine."
       },
       "giver": {
         "npcId": "truc_so"
@@ -405,7 +405,7 @@
           },
           "text": {
             "vi": "Mang bản chép lời nhắn trong giỏ tới bảng công cộng trước Nhà thờ lớn. Đặt đúng ngăn rồi về báo bác Trực, không giao cho người qua đường.",
-            "en": "Take the basket note copy to the public board outside the cathedral. Leave it in its marked slot, then report to Mr. Truc."
+            "en": "Take the copy of the basket note to the public board outside the cathedral. Leave it in the right slot, then report to Mr. Truc. Do not hand it to a passer-by."
           }
         },
         {
@@ -440,8 +440,8 @@
         "en": "The empty box"
       },
       "summary": {
-        "vi": "Chìa khóa ở bác Trực nhưng hộp trống. Gói giấy mang tới Bảo tàng giúp bác đọc lại việc mình đã quên.",
-        "en": "Mr. Truc has the key, yet the box is empty. A parcel delivered to the museum recovers his own forgotten note."
+        "vi": "Bác Trực vẫn giữ chìa khóa, nhưng hộp sổ lại trống. Gói giấy gửi tới Bảo tàng có lời ghi giúp bác nhớ lại.",
+        "en": "Mr. Truc has the key, but the box is empty. A parcel delivered to the museum contains a note that helps him remember."
       },
       "giver": {
         "npcId": "truc_so"
@@ -470,7 +470,7 @@
           "kind": "deliver",
           "text": {
             "vi": "Mang gói bìa tới Bảo tàng; ở điểm giao, xem bản chép phiếu giữ trang kèm trong gói.",
-            "en": "Deliver the lining parcel at the museum and examine the copied page-custody slip enclosed with it."
+            "en": "Deliver the parcel of lining paper to the museum. At the drop-off point, read the enclosed copy of the note listing who is keeping each page."
           },
           "target": {
             "landmarkId": "museum",
@@ -787,8 +787,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi cô Mận về phong bì kẹp trang 8, rồi tìm mẫu chỉ bác Nghiêm nhắn tới.",
+            "en": "Ask Ms. Man about the envelope on page 8 and the thread sample Nghiem mentioned."
           }
         },
         {
@@ -811,8 +811,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
-            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
+            "vi": "Gặp bác Trực ở Chợ Sắt, đọc lời nhắn bác Nghiêm gửi rồi chọn cách giữ chiếc cúc và sợi chỉ.",
+            "en": "Meet Truc at Chợ Sắt, read Nghiem’s note and choose how to keep the button and thread."
           }
         }
       ],
@@ -837,7 +837,7 @@
       },
       "summary": {
         "vi": "Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.",
-        "en": "Hang Kenh · Mr. Truc holds Mr. Nghiem’s notebook and asks you to take a button sample to the public board."
+        "en": "Hàng Kênh · Mr. Truc is keeping the notebooks Mr. Nghiem sent. He asks you to take a button sample to the board outside Đình Hàng Kênh."
       },
       "giver": {
         "npcId": "truc_so"
@@ -857,8 +857,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi bác Trực chuyện hai màu chỉ trong mẫu bác Nghiêm gửi.",
+            "en": "Ask Truc about the two thread colours in Nghiem’s sample."
           }
         },
         {
@@ -881,8 +881,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
-            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
+            "vi": "Về bác Trực ở Chợ Sắt, đọc lời bác Nghiêm rồi chọn cách giữ mẫu chỉ vàng.",
+            "en": "Return to Truc at Chợ Sắt, read Nghiem’s words and choose how to keep the yellow-thread sample."
           }
         }
       ],
@@ -903,11 +903,11 @@
       "phase": "personal",
       "title": {
         "vi": "Áo vá để mặc tiếp",
-        "en": "A coat to wear again"
+        "en": "A shirt to wear again"
       },
       "summary": {
-        "vi": "Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.",
-        "en": "Hang Kenh · Mr. Truc holds Mr. Nghiem’s notebook and asks you to take a button sample to the public board."
+        "vi": "Hàng Kênh · Bác Nghiêm nhờ chụp chiếc cúc áo. Bác Trực đang phân vân có nên đưa cả đường vá vào ảnh.",
+        "en": "Hàng Kênh · Mr. Nghiem wants a photograph of the shirt button. Mr. Truc is unsure whether to include the patch in the picture."
       },
       "giver": {
         "npcId": "truc_so"
@@ -927,8 +927,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Gặp bác Trực xem lời nhờ chụp cúc áo và đường vá.",
+            "en": "See Truc about the request to photograph the button and patch."
           }
         },
         {
@@ -951,8 +951,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu tới bác Trực ở Chợ Sắt, đọc trang sổ bác Nghiêm gửi rồi chọn cách giữ kỷ vật.",
-            "en": "Take the sample to Mr. Truc at the market, read Mr. Nghiem’s page and choose how to keep the keepsake."
+            "vi": "Về bác Trực ở Chợ Sắt, đọc trang bác Nghiêm gửi rồi chọn cách giữ ảnh đường vá.",
+            "en": "Return to Truc at Chợ Sắt, read Nghiem’s page and choose how to keep the patch photo."
           }
         }
       ],
@@ -976,8 +976,8 @@
         "en": "The cup facing inward"
       },
       "summary": {
-        "vi": "Tam Bạc · Chiếc cốc quay vào trong. Theo nét đèn trong cuốn sổ.",
-        "en": "Tam Bạc · The cup facing inward. Follow the lamp in the book."
+        "vi": "Tam Bạc · Yến giữ chiếc cốc mẻ để chặn giấy. Hình quai cốc trên trang 10 khiến bạn ấy muốn xem lại cách xếp khay.",
+        "en": "Tam Bạc · Yen keeps a chipped cup as a paperweight. A cup handle drawn on page 10 makes her reconsider the tray layout."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -997,8 +997,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi Yến vì sao giữ chiếc cốc mẻ dưới khay.",
+            "en": "Ask Yen why she keeps the chipped cup beneath the tray."
           }
         },
         {
@@ -1009,8 +1009,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc Yến gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for Yen’s cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Nhặt mẫu hình cốc Yến gửi ở bảng tin công cộng trước Nhà thờ lớn. Chừa lối cho người ra vào nhé.",
+            "en": "Collect Yen’s cup sample at the public noticeboard outside the cathedral. Keep the entrance clear."
           }
         },
         {
@@ -1021,8 +1021,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Yến, đọc mặt sau rồi chọn cách giữ chiếc cốc và lời nhắn về quai cầm.",
+            "en": "Return to Yen, read the back and choose how to keep the cup and handle note."
           }
         }
       ],
@@ -1046,8 +1046,8 @@
         "en": "A dry place on the table"
       },
       "summary": {
-        "vi": "Tam Bạc · Một chỗ khô trên bàn. Theo nét đèn trong cuốn sổ.",
-        "en": "Tam Bạc · A dry place on the table. Follow the lamp in the book."
+        "vi": "Tam Bạc · Một góc giấy bị ướt. Yến nhờ bạn đọc dòng cuối trước khi quyết định có chép sang tờ mới không.",
+        "en": "Tam Bạc · A corner of the paper is wet. Yen asks you to read the last line before deciding whether to copy it onto a new sheet."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -1067,8 +1067,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Ghé Yến xem tờ giấy vừa bị nước làm ướt một góc.",
+            "en": "See Yen about the paper with a wet corner."
           }
         },
         {
@@ -1079,8 +1079,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc Yến gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for Yen’s cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Mang mẫu tới bảng tin công cộng trước Nhà thờ lớn, đối chiếu mẫu hình cốc Yến gửi. Chừa lối cho người ra vào nhé.",
+            "en": "Take the sample to the public noticeboard outside the cathedral and compare it with Yen’s cup sample. Keep the entrance clear."
           }
         },
         {
@@ -1091,8 +1091,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Yến đọc dòng cuối, chọn cách giữ khoanh nước cùng lời nhắn.",
+            "en": "Return to Yen, read the last line and choose how to keep the ring with its note."
           }
         }
       ],
@@ -1116,8 +1116,8 @@
         "en": "Cups need not match"
       },
       "summary": {
-        "vi": "Tam Bạc · Cốc không cần thành bộ. Theo nét đèn trong cuốn sổ.",
-        "en": "Tam Bạc · Cups need not match. Follow the lamp in the book."
+        "vi": "Tam Bạc · Yến mượn ba chiếc cốc để vẽ trang 11. Tô cùng màu thì gọn, nhưng đến lúc trả lại khó nhận ra cốc của ai.",
+        "en": "Tam Bạc · Yen borrowed three cups to draw on page 11. One colour looks tidy, but makes it hard to tell whose cup is whose when returning them."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -1137,8 +1137,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi Yến về ba chiếc cốc mượn để vẽ trang 11.",
+            "en": "Ask Yen about the three borrowed cups on page 11."
           }
         },
         {
@@ -1149,8 +1149,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin công cộng trước Nhà thờ lớn, xem bản sao hình cốc Yến gửi; giữ lối vào thông thoáng. Đọc bảng thay ảnh cũng được.",
-            "en": "Visit the public board outside the cathedral for Yen’s cup sketch. Keep the entrance clear. Reading can replace a photo."
+            "vi": "Chụp mẫu hình cốc Yến gửi ở bảng tin công cộng trước Nhà thờ lớn, hoặc đọc bảng thay ảnh. Chừa lối cho người ra vào nhé.",
+            "en": "Photograph Yen’s cup sample at the public noticeboard outside the cathedral, or read the board instead. Keep the entrance clear."
           }
         },
         {
@@ -1161,8 +1161,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Yến đọc tên sau tờ mẫu, chọn cách giữ ba màu cốc.",
+            "en": "Return to Yen, read the names on the back and choose how to keep the three cup colours."
           }
         }
       ],
@@ -1186,8 +1186,8 @@
         "en": "The spare flower tie"
       },
       "summary": {
-        "vi": "Cầu Đất · Dây buộc còn thừa. Theo nét đèn trong cuốn sổ.",
-        "en": "Cầu Đất · The spare flower tie. Follow the lamp in the book."
+        "vi": "Cầu Đất · Thảo giữ lại đoạn dây ngắn ở trang 12. Tấm thiệp nhỏ đang cần một sợi buộc không che chữ.",
+        "en": "Cầu Đất · Thao saved the short tie on page 12. A small card needs a tie that leaves the writing visible."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1207,8 +1207,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi Thảo xem đoạn dây ngắn trên trang 12 còn buộc được gì.",
+            "en": "Ask Thao what the short tie on page 12 might hold."
           }
         },
         {
@@ -1219,8 +1219,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp Thảo gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for Thao’s card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Nhặt mẫu thiệp Thảo gửi ở bảng tin ga Hải Phòng. Chừa lối cho người ra vào nhé.",
+            "en": "Collect Thao’s card sample at the Hải Phòng Station noticeboard. Keep the entrance clear."
           }
         },
         {
@@ -1231,8 +1231,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Thảo đọc mặt sau, chọn cách cất đoạn dây buộc thiệp.",
+            "en": "Return to Thao, read the back and choose how to keep the card tie."
           }
         }
       ],
@@ -1256,8 +1256,8 @@
         "en": "The unsigned card"
       },
       "summary": {
-        "vi": "Cầu Đất · Tờ thiệp để trống tên. Theo nét đèn trong cuốn sổ.",
-        "en": "Cầu Đất · The unsigned card. Follow the lamp in the book."
+        "vi": "Cầu Đất · Thảo định hỏi tên người gửi tấm thiệp. Mặt trong còn một lời nhắn chưa đọc.",
+        "en": "Cầu Đất · Thao plans to ask who sent the card. There is still a note inside to read."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1277,8 +1277,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Hỏi Thảo về tấm thiệp còn để trống tên người gửi.",
+            "en": "Ask Thao about the card with no sender’s name."
           }
         },
         {
@@ -1289,8 +1289,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp Thảo gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for Thao’s card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Mang mẫu tới bảng tin ga Hải Phòng, đối chiếu mẫu thiệp Thảo gửi. Chừa lối cho người ra vào nhé.",
+            "en": "Take the sample to the Hải Phòng Station noticeboard and compare it with Thao’s card sample. Keep the entrance clear."
           }
         },
         {
@@ -1301,8 +1301,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Thảo đọc mặt trong thiệp, chọn cách giữ chỗ cho người viết tiếp.",
+            "en": "Return to Thao, read inside the card and choose how to leave space for another writer."
           }
         }
       ],
@@ -1326,8 +1326,8 @@
         "en": "A lamp on the last page"
       },
       "summary": {
-        "vi": "Cầu Đất · Đèn ở trang cuối. Theo nét đèn trong cuốn sổ.",
-        "en": "Cầu Đất · A lamp on the last page. Follow the lamp in the book."
+        "vi": "Cầu Đất · Trang cuối vẫn hở một nét đèn. Thảo định nối lại, nhưng còn lời nhắn trên tấm thiệp ở ga.",
+        "en": "Cầu Đất · The lamp on the last page still has a gap. Thao plans to join it up, but there is a note on the card at the station."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1347,8 +1347,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bàn tin, nghe chuyện trang sổ tiếp theo.",
-            "en": "Visit the desk and hear about the next page."
+            "vi": "Gặp Thảo xem nét đèn còn hở ở trang cuối.",
+            "en": "See Thao about the lamp’s gap on the last page."
           }
         },
         {
@@ -1359,8 +1359,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Tới bảng tin ga Hải Phòng, xem bản sao thiệp Thảo gửi cho khách mới. Nhặt mẫu hoặc đọc bảng thay ảnh theo bước đang hiện.",
-            "en": "Visit the Hai Phong station board for Thao’s card copy for new arrivals. Collect the sample or read the board as the current step asks."
+            "vi": "Chụp mẫu thiệp Thảo gửi ở bảng tin ga Hải Phòng, hoặc đọc bảng thay ảnh. Chừa lối cho người ra vào nhé.",
+            "en": "Photograph Thao’s card sample at the Hải Phòng Station noticeboard, or read the board instead. Keep the entrance clear."
           }
         },
         {
@@ -1371,8 +1371,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Quay lại bàn tin, đọc mặt sau rồi chọn cách giữ kỷ vật.",
-            "en": "Return, read the reverse and choose how to keep the keepsake."
+            "vi": "Về Thảo đọc lời cuối, chọn cách giữ lối hở trong hình đèn.",
+            "en": "Return to Thao, read the last note and choose how to keep the lamp’s opening."
           }
         }
       ],

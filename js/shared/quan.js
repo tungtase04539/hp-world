@@ -13,14 +13,14 @@ const ROAD_WIDTH={p:13,s:10,t:8,r:5.5,w:3.5};
 const nearbyRoads=ROADS_DT.flatMap(r=>r.pts.slice(1).map((b,i)=>({a:r.pts[i],b,c:r.c}))).filter(r=>
  Math.min(r.a[0],r.b[0])<-1035&&Math.max(r.a[0],r.b[0])>-1080&&Math.min(r.a[1],r.b[1])<245&&Math.max(r.a[1],r.b[1])>175);
 export const DISHES=[
- ['banh_da_cua','Bánh đa cua','Crab noodle soup','Sợi bánh đa đỏ gặp cua đồng, rau thơm và chút nước dùng ngọt. Bát nóng thế này, đi phố mới đã.','Red rice noodles meet field crab and herbs in a warm, gentle broth.',4500,1500],
- ['banh_mi_cay','Bánh mì cay','Spicy baguette','Ổ bánh nhỏ giòn rụm, thêm pa tê và chút cay cho đúng nếp ăn vội đất Cảng.','A crisp little baguette with pâté and a bright kick of chilli.',2500,700],
- ['nem_cua_be','Nem cua bể','Crab spring rolls','Miếng nem vuông vàng giòn, nhân cua thơm; ngồi ghế thấp ăn chậm một chút nhé.','Square, golden rolls filled with crab, best enjoyed slowly on a low stool.',6000,2000],
+ ['banh_da_cua','Bánh đa cua','Crab noodle soup','Bánh đa đỏ, cua đồng, rau thơm trong bát nước dùng nóng. Ngồi xuống ăn đã, chuyện đi phố tính sau.','Red rice noodles, field crab and herbs in hot broth. Sit down for a bowl; the walk can wait.',4500,1500],
+ ['banh_mi_cay','Bánh mì cay','Spicy baguette','Ổ bánh nhỏ, vỏ giòn, nhân pa tê và chút cay. Cầm gọn trong tay, ăn vài miếng là hết.','A little crisp baguette with pâté and a touch of chilli. Fits in one hand and goes in a few bites.',2500,700],
+ ['nem_cua_be','Nem cua bể','Crab spring rolls','Nem gói vuông, vỏ vàng giòn, nhân cua thơm. Bẻ ra còn nóng, cứ ăn thong thả.','Square crab rolls with a golden, crisp shell. Still hot when you break one open—take your time.',6000,2000],
  ['bun_ca_cay','Bún cá cay','Spicy fish noodles','Cá rán, bún và nước dùng cay ấm; trời trở gió là nhớ ngay.','Fried fish and noodles in a warming spicy broth.',5000,1700],
  ['lau_cua_dong','Lẩu cua đồng','Field crab hotpot','Nồi cua đồng sôi lăn tăn, cả bàn quây lại chuyện trò rôm rả.','A simmering pot of field crab brings everyone around the table.',8000,3000],
- ['banh_duc_tau','Bánh đúc tàu','Savoury rice cake','Bát bánh đúc mềm với nhân mặn, chan chút nước chua ngọt rất dễ nhớ.','Soft rice cake with savoury toppings and a sweet tangy sauce.',3500,1000],
+ ['banh_duc_tau','Bánh đúc tàu','Savoury rice cake','Bánh đúc mềm, thêm nhân mặn rồi chan nước chua ngọt. Xúc một thìa cho đủ cả bánh lẫn nhân.','Soft rice cake with savoury toppings and a sweet-tart sauce. A spoonful takes in a little of everything.',3500,1000],
  ['gia_bo','Giá bể xào','Stir-fried sea clams','Con giá bể nhỏ xào đậm đà, món quen của những buổi chợ ven biển.','Small sea clams tossed with rich seasoning, a familiar market treat.',5500,1800],
- ['che','Chè phố','Sweet dessert cup','Cốc chè mát lành để ngồi nghỉ chân sau một vòng phố.','A cool sweet cup after a walk through town.',2500,700],
+ ['che','Chè phố','Sweet dessert cup','Cốc chè mát lành, ăn lúc nghỉ chân sau một vòng phố.','A cup of cool chè to enjoy while resting after a walk through town.',2500,700],
 ].map(([id,vi,en,story,storyEn,price,cost])=>({id,vi,en,story,storyEn,price,cost}));
 export const dish=id=>DISHES.find(d=>d.id===id);
 export function cleanQuanName(value){

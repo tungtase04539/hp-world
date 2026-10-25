@@ -11,8 +11,8 @@
         "en": "Deliver a parcel level 1"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
-        "en": "System job at level 1, with a public destination."
+        "vi": "Có kiện hàng chờ người giao tới điểm hẹn công cộng. Việc cấp 1.",
+        "en": "A parcel needs taking to a public meeting point. Level 1 job."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -27,8 +27,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về kiện hàng đang chờ.",
+            "en": "Ask the coordinator about the waiting parcel."
           },
           "target": {
             "npcId": "binh_giao",
@@ -39,8 +39,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Giao đủ chặng trong đơn, chờ xác nhận từng chặng.",
+            "en": "Complete every delivery leg and wait for each confirmation."
           },
           "target": {
             "landmarkId": "station",
@@ -61,8 +61,8 @@
         "en": "Deliver a parcel level 5"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
-        "en": "System job at level 5, with a public destination."
+        "vi": "Có kiện hàng chờ người giao tới điểm hẹn công cộng. Việc cấp 5.",
+        "en": "A parcel needs taking to a public meeting point. Level 5 job."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -82,8 +82,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về kiện hàng đang chờ.",
+            "en": "Ask the coordinator about the waiting parcel."
           },
           "target": {
             "npcId": "binh_giao",
@@ -94,8 +94,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Giao đủ chặng trong đơn, chờ xác nhận từng chặng.",
+            "en": "Complete every delivery leg and wait for each confirmation."
           },
           "target": {
             "landmarkId": "station",
@@ -116,8 +116,8 @@
         "en": "Deliver a parcel level 10"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
-        "en": "System job at level 10, with a public destination."
+        "vi": "Có kiện hàng chờ người giao tới điểm hẹn công cộng. Việc cấp 10.",
+        "en": "A parcel needs taking to a public meeting point. Level 10 job."
       },
       "giver": {
         "npcId": "binh_giao"
@@ -137,8 +137,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về kiện hàng đang chờ.",
+            "en": "Ask the coordinator about the waiting parcel."
           },
           "target": {
             "npcId": "binh_giao",
@@ -149,8 +149,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Giao đủ chặng trong đơn, chờ xác nhận từng chặng.",
+            "en": "Complete every delivery leg and wait for each confirmation."
           },
           "target": {
             "landmarkId": "station",
@@ -167,12 +167,12 @@
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Đưa khách NPC cấp 1",
-        "en": "Carry a city passenger level 1"
+        "vi": "Chở khách trong phố cấp 1",
+        "en": "Passenger ride · level 1"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
-        "en": "System job at level 1, with a public destination."
+        "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 1.",
+        "en": "A passenger in town needs a ride. Pickup and drop-off points are both in public places. Level 1 job."
       },
       "giver": {
         "npcId": "hien_lai"
@@ -189,8 +189,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về chuyến xe đang chờ.",
+            "en": "Ask the coordinator about the waiting fare."
           },
           "target": {
             "npcId": "hien_lai",
@@ -201,8 +201,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Đưa khách đủ các chặng, chờ xác nhận từng chặng.",
+            "en": "Take the passenger through each leg and wait for confirmation."
           },
           "target": {
             "landmarkId": "opera",
@@ -219,12 +219,12 @@
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Đưa khách NPC cấp 5",
-        "en": "Carry a city passenger level 5"
+        "vi": "Chở khách trong phố cấp 5",
+        "en": "Passenger ride · level 5"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
-        "en": "System job at level 5, with a public destination."
+        "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 5.",
+        "en": "A passenger in town needs a ride. Pickup and drop-off points are both in public places. Level 5 job."
       },
       "giver": {
         "npcId": "hien_lai"
@@ -251,8 +251,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về chuyến xe đang chờ.",
+            "en": "Ask the coordinator about the waiting fare."
           },
           "target": {
             "npcId": "hien_lai",
@@ -263,8 +263,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Đưa khách đủ các chặng, chờ xác nhận từng chặng.",
+            "en": "Take the passenger through each leg and wait for confirmation."
           },
           "target": {
             "landmarkId": "opera",
@@ -281,12 +281,12 @@
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Đưa khách NPC cấp 10",
-        "en": "Carry a city passenger level 10"
+        "vi": "Chở khách trong phố cấp 10",
+        "en": "Passenger ride · level 10"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
-        "en": "System job at level 10, with a public destination."
+        "vi": "Có khách trong phố đang cần đi một chuyến. Điểm đón trả đều ở nơi công cộng. Việc cấp 10.",
+        "en": "A passenger in town needs a ride. Pickup and drop-off points are both in public places. Level 10 job."
       },
       "giver": {
         "npcId": "hien_lai"
@@ -313,8 +313,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về chuyến xe đang chờ.",
+            "en": "Ask the coordinator about the waiting fare."
           },
           "target": {
             "npcId": "hien_lai",
@@ -325,8 +325,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Đưa khách đủ các chặng, chờ xác nhận từng chặng.",
+            "en": "Take the passenger through each leg and wait for confirmation."
           },
           "target": {
             "landmarkId": "opera",
@@ -347,8 +347,8 @@
         "en": "Drive a passenger to the stop level 1"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
-        "en": "System job at level 1, with a public destination."
+        "vi": "Có khách cần xe đưa tới bến. Các điểm hẹn đều ở nơi công cộng. Việc cấp 1.",
+        "en": "A passenger needs a ride to the landing, using public meeting points. Level 1 job."
       },
       "giver": {
         "npcId": "hien_lai"
@@ -365,8 +365,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối chuyến khách đi bến.",
+            "en": "Ask the coordinator about the passenger heading to the landing."
           },
           "target": {
             "npcId": "hien_lai",
@@ -377,8 +377,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Đi đủ chặng của chuyến xe, chờ xác nhận từng chặng.",
+            "en": "Complete each leg of the fare and wait for confirmation."
           },
           "target": {
             "landmarkId": "station",
@@ -399,8 +399,8 @@
         "en": "Drive a passenger to the stop level 5"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
-        "en": "System job at level 5, with a public destination."
+        "vi": "Có khách cần xe đưa tới bến. Các điểm hẹn đều ở nơi công cộng. Việc cấp 5.",
+        "en": "A passenger needs a ride to the landing, using public meeting points. Level 5 job."
       },
       "giver": {
         "npcId": "hien_lai"
@@ -427,8 +427,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối chuyến khách đi bến.",
+            "en": "Ask the coordinator about the passenger heading to the landing."
           },
           "target": {
             "npcId": "hien_lai",
@@ -439,8 +439,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Đi đủ chặng của chuyến xe, chờ xác nhận từng chặng.",
+            "en": "Complete each leg of the fare and wait for confirmation."
           },
           "target": {
             "landmarkId": "station",
@@ -461,8 +461,8 @@
         "en": "Drive a passenger to the stop level 10"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
-        "en": "System job at level 10, with a public destination."
+        "vi": "Có khách cần xe đưa tới bến. Các điểm hẹn đều ở nơi công cộng. Việc cấp 10.",
+        "en": "A passenger needs a ride to the landing, using public meeting points. Level 10 job."
       },
       "giver": {
         "npcId": "hien_lai"
@@ -489,8 +489,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối chuyến khách đi bến.",
+            "en": "Ask the coordinator about the passenger heading to the landing."
           },
           "target": {
             "npcId": "hien_lai",
@@ -501,8 +501,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Đi đủ chặng của chuyến xe, chờ xác nhận từng chặng.",
+            "en": "Complete each leg of the fare and wait for confirmation."
           },
           "target": {
             "landmarkId": "station",
@@ -523,8 +523,8 @@
         "en": "Serve at a street stall level 1"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
-        "en": "System job at level 1, with a public destination."
+        "vi": "Quán có việc cần phụ một tay. Điểm nhận việc ở nơi công cộng. Việc cấp 1.",
+        "en": "The stall could use a hand. Meet at the public job point. Level 1 job."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -539,8 +539,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối việc quán đang cần.",
+            "en": "Ask the coordinator what the stall needs."
           },
           "target": {
             "npcId": "yen_tra",
@@ -551,8 +551,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ các chặng được giao, chờ xác nhận từng chặng.",
+            "en": "Complete the assigned stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "lake",
@@ -573,8 +573,8 @@
         "en": "Serve at a street stall level 5"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
-        "en": "System job at level 5, with a public destination."
+        "vi": "Quán có việc cần phụ một tay. Điểm nhận việc ở nơi công cộng. Việc cấp 5.",
+        "en": "The stall could use a hand. Meet at the public job point. Level 5 job."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -594,8 +594,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối việc quán đang cần.",
+            "en": "Ask the coordinator what the stall needs."
           },
           "target": {
             "npcId": "yen_tra",
@@ -606,8 +606,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ các chặng được giao, chờ xác nhận từng chặng.",
+            "en": "Complete the assigned stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "lake",
@@ -628,8 +628,8 @@
         "en": "Serve at a street stall level 10"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
-        "en": "System job at level 10, with a public destination."
+        "vi": "Quán có việc cần phụ một tay. Điểm nhận việc ở nơi công cộng. Việc cấp 10.",
+        "en": "The stall could use a hand. Meet at the public job point. Level 10 job."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -649,8 +649,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối việc quán đang cần.",
+            "en": "Ask the coordinator what the stall needs."
           },
           "target": {
             "npcId": "yen_tra",
@@ -661,8 +661,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ các chặng được giao, chờ xác nhận từng chặng.",
+            "en": "Complete the assigned stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "lake",
@@ -683,8 +683,8 @@
         "en": "Guide a visitor level 1"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
-        "en": "System job at level 1, with a public destination."
+        "vi": "Có người muốn đi một vòng mà chưa quen đường. Điểm hẹn ở nơi công cộng. Việc cấp 1.",
+        "en": "Someone wants a walk around but doesn’t know the way. Meet at a public spot. Level 1 job."
       },
       "giver": {
         "npcId": "man_ga"
@@ -699,8 +699,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về chuyến dẫn đường.",
+            "en": "Ask the coordinator about the guiding job."
           },
           "target": {
             "npcId": "man_ga",
@@ -711,8 +711,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Dẫn đủ chặng trong lịch trình, chờ xác nhận từng chặng.",
+            "en": "Cover the full itinerary and wait for each stage to be confirmed."
           },
           "target": {
             "landmarkId": "opera",
@@ -733,8 +733,8 @@
         "en": "Guide a visitor level 5"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
-        "en": "System job at level 5, with a public destination."
+        "vi": "Có người muốn đi một vòng mà chưa quen đường. Điểm hẹn ở nơi công cộng. Việc cấp 5.",
+        "en": "Someone wants a walk around but doesn’t know the way. Meet at a public spot. Level 5 job."
       },
       "giver": {
         "npcId": "man_ga"
@@ -754,8 +754,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về chuyến dẫn đường.",
+            "en": "Ask the coordinator about the guiding job."
           },
           "target": {
             "npcId": "man_ga",
@@ -766,8 +766,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Dẫn đủ chặng trong lịch trình, chờ xác nhận từng chặng.",
+            "en": "Cover the full itinerary and wait for each stage to be confirmed."
           },
           "target": {
             "landmarkId": "opera",
@@ -788,8 +788,8 @@
         "en": "Guide a visitor level 10"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
-        "en": "System job at level 10, with a public destination."
+        "vi": "Có người muốn đi một vòng mà chưa quen đường. Điểm hẹn ở nơi công cộng. Việc cấp 10.",
+        "en": "Someone wants a walk around but doesn’t know the way. Meet at a public spot. Level 10 job."
       },
       "giver": {
         "npcId": "man_ga"
@@ -809,8 +809,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về chuyến dẫn đường.",
+            "en": "Ask the coordinator about the guiding job."
           },
           "target": {
             "npcId": "man_ga",
@@ -821,8 +821,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Dẫn đủ chặng trong lịch trình, chờ xác nhận từng chặng.",
+            "en": "Cover the full itinerary and wait for each stage to be confirmed."
           },
           "target": {
             "landmarkId": "opera",
@@ -843,8 +843,8 @@
         "en": "Photograph a street corner level 1"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
-        "en": "System job at level 1, with a public destination."
+        "vi": "Có việc chụp góc phố ở các điểm công cộng. Xem kỹ đơn trước khi đi nhé. Việc cấp 1.",
+        "en": "There is a photo job at public street locations. Check the brief before setting out. Level 1 job."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -859,8 +859,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về đơn chụp ảnh.",
+            "en": "Ask the coordinator about the photo brief."
           },
           "target": {
             "npcId": "phuc_anh",
@@ -871,8 +871,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ chặng của đơn ảnh, chờ xác nhận từng chặng.",
+            "en": "Complete each stage of the photo brief and wait for confirmation."
           },
           "target": {
             "landmarkId": "quanhoa",
@@ -893,8 +893,8 @@
         "en": "Photograph a street corner level 5"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
-        "en": "System job at level 5, with a public destination."
+        "vi": "Có việc chụp góc phố ở các điểm công cộng. Xem kỹ đơn trước khi đi nhé. Việc cấp 5.",
+        "en": "There is a photo job at public street locations. Check the brief before setting out. Level 5 job."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -914,8 +914,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về đơn chụp ảnh.",
+            "en": "Ask the coordinator about the photo brief."
           },
           "target": {
             "npcId": "phuc_anh",
@@ -926,8 +926,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ chặng của đơn ảnh, chờ xác nhận từng chặng.",
+            "en": "Complete each stage of the photo brief and wait for confirmation."
           },
           "target": {
             "landmarkId": "quanhoa",
@@ -948,8 +948,8 @@
         "en": "Photograph a street corner level 10"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
-        "en": "System job at level 10, with a public destination."
+        "vi": "Có việc chụp góc phố ở các điểm công cộng. Xem kỹ đơn trước khi đi nhé. Việc cấp 10.",
+        "en": "There is a photo job at public street locations. Check the brief before setting out. Level 10 job."
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -969,8 +969,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về đơn chụp ảnh.",
+            "en": "Ask the coordinator about the photo brief."
           },
           "target": {
             "npcId": "phuc_anh",
@@ -981,8 +981,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ chặng của đơn ảnh, chờ xác nhận từng chặng.",
+            "en": "Complete each stage of the photo brief and wait for confirmation."
           },
           "target": {
             "landmarkId": "quanhoa",
@@ -1003,8 +1003,8 @@
         "en": "Keep the dock clean level 1"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
-        "en": "System job at level 1, with a public destination."
+        "vi": "Có việc giữ bến sạch đang chờ người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 1.",
+        "en": "Help is needed to keep the waterfront clean. All meeting points are public. Level 1 job."
       },
       "giver": {
         "npcId": "sau_bien3"
@@ -1021,8 +1021,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về việc giữ bến sạch.",
+            "en": "Ask the coordinator about keeping the waterfront clean."
           },
           "target": {
             "npcId": "sau_bien3",
@@ -1033,8 +1033,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ chặng ven bến được giao, chờ xác nhận từng chặng.",
+            "en": "Complete the assigned waterfront stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "port",
@@ -1055,8 +1055,8 @@
         "en": "Keep the dock clean level 5"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
-        "en": "System job at level 5, with a public destination."
+        "vi": "Có việc giữ bến sạch đang chờ người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 5.",
+        "en": "Help is needed to keep the waterfront clean. All meeting points are public. Level 5 job."
       },
       "giver": {
         "npcId": "sau_bien3"
@@ -1083,8 +1083,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về việc giữ bến sạch.",
+            "en": "Ask the coordinator about keeping the waterfront clean."
           },
           "target": {
             "npcId": "sau_bien3",
@@ -1095,8 +1095,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ chặng ven bến được giao, chờ xác nhận từng chặng.",
+            "en": "Complete the assigned waterfront stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "port",
@@ -1117,8 +1117,8 @@
         "en": "Keep the dock clean level 10"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
-        "en": "System job at level 10, with a public destination."
+        "vi": "Có việc giữ bến sạch đang chờ người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 10.",
+        "en": "Help is needed to keep the waterfront clean. All meeting points are public. Level 10 job."
       },
       "giver": {
         "npcId": "sau_bien3"
@@ -1145,8 +1145,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về việc giữ bến sạch.",
+            "en": "Ask the coordinator about keeping the waterfront clean."
           },
           "target": {
             "npcId": "sau_bien3",
@@ -1157,8 +1157,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ chặng ven bến được giao, chờ xác nhận từng chặng.",
+            "en": "Complete the assigned waterfront stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "port",
@@ -1179,8 +1179,8 @@
         "en": "Play a street rhythm level 1"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 1; điểm đến công cộng.",
-        "en": "System job at level 1, with a public destination."
+        "vi": "Có buổi nhạc phố cần người góp một đoạn. Điểm hẹn ở nơi công cộng. Việc cấp 1.",
+        "en": "A street music session needs someone to join in. Meet at a public spot. Level 1 job."
       },
       "giver": {
         "npcId": "mai_nhac"
@@ -1195,8 +1195,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về buổi nhạc phố.",
+            "en": "Ask the coordinator about the street music session."
           },
           "target": {
             "npcId": "mai_nhac",
@@ -1207,8 +1207,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ các chặng của buổi nhạc, chờ xác nhận từng chặng.",
+            "en": "Complete the music session’s stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "opera",
@@ -1229,8 +1229,8 @@
         "en": "Play a street rhythm level 5"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 5; điểm đến công cộng.",
-        "en": "System job at level 5, with a public destination."
+        "vi": "Có buổi nhạc phố cần người góp một đoạn. Điểm hẹn ở nơi công cộng. Việc cấp 5.",
+        "en": "A street music session needs someone to join in. Meet at a public spot. Level 5 job."
       },
       "giver": {
         "npcId": "mai_nhac"
@@ -1250,8 +1250,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về buổi nhạc phố.",
+            "en": "Ask the coordinator about the street music session."
           },
           "target": {
             "npcId": "mai_nhac",
@@ -1262,8 +1262,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ các chặng của buổi nhạc, chờ xác nhận từng chặng.",
+            "en": "Complete the music session’s stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "opera",
@@ -1284,8 +1284,8 @@
         "en": "Play a street rhythm level 10"
       },
       "summary": {
-        "vi": "Hợp đồng hệ thống cấp 10; điểm đến công cộng.",
-        "en": "System job at level 10, with a public destination."
+        "vi": "Có buổi nhạc phố cần người góp một đoạn. Điểm hẹn ở nơi công cộng. Việc cấp 10.",
+        "en": "A street music session needs someone to join in. Meet at a public spot. Level 10 job."
       },
       "giver": {
         "npcId": "mai_nhac"
@@ -1305,8 +1305,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Nhận việc từ người điều phối.",
-            "en": "Accept the job from the coordinator."
+            "vi": "Hỏi người điều phối về buổi nhạc phố.",
+            "en": "Ask the coordinator about the street music session."
           },
           "target": {
             "npcId": "mai_nhac",
@@ -1317,8 +1317,8 @@
           "id": "work",
           "kind": "job",
           "text": {
-            "vi": "Làm đủ chặng được máy chủ xác nhận.",
-            "en": "Complete the server-verified route."
+            "vi": "Làm đủ các chặng của buổi nhạc, chờ xác nhận từng chặng.",
+            "en": "Complete the music session’s stages and wait for each confirmation."
           },
           "target": {
             "landmarkId": "opera",
