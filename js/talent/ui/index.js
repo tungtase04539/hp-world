@@ -1,4 +1,5 @@
 import {describeEffect} from './effects.js';
+import {branchChapter,chapterTitles} from '../../shared/talent/core.js';
 import {BRANCHES,validateCatalog,validateSnapshot,eligibility,spent,commandBody,createSoloAdapter} from './model.js';
 import {text} from './strings.js';
 const cleanups=new Set();
@@ -107,8 +108,8 @@ export function mountTalentApp(container,deps={}) {
   const cards=el('div',undefined,'talent-branches');cards.setAttribute('aria-label',t('tree'));
   for(const id of BRANCHES){const b=button(branchName(id),()=>{branch=id;selected=null;focusRender();});b.dataset.coach='talent.branch.'+id;b.dataset.focus='branch-'+id;b.setAttribute('aria-pressed',String(branch===id));const image=el('img');image.src=asset(id);image.alt='';image.width=32;image.height=32;b.prepend(image);cards.append(b);}root.append(cards);
   if(!snapshot.unlockedBranches.includes(branch)&&!preview){
-   const chapter={trade:1,social:1,drive:2,river:2,heritage:3,craft:4,sport:5,arts:5}[branch];
-   const title=name(deps.chapterTitles?.[chapter],lang);
+   const chapter=branchChapter(branch);
+   const title=name(chapterTitles[chapter],lang);
    root.append(el('p',`${lang==='vi'?'Xong chương':'Finish chapter'} ${chapter}${title?' · '+title:''} ${lang==='vi'?'để mở nhánh.':'to unlock this branch.'}`));
    root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending||!snapshot.milestones.includes('story.1.3.claimed')||snapshot.milestones.includes('talent.trial.chosen')));
   }

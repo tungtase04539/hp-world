@@ -1,6 +1,8 @@
 import {seasonAt} from '../../../js/shared/club.js';
 import {createTalents,fail} from '../game/talent/core.js';
 import {createTalentBridge} from '../game/talent/bridge.js';
+import {createLifeEvidence} from '../game/talent/life-evidence.js';
+import {createEffectsA,baselineA} from '../game/talent/effects-a.js';
 import {instanceStore,lockRank} from '../game/talent/store.js';
 import {createHash} from 'node:crypto';
 import {ledger} from '../game/quest3_store.js';
@@ -32,6 +34,7 @@ export async function register(app){
  const talents=createTalents({db:app.db,ledger,modules,authority:{
   async activeSession(q,id){return !!await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' AND expires_at>now() UNION ALL SELECT 1 FROM game.talent_members WHERE account_id=$1 AND left_at IS NULL LIMIT 1",[id]);},
   async verifyFact(q,f){
+   if(f.evidence.service==='life')return lifeEvidence.verify(q,f);
    if(f.evidence.service==='jobs3'){
     const row=await q.one("SELECT accepted_at,finished_at FROM job_contracts WHERE account_id=$1 AND offer_id=$2 AND status='done' AND revision=$3",[f.accountId,f.evidence.entityId,f.evidence.revision]);
     return !!row&&f.kind==='contract'&&f.category==='work'&&f.sourceId==='jobs3:'+f.evidence.entityId+':1'&&f.fromMs===new Date(row.accepted_at).getTime()&&f.toMs===new Date(row.finished_at).getTime();
@@ -50,6 +53,15 @@ export async function register(app){
   }
  },identity:{async canView(viewer,id){return uuid(id)&&!await app.db.one('SELECT 1 FROM social_blocks WHERE (account_id=$1 AND target_id=$2) OR (account_id=$2 AND target_id=$1)',[viewer,id]);}}});
  const bridge=createTalentBridge({db:app.db,talents,publish:event=>app.bus.emit(event.name,event)});
+ const lifeEvidence=createLifeEvidence({append:bridge.append});
+ bridge.lifeAction=lifeEvidence.action;
+ const effectsA=createEffectsA({authority:{snapshot:talents.stateInTransaction,
+  async context(q,id){return await q.one('SELECT 1 FROM player_quan WHERE account_id=$1',[id])?{catalogVersion:'talent-1',activity:'recipe'}:null;}
+ },baselines:{resolve:async()=>baselineA}});
+ bridge.quanPreview=async(q,id)=>{
+  const effects=await effectsA.resolve(q,id,{});
+  return {steps:effects.values['craft.preview_steps']||0};
+ };
  bridge.reelExpiry=async(q,id,cast)=>{const s=await talents.stateInTransaction(q,id);if(!s.nodes.includes('river.t2'))return cast.baselineExpiresAt;if(!effectsB?.reelDeadlineB)fail('service_unavailable');return effectsB.reelDeadlineB(s,cast);};app.provide('talents',talents);app.provide('talentBridge',bridge);app.db.talentHooks=bridge;
  bridge.lifeParameters=async(q,id,activity,base)=>{
   if(!effectsB?.parametersB)fail('service_unavailable');

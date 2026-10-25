@@ -15,7 +15,17 @@ export function validateCatalog(nodes){
  }
  return nodes;
 }
-export const STORY_BRANCHES={'story.1.3.claimed':['trade','social'],'story.2.3.claimed':['drive','river'],'story.3.3.claimed':['heritage'],'story.4.3.claimed':['craft'],'story.5.3.claimed':['sport','arts']};
+export const STORY_BRANCHES={'story.1.3.claimed':['trade','social'],'story.2.3.claimed':['craft'],'story.3.3.claimed':['heritage'],'story.4.3.claimed':['drive','river'],'story.5.3.claimed':['sport','arts']};
+export const branchChapter=branch=>Number(Object.entries(STORY_BRANCHES).find(([,branches])=>branches.includes(branch))?.[0].split('.')[1]);
+// C5b titles remain stable while the independently built STORY2 content is merged.
+export const chapterTitles={
+ 1:{vi:'Ba người, bốn suất',en:'Three people, four portions'},
+ 2:{vi:'Mua hay hỏi?',en:'Buy or ask?'},
+ 3:{vi:'Thiếu một chân',en:'One player short'},
+ 4:{vi:'Ngoài cổng cảng',en:'Outside the port gate'},
+ 5:{vi:'Đừng ra',en:'Stay there'},
+ 6:{vi:'Suất của người cầm máy',en:'A portion for the photographer'}
+};
 export function unlocked(milestones){return BRANCHES.filter(b=>milestones.includes('talent.trial.chosen:'+b)||Object.entries(STORY_BRANCHES).some(([m,bs])=>milestones.includes(m)&&bs.includes(b)));}
 export function validateAllocation(nodes,owned,snapshot){
  if(!Array.isArray(owned)||owned.length>40||new Set(owned).size!==owned.length)throw Error('bad_payload');

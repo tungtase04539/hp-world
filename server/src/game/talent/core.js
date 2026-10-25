@@ -117,7 +117,7 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
   return {xpDelta:delta,duplicate:false};
  }
  async function groupBonus(q,f){
-  if(f.evidence.service!=='talent_group'||!f.instanceId)fail('bad_payload');
+  if(!(f.evidence.service==='talent_group'&&f.instanceId)&&f.evidence.service!=='life')fail('bad_payload');
   const rows=(await q.query("SELECT segments,category FROM game.talent_activity_intervals WHERE account_id=$1 AND vn_day BETWEEN $2 AND $3",[f.accountId,vnDay(f.fromMs-86400000),vnDay(f.toMs)])).rows;
   const covered=rows.filter(r=>r.category==='group_bonus').flatMap(r=>r.segments);
   const segments=[],byDay=new Map(),pct=f.bonusPct??25;

@@ -57,6 +57,15 @@ try{
     await root.locator('[data-coach="talent.confirm"]').click();
     await g.pg.waitForTimeout(700);
     assert.ok((await app.get('talents').state(auth.account.id)).nodes.includes('craft.t1'));
+    // Disposable stall fixture: verify the learned utility through the real phone
+    // and QUAN HTTP state, rather than checking a modifier in isolation.
+    await app.db.query("INSERT INTO player_quan(account_id,name,zone,x,z,open,dish_id,ingredients) VALUES($1,'Bếp thử','cho_sat',0,0,true,'banh_mi_cay',2)",[auth.account.id]);
+    await g.pg.evaluate(async()=>{const phone=await import('/js/phone/registry.js');phone.openPhone('quan');});
+    await g.pg.getByText('Xem trước: Rửa rau → Nêm nước → Dọn bát',{exact:true}).waitFor({timeout:15000});
+    await g.pg.getByText('Đủ nguyên liệu cho một phần.',{exact:true}).waitFor();
+    await g.pg.screenshot({path:out+'/craft-preview-'+quality+'.png'});
+    await g.pg.evaluate(async()=>{const phone=await import('/js/phone/registry.js');phone.openPhone('talents');});
+    await root.locator('[data-coach="talent.branch.craft"]').waitFor();
     const openingWallet=(await app.db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[auth.account.id])).balance;
     await root.getByRole('button',{name:'Đổi thiên phú',exact:true}).click();
     await root.getByRole('button',{name:'Xem trước phân bổ mới',exact:true}).click();
@@ -72,6 +81,11 @@ try{
     assert.ok(receipt);assert.deepEqual(receipt.response.snapshot.nodes,['trade.t1']);
     assert.equal((await app.db.one("SELECT count(*)::int n FROM wallet_ledger WHERE account_id=$1 AND source='talent_respec'",[auth.account.id])).n,1);
     assert.equal((await app.db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[auth.account.id])).balance,openingWallet-30000);
+    await g.pg.evaluate(async()=>{const phone=await import('/js/phone/registry.js');phone.openPhone('quan');});
+    await g.pg.getByRole('heading',{name:'Quán của mình',exact:true}).waitFor();
+    await g.pg.getByRole('heading',{name:'Bếp thử',exact:true}).waitFor();
+    assert.equal(await g.pg.getByText('Xem trước: Rửa rau → Nêm nước → Dọn bát',{exact:true}).count(),0);
+    await g.pg.evaluate(async()=>{const phone=await import('/js/phone/registry.js');phone.openPhone('talents');});
    }
   const metadata=await g.pg.evaluate(()=>({tier:window.__hp.tier,gpu:window.__hp.gpu,conn:window.__hp.net.status().conn,app:document.querySelector('[data-coach="app.talents"]')?.textContent}));
    await g.pg.screenshot({path:out+'/online-'+quality+'.png'});fs.writeFileSync(out+'/online-'+quality+'.json',JSON.stringify({metadata,rejected,failedResponses:g.failedResponses,errors:g.errors},null,2));

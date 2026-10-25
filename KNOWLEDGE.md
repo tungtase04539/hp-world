@@ -1,5 +1,7 @@
 # SỔ TAY KỸ THUẬT — Hải Phòng 3D
 
+- **2026-10-26 F-TALENT:** C5b uses one shared chapter map (craft2; drive/river4). LIFE source actions now persist exact private facts in migration194 and award interval XP plus late same-room co-play/guild bonus in the source transaction. No XP for polls/joins/misses/AFK gaps; no assumed 50m overlap around a lake lap. QUAN craft.t1 preview uses the installed A factory and server snapshot. Details, remaining role/group/two-stall/source gaps and regression entry: [TAL CORE](docs/knowledge/10/TAL_CORE.md).
+
 - **2026-10-26 M-QA-SWEEP integration:** No textual conflicts. Preserve public solo/legal/feedback/site URL behavior and all prior phone/HUD/account-erasure/interior integrations. Keep both sides tests; sweep adds distorted sidewalk world UVs and rejects moving-car spawns intersecting parked cars. Functional lite/full QA uses gpulock + tools/qa/sweep/run.sh diag, port10155; C2 owns final visual sweep and performance acceptance.
 
 - **2026-10-26 M-PRE-C2B integration:** No textual conflicts; retain public solo/legal/feedback/site URL behavior and all prior phone/HUD/account-erasure/interior integrations. Migration161 hardens only LIFE room cleanup for restricted Auth FK cascades; keep Auth unable to read game tables. Storage restore validates the complete encrypted archive before writing. Functional merge QA uses gpulock + tools/qa/merge_pre_c2b.sh on port10238; C2 owns performance acceptance.

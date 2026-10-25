@@ -2,6 +2,7 @@ import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning } from '../../../js/shared/l
 import { newGame,play,expire,chooseMove } from '../../../js/shared/xiangqi.js';
 import { vnHour } from '../../../js/game_time.js';
 import { createEconomy } from './economy.js';
+import {randomUUID} from 'node:crypto';
 const fail=(m,status=409)=>{throw Object.assign(new Error(m),{status});};
 export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seated=()=>true}) {
   const walkers=new Map();
@@ -46,6 +47,8 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       if(room.game&&!room.game.winner&&room.seats?.some(p=>p&&p!=='npc'&&!room.players.includes(p))){room.game.winner='draw';room.game.reason='abandoned';}
       if(room.players.includes(id))room.seen[id]=t;
       const p=(await q.one('SELECT state FROM life_progress WHERE account_id=$1',[id]))?.state||{};
+      if(point.kind==='chess'&&room.game&&!room.talentMatch)room.talentMatch=randomUUID();
+      let talentAction=false;
       const member=()=>{if(!room.players.includes(id))fail('join_first');};
       if(b.action==='join') {
         if(!room.players.includes(id)){
@@ -55,7 +58,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         if(point.kind==='chess'&&(!room.game||room.game.winner)){
           if(b.clock!==undefined&&![0,180000,300000].includes(b.clock))fail('bad_clock',400);
           if(b.level!==undefined&&![1,2,3].includes(b.level))fail('bad_level',400);
-          room.baseClockMs=b.clock||0;room.game=newGame(room.baseClockMs,t);room.level=b.level||1;room.rewarded=false;
+          room.baseClockMs=b.clock||0;room.game=newGame(room.baseClockMs,t);room.level=b.level||1;room.rewarded=false;room.talentMatch=randomUUID();
           room.seats=[id,wantNpc?'npc':room.players.find(p=>p!==id)||null];
           room.players=room.seats.filter(p=>p&&p!=='npc');
           await chessClock(q,room,id,0);
@@ -73,7 +76,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         room.game=expire(room.game,t);
         if(!room.game.winner){
           if(b.action==='resign'){room.game.winner=s==='red'?'black':'red';room.game.reason='resign';}
-          else {if(room.game.turn!==s)fail('wait_turn');try{room.game=play(room.game,b.from,b.to,t);}catch{fail('illegal_move',400);}
+          else {if(room.game.turn!==s)fail('wait_turn');try{room.game=play(room.game,b.from,b.to,t);talentAction=true;}catch{fail('illegal_move',400);}
           if(room.seats[1]==='npc'&&!room.game.winner){const m=chooseMove(room.game,room.level);if(m)room.game=play(room.game,...m,t);}}
         }
       }else if(b.action==='kick') {
@@ -81,7 +84,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         const f=room.flight,n=Math.max(2,room.players.length),index=room.players.indexOf(id);
         const timing=await talentParameters(q,id,'shuttle',{shuttleWindowMs:240});
         if(!f||f.to!==index||Math.abs(t-f.at-1600)>timing.shuttleWindowMs)fail('missed');
-        room.hits++;room.flight={at:t,from:index,to:(index+1)%n};
+        room.hits++;room.flight={at:t,from:index,to:(index+1)%n};talentAction=true;
       }else if(b.action==='exercise') {
         if(point.kind!=='exercise'||!morning(hour()))fail('morning_only');
         if(!room.players.includes(id)){if(room.players.length>=32)fail('full');room.players.push(id);room.seen[id]=t;}
@@ -91,7 +94,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         if(t-e.last<650)fail('too_fast');e.last=t;
         const timing=await talentParameters(q,id,'rhythm',{rhythmWindowMs:180});
         const phase=((t-e.start)%1000+1000)%1000;
-        if(Math.min(phase,1000-phase)<=timing.rhythmWindowMs){e.hits++;if(e.hits%16===0)await achieve(q,id,'morning_rhythm');}
+        if(Math.min(phase,1000-phase)<=timing.rhythmWindowMs){e.hits++;talentAction=true;if(e.hits%16===0)await achieve(q,id,'morning_rhythm');}
       }else if(b.action==='walk') {
         if(point.id!=='exercise-lake'||!morning(hour()))fail('morning_only');
         if(pos.mode!==undefined&&pos.mode!==0)fail('on_foot_only');
@@ -102,7 +105,8 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         const target=LAP_POINTS[w.next];
         if(!near(pos,target,14))fail('next_waypoint');
         if(w.next>0&&(t-w.at<3000||Math.hypot(pos.x-LAP_POINTS[w.next-1].x,pos.z-LAP_POINTS[w.next-1].z)/((t-w.at)/1000)>5))fail('walk_slowly');
-        if(w.next===0){if(walkers.size>=2000&&!walkers.has(id))fail('busy');walkers.set(id,{x:pos.x,z:pos.z,at:t,started:t,epoch:pos.epoch,channel:pos.channel,invalid:false});}
+        if(w.next===0){delete p.talentActivity;if(walkers.size>=2000&&!walkers.has(id))fail('busy');walkers.set(id,{x:pos.x,z:pos.z,at:t,started:t,epoch:pos.epoch,channel:pos.channel,invalid:false});}
+        talentAction=true;
         w.next++;w.at=t;if(w.next===LAP_POINTS.length){if(t-w.start<180000)fail('walk_slowly');await achieve(q,id,'lake_lap');p.walk=null;walkers.delete(id);}else p.walk=w;
       }
       if(room.game){if(room.seats?.[1])room.game=expire(room.game,t);if(room.game.winner&&!room.rewarded){
@@ -114,6 +118,17 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         if(t>room.flight.at+1900){room.flight={at:t,from:(room.flight.to+1)%n,to:room.flight.to%n};room.hits=0;room.rallyAwarded=0;}
         const milestones=Math.floor(room.hits/10);
         if(milestones>(room.rallyAwarded||0)){for(const player of room.players)await achieve(q,player,'shuttle_ten');room.rallyAwarded=milestones;}
+      }
+      if(['join','leave','exercise','resign'].includes(b.action))delete p.talentActivity;
+      if(talentAction&&db.talentHooks?.lifeAction){
+        // NPC games share one per-account opponent budget and never count an NPC as a peer.
+        const opponentId=point.kind==='chess'?(room.seats.find(player=>player!==id&&player!=='npc')||id):undefined;
+        p.talentActivity=await db.talentHooks.lifeAction(q,{
+          id,requestId:b.requestId,kind:b.action==='move'?'chess':b.action==='beat'?'rhythm':b.action==='kick'?'shuttle':'walk',
+          // A lap spans the lake; endpoints alone do not prove co-location with peers.
+          scope:key+':'+(b.action==='walk'?'walk:'+id:point.kind==='chess'?room.talentMatch:point.kind),
+          epoch:Number(pos.epoch)||0,opponentId,cursor:p.talentActivity
+        });
       }
       await q.query(`INSERT INTO life_rooms(id,state) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET state=$2,updated_at=now()`,[key,room]);
       await q.query(`INSERT INTO life_progress(account_id,state) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET state=$2,updated_at=now()`,[id,p]);

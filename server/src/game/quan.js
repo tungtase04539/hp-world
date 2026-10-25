@@ -17,7 +17,8 @@ export function createQuan({db,position,now=Date.now}={}){
    db.one('SELECT earned FROM player_quan_daily WHERE account_id=$1 AND day=$2',[id,vnDay(now())]),
    db.query('SELECT dish_id,quantity FROM player_quan_food WHERE account_id=$1 AND quantity>0',[id]),
    db.query('SELECT account_id,name,x,z,dish_id,stock,mode,facade FROM player_quan WHERE open AND updated_at>$3 AND account_id<>$1 AND zone=$2 LIMIT 40',[id,QUAN_ZONE.id,cutoff])]);
-  return {ok:true,stall,dailyEarned:Number(daily?.earned||0),food:food.rows,nearby:nearby.rows,dishes:DISHES,zone:QUAN_ZONE,cap:QUAN_DAILY_CAP,version:QUAN_VERSION};
+  const cookingPreview=stall&&db.talentHooks?.quanPreview?await db.talentHooks.quanPreview(db,id):{steps:0};
+  return {ok:true,stall,cookingPreview,dailyEarned:Number(daily?.earned||0),food:food.rows,nearby:nearby.rows,dishes:DISHES,zone:QUAN_ZONE,cap:QUAN_DAILY_CAP,version:QUAN_VERSION};
  }
  async function command(id,b){
   if(!b||typeof b!=='object'||Array.isArray(b)||!reqId(b.requestId)||!['open','close','ingredients','cook','npc','buy','take','eat'].includes(b.kind))fail('bad_request');
