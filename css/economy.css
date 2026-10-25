@@ -1,0 +1,12 @@
+@import url('./uikit.css');
+.pc-wallet{display:flex;flex-direction:column;gap:var(--pc-space-3);padding:var(--pc-space-3);overflow:auto;max-height:100%;background:var(--pc-color-deep)}
+.pc-wallet .pc-card{display:flex;flex-direction:column;gap:var(--pc-space-2)}
+.pc-wallet .pc-tabs{flex-wrap:wrap;gap:var(--pc-space-2)}
+.pc-wallet .pc-tabs button{flex:1 1 30%;min-width:0}
+.pc-wallet-actions{display:flex;flex-wrap:wrap;gap:var(--pc-space-2)}
+.pc-wallet-art{width:64px;height:64px;object-fit:contain}
+.pc-wallet canvas{display:block;width:100%;max-width:280px;height:auto;touch-action:pan-y}
+.pc-wallet-preview{border:1px solid var(--pc-color-line);border-radius:var(--pc-radius-medium);padding:var(--pc-space-3)}
+.pc-wallet-fallback{width:min(440px,95vw);max-height:86dvh;padding:0}
+.pc-wallet p{margin:0;overflow-wrap:anywhere}
+.pc-wallet ol{padding-inline-start:var(--pc-space-5)}

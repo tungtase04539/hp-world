@@ -1,0 +1,13 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D1 wallet QA fixture</title>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<link rel="stylesheet" href="/css/economy.css"><body class="pc-kit" style="background:var(--pc-color-deep)"><p>QA fixture — UI only, no account or live transactions</p><main style="max-width:440px;height:86vh;margin:auto" id="wallet"></main>
+<script type="module">
+import {createWalletApp} from '/js/phone/wallet.js';
+import {CLOTHES,VEHICLES,TIERS,THEMES} from '/js/shared/economy.js';
+import {configureN1Assets} from '/js/n1_assets.js';
+configureN1Assets({male:'assets/N1_Nam.glb',female:'assets/N1_Nu.glb'},u=>'/'+u,u=>'/'+u.replace(/^assets\//,'assets_lite/'));
+const state={balance:9000000,items:[CLOTHES[0].id],vehicles:[{vehicle_id:VEHICLES[0].id,owned:true,tier:1}],wheels:[{theme:'phuong',misses:49}],free:true,titles:['demo_pioneer'],history:[{item_id:CLOTHES[0].id,created_at:new Date().toISOString(),free:true,duplicate:false,guaranteed:false}],catalog:CLOTHES,tiers:TIERS,themes:THEMES};
+window.__qaIntents=[];
+const net={economyAccountId:()=> 'qa-fixture',economy:async(method='GET',body)=>{if(method==='GET')return {ok:true,data:state};window.__qaIntents.push(body);return {ok:true,data:{}};}};
+window.__qaWallet=createWalletApp();window.__qaWallet.mount(document.getElementById('wallet'),{lang:new URLSearchParams(location.search).get('lang')??'vi',net,game:{pState:{gender:'male'}}});
+</script></body></html>

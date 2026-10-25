@@ -4,10 +4,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeHumanoid } from './character.js';
 import { TIER } from './device.js';
 import { n1Clip, n1Interval } from './n1_motion.js';
-import { n1AssetURL } from './n1_assets.js';
+import { outfitById } from './shared/roleplay.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { n1AssetURL, n2AssetURL, loadN1Asset } from './n1_assets.js';
 
 const templates = new Map();
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 // Independent skeleton/bone texture per actor; geometry, materials, textures and clips are shared.
 export function cloneN1(src) {
   const dst = src.clone(true), map = new Map();
@@ -37,10 +39,10 @@ function skinGL1(m, bones) {
   m.customProgramCacheKey = () => `n1-skin-${size}`;
   return m;
 }
-function loadTemplate(gender, lite) {
-  const key = `${gender}/${lite}`;
+function loadTemplate(gender, lite, costume = null) {
+  const key = `${gender}/${lite}/${costume ?? "base"}`;
   if (!templates.has(key)) {
-    const promise = Promise.resolve().then(() => loader.loadAsync(n1AssetURL(gender, lite))).then((gltf) => {
+    const promise = Promise.resolve().then(() => loadN1Asset(loader, costume ? n2AssetURL(costume, gender, lite) : n1AssetURL(gender, lite))).then((gltf) => {
       const mats = new Map();
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;
@@ -67,12 +69,14 @@ function loadTemplate(gender, lite) {
 export function makeN1Player(scheme = {}) {
   const rig = makeHumanoid(scheme), oldAnimate = rig.animate.bind(rig), oldSit = rig.sit.bind(rig);
   const oldPlay = rig.playEmote.bind(rig), oldStop = rig.stopEmote.bind(rig);
+  let costume = null;
+  const oldOutfit = rig.setOutfit.bind(rig);
   let gender = scheme.gender === 'female' ? 'female' : 'male', root = null, mixer = null, clips = [], action = null;
   let clip = 'Idle', speed = 0, seated = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', error = null, transition = null, shadow = true, lastShadow = null;
   // Existing wardrobe meshes and non-Meshy gestures retain their procedural representation.
   // Their bones/props must remain visible until those modes end; default gameplay uses N1.
-  const compatibility = () => !!(rig.outfitId() || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
+  const compatibility = () => !!((rig.outfitId() && !costume) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
   function release() {
     if (!root) return;
     mixer.stopAllAction(); mixer.uncacheRoot(root);
@@ -90,11 +94,11 @@ export function makeN1Player(scheme = {}) {
     a.fadeIn(0.22); action = a; clip = next;
   }
   async function request() {
-    const key = `${gender}/${lite}`;
+    const key = `${gender}/${lite}/${costume ?? "base"}`;
     if (key === requested) return rig.ready;
     requested = key; const mine = ++token, requestedLite = lite;
     try {
-      const gltf = await loadTemplate(gender, lite);
+      const gltf = await loadTemplate(gender, lite, costume);
       if (dead || mine !== token) return;
       const nextRoot = cloneN1(gltf.scene), nextMixer = new THREE.AnimationMixer(nextRoot);
       release(); root = nextRoot; clips = gltf.animations; mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
@@ -104,6 +108,12 @@ export function makeN1Player(scheme = {}) {
       change(n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));
     } catch (e) { if (mine === token && !dead) { error = String(e.message || e); requested = ''; if (!root) rig.mesh.visible = true; } }
   }
+  rig.setOutfit = id => {
+    if (rig.outfitId() === id) return true;
+    if (!oldOutfit(id)) return false;
+    costume = outfitById(id)?.n2 ?? null;
+    rig.ready = request(); return true;
+  };
   rig.ready = request();
   Object.defineProperty(rig, 'n1Ready', { get: () => !!root });
   Object.defineProperty(rig, 'gender', { get: () => gender });

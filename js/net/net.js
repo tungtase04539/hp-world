@@ -1690,6 +1690,29 @@ function build(deps) {
     get conn() { return conn; },
     get online() { return mode === 'online'; },
     qaOn: QA_ON,     // main.js: __hp.teleport khi đang online chỉ cho localhost / ?qa=1
+    economyAccountId: () => session.account?.id ?? null,
+    async economy(method = 'GET', body, expectedAccount = session.account?.id) {
+      try {
+        if(mode !== 'online' || conn !== 'live') return {ok:false,error:'offline'};
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const token=await session.accessToken();
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        if(!token) return {ok:false,error:'unauthorized'};
+        const res=await fetch(cfg.http+'/v1/economy',{method,headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+          ...(body ? {body:JSON.stringify(body)} : {}),signal:AbortSignal.timeout(20000)});
+        const data=await res.json();return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      } catch {return {ok:false,error:'network'};}
+    },
+    async economyVehicle(item, expectedAccount = session.account?.id) {
+      try {
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const token=await session.accessToken();
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        if(!token || mode !== 'online')return {ok:false,error:'offline'};
+        const res=await fetch(cfg.http+'/v1/economy/vehicle',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({item}),signal:AbortSignal.timeout(20000)});
+        const data=await res.json();return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      } catch {return {ok:false,error:'network'};}
+    },
     async demo(path, method = 'GET', body) {
       try {
         const token = await session.accessToken();

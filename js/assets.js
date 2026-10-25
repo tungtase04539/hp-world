@@ -10,6 +10,7 @@ import { LM } from './mapdata.js';               // tâm địa danh — CHỈ �
 import { configureN1Assets } from './n1_assets.js';
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
 // Shared with the asset scanner/build pipeline: both source and lite must exist at ASSETS_SHA.
+export const N2_FILES = ['assets/n2/phuong_do_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/anh_trang_bien_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/trung_thu_male.glb', 'assets/n2/trung_thu_female.glb'];
 export const N1_FILES = { male: 'assets/N1_Nam.glb', female: 'assets/N1_Nu.glb' };
 
 // ============================================================
@@ -46,7 +47,7 @@ const RAWGH = 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-s
 // Cloudflare ('pages') GIỚI HẠN 25 MiB/tệp → tools/build_pages.mjs phát hành mọi bản gốc OVERSIZE dưới dạng
 // `<tệp>.part0…partN` (cắt nguyên byte, KHÔNG nén lại — js/glbparts.js) và fetchBuffer nối lại. Bản lite không bao giờ chia.
 // Thêm tệp vào đây = nó được chia phần ở bản dựng Cloudflare (tools/asset_urls.mjs parseOversize đọc đúng dòng này).
-const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/lechan.glb']);
+const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/n2/phuong_do_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/anh_trang_bien_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/trung_thu_male.glb', 'assets/n2/trung_thu_female.glb']);
 // BỘ ASSET NHẸ cho máy yếu/điện thoại (assets_lite/, sinh bằng tools/make_lite_assets.sh, ĐÃ ĐẨY lên
 // assets-storage 2026-09-05 — trước đó chưa bao giờ được đẩy nên mọi máy LITE gặp 404 rồi tải lại bản gốc).
 // LITE giờ = TIER ≤ 1 (device.js) — laptop cảm ứng KHÔNG còn bị đưa vào đây. Lite lỗi → forceFull thử lại NGAY.
@@ -77,7 +78,7 @@ const cdnURL = (u) => (ASSET_SRC === 'local' ? u
 export const assetURL = (url, forceFull) => cdnURL((LITE && !forceFull) ? url.replace(/^assets\//, 'assets_lite/') : url);
 // Bản lite của CÙNG model (twin LOD xa cho tier ≥ 2): luôn assets_lite/ — OVERSIZE chỉ áp cho tên bản gốc.
 export const assetLiteURL = (url) => cdnURL(url.replace(/^assets\//, 'assets_lite/'));
-configureN1Assets(N1_FILES, assetURL, assetLiteURL);
+configureN1Assets(N1_FILES, assetURL, assetLiteURL, fetchBuffer);
 
 // Cụm quanh ĐIỂM VÀO (D2-13: #khu= / vị trí cuối của máy này / tâm) tải NGAY ở màn chờ; công trình xa để streaming.
 const PRELOAD_RADIUS = GRAPHICS.data ? 220 : IS_MOBILE ? 320 : 950;

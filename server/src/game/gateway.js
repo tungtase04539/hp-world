@@ -506,6 +506,7 @@ export function register(app) {
     s.ageBand = freshBand;                    // read by game/playtime.js every tick; null = legacy/undeclared
     const c = p.character;
     s.characterId = c.id; s.nickname = c.nickname; s.displayName = c.displayName; s.kind = p.account.kind;
+    s.rpRevision = c.rpRevision;
     s.playSeconds = p.account.play_seconds; s.tier = tier; s.worldVersion = wv;
     s.accountCreatedMs = accountCreatedMs;
     s.lastSanctionMs = lastSanctionMs;
