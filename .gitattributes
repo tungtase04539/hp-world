@@ -17,6 +17,7 @@ tools/qa/tut_review.sh text eol=lf
 tools/qa/tut_online.sh text eol=lf
 tools/qa/tut_b.sh text eol=lf
 tools/qa/tut_b_online.sh text eol=lf
+tools/qa/tut_food.sh text eol=lf
 tools/qa/merge_fixride.sh text eol=lf
 tools/qa/fixlamps*.sh text eol=lf
 tools/qa/merge_batch1.sh text eol=lf

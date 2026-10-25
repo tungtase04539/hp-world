@@ -1727,6 +1727,11 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### 26/10/2026 — F-TUT: phục hồi bài ăn từ kết quả đã lưu
+
+- Coach đối chiếu `quests.food === true` khi bài `food` đang hoạt động, thay vì chỉ nhận cạnh false→true. Ăn trước bài hoặc tải lại sau khi ăn vẫn học tiếp; frame chỉ chạy quan sát khi thẻ hoạt động và đã tải tiến độ, còn `signal` giữ kiểm pause/remote. Replay dùng cùng quan sát, không gọi `completeFood`, không đặt lại nhiệm vụ hoặc cấp lại thưởng.
+- Hồi quy `tests/coach_food.test.mjs`: ăn trước bài, khởi tạo lại progress từ storage, hoàn thành lặp và kết quả ăn chưa thành công. Xe ôm/chìa khoá và nghiệm thu toàn chuỗi vẫn chưa hoàn tất; xem báo cáo F-TUT.
+
 ### 25/10/2026 — TUT-B: nối các tính năng đã gộp, chưa nghiệm thu toàn khóa
 
 - Catalog 58 bước/60 phút thiết kế, 56 adapter; còn xe ôm tới đích và lễ nhận chìa khoá/sổ cái. Không dùng tổng phút thiết kế hay replay/teleport QA làm thời gian hoàn thành thực tế.

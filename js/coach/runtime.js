@@ -12,6 +12,7 @@ import { STEPS, CHAPTERS, BY_ID } from './catalog.js';
 import { installCoachKeys } from './keys.js';
 import {stopTargets,legalStop} from './traffic.js';
 import {trafficNow} from '../traffic_rules.js';
+import { savedLessonEvent } from './observations.js';
 
 export function initResident(ctx,{legacy}={}) {
   const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('../../css/coach.css',import.meta.url).href;document.head.append(style);
@@ -19,7 +20,7 @@ export function initResident(ctx,{legacy}={}) {
   let progress=createProgress({key:SAVE_KEY+'.'+owner,legacy,returning:ctx.returning,onError:()=>ctx.ui.toast('Chưa lưu được nhập môn. Đừng đóng trang vội nhé.')});
   const world=createWorldCoach(ctx,{registerLayer,unregisterLayer,getMapInfo,getRoute:previewRoute}),coach=createCoach({world,isTouch:()=>ctx.input.isTouch}),off=[installCoachKeys()];
   const card=document.createElement('section');card.id='resident-coach';card.hidden=true;card.setAttribute('aria-label','Cư dân mới');document.body.append(card);
-  let active=null,replay=null,started=false,dirty=false,syncing=false,nextSync=0,elapsed=0,move=0,run=0,ride=0,idle=0,reminded=false,previous={...ctx.pState.pos},yaw=ctx.cam.yaw,food=quests.food;
+  let active=null,replay=null,started=false,dirty=false,syncing=false,nextSync=0,elapsed=0,move=0,run=0,ride=0,idle=0,reminded=false,previous={...ctx.pState.pos},yaw=ctx.cam.yaw;
   let remoteLoaded=!ctx.net?.online,guideHost=null,analyticsConsent=false;
   const tr=(vi,en)=>lang==='en'?en:vi;
   const text=s=>stepText(s,lang==='en');
@@ -101,7 +102,7 @@ export function initResident(ctx,{legacy}={}) {
     const delta=Math.atan2(Math.sin(ctx.cam.yaw-yaw),Math.cos(ctx.cam.yaw-yaw));if(Math.abs(delta)>=Math.PI/4)signal('camera:45');
     const v=ctx.pState.mounted;if(v&&d<5){ride+=d;if(ride>=20)signal('ride:'+(v.type==='bike'?'bicycle':v.type));}
     if(active?.id==='red-light'){stopDwell=dt>0&&dt<.5&&legalStop(stopTarget,{pos,yaw:ctx.pState.yaw,speed:d/dt,mounted:!!v},trafficNow())?stopDwell+dt:0;if(stopDwell>=2)signal('traffic:legal-stop');}
-    if(quests.food&&!food)signal('food:eaten');food=quests.food;
+    const savedEvent=savedLessonEvent(active,quests);if(savedEvent)signal(savedEvent);
   }));
   const unregister=registerPhoneApp({id:'resident-guide',title:{vi:'Cẩm nang · Cư dân mới',en:'New resident guide'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_ctx,params){if(params?.step)practice(params.step);guide(host);},onParams(params){if(params?.step)practice(params.step);},unmount(){guideHost=null;}});off.push(unregister);
   off.push(registerPhoneApp({id:'resident-social',title:{vi:'Bạn đồng khoá',en:'Newcomer buddies'},icon:'assets/uikit/icons/chat.svg',order:11,solo:false,mount(host){

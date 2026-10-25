@@ -2,6 +2,13 @@
 
 **CHƯA ĐẠT nghiệm thu TUT-B.** Đã nối thêm tính năng thật; còn hai adapter `moto-ride` và `keys`, chưa có hành trình liên tục 45–65 phút. Không coi ngân sách thiết kế, replay hoặc đặt vị trí QA là số đo người chơi.
 
+## F-TUT · sửa sau soát 26/10/2026
+
+- Đã sửa HIGH bài ăn kẹt khi ăn trước hoặc tải lại: runtime đối chiếu kết quả `quests.food` đã lưu lúc bài ăn hoạt động. Không gọi lại `completeFood`, không xoá save, không cấp lại thưởng. Unit hồi quy 3/3, toàn bộ coach 12/12. Hai fixture trình duyệt chạy runtime thật (ăn trước bài / có bữa ăn đã lưu lúc boot), gồm replay và giữ nguyên save nhiệm vụ: 2/2, 0 lỗi JS, Radeon 890M TIER1. Fixture thiết lập save và gọi API nhiệm vụ; không phải kiểm minigame bằng thao tác người chơi hoặc hành trình toàn khóa.
+- HIGH `moto-ride`/`keys` **chưa sửa**. `callNearbyMoto` gọi xe cá nhân, không có kết quả chuyến xe ôm. Receipt `tutorial3_ride` hiện khóa theo onboarding T11/T13 và vị trí xuất phát, không nhận ID bài resident; ghép nó với tiến độ client sẽ không tạo bằng chứng hợp lệ. Starter cũ trong `saveOnboarding` chỉ cấp `STARTER_ITEMS`, chưa có transaction/receipt cho gói resident và ánh xạ chênh lệch. Lượt này chưa triển khai phần authority, receipt và gói mới; giữ hai adapter chưa nối, không coi là đã xử lý HIGH.
+- NOTE hành trình liên tục **chưa giải quyết** vì còn hai adapter trên. Giữ `verifiedContinuous:false`; không dùng test fixture/replay, tổng phút thiết kế hoặc ảnh chặng để khẳng định 45–65 phút/0 bước kẹt toàn khóa. Báo cáo chi tiết kiểm lại và lý do còn lại được ghi cuối `C:/Users/Admin/hp-world-work/phaseD/REVIEW_TUT.md`, mục `Đã sửa`; log mới ở `C:/Users/Admin/hp-world-work/phaseD/tut/fixes/`.
+- Kiểm lại cuối: Pages/wave7 79 đạt/1 skip; net 435 đạt/1 skip/2 trượt (roadprobe và traffic16 như review); server `npm test` 762 bài, 758 đạt/3 skip, chỉ SO-9 trượt tại `bao-ve-bi-mat.ps1`. Giữ nguyên assertion. Solo PC/mobile qua các chặng hiện có và online hai client 3 chặng đạt, errors=[]; diag lite/full 0 JS trên Radeon 890M TIER1/TIER3. Hồi quy food GPU wrapper exit 0; online wrapper exit 0. GPU chạy qua gpulock + `.sh`, dải 10130–10138; cuối lượt không còn listener 10130–10139. Ảnh/log harness mới giữ ngoài repo ở `fixes/qa/`, hoàn nguyên ảnh/log chặng cũ trong worktree.
+
 Nhánh `d-tut`, worktree được giao. Không gọi tác tử con, không push/phát hành, không dùng dịch vụ sản xuất hoặc thay khoá.
 
 ## Thay đổi
