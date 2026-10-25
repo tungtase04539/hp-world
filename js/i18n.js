@@ -1,3 +1,7 @@
+import {stringsA as talentStringsA} from './shared/talent/branches-a.js';
+import {stringsB as talentStringsB} from './shared/talent/branches-b.js';
+import {storyStrings as talentStoryStrings} from '../content/talent/story/strings.js';
+import {i18n as talentUiStrings} from './talent/ui/strings.js';
 import { VI as VI_VOICE, EN as EN_VOICE } from './i18n_voice.js';
 // Song ngữ Việt - Anh
 // Đợt 1 (D1-2): chuỗi "Thấy nhau" nằm RIÊNG trong js/i18n_dot1.js (WP sau không sửa tệp i18n) rồi gộp vào
@@ -488,6 +492,10 @@ Object.assign(dict.en, EN_DOT1);
 Object.assign(dict.vi, VI_DOT2);
 Object.assign(dict.en, EN_DOT2);
 
+for(const locale of ['vi','en']){
+ for(const [key,value] of Object.entries({...talentStringsA,...talentStoryStrings}))if(typeof value?.[locale]==='string')dict[locale][key]=value[locale];
+ Object.assign(dict[locale],talentStringsB[locale],talentUiStrings[locale]);
+}
 Object.assign(dictionaries, dict);
 
 export function t(key) {

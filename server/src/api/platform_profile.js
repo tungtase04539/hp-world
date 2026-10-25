@@ -26,7 +26,8 @@ export async function register(app) {
     const stamps=(await app.db.query('SELECT landmark_id FROM passport_stamps WHERE account_id=$1 ORDER BY landmark_id LIMIT 20',[id])).rows.map(x=>x.landmark_id);
     // D10 guild adapter; the profile can render before that feature is merged.
     const guild=app.has('guild') ? await app.get('guild').profileName?.(id) : null;
-    return {...row,stamps,guild:guild||null};
+    const talentProfile=app.has('talents')&&req.headers.authorization?await app.get('talents').profile(await account(req),id):null;
+    return {...row,stamps,guild:guild||null,...(talentProfile?{talents:talentProfile}:{})};
   });
   app.http.get('/v1/platform/photos',async req=>{
     const id=await account(req);

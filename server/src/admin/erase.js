@@ -105,6 +105,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     if(app.has('clubs'))await app.get('clubs').erase(q,accountId);
     if(app.has('life'))await app.get('life').erase(q,accountId);
     if(app.has('homes'))await app.get('homes').erase(q,accountId);
+    if(app.has('talents'))await app.get('talents').erase(q,accountId);
     const o = {};
     o.blocks = Number((await q.query('DELETE FROM social_blocks WHERE account_id = $1 OR target_id = $1', [accountId])).rowCount) || 0;
     o.chatLog = Number((await q.query(CHATLOG_SQL, [accountId])).rowCount) || 0;

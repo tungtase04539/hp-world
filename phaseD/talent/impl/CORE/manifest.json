@@ -1,0 +1,47 @@
+{
+  "apiVersion": 1,
+  "package": "CORE",
+  "imports": [
+    "js/shared/talent/core.js",
+    "server/src/game/talent/core.js",
+    "server/src/game/talent/store.js",
+    "server/src/game/talent/bridge.js",
+    "server/src/api/talents.js"
+  ],
+  "hooks": [
+    {
+      "service": "jobs3",
+      "event": "finish_committed",
+      "handler": "jobFinished",
+      "transactional": true
+    },
+    {
+      "service": "quest3",
+      "event": "claim_committed",
+      "handler": "questClaimed",
+      "transactional": true
+    },
+    {
+      "service": "life2",
+      "event": "reel",
+      "handler": "fishFinished",
+      "transactional": true
+    }
+  ],
+  "catalogFiles": [],
+  "i18nFiles": [],
+  "pagesFiles": [
+    "js/shared/talent/core.js"
+  ],
+  "dockerFiles": [
+    "js/shared/talent/core.js",
+    "server/src/game/talent/core.js",
+    "server/src/game/talent/store.js",
+    "server/src/game/talent/bridge.js",
+    "server/src/api/talents.js",
+    "server/src/db/migrations/190_talent_core.sql",
+    "server/src/db/migrations/191_talent_respec.sql",
+    "server/src/db/migrations/192_talent_instances.sql",
+    "server/src/db/migrations/193_talent_rank.sql"
+  ]
+}
