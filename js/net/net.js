@@ -1702,6 +1702,18 @@ function build(deps) {
     get online() { return mode === 'online'; },
     qaOn: QA_ON,     // main.js: __hp.teleport khi đang online chỉ cho localhost / ?qa=1
     economyAccountId: () => session.account?.id ?? null,
+    async life(body, expectedAccount = session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const token=await session.accessToken();
+        if(session.account?.id!==expectedAccount||!token)return {ok:false,error:'account_changed'};
+        const r=await fetch(cfg.http+'/v1/life',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+        const data=await r.json();
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        return {...data,ok:r.ok,status:r.status};
+      }catch{return {ok:false,error:'network'};}
+    },
     async economy(method = 'GET', body, expectedAccount = session.account?.id) {
       try {
         if(mode !== 'online' || conn !== 'live') return {ok:false,error:'offline'};

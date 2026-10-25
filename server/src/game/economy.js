@@ -116,5 +116,11 @@ export function createEconomy({ db, now = Date.now, random = () => randomInt(100
       return { id, tier: v.owned ? Number(v.tier) : 0, owned: v.owned, rentUntil: v.rent_until };
     });
   }
-  return { state, transact, vehicle, grantDemoTitle: account => now() >= demoStart && now() < demoEnd ? db.tx(async q => { await lock(q,account); await title(q,account); }) : Promise.resolve() };
+  return { state, transact, vehicle,
+    // Server-only adapter. Caller owns the account lock and durable receipt in this transaction.
+    debitTx(q,account,key,source,amount){
+      if(!Number.isSafeInteger(amount)||amount<=0||amount>1500000)fail('bad_amount');
+      return wallet(q,account,key,source,-amount);
+    },
+    grantDemoTitle: account => now() >= demoStart && now() < demoEnd ? db.tx(async q => { await lock(q,account); await title(q,account); }) : Promise.resolve() };
 }

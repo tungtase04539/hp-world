@@ -468,6 +468,14 @@ function workPose(a, time) {
   if (a.state === 'BREAK') return;
   const rig = a.model ? a.modelBones : a.rig;
   if (!rig?.armR || !rig?.armL || !rig?.head || !rig?.torso) return;
+  // LD-LIFE1 nearby, stationary neighbours share the activity without moving N4 anchors.
+  if(a.lifeActivity==='exercise'){
+    rig.armL.rotation.z=.6+Math.sin(time*Math.PI*2)*.45;rig.armR.rotation.z=-rig.armL.rotation.z;return;
+  }
+  if(a.lifeActivity==='chess'||a.lifeActivity==='cafe'){
+    rig.armR.rotation.x=-.55+Math.sin(time*.7)*.12;rig.head.rotation.x=.12;return;
+  }
+  if(a.lifeActivity==='shuttle'&&rig.legR){rig.legR.rotation.x=-Math.max(0,Math.sin(time*2))*.6;return;}
   const phase = time * (['P4', 'P7'].includes(a.role.base) ? .7 : 1.1) + Number(a.role.id) + (a.preset?.identitySeed ?? 0) * .17;
   if (a.walking && rig.legL && rig.legR) { rig.legL.rotation.x = Math.sin(phase * 3) * .22; rig.legR.rotation.x = -Math.sin(phase * 3) * .22; }
   const work = String(a.role.loop ?? '') + String(a.role.prop ?? '');

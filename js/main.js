@@ -1,4 +1,5 @@
 import { initEconomy } from './economy.js';
+import { initLife } from './life.js';
 import * as THREE from 'three';
 import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -794,7 +795,7 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // ============ Đợt 1: móc trò chơi (D1-2/§2.9) ============
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
-  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam,
+  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam, npc4,
   dismountNow: () => { if (!dismount()) forceDismount(); },
   vehicleApi: {
     cosmetic: cosmeticVehicle, remove: removeVehicle,
@@ -830,6 +831,7 @@ else if (net) {
   });
 }
 initDevicePhone({ pState, releaseKeys });
+initLife(gameCtx);
 initEconomy(gameCtx);
 initClubs(gameCtx);
 gamehooks.emit('worldReady', gameCtx);
@@ -1272,6 +1274,7 @@ window.__cine = cine;
 
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
+  life: qaAllowed() ? gameCtx.life : null,
   d13,
   d13Occlusion,
   weather,
