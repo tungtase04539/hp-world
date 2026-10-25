@@ -6,6 +6,12 @@ const fail=(m,status=409)=>{throw Object.assign(new Error(m),{status});};
 export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seated=()=>true}) {
   const walkers=new Map();
   const debit=createEconomy({db,now}).debitTx;
+  const talentParameters=async(q,id,activity,base)=>db.talentHooks?.lifeParameters?db.talentHooks.lifeParameters(q,id,activity,base):base;
+  async function chessClock(q,room,id,seat) {
+    if(!room.baseClockMs)return;
+    const timing=await talentParameters(q,id,'chess',{clockMs:room.baseClockMs});
+    room.game.clock[seat]=timing.clockMs;
+  }
   function observe(){
     const t=now();for(const [id,w]of walkers){const p=position(id);
       if(t-w.started>1800000){walkers.delete(id);continue;}
@@ -49,10 +55,12 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         if(point.kind==='chess'&&(!room.game||room.game.winner)){
           if(b.clock!==undefined&&![0,180000,300000].includes(b.clock))fail('bad_clock',400);
           if(b.level!==undefined&&![1,2,3].includes(b.level))fail('bad_level',400);
-          room.game=newGame(b.clock||0,t);room.level=b.level||1;room.rewarded=false;
+          room.baseClockMs=b.clock||0;room.game=newGame(room.baseClockMs,t);room.level=b.level||1;room.rewarded=false;
           room.seats=[id,wantNpc?'npc':room.players.find(p=>p!==id)||null];
           room.players=room.seats.filter(p=>p&&p!=='npc');
-        }else if(point.kind==='chess'&&!room.seats[1]&&room.seats[0]!==id){room.seats[1]=id;room.game.at=t;}
+          await chessClock(q,room,id,0);
+          if(room.seats[1]&&room.seats[1]!=='npc')await chessClock(q,room,room.seats[1],1);
+        }else if(point.kind==='chess'&&!room.seats[1]&&room.seats[0]!==id){room.seats[1]=id;room.game.at=t;await chessClock(q,room,id,1);}
         if(point.kind==='shuttle'&&!room.flight){room.flight={at:t,from:1,to:0};room.hits=0;}
       } else if(b.action==='leave') {room.players=room.players.filter(p=>p!==id);delete room.seen[id];if(room.seats?.includes(id)&&room.game&&!room.game.winner){room.game.winner='draw';room.game.reason='left';}}
       else if(b.action==='drink') {
@@ -71,7 +79,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       }else if(b.action==='kick') {
         if(point.kind!=='shuttle')fail('wrong_activity');member();
         const f=room.flight,n=Math.max(2,room.players.length),index=room.players.indexOf(id);
-        const timing=db.talentHooks?.lifeParameters?await db.talentHooks.lifeParameters(q,id,'shuttle',{shuttleWindowMs:240}):{shuttleWindowMs:240};
+        const timing=await talentParameters(q,id,'shuttle',{shuttleWindowMs:240});
         if(!f||f.to!==index||Math.abs(t-f.at-1600)>timing.shuttleWindowMs)fail('missed');
         room.hits++;room.flight={at:t,from:index,to:(index+1)%n};
       }else if(b.action==='exercise') {
@@ -81,7 +89,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       }else if(b.action==='beat') {
         const e=p.exercise;if(point.kind!=='exercise'||!morning(hour())||!e||e.point!==point.id||t-e.start>180000)fail('start_exercise');member();
         if(t-e.last<650)fail('too_fast');e.last=t;
-        const timing=db.talentHooks?.lifeParameters?await db.talentHooks.lifeParameters(q,id,'rhythm',{rhythmWindowMs:180}):{rhythmWindowMs:180};
+        const timing=await talentParameters(q,id,'rhythm',{rhythmWindowMs:180});
         const phase=((t-e.start)%1000+1000)%1000;
         if(Math.min(phase,1000-phase)<=timing.rhythmWindowMs){e.hits++;if(e.hits%16===0)await achieve(q,id,'morning_rhythm');}
       }else if(b.action==='walk') {

@@ -30,6 +30,12 @@ test('TAL sport timing reaches real LIFE rhythm and shuttle authority without ch
   await db.query('DELETE FROM game.talent_nodes WHERE account_id=$1',[id]);
   // The single-player shuttle returns automatically; next human return is due 3.2s later.
   advance(3450);await assert.rejects(call(id,'kick',shuttle.id),/missed/);
+  await db.query("INSERT INTO game.talent_nodes VALUES($1,'sport.t3',0)",[id]);
+  const chess=LIFE_POINTS.find(p=>p.kind==='chess');positions.set(id,{...chess});
+  const started=await call(id,'join',chess.id,{clock:180000,npc:true});
+  assert.deepEqual(started.game.clock,[216000,180000]);
+  await db.query('DELETE FROM game.talent_nodes WHERE account_id=$1',[id]);
+  assert.deepEqual((await call(id,'poll',chess.id)).game.clock,[216000,180000],'an in-progress clock is pinned, never compounded or reset on polls');
   assert.equal((await db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id])).balance,100000);
 });
 test('D1 atomic coffee receipt, concurrent replay, conflicting intent and erasure cascade',async t=>{

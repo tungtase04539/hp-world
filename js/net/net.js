@@ -1881,6 +1881,12 @@ function build(deps) {
         const suffix=method==='state'?'':method==='profile'?'/profile/'+encodeURIComponent(value):'/'+method;
         const r=await fetch(cfg.http+'/v1/talents'+suffix,{method:method==='command'?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(method==='command'?{body:JSON.stringify(value)}:{}),signal:AbortSignal.timeout(15000)});
         const data=await r.json();if(account!==session.account?.id)return {ok:false,code:'account_changed',retryable:true};
+        // The D1 debit changes the quest session revision too. Refresh it before
+        // returning the ACK, so the next tutorial/story intent uses that revision.
+        if(method==='command'&&value?.kind==='respec_apply'&&data.ok===true&&qEnabled){
+          await qSync();
+          if(account!==session.account?.id)return {ok:false,code:'account_changed',retryable:true};
+        }
         if(talentAccount!==account){talentAccount=account;talentRevision=-1;talentSeenEvents.clear();}
         const snapshot=method==='state'?data:data.ok===true?data.snapshot:null;
         const emit=(name,detail)=>{if(typeof globalThis.CustomEvent==='function')window.dispatchEvent(new CustomEvent(name,{detail}));};

@@ -62,7 +62,11 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
     if (response.status() < 400) return;
     const url = new URL(response.url());
     // Record no query strings, headers or bodies: evidence must not retain tokens.
-    failedResponses.push({status: response.status(), path: url.pathname});
+    const entry={status: response.status(), path: url.pathname};failedResponses.push(entry);
+    if(url.pathname.startsWith('/v1/'))response.json().then(body=>{
+      const code=body?.code??body?.error;
+      if(typeof code==='string'&&/^[a-z0-9_]{1,80}$/.test(code))entry.code=code;
+    }).catch(()=>{});
   });
   if (captureNetwork) {
     pg.on('request', request => networkRequests.push(request.url()));
