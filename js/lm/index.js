@@ -14,6 +14,7 @@ import { LM_POLY, LM_CENTROID } from '../landmark_polys.js';
 import { TIER } from '../device.js';
 import { Builder, initKit, signMaterial, HI, lod, seg } from './kit.js';
 import { LM_FLAG, LM_DUMMY_AT, LM_REPLACED, lmActiveList } from './registry.js';
+import { EXP_MALL, EXP_TOWER_SITE, EXP_ROUNDABOUT_SITE } from './exp_data.js';
 
 // ===== REGISTRY (LM_MODULES + LM_REPLACES — GLB Meshy mà module thay hẳn) ở js/lm/registry.js: tệp nhỏ không import, assets.js
 // đọc đồng bộ để không preload/đăng ký GLB bị thay. Mỗi agent chỉ sửa dòng của mình. =====
@@ -80,6 +81,9 @@ export const TARGETS = {
     legacy: {},
   },
   nhnn: { key: 'nhnn', title: 'Ngân hàng Nhà nước', legacy: {} },
+  expmall: { key: 'expmall', title: 'Trung tâm thương mại', legacy: {}, site: EXP_MALL },
+  exptowers: { key: 'exptowers', title: 'Cụm cao tầng Lê Hồng Phong', legacy: {}, site: EXP_TOWER_SITE },
+  exproundabout: { key: 'exproundabout', title: 'Vòng xuyến Ngô Quyền', legacy: {}, site: EXP_ROUNDABOUT_SITE },
 };
 
 // ===== chọn module theo URL (js/lm/registry.js) =====
@@ -111,7 +115,7 @@ export function obbOf(P) {
 export function makeCtx(name, T, deps, scene) {
   const { world, LAND_H = 2, groundHeightNoDeck } = deps;
   const key = T.key, poly = LM_POLY[key] || T.site || null;
-  const centroid = LM_CENTROID[key] || LM[key] || LM[name];
+  const centroid = LM_CENTROID[key] || LM[key] || LM[name] || (poly && [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length]);
   const pend = { solids: [], colliders: [], builders: [], plants: [] };
   const k = {
     THREE, name, key, title: T.title, tier: TIER, hi: HI, lod, seg, LAND_H, world,

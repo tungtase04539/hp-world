@@ -1719,6 +1719,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 EXP-LM (nhánh `d-exp-lm`, để riêng trước demo):** Ba builder vùng mở rộng trong `js/lm/`: trung tâm thương mại footprint Overture/OSM 31 đỉnh ≈39.020 m² tại x≈0,z≈2830; hai tháp dọc Lê Hồng Phong footprint ≈3.671/2.169 m², OSM 39/45 tầng; đảo vòng xuyến Ngô Quyền từ 7 way `ROADS_DT`, tâm (1444,−441), bán kính 14 m. Dữ liệu riêng `exp_data.js`, registry + TARGETS/site, vật liệu canvas kit, LOD TIER, chữ loại hình chung không nhãn hiệu. Nguồn thiếu height ⇒ trung tâm thương mại 16,3 m và tháp 3,3 m/tầng chỉ là ước tính. `BRIDGE_WAYS` không có way cầu trên hai tuyến nên không dựng cầu giả. `lm_check --both`: 2.545/1.915 (trung tâm), 8.636/1.636 (tháp), 554/154 (đảo) tam giác; 0 degen/far. Báo cáo `phaseD/exp/EXP_LM_REPORT.md`.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.
