@@ -14,7 +14,7 @@ import {stopTargets,legalStop} from './traffic.js';
 import {trafficNow} from '../traffic_rules.js';
 import { savedLessonEvent } from './observations.js';
 
-export function initResident(ctx,{legacy}={}) {
+export function initResident(ctx,{legacy,storyMode=false}={}) {
   const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('../../css/coach.css',import.meta.url).href;document.head.append(style);
   let owner=ctx.net?.hudIdentity?.().playerId||'solo';
   let progress=createProgress({key:SAVE_KEY+'.'+owner,legacy,returning:ctx.returning,onError:()=>ctx.ui.toast('Chưa lưu được nhập môn. Đừng đóng trang vội nhé.')});
@@ -23,13 +23,15 @@ export function initResident(ctx,{legacy}={}) {
   let active=null,replay=null,started=false,dirty=false,syncing=false,nextSync=0,elapsed=0,move=0,run=0,ride=0,idle=0,reminded=false,previous={...ctx.pState.pos},yaw=ctx.cam.yaw;
   let remoteLoaded=!ctx.net?.online,guideHost=null,analyticsConsent=false;
   const tr=(vi,en)=>lang==='en'?en:vi;
-  const text=s=>stepText(s,lang==='en');
+  const text=s=>storyMode&&s.id==='linh'?tr('Chào Linh ở hàng vỉa hè nhé.','Say hello to Linh at the sidewalk table.'):storyMode&&s.id==='food'?tr('Ngồi ở bàn Linh, chọn một món ăn sáng nhé.','Sit at Linh’s table and pick your breakfast.'):stepText(s,lang==='en');
   const chapters=()=>lang==='en'?EN_CHAPTERS:CHAPTERS;
   const online=()=>!!ctx.net?.online;
   const stops=stopTargets(ctx.world.roadNet);let stopDwell=0,stopTarget=null;
   function usable(s){return s.connected&&(!s.online||online())&&(!s.id.startsWith('job-')||!!ctx.quest3Content);}
-  function current(){return replay?BY_ID.get(replay):STEPS.find(s=>usable(s)&&(!progress.state.done[s.id]||online()&&progress.state.done[s.id]==='online-later'));}
+  const storyLessons=['walk','camera','run','linh','phone','map','destination','reroute','food','cafe-seat','photo'].map(id=>BY_ID.get(id));
+  function current(){return replay?BY_ID.get(replay):storyMode&&ctx.storyChapter!==1?undefined:(storyMode?storyLessons:STEPS).find(s=>usable(s)&&(!progress.state.done[s.id]||online()&&progress.state.done[s.id]==='online-later'));}
   function target(s){
+    if(storyMode&&(s.id==='linh'||s.id==='food'))return ctx.questEntries?.find(n=>n.id==='linh_sang');
     if(s.id==='red-light'){stopTarget=stops.slice().sort((a,b)=>Math.hypot(a.x-ctx.pState.pos.x,a.z-ctx.pState.pos.z)-Math.hypot(b.x-ctx.pState.pos.x,b.z-ctx.pState.pos.z))[0];return stopTarget;}
     if(s.id==='interior-shop'||s.id==='interior-mall')return ()=>ctx.interior?.places.filter(p=>s.id==='interior-mall'?p.kind==='mall':p.kind==='shop').sort((a,b)=>Math.hypot(a.x-ctx.pState.pos.x,a.z-ctx.pState.pos.z)-Math.hypot(b.x-ctx.pState.pos.x,b.z-ctx.pState.pos.z))[0];
     if(s.target==='world.guide')return NPC_DATA.find(n=>n.id==='guide');
@@ -58,8 +60,9 @@ export function initResident(ctx,{legacy}={}) {
     if(!started)return;
     active=current();card.replaceChildren();card.hidden=progress.state.paused||!active||!remoteLoaded;
     if(card.hidden){coach.clear();if(guideHost?.isConnected)guide(guideHost);return;}
-    const title=document.createElement('strong');title.textContent='Linh · '+chapters()[active.chapter];card.append(title);
-    const bar=document.createElement('progress');bar.max=STEPS.length;bar.value=Object.keys(progress.state.done).length;bar.setAttribute('aria-label','Tiến độ Cư dân mới');card.append(bar);
+    const inStory=storyMode&&!replay;
+    const title=document.createElement('strong');title.textContent='Linh · '+(inStory?tr('Sáng đầu tiên','First morning'):chapters()[active.chapter]);card.append(title);
+    const bar=document.createElement('progress');bar.max=inStory?storyLessons.length:STEPS.length;bar.value=inStory?storyLessons.filter(s=>progress.state.done[s.id]).length:Object.keys(progress.state.done).length;bar.setAttribute('aria-label',inStory?tr('Làm quen trong chương một','Chapter one basics'):'Tiến độ Cư dân mới');card.append(bar);
     const p=document.createElement('p');p.textContent=text(active);card.append(p);
     button(card,tr('Bỏ qua bước','Skip step'),()=>{if(replay){replay=null;render();}else action({type:'skip',id:active.id});},'resident.skip');
     button(card,tr('Làm sau','Later'),()=>action({type:'pause',value:true}),'resident.later');
@@ -71,11 +74,11 @@ export function initResident(ctx,{legacy}={}) {
   }
   function signal(event,{npc=false}={}){if(!started||progress.state.paused||!remoteLoaded||event!==active?.event)return;
     const id=active.id;if(replay){replay=null;if(progress.state.done[id]==='practiced'&&!npc)action({type:'event',id,event});else render();return;}action({type:'event',id,event,npc});
-    if(active?.chapter>0&&active.chapter!==BY_ID.get(id).chapter)notify({app:'resident-guide',title:'Linh nhắn',body:text(active)});
+    if(!storyMode&&active?.chapter>0&&active.chapter!==BY_ID.get(id).chapter)notify({app:'resident-guide',title:'Linh nhắn',body:text(active)});
   }
   // UI signals describe observations only. They never grant wallet/items.
   off.push(onPhone('open',e=>{if(!e.id)signal('phone:home');}),onPhone('app',e=>signal('app:'+e.id)));
-  off.push(on('questTalk',npc=>signal('talk:'+npc.id)),on('questBoard',()=>signal('landmark:read')));
+  off.push(on('questTalk',npc=>signal('talk:'+(storyMode&&npc.id==='linh_sang'?'guide':npc.id))),on('questBoard',()=>signal('landmark:read')));
   off.push(on('demo:job',e=>signal(e.action==='accept'?'job:accept':'job:paid')));
   const event=e=>signal(e.detail?.event);document.addEventListener('hp:coach-event',event);off.push(()=>document.removeEventListener('hp:coach-event',event));
   async function sync(){
@@ -89,6 +92,7 @@ export function initResident(ctx,{legacy}={}) {
   }
   off.push(on('frame',dt=>{
     if(!started)return;
+    if(storyMode&&!replay&&active!==current())render();
     const identity=online()?ctx.net?.hudIdentity?.().playerId:'solo';
     if(identity&&identity!==owner){owner=identity;progress=createProgress({key:SAVE_KEY+'.'+owner,returning:owner==='solo'&&ctx.returning});remoteLoaded=owner==='solo';dirty=false;nextSync=0;replay=null;render();}
     elapsed+=dt;const pos=ctx.pState.pos,d=Math.hypot(pos.x-previous.x,pos.z-previous.z);previous={...pos};
@@ -103,6 +107,7 @@ export function initResident(ctx,{legacy}={}) {
     const v=ctx.pState.mounted;if(v&&d<5){ride+=d;if(ride>=20)signal('ride:'+(v.type==='bike'?'bicycle':v.type));}
     if(active?.id==='red-light'){stopDwell=dt>0&&dt<.5&&legalStop(stopTarget,{pos,yaw:ctx.pState.yaw,speed:d/dt,mounted:!!v},trafficNow())?stopDwell+dt:0;if(stopDwell>=2)signal('traffic:legal-stop');}
     const savedEvent=savedLessonEvent(active,quests);if(savedEvent)signal(savedEvent);
+    if(storyMode&&active?.id==='cafe-seat'&&ctx.pState.sit)signal('life:cafe-seated');
   }));
   const unregister=registerPhoneApp({id:'resident-guide',title:{vi:'Cẩm nang · Cư dân mới',en:'New resident guide'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_ctx,params){if(params?.step)practice(params.step);guide(host);},onParams(params){if(params?.step)practice(params.step);},unmount(){guideHost=null;}});off.push(unregister);
   off.push(registerPhoneApp({id:'resident-social',title:{vi:'Bạn đồng khoá',en:'Newcomer buddies'},icon:'assets/uikit/icons/chat.svg',order:11,solo:false,mount(host){

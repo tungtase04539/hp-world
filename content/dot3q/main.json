@@ -2,20 +2,20 @@
   "quests": [
     {
       "id": "story.1.1",
-      "version": 4,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Trang sổ ở ga",
-        "en": "A page at the station"
+        "vi": "Sáng đầu tiên",
+        "en": "First morning"
       },
       "summary": {
-        "vi": "Trang số 2 mắc dưới bảng tin ga. Hình đèn thiếu một nét khiến cô Mận chưa dám cất nó đi.",
-        "en": "Page 2 is caught beneath the station noticeboard. An unfinished lamp sketch makes Ms. Man hesitate to put it away."
+        "vi": "Vỉa hè bên Quán hoa. Làm quen chân tay, ăn sáng rồi nhìn phố.",
+        "en": "The pavement by Quán hoa. Get your bearings, have breakfast and watch the street."
       },
       "giver": {
-        "npcId": "man_ga"
+        "npcId": "linh_sang"
       },
       "requires": {},
       "repeat": {
@@ -23,78 +23,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Hỏi cô Mận vì sao cô giữ chỗ trống trên bảng tin cho một trang giấy.",
-            "en": "Ask Ms. Man why she has left room on the noticeboard for a loose page."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
-            "npcId": "man_ga",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "search",
-          "kind": "collect",
-          "text": {
-            "vi": "Đi quanh bàn tin ga, tìm trang số 2 có góc gấp; nhặt lên và đọc dòng dưới hình đèn.",
-            "en": "Walk around the station desk. Pick up folded page 2 and read the line beneath the lamp."
-          },
-          "target": {
-            "landmarkId": "station",
-            "radiusM": 25
-          }
-        },
-        {
-          "id": "d4_compare",
-          "kind": "deliver",
-          "target": {
-            "npcId": "thao_hoa",
-            "radiusM": 4
-          },
-          "text": {
-            "vi": "Mang trang giấy sang Thảo ở Quán Hoa, đối chiếu mẫu dấu gấp bác Nghiêm gửi nhờ. Thảo giữ bản chép; bạn mang câu trả lời về cô Mận ở ga.",
-            "en": "Take the page to Thao at Quan Hoa and compare the fold sample Mr. Nghiem left there. Thao keeps the copy; bring the answer back to Ms. Man at the station."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Trở lại cô Mận, đọc lời nhắn chờ khách; nhờ cô kẹp trang số 2 vào bảng tin.",
-            "en": "Return to Ms. Man, read the message about waiting, and ask her to clip page 2 to the board."
-          },
-          "target": {
-            "npcId": "man_ga",
+            "npcId": "linh_sang",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
       "dialogueId": "dialogue.1_1",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.1.2",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Lời nhắn qua phố",
-        "en": "A note across town"
+        "vi": "Sáng đầu tiên",
+        "en": "First morning"
       },
       "summary": {
-        "vi": "Bác Nghiêm định gửi trang số 3 vào Bảo tàng. Một góc gấp làm bác phải xem lại.",
-        "en": "Mr. Nghiem plans to send page 3 to the museum, until a folded corner makes him reconsider."
+        "vi": "Vỉa hè bên Quán hoa. Làm quen chân tay, ăn sáng rồi nhìn phố.",
+        "en": "The pavement by Quán hoa. Get your bearings, have breakfast and watch the street."
       },
       "giver": {
-        "npcId": "nghiem_buu"
+        "npcId": "linh_sang"
       },
       "requires": {
         "questDone": "story.1.1"
@@ -104,78 +67,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Gặp bác Nghiêm tại Bưu điện; hỏi về phong bì chưa dán chứa trang số 3.",
-            "en": "Meet Mr. Nghiem at the post office and ask about the unsealed envelope holding page 3."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
-            "npcId": "nghiem_buu",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "search",
-          "kind": "photo",
-          "text": {
-            "vi": "Ra chỗ sáng trước Bưu điện, chụp địa danh rồi đối chiếu góc gấp của trang số 3.",
-            "en": "Photograph the post office from a bright public spot, then compare the fold on page 3."
-          },
-          "target": {
-            "landmarkId": "postoffice",
-            "radiusM": 25
-          }
-        },
-        {
-          "id": "d4_sample",
-          "kind": "collect",
-          "target": {
-            "landmarkId": "cathedral",
-            "radiusM": 4
-          },
-          "text": {
-            "vi": "Ghé bảng công cộng trước Nhà thờ lớn lấy bản chép dấu gấp cô Mận gửi nhờ. Mang về bác Nghiêm so với phong bì; giữ lối vào thông thoáng.",
-            "en": "Collect Ms. Man’s fold copy at the public board outside the cathedral. Return it to Mr. Nghiem to compare the envelope, keeping the entrance clear."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Về bàn bác Nghiêm, chỉ nét cánh hoa lộ dưới góc gấp; hỏi ai ở Quán hoa nhận ra nó.",
-            "en": "Show Mr. Nghiem the petal hidden by the fold and ask who at the Flower Kiosks might recognize it."
-          },
-          "target": {
-            "npcId": "nghiem_buu",
+            "npcId": "linh_sang",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
       "dialogueId": "dialogue.1_2",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.1.3",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Bó hoa chung",
-        "en": "Flowers for everyone"
+        "vi": "Sáng đầu tiên · Chào nhau",
+        "en": "First morning · Farewell"
       },
       "summary": {
-        "vi": "Chị Thảo chưa trao được bó hoa giấy. Trang số 3 chỉ tới nhiều người nhận hơn chị nghĩ.",
-        "en": "Ms. Thao has set a paper bouquet aside, unsure who should receive it. Page 3 suggests the flowers are meant for more people than she thought."
+        "vi": "Vỉa hè bên Quán hoa. Làm quen chân tay, ăn sáng rồi nhìn phố.",
+        "en": "The pavement by Quán hoa. Get your bearings, have breakfast and watch the street."
       },
       "giver": {
-        "npcId": "thao_hoa"
+        "npcId": "linh_sang"
       },
       "requires": {
         "questDone": "story.1.2"
@@ -185,104 +111,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Hỏi chị Thảo về bó hoa giấy để riêng ở Quán hoa và lời nhắn bác Nghiêm giữ.",
-            "en": "Ask Ms. Thao about the paper bouquet set aside at the Flower Kiosks and Mr. Nghiem’s note."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
-            "npcId": "thao_hoa",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "search",
-          "kind": "deliver",
-          "text": {
-            "vi": "Mang bó hoa tới chỗ chị Thảo chỉ ở Quán hoa; đọc tấm thiệp dưới dây buộc trước khi đặt xuống.",
-            "en": "Carry the bouquet to the spot Ms. Thao indicates at the Flower Kiosks. Read its tied-on card first."
-          },
-          "target": {
-            "landmarkId": "quanhoa",
-            "radiusM": 25
-          },
-          "anyOf": [
-            {
-              "id": "ask_a",
-              "kind": "talk",
-              "text": {
-                "vi": "Nhờ chị Thảo giữ hoa, đọc thiệp cùng chị ngay tại bàn.",
-                "en": "Ask Ms. Thao to hold the flowers and read the card with her at the desk."
-              },
-              "target": {
-                "npcId": "thao_hoa",
-                "radiusM": 4
-              }
-            },
-            {
-              "id": "look_b",
-              "kind": "goto",
-              "text": {
-                "vi": "Tới Quán hoa, đối tấm thiệp với lời nhắn trước khi đặt hoa.",
-                "en": "At the Flower Kiosks, compare the card with the message before setting down the bouquet."
-              },
-              "target": {
-                "landmarkId": "quanhoa",
-                "radiusM": 25
-              }
-            }
-          ]
-        },
-        {
-          "id": "d4_copy",
-          "kind": "photo",
-          "target": {
-            "landmarkId": "cathedral",
-            "radiusM": 4
-          },
-          "text": {
-            "vi": "Ghé bảng công cộng trước Nhà thờ lớn xem bản sao dấu đèn Thảo gửi. Đọc bảng cũng được; về kể lại chữ nào cần viết rõ hơn.",
-            "en": "View Thao’s lamp copy at the public board outside the cathedral. Reading counts too; return and say which words need to be clearer."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Báo chị Thảo lời cảm ơn dành cho cả những người giữ phố sạch; nhận xem trang số 4.",
-            "en": "Tell Ms. Thao the thanks are for everyone keeping the street clean, then examine page 4."
-          },
-          "target": {
-            "npcId": "thao_hoa",
+            "npcId": "linh_sang",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
       "dialogueId": "dialogue.1_3",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.2.1",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Dấu xanh bên hồ",
-        "en": "Blue mark by the lake"
+        "vi": "Qua chợ",
+        "en": "Past the market"
       },
       "summary": {
-        "vi": "Chú Lộc đoán trang số 4 từng rơi xuống hồ. Mép giấy khô khiến chú đổi lời.",
-        "en": "Mr. Loc thinks page 4 fell into the lake, but its dry edge challenges his guess."
+        "vi": "Chợ Sắt, phía gần Tam Bạc. Chọn lời chỉ đường cho một người khách.",
+        "en": "Chợ Sắt, near Tam Bạc. Help a visitor find the riverside."
       },
       "giver": {
-        "npcId": "loc_ho"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.1.3"
@@ -292,75 +155,38 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Đưa chú Lộc xem trang số 4 chị Thảo gửi; hỏi chú đang dựa vào dấu nào.",
-            "en": "Show Mr. Loc the page Ms. Thao sent and ask what makes him think it got wet."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
-            "npcId": "loc_ho",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "search",
-          "kind": "photo",
-          "text": {
-            "vi": "Đi dọc lối công cộng bên hồ Tam Bạc; chụp hồ và nhìn mép vệt xanh trên trang số 4.",
-            "en": "Walk along the public path by Tam Bac lake. Photograph the lake and inspect the edge of the blue stain."
-          },
-          "target": {
-            "landmarkId": "lake",
-            "radiusM": 25
-          }
-        },
-        {
-          "id": "d4_seat",
-          "kind": "collect",
-          "target": {
-            "landmarkId": "market",
-            "radiusM": 4
-          },
-          "text": {
-            "vi": "Ghé bảng Chợ Sắt lấy sơ đồ chỗ ngồi chú Lộc nhờ giữ. Mang về so với hình ghế trong sổ; giữ lối chợ thông thoáng.",
-            "en": "Collect the seating sketch at the market board for Mr. Loc. Compare it with the book’s bench sketch and keep the market path clear."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Về gặp chú Lộc, so vệt xanh với nét đánh dấu chỗ khâu; hỏi đường tới bác Trực.",
-            "en": "Return to Mr. Loc, compare the blue mark with the stitching guide, and ask about Mr. Truc."
-          },
-          "target": {
-            "npcId": "loc_ho",
+            "npcId": "truc_so",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
       "dialogueId": "dialogue.2_1",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.2.2",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Chiếc kẹp đồng",
-        "en": "The brass clip"
+        "vi": "Qua chợ",
+        "en": "Past the market"
       },
       "summary": {
-        "vi": "Bác Trực nhận ra nét mực của mình nhưng chưa tìm thấy chiếc kẹp. Mẩu đồng cong ấy giúp bác nhớ chuyện gáy sổ.",
-        "en": "Mr. Truc recognizes his own ink but cannot find the clip. The bent piece of brass helps him remember the book’s loose spine."
+        "vi": "Chợ Sắt, phía gần Tam Bạc. Chọn lời chỉ đường cho một người khách.",
+        "en": "Chợ Sắt, near Tam Bạc. Help a visitor find the riverside."
       },
       "giver": {
         "npcId": "truc_so"
@@ -373,47 +199,11 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Gặp bác Trực ở Chợ Sắt; đặt trang số 4 cạnh mẫu chỉ khâu bác đang cầm.",
-            "en": "Meet Mr. Truc at Sat Market and compare page 4 with the stitching thread in his hand."
-          },
-          "target": {
-            "npcId": "truc_so",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "search",
-          "kind": "collect",
-          "text": {
-            "vi": "Tìm chiếc kẹp đồng trong khay đồ bác Trực chỉ tại Chợ Sắt; nhấc bằng phần lưng tròn.",
-            "en": "Find the brass clip in the tray Mr. Truc indicates at Sat Market. Lift it by its rounded back."
-          },
-          "target": {
-            "landmarkId": "market",
-            "radiusM": 25
-          }
-        },
-        {
-          "id": "d4_label",
-          "kind": "deliver",
-          "target": {
-            "landmarkId": "cathedral",
-            "radiusM": 4
-          },
-          "text": {
-            "vi": "Mang bản chép lời nhắn trong giỏ tới bảng công cộng trước Nhà thờ lớn. Đặt đúng ngăn rồi về báo bác Trực, không giao cho người qua đường.",
-            "en": "Take the copy of the basket note to the public board outside the cathedral. Leave it in the right slot, then report to Mr. Truc. Do not hand it to a passer-by."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Trả kẹp cho bác Trực, hỏi về gáy sổ và nhờ bác giữ trang số 4 trong bìa sạch.",
-            "en": "Return the clip, ask about the spine, and leave page 4 with Mr. Truc in a clean folder."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
             "npcId": "truc_so",
@@ -423,25 +213,24 @@
       ],
       "rewards": {},
       "dialogueId": "dialogue.2_2",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.2.3",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Hộp sổ rỗng",
-        "en": "The empty box"
+        "vi": "Qua chợ · Chào nhau",
+        "en": "Past the market · Farewell"
       },
       "summary": {
-        "vi": "Bác Trực vẫn giữ chìa khóa, nhưng hộp sổ lại trống. Gói giấy gửi tới Bảo tàng có lời ghi giúp bác nhớ lại.",
-        "en": "Mr. Truc has the key, but the box is empty. A parcel delivered to the museum contains a note that helps him remember."
+        "vi": "Chợ Sắt, phía gần Tam Bạc. Chọn lời chỉ đường cho một người khách.",
+        "en": "Chợ Sắt, near Tam Bạc. Help a visitor find the riverside."
       },
       "giver": {
         "npcId": "truc_so"
@@ -454,35 +243,11 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Nghe bác Trực kể chuyện chiếc hộp trống; nhận gói bìa lót để gửi điểm hẹn công cộng ở Bảo tàng.",
-            "en": "Hear about Mr. Truc’s empty box. Take the lining parcel to the public meeting point at the museum."
-          },
-          "target": {
-            "npcId": "truc_so",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "search",
-          "kind": "deliver",
-          "text": {
-            "vi": "Mang gói bìa tới Bảo tàng; ở điểm giao, xem bản chép phiếu giữ trang kèm trong gói.",
-            "en": "Deliver the parcel of lining paper to the museum. At the drop-off point, read the enclosed copy of the note listing who is keeping each page."
-          },
-          "target": {
-            "landmarkId": "museum",
-            "radiusM": 25
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Về Chợ Sắt, đọc phiếu cho bác Trực; đối lại số trang và người đang giữ hộ.",
-            "en": "Return to Sat Market, read the slip to Mr. Truc, and check the page numbers against their keepers."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
             "npcId": "truc_so",
@@ -492,28 +257,27 @@
       ],
       "rewards": {},
       "dialogueId": "dialogue.2_3",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.3.1",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Mỗi nhà một trang",
-        "en": "A page in every home"
+        "vi": "Gió phía bến",
+        "en": "A breeze from the docks"
       },
       "summary": {
-        "vi": "Cặp trang 5–6 nằm chung một bìa. Người che mưa và người được chỉ đường hóa ra có thể là một.",
-        "en": "Pages 5 and 6 share a folder. The person offering shelter may also be the one who needed directions."
+        "vi": "Lối công cộng ngoài cảng Hải Phòng. Đứng xem tàu, giữ lối vào thông thoáng.",
+        "en": "Public approach to Cảng Hải Phòng. Watch the ships while keeping the entrance clear."
       },
       "giver": {
-        "npcId": "truc_so"
+        "npcId": "sau_bien3"
       },
       "requires": {
         "questDone": "story.2.3"
@@ -523,92 +287,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Nhờ bác Trực chỉ dấu bìa chứa trang 5–6 ở điểm công cộng gần Đền Nghè.",
-            "en": "Ask Mr. Truc how to recognize the folder holding pages 5 and 6 near Nghe Temple."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
-            "npcId": "truc_so",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "search",
-          "kind": "collect",
-          "text": {
-            "vi": "Tới điểm công cộng gần Đền Nghè, nhặt bìa có dấu đèn; đọc cả trang 5 và trang 6 kẹp sau.",
-            "en": "At the public spot near Nghe Temple, collect the lamp-marked folder. Read page 5 and page 6 behind it."
-          },
-          "target": {
-            "landmarkId": "dennghe",
-            "radiusM": 25
-          },
-          "anyOf": [
-            {
-              "id": "ask_a",
-              "kind": "talk",
-              "text": {
-                "vi": "Nhờ bác Trực đọc bản chép trang 5–6 nếu chưa tiện đi lấy bìa.",
-                "en": "Ask Mr. Truc to read his copy of pages 5 and 6 if you cannot collect the folder yet."
-              },
-              "target": {
-                "npcId": "truc_so",
-                "radiusM": 4
-              }
-            },
-            {
-              "id": "look_b",
-              "kind": "goto",
-              "text": {
-                "vi": "Tới điểm hẹn gần Đền Nghè, xem cả hai trang trong cùng bìa.",
-                "en": "At the meeting spot near Nghe Temple, examine both pages in the folder."
-              },
-              "target": {
-                "landmarkId": "dennghe",
-                "radiusM": 25
-              }
-            }
-          ]
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Về bác Trực, đối hai câu kể về che mưa gần Đền Nghè và chỉ đường tới Đình Hàng Kênh.",
-            "en": "Return to Mr. Truc and compare the accounts of shelter near Nghe Temple and directions to Hang Kenh."
-          },
-          "target": {
-            "npcId": "truc_so",
+            "npcId": "sau_bien3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
       "dialogueId": "dialogue.3_1",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.3.2",
-      "version": 4,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Đèn cửa sổ",
-        "en": "Window lights"
+        "vi": "Gió phía bến",
+        "en": "A breeze from the docks"
       },
       "summary": {
-        "vi": "Trang 7 ở chú Lộc giải thích nét đèn khuyết. Bức ảnh cây cầu giúp chốt buổi hẹn ghép sổ.",
-        "en": "Mr. Loc’s page 7 explains the unfinished lamp. A bridge photograph helps settle the bookbinding meeting."
+        "vi": "Lối công cộng ngoài cảng Hải Phòng. Đứng xem tàu, giữ lối vào thông thoáng.",
+        "en": "Public approach to Cảng Hải Phòng. Watch the ships while keeping the entrance clear."
       },
       "giver": {
-        "npcId": "loc_ho"
+        "npcId": "sau_bien3"
       },
       "requires": {
         "questDone": "story.3.1"
@@ -618,90 +331,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Hỏi chú Lộc về trang số 7 và nét đèn thiếu đã thấy trên trang số 2.",
-            "en": "Ask Mr. Loc about page 7 and the missing lamp line first seen on page 2."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
-            "npcId": "loc_ho",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "evening",
-          "kind": "wait",
-          "text": {
-            "vi": "Hẹn xem cầu lúc trời tối. Chờ ở bàn tin tối đa 2 phút thật, hoặc đọc lời nhắn để xem bản chép trước.",
-            "en": "Arrange to see the bridge after dark. Wait at the desk for at most two real minutes, or read the note and inspect the copy first."
-          },
-          "target": {
-            "npcId": "loc_ho",
-            "radiusM": 4
-          },
-          "when": {
-            "hourRange": [
-              17,
-              22
-            ]
-          },
-          "skippable": true,
-          "maxWaitS": 120,
-          "hint": {
-            "vi": "Chờ tối đa 2 phút thật, hoặc chọn đọc lời nhắn để đi tiếp ngay.",
-            "en": "Wait at most two real minutes, or read the note to continue now."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "photo",
-          "text": {
-            "vi": "Đọc bản chép ảnh cầu ở bảng Nhà hát lớn, nhất là phần lối đi và lời hẹn. Ghép sổ trước; lúc khác ra cầu chụp thêm.",
-            "en": "Read the bridge-photo copy at the Opera House board, especially its path and meeting note. Assemble the book first; visit the bridge another time."
-          },
-          "target": {
-            "landmarkId": "opera",
-            "radiusM": 25
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Trở về chú Lộc, xem lời giải dấu đèn trên trang 7 và thống nhất điểm ghép sổ tại Nhà hát lớn.",
-            "en": "Return to Mr. Loc, read page 7’s explanation of the lamp, and agree to assemble the book at the Opera House."
-          },
-          "target": {
-            "npcId": "loc_ho",
+            "npcId": "sau_bien3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
       "dialogueId": "dialogue.3_2",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.3.3",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Sổ không có chủ",
-        "en": "The unsigned book"
+        "vi": "Gió phía bến · Chào nhau",
+        "en": "A breeze from the docks · Farewell"
       },
       "summary": {
-        "vi": "Bảy trang đã có người mang tới buổi hẹn. Trang đầu để ngỏ chỗ cho một việc tốt vừa xảy ra.",
-        "en": "All seven pages have a keeper bringing them to the meeting. The first leaves room for one more small kindness."
+        "vi": "Lối công cộng ngoài cảng Hải Phòng. Đứng xem tàu, giữ lối vào thông thoáng.",
+        "en": "Public approach to Cảng Hải Phòng. Watch the ships while keeping the entrance clear."
       },
       "giver": {
-        "npcId": "man_ga"
+        "npcId": "sau_bien3"
       },
       "requires": {
         "questDone": "story.3.2"
@@ -711,66 +375,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Gặp cô Mận tại ga, giao trang số 7 và kiểm danh sách người mang đủ bảy trang tới buổi hẹn.",
-            "en": "Meet Ms. Man at the station, hand over page 7, and check who is bringing each of the seven pages."
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
           "target": {
-            "npcId": "man_ga",
-            "radiusM": 4
-          }
-        },
-        {
-          "id": "search",
-          "kind": "goto",
-          "text": {
-            "vi": "Đi tới khoảng công cộng trước Nhà hát lớn; xem bảy trang được xếp theo số trong bìa sổ.",
-            "en": "Walk to the public space outside the Opera House and examine the seven pages arranged in their cover."
-          },
-          "target": {
-            "landmarkId": "opera",
-            "radiusM": 25
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
-          "text": {
-            "vi": "Về cô Mận ở ga, chọn câu mẫu ghi việc mình đã giúp trong chuyến đi để viết tiếp vào sổ.",
-            "en": "Return to Ms. Man at the station and choose a sentence recording something you helped with along the way."
-          },
-          "target": {
-            "npcId": "man_ga",
+            "npcId": "sau_bien3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
       "dialogueId": "dialogue.3_3",
-      "deskFallback": true,
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.4.1",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Chiếc cúc trong phong bì",
-        "en": "The button in the envelope"
+        "vi": "Nói to thôi",
+        "en": "Just a loud voice"
       },
       "summary": {
-        "vi": "Hàng Kênh · Cô Mận nhờ mang tập sổ cũ bác Nghiêm gửi sang bác Trực; trên đường ghé xem mẫu cúc.",
-        "en": "Hang Kenh · Ms. Man asks you to take Mr. Nghiem’s old notebook to Mr. Truc and inspect a button sample on the way."
+        "vi": "Quán nước ven hồ Tam Bạc. Một chiếc ghế, một pha bóng kể lại cùng hàng xóm.",
+        "en": "A tea stall by Hồ Tam Bạc. A chair and a football moment shared with the neighbours."
       },
       "giver": {
-        "npcId": "man_ga"
+        "npcId": "yen_tra"
       },
       "requires": {
         "questDone": "story.3.3"
@@ -780,67 +419,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "man_ga",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Hỏi cô Mận về phong bì kẹp trang 8, rồi tìm mẫu chỉ bác Nghiêm nhắn tới.",
-            "en": "Ask Ms. Man about the envelope on page 8 and the thread sample Nghiem mentioned."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "collect",
-          "target": {
-            "landmarkId": "dinhhk",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Đến bảng tin Đình Hàng Kênh, xem mảnh giấy ghi cách luồn chỉ; không vào khu thờ tự.",
-            "en": "At the public board outside Dinh Hang Kenh, read the threading note. Stay outside the worship area."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "truc_so",
+            "npcId": "yen_tra",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Gặp bác Trực ở Chợ Sắt, đọc lời nhắn bác Nghiêm gửi rồi chọn cách giữ chiếc cúc và sợi chỉ.",
-            "en": "Meet Truc at Chợ Sắt, read Nghiem’s note and choose how to keep the button and thread."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.4_1",
-      "neighborhood": "Hàng Kênh",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.4.2",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Sợi chỉ không cùng màu",
-        "en": "A different thread"
+        "vi": "Nói to thôi",
+        "en": "Just a loud voice"
       },
       "summary": {
-        "vi": "Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.",
-        "en": "Hàng Kênh · Mr. Truc is keeping the notebooks Mr. Nghiem sent. He asks you to take a button sample to the board outside Đình Hàng Kênh."
+        "vi": "Quán nước ven hồ Tam Bạc. Một chiếc ghế, một pha bóng kể lại cùng hàng xóm.",
+        "en": "A tea stall by Hồ Tam Bạc. A chair and a football moment shared with the neighbours."
       },
       "giver": {
-        "npcId": "truc_so"
+        "npcId": "yen_tra"
       },
       "requires": {
         "questDone": "story.4.1"
@@ -850,67 +463,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "truc_so",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Hỏi bác Trực chuyện hai màu chỉ trong mẫu bác Nghiêm gửi.",
-            "en": "Ask Truc about the two thread colours in Nghiem’s sample."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "deliver",
-          "target": {
-            "landmarkId": "dinhhk",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Mang mẫu chỉ tới bảng tin Đình Hàng Kênh, đối chiếu nét vẽ hai bàn tay rồi quay lại báo.",
-            "en": "Carry the thread sample to the public board, compare the two hands in the sketch, then report back."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "truc_so",
+            "npcId": "yen_tra",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Về bác Trực ở Chợ Sắt, đọc lời bác Nghiêm rồi chọn cách giữ mẫu chỉ vàng.",
-            "en": "Return to Truc at Chợ Sắt, read Nghiem’s words and choose how to keep the yellow-thread sample."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.4_2",
-      "neighborhood": "Hàng Kênh",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.4.3",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Áo vá để mặc tiếp",
-        "en": "A shirt to wear again"
+        "vi": "Nói to thôi · Chào nhau",
+        "en": "Just a loud voice · Farewell"
       },
       "summary": {
-        "vi": "Hàng Kênh · Bác Nghiêm nhờ chụp chiếc cúc áo. Bác Trực đang phân vân có nên đưa cả đường vá vào ảnh.",
-        "en": "Hàng Kênh · Mr. Nghiem wants a photograph of the shirt button. Mr. Truc is unsure whether to include the patch in the picture."
+        "vi": "Quán nước ven hồ Tam Bạc. Một chiếc ghế, một pha bóng kể lại cùng hàng xóm.",
+        "en": "A tea stall by Hồ Tam Bạc. A chair and a football moment shared with the neighbours."
       },
       "giver": {
-        "npcId": "truc_so"
+        "npcId": "yen_tra"
       },
       "requires": {
         "questDone": "story.4.2"
@@ -920,67 +507,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "truc_so",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Gặp bác Trực xem lời nhờ chụp cúc áo và đường vá.",
-            "en": "See Truc about the request to photograph the button and patch."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "photo",
-          "target": {
-            "landmarkId": "dinhhk",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Ra bảng tin Đình Hàng Kênh, xem cả mặt cúc lẫn đường vá; có thể đọc bảng thay chụp ảnh.",
-            "en": "Observe both button and seam at the public board; reading the board can replace taking a picture."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "truc_so",
+            "npcId": "yen_tra",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Về bác Trực ở Chợ Sắt, đọc trang bác Nghiêm gửi rồi chọn cách giữ ảnh đường vá.",
-            "en": "Return to Truc at Chợ Sắt, read Nghiem’s page and choose how to keep the patch photo."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.4_3",
-      "neighborhood": "Hàng Kênh",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.5.1",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Chiếc cốc quay vào trong",
-        "en": "The cup facing inward"
+        "vi": "Dưới tán phượng",
+        "en": "Under the flamboyant trees"
       },
       "summary": {
-        "vi": "Tam Bạc · Yến giữ chiếc cốc mẻ để chặn giấy. Hình quai cốc trên trang 10 khiến bạn ấy muốn xem lại cách xếp khay.",
-        "en": "Tam Bạc · Yen keeps a chipped cup as a paperweight. A cup handle drawn on page 10 makes her reconsider the tray layout."
+        "vi": "Tượng Nữ tướng Lê Chân. Chọn khung ảnh, chừa lối cho người tới dâng hương.",
+        "en": "Tượng Nữ tướng Lê Chân. Frame a picture and leave room for visitors paying respects."
       },
       "giver": {
-        "npcId": "yen_tra"
+        "npcId": "phuc_anh"
       },
       "requires": {
         "questDone": "story.4.3"
@@ -990,67 +551,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "yen_tra",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Hỏi Yến vì sao giữ chiếc cốc mẻ dưới khay.",
-            "en": "Ask Yen why she keeps the chipped cup beneath the tray."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "collect",
-          "target": {
-            "landmarkId": "cathedral",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Nhặt mẫu hình cốc Yến gửi ở bảng tin công cộng trước Nhà thờ lớn. Chừa lối cho người ra vào nhé.",
-            "en": "Collect Yen’s cup sample at the public noticeboard outside the cathedral. Keep the entrance clear."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "yen_tra",
+            "npcId": "phuc_anh",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Về Yến, đọc mặt sau rồi chọn cách giữ chiếc cốc và lời nhắn về quai cầm.",
-            "en": "Return to Yen, read the back and choose how to keep the cup and handle note."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.5_1",
-      "neighborhood": "Tam Bạc",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.5.2",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ khô trên bàn",
-        "en": "A dry place on the table"
+        "vi": "Dưới tán phượng",
+        "en": "Under the flamboyant trees"
       },
       "summary": {
-        "vi": "Tam Bạc · Một góc giấy bị ướt. Yến nhờ bạn đọc dòng cuối trước khi quyết định có chép sang tờ mới không.",
-        "en": "Tam Bạc · A corner of the paper is wet. Yen asks you to read the last line before deciding whether to copy it onto a new sheet."
+        "vi": "Tượng Nữ tướng Lê Chân. Chọn khung ảnh, chừa lối cho người tới dâng hương.",
+        "en": "Tượng Nữ tướng Lê Chân. Frame a picture and leave room for visitors paying respects."
       },
       "giver": {
-        "npcId": "yen_tra"
+        "npcId": "phuc_anh"
       },
       "requires": {
         "questDone": "story.5.1"
@@ -1060,67 +595,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "yen_tra",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Ghé Yến xem tờ giấy vừa bị nước làm ướt một góc.",
-            "en": "See Yen about the paper with a wet corner."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "deliver",
-          "target": {
-            "landmarkId": "cathedral",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Mang mẫu tới bảng tin công cộng trước Nhà thờ lớn, đối chiếu mẫu hình cốc Yến gửi. Chừa lối cho người ra vào nhé.",
-            "en": "Take the sample to the public noticeboard outside the cathedral and compare it with Yen’s cup sample. Keep the entrance clear."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "yen_tra",
+            "npcId": "phuc_anh",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Về Yến đọc dòng cuối, chọn cách giữ khoanh nước cùng lời nhắn.",
-            "en": "Return to Yen, read the last line and choose how to keep the ring with its note."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.5_2",
-      "neighborhood": "Tam Bạc",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.5.3",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Cốc không cần thành bộ",
-        "en": "Cups need not match"
+        "vi": "Dưới tán phượng · Chào nhau",
+        "en": "Under the flamboyant trees · Farewell"
       },
       "summary": {
-        "vi": "Tam Bạc · Yến mượn ba chiếc cốc để vẽ trang 11. Tô cùng màu thì gọn, nhưng đến lúc trả lại khó nhận ra cốc của ai.",
-        "en": "Tam Bạc · Yen borrowed three cups to draw on page 11. One colour looks tidy, but makes it hard to tell whose cup is whose when returning them."
+        "vi": "Tượng Nữ tướng Lê Chân. Chọn khung ảnh, chừa lối cho người tới dâng hương.",
+        "en": "Tượng Nữ tướng Lê Chân. Frame a picture and leave room for visitors paying respects."
       },
       "giver": {
-        "npcId": "yen_tra"
+        "npcId": "phuc_anh"
       },
       "requires": {
         "questDone": "story.5.2"
@@ -1130,67 +639,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "yen_tra",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Hỏi Yến về ba chiếc cốc mượn để vẽ trang 11.",
-            "en": "Ask Yen about the three borrowed cups on page 11."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "photo",
-          "target": {
-            "landmarkId": "cathedral",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Chụp mẫu hình cốc Yến gửi ở bảng tin công cộng trước Nhà thờ lớn, hoặc đọc bảng thay ảnh. Chừa lối cho người ra vào nhé.",
-            "en": "Photograph Yen’s cup sample at the public noticeboard outside the cathedral, or read the board instead. Keep the entrance clear."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "yen_tra",
+            "npcId": "phuc_anh",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Về Yến đọc tên sau tờ mẫu, chọn cách giữ ba màu cốc.",
-            "en": "Return to Yen, read the names on the back and choose how to keep the three cup colours."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.5_3",
-      "neighborhood": "Tam Bạc",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.6.1",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Dây buộc còn thừa",
-        "en": "The spare flower tie"
+        "vi": "Một chỗ trên thềm",
+        "en": "Room on the steps"
       },
       "summary": {
-        "vi": "Cầu Đất · Thảo giữ lại đoạn dây ngắn ở trang 12. Tấm thiệp nhỏ đang cần một sợi buộc không che chữ.",
-        "en": "Cầu Đất · Thao saved the short tie on page 12. A small card needs a tie that leaves the writing visible."
+        "vi": "Quảng trường Nhà hát lớn Hải Phòng. Ngồi nghỉ, chọn một lời hẹn cho ngày mai.",
+        "en": "The square outside Nhà hát lớn Hải Phòng. Rest and make a small plan for tomorrow."
       },
       "giver": {
-        "npcId": "thao_hoa"
+        "npcId": "linh_toi"
       },
       "requires": {
         "questDone": "story.5.3"
@@ -1200,67 +683,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "thao_hoa",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Hỏi Thảo xem đoạn dây ngắn trên trang 12 còn buộc được gì.",
-            "en": "Ask Thao what the short tie on page 12 might hold."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "collect",
-          "target": {
-            "landmarkId": "station",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Nhặt mẫu thiệp Thảo gửi ở bảng tin ga Hải Phòng. Chừa lối cho người ra vào nhé.",
-            "en": "Collect Thao’s card sample at the Hải Phòng Station noticeboard. Keep the entrance clear."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "thao_hoa",
+            "npcId": "linh_toi",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Về Thảo đọc mặt sau, chọn cách cất đoạn dây buộc thiệp.",
-            "en": "Return to Thao, read the back and choose how to keep the card tie."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.6_1",
-      "neighborhood": "Cầu Đất",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.6.2",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Tờ thiệp để trống tên",
-        "en": "The unsigned card"
+        "vi": "Một chỗ trên thềm",
+        "en": "Room on the steps"
       },
       "summary": {
-        "vi": "Cầu Đất · Thảo định hỏi tên người gửi tấm thiệp. Mặt trong còn một lời nhắn chưa đọc.",
-        "en": "Cầu Đất · Thao plans to ask who sent the card. There is still a note inside to read."
+        "vi": "Quảng trường Nhà hát lớn Hải Phòng. Ngồi nghỉ, chọn một lời hẹn cho ngày mai.",
+        "en": "The square outside Nhà hát lớn Hải Phòng. Rest and make a small plan for tomorrow."
       },
       "giver": {
-        "npcId": "thao_hoa"
+        "npcId": "linh_toi"
       },
       "requires": {
         "questDone": "story.6.1"
@@ -1270,67 +727,41 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "thao_hoa",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Hỏi Thảo về tấm thiệp còn để trống tên người gửi.",
-            "en": "Ask Thao about the card with no sender’s name."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "deliver",
-          "target": {
-            "landmarkId": "station",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Mang mẫu tới bảng tin ga Hải Phòng, đối chiếu mẫu thiệp Thảo gửi. Chừa lối cho người ra vào nhé.",
-            "en": "Take the sample to the Hải Phòng Station noticeboard and compare it with Thao’s card sample. Keep the entrance clear."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "thao_hoa",
+            "npcId": "linh_toi",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Về Thảo đọc mặt trong thiệp, chọn cách giữ chỗ cho người viết tiếp.",
-            "en": "Return to Thao, read inside the card and choose how to leave space for another writer."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.6_2",
-      "neighborhood": "Cầu Đất",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     },
     {
       "id": "story.6.3",
-      "version": 3,
+      "version": 30,
       "kind": "main",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Đèn ở trang cuối",
-        "en": "A lamp on the last page"
+        "vi": "Một chỗ trên thềm · Chào nhau",
+        "en": "Room on the steps · Farewell"
       },
       "summary": {
-        "vi": "Cầu Đất · Trang cuối vẫn hở một nét đèn. Thảo định nối lại, nhưng còn lời nhắn trên tấm thiệp ở ga.",
-        "en": "Cầu Đất · The lamp on the last page still has a gap. Thao plans to join it up, but there is a note on the card at the station."
+        "vi": "Quảng trường Nhà hát lớn Hải Phòng. Ngồi nghỉ, chọn một lời hẹn cho ngày mai.",
+        "en": "The square outside Nhà hát lớn Hải Phòng. Rest and make a small plan for tomorrow."
       },
       "giver": {
-        "npcId": "thao_hoa"
+        "npcId": "linh_toi"
       },
       "requires": {
         "questDone": "story.6.2"
@@ -1340,49 +771,23 @@
       },
       "steps": [
         {
-          "id": "opening",
+          "id": "conversation",
           "kind": "talk",
-          "target": {
-            "npcId": "thao_hoa",
-            "radiusM": 4
-          },
           "text": {
-            "vi": "Gặp Thảo xem nét đèn còn hở ở trang cuối.",
-            "en": "See Thao about the lamp’s gap on the last page."
-          }
-        },
-        {
-          "id": "search",
-          "kind": "photo",
-          "target": {
-            "landmarkId": "station",
-            "radiusM": 4
+            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
+            "en": "Stop by, say hello and stay a while."
           },
-          "text": {
-            "vi": "Chụp mẫu thiệp Thảo gửi ở bảng tin ga Hải Phòng, hoặc đọc bảng thay ảnh. Chừa lối cho người ra vào nhé.",
-            "en": "Photograph Thao’s card sample at the Hải Phòng Station noticeboard, or read the board instead. Keep the entrance clear."
-          }
-        },
-        {
-          "id": "closing",
-          "kind": "talk",
           "target": {
-            "npcId": "thao_hoa",
+            "npcId": "linh_toi",
             "radiusM": 4
-          },
-          "text": {
-            "vi": "Về Thảo đọc lời cuối, chọn cách giữ lối hở trong hình đèn.",
-            "en": "Return to Thao, read the last note and choose how to keep the lamp’s opening."
           }
         }
       ],
       "rewards": {},
-      "deskFallback": true,
       "dialogueId": "dialogue.6_3",
-      "neighborhood": "Cầu Đất",
       "pacing": {
-        "minMinutes": 5,
-        "maxMinutes": 10
+        "minMinutes": 1,
+        "maxMinutes": 3
       }
     }
   ]

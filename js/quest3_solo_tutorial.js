@@ -1,6 +1,7 @@
 import { initialOnboarding, tutorialSignal, tutorialTransition } from './onboarding3.js';
 import { STARTER_ITEMS } from './shared/quest3_catalog.js';
 import { stampFromEvidence } from './passport3_core.js';
+import { migrateStory30 } from './shared/story30.js';
 
 export const SOLO_SAVE_KEY = 'hp3d.quest3.v1';
 export const SOLO_ONBOARDING_KEY = 'hp3d.onboarding3.v1';
@@ -18,11 +19,17 @@ const unpack = raw => {
   if (data.version !== VERSION || !data.onboarding || !Number.isSafeInteger(data.wallet) || data.wallet < 0 || !Array.isArray(data.entitlements)) throw new Error('solo_save_corrupt');
   return data;
 };
+const upgradeStory = data => {
+  const quests=migrateStory30(data.quests??{});
+  if(!Object.values(quests).some(p=>p.questId==='story.1.3'&&p.status==='claimed'))return {...data,quests};
+  return {...data,quests,onboarding:{...data.onboarding,step:null,finished:true,starterGranted:true},entitlements:[...new Set([...data.entitlements,...STARTER_ITEMS])]};
+};
 
 export function createTutorialSolo({ questFactory, storage = globalThis.localStorage ?? memoryStorage(), onQuota = () => {}, now = Date.now, returning = false, savedPosition = null } = {}) {
   let state;
   try { state = storage.getItem(SOLO_SAVE_KEY) ? unpack(storage.getItem(SOLO_SAVE_KEY)) : fresh({ returning, savedPosition }); }
   catch (e) { let backup = null; try { backup = storage.getItem(SOLO_SAVE_KEY); } catch (_) {} onQuota({ reason: 'corrupt', backup }); state = fresh({ returning, savedPosition }); }
+  state = upgradeStory(state);
   function save(next) {
     const value = pack({ ...next, updatedAt: now() });
     try { storage.setItem(SOLO_SAVE_KEY, value); state = unpack(value); return { ok: true, state }; }
@@ -51,7 +58,7 @@ export function createTutorialSolo({ questFactory, storage = globalThis.localSto
       return save({ ...state, passport: stamps });
     },
     consumeVoucher() { if (!state.voucher) return { ok: true, state }; return save({ ...state, voucher: false, fullness: 100 }); },
-    importSave(raw) { try { return save(unpack(raw)); } catch (e) { return { ok: false, reason: 'corrupt', state }; } },
+    importSave(raw) { try { return save(upgradeStory(unpack(raw))); } catch (e) { return { ok: false, reason: 'corrupt', state }; } },
   };
   return api;
 }

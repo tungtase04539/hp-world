@@ -21,6 +21,7 @@ test('solo opening control follows an NPC closing while its conversation remains
   prototype.prepend = function (el) { this.insertBefore(el, this.firstChild); };
   const q = JSON.parse(fs.readFileSync(new URL('../../content/dot3q/main.json', import.meta.url))).quests[0];
   q.status = 'live';
+  q.version = 29; q.giver = {npcId:'man_ga'}; q.steps[0].target = {npcId:'man_ga',radiusM:4};
   delete q.deskFallback; // Exercise scheduled dialogue, independently of D4 written notes.
   const dayNight = { hours: 16.99, t: 16.99 / 24, clockString: '16:59' };
   const ui = createStoryUI({ host: document.body, ctx: { dayNight, pState: { pos: { x: 6, z: 4 } },

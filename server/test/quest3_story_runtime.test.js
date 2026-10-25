@@ -18,7 +18,7 @@ test('R4: eighteen reviewed scenes use production world authority, durable dialo
   const account = (await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
   let time = 1800000000000, reqId = 0, gameHour = 10;
   const ids = content.passport.landmarks?.map(x => x.id) ?? [];
-  const needed = [...new Set([...content.npcs.npcs.map(n => n.landmarkId), ...content.main.quests.flatMap(q => q.steps.map(s => s.target?.landmarkId).filter(Boolean)), ...ids])];
+  const needed = [...new Set(['station','museum',...content.npcs.npcs.map(n => n.landmarkId), ...content.main.quests.flatMap(q => q.steps.map(s => s.target?.landmarkId).filter(Boolean)), ...ids])];
   const points = needed.map((id, i) => ({ id, landmarkId: id, x: i * 40, z: 0, public: true, reachable: true }));
   const npcPoints = questNpcPublicPoints(content.npcs.npcs, Object.fromEntries(points.map(p => [p.id, p])));
   const s = { accountId: account, state: 'active', corrEpoch: 0, entity: { x: 0, z: 0 }, lastAcceptT: time };
@@ -45,13 +45,13 @@ test('R4: eighteen reviewed scenes use production world authority, durable dialo
   }
   try {
     const production = createQuest3Engine({ ...options, staging: false });
-    assert.equal((await production.catalog(account, context())).quests.length, 0);
+    assert.equal((await production.catalog(account, context())).quests[0].id, 'story.1.1');
     await production.close();
     for (const q of content.main.quests.filter(q => /^story\.[1-6]\.[123]$/.test(q.id))) {
       arrive(q.giver);
       let { state } = await command('start', q.id);
       let p = state.progress.find(p => p.questId === q.id);
-      assert.equal(p.choices.dialogueDefinition.version, q.id==='story.3.2'?3:2);
+      assert.equal(p.choices.dialogueDefinition.version, 30);
       const beforeLegacy = state.revision;
       const legacyTalk = world.perform(s, { kind: 'talk', targetId: q.giver.npcId });
       assert.ok(legacyTalk);
@@ -59,7 +59,7 @@ test('R4: eighteen reviewed scenes use production world authority, durable dialo
       assert.equal(state.revision, beforeLegacy, 'legacy observed talk cannot bypass the dialogue tree');
       ({ state } = await command('talk', q.giver.npcId));
       assert.equal(state.revision, beforeLegacy, 'legacy NPC-targeted command cannot bypass the story tree');
-      assert.equal(state.progress.find(p => p.questId === q.id).stepId, 'opening');
+      assert.equal(state.progress.find(p => p.questId === q.id).stepId, 'conversation');
       for (let safety = 0; p.status === 'active' && safety < 50; safety++) {
         const step = p.choices.definition.steps.find(s => s.id === p.stepId);
         const dialogue = p.choices.dialogue;
@@ -89,7 +89,7 @@ test('R4: eighteen reviewed scenes use production world authority, durable dialo
         const replay = await engine.command(account, result.intent, context());
         assert.equal(replay.revision, revision);
         state = result.state; p = state.progress.find(p => p.questId === q.id);
-        if (inDialogue && dialogue.nodeId === 'start') {
+        if (inDialogue && dialogue.nodeId === 'line0') {
           await engine.close(); engine = createQuest3Engine(options);
           const restored = (await engine.state(account, context())).progress.find(p => p.questId === q.id);
           assert.equal(restored.choices.dialogue.nodeId, p.choices.dialogue.nodeId);
@@ -100,7 +100,9 @@ test('R4: eighteen reviewed scenes use production world authority, durable dialo
     }
     const final = await engine.state(account, context());
     assert.equal(final.progress.filter(p => p.status === 'claimed').length, 18);
-    assert.equal(content.main.quests[0].status, 'reviewed');
+    assert.equal(final.onboarding.finished, true);
+    assert.equal(final.entitlements.filter(e=>e.item_id.startsWith('starter_')).length, 4);
+    assert.equal(content.main.quests[0].status, 'live');
     const counted = { ...structuredClone(content.main.quests[0]), id: 'runtime.counter', status: 'live', requires: {}, rewards: {} };
     delete counted.dialogueId;
     counted.steps = ['goto', 'photo', 'wait'].map(kind => ({ id: kind, kind, count: 3, text: { vi: 'Thực hiện ba lần', en: 'Perform three times' }, target: { landmarkId: 'station', radiusM: 4 } }));

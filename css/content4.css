@@ -1,6 +1,7 @@
 /* D4 layout only; visual language comes from the shared Phố Cảng kit. */
 .pc-kit[hidden], .story3-panel[hidden], .d4-photo[hidden] { display:none !important; }
 .story3-panel .pc-btn { min-height:48px; }
+.dot3q-menu { box-sizing:border-box;position:fixed;z-index:32;right:max(12px,env(safe-area-inset-right));bottom:max(76px,calc(env(safe-area-inset-bottom) + 12px));width:min(420px,calc(100vw - 24px));max-height:75dvh;overflow:auto;padding:var(--pc-space-4);pointer-events:auto; }
 .d4-photo { box-sizing:border-box; position:fixed; z-index:100; left:var(--pc-space-4); bottom:max(var(--pc-space-4),env(safe-area-inset-bottom)); max-width:calc(100vw - 2 * var(--pc-space-4)); max-height:80dvh; overflow:auto; padding:var(--pc-space-4); pointer-events:auto; }
 .d4-photo .pc-btn { margin:var(--pc-space-1); }
 .d4-photo .pc-field { margin-block:var(--pc-space-2); }

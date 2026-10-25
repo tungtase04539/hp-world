@@ -143,7 +143,7 @@ export function createQuest3Store(db) {
       return row;
     },
 
-    async claimQuest(accountId, questId, { cycle = 'once', expectedRevision, rewards = {} } = {}) {
+    async claimQuest(accountId, questId, { cycle = 'once', expectedRevision, rewards = {}, finishIntro = false } = {}) {
       assert(ID.test(questId) && KEY.test(cycle) && int(expectedRevision, 0, 1_000_000_000) && plain(rewards), 'bad_claim');
       assert(Object.keys(rewards).every(k => ['money', 'entitlements', 'stamps'].includes(k)), 'bad_rewards');
       assert(rewards.money === undefined || int(rewards.money, 0, 1_500_000), 'bad_money');
@@ -156,6 +156,15 @@ export function createQuest3Store(db) {
         let wallet = null;
         if (rewards.money) wallet = await ledger(q, accountId, `quest:${accountId}:${questId}:${cycle}`, 'quest', rewards.money, 'none', 'income');
         for (const id of rewards.entitlements ?? []) await entitlement(q, accountId, id);
+        if (finishIntro) {
+          assert(questId === 'story.1.3', 'bad_intro_claim');
+          for (const id of STARTER_ITEMS) await entitlement(q, accountId, id);
+          await q.query(`UPDATE onboarding SET step=NULL,finished=true,
+            starter_granted_at=COALESCE(starter_granted_at,now()),
+            completed_at=COALESCE(completed_at,now()),revision=revision+1,updated_at=now(),
+            history=history||jsonb_build_array(jsonb_build_object('at',now(),'step',NULL,'skipped',skipped,'finished',true))
+            WHERE account_id=$1 AND NOT finished`, [accountId]);
+        }
         for (const id of rewards.stamps ?? []) {
           assert(PASSPORT_IDS.includes(id), 'bad_stamp');
           await q.query('INSERT INTO passport_stamps (account_id,landmark_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [accountId, id]);

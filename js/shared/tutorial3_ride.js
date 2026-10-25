@@ -3,7 +3,13 @@ import { buildRoadGraph, edgePoint } from '../roadgraph.js';
 import { ROADS_DT } from '../mapdata.js';
 
 export const RIDE_MS = 75000;
+import { STORY_RIDES } from './story30.js';
+export { STORY_RIDES } from './story30.js';
 export function rideDefinition(step, points) {
+  if (STORY_RIDES[step]) {
+    const [a,b]=STORY_RIDES[step],from=points[a],to=points[b];
+    return from&&to?{stepId:step,from,to,durationMs:RIDE_MS}:null;
+  }
   const from = step === 'T11' ? points.postoffice : step === 'T13' ? points.tea : null;
   const to = step === 'T11' ? points.tea : step === 'T13' ? points.station : null;
   return from && to ? { stepId: step, from, to, durationMs: RIDE_MS } : null;

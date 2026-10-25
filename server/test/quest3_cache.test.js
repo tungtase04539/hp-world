@@ -4,6 +4,7 @@ import { createDb } from '../src/db/db.js';
 import { migrate } from '../src/db/migrate.js';
 import { createQuest3Store } from '../src/game/quest3_store.js';
 import { createQuest3Engine, loadQuest3Content } from '../src/game/quest3_engine.js';
+import { genericQuest } from './fixtures/quest3_generic.js';
 const ctx = { canPlay: true, age: 18, gameHour: 10, position: { x: 0, z: 2 }, sessionId: 'one', pickups: { page1: true, page2: true } };
 const resolveTarget = () => ({ x: 0, z: 0, reachable: true });
 
@@ -11,7 +12,7 @@ test('versioned quest session cache, durable batch ACK and failure paths', async
   const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
   await migrate(db);
   const original = createQuest3Store(db), content = await loadQuest3Content();
-  const q = content.main.quests[0]; q.status = 'live'; q.steps[1].count = 2; q.rewards = { money: 30000 };
+  const q = genericQuest(); content.main.quests[0]=q; q.status = 'live'; q.steps[1].count = 2; q.rewards = { money: 30000 };
   // This fixture exercises generic observed-event batching, not story dialogue.
   // The story command boundary has separate production-world regression tests.
   delete q.dialogueId;
@@ -161,7 +162,8 @@ test('hard-killed process preserves acknowledged partial counters and replay ids
     import {createQuest3Store} from ${JSON.stringify(imports[2])};
     import {createQuest3Engine,loadQuest3Content} from ${JSON.stringify(imports[3])};
     const db=await createDb({driver:'pglite',pgliteDir:process.env.QUEST_CRASH_DIRECTORY});await migrate(db);
-    const content=await loadQuest3Content(),q=content.main.quests[0];q.status='live';q.steps[1].count=2;delete q.dialogueId;q.steps=q.steps.filter(s=>!s.id.startsWith('d4_'));
+    const {genericQuest}=await import(${JSON.stringify(new URL('./fixtures/quest3_generic.js',import.meta.url).href)});
+    const content=await loadQuest3Content(),q=genericQuest();content.main.quests[0]=q;q.status='live';q.steps[1].count=2;
     const ctx=${JSON.stringify(ctx)},store=createQuest3Store(db);
     const e=createQuest3Engine({db,store,content,config:{enabled:true},resolveTarget:()=>({x:0,z:0,reachable:true})});
     const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
@@ -183,7 +185,7 @@ test('hard-killed process preserves acknowledged partial counters and replay ids
     const exited = new Promise(r => child.once('exit', r)); child.kill('SIGKILL'); await exited;
     db = await createDb({ driver: 'pglite', pgliteDir: directory });
     const store = createQuest3Store(db), content = await loadQuest3Content();
-    content.main.quests[0].status = 'live'; content.main.quests[0].steps[1].count = 2;
+    content.main.quests[0]=genericQuest();content.main.quests[0].steps[1].count = 2;
     const e = createQuest3Engine({ db, store, content, config: { enabled: true }, resolveTarget });
     assert.equal((await store.getState(ack.id)).progress[0].counters.search, 1);
     // Replay remains within the server freshness window even on a slow test host.
