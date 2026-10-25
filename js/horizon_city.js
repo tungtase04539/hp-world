@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { TIER } from './device.js';
 import { ASSET_SRC, ASSETS_SHA } from './assets.js';
-import { horizonTiles, horizonAssetURL } from './horizon_policy.js';
+import { horizonTiles, horizonAssetURL, horizonBudget } from './horizon_policy.js';
 import { mergeHorizonSilhouettes } from './horizon_silhouette.js';
 
 const enabled=new URLSearchParams(globalThis.location?.search||'').get('hlod')!=='0';
 // One persistent terrain/impostor + <=64 building meshes. Lowest ring exists on every tier.
 export function createHorizonCity(scene,world) {
-  const stats={enabled,state:'idle',resident:0,pending:0,bytes:0,errors:[],limit:TIER===1?24:64};
+  const budget=horizonBudget(TIER);
+  const stats={enabled,state:'idle',resident:0,pending:0,bytes:0,errors:[],limit:budget.limit};
   let manifest,worker,ground,texture,coreMesh,started=false,tick=0,serial=0,inflight=null,wantsCore=false,coreOverview=false;
   const nightU={value:0},fadeU={value:1},overviewU={value:0};
   const meshes=new Map(),wanted=new Set(),jobs=[],failures=new Map();
@@ -18,7 +19,7 @@ export function createHorizonCity(scene,world) {
     if(o.isMesh&&/^(fab_main_|ground_)/.test(o.name))coreHidden.push({o,visible:o.visible});
     if((o.isMesh||o.isPoints)&&! /^(ground|water|sky|fab_main_|bridge|br_|lm_|landmark|roads|sidewalk)/.test(o.name))overviewHidden.push({o,visible:o.visible});
   });
-  const variant=TIER===1?'assets_lite':'assets';
+  const variant=budget.variant;
   const url=path=>horizonAssetURL(path,ASSET_SRC,ASSETS_SHA,document.baseURI);
   const material=new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
   const fadeMaterial=(mat,terrain=false,core=false)=>{
@@ -49,17 +50,27 @@ export function createHorizonCity(scene,world) {
   };
   fadeMaterial(material);
   function pump() {if(inflight||!jobs.length||!worker)return;inflight=jobs.shift();worker.postMessage({...inflight,id:++serial});stats.pending=jobs.length+1;}
+  let attempts=0,retryAt=0,workerCrashes=0;
+  function startupFailed(message) {
+    if(stats.errors.length<20)stats.errors.push(message);
+    stats.state='error';started=false;
+    if(worker){worker.onmessage=null;worker.onerror=null;worker.terminate();worker=null;}
+    texture?.dispose();texture=null;manifest=null;inflight=null;jobs.length=0;stats.pending=0;
+    retryAt=performance.now()+2000*2**attempts;
+  }
   async function start() {
-    if(started||!enabled)return;started=true;stats.state='loading';
+    if(started||!enabled||attempts>=3||performance.now()<retryAt)return;started=true;attempts++;stats.state='loading';
     try {
       const r=await fetch('content/horizon/manifest.json');if(!r.ok)throw Error(`HLOD manifest ${r.status}`);manifest=await r.json();
+      texture=await new THREE.TextureLoader().loadAsync(url(`${variant}/horizon/land.png`));texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;
       worker=new Worker(new URL('./horizon_worker.js',import.meta.url),{type:'module'});
       worker.onmessage=({data:m})=>{
         const job=inflight;inflight=null;
         if(m.error){
+          if(!ground){startupFailed(m.error);return;}
           if(stats.errors.length<20)stats.errors.push(m.error);
           stats.state=ground?'ready-with-errors':'error';
-          if(job.key){const n=(failures.get(job.key)?.n||0)+1;failures.set(job.key,{n,at:performance.now()+2000*2**n});}
+          if(job?.key){const n=(failures.get(job.key)?.n||0)+1;failures.set(job.key,{n,at:performance.now()+2000*2**n});}
           stats.pending=jobs.length;pump();return;
         }
         if(m.kind==='terrain') {
@@ -107,12 +118,26 @@ export function createHorizonCity(scene,world) {
         }
         stats.resident=meshes.size;stats.pending=jobs.length;pump();
       };
-      worker.onerror=e=>{stats.errors.push(e.message);stats.state='error';};
-      texture=await new THREE.TextureLoader().loadAsync(url(`${variant}/horizon/land.png`));texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;
-      jobs.push({kind:'terrain',url:url(`${variant}/horizon/classes.png`),bounds:manifest.bounds,step:TIER===1?400:200});pump();
-    }catch(e){stats.state='error';stats.errors.push(e.message);}
+      worker.onerror=e=>{
+        if(!ground){startupFailed(e.message);return;}
+        if(stats.errors.length<20)stats.errors.push(e.message);
+        stats.state='ready-with-errors';
+        // Replace the failed worker and release its active job for bounded tile retry.
+        if(inflight?.key){const n=(failures.get(inflight.key)?.n||0)+1;failures.set(inflight.key,{n,at:performance.now()+2000*2**n});}
+        const onmessage=worker.onmessage,onerror=worker.onerror;
+        worker.onmessage=null;worker.onerror=null;worker.terminate();inflight=null;
+        worker=null;
+        if(++workerCrashes>=3){jobs.length=0;stats.pending=0;return;}
+        try {
+          worker=new Worker(new URL('./horizon_worker.js',import.meta.url),{type:'module'});
+          worker.onmessage=onmessage;worker.onerror=onerror;stats.pending=jobs.length;pump();
+        } catch(error) {jobs.length=0;stats.pending=0;if(stats.errors.length<20)stats.errors.push(error.message);}
+      };
+      jobs.push({kind:'terrain',url:url(`${variant}/horizon/classes.png`),bounds:manifest.bounds,step:budget.step});pump();
+    }catch(e){startupFailed(e.message);}
   }
   function update(camera,night=0,dt=0) {
+    if(!started&&attempts>0&&attempts<3&&performance.now()>=retryAt)void start();
     if(!manifest||!ground)return;nightU.value=night;
     const distant=camera.position.y>1200;
     wantsCore=distant&&!!manifest.core;
@@ -126,12 +151,13 @@ export function createHorizonCity(scene,world) {
     if(distant)for(const e of overviewHidden)e.o.visible=false;
     else if(overview)for(const e of overviewHidden)e.o.visible=e.visible;
     overview=distant;stats.overviewCulled=distant?overviewHidden.length:0;
+    if(!worker)return;
     tick+=dt;if(tick<.5)return;tick=0;
     const tiles=horizonTiles(manifest.tiles,camera.position.x,camera.position.z,camera.position.y,TIER);
     wanted.clear();for(const t of tiles)wanted.add(t.key);
     for(const [key,mesh]of meshes)if(!wanted.has(key)){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();meshes.delete(key);}
     jobs.splice(0,jobs.length,...jobs.filter(j=>j.kind==='terrain'||wanted.has(j.key)||(j.key==='core'&&wantsCore)));
-    if(wantsCore&&!coreMesh&&inflight?.key!=='core'&&!jobs.some(j=>j.key==='core')&&!failures.has('core'))jobs.unshift({kind:'tile',key:'core',x:0,z:0,url:url(`${variant}/horizon/${manifest.core.file}`)});
+    if(wantsCore&&!coreMesh&&inflight?.key!=='core'&&!jobs.some(j=>j.key==='core')&&(!failures.has('core')||(failures.get('core').n<3&&failures.get('core').at<=performance.now())))jobs.unshift({kind:'tile',key:'core',x:0,z:0,url:url(`${variant}/horizon/${manifest.core.file}`)});
     for(const t of tiles){
       const fail=failures.get(t.key);if(fail&&(fail.n>=3||fail.at>performance.now()))continue;
       if(!meshes.has(t.key)&&inflight?.key!==t.key&&!jobs.some(j=>j.key===t.key))jobs.push({kind:'tile',key:t.key,x:t.x,z:t.z,url:url(`${variant}/horizon/${t.file}`)});

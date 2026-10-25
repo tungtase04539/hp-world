@@ -1587,6 +1587,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ### Toàn cảnh / HLOD (D13b, 25/10/2026)
 
+- Sau soát F-D13b: ngân sách dùng chung `horizonBudget`, TIER 0/1 cùng lite/400m/24 ô/3200m. Khởi tạo lỗi được thử lại tối đa 3 lần với backoff 4/8s và thu hồi texture/Worker; Worker chết sau khi có nền được thay tối đa 2 lần, không giữ inflight và vẫn khôi phục cảnh gần khi hạ camera dù đã hết lượt thay. GRAPHICS near/data cần thống nhất tại C2 khi gộp d-devices.
 - `js/horizon_city.js` tải SAU Start: nền WorldCover 20/40m phủ 90×55km, 839 ô nhà 1km, tối đa24 ô TIER1 /64 ô TIER2/3; nền thấp nhất luôn có. `?hlod=0` đối chứng. Các cờ cells/occ D13 vẫn OFF.
 - Nguồn Overture2026-09-23.0:475.132 footprint nướng (453.532 ngoài lõi +21.600 proxy lõi cao>1200m), height/levels hoặc suy loại. Đường OSM hiện hữu; WorldCover2021 CC BY4.0, không ảnh thương mại. Màu mái suy đoán, trộn liên tục từ lõi mái đỏ sang ngoại vi. Notice công khai `content/horizon/LICENSE.txt`, ghi công VI/EN/README.
 - Gói full44.999.952B, lite33.467.618B; chỉ tải ô cần. Texture có mip62,94/15,74MiB; geometry đo riêng, không gọi là VRAM. Tilegzip: u32 N +3N f32 position +3N i8 normal +3N u8 linear RGB. Ô tương đối `(tx*1000,tz*1000)`, core.bin ở gốc. Worker nhận URL TUYỆT ĐỐI theo page (không theo thư mục js/); hỗ trợ host tự giải nén Content-Encoding.
@@ -1699,6 +1700,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-25 F-D13b-horizon:** Shared `horizonBudget`: TIER<=1 uses lite textures, 400m terrain, 24 cells/3200m radius; TIER2/3 uses full, 200m, 64 cells/5200m. Startup retries at most 3 attempts with 4/8s backoff and disposes failed Worker/texture/jobs. Fatal Worker after ready releases inflight and creates a replacement; tile/core retry is bounded. Worker replacement stops after 3 fatal crashes. CPU regression tests mock network and Worker without WebGL. Pages tests validate HLOD PNG blobs by plan OID/catalog hash (storage, not HEAD); wave7 atlas must run without the net DOM mock. GRAPHICS near/data policy awaits C2 integration with d-devices.
+
 
 - **2026-10-25 (D13b — Toàn cảnh/HLOD):** thêm475.132 nhà toàn vùng, 839ô1km +proxy lõi camera rất cao, nền WorldCover có sông/biển/ruộng/làng tới chân trời; giữ lõi chơi hiện hữu, nối mask1598–1680m. Gom35 mesh cầu/cảng xa thành1; streaming Worker sau Start, dỡ ô, cấp24/64 ô theo TIER; far90km, camera640m, haze giữ ENV5/autoQuality, đèn đêm theo footprint. Dữ liệu mở +ghi công, full44,999952MB/lite33,467618MB ở assets-storage6fc748d, checksum1684tệp; không thêm binary nặng vào code. Mọi cờ culling D13 vẫn tắt. Cổng979x, ảnh/góc/chuỗi zoom/hardware/hash nguồn và giới hạn đo tại `docs/perf/HORIZON_REPORT.md`; số frame máy bận chờ C2 kiểm yên máy. Không push/phát hành.
 
