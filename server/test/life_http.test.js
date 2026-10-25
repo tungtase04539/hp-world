@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { bootTestServer,getJson } from './helpers/client.mjs';
 import { guest,connectPlayer,post,clk,sleep } from './core_util.mjs';
 import { LIFE_POINTS } from '../../js/shared/life.js';
+import { seatCafe } from '../../js/life_transport.js';
 import { BENCHES,benchSeatWorld } from '../../js/shared/benches.js';
 import { ACTION,CAPS,EVENT,S2C,ACTION_RESULT } from '../../js/shared/protocol.js';
 test('LD-LIFE1 real HTTP + two WS clients: position, turns, award, D1 seating and idempotent purchase',async()=>{
@@ -32,5 +33,22 @@ test('LD-LIFE1 real HTTP + two WS clients: position, turns, award, D1 seating an
     assert.equal(first.status,200);assert.equal(first.body.progress.drink.balance,97000);assert.equal(second.body.progress.drink.balance,97000);
     assert.equal((await s.app.db.one("SELECT count(*)::int AS n FROM wallet_ledger WHERE source='life_drink'")).n,1);
     assert.equal((await call(c,'drink',cafe.id,{item:'tea',price:0})).status,400);
+    const d=await player('BanCafeHai',benchSeatWorld(index,1));
+    const e=await player('BanCafeBa',benchSeatWorld(index,0));
+    let seq=10;
+    const bench=async(who,type,target=0,arg=0)=>{
+      const id=seq++;who.c.action(id,type,target,arg);
+      return (await who.c.wait(m=>m.op===S2C.EVENT&&m.type===EVENT.ACTION_RESULT&&m.args[0]===id)).args[1];
+    };
+    for(const who of [d,e])assert.equal(await bench(who,ACTION.CAPS,0,CAPS.SOCIAL1),ACTION_RESULT.OK);
+    await call(d,'join',cafe.id);assert.equal(await bench(d,ACTION.SIT,index+1,1),ACTION_RESULT.OK);
+    await call(c,'leave',cafe.id);await bench(c,ACTION.STAND);
+    const joined=await call(e,'join',cafe.id);assert.equal(joined.body.you,1); // membership index collides with B's chair
+    assert.equal(await seatCafe(4,async seat=>await bench(e,ACTION.SIT,index+1,seat)===ACTION_RESULT.OK,()=>call(e,'leave',cafe.id)),true);
+    assert.equal(s.app.get('benches').seatOf(s.app.get('sessions').byAccount.get(d.auth.account.id)).seat,1);
+    assert.equal(s.app.get('benches').seatOf(s.app.get('sessions').byAccount.get(e.auth.account.id)).seat,0);
+    await s.app.db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[e.auth.account.id,crypto.randomUUID()]);
+    const drink=await call(e,'drink',cafe.id,{item:'tea'});assert.equal(drink.status,200);assert.equal(drink.body.progress.drink.balance,97000);
+
   }finally{for(const timer of timers)clearInterval(timer);await s.app.stop();}
 });

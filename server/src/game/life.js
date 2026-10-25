@@ -1,8 +1,9 @@
 import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning,beatScore } from '../../../js/shared/life.js';
 import { newGame,play,expire,chooseMove } from '../../../js/shared/xiangqi.js';
+import { vnHour } from '../../../js/game_time.js';
 import { createEconomy } from './economy.js';
 const fail=(m,status=409)=>{throw Object.assign(new Error(m),{status});};
-export function createLife({db,position,hour,seated=()=>true,now=Date.now}) {
+export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seated=()=>true}) {
   const walkers=new Map();
   const debit=createEconomy({db,now}).debitTx;
   function observe(){
@@ -53,7 +54,7 @@ export function createLife({db,position,hour,seated=()=>true,now=Date.now}) {
           room.players=room.seats.filter(p=>p&&p!=='npc');
         }else if(point.kind==='chess'&&!room.seats[1]&&room.seats[0]!==id){room.seats[1]=id;room.game.at=t;}
         if(point.kind==='shuttle'&&!room.flight){room.flight={at:t,from:1,to:0};room.hits=0;}
-      } else if(b.action==='leave') {room.players=room.players.filter(p=>p!==id);delete room.seen[id];if(room.game&&!room.game.winner){room.game.winner='draw';room.game.reason='left';}}
+      } else if(b.action==='leave') {room.players=room.players.filter(p=>p!==id);delete room.seen[id];if(room.seats?.includes(id)&&room.game&&!room.game.winner){room.game.winner='draw';room.game.reason='left';}}
       else if(b.action==='drink') {
         if(point.kind!=='cafe')fail('wrong_activity');member();if(!seated(id,point.id))fail('sit_first');const item=DRINKS.find(d=>d.id===b.item);if(!item)fail('bad_drink',400);
         const balance=await debit(q,id,`life:${id}:${b.requestId}`,'life_drink',item.price);

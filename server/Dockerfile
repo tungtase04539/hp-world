@@ -25,6 +25,7 @@ WORKDIR /app/server
 COPY js/shared/ /app/js/shared/
 COPY js/terrain.js js/mapdata.js js/brands.js js/xsection.js js/passport3.js js/quest_mapbridge.js /app/js/
 COPY js/passport3_core.js js/onboarding3.js js/quest3_adapters.js /app/js/
+COPY js/game_time.js /app/js/
 COPY content/dot3q/ /app/content/dot3q/
 # Đợt 2 D2-10: js/shared/footprints.js (dời người kẹt trong nhà) giải mã RB + LM_POLY/LM_PARTS lúc khởi động
 COPY js/buildings_real.js js/buildings_data.js js/landmark_polys.js /app/js/

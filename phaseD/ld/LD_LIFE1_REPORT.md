@@ -20,7 +20,7 @@ Migration **160_street_life.sql** qua runner chung: `life_rooms`, `life_progress
 
 PUBLIC_SOLO dùng NPC và `hp3d.life.solo.v1`, ví thử cục bộ ban đầu 100.000 đ, lưu riêng thành tích/receipt; không nhập module net và không đồng bộ tiền cục bộ lên server.
 
-**Đồng hồ:** chỉ đọc `gameCtx.dayNight.hours` và `worldclock.dayT()`. Không tạo đồng hồ thế giới riêng. Base tonghop vẫn có ngày game nén; điều kiện **5–7 giờ Việt Nam thực** phụ thuộc gói **LD-CLOCK** được làm song song và cần gộp API đồng hồ đó trước khi nghiệm thu lịch theo giờ VN. Ảnh QA dùng API/URL giờ hiện có để cố định buổi sáng.
+**Đồng hồ (cập nhật F-LD-LIFE1):** lịch hoạt động dùng `gameCtx.dayNight.activityHour(epochMs)` và server LIFE dùng `vnHour(now())`. Cùng module `js/game_time.js` lấy nguyên bản từ LD-CLOCK; lịch 5–7 giờ Việt Nam thực độc lập với ngày nén hoặc giờ hiển thị cá nhân. Client online áp độ lệch epoch do HTTP server trả về. Khi gộp LD-CLOCK phải giữ API lịch này, không đổi lại sang `hours`/`worldclock.dayT()`. Capture đặt giờ hệ thống trình duyệt về 06:00 VN và để thời gian tiếp tục chạy; tham số mặt trời chỉ điều khiển ánh sáng.
 
 ## Kiểm chứng
 
@@ -55,3 +55,21 @@ Lệnh tái lập: `HPW_LIFE_FORCE=1 HPW_GPU=igpu node tools/qa/gpulock.mjs run 
 Ảnh và số liệu được giữ ngoài worktree tại `C:/Users/Admin/hp-world-work/phaseD/ld-life1-evidence/` (14 tệp), đồng thời có bản cục bộ tại `phaseD/ld/evidence/`; log nằm cùng thư mục báo cáo và được gitignore. Lượt đầu phát hiện thiếu texture chân trời nền ở worktree; `life_server.py` đọc đúng asset SHA đã ghim để QA, không thay asset phát hành. Harness đã sửa để rời ghế D1 trước khi dịch chuyển QA sang điểm kế; không sửa luật vị trí để làm test qua.
 
 Kiểm Pages từ commit mới phát hiện bộ quét biển hiệu nhận nhầm nhãn sông trên bàn cờ. Đã bỏ nhãn chữ này, giữ dải sông trống trên mặt bàn; không nới bộ lọc hoặc allowlist. Ảnh chụp trước chỉnh sửa chữ trang trí nhỏ này, luật và UI không đổi.
+
+
+## Đã sửa
+
+F-LD-LIFE1, 25/10/2026 — sửa đủ 4 HIGH; không có BLOCKER/NOTE cần bỏ lại.
+
+- **Người xem rời bàn:** chỉ tài khoản trong `room.seats` được kết thúc ván bằng `leave`. Hồi quy kiểm winner và toàn bộ trạng thái ván không đổi sau người xem leave; hai người tiếp tục đi cờ được.
+- **Mua nước qua mất mạng:** giữ nguyên pending/requestId và sessionStorage qua `offline`, lỗi mạng, HTTP 5xx, giới hạn tần suất và exception của transport. Hồi quy mô phỏng đã debit nhưng mất response → offline → tải lại → retry; chỉ một requestId, một debit, số dư 82.000 đ.
+- **Ghế cà phê:** bỏ việc dùng `you` làm số ghế. Thử từng ghế vật lý qua D1 SIT, xử lý BUSY bằng thử ghế khác; hết ghế thì leave LIFE, giữ pending nếu hoàn tác chưa được xác nhận. Chặn poll/thao tác chen vào lúc chọn ghế. Hồi quy HTTP/WebSocket thật: A rời ghế 0, B vẫn ở ghế 1, C có `you=1` nhưng ngồi ghế 0 và mua nước thành công; thêm kiểm hết ghế/hoàn tác và BUSY.
+- **Lịch sáng:** dùng nguyên module `js/game_time.js` từ nhánh LD-CLOCK, chung `vnHour(epochMs)` giữa server và API `dayNight.activityHour(epochMs)` của client. Lịch UTC+7 không phụ thuộc ngày nén hay tốc độ/giờ mặt trời cá nhân. Client online dùng độ lệch epoch do server trả. Khi gộp CLOCK phải giữ API này. Hồi quy đi trọn tuyến với epoch thật tăng mỗi 500 ms từ 06:00 VN, nhận thành tích trước 07:00; đúng 07:00 bị từ chối.
+
+Kiểm hồi quy/luật: 18/18; HTTP + WebSocket + D1 thật: 1/1. `node --check` toàn bộ JS thay đổi đạt; Pages + wave7: 79 đạt, 1 bỏ qua, 0 lỗi. Net chạy trọn bộ hai lượt: 420/421 mỗi lượt, duy nhất test tốc độ `roadprobe` trượt khi máy có tải (lượt cuối pothole 2,282 µs > 2 µs); riêng `roadprobe` đạt 12/12. Không sửa code/threshold ngoài phạm vi để làm qua phép đo này.
+
+GPU: gpulock dGPU + `.sh`, chỉ cổng 10050–10054; diag full/lite đều 0 lỗi JS, e2e hai trình duyệt online thành công (`online.json`: ok=true, errors=[]), solo full/lite đủ bốn hoạt động, không nạp module net. Capture cuối exit 0; dùng giờ VN tiến bình thường, giữ native rAF/performance. Đã xem ảnh full/lite. RTX 4060 Laptop, ANGLE D3D11; `__hp.tier=3/1`. p50/p95 rAF (ms), full và lite cùng làm tròn: cà phê 16,7/17,0; cờ, thể dục, đá cầu 16,7/16,8. Đây là nhịp rAF, không phải GPU timer. Ảnh + JSON + tờ xem nhanh: `C:/Users/Admin/hp-world-work/phaseD/ld-life1-review-evidence/quick_review.html`. Đã tự đóng Chrome/server; không còn listener 10050–10059 sau QA.
+
+`npm test` server đã chạy đủ 738 ca: 733 đạt, 3 bỏ qua, 2 trượt ban đầu. Đã sửa lỗi đóng gói mới do server import `game_time.js`: thêm COPY và whitelist Docker; chạy lại toàn bộ `server/test/ops_static.test.js` đạt 10/10. Sau sửa Docker chỉ chạy lại bộ ops_static; số liệu npm ở trên là lượt trước chỉnh Docker. Lỗi còn lại là SO-9 (`bao-ve-bi-mat.ps1` thiếu bước giữ cửa sổ), tái hiện riêng và có sẵn từ báo cáo gốc. Không sửa SO-9 vì ngoài phạm vi LIFE1 và được đề gốc cho phép. Các test LIFE trong lượt npm đầy đủ đều đạt.
+
+Không bỏ lại BLOCKER/HIGH/NOTE nào của báo cáo. Chưa xử lý hai vấn đề nền ngoài gói: SO-9 và độ ổn định ngưỡng microbenchmark roadprobe; không nới ngưỡng/đổi mã ngoài phạm vi. Không push/phát hành, không tạo tác tử con. KNOWLEDGE §10 và báo cáo trong repo đã được cập nhật cùng commit.

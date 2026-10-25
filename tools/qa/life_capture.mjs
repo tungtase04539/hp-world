@@ -6,6 +6,15 @@ const g=await openGame({port:10050,quality,viewport:{width:1280,height:800},seed
 const results={quality,tier:g.tier,gpu:g.gpu,activities:[]};
 try{
   if(!g.hpReadyMs)throw Error(g.errors.join('\n'));
+  // Shift wall time only: Playwright's clock also virtualizes rAF/performance,
+  // which would make the frame measurements synthetic.
+  await g.pg.evaluate(()=>{
+    const NativeDate=Date,offset=NativeDate.parse('2026-10-25T06:00:00+07:00')-NativeDate.now();
+    globalThis.Date=class extends NativeDate {
+      constructor(...args){super(...(args.length?args:[NativeDate.now()+offset]));}
+      static now(){return NativeDate.now()+offset;}
+    };
+  });
   await g.cleanUI();
   for(const [kind,id]of [['cafe','opera-tea'],['chess','chess-opera'],['exercise','exercise-lake'],['shuttle','shuttle-opera']]){
     const result=await g.pg.evaluate(async({id,kind})=>{

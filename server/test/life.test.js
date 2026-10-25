@@ -31,7 +31,10 @@ test('two online clients share legal moves, spectator read, wrong side rejected,
   await call(a,'join',p.id);await call(b,'join',p.id);
   await assert.rejects(call(b,'move',p.id,{from:27,to:36}),/wait_turn/);
   const r=await call(a,'move',p.id,{from:54,to:45});assert.equal(r.game.ply,1);
-  assert.equal((await call(c,'poll',p.id)).game.ply,1);await assert.rejects(call(c,'move',p.id,{from:27,to:36}),/join_first/);
+  const before=(await call(c,'poll',p.id)).game;
+  assert.equal((await call(c,'leave',p.id)).game.winner,null);
+  assert.deepEqual((await call(c,'poll',p.id)).game,before);
+  assert.equal(before.ply,1);await assert.rejects(call(c,'move',p.id,{from:27,to:36}),/join_first/);
   positions.set(c,{...p,channel:2});assert.equal((await call(c,'poll',p.id)).game,null);positions.set(c,{...p});
   await call(b,'move',p.id,{from:27,to:36});const restarted=createLife(opts);assert.equal((await restarted.command(a,{action:'poll',point:p.id,requestId:crypto.randomUUID()})).game.ply,2);
   const end=await call(b,'resign',p.id);assert.equal(end.game.winner,'red');await call(a,'poll',p.id);
@@ -69,4 +72,24 @@ test('NPC return completing the tenth shuttle contact awards the player once',as
   const {ids:[id],positions,call,advance}=await setup(t),p=LIFE_POINTS.find(p=>p.kind==='shuttle');positions.set(id,{...p});await call(id,'join',p.id);
   for(let i=0;i<5;i++){advance(1600);await call(id,'kick',p.id);advance(1600);await call(id,'poll',p.id);}
   const r=await call(id,'poll',p.id);assert.equal(r.achievements.find(a=>a.achievement==='shuttle_ten').value,1);
+});
+
+// Advance a real UTC epoch while sampling every accepted half-second of walking.
+test('VN real-time morning permits a complete lake lap and closes exactly at 07:00',async t=>{
+  const {db,ids:[id],positions,advance,opts}=await setup(t);
+  const epoch=Date.parse('2026-10-25T06:00:00+07:00')-opts.now();
+  const svc=createLife({...opts,hour:undefined,now:()=>epoch+opts.now()});
+  const call=()=>svc.command(id,{action:'walk',point:'exercise-lake',requestId:crypto.randomUUID()});
+  positions.set(id,{...LAP_POINTS[0],mode:0});assert.equal((await call()).hour,6);
+  let result;
+  for(let i=1;i<LAP_POINTS.length;i++){
+    const a=LAP_POINTS[i-1],b=LAP_POINTS[i],steps=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/1.5);
+    for(let j=1;j<=steps;j++){positions.set(id,{x:a.x+(b.x-a.x)*j/steps,z:a.z+(b.z-a.z)*j/steps,mode:0});advance(500);svc.observe();}
+    result=await call();
+  }
+  assert.ok(result.serverAt-epoch-100000>=180000);
+  assert.ok(result.hour>6&&result.hour<7);
+  assert.ok(result.achievements.some(a=>a.achievement==='lake_lap'));
+  const end=createLife({...opts,hour:undefined,now:()=>Date.parse('2026-10-25T07:00:00+07:00')});
+  await assert.rejects(end.command(id,{action:'walk',point:'exercise-lake',requestId:crypto.randomUUID()}),/morning_only/);
 });

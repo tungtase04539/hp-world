@@ -5,7 +5,7 @@ import { createKeyedLimiter } from '../game/ratelimit.js';
 import { BENCHES } from '../../../js/shared/benches.js';
 export function register(app) {
   const limiter=createKeyedLimiter({rate:4,burst:12,max:20000});
-  const life=createLife({db:app.db,now:Date.now,hour:()=>app.get('worldclock').dayT()*24,seated:(id,point)=>{
+  const life=createLife({db:app.db,now:Date.now,seated:(id,point)=>{
     const s=app.get('sessions').byAccount.get(id),seat=app.get('benches').seatOf(s);return seat&&BENCHES[seat.i]?.id===point;
   },position:id=>{
     const s=app.get('sessions').byAccount.get(id);
