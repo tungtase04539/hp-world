@@ -33,9 +33,14 @@ Chế độ này xác minh số lượng/cấp/thứ tự đường rồi chỉ 
 ```sh
 node --test tests/traffic16.test.mjs
 node --import ./tests/net/register.mjs --test tests/net/traffic16_sim.test.mjs
+node --import ./tests/net/register.mjs --test tests/net/traffic16_review.test.mjs
 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/net/*.test.mjs
 ```
 
 `d16_all.sh` cần chạy dưới gpulock; gói gồm đo/diag/ảnh/tour, stress trình duyệt và ảnh cận đèn, chỉ dùng 9911/9912, 9915/9916 (post-check riêng 9913/9914), và dọn server/Chrome sau kiểm. Baseline ghim commit `04077109f1f14805dff167d5a62f2b530663839a`, dùng chung asset đã hydrate từ ASSETS_SHA, không sửa nhánh. `traffic_review/index.html` là tờ xem nhanh chuỗi ảnh 3 nút có đèn, 1 vòng xuyến, 1 phố một chiều; `observations.json` lưu pha thực và phép so hai trang nhận cùng đồng hồ authority.
 
 Bài stress 10 phút kiểm chiều, bỏ ghost, dòng xe mỗi phút, thân xe ở cả nút giao và tiến 1 m tích lũy trong 150 s. Fixture dùng camera thật để kiểm đường phục hồi ngoài khung nhìn; không giả xe mới sinh đã chờ từ thời điểm 0. Chưa suy rộng một lượt/seed thành bảo đảm mọi nút và mật độ. Đo CPU traffic (`stats.ms`, EMA) không phải GPU timer hay tổng thời gian render; máy đang chạy nhiều tác vụ nên C2 cần đo lại yên máy. Số đo và kết quả cuối ở `C:/Users/Admin/hp-world-work/phaseD/TRAFFIC_REPORT.md`.
+
+Sửa sau soát F-D16: người đi thẳng qua miệng phố ở nút T/ngã tư kiểm pha hoặc khoảng trống, đăng ký vùng qua đường tới khi ra khỏi lòng phố. Xe ở làn không có lối ra thử làn hợp lệ khác, chuyển ngang chậm có kiểm thân và dừng trước đoạn bo nếu làn đích chưa trống. Nếu không còn hướng ra hợp pháp thì chờ; không xóa xe vì lập tuyến thất bại. Thu hồi xe kẹt chỉ khi ngoài frustum camera thực hoặc bị footprint che, không dùng riêng khoảng cách 130 m. Bộ hồi quy kiểm cả hai vị trí vỉa, chuyển làn bị chặn, hết hướng ra và camera nhìn xe xa.
+
+Kết quả F-D16 (25/10/2026, không GPU): luật 18/18; hồi quy mới 8/8; Pages + wave7 79 đạt/1 bỏ qua/0 lỗi; waterbfs 5/5. Net chạy tuần tự 424/426: roadprobe vượt ngân sách truy vấn (2,809 µs; chạy riêng lại 2,490 µs so với trần 2 µs), và stress 10 phút còn 40 xe không tiến 1 m trong hơn 150 s. Stress vẫn có dòng xe mọi phút (1.875–8.882 lượt tiến), 48.146 lượt tiến tổng, 72.209 mẫu dừng đỏ; kiểm cuối sai chiều/sai phía/ngoài đường/chồng thân/va xe đỗ đều 0. Không giảm assertion để làm xanh bộ kiểm. Việc giữ xe nhìn thấy sau khi bỏ thu hồi theo khoảng cách khiến ùn dài không còn được che bằng xóa xe; **chưa đạt yêu cầu hết kẹt**, cần xử lý đường thoát/quyền qua nút, không khôi phục xóa xe trong hình để vượt test. Chưa có phép đo khung hình mới, diag/tour/video mới hoặc nghiệm thu CPU. Log ngoài Git: `phaseD/traffic_review/fix-{rules,net-serial,pages,roadprobe}.log`; kết quả soát ở `phaseD/REVIEW_D16-traffic.md` mục Đã sửa.
