@@ -14,10 +14,10 @@ class PinnedHandler(Handler):
         if urlsplit(self.path).path == '/home-review.html':
             self.path = '/tools/qa/home.html'
         rel = urlsplit(self.path).path.lstrip('/')
-        if re.fullmatch(r'assets(?:_lite)?/horizon/(?:land|classes)\.png', rel) and not (ROOT / rel).is_file():
+        if re.fullmatch(r'assets(?:_lite)?/horizon/(?:(?:land|classes)\.png|(?:core|-?\d+_-?\d+)\.bin\.gz)', rel) and not (ROOT / rel).is_file():
             data = subprocess.check_output(['git', 'show', SHA + ':' + rel], cwd=ROOT)
             self.send_response(200)
-            self.send_header('Content-Type', 'image/png')
+            self.send_header('Content-Type', 'image/png' if rel.endswith('.png') else 'application/octet-stream')
             self.send_header('Content-Length', str(len(data)))
             self.end_headers()
             self.wfile.write(data)

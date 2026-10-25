@@ -15,7 +15,8 @@ export function rideRoute(from, to) {
     const d = Math.hypot(n.x - p.x, n.z - p.z);
     return d < a.d ? { i, d } : a;
   }, { i: 0, d: Infinity }).i;
-  const source = nearest(from), goal = nearest(to);
+  const source = nearest(from);
+  let goal = nearest(to);
   const costs = new Map([[source, 0]]), prev = new Map(), open = new Set([source]);
   while (open.size) {
     let n, best = Infinity;
@@ -29,7 +30,16 @@ export function rideRoute(from, to) {
       if (cost < (costs.get(next) ?? Infinity)) { costs.set(next, cost); prev.set(next, { n, code }); open.add(next); }
     }
   }
-  if (source !== goal && !prev.has(goal)) throw new Error('ride_route_unavailable');
+  if (source !== goal && !prev.has(goal)) {
+    // Traffic metadata can leave a nearby service-road node reachable only in
+    // the opposite direction. Snap to a reachable neighbour, never drive the
+    // wrong way or silently move the destination to a distant street.
+    const limit = Math.hypot(graph.nodes[goal].x-to.x,graph.nodes[goal].z-to.z)+12;
+    const candidates=[...prev.keys()].map(i=>({i,d:Math.hypot(graph.nodes[i].x-to.x,graph.nodes[i].z-to.z)}))
+      .filter(n=>n.d<=limit).sort((a,b)=>a.d-b.d||a.i-b.i);
+    if (!candidates.length) throw new Error('ride_route_unavailable');
+    goal=candidates[0].i;
+  }
   const codes = [];
   for (let n = goal; n !== source;) { const p = prev.get(n); codes.unshift(p.code); n = p.n; }
   let length = 0;

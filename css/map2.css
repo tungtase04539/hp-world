@@ -38,6 +38,8 @@
 #map2View,#phone #map2View{position:absolute;inset:0;min-height:0;border:0;border-radius:0}
 #map2Top{position:absolute;z-index:2;top:10px;left:10px;right:66px}
 #map2Search,#phone #map2Search{width:100%;min-width:0;min-height:46px;border:0;border-radius:25px;padding:10px 17px;background:#f8f4e9;box-shadow:0 3px 15px #08273380}
+#map2 #map2Search{color:#122b35;background:#f8f4e9}
+#map2 #map2Search::placeholder{color:#4c6468;opacity:1}
 #map2Results{display:flex;flex-direction:column;max-height:35vh;overflow:auto;margin-top:5px;border-radius:13px;background:#183b44e8}
 #map2Results:empty{display:none}
 #map2Results button{text-align:left;border:0;border-bottom:1px solid #ffffff20;border-radius:0}
