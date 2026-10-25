@@ -15,6 +15,7 @@ import {
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';
+import { createLeChanLights } from './lm/lechan_lights.js';
 import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB Meshy bị module js/lm/ thay hẳn (LM_REPLACES) — không đặt, không va chạm           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
 import { buildOperaBanners } from './opera_banners.js';   // 22/10/2026: băng rôn/biển chữ chuẩn phủ chữ vỡ trên nhahat.glb
 import { snapBankGrid, buildRiverbanks } from './riverbank.js';   // Đợt 3 W3-F: bờ kè sông (tường kè, dải dạo, lan can, đèn)
@@ -20241,6 +20242,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
             }
           }
         });
+        world.lechanLighting?.addStatue(m);
         scene.add(m);
       },
     });
@@ -21482,6 +21484,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
   // LMPROC (22/10/2026): địa danh TỰ DỰNG (js/lm/ — registry LM_MODULES) thay khối/GLB/collider cũ của key đã đăng ký (KNOWLEDGE §10)
   await buildProcLandmarks(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB, lmOffStreet, veg });
+  world.lechanCenter = LM.lechan;
+  world.lechanLighting = createLeChanLights(scene, world, addCollider);
 
   // ---------- ĐỢT ĐỊA DANH 2: procedural (chưa có ảnh đạt chuẩn) ----------
   // UBND TP / Hôtel de Ville — DỰNG LẠI procedural theo ảnh thật (mansard + dormer vòm +
