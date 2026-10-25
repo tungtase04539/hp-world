@@ -543,8 +543,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Mang mẫu về Yến ở bàn tin, giữ nguyên nếp giấy. Lời mời ngồi nghỉ cũng cần để chỗ dễ thấy.",
-            "en": "Return the sample to Yen at the desk, keeping its folds. A welcome to sit should be easy to spot."
+            "vi": "Mang mẫu về Yến ở bàn tin, giữ nguyên nếp giấy.",
+            "en": "Return the sample to Yen at the desk, keeping its folds."
           }
         }
       ],
@@ -606,8 +606,8 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Trả mẫu cho bác Trực ở bàn tin, giữ nguyên nếp gấp. Gói gọn rồi, khỏi cân thêm chuyện gì.",
-            "en": "Return the folded sample to Truc at the desk. All wrapped up, with nothing more to weigh."
+            "vi": "Trả mẫu cho bác Trực ở bàn tin, giữ nguyên nếp gấp.",
+            "en": "Return the folded sample to Truc at the desk."
           }
         }
       ],
@@ -670,7 +670,7 @@
           },
           "text": {
             "vi": "Mang mẫu về Phúc ở bàn tin, giữ nếp giấy. Có góc ảnh rồi, lối cửa vẫn thoáng.",
-            "en": "Return the sample to Phuc at the desk, folds intact. A picture found, a doorway kept clear."
+            "en": "Return the sample to Phuc at the desk, keeping the paper folded. The entrance is still clear."
           }
         }
       ],
@@ -784,7 +784,7 @@
           },
           "text": {
             "vi": "Đọc lời nhắn ở mốc chân cầu; ngồi nghỉ ở chỗ an toàn rồi quay lại.",
-            "en": "Read the note at the public bridge marker and return along the safe route."
+            "en": "Read the note at the public bridge marker. Rest in a safe spot before heading back."
           }
         },
         {
@@ -1068,7 +1068,7 @@
       },
       "summary": {
         "vi": "Muốn thì ra cầu Hoàng Văn Thụ xem thêm. Chụp ban ngày hoặc ghé khi trời tối; việc ghép sổ không phải chờ chuyến đi này.",
-        "en": "Visit Hoang Van Thu bridge whenever you like, by day or after dark. Assembling the book does not depend on this outing."
+        "en": "Visit cầu Hoàng Văn Thụ whenever you like, by day or after dark. You can finish assembling the book before making this trip."
       },
       "giver": {
         "npcId": "loc_ho"

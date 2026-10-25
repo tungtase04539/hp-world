@@ -1,4 +1,4 @@
-# 30 mẫu trước → sau · WRITE-A
+# Mẫu trước → sau · WRITE-A và W-FIX-1
 
 Đối chiếu trực tiếp với bản gốc `1c802b7f01b06099d0d2ede7f8bc57b80914f745`. VI là chính; EN viết lại cùng ý. Không lấy mẫu nhập môn mới. Các mẫu địa danh đã bỏ lời quảng bá hoặc khẳng định tuyệt đối; không coi đây là nghiên cứu lịch sử mới.
 
@@ -211,3 +211,54 @@
 - VI sau: 🍜 Đủ vị rồi, múc ra bát thôi!
 - EN trước: 🎉 Delicious! You made bánh đa cua.
 - EN sau: 🍜 That’s the flavour. Time to serve!
+
+## W-FIX-1 · Mẫu bổ sung sau vòng soát 1
+
+Đối chiếu bản trước vòng sửa `49bd0e0c`. Giữ 30 mẫu WRITE-A ở trên như hồ sơ của lượt trước.
+
+### R001 · `content/dot3q/dialogues.json`
+
+- Trước: Chị ơi, mình hỏi thêm chút nhé.
+- Sau: Chị ơi, cho cháu hỏi thêm chút nhé.
+
+### R010 · `content/dot3q/main.json`
+
+- Trước: Tam Bạc · Chiếc cốc quay vào trong. Theo nét đèn trong cuốn sổ.
+- Sau: Tam Bạc · Yến giữ chiếc cốc mẻ để chặn giấy. Hình quai cốc trên trang 10 khiến bạn ấy muốn xem lại cách xếp khay.
+
+### R018 · `content/dot3q/dialogues.json`
+
+- Trước: Vậy người giúp cũng có lúc cần được giúp.
+- Sau: Hai trang kể cùng một người à bác?
+
+### R020 · `content/dot3q/dialogues.json`
+
+- Trước: Kẹp vẫn dùng được. Bác lau nó, cháu khỏi tìm cái mới. Đồ cũ còn việc của nó.
+- Sau: Kẹp vẫn dùng được. Bác lau nó, cháu khỏi tìm cái mới.
+
+### R047 · `content/dot3q/main.json`
+
+- Trước: Deliver the lining parcel at the museum and examine the copied page-custody slip enclosed with it.
+- Sau: Deliver the parcel of lining paper to the museum. At the drop-off point, read the enclosed copy of the note listing who is keeping each page.
+
+### R050 · `content/dot3q/daily.json`
+
+- Trước: The green thread still has use. Check how it winds onto a card. Read the sample or ask at the desk; under 8 minutes, no purchase needed.
+- Sau: The blue thread can still be used. Check how to wind it onto a card. Read the sample or ask at the desk; under 8 minutes, no purchase needed.
+
+### R069 · `js/club_app.js`
+
+- Trước: Ảnh dự thi mở khi máy chủ nối chế độ chụp ảnh nhé.
+- Sau: Máy chủ này chưa hỗ trợ dùng ảnh chụp trong game để dự thi.
+
+### R075 · `js/i18n.js`
+
+- Trước: 🏆 Bạn đã trở thành Người con của Thành phố Cảng!
+- Sau: 🏆 Đã nhận danh hiệu Người con của Thành phố Cảng!
+
+### Lời đáp theo việc đang làm · dialogue.6_3
+
+- VI trước: Mình chừa một dòng trống.
+- VI sau: Có lời nhắn rồi, chắc không ai nối nhầm nữa.
+- EN trước: I will leave a line open.
+- EN sau: With the note there, people should know to leave the gap.

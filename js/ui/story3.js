@@ -112,7 +112,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (!selectedId || !available.some(q => q.id === selectedId)) selectedId = active?.questId ?? available.find(q => !done().includes(q.id))?.id ?? available[0]?.id;
     if (!available.length) {
       const completed = ps.some(p => p.status === 'claimed' && p.choices?.definition?.kind === 'main');
-      append('p', completed ? tr('Bạn đã hoàn thành các cảnh hiện có. Cảm ơn bạn đã cùng giữ những câu chuyện của phố!', 'You have completed the available scenes. Thank you for keeping the city’s stories alive!') : tr('Truyện đang chờ duyệt. Bạn có thể tiếp tục khám phá thành phố.', 'The story is awaiting review. You can keep exploring the city.'));
+      append('p', completed ? tr('Bạn đã hoàn thành các cảnh hiện có. Cảm ơn bạn đã cùng giữ những câu chuyện của phố!', 'You have completed the available scenes. Thank you for keeping the city’s stories alive!') : tr('Chưa có truyện mới. Bạn cứ đi dạo quanh phố nhé.', 'No new stories yet. Feel free to explore the city.'));
       return;
     }
     const select = document.createElement('select'); select.dataset.storySelect = 'quest'; select.setAttribute('aria-label', tr('Chọn cảnh', 'Select scene'));
@@ -174,7 +174,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         const board = landmarks[branch.target?.landmarkId];
         append('h4', text(board?.name));
         append('p', text(board?.text)); append('p', text(board?.fact));
-        gated(tr('Đọc bảng địa danh (dự phòng ảnh)', 'Read landmark board (photo fallback)'), 'photo', q, branch.target, optionFor('read_board'));
+        gated(tr('Đọc bảng thay cho chụp ảnh', 'Read the board instead of taking a photo'), 'photo', q, branch.target, optionFor('read_board'));
       } else if (branch.kind === 'wait') {
         append('p', tr('Giờ game cần chờ: ', 'Required game hours: ') + (branch.when?.hourRange ?? []).join('–'));
         gated(tr('Kiểm tra giờ game và tiếp tục', 'Check game time and continue'), 'wait', q, branch.target ?? q.giver, optionFor());

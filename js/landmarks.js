@@ -107,8 +107,8 @@ export const LANDMARKS = [
       en: 'Chợ Sắt takes its name from the old market’s steel frame beside the Tam Bạc River. Generations of locals associate it with buying and selling all sorts of goods.',
     },
     fact: {
-      vi: '💡 Cái tên Chợ Sắt còn giữ lại một nét của khu chợ cũ.',
-      en: '💡 The name Chợ Sắt—Iron Market—keeps a detail of the old market alive.',
+      vi: '💡 “Sắt” trong tên chợ nhắc tới kết cấu khung thép của khu chợ xưa.',
+      en: '💡 “Sắt” (iron) in the name refers to the old market’s steel frame.',
     },
   },
   {
@@ -152,7 +152,7 @@ export const LANDMARKS = [
     name: { vi: 'Ga Hải Phòng', en: 'Ga Hải Phòng' },
     text: {
       vi: 'Ga Hải Phòng khánh thành năm 1902, là điểm cuối tuyến đường sắt Hà Nội – Hải Phòng. Mặt tiền kiểu Pháp vẫn là hình ảnh quen với người đến thành phố bằng tàu.',
-      en: 'Opened in 1902, Hải Phòng Station is the terminus of the Hà Nội–Hải Phòng railway. Its French-style facade is a familiar arrival for train passengers.',
+      en: 'Opened in 1902, Hải Phòng Station is the terminus of the Hà Nội–Hải Phòng railway. Train passengers arriving in Hải Phòng will recognise its French-style facade.',
     },
     fact: {
       vi: '💡 Tuyến Hà Nội – Hải Phòng dài hơn 100 km, được xây dựng trong những năm 1901–1902.',

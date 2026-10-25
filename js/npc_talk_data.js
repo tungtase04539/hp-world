@@ -7,7 +7,7 @@ const occupations = {
     ['Bạn uống ít đá hay nhiều đá?', 'Would you like a little ice or plenty?'],
     ['Ấm trà này thơm dịu thôi.', 'This pot has a gentle aroma.'],
     ['Ghế nhỏ đấy, bạn ngồi cẩn thận nhé.', 'The stool is small. Sit down carefully.'],
-    ['Mình rửa cốc xong rồi, đợi chút nhá.', 'The cups are washed. Just a moment.']],
+    ['Cốc rửa xong rồi, đợi một chút nhé.', 'The cups are washed. Just a moment.']],
   '02': [
     ['Bánh vừa ra lò, vỏ còn giòn đấy. Bạn chọn nhân nhé.', 'Fresh bread, still crisp. What filling would you like?'],
     ['Bạn có muốn bớt rau không?', 'Would you like fewer greens?'],
@@ -81,7 +81,7 @@ const occupations = {
     ['Trong xe hơi nóng nhỉ. Bạn thấy có bí không?', 'A bit warm in here. Is it feeling stuffy?'],
     ['Mình xem đường trước khi khởi hành.', 'I check the route before setting off.']],
   '14': [
-    ['Ngồi xích lô ngắm phố chậm rãi nhá.', 'Take in the streets at a gentle cyclo pace.'],
+    ['Đi xích lô một vòng không? Ngồi ngắm phố cho thong thả.', 'Take in the streets at a gentle cyclo pace.'],
     ['Bạn bước lên khi xe đứng yên nhé.', 'Step aboard while the cyclo is still.'],
     ['Đệm ghế mình vừa chỉnh lại rồi.', 'I have just adjusted the seat cushion.'],
     ['Dạo một vòng hay nghỉ đây cũng được.', 'We can go for a ride or rest here.'],
@@ -238,7 +238,7 @@ const occupations = {
     ['Cành thấp này mình buộc lại cho gọn.', 'I am tying this low branch out of the way.']],
   '40': [
     ['Chuyện đảo kể chậm mới thấy thú vị.', 'Island stories are best told slowly.'],
-    ['Mình thích ngắm những mái thuyền xa.', 'I like watching the distant boat roofs.'],
+    ['Thích ngồi ngắm mái thuyền ngoài xa.', 'I like watching the roofs of the boats in the distance.'],
     ['Mỗi chuyến về lại có chuyện để kể.', 'Each trip home brings another story.'],
     ['Bạn ngồi đây, mình kể đoạn ngắn thôi.', 'Sit here and I will tell a short tale.'],
     ['Bến nhỏ thôi mà lần nào về cũng ngồi lại một lúc.', 'Only a little landing, but I always sit a while when I come home.']],

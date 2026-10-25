@@ -70,8 +70,8 @@ function callScreen(host,ctx,who) {
   const end=(reason)=>{if(ended)return;ended=true;status.textContent=reason;callHistory.unshift({who:who.label||tr(ctx,'Cuộc gọi','Call'),reason,at:new Date().toLocaleTimeString(ctx.lang==='en'?'en-GB':'vi-VN')});callHistory=callHistory.slice(0,25);};
   if(who.busy){end(tr(ctx,'Máy bận','Busy'));return;}
   button(row,tr(ctx,'Từ chối','Decline'),()=>end(tr(ctx,'Đã từ chối','Declined')));
-  button(row,tr(ctx,'Nghe','Answer'),()=>{if(who.kind==='npc'){status.textContent=tr(ctx,'Đã kết nối','Connected');button(row,tr(ctx,'Kết thúc','End call'),()=>end(tr(ctx,'Đã kết thúc','Call ended')));}else end(tr(ctx,'Gọi thoại mở khi máy chủ hỗ trợ','Voice calls require server support'));});
-  setTimeout(()=>{if(!ended&&status.isConnected){if(who.kind==='npc')status.textContent=tr(ctx,'Đã kết nối','Connected');else end(tr(ctx,'Gọi thoại mở khi máy chủ hỗ trợ','Voice calls require server support'));}},1100);
+  button(row,tr(ctx,'Nghe','Answer'),()=>{if(who.kind==='npc'){status.textContent=tr(ctx,'Đã kết nối','Connected');button(row,tr(ctx,'Kết thúc','End call'),()=>end(tr(ctx,'Đã kết thúc','Call ended')));}else end(tr(ctx,'Máy chủ này chưa hỗ trợ gọi thoại.','This server does not yet support voice calls.'));});
+  setTimeout(()=>{if(!ended&&status.isConnected){if(who.kind==='npc')status.textContent=tr(ctx,'Đã kết nối','Connected');else end(tr(ctx,'Máy chủ này chưa hỗ trợ gọi thoại.','This server does not yet support voice calls.'));}},1100);
   setTimeout(()=>{if(!ended&&status.isConnected)end(tr(ctx,'Cuộc gọi nhỡ','Missed call'));},30000);
 }
 function contacts(host,ctx,onlineFriends=null) {

@@ -11,7 +11,7 @@
         "en": "The station arrow · Cầu Đất"
       },
       "summary": {
-        "vi": "Khách mới tới ga đang dễ đi vòng. Xem giúp mũi tên trên mẫu nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "vi": "Khách mới tới ga hay đi vòng. Xem giúp mũi tên trên mẫu nhé. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
         "en": "New arrivals are taking a detour. Check the sample arrow. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
@@ -390,7 +390,7 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Chừa phần cửa cho người qua. Mẫu góc ảnh đẹp mà vẫn thấy được lối đi là được.",
+            "vi": "Góc ảnh cần thấy rõ lối đi. Chừa cửa cho người qua nhé.",
             "en": "Leave room at the entrance. A good sample picture still shows the path."
           },
           "anyOf": [
@@ -750,7 +750,7 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi tháo cả hộp ra tìm.",
+            "vi": "Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi đổ cả hộp ra tìm.",
             "en": "Keep each spool by its matching sample so nobody has to empty the whole box."
           },
           "anyOf": [
@@ -1399,7 +1399,7 @@
           },
           "text": {
             "vi": "Chữ mẫu phải đọc được từ chỗ đứng công cộng. Không cần tới sát lan can đâu.",
-            "en": "The sample should be readable from the public standing point."
+            "en": "You should be able to read the sample from the public path, without going up to the railing."
           },
           "anyOf": [
             {
@@ -1596,7 +1596,7 @@
       },
       "summary": {
         "vi": "Sợi chỉ xanh còn dùng được. Xem mẫu quấn vào bìa để khỏi rối. Xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
-        "en": "The green thread still has use. Check how it winds onto a card. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+        "en": "The blue thread can still be used. Check how to wind it onto a card. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
       },
       "giver": {
         "npcId": "nghiem_buu"

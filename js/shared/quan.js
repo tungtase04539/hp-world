@@ -20,7 +20,7 @@ export const DISHES=[
  ['lau_cua_dong','Lẩu cua đồng','Field crab hotpot','Nồi cua đồng sôi lăn tăn, cả bàn quây lại chuyện trò rôm rả.','A simmering pot of field crab brings everyone around the table.',8000,3000],
  ['banh_duc_tau','Bánh đúc tàu','Savoury rice cake','Bánh đúc mềm, thêm nhân mặn rồi chan nước chua ngọt. Xúc một thìa cho đủ cả bánh lẫn nhân.','Soft rice cake with savoury toppings and a sweet-tart sauce. A spoonful takes in a little of everything.',3500,1000],
  ['gia_bo','Giá bể xào','Stir-fried sea clams','Con giá bể nhỏ xào đậm đà, món quen của những buổi chợ ven biển.','Small sea clams tossed with rich seasoning, a familiar market treat.',5500,1800],
- ['che','Chè phố','Sweet dessert cup','Cốc chè mát lành để ngồi nghỉ chân sau một vòng phố.','A cool sweet cup after a walk through town.',2500,700],
+ ['che','Chè phố','Sweet dessert cup','Cốc chè mát lành, ăn lúc nghỉ chân sau một vòng phố.','A cool sweet cup after a walk through town.',2500,700],
 ].map(([id,vi,en,story,storyEn,price,cost])=>({id,vi,en,story,storyEn,price,cost}));
 export const dish=id=>DISHES.find(d=>d.id===id);
 export function cleanQuanName(value){

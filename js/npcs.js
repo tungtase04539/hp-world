@@ -33,7 +33,7 @@ export function questNpcEntries(catalog, publicSpots, gameHour, features = {}) {
     seen.add(n.id);
     out.push({ id: n.id, x: spot.x, z: spot.z, face: spot.face ?? 0,
       scheme: QUEST_SCHEMES[out.length % QUEST_SCHEMES.length], name: n.name,
-      lines: [{ vi: 'Bạn ghé đúng lúc đấy, mình đang có chuyện muốn hỏi.', en: 'Good timing. There’s something I wanted to ask.' }],
+      lines: [{ vi: 'Ghé đây một lát nhé, có chuyện muốn hỏi.', en: 'Stop by for a moment. There’s something I wanted to ask.' }],
       quest3: true, hours: n.hours, hourRanges: n.hourRanges, afterHours: n.afterHours, requires: n.requires,
       active: schedule.open });
   }

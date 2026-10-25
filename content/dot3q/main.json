@@ -172,7 +172,7 @@
       },
       "summary": {
         "vi": "Chị Thảo chưa trao được bó hoa giấy. Trang số 3 chỉ tới nhiều người nhận hơn chị nghĩ.",
-        "en": "Ms. Thao cannot find a recipient for a paper bouquet. Page 3 suggests she has been looking for too few."
+        "en": "Ms. Thao has set a paper bouquet aside, unsure who should receive it. Page 3 suggests the flowers are meant for more people than she thought."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -323,7 +323,7 @@
             "radiusM": 4
           },
           "text": {
-            "vi": "Ghé bảng Chợ Sắt lấy sơ đồ chỗ ngồi bác Lộc nhờ giữ. Mang về so với hình ghế trong sổ; giữ lối chợ thông thoáng.",
+            "vi": "Ghé bảng Chợ Sắt lấy sơ đồ chỗ ngồi chú Lộc nhờ giữ. Mang về so với hình ghế trong sổ; giữ lối chợ thông thoáng.",
             "en": "Collect the seating sketch at the market board for Mr. Loc. Compare it with the book’s bench sketch and keep the market path clear."
           }
         },
@@ -405,7 +405,7 @@
           },
           "text": {
             "vi": "Mang bản chép lời nhắn trong giỏ tới bảng công cộng trước Nhà thờ lớn. Đặt đúng ngăn rồi về báo bác Trực, không giao cho người qua đường.",
-            "en": "Take the basket note copy to the public board outside the cathedral. Leave it in its marked slot, then report to Mr. Truc."
+            "en": "Take the copy of the basket note to the public board outside the cathedral. Leave it in the right slot, then report to Mr. Truc. Do not hand it to a passer-by."
           }
         },
         {
@@ -470,7 +470,7 @@
           "kind": "deliver",
           "text": {
             "vi": "Mang gói bìa tới Bảo tàng; ở điểm giao, xem bản chép phiếu giữ trang kèm trong gói.",
-            "en": "Deliver the lining parcel at the museum and examine the copied page-custody slip enclosed with it."
+            "en": "Deliver the parcel of lining paper to the museum. At the drop-off point, read the enclosed copy of the note listing who is keeping each page."
           },
           "target": {
             "landmarkId": "museum",
@@ -837,7 +837,7 @@
       },
       "summary": {
         "vi": "Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.",
-        "en": "Hang Kenh · Mr. Truc holds Mr. Nghiem’s notebook and asks you to take a button sample to the public board."
+        "en": "Hàng Kênh · Mr. Nghiem wants a photograph of the shirt button. Mr. Truc is unsure whether to include the patch in the picture."
       },
       "giver": {
         "npcId": "truc_so"
@@ -903,11 +903,11 @@
       "phase": "personal",
       "title": {
         "vi": "Áo vá để mặc tiếp",
-        "en": "A coat to wear again"
+        "en": "A shirt to wear again"
       },
       "summary": {
-        "vi": "Hàng Kênh · Bác Trực giữ hộ tập sổ bác Nghiêm gửi, nhờ bạn mang mẫu cúc tới bảng Đình Hàng Kênh.",
-        "en": "Hang Kenh · Mr. Truc holds Mr. Nghiem’s notebook and asks you to take a button sample to the public board."
+        "vi": "Hàng Kênh · Bác Nghiêm nhờ chụp chiếc cúc áo. Bác Trực đang phân vân có nên đưa cả đường vá vào ảnh.",
+        "en": "Hàng Kênh · Mr. Nghiem wants a photograph of the shirt button. Mr. Truc is unsure whether to include the patch in the picture."
       },
       "giver": {
         "npcId": "truc_so"
@@ -976,8 +976,8 @@
         "en": "The cup facing inward"
       },
       "summary": {
-        "vi": "Tam Bạc · Chiếc cốc quay vào trong. Theo nét đèn trong cuốn sổ.",
-        "en": "Tam Bạc · The cup facing inward. Follow the lamp in the book."
+        "vi": "Tam Bạc · Yến giữ chiếc cốc mẻ để chặn giấy. Hình quai cốc trên trang 10 khiến bạn ấy muốn xem lại cách xếp khay.",
+        "en": "Tam Bạc · Yen keeps a chipped cup as a paperweight. A cup handle drawn on page 10 makes her reconsider the tray layout."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -1046,8 +1046,8 @@
         "en": "A dry place on the table"
       },
       "summary": {
-        "vi": "Tam Bạc · Một chỗ khô trên bàn. Theo nét đèn trong cuốn sổ.",
-        "en": "Tam Bạc · A dry place on the table. Follow the lamp in the book."
+        "vi": "Tam Bạc · Một góc giấy bị ướt. Yến nhờ bạn đọc dòng cuối trước khi quyết định có chép sang tờ mới không.",
+        "en": "Tam Bạc · A corner of the paper is wet. Yen asks you to read the last line before deciding whether to copy it onto a new sheet."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -1116,8 +1116,8 @@
         "en": "Cups need not match"
       },
       "summary": {
-        "vi": "Tam Bạc · Cốc không cần thành bộ. Theo nét đèn trong cuốn sổ.",
-        "en": "Tam Bạc · Cups need not match. Follow the lamp in the book."
+        "vi": "Tam Bạc · Yến mượn ba chiếc cốc để vẽ trang 11. Tô cùng màu thì gọn, nhưng đến lúc trả lại khó nhận ra cốc của ai.",
+        "en": "Tam Bạc · Yen borrowed three cups to draw on page 11. One colour looks tidy, but makes it hard to tell whose cup is whose when returning them."
       },
       "giver": {
         "npcId": "yen_tra"
@@ -1186,8 +1186,8 @@
         "en": "The spare flower tie"
       },
       "summary": {
-        "vi": "Cầu Đất · Dây buộc còn thừa. Theo nét đèn trong cuốn sổ.",
-        "en": "Cầu Đất · The spare flower tie. Follow the lamp in the book."
+        "vi": "Cầu Đất · Thảo giữ lại đoạn dây ngắn ở trang 12. Tấm thiệp nhỏ đang cần một sợi buộc không che chữ.",
+        "en": "Cầu Đất · Thao saved the short tie on page 12. A small card needs a tie that leaves the writing visible."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1256,8 +1256,8 @@
         "en": "The unsigned card"
       },
       "summary": {
-        "vi": "Cầu Đất · Tờ thiệp để trống tên. Theo nét đèn trong cuốn sổ.",
-        "en": "Cầu Đất · The unsigned card. Follow the lamp in the book."
+        "vi": "Cầu Đất · Thảo định hỏi tên người gửi tấm thiệp. Mặt trong còn một lời nhắn chưa đọc.",
+        "en": "Cầu Đất · Thao plans to ask who sent the card. There is still a note inside to read."
       },
       "giver": {
         "npcId": "thao_hoa"
@@ -1326,8 +1326,8 @@
         "en": "A lamp on the last page"
       },
       "summary": {
-        "vi": "Cầu Đất · Đèn ở trang cuối. Theo nét đèn trong cuốn sổ.",
-        "en": "Cầu Đất · A lamp on the last page. Follow the lamp in the book."
+        "vi": "Cầu Đất · Trang cuối vẫn hở một nét đèn. Thảo định nối lại, nhưng còn lời nhắn trên tấm thiệp ở ga.",
+        "en": "Cầu Đất · The lamp on the last page still has a gap. Thao plans to join it up, but there is a note on the card at the station."
       },
       "giver": {
         "npcId": "thao_hoa"

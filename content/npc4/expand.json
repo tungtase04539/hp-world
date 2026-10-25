@@ -1643,8 +1643,8 @@
           "situation": "greet"
         },
         {
-          "vi": "Mình thích ngắm những mái thuyền xa.",
-          "en": "I like watching the distant boat roofs.",
+          "vi": "Thích ngồi ngắm mái thuyền ngoài xa.",
+          "en": "I like watching the roofs of the boats in the distance.",
           "clip": "npc4_role_40_work",
           "situation": "work"
         }

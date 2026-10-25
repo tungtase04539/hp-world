@@ -167,7 +167,7 @@
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Đưa khách NPC cấp 1",
+        "vi": "Chở khách trong phố cấp 1",
         "en": "Carry a city passenger level 1"
       },
       "summary": {
@@ -219,7 +219,7 @@
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Đưa khách NPC cấp 5",
+        "vi": "Chở khách trong phố cấp 5",
         "en": "Carry a city passenger level 5"
       },
       "summary": {
@@ -281,7 +281,7 @@
       "status": "reviewed",
       "phase": "personal",
       "title": {
-        "vi": "Đưa khách NPC cấp 10",
+        "vi": "Chở khách trong phố cấp 10",
         "en": "Carry a city passenger level 10"
       },
       "summary": {
@@ -1003,8 +1003,8 @@
         "en": "Keep the dock clean level 1"
       },
       "summary": {
-        "vi": "Có chuyến việc ven bến cần người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 1.",
-        "en": "A waterfront job is waiting, with public meeting points. Level 1 job."
+        "vi": "Có việc giữ bến sạch đang chờ người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 1.",
+        "en": "Help is needed to keep the waterfront clean. All meeting points are public. Level 1 job."
       },
       "giver": {
         "npcId": "sau_bien3"
@@ -1021,8 +1021,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Hỏi người điều phối về chuyến việc ven bến.",
-            "en": "Ask the coordinator about the waterfront job."
+            "vi": "Hỏi người điều phối về việc giữ bến sạch.",
+            "en": "Ask the coordinator about keeping the waterfront clean."
           },
           "target": {
             "npcId": "sau_bien3",
@@ -1055,8 +1055,8 @@
         "en": "Keep the dock clean level 5"
       },
       "summary": {
-        "vi": "Có chuyến việc ven bến cần người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 5.",
-        "en": "A waterfront job is waiting, with public meeting points. Level 5 job."
+        "vi": "Có việc giữ bến sạch đang chờ người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 5.",
+        "en": "Help is needed to keep the waterfront clean. All meeting points are public. Level 5 job."
       },
       "giver": {
         "npcId": "sau_bien3"
@@ -1083,8 +1083,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Hỏi người điều phối về chuyến việc ven bến.",
-            "en": "Ask the coordinator about the waterfront job."
+            "vi": "Hỏi người điều phối về việc giữ bến sạch.",
+            "en": "Ask the coordinator about keeping the waterfront clean."
           },
           "target": {
             "npcId": "sau_bien3",
@@ -1117,8 +1117,8 @@
         "en": "Keep the dock clean level 10"
       },
       "summary": {
-        "vi": "Có chuyến việc ven bến cần người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 10.",
-        "en": "A waterfront job is waiting, with public meeting points. Level 10 job."
+        "vi": "Có việc giữ bến sạch đang chờ người nhận. Các điểm hẹn đều ở nơi công cộng. Việc cấp 10.",
+        "en": "Help is needed to keep the waterfront clean. All meeting points are public. Level 10 job."
       },
       "giver": {
         "npcId": "sau_bien3"
@@ -1145,8 +1145,8 @@
           "id": "accept",
           "kind": "talk",
           "text": {
-            "vi": "Hỏi người điều phối về chuyến việc ven bến.",
-            "en": "Ask the coordinator about the waterfront job."
+            "vi": "Hỏi người điều phối về việc giữ bến sạch.",
+            "en": "Ask the coordinator about keeping the waterfront clean."
           },
           "target": {
             "npcId": "sau_bien3",

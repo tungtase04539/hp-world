@@ -559,7 +559,7 @@
             {
               "id": "return_midway",
               "text": {
-                "vi": "Chị ơi, mình hỏi thêm chút nhé.",
+                "vi": "Chị ơi, cho cháu hỏi thêm chút nhé.",
                 "en": "Could I ask one more thing?"
               },
               "next": "midway"
@@ -639,7 +639,7 @@
             {
               "id": "leave",
               "text": {
-                "vi": "Để mình xem rồi quay lại nhé.",
+                "vi": "Để cháu xem rồi quay lại nhé.",
                 "en": "I’ll take a look and come back."
               }
             },
@@ -1280,8 +1280,8 @@
           "id": "end",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Kẹp vẫn dùng được. Bác lau nó, cháu khỏi tìm cái mới. Đồ cũ còn việc của nó.",
-            "en": "This clip still works. I will clean it; no need to find another. It has more use in it yet."
+            "vi": "Kẹp vẫn dùng được. Bác lau nó, cháu khỏi tìm cái mới.",
+            "en": "This clip still works. I’ll clean it; you won’t need to find another."
           },
           "options": [
             {
@@ -1725,8 +1725,8 @@
             {
               "id": "perspective_a",
               "text": {
-                "vi": "Vậy người giúp cũng có lúc cần được giúp.",
-                "en": "So a helper can need help too."
+                "vi": "Hai trang kể cùng một người à bác?",
+                "en": "Are both pages about the same person?"
               },
               "next": "reply_a"
             },
@@ -1762,8 +1762,8 @@
           "id": "reply_b",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Bác ghép liền hai trang, để người đọc thấy người giúp cũng có lúc lúng túng.",
-            "en": "I will bind these side by side so readers see the helper’s own moment of uncertainty."
+            "vi": "Bác ghép liền hai trang nhé, cả đoạn che mưa lẫn đoạn hỏi đường.",
+            "en": "I’ll bind the two pages side by side, both the shelter from the rain and the directions."
           },
           "options": [
             {
@@ -2383,7 +2383,7 @@
             {
               "id": "look",
               "text": {
-                "vi": "Cho mình xem kỹ một chút nhé.",
+                "vi": "Cho cháu xem kỹ một chút nhé.",
                 "en": "May I take a closer look?"
               },
               "next": "object"
@@ -2399,7 +2399,7 @@
             {
               "id": "report",
               "text": {
-                "vi": "Mình quay lại đọc lời nhắn.",
+                "vi": "Cháu quay lại đọc lời nhắn.",
                 "en": "I am back to read the note."
               },
               "next": "reveal"
@@ -2418,7 +2418,7 @@
             {
               "id": "consider",
               "text": {
-                "vi": "Cái cúc còn chỉ vàng à bác?",
+                "vi": "Cái cúc còn chỉ vàng à cô?",
                 "en": "Is that yellow thread still on the button?"
               },
               "next": "task"
@@ -2436,7 +2436,7 @@
             {
               "id": "continue",
               "text": {
-                "vi": "Mình xem dấu nhỏ trước đã.",
+                "vi": "Cháu xem dấu nhỏ trước đã.",
                 "en": "Let us check the little mark first."
               },
               "next": "object"
@@ -2454,14 +2454,14 @@
             {
               "id": "go",
               "text": {
-                "vi": "Mình đi rồi quay lại nhé.",
+                "vi": "Cháu đi rồi quay lại nhé.",
                 "en": "I will go and come back."
               }
             },
             {
               "id": "hint",
               "text": {
-                "vi": "Chỉ mình chỗ cần xem với.",
+                "vi": "Chỉ cháu chỗ cần xem với.",
                 "en": "Where should I look?"
               },
               "next": "hint"
@@ -2472,14 +2472,14 @@
           "id": "hint",
           "speakerId": "man_ga",
           "text": {
-            "vi": "Mẫu ở bảng tin bên ngoài Đình Hàng Kênh. Cô có lời nhắn sẵn nếu bạn ghé lúc ngoài ca.",
-            "en": "The sample is on the outside board at Đình Hàng Kênh. I have left a note if you arrive outside my shift."
+            "vi": "Mẫu ở bảng tin bên ngoài Đình Hàng Kênh. Ngoài giờ cô trực, cháu cứ đọc lời nhắn để sẵn nhé.",
+            "en": "The sample is on the board outside Đình Hàng Kênh. If I’m off shift, you can read the note I left."
           },
           "options": [
             {
               "id": "understood",
               "text": {
-                "vi": "Rõ rồi, mình đi xem.",
+                "vi": "Rõ rồi, cháu đi xem.",
                 "en": "Understood. I will take a look."
               }
             }
@@ -2497,7 +2497,7 @@
             {
               "id": "keep",
               "text": {
-                "vi": "Mình giữ cả sợi chỉ nhé.",
+                "vi": "Cháu giữ cả sợi chỉ nhé.",
                 "en": "Let’s keep the thread too."
               },
               "next": "reply_a"
@@ -2517,14 +2517,14 @@
           "speakerId": "truc_so",
           "text": {
             "vi": "Ừ, giữ cả sợi chỉ vàng. Bác cho cúc vào túi, khỏi lăn mất.",
-            "en": "Yes, keep the yellow thread too. I’ll bag the button before it rolls away."
+            "en": "Yes, keep the yellow thread too. I’ll put the button in a bag so it won’t roll away."
           },
           "options": [
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Cháu để túi cúc cạnh cuộn chỉ nhé.",
+                "en": "I will put the bag with the button beside the thread."
               },
               "next": "settle"
             }
@@ -2535,14 +2535,14 @@
           "speakerId": "truc_so",
           "text": {
             "vi": "Bác ghi “cúc mẫu, ai cần cứ hỏi”. Thế là rõ, khỏi ai tưởng đồ thất lạc.",
-            "en": "I’ll label it “sample button—ask if you need it.” That should keep it out of lost property."
+            "en": "I’ll label it “sample button, ask if you need it.” That should stop anyone mistaking it for lost property."
           },
           "options": [
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Vâng, bác ghi thêm giúp cháu nhé.",
+                "en": "Yes, please add that to the label."
               },
               "next": "settle"
             }
@@ -2560,7 +2560,7 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
+                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
                 "en": "Yes, I will drop by again."
               }
             }
@@ -2594,7 +2594,7 @@
             {
               "id": "look",
               "text": {
-                "vi": "Cho mình xem kỹ một chút nhé.",
+                "vi": "Cho cháu xem kỹ một chút nhé.",
                 "en": "May I take a closer look?"
               },
               "next": "object"
@@ -2610,7 +2610,7 @@
             {
               "id": "report",
               "text": {
-                "vi": "Mình quay lại đọc lời nhắn.",
+                "vi": "Cháu quay lại đọc lời nhắn.",
                 "en": "I am back to read the note."
               },
               "next": "reveal"
@@ -2647,7 +2647,7 @@
             {
               "id": "continue",
               "text": {
-                "vi": "Mình xem dấu nhỏ trước đã.",
+                "vi": "Cháu xem dấu nhỏ trước đã.",
                 "en": "Let us check the little mark first."
               },
               "next": "object"
@@ -2665,14 +2665,14 @@
             {
               "id": "go",
               "text": {
-                "vi": "Mình đi rồi quay lại nhé.",
+                "vi": "Cháu đi rồi quay lại nhé.",
                 "en": "I will go and come back."
               }
             },
             {
               "id": "hint",
               "text": {
-                "vi": "Chỉ mình chỗ cần xem với.",
+                "vi": "Chỉ cháu chỗ cần xem với.",
                 "en": "Where should I look?"
               },
               "next": "hint"
@@ -2683,14 +2683,14 @@
           "id": "hint",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Mẫu ở bảng tin bên ngoài Đình Hàng Kênh. Bác có lời nhắn sẵn nếu bạn ghé lúc ngoài ca.",
-            "en": "The sample is on the outside board at Đình Hàng Kênh. There is a note ready if you arrive outside my shift."
+            "vi": "Mẫu ở bảng tin bên ngoài Đình Hàng Kênh. Ngoài giờ bác có mặt, cháu cứ đọc lời nhắn để sẵn nhé.",
+            "en": "The sample is on the board outside Đình Hàng Kênh. Read the note I left if I’m not there."
           },
           "options": [
             {
               "id": "understood",
               "text": {
-                "vi": "Rõ rồi, mình đi xem.",
+                "vi": "Rõ rồi, cháu đi xem.",
                 "en": "Understood. I will take a look."
               }
             }
@@ -2734,8 +2734,8 @@
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Cháu giữ mẫu chỉ ở đây nhé.",
+                "en": "I’ll keep the thread sample here."
               },
               "next": "settle"
             }
@@ -2752,8 +2752,8 @@
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Ghi vậy bác Nghiêm đỡ lo nhầm màu.",
+                "en": "That should reassure Nghiem about the colour."
               },
               "next": "settle"
             }
@@ -2771,7 +2771,7 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
+                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
                 "en": "Yes, I will drop by again."
               }
             }
@@ -2805,7 +2805,7 @@
             {
               "id": "look",
               "text": {
-                "vi": "Cho mình xem kỹ một chút nhé.",
+                "vi": "Cho cháu xem kỹ một chút nhé.",
                 "en": "May I take a closer look?"
               },
               "next": "object"
@@ -2821,7 +2821,7 @@
             {
               "id": "report",
               "text": {
-                "vi": "Mình quay lại đọc lời nhắn.",
+                "vi": "Cháu quay lại đọc lời nhắn.",
                 "en": "I am back to read the note."
               },
               "next": "reveal"
@@ -2858,7 +2858,7 @@
             {
               "id": "continue",
               "text": {
-                "vi": "Mình xem dấu nhỏ trước đã.",
+                "vi": "Cháu xem dấu nhỏ trước đã.",
                 "en": "Let us check the little mark first."
               },
               "next": "object"
@@ -2876,14 +2876,14 @@
             {
               "id": "go",
               "text": {
-                "vi": "Mình đi rồi quay lại nhé.",
+                "vi": "Cháu đi rồi quay lại nhé.",
                 "en": "I will go and come back."
               }
             },
             {
               "id": "hint",
               "text": {
-                "vi": "Chỉ mình chỗ cần xem với.",
+                "vi": "Chỉ cháu chỗ cần xem với.",
                 "en": "Where should I look?"
               },
               "next": "hint"
@@ -2894,14 +2894,14 @@
           "id": "hint",
           "speakerId": "truc_so",
           "text": {
-            "vi": "Mẫu ở bảng tin bên ngoài Đình Hàng Kênh. Bác có lời nhắn sẵn nếu bạn ghé lúc ngoài ca.",
-            "en": "The sample is on the outside board at Đình Hàng Kênh. There is a note ready if you arrive outside my shift."
+            "vi": "Cháu xem mẫu ở bảng tin bên ngoài Đình Hàng Kênh nhé. Bác có để lời nhắn, ghé lúc bác vắng vẫn đọc được.",
+            "en": "Check the sample on the board outside Đình Hàng Kênh. My note is there to read even when I’m away."
           },
           "options": [
             {
               "id": "understood",
               "text": {
-                "vi": "Rõ rồi, mình đi xem.",
+                "vi": "Rõ rồi, cháu đi xem.",
                 "en": "Understood. I will take a look."
               }
             }
@@ -2919,7 +2919,7 @@
             {
               "id": "keep",
               "text": {
-                "vi": "Mình chụp cả đường vá nhé.",
+                "vi": "Cháu chụp cả đường vá nhé.",
                 "en": "Let’s include the patch in the photo."
               },
               "next": "reply_a"
@@ -2945,8 +2945,8 @@
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Cháu để ảnh cạnh trang 9 nhé.",
+                "en": "I’ll put the photo beside page 9."
               },
               "next": "settle"
             }
@@ -2963,8 +2963,8 @@
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Có ghi chú thì dễ nhận ra chỗ vá hơn bác nhỉ.",
+                "en": "The note should make the patch easier to recognise."
               },
               "next": "settle"
             }
@@ -2982,7 +2982,7 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
+                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
                 "en": "Yes, I will drop by again."
               }
             }
@@ -3150,14 +3150,14 @@
           "speakerId": "yen_tra",
           "text": {
             "vi": "Giữ hình cửa sổ nhé. Cốc mẻ để cắm bút, còn cốc nguyên mình xoay quai ra.",
-            "en": "Let’s keep the painted window. The chipped cup can hold pens; I’ll turn the sound cups’ handles out."
+            "en": "Let’s keep the painted window. The chipped cup can hold pens; I’ll turn the intact cups so their handles face out."
           },
           "options": [
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Mình xoay quai cốc ra ngoài nhé.",
+                "en": "I’ll turn the cup handles out."
               },
               "next": "settle"
             }
@@ -3174,8 +3174,8 @@
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Mình ghi cốc mẻ dùng cắm bút nhé.",
+                "en": "I’ll note that the chipped cup is for pens."
               },
               "next": "settle"
             }
@@ -3367,8 +3367,8 @@
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Mình đặt tờ giấy sang chỗ khô nhé.",
+                "en": "I’ll move the paper to a dry spot."
               },
               "next": "settle"
             }
@@ -3385,8 +3385,8 @@
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Mình chép dòng cuối sang đây nhé.",
+                "en": "I’ll copy the last line here."
               },
               "next": "settle"
             }
@@ -3578,8 +3578,8 @@
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Mình để từng cốc cách nhau nhé.",
+                "en": "I’ll leave space between the cups."
               },
               "next": "settle"
             }
@@ -3596,8 +3596,8 @@
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Có tên rồi thì dễ trả đúng cốc hơn.",
+                "en": "The names will help us return the right cups."
               },
               "next": "settle"
             }
@@ -3649,7 +3649,7 @@
             {
               "id": "look",
               "text": {
-                "vi": "Cho mình xem kỹ một chút nhé.",
+                "vi": "Cho cháu xem kỹ một chút nhé.",
                 "en": "May I take a closer look?"
               },
               "next": "object"
@@ -3665,7 +3665,7 @@
             {
               "id": "report",
               "text": {
-                "vi": "Mình quay lại đọc lời nhắn.",
+                "vi": "Cháu quay lại đọc lời nhắn.",
                 "en": "I am back to read the note."
               },
               "next": "reveal"
@@ -3684,7 +3684,7 @@
             {
               "id": "consider",
               "text": {
-                "vi": "Cho mình xem thử tờ thiệp bé nhé.",
+                "vi": "Cho cháu xem thử tờ thiệp bé nhé.",
                 "en": "Let me see that little card."
               },
               "next": "task"
@@ -3702,7 +3702,7 @@
             {
               "id": "continue",
               "text": {
-                "vi": "Mình xem dấu nhỏ trước đã.",
+                "vi": "Cháu xem dấu nhỏ trước đã.",
                 "en": "Let us check the little mark first."
               },
               "next": "object"
@@ -3720,14 +3720,14 @@
             {
               "id": "go",
               "text": {
-                "vi": "Mình đi rồi quay lại nhé.",
+                "vi": "Cháu đi rồi quay lại nhé.",
                 "en": "I will go and come back."
               }
             },
             {
               "id": "hint",
               "text": {
-                "vi": "Chỉ mình chỗ cần xem với.",
+                "vi": "Chỉ cháu chỗ cần xem với.",
                 "en": "Where should I look?"
               },
               "next": "hint"
@@ -3738,14 +3738,14 @@
           "id": "hint",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Thiệp ở bảng tin ga nhé. Chị nghỉ ca thì bạn đọc lời nhắn để sẵn, không phải đợi.",
+            "vi": "Thiệp ở bảng tin ga nhé. Chị nghỉ ca thì cháu cứ đọc lời nhắn, không phải đợi.",
             "en": "The card is on the station board. If I am off shift, read the note I left; no need to wait."
           },
           "options": [
             {
               "id": "understood",
               "text": {
-                "vi": "Rõ rồi, mình đi xem.",
+                "vi": "Rõ rồi, cháu đi xem.",
                 "en": "Understood. I will take a look."
               }
             }
@@ -3789,8 +3789,8 @@
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Cháu đặt túi dây cạnh sổ nhé.",
+                "en": "I’ll put the bag of ties beside the book."
               },
               "next": "settle"
             }
@@ -3807,8 +3807,8 @@
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Chị ghi vậy lần sau dễ tìm hơn đấy.",
+                "en": "That label will make it easier to find next time."
               },
               "next": "settle"
             }
@@ -3819,14 +3819,14 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Chị gói riêng mấy đoạn ngắn, kẹp túi vào sổ nhé. Cứ tưởng thừa, hóa ra thiếu đúng nó.",
-            "en": "I’ll bag the short pieces and tuck them into the book. Thought they were leftovers. Turns out they were just what we needed."
+            "vi": "Chị gói riêng mấy đoạn ngắn, kẹp túi vào sổ nhé.",
+            "en": "I’ll bag the short pieces and tuck the bag into the book."
           },
           "options": [
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
+                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
                 "en": "Yes, I will drop by again."
               }
             }
@@ -3860,7 +3860,7 @@
             {
               "id": "look",
               "text": {
-                "vi": "Cho mình xem kỹ một chút nhé.",
+                "vi": "Cho cháu xem kỹ một chút nhé.",
                 "en": "May I take a closer look?"
               },
               "next": "object"
@@ -3876,7 +3876,7 @@
             {
               "id": "report",
               "text": {
-                "vi": "Mình quay lại đọc lời nhắn.",
+                "vi": "Cháu quay lại đọc lời nhắn.",
                 "en": "I am back to read the note."
               },
               "next": "reveal"
@@ -3913,7 +3913,7 @@
             {
               "id": "continue",
               "text": {
-                "vi": "Mình xem dấu nhỏ trước đã.",
+                "vi": "Cháu xem dấu nhỏ trước đã.",
                 "en": "Let us check the little mark first."
               },
               "next": "object"
@@ -3931,14 +3931,14 @@
             {
               "id": "go",
               "text": {
-                "vi": "Mình đi rồi quay lại nhé.",
+                "vi": "Cháu đi rồi quay lại nhé.",
                 "en": "I will go and come back."
               }
             },
             {
               "id": "hint",
               "text": {
-                "vi": "Chỉ mình chỗ cần xem với.",
+                "vi": "Chỉ cháu chỗ cần xem với.",
                 "en": "Where should I look?"
               },
               "next": "hint"
@@ -3949,14 +3949,14 @@
           "id": "hint",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Thiệp ở bảng tin ga nhé. Chị nghỉ ca thì bạn đọc lời nhắn để sẵn, không phải đợi.",
+            "vi": "Thiệp chị gửi ở bảng tin ga. Nếu chị nghỉ ca, cháu đọc lời nhắn để sẵn nhé.",
             "en": "The card is on the station board. If I am off shift, read the note I left; no need to wait."
           },
           "options": [
             {
               "id": "understood",
               "text": {
-                "vi": "Rõ rồi, mình đi xem.",
+                "vi": "Rõ rồi, cháu đi xem.",
                 "en": "Understood. I will take a look."
               }
             }
@@ -4000,8 +4000,8 @@
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Cháu treo thiệp ở đây nhé.",
+                "en": "I’ll hang the card here."
               },
               "next": "settle"
             }
@@ -4018,8 +4018,8 @@
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Cháu để trống mặt trong nhé.",
+                "en": "I’ll leave the inside free."
               },
               "next": "settle"
             }
@@ -4037,7 +4037,7 @@
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
+                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
                 "en": "Yes, I will drop by again."
               }
             }
@@ -4071,7 +4071,7 @@
             {
               "id": "look",
               "text": {
-                "vi": "Cho mình xem kỹ một chút nhé.",
+                "vi": "Cho cháu xem kỹ một chút nhé.",
                 "en": "May I take a closer look?"
               },
               "next": "object"
@@ -4087,7 +4087,7 @@
             {
               "id": "report",
               "text": {
-                "vi": "Mình quay lại đọc lời nhắn.",
+                "vi": "Cháu quay lại đọc lời nhắn.",
                 "en": "I am back to read the note."
               },
               "next": "reveal"
@@ -4099,7 +4099,7 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Áo vá mặc tiếp, ghế ai ghé cũng ngồi, thiệp ai mở cũng được. Bạn nhìn xem, chỗ hở của đèn cứ nằm phía lối vào.",
+            "vi": "Áo vá mặc tiếp, ghế ai ghé cũng ngồi, thiệp ai mở cũng được. Cháu nhìn xem, chỗ hở của đèn cứ nằm phía lối vào.",
             "en": "A shirt to wear again, a seat for anyone, a card anyone can open. Look—the lamp’s gap is always on the entrance side."
           },
           "options": [
@@ -4124,7 +4124,7 @@
             {
               "id": "continue",
               "text": {
-                "vi": "Mình xem dấu nhỏ trước đã.",
+                "vi": "Cháu xem dấu nhỏ trước đã.",
                 "en": "Let us check the little mark first."
               },
               "next": "object"
@@ -4142,14 +4142,14 @@
             {
               "id": "go",
               "text": {
-                "vi": "Mình đi rồi quay lại nhé.",
+                "vi": "Cháu đi rồi quay lại nhé.",
                 "en": "I will go and come back."
               }
             },
             {
               "id": "hint",
               "text": {
-                "vi": "Chỉ mình chỗ cần xem với.",
+                "vi": "Chỉ cháu chỗ cần xem với.",
                 "en": "Where should I look?"
               },
               "next": "hint"
@@ -4160,14 +4160,14 @@
           "id": "hint",
           "speakerId": "thao_hoa",
           "text": {
-            "vi": "Thiệp ở bảng tin ga nhé. Chị nghỉ ca thì bạn đọc lời nhắn để sẵn, không phải đợi.",
+            "vi": "Cháu xem thiệp ở bảng tin ga nhé. Chị có để lời nhắn, nghỉ ca vẫn xem được.",
             "en": "The card is on the station board. If I am off shift, read the note I left; no need to wait."
           },
           "options": [
             {
               "id": "understood",
               "text": {
-                "vi": "Rõ rồi, mình đi xem.",
+                "vi": "Rõ rồi, cháu đi xem.",
                 "en": "Understood. I will take a look."
               }
             }
@@ -4211,8 +4211,8 @@
             {
               "id": "settle_a",
               "text": {
-                "vi": "Mình đặt gọn ở đây.",
-                "en": "I will set it here."
+                "vi": "Cháu để bút cạnh sổ nhé.",
+                "en": "I’ll leave the pen beside the book."
               },
               "next": "settle"
             }
@@ -4229,8 +4229,8 @@
             {
               "id": "settle_b",
               "text": {
-                "vi": "Mình chừa một dòng trống.",
-                "en": "I will leave a line open."
+                "vi": "Có lời nhắn rồi, chắc không ai nối nhầm nữa.",
+                "en": "With the note there, people should know to leave the gap."
               },
               "next": "settle"
             }
@@ -4241,14 +4241,14 @@
           "speakerId": "thao_hoa",
           "narration": true,
           "text": {
-            "vi": "Sổ để ở bàn tin, giấy sạch ngay bên cạnh nhé. Bạn đi chơi tiếp đi. Mỏi chân thì lại ghé, ghế còn đây.",
+            "vi": "Sổ để ở bàn tin, giấy sạch ngay bên cạnh nhé. Cháu đi chơi tiếp đi. Mỏi chân thì lại ghé, ghế còn đây.",
             "en": "The book stays at the desk, with fresh paper beside it. Go enjoy the city. Come back when your feet need a rest—the seat’s still here."
           },
           "options": [
             {
               "id": "done",
               "text": {
-                "vi": "Ừ, lúc nào tiện mình lại ghé.",
+                "vi": "Ừ, lúc nào tiện cháu lại ghé.",
                 "en": "Yes, I will drop by again."
               }
             }

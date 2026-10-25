@@ -1731,6 +1731,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ### Giọng văn · WRITE-A (26/10/2026)
 
+- W-FIX-1: sửa 78 mục vòng soát 1, đồng bộ VI/EN và hook N4; sửa thêm đáp theo đồ vật/việc ở chương 4–6. `speakerId` có thể đổi giữa cảnh (4.1 mở bằng Mận nhưng reply_a/reply_b do Trực nói), phải kiểm từng node trước khi đổi xưng hô. Lint `writing_content.mjs` nay kiểm thêm `js/shared/life2.js`; `js/ui/story3.js` kiểm diff riêng vì bộ tách literal đơn giản không đọc được dấu nháy trong comment. Báo cáo: `phaseD/writing/W_REVIEW_1.md`, mục Đã sửa.
+
 - Biên tập VI/EN theo `ai33/GIONG_HAI_PHONG.md` và `TU_LONG_GIOI_TRE.md`: câu có việc cụ thể, giọng theo `speakerId`, không biến NPC thành người kể chuyện ở ngôi thứ ba. Chương 4 là chuyện bác Nghiêm được cô Mận/bác Trực chuyển lời; không đổi người nói hoặc đường đi nhiệm vụ để hợp câu.
 - Nội dung ở `content/dot3q/`; thoại đời thường hiện hành ở `js/npc_talk_data.js`. Hook cũ trong `content/npc4/{expand,voice_manifest}.json` phải khớp nhau. `tools/npc4/expand_catalog.mjs` lấy câu nghề từ catalog thoại để không sinh lại câu chờ chung; giữ riêng vai hướng dẫn và hai vai trẻ. Không sinh audio trong gói chữ.
 - Lint bổ sung: `node tools/qa/writing_content.mjs --base 1c802b7f01b06099d0d2ede7f8bc57b80914f745`. Kiểm dữ liệu ngoài VI/EN và code runtime ngoài literal bất biến, biến nguyên vẹn, Unicode NFC, chuỗi mới ≤280 ký tự; gói này tối đa 173 ký tự. Kiểm nguyên văn tutorial/Linh; không coi kiểm độ dài tĩnh là ảnh nghiệm thu chống tràn.

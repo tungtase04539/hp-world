@@ -29,7 +29,7 @@ for(const file of [...['main','side','daily','weekly','season','collections','di
  walk(JSON.parse(old(file)),JSON.parse(now(file)),file);
 }
 const literals=/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g;
-for(const file of ['js/npc_talk_data.js','js/npcs.js','js/landmarks.js','js/i18n.js','js/life.js','js/club_app.js','js/phone/apps.js','js/phone/messages.js','js/shared/quan.js']){
+for(const file of ['js/npc_talk_data.js','js/npcs.js','js/landmarks.js','js/i18n.js','js/life.js','js/club_app.js','js/phone/apps.js','js/phone/messages.js','js/shared/quan.js','js/shared/life2.js']){
  const a=old(file),b=now(file),at=[...a.matchAll(literals)],bt=[...b.matchAll(literals)];
  assert.equal(at.length,bt.length,`${file}: literal count changed`);
  assert.equal(a.replace(literals,'<TEXT>').replace(/\s/g,''),b.replace(literals,'<TEXT>').replace(/\s/g,''),`${file}: non-string code changed`);
