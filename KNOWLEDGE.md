@@ -1717,6 +1717,15 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+### 25/10/2026 — TUT-A: Cư dân mới và bộ chỉ dẫn
+
+- `phaseD/tut/TUT_SPEC.md`: 56 thao tác/6 chương/58 phút; Linh ở Nhà hát dẫn đầu rồi gọi/nhắn qua điện thoại. `js/coach/catalog.js` phân biệt adapter đã nối và nhánh chờ TUT-B; không coi bước chờ là đã học.
+- `ctx.coach.point(target,{text,key,pulse,world,dim})`, `clear/setEnabled/destroy`: khoá ngữ nghĩa `data-coach`, tự chỉ nút mở HUD/điện thoại trước; vòng thở/bàn tay, giảm chuyển động, rect VisualViewport cập nhật liên tục, cột/mũi tên 3D + mũi tên mép. Map2 `previewRoute` dùng đồ thị thật, không thay đích người chơi. CSS nằm `css/coach.css` để vào allowlist Pages; không đặt CSS trong js/.
+- `js/coach/progress.js`: save riêng solo/account, đọc save T0–T13 cũ, không ép người đã tốt nghiệp chơi lại; replay là con trỏ tập riêng. Nhánh Đợt 3 nạp coach động khi có ctx cảnh đầy đủ, giữ fixture/controller thuần và biên nhận xe cũ.
+- `/v1/resident` + migration `180_resident_coach.sql` qua DB D14/Supabase máy chủ: tiến độ học KHÔNG là thẩm quyền thưởng. Consent số liệu riêng tắt mặc định; rút consent xoá observations/active timestamp; FK account CASCADE. Docker chép chỉ catalog/progress thuần. Gói khởi nghiệp/nhận chìa khoá/cohort và các nhánh Nhà/Quán chờ TUT-B, phải ghi ledger/receipt idempotent; không grant từ client.
+- QA: `tools/qa/tut_review.sh` dưới gpulock, HTTP 10130/game 10131/admin 10132; test HTTP 10133–10134. Ảnh GAME và FIXTURE tách nhãn tại `phaseD/tut/review/index.html`; báo cáo ghi rõ chặng e2e đã chạy, không chứng nhận cả phiên 58 phút. `tut_spec.mjs` sinh bảng từ catalog, `tut_index.mjs` sinh tờ xem nhanh. Không push/phát hành.
+
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.

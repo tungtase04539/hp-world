@@ -23,6 +23,7 @@ ENV NODE_ENV=production \
 WORKDIR /app/server
 # shared pure modules (no three, no DOM) — copied at build time, never bind-mounted
 COPY js/shared/ /app/js/shared/
+COPY js/coach/catalog.js js/coach/progress.js /app/js/coach/
 COPY js/terrain.js js/mapdata.js js/brands.js js/xsection.js js/passport3.js js/quest_mapbridge.js /app/js/
 COPY js/passport3_core.js js/onboarding3.js js/quest3_adapters.js /app/js/
 COPY js/weather.js js/game_time.js /app/js/

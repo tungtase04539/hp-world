@@ -22,11 +22,11 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
   hud.classList.add('pc-game-hud');
   for (const id of GROUPS) {
     const group = document.createElement('section'); group.id = 'hud-'+id; group.className = 'hud-group';
-    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'hud-toggle'; toggle.append(icon(glyphs[id]));
+    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'hud-toggle'; toggle.dataset.coach = 'hud.'+id; toggle.append(icon(glyphs[id]));
     const body = document.createElement('div'); body.id = 'hud-'+id+'-body'; body.className = 'hud-body';
     toggle.setAttribute('aria-controls',body.id); group.append(toggle,body); hud.append(group);
     groups[id] = group; toggles[id] = toggle; bodies[id] = body;
-    toggle.onclick = () => { if(id==='map'){openPhone('maps');return;} const open = folded(prefs,id,strolling); prefs.collapsed[id] = !open; prefs.manual[id] = open; if(open){notices[id]=0;groups[id].classList.remove('has-news');} if(id==='bottom') unread=0; save(); wake(); render(); if(!open)toggle.focus(); };
+    toggle.onclick = () => { if(id==='map'){openPhone('maps');document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event:'hud:map'}}));return;} const open = folded(prefs,id,strolling); prefs.collapsed[id] = !open; prefs.manual[id] = open; if(open){notices[id]=0;groups[id].classList.remove('has-news');} if(id==='bottom') unread=0; save(); wake(); render(); if(!open)toggle.focus(); };
   }
   const move = (id,group) => {const node=document.getElementById(id); if(node && node.parentNode !== bodies[group]) bodies[group].append(node);};
   move('questPanel','left'); move('topRight','right'); move('clock','top'); move('banner','top'); move('minimap','map');
@@ -54,9 +54,12 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     e.preventDefault();saveReminder.hidden=false;saveReminder.title=saveReminder.ariaLabel=text(['Lưu nhân vật · Google / mã khôi phục','Save character · Google / recovery code']);
     saveReminder.onclick=()=>{saveReminder.hidden=true;e.detail.open();};
   });
+  const coachOpen = {};
   function render() {
     for(const id of GROUPS) {
       const closed=folded(prefs,id,strolling);
+      if(coachOpen[id]===false&&!closed)document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event:'hud:'+id}}));
+      coachOpen[id]=!closed;
       groups[id].classList.toggle('is-folded',closed); bodies[id].inert=closed; bodies[id].setAttribute('aria-hidden',String(closed));
       const label=text(labels[id])+' · '+prefs.keys[id]; toggles[id].title=label; toggles[id].setAttribute('aria-label',label); toggles[id].setAttribute('aria-expanded',String(!closed));
       toggles[id].setAttribute('aria-keyshortcuts',prefs.keys[id]);

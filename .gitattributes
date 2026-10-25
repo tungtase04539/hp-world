@@ -12,3 +12,6 @@ tools/qa/merge_ld_social.sh text eol=lf
 tools/qa/ld_clock.sh text eol=lf
 tools/qa/ld_clock_online.sh text eol=lf
 tools/qa/quan.sh text eol=lf
+
+tools/qa/tut_review.sh text eol=lf
+tools/qa/tut_online.sh text eol=lf

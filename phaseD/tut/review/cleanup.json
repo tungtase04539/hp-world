@@ -1,0 +1,18 @@
+﻿{
+    "checkedAt":  "2026-10-25T20:46:08.7047837+07:00",
+    "portsChecked":  [
+                         10130,
+                         10131,
+                         10132,
+                         10133,
+                         10134
+                     ],
+    "listeners":  [
+
+                  ],
+    "qaRunnerExited":  true,
+    "browserCleanup":  "browser.close in finally",
+    "onlineCleanup":  "app.stop in finally",
+    "staticCleanup":  "shell EXIT trap",
+    "gpuLockReleased":  true
+}

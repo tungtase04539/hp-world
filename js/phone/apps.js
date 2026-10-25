@@ -24,6 +24,8 @@ function settingsApp(host,ctx) {
   timeSelect.onchange=()=>saveTimeMode(timeSelect.value);
   add(host,'p',ctx.lang==='en'?'Online quest times always follow Vietnam time.':'Giờ nhiệm vụ trực tuyến luôn theo giờ Việt Nam.','phoneMuted');
   button(host,ctx.lang==='en'?'Graphics settings':'Mở cài đặt đồ hoạ',()=>document.getElementById('settingsDialog')?.showModal());
+  const coachLabel=add(host,'label',ctx.lang==='en'?'Tutorial hints':'Chỉ dẫn nhập môn','pc-field');
+  const coachToggle=add(coachLabel,'input');coachToggle.type='checkbox';coachToggle.dataset.coach='settings.coach';coachToggle.checked=ctx.game?.coach?.enabled!==false;coachToggle.onchange=()=>ctx.game?.coach?.setEnabled(coachToggle.checked);
   add(host,'p','P: Home · M: Map · Esc: Back','phoneMuted');
   const mic=button(host,ctx.lang==='en'?'Hold to test mic':'Giữ để thử mic',()=>{});
   const status=add(host,'p',ctx.lang==='en'?'Local mic test; audio is not sent.':'Chỉ thử tại máy; âm thanh không được gửi.','phoneMuted');
@@ -68,7 +70,7 @@ function callScreen(host,ctx,who) {
   if(who.busy){end('Máy bận');return;}
   button(row,'Từ chối',()=>end('Đã từ chối'));
   button(row,'Nghe',()=>{if(who.kind==='npc'){status.textContent='Đã kết nối';button(row,'Kết thúc',()=>end('Đã kết thúc'));}else end('Gọi thoại mở khi máy chủ hỗ trợ');});
-  setTimeout(()=>{if(!ended&&status.isConnected){if(who.kind==='npc')status.textContent='Đã kết nối';else end('Gọi thoại mở khi máy chủ hỗ trợ');}},1100);
+  setTimeout(()=>{if(!ended&&status.isConnected){if(who.kind==='npc')status.textContent=who.id==='guide'&&ctx.game?.resident?'Linh: '+ctx.game.resident.taskText:'Đã kết nối';else end('Gọi thoại mở khi máy chủ hỗ trợ');}},1100);
   setTimeout(()=>{if(!ended&&status.isConnected)end('Cuộc gọi nhỡ');},30000);
 }
 function contacts(host,ctx,onlineFriends=null) {
@@ -77,10 +79,10 @@ function contacts(host,ctx,onlineFriends=null) {
   for(const [key,title] of [['friends','Bạn bè'],['club','Hội'],['npcs','NPC đã gặp']]) {
     if(ctx.solo&&key!=='npcs')continue;
     add(host,'h2',title);const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?'Hãy trò chuyện với người trong thành phố để lưu danh bạ.':'Chưa có liên hệ.','phoneMuted');
-    for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?'Đang online':'Ngoại tuyến','phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,'Gọi',()=>ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person}));if(!ctx.solo)button(actions,'Nhắn',()=>ctx.openApp('messages',{who:person}));if(Number.isFinite(person.x))button(actions,'Chỉ đường',()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
+    for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?'Đang online':'Ngoại tuyến','phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,'Gọi',()=>{ctx.game?.resident?.signal('call:'+person.id);return ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person});}).dataset.coach='contact.'+person.id+'.call';if(!ctx.solo)button(actions,'Nhắn',()=>ctx.openApp('messages',{who:person}));if(Number.isFinite(person.x))button(actions,'Chỉ đường',()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
       if(person.kind==='npc'){button(actions,'Hỏi việc',()=>ctx.notify({app:'quests',title:taskHint(ctx.game)}));if(/xe ôm/i.test(person.label))button(actions,'Gọi xe ôm',()=>callNearbyMoto(ctx));}
     }
-    if(key==='npcs')button(host,'Gọi xe máy gần đây',()=>callNearbyMoto(ctx));
+    if(key==='npcs')button(host,'Gọi xe máy gần đây',()=>callNearbyMoto(ctx)).dataset.coach='contact.moto';
   }
 }
 function questsApp(host,ctx){host.replaceChildren();add(host,'h2','Nhiệm vụ đang làm');

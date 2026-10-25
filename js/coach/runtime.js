@@ -1,0 +1,103 @@
+import { lang, onLangChange } from '../i18n.js';
+import { stepText, EN_CHAPTERS } from './copy.js';
+import { on } from '../gamehooks.js';
+import { registerPhoneApp, onPhone, notify } from '../phone/registry.js';
+import { NPC_DATA } from '../npcs.js';
+import { quests } from '../quests.js';
+import { registerLayer, unregisterLayer, getMapInfo, setDestination, previewRoute } from '../map2/index.js';
+import { createCoach } from './index.js';
+import { createWorldCoach } from './world.js';
+import { createProgress, SAVE_KEY } from './progress.js';
+import { STEPS, CHAPTERS, BY_ID } from './catalog.js';
+import { installCoachKeys } from './keys.js';
+
+export function initResident(ctx,{legacy}={}) {
+  const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('../../css/coach.css',import.meta.url).href;document.head.append(style);
+  let owner=ctx.net?.hudIdentity?.().playerId||'solo';
+  let progress=createProgress({key:SAVE_KEY+'.'+owner,legacy,returning:ctx.returning,onError:()=>ctx.ui.toast('Chưa lưu được nhập môn. Đừng đóng trang vội nhé.')});
+  const world=createWorldCoach(ctx,{registerLayer,unregisterLayer,getMapInfo,getRoute:previewRoute}),coach=createCoach({world,isTouch:()=>ctx.input.isTouch}),off=[installCoachKeys()];
+  const card=document.createElement('section');card.id='resident-coach';card.hidden=true;card.setAttribute('aria-label','Cư dân mới');document.body.append(card);
+  let active=null,replay=null,started=false,dirty=false,syncing=false,nextSync=0,elapsed=0,move=0,run=0,ride=0,idle=0,reminded=false,previous={...ctx.pState.pos},yaw=ctx.cam.yaw,food=quests.food;
+  let remoteLoaded=!ctx.net?.online,guideHost=null,analyticsConsent=false;
+  const tr=(vi,en)=>lang==='en'?en:vi;
+  const text=s=>stepText(s,lang==='en');
+  const chapters=()=>lang==='en'?EN_CHAPTERS:CHAPTERS;
+  const online=()=>!!ctx.net?.online;
+  function usable(s){return s.connected&&(!s.online||online())&&(!s.id.startsWith('job-')||!!ctx.quest3Content);}
+  function current(){return replay?BY_ID.get(replay):STEPS.find(s=>usable(s)&&(!progress.state.done[s.id]||online()&&progress.state.done[s.id]==='online-later'));}
+  function target(s){
+    if(s.target==='world.guide')return NPC_DATA.find(n=>n.id==='guide');
+    if(s.target==='world.destination')return ()=>getMapInfo().destination;
+    if(s.target==='world.food')return NPC_DATA.find(n=>n.id==='coba');
+    if(s.target==='world.landmark')return ctx.signs.reduce((a,b)=>Math.hypot(b.lm.x-ctx.pState.pos.x,b.lm.z-ctx.pState.pos.z)<Math.hypot(a.lm.x-ctx.pState.pos.x,a.lm.z-ctx.pState.pos.z)?b:a).lm;
+    if(s.world){const type=s.id==='motorbike'?'motorbike':s.id==='boat'?'boat':'bike';return ()=>ctx.vehicles.filter(v=>v.type===type).sort((a,b)=>a.pos.distanceToSquared(ctx.pState.pos)-b.pos.distanceToSquared(ctx.pState.pos))[0]?.pos;}
+    if(s.id==='walk'||s.id==='camera'||s.id==='run')return document.querySelector('canvas');
+    return s.target;
+  }
+  function button(host,text,fn,key){const b=document.createElement('button');b.type='button';b.textContent=text;if(key)b.dataset.coach=key;b.onclick=fn;host.append(b);return b;}
+  function action(a){progress.act(a);dirty=true;render();}
+  function guide(host){
+    guideHost=host;host.replaceChildren();const h=document.createElement('h2');h.textContent=tr('Cẩm nang · Cư dân mới','Guide · New resident');host.append(h);
+    const p=document.createElement('p');p.textContent=tr('Linh dẫn từng việc thôi. Cứ đi chơi tự do, thích thì quay lại nhé. ✓ Đã học · ↷ Đã bỏ qua · ◷ Mở khi trực tuyến · ⧖ Chờ nối tính năng','One lesson at a time. Explore freely and return whenever you like. ✓ Learned · ↷ Skipped · ◷ Online later · ⧖ Awaiting integration');host.append(p);
+    const consentLabel=document.createElement('label'),consent=document.createElement('input');consent.type='checkbox';consent.checked=analyticsConsent;consent.disabled=!online();consent.dataset.coach='resident.analytics';consent.onchange=async()=>{const desired=consent.checked;consent.disabled=true;const r=await ctx.net.quest3.resident(progress.state,desired,owner);if(r?.ok){analyticsConsent=r.data.analyticsConsent;ctx.ui.toast(desired?'Đã bật số liệu bước học.':'Đã tắt và xoá số liệu bước học.');}else ctx.ui.toast('Chưa lưu được lựa chọn số liệu. Thử lại nhé.');guide(host);};consentLabel.append(consent,document.createTextNode(tr(' Đồng ý số liệu bước học (tắt mặc định; không ghi đường đi/chat/mic; tắt sẽ xoá)',' Allow lesson analytics (off by default; no routes/chat/voice; disabling deletes records)')));host.append(consentLabel);
+    button(host,progress.state.paused?tr('Tiếp tục nhập môn','Resume'):tr('Làm sau','Later'),()=>action({type:'pause',value:!progress.state.paused}),'resident.resume');
+    for(let chapter=0;chapter<CHAPTERS.length;chapter++){
+      const details=document.createElement('details'),summary=document.createElement('summary');const list=STEPS.filter(s=>s.chapter===chapter),count=list.filter(s=>progress.state.done[s.id]).length;summary.textContent=`${chapters()[chapter]} · ${count}/${list.length}`;details.append(summary);host.append(details);
+      button(details,tr('Bỏ qua chương','Skip chapter'),()=>action({type:'skipChapter',chapter}));
+      for(const s of list){const status=progress.state.done[s.id];const b=button(details,`${status==='done'||status==='migrated'?'✓':status==='skipped'?'↷':s.online&&!online()?'◷':!s.connected?'⧖':'○'} ${text(s)}`,()=>{if(!usable(s))return;replay=s.id;progress.act({type:'pause',value:false});render();},'resident.step.'+s.id);b.className='resident-step';b.disabled=!usable(s);if(s.online&&!online()&&!status)button(details,tr('Mở khi chơi trực tuyến','Open when online'),()=>action({type:'onlineLater',id:s.id}));}
+    }
+  }
+  function render(){
+    if(!started)return;
+    active=current();card.replaceChildren();card.hidden=progress.state.paused||!active||!remoteLoaded;
+    if(card.hidden){coach.clear();if(guideHost?.isConnected)guide(guideHost);return;}
+    const title=document.createElement('strong');title.textContent='Linh · '+chapters()[active.chapter];card.append(title);
+    const bar=document.createElement('progress');bar.max=STEPS.length;bar.value=Object.keys(progress.state.done).length;bar.setAttribute('aria-label','Tiến độ Cư dân mới');card.append(bar);
+    const p=document.createElement('p');p.textContent=text(active);card.append(p);
+    button(card,tr('Bỏ qua bước','Skip step'),()=>{if(replay){replay=null;render();}else action({type:'skip',id:active.id});},'resident.skip');
+    button(card,tr('Làm sau','Later'),()=>action({type:'pause',value:true}),'resident.later');
+    button(card,tr('Cẩm nang','Guide'),()=>import('../phone/registry.js').then(m=>m.openPhone('resident-guide')),'resident.guide');
+    move=run=ride=0;yaw=ctx.cam.yaw;idle=0;reminded=false;
+    if(active.id==='reroute'&&!getMapInfo().destination)setDestination({...NPC_DATA.find(n=>n.id==='guide'),label:'Linh · Nhà hát'});
+    coach.point(target(active),{text:text(active),key:active.key,pulse:true,world:active.world});
+    if(guideHost?.isConnected)guide(guideHost);
+  }
+  function signal(event){if(!started||progress.state.paused||!remoteLoaded||event!==active?.event)return;
+    const id=active.id;if(replay){replay=null;render();return;}action({type:'event',id,event});
+    if(active?.chapter>0&&active.chapter!==BY_ID.get(id).chapter)notify({app:'resident-guide',title:'Linh nhắn',body:text(active)});
+  }
+  // UI signals describe observations only. They never grant wallet/items.
+  off.push(onPhone('open',e=>{if(!e.id)signal('phone:home');}),onPhone('app',e=>signal('app:'+e.id)));
+  off.push(on('questTalk',npc=>signal('talk:'+npc.id)),on('questBoard',()=>signal('landmark:read')));
+  off.push(on('demo:job',e=>signal(e.action==='accept'?'job:accept':'job:paid')));
+  const event=e=>signal(e.detail?.event);document.addEventListener('hp:coach-event',event);off.push(()=>document.removeEventListener('hp:coach-event',event));
+  async function sync(){
+    if(syncing||!online()||!ctx.net?.quest3?.resident)return;
+    syncing=true;
+    const requestOwner=owner;
+    try {
+      if(!remoteLoaded){const r=await ctx.net.quest3.resident(undefined,undefined,owner);if(owner!==requestOwner)return;if(r?.ok){progress.merge(r.data.progress);analyticsConsent=r.data.analyticsConsent===true;remoteLoaded=true;render();}return;}
+      if(dirty){dirty=false;const r=await ctx.net.quest3.resident(progress.state,undefined,owner);if(owner!==requestOwner)return;if(r?.ok)progress.merge(r.data.progress);else dirty=true;}
+    }catch{dirty=true;}finally{syncing=false;}
+  }
+  off.push(on('frame',dt=>{
+    if(!started)return;
+    const identity=online()?ctx.net?.hudIdentity?.().playerId:'solo';
+    if(identity&&identity!==owner){owner=identity;progress=createProgress({key:SAVE_KEY+'.'+owner,returning:owner==='solo'&&ctx.returning});remoteLoaded=owner==='solo';dirty=false;nextSync=0;replay=null;render();}
+    elapsed+=dt;const pos=ctx.pState.pos,d=Math.hypot(pos.x-previous.x,pos.z-previous.z);previous={...pos};
+    if(!online()&&!remoteLoaded){remoteLoaded=true;render();}
+    if(elapsed>=nextSync){nextSync=elapsed+10;sync();}
+    if(card.hidden||!active)return;
+    if(d>.01){idle=0;reminded=false;}else idle+=dt;
+    if(idle>=120&&!reminded){reminded=true;ctx.ui.toast('Linh đây. Cần chỉ lại thì mở Cẩm nang nhé.');}
+    if(!ctx.pState.mounted&&d<3){move+=d;if(ctx.input.run&&d>.01)run+=dt;}
+    if(move>=8)signal('move:8');if(run>=2)signal('run:2');
+    const delta=Math.atan2(Math.sin(ctx.cam.yaw-yaw),Math.cos(ctx.cam.yaw-yaw));if(Math.abs(delta)>=Math.PI/4)signal('camera:45');
+    const v=ctx.pState.mounted;if(v&&d<5){ride+=d;if(ride>=20)signal('ride:'+(v.type==='bike'?'bicycle':v.type));}
+    if(quests.food&&!food)signal('food:eaten');food=quests.food;
+  }));
+  const unregister=registerPhoneApp({id:'resident-guide',title:{vi:'Cẩm nang · Cư dân mới',en:'New resident guide'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount:guide,unmount(){guideHost=null;}});off.push(unregister);
+  let destroyed=false;onLangChange(()=>{if(!destroyed)render();});off.push(()=>{destroyed=true;});
+  ctx.coach=coach;ctx.resident={signal,get progress(){return progress;},get taskText(){return active?text(active):tr('Xong việc rồi. Đi dạo phố Cảng nhé.','All done. Enjoy a walk around Port City.');},guide,coach};
+  return {start(){started=true;progress.save();render();sync();},destroy(){for(const fn of off)fn();coach.destroy();world.destroy();card.remove();style.remove();delete ctx.resident;delete ctx.coach;}};
+}

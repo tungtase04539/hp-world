@@ -68,6 +68,7 @@ export function showSettings() {
   button(c.close, d, () => d.close());
 }
 export function showFeedback() {
+  document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event:'feedback:open'}}));
   const c = copy(), d = modal(c.feedback); el('p', c.feedbackBody, d);
   const input = el('textarea', '', d); input.maxLength = 4000; input.setAttribute('aria-label', c.feedback);
   button(c.saveFeedback, d, () => {
@@ -128,7 +129,7 @@ export function initDemo() {
   toolbar.hidden = !!welcome && !welcome.hidden;
   const render = () => {
     toolbar.replaceChildren(); const c = copy();
-    button(c.settings, toolbar, showSettings); button(c.feedback, toolbar, showFeedback);
+    button(c.settings, toolbar, showSettings); button(c.feedback, toolbar, showFeedback).dataset.coach='hud.feedback';
     for (const [id, key] of [['btnMoto', 'callBike'], ['btnLang', 'language'], ['btnSound', 'sound'], ['btnHelp', 'help']]) {
       const b = document.getElementById(id); if (b) { b.title = c[key]; b.setAttribute('aria-label', c[key]); }
     }
