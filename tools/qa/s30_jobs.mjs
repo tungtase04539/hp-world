@@ -67,7 +67,8 @@ for(const {quality,viewport,mobile} of [{quality:'lite',viewport:{width:1366,hei
     await p.waitForFunction(id=>window.__hp.life.states.get(id)?.you<0,trial.source,{timeout:10000});
    }
    await p.evaluate(async()=>{document.getElementById('phoneClose')?.click();window.__hp.teleport(40,45);const {openPhone}=await import('/js/phone/registry.js');openPhone('activities',{activity:'thu-vui'});});
-   console.log('Trial start photo-opera');
+   await p.waitForTimeout(800);
+   console.log('Trial start photo-opera',await p.evaluate(()=>({x:window.__hp.pState.pos.x,z:window.__hp.pState.pos.z}))); 
    await p.locator('.life2-tabs button').filter({hasText:'Check-in'}).first().evaluate(el=>el.click());
    await p.locator('[data-coach="life.checkin"]').first().evaluate(el=>el.click());
    await p.waitForTimeout(500);console.log('Trial state photo-opera',await p.evaluate(()=>({tried:[...window.__hp.experience.tried],notice:document.querySelector('.life2-notice')?.textContent})));
