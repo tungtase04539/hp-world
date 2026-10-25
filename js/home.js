@@ -34,7 +34,7 @@ export function initHome(game) {
       const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);game.interior?.adopt({render:r=>view?.render(r),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
       if(token!==epoch)return;
       api.enterMs=performance.now()-started;
-      game.resident?.signal('home:entered');
+      if(!online||game.net?.economyAccountId?.()===account)game.resident?.signal('home:entered');
       if(online)pollTimer=setInterval(poll,1000);
     }catch(e){if(token===epoch){game.interior?.adopt(null);room=null;view?.dispose();view=null;notice(e);}}finally{if(token===epoch)entering=false;}
   }
@@ -101,7 +101,8 @@ export function initHome(game) {
           const item=select.value,layout=[...state.layout.filter(p=>p.item!==item),{item,x:Number(x.value),z:Number(z.value),rotation}];
           if(!online&&!solo.items.includes(item))solo.items.push(item);
           if(!validLayout(layout,online?state.items:solo.items)){game.ui.toast(errors.bad_layout);return;}
-          if(await mutate({action:'layout',layout,revision:state.revision})){state=online?await call(''):solo;if(item==='home_plant')game.resident?.signal('home:placed');render();}
+          const requestAccount=account;
+          if(await mutate({action:'layout',layout,revision:state.revision})){state=online?await call(''):solo;if(item==='home_plant'&&(!online||requestAccount===game.net?.economyAccountId?.()))game.resident?.signal('home:placed');render();}
         });
         place.dataset.coach='home.place';
         place.disabled=!select.options.length;
