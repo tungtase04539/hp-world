@@ -20213,13 +20213,13 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       url: 'assets/lechan.glb', name: 'Tượng đài Lê Chân',
       x: LM.lechan[0], z: LM.lechan[1], preload: true,
       place: (m) => {
-        // bệ tự dựng (LMPROC) đã dựng → đứng trên mặt bệ đó, cao bằng tượng đo ảnh; ?lmproc=off → bệ đá cũ 5,6 m, cao 9 m
+        // bệ tự dựng (LMPROC) đã dựng → phần đồng cao 7,5 m; ?lmproc=off vẫn giữ đúng chiều cao phần đồng trên bệ cũ
         const lp = world.lmProc && world.lmProc.built && world.lmProc.built.lechan;
         const onProc = !!(lp && lp.statueGLB && lp.statueBase != null);
         m.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(m);
         const size = box.getSize(new THREE.Vector3());
-        const s = (onProc ? lp.statueTop - lp.statueBase : 9) / size.y; // tượng cao ~9 (tượng thật 7,5m + chân đế liền khối)
+        const s = (onProc ? lp.statueTop - lp.statueBase : 7.5) / size.y; // phóng đều: phần đồng gồm đế liền khối = 7,5 m
         m.scale.setScalar(s);
         m.rotation.y = thLC;         // xoay TRƯỚC khi đo lại box để tâm không lệch khỏi bệ
         m.updateMatrixWorld(true);
