@@ -1367,8 +1367,20 @@ export function buildRoadNet(ROADS_DT, deps) {
             const pl = parkLayer(omx, omz, oux / oul, ouz / oul);
             if (pl != null) { if (pl > 0) lay = pl; stats.pavePark = (stats.pavePark || 0) + 1; if (pl > 0) stats.paveParkEv = (stats.paveParkEv || 0) + 1; }
             else if (w.pave) { const v = paveAt(w, (o1[0] + i2[0]) / 2, (o1[1] + i2[1]) / 2); if (v != null) { lay = v; stats.paveEv = (stats.paveEv || 0) + 1; } }
-            emit('sidewalk', [[i1[0], t1, i1[1], S1.u, 0, 0], [o1[0], t1, o1[1], S1.u, sw, sw], [o2[0], t2, o2[1], S2.u, sw, sw], [i2[0], t2, i2[1], S2.u, 0, 0]],
-              quadTris, [0, 1, 0], [lay, paint, hw], null);
+            const tileV = [[i1[0], t1, i1[1], S1.u, 0, 0], [o1[0], t1, o1[1], S1.u, sw, sw], [o2[0], t2, o2[1], S2.u, sw, sw], [i2[0], t2, i2[1], S2.u, 0, 0]];
+            // Miter cuts can shorten one edge to centimetres while its opposite
+            // spans metres. Ribbon UVs then fan/stretch the approved tile pattern.
+            // Reuse the junction world-UV path only for these distorted quads;
+            // preserve positions, curb distances, layer and ordinary street UVs.
+            const distorted = quadTris.some(ids => {
+              const scales = ids.map((a,j) => {
+                const b=ids[(j+1)%3],A=tileV[a],B=tileV[b];
+                return Math.hypot(A[0]-B[0],A[2]-B[2])/Math.max(1e-8,Math.hypot(A[3]-B[3],A[4]-B[4]));
+              });
+              return Math.max(...scales)>8*Math.min(...scales);
+            });
+            if (distorted) for (const v of tileV) { v[3]=v[0];v[4]=v[2]; }
+            emit('sidewalk', tileV, quadTris, [0, 1, 0], [lay, paint | (distorted ? MK.WUV : 0), hw], null);
             // mặt đứng bó vỉa (về phía lòng đường) + mép lưng xuống đất
             face('sidewalk', i1, i2, t1, S1.h + ROAD_TOP, t2, S2.h + ROAD_TOP, -S1.mx * sg, -S1.mz * sg, S1.u, S2.u, [RL.CURB, MK.FACE | paint, 0]);
             face('sidewalk', o1, o2, t1, S1.h - 0.05, t2, S2.h - 0.05, S1.mx * sg, S1.mz * sg, S1.u, S2.u, [RL.CURB, MK.FACE | MK.BACK, 0]);
