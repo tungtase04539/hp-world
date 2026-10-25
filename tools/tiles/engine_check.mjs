@@ -16,13 +16,18 @@ const load=async(id,meta)=>{
  const tile=await decodeTile(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength));assert.equal(tile.id,id);loads++;
  const data=buildTile(tile);for(const mesh of data.meshes)assert(mesh.positions.every(Number.isFinite));return data;
 };
-const engine=new TileEngine({index,tier:1,load,mount:()=>({dispose(){}}),registries:registry.registries,onError:e=>{throw e;}});
+const errors=[];
+const engine=new TileEngine({index,tier:1,load,mount:()=>({dispose(){}}),registries:registry.registries,onError:e=>errors.push(e.message)});
 // Twenty consecutive grid cells through the real catalogue, no GPU or browser.
-const cells=Object.keys(index).map(id=>({id,coords:id.split('_').map(Number)})).filter(t=>Math.hypot(...t.coords)>7).sort((a,b)=>a.coords[1]-b.coords[1]||a.coords[0]-b.coords[0]).slice(0,20);
+const rows=new Map();
+for(const id of Object.keys(index)){const [x,z]=id.split('_').map(Number);if(!rows.has(z))rows.set(z,[]);rows.get(z).push(x);}
+const row=[...rows].find(([,xs])=>xs.length>=20);
+assert(row,'Catalogue requires a row with 20 cells');
+const cells=row[1].sort((a,b)=>a-b).slice(0,20).map(x=>({id:`${x}_${row[0]}`,coords:[x,row[0]]}));
 for(const cell of cells){
  const [x,z]=cell.coords;engine.update({x:x*250+125,z:z*250+125,vx:16,vz:0});
  while(engine.pending||engine.queue.length)await new Promise(r=>setTimeout(r,2));
- assert(engine.resident.has(cell.id));maxBytes=Math.max(maxBytes,engine.stats.bytes);maxTriangles=Math.max(maxTriangles,engine.stats.triangles);maxTiles=Math.max(maxTiles,engine.stats.tiles);
+ assert(engine.resident.has(cell.id),`${cell.id}: ${errors.join('; ')}`);maxBytes=Math.max(maxBytes,engine.stats.bytes);maxTriangles=Math.max(maxTriangles,engine.stats.triangles);maxTiles=Math.max(maxTiles,engine.stats.tiles);
 }
 engine.dispose();assert.equal(engine.stats.bytes,0);for(const store of Object.values(registry.stores))assert.equal(store.size,0);
 const report={catalogueTiles:Object.keys(index).length,journey:cells.map(c=>c.id),loads,maxBytes,maxTriangles,maxTiles,afterDispose:{...engine.stats},browser:false,gpu:false};

@@ -6,7 +6,7 @@ import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
-import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, footSurfaceY, spawnY } from './world.js';
+import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, footSurfaceY as coreFootSurfaceY, spawnY } from './world.js';
 import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
@@ -259,9 +259,14 @@ boot.armStart(() => startGame(), () => audio.initAudio());   // AudioContext t�
 await workerReady();
 await boot.step('code', true);
 const world = await buildWorld(scene, boot.step);
-const detailTiles = createDetailTiles({scene,tier:TIER,coreRadius:BUILD_RADIUS});
+const detailTiles = createDetailTiles({scene,tier:TIER,coreRadius:BUILD_RADIUS,groundHeight:groundHeightNoDeck});
 // Tile consumers own registrations separately; core collider/road arrays stay intact.
 world.detailTiles = detailTiles;
+function footSurfaceY(x,z,yRef) {
+  return Math.hypot(x,z)>=BUILD_RADIUS&&detailTiles.enabled
+    ? Math.max(coreFootSurfaceY(x,z,yRef),detailTiles.roadnet.surfaceAt(x,z))
+    : coreFootSurfaceY(x,z,yRef);
+}
 // đóng băng ma trận local của thế giới tĩnh (NPC/xe/traffic tạo SAU nên không bị ảnh hưởng).
 // Nhịp nhường để vẽ chữ "Gộp hình khối tĩnh" có thể cho callback GLB bất đồng bộ (cây phượng hero / luống hoa —
 // world.js gọi loader.load ở cuối buildWorld) chen vào scene TRƯỚC freeze → bị gán bóng/đóng băng khác hẳn bản cũ
@@ -890,6 +895,7 @@ function saveLastPos() {
   } catch (e) { /* localStorage hỏng/đầy: bỏ qua im lặng */ }
 }
 window.addEventListener('pagehide', saveLastPos);
+window.addEventListener('pagehide',e=>{if(!e.persisted)detailTiles.dispose();});
 // AUTO-QUALITY ĐA-BƯỚC + LIÊN TỤC (sửa 2026-09-05 theo kiểm toán):
 //  - đo bằng ĐỒNG HỒ THẬT (giờ-game bị kẹp dt 0.05 → khung 300 ms từng chỉ đếm là 50 ms, fps ảo cao);
 //  - ngưỡng so với NHỊP GIỚI HẠN thay vì 24/50 cố định — dưới trần 30 fps
@@ -1021,9 +1027,15 @@ function updateNearCull() {
 // tile/mesh đã bị cắt lúc build). Trượt dọc "tường tròn" + nhắc nhẹ (chống spam 5s).
 // (PLAY_RADIUS/inPlayArea khai báo ở đầu phần khởi động — NPC/xe/nhiệm vụ lọc theo nó.) Trả true nếu đã kẹp.
 let _edgeToastAt = -9;
+let _detailSafePos = null;
 function clampToPlayArea(pos) {
   const r = Math.hypot(pos.x, pos.z);
-  if (r <= PLAY_RADIUS) return false;
+  if (r <= PLAY_RADIUS) { _detailSafePos={x:pos.x,z:pos.z}; return false; }
+  // Extension is opt-in solo only. Server-authoritative bounds stay unchanged.
+  if (!net && detailTiles.canEnter(pos.x,pos.z,3)) { _detailSafePos={x:pos.x,z:pos.z}; return false; }
+  if (!net && detailTiles.enabled && _detailSafePos) {
+    pos.x=_detailSafePos.x;pos.z=_detailSafePos.z;return true;
+  }
   const s = PLAY_RADIUS / r;
   pos.x *= s; pos.z *= s;
   if (time - _edgeToastAt > 5) {

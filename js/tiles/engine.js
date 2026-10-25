@@ -16,7 +16,7 @@ export class TileEngine {
     this.rank = new Map(choices.map((t, i) => [t.id, i]));
     for (const id of this.resident.keys()) if (!this.wanted.has(id)) this.evict(id);
     if (this.pending && !this.wanted.has(this.pending.id)) this.pending.controller.abort();
-    this.queue = choices.filter(t => !this.resident.has(t.id) && (this.failures.get(t.id) || 0) < 3);
+    this.queue = choices.filter(t => !this.resident.has(t.id) && this.pending?.id!==t.id && (this.failures.get(t.id) || 0) < 3);
     this.pump();
   }
   evict(id) {
@@ -26,10 +26,12 @@ export class TileEngine {
     try { entry.resource.dispose(); } catch (e) { this.error(e); }
     this.stats.tiles--; this.stats.bytes -= entry.bytes; this.stats.triangles -= entry.triangles;
   }
-  error(e) { this.stats.errors++; this.onError(e); }
+  error(e) { this.stats.errors++; try { this.onError(e); } catch {} }
   async pump() {
     if (this.pending || this.disposed) return;
-    const job = this.queue.shift(); if (!job) return;
+    let job;
+    do { job=this.queue.shift(); } while(job && (this.resident.has(job.id)||!this.wanted.has(job.id)));
+    if (!job) return;
     const controller = new AbortController(); this.pending = { id: job.id, controller };
     let resource, undo = [];
     try {

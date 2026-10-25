@@ -4,7 +4,7 @@ export function createTileRegistries() {
   const listeners=new Set();
   const registries=Object.keys(stores).map(kind=>({
     register(id,data) {
-      const value=kind==='collision'?data.collisions:kind==='roadnet'?data.layers.roads||[]:data.layers[kind]||[];
+      const value=kind==='collision'?data.collisions:kind==='npc'?data.layers.sidewalks||[]:data.layers.roads||[];
       stores[kind].set(id,value);
       try { for(const fn of listeners)fn(kind,id,value); }
       catch(e){ stores[kind].delete(id); throw e; }

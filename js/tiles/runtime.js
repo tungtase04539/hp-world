@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { TileEngine } from './engine.js';
 import { createTileRegistries } from './registries.js';
 import { resolveTileCollisions } from './collision.js';
+import { createTileRoadnet } from './roadnet.js';
+import { tileId } from './policy.js';
 
 export const tilesEnabled = (search=globalThis.location?.search||'') => new URLSearchParams(search).get('tiles')==='1';
 
@@ -28,7 +30,7 @@ export function mountTile(scene,id,data,coreRadius=1600) {
   const dispose=()=>{scene.remove(group);group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});for(const r of resources)r.dispose();resources.clear();group.clear();};
   try {
     for(const m of data.meshes) {
-      const geometry=own(new THREE.BufferGeometry());geometry.setAttribute('position',new THREE.BufferAttribute(m.positions,3));geometry.computeVertexNormals();
+      const geometry=own(new THREE.BufferGeometry());geometry.setAttribute('position',new THREE.BufferAttribute(m.positions,3));geometry.setAttribute('normal',new THREE.BufferAttribute(m.normals,3));
       const material=own(clipCore(new THREE.MeshLambertMaterial({color:m.material==='road'?0x55595c:m.material==='sidewalk'?0xaaa69d:0xb7afa0,side:THREE.DoubleSide})));
       const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;group.add(mesh);
     }
@@ -42,8 +44,17 @@ export function mountTile(scene,id,data,coreRadius=1600) {
 }
 
 // No worker, fetch or scene ownership unless explicitly opted in.
-export function createDetailTiles({scene,tier,indexURL=new URL('../../tiles/index.json',import.meta.url),coreRadius=1600}) {
+export function createDetailTiles({scene,tier,indexURL=new URL('../../tiles/index.json',import.meta.url),coreRadius=1600,groundHeight=()=>2}) {
   const api={enabled:tilesEnabled(),state:'disabled',registry:createTileRegistries(),engine:null,error:null};
+  api.roadnet=createTileRoadnet(api.registry.stores,groundHeight);
+  api.canEnter=(x,z,radius=2)=>{
+    if(!api.enabled||!api.engine)return false;
+    for(const [dx,dz]of [[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius]]) {
+      if(Math.hypot(x+dx,z+dz)<coreRadius)continue;
+      if(!api.engine.resident.has(tileId(x+dx,z+dz)))return false;
+    }
+    return true;
+  };
   api.resolveCollisions=(p,r)=>{if(Math.hypot(p.x,p.z)>=coreRadius)resolveTileCollisions(api.registry.stores,p,r);};
   let disposed=false,last=null,elapsed=0,worker=null,jobSerial=0;
   const abort=new AbortController();
@@ -58,7 +69,11 @@ export function createDetailTiles({scene,tier,indexURL=new URL('../../tiles/inde
     signal.addEventListener('abort',cancel,{once:true});
     timer=setTimeout(()=>finish(new Error('Tile worker timeout')),30000);
     current.onerror=e=>finish(new Error(e.message||'Tile worker failed'));
-    current.onmessage=({data})=>{if(data.id===token)finish(data.error?new Error(data.error):null,data.result);};
+    current.onmessage=({data})=>{
+      if(data.id!==token)return;
+      if(data.result?.id!==id&&!data.error){finish(new Error('Tile payload ID mismatch'));return;}
+      finish(data.error?new Error(data.error):null,data.result);
+    };
     current.postMessage({id:token,url:new URL(meta.url||`../assets_tiles/${id}.bin`,indexURL).href,sha256:meta.sha256,maxBytes:Math.min(8*1048576,meta.bytes)});
   });
   api.start=async()=>{
