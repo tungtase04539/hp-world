@@ -1,3 +1,4 @@
+import { lang } from '../i18n.js';
 import { genderOf, validGender } from '../shared/n1.js';
 import { publicRegistration } from './registration.js';
 import { saveCharacter, economicMilestone } from '../ui/save-character.js';
@@ -125,6 +126,20 @@ function build(deps) {
   let lostSince = 0, newLinkTimer = 0, newLinkShown = false;
   const quickLinkStale = () => QUICK_LINK && everLive && lostSince > 0 && performance.now() - lostSince > 30000;
   let queueInfo = null;
+  let joinEpoch = 0, joinAbort = null, admissionText = '';
+  let admissionError = null;
+  const L = (vi, en) => lang === 'en' ? en : vi;
+  const retrySeconds = (value, fallback = 5) => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
+  // Cap only JS timer chunks, never the server's Retry-After deadline.
+  const MAX_TIMER_MS = 2147483000;
+  const queueMessage = (q) => {
+    const retryS = retrySeconds(q.retryAfterS);
+    return L('Máy chủ hết chỗ. ', 'Server full. ') + tf('mpQueue', { POS: q.position, ETA: durText(q.etaS || 30, t, tf) }) +
+      L(' · ETA chỉ là ước lượng', ' · ETA is an estimate') +
+      L(` · Thử lại sau ${Math.ceil(retryS)} giây. Chưa trực tuyến.`, ` · Retry in ${Math.ceil(retryS)} seconds. Not online.`) +
+      (retryS >= 20 ? L(' Có thể mất vị trí chờ khi hết hạn 30 giây.', ' Your queue position may expire after 30 seconds.') : '');
+  };
+
   const names = new Map();     // netId → tên hiển thị
   const visible = new Set();   // netId đang thấy
   // KEYFRAME (sau RESUME / phiên mới): máy chủ ENTER lại mọi người đang thấy, rải ≤ 24/snapshot. Ai đang vẽ mà KHÔNG được
@@ -360,7 +375,16 @@ function build(deps) {
   btnChat.addEventListener('click', (e) => { e.currentTarget.blur(); if (chat) chat.toggle(); });
 
   function renderPill() {
+    if (conn === 'queue' && queueInfo) admissionText = queueMessage(queueInfo);
+    if (admissionError) {
+      const retryS = retrySeconds(admissionError.retryAfterS, 0);
+      admissionText = errText(admissionError) + L(' Đang thử lại; chưa trực tuyến.', ' Retrying; you are not online.') +
+        (retryS > 0 ? L(` Thử lại sau ít nhất ${Math.ceil(retryS)} giây.`, ` Retry after at least ${Math.ceil(retryS)} seconds.`) : '');
+    }
     // chơi một mình: nút 💬 vẫn hiện sau khi vào game — mở bánh xe CỬ CHỈ (js/ui/wheel.js; không chat, không câu)
+    admissionBox.classList.toggle('hidden', mode !== 'online' || !admissionText);
+    admissionStatus.textContent = admissionText;
+    leaveQueue.textContent = L('Dừng chờ · khám phá cục bộ', 'Stop waiting · explore locally');
     if (mode !== 'online') { pill.classList.add('hidden'); btnChat.classList.toggle('hidden', !(mode === 'solo' && started)); return; }
     pill.classList.remove('hidden');
     btnChat.classList.toggle('hidden', !started);
@@ -403,6 +427,18 @@ function build(deps) {
       <div id="mpRecHost"></div>
     </div>
     <div id="mpErr" role="alert"></div>`;
+  const admissionBox = document.createElement('aside');
+  admissionBox.id = 'mpAdmission'; admissionBox.className = 'pc-kit pc-panel hidden';
+  Object.assign(admissionBox.style, { position: 'fixed', bottom: '80px', left: '12px', zIndex: '60', maxWidth: 'min(440px, calc(100vw - 24px))', padding: 'var(--pc-space-3, 12px)' });
+  const admissionStatus = document.createElement('p');
+  admissionStatus.setAttribute('role', 'status'); admissionStatus.setAttribute('aria-live', 'polite');
+  const leaveQueue = document.createElement('button');
+  leaveQueue.id = 'mpLeaveQueue'; leaveQueue.type = 'button'; leaveQueue.className = 'pc-btn';
+  leaveQueue.addEventListener('click', () => {
+    if (playtimeOverUntil() > Date.now() || ageGateActive()) return;
+    goSolo(); if (!started) proceedStart();
+  });
+  admissionBox.appendChild(admissionStatus); admissionBox.appendChild(leaveQueue); document.body.appendChild(admissionBox);
   const soloBtn = document.createElement('button');
   soloBtn.id = 'mpSolo'; soloBtn.type = 'button';
   const srvLabel = document.createElement('div');
@@ -744,6 +780,7 @@ function build(deps) {
   function errText(r) {
     const code = r.error || 'network';
     if (code === 'nickname_invalid' && r.reason) { const k = 'mpErr_nick_' + r.reason; if (t(k) !== k) return t(k); }
+    if (code === 'maintenance' || r.status === 503) return L('Máy chủ đang bảo trì hoặc tạm không phục vụ. Bạn có thể dừng chờ để khám phá cục bộ.', 'Server maintenance or temporarily unavailable. You can stop waiting to explore locally.');
     if (code === 'rate_limited') return tf('mpErr_rate_limited', { S: Math.max(1, Math.ceil(r.retryAfterS || 5)) });
     if (code === 'banned') return tf('mpErr_banned', { FOR: '' });
     if (code === 'no_account') return t('mpErr_unauthorized');
@@ -825,8 +862,16 @@ function build(deps) {
     doJoin();
     renderPill();
   }
+  let resumeAfterPageShow = false;
   function goSolo() {
+    resumeAfterPageShow = false;
     mode = 'solo';
+    joinEpoch++; joinAbort?.abort(); joinAbort = null; joinBusy = false;
+    clearTimeout(joinTimer); joinTimer = 0;
+    clearTimeout(exploreTimer); exploreTimer = 0;
+    clearTimeout(newLinkTimer); newLinkTimer = 0;
+    queueInfo = null; admissionText = ''; admissionError = null; lostShown = false; lostSince = 0;
+    clearRemotes(); voice.disconnected();
     sEnabled = false;
     stopConnectWatch();
     if (worker) wpost({ t: 'close' });
@@ -834,24 +879,42 @@ function build(deps) {
     conn = 'off';
     renderPill();
   }
+  window.addEventListener('pagehide', (ev) => {
+    const resume = ev.persisted && mode === 'online' && !noRejoin;
+    goSolo();
+    // Retire this worker so delayed close/status messages cannot affect the restored page.
+    if (worker) {
+      try { worker.terminate(); } catch (e) { } worker = null;
+      workerBuilds = Math.max(0, workerBuilds - 1); // Lifecycle retirement is not a worker load failure.
+    }
+    resumeAfterPageShow = resume;
+  });
+  window.addEventListener('pageshow', (ev) => {
+    if (!ev.persisted || !resumeAfterPageShow) return;
+    resumeAfterPageShow = false;
+    goOnline();
+  });
 
   async function doJoin() {
-    if (mode !== 'online' || joinBusy || noRejoin) return;
+    if (mode !== 'online' || joinBusy || joinTimer || noRejoin) return;
     clearTimeout(joinTimer); joinTimer = 0;
     // WORKER-ONERROR-DEAD-FOREVER: script worker đã hỏng nạp WORKER_BUILD_MAX lần liền → không dựng được worker nữa;
     // xin vé /v1/join lúc này chỉ tốn lượt của máy chủ (vé không bao giờ được dùng). Ở lại Khám phá, thôi thử lại.
     if (!worker && workerBuilds >= WORKER_BUILD_MAX) { stopConnectWatch(); renderPill(); return; }
     joinBusy = true;
+    const epoch = joinEpoch;
+    joinAbort = new AbortController();
     if (conn !== 'lost') conn = 'joining';
     renderPill();
     // D1-13: hash mời (#meet/#khu) dùng cho tới lần vào ĐẦU TIÊN thành công; máy chủ vẫn quyết định dùng hay bỏ.
     const joinOpts = inviteFresh && invite ? (invite.meet ? { meet: invite.meet } : { place: invite.khu }) : null;
     let r;
-    try { r = await session.join(tier, joinOpts); } catch (e) { r = { ok: false, error: 'network' }; }
+    try { r = await session.join(tier, { ...joinOpts, signal: joinAbort.signal }); } catch (e) { r = { ok: false, error: 'network' }; }
+    if (mode !== 'online' || epoch !== joinEpoch) return;
     joinBusy = false;
-    if (mode !== 'online') return;
+    joinAbort = null;
     if (r.ok && r.ticket) {
-      queueInfo = null;
+      queueInfo = null; admissionText = ''; admissionError = null;
       inviteFresh = false;         // đã vào được: lần nối lại sau không gửi meet/place nữa
       clearServerOld();            // máy chủ đã cùng phiên bản → bỏ lời báo "máy chủ cũ" (nếu có)
       // D1-13: D1-20 nghe sự kiện này để hiện banner / câu meetIgnored rồi xoá hash.
@@ -875,11 +938,15 @@ function build(deps) {
       queueInfo = r.queue;
       conn = 'queue';
       stopConnectWatch();          // chưa mở WS: hàng chờ có nhịp thử lại riêng, không phải "chờ WELCOME"
+      const retryS = retrySeconds(r.queue.retryAfterS);
       const qtxt = tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30, t, tf) });
+      admissionError = null; admissionText = queueMessage(r.queue);
       if (!lostShown) ui.toast(qtxt, 6000);
       // chưa onStart: màn tiêu đề (z-index 50) che toast (30) và CHƯA có chat → hiện luôn trên ô lỗi của tiêu đề
       if (!started) setErr(qtxt);
-      retryJoin(Math.max(2, Math.min(30, r.queue.retryAfterS || 5)) * 1000);
+      // API normally returns 5s. If it demands >=20s, honour it and warn that
+      // HTTP latency + throttled background timers may exceed the queue's 30s lease.
+      retryJoin(Math.max(2, retryS) * 1000);
       renderPill();
       return;
     }
@@ -925,14 +992,29 @@ function build(deps) {
       ui.toast(txt, 8000); if (chat) chat.system(txt, 'error');
       if (!started) setErr(txt);
     } else {
-      if (!started && conn !== 'lost') setErr(errText(r));
+      admissionError = r;
+      if (!started) setErr(errText(r));
       enterExplore();
-      retryJoin(code === 'rate_limited' ? Math.max(2, r.retryAfterS || 5) * 1000 : joinBackoff);
+      retryJoin(Math.max(joinBackoff, retrySeconds(r.retryAfterS, code === 'rate_limited' ? 5 : 0) * 1000));
       joinBackoff = Math.min(15000, joinBackoff * 2);
     }
     renderPill();
   }
-  function retryJoin(ms) { clearTimeout(joinTimer); joinTimer = setTimeout(() => { joinTimer = 0; doJoin(); }, ms + Math.random() * 1000); }
+  function retryJoin(ms) {
+    clearTimeout(joinTimer); joinTimer = 0;
+    if (mode !== 'online' || noRejoin) return;
+    const epoch = joinEpoch;
+    const schedule = (remaining) => {
+      if (mode !== 'online' || noRejoin || epoch !== joinEpoch) return;
+      const chunk = Math.min(MAX_TIMER_MS, remaining);
+      joinTimer = setTimeout(() => {
+        joinTimer = 0;
+        if (mode !== 'online' || noRejoin || epoch !== joinEpoch) return;
+        if (remaining > chunk) schedule(remaining - chunk); else doJoin();
+      }, chunk);
+    };
+    schedule(ms + Math.random() * 250);
+  }
 
   // ---------------------------------------------------------------------------------------------------------------
   // NET-NEVER-LIVE-STUCK — đồng hồ WELCOME (chạy ở luồng chính; worker chỉ có watchdog khi đã 'live')
@@ -1063,6 +1145,9 @@ function build(deps) {
   // ---------------------------------------------------------------------------------------------------------------
   // tin từ worker
   function onWorker(m) {
+    // Messages already posted by a closing worker cannot bring a local player online.
+    // Keep processing authoritative policy notices (playtime, account deletion).
+    if (mode === 'solo' && (m.t === 'welcome' || m.t === 'status' || m.t === 'needTicket')) return;
     switch (m.t) {
       case 'voice': voice.receive(m.payload); return;
       case 'status': if (m.s !== 'live') voice.disconnected(); return onStatus(m);
@@ -1143,6 +1228,7 @@ function build(deps) {
     if (!Number.isFinite(clockOff) && Number.isFinite(m.serverTime)) clockOff = m.serverTime - (performance.timeOrigin + performance.now());
     const wasLost = conn === 'lost' || lostShown;   // (thông báo "đã nối lại" chỉ khi đã báo mất)
     conn = 'live';
+    queueInfo = null; admissionText = ''; admissionError = null;
     stopConnectWatch();                               // WELCOME tới → hết chờ (NET-NEVER-LIVE-STUCK)
     // lần join đã hẹn (hạn WELCOME có thể chạy TRƯỚC tin welcome khi luồng chính bị khoá lúc dựng thế giới) không còn
     // cần: để nó chạy sẽ xin vé mới và worker mở socket mới, đá chính phiên đang sống
@@ -1658,6 +1744,8 @@ function build(deps) {
   onLangChange(() => {
     try {
       labelTitle(); renderPill();   // labelTitle áp lại lời chặn tuổi + khoá "Chơi một mình" theo ngôn ngữ mới
+      if (!started && conn === 'queue' && queueInfo) setErr(tf('mpQueue', { POS: queueInfo.position, ETA: durText(queueInfo.etaS || 30, t, tf) }));
+      else if (!started && admissionError) setErr(errText(admissionError));
       const b = document.getElementById('mpServerOld');
       if (b) { const p = b.querySelector('p'); if (p) p.textContent = t('mpServerOld'); }
       const ov = document.getElementById('mpOver');
