@@ -5,6 +5,7 @@ import { LANDMARKS } from '../landmarks.js';
 import { quests } from '../quests.js';
 import { cdeImage } from '../ui/cde_art.js';
 import { callNearbyMoto } from './moto.js';
+import { loadTimeMode, saveTimeMode } from '../game_time.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -14,6 +15,14 @@ let callHistory=[];
 let stopSettingsMic=()=>{};
 function settingsApp(host,ctx) {
   host.replaceChildren();add(host,'h2',ctx.lang==='en'?'Phone settings':'Cài đặt điện thoại');
+  const timeLabel=add(host,'label',ctx.lang==='en'?'Time mode / Chế độ giờ':'Chế độ giờ / Time mode','pc-field');
+  const timeSelect=add(timeLabel,'select',null,'pc-input');
+  for(const [value,vi,en] of [['vietnam','Giờ Việt Nam','Vietnam time'],['fast','Giờ game tăng tốc','Fast game time']]){
+    const option=add(timeSelect,'option',ctx.lang==='en'?en:vi);option.value=value;
+  }
+  timeSelect.value=loadTimeMode();
+  timeSelect.onchange=()=>saveTimeMode(timeSelect.value);
+  add(host,'p',ctx.lang==='en'?'Online quest times always follow Vietnam time.':'Giờ nhiệm vụ trực tuyến luôn theo giờ Việt Nam.','phoneMuted');
   button(host,ctx.lang==='en'?'Graphics settings':'Mở cài đặt đồ hoạ',()=>document.getElementById('settingsDialog')?.showModal());
   add(host,'p','P: Home · M: Map · Esc: Back','phoneMuted');
   const mic=button(host,ctx.lang==='en'?'Hold to test mic':'Giữ để thử mic',()=>{});

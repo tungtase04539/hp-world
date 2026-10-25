@@ -5,6 +5,9 @@ import { GFX } from './device.js';
 import { weatherSky, sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
 import { setGlbLighting } from './assets.js';
 import { SIDEWALK_TOP } from './xsection.js';
+import { loadTimeMode, vnDayT } from './game_time.js';
+import { LM } from './mapdata.js';
+import { groundHeight } from './terrain.js';
 
 // ============ NGÀY ĐÊM / BẦU TRỜI / ÁNH SÁNG (Đợt 3 WP5 — viết lại) ============
 // - Mặt trời theo THIÊN VĂN (vĩ độ HP, đầu tháng 10): mọc ~5:50 phía Đông, trưa cao 64° về phía Nam, lặn ~17:40.
@@ -20,7 +23,7 @@ import { SIDEWALK_TOP } from './xsection.js';
 //   Chế độ vệ tinh: hộp bóng phủ cả khung ảnh trực giao, map 4096, tắt sương.
 
 export const DAY_LENGTH = 1440;      // giây thật / 1 ngày game (24 phút — SPEC: 300 s cũ quá nhanh, 40% là đêm)
-const START_HOUR = 9;                // mặc định 09:00; QA: ?time=14.5 | 14:30 | 1 (= 01:00) | 0.6 (<1 = phần của ngày), ?timefreeze=1
+const START_HOUR = 9;                // chỉ cho chế độ tăng tốc trước khi đồng bộ; QA: ?time=14.5 | 14:30 | 1 (= 01:00) | 0.6 (<1 = phần của ngày), ?timefreeze=1
 
 // Uniform DÙNG CHUNG cho shader của module khác (mặt tiền/cây...): `shader.uniforms.uNight = NIGHT_U` trong
 // onBeforeCompile — daynight ghi .value mỗi khung, không cần đăng ký material.
@@ -277,6 +280,16 @@ function buildLampPools(scene, world) {
 }
 
 export function createDayNight(scene, world) {
+  // Two local uplights reveal the Lê Chân monument after dusk; only light nearby geometry.
+  const monumentY = groundHeight(LM.lechan[0], LM.lechan[1]);
+  const monumentLights = [-1, 1].map(side => {
+    const light = new THREE.SpotLight(0xffd59a, 0, 18, Math.PI / 5, 0.75, 2);
+    light.position.set(LM.lechan[0] + side * 4, monumentY + 0.55, LM.lechan[1] + 2);
+    light.target.position.set(LM.lechan[0], monumentY + 6, LM.lechan[1]);
+    light.castShadow = false;
+    scene.add(light, light.target);
+    return light;
+  });
   // ---- đèn (bộ cố định) ----
   const hemi = new THREE.HemisphereLight(0xffffff, 0x808080, 1);
   scene.add(hemi);
@@ -361,7 +374,10 @@ export function createDayNight(scene, world) {
 
   // ---- trạng thái ----
   const tp = parseTimeParam();
-  let dayT = tp.t != null ? tp.t : START_HOUR / 24;
+  let mode = loadTimeMode();
+  let wallNow = () => Date.now();
+  let dayT = tp.t != null ? tp.t : mode === 'vietnam' ? vnDayT(wallNow()) : START_HOUR / 24;
+  let manualTime = false; // QA __hp.setTime preview, cleared by an explicit mode change.
   let frozen = tp.freeze;
   let _sync = null;   // MP-2: {t, at, len} — đích ngày/đêm của máy chủ (syncTo)
   let _cloudT = 0;
@@ -505,7 +521,22 @@ export function createDayNight(scene, world) {
     sun, hemi, skyDome,
     setWeather(w) { weather = w; },
     get t() { return dayT; },
-    set t(v) { dayT = ((v % 1) + 1) % 1; applySky(); updateFog(0); _envT = -1; },
+    set t(v) { manualTime = true; dayT = ((v % 1) + 1) % 1; applySky(); updateFog(0); _envT = -1; },
+    get mode() { return mode; },
+    setMode(value) {
+      if (value !== 'vietnam' && value !== 'fast') return;
+      mode = value;
+      manualTime = false;
+      if (mode === 'vietnam') {
+        _sync = null;
+        if (tp.t == null) {
+          const ms = wallNow();
+          if (Number.isFinite(ms)) dayT = vnDayT(ms);
+        }
+      }
+      _envT = -1;
+    },
+    setWallClock(provider) { wallNow = typeof provider === 'function' ? provider : () => Date.now(); },
     // MP-2 C1: NGÀY/ĐÊM CHUNG — đích = giờ máy chủ (dayTAt(serverNow, dayEpoch, dayLength), net.js gọi ~1 Hz). update()
     // nắn dayT về đích theo ĐỒNG HỒ THẬT (hằng thời gian ~2 s), lệch > 0,01 ngày (~14 s thật) thì nhảy hẳn + nướng lại IBL.
     // KHÔNG gọi setter `t` mỗi khung (nó ép bake IBL). null = thôi đồng bộ (mất máy chủ: giờ tự trôi tiếp từ chỗ cũ).
@@ -553,8 +584,11 @@ export function createDayNight(scene, world) {
     LIGHT,
     bakeEnv,
     update(dt, playerPos, camera) {
-      if (!frozen) dayT = (dayT + dt / DAY_LENGTH) % 1;
-      if (_sync && !frozen) {
+      if (!frozen && mode === 'vietnam' && tp.t == null && !manualTime) {
+        const ms = wallNow();
+        if (Number.isFinite(ms)) dayT = vnDayT(ms);
+      } else if (!frozen && (mode === 'fast' || tp.t != null)) dayT = (dayT + dt / DAY_LENGTH) % 1;
+      if (_sync && !frozen && mode === 'fast') {
         const tgt = _sync.t + (performance.now() - _sync.at) / 1000 / _sync.len;
         let err = tgt - dayT; err -= Math.round(err);              // lệch vòng (−0,5; 0,5]
         if (Math.abs(err) > 0.01) { dayT = ((tgt % 1) + 1) % 1; _envT = -1; }
@@ -583,6 +617,8 @@ export function createDayNight(scene, world) {
       // đèn đường, cửa sổ, hải đăng sáng về đêm. Phần TỰ PHÁT SÁNG hiển thị theo màn hình (post.js HP_UNLIT_K bù phơi
       // sáng thích nghi) → giá trị dưới đây giữ nguyên thang cũ (mốc phơi sáng 1,18) ở mọi giờ.
       const glow = night;
+      const monumentNear = Math.hypot(playerPos.x - LM.lechan[0], playerPos.z - LM.lechan[1]) < 45;
+      for (const light of monumentLights) light.intensity = monumentNear ? glow * 2.2 : 0;
       const { sharedMats } = world;
       if (sharedMats) {
         sharedMats.lampGlow.emissiveIntensity = glow * 1.6;

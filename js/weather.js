@@ -1,6 +1,7 @@
 // ENV5 v1: pure deterministic schedule. Milliseconds are REAL world/server time,
 // never the seekable/render-smoothed dayNight clock. No per-frame random rolls.
 import { dayTAt } from './shared/clock.js';
+import { vnHour } from './game_time.js';
 export const WEATHER_VERSION = 1;
 export const WEATHER_SEED = 0x48505735;
 export const WEATHER_EPOCH = Date.UTC(2026, 0, 1);
@@ -32,10 +33,16 @@ export function probabilities(season, hour) {
 function random(seed, n, lane) { let x = (seed ^ Math.imul(n+1,0x9e3779b1) ^ Math.imul(lane+1,0x85ebca6b))>>>0; x ^= x>>>16; x=Math.imul(x,0x7feb352d); x^=x>>>15; x=Math.imul(x,0x846ca68b); return ((x^(x>>>16))>>>0)/4294967296; }
 const mix = (a,b,t)=>a+(b-a)*t;
 const wetAt = (w,target,age)=>mix(w,target,1-Math.exp(-age/(target>w?20000:90000)));
-export function createWeatherSchedule({ seed=WEATHER_SEED, epoch=WEATHER_EPOCH, dayEpoch=WEATHER_EPOCH, dayLength=1440 }={}) {
+// The display clock is a local preference. Online weather always uses one
+// server-time policy, even when a player selects the accelerated day/night view.
+export function weatherScheduleOptions(online, displayMode, clock) {
+  const timeMode=online?'vietnam':displayMode;
+  return clock?{dayEpoch:clock.dayEpoch,dayLength:clock.dayLength,timeMode}:{timeMode};
+}
+export function createWeatherSchedule({ seed=WEATHER_SEED, epoch=WEATHER_EPOCH, dayEpoch=WEATHER_EPOCH, dayLength=1440, timeMode='fast' }={}) {
   if (![seed,epoch,dayEpoch,dayLength].every(Number.isFinite)||dayLength<=0) throw new RangeError('Invalid weather clock');
   const events=[];
-  function hourAt(ms) { return dayTAt(ms,dayEpoch,dayLength)*24; }
+  function hourAt(ms) { return timeMode === 'vietnam' ? vnHour(ms) : dayTAt(ms,dayEpoch,dayLength)*24; }
   function extend(ms, limit=Infinity) {
     let last=events[events.length-1];
     while ((!last || last.end<=ms) && limit-- > 0) {
@@ -49,7 +56,7 @@ export function createWeatherSchedule({ seed=WEATHER_SEED, epoch=WEATHER_EPOCH, 
       if(last && last.i===6) from[3]*=1-smooth((start-last.fogNine)/45000);
       const wet=last?wetAt(last.wet,last.wetTarget,last.end-last.start):0;
       last={ fromState:STATES[prev], wetTarget:i===3?.85:i===8?.15:PRESETS[STATES[i]][1], revision:n, i, state:STATES[i], season, start, end, from, to:PRESETS[STATES[i]], wet,
-        fogNine:start+((9-hourAt(start)+24)%24)/24*dayLength*1000, bridge:prev!==i&&!LINKS[prev].includes(i), extended:!!last&&last.i===i };
+        fogNine:start+((9-hourAt(start)+24)%24)/24*(timeMode==='vietnam'?86400:dayLength)*1000, bridge:prev!==i&&!LINKS[prev].includes(i), extended:!!last&&last.i===i };
       events.push(last);
       // Retain recent history only; old QA seeks replay from the fixed epoch.
       // Revision, PRNG and analytic wetness never depend on cache length.

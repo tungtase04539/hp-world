@@ -4,11 +4,18 @@ import { questNpcPublicPoints } from '../quest_mapbridge.js';
 import { eligible } from '../shared/quest3.js';
 import { icon } from './port-kit.js';
 import { calendarEligible, hasStoryDeskNotes } from '../shared/content4.js';
+import { saveTimeMode } from '../game_time.js';
 
 // Loaded from the quest menu, outside the introduction's initial payload.
 export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receive, refresh, lang }) {
   const localStaging = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && new URLSearchParams(location.search).get('quest3Staging') === '1';
   const online = !!qnet, now = Date.now;
+  const jumpToHour = hour => {
+    saveTimeMode('fast');
+    ctx.weather?.releaseSoloClock();
+    ctx.dayNight.t = hour / 24;
+    render();
+  };
   const landmarks = Object.fromEntries(ctx.signs.map(s => [s.lm.id, { ...s.lm, reachable: true }]));
   const npcs = ctx.quest3Content.npcs.npcs;
   const npcPoints = questNpcPublicPoints(npcs, landmarks);
@@ -144,7 +151,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       const hours = (npc?.hourRanges ?? [npc?.hours]).filter(Boolean);
       append('p', tr('Giờ gặp: ', 'Opening hours: ') + hours.map(r => r.join('–')).join(', '));
       if (hasStoryDeskNotes(q)) append('p', tr('Ngoài ca: đọc lời nhắn để sẵn tại bàn tin, tiếp tục được ngay.', 'Outside the shift: read the written note at the desk and continue.'));
-      else if (!online) openingControl = button(tr('Chuyển giờ game tới lúc mở cửa', 'Set game time to opening'), () => { ctx.dayNight.t = hours[0][0] / 24; render(); }, 'set_time');
+      else if (!online) openingControl = button(tr('Chuyển sang giờ game tăng tốc tới lúc mở cửa', 'Use accelerated game time at opening'), () => jumpToHour(hours[0][0]), 'set_time');
     }
     if (!p) gated(tr('Nhận nhiệm vụ tại bàn tin', 'Accept quest at the desk'), 'start', q, q.giver);
     else if (dialogue?.stepId === step?.id && dialogue.nodeId) {
@@ -171,7 +178,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       } else if (branch.kind === 'wait') {
         append('p', tr('Giờ game cần chờ: ', 'Required game hours: ') + (branch.when?.hourRange ?? []).join('–'));
         gated(tr('Kiểm tra giờ game và tiếp tục', 'Check game time and continue'), 'wait', q, branch.target ?? q.giver, optionFor());
-        if (!online && branch.when?.hourRange) button(tr('Chuyển tới giờ hẹn', 'Set game time to meeting'), () => { ctx.dayNight.t = branch.when.hourRange[0] / 24; render(); }, 'set_time');
+        if (!online && branch.when?.hourRange) button(tr('Chuyển sang giờ game tăng tốc tới giờ hẹn', 'Use accelerated game time at meeting'), () => jumpToHour(branch.when.hourRange[0]), 'set_time');
         const cap = branch.maxWaitS ?? (hasStoryDeskNotes(q) ? 180 : null);
         if (cap && branch.when?.hourRange) append('p', tr('Thời gian chờ tối đa: ', 'Maximum wait: ') + Math.ceil(cap / 60) + tr(' phút thật. Có thể quay lại xem đèn lúc khác.', ' real minutes. Come back to see the lamps another time.'));
         if (branch.skippable) gated(tr('Đọc lời nhắn, hẹn xem đèn lúc khác', 'Read the note; see the lamps another time'), 'wait', q, branch.target ?? q.giver, optionFor('skip_wait'));

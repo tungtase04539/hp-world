@@ -5,6 +5,8 @@ import { makeDocument } from './dom_stub.mjs';
 import { createStoryUI } from '../../js/ui/story3.js';
 
 test('solo opening control follows an NPC closing while its conversation remains open', () => {
+  const previousWindow=globalThis.window;
+  globalThis.window={dispatchEvent() {}};
   globalThis.location = { hostname: '127.0.0.1', search: '?quest3Staging=1' };
   globalThis.document = makeDocument();
   const create = document.createElement;
@@ -35,5 +37,5 @@ test('solo opening control follows an NPC closing while its conversation remains
     assert.equal(dayNight.t, 9 / 24);
     dayNight.hours = 9; ui.tick();
     assert.equal(ui.element.children.find(e => e.dataset.storyAction === 'set_time').hidden, true);
-  } finally { ui.destroy(); }
+  } finally { ui.destroy(); globalThis.window=previousWindow; }
 });
