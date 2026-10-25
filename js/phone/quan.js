@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {DISHES,dish,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../shared/quan.js';
+import {settleQuanRequest} from './quan_pending.js';
 const KEY='hp3d.quan.solo.v1';
 const visuals=new WeakMap();
 const e=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;parent.append(n);return n;};
@@ -72,7 +73,7 @@ export function createQuanApp(){
  return {id:'quan',title:{vi:'Quán',en:'Food stall'},icon:new URL('../../assets/uikit/icons/bag.svg',import.meta.url).href,order:45,solo:true,
  mount(host,ctx){
   unmount();host.classList.add('pc-kit','quan-app');if(!document.querySelector('link[data-quan-css]')){const css=e('link',null,document.head);css.rel='stylesheet';css.href=new URL('../../css/quan.css',import.meta.url).href;css.dataset.quanCss='';}const visual=visualFor(ctx.game),en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
-  let alive=true,state=null,pending=null;
+  let alive=true,state=null,pending=null,sending=false;
   const account=ctx.solo?null:ctx.net?.economyAccountId?.(),pendingKey=account?`hp3d.quan.pending.v1:${account}`:null;
   if(pendingKey)try{pending=JSON.parse(localStorage.getItem(pendingKey)||'null');}catch{pending=null;}
   const message=code=>{
@@ -83,17 +84,29 @@ export function createQuanApp(){
   const notify=message=>{let n=host.querySelector('[role=status]');if(!n)n=e('p',null,host);n.role='status';n.textContent=message;};
   const call=async b=>ctx.solo?soloAction(ctx.game,b):ctx.net.quan(b);
   async function refresh(){const r=ctx.solo?soloState(ctx.game):await ctx.net.quan();if(!alive)return;if(!r.ok){notify(message(r.error));return;}state=r;visual.sync([r.stall,...(r.nearby||[])]);render();}
+  async function submit(b){
+   if(sending)return;sending=true;
+   let r,uncertain;
+   try{({result:r,uncertain}=await settleQuanRequest(b,call,()=>{
+    if(pending?.requestId!==b.requestId)return;
+    pending=null;
+    if(pendingKey)try{if(JSON.parse(localStorage.getItem(pendingKey)||'null')?.requestId===b.requestId)localStorage.removeItem(pendingKey);}catch{}
+   }));}
+   finally{sending=false;}
+   if(!alive)return;
+   if(uncertain){render();notify(message(r.error));return;}
+   if(!r.ok){render();notify(message(r.error));return;}
+   if(b.kind==='eat')ctx.game?.completeFood?.();await refresh();
+  }
   async function act(kind,args={}){
    if(pending)return;const b={requestId:crypto.randomUUID(),kind,...args};pending=b;
    if(pendingKey)try{localStorage.setItem(pendingKey,JSON.stringify(b));}catch{pending=null;notify('Không lưu được mã giao dịch. Bật bộ nhớ trình duyệt rồi thử lại nhé.');return;}
-   const r=await call(b);if(!alive)return;
-   if(!r.ok&&['network','offline'].includes(r.error)){render();notify(message(r.error));return;}
-   pending=null;if(pendingKey)localStorage.removeItem(pendingKey);if(!r.ok){notify(message(r.error));return;}if(kind==='eat')ctx.game?.completeFood?.();await refresh();
+   await submit(b);
   }
   const button=(parent,label,fn)=>{const b=e('button',label,parent,'pc-btn');b.type='button';b.onclick=fn;return b;};
   function render(){
    host.replaceChildren();e('h2',tr('Quán của mình','My food stall'),host);e('p',tr('Mở xe đẩy cạnh chợ Sắt, nấu món đất Cảng và mời khách ghé chơi.','Set up near Chợ Sắt, cook local food and welcome guests.'),host);
-   if(pending)button(host,tr('Gửi lại lượt chưa rõ kết quả','Retry pending request'),async()=>{const r=await call(pending);if(!r.ok){notify(message(r.error));return;}pending=null;if(pendingKey)localStorage.removeItem(pendingKey);await refresh();});
+   if(pending)button(host,tr('Gửi lại lượt chưa rõ kết quả','Retry pending request'),()=>submit(pending));
    const money=n=>new Intl.NumberFormat(en?'en-US':'vi-VN').format(n);
    e('p',`${tr('Thu nhập hôm nay','Earned today')}: ${money(state.dailyEarned)}/${money(state.cap)} · ${tr('Còn lại','Remaining')}: ${money(Math.max(0,state.cap-state.dailyEarned))}`,host);
    if(ctx.solo)e('p',`${tr('Tiền quán lưu trên máy','Local stall money')}: ${money(state.soloBalance)} đ`,host);

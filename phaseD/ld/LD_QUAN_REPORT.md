@@ -5,7 +5,7 @@
 - App điện thoại **Quán** chạy online và solo. Người chơi tới vỉa hè cạnh chợ Sắt, đặt tên quán, chọn một trong tám món Hải Phòng, mua nguyên liệu, nấu qua ba thao tác nhẹ, phục vụ NPC hoặc người chơi khác. Món mua hay cất từ quán vào túi và ăn được.
 - Xe đẩy, mái che, bát, ghế nhựa, khách NPC chờ món và biển tên tự dựng bằng Three.js; biển dùng chữ do người chơi nhập đã lọc, không dùng ảnh hay nội dung từ game khác. Tám mô tả văn hoá do dự án tự viết.
 - Vị trí do server lấy từ STATE vừa chấp nhận, không tin tọa độ client. Dải chợ Sắt kiểm khoảng cách tới mép lòng đường 3,2–5,5 m (chừa ít nhất 1,5 m sau đồ quán), khoảng cách giữa các quán 5 m và không quá hai quán khác trong bán kính 15 m; mỗi tài khoản chỉ có một quán mở. Không có lô cố định.
-- Migration `150_player_quan.sql` chạy qua runner D14, bảng trong schema `game`, RLS server only. `GET /v1/quan` trả trạng thái; `POST /v1/quan/command` nhận ý định. Giá/lượng/tồn kho/trần ngày kiểm phía server. Giao dịch D1 dùng `wallet_ledger` cùng transaction với tồn kho/túi/receipt. Khóa account theo ID ổn định, receipt có requestId, intent và phiên bản catalog để phát lại an toàn.
+- Migration `151_player_quan.sql` chạy qua runner D14 (số 150 dành cho Nhà), bảng trong schema `game`, RLS server only. `GET /v1/quan` trả trạng thái; `POST /v1/quan/command` nhận ý định. Giá/lượng/tồn kho/trần ngày kiểm phía server. Giao dịch D1 dùng `wallet_ledger` cùng transaction với tồn kho/túi/receipt. Khóa account theo ID ổn định, receipt có requestId, intent và phiên bản catalog để phát lại an toàn.
 - Trần tiền **vào ví từ quán** 30.000/ngày Việt Nam, tương đương khoảng 6% thu nhập nghề/ngày của mô phỏng nhịp Vừa D1. NPC giãn tối thiểu 30 giây và trả biên lợi nhuận `giá − chi phí món`; nguyên liệu còn có khoản mua ở chợ 500/phần. Người chơi mua trả giá cố định trên server; tiền chuyển người mua sang chủ quán trong cùng giao dịch, không có tiền thật.
 - Solo lưu quán, nguyên liệu, món và tiền quán cục bộ tại `hp3d.quan.solo.v1`; phần mua của người chơi khác ẩn khi solo. Bộ 3D đồng bộ mỗi 20 giây qua HTTP ngoài tick.
 
@@ -27,3 +27,13 @@
 - `phaseD/PHONE_API.md` và `phaseD/ld/LITTLE_DANANG_FACTS.md` không có trong worktree này; app bám trực tiếp registry D15 và nội dung món tự viết.
 
 Không push hoặc phát hành. Không dùng khoá/ảnh nguồn ngoài.
+
+## Sửa sau soát F-LD-QUAN
+
+- Đổi migration Quán từ 150 sang 151 để cùng tồn tại với migration Nhà 150. Test runner đọc cả hai số phiên bản.
+- Quán mở có lease 60 giây, chỉ được gia hạn bởi phiên có vị trí server mới; quán hết lease không giữ mật độ và không bán được. Khi chủ quay lại, trạng thái tự đóng quán nhưng giữ nguyên liệu, món đã nấu. Test kiểm cả gia hạn, hết hạn và dữ liệu còn nguyên.
+- Lượt gửi đầu và gửi lại dùng cùng hàm giải quyết pending. Lỗi nghiệp vụ dứt khoát giải phóng pending; lỗi chưa rõ như mất mạng hay 503 giữ nguyên requestId. Test kiểm hai đường này.
+- `requestId` có chữ hoa bị từ chối `bad_request` trước sổ cái. Test PGlite xác nhận.
+- Vẫn chỉ có dải vỉa hè đã kiểm cạnh chợ Sắt. Chưa mở rộng vùng vì các đoạn mới cần xác nhận lối đi và mép đường trong thế giới 3D; lease giải quyết việc quán bỏ hoang giữ chỗ vĩnh viễn.
+- Kiểm lại không cần GPU: `node --check` các JS đã sửa đạt; test Quán 3/3; test pending 2/2; Pages + wave7 79 đạt, 1 bỏ qua; net 421/422 lượt chung, riêng `roadprobe` đo thời gian đạt 12/12 khi chạy lại trên máy đang chia tải.
+- `npm test` máy chủ sau soát: 730 đạt, 3 bỏ qua, 1 trượt ở SO-9 (`bao-ve-bi-mat.ps1` thiếu móc giữ cửa sổ khi mở trực tiếp); cả 3 test Quán trong suite đều đạt. SO-9 không thuộc gói Quán và đã có trong báo cáo gốc.

@@ -1,15 +1,20 @@
 import {DISHES,dish,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../../../js/shared/quan.js';
 import {ledger} from './quest3_store.js';
 const fail=(code,status=400)=>{throw Object.assign(new Error(code),{status});};
-const reqId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{8,80}$/.test(s);
+const reqId=s=>typeof s==='string'&&/^[a-z0-9_-]{8,80}$/.test(s);
+export const QUAN_LEASE_MS=60_000;
+const leaseCutoff=time=>new Date(time-QUAN_LEASE_MS);
 async function quanLedger(...args){try{return await ledger(...args);}catch(e){if(e.message==='insufficient_funds')fail('insufficient_funds',409);throw e;}}
 export function createQuan({db,position,now=Date.now}={}){
  async function state(id){
+  const time=now(),p=await position(id),cutoff=leaseCutoff(time);
+  await db.query('UPDATE player_quan SET open=false WHERE account_id=$1 AND open AND updated_at<=$2',[id,cutoff]);
+  if(p&&time-p.at<=2500)await db.query('UPDATE player_quan SET updated_at=$2 WHERE account_id=$1 AND open AND updated_at>$3',[id,new Date(time),cutoff]);
   const [stall,daily,food,nearby]=await Promise.all([
    db.one('SELECT * FROM player_quan WHERE account_id=$1',[id]),
    db.one('SELECT earned FROM player_quan_daily WHERE account_id=$1 AND day=$2',[id,vnDay(now())]),
    db.query('SELECT dish_id,quantity FROM player_quan_food WHERE account_id=$1 AND quantity>0',[id]),
-   db.query('SELECT account_id,name,x,z,dish_id,stock FROM player_quan WHERE open AND account_id<>$1 AND zone=$2 LIMIT 40',[id,QUAN_ZONE.id])]);
+   db.query('SELECT account_id,name,x,z,dish_id,stock FROM player_quan WHERE open AND updated_at>$3 AND account_id<>$1 AND zone=$2 LIMIT 40',[id,QUAN_ZONE.id,cutoff])]);
   return {ok:true,stall,dailyEarned:Number(daily?.earned||0),food:food.rows,nearby:nearby.rows,dishes:DISHES,zone:QUAN_ZONE,cap:QUAN_DAILY_CAP,version:QUAN_VERSION};
  }
  async function command(id,b){
@@ -24,7 +29,7 @@ export function createQuan({db,position,now=Date.now}={}){
    }
    const prior=await q.one('SELECT intent,result FROM player_quan_receipts WHERE account_id=$1 AND request_id=$2',[id,b.requestId]);
    if(prior){const stable=x=>JSON.stringify(Object.fromEntries(Object.entries(x).sort(([a],[c])=>a.localeCompare(c))));if(stable(prior.intent)!==stable(intent))fail('idempotency_conflict',409);return prior.result;}
-   const p=await position(id),fresh=p&&now()-p.at<=2500;
+   const time=now(),cutoff=leaseCutoff(time),p=await position(id),fresh=p&&time-p.at<=2500;
    const me=await q.one('SELECT * FROM player_quan WHERE account_id=$1 FOR UPDATE',[id]);
    let result={ok:true,kind:b.kind,version:QUAN_VERSION};
    if(b.kind==='open'){
@@ -34,11 +39,11 @@ export function createQuan({db,position,now=Date.now}={}){
     if(!fresh||!inQuanZone(p.x,p.z))fail('place_invalid',403);
     // Serialize placement in the zone. No fixed numbered lots: only density and clear walking space.
     await q.query('SELECT pg_advisory_xact_lock(150001)');
-    const others=(await q.query('SELECT x,z FROM player_quan WHERE open AND zone=$1 AND account_id<>$2',[QUAN_ZONE.id,id])).rows;
+    const others=(await q.query('SELECT x,z FROM player_quan WHERE open AND updated_at>$3 AND zone=$1 AND account_id<>$2',[QUAN_ZONE.id,id,cutoff])).rows;
     if(others.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<5)||others.filter(o=>Math.hypot(o.x-p.x,o.z-p.z)<QUAN_ZONE.densityRadius).length>=QUAN_ZONE.maxNearby)fail('too_crowded',409);
-    await q.query(`INSERT INTO player_quan(account_id,name,zone,x,z,open,dish_id) VALUES($1,$2,$3,$4,$5,true,$6)
+    await q.query(`INSERT INTO player_quan(account_id,name,zone,x,z,open,dish_id,updated_at) VALUES($1,$2,$3,$4,$5,true,$6,$7)
      ON CONFLICT(account_id) DO UPDATE SET name=$2,zone=$3,x=$4,z=$5,open=true,dish_id=$6,
-      stock=CASE WHEN player_quan.dish_id=$6 THEN player_quan.stock ELSE 0 END,updated_at=now()`,[id,name,QUAN_ZONE.id,p.x,p.z,d.id]);
+      stock=CASE WHEN player_quan.dish_id=$6 THEN player_quan.stock ELSE 0 END,updated_at=$7`,[id,name,QUAN_ZONE.id,p.x,p.z,d.id,new Date(time)]);
    }else if(b.kind==='close'){
     if(!me?.open)fail('not_open',409);
     await q.query('UPDATE player_quan SET open=false,updated_at=now() WHERE account_id=$1',[id]);
@@ -50,12 +55,12 @@ export function createQuan({db,position,now=Date.now}={}){
     await quanLedger(q,id,`quan:${id}:${b.requestId}`,'quan_ingredient',-cost,'none','expense');
     await q.query('UPDATE player_quan SET ingredients=ingredients+$2 WHERE account_id=$1',[id,b.quantity]);result.cost=cost;
    }else if(b.kind==='cook'){
-    if(!me?.open||!dish(me.dish_id)||!Number.isInteger(b.quantity)||b.quantity<1||b.quantity>5)fail('bad_request');
+    if(!me?.open||new Date(me.updated_at)<=cutoff||!dish(me.dish_id)||!Number.isInteger(b.quantity)||b.quantity<1||b.quantity>5)fail('bad_request');
     if(!fresh||Math.hypot(p.x-me.x,p.z-me.z)>6)fail('stall_far',403);
     if(Number(me.ingredients)<b.quantity||Number(me.stock)+b.quantity>40)fail('no_ingredients',409);
     await q.query('UPDATE player_quan SET ingredients=ingredients-$2,stock=stock+$2 WHERE account_id=$1',[id,b.quantity]);result.dishId=me.dish_id;
    }else if(b.kind==='npc'){
-    if(!me?.open||!me.stock||!fresh||Math.hypot(p.x-me.x,p.z-me.z)>6)fail('stall_far',403);
+    if(!me?.open||new Date(me.updated_at)<=cutoff||!me.stock||!fresh||Math.hypot(p.x-me.x,p.z-me.z)>6)fail('stall_far',403);
     if(me.last_npc_at&&now()-new Date(me.last_npc_at).getTime()<30000)fail('npc_wait',429);
     const d=dish(me.dish_id),day=vnDay(now()),earned=Number((await q.one('SELECT earned FROM player_quan_daily WHERE account_id=$1 AND day=$2',[id,day]))?.earned||0);
     if(earned+d.price-d.cost>QUAN_DAILY_CAP)fail('daily_cap',409);
@@ -63,14 +68,14 @@ export function createQuan({db,position,now=Date.now}={}){
     await quanLedger(q,id,`quan:${id}:${b.requestId}`,'quan_npc',d.price-d.cost,'none','income');
     await q.query('INSERT INTO player_quan_daily(account_id,day,earned) VALUES($1,$2,$3) ON CONFLICT(account_id,day) DO UPDATE SET earned=player_quan_daily.earned+$3',[id,day,d.price-d.cost]);result.earned=d.price-d.cost;
    }else if(b.kind==='take'){
-    if(!me?.open||!me.stock||!fresh||Math.hypot(p.x-me.x,p.z-me.z)>6)fail('stall_far',403);
+    if(!me?.open||new Date(me.updated_at)<=cutoff||!me.stock||!fresh||Math.hypot(p.x-me.x,p.z-me.z)>6)fail('stall_far',403);
     const owned=Number((await q.one('SELECT quantity FROM player_quan_food WHERE account_id=$1 AND dish_id=$2',[id,me.dish_id]))?.quantity||0);
     if(owned>=40)fail('bag_full',409);
     await q.query('UPDATE player_quan SET stock=stock-1 WHERE account_id=$1',[id]);
     await q.query('INSERT INTO player_quan_food(account_id,dish_id,quantity) VALUES($1,$2,1) ON CONFLICT(account_id,dish_id) DO UPDATE SET quantity=player_quan_food.quantity+1',[id,me.dish_id]);result.dishId=me.dish_id;
    }else if(b.kind==='buy'){
     const seller=await q.one('SELECT * FROM player_quan WHERE account_id=$1 FOR UPDATE',[b.sellerId]);
-    if(!seller?.open||seller.stock<b.quantity||!fresh||Math.hypot(p.x-seller.x,p.z-seller.z)>6)fail('stall_far',403);
+    if(!seller?.open||new Date(seller.updated_at)<=cutoff||seller.stock<b.quantity||!fresh||Math.hypot(p.x-seller.x,p.z-seller.z)>6)fail('stall_far',403);
     const d=dish(seller.dish_id),cost=d.price*b.quantity,day=vnDay(now());
     const owned=Number((await q.one('SELECT quantity FROM player_quan_food WHERE account_id=$1 AND dish_id=$2',[id,d.id]))?.quantity||0);
     if(owned+b.quantity>40)fail('bag_full',409);
@@ -86,6 +91,7 @@ export function createQuan({db,position,now=Date.now}={}){
     const ate=await q.query('UPDATE player_quan_food SET quantity=quantity-1 WHERE account_id=$1 AND dish_id=$2 AND quantity>0 RETURNING quantity',[id,b.dishId]);
     if(!ate.rowCount)fail('no_food',409);result.dishId=b.dishId;
    }
+   if(fresh&&me?.open&&new Date(me.updated_at)>cutoff&&b.kind!=='close'&&b.kind!=='open')await q.query('UPDATE player_quan SET updated_at=$2 WHERE account_id=$1 AND open',[id,new Date(time)]);
    await q.query('INSERT INTO player_quan_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);
    return result;
   });
