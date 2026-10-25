@@ -28,7 +28,7 @@ test('solo namespace, initial zero, explicit practice and no online transport',a
  const s=await a.state();const ack=await a.command(commandBody(s,'learn',{nodeId:'trade.t1'}));assert.equal(ack.ok,true);assert.deepEqual(ack.snapshot.nodes,['trade.t1']);
  assert.equal(data.get('online'),'DO NOT CHANGE');assert.equal(data.size,2);assert.equal(JSON.parse(data.get(SOLO_KEY)).spentPoints,1);
  const reload=createSoloAdapter(storage,catalog);assert.equal((await reload.state()).spentPoints,1);
- assert.equal((await a.command(commandBody(ack.snapshot,'respec_request'))).code,'service_unavailable');
+ assert.equal((await a.command(commandBody(ack.snapshot,'respec_apply'))).code,'service_unavailable');
 });
 test('storage failure never ACKs a local mutation',async()=>{
  const a=createSoloAdapter({getItem:()=>null,setItem:()=>{throw Error('quota');}},catalog,fixture());

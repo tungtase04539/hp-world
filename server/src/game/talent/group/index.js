@@ -1,3 +1,4 @@
+import {groupBonusPct} from '../../../../../js/shared/talent/core.js';
 import { randomUUID } from 'node:crypto';
 import { missionDefinitions, disciplineDefinitions } from '../../../../../content/talent/group/catalog.js';
 import { rankFor, partyRank } from '../../../../../js/talent/group/rank.js';
@@ -199,7 +200,7 @@ export function createGroupModule(deps={}) {
       const fact=facts.find(f=>f.accountId===m.accountId);
       check(fact?.evidence?.service==='talent_group'&&fact.evidence.entityId===s.id&&Number.isSafeInteger(fact.fromMs)&&Number.isSafeInteger(fact.toMs)&&Number.isFinite(fact.activeSeconds)&&fact.fromMs>=Math.max(s.startedAt,m.joinedAt)&&fact.toMs<=now()&&fact.toMs>=fact.fromMs&&fact.activeSeconds>0&&fact.activeSeconds<=(fact.toMs-fact.fromMs)/1000,'not_eligible',403);
       const sourceId=`completion:${s.id}:${m.accountId}`;
-      await need(deps.talents,'observeGroup')(q,{...fact,sourceId,category:'group',kind:'mission',instanceId:s.id,bonusPct:s.fullRoles&&!s.practice?25:0});
+      await need(deps.talents,'observeGroup')(q,{...fact,sourceId,category:'group',kind:'mission',instanceId:s.id,bonusPct:s.practice?0:groupBonusPct(s.members.map(member=>({accountId:member.accountId,verified:facts.some(f=>f.accountId===member.accountId&&f.activeSeconds>0),clubId:member.clubAtStart?.id,clubJoinedAt:member.clubAtStart?.joinedAt})),m.accountId,{fullRoles:s.fullRoles,startedAt:s.startedAt})});
       if(!s.practice&&m.clubAtStart) {
         const current=await need(deps.clubs,'membership')(q,m.accountId,now());
         if(current?.id===m.clubAtStart.id&&current.joinedAt===m.clubAtStart.joinedAt)

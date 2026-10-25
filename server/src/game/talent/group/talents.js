@@ -10,7 +10,7 @@ export function createGroupTalentAdapter({snapshot,effects,lockRank,observe,inte
       if(!result?.modifiers)fail('service_unavailable');return result.modifiers;
     },
     async observeGroup(q,fact) {
-      if(![0,25].includes(fact.bonusPct))fail('bad_payload');
+      if(!Number.isInteger(fact.bonusPct)||fact.bonusPct<0||fact.bonusPct>100)fail('bad_payload');
       if(!Number.isFinite(fact.activeSeconds)||fact.activeSeconds<0||!Number.isSafeInteger(fact.fromMs)||!Number.isSafeInteger(fact.toMs)||fact.toMs<fact.fromMs)fail('bad_payload');
       const apply=required(observe);
       let segments=[{fromMs:fact.fromMs,toMs:fact.toMs}];
@@ -30,8 +30,8 @@ export function createGroupTalentAdapter({snapshot,effects,lockRank,observe,inte
         const f={...base,...seg,activeSeconds:(seg.toMs-seg.fromMs)/1000,
           sourceId:segments.length===1?fact.sourceId:`${source}:base:${i}`};
         const ordinary=await apply(q,f);if(!Number.isSafeInteger(ordinary?.xpDelta)||ordinary.xpDelta<0)fail('service_unavailable');xpDelta+=ordinary.xpDelta;
-        if(bonusPct===25) {
-          const bonus=await apply(q,{...f,sourceId:`${source}:bonus:${i}`,category:'group_bonus',kind:'group_bonus'});
+        if(bonusPct>0) {
+          const bonus=await apply(q,{...f,sourceId:`${source}:bonus:${i}`,category:'group_bonus',kind:'group_bonus',bonusPct});
           if(!Number.isSafeInteger(bonus?.xpDelta)||bonus.xpDelta<0)fail('service_unavailable');xpDelta+=bonus.xpDelta;
         }
       }

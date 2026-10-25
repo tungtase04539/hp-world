@@ -1,35 +1,35 @@
 {
   "talent.roles.trade.title": {
     "vi": "Chủ hai quán",
-    "en": "Two-counter owner"
+    "en": "Two-Stall Owner"
   },
   "talent.roles.drive.title": {
-    "vi": "Đầu tổ xe",
-    "en": "Ride coordinator"
+    "vi": "Trưởng tổ xe",
+    "en": "Crew Lead"
   },
   "talent.roles.craft.title": {
-    "vi": "Chủ bếp phố",
-    "en": "Neighborhood cook"
+    "vi": "Bếp chính của phố",
+    "en": "Street Cook"
   },
   "talent.roles.social.title": {
     "vi": "Người đứng ra",
-    "en": "Community host"
+    "en": "Community Host"
   },
   "talent.roles.river.title": {
-    "vi": "Chủ chuyến đò",
-    "en": "Ferry host"
+    "vi": "Chủ đò",
+    "en": "Ferry Keeper"
   },
   "talent.roles.heritage.title": {
     "vi": "Người dẫn phố",
-    "en": "Neighborhood guide"
+    "en": "Street Guide"
   },
   "talent.roles.sport.title": {
     "vi": "Người giữ sân",
-    "en": "Court host"
+    "en": "Match Keeper"
   },
   "talent.roles.arts.title": {
     "vi": "Chủ sân khấu nhỏ",
-    "en": "Street stage host"
+    "en": "Corner Stage Host"
   },
   "talent.roles.ui.copy01": {
     "vi": "Đã lưu.",

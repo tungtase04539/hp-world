@@ -1,5 +1,5 @@
 import {roleStrings} from './strings.js';
-const definitiveErrors=new Set(['bad_payload','unauthorized','not_eligible','revision_conflict','req_reused','active_session','insufficient_points','story_required','insufficient_money','respec_waiting','rate_limited']);
+const definitiveErrors=new Set(['bad_payload','unauthorized','not_eligible','revision_conflict','req_reused','active_session','insufficient_points','story_required','insufficient_money','rate_limited']);
 export function isDefinitiveRoleFailure(result) {return result?.ok===false&&definitiveErrors.has(result.code);}
 // Transport is injected by CORE. An ambiguous response keeps the exact request.
 export function createRoleView(container,{roleId,title,steps,lang='vi',transport,accountId,uuid=()=>crypto.randomUUID(),audio,choices=[],selectPhoto}) {

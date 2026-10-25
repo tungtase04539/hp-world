@@ -10,7 +10,7 @@ test('24 scenarios × allocation policies × saving/spending reconcile independe
     auditLedger({closing:run.totals.wallet,entries:run.ledger});
     for(const row of run.rows) {
       auditTime({budgetMinutes:minutes,schedule:row.schedule});
-      assert.ok(row.dailyXP<=720 && row.spentPoints<=row.level && row.level<=20);
+      assert.ok(row.dailyXP>=0 && row.spentPoints<=row.level && row.level<=20);
       assert.equal(row.sources-row.sinks,row.wallet);
     }
     auditAccountCaps(run.ledger.map(e=>({...e,accountId:'balance-account',vnDay:String(e.day)})));
@@ -27,23 +27,21 @@ test('non-economic talents never increase money in matched neutral schedules',()
     }
   }
 });
-test('tutorial 60m and story 180m are never charged twice or squeezed into 30m',()=>{
-  for(const minutes of [30,120,240]) {
-    const r=simulateTalent({minutes,tutorial:true});
-    const sum=kind=>r.rows.flatMap(x=>x.schedule).filter(x=>x.kind===kind).reduce((n,x)=>n+x.to-x.from,0);
-    assert.equal(sum('tutorial'),60);assert.equal(sum('story'),180);
-    assert.equal(r.ledger.filter(e=>e.modelSource==='tutorial_verified').length,1);
-    assert.equal(r.ledger.find(e=>e.modelSource==='tutorial_verified').day,minutes===30?2:1);
-    assert.equal(r.ledger.filter(e=>e.source==='quest').length,18);
-  }
-  assert.equal(simulateTalent().ledger.filter(e=>e.modelSource==='tutorial_verified').length,0);
+test('C5 story is thirty minutes without a separate tutorial/trial reward',()=>{
+ for(const minutes of [30,120,240,360]){
+  const r=simulateTalent({minutes,tutorial:true});
+  const sum=kind=>r.rows.flatMap(x=>x.schedule).filter(x=>x.kind===kind).reduce((n,x)=>n+x.to-x.from,0);
+  assert.ok(Math.abs(sum('story')-30)<1e-7);assert.equal(sum('tutorial'),0);assert.equal(sum('trial'),0);
+  assert.equal(r.ledger.filter(e=>e.modelSource==='tutorial_verified').length,0);assert.equal(r.ledger.filter(e=>e.source==='quest').length,18);
+ }
 });
-test('respec charged at request, waiting 168h; spending decisions rerun',()=>{
-  const r=simulateTalent({respec:true,spend:true,stage:'entry',tutorial:true});
-  assert.deepEqual(r.ledger.filter(e=>e.source==='talent_respec').map(e=>[e.day,e.amount]),[[2,30000]]);
-  assert.equal(r.milestones.respec_ready,9);
-  assert.equal(simulateTalent({respec:true,stage:'zero'}).ledger.filter(e=>e.source==='talent_respec').length,0);
+
+test('respec is charged and applied the same day, once per model run',()=>{
+ const r=simulateTalent({respec:true,spend:true,stage:'entry',tutorial:true});
+ const entries=r.ledger.filter(e=>e.source==='talent_respec');assert.equal(entries.length,1);assert.equal(entries[0].amount,30000);assert.equal(r.milestones.respec_applied,entries[0].day);
+ assert.equal(simulateTalent({respec:true,stage:'zero'}).ledger.filter(e=>e.source==='talent_respec').length,0);
 });
+
 test('tour/boat 10/20 minutes replace work, four meal ingredients debit',()=>{
   for(const role of ['river','heritage','craft'])for(const roleMinutes of [10,20]) {
     const r=simulateTalent({minutes:240,role,roleMinutes,stage:'peak'});
@@ -53,8 +51,8 @@ test('tour/boat 10/20 minutes replace work, four meal ingredients debit',()=>{
   }
 });
 test('XP thresholds, group cap and D1 150/240 minute reductions remain real',()=>{
-  assert.equal(xpFor(120),600);assert.equal(xpFor(240),720);assert.equal(xpFor(1440,true),720);
-  assert.equal(levelAt(1900),10);assert.equal(levelAt(5800),20);
+  assert.equal(xpFor(120),600);assert.equal(xpFor(240),1200);assert.equal(xpFor(1440,true),12600);
+  assert.equal(levelAt(4600),10);assert.equal(levelAt(17200),20);
   assert.deepEqual([149,150,239,240].map(minutesWorked=>jobWage({base:10000,minutesWorked})),[10000,7000,7000,4000]);
   assert.equal(baselineDue({distanceM:100}),60000);
   assert.ok(Math.abs(baselineDue({distanceM:1760})-100000)<1e-6);

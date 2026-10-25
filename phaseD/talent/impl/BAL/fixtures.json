@@ -25,8 +25,13 @@
         "xp": 0,
         "eligibleSeconds": 0
       },
-      "respec": null,
-      "rank": {}
+      "respec": {
+        "fee": 30000,
+        "lastAppliedAt": null
+      },
+      "rank": {},
+      "xpTotal": 0,
+      "mastery": 0
     },
     "trial": {
       "apiVersion": 1,
@@ -35,7 +40,7 @@
       "serverNow": 1792947600000,
       "level": 1,
       "xp": 100,
-      "nextXp": 220,
+      "nextXp": 280,
       "earnedPoints": 1,
       "spentPoints": 0,
       "unlockedBranches": [
@@ -52,8 +57,13 @@
         "xp": 0,
         "eligibleSeconds": 0
       },
-      "respec": null,
-      "rank": {}
+      "respec": {
+        "fee": 30000,
+        "lastAppliedAt": null
+      },
+      "rank": {},
+      "xpTotal": 100,
+      "mastery": 0
     },
     "craft_full": {
       "apiVersion": 1,
@@ -61,8 +71,8 @@
       "revision": 1,
       "serverNow": 1792947600000,
       "level": 10,
-      "xp": 1900,
-      "nextXp": 2200,
+      "xp": 4600,
+      "nextXp": 5500,
       "earnedPoints": 10,
       "spentPoints": 10,
       "unlockedBranches": [
@@ -91,8 +101,13 @@
         "xp": 0,
         "eligibleSeconds": 0
       },
-      "respec": null,
-      "rank": {}
+      "respec": {
+        "fee": 30000,
+        "lastAppliedAt": null
+      },
+      "rank": {},
+      "xpTotal": 4600,
+      "mastery": 0
     },
     "two_peaks": {
       "apiVersion": 1,
@@ -100,7 +115,7 @@
       "revision": 1,
       "serverNow": 1792947600000,
       "level": 20,
-      "xp": 5800,
+      "xp": 17200,
       "nextXp": null,
       "earnedPoints": 20,
       "spentPoints": 20,
@@ -136,8 +151,13 @@
         "xp": 0,
         "eligibleSeconds": 0
       },
-      "respec": null,
-      "rank": {}
+      "respec": {
+        "fee": 30000,
+        "lastAppliedAt": null
+      },
+      "rank": {},
+      "xpTotal": 17200,
+      "mastery": 0
     },
     "unspent20": {
       "apiVersion": 1,
@@ -145,7 +165,7 @@
       "revision": 1,
       "serverNow": 1792947600000,
       "level": 20,
-      "xp": 5800,
+      "xp": 17200,
       "nextXp": null,
       "earnedPoints": 20,
       "spentPoints": 0,
@@ -159,8 +179,13 @@
         "xp": 0,
         "eligibleSeconds": 0
       },
-      "respec": null,
-      "rank": {}
+      "respec": {
+        "fee": 30000,
+        "lastAppliedAt": null
+      },
+      "rank": {},
+      "xpTotal": 17200,
+      "mastery": 0
     },
     "missing_gate": {
       "apiVersion": 1,
@@ -168,8 +193,8 @@
       "revision": 1,
       "serverNow": 1792947600000,
       "level": 10,
-      "xp": 1900,
-      "nextXp": 2200,
+      "xp": 4600,
+      "nextXp": 5500,
       "earnedPoints": 10,
       "spentPoints": 0,
       "unlockedBranches": [],
@@ -182,8 +207,13 @@
         "xp": 0,
         "eligibleSeconds": 0
       },
-      "respec": null,
-      "rank": {}
+      "respec": {
+        "fee": 30000,
+        "lastAppliedAt": null
+      },
+      "rank": {},
+      "xpTotal": 4600,
+      "mastery": 0
     },
     "daily719": {
       "apiVersion": 1,
@@ -191,8 +221,8 @@
       "revision": 1,
       "serverNow": 1792947600000,
       "level": 10,
-      "xp": 1900,
-      "nextXp": 2200,
+      "xp": 4600,
+      "nextXp": 5500,
       "earnedPoints": 10,
       "spentPoints": 0,
       "unlockedBranches": [],
@@ -205,8 +235,13 @@
         "xp": 719,
         "eligibleSeconds": 14340
       },
-      "respec": null,
-      "rank": {}
+      "respec": {
+        "fee": 30000,
+        "lastAppliedAt": null
+      },
+      "rank": {},
+      "xpTotal": 4600,
+      "mastery": 0
     },
     "vn_midnight": {
       "apiVersion": 1,
@@ -214,8 +249,8 @@
       "revision": 1,
       "serverNow": 1792947599999,
       "level": 10,
-      "xp": 1900,
-      "nextXp": 2200,
+      "xp": 4600,
+      "nextXp": 5500,
       "earnedPoints": 10,
       "spentPoints": 0,
       "unlockedBranches": [],
@@ -228,8 +263,13 @@
         "xp": 719,
         "eligibleSeconds": 14340
       },
-      "respec": null,
-      "rank": {}
+      "respec": {
+        "fee": 30000,
+        "lastAppliedAt": null
+      },
+      "rank": {},
+      "xpTotal": 4600,
+      "mastery": 0
     },
     "respec_pending": {
       "apiVersion": 1,
@@ -237,8 +277,8 @@
       "revision": 1,
       "serverNow": 1792947600000,
       "level": 10,
-      "xp": 1900,
-      "nextXp": 2200,
+      "xp": 4600,
+      "nextXp": 5500,
       "earnedPoints": 10,
       "spentPoints": 0,
       "unlockedBranches": [],
@@ -252,12 +292,12 @@
         "eligibleSeconds": 0
       },
       "respec": {
-        "id": "00000000-0000-4000-8000-000000000003",
-        "requestedAt": 1792947600000,
-        "readyAt": 1793552400000,
-        "fee": 30000
+        "fee": 30000,
+        "lastAppliedAt": null
       },
-      "rank": {}
+      "rank": {},
+      "xpTotal": 4600,
+      "mastery": 0
     },
     "respec_ready": {
       "apiVersion": 1,
@@ -265,8 +305,8 @@
       "revision": 1,
       "serverNow": 1793552400000,
       "level": 10,
-      "xp": 1900,
-      "nextXp": 2200,
+      "xp": 4600,
+      "nextXp": 5500,
       "earnedPoints": 10,
       "spentPoints": 0,
       "unlockedBranches": [],
@@ -280,12 +320,12 @@
         "eligibleSeconds": 0
       },
       "respec": {
-        "id": "00000000-0000-4000-8000-000000000003",
-        "requestedAt": 1792947600000,
-        "readyAt": 1793552400000,
-        "fee": 30000
+        "fee": 30000,
+        "lastAppliedAt": null
       },
-      "rank": {}
+      "rank": {},
+      "xpTotal": 4600,
+      "mastery": 0
     }
   },
   "roster": [

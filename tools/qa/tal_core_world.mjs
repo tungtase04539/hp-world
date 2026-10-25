@@ -4,6 +4,8 @@ import {startServer} from '../../server/src/main.js';
 import {testConfig} from '../../server/test/helpers/client.mjs';
 import {guest} from '../../server/test/core_util.mjs';
 import {nullLogger} from '../../server/src/log.js';
+import {ledger} from '../../server/src/game/quest3_store.js';
+import assert from 'node:assert/strict';
 const out=process.env.HPW_TAL_CORE_OUT||'C:/Users/Admin/hp-world-work/phaseD/talent/core-evidence';
 fs.mkdirSync(out,{recursive:true});
 for(const quality of ['lite','full']){
@@ -27,6 +29,12 @@ const app=await startServer({config,log:nullLogger,ports:{game:gamePort,admin:ad
 try{
  for(const quality of ['lite','full']){
   const auth=await guest({app,game:origin},quality==='lite'?'TalCoreLite':'TalCoreFull');
+  if(process.env.HPW_TAL_INTEGRATE==='1'){
+   await app.get('talents').state(auth.account.id);
+   await app.db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[auth.account.id]);
+   await app.db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.1.3.claimed','testOnly:chapter1',0)",[auth.account.id]);
+   await app.db.tx(q=>ledger(q,auth.account.id,'testOnly:opening','fixture',100000));
+  }
   // Only disposable local Auth credentials enter this browser; never log/store them in evidence.
   const initialStorage={'hp3d.mp.v1':JSON.stringify({[origin]:{refreshToken:auth.refreshToken,account:auth.account}}),'hp3d.serverTrust':JSON.stringify(['127.0.0.1:'+gamePort])};
   const g=await openGame({port,quality,initialStorage,extra:'&quest3=1&server='+encodeURIComponent(origin)});
@@ -35,6 +43,30 @@ try{
    await g.pg.waitForFunction(()=>window.__hp.net?.status().conn==='live',{timeout:30000});
    await g.pg.evaluate(async()=>{const phone=await import('/js/phone/registry.js');phone.openPhone('talents');});await g.pg.waitForTimeout(1500);
    await g.pg.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+   if(process.env.HPW_TAL_INTEGRATE==='1'){
+    const root=g.pg.locator('[data-coach="app.talents"]');
+    await root.locator('[data-coach="talent.branch.craft"]').click();
+    await root.getByRole('button',{name:'Chọn nhánh đầu',exact:true}).click();
+    await g.pg.waitForTimeout(700);
+    await root.locator('[data-coach="talent.node.craft.t1"]').click();
+    await root.locator('[data-coach="talent.confirm"]').click();
+    await g.pg.waitForTimeout(700);
+    assert.ok((await app.get('talents').state(auth.account.id)).nodes.includes('craft.t1'));
+    await root.getByRole('button',{name:'Đổi thiên phú',exact:true}).click();
+    await root.getByRole('button',{name:'Xem trước phân bổ mới',exact:true}).click();
+    await root.locator('[data-coach="talent.branch.trade"]').click();
+    await root.locator('[data-coach="talent.node.trade.t1"]').click();
+    await root.locator('[data-coach="talent.confirm"]').click();
+    await root.locator('input[type="checkbox"]').check();
+    await root.getByRole('button',{name:'Xác nhận phân bổ mới',exact:true}).click();
+    await g.pg.waitForTimeout(700);
+    const changed=await app.get('talents').state(auth.account.id);
+    assert.deepEqual(changed.nodes,['trade.t1']);
+    const receipt=await app.db.one("SELECT response FROM game.talent_receipts WHERE account_id=$1 AND response->'result'->>'kind'='respec_apply'",[auth.account.id]);
+    assert.ok(receipt);assert.deepEqual(receipt.response.snapshot.nodes,['trade.t1']);
+    assert.equal((await app.db.one("SELECT count(*)::int n FROM wallet_ledger WHERE account_id=$1 AND source='talent_respec'",[auth.account.id])).n,1);
+    assert.equal((await app.db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[auth.account.id])).balance,70000);
+   }
   const metadata=await g.pg.evaluate(()=>({tier:window.__hp.tier,gpu:window.__hp.gpu,conn:window.__hp.net.status().conn,app:document.querySelector('[data-coach="app.talents"]')?.textContent}));
    await g.pg.screenshot({path:out+'/online-'+quality+'.png'});fs.writeFileSync(out+'/online-'+quality+'.json',JSON.stringify({metadata,errors:g.errors},null,2));
    if(g.errors.length)throw Error('online_javascript_errors');

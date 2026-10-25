@@ -34,7 +34,7 @@ test('v1 fixture is isolated, has all scenarios and consistent earned levels',()
  assert.equal(f.roster.length,4);assert.equal(f.serviceAbsent.code,'service_unavailable');
  assert.equal(f.snapshots.daily719.daily.xp,719);
  assert.equal(f.snapshots.midnight.serverNow-f.snapshots.zero.serverNow,1000);
- assert.equal(f.snapshots.respecPending.respec.readyAt-f.snapshots.respecPending.respec.requestedAt,168*3600000);
+ assert.equal(f.snapshots.respecPending.respec.fee,30000);
  const manifest=JSON.parse(fs.readFileSync(new URL('../../../phaseD/talent/impl/B/manifest.json',import.meta.url)));
  assert.equal(manifest.apiVersion,1);
  for(const file of [...manifest.pagesFiles,...manifest.dockerFiles]) assert.ok(!file.includes('fixture'));

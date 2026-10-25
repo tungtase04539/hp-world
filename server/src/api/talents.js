@@ -10,25 +10,27 @@ export async function register(app){
  // Explicit, constant import targets supplied by the six package manifests. Missing
  // packages are recorded and affected commands fail closed during parallel development.
  const optional=async (name,load)=>{try{return await load();}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e;app.log?.warn('talent package unavailable',{package:name});return null;}};
- const [a,b,roles,group,story,effectsB]=await Promise.all([
+ const [a,b,roles,group,effectsB]=await Promise.all([
   optional('A',()=>import('../../../js/shared/talent/branches-a.js')),
   optional('B',()=>import('../../../js/shared/talent/branches-b.js')),
   optional('ROLES',()=>import('../game/talent/roles/index.js')),
   optional('GROUP',()=>import('../game/talent/group/index.js')),
-  optional('STORY',()=>import('../game/talent/story/index.js')),
   optional('B effects',()=>import('../game/talent/effects-b.js'))
  ]);
  const modules=app.has('talentModules')?app.get('talentModules'):{...a,...b,roleDefinitions:roles?.roleDefinitions,disciplineDefinitions:group?.disciplineDefinitions,rankFor:group?.rankFor};
 
+ modules.reconcile=async(q,id)=>{
+  const claimed=(await q.query("SELECT quest_id,cycle FROM quest_progress WHERE account_id=$1 AND status='claimed'",[id])).rows;
+  let changed=false;
+  for(const row of claimed)if(/^story\.[1-6]\.3$/.test(row.quest_id)){
+   const inserted=await q.one('INSERT INTO game.talent_unlocks VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING milestone_id',[id,row.quest_id+'.claimed','quest3:'+row.quest_id+':'+row.cycle,Date.now()]);changed ||= !!inserted;
+  }
+  if(changed)await q.query('UPDATE game.talent_accounts SET revision=revision+1 WHERE account_id=$1',[id]);
+ };
  const read=createKeyedLimiter({rate:2,burst:10,max:20000}),write=createKeyedLimiter({rate:2,burst:8,max:20000}),profiles=createKeyedLimiter({rate:1,burst:5,max:20000});
  // Static modules are explicitly injected by the integration bootstrap; never scan disk.
  const talents=createTalents({db:app.db,ledger,modules,authority:{
   async activeSession(q,id){return !!await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' AND expires_at>now() UNION ALL SELECT 1 FROM game.talent_members WHERE account_id=$1 AND left_at IS NULL LIMIT 1",[id]);},
-  async trialVerified(q,id){
-   if(!story)fail('service_unavailable');
-   const row=await q.one("SELECT id FROM game.talent_instances WHERE owner_id=$1 AND definition_id='talent.trial' AND config->'trial'->>'verified'='true' ORDER BY revision DESC LIMIT 1",[id]);
-   return !!row&&await modules.story.trialVerified(q,id,row.id);
-  }, // Fail closed until STORY's verified trial adapter is installed.
   async verifyFact(q,f){
    if(f.evidence.service==='jobs3'){
     const row=await q.one("SELECT accepted_at,finished_at FROM job_contracts WHERE account_id=$1 AND offer_id=$2 AND status='done' AND revision=$3",[f.accountId,f.evidence.entityId,f.evidence.revision]);
@@ -61,7 +63,7 @@ export async function register(app){
   policy:{async canPlay(q,id){const a=await q.one('SELECT status,age_band FROM accounts WHERE id=$1',[id]);if(a?.status!=='active'||!['16-17','18+'].includes(a.age_band))return {allowed:false,ranked:false};const c=app.has('quest3Authority')?await app.get('quest3Authority').context(id):null;return {allowed:!!c?.canPlay&&!c.dailyLimitReached,ranked:false};}},
   talents:{roles:instances,stateInTransaction:talents.stateInTransaction,snapshot:talents.stateInTransaction,
    modifiers:async(q,s,c)=>talents.rankModifiers(s,c.discipline),
-   async observeGroup(q,f){const base=await bridge.append(q,f);if(f.bonusPct===25)await bridge.append(q,{...f,sourceId:f.sourceId+':bonus',kind:'group_bonus'});return base;},
+   async observeGroup(q,f){const base=await bridge.append(q,f);if(f.bonusPct>0)await bridge.append(q,{...f,sourceId:f.sourceId+':bonus',kind:'group_bonus'});return base;},
    lockRank:async(q,id,discipline,rank)=>{const s=await talents.stateInTransaction(q,id),season=String(seasonAt(Date.now()));return lockRank(q,id,season,discipline,rank,s.earnedPoints,createHash('sha256').update(JSON.stringify(s.nodes)).digest('hex'));}}
  };
  // Concrete legacy adapters may be installed by bootstrap; missing capabilities
@@ -73,23 +75,6 @@ export async function register(app){
   return g.validate(q,id,b);
  }};}
 
- if(story){
-  const claims={
-   async getClaimed(q,id,questId){const c=await q.one("SELECT cycle FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND status='claimed' LIMIT 1",[id,questId]);return c?{accountId:id,questId,status:'claimed',sourceId:'quest3:'+questId+':'+c.cycle}:null;},
-   async listClaimed(q,id){return (await q.query("SELECT quest_id FROM quest_progress WHERE account_id=$1 AND status='claimed'",[id])).rows.map(r=>r.quest_id);}
-  };
-  const unlocks={async record(q,{accountId,milestone,sourceId}){const r=await q.one('INSERT INTO game.talent_unlocks VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING milestone_id',[accountId,milestone,sourceId,Date.now()]);if(r)await q.query('UPDATE game.talent_accounts SET revision=revision+1 WHERE account_id=$1',[accountId]);return {changed:!!r};}};
-  const trials={
-   async getForUpdate(q,id,instanceId){const r=await q.one("SELECT owner_id,config FROM game.talent_instances WHERE id=$1 AND definition_id='talent.trial' FOR UPDATE",[instanceId]);if(r&&r.owner_id!==id)fail('not_eligible');return r?.config?.trial||null;},
-   async put(q,id,state){await q.query("INSERT INTO game.talent_instances(id,kind,definition_id,owner_id,state,config) VALUES($1,'role','talent.trial',$2,'active',$3) ON CONFLICT(id) DO UPDATE SET config=$3,revision=talent_instances.revision+1",[state.instanceId,id,JSON.stringify({trial:state})]);}
-  };
-  modules.story=story.createStoryTalentModule({...deps,claims,unlocks,trials});
-  modules.reconcile=(q,id)=>modules.story.reconcile(q,id);
-  const original=bridge.questClaimed;bridge.questClaimed=async(q,id,questId,cycle)=>{if(story.storyUnlockRules[questId])await modules.story.onClaimCommitted(q,{accountId:id,questId});return original(q,id,questId,cycle);};
-  app.provide('talentStory',modules.story);
- }
-
-
  app.bus.on('start',()=>app.timers.every(5000,'talent_outbox',()=>bridge.replay().catch(()=>app.log?.warn('talent outbox unavailable'))));
  async function account(req,limiter){
   if(!limiter.take('ip:'+ipKey(req.ip)))throw Object.assign(Error('rate_limited'),{status:429});
@@ -99,7 +84,7 @@ export async function register(app){
   const a=await app.db.one('SELECT status,age_band FROM accounts WHERE id=$1',[claims.sub]);if(a?.status!=='active'||!['16-17','18+'].includes(a.age_band))fail('not_eligible');
   if(!app.has('quest3Authority'))fail('service_unavailable');const ctx=await app.get('quest3Authority').context(claims.sub);if(!ctx?.canPlay||ctx.dailyLimitReached)fail('not_eligible');return claims.sub;
  }
- const safe=fn=>async(req,res)=>{try{return await fn(req,res);}catch(e){return res.json({ok:false,code:e.status?e.message:'service_unavailable',retryable:e.retryable??[409,423,429,503].includes(e.status||503),serverNow:Date.now()},e.status||503);}};
+ const safe=fn=>async(req,res)=>{try{return await fn(req,res);}catch(e){return res.json({ok:false,code:e.status?e.message:'service_unavailable',retryable:e.retryable??[409,429,503].includes(e.status||503),serverNow:Date.now()},e.status||503);}};
  app.http.get('/v1/talents',safe(async req=>talents.state(await account(req,read))));
  app.http.get('/v1/talents/catalog',safe(async req=>{await account(req,read);return talents.catalog();}));
  app.http.get('/v1/talents/profile/:accountId',safe(async req=>talents.profile(await account(req,profiles),req.params.accountId)));

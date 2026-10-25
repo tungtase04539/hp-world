@@ -30,7 +30,7 @@ export function newSolo() {
 export function createSoloAdapter(storage,catalog,initial=newSolo()) {
  let snapshot=structuredClone(initial);
  try {const raw=storage?.getItem(SOLO_KEY);if(raw){const v=JSON.parse(raw);validateSnapshot(v);if(v.nodes.every(id=>catalog.nodes.some(n=>n.id===id)))snapshot=v;}}catch{}
- return {practice:async()=>{const next={...newSolo(),level:20,earnedPoints:20,xp:5800,nextXp:null,unlockedBranches:[...BRANCHES],milestones:[2,3,4,6].map(n=>`story.${n}.3.claimed`)};try{if(!storage)throw Error();storage.setItem(SOLO_KEY,JSON.stringify(next));}catch{throw Error('storage');}snapshot=next;return structuredClone(snapshot);},catalog:async()=>catalog,state:async()=>structuredClone(snapshot),command:async body=>{
+ return {practice:async()=>{const next={...newSolo(),level:20,earnedPoints:20,xp:17200,nextXp:null,unlockedBranches:[...BRANCHES],milestones:[2,3,4,6].map(n=>`story.${n}.3.claimed`)};try{if(!storage)throw Error();storage.setItem(SOLO_KEY,JSON.stringify(next));}catch{throw Error('storage');}snapshot=next;return structuredClone(snapshot);},catalog:async()=>catalog,state:async()=>structuredClone(snapshot),command:async body=>{
   if(body.expectedRevision!==snapshot.revision)return {ok:false,code:'revision_conflict'};
   const next=structuredClone(snapshot);
   if(body.kind==='learn') {const n=catalog.nodes.find(n=>n.id===body.nodeId);if(!n||eligibility(n,next,catalog.nodes)!=='available')return {ok:false,code:'not_eligible'};next.nodes.push(n.id);next.spentPoints=spent(next.nodes,catalog.nodes);}

@@ -8942,3 +8942,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   F-LD-INTERIOR final validation: focused regression5/5; UI E2E15/15 and errors=[]; lite/full diag0JS, tour27 images0JS. Pages/wave7 79pass1skip; net (register.mjs, concurrency1)436pass1skip, only prior D16 congestion fails; server npm test755 total751pass3skip, only prior SO-9 fails. Evidence phaseD/ld/interior_review/fixes-*.log and existing GPU report files. No production migration or publication.
 
 - **2026-10-25 M-NPC-TALK merge:** No textual conflicts. Keep everyday NPC lines and wardrobe context together with public solo/legal/feedback/site URL guards and all prior interior/phone/HUD/account-erasure integrations. Functional diag lite/full uses gpulock + tools/qa/merge_npc_talk.sh on port 10300; no separate performance run. Keep both sides' tests.
+
+- **2026-10-26 TAL-INTEGRATE:** [integration rules and remaining acceptance gates](docs/knowledge/10/TAL_INTEGRATE.md). Immediate respec, uncapped XP, longer progression/mastery; withdrawn STORY imports removed. Full gameplay adapters remain open; see phaseD/talent/TAL_INTEGRATE_REPORT.md.

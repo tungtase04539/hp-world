@@ -1,7 +1,7 @@
 // TALENT v1: shared deterministic rules; no fixture or authority imports.
 export const API_VERSION=1, CATALOG_VERSION='talent-1';
 export const BRANCHES=Object.freeze(['trade','drive','craft','social','river','heritage','sport','arts']);
-export const threshold=l=>100*l+10*l*(l-1);
+export const threshold=l=>100*l+40*l*(l-1);
 export function levelFor(xp){let l=0;while(l<20&&xp>=threshold(l+1))l++;return l;}
 export const vnDay=ms=>new Date(ms+7*3600000).toISOString().slice(0,10);
 export const uuid=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
@@ -29,8 +29,14 @@ export function validateAllocation(nodes,owned,snapshot){
 // Half-open intervals in milliseconds. The authority supplies a fully evidenced interval.
 export function subtractInterval(from,to,covered){let parts=[[from,to]];for(const [a,b] of covered)parts=parts.flatMap(([x,y])=>b<=x||a>=y?[[x,y]]:[[x,Math.max(x,a)],[Math.min(y,b),y]].filter(([u,v])=>v>u));return parts;}
 export function splitDays(from,to){const out=[];while(from<to){const day=vnDay(from),end=Math.min(to,Date.parse(day+'T00:00:00+07:00')+86400000);out.push({day,from,to:end});from=end;}return out;}
-export function baseXp(seconds){return Math.min(seconds,7200)/12+Math.min(Math.max(0,seconds-7200),7200)/60;}
+export function baseXp(seconds){return seconds/12;}
+export function xpUnits(milliseconds){return milliseconds*5;}
+export const masteryFor=xp=>Math.max(0,Math.floor((xp-17200)/3000));
+export function groupBonusPct(members,accountId,{fullRoles=false,startedAt=0}={}){
+ const real=[...new Map(members.filter(m=>!m.npc&&m.verified===true).map(m=>[m.accountId,m])).values()];
+ const self=real.find(m=>m.accountId===accountId);if(!self||real.length<2)return 0;
+ const guild=real.some(m=>m.accountId!==accountId&&self.clubId&&m.clubId===self.clubId&&m.clubJoinedAt<=startedAt&&self.clubJoinedAt<=startedAt);
+ return Math.min(100,([0,0,20,35,50][Math.min(4,real.length)])+(guild?25:0)+(fullRoles?25:0));
+}
 
-// Integer accounting units: XP = (4 * baseUnits + bonusUnits) / 240000.
-// Quarter-rate group bonus therefore never accumulates binary fractions.
-export function xpUnits(milliseconds){return Math.min(milliseconds,7200000)*5+Math.min(Math.max(0,milliseconds-7200000),7200000);}
+export const masteryRewards=xp=>[1,5,10,25,50].filter(rank=>masteryFor(xp)>=rank).map(rank=>({id:'talent.mastery.'+rank,rank,bound:true,kind:rank===1?'title':rank===5||rank===25?'name_frame':'decoration'}));

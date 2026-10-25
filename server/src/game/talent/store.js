@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {seasonAt} from '../../../../js/shared/club.js';
-import {CATALOG_VERSION,levelFor,threshold,vnDay,unlocked} from '../../../../js/shared/talent/core.js';
+import {CATALOG_VERSION,levelFor,threshold,vnDay,unlocked,masteryFor,masteryRewards} from '../../../../js/shared/talent/core.js';
 export async function lockAccount(q,id){
  const a=await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]);
  if(!a)throw Object.assign(Error('not_eligible'),{status:403});
@@ -12,10 +12,10 @@ export async function snapshot(q,id,time){
  const nodes=(await q.query('SELECT node_id FROM game.talent_nodes WHERE account_id=$1 ORDER BY node_id',[id])).rows.map(r=>r.node_id);
  const milestones=(await q.query('SELECT milestone_id FROM game.talent_unlocks WHERE account_id=$1 ORDER BY milestone_id',[id])).rows.map(r=>r.milestone_id);
  const daily=await q.one('SELECT * FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',[id,vnDay(time)]);
- const respec=await q.one("SELECT * FROM game.talent_respecs WHERE account_id=$1 AND status='pending'",[id]);
+ const respec=await q.one("SELECT applied_at FROM game.talent_respecs WHERE account_id=$1 ORDER BY applied_at DESC LIMIT 1",[id]);
  const rank={};for(const r of (await q.query('SELECT * FROM game.talent_rank_floors WHERE account_id=$1 AND season_id=$2',[id,String(seasonAt(time))])).rows)rank[r.discipline]={floor:r.bracket,effective:r.bracket};
  const level=levelFor(a?.xp||0);
- return {apiVersion:1,catalogVersion:CATALOG_VERSION,revision:Number(a?.revision||0),serverNow:time,level,xp:a?.xp||0,nextXp:level===20?null:threshold(level+1),earnedPoints:level,spentPoints:nodes.reduce((s,id)=>s+[1,2,2,2,3][Number(id.at(-1))-1],0),unlockedBranches:unlocked(milestones),nodes,milestones:milestones.filter(m=>!m.startsWith('talent.trial.chosen:')),primaryRole:a?.primary_role||null,showRoleIcon:a?.show_icon??true,daily:{vnDay:vnDay(time),xp:daily?.xp||0,eligibleSeconds:daily?.eligible_seconds||0},respec:respec?{id:respec.id,requestedAt:respec.requested_at,readyAt:respec.ready_at,fee:30000}:null,rank};
+ return {apiVersion:1,catalogVersion:CATALOG_VERSION,revision:Number(a?.revision||0),serverNow:time,level,xpTotal:a?.xp||0,mastery:masteryFor(a?.xp||0),masteryRewards:masteryRewards(a?.xp||0),xp:a?.xp||0,nextXp:level===20?null:threshold(level+1),earnedPoints:level,spentPoints:nodes.reduce((s,id)=>s+[1,2,2,2,3][Number(id.at(-1))-1],0),unlockedBranches:unlocked(milestones),nodes,milestones:milestones.filter(m=>!m.startsWith('talent.trial.chosen:')),primaryRole:a?.primary_role||null,showRoleIcon:a?.show_icon??true,daily:{vnDay:vnDay(time),xp:daily?.xp||0,eligibleSeconds:daily?.eligible_seconds||0},respec:{fee:30000,lastAppliedAt:respec?.applied_at||null},rank};
 }
 export const TALENT_TABLES=['talent_instance_steps','talent_members','talent_instances','talent_rank_floors','talent_work_slots','talent_outbox','talent_receipts','talent_respecs','talent_activity_intervals','talent_daily','talent_unlocks','talent_nodes','talent_accounts'];
 export async function erase(q,id){

@@ -16,7 +16,7 @@ test('manifest v1 resolves every product import and excludes fixtures from runti
 test('v1 account fixtures preserve XP/level/point constraints and frozen retry identity',()=>{
   for(const name of ['zero','trial','craft','dual','unspent','missingGate','xp719','pending','ready']){
     const s=fixtureV1[name];assert.equal(s.apiVersion,1);assert.equal(s.catalogVersion,'talent-1');
-    assert.equal(s.earnedPoints,s.level);assert.equal(s.xp,100*s.level+10*s.level*(s.level-1));
+    assert.equal(s.earnedPoints,s.level);assert.equal(s.xp,100*s.level+40*s.level*(s.level-1));
     assert.ok(s.spentPoints<=s.earnedPoints);assert.equal(s.spentPoints,s.nodes.reduce((sum,id)=>sum+[1,2,2,2,3][Number(id.at(-1))-1],0));
   }
   assert.equal(fixtureV1.roster.members.length,4);

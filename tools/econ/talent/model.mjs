@@ -13,12 +13,11 @@ export const branches = ['trade','drive','craft','social','river','heritage','sp
 export const stages = ['zero','entry','middle','late','peak','two_peaks'];
 export function levelAt(xp) {
   let level = 0;
-  while (level < 20 && 100*(level+1)+10*(level+1)*level <= xp) level++;
+  while (level < 20 && 100*(level+1)+40*(level+1)*level <= xp) level++;
   return level;
 }
 export function xpFor(minutes, group = false) {
-  const base = Math.min(minutes,120)*5 + Math.min(Math.max(0,minutes-120),120);
-  return Math.min(720, Math.floor(base*(group ? 1.25 : 1)));
+  return Math.floor(minutes*5*(group ? 1.75 : 1));
 }
 export function baselineDue({distanceM, acceptedAt = 0}) {
   if (!Number.isFinite(distanceM) || distanceM < 0 || !Number.isFinite(acceptedAt)) throw Error('bad_route');
@@ -29,12 +28,12 @@ export function baselineDue({distanceM, acceptedAt = 0}) {
 export function simulateTalent({minutes=120, role='trade', stage='zero', seed=25,
   spend=false, tutorial=false, respec=false, roleMinutes=10, travelMinutes=5,
   contractMinutes=10, group=false, openingWallet=balance.startMoney, includeStory=true}={}) {
-  if (![30,120,240].includes(minutes) || !branches.includes(role) || !stages.includes(stage) ||
+  if (![30,120,240,360].includes(minutes) || !branches.includes(role) || !stages.includes(stage) ||
       ![10,20].includes(roleMinutes) || ![1,10].includes(contractMinutes) ||
       !Number.isSafeInteger(travelMinutes) || travelMinutes<0 || travelMinutes>minutes ||
       !Number.isSafeInteger(seed) || !Number.isSafeInteger(openingWallet) || openingWallet<0 ||
       typeof includeStory!=='boolean') throw Error('bad_scenario');
-  let wallet=openingWallet, jobXP=0, talentXP=0, rawXP=0, tutorialLeft=tutorial?60:0;
+  let wallet=openingWallet, jobXP=0, talentXP=0, rawXP=0, tutorialLeft=0;
   let storyDone=0, rod=false, tier=0, rng=seed>>>0, misses=0, pending=null, trialDone=false;
   const ledger=[], rows=[], milestones={}, owned=new Set(), bought=new Set();
   const post=(day,source,amount,kind='source')=>{
@@ -62,20 +61,20 @@ export function simulateTalent({minutes=120, role='trade', stage='zero', seed=25
     let remaining=minutes, used=0, eligible=0, jobTime=0, roleTime=0, earned=0;
     const schedule=[];
     const allocate=(kind,duration,qualifies=true)=>{
-      if(duration<0 || duration>remaining)throw Error('time_budget');
-      schedule.push({kind,from:used,to:used+duration}); used+=duration;remaining-=duration;
-      if(qualifies)eligible+=duration;
+      if(duration<0 || Math.round(duration*60000)>Math.round(remaining*60000))throw Error('time_budget');
+      const next=Math.min(minutes,Math.round((used+duration)*60000)/60000);
+      schedule.push({kind,from:used,to:next});
+      if(qualifies)eligible+=next-used;
+      used=next;remaining=minutes-used;
     };
-    const tut=Math.min(tutorialLeft,remaining);
-    if(tut){allocate('tutorial',tut);tutorialLeft-=tut;if(!tutorialLeft)post(day,'tutorial_verified',15000);}
-    if(tutorial && !tutorialLeft)trialDone=true; // final trial included in the sixty minutes
-    if(!tutorial && !trialDone && remaining>=1.5){allocate('trial',1.5);trialDone=true;}
     const travel=Math.min(travelMinutes,remaining);allocate('travel',travel,false);
-    // Eighteen quest units at ten minutes each: exactly three hours, reward once per unit.
-    while(includeStory && storyDone<story.length && remaining>=10){
-      allocate('story',10);const q=story[storyDone++];post(day,'quest3:'+q.id,q.rewards?.money??0);
+    // C5: six chapters, thirty minutes total; no separate tutorial/trial.
+    const sceneMinutes=30/story.length;
+    while(includeStory && storyDone<story.length && remaining>=sceneMinutes){
+      allocate('story',sceneMinutes);const q=story[storyDone++];post(day,'quest3:'+q.id,q.rewards?.money??0);
       if(storyDone===story.length)mark('story_complete',day);
     }
+    trialDone=storyDone>=3;
     const earnedPoints=levelAt(talentXP);
     // Stage is an allocation policy, never a free grant of levels/gates.
     const tierCosts=[1,3,5,7,10], tierLevels=[1,3,5,8,10];
@@ -84,9 +83,8 @@ export function simulateTalent({minutes=120, role='trade', stage='zero', seed=25
     for(let t=1;t<=maxTier;t++)if(earnedPoints>=tierCosts[t-1] && earnedPoints>=tierLevels[t-1] &&
       (t===1 ? trialDone : storyDone >= (t===5?18:t*3))) allocatedTier=t;
     if(respec && !pending && allocatedTier>0 && post(day,'talent_respec',30000,'sink')) {
-      pending={requestedDay:day,readyDay:day+7};mark('respec_requested',day);
+      pending={appliedDay:day};mark('respec_applied',day);
     }
-    if(pending && day===pending.readyDay)mark('respec_ready',day);
     const twoPeaks=stage==='two_peaks' && earnedPoints===20 && storyDone===18;
     if(allocatedTier===5)mark('peak',day);
     if(twoPeaks)mark('two_peaks',day);
@@ -112,7 +110,7 @@ export function simulateTalent({minutes=120, role='trade', stage='zero', seed=25
       post(day,'job_shipper',wage);earned+=wage;jobXP+=Math.floor(gross/1000);
     }
     allocate('idle',remaining,false);
-    const dailyXP=xpFor(eligible,group);rawXP+=dailyXP;talentXP=Math.min(5800,rawXP);
+    const dailyXP=xpFor(eligible,group);rawXP+=dailyXP;talentXP=rawXP;
     const spin=free=>{
       if(!free && !post(day,'spin',SPIN_PRICE,'sink'))return;
       rng=(Math.imul(rng,1664525)+1013904223)>>>0;
@@ -130,7 +128,7 @@ export function simulateTalent({minutes=120, role='trade', stage='zero', seed=25
     }
     const sources=ledger.filter(x=>x.kind==='source').reduce((n,x)=>n+x.amount,0);
     const sinks=ledger.filter(x=>x.kind==='sink').reduce((n,x)=>n+x.amount,0);
-    if(sources-sinks!==wallet||used!==minutes||dailyXP>720)throw Error('reconciliation');
+    if(sources-sinks!==wallet||Math.abs(used-minutes)>1e-7)throw Error('reconciliation');
     rows.push({day,wallet,sources,sinks,schedule,jobMinutes:jobTime,roleMinutes:roleTime,eligibleMinutes:eligible,
       dailyXP,xp:talentXP,level:levelAt(talentXP),allocatedTier,twoPeaks,freeIncomePath:'shipper',
       spentPoints:twoPeaks?20:allocatedTier?tierCosts[allocatedTier-1]:0});
@@ -139,8 +137,8 @@ export function simulateTalent({minutes=120, role='trade', stage='zero', seed=25
     respec,roleMinutes,travelMinutes,contractMinutes,group,openingWallet,includeStory,rows,ledger,milestones,
     totals:{source:rows.at(-1).sources,sink:rows.at(-1).sinks,wallet,rawXP,xp:talentXP,points:levelAt(talentXP)},
     limits:['Contract model; no deployed TAL effects or service evidence.',
-      '30-minute profile cannot finish a 60-minute tutorial on day one; carry to day two.',
-      'Ten minutes per quest is a schedule assumption; rewards use real catalog.',
+      'C5 schedule assumes a thirty-minute story; chapter text/rewards use the currently merged catalog.',
+      'No separate tutorial or trial reward is minted.',
       'One-minute contract stress is a floor bound, not a claim all routes can run in one minute.',
       'Free income path is a model policy; requires real e2e verification.']};
 }

@@ -13,7 +13,8 @@ export function renderRoleBadge(container,profile,{lang='vi'}={}) {
 }
 export function renderTalentProfile(container,profile,{lang='vi'}={}) {
  container.replaceChildren();const root=el('section',undefined,'talent-public pc-kit');root.lang=lang;root.setAttribute('aria-label',text(lang,'public'));
- root.append(el('strong',`${text(lang,'level')} ${Number.isInteger(profile?.level)?profile.level:0}`));
+ root.append(el('strong',`${text(lang,'level')} ${Number.isInteger(profile?.level)?profile.level:0}${profile?.level===20?' · '+text(lang,'mastery')+' '+(profile.mastery||0):''}`));
+ root.append(el('p',lang==='vi'?'XP tính trên thời gian hoạt động hợp lệ. Chơi cùng 2/3/4 người thêm 20/35/50%; cùng Hội thêm 25%, đủ bốn vai thêm 25%, tối đa 100%.':'XP comes from verified active time. Playing with 2/3/4 people adds 20/35/50%; a guildmate adds 25%, four roles add 25%, up to 100%.'));
  const badge=el('span');renderRoleBadge(badge,profile,{lang});root.append(badge);
  root.append(el('p',name(profile?.roleTitle,lang)||(BRANCHES.includes(profile?.primaryRole)?text(lang,'role.'+profile.primaryRole):'')||name(profile?.title,lang)||(profile?.branchName||profile?.primaryRole?`${text(lang,'studying')} · ${name(profile.branchName,lang)||profile.primaryRole}`:text(lang,'empty'))));
  for(const id of new Set(profile?.titles||[])){const branchId=typeof id==='string'?id.replace(/\.t5$/,''):'';if(BRANCHES.includes(branchId))root.append(el('span',text(lang,'role.'+branchId),'talent-title'));}
@@ -79,7 +80,8 @@ export function mountTalentApp(container,deps={}) {
   if(uncertain){const retry=button(t('retry'),()=>send(),busy);retry.dataset.focus='retry';root.append(retry);}
   if(accountChanged)return;
   if(!snapshot||!catalog){root.append(button(t('retry'),load,busy));return;}
-  root.append(el('p',`${t('level')} ${snapshot.level} · ${t('xp')} ${snapshot.xp} / ${snapshot.nextXp??'—'} · ${t('points')} ${snapshot.earnedPoints-snapshot.spentPoints}`));
+  root.append(el('p',`${t('level')} ${snapshot.level}${snapshot.level===20?' · '+t('mastery')+' '+(snapshot.mastery||0):''} · ${t('xp')} ${snapshot.xp} / ${snapshot.nextXp??'—'} · ${t('points')} ${snapshot.earnedPoints-snapshot.spentPoints}`));
+  if(snapshot.groupXpBonusPct>0)root.append(el('small',`${t('groupBonus')} +${snapshot.groupXpBonusPct}% XP`));
   const nav=el('nav');nav.setAttribute('aria-label',t('title'));
   for(const id of ['tree','respec','profile']){const b=button(t(id),()=>{tab=id;confirmed=false;focusRender();},busy||!!pending);b.dataset.focus='tab-'+id;b.setAttribute('aria-pressed',String(tab===id));nav.append(b);}root.append(nav,button(t('reload'),load,busy||!!pending));
   if(deps.solo)root.append(button(t('practice'),async()=>{try{snapshot=await adapter.practice();message=t('local');}catch{message=t('storage');}if(alive)render();},busy||!!pending));
@@ -91,19 +93,20 @@ export function mountTalentApp(container,deps={}) {
   }
   if(tab==='respec'){
    root.append(el('p',t('warning')));
-   if(snapshot.respec){root.append(el('p',`${t('ready')} ${new Intl.DateTimeFormat(lang==='vi'?'vi-VN':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(snapshot.respec.readyAt)} (UTC+7)`),el('p',t('wait')));
-    const ready=snapshot.serverNow>=snapshot.respec.readyAt;
-    root.append(button(t('preview'),()=>{preview=true;allocation=[];selected=null;render();},!ready||busy||!!pending));
-    if(preview){root.append(el('p',`${t('allocation')}: ${spent(allocation,catalog.nodes)} / ${snapshot.earnedPoints}`),button(t('reset'),()=>{allocation=[];render();},busy||!!pending));}
-   }
+   root.append(button(t('preview'),()=>{preview=true;allocation=[];selected=null;render();},busy||!!pending));
+   if(preview)root.append(el('p',`${t('allocation')}: ${spent(allocation,catalog.nodes)} / ${snapshot.earnedPoints}`),button(t('reset'),()=>{allocation=[];render();},busy||!!pending));
    const check=el('input');check.type='checkbox';check.checked=confirmed;check.disabled=busy||!!pending;check.onchange=()=>{confirmed=check.checked;focusRender();};check.dataset.focus='consent';const label=el('label',t('confirm'));label.prepend(check);root.append(label);
-   const apply=!!snapshot.respec;
-   root.append(button(t(apply?'apply':'request'),()=>send(apply?'respec_apply':'respec_request',apply?{nodes:[...allocation],primaryRole:null}:{}),!confirmed||busy||!!pending||(apply?(!preview||snapshot.serverNow<snapshot.respec.readyAt):snapshot.spentPoints===0)));
+   root.append(button(t('apply'),()=>send('respec_apply',{nodes:[...allocation],primaryRole:null}),!confirmed||busy||!!pending||!preview));
    if(!preview)return;
   }
   const cards=el('div',undefined,'talent-branches');cards.setAttribute('aria-label',t('tree'));
   for(const id of BRANCHES){const b=button(branchName(id),()=>{branch=id;selected=null;focusRender();});b.dataset.coach='talent.branch.'+id;b.dataset.focus='branch-'+id;b.setAttribute('aria-pressed',String(branch===id));const image=el('img');image.src=asset(id);image.alt='';image.width=32;image.height=32;b.prepend(image);cards.append(b);}root.append(cards);
-  if(!snapshot.unlockedBranches.includes(branch)&&!preview)root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending));
+  if(!snapshot.unlockedBranches.includes(branch)&&!preview){
+   const chapter={trade:1,social:1,drive:2,river:2,heritage:3,craft:4,sport:5,arts:5}[branch];
+   const title=name(deps.chapterTitles?.[chapter],lang);
+   root.append(el('p',`${lang==='vi'?'Xong chương':'Finish chapter'} ${chapter}${title?' · '+title:''} ${lang==='vi'?'để mở nhánh.':'to unlock this branch.'}`));
+   root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending||!snapshot.milestones.includes('story.1.3.claimed')||snapshot.milestones.includes('talent.trial.chosen')));
+  }
   const layout=el('div',undefined,'talent-layout'),list=el('ol',undefined,'talent-tree');list.setAttribute('aria-label',branchName(branch));
   const nodes=catalog.nodes.filter(n=>n.branchId===branch).sort((a,b)=>a.tier-b.tier);
   for(const [index,node] of nodes.entries()){

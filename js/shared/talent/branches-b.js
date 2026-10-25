@@ -10,12 +10,12 @@ export const nodesB = freeze([
     "requires": [],
     "milestone": "talent.trial.chosen",
     "name": {
-      "vi": "Nhìn con nước",
-      "en": "Read the water"
+      "vi": "Đọc con nước",
+      "en": "Read the Water"
     },
     "description": {
-      "vi": "Biết chỗ nào được thả câu.",
-      "en": "Find a safe fishing spot."
+      "vi": "Thấy 6 chỗ thả câu và hướng nước chảy, cá hiếm vẫn tuỳ may.",
+      "en": "Shows 6 fishing spots and the current; rare fish are still down to luck."
     },
     "effects": [
       {
@@ -38,11 +38,11 @@ export const nodesB = freeze([
     "milestone": "story.2.3.claimed",
     "name": {
       "vi": "Chắc tay cần",
-      "en": "Steady the rod"
+      "en": "Steady Rod"
     },
     "description": {
-      "vi": "Có thêm nhịp để giật cần.",
-      "en": "Give the hook a steadier pull."
+      "vi": "Lúc giật cần có thêm nhịp, khoảng kéo dài ×1,25, mỗi lần quăng một lần kéo.",
+      "en": "Your reel window stretches ×1.25, one reel per cast."
     },
     "effects": [
       {
@@ -64,12 +64,12 @@ export const nodesB = freeze([
     ],
     "milestone": "story.3.3.claimed",
     "name": {
-      "vi": "Gỡ dây gọn",
-      "en": "Untangle the line"
+      "vi": "Gỡ dây nhanh",
+      "en": "Quick Untangle"
     },
     "description": {
-      "vi": "Sửa dây đỡ mất thời gian.",
-      "en": "Reset a tangled line faster."
+      "vi": "Rối dây gỡ trong 8 s thay vì 10 s, cá vẫn cắn theo nhịp cũ.",
+      "en": "Clear a tangled line in 8 s instead of 10; fish still bite on their own time."
     },
     "effects": [
       {
@@ -91,12 +91,12 @@ export const nodesB = freeze([
     ],
     "milestone": "story.4.3.claimed",
     "name": {
-      "vi": "Giữ mũi thuyền",
-      "en": "Hold the bow"
+      "vi": "Giữ mũi đò",
+      "en": "Hold the Bow"
     },
     "description": {
-      "vi": "Chống gió lệch lúc cập bến.",
-      "en": "Hold a course while docking."
+      "vi": "Lúc cập bến gió bớt đẩy lệch 25%.",
+      "en": "Crosswind pushes you 25% less while docking."
     },
     "effects": [
       {
@@ -118,12 +118,12 @@ export const nodesB = freeze([
     ],
     "milestone": "story.6.3.claimed",
     "name": {
-      "vi": "Chủ chuyến đò",
-      "en": "Ferry host"
+      "vi": "Chủ đò",
+      "en": "Ferry Keeper"
     },
     "description": {
-      "vi": "Đón khách đi một đoạn sông.",
-      "en": "Take guests on a short river trip."
+      "vi": "Có riêng một con đò, chở thêm tối đa 3 khách dạo sông.",
+      "en": "Get your own boat and take up to 3 guests along the river."
     },
     "effects": [
       {
@@ -144,12 +144,12 @@ export const nodesB = freeze([
     "requires": [],
     "milestone": "talent.trial.chosen",
     "name": {
-      "vi": "Nhớ ngõ quen",
-      "en": "Familiar lanes"
+      "vi": "Thuộc ngõ",
+      "en": "Know the Alleys"
     },
     "description": {
-      "vi": "Ghi thêm một lối đi đã qua.",
-      "en": "Keep a few local routes."
+      "vi": "Lưu 4 lối đi bộ quen thay vì 2, theo đúng ngõ thật.",
+      "en": "Save 4 walking routes instead of 2, along real streets."
     },
     "effects": [
       {
@@ -171,12 +171,12 @@ export const nodesB = freeze([
     ],
     "milestone": "story.2.3.claimed",
     "name": {
-      "vi": "Đọc dấu cũ",
-      "en": "Read an old trace"
+      "vi": "Soi dấu cũ",
+      "en": "Old Traces"
     },
     "description": {
-      "vi": "Nhìn rõ chi tiết trên trang sổ.",
-      "en": "Look closer at an old note."
+      "vi": "Phóng to manh mối tới 1,25×, còn đáp án thì tự tìm.",
+      "en": "Zoom in on clues up to 1.25× — the answer is still yours to find."
     },
     "effects": [
       {
@@ -199,11 +199,11 @@ export const nodesB = freeze([
     "milestone": "story.3.3.claimed",
     "name": {
       "vi": "Kể đúng chỗ",
-      "en": "A story for this corner"
+      "en": "Right Spot, Right Story"
     },
     "description": {
-      "vi": "Chừa thời gian để khách nhìn quanh.",
-      "en": "Let the group take in a place."
+      "vi": "Mỗi điểm dừng cho cả đoàn 50 s thay vì 40 s để ngắm.",
+      "en": "Each tour stop gives the group 50 s instead of 40 to look around."
     },
     "effects": [
       {
@@ -225,12 +225,12 @@ export const nodesB = freeze([
     ],
     "milestone": "story.4.3.claimed",
     "name": {
-      "vi": "Giữ nhịp đoàn",
-      "en": "Keep the group together"
+      "vi": "Đợi đủ người",
+      "en": "Wait for Everyone"
     },
     "description": {
-      "vi": "Đếm người trước lúc rẽ ngõ.",
-      "en": "Check the group before a turn."
+      "vi": "Mỗi chuyến được dừng đồng hồ tour một lần, tối đa 60 s; giờ thi vẫn chạy.",
+      "en": "Pause the tour clock once per trip, up to 60 s; match timers keep running."
     },
     "effects": [
       {
@@ -253,11 +253,11 @@ export const nodesB = freeze([
     "milestone": "story.6.3.claimed",
     "name": {
       "vi": "Người dẫn phố",
-      "en": "Neighborhood guide"
+      "en": "Street Guide"
     },
     "description": {
-      "vi": "Dẫn người khác qua những chỗ mình biết.",
-      "en": "Lead a walk through familiar streets."
+      "vi": "Dựng tour 3–5 điểm, dẫn tối đa 4 người, mỗi lúc một tour.",
+      "en": "Build a 3–5 stop tour for up to 4 people, one tour at a time."
     },
     "effects": [
       {
@@ -278,12 +278,12 @@ export const nodesB = freeze([
     "requires": [],
     "milestone": "talent.trial.chosen",
     "name": {
-      "vi": "Vào nhịp",
-      "en": "Find the rhythm"
+      "vi": "Bắt nhịp",
+      "en": "Find the Beat"
     },
     "description": {
-      "vi": "Nghe rõ nhịp rồi mới bước.",
-      "en": "Settle into the beat."
+      "vi": "Tập nhịp dễ vào hơn: ±180 ms nới thành ±216 ms.",
+      "en": "Rhythm practice loosens from ±180 ms to ±216 ms."
     },
     "effects": [
       {
@@ -306,11 +306,11 @@ export const nodesB = freeze([
     "milestone": "story.2.3.claimed",
     "name": {
       "vi": "Đỡ cầu chắc",
-      "en": "A steady return"
+      "en": "Steady Return"
     },
     "description": {
-      "vi": "Canh chân đỡ cầu đỡ vội hơn.",
-      "en": "Time a steadier return."
+      "vi": "Đá cầu đỡ dễ hơn: ±240 ms nới thành ±300 ms.",
+      "en": "Shuttlecock kicks loosen from ±240 ms to ±300 ms."
     },
     "effects": [
       {
@@ -332,12 +332,12 @@ export const nodesB = freeze([
     ],
     "milestone": "story.3.3.claimed",
     "name": {
-      "vi": "Nghĩ thêm chút",
-      "en": "A little more time"
+      "vi": "Nghĩ thêm nước",
+      "en": "Think It Over"
     },
     "description": {
-      "vi": "Có thêm lúc tính nước cờ.",
-      "en": "Take a little longer over a move."
+      "vi": "Cờ 3/5 phút có tổng giờ ×1,20 (216/360 s), không cộng theo nước; cờ không giờ vẫn thế.",
+      "en": "In 3- and 5-minute xiangqi your clock gets ×1.2 (216/360 s, no increment); untimed games stay the same."
     },
     "effects": [
       {
@@ -360,11 +360,11 @@ export const nodesB = freeze([
     "milestone": "story.4.3.claimed",
     "name": {
       "vi": "Ngẫm lại ván",
-      "en": "Review the game"
+      "en": "Replay the Game"
     },
     "description": {
-      "vi": "Xem lại chỗ mình vừa bỏ lỡ.",
-      "en": "Revisit a completed game."
+      "vi": "Lưu 10 ván thay vì 5 để xem lại khi đã xong, không có máy mách nước.",
+      "en": "Keep 10 finished games instead of 5 to look back on — no engine, no hints."
     },
     "effects": [
       {
@@ -387,11 +387,11 @@ export const nodesB = freeze([
     "milestone": "story.6.3.claimed",
     "name": {
       "vi": "Người giữ sân",
-      "en": "Match host"
+      "en": "Match Keeper"
     },
     "description": {
-      "vi": "Dựng buổi tập và giải nhỏ.",
-      "en": "Organize a practice or a small cup."
+      "vi": "Dựng giải 4 người hoặc tiếp sức 4 chặng, chủ sân không sửa được kết quả.",
+      "en": "Run a 4-player cup or a 4-leg relay; the host can't touch the results."
     },
     "effects": [
       {
@@ -413,11 +413,11 @@ export const nodesB = freeze([
     "milestone": "talent.trial.chosen",
     "name": {
       "vi": "Thử âm",
-      "en": "Sound check"
+      "en": "Sound Check"
     },
     "description": {
-      "vi": "Nghe thử trước khi bắt nhịp.",
-      "en": "Check a sound before the set."
+      "vi": "Nghe trước 4 mẫu nhịp tự soạn, chỉ ai bật tiếng mới nghe thấy.",
+      "en": "Preview 4 of your own beats; only people with sound on can hear them."
     },
     "effects": [
       {
@@ -440,11 +440,11 @@ export const nodesB = freeze([
     "milestone": "story.2.3.claimed",
     "name": {
       "vi": "Chắc phách",
-      "en": "Keep the beat"
+      "en": "On the Beat"
     },
     "description": {
-      "vi": "Cả câu nhạc dễ vào nhịp hơn.",
-      "en": "Settle into a short phrase."
+      "vi": "Biểu diễn dễ vào nhịp hơn: ±160 ms nới thành ±200 ms.",
+      "en": "Performance timing loosens from ±160 ms to ±200 ms."
     },
     "effects": [
       {
@@ -467,11 +467,11 @@ export const nodesB = freeze([
     "milestone": "story.3.3.claimed",
     "name": {
       "vi": "Đứng vừa khung",
-      "en": "Frame the group"
+      "en": "Frame the Crew"
     },
     "description": {
-      "vi": "Xếp người cho bức ảnh chung.",
-      "en": "Arrange a group picture."
+      "vi": "Ảnh chung có 5 chỗ tạo dáng thay vì 4, chụp ngay trong phố, không lấy ảnh ngoài.",
+      "en": "Group shots get 5 pose spots instead of 4, taken in-game only."
     },
     "effects": [
       {
@@ -493,12 +493,12 @@ export const nodesB = freeze([
     ],
     "milestone": "story.4.3.claimed",
     "name": {
-      "vi": "Đổi tiết mục",
-      "en": "A smooth change"
+      "vi": "Chuyển bài mượt",
+      "en": "Smooth Switch"
     },
     "description": {
-      "vi": "Chuyển bài đỡ ngắt quãng.",
-      "en": "Move smoothly to the next piece."
+      "vi": "Đổi tiết mục trong 8 s thay vì 10 s, thưởng vẫn như cũ.",
+      "en": "Change acts in 8 s instead of 10; rewards stay the same."
     },
     "effects": [
       {
@@ -521,11 +521,11 @@ export const nodesB = freeze([
     "milestone": "story.6.3.claimed",
     "name": {
       "vi": "Chủ sân khấu nhỏ",
-      "en": "Street stage host"
+      "en": "Corner Stage Host"
     },
     "description": {
-      "vi": "Gom một buổi diễn ngay góc phố.",
-      "en": "Put on a short street set."
+      "vi": "Gom 2–4 người diễn một buổi góc phố, tối đa 3 tiết mục tự soạn.",
+      "en": "Bring 2–4 players together for a street set of up to 3 original pieces."
     },
     "effects": [
       {

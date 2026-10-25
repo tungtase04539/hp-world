@@ -17,5 +17,5 @@ test('GROUP adapter delegates current catalog modifiers and emits no bonus for p
   const calls=[],adapter=createGroupTalentAdapter({effects:async(s,c)=>{assert.equal(c.catalogVersion,'talent-1');return {modifiers:{'sport.shuttle_window_pct':25}};},observe:async(_,f)=>{calls.push(f);return {xpDelta:0};}});
   assert.deepEqual(await adapter.modifiers({}, {catalogVersion:'talent-1'}, {discipline:'shuttle'}),{'sport.shuttle_window_pct':25});
   await adapter.observeGroup({}, {...fact,bonusPct:0});assert.equal(calls.length,1);
-  await assert.rejects(adapter.observeGroup({}, {...fact,bonusPct:100}),/bad_payload/);
+  await assert.rejects(adapter.observeGroup({}, {...fact,bonusPct:101}),/bad_payload/);
 });

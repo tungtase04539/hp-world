@@ -34,6 +34,7 @@ export async function auditServices({coreRoot,aRoot,bRoot}) {
     const body=(kind,expectedRevision,payload={})=>({apiVersion:1,reqId:crypto.randomUUID(),kind,expectedRevision,...payload});
     await svc.state(id);await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
     await db.tx(q=>ledger(q,id,'tal_bal:opening','start_money',150000));
+    await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.1.3.claimed','fixture',0)",[id]);
     await svc.command(id,body('choose_branch',0,{branchId:'craft'}));
     let winning;
     await check('real_catalog_race_receipt_restart',async()=>{
@@ -46,13 +47,11 @@ export async function auditServices({coreRoot,aRoot,bRoot}) {
       await assert.rejects(svc.command(id,{...winning,nodeId:'trade.t1'}),/req_reused/);
       svc=createTalents(args);assert.equal((await svc.state(id)).spentPoints,1);
     });
-    await check('real_respec_168h_single_debit',async()=>{
-      const s=await svc.state(id),cmd=body('respec_request',s.revision),response=await svc.command(id,cmd);
+    await check('real_respec_immediate_single_debit',async()=>{
+      const s=await svc.state(id),cmd=body('respec_apply',s.revision,{nodes:[],primaryRole:null}),response=await svc.command(id,cmd);
       assert.deepEqual(await svc.command(id,cmd),response);
       assert.equal((await db.one("SELECT count(*)::int n FROM wallet_ledger WHERE account_id=$1 AND source='talent_respec'",[id])).n,1);
-      const apply=()=>body('respec_apply',response.snapshot.revision,{nodes:[],primaryRole:null});
-      time+=604800000-1;await assert.rejects(svc.command(id,apply()),/respec_waiting/);
-      time++;assert.equal((await svc.command(id,apply())).snapshot.spentPoints,0);
+      assert.equal(response.snapshot.spentPoints,0);
     });
     await check('real_observe_overlap_cap_and_rollback',async()=>{
       const record=(key,from,to)=>{
@@ -61,13 +60,13 @@ export async function auditServices({coreRoot,aRoot,bRoot}) {
         facts.set(f.sourceId,f);return f;
       };
       const f=record('four_hours',time-14400000,time);
-      await db.tx(q=>svc.observe(q,f));assert.equal((await svc.state(other)).daily.xp,720);
+      await db.tx(q=>svc.observe(q,f));assert.equal((await svc.state(other)).daily.xp,1200);
       assert.equal((await db.tx(q=>svc.observe(q,f))).duplicate,true);
       await db.tx(q=>svc.observe(q,record('overlap',time-60000,time)));
-      assert.equal((await svc.state(other)).xp,720);
+      assert.equal((await svc.state(other)).xp,1200);
       const rollback=record('rollback',time-86400000-60000,time-86400000);
       await assert.rejects(db.tx(async q=>{await svc.observe(q,rollback);throw Error('tal_bal_rollback');}),/tal_bal_rollback/);
-      assert.equal((await svc.state(other)).xp,720);
+      assert.equal((await svc.state(other)).xp,1200);
       await assert.rejects(db.tx(q=>svc.observe(q,{...f,sourceId:'jobs3:forged:1'})),/not_eligible/);
     });
     await check('real_missing_module_fail_closed',async()=>{
@@ -83,9 +82,9 @@ export async function auditServices({coreRoot,aRoot,bRoot}) {
         facts.set(fact.sourceId,fact);return fact;
       };
       await db.tx(q=>svc.observe(q,record(capId,'719',time-14340000,time)));
-      assert.equal((await svc.state(capId)).daily.xp,719);
+      assert.equal((await svc.state(capId)).daily.xp,1195);
       await db.tx(q=>svc.observe(q,record(capId,'720',time-14400000,time-14340000)));
-      assert.equal((await svc.state(capId)).daily.xp,720);
+      assert.equal((await svc.state(capId)).daily.xp,1200);
       const midnight=Date.UTC(2026,9,25,17);
       await db.tx(q=>svc.observe(q,record(midnightId,'midnight',midnight-60000,midnight+60000)));
       const buckets=(await db.query('SELECT xp FROM game.talent_daily WHERE account_id=$1 ORDER BY vn_day',[midnightId])).rows;
@@ -100,7 +99,7 @@ export async function auditServices({coreRoot,aRoot,bRoot}) {
       }),/permission denied/);
       await db.tx(q=>svc.erase(q,id));
       assert.equal((await db.one('SELECT count(*)::int n FROM game.talent_receipts WHERE account_id=$1',[id])).n,0);
-      assert.equal((await svc.state(other)).xp,720);
+      assert.equal((await svc.state(other)).xp,1200);
     });
     const provenanceStable=inputs.every(i=>digest(i.file)===i.sha256);
     return {testOnly:true,at:new Date().toISOString(),inputs,provenanceStable,

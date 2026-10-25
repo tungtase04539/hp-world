@@ -11,7 +11,7 @@ const modules={nodesA:nodes.slice(0,20),nodesB:nodes.slice(20)};
 const body=(kind,expectedRevision,extra={})=>({apiVersion:1,reqId:crypto.randomUUID(),kind,expectedRevision,...extra});
 async function setup(t){const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;let time=Date.UTC(2026,9,26,8);const authority={activeSession:async()=>false,trialVerified:async()=>true,verifyFact:async()=>true};const args={db,modules,authority,ledger,now:()=>time};return {db,id,args,svc:createTalents(args),clock:v=>time=v,now:()=>time};}
 function fact(id,from,to,key='one',category='work'){return {accountId:id,sourceId:'jobs3:'+key+':1',category,kind:'contract',fromMs:from,toMs:to,activeSeconds:(to-from)/1000,evidence:{service:'jobs3',entityId:key}};}
-test('TAL CORE: thresholds, overlap, fractional packets, day split and category caps',async t=>{
+test('TAL CORE: thresholds, overlap, fractional packets, day split and uncapped categories',async t=>{
  const {db,id,svc,now}=await setup(t);for(let l=0;l<=20;l++)assert.equal(levelFor(threshold(l)),l);
  const end=now(),start=end-120000;
  await assert.rejects(svc.observe(db,fact(id,start,end,'global-db-refused')),/bad_payload/);
@@ -27,10 +27,10 @@ test('TAL CORE: thresholds, overlap, fractional packets, day split and category 
  const midnight=Date.UTC(2026,9,25,17);await db.tx(q=>svc.observe(q,fact(id,midnight-60000,midnight+60000,'vn')));
  assert.equal((await db.one('SELECT xp FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',[id,'2026-10-25'])).xp,5);
  await db.tx(q=>svc.observe(q,fact(id,end-7200000,end-3600000,'explore','explore')));
- assert.equal((await db.one('SELECT category_counts FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',[id,'2026-10-26'])).category_counts.explore,2400);
+ assert.equal((await db.one('SELECT category_counts FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',[id,'2026-10-26'])).category_counts.explore,3600);
 });
 test('TAL CORE: two service instances serialize last point; receipt precedes revision/catalog; changed intent denied',async t=>{
- const {db,id,svc,args}=await setup(t);await svc.state(id);await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
+ const {db,id,svc,args}=await setup(t);await svc.state(id);await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.1.3.claimed','fixture',0)",[id]);await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
  let s=(await svc.command(id,body('choose_branch',0,{branchId:'craft'}))).snapshot;
  const other=createTalents(args),cmd=body('learn',s.revision,{nodeId:'craft.t1'});
  const race=await Promise.allSettled([svc.command(id,cmd),other.command(id,body('learn',s.revision,{nodeId:'craft.t1'}))]);assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
@@ -40,18 +40,22 @@ test('TAL CORE: two service instances serialize last point; receipt precedes rev
  await assert.rejects(other.command(id,body('role_action',2,{instanceId:crypto.randomUUID(),actionId:'perform',payload:{completed:true}})),/bad_payload/);
  await assert.rejects(other.command(id,body('role_create',2,{roleId:'craft',config:{}})),/service_unavailable/);
 });
-test('TAL CORE: respec loses ACK, charges once, exact 168 hours, invalid allocation rolls back',async t=>{
- const {db,id,svc,clock,now}=await setup(t);await svc.state(id);await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
+test('TAL CORE: immediate respec charges once, validation and active session roll back',async t=>{
+ const {db,id,svc,args}=await setup(t);await svc.state(id);
+ await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.1.3.claimed','fixture',0)",[id]);
+ await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
+ await svc.command(id,body('learn',0,{nodeId:'trade.t1'}));
+ await assert.rejects(svc.command(id,body('respec_apply',1,{nodes:[],primaryRole:null})),/insufficient_money/);
  await db.tx(q=>ledger(q,id,'fixture','fixture',100000));
- await svc.command(id,body('choose_branch',0,{branchId:'craft'}));await svc.command(id,body('learn',1,{nodeId:'craft.t1'}));
- const cmd=body('respec_request',2);const a=await svc.command(id,cmd);assert.deepEqual(await svc.command(id,cmd),a);
+ const blocked=createTalents({...args,authority:{...args.authority,activeSession:async()=>true}});
+ await assert.rejects(blocked.command(id,body('respec_apply',1,{nodes:[],primaryRole:null})),/active_session/);
+ await assert.rejects(svc.command(id,body('respec_apply',1,{nodes:['craft.t2'],primaryRole:null})),/story_required/);
+ const cmd=body('respec_apply',1,{nodes:[],primaryRole:null}),done=await svc.command(id,cmd);
+ assert.equal(done.snapshot.spentPoints,0);assert.deepEqual(await svc.command(id,cmd),done);
  assert.equal((await db.one("SELECT count(*)::int n FROM wallet_ledger WHERE source='talent_respec'")).n,1);
  assert.equal((await db.one('SELECT balance FROM wallet_ledger ORDER BY id DESC LIMIT 1')).balance,70000);
- const ready=a.snapshot.respec.readyAt;assert.equal(ready-now(),604800000);clock(ready-1);
- await assert.rejects(svc.command(id,body('respec_apply',3,{nodes:[],primaryRole:null})),/respec_waiting/);clock(ready);
- await assert.rejects(svc.command(id,body('respec_apply',3,{nodes:['craft.t2'],primaryRole:null})),/story_required/);
- const apply=body('respec_apply',3,{nodes:[],primaryRole:null});const done=await svc.command(id,apply);assert.equal(done.snapshot.spentPoints,0);assert.deepEqual(await svc.command(id,apply),done);
 });
+
 test('TAL CORE: outbox replay and erase retain source dedupe, no duplicate reward',async t=>{
  const {db,id,svc,now}=await setup(t),bridge=createTalentBridge({db,talents:svc,now});const f=fact(id,now()-60000,now(),'outbox');
  await db.query('INSERT INTO game.talent_outbox(account_id,source_id,fact) VALUES($1,$2,$3)',[id,f.sourceId,JSON.stringify(f)]);
@@ -69,13 +73,10 @@ test('TAL CORE: late group 25 percent belongs to original VN day, overlapping bo
  assert.equal((await db.one('SELECT xp FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',[id,'2026-10-25'])).xp,12);
 });
 
-test('TAL CORE: 719 to720 daily boundary and5800 lifetime/20point cap',async t=>{
- const {db,id,svc,now}=await setup(t);await svc.state(id);await db.query('UPDATE game.talent_accounts SET xp=719,level=5 WHERE account_id=$1',[id]);
- await db.query("INSERT INTO game.talent_daily(account_id,vn_day,eligible_seconds,xp) VALUES($1,'2026-10-26',14340,719)",[id]);
- await db.tx(q=>svc.observe(q,fact(id,now()-60000,now(),'last-daily-minute')));assert.equal((await svc.state(id)).daily.xp,720);
- await db.tx(q=>svc.observe(q,fact(id,now()-3600000,now()-60000,'after-daily-cap')));assert.equal((await svc.state(id)).daily.xp,720);
- for(let day=1;day<=10;day++){const end=now()-day*86400000;await db.tx(q=>svc.observe(q,fact(id,end-14400000,end,'cap-day-'+day)));}
- const s=await svc.state(id);assert.equal(s.xp,5800);assert.equal(s.level,20);assert.equal(s.earnedPoints,20);assert.equal(s.nextXp,null);
+test('TAL CORE: unlimited daily XP and mastery preserve twenty point ceiling',async t=>{
+ const {db,id,svc,now}=await setup(t);
+ for(let day=0;day<20;day++){const end=now()-day*86400000;await db.tx(q=>svc.observe(q,fact(id,end-14400000,end,'uncapped-'+day)));}
+ const s=await svc.state(id);assert.equal(s.xp,24000);assert.equal(s.daily.xp,1200);assert.equal(s.mastery,2);assert.equal(s.xpTotal,24000);assert.equal(s.earnedPoints,20);assert.equal(s.nextXp,null);
 });
 
 test('TAL CORE: one millisecond packets and fractional group packets conserve exact XP',async t=>{
@@ -83,4 +84,26 @@ test('TAL CORE: one millisecond packets and fractional group packets conserve ex
  await db.tx(q=>svc.observe(q,fact(id,start,end,'exact-base')));
  for(let i=0;i<48;i++)await db.tx(q=>svc.observe(q,{...fact(id,start+i*1000,start+(i+1)*1000,'exact-'+i),sourceId:'talent_group:exact-'+i+':1',kind:'group_bonus',instanceId:crypto.randomUUID(),evidence:{service:'talent_group',entityId:'exact'}}));
  assert.equal((await svc.state(id)).xp,5);
+});
+
+test('TAL CORE: AFK gets zero; group bonus upgrades to 100 percent once on the source day',async t=>{
+ const {db,id,svc,now}=await setup(t),end=now(),start=end-120000;
+ await db.tx(q=>svc.observe(q,{...fact(id,start,end,'afk'),evidence:{service:'jobs3',entityId:'afk',afkMs:300000}}));
+ assert.equal((await svc.state(id)).xp,0);
+ await db.tx(q=>svc.observe(q,fact(id,start,end,'active')));
+ const bonus={...fact(id,start,end,'bonus-upgrade'),sourceId:'talent_group:upgrade:1',kind:'group_bonus',instanceId:crypto.randomUUID(),evidence:{service:'talent_group',entityId:'upgrade'},bonusPct:25};
+ await db.tx(q=>svc.observe(q,bonus));assert.equal((await svc.state(id)).xp,12);
+ await db.tx(q=>svc.observe(q,{...bonus,sourceId:'talent_group:upgrade:2',bonusPct:100}));assert.equal((await svc.state(id)).xp,20);
+ await db.tx(q=>svc.observe(q,{...bonus,sourceId:'talent_group:upgrade:3',bonusPct:100}));assert.equal((await svc.state(id)).xp,20);
+ assert.equal((await db.one("SELECT sum(group_bonus_xp)::int n FROM game.talent_activity_intervals WHERE account_id=$1",[id])).n,10);
+});
+
+test('TAL CORE: chess opponent and check-in place anti-collusion limits remain',async t=>{
+ const {db,id,svc,now}=await setup(t),opponentId=crypto.randomUUID(),end=now();
+ const chess={...fact(id,end-3600000,end,'chess'),kind:'chess',evidence:{service:'jobs3',entityId:'chess',opponentId}};
+ await db.tx(q=>svc.observe(q,chess));assert.equal((await svc.state(id)).xp,150);
+ await db.tx(q=>svc.observe(q,{...chess,sourceId:'jobs3:chess-second:1',fromMs:end-7200000,toMs:end-3600000}));assert.equal((await svc.state(id)).xp,150);
+ const visit={...fact(id,end-10800000,end-10740000,'checkin'),kind:'checkin',evidence:{service:'jobs3',entityId:'checkin',locationId:'station'}};
+ await db.tx(q=>svc.observe(q,visit));assert.equal((await svc.state(id)).xp,155);
+ await db.tx(q=>svc.observe(q,{...visit,sourceId:'jobs3:visit-second:1',fromMs:end-11000000,toMs:end-10940000}));assert.equal((await svc.state(id)).xp,155);
 });

@@ -8,7 +8,7 @@ const matrix=buildMatrix();
 fs.writeFileSync(path.join(out,'tal-bal-matrix.json'),JSON.stringify(matrix,null,2)+'\n');
 const mark=(run,prefix)=>[0,1,2,3].map(i=>run.milestones[prefix+i]??'>14').join('/');
 const lines=['# TAL-BAL — 24 kịch bản hợp đồng', '',
-  'Seed25; 14 ngày; TUT60 phút +15k lúc hoàn tất, truyện180 phút, đi lại5 phút/ngày; respec30k khi đã học nút (ngày2)/ready ngày9. Cây0 không xin respec. Mức peak là chiến lược học khi đủ điểm/mốc. Chưa nghiệm thu service thật.', '',
+  'Seed25; 14 ngày; Truyện30 phút, không nhập môn/bài thử riêng, đi lại5 phút/ngày; respec30k áp ngay khi đã học nút. Cây0 không xin respec. Mức peak là chiến lược học khi đủ điểm/mốc. Chưa nghiệm thu service thật.', '',
   '| Phút/ngày | Vai | Nguồn (chi thật) | Sink | Ví chi thật | Ví tiết kiệm | XP/điểm | Xe mua 0/1/2/3 | Đủ tiền trang phục (tiết kiệm) |',
   '|---|---|---:|---:|---:|---:|---|---|---|'];
 for(const s of matrix.scenarios) {

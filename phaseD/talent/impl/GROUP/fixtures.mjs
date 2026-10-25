@@ -1,7 +1,7 @@
 // Deliberately outside product imports/Pages. State is transactional in the harness.
 import {randomUUID} from 'node:crypto';
 export const testOnly=true;
-const threshold=l=>100*l+10*l*(l-1);
+const threshold=l=>100*l+40*l*(l-1);
 const snapshot=(level,nodes=[])=>({apiVersion:1,catalogVersion:'talent-1',revision:0,serverNow:1792947599000,level,xp:threshold(level),nextXp:level===20?null:threshold(level+1),earnedPoints:level,spentPoints:nodes.reduce((sum,id)=>sum+[1,2,2,2,3][Number(id.at(-1))-1],0),unlockedBranches:[...new Set(nodes.map(n=>n.split('.')[0]))],nodes,milestones:nodes.length?['talent.trial.chosen',...Array.from({length:6},(_,i)=>`story.${i+1}.3.claimed`)]:[],primaryRole:null,showRoleIcon:true,daily:{vnDay:'2026-10-25',xp:0,eligibleSeconds:0},respec:null,rank:{}});
 const full=b=>[1,2,3,4,5].map(t=>`${b}.t${t}`);
 const retryReqId=randomUUID(),retryInstance=randomUUID();
@@ -10,8 +10,8 @@ export const fixtureV1={testOnly:true,zero:snapshot(0),trial:{...snapshot(1),unl
   dual:snapshot(20,[...full('craft'),...full('trade')]),unspent:snapshot(20),missingGate:snapshot(10),
   xp719:{...snapshot(20),daily:{vnDay:'2026-10-25',xp:719,eligibleSeconds:14340}},
   midnight:{fromMs:Date.parse('2026-10-25T16:59:00Z'),toMs:Date.parse('2026-10-25T17:01:00Z')},
-  pending:{...snapshot(10,full('craft')),respec:{id:randomUUID(),requestedAt:0,readyAt:604800000,fee:30000}},
-  ready:{...snapshot(10,full('craft')),serverNow:604800001,respec:{id:randomUUID(),requestedAt:0,readyAt:604800000,fee:30000}},
+  pending:{...snapshot(10,full('craft')),respec:{fee:30000,lastAppliedAt:0}},
+  ready:{...snapshot(10,full('craft')),serverNow:604800001,respec:{fee:30000,lastAppliedAt:0}},
   roster:{catalogVersion:'talent-1',rank:'expert',members:['trade','drive','craft','social'].map(roleId=>({accountId:randomUUID(),roleId,revision:3,nodes:full(roleId),modifiers:{[`role.${roleId}`]:true},rank:'expert',catalogVersion:'talent-1'}))},
   NPCpractice:{humans:2,npcs:2},serviceAbsent:{},retry:{first:retryBody,same:structuredClone(retryBody),changed:{...retryBody,expectedRevision:4}},
   vi_en_large_text:{vi:'Có 60 giây để tìm người thay cùng bảng.',en:'Find a replacement in the same bracket within 60 seconds.'}};

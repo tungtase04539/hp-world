@@ -45,7 +45,7 @@ for(const def of missionDefinitions)for(const count of [1,2,3,4])test(`${def.id}
   await steps(h,ctx,def);h.advance(def.durationMs);
   const done=await h.tx(q=>ctx.mod.action(q,ctx.ids[0],{instanceId:ctx.s.id,actionId:'finish'}));
   assert.equal(done.state,'completed');assert.equal(h.data.observed.length,count);
-  for(const fact of h.data.observed)assert.equal(fact.bonusPct,count===4?25:0);
+  for(const fact of h.data.observed)assert.equal(fact.bonusPct,count===4?100:0);
   assert.equal(h.data.awards.length,count===4?4:0);
   for(const a of h.data.awards){assert.equal(a.merit,12);assert.equal(a.points,6);}
   await assert.rejects(h.tx(q=>ctx.mod.action(q,ctx.ids[0],{instanceId:ctx.s.id,actionId:'finish'})),/active_session/);
@@ -150,15 +150,15 @@ test('terminal finish at VN midnight retains source intervals and canonical comp
   for(const fact of h.data.observed){assert.ok(fact.fromMs<Date.parse('2026-10-25T17:00:00Z'));assert.ok(fact.toMs>Date.parse('2026-10-25T17:00:00Z'));assert.equal(fact.sourceId,`completion:${ctx.s.id}:${fact.accountId}`);}
   const before=h.data.observed.length;
   await assert.rejects(h.tx(q=>ctx.mod.action(q,ctx.ids[0],{instanceId:ctx.s.id,actionId:'finish'})),/active_session/);
-  assert.equal(h.data.observed.length,before); // Actual receipt retry/720 cap belong to CORE integration.
+  assert.equal(h.data.observed.length,before); // Actual receipt retry/daily accounting belong to CORE integration.
 });
-for(const def of missionDefinitions)for(const count of [2,3])test(`${def.id}: ordinary ${count}-human variant has base merit and no bonus`,async()=>{
+for(const def of missionDefinitions)for(const count of [2,3])test(`${def.id}: ordinary ${count}-human variant has base merit and the group/guild XP bonus`,async()=>{
   const h=groupHarness(),ctx=await start(h,def,count,false);
   assert.equal(ctx.s.practice,false);assert.equal(ctx.s.variant,count===2?'small':'trio');
   await steps(h,ctx,def);h.advance(def.durationMs);
   await h.tx(q=>ctx.mod.action(q,ctx.ids[0],{instanceId:ctx.s.id,actionId:'finish'}));
   assert.equal(h.data.awards.length,count);for(const award of h.data.awards){assert.equal(award.merit,10);assert.equal(award.points,5);}
-  for(const fact of h.data.observed)assert.equal(fact.bonusPct,0);
+  for(const fact of h.data.observed)assert.equal(fact.bonusPct,count===2?45:60);
 });
 test('checkpoint water/walk separation, speed and epoch are checked beyond a positive service ACK',()=>{
   const step=missionDefinitions[1].steps[0],position={epoch:5,room:null};

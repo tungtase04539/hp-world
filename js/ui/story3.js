@@ -1,4 +1,3 @@
-import {storyStrings as talentStoryStrings} from '../../content/talent/story/strings.js';
 import { cdeImage } from './cde_art.js';
 import { createStoryPresence, storyBranches, storyBranchOption, storyTargets, storyPlayable } from '../shared/story3.js';
 import { questNpcPublicPoints } from '../quest_mapbridge.js';
@@ -136,11 +135,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (p?.status === 'done' || p?.status === 'claimed') {
       append('p', tr('Cảnh đã hoàn thành.', 'Scene complete.'));
       if (p.status === 'done') button(tr('Nhận thưởng', 'Claim reward'), () => act('claim', q), 'claim');
-      for(const overlay of ctx.quest3Content.talentStoryOverlay?.overlays||[]){
-        if(overlay.questId===q.id&&overlay.afterStepId==='closing'){
-          const entry=talentStoryStrings[overlay.textKey];if(entry)append('p',text(entry));
-        }
-      }
+
       const next = available.find(x => !done().includes(x.id));
       if (next) button(tr('Cảnh tiếp theo', 'Next scene'), () => { selectedId = next.id; render(); }, 'next');
       return;

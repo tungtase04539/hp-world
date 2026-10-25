@@ -10,12 +10,12 @@ export const nodesA = freeze([
     "requires": [],
     "milestone": "talent.trial.chosen",
     "name": {
-      "vi": "Nhớ giá",
-      "en": "Know the prices"
+      "vi": "Thuộc giá chợ",
+      "en": "Know the Market"
     },
     "description": {
-      "vi": "Nhìn một lượt là nhớ giá vốn.",
-      "en": "Keep ingredient costs at hand."
+      "vi": "Liếc qua là biết giá vốn và hàng còn của tối đa 8 món.",
+      "en": "One glance shows cost and stock for up to 8 items."
     },
     "effects": [
       {
@@ -37,12 +37,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.2.3.claimed",
     "name": {
-      "vi": "Sắp hàng gọn",
-      "en": "A tidy counter"
+      "vi": "Quầy gọn tay",
+      "en": "Tidy Counter"
     },
     "description": {
-      "vi": "Đỡ mất công tìm món khách gọi.",
-      "en": "Find orders faster."
+      "vi": "Khách gọi là có, mỗi đơn soạn 3,2 s thay vì 4 s.",
+      "en": "Orders come together in 3.2 s instead of 4."
     },
     "effects": [
       {
@@ -64,12 +64,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.3.3.claimed",
     "name": {
-      "vi": "Đủ phần đủ món",
-      "en": "Every portion ready"
+      "vi": "Liệu phần trước",
+      "en": "Prep the Shift"
     },
     "description": {
-      "vi": "Đếm trước phần cần cho buổi bán.",
-      "en": "Plan portions for a shift."
+      "vi": "Tính sẵn tới 10 phần cho buổi bán thay vì 5, nguyên liệu vẫn mua đúng giá.",
+      "en": "Plan up to 10 portions per shift instead of 5; ingredients cost the same."
     },
     "effects": [
       {
@@ -91,12 +91,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.4.3.claimed",
     "name": {
-      "vi": "Khách quen ghé lại",
-      "en": "Familiar faces"
+      "vi": "Nhớ mặt khách quen",
+      "en": "Familiar Faces"
     },
     "description": {
-      "vi": "Nhớ đúng món người ta thường gọi.",
-      "en": "Remember a regular's order."
+      "vi": "Khách quen chịu đợi lâu hơn: giữ đơn 50 s thay vì 40 s.",
+      "en": "Regulars wait a bit longer for their order — 50 s instead of 40."
     },
     "effects": [
       {
@@ -118,12 +118,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.6.3.claimed",
     "name": {
-      "vi": "Hai quán một tay",
-      "en": "Two counters, one owner"
+      "vi": "Hai quán một chủ",
+      "en": "Two Stalls, One Owner"
     },
     "description": {
-      "vi": "Trông hai quán mà không lẫn đơn.",
-      "en": "Run two counters with one ledger."
+      "vi": "Trông cùng lúc 2 quán, chung một trần 18.000 đ mỗi ngày.",
+      "en": "Run 2 stalls at once, sharing one 18,000 đ daily cap."
     },
     "effects": [
       {
@@ -144,12 +144,12 @@ export const nodesA = freeze([
     "requires": [],
     "milestone": "talent.trial.chosen",
     "name": {
-      "vi": "Thuộc đường",
-      "en": "Know the route"
+      "vi": "Thuộc đường phố",
+      "en": "Know the Streets"
     },
     "description": {
-      "vi": "Xem được chỗ đón trước khi đi.",
-      "en": "Preview the pickup."
+      "vi": "Thấy trước 3 chặng tới thay vì 1, đường nào vẫn đi đường ấy.",
+      "en": "See the next 3 legs instead of 1 — no shortcuts, just a heads-up."
     },
     "effects": [
       {
@@ -171,12 +171,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.2.3.claimed",
     "name": {
-      "vi": "Dừng vừa chỗ",
-      "en": "A neat stop"
+      "vi": "Tấp vừa chỗ",
+      "en": "Clean Pull-over"
     },
     "description": {
-      "vi": "Đỗ sát hơn, khách lên dễ hơn.",
-      "en": "Make boarding easier."
+      "vi": "Điểm đón rộng ra từ 2 m lên 2,5 m, vẫn chỉ sát lề cho phép.",
+      "en": "The pickup zone widens from 2 m to 2.5 m, curbside only."
     },
     "effects": [
       {
@@ -199,11 +199,11 @@ export const nodesA = freeze([
     "milestone": "story.3.3.claimed",
     "name": {
       "vi": "Êm tay ga",
-      "en": "A steady throttle"
+      "en": "Steady Throttle"
     },
     "description": {
-      "vi": "Qua khúc cua đỡ giật tay.",
-      "en": "Smooth out a turn."
+      "vi": "Trong sân thi xe lấy lại thăng bằng nhanh hơn 20%, ra phố chỉ êm tay chứ không nhanh hơn.",
+      "en": "On the track you recover 20% faster; in town it just feels smoother, not quicker."
     },
     "effects": [
       {
@@ -226,11 +226,11 @@ export const nodesA = freeze([
     "milestone": "story.4.3.claimed",
     "name": {
       "vi": "Buộc hàng chắc",
-      "en": "Secure the load"
+      "en": "Tie It Down"
     },
     "description": {
-      "vi": "Chuyến gập ghềnh vẫn giữ được hàng.",
-      "en": "Keep cargo steady."
+      "vi": "Qua ổ gà hàng vẫn yên, chịu xóc thêm 25%, còn luật đường thì vẫn phải theo.",
+      "en": "Cargo takes 25% more bumps before it shifts; traffic rules still apply."
     },
     "effects": [
       {
@@ -252,12 +252,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.6.3.claimed",
     "name": {
-      "vi": "Đầu tổ xe",
-      "en": "Ride coordinator"
+      "vi": "Trưởng tổ xe",
+      "en": "Crew Lead"
     },
     "description": {
-      "vi": "Chia chuyến cho cả tổ.",
-      "en": "Dispatch a small riding team."
+      "vi": "Lập tổ 2–4 người lái, chia nhau tối đa 4 phiếu chuyến.",
+      "en": "Form a crew of 2–4 riders and share up to 4 open runs."
     },
     "effects": [
       {
@@ -278,12 +278,12 @@ export const nodesA = freeze([
     "requires": [],
     "milestone": "talent.trial.chosen",
     "name": {
-      "vi": "Soạn sẵn đồ",
-      "en": "Mise en place"
+      "vi": "Bày sẵn đồ",
+      "en": "Everything in Place"
     },
     "description": {
-      "vi": "Bày đủ thứ rồi mới bắt tay làm.",
-      "en": "Set out what the recipe needs."
+      "vi": "Thấy trước 3 bước kế và biết đủ nguyên liệu chưa rồi mới nổi lửa.",
+      "en": "See the next 3 steps and check your ingredients before the fire goes on."
     },
     "effects": [
       {
@@ -305,12 +305,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.2.3.claimed",
     "name": {
-      "vi": "Đúng lửa",
-      "en": "Just enough heat"
+      "vi": "Canh lửa",
+      "en": "Watch the Flame"
     },
     "description": {
-      "vi": "Dễ bắt đúng lúc nhấc nồi.",
-      "en": "Catch the right cooking moment."
+      "vi": "Nhấc nồi dễ trúng lúc hơn: ±200 ms nới thành ±240 ms.",
+      "en": "Cooking timing loosens from ±200 ms to ±240 ms."
     },
     "effects": [
       {
@@ -332,12 +332,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.3.3.claimed",
     "name": {
-      "vi": "Khéo đường tay",
-      "en": "A careful hand"
+      "vi": "Đường tay khéo",
+      "en": "Light Touch"
     },
     "description": {
-      "vi": "Chỉnh món đồ vừa mắt hơn.",
-      "en": "Place each piece with care."
+      "vi": "Lệch một chút vẫn đẹp: sai số cho phép từ 8 mm lên 10 mm.",
+      "en": "Craft pieces can sit 10 mm off instead of 8 and still look right."
     },
     "effects": [
       {
@@ -359,12 +359,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.4.3.claimed",
     "name": {
-      "vi": "Nấu liền tay",
-      "en": "Keep the stove going"
+      "vi": "Nấu cả mẻ",
+      "en": "Full Batch"
     },
     "description": {
-      "vi": "Chia thao tác để cả mẻ cùng nóng.",
-      "en": "Prepare a batch together."
+      "vi": "Mỗi mẻ được 5 phần thay vì 4, phần nào tốn nguyên liệu phần ấy.",
+      "en": "Cook 5 portions per batch instead of 4; each still uses its own ingredients."
     },
     "effects": [
       {
@@ -386,12 +386,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.6.3.claimed",
     "name": {
-      "vi": "Chủ bếp phố",
-      "en": "Neighborhood cook"
+      "vi": "Bếp chính của phố",
+      "en": "Street Kitchen"
     },
     "description": {
-      "vi": "Nhận bữa đặt cho cả nhóm.",
-      "en": "Host a meal for a group."
+      "vi": "Nhận nấu mâm 4 suất cho cả nhóm hoặc rủ nhau làm đồ chung, mỗi lúc một mâm.",
+      "en": "Cook a 4-plate meal for the group or craft together, one meal at a time."
     },
     "effects": [
       {
@@ -413,11 +413,11 @@ export const nodesA = freeze([
     "milestone": "talent.trial.chosen",
     "name": {
       "vi": "Nhớ lời hẹn",
-      "en": "Keep an appointment"
+      "en": "Keep Your Word"
     },
     "description": {
-      "vi": "Ghi lại người và việc vừa hẹn.",
-      "en": "Keep track of a promise."
+      "vi": "Sổ hẹn ghi được tối đa 4 người trong phố, hẹn gì khỏi quên.",
+      "en": "Your date book holds up to 4 neighbors and what you promised them."
     },
     "effects": [
       {
@@ -439,12 +439,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.2.3.claimed",
     "name": {
-      "vi": "Nói vừa ý",
-      "en": "Find the right words"
+      "vi": "Ăn nói vừa ý",
+      "en": "The Right Words"
     },
     "description": {
-      "vi": "Có thêm lúc để cân nhắc câu trả lời.",
-      "en": "Take a moment before replying."
+      "vi": "Bài trò chuyện cho nghĩ 25 s thay vì 20 s, còn truyện thường không bấm giờ.",
+      "en": "Get 25 s instead of 20 to pick a reply; regular story scenes stay untimed."
     },
     "effects": [
       {
@@ -466,12 +466,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.3.3.claimed",
     "name": {
-      "vi": "Mời cho đủ",
-      "en": "A place for everyone"
+      "vi": "Mời cho đủ mâm",
+      "en": "Room for One More"
     },
     "description": {
-      "vi": "Xếp khách cho đủ bàn.",
-      "en": "Seat the guests together."
+      "vi": "Viết được 5 thiệp thay vì 4, chỉ gửi người muốn đến.",
+      "en": "Send 5 invitations instead of 4 — only to people who want to come."
     },
     "effects": [
       {
@@ -493,12 +493,12 @@ export const nodesA = freeze([
     ],
     "milestone": "story.4.3.claimed",
     "name": {
-      "vi": "Gỡ chuyện khó",
-      "en": "Ease a tense moment"
+      "vi": "Chữa ngượng",
+      "en": "Smooth It Over"
     },
     "description": {
-      "vi": "Nhớ một lời hẹn khi cuộc nói chuyện lỡ nhịp.",
-      "en": "Recover a missed cue."
+      "vi": "Lỡ nhịp thì được nói lại một lần mỗi bài, cách nhau 120 s, lựa chọn cũ vẫn giữ.",
+      "en": "Retry one missed timed line per scene (120 s cooldown); past choices stay put."
     },
     "effects": [
       {
@@ -521,11 +521,11 @@ export const nodesA = freeze([
     "milestone": "story.6.3.claimed",
     "name": {
       "vi": "Người đứng ra",
-      "en": "Community host"
+      "en": "Community Host"
     },
     "description": {
-      "vi": "Gọi người, chia việc, đón khách.",
-      "en": "Bring a small gathering together."
+      "vi": "Gom 2–4 người lo một buổi gặp, đón tới 8 khách trong phố, mỗi lúc một buổi.",
+      "en": "Gather 2–4 players to host a get-together for up to 8 local guests, one at a time."
     },
     "effects": [
       {

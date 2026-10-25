@@ -1,3 +1,4 @@
+import {roleTitles} from '../../../../../js/shared/talent/text.js';
 // Catalog only: never infer entitlement from a displayed title.
 const rows = [
   ['trade','Chủ hai quán','Two-counter owner',['Đăng ký hai điểm','Soạn đơn','Bàn giao'],['Register two sites','Pack orders','Hand over']],
@@ -11,7 +12,7 @@ const rows = [
 ];
 export const roleDefinitions = Object.freeze(rows.map(([id,vi,en,steps,english]) => Object.freeze({
   id, roleId:id, branchId:id, nodeId:`${id}.t5`, effectKey:`role.${id}`,
-  catalogVersion:'talent-1', title:{vi,en}, bound:true, maxMembers:4,
+  catalogVersion:'talent-1', title:roleTitles[id]||{vi,en}, bound:true, maxMembers:4,
   wage:['drive','river','heritage'].includes(id), durationMs:600000,
   minDurationMs:['drive','river','heritage','social','arts'].includes(id)?600000:0,
   maxDurationMs:['social','arts'].includes(id)?900000:null,

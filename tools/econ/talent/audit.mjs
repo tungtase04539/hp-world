@@ -36,7 +36,7 @@ export const integrationCases=Object.freeze([
   'contract','crosspackage','race','restart','rls','erasure','online_four_roles_rank',
   'solo','missing_adapter','receipt_before_revision','req_reused','vn_midnight',
   'xp_overlap_719','workslot_overlap','quan_two_stalls','recipe_consumption',
-  'baseline_60s','respec_168h','rank_floor_after_respec','lite_full_zero_js'
+  'baseline_60s','respec_immediate','rank_floor_after_respec','lite_full_zero_js'
 ]);
 export async function runIntegration(adapter) {
   if(!adapter || typeof adapter.runCase!=='function')return {
