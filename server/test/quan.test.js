@@ -1,0 +1,42 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createDb} from '../src/db/db.js';
+import {migrate} from '../src/db/migrate.js';
+import {createQuan} from '../src/game/quan.js';
+import {cleanQuanName,inQuanZone} from '../../js/shared/quan.js';
+
+test('quán: vị trí, sổ cái, giới hạn và phát lại cùng mã',async t=>{
+ const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const ids=[];for(const name of ['A','B']){const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;ids.push(id);await db.query("INSERT INTO characters(account_id,nickname,discriminator,display_name) VALUES($1,$2,1234,$3)",[id,name,name+'#1234']);await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[id,'fixture:'+id]);}
+ let clock=Date.UTC(2026,9,25,8),where=new Map(ids.map((id,i)=>[id,{x:-1060+i,z:210+i*5,at:clock}]));
+ const svc=createQuan({db,now:()=>clock,position:async id=>where.get(id)}),[a,b]=ids;
+ const cmd=(kind,extra={})=>({requestId:crypto.randomUUID(),kind,...extra});
+ assert.equal(cleanQuanName('Starbucks'),null);assert.equal(cleanQuanName('Quán địt'),null);assert.equal(cleanQuanName('Quán đ i t'),null);assert.equal(cleanQuanName('Các món ngon'),'Các món ngon');assert.equal(cleanQuanName('Đi Tiếp'),'Đi Tiếp');assert.equal(inQuanZone(-1060,210),true);assert.equal(inQuanZone(-1060,200),false);
+ await assert.rejects(svc.command(a,cmd('open',{name:'Quán Nhà Mình',dishId:'che',x:0})),/bad_request/);
+ const open=cmd('open',{name:'Quán Nhà Mình',dishId:'che'});await svc.command(a,open);await svc.command(a,open);
+ await assert.rejects(svc.command(a,{...open,name:'Quán Khác'}),/idempotency_conflict/);
+ await svc.command(b,cmd('open',{name:'Gánh Bên Chợ',dishId:'banh_mi_cay'}));
+ const ing=cmd('ingredients',{quantity:5});await svc.command(a,ing);await svc.command(a,ing);
+ await svc.command(a,cmd('cook',{quantity:3}));
+ await assert.rejects(svc.command(b,cmd('buy',{sellerId:a,quantity:1,price:1})),/bad_request/);
+ const buy=cmd('buy',{sellerId:a,quantity:1});const replays=await Promise.all(Array.from({length:4},()=>svc.command(b,buy)));assert.ok(replays.every(r=>r.cost===2500));await svc.command(b,buy);
+ assert.equal((await svc.state(a)).stall.stock,2);assert.equal((await svc.state(b)).food[0].quantity,1);
+ assert.equal(Number((await db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[b])).balance),97500);
+ await svc.command(b,cmd('eat',{dishId:'che'}));
+ await assert.rejects(svc.command(b,cmd('eat',{dishId:'che'})),/no_food/);
+ const npc=cmd('npc');await svc.command(a,npc);await svc.command(a,npc);
+ await assert.rejects(svc.command(a,cmd('npc')),/npc_wait/);
+ await svc.command(a,cmd('take'));assert.equal((await svc.state(a)).food[0].quantity,1);
+ assert.equal(Number((await db.one('SELECT earned FROM player_quan_daily WHERE account_id=$1',[a])).earned),4300);
+ assert.equal((await db.one("SELECT count(*)::int AS n FROM wallet_ledger WHERE source LIKE 'quan_%' AND account_id=$1",[a])).n,3);
+ await db.query('UPDATE player_quan SET stock=1,last_npc_at=NULL WHERE account_id=$1',[a]);
+ await db.query('UPDATE player_quan_daily SET earned=30000 WHERE account_id=$1',[a]);
+ await assert.rejects(svc.command(a,cmd('npc')),/daily_cap/);
+ await assert.rejects(svc.command(b,cmd('buy',{sellerId:a,quantity:1})),/daily_cap/);
+ await db.query('UPDATE wallet_ledger SET balance=0 WHERE id=(SELECT max(id) FROM wallet_ledger WHERE account_id=$1)',[b]);
+ await assert.rejects(svc.command(b,cmd('ingredients',{quantity:1})),/insufficient_funds/);
+ where.set(a,{x:-1060,z:200,at:clock});
+ await assert.rejects(svc.command(a,cmd('open',{name:'Quán Nhà Mình',dishId:'che'})),/place_invalid/);
+ await db.query('DELETE FROM accounts WHERE id=$1',[a]);
+ for(const table of ['player_quan','player_quan_daily','player_quan_food','player_quan_receipts'])assert.equal((await db.one(`SELECT count(*)::int AS n FROM ${table} WHERE account_id=$1`,[a])).n,0);
+});

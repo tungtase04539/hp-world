@@ -33,6 +33,7 @@ import { initGameHUD } from './ui/game-hud.js';
 import { initPhone } from './phone/registry.js';
 import { installPhoneApps } from './phone/apps.js';
 import { registerWallet } from './phone/wallet.js';
+import { registerQuanPhone,initQuanWorld } from './phone/quan.js';
 import { registerMessages } from './phone/messages.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
@@ -795,6 +796,7 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
   scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam,
+  openFoodMinigame:openMinigame, completeFood:quests.completeFood,
   dismountNow: () => { if (!dismount()) forceDismount(); },
   vehicleApi: {
     cosmetic: cosmeticVehicle, remove: removeVehicle,
@@ -815,6 +817,8 @@ const gameCtx = {
 initPhone({ game: gameCtx, keys: releaseKeys });
 installPhoneApps();
 registerWallet(registerPhoneApp);
+registerQuanPhone(registerPhoneApp);
+initQuanWorld(gameCtx);
 registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);
 gameCtx.clubVoice={join:result=>net?.voice?.joinClub(result)};

@@ -1,0 +1,13 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Quán QA</title>
+<link rel="stylesheet" href="/css/uikit.css"><link rel="stylesheet" href="/css/quan.css"><style>body{margin:0;background:linear-gradient(145deg,#1d5558,#0b272c);font:16px 'Be Vietnam Pro',sans-serif;color:#fff3db}.wrap{max-width:480px;margin:12px auto;padding:18px;background:#092a2e;border-radius:22px;min-height:600px;box-shadow:0 20px 50px #0006}@media(max-width:520px){.wrap{margin:0;min-height:100vh;border-radius:0}}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js"}}</script></head><body><main class="wrap pc-kit"><div id="app"></div></main><script type="module">
+import {createQuanApp} from '/js/phone/quan.js';
+import * as THREE from 'three';
+const params=new URLSearchParams(location.search),id=params.get('id'),solo=params.has('solo');
+const endpoint='http://127.0.0.1:10021';
+const net={online:!solo,quan:async body=>{const r=await fetch(endpoint+(body?'/command':'/state')+'?id='+id,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+id},...(body?{body:JSON.stringify(body)}:{})});return r.json();}};
+const scene=new THREE.Scene(),game={scene,surfaceY:()=>0,pState:{pos:{x:-1060,z:id?.endsWith('1')?216:210}}};
+// Fixture IDs map to the two legal points; the first stall is at the central marker.
+if(params.get('slot')==='2'){game.pState.pos.x=-1059;game.pState.pos.z=215;}
+const app=createQuanApp();app.mount(document.getElementById('app'),{lang:'vi',solo,net,game});window.quanQa={app,game,net};
+</script></body></html>
