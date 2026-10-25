@@ -169,7 +169,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     if (line.ref != null) byRef.set(line.ref, line);
     while (ring.length > POLICY.RING) { const old = ring.shift(); if (byRef.get(old.ref) === old) byRef.delete(old.ref); }
     // D2: only report snapshots persist player words. Ordinary chat stays in RAM.
-    if (!config?.demoReportOnly) pending.push(line);
+    if (!config?.demoReportOnly && !line.home) pending.push(line); // Private home audience stays in bounded RAM; reports persist snapshots.
     return line;
   }
   function newRef() { const r = nextRef >>> 0 || 1; nextRef = (r + 1) >>> 0 || 1; return r; }
@@ -222,6 +222,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   // migration 063; a row written before 063 has none → the old, channel-agnostic answer).
   function insider(line, reporterId) {
     if (!line) return false;
+    if (line.home) return reporterId != null && line.home.recipients.includes(reporterId);
     if (line.channel === CHANNEL.SAY || line.channel === CHANNEL.SYSTEM) return true;
     if (line.channel === CHANNEL.DM) return reporterId != null && line.toAccount != null && String(line.toAccount) === String(reporterId);
     if (line.channel === CHANNEL.BENCH) {
@@ -240,7 +241,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   //   BENCH anchor          → lines of that bench in the window.
   // Another person's DM/BENCH lines never reach the snapshot, whether they live in the ring or in chat_log.
   async function context(targetId, chatRef, reporterId, reporterChan = null) {
-    const raw = await lineByRef(chatRef);
+    const raw = chatRef ? await lineByRef(chatRef) : ring.findLast(l => l.home && l.accountId === targetId && insider(l, reporterId));
     // reporterId null = the filter / self-harm report on the target's OWN line: the system saw it, so it anchors even on
     // DM/BENCH and a DM anchor shows the pair with its recipient (Opus sửa: thiếu thì báo cáo tự động về một tin riêng
     // bị lọc không chứa chính dòng đó — chủ dự án không đọc được)
@@ -249,6 +250,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const other = sys && anchor && anchor.channel === CHANNEL.DM ? anchor.toAccount : reporterId;
     const T = anchor ? anchor.at : now();
     const W = config?.demoReportOnly ? 30000 : POLICY.CONTEXT_WINDOW_MS;
+    const isHome = !!anchor?.home;
     const isDm = !!anchor && anchor.channel === CHANNEL.DM;
     const isBench = !!anchor && anchor.channel === CHANNEL.BENCH;
     // Đợt 2 (§0.1 "Kênh"): the game channel a report context belongs to — the anchor's line when it is known, else the
@@ -259,10 +261,13 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const pairDm = (l) => !!other && l.channel === CHANNEL.DM && l.toAccount != null
       && ((String(l.accountId) === String(other) && String(l.toAccount) === String(targetId))
         || (String(l.accountId) === String(targetId) && String(l.toAccount) === String(other)));
-    const saySys = (l) => l.channel === CHANNEL.SAY || l.channel === CHANNEL.SYSTEM;
+    const saySys = (l) => !l.home && (l.channel === CHANNEL.SAY || l.channel === CHANNEL.SYSTEM);
     let lines = [];
     let center = null;
-    if (isDm) {
+    if (isHome) {
+      lines = ring.filter(l => l.home?.owner === anchor.home.owner && Math.abs(l.at - T) <= W
+        && (sys || insider(l, reporterId)));
+    } else if (isDm) {
       // the last N DMs between the two — no time window: a private conversation is judged as a whole
       lines = ring.filter(pairDm);
       if (db) {
@@ -316,7 +321,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       }
     }
     let rel;
-    if (isDm || isBench) rel = lines;
+    if (isHome || isDm || isBench) rel = lines;
     else {
       const R2 = POLICY.CONTEXT_RADIUS_M ** 2;
       rel = lines.filter((l) => sameSayChan(l)
@@ -542,6 +547,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     for (let i = ring.length - 1; i >= 0; i--) {
       const l = ring[i];
       if (t - l.at > POLICY.EVIDENCE_MS) break;
+      if (l.home) { if (fresh(l)) return l; continue; }
       if (l.channel !== CHANNEL.SAY) continue;
       if (fresh(l) && Number.isFinite(l.x) && (l.x - p.x) ** 2 + (l.z - p.z) ** 2 <= R2) return l;
     }
@@ -638,6 +644,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       x: ctx ? (ctx.x ?? null) : pos?.x, z: ctx ? (ctx.z ?? null) : pos?.z,
       toAccount: channel === CHANNEL.DM ? (ctx?.toAccount ?? null) : null,
       bench: channel === CHANNEL.BENCH ? (ctx?.bench ?? null) : null,
+      home: ctx?.home ? {owner:ctx.home.owner,recipients:[session.accountId]} : null,
     };
     record(line);
     flagReport(session, line, analysis).catch(() => {});
@@ -679,7 +686,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const chat = {
     POLICY,
 
-    // ctx = { toAccount, bench, x, z } for the Đợt 1 channels (DM: x/z null; BENCH: seat coordinates). Absent = SAY.
+    // ctx = { home: { owner, recipients }, toAccount, bench, x, z } for the Đợt 1 channels (DM: x/z null; BENCH: seat coordinates). Absent = SAY.
     async handle(session, channel, text, ctx = null) {
       const acc = session?.accountId;
       if (!acc) return reject('no_account', CHAT_CODE.BLOCKED);
@@ -696,6 +703,8 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (channel !== CHANNEL.SAY && channel !== CHANNEL.BENCH && channel !== CHANNEL.DM) return reject('channel', CHAT_CODE.CHANNEL);
       if (channel !== CHANNEL.SAY && ((Number(session.caps) || 0) & CAPS.SOCIAL1) === 0) return reject('channel', CHAT_CODE.CHANNEL);
       const t = now();
+      // A stale street UI/WS packet from an interior cannot create undelivered street evidence.
+      if (channel === CHANNEL.SAY && !ctx?.home && (session.entity?.homeUntil || 0) > t) return reject('channel', CHAT_CODE.CHANNEL);
       const banLeft = remaining(acc, 'ban', t);
       if (banLeft > 0) return reject('banned', CHAT_CODE.MUTED, Math.min(banLeft, 0x7fffffff));
       // analyse BEFORE the mute gate: a self-harm line from a muted player still gets the support line and the report
@@ -769,6 +778,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         flagged: f.flag, shadow, x: ctx ? (ctx.x ?? null) : pos?.x, z: ctx ? (ctx.z ?? null) : pos?.z,
         toAccount: channel === CHANNEL.DM ? (ctx?.toAccount ?? null) : null,
         bench: channel === CHANNEL.BENCH ? (ctx?.bench ?? null) : null,
+        home: ctx?.home ? {owner:ctx.home.owner,recipients:shadow ? [acc] : [...ctx.home.recipients]} : null,
       };
       record(line);
       m?.msgs.inc(1, { action: f.action });
@@ -815,7 +825,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (target == null) {
         const line = chatRef ? await lineByRef(chatRef >>> 0) : null;
         if (!line || line.accountId == null || !insider(line, rep)
-          || (line.channel !== CHANNEL.DM && line.channel !== CHANNEL.BENCH)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
+          || (!line.home && line.channel !== CHANNEL.DM && line.channel !== CHANNEL.BENCH)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
         target = line.accountId;
         if (target === rep) return { ok: false, code: REPORT_CODE.SELF };
         if (!isUuid(target)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
@@ -981,7 +991,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       for (let i = ring.length - 1; i >= 0 && out.length < limit; i--) {
         const l = ring[i];
         if (l.seq <= since) break;
-        if (l.channel === CHANNEL.DM || l.channel === CHANNEL.BENCH || l.channel === CHANNEL.DM_SELF) continue;
+        if (l.home || l.channel === CHANNEL.DM || l.channel === CHANNEL.BENCH || l.channel === CHANNEL.DM_SELF) continue;
         out.push(l);
       }
       return out.reverse();

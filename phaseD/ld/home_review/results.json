@@ -1,0 +1,55 @@
+{
+  "errors": [],
+  "checks": [
+    "D1 paid furniture purchase from phone wallet",
+    "grid placement and rotation persist",
+    "two real authenticated WS sessions join through Contacts and see each other",
+    "moderated proximity chat between two clients",
+    "chair seating server-confirmed",
+    "owner block ejects guest and revokes next admission",
+    "exit returns immediately and delayed movement cannot reopen the room",
+    "interior E cannot mount a street vehicle parked at the return position",
+    "all six furniture pieces and nine residents stay inside the low-tier room budget",
+    "real game solo saves locally, reopens furniture, hides guest/chat controls",
+    "solo furniture survives a fresh document on the same origin"
+  ],
+  "screens": [
+    "online-owner.png",
+    "online-guest-mobile.png",
+    "solo-main.png"
+  ],
+  "render": {
+    "tier": 1,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "calls": 25,
+    "triangles": 288,
+    "enterMs": 30.299999952316284
+  },
+  "entryState": {
+    "active": true,
+    "toast": "✓ Tượng đài Lê Chân sẵn sàng",
+    "home": "<section class=\"homeRoom pc-kit\" aria-label=\"Trong nhà\"><div class=\"homeControls\"><h2>Nhà của tôi</h2><p>Lưới 12 × 10 · Đi từng ô, bước lên ghế để ngồi. Cửa ra luôn để trống.</p><div class=\"homeRow\"><button class=\"pc-btn\" type=\"button\">Ra phố</button><button class=\"pc-btn\" type=\"button\">←</button><b"
+  },
+  "solo": {
+    "tier": 1,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "enterMs": 4.299999952316284,
+    "doors": 80,
+    "layout": [
+      {
+        "item": "home_chair",
+        "x": 2,
+        "z": 2,
+        "rotation": 0
+      }
+    ],
+    "calls": 19,
+    "triangles": 216
+  },
+  "maxScene": {
+    "tier": 1,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "calls": 67,
+    "triangles": 792
+  }
+}

@@ -1820,6 +1820,16 @@ function build(deps) {
 
       }catch{return {ok:false,error:'network'};}
     },
+    async home(path='',body,expectedAccount=session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live'||session.account?.id!==expectedAccount)return {ok:false,error:'offline'};
+        const token=await session.accessToken();
+        if(!token||session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const res=await fetch(cfg.http+'/v1/homes'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(1800)});
+        const data=await res.json();if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      }catch{return {ok:false,error:'network'};}
+    },
     async economy(method = 'GET', body, expectedAccount = session.account?.id) {
       try {
         if(mode !== 'online' || conn !== 'live') return {ok:false,error:'offline'};

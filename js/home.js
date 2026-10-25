@@ -1,0 +1,121 @@
+import { registerPhoneApp, closePhone } from './phone/registry.js';
+import { FURNITURE, HOME_ACCESS, validLayout } from './shared/home.js';
+import { createHomeScene } from './home_scene.js';
+import { addInteraction } from './gamehooks.js';
+import { rbData } from './rbdata.js';
+const KEY='hp3d.home.solo.v1';
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+const button=(root,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button';b.onclick=async e=>{try{await fn(e);}catch(error){const status=el('p',errors[error.message]||error.message);status.setAttribute('role','alert');root.append(status);}};root.append(b);return b;};
+const errors={home_private:'Nhà đang khoá hoặc chưa cấp quyền.',home_full:'Nhà đã đủ khách. Thử lại sau nhé.',host_offline:'Chủ nhà chưa ở nhà.',not_in_home:'Bạn đã rời nhà hoặc được chủ nhà mời ra.',revision_conflict:'Bố trí đã thay đổi. Hãy mở lại để tải bản mới.',bad_layout:'Ô đặt bị trùng, chắn cửa hoặc nằm ngoài lưới.',occupied:'Ô này có đồ đạc.',seat_taken:'Ghế đã có người ngồi.',too_far:'Mỗi bước đi tối đa 3 ô.',network:'Chưa liên lạc được máy chủ. Hãy thử lại.',session_required:'Hãy chờ kết nối vào phố.',preset_only:'Tài khoản đang dùng câu soạn sẵn. Bấm Chào nhanh để gửi lời chào nhé.',rate_limited:'Gửi chậm lại một chút nhé.'};
+export function initHome(game) {
+  const link=el('link');link.rel='stylesheet';link.href='css/home.css';document.head.append(link);
+  let room=null,view=null,overlay=null,pollTimer=null,busy=false,pending=null,account=null,online=false,solo=null,selected=FURNITURE[0].id,rotation=0,epoch=0,entering=false,appMount=0;
+  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>view?.render(r),hasHome:()=>true,enter,leave};game.home=api;
+  function loadSolo(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&validLayout(s.layout,s.items)&&Array.isArray(s.items)&&s.items.every(i=>FURNITURE.some(f=>f.id===i)))return s;}catch{}
+    return {account_id:'solo',layout:[],items:[],revision:0,access:'locked',guest_limit:0};}
+  const saveSolo=()=>localStorage.setItem(KEY,JSON.stringify(solo));
+  async function call(path,body){if(!online)return null;if(game.net?.economyAccountId?.()!==account)throw Error('account_changed');const r=await game.net.home(path,body,account);if(!r.ok)throw Error(r.error);return r.data;}
+  function notice(e){game.ui.toast(errors[e.message]||`Chưa thực hiện được: ${e.message}`);}
+  async function mutate(body){
+    if(busy)return false;busy=true;
+    try{
+      if(online){if(pending&&JSON.stringify(pending.intent)!==JSON.stringify(body))throw Error('Hãy thử lại thao tác đang chờ trước.');pending??={intent:body,body:{...body,requestId:crypto.randomUUID()}};await call('/edit',pending.body);pending=null;}
+      else {if(body.action==='layout'){if(!validLayout(body.layout,solo.items))throw Error('bad_layout');solo.layout=body.layout;solo.revision++;if(room?.owner==='solo'){room.layout=solo.layout;room.revision=solo.revision;for(const p of room.people)p.seat=null;view?.update(room);refreshPeople();}}saveSolo();}
+      return true;
+    }catch(e){if(e.message!=='network')pending=null;notice(e);return false;}finally{busy=false;}
+  }
+  async function enter(target={}){
+    if(room||entering)return;entering=true;const token=++epoch;
+    online=!!game.net?.online;account=online?game.net.economyAccountId():null;pending=null;
+    try{
+      const started=performance.now();
+      if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch)return;room=result;}
+      else {solo=loadSolo();room={owner:'solo',layout:solo.layout,revision:solo.revision,people:[{account_id:'solo',display_name:'Bạn',x:0,z:0,seat:null}],messages:[],guestLimit:0};}
+      if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);mountRoom();
+      api.enterMs=performance.now()-started;
+      if(online)pollTimer=setInterval(poll,1000);
+    }catch(e){if(token===epoch){room=null;view?.dispose();view=null;notice(e);}}finally{if(token===epoch)entering=false;}
+  }
+  async function leave(){
+    ++epoch;entering=false;document.body.classList.remove('homeInside');const wasOnline=online,oldAccount=account;clearInterval(pollTimer);pollTimer=null;room=null;view?.dispose();view=null;overlay?.remove();overlay=null;game.releaseKeys?.();
+    if(wasOnline)await game.net?.home('/room',{action:'leave'},oldAccount);
+  }
+  let polling=false;
+  async function poll(){if(!room||polling)return;polling=true;const token=epoch;try{const r=await call('/room',{action:'poll'});if(!room||token!==epoch)return;room=r;view.update(room);refreshPeople();}catch(e){if(token===epoch){notice(e);await leave();}}finally{polling=false;}}
+  async function move(x,z){if(!room||busy)return;busy=true;const token=epoch;try{
+    if(online){const r=await call('/room',{action:'move',x,z});if(token!==epoch)return;room=r;}
+    else {const p=room.people[0];p.x=Math.max(0,Math.min(11,x));p.z=Math.max(0,Math.min(9,z));p.seat=null;for(const f of room.layout)if(f.x===p.x&&f.z===p.z&&FURNITURE.find(i=>i.id===f.item)?.seat)p.seat=f.item;}
+    view?.update(room);refreshPeople();
+  }catch(e){notice(e);}finally{busy=false;}}
+  let peopleHost,chatHost;
+  function refreshPeople(){if(!peopleHost||!room)return;peopleHost.replaceChildren();
+    const me=online?account:'solo';
+    for(const p of room.people){const row=el('div',undefined,'homeRow');row.append(el('span',`${p.display_name||'Bạn'} · ${p.seat?'đang ngồi':'đang đứng'}`));peopleHost.append(row);
+      if(room.owner===me&&p.account_id!==me)for(const [action,label] of [['kick','Mời ra'],['block','Chặn']])button(row,label,async()=>{if(await mutate({action,target:p.account_id}))await poll();});}
+    chatHost.replaceChildren();for(const m of room.messages||[])chatHost.append(el('p',`${m.name||'Bạn'}: ${m.text}`));
+  }
+  function mountRoom(){
+    document.body.classList.add('homeInside');
+    overlay=el('section',undefined,'homeRoom pc-kit');overlay.setAttribute('aria-label','Trong nhà');
+    const panel=el('div',undefined,'homeControls');overlay.append(panel);document.body.append(overlay);
+    panel.append(el('h2',room.owner===(online?account:'solo')?'Nhà của tôi':'Ghé nhà bạn'));
+    panel.append(el('p','Lưới 12 × 10 · Đi từng ô, bước lên ghế để ngồi. Cửa ra luôn để trống.'));
+    const row=el('div',undefined,'homeRow');panel.append(row);
+    button(row,'Ra phố',leave);button(row,'←',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x-1,p.z);});
+    button(row,'↑',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z-1);});
+    button(row,'↓',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z+1);});
+    button(row,'→',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x+1,p.z);});
+    peopleHost=el('div');chatHost=el('div',undefined,'homeChat');chatHost.setAttribute('aria-live','polite');panel.append(peopleHost,chatHost);
+    if(online){const form=el('form',undefined,'homeRow'),input=el('input',undefined,'pc-input');input.maxLength=240;input.placeholder='Chat gần trong nhà (6 ô)';input.setAttribute('aria-label','Tin nhắn trong nhà');form.append(input);const send=el('button','Gửi','pc-btn');send.type='submit';form.append(send);const say=async text=>{try{await call('/chat',{text});input.value='';await poll();}catch(err){notice(err);}};form.onsubmit=e=>{e.preventDefault();say(input.value);};button(form,'Chào nhanh',()=>say('Xin chào!'));panel.append(form);}
+    if(room.owner===(online?account:'solo'))button(row,'Trang trí',()=>import('./phone/registry.js').then(m=>m.openPhone('home')));
+    for(const type of ['keydown','keyup','pointerdown','pointermove','wheel'])panel.addEventListener(type,e=>e.stopPropagation());refreshPeople();
+  }
+  game.ui?.registerModal?.({blocking:true,isOpen:()=>!!room,close:leave});
+  registerPhoneApp({id:'home',title:{vi:'Nhà',en:'Home'},icon:'assets/uikit/icons/home.svg',order:9,solo:true,
+    unmount:()=>{appMount++;},mount:async(host,ctx)=>{
+      const mountId=++appMount;
+      online=!ctx.solo;account=online?game.net.economyAccountId():null;solo=online?null:loadSolo();
+      host.classList.add('homeApp');let state;
+      const status=el('p','Đang tải nhà…');host.append(status);
+      try{state=online?await call(''):solo;}catch(e){status.textContent=errors[e.message]||e.message;return;}
+      if(!status.isConnected)return;
+      function render(){if(mountId!==appMount)return;host.replaceChildren();host.append(el('h2','Nhà của tôi'),el('p','Một căn riêng luôn sẵn có. Không cần mua lô đất.'));
+        button(host,'Vào nhà',()=>enter());
+        if(doors.length)button(host,'Chỉ đường đến cửa căn hộ',async()=>{const p=game.pState.pos,door=doors.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b);(await import('./map2/index.js')).setDestination({...door,label:'Cửa căn hộ'});ctx.openApp('maps');});
+        if(online){button(host,'Mua đồ nội thất',()=>ctx.openApp('wallet'));for(const invite of state.invites||[])button(host,`Ghé nhà ${invite.display_name}`,()=>enter({target:invite.owner_id}));}
+        else host.append(el('p','Bản chơi một mình: lưu tại máy, nội thất thử tự do.'));
+        if(online){const access=el('select',undefined,'pc-input');access.setAttribute('aria-label','Quyền ghé nhà');for(const [i,label] of ['Chỉ bạn bè','Cả Hội','Ai cũng vào','Khoá'].entries()){const o=el('option',label);o.value=HOME_ACCESS[i];access.append(o);}access.value=state.access;
+          const limit=el('input',undefined,'pc-input');limit.type='number';limit.min=0;limit.max=8;limit.value=state.guest_limit;limit.setAttribute('aria-label','Số khách tối đa');host.append(access,limit);
+          button(host,'Lưu quyền',async()=>{if(await mutate({action:'settings',access:access.value,guestLimit:Number(limit.value)})){state=await call('');render();}});
+          for(const id of state.blocks||[])button(host,'Bỏ chặn '+id.slice(0,8),async()=>{if(await mutate({action:'unblock',target:id})){state=await call('');render();}});
+          host.append(el('p','Mời bạn qua Danh bạ → Mời tới nhà. Bạn bấm “Ghé nhà” khi chủ nhà đang ở nhà.'));
+        }
+        const select=el('select',undefined,'pc-input');select.setAttribute('aria-label','Chọn đồ nội thất');for(const item of FURNITURE.filter(i=>!online||state.items.includes(i.id))){const o=el('option',item.vi);o.value=item.id;select.append(o);}if(![...select.options].some(o=>o.value===selected))selected=select.options[0]?.value||'';select.value=selected;select.onchange=()=>selected=select.value;host.append(select);
+        if(!select.options.length)host.append(el('p','Chưa có đồ nội thất. Mở Ví để mua món đầu tiên nhé.'));
+        const fields=el('div'),x=el('input',undefined,'pc-input'),z=el('input',undefined,'pc-input');for(const [input,label,max] of [[x,'Ô ngang (0–11)',11],[z,'Ô dọc (0–9)',9]]){input.type='number';input.min=0;input.max=max;input.value=2;const l=el('label',label);l.append(input);fields.append(l);}host.append(fields);
+        const rot=button(host,'Xoay: '+rotation*90+'°',()=>{rotation=(rotation+1)%4;rot.textContent='Xoay: '+rotation*90+'°';});
+        const place=button(host,'Đặt / di chuyển đồ',async()=>{
+          if(!select.value){status.textContent='Mua đồ nội thất trong Ví trước nhé.';return;}
+          const item=select.value,layout=[...state.layout.filter(p=>p.item!==item),{item,x:Number(x.value),z:Number(z.value),rotation}];
+          if(!online&&!solo.items.includes(item))solo.items.push(item);
+          if(!validLayout(layout,online?state.items:solo.items)){game.ui.toast(errors.bad_layout);return;}
+          if(await mutate({action:'layout',layout,revision:state.revision})){state=online?await call(''):solo;render();}
+        });
+        place.disabled=!select.options.length;
+        for(const p of state.layout){const row=el('p',`${FURNITURE.find(i=>i.id===p.item)?.vi} · (${p.x}, ${p.z}) · ${p.rotation*90}°`);button(row,'Cất đồ',async()=>{if(await mutate({action:'layout',layout:state.layout.filter(i=>i.item!==p.item),revision:state.revision})){state=online?await call(''):solo;render();}});host.append(row);}
+      }render();
+    }});
+  // Entrances use actual RB01 footprints, shared by any number of account apartments.
+  const d=rbData(),doors=[];
+  for(let b=0;b<d.nB;b++){
+    if(d.dead[b]||d.floors[b]<3)continue;const start=d.vStart[b],end=d.vStart[b+1];let cx=0,cz=0;
+    for(let v=start;v<end;v++){cx+=d.x[v];cz+=d.z[v];}cx/=(end-start);cz/=(end-start);
+    if(Math.hypot(cx,cz)>1800)continue;
+    let best=null;for(let v=start;v<end;v++){const j=v+1===end?start:v+1,x=(d.x[v]+d.x[j])/2,z=(d.z[v]+d.z[j])/2,len=Math.hypot(d.x[v]-d.x[j],d.z[v]-d.z[j]);if(!best||len>best.len)best={x,z,len};}
+    if(best){const len=Math.hypot(best.x-cx,best.z-cz)||1;doors.push({x:best.x+(best.x-cx)/len*1.4,z:best.z+(best.z-cz)/len*1.4});}
+  }
+  doors.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));doors.splice(80);
+  api.doors=doors;
+  addInteraction(pos=>room?[]:doors.map(p=>({...p,d:Math.hypot(pos.x-p.x,pos.z-p.z)})).filter(p=>p.d<4).map(p=>({kind:'home',label:'Cửa căn hộ · Nhà của tôi',d:p.d,run:()=>enter()})));
+  return api;
+}

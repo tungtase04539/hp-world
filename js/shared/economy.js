@@ -1,4 +1,5 @@
 // D1 catalog v1: permanent IDs; prices are server policy, never accepted from clients.
+import { FURNITURE } from './home.js';
 export const ECONOMY_VERSION = 1;
 export const SPIN_PRICE = 60000;
 export const PITY = 50;
@@ -25,7 +26,7 @@ export const TIERS = [
   { id: 'rich', vi: 'Đại gia', en: 'Prestige', price: 6100000, color: '#182c46', metalness: .95, emissive: '#1b1127' },
 ];
 export const VEHICLES = [{ id: 'port_bike', kind: 'vehicle', type: 'motorbike', vi: 'Xe phố', en: 'Port bike', price: 400000, rent: 25000 }, { id: 'port_car', kind: 'vehicle', type: 'car', vi: 'Xe dạo cảng', en: 'Port car', price: 400000, rent: 25000 }];
-export const CATALOG = [...CLOTHES, ...VEHICLES];
+export const CATALOG = [...CLOTHES, ...VEHICLES, ...FURNITURE];
 export const itemById = id => CATALOG.find(i => i.id === id);
 export const vnDay = t => new Date(t + 7 * 3600000).toISOString().slice(0, 10);
 // Conditional rare guarantee on the 50th consecutive non-rare result, per theme.

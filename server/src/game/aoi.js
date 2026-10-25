@@ -144,6 +144,7 @@ const weightOf = (e) => (MODE_MOUNTED[e.mode] ? 2 : 1);
 //   p = levelParams(level) (+ optional overrides: cap, enterMax, budget)
 // Fills `out` and updates `st` (slot table, sent keys, priorities, names queue). Returns out.
 export function aoiStep(world, self, st, p, out) {
+  const homeNow = Date.now();
   const CAPN = p.cap ?? AOI_CFG.CAP;
   const ENTER_MAX = p.enterMax ?? AOI_CFG.ENTER_MAX;
   const BUDGET = p.budget ?? AOI_CFG.BUDGET;
@@ -168,6 +169,8 @@ export function aoiStep(world, self, st, p, out) {
     const arr = grid[nb[ci]];
     for (let j = 0; j < arr.length; j++) {
       const e = arr[j];
+      // Interior avatars travel only in the bounded home HTTP snapshot, never street AOI.
+      if ((self.homeUntil || 0) > homeNow || (e.homeUntil || 0) > homeNow) continue;
       const dx = e.x - sx, dz = e.z - sz;
       const d2 = dx * dx + dz * dz;
       if (d2 > rKeep2 || e === self) continue;

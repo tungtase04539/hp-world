@@ -1,5 +1,6 @@
 import { icon, toast } from '../ui/port-kit.js';
 import { CLOTHES, VEHICLES, TIERS, THEMES, SPIN_PRICE, PITY } from '../shared/economy.js';
+import { FURNITURE } from '../shared/home.js';
 const css = new URL('../../css/economy.css',import.meta.url).href;
 const pendingByNet = new WeakMap();
 const el = (tag, cls, text) => {const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -28,7 +29,7 @@ export function createWalletApp() {
       if(pending?.accountId!==accountId)pending=null;
       function remember(){if(accountPending){if(pending)accountPending.set(accountId,pending);else accountPending.delete(accountId);}try{if(pending)sessionStorage.setItem(pendingKey,JSON.stringify(pending));else sessionStorage.removeItem(pendingKey);}catch{}}
       function button(parent,label,fn,name='bag') {const b=el('button','pc-btn',label);b.type='button';b.prepend(icon(name));b.addEventListener('click',fn);parent.append(b);return b;}
-      const pages=[['shop',tr('Cửa hàng','Shop')],['owned',tr('Tủ đồ','Wardrobe')],['garage',tr('Gara','Garage')],['wheel',tr('Vòng quay','Wheel')],['log',tr('Nhật ký','History')]];
+      const pages=[['shop',tr('Cửa hàng','Shop')],['furniture',tr('Nội thất','Furniture')],['owned',tr('Tủ đồ','Wardrobe')],['garage',tr('Gara','Garage')],['wheel',tr('Vòng quay','Wheel')],['log',tr('Nhật ký','History')]];
       for(const [id,label] of pages) button(tabs,label,()=>{page=id;render();},id==='garage'?'car':'bag');
       async function sync() {
         if(!current())return;
@@ -54,7 +55,7 @@ export function createWalletApp() {
         try {const {createFittingRoom}=await import('../ui/economy-preview.js');if(!current()||selected!==item)return;fitting=createFittingRoom(canvas,ctx.game?.pState?.gender);fitting.show(item.look);fitting.rotate(180);range.oninput=()=>fitting?.rotate(Number(range.value));button(previewBox,tr('Vẫy tay','Wave'),()=>fitting?.wave());button(previewBox,tr('Đi / đứng','Walk / stand'),()=>fitting?.walk());}
         catch{canvas.textContent=tr('Không tải được phòng thử 3D.','3D fitting room unavailable.');}
       }
-      function card(item,art) {const row=el('article','pc-card');const img=el('img','pc-wallet-art');img.src=new URL(`../../assets/uikit/art/${art}-64.webp`,import.meta.url).href;img.alt='';row.append(img,el('strong','',item[en?'en':'vi']));content.append(row);return row;}
+      function card(item,art) {const row=el('article','pc-card');if(art){const img=el('img','pc-wallet-art');img.src=new URL(`../../assets/uikit/art/${art}-64.webp`,import.meta.url).href;img.alt='';row.append(img);}row.append(el('strong','',item[en?'en':'vi']));content.append(row);return row;}
       function action(parent,label,type,id,disabled=false){const b=button(parent,label,()=>transact(type,id));b.disabled=busy||disabled;return b;}
       function render(){
         if(!current())return;content.replaceChildren();
@@ -72,6 +73,8 @@ export function createWalletApp() {
             if(state.items.includes(item.id))action(row,state.equipped===item.look?tr('Đang mặc','Wearing'):tr('Mặc','Wear'),'equip',item.id,state.equipped===item.look);
             else action(row,tr('Mua','Buy'),'buy',item.id,state.balance<item.price);
           }
+        } else if(page==='furniture') {
+          for(const item of FURNITURE){const row=card(item);row.append(el('p','',money(item.price)));action(row,state.items.includes(item.id)?tr('Đã sở hữu','Owned'):tr('Mua','Buy'),'buy',item.id,state.items.includes(item.id)||state.balance<item.price);}
         } else if(page==='garage') {
           content.append(el('p','',tr('Các tầng chỉ đổi sơn, ánh kim và đèn; tốc độ theo loại xe.','Tiers change paint, metal and lights; speed follows vehicle type.')));
           for(const item of VEHICLES){const v=state.vehicles.find(v=>v.vehicle_id===item.id), row=card(item,'coin-stack');row.append(el('p','',`${money(item.price)} · ${tr('Thuê 24 giờ','24-hour rental')} ${money(item.rent)}`));
