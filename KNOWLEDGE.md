@@ -8847,3 +8847,9 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   QA must shift only `Date` for event scheduling: Playwright clock installation also virtualizes rAF/performance and produces synthetic 16 ms frame samples. Keep native timers/performance/rAF for frame evidence. Force reruns with `tools/qa/life_review.sh` (optional `capture` argument), always inside gpulock; do not edit a shell wrapper while Bash is executing it.
 
 - **2026-10-25 M-LD-LIFE1 merge:** Retain both `net.life` and `net.life2` adapters and copy both weather.js/game_time.js into the Docker image. Preserve public solo/site/legal/feedback guards and earlier phone/HUD/account-erasure integrations. LIFE1 activity schedule uses VN wall time through `activityHour`/`vnHour`, independent of visual clock. Functional QA runs `tools/qa/merge_ld_life1.sh` under gpulock on ports 10050?10054; `HPW_FUNCTIONAL_ONLY=1` skips capture rAF measurements while retaining all activity checks. Final Activities/Leisure consolidation and QUAN fish wiring remain C2 work per C2_final.md.
+
+### 25/10/2026 — LD-FEEDBACK: góp ý demo có bản nháp RAM và kết quả chưa rõ
+
+- `js/demo_feedback.js`: form lỗi/ý tưởng/khác có bước tái hiện; bản nháp RAM giữ qua đóng/mở, không tự gửi khi offline. Ảnh render lỗi thì giữ nội dung và yêu cầu người chơi thử lại hoặc bỏ chọn ảnh rõ ràng. Lọc mã chẩn đoán tự đính kèm khỏi chat/mic/thông tin khóa.
+- D2 `/v1/demo/feedback` không có idempotency key: chặn doubleclick, nhưng sau timeout/500 không xác định được server đã lưu hay chưa. Chỉ người chơi chủ động bấm nút “Gửi lại (có thể trùng)”; không tuyên bố exactly-once. 400/401/429 là phản hồi có phân loại.
+- Không tạo Storage/API/bảng mới, không signed URL phía client; ảnh D2 vẫn JPEG inline trong API private hiện có. Metrics opt-in/revoke và khảo sát giữ hợp đồng D2; link cộng đồng chỉ từ config HTTPS. Checklist admin và Tin mới D11 ở `docs/ld/FEEDBACK.md`.
