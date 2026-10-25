@@ -399,8 +399,8 @@ window.addEventListener('pointermove', (e) => {
     _pinch0 = d;
     return;
   }
-  cam.yaw -= dx * 0.0052;
-  cam.pitch = Math.min(1.25, Math.max(-0.15, cam.pitch + dy * 0.004));
+  cam.yaw -= dx * 0.0052 * (cam.sensitivity || 1);
+  cam.pitch = Math.min(1.25, Math.max(-0.15, cam.pitch + dy * 0.004 * (cam.sensitivity || 1) * (cam.invert ? -1 : 1)));
   cam.lastDrag = performance.now();
 });
 const _ptrUp = (e) => { _ptrs.delete(e.pointerId); if (_ptrs.size < 2) _pinch0 = 0; };
@@ -1108,7 +1108,7 @@ function animate(ts) {
 
     // cánh phượng rơi dưới tán cây phượng ĐANG NỞ gần nhất (js/trees.js qua world.treeBloomNear — Đợt 3 WP4;
     // trước: tâm cố định lệch từ thời bản đồ 1:10 nên lúc spawn không có). A11Y: "giảm chuyển động" → dịu lại
-    petals.update(sceneDt, time, pState.pos, REDUCED_MOTION ? 0.35 : 1, groundHeight, world.treeBloomNear);
+    petals.update(sceneDt, time, pState.pos, REDUCED_MOTION || cam.reduceMotion ? 0.35 : 1, groundHeight, world.treeBloomNear);
 
     // âm thanh môi trường: sóng biển gần mép nước (theo lưới đất/biển thật), còi tàu gần cảng
     const onWater = pState.mounted && !pState.mounted.land;

@@ -50,6 +50,10 @@ import * as jobs3 from './api/jobs3.js';
 import * as economy from './api/economy.js';
 import * as quest3Metrics from './api/quest3_metrics.js';
 import * as demoFeedback from './api/demo_feedback.js';
+import * as platform from './api/platform.js';
+import * as platformPush from './api/platform_push.js';
+import * as platformProfile from './api/platform_profile.js';
+import * as platformPartyChat from './api/platform_party_chat.js';
 import * as admin from './admin/index.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
@@ -83,6 +87,10 @@ export const FEATURES = Object.freeze([
   ['api/economy', economy],
   ['api/quest3_metrics', quest3Metrics],
   ['api/demo_feedback', demoFeedback],
+  ['api/platform', platform],
+  ['api/platform_push', platformPush],
+  ['api/platform_profile', platformProfile],
+  ['api/platform_party_chat', platformPartyChat],
   ['admin', admin],
 ]);
 

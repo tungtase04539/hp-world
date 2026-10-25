@@ -26,7 +26,7 @@ import { fmtDur } from '../chat/index.js';
 import { trustFor } from '../../../js/shared/trust.js';
 import { CHAT_MODE_REASON } from '../../../js/shared/protocol.js';
 
-const STATIC = { 'index.html': 'text/html; charset=utf-8', 'admin.js': 'text/javascript; charset=utf-8', 'admin.css': 'text/css; charset=utf-8' };
+const STATIC = { 'index.html': 'text/html; charset=utf-8', 'admin.js': 'text/javascript; charset=utf-8', 'admin.css': 'text/css; charset=utf-8', 'uikit.css':'text/css; charset=utf-8', 'uikit-tokens.css':'text/css; charset=utf-8', 'icons.svg':'image/svg+xml' };
 const MIN = 60_000;
 // one-click actions → sanction
 const ACTIONS = {
@@ -99,6 +99,44 @@ export function register(app) {
     await audit(req, 'operations', null, app.get('operations').settings());
     return result;
   }, A);
+  r.get('/admin/api/platform/config', () => app.get('platform').configHistory(), A);
+  r.post('/admin/api/platform/config', async req => {
+    const result = await app.get('platform').setConfig(req.json, req.admin.actor);
+    await audit(req, 'platform_config', String(result.revision), req.json); return result;
+  }, A);
+  r.post('/admin/api/platform/config/rollback', async req => {
+    const result = await app.get('platform').rollback(req.json?.revision, req.admin.actor);
+    await audit(req, 'platform_rollback', String(result.revision), {from:req.json?.revision}); return result;
+  }, A);
+  r.post('/admin/api/platform/content/:kind/:id', async req => {
+    const result = await app.get('platform').putContent(req.params.kind, req.params.id, req.json);
+    await audit(req, 'platform_content', req.params.kind + ':' + req.params.id, {revision:result.revision}); return result;
+  }, A);
+  r.post('/admin/api/platform/mail/draft', async req => {
+    const result = await app.get('platform').draftMail(req.json, req.admin.actor);
+    await audit(req, 'mail_draft', result.id, {audience:req.json?.audience,attachments:req.json?.attachments}); return result;
+  }, A);
+  r.get('/admin/api/platform/mail/drafts',()=>app.get('platform').mailDrafts(),A);
+  r.post('/admin/api/platform/mail/:id/cancel',async req=>{
+    const result=await app.get('platform').cancelMail(req.params.id);
+    await audit(req,'mail_cancel',req.params.id);return result;
+  },A);
+  r.post('/admin/api/platform/mail/:id/approve', async req => {
+    const result = await app.get('platform').approveMail(req.params.id,req.admin.actor);
+    await audit(req, 'mail_approve', result.id, {recipients:result.recipients}); return result;
+  }, A);
+  r.get('/admin/api/platform/race-flags', async () => (await app.db.query('SELECT * FROM game.race_flag WHERE reviewed_at IS NULL ORDER BY created_at DESC LIMIT 100')).rows, A);
+  r.post('/admin/api/platform/race-flags/:id/review',async req=>{
+    if(!/^\d{1,18}$/.test(req.params.id))throw httpError(400,'bad_request');
+    const row=await app.db.one('UPDATE game.race_flag SET reviewed_at=now() WHERE id=$1 AND reviewed_at IS NULL RETURNING id',[req.params.id]);
+    if(!row)throw httpError(404,'not_found');
+    await audit(req,'race_flag_review',req.params.id);return {reviewed:true};
+  },A);
+  r.post('/admin/api/platform/push', async req => {
+    const b=req.json||{};
+    const result=await app.get('platformPush').send(b.kind,b.title,b.body,b.accountIds||null);
+    await audit(req,'platform_push',b.kind,{sent:result.sent}); return result;
+  }, A);
   // /admin* is dispatched through this authenticated inner router, so routes
   // registered only on app.admin would otherwise be hidden by its middleware.
   r.get('/admin/api/quest3/metrics', req => {
@@ -148,7 +186,8 @@ export function register(app) {
   r.get('/admin/static/:file', (req, res) => {
     const f = req.params.file;
     if (!Object.hasOwn(STATIC, f) || f === 'index.html') throw httpError(404, 'not_found');
-    sendStatic(res, f);
+    const source = f === 'uikit.css' || f === 'uikit-tokens.css' ? path.join(app.config.repoRoot,'css',f) : f === 'icons.svg' ? path.join(app.config.repoRoot,'assets','uikit','icons.svg') : path.join(staticDir,f);
+    res.send(200, { 'content-type': STATIC[f] }, readStatic(source));
   });
   // the city map, read-only: the page imports ROADS_DT from it (S5 copies js/mapdata.js into the image)
   r.get('/admin/mapdata.js', (req, res) => {

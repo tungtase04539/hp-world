@@ -218,6 +218,7 @@ export function createEmote({ app, social, log = null }) {
     const t = now();
     if (id === 0) { stopEmote(s); return ACTION_RESULT.OK; }          // stop: no mode check, no 1,5 s gate
     if (!emoteAllowed(id, s.entity.mode)) return ACTION_RESULT.INVALID;
+    if (id === 22 && !nearestOther(s, NEAR_M)) return ACTION_RESULT.INVALID; // D11: tea cheers needs another avatar within 2 m
     const st = emoteState(s);
     if (t - (st.lastAt || 0) < EMOTE_MIN_GAP_MS) return ACTION_RESULT.RATE;
     const em = emoteById(id);

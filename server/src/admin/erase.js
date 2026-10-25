@@ -106,6 +106,33 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     // Đợt 2 D2-9 (§0.4): the tombstone row stays, so CASCADE never fires — account_badges is deleted by hand (the
     // answer shape is unchanged; badges are decoration, not an erase statistic).
     await q.query('DELETE FROM account_badges WHERE account_id = $1', [accountId]);
+    // D11 rows are personal data. Tombstoning accounts does not fire FK cascades.
+    await q.query('DELETE FROM game.party_chat WHERE account_id=$1', [accountId]);
+    await q.query('DELETE FROM game.player_photo WHERE account_id=$1', [accountId]);
+    await q.query('DELETE FROM game.profile WHERE account_id=$1', [accountId]);
+    await q.query('DELETE FROM game.mail_receipt WHERE account_id=$1', [accountId]);
+    await q.query('DELETE FROM game.platform_grant WHERE account_id=$1', [accountId]);
+    await q.query('DELETE FROM game.push_subscription WHERE account_id=$1', [accountId]);
+    await q.query('DELETE FROM game.settings WHERE account_id=$1', [accountId]);
+    await q.query('DELETE FROM game.referral WHERE invitee_id=$1 OR inviter_id=$1', [accountId]);
+    await q.query('DELETE FROM game.race_flag WHERE account_id=$1', [accountId]);
+    await q.query('DELETE FROM game.party_reward WHERE account_id=$1', [accountId]);
+    await q.query(`UPDATE game.party_reward_event e SET shares=(
+      SELECT COALESCE(jsonb_agg(x.value ORDER BY x.ord),'[]'::jsonb)
+      FROM jsonb_array_elements(e.shares) WITH ORDINALITY AS x(value,ord)
+      WHERE x.value->>'id'<>$1::text)
+      WHERE e.shares @> jsonb_build_array(jsonb_build_object('id',$1::text))`,[accountId]);
+    await q.query(`UPDATE game.mail_campaign m SET audience=jsonb_set(audience,'{ids}',(
+      SELECT COALESCE(jsonb_agg(x.value),'[]'::jsonb) FROM jsonb_array_elements(m.audience->'ids') x(value)
+      WHERE x.value<>to_jsonb($1::text))) WHERE audience->>'kind'='accounts' AND audience->'ids' @> jsonb_build_array($1::text)`,[accountId]);
+    await q.query('DELETE FROM game.party_invite WHERE from_id=$1 OR to_id=$1', [accountId]);
+    const membership=await q.one('SELECT party_id FROM game.party_member WHERE account_id=$1', [accountId]);
+    if (membership) {
+      await q.query('DELETE FROM game.party_member WHERE account_id=$1', [accountId]);
+      const successor=await q.one('SELECT account_id FROM game.party_member WHERE party_id=$1 ORDER BY joined_at LIMIT 1', [membership.party_id]);
+      if (successor) await q.query('UPDATE game.party SET leader_id=$2 WHERE id=$1 AND leader_id=$3', [membership.party_id,successor.account_id,accountId]);
+      else await q.query('DELETE FROM game.party WHERE id=$1', [membership.party_id]);
+    }
     // Đợt 3: accounts keeps its tombstone, so FK CASCADE does not run. Every personal row is removed
     // here in the same transaction; economy_daily is anonymous and has no account identifier.
     await q.query('DELETE FROM quest_progress WHERE account_id = $1', [accountId]);

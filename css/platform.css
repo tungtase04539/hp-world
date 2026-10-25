@@ -1,0 +1,18 @@
+@import url('./uikit.css');
+.pc-platform-launch{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(76px,calc(env(safe-area-inset-bottom) + 76px));z-index:var(--pc-layer-hud,30)}
+.pc-platform-dialog{width:min(720px,calc(100vw - 24px));max-height:86dvh;overflow:auto}
+.pc-platform-body{display:grid;align-content:start;gap:var(--pc-space-4);margin-top:var(--pc-space-4)}
+.pc-platform-actions{display:flex;gap:var(--pc-space-2);flex-wrap:wrap}
+.pc-platform-field{display:grid;gap:var(--pc-space-2)}
+.pc-platform-field input,.pc-platform-field select,.pc-platform-field textarea{width:100%}
+.pc-platform-banner{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:var(--pc-layer-hud,30);width:min(90vw,640px);text-align:center;pointer-events:none;overflow:hidden}
+.pc-platform-ticker-text{display:block;width:max-content;min-width:100%;padding-left:100%;white-space:nowrap;animation:pc-platform-ticker 16s linear -4s infinite}
+@keyframes pc-platform-ticker{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.pc-platform-ticker-text{animation:none;padding-left:0;white-space:normal;width:auto}}
+html[data-pc-motion='reduce'] .pc-platform-ticker-text{animation:none;padding-left:0;white-space:normal;width:auto}
+.pc-platform-party{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(90px,calc(env(safe-area-inset-top) + 90px));z-index:var(--pc-layer-hud,30);max-width:210px}
+html[data-pc-color='red-green'] :is(#map2Canvas,#map2Guidance,.map2Legend,.pc-icon){filter:sepia(.35) hue-rotate(155deg) saturate(1.7)}
+html[data-pc-color='blue-yellow'] :is(#map2Canvas,#map2Guidance,.map2Legend,.pc-icon){filter:sepia(.35) hue-rotate(265deg) saturate(1.6)}
+html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-size:1.4em!important;background:#092a2ef2!important;padding:.3em .6em}
+html[data-pc-motion='reduce'] *,html[data-pc-motion='reduce'] *::before,html[data-pc-motion='reduce'] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-width:600px){.pc-platform-party{top:auto;bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));max-width:140px}.pc-platform-launch{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px))}}
