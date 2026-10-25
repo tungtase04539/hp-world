@@ -1,0 +1,163 @@
+{
+  "fixtureOnly": true,
+  "apiVersion": 1,
+  "catalogVersion": "talent-1",
+  "accountId": "00000000-0000-4000-8000-000000000001",
+  "reqId": "00000000-0000-4000-8000-000000000002",
+  "instanceId": "00000000-0000-4000-8000-000000000003",
+  "baselineVersion": "talent-a-1",
+  "snapshots": [
+    {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 5,
+      "serverNow": 1792951200000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 10,
+      "unlockedBranches": [
+        "trade"
+      ],
+      "nodes": [
+        "trade.t1",
+        "trade.t2",
+        "trade.t3",
+        "trade.t4",
+        "trade.t5"
+      ],
+      "milestones": [
+        "talent.trial.chosen",
+        "talent.trial.chosen:trade",
+        "story.2.3.claimed",
+        "story.3.3.claimed",
+        "story.4.3.claimed",
+        "story.6.3.claimed"
+      ],
+      "primaryRole": "trade",
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 5,
+      "serverNow": 1792951200000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 10,
+      "unlockedBranches": [
+        "drive"
+      ],
+      "nodes": [
+        "drive.t1",
+        "drive.t2",
+        "drive.t3",
+        "drive.t4",
+        "drive.t5"
+      ],
+      "milestones": [
+        "talent.trial.chosen",
+        "talent.trial.chosen:drive",
+        "story.2.3.claimed",
+        "story.3.3.claimed",
+        "story.4.3.claimed",
+        "story.6.3.claimed"
+      ],
+      "primaryRole": "drive",
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 5,
+      "serverNow": 1792951200000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 10,
+      "unlockedBranches": [
+        "craft"
+      ],
+      "nodes": [
+        "craft.t1",
+        "craft.t2",
+        "craft.t3",
+        "craft.t4",
+        "craft.t5"
+      ],
+      "milestones": [
+        "talent.trial.chosen",
+        "talent.trial.chosen:craft",
+        "story.2.3.claimed",
+        "story.3.3.claimed",
+        "story.4.3.claimed",
+        "story.6.3.claimed"
+      ],
+      "primaryRole": "craft",
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    },
+    {
+      "apiVersion": 1,
+      "catalogVersion": "talent-1",
+      "revision": 5,
+      "serverNow": 1792951200000,
+      "level": 10,
+      "xp": 1900,
+      "nextXp": 2200,
+      "earnedPoints": 10,
+      "spentPoints": 10,
+      "unlockedBranches": [
+        "social"
+      ],
+      "nodes": [
+        "social.t1",
+        "social.t2",
+        "social.t3",
+        "social.t4",
+        "social.t5"
+      ],
+      "milestones": [
+        "talent.trial.chosen",
+        "talent.trial.chosen:social",
+        "story.2.3.claimed",
+        "story.3.3.claimed",
+        "story.4.3.claimed",
+        "story.6.3.claimed"
+      ],
+      "primaryRole": "social",
+      "showRoleIcon": true,
+      "daily": {
+        "vnDay": "2026-10-26",
+        "xp": 0,
+        "eligibleSeconds": 0
+      },
+      "respec": null,
+      "rank": {}
+    }
+  ]
+}
