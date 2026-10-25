@@ -36,8 +36,14 @@ const countModel = (m) => { try { return execFileSync('powershell', ['-NoProfile
   .split(/\r?\n/).filter(Boolean).filter((c) => (m === 'cx' ? /--model\s+cx\//.test(c) : ((c.match(/--model\s+(\S+)/) || [])[1] || 'gpt-6.1-sol') === m)).length; } catch { return 99; } };
 const cxUp = async () => { try { const r = await fetch('http://localhost:20127/v1/models', { signal: AbortSignal.timeout(5000) }); if (!r.ok) return false; } catch { return false; }
   // Hạn mức 9Router (chủ dự án 25/10): không mở việc mới khi mọi tài khoản sắp cạn; số việc cx tối đa ≈ 3 × số tài khoản còn khoẻ.
-  try { const { cxQuota } = await import('./cx_quota.mjs'); const q = await cxQuota(); if (q.accounts.length && q.healthy === 0) return false;
-    if (q.accounts.length && countModel('cx') >= Math.max(2, 3 * q.healthy)) return false; } catch { /* không đọc được hạn mức → cho chạy */ }
+  // Nhịp theo hạn mức (chủ dự án 25/10: "nhiều quota thì đẩy nhanh, ít quota thì đẩy chậm, quan trọng là chất lượng"): KHÔNG đổi model/chất lượng,
+  // chỉ đổi SỐ VIỆC song song: ~1 việc cho mỗi 40% hạn mức 5h còn lại (cộng các tài khoản khoẻ), tuần dùng > 80% thì giảm nửa; tối thiểu 1, tối đa cx_max.
+  try { const { cxQuota } = await import('./cx_quota.mjs'); const q = await cxQuota(); if (q.accounts.length) {
+      if (q.healthy === 0) return false;
+      const wk = q.accounts.filter((a) => !a.err && a.w != null); const wAvg = wk.length ? wk.reduce((t, a) => t + a.w, 0) / wk.length : 0;
+      let cap = Math.round(q.sessionLeft / 40); if (wAvg > 80) cap = Math.floor(cap / 2);
+      cap = Math.max(1, Math.min(CX_MAX, cap));
+      if (countModel('cx') >= cap) return false; } } catch { /* không đọc được hạn mức → theo cx_max */ }
   return true; };
 let useModel = MODEL, cxFailed = false;
 const failedProv = new Set();
