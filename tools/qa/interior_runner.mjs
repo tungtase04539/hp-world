@@ -1,0 +1,6 @@
+import {spawn} from 'node:child_process';
+import {openSync,closeSync,mkdirSync} from 'node:fs';
+const out='C:/Users/Admin/hp-world-work/phaseD/ld/interior_review';mkdirSync(out,{recursive:true});const fd=openSync(out+'/http.log','w');
+const server=spawn('python',['tools/qa/fixfeet_server.py','10100'],{windowsHide:true,stdio:['ignore',fd,fd]});let running;
+const run=(args,log)=>new Promise((resolve,reject)=>{const f=openSync(out+'/'+log,'w');running=spawn(process.execPath,args,{windowsHide:true,stdio:['ignore',f,f]});running.once('error',reject);running.once('exit',code=>{running=null;closeSync(f);code===0?resolve():reject(Error(log+' exit '+code));});});
+try{for(let i=0;i<100;i++){try{if((await fetch('http://127.0.0.1:10100/tools/qa/interior.html')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}await run([process.env.HPW_INTERIOR_CAPTURE_ONLY==='1'?'tools/qa/interior_capture.mjs':'tools/qa/interior_review.mjs'],process.env.HPW_INTERIOR_CAPTURE_ONLY==='1'?'capture.log':'e2e.log');if(process.env.HPW_INTERIOR_CHECK!=='flows'){await run(['tools/diag.mjs','--port','10100','--quality','lite'],'diag-lite.log');await run(['tools/diag.mjs','--port','10100','--quality','full'],'diag-full.log');await run(['tools/tour.mjs','--port','10100','--out',out+'/tour'],'tour.log');}}finally{running?.kill();server.kill();closeSync(fd);}

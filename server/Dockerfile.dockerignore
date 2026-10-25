@@ -29,3 +29,5 @@
 **/.env
 **/*.pem
 **/*.key
+
+!js/rbdata.js

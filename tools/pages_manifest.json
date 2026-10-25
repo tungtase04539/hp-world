@@ -1999,6 +1999,11 @@
   ],
   "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",
   "signTextAllowed": [
+    "TT THƯƠNG MẠI",
+    "TRÀ CHANH",
+    "KHU ẨM THỰC",
+    "KHU VUI CHƠI",
+    "SÂN KHẤU SỰ KIỆN",
     "NGÂN HÀNG NHÀ NƯỚC",
     "...BẢN",
     "| LITE",

@@ -25,19 +25,20 @@ export function initHome(game) {
     }catch(e){if(e.message!=='network')pending=null;notice(e);return false;}finally{busy=false;}
   }
   async function enter(target={}){
-    if(room||entering)return;entering=true;const token=++epoch;
+    if(room||entering||game.interior?.active)return;entering=true;const token=++epoch;
     online=!!game.net?.online;account=online?game.net.economyAccountId():null;pending=null;
     try{
       const started=performance.now();
       if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch)return;room=result;}
       else {solo=loadSolo();room={owner:'solo',layout:solo.layout,revision:solo.revision,people:[{account_id:'solo',display_name:'Bạn',x:0,z:0,seat:null}],messages:[],guestLimit:0};}
-      if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);mountRoom();
+      const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);game.interior?.adopt({render:r=>view?.render(r),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
+      if(token!==epoch)return;
       api.enterMs=performance.now()-started;
       if(online)pollTimer=setInterval(poll,1000);
-    }catch(e){if(token===epoch){room=null;view?.dispose();view=null;notice(e);}}finally{if(token===epoch)entering=false;}
+    }catch(e){if(token===epoch){game.interior?.adopt(null);room=null;view?.dispose();view=null;notice(e);}}finally{if(token===epoch)entering=false;}
   }
   async function leave(){
-    ++epoch;entering=false;document.body.classList.remove('homeInside');const wasOnline=online,oldAccount=account;clearInterval(pollTimer);pollTimer=null;room=null;view?.dispose();view=null;overlay?.remove();overlay=null;game.releaseKeys?.();
+    ++epoch;entering=false;game.interior?.adopt(null);document.body.classList.remove('homeInside');const wasOnline=online,oldAccount=account;clearInterval(pollTimer);pollTimer=null;room=null;view?.dispose();view=null;overlay?.remove();overlay=null;game.releaseKeys?.();
     if(wasOnline)await game.net?.home('/room',{action:'leave'},oldAccount);
   }
   let polling=false;
