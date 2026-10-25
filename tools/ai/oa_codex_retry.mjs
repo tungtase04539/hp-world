@@ -35,6 +35,12 @@ const countModel = (m) => { try { return execFileSync('powershell', ['-NoProfile
   .split(/\r?\n/).filter(Boolean).filter((c) => (m === 'cx' ? /--model\s+cx\//.test(c) : ((c.match(/--model\s+(\S+)/) || [])[1] || 'gpt-6.1-sol') === m)).length; } catch { return 99; } };
 const cxUp = async () => { try { const r = await fetch('http://localhost:20127/v1/models', { signal: AbortSignal.timeout(5000) }); return r.ok; } catch { return false; } };
 let useModel = MODEL, cxFailed = false;
+const failedProv = new Set();
+const providers = () => { try { return JSON.parse(fs.readFileSync('C:/Users/Admin/.codex-hp/providers.json', 'utf8')).filter((p) => p.enabled !== false); } catch { return []; } };
+const countTag = (mm) => { try { return execFileSync('powershell', ['-NoProfile', '-Command',
+  "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' } | ForEach-Object { $_.CommandLine }"], { encoding: 'utf8', windowsHide: true })
+  .split(/\r?\n/).filter((c) => c.includes('--model ' + mm)).length; } catch { return 99; } };
+const provUp = async (P) => { try { const key = P.key_file ? fs.readFileSync(P.key_file, 'utf8').trim() : ''; const r = await fetch(P.base_url.replace(/\/$/, '') + '/models', { headers: key ? { Authorization: 'Bearer ' + key } : {}, signal: AbortSignal.timeout(8000) }); return r.ok; } catch { return false; } };
 const withModel = (a, m) => { const b = [...a]; const i = b.indexOf('--model'); if (i >= 0) b[i + 1] = m; else b.push('--model', m); return b; };
 
 let last = null;
@@ -42,7 +48,14 @@ for (let attempt = 0; attempt <= RETRIES; attempt++) {
   useModel = MODEL;
   for (;;) {
     // 25/10 chủ dự án: luồng cục bộ "uy tín" ⇒ ƯU TIÊN cx trước (đỡ tiền API), đầy/hỏng mới dùng luồng chính thức.
-    if (!MODEL.startsWith('cx/') && !cxFailed && process.env.HPW_NO_CX !== '1' && countModel('cx') < CX_MAX && await cxUp()) { useModel = 'cx/' + MODEL; break; }
+    if (!MODEL.startsWith('cx/') && !MODEL.includes('@') && !cxFailed && process.env.HPW_NO_CX !== '1' && countModel('cx') < CX_MAX && await cxUp()) { useModel = 'cx/' + MODEL; break; }
+    // các provider khác trong providers.json (theo thứ tự, mỗi cái tối đa "max"), chỉ provider có map model này và đang sống
+    let picked = null;
+    if (!MODEL.includes('@') && process.env.HPW_NO_CX !== '1') for (const P of providers()) {
+      if (failedProv.has(P.name) || !(P.models && P.models[MODEL])) continue;
+      if (countTag(`${MODEL}@${P.name}`) < (P.max || 4) && await provUp(P)) { picked = `${MODEL}@${P.name}`; break; }
+    }
+    if (picked) { useModel = picked; break; }
     if (running() < MAX) break;
     await sleep(60000);
   }
@@ -62,7 +75,7 @@ ${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
   try { last = JSON.parse(line); } catch { last = { ok: false, raw: line.slice(0, 400) }; }
   if (last.ok) break;
   // Lượt qua bộ chuyển tiếp cục bộ hỏng → lượt sau dùng model chính thức (không tính là lỗi việc).
-  if (useModel !== MODEL) { cxFailed = true; continue; }
+  if (useModel !== MODEL) { if (useModel.includes('@')) failedProv.add(useModel.split('@')[1]); else cxFailed = true; continue; }
   // Chỉ chạy tiếp khi bị ngắt vì giới hạn tốc độ (đọc nhật ký sự kiện của lượt).
   let rate = /rate limit/i.test(String(last.stderrTail || ''));
   try { rate = rate || /"turn\.failed"[^\n]*rate limit/i.test(fs.readFileSync(`${last.out}.jsonl`, 'utf8').slice(-4000)); } catch {}

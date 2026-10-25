@@ -37,9 +37,22 @@ Object.assign(env, { CODEX_HOME: HOME, HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
 const SANDBOX = arg('sandbox', 'bypass');
 // Luồng 3 (chủ dự án 25/10 duyệt): model "cx/…" đi qua bộ chuyển tiếp cục bộ của chủ dự án http://localhost:20127/v1 (API Responses, đã thử: tool call,
 // 406k token ngữ cảnh, tác tử Codex sửa-test đạt). Không dùng khoá OpenAI; LP_KEY chỉ là giá trị giả cho bộ chuyển tiếp.
-const MODEL = arg('model', 'gpt-6.1-sol');
-const LOCAL = MODEL.startsWith('cx/') ? ['-c', 'model_provider=lp', '-c', 'model_providers.lp={name="local",base_url="http://localhost:20127/v1",wire_api="responses",env_key="LP_KEY"}'] : [];
-if (LOCAL.length) env.LP_KEY = 'local';
+// Nhiều provider (chủ dự án 25/10 "sẽ cung nhiều api từ các provider chất lượng"): --model <model>@<provider> đọc C:/Users/Admin/.codex-hp/providers.json
+// [{ "name": "abc", "base_url": "https://…/v1", "key_file": "C:/Users/Admin/.keys/abc.txt", "wire_api": "responses", "models": { "gpt-6.1-sol": "<tên model ở provider>" }, "max": 4 }]
+// Khoá chỉ đọc từ key_file (KHÔNG in, KHÔNG commit). "cx/…" = provider cục bộ lp (giữ tương thích).
+let MODEL = arg('model', 'gpt-6.1-sol');
+let LOCAL = [];
+if (MODEL.startsWith('cx/')) { LOCAL = ['-c', 'model_provider=lp', '-c', 'model_providers.lp={name="local",base_url="http://localhost:20127/v1",wire_api="responses",env_key="LP_KEY"}']; env.LP_KEY = 'local'; }
+else if (MODEL.includes('@')) {
+  const [m, pn] = MODEL.split('@');
+  const P = JSON.parse(fs.readFileSync('C:/Users/Admin/.codex-hp/providers.json', 'utf8')).find((x) => x.name === pn);
+  if (!P) { console.error(`oa_codex: không có provider ${pn}`); process.exit(2); }
+  const key = P.key_file ? fs.readFileSync(P.key_file, 'utf8').trim() : 'none';
+  const ek = 'PK_' + pn.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+  env[ek] = key;
+  LOCAL = ['-c', `model_provider=${pn}`, '-c', `model_providers.${pn}={name="${pn}",base_url="${P.base_url}",wire_api="${P.wire_api || 'responses'}",env_key="${ek}"}`];
+  MODEL = (P.models && P.models[m]) || m;
+}
 const args = ['exec', ...LOCAL, '-m', MODEL, ...(SANDBOX === 'bypass' ? ['--dangerously-bypass-approvals-and-sandbox'] : ['-s', SANDBOX]), '-C', cwd, '--json', '-o', out + '.last.md', '--skip-git-repo-check', '-'];
 if (arg('add-dir')) args.splice(1, 0, '--add-dir', arg('add-dir'));
 const t0 = Date.now();
