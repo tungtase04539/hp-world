@@ -1124,6 +1124,7 @@ function animate(ts) {
     const weatherState = weather.update();
     weather.visuals(camera);
     const sky = dayNight.update(sceneDt, pState.pos, camera);   // camera: hộp bóng bám hướng nhìn
+    world.lechanLighting?.update(sky.night, weatherState?.precipitation || 0);
     traffic.setNight(sky.night);   // đèn xe máy/ô tô tự sáng về đêm
     // bloom CHỈ chạy khi trời tối (đèn phố/cửa sổ) — ban ngày tắt hẳn pass (tiết kiệm GPU; vùng sáng ban ngày đã do
     // tone mapping ACES xử lý, bloom ngày làm mặt tường nắng loé "mơ màng").

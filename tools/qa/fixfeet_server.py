@@ -42,5 +42,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.path = u.path
         return super().do_GET()
 
+class QAServer(ThreadingHTTPServer):
+    # ESM imports arrive in bursts; the default backlog of 5 drops local QA requests.
+    request_queue_size = 128
+
 if __name__ == '__main__':
-    ThreadingHTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
+    QAServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()

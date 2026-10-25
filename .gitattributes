@@ -4,3 +4,5 @@ server/ops/vps-supabase.sh text eol=lf
 server/ops/supabase-backup.sh text eol=lf
 tools/qa/d12b.sh text eol=lf
 tools/qa/merge_d12b.sh text eol=lf
+tools/qa/night_parks.sh text eol=lf
+tools/qa/merge_lechan.sh text eol=lf
