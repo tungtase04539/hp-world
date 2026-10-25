@@ -685,7 +685,8 @@ export function createTraffic(scene, world, opts = {}) {
       if (d2 > DRAW_R2) continue;
       const ey = edgeY(edges[a.e], a.dir, a.s);
       if (ey !== null) { a.y = ey + (a.type === 'walk' ? CURB_RISE : 0); a.yx = 1e9; }   // cạnh way cầu: hồ sơ mặt nhựa
-      else if (!(Math.abs(a.x - a.yx) + Math.abs(a.z - a.yz) < 4)) { a.yx = a.x; a.yz = a.z; a.y = groundHeight(a.x, a.z) + (a.type === 'walk' ? SIDEWALK_TOP : ROAD_TOP); }
+      else if (a.type === 'walk' || !(Math.abs(a.x - a.yx) + Math.abs(a.z - a.yz) < 4)) { a.yx = a.x; a.yz = a.z; a.y = a.type === 'walk'
+        ? world.footSurfaceY(a.x, a.z, groundHeight(a.x, a.z)) : groundHeight(a.x, a.z) + ROAD_TOP; }
       let g = a.grp, sx = 1, sy = 1, sz = 1;
       if (a.type !== 'walk') {
         const lim = (a.type === 'bike' ? NEAR_BIKE : NEAR_CAR) - (a.far ? LOD_HYST : 0);

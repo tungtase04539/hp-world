@@ -28,6 +28,12 @@ test('N1 async gender changes discard stale loads, blend seat transitions and pr
   configureN1Assets({ male: 'male', female: 'female' }, (s) => s + '/full', (s) => s + '/lite');
   const scene = new THREE.Group(), hip = new THREE.Bone(); hip.name = 'Hips'; scene.add(hip);
   const mesh = new THREE.SkinnedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+  // A valid skinned fixture also supports the rendered sole sampling path.
+  const vertexCount = mesh.geometry.attributes.position.count;
+  mesh.geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(vertexCount * 4), 4));
+  const weights = new Float32Array(vertexCount * 4);
+  for (let i = 0; i < vertexCount; i++) weights[i * 4] = 1;
+  mesh.geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
   mesh.bind(new THREE.Skeleton([hip])); scene.add(mesh);
   const animations = ['Idle', 'Walk', 'Run', 'Wave', 'Phone', 'SitDown', 'Sit', 'Stand'].map(name =>
     new THREE.AnimationClip(name, 0.25, [new THREE.NumberKeyframeTrack('Hips.position[y]', [0, 0.25], [0, 0.01])]));

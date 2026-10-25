@@ -133,7 +133,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
     if (Math.hypot(d.x, d.z) > playRadius - 4) continue;
     d.voiceRole = VOICE_ROLES[d.id];
     const rig = makeHumanoid(d.scheme);
-    const y = world.groundHeight(d.x, d.z);
+    const y = world.footSurfaceY(d.x, d.z, world.groundHeight(d.x, d.z));
     rig.group.position.set(d.x, y, d.z);
     rig.group.rotation.y = d.face;
     if (d.quest3) rig.group.visible = d.active;
