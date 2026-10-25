@@ -1719,6 +1719,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 EXP-ENGINE, gói 1 (nhánh riêng `d-exp-engine`, không gộp trước demo):** `js/tiles/` điều phối lưới 250 m theo vị trí/hướng/tốc độ, 1 job Worker, budget TIER0–3 (4/9/16/25 ô), checksum SHA-256 và HPDT v1 Brotli từ EXP-DATA. `?tiles=1` mới tải chỉ mục sau Start; mặc định không Worker/fetch. Lõi world giữ nguyên, luôn thường trú; geometry ô giáp ranh cắt theo bbox, shader bỏ phần trong lõi; HLOD chỉ bỏ khối nhà tại ô đã mount. Registry collision/roadnet/traffic/NPC có hàm giải phóng, rollback lỗi; collision nối vào `resolveAll`. Node: `node --test tests/tiles/engine.test.mjs`; thử dữ liệu thật bằng `node tools/tiles/engine_check.mjs C:/Users/Admin/hp-world-work/exp/out/detail-v1 C:/Users/Admin/hp-world-work/exp/out/engine-real-check.json` (735 ô catalogue, 69 lần nạp, 20 điểm, 0 lỗi, hết bộ nhớ dữ liệu sau dispose). Chưa chứng nhận GPU/hiệu năng; chưa mở ranh chơi, chưa nối bộ mô phỏng traffic/NPC và vỉa hè/junction. Tài nguyên thật ở thư mục ngoài Git, chưa đổi ASSETS_SHA.
+
 ### LD-LOAD (25/10/2026) — tải gần, retry hữu hạn, số tải trung thực
 
 - BASE cố định `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`; chi tiết `docs/ld/LOAD.md`, kết quả cuối ở `phaseD/ld/LD_LOAD_REPORT.md` ngoài repo.

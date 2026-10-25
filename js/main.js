@@ -46,6 +46,7 @@ import { installSpatialCells } from './spatial_cull.js';
 import { installOcclusionProbe } from './occlusion_cull.js';
 import { D13_HORIZON, updateHorizon } from './horizon.js';
 import { createHorizonCity } from './horizon_city.js';
+import { createDetailTiles } from './tiles/runtime.js';
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
@@ -258,6 +259,9 @@ boot.armStart(() => startGame(), () => audio.initAudio());   // AudioContext t�
 await workerReady();
 await boot.step('code', true);
 const world = await buildWorld(scene, boot.step);
+const detailTiles = createDetailTiles({scene,tier:TIER,coreRadius:BUILD_RADIUS});
+// Tile consumers own registrations separately; core collider/road arrays stay intact.
+world.detailTiles = detailTiles;
 // đóng băng ma trận local của thế giới tĩnh (NPC/xe/traffic tạo SAU nên không bị ảnh hưởng).
 // Nhịp nhường để vẽ chữ "Gộp hình khối tĩnh" có thể cho callback GLB bất đồng bộ (cây phượng hero / luống hoa —
 // world.js gọi loader.load ở cuối buildWorld) chen vào scene TRƯỚC freeze → bị gán bóng/đóng băng khác hẳn bản cũ
@@ -305,7 +309,7 @@ let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi
 // thế giới/NPC (cây, cột đèn, nhà… ở MẶT ĐẤT dưới gầm) không áp (từng chặn xe/người trên vòng xoắn); xe giao thông lọc theo y.
 const onHighDeck = (p) => p.y != null && world.decks && world.decks.yAt(p.x, p.z, p.y + 0.3) > groundHeight(p.x, p.z) + 2.5;
 const resolveAll = (p, r = 0.45) => {
-  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }
+  if (!onHighDeck(p)) { world.resolveCollisions(p, r); detailTiles.resolveCollisions(p,r); pushOutNPCs(p, r); }
   if (_trafficRef) _trafficRef.pushOut(p, r);
 };
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
@@ -1254,6 +1258,8 @@ function animate(ts) {
   if (gameCtx.home?.active) { gameCtx.home.render(renderer); return; }
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   horizonCity.update(rcam, dayNight.night, dt);
+  if (started) detailTiles.update({x:pState.pos.x,z:pState.pos.z,heading:pState.yaw},dt);
+  if (detailTiles.enabled) horizonCity.setDetailTiles([...detailTiles.engine?.resident.keys()||[]]);
   updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
@@ -1483,6 +1489,7 @@ function startGame() {
   document.getElementById('hud').classList.remove('hidden');
   started = true;
   horizonCity.start();
+  detailTiles.start();
   cam.snap = true;
   _progressToast();
   quest3Go?.();
