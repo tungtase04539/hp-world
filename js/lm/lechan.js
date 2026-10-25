@@ -2,7 +2,17 @@
 // Điêu khắc THỦ TỤC cách điệu (loft/tube/lathe) — KHÔNG chép tác phẩm: chỉ lấy tỉ lệ + dáng chung đọc từ ảnh tham chiếu nội bộ.
 // Nguồn đối chiếu (nội bộ, không phát hành): pano_259 h270/h225 (2020, chính diện dọc trục lát đỏ), pano_421 h180 (2024, nhìn
 // ngang từ nam: kiếm nằm NGANG bên hông trái, mũi chĩa ra sau), pano_428 h315 (2024, sau-bắc: đồng vàng sáng, tùng tầng góc).
-// Đo trên ảnh (f = 478 px): tượng ~8,2-8,5 m (đỉnh mũ tới chân), bệ ~2,4 m + bục 3 bậc ~0,45 m; bệ đá ĐỎ NÂU, dải chạm khắc
+// FIX-LC 25/10/2026: pano_259 h270 (máy tại −206,7/156,7, tâm tượng −234/166, cách ~28,8 m) cho phần đồng
+// từ chóp mũ y~200 tới chân đế đồng y~365 ≈165 px; bệ đá y~365..419 ≈54 px → tỉ số ~3,06 (sai số phối cảnh).
+// pano_421 h180 (−252,9/123,5, cách ~46,5 m) nhỏ/chéo góc, chỉ kiểm hình; người không đứng cùng mặt phẳng bệ.
+// Thước đèn đá bên bệ pano_259 cao ảnh ~38 px, gần 1,6–1,8 m khi bệ 2,4 m. Ba bậc y~419..433 ≈14 px.
+// Nguồn: Báo Hải Phòng ghi tượng ĐỒNG 7,5 m/19 tấn; luận văn ĐH Hải Phòng ghi toàn tượng đài 10,09 m,
+// riêng phần tượng 7,49 m (lông chim Hạc trên mũ 0,7 m), tức 7,5 m KHÔNG gồm bệ đá/bậc. Ảnh không đủ
+// phân biệt chính xác 2,4 m bệ hiện tại với 2,60 m phần không phải tượng theo hiệu 10,09−7,49; giữ bệ.
+// https://baohaiphong.vn/ngay-xuan-tham-noi-luu-dau-cong-lao-nu-tuong-le-chan-537815.html
+// https://lib.hpu.edu.vn/jspui/bitstream/123456789/33280/1/Van-Thi-Ha-VH1901.pdf (tr. 21, 32)
+// Ước cũ f=478 px, pano_421 cách ~46 m suy 8,2–8,7 m đã phóng to ~16%; mốc mới là mặt bệ→chóp mũ 7,50 m.
+// Bệ đá ĐỎ NÂU, dải chạm khắc
 // vàng nâu sát đỉnh bệ; trước bệ: bàn lễ đá xám chạm + 2 đèn đá; 3 bậc đá đỏ, má bậc granit hồng; trục lát granit đỏ ~8 m từ
 // bậc ra tới mép phố; 2 chậu đá xanh xám chạm lớn + bonsai hai bên trục gần phố; 2 ô bụi cắt tỉa hình mê cung cạnh bậc; chậu men
 // đỏ + tùng tầng phía sau; rào sắt đen thấp quanh vườn trước; bảng giới thiệu xanh lam bên TRÁI (nam).
@@ -112,12 +122,14 @@ function bez(a, b, c, m) { const o = []; for (let i = 0; i <= m; i++) { const t 
 // dải tấm (lụa/áo choàng) 2 mặt: rings = [[p0, p1, …], …] — loft mở + loft lật
 function sheet(B, rings) { B.loft(rings, { closed: false, smooth: true }); B.loft(rings, { closed: false, smooth: true, flip: true }); }
 
-const SC = 1.06;
+const STATUE_H = 7.5;                          // phần đồng gồm đế đồng liền tượng: mặt bệ đá → chóp mũ
+const STATUE_RAW_H = 0.35 + 7.86;             // đế đồng −0,35..0; chóp mũ +7,86 quanh gốc hình học
+const SC = STATUE_H / STATUE_RAW_H;           // ~0,9135; cùng một hệ số cả 3 trục
 function statue(B, y0) {
   const N = HI ? seg(26) : 12, cBody = 0x5c4632, cCape = 0x54402e, cSkin = 0x654d37, cDark = 0x34281d;   // đồng nâu sẫm (bản 0x7a5a3a vẫn ra vàng dưới nắng)
   B.mat('bronze');
   B.push().translate(0, y0, 0);
-  B.M = B.M.map((v, i) => (i % 4 === 3 ? v : v * SC));   // phóng đều (tượng đo ~8,6 m từ pano_421 h180, Google, 46 m)
+  B.M = B.M.map((v, i) => (i % 4 === 3 ? v : v * SC));   // phóng đều, giữ nguyên chân đế trên mặt bệ
   // đế đồng (mỏm đá/mây) cao 0,35
   B.color(cDark);
   const bp = []; for (let i = 0; i <= 4; i++) bp.push([1.42 - i * 0.07 - (i === 4 ? 0.12 : 0), -0.35 + i * 0.0875]);
@@ -413,7 +425,7 @@ export default {
     // Nhà hát). world.js bật cờ world.lechanGLB khi GLB không nằm trong IP_REMOVED và tự đặt GLB lên mặt bệ theo statueBase/statueTop
     // trả về dưới đây; gỡ GLB lại (IP_REMOVED) ⇒ cờ tắt ⇒ tượng thủ tục quay về.
     const useGLB = !!(k.world && k.world.lechanGLB);
-    if (!useGLB) statue(B, yS + 0.35);
+    if (!useGLB) statue(B, yS + 0.35 * SC);
 
     // ---------- 2 CHẬU ĐÁ + bonsai hai bên trục (gần phố) ----------
     for (const s of [-1, 1]) stonePot(B, s * 6.9, 16.4, Y0);
@@ -472,7 +484,7 @@ export default {
 
     // ---------- VA CHẠM ----------
     k.solid([[-PLX, PLZ0], [PLX, PLZ0], [PLX, STZ1], [-PLX, STZ1]], PLY);          // bục + bậc (không đi lên — nhân vật không có mặt bậc)
-    k.solid([[-hw - 0.22, -hd - 0.22], [hw + 0.22, -hd - 0.22], [hw + 0.22, hd + 0.22], [-hw - 0.22, hd + 0.22]], yS + 8.9);   // bệ + tượng
+    k.solid([[-hw - 0.22, -hd - 0.22], [hw + 0.22, -hd - 0.22], [hw + 0.22, hd + 0.22], [-hw - 0.22, hd + 0.22]], yS + STATUE_H);   // bệ + tượng
     for (const s of [-1, 1]) {
       k.solid([[s * MZ[0][0], MZ[1][0]], [s * MZ[0][1], MZ[1][0]], [s * MZ[0][1], MZ[1][1]], [s * MZ[0][0], MZ[1][1]]].map((p, i, a) => (s > 0 ? p : a[a.length - 1 - i])), 0.7);
       k.solid([[s * FB[0][0], FB[1][0]], [s * FB[0][1], FB[1][0]], [s * FB[0][1], FB[1][1]], [s * FB[0][0], FB[1][1]]].map((p, i, a) => (s > 0 ? p : a[a.length - 1 - i])), 0.8);
@@ -481,6 +493,6 @@ export default {
     }
     for (const [x, z, r] of [[-4.4, -6.3, 0.85], [4.4, -6.3, 0.85], [-8.1, -3.3, 0.8], [8.1, -3.3, 0.8], [-8.6, 9.2, 0.75], [8.6, 9.2, 0.75], [-12.3, -11, 0.9], [12.3, -11, 0.9]]) k.collider(x, z, r);
     k.collider(-12.0, 19.6, 0.3); k.collider(-10.0, 19.6, 0.3);
-    return { statueTop: +(k.F.y0 + yS + (0.35 + 7.86) * SC).toFixed(2), statueBase: +(k.F.y0 + yS).toFixed(2), statueGLB: useGLB };
+    return { statueTop: +(k.F.y0 + yS + STATUE_H).toFixed(2), statueBase: +(k.F.y0 + yS).toFixed(2), statueGLB: useGLB };
   },
 };

@@ -15,6 +15,8 @@ import {
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';
+import { createLeChanLights } from './lm/lechan_lights.js';
+import { createNightParks } from './night_parks.js';
 import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB Meshy bị module js/lm/ thay hẳn (LM_REPLACES) — không đặt, không va chạm           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
 import { buildOperaBanners } from './opera_banners.js';   // 22/10/2026: băng rôn/biển chữ chuẩn phủ chữ vỡ trên nhahat.glb
 import { snapBankGrid, buildRiverbanks } from './riverbank.js';   // Đợt 3 W3-F: bờ kè sông (tường kè, dải dạo, lan can, đèn)
@@ -20259,13 +20261,13 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       url: 'assets/lechan.glb', name: 'Tượng đài Lê Chân',
       x: LM.lechan[0], z: LM.lechan[1], preload: true,
       place: (m) => {
-        // bệ tự dựng (LMPROC) đã dựng → đứng trên mặt bệ đó, cao bằng tượng đo ảnh; ?lmproc=off → bệ đá cũ 5,6 m, cao 9 m
+        // bệ tự dựng (LMPROC) đã dựng → phần đồng cao 7,5 m; ?lmproc=off vẫn giữ đúng chiều cao phần đồng trên bệ cũ
         const lp = world.lmProc && world.lmProc.built && world.lmProc.built.lechan;
         const onProc = !!(lp && lp.statueGLB && lp.statueBase != null);
         m.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(m);
         const size = box.getSize(new THREE.Vector3());
-        const s = (onProc ? lp.statueTop - lp.statueBase : 9) / size.y; // tượng cao ~9 (tượng thật 7,5m + chân đế liền khối)
+        const s = (onProc ? lp.statueTop - lp.statueBase : 7.5) / size.y; // phóng đều: phần đồng gồm đế liền khối = 7,5 m
         m.scale.setScalar(s);
         m.rotation.y = thLC;         // xoay TRƯỚC khi đo lại box để tâm không lệch khỏi bệ
         m.updateMatrixWorld(true);
@@ -20287,6 +20289,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
             }
           }
         });
+        world.lechanLighting?.addStatue(m);
         scene.add(m);
       },
     });
@@ -21528,6 +21531,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
   // LMPROC (22/10/2026): địa danh TỰ DỰNG (js/lm/ — registry LM_MODULES) thay khối/GLB/collider cũ của key đã đăng ký (KNOWLEDGE §10)
   await buildProcLandmarks(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB, lmOffStreet, veg });
+  world.lechanCenter = LM.lechan;
+  world.lechanLighting = createLeChanLights(scene, world, addCollider);
 
   // ---------- ĐỢT ĐỊA DANH 2: procedural (chưa có ảnh đạt chuẩn) ----------
   // UBND TP / Hôtel de Ville — DỰNG LẠI procedural theo ảnh thật (mansard + dormer vòm +
@@ -22477,6 +22482,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   const trees = veg.buildTrees(scene, { groundHeight, R: BUILD_RADIUS, lakeSD, hdTreeBelt, colliders, fpGrid: world.rbGrid, fpData: world.rbData,
     dropAt: underDeck });   // W3-F: cây (dựng tay/ô/hồ…) xuyên mặt cầu nâng thấp → bỏ
   world.trees = trees;                        // stats()/setSeason(0..1) — __hp.scene… hoặc world.trees.stats()
+  world.nightParks = createNightParks(scene, trees, groundHeight);
   // W3-A: collider NHỎ (cây/cột/đoạn tường, r ≤ 2,2) còn nằm TRÊN LÒNG đường sau cellsink + quét W2-A + dời/bỏ cây = vật cản
   // VÔ HÌNH (chủ đã gỡ/dời/cắt mà collider ở lại — lộ ra khi tim/lòng phố theo phố thật: tường tx_pdp Phan Đình Phùng, cây w1
   // Trần Phú). Tách như trees.js (x = 1e7; colIdx có thể đã dựng). Chạy TRƯỚC props: xe đỗ mép lòng của props là vật cản thật.
@@ -22720,7 +22726,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     if (shadowOn) {
       const _noCast = /^(roads|dashes|paths|rails|railballast|aerial_road_ribbon|caro_do_xam|lake_promenade|riverbank_promenade)(_|$)|^sidewalk/;
       scene.traverse((o) => {
-        if (!o.isMesh || /^ground/.test(o.name) || o.name === 'water') return;
+        if (!o.isMesh || /^night_parks_/.test(o.name) || /^ground/.test(o.name) || o.name === 'water') return;
         if (o.material && o.material.transparent) return;
         o.castShadow = !_noCast.test(o.name);
         o.receiveShadow = true;
