@@ -1,5 +1,7 @@
 # SỔ TAY KỸ THUẬT — Hải Phòng 3D
 
+- **2026-10-25 PRE-C2B operations:** `bash server/ops/vps-supabase.sh --dry-run` validates required readable secret files and Compose quietly, then exits before build/up; unknown or extra arguments fail closed. Use this for preflight without deployment. Regression: `server/test/pre_c2b_ops.test.js`; functional QA entry `tools/qa/pre_c2b.sh` keeps listeners within 10220–10239 and collects no performance samples.
+
 - **2026-10-25 M-ECON-BAL integration:** Preserve interior placeById/atStall authority and transaction position adapter while adopting shared ingredient price/NPC interval and 18000 VN-day stall cap. NPC and player sales share the cap; retain all interior and cap/retry/race regressions. Functional diag uses gpulock + tools/qa/merge_econ_bal.sh on port 10320; C2 owns performance acceptance.
 
 - **2026-10-25 M-LD-INTERIOR integration:** Resolve guide conflict by documenting enterable shops/mall and indoor food-stall rental while retaining canonical H?i Ph?ng names and Ch? S?t translation. Keep public solo and all prior phone/HUD/account-erasure wiring; migration152 extends interiors with account cascading erasure. Functional merge QA uses gpulock + tools/qa/merge_interior.sh on ports10100?10102, with no performance collection.
