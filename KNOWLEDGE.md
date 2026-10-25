@@ -535,7 +535,7 @@ node tools/qa/clearance.mjs --port 8177 --out <x.json> [--src] [--eval f.js] [--
                                       # qua freeze để bắt lỗi gộp; --eval: hàm (scene, world) dò thêm) — xem §10 W2-A
 ```
 - **KHOÁ GPU TOÀN MÁY** (`tools/qa/gpulock.mjs`): mọi tool trên (launch.mjs `openGame` giữ khoá tới `g.close()`,
-  shoot.mjs giữ tới khi xong) xếp hàng — chỉ 1 Chrome GPU trên cả máy (8 Chrome GPU song song từng làm máy BSOD
+  shoot.mjs giữ tới khi xong) xếp hàng — tối đa 2 Chrome/GPU, tổng 4 (8 Chrome GPU song song từng làm máy BSOD
   0x133 ba lần, 2026-10-04). Script tự viết mở Chrome: bọc `node tools/qa/gpulock.mjs run -- node x.mjs` (tiến trình
   con nhận `HPWORLD_GPU_LOCK=<pid chủ khoá>` → acquireGpu tái nhập chỉ khi pid đó đúng là chủ khoá còn sống, và vẫn
   lấy KHOÁ CON `<lock>/child` — hậu duệ chạy song song vẫn xếp hàng, không tự chờ chính mình) hoặc `acquireGpu()`.
@@ -549,7 +549,10 @@ node tools/qa/clearance.mjs --port 8177 --out <x.json> [--src] [--eval f.js] [--
 - **playwright-core cho công cụ QA:** `cd tools/qa && npm ci` (1.48.2, node_modules không commit). Mọi công cụ lấy đường dẫn qua
   `tools/qa/pw.mjs` (PW_PATH → tools/qa/node_modules của checkout đang chạy → của checkout chính) — không còn trỏ vào thư mục tạm.
 - **HAI GPU (2026-10-19):** máy chủ dự án có Radeon 890M (iGPU, Chrome mặc định) + **RTX 4060 Laptop (dGPU)**. Mỗi GPU một khoá
-  (`hpworld_gpu.lock` = iGPU, `hpworld_gpu_dgpu.lock` = dGPU) và tối đa 1 Chrome GPU MỖI GPU (watchdog đếm theo cờ `--hpw-slot=`).
+  (`hpworld_gpu.lock` = iGPU, `hpworld_gpu_dgpu.lock` = dGPU); từ 26/10 thêm khe thứ hai `.lock.2`, tối đa 2 Chrome/GPU (watchdog đếm theo cờ `--hpw-slot=`).
+  `HPW_GPU_SLOTS=1..2`, mặc định 2, giá trị khác hạ về 1. Mã cũ vẫn chiếm khe 1. Tái nhập theo PID tìm cả hai khe, giữ khóa con `/child`, nhịp tim/cướp khóa chết/máy chủ live như cũ.
+  Watchdog kiểm System/Application mỗi 3 s: Display/nvlddmkm/amdkmdag 4101/14/13 hoặc LiveKernelEvent 141/117 trong 30 phút → ghi `%LOCALAPPDATA%/hpworld/gpu_slots_override` nội dung `1` và log, giữ Chrome cũ nhất mỗi GPU. gpulock đọc cờ mỗi lượt xin khóa; cờ bền, không tự xóa sau 30 phút. Khi hạ khe, đợi chủ khe 2 thoát trước khi cấp khe 1 mới. Phải chạy watchdog từ checkout đã cập nhật; tiến trình cũ không tự nạp mã mới.
+  Kiểm: `node --test tests/gpu_slots.test.mjs`; thử 4 Chrome game lite 120 s qua `node tools/qa/gpu2_smoke.mjs` (cổng10490, kiểm TDR mỗi3s, dừng tiến trình của lượt thử nếu lỗi).
   Chọn GPU: env `HPW_GPU=dgpu` (hoặc `gpulock.mjs run --gpu dgpu -- …`); Chrome nhận `gpuChromeArgs()`: `--force_high_performance_gpu`
   (→ WebGL renderer "NVIDIA GeForce RTX 4060") / `--force_low_power_gpu` (→ Radeon 890M). Đo 19/10: cùng 24 góc shoot.mjs song song —
   RTX 4060 68 s (2,8 s/góc), 890M 158 s (6,6 s/góc), 0 lỗi JS, 0 lỗi driver trong Event Log; ảnh hai GPU khác ~5 % điểm ảnh (người đi bộ
@@ -1735,6 +1738,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-26 GPU-2SLOT:** Chủ dự án duyệt tối đa 2 Chrome/GPU (tổng4); gpulock giữ khe1 tương thích cũ, thêm `.lock.2`, HPW_GPU_SLOTS=1..2 và cờ hạ khe bền khi TDR. Watchdog dùng cùng giới hạn và kiểm Event Log 30 phút. Kiểm khóa bằng tiến trình thật; bằng chứng thử GPU và giới hạn xem `phaseD/GPU2_REPORT.md`.
+  Thử thật lite/TIER1: 2 Radeon890M + 2 RTX4060 D3D11 đồng thời123s, boot0JS, không TDR; Pages/wave7 79pass1skip. HTTP server phải đặt backlog128 cho bốn Chrome tải module; mặc định Windows quá nhỏ gây ERR_CONNECTION_REFUSED. Không coi thử ngắn là chứng nhận ổn định lâu dài.
 
 - **2026-10-26 M-PRE-C2B merge:** No textual conflicts; preserve public solo and prior integrations, all tests, restricted Auth LIFE cascade and archive restore preflight. Functional lite/full diag0JS, port10238 through gpulock + tools/qa/merge_pre_c2b.sh; no performance campaign. See phaseD/MERGE_PRE-C2B.md for validation and existing D16/SO-9 exceptions.
 
