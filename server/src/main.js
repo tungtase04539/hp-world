@@ -59,6 +59,7 @@ import * as platformProfile from './api/platform_profile.js';
 import * as platformPartyChat from './api/platform_party_chat.js';
 import * as clubs from './api/clubs.js';
 import * as life2 from './api/life2.js';
+import * as quan from './api/quan.js';
 import * as admin from './admin/index.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
@@ -101,6 +102,7 @@ export const FEATURES = Object.freeze([
   ['api/platform_party_chat', platformPartyChat],
   ['api/clubs', clubs],
   ['api/life2', life2],
+  ['api/quan', quan],
   ['admin', admin],
 ]);
 

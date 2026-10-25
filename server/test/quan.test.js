@@ -1,0 +1,83 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createDb} from '../src/db/db.js';
+import {migrate} from '../src/db/migrate.js';
+import {createQuan} from '../src/game/quan.js';
+import {QUAN_LEASE_MS} from '../src/game/quan.js';
+import {cleanQuanName,inQuanZone} from '../../js/shared/quan.js';
+import {listMigrations} from '../src/db/migrate.js';
+import {mkdtempSync,writeFileSync,copyFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+test('quán: vị trí, sổ cái, giới hạn và phát lại cùng mã',async t=>{
+ const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const ids=[];for(const name of ['A','B']){const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;ids.push(id);await db.query("INSERT INTO characters(account_id,nickname,discriminator,display_name) VALUES($1,$2,1234,$3)",[id,name,name+'#1234']);await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[id,'fixture:'+id]);}
+ let clock=Date.UTC(2026,9,25,8),where=new Map(ids.map((id,i)=>[id,{x:-1060+i,z:210+i*5,at:clock}]));
+ const svc=createQuan({db,now:()=>clock,position:async id=>where.get(id)}),[a,b]=ids;
+ const cmd=(kind,extra={})=>({requestId:crypto.randomUUID(),kind,...extra});
+ assert.equal(cleanQuanName('Starbucks'),null);assert.equal(cleanQuanName('Quán địt'),null);assert.equal(cleanQuanName('Quán đ i t'),null);assert.equal(cleanQuanName('Các món ngon'),'Các món ngon');assert.equal(cleanQuanName('Đi Tiếp'),'Đi Tiếp');assert.equal(inQuanZone(-1060,210),true);assert.equal(inQuanZone(-1060,200),false);
+ await assert.rejects(svc.command(a,cmd('open',{name:'Quán Nhà Mình',dishId:'che',x:0})),/bad_request/);
+ const open=cmd('open',{name:'Quán Nhà Mình',dishId:'che'});await svc.command(a,open);await svc.command(a,open);
+ await assert.rejects(svc.command(a,{...open,name:'Quán Khác'}),/idempotency_conflict/);
+ await svc.command(b,cmd('open',{name:'Gánh Bên Chợ',dishId:'banh_mi_cay'}));
+ const ing=cmd('ingredients',{quantity:5});await svc.command(a,ing);await svc.command(a,ing);
+ await svc.command(a,cmd('cook',{quantity:3}));
+ await assert.rejects(svc.command(b,cmd('buy',{sellerId:a,quantity:1,price:1})),/bad_request/);
+ const buy=cmd('buy',{sellerId:a,quantity:1});const replays=await Promise.all(Array.from({length:4},()=>svc.command(b,buy)));assert.ok(replays.every(r=>r.cost===2500));await svc.command(b,buy);
+ assert.equal((await svc.state(a)).stall.stock,2);assert.equal((await svc.state(b)).food[0].quantity,1);
+ assert.equal(Number((await db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[b])).balance),97500);
+ await svc.command(b,cmd('eat',{dishId:'che'}));
+ await assert.rejects(svc.command(b,cmd('eat',{dishId:'che'})),/no_food/);
+ const npc=cmd('npc');await svc.command(a,npc);await svc.command(a,npc);
+ await assert.rejects(svc.command(a,cmd('npc')),/npc_wait/);
+ await svc.command(a,cmd('take'));assert.equal((await svc.state(a)).food[0].quantity,1);
+ assert.equal(Number((await db.one('SELECT earned FROM player_quan_daily WHERE account_id=$1',[a])).earned),4300);
+ assert.equal((await db.one("SELECT count(*)::int AS n FROM wallet_ledger WHERE source LIKE 'quan_%' AND account_id=$1",[a])).n,3);
+ await db.query('UPDATE player_quan SET stock=1,last_npc_at=NULL WHERE account_id=$1',[a]);
+ await db.query('UPDATE player_quan_daily SET earned=30000 WHERE account_id=$1',[a]);
+ await assert.rejects(svc.command(a,cmd('npc')),/daily_cap/);
+ await assert.rejects(svc.command(b,cmd('buy',{sellerId:a,quantity:1})),/daily_cap/);
+ await db.query('UPDATE wallet_ledger SET balance=0 WHERE id=(SELECT max(id) FROM wallet_ledger WHERE account_id=$1)',[b]);
+ await assert.rejects(svc.command(b,cmd('ingredients',{quantity:1})),/insufficient_funds/);
+ where.set(a,{x:-1060,z:200,at:clock});
+ await assert.rejects(svc.command(a,cmd('open',{name:'Quán Nhà Mình',dishId:'che'})),/place_invalid/);
+ await db.query('DELETE FROM accounts WHERE id=$1',[a]);
+ for(const table of ['player_quan','player_quan_daily','player_quan_food','player_quan_receipts'])assert.equal((await db.one(`SELECT count(*)::int AS n FROM ${table} WHERE account_id=$1`,[a])).n,0);
+});
+
+test('quán 151 coexists with home migration 150',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'quan-migrations-'));
+ try{
+  writeFileSync(join(dir,'150_homes.sql'),'SELECT 1;');
+  copyFileSync(new URL('../src/db/migrations/151_player_quan.sql',import.meta.url),join(dir,'151_player_quan.sql'));
+  assert.deepEqual(listMigrations(dir).map(m=>m.version),[150,151]);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('quán hết lease trả chỗ, giữ hàng; requestId chữ hoa bị từ chối trước sổ cái',async t=>{
+ const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const ids=[];for(let i=0;i<2;i++)ids.push((await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id);
+ let clock=Date.UTC(2026,9,25,8);const [seller,buyer]=ids;
+ const where=new Map(ids.map(id=>[id,{x:-1060.25,z:207.5,at:clock}]));
+ const svc=createQuan({db,now:()=>clock,position:async id=>where.get(id)});
+ const cmd=(kind,extra={})=>({kind,requestId:crypto.randomUUID(),...extra});
+ await svc.command(seller,cmd('open',{name:'Gánh Bên Chợ',dishId:'che'}));
+ await assert.rejects(svc.command(buyer,cmd('open',{name:'Quán Bên Cạnh',dishId:'che'})),/too_crowded/);
+ await assert.rejects(svc.command(seller,cmd('ingredients',{quantity:1,requestId:'ABCDEFGH'})),e=>e.message==='bad_request'&&e.status===400);
+ await db.query('UPDATE player_quan SET ingredients=3,stock=2 WHERE account_id=$1',[seller]);
+ clock+=30_000;where.set(seller,{x:-1060.25,z:207.5,at:clock});await svc.state(seller);
+ clock+=31_000;where.set(buyer,{x:-1060.25,z:207.5,at:clock});
+ await assert.rejects(svc.command(buyer,cmd('open',{name:'Quán Bên Cạnh',dishId:'che'})),/too_crowded/);
+ clock+=QUAN_LEASE_MS+1;where.set(buyer,{x:-1060.25,z:207.5,at:clock});
+ assert.equal((await svc.state(buyer)).nearby.length,0);
+ await svc.command(buyer,cmd('open',{name:'Quán Bên Cạnh',dishId:'che'}));
+ await assert.rejects(svc.command(buyer,cmd('buy',{sellerId:seller,quantity:1})),/stall_far/);
+ assert.equal((await svc.state(seller)).stall.open,false);
+ const saved=await db.one('SELECT ingredients,stock FROM player_quan WHERE account_id=$1',[seller]);
+ assert.equal(saved.ingredients,3);assert.equal(saved.stock,2);
+ await svc.command(buyer,cmd('close'));
+ where.set(seller,{x:-1060.25,z:207.5,at:clock});
+ await svc.command(seller,cmd('open',{name:'Gánh Bên Chợ',dishId:'che'}));
+ assert.equal((await svc.state(seller)).stall.stock,2);
+});

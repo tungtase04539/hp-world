@@ -1859,6 +1859,15 @@ function build(deps) {
         return {...data,ok:r.ok,gallery:data.gallery?.map(p=>({...p,url:new URL(p.url,cfg.http).href}))};
       } catch {return {ok:false,error:'network'};}
     },
+    async quan(body) {
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        const account=session.account?.id,token=await session.accessToken();
+        if(!token||account!==session.account?.id)return {ok:false,error:'account_changed'};
+        const r=await fetch(cfg.http+'/v1/quan'+(body?'/command':''),{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
+        return {...await r.json(),ok:r.ok};
+      }catch{return {ok:false,error:'network'};}
+    },
     async club(body) {
       try {
         const token = await session.accessToken();
