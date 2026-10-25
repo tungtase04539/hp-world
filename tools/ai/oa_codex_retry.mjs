@@ -34,7 +34,11 @@ const CX_MAX = Number(process.env.HPW_CX_MAX || lanes().cx_max || 10);   // 25/1
 const countModel = (m) => { try { return execFileSync('powershell', ['-NoProfile', '-Command',
   "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' } | ForEach-Object { $_.CommandLine }"], { encoding: 'utf8', windowsHide: true })
   .split(/\r?\n/).filter(Boolean).filter((c) => (m === 'cx' ? /--model\s+cx\//.test(c) : ((c.match(/--model\s+(\S+)/) || [])[1] || 'gpt-6.1-sol') === m)).length; } catch { return 99; } };
-const cxUp = async () => { try { const r = await fetch('http://localhost:20127/v1/models', { signal: AbortSignal.timeout(5000) }); return r.ok; } catch { return false; } };
+const cxUp = async () => { try { const r = await fetch('http://localhost:20127/v1/models', { signal: AbortSignal.timeout(5000) }); if (!r.ok) return false; } catch { return false; }
+  // Hạn mức 9Router (chủ dự án 25/10): không mở việc mới khi mọi tài khoản sắp cạn; số việc cx tối đa ≈ 3 × số tài khoản còn khoẻ.
+  try { const { cxQuota } = await import('./cx_quota.mjs'); const q = await cxQuota(); if (q.accounts.length && q.healthy === 0) return false;
+    if (q.accounts.length && countModel('cx') >= Math.max(2, 3 * q.healthy)) return false; } catch { /* không đọc được hạn mức → cho chạy */ }
+  return true; };
 let useModel = MODEL, cxFailed = false;
 const failedProv = new Set();
 const providers = () => { try { return JSON.parse(fs.readFileSync('C:/Users/Admin/.codex-hp/providers.json', 'utf8')).filter((p) => p.enabled !== false); } catch { return []; } };

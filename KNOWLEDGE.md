@@ -1318,6 +1318,9 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     25/10 (LUỒNG 3, chủ dự án duyệt): bộ chuyển tiếp cục bộ của chủ dự án http://localhost:20127/v1 (node custom-server.js; model "cx/gpt-6.1-sol", "cx/gpt-6-sol"…, API Responses).
     Đã thử: 5/5 câu, tool call, 12 song song, ngữ cảnh 406k token, tác tử Codex sửa-test đạt. oa_codex.mjs: --model cx/… ⇒ thêm -c model_provider=lp (base_url trên, env_key LP_KEY giả).
     oa_codex_retry: luồng chính thức đầy ⇒ TRÀN sang cx/<model> (tối đa HPW_CX_MAX=4 tác tử cx cùng lúc, kiểm /v1/models sống); lượt cx hỏng ⇒ lượt sau về model chính thức; HPW_NO_CX=1 tắt.
+    25/10: 9Router nhánh hp-sticky-sessions (C:/Users/Admin/gateway/9router, dựng vào NEXT_DIST_DIR=.next-hp*): mỗi phiên Codex gắn MỘT tài khoản (giữ cache/reasoning), phiên mới vào tài khoản ít phiên + còn nhiều hạn mức 5h,
+    tránh tài khoản ≥95% 5h/≥98% tuần; GET http://localhost:20127/api/hp/quota (chỉ localhost). tools/ai/cx_quota.mjs đọc hạn mức; oa_codex_retry không mở việc cx khi không còn tài khoản khoẻ, tối đa ≈ 3 × số tài khoản khoẻ.
+    lanes.json (C:/Users/Admin/.codex-hp): official=false, cx_max, cx_model=gpt-6.1-sol (thuê bao 9Router không tính theo token).
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.
