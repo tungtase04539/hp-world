@@ -1,5 +1,6 @@
 import { PASSPORT_IDS, NPC_IDS, JOB_IDS, STARTER_ITEMS, TUTORIAL_IDS, QUEST_KINDS, STEP_KINDS, QUEST_STATUSES, PROGRESS_STATUSES, REPEAT_MODES, PHASES, FEATURE_FLAGS, TARGET_KEYS } from './quest3_catalog.js';
 import { CONTENT4_COSMETICS, calendarEligible } from './content4.js';
+import { story2Flag } from './story2.js';
 export const REWARD_ENTITLEMENTS = Object.freeze([...STARTER_ITEMS, ...CONTENT4_COSMETICS]);
 
 export { TUTORIAL_STEPS, tutorialTransition } from '../onboarding3.js';
@@ -13,11 +14,12 @@ const allowed = (x, keys) => obj(x) && Object.keys(x).every(k => keys.includes(k
 const validId = x => typeof x === 'string' && ID.test(x) && x.length <= 96;
 
 function checkWhen(w, depth = 0) {
-  if (!allowed(w, ['all', 'any', 'not', 'questDone', 'jobLevel', 'hourRange', 'feature', 'ageGate']) || depth > 4) return false;
+  if (!allowed(w, ['all', 'any', 'not', 'questDone', 'jobLevel', 'hourRange', 'feature', 'ageGate', 'localFlag']) || depth > 4) return false;
   const keys = Object.keys(w);
   if (keys.length !== 1) return false;
   const [key] = keys;
   const v = w[key];
+  if (key === 'localFlag') return validId(v);
   if (key === 'all' || key === 'any') return Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every(c => checkWhen(c, depth + 1));
   if (key === 'not') return checkWhen(v, depth + 1);
   if (key === 'questDone') return validId(v);
@@ -76,6 +78,7 @@ export function validateQuest(q, refs = {}) {
 function condition(w, state, now, depth = 0) {
   if (!checkWhen(w, depth)) return false;
   const [key] = Object.keys(w); const v = w[key];
+  if (key === 'localFlag') return story2Flag(state.flags, v);
   if (key === 'all') return v.every(c => condition(c, state, now, depth + 1));
   if (key === 'any') return v.some(c => condition(c, state, now, depth + 1));
   if (key === 'not') return !condition(v, state, now, depth + 1);
@@ -118,6 +121,10 @@ export function chooseDialogue(dialogue, nodeId, optionId, ctx = {}) {
   const next = option.next ?? null;
   if (next !== null && !dialogue.nodes.some(n => n.id === next)) return null;
   return { next, effect: effect ?? null, optionId };
+}
+
+export function dialogueNodeAllowed(node, state = {}, now = {}) {
+  return !node?.when || condition(node.when, state, now);
 }
 
 

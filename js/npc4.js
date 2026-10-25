@@ -268,6 +268,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     const viewPos = camera.position ?? camera;
     if (camera.isCamera) { camera.updateMatrixWorld(); projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(projection); }
     for (const a of actors) {
+      if(a.namedRef?.data.storyAnchor){const p=a.namedRef.data.storyAnchor;a.x=p.x;a.z=p.z;a.home={x:p.x,z:p.z};a.y=world.footSurfaceY(a.x,a.z,world.groundHeight(a.x,a.z));}
       a.dist = Math.hypot(a.x - player.x, a.z - player.z);
       a.camDist = Math.hypot(a.x - viewPos.x, a.z - viewPos.z);
       bounds.center.set(a.x, a.y + .9, a.z);
@@ -276,6 +277,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         : shiftOpen(a.role.schedule, hour, a.role.featureGate, features);
       a.interactingNow=!!(interacting&&a.namedRef&&a.dist<4);
       if (a.interactingNow) a.open = true; // finish an open conversation in its reserved slot
+      if(a.namedRef?.data.storySceneHidden)a.open=false;
     }
     if(time>=avoidAt){avoidAt=time+.1;crowdGrid.clear();for(const a of actors)if(a.open){const key=cellKey(a.x,a.z),list=crowdGrid.get(key)??[];list.push(a);crowdGrid.set(key,list);}}
     const candidates = actors.filter(a => a.open && (a.interactingNow||a.inView&&a.camDist < (tier === 0 ? 84 : 144)))

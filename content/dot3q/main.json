@@ -2,17 +2,17 @@
   "quests": [
     {
       "id": "story.1.1",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Sáng đầu tiên",
-        "en": "First morning"
+        "vi": "Hàng xóm mới",
+        "en": "The new neighbour"
       },
       "summary": {
-        "vi": "Vỉa hè bên Quán hoa. Làm quen chân tay, ăn sáng rồi nhìn phố.",
-        "en": "The pavement by Quán hoa. Get your bearings, have breakfast and watch the street."
+        "vi": "Hàng xóm mới",
+        "en": "The new neighbour"
       },
       "giver": {
         "npcId": "linh_sang"
@@ -26,35 +26,36 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Hàng xóm mới",
+            "en": "The new neighbour"
           },
           "target": {
-            "npcId": "linh_sang",
+            "zoneId": "story_v2_1_1",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.1_1",
+      "dialogueId": "dialogue.v2.1.1",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.1.2",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Sáng đầu tiên",
-        "en": "First morning"
+        "vi": "Ăn đã rồi tính",
+        "en": "Eat first, think later"
       },
       "summary": {
-        "vi": "Vỉa hè bên Quán hoa. Làm quen chân tay, ăn sáng rồi nhìn phố.",
-        "en": "The pavement by Quán hoa. Get your bearings, have breakfast and watch the street."
+        "vi": "Ăn đã rồi tính",
+        "en": "Eat first, think later"
       },
       "giver": {
         "npcId": "linh_sang"
@@ -70,35 +71,36 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Ăn đã rồi tính",
+            "en": "Eat first, think later"
           },
           "target": {
-            "npcId": "linh_sang",
+            "zoneId": "story_v2_1_2",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.1_2",
+      "dialogueId": "dialogue.v2.1.2",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.1.3",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Sáng đầu tiên · Chào nhau",
-        "en": "First morning · Farewell"
+        "vi": "Góc này không phải",
+        "en": "Not this angle"
       },
       "summary": {
-        "vi": "Vỉa hè bên Quán hoa. Làm quen chân tay, ăn sáng rồi nhìn phố.",
-        "en": "The pavement by Quán hoa. Get your bearings, have breakfast and watch the street."
+        "vi": "Góc này không phải",
+        "en": "Not this angle"
       },
       "giver": {
         "npcId": "linh_sang"
@@ -114,38 +116,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Góc này không phải",
+            "en": "Not this angle"
           },
           "target": {
-            "npcId": "linh_sang",
+            "zoneId": "story_v2_1_3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.1_3",
+      "dialogueId": "dialogue.v2.1.3",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.2.1",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Qua chợ",
-        "en": "Past the market"
+        "vi": "Mua hay hỏi",
+        "en": "Buying or asking"
       },
       "summary": {
-        "vi": "Chợ Sắt, phía gần Tam Bạc. Chọn lời chỉ đường cho một người khách.",
-        "en": "Chợ Sắt, near Tam Bạc. Help a visitor find the riverside."
+        "vi": "Mua hay hỏi",
+        "en": "Buying or asking"
       },
       "giver": {
-        "npcId": "truc_so"
+        "npcId": "thao_hoa"
       },
       "requires": {
         "questDone": "story.1.3"
@@ -158,38 +161,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Mua hay hỏi",
+            "en": "Buying or asking"
           },
           "target": {
-            "npcId": "truc_so",
+            "zoneId": "story_v2_2_1",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.2_1",
+      "dialogueId": "dialogue.v2.2.1",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.2.2",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Qua chợ",
-        "en": "Past the market"
+        "vi": "Con cô Hạnh",
+        "en": "Hạnh's girl"
       },
       "summary": {
-        "vi": "Chợ Sắt, phía gần Tam Bạc. Chọn lời chỉ đường cho một người khách.",
-        "en": "Chợ Sắt, near Tam Bạc. Help a visitor find the riverside."
+        "vi": "Con cô Hạnh",
+        "en": "Hạnh's girl"
       },
       "giver": {
-        "npcId": "truc_so"
+        "npcId": "thao_hoa"
       },
       "requires": {
         "questDone": "story.2.1"
@@ -202,38 +206,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Con cô Hạnh",
+            "en": "Hạnh's girl"
           },
           "target": {
-            "npcId": "truc_so",
+            "zoneId": "story_v2_2_2",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.2_2",
+      "dialogueId": "dialogue.v2.2.2",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.2.3",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Qua chợ · Chào nhau",
-        "en": "Past the market · Farewell"
+        "vi": "Đội trường",
+        "en": "The school team"
       },
       "summary": {
-        "vi": "Chợ Sắt, phía gần Tam Bạc. Chọn lời chỉ đường cho một người khách.",
-        "en": "Chợ Sắt, near Tam Bạc. Help a visitor find the riverside."
+        "vi": "Đội trường",
+        "en": "The school team"
       },
       "giver": {
-        "npcId": "truc_so"
+        "npcId": "thao_hoa"
       },
       "requires": {
         "questDone": "story.2.2"
@@ -246,38 +251,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Đội trường",
+            "en": "The school team"
           },
           "target": {
-            "npcId": "truc_so",
+            "zoneId": "story_v2_2_3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.2_3",
+      "dialogueId": "dialogue.v2.2.3",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.3.1",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Gió phía bến",
-        "en": "A breeze from the docks"
+        "vi": "Đá xong mới hỏi",
+        "en": "Play first, questions later"
       },
       "summary": {
-        "vi": "Lối công cộng ngoài cảng Hải Phòng. Đứng xem tàu, giữ lối vào thông thoáng.",
-        "en": "Public approach to Cảng Hải Phòng. Watch the ships while keeping the entrance clear."
+        "vi": "Đá xong mới hỏi",
+        "en": "Play first, questions later"
       },
       "giver": {
-        "npcId": "sau_bien3"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.2.3"
@@ -290,38 +296,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Đá xong mới hỏi",
+            "en": "Play first, questions later"
           },
           "target": {
-            "npcId": "sau_bien3",
+            "zoneId": "story_v2_3_1",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.3_1",
+      "dialogueId": "dialogue.v2.3.1",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.3.2",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Gió phía bến",
-        "en": "A breeze from the docks"
+        "vi": "Một ván",
+        "en": "One round"
       },
       "summary": {
-        "vi": "Lối công cộng ngoài cảng Hải Phòng. Đứng xem tàu, giữ lối vào thông thoáng.",
-        "en": "Public approach to Cảng Hải Phòng. Watch the ships while keeping the entrance clear."
+        "vi": "Một ván",
+        "en": "One round"
       },
       "giver": {
-        "npcId": "sau_bien3"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.3.1"
@@ -334,38 +341,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Một ván",
+            "en": "One round"
           },
           "target": {
-            "npcId": "sau_bien3",
+            "zoneId": "story_v2_3_2",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.3_2",
+      "dialogueId": "dialogue.v2.3.2",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.3.3",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Gió phía bến · Chào nhau",
-        "en": "A breeze from the docks · Farewell"
+        "vi": "Thằng Tuấn gầy nhom",
+        "en": "Skinny Tuấn"
       },
       "summary": {
-        "vi": "Lối công cộng ngoài cảng Hải Phòng. Đứng xem tàu, giữ lối vào thông thoáng.",
-        "en": "Public approach to Cảng Hải Phòng. Watch the ships while keeping the entrance clear."
+        "vi": "Thằng Tuấn gầy nhom",
+        "en": "Skinny Tuấn"
       },
       "giver": {
-        "npcId": "sau_bien3"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.3.2"
@@ -378,38 +386,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Thằng Tuấn gầy nhom",
+            "en": "Skinny Tuấn"
           },
           "target": {
-            "npcId": "sau_bien3",
+            "zoneId": "story_v2_3_3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.3_3",
+      "dialogueId": "dialogue.v2.3.3",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.4.1",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Nói to thôi",
-        "en": "Just a loud voice"
+        "vi": "Sau xe bác Trực",
+        "en": "Behind bác Trực"
       },
       "summary": {
-        "vi": "Quán nước ven hồ Tam Bạc. Một chiếc ghế, một pha bóng kể lại cùng hàng xóm.",
-        "en": "A tea stall by Hồ Tam Bạc. A chair and a football moment shared with the neighbours."
+        "vi": "Sau xe bác Trực",
+        "en": "Behind bác Trực"
       },
       "giver": {
-        "npcId": "yen_tra"
+        "npcId": "truc_so"
       },
       "requires": {
         "questDone": "story.3.3"
@@ -422,38 +431,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Sau xe bác Trực",
+            "en": "Behind bác Trực"
           },
           "target": {
-            "npcId": "yen_tra",
+            "zoneId": "story_v2_4_1",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.4_1",
+      "dialogueId": "dialogue.v2.4.1",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.4.2",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Nói to thôi",
-        "en": "Just a loud voice"
+        "vi": "Hỏi bóng đã",
+        "en": "Football first"
       },
       "summary": {
-        "vi": "Quán nước ven hồ Tam Bạc. Một chiếc ghế, một pha bóng kể lại cùng hàng xóm.",
-        "en": "A tea stall by Hồ Tam Bạc. A chair and a football moment shared with the neighbours."
+        "vi": "Hỏi bóng đã",
+        "en": "Football first"
       },
       "giver": {
-        "npcId": "yen_tra"
+        "npcId": "sau_bien3"
       },
       "requires": {
         "questDone": "story.4.1"
@@ -466,38 +476,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Hỏi bóng đã",
+            "en": "Football first"
           },
           "target": {
-            "npcId": "yen_tra",
+            "zoneId": "story_v2_4_2",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.4_2",
+      "dialogueId": "dialogue.v2.4.2",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.4.3",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Nói to thôi · Chào nhau",
-        "en": "Just a loud voice · Farewell"
+        "vi": "Suất thứ tư",
+        "en": "The fourth portion"
       },
       "summary": {
-        "vi": "Quán nước ven hồ Tam Bạc. Một chiếc ghế, một pha bóng kể lại cùng hàng xóm.",
-        "en": "A tea stall by Hồ Tam Bạc. A chair and a football moment shared with the neighbours."
+        "vi": "Suất thứ tư",
+        "en": "The fourth portion"
       },
       "giver": {
-        "npcId": "yen_tra"
+        "npcId": "sau_bien3"
       },
       "requires": {
         "questDone": "story.4.2"
@@ -510,38 +521,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Suất thứ tư",
+            "en": "The fourth portion"
           },
           "target": {
-            "npcId": "yen_tra",
+            "zoneId": "story_v2_4_3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.4_3",
+      "dialogueId": "dialogue.v2.4.3",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.5.1",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Dưới tán phượng",
-        "en": "Under the flamboyant trees"
+        "vi": "Sau xe Linh",
+        "en": "Behind Linh"
       },
       "summary": {
-        "vi": "Tượng Nữ tướng Lê Chân. Chọn khung ảnh, chừa lối cho người tới dâng hương.",
-        "en": "Tượng Nữ tướng Lê Chân. Frame a picture and leave room for visitors paying respects."
+        "vi": "Sau xe Linh",
+        "en": "Behind Linh"
       },
       "giver": {
-        "npcId": "phuc_anh"
+        "npcId": "linh_sang"
       },
       "requires": {
         "questDone": "story.4.3"
@@ -554,35 +566,36 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Sau xe Linh",
+            "en": "Behind Linh"
           },
           "target": {
-            "npcId": "phuc_anh",
+            "zoneId": "story_v2_5_1",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.5_1",
+      "dialogueId": "dialogue.v2.5.1",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.5.2",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Dưới tán phượng",
-        "en": "Under the flamboyant trees"
+        "vi": "Kỷ lục một quả",
+        "en": "Personal best: one"
       },
       "summary": {
-        "vi": "Tượng Nữ tướng Lê Chân. Chọn khung ảnh, chừa lối cho người tới dâng hương.",
-        "en": "Tượng Nữ tướng Lê Chân. Frame a picture and leave room for visitors paying respects."
+        "vi": "Kỷ lục một quả",
+        "en": "Personal best: one"
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -598,35 +611,36 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Kỷ lục một quả",
+            "en": "Personal best: one"
           },
           "target": {
-            "npcId": "phuc_anh",
+            "zoneId": "story_v2_5_2",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.5_2",
+      "dialogueId": "dialogue.v2.5.2",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.5.3",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Dưới tán phượng · Chào nhau",
-        "en": "Under the flamboyant trees · Farewell"
+        "vi": "Ai cầm máy",
+        "en": "Who's holding the camera"
       },
       "summary": {
-        "vi": "Tượng Nữ tướng Lê Chân. Chọn khung ảnh, chừa lối cho người tới dâng hương.",
-        "en": "Tượng Nữ tướng Lê Chân. Frame a picture and leave room for visitors paying respects."
+        "vi": "Ai cầm máy",
+        "en": "Who's holding the camera"
       },
       "giver": {
         "npcId": "phuc_anh"
@@ -642,38 +656,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Ai cầm máy",
+            "en": "Who's holding the camera"
           },
           "target": {
-            "npcId": "phuc_anh",
+            "zoneId": "story_v2_5_3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.5_3",
+      "dialogueId": "dialogue.v2.5.3",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.6.1",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ trên thềm",
-        "en": "Room on the steps"
+        "vi": "Gốc thứ hai",
+        "en": "The second tree"
       },
       "summary": {
-        "vi": "Quảng trường Nhà hát lớn Hải Phòng. Ngồi nghỉ, chọn một lời hẹn cho ngày mai.",
-        "en": "The square outside Nhà hát lớn Hải Phòng. Rest and make a small plan for tomorrow."
+        "vi": "Gốc thứ hai",
+        "en": "The second tree"
       },
       "giver": {
-        "npcId": "linh_toi"
+        "npcId": "linh_sang"
       },
       "requires": {
         "questDone": "story.5.3"
@@ -686,38 +701,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Gốc thứ hai",
+            "en": "The second tree"
           },
           "target": {
-            "npcId": "linh_toi",
+            "zoneId": "story_v2_6_1",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.6_1",
+      "dialogueId": "dialogue.v2.6.1",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.6.2",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ trên thềm",
-        "en": "Room on the steps"
+        "vi": "Ảnh trả lời",
+        "en": "The reply"
       },
       "summary": {
-        "vi": "Quảng trường Nhà hát lớn Hải Phòng. Ngồi nghỉ, chọn một lời hẹn cho ngày mai.",
-        "en": "The square outside Nhà hát lớn Hải Phòng. Rest and make a small plan for tomorrow."
+        "vi": "Ảnh trả lời",
+        "en": "The reply"
       },
       "giver": {
-        "npcId": "linh_toi"
+        "npcId": "linh_sang"
       },
       "requires": {
         "questDone": "story.6.1"
@@ -730,38 +746,39 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Ảnh trả lời",
+            "en": "The reply"
           },
           "target": {
-            "npcId": "linh_toi",
+            "zoneId": "story_v2_6_2",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.6_2",
+      "dialogueId": "dialogue.v2.6.2",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     },
     {
       "id": "story.6.3",
-      "version": 30,
+      "version": 32,
       "kind": "main",
       "status": "live",
       "phase": "personal",
       "title": {
-        "vi": "Một chỗ trên thềm · Chào nhau",
-        "en": "Room on the steps · Farewell"
+        "vi": "Bốn người, năm suất",
+        "en": "Four people, five portions"
       },
       "summary": {
-        "vi": "Quảng trường Nhà hát lớn Hải Phòng. Ngồi nghỉ, chọn một lời hẹn cho ngày mai.",
-        "en": "The square outside Nhà hát lớn Hải Phòng. Rest and make a small plan for tomorrow."
+        "vi": "Bốn người, năm suất",
+        "en": "Four people, five portions"
       },
       "giver": {
-        "npcId": "linh_toi"
+        "npcId": "linh_sang"
       },
       "requires": {
         "questDone": "story.6.2"
@@ -774,21 +791,22 @@
           "id": "conversation",
           "kind": "talk",
           "text": {
-            "vi": "Ghé lại, nói một câu rồi ngồi chơi chút.",
-            "en": "Stop by, say hello and stay a while."
+            "vi": "Bốn người, năm suất",
+            "en": "Four people, five portions"
           },
           "target": {
-            "npcId": "linh_toi",
+            "zoneId": "story_v2_6_3",
             "radiusM": 4
           }
         }
       ],
       "rewards": {},
-      "dialogueId": "dialogue.6_3",
+      "dialogueId": "dialogue.v2.6.3",
       "pacing": {
         "minMinutes": 1,
         "maxMinutes": 3
-      }
+      },
+      "deskFallback": false
     }
   ]
 }

@@ -6,6 +6,7 @@ import { advance, eligible, validateQuest, chooseDialogue, tutorialTransition, T
 import { PASSPORT_IDS, stampFromEvidence } from '../../../js/passport3.js';
 import { createQuest3Store } from './quest3_store.js';
 import { storyIntent } from '../../../js/shared/story3.js';
+import { story2Flags, story2ScenePoint } from '../../../js/shared/story2.js';
 import { hasStoryDeskNotes } from '../../../js/shared/content4.js';
 
 const FILES = ['main', 'side', 'daily', 'weekly', 'jobs', 'season', 'collections', 'tutorial', 'dialogues', 'npcs', 'passport', 'balance'];
@@ -186,9 +187,9 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
     });
   }
   const find = p => p.choices?.definition ?? archive.get(`${p.questId}:${p.version}`);
-  const stateOf = (s, ctx) => ({ doneQuests: s.completedQuests ?? s.progress.filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId), jobLevels: Object.fromEntries(s.jobs.map(j => [j.job_id, j.level])), age: ctx.age, features: ctx.features ?? {} });
+  const stateOf = (s, ctx) => ({ flags: story2Flags(s.progress), doneQuests: s.completedQuests ?? s.progress.filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId), jobLevels: Object.fromEntries(s.jobs.map(j => [j.job_id, j.level])), age: ctx.age, features: ctx.features ?? {} });
   function cycleProgress(s, q) { return s.progress.find(p => p.questId === q.id && p.cycle === questCycle(q, now())); }
-  function targetPoint(target, ctx) { return resolveTarget(target, ctx); }
+  function targetPoint(target, ctx) { return ctx.storyQuest?.version >= 32 && /^story\.[1-6]\.[1-3]$/.test(ctx.storyQuest.id) ? story2ScenePoint(ctx.storyQuest.id) : resolveTarget(target, ctx); }
   function near(target, ctx, radius) {
     const point = targetPoint(target, ctx);
     if (!point || point.reachable !== true || distance(ctx.position, point) > radius) fail('not_eligible', 403);
@@ -342,7 +343,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         if (s.progress.filter(p => p.status === 'active').length >= 100) fail('not_eligible', 403);
         const cap = q.kind === 'daily' ? config.dailyCount ?? 3 : q.kind === 'weekly' ? config.weeklyCount ?? 2 : 100;
         if (s.progress.filter(p => p.status === 'active' && find(p)?.kind === q.kind).length >= cap) fail('not_eligible', 403);
-        if (q.giver) { near(q.giver, ctx, 4); npcOpen(q.giver, ctx, q); }
+        if (q.giver) { near(q.giver, {...ctx,storyQuest:q}, 4); npcOpen(q.giver, ctx, q); }
         const dialogueDefinition = current.data.dialogues?.dialogues.find(d => d.id === q.dialogueId);
         await store.saveProgress(account, { questId: q.id, version: q.version, status: 'active', stepId: q.steps[0].id, counters: {}, choices: { definition: q, startedAt: now(), stepStartedAt: now(), ...(dialogueDefinition ? { dialogueDefinition } : {}) }, eventIds: [] }, { cycle: questCycle(q, now()) });
         return finish();

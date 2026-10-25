@@ -1,4 +1,5 @@
 import { BENCHES } from './shared/benches.js';
+import { STORY2_POINTS } from './shared/story2.js';
 // Map v2 adapter: only public quest points cross this boundary. The map2 package supplies these APIs after merge.
 const point = value => value && Number.isFinite(value.x) && Number.isFinite(value.z)
   ? Object.freeze({ x: value.x, z: value.z }) : null;
@@ -32,5 +33,7 @@ export function questNpcPublicPoints(catalog, landmarks) {
       result[npc.id]={...anchor,x:table.x+2.5,z:table.z};
     }
   }
+  const fixed={linh_sang:'tea',thao_hoa:'flowers',truc_so:'shuttle',sau_bien3:'port',phuc_anh:'lechan'};
+  for(const [id,key] of Object.entries(fixed))if(result[id])result[id]={...result[id],...STORY2_POINTS[key]};
   return result;
 }

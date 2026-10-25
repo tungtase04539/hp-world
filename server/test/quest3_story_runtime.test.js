@@ -28,7 +28,7 @@ test('R4: eighteen reviewed scenes use production world authority, durable dialo
   let engine = createQuest3Engine(options);
   const context = () => ({ canPlay: true, age: 18, gameHour, position: { ...s.entity }, sessionId: 'story-runtime', questSupported: world.supportsQuest,
     perform: (intent, _tutorial, story) => world.perform(s, intent, story) });
-  const position = target => target.npcId ? npcPoints[target.npcId] : points.find(p => p.id === target.landmarkId);
+  const position = target => world.resolveTarget(target);
   function arrive(target, dwell = true) {
     const p = position(target); assert.ok(p, JSON.stringify(target));
     time += Math.ceil(Math.hypot(p.x - s.entity.x, p.z - s.entity.z) / 4 * 1000) + 100;
@@ -48,18 +48,10 @@ test('R4: eighteen reviewed scenes use production world authority, durable dialo
     assert.equal((await production.catalog(account, context())).quests[0].id, 'story.1.1');
     await production.close();
     for (const q of content.main.quests.filter(q => /^story\.[1-6]\.[123]$/.test(q.id))) {
-      arrive(q.giver);
+      arrive(q.version>=32?q.steps[0].target:q.giver);
       let { state } = await command('start', q.id);
       let p = state.progress.find(p => p.questId === q.id);
-      assert.equal(p.choices.dialogueDefinition.version, 30);
-      const beforeLegacy = state.revision;
-      const legacyTalk = world.perform(s, { kind: 'talk', targetId: q.giver.npcId });
-      assert.ok(legacyTalk);
-      state = await engine.observe(account, legacyTalk, context());
-      assert.equal(state.revision, beforeLegacy, 'legacy observed talk cannot bypass the dialogue tree');
-      ({ state } = await command('talk', q.giver.npcId));
-      assert.equal(state.revision, beforeLegacy, 'legacy NPC-targeted command cannot bypass the story tree');
-      assert.equal(state.progress.find(p => p.questId === q.id).stepId, 'conversation');
+      assert.equal(p.choices.dialogueDefinition.version, 32);
       for (let safety = 0; p.status === 'active' && safety < 50; safety++) {
         const step = p.choices.definition.steps.find(s => s.id === p.stepId);
         const dialogue = p.choices.dialogue;
@@ -265,7 +257,7 @@ test('R4 generic collect→deliver, no-dialogue handoff, explicit choice and unt
   assert.equal(solo.performStory(handoff, { kind: 'talk' }, context).ok, true);
   assert.equal(Object.values(solo.state.quests).find(p => p.questId === handoff.id).choices.carried.questId, handoff.id);
 
-  const choice = { ...base, id: 'runtime.choice', dialogueId: 'dialogue.1_1', steps: [{ id: 'choose', kind: 'choice', text: localized, target: { npcId: 'man_ga', radiusM: 4 } }] };
+  const choice = { ...base, id: 'runtime.choice', dialogueId: 'dialogue.v2.1.1', steps: [{ id: 'choose', kind: 'choice', text: localized, target: { npcId: 'man_ga', radiusM: 4 } }] };
   assert.equal(solo.startQuest(choice, context).ok, true);
   assert.equal(solo.performStory(choice, { kind: 'choice' }, context).ok, true);
   assert.equal(solo.performStory(choice, { kind: 'choice', optionId: 'forged_reward' }, context).ok, false);

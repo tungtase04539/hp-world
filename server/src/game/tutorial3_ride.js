@@ -42,10 +42,10 @@ export function createTutorial3Ride({ sessionOf, state, resolveTarget, move, now
     if (!live()) fail('ride_unavailable');
     const rides = s.tutorial3Rides ??= new Map();
     const route = STORY_RIDES[body.stepId];
-    const chapter = route && Number(body.stepId.slice(4));
+    const chapter = route && (body.stepId.startsWith('V2_') ? Number(body.stepId.slice(3))+1 : Number(body.stepId.slice(4)));
     const intro = body.stepId === 'S30_1';
     const permitted = () => intro ? !(snapshot.completedQuests??[]).some(id=>/^story\.1\./.test(id))&&!snapshot.progress?.some(p=>/^story\.1\./.test(p.questId)&&['active','done','claimed'].includes(p.status)) : route ? (snapshot.claimedQuests??snapshot.progress?.filter(p=>p.status==='claimed').map(p=>p.questId) ?? []).includes(`story.${chapter-1}.3`)
-      && !snapshot.progress?.some(p=>p.questId===`story.${chapter}.1`&&['done','claimed'].includes(p.status)) : currentStep(snapshot) === body.stepId;
+      && !snapshot.progress?.some(p=>p.questId===`story.${chapter}.${body.stepId.startsWith('V2_')?2:1}`&&['done','claimed'].includes(p.status)) : currentStep(snapshot) === body.stepId;
     let previous = rides.get(body.stepId);
     // Intro pickup is the accepted server WALK pose; the client supplies no pin.
     const from = intro ? {...(previous?.from??s.entity),reachable:true} : resolveTarget(route ? {npcId:route[0]} : body.stepId === 'T11' ? { landmarkId: 'postoffice' } : { npcId: 'yen_tra' });

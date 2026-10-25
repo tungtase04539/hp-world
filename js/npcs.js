@@ -188,7 +188,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
   function update(dt, time, playerPos, gameHour, animateVisuals = true) {
     for (const n of npcs) {
       if (n.data.quest3 && Number.isFinite(gameHour)) {
-        const open = questNpcSchedule(n.data, gameHour, features).open;
+        const open = !n.data.storySceneHidden && questNpcSchedule(n.data, gameHour, features).open;
         n.data.active = open;
         n.rig.group.visible = open;
         n.sprite.visible = open;
