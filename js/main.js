@@ -17,6 +17,7 @@ import { createVehicles } from './vehicles.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries } from './npcs.js';
 import { createNpc4 } from './npc4.js';
+import { setNpcTalkContext } from './npc_talk_runtime.js';
 import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js';
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
@@ -318,6 +319,12 @@ const { vehicles, update: updateVehicle, spawn: spawnVehicle, cosmetic: cosmetic
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
 const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
+setNpcTalkContext(() => {
+  const active = quest3UI?.phoneSnapshot?.().progress?.find(p => p.status === 'active');
+  return { weather:weather.current, newPlayer:!_hadProgress, riding:!!pState.mounted,
+    quest:active?.questId ?? active?.id ?? (quests.quests.flowers > 0 && quests.quests.flowers < quests.quests.FLOWER_GOAL ? 'flowers'
+      : quests.discoveredCount() > 0 && !quests.quests.allDone ? 'explore' : undefined) };
+});
 let npc4 = null;
 if (NPC4_ON) {
   try { npc4 = await createNpc4({ scene, world, footprints: fp, points: publicQuestSpots, named: npcs, tier: TIER, radius: PLAY_RADIUS,
