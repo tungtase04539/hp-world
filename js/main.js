@@ -6,7 +6,7 @@ import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
-import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, footSurfaceY, spawnY } from './world.js';
+import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, footSurfaceY as coreFootSurfaceY, spawnY } from './world.js';
 import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
@@ -48,6 +48,7 @@ import { installSpatialCells } from './spatial_cull.js';
 import { installOcclusionProbe } from './occlusion_cull.js';
 import { D13_HORIZON, updateHorizon } from './horizon.js';
 import { createHorizonCity } from './horizon_city.js';
+import { createDetailTiles } from './tiles/runtime.js';
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
@@ -260,6 +261,14 @@ boot.armStart(() => startGame(), () => audio.initAudio());   // AudioContext t�
 await workerReady();
 await boot.step('code', true);
 const world = await buildWorld(scene, boot.step);
+const detailTiles = createDetailTiles({scene,tier:TIER,coreRadius:BUILD_RADIUS,groundHeight:groundHeightNoDeck});
+// Tile consumers own registrations separately; core collider/road arrays stay intact.
+world.detailTiles = detailTiles;
+function footSurfaceY(x,z,yRef) {
+  return Math.hypot(x,z)>=BUILD_RADIUS&&detailTiles.enabled
+    ? Math.max(coreFootSurfaceY(x,z,yRef),detailTiles.roadnet.surfaceAt(x,z))
+    : coreFootSurfaceY(x,z,yRef);
+}
 // đóng băng ma trận local của thế giới tĩnh (NPC/xe/traffic tạo SAU nên không bị ảnh hưởng).
 // Nhịp nhường để vẽ chữ "Gộp hình khối tĩnh" có thể cho callback GLB bất đồng bộ (cây phượng hero / luống hoa —
 // world.js gọi loader.load ở cuối buildWorld) chen vào scene TRƯỚC freeze → bị gán bóng/đóng băng khác hẳn bản cũ
@@ -307,7 +316,7 @@ let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi
 // thế giới/NPC (cây, cột đèn, nhà… ở MẶT ĐẤT dưới gầm) không áp (từng chặn xe/người trên vòng xoắn); xe giao thông lọc theo y.
 const onHighDeck = (p) => p.y != null && world.decks && world.decks.yAt(p.x, p.z, p.y + 0.3) > groundHeight(p.x, p.z) + 2.5;
 const resolveAll = (p, r = 0.45) => {
-  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }
+  if (!onHighDeck(p)) { world.resolveCollisions(p, r); detailTiles.resolveCollisions(p,r); pushOutNPCs(p, r); }
   if (_trafficRef) _trafficRef.pushOut(p, r);
 };
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
@@ -895,6 +904,7 @@ function saveLastPos() {
   } catch (e) { /* localStorage hỏng/đầy: bỏ qua im lặng */ }
 }
 window.addEventListener('pagehide', saveLastPos);
+window.addEventListener('pagehide',e=>{if(!e.persisted)detailTiles.dispose();});
 // AUTO-QUALITY ĐA-BƯỚC + LIÊN TỤC (sửa 2026-09-05 theo kiểm toán):
 //  - đo bằng ĐỒNG HỒ THẬT (giờ-game bị kẹp dt 0.05 → khung 300 ms từng chỉ đếm là 50 ms, fps ảo cao);
 //  - ngưỡng so với NHỊP GIỚI HẠN thay vì 24/50 cố định — dưới trần 30 fps
@@ -1026,9 +1036,15 @@ function updateNearCull() {
 // tile/mesh đã bị cắt lúc build). Trượt dọc "tường tròn" + nhắc nhẹ (chống spam 5s).
 // (PLAY_RADIUS/inPlayArea khai báo ở đầu phần khởi động — NPC/xe/nhiệm vụ lọc theo nó.) Trả true nếu đã kẹp.
 let _edgeToastAt = -9;
+let _detailSafePos = null;
 function clampToPlayArea(pos) {
   const r = Math.hypot(pos.x, pos.z);
-  if (r <= PLAY_RADIUS) return false;
+  if (r <= PLAY_RADIUS) { _detailSafePos={x:pos.x,z:pos.z}; return false; }
+  // Extension is opt-in solo only. Server-authoritative bounds stay unchanged.
+  if (!net && detailTiles.canEnter(pos.x,pos.z,3)) { _detailSafePos={x:pos.x,z:pos.z}; return false; }
+  if (!net && detailTiles.enabled && _detailSafePos) {
+    pos.x=_detailSafePos.x;pos.z=_detailSafePos.z;return true;
+  }
   const s = PLAY_RADIUS / r;
   pos.x *= s; pos.z *= s;
   if (time - _edgeToastAt > 5) {
@@ -1270,6 +1286,8 @@ function animate(ts) {
   if (gameCtx.home?.active) { gameCtx.home.render(renderer); return; }
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   horizonCity.update(rcam, dayNight.night, dt);
+  if (started) detailTiles.update({x:pState.pos.x,z:pState.pos.z,heading:pState.yaw},dt);
+  if (detailTiles.enabled) horizonCity.setDetailTiles([...detailTiles.engine?.resident.keys()||[]]);
   updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
@@ -1500,6 +1518,7 @@ function startGame() {
   document.getElementById('hud').classList.remove('hidden');
   started = true;
   horizonCity.start();
+  detailTiles.start();
   cam.snap = true;
   _progressToast();
   quest3Go?.();

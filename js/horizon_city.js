@@ -11,6 +11,8 @@ export function createHorizonCity(scene,world) {
   const stats={enabled,state:'idle',resident:0,pending:0,bytes:0,errors:[],limit:budget.limit};
   let manifest,worker,ground,texture,coreMesh,started=false,tick=0,serial=0,inflight=null,wantsCore=false,coreOverview=false;
   const nightU={value:0},fadeU={value:1},overviewU={value:0};
+  const detailOn=new URLSearchParams(globalThis.location?.search||'').get('tiles')==='1';
+  const detailBoundsU={value:Array.from({length:25},()=>new THREE.Vector4())},detailCountU={value:0};
   const meshes=new Map(),wanted=new Set(),jobs=[],failures=new Map();
   const overviewHidden=[],coreHidden=[];let overview=false;
   // At multi-kilometre QA/orbit distances, street furniture and tiny facade
@@ -33,6 +35,16 @@ export function createHorizonCity(scene,world) {
         float hf=${core?'1.':`smoothstep(${terrain?'1598.,1680.':'1598.,1620.'},length(vHorizonXZ))`};
         ${terrain?'hf=mix(hf,1.,uHorizonOverview);':''}
         if(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>hf*uHorizonFade)discard;`);
+      if(detailOn&&!terrain&&!core) {
+        s.uniforms.uDetailBounds=detailBoundsU;s.uniforms.uDetailCount=detailCountU;
+        s.fragmentShader='uniform vec4 uDetailBounds[25];uniform int uDetailCount;\n'+s.fragmentShader;
+        s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+          for(int di=0;di<25;di++) {
+            if(di>=uDetailCount)break;
+            vec4 db=uDetailBounds[di];
+            if(length(vHorizonXZ)>=1600.&&vHorizonXZ.x>=db.x&&vHorizonXZ.y>=db.y&&vHorizonXZ.x<db.z&&vHorizonXZ.y<db.w)discard;
+          }`);
+      }
       if(!terrain)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
         vec2 lamp=fract(vHorizonXZ/vec2(19.,23.));
         float point=smoothstep(.92,.97,lamp.x)*smoothstep(.91,.96,lamp.y);
@@ -164,7 +176,11 @@ export function createHorizonCity(scene,world) {
     }
     stats.resident=meshes.size;stats.pending=jobs.length+(inflight?1:0);pump();
   }
-  return {start,update,stats:()=>({...stats,
+  return {start,update,setDetailTiles(ids) {
+    if(!detailOn)return;
+    detailCountU.value=Math.min(25,ids.length);
+    ids.slice(0,25).forEach((id,i)=>{const [x,z]=id.split('_').map(Number);detailBoundsU.value[i].set(x*250,z*250,(x+1)*250,(z+1)*250);});
+  },stats:()=>({...stats,
     geometryBytes:[...meshes.values(),...(coreMesh?[coreMesh]:[])].reduce((s,m)=>s+m.geometry.attributes.position.count*18,0),
     terrainGeometryBytes:ground?[...Object.values(ground.geometry.attributes),ground.geometry.index].reduce((s,a)=>s+a.array.byteLength,0):0,
     textureBytesEstimate:texture?.image?.width?texture.image.width*texture.image.height*4*4/3:0,
