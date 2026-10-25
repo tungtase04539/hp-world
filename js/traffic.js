@@ -99,6 +99,7 @@ export function createTraffic(scene, world, opts = {}) {
   // + phía σ (+1 = bên phải chiều a→b) + MÉP TRONG (|lệch tâm| − nửa rộng 0,9). Tác tử đi qua đoạn đó ở phía đó: |lat| ≤
   // mép trong − nửa rộng xe chạy − 0,3 (trượt ngang mượt a.pk, xem parkShift). Gộp các đoạn chồng nhau (giữ mép trong nhỏ nhất).
   const PARK_HALF = { bike: 0.45, car: 0.95 };
+  let _pkGrid = null; // spawnAgent also queries parked bodies during the initial fill.
   const parkStats = { cars: 0, mapped: 0, edges: 0, spans: 0 };
   (function indexParked(list) {
     if (!list || !list.length) return;
@@ -420,6 +421,9 @@ export function createTraffic(scene, world, opts = {}) {
       a.vmax = vmaxFor(a, e); a.v = a.vmax * 0.8; a.lim = a.vmax;
       a.goalX=_p.x+_p.tx*RB*2;a.goalZ=_p.z+_p.tz*RB*2;
       a.x = _p.x; a.z = _p.z; a.h = Math.atan2(_p.tx, _p.tz); a.hInit = true; a.lean = 0;
+      // Initial fills/recycling precede lateral parkShift movement. Reject a
+      // body already intersecting a parked car instead of drawing it inside one.
+      if (a.type !== 'walk' && !e.ys && parkedHit(a)) continue;
       a.blockedT = 0; a.checkAt = 0; a.ghostT = 0; a.waitT = 0; a.avoid = 0; a.avT = 0; a.pk = 0;
       return true;
     }
@@ -1089,7 +1093,6 @@ export function createTraffic(scene, world, opts = {}) {
   }
 
   // parkHit (check): thân xe đang chạy (hình chữ nhật xấp xỉ) chồng lên ô tô đỗ (props.parkedCars) — sau W2-F phải ≈ 0
-  let _pkGrid = null;
   function parkedHit(a) {
     const list = world.props && world.props.parkedCars; if (!list || !list.length) return false;
     if (!_pkGrid) { _pkGrid = new Map(); for (const c of list) { const k = hk(c.x, c.z); let l = _pkGrid.get(k); if (!l) _pkGrid.set(k, (l = [])); l.push(c); } }

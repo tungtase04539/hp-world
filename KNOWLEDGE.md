@@ -1719,6 +1719,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-25 Quét lỗi — xe sinh xuyên xe đỗ:** `traffic.js/spawnAgent` trước đây kiểm thân xe chạy khác nhưng chưa kiểm thân xe đỗ, chỉ bắt đầu lách ở tick sau nên frame đầu có xe/người lái xuyên thân xe tải/ô tô. Loại ứng viên sinh chạm `parkedHit` trên cạnh mặt đất; đưa `_pkGrid` lên trước initial fill (tránh TDZ khi spawn gọi kiểm tra). Không đổi đường hay thiết kế xe đỗ. Test tái hiện trước sửa 15 chồng thân, sau 0; 27 test spawn/traffic16 review/rules đạt. QA cùng seed 7 góc × ngày/đêm × full/lite: parkHit lite 7→0, full 22→0, bốn lượt 0 JS; `phaseD/qasweep/park-review/` và `park-before-after.jpg`. Pages/wave7 sau sửa 79 pass, 1 skip W7D-14 vì sparse checkout thiếu audit/facade_fp.json. Mô phỏng 10 phút có 40 xe đứng >150 s ở cả baseline và after, lỗi có sẵn chưa sửa; log đối chứng giữ ngoài repo.
+
 - **2026-10-25 Quét lỗi — địa danh bị che:** Điểm ngoài footprint chưa đảm bảo nhìn thấy công trình. Lượt `finish.sh` bổ sung `tools/tour.mjs` lite/full ở 10152 (chọn chỗ đứng bằng quạt tia tới địa danh), giữ ảnh lưới bị che để đánh giá độ phủ. Không kết luận mọi landmark đạt từ tên điểm trong kế hoạch.
 
 - **2026-10-25 Quét lỗi — pixel sáng:** Không chỉ kiểm RGB>247: tone mapping có thể để cửa/mặt sáng lớn ở RGB 220–246. `analyze.py` thêm vùng trung tính minRGB>220, chroma<20 chiếm >12% dải cảnh dưới trời. Đây là nghi vấn để xem ảnh, có thể là kính/cửa hàng có đèn được thiết kế chủ ý; không tự đổi emissive. Test ảnh tổng hợp xác nhận phát hiện trắng đã tone-map, đối chứng chuyển động và màu hồng.
