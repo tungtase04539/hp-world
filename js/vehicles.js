@@ -3,7 +3,7 @@ import { WORLD_BOUNDS, waterLevelAt, ROADS_DT, ELEVATED_RI } from './terrain.js'
 import { createFeel, stepFeel, gripMul } from './vehfeel.js';
 import { createRoadProbe } from './roadprobe.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { carGeometry, motorbikeGeometry, kitMaterial, CAR_PAINT } from './models_kit.js';
+import { carGeometry, motorbikeGeometry, motorbikeHandlebarGeometry, kitMaterial, CAR_PAINT } from './models_kit.js';
 import { SEAT_POS } from './vehseats.js';
 import { TIER } from './device.js';
 import { TIERS } from './shared/economy.js';
@@ -13,10 +13,10 @@ function mat(color) { return new THREE.MeshLambertMaterial({ color }); }
 
 // Xe người chơi dùng hình học xe ga tự dựng chung với giao thông; không phụ thuộc GLB đã gỡ vì bản quyền.
 // Kênh PAINT của kit lấy instanceColor; mesh đơn lẻ cần ghi màu sơn thẳng vào vertex color.
-let motoGeometry = null;
+let motoGeometry = null, motoBarGeometry = null;
 function playerMotoGeometry() {
   if (motoGeometry) return motoGeometry;
-  const g = motorbikeGeometry('scooter', { rider: 'none', det: 2 });
+  const g = motorbikeGeometry('scooter', { rider: 'none', det: 2, handlebars: false });
   const kit = g.getAttribute('aKit'), color = g.getAttribute('color');
   g.userData.paintSource = Array.from(color.array);
   g.userData.paintVertices = [];
@@ -56,13 +56,16 @@ function makeMotorbike() {
   const body = new THREE.Mesh(playerMotoGeometry(), kitMaterial({ name: 'veh', std: TIER >= 2 }));
   body.name = 'player_motorbike'; body.castShadow = true; body.receiveShadow = true;
   g.add(body);
-  return { mesh: g, ...seatOf('motorbike') };
+  const steering = new THREE.Group(); steering.position.set(0, 0, .4);
+  if (!motoBarGeometry) { motoBarGeometry = motorbikeHandlebarGeometry(); motoBarGeometry.translate(0, 0, -.4); }
+  steering.add(new THREE.Mesh(motoBarGeometry, body.material)); g.add(steering);
+  return { mesh: g, steering, ...seatOf('motorbike') };
 }
 // XE V2: chỗ người lái lấy từ bảng ghế dùng chung (js/vehseats.js)
 function seatOf(kind) { const d = SEAT_POS[kind].driver; return { seatX: d[0], seatY: d[1], seatZ: d[2] }; }
 
 // ---- XE V2: xe đạp thủ tục (khung + 2 bánh + yên + ghi-đông GỘP 1 hình màu đỉnh; giò đạp quay riêng) ----
-let _bikeGeo = null, _crankGeo = null;
+let _bikeGeo = null, _bikeRideGeo = null, _crankGeo = null, _bikeBarGeo = null;
 function colored(geo, hex) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
@@ -78,8 +81,8 @@ function rod(a, b, r, hex) {   // ống từ a tới b
   g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
   return colored(g, hex);
 }
-export function bikeGeometry() {
-  if (_bikeGeo) return _bikeGeo;
+export function bikeGeometry(handlebars = true) {
+  if (handlebars ? _bikeGeo : _bikeRideGeo) return handlebars ? _bikeGeo : _bikeRideGeo;
   const R = 0.34, F = 0x2f6f9f, K = 0x1c1d20, S = 0xb8bcc2, parts = [];
   for (const z of [0.52, -0.52]) {
     const t = new THREE.TorusGeometry(R, 0.03, 6, 20); t.rotateY(Math.PI / 2); t.translate(0, R, z); parts.push(colored(t, K));
@@ -93,23 +96,27 @@ export function bikeGeometry() {
   parts.push(rod(BB, ST, 0.022, F), rod(ST, HT, 0.02, F), rod(BB, HB, 0.024, F), rod(HT, HB, 0.024, F));
   parts.push(rod(BB, [0, R, -0.52], 0.016, F), rod(ST, [0, R, -0.52], 0.014, F));            // tam giác sau
   parts.push(rod(HB, [0, R, 0.52], 0.016, S), rod(HT, [0, 1.0, 0.36], 0.018, S));              // càng trước + cổ lái
-  parts.push(rod([-0.27, 1.02, 0.33], [0.27, 1.02, 0.33], 0.016, S));                            // ghi-đông
+  if (handlebars) parts.push(rod([-0.27, 1.02, 0.33], [0.27, 1.02, 0.33], 0.016, S));
   parts.push(rod(ST, [0, 0.9, -0.21], 0.014, S));
   const seat = new THREE.BoxGeometry(0.15, 0.06, 0.26); seat.translate(0, 0.92, -0.2); parts.push(colored(seat, K));
-  _bikeGeo = mergeGeometries(parts);
+  const geometry = mergeGeometries(parts);
+  if (handlebars) _bikeGeo = geometry; else _bikeRideGeo = geometry;
   const cr = [rod([0.09, 0, 0], [0.09, -0.16, 0], 0.014, S), rod([-0.09, 0, 0], [-0.09, 0.16, 0], 0.014, S)];
   for (const [x, y] of [[0.14, -0.16], [-0.14, 0.16]]) { const p = new THREE.BoxGeometry(0.09, 0.02, 0.05); p.translate(x, y, 0); cr.push(colored(p, K)); }
   const ring = new THREE.CylinderGeometry(0.09, 0.09, 0.02, 12); ring.rotateZ(Math.PI / 2); cr.push(colored(ring, S));
   _crankGeo = mergeGeometries(cr);
-  return _bikeGeo;
+  return geometry;
 }
 const _bikeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 function makeBike() {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(bikeGeometry(), _bikeMat); body.castShadow = true; g.add(body);
+  const body = new THREE.Mesh(bikeGeometry(false), _bikeMat); body.castShadow = true; g.add(body);
+  const steering = new THREE.Group(); steering.position.z = .36;
+  if (!_bikeBarGeo) _bikeBarGeo = rod([-.27, 1.02, -.03], [.27, 1.02, -.03], .016, 0xb8bcc2);
+  steering.add(new THREE.Mesh(_bikeBarGeo, _bikeMat)); g.add(steering);
   const crank = new THREE.Mesh(_crankGeo, _bikeMat); crank.position.set(0, 0.3, -0.02); g.add(crank);
   // không bóng tròn (mỗi xe đạp = 2 lượt vẽ: khung + giò đạp); khung đổ bóng thật ở TIER có bóng
-  return { mesh: g, crank, ...seatOf('bike') };
+  return { mesh: g, crank, steering, ...seatOf('bike') };
 }
 
 // ---- XE V2: ô tô lái được = MÔ HÌNH Ô TÔ GIAO THÔNG (models_kit carGeometry 'sedan', vật liệu kit chung với traffic.js →
@@ -333,6 +340,10 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
   }
 
   function update(v, dt, fwdInput, turnInput, time) {
+    if (v.steering) {
+      v.steerAngle = turnInput * .62 / (1 + Math.abs(v.vel) / 9);
+      v.steering.rotation.y = v.steerAngle;
+    }
     const st = v.feel || (v.feel = createFeel(feelTypeOf(v.type)));
     const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
     // --- dọc: ga / phanh / lùi / trôi (tốc độ tối đa + tăng tốc giữ nguyên; ướt kẹp phanh còn brakeMax) ---
