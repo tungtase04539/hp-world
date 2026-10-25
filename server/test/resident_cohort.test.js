@@ -19,3 +19,15 @@ test('newcomer cohort requires opt-in, live age-compatible peers at the same sta
  accounts.get('c').status='deleted';await assert.rejects(cohort.find('c'),/not_eligible/);
  accounts.get('d').age_band='14-15';await assert.rejects(cohort.find('d'),/not_eligible/);
 });
+
+test('cohort never returns a peer whose live session changed during the policy await',async()=>{
+ const sessions=new Map(['a','b'].map(id=>[id,{id}]));let reconnect=false;
+ const cohort=createResidentCohort({
+  db:{one:async(_sql,[id])=>({id,display_name:id,status:'active',age_band:'18+'})},
+  progress:{read:async()=>({progress:{done:{}}})},
+  social:{sessionOf:id=>sessions.get(id),blocked:()=>false},
+  canPlay:async id=>{if(reconnect&&id==='b')sessions.set('b',{id:'b',reconnected:true});return true;}
+ });
+ await cohort.find('b');reconnect=true;
+ assert.equal((await cohort.find('a')).npc,true);
+});

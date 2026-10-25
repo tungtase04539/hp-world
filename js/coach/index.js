@@ -51,8 +51,9 @@ export function createCoach({ document:doc = document, window:win = window, worl
     const viewport=win.visualViewport, width=viewport?.width||win.innerWidth,height=viewport?.height||win.innerHeight,ox=viewport?.offsetLeft||0,oy=viewport?.offsetTop||0;
     root.style.left=ox+'px';root.style.top=oy+'px';root.style.width=width+'px';root.style.height=height+'px';
     let rect=null,el=null;edge.hidden=true;
-    const rotate=doc.getElementById('rotateDismiss');
+    const rotate=doc.getElementById('rotateDismiss'),dialogue=doc.getElementById('dialogue');
     if(visible(rotate)){el=rotate;const r=el.getBoundingClientRect();rect={left:r.left-ox,top:r.top-oy,bottom:r.bottom-oy,width:r.width,height:r.height};}
+    else if(visible(dialogue)){el=dialogue;const r=el.getBoundingClientRect();rect={left:r.left-ox,top:r.top-oy,bottom:r.bottom-oy,width:r.width,height:r.height};}
     else if(current.options.world){
       const p=world?.project?.(current.target);
       if(p){
@@ -63,7 +64,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
     if(marked!==el){unmark();marked=el;marked?.classList.add('coach-target');}
     root.hidden=!rect;
     if(rect){
-      const opts=current.options,rotating=el?.id==='rotateDismiss',key=rotating?null:el?.getAttribute('aria-keyshortcuts')||opts.key, text=String(rotating?'Chơi màn hình dọc, hoặc xoay ngang nhé.':opts.text||'Nhấn vào đây nhé.').slice(0,200)+(key?` · ${isTouch()?'Chạm':key}`:'');
+      const opts=current.options,rotating=el?.id==='rotateDismiss',talking=el?.id==='dialogue',key=rotating?null:talking?'E':el?.getAttribute('aria-keyshortcuts')||opts.key, text=String(rotating?'Chơi màn hình dọc, hoặc xoay ngang nhé.':talking?(doc.documentElement?.lang==='en'?'Continue the conversation.':'Bấm để nghe tiếp nhé.'):opts.text||'Nhấn vào đây nhé.').slice(0,200)+(key?` · ${isTouch()?'Chạm':key}`:'');
       if(text!==lastText){copy.textContent=text;lastText=text;}
       root.classList.toggle('coach-pulse',opts.pulse!==false);root.classList.toggle('coach-dim',opts.dim===true&&!opts.world);
       Object.assign(ring.style,{left:rect.left-5+'px',top:rect.top-5+'px',width:rect.width+10+'px',height:rect.height+10+'px'});

@@ -1733,6 +1733,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Nhà/đặt chậu lá, Quán/nấu, nội thất cửa hàng/TTTM, lưu ảnh và social phát sự kiện sau kết quả thật; callback kiểm chủ tài khoản. Bài dừng đèn dùng stripe/phase hiện có, không phải bằng chứng thưởng.
 - `/v1/resident/cohort`: opt-in TTL120s, cùng chương/nhóm tuổi, active16+, kiểm block hai chiều; không tự kết bạn/nhóm. Linh NPC được ghi `practiced`, khác `done`; tập lại thật nâng trạng thái. Chỉ boolean `skipped:true` mới là bỏ toàn khóa khi chuyển đổi save cũ.
 - Gợi ý cohort kiểm `quest3Authority.context().canPlay` cho cả hai đầu, áp dụng hạn giờ hiện hành; recheck đúng object phiên sau các lần đọc bất đồng bộ. Bước Bạn bè dẫn qua nút chat/HUD đang thu trước khi mở danh sách.
+- Khi hộp thoại NPC đang hiện, ẩn thẻ nhập môn để không đè thao tác; coach tạm chỉ hộp thoại nghe tiếp. Harness online đợi hộp cài đặt dữ liệu mở bất đồng bộ rồi đóng bằng nút thật và bấm qua lời chào trước replay.
 - LD-GUIDE liên kết `?lesson=<id>`; replay dùng con trỏ riêng, không reset receipt. Tiến độ client không cấp tiền/đồ. Không sửa hợp đồng C1b để giả hoàn thành xe ôm.
 - QA thật theo chặng PC/mobile ở `tools/qa/tut_b.sh`, hai context ở `tut_b_online.sh`, gpulock + cổng10130–10136. Báo cáo và ảnh `phaseD/tut/TUT_B_REPORT.md`, `review_b/index.html` ghi rõ giới hạn, không coi harness là PASS.
 
