@@ -2,6 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createVoice,opusLowDelay} from '../../js/voice/client.js';
 import {createCloudflareVoice} from '../../js/voice/cloudflare.js';
+test('coming-soon policy never captures or starts media, including reconnect and stale capability flags',async()=>{
+ const sent=[],v=createVoice({send:m=>sent.push(m)});
+ for(let i=0;i<2;i++){
+  v.connect();await v.receive({type:'voice.policy',available:false,enabled:false,calls:false,proximity:false});
+  assert.equal(await v.enable(),false);await v.call(2);await v.answer();v.hold(true);
+  assert.equal(v.snapshot().microphone,false);assert.deepEqual(v.snapshot().peers,[]);
+  assert.ok(sent.every(m=>m.type==='voice.config'));v.disconnected();
+ }
+ await v.receive({type:'voice.policy',available:false,enabled:true,calls:true,proximity:true});
+ assert.equal(await v.enable(),false);assert.equal(v.snapshot().error,'');
+});
 test('voice starts only with explicit config; repeated policy cannot create a WS feedback loop', async()=>{
  const sent=[],v=createVoice({send:m=>sent.push(m)});assert.equal(await v.enable(),false);v.connect();v.connect();assert.equal(sent.length,1);
  await v.receive({type:'voice.policy',enabled:true,proximity:true,calls:true,selfId:1,iceServers:[{urls:'stun:example.invalid'}]});

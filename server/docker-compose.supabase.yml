@@ -9,6 +9,9 @@ services:
     env_file: ${HP_RUNTIME_ENV:?absolute path to private runtime env}
     environment:
       NODE_ENV: production
+      # HTTP/WSS Tunnel alone does not carry WebRTC media.
+      HP_VOICE_ENABLED: ${HP_VOICE_ENABLED:-false}
+      HP_VOICE_LOCAL_TEST: 'false'
       TRUST_PROXY: cloudflare
       TUNNEL_TOKEN: ''
       IN_DOCKER: 'true'

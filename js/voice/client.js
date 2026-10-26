@@ -12,7 +12,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
   let proximity = false, dnd = false, held = false, automatic = false, activeCall = null, error = '', speaking = false, lastFrame = 0;
   const peers = new Map(), blocked = new Set(), volumes = new Map();
   const notify = () => changed(api.snapshot());
-  const allowed = () => !!(policy.enabled && (policy.proximity || policy.calls));
+  const allowed = () => !!(policy.available !== false && policy.enabled && (policy.proximity || policy.calls));
   const tx = m => send(m);
   const config = () => { lastConfig=performance.now(); tx({ type: 'voice.config', microphone: !!stream, proximity: proximity && !!policy.proximity && !activeCall, dnd }); };
   const closePeer = id => { const p = peers.get(id); if (!p) return; peers.delete(id); p.pc?.close(); if(p.audio){p.audio.pause();p.audio.srcObject=null;} if (p.sfu) sfu?.close(id); for (const n of [p.source,p.gain,p.pan,p.analyser,p.elementSource,p.pump]) { try { n?.disconnect(); } catch {} } };

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bootCore, connectPlayer } from './core_util.mjs';
 
-test('authenticated game socket carries voice JSON and guest policy remains disabled',async()=>{
-  const server=await bootCore({HP_VOICE_ENABLED:'1',HP_VOICE_CREDENTIALS:'missing-test-voice-credentials.json'});
+for (const enabled of ['0','1']) test(`authenticated game socket carries disabled voice policy (flag=${enabled}, no SFU)`,async()=>{
+  const server=await bootCore({HP_VOICE_ENABLED:enabled,HP_VOICE_CREDENTIALS:'missing-test-voice-credentials.json'});
   try {
     const player=await connectPlayer(server,'VoiceGuest');
     // The legacy test client only understands game binary frames; inspect voice directly.
@@ -20,6 +20,7 @@ test('authenticated game socket carries voice JSON and guest policy remains disa
     const policy=await response;
     assert.equal(policy.enabled,false);assert.equal(policy.calls,false);assert.equal(policy.proximity,false);
     assert.equal(policy.provider,'local-direct');assert.deepEqual(policy.iceServers,[]);
+    assert.equal(policy.available,false); // Missing SFU must advertise coming-soon, never direct fallback.
     assert.equal(player.c.closed,null);
   } finally {await server.app.stop();}
 });
