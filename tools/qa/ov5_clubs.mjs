@@ -27,6 +27,8 @@ export async function verifyClubPhotos({pages,fixture:f,db,out,relocate}){
  for(const [i,p]of pages.entries()){
   await p.getByRole('button',{name:'Xem ảnh dự thi',exact:true}).click();
   await p.waitForFunction(()=>Array.from(document.querySelectorAll('.club-app img')).some(img=>img.src.startsWith('blob:')&&img.complete&&img.naturalWidth===384));
+  assert.equal(await p.getByText(/Chặng đã qua|Điểm tiếp theo/).count(),0);
+  await p.locator('.club-app img[src^="blob:"]').scrollIntoViewIfNeeded();
   await p.screenshot({path:path.join(out,'club-photo-'+(i+1)+'.png')});evidence.clients.push({client:i+1,photoDecoded:true,authenticatedBlob:true});
  }
  await pages[1].getByRole('button',{name:'Bình chọn',exact:true}).click();await pages[1].waitForTimeout(500);
