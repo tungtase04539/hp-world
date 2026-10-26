@@ -27,8 +27,9 @@ try {
   code = await new Promise((resolve) => {
     // every suite that honours TEST_DB_URL (integration 15/10/2026: + S2 core, S3 safety, cross-module integ)
     const suites = ['db.test.js', 'pg_boot.test.js', 'core_auth.test.js', 'core_session.test.js', 'integ.test.js', 'safety_chat.test.js', 'safety_admin.test.js', 'fix1_regress.test.js'];
+    if (process.env.PG_TEST_D14 === '1') suites.push('supabase_db.test.js');
     const p = spawn(process.execPath, ['--test', '--test-concurrency=1', ...suites.map((f) => path.join(here, f))],
-      { env: { ...process.env, TEST_DB_URL: url }, stdio: 'inherit' });
+      { env: { ...process.env, TEST_DB_URL: url, ...(process.env.PG_TEST_D14 === '1' ? { D14_TEST_DB_URL: url } : {}) }, stdio: 'inherit' });
     p.on('exit', (c) => resolve(c ?? 1));
   });
 } catch (e) {

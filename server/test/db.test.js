@@ -16,7 +16,9 @@ async function fresh() {
   const db = await createDb(cfg);
   if (url) {
     // clean slate on the shared test database
-    await db.exec('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
+    const target = new URL(url);
+    assert.ok(['127.0.0.1', 'localhost'].includes(target.hostname) && target.pathname === '/hp_test', 'reset only disposable local hp_test');
+    await db.exec('DROP SCHEMA IF EXISTS game CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
   }
   return db;
 }

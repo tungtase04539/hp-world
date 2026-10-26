@@ -1,8 +1,8 @@
 // Read-only route planning for real browser input; never changes player state.
-export function touchControlPoints({right,forward,scale,mounted,throttle}){
- const start=[{id:1,x:95,y:600}];
+export function touchControlPoints({right,forward,scale,mounted,throttle,origin={x:95,y:600}}){
+ const start=[{id:1,...origin}];
  if(mounted){if(!throttle)throw Error('Mounted touch throttle is not visible');start.push({id:2,x:throttle.x+throttle.width/2,y:throttle.y+throttle.height/2});}
- const move=[{id:1,x:95+right*scale,y:600-(mounted?0:forward*scale)}];
+ const move=[{id:1,x:origin.x+right*scale,y:origin.y-(mounted?0:forward*scale)}];
  if(mounted)move.push({...start[1],y:start[1].y-forward*throttle.height*.42});
  return {start,move};
 }

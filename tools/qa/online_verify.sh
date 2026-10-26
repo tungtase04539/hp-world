@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-out="$PWD/phaseD/qa/online-verify"
-python -m http.server 10920 --bind 127.0.0.1 --directory "${ONLINE_VERIFY_DIST:-C:/Users/Admin/AppData/Local/Temp/hp-online-verify-phocang}" > "$out/http.log" 2>&1 &
+out="${ONLINE_VERIFY_OUT:-$PWD/phaseD/qa/online-verify}"
+mkdir -p "$out"
+python -m http.server "${ONLINE_VERIFY_PORT_BASE:-10920}" --bind 127.0.0.1 --directory "${ONLINE_VERIFY_DIST:-C:/Users/Admin/AppData/Local/Temp/hp-online-verify-phocang}" > "$out/http.log" 2>&1 &
 http_pid=$!
 trap 'kill "$http_pid" 2>/dev/null || true' EXIT INT TERM
 sleep 2

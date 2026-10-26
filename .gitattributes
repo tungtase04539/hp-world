@@ -24,3 +24,7 @@ tools/qa/fixlamps*.sh text eol=lf
 tools/qa/merge_batch1.sh text eol=lf
 tools/qa/merge_en_polish.sh text eol=lf
 tools/qa/tal_core.sh text eol=lf
+tools/qa/online_verify.sh text eol=lf
+tools/qa/c2a_tests.sh text eol=lf
+tools/qa/ov3_places.sh text eol=lf
+tools/qa/ov3_diag.sh text eol=lf
