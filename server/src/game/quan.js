@@ -9,14 +9,14 @@ const atStall=(p,st)=>st.mode==='cart'?Math.hypot(p.x-st.x,p.z-st.z)<=6&&!p.room
 async function quanLedger(...args){try{return await ledger(...args);}catch(e){if(e.message==='insufficient_funds')fail('insufficient_funds',409);throw e;}}
 export function createQuan({db,position,now=Date.now}={}){
  async function claimTalentReturns(q,id){
-  const rows=(await q.query("SELECT reservation_id,pending_items FROM talent_group_inventory_reservations WHERE account_id=$1 AND state='released' AND pending_items<>'[]'::jsonb ORDER BY reservation_id FOR UPDATE",[id])).rows;
+  const rows=(await q.query("SELECT reservation_id,pending_items FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND state='released' AND pending_items<>'[]'::jsonb ORDER BY reservation_id FOR UPDATE",[id])).rows;
   for(const row of rows){
    let pending=Array.isArray(row.pending_items)?row.pending_items:JSON.parse(row.pending_items||'[]');
    const stock=await q.one('SELECT ingredients FROM player_quan WHERE account_id=$1 FOR UPDATE',[id]);
    if(stock){let current=Number(stock.ingredients);for(const item of pending.filter(v=>String(v.itemId).startsWith('ingredient_'))){const take=Math.min(Math.max(0,80-current),Number(item.qty));if(take){await q.query('UPDATE player_quan SET ingredients=ingredients+$2 WHERE account_id=$1',[id,take]);current+=take;}item.qty-=take;}
     for(const item of pending.filter(v=>!String(v.itemId).startsWith('ingredient_'))){const food=await q.one('SELECT quantity FROM player_quan_food WHERE account_id=$1 AND dish_id=$2 FOR UPDATE',[id,item.itemId]);const room=Math.max(0,40-(food?Number(food.quantity):0)),take=Math.min(room,Number(item.qty));if(take){await q.query('INSERT INTO player_quan_food(account_id,dish_id,quantity) VALUES($1,$2,$3) ON CONFLICT(account_id,dish_id) DO UPDATE SET quantity=player_quan_food.quantity+$3',[id,item.itemId,take]);item.qty-=take;}}
    }
-   pending=pending.filter(v=>Number(v.qty)>0);await q.query('UPDATE talent_group_inventory_reservations SET pending_items=$2 WHERE account_id=$1 AND reservation_id=$3',[id,JSON.stringify(pending),row.reservation_id]);
+   pending=pending.filter(v=>Number(v.qty)>0);await q.query('UPDATE game.talent_group_inventory_reservations SET pending_items=$2 WHERE account_id=$1 AND reservation_id=$3',[id,JSON.stringify(pending),row.reservation_id]);
   }
  }
  async function state(id){

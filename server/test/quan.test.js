@@ -75,6 +75,24 @@ test('quán: vị trí, sổ cái, giới hạn và phát lại cùng mã',async
  for(const table of ['player_quan','player_quan_daily','player_quan_food','player_quan_receipts'])assert.equal((await db.one(`SELECT count(*)::int AS n FROM ${table} WHERE account_id=$1`,[a])).n,0);
 });
 
+test('quán claims GROUP pending returns from game schema once with a public-schema inventory',async t=>{
+ const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id,clock=Date.UTC(2026,9,27,8);
+ const svc=createQuan({db,now:()=>clock,position:async()=>({x:-1060.25,z:207.5,at:clock})});
+ const cmd={kind:'open',name:'Gánh Bên Chợ',dishId:'che',requestId:crypto.randomUUID()};
+ await svc.command(id,cmd);
+ const pending=[{itemId:'ingredient_test',qty:4}];
+ await db.query("INSERT INTO game.talent_group_inventory_reservations(account_id,reservation_id,items,state,created_at,pending_items) VALUES($1,'return-test',$2,'released',$3,$2)",[id,JSON.stringify(pending),clock]);
+ await db.query('UPDATE player_quan SET ingredients=78 WHERE account_id=$1',[id]);
+ const close={kind:'close',requestId:crypto.randomUUID()};await svc.command(id,close);await svc.command(id,close);
+ assert.equal((await db.one('SELECT ingredients FROM player_quan WHERE account_id=$1',[id])).ingredients,80);
+ assert.deepEqual((await db.one("SELECT pending_items FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND reservation_id='return-test'",[id])).pending_items,[{itemId:'ingredient_test',qty:2}]);
+ await db.query('UPDATE player_quan SET ingredients=78 WHERE account_id=$1',[id]);
+ await svc.command(id,{...cmd,requestId:crypto.randomUUID()});
+ assert.equal((await db.one('SELECT ingredients FROM player_quan WHERE account_id=$1',[id])).ingredients,80);
+ assert.deepEqual((await db.one("SELECT pending_items FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND reservation_id='return-test'",[id])).pending_items,[]);
+});
+
 test('quán 151 coexists with home migration 150',()=>{
  const dir=mkdtempSync(join(tmpdir(),'quan-migrations-'));
  try{
