@@ -11,6 +11,7 @@ import {uuid} from '../../../js/shared/talent/core.js';
 import {publicGroup} from '../game/talent/group/index.js';
 import {createGroupClubs} from '../game/talent/group/clubs.js';
 import {createGroupPolicy} from '../game/talent/group/policy.js';
+import {createProductionGroupAdapters} from '../game/talent/group/production.js';
 export async function register(app){
  // Explicit, constant import targets supplied by the six package manifests. Missing
  // packages are recorded and affected commands fail closed during parallel development.
@@ -51,6 +52,10 @@ export async function register(app){
     const row=await q.one('SELECT expires_at FROM life2_casts WHERE account_id=$1 AND cast_at=$2',[f.accountId,new Date(f.fromMs)]);
     return !!row&&f.kind==='reel'&&f.category==='leisure'&&f.sourceId==='life2:'+f.evidence.entityId+':1'&&f.toMs<=new Date(row.expires_at).getTime();
    }
+   if(f.evidence.service==='talent_group') {
+    const row=await q.one('SELECT 1 FROM game.talent_instances WHERE id=$1 AND state IN (\'active\',\'settling\',\'completed\')',[f.evidence.entityId]);
+    return !!row&&f.kind==='mission'&&f.instanceId===f.evidence.entityId;
+   }
    if(app.has('talentAdapters')&&app.get('talentAdapters').facts?.verifyFact)return app.get('talentAdapters').facts.verifyFact(q,f);
    fail('service_unavailable');
   }
@@ -71,7 +76,7 @@ export async function register(app){
   const snapshot=await talents.stateInTransaction(q,id);
   return effectsB.parametersB(snapshot,{activity},base).values;
  };
- const instances=instanceStore(),deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,clubs:createGroupClubs(),
+ const instances=instanceStore(),production=createProductionGroupAdapters({sessions:app.has('sessions')?app.get('sessions'):null}),deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,clubs:createGroupClubs(),authority:production.authority,inventory:production.inventory,
   positions:{async accepted(q,id){
    const session=app.has('sessions')?app.get('sessions').byAccount.get(id):null,age=app.nowMs()-(session?.lastAcceptT??-Infinity);
    if(session?.state!=='active'||!session.entity||session.v?.pending||age<0||age>2500)return null;
