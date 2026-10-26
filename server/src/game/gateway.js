@@ -623,7 +623,7 @@ export function register(app) {
       if (mode === MODE.PILLION) flags = (flags & ~(SFLAG.CARGO | SFLAG.HORN)) | (s.ride ? seatFlags(s.ride.seat) : 0);
       e.setPose(m.x, m.z, y, m.yaw, spd, mode, flags);
       S.world.relocate(e);
-      if (moved) { s.lastActiveMs = t; s._activeAt.x = m.x; s._activeAt.z = m.z; }
+      if (moved) { s.lastActiveMs = t; s._activeAt.x = m.x; s._activeAt.z = m.z; S.recordActivity?.(s, t); }
       s.dirty = true;
       s.lastAcceptT = t;
       if(!ridingTutorial(s)&&app.has('talentGroupWorld'))app.get('talentGroupWorld').observeState(s);
@@ -687,6 +687,7 @@ export function register(app) {
     if (!s.bAction.take(performance.now())) { rateDrop(conn, s); return; }
     if (m.type === ACTION.JOB_INTENT) { s.questJobIdleMs = now() - s.lastActiveMs; s.questJobActionAt = now(); }
     s.lastActiveMs = now();            // §0.1: any ACTION keeps the anti-farming idle window open
+    S.recordActivity?.(s, s.lastActiveMs);
     const V2 = V.vehicles;
     const chSvc = channelsSvc();       // Đợt 2: CAPS/FOLLOW/CHANNEL_MOVE read the channel service
     switch (m.type) {

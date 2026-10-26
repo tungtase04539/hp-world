@@ -78,7 +78,7 @@ export async function register(app){
   const snapshot=await talents.stateInTransaction(q,id);
   return effectsB.parametersB(snapshot,{activity},base).values;
  };
- const instances=instanceStore(),production=createProductionGroupAdapters({sessions:app.has('sessions')?app.get('sessions'):null,monotonicNow:()=>app.nowMs()}),groupTalent=createGroupTalentAdapter({observe:bridge.append,intervals:async(_q,f)=>f.segments}),deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,clubs:createGroupClubs(),authority:production.authority,inventory:production.inventory,photos:production.photos,
+ const instances=instanceStore(),production=createProductionGroupAdapters({sessions:app.has('sessions')?app.get('sessions'):null,monotonicNow:()=>app.nowMs()}),groupTalent=createGroupTalentAdapter({observe:bridge.append,intervals:production.intervals}),deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,clubs:createGroupClubs(),authority:production.authority,inventory:production.inventory,photos:production.photos,
   positions:{async accepted(q,id){
    const session=app.has('sessions')?app.get('sessions').byAccount.get(id):null,age=app.nowMs()-(session?.lastAcceptT??-Infinity);
    if(session?.state!=='active'||!session.entity||session.v?.pending||age<0||age>2500)return null;
