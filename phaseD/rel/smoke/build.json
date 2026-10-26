@@ -1,0 +1,102 @@
+{
+  "base": "C:/Users/Admin/hp-world-work/rel/dry-2026-10-26T01-57-08-563Z",
+  "sha": "efb633de4e7e4df3cd3efeebdf63db8a42b2b205",
+  "results": [
+    {
+      "project": "haiphong3d",
+      "url": "https://haiphong3d.legendarytvst-d1d.workers.dev/",
+      "publicSolo": true,
+      "sha": "efb633de4e7e4df3cd3efeebdf63db8a42b2b205",
+      "out": "C:\\Users\\Admin\\hp-world-work\\rel\\dry-2026-10-26T01-57-08-563Z\\haiphong3d\\dist",
+      "config": "C:\\Users\\Admin\\hp-world-work\\rel\\dry-2026-10-26T01-57-08-563Z\\haiphong3d\\wrangler.jsonc",
+      "summary": {
+        "files": 2621,
+        "totalBytes": 1354677131,
+        "totalMB": 1291.9,
+        "largest": {
+          "path": "assets/lechan.glb.part0",
+          "MB": 24
+        },
+        "by": {
+          "bin": {
+            "files": 257,
+            "bytes": 14483587
+          },
+          "code": {
+            "files": 495,
+            "bytes": 10377848
+          },
+          "hlod": {
+            "files": 1684,
+            "bytes": 78467570
+          },
+          "glb": {
+            "files": 181,
+            "bytes": 1251347044
+          },
+          "gen": {
+            "files": 4,
+            "bytes": 1082
+          }
+        }
+      },
+      "meta": [
+        "<link rel=\"canonical\" href=\"https://haiphong3d.legendarytvst-d1d.workers.dev/\">",
+        "<meta property=\"og:url\" content=\"https://haiphong3d.legendarytvst-d1d.workers.dev/\">",
+        "<meta property=\"og:image\" content=\"https://haiphong3d.legendarytvst-d1d.workers.dev/assets/brand/og.jpg\">",
+        "<meta property=\"og:image:alt\" content=\"Tranh giới thiệu Phố Cảng, thế giới 3D lấy cảm hứng từ Hải Phòng\">",
+        "<meta property=\"og:image:width\" content=\"1200\">",
+        "<meta property=\"og:image:height\" content=\"630\">"
+      ],
+      "mode": "export const PUBLIC_SOLO_SITE = true;"
+    },
+    {
+      "project": "phocang",
+      "url": "https://phocang.app/",
+      "publicSolo": true,
+      "sha": "efb633de4e7e4df3cd3efeebdf63db8a42b2b205",
+      "out": "C:\\Users\\Admin\\hp-world-work\\rel\\dry-2026-10-26T01-57-08-563Z\\phocang\\dist",
+      "config": "C:\\Users\\Admin\\hp-world-work\\rel\\dry-2026-10-26T01-57-08-563Z\\phocang\\wrangler.jsonc",
+      "summary": {
+        "files": 2621,
+        "totalBytes": 1354676957,
+        "totalMB": 1291.9,
+        "largest": {
+          "path": "assets/lechan.glb.part0",
+          "MB": 24
+        },
+        "by": {
+          "bin": {
+            "files": 257,
+            "bytes": 14483587
+          },
+          "code": {
+            "files": 495,
+            "bytes": 10377674
+          },
+          "hlod": {
+            "files": 1684,
+            "bytes": 78467570
+          },
+          "glb": {
+            "files": 181,
+            "bytes": 1251347044
+          },
+          "gen": {
+            "files": 4,
+            "bytes": 1082
+          }
+        }
+      },
+      "meta": [
+        "<link rel=\"canonical\" href=\"https://phocang.app/\">",
+        "<meta property=\"og:url\" content=\"https://phocang.app/\">",
+        "<meta property=\"og:image\" content=\"https://phocang.app/assets/brand/og.jpg\">",
+        "<meta property=\"og:image:alt\" content=\"Tranh giới thiệu Phố Cảng, thế giới 3D lấy cảm hứng từ Hải Phòng\">",
+        "<meta property=\"og:image:width\" content=\"1200\">",
+        "<meta property=\"og:image:height\" content=\"630\">"
+      ],
+      "mode": "export const PUBLIC_SOLO_SITE = true;"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "sha": "efb633de4e7e4df3cd3efeebdf63db8a42b2b205",
+  "sites": [
+    {
+      "project": "haiphong3d",
+      "sha": "efb633de4e7e4df3cd3efeebdf63db8a42b2b205",
+      "publicSolo": true
+    },
+    {
+      "project": "phocang",
+      "sha": "efb633de4e7e4df3cd3efeebdf63db8a42b2b205",
+      "publicSolo": true
+    }
+  ],
+  "smoke": [
+    {
+      "mode": "solo",
+      "completed": true,
+      "claimed": 3,
+      "jsErrors": 0,
+      "httpErrors": 0,
+      "tier": 1,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "mode": "online",
+      "completed": true,
+      "claimed": 3,
+      "jsErrors": 0,
+      "httpErrors": 0,
+      "tier": 1,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ]
+}
