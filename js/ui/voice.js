@@ -27,7 +27,7 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
   function update(s) {
     snapshot=s; root.dataset.speaking=String(s.speaking); toggle.textContent=s.speaking?'🎙':'☎';
     if (s.call?.action === 'incoming') panel.hidden=false;
-    status.textContent = s.call ? `${t('voiceState_'+s.call.action)} · ${nameOf(s.call.peer) || '#'+s.call.peer}` : s.error ? t('voiceError')+' '+s.error : s.policy.enabled ? t('voiceReady') : t('voiceRestricted');
+    status.textContent = s.policy.available === false ? t('voiceComingSoon') : s.call ? `${t('voiceState_'+s.call.action)} · ${nameOf(s.call.peer) || '#'+s.call.peer}` : s.error ? t('voiceError')+' '+s.error : s.policy.enabled ? t('voiceReady') : t('voiceRestricted');
     mic.textContent=t(s.microphone?'voiceDisable':'voiceEnable'); mic.disabled=!s.policy.enabled; ptt.disabled=!s.microphone; prox.box.disabled=!s.policy.proximity; auto.box.disabled=!s.microphone; prox.box.checked=s.proximity; auto.box.checked=s.automatic; dnd.box.checked=s.dnd;
     accept.hidden=s.call?.action!=='incoming'; end.hidden=!s.call;
     const signature=JSON.stringify(s.peers); if (signature===lastPeers) return; lastPeers=signature; peerList.replaceChildren();

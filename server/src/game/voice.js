@@ -24,7 +24,7 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
     if (!v) { v = { proximity: false, dnd: false, ready: false, window: now(), count: 0, invites: [], iceAt: -Infinity, iceServers: [], icePending: false, slots:new Map(), queue:Promise.resolve(), queued:0 }; states.set(s, v); }
     return v;
   };
-  const policy = (s) => { try { if(!enabled)throw new Error();trust?.evaluate(s); return voicePolicy(s); } catch { return { enabled: false, calls: false, proximity: false }; } };
+  const policy = (s) => { try { if(!enabled)throw new Error();trust?.evaluate(s); return { ...voicePolicy(s), available: true }; } catch { return { enabled: false, calls: false, proximity: false, available: !!enabled }; } };
   const live = () => [...sessions.active].filter(s => s.conn && s.state === 'active');
   const id = s => s.netId ?? s.entity?.netId;
   const blocked = (a,b) => { try { return social.blocked(a,b) !== false; } catch { return true; } };

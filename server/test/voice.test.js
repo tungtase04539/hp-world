@@ -2,14 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createVoice, voicePolicy, createRealtimeProvider, loadRealtimeCredentials } from '../src/game/voice.js';
 
-function fixture(n=2,provider=createRealtimeProvider(null)) {
+function fixture(n=2,provider=createRealtimeProvider(null),enabled=true) {
   let clock=100000, friendsOn=true, isBlocked=false;
   const players=Array.from({length:n},(_,i)=>({accountId:`a${i}`,netId:i+1,kind:'full',state:'active',ageBand:'18+',trust:{level:2},lastSanctionMs:0,
     entity:{x:i,z:0,y:2,channel:1},out:[],conn:{send(bytes){players[i].out.push(JSON.parse(new TextDecoder().decode(bytes)));}}}));
   const friends={fnoOf:()=>friendsOn?1:0,byFno:(a,f)=>f===1?{friendId:a==='a0'?'a1':'a0'}:null,prefsOf:()=>({showOnline:true})};
-  const svc=createVoice({sessions:{active:players},social:{blocked:()=>isBlocked,sessionOf:a=>players.find(p=>p.accountId===a)},friends,provider,now:()=>clock});
+  const svc=createVoice({sessions:{active:players},social:{blocked:()=>isBlocked,sessionOf:a=>players.find(p=>p.accountId===a)},friends,provider,enabled,now:()=>clock});
   return {players,svc,advance:n=>clock+=n,block:()=>isBlocked=true,unfriend:()=>friendsOn=false,config:async()=>{for(const p of players)await svc.handle(p,{type:'voice.config',proximity:true,microphone:true});},last:(s,t)=>s.out.filter(m=>m.type===t).at(-1)};
 }
+
+test('deployment switch closes eligible adults without ICE, signaling or SFU calls',async()=>{
+ let upstream=0;const f=fixture(2,{mode:'cloudflare',ice:async()=>{upstream++;return [];},sfu:async()=>{upstream++;}},false);
+ assert.ok(f.players.every(p=>voicePolicy(p).enabled));await f.config();
+ for(const p of f.players){
+  assert.equal(f.last(p,'voice.policy').available,false);assert.equal(f.last(p,'voice.policy').enabled,false);
+  assert.deepEqual(f.last(p,'voice.roster').peers,[]);
+  await f.svc.handle(p,{type:'voice.call',action:'invite',target:1});
+  await f.svc.handle(p,{type:'voice.signal',to:p===f.players[0]?2:1,description:{type:'offer',sdp:'private-host'}});
+  await f.svc.handle(p,{type:'voice.sfu',reqId:'1',slot:'publish',operation:'create'});
+ }
+ f.svc.sweep();assert.equal(upstream,0);
+ assert.ok(f.players.every(p=>p.out.every(m=>['voice.policy','voice.roster'].includes(m.type))));
+});
 test('voice age and trust fail closed; guests and missing data cannot capture',()=>{
   const {players:[s]}=fixture();assert.equal(voicePolicy(s).enabled,true);
   for(const band of [null,'u12','12-13','14-15','invalid'])assert.equal(voicePolicy({...s,ageBand:band}).enabled,false);
