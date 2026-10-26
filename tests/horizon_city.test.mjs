@@ -11,6 +11,23 @@ source=source.replace("import { TIER } from './device.js';",'const TIER=0;')
   .replaceAll("from './horizon_silhouette.js'",`from '${new URL('../js/horizon_silhouette.js',import.meta.url).href}'`)
   .replaceAll('import.meta.url',JSON.stringify(base.href));
 const {createHorizonCity}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+
+test('resident detail bounds mask the HLOD terrain as well as buildings',async t=>{
+ const saved={fetch:globalThis.fetch,Worker:globalThis.Worker,document:globalThis.document,location:globalThis.location,load:THREE.TextureLoader.prototype.loadAsync};
+ t.after(()=>{for(const k of ['fetch','Worker','document','location'])globalThis[k]=saved[k];THREE.TextureLoader.prototype.loadAsync=saved.load;});
+ globalThis.location={search:'?tiles=1'};globalThis.document={baseURI:'http://localhost/'};
+ globalThis.fetch=async()=>({ok:true,json:async()=>({bounds:[0,0,1,1],tiles:[],files:[]})});
+ let worker;globalThis.Worker=class{constructor(){worker=this;}postMessage(){}terminate(){}};
+ THREE.TextureLoader.prototype.loadAsync=async()=>new THREE.Texture();
+ const scene=new THREE.Scene(),city=createHorizonCity(scene,{});await city.start();
+ worker.onmessage({data:{kind:'terrain',pos:new Float32Array([0,0,0,1,0,0,0,0,1]),uv:new Float32Array(6),index:new Uint32Array([0,1,2])}});
+ const terrain=scene.getObjectByName('horizon_ground'),shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <alphatest_fragment>'};
+ terrain.material.onBeforeCompile(shader);city.setDetailTiles(['8_3']);
+ assert.equal(shader.uniforms.uDetailCount.value,1);
+ assert.deepEqual(shader.uniforms.uDetailBounds.value[0].toArray(),[2000,750,2250,1000]);
+ assert.match(shader.fragmentShader,/length\(vHorizonXZ\)>=1600/);
+ city.setDetailTiles([]);assert.equal(shader.uniforms.uDetailCount.value,0,'unload restores the fallback ground');
+});
 test('startup recovers manifest, texture and terrain failures with bounded backoff; fatal worker releases queue',async t=>{
   const originals={fetch:globalThis.fetch,Worker:globalThis.Worker,document:globalThis.document,performance:globalThis.performance,load:THREE.TextureLoader.prototype.loadAsync};
   t.after(()=>{Object.assign(globalThis,{fetch:originals.fetch,Worker:originals.Worker,document:originals.document,performance:originals.performance});THREE.TextureLoader.prototype.loadAsync=originals.load;});

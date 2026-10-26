@@ -13,6 +13,11 @@ const A = args();
 const OUT = A.get('out', defaultOut('tour'));
 fs.mkdirSync(OUT, { recursive: true });
 const g = await openGame({ port: A.get('port', '8177'), quality: A.get('quality', 'full') });
+if(A.has('exp')){
+  try{await (await import('./tiles/tour.mjs')).tourExpansion(g,OUT);}
+  finally{await g.close();}
+  process.exit(g.errors.length?1:0);
+}
 let stops = [];
 if (g.hpReadyMs) {
   await g.pg.waitForTimeout(3000);
