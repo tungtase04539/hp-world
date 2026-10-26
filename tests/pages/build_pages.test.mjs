@@ -602,3 +602,30 @@ test('mirror GitHub Pages: bỏ tools/ docs/ tests/ *.md ảnh; commit mirror kh
   assert.match(yml, /:\(glob\)\*\*\/\*\.\[jJ\]\[pP\]\[gG\]/);
   assert.ok(!/commit-tree "\$TREE" -p HEAD/.test(yml), 'không kéo lịch sử (blob audit/) vào gh-pages');
 });
+
+
+test('BUILDGUARD authentication phrases are bounded, file scoped and separate from provenance', () => {
+  const p = 'js/demo_content_online.js';
+  for (const t of MANIFEST.authenticationAllowed[0].tokens) {
+    const src = JSON.stringify(t.text);
+    assert.deepEqual(checkContent(p, src, rules).errors, []);
+    assert.equal(checkContent(p, src, rules).provenance, 0);
+    assert.ok(checkContent('js/unlisted.js', src, rules).errors.length);
+    assert.ok(checkContent(p, Array(t.maxHits + 1).fill(src).join(';'), rules).errors.length);
+    for (const bad of ['Street View', 'Google Maps', 'ảnh Google', 'audit/photo.jpg', 'Google'])
+      assert.ok(checkContent(p, src + ';' + JSON.stringify(bad), rules).errors.length, bad);
+  }
+  assert.ok(!MANIFEST.provenanceAcknowledged.some(r => /demo_content/.test(r.path)));
+});
+
+
+test('SDK Node instruction strings are not imports; real ws imports are blocked', () => {
+  const sdk = 'lib/supabase/supabase-2.79.0.js';
+  const files = new Map([['index.html', `<script src="${sdk}"></script>`],
+    [sdk, fs.readFileSync(path.join(ROOT, sdk), 'utf8')]]);
+  assert.deepEqual(checkRefs(files, new Set(files.keys())).missing, []);
+  for (const source of ["import ws from 'ws';", "import('ws');", "export {default} from 'ws';"]) {
+    files.set(sdk, source);
+    assert.match(checkRefs(files, new Set(files.keys())).missing.join(' '), /bare specifier 'ws'/);
+  }
+});
