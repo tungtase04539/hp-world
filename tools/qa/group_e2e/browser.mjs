@@ -20,10 +20,19 @@ async function api(page,token,method,route,body){
     let data;try{data=await r.json();}catch{data=await r.text();}return {status:r.status,body:data};
   },{base:fixture.game,token,method,route,body});
 }
+const waitMs=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function command(i,kind,extra){
-  const snap=(await api(pages[i].page,fixture.tokens[i].accessToken,'GET','/v1/talents')).body;
-  const body={apiVersion:1,reqId:crypto.randomUUID(),expectedRevision:snap.revision,kind,...extra};
-  const response=await api(pages[i].page,fixture.tokens[i].accessToken,'POST','/v1/talents/command',body);
+  const reqId=crypto.randomUUID(); let body,response;
+  // The production limiter is shared by loopback clients. Retry only a server
+  // 429, refreshing the authoritative revision each time; no result/evidence
+  // is fabricated and a committed command is never replayed.
+  for(let attempt=0;attempt<12;attempt++){
+    const snap=(await api(pages[i].page,fixture.tokens[i].accessToken,'GET','/v1/talents')).body;
+    body={apiVersion:1,reqId,expectedRevision:snap.revision,kind,...extra};
+    response=await api(pages[i].page,fixture.tokens[i].accessToken,'POST','/v1/talents/command',body);
+    if(response.status!==429)break;
+    await waitMs(Math.max(550,Number(response.body?.retryAfterMs)||0));
+  }
   results[i].commands??=[];results[i].commands.push({kind,request:body,response});save();return response;
 }
 function record(stage,value){fixture.checks??={};fixture.checks[stage]=value;save();}
