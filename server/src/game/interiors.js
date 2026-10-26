@@ -37,7 +37,10 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
    }else{
     const p=await presence(q,id);if(b.action==='poll'&&p.location==='quan:'+id)await q.query('UPDATE player_quan SET updated_at=$2 WHERE account_id=$1 AND open',[id,new Date(now())]);const place=await resolve(q,p.location);if(!place)fail('location_closed');
     if(b.action==='move'){
-     if(!Number.isInteger(b.x)||!Number.isInteger(b.z)||!Number.isInteger(b.cell)||b.x<0||b.x>23||b.z<0||b.z>15||b.cell<0||b.cell>(place.kind==='mall'?5:0)||Math.hypot(b.x-p.x,b.z-p.z)>3)fail('bad_move',400);
+     // A cell is a physical floor/zone, not a client-selected permission bit.
+     // Crossing more than one floor in a single packet would bypass the
+     // stair/portal geometry and lets a player buy or play from any zone.
+     if(!Number.isInteger(b.x)||!Number.isInteger(b.z)||!Number.isInteger(b.cell)||b.x<0||b.x>23||b.z<0||b.z>15||b.cell<0||b.cell>(place.kind==='mall'?5:0)||Math.hypot(b.x-p.x,b.z-p.z)>3||Math.abs(b.cell-p.cell)>1)fail('bad_move',400);
      await q.query('UPDATE game.interior_presence SET x=$2,z=$3,cell=$4 WHERE account_id=$1',[id,b.x,b.z,b.cell]);
     }
     if(b.action==='buy'||b.action==='play'){
