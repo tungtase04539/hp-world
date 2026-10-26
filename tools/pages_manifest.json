@@ -4,6 +4,7 @@
     {"glob":"content/tour/intros.json","why":"TOUR-CAM original landmark camera paths"},
     {"glob":"assets/tour/*.svg","why":"Original procedural tour stamp icon"},
     {"glob":"content/tour/*.json","why":"Original tour souvenir and fact catalogs"},
+    {"glob":"content/tour/postcard.json","why":"Local tour postcard bilingual template"},
     {"glob":"assets/story/v2/*.svg","why":"Original procedural illustrations for the approved V2 story"},
     {"glob":"assets/talent/*.svg","why":"Original talent phone and branch icons"},
     {"glob":"content/talent/story/*.{js,json}","why":"Talent story overlay and bilingual original text"},
