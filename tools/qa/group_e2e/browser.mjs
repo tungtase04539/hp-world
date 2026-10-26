@@ -37,11 +37,15 @@ async function command(i,kind,extra){
   }
   results[i].commands??=[];results[i].commands.push({kind,request:body,response});save();return response;
 }
-function record(stage,value){fixture.checks??={};fixture.checks[stage]=value;save();}
+function record(stage,value){fixture.checks??={};fixture.checks[stage]=value;save();console.log('GROUP stage',stage);fs.writeFileSync(path.join(out,'progress.json'),JSON.stringify({stage,checks:fixture.checks},null,2));}
 async function moveAll(targets){
   fs.writeFileSync(control,JSON.stringify({targets}));
-  const deadline=Date.now()+180000;
-  while(Date.now()<deadline){await waitMs(500);try{const state=JSON.parse(fs.readFileSync(control,'utf8')),p=state.positions;if(Array.isArray(p)&&p.length===4&&targets.every((t,i)=>Math.hypot(Number(p[i].x)-t.x,Number(p[i].z)-t.z)<3))return;}catch{} }
+  const deadline=Date.now()+360000;
+  while(Date.now()<deadline){
+    await waitMs(500);let state;try{state=JSON.parse(fs.readFileSync(control,'utf8'));}catch{continue;}
+    if(state.corrections?.length)throw Error('gateway correction: '+JSON.stringify(state.corrections));
+    const p=state.positions;if(Array.isArray(p)&&p.length===4&&targets.every((t,i)=>Math.hypot(Number(p[i].x)-t.x,Number(p[i].z)-t.z)<3))return;
+  }
   throw Error('movement timeout');
 }
 const stay=(x,z,mode=0)=>({x,z,mode});
@@ -95,20 +99,45 @@ try{
     for(const i of [1,2,3])ready.push({client:i,response:await command(i,'group_action',{instanceId,actionId:'ready',payload:{}})});
     record('ready',ready);
     const station={x:635,z:172},kitchen={x:-1060,z:210};
-    // The fixture starts at the server-owned station spawn. Complete the first
-    // inventory task through the real authority; route stages remain recorded
-    // as pending until a road-valid route controller is available.
-    const stepResults=[{client:0,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4},response:await command(0,'group_action',{instanceId,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4}})}];
-    record('fourSteps',stepResults);
-    const finish={status:409,body:{ok:false,code:'pending_steps'}};record('finishAttempt',finish);
+    const stepResults=[];
+    async function act(i,actionId,payload){const response=await command(i,'group_action',{instanceId,actionId,payload});stepResults.push({client:i,actionId,payload,response});record('fourSteps',stepResults);assert.equal(response.status,200,JSON.stringify(response));return response.body.result;}
+    let group=await act(0,'perform',{stepId:'mission.dinner.step.1',optionId:'supplies'});
+    assert.equal(group.nextStepId,'mission.dinner.step.2');
+    await moveAll(Array.from({length:4},()=>stay(station.x,station.z,4)));
+    group=await act(1,'checkpoint',{stepId:'mission.dinner.step.2',targetId:'station'});
+    await moveAll(Array.from({length:4},()=>stay(kitchen.x,kitchen.z,4)));
+    await waitMs(700);
+    group=await act(1,'checkpoint',{stepId:'mission.dinner.step.2',targetId:'kitchen'});
+    assert.equal(group.nextStepId,'mission.dinner.step.3');
+    await moveAll(Array.from({length:4},()=>stay(kitchen.x,kitchen.z,0)));
+    await waitMs(1200);
+    for(const [client,step] of [[2,3],[3,4]]){
+      group=await act(client,'perform',{stepId:`mission.dinner.step.${step}`,optionId:'begin'});
+      for(let n=0;n<4;n++){
+        const progress=group.stepProgress;assert.ok(progress?.targetAt&&progress.nextOptionId,'server timing ticket required');
+        await waitMs(Math.max(0,progress.targetAt-Date.now()-30));
+        group=await act(client,'perform',{stepId:`mission.dinner.step.${step}`,optionId:progress.nextOptionId});
+      }
+      assert.equal(group.nextStepId,step===3?'mission.dinner.step.4':null);
+    }
+    // Wait real wall time. Move a short walk within the mission anchor so every
+    // account stays active; no clock acceleration or injected completion rows.
+    const finishAt=group.startedAt+12*60000+1000;
+    record('durationWait',{startedAt:group.startedAt,finishAt,realClock:true});
+    let turn=0;
+    while(Date.now()<finishAt){await moveAll(Array.from({length:4},()=>stay(kitchen.x+(turn++%2?.8:0),kitchen.z,0)));await waitMs(Math.min(5000,Math.max(0,finishAt-Date.now())));}
+    group=await act(0,'finish',{});assert.equal(group.state,'completed');record('finishAttempt',{status:200,body:group});
+    const finalCommand=results[0].commands.at(-1);
+    const replay=await api(pages[0].page,fixture.tokens[0].accessToken,'POST','/v1/talents/command',finalCommand.request);
+    assert.equal(replay.status,200);assert.deepEqual(replay.body,finalCommand.response.body);record('finishReplay',replay);
     let retry;for(let n=0;n<12;n++){retry=await api(pages[0].page,fixture.tokens[0].accessToken,'GET','/v1/talents/groups');if(retry.status!==429)break;await waitMs(Math.max(550,Number(retry.body?.retryAfterMs)||0));}record('resumeRead',retry);
-    for(const x of pages){await x.page.reload({waitUntil:'domcontentloaded'});await x.page.evaluate(()=>document.querySelector('#state').textContent='reloaded');const shot=path.join(out,`client-${x.row.client}-reload.png`);await x.page.screenshot({path:shot});x.row.screenshots.push(shot);}
+    for(const x of pages){await x.page.reload({waitUntil:'domcontentloaded'});await x.page.evaluate(data=>document.querySelector('#state').textContent=JSON.stringify(data,null,2),{client:x.row.client,group:fixture.checks.finishAttempt?.body,replayStatus:fixture.checks.finishReplay?.status});const shot=path.join(out,`client-${x.row.client}-reload.png`);await x.page.screenshot({path:shot});x.row.screenshots.push(shot);}
   }
   for(const x of pages){x.row.finalText=await x.page.locator('body').innerText();save();}
   fixture.checks=fixture.checks||{};fixture.checks.jsErrors=results.map(x=>x.errors.length);fixture.checks.gpuLock=process.env.GROUP_E2E_SKIP_GPU!=='1';
   const statuses=Object.values(fixture.checks).flatMap(v=>Array.isArray(v)?v:[]).flatMap(v=>v?.response?[v.response.status]:[]);
   fixture.checks.acceptance={groupCreate200:fixture.checks.groupCreate?.status===200,allRecordedCommands200:statuses.length>0&&statuses.every(s=>s===200),restartRead4:fixture.checks.resumeRead?.status===200};
-  fixture.status=fixture.checks.acceptance.groupCreate200&&fixture.checks.acceptance.allRecordedCommands200?'PASS':'BLOCKED';
-  fs.writeFileSync(path.join(out,'browser-summary.json'),JSON.stringify(fixture,null,2));
-}catch(e){fixture.status='BROWSER_ERROR';fixture.error=e.stack;fs.writeFileSync(path.join(out,'browser-summary.json'),JSON.stringify(fixture,null,2));throw e;}
+  fixture.status=fixture.checks.acceptance.groupCreate200&&fixture.checks.acceptance.allRecordedCommands200&&fixture.checks.finishAttempt?.body?.state==='completed'&&fixture.checks.finishReplay?.status===200&&results.every(r=>r.errors.length===0)?'PASS':'BLOCKED';
+  fs.writeFileSync(path.join(out,'browser-summary.json'),JSON.stringify({...fixture,results,tokens:undefined},null,2));
+}catch(e){fixture.status='BROWSER_ERROR';fixture.error=e.stack;fs.writeFileSync(path.join(out,'browser-summary.json'),JSON.stringify({...fixture,results,tokens:undefined},null,2));throw e;}
 finally{save();await browser?.close();gpu();}

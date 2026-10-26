@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
-out="$PWD/phaseD/c2/g5-e2e-evidence"
+out="${GROUP_E2E_OUT:-C:/Users/Admin/hp-world-work/phaseD/c2/g5-int-evidence}"
 mkdir -p "$out"
-python -u -m http.server 11982 --bind 127.0.0.1 > "$out/static.log" 2>&1 &
+python -u -m http.server 12002 --bind 127.0.0.1 > "$out/static.log" 2>&1 &
 static_pid=$!
 cleanup() {
   kill "$static_pid" 2>/dev/null || true

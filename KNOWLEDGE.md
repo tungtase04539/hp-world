@@ -1767,6 +1767,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-27 G5-INT GROUP-GO:** Final production-image/PG17 Compose plus four Chrome contexts completes all four dinner steps in12:01.239, creates200/full roles, and persists exact settlement across restart. XP23/24/25/26, merit12 and guild points6 per account; same-req replay before/after restart is identical, fresh finish409, one consumed reservation, zero corrections/JS errors. Runner uses async child execution, saved-spawn fixtures, surface-valid STATE navigation, native timing tickets, no injected completion/clock/reward, token-free summaries and ports12000/12002/12004. CPU-only functional API evidence (GPU slots occupied), not rendered-world/manual/GPU certification. Server846pass3skip0fail; net459pass1skip; talent140/140; focused G5/GROUP73/73. Evidence and report: C:/Users/Admin/hp-world-work/phaseD/c2/g5-int-evidence/attempt-3 and G5-INT_REPORT.md. Owned services cleaned; no push/deploy.
+
+
 - **2026-10-27 G5-INT scoped XP:** Native GROUP completion supplies exact mission-scoped segments; observeGroup must use these rather than substituting broader session activity intervals. CORE still verifies each durable segment/source against authorityCompletions. GATE-MULTI now expects production group creation200 and separately proves an unstarted finish cannot mint XP/merit.
 
 

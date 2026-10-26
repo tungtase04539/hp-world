@@ -1,7 +1,17 @@
 # GROUP production E2E
 
-`run.sh` serves the existing client root on `11982`, starts disposable PostgreSQL 17 and a production `NODE_ENV=production` game Compose on `11980` with `CAPACITY=100`, keeps four authenticated sessions alive, and drives four real Chrome contexts through friendship, party, GROUP roles, steps, finish, reload and restart checks. Chrome is launched under `gpulock`; JSON and screenshots go to `phaseD/c2/g5-e2e-evidence/`.
+Run from the repository root after `npm ci --prefix server` and `npm ci --prefix tools/qa`:
 
-The default run builds `hp-g5-e2e:local`. `GROUP_E2E_IMAGE=<prebuilt>` and `GROUP_E2E_SKIP_BUILD=1` can reuse an existing image. `GROUP_E2E_SKIP_GPU=1` is a diagnostic CPU-only escape hatch for the Compose/API path and is never set by `run.sh`; its result records `gpuLock:false`.
+```sh
+bash tools/qa/group_e2e/run.sh
+```
 
-The runner keeps production guards intact and never injects completion evidence. Incomplete production dependencies are recorded as a blocker so later role, step, reward and restart checks remain visibly unclaimed.
+G5-INT owns loopback ports **12000** (game), **12002** (static browser fixture), and **12004** (disposable PostgreSQL17). Default evidence is outside Git at `C:/Users/Admin/hp-world-work/phaseD/c2/g5-int-evidence`; set `GROUP_E2E_OUT` to a fresh attempt directory to preserve previous runs.
+
+Compose uses the production image, `NODE_ENV=production`, restricted game DB role and `CAPACITY=100`. A local JWT/JWKS/Auth fixture creates four distinct linked adult identities. Returning-account talent nodes, guild tenure, inventory/cart and initial saved spawn are explicit fixtures. No mission completion, accepted position, clock, XP or award is injected.
+
+Four isolated Chrome contexts (two desktop/two mobile) issue real authenticated HTTP commands while four protocol clients send ordinary validated WebSocket STATE. The parent awaits Chrome asynchronously to keep those heartbeats alive. QA navigation checks every metre against the shared land surface, goes around the lake, completes the four dinner stages using server timing tickets, and waits the real twelve-minute mission minimum. Browser screenshots show the API harness and actual completed response; this does not certify the rendered game UI or manual driving.
+
+Acceptance requires group_create200, four roles/ready, all four dinner steps, completed settlement, identical receipt replay, zero movement corrections, positive reconciled XP plus base/bonus sources for each account, exactly12 merit/6 guild points per account, consumed inventory, and four completed reads after restart with identical settlement data. A second finish request must be rejected without changing balances. Compose/browser failure returns nonzero. Owned browser, static server, containers and volumes close at the end.
+
+`GROUP_E2E_SKIP_BUILD=1` reuses the current `GROUP_E2E_IMAGE` (default `hp-g5-e2e:local`). Normally Chrome acquires gpulock. `GROUP_E2E_SKIP_GPU=1` launches with GPU disabled for functional API evidence when GPU slots are occupied; JSON records `gpuLock:false`. It provides no graphics/performance evidence.
