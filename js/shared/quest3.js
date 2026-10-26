@@ -1,6 +1,7 @@
 import { PASSPORT_IDS, NPC_IDS, JOB_IDS, STARTER_ITEMS, TUTORIAL_IDS, QUEST_KINDS, STEP_KINDS, QUEST_STATUSES, PROGRESS_STATUSES, REPEAT_MODES, PHASES, FEATURE_FLAGS, TARGET_KEYS } from './quest3_catalog.js';
 import { CONTENT4_COSMETICS, calendarEligible } from './content4.js';
 import { story2Flag } from './story2.js';
+import { validTourStep } from './tour_steps.js';
 export const REWARD_ENTITLEMENTS = Object.freeze([...STARTER_ITEMS, ...CONTENT4_COSMETICS]);
 
 export { TUTORIAL_STEPS, tutorialTransition } from '../onboarding3.js';
@@ -39,7 +40,8 @@ function checkTarget(t, refs) {
 }
 
 function checkStep(s, refs, depth = 0) {
-  if (depth > 4 || !allowed(s, ['id', 'kind', 'text', 'target', 'count', 'anyOf', 'when', 'marker', 'hint', 'skippable', 'nextStepId', 'maxWaitS'])) return false;
+  if (depth > 4 || !allowed(s, ['id', 'kind', 'text', 'target', 'count', 'anyOf', 'when', 'marker', 'hint', 'skippable', 'nextStepId', 'maxWaitS', 'eventId', 'event', 'waitFor', 'match', 'force', 'shot', 'dialogueId']) || !validTourStep(s)) return false;
+  if(s.dialogueId!==undefined&&(!['talk','choice'].includes(s.kind)||!validId(s.dialogueId)))return false;
   if (own(s, 'maxWaitS') && (s.kind !== 'wait' || !integer(s.maxWaitS, 1, 180))) return false;
   if (!validId(s.id) || !STEP_KINDS.includes(s.kind) || !localized(s.text)) return false;
   if (own(s, 'target') && !checkTarget(s.target, refs)) return false;

@@ -1,4 +1,5 @@
 import { lang } from '../i18n.js';
+import { createQuestIntentQueue } from './quest_intents.js';
 import { genderOf, validGender } from '../shared/n1.js';
 import { publicRegistration } from './registration.js';
 import { saveCharacter, economicMilestone } from '../ui/save-character.js';
@@ -248,7 +249,13 @@ function build(deps) {
     }
     return r;
   }
-  async function qIntent(kind, targetId, optionId) {
+  const queuedIntent=createQuestIntentQueue(async(epoch,...args)=>{
+    if(epoch!==connEpoch)return {ok:false,error:'account_changed'};
+    const result=await qIntentOnce(...args);
+    return epoch===connEpoch?result:{ok:false,error:'account_changed'};
+  });
+  const qIntent=(...args)=>queuedIntent(connEpoch,...args);
+  async function qIntentOnce(kind, targetId, optionId) {
     if (kind && typeof kind === 'object') ({ kind, targetId, optionId } = kind);
     if (!qEnabled || qRevision < 0) return { ok: false, error: 'unsupported' };
     const body = { reqId: (qRequest++ & 65535), kind, targetId, sessionRevision: qRevision };

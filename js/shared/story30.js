@@ -16,6 +16,7 @@ export const isStory30 = q => q?.kind === 'main' && q.version >= STORY30_VERSION
 // Ride entitlement follows the stable chapter receipt, including pre-v30 saves.
 export function storyFarewellRide(progress) {
   if (progress?.status !== 'claimed') return null;
+  if (progress.version > 32) return null;
   if (progress.version >= 32) return progress.questId === 'story.4.1' ? 'V2_3' : progress.questId === 'story.5.1' ? 'V2_4' : null;
   const chapter = /^story\.([1-4])\.3$/.exec(progress.questId)?.[1];
   return chapter ? `S30_${Number(chapter) + 1}` : null;
