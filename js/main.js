@@ -1174,7 +1174,7 @@ function animate(ts) {
     updateNPCs(sceneDt, time, pState.pos, dayNight.hours, !npc4?.isEnabled());
     if (npc4?.isEnabled()) {
       try { npc4.update(sceneDt, time, pState.pos, dayNight.hours, camera, ui.isDialogueOpen()); }
-      catch (error) { console.warn('[npc4] legacy crowd restored after update failure', error); npc4.setEnabled(false); }
+      catch (error) { console.warn('[npc4] visual update failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
     for (const fn of world.updaters) fn(sceneDt, time);
     for (const v of vehicles) {
@@ -1184,16 +1184,16 @@ function animate(ts) {
     const trafficView = gameCtx.photoMode?.camera || window.__hp?._aerialCam || camera;
     if (npc4?.isEnabled()) {
       try { npc4.prepareRiders(traffic.agents, trafficView); }
-      catch (error) { console.warn('[npc4] rider preparation failed; restoring legacy traffic', error); npc4.setEnabled(false); }
+      catch (error) { console.warn('[npc4] rider preparation failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
     const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView);   // LOD/recovery follow the camera actually rendered.
     if (npc4?.isEnabled()) {
       try { npc4.updateTrafficWalkers(traffic.agents, trafficView, sceneDt, time, pState.pos); }
-      catch (error) { console.warn('[npc4] walker rendering failed; restoring legacy traffic', error); npc4.setEnabled(false); }
+      catch (error) { console.warn('[npc4] walker rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
     if (npc4?.isEnabled()) {
       try { npc4.updateRiders(traffic.agents, trafficView, sceneDt, pState.pos); }
-      catch (error) { console.warn('[npc4] rider rendering failed; restoring legacy traffic', error); npc4.setEnabled(false); }
+      catch (error) { console.warn('[npc4] rider rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
     else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
@@ -1203,6 +1203,7 @@ function animate(ts) {
     const sky = dayNight.update(sceneDt, pState.pos, camera);   // camera: hộp bóng bám hướng nhìn
     world.lechanLighting?.update(sky.night, weatherState?.precipitation || 0);
     traffic.setNight(sky.night);   // đèn xe máy/ô tô tự sáng về đêm
+    npc4?.setNight?.(sky.night);   // xa cùng tông ngày/đêm với xe và cảnh
     // bloom CHỈ chạy khi trời tối (đèn phố/cửa sổ) — ban ngày tắt hẳn pass (tiết kiệm GPU; vùng sáng ban ngày đã do
     // tone mapping ACES xử lý, bloom ngày làm mặt tường nắng loé "mơ màng").
     // Ngưỡng bloom tính trên giá trị TRƯỚC phơi sáng (FinalPass nhân sau) → chia theo phơi sáng để "chỉ đèn mới loé"
