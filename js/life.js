@@ -1,3 +1,4 @@
+import { NEIGHBORS,NEIGHBOR_MEMORIES,neighborState,neighborDay } from './shared/neighbors.js';
 import * as THREE from 'three';
 import { on,addInteraction,addPose } from './gamehooks.js';
 import { openPhone } from './phone/registry.js';
@@ -14,6 +15,14 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem một lát nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise runs from 05:00 to 07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tiếp theo điểm chỉ đường nhé.','Follow the next waypoint.'],walk_slowly:['Đi thong thả, đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
 const awards={cafe_regular:['Khách quen vỉa hè','Sidewalk regular'],garden_chess:['Bạn cờ vườn hoa','Garden chess friend'],morning_rhythm:['Đều nhịp buổi sáng','Morning rhythm'],lake_lap:['Một vòng Tam Bạc','Tam Bạc lap'],shuttle_ten:['Chuyền cầu khéo','Shuttle rally']};
 Object.assign(errors,{sit_first:['Ngồi vào ghế trước nhé.','Sit down first.'],on_foot_only:['Xuống xe rồi đi bộ nhé.','Continue on foot.'],restart_lap:['Vòng này bị gián đoạn. Về điểm đầu để đếm lại nhé.','Lap interrupted. Return to the start.'],pending_request:['Có yêu cầu đang chờ. Bấm Thử lại để kiểm tra nhé.','Retry the pending request first.'],network:['Mạng chưa trả lời. Bấm Thử lại, giữ nguyên yêu cầu nhé.','No response. Retry the same request.'],account_changed:['Tài khoản đã đổi, mở lại hoạt động nhé.','Account changed. Reopen activities.'],not_eligible:['Hoạt động này chưa mở cho tài khoản hiện tại.','This account cannot use this activity yet.'],offline:['Chưa nối được máy chủ.','Server disconnected.'],game_over:['Ván đã kết thúc rồi.','The game has ended.']});
+Object.assign(errors,{
+ neighbor_today:['Hôm nay đã hỏi thăm rồi. Ghé lại khi tiện nhé.','We have already caught up today.'],
+ neighbor_talk_first:['Hỏi thăm trước khi mời nước nhé.','Say hello before offering a drink.'],
+ neighbor_gift_today:['Hôm nay đã mời nước rồi. Mai ghé khi tiện nhé.','You offered a drink today. Visit again when it suits you.'],
+ neighbor_locked:['Thêm lần ghé và tìm đúng món cô chú thích nhé.','Visit again and discover their favourite drink.'],
+ neighbor_bad_choice:['Chọn một câu chuyện trong danh sách nhé.','Choose one of the listed stories.']
+});
+errors.idempotency_conflict=['Yêu cầu cũ đã dùng cho việc khác. Mở lại hoạt động nhé.','That request was already used for another action. Reopen activities.'];
 const reasons={timeout:'hết giờ',checkmate:'chiếu bí',stalemate:'hết nước',perpetual_check:'chiếu dai',repetition:'lặp thế',quiet:'120 nước không ăn quân',resign:'xin thua',left:'rời bàn',abandoned:'người chơi đã rời'};
 export function initLife(ctx) {
   const solo=createSoloLife({storage:localStorage,hour:()=>ctx.dayNight.activityHour(activityNow()),position:()=>({x:ctx.pState.pos.x,z:ctx.pState.pos.z,mode:ctx.pState.mounted?4:0})});
@@ -97,6 +106,9 @@ export function initLife(ctx) {
       if(r?.ok&&['join','drink','exercise','beat','kick'].includes(action))document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:p.id}}));
       if(!r){notice.textContent=tr('Đang xử lý…','Working…');return;}
       notice.textContent=r.ok?tr('Xong rồi nhé.','Done.'):(errors[r.error]?.[en?1:0]||tr('Chưa xong: ','Incomplete: ')+r.error);
+      if(r.ok&&action==='neighborTalk')notice.textContent=tr('Cô chú vui vì cháu ghé! +1 thân quen. Đọc gợi ý rồi chọn lời mời nước nhé.','Good to see you! +1 familiarity. Read the clue and choose a drink.');
+      if(r.ok&&action==='neighborGift')notice.textContent=r.progress.neighbors[p.id].liked?tr('Đúng món yêu thích! Đã trả tiền nước, +1 thân quen.','Favourite drink! Payment confirmed, +1 familiarity.'):tr('Đã trả tiền nước. Cô chú cảm ơn, nhưng thích món trong gợi ý hơn. Không thêm điểm.','Payment confirmed. Thank you, but they prefer the drink in the clue. No extra familiarity.');
+      if(r.ok&&action==='neighborChoice')notice.textContent=tr('Câu chuyện đã được ghi nhớ. Lần tới cô chú sẽ nhắc lại.','Your story choice is saved. They will remember next time.');
       if(r.ok&&action==='leave'&&p.kind==='cafe')standUp(ctx);
       rendered=null;render();
     }
@@ -116,6 +128,21 @@ export function initLife(ctx) {
         const chat=[['Ngồi nghỉ đã, uống gì tôi lấy?','Take a seat. What would you like?'],['Ngồi đây nhìn phố cũng nhanh hết buổi.','Time slips by watching the street here.'],['Cốc để bên này nhé, khỏi vướng tay.','I’ll put the cup this side, out of your way.'],['Để tôi kê ghế cho.','Let me pull up a chair.']][Math.floor(Date.now()/6000)%4];body.append(el('p','“'+chat[en?1:0]+'”'));
         button(body,tr('Ngồi cùng bàn','Sit at this table'),()=>act('join')).dataset.coach='life.cafe.join';
         for(const d of DRINKS)button(body,`${en?d.en:d.vi} · ${d.price.toLocaleString(en?'en-US':'vi-VN')} đ`,()=>act('drink',{item:d.id})).dataset.coach=d.id==='tea'?'life.cafe.drink':'life.drink.'+d.id;
+        const npc=NEIGHBORS[p.id];
+        if(npc){
+          const n=neighborState(s?.progress||{},p.id),today=neighborDay(activityNow()),card=el('section',undefined,'pc-card life-neighbor');card.dataset.neighbor=p.id;
+          card.append(el('h3',en?npc.en:npc.vi),el('p',npc.clue[en?1:0]),el('p',tr('Thân quen: ','Familiarity: ')+n.xp+'/6 · '+tr('Lần ghé: ','Visits: ')+n.days+' · '+tr('Cảnh: ','Scenes: ')+n.scene+'/3'));
+          card.append(el('p',tr('Mỗi ngày Việt Nam: một lần hỏi thăm, một lời mời nước. Không mất tiến độ khi vắng mặt. Điểm thân quen chỉ mở chuyện, không đổi tiền/XP thiên phú.','Each Vietnam day: one greeting and one drink offer. No progress is lost between visits. Familiarity only unlocks stories, with no money or talent XP.')));
+          const talk=button(card,n.day===today?tr('Đã hỏi thăm hôm nay','Greeted today'):tr('Hỏi thăm hàng xóm','Greet neighbour'),()=>act('neighborTalk'));talk.disabled=n.day===today;talk.dataset.neighborAction='talk';
+          for(const d of DRINKS){const gift=button(card,tr('Mời ','Offer ')+(en?d.en:d.vi)+' · '+d.price.toLocaleString()+' đ',()=>act('neighborGift',{item:d.id}));gift.disabled=n.day!==today||n.giftDay===today;gift.dataset.neighborGift=d.id;}
+          if(n.lastGift)card.append(el('p',n.liked?tr('“Đúng món cô chú thích rồi, cảm ơn cháu!” · +1 thân quen','“My favourite, thank you!” · +1 familiarity'):tr('“Cảm ơn cháu. Lần tới mình thử món trong lời gợi ý nhé.” · Không thêm điểm','“Thank you. Next time, try the drink in my clue.” · No extra familiarity')));
+          if(n.choices.length){const remembered=npc.choices.find(c=>c[0]===n.choices.at(-1));card.append(el('p',tr('Cô chú nhớ cháu chọn: ','They remember your choice: ')+remembered[en?2:1]),el('p',NEIGHBOR_MEMORIES[remembered[0]][en?1:0]));}
+          if(n.scene<3){card.append(el('p',npc.scenes[n.scene][en?1:0]));
+            if(n.days>=n.scene+1&&n.xp>=(n.scene+1)*2){for(const [id,vi,eng]of npc.choices){const choice=button(card,en?eng:vi,()=>act('neighborChoice',{item:id}));choice.dataset.neighborChoice=id;}}
+            else card.append(el('p',tr('Mở cảnh kế: ','Next scene: ')+(n.scene+1)+tr(' ngày ghé và ',' visit days and ')+(n.scene+1)*2+tr(' điểm thân quen.',' familiarity.')));
+          }else card.append(el('p',tr('“Ghế này luôn có chỗ cho cháu. Hôm nào tiện lại ghé nhé.”','“There is always a chair for you. Come by whenever you like.”')));
+          body.append(card);
+        }
         if(s?.progress?.drink)body.append(el('p',tr('Ví sau lần gọi nước: ','Balance after last order: ')+s.progress.drink.balance.toLocaleString()+' đ'));
         body.append(el('p',tr('Ngồi cùng bàn để chọn kênh Ghế đá khi trò chuyện. Quyền chat của bạn vẫn như cũ.','Sit together to use table chat. Your usual chat permissions apply.')));
       }else if(p.kind==='chess'){

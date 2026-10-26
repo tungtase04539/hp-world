@@ -3,6 +3,8 @@
 .pc-life .pc-card { margin-block:12px; padding:12px; }
 .pc-life .pc-card strong { display:block; }
 .life-notice { position:sticky; top:0; background:var(--pc-color-deep,#092a2e); z-index:2; }
+.life-neighbor { border-left:4px solid var(--pc-color-sun,#ffd178); }
+.pc-life .life-neighbor .pc-btn { min-height:52px; }
 .life-board-wrap { overflow:auto; max-width:100%; }
 .life-board { display:grid; grid-template-columns:repeat(9,minmax(44px,1fr)); min-width:408px; gap:1px; background:#e2c693; padding:4px; border:2px solid #403322; }
 .pc-life summary { cursor:pointer; min-height:44px; padding-block:8px; }

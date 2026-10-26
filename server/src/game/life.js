@@ -1,3 +1,4 @@
+import { neighborAction } from '../../../js/shared/neighbors.js';
 import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning } from '../../../js/shared/life.js';
 import { newGame,play,expire,chooseMove } from '../../../js/shared/xiangqi.js';
 import { vnHour } from '../../../js/game_time.js';
@@ -23,7 +24,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
   const achieve=async(q,id,key)=>q.query(`INSERT INTO life_achievements(account_id,achievement) VALUES($1,$2)
     ON CONFLICT(account_id,achievement) DO UPDATE SET value=life_achievements.value+1,updated_at=now()`,[id,key]);
   async function command(id,b) {
-    if(!b||Array.isArray(b)||!['poll','join','leave','drink','move','kick','beat','walk','exercise','resign'].includes(b.action)||!LIFE_POINTS.some(p=>p.id===b.point)||typeof b.requestId!=='string'||!/^[a-z0-9_-]{8,80}$/.test(b.requestId)||Object.keys(b).some(k=>!['action','point','requestId','item','from','to','npc','level','clock'].includes(k)))fail('bad_request',400);
+    if(!b||Array.isArray(b)||!['poll','join','leave','drink','move','kick','beat','walk','exercise','resign','neighborTalk','neighborGift','neighborChoice'].includes(b.action)||!LIFE_POINTS.some(p=>p.id===b.point)||typeof b.requestId!=='string'||!/^[a-z0-9_-]{8,80}$/.test(b.requestId)||Object.keys(b).some(k=>!['action','point','requestId','item','from','to','npc','level','clock'].includes(k)))fail('bad_request',400);
     if(b.npc!==undefined&&typeof b.npc!=='boolean'||b.level!==undefined&&![1,2,3].includes(b.level)||b.clock!==undefined&&![0,180000,300000].includes(b.clock))fail('bad_request',400);
     const point=LIFE_POINTS.find(p=>p.id===b.point);
     return db.tx(async q=>{
@@ -66,7 +67,15 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         }else if(point.kind==='chess'&&!room.seats[1]&&room.seats[0]!==id){room.seats[1]=id;room.game.at=t;await chessClock(q,room,id,1);}
         if(point.kind==='shuttle'&&!room.flight){room.flight={at:t,from:1,to:0};room.hits=0;}
       } else if(b.action==='leave') {room.players=room.players.filter(p=>p!==id);delete room.seen[id];if(room.seats?.includes(id)&&room.game&&!room.game.winner){room.game.winner='draw';room.game.reason='left';}}
-      else if(b.action==='drink') {
+      else if(b.action.startsWith('neighbor')) {
+        member();if(!seated(id,point.id))fail('sit_first');
+        try{neighborAction(p,point.id,b.action,b.item,t);}catch(e){fail(e.message);}
+        if(b.action==='neighborGift'){
+          const item=DRINKS.find(d=>d.id===b.item);
+          const balance=await debit(q,id,`life:${id}:${b.requestId}`,'life_drink',item.price);
+          p.drink={item:item.id,at:t,balance:Number(balance)};
+        }
+      }else if(b.action==='drink') {
         if(point.kind!=='cafe')fail('wrong_activity');member();if(!seated(id,point.id))fail('sit_first');const item=DRINKS.find(d=>d.id===b.item);if(!item)fail('bad_drink',400);
         const balance=await debit(q,id,`life:${id}:${b.requestId}`,'life_drink',item.price);
         p.drink={item:item.id,at:t,balance:Number(balance)};await achieve(q,id,'cafe_regular');
@@ -119,7 +128,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         const milestones=Math.floor(room.hits/10);
         if(milestones>(room.rallyAwarded||0)){for(const player of room.players)await achieve(q,player,'shuttle_ten');room.rallyAwarded=milestones;}
       }
-      if(['join','leave','exercise','resign'].includes(b.action))delete p.talentActivity;
+      if(['join','leave','exercise','resign','neighborTalk','neighborGift','neighborChoice'].includes(b.action))delete p.talentActivity;
       if(talentAction&&db.talentHooks?.lifeAction){
         // NPC games share one per-account opponent budget and never count an NPC as a peer.
         const opponentId=point.kind==='chess'?(room.seats.find(player=>player!==id&&player!=='npc')||id):undefined;

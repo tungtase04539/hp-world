@@ -1,0 +1,13 @@
+# MECH 04 — Quan hệ hàng xóm
+
+Hai điểm tiếp xúc: Cô Mai tại `opera-tea`, chú Bình tại `tambac-tea`. Mở Hoạt động → quán vỉa hè → Ngồi cùng bàn; đọc sở thích, hỏi thăm rồi mời một đồ uống có giá công khai. Lời cảm ơn phân biệt đúng/sai sở thích; chọn sai không bị trừ tiến độ. Nội dung VI/EN tự viết trong `js/shared/neighbors.js`.
+
+Mỗi ngày Việt Nam được một lần hỏi thăm (+1 thân quen) và một lời mời nước (đúng sở thích +1). Không decay, không chuỗi ngày bắt buộc. Mỗi NPC có ba cảnh: cần lần lượt 1/2/3 ngày ghé và 2/4/6 điểm. Lựa chọn lưu theo NPC, quyết định câu chuyện được kể lại lần sau. Có thể đạt điểm chỉ bằng hỏi thăm; không bắt buộc mua quà. Điểm thân quen giới hạn 6, chỉ mở chuyện, không cấp tiền, talent XP, vật phẩm hay thành tích kinh tế mới.
+
+Online dùng transaction LIFE hiện có: account active, vị trí máy chủ trong 8m, membership và ghế D1 thật; không nhận giờ/ngày/điểm từ client. Khóa transaction bảo vệ tiến độ và ví; receipt ràng buộc request ID với toàn intent. Quà dùng debit D1 `life_drink`, bảng giá DRINKS; không nhận giá/XP từ client. Lỗi ví rollback cả giftDay/XP. Tiến độ riêng từng tài khoản, không phát sang room. Poll/rejoin đọc lại tiến độ sau reconnect; pending UI dùng lại request ID khi chưa rõ ACK.
+
+Save migration là additive JSON `progress.neighbors[point]` version1 trong `life_progress`; không cần DDL mới. FK, RLS và erase LIFE hiện có áp dụng nguyên vẹn. Solo bổ sung `receiptIntents` vào save LIFE v1, giữ ví/thành tích cũ, lưu tiến độ tại máy; không kết nối máy chủ. Receipt cũ thiếu intent tiếp tục đọc được, receipt mới từ chối dùng cùng ID cho intent khác.
+
+UI dùng status live, chữ thay âm, nút chạm 52px, disabled thật khi đã dùng lượt; không thêm chuyển động/rung hoặc âm tự chạy. Gỡ màn qua lifecycle Activities hiện có. QA: `node --test tests/neighbors.test.mjs tests/life_rules.test.mjs tests/life_review.test.mjs`; `node --test server/test/neighbors.test.js`; `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/mech4.sh`. Runner `mech4_online.sh` kiểm online qua HTTP/WS, hủy ACK sau khi máy chủ commit, đợi 200ms rồi thử lại và reload/reconnect; một thông báo console ERR_FAILED được chờ đợi đúng cho lần hủy mạng chủ động, mọi lỗi khác phải bằng không. Các server của runner này dùng 11586–11587.
+
+Giới hạn: điểm quan hệ không phải XP thiên phú; không thêm hệ inventory tặng vật phẩm, vai nhóm/Hội, hay cảnh nhiều người đồng bộ. Browser dùng QA teleport tới quán và điện thoại mô phỏng có touch Playwright, không phải thiết bị vật lý hoặc đo retention. Nhiều ngày kiểm bằng đồng hồ fixture trong unit/service test; không giả nhận đã chơi ba ngày thực. Cổng riêng 11580–11585; không phát hành/merge.
