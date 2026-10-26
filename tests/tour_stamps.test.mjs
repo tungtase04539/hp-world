@@ -23,7 +23,7 @@ test('in-flight response from previous identity cannot emit success',async()=>{
 });
 test('all seven catalog drawings are distinct original SVG and bilingual facts have sources',()=>{
  const read=name=>JSON.parse(fs.readFileSync(new URL('../content/tour/'+name+'.json',import.meta.url),'utf8'));
- const stamps=read('stamps').stamps,facts=read('facts').facts;assert.equal(stamps.length,7);assert.equal(stamps.filter(s=>s.manual).length,1);assert.equal(stamps.filter(s=>s.returnToOpera).length,2);assert.equal(new Set(stamps.map(stampSvg)).size,7);
+ const stamps=read('stamps').stamps,facts=read('facts').facts;assert.equal(stamps.length,7);assert.equal(stamps.filter(s=>s.manual).length,1);assert.equal(stamps.filter(s=>s.returnToOpera).length,0);assert.equal(new Set(stamps.map(stampSvg)).size,7);
  for(const s of stamps){assert.ok(s.name.vi&&s.name.en&&s.caption.vi&&s.caption.en);assert.match(stampSvg(s),/^<svg/);assert.ok(facts.find(f=>f.landmarkId===s.landmarkId));}
  for(const f of facts){assert.ok(f.text.vi&&f.text.en);assert.match(f.source.url,/^https:/);}
 });

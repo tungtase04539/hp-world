@@ -359,7 +359,7 @@ const player = makeN1Player({ hat: 'cap', gender: appearance.gender });
 // lệch → bị cull nhầm khi camera bám sát lúc lái xe ("người lúc hiện lúc không")
 player.group.traverse((o) => { o.frustumCulled = false; });
 scene.add(player.group);
-const SPAWN = { x: EXTRAS.square[0] - 5, z: EXTRAS.square[1] + 23 }; // mép quảng trường Nhà hát lớn
+const SPAWN = { x: 15, z: 80 }; // mép quảng trường Nhà hát lớn
 const pState = {
   pos: new THREE.Vector3(SPAWN.x, groundHeight(SPAWN.x, SPAWN.z), SPAWN.z),
   yaw: Math.PI, // nhìn về Nhà hát lớn (hướng bắc)

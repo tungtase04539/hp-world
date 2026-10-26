@@ -91,7 +91,7 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
       if (!step || progress.status !== 'active' || quest.id !== intent.targetId) return null;
       // Local feature acknowledgements carry no attested gameplay fact. A
       // position gate is enforced only when explicitly authored on that step.
-      if(isTourStep(action.branch)&&!action.target)return event(s,'story_action',undefined,{storyVerified:true});
+      if((isTourStep(action.branch)||quest.version>32&&action.branch?.marker==='tour.message')&&!action.target)return event(s,'story_action',undefined,{storyVerified:true});
       const sceneContext={storyQuest:quest};
       const p = targetPoint(action.target,sceneContext);
       if (!p || distance(s.entity, p) > 4) return null;

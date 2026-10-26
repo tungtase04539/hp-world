@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { MODE } from '../../../js/shared/constants.js';
 import { STORY_RIDES } from '../../../js/shared/story30.js';
+import {TOUR_RIDES} from '../../../js/shared/tour_rides.js';
 
 const fail = (message, status = 409) => { throw Object.assign(new Error(message), { status, code: message }); };
 const close = (a, b) => a && b && Math.hypot(a.x - b.x, a.z - b.z) <= 4;
@@ -25,7 +26,7 @@ export function createTutorial3Ride({ sessionOf, state, resolveTarget, move, now
   }
   async function execute(account, body, ctx, s) {
     if (!body || Array.isArray(body) || Object.keys(body).some(k => !['action', 'stepId', 'rideId'].includes(k)) ||
-        !['start', 'finish', 'skip', 'status', 'cancel'].includes(body.action) || !['T11', 'T13', ...Object.keys(STORY_RIDES)].includes(body.stepId) ||
+        !['start', 'finish', 'skip', 'status', 'cancel'].includes(body.action) || !['T11', 'T13', ...Object.keys(STORY_RIDES),...Object.keys(TOUR_RIDES)].includes(body.stepId) ||
         body.rideId !== undefined && (typeof body.rideId !== 'string' || body.rideId.length > 64)) fail('bad_request', 400);
     const live = () => sessionOf(account) === s && s.state === 'active' && s.conn && ctx?.sessionId === s.id && ctx?.canPlay === true;
     if (!live()) fail('ride_unavailable');
@@ -41,15 +42,15 @@ export function createTutorial3Ride({ sessionOf, state, resolveTarget, move, now
     const snapshot = await state(account, ctx);
     if (!live()) fail('ride_unavailable');
     const rides = s.tutorial3Rides ??= new Map();
-    const route = STORY_RIDES[body.stepId];
+    const route = STORY_RIDES[body.stepId], tour=TOUR_RIDES[body.stepId];
     const chapter = route && (body.stepId.startsWith('V2_') ? Number(body.stepId.slice(3))+1 : Number(body.stepId.slice(4)));
     const intro = body.stepId === 'S30_1';
-    const permitted = () => intro ? !(snapshot.completedQuests??[]).some(id=>/^story\.1\./.test(id))&&!snapshot.progress?.some(p=>/^story\.1\./.test(p.questId)&&['active','done','claimed'].includes(p.status)) : route ? (snapshot.claimedQuests??snapshot.progress?.filter(p=>p.status==='claimed').map(p=>p.questId) ?? []).includes(`story.${chapter-1}.3`)
+    const permitted = () => tour ? snapshot.progress?.some(p=>p.questId===tour.quest&&p.version>32&&p.status==='active') : intro ? !(snapshot.completedQuests??[]).some(id=>/^story\.1\./.test(id))&&!snapshot.progress?.some(p=>/^story\.1\./.test(p.questId)&&['active','done','claimed'].includes(p.status)) : route ? (snapshot.claimedQuests??snapshot.progress?.filter(p=>p.status==='claimed').map(p=>p.questId) ?? []).includes(`story.${chapter-1}.3`)
       && !snapshot.progress?.some(p=>p.questId===`story.${chapter}.${body.stepId.startsWith('V2_')?2:1}`&&['done','claimed'].includes(p.status)) : currentStep(snapshot) === body.stepId;
     let previous = rides.get(body.stepId);
     // Intro pickup is the accepted server WALK pose; the client supplies no pin.
-    const from = intro ? {...(previous?.from??s.entity),reachable:true} : resolveTarget(route ? {npcId:route[0]} : body.stepId === 'T11' ? { landmarkId: 'postoffice' } : { npcId: 'yen_tra' });
-    const to = resolveTarget(route ? {npcId:route[1]} : body.stepId === 'T11' ? { npcId: 'yen_tra' } : { landmarkId: 'station' });
+    const from = tour ? {...tour.from,reachable:true} : intro ? {...(previous?.from??s.entity),reachable:true} : resolveTarget(route ? {npcId:route[0]} : body.stepId === 'T11' ? { landmarkId: 'postoffice' } : { npcId: 'yen_tra' });
+    const to = tour ? {...tour.to,reachable:true} : resolveTarget(route ? {npcId:route[1]} : body.stepId === 'T11' ? { npcId: 'yen_tra' } : { landmarkId: 'station' });
     if (previous && previous.completedAt === undefined &&
         (previous.epoch !== s.corrEpoch || !permitted() || !close(s.entity, from))) {
       if (s.tutorial3Ride === previous) s.tutorial3Ride = null;

@@ -62,5 +62,5 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   });
   function hide(){active=false;pending=false;generation++;ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');ctx.releaseKeys?.();}
   const key=e=>{if(active&&e.key==='Escape'){e.preventDefault();hide();}};document.addEventListener('keydown',key);
-  return {show(options={}){tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
+  return {show(options={}){options={...ctx.tourPhoto,...options};tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
 }

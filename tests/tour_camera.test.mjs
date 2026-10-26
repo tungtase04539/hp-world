@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const shots = JSON.parse(fs.readFileSync(new URL('../content/tour/intros.json', import.meta.url)));
 const source = fs.readFileSync(new URL('../js/tour-camera.js', import.meta.url), 'utf8');
 test('catalog covers every tour landmark with finite 3–5 second paths', () => {
-  assert.deepEqual(Object.keys(shots).sort(), ['opera','quanhoa','lechan','lake','market','port'].sort());
+  assert.deepEqual(Object.keys(shots).sort(), ['opera','quanhoa','lechan','lake','market','port','opera#finale'].sort());
   for (const shot of Object.values(shots)) {
     assert.ok(shot.seconds >= 3 && shot.seconds <= 5);
     assert.ok(shot.frames.length >= 2);

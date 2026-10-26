@@ -15,16 +15,16 @@ export function validateCatalog(nodes){
  }
  return nodes;
 }
-export const STORY_BRANCHES={'story.1.3.claimed':['trade','social'],'story.2.3.claimed':['craft'],'story.3.3.claimed':['heritage'],'story.4.3.claimed':['drive','river'],'story.5.3.claimed':['sport','arts']};
+export const STORY_BRANCHES={'story.1.3.claimed':['trade','social'],'story.2.3.claimed':['arts'],'story.3.3.claimed':['heritage'],'story.4.3.claimed':['drive','river'],'story.5.3.claimed':['craft'],'story.6.3.claimed':['sport']};
 export const branchChapter=branch=>Number(Object.entries(STORY_BRANCHES).find(([,branches])=>branches.includes(branch))?.[0].split('.')[1]);
 // C5b titles remain stable while the independently built STORY2 content is merged.
 export const chapterTitles={
- 1:{vi:'Ba người, bốn suất',en:'Three people, four portions'},
- 2:{vi:'Mua hay hỏi?',en:'Buy or ask?'},
- 3:{vi:'Thiếu một chân',en:'One player short'},
- 4:{vi:'Ngoài cổng cảng',en:'Outside the port gate'},
- 5:{vi:'Đừng ra',en:'Stay there'},
- 6:{vi:'Suất của người cầm máy',en:'A portion for the photographer'}
+ 1:{vi:'Chỗ hẹn đầu tiên',en:'The first meeting'},
+ 2:{vi:'Dãy mái ngói',en:'Tiled roofs'},
+ 3:{vi:'Quảng trường Lê Chân',en:'Lê Chân Square'},
+ 4:{vi:'Hồ và phố Tam Bạc',en:'Tam Bạc Lake and streets'},
+ 5:{vi:'Bát hàng đầu tiên',en:'Your first sale'},
+ 6:{vi:'Một vòng phố Cảng',en:'A loop around Phố Cảng'}
 };
 export function unlocked(milestones){return BRANCHES.filter(b=>milestones.includes('talent.trial.chosen:'+b)||Object.entries(STORY_BRANCHES).some(([m,bs])=>milestones.includes(m)&&bs.includes(b)));}
 export function validateAllocation(nodes,owned,snapshot){

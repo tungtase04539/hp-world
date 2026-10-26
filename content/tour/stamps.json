@@ -6,50 +6,48 @@
       "landmarkId": "opera",
       "name": {
         "vi": "Nhà hát lớn",
-        "en": "City Opera House"
+        "en": "The Opera House"
       },
       "caption": {
-        "vi": "Một dấu nhớ trên chuyến làm quen Phố Cảng.",
-        "en": "A memory from your first trip around the port city."
+        "vi": "Chỗ hẹn đầu tiên của phố.",
+        "en": "The town's first meeting place."
       },
       "color": "#b83138",
       "shape": "theatre",
       "displayOrder": 1,
-      "awardOrder": 7,
-      "returnToOpera": true
+      "awardOrder": 1
     },
     {
       "id": "stamp.breakfast",
       "landmarkId": "opera",
       "name": {
-        "vi": "Bữa sáng phố Cảng",
-        "en": "Port city breakfast"
+        "vi": "Quán bánh đa",
+        "en": "The Noodle Shop"
       },
       "caption": {
-        "vi": "Một dấu nhớ trên chuyến làm quen Phố Cảng.",
-        "en": "A memory from your first trip around the port city."
+        "vi": "Bát bánh đa đầu tiên ở phố Cảng.",
+        "en": "Your first bowl of bánh đa in Phố Cảng."
       },
       "color": "#9b6425",
       "shape": "bowl",
       "displayOrder": 2,
-      "awardOrder": 6,
-      "returnToOpera": true
+      "awardOrder": 2
     },
     {
       "id": "stamp.quanhoa",
       "landmarkId": "quanhoa",
       "name": {
         "vi": "Quán Hoa",
-        "en": "Qu?n Hoa"
+        "en": "Quán Hoa"
       },
       "caption": {
-        "vi": "Một dấu nhớ trên chuyến làm quen Phố Cảng.",
-        "en": "A memory from your first trip around the port city."
+        "vi": "Dãy mái ngói giữa phố.",
+        "en": "Tiled roofs in the middle of town."
       },
       "color": "#477a60",
       "shape": "roofs",
       "displayOrder": 3,
-      "awardOrder": 1,
+      "awardOrder": 3,
       "manual": true
     },
     {
@@ -57,64 +55,64 @@
       "landmarkId": "lechan",
       "name": {
         "vi": "Nữ tướng Lê Chân",
-        "en": "General L? Ch?n"
+        "en": "General Lê Chân"
       },
       "caption": {
-        "vi": "Một dấu nhớ trên chuyến làm quen Phố Cảng.",
-        "en": "A memory from your first trip around the port city."
+        "vi": "Đứng lùi ra mới thấy hết.",
+        "en": "Step back to see all of her."
       },
       "color": "#805696",
       "shape": "statue",
       "displayOrder": 4,
-      "awardOrder": 2
+      "awardOrder": 4
     },
     {
       "id": "stamp.tambac",
       "landmarkId": "lake",
       "name": {
         "vi": "Hồ Tam Bạc",
-        "en": "Tam B?c Lake"
+        "en": "Tam Bạc Lake"
       },
       "caption": {
-        "vi": "Một dấu nhớ trên chuyến làm quen Phố Cảng.",
-        "en": "A memory from your first trip around the port city."
+        "vi": "Hồ là hồ, sông là sông.",
+        "en": "A lake is a lake, a river is a river."
       },
       "color": "#287f99",
       "shape": "waves",
       "displayOrder": 5,
-      "awardOrder": 3
+      "awardOrder": 5
     },
     {
       "id": "stamp.chosat",
       "landmarkId": "market",
       "name": {
         "vi": "Chợ Sắt",
-        "en": "Ch? S?t"
+        "en": "Chợ Sắt"
       },
       "caption": {
-        "vi": "Một dấu nhớ trên chuyến làm quen Phố Cảng.",
-        "en": "A memory from your first trip around the port city."
+        "vi": "Bát hàng đầu tiên tự bán.",
+        "en": "The first bowl you sold yourself."
       },
       "color": "#b25837",
       "shape": "cart",
       "displayOrder": 6,
-      "awardOrder": 4
+      "awardOrder": 6
     },
     {
       "id": "stamp.port",
       "landmarkId": "port",
       "name": {
         "vi": "Ngoài cảng",
-        "en": "By the port"
+        "en": "By the Port"
       },
       "caption": {
-        "vi": "Một dấu nhớ trên chuyến làm quen Phố Cảng.",
-        "en": "A memory from your first trip around the port city."
+        "vi": "Đứng ngoài cổng mà xem.",
+        "en": "Watch from outside the gate."
       },
       "color": "#345e98",
       "shape": "crane",
       "displayOrder": 7,
-      "awardOrder": 5
+      "awardOrder": 7
     }
   ]
 }

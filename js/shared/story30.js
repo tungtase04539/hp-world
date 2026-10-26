@@ -1,5 +1,5 @@
 // One-time content upgrade. Completed chapter receipts remain the authority.
-export const STORY30_VERSION = 32;
+export const STORY30_VERSION = 33;
 export const STORY_RIDES = Object.freeze({
   S30_1: ['origin','linh_sang'],
   S30_2: ['linh_sang','truc_so'], S30_3: ['truc_so','sau_bien3'],
@@ -12,7 +12,7 @@ export function migrateStory30(quests) {
   for (const p of Object.values(quests)) if (/^story\.[1-6]\.3$/.test(p.questId) && p.status === 'claimed') reset.delete(p.questId.split('.')[1]);
   return Object.fromEntries(Object.entries(quests).filter(([,p]) => !/^story\.[1-6]\.[1-3]$/.test(p.questId) || !reset.has(p.questId.split('.')[1])));
 }
-export const isStory30 = q => q?.kind === 'main' && q.version >= STORY30_VERSION && /^story\.[1-6]\.[1-3]$/.test(q.id);
+export const isStory30 = q => q?.kind === 'main' && q.version >= 32 && /^story\.[1-6]\.[1-3]$/.test(q.id);
 // Ride entitlement follows the stable chapter receipt, including pre-v30 saves.
 export function storyFarewellRide(progress) {
   if (progress?.status !== 'claimed') return null;

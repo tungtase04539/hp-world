@@ -1,6 +1,6 @@
 // Stable Đợt 3 identifiers. Never derive persisted IDs from display text.
 export const PASSPORT_IDS = Object.freeze(['station', 'opera', 'quanhoa', 'lechan', 'lake', 'market', 'cathedral', 'postoffice', 'museum', 'bridge', 'port', 'dennghe', 'dinhhk', 'chuahang']);
-export const NPC_IDS = Object.freeze(['man_ga', 'nghiem_buu', 'thao_hoa', 'loc_ho', 'truc_so', 'yen_tra', 'hien_lai', 'binh_giao', 'phuc_anh', 'sau_bien3', 'mai_nhac', 'linh_sang', 'linh_toi']);
+export const NPC_IDS = Object.freeze(['man_ga', 'nghiem_buu', 'thao_hoa', 'loc_ho', 'truc_so', 'yen_tra', 'hien_lai', 'binh_giao', 'phuc_anh', 'sau_bien3', 'mai_nhac', 'linh_sang', 'linh_toi','tour_toan','tour_nu','tour_hong','tour_minh','tour_lam','tour_thoa','tour_bay']);
 export const JOB_IDS = Object.freeze(['shipper', 'xeom', 'taxi', 'quancoc', 'guide', 'photographer', 'fisher', 'musician']);
 export const STARTER_ITEMS = Object.freeze(['starter_jacket', 'starter_helmet', 'starter_bag', 'starter_ticket']);
 export const TUTORIAL_IDS = Object.freeze(Array.from({ length: 14 }, (_, i) => `T${i}`));

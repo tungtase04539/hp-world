@@ -2,7 +2,7 @@
 // social interaction, paid job or other server-owned gameplay result.
 export const TOUR_STEP_KINDS = Object.freeze(['intro', 'stamp', 'fact', 'postcard', 'event']);
 export const isTourStep = step => TOUR_STEP_KINDS.includes(step?.kind);
-export const storyStartTarget = q => isTourStep(q?.steps?.[0]) ? q.steps[0].target : q?.giver;
+export const storyStartTarget = q => isTourStep(q?.steps?.[0])||q?.version>32&&q.steps[0]?.marker==='tour.message' ? q.steps[0].target : q?.giver;
 const events = {
   intro: ['hp3d:landmark-intro', 'hp3d:landmark-intro-done'],
   stamp: ['hp3d:stamp', 'hp3d:stamp-added'],

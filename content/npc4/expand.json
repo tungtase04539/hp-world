@@ -4091,7 +4091,14 @@
     "phuc_anh": "29",
     "sau_bien3": "18",
     "mai_nhac": "30",
-    "linh_sang": "31"
+    "linh_sang": "31",
+    "tour_toan": "33",
+    "tour_nu": "03",
+    "tour_hong": "05",
+    "tour_minh": "34",
+    "tour_lam": "11",
+    "tour_thoa": "03",
+    "tour_bay": "17"
   },
   "voice": {
     "event": "hp:npc4-speech",
@@ -4117,6 +4124,13 @@
     "phuc_anh": "P2",
     "sau_bien3": "P3",
     "mai_nhac": "P6",
-    "linh_sang": "P2"
+    "linh_sang": "P2",
+    "tour_toan": "P4",
+    "tour_nu": "P1",
+    "tour_hong": "P6",
+    "tour_minh": "P5",
+    "tour_lam": "P2",
+    "tour_thoa": "P1",
+    "tour_bay": "P3"
   }
 }

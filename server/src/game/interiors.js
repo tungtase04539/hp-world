@@ -8,10 +8,24 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
  async function presence(q,id){const p=await q.one('SELECT p.*,r.location,r.shard FROM game.interior_presence p JOIN game.interior_rooms r ON r.id=p.room_id WHERE p.account_id=$1 AND p.expires_at>$2',[id,new Date(now())]);if(!p)fail('not_in_room');return p;}
  async function snapshot(q,id){const p=await presence(q,id);const people=(await q.query('SELECT p.account_id,p.x,p.z,p.cell,c.display_name FROM game.interior_presence p LEFT JOIN characters c USING(account_id) WHERE p.room_id=$1 AND p.expires_at>$2',[p.room_id,new Date(now())])).rows;const items=(await q.query('SELECT item,quantity FROM game.interior_items WHERE account_id=$1 AND quantity>0',[id])).rows,phone=await q.one('SELECT phone_case,phone_wallpaper FROM game.interior_phone WHERE account_id=$1',[id]);return {items,phone,roomId:p.room_id,location:p.location,shard:p.shard,cell:p.cell,people,capacity:ROOM_CAPACITY};}
  async function command(id,b){
-  const fields={join:['location'],leave:[],poll:[],move:['x','z','cell'],buy:['item','requestId'],use:['item'],play:['game','requestId']};
+  const fields={join:['location'],leave:[],poll:[],move:['x','z','cell'],buy:['item','requestId'],tour_meal:['item','requestId'],use:['item'],play:['game','requestId']};
   if(!b||typeof b!=='object'||Array.isArray(b)||!Object.hasOwn(fields,b.action)||Object.keys(b).some(k=>!['action',...fields[b.action]].includes(k))||fields[b.action].some(k=>!Object.hasOwn(b,k)))fail('bad_request',400);
   return db.tx(async q=>{
    if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))fail('not_eligible',403);
+   if(b.action==='tour_meal'){
+    if(typeof b.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.requestId)||!['food_banh_da_cua','food_banh_mi_cay'].includes(b.item))fail('bad_request',400);
+    // Account lock above serializes all receipts, including another request UUID.
+    const prior=await q.one("SELECT result FROM game.interior_receipts WHERE account_id=$1 AND intent->>'action'='tour_meal' LIMIT 1",[id]);
+    if(prior)return prior.result;
+    const p=await presence(q,id);if(p.location!=='rb-22712')fail('wrong_zone',400);
+    const price=b.item==='food_banh_da_cua'?4500:2500;
+    const wallet=await q.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]);
+    const invited=Number(wallet?.balance||0)<price;
+    if(!invited)await ledger(q,id,`tour-meal:${id}`,'interior_purchase',-price,'none','expense');
+    // Served and consumed at the table: never also mint an inventory portion.
+    const result={ok:true,consumed:true,item:b.item,price:invited?0:price,invited};
+    await q.query('INSERT INTO game.interior_receipts VALUES($1,$2,$3,$4)',[id,b.requestId,{action:'tour_meal',item:b.item},result]);return result;
+   }
    if(b.action==='buy'||b.action==='play'){
     if(typeof b.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.requestId))fail('bad_request',400);
     const prior=await q.one('SELECT intent,result FROM game.interior_receipts WHERE account_id=$1 AND request_id=$2',[id,b.requestId]);if(prior){if(prior.intent.action!==b.action||prior.intent.item!==b.item||prior.intent.game!==b.game)fail('idempotency_conflict');return prior.result;}

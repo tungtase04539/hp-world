@@ -64,7 +64,7 @@ test('D4 authority: outside-shift notes, calendar, cosmetics, replay and bounded
     // A pre-D4 save keeps its pinned definition and still reads the public
     // note outside the NPC shift after upgrading the client/server adapter.
     const old=structuredClone(content.main.quests[0]);
-    old.version=1;delete old.deskFallback;old.requires={};
+    old.version=1;delete old.deskFallback;old.requires={};old.dialogueId='d4.pinned';old.steps=[{id:'talk',kind:'talk',text:old.title,target:old.giver}];
     const dialogueDefinition={id:old.dialogueId,entry:'start',nodes:[{id:'start',speakerId:old.giver.npcId,text:{vi:'Chào bạn.',en:'Hello.'},options:[{id:'leave',text:{vi:'Chào nhé.',en:'See you.'},next:null}]}]};
     await store.saveProgress(account,{questId:old.id,version:1,status:'active',stepId:old.steps[0].id,counters:{},choices:{definition:old,dialogueDefinition},eventIds:[]});
     arrive(old.giver);

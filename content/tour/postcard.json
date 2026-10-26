@@ -1,5 +1,39 @@
 {
   "version": 1,
-  "title": {"vi": "Chuyến làm quen Phố Cảng", "en": "My first journey around Phố Cảng"},
-  "caption": {"vi": "{name} · {n} tem kỷ niệm", "en": "{name} · {n} souvenir stamps"}
+  "title": {
+    "vi": "{name} đã đi một vòng phố Cảng",
+    "en": "{name} did the rounds in Phố Cảng"
+  },
+  "caption": {
+    "vi": "Đủ {n}/7 tem. Một bát bánh đa, một dãy mái ngói, một vòng xe máy, một bát hàng tự bán và hàng cẩu bên sông.",
+    "en": "All {n}/7 stamps. A bowl of bánh đa, a row of tiled roofs, a first motorbike ride, a first sale and the cranes by the river."
+  },
+  "titles": [
+    {
+      "vi": "{name} đã đi một vòng phố Cảng",
+      "en": "{name} did the rounds in Phố Cảng"
+    },
+    {
+      "vi": "Gửi từ phố Cảng, {name}",
+      "en": "Greetings from Phố Cảng, {name}"
+    },
+    {
+      "vi": "Một vòng phố Cảng của {name}",
+      "en": "{name}'s loop around Phố Cảng"
+    }
+  ],
+  "captions": [
+    {
+      "vi": "Đủ {n}/7 tem. Một bát bánh đa, một dãy mái ngói, một vòng xe máy, một bát hàng tự bán và hàng cẩu bên sông.",
+      "en": "All {n}/7 stamps. A bowl of bánh đa, a row of tiled roofs, a first motorbike ride, a first sale and the cranes by the river."
+    },
+    {
+      "vi": "{n}/7 tem. Còn vài chỗ chưa đến, để lần sau.",
+      "en": "{n}/7 stamps. A few places still to visit, next time."
+    },
+    {
+      "vi": "{n}/7 tem. Mới đi được mấy chỗ, phố còn dài.",
+      "en": "{n}/7 stamps. Only a few places so far, plenty of town left."
+    }
+  ]
 }

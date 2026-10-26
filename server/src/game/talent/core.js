@@ -44,7 +44,7 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
    const time=now(),s=await snapshot(q,id,time);if(b.expectedRevision!==s.revision)fail('revision_conflict');
    let result={kind:b.kind};
    if(b.kind==='choose_branch'){
-    if(!s.unlockedBranches.includes(b.branchId)){
+    if(!s.milestones.includes('talent.trial.chosen')){
      if(!s.milestones.includes('story.1.3.claimed'))fail('story_required');
      if(s.milestones.includes('talent.trial.chosen'))fail('not_eligible');
      await q.query('INSERT INTO game.talent_unlocks VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING',[id,'talent.trial.chosen:'+b.branchId,'talent:trial_verified',time]);

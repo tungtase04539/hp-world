@@ -14,7 +14,7 @@ test('D3-13: station onboarding selection preserves returning positions and disa
   assert.notEqual(chooseQuest3Spawn(null,null,{...station,reachable:false},true,()=>0,null).id,'tutorial_station');
 });
 
-test('D3-13: join hint and HELLO put a fresh guest at station, keep a saved returning character',async()=>{
+test('D3-13: join hint and HELLO put a fresh guest at opera, keep a saved returning character',async()=>{
   const server=await bootCore({QUEST3_ENABLED:'true'});
   try{
     const station=server.app.get('quest3World').resolveTarget({landmarkId:'station'});
@@ -22,7 +22,7 @@ test('D3-13: join hint and HELLO put a fresh guest at station, keep a saved retu
     const hint=await joinTicket(server,fresh.accessToken);
     assert.equal(hint.body.spawnHint.id,'tutorial_station');
     const first=await connectPlayer(server,'Newcomer',{auth:fresh});
-    assert.ok(Math.hypot(first.welcome.spawn.x-station.x,first.welcome.spawn.z-station.z)<=12.1);
+    assert.ok(Math.hypot(first.welcome.spawn.x-15,first.welcome.spawn.z-80)<=12.1);
     await first.c.close();
     const old=await guest(server,'Returning');
     await server.app.db.query('UPDATE characters SET pos_x=-10.7,pos_z=75.6,yaw=1 WHERE account_id=$1',[old.account.id]);

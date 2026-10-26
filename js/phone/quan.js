@@ -97,14 +97,14 @@ export function createQuanApp(){
    finally{sending=false;}
    if(!alive)return;
    if(uncertain){render();notify(message(r.error));return;}
-   if(!r.ok){render();notify(message(r.error));return;}
+   if(!r.ok){if(b.kind==='npc'&&r.error==='daily_cap'&&ctx.game?.tourQuest==='story.5.2'){ctx.game.tourQuanCapped=true;window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{capped:true}}));}render();notify(message(r.error));return;}
    if(b.kind==='open')document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:'cho_sat'}}));
    if(b.kind==='open')ctx.game?.resident?.signal('quan:opened');
-   if(b.kind==='cook')ctx.game?.resident?.signal('quan:cooked');
-   if(b.kind==='eat')ctx.game?.completeFood?.();await refresh();
+   if(b.kind==='cook'){if(ctx.game?.tourQuest==='story.5.2')ctx.game.tourSaleReadyAt=Date.now()+30000;ctx.game?.resident?.signal('quan:cooked');}
+   if(b.kind==='ingredients'&&b.quantity>=5)window.dispatchEvent(new CustomEvent('hp3d:quan:ingredients',{detail:{quantity:b.quantity}}));if(b.kind==='npc')window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{}}));if(b.kind==='eat')ctx.game?.completeFood?.();await refresh();
   }
   async function act(kind,args={}){
-   if(pending)return;const b={requestId:crypto.randomUUID(),kind,...args};pending=b;
+   if(pending)return;if(kind==='npc'&&ctx.game?.tourQuest==='story.5.2'&&Date.now()<(ctx.game.tourSaleReadyAt||0)){notify(message('npc_wait'));return;}const b={requestId:crypto.randomUUID(),kind,...args};pending=b;
    if(pendingKey)try{localStorage.setItem(pendingKey,JSON.stringify(b));}catch{pending=null;notify(tr('Không lưu được mã giao dịch. Bật bộ nhớ trình duyệt rồi thử lại nhé.','Could not save the transaction reference. Enable browser storage and retry.'));return;}
    await submit(b);
   }
@@ -134,7 +134,7 @@ export function createQuanApp(){
     button(card,tr('Mua 5 phần nguyên liệu ở chợ · 2.500 đ','Buy 5 ingredients at market · 2,500'),()=>act('ingredients',{quantity:5})).dataset.coach='quan.ingredients';
 
     const cookButton=button(card,tr('Nấu một phần','Cook one'),()=>{
-     if(d.id==='banh_da_cua'&&ctx.game?.openFoodMinigame){
+     if(d.id==='banh_da_cua'&&ctx.game?.openFoodMinigame&&ctx.game.tourQuest!=='story.5.2'){
       ctx.close?.();ctx.game.openFoodMinigame(async won=>{if(!won)return;const body={requestId:crypto.randomUUID(),kind:'cook',quantity:1};
        if(pendingKey)try{localStorage.setItem(pendingKey,JSON.stringify(body));}catch{return;}
        const r=await call(body);if(r.ok){ctx.game?.resident?.signal('quan:cooked');if(pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Bánh đa cua đã nấu xong.','Crab noodles are ready.')});}

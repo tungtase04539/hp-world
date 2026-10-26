@@ -91,12 +91,14 @@ function contacts(host,ctx,onlineFriends=null) {
         button(actions,tr(ctx,'Ghé nhà','Visit home'),()=>ctx.game.home?.enter(target));
         button(actions,tr(ctx,'Mời tới nhà','Invite home'),async()=>{const r=await ctx.net.home('/edit',{action:'invite',...target,requestId:crypto.randomUUID()});ctx.notify({app:'home',title:r.ok?tr(ctx,'Đã mời. Vào nhà và nhắn bạn bấm Ghé nhà.','Invitation sent. Enter your home and ask your friend to tap Visit home.'):tr(ctx,'Chưa mời được: ','Could not invite: ')+r.error});});
       }
+      if(person.id==='tour_lam')button(actions,tr(ctx,'Gọi xe','Call a ride'),()=>{if(ctx.game?.tourQuest==='story.5.3'){window.dispatchEvent(new CustomEvent('hp3d:contact:ride',{detail:{npcId:'tour_lam'}}));ctx.close();}else callNearbyMoto(ctx);});
       if(person.kind==='npc'){button(actions,tr(ctx,'Hỏi việc','Ask about tasks'),()=>ctx.notify({app:'quests',title:taskHint(ctx.game,ctx.lang)}));if(/xe ôm/i.test(person.data.name?.vi||''))button(actions,tr(ctx,'Gọi xe ôm','Call a motorbike taxi'),()=>callNearbyMoto(ctx));}
     }
     if(key==='npcs')button(host,tr(ctx,'Gọi xe máy gần đây','Call a nearby motorbike'),()=>callNearbyMoto(ctx)).dataset.coach='contact.moto';
   }
 }
 function questsApp(host,ctx,params){host.replaceChildren();
+  if(params?.story&&!ctx.game?.mountStory){const loading=add(host,'p',tr(ctx,'Đang mở truyện…','Opening the story…'));const wait=()=>{if(!loading.isConnected)return;if(ctx.game?.mountStory){host.replaceChildren();ctx.game.mountStory(host);}else setTimeout(wait,150);};setTimeout(wait,150);return;}
   if(params?.story&&ctx.game?.mountStory){host.replaceChildren();ctx.game.mountStory(host);return;}
   if(ctx.game?.mountStory)button(host,ctx.lang==='en'?'Continue the city story':'Tiếp tục truyện thành phố',()=>{host.replaceChildren();ctx.game.mountStory(host);});add(host,'h2',tr(ctx,'Nhiệm vụ đang làm','Active quests'));
   button(host,ctx.lang==='en'?'Guide to quests':'Xem cẩm nang nhiệm vụ',()=>ctx.openApp('guide',{section:'quests'}));
@@ -120,7 +122,7 @@ export function installPhoneApps() {
     postcardGame=ctx.game;
     button(host,ctx.lang==='en'?'Open camera':'Mở máy ảnh',async()=>{
       if(photoLoading)return;photoLoading=true;
-      try{if(!photo){const {createPhotoMode}=await import('../ui/photo4.js');photo=createPhotoMode({ctx:ctx.game,entitlements:()=>[],lang:()=>ctx.lang});}ctx.close();photo.show(params);}
+      try{if(!photo){const {createPhotoMode}=await import('../ui/photo4.js');photo=createPhotoMode({ctx:ctx.game,entitlements:()=>[],lang:()=>ctx.lang});}ctx.close();photo.show(params??ctx.game.tourPhoto);}
       catch{add(host,'p',ctx.lang==='en'?'Camera unavailable. Try again.':'Chưa mở được máy ảnh. Thử lại nhé.');}
       finally{photoLoading=false;}
     }).dataset.coach='photo.open';

@@ -26,18 +26,18 @@ async function fixture(t){
  return {db,svc,evidence,ids,now:()=>time,at:v=>time=v};
 }
 
-test('F-TALENT C5b: after using first choice, chapter 2 opens craft; chapter 4 opens driving/river',async t=>{
+test('F-TALENT tour: after using first choice, chapter 5 opens craft; chapter 4 opens driving/river',async t=>{
  const {db,svc,ids:[id]}=await fixture(t);await svc.state(id);
  await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
  await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.1.3.claimed','test',0)",[id]);
  await svc.command(id,cmd('choose_branch',0,{branchId:'arts'}));
- await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.2.3.claimed','test',0)",[id]);
+ await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.5.3.claimed','test',0)",[id]);
  const s=await svc.state(id);assert.ok(s.unlockedBranches.includes('arts'));assert.ok(s.unlockedBranches.includes('craft'));
  for(const branchId of ['drive','river'])await assert.rejects(svc.command(id,cmd('learn',s.revision,{nodeId:branchId+'.t1'})),/story_required/);
  const learned=await svc.command(id,cmd('learn',s.revision,{nodeId:'craft.t1'}));assert.ok(learned.snapshot.nodes.includes('craft.t1'));
  assert.deepEqual(unlocked(['story.4.3.claimed']),['drive','river']);
- assert.equal(branchChapter('craft'),2);assert.equal(branchChapter('drive'),4);assert.equal(branchChapter('river'),4);
- assert.equal(chapterTitles[2].vi,'Mua hay hỏi?');assert.equal(chapterTitles[4].vi,'Ngoài cổng cảng');
+ assert.equal(branchChapter('craft'),5);assert.equal(branchChapter('drive'),4);assert.equal(branchChapter('river'),4);
+ assert.equal(chapterTitles[2].vi,'Dãy mái ngói');assert.equal(chapterTitles[4].vi,'Hồ và phố Tam Bạc');
 });
 
 test('F-TALENT LIFE source: valid rhythm earns XP, poll/missed beat/replay/AFK/rollback do not',async t=>{
@@ -104,7 +104,7 @@ test('F-TALENT craft.t1 learn ACK reaches the installed QUAN effect factory',asy
  const talents=s.app.get('talents'),quan=s.app.get('quan');await talents.state(id);
  assert.equal((await quan.state(id)).cookingPreview.steps,0);
  await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
- await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.2.3.claimed','test',0)",[id]);
+ await db.query("INSERT INTO game.talent_unlocks VALUES($1,'story.5.3.claimed','test',0)",[id]);
  const learned=await talents.command(id,cmd('learn',0,{nodeId:'craft.t1'}));assert.ok(learned.snapshot.nodes.includes('craft.t1'));
  assert.equal((await quan.state(id)).cookingPreview.steps,3);
  assert.equal(cookingPreview('banh_mi_cay').length,3);assert.equal(cookingPreview('banh_da_cua')[0].en,'Choose five ingredients');

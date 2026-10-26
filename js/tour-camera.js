@@ -41,13 +41,13 @@ export function initTourCamera({ cine, camera, renderer, scene, tier, releaseKey
   skip.onclick = () => finish(true);
   window.addEventListener('keydown', key, true);
   const request = e => {
-    const { id, force = false } = e.detail || {};
+    const { id, force = false, shot: variant } = e.detail || {};
     if (typeof id !== 'string' || id.length > 64) return;
     const owner = String(account() || 'device');
     queue = queue.then(async () => {
       const shots = await ready;
       if (destroyed) return;
-      const shot = shots[id], key = `hp3d.tour.intro.v1:${encodeURIComponent(owner)}:${id}`;
+      const shot = shots[variant==='finale'?`${id}#finale`:id]??shots[id], key = `hp3d.tour.intro.v1:${encodeURIComponent(owner)}:${id}`;
       let seen = false; try { seen = localStorage.getItem(key) === '1'; } catch {}
       if (!shot || (seen && !force) || cine.active) { emit(id, true); return; }
       await new Promise(resolve => {

@@ -278,7 +278,7 @@ export async function init(ctx) {
   }));
   onLangChange(() => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.hidden = true; book?.hide(); story?.hide(); render(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape'&&!ctx.photoMode) { menu.hidden = true; book?.hide(); story?.hide({keepTour:!!ctx.tourQuest}); render(); } });
   return Object.freeze({
     phoneSnapshot: () => bookData(false),
     start() {

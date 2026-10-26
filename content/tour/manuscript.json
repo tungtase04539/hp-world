@@ -1,0 +1,488 @@
+{
+  "version": 33,
+  "title": {
+    "vi": "Một vòng phố Cảng",
+    "en": "A loop around Phố Cảng"
+  },
+  "stops": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "vi": "**Linh (tin nhắn):** Mình đi làm rồi nhé. Ra ghế đá cạnh Nhà hát gặp bác Toàn, mình nhờ bác chỉ đường cho bạn.",
+          "en": "**Linh (text):** I've gone to work. Head to the stone bench by the Opera House and find Uncle Toàn. I've asked him to point you in the right direction."
+        },
+        {
+          "vi": "**Bác Toàn:** Cháu là hàng xóm mới của Linh phải không? Lại đây.",
+          "en": "**Uncle Toàn:** You're Linh's new neighbour, aren't you? Come here."
+        },
+        {
+          "vi": "**Bác Toàn:** Linh nó dặn bác rồi. Mới chuyển đến thì chưa biết đi đâu là phải.",
+          "en": "**Uncle Toàn:** She told me about you. Just moved in, so of course you don't know where to go yet."
+        },
+        {
+          "vi": "*[1] Gần đây có chỗ nào ăn không bác? / [2] Cháu định đi loanh quanh xem thôi ạ.*",
+          "en": "*[1] Is there anywhere to eat round here? / [2] I was just going to wander about.*"
+        },
+        {
+          "vi": "**Bác Toàn:** (1) Có. Quán bánh đa cô Nụ ở dãy nhà bên kia quảng trường.",
+          "en": "**Uncle Toàn:** (1) There is. Auntie Nụ's noodle shop, in the row of houses across the square."
+        },
+        {
+          "vi": "**Bác Toàn:** (2) Đi thì đi, nhưng ăn cái gì đã. Quán bánh đa cô Nụ ở dãy nhà bên kia quảng trường.",
+          "en": "**Uncle Toàn:** (2) Wander all you like, but eat something first. Auntie Nụ's noodle shop, in the row of houses across the square."
+        },
+        {
+          "vi": "**Bác Toàn:** Cửa có biển bánh đa cua, đi thẳng là thấy. Muốn nhanh thì chạy một đoạn, không xa đâu.",
+          "en": "**Uncle Toàn:** The door has a bánh đa cua sign, go straight and you'll see it. Run a bit if you're in a hurry, it isn't far."
+        },
+        {
+          "vi": "**Bạn có biết?** Nhà hát lớn Hải Phòng là công trình kiến trúc thời Pháp, xây vào đầu thế kỷ XX.",
+          "en": "**Did you know?** Hải Phòng's Opera House is a French-era building from the early 20th century."
+        },
+        {
+          "vi": "**Bạn có biết?** Quảng trường trước Nhà hát là chỗ người Hải Phòng quen hẹn gặp nhau buổi tối.",
+          "en": "**Did you know?** The square in front of the Opera House is where people in Hải Phòng like to meet up in the evening."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "lines": [
+        {
+          "vi": "**Cô Nụ:** Vào đi cháu. Ngồi bàn nào trống cũng được.",
+          "en": "**Auntie Nụ:** Come in, love. Sit at any free table."
+        },
+        {
+          "vi": "**Cô Nụ:** Ăn gì cháu? Cô có bánh đa cua với bánh mì que.",
+          "en": "**Auntie Nụ:** What'll you have? I've got bánh đa cua and bánh mì que."
+        },
+        {
+          "vi": "**Cô Nụ:** (bánh đa cua) Bánh đa cua nhé. Cô cho thêm chả lá lốt.",
+          "en": "**Auntie Nụ:** (bánh đa cua) Bánh đa cua, then. I'll add some betel-leaf patties."
+        },
+        {
+          "vi": "**Cô Nụ:** (bánh mì que) Bánh mì que cô nướng lại cho giòn. Chí chương cô để riêng một bát.",
+          "en": "**Auntie Nụ:** (bánh mì que) I'll toast the bread again so it's crisp. The chí chương goes in a separate bowl."
+        },
+        {
+          "vi": "**Cô Nụ:** Ăn cay được không cháu?",
+          "en": "**Auntie Nụ:** Can you eat spicy food?"
+        },
+        {
+          "vi": "*[1] Được ạ. / [2] Ít thôi cô ạ.*",
+          "en": "*[1] Yes. / [2] Just a little, please.*"
+        },
+        {
+          "vi": "**Cô Nụ:** (1) Ớt ở lọ trên bàn, cháu tự cho nhé.",
+          "en": "**Auntie Nụ:** (1) The chilli's in the jar on the table, help yourself."
+        },
+        {
+          "vi": "**Cô Nụ:** (2) Thế cô không cho cay, cháu nếm rồi thêm sau.",
+          "en": "**Auntie Nụ:** (2) Then I won't add any. Taste it first and add some later."
+        },
+        {
+          "vi": "**Cô Nụ:** (bánh đa cua) Bánh đa nó đỏ sẵn thế, không phải ớt đâu cháu.",
+          "en": "**Auntie Nụ:** (bánh đa cua) The noodles are red like that by themselves, it isn't chilli."
+        },
+        {
+          "vi": "**Cô Nụ:** Ăn có vừa không cháu?",
+          "en": "**Auntie Nụ:** Was it all right?"
+        },
+        {
+          "vi": "*[1] Ngon cô ạ. / [2] Hơi mặn cô ạ.*",
+          "en": "*[1] It was lovely. / [2] A bit salty.*"
+        },
+        {
+          "vi": "**Cô Nụ:** (1) Thế lần sau lại vào nhé.",
+          "en": "**Auntie Nụ:** (1) Then come again."
+        },
+        {
+          "vi": "**Cô Nụ:** (2) Ừ, lần sau cô nêm nhạt đi một tí.",
+          "en": "**Auntie Nụ:** (2) Okay, I'll go easier on the seasoning next time."
+        },
+        {
+          "vi": "**Cô Nụ:** Cháu trả ở quầy nhé. Trả bằng điện thoại cũng được.",
+          "en": "**Auntie Nụ:** Pay at the counter. You can pay by phone."
+        },
+        {
+          "vi": "**Cô Nụ:** Cô nhận tiền rồi nhé. Ra cửa nhìn xe, đường này xe đi nhiều.",
+          "en": "**Auntie Nụ:** Got it. Watch the traffic when you go out, it's a busy road."
+        },
+        {
+          "vi": "**Linh (tin nhắn):** Ăn chưa? Quán cô Nụ nhà mình ăn từ hồi mình còn bé.",
+          "en": "**Linh (text):** Eaten? My family's been going to Auntie Nụ's since I was little."
+        },
+        {
+          "vi": "**Linh (tin nhắn):** Đi đến đâu có tem đến đấy, bạn xem trong Sổ tem nhé.",
+          "en": "**Linh (text):** Every place you visit gives you a stamp. Have a look in the Stamp Book."
+        },
+        {
+          "vi": "**Linh (tin nhắn):** Nếu đang tìm việc thì xem mấy chỗ Trải nghiệm trên bản đồ, chỗ nào cũng làm thử được. **[Nút: Xem chỗ Trải nghiệm]**",
+          "en": "**Linh (text):** If you're looking for work, check the Try-it spots on the map. You can have a go at any of them. **[Button: See Try-it spots]**"
+        },
+        {
+          "vi": "**Linh (tin nhắn):** Giờ ra Quán Hoa xem đi, gần lắm. Mình gửi ghim rồi. **[Ghim: Quán Hoa]**",
+          "en": "**Linh (text):** Now go and see Quán Hoa, it's really close. I've sent you the pin. **[Pin: Quán Hoa]**"
+        },
+        {
+          "vi": "**Bạn có biết?** Sợi bánh đa đỏ có màu từ lúc làm bánh, không phải do ớt. Bánh đa cua thường nấu bằng cua đồng.",
+          "en": "**Did you know?** Bánh đa đỏ noodles get their red colour when they're made, not from chilli. Bánh đa cua is usually cooked with freshwater field crab."
+        },
+        {
+          "vi": "**Bạn có biết?** \"Chí chương\" là tên người Hải Phòng gọi thứ tương ớt chấm bánh mì que.",
+          "en": "**Did you know?** \"Chí chương\" is what people in Hải Phòng call the chilli sauce that goes with bánh mì que."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "lines": [
+        {
+          "vi": "**Chị Hồng:** Em xem hoa à? Cứ xem, chị gói nốt bó này đã.",
+          "en": "**Hồng:** Looking at the flowers? Go ahead, I'm just finishing this bunch."
+        },
+        {
+          "vi": "*[1] Em chụp mấy cái quán được không chị? / [2] Em mới đến, đi xem cho biết thôi ạ.*",
+          "en": "*[1] Can I take a few photos of the kiosks? / [2] I've just moved here, I'm having a look round.*"
+        },
+        {
+          "vi": "**Chị Hồng:** (1) Chụp đi, không sao. Đứng chéo sang bên này cho khỏi vướng lối khách.",
+          "en": "**Hồng:** (1) Sure, go ahead. Stand over this side so you're not in the customers' way."
+        },
+        {
+          "vi": "**Chị Hồng:** (2) Thế thì chụp mấy cái ảnh mà gửi về nhà. Đứng chéo sang bên này cho khỏi vướng lối khách.",
+          "en": "**Hồng:** (2) Then take a few photos to send home. Stand over this side so you're not in the customers' way."
+        },
+        {
+          "vi": "**Chị Hồng:** Lấy cả mái ngói vào, nhìn mới ra Quán Hoa.",
+          "en": "**Hồng:** Get the tiled roofs in, that's what makes it Quán Hoa."
+        },
+        {
+          "vi": "**Bạn có biết?** Quán Hoa là dãy năm quán nhỏ mái ngói nằm giữa dải trung tâm thành phố.",
+          "en": "**Did you know?** Quán Hoa is a row of five small tiled-roof kiosks in the middle of the city's central strip."
+        },
+        {
+          "vi": "**Chị Hồng:** Em đi đâu tiếp?",
+          "en": "**Hồng:** Where are you off to next?"
+        },
+        {
+          "vi": "*[1] Em định ra tượng Lê Chân. / [2] Em chưa biết đi đâu ạ.*",
+          "en": "*[1] I was going to the Lê Chân statue. / [2] I don't know yet.*"
+        },
+        {
+          "vi": "**Chị Hồng:** (1) Gần thôi, đi bộ được.",
+          "en": "**Hồng:** (1) That's close, you can walk."
+        },
+        {
+          "vi": "**Chị Hồng:** (2) Ra tượng Lê Chân đi, gần đây, đi bộ được.",
+          "en": "**Hồng:** (2) Go and see the Lê Chân statue. It's close, you can walk."
+        },
+        {
+          "vi": "**Chị Hồng:** Mở bản đồ trong điện thoại, tìm tượng Lê Chân rồi bấm chỉ đường. Cứ theo mũi tên mà đi.",
+          "en": "**Hồng:** Open the map on your phone, find the Lê Chân statue and tap directions. Just follow the arrows."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "lines": [
+        {
+          "vi": "**Minh:** Bạn tìm chỗ nào à?",
+          "en": "**Minh:** Looking for somewhere?"
+        },
+        {
+          "vi": "*[1] Đây là tượng ai thế? / [2] Mình chỉ đi xem thôi.*",
+          "en": "*[1] Whose statue is this? / [2] I'm just looking around.*"
+        },
+        {
+          "vi": "**Minh:** (1) Tượng Nữ tướng Lê Chân đấy.",
+          "en": "**Minh:** (1) That's General Lê Chân."
+        },
+        {
+          "vi": "**Minh:** (2) Thế thì xem tượng Nữ tướng Lê Chân đi. Đứng lùi ra một chút mới thấy hết.",
+          "en": "**Minh:** (2) Then have a look at General Lê Chân. Step back a bit to see all of it."
+        },
+        {
+          "vi": "**Minh:** Bà là nữ tướng thời Hai Bà Trưng. Người ta kể Bà lập ra trang An Biên ở vùng này.",
+          "en": "**Minh:** She was a general in the time of the Trưng Sisters. The story goes she founded the settlement of An Biên round here."
+        },
+        {
+          "vi": "**Minh:** Mùng 8 tháng 2 âm lịch là ngày sinh của Bà, không phải ngày giỗ đâu.",
+          "en": "**Minh:** The 8th day of the 2nd lunar month is her birthday, not her death anniversary."
+        },
+        {
+          "vi": "**Minh:** Bà nội mình lần nào đi qua đây cũng đứng lại một lúc.",
+          "en": "**Minh:** My grandma always stops here for a moment whenever she walks past."
+        },
+        {
+          "vi": "**Minh:** Muốn chụp thì lùi ra mà lấy cả tượng, đừng trèo lên bệ.",
+          "en": "**Minh:** If you want a photo, step back and get the whole statue in. Don't climb the plinth."
+        },
+        {
+          "vi": "**Bạn có biết?** Nữ tướng Lê Chân được thờ ở đền Nghè. Lễ hội đền Nghè diễn ra từ mùng 8 đến mùng 10 tháng 2 âm lịch.",
+          "en": "**Did you know?** General Lê Chân is worshipped at Nghè Temple. Its festival runs from the 8th to the 10th day of the 2nd lunar month."
+        },
+        {
+          "vi": "**Bạn có biết?** Đền Nghè còn gọi là An Biên cổ miếu, đã qua nhiều lần tu bổ, trong đó có các năm 1919 và 2008.",
+          "en": "**Did you know?** Nghè Temple, also called An Biên Ancient Shrine, has been restored many times, including in 1919 and 2008."
+        },
+        {
+          "vi": "**Minh:** Bạn đi đâu tiếp?",
+          "en": "**Minh:** Where are you going next?"
+        },
+        {
+          "vi": "*[1] Mình muốn ra hồ Tam Bạc. / [2] Chưa biết, chỗ nào đáng xem?*",
+          "en": "*[1] I'd like to see Tam Bạc Lake. / [2] Not sure. Anywhere worth seeing?*"
+        },
+        {
+          "vi": "**Minh:** (1) Hơi xa đấy, đi xe ôm cho nhanh.",
+          "en": "**Minh:** (1) That's a bit far. Take a motorbike taxi, it's quicker."
+        },
+        {
+          "vi": "**Minh:** (2) Ra hồ Tam Bạc đi. Hơi xa, đi xe ôm cho nhanh.",
+          "en": "**Minh:** (2) Go to Tam Bạc Lake. It's a bit far, so take a motorbike taxi."
+        },
+        {
+          "vi": "**Minh:** Chú Lâm hay đỗ xe ở đầu kia. Chú chạy cẩn thận lắm.",
+          "en": "**Minh:** Uncle Lâm usually parks at the end there. He's a careful driver."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "lines": [
+        {
+          "vi": "**Chú Lâm:** Đi đâu cháu?",
+          "en": "**Uncle Lâm:** Where to?"
+        },
+        {
+          "vi": "*[1] Hồ Tam Bạc chú ạ. / [2] Cháu mới đến, chú chở cháu ra hồ Tam Bạc được không?*",
+          "en": "*[1] Tam Bạc Lake, please. / [2] I've just moved here. Could you take me to Tam Bạc Lake?*"
+        },
+        {
+          "vi": "**Chú Lâm:** (1) Lên xe.",
+          "en": "**Uncle Lâm:** (1) Hop on."
+        },
+        {
+          "vi": "**Chú Lâm:** (2) Được, lên xe.",
+          "en": "**Uncle Lâm:** (2) Sure, hop on."
+        },
+        {
+          "vi": "**Chú Lâm:** Bám vào giá sau, ngồi yên là được.",
+          "en": "**Uncle Lâm:** Hold the rack at the back and sit still, that's all."
+        },
+        {
+          "vi": "**Chú Lâm:** Ở đây cứ đi bên phải, đi chậm thì không sao.",
+          "en": "**Uncle Lâm:** Keep to the right here. Go slowly and you'll be fine."
+        },
+        {
+          "vi": "**Chú Lâm:** Hồ Tam Bạc với sông Tam Bạc là hai chỗ đấy. Hẹn ai thì nói rõ là hồ hay sông.",
+          "en": "**Uncle Lâm:** Tam Bạc Lake and Tam Bạc River are two different places. When you arrange to meet someone, say which one."
+        },
+        {
+          "vi": "**Chú Lâm:** Đến rồi.",
+          "en": "**Uncle Lâm:** Here we are."
+        },
+        {
+          "vi": "**Chú Lâm:** Ở đây đi đâu cũng phải có cái xe. Cháu đi xe máy chưa?",
+          "en": "**Uncle Lâm:** You need a bike to get anywhere round here. Ever ridden a motorbike?"
+        },
+        {
+          "vi": "*[1] Cháu chưa đi bao giờ. / [2] Đi rồi, nhưng chưa đi ở đây.*",
+          "en": "*[1] Never. / [2] Yes, but not here.*"
+        },
+        {
+          "vi": "**Chú Lâm:** (1) Thế thì tập dần. Đi chậm, nhìn trước nhìn sau là được.",
+          "en": "**Uncle Lâm:** (1) Then learn bit by bit. Go slowly, look ahead and behind, and you'll be fine."
+        },
+        {
+          "vi": "**Chú Lâm:** (2) Đi vài lần là quen. Đường ở đây không khó.",
+          "en": "**Uncle Lâm:** (2) A few rides and you'll get used to it. The roads here aren't hard."
+        },
+        {
+          "vi": "**Chú Lâm:** Từ đây ra chợ Sắt gần thôi, đi men phố Tam Bạc. Cháu tự đi thử xem.",
+          "en": "**Uncle Lâm:** Chợ Sắt is close from here, along Tam Bạc Street. Try riding there yourself."
+        },
+        {
+          "vi": "**Chú Lâm:** Đến đèn đỏ thì dừng hẳn sau vạch, đèn xanh mới đi. Đừng vội.",
+          "en": "**Uncle Lâm:** At a red light, stop properly behind the line and only go on green. No rush."
+        },
+        {
+          "vi": "**Chú Lâm:** Cô Thoa bán ở vỉa hè chợ Sắt đang tìm người phụ. Cháu ra đấy hỏi xem.",
+          "en": "**Uncle Lâm:** Auntie Thoa, who sells on the pavement by Chợ Sắt, is looking for a helper. Go and ask her."
+        },
+        {
+          "vi": "**Bạn có biết?** Hồ Tam Bạc và sông Tam Bạc là hai nơi khác nhau: hồ nằm giữa phố, còn sông chảy qua khu phố cổ.",
+          "en": "**Did you know?** Tam Bạc Lake and Tam Bạc River are two different places: the lake sits among the streets, while the river runs through the old quarter."
+        },
+        {
+          "vi": "**Bạn có biết?** Phượng quanh hồ Tam Bạc thường nở rộ vào tháng 5 và tháng 6, mùa nhiều người ra hồ chụp ảnh.",
+          "en": "**Did you know?** The flame trees around Tam Bạc Lake usually bloom in May and June, when lots of people come out to the lake to take photos."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "lines": [
+        {
+          "vi": "**Cô Thoa:** Cháu cần gì?",
+          "en": "**Auntie Thoa:** Can I help you?"
+        },
+        {
+          "vi": "*[1] Chú Lâm bảo cô đang cần người phụ ạ. / [2] Cháu đang tìm việc ạ.*",
+          "en": "*[1] Uncle Lâm said you need a helper. / [2] I'm looking for work.*"
+        },
+        {
+          "vi": "**Cô Thoa:** (1) Ừ, cô đang cần thật.",
+          "en": "**Auntie Thoa:** (1) Yes, I do."
+        },
+        {
+          "vi": "**Cô Thoa:** (2) Thế thì đúng lúc, cô đang cần người.",
+          "en": "**Auntie Thoa:** (2) Good timing, I need someone."
+        },
+        {
+          "vi": "**Cô Thoa:** Cái xe đẩy bên cạnh cô để không. Cháu bán thử một mẻ bánh đa xem.",
+          "en": "**Auntie Thoa:** The cart next to mine is free. Try selling a batch of bánh đa."
+        },
+        {
+          "vi": "**Cô Thoa:** Lấy đủ đồ rồi hẵng nấu. Thiếu thứ gì là khách biết ngay.",
+          "en": "**Auntie Thoa:** Get everything before you start cooking. If something's missing, the customer will notice."
+        },
+        {
+          "vi": "**Cô Thoa:** Giờ thì đợi khách. Có khách thì mời người ta ngồi.",
+          "en": "**Auntie Thoa:** Now we wait for customers. When one comes, ask them to sit down."
+        },
+        {
+          "vi": "**Cô Thoa:** Ngày trước trong chợ Sắt đông lắm. Giờ chợ dời đi rồi, cô bán ngoài vỉa hè này.",
+          "en": "**Auntie Thoa:** The old Chợ Sắt used to be packed. The market's moved now, so I sell out here on the pavement."
+        },
+        {
+          "vi": "**Cô Thoa:** Được rồi đấy. Tiền bát này là của cháu.",
+          "en": "**Auntie Thoa:** That's it. The money for that bowl is yours."
+        },
+        {
+          "vi": "**Cô Thoa:** Lúc nào rảnh thì lại ra đây bán, cô để xe cho.",
+          "en": "**Auntie Thoa:** Come and sell again whenever you're free. I'll keep the cart for you."
+        },
+        {
+          "vi": "**Bạn có biết?** Chợ Sắt có tên từ kết cấu sắt của khu chợ cũ. Chợ được xây lại vào thập niên 1990, rồi di dời năm 2022.",
+          "en": "**Did you know?** Chợ Sắt (\"Iron Market\") is named after the iron frame of the old market. It was rebuilt in the 1990s and relocated in 2022."
+        },
+        {
+          "vi": "**Linh (tin nhắn):** Rảnh thì ra ngoài cảng xem một tí. Bác Bảy nhà cạnh mình hay ngồi ở đấy, mình nhắn bác rồi.",
+          "en": "**Linh (text):** If you've got time, go and have a look out by the port. Uncle Bảy from next door often sits there. I've messaged him."
+        },
+        {
+          "vi": "**Linh (tin nhắn):** Hơi xa, bạn gọi chú Lâm mà đi.",
+          "en": "**Linh (text):** It's a bit far, call Uncle Lâm for a ride."
+        },
+        {
+          "vi": "**Chú Lâm (điện thoại):** Ừ, cháu đứng đấy, chú đến.",
+          "en": "**Uncle Lâm (phone):** Okay, wait there, I'm coming."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "lines": [
+        {
+          "vi": "**Chú Lâm:** Ra cảng thì đứng ngoài cổng thôi nhé. Bác Bảy hay ngồi ở bậc ngoài ấy.",
+          "en": "**Uncle Lâm:** At the port, stay outside the gate. Uncle Bảy usually sits on the step out there."
+        },
+        {
+          "vi": "**Bác Bảy:** Cháu là hàng xóm mới của Linh à? Nó nhắn bác rồi.",
+          "en": "**Uncle Bảy:** You're Linh's new neighbour? She messaged me."
+        },
+        {
+          "vi": "**Bác Bảy:** Ngồi xuống đây mà xem. Trong kia là chỗ làm, người ngoài không vào được.",
+          "en": "**Uncle Bảy:** Sit down here and watch. In there's a workplace, outsiders can't go in."
+        },
+        {
+          "vi": "*[1] Bác làm ở đây ạ? / [2] Cẩu to thật bác nhỉ.*",
+          "en": "*[1] Did you work here? / [2] The cranes are huge.*"
+        },
+        {
+          "vi": "**Bác Bảy:** (1) Bác lái cẩu ở đây ba mươi năm, giờ về hưu rồi.",
+          "en": "**Uncle Bảy:** (1) I drove a crane here for thirty years. Retired now."
+        },
+        {
+          "vi": "**Bác Bảy:** (2) To. Bác lái cái như thế ba mươi năm, giờ về hưu rồi.",
+          "en": "**Uncle Bảy:** (2) They are. I drove one like that for thirty years. Retired now."
+        },
+        {
+          "vi": "**Bác Bảy:** Về hưu nhưng thỉnh thoảng vẫn ra đây ngồi một lúc. Quen rồi.",
+          "en": "**Uncle Bảy:** I'm retired, but I still come and sit here for a while now and then. Habit."
+        },
+        {
+          "vi": "**Bác Bảy:** Chụp một tấm đi. Đứng chỗ này thấy được cả hàng cẩu.",
+          "en": "**Uncle Bảy:** Take a photo. From here you can get the whole row of cranes."
+        },
+        {
+          "vi": "**Bạn có biết?** \"Đất Cảng\", \"phố Cảng\" là cách người ta vẫn gọi Hải Phòng.",
+          "en": "**Did you know?** \"Đất Cảng\" and \"phố Cảng\", \"port land\" and \"port town\", are what people have long called Hải Phòng."
+        },
+        {
+          "vi": "**Bạn có biết?** Cầu Hoàng Văn Thụ bắc qua sông Cấm, dáng như cánh chim biển, thông xe kỹ thuật ngày 15/10/2019.",
+          "en": "**Did you know?** Hoàng Văn Thụ Bridge crosses the Cấm River in the shape of a seabird's wings. It opened to traffic for technical testing on 15 October 2019."
+        },
+        {
+          "vi": "**Bác Bảy:** Bác cũng về phía Nhà hát. Lên đây bác chở về.",
+          "en": "**Uncle Bảy:** I'm heading towards the Opera House too. Hop on, I'll take you back."
+        },
+        {
+          "vi": "**Bác Bảy:** Ở lâu rồi sẽ quen đường. Có gì không biết thì cứ hỏi Linh.",
+          "en": "**Uncle Bảy:** You'll learn your way round soon enough. Anything you don't know, ask Linh."
+        },
+        {
+          "vi": "**Bác Bảy:** Đến rồi. Linh đứng kia kìa.",
+          "en": "**Uncle Bảy:** Here we are. There's Linh."
+        },
+        {
+          "vi": "**Linh:** Đi hết rồi à? Mình vừa xong ca.",
+          "en": "**Linh:** Done the whole loop? I've just finished my shift."
+        },
+        {
+          "vi": "**Bác Toàn:** *(từ ghế đá)* Đi một vòng rồi đấy à? Thế là biết đường rồi.",
+          "en": "**Uncle Toàn:** *(from the stone bench)* Been all the way round? Now you know your way."
+        },
+        {
+          "vi": "**Linh:** Ra kia ngồi uống cốc trà đã, mình mời.",
+          "en": "**Linh:** Let's sit over there and have a glass of tea first. My treat."
+        },
+        {
+          "vi": "**Linh:** Cô ơi, cho cháu hai cốc trà đá.",
+          "en": "**Linh:** Two iced teas, please!"
+        },
+        {
+          "vi": "**Linh:** Đi một vòng thấy thích làm gì nhất?",
+          "en": "**Linh:** So what did you like doing best?"
+        },
+        {
+          "vi": "**Linh:** Thích thì cứ làm thử. Không hợp thì đổi, có sao đâu.",
+          "en": "**Linh:** If you like it, give it a go. If it doesn't suit you, switch. No big deal."
+        },
+        {
+          "vi": "**Linh:** (tối) Đèn Nhà hát bật rồi kìa. Tối ở đây hay đông người ra ngồi.",
+          "en": "**Linh:** (night) The Opera House lights are on. People like to come and sit out here in the evening."
+        },
+        {
+          "vi": "**Linh:** (ngày) Tối ra đây mà xem, đèn Nhà hát bật lên đẹp lắm.",
+          "en": "**Linh:** (day) Come back after dark, the Opera House looks lovely with the lights on."
+        },
+        {
+          "vi": "**Linh:** Mai mình rủ mấy đứa bạn đi cùng, bạn quen thêm người.",
+          "en": "**Linh:** Tomorrow I'll bring a few friends along, so you can meet some people."
+        },
+        {
+          "vi": "**Linh:** Đứng đây chụp một tấm đi, lấy cả Nhà hát vào.",
+          "en": "**Linh:** Stand here and take a photo, get the Opera House in."
+        },
+        {
+          "vi": "**Linh:** Uống đi, kẻo đá tan hết.",
+          "en": "**Linh:** Drink up before the ice melts."
+        }
+      ]
+    }
+  ]
+}

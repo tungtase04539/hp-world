@@ -50,7 +50,7 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
     if (selected.effect?.type === 'setLocalFlag') choices.flags = setStory2Flag(choices.flags, selected.effect.value);
     selected.next = resolveNode(d, selected.next);
     choices.dialogue = { ...state, nodeId: selected.next, selected: [...(state.selected ?? []), { nodeId: state.nodeId, optionId: intent.optionId }] };
-    if (selected.next !== null) return { target: state.target, choices, dialogueOnly: true };
+    if (selected.next !== null) return { target: state.target, branch, choices, dialogueOnly: true };
     // Opening/report shortcuts cannot bypass the physical search objective.
     const next = successor();
     if (next?.kind === 'deliver' && !choices.carried) choices.carried = { id: `${q.id}:${next.id}`, questId: q.id, from: state.target, at: context.serverAt };
@@ -62,7 +62,7 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
   if (branch.kind === 'collect' && (step.count ?? 1) > 1) return null;
   const skipWait = branch.kind === 'wait' && [ 'skip_wait', storyBranchOption(branch, 'skip_wait') ].includes(intent.optionId);
   if (skipWait && !branch.skippable || !permitted(branch, skipWait || boundedWait) || !permitted(step, (skipWait || boundedWait) && branch === step)) return null;
-  const target = branch.target ?? (['talk', 'wait', 'choice'].includes(branch.kind) ? q.giver : undefined);
+  const target = q.version>32&&branch.marker==='tour.message' ? undefined : branch.target ?? (['talk', 'wait', 'choice'].includes(branch.kind) ? q.giver : undefined);
   const dialogueId=branch.dialogueId??step.dialogueId??q.dialogueId;
   const definitionForStep=()=>choices.dialogueDefinitions?.[dialogueId]??(choices.dialogueDefinition?.id===dialogueId?choices.dialogueDefinition:undefined)??dialogues.find(d=>d.id===dialogueId);
   if (intent.kind === 'talk') {

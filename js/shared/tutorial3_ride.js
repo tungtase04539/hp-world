@@ -4,8 +4,10 @@ import { ROADS_DT } from '../mapdata.js';
 
 export const RIDE_MS = 75000;
 import { STORY_RIDES } from './story30.js';
+import {TOUR_RIDES} from './tour_rides.js';
 export { STORY_RIDES } from './story30.js';
 export function rideDefinition(step, points) {
+  if(TOUR_RIDES[step])return {stepId:step,...TOUR_RIDES[step],durationMs:RIDE_MS};
   if (STORY_RIDES[step]) {
     const [a,b]=STORY_RIDES[step],from=points[a],to=points[b];
     return from&&to?{stepId:step,from,to,durationMs:RIDE_MS}:null;
