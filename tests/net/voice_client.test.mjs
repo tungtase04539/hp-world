@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createVoice,opusLowDelay} from '../../js/voice/client.js';
 import {createCloudflareVoice} from '../../js/voice/cloudflare.js';
+
+test('authoritative adult default selects nearby voice without capturing; minor stays opt-in and user choice survives policy refresh',async()=>{
+ for(const adult of [false,true]){
+  const v=createVoice({send:()=>{}});
+  await v.receive({type:'voice.policy',available:false,enabled:false});
+  await v.receive({type:'voice.policy',available:true,enabled:true,calls:true,proximity:true,defaultProximity:adult});
+  assert.equal(v.snapshot().proximity,adult);assert.equal(v.snapshot().microphone,false);
+  v.proximity(false);
+  await v.receive({type:'voice.policy',defaultProximity:true});
+  assert.equal(v.snapshot().proximity,false);
+  v.disconnected();
+ }
+});
 test('coming-soon policy never captures or starts media, including reconnect and stale capability flags',async()=>{
  const sent=[],v=createVoice({send:m=>sent.push(m)});
  for(let i=0;i<2;i++){

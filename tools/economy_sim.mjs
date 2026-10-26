@@ -1,5 +1,6 @@
 // Reproducible 21-day scenarios; reads the actual wage/quest/catalog policy.
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { jobWage, jobLevel } from '../js/shared/jobs3.js';
 import { TIERS, VEHICLES, CLOTHES, SPIN_PRICE } from '../js/shared/economy.js';
@@ -35,6 +36,15 @@ for(const profile of profiles){
   results.push({...profile,firstOutfitMinutes:firstOutfit,milestones,rows});
 }
 const report={version:1,assumptions:{days:21,job:'shipper',contractMinutes:10,startMoney:balance.startMoney,questDailyMean:avgReward(daily),questWeeklyMean:avgReward(weekly),milestoneCosts,firstOutfitPrice:CLOTHES[0].price,optionalSpins:'after vehicle purchases; assume common duplicates; 2% rare refund makes slightly more money; fresh accounts have less refund'},results};
+// Owner DEMO_DECISIONS: executable acceptance for the declared medium scenario.
+// This certifies the model only; route timings and actual earnings need playtest.
+const medium=results.find(r=>r.id==='vua');
+assert.ok(medium.firstOutfitMinutes>=120&&medium.firstOutfitMinutes<=180,'first outfit must take 2–3 job hours');
+assert.equal(medium.milestones[0],1,'basic vehicle on day 1');
+assert.ok(medium.milestones[1]>=3&&medium.milestones[1]<=4,'fine vehicle on days 3–4');
+assert.equal(medium.milestones[2],7,'VIP on day 7');
+assert.ok(medium.milestones[3]>=14&&medium.milestones[3]<=21,'prestige on days 14–21');
+report.demoDecision7={status:'PASS_SIMULATION',firstOutfitMinutes:medium.firstOutfitMinutes,vehicleDays:medium.milestones};
 const dir=new URL('../docs/economy/',import.meta.url);fs.mkdirSync(dir,{recursive:true});
 fs.writeFileSync(new URL('simulation.json',dir),JSON.stringify(report,null,2)+'\n');
 const table=['| Nhịp | Phút nghề/ngày | Bộ đầu (giờ nghề) | Thường | Khá | VIP | Đại gia | Tiền còn ngày 21 | Nguồn / tiêu 21 ngày |','|---|---:|---:|---:|---:|---:|---:|---:|---:|'];
