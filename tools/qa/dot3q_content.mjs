@@ -39,12 +39,12 @@ for (const n of npcRows) {
   if (!NPC_IDS.includes(n.id)) fail(`npc ${n.id}`, 'ID lạ');
   localized(n.name, `npc ${n.id}.name`);
   if (!landmarkIds.has(n.landmarkId)) fail(`npc ${n.id}`, 'địa danh lạ');
-  if (!Array.isArray(n.hours) || n.hours.length !== 2 || n.hours.some(h => !Number.isInteger(h) || h < 0 || h > 23) || n.hours[0] >= n.hours[1]) fail(`npc ${n.id}`, 'lịch giờ game sai');
+  if (!Array.isArray(n.hours) || n.hours.length !== 2 || n.hours.some((h,i) => !Number.isInteger(h) || h < 0 || h > (i ? 24 : 23)) || n.hours[0] >= n.hours[1]) fail(`npc ${n.id}`, 'lịch giờ game sai');
   if (n.hourRanges !== undefined) {
     if (!Array.isArray(n.hourRanges) || !n.hourRanges.length || n.hourRanges.some((r, i) => !Array.isArray(r) || r.length !== 2 || r.some((h,j) => !Number.isInteger(h) || h < 0 || h > (j?24:23)) || r[0] >= r[1] || (i && r[0] < (n.hourRanges[i - 1]?.[1] ?? 24))) || JSON.stringify(n.hourRanges[0]) !== JSON.stringify(n.hours)) fail(`npc ${n.id}`, 'ca giờ game sai hoặc không khớp hours');
   }
   if (n.id === 'loc_ho' && JSON.stringify(n.hourRanges) !== '[[6,12],[16,21]]') fail(`npc ${n.id}`, 'phải có ca 06–12 và 16–21');
-  if (!n.afterHours?.serviceId) fail(`npc ${n.id}`, 'thiếu bảng/người thay trực ngoài giờ');
+  if (!(n.hours?.[0] === 0 && n.hours?.[1] === 24) && !n.afterHours?.serviceId) fail(`npc ${n.id}`, 'thiếu bảng/người thay trực ngoài giờ');
   if (n.landmarkId === 'doson' && n.requires !== 'QUEST3_DOSON_READY') fail(`npc ${n.id}`, 'phải khóa khi Đồ Sơn chưa mở');
 }
 const refs = { npcIds: NPC_IDS, landmarkIds: [...landmarkIds], itemIds: [] };
