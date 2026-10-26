@@ -3,11 +3,16 @@
 import { chooseDialogue, eligible, dialogueNodeAllowed } from './quest3.js';
 import { setStory2Flag } from './story2.js';
 import { hasStoryDeskNotes } from './content4.js';
+import { TOUR_STEP_KINDS, isTourStep } from './tour_steps.js';
 
 export const storyBranches = step => step ? [step, ...(step.anyOf ?? [])] : [];
 export const storyPlayable = q => q?.kind !== 'job' && Array.isArray(q?.steps) && q.steps.length > 0 &&
-  q.steps.every(s => storyBranches(s).some(b => ['goto','talk','collect','deliver','photo','wait','choice'].includes(b.kind)));
+  q.steps.every(s => storyBranches(s).some(b => ['goto','talk','collect','deliver','photo','wait','choice', ...TOUR_STEP_KINDS].includes(b.kind)));
 export const storyBranchOption = (branch, suffix = '') => `branch.${branch.id}${suffix ? `.${suffix}` : ''}`;
+export function pinStoryDialogues(q,dialogues=[]){
+  const ids=new Set([q.dialogueId,...q.steps.flatMap(s=>storyBranches(s).map(b=>b.dialogueId))].filter(Boolean));
+  return Object.fromEntries(dialogues.filter(d=>ids.has(d.id)).map(d=>[d.id,structuredClone(d)]));
+}
 export function storyTargets(definitions) {
   return definitions.filter(Boolean).flatMap(q => [q.giver, ...q.steps.flatMap(s => storyBranches(s).map(b => b.target ?? (['talk', 'choice', 'wait'].includes(b.kind) ? q.giver : null)))]).filter(Boolean);
 }
@@ -58,8 +63,10 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
   const skipWait = branch.kind === 'wait' && [ 'skip_wait', storyBranchOption(branch, 'skip_wait') ].includes(intent.optionId);
   if (skipWait && !branch.skippable || !permitted(branch, skipWait || boundedWait) || !permitted(step, (skipWait || boundedWait) && branch === step)) return null;
   const target = branch.target ?? (['talk', 'wait', 'choice'].includes(branch.kind) ? q.giver : undefined);
+  const dialogueId=branch.dialogueId??step.dialogueId??q.dialogueId;
+  const definitionForStep=()=>choices.dialogueDefinitions?.[dialogueId]??(choices.dialogueDefinition?.id===dialogueId?choices.dialogueDefinition:undefined)??dialogues.find(d=>d.id===dialogueId);
   if (intent.kind === 'talk') {
-    const definition = choices.dialogueDefinition ?? dialogues.find(d => d.id === q.dialogueId);
+    const definition = definitionForStep();
     if (definition && step.kind === 'talk') {
       choices.dialogueDefinition = definition;
       const existing = choices.dialogue;
@@ -71,7 +78,7 @@ export function storyIntent(q, p, intent, dialogues = [], context = {}) {
     }
   }
   if (intent.kind === 'choice') {
-    const d = choices.dialogueDefinition ?? dialogues.find(d => d.id === q.dialogueId);
+    const d = definitionForStep();
     if (!d) return null;
     choices.dialogueDefinition = d;
     choices.dialogue = { stepId: step.id, branchId: branch.id, nodeId: d.entry, target, selected: [] };

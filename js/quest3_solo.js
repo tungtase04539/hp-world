@@ -2,7 +2,7 @@ import { advance, eligible, validateQuest, REWARD_ENTITLEMENTS } from './shared/
 import { STARTER_ITEMS } from './shared/quest3_catalog.js';
 import { jobLevel } from './shared/jobs3.js';
 import { createTutorialSolo } from './quest3_solo_tutorial.js';
-import { storyIntent } from './shared/story3.js';
+import { storyIntent, pinStoryDialogues } from './shared/story3.js';
 import { story2Flags } from './shared/story2.js';
 import { hasStoryDeskNotes } from './shared/content4.js';
 export { SOLO_SAVE_KEY, SOLO_ONBOARDING_KEY, SOLO_JOBS_KEY } from './quest3_solo_tutorial.js';
@@ -23,9 +23,10 @@ export function createQuestMethods({ getState, save, now }) {
     startQuest(q, ctx = {}) {
       if (!validateQuest(q).ok || !eligible(q, { doneQuests: doneQuests(), jobLevels: Object.fromEntries(Object.entries(getState().jobs).map(([id, j]) => [id, j.level])), age: ctx.age ?? 18, features: ctx.features ?? {} }, { gameHour: ctx.gameHour ?? 10, utcMs: now() })) return { ok: false, reason: 'not_eligible', state: getState() };
       const key = keyOf(q);
+      const pinned=q.steps.some(s=>s.dialogueId||s.anyOf?.some(b=>b.dialogueId))?{dialogueDefinitions:pinStoryDialogues(q,ctx.dialogues)}:{};
       if (getState().quests[key] || keyFor(q, 'active')) return { ok: false, reason: 'already_started', state: getState() };
       const progress = { questId: q.id, version: q.version, cycle: questCycle(q, now()), status: 'active', stepId: q.steps[0].id,
-        counters: {}, choices: { definition: structuredClone(q), startedAt: now(), stepStartedAt: now(), ...(ctx.dialogues?.find(d => d.id === q.dialogueId) ? { dialogueDefinition: structuredClone(ctx.dialogues.find(d => d.id === q.dialogueId)) } : {}) }, eventIds: [], updatedAt: now(), claimedAt: null };
+        counters: {}, choices: { definition: structuredClone(q), startedAt: now(), stepStartedAt: now(), ...pinned, ...(ctx.dialogues?.find(d => d.id === q.dialogueId) ? { dialogueDefinition: structuredClone(ctx.dialogues.find(d => d.id === q.dialogueId)) } : {}) }, eventIds: [], updatedAt: now(), claimedAt: null };
       return save({ ...getState(), ...positionCheckpoint(ctx), quests: { ...getState().quests, [key]: progress } });
     },
     performStory(q, intent, ctx = {}) {

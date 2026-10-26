@@ -693,7 +693,7 @@ export function register(app) {
       // server may send the social events (TRUST now, FRIEND/BENCH by the later WPs through the bus).
       case ACTION.CAPS: {
         if (!(m.arg & CAPS.SOCIAL1)) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
-        s.caps = (m.arg >>> 0) & (questEnabled() ? 15 : 7);
+        s.caps = (m.arg >>> 0) & (CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (questEnabled() ? CAPS.QUEST3 : 0));
         actionResult(s, m.reqId, ACTION_RESULT.OK);
         if (s.caps & CAPS.QUEST3) {
           const capsConn = s.conn;

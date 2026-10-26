@@ -5,9 +5,11 @@ import { createHash } from 'node:crypto';
 import { advance, eligible, validateQuest, chooseDialogue, tutorialTransition, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
 import { PASSPORT_IDS, stampFromEvidence } from '../../../js/passport3.js';
 import { createQuest3Store } from './quest3_store.js';
-import { storyIntent } from '../../../js/shared/story3.js';
+import { storyIntent, pinStoryDialogues } from '../../../js/shared/story3.js';
+import { TOUR_STEP_KINDS, storyStartTarget } from '../../../js/shared/tour_steps.js';
 import { story2Flags, story2ScenePoint } from '../../../js/shared/story2.js';
 import { hasStoryDeskNotes } from '../../../js/shared/content4.js';
+import { tourSceneAnchor } from '../../../js/shared/tour_anchors.js';
 
 const FILES = ['main', 'side', 'daily', 'weekly', 'jobs', 'season', 'collections', 'tutorial', 'dialogues', 'npcs', 'passport', 'balance'];
 const ID = /^[a-z0-9_.]{1,96}$/;
@@ -36,7 +38,7 @@ export function questCycle(q, now) {
 
 export function validateQuestIntent(b) {
   if (!own(b, ['reqId', 'kind', 'targetId', 'optionId', 'sessionRevision']) || !int(b.reqId, 65535) || !int(b.sessionRevision) || typeof b.targetId !== 'string' || !KEY.test(b.targetId)) return false;
-  return ['start', 'claim', 'skip', 'skipAll', 'talk', 'photo', 'read', 'choice', 'collect', 'deliver', 'wait', 'goto', 'tutorial'].includes(b.kind) && (b.optionId === undefined || typeof b.optionId === 'string' && ID.test(b.optionId));
+  return ['start', 'claim', 'skip', 'skipAll', 'talk', 'photo', 'read', 'choice', 'collect', 'deliver', 'wait', 'goto', 'tutorial', ...TOUR_STEP_KINDS].includes(b.kind) && (b.optionId === undefined || typeof b.optionId === 'string' && ID.test(b.optionId));
 }
 
 function onboardingState(row) {
@@ -189,7 +191,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
   const find = p => p.choices?.definition ?? archive.get(`${p.questId}:${p.version}`);
   const stateOf = (s, ctx) => ({ flags: story2Flags(s.progress), doneQuests: s.completedQuests ?? s.progress.filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId), jobLevels: Object.fromEntries(s.jobs.map(j => [j.job_id, j.level])), age: ctx.age, features: ctx.features ?? {} });
   function cycleProgress(s, q) { return s.progress.find(p => p.questId === q.id && p.cycle === questCycle(q, now())); }
-  function targetPoint(target, ctx) { return ctx.storyQuest?.version >= 32 && /^story\.[1-6]\.[1-3]$/.test(ctx.storyQuest.id) ? story2ScenePoint(ctx.storyQuest.id) : resolveTarget(target, ctx); }
+  function targetPoint(target, ctx) { return ctx.storyQuest?.version === 32 && /^story\.[1-6]\.[1-3]$/.test(ctx.storyQuest.id) ? story2ScenePoint(ctx.storyQuest.id) : resolveTarget(target, ctx); }
   function near(target, ctx, radius) {
     const point = targetPoint(target, ctx);
     if (!point || point.reachable !== true || distance(ctx.position, point) > radius) fail('not_eligible', 403);
@@ -199,6 +201,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
     if (!target?.npcId) return;
     const npc = current.data.npcs?.npcs.find(n => n.id === target.npcId);
     if (!npc) fail('not_eligible', 403);
+    if(tourSceneAnchor(current.data.npcs?.npcs,target.npcId,quest?.id))return;
     if (hasStoryDeskNotes(quest) && npc.afterHours?.serviceId) return;
     const h = ctx.gameHour, ranges = npc.hourRanges ?? [npc.hours];
     if (ranges.some(([a, b]) => a < b ? h >= a && h < b : h >= a || h < b)) return;
@@ -343,9 +346,11 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         if (s.progress.filter(p => p.status === 'active').length >= 100) fail('not_eligible', 403);
         const cap = q.kind === 'daily' ? config.dailyCount ?? 3 : q.kind === 'weekly' ? config.weeklyCount ?? 2 : 100;
         if (s.progress.filter(p => p.status === 'active' && find(p)?.kind === q.kind).length >= cap) fail('not_eligible', 403);
-        if (q.giver) { near(q.giver, {...ctx,storyQuest:q}, 4); npcOpen(q.giver, ctx, q); }
+        const startTarget=storyStartTarget(q);
+        if (startTarget) { near(startTarget, {...ctx,storyQuest:q}, 4); npcOpen(startTarget, ctx, q); }
         const dialogueDefinition = current.data.dialogues?.dialogues.find(d => d.id === q.dialogueId);
-        await store.saveProgress(account, { questId: q.id, version: q.version, status: 'active', stepId: q.steps[0].id, counters: {}, choices: { definition: q, startedAt: now(), stepStartedAt: now(), ...(dialogueDefinition ? { dialogueDefinition } : {}) }, eventIds: [] }, { cycle: questCycle(q, now()) });
+        const pinned=q.steps.some(s=>s.dialogueId||s.anyOf?.some(b=>b.dialogueId))?{dialogueDefinitions:pinStoryDialogues(q,current.data.dialogues?.dialogues)}:{};
+        await store.saveProgress(account, { questId: q.id, version: q.version, status: 'active', stepId: q.steps[0].id, counters: {}, choices: { definition: q, startedAt: now(), stepStartedAt: now(), ...pinned, ...(dialogueDefinition ? { dialogueDefinition } : {}) }, eventIds: [] }, { cycle: questCycle(q, now()) });
         return finish();
       }
       if (intent.kind === 'claim') {
@@ -361,7 +366,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       // Story actions select an active, pinned definition. The world checks the
       // real session and public object; intents never carry completion facts.
       const storyProgress = s.progress.find(p => p.questId === intent.targetId && p.status === 'active');
-      if (storyProgress && ['talk', 'choice', 'collect', 'deliver', 'photo', 'wait', 'goto'].includes(intent.kind)) {
+      if (storyProgress && ['talk', 'choice', 'collect', 'deliver', 'photo', 'wait', 'goto', ...TOUR_STEP_KINDS].includes(intent.kind)) {
         const q = find(storyProgress), step = q?.steps.find(t => t.id === storyProgress.stepId);
         const action = storyIntent(q, storyProgress, intent, current.data.dialogues?.dialogues, {
           state: stateOf(s, ctx), now: { gameHour: Math.floor(ctx.gameHour), utcMs: now() }, serverAt: now(),
@@ -369,7 +374,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         if (!action || typeof ctx.perform !== 'function') fail('not_eligible', 403);
         const proof = await ctx.perform(intent, onboardingState(s.onboarding), { quest: q, progress: storyProgress, action });
         if (!proof || proof.accountId !== account || proof.storyVerified !== true || !KEY.test(proof.eventId ?? '') || !int(proof.serverAt, Number.MAX_SAFE_INTEGER) || proof.serverAt > now() || proof.serverAt < now() - 2000) fail('not_eligible', 403);
-        if (action.target) { near(action.target, ctx, 4); if (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) npcOpen(action.target, ctx, q); }
+        if (action.target) { near(action.target, {...ctx,storyQuest:q}, 4); if (action.dialogueOnly || ['talk', 'choice'].includes(action.kind)) npcOpen(action.target, ctx, q); }
         let next = { ...storyProgress, choices: action.choices, updatedAt: proof.serverAt };
         if (!action.dialogueOnly) {
           // anyOf remains a reducer alternative contract. A physical parent
