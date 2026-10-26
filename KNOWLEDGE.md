@@ -1766,6 +1766,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- 2026-10-26 G2-PLACES QA: fishing browser replay waits for the real `.life2-bob` bite message (the public QA net hook does not export weatherClock). No clock/RNG override; complete buy/cast/hook/reel/sell receipts, five experience kinds, four rendered room members, 16+1 sharding and receipt replay all passed on production Compose. Evidence: phaseD/c2/g2-places/browser.json.
+
+
 - **2026-10-26 G2-PLACES chess:** Keep the Play/new-game action outside the collapsible opponent/settings details. A first player creates the board; the second player then sees game state, which closes those details and used to hide the join action. The Compose browser regression waits for the waiting board and requires the opponent join button to be visible without expanding settings, then verifies legal moves and the server achievement. LIFE client/rules/LIFE2 regressions:17/17. Final evidence and remaining release gates: external `phaseD/c2/G2-PLACES_REPORT.md`.
 
 
