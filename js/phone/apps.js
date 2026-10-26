@@ -1,4 +1,5 @@
 import { registerPhoneApp } from './registry.js';
+import { installPostcard } from '../ui/tour-postcard.js';
 import { mountMap, closeMap, setDestination } from '../map2/index.js';
 import { NPC_DATA } from '../npcs.js';
 import { LANDMARKS } from '../landmarks.js';
@@ -110,11 +111,14 @@ function questsApp(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Nhiệ
   const spots=experienceSpots(),tried=experienceTried();add(host,'h2',`${tr(ctx,'Đã thử','Tried')} · ${tried.size}/${spots.length}`);add(host,'p',tr(ctx,'Danh sách này để bạn tự khám phá, không phải nhiệm vụ bắt buộc.','Explore at your own pace; this list is optional.'),'phoneMuted');for(const s of spots){const row=add(host,'article',null,'phoneCard');add(row,'strong',`${tried.has(s.id)?'✓':'◇'} ${name(s.name,ctx.lang)}`);button(row,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...s,label:name(s.name,ctx.lang)});ctx.openApp('maps');});}
 }
 export function installPhoneApps() {
+  let postcardGame;
+  installPostcard(() => postcardGame?.net?.status?.().account || '', () => postcardGame);
   let photo=null,photoLoading=false;
-  registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx){
+  registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx,params){
+    postcardGame=ctx.game;
     button(host,ctx.lang==='en'?'Open camera':'Mở máy ảnh',async()=>{
       if(photoLoading)return;photoLoading=true;
-      try{if(!photo){const {createPhotoMode}=await import('../ui/photo4.js');photo=createPhotoMode({ctx:ctx.game,entitlements:()=>[],lang:()=>ctx.lang});}ctx.close();photo.show();}
+      try{if(!photo){const {createPhotoMode}=await import('../ui/photo4.js');photo=createPhotoMode({ctx:ctx.game,entitlements:()=>[],lang:()=>ctx.lang});}ctx.close();photo.show(params);}
       catch{add(host,'p',ctx.lang==='en'?'Camera unavailable. Try again.':'Chưa mở được máy ảnh. Thử lại nhé.');}
       finally{photoLoading=false;}
     }).dataset.coach='photo.open';
