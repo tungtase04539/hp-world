@@ -57,7 +57,9 @@ test('LOOK + EMOTE: đổi áo người khác, bong bóng cử chỉ dùng chung
     return s;
   };
   ra.names([{ netId: 5, name: 'Trần Văn Bình#1234', badge: 0 }]);
-  ra.enter(5, { x: 0, z: 0, y: 2, yaw: 0, spd: 0, state: 0 }, new Uint8Array(BASE), 0);
+  // Compare two procedural wardrobe looks. A default Meshy actor is hidden
+  // while loading, so switching it to a kit outfit legitimately adds a body.
+  ra.enter(5, { x: 0, z: 0, y: 2, yaw: 0, spd: 0, state: 0 }, withRoleplay(BASE, 4, 0), 0);
   step(30);
   const calls = ra.stats().drawCalls;
   assert.ok(ra.stats().tags >= 1, 'có bảng tên');

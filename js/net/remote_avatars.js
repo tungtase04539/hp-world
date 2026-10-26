@@ -333,6 +333,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   // ---------- mỗi khung ----------
   function makeNearRig(a, now) {
     a.rig = makeN1Player({ gender: a.app.gender });
+    // Select N2 before the base template can become the first visible body.
+    a.rig.setOutfit(a.app.outfit);
     a.rig.setClubUniform?.(clubUniforms.get(a.netId)||null);
     a.rig.group.visible = false;
     scene.add(a.rig.group);
@@ -546,9 +548,12 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           a.headY = py + (sit ? 1.25 : 1.72) * sx;
         }
         a.yDraw = py;
-        // Near players use shared N1 geometry/textures with independent skeletons. The distant crowd stays instanced.
+        // Keep the existing rig radius/crowd cap. Distant Meshy candidates use
+        // only the neutral ground marker until a near template is available;
+        // distance alone must never opt them into the old procedural body.
         const nearLimit = tier >= 3 ? 45 : tier >= 2 ? 32 : 20;
-        const useN1 = g === gPed && (!a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1) && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
+        const meshyAppearance = g === gPed && (!a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
+        const useN1 = meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
         a.n1Near = useN1;
         if (useN1) {
           if (!a.rig) makeNearRig(a, now);
@@ -580,7 +585,11 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         if (a.pose) { arr[o + 25] = a.poseT % 600; arr[o + 26] = kitPoseWalk(a.pose, a.poseW); }   // D1-24 (models_kit kitEmotePose)
         else { arr[o + 25] = walk ? a.wph : 0; arr[o + 26] = walk ? a.wamp : 0; }
         arr[o + 27] = opt;
-        if (!useN1 || !a.rig.n1Ready) g.n++;
+        // A Meshy avatar is absent until its template is ready.  Drawing
+        // the old instanced body here caused the visible "old model -> Meshy"
+        // swap on slow connections.  A failed first load explicitly opts into
+        // the procedural fallback for the rest of the session.
+        if (!meshyAppearance || a.rig?.n1Fallback) g.n++;
         // bóng tiếp đất (mặt nền, không theo độ cao nhảy/ghế thuyền)
         if (m !== MODE.BOAT && seatRoot !== seatRoot && ns < CAP) {
           const shp = g === gPed ? gPed.sh : gBike.sh, ks = g === gPed ? sx : 1, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;

@@ -11,7 +11,8 @@ import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXT
 import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
-import { makeN1Player } from './n1_character.js';
+import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js';
+import { outfitById } from './shared/roleplay.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
 import { createVehicles } from './vehicles.js';
@@ -194,6 +195,18 @@ setLang(document.documentElement.dataset.brandLang === 'en' ? 'en' : 'vi');
 initMinigame(audio);
 quests.bindQuestUI(ui, audio);
 const _hadProgress = quests.loadProgress();
+// Begin the selected Meshy body (and any saved N2 wardrobe template) while the
+// title screen is still covering the scene.  makeN1Player shares this parsed
+// template cache, so entering the city does not reveal a procedural body first.
+let _preloadWardrobe = null;
+try {
+  const saved = JSON.parse(localStorage.getItem('hp3d.rp') || 'null');
+  _preloadWardrobe = outfitById(Number(saved?.outfit))?.n2 || null;
+} catch (e) { }
+const _n1Preload = preloadN1({ gender: appearance.gender, lite: TIER <= 1, costume: _preloadWardrobe }).catch((error) => {
+  console.warn('[n1] preload failed; actor will use the session fallback', error);
+  return false;
+});
 // ============ Multiplayer GĐ1 (MP-2 C1) ============
 // CHỈ nạp js/net/* khi có cấu hình máy chủ (?server=… — được nhớ — hoặc DEFAULT_SERVER của js/net/config.js). Không cấu
 // hình → không import, không socket, KHÔNG có request mạng mới nào (MP2 SPEC §1.3). Mọi lời gọi `net.*` không ném lỗi.
@@ -356,6 +369,9 @@ initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
 
 // ============ Người chơi ============
 const player = makeN1Player({ hat: 'cap', gender: appearance.gender });
+async function waitForPlayerMeshy(maxMs = 8000) {
+  await waitForN1(player, maxMs);
+}
 // KHÔNG frustum-cull nhân vật: chi tiết tay/chân xoay theo animation làm bounding sphere
 // lệch → bị cull nhầm khi camera bám sát lúc lái xe ("người lúc hiện lúc không")
 player.group.traverse((o) => { o.frustumCulled = false; });
@@ -885,6 +901,10 @@ initLife(gameCtx);
 initDiscover(gameCtx);
 initEconomy(gameCtx);
 initClubs(gameCtx);
+// Keep the title screen up until the first actor template (including the saved
+// N2 outfit) has settled.  The rig is hidden while this promise is pending, so
+// a slow/cache-miss start can only show the Meshy actor or its locked fallback.
+await waitForPlayerMeshy();
 gamehooks.emit('worldReady', gameCtx);
 let quest3UI = null;
 let quest3Go;
@@ -899,7 +919,7 @@ const clock = new THREE.Clock();
 let time = 0, clockUITimer = 0, minimapTimer = 1, interactTimer = 1, shadowTimer = 0;
 // bóng đổ render theo nhịp riêng (xem cuối animate) — tắt autoUpdate mỗi khung
 if (renderer.shadowMap.enabled) renderer.shadowMap.autoUpdate = false;
-let started = false;
+let started = false, starting = false;
 // ============ Đợt 2 (D2-2/§2.11): vị trí cuối của CHÍNH người chơi trên MÁY NÀY ============
 // hp3d.lastPos = {x, z, t}: làm tròn 1 m, CHỈ nằm trong localStorage của máy họ — KHÔNG gửi đi đâu (D2-13 đọc để
 // nạp trước quanh điểm vào). Chỉ ghi SAU khi đã vào thế giới: toạ độ điểm chờ trên màn tiêu đề không bao giờ được ghi.
@@ -1527,9 +1547,14 @@ if (net && !net.qaOn) {
 }
 
 // Nút Bắt đầu (boot.armStart): chỉ chạy khi thế giới đã dựng + khung hình đầu đã vẽ; bấm sớm thì vào ngay khi xong.
-function startGame() {
-  if (started) return;
+async function startGame() {
+  if (started || starting) return;
   if (!appearance.ensureChosen(startGame)) return;
+  starting = true;
+  // Character selection can change gender after boot completed.  Do not fade
+  // the title screen until that new Meshy template is ready.
+  await waitForPlayerMeshy();
+  starting = false;
   audio.initAudio();
   const titleScreen = document.getElementById('titleScreen');
   const fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420 });
