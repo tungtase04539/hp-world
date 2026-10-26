@@ -30,7 +30,12 @@ export function initInteriors(game){
  }
  let polling=false;
  async function poll(){if(!room||polling)return;polling=true;const token=epoch;try{const next=await call({action:'poll'});if(token!==epoch||!room)return;room={...next,place:room.place};if(game.tourInteriorSeated){const seated=room.people.find(p=>p.account_id===(online?account:'solo'));if(seated)seated.seated=true;}view.update(room);if(JSON.stringify(room.items)!==itemSignature)mount();else refresh();}catch(err){if(token===epoch){game.ui.toast(err.message);await leave();}}finally{polling=false;}}
- async function move(dx,dz,cell=room?.cell||0){if(!room||busy||game.tourInteriorSeated)return;busy=true;const token=epoch;try{const me=room.people.find(p=>p.account_id===(online?account:'solo')),x=Math.max(0,Math.min(23,me.x+dx)),z=Math.max(0,Math.min(15,me.z+dz));const next=online?await call({action:'move',x,z,cell}):{...room,cell,people:[{...me,x,z,cell}]};if(token!==epoch||!room)return;room={...next,place:room.place};view.update(room);mount();}finally{busy=false;}}
+ async function move(dx,dz,cell=room?.cell||0){if(!room||busy||game.tourInteriorSeated)return;busy=true;const token=epoch;try{const me=room.people.find(p=>p.account_id===(online?account:'solo')),x=Math.max(0,Math.min(23,me.x+dx)),z=Math.max(0,Math.min(15,me.z+dz));let next;
+   if(online){
+    // Walk through adjacent zones; the authority rejects skipping stairs.
+    let from=room.cell||0;
+    do{const step=from===cell?cell:from+Math.sign(cell-from);next=await call({action:'move',x,z,cell:step});if(token!==epoch||!room)return;room={...next,place:room.place};from=next.cell;}while(from!==cell);
+   }else next={...room,cell,people:[{...me,x,z,cell}]};if(token!==epoch||!room)return;room={...next,place:room.place};view.update(room);mount();}finally{busy=false;}}
  let roster,chat,itemSignature='';
  function refresh(){if(!room||!roster)return;roster.textContent=`${online?'Người chơi':'Chơi một mình · có khách NPC'}: ${room.people.filter(p=>(p.cell||0)===room.cell).map(p=>p.display_name||'Bạn').join(', ')} · Phòng ${room.shard+1}`;chat.replaceChildren();for(const m of room.messages||[])e('p',`${m.name}: ${m.text}`,chat);}
  async function purchase(action,args){if(busy)return;busy=true;const token=epoch;try{if(pending&&(pending.action!==action||pending.item!==args.item||pending.game!==args.game))throw Error('Thử lại giao dịch đang chờ trước.');pending??={action,...args,requestId:crypto.randomUUID()};sessionStorage.setItem('hp3d.interior.pending.'+(account||'solo'),JSON.stringify(pending));let r;

@@ -1766,6 +1766,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 G2-PLACES interiors:** Direct mall zone selection must issue sequential adjacent-cell moves and retain the authority stair guard; a 0-to-5 packet is invalid. The isolated `tools/qa/g2_places.sh` uses ports11640-11642, production Compose/PG17 and gpulock. Browser source positions use the existing server CORRECT/ACK path, while protocol-only capacity clients use a disclosed position fixture; never override results, RNG or receipts. Captured four rendered clients, replicated movement/chat, 16+1 capacity/sharding and direct phone/arcade purchases; full experience/diag replay is tracked in external `phaseD/c2/G2-PLACES_REPORT.md`. Restore ignored horizon tiles from pinned ASSETS_SHA before local QA; old release fallback has images only.
+
+
 - **2026-10-26 G2-PLACES catalog:** Restored 63 UTF-8 strings in `content/discover/spots.json` after UTF-8 bytes had been decoded as Windows-1252 (including C1 controls). Repair names, hosts, descriptions and receipt copy together; preserve every ID, source, coordinate, kind, price/cap and English meaning. Do not repeat a blanket encoding conversion on already-correct text. Validation and Compose evidence: external `phaseD/c2/G2-PLACES_REPORT.md`.
 
 
