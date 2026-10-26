@@ -70,7 +70,7 @@ export const TIER = (() => {
   const qa = new URLSearchParams(location.search);
   if (qa.get('qa') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     const tier = qa.get('qaTier');
-    if (/^[123]$/.test(tier || '')) return +tier;
+    if (/^[0123]$/.test(tier || '')) return +tier;
   }
   const urlQuality = new URLSearchParams(location.search).get('quality');
   if (urlQuality === 'full') return 3;

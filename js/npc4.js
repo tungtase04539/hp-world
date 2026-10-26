@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeHumanoid } from './character.js';
-import { pedestrianGeometry, kitMaterial, OPT, optWord, riderContacts } from './models_kit.js';
+import { riderContacts } from './models_kit.js';
 import { waterSD, LM, ROADS_DT, RAIL } from './terrain.js';
 import { assetURL } from './assets.js';
 import { npc4Budget, chooseLOD, safeNpcPoint, npc4Phase, identityKey, shiftOpen, authoredShift, storyBase, makeCorridorGuard, activityLoop, activityPoint } from './npc4_policy.js';
@@ -66,22 +66,19 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   // Layers stay suppressed even when its camera-cull callback changes visible/count each frame.
   const staticPeople = [];
   scene.traverse(o => { if (/^props_people(?:_|$)/.test(o.name)) staticPeople.push({ mesh: o, layers: o.layers.mask, count: o.instanceMatrix?.count ?? o.count ?? 0 }); });
-  const v = new THREE.Object3D(), col = new THREE.Color();
+  const v = new THREE.Object3D();
   const frustum = new THREE.Frustum(), projection = new THREE.Matrix4(), bounds = new THREE.Sphere(new THREE.Vector3(), 1.2);
-  const geometry = pedestrianGeometry().clone();
-  const attrs = {};
-  for (const [key, size] of [['aShirt', 3], ['aShirt2', 3], ['aOpt', 1], ['aPhase', 1], ['aWalk', 1]]) {
-    attrs[key] = new THREE.InstancedBufferAttribute(new Float32Array(budget.total * size), size);
-    attrs[key].setUsage(THREE.DynamicDrawUsage); geometry.setAttribute(key, attrs[key]);
-  }
-  const middle = new THREE.InstancedMesh(geometry, kitMaterial({ name: 'npc4_mid', shirts: true, walk: 'cpu', std: tier >= 2 }), budget.total);
-  middle.name = 'npc4_mid'; middle.count = 0; middle.frustumCulled = false; middle.userData.noCull = true; root.add(middle);
-  // Original eight-direction, two-pose atlas, with distinct proportions/hair for all eight bases.
-  // Drawn locally: no paid images or GPU readback, one batch/two triangles per far actor.
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
+  // Distant impostors are a last resort only.  They use the same authored Meshy
+  // identity palette as the source GLBs (skin, hair and clothing), with enough
+  // pixels to retain a readable head/torso/legs silhouette instead of a dark card.
+  // The source GLB remains authoritative for near/mid; this atlas is never a
+  // memory-pressure fallback for a loaded Meshy actor.
+  const atlasScale=tier<=1?.5:1;
+  const canvas=document.createElement('canvas');canvas.width=2048*atlasScale;canvas.height=2048*atlasScale;
   const cx=canvas.getContext('2d'),skins=['#d2ad8d','#c6a17c','#bb9470','#cfa98a','#d1ae8e','#c7a585','#cda98b','#d2ae8d'];
+  cx.scale(atlasScale,atlasScale);
   for(let base=0;base<8;base++)for(let pose=0;pose<2;pose++)for(let view=0;view<8;view++){
-    cx.save();cx.translate((view+pose*8)*64,base*128);
+    cx.save();cx.translate((view+pose*8)*128,base*256);cx.scale(2,2);
     const angle=view*Math.PI/4,profile=.5+.5*Math.abs(Math.cos(angle));
     const elder=base===3||base===6,teen=base===4||base===7;
     const shoulder=(base===2?14:base===0||base===6?12:10)*profile;
@@ -102,19 +99,24 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   const atlas=new THREE.CanvasTexture(canvas);atlas.colorSpace=THREE.SRGBColorSpace;
   const farGeometry=new THREE.PlaneGeometry(.85,1.72).translate(0,.86,0);
   const atlasCells=new THREE.InstancedBufferAttribute(new Float32Array(budget.total*2),2);atlasCells.setUsage(THREE.DynamicDrawUsage);farGeometry.setAttribute('aNpcAtlasCell',atlasCells);
+  const atlasAlpha=new THREE.InstancedBufferAttribute(new Float32Array(budget.total).fill(1),1);atlasAlpha.setUsage(THREE.DynamicDrawUsage);farGeometry.setAttribute('aNpcAtlasAlpha',atlasAlpha);
   const farMaterial=new THREE.MeshBasicMaterial({map:atlas,alphaTest:.4,side:THREE.DoubleSide,fog:true});
+  const atlasShaders=[];
   farMaterial.onBeforeCompile=shader=>{
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aNpcAtlasCell; varying vec2 vNpcAtlasCell;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNpcAtlasCell=aNpcAtlasCell;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vNpcAtlasCell;').replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('vMapUv','vec2((vMapUv.x+vNpcAtlasCell.x)/16.0,(vMapUv.y+vNpcAtlasCell.y)/8.0)'));
+    shader.uniforms.uNpcAtlasNight={value:farMaterial.userData.hpNight??0};
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aNpcAtlasCell; attribute float aNpcAtlasAlpha; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNpcAtlasCell=aNpcAtlasCell; vNpcAtlasAlpha=aNpcAtlasAlpha;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNpcAtlasNight; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('vMapUv','vec2((vMapUv.x+vNpcAtlasCell.x)/16.0,(vMapUv.y+vNpcAtlasCell.y)/8.0)')).replace('#include <color_fragment>','diffuseColor.rgb*=mix(vec3(1.0),vec3(.62,.68,.78),uNpcAtlasNight);\nif(fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))) < 1.0-vNpcAtlasAlpha) discard;\n#include <color_fragment>');
+    atlasShaders.push(shader);
   };
-  farMaterial.customProgramCacheKey=()=> 'npc4_directional_atlas_v1';
+  farMaterial.customProgramCacheKey=()=> 'npc4_directional_atlas_v2';
   const far=new THREE.InstancedMesh(farGeometry,farMaterial,budget.total);
   far.name='npc4_impostor';far.count=0;far.frustumCulled=false;far.userData.noCull=true;root.add(far);
   // Compact eight-view seated silhouettes for traffic beyond the near bike LOD.
-  const riderCanvas=document.createElement('canvas');riderCanvas.width=riderCanvas.height=512;
+  const riderCanvas=document.createElement('canvas');riderCanvas.width=riderCanvas.height=1024*atlasScale;
   const rc=riderCanvas.getContext('2d');
+  rc.scale(atlasScale,atlasScale);
   for(let base=0;base<8;base++)for(let view=0;view<8;view++){
-    rc.save();rc.translate(view*64,base*64);
+    rc.save();rc.translate(view*128,base*128);rc.scale(2,2);
     const side=Math.sin(view*Math.PI/4),front=Math.cos(view*Math.PI/4),sk=skins[base];
     rc.fillStyle=base===3||base===6?'#aaa9a1':'#282725';rc.beginPath();rc.ellipse(31,10,8,6,0,0,Math.PI*2);rc.fill();
     rc.fillStyle=sk;rc.beginPath();rc.ellipse(31,16,7,8,0,0,Math.PI*2);rc.fill();
@@ -131,25 +133,14 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   riderGeometry.setAttribute('aNpcRiderCell',riderCells);
   const riderMaterial=new THREE.MeshBasicMaterial({map:riderTexture,alphaTest:.4,side:THREE.DoubleSide,fog:true});
   riderMaterial.onBeforeCompile=shader=>{
+    shader.uniforms.uNpcAtlasNight={value:riderMaterial.userData.hpNight??0};
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aNpcRiderCell; varying vec2 vNpcRiderCell;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNpcRiderCell=aNpcRiderCell;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vNpcRiderCell;').replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('vMapUv','vec2((vMapUv.x+vNpcRiderCell.x)/8.0,(vMapUv.y+vNpcRiderCell.y)/8.0)'));
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNpcAtlasNight; varying vec2 vNpcRiderCell;').replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('vMapUv','vec2((vMapUv.x+vNpcRiderCell.x)/8.0,(vMapUv.y+vNpcRiderCell.y)/8.0)')).replace('#include <color_fragment>','diffuseColor.rgb*=mix(vec3(1.0),vec3(.62,.68,.78),uNpcAtlasNight);\n#include <color_fragment>');
+    atlasShaders.push(shader);
   };
   riderMaterial.customProgramCacheKey=()=> 'npc4_rider_atlas_v1';
   const riderFar=new THREE.InstancedMesh(riderGeometry,riderMaterial,1040);riderFar.name='npc4_riders_far';riderFar.count=0;
   riderFar.frustumCulled=false;riderFar.userData.noCull=true;root.add(riderFar);
-  // D16 owns road crossing and signals. Its walkers keep that motion while
-  // NPC4 supplies their near GLB, middle kit and far directional atlas.
-  const walkerMidGeometry = pedestrianGeometry().clone(), walkerAttrs = {};
-  for (const [key, size] of [['aShirt',3],['aShirt2',3],['aOpt',1],['aPhase',1],['aWalk',1]]) {
-    walkerAttrs[key] = new THREE.InstancedBufferAttribute(new Float32Array(walkerReserve*size),size);
-    walkerAttrs[key].setUsage(THREE.DynamicDrawUsage); walkerMidGeometry.setAttribute(key,walkerAttrs[key]);
-  }
-  const walkerMid = new THREE.InstancedMesh(walkerMidGeometry,kitMaterial({name:'npc4_traffic_walk',shirts:true,walk:'cpu',std:tier>=2}),walkerReserve);
-  walkerMid.name='npc4_traffic_walk_mid';walkerMid.count=0;walkerMid.frustumCulled=false;root.add(walkerMid);
-  const walkerFarGeometry=farGeometry.clone(),walkerCells=new THREE.InstancedBufferAttribute(new Float32Array(walkerReserve*2),2);
-  walkerCells.setUsage(THREE.DynamicDrawUsage);walkerFarGeometry.setAttribute('aNpcAtlasCell',walkerCells);
-  const walkerFar=new THREE.InstancedMesh(walkerFarGeometry,farMaterial,walkerReserve);
-  walkerFar.name='npc4_traffic_walk_far';walkerFar.count=0;walkerFar.frustumCulled=false;root.add(walkerFar);
   // Registry remains stable across hours; visibility is allocated by proximity.
   const perRole = Math.max(8, Math.ceil(budget.ambient / Math.max(1, roles.length)));
   for (let i = 0; i < perRole; i++) for (const role of roles) {
@@ -295,7 +286,11 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   };
   const routeCount = actors.filter(a => a.route).length;
   const riderActors=new Map(),riderPassengers=new Map(),trafficWalkers=new Map();
-  const templates = new Map(), failures = new Set(), memoryDeferred = new Set(); let fetching = false, dead = false, enabled = true;
+  const templates = new Map(), failures = new Set(), memoryDeferred = new Set();
+  // A source failure is a session decision.  It is allowed only for the very
+  // first Meshy request (the documented startup fallback); later failures must
+  // leave the N4 population in place instead of resurrecting the old walkers.
+  let fetching = false, dead = false, enabled = true, firstAssetAttempted = false, sessionFallback = false;
   const stats = { cap: budget.total, ambientCap: budget.ambient, near: 0, mid: 0, far: 0, active: 0, cpuMs: 0,
     modelLoads: 0, modelFailures: 0, registry: actors.length, oldWalkers: 0, riderBudgetSeparate: true, riderNear: 0, riderFar: 0,
     staticSuppressed: authored.length ? Math.max(0, ...staticPeople.map(p => p.count)) : 0, staticBatchesSuppressed: authored.length ? staticPeople.length : 0,
@@ -315,7 +310,9 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       socket.add(prop); if(headProp)prop.position.y=.17;else if(torsoProp){prop.position.y=.1;prop.position.z=a.role.prop==='guitar'?.16:-.15;} if(a.role.prop==='guitar')prop.rotation.z=Math.PI/2-.12; a.prop = prop;
     }
   }
-  // Two lite source textures plus both atlases need about 23 MiB on tier 0.
+  // The two directional atlases are resident even before a GLB arrives.  Tier
+  // 0 therefore needs room for both atlases plus at least one lite source;
+  // otherwise every first request is deferred forever and the crowd vanishes.
   const memoryLimits = [24,32,64,96].map(m=>m*1024*1024);
   function templateBytes(scene) {
     const textures=new Set(), geometries=new Set();let texture=0,geometry=0;
@@ -325,17 +322,23 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   }
   const resident = () => [...templates.values()].reduce((a,v)=>({texture:a.texture+v.npcMemory.texture,geometry:a.geometry+v.npcMemory.geometry}),{texture:Math.ceil((canvas.width*canvas.height+riderCanvas.width*riderCanvas.height)*4*4/3),geometry:0});
   const templateKey = a => a.role.base + ':' + (a.preset?.look ?? 0) + ':' + (a.namedRef ? 1 : 0) + ':' + (a.useLite ? 1 : 0);
-  const sourceInUse=key=>actors.some(other=>templateKey(other)===key&&other.lod==='near')||[...riderActors.values(),...riderPassengers.values(),...trafficWalkers.values()].some(other=>templateKey(other)===key&&other.lod==='near');
+  const sourceInUse=key=>actors.some(other=>other.modelSourceKey===key&&other.model)||[...riderActors.values(),...riderPassengers.values(),...trafficWalkers.values()].some(other=>other.modelSourceKey===key&&other.model);
   async function requestBase(a) {
     const base = templateKey(a);
     if(templates.has(base)){const value=templates.get(base);templates.delete(base);templates.set(base,value);return;}
     if (fetching || failures.has(base)) return;
+    const startupRequest = !firstAssetAttempted;
+    firstAssetAttempted = true;
     if(memoryDeferred.has(base)){
       if(![...templates.keys()].some(key=>!sourceInUse(key)))return;
       memoryDeferred.delete(base);
     }
-    // One fetch/decode at a time, bounded resident sources. Kit remains visible on failure.
-    const cacheCap = [2,3,5,6][tier];
+    // One fetch/decode at a time, bounded resident sources.  A deferred source
+    // stays Meshy-only; it is never replaced with the procedural kit.
+    // Eight 2 MiB lite bases plus the tier-0 atlases fit in 24 MiB.  The old
+    // two-entry cap could permanently starve a third live rider identity even
+    // after the texture accounting was fixed; bytes remain the hard limit.
+    const cacheCap = [8,10,14,16][tier];
     if (templates.size >= cacheCap) {
       const unused = [...templates.keys()].find(key => !sourceInUse(key));
       if (!unused) return;
@@ -351,30 +354,42 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       gltf.npcMemory=templateBytes(gltf.scene);
       while(resident().texture+gltf.npcMemory.texture>memoryLimits[tier]){
         const unused=[...templates.keys()].find(key=>!sourceInUse(key));
-        if(!unused){disposeTemplate(gltf.scene);memoryDeferred.add(base);stats.memoryFallbacks=(stats.memoryFallbacks??0)+1;
-          console.warn('[npc4] texture budget exceeded; restoring legacy crowd');controller.setEnabled(false);return;}
+        if(!unused){disposeTemplate(gltf.scene);memoryDeferred.add(base);stats.memoryDeferred=(stats.memoryDeferred??0)+1;
+          console.warn('[npc4] texture budget exceeded; deferring Meshy source until a resident slot is free');return;}
         disposeTemplate(templates.get(unused).scene);templates.delete(unused);
       }
       templates.set(base, gltf); stats.modelLoads++;
     } catch (error) {
       failures.add(base); stats.modelFailures++;
-      // If the production asset host is unavailable, restore both old crowd
-      // batches and traffic walkers instead of leaving a kit-only N4 pilot.
-      console.warn('[npc4] model delivery failed; restoring legacy crowd', error);
-      controller.setEnabled(false);
+      if (startupRequest) {
+        // Only a startup delivery failure may select the legacy session.  Once
+        // Meshy has appeared, a later per-variant failure cannot change the
+        // character family while the player is moving through LOD boundaries.
+        sessionFallback = true;
+        stats.startupFallback = true;
+        console.warn('[npc4] startup Meshy delivery failed; keeping one legacy session fallback', error);
+        controller.setEnabled(false);
+      } else {
+        stats.runtimeAssetFailures = (stats.runtimeAssetFailures ?? 0) + 1;
+        console.warn('[npc4] Meshy variant unavailable; retaining the current N4 session', error);
+      }
     }
     finally { fetching = false; }
   }
-  function setModel(a) {
+  function setModel(a, lod = 'near') {
     if (a.model || !templates.has(templateKey(a))) return;
-    const source = templates.get(templateKey(a)), model = cloneRig(source.scene);
+    const source = templates.get(templateKey(a)), model = cloneRig(source.scene), lodGeometries = [];
+    // All 3D distances keep the complete source surface and skeleton.  The
+    // existing lite GLB is already simplified; dropping triangles is not LOD.
     const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
     if (!(size.y > .1)) return;
     const heights = { P1: 1.59, P2: 1.64, P3: 1.84, P4: 1.67, P5: 1.65, P6: 1.75, P7: 1.54, P8: 1.58 };
     const targetHeight=a.role.base==='P3'&&a.role.id!=='17'?1.73:heights[a.role.base]??1.7;
     const scale = targetHeight / size.y;
-    model.scale.multiplyScalar(scale); if(a.role.base==='P3' && a.role.id!=='17')model.scale.x*=.93; model.position.set(-((box.min.x + box.max.x) / 2) * scale, -box.min.y * scale, -((box.min.z + box.max.z) / 2) * scale);
+    model.scale.multiplyScalar(scale * (a.scale || 1)); if(a.role.base==='P3' && a.role.id!=='17')model.scale.x*=.93; model.position.set(-((box.min.x + box.max.x) / 2) * scale * (a.scale || 1), -box.min.y * scale * (a.scale || 1), -((box.min.z + box.max.z) / 2) * scale * (a.scale || 1));
     const group = new THREE.Group(); group.add(model); group.name = `${a.id}:mesh`; root.add(group); a.model = group;
+    a.modelSourceKey = templateKey(a);
+    a.meshFade = { value: 1 };
     a.modelBaseY = model.position.y;
     a.modelBones = {};
     model.traverse(o => {
@@ -407,7 +422,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     if(leftKind&&a.modelBones.handL){a.modelLeftProp=makeWorkProp(leftKind);a.modelLeftProp.scale.setScalar(1/scale);a.modelLeftProp.position.set(0,0,0);a.modelBones.handL.add(a.modelLeftProp);}
     // Small head-bone variation changes geometry silhouette without touching UV/skin weights.
     model.traverse(o => { if (o.isBone && /head/i.test(o.name)) { const f = a.namedRef ? 1.035 + ((a.preset?.identitySeed ?? 0) % 13) * .005 : a.preset?.face ? .97 : 1.03; a.faceRest = o.scale.clone(); a.faceFactor = f; o.scale.x *= f; o.scale.z *= 2 - f; } });
-    a.ownedGeometries = []; a.ownedMaterials = [];
+    a.ownedGeometries = lodGeometries; a.ownedMaterials = [];
     model.traverse(o => {
       if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex) return;
       const g = o.geometry.clone(), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
@@ -436,17 +451,75 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       });
       o.material = Array.isArray(o.material) ? materials : materials[0];
     });
+    // A complementary screen-door mask crossfades every model/prop material
+    // against its far atlas instance without changing transparency programs.
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      const materials = (Array.isArray(o.material) ? o.material : [o.material]).map(original => {
+        let material = original;
+        if (!a.ownedMaterials.includes(material)) { material=original.clone(); a.ownedMaterials.push(material); }
+        const compile=material.onBeforeCompile, cacheKey=material.customProgramCacheKey();
+        material.onBeforeCompile=shader=>{
+          compile.call(material,shader);
+          shader.uniforms.uNpcMeshFade=a.meshFade;
+          shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNpcMeshFade;').replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))) >= uNpcMeshFade) discard;');
+        };
+        material.customProgramCacheKey=()=>cacheKey+':npc4_dither_v1';
+        return material;
+      });
+      o.material=Array.isArray(o.material)?materials:materials[0];
+    });
     if (source.animations.length) {
       a.mixer = new THREE.AnimationMixer(model);
       a.clips = source.animations;
       playWorkClip(a);
     }
   }
+  // Every visible N4 LOD uses a clone of the same Meshy source.  The lite GLB
+  // is still the Meshy character (shared materials/pose), rather than the old
+  // pedestrian kit.  Far actors update less often to keep the frame budget.
+  function renderMeshyActor(a, lod, dt, time) {
+    if (sessionFallback) {
+      ensureRig(a);
+      a.rig.group.visible = true;
+      a.rig.group.position.set(a.x, a.y, a.z);
+      a.rig.group.rotation.y = a.yaw;
+      if (lod === 'near') a.rig.animate(dt, a.walking ? .65 : 0, time + Number(a.role.id));
+      return true;
+    }
+    // Keep one source variant for the actor across near/mid/far changes.  A
+    // quality switch that releases the old model before the new GLB arrives is
+    // the same visible fallback that this controller is designed to prevent.
+    // Authored lite surfaces bound crowd cost on all tiers.  Named actors keep
+    // the full source on tier 2/3.  This choice is fixed by identity, not LOD.
+    a.useLite ??= tier <= 1 || !a.namedRef;
+    // Near and mid share the same skinned Meshy actor.  Keeping that actor
+    // across the boundary preserves identity, clothing, and seated poses while
+    // the update interval supplies the cheaper mid-tier cadence.
+    requestBase(a); if (!a.model) setModel(a, lod); if (a.model) a.modelLod = lod;
+    if (!a.model) return false; // async source is still loading; never show a different family
+    const target = a.model;
+    target.visible = true;
+    target.position.set(a.x, a.y, a.z);
+    target.rotation.order = 'YZX';
+    target.rotation.set(0, a.yaw, a.lean || 0);
+    target.userData.hpLod = lod;
+    a.tick += dt;
+    const interval = lod === 'near' ? 1 / 30 : lod === 'mid' ? 1 / 12 : 1 / 5;
+    if (a.tick >= interval) {
+      if (a.mixer) { playWorkClip(a); a.mixer.update(a.tick); alignSoles(a); }
+      else if (lod === 'near') { a.rig?.animate(a.tick, a.walking ? .65 : 0, time + Number(a.role.id)); }
+      a.tick = 0;
+    }
+    if (a.modelBones?.head && a.faceRest) { a.modelBones.head.scale.copy(a.faceRest); a.modelBones.head.scale.x *= a.faceFactor; a.modelBones.head.scale.z *= 2 - a.faceFactor; }
+    if (a.sit) { const b=a.modelBones; for(const leg of [b.legL,b.legR])if(leg)leg.rotation.x=-1.35; for(const shin of [b.shinL,b.shinR])if(shin)shin.rotation.x=1.45; }
+    return true;
+  }
   let lastGlobalGreet = -Infinity,avoidAt=0;const crowdGrid=new Map();
   const cellKey=(x,z)=>Math.floor(x/2)+':'+Math.floor(z/2);
   function occupiedNow(x,z,self){const ix=Math.floor(x/2),iz=Math.floor(z/2);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const other of crowdGrid.get((ix+dx)+':'+(iz+dz))??[])if(other!==self&&Math.hypot(other.x-x,other.z-z)<1.4)return true;return false;}
 
-  const bikeNear=[12,16,20,24][tier],riderNearCap=[1,1,1,2][tier],bikeDraw=[170,170,230,260][tier];
+  const bikeNear=[12,16,20,24][tier],bikeDraw=[170,170,230,260][tier];
   const riderContactCache=new Map();
   const rideContact=(kind,passenger)=>{
     const key=`${kind}:${passenger?1:0}`;
@@ -461,10 +534,17 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     riderPrepAt=started+150;
     const p=camera.position??camera;
     const bikes=agents.filter(a=>a.type==='bike').map(a=>({a,d:Math.hypot(a.x-p.x,a.z-p.z)})).sort((a,b)=>a.d-b.d);
-    // Distance controls 3D versus atlas; the cap only controls GLB allocation.
+    // Distance controls 3D versus atlas; nearby people are always represented.
     chosenRiders=new Set(bikes.filter(v=>v.d<bikeNear+5).map(v=>v.a));
-    modelRiders=new Set([...chosenRiders].slice(0,riderNearCap));
-    for(const {a} of bikes){a.npc4Skinned=true;a.npc4RiderFar=!chosenRiders.has(a);}
+    // The cap limits animation work, not whether a nearby person exists.  All
+    // chosen riders receive a Meshy clone; pose updates are already throttled
+    // by ridePoseState and the shared source template keeps geometry resident.
+    modelRiders=new Set(chosenRiders);
+    const farMeshCap = [0, 2, 4, 8][tier];
+    for(const [index,{a}] of bikes.entries()){
+      a.npc4Skinned=true;a.npc4RiderFar=!chosenRiders.has(a);
+      a.npc4RiderModel = a.npc4RiderFar && index < chosenRiders.size + farMeshCap;
+    }
     stats.riderPrepMs=performance.now()-started;
   }
   function makeRider(agent,passenger=false){
@@ -529,15 +609,19 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       v.rotation.set(0,Math.atan2(p.x-v.position.x,p.z-v.position.z),0);v.scale.setScalar(1);v.updateMatrix();
       riderFar.setMatrixAt(nf,v.matrix);riderCells.setXY(nf,view,7-base);nf++;
     };
-    const nearPerson=(agent,passenger=false)=>{
+    const nearPerson=(agent,passenger=false,forceFarMeshy=false)=>{
       const map=passenger?riderPassengers:riderActors,a=map.get(agent)??makeRider(agent,passenger);
       seen.add(agent);a.x=agent.x;a.y=agent.y;a.z=agent.z;a.yaw=agent.h;
-      const cameraDistance=Math.hypot(agent.x-p.x,agent.z-p.z),lite=a.useLite?cameraDistance>10:cameraDistance>14;
-      if(tier>=2&&!!a.useLite!==lite){releaseActor(a,root);a.useLite=lite;}
-      ensureRig(a);
-      if(modelRiders.has(agent)){requestBase(a);setModel(a);}
-      else if(a.model){releaseActor(a,root);ensureRig(a);}
-      const target=a.model??a.rig.group;
+      const meshSession = !sessionFallback;
+      // Use the complete authored lite surface for every rider, including the
+      // overflow ring.  Sitting pose is frozen once and the bike transform
+      // follows every frame; approaching it never replaces the model.
+      a.useLite=true;
+      if (!meshSession) ensureRig(a);
+      if(modelRiders.has(agent)||forceFarMeshy){requestBase(a);setModel(a);}
+      else if(a.model){releaseActor(a,root);if(!meshSession)ensureRig(a);}
+      const target=a.model??a.rig?.group;
+      if(!target)return;
       target.position.set(agent.x,agent.y,agent.z);target.rotation.order='YZX';target.rotation.set(0,agent.h,agent.lean||0);
       let posed=false;
       if(a.model){
@@ -548,14 +632,22 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         else posed=true;
         a.model.visible=posed;if(posed)models++;
       }
-      a.rig.group.visible=!a.model||!posed;
-      if(a.rig.group.visible){a.rig.ride(true,{type:agent.kind,passenger,stopped:agent.v<.2});a.rig.group.position.copy(target.position);a.rig.group.rotation.copy(target.rotation);}
+      if(a.rig){a.rig.group.visible=!a.model||!posed;
+        if(a.rig.group.visible){a.rig.ride(true,{type:agent.kind,passenger,stopped:agent.v<.2});a.rig.group.position.copy(target.position);a.rig.group.rotation.copy(target.rotation);}}
       nn++;
     };
     for(const agent of agents){
       if(agent.type!=='bike'||!agent.npc4Skinned||Math.hypot(agent.x-player.x,agent.z-player.z)>bikeDraw)continue;
       if(agent.npc4RiderFar){
-        if(refreshFar){farPerson(agent);if((agent.opt|0)&1)farPerson(agent,true);}
+        if(agent.npc4RiderModel){
+          // Keep Meshy riders alive between the 66 ms atlas refreshes and move
+          // their parent with the bike every frame.  Cleanup must see both the
+          // rider and passenger on those skipped refreshes.
+          nearPerson(agent,false,true);
+          if((agent.opt|0)&1)nearPerson(agent,true,true);
+        } else if(refreshFar){
+          farPerson(agent);if((agent.opt|0)&1)farPerson(agent,true);
+        }
       }else if(chosenRiders.has(agent)){
         nearPerson(agent);if((agent.opt|0)&1)nearPerson(agent,true);
       }
@@ -589,30 +681,15 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       if(lod==='near'&&stats.near+near>=budget.near)lod='mid';
       if(lod==='mid'&&stats.mid+mid>=budget.mid)lod='far';
       if(lod==='far'&&stats.far+distant>=budget.far)lod='hidden';
-      if(lod!==a.lod&&lod!=='near')releaseActor(a,root);
+      if(lod==='hidden') releaseActor(a,root);
       a.lod=lod;
-      if(lod==='near'){
-        ensureRig(a);requestBase(a);setModel(a);
-        const target=a.model??a.rig.group;target.visible=true;target.position.set(a.x,a.y,a.z);target.rotation.y=a.yaw;
-        if(a.model){a.rig.group.visible=false;a.tick+=dt;if(a.tick>=1/30){a.mixer?.update(a.tick);alignSoles(a);a.tick=0;}}
-        else{a.rig.group.visible=true;a.rig.animate(dt,.65,time+Number(a.role.id));}
-        near++;
-      }else if(lod==='mid'){
-        v.position.set(a.x,a.y,a.z);v.rotation.set(0,a.yaw,0);v.scale.setScalar(a.scale);v.updateMatrix();walkerMid.setMatrixAt(mid,v.matrix);
-        col.setHex(SHIRTS[a.preset.outfit]);walkerMid.setColorAt(mid,col);
-        walkerAttrs.aShirt.setXYZ(mid,col.r,col.g,col.b);walkerAttrs.aShirt2.setXYZ(mid,.25,.31,.36);
-        walkerAttrs.aOpt.setX(mid,0);walkerAttrs.aPhase.setX(mid,agent.wph??time*6);walkerAttrs.aWalk.setX(mid,agent.wamp??.7);mid++;
-      }else if(lod==='far'){
-        v.position.set(a.x,a.y,a.z);v.rotation.set(0,Math.atan2(p.x-a.x,p.z-a.z),0);v.scale.setScalar(a.scale);v.updateMatrix();
-        walkerFar.setMatrixAt(distant,v.matrix);const rel=Math.atan2(p.x-a.x,p.z-a.z)-a.yaw;
-        walkerCells.setXY(distant,((Math.round(rel/(Math.PI/4))%8)+8)%8+(Math.floor(time*3)%2)*8,7-(Number(a.role.base.slice(1))-1));distant++;
-      }
+      if(lod==='near') { if (renderMeshyActor(a,lod,dt,time)) near++; }
+      else if(lod==='mid') { if (renderMeshyActor(a,lod,dt,time)) mid++; }
+      else if(lod==='far') { if (renderMeshyActor(a,lod,dt,time)) distant++; }
     }
     for(const [agent,a] of trafficWalkers)if(!seen.has(agent)){releaseActor(a,root);trafficWalkers.delete(agent);}
-    walkerMid.count=mid;walkerFar.count=distant;walkerMid.instanceMatrix.needsUpdate=true;walkerFar.instanceMatrix.needsUpdate=true;
-    if(walkerMid.instanceColor)walkerMid.instanceColor.needsUpdate=true;walkerCells.needsUpdate=true;for(const at of Object.values(walkerAttrs))at.needsUpdate=true;
     stats.trafficWalkNear=near;stats.trafficWalkMid=mid;stats.trafficWalkFar=distant;
-    stats.oldWalkers=0;stats.active=stats.total+near+mid+distant;
+    stats.oldWalkers=0;stats.active=stats.total+near+mid+distant;stats.walkerSource=sessionFallback?'legacy-session':'meshy';
     stats.trafficWalkCpuMs=performance.now()-started;
   }
 
@@ -643,10 +720,20 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     if(time>=avoidAt){avoidAt=time+.1;crowdGrid.clear();for(const a of pool)if(a.open){const key=cellKey(a.x,a.z),list=crowdGrid.get(key)??[];list.push(a);crowdGrid.set(key,list);}}
     const candidates = pool.filter(a => a.open && (a.interactingNow||a.inView&&a.camDist < (tier === 0 ? 84 : 144)))
       .sort((a, b) => Number(b.interactingNow)-Number(a.interactingNow)||Number(!!b.namedRef) - Number(!!a.namedRef) || a.camDist - b.camDist).slice(0, budget.total-walkerReserve);
-    const selected = new Set(candidates); let nn = 0, nm = 0, nf = 0;
+    const selected = new Set(candidates); let nn = 0, nm = 0, nf = 0, atlasCount = 0;
+    const drawAtlas=(a,alpha)=>{
+      if(alpha<=0||atlasCount>=budget.total)return;
+      v.position.set(a.x,a.y,a.z);v.rotation.set(0,Math.atan2(viewPos.x-a.x,viewPos.z-a.z),0);v.scale.setScalar(a.scale);v.updateMatrix();far.setMatrixAt(atlasCount,v.matrix);
+      const relative=Math.atan2(viewPos.x-a.x,viewPos.z-a.z)-a.yaw,view=((Math.round(relative/(Math.PI/4))%8)+8)%8;
+      atlasCells.setXY(atlasCount,view+(a.walking?(Math.floor(time*3)%2)*8:0),7-(Number(a.role.base.slice(1))-1));atlasAlpha.setX(atlasCount,alpha);atlasCount++;
+    };
+    // Bound the high-frequency animation ring; overflow keeps the same Meshy
+    // skin and identity with the slower mid animation cadence.
+    const nearMeshCap = [2, 3, 5, 7][tier];
     const ordered=interacting?[...pool].sort((a,b)=>Number(b.interactingNow)-Number(a.interactingNow)):pool;
     for (const a of ordered) {
       let lod = selected.has(a) ? a.interactingNow?'near':chooseLOD(a.camDist, a.lod, tier) : 'hidden';
+      if (lod === 'near' && nn >= nearMeshCap && !a.interactingNow) lod = 'mid';
       if (lod === 'near' && nn >= budget.near) lod = 'mid';
       if (lod === 'mid' && nm >= budget.mid) lod = 'far';
       if (lod === 'far' && nf >= budget.far) lod = 'hidden';
@@ -659,7 +746,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         a.namedRef.sprite.position.y = a.y + 2.2;
       }
       if (a.model) a.model.visible = false;
-      if (lod !== 'near' && (a.rig || a.model)) releaseActor(a, root);
+      if (lod === 'hidden' && (a.rig || a.model)) releaseActor(a, root);
       if (lod === 'hidden') { a.walking=false; a.state = a.open ? 'COMMUTE' : 'OFF_SHIFT'; continue; }
       const aiStep = lod === 'near' ? .2 : lod === 'mid' ? 1 : 5;
       if (time >= a.aiAt) {
@@ -698,58 +785,49 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         if((a.x!==previousX||a.z!==previousZ)&&(occupiedNow(a.x,a.z,a)||(a.yieldTarget||a.returningToRoute)&&!safeNpcPoint(a.x,a.z,{...safety,occupied:reservations.filter(p=>p!==a.home)}))){a.x=previousX;a.z=previousZ;a.walking=false;a.state='BREAK';}
         a.y=world.footSurfaceY(a.x,a.z,world.groundHeight(a.x,a.z));
       }
-      if (lod === 'near') {
-        ensureRig(a); requestBase(a); setModel(a);
-        if(a.role.loop==='guitar'&&!a.station){a.station=makeWorkProp('seat');a.station.position.set(a.home.x,a.y,a.home.z);a.station.rotation.y=a.yaw;root.add(a.station);}
-        const target = a.model ?? a.rig.group;
-        if (a.borrowedRig) a.rig.mesh.visible = !a.model;
-        target.visible = true; target.position.set(a.x, a.y, a.z); target.rotation.y = a.yaw;
-        a.tick += dt;
-        if (a.tick >= 1 / 30) {
-          if (a.mixer) { playWorkClip(a); a.mixer.update(a.tick); if (!a.usingWorkClip) workPose(a, time); if(a.modelBones.head && a.faceRest){a.modelBones.head.scale.copy(a.faceRest);a.modelBones.head.scale.x*=a.faceFactor;a.modelBones.head.scale.z*=2-a.faceFactor;} }
-          else { a.rig.animate(a.tick, a.walking ? .65 : 0, time + Number(a.role.id)); workPose(a, time); }
-          if(a.twoHandProp&&a.modelProp&&a.modelBones?.handL&&a.modelBones?.handR){a.model.updateMatrixWorld(true);a.contactL??=new THREE.Vector3();a.contactR??=new THREE.Vector3();a.modelBones.handL.getWorldPosition(a.contactL);a.modelBones.handR.getWorldPosition(a.contactR);a.contactL.add(a.contactR).multiplyScalar(.5);a.model.worldToLocal(a.contactL);a.modelProp.position.copy(a.contactL);}
-          const head=a.model?a.modelBones?.head:a.rig.head;if(head&&Number.isFinite(a.headYaw))head.rotation.y=a.headYaw;
-          if (a.model) {
-            if (a.sit) {
-              const b = a.modelBones;
-              for (const leg of [b.legL, b.legR]) if (leg) leg.rotation.x = -1.35;
-              for (const shin of [b.shinL, b.shinR]) if (shin) shin.rotation.x = 1.45;
-              a.model.children[0].position.y = a.modelBaseY - .36;
-            } else alignSoles(a);
-          }
-          a.tick = 0;
+      const previousLod = a.renderedLod;
+      if (a.meshWeight === undefined) a.meshWeight = lod === 'far' || previousLod === 'far' ? 0 : 1;
+      a.renderedLod = lod;
+      if (lod === 'near' || lod === 'mid') {
+        if(a.role.loop==='guitar'&&!a.station&&sessionFallback){a.station=makeWorkProp('seat');a.station.position.set(a.home.x,a.y,a.home.z);a.station.rotation.y=a.yaw;root.add(a.station);}
+        const ready=renderMeshyActor(a,lod,dt,time);
+        if (ready) {
+          if (a.borrowedRig) a.rig.mesh.visible = sessionFallback && !a.model;
+          if (lod === 'near') nn++; else if (lod === 'mid') nm++; else nf++;
         }
-        nn++;
-      } else {
-        v.position.set(a.x, a.y, a.z); v.rotation.set(0, lod === 'far' ? Math.atan2(viewPos.x - a.x, viewPos.z - a.z) : a.yaw, 0); v.scale.setScalar(a.scale); v.updateMatrix();
-        if (lod === 'mid') {
-          middle.setMatrixAt(nm, v.matrix); col.setHex(SHIRTS[Number(a.role.id) % 4]); middle.setColorAt(nm, col);
-          attrs.aShirt.setXYZ(nm, col.r, col.g, col.b); attrs.aShirt2.setXYZ(nm, .25, .31, .36);
-          attrs.aOpt.setX(nm, a.sit ? optWord([OPT.SIT], 0) : 0); attrs.aPhase.setX(nm, Math.floor(time * 12) / 12 * 6 + Number(a.role.id)); attrs.aWalk.setX(nm, a.walking ? .7 : 0); nm++;
-        } else {
-          far.setMatrixAt(nf,v.matrix);
-          if(time>=(a.atlasAt??0)){const relative=Math.atan2(viewPos.x-a.x,viewPos.z-a.z)-a.yaw;
-            const view=((Math.round(relative/(Math.PI/4))%8)+8)%8;
-            const moving=['COMMUTE','LEAVE'].includes(a.state)||['run','student','patrol','deliver'].includes(a.role.loop);
-            a.atlasView=view+(moving?(Math.floor(time*3)%2)*8:0);a.atlasAt=time+1/3;
-          }
-          atlasCells.setXY(nf,a.atlasView??0,7-(Number(a.role.base.slice(1))-1));nf++;
+        if(!sessionFallback){
+          // Do not retire the atlas on return until the identity's GLB is
+          // ready.  Reversing direction simply reverses the same fade weight.
+          if(ready)a.meshWeight=Math.min(1,a.meshWeight+Math.max(0,dt)/.18);
+          if(a.meshFade)a.meshFade.value=a.meshWeight;
+          if(a.meshWeight<1)drawAtlas(a,1-a.meshWeight);
         }
+      } else if (lod === 'far' && !sessionFallback) {
+        a.meshWeight=a.model?Math.max(0,a.meshWeight-Math.max(0,dt)/.18):0;
+        drawAtlas(a,1-a.meshWeight);
+        if (a.model) {
+          a.model.visible=a.meshWeight>0;a.model.position.set(a.x,a.y,a.z);a.model.rotation.set(0,a.yaw,0);
+          a.meshFade.value=a.meshWeight;
+          if (a.meshWeight <= 0) releaseActor(a, root);
+        }
+        nf++;
+      } else if (sessionFallback && lod === 'far') {
+        if (renderMeshyActor(a,'near',dt,time)) { if(lod==='mid')nm++; else nf++; }
       }
     }
-    middle.count = nm; far.count = nf;atlasCells.needsUpdate=true;
-    for (const mesh of [middle, far]) { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
-    for (const at of Object.values(attrs)) at.needsUpdate = true;
+    far.count = atlasCount; atlasCells.needsUpdate=true; atlasAlpha.needsUpdate=true;far.instanceMatrix.needsUpdate=true;
     previousActive=new Set(pool.filter(a=>a.lod!=='hidden'));
     const states={};for(const a of pool)states[a.state]=(states[a.state]??0)+1;
     Object.assign(stats, { near: nn, mid: nm, far: nf, active: nn + nm + nf, named: candidates.filter(a => a.namedRef && a.lod !== 'hidden').length, total: nn + nm + nf,
       cpuMs: 0, residentTextureBytes: resident().texture, residentSourceGeometryBytes: resident().geometry, residentTextureLimit: memoryLimits[tier], residentBases: templates.size, sourceModels: pool.filter(a => a.model).length, activityRoutes: routeCount, walking: pool.filter(a=>a.walking).length,
-      trianglesMid: geometry.index ? geometry.index.count / 3 : geometry.attributes.position.count / 3,
+      trianglesMid: [...templates.values()][0]?.scene ? (()=>{let n=0;[...templates.values()][0].scene.traverse(o=>{if(o.isMesh)n+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});return n;})() : 0,
       streetlifeExcluded: false, states });
     stats.cpuMs = performance.now() - started;
+    stats.sessionMode = sessionFallback ? 'legacy-startup' : 'meshy-single-source';
   }
   const controller = { update, prepareRiders, updateRiders, updateTrafficWalkers, walkerReserve, isEnabled:()=>enabled, stats: () => ({ ...stats, enabled }), actors, catalog, budget,
+    reportFault(error) { stats.runtimeFaults = (stats.runtimeFaults ?? 0) + 1; if (stats.runtimeFaults < 3) console.warn('[npc4] retained session after visual fault', error); return stats.runtimeFaults; },
+    setNight(value) { const night = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0; farMaterial.userData.hpNight = night; riderMaterial.userData.hpNight = night; for (const shader of atlasShaders) if (shader.uniforms.uNpcAtlasNight) shader.uniforms.uNpcAtlasNight.value = night; return night; },
     setEnabled(value) { enabled = !!value; root.visible = enabled;
       for (const p of staticPeople) p.mesh.layers.mask = enabled && authored.length ? 1 << 31 : p.layers;
       for (const a of actors) if (a.namedRef && !enabled) { a.rig.mesh.visible = true; a.namedRef.sprite.visible = a.namedRef.data.active !== false;
@@ -759,7 +837,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     check() { const invalid = actors.filter(a => !a.namedRef && !safeNpcPoint(a.x, a.z, { ...safety, occupied: reservations.filter(p => p !== a.home) }));
       return { actors: actors.length, invalid: invalid.map(a => a.id), overCap: stats.active > budget.total, enabled,
         anchors: Object.fromEntries([...new Set(actors.filter(a => !a.namedRef).map(a => a.anchorId))].map(id => [id, actors.filter(a => a.anchorId === id).length])), ...stats }; },
-    dispose() { dead = true; for (const p of staticPeople) p.mesh.layers.mask = p.layers; for (const a of actors) releaseActor(a, root); for(const a of riderActors.values())releaseActor(a,root);for(const a of riderPassengers.values())releaseActor(a,root);for(const a of trafficWalkers.values())releaseActor(a,root);scene.remove(root); geometry.dispose(); middle.material.dispose(); walkerMidGeometry.dispose();walkerMid.material.dispose();walkerFarGeometry.dispose();far.geometry.dispose(); far.material.dispose(); atlas.dispose(); riderGeometry.dispose();riderMaterial.dispose();riderTexture.dispose();for (const x of templates.values()) disposeTemplate(x.scene); } };
+    dispose() { dead = true; for (const p of staticPeople) p.mesh.layers.mask = p.layers; for (const a of actors) releaseActor(a, root); for(const a of riderActors.values())releaseActor(a,root);for(const a of riderPassengers.values())releaseActor(a,root);for(const a of trafficWalkers.values())releaseActor(a,root);scene.remove(root); far.geometry.dispose(); far.material.dispose(); atlas.dispose(); riderGeometry.dispose();riderMaterial.dispose();riderTexture.dispose();for (const x of templates.values()) disposeTemplate(x.scene); } };
   // Commit the visual swap only after all N4 objects are constructed. A boot
   // exception leaves the original street batches visible for main's catch.
   scene.add(root);
@@ -768,7 +846,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
 }
 function releaseActor(a, root) {
   a.ridePoseState=null;a.rideRest=null;
-  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); root.remove(a.model); a.model = null; a.mixer = null; a.clip = null; }
+  a.modelSourceKey=null;a.meshFade=null;
+  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
   if (a.rig && !a.borrowedRig) { root.remove(a.rig.group); a.rig.mesh.geometry.dispose(); a.rig.mesh.skeleton.dispose(); a.rig.blob?.geometry.dispose(); a.rig.blob?.material.dispose(); a.rig = null; }
   if (a.prop) { disposeTemplate(a.prop); a.prop = null; }
   if (a.modelProp) { disposeTemplate(a.modelProp); a.modelProp = null; }
