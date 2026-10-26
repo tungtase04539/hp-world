@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { missionDefinitions, disciplineDefinitions } from '../../../../../content/talent/group/catalog.js';
 import { rankFor, partyRank } from '../../../../../js/talent/group/rank.js';
 import { validStepEvidence } from './evidence.js';
+import {groupStepPlan} from './authority.js';
 export { createGroupStore } from './store.js';
 export { createGroupTalentAdapter } from './talents.js';
 export { missionDefinitions, disciplineDefinitions, rankFor };
@@ -14,10 +15,14 @@ const need = (d,k) => { check(typeof d?.[k]==='function','service_unavailable',5
 const actions = ['ready','assign','perform','checkpoint','finish'];
 export function publicGroup(s) {
   const step=s.catalogSnapshot.steps[s.steps.length];
+  const plan=step?groupStepPlan(s,step):null;
+  if(plan?.clue){delete plan.answer;plan.route=plan.route.slice(0,1);}
   return {id:s.id,instanceId:s.id,missionId:s.definitionId,catalogVersion:s.catalogVersion,revision:s.revision,
     state:s.state,ownerId:s.ownerId,practice:s.practice,variant:s.variant??null,variantChoice:s.variantChoice??null,
     fullRoles:s.fullRoles??false,rank:s.roster?.rank??null,startedAt:s.startedAt??null,endedAt:s.endedAt??null,
     replacementUntil:s.replacementUntil??null,nextStepId:step?.id??null,nextRoleId:step?(s.stepRoles?.[step.id]??step.roleId):null,
+    stepProgress:s.stepProgress??null,
+    stepPlan:plan,
     members:s.members.map(m=>({accountId:m.accountId,roleId:m.roleId,ready:m.ready,leftAt:m.leftAt??null}))};
 }
 function withApex(modifiers,snapshot) {
@@ -154,11 +159,13 @@ export function createGroupModule(deps={}) {
         check(actionId===(step.kind==='checkpoint'?'checkpoint':'perform'));
         const position=await need(deps.positions,'accepted')(q,id);
         check(position && now()-position.at>=0 && now()-position.at<=2500,'not_eligible',403);
-        if(step.kind==='photo') check(payload.photoId&&await need(deps.photos,'ownsInGame')(q,id,payload.photoId),'not_eligible',403);
+        if(step.kind==='photo'&&payload.photoId) check(await need(deps.photos,'ownsInGame')(q,id,payload.photoId),'not_eligible',403);
         // Authority checks routes/epochs, recipe, ordered timing, quantities and original media.
         // Evidence is returned only by trusted service; payload cannot supply completion.
         const fact=await need(deps.authority,'step')(q,{instance:clone(s),step:clone(step),accountId:id,npc,payload:clone(payload),position,receivedAt:now()});
         check(fact?.verified===true&&typeof fact.sourceId==='string'&&fact.sourceId.startsWith('talent_group:')&&fact.sourceId.length<=160&&!s.steps.some(v=>v.sourceId===fact.sourceId),'not_eligible',403);
+        if(fact.authorityState)s.authorityState=clone(fact.authorityState);
+        if(fact.pending===true){s.stepProgress=clone(fact.progress);s.revision++;await save(q,s);return publicGroup(s);}
         check(validStepEvidence(step,fact,position,{npc}),'not_eligible',403);
         if(step.kind==='inventory') {
           check(Array.isArray(fact.items)&&fact.items.length>0,'service_unavailable',503);
@@ -172,7 +179,7 @@ export function createGroupModule(deps={}) {
             r.consumed=true;
           }
         }
-        s.steps.push({stepId:step.id,accountId:id,sourceId:fact.sourceId,at:now()});
+        s.steps.push({stepId:step.id,accountId:id,sourceId:fact.sourceId,at:now(),...(fact.photoId?{photoId:fact.photoId}:{})});s.stepProgress=null;
       }
     }
     s.revision++;await save(q,s);return publicGroup(s);
@@ -193,6 +200,8 @@ export function createGroupModule(deps={}) {
     const facts=await need(deps.authority,'completion')(q,clone(s));
     check(Array.isArray(facts)&&facts.length===s.members.length,'service_unavailable',503);
     s.state='settling';
+    // Persist the exact source intervals before CORE verifies/awards them in q.
+    s.authorityCompletions=clone(facts).map(f=>({...f,bonusPct:s.practice?0:groupBonusPct(s.members.map(member=>({accountId:member.accountId,roleId:member.roleId,verified:facts.some(v=>v.accountId===member.accountId&&v.activeSeconds>0),clubId:member.clubAtStart?.id,clubJoinedAt:member.clubAtStart?.joinedAt})),f.accountId,{fullRoles:s.fullRoles,startedAt:s.startedAt})}));await save(q,s);
     for(const r of s.reservations??[])if(!r.consumed) {
       await need(deps.inventory,'consume')(q,r.accountId,r.reservationId,`completion:${s.id}`);r.consumed=true;
     }
@@ -221,6 +230,12 @@ export function createGroupModule(deps={}) {
   }
   async function maintenance(q,{instanceId}) {
     const s=clone(await need(deps.instances,'load')(q,instanceId));if(!s||s.state!=='active')return;
+    if(now()-s.startedAt>s.catalogSnapshot.durationMs+600000){
+      s.state='expired';s.endedAt=now();s.revision++;
+      for(const r of s.reservations??[])if(!r.consumed&&!r.released){await need(deps.inventory,'release')(q,r.accountId,r.reservationId,`expire:${s.id}`);r.released=true;}
+      for(const m of s.members)await need(deps.instances,'release')(q,m.accountId,s.id);
+      await save(q,s);return;
+    }
     let changed=false;
     for(const m of s.members.filter(m=>!m.leftAt)) {
       const position=await need(deps.positions,'accepted')(q,m.accountId);

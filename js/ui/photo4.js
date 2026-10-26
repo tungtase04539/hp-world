@@ -5,9 +5,11 @@ import { CONTENT4_COSMETICS } from '../shared/content4.js';
 import { rememberPhoto } from './tour-photos.js';
 
 // Camera always stays within a 12 m sphere around the live authoritative avatar.
-// No position/quest evidence is produced by photography.
+// GROUP uploads bind a server-issued capture ticket; the renderer supplies no
+// movement/quest position evidence.
 export function createPhotoMode({ ctx, entitlements, lang }) {
-  let tourTag = false, landmarkId;
+  let tourTag = false, landmarkId, firstPerson = false;
+  let groupCapture=null;
   const root = document.createElement('section'); root.className = 'd4-photo pc-kit pc-panel pc-glass'; root.hidden = true;
   root.setAttribute('aria-label','Phố Cảng'); document.body.append(root);
   let active = false, yaw = 0, pitch = .12, distance = 7, filter = 'none', frame = '', selectedTitle = '', pending = false, generation = 0;
@@ -25,9 +27,11 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   function render() {
     root.replaceChildren();button(tr('Quay lại · Esc','Back · Esc'),'back',hide);
     const heading=document.createElement('h2');heading.textContent=tr('Chụp ảnh Phố Cảng','Phố Cảng photography');root.append(heading);
-    field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
-    field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
-    field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
+    if(!firstPerson){
+      field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
+      field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
+      field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
+    }
     const l=document.createElement('label');l.className='pc-field';l.textContent=tr('Bộ lọc nhẹ','Gentle filter');const s=document.createElement('select');s.className='pc-input';
     for(const [v,name] of [['none',tr('Tự nhiên','Natural')],['warm',tr('Ấm nhẹ','Warm')],['soft',tr('Dịu','Soft')]]){const o=document.createElement('option');o.value=v;o.textContent=name;s.append(o);}s.value=filter;s.onchange=()=>{filter=s.value;document.body.style.setProperty('--d4-photo-filter',filters[filter]);};l.append(s);root.append(l);
     const tourLabel=document.createElement('label');tourLabel.className='pc-field';tourLabel.textContent=tr('Ảnh chuyến làm quen','Tour photo');const tourCheck=document.createElement('input');tourCheck.type='checkbox';tourCheck.checked=tourTag;tourCheck.onchange=()=>tourTag=tourCheck.checked;tourLabel.append(tourCheck);root.append(tourLabel);
@@ -39,7 +43,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
     button(tr('Lưu ảnh có chữ ký Phố Cảng','Save signed Phố Cảng photo'),'camera',()=>{pending=true;status.textContent=tr('Đang lưu…','Saving…');});root.append(status);
   }
   const offFrame=on('frame',()=>{
-    if(!active)return;const p=ctx.pState.pos;
+    if(!active)return;if(firstPerson){camera.aspect=ctx.renderer.domElement.width/ctx.renderer.domElement.height;camera.updateProjectionMatrix();return;}const p=ctx.pState.pos;
     const dx=Math.sin(yaw)*Math.cos(pitch)*distance,dy=Math.sin(pitch)*distance,dz=Math.cos(yaw)*Math.cos(pitch)*distance;
     camera.position.set(p.x+dx,p.y+1.7+dy,p.z+dz);
     // The public surface is a floor, never an invitation to move through it.
@@ -57,10 +61,18 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
       g.fillStyle=color('deep');g.fillRect(0,canvas.height-size*2.8-margin,canvas.width,size*2.8+margin);g.fillStyle=color('cream');g.font=`600 ${size}px "Be Vietnam Pro", sans-serif`;g.fillText('Phố Cảng',margin,canvas.height-margin-size*1.2);
       if(selectedTitle&&entitlements().includes(selectedTitle)){g.font=`${size*.6}px "Be Vietnam Pro", sans-serif`;g.fillText(titleName(selectedTitle),margin,canvas.height-margin-size*.3,canvas.width-2*margin);}
       if(frame&&entitlements().includes(frame)){g.strokeStyle=color(frame==='d4_frame_leaf'?'success':'sun');g.lineWidth=Math.max(4,margin*.3);g.strokeRect(margin*.5,margin*.5,canvas.width-margin,canvas.height-margin);if(frame==='d4_frame_window'){g.beginPath();g.moveTo(canvas.width/2,margin*.5);g.lineTo(canvas.width/2,margin*2);g.stroke();}if(frame==='d4_frame_notebook'){g.setLineDash([6,8]);g.strokeRect(margin,margin,canvas.width-2*margin,canvas.height-2*margin);}}
-      canvas.toBlob(blob=>{if(!blob||!active||generation!==epoch)return;rememberPhoto(blob,{tags,landmarkId:photoLandmark});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Pho-Cang-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();ctx.resident?.signal('photo:saved');setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=tr('Ảnh đã lưu.','Photo saved.');},'image/png');
+      const capture=groupCapture;
+      canvas.toBlob(async blob=>{if(!blob||!active||generation!==epoch)return;rememberPhoto(blob,{tags,landmarkId:photoLandmark});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Pho-Cang-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();ctx.resident?.signal('photo:saved');setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=tr('Ảnh đã lưu.','Photo saved.');
+        if(capture)try {
+          const thumb=document.createElement('canvas');thumb.width=384;thumb.height=216;thumb.getContext('2d').drawImage(canvas,0,0,384,216);
+          const result=await ctx.net.platform('photos','POST',{image:thumb.toDataURL('image/webp',.7),groupCapture:capture});
+          if(!result.ok||!result.data?.id)throw Error('photo_upload');
+          window.dispatchEvent(new CustomEvent('hp3d:talent-group-photo',{detail:{instanceId:capture.instanceId,photoId:result.data.id}}));
+        }catch{if(active&&generation===epoch)status.textContent=tr('Ảnh đã lưu tại máy; chưa gửi được cho nhóm. Hãy thử lại.','Photo saved locally; could not send it to the group. Please retry.');}
+      },'image/png');
     }catch{status.textContent=tr('Chưa lưu được ảnh. Hãy thử lại.','Could not save. Please try again.');}
   });
   function hide(){active=false;pending=false;generation++;ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');ctx.releaseKeys?.();}
   const key=e=>{if(active&&e.key==='Escape'){e.preventDefault();hide();}};document.addEventListener('keydown',key);
-  return {show(options={}){options={...ctx.tourPhoto,...options};tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
+  return {show(options={}){options={...ctx.tourPhoto,...options};groupCapture=options.groupCapture?{instanceId:options.groupCapture.instanceId,captureId:options.groupCapture.captureId}:null;tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;firstPerson=!!ctx.fpv?.selected;if(firstPerson){ctx.fpv.copyEyeCamera(camera);camera.userData.fpv=true;}else camera.userData.fpv=false;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
 }

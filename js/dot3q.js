@@ -50,7 +50,7 @@ export async function init(ctx) {
   const playLandmarks = ctx.signs.map(s => s.lm);
   const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
   let book, story, photo;
-  async function openPhoto() {
+  async function openPhoto(options={}) {
     try {
       // Online catalogs omit already claimed achievements; load their public
       // labels so owned titles never degrade to internal IDs in the photo UI.
@@ -64,7 +64,7 @@ export async function init(ctx) {
         photo = createPhotoMode({ ctx, lang: () => lang, entitlements: () => online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements });
       }
       const tourPhoto=ctx.tourPhoto;
-      menu.hidden = true; book?.hide(); story?.hide({keepTour:!!tourPhoto}); photo.show(tourPhoto);
+      menu.hidden = true; book?.hide(); story?.hide({keepTour:!!tourPhoto}); photo.show({...tourPhoto,...options});
     } catch (_) { ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
   }
   ctx.openPhoto = openPhoto;

@@ -47,13 +47,14 @@ export function mountGroupSession(container,{instance,accountId,lang='vi',solo=f
   const heading=document.createElement('h3');heading.textContent=def.name[language];root.append(heading,status);
   const terminal=['completed','cancelled','expired'].includes(instance.state);
   async function submit(kind,payload) {
-    if(pending||destroyed||solo||terminal)return;
+    if(pending||solo||terminal||(destroyed&&!selectingPhoto))return;
     pending=true;buttons.forEach(b=>b.disabled=true);
     try {
       if(typeof sendIntent!=='function')throw Object.assign(Error('service_unavailable'),{code:'service_unavailable'});
       const result=await sendIntent(kind,{instanceId,...payload});
       if(result?.ok!==true)throw Object.assign(Error(result?.code??'service_unavailable'),{code:result?.code??'service_unavailable'});
       if(!destroyed)onResult(result);
+      return result;
     }catch(error){if(!destroyed){status.textContent=errorText(error,language);onError(error);}}
     finally{pending=false;if(!destroyed)buttons.forEach(b=>b.disabled=solo||terminal);}
   }
@@ -94,16 +95,43 @@ export function mountGroupSession(container,{instance,accountId,lang='vi',solo=f
       const step=Object.hasOwn(instance,'nextStepId')?def.steps.find(s=>s.id===instance.nextStepId):def.steps[instance.steps?.length??0];
       if(step) {
         const hint=document.createElement('p');hint.textContent=step.text[language];root.append(hint);
+        const plan=instance.stepPlan??{};
+        const progress=instance.stepProgress??{};
+        if(progress.nextTarget||plan.nextTarget||plan.anchor){
+          const target=progress.nextTarget??plan.nextTarget??plan.anchor;
+          const targetText=target?.id?` · ${target.id}`:'';
+          const targetHint=document.createElement('small');targetHint.textContent=language==='en'?`Target${targetText}`:`Đích${targetText}`;root.append(targetHint);
+        }
+        if(progress.targetAt){
+          const timing=document.createElement('small');
+          const seconds=Math.max(0,Math.round((progress.targetAt-(instance.serverNow??Date.now()))/1000));
+          timing.textContent=language==='en'?`Timing window · ${seconds}s`:`Nhịp theo máy chủ · ${seconds}s`;root.append(timing);
+        }
         const roleId=instance.nextRoleId??instance.stepRoles?.[step.id]??step.roleId;
         const npc=instance.practice&&!members.some(m=>m.roleId===roleId);
         if(me.roleId===roleId||owner&&npc)button(root,step.kind==='checkpoint'?'checkpoint':'perform',async()=>{
           if(pending||selectingPhoto||destroyed)return;
           const payload={stepId:step.id};
+          const target=progress.nextTarget??plan.nextTarget??plan.anchor??plan.route?.[0];
+          if(target?.id)payload.targetId=target.id;
+          const nextOption=progress.nextOptionId;
+          if(nextOption)payload.optionId=nextOption;
+          else if(step.kind==='checkpoint'&&plan.route?.[0]?.id)payload.targetId=plan.route[0].id;
+          else if(step.kind!=='checkpoint')payload.optionId='begin';
           if(step.kind==='photo'){
             selectingPhoto=true;
             try {
               if(typeof selectPhoto!=='function')throw Object.assign(Error('service_unavailable'),{code:'service_unavailable'});
-              const photoId=await selectPhoto();if(!photoId||destroyed)return;payload.photoId=photoId;
+              // A photo step is a two-phase authority flow: first obtain a
+              // server ticket, then open D4 with that ticket and submit the
+              // returned in-game photo id.
+              const prepared=await submit('group_action',{actionId:'perform',payload:{...payload,optionId:'capture'}});
+              const ticket=prepared?.result?.stepProgress?.captureId;
+              if(!ticket)throw Object.assign(Error('service_unavailable'),{code:'service_unavailable'});
+              const photoId=await selectPhoto({instanceId,captureId:ticket});
+              if(!photoId)return;
+              await submit('group_action',{actionId:'perform',payload:{stepId:step.id,photoId}});
+              return;
             }catch(error){if(!destroyed){status.textContent=text('service_unavailable');onError(error);}return;}
             finally{selectingPhoto=false;}
           }
