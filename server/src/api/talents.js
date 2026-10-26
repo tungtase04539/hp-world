@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {ledger} from '../game/quest3_store.js';
 import {createKeyedLimiter,ipKey} from '../game/ratelimit.js';
 import {uuid} from '../../../js/shared/talent/core.js';
-import {publicGroup} from '../game/talent/group/index.js';
+import {publicGroup,createGroupTalentAdapter} from '../game/talent/group/index.js';
 import {createGroupClubs} from '../game/talent/group/clubs.js';
 import {createGroupPolicy} from '../game/talent/group/policy.js';
 import {createProductionGroupAdapters} from '../game/talent/group/production.js';
@@ -55,7 +55,7 @@ export async function register(app){
    if(f.evidence.service==='talent_group') {
     const row=await q.one('SELECT 1 FROM game.talent_instances WHERE id=$1 AND state IN (\'active\',\'settling\',\'completed\')',[f.evidence.entityId]);
     if(!row||f.instanceId!==f.evidence.entityId)return false;
-    if(f.kind==='mission')return true;
+    if(f.kind==='mission')return f.category==='group';
     if(f.kind==='group_bonus')return f.category==='group' || f.category==='group_bonus';
     return false;
    }
@@ -79,7 +79,18 @@ export async function register(app){
   const snapshot=await talents.stateInTransaction(q,id);
   return effectsB.parametersB(snapshot,{activity},base).values;
  };
- const instances=instanceStore(),production=createProductionGroupAdapters({sessions:app.has('sessions')?app.get('sessions'):null}),deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,clubs:createGroupClubs(),authority:production.authority,inventory:production.inventory,
+ const instances=instanceStore(),production=createProductionGroupAdapters({sessions:app.has('sessions')?app.get('sessions'):null});
+ const groupTalents=createGroupTalentAdapter({
+   snapshot:talents.stateInTransaction,
+   effects:talents.effects,
+   lockRank:async(q,id,discipline,rank)=>{
+     const s=await talents.stateInTransaction(q,id),season=String(seasonAt(Date.now()));
+     return lockRank(q,id,season,discipline,rank,s.earnedPoints,createHash('sha256').update(JSON.stringify(s.nodes)).digest('hex'));
+   },
+   observe:bridge.append,
+   intervals:production.intervals,
+ });
+ const deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,clubs:createGroupClubs(),authority:production.authority,inventory:production.inventory,
   positions:{async accepted(q,id){
    const session=app.has('sessions')?app.get('sessions').byAccount.get(id):null,age=app.nowMs()-(session?.lastAcceptT??-Infinity);
    if(session?.state!=='active'||!session.entity||session.v?.pending||age<0||age>2500)return null;
@@ -91,7 +102,7 @@ export async function register(app){
   policy:{...createGroupPolicy(),async canPlay(q,id){const a=await q.one('SELECT status,age_band FROM accounts WHERE id=$1',[id]);if(a?.status!=='active'||!['16-17','18+'].includes(a.age_band))return {allowed:false,ranked:false};const c=app.has('quest3Authority')?await app.get('quest3Authority').context(id):null;return {allowed:!!c?.canPlay&&!c.dailyLimitReached,ranked:false};}},
   talents:{roles:instances,stateInTransaction:talents.stateInTransaction,snapshot:talents.stateInTransaction,
    modifiers:async(q,s,c)=>talents.rankModifiers(s,c.discipline),
-   async observeGroup(q,f){const base=await bridge.append(q,f);if(f.bonusPct>0)await bridge.append(q,{...f,sourceId:f.sourceId+':bonus',kind:'group_bonus'});return base;},
+   observeGroup:groupTalents.observeGroup,
    lockRank:async(q,id,discipline,rank)=>{const s=await talents.stateInTransaction(q,id),season=String(seasonAt(Date.now()));return lockRank(q,id,season,discipline,rank,s.earnedPoints,createHash('sha256').update(JSON.stringify(s.nodes)).digest('hex'));}}
  };
  // Concrete legacy adapters may be installed by bootstrap; missing capabilities

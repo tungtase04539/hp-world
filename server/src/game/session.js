@@ -72,6 +72,10 @@ export class Session {
     this.trust = trustFor({}, now); // { level: 0, caps: emote/presetSay/roleplay only, say.reason: SWITCH_OFF, next: null }
     this.caps = 0;                 // CAPS bits of the CURRENT connection (ACTION CAPS, D1-6b); reset on every attach
     this.lastActiveMs = now;       // last accepted STATE move > 0.5 m / ACTION / CHAT (gateway updates it, D1-6b)
+    // Accepted server activity timestamps used by production GROUP XP. This
+    // is intentionally separate from playAcc/idleAcc: group completion needs
+    // verified active intervals and must drop a five-minute AFK gap.
+    this.groupActivity = [];
     this.idleAcc = 0;              // unflushed "standing still" seconds → accounts.idle_seconds (§0.1)
     this.idleSeconds = 0;          // monotonic idle seconds of this session object (the trust ladder subtracts the part
                                    // since its last DB read — idleAcc is zeroed by every 2 s flush; vòng sửa 1)
@@ -184,6 +188,38 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     load: () => byAccount.size,
     count: () => active.length,
     get: (accountId) => byAccount.get(accountId) || null,
+    recordActivity(s, at = now()) {
+      if (!s || !Number.isSafeInteger(at)) return;
+      const list = s.groupActivity || (s.groupActivity = []);
+      if (list.length && at < list[list.length - 1]) return;
+      if (list[list.length - 1] === at) return;
+      list.push(at);
+      // A mission is at most twenty minutes. Keep a generous bounded tail so
+      // a long-running session cannot turn this proof cache into unbounded RAM.
+      if (list.length > 100000) list.splice(0, list.length - 100000);
+    },
+    activityIntervals(accountId, fromMs, toMs, { afkMs = 300000 } = {}) {
+      const s = byAccount.get(accountId);
+      if (!s || !Number.isSafeInteger(fromMs) || !Number.isSafeInteger(toMs) || toMs <= fromMs) return [];
+      const points = (s.groupActivity || []).filter(t => t >= fromMs && t <= toMs);
+      if (!points.length) return [];
+      const spans = [];
+      let start = points[0] - fromMs <= 2500 ? fromMs : points[0];
+      let last = points[0];
+      for (let i = 1; i < points.length; i++) {
+        const point = points[i];
+        if (point - last >= afkMs) {
+          if (last > start) spans.push({ fromMs: start, toMs: last });
+          start = point;
+        }
+        last = point;
+      }
+      // A fresh accepted STATE is valid for the same 2.5 s freshness window
+      // used by group positions; a stale tail is excluded from XP.
+      const end = toMs - last <= 2500 ? toMs : last;
+      if (end > start) spans.push({ fromMs: start, toMs: end });
+      return spans;
+    },
     byNetId(netId) { const e = world.byNetId.get(netId); return e ? e.session : null; },
 
     create(accountId) {
