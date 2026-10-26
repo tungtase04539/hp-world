@@ -9173,3 +9173,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
 - **2026-10-27 OV5 delayed ACK replay:** Fixed300ms pauses are insufficient under concurrent Compose/build/Chrome load. TOUR QA now waits for a real quest/step/node/status transition after intent-bearing UI clicks before reading the next action. Failed PC6.2/mobile1.2 runs are retained, not counted complete; no fake ACK, timing padding or production authority change.
 
 - **2026-10-27 OV5 GPU wait/token fixture:** A feature runner waited25minutes for gpulock, then incorrectly reused the original short-lived access token. Talent reads and club setup now use the live browser net API and its normal refresh path; do not extend production token lifetimes. Failed token-expiry evidence is retained separately.
+
+- **2026-10-27 OV5 durable TOUR evidence:** ov5_progress.mjs only reads the disposable loopback PostgreSQL databases10922/10928. It records ordered quest rows and server stamp IDs and requires18 claimed scenes plus7 stamps; no DB mutation, authority injection or Supabase access. Observer connections close on completion/server cleanup.
