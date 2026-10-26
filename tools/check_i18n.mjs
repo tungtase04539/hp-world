@@ -28,9 +28,13 @@ export function audit() {
   for (const file of [...walk('js'), 'index.html', 'privacy.html', 'terms.html', 'download.html']) {
     if (!/\.(js|html)$/.test(file)) continue;
     const s = fs.readFileSync(file, 'utf8');
+    // Talent UI has a local t(key) bound to its own paired string catalogue.
+    // Do not mistake those keys for the global i18n dictionary.
+    const localT = /\bt\s*=\s*\w+\s*=>\s*text\(/.test(s);
     if (/\uFFFD/u.test(s) || (/\.html$/.test(file) && /[\p{L}]\?[\p{L}]/u.test(s))) errors.push(`${file}: damaged Unicode`);
     // Literal t()/tf() and HTML keys must exist; dynamic keys are covered by paired dictionaries.
     for (const m of s.matchAll(/(?:\b(?:t|tf)\(\s*['"]|data-i18n=['"])([\w]+)['"](?!\s*\+)/g)) {
+      if (localT && /^t\(/.test(m[0])) continue;
       if (!(m[1] in dictionaries.vi) && !(m[1] in VI)) errors.push(`${file}: missing key ${m[1]}`);
     }
   }

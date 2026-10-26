@@ -28,8 +28,8 @@ try{
     const url=`http://127.0.0.1:${port}/cam-nang/${lang==='en'?'?lang=en':''}`;
     await page.goto(url,{waitUntil:'networkidle'});
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
-    assert.equal(await page.locator('.section').count(),17);
-    assert.equal(await page.locator('#toc a').count(),17);
+    assert.equal(await page.locator('.section').count(),18);
+    assert.equal(await page.locator('#toc a').count(),18);
     assert.ok(await page.locator('#welcome').isVisible());
     assert.equal(await page.locator('#privacy').getAttribute('href'),'../privacy.html');
     assert.ok(await page.locator('#places li').count()>=15);
@@ -37,7 +37,7 @@ try{
     assert.equal(await page.locator('body').evaluate(e=>e.scrollWidth<=innerWidth+1),true,'horizontal overflow');
     await page.locator('#search').fill(lang==='vi'?'bản đồ':'map');
     assert.ok(await page.locator('.section:visible').count()>0);
-    assert.ok(await page.locator('.section:visible').count()<17);
+    assert.ok(await page.locator('.section:visible').count()<18);
     await page.locator('#search').fill('zz-no-match-948');
     assert.ok(await page.locator('#empty').isVisible());
     assert.equal(await page.locator('#toc a:visible').count(),0);

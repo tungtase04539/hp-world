@@ -17,7 +17,7 @@ import { savedLessonEvent } from './observations.js';
 export function initResident(ctx,{legacy,storyMode=false}={}) {
   const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('../../css/coach.css',import.meta.url).href;document.head.append(style);
   let owner=ctx.net?.hudIdentity?.().playerId||'solo';
-  let progress=createProgress({key:SAVE_KEY+'.'+owner,legacy,returning:ctx.returning,onError:()=>ctx.ui.toast('Chưa lưu được nhập môn. Đừng đóng trang vội nhé.')});
+  let progress=createProgress({key:SAVE_KEY+'.'+owner,legacy,returning:ctx.returning,onError:()=>ctx.ui.toast(lang==='en'?'Could not save your lessons. Please keep this tab open for now.':'Chưa lưu được nhập môn. Đừng đóng trang vội nhé.')});
   const world=createWorldCoach(ctx,{registerLayer,unregisterLayer,getMapInfo,getRoute:previewRoute}),coach=createCoach({world,isTouch:()=>ctx.input.isTouch}),off=[installCoachKeys()];
   const card=document.createElement('section');card.id='resident-coach';card.hidden=true;card.setAttribute('aria-label','Cư dân mới');document.body.append(card);
   let active=null,replay=null,started=false,dirty=false,syncing=false,nextSync=0,elapsed=0,move=0,run=0,ride=0,idle=0,reminded=false,previous={...ctx.pState.pos},yaw=ctx.cam.yaw;
@@ -48,7 +48,7 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
   function guide(host){
     guideHost=host;host.replaceChildren();const h=document.createElement('h2');h.textContent=tr('Cẩm nang · Cư dân mới','Guide · New resident');host.append(h);
     const p=document.createElement('p');p.textContent=tr('Linh dẫn từng việc thôi. Cứ đi chơi tự do, thích thì quay lại nhé. ✓ Đã học · ↷ Đã bỏ qua · ◷ Mở khi trực tuyến · ⧖ Chờ nối tính năng','One lesson at a time. Explore freely and return whenever you like. ✓ Learned · ↷ Skipped · ◷ Online later · ⧖ Awaiting integration');host.append(p);
-    const consentLabel=document.createElement('label'),consent=document.createElement('input');consent.type='checkbox';consent.checked=analyticsConsent;consent.disabled=!online();consent.dataset.coach='resident.analytics';consent.onchange=async()=>{const desired=consent.checked;consent.disabled=true;const r=await ctx.net.quest3.resident(progress.state,desired,owner);if(r?.ok){analyticsConsent=r.data.analyticsConsent;ctx.ui.toast(desired?'Đã bật số liệu bước học.':'Đã tắt và xoá số liệu bước học.');}else ctx.ui.toast('Chưa lưu được lựa chọn số liệu. Thử lại nhé.');guide(host);};consentLabel.append(consent,document.createTextNode(tr(' Đồng ý số liệu bước học (tắt mặc định; không ghi đường đi/chat/mic; tắt sẽ xoá)',' Allow lesson analytics (off by default; no routes/chat/voice; disabling deletes records)')));host.append(consentLabel);
+    const consentLabel=document.createElement('label'),consent=document.createElement('input');consent.type='checkbox';consent.checked=analyticsConsent;consent.disabled=!online();consent.dataset.coach='resident.analytics';consent.onchange=async()=>{const desired=consent.checked;consent.disabled=true;const r=await ctx.net.quest3.resident(progress.state,desired,owner);if(r?.ok){analyticsConsent=r.data.analyticsConsent;ctx.ui.toast(desired?tr('Đã bật số liệu bước học.','Lesson analytics enabled.'):tr('Đã tắt và xoá số liệu bước học.','Lesson analytics disabled and deleted.'));}else ctx.ui.toast(tr('Chưa lưu được lựa chọn số liệu. Thử lại nhé.','Could not save your choice. Try again.'));guide(host);};consentLabel.append(consent,document.createTextNode(tr(' Đồng ý số liệu bước học (tắt mặc định; không ghi đường đi/chat/mic; tắt sẽ xoá)',' Allow lesson analytics (off by default; no routes/chat/voice; disabling deletes records)')));host.append(consentLabel);
     button(host,progress.state.paused?tr('Tiếp tục nhập môn','Resume'):tr('Làm sau','Later'),()=>action({type:'pause',value:!progress.state.paused}),'resident.resume');
     for(let chapter=0;chapter<CHAPTERS.length;chapter++){
       const details=document.createElement('details'),summary=document.createElement('summary');const list=STEPS.filter(s=>s.chapter===chapter),count=list.filter(s=>progress.state.done[s.id]).length;summary.textContent=`${chapters()[chapter]} · ${count}/${list.length}`;details.append(summary);host.append(details);
@@ -62,7 +62,7 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
     if(card.hidden){coach.clear();if(guideHost?.isConnected)guide(guideHost);return;}
     const inStory=storyMode&&!replay;
     const title=document.createElement('strong');title.textContent='Linh · '+(inStory?tr('Ba người, bốn suất','Three people, four portions'):chapters()[active.chapter]);card.append(title);
-    const bar=document.createElement('progress');bar.max=inStory?storyLessons.length:STEPS.length;bar.value=inStory?storyLessons.filter(s=>progress.state.done[s.id]).length:Object.keys(progress.state.done).length;bar.setAttribute('aria-label',inStory?tr('Làm quen trong chương một','Chapter one basics'):'Tiến độ Cư dân mới');card.append(bar);
+    const bar=document.createElement('progress');bar.max=inStory?storyLessons.length:STEPS.length;bar.value=inStory?storyLessons.filter(s=>progress.state.done[s.id]).length:Object.keys(progress.state.done).length;bar.setAttribute('aria-label',inStory?tr('Làm quen trong chương một','Chapter one basics'):tr('Tiến độ Cư dân mới','New resident progress'));card.append(bar);
     const p=document.createElement('p');p.textContent=text(active);card.append(p);
     button(card,tr('Bỏ qua bước','Skip step'),()=>{if(replay){replay=null;render();}else action({type:'skip',id:active.id});},'resident.skip');
     button(card,tr('Làm sau','Later'),()=>action({type:'pause',value:true}),'resident.later');
@@ -74,7 +74,7 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
   }
   function signal(event,{npc=false}={}){emit('resident:signal',event);if(!started||progress.state.paused||!remoteLoaded||event!==active?.event)return;
     const id=active.id;if(replay){replay=null;if(progress.state.done[id]==='practiced'&&!npc)action({type:'event',id,event});else render();return;}action({type:'event',id,event,npc});
-    if(!storyMode&&active?.chapter>0&&active.chapter!==BY_ID.get(id).chapter)notify({app:'resident-guide',title:'Linh nhắn',body:text(active)});
+    if(!storyMode&&active?.chapter>0&&active.chapter!==BY_ID.get(id).chapter)notify({app:'resident-guide',title:tr('Linh nhắn','Message from Linh'),body:text(active)});
   }
   // UI signals describe observations only. They never grant wallet/items.
   off.push(onPhone('open',e=>{if(!e.id)signal('phone:home');}),onPhone('app',e=>signal('app:'+e.id)));
@@ -100,7 +100,7 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
     if(elapsed>=nextSync){nextSync=elapsed+10;sync();}
     if(card.hidden||!active)return;
     if(d>.01){idle=0;reminded=false;}else idle+=dt;
-    if(idle>=120&&!reminded){reminded=true;ctx.ui.toast('Linh đây. Cần chỉ lại thì mở Cẩm nang nhé.');}
+    if(idle>=120&&!reminded){reminded=true;ctx.ui.toast(tr('Cần xem lại đường đi? Mở Cẩm nang nhé.','Need a hand finding your way? Open the guide.'));}
     if(!ctx.pState.mounted&&d<3){move+=d;if(ctx.input.run&&d>.01)run+=dt;}
     if(move>=8)signal('move:8');if(run>=2)signal('run:2');
     const delta=Math.atan2(Math.sin(ctx.cam.yaw-yaw),Math.cos(ctx.cam.yaw-yaw));if(Math.abs(delta)>=Math.PI/4)signal('camera:45');

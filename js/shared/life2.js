@@ -11,7 +11,7 @@ export const GEAR = Object.freeze({rod:{id:'life2_rod',price:12000},bait:{id:'li
   {id:'life2_kite_sao',vi:'Diều sao cảng',en:'Harbour star kite',color:'#f3bc55',price:8500},
 ]});
 export const FISH_DAILY_CAP = 12000; // nhịp Vừa, gồm tổng tiền bán cá/ngày VN
-export const MARKET = Object.freeze({id:'tam_bac_market',vi:'Chợ Tam Bạc',en:'Tam Bạc Market',x:-1056,z:210});
+export const MARKET = Object.freeze({id:'tam_bac_market',vi:'Chợ Sắt',en:'Chợ Sắt',x:-1056,z:210});
 export const FISHING_SPOTS = Object.freeze([
   {id:'tam_bac_ke_1',vi:'Kè sông Tam Bạc',en:'Tam Bạc riverbank',river:'Sông Tam Bạc',x:-450,z:-52,waterDz:-1},
   {id:'tam_bac_ke_2',vi:'Bến Tam Bạc',en:'Tam Bạc landing',river:'Sông Tam Bạc',x:-600,z:-13,waterDz:-1},
@@ -21,12 +21,12 @@ export const FISHING_SPOTS = Object.freeze([
   {id:'lach_tray_ke_1',vi:'Kè sông Lạch Tray',en:'Lạch Tray riverbank',river:'Sông Lạch Tray',x:-3000,z:3555,waterDz:-1},
 ]);
 export const KITE_FIELDS = Object.freeze([
-  {id:'square',vi:'Quảng trường Nhà hát lớn',en:'Quảng trường Nhà hát lớn',x:60,z:80},
+  {id:'square',vi:'Quảng trường Nhà hát lớn',en:'Opera House Square',x:60,z:80},
   {id:'river',vi:'Bãi ven sông Cấm',en:'Cấm River field',x:300,z:-1320},
   {id:'lechan',vi:'Quảng trường Lê Chân',en:'Lê Chân Square',x:-205,z:190},
 ]);
 export const CHECKINS = Object.freeze([
-  {id:'opera',vi:'Nhà hát lớn',en:'Nhà hát lớn',x:40,z:45,frame:'Lấy cả mặt tiền và hàng cây vào khung.',frameEn:'Frame the facade and the row of trees.'},
+  {id:'opera',vi:'Nhà hát lớn',en:'Opera House',x:40,z:45,frame:'Lấy cả mặt tiền và hàng cây vào khung.',frameEn:'Frame the facade and the row of trees.'},
   {id:'phuong',vi:'Hoa phượng vườn hoa',en:'Flamboyant flowers in the garden',x:50,z:130,frame:'Ngước máy một chút để hoa phượng phủ góc ảnh.',frameEn:'Tilt up so the flowers fill a corner.'},
   {id:'hvt',vi:'Cầu Hoàng Văn Thụ',en:'Hoàng Văn Thụ Bridge',x:-36,z:-915,frame:'Đứng chếch bờ, lấy nhịp cầu nối qua sông.',frameEn:'Stand at an angle to frame the bridge across the river.'},
   {id:'tam_bac_night',vi:'Tam Bạc về đêm',en:'Tam Bạc at night',x:-450,z:-52,night:true,frame:'Giữ ánh đèn ven sông chạy dọc khung hình.',frameEn:'Let the riverside lights lead through the frame.'},

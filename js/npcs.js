@@ -52,7 +52,7 @@ export const NPC_DATA = [
     scheme: { shirt: 0x2e86c1, shorts: 0x24455f, hat: 'cap', cap: 0x1a5276, backpack: 0 },
     name: { vi: 'Linh — Hướng dẫn viên', en: 'Linh — Tour guide' },
     lines: [
-      { vi: 'Chào mừng bạn đến với Hải Phòng — Thành phố Hoa Phượng Đỏ! Mình là Linh, hướng dẫn viên của bạn. Đây là quảng trường Nhà hát lớn, trái tim của thành phố.', en: 'Welcome to Hải Phòng, the City of Red Flamboyant Flowers! I\'m Linh, your guide. This is the square by Nhà hát lớn (Opera House), the heart of the city.' },
+      { vi: 'Bạn mới đến à? Mình là Linh. Quảng trường Nhà hát ngay đây; cứ đi một vòng cho quen phố đã.', en: 'New in town? I\'m Linh. The Opera House square is right here. Take a little walk and get your bearings.' },
       { vi: 'Khu trung tâm có {N} địa danh để khám phá — nhìn bản đồ nhỏ góc màn hình nhé! Quanh đây có Quán hoa, tượng đài Lê Chân, đền Nghè... Đi về tây là chợ Sắt và hồ Tam Bạc, phía bắc là sông Cấm với cảng và cầu Hoàng Văn Thụ.', en: 'There are {N} downtown landmarks to discover. Check the minimap! Nearby are Quán hoa (flower kiosks), Tượng đài Nữ tướng Lê Chân (monument) and Đền Nghè (temple). To the west: Chợ Sắt (Iron Market) and Hồ Tam Bạc (lake). To the north: sông Cấm (Cấm River) and cầu Hoàng Văn Thụ (bridge).' },
       { vi: 'Thành phố này dựng đúng 1:1 — mỗi mét là một mét thật, nên đi bộ hơi lâu đấy. Bấm nút 🏍️ gọi xe máy, hoặc lấy chiếc đậu cạnh nhà hát. Nhớ đi bên phải, xe cộ ở đây đông lắm!', en: 'This city is built 1:1 — every metre is a real metre, so walking takes a while. Tap 🏍️ to call a motorbike, or take the one parked by the theatre. Keep right — the traffic here is busy!' },
     ],

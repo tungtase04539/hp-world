@@ -2,20 +2,20 @@
 const step=(id,chapter,minutes,text,target,event,branch='tonghop',extra={})=>Object.freeze({id,chapter,minutes,text,target,event,branch,connected:branch==='tonghop',...extra});
 export const CHAPTERS=['Chào phố Cảng','Điện thoại của mình','Đi cho đúng đường','Tự kiếm đồng đầu','Một mái nhà, một góc phố','Bạn đồng khoá · nhận chìa khoá'];
 export const STEPS=Object.freeze([
-  step('linh',0,1,'Lại chào Linh ở quảng trường Nhà hát nhé.','world.guide','talk:guide','tonghop',{world:true,key:'E',legacy:'T5'}),
+  step('linh',0,1,'Linh đang đợi ở quảng trường Nhà hát. Ghé chào một câu nhé.','world.guide','talk:guide','tonghop',{world:true,key:'E',legacy:'T5'}),
   step('walk',0,1,'Đi vài bước quanh quảng trường cho quen chân.','touch.joystick','move:8','tonghop',{key:'WASD',legacy:'T0'}),
   step('camera',0,1,'Xoay nhìn Nhà hát một chút nhé.','game.view','camera:45','tonghop',{key:'Kéo chuột',legacy:'T3'}),
   step('run',0,1,'Chạy một đoạn ngắn tới chỗ thoáng.','touch.sprint','run:2','tonghop',{key:'Shift',legacy:'T2'}),
   ...['left','right','top','map','bottom'].map((id,i)=>step('hud-'+id,0,.4,['Mở cụm nhân vật và nhiệm vụ.','Mở cụm menu nhé.','Mở cụm giờ và thời tiết.','Chạm cụm bản đồ để xem phố.','Mở cụm trò chuyện và động tác.'][i],'hud.'+id,'hud:'+id,'tonghop',{key:'F'+(i+1)})),
-  step('phone',1,.5,'Linh nhắn rồi. Mở điện thoại nào.','hud.phone','phone:home','tonghop',{key:'P'}),
+  step('phone',1,.5,'Có tin của Linh. Mở điện thoại xem nhé.','hud.phone','phone:home','tonghop',{key:'P'}),
   step('contacts',1,.5,'Mở Danh bạ để tìm Linh.','app.contacts','app:contacts'),
-  step('call-linh',1,1,'Gọi Linh. Có việc nhỏ cho mình đây.','contact.guide.call','call:guide'),
+  step('call-linh',1,1,'Linh dặn cứ gọi khi cần. Thử gọi cho cô ấy nhé.','contact.guide.call','call:guide'),
   step('notebook',1,.5,'Xem việc đang làm trong Sổ tay.','app.quests','app:quests'),
   step('wallet',1,.5,'Mở Ví xem tiền của mình.','app.wallet','app:wallet','tonghop',{online:true}),
   step('settings',1,.5,'Mở Cài đặt. Gợi ý tắt bật ở đây nhé.','app.settings','app:settings'),
   step('guide',1,.5,'Mở Cẩm nang. Muốn tập lại thì quay về đây.','app.resident-guide','app:resident-guide'),
   step('map',2,.5,'Mở Bản đồ tìm lối đi nhé.','app.maps','app:maps','tonghop',{key:'M',legacy:'T4'}),
-  step('search',2,.5,'Gõ Bưu điện vào ô tìm kiếm. Linh nhờ tìm đường nhé.','map.search','map:search'),
+  step('search',2,.5,'Linh hẹn ở Bưu điện. Tìm địa danh ấy trên bản đồ nhé.','map.search','map:search'),
   step('destination',2,.5,'Chọn Chỉ đường tới địa danh vừa tìm.','map.route','map:destination'),
   step('follow',2,3,'Đi theo vệt đường tới điểm hẹn.','world.destination','map:arrive','tonghop',{world:true}),
   step('reroute',2,1,'Rẽ sang phố bên cạnh. Bản đồ sẽ tìm lại lối.','world.destination','map:reroute','tonghop',{world:true}),
@@ -54,7 +54,7 @@ export const STEPS=Object.freeze([
   step('club-join',5,1,'Gửi đề nghị tham gia Hội mình chọn.','club.join','club:joined','tonghop',{online:true}),
   step('chat',5,1,'Chào bạn bằng một câu trong trò chuyện nhóm.','social.party.chat','social:chat','tonghop',{online:true}),
   step('mic',5,.5,'Đủ tuổi và đã liên kết tài khoản thì thử mic; không muốn nói thì Bỏ qua bước nhé.','social.mic','social:mic','tonghop',{online:true,mic:true}),
-  step('feedback',5,.5,'Mở Góp ý. Có gì vướng cứ nói Linh nghe.','hud.feedback','feedback:open','tonghop',{online:true}),
+  step('feedback',5,.5,'Có điều gì chưa thuận? Mở Góp ý để kể lại nhé.','hud.feedback','feedback:open','tonghop',{online:true}),
   step('keys',5,3,'Về Nhà hát nhận chìa khoá cùng Linh nhé.','world.guide','starter:ceremony','TUT-B/ledger',{world:true}),
 ]);
 export const BY_ID=new Map(STEPS.map(s=>[s.id,s]));
