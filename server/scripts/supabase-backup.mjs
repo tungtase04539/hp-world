@@ -20,7 +20,18 @@ if(process.platform!=='win32')args.push('--network','host');
 if(!local){if(!process.env.DB_CA_FILE)throw new Error('CA required');args.push('--mount',`type=bind,source=${process.env.DB_CA_FILE},target=/ca.crt,readonly`,'-e','PGSSLMODE=verify-full','-e','PGSSLROOTCERT=/ca.crt');}
 args.push('postgres:17',mode==='dump'?'pg_dump':'pg_restore','-h',local&&process.platform==='win32'?'host.docker.internal':url.hostname,'-p',url.port||'5432','-U',decodeURIComponent(url.username),'-d',url.pathname.slice(1),'--no-owner','--no-privileges');
 if(mode==='dump')args.push('--schema=game','--format=custom','--enable-row-security');else args.push('--exit-on-error','--single-transaction');
-const child=spawn('docker',args,{env,stdio:['pipe','pipe','pipe']});
+// Portable PG17 fallback is deliberately limited to a local disposable database.
+// An absolute directory avoids PATH substitution; remote production still uses Docker + verified TLS.
+let command='docker', clientArgs=args;
+if(process.env.PG_BIN_DIR){
+ if(!local||process.env.RESTORE_DISPOSABLE!=='yes'||!path.isAbsolute(process.env.PG_BIN_DIR))throw new Error('Native client requires absolute PG_BIN_DIR and local disposable DB');
+ command=path.join(process.env.PG_BIN_DIR,(mode==='dump'?'pg_dump':'pg_restore')+(process.platform==='win32'?'.exe':''));
+ const version=await new Promise((resolve,reject)=>{const p=spawn(command,['--version'],{windowsHide:true});let out='';p.stdout.on('data',b=>out+=b);p.on('error',reject);p.on('close',c=>c===0?resolve(out):reject(new Error('Native client version failed')));});
+ if(!/\(PostgreSQL\) 17\./.test(version))throw new Error('PostgreSQL 17 client required');
+ clientArgs=args.slice(args.indexOf('postgres:17')+2);
+ clientArgs[clientArgs.indexOf('-h')+1]=url.hostname;
+}
+const child=spawn(command,clientArgs,{env,windowsHide:true,stdio:['pipe','pipe','pipe']});
 child.stderr.resume();
 child.stdin.on('error',()=>{});
 const done=new Promise((resolve,reject)=>{child.on('error',reject);child.on('exit',code=>code===0?resolve():reject(new Error('Postgres backup client failed')));});

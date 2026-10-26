@@ -7,8 +7,9 @@
 //     kind: 'report' | 'automute' | 'flag' | 'selfharm' | 'start' | 'stop' | 'crash' | 'degrade' | 'backup' | 'restart' | …
 //   alerts.recent() → last 50 alerts (also the suppressed ones) for the admin page
 //
-// Rate limits: per kind one message per KIND_GAP_MS (default 60 s; 'selfharm' / 'crash' / 'backup' 0 s), at most
-// MAX_PER_HOUR (30) overall. Suppressed alerts are counted and summarised in the next message of that kind.
+// Rate limits: per kind one message per KIND_GAP_MS (default 60 s; 'selfharm' 0 s), at most
+// MAX_PER_HOUR (30) overall. Crash/backup also use the default gap to suppress repeated operational failures.
+// Suppressed alerts are counted and summarised in the next message of that kind.
 // Wiring (register): bus 'alert' {kind, text} → send; 'start' → "máy chủ đã chạy" (+ "khởi động lại sau sự cố" when the
 // previous run did not stop cleanly: <dataDir>/run.marker); 'stop' → "máy chủ dừng"; 'degrade' {level ≥ 2} → alert.
 import https from 'node:https';
@@ -17,7 +18,7 @@ import path from 'node:path';
 
 export const ALERT_POLICY = Object.freeze({
   KIND_GAP_MS: 60_000,
-  KIND_GAP_OVERRIDE: Object.freeze({ selfharm: 0, crash: 0, backup: 0, start: 0, stop: 0, degrade: 300_000 }),
+  KIND_GAP_OVERRIDE: Object.freeze({ selfharm: 0, start: 0, stop: 0, degrade: 300_000 }),
   MAX_PER_HOUR: 30,
   TIMEOUT_MS: 5000,
   MAX_TEXT: 1000,
