@@ -45,6 +45,7 @@ import { registerMessages } from './phone/messages.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
+import { initTourCamera } from './tour-camera.js';
 import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './instcull.js';
 import { installSpatialCells } from './spatial_cull.js';
 import { installOcclusionProbe } from './occlusion_cull.js';
@@ -849,6 +850,7 @@ const gameCtx = {
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true),
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
+initTourCamera({ cine, camera, renderer, scene, tier: TIER, releaseKeys, account: () => net?.hudIdentity().playerId || 'device' });
 installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);
