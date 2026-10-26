@@ -10,17 +10,17 @@ export function createTileRoadnet(stores,groundHeight) {
   };
   return {
     surfaceAt(x,z) {
-      let height=0;
+      let roadHeight=0,sideHeight=0;
       for(const r of nearby(x,z)) {
         if(r.bridge||r.layer>0)continue;
         const pts=r.pts||r.points,w=r.w||r.width;
         for(let i=1;i<pts.length;i++) {
           const d=distance([x,z],pts[i-1],pts[i]);
-          if(d<=w/2)height=Math.max(height,groundHeight(x,z)+ROAD_TOP);
-          else if(d<=w/2+(r.sw||0))height=Math.max(height,groundHeight(x,z)+SIDEWALK_TOP);
+          if(d<=w/2)roadHeight=Math.max(roadHeight,groundHeight(x,z)+ROAD_TOP);
+          else if(d<=w/2+(r.sw||0))sideHeight=Math.max(sideHeight,groundHeight(x,z)+SIDEWALK_TOP);
         }
       }
-      return height;
+      return roadHeight||sideHeight;
     },
     // Stable IDs preserve seam ownership. Callers use this snapshot only when registration changes.
     roads() {const unique=new Map();for(const roads of stores.roadnet.values())for(const r of roads)unique.set(r.id,r);return [...unique.values()];},

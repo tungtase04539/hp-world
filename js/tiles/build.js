@@ -1,7 +1,7 @@
 import { ShapeUtils, Vector2 } from '../../lib/three.module.js';
 import { selectExpFacades } from '../exp_facade.js';
 import { EXP_MALL, EXP_TOWER_39, EXP_TOWER_45 } from '../lm/exp_data.js';
-import { clipTriangle } from './clip.js';
+import { clipTriangle, subtractConvex } from './clip.js';
 
 // CPU-only geometry construction shared by Worker and Node verification.
 export function buildTile(tile, groundHeight=()=>2, {tier=1, landmarks=false}={}) {
@@ -61,6 +61,26 @@ export function buildTile(tile, groundHeight=()=>2, {tier=1, landmarks=false}={}
     }
     collisions.push({ id:b.id,footprint:p, holes,y, height:h });
   }
+  const roadMasks=[];
+  for(const road of layers.roads||[]){
+    if(road.bridge||road.layer>0||road.layer<0)continue;
+    const pts=road.pts||road.points,hw=(road.w||road.width)/2;
+    for(let i=1;i<pts.length;i++){
+      const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(!len)continue;
+      const nx=-dz/len*hw,nz=dx/len*hw;
+      const p=[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]];
+      roadMasks.push({id:road.id,p,bbox:[Math.min(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[0])),Math.max(...p.map(v=>v[1]))]});
+    }
+  }
+  const sidewalkQuad=(id,a,b,c,d)=>{
+    let pieces=[[a,b,c],[a,c,d]];
+    const minX=Math.min(a[0],b[0],c[0],d[0]),maxX=Math.max(a[0],b[0],c[0],d[0]),minZ=Math.min(a[2],b[2],c[2],d[2]),maxZ=Math.max(a[2],b[2],c[2],d[2]);
+    for(const m of roadMasks){
+      if(m.id===id||m.bbox[0]>maxX||m.bbox[2]<minX||m.bbox[1]>maxZ||m.bbox[3]<minZ)continue;
+      pieces=pieces.flatMap(p=>subtractConvex(p,m.p));
+    }
+    for(const p of pieces)for(let i=1;i<p.length-1;i++)tri(bucket('sidewalk'),p[0],p[i],p[i+1]);
+  };
   for(const side of layers.sidewalks||[]) {
     const road=(layers.roads||[]).find(r=>r.id===side.roadId);
     if(road?.bridge||road?.layer>0)continue;
@@ -68,8 +88,8 @@ export function buildTile(tile, groundHeight=()=>2, {tier=1, landmarks=false}={}
     for(let i=1;i<side.pts.length;i++) {
       const a=side.pts[i-1],b=side.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(!len)continue;
       const point=(p,offset,dy)=>[p[0]-dz/len*offset*side.side,groundHeight(...p)+.11+dy,p[1]+dx/len*offset*side.side];
-      quad(bucket('sidewalk'),point(a,side.inner,side.rise),point(b,side.inner,side.rise),point(b,side.outer,side.rise),point(a,side.outer,side.rise));
-      quad(bucket('sidewalk'),point(a,side.inner,0),point(b,side.inner,0),point(b,side.inner,side.rise),point(a,side.inner,side.rise));
+      sidewalkQuad(side.roadId,point(a,side.inner,side.rise),point(b,side.inner,side.rise),point(b,side.outer,side.rise),point(a,side.outer,side.rise));
+      sidewalkQuad(side.roadId,point(a,side.inner,0),point(b,side.inner,0),point(b,side.inner,side.rise),point(a,side.inner,side.rise));
     }
   }
   for(const road of layers.roads || []) {
