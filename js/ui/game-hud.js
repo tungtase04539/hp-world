@@ -2,19 +2,21 @@ import {icon, setLargeText} from './port-kit.js';
 import {lang, onLangChange} from '../i18n.js';
 import {GROUPS, preferences, folded} from './hud-state.js';
 import {openPhone} from '../phone/registry.js';
+import {threshold} from '../shared/talent/core.js';
+import {validateSnapshot, SOLO_KEY} from '../talent/ui/model.js';
 
 const labels = {
   left:['Nhân vật và nhiệm vụ','Character and quests'],right:['Menu','Menu'],top:['Giờ và thời tiết','Time and weather'],
   map:['Bản đồ','Map'],bottom:['Chat, mic và động tác','Chat, microphone and emotes'],all:['Ẩn / hiện HUD','Hide / show HUD'],stroll:['Đi dạo gọn','Quiet stroll'],
 };
-const glyphs = {left:'passport',right:'menu',top:'sun',map:'compass',bottom:'chat'};
+const glyphs = {left:'passport',right:'settings',top:'sun',map:'compass',bottom:'chat'};
 const text = pair => pair[lang === 'en' ? 1 : 0];
 let instance;
-export function initGameHUD({isModalOpen=()=>false}={}) {
+export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null}={}) {
   if (instance) return instance;
   const hud = document.getElementById('hud'); if (!hud) return;
   const portrait = matchMedia('(max-width:600px) and (orientation:portrait)').matches;
-  let owner = 'solo', prefs, strolling = false, hidden = false, lastAction = performance.now(), unread = 0;
+  let owner = 'solo', prefs, strolling = false, autoStrolling = false, hidden = false, lastAction = performance.now(), unread = 0;
   const groups = {}, toggles = {}, bodies = {}, notices=Object.fromEntries(GROUPS.map(id=>[id,0]));
   const read = () => { try { return preferences(JSON.parse(localStorage.getItem('hp3d.hud.v1.'+owner) || '{}'),portrait); } catch { return preferences({},portrait); } };
   prefs = read();
@@ -26,26 +28,42 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     const body = document.createElement('div'); body.id = 'hud-'+id+'-body'; body.className = 'hud-body';
     toggle.setAttribute('aria-controls',body.id); group.append(toggle,body); hud.append(group);
     groups[id] = group; toggles[id] = toggle; bodies[id] = body;
-    toggle.onclick = () => { if(id==='map'){openPhone('maps');document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event:'hud:map'}}));return;} const open = folded(prefs,id,strolling); prefs.collapsed[id] = !open; prefs.manual[id] = open; if(open){notices[id]=0;groups[id].classList.remove('has-news');} if(id==='bottom') unread=0; save(); wake(); render(); if(!open)toggle.focus(); };
+    toggle.onclick = () => { if(id==='right'){openPhone('settings');return;} if(id==='map'){openPhone('maps');document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event:'hud:map'}}));return;} const open = folded(prefs,id,strolling); prefs.collapsed[id] = !open; prefs.manual[id] = open; if(open){notices[id]=0;groups[id].classList.remove('has-news');} if(id==='bottom') unread=0; save(); wake(); render(); if(!open)toggle.focus(); };
   }
   const move = (id,group) => {const node=document.getElementById(id); if(node && node.parentNode !== bodies[group]) bodies[group].append(node);};
   const talentBonus=document.createElement('small');talentBonus.className='talent-xp-bonus';talentBonus.hidden=true;bodies.left.append(talentBonus);
-  let talentBonusPct=0;
+  let talentBonusPct=0,talentBonusTimer;
   window.addEventListener('hp3d:talent-state',event=>{
     const value=event.detail?.snapshot?.groupXpBonusPct;
     talentBonusPct=Number.isInteger(value)&&value>0&&value<=100?value:0;
     talentBonus.hidden=!talentBonusPct;
+    clearTimeout(talentBonusTimer);const snapshot=event.detail?.snapshot;
+    if(talentBonusPct&&Number.isFinite(snapshot?.groupXpBonusUntil)){const remaining=Math.max(0,Math.min(15000,snapshot.groupXpBonusUntil-snapshot.serverNow));talentBonusTimer=setTimeout(()=>{talentBonusPct=0;talentBonus.hidden=true;},remaining);}
     talentBonus.textContent=text(['Chơi chung','Playing together'])+` +${talentBonusPct}% XP`;
   });
-  move('questPanel','left'); move('topRight','right'); move('clock','top'); move('banner','top'); move('minimap','map');
-  const quest=document.getElementById('questPanel');
-  quest.tabIndex=0;quest.setAttribute('role','button');quest.setAttribute('aria-expanded','false');
-  const expandQuest=()=>{const expanded=quest.classList.toggle('quest-expanded');quest.setAttribute('aria-expanded',String(expanded));};
-  quest.addEventListener('click',expandQuest);quest.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();expandQuest();}});
+  document.getElementById('questPanel')?.setAttribute('hidden',''); move('topRight','right'); move('clock','top'); move('banner','top'); move('minimap','map');
+  const objective=document.createElement('section');objective.id='hud-objective';objective.dataset.hud='';
+  const objectiveOpen=document.createElement('button');objectiveOpen.type='button';objectiveOpen.className='hud-objective-open';
+  const objectiveTitle=document.createElement('strong'),objectiveTask=document.createElement('span'),objectiveDistance=document.createElement('small');
+  objectiveOpen.append(objectiveTitle,objectiveTask,objectiveDistance);objectiveOpen.onclick=()=>openPhone('quests',{story:true});
+  const objectiveFold=document.createElement('button');objectiveFold.type='button';objectiveFold.textContent='−';objectiveFold.className='hud-objective-fold';
+  objectiveFold.onclick=()=>{const folded=objective.classList.toggle('is-compact');objectiveFold.setAttribute('aria-expanded',String(!folded));objectiveFold.textContent=folded?'+':'−';objectiveLabels();};
+  objective.append(objectiveOpen,objectiveFold);hud.append(objective);
+  function objectiveLabels(){objectiveFold.ariaLabel=text(objective.classList.contains('is-compact')?['Mở rộng mục tiêu','Expand objective']:['Thu gọn mục tiêu','Collapse objective']);objectiveFold.setAttribute('aria-expanded',String(!objective.classList.contains('is-compact')));if(!objectiveTitle.textContent){objectiveTitle.textContent=text(['Khám phá phố Cảng','Explore the port city']);objectiveTask.textContent=text(['Mở Nhiệm vụ & sổ tay','Open Quests & notebook']);}}
+  document.addEventListener('hp:hud-objective',e=>{const d=e.detail||{},changed=objectiveTitle.textContent!==d.title;objectiveTitle.textContent=d.title||'';objectiveTask.textContent=d.task===d.title?'':d.task||'';if(changed||d.distance!==undefined)objectiveDistance.textContent=d.distance||'';});
+  objectiveLabels();
   const identity=document.createElement('div'); identity.className='hud-identity';
   const avatar=document.createElement('span'); avatar.className='hud-avatar';
   const portraitImage=document.createElement('img');portraitImage.alt='';portraitImage.width=portraitImage.height=32;avatar.append(portraitImage);
   const name=document.createElement('strong'); identity.append(avatar,name); bodies.left.prepend(identity);
+  const level=document.createElement('span'),xp=document.createElement('progress'),talentPoint=document.createElement('button');level.className='hud-level';xp.className='hud-xp';talentPoint.type='button';talentPoint.className='hud-talent-point';talentPoint.hidden=true;talentPoint.onclick=()=>openPhone('talents');identity.append(level,xp,talentPoint);
+  let talentSnapshot=null;
+  let nextTalentRead=0,talentReading=false;
+  const readSoloTalent=()=>{try{talentSnapshot=validateSnapshot(JSON.parse(localStorage.getItem(SOLO_KEY)));}catch{talentSnapshot=null;}renderTalent();};
+  function renderTalent(){const v=talentSnapshot,floor=threshold(v?.level??0);level.textContent=text(['Cấp ','Level '])+(v?.level??0);xp.max=v?.nextXp==null?1:Math.max(1,v.nextXp-floor);xp.value=v?.nextXp===null?1:Math.max(0,(v?.xp??0)-floor);xp.ariaLabel=`XP ${v?.xp??0} / ${v?.nextXp??'—'}`;const points=Math.max(0,(v?.earnedPoints??0)-(v?.spentPoints??0));talentPoint.hidden=!points;talentPoint.textContent='◆ '+points;talentPoint.ariaLabel=text(['Điểm thiên phú còn: ','Talent points available: '])+points;}
+  window.addEventListener('hp3d:talent-state',e=>{talentSnapshot=e.detail?.snapshot??null;renderTalent();});
+  renderTalent();
+  readSoloTalent();
   const time=document.createElement('small'); toggles.top.append(time);
   const count=document.createElement('small'); toggles.bottom.append(count);
   const emotes=document.createElement('button');emotes.type='button';emotes.id='hud-emotes';emotes.className='hud-toggle';emotes.append(icon('emote'));bodies.bottom.append(emotes);
@@ -63,15 +81,44 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     saveReminder.onclick=()=>{saveReminder.hidden=true;e.detail.open();};
   });
   const coachOpen = {};
+  // Each producer retains its content and lifetime. Only the highest-priority
+  // active surface is exposed; clearing it reveals the next pending surface.
+  const hintIds=['toast','resident-coach','coach-overlay','prompt','banner','experienceHelp','map2Turn'];
+  const hintNodes=new Map();let hintPending=false;
+  function selectHint(){
+    hintPending=false;
+    const blocked=document.getElementById('phone')?.hidden===false||document.querySelector('dialog[open],#story30-breakfast,#rotateHint:not(.hidden)')||!document.getElementById('dialogue')?.classList.contains('hidden');
+    let winner=null,best=-1;
+    for(const [id,node] of hintNodes){
+      const indoorCoach=document.body.classList.contains('interiorInside')&&['resident-coach','coach-overlay','map2Turn'].includes(id);
+      const active=!indoorCoach&&!node.hidden&&!node.classList.contains('hidden')&&!!node.textContent.trim();
+      const safety=id==='toast'&&(node.dataset.hudPriority==='100'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(node.textContent));
+      const priority=safety?100:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
+      if(active&&(!blocked||safety)&&priority>best){winner=node;best=priority;}
+    }
+    for(const node of hintNodes.values()){
+      const muted=node!==winner;if(node.classList.contains('hud-hint-muted')!==muted)node.classList.toggle('hud-hint-muted',muted);
+      if(node.id!=='coach-overlay')node.inert=muted;
+    }
+  }
+  function queueHint(){if(!hintPending){hintPending=true;queueMicrotask(selectHint);}}
+  const hintObserver=new MutationObserver(queueHint);
+  const hintAuxNodes=new WeakSet();
+  function findHints(){for(const id of hintIds){const node=document.getElementById(id);if(node&&!hintNodes.has(id)){hintNodes.set(id,node);hintObserver.observe(node,{attributes:true,attributeFilter:['hidden','class'],childList:true,subtree:true,characterData:true});}}for(const id of ['rotateHint','dialogue']){const node=document.getElementById(id);if(node&&!hintAuxNodes.has(node)){hintAuxNodes.add(node);hintObserver.observe(node,{attributes:true,attributeFilter:['hidden','class']});}}queueHint();}
+  const hintDiscovery=new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length))findHints();else queueHint();});
+  hintDiscovery.observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});findHints();
+  for(const event of ['hp3d:phone-open','hp3d:phone-close'])document.addEventListener(event,queueHint);
   function render() {
+    objectiveLabels();renderTalent();
     talentBonus.textContent=text(['Chơi chung','Playing together'])+` +${talentBonusPct}% XP`;
     for(const id of GROUPS) {
-      const closed=folded(prefs,id,strolling);
+      const closed=['left','top','map'].includes(id)?false:folded(prefs,id,strolling);
       if(coachOpen[id]===false&&!closed)document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event:'hud:'+id}}));
       coachOpen[id]=!closed;
       groups[id].classList.toggle('is-folded',closed); bodies[id].inert=closed; bodies[id].setAttribute('aria-hidden',String(closed));
       const label=text(labels[id])+' · '+prefs.keys[id]; toggles[id].title=label; toggles[id].setAttribute('aria-label',label); toggles[id].setAttribute('aria-expanded',String(!closed));
       toggles[id].setAttribute('aria-keyshortcuts',prefs.keys[id]);
+      if(id==='right'){toggles[id].title=toggles[id].ariaLabel=text(['Cài đặt','Settings'])+' · '+prefs.keys.right;toggles[id].removeAttribute('aria-expanded');toggles[id].removeAttribute('aria-controls');}
     }
     hud.classList.toggle('hud-away',hidden); hud.classList.toggle('hud-strolling',strolling);
     document.body.classList.toggle('pc-hud-hidden',hidden);
@@ -81,7 +128,7 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     document.querySelectorAll('.hud-settings [data-hud-pref]').forEach(input=>{input.checked=prefs[input.dataset.hudPref];});
     document.querySelectorAll('.hud-settings [data-hud-binding]').forEach(select=>{select.value=prefs.keys[select.dataset.hudBinding];});
   }
-  function wake(){lastAction=performance.now();if(strolling){strolling=false;render();}}
+  function wake(){lastAction=performance.now();autoStrolling=false;if(strolling){strolling=false;render();}}
   document.addEventListener('pointerdown',wake,{passive:true});
   document.addEventListener('pointermove',e=>{if(e.buttons)wake();},{passive:true});
   document.addEventListener('wheel',wake,{passive:true});
@@ -98,7 +145,7 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
       e.preventDefault(); e.stopImmediatePropagation();
       if(GROUPS.includes(action)) toggles[action].click();
       else if(action==='all'){hidden=!hidden;wake();render();}
-      else {strolling=!strolling;lastAction=performance.now();render();}
+      else {strolling=!strolling;autoStrolling=false;lastAction=performance.now();render();}
     } else if(!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code)) wake();
   },true);
   // Attach late multiplayer controls once, observing only child additions (not style/text mutations).
@@ -127,7 +174,7 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     if(!host || host.querySelector('.hud-settings')) return;
     const section=document.createElement('section');section.className='hud-settings';host.append(section);
     const heading=document.createElement('h3');heading.textContent=text(['Dễ dùng · Giao diện','Accessibility · HUD']);section.append(heading);
-    for(const [key,pair] of [['auto',['Tự thu gọn sau 5 giây','Fold automatically after 5 seconds']],['large',['Chữ to (125%)','Large text (125%)']]]) {
+    for(const [key,pair] of [['auto',['Thu gọn khi di chuyển / lái xe sau 5 giây','Fold while walking / driving after 5 seconds']],['large',['Chữ to (125%)','Large text (125%)']]]) {
       const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.hudPref=key;input.checked=prefs[key];
       label.append(input,document.createTextNode(text(pair)));section.append(label);
       input.onchange=()=>{prefs[key]=input.checked;save();wake();render();};
@@ -145,8 +192,10 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
   function update({weather,clock,yaw=0,moving=false,playerId='solo',playerName,avatarGender='male',progress=0,mic,nearPin=false,news=false}={}) {
     if(!hud.classList.contains('hidden')) move('demoToolbar','right');
     const banner=document.getElementById('banner');groups.top.classList.toggle('has-news',folded(prefs,'top',strolling)&&(!banner.classList.contains('hidden')||notices.top>0));
-    if(String(playerId)!==owner){owner=String(playerId);prefs=read();saveReminder.hidden=true;talentBonusPct=0;talentBonus.hidden=true;document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();}
-    if(prefs.auto && moving && performance.now()-lastAction>=5000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;render();}
+    if(String(playerId)!==owner){owner=String(playerId);prefs=read();talentSnapshot=null;nextTalentRead=0;if(owner==='solo')readSoloTalent();else renderTalent();saveReminder.hidden=true;talentBonusPct=0;talentBonus.hidden=true;document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();}
+    if(owner!=='solo'&&!document.hidden&&!talentReading&&performance.now()>=nextTalentRead){nextTalentRead=performance.now()+15000;talentReading=true;Promise.resolve().then(readTalent).catch(()=>{}).finally(()=>{talentReading=false;});}
+    if(!moving&&autoStrolling)wake();
+    if(prefs.auto && moving && performance.now()-lastAction>=5000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;autoStrolling=true;render();}
     time.textContent=(clock || '').replace(/^[^0-9]*/, ''); name.textContent=playerName || text(['Người dạo phố','City explorer']);
     const symbol=weather==='thunderstorm'?'storm':weather==='fog'?'fog':['drizzle','showers'].includes(weather)?'rain':['cloudy','overcast','cold'].includes(weather)?'cloud':'sun';
     const use=toggles.top.querySelector('use');use.setAttribute('href',new URL('../../assets/uikit/icons.svg#pc-'+symbol,import.meta.url).href);
@@ -158,6 +207,7 @@ export function initGameHUD({isModalOpen=()=>false}={}) {
     let miniAvatar=toggles.left.querySelector('.hud-avatar');if(!miniAvatar){miniAvatar=avatar.cloneNode(true);toggles.left.append(miniAvatar);}const miniPortrait=miniAvatar.querySelector('img');if(miniPortrait.src!==portraitURL)miniPortrait.src=portraitURL;
     groups.map.classList.toggle('has-news',nearPin||notices.map>0);groups.right.classList.toggle('has-news',news||notices.right>0);if(typeof mic==='boolean')groups.bottom.classList.toggle('mic-live',mic);
     if(!folded(prefs,'bottom',strolling)){unread=0;groups.bottom.classList.remove('has-news');count.textContent='';}
+    hud.classList.toggle('hud-moving',prefs.auto&&strolling);
     const next=document.getElementById('chatLog');if(next!==log){log=next;logObserver.disconnect();if(log)logObserver.observe(log,{childList:true});}
   }
   render(); instance={update,wake,settings,heading};return instance;

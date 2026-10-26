@@ -95,7 +95,9 @@ function contacts(host,ctx,onlineFriends=null) {
     if(key==='npcs')button(host,tr(ctx,'Gọi xe máy gần đây','Call a nearby motorbike'),()=>callNearbyMoto(ctx)).dataset.coach='contact.moto';
   }
 }
-function questsApp(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Nhiệm vụ đang làm','Active quests'));
+function questsApp(host,ctx,params){host.replaceChildren();
+  if(params?.story&&ctx.game?.mountStory){host.replaceChildren();ctx.game.mountStory(host);return;}
+  if(ctx.game?.mountStory)button(host,ctx.lang==='en'?'Continue the city story':'Tiếp tục truyện thành phố',()=>{host.replaceChildren();ctx.game.mountStory(host);});add(host,'h2',tr(ctx,'Nhiệm vụ đang làm','Active quests'));
   button(host,ctx.lang==='en'?'Guide to quests':'Xem cẩm nang nhiệm vụ',()=>ctx.openApp('guide',{section:'quests'}));
   const p=ctx.game?.pState?.pos||{x:0,z:0},nearest=points=>points.filter(x=>Number.isFinite(x?.x)&&Number.isFinite(x?.z)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
   const flower=nearest((ctx.game?.world?.flowerPickups||[]).filter(x=>x.visible!==false).map(x=>x.position));
@@ -140,8 +142,14 @@ export function installPhoneApps() {
     }
   },unmount(){closeMap();}});
   registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('phone'),order:2,solo:true,mount:contacts});
+  registerPhoneApp({id:'community',title:{vi:'Chơi cùng bạn',en:'Play together'},icon:icon('chat'),order:3,solo:false,mount(host,ctx){
+    host.replaceChildren();add(host,'h2',tr(ctx,'Chơi cùng bạn','Play together'));
+    for(const [selector,vi,en] of [['.pc-platform-launch','Nhóm, thư & tin mới','Party, mail & news'],['#voiceToggle','Trò chuyện bằng giọng nói','Voice chat']]){
+      const target=document.querySelector(selector);if(target)button(host,tr(ctx,vi,en),()=>{ctx.close();target.click();});
+    }
+  }});
   registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2',tr(ctx,'Lịch sử cuộc gọi','Call history'));if(!callHistory.length)add(host,'p',tr(ctx,'Chưa có cuộc gọi.','No calls yet.'),'phoneMuted');for(const item of callHistory)add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
-  registerPhoneApp({id:'quests',title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp});
+  registerPhoneApp({id:'quests',title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp,onParams(params){if(params?.story)document.dispatchEvent(new Event('hp:hud-story-open'));},unmount(){document.getElementById('story3-panel')&&document.dispatchEvent(new Event('hp:hud-story-close'));}});
   registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount:settingsApp,unmount(){stopSettingsMic();}});
   for(const [id,vi,en,ico,order] of [['messages','Tin nhắn & thư quà','Messages & gifts','chat',6],['wallet','Ví & cửa hàng','Wallet & shop','bag',7],['club','Hội','Club','club',8]])registerPhoneApp({id,title:{vi,en},icon:icon(ico),order,solo:false,mount(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Sắp mở','Coming soon'));add(host,'p',tr(ctx,'Tính năng sẽ có sau khi kết nối.','Available after you connect.'),'phoneMuted');}});
 }
