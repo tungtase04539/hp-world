@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "cd "$(dirname "$0")/../.."")/../../.."
 out="$PWD/phaseD/c2/g5-e2e-evidence"
 mkdir -p "$out"
 python -u -m http.server 11982 --bind 127.0.0.1 > "$out/static.log" 2>&1 &
