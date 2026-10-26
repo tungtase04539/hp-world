@@ -9,7 +9,10 @@ python tools/qa/fixfeet_server.py "$port" > "$out/http.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT INT TERM
 sleep 2
-if [[ "${1:-}" == all ]]; then
+if [[ "${1:-}" == verify ]]; then
+ node tools/qa/fpv.mjs > "$out/browser-final.log" 2>&1
+ for quality in lite full; do node tools/diag.mjs --fpv --port "$port" --quality "$quality" > "$out/diag-fpv-$quality.log" 2>&1; done
+elif [[ "${1:-}" == all ]]; then
  node tools/qa/fpv.mjs > "$out/browser-final.log" 2>&1
  node tools/qa/fpv_perf.mjs > "$out/performance-final.log" 2>&1
  for quality in lite full; do node tools/diag.mjs --port "$port" --quality "$quality" > "$out/diag-$quality.log" 2>&1; done

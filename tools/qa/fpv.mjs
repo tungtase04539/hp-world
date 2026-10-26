@@ -40,7 +40,10 @@ for(const [name,viewport,mobile] of [['pc',{width:1366,height:768},false],['port
   assert.equal(await g.pg.evaluate(()=>__hp.fpv.active),true);
   // Context adapters are explicit QA placement, not a complete player journey.
   await g.pg.evaluate(()=>{const hp=__hp,v=hp.vehicles.find(v=>v.type==='motorbike');hp.teleport(v.pos.x,v.pos.z);hp.mount(v);});
-  await g.pg.waitForTimeout(700);assert.equal(await g.pg.evaluate(()=>!!__hp.pState.mounted),true);assert.equal(await g.pg.evaluate(()=>__hp.fpv.active),true);console.log(name,'mounted',await g.pg.evaluate(()=>({type:__hp.pState.mounted.type,yaw:__hp.pState.mounted.heading,camera:__hp.camera.position.toArray()})));await g.pg.screenshot({path:`${out}/${name}-moto.png`});
+  await g.pg.waitForTimeout(700);assert.equal(await g.pg.evaluate(()=>!!__hp.pState.mounted),true);assert.equal(await g.pg.evaluate(()=>__hp.fpv.active),true);console.log(name,'mounted',await g.pg.evaluate(()=>({type:__hp.pState.mounted.type,yaw:__hp.pState.mounted.heading,camera:__hp.camera.position.toArray()})));
+  const eyeDistance=await g.pg.evaluate(()=>{const head=__hp.player.group.getObjectByName('Head');return head?head.getWorldPosition(new __hp.THREE.Vector3()).distanceTo(__hp.camera.position):null;});
+  if(eyeDistance!==null)assert.ok(eyeDistance<.35,`riding eye too far from head: ${eyeDistance}`);
+  await g.pg.screenshot({path:`${out}/${name}-moto.png`});
   await g.pg.keyboard.down('KeyW');await g.pg.waitForTimeout(500);await g.pg.keyboard.up('KeyW');
   await g.pg.evaluate(()=>{const hp=__hp,v=hp.vehicles.find(v=>v.type==='bike');hp.teleport(v.pos.x,v.pos.z);hp.mount(v);});await g.pg.waitForTimeout(500);assert.equal(await g.pg.evaluate(()=>__hp.pState.mounted?.type),'bike');await g.pg.screenshot({path:`${out}/${name}-bike.png`});
   await g.pg.evaluate(()=>__hp.teleport(-11,72));

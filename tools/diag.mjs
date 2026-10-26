@@ -16,6 +16,14 @@ const A = args();
 const hk = await checkHerokit();   // W5-A: dữ liệu hero khớp đúng bản buildings_real (không cần trình duyệt)
 const g = await openGame({ port: A.get('port', '8177'), quality: A.get('quality', 'full'), software: (A.has('software') || A.has('swiftshader')) });
 const problems = [...hk.problems];
+if (A.has('fpv') && g.hpReadyMs) {
+  const available = await g.pg.evaluate(() => { if (!window.__hp.fpv) return false; window.__hp.fpv.setFirst(true); return true; });
+  if (!available) problems.push('FPV chưa khởi tạo');
+  else {
+    await g.pg.waitForTimeout(600);
+    if (!await g.pg.evaluate(() => window.__hp.fpv.active && window.__hp.camera.near === .06)) problems.push('FPV chưa hoạt động hoặc near bị ghi đè');
+  }
+}
 if (!g.hpReadyMs) problems.push('game không khởi động được');
 else {
   await g.pg.waitForTimeout(+A.get('settle', '4000'));

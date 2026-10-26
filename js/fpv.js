@@ -27,10 +27,10 @@ export function createFPV({camera, canvas, player, state, cam, footprint, blocke
     if(min!==undefined){input.min=min;input.max=max;input.step=step;input.value=settings[key];}else input.checked=settings[key];
     input.oninput=()=>{settings[key]=input.type==='checkbox'?input.checked:Number(input.value);save();};l.append(input);panel.append(l);
   }
-  function setFirst(value){settings.first=!!value;toggle.setAttribute('aria-pressed',String(settings.first));save();if(!value&&document.pointerLockElement===canvas)document.exitPointerLock();}
+  function setFirst(value){settings.first=!!value;toggle.setAttribute('aria-pressed',String(settings.first));save();if(!value)dot.hidden=true;if(!value&&document.pointerLockElement===canvas)document.exitPointerLock();}
   toggle.onclick=()=>setFirst(!settings.first);
   window.addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.target.closest?.('input,textarea,select,[contenteditable]')||(blocked()&&!document.body.classList.contains('interiorInside')))return;e.preventDefault();e.stopImmediatePropagation();setFirst(!settings.first);},true);
-  window.addEventListener('hp3d:landmark-intro',()=>{intro=true;});
+  window.addEventListener('hp3d:landmark-intro',()=>{intro=true;dot.hidden=true;if(document.pointerLockElement===canvas)document.exitPointerLock();});
   window.addEventListener('hp3d:landmark-intro-done',()=>{intro=false;});
   const canLook=()=>settings.first&&!intro&&!state.phoneOpen&&(!blocked()||document.body.classList.contains('interiorInside'))&&!hud.querySelector('details').open;
   function look(dx,dy){cam.yaw-=dx*.0022*settings.sensitivity;pitch=clampPitch(pitch+dy*.0022*settings.sensitivity*(settings.invert?-1:1));cam.lastDrag=performance.now();}
@@ -77,10 +77,12 @@ export function createFPV({camera, canvas, player, state, cam, footprint, blocke
     let head=null;player.group.traverse(o=>{if(o.isBone&&/^(Head|head)$/.test(o.name)){let visible=true;for(let parent=o;parent;parent=parent.parent)if(!parent.visible)visible=false;if(visible)head=o;}});
     eye.copy(state.pos);eye.y+=1.60;
     if(head){head.getWorldPosition(eye);eye.y+=.09;}
-    // Never inherit animated head rotation or its horizontal gait sway.
-    eye.x=state.pos.x;eye.z=state.pos.z;
+    // Suppress walking sway. A seated/riding head has a real forward offset:
+    // retain it, otherwise the eye would remain behind the bent torso.
+    if(!state.mounted&&!state.sit){eye.x=state.pos.x;eye.z=state.pos.z;}
     if(Number.isFinite(lastY))eye.y=lastY+(eye.y-lastY)*damp(dt,.10);lastY=eye.y;
-    eye.x-=Math.sin(cam.yaw)*.12;eye.z-=Math.cos(cam.yaw)*.12;
+    const eyeYaw=state.mounted||state.sit?state.yaw+Math.PI:cam.yaw;
+    eye.x-=Math.sin(eyeYaw)*.12;eye.z-=Math.cos(eyeYaw)*.12;
     if(settings.bob&&!settings.reduced&&!reduced.matches&&!state.sit&&!state.mounted&&(state.onGround)&&(state.localSpeed>.1))eye.y+=Math.sin(performance.now()*.012)*.008;
     const a=settings.reduced||reduced.matches?1:damp(dt,.035);
     let delta=Math.atan2(Math.sin(cam.yaw-lookYaw),Math.cos(cam.yaw-lookYaw));lookYaw+=delta*a;lookPitch+=(pitch-lookPitch)*a;
@@ -98,7 +100,7 @@ export function createFPV({camera, canvas, player, state, cam, footprint, blocke
     previousPosition.copy(camera.position);previousQ.copy(camera.quaternion);eyePosition.copy(camera.position);eyeQ.copy(camera.quaternion);
     return true;
   }
-  return {settings,setFirst,update,get active(){return active;},get selected(){return settings.first;},get suspended(){return intro;},
+  return {settings,setFirst,update,get active(){return settings.first&&!state.phoneOpen&&!intro&&(active||document.body.classList.contains('interiorInside'));},get roomEnabled(){return settings.first&&!state.phoneOpen&&!intro;},get selected(){return settings.first;},get suspended(){return intro;},
     copyEyeCamera(output){output.copy(camera);output.position.copy(eyePosition);output.quaternion.copy(eyeQ);output.fov=settings.fov;output.near=.06;output.updateProjectionMatrix();},
     applyRoomCamera(roomCamera,me,floor=0){
       if(!settings.first||intro||!me||state.phoneOpen)return false;
