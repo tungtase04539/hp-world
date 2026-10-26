@@ -1882,7 +1882,7 @@ function build(deps) {
         return {...data,ok:r.ok,gallery:data.gallery?.map(p=>({...p,url:new URL(p.url,cfg.http).href}))};
       } catch {return {ok:false,error:'network'};}
     },
-    talents: Object.fromEntries(['state','catalog','command','profile'].map(method=>[method,async value=>{
+    talents: Object.fromEntries(['state','catalog','command','profile','groups'].map(method=>[method,async value=>{
       try {
         if(mode!=='online'||conn!=='live')return {ok:false,code:'offline',retryable:true};
         const account=session.account?.id,token=await session.accessToken();

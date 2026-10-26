@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {ledger} from '../game/quest3_store.js';
 import {createKeyedLimiter,ipKey} from '../game/ratelimit.js';
 import {uuid} from '../../../js/shared/talent/core.js';
+import {publicGroup} from '../game/talent/group/index.js';
 export async function register(app){
  // Explicit, constant import targets supplied by the six package manifests. Missing
  // packages are recorded and affected commands fail closed during parallel development.
@@ -103,6 +104,12 @@ export async function register(app){
  }
  const safe=fn=>async(req,res)=>{try{return await fn(req,res);}catch(e){return res.json({ok:false,code:e.status?e.message:'service_unavailable',retryable:e.retryable??[409,429,503].includes(e.status||503),serverNow:Date.now()},e.status||503);}};
  app.http.get('/v1/talents',safe(async req=>talents.state(await account(req,read))));
+ // Resume only sessions the caller belongs to; never expose private module state.
+ app.http.get('/v1/talents/groups',safe(async(req,res)=>{
+  const id=await account(req,read);
+  const sessions=await app.db.tx(async q=>instances.forAccount(q,id));
+  return res.json({ok:true,accountId:id,groups:sessions.filter(s=>s?.kind==='group').map(publicGroup)},200,{'cache-control':'private, no-store'});
+ }));
  app.http.get('/v1/talents/catalog',safe(async req=>{await account(req,read);return talents.catalog();}));
  app.http.get('/v1/talents/profile/:accountId',safe(async req=>talents.profile(await account(req,profiles),req.params.accountId)));
  app.http.post('/v1/talents/command',safe(async req=>talents.command(await account(req,write),req.json)),{bodyLimit:4096});

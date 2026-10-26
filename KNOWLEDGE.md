@@ -1763,6 +1763,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 GATE-MULTI:** Talents embeds GROUP views and a join-code form; authenticated `/v1/talents/groups` returns only caller-owned/member public projections for resume. Preserve command UUID/revision on uncertain retry, dispose nested views, and clear inert state after refreshed ACK. Production GROUP remains blocked: no talentAdapters provider for step/completion, inventory reservations, guild awards or canJoin; never turn client button presses into trusted completion evidence. QA: `tools/qa/gate_multi.sh` under gpulock, ports11360-11364, HTTP privacy regression and integrated UI retry fixture. See `phaseD/c2/GATE-MULTI_REPORT.md`; no online release certification.
+
 - **2026-10-26 BUILDGUARD QA:** Release source `d451353c` passes solo/online buildPages, assets, 30 build guard tests and 9 GLB tests. GPU-locked `tools/qa/buildguard.sh` verifies version.json on ports11160–11161, reports zero JS/HTTP/request failures for both builds, and tests anonymous signup + Google S256/code exchange using intercepted Auth fixtures. Report: `phaseD/c2/BUILDGUARD_REPORT.md`; no deployment or live-provider certification.
 
 - **2026-10-26 BUILD-GUARD:** Provider names use a separate exact-phrase allowlist in `tools/build_pages.mjs`, scoped only to `js/demo_content_online.js`; restore Google account copy. No provenanceAcknowledged exemption. Module edges use esbuild metadata, so Node examples inside SDK strings are not imports; removed the pinned ws bypass, real ws imports remain blocked.

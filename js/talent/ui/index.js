@@ -1,3 +1,4 @@
+import {mountGroupView,mountGroupSession} from '../group/view.js';
 import {describeEffect} from './effects.js';
 import {branchChapter,chapterTitles} from '../../shared/talent/core.js';
 import {BRANCHES,validateCatalog,validateSnapshot,eligibility,spent,commandBody,createSoloAdapter} from './model.js';
@@ -39,8 +40,9 @@ export function mountTalentApp(container,deps={}) {
  let alive=true,epoch=0,snapshot=null,catalog=null,selected=null,branch='trade',tab='tree',allocation=[],preview=false,pending=null,uncertain=false,busy=false,message=t('loading'),confirmed=false;
  if(BRANCHES.includes(deps.params?.branchId))branch=deps.params.branchId;
  if(typeof deps.params?.nodeId==='string'&&new RegExp('^'+branch+'\\.t[1-5]$').test(deps.params.nodeId))selected=deps.params.nodeId;
- if(['tree','profile','respec'].includes(deps.params?.tab))tab=deps.params.tab;
- let focusKey=null,accountChanged=false;
+ if(['tree','profile','respec','group'].includes(deps.params?.tab))tab=deps.params.tab;
+ let focusKey=null,accountChanged=false,groupPanels=[],groupSessions=[],groupAccount=null,groupPolling=false;
+ const clearGroups=()=>{for(const panel of groupPanels)panel.destroy();groupPanels=[];};
  let adapter=deps.talents;
  const root=el('section',undefined,'talent-app pc-kit');root.lang=lang;root.dataset.coach='app.talents';container.replaceChildren(root);
  const button=(label,fn,disabled=false)=>{const b=el('button',label,'talent-button');b.dataset.focus=encodeURIComponent(label);b.type='button';b.disabled=disabled;b.onclick=fn;return b;};
@@ -61,6 +63,11 @@ export function mountTalentApp(container,deps={}) {
    const failure=[c,s].find(value=>value?.ok===false);if(failure)throw Error(failure.code||'service_unavailable');
    validateCatalog(c);validateSnapshot(s);
    catalog=c;snapshot=s;message='';
+   if(!deps.solo&&typeof adapter.groups==='function'){
+    const groups=await adapter.groups();if(!alive||token!==epoch)return;
+    if(groups?.ok===true){groupSessions=groups.groups;groupAccount=groups.accountId;}
+    else {groupSessions=[];groupAccount=null;}
+   }
    if(deps.game?.tourQuest==='story.6.3'&&s.milestones.includes('talent.trial.chosen')){message=lang==='en'?'See your branch in Phone → Talents.':'Xem nhánh của bạn trong Điện thoại → Thiên phú.';window.dispatchEvent(new CustomEvent('hp3d:talent:chosen',{detail:{existing:true}}));}
    return true;
   }catch(e){if(alive&&token===epoch){const code=e.code||e.message;accountChanged=code==='account_changed';message=t(['service_unavailable','unauthorized','rate_limited','account_changed'].includes(code)?code:'offline');}}
@@ -72,7 +79,7 @@ export function mountTalentApp(container,deps={}) {
   busy=true;uncertain=false;say('pending');const token=epoch;
   try {
    const response=await adapter.command(pending);if(!alive||token!==epoch)return;
-   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){validateSnapshot(response.snapshot);snapshot=response.snapshot;if(pending.kind==='choose_branch')window.dispatchEvent(new CustomEvent('hp3d:talent:chosen',{detail:{branch:pending.branchId}}));if(pending.kind==='respec_apply')tab='tree';pending=null;preview=false;confirmed=false;message=t(deps.solo?'localSaved':'saved');}
+   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){validateSnapshot(response.snapshot);snapshot=response.snapshot;if(pending.kind==='choose_branch')window.dispatchEvent(new CustomEvent('hp3d:talent:chosen',{detail:{branch:pending.branchId}}));if(pending.kind==='respec_apply')tab='tree';if(pending.kind.startsWith('group_')){if(response.result?.instanceId){groupSessions=[response.result];}await load();}pending=null;preview=false;confirmed=false;message=t(deps.solo?'localSaved':'saved');if(alive)render();return response;}
    else if(response?.ok!==false||typeof response?.code!=='string'){uncertain=true;message=t('unknown');}
    else if(response?.code==='account_changed'){pending=null;snapshot=null;catalog=null;accountChanged=true;message=t('account_changed');}
    else if(['revision_conflict','req_reused','active_session'].includes(response?.code)||response?.status===409){pending=null;const refreshed=await load();if(alive&&refreshed){message=t('refresh')+(response.code==='revision_conflict'?'':' '+t(response.code));render();}}
@@ -83,7 +90,7 @@ export function mountTalentApp(container,deps={}) {
  }
  let publishedSnapshot=null;
  function draw(){
-  if(!alive)return;root.replaceChildren();root.setAttribute('aria-busy',String(busy));root.append(el('h2',t('title')));
+  if(!alive)return;clearGroups();root.replaceChildren();root.setAttribute('aria-busy',String(busy));root.append(el('h2',t('title')));
   if(deps.solo)root.append(el('p',t('solo'),'talent-local'),el('p',t('local')));
   const status=el('p',message,'talent-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.append(status);
   if(uncertain){const retry=button(t('retry'),()=>send(),busy);retry.dataset.focus='retry';root.append(retry);}
@@ -93,8 +100,27 @@ export function mountTalentApp(container,deps={}) {
   root.append(el('p',`${t('level')} ${snapshot.level}${snapshot.level===20?' · '+t('mastery')+' '+(snapshot.mastery||0):''} · ${t('xp')} ${snapshot.xp} / ${snapshot.nextXp??'—'} · ${t('points')} ${snapshot.earnedPoints-snapshot.spentPoints}`));
   if(snapshot.groupXpBonusPct>0)root.append(el('small',`${t('groupBonus')} +${snapshot.groupXpBonusPct}% XP`));
   const nav=el('nav');nav.setAttribute('aria-label',t('title'));
-  for(const id of ['tree','respec','profile']){const b=button(t(id),()=>{tab=id;confirmed=false;focusRender();},busy||!!pending);b.dataset.focus='tab-'+id;b.setAttribute('aria-pressed',String(tab===id));nav.append(b);}root.append(nav,button(t('reload'),load,busy||!!pending));
+  for(const id of ['tree','respec','profile','group']){const b=button(id==='group'?(lang==='en'?'Group missions':'Nhiệm vụ nhóm'):t(id),()=>{tab=id;confirmed=false;focusRender();},busy||!!pending);b.dataset.focus='tab-'+id;b.setAttribute('aria-pressed',String(tab===id));nav.append(b);}root.append(nav,button(t('reload'),load,busy||!!pending));
   if(deps.solo)root.append(button(t('practice'),async()=>{try{snapshot=await adapter.practice();message=t('local');}catch{message=t('storage');}if(alive)render();},busy||!!pending));
+  if(tab==='group'){
+   const box=el('div');box.inert=busy||!!pending;root.append(box);
+   if(!deps.solo){
+    const join=el('form'),label=el('label',lang==='en'?'Mission code':'Mã nhiệm vụ'),code=el('input'),role=el('select');
+    code.required=true;code.maxLength=36;code.pattern='[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';label.append(code);
+    role.setAttribute('aria-label',lang==='en'?'Your role':'Vai của bạn');
+    for(const id of BRANCHES){const option=el('option',t('branch.'+id));option.value=id;role.append(option);}
+    const submit=button(lang==='en'?'Join mission':'Vào nhiệm vụ',()=>{},busy||!!pending);submit.type='submit';
+    join.append(label,role,submit);join.onsubmit=e=>{e.preventDefault();if(join.reportValidity())send('group_join',{instanceId:code.value.trim(),roleId:role.value});};box.append(join);
+    for(const instance of groupSessions){const label=el('p',(lang==='en'?'Mission code: ':'Mã nhiệm vụ: ')+instance.instanceId);box.append(label);}
+   }
+
+   // The shared sender retains UUID/revision for uncertain retries. Session controls
+   // change only after an authoritative response; solo keeps the preview read only.
+   const sendIntent=async(kind,payload)=>(await send(kind,payload))||{ok:false,code:'service_unavailable'};
+   groupPanels.push(mountGroupView(box,{lang,solo:!!deps.solo,sendIntent}));
+   for(const instance of groupSessions)groupPanels.push(mountGroupSession(box,{instance,accountId:groupAccount,lang,solo:!!deps.solo,sendIntent,selectPhoto:deps.selectPhoto}));
+   return;
+  }
   if(tab==='profile'){
    const profile=el('div');const r=(catalog.roles||[]).find(r=>(r.id||r.roleId)===snapshot.primaryRole);renderTalentProfile(profile,{...snapshot,roleTitle:r?.title||r?.name,titles:snapshot.nodes.filter(id=>id.endsWith('.t5')),branchName:snapshot.nodes.length?branchName(snapshot.nodes[0].split('.')[0]):null},{lang});root.append(profile);
    const label=el('label',t('primary'));const select=el('select');select.dataset.focus='primary';select.disabled=busy||!!pending;
@@ -133,6 +159,17 @@ export function mountTalentApp(container,deps={}) {
   root.append(layout);
  }
  function branchName(id){const def=(catalog.branches||[]).find(b=>b.id===id);return name(def?.name,lang)||t('branch.'+id);}
+ const groupPoll=setInterval(async()=>{
+  if(!alive||accountChanged||deps.solo||tab!=='group'||busy||pending||groupPolling||typeof adapter?.groups!=='function')return;
+  const token=epoch;groupPolling=true;try{
+   const result=await adapter.groups();
+   if(!alive||token!==epoch||busy||pending||tab!=='group')return;
+   if(result?.code==='account_changed'){groupSessions=[];groupAccount=null;accountChanged=true;message=t('account_changed');render();return;}
+   if(result?.ok===true&&(JSON.stringify(groupSessions)!==JSON.stringify(result.groups)||groupAccount!==result.accountId)){
+    groupSessions=result.groups;groupAccount=result.accountId;render();
+   }
+  }catch{}finally{groupPolling=false;}
+ },3000);
  render();load();
- return ()=>{alive=false;epoch++;root.replaceChildren();root.remove();};
+ return ()=>{alive=false;epoch++;clearInterval(groupPoll);clearGroups();root.replaceChildren();root.remove();};
 }
