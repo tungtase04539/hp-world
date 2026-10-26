@@ -12,6 +12,7 @@ import { emit } from './gamehooks.js';
 import { everydayTalk } from './npc_talk_runtime.js';
 import { lang } from './i18n.js';
 import { roadHW } from './xsection.js';
+import { createActorFrame } from './npc4_frame.js';
 
 const SHIRTS = [0x647f86, 0xba8470, 0x8b778a, 0x9b9d74];
 const decoder = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -286,13 +287,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     const key = cellId(a.home.x,a.home.z), list = actorCells.get(key) ?? [];
     list.push(a); actorCells.set(key,list);
   }
-  let previousActive = new Set();
-  const localActors = point => {
-    const found = new Set([...namedActors,...previousActive]);
-    const ix=Math.floor(point.x/actorCell), iz=Math.floor(point.z/actorCell);
-    for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)for(const a of actorCells.get(`${ix+dx}:${iz+dz}`)??[])found.add(a);
-    return [...found];
-  };
+  const previousActive = new Set(), actorFrame = createActorFrame();
+  const localActors = point => actorFrame.local(point,namedActors,previousActive,actorCells,actorCell);
   const routeCount = actors.filter(a => a.route).length;
   const riderActors=new Map(),riderPassengers=new Map(),trafficWalkers=new Map();
   const templates = new Map(), failures = new Set(), memoryDeferred = new Set(); let fetching = false, dead = false, enabled = true;
@@ -323,7 +319,11 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])for(const v of Object.values(m))if(v?.isTexture&&!textures.has(v)){textures.add(v);const im=v.image;texture+=(im?.width??0)*(im?.height??0)*4*(v.generateMipmaps?4/3:1);}});
     return {texture:Math.ceil(texture),geometry};
   }
-  const resident = () => [...templates.values()].reduce((a,v)=>({texture:a.texture+v.npcMemory.texture,geometry:a.geometry+v.npcMemory.geometry}),{texture:Math.ceil((canvas.width*canvas.height+riderCanvas.width*riderCanvas.height)*4*4/3),geometry:0});
+  const resident = () => {
+    let texture=Math.ceil((canvas.width*canvas.height+riderCanvas.width*riderCanvas.height)*4*4/3),geometry=0;
+    for(const value of templates.values()){texture+=value.npcMemory.texture;geometry+=value.npcMemory.geometry;}
+    return {texture,geometry};
+  };
   const templateKey = a => a.role.base + ':' + (a.preset?.look ?? 0) + ':' + (a.namedRef ? 1 : 0) + ':' + (a.useLite ? 1 : 0);
   const sourceInUse=key=>actors.some(other=>templateKey(other)===key&&other.lod==='near')||[...riderActors.values(),...riderPassengers.values(),...trafficWalkers.values()].some(other=>templateKey(other)===key&&other.lod==='near');
   async function requestBase(a) {
@@ -641,10 +641,9 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       if(a.namedRef?.data.storySceneHidden)a.open=false;
     }
     if(time>=avoidAt){avoidAt=time+.1;crowdGrid.clear();for(const a of pool)if(a.open){const key=cellKey(a.x,a.z),list=crowdGrid.get(key)??[];list.push(a);crowdGrid.set(key,list);}}
-    const candidates = pool.filter(a => a.open && (a.interactingNow||a.inView&&a.camDist < (tier === 0 ? 84 : 144)))
-      .sort((a, b) => Number(b.interactingNow)-Number(a.interactingNow)||Number(!!b.namedRef) - Number(!!a.namedRef) || a.camDist - b.camDist).slice(0, budget.total-walkerReserve);
-    const selected = new Set(candidates); let nn = 0, nm = 0, nf = 0;
-    const ordered=interacting?[...pool].sort((a,b)=>Number(b.interactingNow)-Number(a.interactingNow)):pool;
+    const selected = actorFrame.select(pool,tier,budget.total-walkerReserve),candidates=actorFrame.candidates;
+    let nn = 0, nm = 0, nf = 0;
+    const ordered=actorFrame.order(pool,interacting);
     for (const a of ordered) {
       let lod = selected.has(a) ? a.interactingNow?'near':chooseLOD(a.camDist, a.lod, tier) : 'hidden';
       if (lod === 'near' && nn >= budget.near) lod = 'mid';
@@ -741,10 +740,13 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     middle.count = nm; far.count = nf;atlasCells.needsUpdate=true;
     for (const mesh of [middle, far]) { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
     for (const at of Object.values(attrs)) at.needsUpdate = true;
-    previousActive=new Set(pool.filter(a=>a.lod!=='hidden'));
-    const states={};for(const a of pool)states[a.state]=(states[a.state]??0)+1;
-    Object.assign(stats, { near: nn, mid: nm, far: nf, active: nn + nm + nf, named: candidates.filter(a => a.namedRef && a.lod !== 'hidden').length, total: nn + nm + nf,
-      cpuMs: 0, residentTextureBytes: resident().texture, residentSourceGeometryBytes: resident().geometry, residentTextureLimit: memoryLimits[tier], residentBases: templates.size, sourceModels: pool.filter(a => a.model).length, activityRoutes: routeCount, walking: pool.filter(a=>a.walking).length,
+    previousActive.clear();
+    const states={};let sourceModels=0,walking=0,named=0;
+    for(const a of pool){if(a.lod!=='hidden')previousActive.add(a);states[a.state]=(states[a.state]??0)+1;if(a.model)sourceModels++;if(a.walking)walking++;}
+    for(const a of candidates)if(a.namedRef&&a.lod!=='hidden')named++;
+    const memory=resident();
+    Object.assign(stats, { near: nn, mid: nm, far: nf, active: nn + nm + nf, named, total: nn + nm + nf,
+      cpuMs: 0, residentTextureBytes: memory.texture, residentSourceGeometryBytes: memory.geometry, residentTextureLimit: memoryLimits[tier], residentBases: templates.size, sourceModels, activityRoutes: routeCount, walking,
       trianglesMid: geometry.index ? geometry.index.count / 3 : geometry.attributes.position.count / 3,
       streetlifeExcluded: false, states });
     stats.cpuMs = performance.now() - started;
