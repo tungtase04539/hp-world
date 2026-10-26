@@ -69,10 +69,12 @@ const WRANGLER = process.env.HPW_WRANGLER || 'npx --yes wrangler@4';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const manifest = JSON.parse(fs.readFileSync(path.join(here, 'pages_manifest.json'), 'utf8'));
-const cfSite = (manifest.sites || []).find((s) => s.project) || {};
-const project = get('project', cfSite.project || 'haiphong3d');
+const requestedProject = get('project', null);
+const cfSite = (manifest.sites || []).find((s) => s.project === (requestedProject || manifest.targetProject || 'haiphong3d')) || {};
+const project = requestedProject || cfSite.project || 'haiphong3d';
 if (!/^[a-z0-9][a-z0-9-]{0,56}[a-z0-9]$/.test(project)) { console.error(`Tên dự án không hợp lệ: "${project}" (chỉ a-z, 0-9, dấu -)`); process.exit(1); }
-const manifestUrl = project === cfSite.project && cfSite.url ? cfSite.url.replace(/\/?$/, '/') : null;
+if (!cfSite.project) { console.error(`Không có cấu hình site cho project "${project}" trong tools/pages_manifest.json`); process.exit(1); }
+const manifestUrl = cfSite.url ? cfSite.url.replace(/\/?$/, '/') : null;
 
 // Chạy wrangler; KHÔNG in đầu ra thô của whoami (có email/ID tài khoản). Đối số chỉ gồm giá trị đã kiểm (tên dự án, đường dẫn).
 const q = (s) => (/^[A-Za-z0-9_\-./:@=]+$/.test(s) ? s : '"' + String(s).replace(/"/g, '') + '"');
@@ -100,7 +102,7 @@ if (!loggedIn) {
 
 // 2. dựng
 let r;
-try { r = buildPages({ repo: repoRoot(), commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT) }); }
+try { r = buildPages({ repo: repoRoot(), commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT), targetProject: project }); }
 catch (e) { console.error(e.message); process.exit(1); }
 console.log(`Đã dựng ${r.out}: ${r.summary.files} tệp, ${r.summary.totalMB} MB (lớn nhất ${r.summary.largest.path} ${r.summary.largest.MB} MB), commit ${r.sha.slice(0, 7)}`);
 
