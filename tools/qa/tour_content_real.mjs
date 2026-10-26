@@ -35,7 +35,18 @@ async function control(keys,ms,axes=null){
 async function openStory(){await p.waitForSelector('#story3-panel',{state:'attached'});if(await p.locator('#phone:not([hidden])').count())await p.locator('#phoneClose').click();if(await p.locator('.hud-objective-open').isVisible())await p.locator('.hud-objective-open').click();else await p.getByRole('button',{name:'\u0043\u00f4 \u004e\u1ee5 \u00b7 \u0054\u0069\u1ebf\u0070 \u0074\u1ee5\u0063 \u0074\u0072\u00f2 \u0063\u0068\u0075\u0079\u1ec7\u006e',exact:true}).click();await p.waitForSelector('#story3-panel:not([hidden])');}
 async function closePhone(){await p.evaluate(async()=>{(await import('./js/phone/registry.js')).closePhone();});}
 async function app(id){await p.evaluate(async id=>(await import('./js/phone/registry.js')).openPhone(id),id);}
-async function click(action){const b=p.locator(`[data-story-action="${action}"]`).first();await b.waitFor();await b.click({timeout:10000});await p.waitForTimeout(300);}
+async function click(action){
+ const key=el=>JSON.stringify([el.dataset.questId,el.dataset.stepId,el.dataset.nodeId,el.dataset.status]);
+ const b=p.locator(`[data-story-action="${action}"]`).first();await b.waitFor();
+ const before=await p.locator('#story3-panel').evaluate(key);
+ await b.click({timeout:10000});
+ if(['start','talk','goto','choice','event','claim','next'].includes(action)){
+  // Wait for the real asynchronous authority response/render. A fixed 300ms
+  // pause could resend the previous talk/choice after its button had vanished.
+  await p.waitForFunction(before=>{const el=document.querySelector('#story3-panel');return el&&JSON.stringify([el.dataset.questId,el.dataset.stepId,el.dataset.nodeId,el.dataset.status])!==before;},before,{timeout:20000});
+ }
+ await p.waitForTimeout(300);
+}
 async function walk(point,{run=fast}={}){
  await closePhone();
  const route=await p.evaluate(async point=>(await import('./js/map2/index.js')).previewRoute(point)?.points,point);
