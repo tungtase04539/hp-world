@@ -119,6 +119,29 @@ function loadTemplate(gender, lite, costume = null) {
 export function preloadN1({ gender = 'male', lite = TIER <= 1, costume = null } = {}) {
   return loadTemplate(gender === 'female' ? 'female' : 'male', !!lite, costume).then(() => true);
 }
+// Appearance/LOD changes replace ready. Follow the current request even when
+// an obsolete load settles first (or never settles), within one boot deadline.
+export async function waitForN1(rig, maxMs = 8000) {
+  const deadline = performance.now() + maxMs;
+  while (!rig.n1Fallback) {
+    if (rig.n1SelectedReady) return;
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) break;
+    const current = rig.ready;
+    let timer;
+    try {
+      await Promise.race([
+        current,
+        new Promise(resolve => { timer = setTimeout(resolve, Math.min(50, remaining)); }),
+      ]);
+    } catch {
+      // Only a failure of the current request may select the boot fallback.
+      if (current === rig.ready) break;
+    } finally { clearTimeout(timer); }
+    if (current === rig.ready && !rig.n1Loading) break;
+  }
+  if (!rig.n1Fallback && !rig.n1SelectedReady) rig.useN1Fallback?.();
+}
 export function makeN1Player(scheme = {}) {
   const rig = makeHumanoid(scheme), oldAnimate = rig.animate.bind(rig), oldSit = rig.sit.bind(rig), oldRide = rig.ride.bind(rig);
   const oldPlay = rig.playEmote.bind(rig), oldStop = rig.stopEmote.bind(rig);
@@ -126,7 +149,7 @@ export function makeN1Player(scheme = {}) {
   const oldOutfit = rig.setOutfit.bind(rig);
   let gender = scheme.gender === 'female' ? 'female' : 'male', root = null, mixer = null, clips = [], action = null;
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
-  let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', error = null, transition = null, shadow = true, lastShadow = null;
+  let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', activeRequest = '', error = null, transition = null, shadow = true, lastShadow = null;
   let fallback = false, loading = true;
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
   let rideRest = [], rideOptions = {}, footRest = [];
@@ -288,10 +311,10 @@ export function makeN1Player(scheme = {}) {
       root.name = 'N1_' + gender; rig.group.add(root);
       // N2 costume templates are Meshy actors too; they replace the body only
       // after the complete template has parsed.
-      const useProcedural = compatibility() && !costume;
+      const useProcedural = compatibility();
       rig.mesh.visible = useProcedural;
       root.visible = !useProcedural;
-      loading = false; error = null;
+      loading = false; error = null; activeRequest = key;
       rootBaseY = root.position.y;
       rideRest = []; root.traverse(b => { if (b.isBone) rideRest.push([b, b.position.clone(), b.quaternion.clone()]); });
       root.updateMatrixWorld(true);
@@ -327,6 +350,7 @@ export function makeN1Player(scheme = {}) {
   rig.mesh.visible = false;
   rig.ready = request();
   Object.defineProperty(rig, 'n1Ready', { get: () => !!root });
+  Object.defineProperty(rig, 'n1SelectedReady', { get: () => !!root && !loading && activeRequest === requested });
   Object.defineProperty(rig, 'n1Fallback', { get: () => fallback });
   Object.defineProperty(rig, 'n1Loading', { get: () => loading });
   Object.defineProperty(rig, 'gender', { get: () => gender });
@@ -355,7 +379,7 @@ export function makeN1Player(scheme = {}) {
     const wantLite = TIER <= 1 || distance > (lite ? 22 : 30);
     if (wantLite !== lite && !fallback) { lite = wantLite; rig.ready = request(); }
     if (!root) return;
-    const useProcedural = fallback || (compatibility() && !costume);
+    const useProcedural = fallback || compatibility();
     rig.mesh.visible = useProcedural; root.visible = !useProcedural;
     const cast = shadow && TIER >= 2 && distance < 18;
     if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh) o.castShadow = cast; }); lastShadow = cast; }

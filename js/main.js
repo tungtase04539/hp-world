@@ -11,7 +11,7 @@ import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXT
 import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
-import { makeN1Player, preloadN1 } from './n1_character.js';
+import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js';
 import { outfitById } from './shared/roleplay.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
@@ -370,14 +370,7 @@ initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
 // ============ Người chơi ============
 const player = makeN1Player({ hat: 'cap', gender: appearance.gender });
 async function waitForPlayerMeshy(maxMs = 8000) {
-  let timer;
-  try {
-    await Promise.race([
-      player.ready,
-      new Promise(resolve => { timer = setTimeout(resolve, maxMs); }),
-    ]);
-  } finally { if (timer) clearTimeout(timer); }
-  if (!player.n1Ready && !player.n1Fallback) player.useN1Fallback?.();
+  await waitForN1(player, maxMs);
 }
 // KHÔNG frustum-cull nhân vật: chi tiết tay/chân xoay theo animation làm bounding sphere
 // lệch → bị cull nhầm khi camera bám sát lúc lái xe ("người lúc hiện lúc không")
