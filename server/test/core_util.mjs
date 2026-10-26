@@ -16,7 +16,11 @@ export async function bootCore(over = {}) {
   const url = process.env.TEST_DB_URL;
   if (url) {
     const db = await createDb({ driver: 'pg', url, poolMax: 2 });
-    try { await db.exec('DROP SCHEMA public CASCADE; CREATE SCHEMA public;'); } finally { await db.close(); }
+    try {
+      const target = new URL(url);
+      if (!['127.0.0.1', 'localhost'].includes(target.hostname) || target.pathname !== '/hp_test') throw new Error('Test reset requires disposable local hp_test');
+      await db.exec('DROP SCHEMA IF EXISTS game CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
+    } finally { await db.close(); }
     return bootTestServer({ ...CORE_OVER, DB_URL: url, DB_DRIVER: 'pg', ...over });
   }
   return bootTestServer({ ...CORE_OVER, ...over });

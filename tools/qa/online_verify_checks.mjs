@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const out=new URL('../../phaseD/qa/online-verify/',import.meta.url);
-export async function onlineChecks(pages){
+import {pathToFileURL} from 'node:url';
+const out=process.env.ONLINE_VERIFY_OUT?pathToFileURL(process.env.ONLINE_VERIFY_OUT.replaceAll('\\','/')+'/'):new URL('../../phaseD/qa/online-verify/',import.meta.url);
+export async function onlineChecks(pages,fixture){
  const rows=[];const save=()=>fs.writeFileSync(new URL('journey-checks.json',out),JSON.stringify(rows,null,2));
  const check=async(name,fn)=>{const row={name};rows.push(row);try{row.result=await fn();row.pass=true;}catch(e){row.pass=false;row.error=e.stack;}save();console.log(name,row.pass);};
  for(const p of pages){
@@ -42,6 +43,17 @@ export async function onlineChecks(pages){
   await a.evaluate(async()=>(await import('./js/phone/registry.js')).openPhone('talents'));
   await a.waitForTimeout(1500);await a.screenshot({path:new URL('talent.png',out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});
   const text=await a.locator('#phone').innerText();assert.match(text,/Thiên phú|Talent/);return {opened:true};
+ });
+ await check('production group mission can be created',async()=>{
+  const headers={authorization:'Bearer '+fixture.tokens[0].accessToken};
+  const state=await a.request.get(fixture.game+'/v1/talents',{headers});
+  assert.equal(state.status(),200);
+  const snap=await state.json();
+  const response=await a.request.post(fixture.game+'/v1/talents/command',{headers,data:{apiVersion:1,reqId:crypto.randomUUID(),expectedRevision:snap.revision,kind:'group_create',missionId:'dinner',ranked:false}});
+  const result={status:response.status(),body:await response.json()};
+  fs.writeFileSync(new URL('group-create.json',out),JSON.stringify(result,null,2));
+  assert.equal(result.status,200,'production group_create must succeed before reward replay');
+  return result;
  });
  for(const [i,p] of pages.entries()){
   await p.evaluate(async()=>{(await import('./js/phone/registry.js')).closePhone();for(const d of document.querySelectorAll('dialog[open]'))d.close();});

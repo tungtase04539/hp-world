@@ -1,6 +1,8 @@
 ﻿# Owner runs this explicitly. Merely adding this script changes no Windows setting.
 param([Parameter(Mandatory=$true)][string]$Config, [switch]$Go, [switch]$Xem)
+. "$PSScriptRoot\chung.ps1"
 $ErrorActionPreference = 'Stop'
+try {
 $taskName = 'PhoCang - Watchdog D3'
 if ($Go) { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false; exit }
 $configPath = (Resolve-Path -LiteralPath $Config).Path
@@ -16,3 +18,4 @@ $trigger = New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.W
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -RunLevel Limited -Force | Out-Null
 Write-Output 'Installed for current user at logon. Docker Desktop must be running. Remove enabledFile before intentional shutdown.'
+} finally { Wait-Dong }

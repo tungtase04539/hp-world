@@ -10,7 +10,10 @@ test('[pg] boot with DB_URL: migrations, /healthz, PING/PONG', { skip: !url && '
   try {
     assert.equal(s.app.db.driver, 'pg');
     const h = await getJson(s.game + '/healthz');
-    assert.equal(h.status, 200); assert.equal(h.body.db, 'ok');
+    assert.equal(h.status, 200); assert.equal(h.body.ok, true);
+    // Health is intentionally a cheap liveness response; verify DB readiness separately.
+    assert.equal(h.body.db, 'not-probed');
+    assert.ok(Number.isFinite(await s.app.db.ping()));
     const v = await s.app.db.one('SELECT max(version) AS v FROM schema_migrations');
     assert.ok(v.v >= 1);
     const ver = await s.app.db.one('SHOW server_version');

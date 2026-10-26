@@ -5,17 +5,19 @@ import {openGame} from './launch.mjs';
 import {bootTestServer} from '../../server/test/helpers/client.mjs';
 import {guest} from '../../server/test/core_util.mjs';
 import {touchControlPoints} from './tour_navigation.mjs';
+import {pathToFileURL} from 'node:url';
+export async function runRealTour(existingGame=null){
 const out=process.env.TOUR_QA_OUT?new URL('file:///'+process.env.TOUR_QA_OUT.replaceAll('\\','/')+'/'):new URL('../../../tour/TOUR-CONTENT/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});
 const read=n=>JSON.parse(fs.readFileSync(new URL('../../content/'+n+'.json',import.meta.url)));
 const quests=read('dot3q/main').quests,npcs=read('dot3q/npcs').npcs;
-const online=process.argv.includes('--online'),mobile=process.argv.includes('--mobile');
+const online=existingGame?true:process.argv.includes('--online'),mobile=existingGame?.mobile??process.argv.includes('--mobile');
 const fast=process.argv.includes('--fast'),resumed=process.argv.includes('--resume');
 const label=process.env.TOUR_RUN_LABEL?'-'+process.env.TOUR_RUN_LABEL.replace(/[^a-z0-9-]/gi,''):'';
 const localSave=new URL('real-solo-save'+label+'.json',out);
 const priorStorage=resumed&&!online?JSON.parse(fs.readFileSync(localSave)):null;
 // Phone movement uses browser touch events through the production joystick and throttle.
-const result={fixture:false,fast,resumed,online,mobile,publicEntry:true,input:mobile?'touch':'keyboard',chapters:[],errors:[],started:new Date().toISOString()};
+const result={fixture:false,fast,resumed,online,mobile,publicEntry:existingGame?.publicEntry??true,input:mobile?'touch':'keyboard',chapters:[],errors:[],started:new Date().toISOString()};
 const file=new URL(`real-${online?'online':'solo'}-${mobile?'phone':'pc'}${label}.json`,out);
 const save=()=>fs.writeFileSync(file,JSON.stringify(result,null,2));
 let server,game,p,journeyStart;
@@ -26,7 +28,8 @@ async function control(keys,ms,axes=null){
  const scale=keys.includes('Shift')?60:40;
  const mounted=await p.evaluate(()=>!!__hp.pState.mounted);
  const throttle=mounted?await p.locator('#throttle').boundingBox():null;
- const points=touchControlPoints({right,forward,scale,mounted,throttle});
+ const viewport=p.viewportSize();
+ const points=touchControlPoints({right,forward,scale,mounted,throttle,origin:{x:95,y:viewport.height-90}});
  try{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points.start});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points.move});await p.waitForTimeout(ms);}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
 }
 async function openStory(){await p.waitForSelector('#story3-panel',{state:'attached'});if(await p.locator('#phone:not([hidden])').count())await p.locator('#phoneClose').click();if(await p.locator('.hud-objective-open').isVisible())await p.locator('.hud-objective-open').click();else await p.getByRole('button',{name:'\u0043\u00f4 \u004e\u1ee5 \u00b7 \u0054\u0069\u1ebf\u0070 \u0074\u1ee5\u0063 \u0074\u0072\u00f2 \u0063\u0068\u0075\u0079\u1ec7\u006e',exact:true}).click();await p.waitForSelector('#story3-panel:not([hidden])');}
@@ -58,19 +61,23 @@ async function walk(point,{run=fast}={}){
 }
 async function indoor(x,z){await closePhone();for(let n=0;n<60;n++){const me=await p.evaluate(()=>{const s=__hp.interior.snapshot;return s?.people.find(p=>p.account_id==='solo')??s?.people.find(p=>p.account_id===__hp.net.status().account?.id)??s?.people[0];});if(!me)throw Error('No interior');if(me.x===x&&me.z===z)return;await p.getByRole('button',{name:me.x<x?'→':me.x>x?'←':me.z<z?'↓':'↑',exact:true}).click();await p.waitForTimeout(220);}throw Error('Interior movement timeout');}
 try{
- if(online)server=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',LIFE_ENABLED:'true'},{ports:{game:Number(process.env.TOUR_GAME_PORT||11081),admin:Number(process.env.TOUR_ADMIN_PORT||11082)}});
- const auth=online?await guest(server,'TourReal'):null;
- game=await openGame({port:Number(process.env.TOUR_HTTP_PORT||11080),quality:'lite',mobile,viewport:mobile?{width:390,height:844}:{width:1366,height:768},qa:false,publicEntry:true,initialStorage:auth?{'hp3d.mp.v1':JSON.stringify({[server.game]:{refreshToken:auth.refreshToken,account:auth.account}})}:priorStorage,extra:online?'&server='+encodeURIComponent(server.game):'',captureNetwork:true});p=game.pg;
+ if(online&&!existingGame)server=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',LIFE_ENABLED:'true'},{ports:{game:Number(process.env.TOUR_GAME_PORT||11081),admin:Number(process.env.TOUR_ADMIN_PORT||11082)}});
+ const auth=online&&!existingGame?await guest(server,'TourReal'):null;
+ game=existingGame??await openGame({port:Number(process.env.TOUR_HTTP_PORT||11080),quality:'lite',mobile,viewport:mobile?{width:390,height:844}:{width:1366,height:768},qa:false,publicEntry:true,initialStorage:auth?{'hp3d.mp.v1':JSON.stringify({[server.game]:{refreshToken:auth.refreshToken,account:auth.account}})}:priorStorage,extra:online?'&server='+encodeURIComponent(server.game):'',captureNetwork:true});p=game.pg;
  result.failedResponses=game.failedResponses;p.on('response',async response=>{if(response.status()>=400){let code;try{const body=await response.json();code=body.code??body.error;}catch{}console.log('HTTP',response.status(),new URL(response.url()).pathname,code??'');}});
  result.tier=game.tier;result.gpu=game.gpu;result.errors=game.errors;save();
  await p.addLocatorHandler(p.locator('#demoFeedbackDialog[open]'),()=>p.evaluate(()=>document.getElementById('demoFeedbackDialog')?.close()));
  await p.addLocatorHandler(p.locator('#rotateHint:visible'),()=>p.locator('#rotateDismiss').click());
+ // A real guest can snooze the milestone reminder when it overlaps a phone control.
+ await p.addLocatorHandler(p.locator('.pc-save:not([hidden])'),async()=>{
+  await p.locator('.pc-save button').nth(1).click();
+ });
  await openStory();const start=Date.now();journeyStart=start;let previous='';
  for(let iteration=0;iteration<800;iteration++){
   const state=await p.locator('#story3-panel').evaluate(el=>({...el.dataset,text:el.innerText}));
   const q=quests.find(q=>q.id===state.questId),s=q.steps.find(s=>s.id===state.stepId);
   console.log(state.questId,state.stepId,state.nodeId,state.status);
-  if(previous!==q.id){result.chapters.push({id:q.id,seconds:(Date.now()-start)/1000});previous=q.id;save();}
+  if(previous!==q.id){result.chapters.push({id:q.id,seconds:(Date.now()-start)/1000});previous=q.id;save();if(await existingGame?.onChapter?.(q.id))continue;}
   if(state.status==='claimed'){if(q.id==='story.6.3'){result.complete=true;break;}await click('next');continue;}
   if(state.status==='done'){await click('claim');continue;}
   const actor=npcs.find(n=>n.id===(s?.target?.npcId??q.giver.npcId));
@@ -109,4 +116,7 @@ try{
  }
  result.seconds=(Date.now()-start)/1000;assert.equal(result.complete,true);assert.deepEqual(result.errors,[]);
 }catch(error){result.failure=error.stack;if(p){if(!online){const storage=await p.evaluate(()=>Object.fromEntries(['hp3d.quest3.v1','hp3d.quan.solo.v1','hp3d.talents.solo.v1','hp3d.phone.met.v1','hp3d.tour.breakfast.solo'].map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!==null)));fs.writeFileSync(localSave,JSON.stringify(storage));}result.state=await p.locator('#story3-panel').innerText().catch(()=>null);await p.screenshot({path:new URL(`real-failure${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});}throw error;}
-finally{if(journeyStart){result.seconds=(Date.now()-journeyStart)/1000;result.chapterDurations=Array.from({length:6},(_,i)=>{const first=result.chapters.find(c=>c.id===`story.${i+1}.1`),next=result.chapters.find(c=>c.id===`story.${i+2}.1`);return {chapter:i+1,seconds:first?(next?.seconds??result.seconds)-first.seconds:null};});}save();if(game)await game.close();if(server)await server.app.stop();}
+finally{if(journeyStart){result.seconds=(Date.now()-journeyStart)/1000;result.chapterDurations=Array.from({length:6},(_,i)=>{const first=result.chapters.find(c=>c.id===`story.${i+1}.1`),next=result.chapters.find(c=>c.id===`story.${i+2}.1`);return {chapter:i+1,seconds:first?(next?.seconds??result.seconds)-first.seconds:null};});}save();if(game&&!existingGame)await game.close();if(server)await server.app.stop();}
+return result;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await runRealTour();

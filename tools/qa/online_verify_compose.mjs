@@ -11,19 +11,22 @@ import {migrate} from '../../server/src/db/migrate.js';
 import {Client,post,joinTicket,sleep} from '../../server/test/core_util.mjs';
 import {S2C} from '../../js/shared/protocol.js';
 import {POLICY_VERSION} from '../../js/shared/policy.js';
-const out=path.resolve('phaseD/qa/online-verify'),scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-online-verify-'));
+const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'phaseD/qa/online-verify'),scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-online-verify-'));
+fs.mkdirSync(out,{recursive:true});
 const result={started:new Date().toISOString(),capacity:100,fixtureIdentity:true,checks:{}};
+const port=Number(process.env.ONLINE_VERIFY_PORT_BASE||10920),project=process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify';
+assert.ok(Number.isInteger(port)&&port>=10920&&port<=10947,'verification ports must stay in 10920–10949');
 const compose=path.join(scratch,'compose.json'),clients=[];
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:120000});if(r.status!==0)throw new Error(r.error?.message||r.stderr);return r.stdout.trim();};
-const cmd=(...args)=>docker('compose','-p','hp-online-verify','-f',compose,...args);
-const s={game:'http://127.0.0.1:10921'};let db;
+const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
+const s={game:`http://127.0.0.1:${port+1}`};let db;
 const key=await generateKeyPair('ES256'),jwk=await exportJWK(key.publicKey);jwk.kid='fixture';
 fs.writeFileSync(path.join(scratch,'jwks.json'),JSON.stringify({keys:[jwk]}));
 fs.writeFileSync(path.join(scratch,'supabase.json'),JSON.stringify({url:'https://jenbqabgxlnefxaoxeoc.supabase.co',anonKey:'fixture-public-only'}));
 fs.copyFileSync('tools/qa/online_verify_fixture.mjs',path.join(scratch,'entry.mjs'));
 fs.writeFileSync(path.join(scratch,'runtime.env'),Object.entries(generateSecrets()).map(([k,v])=>`${k}=${v}`).join('\n'));
 const env={NODE_ENV:'production',GAME_HOST:'0.0.0.0',GAME_PORT:'9100',ADMIN_HOST:'127.0.0.1',ADMIN_PORT:'9101',DB_DRIVER:'pg',DB_SCHEMA:'game',DB_MIGRATE:'false',DB_URL:'postgres://hp_game@db:5432/hp',DB_POOL_MAX:'12',DATA_DIR:'/data',CAPACITY:'100',DEMO_PUBLIC:'true',INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000',WS_PER_IP:'200',TRUST_PROXY:'cloudflare',TURNSTILE_SITE_KEY:'1x00000000000000000000AA',TURNSTILE_SECRET:'1x0000000000000000000000000000000AA',QUEST3_ENABLED:'true',LIFE_ENABLED:'true',TUNNEL_TOKEN:'',SUPABASE_CONFIG_FILE:'/fixture/supabase.json'};
-const spec={services:{db:{image:'postgres:17',environment:{POSTGRES_HOST_AUTH_METHOD:'trust',POSTGRES_DB:'hp'},ports:['127.0.0.1:10922:5432'],volumes:['dbdata:/var/lib/postgresql/data']},game:{image:'hp-online-verify:local',env_file:[path.join(scratch,'runtime.env')],environment:env,command:['node','/fixture/entry.mjs'],ports:['127.0.0.1:10921:9100'],volumes:['gamedata:/data',`${scratch.replaceAll('\\','/')}:/fixture:ro`],read_only:true,tmpfs:['/tmp:size=64m'],cap_drop:['ALL'],security_opt:['no-new-privileges:true'],init:true,restart:'unless-stopped',mem_limit:'2g',pids_limit:128}},volumes:{dbdata:{},gamedata:{}}};
+const spec={services:{db:{image:'postgres:17',environment:{POSTGRES_HOST_AUTH_METHOD:'trust',POSTGRES_DB:'hp'},ports:[`127.0.0.1:${port+2}:5432`],volumes:['dbdata:/var/lib/postgresql/data']},game:{image:'hp-online-verify:local',env_file:[path.join(scratch,'runtime.env')],environment:env,command:['node','/fixture/entry.mjs'],ports:[`127.0.0.1:${port+1}:9100`],volumes:['gamedata:/data',`${scratch.replaceAll('\\','/')}:/fixture:ro`],read_only:true,tmpfs:['/tmp:size=64m'],cap_drop:['ALL'],security_opt:['no-new-privileges:true'],init:true,restart:'unless-stopped',mem_limit:'2g',pids_limit:128}},volumes:{dbdata:{},gamedata:{}}};
 fs.writeFileSync(compose,JSON.stringify(spec));
 async function healthy(){for(let i=0;i<90;i++){try{const r=await fetch(s.game+'/healthz');if(r.ok)return await r.json();}catch{}await sleep(500);}throw new Error('Compose game readiness timeout');}
 async function identity(i,linked=false){
@@ -36,7 +39,7 @@ async function identity(i,linked=false){
 try {
  cmd('up','-d','db');
  for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-U','postgres');break;}catch{}await sleep(500);}
- db=await createDb({driver:'pg',url:'postgres://postgres@127.0.0.1:10922/hp',schema:'game',backgroundOnly:true,poolMax:1});
+ db=await createDb({driver:'pg',url:`postgres://postgres@127.0.0.1:${port+2}/hp`,schema:'game',backgroundOnly:true,poolMax:1});
  for(let i=0;i<60;i++){try{await db.one('SELECT 1');break;}catch{await sleep(500);}}
  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game LOGIN; CREATE SCHEMA game; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');
  result.migrations=await migrate(db);cmd('up','-d','--no-deps','game');result.health=await healthy();
@@ -60,7 +63,7 @@ try {
  await db.exec("UPDATE game.accounts SET created_at=now()-interval '30 days',trust_since=now()-interval '30 days',play_seconds=10800,last_play_at=now() WHERE id IN ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003')");result.matureFixtureAccounts=[2,3];
  const before=await db.one('SELECT count(*) AS n FROM game.accounts');cmd('restart','game');await healthy();const after=await db.one('SELECT count(*) AS n FROM game.accounts');assert.equal(after.n,before.n);result.checks.accountsSurviveRestart=after.n;
  // Private fixture tokens remain in TEMP only, for the browser child process.
- fs.writeFileSync(path.join(scratch,'browser.json'),JSON.stringify({tokens:tokens.slice(0,4),game:s.game}));
+ fs.writeFileSync(path.join(scratch,'browser.json'),JSON.stringify({tokens:tokens.slice(0,4),game:s.game,compose}));
  result.browserFixtureFile=path.join(scratch,'browser.json');
  fs.writeFileSync(path.join(out,'compose-interim.json'),JSON.stringify(result,null,2));
  if(process.env.ONLINE_VERIFY_BROWSER==='1'){

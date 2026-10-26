@@ -21,7 +21,7 @@ for(const file of [...walk('content'),...walk('js'),'index.html','cam-nang/index
  // Not shipped by the release manifest; online copy is rewritten to demo_content.js by its build.
  if(['content/npc4/presets.json','js/lm/_dummy.js','js/lm/_dummy2.js'].includes(file))continue;
  const clean=releaseText(file,src).check;
- const c=checkContent(file==='js/demo_content_online.js'?'js/demo_content.js':file,clean,rules,src);
+ const c=checkContent(file,clean,rules,src);
  result.errors.push(...c.errors);
  if(c.signKnown)result.signKnown[file]=c.signKnown;
 }

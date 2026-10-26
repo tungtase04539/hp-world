@@ -252,7 +252,24 @@ export function createSession(cfg) {
           return { ok: true, account: saved.account };
         }
         // Tab khác vừa xoay vòng: chờ rồi đọc lại kho ở vòng sau (KHÔNG gửi lại token cũ đã bị thu hồi).
-        if (r.error === 'refresh_race') { await new Promise((res) => setTimeout(res, 800)); continue; }
+        if (r.error === 'refresh_race') {
+          await new Promise((res) => setTimeout(res, 800));
+          if (syncFromStore() || saved?.refreshToken!==used) continue;
+          // A lost rotation response leaves no newer game token in this browser.
+          // The verified identity can reissue a session for the same account;
+          // repeatedly sending the revoked token would eventually revoke its peers.
+          if (supabaseAccessToken) {
+            const accountId=saved.account?.id;
+            const recovered=await post('/v1/auth/supabase/session',{supabaseToken:supabaseAccessToken,deviceId:deviceId()});
+            if (!recovered.ok) return recovered;
+            if (!accountId || recovered.body.account?.id!==accountId) return {ok:false,status:409,error:'identity_conflict'};
+            const current=readStore()[key];
+            if (current?.account?.id && current.account.id!==accountId) {adopt(current);return {ok:false,error:'account_changed'};}
+            keepAccess(recovered.body);save(recovered.body.refreshToken,recovered.body.account);
+            return {ok:true,account:saved.account};
+          }
+          continue;
+        }
         if (r.status === 401) {
           // Chỉ xoá kho nếu chính token vừa hỏng là bản mới nhất ta biết; nếu tab khác đã ghi token mới hơn
           // thì nhận rồi thử lại. Kho chỉ "mới hơn" khi khác token vừa gửi VÀ khác bản kho ta đã biết
