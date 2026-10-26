@@ -15,6 +15,10 @@ try{
    .replaceAll('11640','10923').replaceAll('11641','10924').replaceAll('11642','10925')
    .replaceAll('hp-g2-places:local',process.env.ONLINE_VERIFY_IMAGE||'hp-ov5:local').replaceAll('hp-g2-places','hp-ov5-features');
   if(name==='compose')source=source.replaceAll('tools/qa/g2_places_browser.mjs',files[0]);
+  if(name==='compose'&&process.env.ONLINE_VERIFY_VOICE_MOUNT==='1'){
+   const voiceFile='C:/Users/Admin/.cloudflare/realtime.json';fs.accessSync(voiceFile,fs.constants.R_OK);
+   source=source.replace('fs.writeFileSync(compose,JSON.stringify(spec));',`Object.assign(env,{HP_VOICE_ENABLED:'true',HP_VOICE_LOCAL_TEST:'false',HP_VOICE_CREDENTIALS:'/run/secrets/hp_voice_realtime.json'});spec.services.game.volumes.push('${voiceFile}:/run/secrets/hp_voice_realtime.json:ro');result.voiceCredentialsReadOnlyMount=true;fs.writeFileSync(compose,JSON.stringify(spec));`);
+  }
   if(name==='browser'){
    source=source.replace('if(await later.isVisible())await later.click();',"if(await later.isVisible())await later.click();\n if(await p.locator('#rotateDismiss').isVisible())await p.locator('#rotateDismiss').click();");
    source=source.replace('viewport:{width:1280,height:850},serviceWorkers',"viewport:i>=2?{width:390,height:844}:{width:1280,height:850},isMobile:i>=2,hasTouch:i>=2,serviceWorkers");
