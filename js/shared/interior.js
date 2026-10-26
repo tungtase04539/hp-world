@@ -23,7 +23,9 @@ export function interiorPlaces(){
  list.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));
  // Temporary large central footprint. Not asserted to be an OSM-tagged shopping mall.
  const mall=list.filter(p=>p.area>=500&&p.floors>=2&&Math.hypot(p.x,p.z)>180).sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[0]||list.slice().sort((a,b)=>b.area-a.area)[0];
- places=list.filter((p,i)=>i<70||p===mall);if(mall)Object.assign(mall,{kind:'mall',label:'Trung tâm thương mại',type:'mall',temporary:true});return places;
+ places=list.filter((p,i)=>i<70||p===mall);if(mall)Object.assign(mall,{kind:'mall',label:'Trung tâm thương mại',type:'mall',temporary:true});
+ const breakfast=places.find(p=>p.id==='rb-22712');if(breakfast)Object.assign(breakfast,{type:'BÁNH ĐA CUA',label:'BÁNH ĐA CUA',storyId:'tour_breakfast'});
+ return places;
 }
 export const placeById=id=>interiorPlaces().find(p=>p.id===id);
 export const ARCADE={basketball:{vi:'Ném bóng rổ',price:1000,chance:60},racing:{vi:'Đua xe mini',price:1000,chance:75},claw:{vi:'Máy gắp thú',price:2000,chance:20}};

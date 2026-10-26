@@ -50,8 +50,9 @@ function toast(key, params) {
 
 function btn(d, label, fn, bg) {
   const b = d.createElement('button');
+  b.type='button';b.className='pc-btn'+(bg==='#2f8f4e'?' primary':bg==='#8a3a3a'?' danger':'');
   b.textContent = label;
-  b.style.cssText = `min-height:48px;min-width:96px;margin:4px;padding:6px 14px;border:0;border-radius:10px;font:600 15px system-ui;color:#fff;background:${bg};cursor:pointer`;
+  b.style.cssText = 'min-height:48px;min-width:96px;margin:var(--pc-space-1);';
   b.addEventListener('click', (ev) => { ev.stopPropagation(); fn(); });
   return b;
 }
@@ -67,8 +68,9 @@ function renderCard() {
   if (!card) {
     card = d.createElement('div');
     card.id = 'rideCard';
+    card.className='pc-kit pc-panel pc-glass';
     card.style.cssText = 'position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:40;max-width:92vw;'
-      + 'background:rgba(20,24,30,.88);color:#fff;border-radius:14px;padding:10px 12px;font:15px system-ui;text-align:center';
+      + 'background:var(--pc-color-panel);color:var(--pc-color-cream);border-radius:var(--pc-radius-medium);padding:var(--pc-space-3);text-align:center';
     d.body.appendChild(card);
   }
   card.style.display = '';

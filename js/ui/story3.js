@@ -8,10 +8,15 @@ import { calendarEligible, hasStoryDeskNotes } from '../shared/content4.js';
 import { saveTimeMode } from '../game_time.js';
 import { notify, openPhone, closePhone, registerPhoneApp } from '../phone/registry.js';
 import { isStory30, storyFarewellRide, STORY_RIDES } from '../shared/story30.js';
-import { VI, EN } from '../i18n_dot3q.js';
 import { story2ScenePoint, story2Flags } from '../shared/story2.js';
 import { createStory2Actions } from './story2_actions.js';
 import { STORY2_TEXT } from '../i18n_story2.js';
+import { isTourStep, storyStartTarget } from '../shared/tour_steps.js';
+import { createTourStepRunner } from './tour_steps.js';
+import { tourSceneAnchor } from '../shared/tour_anchors.js';
+import { createTourObservations } from './tour_observations.js';
+import {createTourActions} from './tour_actions.js';
+import {createTourStaging} from './tour_staging.js';
 
 // Loaded from the quest menu, outside the introduction's initial payload.
 export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receive, refresh, lang }) {
@@ -34,7 +39,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         const p=document.createElement('p');p.textContent=node.text[lang()];host.append(p);
       }
     }
-    if(ps.some(p=>p.questId==='story.1.2'))for(const name of ['truoc','sau']){const img=document.createElement('img');img.src=`assets/story/v2/anh_cu_${name}.svg`;img.alt=tr('Ba người, bốn suất','Three people, four portions');img.style.width='100%';host.append(img);}
+    if(ps.some(p=>p.questId==='story.1.2'&&p.version===32))for(const name of ['truoc','sau']){const img=document.createElement('img');img.src=`assets/story/v2/anh_cu_${name}.svg`;img.alt=tr('Ảnh kỷ niệm','Keepsake photo');img.style.width='100%';host.append(img);}
     if(!finished)return;
     const b=document.createElement('button');b.type='button';b.className='pc-btn';b.textContent=lang()==='en'?'See Try-it spots':'Xem chỗ Trải nghiệm';b.onclick=experience;host.append(b);
   }});
@@ -50,7 +55,8 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   const point = target => {
     const scene=/^story_v2_([1-6])_([1-3])$/.exec(target?.zoneId??'');
     if(scene)return story2ScenePoint(`story.${scene[1]}.${scene[2]}`);
-    if(target?.npcId&&selectedId&&catalog().find(q=>q.id===selectedId)?.version>=32)return story2ScenePoint(selectedId);
+    if(target?.npcId&&selectedId&&catalog().find(q=>q.id===selectedId)?.version===32)return story2ScenePoint(selectedId);
+    const anchor=target?.npcId&&tourSceneAnchor(npcs,target.npcId,selectedId);if(anchor)return anchor;
     return target?.npcId ? npcPoints[target.npcId] : landmarks[target?.landmarkId];
   };
   const presence = createStoryPresence({ resolveTarget: point, now });
@@ -94,6 +100,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   const done = () => states().filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId);
   const npcOpen = id => {
     const npc = npcs.find(n => n.id === id), h = ctx.dayNight.hours;
+    if(tourSceneAnchor(npcs,id,selectedId))return true;
     return !!npc && (npc.hourRanges ?? [npc.hours]).some(([a, b]) => a < b ? h >= a && h < b : h >= a || h < b);
   };
   function append(tag, value) { const e = document.createElement(tag); e.textContent = value; shell.appendChild(e); return e; }
@@ -104,9 +111,15 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (optionId) b.dataset.optionId = optionId;
     b.onclick = e => { e.stopPropagation(); run(); }; return b;
   }
-  const staging=createStory2Staging(ctx);
-  const close=()=>{shell.hidden=true;actions.clear();staging.restore();presence.reset();};
+  const oldStaging=createStory2Staging(ctx),newStaging=createTourStaging(ctx);
+  const staging={restore(){oldStaging.restore();newStaging.restore();},apply:id=>oldStaging.apply(id)};
+  const tourActions=createTourActions({ctx,qnet,solo,button,lang});
+  const fallbackStarted=new Map();let fallbackControl;
+  const tours=new Map();let tourScope='';
+  const clearTour=()=>{for(const runner of tours.values())runner.destroy();tours.clear();tourScope='';observations.clear();delete ctx.tourPhoto;};
+  const close=({keepTour=false}={})=>{shell.hidden=true;if(!keepTour){clearTour();staging.restore();}actions.clear();presence.reset();};
   const actions=createStory2Actions({ctx,progress,render,button,append,lang});
+  const observations=createTourObservations(ctx);
   let props=null,dead=false;
   if(ctx.scene)import('../lm/story2_props.js').then(({createStory2Props})=>{if(!dead)props=createStory2Props(ctx);});
   function gated(label, kind, q, target, optionId) {
@@ -125,11 +138,13 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         await solo.enableQuests();
         const context = { gameHour: Math.floor(ctx.dayNight.hours), position: ctx.pState.pos, presence, resolveTarget: point, npcOpen, dialogues: ctx.quest3Content.dialogues?.dialogues ?? [] };
         const p = states().find(p => p.questId === q.id && p.status === 'active');
-        const target = kind === 'start' ? q.giver : q.steps.find(s => s.id === p?.stepId)?.target;
+        const target = kind === 'start' ? storyStartTarget(q) : q.steps.find(s => s.id === p?.stepId)?.target;
         if (kind === 'start' && (!presence.verify(ctx.pState.pos, target) || target?.npcId && !npcOpen(target.npcId) && !hasStoryDeskNotes(q))) throw new Error('npc_closed_or_distance');
         const result = kind === 'start' ? solo.startQuest(q, context) : kind === 'claim' ? solo.claimQuest(q) : solo.performStory(q, { kind, optionId }, context);
         if (!result.ok) throw new Error(result.reason);
       }
+      if(q.version>32&&kind==='talk'){const npc=q.steps.find(s=>s.id===states().find(p=>p.questId===q.id)?.stepId)?.target?.npcId;if(npc){let met=[];try{met=JSON.parse(localStorage.getItem('hp3d.phone.met.v1')||'[]');}catch{}if(!met.includes(npc))localStorage.setItem('hp3d.phone.met.v1',JSON.stringify([...met,npc]));}}
+      if(q.id==='story.1.2'&&kind==='choice'&&['noodles','bread'].includes(optionId))ctx.tourMeal=optionId==='bread'?'food_banh_mi_cay':'food_banh_da_cua';
       refresh();
       if (isStory30(q)) {
         ctx.storyChapter = Number(q.id.split('.')[1]);
@@ -154,10 +169,9 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     staging.restore();
     actions.clear();
     shell.replaceChildren();
-    gates = []; currentTarget = null; openingControl = null; introductoryControl = null; targetText = null;
+    gates = []; currentTarget = null; openingControl = null; introductoryControl = null; targetText = null;fallbackControl=null;
     button(tr('Đóng', 'Close'), () => { close(); refresh(); });
     shell.setAttribute('aria-label', tr('Hội thoại truyện', 'Story conversation'));
-    append('h2', (lang()==='en'?EN:VI).storyLength);
     const quests = rows(), ps = states();
     sampleTargets = storyTargets([...quests, ...ps.filter(p => p.status === 'active').map(p => p.choices?.definition)]);
     const available = quests.filter(q => ps.some(p => p.questId === q.id) || eligible(q, { age: 18, doneQuests: done() }, { gameHour: Math.floor(ctx.dayNight.hours), utcMs: now() }));
@@ -177,7 +191,16 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const current = quests.find(q => q.id === selectedId), p = ps.find(p => p.questId === selectedId);
     const q = p?.choices?.definition ?? current;
     document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:text(q.title),task:tr('Mở sổ tay để tiếp tục','Open notebook to continue'),...(['done','claimed'].includes(p?.status)?{distance:''}:{})}}));
-    if(q.version>=32){
+    const scope=`${q.id}:${p?.cycle??''}:${p?.stepId??''}:${p?.status??''}`;
+    if(scope!==tourScope){clearTour();tourScope=scope;}
+    const photoStep=q.steps.find(s=>s.id===p?.stepId);
+    if(q.version>32){shell.style.zIndex=ctx.interior?.active?'36':'28';newStaging.apply(q.id);tourActions.bind(q,photoStep);if(p?.status==='active'&&photoStep?.kind==='event'){
+      if(!fallbackStarted.has(scope))fallbackStarted.set(scope,Date.now());
+      const control=button(tr('Bỏ qua bước này','Skip this step'),()=>act(photoStep.kind,q),'tour-skip');fallbackControl={control,at:fallbackStarted.get(scope)};
+    }}
+    if(photoStep?.kind==='event'&&p?.status==='active')observations.watch(scope,photoStep);
+    if(q.version>32&&p?.status==='active'&&(photoStep?.kind==='photo'||photoStep?.kind==='event'&&photoStep.event==='hp3d:photo-taken'))ctx.tourPhoto={tags:['tour'],landmarkId:photoStep.target?.landmarkId??photoStep.match?.landmarkId};
+    if(q.version===32){
       if(q.id==='story.1.1'&&!p)introductoryControl=button(tr('Linh nhờ xe ôm đón bạn','Linh sent a ride to pick you up'),async()=>{const {startTutorialRide}=await import('./tutorial3_ride.js');closePhone();await startTutorialRide({ctx,qnet,solo,step:'S30_1',points:{...npcPoints,origin:{x:ctx.pState.pos.x,z:ctx.pState.pos.z}}});},'intro_ride');
       staging.apply(q.id);
     }
@@ -193,7 +216,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if(text(q.summary)!==text(q.title))append('p', text(q.summary));
     if (p?.status === 'done' || p?.status === 'claimed') {
       append('p', tr('Cảnh đã hoàn thành.', 'Scene complete.'));
-      if (p.status === 'done') button(tr('Nhận thưởng', 'Claim reward'), () => act('claim', q), 'claim');
+      if (p.status === 'done') button(q.version>32?tr('Hoàn tất cảnh','Complete scene'):tr('Nhận thưởng', 'Claim reward'), () => act('claim', q), 'claim');
       const ride = storyFarewellRide(p);
       if (ride) {
         const pickupId = STORY_RIDES[ride][0], pickup = npcPoints[pickupId];
@@ -239,11 +262,11 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         button(tr('Mở máy ảnh', 'Open camera'),()=>openPhone('photo'),'camera');
       }
     }
-    if(q.version>=32){
+    if(q.version===32){
       button(tr('Chỉ đường tới chỗ hẹn','Directions to the meeting'),async()=>{const {setDestination}=await import('../map2/index.js');setDestination({...point(currentTarget),label:text(q.title)});openPhone('maps');},'directions');
       if(ctx.pState.sit)button(tr('Đứng dậy','Stand up'),async()=>{const {standUp}=await import('./bench.js');standUp(ctx);render();},'stand');
     }
-    if (!p) gated(isStory30(q) ? tr('Ghé lại trò chuyện', 'Stop and say hello') : tr('Nhận nhiệm vụ tại bàn tin', 'Accept quest at the desk'), 'start', q, q.giver);
+    if (!p) gated(isStory30(q) ? tr('Ghé lại trò chuyện', 'Stop and say hello') : tr('Nhận nhiệm vụ tại bàn tin', 'Accept quest at the desk'), 'start', q, storyStartTarget(q));
     else if (dialogue?.stepId === step?.id && dialogue.nodeId) {
       const node = p.choices.dialogueDefinition.nodes.find(n => n.id === dialogue.nodeId);
       if(q.id==='story.6.1'&&node.text.vi.includes('đặt một cành hoa'))props?.showFlower();
@@ -254,7 +277,11 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       if(node.stage)append('em',text(node.stage));
       if (hasStoryDeskNotes(q) && !npcOpen(dialogue.target?.npcId)) append('p',tr('Lời ghi sẵn ở bàn tin:', 'Written note at the desk:'));
       if (node.narration&&q.version<32) append('p',tr('Trong cuốn sổ:', 'In the notebook:'));
-      const line = append('p', text(STORY2_TEXT[node.textKey]??node.text)); line.dataset.storyDialogue = 'line';
+      const spoken=q.version>32&&q.id==='story.5.2'&&node.id==='n8'&&ctx.tourQuanCapped?{vi:'Hôm nay hàng đủ khách rồi. Hôm khác ra sớm mà bán.',en:"We've had enough customers for today. Come earlier another day and sell."}:STORY2_TEXT[node.textKey]??node.text;
+      const line = append('p', text(spoken)); line.dataset.storyDialogue = 'line';
+      if(q.version>32&&q.id==='story.6.3'&&node.id==='n14'&&Math.hypot(ctx.pState.pos.x+23.49,ctx.pState.pos.z-102.87)<=60){document.getElementById('tour-toan-bubble')?.remove();const bubble=document.createElement('aside');bubble.id='tour-toan-bubble';bubble.className='pc-kit pc-card';bubble.setAttribute('role','status');bubble.textContent=tr('Bác Toàn · từ ghế đá: ','Uncle Toàn · from the bench: ')+text(node.text);bubble.style.cssText='position:fixed;left:12px;bottom:110px;max-width:min(420px,calc(100vw - 24px));z-index:1002;padding:16px;pointer-events:none';document.body.append(bubble);setTimeout(()=>bubble.remove(),8000);}
+      if(q.version>32&&q.id==='story.6.3'&&node.id==='n21'){if(online)button(tr('Kết bạn · Hội · trò chuyện (tuỳ chọn)','Friends · Club · chat (optional)'),()=>openPhone('community'),'tour-social');else append('p',tr('Kết bạn, Hội và trò chuyện mở khi online. Bạn có thể để sau.','Friends, Clubs and chat open online. You can do this later.'));}
+      if(q.version>32&&((q.id==='story.3.2'&&node.id==='n7')||(q.id==='story.4.2'&&node.id==='n14')||(q.id==='story.6.2'&&node.id==='n7')||(q.id==='story.6.3'&&node.id==='n22'))){const landmarkId=q.id==='story.3.2'?'lechan':q.id==='story.4.2'?'lake':q.id==='story.6.2'?'port':'opera';button(tr('Chụp ảnh nơi này (tuỳ chọn)','Photograph this place (optional)'),()=>openPhone('photo',{tags:['tour'],landmarkId}),'tour-photo');}
       if(node.experience)button(tr('Xem chỗ Trải nghiệm','See Try-it spots'),experience,'experience');
       if(node.image&&!node.ack){const img=append('img','');img.src=node.image;img.alt=tr('Ba người, bốn suất','Three people, four portions');img.style.width='100%';if(node.imageBack){const back=append('img','');back.src=node.imageBack;back.alt=tr('Mặt sau ảnh','Back of photo');back.style.width='100%';}}
       for (const option of node.options ?? []) {
@@ -270,7 +297,14 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
           const alternativePoint = point(branch.target ?? q.giver);
           if (alternativePoint) append('p', `${targetLabel(branch.target ?? q.giver)} · ${direction(alternativePoint)}`);
         }
-      if (branch.kind === 'photo') {
+      if (isTourStep(branch)) {
+        if(!tours.has(branch.id))tours.set(branch.id,createTourStepRunner({complete:render}));
+        const state=tours.get(branch.id).bind(`${tourScope}:${branch.id}`,branch);
+        const control=button(state.ready?tr('Tiếp tục','Continue'):text(branch.text),()=>state.ready?act(branch.kind,q,branch===step?undefined:storyBranchOption(branch)):state.start(),branch.kind);
+        gates.push({b:control,target:branch.target,schedule:false});
+        if(branch.kind==='event'&&!state.ready)control.dataset.awaitAck='true';
+        if(branch.kind==='event'&&branch.event==='hp3d:photo-taken')button(tr('Mở máy ảnh','Open camera'),()=>openPhone('photo'),'camera');
+      } else if (branch.kind === 'photo') {
         append('p', tr('Đọc bảng địa danh để hoàn thành bước quan sát thay cho ảnh.', 'Read the landmark board to complete the observation instead of taking a photo.'));
         const board = landmarks[branch.target?.landmarkId];
         append('h4', text(board?.name));
@@ -286,7 +320,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       } else {
         const labels = { talk: ['Trò chuyện', 'Talk'], collect: ['Nhặt vật và đọc', 'Collect and read'], deliver: ['Giao vật đang mang', 'Deliver carried item'], goto: ['Xem địa điểm', 'Visit point'], choice: ['Mở lựa chọn hội thoại', 'Open dialogue choices'] };
         const label = branch.kind === 'talk' && hasStoryDeskNotes(q) && !npcOpen(branch.target?.npcId) ? ['Đọc lời nhắn ở bàn tin','Read the desk note'] : labels[branch.kind];
-        if (label) gated(tr(...label), branch.kind, q, branch.target ?? q.giver, optionFor());
+        if (label) gated(tr(...label), branch.kind, q, q.version>32&&branch.marker==='tour.message'?undefined:branch.target ?? q.giver, optionFor());
       }
       }
     }
@@ -297,7 +331,9 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   let lastTick=0,lastObjective='';
   function tick() {
     actions.tick();
+    observations.tick();
     const nowTick=performance.now();if(nowTick-lastTick<250)return;lastTick=nowTick;
+    if(fallbackControl)fallbackControl.control.disabled=busy||Date.now()-fallbackControl.at<90000;
     if (openingControl) openingControl.hidden = npcOpen(currentTarget?.npcId);
     presence.sample(ctx.pState.pos, sampleTargets);
     const pos = ctx.pState.pos, target = point(currentTarget);
@@ -310,5 +346,5 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   ctx.unmountStory=()=>{shell.hidden=true;host.append(shell);};
   const mountFromEvent=()=>{host.append(shell);const screen=document.getElementById('phoneScreen');screen.replaceChildren();ctx.mountStory(screen);};
   document.addEventListener('hp:hud-story-open',mountFromEvent);document.addEventListener('hp:hud-story-close',ctx.unmountStory);
-  return { show(id,compact=false) { if (id) selectedId = id; presence.reset(); shell.hidden = compact; render(); if(!compact)openPhone('quests',{story:true}); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide() { close(); }, destroy() { close();dead=true;props?.destroy();actions.destroy();unregisterMessage();document.removeEventListener('hp:hud-story-open',mountFromEvent);document.removeEventListener('hp:hud-story-close',ctx.unmountStory);delete ctx.mountStory;delete ctx.unmountStory;shell.remove(); presence.reset(); }, get element() { return shell; } };
+  return { show(id,compact=false) { if (id) selectedId = id; presence.reset(); shell.hidden = compact; render(); if(!compact)openPhone('quests',{story:true}); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide(options) { close(options); }, destroy() { close();dead=true;props?.destroy();actions.destroy();observations.destroy();unregisterMessage();document.removeEventListener('hp:hud-story-open',mountFromEvent);document.removeEventListener('hp:hud-story-close',ctx.unmountStory);delete ctx.mountStory;delete ctx.unmountStory;shell.remove(); presence.reset(); }, get element() { return shell; } };
 }

@@ -36,6 +36,7 @@ import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/ind
 import { initDiscover } from './discover.js';
 import { initGameHUD } from './ui/game-hud.js';
 import { initPhone } from './phone/registry.js';
+import { installTourStamps } from './tour/stamps.js';
 import { initHome } from './home.js';
 import { initInteriors } from './interior/index.js';
 import { installPhoneApps } from './phone/apps.js';
@@ -45,6 +46,7 @@ import { registerMessages } from './phone/messages.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
 import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
 import { initCinematic } from './cinematic.js';
+import { initTourCamera } from './tour-camera.js';
 import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './instcull.js';
 import { installSpatialCells } from './spatial_cull.js';
 import { installOcclusionProbe } from './occlusion_cull.js';
@@ -357,7 +359,7 @@ const player = makeN1Player({ hat: 'cap', gender: appearance.gender });
 // lệch → bị cull nhầm khi camera bám sát lúc lái xe ("người lúc hiện lúc không")
 player.group.traverse((o) => { o.frustumCulled = false; });
 scene.add(player.group);
-const SPAWN = { x: EXTRAS.square[0] - 5, z: EXTRAS.square[1] + 23 }; // mép quảng trường Nhà hát lớn
+const SPAWN = { x: 15, z: 80 }; // mép quảng trường Nhà hát lớn
 const pState = {
   pos: new THREE.Vector3(SPAWN.x, groundHeight(SPAWN.x, SPAWN.z), SPAWN.z),
   yaw: Math.PI, // nhìn về Nhà hát lớn (hướng bắc)
@@ -849,6 +851,8 @@ const gameCtx = {
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true),
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
+initTourCamera({ cine, camera, renderer, scene, tier: TIER, releaseKeys, account: () => net?.hudIdentity().playerId || 'device' });
+installTourStamps(gameCtx);
 installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);

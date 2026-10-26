@@ -1,3 +1,4 @@
+import {unlocked} from '../../shared/talent/core.js';
 export const BRANCHES = ['trade','drive','craft','social','river','heritage','sport','arts'];
 export const SOLO_KEY = 'hp3d.talents.solo.v1';
 export function validateCatalog(catalog) {
@@ -30,10 +31,12 @@ export function newSolo() {
 export function createSoloAdapter(storage,catalog,initial=newSolo()) {
  let snapshot=structuredClone(initial);
  try {const raw=storage?.getItem(SOLO_KEY);if(raw){const v=JSON.parse(raw);validateSnapshot(v);if(v.nodes.every(id=>catalog.nodes.some(n=>n.id===id)))snapshot=v;}}catch{}
- return {practice:async()=>{const next={...newSolo(),level:20,earnedPoints:20,xp:17200,xpTotal:17200,nextXp:null,unlockedBranches:[...BRANCHES],milestones:[2,3,4,6].map(n=>`story.${n}.3.claimed`)};try{if(!storage)throw Error();storage.setItem(SOLO_KEY,JSON.stringify(next));}catch{throw Error('storage');}snapshot=next;return structuredClone(snapshot);},catalog:async()=>catalog,state:async()=>structuredClone(snapshot),command:async body=>{
+ const syncStory=()=>{try{const box=JSON.parse(storage?.getItem('hp3d.quest3.v1')||'null'),saved=box?.payload?JSON.parse(box.payload):box;const milestones=Object.values(saved?.quests??{}).filter(p=>p.status==='claimed'&&/^story\.[1-6]\.3$/.test(p.questId)).map(p=>p.questId+'.claimed');snapshot.milestones=[...new Set([...snapshot.milestones,...milestones])];snapshot.unlockedBranches=[...new Set([...snapshot.unlockedBranches,...unlocked(snapshot.milestones)])];}catch{}};
+ return {practice:async()=>{const next={...newSolo(),level:20,earnedPoints:20,xp:17200,xpTotal:17200,nextXp:null,unlockedBranches:[...BRANCHES],milestones:[2,3,4,6].map(n=>`story.${n}.3.claimed`)};try{if(!storage)throw Error();storage.setItem(SOLO_KEY,JSON.stringify(next));}catch{throw Error('storage');}snapshot=next;return structuredClone(snapshot);},catalog:async()=>catalog,state:async()=>{syncStory();return structuredClone(snapshot);},command:async body=>{
   if(body.expectedRevision!==snapshot.revision)return {ok:false,code:'revision_conflict'};
   const next=structuredClone(snapshot);
-  if(body.kind==='learn') {const n=catalog.nodes.find(n=>n.id===body.nodeId);if(!n||eligibility(n,next,catalog.nodes)!=='available')return {ok:false,code:'not_eligible'};next.nodes.push(n.id);next.spentPoints=spent(next.nodes,catalog.nodes);}
+  if(body.kind==='choose_branch'){if(!BRANCHES.includes(body.branchId)||next.milestones.includes('talent.trial.chosen')||!next.milestones.includes('story.1.3.claimed'))return {ok:false,code:'not_eligible'};next.milestones.push('talent.trial.chosen');if(!next.unlockedBranches.includes(body.branchId))next.unlockedBranches.push(body.branchId);}
+  else if(body.kind==='learn') {const n=catalog.nodes.find(n=>n.id===body.nodeId);if(!n||eligibility(n,next,catalog.nodes)!=='available')return {ok:false,code:'not_eligible'};next.nodes.push(n.id);next.spentPoints=spent(next.nodes,catalog.nodes);}
   else if(body.kind==='set_primary') {if(body.branchId!==null&&!next.nodes.includes(body.branchId+'.t5'))return {ok:false,code:'not_eligible'};next.primaryRole=body.branchId;}
   else if(body.kind==='set_icon')next.showRoleIcon=body.visible===true;
   else return {ok:false,code:'service_unavailable'};

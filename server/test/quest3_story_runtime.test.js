@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import { createDb } from '../src/db/db.js';
 import { migrate } from '../src/db/migrate.js';
 import { createQuest3Store } from '../src/game/quest3_store.js';
-import { createQuest3Engine, loadQuest3Content } from '../src/game/quest3_engine.js';
+import { createQuest3Engine, loadQuest3Content as loadCurrentContent } from '../src/game/quest3_engine.js';
 import { createQuest3World } from '../src/game/quest3_world.js';
 import { createQuest3Solo } from '../../js/quest3_solo.js';
 import { createStoryPresence, storyIntent, storyTargets } from '../../js/shared/story3.js';
 import { questNpcPublicPoints } from '../../js/quest_mapbridge.js';
+
+// Retain V32 pinned-save coverage independently of the current tour manuscript.
+import {readFile} from 'node:fs/promises';
+async function loadQuest3Content(){const content=await loadCurrentContent(),legacy=JSON.parse(await readFile(new URL('./fixtures/story32.json',import.meta.url),'utf8'));return {...content,...legacy};}
 
 const memory = () => { const data = new Map(); return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }; };
 const terminalOption = (definition, nodeId) => definition.nodes.find(n => n.id === nodeId).options[0].id;
@@ -187,7 +191,8 @@ test('R4 solo persists eighteen scenes and pinned branching, rejects forged rang
     presence.sample(pos, [target]); time += 1100; presence.sample(pos, [target]); context.position = pos;
   }
   for (const raw of content.main.quests.filter(q => /^story\.[1-6]\.[123]$/.test(q.id))) {
-    const q = { ...raw, status: 'live' };
+    // Current save revision avoids triggering the intentional V32 upgrade reset.
+    const q = { ...raw, version:33, status: 'live' };
     assert.equal(solo.startQuest(q, context).ok, true, q.id);
     let p = Object.values(solo.state.quests).find(p => p.questId === q.id);
     for (let safety = 0; p.status === 'active' && safety < 50; safety++) {

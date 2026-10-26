@@ -60,7 +60,9 @@ export function mountTalentApp(container,deps={}) {
    const [c,s]=await Promise.all([adapter.catalog(),adapter.state()]);if(!alive||token!==epoch)return;
    const failure=[c,s].find(value=>value?.ok===false);if(failure)throw Error(failure.code||'service_unavailable');
    validateCatalog(c);validateSnapshot(s);
-   catalog=c;snapshot=s;message='';return true;
+   catalog=c;snapshot=s;message='';
+   if(deps.game?.tourQuest==='story.6.3'&&s.milestones.includes('talent.trial.chosen')){message=lang==='en'?'See your branch in Phone → Talents.':'Xem nhánh của bạn trong Điện thoại → Thiên phú.';window.dispatchEvent(new CustomEvent('hp3d:talent:chosen',{detail:{existing:true}}));}
+   return true;
   }catch(e){if(alive&&token===epoch){const code=e.code||e.message;accountChanged=code==='account_changed';message=t(['service_unavailable','unauthorized','rate_limited','account_changed'].includes(code)?code:'offline');}}
   finally{if(alive&&token===epoch){busy=false;render();}}
  }
@@ -70,7 +72,7 @@ export function mountTalentApp(container,deps={}) {
   busy=true;uncertain=false;say('pending');const token=epoch;
   try {
    const response=await adapter.command(pending);if(!alive||token!==epoch)return;
-   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){validateSnapshot(response.snapshot);snapshot=response.snapshot;if(pending.kind==='respec_apply')tab='tree';pending=null;preview=false;confirmed=false;message=t(deps.solo?'localSaved':'saved');}
+   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){validateSnapshot(response.snapshot);snapshot=response.snapshot;if(pending.kind==='choose_branch')window.dispatchEvent(new CustomEvent('hp3d:talent:chosen',{detail:{branch:pending.branchId}}));if(pending.kind==='respec_apply')tab='tree';pending=null;preview=false;confirmed=false;message=t(deps.solo?'localSaved':'saved');}
    else if(response?.ok!==false||typeof response?.code!=='string'){uncertain=true;message=t('unknown');}
    else if(response?.code==='account_changed'){pending=null;snapshot=null;catalog=null;accountChanged=true;message=t('account_changed');}
    else if(['revision_conflict','req_reused','active_session'].includes(response?.code)||response?.status===409){pending=null;const refreshed=await load();if(alive&&refreshed){message=t('refresh')+(response.code==='revision_conflict'?'':' '+t(response.code));render();}}
@@ -113,8 +115,8 @@ export function mountTalentApp(container,deps={}) {
    const chapter=branchChapter(branch);
    const title=name(chapterTitles[chapter],lang);
    root.append(el('p',`${lang==='vi'?'Xong chương':'Finish chapter'} ${chapter}${title?' · '+title:''} ${lang==='vi'?'để mở nhánh.':'to unlock this branch.'}`));
-   root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending||!snapshot.milestones.includes('story.1.3.claimed')||snapshot.milestones.includes('talent.trial.chosen')));
   }
+  if(!preview&&(snapshot.milestones.includes('story.6.3.claimed')||deps.game?.tourQuest==='story.6.3')&&!snapshot.milestones.includes('talent.trial.chosen'))root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending));
   const layout=el('div',undefined,'talent-layout'),list=el('ol',undefined,'talent-tree');list.setAttribute('aria-label',branchName(branch));
   const nodes=catalog.nodes.filter(n=>n.branchId===branch).sort((a,b)=>a.tier-b.tier);
   for(const [index,node] of nodes.entries()){

@@ -2,6 +2,8 @@
 // select catalog objects and never supply position, duration or completion facts.
 import { questNpcPublicPoints } from '../../../js/quest_mapbridge.js';
 import { story2ScenePoint } from '../../../js/shared/story2.js';
+import { TOUR_STEP_KINDS, isTourStep } from '../../../js/shared/tour_steps.js';
+import { tourSceneAnchor } from '../../../js/shared/tour_anchors.js';
 import { randomUUID } from 'node:crypto';
 import { LM, LM_FACE } from '../../../js/mapdata.js';
 import { inPlayDisc, landOk } from '../../../js/shared/move.js';
@@ -35,6 +37,7 @@ export function quest3PublicPoints(isFree = () => true) {
 export function createQuest3World({ content, points, now = Date.now, sessions } = {}) {
   const byId = new Map(points.map(p => [p.id, p]));
   const npcPoints = questNpcPublicPoints(content.npcs?.npcs, Object.fromEntries(points.map(p => [p.id, p])));
+  const sceneEntries=(content.npcs?.npcs??[]).flatMap(npc=>Object.keys(npc.sceneAnchors??{}).map(questId=>({npcId:npc.id,questId})));
   const records = new WeakMap();
   const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const record = s => {
@@ -43,10 +46,12 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
     if (r.epoch !== s.corrEpoch) { r.epoch = s.corrEpoch; r.near.clear(); r.visits = []; r.emitted.clear(); r.work.clear(); }
     return r;
   };
-  const targetPoint = target => {
+  const targetPoint = (target,ctx) => {
     const scene = /^story_v2_([1-6])_([1-3])$/.exec(target?.zoneId ?? '');
     if (scene) return story2ScenePoint(`story.${scene[1]}.${scene[2]}`);
     if (!target || Object.keys(target).filter(k => ['landmarkId', 'npcId', 'zoneId', 'serviceId'].includes(k)).length !== 1) return null;
+    const anchor=target.npcId&&tourSceneAnchor(content.npcs?.npcs,target.npcId,ctx?.storyQuest?.id);
+    if(anchor)return inPlayDisc(anchor.x,anchor.z)&&landOk(anchor.x,anchor.z)?anchor:null;
     const point = target.npcId ? npcPoints[target.npcId] : byId.get(target.landmarkId);
     return point?.reachable ? point : null;
   };
@@ -61,6 +66,10 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
       const key = `npc:${id}`;
       if (!p.reachable || distance(s.entity, p) > 4) r.near.delete(key);
       else if (!r.near.has(key)) r.near.set(key, t);
+    }
+    for(const {npcId,questId} of sceneEntries){
+      const p=targetPoint({npcId},{storyQuest:{id:questId}}),key=`npc:${npcId}:${questId}`;
+      if(!p||distance(s.entity,p)>4)r.near.delete(key);else if(!r.near.has(key))r.near.set(key,t);
     }
     for (const p of points) {
       if (!p.reachable || distance(s.entity, p) > 4) { r.near.delete(p.id); r.emitted.delete(p.id); continue; }
@@ -80,15 +89,20 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
       const { action, progress, quest } = story;
       const step = quest?.steps.find(t => t.id === progress?.stepId);
       if (!step || progress.status !== 'active' || quest.id !== intent.targetId) return null;
-      const p = targetPoint(action.target);
+      // Local feature acknowledgements carry no attested gameplay fact. A
+      // position gate is enforced only when explicitly authored on that step.
+      if((isTourStep(action.branch)||quest.version>32&&action.branch?.marker==='tour.message')&&!action.target)return event(s,'story_action',undefined,{storyVerified:true});
+      const sceneContext={storyQuest:quest};
+      const p = targetPoint(action.target,sceneContext);
       if (!p || distance(s.entity, p) > 4) return null;
       if (!action.dialogueOnly && ['collect', 'deliver', 'photo', 'wait', 'goto'].includes(action.kind)) {
         // Landmark dwell is measured only from accepted movement samples.
-        const anchor = action.target.landmarkId ?? `npc:${action.target.npcId}`;
+        const scene=action.target.npcId&&tourSceneAnchor(content.npcs?.npcs,action.target.npcId,quest.id);
+        const anchor = action.target.landmarkId ?? `npc:${action.target.npcId}${scene?':'+quest.id:''}`;
         if (!r.near.has(anchor) || now() - r.near.get(anchor) < 1000) return null;
       }
       if (action.kind === 'deliver') {
-        const carried = progress.choices?.carried, from = targetPoint(carried?.from);
+        const carried = progress.choices?.carried, from = targetPoint(carried?.from,sceneContext);
         if (!carried || !from || !Number.isFinite(carried.at) || now() - carried.at < distance(from, p) / 17.6 * 1000) return null;
       }
       // Camera telemetry is not attested by STATE. Photo means the explicit
@@ -198,7 +212,7 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
   function supportsQuest(q) {
     // Advertise only definitions for which this production adapter can emit
     // every required fact. New evidence adapters must opt in when implemented.
-    const supported = (branch, parent) => ['talk', 'goto', 'interact', 'collect', 'deliver', 'photo', 'choice', 'wait'].includes(branch.kind) &&
+    const supported = (branch, parent) => ['talk', 'goto', 'interact', 'collect', 'deliver', 'photo', 'choice', 'wait', ...TOUR_STEP_KINDS].includes(branch.kind) &&
       !(branch.kind === 'collect' && (parent.count ?? 1) > 1) && !!targetPoint(branch.target ?? q.giver);
     return Array.isArray(q?.steps) && q.steps.every(step => [step, ...(step.anyOf ?? [])].some(branch => supported(branch, step)));
   }

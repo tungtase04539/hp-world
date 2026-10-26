@@ -63,7 +63,8 @@ export async function init(ctx) {
         const { createPhotoMode } = await import('./ui/photo4.js');
         photo = createPhotoMode({ ctx, lang: () => lang, entitlements: () => online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements });
       }
-      menu.hidden = true; book?.hide(); story?.hide(); photo.show();
+      const tourPhoto=ctx.tourPhoto;
+      menu.hidden = true; book?.hide(); story?.hide({keepTour:!!tourPhoto}); photo.show(tourPhoto);
     } catch (_) { ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
   }
   ctx.openPhoto = openPhoto;
@@ -277,12 +278,12 @@ export async function init(ctx) {
   }));
   onLangChange(() => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.hidden = true; book?.hide(); story?.hide(); render(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape'&&!ctx.photoMode) { menu.hidden = true; book?.hide(); story?.hide({keepTour:!!ctx.tourQuest}); render(); } });
   return Object.freeze({
     phoneSnapshot: () => bookData(false),
     start() {
       if (started) return; started = true; host.hidden = false;
-      if(initResident){resident=initResident(ctx,{legacy:tutorial(),storyMode:ctx.story30});resident.start();}
+      if(initResident){resident=initResident(ctx,{legacy:tutorial(),storyMode:true});resident.start();}
       else if (!online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {
         const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
         if (station) { const point = ctx.world.findFree?.(station.x - 5, station.z + 5, .6, 15) ?? [station.x - 5, station.z + 5]; ctx.place(point[0], point[1], 0); solo.save(solo.state); }

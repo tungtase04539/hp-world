@@ -291,7 +291,13 @@
           23,
           24
         ]
-      ]
+      ],
+      "sceneAnchors": {
+        "story.6.3": {
+          "x": 20.1,
+          "z": 68.57
+        }
+      }
     },
     {
       "id": "linh_toi",
@@ -323,6 +329,247 @@
           24
         ]
       ]
+    },
+    {
+      "id": "tour_toan",
+      "name": {
+        "vi": "Bác Toàn",
+        "en": "Uncle Toàn"
+      },
+      "landmarkId": "opera",
+      "hours": [
+        0,
+        24
+      ],
+      "age": 67,
+      "bio": {
+        "vi": "Bác Toàn dẫn bạn làm quen phố. ",
+        "en": "Uncle Toàn helps you get to know the city."
+      },
+      "publicPoint": {
+        "x": -23.49,
+        "z": 102.87
+      },
+      "sceneAnchors": {
+        "story.1.1": {
+          "x": -23.49,
+          "z": 102.87
+        },
+        "story.6.3": {
+          "x": -23.49,
+          "z": 102.87
+        }
+      }
+    },
+    {
+      "id": "tour_nu",
+      "name": {
+        "vi": "Cô Nụ",
+        "en": "Auntie Nụ"
+      },
+      "landmarkId": "opera",
+      "hours": [
+        0,
+        24
+      ],
+      "age": 51,
+      "bio": {
+        "vi": "Cô Nụ dẫn bạn làm quen phố. ",
+        "en": "Auntie Nụ helps you get to know the city."
+      },
+      "publicPoint": {
+        "x": -54.01229854753978,
+        "z": 62.95714750183606
+      },
+      "sceneAnchors": {
+        "story.1.2": {
+          "x": -54.01229854753978,
+          "z": 62.95714750183606
+        },
+        "story.1.3": {
+          "x": -54.01229854753978,
+          "z": 62.95714750183606
+        }
+      }
+    },
+    {
+      "id": "tour_hong",
+      "name": {
+        "vi": "Chị Hồng",
+        "en": "Hồng"
+      },
+      "landmarkId": "quanhoa",
+      "hours": [
+        0,
+        24
+      ],
+      "age": 31,
+      "bio": {
+        "vi": "Chị Hồng dẫn bạn làm quen phố. ",
+        "en": "Hồng helps you get to know the city."
+      },
+      "publicPoint": {
+        "x": -16,
+        "z": 138
+      },
+      "sceneAnchors": {
+        "story.2.1": {
+          "x": -16,
+          "z": 138
+        },
+        "story.2.2": {
+          "x": -16,
+          "z": 138
+        },
+        "story.2.3": {
+          "x": -16,
+          "z": 138
+        }
+      }
+    },
+    {
+      "id": "tour_minh",
+      "name": {
+        "vi": "Minh",
+        "en": "Minh"
+      },
+      "landmarkId": "lechan",
+      "hours": [
+        0,
+        24
+      ],
+      "age": 16,
+      "bio": {
+        "vi": "Minh dẫn bạn làm quen phố. ",
+        "en": "Minh helps you get to know the city."
+      },
+      "publicPoint": {
+        "x": -208,
+        "z": 190
+      },
+      "sceneAnchors": {
+        "story.3.1": {
+          "x": -208,
+          "z": 190
+        },
+        "story.3.2": {
+          "x": -208,
+          "z": 190
+        },
+        "story.3.3": {
+          "x": -208,
+          "z": 190
+        }
+      }
+    },
+    {
+      "id": "tour_lam",
+      "name": {
+        "vi": "Chú Lâm",
+        "en": "Uncle Lâm"
+      },
+      "landmarkId": "lechan",
+      "hours": [
+        0,
+        24
+      ],
+      "age": 55,
+      "bio": {
+        "vi": "Chú Lâm dẫn bạn làm quen phố. ",
+        "en": "Uncle Lâm helps you get to know the city."
+      },
+      "publicPoint": {
+        "x": -203,
+        "z": 194
+      },
+      "sceneAnchors": {
+        "story.3.3": {
+          "x": -203,
+          "z": 194
+        },
+        "story.4.1": {
+          "x": -203,
+          "z": 194
+        },
+        "story.4.2": {
+          "x": -1000,
+          "z": 360
+        }
+      }
+    },
+    {
+      "id": "tour_thoa",
+      "name": {
+        "vi": "Cô Thoa",
+        "en": "Auntie Thoa"
+      },
+      "landmarkId": "market",
+      "hours": [
+        0,
+        24
+      ],
+      "age": 48,
+      "bio": {
+        "vi": "Cô Thoa dẫn bạn làm quen phố. ",
+        "en": "Auntie Thoa helps you get to know the city."
+      },
+      "publicPoint": {
+        "x": -1059,
+        "z": 210
+      },
+      "sceneAnchors": {
+        "story.4.3": {
+          "x": -1059,
+          "z": 210
+        },
+        "story.5.1": {
+          "x": -1059,
+          "z": 210
+        },
+        "story.5.2": {
+          "x": -1059,
+          "z": 210
+        },
+        "story.5.3": {
+          "x": -1059,
+          "z": 210
+        },
+        "story.6.1": {
+          "x": -1059,
+          "z": 210
+        }
+      }
+    },
+    {
+      "id": "tour_bay",
+      "name": {
+        "vi": "Bác Bảy",
+        "en": "Uncle Bảy"
+      },
+      "landmarkId": "port",
+      "hours": [
+        0,
+        24
+      ],
+      "age": 68,
+      "bio": {
+        "vi": "Bác Bảy dẫn bạn làm quen phố. ",
+        "en": "Uncle Bảy helps you get to know the city."
+      },
+      "publicPoint": {
+        "x": 829,
+        "z": -916
+      },
+      "sceneAnchors": {
+        "story.6.1": {
+          "x": 829,
+          "z": -916
+        },
+        "story.6.2": {
+          "x": 829,
+          "z": -916
+        }
+      }
     }
   ]
 }

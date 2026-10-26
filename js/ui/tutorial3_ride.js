@@ -20,6 +20,7 @@ export async function offerRide(options) {
 export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
   const def = rideDefinition(step, points);
   if (!def || Math.hypot(ctx.pState.pos.x - def.from.x, ctx.pState.pos.z - def.from.z) > 4 || ctx.pState.mounted || ctx.pState.sit) return false;
+  const tour = step.startsWith('TOUR_') ? (await fetch('content/tour/rides.json').then(r=>{if(!r.ok)throw Error('catalog');return r.json();})).rides[step] : null;
   const route = rideRoute(def.from, def.to);
   let receipt = null;
   if (qnet) {
@@ -107,9 +108,10 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
         // Only CORRECT from the authoritative server moves the real online player.
       } else {
         ctx.place(def.to.x, def.to.z, 0);
-        solo.save({ ...solo.state, [step.startsWith('S30_')||step.startsWith('V2_')?'storyPosition':'tutorialPosition']: { x: def.to.x, z: def.to.z }, tutorialRides: { ...solo.state.tutorialRides, [step]: { durationMs: performance.now() - started, skipped: action === 'skip' } } });
+        solo.save({ ...solo.state, [step.startsWith('S30_')||step.startsWith('V2_')||step.startsWith('TOUR_')?'storyPosition':'tutorialPosition']: { x: def.to.x, z: def.to.z }, tutorialRides: { ...solo.state.tutorialRides, [step]: { durationMs: performance.now() - started, skipped: action === 'skip' } } });
       }
       cleanup();
+      if(step.startsWith('TOUR_'))window.dispatchEvent(new CustomEvent('hp3d:tour-ride-done',{detail:{id:step,skipped:action==='skip'}}));
     } catch (_) {
       if (qnet) qnet.ride('cancel', step, receipt.rideId).catch(() => {});
       cleanup(); ctx.ui.toast(tr('Chưa nối được máy chủ. Bạn vẫn ở điểm đón; có thể thử lại.', 'Connection unavailable. You remain at the pickup and can try again.'));
@@ -118,7 +120,8 @@ export async function startTutorialRide({ ctx, qnet, solo, step, points }) {
   const offCamera = on('camera', cam => { if (!done) { cam.position.copy(camera); cam.lookAt(target); } });
   const offFrame = on('frame', () => {
     const elapsed = Math.min(duration, performance.now() - started), index = Math.min(2, Math.floor(elapsed / (duration / 3)));
-    if (index !== shot) { shot = index; line.textContent = tr(...lines[index]); }
+    if (index !== shot) { shot = index; if(!tour)line.textContent = tr(...lines[index]); }
+    if(tour){const cue=tour.subtitles.filter(s=>s.at*1000<=elapsed).at(-1);line.textContent=tr(tour.driver.vi,tour.driver.en)+(cue?': '+tr(cue.text.vi,cue.text.en):'');}
     // Three scenic shots with explicit time cuts keep visual speed at 8m/s on long real streets.
     const span = Math.min(route.length / 3, duration / 3000 * 8), local = elapsed >= duration ? 1 : (elapsed % (duration / 3)) / (duration / 3);
     const base = index === 0 ? 0 : index === 1 ? (route.length - span) / 2 : route.length - span;

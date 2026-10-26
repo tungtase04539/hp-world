@@ -27,7 +27,7 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
   const chapters=()=>lang==='en'?EN_CHAPTERS:CHAPTERS;
   const online=()=>!!ctx.net?.online;
   const stops=stopTargets(ctx.world.roadNet);let stopDwell=0,stopTarget=null;
-  function usable(s){return s.connected&&(!s.online||online())&&(!s.id.startsWith('job-')||!!ctx.quest3Content);}
+  function usable(s){return (!storyMode||storyLessons.some(x=>x.id===s.id))&&s.connected&&(!s.online||online())&&(!s.id.startsWith('job-')||!!ctx.quest3Content);}
   const storyLessons=['walk','camera','run','linh','phone','map','destination','reroute','food','cafe-seat','photo'].map(id=>BY_ID.get(id));
   function current(){return replay?BY_ID.get(replay):storyMode&&ctx.storyChapter!==1?undefined:(storyMode?storyLessons:STEPS).find(s=>usable(s)&&(!progress.state.done[s.id]||online()&&progress.state.done[s.id]==='online-later'));}
   function target(s){
@@ -51,7 +51,8 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
     const consentLabel=document.createElement('label'),consent=document.createElement('input');consent.type='checkbox';consent.checked=analyticsConsent;consent.disabled=!online();consent.dataset.coach='resident.analytics';consent.onchange=async()=>{const desired=consent.checked;consent.disabled=true;const r=await ctx.net.quest3.resident(progress.state,desired,owner);if(r?.ok){analyticsConsent=r.data.analyticsConsent;ctx.ui.toast(desired?tr('Đã bật số liệu bước học.','Lesson analytics enabled.'):tr('Đã tắt và xoá số liệu bước học.','Lesson analytics disabled and deleted.'));}else ctx.ui.toast(tr('Chưa lưu được lựa chọn số liệu. Thử lại nhé.','Could not save your choice. Try again.'));guide(host);};consentLabel.append(consent,document.createTextNode(tr(' Đồng ý số liệu bước học (tắt mặc định; không ghi đường đi/chat/mic; tắt sẽ xoá)',' Allow lesson analytics (off by default; no routes/chat/voice; disabling deletes records)')));host.append(consentLabel);
     button(host,progress.state.paused?tr('Tiếp tục nhập môn','Resume'):tr('Làm sau','Later'),()=>action({type:'pause',value:!progress.state.paused}),'resident.resume');
     for(let chapter=0;chapter<CHAPTERS.length;chapter++){
-      const details=document.createElement('details'),summary=document.createElement('summary');const list=STEPS.filter(s=>s.chapter===chapter),count=list.filter(s=>progress.state.done[s.id]).length;summary.textContent=`${chapters()[chapter]} · ${count}/${list.length}`;details.append(summary);host.append(details);
+      const list=(storyMode?storyLessons:STEPS).filter(s=>s.chapter===chapter);if(!list.length)continue;
+      const details=document.createElement('details'),summary=document.createElement('summary');const count=list.filter(s=>progress.state.done[s.id]).length;summary.textContent=`${chapters()[chapter]} · ${count}/${list.length}`;details.append(summary);host.append(details);
       button(details,tr('Bỏ qua chương','Skip chapter'),()=>action({type:'skipChapter',chapter}));
       for(const s of list){const status=progress.state.done[s.id];const b=button(details,`${status==='practiced'?'NPC':status==='done'||status==='migrated'?'✓':status==='skipped'?'↷':s.online&&!online()?'◷':!s.connected?'⧖':'○'} ${text(s)}`,()=>{if(!usable(s))return;replay=s.id;progress.act({type:'pause',value:false});render();},'resident.step.'+s.id);b.className='resident-step';b.disabled=!usable(s);if(s.online&&!online()&&!status)button(details,tr('Mở khi chơi trực tuyến','Open when online'),()=>action({type:'onlineLater',id:s.id}));}
     }
@@ -61,7 +62,7 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
     active=current();card.replaceChildren();card.hidden=progress.state.paused||!active||!remoteLoaded;
     if(card.hidden){coach.clear();if(guideHost?.isConnected)guide(guideHost);return;}
     const inStory=storyMode&&!replay;
-    const title=document.createElement('strong');title.textContent='Linh · '+(inStory?tr('Ba người, bốn suất','Three people, four portions'):chapters()[active.chapter]);card.append(title);
+    const title=document.createElement('strong');title.textContent='Linh · '+(inStory?tr('Làm quen','Getting started'):chapters()[active.chapter]);card.append(title);
     const bar=document.createElement('progress');bar.max=inStory?storyLessons.length:STEPS.length;bar.value=inStory?storyLessons.filter(s=>progress.state.done[s.id]).length:Object.keys(progress.state.done).length;bar.setAttribute('aria-label',inStory?tr('Làm quen trong chương một','Chapter one basics'):tr('Tiến độ Cư dân mới','New resident progress'));card.append(bar);
     const p=document.createElement('p');p.textContent=text(active);card.append(p);
     button(card,tr('Bỏ qua bước','Skip step'),()=>{if(replay){replay=null;render();}else action({type:'skip',id:active.id});},'resident.skip');

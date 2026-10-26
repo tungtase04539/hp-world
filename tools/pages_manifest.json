@@ -2,6 +2,22 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "content/tour/intros.json",
+      "why": "TOUR-CAM original landmark camera paths"
+    },
+    {
+      "glob": "assets/tour/*.svg",
+      "why": "Original procedural tour stamp icon"
+    },
+    {
+      "glob": "content/tour/*.json",
+      "why": "Original tour souvenir and fact catalogs"
+    },
+    {
+      "glob": "content/tour/postcard.json",
+      "why": "Local tour postcard bilingual template"
+    },
+    {
       "glob": "assets/story/v2/*.svg",
       "why": "Original procedural illustrations for the approved V2 story"
     },
