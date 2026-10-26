@@ -1,0 +1,5567 @@
+[
+  {
+    "client": 1,
+    "mobile": false,
+    "errors": [],
+    "http": [
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs/command",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/tour/stamps",
+        "status": 200
+      },
+      {
+        "path": "/v1/tour/stamps",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 409
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/interiors",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/tour/stamps",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/map/pins",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/tour/stamps",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/map/pins",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/map/pins",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/intent",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      }
+    ],
+    "connected": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "status": {
+      "mode": "online",
+      "conn": "live",
+      "netId": 232,
+      "corrEpoch": 0,
+      "started": true,
+      "attached": true,
+      "clockSynced": true,
+      "visible": 3,
+      "quest3Enabled": true,
+      "quest3Revision": 1,
+      "tutorialStep": 0,
+      "names": 3,
+      "serverNow": 1793000537470.671,
+      "dayT": 0.6127020448020652,
+      "serverDayT": 0.6127022079948142,
+      "tel": {
+        "stateSent": 130,
+        "snapsIn": 664,
+        "snapRecords": 3,
+        "corrections": 0,
+        "chatSent": 0,
+        "chatIn": 0,
+        "chatRejected": 0,
+        "reconnects": 0,
+        "resumes": 0,
+        "rejoins": 0,
+        "welcomes": 1,
+        "joinErrors": 0,
+        "offlineMs": 0,
+        "upS": 81,
+        "rttLast": 2.3,
+        "rttP50": 2.5,
+        "rttP95": 6.5
+      },
+      "correct": {
+        "count": 0,
+        "snaps": 0,
+        "lastAt": 0,
+        "lastDist": 0,
+        "lastReason": 0
+      },
+      "ra": {
+        "count": 3,
+        "drawn": 3,
+        "drawCalls": 5,
+        "peds": 0,
+        "bikes": 0,
+        "bikesFar": 0,
+        "tags": 2,
+        "rings": 3,
+        "cap": 40,
+        "ms": 0.507,
+        "tagMs": 0.009,
+        "snaps": 3,
+        "extrap": 3,
+        "n1": 3,
+        "tagAtlas": {
+          "quads": 5,
+          "rings": 3,
+          "tags": 2,
+          "away": 0,
+          "reserved": 2,
+          "hiddenByDeclutter": 1,
+          "lifted": 1,
+          "hideEvents": 0,
+          "showEvents": 2,
+          "cellsUsed": 8,
+          "people": 3,
+          "uploads": 0,
+          "subUploads": 8,
+          "subFail": 0,
+          "draws": 8
+        }
+      },
+      "account": "Nguoi1"
+    },
+    "peers": [
+      {
+        "netId": 233,
+        "name": "Nguoi2",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 234,
+        "name": "Nguoi3",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 235,
+        "name": "Nguoi4",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      }
+    ],
+    "reconnected": true,
+    "reloadOnline": true,
+    "lastState": {
+      "net": {
+        "mode": "online",
+        "conn": "live",
+        "netId": 232,
+        "corrEpoch": 0,
+        "started": true,
+        "attached": true,
+        "clockSynced": true,
+        "visible": 3,
+        "quest3Enabled": true,
+        "quest3Revision": 73,
+        "tutorialStep": null,
+        "names": 3,
+        "serverNow": 1793000931431.0696,
+        "dayT": 0.6172618318232783,
+        "serverDayT": 0.6172619336756954,
+        "tel": {
+          "stateSent": 1852,
+          "snapsIn": 3591,
+          "snapRecords": 6,
+          "corrections": 0,
+          "chatSent": 0,
+          "chatIn": 0,
+          "chatRejected": 0,
+          "reconnects": 0,
+          "resumes": 0,
+          "rejoins": 0,
+          "welcomes": 1,
+          "joinErrors": 0,
+          "offlineMs": 0,
+          "upS": 378,
+          "rttLast": 3.1,
+          "rttP50": 2.2,
+          "rttP95": 5.6
+        },
+        "correct": {
+          "count": 0,
+          "snaps": 0,
+          "lastAt": 0,
+          "lastDist": 0,
+          "lastReason": 0
+        },
+        "ra": {
+          "count": 3,
+          "drawn": 3,
+          "drawCalls": 2,
+          "peds": 3,
+          "bikes": 0,
+          "bikesFar": 0,
+          "tags": 0,
+          "rings": 0,
+          "cap": 40,
+          "ms": 0.037,
+          "tagMs": 0,
+          "snaps": 6,
+          "extrap": 3,
+          "n1": 0,
+          "tagAtlas": {
+            "quads": 0,
+            "rings": 0,
+            "tags": 0,
+            "away": 0,
+            "reserved": 0,
+            "hiddenByDeclutter": 0,
+            "lifted": 0,
+            "hideEvents": 0,
+            "showEvents": 4,
+            "cellsUsed": 0,
+            "people": 0,
+            "uploads": 0,
+            "subUploads": 4,
+            "subFail": 0,
+            "draws": 8
+          }
+        },
+        "account": "Nguoi1"
+      },
+      "text": "Nguoi1\nCấp 0\n☀️ 14:48\n💬\nT hoặc / để chat\nQuảng trường Lê Chân\nĐi tới chỗ hẹn\n↗ Tây · 106 m\n−\nĐi thẳng 110 m · 1 phút\n3\nLưu nhân vật · Google\n\nXoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật khách.\n\nNhắc lại sau\n\n↟ Thử nghề chụp ảnh"
+    }
+  },
+  {
+    "client": 2,
+    "mobile": false,
+    "errors": [],
+    "http": [
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/friends/code",
+        "status": 200
+      },
+      {
+        "path": "/v1/friends",
+        "status": 200
+      },
+      {
+        "path": "/v1/friends",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      }
+    ],
+    "connected": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "status": {
+      "mode": "online",
+      "conn": "live",
+      "netId": 233,
+      "corrEpoch": 0,
+      "started": true,
+      "attached": true,
+      "clockSynced": true,
+      "visible": 3,
+      "quest3Enabled": true,
+      "quest3Revision": 1,
+      "tutorialStep": 0,
+      "names": 3,
+      "serverNow": 1793000539841.9517,
+      "dayT": 0.6127295318490488,
+      "serverDayT": 0.6127296533768265,
+      "tel": {
+        "stateSent": 100,
+        "snapsIn": 514,
+        "snapRecords": 3,
+        "corrections": 0,
+        "chatSent": 0,
+        "chatIn": 0,
+        "chatRejected": 0,
+        "reconnects": 0,
+        "resumes": 0,
+        "rejoins": 0,
+        "welcomes": 1,
+        "joinErrors": 0,
+        "offlineMs": 0,
+        "upS": 67,
+        "rttLast": 1.9,
+        "rttP50": 2.4,
+        "rttP95": 5.4
+      },
+      "correct": {
+        "count": 0,
+        "snaps": 0,
+        "lastAt": 0,
+        "lastDist": 0,
+        "lastReason": 0
+      },
+      "ra": {
+        "count": 3,
+        "drawn": 3,
+        "drawCalls": 5,
+        "peds": 0,
+        "bikes": 0,
+        "bikesFar": 0,
+        "tags": 2,
+        "rings": 3,
+        "cap": 40,
+        "ms": 0.484,
+        "tagMs": 0.008,
+        "snaps": 3,
+        "extrap": 3,
+        "n1": 3,
+        "tagAtlas": {
+          "quads": 5,
+          "rings": 3,
+          "tags": 2,
+          "away": 0,
+          "reserved": 2,
+          "hiddenByDeclutter": 1,
+          "lifted": 1,
+          "hideEvents": 0,
+          "showEvents": 2,
+          "cellsUsed": 8,
+          "people": 3,
+          "uploads": 0,
+          "subUploads": 8,
+          "subFail": 0,
+          "draws": 8
+        }
+      },
+      "account": "Nguoi2"
+    },
+    "peers": [
+      {
+        "netId": 232,
+        "name": "Nguoi1",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 234,
+        "name": "Nguoi3",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 235,
+        "name": "Nguoi4",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      }
+    ],
+    "lastState": {
+      "net": {
+        "mode": "online",
+        "conn": "live",
+        "netId": 233,
+        "corrEpoch": 0,
+        "started": true,
+        "attached": true,
+        "clockSynced": true,
+        "visible": 3,
+        "quest3Enabled": true,
+        "quest3Revision": 1,
+        "tutorialStep": 0,
+        "names": 3,
+        "serverNow": 1793000931436.5837,
+        "dayT": 0.6172618944860387,
+        "serverDayT": 0.6172619974969935,
+        "tel": {
+          "stateSent": 866,
+          "snapsIn": 4430,
+          "snapRecords": 987,
+          "corrections": 0,
+          "chatSent": 1,
+          "chatIn": 2,
+          "chatRejected": 0,
+          "reconnects": 0,
+          "resumes": 0,
+          "rejoins": 0,
+          "welcomes": 1,
+          "joinErrors": 0,
+          "offlineMs": 0,
+          "upS": 458,
+          "rttLast": 1.9,
+          "rttP50": 2.1,
+          "rttP95": 5.4
+        },
+        "correct": {
+          "count": 0,
+          "snaps": 0,
+          "lastAt": 0,
+          "lastDist": 0,
+          "lastReason": 0
+        },
+        "ra": {
+          "count": 3,
+          "drawn": 3,
+          "drawCalls": 5,
+          "peds": 1,
+          "bikes": 0,
+          "bikesFar": 0,
+          "tags": 1,
+          "rings": 2,
+          "cap": 40,
+          "ms": 0.338,
+          "tagMs": 0.001,
+          "snaps": 4,
+          "extrap": 3,
+          "n1": 2,
+          "tagAtlas": {
+            "quads": 3,
+            "rings": 2,
+            "tags": 1,
+            "away": 0,
+            "reserved": 1,
+            "hiddenByDeclutter": 1,
+            "lifted": 0,
+            "hideEvents": 1,
+            "showEvents": 3,
+            "cellsUsed": 4,
+            "people": 2,
+            "uploads": 0,
+            "subUploads": 8,
+            "subFail": 0,
+            "draws": 8
+          }
+        },
+        "account": "Nguoi2"
+      },
+      "text": "Nguoi2\nCấp 0\n☀️ 14:48\n💬\nNguoi1: Xin chào!\nBạn → #1: Xin chào!\nT hoặc / để chat\nChỗ hẹn đầu tiên\nNgắm địa danh\n↗ Tây Nam · 45 m\n−\n3\n↟ Đá cầu vườn hoa\n\nĐi vài bước quanh quảng trường cho quen chân.\n\nLàm sauCẩm nang"
+    }
+  },
+  {
+    "client": 3,
+    "mobile": true,
+    "errors": [],
+    "http": [
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/friends/redeem",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/friends",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      }
+    ],
+    "connected": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "status": {
+      "mode": "online",
+      "conn": "live",
+      "netId": 234,
+      "corrEpoch": 0,
+      "started": true,
+      "attached": true,
+      "clockSynced": true,
+      "visible": 3,
+      "quest3Enabled": true,
+      "quest3Revision": 1,
+      "tutorialStep": 0,
+      "names": 3,
+      "serverNow": 1793000542124.7876,
+      "dayT": 0.6127559668110035,
+      "serverDayT": 0.6127560739305284,
+      "tel": {
+        "stateSent": 64,
+        "snapsIn": 324,
+        "snapRecords": 3,
+        "corrections": 0,
+        "chatSent": 0,
+        "chatIn": 0,
+        "chatRejected": 0,
+        "reconnects": 0,
+        "resumes": 0,
+        "rejoins": 0,
+        "welcomes": 1,
+        "joinErrors": 0,
+        "offlineMs": 0,
+        "upS": 51,
+        "rttLast": 2.1,
+        "rttP50": 2.3,
+        "rttP95": 5.4
+      },
+      "correct": {
+        "count": 0,
+        "snaps": 0,
+        "lastAt": 0,
+        "lastDist": 0,
+        "lastReason": 0
+      },
+      "ra": {
+        "count": 3,
+        "drawn": 3,
+        "drawCalls": 5,
+        "peds": 0,
+        "bikes": 0,
+        "bikesFar": 0,
+        "tags": 1,
+        "rings": 3,
+        "cap": 40,
+        "ms": 0.636,
+        "tagMs": 0.046,
+        "snaps": 3,
+        "extrap": 3,
+        "n1": 3,
+        "tagAtlas": {
+          "quads": 4,
+          "rings": 3,
+          "tags": 1,
+          "away": 0,
+          "reserved": 1,
+          "hiddenByDeclutter": 2,
+          "lifted": 0,
+          "hideEvents": 0,
+          "showEvents": 1,
+          "cellsUsed": 4,
+          "people": 3,
+          "uploads": 0,
+          "subUploads": 4,
+          "subFail": 0,
+          "draws": 4
+        }
+      },
+      "account": "Nguoi3"
+    },
+    "peers": [
+      {
+        "netId": 232,
+        "name": "Nguoi1",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 233,
+        "name": "Nguoi2",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 235,
+        "name": "Nguoi4",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      }
+    ],
+    "lastState": {
+      "net": {
+        "mode": "online",
+        "conn": "live",
+        "netId": 234,
+        "corrEpoch": 0,
+        "started": true,
+        "attached": true,
+        "clockSynced": true,
+        "visible": 3,
+        "quest3Enabled": true,
+        "quest3Revision": 1,
+        "tutorialStep": 0,
+        "names": 3,
+        "serverNow": 1793000931441.1008,
+        "dayT": 0.6172619513984963,
+        "serverDayT": 0.6172620497781259,
+        "tel": {
+          "stateSent": 825,
+          "snapsIn": 4217,
+          "snapRecords": 987,
+          "corrections": 0,
+          "chatSent": 0,
+          "chatIn": 2,
+          "chatRejected": 0,
+          "reconnects": 0,
+          "resumes": 0,
+          "rejoins": 0,
+          "welcomes": 1,
+          "joinErrors": 0,
+          "offlineMs": 0,
+          "upS": 440,
+          "rttLast": 2.4,
+          "rttP50": 2.1,
+          "rttP95": 5.4
+        },
+        "correct": {
+          "count": 0,
+          "snaps": 0,
+          "lastAt": 0,
+          "lastDist": 0,
+          "lastReason": 0
+        },
+        "ra": {
+          "count": 3,
+          "drawn": 3,
+          "drawCalls": 5,
+          "peds": 1,
+          "bikes": 0,
+          "bikesFar": 0,
+          "tags": 1,
+          "rings": 2,
+          "cap": 40,
+          "ms": 0.363,
+          "tagMs": 0.017,
+          "snaps": 4,
+          "extrap": 3,
+          "n1": 2,
+          "tagAtlas": {
+            "quads": 3,
+            "rings": 2,
+            "tags": 1,
+            "away": 0,
+            "reserved": 1,
+            "hiddenByDeclutter": 1,
+            "lifted": 0,
+            "hideEvents": 0,
+            "showEvents": 2,
+            "cellsUsed": 4,
+            "people": 2,
+            "uploads": 0,
+            "subUploads": 8,
+            "subFail": 0,
+            "draws": 8
+          }
+        },
+        "account": "Nguoi3"
+      },
+      "text": "Nguoi3\nCấp 0\n☀️ 14:48\n2\nChỗ hẹn đầu tiên\nNgắm địa danh\n↗ Tây Nam · 45 m\n−\n📱\n\nXoay ngang điện thoại để có trải nghiệm đẹp nhất nhé!\n\nVẫn chơi màn hình dọc\nDùng\n3"
+    }
+  },
+  {
+    "client": 4,
+    "mobile": true,
+    "errors": [],
+    "http": [
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      }
+    ],
+    "connected": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "status": {
+      "mode": "online",
+      "conn": "live",
+      "netId": 235,
+      "corrEpoch": 0,
+      "started": true,
+      "attached": true,
+      "clockSynced": true,
+      "visible": 3,
+      "quest3Enabled": true,
+      "quest3Revision": 1,
+      "tutorialStep": 0,
+      "names": 3,
+      "serverNow": 1793000544330.5957,
+      "dayT": 0.6127815230984158,
+      "serverDayT": 0.6127816041169343,
+      "tel": {
+        "stateSent": 20,
+        "snapsIn": 103,
+        "snapRecords": 3,
+        "corrections": 0,
+        "chatSent": 0,
+        "chatIn": 0,
+        "chatRejected": 0,
+        "reconnects": 0,
+        "resumes": 0,
+        "rejoins": 0,
+        "welcomes": 1,
+        "joinErrors": 0,
+        "offlineMs": 0,
+        "upS": 32,
+        "rttLast": 1.9,
+        "rttP50": 2.2,
+        "rttP95": 6.5
+      },
+      "correct": {
+        "count": 0,
+        "snaps": 0,
+        "lastAt": 0,
+        "lastDist": 0,
+        "lastReason": 0
+      },
+      "ra": {
+        "count": 3,
+        "drawn": 3,
+        "drawCalls": 5,
+        "peds": 0,
+        "bikes": 0,
+        "bikesFar": 0,
+        "tags": 2,
+        "rings": 3,
+        "cap": 40,
+        "ms": 0.476,
+        "tagMs": 0.032,
+        "snaps": 3,
+        "extrap": 3,
+        "n1": 3,
+        "tagAtlas": {
+          "quads": 5,
+          "rings": 3,
+          "tags": 2,
+          "away": 0,
+          "reserved": 2,
+          "hiddenByDeclutter": 1,
+          "lifted": 1,
+          "hideEvents": 0,
+          "showEvents": 2,
+          "cellsUsed": 8,
+          "people": 3,
+          "uploads": 0,
+          "subUploads": 4,
+          "subFail": 0,
+          "draws": 8
+        }
+      },
+      "account": "Nguoi4"
+    },
+    "peers": [
+      {
+        "netId": 232,
+        "name": "Nguoi1",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 233,
+        "name": "Nguoi2",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 234,
+        "name": "Nguoi3",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      }
+    ],
+    "lastState": {
+      "net": {
+        "mode": "online",
+        "conn": "live",
+        "netId": 235,
+        "corrEpoch": 0,
+        "started": true,
+        "attached": true,
+        "clockSynced": true,
+        "visible": 3,
+        "quest3Enabled": true,
+        "quest3Revision": 1,
+        "tutorialStep": 0,
+        "names": 3,
+        "serverNow": 1793000931442.7288,
+        "dayT": 0.6172619621389883,
+        "serverDayT": 0.6172620686199047,
+        "tel": {
+          "stateSent": 777,
+          "snapsIn": 3974,
+          "snapRecords": 987,
+          "corrections": 0,
+          "chatSent": 0,
+          "chatIn": 1,
+          "chatRejected": 0,
+          "reconnects": 0,
+          "resumes": 0,
+          "rejoins": 0,
+          "welcomes": 1,
+          "joinErrors": 0,
+          "offlineMs": 0,
+          "upS": 419,
+          "rttLast": 2,
+          "rttP50": 2.4,
+          "rttP95": 4.7
+        },
+        "correct": {
+          "count": 0,
+          "snaps": 0,
+          "lastAt": 0,
+          "lastDist": 0,
+          "lastReason": 0
+        },
+        "ra": {
+          "count": 3,
+          "drawn": 3,
+          "drawCalls": 5,
+          "peds": 1,
+          "bikes": 0,
+          "bikesFar": 0,
+          "tags": 1,
+          "rings": 2,
+          "cap": 40,
+          "ms": 0.319,
+          "tagMs": 0.004,
+          "snaps": 4,
+          "extrap": 3,
+          "n1": 2,
+          "tagAtlas": {
+            "quads": 3,
+            "rings": 2,
+            "tags": 1,
+            "away": 0,
+            "reserved": 1,
+            "hiddenByDeclutter": 1,
+            "lifted": 0,
+            "hideEvents": 1,
+            "showEvents": 3,
+            "cellsUsed": 4,
+            "people": 2,
+            "uploads": 0,
+            "subUploads": 4,
+            "subFail": 0,
+            "draws": 8
+          }
+        },
+        "account": "Nguoi4"
+      },
+      "text": "Nguoi4\nCấp 0\n☀️ 14:48\n1\nChỗ hẹn đầu tiên\nNgắm địa danh\n↗ Tây Nam · 45 m\n−\n📱\n\nXoay ngang điện thoại để có trải nghiệm đẹp nhất nhé!\n\nVẫn chơi màn hình dọc\nDùng\n3"
+    }
+  },
+  {
+    "failure": "Error: Walking collision at {\"target\":{\"x\":-149.83204398834295,\"z\":184.1179241257104},\"v\":{\"dx\":-47.874232843670725,\"dz\":-2.877764521125499,\"y\":1.321592653589791,\"mounted\":false}}\n    at walk (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/online_verify_tour.mjs:45:369)\n    at async Module.runOnlineTour (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/online_verify_tour.mjs:78:163)\n    at async file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/online_verify_browser.mjs:40:42"
+  }
+]

@@ -1,0 +1,27 @@
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ two players near each other: keyframe, ENTER + NAMES, UPDATE when moving, PING/PONG (3172.5963ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ tickets: replay, expiry, forgery, missing HELLO data; proto mismatch → RELOAD; pre-HELLO garbage → 1008 (2770.3146ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ one session per account; resume within 60 s keeps netId (AWAY meanwhile); resume token single use; expiry (3099.3318ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ capacity: queue with position + ETA, admitted when a slot frees; degrade L4 stops admission (6636.3796ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ chat: SAY within 40 m, shadow-mute, rejected, block list; REPORT (2802.2575ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ movement over the wire: teleport → CORRECT (epoch 1), stale epoch ignored, ack accepted; shared vehicle claims (3922.127ms)
+✔ persistence: position flushed on disconnect, play time per day; sanctions kick; shutdown flush (3289.2681ms)
+✔ D9 configuration: missing is disabled, D14 secret-file layout works, other projects refused (0.6958ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D9 JWKS: signature, expiry, issuer, audience, subject and role fail closed (13.9457ms)
+✔ D9 identity transaction: consent, age, duplicate names, replay, linking, return on another device and takeover (2602.0741ms)
+✔ public room authority: shared/shard/lease/movement/purchases/erasure; owner-specific indoor shops (2262.2388ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32476.7096

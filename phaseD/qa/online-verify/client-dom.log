@@ -1,0 +1,27 @@
+[device] GPU: undefined | TIER 1 | LITE true | touch false | mobile false | cores 24 | pref auto
+[device] GPU: undefined | TIER 2 | LITE false | touch false | mobile false | cores 24 | pref auto
+[device] GPU: undefined | TIER 3 | LITE false | touch false | mobile false | cores 24 | pref auto
+[device] GPU: undefined | TIER 1 | LITE true | touch false | mobile false | cores 24 | pref lite
+[device] GPU: undefined | TIER 3 | LITE false | touch false | mobile false | cores 24 | pref full
+[device] GPU: undefined | TIER 3 | LITE false | touch false | mobile false | cores 24 | pref full
+[device] GPU: undefined | TIER 3 | LITE false | touch false | mobile false | cores 24 | pref full
+✔ QA tier override measures 1/2/3 without changing physical GPU detection (9.5909ms)
+✔ tier override cannot change normal or remote quality selection (5.9781ms)
+[net] join lỗi rate_limited 429
+✔ queue exposes estimate + retry + stop; stop clears pending retry and never connects (2395.9339ms)
+[net] join lỗi maintenance 503
+[net] join lỗi network 
+✔ 429 and 503 respect server retry deadline; network failure is visible; each can stop (47.1166ms)
+✔ leaving while join is in flight aborts it; late success cannot open WS (48.5305ms)
+✔ BFCache restores queue with a fresh join and ignores retired worker (107.6161ms)
+✔ BFCache restores live with a fresh join and ignores retired worker (107.7182ms)
+✔ BFCache preserves explicit solo and normal navigation does not resume (93.5285ms)
+✔ BFCache aborts pending join; its late reply cannot clear a restored pending join (110.5273ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3476.2106

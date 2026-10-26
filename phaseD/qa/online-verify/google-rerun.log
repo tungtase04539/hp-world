@@ -1,0 +1,21 @@
+✔ Google off (default): every Google route 404 google_disabled (before any token check) and options says null (2625.1226ms)
+✔ options reports the configured client id; link + login: same account, age band follows, only a hash is stored (2796.3614ms)
+✔ login never creates an account and an unlinked sub answers 404 google_not_linked (2604.4951ms)
+✔ conflicts: another account for the same sub → 409 google_conflict; a second sub for a linked account → 409 google_already_linked (2655.2595ms)
+✔ ID-token claims: aud string/array, iss, exp (60 s skew), sub; malformed idToken → 400 (2427.3851ms)
+✔ verifier errors: a network failure → 503 unavailable (never valid), other throws → 401 google_bad_token (2460.5385ms)
+✔ banned → 403; tombstone → 404 on login and 401 on link/unlink/rotate (2366.7056ms)
+✔ unlink → {linked:false}; the same Google login then answers 404; erase clears the link row and column (2472.0048ms)
+✔ race: two accounts link the same sub at once → exactly one 200, one 409 google_conflict (2216.9679ms)
+✔ recovery rotate: new code works, the old one dies at once, 3/day then 429 (2137.9638ms)
+✔ link is limited per account (10/h) and a 429 never masks a 401 (2345.5363ms)
+✔ login is limited per device (10/h); a bad device id is 400 device_invalid (2254.5056ms)
+✔ recovery rotate is limited per account (3/day); a bad token is 401, not 429 (2161.1476ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32381.93

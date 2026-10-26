@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-10-26T07:51:27.697Z",
+  "composeProject": "hp-online-verify",
+  "containers": [],
+  "volumes": [],
+  "listeners10920to10949": [],
+  "harnessNodeProcesses": [],
+  "run6Cleaned": true,
+  "run7": "cancelled while waiting for C2-P exclusive GPU locks; no browser or Compose launched"
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "client": 1,
+    "mobile": false,
+    "errors": []
+  },
+  {
+    "failure": "page.waitForFunction: Timeout 30000ms exceeded.\n    at C:\\Users\\Admin\\hp-world-work\\phaseD\\online-verify\\tools\\qa\\online_verify_browser.mjs:30:11"
+  }
+]

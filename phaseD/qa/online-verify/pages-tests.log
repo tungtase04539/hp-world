@@ -1,0 +1,40 @@
+✔ quest release compression preserves the public ESM API and practice observations (70.1037ms)
+✔ glob: ** nhiều cấp, * một tên, {a,b}, không phân biệt hoa thường (0.3108ms)
+✔ cấm cứng: audit/, server/, docs/, .env, khoá, .md, node_modules, .claude, ảnh — dù manifest có cho phép (0.8178ms)
+✔ manifest cho phép audit/** / docs/** / server/** → TỪ CHỐI (refused), không lặng lẽ chép (6.8954ms)
+✔ tools/ và ảnh: chỉ miễn khi ghi ĐÍCH DANH trong include (glob rộng vẫn bị cấm) (6.6033ms)
+✔ exclude: khớp include nhưng cố ý không phát hành (không lỗi) (0.1754ms)
+✔ giới hạn Cloudflare Pages: > 25 MiB/tệp, > 20.000 tệp, trùng tên → lỗi; manifest không nới được (56.7306ms)
+✔ đồ thị tham chiếu: import thiếu → báo; importmap; chú thích không tính (10.9972ms)
+✔ _headers: assets revalidate, index/version.json không cache, không có CSP/COEP làm hỏng Worker/WebSocket (0.2643ms)
+✔ kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD (50008.2125ms)
+✔ kế hoạch dựng từ HEAD: phông woff2 + biểu tượng PNG là kind 'bin' (chép nguyên byte, không qua chuỗi UTF-8) (44461.7496ms)
+✔ URL phông có ?v=<n> ≥ 2 (woff2 hỏng đã bị cache immutable 1 năm trước 22/10/2026), cùng v ở style.css và privacy.html, tệp có thật (6.6342ms)
+✔ buildPages (repo git tạm): tệp nhị phân trong dist TRÙNG TỪNG BYTE blob git; tệp không UTF-8 với đuôi lạ → TỪ CHỐI (1612.6611ms)
+✔ kế hoạch dựng với manifest cho phép audit/** → có lỗi, buildPages sẽ không ghi (36170.7551ms)
+✔ deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản (88450.398ms)
+✔ js/assets.js ASSET_SRC: github.io → cdn; *.workers.dev / *.pages.dev / tên miền riêng / IP LAN / host lạ → pages (cùng origin; cờ ?assetsrc bị bỏ qua); localhost → local, cờ chỉ có tác dụng ở đây (2.259ms)
+✔ lưới nội dung: khoá / ảnh base64 / máy chủ ảnh Google / C:/Users → cấm; ảnh thử 1×1 nhỏ thì qua (1.3497ms)
+✔ lưới nội dung: SAU khi gỡ chú thích "audit/" / Street View / Google bị cấm ở MỌI tệp; chỉ cụm ghi công đã duyệt qua (0.5628ms)
+✔ gỡ chú thích bằng esbuild: js gỡ hết (giữ chuỗi giống chú thích), lib/ giữ giấy phép, HTML gỡ <!-- --> + chú thích script/style nội tuyến (9.153ms)
+✔ chữ giống biển hiệu trong MỌI tệp mã: tên cửa hàng thật MỚI → từ chối; từ chung / đã biết / được duyệt → qua (3.8681ms)
+✔ vòng sửa 1 (21/10): chữ THƯỜNG/ASCII đưa vào hàm vẽ biển cũng bị quét (Fan Shop, anhtran design, A B 3) (196.8597ms)
+✔ pages_sign_baseline.json: chỉ BĂM (không chép tên thật), chỉ THU NHỎ; world.js SẠCH, chỉ còn danh sách chặn brands.js (69.8178ms)
+✔ ghi công trong game: không nói "ghi công các tác giả" khi chưa có tên tác giả; không nói mọi mô hình từ Commons (43.9074ms)
+✔ biển hiệu: tên kinh doanh / tên người → từ chung theo loại; địa danh công cộng giữ; js/shopsigns.js chỉ có từ chung (133.1243ms)
+✔ deploy_pages: cấu hình wrangler cạnh dist + địa chỉ THẬT trong đầu ra wrangler deploy (workers.dev / tên miền riêng) (2.2427ms)
+✔ stub wrangler deploy: đọc cấu hình, in địa chỉ workers.dev mà deploy_pages đọc được (220.7134ms)
+✔ check_cdn_gone: repo công khai / không rõ → không hỏi jsDelivr; riêng tư → báo URL còn phát (37.2924ms)
+✔ mirror GitHub Pages: bỏ tools/ docs/ tests/ *.md ảnh; commit mirror không có cha (2.3963ms)
+✔ BUILDGUARD authentication phrases are bounded, file scoped and separate from provenance (1.0193ms)
+✔ SDK Node instruction strings are not imports; real ws imports are blocked (65.9696ms)
+✔ phocang: bare URL chooses correct network and preserves unknown-host confirmation (38.2013ms)
+✔ haiphong3d: bare URL chooses correct network and preserves unknown-host confirmation (1.4738ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 221970.3868

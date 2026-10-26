@@ -55,8 +55,15 @@ test('supervisor actions serialize; disabling supervision prevents any later rec
 });
 test('age floor and bands, invalid years', () => {
   const now=new Date('2026-10-24');
-  assert.equal(ageFromYear(2010,now),'16-17'); assert.equal(ageFromYear(2008,now),'18+');
-  for(const y of [2011,2027,1900,null,'2000',NaN,2000.5]) assert.throws(()=>ageFromYear(y,now));
+  assert.equal(ageFromYear(2009,now),'16-17');
+  assert.equal(ageFromYear(2008,now),'16-17');
+  assert.equal(ageFromYear(2007,now),'18+');
+  for(const y of [2010,2011,2027,1900,null,'2000',NaN,2000.5]) assert.throws(()=>ageFromYear(y,now));
+  for(const date of ['2026-01-01T00:00:00Z','2026-12-31T23:59:59Z']) {
+    assert.throws(()=>ageFromYear(2010,new Date(date)));
+    assert.equal(ageFromYear(2009,new Date(date)),'16-17');
+    assert.equal(ageFromYear(2008,new Date(date)),'16-17');
+  }
 });
 test('PoW is bounded, IP bound, single use, expires, cannot consume with bad answer', () => {
   let now=0; const p=makeProof({bits:8,now:()=>now,max:1}), c=p.issue('a'), answer=solve(c);
