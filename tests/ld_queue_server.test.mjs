@@ -41,7 +41,10 @@ test('disposable capacity 2: burst and two tabs preserve cap, reconnect preserve
     s.app.get('sim').forceDegrade(-1);
     s.app.get('sessions').kick(a.account.id, KICK_REASON.ADMIN);
     // The unused reservation occupies one slot. FIFO survives reverse polling.
-    const waiting = accounts.filter((a, i) => burst[i].body.queue);
+    // Concurrent HTTP requests need not arrive in input-array order. Preserve the
+    // FIFO positions actually assigned during the burst before polling backwards.
+    const waiting = accounts.map((account,i)=>({account,position:burst[i].body.queue?.position}))
+      .filter(row=>row.position).sort((a,b)=>a.position-b.position).map(row=>row.account);
     assert.equal((await joinTicket(s, waiting[1].accessToken)).body.queue.position, 2);
     const head = await joinTicket(s, waiting[0].accessToken);
     assert.ok(head.body.ticket);
