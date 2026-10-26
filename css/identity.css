@@ -5,6 +5,8 @@
 .pc-entry a { color: var(--pc-color-sun); }
 .pc-save { position: fixed; right: max(var(--pc-space-4), env(safe-area-inset-right)); bottom: max(8rem, env(safe-area-inset-bottom)); width: min(22rem, calc(100vw - 2rem)); z-index: 60; }
 .pc-save[hidden] { display: none; }
+/* Keep the reminder available after closing the phone, without covering app controls. */
+body:has(#phone:not([hidden])) .pc-save { display: none; }
 .pc-save-pulse { animation: pc-save-hint 2s ease-in-out 3; }
 @keyframes pc-save-hint { 50% { box-shadow: 0 0 0 3px var(--pc-color-sun); } }
 @media (prefers-reduced-motion: reduce) { .pc-save-pulse { animation: none; } }
