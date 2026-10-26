@@ -232,7 +232,7 @@ export function createSession(cfg) {
         const used = saved.refreshToken;           // token THỰC SỰ gửi đi (để kiểm tra trước khi xoá kho)
         let supabaseAccessToken;
         try {
-          if (localStorage.getItem('phocang.identity.v1')) {
+          if (localStorage.getItem('phocang.identity.v1') || localStorage.getItem('hp.testlink.identity:' + base)) {
             const options = await req('GET', '/v1/auth/supabase/options');
             if (!options.ok) return options;
             if (options.body.enabled) {

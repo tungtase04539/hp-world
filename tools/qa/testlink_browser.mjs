@@ -5,14 +5,15 @@ import { PW_URL } from './pw.mjs';
 import { acquireGpu, gpuChromeArgs } from './gpulock.mjs';
 const out = process.env.TESTLINK_OUT || 'C:/Users/Admin/hp-world-work/phaseD/rel/testlink-evidence';
 fs.mkdirSync(out, { recursive: true });
-const result = { started: new Date().toISOString(), realGuestEntry: true, clients: [] };
-const release = await acquireGpu('hp-testlink three real guest browsers');
+const software = process.env.TESTLINK_SOFTWARE === '1';
+const result = { started: new Date().toISOString(), realGuestEntry: true, graphics: software ? 'SwiftShader CPU (functional only)' : 'GPU under gpulock', clients: [] };
+const release = software ? () => {} : await acquireGpu('hp-testlink three real guest browsers');
 let browser;
 const pages = [];
 const save = () => fs.writeFileSync(path.join(out, 'browser.json'), JSON.stringify(result, null, 2));
 try {
   const { chromium } = await import(PW_URL);
-  browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', ...gpuChromeArgs()] });
+  browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: [...(software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...gpuChromeArgs()]), '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
   for (let i = 0; i < 3; i++) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
     const p = await context.newPage(); pages.push(p);
@@ -23,13 +24,16 @@ try {
     p.on('response', r => { if (r.status() >= 400) row.httpErrors.push({ path: new URL(r.url()).pathname, status: r.status() }); });
     await p.goto('http://127.0.0.1:12040/?quality=lite&assetsrc=pages&server=ws%3A%2F%2F127.0.0.1%3A12041', { timeout: 120000 });
     await p.locator('#brandPlay').click();
-    await p.locator('.pc-entry input[name=nickname]').fill('Khach' + (Date.now() % 1000000) + i);
+    const suffix = Array.from({ length: 6 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');
+    await p.locator('.pc-entry input[name=nickname]').fill('Khach ' + suffix);
     await p.locator('.pc-entry input[name=year]').fill('1990');
     await p.locator('.pc-entry input[name=terms]').check();
     await p.locator('.pc-entry button[type=submit]').click();
+    console.log('Submitted guest ' + (i + 1));
     await p.waitForFunction(() => !!window.__hp, null, { timeout: 120000 });
     await p.evaluate(() => { document.querySelector('#appearanceChoice [data-gender=male]')?.click(); document.querySelector('#startBtn')?.click(); });
     await p.waitForFunction(() => window.__hp?.net?.status().conn === 'live', null, { timeout: 60000 });
+    console.log('Live guest ' + (i + 1));
     Object.assign(row, await p.evaluate(() => ({ tier: __hp.tier, gpu: __hp.gpu, status: __hp.net.status() })));
     await p.screenshot({ path: path.join(out, `guest-${i + 1}.png`) }); save();
   }
