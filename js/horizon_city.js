@@ -35,7 +35,9 @@ export function createHorizonCity(scene,world) {
         float hf=${core?'1.':`smoothstep(${terrain?'1598.,1680.':'1598.,1620.'},length(vHorizonXZ))`};
         ${terrain?'hf=mix(hf,1.,uHorizonOverview);':''}
         if(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>hf*uHorizonFade)discard;`);
-      if(detailOn&&!terrain&&!core) {
+      // HLOD terrain can sit above the analytic detail-road surface. Hand off
+      // terrain as well as buildings, or a resident street is hidden under it.
+      if(detailOn&&!core) {
         s.uniforms.uDetailBounds=detailBoundsU;s.uniforms.uDetailCount=detailCountU;
         s.fragmentShader='uniform vec4 uDetailBounds[25];uniform int uDetailCount;\n'+s.fragmentShader;
         s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
