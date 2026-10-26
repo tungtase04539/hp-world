@@ -13,6 +13,7 @@ import { everydayTalk } from './npc_talk_runtime.js';
 import { lang } from './i18n.js';
 import { roadHW } from './xsection.js';
 import { createActorFrame } from './npc4_frame.js';
+import { updateActorBatch } from './npc4_batch.js';
 
 const SHIRTS = [0x647f86, 0xba8470, 0x8b778a, 0x9b9d74];
 const decoder = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -562,7 +563,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     }
     for(const [agent,a] of riderActors)if(!seen.has(agent)){releaseActor(a,root);riderActors.delete(agent);}
     for(const [agent,a] of riderPassengers)if(!seen.has(agent)||!((agent.opt|0)&1)){releaseActor(a,root);riderPassengers.delete(agent);}
-    if(refreshFar){riderFar.count=nf;riderCells.needsUpdate=true;riderFar.instanceMatrix.needsUpdate=true;}
+    if(refreshFar)updateActorBatch(riderFar,nf,{cells:riderCells});
     stats.riderNear=nn;stats.riderFar=riderFar.count;stats.riderModels=models;
     stats.riderKitFallback=agents.filter(a=>a.type==='bike'&&!a.npc4Skinned).length;
     stats.riderCpuMs=performance.now()-started;
@@ -609,8 +610,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       }
     }
     for(const [agent,a] of trafficWalkers)if(!seen.has(agent)){releaseActor(a,root);trafficWalkers.delete(agent);}
-    walkerMid.count=mid;walkerFar.count=distant;walkerMid.instanceMatrix.needsUpdate=true;walkerFar.instanceMatrix.needsUpdate=true;
-    if(walkerMid.instanceColor)walkerMid.instanceColor.needsUpdate=true;walkerCells.needsUpdate=true;for(const at of Object.values(walkerAttrs))at.needsUpdate=true;
+    updateActorBatch(walkerMid,mid,walkerAttrs);
+    updateActorBatch(walkerFar,distant,{cells:walkerCells});
     stats.trafficWalkNear=near;stats.trafficWalkMid=mid;stats.trafficWalkFar=distant;
     stats.oldWalkers=0;stats.active=stats.total+near+mid+distant;
     stats.trafficWalkCpuMs=performance.now()-started;
@@ -737,9 +738,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         }
       }
     }
-    middle.count = nm; far.count = nf;atlasCells.needsUpdate=true;
-    for (const mesh of [middle, far]) { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
-    for (const at of Object.values(attrs)) at.needsUpdate = true;
+    updateActorBatch(middle,nm,attrs);
+    updateActorBatch(far,nf,{cells:atlasCells});
     previousActive.clear();
     const states={};let sourceModels=0,walking=0,named=0;
     for(const a of pool){if(a.lod!=='hidden')previousActive.add(a);states[a.state]=(states[a.state]??0)+1;if(a.model)sourceModels++;if(a.walking)walking++;}
