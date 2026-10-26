@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { parseEnv, generateSecrets } from '../../server/src/config.js';
 import { parseProm, cpuSnapshot, cpuBusyPct } from '../../server/bots/lib/metrics.mjs';
 import { acquireGpu } from './gpulock.mjs';
+import { assessLoadStage } from '../../server/bots/lib/load-gates.mjs';
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = process.env.HP_LOAD_OUT;
@@ -74,8 +75,7 @@ try {
     stage.ended = Date.now(); stage.exitCode = code;
     const reportFile = path.join(dir, 'report.json');
     if (fs.existsSync(reportFile)) stage.report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
-    const steady = stage.samples.filter(s => s.at >= stage.started + 70000);
-    stage.overloaded = code !== 0 || !stage.report || steady.length < 30 || steady.filter(s => s.error || (s.m?.hp_ccu ?? 0) < n * .95 || (s.m?.hp_sim_tick_ms_p99 ?? 1e9) > 40 || (s.m?.hp_degrade_level ?? 0) >= 2).length > steady.length * 0.1;
+    Object.assign(stage, assessLoadStage(stage));
     console.log(JSON.stringify({ n, seconds: (stage.ended-stage.started)/1000, overloaded: stage.overloaded, report: !!stage.report })); save();
     if (stage.overloaded) break;
   }
