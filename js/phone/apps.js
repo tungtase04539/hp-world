@@ -8,6 +8,7 @@ import { cdeImage } from '../ui/cde_art.js';
 import { callNearbyMoto } from './moto.js';
 import { loadTimeMode, saveTimeMode } from '../game_time.js';
 import {experienceSpots,experienceTried,experienceOptions,setExperienceOption} from '../discover.js';
+import {mountExploration,unmountExploration} from '../map2/exploration_ui.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -102,6 +103,7 @@ function questsApp(host,ctx,params){host.replaceChildren();
   if(params?.story&&ctx.game?.mountStory){host.replaceChildren();ctx.game.mountStory(host);return;}
   if(ctx.game?.mountStory)button(host,ctx.lang==='en'?'Continue the city story':'Tiếp tục truyện thành phố',()=>{host.replaceChildren();ctx.game.mountStory(host);});add(host,'h2',tr(ctx,'Nhiệm vụ đang làm','Active quests'));
   button(host,ctx.lang==='en'?'Guide to quests':'Xem cẩm nang nhiệm vụ',()=>ctx.openApp('guide',{section:'quests'}));
+  button(host,ctx.lang==='en'?'Lanes & stamps · Follow a clue':'Ngõ ngách & tem · Tìm bằng manh mối',()=>ctx.openApp('lanes'));
   const p=ctx.game?.pState?.pos||{x:0,z:0},nearest=points=>points.filter(x=>Number.isFinite(x?.x)&&Number.isFinite(x?.z)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
   const flower=nearest((ctx.game?.world?.flowerPickups||[]).filter(x=>x.visible!==false).map(x=>x.position));
   const landmark=nearest(LANDMARKS.filter(x=>!quests.discovered.has(x.id)));
@@ -115,6 +117,7 @@ function questsApp(host,ctx,params){host.replaceChildren();
   const spots=experienceSpots(),tried=experienceTried();add(host,'h2',`${tr(ctx,'Đã thử','Tried')} · ${tried.size}/${spots.length}`);add(host,'p',tr(ctx,'Danh sách này để bạn tự khám phá, không phải nhiệm vụ bắt buộc.','Explore at your own pace; this list is optional.'),'phoneMuted');for(const s of spots){const row=add(host,'article',null,'phoneCard');add(row,'strong',`${tried.has(s.id)?'✓':'◇'} ${name(s.name,ctx.lang)}`);button(row,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...s,label:name(s.name,ctx.lang)});ctx.openApp('maps');});}
 }
 export function installPhoneApps() {
+  registerPhoneApp({id:'lanes',title:{vi:'Ngõ ngách & tem',en:'Lanes & stamps'},icon:icon('compass'),order:4.5,solo:true,mount:mountExploration,unmount:unmountExploration});
   let postcardGame;
   installPostcard(() => postcardGame?.net?.status?.().account || '', () => postcardGame);
   let photo=null,photoLoading=false;

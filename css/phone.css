@@ -49,3 +49,11 @@ body:has(#phone.phoneExpanded:not([hidden])) #phoneLauncher{display:none}
 #phone #map2Search{width:100%;min-width:0;min-height:46px;border:0;border-radius:25px}
 #phone #map2Modes button{min-height:49px}
 @media(max-width:600px){#phone #map2Expand{display:none}}
+.mech8-book {font-size:calc(16px * var(--pc-size-text-scale,1));line-height:1.55;overflow-wrap:anywhere}
+.mech8-book .pc-btn {min-height:52px;white-space:normal;text-align:left;margin:4px 0;width:100%}
+.mech8-choices {display:flex;gap:8px;flex-wrap:wrap}
+.mech8-choices .pc-btn {width:auto;flex:1;min-width:72px;text-align:center}
+#phone .mech8-choices .pc-btn[aria-pressed="true"] {background:#ffd178;color:#092a2e;border:2px solid #ffe5a3}
+.mech8-clue {padding:16px;background:#16484c;border:1px solid #739e9c;border-radius:16px;margin:16px 0}
+.mech8-feedback {color:#ffd178;min-height:1.5em}
+.mech8-book progress {width:100%;accent-color:#8cddb3}

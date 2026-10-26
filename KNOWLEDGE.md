@@ -1767,6 +1767,10 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 MECH-BUILD-8:** `js/map2/exploration.js` stores device-local lane knowledge and three original VI/EN clues (station, Quan Hoa, Tam Bac) in existing `hp3d.map2.v1.exploration`. Legacy 120m fog cells never unlock fine lanes. On-foot samples reveal 12m cells; vehicles/passengers and unsampled jumps never draw a connecting line. Fog off provides the full map. Base tiles and the changing lane overlay are separate. Lanes & stamps observes the real `questBoard` interaction after a correct nearby observation; local progress grants no stamps/XP/currency. Existing solo passport evidence and online ACK authority remain unchanged. Optional 90s pace cannot remove progress. Phone apps detach map DOM: element lookup must also query retained `state.big` during translation. QA: `tools/qa/mech8.sh`, ports11660-11679; explicit `HPW_MECH8_SOFTWARE=1` CPU fallback when GPUs are reserved. External evidence/report: phaseD/mech/build-8/ and MECH_BUILD_8_REPORT.md. No production migration, push, merge or deploy.
+
+
+
 - **2026-10-26 G3-GROUP (gate still open):** Instance commands acquire an advisory transaction lock on the instance, then lock all member accounts in UUID order before actor/talent/instance rows. This prevents opposing actors holding each other's account during start/save/finish. Production canJoin uses the accepted platform party and persisted two-way blocks; pending invitations are insufficient. PG17 four-actor lock probe is fixture-only, not mission acceptance. tools/qa/g3_group.sh uses gpulock, ports11800/11801/11804 and11811/11812, production/CAPACITY100. group_create must return200 before reward replay. Missing authority/inventory implementations still block GROUP: no alternative production bootstrap exists, ROLES only consume injected proofs, QUAN ingredients are aggregated/untimed, CORE has no talent_group source verifier, and GROUP maintenance is not scheduled. Never install fixture proof or bypass503. External report/evidence: phaseD/c2/G3-GROUP_REPORT.md, g3-group-evidence/.
 
 

@@ -52,8 +52,8 @@ function markerImage(id) {
   const img=markerImages.get(name);return img.complete&&img.naturalWidth?img:null;
 }
 function path(o, pts, close = false) { o.beginPath(); o.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) o.lineTo(pts[i][0], pts[i][1]); if (close) o.closePath(); }
-function paintTile(ix, iz, ppm, style, night) {
-  const key = `${ix},${iz},${ppm.toFixed(4)},${style},${night}`;
+function paintTile(ix, iz, ppm, style, night, hideLanes) {
+  const key = `${ix},${iz},${ppm.toFixed(4)},${style},${night},${hideLanes}`;
   if (cache.has(key)) { const v = cache.get(key); cache.delete(key); cache.set(key, v); return v; }
   const off = document.createElement('canvas'); off.width = off.height = TILE;
   const o = off.getContext('2d', { alpha: false });
@@ -85,6 +85,7 @@ function paintTile(ix, iz, ppm, style, night) {
   for (const w of rail) if (inside(w.box, box)) { path(o, w.pts); o.stroke(); }
   o.setLineDash([]); o.lineCap = 'round'; o.lineJoin = 'round';
   for (const casing of [true, false]) for (const cls of ['w', 'h', 'r', 't', 's', 'p']) {
+    if(hideLanes && 'wh'.includes(cls))continue;
     o.strokeStyle = casing ? p.casing : 'wh'.includes(cls) ? p.foot : 'ps'.includes(cls) ? p.major : p.minor;
     o.lineWidth = ({ w: 2, h: 2.6, r: 5.5, t: 7, s: 9.5, p: 12 }[cls] + (casing ? 2.2 : 0)) ;
     for (const w of roads) if (w.c === cls && inside(w.box, box)) { path(o, w.pts); o.stroke(); }
@@ -98,7 +99,7 @@ function paintTile(ix, iz, ppm, style, night) {
   cache.set(key, off); if (cache.size > cap) cache.delete(cache.keys().next().value);
   return off;
 }
-export function drawBase(o, w, h, cx, cz, metres, yaw, northUp, style, night) {
+export function drawBase(o, w, h, cx, cz, metres, yaw, northUp, style, night, knowledge = null) {
   const ppm = w / metres, angle = northUp ? 0 : Math.PI - yaw;
   // ô theo bậc zoom 1/4 quãng tám: chụm/cuộn liên tục dùng lại ô đã vẽ (giãn ≤ 9 %) thay vì vẽ lại toàn bộ
   const tp = 2 ** (Math.round(Math.log2(ppm) * 4) / 4);
@@ -108,8 +109,23 @@ export function drawBase(o, w, h, cx, cz, metres, yaw, northUp, style, night) {
   cap=Math.max(cap,(hiX-loX+1)*(hiZ-loZ+1)+8);
   o.save(); o.translate(w / 2, h / 2); o.rotate(angle); o.scale(ppm, ppm); o.translate(-cx, -cz);
   for (let iz = loZ; iz <= hiZ; iz++) for (let ix = loX; ix <= hiX; ix++) {
-    const tile = paintTile(ix, iz, tp, style, night);
+    const tile = paintTile(ix, iz, tp, style, night, !!knowledge);
     o.drawImage(tile, ix * TILE / tp, iz * TILE / tp, TILE / tp + .3 / tp, TILE / tp + .3 / tp);
+  }
+  if(knowledge){
+    // Only traversed pieces of footways return; no WebGL resources or tile churn.
+    const box=[Math.min(...corners.map(p=>p.x)),Math.min(...corners.map(p=>p.z)),Math.max(...corners.map(p=>p.x)),Math.max(...corners.map(p=>p.z))];
+    o.strokeStyle=night?'#ffd178':'#9b571b';o.lineWidth=3/ppm;o.lineCap='round';o.beginPath();
+    for(const r of roads)if('wh'.includes(r.c)&&inside(r.box,box))for(let i=1;i<r.pts.length;i++){
+      const a=r.pts[i-1],b=r.pts[i],steps=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));
+      for(let j=0;j<steps;j++){
+        const t=(j+.5)/steps,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
+        if(!knowledge.known(x,z))continue;
+        o.moveTo(a[0]+(b[0]-a[0])*j/steps,a[1]+(b[1]-a[1])*j/steps);
+        o.lineTo(a[0]+(b[0]-a[0])*(j+1)/steps,a[1]+(b[1]-a[1])*(j+1)/steps);
+      }
+    }
+    o.stroke();
   }
   o.restore();
   return ppm;
