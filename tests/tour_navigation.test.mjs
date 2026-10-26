@@ -1,8 +1,15 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planWalkingRoute,touchControlPoints} from '../tools/qa/tour_navigation.mjs';
+import {planWalkingRoute,touchControlPoints,withinInteractionRadius} from '../tools/qa/tour_navigation.mjs';
 import {throttleFromSlider} from '../js/ui/touchmath.js';
 function world(blocked){return {pState:{pos:{x:0,z:0}},gh:()=>2,footprints:{blocked},world:{resolveCollisions(){}}};}
+test('arrived rider uses the authored interaction radius without forcing travel into an NPC hull',()=>{
+ const point={x:-1059,z:210};
+ assert.equal(withinInteractionRadius({x:-1056.8726010547189,z:210.5337703179316},point,4),true);
+ assert.equal(withinInteractionRadius({x:-1054.9,z:210},point,4),false);
+ assert.equal(withinInteractionRadius({x:-1055,z:210},point,4),true);
+ for(const radius of [undefined,NaN,Infinity,0,-1])assert.equal(withinInteractionRadius(point,point,radius),false);
+});
 function verify(path,blocked){let previous={x:0,z:0};for(const point of path){const n=Math.ceil(Math.hypot(point.x-previous.x,point.z-previous.z)/.1);for(let i=1;i<=n;i++)assert.equal(blocked(previous.x+(point.x-previous.x)*i/n,previous.z+(point.z-previous.z)*i/n),false,JSON.stringify({previous,point,i}));previous=point;}}
 test('replay walks around a roadside obstacle without cutting a corner',()=>{const blocked=(x,z)=>x>3&&x<7&&Math.abs(z)<2;const hp=world(blocked),before=structuredClone(hp.pState);const path=planWalkingRoute([{x:10,z:0}],hp);verify(path,blocked);assert.ok(Math.hypot(path.at(-1).x-10,path.at(-1).z)<1.5);assert.deepEqual(hp.pState,before);});
 test('replay finds a sub-two-metre doorway instead of falling back through a wall',()=>{const blocked=(x,z)=>Math.abs(z)>8||x< -1||x>12||(x>4&&x<6&&Math.abs(z-2.25)>.5);const path=planWalkingRoute([{x:10,z:0}],world(blocked));verify(path,blocked);assert.ok(path.some(p=>p.z>1.7));});

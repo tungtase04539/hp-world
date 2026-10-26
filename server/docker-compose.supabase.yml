@@ -11,7 +11,7 @@ services:
       NODE_ENV: production
       # HTTP/WSS Tunnel alone does not carry WebRTC media.
       HP_VOICE_ENABLED: ${HP_VOICE_ENABLED:-true}
-      HP_VOICE_CREDENTIALS: ${HP_VOICE_CREDENTIALS:-/run/secrets/hp_voice_realtime.json}
+      HP_VOICE_CREDENTIALS: /run/secrets/hp_voice_realtime.json
       HP_VOICE_LOCAL_TEST: 'false'
       TRUST_PROXY: cloudflare
       TUNNEL_TOKEN: ''
@@ -36,6 +36,7 @@ services:
       - ${HP_SUPABASE_CONFIG_FILE:?Supabase URL and anon key}:/run/secrets/supabase.json:ro
       - ${HP_STORAGE_KEY_FILE:?Storage service key}:/run/secrets/storage_key:ro
       - ${HP_VAPID_KEY_FILE:?persistent private VAPID JSON file}:/run/secrets/platform_vapid.json:ro
+      - ${HP_VOICE_KEY_FILE:?private Cloudflare Realtime JSON file}:/run/secrets/hp_voice_realtime.json:ro
     tmpfs:
       - /tmp:mode=1777,size=64m
       - /data:uid=1000,gid=1000,mode=0700,size=16m

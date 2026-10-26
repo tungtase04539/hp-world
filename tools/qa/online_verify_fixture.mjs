@@ -10,6 +10,7 @@ const config={...loaded,db:{...loaded.db,requireSsl:false}};
 const supabaseConfig={url:'https://jenbqabgxlnefxaoxeoc.supabase.co',anonKey:'fixture-public-only',siteKey:'1x00000000000000000000AA'};
 const realFetch=globalThis.fetch;
 globalThis.fetch=async(url,options)=>{
+ if(new URL(url).hostname==='rtc.live.cloudflare.com')throw new Error('Live Realtime verification is reserved for opening checklist');
  if(String(url).startsWith(supabaseConfig.url)) {
   if(!String(url).endsWith('/auth/v1/user'))throw new Error('Unexpected fixture identity request');
   const payload=JSON.parse(Buffer.from(String(options.headers.authorization||options.headers.Authorization).split('.')[1],'base64url'));

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {openGame} from './launch.mjs';
 import {bootTestServer} from '../../server/test/helpers/client.mjs';
 import {guest} from '../../server/test/core_util.mjs';
-import {touchControlPoints} from './tour_navigation.mjs';
+import {touchControlPoints,withinInteractionRadius} from './tour_navigation.mjs';
 import {pathToFileURL} from 'node:url';
 export async function runRealTour(existingGame=null){
 const out=process.env.TOUR_QA_OUT?new URL('file:///'+process.env.TOUR_QA_OUT.replaceAll('\\','/')+'/'):new URL('../../../tour/TOUR-CONTENT/',import.meta.url);
@@ -35,7 +35,18 @@ async function control(keys,ms,axes=null){
 async function openStory(){await p.waitForSelector('#story3-panel',{state:'attached'});if(await p.locator('#phone:not([hidden])').count())await p.locator('#phoneClose').click();if(await p.locator('.hud-objective-open').isVisible())await p.locator('.hud-objective-open').click();else await p.getByRole('button',{name:'\u0043\u00f4 \u004e\u1ee5 \u00b7 \u0054\u0069\u1ebf\u0070 \u0074\u1ee5\u0063 \u0074\u0072\u00f2 \u0063\u0068\u0075\u0079\u1ec7\u006e',exact:true}).click();await p.waitForSelector('#story3-panel:not([hidden])');}
 async function closePhone(){await p.evaluate(async()=>{(await import('./js/phone/registry.js')).closePhone();});}
 async function app(id){await p.evaluate(async id=>(await import('./js/phone/registry.js')).openPhone(id),id);}
-async function click(action){const b=p.locator(`[data-story-action="${action}"]`).first();await b.waitFor();await b.click({timeout:10000});await p.waitForTimeout(300);}
+async function click(action){
+ const key=el=>JSON.stringify([el.dataset.questId,el.dataset.stepId,el.dataset.nodeId,el.dataset.status]);
+ const b=p.locator(`[data-story-action="${action}"]`).first();await b.waitFor();
+ const before=await p.locator('#story3-panel').evaluate(key);
+ await b.click({timeout:10000});
+ if(['start','talk','goto','choice','event','claim','next'].includes(action)){
+  // Wait for the real asynchronous authority response/render. A fixed 300ms
+  // pause could resend the previous talk/choice after its button had vanished.
+  await p.waitForFunction(before=>{const el=document.querySelector('#story3-panel');return el&&JSON.stringify([el.dataset.questId,el.dataset.stepId,el.dataset.nodeId,el.dataset.status])!==before;},before,{timeout:20000});
+ }
+ await p.waitForTimeout(300);
+}
 async function walk(point,{run=fast}={}){
  await closePhone();
  const route=await p.evaluate(async point=>(await import('./js/map2/index.js')).previewRoute(point)?.points,point);
@@ -83,8 +94,16 @@ try{
   const actor=npcs.find(n=>n.id===(s?.target?.npcId??q.giver.npcId));
   if(['available','locked'].includes(state.status)){if(!['intro','stamp','fact','postcard','event'].includes(q.steps[0].kind)&&q.steps[0].marker!=='tour.message')await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click('start');continue;}
   if(state.nodeId){const text=await p.locator('[data-story-dialogue=line]').innerText();await p.waitForTimeout(fast?300:Math.max(700,text.length/15*1000));await click('choice');continue;}
-  if(['talk','goto'].includes(s.kind)){if(s.target&&s.marker!=='tour.message'&&!q.id.startsWith('story.1.2')&&!await p.evaluate(()=>!!__hp.pState.sit))await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click(s.kind);continue;}
-  if(['intro','stamp','fact','postcard'].includes(s.kind)){await click(s.kind);if(s.kind==='intro')await p.waitForTimeout(5500);if(s.kind==='fact'){const d=p.locator('dialog[open]');await d.waitFor();await p.waitForTimeout(fast?300:Math.max(1200,(await d.innerText()).length/15*1000));await d.getByRole('button').last().click();}if(s.kind==='postcard'){const dialog=p.locator('dialog[open]');await dialog.locator('canvas').waitFor();const downloaded=p.waitForEvent('download');await dialog.getByRole('button',{name:'Lưu ảnh',exact:true}).click();const postcard=await downloaded;await postcard.saveAs(new URL(`postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1'));result.postcardSaved=true;await p.screenshot({path:new URL(`real-postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});await p.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true}).click();}await click(s.kind);continue;}
+  if(['talk','goto'].includes(s.kind)){
+   const point=actor.sceneAnchors?.[q.id]??actor.publicPoint;
+   const position=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
+   // An arrived rider need not drive into the NPC's collision hull. The real
+   // interaction button/server still validates the configured target radius.
+   const arrived=withinInteractionRadius(position,point,Math.min(s.kind==='talk'?4:50,s.target?.radiusM));
+   if(s.target&&s.marker!=='tour.message'&&!q.id.startsWith('story.1.2')&&!await p.evaluate(()=>!!__hp.pState.sit)&&!arrived)await walk(point);
+   await click(s.kind);continue;
+  }
+  if(['intro','stamp','fact','postcard'].includes(s.kind)){if(s.kind==='intro'&&await p.locator('[data-story-action="intro"]').count()===0)await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click(s.kind);if(s.kind==='intro')await p.waitForTimeout(5500);if(s.kind==='fact'){const d=p.locator('dialog[open]');await d.waitFor();await p.waitForTimeout(fast?300:Math.max(1200,(await d.innerText()).length/15*1000));await d.getByRole('button').last().click();}if(s.kind==='postcard'){const dialog=p.locator('dialog[open]');await dialog.locator('canvas').waitFor();const downloaded=p.waitForEvent('download');await dialog.getByRole('button',{name:'Lưu ảnh',exact:true}).click();const postcard=await downloaded;await postcard.saveAs(new URL(`postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1'));result.postcardSaved=true;await p.screenshot({path:new URL(`real-postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});await p.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true}).click();}await click(s.kind);continue;}
   const e=s.event,obs=s.match?.event;
   if(obs==='coach:camera'){await closePhone();if(mobile){const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:360,y:300}]});for(let x=360;x>=200;x-=10)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:300}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}else{await p.mouse.move(700,400);await p.mouse.down({button:'right'});await p.mouse.move(1050,400,{steps:20});await p.mouse.up({button:'right'});}await openStory();}
   else if(obs==='coach:walk')await walk(npcs.find(n=>n.id==='tour_toan').publicPoint);

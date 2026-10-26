@@ -5,8 +5,10 @@ import { httpError } from '../http/router.js';
 import { createKeyedLimiter } from '../game/ratelimit.js';
 import { isUuid } from '../chat/util.js';
 import { clubFronts } from '../game/club_fronts.js';
+import { clubPhotos } from '../game/club_photos.js';
 
 export function register(app) {
+ if(!app.has('clubPhoto'))app.provide('clubPhoto',clubPhotos(app.db));
  const limiter=createKeyedLimiter({rate:2,burst:20,max:20000});
  const messages=new Map(), delivered=new Set();
  const now=()=>Date.now(); // Persisted schedules use UTC wall time, not process uptime.
@@ -56,7 +58,7 @@ export function register(app) {
    const url=await app.get('clubPhoto').preview({viewerId:id,accountId:p.account_id,photoId:p.photo_id,eventId});
    if(typeof url!=='string'||url.length>4096)return null;
    const parsed=new URL(url,'http://localhost');if(parsed.username||parsed.password||!(url.startsWith('/')&&!url.startsWith('//')&&!url.includes('\\')||parsed.protocol==='https:'||parsed.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)))return null;
-   return {accountId:p.account_id,name:p.display_name,score:p.score,url};
+   return {accountId:p.account_id,name:p.display_name,score:p.score,url,...(url==='/v1/platform/photo/'+p.photo_id&&isUuid(p.photo_id)?{asset:'photo/'+p.photo_id}:{})};
   }));for(const p of batch)if(p.status==='fulfilled'&&p.value)gallery.push(p.value);}
   return {gallery};
  }));
