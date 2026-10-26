@@ -4,18 +4,18 @@
     "kind": "cafe",
     "x": 17.6,
     "z": 68.57,
-    "host": "NgÆ°á»i bÃ¡n cÃ  phÃª",
+    "host": "Người bán cà phê",
     "name": {
-      "vi": "CÃ  phÃª vá»‰a hÃ¨",
+      "vi": "Cà phê vỉa hè",
       "en": "Sidewalk coffee"
     },
     "description": {
-      "vi": "Ngá»“i xuá»‘ng, gá»i má»™t ly rá»“i ngáº¯m phá»‘ qua láº¡i.",
+      "vi": "Ngồi xuống, gọi một ly rồi ngắm phố qua lại.",
       "en": "Take a seat, order a drink and watch the street."
     },
     "minutes": 2,
     "receives": {
-      "vi": "Má»™t ly theo giÃ¡ trong quÃ¡n; khÃ´ng cÃ³ tiá»n thÆ°á»Ÿng.",
+      "vi": "Một ly theo giá trong quán; không có tiền thưởng.",
       "en": "A drink at the listed price; no cash reward."
     },
     "talent": "social",
@@ -26,18 +26,18 @@
     "kind": "chess",
     "x": -23.49,
     "z": 107.5,
-    "host": "Báº¡n cá» á»Ÿ vÆ°á»n hoa",
+    "host": "Bạn cờ ở vườn hoa",
     "name": {
-      "vi": "Cá» tÆ°á»›ng vÆ°á»n hoa",
+      "vi": "Cờ tướng vườn hoa",
       "en": "Garden xiangqi"
     },
     "description": {
-      "vi": "Ngá»“i vÃ o bÃ n, thá»­ má»™t vÃ¡n vá»›i ngÆ°á»i á»Ÿ Ä‘Ã¢y.",
+      "vi": "Ngồi vào bàn, thử một ván với người ở đây.",
       "en": "Sit at the board and try a game with a local."
     },
     "minutes": 5,
     "receives": {
-      "vi": "Má»™t vÃ¡n cá»; thÃ nh tÃ­ch theo luáº­t hiá»‡n cÃ³.",
+      "vi": "Một ván cờ; thành tích theo luật hiện có.",
       "en": "A game; existing achievement rules apply."
     },
     "talent": "heritage",
@@ -48,18 +48,18 @@
     "kind": "exercise",
     "x": -15,
     "z": 111,
-    "host": "NhÃ³m táº­p buá»•i sÃ¡ng",
+    "host": "Nhóm tập buổi sáng",
     "name": {
-      "vi": "Thá»ƒ dá»¥c sÃ¡ng",
+      "vi": "Thể dục sáng",
       "en": "Morning exercise"
     },
     "description": {
-      "vi": "Äáº¿n lÃºc trá»i cÃ²n sá»›m Ä‘á»ƒ táº­p cÃ¹ng má»i ngÆ°á»i.",
+      "vi": "Đến lúc trời còn sớm để tập cùng mọi người.",
       "en": "Come early to move with the group."
     },
     "minutes": 3,
     "receives": {
-      "vi": "Má»™t buá»•i táº­p, khÃ´ng phÃ¡t tiá»n.",
+      "vi": "Một buổi tập, không phát tiền.",
       "en": "A short workout, with no cash reward."
     },
     "talent": "sport",
@@ -70,18 +70,18 @@
     "kind": "shuttle",
     "x": -9,
     "z": 102,
-    "host": "NhÃ³m Ä‘Ã¡ cáº§u",
+    "host": "Nhóm đá cầu",
     "name": {
-      "vi": "ÄÃ¡ cáº§u vÆ°á»n hoa",
+      "vi": "Đá cầu vườn hoa",
       "en": "Garden shuttlecock"
     },
     "description": {
-      "vi": "Báº¯t nhá»‹p vá»›i nhÃ³m vÃ  giá»¯ quáº£ cáº§u trÃªn khÃ´ng.",
+      "vi": "Bắt nhịp với nhóm và giữ quả cầu trên không.",
       "en": "Join the circle and keep the shuttlecock in the air."
     },
     "minutes": 3,
     "receives": {
-      "vi": "Má»™t lÆ°á»£t chÆ¡i theo luáº­t Hoáº¡t Ä‘á»™ng.",
+      "vi": "Một lượt chơi theo luật Hoạt động.",
       "en": "A round under the existing Activities rules."
     },
     "talent": "sport",
@@ -92,19 +92,19 @@
     "kind": "fish",
     "x": -450,
     "z": -52,
-    "host": "NgÆ°á»i cÃ¢u á»Ÿ bá» kÃ¨",
+    "host": "Người câu ở bờ kè",
     "name": {
-      "vi": "CÃ¢u cÃ¡ Tam Báº¡c",
-      "en": "Tam Báº¡c fishing"
+      "vi": "Câu cá Tam Bạc",
+      "en": "Tam Bạc fishing"
     },
     "description": {
-      "vi": "Mang cáº§n vÃ  má»“i ra bá» kÃ¨, thá»­ tháº£ cÃ¢u.",
+      "vi": "Mang cần và mồi ra bờ kè, thử thả câu.",
       "en": "Bring a rod and bait to the bank and cast a line."
     },
     "minutes": 5,
     "receives": {
-      "vi": "CÃ¡ báº¯t Ä‘Æ°á»£c; bÃ¡n theo tráº§n 12.000 Ä‘/ngÃ y.",
-      "en": "Caught fish; sales capped at 12,000 Ä‘/day."
+      "vi": "Cá bắt được; bán theo trần 12.000 đ/ngày.",
+      "en": "Caught fish; sales capped at 12,000 đ/day."
     },
     "talent": "river",
     "source": "tam_bac_ke_1"
@@ -114,18 +114,18 @@
     "kind": "kite",
     "x": 60,
     "z": 80,
-    "host": "NgÆ°á»i tháº£ diá»u",
+    "host": "Người thả diều",
     "name": {
-      "vi": "Tháº£ diá»u quáº£ng trÆ°á»ng",
+      "vi": "Thả diều quảng trường",
       "en": "Square kite flying"
     },
     "description": {
-      "vi": "Chiá»u cÃ³ giÃ³ vÃ  trá»i rÃ¡o, mang diá»u ra quáº£ng trÆ°á»ng.",
+      "vi": "Chiều có gió và trời ráo, mang diều ra quảng trường.",
       "en": "Bring a kite to the square on a dry, breezy afternoon."
     },
     "minutes": 3,
     "receives": {
-      "vi": "Má»™t lÆ°á»£t tháº£ diá»u; diá»u mua theo giÃ¡ chá»£.",
+      "vi": "Một lượt thả diều; diều mua theo giá chợ.",
       "en": "A kite flight; buy the kite at its market price."
     },
     "talent": "arts",
@@ -136,18 +136,18 @@
     "kind": "checkin",
     "x": 40,
     "z": 45,
-    "host": "NgÆ°á»i chá»¥p áº£nh quanh NhÃ  hÃ¡t",
+    "host": "Người chụp ảnh quanh Nhà hát",
     "name": {
-      "vi": "Check-in NhÃ  hÃ¡t",
+      "vi": "Check-in Nhà hát",
       "en": "Opera House check-in"
     },
     "description": {
-      "vi": "Chá»n gÃ³c nhÃ¬n rá»“i láº¥y má»™t dáº¥u trong sá»•.",
+      "vi": "Chọn góc nhìn rồi lấy một dấu trong sổ.",
       "en": "Find an angle and collect a stamp for your notebook."
     },
     "minutes": 2,
     "receives": {
-      "vi": "Dáº¥u check-in; áº£nh chá»‰ lÆ°u khi báº¡n tá»± chá»¥p.",
+      "vi": "Dấu check-in; ảnh chỉ lưu khi bạn tự chụp.",
       "en": "A check-in stamp; photos save only if you take one."
     },
     "talent": "arts",
@@ -158,19 +158,19 @@
     "kind": "quan",
     "x": -1060,
     "z": 210,
-    "host": "NgÆ°á»i bÃ¡n á»Ÿ chá»£ Sáº¯t",
+    "host": "Người bán ở chợ Sắt",
     "name": {
-      "vi": "Má»Ÿ xe Ä‘áº©y cáº¡nh chá»£ Sáº¯t",
-      "en": "Set up a cart by Chá»£ Sáº¯t"
+      "vi": "Mở xe đẩy cạnh chợ Sắt",
+      "en": "Set up a cart by Chợ Sắt"
     },
     "description": {
-      "vi": "Chá»n mÃ³n, mua nguyÃªn liá»‡u rá»“i náº¥u á»Ÿ xe Ä‘áº©y.",
+      "vi": "Chọn món, mua nguyên liệu rồi nấu ở xe đẩy.",
       "en": "Choose a dish, buy ingredients and cook at a cart."
     },
     "minutes": 5,
     "receives": {
-      "vi": "Doanh thu theo giao dá»‹ch quÃ¡n, tráº§n 18.000 Ä‘/ngÃ y.",
-      "en": "Stall sales under the existing 18,000 Ä‘/day cap."
+      "vi": "Doanh thu theo giao dịch quán, trần 18.000 đ/ngày.",
+      "en": "Stall sales under the existing 18,000 đ/day cap."
     },
     "talent": "craft",
     "source": "cho_sat"
@@ -180,18 +180,18 @@
     "kind": "shipper",
     "x": 665,
     "z": 176,
-    "host": "Chá»‹ BÃ¬nh",
+    "host": "Chị Bình",
     "name": {
-      "vi": "Thá»­ giao hÃ ng",
+      "vi": "Thử giao hàng",
       "en": "Try delivery work"
     },
     "description": {
-      "vi": "Gáº·p ngÆ°á»i Ä‘iá»u phá»‘i á»Ÿ Ga rá»“i nháº­n chuyáº¿n Ä‘ang má»Ÿ.",
+      "vi": "Gặp người điều phối ở Ga rồi nhận chuyến đang mở.",
       "en": "Meet the coordinator at the station for an available route."
     },
     "minutes": 5,
     "receives": {
-      "vi": "LÆ°Æ¡ng chá»‰ khi mÃ¡y chá»§ xÃ¡c nháº­n chuyáº¿n theo luáº­t nghá».",
+      "vi": "Lương chỉ khi máy chủ xác nhận chuyến theo luật nghề.",
       "en": "Pay only after the server verifies a route under job rules."
     },
     "talent": "drive",
@@ -203,18 +203,18 @@
     "kind": "photographer",
     "x": -208,
     "z": 190,
-    "host": "Anh PhÃºc",
+    "host": "Anh Phúc",
     "name": {
-      "vi": "Thá»­ nghá» chá»¥p áº£nh",
+      "vi": "Thử nghề chụp ảnh",
       "en": "Try photography work"
     },
     "description": {
-      "vi": "Gáº·p anh PhÃºc, nháº­n gÃ³c chá»¥p rá»“i lÃ m Ä‘Ãºng yÃªu cáº§u.",
+      "vi": "Gặp anh Phúc, nhận góc chụp rồi làm đúng yêu cầu.",
       "en": "Meet Phuc, take a brief and frame the requested shot."
     },
     "minutes": 4,
     "receives": {
-      "vi": "Tiá»n nghá» theo xÃ¡c nháº­n mÃ¡y chá»§; áº£nh lÆ°u táº¡i mÃ¡y.",
+      "vi": "Tiền nghề theo xác nhận máy chủ; ảnh lưu tại máy.",
       "en": "Job pay after server verification; photos stay on device."
     },
     "talent": "arts",
@@ -226,18 +226,18 @@
     "kind": "musician",
     "x": 17.6,
     "z": 68.57,
-    "host": "Chá»‹ Mai",
+    "host": "Chị Mai",
     "name": {
-      "vi": "Thá»­ nghá» Ã¢m nháº¡c",
+      "vi": "Thử nghề âm nhạc",
       "en": "Try music work"
     },
     "description": {
-      "vi": "Gáº·p chá»‹ Mai á»Ÿ quáº£ng trÆ°á»ng vÃ  xem viá»‡c Ä‘ang má»Ÿ.",
+      "vi": "Gặp chị Mai ở quảng trường và xem việc đang mở.",
       "en": "Meet Mai at the square and see what work is open."
     },
     "minutes": 4,
     "receives": {
-      "vi": "Tiá»n nghá» theo xÃ¡c nháº­n mÃ¡y chá»§.",
+      "vi": "Tiền nghề theo xác nhận máy chủ.",
       "en": "Job pay after server verification."
     },
     "talent": "arts",
@@ -251,16 +251,16 @@
     "z": 14,
     "host": "Linh",
     "name": {
-      "vi": "Thá»­ hÆ°á»›ng dáº«n khÃ¡ch",
+      "vi": "Thử hướng dẫn khách",
       "en": "Try guiding"
     },
     "description": {
-      "vi": "Gáº·p Linh, xem tuyáº¿n rá»“i dáº«n khÃ¡ch theo viá»‡c Ä‘Æ°á»£c giao.",
+      "vi": "Gặp Linh, xem tuyến rồi dẫn khách theo việc được giao.",
       "en": "Meet Linh, check the route and guide a visitor."
     },
     "minutes": 5,
     "receives": {
-      "vi": "Tiá»n nghá» theo xÃ¡c nháº­n mÃ¡y chá»§.",
+      "vi": "Tiền nghề theo xác nhận máy chủ.",
       "en": "Job pay after server verification."
     },
     "talent": "heritage",
@@ -272,18 +272,18 @@
     "kind": "quancoc",
     "x": -1004,
     "z": 376,
-    "host": "Chá»‹ Yáº¿n",
+    "host": "Chị Yến",
     "name": {
-      "vi": "Thá»­ viá»‡c quÃ¡n cÃ³c",
+      "vi": "Thử việc quán cóc",
       "en": "Try a tea stall job"
     },
     "description": {
-      "vi": "Gáº·p chá»‹ Yáº¿n cáº¡nh há»“, xem viá»‡c phá»¥c vá»¥ Ä‘ang má»Ÿ.",
+      "vi": "Gặp chị Yến cạnh hồ, xem việc phục vụ đang mở.",
       "en": "Meet Yen by the lake for available stall work."
     },
     "minutes": 4,
     "receives": {
-      "vi": "Tiá»n nghá» theo xÃ¡c nháº­n mÃ¡y chá»§.",
+      "vi": "Tiền nghề theo xác nhận máy chủ.",
       "en": "Job pay after server verification."
     },
     "talent": "trade",
@@ -295,18 +295,18 @@
     "kind": "shop",
     "x": -22.69653904544685,
     "z": -36.520835751735994,
-    "host": "NgÆ°á»i bÃ¡n quÃ¡n bÃºn",
+    "host": "Người bán quán bún",
     "name": {
-      "vi": "GhÃ© quÃ¡n bÃºn gáº§n NhÃ  hÃ¡t",
+      "vi": "Ghé quán bún gần Nhà hát",
       "en": "Visit a noodle shop near the Opera House"
     },
     "description": {
-      "vi": "VÃ o trong xem quáº§y, chá»n mÃ³n khi tháº¥y há»£p bá»¥ng.",
+      "vi": "Vào trong xem quầy, chọn món khi thấy hợp bụng.",
       "en": "Step inside, browse the counter and pick a dish if you like."
     },
     "minutes": 3,
     "receives": {
-      "vi": "MÃ³n Äƒn chá»‰ nháº­n khi mua theo giÃ¡ quÃ¡n.",
+      "vi": "Món ăn chỉ nhận khi mua theo giá quán.",
       "en": "Food is received only after purchase at the listed price."
     },
     "talent": "trade",
@@ -317,18 +317,18 @@
     "kind": "mall",
     "x": -182.02056648741222,
     "z": 85.88553822875814,
-    "host": "NhÃ¢n viÃªn trung tÃ¢m",
+    "host": "Nhân viên trung tâm",
     "name": {
-      "vi": "KhÃ¡m phÃ¡ trung tÃ¢m thÆ°Æ¡ng máº¡i",
+      "vi": "Khám phá trung tâm thương mại",
       "en": "Explore the shopping centre"
     },
     "description": {
-      "vi": "VÃ o khu mua sáº¯m vÃ  xem cÃ¡c gian Ä‘ang má»Ÿ. Vá»‹ trÃ­ nÃ y cÃ²n táº¡m thá»i.",
+      "vi": "Vào khu mua sắm và xem các gian đang mở. Vị trí này còn tạm thời.",
       "en": "Step inside and browse the open shops. This location is temporary."
     },
     "minutes": 5,
     "receives": {
-      "vi": "Xem gian hÃ ng; giao dá»‹ch theo giÃ¡ hiá»‡n cÃ³.",
+      "vi": "Xem gian hàng; giao dịch theo giá hiện có.",
       "en": "Browse shops; purchases use existing prices."
     },
     "talent": "social",
