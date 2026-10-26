@@ -5,7 +5,8 @@ export async function cxQuota(force = false) {
   const r = await fetch('http://localhost:20127/api/hp/quota' + (force ? '?force=1' : ''), { signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('quota HTTP ' + r.status);
   const d = await r.json();
-  const acc = (d.accounts || []).map((a) => ({ id: String(a.id).slice(0, 8), err: a.error || null, lim: !!a.limitReached,
+  // 26/10: tài khoản bị thu hồi token (401 invalidated oauth token) trả testStatus 'unavailable' + session/weekly null — trước đây bị tính là KHOẺ 100% ⇒ coi là lỗi.
+  const acc = (d.accounts || []).map((a) => ({ id: String(a.id).slice(0, 8), err: a.error || (a.testStatus === 'unavailable' ? 'unavailable' : null) || (!a.session && !a.weekly ? 'no_usage' : null), lim: !!a.limitReached,
     s: a.session ? a.session.used : null, sReset: a.session?.resetAt || null, w: a.weekly ? a.weekly.used : null, wReset: a.weekly?.resetAt || null }));
   const healthy = acc.filter((a) => !a.err && !a.lim && (a.s ?? 0) < 95 && (a.w ?? 0) < 98);
   return { at: d.at, accounts: acc, healthy: healthy.length, sessionLeft: healthy.reduce((t, a) => t + (100 - (a.s ?? 0)), 0) };
