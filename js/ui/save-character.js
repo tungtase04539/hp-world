@@ -58,7 +58,7 @@ export function saveCharacter(session, { getClient = identityClient } = {}) {
         if (result.ok) { linked = result.googleLinked; if (linked) root.hidden = true; }
       }).catch(() => { checked = false; nextCheck = performance.now()+30000; }); }
       const show = reminderState({ elapsed, milestone, linked, snoozeUntil }, performance.now());
-      root.hidden = linked || performance.now() < snoozeUntil;
+      root.hidden = !show;
       const triggers = (elapsed >= 600 ? 1 : 0) | (milestone ? 2 : 0);
       if (show && (triggers & ~pulsed)) {
         pulsed |= triggers;
