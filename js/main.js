@@ -36,6 +36,7 @@ import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/ind
 import { initDiscover } from './discover.js';
 import { initGameHUD } from './ui/game-hud.js';
 import { initPhone } from './phone/registry.js';
+import { installTourStamps } from './tour/stamps.js';
 import { initHome } from './home.js';
 import { initInteriors } from './interior/index.js';
 import { installPhoneApps } from './phone/apps.js';
@@ -849,6 +850,7 @@ const gameCtx = {
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true),
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
+installTourStamps(gameCtx);
 installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);

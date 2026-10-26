@@ -226,14 +226,14 @@ function build(deps) {
   const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (deps.quest3 === true ? CAPS.QUEST3 : 0);
   let qEnabled = false, qState = null, qRevision = -1, qRequest = 1, qSyncSeq = 0;
   async function qFetch(path, method = 'GET', body) {
-    if ((!qEnabled && !['/v1/resident','/v1/resident/cohort'].includes(path)) || mode !== 'online' || conn !== 'live') return { ok: false, error: 'unsupported' };
+    if ((!qEnabled && !['/v1/resident','/v1/resident/cohort','/v1/tour/stamps'].includes(path)) || mode !== 'online' || conn !== 'live') return { ok: false, error: 'unsupported' };
     const requestAccount=session.account?.id;
     const access = await session.ensureAccess();
-    if(path.startsWith('/v1/resident')&&session.account?.id!==requestAccount)return {ok:false,error:'account_changed'};
+    if((path.startsWith('/v1/resident')||path==='/v1/tour/stamps')&&session.account?.id!==requestAccount)return {ok:false,error:'account_changed'};
     if (!access.ok || typeof access.token !== 'string' || !access.token) return { ok: false, error: 'unauthorized' };
     try {
       const res = await fetch(cfg.http + path, { method, headers: { authorization: `Bearer ${access.token}`,
-        ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), ...(path === '/v1/quest3/ride' ? { signal: AbortSignal.timeout(8000) } : {}) });
+        ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), ...((path === '/v1/quest3/ride'||path==='/v1/tour/stamps') ? { signal: AbortSignal.timeout(8000) } : {}) });
       const data = res.status === 304 ? null : await res.json().catch(() => null);
       return res.ok ? { ok: true, data } : { ok: false, status: res.status, error: data?.error ?? 'service_unavailable', revision: data?.revision };
     } catch (e) { return { ok: false, error: 'service_unavailable' }; }
@@ -1962,6 +1962,7 @@ function build(deps) {
       invite: () => (invite ? { ...invite } : null),
       http: socialHttp,
     },
+    tourStamps: (id,accountId=session.account?.id) => accountId!==session.account?.id?Promise.resolve({ok:false,error:'account_changed'}):qFetch('/v1/tour/stamps',id===undefined?'GET':'POST',id===undefined?undefined:{id}),
     quest3: {
       resident: (progress,analyticsConsent,accountId=session.account?.id) => accountId!==session.account?.id?Promise.resolve({ok:false,error:'account_changed'}):qFetch('/v1/resident',progress?'POST':'GET',progress?{progress,...(analyticsConsent===undefined?{}:{analyticsConsent})}:undefined),
       residentCohort: (accountId=session.account?.id) => accountId!==session.account?.id?Promise.resolve({ok:false,error:'account_changed'}):qFetch('/v1/resident/cohort','POST',{}),
