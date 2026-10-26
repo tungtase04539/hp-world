@@ -4,6 +4,7 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {quest3PublicPoints} from '../../server/src/game/quest3_world.js';
 import {capturePhoneNet} from './ov5_net.mjs';
+import sharp from '../../server/node_modules/sharp/lib/index.js';
 export async function verifyClubPhotos({pages,fixture:f,db,out,relocate}){
  const evidence={fixture:'Signed anonymous identities, accepted station positions, two distinct Google identity subjects for votes; no injected club/photo/receipt/results.',clients:[]};
  for(const p of pages)await capturePhoneNet(p);
@@ -16,6 +17,11 @@ export async function verifyClubPhotos({pages,fixture:f,db,out,relocate}){
  await owner.locator('dialog[open]').getByRole('button',{name:'Hồ sơ',exact:true}).click();
  const uploaded=owner.waitForResponse(r=>r.url().endsWith('/v1/platform/photos')&&r.request().method()==='POST');
  await owner.getByRole('button',{name:'Chụp ảnh trong game',exact:true}).click();const response=await uploaded;const photo=await response.json();assert.equal(response.status(),200,JSON.stringify(photo));
+ const savedImage=await db.one('SELECT image FROM game.player_photo WHERE id=$1',[photo.id]);
+ const stats=await sharp(Buffer.from(savedImage.image)).stats();
+ assert.equal(stats.isOpaque,true,'Saved world capture must not be an empty transparent WebGL buffer');
+ assert.ok(stats.channels.some(channel=>channel.stdev>1),'Saved capture must contain real scene detail');
+ evidence.imageContent={opaque:stats.isOpaque,channelStdev:stats.channels.map(channel=>channel.stdev)};
  await owner.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true}).click();
  const club=(await command(0,'create',{name:'Anh Pho Cang',badge:{part:'wave',color:'#168b88'}})).created;
  for(let i=1;i<4;i++){await command(0,'invite',{target:f.tokens[i].account.id});await command(i,'accept',{clubId:club});}

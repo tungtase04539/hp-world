@@ -4,6 +4,7 @@ import { lang, onLangChange } from '../i18n.js';
 import { setBindings, pressInteract } from '../input.js';
 import { icon, toast, openDialog, setLargeText, setupRadial } from './port-kit.js';
 import { openPhone } from '../phone/registry.js';
+import { captureProfileImage } from './profile-photo.js';
 
 const L=(vi,en)=>lang==='en'?en:vi;
 const el=(tag,cls='',value='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=value;return x;};
@@ -142,7 +143,7 @@ async function showProfile(id,myId){
     btn(L('Mời nhóm','Invite to party'),async()=>{try{await call('party/invite','POST',{to:id});msg(L('Đã gửi lời mời','Invite sent'));}catch(e){msg(e.message,true);}}),
     btn(L('Báo cáo','Report'),async()=>{try{await call('profile/'+id+'/report','POST',{});msg(L('Đã gửi báo cáo','Report sent'));}catch(e){msg(e.message,true);}}));return;}
   const photos=await call('photos');for(const x of photos){const b=btn(new Date(x.created_at).toLocaleString(),async()=>{try{await call('profile','POST',{title:p.title,highlight:p.highlight,photo:x.id});msg(L('Đã chọn ảnh','Photo selected'));}catch(e){msg(e.message,true);}});body.append(b);}
-  row(body,btn(L('Chụp ảnh trong game','Take in-game photo'),async()=>{try{const source=ctx.renderer.domElement,canvas=document.createElement('canvas');canvas.width=384;canvas.height=216;canvas.getContext('2d').drawImage(source,0,0,384,216);const image=canvas.toDataURL('image/webp',.7);await call('photos','POST',{image});await show('profile');}catch(e){msg(e.message,true);}},true));
+  row(body,btn(L('Chụp ảnh trong game','Take in-game photo'),async()=>{try{const image=await captureProfileImage(ctx);await call('photos','POST',{image});await show('profile');}catch(e){msg(L('Chưa chụp được ảnh. Thử lại nhé.','Could not take the photo. Please try again.'),true);}},true));
 }
 async function options(){
   const v=(await call('settings')).value;applySettings(v);body.append(el('h3','',L('Dễ dùng hơn','Accessibility and controls')));
