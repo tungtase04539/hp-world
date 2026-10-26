@@ -234,7 +234,11 @@ export function initDemoFeedback(ctx) {
   const previous=ctx.pState.pos.clone();
   on('frame',dt => {
     elapsed+=dt; sample+=dt; flush+=dt;
-    if(elapsed>1200 && !surveyShown && !panel.open) survey();
+    if(elapsed>1200 && !surveyShown && !panel.open) {
+      const busy=ctx.ui?.isAnyModalOpen?.() || ctx.interior?.active || ctx.home?.active
+        || document.querySelector('#story3-panel:not([hidden]), [data-tutorial-ride]');
+      if(!busy) survey();
+    }
     if(sample>=15) {
       sample=0;const p=ctx.pState.pos;queue.push({type:'position',x:p.x,y:p.y,z:p.z,yaw:ctx.cam.yaw});
       if(!panel.open && Math.abs(ctx.input?.forward||0)+Math.abs(ctx.input?.right||0)>0.2 && p.distanceTo(previous)<1)stuckTime+=15;else stuckTime=0;
