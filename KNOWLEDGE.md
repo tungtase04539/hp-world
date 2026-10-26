@@ -1766,6 +1766,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 G2-PLACES chess:** Keep the Play/new-game action outside the collapsible opponent/settings details. A first player creates the board; the second player then sees game state, which closes those details and used to hide the join action. The Compose browser regression waits for the waiting board and requires the opponent join button to be visible without expanding settings, then verifies legal moves and the server achievement. LIFE client/rules/LIFE2 regressions:17/17. Final evidence and remaining release gates: external `phaseD/c2/G2-PLACES_REPORT.md`.
+
+
 - **2026-10-26 G2-PLACES interiors:** Direct mall zone selection must issue sequential adjacent-cell moves and retain the authority stair guard; a 0-to-5 packet is invalid. The isolated `tools/qa/g2_places.sh` uses ports11640-11642, production Compose/PG17 and gpulock. Browser source positions use the existing server CORRECT/ACK path, while protocol-only capacity clients use a disclosed position fixture; never override results, RNG or receipts. Captured four rendered clients, replicated movement/chat, 16+1 capacity/sharding and direct phone/arcade purchases; full experience/diag replay is tracked in external `phaseD/c2/G2-PLACES_REPORT.md`. Restore ignored horizon tiles from pinned ASSETS_SHA before local QA; old release fallback has images only.
 
 

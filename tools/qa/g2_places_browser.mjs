@@ -99,7 +99,12 @@ try{
  await a.waitForTimeout(700);const food=await db.one("SELECT request_id,intent,result FROM game.interior_receipts WHERE account_id=$1 AND intent->>'item'='meal_2'",[id]);assert.ok(food);assert.equal(food.result.won,true);assert.equal((await db.one("SELECT quantity FROM game.interior_items WHERE account_id=$1 AND item='meal_2'",[id])).quantity,1);
  result.flows.push({kind:'shop',receipt:food});await shot(a,'shop-receipt');await a.evaluate(()=>__hp.interior.leave());check('shop: food bought from UI, receipt and inventory agree');
  await relocate([0,1],{x:-23.49,z:107.5});
- for(const p of pages.slice(0,2)){await p.evaluate(()=>__hp.life.open('chess-opera'));await p.getByRole('button',{name:'Ngồi chơi / ván mới',exact:true}).click();await sleep(400);}
+ for(const [i,p]of pages.slice(0,2).entries()){
+  await p.evaluate(()=>__hp.life.open('chess-opera'));
+  if(i===1)await p.waitForFunction(()=>!!__hp.life.states.get('chess-opera')?.game);
+  const join=p.getByRole('button',{name:'Ngồi chơi / ván mới',exact:true});assert.equal(await join.isVisible(),true,'opponent must be able to join without expanding settings');await join.click();
+  await p.waitForFunction(()=>__hp.life.states.get('chess-opera')?.you>=0);
+ }
  await a.locator('.life-board button').nth(54).click();await a.locator('.life-board button').nth(45).click();
  await pages[1].waitForFunction(()=>__hp.life.states.get('chess-opera')?.game?.ply===1);
  await pages[1].locator('.life-board button').nth(27).click();await pages[1].locator('.life-board button').nth(36).click();

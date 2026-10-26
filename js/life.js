@@ -125,7 +125,7 @@ export function initLife(ctx) {
         if(online())select(tr('Bạn cờ','Opponent'),[['false',tr('Người chơi','Player')],['true',tr('Ông cụ NPC','NPC elder')]],'npc');
         select(tr('Mức NPC','NPC level'),[[1,tr('Làm quen','Beginner')],[2,tr('Vừa sức','Intermediate')],[3,tr('Chắc tay','Advanced')]],'level');
         select(tr('Đồng hồ mỗi bên','Clock per side'),[[0,tr('Không đồng hồ','Untimed')],[180000,tr('3 phút','3 minutes')],[300000,tr('5 phút','5 minutes')]],'clock');
-        button(controls,tr('Ngồi chơi / ván mới','Play / new game'),()=>{selected=null;act('join');}).dataset.coach='life.chess.join';
+        button(body,tr('Ngồi chơi / ván mới','Play / new game'),()=>{selected=null;act('join');}).dataset.coach='life.chess.join';
         const g=s?.game;if(g){const color=g.turn==='red'?tr('Đỏ','Red'):tr('Đen','Black');body.append(el('p',g.winner?tr('Kết thúc: ','Result: ')+(g.winner==='red'?tr('Đỏ thắng','Red wins'):g.winner==='black'?tr('Đen thắng','Black wins'):tr('Hoà','Draw'))+' · '+(en?g.reason:reasons[g.reason]||g.reason):tr('Lượt: ','Turn: ')+color+(inCheck(g.board,g.turn)?tr(' · Chiếu tướng',' · Check'):'')));
           if(g.clock.some(Boolean)){const clock=el('p');clock.setAttribute('aria-label',tr('Đồng hồ Đỏ / Đen','Red / Black clock'));body.append(clock);root._clock=clock;}
           const wrap=el('div',undefined,'life-board-wrap'),board=el('div',undefined,'life-board');board.setAttribute('role','group');board.setAttribute('aria-label',tr('Bàn cờ tướng 9 cột 10 hàng','Xiangqi board, 9 files, 10 ranks'));wrap.append(board);body.append(wrap);
