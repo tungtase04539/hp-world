@@ -37,6 +37,13 @@ import { collectGlbUrls, parseAssetsSha, parseIpRemoved, parseOversize, parseGlb
 import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
+export function siteNetworkSource(file, src, site) {
+  const server = site?.publicSolo === true ? '' : (site?.defaultServer || '');
+  if (server && !/^wss:\/\/[^/]+$/.test(server)) throw new Error('Invalid site defaultServer');
+  if (file === 'js/server-config.js') return src.replace(/export const DEFAULT_SERVER\s*=\s*(['"]).*?\1\s*;/, `export const DEFAULT_SERVER = ${JSON.stringify(server)};`);
+  if (file === 'js/main.js') return src.replace(/const NET_DEFAULT_ON\s*=\s*(true|false)\s*;/, `const NET_DEFAULT_ON = ${!!server};`);
+  return src;
+}
 const MiB = 1024 * 1024;
 
 // ---------- Glob ----------
@@ -637,6 +644,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       // tệp xử lý như văn bản phải là UTF-8 hợp lệ — nếu không, Buffer.from(src) khi ghi sẽ làm HỎNG byte (nhị phân lọt lưới)
       if (!Buffer.from(src, 'utf8').equals(raw)) { errors.push(`${e.path}: không phải UTF-8 hợp lệ (tệp nhị phân?) — thêm đuôi vào BINARY_EXT trong tools/build_pages.mjs để chép nguyên byte`); continue; }
     }
+    src = siteNetworkSource(e.path, src, site);
     // 4. mã: GỠ CHÚ THÍCH (esbuild) — bản phát hành là e.content; lưới nội dung chạy trên bản đã gỡ (lib/: gỡ cả giấy phép)
     let check = src;
     const orig = src;

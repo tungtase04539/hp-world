@@ -2416,7 +2416,16 @@
       "project": "haiphong3d",
       "active": true,
       "_doc": "tools/deploy_pages.mjs lấy tên Worker mặc định ở đây và so địa chỉ wrangler deploy in ra với url này (khác → thoát 3); server/ops (chung.ps1) so version.json của mọi site active. Subdomain workers.dev mang tên tài khoản Cloudflare: chủ dự án đổi subdomain hoặc thêm tên miền riêng → sửa url ở đây + ALLOWED_ORIGINS (VAN_HANH mục 17).",
-      "publicSolo": true
+      "publicSolo": true,
+      "defaultServer": ""
+    },
+    {
+      "name": "Phố Cảng online",
+      "url": "https://phocang.app/",
+      "project": "phocang",
+      "active": false,
+      "publicSolo": false,
+      "defaultServer": "wss://play.phocang.app"
     },
     {
       "name": "GitHub Pages (mirror cũ)",
