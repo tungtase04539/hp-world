@@ -91,4 +91,3 @@ Nguá»“n: `C:/Users/Admin/hp-world-work/phaseD/DEMO_DECISIONS.md`, DEMO16 vÃ
 Đã xác nhận các compose-result cuối đều `status=PASS, cleaned=true`; không còn listener 10920–10949 và không còn container tên OV6/G5/OV5. `net-final-idle-result.json` exit0; runner đã dọn Chrome/Compose/GPU lock. `EVIDENCE_INDEX.json` ghi hash các báo cáo/bằng chứng bàn giao. Không push/deploy.
 
 STATUS: NO-GO-ONLINE: giọng NPC production/quyền phát hành chưa đạt; chưa đủ nghiệm thu toàn bộ Hội/nội dung và owner playtest.
-
