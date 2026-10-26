@@ -1767,6 +1767,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 C2-P2:** Runtime d00bf2f4/f2660759 unchanged; baseline180 files verified against dot3. CPU24 clean runs retain exact quest render+0 but CI95 is too wide to certify +0.5ms; lite GPU8 clean runs stay near60FPS with frame-p95 +1.3..2.75ms. Full/capture/diag final remain unmeasured after external load and a live user Chrome blocked exclusivity; do not reuse overlapped samples. Supabase preflight still requires196, so no1200bot/CCU acceptance. No product/quality change, push or deploy. Handoff docs/perf/C2P_FINAL.md and external phaseC/DEMO_READY.md; owned resources closed.
+
 - **2026-10-26 G3-GROUP (gate still open):** Instance commands acquire an advisory transaction lock on the instance, then lock all member accounts in UUID order before actor/talent/instance rows. This prevents opposing actors holding each other's account during start/save/finish. Production canJoin uses the accepted platform party and persisted two-way blocks; pending invitations are insufficient. PG17 four-actor lock probe is fixture-only, not mission acceptance. tools/qa/g3_group.sh uses gpulock, ports11800/11801/11804 and11811/11812, production/CAPACITY100. group_create must return200 before reward replay. Missing authority/inventory implementations still block GROUP: no alternative production bootstrap exists, ROLES only consume injected proofs, QUAN ingredients are aggregated/untimed, CORE has no talent_group source verifier, and GROUP maintenance is not scheduled. Never install fixture proof or bypass503. External report/evidence: phaseD/c2/G3-GROUP_REPORT.md, g3-group-evidence/.
 
 
