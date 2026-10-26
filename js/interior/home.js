@@ -17,6 +17,7 @@ export function createHomeScene() {
   const gridGeometry=new THREE.BufferGeometry();gridGeometry.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));const gridMaterial=new THREE.LineBasicMaterial({color:0xb6a386});scene.add(new THREE.LineSegments(gridGeometry,gridMaterial));resources.push(gridGeometry,gridMaterial);
   const furnishings=new THREE.Group(),people=new THREE.Group();scene.add(furnishings,people);
   let signature='';
+  let latestSnapshot=null;
   function update(snapshot){
     const key=JSON.stringify(snapshot.layout);if(key!==signature){signature=key;furnishings.clear();
       for(const p of snapshot.layout){const item=furnitureById(p.item);if(!item)continue;const f=footprint(p),g=new THREE.Group();g.position.set(p.x+(f.w-1)/2,0,p.z+(f.d-1)/2);g.rotation.y=-p.rotation*Math.PI/2;furnishings.add(g);
@@ -28,14 +29,15 @@ export function createHomeScene() {
         if(item.id==='home_shelf')for(let i=0;i<5;i++)box(g,-.7+i*.32,1.3,.48,.22,.5,.08,[0x427c7d,0xd4a95e,0xb65d51][i%3]);
       }
     }
+    latestSnapshot=snapshot;
     people.clear();for(const [i,p] of snapshot.people.entries()){
-      const g=new THREE.Group();g.position.set(p.x,0,p.z);people.add(g);
+      const g=new THREE.Group();g.userData.account=p.account_id;g.position.set(p.x,0,p.z);people.add(g);
       const seat=snapshot.layout.find(item=>item.item===p.seat);if(seat)g.rotation.y=-seat.rotation*Math.PI/2;
       box(g,0,p.seat ? .85 : 1.075,0,.46,.65,.32,i?0xd29466:0x427c7d);box(g,0,p.seat?1.38:1.605,0,.34,.36,.34,0xe5b78e);
       for(const x of [-.13,.13])if(p.seat){box(g,x,.57,.18,.17,.14,.5,0x36505d);box(g,x,.285,.43,.17,.57,.2,0x36505d);}else box(g,x,.375,0,.17,.75,.2,0x36505d);
     }
   }
   const size=new THREE.Vector2();
-  function render(renderer){renderer.getSize(size);camera.aspect=size.x/size.y;const k=Math.max(1,.95/camera.aspect);camera.position.set(5.5+10*k,17*k,4.5+15.5*k);camera.lookAt(5.5,0,4.5);camera.updateProjectionMatrix();renderer.setRenderTarget(null);renderer.render(scene,camera);}
+  function render(renderer,options={}){renderer.getSize(size);camera.aspect=size.x/size.y;const k=Math.max(1,.95/camera.aspect);camera.position.set(5.5+10*k,17*k,4.5+15.5*k);camera.lookAt(5.5,0,4.5);camera.fov=45;camera.near=.1;const first=options.fpv?.applyRoomCamera(camera,latestSnapshot?.people.find(p=>p.account_id===options.account));for(const actor of people.children){const head=actor.children[1];if(head)head.visible=!(first&&actor.userData.account===options.account);}camera.updateProjectionMatrix();renderer.setRenderTarget(null);renderer.render(scene,camera);}
   return {scene,camera,update,render,dispose(){for(const r of resources)r.dispose();scene.clear();}};
 }

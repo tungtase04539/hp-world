@@ -14,7 +14,7 @@ const homeError=code=>(lang==='en'?errorEnglish:errors)[code]||tr("Chưa thực 
 export function initHome(game) {
   const link=el('link');link.rel='stylesheet';link.href='css/home.css';document.head.append(link);
   let room=null,view=null,overlay=null,pollTimer=null,busy=false,pending=null,account=null,online=false,solo=null,selected='home_plant',rotation=0,epoch=0,entering=false,appMount=0;
-  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>view?.render(r),hasHome:()=>true,enter,leave};game.home=api;
+  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>view?.render(r,{fpv:game.fpv,account:online?account:'solo'}),hasHome:()=>true,enter,leave};game.home=api;
   function loadSolo(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&validLayout(s.layout,s.items)&&Array.isArray(s.items)&&s.items.every(i=>FURNITURE.some(f=>f.id===i)))return s;}catch{}
     return {account_id:'solo',layout:[],items:[],revision:0,access:'locked',guest_limit:0};}
   const saveSolo=()=>localStorage.setItem(KEY,JSON.stringify(solo));
@@ -35,7 +35,7 @@ export function initHome(game) {
       const started=performance.now();
       if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch)return;room=result;}
       else {solo=loadSolo();room={owner:'solo',layout:solo.layout,revision:solo.revision,people:[{account_id:'solo',display_name:tr("Bạn","You"),x:0,z:0,seat:null}],messages:[],guestLimit:0};}
-      const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);game.interior?.adopt({render:r=>view?.render(r),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
+      const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);game.interior?.adopt({render:r=>view?.render(r,{fpv:game.fpv,account:online?account:'solo'}),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
       if(token!==epoch)return;
       api.enterMs=performance.now()-started;
       if(!online||game.net?.economyAccountId?.()===account)game.resident?.signal('home:entered');
@@ -124,6 +124,6 @@ export function initHome(game) {
   }
   doors.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));doors.splice(80);
   api.doors=doors;
-  addInteraction(pos=>room?[]:doors.map(p=>({...p,d:Math.hypot(pos.x-p.x,pos.z-p.z)})).filter(p=>p.d<4).map(p=>({kind:'home',label:tr("Cửa căn hộ · Nhà của tôi","Apartment entrance · My home"),d:p.d,run:()=>enter()})));
+  addInteraction(pos=>room?[]:doors.map(p=>({...p,d:Math.hypot(pos.x-p.x,pos.z-p.z)})).filter(p=>p.d<4).map(p=>({kind:'home',target:{x:p.x,y:game.pState.pos.y+1,z:p.z},label:tr("Cửa căn hộ · Nhà của tôi","Apartment entrance · My home"),d:p.d,run:()=>enter()})));
   return api;
 }

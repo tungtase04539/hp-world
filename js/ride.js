@@ -157,7 +157,8 @@ export function init(ctx) {
     if (!near.length) return [];
     near.sort((a, b) => a.d - b.d);
     const n = near[0];
-    return [{ kind: 'rideAsk', d: n.d, label: `<b>E</b> — ${tf('rideAskBtn', { N: nameOf(n.netId), V: t('v' + n.kind.charAt(0).toUpperCase() + n.kind.slice(1)) })}`, run: () => ask(n.netId) }];
+    const target=R.poseOf?.(n.netId);
+    return [{ kind: 'rideAsk', target:target?{x:target.x,y:target.y+1,z:target.z}:null,d: n.d, label: `<b>E</b> — ${tf('rideAskBtn', { N: nameOf(n.netId), V: t('v' + n.kind.charAt(0).toUpperCase() + n.kind.slice(1)) })}`, run: () => ask(n.netId) }];
   });
   // tư thế khách: ngồi đúng ghế xe tài xế đang VẼ (nội suy)
   hooks.addPose(() => {

@@ -148,7 +148,7 @@ export function init(ctx) {
     if (!cc || !pos || (cc.pState && cc.pState.mounted)) return null;
     if (st) return [{ kind: 'stand', label: t('ctxStand'), d: 0, run: (x) => up(x || cc, true) }];
     const p = pickSeat(pos.x, pos.z, busySet());
-    return p ? [{ kind: 'bench', label: t('ctxSit'), d: p.d, run: (x) => sitAt(x || cc, p.i, p.seat) }] : null;
+    return p ? [{ kind: 'bench', target:{x:p.x??BENCHES[p.i].x,y:cc.pState.pos.y+.5,z:p.z??BENCHES[p.i].z}, radius:1.1, label: t('ctxSit'), d: p.d, run: (x) => sitAt(x || cc, p.i, p.seat) }] : null;
   });
   setPose(() => (st ? { ...st, sit: true } : null));
   on('frame', (dt, time, c) => {

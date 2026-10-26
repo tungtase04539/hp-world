@@ -8,7 +8,7 @@ export function updateHorizon(camera, scene, groundHeight, bounds, enabled=D13_H
   const far=90000;
   // Increase near distance only aloft, where sub-metre objects cannot reach the
   // camera. This keeps depth precision without breaking AO's linear depth path.
-  const near=Math.max(0.3,Math.min(16,altitude/150));
+  const near=camera.userData.fpv ? .06 : Math.max(0.3,Math.min(16,altitude/150));
   if(camera.far!==far||camera.near!==near){camera.far=far;camera.near=near;camera.updateProjectionMatrix();}
   // daynight sets physical fog each game frame. Apply only once to its fresh
   // value, rather than multiplying on every manual QA render.

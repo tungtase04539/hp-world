@@ -252,7 +252,7 @@ export async function init(ctx) {
     deskX = pos.x; deskZ = pos.z;
     desks = (ctx.questEntries ?? []).flatMap(n => {
       const d = Math.hypot(pos.x - n.x, pos.z - n.z);
-      return d <= 4 ? [{ kind: 'questDesk', label: copy('Bàn tin · ', 'Information desk · ') + (n.name[lang] ?? n.name.vi), d: d - .01,
+      return d <= 4 ? [{ kind: 'questDesk', target:{x:n.x,y:ctx.pState.pos.y+1.2,z:n.z},label: copy('Bàn tin · ', 'Information desk · ') + (n.name[lang] ?? n.name.vi), d: d - .01,
         run() { if(ctx.story30){openStory();return;}ctx.ui.toast(copy('Chào bạn đến phố Cảng!', 'Welcome to the city!')); practice.submit(n.id === 'man_ga' ? 'talk' : 'greet'); } }] : [];
     });
     return desks;

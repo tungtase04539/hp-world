@@ -1,3 +1,4 @@
+import { createFPV } from './fpv.js';
 import {branchDefinitions as talentBranchDefinitions,roleTitles as talentRoleTitles} from './shared/talent/text.js';
 import { setTrafficClock } from './traffic_rules.js';
 import { initEconomy } from './economy.js';
@@ -420,15 +421,18 @@ function updatePlayerShadow(dt) {
 // cao → rút ngắn ngay (không trễ, không lọt vào trong nhà), nhả ra từ từ khi thoáng. Chỉ áp ở tầm chơi (≤ 40 m) —
 // góc "drone" của __hp.teleport (dist 120-160) giữ nguyên để ảnh QA so sánh được.
 const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true };
+const fpv = createFPV({camera,canvas,player,state:pState,cam,footprint:fp,blocked:()=>cine.active || !!pState.phoneOpen || ui.isAnyModalOpen()});
 const CAM_MIN = 3, CAM_MAX = 640;
 const _ptrs = new Map();   // pointerId → {x, y}
 let _pinch0 = 0;
 const _pinchDist = () => { const [a, b] = [..._ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.addEventListener('pointerdown', (e) => {
+  if (fpv.selected) return;
   _ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (_ptrs.size === 2) _pinch0 = _pinchDist();
 });
 window.addEventListener('pointermove', (e) => {
+  if (fpv.selected) return;
   const p = _ptrs.get(e.pointerId);
   if (!p) return;                                   // ngón trên joystick/nút: không phải của camera
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -447,6 +451,7 @@ const _ptrUp = (e) => { _ptrs.delete(e.pointerId); if (_ptrs.size < 2) _pinch0 =
 window.addEventListener('pointerup', _ptrUp);
 window.addEventListener('pointercancel', _ptrUp);
 canvas.addEventListener('wheel', (e) => {
+  if (fpv.selected) return;
   cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012 * Math.max(1, cam.dist / 24)));
 }, { passive: true });
 
@@ -460,7 +465,7 @@ function updateCamera(dt) {
   if (v) _tgt.copy(v.pos).setY(v.pos.y + 3);
   else _tgt.copy(pState.pos).setY(pState.pos.y + 2.2);
   // tự vòng ra sau xe đang chạy (không giành quyền khi người chơi vừa kéo camera)
-  if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > 1500) {
+  if (!fpv.selected && v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > 1500) {
     cam.yaw += wrapPI(v.heading + Math.PI - cam.yaw) * (1 - Math.exp(-2.2 * dt));
   }
   // bám mục tiêu có trễ nhẹ (thay cho lerp vị trí camera cũ: lerp vị trí làm camera "cắt góc" xuyên tường khi xoay)
@@ -477,6 +482,8 @@ function updateCamera(dt) {
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
   camera.position.copy(_des);
   camera.lookAt(_tgtS);
+  if (fpv.update(dt)) return;
+  if(camera.near!==.3){camera.near=.3;camera.updateProjectionMatrix();}
   // D1-2/§2.9: cuối updateCamera — D1-23 (vehfx) nới FOV theo tốc độ xe; không listener nào = không đổi gì.
   gamehooks.emit('camera', camera, pState.mounted, dt);
 }
@@ -546,6 +553,7 @@ function updatePlayerOnFoot(dt, time) {
   player.group.rotation.x = 0;
   player.group.rotation.z = 0;
   const movedSpeed = dt > 0 ? Math.hypot(pState.pos.x - x0, pState.pos.z - z0) / dt : 0;
+  pState.localSpeed=movedSpeed;
   player.animate(dt, mag * (input.run ? 1 : 0.6), time, movedSpeed);
 }
 
@@ -775,14 +783,17 @@ function nearestInteraction() {
     for (const n of npcs) {
       if (!n.rig.group.visible || n.data.active === false) continue;
       const d = Math.hypot(pState.pos.x - n.data.x, pState.pos.z - n.data.z);
+      if (fpv.active && !fpv.accepts({x:n.data.x,y:pState.pos.y+1.2,z:n.data.z},.85,4)) continue;
       if (d < 4 && (!best || d < best.d)) best = { kind: 'npc', npc: n, d, label: `<b>E</b> — ${t('talkTo')} ${tx(n.data.name).split('—')[0].trim()}` };
     }
     for (const s of signs) {
       const d = Math.hypot(pState.pos.x - s.lm.x, pState.pos.z - s.lm.z);
+      if (fpv.active && !fpv.accepts({x:s.lm.x,y:pState.pos.y+1.8,z:s.lm.z},1.2,9)) continue;
       if (d < 9 && (!best || d < best.d)) best = { kind: 'info', lm: s.lm, d, label: `<b>E</b> — ${t('read')}: ${tx(s.lm.name)}` };
     }
     for (const v of vehicles) {
       const d = Math.hypot(pState.pos.x - v.pos.x, pState.pos.z - v.pos.z);
+      if (fpv.active && !fpv.accepts({x:v.pos.x,y:v.pos.y+.9,z:v.pos.z},1.1,5)) continue;
       if (d < 5 && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
     }
   }
@@ -790,6 +801,7 @@ function nearestInteraction() {
   // (so bằng `<`, không `<=`). Mục đang cưỡi xe không có `d` → provider không thể "cướp" nút Xuống.
   if (gameCtx) {
     for (const it of gamehooks.interactions(pState.pos, gameCtx)) {
+      if(fpv.active&&it.target&&!fpv.accepts(it.target,it.radius||.9,Math.max(5,it.d+1)))continue;
       if (!best || it.d < best.d) best = it;
     }
   }
@@ -829,7 +841,7 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // ============ Đợt 1: móc trò chơi (D1-2/§2.9) ============
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
-  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam, npc4,
+  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam, fpv, npc4,
   openFoodMinigame:openMinigame, completeFood:quests.completeFood,
   dismountNow: () => { if (!dismount()) forceDismount(); },
   vehicleApi: {
@@ -1500,6 +1512,7 @@ const horizonCity = createHorizonCity(scene,world);
 window.__hp.horizonCity = horizonCity;
 if (qaAllowed()) {
   Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
+  window.__hp.fpv = fpv;
   window.__hp.camYaw = () => cam.yaw;
   window.__hp.camDist = () => cam.dist;
   window.__hp.input = input;                           // đối tượng input đang dùng

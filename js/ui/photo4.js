@@ -8,6 +8,7 @@ import { CONTENT4_COSMETICS } from '../shared/content4.js';
 export function createPhotoMode({ ctx, entitlements, lang }) {
   const root = document.createElement('section'); root.className = 'd4-photo pc-kit pc-panel pc-glass'; root.hidden = true;
   root.setAttribute('aria-label','Phố Cảng'); document.body.append(root);
+  let firstPerson = false;
   let active = false, yaw = 0, pitch = .12, distance = 7, filter = 'none', frame = '', selectedTitle = '', pending = false, generation = 0;
   const camera = ctx.camera.clone(), filters = { none:'none', warm:'sepia(0.12) saturate(1.04)', soft:'saturate(0.88) contrast(0.96)' };
   const tr = (vi,en) => lang() === 'en' ? en : vi;
@@ -23,9 +24,9 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   function render() {
     root.replaceChildren();button(tr('Quay lại · Esc','Back · Esc'),'back',hide);
     const heading=document.createElement('h2');heading.textContent=tr('Chụp ảnh Phố Cảng','Phố Cảng photography');root.append(heading);
-    field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
-    field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
-    field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
+    if(!firstPerson) field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
+    if(!firstPerson) field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
+    if(!firstPerson) field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
     const l=document.createElement('label');l.className='pc-field';l.textContent=tr('Bộ lọc nhẹ','Gentle filter');const s=document.createElement('select');s.className='pc-input';
     for(const [v,name] of [['none',tr('Tự nhiên','Natural')],['warm',tr('Ấm nhẹ','Warm')],['soft',tr('Dịu','Soft')]]){const o=document.createElement('option');o.value=v;o.textContent=name;s.append(o);}s.value=filter;s.onchange=()=>{filter=s.value;document.body.style.setProperty('--d4-photo-filter',filters[filter]);};l.append(s);root.append(l);
     const owned=entitlements().filter(id=>CONTENT4_COSMETICS.includes(id));
@@ -36,7 +37,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
     button(tr('Lưu ảnh có chữ ký Phố Cảng','Save signed Phố Cảng photo'),'camera',()=>{pending=true;status.textContent=tr('Đang lưu…','Saving…');});root.append(status);
   }
   const offFrame=on('frame',()=>{
-    if(!active)return;const p=ctx.pState.pos;
+    if(!active)return;if(firstPerson){camera.aspect=ctx.renderer.domElement.width/ctx.renderer.domElement.height;camera.updateProjectionMatrix();return;}const p=ctx.pState.pos;
     const dx=Math.sin(yaw)*Math.cos(pitch)*distance,dy=Math.sin(pitch)*distance,dz=Math.cos(yaw)*Math.cos(pitch)*distance;
     camera.position.set(p.x+dx,p.y+1.7+dy,p.z+dz);
     // The public surface is a floor, never an invitation to move through it.
@@ -59,5 +60,5 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   });
   function hide(){active=false;pending=false;generation++;ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');ctx.releaseKeys?.();}
   const key=e=>{if(active&&e.key==='Escape'){e.preventDefault();hide();}};document.addEventListener('keydown',key);
-  return {show(){ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
+  return {show(){firstPerson=!!ctx.fpv?.selected;if(firstPerson){ctx.fpv.copyEyeCamera(camera);camera.userData.fpv=true;}else camera.userData.fpv=false;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
 }

@@ -622,3 +622,12 @@ body:has(.dot3q-book:not([hidden])) #chatBox, body:has(.dot3q-menu:not([hidden])
 #demoFeedbackDialog textarea { min-height:90px; }
 #demoFeedbackDialog button,#demoFeedbackDialog a { display:inline-block;min-height:44px;margin:5px;padding:10px; }
 #topRight #demoFeedbackButton { width:auto;height:auto;min-height:44px;min-width:96px;max-width:140px;padding:6px;font-size:12px;flex:0 0 auto;white-space:normal; }
+
+/* Local camera controls reserve their own HUD/touch area. */
+.fpv-tools{position:fixed;right:calc(12px + env(safe-area-inset-right));top:45%;z-index:35;display:flex;align-items:flex-end;flex-direction:column;gap:4px;max-width:260px}
+.fpv-tools>button,.fpv-tools summary{min-width:52px;min-height:44px;font-size:16px;background:#16484c;color:#fff3db;border:1px solid #739e9c;border-radius:12px;padding:8px;cursor:pointer}
+.fpv-tools .pc-panel{max-height:45vh;overflow:auto;padding:12px;background:#092a2e;color:#fff3db}
+.fpv-tools label{display:block;font-size:16px;margin:8px 0}.fpv-tools input{display:block;min-height:32px;width:100%}
+.fpv-crosshair{position:fixed;left:50%;top:50%;width:3px;height:3px;border:1px solid #092a2e;background:#fff3db;border-radius:50%;pointer-events:none;z-index:20;transform:translate(-50%,-50%)}
+.fpv-crosshair[hidden],.d4-photograph .fpv-tools,.d4-photograph .fpv-crosshair{display:none}
+@media(max-height:500px){.fpv-tools{top:20%;right:calc(70px + env(safe-area-inset-right))}}

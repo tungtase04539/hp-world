@@ -71,9 +71,9 @@ export function footprintIndex(world = {}) {
     blocked(x, z) { return bAt(x, z) >= 0 || !!lmAt(x, z); },
     // CẦN BOOM CAMERA: tia từ tâm nhìn T theo hướng đơn vị (dx,dy,dz) dài maxD — trả độ dài cho phép (≥ minD).
     // Raymarch 2D bước 0,45 m trên lưới footprint (đo: ~80 mẫu × vài nhà/ô ≈ 20-40 µs/khung).
-    boom(tx, ty, tz, dx, dy, dz, maxD, minD = 1.2) {
+    boom(tx, ty, tz, dx, dy, dz, maxD, minD = 1.2, step = .45) {
       const startB = bAt(tx, tz), startL = lmAt(tx, tz);
-      for (let s = 0.45; s <= maxD; s += 0.45) {
+      for (let s = step; s <= maxD; s += step) {
         const x = tx + dx * s, z = tz + dz * s;
         const top = topAt(x, z, startB, startL);
         if (top < 0) continue;
