@@ -1,4 +1,8 @@
 // Read-only route planning for real browser input; never changes player state.
+export function withinInteractionRadius(position, point, radius){
+ if(!position||!point||![position.x,position.z,point.x,point.z,radius].every(Number.isFinite)||radius<=0)return false;
+ return Math.hypot(position.x-point.x,position.z-point.z)<=radius;
+}
 export function touchControlPoints({right,forward,scale,mounted,throttle,origin={x:95,y:600}}){
  const start=[{id:1,...origin}];
  if(mounted){if(!throttle)throw Error('Mounted touch throttle is not visible');start.push({id:2,x:throttle.x+throttle.width/2,y:throttle.y+throttle.height/2});}
