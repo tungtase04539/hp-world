@@ -94,6 +94,7 @@ El.prototype.removeChild = function (el) {
 export function makeDocument() {
   idMap.clear();
   const body = new El('body');
+  const events = new EventTarget();
   const doc = {
     body, documentElement: new El('html'), lang: 'vi',
     createElement: (tag) => new El(tag),
@@ -101,7 +102,9 @@ export function makeDocument() {
     createTextNode: (text) => ({ nodeType: 3, textContent: String(text ?? '') }),
     getElementById: (id) => idMap.get(id) || null,
     querySelector: () => null, querySelectorAll: () => [],
-    addEventListener() { }, removeEventListener() { },
+    addEventListener: (...args) => events.addEventListener(...args),
+    removeEventListener: (...args) => events.removeEventListener(...args),
+    dispatchEvent: (...args) => events.dispatchEvent(...args),
   };
   const title = new El('div'); title.id = 'titleScreen'; body.appendChild(title);
   const start = new El('button'); start.id = 'startBtn'; title.appendChild(start);

@@ -1,5 +1,5 @@
 import { on } from '../gamehooks.js';
-import { onPhone, openPhone } from '../phone/registry.js';
+import { onPhone, openPhone, closePhone } from '../phone/registry.js';
 import { story2Flags, story2Flag, story2ScenePoint } from '../shared/story2.js';
 
 // Observations gate dialogue locally. Online authority still owns location and receipts.
@@ -29,7 +29,8 @@ export function createStory2Actions({ctx,progress,render,button,append,lang}) {
       if(c.node.ack==='seat:sat'||c.node.ack==='food:eaten'){
         const {breakfast}=await import('./story30_breakfast.js');
         const flags=story2Flags(progress());
-        if(!breakfast(ctx,render,{seatOnly:c.node.ack==='seat:sat',food:story2Flag(flags,'food_banhmi')?'food_banhmi':'food_banhda',failed:()=>failed(c.key)}))failed(c.key);
+        closePhone();
+        if(!breakfast(ctx,()=>{render();openPhone('quests',{story:true});},{seatOnly:c.node.ack==='seat:sat',food:story2Flag(flags,'food_banhmi')?'food_banhmi':'food_banhda',failed:()=>failed(c.key)})){failed(c.key);openPhone('quests',{story:true});}
       }else if(c.node.ack==='photo:saved')openPhone('photo');
       else if(c.node.ack==='phone:open:messages')openPhone('story-messages');
       else if(c.node.ack==='photo:shown'){ready.set(c.key,true);render();}
@@ -63,10 +64,10 @@ export function createStory2Actions({ctx,progress,render,button,append,lang}) {
       return {ready:ready.has(key),many:ready.get(key)==='many'};
     },
     tick() {
-      const pos=ctx.pState.pos,d=Math.hypot(pos.x-last.x,pos.z-last.z);last={x:pos.x,z:pos.z};
+      const pos=ctx.pState.pos,d=Math.hypot(pos.x-last.x,pos.z-last.z);last.x=pos.x;last.z=pos.z;
       if(d<2){walk+=d;if(ctx.input?.run)run+=d;}
       if(Math.abs(Math.atan2(Math.sin((ctx.cam?.yaw??0)-yaw),Math.cos((ctx.cam?.yaw??0)-yaw)))>=Math.PI/4)turned=true;
-      if(basicStatus)basicStatus.textContent=tr('Xoay camera','Turn camera')+`: ${turned?'✓':'…'} · ${Math.floor(walk)}/8 m · `+tr('Chạy','Run')+`: ${Math.floor(run)}/2 m`;
+      if(basicStatus){const value=tr('Xoay camera','Turn camera')+`: ${turned?'✓':'…'} · ${Math.floor(walk)}/8 m · `+tr('Chạy','Run')+`: ${Math.floor(run)}/2 m`;if(basicStatus.textContent!==value)basicStatus.textContent=value;}
       if(current?.node.ack==='coach:basic'&&turned&&walk>=8&&run>=2&&!ready.has(current.key))signal('coach:basic');
       if(current?.node.ack==='seat:sat'&&ctx.pState.sit&&!ready.has(current.key))signal('seat:sat');
       if(round){

@@ -22,6 +22,8 @@ export function visiblePhoneApps(isSolo = solo()) { return [...apps.values()].fi
 function context() { return { lang:lang(), solo:solo(), net:solo()?null:game?.net, game, openApp:openPhone, close:closePhone, notify, t:key=>key }; }
 function renderHome() {
   if (!home) return;
+  const launcher=document.getElementById('phoneLauncher');
+  if(launcher){let badge=launcher.querySelector('.phoneBadge');const total=[...pendingBadges.values()].reduce((a,b)=>a+b,0);launcher.setAttribute('aria-label',(host.hidden?tr('Mở điện thoại','Open phone'):tr('Cất điện thoại','Put phone away'))+(total?` · ${total} ${tr('thông báo','notifications')}`:''));if(total){if(!badge){badge=document.createElement('b');badge.className='phoneBadge';launcher.append(badge);}badge.textContent=String(Math.min(99,total));badge.setAttribute('aria-hidden','true');}else badge?.remove();}
   home.replaceChildren();
   const hero=document.createElement('div');hero.className='phoneHero';
   const place=document.createElement('span');place.textContent=tr('Hải Phòng · hôm nay','Hải Phòng · today');
@@ -42,7 +44,7 @@ export function openPhone(appId, params) {
   if (active?.id === appId && appId) { active.onParams?.(params); host.hidden=false; return true; }
   if (active) { active.unmount?.(); screen.replaceChildren(); active=null;host.classList.remove('phoneExpanded'); }
   host.hidden=false;document.getElementById('phoneLauncher')?.setAttribute('aria-label',tr('Cất điện thoại','Put phone away')); game?.pState && (game.pState.phoneOpen=true); releaseKeys();syncStatus();
-  if (appId) { active=apps.get(appId);pendingBadges.delete(appId);title.textContent=label(active);home.hidden=true;screen.hidden=false;screen.classList.remove('phoneAppIn');if(!host.classList.contains('phoneStill')){void screen.offsetWidth;screen.classList.add('phoneAppIn');}active.mount(screen,context(),params);emit('app',{id:appId}); }
+  if (appId) { active=apps.get(appId);pendingBadges.delete(appId);renderHome();title.textContent=label(active);home.hidden=true;screen.hidden=false;screen.classList.remove('phoneAppIn');if(!host.classList.contains('phoneStill')){void screen.offsetWidth;screen.classList.add('phoneAppIn');}active.mount(screen,context(),params);emit('app',{id:appId}); }
   else { title.textContent='Phố Cảng';screen.hidden=true;home.hidden=false;renderHome();syncStatus(); }
   emit('open',{id:appId||null}); return true;
 }
@@ -80,7 +82,7 @@ export function initPhone({ game:ctx, keys }={}) {
     host.querySelector('#phoneClose').setAttribute('aria-label',tr('Cất điện thoại','Put phone away'));
     launcher.setAttribute('aria-label',host.hidden?tr('Mở điện thoại','Open phone'):tr('Cất điện thoại','Put phone away'));
     dock.setAttribute('aria-label',tr('Ứng dụng nhanh','Quick apps'));
-    for(const [i,target] of ['btnChat','demoFeedbackButton'].filter(id=>document.getElementById(id)).entries())dock.children[i].textContent=target==='btnChat'?tr('Trò chuyện','Chat'):tr('Góp ý','Feedback');
+    for(const button of dock.children)button.textContent=button.dataset.coach==='phone.dock.btnChat'?tr('Trò chuyện','Chat'):tr('Góp ý','Feedback');
     if(active)title.textContent=label(active);
     renderHome();syncStatus();
   };

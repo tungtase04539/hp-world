@@ -18,9 +18,11 @@ test('public room authority: shared/shard/lease/movement/purchases/erasure; owne
  await assert.rejects(svc.command(a,{action:'move',x:20,z:7,cell:0}),/bad_move/);
  await svc.command(a,{action:'move',x:2,z:7,cell:1});await svc.command(a,{action:'move',x:2,z:7,cell:2});await svc.command(a,{action:'move',x:2,z:7,cell:3});const play={action:'play',game:'claw',requestId:crypto.randomUUID()};const result=await svc.command(a,play);assert.equal(result.won,true);assert.deepEqual(await svc.command(a,play),result);await assert.rejects(svc.command(a,{...play,game:'racing'}),/idempotency_conflict/);
  assert.equal(Number((await db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[a])).balance),98000);
- await svc.command(a,{action:'move',x:2,z:7,cell:1});await svc.command(a,{action:'buy',item:'supplies',requestId:crypto.randomUUID()});
+ await assert.rejects(svc.command(a,{action:'move',x:2,z:7,cell:1}),/bad_move/);
+ for(const cell of [2,1])await svc.command(a,{action:'move',x:2,z:7,cell});await svc.command(a,{action:'buy',item:'supplies',requestId:crypto.randomUUID()});
  assert.equal((await db.one("SELECT quantity FROM game.interior_items WHERE account_id=$1 AND item='supplies'",[a])).quantity,1);
- await svc.command(a,{action:'move',x:2,z:7,cell:4});await svc.command(a,{action:'move',x:2,z:7,cell:5});
+ await assert.rejects(svc.command(a,{action:'move',x:2,z:7,cell:4}),/bad_move/);
+ for(const cell of [2,3,4,5])await svc.command(a,{action:'move',x:2,z:7,cell});
  const phoneBuy={action:'buy',item:'phone_case',requestId:crypto.randomUUID()};await svc.command(a,phoneBuy);await svc.command(a,{action:'use',item:'phone_case'});assert.equal((await svc.command(a,{action:'poll'})).phone.phone_case,true);
  await assert.rejects(svc.command(b,{action:'use',item:'phone_case'}),/not_owned/);
  await svc.command(a,{action:'move',x:2,z:7,cell:4});await svc.command(a,{action:'move',x:2,z:7,cell:3});await svc.command(a,{action:'move',x:2,z:7,cell:2});await svc.command(a,{action:'buy',item:'food_banh_da_cua',requestId:crypto.randomUUID()});assert.equal((await db.one("SELECT quantity FROM player_quan_food WHERE account_id=$1 AND dish_id='banh_da_cua'",[a])).quantity,1);

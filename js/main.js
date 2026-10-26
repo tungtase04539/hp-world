@@ -187,7 +187,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 // UI màn chờ gắn TRƯỚC khi dựng (trước: chỉ gắn sau 17-35 s → nút ngôn ngữ/chất lượng chết, không có tiến trình).
 initInput();
 ui.initUI();
-const gameHUD = initGameHUD({isModalOpen:ui.isAnyModalOpen});
+const gameHUD = initGameHUD({isModalOpen:ui.isAnyModalOpen,readTalent:()=>net?.online?net.talents?.state():null});
 const appearance = initAppearance({ ui, releaseKeys });
 setLang(document.documentElement.dataset.brandLang === 'en' ? 'en' : 'vi');
 initMinigame(audio);

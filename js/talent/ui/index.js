@@ -79,6 +79,7 @@ export function mountTalentApp(container,deps={}) {
   }catch{if(alive&&token===epoch){uncertain=true;message=t('unknown');}}
   finally{if(alive&&token===epoch){busy=false;focusRender();}}
  }
+ let publishedSnapshot=null;
  function draw(){
   if(!alive)return;root.replaceChildren();root.setAttribute('aria-busy',String(busy));root.append(el('h2',t('title')));
   if(deps.solo)root.append(el('p',t('solo'),'talent-local'),el('p',t('local')));
@@ -86,6 +87,7 @@ export function mountTalentApp(container,deps={}) {
   if(uncertain){const retry=button(t('retry'),()=>send(),busy);retry.dataset.focus='retry';root.append(retry);}
   if(accountChanged)return;
   if(!snapshot||!catalog){root.append(button(t('retry'),load,busy));return;}
+  if(deps.solo&&snapshot!==publishedSnapshot){publishedSnapshot=snapshot;window.dispatchEvent(new CustomEvent('hp3d:talent-state',{detail:{apiVersion:1,revision:snapshot.revision,snapshot}}));}
   root.append(el('p',`${t('level')} ${snapshot.level}${snapshot.level===20?' · '+t('mastery')+' '+(snapshot.mastery||0):''} · ${t('xp')} ${snapshot.xp} / ${snapshot.nextXp??'—'} · ${t('points')} ${snapshot.earnedPoints-snapshot.spentPoints}`));
   if(snapshot.groupXpBonusPct>0)root.append(el('small',`${t('groupBonus')} +${snapshot.groupXpBonusPct}% XP`));
   const nav=el('nav');nav.setAttribute('aria-label',t('title'));
