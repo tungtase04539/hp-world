@@ -3,9 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {quest3PublicPoints} from '../../server/src/game/quest3_world.js';
+import {capturePhoneNet} from './ov5_net.mjs';
 export async function verifyClubPhotos({pages,fixture:f,db,out,relocate}){
  const evidence={fixture:'Signed anonymous identities, accepted station positions, two distinct Google identity subjects for votes; no injected club/photo/receipt/results.',clients:[]};
- const command=async(i,kind,data={})=>{const body=await pages[i].evaluate(command=>__hp.net.club(command),{reqId:randomUUID(),kind,...data});assert.equal(body.ok,true,JSON.stringify(body));return body;};
+ for(const p of pages)await capturePhoneNet(p);
+ const command=async(i,kind,data={})=>{const body=await pages[i].evaluate(command=>ov5FeatureNet.club(command),{reqId:randomUUID(),kind,...data});assert.equal(body.ok,true,JSON.stringify(body));return body;};
  for(const p of pages){await p.evaluate(async()=>{(await import('/js/phone/registry.js')).closePhone();});await p.getByRole('button',{name:'Ra phố',exact:true}).click();await p.waitForFunction(()=>!__hp.interior.active);}
  await relocate([0,1,2,3],quest3PublicPoints().find(p=>p.id==='station'));
  for(let i=0;i<2;i++)await db.query("INSERT INTO identities(provider,subject,account_id) VALUES('google',$1,$2)",['ov5-photo-voter-'+i,f.tokens[i].account.id]);

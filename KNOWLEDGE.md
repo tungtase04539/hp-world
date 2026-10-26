@@ -9177,3 +9177,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
 - **2026-10-27 OV5 durable TOUR evidence:** ov5_progress.mjs only reads the disposable loopback PostgreSQL databases10922/10928. It records ordered quest rows and server stamp IDs and requires18 claimed scenes plus7 stamps; no DB mutation, authority injection or Supabase access. Observer connections close on completion/server cleanup.
 
 - **2026-10-27 OV5 build snapshot:** online_verify_build resolves HEAD once and pins both site builds to that commit, even while later QA commits land. Club photo replay opens the visible phone Community → Party/mail/news entry; the legacy platform launcher is intentionally hidden by HUD CSS. No forced click or display override.
+
+- **2026-10-27 OV5 phone API probe:** __hp.net is a restricted QA facade and does not expose talents/club HTTP methods. Feature runners obtain the existing net object from a temporary registered phone app (same pattern as Wallet), then remove that app. Production code/responses remain unchanged; all subsequent calls use ordinary session refresh and authorization.

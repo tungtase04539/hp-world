@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
+import {capturePhoneNet} from './ov5_net.mjs';
 export async function verifyTalents({pages,fixture,db,out}){
  const evidence={fixture:'Returning residents: level 1, all six TOUR chapter unlocks, opening funds and stall. No fixture effect, receipt or command result.',clients:[]};
  const save=()=>fs.writeFileSync(path.join(out,'talents.json'),JSON.stringify(evidence,null,2));
  for(const [i,p]of pages.entries()){
   const id=fixture.tokens[i].account.id;
+  await capturePhoneNet(p);
   // GPU queueing can outlast the original fixture access token. Use the live
   // client's normal refresh path; do not extend server token expiry for QA.
-  const state=async()=>{const data=await p.evaluate(()=>__hp.net.talents.state());assert.equal(data.apiVersion,1,JSON.stringify(data));return data;};
+  const state=async()=>{const data=await p.evaluate(()=>ov5FeatureNet.talents.state());assert.equal(data.apiVersion,1,JSON.stringify(data));return data;};
   await state();
   await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
   for(let chapter=1;chapter<=6;chapter++)await db.query('INSERT INTO game.talent_unlocks VALUES($1,$2,$3,0) ON CONFLICT DO NOTHING',[id,`story.${chapter}.3.claimed`,`testOnly:ov3:chapter${chapter}`]);
