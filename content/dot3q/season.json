@@ -21,9 +21,9 @@
   "quests": [
     {
       "id": "season.autumn.1",
-      "version": 2,
+      "version": 3,
       "kind": "season",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ô cửa 1 · Cầu Đất",
@@ -79,9 +79,9 @@
     },
     {
       "id": "season.autumn.2",
-      "version": 2,
+      "version": 3,
       "kind": "season",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ô cửa 2 · Máy Tơ",
@@ -137,9 +137,9 @@
     },
     {
       "id": "season.autumn.3",
-      "version": 2,
+      "version": 3,
       "kind": "season",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ô cửa 3 · Gia Viên",
@@ -197,9 +197,9 @@
     },
     {
       "id": "season.autumn.4",
-      "version": 2,
+      "version": 3,
       "kind": "season",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ô cửa 4 · Tam Bạc",
@@ -255,9 +255,9 @@
     },
     {
       "id": "season.autumn.5",
-      "version": 2,
+      "version": 3,
       "kind": "season",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ô cửa 5 · Phan Bội Châu",
@@ -313,9 +313,9 @@
     },
     {
       "id": "season.autumn.6",
-      "version": 2,
+      "version": 3,
       "kind": "season",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ô cửa 6 · Hoàng Văn Thụ",
