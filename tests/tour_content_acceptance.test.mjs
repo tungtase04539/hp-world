@@ -7,9 +7,16 @@ const evidence=()=>({
  checks:{pagesWave7:true,net:true,diagLite:true,diagFull:true,failureBranches:true},
 });
 test('R-TOUR HIGH: fixture, resume, fast and entry smoke never certify a full journey',()=>{
- for(const change of [{fixture:true},{resumed:true},{fast:true},{chapters:[{id:'story.1.1',seconds:0}]},{publicEntry:false},{complete:false},{failure:'collision'},{errors:['JS error']},{seconds:12.515},{seconds:34*60}]){
+ for(const change of [{fixture:true},{resumed:true},{fast:true},{chapters:[{id:'story.1.1',seconds:0}]},{publicEntry:false},{complete:false},{failure:'collision'},{errors:['JS error']},{seconds:12.515},{seconds:34*60},{seconds:NaN},{seconds:Infinity},{seconds:-1}]){
   const data=evidence();Object.assign(data.runs[0],change);
   assert.equal(assessTourAcceptance(data).accepted,false,JSON.stringify(change));
+ }
+});
+test('owner timing is an upper bound, with no minimum or padded wait',()=>{
+ for(const seconds of [19*60+42,23*60+39,27*60,33*60]){
+  const data=evidence();
+  for(const run of data.runs){run.seconds=seconds;run.chapters.forEach((chapter,i)=>chapter.seconds=i*seconds/18);}
+  assert.equal(assessTourAcceptance(data).accepted,true,`${seconds}s complete journey`);
  }
 });
 test('R-TOUR HIGH: requires all four configurations, ordered timing and real phone input',()=>{
