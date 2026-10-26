@@ -24,12 +24,14 @@ services:
       SUPABASE_STORAGE_S3_FILE: ${HP_STORAGE_S3_FILE_IN_CONTAINER:-}
       SUPABASE_SERVICE_ROLE_FILE: /run/secrets/storage_key
       SUPABASE_PRIVATE_BUCKET: game-private
+      HP_PLATFORM_VAPID_FILE: /run/secrets/platform_vapid.json
       DATA_DIR: /data
     volumes:
       - ${HP_GAME_DB_FILE:?private game role URL}:/run/secrets/game_db_url:ro
       - ${HP_DB_CA_FILE:?CA certificate}:/run/secrets/db_ca.crt:ro
       - ${HP_SUPABASE_CONFIG_FILE:?Supabase URL and anon key}:/run/secrets/supabase.json:ro
       - ${HP_STORAGE_KEY_FILE:?Storage service key}:/run/secrets/storage_key:ro
+      - ${HP_VAPID_KEY_FILE:?persistent private VAPID JSON file}:/run/secrets/platform_vapid.json:ro
     tmpfs:
       - /tmp:mode=1777,size=64m
       - /data:uid=1000,gid=1000,mode=0700,size=16m
