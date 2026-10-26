@@ -2,3 +2,9 @@
 .life2-card{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.45rem 0;padding:.65rem;border:1px solid var(--pc-color-line,#877);border-radius:12px}
 .life2-card small{display:block;flex-basis:100%;line-height:1.4}.life2-card .pc-btn{margin-left:auto}
 .life2-notice{min-height:1.5rem;color:var(--pc-color-sun,#e5a23b)}.life2-bob{font-weight:700;color:var(--pc-color-sun,#e5a23b)}
+.life2-bob,.life2-result{padding:16px;border:2px solid #739e9c;border-radius:16px;background:#16484c;color:#fff3db;font-size:18px;line-height:1.5}
+.life2-bob[data-phase="bite"]{border-color:#ffd178;color:#ffd178}
+.life2-result[data-caught="true"]{border-color:#8cddb3}
+.life2-vibration{display:flex;align-items:center;gap:12px;min-height:52px}
+.life2-vibration input{width:24px;height:24px}
+[data-coach="life.fish.cast"]{min-height:52px;min-width:140px;font-size:18px}

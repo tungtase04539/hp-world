@@ -17,7 +17,7 @@ export const FISHING_SPOTS = Object.freeze([
   {id:'tam_bac_ke_2',vi:'Bến Tam Bạc',en:'Tam Bạc landing',river:'Sông Tam Bạc',x:-600,z:-13,waterDz:-1},
   {id:'tam_bac_ke_3',vi:'Kè Tam Bạc phía chợ',en:'Tam Bạc market riverbank',river:'Sông Tam Bạc',x:-900,z:-47,waterDz:1},
   {id:'cam_ben_1',vi:'Bến sông Cấm',en:'Cấm River landing',river:'Sông Cấm',x:300,z:-1312,waterDz:1},
-  {id:'cam_ben_2',vi:'Kè sông Cấm',en:'Cấm River bank',river:'Sông Cấm',x:600,z:-1422,waterDz:1},
+  {id:'cam_ben_2',vi:'Kè sông Cấm · bến cảng',en:'Cấm River bank · harbour',river:'Sông Cấm',x:600,z:-1422,waterDz:1},
   {id:'lach_tray_ke_1',vi:'Kè sông Lạch Tray',en:'Lạch Tray riverbank',river:'Sông Lạch Tray',x:-3000,z:3555,waterDz:-1},
 ]);
 export const KITE_FIELDS = Object.freeze([
@@ -38,6 +38,21 @@ export const CHECKINS = Object.freeze([
   {id:'binh_bridge',vi:'Cầu Bính',en:'Bính Bridge',x:-1300,z:-1200,frame:'Lấy dây văng và mép nước cùng lúc.',frameEn:'Frame the cables and the water together.'},
 ]);
 export const near = (a,b,r) => !!a&&!!b&&Math.hypot(a.x-b.x,a.z-b.z)<=r;
+// Authored game habitats, not a claim about real-world fishing probabilities.
+export const BAITS = Object.freeze([
+ {id:'life2_bait',vi:'Mồi giun',en:'Worm bait',price:500},
+ {id:'life2_bait_grain',vi:'Mồi hạt',en:'Grain bait',price:500},
+]);
+export function fishingPool(spotId,baitId='life2_bait'){
+ if(spotId==='cam_ben_2')return (baitId==='life2_bait_grain'?[1,3]:[0,3]).map(i=>FISH[i]);
+ const brackish=spotId.startsWith('cam_')||spotId.startsWith('lach_');
+ return (brackish?(baitId==='life2_bait_grain'?[0,1]:[0,3]):(baitId==='life2_bait_grain'?[2,1]:[1,3])).map(i=>FISH[i]);
+}
+export function fishingCue(cast,now){
+ const phase=castPhase(cast,now);
+ if(phase==='waiting'&&now>=Date.parse(cast.biteAt)-1600&&now<Date.parse(cast.biteAt)-800)return 'nibble';
+ return phase;
+}
 export const kiteWeatherOk = (hour,wind,precipitation) => hour>=14&&hour<=18&&wind>=.25&&precipitation<=.15;
 // Online casts use the network clock; a missing sync must not be mistaken for a local clock.
 export const life2Now = (net,online,localNow=Date.now) => online ? net?.weatherClock?.()?.now ?? NaN : localNow();

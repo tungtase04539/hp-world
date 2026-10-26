@@ -3,7 +3,7 @@ import {on,addInteraction,addPose} from './gamehooks.js';
 import {openPhone,closePhone,notify} from './phone/registry.js';
 import {registerActivityApp as registerPhoneApp} from './phone/activities.js';
 import {addPoint,setDestination} from './map2/index.js';
-import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,life2Now,castPhase,kiteWeatherOk} from './shared/life2.js';
+import {BAITS,fishingPool,fishingCue,FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,life2Now,castPhase,kiteWeatherOk} from './shared/life2.js';
 import {lang} from './i18n.js';
 import {makeHumanoid} from './character.js';
 import {waterLevelAt} from './terrain.js';
@@ -16,7 +16,7 @@ const button=(host,label,fn)=>{const e=box('button',label,'pc-btn');e.type='butt
 export function initLife2(game){
  const style=document.createElement('link');style.rel='stylesheet';style.href='css/life2.css';document.head.append(style);
  for(const p of CHECKINS)addPoint({id:'life2_'+p.id,label:'📷 '+(lang==='en'?p.en:p.vi),x:p.x,z:p.z,layer:'collectibles'});
- let state=local(),online=false,serverState=null,active=null,cast=null,pull=0,windLine=12,flyingLine=5,kiteId=null,kiteField=null,root=null,notice=null,remote=[],lastLocationKey='';
+ let state=local(),online=false,serverState=null,active=null,cast=state.cast||null,windLine=12,flyingLine=5,kiteId=null,kiteField=null,root=null,notice=null,remote=[],lastLocationKey='',busy=false,result=null,selectedBait=state.cast?.baitId||GEAR.bait.id,lastCue='',haptics=false,lastMessage='',revision=0;
  const pendingKey='hp3d.life2.pending.v1';let pending=null;try{pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null');}catch{}
  const remember=()=>{try{if(pending)sessionStorage.setItem(pendingKey,JSON.stringify(pending));else sessionStorage.removeItem(pendingKey);}catch{}};
  const p=()=>game.pState.pos,day=()=>game.dayNight?.hours??9,wind=()=>game.weather?.current?.wind??0;
@@ -30,34 +30,34 @@ export function initLife2(game){
  languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const count=id=>current()?Number(serverState?.items?.find(i=>i.item_id===id)?.quantity||0):Number(state.items[id]||0);
  const stamps=()=>current()?serverState?.stamps||[]:state.stamps;
- const issue=(message)=>{if(notice)notice.textContent=message;notify({app:'activities',title:message});};
+ const issue=(message)=>{lastMessage=message;if(notice)notice.textContent=message;notify({app:'activities',title:message});};
  const nearest=(list,r)=>list.find(x=>near(p(),x,r));
  const saveLocal=()=>write(state);
- async function refresh(){online=!!game.net?.online;if(!online){serverState=null;render();return;}const r=await game.net.life2();if(r.ok){serverState=r.data;remote=r.data.nearbyKites||[];const c=r.data.cast;if(c&&(!Number.isFinite(now())||Date.parse(c.expires_at)>now())){if(c.spot_id!==cast?.spotId)pull=0;cast={spotId:c.spot_id,biteAt:c.bite_at,expiresAt:c.expires_at};}else cast=null;render();}}
+ async function refresh(force=false){online=!!game.net?.online;if(!online){serverState=null;render();return;}const version=revision;const r=await game.net.life2().catch(()=>({ok:false}));if(r.ok&&version===revision&&(force||!busy)){serverState=r.data;remote=r.data.nearbyKites||[];const c=r.data.cast;if(c){selectedBait=c.bait_id||GEAR.bait.id;cast={spotId:c.spot_id,biteAt:c.bite_at,expiresAt:c.expires_at,baitId:c.bait_id,online:true};}else cast=null;paintFishing();render();}}
  async function command(action,item,extra={}){
   if(current()){
    const accountId=game.net.economyAccountId?.();if(!accountId)return issue(tr('Đợi đăng nhập xong đã nhá.','Wait for sign-in to finish.')),null;
    if(pending?.accountId!==accountId)pending=null;
    if(pending&&(pending.body.action!==action||pending.body.item!==item))return issue(tr('Thử lại giao dịch đang chờ trước nhé.','Retry the pending transaction first.')),null;
    if(!pending){pending={accountId,body:{action,item,requestId:crypto.randomUUID(),...extra}};remember();}
-   const r=await game.net.life2(pending.body,accountId);if(!r.ok){if(r.status&&r.status<500){pending=null;remember();}issue(({insufficient_funds:tr('Chưa đủ tiền trong túi.','Not enough money.'),market_required:tr('Ghé chợ Tam Bạc đã nhá.','Go to Tam Bạc market first.'),riverbank_required:tr('Ra đúng bờ kè mới câu được.','Go to the riverbank to fish.'),gear_required:tr('Thiếu đồ rồi, ghé chợ nhé.','You need gear from the market.'),daily_cap:tr('Hôm nay bán vừa đủ rồi, để mai tiếp.','You have reached today’s fish sales limit.'),position_unavailable:tr('Đợi nhân vật đứng yên trên bờ một lát.','Wait on the bank for your position to sync.')})[r.error]||tr(`Chưa xong: ${r.error}`,`Could not complete: ${r.error}`));return null;}
+   revision++;let r;try{r=await game.net.life2(pending.body,accountId);}catch{return issue(tr('Mất kết nối. Nối lại rồi thử giao dịch đang chờ.','Connection lost. Reconnect and retry the pending transaction.')),null;}if(!r.ok){if(r.status&&r.status<500){pending=null;remember();}issue(({insufficient_funds:tr('Chưa đủ tiền trong túi.','Not enough money.'),market_required:tr('Ghé chợ Tam Bạc đã nhá.','Go to Tam Bạc market first.'),riverbank_required:tr('Ra đúng bờ kè mới câu được.','Go to the riverbank to fish.'),gear_required:tr('Thiếu đồ rồi, ghé chợ nhé.','You need gear from the market.'),daily_cap:tr('Hôm nay bán vừa đủ rồi, để mai tiếp.','You have reached today’s fish sales limit.'),position_unavailable:tr('Đợi nhân vật đứng yên trên bờ một lát.','Wait on the bank for your position to sync.')})[r.error]||tr(`Chưa xong: ${r.error}`,`Could not complete: ${r.error}`));return null;}
    pending=null;remember();
-   await refresh();if(['stamp','cast'].includes(action))document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:item}}));if(action==='stamp')game.resident?.signal('life:checkin');if(action==='reel'&&r.data?.caught)game.resident?.signal('life:activity');return r.data;
+   await refresh(true);if(action==='stamp'||action==='reel')document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:item}}));if(action==='stamp')game.resident?.signal('life:checkin');if(action==='reel'&&r.data?.caught)game.resident?.signal('life:activity');return r.data;
   }
   const today=vnDay();if(state.daily.day!==today)state.daily={day:today,earned:0};
   let out={action,item};
   if(action==='buy'){
    if(!nearest([MARKET],60)){issue(tr('Ghé chợ Tam Bạc để mua đồ nhá.','Go to Tam Bạc Market to buy gear.'));return null;}
-   const offer=item===GEAR.rod.id?GEAR.rod:item===GEAR.bait.id?GEAR.bait:GEAR.kites.find(k=>k.id===item);
+   const offer=item===GEAR.rod.id?GEAR.rod:BAITS.find(k=>k.id===item)||GEAR.kites.find(k=>k.id===item);
    if(!offer||state.coins<offer.price)return issue(tr('Chưa đủ tiền trong túi.','Not enough money.')),null;
-   if(item!==GEAR.bait.id&&count(item))return issue(tr('Có món này rồi.','You already own this.')),null;
-   state.coins-=offer.price;state.items[item]=(state.items[item]||0)+(item===GEAR.bait.id?5:1);
+   if(!BAITS.some(k=>k.id===item)&&count(item))return issue(tr('Có món này rồi.','You already own this.')),null;
+   state.coins-=offer.price;state.items[item]=(state.items[item]||0)+(BAITS.some(k=>k.id===item)?5:1);
   }else if(action==='cast'){
-   if(!count(GEAR.rod.id)||!count(GEAR.bait.id))return issue(tr('Mua cần với mồi ở chợ đã nhá.','Buy a rod and bait at the market first.')),null;
-   state.items[GEAR.bait.id]--;out={...out,biteAt:new Date(Date.now()+3200).toISOString(),expiresAt:new Date(Date.now()+6100).toISOString()};
+   if(!nearest(FISHING_SPOTS,22)||!count(GEAR.rod.id)||!count(extra.baitId||GEAR.bait.id))return issue(tr('Mua cần với mồi ở chợ đã nhá.','Buy a rod and bait at the market first.')),null;
+   const baitId=extra.baitId||GEAR.bait.id,biteAt=Date.now()+3000+Math.floor(Math.random()*3000);state.items[baitId]--;out={...out,baitId,biteAt:new Date(biteAt).toISOString(),expiresAt:new Date(biteAt+2800).toISOString()};
   }else if(action==='reel'){
-   const caught=cast&&Date.now()>=Date.parse(cast.biteAt)&&Date.now()<=Date.parse(cast.expiresAt);
-   out={...out,caught};if(caught){const fish=FISH[Math.floor(Math.random()*FISH.length)];state.items[fish.id]=(state.items[fish.id]||0)+1;out.fishId=fish.id;}
+   if(!cast||cast.online)return null;const caught=cast&&Date.now()>=Date.parse(cast.biteAt)&&Date.now()<=Date.parse(cast.expiresAt);
+   state.cast=null;state.fishingRounds=(state.fishingRounds||0)+1;out={...out,caught,reason:Date.now()<Date.parse(cast.biteAt)?'early':'late'};if(caught){const pool=fishingPool(cast.spotId,cast.baitId);const fish=pool[Math.floor(Math.random()*pool.length)];state.items[fish.id]=(state.items[fish.id]||0)+1;out.fishId=fish.id;}
   }else if(action==='sell'){
    const fish=FISH.find(f=>f.id===item);if(!fish||!count(item)||!nearest([MARKET],60)||state.daily.earned+fish.price>FISH_DAILY_CAP)return issue(tr('Chưa bán được: cần tới chợ, còn cá và chưa chạm trần ngày.','Cannot sell: visit the market with fish and room under today’s limit.')),null;
    state.items[item]--;state.coins+=fish.price;state.daily.earned+=fish.price;out.earned=fish.price;
@@ -65,7 +65,7 @@ export function initLife2(game){
    const spot=CHECKINS.find(x=>x.id===item);if(!spot||!near(p(),spot,12)||spot.night&&day()>=6&&day()<18)return issue(tr('Đứng đúng chỗ và đúng giờ đã nhá.','Stand at the right spot at the right time.')),null;
    if(!state.stamps.includes(item))state.stamps.push(item);
   }else if(action==='kite')return out;
-  saveLocal();render();if(['stamp','cast'].includes(action))document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:item}}));if(action==='stamp')game.resident?.signal('life:checkin');if(action==='reel'&&out.caught)game.resident?.signal('life:activity');return out;
+  saveLocal();render();if(action==='stamp'||action==='reel')document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:item}}));if(action==='stamp')game.resident?.signal('life:checkin');if(action==='reel'&&out.caught)game.resident?.signal('life:activity');return out;
  }
  const fishGroup=new THREE.Group(),kiteGroup=new THREE.Group();fishGroup.name='life2_fishing';kiteGroup.name='life2_kites';game.scene.add(fishGroup,kiteGroup);
  // Small ambient company uses the same humanoid rig as the local crowd; poses are authored here.
@@ -95,23 +95,63 @@ export function initLife2(game){
    line(kiteGroup,new THREE.Vector3(k.x,y,k.z),new THREE.Vector3(mesh.position.x,mesh.position.y,mesh.position.z),0xece1bd);
   }
  }
- async function startCast(spot){if(cast)return issue(tr('Phao còn trên nước đấy.','Your float is still in the water.'));const r=await command('cast',spot.id);if(!r)return;cast={spotId:spot.id,biteAt:r.biteAt,expiresAt:r.expiresAt};pull=0;active='fish';paintFishing();render();for(const at of [r.biteAt,r.expiresAt]){const delay=Date.parse(at)-now();if(Number.isFinite(delay))setTimeout(render,Math.max(0,delay));}}
- async function reel(){if(!cast)return;const old=cast;const r=await command('reel',old.spotId);cast=null;pull=0;clearGroup(fishGroup);if(r)issue(r.caught?tr(`Dính ${FISH.find(f=>f.id===r.fishId)?.vi||'cá'} rồi! Cất vào túi nhé.`,`Caught a ${name(FISH.find(f=>f.id===r.fishId)||{vi:'fish',en:'fish'})}! Added to your bag.`):tr('Trượt rồi, thả mồi lại nhé.','It got away. Cast again.'));render();}
- function hook(){if(!cast)return;const phase=castPhase(cast,now());if(phase==='unsynced')return issue(tr('Đợi đồng bộ giờ máy chủ một lát.','Waiting for the server clock to sync.'));if(phase==='waiting')return issue(tr('Phao còn yên, đợi chút nhá.','The float is still. Wait a moment.'));if(phase==='expired')return reel();if(!pull){pull=1;issue(tr('Giật trúng rồi! Kéo dây vào nhé.','Hooked! Reel it in.'));render();return;}reel();}
+ async function startCast(spot){
+  if(cast||busy)return;busy=true;result=null;lastMessage='';render();
+  try{const r=await command('cast',spot.id,{baitId:selectedBait});if(!r)return;
+   cast={spotId:spot.id,biteAt:r.biteAt,expiresAt:r.expiresAt,baitId:r.baitId,online:current()};if(!current()){state.cast=cast;saveLocal();}active='fish';lastCue='';paintFishing();
+  }finally{busy=false;render();}
+ }
+ async function reel(){
+  if(!cast||busy)return;
+  if(cast.online&&!current())return issue(tr('Mất kết nối: nối lại để thu cần, đừng thả thêm mồi.','Disconnected: reconnect to retrieve your cast.'));
+  const old=cast;busy=true;render();
+  try{const r=await command('reel',old.spotId);if(!r)return;finishReel(r);
+  }finally{busy=false;render();}
+ }
+ function finishReel(r){
+   cast=null;clearGroup(fishGroup);result=r;
+   issue(r.caught?tr(`Dính ${FISH.find(f=>f.id===r.fishId)?.vi||'cá'} rồi! Cất vào túi nhé.`,`Caught ${name(FISH.find(f=>f.id===r.fishId)||{vi:'fish',en:'fish'})}! Added to your bag.`):r.reason==='early'?tr('Giật sớm: phao mới nhấp nhẹ. Đợi phao chìm rồi thử lại.','Too early: only a nibble. Wait for the float to sink next time.'):tr('Giật muộn: cá đã rời mồi. Giật ngay khi phao chìm ở lượt tới.','Too late: the fish left. Hook as soon as the float sinks next time.'));
+ }
+ async function retryPending(){
+  if(busy||!pending)return;
+  const body=pending.body;busy=true;render();
+  try{const r=await command(body.action,body.item);if(!r)return;
+   if(body.action==='reel')finishReel(r);
+   if(body.action==='cast'){cast={spotId:body.item,biteAt:r.biteAt,expiresAt:r.expiresAt,baitId:r.baitId,online:true};paintFishing();}
+  }finally{busy=false;render();}
+ }
+ function hook(){if(!cast||busy)return;if(castPhase(cast,now())==='unsynced')return issue(tr('Đợi đồng bộ giờ máy chủ một lát.','Waiting for the server clock to sync.'));return reel();}
+ function updateCue(){
+  if(!cast)return;
+  const phase=fishingCue(cast,now());
+  const text=({unsynced:tr('Đang đồng bộ giờ máy chủ…','Syncing server clock…'),waiting:tr('○ Phao yên — đợi cá.','○ Still float — wait.'),nibble:tr('≈ Nhấp nhẹ — chưa giật!','≈ A nibble — keep waiting!'),bite:tr('▼ Phao chìm — GIẬT NGAY!','▼ Float under — HOOK NOW!'),expired:tr('× Cá rời mồi — thu cần, thử lại.','× Fish left — retrieve and retry.')})[phase];
+  const cue=root?.querySelector('.life2-bob');if(cue&&cue.dataset.phase!==phase){cue.textContent=text;cue.dataset.phase=phase;}
+  const action=root?.querySelector('[data-coach="life.fish.cast"]');if(action&&action.dataset.phase!==phase){action.dataset.phase=phase;action.textContent=busy?tr('Đang chờ kết quả…','Waiting for result…'):phase==='expired'?tr('Thu cần','Retrieve'):tr('Giật cần','Hook');action.disabled=busy;}
+  if(lastCue!==phase){lastCue=phase;if(phase==='bite'&&haptics&&document.visibilityState==='visible')navigator.vibrate?.([80,60,80]);}
+ }
  async function startKite(field,id){if(!canFly())return issue(tr('Chờ chiều có gió, trời ráo hãy thả diều nhá.','Wait for a dry, breezy afternoon to fly a kite.'));if(!count(id))return issue(tr('Ghé chợ mua diều trước nhé.','Buy a kite at the market first.'));if(current()){const r=await game.net.life2({action:'kite',item:field.id,kiteId:id,line:5,requestId:crypto.randomUUID()});if(!r.ok)return issue(tr('Chưa thả được diều.','Could not fly the kite.'));}kiteId=id;kiteField=field.id;flyingLine=5;active='kite';render();paintKites();document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:field.id}}));}
  function stopKite(){kiteId=null;kiteField=null;if(current())game.net.life2({action:'kite_stop',item:'',requestId:crypto.randomUUID()}).catch(()=>{});paintKites();render();}
  function nav(label,target){button(root,label,()=>{setDestination({...target,label:name(target)});openPhone('maps');});}
  function section(title){root.append(box('h3',title));}
- function render(){if(!root?.isConnected)return;root.replaceChildren();notice=box('p','','life2-notice');notice.setAttribute('role','status');root.append(box('h2',tr('Thú vui phố Cảng','Harbour City Leisure')),notice);
-  if(current()&&pending?.accountId===game.net.economyAccountId?.())button(root,tr('Thử lại giao dịch đang chờ','Retry pending transaction'),()=>command(pending.body.action,pending.body.item));
+ function render(){if(!root?.isConnected)return;root.replaceChildren();notice=box('p',lastMessage,'life2-notice');notice.setAttribute('role','status');root.append(box('h2',tr('Thú vui phố Cảng','Harbour City Leisure')),notice);
+  if(current()&&pending?.accountId===game.net.economyAccountId?.())button(root,tr('Thử lại giao dịch đang chờ','Retry pending transaction'),retryPending).disabled=busy;
   const tabs=box('nav',null,'life2-tabs');root.append(tabs);for(const [id,label] of [['fish',tr('Câu cá','Fishing')],['kite',tr('Thả diều','Kites')],['photo','Check-in']])button(tabs,label,()=>{if(id!=='kite'&&kiteId)stopKite();active=id;render();}).dataset.coach=id==='photo'?'life.checkin.tab':'life.tab.'+id;
   root.append(box('p',current()?tr('Đồ và dấu được giữ trên máy chủ.','Gear and stamps are saved on the server.'):tr(`Túi solo · ${money(state.coins)}`,`Solo bag · ${money(state.coins)}`),'phoneMuted'));
   if(active==='fish'){
    section(tr('Câu ở bờ kè, bến sông','Fish at riverbanks and landings'));root.append(box('p',tr('Chỉ câu trên sông Cấm, Lạch Tray, Tam Bạc. Hồ cảnh quan trong phố để ngắm thôi nhé. Ngồi gần nhau thì có thể trò chuyện.','Fish only on the Cấm, Lạch Tray and Tam Bạc rivers. City ponds are for viewing. Chat nearby while fishing together.')));
-   root.append(box('p',tr(`Cần ${count(GEAR.rod.id)} · Mồi ${count(GEAR.bait.id)} · Trần bán ${money(FISH_DAILY_CAP)}/ngày`,`Rods ${count(GEAR.rod.id)} · Bait ${count(GEAR.bait.id)} · Sales limit ${money(FISH_DAILY_CAP)}/day`)));
-   if(nearest([MARKET],60)){if(!count(GEAR.rod.id))button(root,tr('Mua cần · 12.000 đ',`Buy rod · ${money(GEAR.rod.price)}`),()=>command('buy',GEAR.rod.id));button(root,tr('Mua 5 mồi · 500 đ',`Buy 5 bait · ${money(GEAR.bait.price)}`),()=>command('buy',GEAR.bait.id));}
-   const s=nearest(FISHING_SPOTS,22);if(s){root.append(box('p',tr(`Đang ở ${name(s)}.`,`At ${name(s)}.`)));button(root,cast?(pull?tr('Kéo dây','Reel in'):tr('Canh giật','Watch float')):tr('Thả mồi','Cast'),()=>cast?hook():startCast(s)).dataset.coach='life.fish.cast';}
-   if(cast){const phase=castPhase(cast,now());root.append(box('p',({unsynced:tr('Đang đồng bộ giờ máy chủ...','Syncing server clock...'),waiting:tr('Phao yên... đợi chút.','Float is still... wait.'),bite:tr('Phao nhấp nháy! Giật ngay!','Float is moving! Hook it now!'),expired:tr('Cá đi rồi, thu cần thôi.','The fish is gone. Reel in.')})[phase],'life2-bob'));}
+   root.append(box('p',tr(`Cần ${count(GEAR.rod.id)} · Mồi ${count(selectedBait)} · Trần bán ${money(FISH_DAILY_CAP)}/ngày`,`Rods ${count(GEAR.rod.id)} · Bait ${count(selectedBait)} · Sales limit ${money(FISH_DAILY_CAP)}/day`)));
+   const rounds=current()?(serverState?.fishingRounds||0):(state.fishingRounds||0);
+   root.append(box('p',rounds<1?tr('Bậc 1 · Đọc phao: hoàn một lượt, thắng hay hụt đều được.','Stage 1 · Read the float: finish a round, catch or miss.'):rounds<3?tr('Bậc 2 · Đổi mồi hoặc bờ để tìm loài khác.','Stage 2 · Change bait or banks to find another species.'):tr('Bậc 3 · Canh phao chìm; rủ bạn ngồi câu và so loài cá. Thiên phú Sông nước giữ tiến bộ online.','Stage 3 · Time the sinking float; fish with a friend and compare species. River talents keep online progression.')));
+   if(nearest([MARKET],60)){if(!count(GEAR.rod.id))button(root,tr('Mua cần · 12.000 đ',`Buy rod · ${money(GEAR.rod.price)}`),()=>command('buy',GEAR.rod.id));for(const bait of BAITS)button(root,tr(`Mua 5 ${name(bait).toLowerCase()} · 500 đ`,`Buy 5 ${name(bait)} · ${money(bait.price)}`),()=>command('buy',bait.id));}
+   const s=nearest(FISHING_SPOTS,22);
+   const baitLabel=box('label',tr('Chọn mồi · ','Choose bait · '));const select=box('select');select.className='pc-input';select.disabled=!!cast||busy;
+   for(const bait of BAITS){const opt=box('option',`${name(bait)} · ${count(bait.id)}`);opt.value=bait.id;opt.selected=selectedBait===bait.id;select.append(opt);}select.onchange=()=>{selectedBait=select.value;render();};baitLabel.append(select);root.append(baitLabel);
+   const vibration=box('label',null,'life2-vibration'),toggle=box('input');toggle.type='checkbox';toggle.checked=haptics;toggle.onchange=()=>{haptics=toggle.checked;};vibration.append(toggle,document.createTextNode(tr('Rung khi cá cắn (tùy chọn)','Vibrate on bite (optional)')));root.append(vibration);
+   if(s){const pool=fishingPool(s.id,selectedBait);root.append(box('p',tr(`Đang ở ${name(s)}. Trong trò chơi, ${name(BAITS.find(b=>b.id===selectedBait))} ở đây gặp: ${pool.map(name).join(', ')}. Thử đổi bờ hoặc mồi để tìm loài khác.`,`At ${name(s)}. In this game, this bait attracts: ${pool.map(name).join(', ')}. Change banks or bait to find other species.`)));}
+   root.append(box('p',tr('Thả → đợi. Nhấp nhẹ chưa phải cắn; phao chìm mới giật một lần. Kết quả hiện sau xác nhận.','Cast → wait. A nibble is not a bite; hook once when the float sinks. The result follows confirmation.')));
+   if(s||cast){const action=button(root,cast?tr('Giật cần','Hook'):tr('Thả mồi','Cast'),()=>cast?hook():startCast(s));action.dataset.coach='life.fish.cast';action.disabled=busy;}
+   if(cast){const cue=box('p','','life2-bob');cue.setAttribute('role','status');root.append(cue);updateCue();}
+   if(result){const summary=box('p',lastMessage,'life2-result');summary.dataset.caught=String(result.caught);root.append(summary);}
    if(!s)nav(tr('Chỉ đường tới bờ kè gần nhất','Directions to nearest riverbank'),FISHING_SPOTS.reduce((a,b)=>near(p(),a,Math.hypot(p().x-b.x,p().z-b.z))?a:b));
    section(tr('Cá trong túi','Fish in bag'));for(const f of FISH){const row=box('article',null,'life2-card pc-card');row.append(box('strong',`${name(f)} · ${count(f.id)}`),box('small',lang==='en'?f.descriptionEn:f.description));if(count(f.id)&&nearest([MARKET],60))button(row,tr(`Bán ${money(f.price)}`,`Sell ${money(f.price)}`),()=>command('sell',f.id));root.append(row);}
    if(!nearest([MARKET],60))nav(tr('Chỉ đường tới chợ Tam Bạc','Directions to Tam Bạc Market'),MARKET);
@@ -129,9 +169,9 @@ export function initLife2(game){
  registerPhoneApp(app);
  const offInteract=addInteraction(pos=>{const hits=[];for(const [list,kind,r] of [[FISHING_SPOTS,'fish',22],[KITE_FIELDS,'kite',85],[CHECKINS,'photo',12]])for(const spot of list){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);if(d<r)hits.push({kind:'life2',label:`<b>E</b> — ${tr('Thử việc này','Try this')}: ${name(spot)}`,d,run(){active=kind;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:spot.id}}));openPhone('activities',{activity:'thu-vui'});}});}return hits;});
  const offPose=addPose(()=>{const spot=cast&&castPhase(cast,now())!=='expired'&&FISHING_SPOTS.find(s=>s.id===cast.spotId);return spot&&near(p(),spot,8)?{x:p().x,z:p().z,yaw:spot.waterDz<0?0:Math.PI,sit:true}:null;});
- const offFrame=on('frame',(dt)=>{if(cast){if(Number.isFinite(now())&&now()>Date.parse(cast.expiresAt)+8000){cast=null;clearGroup(fishGroup);}else if(Math.random()<.02)paintFishing();}if(kiteId){const field=KITE_FIELDS.find(s=>s.id===kiteField);if(!field||!near(p(),field,85)||!canFly()){stopKite();if(field&&near(p(),field,85))issue(tr('Gió hoặc thời tiết đã đổi, thu diều nhé.','The wind or weather changed; kite reeled in.'));}else{flyingLine+=(windLine-flyingLine)*Math.min(1,dt*.8)*Math.max(.2,wind());if(Math.random()<.02)paintKites();}}for(const actor of company){actor.rig.group.visible=Math.hypot(p().x-actor.x,actor.z-p().z)<110;if(actor.rig.group.visible)actor.rig.head.rotation.y=Math.sin(performance.now()*.0007+actor.x)*.12;}
+ const offFrame=on('frame',(dt)=>{if(cast){updateCue();const bob=fishGroup.children.at(-1);if(bob?.isMesh){const phase=fishingCue(cast,now());const spot=FISHING_SPOTS.find(s=>s.id===cast.spotId);bob.position.y=waterLevelAt(spot.x,spot.z+spot.waterDz*18)+.15+(phase==='bite'?-.35:phase==='nibble'?Math.sin(performance.now()*.015)*.08:0);bob.material.color.set(phase==='bite'?0xff7744:0xffffff);}}if(kiteId){const field=KITE_FIELDS.find(s=>s.id===kiteField);if(!field||!near(p(),field,85)||!canFly()){stopKite();if(field&&near(p(),field,85))issue(tr('Gió hoặc thời tiết đã đổi, thu diều nhé.','The wind or weather changed; kite reeled in.'));}else{flyingLine+=(windLine-flyingLine)*Math.min(1,dt*.8)*Math.max(.2,wind());if(Math.random()<.02)paintKites();}}for(const actor of company){actor.rig.group.visible=Math.hypot(p().x-actor.x,actor.z-p().z)<110;if(actor.rig.group.visible)actor.rig.head.rotation.y=Math.sin(performance.now()*.0007+actor.x)*.12;}
   if(root?.isConnected){const key=[nearest([MARKET],60)?.id,nearest(FISHING_SPOTS,22)?.id,nearest(KITE_FIELDS,85)?.id,nearest(CHECKINS,12)?.id].join('|');if(key!==lastLocationKey){lastLocationKey=key;render();}}
  });
- const poll=setInterval(async()=>{if(game.net?.online){online=true;const r=await game.net.life2();if(r.ok){serverState=r.data;remote=r.data.nearbyKites||[];const c=r.data.cast;if(c&&(!Number.isFinite(now())||Date.parse(c.expires_at)>now())){if(c.spot_id!==cast?.spotId)pull=0;cast={spotId:c.spot_id,biteAt:c.bite_at,expiresAt:c.expires_at};}else cast=null;if(kiteId&&kiteField){const flown=await game.net.life2({action:'kite',item:kiteField,kiteId,line:windLine,requestId:crypto.randomUUID()});if(!flown.ok){stopKite();issue(tr('Không giữ được diều trên trời.','Could not keep the kite flying.'));}}paintKites();if(root?.isConnected)render();}}else if(online){online=false;remote=[];paintKites();render();}},3500);
+ const poll=setInterval(async()=>{if(game.net?.online){online=true;const version=revision;const r=await game.net.life2().catch(()=>({ok:false}));if(r.ok&&version===revision&&!busy){serverState=r.data;remote=r.data.nearbyKites||[];const c=r.data.cast;if(c){selectedBait=c.bait_id||GEAR.bait.id;cast={spotId:c.spot_id,biteAt:c.bite_at,expiresAt:c.expires_at,baitId:c.bait_id,online:true};}else cast=null;paintFishing();if(kiteId&&kiteField){const flown=await game.net.life2({action:'kite',item:kiteField,kiteId,line:windLine,requestId:crypto.randomUUID()});if(!flown.ok){stopKite();issue(tr('Không giữ được diều trên trời.','Could not keep the kite flying.'));}}paintKites();if(root?.isConnected)render();}}else if(online){online=false;remote=[];paintKites();render();}},3500);
  return {destroy(){languageObserver.disconnect();clearInterval(poll);offInteract();offPose();offFrame();game.scene.remove(fishGroup,kiteGroup);for(const actor of company){game.scene.remove(actor.rig.group);actor.rig.mesh.geometry.dispose();}style.remove();}};
 }

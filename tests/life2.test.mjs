@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {FISH,FISHING_SPOTS,KITE_FIELDS,CHECKINS,GEAR,MARKET,FISH_DAILY_CAP,life2Now,castPhase,kiteWeatherOk} from '../js/shared/life2.js';
+import {BAITS,fishingPool,fishingCue,FISH,FISHING_SPOTS,KITE_FIELDS,CHECKINS,GEAR,MARKET,FISH_DAILY_CAP,life2Now,castPhase,kiteWeatherOk} from '../js/shared/life2.js';
 import {isWater} from '../js/terrain.js';
 test('fishing is limited to authored riverbank sites on dry land',()=>{
  assert.deepEqual([...new Set(FISHING_SPOTS.map(p=>p.river))].sort(),['Sông Cấm','Sông Lạch Tray','Sông Tam Bạc']);
@@ -36,4 +36,18 @@ test('kite eligibility ends when afternoon, wind or dry weather ends',()=>{
  assert.equal(kiteWeatherOk(18.1,.4,0),false);
  assert.equal(kiteWeatherOk(16,.1,0),false);
  assert.equal(kiteWeatherOk(16,.4,.3),false);
+});
+test('nibble never overlaps real bite; boundaries follow the authoritative clock',()=>{
+ const cast={biteAt:new Date(10000).toISOString(),expiresAt:new Date(12800).toISOString()};
+ for(const [time,phase] of [[8399,'waiting'],[8400,'nibble'],[9199,'nibble'],[9200,'waiting'],[9999,'waiting'],[10000,'bite'],[12800,'bite'],[12801,'expired']])assert.equal(fishingCue(cast,time),phase);
+ assert.equal(fishingCue(cast,NaN),'unsynced');
+});
+test('both bait and habitat change the authored species pool without new prices',()=>{
+ assert.equal(BAITS.length,2);assert.ok(BAITS.every(b=>b.price===500&&b.vi&&b.en));
+ const ids=(site,bait)=>fishingPool(site,bait).map(f=>f.id);
+ assert.deepEqual(ids('tam_bac_ke_1','life2_bait_grain'),['fish_ca_chep','fish_ca_ro_phi']);
+ assert.deepEqual(ids('cam_ben_1','life2_bait'),['fish_ca_doi','fish_ca_bong']);
+ assert.notDeepEqual(ids('cam_ben_1','life2_bait'),ids('cam_ben_1','life2_bait_grain'));
+ assert.deepEqual(ids('cam_ben_2','life2_bait_grain'),['fish_ca_ro_phi','fish_ca_bong']);
+ assert.notDeepEqual(ids('cam_ben_1','life2_bait_grain'),ids('cam_ben_2','life2_bait_grain'));
 });

@@ -121,13 +121,12 @@ try{
  await a.getByRole('button',{name:'Câu cá',exact:true}).click();
  await transaction(a,a.getByRole('button',{name:/Mua cần ·/}),'buy');
  await a.getByRole('button',{name:/Mua cần ·/}).waitFor({state:'detached'});
- await transaction(a,a.getByRole('button',{name:/Mua 5 mồi ·/}),'buy');
- await a.waitForFunction(()=>document.body.innerText.includes('Cần 1 · Mồi 5'));
+ await transaction(a,a.getByRole('button',{name:/Mua 5 mồi giun ·/}),'buy');
+ await a.waitForFunction(()=>document.querySelector('select option[value="life2_bait"]')?.textContent.includes('5'));
  await close(a);await relocate([0],FISHING_SPOTS[0]);await phone(a,'activities',{activity:'thu-vui'});
  const cast=await transaction(a,a.getByRole('button',{name:'Thả mồi',exact:true}),'cast');
- await a.locator('.life2-bob').filter({hasText:'Phao nhấp nháy! Giật ngay!'}).waitFor();
- await a.getByRole('button',{name:'Canh giật',exact:true}).click();
- const catchResult=await transaction(a,a.getByRole('button',{name:'Kéo dây',exact:true}),'reel');assert.equal(catchResult.caught,true);
+ await a.locator('.life2-bob[data-phase="bite"]').waitFor();
+ const catchResult=await transaction(a,a.getByRole('button',{name:'Giật cần',exact:true}),'reel');assert.equal(catchResult.caught,true);
  assert.equal((await db.one('SELECT quantity FROM game.life2_items WHERE account_id=$1 AND item_id=$2',[id,catchResult.fishId])).quantity,1);
  await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});
  const sold=await transaction(a,a.getByRole('button',{name:/^Bán /}),'sell');assert.ok(sold.earned>0);
