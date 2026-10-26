@@ -11,7 +11,7 @@ import {Client,post,joinTicket,sleep} from '../../../server/test/core_util.mjs';
 import {S2C} from '../../../js/shared/protocol.js';
 import {POLICY_VERSION} from '../../../js/shared/policy.js';
 
-const root=path.resolve('.'),out=path.resolve('phaseD/c2/g5-e2e-evidence'),scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-g5-e2e-')),project=`hp-g5-e2e-${process.pid}`,image=process.env.GROUP_E2E_IMAGE||'hp-g5-e2e:local';
+const root=path.resolve('.'),out=path.resolve('phaseD/c2/g5-e2e-evidence'),control=path.join(out,'movement-control.json'),scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-g5-e2e-')),project=`hp-g5-e2e-${process.pid}`,image=process.env.GROUP_E2E_IMAGE||'hp-g5-e2e:local';
 fs.mkdirSync(out,{recursive:true});const compose=path.join(scratch,'compose.json'),clients=[],heartbeat=[],result={started:new Date().toISOString(),project,capacity:100,ports:{game:11980,static:11982,db:11984},checks:{}};let db;
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:600000});if(r.status!==0)throw new Error(r.error?.message||r.stderr||`docker ${args.join(' ')} failed`);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
@@ -35,7 +35,12 @@ try{
   const club=crypto.randomUUID();await db.query("INSERT INTO game.clubs(id,name,badge) VALUES($1,'E2E Hội','{}')",[club]);
   const roles=['trade','drive','craft','social'];for(let i=0;i<4;i++){const id=tokens[i].account.id;await db.query("UPDATE game.accounts SET created_at=now()-interval '30 days',trust_since=now()-interval '30 days',play_seconds=10800,last_play_at=now() WHERE id=$1",[id]);await db.query("INSERT INTO game.talent_accounts(account_id) VALUES($1) ON CONFLICT DO NOTHING",[id]);for(const role of [roles[i]])for(let n=1;n<=3;n++)await db.query('INSERT INTO game.talent_nodes(account_id,node_id,learned_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,`${role}.t${n}`,Date.now()]);await db.query("INSERT INTO player_quan(account_id,name,zone,x,z,dish_id,ingredients) VALUES($1,$2,'e2e',0,0,'dish_e2e',80) ON CONFLICT(account_id) DO UPDATE SET ingredients=80",[id,`E2E${i}`]);await db.query('INSERT INTO game.club_members(account_id,club_id,role,joined_at) VALUES($1,$2,\'member\',now()-interval \'30 days\') ON CONFLICT DO NOTHING',[id,club]);}
   result.checks.fixtureAccounts={count:tokens.length,roles};
-  for(let i=0;i<4;i++){const j=await joinTicket({game},tokens[i].accessToken);if(j.status!==200)throw Error(`join ${i}: ${JSON.stringify(j.body)}`);const c=await Client.open(game.replace('http:','ws:')+'/play');clients.push(c);c.hello(j.body.ticket);await c.op(S2C.WELCOME);await c.op(S2C.WORLD);c.ready();c.state({x:0,z:0,epoch:0});heartbeat.push(setInterval(()=>{try{c.state({x:0,z:0,epoch:0});}catch{}},500));}result.checks.fourSessions=true;
+  const positions=Array.from({length:4},()=>({x:0,z:0,mode:0}));let desired=positions.map(p=>({...p}));
+  for(let i=0;i<4;i++){const j=await joinTicket({game},tokens[i].accessToken);if(j.status!==200)throw Error(`join ${i}: ${JSON.stringify(j.body)}`);const c=await Client.open(game.replace('http:','ws:')+'/play');clients.push(c);c.hello(j.body.ticket);await c.op(S2C.WELCOME);await c.op(S2C.WORLD);c.ready();c.state({x:0,z:0,epoch:0,mode:0});}
+  const driveTimer=setInterval(()=>{try{if(fs.existsSync(control)){const ctl=JSON.parse(fs.readFileSync(control,'utf8'));if(Array.isArray(ctl.targets)&&ctl.targets.length===4)desired=ctl.targets.map(p=>({x:Number(p.x),z:Number(p.z),mode:Number(p.mode)||0}));}
+    for(let i=0;i<4;i++){const p=positions[i],d=desired[i],dt=.25,max=(d.mode===4?16.7:7)*dt,dx=d.x-p.x,dz=d.z-p.z,len=Math.hypot(dx,dz);if(len>0){const k=Math.min(1,max/len);p.x+=dx*k;p.z+=dz*k;}p.mode=d.mode;clients[i].state({x:p.x,z:p.z,epoch:0,mode:p.mode});}
+    fs.writeFileSync(control,JSON.stringify({targets:desired,positions}));}catch{}}
+  ,250);heartbeat.push(driveTimer);result.checks.fourSessions=true;
   const fixture={started:result.started,game,page:'http://127.0.0.1:11982',tokens,out};fs.writeFileSync(path.join(scratch,'browser.json'),JSON.stringify(fixture));
   const r=spawnSync(process.execPath,['tools/qa/group_e2e/browser.mjs',path.join(scratch,'browser.json')],{env:{...process.env,HPW_FUNCTIONAL_ONLY:'1'},stdio:'inherit',windowsHide:true,timeout:900000});result.browserExit=r.status;result.browserSignal=r.signal;try{result.browser=JSON.parse(fs.readFileSync(path.join(out,'browser-summary.json'),'utf8'));}catch{}
   if(r.status!==0)result.checks.browserError=true;

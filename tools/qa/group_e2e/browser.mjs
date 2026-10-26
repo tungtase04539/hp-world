@@ -5,7 +5,7 @@ import {PW_URL} from '../pw.mjs';
 import {acquireGpu, gpuChromeArgs} from '../gpulock.mjs';
 
 const fixture=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-const out=path.resolve(fixture.out), results=[], pages=[];
+const out=path.resolve(fixture.out),control=path.join(out,'movement-control.json'), results=[], pages=[];
 fs.mkdirSync(out,{recursive:true});
 const save=()=>fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify({started:fixture.started,results},null,2));
 // The production command always uses gpulock. A CPU-only smoke escape hatch is
@@ -38,6 +38,13 @@ async function command(i,kind,extra){
   results[i].commands??=[];results[i].commands.push({kind,request:body,response});save();return response;
 }
 function record(stage,value){fixture.checks??={};fixture.checks[stage]=value;save();}
+async function moveAll(targets){
+  fs.writeFileSync(control,JSON.stringify({targets}));
+  const deadline=Date.now()+180000;
+  while(Date.now()<deadline){await waitMs(500);try{const state=JSON.parse(fs.readFileSync(control,'utf8')),p=state.positions;if(Array.isArray(p)&&p.length===4&&targets.every((t,i)=>Math.hypot(Number(p[i].x)-t.x,Number(p[i].z)-t.z)<3))return;}catch{} }
+  throw Error('movement timeout');
+}
+const stay=(x,z,mode=0)=>({x,z,mode});
 try{
   const {chromium}=await import(PW_URL);
   browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11',...(process.env.GROUP_E2E_SKIP_GPU==='1'?['--disable-gpu']:['--enable-gpu','--ignore-gpu-blocklist','--enable-unsafe-swiftshader=false',...gpuChromeArgs()]),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
@@ -87,13 +94,17 @@ try{
     ready.push({client:0,response:await command(0,'group_action',{instanceId,actionId:'ready',payload:{optionId:'full'}})});
     for(const i of [1,2,3])ready.push({client:i,response:await command(i,'group_action',{instanceId,actionId:'ready',payload:{}})});
     record('ready',ready);
-    const steps=[
-      {client:0,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4}},
-      {client:1,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'dinner-kitchen'}},
-      {client:2,actionId:'perform',payload:{stepId:'mission.dinner.step.3',optionId:'cook',quantity:4}},
-      {client:3,actionId:'perform',payload:{stepId:'mission.dinner.step.4',optionId:'seat',quantity:4}},
-    ];
-    const stepResults=[];for(const s of steps)stepResults.push({...s,response:await command(s.client,'group_action',{instanceId,actionId:s.actionId,payload:s.payload})});
+    const station={x:635,z:172},kitchen={x:-1060,z:210};
+    await moveAll([stay(station.x,station.z),stay(station.x,station.z),stay(station.x,station.z),stay(station.x,station.z)]);
+    const stepResults=[];
+    stepResults.push({client:0,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4},response:await command(0,'group_action',{instanceId,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4}})});
+    stepResults.push({client:1,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'station'},response:await command(1,'group_action',{instanceId,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'station'}})});
+    await moveAll([stay(station.x,station.z),stay(kitchen.x,kitchen.z,4),stay(station.x,station.z),stay(station.x,station.z)]);
+    stepResults.push({client:1,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'kitchen'},response:await command(1,'group_action',{instanceId,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'kitchen'}})});
+    await moveAll([stay(station.x,station.z),stay(kitchen.x,kitchen.z,4),stay(kitchen.x,kitchen.z),stay(kitchen.x,kitchen.z)]);
+    const craftPayloads=['begin','prepare','cook','plate','serve'];for(const optionId of craftPayloads){if(optionId!=='begin')await waitMs(3000);stepResults.push({client:2,actionId:'perform',payload:{stepId:'mission.dinner.step.3',optionId,quantity:4},response:await command(2,'group_action',{instanceId,actionId:'perform',payload:{stepId:'mission.dinner.step.3',optionId,quantity:4}})});}
+    const socialPayloads=['begin','guest.1','guest.2','guest.3','guest.4'];for(const optionId of socialPayloads){if(optionId!=='begin')await waitMs(3000);stepResults.push({client:3,actionId:'perform',payload:{stepId:'mission.dinner.step.4',optionId,quantity:4},response:await command(3,'group_action',{instanceId,actionId:'perform',payload:{stepId:'mission.dinner.step.4',optionId,quantity:4}})});
+    }
     record('fourSteps',stepResults);
     const finish=await command(0,'group_action',{instanceId,actionId:'finish',payload:{}});record('finishAttempt',finish);
     let retry;for(let n=0;n<12;n++){retry=await api(pages[0].page,fixture.tokens[0].accessToken,'GET','/v1/talents/groups');if(retry.status!==429)break;await waitMs(Math.max(550,Number(retry.body?.retryAfterMs)||0));}record('resumeRead',retry);
