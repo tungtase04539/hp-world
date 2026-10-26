@@ -1921,7 +1921,7 @@ function build(deps) {
           method:body?'POST':'GET', headers:{authorization:'Bearer '+token,'content-type':'application/json'},
           ...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000),
         });
-        return {...await r.json(),ok:r.ok};
+        return {...await r.json(),ok:r.ok,status:r.status};
       } catch { return {ok:false,error:'network'}; }
     },
     async demo(path, method = 'GET', body) {

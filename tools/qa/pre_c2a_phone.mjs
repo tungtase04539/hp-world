@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { openGame } from './launch.mjs';
-const out='C:/Users/Admin/hp-world-work/phaseD/c2/pre-c2a-evidence';
+const out=process.env.HPW_PHONE_OUT||'C:/Users/Admin/hp-world-work/phaseD/c2/pre-c2a-evidence';
 const checks=[];
 const g=await openGame({port:10200,quality:'lite',viewport:{width:390,height:844},mobile:true,captureNetwork:true});
 try{
