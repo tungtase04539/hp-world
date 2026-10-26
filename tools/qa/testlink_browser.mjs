@@ -31,7 +31,8 @@ try {
     await p.locator('.pc-entry button[type=submit]').click();
     console.log('Submitted guest ' + (i + 1));
     await p.waitForFunction(() => !!window.__hp, null, { timeout: 120000 });
-    await p.evaluate(() => { document.querySelector('#appearanceChoice [data-gender=male]')?.click(); document.querySelector('#startBtn')?.click(); });
+    // The public brand flow starts the game itself after boot-ready. Clicking
+    // startBtn here races that gesture and creates duplicate refresh requests.
     await p.waitForFunction(() => window.__hp?.net?.status().conn === 'live', null, { timeout: 60000 });
     console.log('Live guest ' + (i + 1));
     Object.assign(row, await p.evaluate(() => ({ tier: __hp.tier, gpu: __hp.gpu, status: __hp.net.status() })));
@@ -45,15 +46,15 @@ try {
   for (const p of pages.slice(1)) await p.waitForFunction(() => __hp.net.chatLines().some(l => l.text.includes('Xin chào!')), null, { timeout: 15000 });
   result.nearbyChat = { sent: true, receivers: 2 };
   for (const [i, p] of pages.entries()) {
-    await p.evaluate(async () => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); (await import('./js/phone/registry.js')).openPhone('map'); });
-    await p.waitForFunction(() => document.querySelector('#phone')?.classList.contains('open') || document.querySelector('#phone')?.getAttribute('aria-hidden') === 'false' || document.querySelector('#phone')?.offsetHeight > 100);
+    await p.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+    await p.locator('#phoneLauncher').click();
+    await p.locator('#phone').waitFor({ state: 'visible' });
     result.clients[i].phone = true;
     await p.screenshot({ path: path.join(out, `phone-${i + 1}.png`) });
   }
   await pages[0].reload();
   await pages[0].locator('#brandPlay').click();
   await pages[0].waitForFunction(() => !!window.__hp, null, { timeout: 120000 });
-  await pages[0].evaluate(() => document.querySelector('#startBtn')?.click());
   await pages[0].waitForFunction(() => window.__hp?.net?.status().conn === 'live', null, { timeout: 60000 });
   result.reloadGuest = true;
   for (const row of result.clients) { assert.deepEqual(row.errors, []); assert.deepEqual(row.forbiddenRequests, []); }
