@@ -18,7 +18,11 @@ test('quest3 command boundary, durable progression and authenticated API', async
   const store = createQuest3Store(db), content = await loadQuest3Content();
   let clock = 1800000000000;
   const config = { enabled: true, intentRate: 10 };
-  for (const entry of content.main.quests) entry.status='reviewed';
+  // Keep this generic visibility fixture independent of which approved
+  // families have been published live in the shipped day-one catalog.
+  for (const family of ['main', 'side', 'daily', 'weekly', 'season']) {
+    for (const entry of content[family].quests) entry.status='reviewed';
+  }
   const q = genericQuest();
   // This fixture exercises the generic observe contract, independent of the
   // story conversation adapter tested in quest3_story_runtime.test.js.
