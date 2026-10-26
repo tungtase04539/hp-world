@@ -993,12 +993,28 @@ export function createTraffic(scene, world, opts = {}) {
     const revision=opts.roadRevision?.();
     if(opts.residentRoads&&revision!==roadRevision&&now-lastRoadBuild>=1000){
       const next=buildRoadGraph(opts.residentRoads(),{radius:Infinity,margin:0,groundLevel:2+ROAD_TOP});
-      for(const a of agents.slice())removeAgent(a);
+      // Exact directed geometry + lane rules only: changed/split edges must respawn.
+      // Never carry a junction reservation across a rebuilt control graph.
+      const edgeKey=e=>JSON.stringify([e.osmId,e.c,e.hw,e.sw,e.kind,e.traffic,e.xs,e.zs,e.ys]);
+      const byKey=new Map();
+      next.edges.forEach((e,i)=>{const k=edgeKey(e);byKey.set(k,byKey.has(k)?-1:i);});
+      const remap=edges.map(e=>byKey.get(edgeKey(e))??-1);
+      for(const a of agents.slice()){
+        const refs=[a.e,a.prev?.e,a.next?.e].filter(i=>i!=null);
+        if(refs.some(i=>remap[i]<0)||a.movement?.active||a.crossing||!canOccupy(a.x,a.z)){
+          removeAgent(a);continue;
+        }
+        a.e=remap[a.e];
+        if(a.prev)a.prev={...a.prev,e:remap[a.prev.e]};
+        if(a.next)a.next={...a.next,e:remap[a.next.e]};
+        a.controlPassed=null;a.amberStop=null;a.movement=null;
+        a.stopAt=Infinity;a.stopDistance=Infinity;
+      }
       G=next;({nodes,edges}=G);junctionControl=createJunctionControl(G,world.roadNet);
       nodeIn=nodes.map(()=>true);
       for(const e of edges){e.elev=e.kind==='span'||e.kind==='ramp';if(e.elev){if(!e.traffic)e.oneway=1;e.partner=0;}}
       for(const key of Object.keys(parkStats))parkStats[key]=0;
-      indexParked(parked);rebuildHash();bubAt=-1e9;bubX=bubZ=1e9;
+      indexParked(parked);rebuildHash();bubAt=-1e9;lastHash=-Infinity;
       roadRevision=revision;lastRoadBuild=now;
     }
     // Eviction takes effect immediately, including during the rebuild debounce.
