@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import {PW_URL} from './pw.mjs';
 import {gpuChromeArgs} from './gpulock.mjs';
 // UI boundary fixture only. No online mission, reward or performance claim.
-const out='C:/Users/Admin/hp-world-work/phaseD/talent/impl/GROUP/evidence';
+const out=process.env.TAL_GROUP_QA_OUT||'C:/Users/Admin/hp-world-work/phaseD/talent/impl/GROUP/evidence';
+fs.mkdirSync(out,{recursive:true});
 const {chromium}=await import(PW_URL);
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11',...gpuChromeArgs()]});
 const errors=[];
 try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await page.goto('http://127.0.0.1:10450/tools/qa/tal_group_session.html');
+  await page.goto(`http://127.0.0.1:${process.env.TAL_GROUP_QA_PORT||10450}/tools/qa/tal_group_session.html`);
   const checks=await page.evaluate(async()=>{
     const {mountGroupSession}=await import('/js/talent/group/view.js');
     const box=document.querySelector('#preview'),ids=[1,2,3,4].map(n=>`00000000-0000-4000-8000-00000000000${n}`);
@@ -26,9 +27,10 @@ try {
     panel=mountGroupSession(box,{instance:{...instance,state:'active',nextStepId:null},accountId:ids[0],solo:true});
     const soloDisabled=[...box.querySelectorAll('button')].every(b=>b.disabled);panel.destroy();
     const photo={...instance,definitionId:'river_guests',state:'active',members:[{accountId:ids[0],roleId:'arts'}],nextStepId:'mission.river_guests.step.4',nextRoleId:'arts'};
-    panel=mountGroupSession(box,{instance:photo,accountId:ids[0],selectPhoto:async options=>{assert.equal(options.instanceId,photo.id);assert.equal(typeof options.captureId,'string');return `photo:${ids[0]}`;},sendIntent:async(kind,payload)=>{calls.push({kind,payload});return {ok:true,result:{stepProgress:{captureId:'capture-ticket'}}};}});
+    let selectedCapture;
+    panel=mountGroupSession(box,{instance:photo,accountId:ids[0],selectPhoto:async options=>{selectedCapture=options;return `photo:${ids[0]}`;},sendIntent:async(kind,payload)=>{calls.push({kind,payload});return {ok:true,result:{stepProgress:{captureId:'capture-ticket'}}};}});
     [...box.querySelectorAll('button')].find(b=>b.textContent==='Bắt tay làm').click();
-    await Promise.resolve();await Promise.resolve();await Promise.resolve();
+    await new Promise(resolve=>setTimeout(resolve,0));
     const photoId=calls.at(-1)?.payload.payload?.photoId,photoTicket=calls.at(-2)?.payload.payload?.optionId;panel.destroy();
     const checkpoint={...instance,definitionId:'river_guests',state:'active',members:[{accountId:ids[0],roleId:'river'}],nextStepId:'mission.river_guests.step.1',nextRoleId:'river',stepPlan:{route:[{id:'river.depart'}]},stepProgress:{nextTarget:{id:'river.depart'}}};
     panel=mountGroupSession(box,{instance:checkpoint,accountId:ids[0],sendIntent:async(kind,payload)=>{calls.push({kind,payload});return {ok:true};}});
@@ -39,8 +41,8 @@ try {
     [...box.querySelectorAll('button')].find(b=>b.textContent==='Bắt tay làm').click();await Promise.resolve();
     const actPayload=calls.at(-1)?.payload.payload;panel.destroy();
     let handled=0;
-    panel=mountGroupSession(box,{instance:photo,accountId:ids[0],selectPhoto:async()=>{throw Error('picker cancelled');},onError:()=>handled++});
-    [...box.querySelectorAll('button')].find(b=>b.textContent==='Bắt tay làm').click();await Promise.resolve();await Promise.resolve();
+    panel=mountGroupSession(box,{instance:photo,accountId:ids[0],sendIntent:async()=>({ok:true,result:{stepProgress:{captureId:'capture-ticket'}}}),selectPhoto:async()=>{throw Error('picker cancelled');},onError:()=>handled++});
+    [...box.querySelectorAll('button')].find(b=>b.textContent==='Bắt tay làm').click();await new Promise(resolve=>setTimeout(resolve,0));
     panel.destroy();
     const replace={...instance,state:'active',replacementUntil:Date.now()+60000,members:members.map((m,i)=>({...m,leftAt:i===1?1:null}))};
     panel=mountGroupSession(box,{instance:replace,accountId:'00000000-0000-4000-8000-000000000005',sendIntent:async(kind,payload)=>{calls.push({kind,payload});return {ok:true};}});
@@ -51,9 +53,10 @@ try {
     const translatedError=box.querySelector('[role="status"]').textContent.includes('chưa đủ điều kiện');panel.destroy();
     window.__groupUiTest={panel:mountGroupSession(box,{instance,accountId:ids[0],solo:true})};
     const touchTargets=[...box.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=52);
-    return {testOnly:true,during,pendingDisabled,authoritativeOnly,afterDestroy,soloDisabled,photoId,photoTicket,checkpointTarget,actOption:actPayload?.optionId,actTarget:actPayload?.targetId,handled,replacementJoin,translatedError,touchTargets,readyKind:calls[0]?.kind,readyAction:calls[0]?.payload.actionId};
+    return {testOnly:true,during,pendingDisabled,authoritativeOnly,afterDestroy,soloDisabled,photoId,photoTicket,selectedCapture,checkpointTarget,actOption:actPayload?.optionId,actTarget:actPayload?.targetId,handled,replacementJoin,translatedError,touchTargets,readyKind:calls[0]?.kind,readyAction:calls[0]?.payload.actionId};
   });
   assert.equal(checks.during,1);assert.equal(checks.pendingDisabled,true);assert.equal(checks.authoritativeOnly,true);assert.equal(checks.afterDestroy,1);assert.equal(checks.soloDisabled,true);assert.equal(checks.handled,1);assert.equal(checks.readyKind,'group_action');assert.equal(checks.readyAction,'ready');assert.equal(checks.replacementJoin,true);assert.equal(checks.translatedError,true);assert.equal(checks.touchTargets,true);assert.equal(checks.photoTicket,'capture');assert.equal(checks.checkpointTarget,'river.depart');assert.equal(checks.actOption,'prepare');assert.equal(checks.actTarget,'kitchen');assert.ok(checks.photoId?.startsWith('photo:'));
+  assert.equal(checks.selectedCapture?.instanceId,'00000000-0000-4000-8000-000000000099');assert.equal(checks.selectedCapture?.captureId,'capture-ticket');
   await page.screenshot({path:`${out}/session-ui-vi-mobile.png`,fullPage:true});
   const result={checks,errors,scope:'testOnly session UI; no real online mission/receipt/reward/performance'};
   fs.writeFileSync(`${out}/session-ui.json`,JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));assert.deepEqual(errors,[]);
