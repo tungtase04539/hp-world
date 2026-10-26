@@ -16,8 +16,8 @@ test('split shifts, overnight and explicit feature gates are half-open', () => {
   assert.equal(shiftOpen([[0, 24]], NaN), false);
 });
 test('LOD hysteresis prevents boundary oscillation and tier 0 culls sooner', () => {
-  assert.equal(chooseLOD(19, 'near', 2), 'near');
-  assert.equal(chooseLOD(19, 'mid', 2), 'mid');
+  assert.equal(chooseLOD(29, 'near', 2), 'near');
+  assert.equal(chooseLOD(29, 'mid', 2), 'mid');
   assert.equal(chooseLOD(90, 'far', 0), 'hidden');
   assert.equal(chooseLOD(90, 'far', 2), 'far');
 });
@@ -56,4 +56,22 @@ test('occupational activity routes certify every segment and sample continuous d
  assert.deepEqual(activityPoint(route,route.total),start);
  const blocked=activityLoop({x:0,z:0},0,(x,z)=>Math.hypot(x,z)<1);assert.equal(blocked,null);
  const half=activityLoop({x:0,z:0},0,(x,z)=>x>=-.001);assert.ok(half);assert.ok(half.points.every(p=>p.x>=-.001));
+});
+
+test('authored residents keep stable identities while morning and evening have more walkers than overnight',async()=>{
+ const {authoredShift}=await import('../js/npc4_policy.js');
+ const count=hour=>Array.from({length:1000},(_,i)=>authoredShift('walk',hour,i)).filter(Boolean).length;
+ assert.ok(count(7)>count(13));
+ assert.ok(count(19)>count(13));
+ assert.ok(count(13)>count(2));
+ assert.equal(authoredShift('sit',19,42),authoredShift('sit',19,42));
+});
+
+test('new story residents receive age and gender appropriate bases without a catalog preset',async()=>{
+ const {storyBase}=await import('../js/npc4_policy.js');
+ assert.equal(storyBase({ageBand:'teen',gender:'female'}),'P8');
+ assert.equal(storyBase({ageBand:'teen',gender:'male'}),'P5');
+ assert.equal(storyBase({ageBand:'elder',gender:'female'}),'P7');
+ assert.equal(storyBase({role:'port worker',gender:'male'}),'P3');
+ assert.equal(storyBase({gender:'female'},7),storyBase({gender:'female'},7));
 });

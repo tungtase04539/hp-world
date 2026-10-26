@@ -206,10 +206,15 @@ export function createTraffic(scene, world, opts = {}) {
     if (g.walk) { g.geo.setAttribute('aPhase', s.ph); g.geo.setAttribute('aWalk', s.wk); }
   }
   for (const [k, w] of BIKE_KINDS) makeGroup('bike_' + k, shared('ride_' + k, () => motorbikeGeometry(k, { rider: 'ride' })), Math.ceil(CAP.bike * Math.min(1, w * 1.6)), vehMat, false);
+  // N4 riders use the same vehicle matrices with a rider-free body. Keep the
+  // original groups ready so a failed asset load can restore them immediately.
+  if (opts.riderSkin) for (const [k, w] of BIKE_KINDS)
+    makeGroup('bike_skin_' + k, shared('ride_bare_' + k, () => motorbikeGeometry(k, { rider: 'none' })), Math.ceil(CAP.bike * Math.min(1, w * 1.6)), vehMat, false);
   for (const [k, w] of CAR_KINDS) makeGroup('car_' + k, shared('car_' + k, () => carGeometry(k)), Math.ceil(CAP.car * Math.min(1, w * 1.8)), vehMat, false);
   makeGroup('walk_ped', shared('ped', pedestrianGeometry), CAP.walk, walkMat, true);
   // LOD xa: CHUNG cho mọi kiểu xe máy / ô tô (tác tử ghi vào nhóm gần HOẶC nhóm xa theo khoảng cách mỗi khung)
   makeGroup('bike_far', shared('ride_far', motorbikeFarGeometry), CAP.bike, vehMat, false);
+  if (opts.riderSkin) makeGroup('bike_skin_far', shared('ride_far_bare', () => motorbikeFarGeometry({ rider: false })), CAP.bike, vehMat, false);
   makeGroup('car_far', shared('car_far', carFarGeometry), CAP.car, vehMat, false);
   // BÓNG TIẾP ĐẤT mềm: MỘT InstancedMesh trong suốt cho mọi tác tử (trước: 8 mesh bóng, mỗi nhóm 1) — đĩa đơn vị,
   // ma trận instance mang sẵn scale (rx, 1, rz) theo kiểu + độ đậm aShA; bộ đệm xen kẽ riêng (stride 17) × 3 bản xoay vòng.
@@ -898,6 +903,7 @@ export function createTraffic(scene, world, opts = {}) {
 
   const DRAW_R2 = DRAW_R * DRAW_R, LOD_HYST = 5;
   const gBikeFar = groups.bike_far, gCarFar = groups.car_far;
+  let riderSkin = !!opts.riderSkin;
   // Ghi instance: mỗi tác tử trong bán kính vẽ → nhóm GẦN của kiểu nó hoặc nhóm XA (LOD) theo khoảng cách; mỗi nhóm
   // ghi vào bản đệm khung N−2 của nó (xem STRIDE/NSET) — 1 lần tải/nhóm/khung. Bóng tiếp đất: 1 bộ đệm chung.
   // LOD gần/xa theo khoảng cách tới CAMERA (cx, cz), KHÔNG tới người chơi: camera LITE lùi tới CAM_MAX 36 m > NEAR_BIKE
@@ -923,13 +929,15 @@ export function createTraffic(scene, world, opts = {}) {
         const lim = (a.type === 'bike' ? NEAR_BIKE : NEAR_CAR) - (a.far ? LOD_HYST : 0);
         a.far = (a.x - cx) * (a.x - cx) + (a.z - cz) * (a.z - cz) > lim * lim;
       }
-      if (a.type === 'bike' && a.far) g = gBikeFar;
+      if (a.type === 'bike' && a.far) g = riderSkin && a.npc4Skinned ? groups.bike_skin_far : gBikeFar;
+      else if (a.type === 'bike' && riderSkin && a.npc4Skinned) g = groups['bike_skin_' + a.kind];
       else if (a.type === 'car' && a.far) { g = gCarFar; const f = CAR_FAR_SCALE[a.kind]; sx = f[2]; sy = f[1]; sz = f[0]; }
       else if (a.type === 'walk') {
         sx = sy = sz = a.sc || 1;
         a.wph = ((a.wph ?? a.phase ?? 0) + dt * (a.v > 0.05 ? a.v * 4.5 / sx : 0)) % 6.2832;   // nhịp bước (rad/s) ∝ tốc độ / chiều dài chân
         const wt = Math.min(1, Math.max(0, (a.v - 0.05) / 0.55));
         a.wamp = (a.wamp ?? wt) + (wt - (a.wamp ?? wt)) * Math.min(1, dt * 5);
+        if (riderSkin) continue; // NPC4 renders this same D16 agent and its zebra/signal path.
       }
       const arr = g.arr, o = g.n * STRIDE;
       const ch = Math.cos(a.h), shh = Math.sin(a.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
@@ -1136,10 +1144,17 @@ export function createTraffic(scene, world, opts = {}) {
     },
     setWalkCap(value) {
       walkCap = Number.isFinite(value) ? Math.max(0, Math.min(CAP.walk, value | 0)) : CAP.walk;
-      if (!walkCap) { for (const a of [...agents]) if (a.type === 'walk') removeAgent(a); }
+      const walkers=agents.filter(a=>a.type==='walk');
+      if(walkers.length>walkCap){walkers.sort((a,b)=>Math.hypot(a.x-bubX,a.z-bubZ)-Math.hypot(b.x-bubX,b.z-bubZ));
+        for(const a of walkers.slice(walkCap))removeAgent(a);}
       else if (Math.hypot(bubX, bubZ) < PLAY_R) { refreshBubble(bubX, bubZ); rebuildHash(); fill(bubX, bubZ, SPAWN_NEAR); }
       bubAt = -1e9;
       return walkCap;
+    },
+    setRiderSkin(value) {
+      riderSkin = !!value && !!opts.riderSkin;
+      if (!riderSkin) for (const a of agents) a.npc4Skinned = false;
+      return riderSkin;
     },
     update, graph: G, junctionControl, pushOut, setEnabled, setNight, check, agents, parkStats, levelStats,   // agents: chỉ để chẩn đoán (tool/test), không sửa từ ngoài
     stats: () => ({ ...stats, groups: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, g.list.length])) }),

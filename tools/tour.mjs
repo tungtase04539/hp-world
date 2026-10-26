@@ -18,7 +18,7 @@ if (g.hpReadyMs) {
   await g.pg.waitForTimeout(3000);
   await g.cleanUI();
   // --- chọn điểm đứng (trong trang: cần scene thật để bắn tia) ---
-  stops = await g.pg.evaluate(async () => {
+  stops = await g.pg.evaluate(async (maxCandidates) => {
     const hp = window.__hp, THREE = hp.THREE;
     const { LANDMARKS } = await import('./js/landmarks.js');
     const { PANO_CAM } = await import('./js/panoclear.js');
@@ -27,7 +27,7 @@ if (g.hpReadyMs) {
     const R = hp.PLAY_RADIUS - 2;
     const POLY_KEY = { station: 'station_bldg' };
     const rc = new THREE.Raycaster(); rc.camera = hp.camera;
-    const targets = hp.scene.children.filter((o) => o.visible && !/^(ground|water|sky|traffic_)/.test(o.name) && !o.isLight && !o.isSprite);
+    const targets = hp.scene.children.filter((o) => o.visible && !/^(ground|water|sky|traffic_|npc4_|props_people)/.test(o.name) && !o.isLight && !o.isSprite);
     const out = [];
     for (const lm of LANDMARKS) {
       if (Math.hypot(lm.x, lm.z) > R) continue;
@@ -112,7 +112,7 @@ if (g.hpReadyMs) {
         return { lens: union(lensIv, -hfov / 2, hfov / 2) / hfov, occ: union(occIv, -al, al) / (2 * al) };
       };
       let best = null, tested = 0, first = null;
-      for (const c of cands.slice(0, 60)) {
+      for (const c of cands.slice(0, maxCandidates)) {
         const ey = hp.gh(c.x, c.z) + 2.2;
         const ty = hp.gh(C[0], C[1]) + Math.min(8, 2 + rad * 0.15);
         const o = new THREE.Vector3(c.x, ey, c.z), t = new THREE.Vector3(C[0], ty, C[1]);
@@ -145,7 +145,7 @@ if (g.hpReadyMs) {
       out.push({ name: lm.id, x: best.x, z: best.z, yaw, pitch: -0.04, dist: 0.1, tod: 0.38, d: Math.round(best.d), clear: best.clear, side: best.side, lens: best.lens, occ: best.occ, up: best.up, nTrees: trees.length, first, hit: best.hit || '', tested });
     }
     return out;
-  });
+  }, Math.max(1,Math.min(60,+A.get('candidates','60'))));
   const sq = await g.pg.evaluate(async () => (await import('./js/mapdata.js')).EXTRAS.square);
   const opera = await g.pg.evaluate(async () => (await import('./js/mapdata.js')).LM.opera);
   stops.push({ name: 'traffic_junction', x: -20, z: 162, yaw: 1.2, pitch: 0.09, dist: 9, tod: 0.38 });
