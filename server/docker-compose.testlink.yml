@@ -1,0 +1,122 @@
+name: hp-testlink
+x-game: &game
+  image: hp-testlink:local
+  build:
+    context: ..
+    dockerfile: server/Dockerfile
+    args:
+      HPMP_BUILD: ${HP_TESTLINK_BUILD:?set the tested source commit}
+  env_file: ["${HP_TESTLINK_PRIVATE_DIR:?private local runtime directory}/runtime.env"]
+  environment: &environment
+    NODE_ENV: production
+    HP_TESTLINK: local-only
+    GAME_HOST: 0.0.0.0
+    GAME_PORT: '9100'
+    ADMIN_HOST: 127.0.0.1
+    ADMIN_PORT: '9101'
+    DB_DRIVER: pg
+    DB_SCHEMA: game
+    DB_MIGRATE: 'false'
+    DB_POOL_MAX: '12'
+    DATA_DIR: /data
+    CAPACITY: '100'
+    DEMO_PUBLIC: 'true'
+    INVITE_REQUIRED: 'false'
+    REGISTER_PER_IP_DAY: '100'
+    WS_PER_IP: '120'
+    TRUST_PROXY: cloudflare
+    ALLOWED_ORIGINS: http://127.0.0.1:12040,https://phocang.app
+    PUBLIC_HTTP_URL: http://127.0.0.1:12041
+    PUBLIC_WS_URL: wss://play.phocang.app/play
+    QUEST3_ENABLED: 'true'
+    LIFE_ENABLED: 'true'
+    HP_VOICE_ENABLED: 'true'
+    HP_VOICE_LOCAL_TEST: 'false'
+    HP_VOICE_CREDENTIALS: /run/secrets/hp_voice_realtime.json
+    SUPABASE_CONFIG_FILE: /run/secrets/testlink_supabase.json
+    HP_PLATFORM_VAPID_FILE: /data/platform_vapid.json
+    LOG_LEVEL: warn
+  volumes:
+    - gamedata:/data
+    - ./ops/testlink-main.mjs:/app/server/ops/testlink-main.mjs:ro
+    - ${HP_TESTLINK_PRIVATE_DIR}/identity.json:/run/secrets/testlink_identity.json:ro
+    - ${HP_TESTLINK_PRIVATE_DIR}/supabase.json:/run/secrets/testlink_supabase.json:ro
+  read_only: true
+  tmpfs: [/tmp:size=64m]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  init: true
+  mem_limit: 2g
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: '3'}
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: hp_testlink
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ${HP_TESTLINK_PRIVATE_DIR}/db_password.txt:/run/secrets/db_password:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d hp_testlink]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    networks: [backend]
+  migrate:
+    <<: *game
+    command: [node, /app/server/ops/testlink-main.mjs, --migrate]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [backend]
+  game:
+    <<: *game
+    command: [node, /app/server/ops/testlink-main.mjs]
+    ports: [127.0.0.1:12041:9100]
+    secrets: [hp_voice_realtime]
+    depends_on:
+      db: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    networks: [backend, edge]
+    restart: unless-stopped
+    stop_grace_period: 45s
+  web:
+    image: node:24-trixie-slim
+    user: node
+    command: [node, /web-server.mjs]
+    ports: [127.0.0.1:12040:8080]
+    volumes:
+      - ${HP_TESTLINK_DIST:?prepared online dist}:/site:ro
+      - ./ops/testlink-web.mjs:/web-server.mjs:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [edge]
+    restart: unless-stopped
+  cloudflared:
+    image: cloudflare/cloudflared:2026.7.2@sha256:4f6655284ab3d252b7f28fedb19fe6c8fc82ee5b1295c20ac74d475e5398a52d
+    profiles: [tunnel]
+    command: [tunnel, --no-autoupdate, run, --token-file, /run/secrets/tunnel_token]
+    secrets: [tunnel_token]
+    depends_on:
+      game: {condition: service_healthy}
+    networks: [edge]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+volumes:
+  pgdata:
+  gamedata:
+networks:
+  backend: {internal: true}
+  edge: {}
+secrets:
+  hp_voice_realtime:
+    file: C:/Users/Admin/.cloudflare/realtime.json
+  tunnel_token:
+    file: C:/Users/Admin/.cloudflare/tunnel_token.txt

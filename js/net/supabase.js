@@ -1,8 +1,38 @@
 // Identity only. Game data and permissions remain authoritative on the game server.
+import { resolveServer } from '../server-config.js';
 let sdk;
 const clients = new Map();
 export async function identityClient(options) {
   if (!options.enabled) throw new Error('supabase_disabled');
+  // Explicit local-stack fixture, advertised only by testlink-main.mjs. Never use
+  // the production SDK/identity store for these disposable anonymous identities.
+  if (options.testlinkGuest === true) {
+    const cfg = resolveServer();
+    if (!cfg || cfg.untrusted || new URL(options.url).origin !== cfg.http) throw new Error('identity_project_mismatch');
+    const key = 'hp.testlink.identity:' + cfg.http;
+    if (!clients.has(key)) {
+      let pending;
+      const getSession = async () => {
+        let session;
+        try { session = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+        if (session?.expires_at > Date.now() / 1000 + 60) return { data: { session }, error: null };
+        return { data: { session: null }, error: null };
+      };
+      const signInAnonymously = async () => {
+        if (!pending) pending = (async () => {
+          const r = await fetch(cfg.http + '/v1/testlink/anonymous', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+          if (!r.ok) throw new Error('identity_unavailable');
+          const session = await r.json();
+          localStorage.setItem(key, JSON.stringify(session));
+          return { data: { session }, error: null };
+        })().finally(() => { pending = null; });
+        return pending;
+      };
+      const unavailable = async () => ({ data: {}, error: new Error('Guest test: account linking is unavailable') });
+      clients.set(key, { auth: { getSession, signInAnonymously, signInWithOAuth: unavailable, linkIdentity: unavailable, refreshSession: getSession } });
+    }
+    return clients.get(key);
+  }
   if (new URL(options.url).origin !== 'https://jenbqabgxlnefxaoxeoc.supabase.co') throw new Error('identity_project_mismatch');
   if (!sdk) sdk = new Promise((resolve, reject) => {
     const s = document.createElement('script'); s.src = new URL('../../lib/supabase/supabase-2.79.0.js', import.meta.url).href;

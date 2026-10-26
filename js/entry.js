@@ -99,7 +99,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       try {
         let session = (await ctx.client.auth.getSession()).data.session;
         if (!session) {
-          const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken: await (await import('./net/supabase.js')).captcha(ctx.options.siteKey) } });
+          const r = await ctx.client.auth.signInAnonymously({ options: ctx.options.testlinkGuest === true ? {} : { captchaToken: await (await import('./net/supabase.js')).captcha(ctx.options.siteKey) } });
           if (r.error) throw r.error; session = r.data.session;
         }
         const r = await ctx.session.exchangeIdentity(session.access_token, { nickname, birthYear, gender: Number(f.get('gender')), acceptTerms: f.get('terms') === 'on', policyVersion: ctx.options.policyVersion });
