@@ -73,15 +73,17 @@ export function createTraffic(scene, world, opts = {}) {
   let walkCap = Number.isFinite(opts.walkCap) ? Math.max(0, Math.min(CAP.walk, opts.walkCap | 0)) : CAP.walk;
   let walkDensity = 1;
   const { groundHeight } = world;
-  const PLAY_R = opts.playRadius || 1588;
+  const PLAY_R = opts.residentRoads ? Infinity : opts.playRadius || 1588;
+  const canOccupy = opts.canOccupy || (()=>true);
   const fp = opts.footprints || null;
   // W3-F r4 (phản biện): đồ thị theo TẦNG — way cầu nâng = tim mặt cầu + cao độ mặt nhựa (world.trafficRoads: BRIDGE_WAYS),
   // roadgraph KHÔNG nối 2 tuyến lệch tầng > 1 m (bản cũ: 22 nút nối mặt cầu 6-16 m với phố mặt đất → 88-102 xe/mẫu chạy
   // "đường cầu" dưới đất ở nút HVT, 5-9 xe lặn dưới sông Cấm y −2,9). Phố cụt dưới gầm thấp đã cắt (world ROADS_NET).
-  const G = buildRoadGraph(world.trafficRoads ? world.trafficRoads() : ROADS_DT, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP });
-  const { nodes, edges } = G;
-  const junctionControl = createJunctionControl(G, world.roadNet);
-  const nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
+  const coreRoads=world.trafficRoads ? world.trafficRoads() : ROADS_DT;
+  let G = buildRoadGraph(opts.residentRoads?.() || coreRoads, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP });
+  let { nodes, edges } = G;
+  let junctionControl = createJunctionControl(G, world.roadNet);
+  let nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
   // Cao độ tác tử theo CẠNH: cạnh way cầu (e.ys) → edgeY mỗi khung (mặt nhựa thật, không +ROAD_TOP lần 2 — bản cũ xe nổi
   // 0,11 m; không bậc thang mỗi 4 m trên dốc); phố mặt đất → groundHeight (KHÔNG tra mặt cầu theo vị trí — xe dưới gầm
   // vòng xoắn từng "bước lên" dốc thấp 1,2 m).
@@ -100,7 +102,7 @@ export function createTraffic(scene, world, opts = {}) {
   // mép trong − nửa rộng xe chạy − 0,3 (trượt ngang mượt a.pk, xem parkShift). Gộp các đoạn chồng nhau (giữ mép trong nhỏ nhất).
   const PARK_HALF = { bike: 0.45, car: 0.95 };
   const parkStats = { cars: 0, mapped: 0, edges: 0, spans: 0 };
-  (function indexParked(list) {
+  function indexParked(list) {
     if (!list || !list.length) return;
     const CELL = 24, sh = new Map(), key = (i, j) => (i + 4096) * 8192 + (j + 4096);
     edges.forEach((e, ei) => {
@@ -145,7 +147,9 @@ export function createTraffic(scene, world, opts = {}) {
       }
       edges[ei].park = m; parkStats.edges++; parkStats.spans += m.length;
     }
-  })(world.props && [...(world.props.parkedCars || []), ...(world.props.stalls || [])]);   // W3-E: + hàng chợ lấn dải lòng đường sát bó vỉa
+  }
+  const parked=world.props && [...(world.props.parkedCars || []), ...(world.props.stalls || [])];
+  indexParked(parked);
   // độ lệch ngang mục tiêu (hệ tác tử: dương = phải hướng đi) để không đè xe đỗ trong cửa sổ [s, s+look] phía trước
   function parkShift(a, e, lat) {
     if (!e.park || a.type === 'walk' || Math.abs(lat) < 0.05) return 0;
@@ -373,6 +377,7 @@ export function createTraffic(scene, world, opts = {}) {
       let inB = 0, inW = 0;
       for (let k = 0; k < 6; k++) {
         edgePoint(e, 0, e.L * (k + 0.5) / 6, _q);
+        if(!canOccupy(_q.x,_q.z))continue;
         const d2 = (_q.x - px) * (_q.x - px) + (_q.z - pz) * (_q.z - pz);
         if (d2 < RB2) inB++;
         if (d2 < RW2) inW++;
@@ -412,6 +417,7 @@ export function createTraffic(scene, world, opts = {}) {
       a.latCur = latFor(a, e);
       place(a, _p);
       const d = Math.hypot(_p.x - px, _p.z - pz);
+      if(!canOccupy(_p.x,_p.z))continue;
       if (d < minD || d > maxD) continue;
       if (a.type === 'walk' && fp && fp.blocked(_p.x, _p.z)) continue;   // không mọc trong nhà
       if (!hashFree(_p.x, _p.z, a.type === 'car' ? 6 : a.type === 'bike' ? 2.5 : 1)) continue;
@@ -978,9 +984,25 @@ export function createTraffic(scene, world, opts = {}) {
     shMesh.visible = enabled;
   }
   // camPos (tuỳ chọn, main.js: camera.position): tâm chọn LOD gần/xa; thiếu → dùng người chơi
+  let roadRevision=opts.roadRevision?.(),lastRoadBuild=-Infinity;
   function update(dt, time, playerPos, camPos, viewCamera) {
     if (!enabled) return stats;
     const now=performance.now();
+    // Coalesce streaming changes into at most one graph rebuild/second. Keep the
+    // existing instance buffers/materials and the single D16 simulation/clock.
+    const revision=opts.roadRevision?.();
+    if(opts.residentRoads&&revision!==roadRevision&&now-lastRoadBuild>=1000){
+      const next=buildRoadGraph(opts.residentRoads(),{radius:Infinity,margin:0,groundLevel:2+ROAD_TOP});
+      for(const a of agents.slice())removeAgent(a);
+      G=next;({nodes,edges}=G);junctionControl=createJunctionControl(G,world.roadNet);
+      nodeIn=nodes.map(()=>true);
+      for(const e of edges){e.elev=e.kind==='span'||e.kind==='ramp';if(e.elev){if(!e.traffic)e.oneway=1;e.partner=0;}}
+      for(const key of Object.keys(parkStats))parkStats[key]=0;
+      indexParked(parked);rebuildHash();bubAt=-1e9;bubX=bubZ=1e9;
+      roadRevision=revision;lastRoadBuild=now;
+    }
+    // Eviction takes effect immediately, including during the rebuild debounce.
+    if(opts.canOccupy)for(const a of agents.slice())if(!canOccupy(a.x,a.z))removeAgent(a);
     const px = playerPos.x, pz = playerPos.z;
     observer.x=camPos?.x??px;observer.y=camPos?.y??playerPos.y+2;observer.z=camPos?.z??pz;
     hasRecoveryView=!!viewCamera?.isCamera;
@@ -1024,6 +1046,7 @@ export function createTraffic(scene, world, opts = {}) {
       if (div > 1 && (frameNo + i) % div) continue;
       const st = Math.min(a.acc, 0.2); a.acc = 0;
       stepAgent(a, st, px, pz);
+      if(!canOccupy(a.x,a.z))a.kill=true;
       if(a.kill){removeAgent(a);i--;}
     }
     }
@@ -1057,7 +1080,7 @@ export function createTraffic(scene, world, opts = {}) {
     rebuildHash();
     for (const a of agents) {
       const e = edges[a.e];
-      if (Math.hypot(a.x, a.z) > PLAY_R + 70) r.outside++;
+      if (Math.hypot(a.x, a.z) > PLAY_R + 70 || !canOccupy(a.x,a.z)) r.outside++;
       const inJunction = (a.prev && a.s < a.prevRb + 0.5) || (a.next && a.s > e.L - a.rb - 0.5);
       edgePoint(e, a.dir, Math.min(e.L, Math.max(0, a.s)), _q);
       const lat = (a.x - _q.x) * -_q.tz + (a.z - _q.z) * _q.tx;   // dương = bên phải hướng đi
@@ -1138,7 +1161,7 @@ export function createTraffic(scene, world, opts = {}) {
       bubAt = -1e9;
       return walkCap;
     },
-    update, graph: G, junctionControl, pushOut, setEnabled, setNight, check, agents, parkStats, levelStats,   // agents: chỉ để chẩn đoán (tool/test), không sửa từ ngoài
+    update, get graph(){return G;}, get junctionControl(){return junctionControl;}, pushOut, setEnabled, setNight, check, agents, parkStats, levelStats,
     stats: () => ({ ...stats, groups: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, g.list.length])) }),
   };
 }

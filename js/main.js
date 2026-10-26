@@ -51,6 +51,7 @@ import { createHorizonCity } from './horizon_city.js';
 import { fabricMaterial } from './citygen.js';
 import { lmActiveList } from './lm/registry.js';
 import { createDetailTiles } from './tiles/runtime.js';
+import { residentTrafficRoads } from './tiles/traffic.js';
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
@@ -342,7 +343,17 @@ if (NPC4_ON) {
     greet: line => ui.toast(line, 2300), onEnabled: value => traffic.setWalkCap(value ? 0 : undefined) }); }
   catch (_) { /* Keep the existing crowd if the optional QA catalog cannot load. */ }
 }
-const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic, walkCap: npc4 ? 0 : undefined });
+const trafficFootprints={...fp,blocked(x,z){
+  if(fp.blocked(x,z))return true;
+  const p={x,z,y:groundHeightNoDeck(x,z)};detailTiles.resolveCollisions(p,.45);
+  return Math.hypot(p.x-x,p.z-z)>.01;
+}};
+const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: trafficFootprints, frozen: perfStatic, walkCap: npc4 ? 0 : undefined,
+  ...(detailTiles.enabled?{
+    residentRoads:()=>residentTrafficRoads(world.trafficRoads(),detailTiles.registry.stores,BUILD_RADIUS),
+    roadRevision:()=>[...detailTiles.registry.stores.roadnet.keys()].sort().join(','),
+    canOccupy:(x,z)=>Math.hypot(x,z)<PLAY_RADIUS||(!net&&detailTiles.canEnter(x,z,3)),
+  }:{}) });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
 initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
