@@ -44,7 +44,12 @@ try{
   const fixture={started:result.started,game,page:'http://127.0.0.1:11982',tokens,out};fs.writeFileSync(path.join(scratch,'browser.json'),JSON.stringify(fixture));
   const r=spawnSync(process.execPath,['tools/qa/group_e2e/browser.mjs',path.join(scratch,'browser.json')],{env:{...process.env,HPW_FUNCTIONAL_ONLY:'1'},stdio:'inherit',windowsHide:true,timeout:900000});result.browserExit=r.status;result.browserSignal=r.signal;try{result.browser=JSON.parse(fs.readFileSync(path.join(out,'browser-summary.json'),'utf8'));}catch{}
   if(r.status!==0)result.checks.browserError=true;
-  try{cmd('restart','game');result.restartHealth=await healthy();}catch(e){result.restartError=e.message;}
+  try{cmd('restart','game');result.restartHealth=await healthy();
+    // Restart drops WS sessions; re-enter through ordinary join tickets before
+    // reading groups so persistence is measured with live authority.
+    for(let i=0;i<4;i++){try{clients[i]?.ws.terminate();}catch{};const j=await joinTicket({game},tokens[i].accessToken);if(j.status!==200)throw Error(`rejoin ${i}: ${JSON.stringify(j.body)}`);const c=await Client.open(game.replace('http:','ws:')+'/play');clients[i]=c;c.hello(j.body.ticket);await c.op(S2C.WELCOME);await c.op(S2C.WORLD);c.ready();c.state({x:positions[i].x,z:positions[i].z,epoch:0,mode:positions[i].mode});}
+    await sleep(1000);
+  }catch(e){result.restartError=e.message;}
   const resumed=[];for(const t of tokens){const rr=await fetch(game+'/v1/talents/groups',{headers:{authorization:'Bearer '+t.accessToken}});resumed.push({accountId:t.account.id,status:rr.status,body:await rr.json()});}result.checks.restartRead=resumed;result.dbAfterRestart={instances:(await db.one("SELECT count(*)::int AS n FROM game.talent_instances WHERE kind='group'")).n,clubLedger:(await db.one("SELECT count(*)::int AS n FROM game.club_ledger WHERE source='talent_group'")).n,activity:(await db.one("SELECT count(*)::int AS n FROM game.talent_activity_intervals WHERE category in ('group','group_bonus')")).n};
   result.status=result.browserExit!==0?'FAIL':(result.browser?.status==='PASS'?'PASS':'BLOCKED');
 }catch(e){result.status='ERROR';result.error=e.stack;process.exitCode=1;}finally{for(const h of heartbeat)clearInterval(h);for(const x of clients)try{x.ws.terminate();}catch{};try{await db?.close();}catch{};try{cmd('down','--volumes','--remove-orphans');result.cleaned=true;}catch(e){result.cleanupError=e.message;}try{fs.writeFileSync(path.join(out,'compose-result.json'),JSON.stringify(result,null,2));}catch{};try{fs.rmSync(path.join(out,'.active-compose.json'),{force:true});}catch{};fs.rmSync(scratch,{recursive:true,force:true});console.log(JSON.stringify(result));}
