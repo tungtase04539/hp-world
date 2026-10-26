@@ -1,4 +1,5 @@
 tools/qa/demo_d2.sh text eol=lf
+tools/qa/tour_camera.sh text eol=lf
 tools/qa/life.sh text eol=lf
 tools/qa/life_review.sh text eol=lf
 tools/qa/merge_d14.sh text eol=lf
