@@ -52,7 +52,7 @@ Nguá»“n: `C:/Users/Admin/hp-world-work/phaseD/DEMO_DECISIONS.md`, DEMO16 vÃ
 |---|---|---|
 |1|Tá»«16tuá»•i, khai nÄƒm sinh|Äáº¡t gate local; thá»­ nhÃ³m tuá»•i/Auth tháº­t lÃºc má»Ÿ|
 |2|Link vÃ o/tá»± táº¡o account/khÃ´ng tráº§n account/queue/bot/noindex/Ä‘Ã³ng má»Ÿ Ä‘Äƒng kÃ½|Äáº¡t build/site vÃ  fixture; queue đạt: người101 được vào,101 account giữ qua restart; Auth/Turnstile/noindex/admin toggle tháº­t kiá»ƒm lÃºc má»Ÿ|
-|3|PC vÃ  Ä‘iá»‡n thoáº¡i|Äáº¡t2PC/2touch vÃ  TOUR PC; touch cuá»‘i Ä‘ang chá»‘t. Thiáº¿u buá»•i owner trÃªn Ä‘iá»‡n thoáº¡i váº­t lÃ½/FPS|
+|3|PC và điện thoại|Đạt 2PC/2touch và TOUR PC+touch 25:48/18 cảnh; thiếu buổi owner trên điện thoại vật lý/FPS|
 |4|Hai tuáº§n24/7|Kiá»ƒm lÃºc má»Ÿ, theo dÃµi T0â†’T0+14ngÃ y; khÃ´ng dÃ¹ng test ngáº¯n chá»©ng minh14ngÃ y|
 |7|Nhá»‹p kinh táº¿ Vá»«a|MÃ´ phá»ng Ä‘áº¡t160phÃºt,xe ngÃ y1/4/7/20; chÆ°a Ä‘o cohort tá»± kiáº¿m tiá»n2â€“3h vÃ  theo dÃµi21ngÃ y|
 |8|Odds cÃ´ng khai,pityâ‰¤50,free/ngÃ y,trÃ¹ng Ä‘á»•i tiá»n|Äáº¡t local UI/authority/PG theo gate vÃ  DEMO16; reset/receipt tháº­t kiá»ƒm lÃºc má»Ÿ|
