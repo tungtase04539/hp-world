@@ -17,7 +17,7 @@ const markRead=r=>{try{localStorage.setItem(newsKey(r),'1');}catch{}};
 function paintNewsBadge(){const count=newsRecords.filter(r=>!isRead(r)).length;if(newsButton){newsButton.textContent=L('Tin mới','News')+(count?` (${count})`:'');newsButton.setAttribute('aria-label',L('Tin mới','News')+(count?` · ${count}`:''));}launchBadge(count);}
 let launchBadge=()=>{};
 const call=async(path,method='GET',data)=>{const r=await ctx.net.platform(path,method,data);if(!r.ok)throw Error(r.error||'network');if(path==='party'&&r.data?.members?.length>=2)ctx.resident?.signal('social:group');if(method==='POST'&&path==='party/chat')ctx.resident?.signal('social:chat');return r.data;};
-const msg=(m,error=false)=>toast(root,m,{error});
+const msg=(m,error=false)=>toast(root,error&&/^[a-z][a-z0-9_]*$/.test(String(m))?L('Chưa thực hiện được. Thử lại nhé.','Could not complete that. Please try again.'):m,{error});
 function applySettings(v){
   settings=v;setBindings(v.keys||{});ctx.cam.sensitivity=v.cameraSensitivity||1;ctx.cam.invert=!!v.invertCamera;ctx.cam.reduceMotion=!!v.reduceMotion;
   setLargeText(v.textScale>=1.2);document.documentElement.style.setProperty('--pc-size-text-scale',String(v.textScale||1));

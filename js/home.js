@@ -5,7 +5,7 @@ import { addInteraction } from './gamehooks.js';
 import { rbData } from './rbdata.js';
 const KEY='hp3d.home.solo.v1';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
-const button=(root,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button';b.onclick=async e=>{try{await fn(e);}catch(error){const status=el('p',errors[error.message]||error.message);status.setAttribute('role','alert');root.append(status);}};root.append(b);return b;};
+const button=(root,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button';b.onclick=async e=>{try{await fn(e);}catch(error){const status=el('p',errors[error.message]||'Chưa thực hiện được. Thử lại nhé.');status.setAttribute('role','alert');root.append(status);}};root.append(b);return b;};
 const errors={home_private:'Nhà đang khoá hoặc chưa cấp quyền.',home_full:'Nhà đã đủ khách. Thử lại sau nhé.',host_offline:'Chủ nhà chưa ở nhà.',not_in_home:'Bạn đã rời nhà hoặc được chủ nhà mời ra.',revision_conflict:'Bố trí đã thay đổi. Hãy mở lại để tải bản mới.',bad_layout:'Ô đặt bị trùng, chắn cửa hoặc nằm ngoài lưới.',occupied:'Ô này có đồ đạc.',seat_taken:'Ghế đã có người ngồi.',too_far:'Mỗi bước đi tối đa 3 ô.',network:'Chưa liên lạc được máy chủ. Hãy thử lại.',session_required:'Hãy chờ kết nối vào phố.',preset_only:'Tài khoản đang dùng câu soạn sẵn. Bấm Chào nhanh để gửi lời chào nhé.',rate_limited:'Gửi chậm lại một chút nhé.'};
 export function initHome(game) {
   const link=el('link');link.rel='stylesheet';link.href='css/home.css';document.head.append(link);
@@ -15,7 +15,7 @@ export function initHome(game) {
     return {account_id:'solo',layout:[],items:[],revision:0,access:'locked',guest_limit:0};}
   const saveSolo=()=>localStorage.setItem(KEY,JSON.stringify(solo));
   async function call(path,body){if(!online)return null;if(game.net?.economyAccountId?.()!==account)throw Error('account_changed');const r=await game.net.home(path,body,account);if(!r.ok)throw Error(r.error);return r.data;}
-  function notice(e){game.ui.toast(errors[e.message]||`Chưa thực hiện được: ${e.message}`);}
+ function notice(e){game.ui.toast(errors[e.message]||'Chưa thực hiện được. Thử lại nhé.');}
   async function mutate(body){
     if(busy)return false;busy=true;
     try{

@@ -61,7 +61,7 @@ function callScreen(host,ctx,who) {
   if(who.kind!=='npc' && ctx.net?.voice) {
     host.replaceChildren();add(host,'h2',who.label||tr(ctx,'Cuộc gọi','Call'));
     const status=add(host,'p','','phoneMuted'),voice=ctx.net.voice;
-    const update=()=>{const s=voice.snapshot();status.textContent=s.error||s.call?.action||(s.policy.calls?tr(ctx,'Chưa có cuộc gọi đang mở.','No active call.'):tr(ctx,'Máy chủ chưa cấp quyền gọi thoại.','Voice calls are unavailable on this server.'));};
+    const update=()=>{const s=voice.snapshot();status.textContent=s.error?tr(ctx,'Cuộc gọi gặp lỗi. Thử lại nhé.','The call ran into a problem. Try again.'):s.call?.action?tr(ctx,'Đang xử lý cuộc gọi…','Connecting the call…'):(s.policy.calls?tr(ctx,'Chưa có cuộc gọi đang mở.','No active call.'):tr(ctx,'Máy chủ chưa cấp quyền gọi thoại.','Voice calls are unavailable on this server.'));};
     if(who.kind==='player')voice.call(who.id).then(update).catch(()=>{status.textContent=tr(ctx,'Không gọi được.','Could not place the call.');});
     else status.textContent=tr(ctx,'Thêm thành viên Hội vào Bạn bè để gọi riêng.','Add this Club member as a friend to call them privately.');
     button(host,tr(ctx,'Nghe','Answer'),()=>voice.answer());button(host,tr(ctx,'Kết thúc','End call'),()=>voice.hangup());

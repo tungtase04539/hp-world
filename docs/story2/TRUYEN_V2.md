@@ -811,7 +811,7 @@ Riding pillion behind bác Trực to the public road outside the port gate, on t
 
 *Tell her now, she's on tenterhooks [ke_ngay] / Wait and send it with the photo [de_anh]*
 
-**Linh:** *(ke_ngay, reading as she types)* "Met chú Thắng and bác Trực. Dad ordered four portions for a year before he asked you out??"
+**Linh:** *(ke_ngay, reading as she types)* "Met chú Thắng and bác Trực. Dad ordered four portions for a year before he asked you out?"
 
 **Linh's mum (text):** *(ke_ngay)* Thắng still talks too much, then.
 
