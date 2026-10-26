@@ -1,0 +1,2 @@
+﻿import {registerHooks} from 'node:module';
+registerHooks({load(url,context,next){const result=next(url,context);if(url.endsWith('/server/src/main.js'))result.source=String(result.source).replace('config = config || loadConfig({ env, envFile, overrides });',`ports={game:${process.env.C2A_OUT?10924:10930}+((globalThis.__onlineVerifyPair=((globalThis.__onlineVerifyPair??-1)+1)%${process.env.C2A_OUT?3:9})*2),admin:${process.env.C2A_OUT?10925:10931}+globalThis.__onlineVerifyPair*2};config = config || loadConfig({ env, envFile, overrides });`);return result;}});

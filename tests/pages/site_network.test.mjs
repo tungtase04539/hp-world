@@ -13,4 +13,11 @@ for (const project of ['phocang', 'haiphong3d']) test(`${project}: bare URL choo
   assert.ok(main.includes(`const NET_DEFAULT_ON = ${project === 'phocang'};`));
   assert.equal(config.isTrusted(config.parseServer('wss://unknown.example')), false);
   assert.equal(config.isTrusted(config.parseServer('wss://play.phocang.app')), project === 'phocang');
+  const bare = config.resolveServer({search:''});
+  if(project === 'phocang') {
+    assert.equal(bare.ws,'wss://play.phocang.app/play');
+    assert.equal(bare.http,'https://play.phocang.app');
+    assert.equal(bare.untrusted,undefined);
+    assert.equal(config.resolveServer({search:'?server=wss://unknown.example'}).untrusted,true);
+  } else assert.equal(bare,null);
 });
