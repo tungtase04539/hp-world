@@ -186,7 +186,9 @@ test('player page social block: counts only (never the list), minor flag, matrix
     assert.deepEqual(Object.keys(l).sort(), ['expiresAt', 'id', 'kind', 'place'], 'no x/z (or anything else) leaks');
     assert.ok(!('x' in l) && !('z' in l));
   }
-  assert.ok(!JSON.stringify(so).includes('12.5'), 'the exact link coordinates never reach the page');
+  // A timestamp can contain "12.5" without disclosing the coordinate 12.5.
+  // Inspect JSON fields, retaining the exact per-link field whitelist above.
+  assert.doesNotMatch(JSON.stringify(so), /"(?:x|z)"\s*:/, 'the exact link coordinates never reach the page');
 
   // the overview raises the same flag for the adult
   const overview = await api('GET', '/admin/api/social');
