@@ -13,7 +13,8 @@ export function voicePolicy(s) {
     && ['16-17', '18+'].includes(s.ageBand) && s.trust?.level >= 1
     && !(s.lastSanctionMs > Date.now() - 7 * 86400000);
   // Under-16 stays closed until a verified parental-consent service exists.
-  return { enabled, calls: enabled, proximity: enabled && s.trust.level >= 2 };
+  const proximity = enabled && s.trust.level >= 2;
+  return { enabled, calls: enabled, proximity, defaultProximity: proximity && s.ageBand === '18+' };
 }
 
 export function createVoice({ sessions, social, friends, trust, provider, now = Date.now, enabled = true, authorizeClub = async()=>false }) {

@@ -11,6 +11,14 @@ function fixture(n=2,provider=createRealtimeProvider(null),enabled=true) {
   return {players,svc,advance:n=>clock+=n,block:()=>isBlocked=true,unfriend:()=>friendsOn=false,config:async()=>{for(const p of players)await svc.handle(p,{type:'voice.config',proximity:true,microphone:true});},last:(s,t)=>s.out.filter(m=>m.type===t).at(-1)};
 }
 
+test('adult nearby default is granted only by eligible server policy; minors remain opt-in',()=>{
+ const s=fixture().players[0];
+ assert.equal(voicePolicy(s).defaultProximity,true);
+ s.ageBand='16-17';assert.equal(voicePolicy(s).defaultProximity,false);assert.equal(voicePolicy(s).proximity,true);
+ s.ageBand='18+';s.trust.level=1;assert.equal(voicePolicy(s).defaultProximity,false);
+ s.trust.level=2;s.state='closed';assert.equal(voicePolicy(s).defaultProximity,false);
+});
+
 test('deployment switch closes eligible adults without ICE, signaling or SFU calls',async()=>{
  let upstream=0;const f=fixture(2,{mode:'cloudflare',ice:async()=>{upstream++;return [];},sfu:async()=>{upstream++;}},false);
  assert.ok(f.players.every(p=>voicePolicy(p).enabled));await f.config();

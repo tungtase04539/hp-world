@@ -6,7 +6,7 @@ export function opusLowDelay(sdp) {
 }
 export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id, tier = 'full' }) {
   let sfu = null;
-  let initialized = false, rawStream = null, outboundGain = null, focused = true, voiceUntil = 0, enabling = null;
+  let initialized = false, rawStream = null, outboundGain = null, focused = true, voiceUntil = 0, enabling = null, defaultsApplied = false;
   let policy = {}, roster = [], stream = null, context = null, capture = null, generation = 0;
   let lastConfig = 0;
   let proximity = false, dnd = false, held = false, automatic = false, activeCall = null, error = '', speaking = false, lastFrame = 0;
@@ -80,7 +80,10 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
     try {
       if (m.type === 'voice.sfu') { sfu?.receive(m); return; }
       if (m.type === 'voice.policy') {
-        policy = { ...policy, ...m }; if (!allowed()) stop(); else { if (!policy.proximity) proximity = false;  } notify();
+        policy = { ...policy, ...m }; if (!allowed()) stop(); else {
+          if (!defaultsApplied) { proximity = !!policy.proximity && policy.defaultProximity === true; defaultsApplied = true; }
+          if (!policy.proximity) proximity = false;
+        } notify();
       } else if (m.type === 'voice.roster') { roster = (m.peers || []).filter(r => Number.isInteger(r.id)); policy.selfId = m.selfId ?? policy.selfId; await sync(); }
       else if (m.type === 'voice.signal') {
         const p = peers.get(Number(m.from)); if (!p || !p.pc || p.sfu || blocked.has(p.id)) return;
@@ -102,7 +105,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
     connect() { if (!initialized) { initialized = true; config(); } },
     focus(on) { focused = !!on; if (!focused) silence(); gate(); },
     disable() { proximity = false; automatic = false; api.hangup(); config(); stop(); },
-    disconnected() { initialized = false; policy = {}; proximity = false; stop(); },
+    disconnected() { initialized = false; defaultsApplied = false; policy = {}; proximity = false; stop(); },
     hold(on) { held = !!on; gate(); },
     automatic(on) { automatic = !!on; gate(); },
     proximity(on) { proximity = !!on && !!policy.proximity; config(); notify(); },
