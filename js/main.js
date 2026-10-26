@@ -61,6 +61,7 @@ import { initDevicePhone } from './ui/device_phone.js';
 import { initClubs, registerClubPhone } from './club_app.js';
 import { registerPhoneApp } from './phone/registry.js';
 import {registerTalentPhone} from './talent/ui/index.js';
+import {mountGroupView} from './talent/group/view.js';
 import {nodesA} from './shared/talent/branches-a.js';
 import {nodesB} from './shared/talent/branches-b.js';
 import {BRANCHES as TALENT_BRANCHES} from './shared/talent/core.js';
@@ -857,6 +858,10 @@ installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);
 registerTalentPhone(registerPhoneApp,{chapterTitles:Object.fromEntries((quest3Content?.main?.quests||[]).filter(q=>/^story\.[1-6]\.3$/.test(q.id)).map(q=>[Number(q.id.split('.')[1]),q.title])),soloCatalog:{apiVersion:1,catalogVersion:'talent-1',nodes:[...nodesA,...nodesB],branches:talentBranchDefinitions,roles:TALENT_BRANCHES.map(id=>({id,title:talentRoleTitles[id]}))}});
+registerPhoneApp({id:'groups',title:{vi:'Nhóm chuyến đi',en:'Journey groups'},icon:'assets/uikit/icons/club.svg',order:9,solo:false,mount(host,ctx){
+  host.replaceChildren();
+  mountGroupView(host,{lang:ctx.lang,solo:ctx.solo,sendIntent:(kind,payload)=>ctx.net?.group?.send?.(kind,payload) ?? Promise.resolve({ok:false,code:'service_unavailable'})});
+}});
 initQuanWorld(gameCtx);
 registerMessages(registerPhoneApp);
 registerClubPhone(registerPhoneApp);

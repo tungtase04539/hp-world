@@ -223,7 +223,14 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
     for (const n of npcs) {
       if (!n.rig.group.visible) continue;
       const dx = p.x - n.data.x, dz = p.z - n.data.z, d = Math.hypot(dx, dz), min = NPC_R + r;
-      if (d < min && d > 1e-3) { audio.say({ ideaId: 'traffic_collision', role:n.data.voiceRole }, { x:n.data.x, z:n.data.z }, n.data.id, 1); audio.event('collision.pedestrian', { x:n.data.x, z:n.data.z }); p.x = n.data.x + (dx / d) * min; p.z = n.data.z + (dz / d) * min; }
+      if (d < min) {
+        // A player can land exactly on a replicated NPC after a correction.  The
+        // old d>epsilon guard then left the point inside the NPC forever.
+        const safeD = d > 1e-3 ? d : 1;
+        const nx = d > 1e-3 ? dx / safeD : (n.data.id.length & 1 ? 1 : -1);
+        const nz = d > 1e-3 ? dz / safeD : (n.data.id.length & 1 ? 0 : 1);
+        audio.say({ ideaId: 'traffic_collision', role:n.data.voiceRole }, { x:n.data.x, z:n.data.z }, n.data.id, 1); audio.event('collision.pedestrian', { x:n.data.x, z:n.data.z }); p.x = n.data.x + nx * min; p.z = n.data.z + nz * min;
+      }
     }
   }
 
