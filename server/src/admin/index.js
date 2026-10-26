@@ -223,6 +223,7 @@ export function register(app) {
   // ---- live --------------------------------------------------------------------------------------------------------
   r.get('/admin/api/status', async () => ({
     health: await app.health(), sim: app.has('sim') ? app.get('sim').stats() : null, metrics: app.metrics.snapshot(),
+    capacity: app.has('capacity') ? app.get('capacity').snapshot() : null,
     config: publicConfig(app.config), services: app.services(), chat: chat().stats(),
   }), A);
 
