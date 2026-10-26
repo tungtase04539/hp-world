@@ -19,3 +19,18 @@ export function headWeight(skeleton, indices, weights, offset) {
   for(let k=0;k<4;k++) if (/^(head|hair|hat|eye|jaw)/i.test(skeleton.bones[indices[offset+k]]?.name || '')) weight+=weights[offset+k];
   return weight;
 }
+
+// Clearance encloses the near plane at the widest supported FOV/aspect.
+// Colliders use the exact room-builder boxes; works for solo and online snapshots.
+export function clearRoomEye(eye, boxes, floor=0, radius=.24) {
+  const y=eye.y-floor;
+  const solid=boxes.filter(b=>y+radius>b.y-b.h/2&&y-radius<b.y+b.h/2);
+  const inside=(x,z,b)=>Math.abs(x-b.x)<b.w/2+radius&&Math.abs(z-b.z)<b.d/2+radius;
+  if(!solid.some(b=>inside(eye.x,eye.z,b)))return eye;
+  // Search collider faces and their intersections, choosing the nearest clear point.
+  const xs=[eye.x],zs=[eye.z];
+  for(const b of solid){xs.push(b.x-b.w/2-radius-.001,b.x+b.w/2+radius+.001);zs.push(b.z-b.d/2-radius-.001,b.z+b.d/2+radius+.001);}
+  let best=Infinity,bx=eye.x,bz=eye.z;
+  for(const x of xs)for(const z of zs){const distance=(x-eye.x)**2+(z-eye.z)**2;if(distance>=best||x<.25||z<.25||x>23.25||z>15.25)continue;if(solid.some(b=>inside(x,z,b)))continue;best=distance;bx=x;bz=z;}
+  eye.x=bx;eye.z=bz;return eye;
+}

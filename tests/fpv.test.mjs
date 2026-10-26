@@ -36,3 +36,24 @@ test('horizon preserves FPV near and restores third-person projection',()=>{
   camera.userData.fpv=false;updateHorizon(camera,scene,()=>2,{},true);assert.equal(camera.near,.3);
   assert.equal(preferences(null).first,false);
 });
+import {createHeadAdapter} from '../js/fpv_mask.js';
+import {clearRoomEye} from '../js/fpv_math.js';
+test('FPV rebuilds mask after repeated procedural outfit geometry changes and material replacement',()=>{
+ const root=new THREE.Group(),mesh=new THREE.SkinnedMesh(),head=new THREE.Bone(),body=new THREE.Bone();head.name='Head';body.name='Spine';mesh.add(head,body);mesh.bind(new THREE.Skeleton([head,body]));root.add(mesh);
+ const geometry=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,1.7,0,0,1,0],3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute([0,0,0,0,1,0,0,0],4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute([1,0,0,0,1,0,0,0],4));return g;};
+ mesh.geometry=geometry();let sharedDisposed=false;mesh.material.addEventListener('dispose',()=>sharedDisposed=true);const shared=mesh.material,depth=mesh.customDepthMaterial,patched=new Map(),adapt=createHeadAdapter(THREE,{group:root},{value:1},patched);
+ for(let i=0;i<3;i++){
+  adapt(mesh);const old=mesh.geometry,material=mesh.material;assert.deepEqual([...old.attributes.fpvHead.array],[1,0]);adapt(mesh);assert.equal(mesh.geometry,old);assert.equal(mesh.customDepthMaterial,depth);assert.equal(mesh.visible,true);
+  let disposed=0;old.addEventListener('dispose',()=>disposed++);mesh.geometry=geometry();if(i===1)mesh.material=shared.clone();adapt(mesh);assert.equal(disposed,1);assert.deepEqual([...mesh.geometry.attributes.fpvHead.array],[1,0]);assert.ok(mesh.material!==shared);if(i!==1)assert.notEqual(mesh.material,material);
+ }
+ assert.equal(sharedDisposed,false);
+ const shader={uniforms:{},vertexShader:"#include <begin_vertex>",fragmentShader:"#include <clipping_planes_fragment>"};mesh.material.onBeforeCompile(shader);assert.match(shader.fragmentShader,/discard/);assert.match(shader.vertexShader,/vFpvHead=fpvHead/);
+});
+test('room eye clears exact fitting walls, shelves and exits for solo/online and mall floors',()=>{
+ const boxes=[{x:22,y:1.5,z:2,w:2.8,h:3,d:.2},{x:20.5,y:1.5,z:2,w:.15,h:3,d:3},{x:19,y:.8,z:4,w:3.6,h:1.6,d:.6},{x:-.12,y:1.4,z:7,w:.06,h:2.25,d:1.6}];
+ for(const mode of ['solo','online'])for(const floor of [0,4.6])for(const [x,z] of [[22,2],[20.5,2],[19,4],[.25,7],[2,7]]){
+  const eye={x,y:floor+1.62,z};clearRoomEye(eye,boxes,floor);
+  for(const b of boxes)assert.ok(Math.abs(eye.x-b.x)>=b.w/2+.24||Math.abs(eye.z-b.z)>=b.d/2+.24,`${mode} ${floor} ${x},${z}`);
+  assert.equal(eye.y,floor+1.62);const previous={...eye};clearRoomEye(eye,boxes,floor);assert.deepEqual(eye,previous);
+ }
+});

@@ -7,7 +7,7 @@ import {MALL_ZONES,ROOM_BUDGETS} from '../shared/interior.js';
 export function createRoomScene(place,tier=1){
  const scene=new THREE.Scene();scene.background=new THREE.Color('#192e35');
  const camera=new THREE.PerspectiveCamera(43,1,.1,100);scene.add(new THREE.HemisphereLight('#fff1cf','#698486',.95));const sun=new THREE.DirectionalLight('#ffddac',1.05);sun.position.set(2,10,6);scene.add(sun);
- const resources=[],cells=[],people=new THREE.Group();scene.add(people);
+ const roomColliders=[],resources=[],cells=[],people=new THREE.Group();scene.add(people);
  const npcLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),npcSources=new Map(),npcMixers=[],npcFallbacks=[];
  let disposed=false;
  function cloneRig(source){const copy=source.clone(true),mapping=new Map();function pair(a,b){mapping.set(a,b);a.children.forEach((child,i)=>pair(child,b.children[i]));}pair(source,copy);source.traverse(o=>{if(!o.isSkinnedMesh)return;const target=mapping.get(o),skeleton=o.skeleton.clone();skeleton.bones=o.skeleton.bones.map(b=>mapping.get(b));target.bind(skeleton,o.bindMatrix.clone());});return copy;}
@@ -32,9 +32,9 @@ export function createRoomScene(place,tier=1){
  const personMaterial=new THREE.MeshStandardMaterial({color:'#d39c72',vertexColors:true,roughness:.8});resources.push(personMaterial);const actors=new THREE.InstancedMesh(cube,personMaterial,96);actors.count=0;actors.instanceMatrix.setUsage(THREE.DynamicDrawUsage);people.add(actors);resources.push(actors);
  const dummy=new THREE.Object3D();let cell=0;
  function build(index){
-  const group=new THREE.Group(),batches=new Map();scene.add(group);cells[index]=group;if(place.kind==='mall'&&[2,3,4].includes(index))group.position.y=4.6;
+  const group=new THREE.Group(),batches=new Map();const colliders=[];roomColliders[index]=colliders;scene.add(group);cells[index]=group;if(place.kind==='mall'&&[2,3,4].includes(index))group.position.y=4.6;
   const palette=[['#eaddc5','#4a8986','#b9784e'],['#e7dfd0','#6e7c9b','#b38a55'],['#f1dfcf','#ae6556','#70534b']][place.variant||0];
-  const box=(x,y,z,w,h,d,color)=>{if(!batches.has(color))batches.set(color,[]);batches.get(color).push([x,y,z,w,h,d]);};
+  const box=(x,y,z,w,h,d,color)=>{colliders.push({x,y,z,w,h,d});if(!batches.has(color))batches.set(color,[]);batches.get(color).push([x,y,z,w,h,d]);};
   const shadows=[];
   const w=24,d=16,mall=place.kind==='mall',zone=mall?index:place.kind==='quan'?2:place.type==='THỜI TRANG'?0:place.type==='ĐIỆN THOẠI'?5:place.type==='TẠP HOÁ'||place.type==='NHÀ THUỐC'?1:2;
   box(11.5,-.18,7.5,w,.36,d,palette[0]);box(11.5,2,-.5,w,4,.22,palette[0]);box(-.5,2,7.5,.22,4,d,palette[1]);
@@ -68,7 +68,7 @@ export function createRoomScene(place,tier=1){
  let latestSnapshot=null,localAccount=null,hideLocal=false;
  function update(snapshot){latestSnapshot=snapshot;select(snapshot.cell||0);let n=0;for(const p of snapshot.people||[]){if((p.cell||0)!==cell||n>=90)continue;for(const [y,w,h,d] of [[.4,.3,.8,.3],[1.1,.5,.65,.35],[1.65,.36,.4,.36]]){if(hideLocal&&p.account_id===localAccount&&y>1.5)continue;dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();}
  const npcClock=new THREE.Clock();
- function render(renderer,options={}){const shouldHide=!!options.fpv?.roomEnabled;if(shouldHide!==hideLocal||localAccount!==options.account){hideLocal=shouldHide;localAccount=options.account;if(latestSnapshot)update(latestSnapshot);}const delta=Math.min(.05,npcClock.getDelta());for(const mixer of npcMixers)mixer.update(delta);const previousTone=renderer.toneMapping,previousExposure=renderer.toneMappingExposure;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;const k=Math.max(1,.9/camera.aspect);const floor=people.position.y;camera.position.set(28*k,26*k+floor,32*k);camera.lookAt(11,floor,7);camera.fov=43;camera.near=.1;options.fpv?.applyRoomCamera(camera,latestSnapshot?.people.find(p=>p.account_id===options.account),floor);camera.updateProjectionMatrix();renderer.setRenderTarget(null);try{renderer.render(scene,camera);}finally{renderer.toneMapping=previousTone;renderer.toneMappingExposure=previousExposure;}}
+ function render(renderer,options={}){const shouldHide=!!options.fpv?.roomEnabled;if(shouldHide!==hideLocal||localAccount!==options.account){hideLocal=shouldHide;localAccount=options.account;if(latestSnapshot)update(latestSnapshot);}const delta=Math.min(.05,npcClock.getDelta());for(const mixer of npcMixers)mixer.update(delta);const previousTone=renderer.toneMapping,previousExposure=renderer.toneMappingExposure;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;const k=Math.max(1,.9/camera.aspect);const floor=people.position.y;camera.position.set(28*k,26*k+floor,32*k);camera.lookAt(11,floor,7);camera.fov=43;camera.near=.1;options.fpv?.applyRoomCamera(camera,latestSnapshot?.people.find(p=>p.account_id===options.account),floor,roomColliders[cell]);camera.updateProjectionMatrix();renderer.setRenderTarget(null);try{renderer.render(scene,camera);}finally{renderer.toneMapping=previousTone;renderer.toneMappingExposure=previousExposure;}}
  return {scene,camera,update,render,budget:ROOM_BUDGETS[tier]||ROOM_BUDGETS[1],dispose(){
   if(disposed)return;disposed=true;
   for(const mixer of npcMixers){mixer.stopAllAction();mixer.uncacheRoot(mixer.getRoot());}
