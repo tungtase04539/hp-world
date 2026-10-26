@@ -703,7 +703,6 @@ export function register(app) {
         FROM deletion_requests d LEFT JOIN characters c ON c.account_id = d.account_id
         ${where} ORDER BY d.requested_at ${st === 'pending' ? 'ASC' : 'DESC'} LIMIT 200`, params)).rows;
     const pend = await app.db.one(`SELECT count(*)::int AS n FROM deletion_requests WHERE status = 'pending'`);
-    const sessions = app.has('sessions') ? app.get('sessions') : null;
     const onlineIds = new Set(live.players().map((p) => p.accountId));
     const now = typeof app.nowMs === 'function' ? app.nowMs() : Date.now();
     return {
@@ -717,7 +716,7 @@ export function register(app) {
           doneBy: x.done_by ?? null,
           displayName: x.display_name ?? null,
           waitH: Math.max(0, Math.floor((end - t0) / 3_600_000)),
-          online: sessions ? !!sessions.get(x.account_id) : onlineIds.has(x.account_id),
+          online: onlineIds.has(x.account_id),
         };
       }),
       pending: Number(pend && pend.n) || 0,
