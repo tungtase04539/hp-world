@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "facts": [
+    {
+      "id": "fact.opera.1",
+      "landmarkId": "opera",
+      "title": {
+        "vi": "Nhà hát lớn",
+        "en": "City Opera House"
+      },
+      "text": {
+        "vi": "Nhà hát lớn nằm bên quảng trường trung tâm thành phố.",
+        "en": "The City Opera House stands by the central square."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.opera.2",
+      "landmarkId": "opera",
+      "title": {
+        "vi": "Nhà hát lớn",
+        "en": "City Opera House"
+      },
+      "text": {
+        "vi": "Nhà hát lớn nằm bên quảng trường trung tâm thành phố.",
+        "en": "The City Opera House stands by the central square."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.food.1",
+      "landmarkId": "opera",
+      "title": {
+        "vi": "Bữa sáng phố Cảng",
+        "en": "Port city breakfast"
+      },
+      "text": {
+        "vi": "Bữa sáng bên hè phố là một cách làm quen nhịp sống Hải Phòng.",
+        "en": "Breakfast by the pavement is one way to meet the rhythm of H?i Ph?ng."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.food.2",
+      "landmarkId": "opera",
+      "title": {
+        "vi": "Bữa sáng phố Cảng",
+        "en": "Port city breakfast"
+      },
+      "text": {
+        "vi": "Bữa sáng bên hè phố là một cách làm quen nhịp sống Hải Phòng.",
+        "en": "Breakfast by the pavement is one way to meet the rhythm of H?i Ph?ng."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.quanhoa.1",
+      "landmarkId": "quanhoa",
+      "title": {
+        "vi": "Quán Hoa",
+        "en": "Qu?n Hoa"
+      },
+      "text": {
+        "vi": "Quán Hoa là một điểm dừng bên dải trung tâm Hải Phòng.",
+        "en": "Qu?n Hoa is a stop along the central strip of H?i Ph?ng."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.lechan.1",
+      "landmarkId": "lechan",
+      "title": {
+        "vi": "Nữ tướng Lê Chân",
+        "en": "General L? Ch?n"
+      },
+      "text": {
+        "vi": "Tên Nữ tướng Lê Chân gắn với ký ức và đời sống văn hóa Hải Phòng.",
+        "en": "General L? Ch?n is part of the cultural memory of H?i Ph?ng."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.lechan.2",
+      "landmarkId": "lechan",
+      "title": {
+        "vi": "Nữ tướng Lê Chân",
+        "en": "General L? Ch?n"
+      },
+      "text": {
+        "vi": "Tên Nữ tướng Lê Chân gắn với ký ức và đời sống văn hóa Hải Phòng.",
+        "en": "General L? Ch?n is part of the cultural memory of H?i Ph?ng."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.tambac.1",
+      "landmarkId": "lake",
+      "title": {
+        "vi": "Hồ Tam Bạc",
+        "en": "Tam B?c Lake"
+      },
+      "text": {
+        "vi": "Hồ Tam Bạc có lối đi bộ ven hồ ngay trong trung tâm thành phố.",
+        "en": "Tam B?c Lake has a lakeside walking path in the city centre."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.tambac.2",
+      "landmarkId": "lake",
+      "title": {
+        "vi": "Hồ Tam Bạc",
+        "en": "Tam B?c Lake"
+      },
+      "text": {
+        "vi": "Hồ Tam Bạc có lối đi bộ ven hồ ngay trong trung tâm thành phố.",
+        "en": "Tam B?c Lake has a lakeside walking path in the city centre."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.chosat.1",
+      "landmarkId": "market",
+      "title": {
+        "vi": "Chợ Sắt",
+        "en": "Ch? S?t"
+      },
+      "text": {
+        "vi": "Chợ Sắt nằm gần sông Tam Bạc.",
+        "en": "Ch? S?t stands near the Tam B?c River."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.port.1",
+      "landmarkId": "port",
+      "title": {
+        "vi": "Ngoài cảng",
+        "en": "By the port"
+      },
+      "text": {
+        "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam.",
+        "en": "H?i Ph?ng is a port city in northern Vietnam."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    },
+    {
+      "id": "fact.port.2",
+      "landmarkId": "port",
+      "title": {
+        "vi": "Ngoài cảng",
+        "en": "By the port"
+      },
+      "text": {
+        "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam.",
+        "en": "H?i Ph?ng is a port city in northern Vietnam."
+      },
+      "source": {
+        "label": "Cổng thông tin thành phố Hải Phòng",
+        "url": "https://haiphong.gov.vn/"
+      }
+    }
+  ]
+}

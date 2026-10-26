@@ -39,3 +39,6 @@
 !js/coach/catalog.js
 !js/coach/progress.js
 !js/rbdata.js
+
+!content/tour/
+!content/tour/**

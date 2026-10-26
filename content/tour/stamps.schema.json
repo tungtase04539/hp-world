@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "stamps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "stamps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "landmarkId",
+          "name",
+          "caption",
+          "color",
+          "shape"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$"
+          },
+          "landmarkId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "object",
+            "required": [
+              "vi",
+              "en"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "vi": {
+                "type": "string",
+                "minLength": 1
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "caption": {
+            "type": "object",
+            "required": [
+              "vi",
+              "en"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "vi": {
+                "type": "string",
+                "minLength": 1
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "shape": {
+            "enum": [
+              "theatre",
+              "bowl",
+              "roofs",
+              "statue",
+              "waves",
+              "cart",
+              "crane"
+            ]
+          },
+          "manual": {
+            "type": "boolean"
+          },
+          "returnToOpera": {
+            "type": "boolean"
+          },
+          "displayOrder": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "awardOrder": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}
