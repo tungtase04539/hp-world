@@ -4,7 +4,8 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {quest3PublicPoints} from '../../server/src/game/quest3_world.js';
 import {capturePhoneNet} from './ov5_net.mjs';
-import sharp from '../../server/node_modules/sharp/lib/index.js';
+import {createRequire} from 'node:module';
+const sharp=createRequire(new URL('../../server/package.json',import.meta.url))('sharp');
 export async function verifyClubPhotos({pages,fixture:f,db,out,relocate}){
  const evidence={fixture:'Signed anonymous identities, accepted station positions, two distinct Google identity subjects for votes; no injected club/photo/receipt/results.',clients:[]};
  for(const p of pages)await capturePhoneNet(p);
