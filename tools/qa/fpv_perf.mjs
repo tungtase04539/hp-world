@@ -12,9 +12,9 @@ for(const tier of [1,2,3])for(const variant of ['baseline','fpv']){
    await g.pg.evaluate(({x,z,first})=>{__hp.teleport(x,z,0,.3,13);__hp.fpv?.setFirst(first);},{x,z,first:variant==='fpv'});
    await g.pg.waitForTimeout(3000);
    const sample=await g.pg.evaluate(async()=>{
-    const {on}=await import('/js/gamehooks.js');let frames=0,calls=0;const start=performance.now();
-    const off=on('rendered',()=>{frames++;calls+=__hp.renderer.info.render.calls;});
-    await new Promise(r=>setTimeout(r,4000));off();return {fps:frames*1000/(performance.now()-start),calls:calls/Math.max(1,frames),tier:__hp.tier,gpu:__hp.gpu};
+    const {on}=await import('/js/gamehooks.js');let frames=0,calls=0;const start=performance.now();const priorAuto=__hp.renderer.info.autoReset;__hp.renderer.info.autoReset=false;__hp.renderer.info.reset();
+    const off=on('rendered',()=>{frames++;calls+=__hp.renderer.info.render.calls;__hp.renderer.info.reset();});
+    await new Promise(r=>setTimeout(r,4000));off();__hp.renderer.info.autoReset=priorAuto;return {fps:frames*1000/(performance.now()-start),calls:calls/Math.max(1,frames),tier:__hp.tier,gpu:__hp.gpu};
    });
    results.push({variant,point,x,z,...sample,errors:[...g.errors]});fs.writeFileSync(`${out}/performance.json`,JSON.stringify(results,null,2));console.log(JSON.stringify(results.at(-1)));
   }

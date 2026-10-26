@@ -5,7 +5,7 @@ test('view preferences survive storage and reject corrupt settings',()=>{
   const p=preferences({first:true,fov:900,sensitivity:-3,bob:'yes'});
   assert.equal(preferences(JSON.parse(JSON.stringify(p))).first,true);
   assert.equal(p.fov,95);assert.equal(p.sensitivity,.2);assert.equal(p.bob,false);
-  assert.equal(preferences({},true).fov,68);assert.equal(preferences().fov,75);
+  assert.equal(preferences({},true).fov,68);assert.equal(preferences().fov,65);
 });
 test('pitch remains below vertical and smoothing is frame rate independent',()=>{
   assert.equal(clampPitch(9),1.4);assert.equal(clampPitch(-9),-1.4);assert.equal(clampPitch(NaN),0);

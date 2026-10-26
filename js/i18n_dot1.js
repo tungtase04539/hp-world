@@ -40,7 +40,7 @@ export const VI = {
 
   // ---- D1-16: bánh xe câu + bảng cử chỉ ----
   wheelOpenHint: 'Giữ 💬 để mở vòng câu, trượt rồi thả để chọn',
-  wheelKeyHint: 'Phím V: vòng câu nói nhanh',
+  wheelKeyHint: 'Phím B: vòng câu nói nhanh',
   wheelSector_greet: 'Chào hỏi',
   wheelSector_along: 'Đi cùng',
   wheelSector_food: 'Ăn uống',
@@ -188,7 +188,7 @@ export const EN = {
 
   // ---- D1-16 ----
   wheelOpenHint: 'Hold 💬 for the phrase wheel, slide and release to pick',
-  wheelKeyHint: 'V: quick-phrase wheel',
+  wheelKeyHint: 'B: quick-phrase wheel',
   wheelSector_greet: 'Greetings',
   wheelSector_along: 'Come along',
   wheelSector_food: 'Food & drink',

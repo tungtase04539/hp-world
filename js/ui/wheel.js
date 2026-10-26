@@ -242,7 +242,7 @@ function typing(el) {
 function onKey(e) {
   if (!e || e.ctrlKey || e.altKey || e.metaKey) return;
   if (!st) {
-    if ((e.key === 'v' || e.key === 'V' || e.code === 'KeyV') && !typing(document.activeElement)) { if (openWheel()) stopEv(e); }
+    if ((e.key === 'b' || e.key === 'B' || e.code === 'KeyB') && !typing(document.activeElement)) { if (openWheel()) stopEv(e); }
     return;
   }
   if (e.key === 'Escape' || e.key === 'Esc') { stopEv(e); closeWheel(); return; }

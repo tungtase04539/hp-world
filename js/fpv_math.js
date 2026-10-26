@@ -4,7 +4,7 @@ export const damp = (dt, seconds) => 1 - Math.exp(-Math.max(0, Math.min(.1, dt))
 export function preferences(value = {}, touch = false) {
   value = value && typeof value === 'object' ? value : {};
   const bounded = (n, lo, hi, fallback) => Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
-  return { first: value.first === true, fov: bounded(value.fov, 55, 95, touch ? 68 : 75),
+  return { first: value.first === true, fov: bounded(value.fov, 55, 95, touch ? 68 : 65),
     sensitivity: bounded(value.sensitivity, .2, 3, 1), invert: value.invert === true,
     bob: value.bob === true, crosshair: value.crosshair !== false, reduced: value.reduced === true };
 }

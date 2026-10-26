@@ -9,10 +9,10 @@ export function createFPV({camera, canvas, player, state, cam, footprint, blocke
   const eye=new THREE.Vector3(), target=new THREE.Vector3(), direction=new THREE.Vector3();
   const eyePosition=new THREE.Vector3(),eyeQ=new THREE.Quaternion();
   const from=new THREE.Vector3(), fromQ=new THREE.Quaternion(), desiredQ=new THREE.Quaternion();
-  const thirdFov=camera.fov;let cleanupAt=0;
+  const thirdFov=camera.fov;let fromFov=camera.fov;let cleanupAt=0;
   const patched=new Map(), uniform={value:0};
   const previousPosition=camera.position.clone(),previousQ=camera.quaternion.clone();
-  let lastMount=null,lastSit=false;
+  let lastMount=null,lastSit=false,lastCarrierYaw=null;
   let active=false, elapsed=1, pitch=0, lookPitch=0, lookYaw=cam.yaw, intro=false, pointer=null, lastY=NaN;
   const hud=document.createElement('div');hud.className='fpv-tools pc-kit';hud.dataset.hud='fpv';
   hud.innerHTML='<button type="button" class="pc-btn" data-fpv-toggle>1 / 3 · V</button><details><summary>Góc nhìn / View</summary><div class="pc-panel"></div></details>';
@@ -29,7 +29,7 @@ export function createFPV({camera, canvas, player, state, cam, footprint, blocke
   }
   function setFirst(value){settings.first=!!value;toggle.setAttribute('aria-pressed',String(settings.first));save();if(!value&&document.pointerLockElement===canvas)document.exitPointerLock();}
   toggle.onclick=()=>setFirst(!settings.first);
-  window.addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')||(blocked()&&!document.body.classList.contains('interiorInside')))return;e.preventDefault();setFirst(!settings.first);});
+  window.addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.target.closest?.('input,textarea,select,[contenteditable]')||(blocked()&&!document.body.classList.contains('interiorInside')))return;e.preventDefault();e.stopImmediatePropagation();setFirst(!settings.first);},true);
   window.addEventListener('hp3d:landmark-intro',()=>{intro=true;});
   window.addEventListener('hp3d:landmark-intro-done',()=>{intro=false;});
   const canLook=()=>settings.first&&!intro&&!state.phoneOpen&&(!blocked()||document.body.classList.contains('interiorInside'))&&!hud.querySelector('details').open;
@@ -62,17 +62,19 @@ export function createFPV({camera, canvas, player, state, cam, footprint, blocke
   }
   function update(dt, enabled=true){
     if(settings.first&&((state.mounted&&state.mounted!==lastMount)||(state.sit&&!lastSit))){cam.yaw=(state.mounted?.heading??state.yaw)+Math.PI;pitch=0;}
-    lastMount=state.mounted;lastSit=state.sit;
+    const carrierYaw=state.mounted?.heading ?? (state.sit?state.yaw:null);
+    if(settings.first&&carrierYaw!==null&&lastCarrierYaw!==null&&state.mounted===lastMount&&state.sit===lastSit)cam.yaw+=Math.atan2(Math.sin(carrierYaw-lastCarrierYaw),Math.cos(carrierYaw-lastCarrierYaw));
+    lastCarrierYaw=carrierYaw;lastMount=state.mounted;lastSit=state.sit;
     const next=settings.first&&enabled&&!intro&&!blocked();
     camera.userData.fpv=next;
 
-    if(next!==active){from.copy(previousPosition);fromQ.copy(previousQ);elapsed=0;active=next;lookYaw=cam.yaw;lookPitch=pitch;lastY=NaN;}
+    if(next!==active){from.copy(previousPosition);fromQ.copy(previousQ);fromFov=camera.fov;elapsed=0;active=next;lookYaw=cam.yaw;lookPitch=pitch;lastY=NaN;}
     const hideReticle=!(active&&settings.crosshair);if(dot.hidden!==hideReticle)dot.hidden=hideReticle;uniform.value=active||elapsed<.18?1:0;
-    if(!active){if(camera.fov!==thirdFov){camera.fov=thirdFov;camera.updateProjectionMatrix();}if(document.pointerLockElement===canvas)document.exitPointerLock();elapsed+=dt;const t=settings.reduced||reduced.matches?1:Math.min(1,elapsed/.18);camera.position.lerpVectors(from,camera.position,t*t*(3-2*t));camera.quaternion.slerpQuaternions(fromQ,camera.quaternion,t*t*(3-2*t));previousPosition.copy(camera.position);previousQ.copy(camera.quaternion);return false;}
+    if(!active){if(document.pointerLockElement===canvas)document.exitPointerLock();elapsed+=dt;const t=settings.reduced||reduced.matches?1:Math.min(1,elapsed/.18);const exitFov=fromFov+(thirdFov-fromFov)*t*t*(3-2*t);if(Math.abs(camera.fov-exitFov)>.001){camera.fov=exitFov;camera.updateProjectionMatrix();}camera.position.lerpVectors(from,camera.position,t*t*(3-2*t));camera.quaternion.slerpQuaternions(fromQ,camera.quaternion,t*t*(3-2*t));previousPosition.copy(camera.position);previousQ.copy(camera.quaternion);return false;}
     if(!state.mounted&&!state.sit){state.yaw=cam.yaw+Math.PI;player.group.rotation.y=state.yaw;}
     player.group.updateMatrixWorld(true);player.group.traverse(adapt);
     if(performance.now()>cleanupAt){cleanupAt=performance.now()+1000;for(const [mesh,entry] of patched){let attached=false;for(let parent=mesh;parent;parent=parent.parent)if(parent===player.group)attached=true;if(!attached){entry.geo.dispose();for(const m of Array.isArray(entry.material)?entry.material:[entry.material])m.dispose();patched.delete(mesh);}}}
-    let head=null;player.group.traverse(o=>{if(o.isBone&&/^(Head|head)$/.test(o.name)&&o.parent?.visible!==false)head=o;});
+    let head=null;player.group.traverse(o=>{if(o.isBone&&/^(Head|head)$/.test(o.name)){let visible=true;for(let parent=o;parent;parent=parent.parent)if(!parent.visible)visible=false;if(visible)head=o;}});
     eye.copy(state.pos);eye.y+=1.60;
     if(head){head.getWorldPosition(eye);eye.y+=.09;}
     // Never inherit animated head rotation or its horizontal gait sway.
@@ -91,7 +93,8 @@ export function createFPV({camera, canvas, player, state, cam, footprint, blocke
     camera.position.lerpVectors(from,eye,smooth);
     if(footprint && smooth<1){target.copy(camera.position).sub(eye);const distance=target.length();if(distance>.01){target.divideScalar(distance);const allow=footprint.boom(eye.x,eye.y,eye.z,target.x,target.y,target.z,distance,0,.05);if(allow<distance)camera.position.copy(eye).addScaledVector(target,allow);}}
     camera.quaternion.slerpQuaternions(fromQ,desiredQ,smooth);
-    if(camera.near!==.06||camera.fov!==settings.fov){camera.near=.06;camera.fov=settings.fov;camera.updateProjectionMatrix();}
+    const fov=fromFov+(settings.fov-fromFov)*smooth;
+    if(camera.near!==.06||Math.abs(camera.fov-fov)>.001){camera.near=.06;camera.fov=fov;camera.updateProjectionMatrix();}
     previousPosition.copy(camera.position);previousQ.copy(camera.quaternion);eyePosition.copy(camera.position);eyeQ.copy(camera.quaternion);
     return true;
   }

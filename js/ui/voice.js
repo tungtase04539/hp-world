@@ -19,7 +19,7 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
   accept.onclick = run(() => voice.answer()); end.onclick = () => voice.hangup();
   ptt.addEventListener('pointerdown', e => { e.preventDefault(); ptt.setPointerCapture(e.pointerId); voice.hold(true); });
   for (const event of ['pointerup','pointercancel','lostpointercapture']) ptt.addEventListener(event, () => voice.hold(false));
-  const keydown = e => { if (e.code !== 'KeyV' || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName) || e.target?.isContentEditable) return; if (snapshot.microphone) { e.preventDefault(); voice.hold(true); } };
+  const keydown = e => { if (e.code !== 'KeyV' || !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName) || e.target?.isContentEditable) return; if (snapshot.microphone) { e.preventDefault(); voice.hold(true); } };
   const keyup = e => { if (e.code === 'KeyV') voice.hold(false); };
   window.addEventListener('keydown',keydown); window.addEventListener('keyup',keyup); window.addEventListener('blur',() => voice.focus(false)); window.addEventListener('focus',() => voice.focus(true)); document.addEventListener('visibilitychange',() => voice.focus(!document.hidden));
   function renderFriends() { friendList.replaceChildren(); for (const f of friendRows.filter(f => f.online)) { const row = document.createElement('div'), button = document.createElement('button'); row.append(document.createTextNode(String(f.displayName || '#' + f.fno))); button.textContent = t('voiceDial'); button.disabled = !snapshot.policy.calls; button.onclick = run(() => voice.call(f.fno)); row.append(button); friendList.append(row); } }
