@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-out=C:/Users/Admin/hp-world-work/phaseD/c2/c2a-evidence
+out=${C2A_OUT:-C:/Users/Admin/hp-world-work/phaseD/c2/c2a-evidence}
 mkdir -p "$out"
 status=0
 run(){ name="$1"; shift; if [[ -n "${PRE_C2A_TESTS:-}" && ",${PRE_C2A_TESTS}," != *",${name},"* ]]; then return; fi; "$@" > "$out/$name.log" 2>&1; rc=$?; echo "$rc" > "$out/$name.exit"; if [[ "$rc" != 0 ]]; then status=1; fi; }
@@ -13,6 +13,7 @@ done
 # Do not preload a DOM into PGlite server fixtures: it changes WASM environment detection.
 run client node --import ./tools/qa/c2a_loader.mjs --test --test-concurrency=1 --test-timeout=120000 "${root_tests[@]}"
 run client-dom node --import ./tests/net/register.mjs --test tests/d13_tier.test.mjs tests/ld_queue_client.test.mjs
+run talent-unit node --import ./tools/qa/c2a_loader.mjs --test --test-concurrency=1 tests/talent/*/*.test.mjs
 run pages node --test --test-concurrency=1 tests/pages/*.test.mjs tests/wave7*.test.mjs
 run net node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/net/*.test.mjs
 run server npm --prefix server test

@@ -2,6 +2,13 @@
 // Only economic payloads enter storage; never tokens or player-authored text.
 const memory=new Map(),durable=new Set(['donate','rent','upgrade','buy']);
 const key=id=>`hp3d.club.pending.v1:${id}`;
+// A temporary HTTP failure can arrive after the command committed. Keep its UUID.
+export async function settleClubRequest(body,send,clear){
+ let result;try{result=await send(body);}catch{result={ok:false,error:'network'};}
+ const uncertain=!result.ok&&(result.retryable===true||result.status>=500||['network','timeout','service_unavailable','unavailable','account_changed','offline'].includes(result.error||result.code));
+ if(!uncertain)clear();
+ return {result,uncertain};
+}
 export function clubPending(id,storage=globalThis.localStorage){
  if(!id)return null;
  if(memory.has(id))return memory.get(id);

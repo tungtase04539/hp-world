@@ -1,6 +1,23 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {settleClubRequest} from '../js/club_pending.js';
+test('a committed club debit retried after HTTP 503 keeps its receipt and charges once',async()=>{
+ const body={reqId:randomUUID(),kind:'donate',amount:1000};
+ const receipts=new Set(),sent=[];let charges=0,cleared=0;
+ const send=async command=>{sent.push(command.reqId);if(!receipts.has(command.reqId)){receipts.add(command.reqId);charges++;return {ok:false,status:503,error:'internal'};}return {ok:true,status:200};};
+ const first=await settleClubRequest(body,send,()=>cleared++);
+ assert.equal(first.uncertain,true);assert.equal(cleared,0);
+ const retry=await settleClubRequest(body,send,()=>cleared++);
+ assert.equal(retry.uncertain,false);assert.equal(cleared,1);assert.equal(charges,1);
+ assert.deepEqual(sent,[body.reqId,body.reqId]);
+});
+test('club receipts survive transport ambiguity and clear on a definitive business refusal',async()=>{
+ for(const response of [{ok:false,error:'network'},{ok:false,error:'service_unavailable'},{ok:false,status:502,error:'internal'},{ok:false,code:'offline',retryable:true}]){
+  let cleared=false;assert.equal((await settleClubRequest({},async()=>response,()=>cleared=true)).uncertain,true);assert.equal(cleared,false);
+ }
+ let cleared=false;assert.equal((await settleClubRequest({},async()=>({ok:false,status:400,error:'funds'}),()=>cleared=true)).uncertain,false);assert.equal(cleared,true);
+});
 test('response lost: account-scoped UUID survives unmount/remount/reload and clears only after resolution',async()=>{
  const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
  const a=await import('../js/club_pending.js?first');

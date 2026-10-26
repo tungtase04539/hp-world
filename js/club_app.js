@@ -1,4 +1,4 @@
-import {clubPending,saveClubPending,clearClubPending,clubItemLabel} from './club_pending.js';
+import {clubPending,saveClubPending,clearClubPending,clubItemLabel,settleClubRequest} from './club_pending.js';
 import { CLUB_ITEMS, CLUB_ACTIVITIES, BADGE_COLORS, BADGE_PARTS, capacity, CLUB_CLUES } from './shared/club.js';
 import { badgeURL } from './club_badge.js';
 import { icon, openDialog, toast } from './ui/port-kit.js';
@@ -56,9 +56,9 @@ export function mountClub(container,ctx={}) {
   await transmit();
  }
  async function transmit(){
-  const body=pending;if(!body)return;let r;try{r=await request(body);}catch{r={ok:false,error:'network'};}if(disposed)return;
-  if(!r.ok&&r.error==='network'){status(tr('Mạng chập chờn. Gửi lại cùng lượt để khỏi tính hai lần nhé.','Connection uncertain. Retry the same request to avoid duplicate charges.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);return;}
-  clearClubPending(state.accountId,body.reqId);pending=null;
+  const body=pending;if(!body)return;
+  const {result:r,uncertain}=await settleClubRequest(body,request,()=>{if(!disposed){clearClubPending(state.accountId,body.reqId);pending=null;}});if(disposed)return;
+  if(uncertain){status(tr('Mạng chập chờn. Gửi lại cùng lượt để khỏi tính hai lần nhé.','Connection uncertain. Retry the same request to avoid duplicate charges.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);return;}
   if(!r.ok){const msg=errors[r.error||r.code]||[tr('Chưa làm được, kiểm tra lại nhé.','Could not complete this. Please check and retry.'), 'Could not complete this. Please check and retry.'];status(msg[en?1:0]);return;}
   if(['apply','accept'].includes(body.kind))ctx.game?.resident?.signal('club:joined');
   if(body.kind==='mic'){const voice=ctx.clubVoice??ctx.game?.clubVoice;if(!voice?.join){status(errors.voice_unavailable[en?1:0]);return;}try{await voice.join(r);}catch{status(errors.voice_unavailable[en?1:0]);return;}}

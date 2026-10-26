@@ -1343,7 +1343,7 @@ window.__cine = cine;
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
   life: qaAllowed() ? gameCtx.life : null,
-  resident: qaAllowed() ? gameCtx.resident : null,
+  get resident() { return qaAllowed() ? gameCtx.resident : null; },
   home: gameCtx.home,
   interior: gameCtx.interior,
   d13,
