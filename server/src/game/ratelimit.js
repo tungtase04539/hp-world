@@ -141,6 +141,8 @@ export const LIMITS = Object.freeze({
   googleLinkAccount: [10 / H, 10],        // link attempts per account
   googleLoginIp: [20 / H, 20],            // Google logins per IP (/48)
   googleLoginDevice: [10 / H, 10],        // … per device
+  authVerifyIp: [20, 200],               // pre-verification CPU/JWKS protection, shared NAT burst
+  authLoginSubject: [20 / H, 20],        // verified provider identity, never a client supplied id
   recoveryRotateAccount: [3 / (24 * H), 3],   // recovery-code rotations per account per day
   // Đợt 2 D2-14 (DOT2_SPEC §2.8): POST /v1/telemetry/boot per source address
   telemetryBootIp: [6 / (10 * 60), 6],    // 6 samples per 10 minutes
