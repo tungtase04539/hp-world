@@ -74,8 +74,11 @@ export function createJunctionControl(graph, roadNet = {}) {
     if(s.pedestrians.size) blocked=true;
     // Keep the box clear: do not reserve a movement whose exit lane is full.
     if(a.next && !s.owners.has(a)) {
-      const exit=queues.get(a.next.e*2+a.next.dir);
-      if(exit && exit!==a && exit.s<(a.rb||6)+(a.type==='car'?6:4))blocked=true;
+      const exit=queues.get(a.next.e*2+a.next.dir), ee=exit&&graph.edges[a.next.e];
+      // The exit is blocked only when its front vehicle is near the far end
+      // (the junction side).  A vehicle just entering the edge has room to
+      // clear the box and must not deadlock the incoming approach.
+      if(exit && exit!==a && ee && exit.s>ee.L-(a.rb||6)-(a.type==='car'?6:4))blocked=true;
     }
     let yieldBlocked=false;
     if(!c.j.signal && !s.owner) {
@@ -118,7 +121,9 @@ export function createJunctionControl(graph, roadNet = {}) {
     for(const a of agents) {
       if(a.type==='walk')continue;
       const key=a.e*2+a.dir, front=queues.get(key);loads.set(key,(loads.get(key)||0)+1);
-      if(!front || a.s<front.s)queues.set(key,a);
+      // s increases toward the edge end; the largest s is the vehicle
+      // nearest the junction and therefore the relevant queue front.
+      if(!front || a.s>front.s)queues.set(key,a);
       const c=controls.get(a.e*2+a.dir);
       if(c && c.stop-a.s>0 && c.stop-a.s<20)state.get(c.j).approaching.push(a);
     }
