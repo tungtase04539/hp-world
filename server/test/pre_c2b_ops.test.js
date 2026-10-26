@@ -38,6 +38,7 @@ test('VPS dry-run validates compose without building or starting any service',as
 });
 
 test('Storage restore authenticates every object before changing its destination',async()=>{
+  const port=Number(process.env.PRE_C2B_STORAGE_PORT||10222);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pre-c2b-archive-'));
   const writes=[],server=http.createServer((req,res)=>{
     req.resume();req.on('end',()=>{
@@ -47,10 +48,10 @@ test('Storage restore authenticates every object before changing its destination
     });
   });
   try {
-    await new Promise(resolve=>server.listen(10222,'127.0.0.1',resolve));
+    await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
     const archive=path.join(dir,'archive');fs.mkdirSync(archive);
     const key=crypto.randomBytes(32),keyFile=path.join(dir,'key'),config=path.join(dir,'config.json'),service=path.join(dir,'service');
-    fs.writeFileSync(keyFile,key);fs.writeFileSync(config,JSON.stringify({url:'http://127.0.0.1:10222'}));fs.writeFileSync(service,'fixture');
+    fs.writeFileSync(keyFile,key);fs.writeFileSync(config,JSON.stringify({url:`http://127.0.0.1:${port}`}));fs.writeFileSync(service,'fixture');
     const seal=bytes=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([Buffer.from('HPIM1'),iv,c.update(bytes),c.final(),c.getAuthTag()]);};
     const entries=['a','b'].map(c=>{
       const name=c.repeat(32)+'.png',bytes=Buffer.from(c),encrypted=seal(bytes);

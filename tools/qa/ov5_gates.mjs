@@ -24,7 +24,7 @@ const jobs=[
 const results=[];
 async function run([name,args]){
  const fd=fs.openSync(path.join(out,name+'.log'),'w'),row={name,args,started:new Date().toISOString()};
- const env={...process.env,...(name==='pg'?{PG_TEST_PORT:'10949',PG_TEST_PROJECT:'hp-ov5-pg',PG_TEST_D14:'1',NODE_OPTIONS:'--import='+new URL('./online_verify_ports.mjs',import.meta.url).href}:{})};
+ const env={...process.env,PRE_C2B_STORAGE_PORT:'10948',...(name==='pg'?{PG_TEST_PORT:'10949',PG_TEST_PROJECT:'hp-ov5-pg',PG_TEST_D14:'1',NODE_OPTIONS:'--import='+new URL('./online_verify_ports.mjs',import.meta.url).href}:{})};
  try {row.exit=await new Promise((resolve,reject)=>{const p=spawn(process.execPath,args,{env,stdio:['ignore',fd,fd],windowsHide:true});p.once('error',reject);p.once('exit',resolve);});}
  catch(e){row.error=e.message;row.exit=1;}
  finally{fs.closeSync(fd);row.finished=new Date().toISOString();results.push(row);fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(results,null,2));console.log(name,row.exit);}
