@@ -509,13 +509,13 @@ export function nextSignBaseline(old, signLiterals) {
 }
 
 // Lập kế hoạch (không ghi đĩa): mọi kiểm tra chạy ở đây.
-export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null, signBaseline = null, date = new Date() } = {}) {
+export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null, targetProject = null, signBaseline = null, date = new Date() } = {}) {
   const sha = gitText(repo, ['rev-parse', '--verify', commit + '^{commit}']);
   const tree = lsTree(repo, sha);
   const byPath = new Map(tree.map((e) => [e.path, e]));
   const show = (p) => { const e = byPath.get(p); if (!e) throw new Error(`${p} không có trong commit ${sha.slice(0, 7)}`); return gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'); };
   if (!manifest) manifest = JSON.parse(show('tools/pages_manifest.json'));
-  const site = manifest.sites?.find(s => s.project === (manifest.targetProject || 'haiphong3d'));
+  const site = manifest.sites?.find(s => s.project === (targetProject || manifest.targetProject || 'haiphong3d'));
   const publicSolo = site?.publicSolo === true;
   const rules = compileRules(manifest);
   // danh sách chữ biển ĐÃ BIẾT (băm) — đọc từ CHÍNH commit, như manifest
@@ -704,8 +704,8 @@ export function summarize(plan) {
 }
 
 // Ghi bản dựng. Trả về { ...plan, summary }; ném lỗi (không ghi gì) nếu kế hoạch có lỗi.
-export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_OUT, manifest = null } = {}) {
-  const p = planBuild({ repo, commit, manifest });
+export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_OUT, manifest = null, targetProject = null } = {}) {
+  const p = planBuild({ repo, commit, manifest, targetProject });
   if (p.errors.length) { const e = new Error('TỪ CHỐI DỰNG:\n  - ' + p.errors.join('\n  - ')); e.errors = p.errors; throw e; }
   out = path.resolve(out);
   const marker = out + '.build.json';
@@ -769,7 +769,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.log(`${SIGN_BASELINE_PATH}: ${old ? n(old.files) : 0} → ${n(files)} băm${old ? ' (chỉ thu nhỏ)' : ' (khởi tạo)'}`);
       process.exit(0);
     }
-    const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT) });
+    const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT), targetProject: get('project', null) });
     const s = r.summary;
     if (argv.includes('--json')) console.log(JSON.stringify({ sha: r.sha, out: r.out, ...s, skippedIp: r.skippedIp, partBytes: r.partBytes, split: r.split, provenance: r.provenance, provenanceHits: r.provenanceHits, signKnown: r.signKnown }, null, 1));
     else {
