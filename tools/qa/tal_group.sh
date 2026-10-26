@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-out="C:/Users/Admin/hp-world-work/phaseD/talent/impl/GROUP/evidence"
+out="${TAL_GROUP_QA_OUT:-C:/Users/Admin/hp-world-work/phaseD/talent/impl/GROUP/evidence}"
 mkdir -p "$out"
 python -u tools/qa/tal_group_server.py > "$out/http.log" 2>&1 &
 server_pid=$!

@@ -2,9 +2,9 @@
   "quests": [
     {
       "id": "daily.d4.1",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Mũi tên ra ga · Cầu Đất",
@@ -74,9 +74,9 @@
     },
     {
       "id": "daily.d4.2",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Phong bì mở nắp · Máy Tơ",
@@ -146,9 +146,9 @@
     },
     {
       "id": "daily.d4.3",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Dây buộc thiệp nhỏ · Gia Viên",
@@ -218,9 +218,9 @@
     },
     {
       "id": "daily.d4.4",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Cốc tránh mép bàn · Tam Bạc",
@@ -290,9 +290,9 @@
     },
     {
       "id": "daily.d4.5",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Túi giấy vuông góc · Phan Bội Châu",
@@ -362,9 +362,9 @@
     },
     {
       "id": "daily.d4.6",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Lối cửa còn thoáng · Hoàng Văn Thụ",
@@ -434,9 +434,9 @@
     },
     {
       "id": "daily.d4.7",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Trang mẫu không gập · Minh Khai",
@@ -506,9 +506,9 @@
     },
     {
       "id": "daily.d4.8",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Nút buộc trên tấm mẫu · Thượng Lý",
@@ -578,9 +578,9 @@
     },
     {
       "id": "daily.d4.9",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Nhãn túi quay ra · Vạn Mỹ",
@@ -650,9 +650,9 @@
     },
     {
       "id": "daily.d4.10",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Mép giấy giữ khô · An Biên",
@@ -722,9 +722,9 @@
     },
     {
       "id": "daily.d4.11",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Hộp chỉ chia màu · Hàng Kênh",
@@ -794,9 +794,9 @@
     },
     {
       "id": "daily.d4.12",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Quạt giấy gấp đều · Dư Hàng",
@@ -866,9 +866,9 @@
     },
     {
       "id": "daily.d4.13",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ghế cho khách muộn · Cầu Đất",
@@ -938,9 +938,9 @@
     },
     {
       "id": "daily.d4.14",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Bản chép rõ màu mực · Máy Tơ",
@@ -1010,9 +1010,9 @@
     },
     {
       "id": "daily.d4.15",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Thiệp hướng chữ ra ngoài · Gia Viên",
@@ -1082,9 +1082,9 @@
     },
     {
       "id": "daily.d4.16",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Tờ lót dưới khay · Tam Bạc",
@@ -1154,9 +1154,9 @@
     },
     {
       "id": "daily.d4.17",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Vải lót trong giỏ · Phan Bội Châu",
@@ -1226,9 +1226,9 @@
     },
     {
       "id": "daily.d4.18",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Góc ảnh chừa chỗ đứng · Hoàng Văn Thụ",
@@ -1298,9 +1298,9 @@
     },
     {
       "id": "daily.d4.19",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Bìa đỡ trang sổ · Minh Khai",
@@ -1370,9 +1370,9 @@
     },
     {
       "id": "daily.d4.20",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Chữ ở mốc chân cầu · Thượng Lý",
@@ -1442,9 +1442,9 @@
     },
     {
       "id": "daily.d4.21",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Dây vải không xoắn · Vạn Mỹ",
@@ -1514,9 +1514,9 @@
     },
     {
       "id": "daily.d4.22",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Một góc cho tờ nhắn · An Biên",
@@ -1586,9 +1586,9 @@
     },
     {
       "id": "daily.d4.23",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Sợi chỉ xanh để lại · Hàng Kênh",
@@ -1658,9 +1658,9 @@
     },
     {
       "id": "daily.d4.24",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Quạt giấy có quai cầm · Dư Hàng",
@@ -1730,9 +1730,9 @@
     },
     {
       "id": "daily.d4.25",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Bút chì nét mềm · Cầu Đất",
@@ -1802,9 +1802,9 @@
     },
     {
       "id": "daily.d4.26",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Tem giấy hình đèn · Máy Tơ",
@@ -1874,9 +1874,9 @@
     },
     {
       "id": "daily.d4.27",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Mẩu giấy thử màu · Gia Viên",
@@ -1946,9 +1946,9 @@
     },
     {
       "id": "daily.d4.28",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Đĩa nhỏ dưới cốc · Tam Bạc",
@@ -2018,9 +2018,9 @@
     },
     {
       "id": "daily.d4.29",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Nhãn gói hàng dễ đọc · Phan Bội Châu",
@@ -2090,9 +2090,9 @@
     },
     {
       "id": "daily.d4.30",
-      "version": 3,
+      "version": 4,
       "kind": "daily",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Khung ảnh chừa lời nhắn · Hoàng Văn Thụ",

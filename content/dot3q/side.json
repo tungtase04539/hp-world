@@ -2,9 +2,9 @@
   "quests": [
     {
       "id": "side.station",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Tấm biển bị xoay",
@@ -52,9 +52,9 @@
     },
     {
       "id": "side.opera",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Tiếng nhịp quảng trường",
@@ -102,9 +102,9 @@
     },
     {
       "id": "side.quanhoa",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Cánh hoa giấy",
@@ -152,9 +152,9 @@
     },
     {
       "id": "side.lake",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ghế nhìn ra hồ",
@@ -202,9 +202,9 @@
     },
     {
       "id": "side.market",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Giỏ không lạc",
@@ -252,9 +252,9 @@
     },
     {
       "id": "side.museum",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Nét bút cuối",
@@ -302,9 +302,9 @@
     },
     {
       "id": "side.d4.1",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Mẩu vé gấp làm dấu sách",
@@ -365,9 +365,9 @@
     },
     {
       "id": "side.d4.2",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Phong bì chưa dán",
@@ -428,9 +428,9 @@
     },
     {
       "id": "side.d4.3",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Bó hoa bằng giấy nháp",
@@ -491,9 +491,9 @@
     },
     {
       "id": "side.d4.4",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Ghế khô cạnh hiên",
@@ -554,9 +554,9 @@
     },
     {
       "id": "side.d4.5",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Chiếc cân không cần hàng",
@@ -617,9 +617,9 @@
     },
     {
       "id": "side.d4.6",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Góc ảnh chừa lối đi",
@@ -680,9 +680,9 @@
     },
     {
       "id": "side.d4.7",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Tấm bìa đỡ góc sổ",
@@ -743,9 +743,9 @@
     },
     {
       "id": "side.d4.8",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Dây giày buộc lại",
@@ -806,9 +806,9 @@
     },
     {
       "id": "side.d4.9",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Nhãn túi quay ra ngoài",
@@ -869,9 +869,9 @@
     },
     {
       "id": "side.d4.10",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Túi giấy giữ khô",
@@ -932,9 +932,9 @@
     },
     {
       "id": "side.d4.11",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Cúc áo có sợi chỉ vàng",
@@ -995,9 +995,9 @@
     },
     {
       "id": "side.d4.12",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Tờ giấy làm quạt",
@@ -1058,9 +1058,9 @@
     },
     {
       "id": "side.d4.bridge_lights",
-      "version": 2,
+      "version": 3,
       "kind": "side",
-      "status": "reviewed",
+      "status": "live",
       "phase": "personal",
       "title": {
         "vi": "Lúc khác ra cầu",

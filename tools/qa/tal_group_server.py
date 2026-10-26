@@ -1,5 +1,6 @@
 """GROUP QA only, port10450: reuse existing local asset server, hydrate two pinned blobs read-only."""
 from urllib.parse import urlsplit
+import os
 import re
 import subprocess
 from fixfeet_server import Handler, QAServer, ROOT
@@ -20,4 +21,4 @@ class GroupHandler(Handler):
         super().do_GET()
 
 if __name__ == '__main__':
-    QAServer(('127.0.0.1', 10450), GroupHandler).serve_forever()
+    QAServer(('127.0.0.1', int(os.environ.get('TAL_GROUP_QA_PORT', '10450'))), GroupHandler).serve_forever()

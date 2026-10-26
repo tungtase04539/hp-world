@@ -13,11 +13,14 @@ import {S2C} from '../../../js/shared/protocol.js';
 import {landRoute} from './route.mjs';
 import {POLICY_VERSION} from '../../../js/shared/policy.js';
 
+const portBase=Number(process.env.GROUP_E2E_PORT_BASE||12000);
+assert.ok(Number.isInteger(portBase)&&portBase>=1024&&portBase<=65531,'GROUP_E2E_PORT_BASE must leave room for five unprivileged ports');
+const ports={game:portBase,static:portBase+2,db:portBase+4};
 const root=path.resolve('.'),out=path.resolve(process.env.GROUP_E2E_OUT||'C:/Users/Admin/hp-world-work/phaseD/c2/g5-int-evidence'),control=path.join(out,'movement-control.json'),scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-g5-e2e-')),project=`hp-g5-e2e-${process.pid}`,image=process.env.GROUP_E2E_IMAGE||'hp-g5-e2e:local';
-fs.mkdirSync(out,{recursive:true});fs.rmSync(control,{force:true});const compose=path.join(scratch,'compose.json'),clients=[],heartbeat=[],result={started:new Date().toISOString(),project,capacity:100,ports:{game:12000,static:12002,db:12004},checks:{}};let db;
+fs.mkdirSync(out,{recursive:true});fs.rmSync(control,{force:true});const compose=path.join(scratch,'compose.json'),clients=[],heartbeat=[],result={started:new Date().toISOString(),project,capacity:100,ports,checks:{}};let db;
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:600000});if(r.status!==0)throw new Error(r.error?.message||r.stderr||`docker ${args.join(' ')} failed`);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
-const game='http://127.0.0.1:12000';
+const game=`http://127.0.0.1:${ports.game}`;
 async function healthy(){for(let i=0;i<120;i++){try{const r=await fetch(game+'/healthz');if(r.ok)return await r.json();}catch{}await sleep(500);}throw Error('Compose game readiness timeout');}
 const key=await generateKeyPair('ES256'),jwk=await exportJWK(key.publicKey);jwk.kid='fixture';
 fs.writeFileSync(path.join(scratch,'jwks.json'),JSON.stringify({keys:[jwk]}));fs.writeFileSync(path.join(scratch,'runtime.env'),Object.entries(generateSecrets()).map(([k,v])=>`${k}=${v}`).join('\n'));
@@ -26,7 +29,12 @@ fs.writeFileSync(path.join(scratch,'entry.mjs'),`import fs from 'node:fs';
 import assert from 'node:assert/strict';import {createLocalJWKSet} from '/app/server/node_modules/jose/dist/webapi/index.js';import {loadConfig} from '/app/server/src/config.js';import {startServer} from '/app/server/src/main.js';import {createSupabaseVerifier} from '/app/server/src/api/supabase.js';const cfg=loadConfig({envFile:null});const sc={url:'https://fixture.supabase.invalid',anonKey:'fixture'};const real=globalThis.fetch;globalThis.fetch=async(u,o)=>String(u).startsWith(sc.url)?Response.json({id:JSON.parse(Buffer.from(String(o.headers.authorization||o.headers.Authorization).split('.')[1],'base64url')).sub,is_anonymous:false,identities:[{provider:'google',identity_data:{sub:JSON.parse(Buffer.from(String(o.headers.authorization||o.headers.Authorization).split('.')[1],'base64url')).sub}}]}):real(u,o);const app=await startServer({config:{...cfg,db:{...cfg.db,requireSsl:false}},supabaseConfig:sc,supabaseVerify:createSupabaseVerifier({url:sc.url,keySet:createLocalJWKSet(JSON.parse(fs.readFileSync('/fixture/jwks.json')))} )});for(const s of ['SIGINT','SIGTERM'])process.on(s,async()=>{await app.stop(s);process.exit(0);});`);
 const env={NODE_ENV:'production',GAME_HOST:'0.0.0.0',GAME_PORT:'9100',ADMIN_HOST:'127.0.0.1',ADMIN_PORT:'9101',DB_DRIVER:'pg',DB_SCHEMA:'game',DB_MIGRATE:'false',DB_URL:'postgres://hp_game@db:5432/hp',DB_POOL_MAX:'12',DATA_DIR:'/data',CAPACITY:'100',DEMO_PUBLIC:'true',INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000',WS_PER_IP:'200',TRUST_PROXY:'none',TURNSTILE_SITE_KEY:'1x00000000000000000000AA',TURNSTILE_SECRET:'1x0000000000000000000000000000000AA',QUEST3_ENABLED:'true',LIFE_ENABLED:'true',TUNNEL_TOKEN:'',SUPABASE_CONFIG_FILE:'/fixture/supabase.json'};
 fs.writeFileSync(path.join(scratch,'supabase.json'),JSON.stringify({url:'https://fixture.supabase.invalid',anonKey:'fixture'}));
-const spec={services:{db:{image:'postgres:17',environment:{POSTGRES_HOST_AUTH_METHOD:'trust',POSTGRES_DB:'hp'},ports:['127.0.0.1:12004:5432'],volumes:['dbdata:/var/lib/postgresql/data']},game:{image,env_file:[path.join(scratch,'runtime.env')],environment:env,command:['node',fixtureEntry],ports:['127.0.0.1:12000:9100'],volumes:['gamedata:/data',`${scratch.replaceAll('\\','/')}:/fixture:ro`],read_only:true,tmpfs:['/tmp:size=64m'],cap_drop:['ALL'],security_opt:['no-new-privileges:true'],init:true,restart:'no',mem_limit:'2g',pids_limit:256}},volumes:{dbdata:{},gamedata:{}}};
+const spec={services:{db:{image:'postgres:17',environment:{POSTGRES_HOST_AUTH_METHOD:'trust',POSTGRES_DB:'hp'},ports:[`127.0.0.1:${ports.db}:5432`],volumes:['dbdata:/var/lib/postgresql/data']},game:{image,env_file:[path.join(scratch,'runtime.env')],environment:env,command:['node',fixtureEntry],ports:[`127.0.0.1:${ports.game}:9100`],volumes:['gamedata:/data',`${scratch.replaceAll('\\','/')}:/fixture:ro`],read_only:true,tmpfs:['/tmp:size=64m'],cap_drop:['ALL'],security_opt:['no-new-privileges:true'],init:true,restart:'unless-stopped',mem_limit:'2g',pids_limit:256}},volumes:{dbdata:{},gamedata:{}}};
+if(process.env.GROUP_E2E_VOICE_MOUNT==='1'){
+  const voiceFile='C:/Users/Admin/.cloudflare/realtime.json';fs.accessSync(voiceFile,fs.constants.R_OK);
+  Object.assign(env,{HP_VOICE_ENABLED:'true',HP_VOICE_LOCAL_TEST:'false',HP_VOICE_CREDENTIALS:'/run/secrets/hp_voice_realtime.json'});
+  spec.services.game.volumes.push(voiceFile+':/run/secrets/hp_voice_realtime.json:ro');result.voiceCredentialsReadOnlyMount=true;
+}
 fs.writeFileSync(compose,JSON.stringify(spec));
 fs.writeFileSync(path.join(out,'.active-compose.json'),JSON.stringify({project,compose}));
 async function settlementSnapshot(){return {
@@ -39,7 +47,7 @@ async function settlementSnapshot(){return {
 async function identity(i){const id='00000000-0000-4000-8000-'+String(i).padStart(12,'0');await db.query('INSERT INTO auth.users(id) VALUES($1) ON CONFLICT DO NOTHING',[id]);const token=await new SignJWT({role:'authenticated',is_anonymous:false,app_metadata:{providers:['google']}}).setProtectedHeader({alg:'ES256',kid:'fixture'}).setSubject(id).setAudience('authenticated').setIssuer('https://fixture.supabase.invalid/auth/v1').setIssuedAt().setExpirationTime('2h').sign(key.privateKey);const r=await post({game},'/v1/auth/supabase/session',{supabaseToken:token,deviceId:'fixture_device_'+i,birthYear:2000,nickname:'NhomBac'+i,gender:0,acceptTerms:true,policyVersion:POLICY_VERSION});if(r.status!==200)throw Error(`identity ${i}: ${r.status} ${JSON.stringify(r.body)}`);return {...r.body,fixtureIdentityToken:token};}
 try{
   if(process.env.GROUP_E2E_SKIP_BUILD!=='1')docker('build','-f','server/Dockerfile','-t',image,'.');cmd('up','-d','db');for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-U','postgres');break;}catch{}await sleep(500);}
-  db=await createDb({driver:'pg',url:'postgres://postgres@127.0.0.1:12004/hp',schema:'game',backgroundOnly:true,poolMax:1});for(let i=0;i<60;i++){try{await db.one('SELECT 1');break;}catch{await sleep(500);}}
+  db=await createDb({driver:'pg',url:`postgres://postgres@127.0.0.1:${ports.db}/hp`,schema:'game',backgroundOnly:true,poolMax:1});for(let i=0;i<60;i++){try{await db.one('SELECT 1');break;}catch{await sleep(500);}}
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game LOGIN; CREATE SCHEMA game; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');result.migrations=await migrate(db);cmd('up','-d','--no-deps','game');result.health=await healthy();
   const tokens=[];for(let i=1;i<=4;i++)tokens.push(await identity(i));result.accounts=tokens.map(t=>t.account.id);
   const club=crypto.randomUUID();await db.query("INSERT INTO game.clubs(id,name,badge) VALUES($1,'E2E Hội','{}')",[club]);
@@ -61,7 +69,7 @@ try{
     }
     fs.writeFileSync(control,JSON.stringify({targets:desired,positions,corrections}));
   }catch(e){fs.writeFileSync(path.join(out,'movement-error.txt'),e.stack);}},250);heartbeat.push(driveTimer);result.checks.fourSessions=true;
-  const fixture={started:result.started,game,page:'http://127.0.0.1:12002',tokens,out};fs.writeFileSync(path.join(scratch,'browser.json'),JSON.stringify(fixture));
+  const fixture={started:result.started,game,page:`http://127.0.0.1:${ports.static}`,tokens,out};fs.writeFileSync(path.join(scratch,'browser.json'),JSON.stringify(fixture));
   const r=await new Promise((resolve,reject)=>{const child=spawn(process.execPath,['tools/qa/group_e2e/browser.mjs',path.join(scratch,'browser.json')],{env:{...process.env,HPW_FUNCTIONAL_ONLY:'1'},stdio:'inherit',windowsHide:true});const timer=setTimeout(()=>child.kill(),1800000);child.once('error',reject);child.once('exit',(status,signal)=>{clearTimeout(timer);resolve({status,signal});});});result.browserExit=r.status;result.browserSignal=r.signal;try{result.browser=JSON.parse(fs.readFileSync(path.join(out,'browser-summary.json'),'utf8'));}catch{}
   if(r.status!==0)result.checks.browserError=true;
   result.beforeRestart=await settlementSnapshot();
