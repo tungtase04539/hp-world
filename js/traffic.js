@@ -1129,7 +1129,7 @@ export function createTraffic(scene, world, opts = {}) {
         for (const o of offs) {
           const cx = b.x + fx * o, cz = b.z + fz * o;
           const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz), min = rr + r;
-          if (d < min && d > 1e-3) { audio.event('collision.vehicle', {x:b.x,y:b.y,z:b.z}); audio.say({ideaId:'traffic_collision',role:b.audioRole}, {x:b.x,y:b.y,z:b.z}, 'traffic-'+b.audioId, 1); p.x = cx + (dx / d) * min; p.z = cz + (dz / d) * min; }
+          if (d < min) { const safeD=d>1e-3?d:1, nx=d>1e-3?dx/safeD:1, nz=d>1e-3?dz/safeD:0; audio.event('collision.vehicle', {x:b.x,y:b.y,z:b.z}); audio.say({ideaId:'traffic_collision',role:b.audioRole}, {x:b.x,y:b.y,z:b.z}, 'traffic-'+b.audioId, 1); p.x = cx + nx * min; p.z = cz + nz * min; }
         }
       }
     }
