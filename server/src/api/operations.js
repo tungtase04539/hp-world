@@ -6,7 +6,8 @@ import { httpError } from '../http/router.js';
 import { createKeyedLimiter, ipKey } from '../game/ratelimit.js';
 
 export function ageFromYear(year, now = new Date()) {
-  const age = now.getUTCFullYear() - year;
+  // A year alone cannot prove that this year's birthday has occurred.
+  const age = now.getUTCFullYear() - year - 1;
   if (!Number.isInteger(year) || age < 16 || age > 110) throw httpError(403, 'age_blocked');
   return age < 18 ? '16-17' : '18+';
 }
