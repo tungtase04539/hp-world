@@ -745,7 +745,7 @@ export function createTraffic(scene, world, opts = {}) {
     if(a.progressAt==null){a.progressEdge=a.e;a.progressDir=a.dir;a.progressS=a.s;a.progressAt=logicMs;}
     a.stationary=(logicMs-a.progressAt)/1000;
     const filterDue=a.type==='bike' && a.v<.2 && a.stationary>8 && !a.controlPassed && !a.avT && !a.pk && (a.filterAt||0)<logicMs;
-    const replanDue=a.stationary>110 && a.next && !a.controlPassed && (a.replanAt||0)<a.stationary;
+    const replanDue=a.stationary>90 && a.next && !a.controlPassed && (a.replanAt||0)<a.stationary;
     const active=replanDue || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.001 || a.v>=.05 || a.lim>=.05 || a.pk || a.avoid || a.avT || filterDue || !a.next && e.L-a.s<70;
     const guarded=a.type!=='walk' && active;
     const saved=guarded?(a.rollback||(a.rollback={})):null;
@@ -799,7 +799,7 @@ export function createTraffic(scene, world, opts = {}) {
           if(free){a.latCur+=Math.sign(goal-a.latCur)*Math.min(.16,Math.abs(goal-a.latCur));break;}
         }
       }
-      if(a.stationary>110 && a.next && !a.controlPassed && (a.replanAt||0)<a.stationary) {
+      if(a.stationary>90 && a.next && !a.controlPassed && (a.replanAt||0)<a.stationary) {
         a.next=chooseNext(a);a.replanAt=a.stationary+15;
       }
       recoverStopped(a,px,pz);
