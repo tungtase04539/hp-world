@@ -33,6 +33,11 @@ export default {
     const a = P[30], b = P[0];
     B.push(); B.onWall(a, b);
     B.mat('stone').color(0xbfc3bf).box(52,4.5,1.1,55,0.5,2.2);
+    // Recessed glazing and sliding-door frame, all within the neutral canopy.
+    B.mat('glass').color(0x78999f).box(52,1.7,0.18,5.6,3.4,0.18);
+    B.mat('flat').color(0xb7c0c1);
+    for(const x of [49.2,52,54.8])B.box(x,1.7,0.32,0.12,3.4,0.14);
+    B.box(52,3.45,0.32,5.8,0.14,0.14);
     B.use('expmall_sign', k.sign('TRUNG TÂM THƯƠNG MẠI', { w: 1024, h: 128, bg: '#48575c', fg: '#f1f2ec', serif: false, border: '#a7b3b5' }));
     B.quad([38,5.1,1.25],[66,5.1,1.25],[66,7.2,1.25],[38,7.2,1.25],[[0,0],[1,0],[1,1],[0,1]]);
     B.pop();
