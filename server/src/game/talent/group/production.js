@@ -36,8 +36,13 @@ export function createProductionGroupAdapters({ sessions, now = Date.now } = {})
   const inventory = {
     async reserve(q, accountId, key, items) {
       const rid = `group:${key}`;
-      const prior = await q.one('SELECT result FROM game.talent_outbox WHERE account_id=$1 AND source_id=$2', [accountId, `inventory:${rid}`]);
-      if (prior) return prior.result;
+      const prior = await q.one("SELECT reservation_id,items,state FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND reservation_id=$2", [accountId, rid]);
+      if (prior) {
+        if (prior.state !== 'reserved') throw Object.assign(Error('reservation_already_final'),{status:409});
+        const old = typeof prior.items === 'string' ? JSON.parse(prior.items) : prior.items;
+        if (JSON.stringify(old) !== JSON.stringify(items)) throw Object.assign(Error('reservation_mismatch'),{status:409});
+        return { reservationId: rid };
+      }
       for (const item of items) {
         if (item.itemId.startsWith('ingredient_')) {
           const n = Number(item.qty); const row = await q.one('SELECT ingredients FROM player_quan WHERE account_id=$1 FOR UPDATE',[accountId]);
@@ -49,11 +54,11 @@ export function createProductionGroupAdapters({ sessions, now = Date.now } = {})
           await q.query('UPDATE player_quan_food SET quantity=quantity-$3 WHERE account_id=$1 AND dish_id=$2',[accountId,item.itemId,item.qty]);
         }
       }
-      await q.query('INSERT INTO game.talent_group_inventory_reservations(account_id,reservation_id,items,created_at) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING',[accountId,rid,JSON.stringify(items),now()]);
+      await q.query('INSERT INTO game.talent_group_inventory_reservations(account_id,reservation_id,items,created_at) VALUES($1,$2,$3,$4)',[accountId,rid,JSON.stringify(items),now()]);
       return { reservationId:rid };
     },
     async consume(q,accountId,reservationId) { await q.query("UPDATE game.talent_group_inventory_reservations SET state='consumed' WHERE account_id=$1 AND reservation_id=$2 AND state='reserved'",[accountId,reservationId]); return {reservationId, consumed:true}; },
-    async release(q, accountId, reservationId) { const r=await q.one("UPDATE game.talent_group_inventory_reservations SET state='released' WHERE account_id=$1 AND reservation_id=$2 AND state='reserved' RETURNING items",[accountId,reservationId]); if(r) for(const i of r.items){if(i.itemId.startsWith('ingredient_')) await q.query('UPDATE player_quan SET ingredients=ingredients+$2 WHERE account_id=$1',[accountId,i.qty]); else await q.query('UPDATE player_quan_food SET quantity=quantity+$3 WHERE account_id=$1 AND dish_id=$2',[accountId,i.itemId,i.qty]);} return {reservationId, released:true}; }
+    async release(q, accountId, reservationId) { const r=await q.one("UPDATE game.talent_group_inventory_reservations SET state='released' WHERE account_id=$1 AND reservation_id=$2 AND state='reserved' RETURNING items",[accountId,reservationId]); if(r) { const items=typeof r.items==='string'?JSON.parse(r.items):r.items; for(const i of items){if(i.itemId.startsWith('ingredient_')) await q.query('UPDATE player_quan SET ingredients=LEAST(80,ingredients+$2) WHERE account_id=$1',[accountId,i.qty]); else await q.query('UPDATE player_quan_food SET quantity=LEAST(40,quantity+$3) WHERE account_id=$1 AND dish_id=$2',[accountId,i.itemId,i.qty]);} } return {reservationId, released:true}; }
   };
   return { authority, inventory };
 }

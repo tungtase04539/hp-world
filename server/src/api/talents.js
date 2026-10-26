@@ -54,7 +54,10 @@ export async function register(app){
    }
    if(f.evidence.service==='talent_group') {
     const row=await q.one('SELECT 1 FROM game.talent_instances WHERE id=$1 AND state IN (\'active\',\'settling\',\'completed\')',[f.evidence.entityId]);
-    return !!row&&f.kind==='mission'&&f.instanceId===f.evidence.entityId;
+    if(!row||f.instanceId!==f.evidence.entityId)return false;
+    if(f.kind==='mission')return true;
+    if(f.kind==='group_bonus')return f.category==='group' || f.category==='group_bonus';
+    return false;
    }
    if(app.has('talentAdapters')&&app.get('talentAdapters').facts?.verifyFact)return app.get('talentAdapters').facts.verifyFact(q,f);
    fail('service_unavailable');
