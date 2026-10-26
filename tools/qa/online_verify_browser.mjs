@@ -87,6 +87,12 @@ try{
    await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:120000});
    await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});
    await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});
+   // The story controller is mounted lazily after reload. Open it through the
+   // player-facing HUD before inspecting its dataset; connecting alone does
+   // not guarantee that a previously available scene has been rendered.
+   // runRealTour's locator handlers dismiss feedback/rotation overlays during
+   // this action. Clicking their dismiss buttons again races those handlers.
+   await p.locator('.hud-objective-open').click({timeout:30000});
    await p.waitForFunction(id=>document.querySelector('#story3-panel')?.dataset.questId===id,id,{timeout:30000});
    row.midTourRestart={questId:id,reloaded:true};restarted=true;save();
    await p.screenshot({path:path.join(out,'mid-tour-restart.png')});return true;

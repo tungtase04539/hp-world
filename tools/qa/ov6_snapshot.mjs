@@ -20,10 +20,10 @@ for(const [file,hash]of Object.entries(files)){
  if(local!==hash)mismatches.push(file);
 }
 const imageId=execFileSync('docker',['image','inspect',image,'--format','{{.Id}}'],options).trim();
-const build=JSON.parse(fs.readFileSync(path.join(out,'build/build-ov6.json'),'utf8'));
+const build=JSON.parse(fs.readFileSync(process.env.ONLINE_VERIFY_BUILD_FILE||path.join(out,'build/build-ov6.json'),'utf8'));
 const changedSinceBuild=execFileSync('git',['diff','--name-only',build[0].sha,'HEAD','--','js','css','content','lib','assets','index.html','sw.js','manifest.json','tools/build_pages.mjs','tools/pages_manifest.json'],options).trim();
 const result={observedAt:new Date().toISOString(),image,imageId,build,sourceFiles:files,mismatches,changedProductFilesSincePagesBuild:changedSinceBuild.split(/\r?\n/).filter(Boolean)};
-fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'product-equivalence.json'),JSON.stringify(result,null,2));
+fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,process.env.ONLINE_VERIFY_SNAPSHOT_FILE||'product-equivalence.json'),JSON.stringify(result,null,2));
 assert.deepEqual(mismatches,[],'image must contain the current product source');
 assert.equal(changedSinceBuild,'','Pages build must match the current product');
 console.log(JSON.stringify({imageId,filesCompared:Object.keys(files).length,buildSha:build[0].sha,passed:true}));
