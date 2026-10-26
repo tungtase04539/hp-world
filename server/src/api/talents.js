@@ -9,6 +9,7 @@ import {ledger} from '../game/quest3_store.js';
 import {createKeyedLimiter,ipKey} from '../game/ratelimit.js';
 import {uuid} from '../../../js/shared/talent/core.js';
 import {publicGroup} from '../game/talent/group/index.js';
+import {createGroupClubs} from '../game/talent/group/clubs.js';
 export async function register(app){
  // Explicit, constant import targets supplied by the six package manifests. Missing
  // packages are recorded and affected commands fail closed during parallel development.
@@ -69,7 +70,7 @@ export async function register(app){
   const snapshot=await talents.stateInTransaction(q,id);
   return effectsB.parametersB(snapshot,{activity},base).values;
  };
- const instances=instanceStore(),deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,
+ const instances=instanceStore(),deps={clock:{now:Date.now},instances,workSlots:bridge.workSlots,clubs:createGroupClubs(),
   positions:{async accepted(q,id){
    const session=app.has('sessions')?app.get('sessions').byAccount.get(id):null,age=app.nowMs()-(session?.lastAcceptT??-Infinity);
    if(session?.state!=='active'||!session.entity||session.v?.pending||age<0||age>2500)return null;
