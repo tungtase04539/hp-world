@@ -6,7 +6,7 @@ import { eligible, dialogueNodeAllowed } from '../shared/quest3.js';
 import { icon } from './port-kit.js';
 import { calendarEligible, hasStoryDeskNotes } from '../shared/content4.js';
 import { saveTimeMode } from '../game_time.js';
-import { notify, openPhone, registerPhoneApp } from '../phone/registry.js';
+import { notify, openPhone, closePhone, registerPhoneApp } from '../phone/registry.js';
 import { isStory30, storyFarewellRide, STORY_RIDES } from '../shared/story30.js';
 import { VI, EN } from '../i18n_dot3q.js';
 import { story2ScenePoint, story2Flags } from '../shared/story2.js';
@@ -151,7 +151,6 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     } finally { busy = false; render(); }
   }
   function render() {
-    if (shell.hidden) return;
     staging.restore();
     actions.clear();
     shell.replaceChildren();
@@ -165,6 +164,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const active = ps.find(p => p.status === 'active' && quests.some(q => q.id === p.questId));
     if (!selectedId || !available.some(q => q.id === selectedId)) selectedId = active?.questId ?? available.find(q => !done().includes(q.id))?.id ?? available[0]?.id;
     if (!available.length) {
+      document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:tr('Dạo phố tự do','Free exploration'),task:tr('Mở sổ tay để khám phá thêm','Open notebook to explore more'),distance:''}}));
       const completed = ps.some(p => p.status === 'claimed' && p.choices?.definition?.kind === 'main');
       append('p', completed ? tr('Bạn đã hoàn thành các cảnh hiện có. Cảm ơn bạn đã cùng giữ những câu chuyện của phố!', 'You have completed the available scenes. Thank you for keeping the city’s stories alive!') : tr('Chưa có truyện mới. Bạn cứ đi dạo quanh phố nhé.', 'No new stories yet. Feel free to explore the city.'));
       return;
@@ -176,8 +176,9 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     select.value = selectedId; select.onchange = () => { selectedId = select.value; message = ''; render(); }; shell.appendChild(select);
     const current = quests.find(q => q.id === selectedId), p = ps.find(p => p.questId === selectedId);
     const q = p?.choices?.definition ?? current;
+    document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:text(q.title),task:tr('Mở sổ tay để tiếp tục','Open notebook to continue'),...(['done','claimed'].includes(p?.status)?{distance:''}:{})}}));
     if(q.version>=32){
-      if(q.id==='story.1.1'&&!p)introductoryControl=button(tr('Linh nhờ xe ôm đón bạn','Linh sent a ride to pick you up'),async()=>{const {startTutorialRide}=await import('./tutorial3_ride.js');await startTutorialRide({ctx,qnet,solo,step:'S30_1',points:{...npcPoints,origin:{x:ctx.pState.pos.x,z:ctx.pState.pos.z}}});},'intro_ride');
+      if(q.id==='story.1.1'&&!p)introductoryControl=button(tr('Linh nhờ xe ôm đón bạn','Linh sent a ride to pick you up'),async()=>{const {startTutorialRide}=await import('./tutorial3_ride.js');closePhone();await startTutorialRide({ctx,qnet,solo,step:'S30_1',points:{...npcPoints,origin:{x:ctx.pState.pos.x,z:ctx.pState.pos.z}}});},'intro_ride');
       staging.apply(q.id);
     }
     shell.dataset.deskFallback = String(hasStoryDeskNotes(q));
@@ -189,7 +190,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       append('p', tr('Mốc 1: viền lá · 3: khung cửa sổ · 6: danh hiệu Người giữ đèn. Dùng trong chế độ chụp ảnh.', 'Milestone 1: leaf border · 3: window frame · 6: Lamp keeper title. Use them in photography.'));
     }
     shell.dataset.questId = q.id; shell.dataset.stepId = p?.stepId ?? ''; shell.dataset.status = p?.status ?? 'available'; shell.dataset.nodeId = '';
-    append('h3', text(q.title)); append('p', text(q.summary));
+    if(text(q.summary)!==text(q.title))append('p', text(q.summary));
     if (p?.status === 'done' || p?.status === 'claimed') {
       append('p', tr('Cảnh đã hoàn thành.', 'Scene complete.'));
       if (p.status === 'done') button(tr('Nhận thưởng', 'Claim reward'), () => act('claim', q), 'claim');
@@ -199,7 +200,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         append('p', tr('Điểm đón xe: ', 'Ride pickup: ') + targetLabel({npcId:pickupId}) + (pickup ? ` · ${direction(pickup)} · ${Math.hypot(ctx.pState.pos.x-pickup.x,ctx.pState.pos.z-pickup.z).toFixed(1)} m` : ''));
         button(tr('Ngồi sau xe ôm sang chỗ hẹn', 'Ride pillion to the next meeting'),async()=>{
           if(ctx.pState.sit){const {standUp}=await import('./bench.js');standUp(ctx);await new Promise(resolve=>setTimeout(resolve,350));}
-          const {startTutorialRide}=await import('./tutorial3_ride.js');
+          const {startTutorialRide}=await import('./tutorial3_ride.js');closePhone();
           const ok=await startTutorialRide({ctx,qnet,solo,step:ride,points:npcPoints});
           if(!ok)ctx.ui.toast(tr('Đến điểm đón xe ghi ở trên để lên xe nhé.','Go to the pickup listed above to board.'));
         },'ride');
@@ -212,7 +213,8 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const dialogue = p?.choices?.dialogue;
     currentTarget = !p ? q.giver : dialogue?.stepId === step?.id && dialogue.nodeId ? dialogue.target : step?.target ?? q.giver;
     const portrait = cdeImage('portrait', currentTarget?.npcId); if (portrait) shell.appendChild(portrait);
-    append('p', step ? text(step.text) : text(q.steps[0]?.text));
+    const task=step ? text(step.text) : text(q.steps[0]?.text);if(task!==text(q.title))append('p',task);
+    document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:text(q.title),task:task===text(q.title)?tr('Đến chỗ hẹn · mở sổ tay để tiếp tục','Reach the meeting · open notebook to continue'):task}}));
     targetText = append('p', ''); targetText.dataset.storyTarget = 'position';
     if (currentTarget?.npcId) {
       const npc = npcs.find(n => n.id === currentTarget.npcId);
@@ -225,7 +227,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (isStory30(q) && q.version<32) {
       const pt = point(currentTarget);
       if(q.id==='story.1.1'&&!p)introductoryControl=button(tr('Linh nhờ xe ôm đón bạn', 'Linh sent a ride to pick you up'),async()=>{
-        const {startTutorialRide}=await import('./tutorial3_ride.js');
+        const {startTutorialRide}=await import('./tutorial3_ride.js');closePhone();
         const ok=await startTutorialRide({ctx,qnet,solo,step:'S30_1',points:{...npcPoints,origin:{x:ctx.pState.pos.x,z:ctx.pState.pos.z}}});
         if(!ok)ctx.ui.toast(tr('Đứng ở chỗ thoáng, xuống xe rồi gọi lại nhé.','Stand in a clear spot, dismount and try again.'));
       },'intro_ride');
@@ -292,15 +294,21 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (message) append('p', message).setAttribute('role', 'status');
     tick();
   }
+  let lastTick=0,lastObjective='';
   function tick() {
     actions.tick();
-    if (shell.hidden) return;
+    const nowTick=performance.now();if(nowTick-lastTick<250)return;lastTick=nowTick;
     if (openingControl) openingControl.hidden = npcOpen(currentTarget?.npcId);
     presence.sample(ctx.pState.pos, sampleTargets);
     const pos = ctx.pState.pos, target = point(currentTarget);
+    if(target){const distance=`↗ ${direction(target)} · ${Math.round(Math.hypot(pos.x-target.x,pos.z-target.z))} m`;if(distance!==lastObjective){lastObjective=distance;const node=document.querySelector('#hud-objective small');if(node)node.textContent=distance;}}
     if(introductoryControl)introductoryControl.hidden=!target||Math.hypot(pos.x-target.x,pos.z-target.z)<=400;
     if (targetText && target) targetText.textContent = `${tr('Điểm hẹn', 'Meeting point')}: ${targetLabel(currentTarget)} · ${direction(target)} · ${Math.hypot(pos.x - target.x, pos.z - target.z).toFixed(1)} m · ${tr('giờ game', 'game hour')} ${ctx.dayNight.clockString}${currentTarget?.npcId && !npcOpen(currentTarget.npcId) ? shell.dataset.deskFallback === 'true' ? tr(' · Có lời nhắn ngoài ca.', ' · Written note available.') : tr(' · Đang đóng cửa; chờ giờ mở.', ' · Closed; wait until opening.') : ''}`;
     for (const { b, target: t, schedule } of gates) b.disabled = b.dataset.awaitAck==='true' || busy || !presence.verify(pos, t) || schedule && !!t?.npcId && !npcOpen(t.npcId) && shell.dataset.deskFallback !== 'true';
   }
-  return { show(id) { if (id) selectedId = id; presence.reset(); shell.hidden = false; render(); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide() { close(); }, destroy() { close();dead=true;props?.destroy();actions.destroy();unregisterMessage();shell.remove(); presence.reset(); }, get element() { return shell; } };
+  ctx.mountStory=(container)=>{container.append(shell);shell.hidden=false;render();};
+  ctx.unmountStory=()=>{shell.hidden=true;host.append(shell);};
+  const mountFromEvent=()=>{host.append(shell);const screen=document.getElementById('phoneScreen');screen.replaceChildren();ctx.mountStory(screen);};
+  document.addEventListener('hp:hud-story-open',mountFromEvent);document.addEventListener('hp:hud-story-close',ctx.unmountStory);
+  return { show(id,compact=false) { if (id) selectedId = id; presence.reset(); shell.hidden = compact; render(); if(!compact)openPhone('quests',{story:true}); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide() { close(); }, destroy() { close();dead=true;props?.destroy();actions.destroy();unregisterMessage();document.removeEventListener('hp:hud-story-open',mountFromEvent);document.removeEventListener('hp:hud-story-close',ctx.unmountStory);delete ctx.mountStory;delete ctx.unmountStory;shell.remove(); presence.reset(); }, get element() { return shell; } };
 }

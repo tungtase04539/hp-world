@@ -5,7 +5,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
   root.innerHTML='<div class="coach-ring"></div><div class="coach-tip" role="status"><span class="coach-hand" aria-hidden="true">☞</span><span class="coach-copy"></span></div><span class="coach-edge" aria-hidden="true">➤</span>';
   doc.body.append(root);
   const ring=root.querySelector('.coach-ring'),tip=root.querySelector('.coach-tip'),copy=root.querySelector('.coach-copy'),edge=root.querySelector('.coach-edge');
-  let current=null,frame=0,enabled=true,marked=null,lastText='';
+  let current=null,frame=0,enabled=true,marked=null,lastText='',lastPaint=0;
   try { enabled=win.localStorage.getItem('hp3d.coach.enabled')!=='off'; } catch {}
   function visible(el) {
     return !!el && !el.closest('[hidden],[inert],[aria-hidden="true"]') && win.getComputedStyle(el).visibility!=='hidden' && el.getBoundingClientRect().width>0 && el.getBoundingClientRect().height>0;
@@ -48,6 +48,8 @@ export function createCoach({ document:doc = document, window:win = window, worl
   function unmark(){marked?.classList.remove('coach-target');marked=null;}
   function tick(){
     if(!current||!enabled)return;
+    frame=win.requestAnimationFrame(tick);
+    const now=win.performance?.now?.()??Date.now();if(now-lastPaint<100)return;lastPaint=now;
     const viewport=win.visualViewport, width=viewport?.width||win.innerWidth,height=viewport?.height||win.innerHeight,ox=viewport?.offsetLeft||0,oy=viewport?.offsetTop||0;
     root.style.left=ox+'px';root.style.top=oy+'px';root.style.width=width+'px';root.style.height=height+'px';
     let rect=null,el=null;edge.hidden=true;
@@ -72,7 +74,6 @@ export function createCoach({ document:doc = document, window:win = window, worl
       Object.assign(tip.style,{left:q.x+'px',top:q.y+'px',width:q.width+'px'});
       tip.classList.toggle('coach-above',!q.below);
     }
-    frame=win.requestAnimationFrame(tick);
   }
   function clear(){win.cancelAnimationFrame(frame);frame=0;current=null;root.hidden=true;unmark();world?.clear?.();}
   return {

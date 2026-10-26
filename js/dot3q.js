@@ -67,7 +67,7 @@ export async function init(ctx) {
     } catch (_) { ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
   }
   ctx.openPhoto = openPhoto;
-  async function openStory(id) {
+  async function openStory(id,compact=false) {
     try {
       const names = ['dialogues', ...(!online ? ['main','side','daily','weekly','season','collections'] : [])];
       const entries = await Promise.all(names.filter(name => !ctx.quest3Content[name]).map(async name => {
@@ -87,7 +87,7 @@ export async function init(ctx) {
           progress: () => online ? data?.progress ?? [] : Object.values(solo.state.quests),
           receive: state => { data = { ...state, catalog: state.catalog ?? data?.catalog }; }, refresh: render, lang: () => lang });
       }
-      menu.hidden = true; panel.hide(); book?.hide(); story.show(id);
+      menu.hidden = true; panel.hide(); book?.hide(); story.show(typeof id==='string'?id:undefined,compact);
     } catch (_) { unavailable(); }
   }
   const { createPracticeUI } = await import('./ui/tutorial3_practice.js');
@@ -297,7 +297,7 @@ export async function init(ctx) {
         ctx.place(point[0], point[1], 0);
       }
       render(); if (choice) openMenu();
-      if (ctx.story30 && !ctx.returning) openStory('story.1.1');
+      if (ctx.story30) openStory(ctx.returning?undefined:'story.1.1',true);
     },
     destroy() { resident?.destroy();for (const fn of off) fn(); story?.destroy(); photo?.destroy(); host.remove(); launcher.remove(); },
   });

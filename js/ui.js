@@ -4,30 +4,50 @@ import { emit } from './gamehooks.js';
 import { cdeImage } from './ui/cde_art.js';
 import { everydayTalk } from './npc_talk_runtime.js';
 
-let toastTimer = null, bannerTimer = null;
+const noticeQueues=new Map();
+function enqueueNotice(id,msg,ms,priority){
+  let queue=noticeQueues.get(id);
+  const el=document.getElementById(id);if(!el)return;
+  if(!queue){
+    queue={items:[],timer:null,began:0};noticeQueues.set(id,queue);
+    const resume=()=>{
+      clearTimeout(queue.timer);queue.timer=null;
+      const item=queue.items[0];if(!item)return;
+      if(queue.began){item.remaining=Math.max(1,item.remaining-(performance.now()-queue.began));queue.began=0;}
+      if(el.classList.contains('hud-hint-muted'))return;
+      queue.began=performance.now();queue.timer=setTimeout(()=>{queue.items.shift();queue.began=0;paint();},item.remaining);
+    };
+    const paint=()=>{
+      const item=queue.items[0];if(!item){el.classList.add('hidden');return;}
+      el.setAttribute('role',item.priority===100?'alert':'status');el.textContent=item.msg;el.dataset.hudPriority=String(item.priority);el.classList.remove('hidden');resume();
+    };
+    queue.paint=paint;queue.resume=resume;
+    new MutationObserver(resume).observe(el,{attributes:true,attributeFilter:['class']});
+  }
+  const item={msg,remaining:ms,priority};
+  // Bounded FIFO within a priority; a safety notice preempts and preserves the
+  // remaining display time of an ordinary notice.
+  if(queue.items[0]?.priority<priority){
+    if(queue.began)queue.items[0].remaining=Math.max(1,queue.items[0].remaining-(performance.now()-queue.began));
+    queue.began=0;clearTimeout(queue.timer);queue.items.unshift(item);queue.paint();
+  }else {if(queue.items.length>=8)queue.items.splice(1,1);queue.items.push(item);if(queue.items.length===1)queue.paint();}
+}
 
-export function toast(msg, ms = 2600) {
+export function toast(msg, ms = 2600, {priority} = {}) {
   document.dispatchEvent(new Event('hp:hud-wake'));
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
+  const safety=priority==='safety'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(msg);
+  enqueueNotice('toast',msg,ms,safety?100:20);
 }
 
 export function banner(msg, ms = 3400) {
   document.dispatchEvent(new Event('hp:hud-wake'));
-  const el = document.getElementById('banner');
-  el.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => el.classList.add('hidden'), ms);
+  enqueueNotice('banner',msg,ms,20);
 }
 
 export function setPrompt(html) {
   const el = document.getElementById('prompt');
   if (!html) { el.classList.add('hidden'); return; }
-  el.innerHTML = html;
+  if(el.innerHTML!==html)el.innerHTML = html;
   el.classList.remove('hidden');
 }
 
