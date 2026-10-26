@@ -7,8 +7,8 @@ case "${1:-}" in
   *) echo 'Usage: vps-supabase.sh [--dry-run]' >&2; exit 2 ;;
 esac
 test "$#" -le 1 || { echo 'Too many arguments' >&2; exit 2; }
-: "${HP_RUNTIME_ENV:?}" "${HP_GAME_DB_FILE:?}" "${HP_DB_CA_FILE:?}" "${HP_SUPABASE_CONFIG_FILE:?}" "${HP_STORAGE_KEY_FILE:?}" "${HP_TUNNEL_TOKEN_FILE:?}" "${HP_VAPID_KEY_FILE:?}"
-for hp_file in "$HP_RUNTIME_ENV" "$HP_GAME_DB_FILE" "$HP_DB_CA_FILE" "$HP_SUPABASE_CONFIG_FILE" "$HP_STORAGE_KEY_FILE" "$HP_TUNNEL_TOKEN_FILE" "$HP_VAPID_KEY_FILE"; do
+: "${HP_RUNTIME_ENV:?}" "${HP_GAME_DB_FILE:?}" "${HP_DB_CA_FILE:?}" "${HP_SUPABASE_CONFIG_FILE:?}" "${HP_STORAGE_KEY_FILE:?}" "${HP_TUNNEL_TOKEN_FILE:?}" "${HP_VAPID_KEY_FILE:?}" "${HP_VOICE_KEY_FILE:?}"
+for hp_file in "$HP_RUNTIME_ENV" "$HP_GAME_DB_FILE" "$HP_DB_CA_FILE" "$HP_SUPABASE_CONFIG_FILE" "$HP_STORAGE_KEY_FILE" "$HP_TUNNEL_TOKEN_FILE" "$HP_VAPID_KEY_FILE" "$HP_VOICE_KEY_FILE"; do
   test -r "$hp_file" || { echo 'A required configuration file is unreadable' >&2; exit 1; }
 done
 # Fail if the checked-in protection is accidentally removed.

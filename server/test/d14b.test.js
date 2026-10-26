@@ -54,7 +54,7 @@ test('D14b VPS compose overrides unsafe env-file proxy/token and enables init',t
  const dir=tmp(),file=path.join(dir,'runtime.env');
  try{
  fs.writeFileSync(file,'TRUST_PROXY=none\nTUNNEL_TOKEN=fixture-only\n');
- const env={...process.env,DB_POOL_MAX:'12',HP_RUNTIME_ENV:file,HP_GAME_DB_FILE:file,HP_DB_CA_FILE:file,HP_SUPABASE_CONFIG_FILE:file,HP_STORAGE_KEY_FILE:file,HP_TUNNEL_TOKEN_FILE:file,HP_VAPID_KEY_FILE:file};
+ const env={...process.env,DB_POOL_MAX:'12',HP_RUNTIME_ENV:file,HP_GAME_DB_FILE:file,HP_DB_CA_FILE:file,HP_SUPABASE_CONFIG_FILE:file,HP_STORAGE_KEY_FILE:file,HP_TUNNEL_TOKEN_FILE:file,HP_VAPID_KEY_FILE:file,HP_VOICE_KEY_FILE:file};
  const compose=JSON.parse(execFileSync('docker',['compose','-f',fileURLToPath(new URL('../docker-compose.supabase.yml',import.meta.url)),'config','--format','json'],{env,encoding:'utf8',windowsHide:true}));
  assert.equal(compose.services.game.environment.TRUST_PROXY,'cloudflare');
  assert.equal(compose.services.game.environment.TUNNEL_TOKEN,'');
