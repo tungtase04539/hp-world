@@ -25,6 +25,6 @@ finally {
   // Remove the junction itself first; never recurse into the shared dependency target.
   fs.rmSync(path.join(dir,'server/node_modules'),{force:true});
   assert.equal(path.dirname(dir),fs.realpathSync(os.tmpdir()));fs.rmSync(dir,{recursive:true,force:true});
-  fs.writeFileSync('C:/Users/Admin/hp-world-work/phaseD/c2/pre-c2b-evidence/image-graph.json',JSON.stringify(result,null,2)+'\n');
+  fs.writeFileSync(process.env.PRE_C2B_IMAGE_RESULT || 'C:/Users/Admin/hp-world-work/phaseD/c2/pre-c2b-evidence/image-graph.json',JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify(result));
 }
