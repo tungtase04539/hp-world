@@ -1,0 +1,22 @@
+[
+  {
+    "url": "https://phocang.app/version.json",
+    "error": "network/DNS/TLS unavailable"
+  },
+  {
+    "url": "https://play.phocang.app/healthz",
+    "status": 530
+  },
+  {
+    "url": "https://status.phocang.app/status",
+    "status": 530
+  },
+  {
+    "url": "https://haiphong3d.legendarytvst-d1d.workers.dev/version.json",
+    "status": 200,
+    "version": {
+      "sha": "16fde8cd618446e2f14c6db1d652f56636db54aa",
+      "date": "2026-10-25T10:24:26Z"
+    }
+  }
+]
