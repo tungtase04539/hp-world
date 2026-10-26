@@ -20,7 +20,8 @@ try{
   }
   assert.ok(ready,'guide server did not start');
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu',...gpuChromeArgs()]});
-  for(const [width,height,mobile] of [[1366,768,false],[390,844,true]])for(const lang of ['vi','en']){
+  const viewports=process.env.HPW_GUIDE_ALL_VIEWPORTS==='1'?[[1366,768,false],[390,844,true],[360,740,true],[844,390,true],[740,360,true]]:[[1366,768,false],[390,844,true]];
+  for(const [width,height,mobile] of viewports)for(const lang of ['vi','en']){
     const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
     const page=await ctx.newPage();const errors=[],bad=[];
     page.on('pageerror',e=>errors.push(e.message));
@@ -50,7 +51,7 @@ try{
     assert.equal(new URL(page.url()).hash,'#places');
     await page.goto(url+'#%',{waitUntil:'networkidle'});
     assert.ok(await page.locator('#welcome').isVisible(),'malformed fragment keeps guide readable');
-    await page.screenshot({path:`${out}/guide-${mobile?'mobile':'desktop'}-${lang}.png`});
+    await page.screenshot({path:`${out}/guide-${width}x${height}-${lang}.png`});
     assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
     const perf=process.env.HPW_FUNCTIONAL_ONLY==='1'?{}:await page.evaluate(()=>({transfer:performance.getEntriesByType('resource').reduce((s,x)=>s+x.transferSize,0),dom:document.querySelectorAll('*').length}));
     results.push({width,height,lang,errors,bad,...perf});
@@ -62,20 +63,20 @@ try{
   assert.ok(await landing.locator('#brandGuide').isVisible());
   await landing.close();
   // PRE-C2C: the legal page must select the truthful solo copy or the online draft.
-  for(const lang of ['vi','en'])for(const online of [false,true]){
+  for(const kind of ['privacy','terms'])for(const lang of ['vi','en'])for(const online of [false,true]){
     const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(`http://127.0.0.1:${port}/privacy.html?lang=${lang}${online?'&server=wss://example.invalid':''}`,{waitUntil:'networkidle'});
+    await page.goto(`http://127.0.0.1:${port}/${kind}.html?lang=${lang}${online?'&server=wss://example.invalid':''}`,{waitUntil:'networkidle'});
     const text=await page.locator('main').innerText();
     if(online){
       assert.match(text,lang==='vi'?/Bản nháp/:/Draft/);
-      assert.match(text,lang==='vi'?/xoá phiên chi tiết/:/delete stored detailed sessions/);
+      if(kind==='privacy')assert.match(text,lang==='vi'?/xoá phiên chi tiết/:/delete stored detailed sessions/);
       assert.doesNotMatch(text,/chưa triển khai bộ thu|has no such collector|Dưới 12|under 12/);
     }else{
       assert.doesNotMatch(text,/Bản nháp|Draft|14 ngày|14 days/);
       assert.match(text,/hp3d\.quan\.solo\.v1/);assert.match(text,/hp3d\.interior\.phone\.solo\.v1/);
     }
-    assert.deepEqual(errors,[]);await page.screenshot({path:`${out}/privacy-${online?'online':'solo'}-${lang}.png`});
-    results.push({page:'privacy',lang,online,errors});await page.close();
+    assert.deepEqual(errors,[]);await page.screenshot({path:`${out}/${kind}-${online?'online':'solo'}-${lang}.png`});
+    results.push({page:kind,lang,online,errors});await page.close();
   }
   fs.writeFileSync(out+'/results.json',JSON.stringify(results,null,2)+'\n');
   console.log(JSON.stringify(results));
