@@ -22799,7 +22799,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       const doomed = [];
       const _c = new THREE.Vector3();
       scene.traverse((o) => {
-        if ((!o.isMesh && !o.isPoints && !o.isLine) || o.isInstancedMesh) return;
+        if ((!o.isMesh && !o.isPoints && !o.isLine) || o.isInstancedMesh || o.userData.detailLandmark) return;
         const geo = o.geometry;
         if (!geo) return;
         if (!geo.boundingSphere) geo.computeBoundingSphere();

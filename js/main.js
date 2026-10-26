@@ -349,6 +349,7 @@ const trafficFootprints={...fp,blocked(x,z){
   return Math.hypot(p.x-x,p.z-z)>.01;
 }};
 const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: trafficFootprints, frozen: perfStatic, walkCap: npc4 ? 0 : undefined,
+  footSurfaceY,
   ...(detailTiles.enabled?{
     residentRoads:()=>residentTrafficRoads(world.trafficRoads(),detailTiles.registry.stores,BUILD_RADIUS),
     roadRevision:()=>[...detailTiles.registry.stores.roadnet.keys()].sort().join(','),

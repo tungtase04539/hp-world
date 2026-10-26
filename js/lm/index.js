@@ -195,6 +195,9 @@ export async function buildProcLandmarks(scene, deps) {
     const rep = suppress(name, T, mod.suppress, deps, scene);
     let tris = 0; const calls = new Set(), meshes = [];
     for (const B of pend.builders) { const r = B.flush(scene, 'lmp_' + name); tris += r.tris; r.calls.forEach((c) => calls.add(c)); meshes.push(...r.meshes); }
+    // Expansion sites must survive the permanent core's final radius trim. Keep
+    // their ownership/name through static batching for runtime and visual QA.
+    if(name.startsWith('exp'))for(const mesh of meshes){mesh.userData.detailLandmark=true;mesh.userData.noMerge=true;}
     for (const { ring, h } of pend.solids) { deps.lmSolid(ring, T.key); const q = deps.lmSolids && deps.lmSolids[deps.lmSolids.length - 1]; if (q) q.proc = true; world.lmMasses.push({ key: T.key, ring, h, proc: true }); }
     for (const [x, z, r] of pend.colliders) deps.addCollider(x, z, r);
     if (deps.veg) for (const [kind, x, z, o] of pend.plants) { deps.veg.plant(kind, x, z, o); deps.addCollider(x, z, 0.55); }
