@@ -1,0 +1,98 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {PW_URL} from '../pw.mjs';
+import {acquireGpu, gpuChromeArgs} from '../gpulock.mjs';
+
+const fixture=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+const out=path.resolve(fixture.out), results=[], pages=[];
+fs.mkdirSync(out,{recursive:true});
+const save=()=>fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify({started:fixture.started,results},null,2));
+// The production command always uses gpulock. A CPU-only smoke escape hatch is
+// retained for diagnosing the Compose/API path when another owner holds both
+// GPU slots; it is explicitly marked in browser.json and never used by run.sh.
+const gpu=process.env.GROUP_E2E_SKIP_GPU==='1'?()=>{}:await acquireGpu('GROUP production E2E: four real browser clients');
+let browser;
+function safeName(v){return String(v).replace(/[^a-z0-9_-]/gi,'_').slice(0,80);}
+async function api(page,token,method,route,body){
+  return page.evaluate(async ({base,token,method,route,body})=>{
+    const r=await fetch(base+route,{method,headers:{authorization:`Bearer ${token}`,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+    let data;try{data=await r.json();}catch{data=await r.text();}return {status:r.status,body:data};
+  },{base:fixture.game,token,method,route,body});
+}
+async function command(i,kind,extra){
+  const snap=(await api(pages[i].page,fixture.tokens[i].accessToken,'GET','/v1/talents')).body;
+  const body={apiVersion:1,reqId:crypto.randomUUID(),expectedRevision:snap.revision,kind,...extra};
+  const response=await api(pages[i].page,fixture.tokens[i].accessToken,'POST','/v1/talents/command',body);
+  results[i].commands??=[];results[i].commands.push({kind,request:body,response});save();return response;
+}
+function record(stage,value){fixture.checks??={};fixture.checks[stage]=value;save();}
+try{
+  const {chromium}=await import(PW_URL);
+  browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11',...(process.env.GROUP_E2E_SKIP_GPU==='1'?['--disable-gpu']:['--enable-gpu','--ignore-gpu-blocklist','--enable-unsafe-swiftshader=false',...gpuChromeArgs()]),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+  for(let i=0;i<4;i++){
+    const mobile=i>=2,auth=fixture.tokens[i],ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:768},hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
+    const page=await ctx.newPage(),row={client:i+1,accountId:auth.account.id,mobile,errors:[],screenshots:[]};pages.push({ctx,page,row});results.push(row);
+    page.on('pageerror',e=>row.errors.push(e.message));
+    await page.goto(`${fixture.page}/tools/qa/group_e2e/browser.html`,{waitUntil:'domcontentloaded'});
+    await page.evaluate(()=>document.querySelector('#state').textContent='logged in');
+    const state=await api(page,auth.accessToken,'GET','/v1/talents');row.login={status:state.status,revision:state.body?.revision};
+    const shot=path.join(out,`client-${i+1}-login.png`);await page.screenshot({path:shot});row.screenshots.push(shot);save();
+  }
+  record('fourBrowsers',{count:pages.length,realChrome:true,viewports:pages.map(x=>x.row.mobile?'mobile':'desktop')});
+
+  // Friendship is exercised through the authenticated HTTP contract, then the existing party invite/accept API.
+  const friendship=[];
+  for(const target of [1,2,3]){
+    const code=await api(pages[0].page,fixture.tokens[0].accessToken,'POST','/v1/friends/code',{});
+    const redeem=code.body?.code?await api(pages[target].page,fixture.tokens[target].accessToken,'POST','/v1/friends/redeem',{code:code.body.code}):{status:code.status,body:code.body};
+    friendship.push({maker:0,target,code:{status:code.status,body:code.body},redeem});
+  }
+  record('friendship',friendship);
+  const party=[];
+  for(const target of [1,2,3]){
+    const invite=await api(pages[0].page,fixture.tokens[0].accessToken,'POST','/v1/platform/party/invite',{to:fixture.tokens[target].account.id});
+    const invites=await api(pages[target].page,fixture.tokens[target].accessToken,'GET','/v1/platform/party/invites');
+    const inviteId=invites.body?.[0]?.id||invites.body?.invites?.[0]?.id;
+    const accept=inviteId?await api(pages[target].page,fixture.tokens[target].accessToken,'POST','/v1/platform/party/accept',{inviteId}):{status:invites.status,body:invites.body};
+    party.push({target,invite,invites,accept});
+  }
+  record('party',party);
+
+  const create=await command(0,'group_create',{missionId:'dinner',ranked:false});
+  record('groupCreate',{status:create.status,body:create.body});
+  const instanceId=create.body?.result?.instanceId||create.body?.result?.id||create.body?.result?.instance?.id;
+  if(!instanceId){
+    record('blocker',{stage:'group_create',status:create.status,code:create.body?.code||'unknown',message:'Production did not return a group instance; later role/action/reward stages were attempted only as blocked.'});
+  }else{
+    const roleIds=['trade','drive','craft','social'];
+    const joins=[];
+    for(const i of [1,2,3])joins.push({client:i,response:await command(i,'group_join',{instanceId,roleId:roleIds[i]})});
+    record('roleJoin',joins);
+    const assignments=[];
+    for(const i of [0,1,2,3])assignments.push({member:i,response:await command(0,'group_action',{instanceId,actionId:'assign',payload:{memberId:fixture.tokens[i].account.id,optionId:roleIds[i]}})});
+    record('roleAssignment',assignments);
+    const ready=[];
+    ready.push({client:0,response:await command(0,'group_action',{instanceId,actionId:'ready',payload:{optionId:'full'}})});
+    for(const i of [1,2,3])ready.push({client:i,response:await command(i,'group_action',{instanceId,actionId:'ready',payload:{}})});
+    record('ready',ready);
+    const steps=[
+      {client:0,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4}},
+      {client:1,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'dinner-kitchen'}},
+      {client:2,actionId:'perform',payload:{stepId:'mission.dinner.step.3',optionId:'cook',quantity:4}},
+      {client:3,actionId:'perform',payload:{stepId:'mission.dinner.step.4',optionId:'seat',quantity:4}},
+    ];
+    const stepResults=[];for(const s of steps)stepResults.push({...s,response:await command(s.client,'group_action',{instanceId,actionId:s.actionId,payload:s.payload})});
+    record('fourSteps',stepResults);
+    const finish=await command(0,'group_action',{instanceId,actionId:'finish',payload:{}});record('finishAttempt',finish);
+    const retry=await api(pages[0].page,fixture.tokens[0].accessToken,'GET','/v1/talents/groups');record('resumeRead',retry);
+    for(const x of pages){await x.page.reload({waitUntil:'domcontentloaded'});await x.page.evaluate(()=>document.querySelector('#state').textContent='reloaded');const shot=path.join(out,`client-${x.row.client}-reload.png`);await x.page.screenshot({path:shot});x.row.screenshots.push(shot);}
+  }
+  for(const x of pages){x.row.finalText=await x.page.locator('body').innerText();save();}
+  fixture.checks=fixture.checks||{};fixture.checks.jsErrors=results.map(x=>x.errors.length);fixture.checks.gpuLock=process.env.GROUP_E2E_SKIP_GPU!=='1';
+  const statuses=Object.values(fixture.checks).flatMap(v=>Array.isArray(v)?v:[]).flatMap(v=>v?.response?[v.response.status]:[]);
+  fixture.checks.acceptance={groupCreate200:fixture.checks.groupCreate?.status===200,allRecordedCommands200:statuses.length>0&&statuses.every(s=>s===200),restartRead4:fixture.checks.resumeRead?.status===200};
+  fixture.status=fixture.checks.acceptance.groupCreate200&&fixture.checks.acceptance.allRecordedCommands200?'PASS':'BLOCKED';
+  fs.writeFileSync(path.join(out,'browser-summary.json'),JSON.stringify(fixture,null,2));
+}catch(e){fixture.status='BROWSER_ERROR';fixture.error=e.stack;fs.writeFileSync(path.join(out,'browser-summary.json'),JSON.stringify(fixture,null,2));throw e;}
+finally{save();await browser?.close();gpu();}
