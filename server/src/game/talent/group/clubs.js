@@ -12,7 +12,7 @@ export function createGroupClubs({now=Date.now}={}) {
   if(sourceId!==`completion:${instanceId}:${id}`)fail('bad_payload');
   const row=await q.one('SELECT config FROM game.talent_instances WHERE id=$1 FOR UPDATE',[instanceId]);
   const s=row?.config?.moduleState,m=s?.members.find(m=>m.accountId===id&&!m.leftAt);
-  if(!m||s.kind!=='group'||s.practice||s.state!=='active'||
+  if(!m||s.kind!=='group'||s.practice||!(s.state==='active'||s.state==='settling'&&s.authorityCompletions?.some(f=>f.accountId===id))||
    s.steps.length!==s.catalogSnapshot.steps.length||now()-s.startedAt<s.catalogSnapshot.durationMs||
    merit!==(s.fullRoles?12:10)||points!==(s.fullRoles?6:5))fail('not_eligible');
   const account=await q.one('SELECT status,age_band FROM accounts WHERE id=$1 FOR UPDATE',[id]);

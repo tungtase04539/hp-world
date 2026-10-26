@@ -16,7 +16,7 @@ export function createGroupTalentAdapter({snapshot,effects,lockRank,observe,inte
       let segments=[{fromMs:fact.fromMs,toMs:fact.toMs}];
       if(Math.abs(fact.activeSeconds*1000-(fact.toMs-fact.fromMs))>1)
         segments=await required(intervals)(q,fact);
-      if(!Array.isArray(segments)||!segments.length||segments.length>128)fail('service_unavailable');
+      if(!Array.isArray(segments)||!segments.length||segments.length>10000)fail('service_unavailable');
       let total=0,previous=fact.fromMs;
       for(const seg of segments) {
         if(!Number.isSafeInteger(seg.fromMs)||!Number.isSafeInteger(seg.toMs)||seg.fromMs<previous||seg.toMs<=seg.fromMs||seg.toMs>fact.toMs)fail('service_unavailable');
@@ -26,7 +26,7 @@ export function createGroupTalentAdapter({snapshot,effects,lockRank,observe,inte
       let xpDelta=0;
       for(const [i,seg] of segments.entries()) {
         const source=`talent_group:${fact.instanceId}:${fact.accountId}`;
-        const {bonusPct,...base}=fact;
+        const {bonusPct,segments:sourceSegments,...base}=fact;
         const f={...base,...seg,activeSeconds:(seg.toMs-seg.fromMs)/1000,
           sourceId:segments.length===1?fact.sourceId:`${source}:base:${i}`};
         const ordinary=await apply(q,f);if(!Number.isSafeInteger(ordinary?.xpDelta)||ordinary.xpDelta<0)fail('service_unavailable');xpDelta+=ordinary.xpDelta;
