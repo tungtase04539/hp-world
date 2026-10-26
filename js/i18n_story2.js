@@ -1354,7 +1354,7 @@ export const STORY2_TEXT = {
   },
   "story.v2.4.3.23": {
     "vi": "\"Con gặp chú Thắng với bác Trực rồi. Bố gọi bốn suất cả năm mới dám rủ mẹ đi chơi à?\"",
-    "en": "\"Met chú Thắng and bác Trực. Dad ordered four portions for a year before he asked you out??\""
+    "en": "\"Met chú Thắng and bác Trực. Dad ordered four portions for a year before he asked you out?\""
   },
   "story.v2.4.3.24": {
     "vi": "Chú Thắng vẫn nói nhiều thế à.",

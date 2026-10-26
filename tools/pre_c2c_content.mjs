@@ -13,7 +13,7 @@ for(const file of [...walk('content'),...walk('js'),'index.html','cam-nang/index
  const src=fs.readFileSync(file,'utf8');result.files++;
  if(file.endsWith('.json')){
   const scan=(v,key='')=>{if(!v||typeof v!=='object')return;for(const[k,x]of Object.entries(v)){
-   if(k==='vi'&&typeof x==='string'){result.vietnameseStrings++;if(damaged.test(x))result.errors.push(`${file}:${key}.vi: damaged text`);if(x.length>24&&!/[^\x00-\x7f]/.test(x))result.asciiReview.push({file,key,text:x});}
+   if((k==='vi'||k==='en')&&typeof x==='string'){if(k==='vi')result.vietnameseStrings++;if(damaged.test(x)||/\?{2,}/.test(x))result.errors.push(`${file}:${key}.${k}: damaged text`);if(k==='vi'&&x.length>24&&!/[^\x00-\x7f]/.test(x))result.asciiReview.push({file,key,text:x});}
    else scan(x,`${key}.${k}`);
   }};scan(JSON.parse(src));
  }
