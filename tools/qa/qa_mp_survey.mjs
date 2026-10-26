@@ -11,11 +11,12 @@ try{
  g=await openGame({port:10745,quality:'lite',initialStorage:{'hp3d.mp.v1':JSON.stringify({[s.game]:{refreshToken:who.refreshToken,account:who.account}})},extra:'&server='+encodeURIComponent(s.game)});
  const p=g.pg;await p.waitForFunction(()=>__hp.net.status().conn==='live');await p.waitForTimeout(1500);
  await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ await p.locator('.hud-objective-open').click();
  await p.locator('#story3-panel:not([hidden])').waitFor();
  await p.evaluate(()=>__hp.hooks.emit('frame',1201,performance.now()/1000,{}));
  await p.waitForTimeout(500);assert.equal(await p.locator('#demoFeedbackDialog[open]').count(),0);
  await p.screenshot({path:out+'/deferred-during-story.png'});result.deferred=true;
- await p.locator('#story3-panel').getByRole('button',{name:'Đóng',exact:true}).click();
+ await p.locator('#phoneClose').click();
  await p.evaluate(async()=>{const ui=await import('/js/ui.js');for(let i=0;i<8&&ui.isAnyModalOpen();i++)ui.closeTopModal();});
  await p.locator('#demoFeedbackDialog[open]').waitFor({timeout:10000});
  await p.getByText('Trước khi kết thúc buổi chơi',{exact:true}).waitFor();await p.screenshot({path:out+'/survey-after-close.png'});result.shownAfterClose=true;
