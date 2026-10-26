@@ -71,6 +71,11 @@ export async function register(app) {
       return (await app.db.query('SELECT id,vi,en,revision,updated_at FROM game.platform_content WHERE kind=$1 AND active=true ORDER BY updated_at DESC LIMIT 100',[kind])).rows;
     },
     async putContent(kind,id,b) {
+      if (['whats_new','faq','known_issue','announcement'].includes(kind) && validId(id) && b?.active === false && b.vi == null && b.en == null) {
+        const row=await app.db.one('UPDATE game.platform_content SET active=false,revision=revision+1,updated_at=now() WHERE kind=$1 AND id=$2 RETURNING *',[kind,id]);
+        if(!row)bad('not_found',404);
+        return row;
+      }
       if (!['whats_new','faq','known_issue','announcement'].includes(kind) || !validId(id) || !text(b?.vi,4000) || !text(b?.en,4000) || typeof b?.active !== 'boolean') bad();
       const row=await app.db.one(`INSERT INTO game.platform_content(kind,id,vi,en,active) VALUES($1,$2,$3,$4,$5)
         ON CONFLICT(kind,id) DO UPDATE SET vi=EXCLUDED.vi,en=EXCLUDED.en,active=EXCLUDED.active,revision=game.platform_content.revision+1,updated_at=now() RETURNING *`,[kind,id,b.vi,b.en,b.active]);
@@ -83,14 +88,14 @@ export async function register(app) {
       return app.db.one(`INSERT INTO game.mail_campaign(subject_vi,subject_en,body_vi,body_en,attachment,audience,expires_at,prepared_by)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,state,expires_at`,[b.subjectVi,b.subjectEn,b.bodyVi,b.bodyEn,JSON.stringify(attachments),JSON.stringify(audience),b.expiresAt,actor]);
     },
-    async mailDrafts(){return (await app.db.query("SELECT id,subject_vi,attachment,audience,expires_at,prepared_by FROM game.mail_campaign WHERE state='draft' AND expires_at>now() ORDER BY created_at DESC LIMIT 50")).rows;},
+    async mailDrafts(){return (await app.db.query("SELECT id,subject_vi,subject_en,body_vi,body_en,attachment,audience,expires_at,prepared_by FROM game.mail_campaign WHERE state='draft' AND expires_at>now() ORDER BY created_at DESC LIMIT 50")).rows;},
     async cancelMail(id){if(!isUuid(id))bad();const row=await app.db.one("UPDATE game.mail_campaign SET state='cancelled' WHERE id=$1 AND state='draft' RETURNING id",[id]);if(!row)bad('not_found',404);return {cancelled:true};},
     async approveMail(id,actor) {
       if (!isUuid(id)) bad();
       return app.db.tx(async q => {
         const mail = await q.one('SELECT * FROM game.mail_campaign WHERE id=$1 FOR UPDATE',[id]);
         if (!mail) bad('not_found',404);
-        if (mail.state === 'sent') return { id,state:'sent',already:true };
+        if (mail.state === 'sent') return { id,state:'sent',already:true,recipients:Number((await q.one('SELECT count(*) AS n FROM game.mail_receipt WHERE campaign_id=$1',[id])).n) };
         if (mail.state !== 'draft' || Date.parse(mail.expires_at) <= Date.now()) bad('mail_expired',409);
         const a = mail.audience;
         if (a.kind === 'all') await q.query("INSERT INTO game.mail_receipt(campaign_id,account_id) SELECT $1,id FROM accounts WHERE status='active' ON CONFLICT DO NOTHING",[id]);

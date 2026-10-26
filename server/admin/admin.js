@@ -949,6 +949,7 @@ loaders.platform = async () => {
       h('button',{class:'pc-btn',onclick:async()=>{try{await api('POST',`/admin/api/platform/race-flags/${x.id}/review`,{});loaders.platform();}catch(e){toast(e.message);}}},'Đã xem'))));
     clear($('#platformMailDrafts'),...drafts.map(x=>h('div',{class:'pc-card'},
       `${x.subject_vi} · ${JSON.stringify(x.audience)} · ${JSON.stringify(x.attachment)} · hết hạn ${new Date(x.expires_at).toLocaleString('vi-VN')}`,
+      h('pre',{},`${x.subject_vi}\n${x.body_vi}\n\n${x.subject_en}\n${x.body_en}`),
       h('button',{class:'pc-btn primary',onclick:async()=>{try{const r=await api('POST',`/admin/api/platform/mail/${x.id}/approve`,{});toast(`Đã gửi ${r.recipients} thư`);loaders.platform();}catch(e){toast(e.message);}}},'Duyệt và gửi'),
       h('button',{class:'pc-btn',onclick:async()=>{try{await api('POST',`/admin/api/platform/mail/${x.id}/cancel`,{});toast('Đã hủy bản nháp');loaders.platform();}catch(e){toast(e.message);}}},'Hủy bản nháp'))));
   } catch(e) { toast(e.message); }

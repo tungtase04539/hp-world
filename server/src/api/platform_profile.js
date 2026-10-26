@@ -3,8 +3,12 @@ import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
 
 export async function register(app) {
+  let photoBusy = false;
   const platform=()=>app.get('platform');
   const account=req=>platform().account(req);
+  const canRead=async(viewer,target)=>{
+    if(viewer!==target && await app.db.one("SELECT 1 FROM social_blocks WHERE kind='block' AND ((account_id=$1 AND target_id=$2) OR (account_id=$2 AND target_id=$1))",[viewer,target])) throw httpError(404,'not_found');
+  };
   app.http.get('/v1/platform/profile/me',async req=>({id:await account(req)}));
   app.http.post('/v1/platform/profile/:id/report',async req=>{
     const id=await account(req),target=req.params.id;
@@ -16,8 +20,10 @@ export async function register(app) {
     return {reported:true};
   },{bodyLimit:128});
   app.http.get('/v1/platform/profile/:id',async req=>{
+    const viewer=await account(req);
     const id=req.params.id;
     if(!isUuid(id)) throw httpError(400,'bad_id');
+    await canRead(viewer,id);
     const row=await app.db.one(`SELECT c.display_name AS name,p.title_id AS title,p.highlight_id AS highlight,p.photo_id AS photo,
       (SELECT max(level) FROM job_levels WHERE account_id=c.account_id) AS job_level
       FROM characters c JOIN accounts a ON a.id=c.account_id LEFT JOIN game.profile p ON p.account_id=c.account_id
@@ -34,14 +40,19 @@ export async function register(app) {
     return (await app.db.query('SELECT id,created_at FROM game.player_photo WHERE account_id=$1 ORDER BY created_at DESC LIMIT 20',[id])).rows;
   });
   app.http.get('/v1/platform/photo/:id',async (req,res)=>{
+    const viewer=await account(req);
     if(!isUuid(req.params.id)) throw httpError(400,'bad_id');
-    const row=await app.db.one("SELECT p.image FROM game.player_photo p JOIN accounts a ON a.id=p.account_id WHERE p.id=$1 AND a.status='active'",[req.params.id]);
+    const row=await app.db.one("SELECT p.image,p.account_id FROM game.player_photo p JOIN accounts a ON a.id=p.account_id WHERE p.id=$1 AND a.status='active'",[req.params.id]);
     if(!row) throw httpError(404,'not_found');
+    await canRead(viewer,row.account_id);
     res.send(200,{'content-type':'image/webp','cache-control':'no-store'},row.image);
   });
   app.http.post('/v1/platform/photos',async req=>{
     const id=await account(req),s=app.get('social').sessionOf(id),data=req.json?.image;
     if(!s || typeof data!=='string' || !/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length>200000) throw httpError(400,'bad_photo');
+    if(photoBusy) throw httpError(503,'photo_busy');
+    photoBusy=true;
+    try {
     const bytes=Buffer.from(data.slice(data.indexOf(',')+1),'base64');
     let image;
     try { image=await sharp(bytes,{limitInputPixels:2e6}).resize(384,216,{fit:'cover'}).webp({quality:70}).toBuffer(); }
@@ -55,6 +66,7 @@ export async function register(app) {
       return added;
     });
     return row;
+    } finally { photoBusy=false; }
   },{bodyLimit:210000});
   app.http.post('/v1/platform/profile',async req=>{
     const id=await account(req),b=req.json||{};

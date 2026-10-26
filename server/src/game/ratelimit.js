@@ -144,6 +144,10 @@ export const LIMITS = Object.freeze({
   recoveryRotateAccount: [3 / (24 * H), 3],   // recovery-code rotations per account per day
   // Đợt 2 D2-14 (DOT2_SPEC §2.8): POST /v1/telemetry/boot per source address
   telemetryBootIp: [6 / (10 * 60), 6],    // 6 samples per 10 minutes
+  platformIp: [40, 200],
+  platformRead: [8, 40],
+  platformWrite: [2, 12],
+  platformPhoto: [1 / 30, 2],
 });
 
 // IPv6 prefix per limiter (default 64)
@@ -167,6 +171,24 @@ export function register(app) {
     },
   };
   app.provide('ratelimit', svc);
+  // Bound these APIs before JSON parsing and database work, including submodules
+  // registered later (party chat, profile and push). Never key by an unsigned JWT.
+  app.http.use(async (req, res) => {
+    if (!/^\/v1\/(platform|economy)(\/|$)/.test(req.path)) return;
+    let limited = svc.checkHttp('platformIp', req.ip, { ip: true });
+    const token = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7).trim() : '';
+    if (!limited && token && token.length <= 4096 && app.has('auth')) {
+      const claims = await app.get('auth').verifyAccess(token).catch(() => null);
+      if (claims?.sub) {
+        const kind = req.method === 'GET' || req.method === 'HEAD' ? 'platformRead' : 'platformWrite';
+        limited = svc.checkHttp(kind, claims.sub);
+        if (!limited && req.method === 'POST' && req.path === '/v1/platform/photos') limited = svc.checkHttp('platformPhoto', claims.sub);
+      }
+    }
+    if (!limited) return;
+    res.json({error:'rate_limited',retryAfterS:limited.retryAfterS},429,{'retry-after':String(limited.retryAfterS)});
+    return true;
+  });
   app.bus.on('start', () => {
     app.timers.every(60000, 'ratelimit_sweep', () => { const now = Date.now(); for (const l of Object.values(http)) l.sweep(now); });
   });

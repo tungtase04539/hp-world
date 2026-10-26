@@ -13,9 +13,17 @@ test('D11 two-stage admin mail reaches one account; claim and hot config survive
     const draft=await admin('mail/draft',{subjectVi:'Có quà đây, bạn ơi',subjectEn:'A gift for you',bodyVi:'Đền bù chút tiền đi đường nhé.',bodyEn:'A little travel compensation.',attachments:[{kind:'money',amount:900}],audience:{kind:'accounts',ids:[one.account.id]},expiresAt:new Date(Date.now()+86400000).toISOString()});
     assert.equal(draft.status,200,JSON.stringify(draft.body));
     const drafts=await getJson(s.admin+'/admin/api/platform/mail/drafts',{headers:owner});assert.equal(drafts.body.length,1);
+    assert.equal(drafts.body[0].body_vi,'Đền bù chút tiền đi đường nhé.');
+    assert.equal(drafts.body[0].body_en,'A little travel compensation.');
     const before=await getJson(s.game+'/v1/platform/mail',{headers:auth});assert.equal(before.body.length,0);
     const approved=await admin('mail/'+draft.body.id+'/approve',{});assert.equal(approved.status,200,JSON.stringify(approved.body));
     assert.equal(approved.body.recipients,1);
+    const retryApproval=await admin('mail/'+draft.body.id+'/approve',{});
+    assert.equal(retryApproval.body.already,true);assert.equal(retryApproval.body.recipients,1);
+    const platform=s.app.get('platform');
+    await platform.putContent('announcement','c2b.notice',{vi:'Thông báo',en:'Notice',active:true});
+    await platform.putContent('announcement','c2b.notice',{active:false});
+    assert.deepEqual(await platform.content('announcement'),[]);
     const inbox=await getJson(s.game+'/v1/platform/mail',{headers:auth});assert.equal(inbox.body.length,1);
     const other=await getJson(s.game+'/v1/platform/mail',{headers:{authorization:'Bearer '+two.accessToken}});assert.equal(other.body.length,0);
     const claim=()=>getJson(s.game+'/v1/platform/mail/'+draft.body.id+'/claim',{method:'POST',headers:auth,body:'{}'});

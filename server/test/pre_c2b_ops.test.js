@@ -20,12 +20,16 @@ test('VPS dry-run validates compose without building or starting any service',as
     const runtime=path.join(dir,'runtime.env'),calls=path.join(dir,'calls');
     fs.writeFileSync(runtime,'# fixture only\n');
     fs.writeFileSync(path.join(dir,'docker'),'#!/bin/sh\nprintf "%s\\n" "$*" >> "$PRE_C2B_DOCKER_CALLS"\n',{mode:0o700});
-    const env={PATH:dir+path.delimiter+process.env.PATH,PRE_C2B_DOCKER_CALLS:calls,HP_RUNTIME_ENV:runtime,HP_GAME_DB_FILE:runtime,HP_DB_CA_FILE:runtime,HP_SUPABASE_CONFIG_FILE:runtime,HP_STORAGE_KEY_FILE:runtime,HP_TUNNEL_TOKEN_FILE:runtime};
+    const env={PATH:dir+path.delimiter+process.env.PATH,PRE_C2B_DOCKER_CALLS:calls,HP_RUNTIME_ENV:runtime,HP_GAME_DB_FILE:runtime,HP_DB_CA_FILE:runtime,HP_SUPABASE_CONFIG_FILE:runtime,HP_STORAGE_KEY_FILE:runtime,HP_TUNNEL_TOKEN_FILE:runtime,HP_VAPID_KEY_FILE:runtime};
     assert.equal(await run('bash',['server/ops/vps-supabase.sh','--dry-run'],env),0);
     const invoked=fs.readFileSync(calls,'utf8').trim().split(/\r?\n/);
     assert.deepEqual(invoked,['compose -f server/docker-compose.supabase.yml config --quiet']);
     assert.notEqual(await run('bash',['server/ops/vps-supabase.sh','--typo'],env),0);
     assert.deepEqual(fs.readFileSync(calls,'utf8').trim().split(/\r?\n/),invoked);
+    assert.notEqual(await run('bash',['server/ops/vps-supabase.sh','--dry-run'],{...env,HP_VAPID_KEY_FILE:path.join(dir,'missing-vapid.json')}),0);
+    const compose=fs.readFileSync(path.join(repo,'server/docker-compose.supabase.yml'),'utf8');
+    assert.match(compose,/HP_PLATFORM_VAPID_FILE: \/run\/secrets\/platform_vapid\.json/);
+    assert.match(compose,/HP_VAPID_KEY_FILE[^\n]+:\/run\/secrets\/platform_vapid\.json:ro/);
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
 
