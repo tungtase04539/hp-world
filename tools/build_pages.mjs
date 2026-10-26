@@ -102,8 +102,10 @@ export function compileRules(manifest) {
   // chứa từ bị cấm. Mỗi lần nhắc phải nằm trong một cụm đã duyệt và số lần ≤ maxHits (thiếu = 0) — không miễn cả tệp.
   const provenanceAck = new Map((manifest.provenanceAcknowledged || []).map((r) => [r.path,
     (r.tokens || []).map((t) => ({ text: String(t.text || ''), maxHits: Number.isInteger(t.maxHits) ? t.maxHits : 0 })).filter((t) => t.text)]));
+  const authenticationAllowed = new Map((manifest.authenticationAllowed || []).map((r) => [r.path,
+    (r.tokens || []).map((t) => ({ text: String(t.text || ''), maxHits: Number.isInteger(t.maxHits) ? t.maxHits : 0 })).filter((t) => t.text)]));
   const signTextAllowed = new Set((manifest.signTextAllowed || []).map(normSign));
-  return { include, exclude, deny, exact, limits, provenanceAck, signTextAllowed, signBaseline: new Map() };
+  return { include, exclude, deny, exact, limits, provenanceAck, authenticationAllowed, signTextAllowed, signBaseline: new Map() };
 }
 
 // Lý do cấm (chuỗi) hoặc null.
@@ -241,18 +243,22 @@ export function checkContent(p, src, rules, orig = null) {
   }
   const hits = [...src.matchAll(PROVENANCE_ALL)];
   const tokens = (rules.provenanceAck || new Map()).get(p) || [];
+  const authTokens = (rules.authenticationAllowed || new Map()).get(p) || [];
   const spans = [];   // vùng của từng cụm đã duyệt
-  for (const t of tokens) {
+  for (const t of [...tokens, ...authTokens]) {
     let n = 0;
     for (let i = src.indexOf(t.text); i >= 0; i = src.indexOf(t.text, i + 1)) { spans.push([i, i + t.text.length]); n++; }
-    if (n > t.maxHits) errors.push(`${p}: cụm '${t.text}' có ${n} lần > maxHits ${t.maxHits} đã duyệt trong pages_manifest.json provenanceAcknowledged — chỉ nâng khi chủ dự án duyệt`);
+    if (n > t.maxHits) errors.push(`${p}: cụm '${t.text}' có ${n} lần > maxHits ${t.maxHits} đã duyệt trong pages_manifest.json ${authTokens.includes(t) ? 'authenticationAllowed' : 'provenanceAcknowledged'} — chỉ nâng khi chủ dự án duyệt`);
   }
   const bad = hits.filter((h) => !spans.some(([a, b]) => h.index >= a && h.index + h[0].length <= b));
   if (bad.length) {
     const h = bad[0];
     errors.push(`${p}:${lineOf(src, h.index)}: còn chữ '${h[0]}' trong tệp phát hành SAU khi gỡ chú thích (${bad.length} lần; gần: …${src.slice(Math.max(0, h.index - 40), h.index + 40).replace(/\s+/g, ' ')}…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.`);
   }
-  const ack = tokens.length > 0;
+  const provenance = hits.filter(h => tokens.some(t => {
+    const i = src.lastIndexOf(t.text, h.index);
+    return i >= 0 && h.index + h[0].length <= i + t.text.length;
+  })).length;
   if (p === 'js/shopsigns.js') {
     const m = src.match(/SHOP_SIGNS\s*=\s*(\[[\s\S]*\])\s*;/);
     let arr = null;
@@ -270,7 +276,7 @@ export function checkContent(p, src, rules, orig = null) {
     signKnown = sf.known.length;
     if (sf.fresh.length) errors.push(`${p}: ${sf.fresh.length} chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: ${sf.fresh.slice(0, 6).map((t) => `'${t}'`).join(' | ')} — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".`);
   }
-  return { errors, provenance: ack ? hits.length - bad.length : 0, signKnown };
+  return { errors, provenance, signKnown };
 }
 
 // ---------- GỠ CHÚ THÍCH khỏi tệp phát hành (chủ dự án 21/10/2026) ----------
@@ -352,10 +358,11 @@ export function releaseText(p, src) {
 const stripComments = (src) => src.split('\n').map((l) => (/^\s*(?:\/\/|\*|\/\*)/.test(l) ? '' : l)).join('\n');
 function jsRefs(src) {
   const s = stripComments(src), out = [];
-  // import … from '…' / export … from '…' (đầu câu lệnh; [^'"`;]* không vượt qua chuỗi khác)
-  for (const m of s.matchAll(/(?:^|[;}])\s*(?:import|export)\b[^'"`;]*?\bfrom\s*(['"])([^'"\n]+)\1/gm)) out.push(m[2]);
-  for (const m of s.matchAll(/^\s*import\s*(['"])([^'"\n]+)\1/gm)) out.push(m[2]);                 // import './x.js'
-  for (const m of s.matchAll(/\bimport\s*\(\s*(['"])([^'"\n]+)\1\s*\)/g)) out.push(m[2]);          // import('./x.js')
+  // Parse real import/export edges; documentation strings are not module imports.
+  const meta = esbuild().buildSync({ stdin: { contents: src }, write: false,
+    metafile: true, format: 'esm', platform: 'browser', logLevel: 'silent' }).metafile;
+  for (const output of Object.values(meta.outputs))
+    for (const edge of output.imports) out.push(edge.path);
   for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) out.push(m[2]); // Worker/asset
   return out;
 }
@@ -398,9 +405,6 @@ export function checkRefs(files, all) {
     if (p.endsWith('.html')) { const h = htmlRefs(src); specs = [...h.attrs.map((x) => [x, true]), ...h.modules.map((x) => [x, false])]; }
     else specs = jsRefs(src).map((x) => [x, false]);
     for (const [spec, attr] of specs) {
-      // The pinned Supabase UMD uses native WebSocket in browsers; dynamic import('ws') is its Node fallback.
-      // Auth is self-contained in this browser artifact. Keep this exception to this exact version/specifier.
-      if (p === 'lib/supabase/supabase-2.79.0.js' && spec === 'ws') continue;
       const r = resolve(p, spec, attr);
       if (!r) continue;
       if (r.bad) { missing.push(`${p}: ${r.bad}`); continue; }

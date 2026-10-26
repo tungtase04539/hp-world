@@ -1,13 +1,34 @@
 {
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
-    {"glob":"assets/story/v2/*.svg","why":"Original procedural illustrations for the approved V2 story"},
-    {"glob":"assets/talent/*.svg","why":"Original talent phone and branch icons"},
-    {"glob":"content/talent/story/*.{js,json}","why":"Talent story overlay and bilingual original text"},
-    {"glob":"content/talent/group/*.js","why":"Public talent mission catalog"},
-    {"glob":"assets/uikit/icons/home.svg","why":"Original LD-HOME phone app icon"},
-    {"glob":"assets/uikit/avatars/male.svg","why":"D12b original player portrait, generated with UI kit"},
-    {"glob":"assets/uikit/avatars/female.svg","why":"D12b original player portrait, generated with UI kit"},
+    {
+      "glob": "assets/story/v2/*.svg",
+      "why": "Original procedural illustrations for the approved V2 story"
+    },
+    {
+      "glob": "assets/talent/*.svg",
+      "why": "Original talent phone and branch icons"
+    },
+    {
+      "glob": "content/talent/story/*.{js,json}",
+      "why": "Talent story overlay and bilingual original text"
+    },
+    {
+      "glob": "content/talent/group/*.js",
+      "why": "Public talent mission catalog"
+    },
+    {
+      "glob": "assets/uikit/icons/home.svg",
+      "why": "Original LD-HOME phone app icon"
+    },
+    {
+      "glob": "assets/uikit/avatars/male.svg",
+      "why": "D12b original player portrait, generated with UI kit"
+    },
+    {
+      "glob": "assets/uikit/avatars/female.svg",
+      "why": "D12b original player portrait, generated with UI kit"
+    },
     {
       "glob": "assets/horizon/land.png",
       "why": "Open ESA WorldCover CC BY 4.0 palette with ODbL roof/road overlays; immutable paired storage asset"
@@ -1499,26 +1520,50 @@
     {
       "path": "js/guide.js",
       "tokens": [
-        {"text":"liên kết Google để giữ nhân vật", "maxHits":1},
-        {"text":"link Google to keep your character", "maxHits":1}
+        {
+          "text": "liên kết Google để giữ nhân vật",
+          "maxHits": 1
+        },
+        {
+          "text": "link Google to keep your character",
+          "maxHits": 1
+        }
       ],
       "why": "Chủ dự án yêu cầu cẩm nang giải thích đúng cách lưu nhân vật bằng dịch vụ đăng nhập; đây là chữ hướng dẫn tài khoản, không phải nguồn ảnh hoặc logo."
     },
     {
-      "path":"js/ui/game-hud.js",
-      "tokens":[
-        {"text":"Lưu nhân vật · Google / mã khôi phục","maxHits":1},
-        {"text":"Save character · Google / recovery code","maxHits":1}
+      "path": "js/ui/game-hud.js",
+      "tokens": [
+        {
+          "text": "Lưu nhân vật · Google / mã khôi phục",
+          "maxHits": 1
+        },
+        {
+          "text": "Save character · Google / recovery code",
+          "maxHits": 1
+        }
       ],
-      "why":"D12b: chủ dự án yêu cầu nút nhắc lưu nhân vật Google thành nút tròn (25/10/2026). Hai nhãn VI/EN mô tả dịch vụ lưu/liên kết tài khoản, không phải nguồn ảnh; không thêm logo dịch vụ."
+      "why": "D12b: chủ dự án yêu cầu nút nhắc lưu nhân vật Google thành nút tròn (25/10/2026). Hai nhãn VI/EN mô tả dịch vụ lưu/liên kết tài khoản, không phải nguồn ảnh; không thêm logo dịch vụ."
     },
     {
       "path": "js/ui/platform.js",
       "tokens": [
-        { "text": "Kênh nhóm (cần liên kết Google)", "maxHits": 1 },
-        { "text": "Party chat (Google link required)", "maxHits": 1 },
-        { "text": "Cả hai nhận khung trang trí khi bạn mới xong nhập môn và liên kết Google.", "maxHits": 1 },
-        { "text": "Both receive a decorative frame after your friend finishes onboarding and links Google.", "maxHits": 1 }
+        {
+          "text": "Kênh nhóm (cần liên kết Google)",
+          "maxHits": 1
+        },
+        {
+          "text": "Party chat (Google link required)",
+          "maxHits": 1
+        },
+        {
+          "text": "Cả hai nhận khung trang trí khi bạn mới xong nhập môn và liên kết Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Both receive a decorative frame after your friend finishes onboarding and links Google.",
+          "maxHits": 1
+        }
       ],
       "why": "D11 được chủ dự án duyệt: tên dịch vụ đăng nhập trong hướng dẫn nhóm/mời bạn; không phải nguồn ảnh."
     },
@@ -1957,52 +2002,6 @@
         }
       ],
       "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
-    },
-    {
-      "path": "js/demo_content.js",
-      "tokens": [
-        {
-          "text": "n khách và liên kết Google sau để giữ nhân vật",
-          "maxHits": 1
-        },
-        {
-          "text": "nguyên tiến độ; nếu Google đã có nhân vật khác",
-          "maxHits": 1
-        },
-        {
-          "text": "Turnstile. Liên kết Google là tuỳ chọn, giữ ng",
-          "maxHits": 1
-        },
-        {
-          "text": "iệu game. Supabase, Google và Cloudflare xử lý",
-          "maxHits": 1
-        },
-        {
-          "text": "ame không lưu email Google hay mật khẩu. Khách",
-          "maxHits": 1
-        },
-        {
-          "text": "as a guest and link Google later to keep your ",
-          "maxHits": 1
-        },
-        {
-          "text": "serves progress. If Google already has another",
-          "maxHits": 1
-        },
-        {
-          "text": "e CAPTCHA. Optional Google linking preserves t",
-          "maxHits": 1
-        },
-        {
-          "text": "ame data. Supabase, Google and Cloudflare proc",
-          "maxHits": 1
-        },
-        {
-          "text": "game does not store Google email or passwords.",
-          "maxHits": 1
-        }
-      ],
-      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
     }
   ],
   "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",
@@ -2409,5 +2408,54 @@
       "active": false,
       "_doc": "ĐÃ TẮT 21/10/2026: repo chuyển riêng tư, workflow deploy-pages.yml đã disable, github.io trả 404 (VAN_HANH mục 17)."
     }
-  ]
+  ],
+  "authenticationAllowed": [
+    {
+      "path": "js/demo_content_online.js",
+      "tokens": [
+        {
+          "text": "liên kết Google sau để giữ nhân vật",
+          "maxHits": 1
+        },
+        {
+          "text": "nếu Google đã có nhân vật khác",
+          "maxHits": 1
+        },
+        {
+          "text": "Liên kết Google là tuỳ chọn",
+          "maxHits": 1
+        },
+        {
+          "text": "Supabase, Google và Cloudflare xử lý dữ liệu xác thực",
+          "maxHits": 1
+        },
+        {
+          "text": "email Google hay mật khẩu",
+          "maxHits": 1
+        },
+        {
+          "text": "link Google later to keep your character",
+          "maxHits": 1
+        },
+        {
+          "text": "If Google already has another character",
+          "maxHits": 1
+        },
+        {
+          "text": "Optional Google linking preserves the user id and progress",
+          "maxHits": 1
+        },
+        {
+          "text": "Supabase, Google and Cloudflare process authentication data",
+          "maxHits": 1
+        },
+        {
+          "text": "Google email or passwords",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    }
+  ],
+  "_authenticationAllowedDoc": "Owner approved 2026-10-26: exact bounded identity UI phrases only, scoped to listed files; separate from dataset provenance. Other Google, Street View and audit/ occurrences remain forbidden."
 }
