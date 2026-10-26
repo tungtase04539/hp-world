@@ -32,6 +32,8 @@ export function createSupabaseVerifier({ url, keySet } = {}) {
 export function registerSupabase(app, { deleteUser } = {}) {
   // Tests never read the owner's configuration or secrets.
   const c = app.has('supabaseConfig') ? app.get('supabaseConfig') : app.config.env === 'test' ? null : loadSupabase();
+  if (!c && app.config.env === 'production' && app.config.db?.schema === 'game')
+    throw new Error('Supabase identity configuration required for production game schema');
   const verify = c && (app.has('supabaseVerify') ? app.get('supabaseVerify') : createSupabaseVerifier(c));
   let siteKey = c?.siteKey || process.env.TURNSTILE_SITE_KEY || '';
   if (c && app.config.env !== 'test' && fs.existsSync('C:/Users/Admin/.cloudflare/turnstile.json')) siteKey = parseTurnstileFile(fs.readFileSync('C:/Users/Admin/.cloudflare/turnstile.json', 'utf8')).siteKey;
@@ -41,9 +43,11 @@ export function registerSupabase(app, { deleteUser } = {}) {
   app.http.post('/v1/auth/supabase/session', async req => {
     if (!c) throw httpError(404, 'supabase_disabled');
     const b = req.json || {};
-    const lim = app.get('ratelimit').checkHttp('googleLoginIp', req.ip, { ip: true });
+    const lim = app.get('ratelimit').checkHttp('authVerifyIp', req.ip, { ip: true });
     if (lim) throw httpError(429, 'rate_limited', { retryAfterS: lim.retryAfterS });
     const p = await verify(b.supabaseToken);
+    const subjectLimit = app.get('ratelimit').checkHttp('authLoginSubject', 'supabase:'+p.sub);
+    if (subjectLimit) throw httpError(429, 'rate_limited', { retryAfterS: subjectLimit.retryAfterS });
     if (!/^[A-Za-z0-9_-]{8,64}$/.test(b.deviceId || '')) throw httpError(400, 'device_invalid');
     // An existing game token may only be updated by its own Supabase identity.
     const current = b.accessToken ? await auth.verifyAccess(b.accessToken) : null;

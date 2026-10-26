@@ -136,12 +136,14 @@ export function register(app) {
     const b = req.json && typeof req.json === 'object' ? req.json : {};
     const deviceId = typeof b.deviceId === 'string' && b.deviceId.length <= 64 ? b.deviceId : null;
     if (!deviceId || !DEVICE_RE.test(deviceId)) { m.inc(1, { r: 'device_bad' }); throw httpError(400, AUTH_ERR.DEVICE_INVALID); }
-    const limIp = rl().checkHttp('googleLoginIp', req.ip, { ip: true });
+    const limIp = rl().checkHttp('authVerifyIp', req.ip, { ip: true });
     if (limIp) limited(limIp);
     const limDev = rl().checkHttp('googleLoginDevice', deviceId);
     if (limDev) limited(limDev);
     const payload = await verifyIdToken(idTokenOf(b));
     const subject = googleSubject(config.secrets.recoveryPepper, payload.sub);
+    const limSubject = rl().checkHttp('authLoginSubject', 'google:'+subject);
+    if (limSubject) limited(limSubject);
     const row = await db.one(`SELECT a.id, a.kind, a.status, a.age_band, c.nickname, c.discriminator, c.display_name
         FROM identities i JOIN accounts a ON a.id = i.account_id LEFT JOIN characters c ON c.account_id = a.id
         WHERE i.provider = 'google' AND i.subject = $1`, [subject]);

@@ -2,6 +2,7 @@
 // A crash leaves a pending row or a deletion job, which the next server drains.
 export function privateImages(app,storage){
   const db=app.db.background || app.db;
+  let sweeping=null;
   const svc={
     async put(accountId,id,bytes){
       await db.tx(async q=>{
@@ -22,12 +23,16 @@ export function privateImages(app,storage){
       }catch(e){await db.query('DELETE FROM private_images WHERE id=$1',[id]).catch(()=>{});throw e;}
     },
     async sweep(){
+      if(sweeping)return sweeping;
+      sweeping=(async()=>{
       await db.query("DELETE FROM private_images WHERE status='pending' AND created_at<now()-interval '1 minute'");
       const rows=(await db.query('SELECT id FROM storage_deletions WHERE next_attempt<=now() ORDER BY next_attempt LIMIT 20')).rows;
       for(const {id} of rows){
         try{await storage.remove(id);await db.query('DELETE FROM storage_deletions WHERE id=$1',[id]);}
         catch{await db.query("UPDATE storage_deletions SET attempts=attempts+1,next_attempt=now()+interval '1 minute' WHERE id=$1",[id]);}
       }
+      })();
+      try{return await sweeping;}finally{sweeping=null;}
     },
     async signed(id){
       const row=await db.one("SELECT id FROM private_images WHERE id=$1 AND status='ready'",[id]);
