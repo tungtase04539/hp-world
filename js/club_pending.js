@@ -5,7 +5,10 @@ const key=id=>`hp3d.club.pending.v1:${id}`;
 // A temporary HTTP failure can arrive after the command committed. Keep its UUID.
 export async function settleClubRequest(body,send,clear){
  let result;try{result=await send(body);}catch{result={ok:false,error:'network'};}
- const uncertain=!result.ok&&(result.retryable===true||result.status>=500||['network','timeout','service_unavailable','unavailable','account_changed','offline'].includes(result.error||result.code));
+ // The voice service explicitly refused to join; retrying cannot repair an
+ // unavailable provider and must not block every subsequent club action.
+ const refusedVoice=body.kind==='mic'&&(result.error||result.code)==='voice_unavailable';
+ const uncertain=!result.ok&&!refusedVoice&&(result.retryable===true||result.status>=500||['network','timeout','service_unavailable','unavailable','account_changed','offline'].includes(result.error||result.code));
  if(!uncertain)clear();
  return {result,uncertain};
 }

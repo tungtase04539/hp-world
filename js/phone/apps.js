@@ -13,6 +13,11 @@ const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
 const button = (host,text,fn) => { const e=add(host,'button',text,'phoneAction');e.type='button';e.onclick=fn;return e; };
 const name = (obj,lang) => obj?.[lang]||obj?.vi||'';
+function mapDestination(params){
+  const landmark=LANDMARKS.find(p=>p.id===params?.landmarkId);
+  if(landmark)setDestination({...landmark,label:name(landmark.name,document.documentElement.lang)});
+  else if(params?.destination)setDestination(params.destination);
+}
 const tr = (ctx,vi,en) => ctx.lang==='en' ? en : vi;
 let callHistory=[];
 let stopSettingsMic=()=>{};
@@ -135,8 +140,9 @@ export function installPhoneApps() {
     const link=add(host,'a',ctx.lang==='en'?'Read the guide ↗':'Đọc cẩm nang ↗','phoneAction');
     link.href='cam-nang/'+(ctx.lang==='en'?'?lang=en':'')+'#'+section;link.target='_blank';link.rel='noopener';
   }});
-  registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx){
+  registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx,params){
     mountMap(host);
+    mapDestination(params);
     host.querySelector('.phoneMapPlaces')?.remove();
     const places=ctx.game?.interior?.places||[],options=host.querySelector('#map2Options');
     if(places.length&&options){
@@ -146,7 +152,7 @@ export function installPhoneApps() {
       for(const p of places){const option=add(select,'option',p.label+' · '+p.id);option.value=p.id;}
       button(group,tr(ctx,'Chỉ đường','Directions'),()=>{const p=places.find(p=>p.id===select.value);if(p)setDestination({...p,label:p.label});});
     }
-  },unmount(){closeMap();}});
+  },onParams:mapDestination,unmount(){closeMap();}});
   registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('phone'),order:2,solo:true,mount:contacts});
   registerPhoneApp({id:'community',title:{vi:'Chơi cùng bạn',en:'Play together'},icon:icon('chat'),order:3,solo:false,mount(host,ctx){
     host.replaceChildren();add(host,'h2',tr(ctx,'Chơi cùng bạn','Play together'));

@@ -2,6 +2,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {settleClubRequest} from '../js/club_pending.js';
+
+test('explicit voice refusal releases the pending command while an ambiguous debit keeps its UUID',async()=>{
+ let cleared=0;const response={ok:false,status:503,error:'voice_unavailable'};
+ assert.equal((await settleClubRequest({kind:'mic'},async()=>response,()=>cleared++)).uncertain,false);
+ assert.equal(cleared,1);
+ assert.equal((await settleClubRequest({kind:'donate'},async()=>response,()=>cleared++)).uncertain,true);
+ assert.equal(cleared,1);
+});
 test('a committed club debit retried after HTTP 503 keeps its receipt and charges once',async()=>{
  const body={reqId:randomUUID(),kind:'donate',amount:1000};
  const receipts=new Set(),sent=[];let charges=0,cleared=0;
