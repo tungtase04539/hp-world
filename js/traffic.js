@@ -537,7 +537,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (side > halfW + wb) continue;
         const same = fx * Math.sin(b.h) + fz * Math.cos(b.h);   // cos góc giữa 2 hướng đi
         const len=vehicleHalfLength(a)+vehicleHalfLength(b);
-        if (same > 0.4) {                                   // cùng chiều → bám tốc độ xe trước
+        if (same > 0.4 && b.e===a.e && b.dir===a.dir) {      // cùng làn/cạnh → bám tốc độ xe trước
           const gap = ahead - len;
           if(b.e===a.e && b.dir===a.dir && b.s>a.s && (!a.leader || b.s<a.leader.s))a.leader=b;
           lim = Math.min(lim, gap <= 0 ? 0 : followingSpeed(a.v, a.vmax, b.v, gap));
