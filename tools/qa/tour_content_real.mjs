@@ -12,7 +12,8 @@ const fast=process.argv.includes('--fast'),resumed=process.argv.includes('--resu
 const label=process.env.TOUR_RUN_LABEL?'-'+process.env.TOUR_RUN_LABEL.replace(/[^a-z0-9-]/gi,''):'';
 const localSave=new URL('real-solo-save'+label+'.json',out);
 const priorStorage=resumed&&!online?JSON.parse(fs.readFileSync(localSave)):null;
-const result={fixture:false,fast,resumed,online,mobile,chapters:[],errors:[],started:new Date().toISOString()};
+// Keyboard navigation at a phone viewport is not a touch-control acceptance run.
+const result={fixture:false,fast,resumed,online,mobile,publicEntry:false,input:'keyboard',chapters:[],errors:[],started:new Date().toISOString()};
 const file=new URL(`real-${online?'online':'solo'}-${mobile?'phone':'pc'}${label}.json`,out);
 const save=()=>fs.writeFileSync(file,JSON.stringify(result,null,2));
 let server,game,p;
