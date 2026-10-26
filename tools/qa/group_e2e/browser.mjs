@@ -27,8 +27,10 @@ async function command(i,kind,extra){
   // 429, refreshing the authoritative revision each time; no result/evidence
   // is fabricated and a committed command is never replayed.
   for(let attempt=0;attempt<12;attempt++){
-    const snap=(await api(pages[i].page,fixture.tokens[i].accessToken,'GET','/v1/talents')).body;
-    body={apiVersion:1,reqId,expectedRevision:snap.revision,kind,...extra};
+    const state=await api(pages[i].page,fixture.tokens[i].accessToken,'GET','/v1/talents');
+    if(state.status===429){await waitMs(Math.max(550,Number(state.body?.retryAfterMs)||0));continue;}
+    if(state.status!==200){response=state;break;}
+    body={apiVersion:1,reqId,expectedRevision:state.body.revision,kind,...extra};
     response=await api(pages[i].page,fixture.tokens[i].accessToken,'POST','/v1/talents/command',body);
     if(response.status!==429)break;
     await waitMs(Math.max(550,Number(response.body?.retryAfterMs)||0));
@@ -94,7 +96,7 @@ try{
     const stepResults=[];for(const s of steps)stepResults.push({...s,response:await command(s.client,'group_action',{instanceId,actionId:s.actionId,payload:s.payload})});
     record('fourSteps',stepResults);
     const finish=await command(0,'group_action',{instanceId,actionId:'finish',payload:{}});record('finishAttempt',finish);
-    const retry=await api(pages[0].page,fixture.tokens[0].accessToken,'GET','/v1/talents/groups');record('resumeRead',retry);
+    let retry;for(let n=0;n<12;n++){retry=await api(pages[0].page,fixture.tokens[0].accessToken,'GET','/v1/talents/groups');if(retry.status!==429)break;await waitMs(Math.max(550,Number(retry.body?.retryAfterMs)||0));}record('resumeRead',retry);
     for(const x of pages){await x.page.reload({waitUntil:'domcontentloaded'});await x.page.evaluate(()=>document.querySelector('#state').textContent='reloaded');const shot=path.join(out,`client-${x.row.client}-reload.png`);await x.page.screenshot({path:shot});x.row.screenshots.push(shot);}
   }
   for(const x of pages){x.row.finalText=await x.page.locator('body').innerText();save();}
