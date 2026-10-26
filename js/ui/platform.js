@@ -135,7 +135,8 @@ async function showProfile(id,myId){
   if(p.talents){const talentHost=el('section');body.append(talentHost);renderTalentProfile(talentHost,p.talents,{lang});const badge=el('span');body.append(badge);renderRoleBadge(badge,p.talents,{lang});}
   body.append(el('h3','',p.name),el('p','pc-card',`${L('Danh hiệu','Title')}: ${p.title||'—'} · ${L('Cấp nghề','Job level')}: ${p.job_level||1} · ${L('Hội','Guild')}: ${p.guild||'—'}`));
   body.append(el('p','pc-muted',`${L('Dấu hộ chiếu','Passport stamps')}: ${(p.stamps||[]).join(', ')||'—'}`));
-  if(p.photo){const img=el('img');img.src=ctx.net.platformAsset('photo/'+p.photo);img.alt=L('Ảnh trong game','In-game photo');img.width=320;body.append(img);}
+  if(p.photo){const img=el('img');img.alt=L('Ảnh trong game','In-game photo');img.width=320;body.append(img);
+    ctx.net.platformAsset('photo/'+p.photo).then(blob=>{if(!blob||!img.isConnected)return;const url=URL.createObjectURL(blob);img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;});}
   if(id!==self){row(body,
     btn(L('Tạo mã kết bạn để chia sẻ','Create friend code to share'),async()=>{try{const r=await ctx.net.social.http.makeCode();if(!r.ok)throw Error(r.error);msg(L('Gửi mã này cho bạn nhập trong mục Bạn bè: ','Share this code for your friend to enter in Friends: ')+r.code);}catch(e){msg(e.message,true);}}),
     btn(L('Mời nhóm','Invite to party'),async()=>{try{await call('party/invite','POST',{to:id});msg(L('Đã gửi lời mời','Invite sent'));}catch(e){msg(e.message,true);}}),

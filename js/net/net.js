@@ -1987,7 +1987,15 @@ function build(deps) {
         return res.ok?{ok:true,data}:{ok:false,error:data?.error||'server_error',status:res.status};
       } catch {return {ok:false,error:'network'};}
     },
-    platformAsset: path => cfg.http + '/v1/platform/' + path,
+    async platformAsset(path) {
+      if(mode!=='online'||conn!=='live') return null;
+      const access=await session.ensureAccess();
+      if(!access.ok) return null;
+      try {
+        const res=await fetch(cfg.http+'/v1/platform/'+path,{headers:{authorization:'Bearer '+access.token},signal:AbortSignal.timeout(10000)});
+        return res.ok?await res.blob():null;
+      } catch {return null;}
+    },
     // nút Bắt đầu đã mở (boot.finish): đổi chữ thành "Vào thành phố"
     onBootReady() { try { labelTitle(); } catch (e) { } },
     // thế giới đã dựng + người chơi tồn tại
