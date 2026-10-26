@@ -3,6 +3,7 @@ import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
 
 export async function register(app) {
+  let photoBusy = false;
   const platform=()=>app.get('platform');
   const account=req=>platform().account(req);
   app.http.get('/v1/platform/profile/me',async req=>({id:await account(req)}));
@@ -42,6 +43,9 @@ export async function register(app) {
   app.http.post('/v1/platform/photos',async req=>{
     const id=await account(req),s=app.get('social').sessionOf(id),data=req.json?.image;
     if(!s || typeof data!=='string' || !/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length>200000) throw httpError(400,'bad_photo');
+    if(photoBusy) throw httpError(503,'photo_busy');
+    photoBusy=true;
+    try {
     const bytes=Buffer.from(data.slice(data.indexOf(',')+1),'base64');
     let image;
     try { image=await sharp(bytes,{limitInputPixels:2e6}).resize(384,216,{fit:'cover'}).webp({quality:70}).toBuffer(); }
@@ -55,6 +59,7 @@ export async function register(app) {
       return added;
     });
     return row;
+    } finally { photoBusy=false; }
   },{bodyLimit:210000});
   app.http.post('/v1/platform/profile',async req=>{
     const id=await account(req),b=req.json||{};
