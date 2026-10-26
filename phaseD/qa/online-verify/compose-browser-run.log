@@ -1,0 +1,118 @@
+nearby preset chat received by all three peers true
+friend code and private preset message (trusted fixture cohort) true
+create club through phone UI true
+open talent phone true
+story.1.1   available
+story.1.1 s1  active
+story.1.1 s2  active
+story.1.1 s2 n0 active
+story.1.1 s3  active
+story.1.1 s4  active
+walk { x: -23.49, z: 102.87 } 44.8
+walk { x: -23.49, z: 102.87 } 14.3
+story.1.1 s5  active
+story.1.1 s5 n1 active
+story.1.1 s5 n2 active
+story.1.1 s5 n4 active
+story.1.1 s5 n6 active
+story.1.1 s6  active
+walk { x: -45.6643818510659, z: 71.33888435553513 } 38.4
+walk { x: -41.6643818510659, z: 67.33888435553513 } 5.5
+walk { x: -43.6643818510659, z: 61.33888435553513 } 7.9
+walk {
+  id: 'rb-22712',
+  type: 'BÁNH ĐA CUA',
+  storyId: 'tour_breakfast',
+  x: -54.01229854753978,
+  z: 62.95714750183606
+} 10.1
+story.1.1 s7  active
+story.1.1 s8  active
+story.1.1 s9  active
+story.1.1   done
+story.1.1   claimed
+story.1.2   available
+story.1.2 s1  active
+story.1.2 s2  active
+story.1.2 s2 n0 active
+story.1.2 s3  active
+story.1.2 s4  active
+story.1.2 s4 n1 active
+story.1.2 s4 n2 active
+story.1.2 s4 n4 active
+story.1.2 s4 n6 active
+story.1.2 s4 n8 active
+story.1.2 s5  active
+story.1.2 s6  active
+story.1.2 s6 n9 active
+story.1.2 s6 n11 active
+story.1.2 s6 n13 active
+story.1.2 s7  active
+story.1.2 s8  active
+story.1.2 s8 n14 active
+story.1.2 s9  active
+story.1.2 s10  active
+story.1.2   done
+story.1.2   claimed
+story.1.3   available
+story.1.3 s1  active
+story.1.3 s1 n15 active
+story.1.3 s1 n16 active
+story.1.3 s1 n17 active
+story.1.3 s1 n18 active
+story.1.3 s2  active
+story.1.3 s3  active
+story.1.3 s4  active
+story.1.3   done
+story.1.3   claimed
+story.2.1   available
+story.2.1 s1  active
+walk { x: -44.16934629449717, z: 62.972938326716275 } 8.0
+walk { x: -42.16934629449717, z: 64.97293832671627 } 4.3
+walk { x: -24.169346294497167, z: 120.97293832671627 } 60.4
+walk { x: -24.169346294497167, z: 120.97293832671627 } 30.6
+walk { x: -24.169346294497167, z: 120.97293832671627 } 7.7
+walk { x: -20.169346294497167, z: 126.97293832671627 } 8.8
+walk { x: -16, z: 138 } 13.8
+story.2.1 s2  active
+story.2.1 s3  active
+story.2.1   done
+story.2.1   claimed
+story.2.2   available
+story.2.2 s1  active
+story.2.2 s1 n0 active
+story.2.2 s1 n2 active
+story.2.2 s1 n4 active
+story.2.2 s2  active
+story.2.2 s3  active
+story.2.2 s4  active
+story.2.2   done
+story.2.2   claimed
+story.2.3   available
+story.2.3 s1  active
+story.2.3 s1 n6 active
+story.2.3 s1 n8 active
+story.2.3 s1 n10 active
+story.2.3 s2  active
+story.2.3 s3  active
+story.2.3   done
+story.2.3   claimed
+story.3.1   available
+walk { x: -21.77721993963107, z: 154.3538251860046 } 19.5
+walk { x: -48.93694894353732, z: 160.66663036178585 } 29.2
+walk { x: -48.93694894353732, z: 160.66663036178585 } 2.9
+walk { x: -149.83204398834295, z: 184.1179241257104 } 105.4
+walk { x: -149.83204398834295, z: 184.1179241257104 } 76.8
+walk { x: -149.83204398834295, z: 184.1179241257104 } 58.0
+walk { x: -149.83204398834295, z: 184.1179241257104 } 48.0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: Walking collision at {"target":{"x":-149.83204398834295,"z":184.1179241257104},"v":{"dx":-47.874232843670725,"dz":-2.877764521125499,"y":1.321592653589791,"mounted":false}}
+    at walk (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/online_verify_tour.mjs:45:369)
+    at async Module.runOnlineTour (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/online_verify_tour.mjs:78:163)
+    at async file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/online_verify_browser.mjs:40:42
+
+Node.js v24.15.0
+{"started":"2026-10-26T07:39:23.698Z","capacity":100,"fixtureIdentity":true,"checks":{"person101Queued":{"queue":{"position":1,"etaS":30,"retryAfterS":5}},"connected100":true,"person101Admitted":true,"googleFixtureKeepsAccount":true,"accountsSurviveRestart":101},"migrations":{"applied":["001_base.sql","010_game_auth.sql","011_recovery_pepper.sql","012_refresh_purge_idx.sql","020_chat_log.sql","021_reports_sanctions.sql","022_social_blocks.sql","023_filter_audit.sql","024_report_evidence.sql","030_netprobe.sql","040_dot0_safety.sql","041_account_delete.sql","050_dot1_trust.sql","051_dot1_chat_channels.sql","052_dot1_roleplay.sql","053_dot1_friends.sql","054_dot1_meet.sql","060_dot2_google.sql","061_dot2_badges.sql","062_dot2_boot_stats.sql","063_dot2_chat_chan.sql","064_n1_gender.sql","070_dot3q_quests.sql","071_dot3q_jobs.sql","072_dot3q_onboarding.sql","073_dot3q_metrics.sql","074_dot3q_tutorial_history.sql","075_dot3q_cache_version.sql","080_demo_feedback.sql","081_operations.sql","086_supabase_identity.sql","100_economy.sql","110_platform.sql","111_platform_photos.sql","112_platform_party_chat.sql","113_platform_reward_event.sql","120_clubs.sql","121_club_loadout.sql","122_club_friendlies.sql","123_club_private.sql","140_server_documents.sql","141_trigger_search_path.sql","142_auth_cascade_trigger.sql","143_auth_erasure_evidence.sql","144_private_images.sql","145_d14_review.sql","146_storage_quota_outbox.sql","147_platform_account_fks.sql","148_life2.sql","150_homes.sql","151_player_quan.sql","152_interiors.sql","160_street_life.sql","161_life_auth_cascade.sql","180_resident_coach.sql","181_story30.sql","190_talent_core.sql","191_talent_respec.sql","192_talent_instances.sql","193_talent_rank.sql","194_talent_life_evidence.sql","195_story2.sql","196_erasure_audit.sql","197_auth_outbox_retry.sql","198_erasure_audit_completion.sql","199_tour_stamps.sql","200_tour_content.sql"],"current":200},"health":{"ok":true,"version":"0.1.0","build":"587028bb","proto":1,"transport":"uws","workers":0,"world":"9deefd0c3c6e","uptimeS":0,"db":"not-probed","ccu":0,"serverTime":1793000370480.3613},"runtime":{"schema":"game","role":"hp_game","NODE_ENV":"production","GAME_HOST":"0.0.0.0","GAME_PORT":"9100","ADMIN_HOST":"127.0.0.1","ADMIN_PORT":"9101","DB_DRIVER":"pg","DB_SCHEMA":"game","DB_MIGRATE":"false","DB_URL":"postgres://hp_game@db:5432/hp","DB_POOL_MAX":"12","DATA_DIR":"/data","CAPACITY":"100","DEMO_PUBLIC":"true","INVITE_REQUIRED":"false","REGISTER_PER_IP_DAY":"1000","WS_PER_IP":"200","TRUST_PROXY":"cloudflare","TURNSTILE_SITE_KEY":"1x00000000000000000000AA","QUEST3_ENABLED":"true","LIFE_ENABLED":"true","TUNNEL_TOKEN":"","SUPABASE_CONFIG_FILE":"/fixture/supabase.json"},"matureFixtureAccounts":[2,3],"status":"FAIL","error":"AssertionError [ERR_ASSERTION]: browser verification failed\n\n1 !== 0\n\n    at file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/online_verify_compose.mjs:67:230\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)","cleaned":true}

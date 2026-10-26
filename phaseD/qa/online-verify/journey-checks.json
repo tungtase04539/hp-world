@@ -1,0 +1,37 @@
+[
+  {
+    "name": "nearby preset chat received by all three peers",
+    "result": {
+      "receivers": 3
+    },
+    "pass": true
+  },
+  {
+    "name": "friend code and private preset message (trusted fixture cohort)",
+    "result": {
+      "friends": 1,
+      "received": true
+    },
+    "pass": true
+  },
+  {
+    "name": "create club through phone UI",
+    "result": {
+      "member": {
+        "account_id": "00000000-0000-4000-8000-000000000001",
+        "club_id": "5b3497fb-4a4a-4371-a822-2a0ffd3a097a",
+        "role": "leader",
+        "joined_at": "2026-10-26T07:42:25.551Z",
+        "active_at": "2026-10-26T07:42:25.551Z"
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "open talent phone",
+    "result": {
+      "opened": true
+    },
+    "pass": true
+  }
+]

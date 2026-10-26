@@ -1,0 +1,114 @@
+docker : #0 building with "desktop-linux" instance using docker driver
+At line:2 char:1
++ docker build -f server/Dockerfile --build-arg HPMP_BUILD=online-verif ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (#0 building wit...g docker driver:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 4.88kB 0.0s done
+#1 DONE 0.2s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.8s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+#3 resolve docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e 0.1s 
+done
+#3 CACHED
+
+#4 [internal] load metadata for 
+docker.io/library/node:24-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66
+#4 DONE 1.4s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [deps 1/4] FROM 
+docker.io/library/node:24-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66
+#6 resolve 
+docker.io/library/node:24-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 0.1s done
+#6 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 395.48kB 0.1s
+#5 transferring context: 4.83MB 1.7s done
+#5 DONE 1.7s
+
+#7 [deps 3/4] COPY server/package.json server/package-lock.json ./
+#7 CACHED
+
+#8 [deps 4/4] RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
+#8 CACHED
+
+#9 [deps 2/4] WORKDIR /app/server
+#9 CACHED
+
+#10 [stage-1  3/18] COPY js/shared/ /app/js/shared/
+#10 DONE 0.1s
+
+#11 [stage-1  4/18] COPY js/coach/catalog.js js/coach/progress.js /app/js/coach/
+#11 DONE 0.2s
+
+#12 [stage-1  5/18] COPY js/terrain.js js/mapdata.js js/brands.js js/xsection.js js/passport3.js js/quest_mapbridge.js 
+/app/js/
+#12 DONE 0.2s
+
+#13 [stage-1  6/18] COPY js/passport3_core.js js/onboarding3.js js/quest3_adapters.js /app/js/
+#13 DONE 0.2s
+
+#14 [stage-1  7/18] COPY js/weather.js js/game_time.js /app/js/
+#14 DONE 0.2s
+
+#15 [stage-1  8/18] COPY content/dot3q/ /app/content/dot3q/
+#15 DONE 0.1s
+
+#16 [stage-1  9/18] COPY content/tour/ /app/content/tour/
+#16 DONE 0.1s
+
+#17 [stage-1 10/18] COPY content/talent/ /app/content/talent/
+#17 DONE 0.1s
+
+#18 [stage-1 11/18] COPY js/talent/ /app/js/talent/
+#18 DONE 0.1s
+
+#19 [stage-1 12/18] COPY js/talent/group/rank.js /app/js/talent/group/rank.js
+#19 DONE 0.2s
+
+#20 [stage-1 13/18] COPY css/talent.css /app/css/talent.css
+#20 DONE 0.1s
+
+#21 [stage-1 14/18] COPY assets/talent/ /app/assets/talent/
+#21 DONE 0.1s
+
+#22 [stage-1 15/18] COPY js/buildings_real.js js/buildings_data.js js/landmark_polys.js js/rbdata.js /app/js/
+#22 DONE 0.2s
+
+#23 [stage-1 16/18] COPY --from=deps /app/server/node_modules ./node_modules
+#23 DONE 1.1s
+
+#24 [stage-1 17/18] COPY server/ ./
+#24 DONE 0.2s
+
+#25 [stage-1 18/18] RUN node --input-type=module -e "await import('/app/server/src/main.js'); const { createRequire } 
+= await import('node:module'); try { createRequire('/app/server/package.json')('uWebSockets.js'); console.log('uWS: 
+OK'); } catch (e) { console.log('uWS: NOT LOADABLE, ws fallback:', e.message); }"  && chmod -R a-w /app  && mkdir -p 
+/data && chown node:node /data
+#25 1.261 uWS: OK
+#25 DONE 7.6s
+
+#26 exporting to image
+#26 exporting layers
+#26 exporting layers 5.7s done
+#26 exporting manifest sha256:5bd390991b29670a0386c4799c8b3a566ea79b2bef7eebb44b3e4b014db44038 0.0s done
+#26 exporting config sha256:3c8aa23b3eca88676e792e4d9849b7fd491f2462b7913b654be185b29e876d62 0.0s done
+#26 exporting attestation manifest sha256:c361b1f1395f79703ade74daca8b311ded674aa86b4f27d02623e9e0d54b4e9e
+#26 exporting attestation manifest sha256:c361b1f1395f79703ade74daca8b311ded674aa86b4f27d02623e9e0d54b4e9e 0.1s done
+#26 exporting manifest list sha256:3e74d72d2993de0fc05b6dd653fd90f0f27fbe3fabd7130f389d06f1c2efb270 0.0s done
+#26 naming to docker.io/library/hp-online-verify:local
+#26 naming to docker.io/library/hp-online-verify:local done
+#26 unpacking to docker.io/library/hp-online-verify:local
+#26 unpacking to docker.io/library/hp-online-verify:local 2.5s done
+#26 DONE 8.6s
