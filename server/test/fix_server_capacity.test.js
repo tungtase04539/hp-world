@@ -11,3 +11,12 @@ test('capacity exposes durable receipt sizes and failing outboxes without deleti
  assert.equal((await db.one('SELECT count(*)::int AS n FROM auth_deletions')).n,1);
  }finally{await db.close();}
 });
+import {bootTestServer,getJson} from './helpers/client.mjs';
+test('capacity is visible only through protected admin status after sampling',async()=>{
+ const s=await bootTestServer();
+ try{await s.app.get('capacity').sample();
+ const denied=await getJson(s.admin+'/admin/api/status');assert.equal(denied.status,401);
+ const r=await getJson(s.admin+'/admin/api/status',{headers:{authorization:'Bearer '+s.config.secrets.adminToken}});
+ assert.equal(r.status,200);assert.ok(r.body.capacity.receipts.some(x=>x.name==='economy_receipts'));
+ }finally{await s.app.stop();}
+});

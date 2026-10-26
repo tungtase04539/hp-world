@@ -27,3 +27,10 @@ test('restricted Auth cascade preserves detached audit under forced game RLS',as
  for(const table of ['deletion_requests','sanctions'])await assert.rejects(db.tx(async q=>{await q.exec('SET LOCAL ROLE fixture_auth');await q.exec('SELECT * FROM game.'+table);}),/permission denied/);
  }finally{await db.close();}
 });
+test('direct Auth/account deletion completes pending request rather than leaving an unserviceable queue item',async()=>{
+ const db=await createDb({driver:'pglite'});
+ try{await migrate(db);const {id}=await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id');
+ await db.query('INSERT INTO deletion_requests(account_id) VALUES($1)',[id]);await db.query('DELETE FROM accounts WHERE id=$1',[id]);
+ const r=await db.one('SELECT * FROM deletion_requests');assert.equal(r.status,'done');assert.equal(r.account_id,null);assert.ok(r.done_at);assert.equal(r.done_by,'auth');
+ }finally{await db.close();}
+});
