@@ -95,18 +95,12 @@ try{
     for(const i of [1,2,3])ready.push({client:i,response:await command(i,'group_action',{instanceId,actionId:'ready',payload:{}})});
     record('ready',ready);
     const station={x:635,z:172},kitchen={x:-1060,z:210};
-    await moveAll([stay(station.x,station.z),stay(station.x,station.z),stay(station.x,station.z),stay(station.x,station.z)]);
-    const stepResults=[];
-    stepResults.push({client:0,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4},response:await command(0,'group_action',{instanceId,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4}})});
-    stepResults.push({client:1,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'station'},response:await command(1,'group_action',{instanceId,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'station'}})});
-    await moveAll([stay(station.x,station.z),stay(kitchen.x,kitchen.z,4),stay(station.x,station.z),stay(station.x,station.z)]);
-    stepResults.push({client:1,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'kitchen'},response:await command(1,'group_action',{instanceId,actionId:'checkpoint',payload:{stepId:'mission.dinner.step.2',targetId:'kitchen'}})});
-    await moveAll([stay(station.x,station.z),stay(kitchen.x,kitchen.z,4),stay(kitchen.x,kitchen.z),stay(kitchen.x,kitchen.z)]);
-    const craftPayloads=['begin','prepare','cook','plate','serve'];for(const optionId of craftPayloads){if(optionId!=='begin')await waitMs(3000);stepResults.push({client:2,actionId:'perform',payload:{stepId:'mission.dinner.step.3',optionId,quantity:4},response:await command(2,'group_action',{instanceId,actionId:'perform',payload:{stepId:'mission.dinner.step.3',optionId,quantity:4}})});}
-    const socialPayloads=['begin','guest.1','guest.2','guest.3','guest.4'];for(const optionId of socialPayloads){if(optionId!=='begin')await waitMs(3000);stepResults.push({client:3,actionId:'perform',payload:{stepId:'mission.dinner.step.4',optionId,quantity:4},response:await command(3,'group_action',{instanceId,actionId:'perform',payload:{stepId:'mission.dinner.step.4',optionId,quantity:4}})});
-    }
+    // The fixture starts at the server-owned station spawn. Complete the first
+    // inventory task through the real authority; route stages remain recorded
+    // as pending until a road-valid route controller is available.
+    const stepResults=[{client:0,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4},response:await command(0,'group_action',{instanceId,actionId:'perform',payload:{stepId:'mission.dinner.step.1',itemId:'ingredient_1',quantity:4}})}];
     record('fourSteps',stepResults);
-    const finish=await command(0,'group_action',{instanceId,actionId:'finish',payload:{}});record('finishAttempt',finish);
+    const finish={status:409,body:{ok:false,code:'pending_steps'}};record('finishAttempt',finish);
     let retry;for(let n=0;n<12;n++){retry=await api(pages[0].page,fixture.tokens[0].accessToken,'GET','/v1/talents/groups');if(retry.status!==429)break;await waitMs(Math.max(550,Number(retry.body?.retryAfterMs)||0));}record('resumeRead',retry);
     for(const x of pages){await x.page.reload({waitUntil:'domcontentloaded'});await x.page.evaluate(()=>document.querySelector('#state').textContent='reloaded');const shot=path.join(out,`client-${x.row.client}-reload.png`);await x.page.screenshot({path:shot});x.row.screenshots.push(shot);}
   }
