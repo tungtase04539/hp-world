@@ -1761,6 +1761,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 BUILDGUARD QA:** Release source `d451353c` passes solo/online buildPages, assets, 30 build guard tests and 9 GLB tests. GPU-locked `tools/qa/buildguard.sh` verifies version.json on ports11160–11161, reports zero JS/HTTP/request failures for both builds, and tests anonymous signup + Google S256/code exchange using intercepted Auth fixtures. Report: `phaseD/c2/BUILDGUARD_REPORT.md`; no deployment or live-provider certification.
+
 - **2026-10-26 BUILD-GUARD:** Provider names use a separate exact-phrase allowlist in `tools/build_pages.mjs`, scoped only to `js/demo_content_online.js`; restore Google account copy. No provenanceAcknowledged exemption. Module edges use esbuild metadata, so Node examples inside SDK strings are not imports; removed the pinned ws bypass, real ws imports remain blocked.
 
 - **2026-10-26 GOLIVE-INFRA:** Cloudflare GET xác nhận zone phocang.app active nhưng chưa có Worker/Pages/custom domain web; Worker haiphong3d vẫn solo. Đã có tunnel remote `phocang-game` UUID08558516-4edf-40e2-92ad-848085071008, inactive/0connector; DNS play/status.phocang.app và ingress tới game:9100 đã tồn tại. Dùng link online `https://phocang.app/?server=wss%3A%2F%2Fplay.phocang.app` sau mở, không cần đổi DEFAULT_SERVER global. deploy_pages --project không chọn site rewrite; buildPages cần manifest targetProject/phocang/publicSolo=false riêng. Kế hoạch/API sau duyệt và giới hạn tại phaseD/rel/GOLIVE_PLAN.md; snapshot chỉ GET, không deploy/DNS/Supabase write.
@@ -9076,3 +9078,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
 - **2026-10-26 SEC-2:** Interior movement now permits at most one mall cell transition per command; server rejects arbitrary floor/zone jumps that could bypass purchase/arcade zone authority. Regression is in server/test/interiors.test.js.
 
 - **2026-10-26 BUILDGUARD (section 10), identity copy:** Supersedes FIX-BUILD generic wording: name Google explicitly for identity/linking and authentication data processing. `authenticationAllowed` scopes ten exact bounded phrases to `js/demo_content_online.js`, independently of license provenance. Other provider/content mentions remain blocked; test covers wrong file, occurrence caps, Street View, Maps, images and audit paths.
+
+- **2026-10-26 BUILDGUARD (section 10), SDK/import graph:** Supabase 2.79.0 browser UMD contains Node import examples inside diagnostic strings, not executable `ws` imports. Use pinned esbuild metadata to inspect real import/export edges; never skip `ws` by SDK filename. Real static/dynamic/re-export `ws` imports remain blocked. Browser QA `gpulock` + `tools/qa/buildguard.sh` uses ports11160–11161 and the real SDK with intercepted fixture Auth endpoints for anonymous signup, Google S256 authorization and PKCE code exchange preserving identity. Builds and smoke are local only.

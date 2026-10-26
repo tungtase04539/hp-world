@@ -1,11 +1,15 @@
 ﻿import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {openGame} from './launch.mjs';
+const expectedCommit=execFileSync('git',['rev-parse',process.env.HPW_BUILDGUARD_COMMIT || 'HEAD'],{encoding:'utf8'}).trim();
 const results=[];
 for(const [name,port] of [['solo',11160],['online',11161]]) {
  const g=await openGame({port,quality:'lite',captureNetwork:true,blockServiceWorkers:true,extra:'&assetsrc=pages'});
  try {
   await g.pg.waitForTimeout(6000);
+  const version=await g.pg.evaluate(async()=> (await (await fetch('./version.json')).json()).sha);
+  assert.equal(version,expectedCommit);
   const authRequests=[];
   await g.ctx.route('https://jenbqabgxlnefxaoxeoc.supabase.co/**',async route=>{
    const req=route.request(),u=new URL(req.url());authRequests.push({path:u.pathname,method:req.method(),challenge:u.searchParams.get('code_challenge_method')});
@@ -36,7 +40,7 @@ for(const [name,port] of [['solo',11160],['online',11161]]) {
      exchanged:exchanged.data.user.id===guest.data.user.id&&!exchanged.data.user.is_anonymous};
   });
   assert.equal(auth.anonymous,true);assert.equal(auth.provider,'google');assert.equal(auth.verifier,true);assert.equal(auth.exchanged,true);
-  const r={name,ready:!!g.hpReadyMs,tier:g.tier,gpu:g.gpu,errors:g.errors,http:g.failedResponses,failed:g.networkFailures,auth,authRequests};results.push(r);
+  const r={name,version,ready:!!g.hpReadyMs,tier:g.tier,gpu:g.gpu,errors:g.errors,http:g.failedResponses,failed:g.networkFailures,auth,authRequests};results.push(r);
   assert.ok(r.ready);assert.deepEqual(r.errors,[]);assert.deepEqual(r.http,[]);assert.deepEqual(r.failed,[]);
  }finally{await g.close();fs.writeFileSync('C:/Users/Admin/hp-world-work/phaseD/buildguard-evidence/smoke.json',JSON.stringify(results,null,2));}
 }

@@ -8,4 +8,5 @@ python -m http.server 11161 --bind 127.0.0.1 --directory "$out/online" > "$out/o
 b=$!
 trap 'kill "$a" "$b" 2>/dev/null || true' EXIT
 sleep 2
+kill -0 "$a" "$b"
 node tools/qa/buildguard.mjs > "$out/smoke.log" 2>&1
