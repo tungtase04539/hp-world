@@ -626,6 +626,7 @@ export function register(app) {
       if (moved) { s.lastActiveMs = t; s._activeAt.x = m.x; s._activeAt.z = m.z; }
       s.dirty = true;
       s.lastAcceptT = t;
+      if(!ridingTutorial(s)&&app.has('talentGroupWorld'))app.get('talentGroupWorld').observeState(s);
       // D1-7: after every ACCEPTED STATE (entity already updated) — the emote-loop and bench walk-away checks listen
       // here. The service skips the fan-out entirely while no WP registered a state handler.
       const soc = social();

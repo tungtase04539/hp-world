@@ -5,9 +5,11 @@ import { CONTENT4_COSMETICS } from '../shared/content4.js';
 import { rememberPhoto } from './tour-photos.js';
 
 // Camera always stays within a 12 m sphere around the live authoritative avatar.
-// No position/quest evidence is produced by photography.
+// GROUP uploads bind a server-issued capture ticket; the renderer supplies no
+// movement/quest position evidence.
 export function createPhotoMode({ ctx, entitlements, lang }) {
   let tourTag = false, landmarkId;
+  let groupCapture=null;
   const root = document.createElement('section'); root.className = 'd4-photo pc-kit pc-panel pc-glass'; root.hidden = true;
   root.setAttribute('aria-label','Phố Cảng'); document.body.append(root);
   let active = false, yaw = 0, pitch = .12, distance = 7, filter = 'none', frame = '', selectedTitle = '', pending = false, generation = 0;
@@ -57,10 +59,18 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
       g.fillStyle=color('deep');g.fillRect(0,canvas.height-size*2.8-margin,canvas.width,size*2.8+margin);g.fillStyle=color('cream');g.font=`600 ${size}px "Be Vietnam Pro", sans-serif`;g.fillText('Phố Cảng',margin,canvas.height-margin-size*1.2);
       if(selectedTitle&&entitlements().includes(selectedTitle)){g.font=`${size*.6}px "Be Vietnam Pro", sans-serif`;g.fillText(titleName(selectedTitle),margin,canvas.height-margin-size*.3,canvas.width-2*margin);}
       if(frame&&entitlements().includes(frame)){g.strokeStyle=color(frame==='d4_frame_leaf'?'success':'sun');g.lineWidth=Math.max(4,margin*.3);g.strokeRect(margin*.5,margin*.5,canvas.width-margin,canvas.height-margin);if(frame==='d4_frame_window'){g.beginPath();g.moveTo(canvas.width/2,margin*.5);g.lineTo(canvas.width/2,margin*2);g.stroke();}if(frame==='d4_frame_notebook'){g.setLineDash([6,8]);g.strokeRect(margin,margin,canvas.width-2*margin,canvas.height-2*margin);}}
-      canvas.toBlob(blob=>{if(!blob||!active||generation!==epoch)return;rememberPhoto(blob,{tags,landmarkId:photoLandmark});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Pho-Cang-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();ctx.resident?.signal('photo:saved');setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=tr('Ảnh đã lưu.','Photo saved.');},'image/png');
+      const capture=groupCapture;
+      canvas.toBlob(async blob=>{if(!blob||!active||generation!==epoch)return;rememberPhoto(blob,{tags,landmarkId:photoLandmark});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Pho-Cang-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();ctx.resident?.signal('photo:saved');setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=tr('Ảnh đã lưu.','Photo saved.');
+        if(capture)try {
+          const thumb=document.createElement('canvas');thumb.width=384;thumb.height=216;thumb.getContext('2d').drawImage(canvas,0,0,384,216);
+          const result=await ctx.net.platform('photos','POST',{image:thumb.toDataURL('image/webp',.7),groupCapture:capture});
+          if(!result.ok||!result.data?.id)throw Error('photo_upload');
+          window.dispatchEvent(new CustomEvent('hp3d:talent-group-photo',{detail:{instanceId:capture.instanceId,photoId:result.data.id}}));
+        }catch{if(active&&generation===epoch)status.textContent=tr('Ảnh đã lưu tại máy; chưa gửi được cho nhóm. Hãy thử lại.','Photo saved locally; could not send it to the group. Please retry.');}
+      },'image/png');
     }catch{status.textContent=tr('Chưa lưu được ảnh. Hãy thử lại.','Could not save. Please try again.');}
   });
   function hide(){active=false;pending=false;generation++;ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');ctx.releaseKeys?.();}
   const key=e=>{if(active&&e.key==='Escape'){e.preventDefault();hide();}};document.addEventListener('keydown',key);
-  return {show(options={}){options={...ctx.tourPhoto,...options};tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
+  return {show(options={}){options={...ctx.tourPhoto,...options};groupCapture=options.groupCapture?{instanceId:options.groupCapture.instanceId,captureId:options.groupCapture.captureId}:null;tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
 }

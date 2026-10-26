@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
+import {lockCommandAccounts} from '../game/talent/command-locks.js';
 
 export async function register(app) {
   let photoBusy = false;
@@ -49,6 +50,8 @@ export async function register(app) {
   });
   app.http.post('/v1/platform/photos',async req=>{
     const id=await account(req),s=app.get('social').sessionOf(id),data=req.json?.image;
+    const group=req.json?.groupCapture;
+    if(group&&(!isUuid(group.instanceId)||!isUuid(group.captureId)||Object.keys(group).some(k=>!['instanceId','captureId'].includes(k))))throw httpError(400,'bad_photo');
     if(!s || typeof data!=='string' || !/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length>200000) throw httpError(400,'bad_photo');
     if(photoBusy) throw httpError(503,'photo_busy');
     photoBusy=true;
@@ -59,9 +62,11 @@ export async function register(app) {
     catch { throw httpError(400,'bad_photo'); }
     if(image.length>80000) throw httpError(400,'bad_photo');
     const row=await app.db.tx(async q=>{
+      if(group)await lockCommandAccounts(q,id,{instanceId:group.instanceId});
       if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id])) throw httpError(403,'account_deleted');
       const old=(await q.query('SELECT id FROM game.player_photo WHERE account_id=$1 ORDER BY created_at DESC OFFSET 19',[id])).rows;
       const added=await q.one('INSERT INTO game.player_photo(account_id,image) VALUES($1,$2) RETURNING id',[id,image]);
+      if(group){if(!app.has('talentGroupCapture'))throw httpError(503,'service_unavailable');await app.get('talentGroupCapture')(q,{...group,accountId:id,photoId:added.id});}
       for(const x of old) await q.query('DELETE FROM game.player_photo WHERE id=$1',[x.id]);
       return added;
     });
