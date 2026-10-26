@@ -5,7 +5,9 @@
 # Cách sửa: tắt hẳn Docker, ĐỔI TÊN 2 thư mục chỉ chứa socket đó (không xoá gì — có thể hoàn tác), mở lại Docker, chờ máy chủ Docker.
 # An toàn: chỉ đổi tên khi thư mục CHỈ chứa tệp socket (ReparsePoint); có tệp khác thì dừng và báo.
 # Dùng: nhấp đúp server\ops\sua-docker.cmd  (hoặc: powershell -ExecutionPolicy Bypass -File server\ops\sua-docker.ps1)
+. "$PSScriptRoot\chung.ps1"
 $ErrorActionPreference = 'Stop'
+try {
 function Ok($m) { Write-Host "   [OK] $m" -ForegroundColor Green }
 function Warn($m) { Write-Host "   [CHÚ Ý] $m" -ForegroundColor Yellow }
 
@@ -58,3 +60,4 @@ for ($i = 0; $i -lt 36; $i++) {
 }
 Warn "Docker vẫn chưa chạy sau 3 phút. Khởi động lại máy rồi chạy lại tệp này; nếu vẫn lỗi, chụp màn hình gửi lập trình viên."
 exit 4
+} finally { Wait-Dong }

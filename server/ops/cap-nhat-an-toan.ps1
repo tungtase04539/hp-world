@@ -2,6 +2,7 @@
 param([Parameter(Mandatory=$true)][string]$Config)
 . "$PSScriptRoot\chung.ps1"
 $ErrorActionPreference = 'Stop'
+try {
 $cfgPath = (Resolve-Path -LiteralPath $Config).Path
 $cfg = Get-Content -LiteralPath $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($cfg.project -notmatch '^[a-z0-9][a-z0-9_-]+$') { throw 'Invalid project' }
@@ -43,3 +44,4 @@ for ($i=0; $i -lt 30; $i++) {
 if (-not $healthy) { & docker @prefix stop game; throw 'Health failed; game stopped, DB and rollback image preserved' }
 if ($wasEnabled) { New-Item -ItemType File -Path $cfg.enabledFile -Force | Out-Null }
 Write-Output 'Update healthy; data volume retained. If supervisor exited, start its scheduled task again.'
+} finally { Wait-Dong }
