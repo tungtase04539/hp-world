@@ -5,11 +5,11 @@ import {randomUUID} from 'node:crypto';
 import {quest3PublicPoints} from '../../server/src/game/quest3_world.js';
 export async function verifyClubPhotos({pages,fixture:f,db,out,relocate}){
  const evidence={fixture:'Signed anonymous identities, accepted station positions, two distinct Google identity subjects for votes; no injected club/photo/receipt/results.',clients:[]};
- const command=async(i,kind,data={})=>{const r=await pages[i].request.post(f.game+'/v1/clubs/command',{headers:{authorization:'Bearer '+f.tokens[i].accessToken},data:{reqId:randomUUID(),kind,...data}});const body=await r.json();assert.equal(r.status(),200,JSON.stringify(body));return body;};
+ const command=async(i,kind,data={})=>{const body=await pages[i].evaluate(command=>__hp.net.club(command),{reqId:randomUUID(),kind,...data});assert.equal(body.ok,true,JSON.stringify(body));return body;};
  for(const p of pages){await p.evaluate(async()=>{(await import('/js/phone/registry.js')).closePhone();});await p.getByRole('button',{name:'Ra phố',exact:true}).click();await p.waitForFunction(()=>!__hp.interior.active);}
  await relocate([0,1,2,3],quest3PublicPoints().find(p=>p.id==='station'));
  for(let i=0;i<2;i++)await db.query("INSERT INTO identities(provider,subject,account_id) VALUES('google',$1,$2)",['ov5-photo-voter-'+i,f.tokens[i].account.id]);
- const owner=pages[0];await owner.locator('.pc-platform-launch').click();const desk=owner.locator('.pc-platform-dialog');
+ const owner=pages[0];await owner.locator('.pc-platform-launch').click();
  await owner.locator('dialog[open]').getByRole('button',{name:'Hồ sơ',exact:true}).click();
  const uploaded=owner.waitForResponse(r=>r.url().endsWith('/v1/platform/photos')&&r.request().method()==='POST');
  await owner.getByRole('button',{name:'Chụp ảnh trong game',exact:true}).click();const response=await uploaded;const photo=await response.json();assert.equal(response.status(),200,JSON.stringify(photo));
