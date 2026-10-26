@@ -219,7 +219,7 @@ export async function runScenario(opts) {
   const pairDir = path.join(os.tmpdir(), 'hpbot-pairs', `${stamp}-${process.pid}`);
   for (const s of plan.specs) {
     Object.assign(s, {
-      mode, httpUrl, wsUrl, invite: o.invite || process.env.HPMP_BOT_INVITE || null, origin: o.origin || null, tier: 2,
+      mode, httpUrl, wsUrl, gameplay: !!o.gameplay, invite: o.invite || process.env.HPMP_BOT_INVITE || null, origin: o.origin || null, tier: 2,
       deviceId: `${runTag}-${String(s.idx).padStart(6, "0")}`, creds: creds[s.idx] || null, pairDir,
     });
   }

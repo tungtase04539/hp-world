@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import inspector from 'node:inspector';
 import path from 'node:path';
 import { Bot } from './lib/bot.mjs';
+import { installGameplay } from './lib/gameplay.mjs';
 import { installAbuse } from './lib/abuse.mjs';
 import { buildRoadGraph } from './lib/roadgraph.mjs';
 import { LogHist, LinHist, rng } from './lib/stats.mjs';
@@ -73,6 +74,7 @@ function loopBody(now) {
   while (pending.length && pending[0].startAt <= el) {
     const spec = pending.shift();
     const b = new Bot(spec, ctx);
+    if (spec.gameplay) installGameplay(b);
     if (spec.abuse) installAbuse(b, spec.abuse);
     if (spec.recordChat) b.recv = [];
     bots.push(b);

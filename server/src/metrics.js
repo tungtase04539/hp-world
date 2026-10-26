@@ -145,6 +145,7 @@ class Histogram {
     out.push(`${this.name}_count ${this.count}`);
     // convenience gauges for humans / the admin page
     out.push(`${this.name}_p50 ${this.rn ? this.quantile(0.5) : 0}`);
+    out.push(`${this.name}_p95 ${this.rn ? this.quantile(0.95) : 0}`);
     out.push(`${this.name}_p99 ${this.rn ? this.quantile(0.99) : 0}`);
     return out;
   }
