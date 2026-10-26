@@ -17,6 +17,7 @@ import { tourSceneAnchor } from '../shared/tour_anchors.js';
 import { createTourObservations } from './tour_observations.js';
 import {createTourActions} from './tour_actions.js';
 import {createTourStaging} from './tour_staging.js';
+import {storyIntent} from './tour_intent.js';
 
 // Loaded from the quest menu, outside the introduction's initial payload.
 export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receive, refresh, lang }) {
@@ -130,7 +131,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (busy) return; busy = true; message = ''; tick();
     try {
       if (online) {
-        const result = await qnet.intent({ kind, targetId: q.id, ...(optionId ? { optionId } : {}) });
+        const result = await storyIntent(qnet,q,kind,optionId);
         if (!result?.ok) throw new Error(result?.error?.code ?? 'location_or_dwell');
         const content = await qnet.catalog();
         receive({ ...result.data, ...(content?.ok ? { catalog: content.data.quests } : {}) });
