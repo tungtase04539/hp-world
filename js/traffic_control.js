@@ -78,7 +78,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       // The exit is blocked only when its front vehicle is near the far end
       // (the junction side).  A vehicle just entering the edge has room to
       // clear the box and must not deadlock the incoming approach.
-      if(exit && exit!==a && ee && exit.s>ee.L-(a.rb||6)-(a.type==='car'?6:4))blocked=true;
+      if(exit && exit!==a && ee && exit.s>ee.L-(a.rb||6)-(a.type==='car'?6:4) && (exit.stationary||0)<40)blocked=true;
     }
     let yieldBlocked=false;
     if(!c.j.signal && !s.owner) {
