@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "scope": "roles",
+  "approvedRoles": [],
+  "approvedIds": [],
+  "approver": "",
+  "approvedAt": "",
+  "notes": "Owner must hear and approve every NPC role before production. Keep disabled while audition is pending."
+}
