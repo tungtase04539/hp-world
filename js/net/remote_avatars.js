@@ -580,7 +580,11 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         if (a.pose) { arr[o + 25] = a.poseT % 600; arr[o + 26] = kitPoseWalk(a.pose, a.poseW); }   // D1-24 (models_kit kitEmotePose)
         else { arr[o + 25] = walk ? a.wph : 0; arr[o + 26] = walk ? a.wamp : 0; }
         arr[o + 27] = opt;
-        if (!useN1 || !a.rig.n1Ready) g.n++;
+        // A near Meshy avatar is absent until its template is ready.  Drawing
+        // the old instanced body here caused the visible "old model -> Meshy"
+        // swap on slow connections.  A failed first load explicitly opts into
+        // the procedural fallback for the rest of the session.
+        if (!useN1 || a.rig?.n1Fallback) g.n++;
         // bóng tiếp đất (mặt nền, không theo độ cao nhảy/ghế thuyền)
         if (m !== MODE.BOAT && seatRoot !== seatRoot && ns < CAP) {
           const shp = g === gPed ? gPed.sh : gBike.sh, ks = g === gPed ? sx : 1, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;

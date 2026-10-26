@@ -112,6 +112,13 @@ function loadTemplate(gender, lite, costume = null) {
   }
   return templates.get(key);
 }
+
+// Start parsing a Meshy actor before a rig is put into the scene.  The template
+// cache is shared by the local player, wardrobe previews and remote avatars, so
+// this is a real preload rather than a second fetch.
+export function preloadN1({ gender = 'male', lite = TIER <= 1, costume = null } = {}) {
+  return loadTemplate(gender === 'female' ? 'female' : 'male', !!lite, costume).then(() => true);
+}
 export function makeN1Player(scheme = {}) {
   const rig = makeHumanoid(scheme), oldAnimate = rig.animate.bind(rig), oldSit = rig.sit.bind(rig), oldRide = rig.ride.bind(rig);
   const oldPlay = rig.playEmote.bind(rig), oldStop = rig.stopEmote.bind(rig);
@@ -120,6 +127,7 @@ export function makeN1Player(scheme = {}) {
   let gender = scheme.gender === 'female' ? 'female' : 'male', root = null, mixer = null, clips = [], action = null;
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', error = null, transition = null, shadow = true, lastShadow = null;
+  let fallback = false, loading = true;
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
   let rideRest = [], rideOptions = {}, footRest = [];
   const solePoint = new THREE.Vector3();
@@ -264,15 +272,26 @@ export function makeN1Player(scheme = {}) {
     a.fadeIn(0.22); action = a; clip = next;
   }
   async function request() {
+    if (fallback) return Promise.resolve();
     const key = `${gender}/${lite}/${costume ?? "base"}`;
     if (key === requested) return rig.ready;
-    requested = key; const mine = ++token, requestedLite = lite;
+    requested = key; loading = true; const mine = ++token, requestedLite = lite;
+    const priorMeshVisible = rig.mesh.visible, priorRootVisible = root?.visible;
+    // Never expose the procedural body while a first Meshy request is pending.
+    // An already visible Meshy body may remain during an LOD/wardrobe swap.
+    rig.mesh.visible = false;
     try {
       const gltf = await loadTemplate(gender, lite, costume);
       if (dead || mine !== token) return;
       const nextRoot = cloneN1(gltf.scene), nextMixer = new THREE.AnimationMixer(nextRoot);
       release(); root = nextRoot; clips = gltf.animations; mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
-      root.name = 'N1_' + gender; rig.group.add(root); rig.mesh.visible = compatibility(); root.visible = !rig.mesh.visible; error = null;
+      root.name = 'N1_' + gender; rig.group.add(root);
+      // N2 costume templates are Meshy actors too; they replace the body only
+      // after the complete template has parsed.
+      const useProcedural = compatibility() && !costume;
+      rig.mesh.visible = useProcedural;
+      root.visible = !useProcedural;
+      loading = false; error = null;
       rootBaseY = root.position.y;
       rideRest = []; root.traverse(b => { if (b.isBone) rideRest.push([b, b.position.clone(), b.quaternion.clone()]); });
       root.updateMatrixWorld(true);
@@ -289,7 +308,15 @@ export function makeN1Player(scheme = {}) {
       rig.tris = 0;
       root.traverse((o) => { if (o.isMesh) rig.tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
       change(riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));
-    } catch (e) { if (mine === token && !dead) { error = String(e.message || e); requested = ''; if (!root) rig.mesh.visible = true; } }
+    } catch (e) {
+      if (mine !== token || dead) return;
+      loading = false; error = String(e.message || e); requested = '';
+      // A working Meshy actor survives a failed LOD or wardrobe refresh.  If
+      // the first Meshy actor cannot load, lock the session to the procedural
+      // fallback so it never jumps to Meshy later in the same session.
+      if (!root) { fallback = true; rig.mesh.visible = true; }
+      else { rig.mesh.visible = !!priorMeshVisible; root.visible = !!priorRootVisible; }
+    }
   }
   rig.setOutfit = id => {
     if (rig.outfitId() === id) return true;
@@ -297,8 +324,11 @@ export function makeN1Player(scheme = {}) {
     costume = outfitById(id)?.n2 ?? null;
     rig.ready = request(); return true;
   };
+  rig.mesh.visible = false;
   rig.ready = request();
   Object.defineProperty(rig, 'n1Ready', { get: () => !!root });
+  Object.defineProperty(rig, 'n1Fallback', { get: () => fallback });
+  Object.defineProperty(rig, 'n1Loading', { get: () => loading });
   Object.defineProperty(rig, 'gender', { get: () => gender });
   rig.setGender = (value) => {
     if (value !== 'male' && value !== 'female') return false;
@@ -323,9 +353,10 @@ export function makeN1Player(scheme = {}) {
     if (dead || !(dt > 0) || !Number.isFinite(dt)) return;
     dt = Math.min(dt, 0.25); waveLeft = Math.max(0, waveLeft - dt);
     const wantLite = TIER <= 1 || distance > (lite ? 22 : 30);
-    if (wantLite !== lite) { lite = wantLite; rig.ready = request(); }
+    if (wantLite !== lite && !fallback) { lite = wantLite; rig.ready = request(); }
     if (!root) return;
-    rig.mesh.visible = compatibility(); root.visible = !rig.mesh.visible;
+    const useProcedural = fallback || (compatibility() && !costume);
+    rig.mesh.visible = useProcedural; root.visible = !useProcedural;
     const cast = shadow && TIER >= 2 && distance < 18;
     if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh) o.castShadow = cast; }); lastShadow = cast; }
     elapsed += dt;
@@ -339,7 +370,13 @@ export function makeN1Player(scheme = {}) {
     change(next, next === 'SitDown' || next === 'Stand');
     mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles();
   };
-  rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), error });
+  rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error });
+  rig.useN1Fallback = () => {
+    if (dead || fallback) return;
+    fallback = true; loading = false; token++; requested = '';
+    release();
+    rig.mesh.visible = true;
+  };
   rig.disposeN1 = () => { dead = true; token++; release(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();
     rig.mesh.geometry.dispose(); rig.blob.geometry.dispose(); rig.blob.material.dispose(); };
   return rig;

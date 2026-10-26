@@ -42,6 +42,8 @@ test('N1 async gender changes discard stale loads, blend seat transitions and pr
   let rig;
   try {
     rig = makeN1Player(); await flush();
+    assert.equal(rig.n1Ready, false, 'Meshy body is not ready before the async template resolves');
+    assert.equal(rig.mesh.visible, false, 'procedural body stays hidden while Meshy is pending');
     const stale = rig.ready;
     rig.setGender('male');
     let sameResolved = false; rig.ready.then(() => { sameResolved = true; }); await flush();
