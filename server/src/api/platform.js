@@ -274,11 +274,17 @@ export async function register(app) {
   // A race authority is offered to D10. It consumes server accepted positions from the session layer.
   app.provide('raceGuardFactory', opts=>{
     const guard=new RaceGuard(opts);
+    const flagged=new Map();let pending=0;
     const flag=(id,raceId,result)=>{
       if(result.ok || !isUuid(id) || !validId(raceId)) return;
-      Promise.resolve().then(()=>app.db.query('INSERT INTO game.race_flag(account_id,race_id,reason,detail) VALUES($1,$2,$3,$4)',[id,raceId,result.reason,JSON.stringify({distance:result.distance||null})])).catch(e=>app.log?.warn?.('race flag failed',{err:e.message}));
+      const now=Date.now(),key=id+':'+raceId+':'+result.reason;
+      for(const [k,until] of flagged)if(until<=now)flagged.delete(k);
+      // Bound both distinct reject keys and async writes. Rejections still apply when audit is coalesced.
+      if(flagged.has(key)||flagged.size>=1024||pending>=8)return;
+      flagged.set(key,now+60000);pending++;
+      Promise.resolve().then(()=>app.db.query('INSERT INTO game.race_flag(account_id,race_id,reason,detail) VALUES($1,$2,$3,$4)',[id,raceId,result.reason,JSON.stringify({distance:result.distance??null})])).catch(e=>app.log?.warn?.('race flag failed',{err:e.message})).finally(()=>pending--);
     };
-    return {start(id){const s=app.has('social')?app.get('social').sessionOf(id):null;if(s)s.raceActive=true;},
+    return {start(id){guard.start(id);const s=app.has('social')?app.get('social').sessionOf(id):null;if(s)s.raceActive=true;},
       sample(id,raceId,x,z,vehicle){const result=guard.sample(id,x,z,vehicle);flag(id,raceId,result);return result;},
       checkpoint(id,raceId,index){const result=guard.checkpoint(id,index);flag(id,raceId,result);return result;},
       finish(id){const s=app.has('social')?app.get('social').sessionOf(id):null;if(s)s.raceActive=false;const result=guard.state.get(id);guard.state.delete(id);return result;}};

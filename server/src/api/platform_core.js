@@ -34,13 +34,14 @@ export class RaceGuard {
     this.checkpoints = checkpoints; this.speedMps = speedMps; this.minMs = minMs; this.now = now;
     this.state = new Map();
   }
+  start(id) { this.state.delete(id); }
   sample(id, x, z, vehicle = 'walk') {
     const t = this.now(), old = this.state.get(id);
     if (!Number.isFinite(x) || !Number.isFinite(z)) return { ok: false, reason: 'bad_position' };
     const next = { x, z, t, checkpoint: old?.checkpoint ?? 0, started: old?.started ?? t, lastCheckpointAt: old?.lastCheckpointAt };
     const dt = old ? (t-old.t)/1000 : 0, d = old ? Math.hypot(x-old.x,z-old.z) : 0;
     const cap = this.speedMps[vehicle];
-    if (!Number.isFinite(cap) || (old && (dt <= 0 || d > cap * dt + 3))) return { ok: false, reason: d >= 100 ? 'position_jump' : 'speed', distance: Math.round(d) };
+    if (!Number.isFinite(cap) || (old && (dt < 0 || (dt === 0 ? d > 0 : d > cap * dt + 3)))) return { ok: false, reason: d >= 100 ? 'position_jump' : 'speed', distance: Math.round(d) };
     this.state.set(id,next); return { ok: true };
   }
   checkpoint(id, index) {
