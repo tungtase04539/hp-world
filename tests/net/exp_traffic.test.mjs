@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene} from 'three';
 import {createTraffic} from '../../js/traffic.js';
@@ -29,11 +29,15 @@ test('resident graph reorder preserves existing actors and edge references',()=>
  let revision=0;
  const traffic=createTraffic(new Scene(),{groundHeight:()=>2,footSurfaceY:()=>2.25,trafficRoads:()=>[core]},
   {frozen:true,residentRoads:()=>revision?[extra,core]:[core],roadRevision:()=>revision,canOccupy:()=>true});
+ const anchor=traffic.agents[0];
+ anchor.prev={e:anchor.e,dir:anchor.dir};anchor.next={e:anchor.e,dir:anchor.dir,cos:1};
  const before=traffic.agents.map(a=>({a,x:a.x,z:a.z,s:a.s,v:a.v}));
  assert(before.length>0);
  revision++;
  traffic.update(0,0,{x:-5,z:72,y:2});
  assert.equal(traffic.agents.length,before.length);
+ assert.equal(traffic.graph.edges[anchor.prev.e].osmId,1);
+ assert.equal(traffic.graph.edges[anchor.next.e].osmId,1);
  for(const b of before){
   assert(traffic.agents.includes(b.a));
   assert.equal(b.a.x,b.x);assert.equal(b.a.z,b.z);assert.equal(b.a.s,b.s);assert.equal(b.a.v,b.v);
@@ -41,3 +45,14 @@ test('resident graph reorder preserves existing actors and edge references',()=>
  }
 });
 
+
+test('changed lane rules retire old actors instead of retaining stale routes',()=>{
+ const core={id:1,c:'s',pts:[[-200,72],[200,72]],w:10,sw:3};
+ let revision=0;
+ const traffic=createTraffic(new Scene(),{groundHeight:()=>2,footSurfaceY:()=>2.25,trafficRoads:()=>[core]},
+  {frozen:true,residentRoads:()=>[{...core,traffic:{oneway:revision?1:0,lanes:2}}],roadRevision:()=>revision,canOccupy:()=>true});
+ assert(traffic.agents.length>0);
+ revision++;
+ traffic.update(0,0,{x:-5,z:72,y:2});
+ assert.equal(traffic.agents.length,0);
+});

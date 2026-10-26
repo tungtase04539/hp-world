@@ -1725,6 +1725,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 EXP-NEXT2 acceptance (`d-expand3`, isolated):** 109/109 focused tests pass, including exact previous/next edge remapping and retiring actors when one-way rules change. waterbfs reaches all five targets. RTX 4060 D3D11 locked tours at actual TIER0 and TIER3 cover five expansion stops and mall enter/leave with zero JS/tile errors; disposal empties all four registries and tile byte/triangle ownership. Lite TIER0 and full TIER3 diag pass with zero JS errors. TIER3 NVL/LHP p95 46.8/57.8ms, complete-frame calls 793-819/781-806; smoke under concurrent machine load, no frame-time or VRAM acceptance. TIER0 on RTX is a forced-budget check, not weak-adapter performance. Full CPU integration also passes 735 catalogue cells + 520 OSM road samples per TIER, 2919 core links; loads=unloads 1626/2302/3036/4279, all budgets and zero ownership after dispose. Evidence exp/out/next2-integration.json and exp/out/next2-tier{0,3}; report phaseD/exp/EXP_NEXT2_REPORT.md. Own server on 11200 and own Chrome closed; other tasks' GPU locks/processes untouched. No push/deploy or ASSETS_SHA change.
+
+
 - **2026-10-26 EXP-NEXT2 QA instrumentation:** Local `qa=1&qaTier=0` is now accepted alongside 1/2/3; remote hosts and non-QA URLs cannot override selection. This forces resource budgets on a real adapter, not proof of performance on a weak GPU. Expansion tour temporarily disables renderer.info per-pass autoReset, samples/reset counters once per RAF interval across composer passes, restores autoReset in finally, records every interval's calls/triangles plus optional Chromium JS heap. Geometry/texture counts and JS heap are not VRAM. Keep physical GPU and actual tier in every evidence file.
 
 
