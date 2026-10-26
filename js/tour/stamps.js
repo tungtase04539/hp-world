@@ -16,6 +16,7 @@ export function installTourStamps(game){
   try{const [catalog]=await load(),stamps=await(await getBook()).read();if(disposed||host!==target||revision!==view)return;target.replaceChildren();
    el(target,'h2',tr('Sổ tem Phố Cảng','Port City Stamp Book'));
    el(target,'p',tr('Ghé phố, gom những dấu nhớ.','A little memory at every stop.'));
+   const history=el(target,'button',tr('Ảnh xưa · Phố nay — thử ba góc Nhà hát','Then & now — try three Opera House views'),'pc-btn');history.type='button';history.onclick=async()=>{const {openPhone}=await import('../phone/registry.js');openPhone('photo',{history:true});};
    const status=el(target,'p',`${stamps.length} / ${catalog.stamps.length} \u00b7 ${owner()==='solo'?tr('Lưu tại máy','Saved on this device'):tr('Lưu trên máy chủ','Saved on the server')}`,'tour-status');status.setAttribute('role','status');
    const grid=el(target,'div',undefined,'tour-grid'),viewOwner=owner();
    for(const s of [...catalog.stamps].sort((a,b)=>(a.displayOrder||0)-(b.displayOrder||0))){const owned=stamps.includes(s.id),card=el(grid,'article',undefined,'tour-stamp'+(owned?' collected':''));card.dataset.stamp=s.id;
@@ -50,5 +51,6 @@ export function installTourStamps(game){
  }
  const fact=e=>{if(typeof e.detail?.id==='string'&&e.detail.id!==activeFact&&!queue.includes(e.detail.id)){queue.push(e.detail.id);nextFact();}};
  window.addEventListener('hp3d:stamp',stamp);window.addEventListener('hp3d:fact-card',fact);
- return ()=>{disposed=true;unregister();window.removeEventListener('hp3d:stamp',stamp);window.removeEventListener('hp3d:fact-card',fact);queue.length=0;factDialog?.close();};
+ const refresh=()=>{book=null;void render();};window.addEventListener('hp3d:history-saved',refresh);
+ return ()=>{disposed=true;unregister();window.removeEventListener('hp3d:history-saved',refresh);window.removeEventListener('hp3d:stamp',stamp);window.removeEventListener('hp3d:fact-card',fact);queue.length=0;factDialog?.close();};
 }

@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../css/uikit.css"><link rel="stylesheet" href="../../css/content4.css">
+<title>MECH-07 controls fixture — not world evidence</title>
+<style>body{margin:0}#scene{position:fixed;inset:0;width:100%;height:100%}</style>
+<canvas id="scene"></canvas><div id="fixture-hud">CONTROL FIXTURE</div>
+<script type="module">
+import * as THREE from '../../lib/three.module.js';
+import {createPhotoMode} from '../../js/ui/photo4.js';
+import {emit} from '../../js/gamehooks.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color('#82b5bb');
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,400);
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('scene')});renderer.setSize(innerWidth,innerHeight);
+const body=new THREE.Mesh(new THREE.BoxGeometry(38,18,15),new THREE.MeshBasicMaterial({color:'#f1d494'}));body.position.set(0,9,0);scene.add(body);
+for(let x=-15;x<=15;x+=6){const column=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,14,8),new THREE.MeshBasicMaterial({color:'#fff3db'}));column.position.set(x,7,9);scene.add(column);}
+const ctx={camera,renderer,pState:{pos:new THREE.Vector3(0,0,85)},surfaceY:()=>0,releaseKeys(){},quest3Content:{}};
+const network={offline:false,lostAck:false,completed:[],posts:0};
+if(new URLSearchParams(location.search).has('online'))ctx.net={online:true,hudIdentity:()=>({playerId:'fixture-account'}),historyPhotos:async body=>{
+ await new Promise(r=>setTimeout(r,200));if(network.offline)return {ok:false,error:'offline'};
+ if(body?.action==='begin')return {ok:true,data:{lease:'fixture-lease'}};
+ if(body?.action==='finish'){network.posts++;if(!network.completed.includes(body.id))network.completed.push(body.id);if(network.lostAck){network.lostAck=false;return {ok:false,error:'lost_ack'};}}
+ return {ok:true,data:{completed:network.completed.slice()}};
+}};
+window.fixture={ctx,network,photo:createPhotoMode({ctx,entitlements:()=>[],lang:()=>document.documentElement.lang})};
+fixture.photo.show({history:true});
+renderer.setAnimationLoop(()=>{emit('frame',.016);renderer.render(scene,ctx.photoMode?.camera??camera);emit('rendered');});
+</script></html>

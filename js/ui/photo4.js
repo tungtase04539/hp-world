@@ -3,6 +3,8 @@ import { on } from '../gamehooks.js';
 import { icon } from './port-kit.js';
 import { CONTENT4_COSMETICS } from '../shared/content4.js';
 import { rememberPhoto } from './tour-photos.js';
+import {HISTORY_ENABLED} from '../shared/history7.js';
+import {createHistoryView} from './history7.js';
 
 // Camera always stays within a 12 m sphere around the live authoritative avatar.
 // No position/quest evidence is produced by photography.
@@ -22,9 +24,12 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   function button(label, name, run) { const b=document.createElement('button');b.type='button';b.className='pc-btn';b.append(icon(name),document.createTextNode(label));b.onclick=run;b.dataset.coach='photo.'+name;root.append(b);return b; }
   function field(label, type, min, max, value, change) {const l=document.createElement('label');l.className='pc-field';l.append(document.createTextNode(label));const input=document.createElement('input');input.type=type;input.min=min;input.max=max;input.step='.01';input.value=value;input.className='pc-slider';input.oninput=()=>change(Number(input.value));l.append(input);root.append(l);}
   const status=document.createElement('p');status.setAttribute('role','status');
+  const history=createHistoryView({ctx,root,lang,save:()=>{pending=true;},hide,back:render});
   function render() {
+    camera.clearViewOffset();camera.fov=ctx.camera.fov;camera.updateProjectionMatrix();
     root.replaceChildren();button(tr('Quay lại · Esc','Back · Esc'),'back',hide);
     const heading=document.createElement('h2');heading.textContent=tr('Chụp ảnh Phố Cảng','Phố Cảng photography');root.append(heading);
+    if(HISTORY_ENABLED&&ctx.historyEnabled!==false){const b=button(tr('Ảnh xưa · Phố nay','Then & now · Phố Cảng'),'camera',()=>history.show());b.dataset.history='open';}
     field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
     field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
     field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
@@ -40,6 +45,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   }
   const offFrame=on('frame',()=>{
     if(!active)return;const p=ctx.pState.pos;
+    if(history.active){history.frame(camera);return;}
     const dx=Math.sin(yaw)*Math.cos(pitch)*distance,dy=Math.sin(pitch)*distance,dz=Math.cos(yaw)*Math.cos(pitch)*distance;
     camera.position.set(p.x+dx,p.y+1.7+dy,p.z+dz);
     // The public surface is a floor, never an invitation to move through it.
@@ -49,6 +55,8 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   });
   const offRender=on('rendered',()=>{
     if(!active||!pending)return;pending=false;const epoch=generation,photoLandmark=landmarkId,tags=tourTag?['tour']:[];
+    const historic=history.active,token=historic?history.captureContext():null;
+    if(historic&&!token){history.failed();return;}
     try {
       const source=ctx.renderer.domElement,canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
       const g=canvas.getContext('2d');g.filter=filters[filter];g.drawImage(source,0,0);g.filter='none';
@@ -57,10 +65,10 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
       g.fillStyle=color('deep');g.fillRect(0,canvas.height-size*2.8-margin,canvas.width,size*2.8+margin);g.fillStyle=color('cream');g.font=`600 ${size}px "Be Vietnam Pro", sans-serif`;g.fillText('Phố Cảng',margin,canvas.height-margin-size*1.2);
       if(selectedTitle&&entitlements().includes(selectedTitle)){g.font=`${size*.6}px "Be Vietnam Pro", sans-serif`;g.fillText(titleName(selectedTitle),margin,canvas.height-margin-size*.3,canvas.width-2*margin);}
       if(frame&&entitlements().includes(frame)){g.strokeStyle=color(frame==='d4_frame_leaf'?'success':'sun');g.lineWidth=Math.max(4,margin*.3);g.strokeRect(margin*.5,margin*.5,canvas.width-margin,canvas.height-margin);if(frame==='d4_frame_window'){g.beginPath();g.moveTo(canvas.width/2,margin*.5);g.lineTo(canvas.width/2,margin*2);g.stroke();}if(frame==='d4_frame_notebook'){g.setLineDash([6,8]);g.strokeRect(margin,margin,canvas.width-2*margin,canvas.height-2*margin);}}
-      canvas.toBlob(blob=>{if(!blob||!active||generation!==epoch)return;rememberPhoto(blob,{tags,landmarkId:photoLandmark});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Pho-Cang-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();ctx.resident?.signal('photo:saved');setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=tr('Ảnh đã lưu.','Photo saved.');},'image/png');
-    }catch{status.textContent=tr('Chưa lưu được ảnh. Hãy thử lại.','Could not save. Please try again.');}
+      canvas.toBlob(blob=>{if(!active||generation!==epoch)return;if(!blob){if(historic)history.failed();else status.textContent=tr('Chưa lưu được ảnh. Hãy thử lại.','Could not save. Please try again.');return;}rememberPhoto(blob,{tags:historic?['history',token.id]:tags,landmarkId:historic?'opera':photoLandmark});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Pho-Cang-${historic?token.id+'-':''}${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();ctx.resident?.signal('photo:saved');setTimeout(()=>URL.revokeObjectURL(url),1000);if(historic)void history.saved(token);else status.textContent=tr('Ảnh đã lưu.','Photo saved.');},'image/png');
+    }catch{if(historic)history.failed();else status.textContent=tr('Chưa lưu được ảnh. Hãy thử lại.','Could not save. Please try again.');}
   });
-  function hide(){active=false;pending=false;generation++;ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');ctx.releaseKeys?.();}
+  function hide(){history.close();active=false;pending=false;generation++;ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');ctx.releaseKeys?.();}
   const key=e=>{if(active&&e.key==='Escape'){e.preventDefault();hide();}};document.addEventListener('keydown',key);
-  return {show(options={}){options={...ctx.tourPhoto,...options};tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
+  return {show(options={}){history.close();options={...ctx.tourPhoto,...options};tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();if(options.history)void history.show();},hide,destroy(){hide();history.destroy();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
 }

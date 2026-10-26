@@ -1,0 +1,257 @@
+[
+  {
+    "id": "opera-front",
+    "file": "assets/history7/opera-front.webp",
+    "title": "File:Tonkin - Haïphong - Théâtre (Façade).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tonkin_-_Ha%C3%AFphong_-_Th%C3%A9%C3%A2tre_(Fa%C3%A7ade).jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Tonkin_-_Ha%C3%AFphong_-_Th%C3%A9%C3%A2tre_%28Fa%C3%A7ade%29.jpg",
+    "originalSha256": "2978831defff988da50bf3a90c9c5785c0a54d32d8716bfd1f57700c126d15ed",
+    "sha256": "52fb17cb72e98983a116953995cbcc10c6aa11e137c1b57826413db7d07ba062",
+    "license": "Public domain (Commons PD-old / PD-US)",
+    "author": "Unknown",
+    "date": "Early 20th century; exact date unknown",
+    "retrieved": "2026-10-26",
+    "transform": "Resize to fit 1000x750; WebP quality90; no crop",
+    "metadata": {
+      "DateTime": {
+        "value": "2023-09-07 08:10:15",
+        "source": "mediawiki-metadata",
+        "hidden": ""
+      },
+      "ObjectName": {
+        "value": "Tonkin - Haïphong - Théâtre (Façade)",
+        "source": "mediawiki-metadata"
+      },
+      "CommonsMetadataExtension": {
+        "value": 1.2,
+        "source": "extension",
+        "hidden": ""
+      },
+      "Categories": {
+        "value": "PD US|Hai Phong Opera House|PD Old|Template Unknown (author)|CC-PD-Mark|Postcards of Haiphong|PD-old missing SDC copyright status|PD-US missing SDC copyright status",
+        "source": "commons-categories",
+        "hidden": ""
+      },
+      "Assessments": {
+        "value": "",
+        "source": "commons-categories",
+        "hidden": ""
+      },
+      "ImageDescription": {
+        "value": "Théatre (Façade)",
+        "source": "commons-desc-page"
+      },
+      "DateTimeOriginal": {
+        "value": "early 20<sup>th</sup> century<div style=\"display: none;\">date QS:P,+1950-00-00T00:00:00Z/7,P4241,Q40719727</div>",
+        "source": "commons-desc-page"
+      },
+      "Credit": {
+        "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.delcampe.net/en_US/collectibles/postcards/vietnam/cpa-ak-tonkin-haiphong-theatre-vietnam-indochina-840841-963805304.html\">Old postcard</a>",
+        "source": "commons-desc-page"
+      },
+      "Artist": {
+        "value": "Unknown author<span style=\"display: none;\">Unknown author</span>",
+        "source": "commons-desc-page"
+      },
+      "LicenseShortName": {
+        "value": "Public domain",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "UsageTerms": {
+        "value": "Public domain",
+        "source": "commons-desc-page"
+      },
+      "AttributionRequired": {
+        "value": "false",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "Copyrighted": {
+        "value": "False",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "License": {
+        "value": "pd",
+        "source": "commons-templates",
+        "hidden": ""
+      }
+    }
+  },
+  {
+    "id": "opera-side",
+    "file": "assets/history7/opera-side.webp",
+    "title": "File:Tonkin - Haïphong - Théâtre.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tonkin_-_Ha%C3%AFphong_-_Th%C3%A9%C3%A2tre.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/7/71/Tonkin_-_Ha%C3%AFphong_-_Th%C3%A9%C3%A2tre.jpg",
+    "originalSha256": "e8d4c27065454c61cf29ee125a95c35d398fb3a552f25de1fd854028fec49e6e",
+    "sha256": "16c2f601eca43492605f63ffcf011e0ee63e0562566c23f2dfc357ee98ede3e7",
+    "license": "Public domain (Commons PD-old / PD-US)",
+    "author": "Unknown",
+    "date": "Early 20th century; exact date unknown",
+    "retrieved": "2026-10-26",
+    "transform": "Resize to fit 1000x750; WebP quality90; no crop",
+    "metadata": {
+      "DateTime": {
+        "value": "2023-09-07 08:10:13",
+        "source": "mediawiki-metadata",
+        "hidden": ""
+      },
+      "ObjectName": {
+        "value": "Tonkin - Haïphong - Théâtre",
+        "source": "mediawiki-metadata"
+      },
+      "CommonsMetadataExtension": {
+        "value": 1.2,
+        "source": "extension",
+        "hidden": ""
+      },
+      "Categories": {
+        "value": "PD US|Hai Phong Opera House|PD Old|Template Unknown (author)|CC-PD-Mark|Postcards of Haiphong|PD-old missing SDC copyright status|PD-US missing SDC copyright status",
+        "source": "commons-categories",
+        "hidden": ""
+      },
+      "Assessments": {
+        "value": "",
+        "source": "commons-categories",
+        "hidden": ""
+      },
+      "ImageDescription": {
+        "value": "Théatre",
+        "source": "commons-desc-page"
+      },
+      "DateTimeOriginal": {
+        "value": "early 20<sup>th</sup> century<div style=\"display: none;\">date QS:P,+1950-00-00T00:00:00Z/7,P4241,Q40719727</div>",
+        "source": "commons-desc-page"
+      },
+      "Credit": {
+        "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.delcampe.net/en_US/collectibles/postcards/vietnam/cpa-tonkin-haiphong-theatre-790763852.html\">Old postcard</a>",
+        "source": "commons-desc-page"
+      },
+      "Artist": {
+        "value": "Unknown author<span style=\"display: none;\">Unknown author</span>",
+        "source": "commons-desc-page"
+      },
+      "LicenseShortName": {
+        "value": "Public domain",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "UsageTerms": {
+        "value": "Public domain",
+        "source": "commons-desc-page"
+      },
+      "AttributionRequired": {
+        "value": "false",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "Copyrighted": {
+        "value": "False",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "License": {
+        "value": "pd",
+        "source": "commons-templates",
+        "hidden": ""
+      }
+    }
+  },
+  {
+    "id": "opera-time",
+    "file": "assets/history7/opera-time.webp",
+    "title": "File:Tonkin - Haïphong - Théâtre, façade.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tonkin_-_Ha%C3%AFphong_-_Th%C3%A9%C3%A2tre,_fa%C3%A7ade.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Tonkin_-_Ha%C3%AFphong_-_Th%C3%A9%C3%A2tre%2C_fa%C3%A7ade.jpg",
+    "originalSha256": "4d8101e1736dc2385085051716daa974d1e371e7458eaf14fd4f352c352d55a5",
+    "sha256": "c3370b6e2242ae9ea91b76799b3a2c27b470f8b0860771e6b0020da05c63393d",
+    "license": "Public domain (Commons PD-old / PD-US)",
+    "author": "Unknown",
+    "date": "Early 20th century; exact date unknown",
+    "retrieved": "2026-10-26",
+    "transform": "Resize to fit 1000x750; WebP quality90; no crop",
+    "metadata": {
+      "DateTime": {
+        "value": "2023-09-07 08:10:13",
+        "source": "mediawiki-metadata",
+        "hidden": ""
+      },
+      "ObjectName": {
+        "value": "Tonkin - Haïphong - Théâtre, façade",
+        "source": "mediawiki-metadata"
+      },
+      "CommonsMetadataExtension": {
+        "value": 1.2,
+        "source": "extension",
+        "hidden": ""
+      },
+      "Categories": {
+        "value": "PD US|Hai Phong Opera House|PD Old|Template Unknown (author)|CC-PD-Mark|Postcards of Haiphong|PD-old missing SDC copyright status|PD-US missing SDC copyright status",
+        "source": "commons-categories",
+        "hidden": ""
+      },
+      "Assessments": {
+        "value": "",
+        "source": "commons-categories",
+        "hidden": ""
+      },
+      "ImageDescription": {
+        "value": "Théâtre, façade",
+        "source": "commons-desc-page"
+      },
+      "DateTimeOriginal": {
+        "value": "early 20<sup>th</sup> century<div style=\"display: none;\">date QS:P,+1950-00-00T00:00:00Z/7,P4241,Q40719727</div>",
+        "source": "commons-desc-page"
+      },
+      "Credit": {
+        "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.delcampe.net/en_US/collectibles/stamps/france-former-colonies-protectorates/indochina-1889-1945/covers-documents/indochine-carte-postale-tonkin-haiphong-facade-theatre-depart-tien-yen-24-mars-04-tonkin-pour-le-tonkin-1137820102.html\">Old postcard</a>",
+        "source": "commons-desc-page"
+      },
+      "Artist": {
+        "value": "Unknown author<span style=\"display: none;\">Unknown author</span>",
+        "source": "commons-desc-page"
+      },
+      "LicenseShortName": {
+        "value": "Public domain",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "UsageTerms": {
+        "value": "Public domain",
+        "source": "commons-desc-page"
+      },
+      "AttributionRequired": {
+        "value": "false",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "Copyrighted": {
+        "value": "False",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page",
+        "hidden": ""
+      },
+      "License": {
+        "value": "pd",
+        "source": "commons-templates",
+        "hidden": ""
+      }
+    }
+  }
+]
