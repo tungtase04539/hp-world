@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import {buildPages} from '../build_pages.mjs';
 const manifest=JSON.parse(fs.readFileSync('tools/pages_manifest.json','utf8'));
@@ -11,6 +12,7 @@ for(const project of ['phocang','haiphong3d']) {
  assert.equal(config.includes('wss://play.phocang.app'),project==='phocang');
  assert.match(main,project==='phocang'?/NET_DEFAULT_ON\s*=\s*true/:/NET_DEFAULT_ON\s*=\s*false/);
  results.push({project,sha:r.sha,out,summary:r.summary,errors:r.errors});
- fs.writeFileSync('phaseD/qa/online-verify/build'+(process.env.ONLINE_VERIFY_BUILD_SUFFIX||'')+'.json',JSON.stringify(results,null,2));
+ const evidence=path.resolve(process.env.ONLINE_VERIFY_OUT||'phaseD/qa/online-verify');fs.mkdirSync(evidence,{recursive:true});
+ fs.writeFileSync(path.join(evidence,'build'+(process.env.ONLINE_VERIFY_BUILD_SUFFIX||'')+'.json'),JSON.stringify(results,null,2));
  console.log(project,JSON.stringify(r.summary));
 }
