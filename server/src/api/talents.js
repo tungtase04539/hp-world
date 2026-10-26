@@ -10,6 +10,7 @@ import {createKeyedLimiter,ipKey} from '../game/ratelimit.js';
 import {uuid} from '../../../js/shared/talent/core.js';
 import {publicGroup} from '../game/talent/group/index.js';
 import {createGroupClubs} from '../game/talent/group/clubs.js';
+import {createGroupPolicy} from '../game/talent/group/policy.js';
 export async function register(app){
  // Explicit, constant import targets supplied by the six package manifests. Missing
  // packages are recorded and affected commands fail closed during parallel development.
@@ -79,7 +80,7 @@ export async function register(app){
     if(presence){const place=await app.get('interiors').resolve(q,presence.location);return place?{x:place.x,z:place.z,room:presence.location,epoch,at}:null;}}
    return {x:session.entity.x,z:session.entity.z,room:null,epoch,at};
   }},
-  policy:{async canPlay(q,id){const a=await q.one('SELECT status,age_band FROM accounts WHERE id=$1',[id]);if(a?.status!=='active'||!['16-17','18+'].includes(a.age_band))return {allowed:false,ranked:false};const c=app.has('quest3Authority')?await app.get('quest3Authority').context(id):null;return {allowed:!!c?.canPlay&&!c.dailyLimitReached,ranked:false};}},
+  policy:{...createGroupPolicy(),async canPlay(q,id){const a=await q.one('SELECT status,age_band FROM accounts WHERE id=$1',[id]);if(a?.status!=='active'||!['16-17','18+'].includes(a.age_band))return {allowed:false,ranked:false};const c=app.has('quest3Authority')?await app.get('quest3Authority').context(id):null;return {allowed:!!c?.canPlay&&!c.dailyLimitReached,ranked:false};}},
   talents:{roles:instances,stateInTransaction:talents.stateInTransaction,snapshot:talents.stateInTransaction,
    modifiers:async(q,s,c)=>talents.rankModifiers(s,c.discipline),
    async observeGroup(q,f){const base=await bridge.append(q,f);if(f.bonusPct>0)await bridge.append(q,{...f,sourceId:f.sourceId+':bonus',kind:'group_bonus'});return base;},

@@ -2,6 +2,7 @@ import {branchDefinitions} from '../../../../js/shared/talent/text.js';
 import {createHash,randomUUID} from 'node:crypto';
 import {BRANCHES,CATALOG_VERSION,uuid,canonical,validateCatalog,validateAllocation,splitDays,subtractInterval,levelFor,vnDay,xpUnits} from '../../../../js/shared/talent/core.js';
 import {lockAccount,snapshot as storeSnapshot,erase} from './store.js';
+import {lockCommandAccounts} from './command-locks.js';
 const hash=v=>createHash('sha256').update(canonical(v)).digest('hex');
 const codes={bad_payload:400,not_eligible:403,revision_conflict:409,req_reused:409,active_session:409,insufficient_points:422,story_required:422,insufficient_money:422,service_unavailable:503};
 export function fail(code){throw Object.assign(Error(code),{status:codes[code]||503,retryable:['service_unavailable','revision_conflict'].includes(code)});}
@@ -37,7 +38,7 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
  async function command(id,b){
   if(!uuid(id))fail('bad_payload');validateCommand(b);
   try{return await db.tx(async q=>{
-   await lockAccount(q,id);
+   await lockCommandAccounts(q,id,b);
    const prior=await q.one('SELECT * FROM game.talent_receipts WHERE account_id=$1 AND req_id=$2',[id,b.reqId]);
    const payload={apiVersion:b.apiVersion,kind:b.kind,payload:Object.fromEntries(fields[b.kind].map(k=>[k,b[k]])),expectedRevision:b.expectedRevision};
    if(prior){if(prior.intent_hash!==hash({...payload,catalogVersion:prior.catalog_version}))fail('req_reused');return prior.response;}
