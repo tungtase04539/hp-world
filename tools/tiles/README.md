@@ -20,6 +20,12 @@ Use a fresh output directory for a different extent; stale files are not deleted
 
 ## Format and engine handoff
 
+Browser compatibility: HPDT v1 codec `1` is Brotli, codec `2` is gzip (both
+lossless). Chrome versions without Brotli DecompressionStream can consume a
+derived gzip catalogue using `node tools/tiles/transcode.mjs SOURCE NEW_TARGET`.
+This verifies source hashes and regenerates index/hash/manifest totals; the source
+and license remain unchanged. Never mix the new payloads with the old index.
+
 `tiles/index.json` is the contract's direct object keyed by `tx_tz`. Entries contain
 `bytes`, SHA-256 of the compressed file, nonempty `layers`, and `[minX,minZ,maxX,maxZ]`.
 `tiles/manifest.json` holds version, source provenance/checksums, extent, unique

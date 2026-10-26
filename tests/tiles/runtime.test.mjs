@@ -7,6 +7,7 @@ import {decodeTile} from '../../js/tiles/codec.js';
 import {buildTile} from '../../js/tiles/build.js';
 import {TileEngine} from '../../js/tiles/engine.js';
 import {resolveTileCollisions} from '../../js/tiles/collision.js';
+import {encode,decode} from '../../tools/tiles/format.mjs';
 const file=new URL('../../js/tiles/runtime.js',import.meta.url);
 let source=await fs.readFile(file,'utf8');
 source=source.replace("from 'three'",`from '${new URL('../../lib/three.module.js',import.meta.url).href}'`);
@@ -14,6 +15,14 @@ for(const name of ['engine','registries','collision','roadnet','policy'])source=
 source=source.replaceAll('import.meta.url',JSON.stringify(file.href));
 const {mountTile,createDetailTiles}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const tile={version:1,id:'0_0',bbox:[0,0,250,250],...Object.fromEntries(['roads','sidewalks','kerbs','junctions','buildings','landuse','water','trees','props','labels'].map(k=>[k,[]]))};
+test('gzip HPDT decodes without Brotli support and retains length/header guards',async t=>{
+ const native=globalThis.DecompressionStream;t.after(()=>globalThis.DecompressionStream=native);
+ globalThis.DecompressionStream=class{constructor(codec){assert.equal(codec,'gzip');return new native(codec);}};
+ const data=encode(tile,{codec:'gzip'}),ab=()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.length);
+ assert.deepEqual(decode(data),tile);assert.deepEqual(await decodeTile(ab()),tile);
+ data.writeUInt32LE(1,8);await assert.rejects(decodeTile(ab()),/length/);
+ data.writeUInt16LE(99,6);await assert.rejects(decodeTile(ab()),/header/);
+});
 test('HPDT Brotli matches producer, rejects corrupt lengths/header',async()=>{
  const raw=Buffer.from(JSON.stringify(tile)),h=Buffer.alloc(12);h.write('HPDT');h.writeUInt16LE(1,4);h.writeUInt16LE(1,6);h.writeUInt32LE(raw.length,8);
  const buf=Buffer.concat([h,brotliCompressSync(raw)]);const ab=()=>buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length);

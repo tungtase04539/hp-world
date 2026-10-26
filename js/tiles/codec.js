@@ -3,12 +3,14 @@ export const MAX_DECODED_BYTES=16*1048576;
 export async function decodeTile(buffer) {
   if(buffer.byteLength<12)throw Error('Unsupported HPDT header');
   const view=new DataView(buffer);
-  if(new TextDecoder().decode(new Uint8Array(buffer,0,4))!=='HPDT'||view.getUint16(4,true)!==1||view.getUint16(6,true)!==1)throw Error('Unsupported HPDT header');
+  const codec=view.getUint16(6,true);
+  if(new TextDecoder().decode(new Uint8Array(buffer,0,4))!=='HPDT'||view.getUint16(4,true)!==1||![1,2].includes(codec))throw Error('Unsupported HPDT header');
   const size=view.getUint32(8,true);
   if(size>MAX_DECODED_BYTES)throw Error('Tile exceeds decoded byte limit');
   let stream;
-  try {stream=new Blob([buffer.slice(12)]).stream().pipeThrough(new DecompressionStream('brotli'));}
-  catch {throw Error('This browser does not support Brotli DecompressionStream');}
+  const compression=codec===2?'gzip':'brotli';
+  try {stream=new Blob([buffer.slice(12)]).stream().pipeThrough(new DecompressionStream(compression));}
+  catch {throw Error(`This browser does not support ${compression} DecompressionStream`);}
   const reader=stream.getReader(),chunks=[];let n=0;
   for(;;){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>size){await reader.cancel();throw Error('HPDT length mismatch');}chunks.push(value);}
   if(n!==size)throw Error('HPDT length mismatch');
