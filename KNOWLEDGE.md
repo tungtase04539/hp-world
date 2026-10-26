@@ -9175,3 +9175,5 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
 - **2026-10-27 OV5 GPU wait/token fixture:** A feature runner waited25minutes for gpulock, then incorrectly reused the original short-lived access token. Talent reads and club setup now use the live browser net API and its normal refresh path; do not extend production token lifetimes. Failed token-expiry evidence is retained separately.
 
 - **2026-10-27 OV5 durable TOUR evidence:** ov5_progress.mjs only reads the disposable loopback PostgreSQL databases10922/10928. It records ordered quest rows and server stamp IDs and requires18 claimed scenes plus7 stamps; no DB mutation, authority injection or Supabase access. Observer connections close on completion/server cleanup.
+
+- **2026-10-27 OV5 build snapshot:** online_verify_build resolves HEAD once and pins both site builds to that commit, even while later QA commits land. Club photo replay opens the visible phone Community → Party/mail/news entry; the legacy platform launcher is intentionally hidden by HUD CSS. No forced click or display override.

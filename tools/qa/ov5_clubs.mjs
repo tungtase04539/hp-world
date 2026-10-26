@@ -9,7 +9,8 @@ export async function verifyClubPhotos({pages,fixture:f,db,out,relocate}){
  for(const p of pages){await p.evaluate(async()=>{(await import('/js/phone/registry.js')).closePhone();});await p.getByRole('button',{name:'Ra phố',exact:true}).click();await p.waitForFunction(()=>!__hp.interior.active);}
  await relocate([0,1,2,3],quest3PublicPoints().find(p=>p.id==='station'));
  for(let i=0;i<2;i++)await db.query("INSERT INTO identities(provider,subject,account_id) VALUES('google',$1,$2)",['ov5-photo-voter-'+i,f.tokens[i].account.id]);
- const owner=pages[0];await owner.locator('.pc-platform-launch').click();
+ const owner=pages[0];await owner.evaluate(async()=>(await import('/js/phone/registry.js')).openPhone('community'));
+ await owner.getByRole('button',{name:'Nhóm, thư & tin mới',exact:true}).click();
  await owner.locator('dialog[open]').getByRole('button',{name:'Hồ sơ',exact:true}).click();
  const uploaded=owner.waitForResponse(r=>r.url().endsWith('/v1/platform/photos')&&r.request().method()==='POST');
  await owner.getByRole('button',{name:'Chụp ảnh trong game',exact:true}).click();const response=await uploaded;const photo=await response.json();assert.equal(response.status(),200,JSON.stringify(photo));
