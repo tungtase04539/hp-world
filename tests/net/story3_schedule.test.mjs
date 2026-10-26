@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { makeDocument } from './dom_stub.mjs';
 import { createStoryUI } from '../../js/ui/story3.js';
 
-test('solo opening control follows an NPC closing while its conversation remains open', () => {
+test('solo opening control follows an NPC closing while its conversation remains open', t => {
+  let frameTime=0;
+  t.mock.method(performance,'now',()=>frameTime+=300);
   const previousWindow=globalThis.window;
   globalThis.window={dispatchEvent() {}};
   globalThis.location = { hostname: '127.0.0.1', search: '?quest3Staging=1' };
