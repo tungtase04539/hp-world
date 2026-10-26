@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProductionGroupAdapters} from '../../../server/src/game/talent/group/production.js';
 import {createGroupTalentAdapter} from '../../../server/src/game/talent/group/talents.js';
+import {TALENT_TABLES} from '../../../server/src/game/talent/store.js';
+
+test('account talent erase includes GROUP reservations after GROUP releases its roster',()=>{
+  assert.ok(TALENT_TABLES.includes('talent_group_inventory_reservations'));
+});
 
 test('inventory reserve is idempotent and rejects changed retry payloads', async () => {
   const rows = new Map(), id='00000000-0000-4000-8000-000000000001';
@@ -22,6 +27,27 @@ test('inventory reserve is idempotent and rejects changed retry payloads', async
   assert.deepEqual(await inventory.reserve(q,id,'k',items),{reservationId:'group:k'});
   assert.deepEqual(await inventory.reserve(q,id,'k',items),{reservationId:'group:k'});
   await assert.rejects(() => inventory.reserve(q,id,'k',[{itemId:'ingredient_2',qty:1}]), /reservation_mismatch/);
+});
+
+test('inventory release expires a full bag and keeps overflow for a later claim', async () => {
+  const id='00000000-0000-4000-8000-000000000001',rid='group:full-bag',updates=[];
+  const q={
+    async one(sql,args){
+      if(sql.includes('FROM accounts'))return {id};
+      if(sql.includes('talent_group_inventory_reservations'))return {items:JSON.stringify([{itemId:'ingredient_1',qty:4}]),state:'reserved',pending_items:[]};
+      if(sql.includes('SELECT ingredients FROM player_quan'))return {ingredients:80};
+      return null;
+    },
+    async query(sql,args){
+      if(sql.includes('FROM accounts'))return {rows:[{id}]};
+      if(sql.includes('talent_group_inventory_reservations SET')){updates.push(args);return {rowCount:1};}
+      return {rows:[],rowCount:1};
+    }
+  };
+  const {inventory}=createProductionGroupAdapters();
+  assert.deepEqual(await inventory.release(q,id,rid),{reservationId:rid,released:true});
+  assert.equal(updates.at(-1)[1],rid);
+  assert.deepEqual(JSON.parse(updates.at(-1)[2]),[{itemId:'ingredient_1',qty:4}]);
 });
 
 test('production completion uses trusted activity intervals and drops a five-minute AFK gap', async () => {

@@ -64,12 +64,34 @@ export function createProductionGroupAdapters({ sessions, now = Date.now, monoto
     if (rows.length !== ordered.length) bad('not_eligible', 403);
   };
   const ensureReservation = async (q, accountId, rid, items) => {
-    const prior = await q.one('SELECT reservation_id,items,state FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND reservation_id=$2 FOR UPDATE', [accountId, rid]);
+    const prior = await q.one('SELECT reservation_id,items,state,pending_items FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND reservation_id=$2 FOR UPDATE', [accountId, rid]);
     if (!prior) return null;
     const old = decodeItems(prior.items);
     if (stableItems(old) !== stableItems(items)) bad('reservation_mismatch', 409);
     if (prior.state !== 'reserved') bad('reservation_already_final', 409);
     return { reservationId: rid };
+  };
+  // A release must commit even when the player's bag is full. Excess is kept
+  // on the durable reservation row and claimed automatically by Quan once
+  // space becomes available, so expiry cannot roll back the whole group.
+  const applyReturns = async (q, accountId, input) => {
+    const pending=[];
+    const items=normalizeItems(input||[]);
+    let ingredients=await q.one('SELECT ingredients FROM player_quan WHERE account_id=$1 FOR UPDATE',[accountId]);
+    let ingredientStock=ingredients?Number(ingredients.ingredients):null;
+    for(const item of items.filter(v=>v.itemId.startsWith('ingredient_'))){
+      if(ingredientStock===null){pending.push(item);continue;}
+      const room=Math.max(0,80-ingredientStock),take=Math.min(room,item.qty);
+      if(take) {await q.query('UPDATE player_quan SET ingredients=ingredients+$2 WHERE account_id=$1',[accountId,take]);ingredientStock+=take;}
+      if(take<item.qty)pending.push({itemId:item.itemId,qty:item.qty-take});
+    }
+    for(const item of items.filter(v=>!v.itemId.startsWith('ingredient_'))){
+      const row=await q.one('SELECT quantity FROM player_quan_food WHERE account_id=$1 AND dish_id=$2 FOR UPDATE',[accountId,item.itemId]);
+      const stock=row?Number(row.quantity):0,room=Math.max(0,40-stock),take=Math.min(room,item.qty);
+      if(take) {await q.query('INSERT INTO player_quan_food(account_id,dish_id,quantity) VALUES($1,$2,$3) ON CONFLICT(account_id,dish_id) DO UPDATE SET quantity=player_quan_food.quantity+$3',[accountId,item.itemId,take]);}
+      if(take<item.qty)pending.push({itemId:item.itemId,qty:item.qty-take});
+    }
+    return pending;
   };
   const inventory = {
     async reserve(q, accountId, key, input) {
@@ -117,23 +139,19 @@ export function createProductionGroupAdapters({ sessions, now = Date.now, monoto
     },
     async release(q, accountId, reservationId) {
       await lockAccounts(q, [accountId]);
-      const row = await q.one('SELECT items,state FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND reservation_id=$2 FOR UPDATE', [accountId, reservationId]);
+      const row = await q.one('SELECT items,state,pending_items FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND reservation_id=$2 FOR UPDATE', [accountId, reservationId]);
       if (!row) return { reservationId, released: false };
       if (row.state === 'released') return { reservationId, released: true };
       if (row.state === 'consumed') return { reservationId, released: false };
-      const items = decodeItems(row.items);
-      const ingredients = items.filter(item => item.itemId.startsWith('ingredient_'));
-      if (ingredients.length) {
-        const amount = ingredients.reduce((sum, item) => sum + item.qty, 0);
-        const restored = await q.query('UPDATE player_quan SET ingredients=ingredients+$2 WHERE account_id=$1 RETURNING account_id', [accountId, amount]);
-        if (!restored.rowCount) bad('inventory_missing', 409);
-      }
-      for (const item of items.filter(item => !item.itemId.startsWith('ingredient_'))) {
-        const restored = await q.query('UPDATE player_quan_food SET quantity=quantity+$3 WHERE account_id=$1 AND dish_id=$2 RETURNING account_id', [accountId, item.itemId, item.qty]);
-        if (!restored.rowCount) bad('inventory_missing', 409);
-      }
-      await q.query("UPDATE game.talent_group_inventory_reservations SET state='released' WHERE account_id=$1 AND reservation_id=$2 AND state='reserved'", [accountId, reservationId]);
+      const items = decodeItems(row.items),pending=await applyReturns(q,accountId,items);
+      await q.query("UPDATE game.talent_group_inventory_reservations SET state='released',pending_items=$3 WHERE account_id=$1 AND reservation_id=$2 AND state='reserved'", [accountId, reservationId,JSON.stringify(pending)]);
       return { reservationId, released: true };
+    },
+    async claimPendingReturns(q, accountId) {
+      await lockAccounts(q,[accountId]);
+      const rows=(await q.query("SELECT reservation_id,pending_items FROM game.talent_group_inventory_reservations WHERE account_id=$1 AND state='released' AND pending_items<>'[]'::jsonb ORDER BY reservation_id FOR UPDATE",[accountId])).rows;
+      for(const row of rows){const pending=await applyReturns(q,accountId,decodeItems(row.pending_items));await q.query('UPDATE game.talent_group_inventory_reservations SET pending_items=$3 WHERE account_id=$1 AND reservation_id=$2',[accountId,row.reservation_id,JSON.stringify(pending)]);}
+      return rows.length;
     }
   };
   return { authority, inventory, intervals, world, photos:{async ownsInGame(q,id,photoId){return uuid(photoId)&&!!await q.one('SELECT 1 FROM game.player_photo WHERE id=$1 AND account_id=$2',[photoId,id]);}} };

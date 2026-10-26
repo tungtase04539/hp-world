@@ -108,17 +108,23 @@ export async function register(app){
  if(group){const g=group.createGroupModule(deps);modules.group={...g,validate(q,id,b){
   for(const [object,method] of [[deps.authority,'step'],[deps.authority,'completion'],[deps.inventory,'reserve'],[deps.inventory,'consume'],[deps.clubs,'award'],[deps.clubs,'membership']])if(typeof object?.[method]!=='function')fail('service_unavailable');
   return g.validate(q,id,b);
- }};}
+ }};
+  // Account erasure enters through CORE's public talents.erase. Run GROUP's
+  // release/cancel path first while the account and its roster are lockable,
+  // then remove the normalized talent rows in the same transaction.
+  const eraseCore=talents.erase;talents.erase=async(q,id)=>{await modules.group.erase(q,id);return eraseCore(q,id);};
+ }
 
  app.bus.on('start',()=>app.timers.every(5000,'talent_outbox',()=>bridge.replay().catch(()=>app.log?.warn('talent outbox unavailable'))));
  // Outside STATE/tick: lost sessions get the same 60s replacement window as
  // explicit leave. Expiry/refunds and member release share ordered source locks.
  app.bus.on('start',()=>app.timers.every(5000,'talent_group_maintenance',async()=>{
   if(!modules.group?.maintenance)return;
-  try {
-   const rows=(await app.db.query("SELECT id,owner_id FROM game.talent_instances WHERE kind='group' AND state='active' ORDER BY id LIMIT 200")).rows;
-   for(const row of rows)await app.db.tx(async q=>{await lockCommandAccounts(q,row.owner_id,{instanceId:row.id});await modules.group.maintenance(q,{instanceId:row.id});});
-  }catch{app.log?.warn('talent group maintenance unavailable');}
+   try {
+    const rows=(await app.db.query("SELECT id,owner_id FROM game.talent_instances WHERE kind='group' AND state='active' ORDER BY id LIMIT 200")).rows;
+    for(const row of rows)try{await app.db.tx(async q=>{await lockCommandAccounts(q,row.owner_id,{instanceId:row.id});await modules.group.maintenance(q,{instanceId:row.id});});}
+    catch(error){app.log?.warn('talent group maintenance instance failed',{instanceId:row.id,error:error.message});}
+   }catch{app.log?.warn('talent group maintenance unavailable');}
  }));
  async function account(req,limiter){
   if(!limiter.take('ip:'+ipKey(req.ip)))throw Object.assign(Error('rate_limited'),{status:429});

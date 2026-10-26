@@ -8,7 +8,7 @@ import { rememberPhoto } from './tour-photos.js';
 // GROUP uploads bind a server-issued capture ticket; the renderer supplies no
 // movement/quest position evidence.
 export function createPhotoMode({ ctx, entitlements, lang }) {
-  let tourTag = false, landmarkId;
+  let tourTag = false, landmarkId, firstPerson = false;
   let groupCapture=null;
   const root = document.createElement('section'); root.className = 'd4-photo pc-kit pc-panel pc-glass'; root.hidden = true;
   root.setAttribute('aria-label','Phố Cảng'); document.body.append(root);
@@ -27,9 +27,11 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   function render() {
     root.replaceChildren();button(tr('Quay lại · Esc','Back · Esc'),'back',hide);
     const heading=document.createElement('h2');heading.textContent=tr('Chụp ảnh Phố Cảng','Phố Cảng photography');root.append(heading);
-    field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
-    field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
-    field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
+    if(!firstPerson){
+      field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
+      field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
+      field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
+    }
     const l=document.createElement('label');l.className='pc-field';l.textContent=tr('Bộ lọc nhẹ','Gentle filter');const s=document.createElement('select');s.className='pc-input';
     for(const [v,name] of [['none',tr('Tự nhiên','Natural')],['warm',tr('Ấm nhẹ','Warm')],['soft',tr('Dịu','Soft')]]){const o=document.createElement('option');o.value=v;o.textContent=name;s.append(o);}s.value=filter;s.onchange=()=>{filter=s.value;document.body.style.setProperty('--d4-photo-filter',filters[filter]);};l.append(s);root.append(l);
     const tourLabel=document.createElement('label');tourLabel.className='pc-field';tourLabel.textContent=tr('Ảnh chuyến làm quen','Tour photo');const tourCheck=document.createElement('input');tourCheck.type='checkbox';tourCheck.checked=tourTag;tourCheck.onchange=()=>tourTag=tourCheck.checked;tourLabel.append(tourCheck);root.append(tourLabel);
@@ -41,7 +43,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
     button(tr('Lưu ảnh có chữ ký Phố Cảng','Save signed Phố Cảng photo'),'camera',()=>{pending=true;status.textContent=tr('Đang lưu…','Saving…');});root.append(status);
   }
   const offFrame=on('frame',()=>{
-    if(!active)return;const p=ctx.pState.pos;
+    if(!active)return;if(firstPerson){camera.aspect=ctx.renderer.domElement.width/ctx.renderer.domElement.height;camera.updateProjectionMatrix();return;}const p=ctx.pState.pos;
     const dx=Math.sin(yaw)*Math.cos(pitch)*distance,dy=Math.sin(pitch)*distance,dz=Math.cos(yaw)*Math.cos(pitch)*distance;
     camera.position.set(p.x+dx,p.y+1.7+dy,p.z+dz);
     // The public surface is a floor, never an invitation to move through it.
@@ -72,5 +74,5 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   });
   function hide(){active=false;pending=false;generation++;ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');ctx.releaseKeys?.();}
   const key=e=>{if(active&&e.key==='Escape'){e.preventDefault();hide();}};document.addEventListener('keydown',key);
-  return {show(options={}){options={...ctx.tourPhoto,...options};groupCapture=options.groupCapture?{instanceId:options.groupCapture.instanceId,captureId:options.groupCapture.captureId}:null;tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
+  return {show(options={}){options={...ctx.tourPhoto,...options};groupCapture=options.groupCapture?{instanceId:options.groupCapture.instanceId,captureId:options.groupCapture.captureId}:null;tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;firstPerson=!!ctx.fpv?.selected;if(firstPerson){ctx.fpv.copyEyeCamera(camera);camera.userData.fpv=true;}else camera.userData.fpv=false;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');render();root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();document.removeEventListener('keydown',key);root.remove();}};
 }

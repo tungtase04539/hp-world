@@ -117,8 +117,19 @@ export function mountTalentApp(container,deps={}) {
    // The shared sender retains UUID/revision for uncertain retries. Session controls
    // change only after an authoritative response; solo keeps the preview read only.
    const sendIntent=async(kind,payload)=>(await send(kind,payload))||{ok:false,code:'service_unavailable'};
+   const selectGroupPhoto=typeof deps.selectPhoto==='function'?deps.selectPhoto:async(options={})=>{
+    if(typeof deps.game?.openPhoto!=='function')throw Object.assign(Error('service_unavailable'),{code:'service_unavailable'});
+    return new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>{cleanup();reject(Object.assign(Error('photo_timeout'),{code:'service_unavailable'}));},125000);
+     const cleanup=()=>{clearTimeout(timer);window.removeEventListener('hp3d:talent-group-photo',onPhoto);};
+     const onPhoto=event=>{const detail=event.detail||{};if(detail.instanceId!==options.instanceId)return;cleanup();resolve(detail.photoId);};
+     window.addEventListener('hp3d:talent-group-photo',onPhoto);
+     try{Promise.resolve(deps.game.openPhoto({groupCapture:options})).catch(error=>{cleanup();reject(error);});}
+     catch(error){cleanup();reject(error);}
+    });
+   };
    groupPanels.push(mountGroupView(box,{lang,solo:!!deps.solo,sendIntent}));
-   for(const instance of groupSessions)groupPanels.push(mountGroupSession(box,{instance,accountId:groupAccount,lang,solo:!!deps.solo,sendIntent,selectPhoto:deps.selectPhoto}));
+   for(const instance of groupSessions)groupPanels.push(mountGroupSession(box,{instance,accountId:groupAccount,lang,solo:!!deps.solo,sendIntent,selectPhoto:selectGroupPhoto}));
    return;
   }
   if(tab==='profile'){
