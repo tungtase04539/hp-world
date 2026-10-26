@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 const mode=process.env.OV5_FEATURE_MODE||'places';
-if(!['places','talents','wallet'].includes(mode))throw Error('Unknown feature mode');
+if(!['places','talents','wallet','clubs'].includes(mode))throw Error('Unknown feature mode');
 const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/ov5/'+mode).replaceAll('\\','/');
 fs.mkdirSync(out,{recursive:true});
 const files=[];
@@ -13,15 +13,15 @@ try{
   let source=fs.readFileSync(`tools/qa/g2_places_${name}.mjs`,'utf8')
    .replaceAll('C:/Users/Admin/hp-world-work/phaseD/c2/g2-places',out)
    .replaceAll('11640','10923').replaceAll('11641','10924').replaceAll('11642','10925')
-   .replaceAll('hp-g2-places:local','hp-ov5:local').replaceAll('hp-g2-places','hp-ov5-features');
+   .replaceAll('hp-g2-places:local',process.env.ONLINE_VERIFY_IMAGE||'hp-ov5:local').replaceAll('hp-g2-places','hp-ov5-features');
   if(name==='compose')source=source.replaceAll('tools/qa/g2_places_browser.mjs',files[0]);
   if(name==='browser'){
    source=source.replace('if(await later.isVisible())await later.click();',"if(await later.isVisible())await later.click();\n if(await p.locator('#rotateDismiss').isVisible())await p.locator('#rotateDismiss').click();");
    source=source.replace('viewport:{width:1280,height:850},serviceWorkers',"viewport:i>=2?{width:390,height:844}:{width:1280,height:850},isMobile:i>=2,hasTouch:i>=2,serviceWorkers");
-   if(mode==='talents'||mode==='wallet'){
+   if(mode==='talents'||mode==='wallet'||mode==='clubs'){
     const start=source.indexOf(' for(const p of pages)await dismiss(p);'),end=source.indexOf("}catch(e){result.status='FAIL'");
     if(start<0||end<start)throw Error('Feature runner structure changed');
-    const call=mode==='talents'?"await (await import('./ov3_talents.mjs')).verifyTalents({pages,fixture:f,db,out})":"await (await import('./ov5_wallet.mjs')).verifyWorldWallet({pages,fixture:f,db,out,relocate})";
+    const call=mode==='talents'?"await (await import('./ov3_talents.mjs')).verifyTalents({pages,fixture:f,db,out})":mode==='clubs'?"await (await import('./ov5_clubs.mjs')).verifyClubPhotos({pages,fixture:f,db,out,relocate})":"await (await import('./ov5_wallet.mjs')).verifyWorldWallet({pages,fixture:f,db,out,relocate})";
     source=source.slice(0,start)+` for(const p of pages)await dismiss(p); ${call};assert.deepEqual(result.errors,[]);result.status='PASS';\n`+source.slice(end);
    }else{
     source=source.replace(" assert.equal(new Set(result.flows.map(x=>x.kind)).size,5);", " await (await import('./ov5_wallet.mjs')).verifyWorldWallet({pages,fixture:f,db,out,relocate});\n assert.equal(new Set(result.flows.map(x=>x.kind)).size,5);");
