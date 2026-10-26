@@ -15,7 +15,7 @@ const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'phaseD/qa/online-verify')
 fs.mkdirSync(out,{recursive:true});
 const result={started:new Date().toISOString(),capacity:100,fixtureIdentity:true,checks:{}};
 const port=Number(process.env.ONLINE_VERIFY_PORT_BASE||10920),project=process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify';
-assert.ok(Number.isInteger(port)&&port>=10920&&port<=10947,'verification ports must stay in 10920–10949');
+assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)),'verification ports must stay in 10920–10949 or 11730–11749');
 const compose=path.join(scratch,'compose.json'),clients=[];
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:120000});if(r.status!==0)throw new Error(r.error?.message||r.stderr);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
@@ -26,7 +26,7 @@ fs.writeFileSync(path.join(scratch,'supabase.json'),JSON.stringify({url:'https:/
 fs.copyFileSync('tools/qa/online_verify_fixture.mjs',path.join(scratch,'entry.mjs'));
 fs.writeFileSync(path.join(scratch,'runtime.env'),Object.entries(generateSecrets()).map(([k,v])=>`${k}=${v}`).join('\n'));
 const env={NODE_ENV:'production',GAME_HOST:'0.0.0.0',GAME_PORT:'9100',ADMIN_HOST:'127.0.0.1',ADMIN_PORT:'9101',DB_DRIVER:'pg',DB_SCHEMA:'game',DB_MIGRATE:'false',DB_URL:'postgres://hp_game@db:5432/hp',DB_POOL_MAX:'12',DATA_DIR:'/data',CAPACITY:'100',DEMO_PUBLIC:'true',INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000',WS_PER_IP:'200',TRUST_PROXY:'cloudflare',TURNSTILE_SITE_KEY:'1x00000000000000000000AA',TURNSTILE_SECRET:'1x0000000000000000000000000000000AA',QUEST3_ENABLED:'true',LIFE_ENABLED:'true',TUNNEL_TOKEN:'',SUPABASE_CONFIG_FILE:'/fixture/supabase.json'};
-const spec={services:{db:{image:'postgres:17',environment:{POSTGRES_HOST_AUTH_METHOD:'trust',POSTGRES_DB:'hp'},ports:[`127.0.0.1:${port+2}:5432`],volumes:['dbdata:/var/lib/postgresql/data']},game:{image:'hp-online-verify:local',env_file:[path.join(scratch,'runtime.env')],environment:env,command:['node','/fixture/entry.mjs'],ports:[`127.0.0.1:${port+1}:9100`],volumes:['gamedata:/data',`${scratch.replaceAll('\\','/')}:/fixture:ro`],read_only:true,tmpfs:['/tmp:size=64m'],cap_drop:['ALL'],security_opt:['no-new-privileges:true'],init:true,restart:'unless-stopped',mem_limit:'2g',pids_limit:128}},volumes:{dbdata:{},gamedata:{}}};
+const spec={services:{db:{image:'postgres:17',environment:{POSTGRES_HOST_AUTH_METHOD:'trust',POSTGRES_DB:'hp'},ports:[`127.0.0.1:${port+2}:5432`],volumes:['dbdata:/var/lib/postgresql/data']},game:{image:process.env.ONLINE_VERIFY_IMAGE||'hp-online-verify:local',env_file:[path.join(scratch,'runtime.env')],environment:env,command:['node','/fixture/entry.mjs'],ports:[`127.0.0.1:${port+1}:9100`],volumes:['gamedata:/data',`${scratch.replaceAll('\\','/')}:/fixture:ro`],read_only:true,tmpfs:['/tmp:size=64m'],cap_drop:['ALL'],security_opt:['no-new-privileges:true'],init:true,restart:'unless-stopped',mem_limit:'2g',pids_limit:128}},volumes:{dbdata:{},gamedata:{}}};
 fs.writeFileSync(compose,JSON.stringify(spec));
 async function healthy(){for(let i=0;i<90;i++){try{const r=await fetch(s.game+'/healthz');if(r.ok)return await r.json();}catch{}await sleep(500);}throw new Error('Compose game readiness timeout');}
 async function identity(i,linked=false){
@@ -68,6 +68,10 @@ try {
  fs.writeFileSync(path.join(out,'compose-interim.json'),JSON.stringify(result,null,2));
  if(process.env.ONLINE_VERIFY_BROWSER==='1'){
   const r=spawnSync(process.execPath,['tools/qa/online_verify_browser.mjs',path.join(scratch,'browser.json')],{env:process.env,stdio:'inherit',windowsHide:true,timeout:process.env.ONLINE_VERIFY_TOUR==='1'?2700000:300000});assert.equal(r.status,0,'browser verification failed');
+ }
+ if(process.env.ONLINE_VERIFY_DEMO16==='1'){
+  const {verifyDemo16}=await import('./demo16_verify.mjs');
+  result.demo16=await verifyDemo16({db,s,auth:tokens[0],restart:async()=>{cmd('restart','game');await healthy();},out});
  }
  result.status='PASS';
 }catch(e){result.status='FAIL';result.error=e.stack;process.exitCode=1;}
