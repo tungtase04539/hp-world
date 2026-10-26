@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createDb} from '../../server/src/db/db.js';
-const root='C:/Users/Admin/hp-world-work/phaseD/qa/ov5';
-const targets=[{name:'journey',port:10922,account:'00000000-0000-4000-8000-000000000003'},{name:'pc',port:10928,account:'00000000-0000-4000-8000-000000000001'}];
+const root=process.env.ONLINE_VERIFY_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/ov5';
+const targets=JSON.parse(process.env.ONLINE_VERIFY_PROGRESS_TARGETS||'null')||[{name:'journey',port:10922,account:'00000000-0000-4000-8000-000000000003'},{name:'pc',port:10928,account:'00000000-0000-4000-8000-000000000001'}];
 await Promise.all(targets.map(async target=>{
  const db=await createDb({driver:'pg',url:`postgres://postgres@127.0.0.1:${target.port}/hp`,schema:'game',backgroundOnly:true,poolMax:1});
  const file=path.join(root,target.name,'progress-db.json');let previous='',finished=false;
@@ -11,6 +11,7 @@ await Promise.all(targets.map(async target=>{
  try{
   while(Date.now()<end){
    try{
+    fs.mkdirSync(path.dirname(file),{recursive:true});
     const quests=(await db.query("SELECT quest_id,status,step_id FROM quest_progress WHERE account_id=$1 AND quest_id LIKE 'story.%' ORDER BY quest_id",[target.account])).rows;
     const stamps=(await db.query('SELECT stamp_id FROM tour_stamps WHERE account_id=$1 ORDER BY stamp_id',[target.account])).rows.map(r=>r.stamp_id);
     const key=JSON.stringify({quests,stamps});

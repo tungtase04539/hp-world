@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-out=C:/Users/Admin/hp-world-work/phaseD/qa/ov5/diag
+out="${ONLINE_VERIFY_OUT:-C:/Users/Admin/hp-world-work/phaseD/qa/ov5/diag}"
 mkdir -p "$out"
 python tools/qa/ov5_http.py 10929 "${ONLINE_VERIFY_DIST:-C:/Users/Admin/AppData/Local/Temp/hp-online-verify-phocang-ov5}" > "$out/http.log" 2>&1 &
 hp_http_pid=$!
