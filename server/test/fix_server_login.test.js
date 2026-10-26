@@ -14,3 +14,6 @@ test('shared public IP admits independent verified subjects; invalid tokens and 
  for(let i=0;i<200;i++)await call('bad').catch(()=>{});
  const before=verifies;await assert.rejects(call('bad'),e=>e.status===429);assert.equal(verifies,before);
 });
+test('production game schema fails closed when identity configuration is missing',()=>{
+ assert.throws(()=>registerSupabase({config:{env:'production',db:{schema:'game'}},has:k=>k==='supabaseConfig',get:()=>null}),/configuration required/);
+});

@@ -32,6 +32,8 @@ export function createSupabaseVerifier({ url, keySet } = {}) {
 export function registerSupabase(app, { deleteUser } = {}) {
   // Tests never read the owner's configuration or secrets.
   const c = app.has('supabaseConfig') ? app.get('supabaseConfig') : app.config.env === 'test' ? null : loadSupabase();
+  if (!c && app.config.env === 'production' && app.config.db?.schema === 'game')
+    throw new Error('Supabase identity configuration required for production game schema');
   const verify = c && (app.has('supabaseVerify') ? app.get('supabaseVerify') : createSupabaseVerifier(c));
   let siteKey = c?.siteKey || process.env.TURNSTILE_SITE_KEY || '';
   if (c && app.config.env !== 'test' && fs.existsSync('C:/Users/Admin/.cloudflare/turnstile.json')) siteKey = parseTurnstileFile(fs.readFileSync('C:/Users/Admin/.cloudflare/turnstile.json', 'utf8')).siteKey;
