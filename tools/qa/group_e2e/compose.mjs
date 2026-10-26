@@ -12,7 +12,7 @@ import {S2C} from '../../../js/shared/protocol.js';
 import {POLICY_VERSION} from '../../../js/shared/policy.js';
 
 const root=path.resolve('.'),out=path.resolve('phaseD/c2/g5-e2e-evidence'),control=path.join(out,'movement-control.json'),scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-g5-e2e-')),project=`hp-g5-e2e-${process.pid}`,image=process.env.GROUP_E2E_IMAGE||'hp-g5-e2e:local';
-fs.mkdirSync(out,{recursive:true});const compose=path.join(scratch,'compose.json'),clients=[],heartbeat=[],result={started:new Date().toISOString(),project,capacity:100,ports:{game:11980,static:11982,db:11984},checks:{}};let db;
+fs.mkdirSync(out,{recursive:true});fs.rmSync(control,{force:true});const compose=path.join(scratch,'compose.json'),clients=[],heartbeat=[],result={started:new Date().toISOString(),project,capacity:100,ports:{game:11980,static:11982,db:11984},checks:{}};let db;
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:600000});if(r.status!==0)throw new Error(r.error?.message||r.stderr||`docker ${args.join(' ')} failed`);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
 const game='http://127.0.0.1:11980';
