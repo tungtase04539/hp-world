@@ -35,16 +35,24 @@ export async function tourExpansion(g,out){
    },s);
    await g.pg.waitForTimeout(5000);
    const sample=await g.pg.evaluate(async()=>{
-    const hp=window.__hp,t=hp.world.detailTiles,frames=[];
-    let last=performance.now();for(let i=0;i<90;i++){
+    const hp=window.__hp,t=hp.world.detailTiles,frames=[],renderFrames=[];
+    // Disable per-pass resets only during this sample, so composer passes
+    // contribute to one complete RAF interval. Restore even on cancellation.
+    const info=hp.renderer.info,autoReset=info.autoReset;
+    info.autoReset=false;info.reset();
+    let last=performance.now();
+    try{for(let i=0;i<90;i++){
      await new Promise(requestAnimationFrame);const now=performance.now();frames.push(now-last);last=now;
-    }
+     renderFrames.push({calls:info.render.calls,triangles:info.render.triangles});info.reset();
+    }}finally{info.autoReset=autoReset;info.reset();}
     frames.sort((a,b)=>a-b);
     return {pose:{x:hp.pState.pos.x,z:hp.pState.pos.z},resident:[...t.engine.resident.keys()],
      tiles:{...t.engine.stats},traffic:hp.traffic.stats(),check:hp.traffic.check(),
      expansionActors:hp.traffic.agents.filter(a=>Math.hypot(a.x,a.z)>1600).length,
      frameMs:{p50:frames[45],p95:frames[85]},
-     render:{...hp.renderer.info.render},memory:{...hp.renderer.info.memory},error:t.error};
+     renderFrames,
+     heap:performance.memory?{used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize,limit:performance.memory.jsHeapSizeLimit}:null,
+     render:renderFrames.at(-1),memory:{...hp.renderer.info.memory},error:t.error};
    });
    result.stops.push({name:s.name,...sample});
    if(sample.tiles.errors||sample.error)throw Error('Tile errors: '+JSON.stringify(sample));

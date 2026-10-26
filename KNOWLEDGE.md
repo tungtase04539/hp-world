@@ -1725,6 +1725,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-26 EXP-NEXT2 QA instrumentation:** Local `qa=1&qaTier=0` is now accepted alongside 1/2/3; remote hosts and non-QA URLs cannot override selection. This forces resource budgets on a real adapter, not proof of performance on a weak GPU. Expansion tour temporarily disables renderer.info per-pass autoReset, samples/reset counters once per RAF interval across composer passes, restores autoReset in finally, records every interval's calls/triangles plus optional Chromium JS heap. Geometry/texture counts and JS heap are not VRAM. Keep physical GPU and actual tier in every evidence file.
+
+
 - **2026-10-26 EXP-NEXT2 traffic continuity (`d-expand3` only):** Resident graph rebuild maps exact directed geometry, elevation, widths and lane-rule signatures to new edge indices. Preserve actor identity, position, speed and previous/next references only when all referenced edges survive unambiguously; retire changed edges, unloaded actors and active junction/crossing reservations. Keep bubble center so a tile revision does not become a player teleport; invalidate hash/control preparation. Single D16 clock and instance buffers remain shared. Reorder/identity, eviction and traffic-control regressions: 10/10 pass. No generated map edits or publishing.
 
 
