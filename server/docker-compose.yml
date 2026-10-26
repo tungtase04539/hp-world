@@ -94,8 +94,11 @@ services:
     environment:
       CAPACITY: ${CAPACITY:-500}
       NODE_ENV: production
-      # Keep voice closed until SFU/TURN media reachability is verified separately.
-      HP_VOICE_ENABLED: ${HP_VOICE_ENABLED:-false}
+      # Voice is enabled by default; media still requires the owner's Cloudflare
+      # Realtime credentials (TURN over TLS/443 + SFU). Empty credentials keep the
+      # service unavailable without exposing a direct UDP/WebRTC path.
+      HP_VOICE_ENABLED: ${HP_VOICE_ENABLED:-true}
+      HP_VOICE_CREDENTIALS: ${HP_VOICE_CREDENTIALS:-/run/secrets/hp_voice_realtime.json}
       HP_VOICE_LOCAL_TEST: 'false'
       IN_DOCKER: "true"
       GAME_HOST: 0.0.0.0
