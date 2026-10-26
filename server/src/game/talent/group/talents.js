@@ -13,8 +13,10 @@ export function createGroupTalentAdapter({snapshot,effects,lockRank,observe,inte
       if(!Number.isInteger(fact.bonusPct)||fact.bonusPct<0||fact.bonusPct>100)fail('bad_payload');
       if(!Number.isFinite(fact.activeSeconds)||fact.activeSeconds<0||!Number.isSafeInteger(fact.fromMs)||!Number.isSafeInteger(fact.toMs)||fact.toMs<fact.fromMs)fail('bad_payload');
       const apply=required(observe);
-      let segments=[{fromMs:fact.fromMs,toMs:fact.toMs}];
-      if(Math.abs(fact.activeSeconds*1000-(fact.toMs-fact.fromMs))>1)
+      // Native mission authority supplies its exact scoped intervals. General
+      // session activity is only the fallback for sources without that proof.
+      let segments=fact.segments??[{fromMs:fact.fromMs,toMs:fact.toMs}];
+      if(!fact.segments&&Math.abs(fact.activeSeconds*1000-(fact.toMs-fact.fromMs))>1)
         segments=await required(intervals)(q,fact);
       if(!Array.isArray(segments)||!segments.length||segments.length>10000)fail('service_unavailable');
       let total=0,previous=fact.fromMs;

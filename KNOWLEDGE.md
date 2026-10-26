@@ -1767,6 +1767,9 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-27 G5-INT scoped XP:** Native GROUP completion supplies exact mission-scoped segments; observeGroup must use these rather than substituting broader session activity intervals. CORE still verifies each durable segment/source against authorityCompletions. GATE-MULTI now expects production group creation200 and separately proves an unstarted finish cannot mint XP/merit.
+
+
 - **2026-10-27 G5-INT continuation:** Restored the complete G5-INV transactional inventory body lost in the previous production.js merge, retaining G5-AUTH world authority and G5-XP intervals. Runner must await Chrome asynchronously so accepted STATE heartbeats keep running; seed returning character spawn before ordinary join, never teleport an active session. G5-INT owns ports12000/12002/12004.
 
 

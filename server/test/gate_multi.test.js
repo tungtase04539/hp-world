@@ -20,8 +20,12 @@ test('GATE-MULTI: private group resume survives reads without exposing module ev
   }
   const cached=await fetch(s.game+'/v1/talents/groups',{headers});assert.equal(cached.headers.get('cache-control'),'private, no-store');await cached.arrayBuffer();
   const hidden=await getJson(s.game+'/v1/talents/groups',{headers:other});assert.equal(hidden.status,200);assert.deepEqual(hidden.body.groups,[]);
-  // Missing production authority must stay closed; never mint reward from UI intents.
+  // Production adapters create a forming group; UI intents alone cannot finish or mint rewards.
   const cmd={apiVersion:1,reqId:crypto.randomUUID(),expectedRevision:0,kind:'group_create',missionId:'dinner',ranked:false};
-  assert.equal((await post(s,'/v1/talents/command',cmd,other)).status,503);
+  const created=await post(s,'/v1/talents/command',cmd,other);assert.equal(created.status,200);assert.equal(created.body.result.state,'forming');
+  const denied=await post(s,'/v1/talents/command',{apiVersion:1,reqId:crypto.randomUUID(),expectedRevision:created.body.snapshot.revision,kind:'group_action',instanceId:created.body.result.id,actionId:'finish',payload:{}},other);
+  assert.equal(denied.status,409);assert.equal(denied.body.code,'active_session');
+  assert.equal((await s.app.db.one('SELECT xp FROM game.talent_accounts WHERE account_id=$1',[b.account.id])).xp,0);
+  assert.equal((await s.app.db.one("SELECT count(*)::int n FROM game.club_ledger WHERE source='talent_group'")).n,0);
  }finally{await s.app.stop();}
 });
