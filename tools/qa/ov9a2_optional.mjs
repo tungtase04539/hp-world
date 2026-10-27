@@ -135,6 +135,10 @@ export async function verifyRealOptional({p,out,fixture}){
   // can stop a few centimetres outside the conservative local approach pose
   // when an NPC hull pushes back, while still being inside that radius.
   assert.ok(Math.hypot(after.x-point.x,after.z-point.z)<5,'real arrival '+JSON.stringify({point,after}));
+  // Allow the final real movement snapshots to reach the authority before
+  // issuing the quest intent; otherwise a valid local pose can race the
+  // server's accepted-position check.
+  await p.waitForTimeout(3500);
   evidence.movement.push({before,target:point,after,input:'touch',replans:attempt});save();await open();
  }
  async function select(id){
