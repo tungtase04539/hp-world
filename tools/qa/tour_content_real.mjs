@@ -52,7 +52,9 @@ async function walk(point,{run=fast}={}){
  const route=await p.evaluate(async point=>(await import('./js/map2/index.js')).previewRoute(point)?.points,point);
  const current=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
  const mounted=await p.evaluate(()=>!!__hp.pState.mounted);
- const rough=mounted||Math.hypot(point.x-current.x,point.z-current.z)<120?[point]:[...(route||[]).map(v=>({x:v[0],z:v[1]})),point];
+ // Long motorcycle legs follow the same public street route as a player.
+ // Searching a single pedestrian grid across dense blocks can exhaust A*.
+ const rough=Math.hypot(point.x-current.x,point.z-current.z)<120?[point]:[...(route||[]).map(v=>({x:v[0],z:v[1]})),point];
  const path=await p.evaluate(async rough=>{const {planWalkingRoute}=await import('./tools/qa/tour_navigation.mjs');return planWalkingRoute(rough,__hp);},rough);
  let recoveries=0;
  for(const target of path){

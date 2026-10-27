@@ -18,6 +18,14 @@ test('preview route endpoint plus appended NPC destination produces one arrival 
  const path=planWalkingRoute([{x:10,z:0},{x:10,z:0},{x:10,z:0}],world(()=>false));
  assert.deepEqual(path,[{x:10,z:0}]);
 });
+test('route clearance uses the actual mounted collision radius',()=>{
+ for(const mounted of [{land:true},{land:true,r:1.1},{land:false}]){
+  const hp=world(()=>false),radii=[];hp.pState.mounted=mounted;
+  hp.world.resolveCollisions=(_p,r)=>radii.push(r);
+  planWalkingRoute([{x:4,z:0}],hp);
+  assert.ok(radii.length);assert.ok(radii.every(r=>r===(mounted.r||(mounted.land?.8:1.6))));
+ }
+});
 test('mounted touch input drags throttle relative to touchdown while steering with another finger',()=>{
  const throttle={x:300,y:400,width:60,height:300};
  for(const forward of [-1,1]){
