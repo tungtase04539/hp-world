@@ -1,7 +1,7 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planWalkingRoute,touchControlPoints,withinInteractionRadius} from '../tools/qa/tour_navigation.mjs';
-import {throttleFromSlider} from '../js/ui/touchmath.js';
+import {throttleFromSlider,joyVector} from '../js/ui/touchmath.js';
 function world(blocked){return {pState:{pos:{x:0,z:0}},gh:()=>2,footprints:{blocked},world:{resolveCollisions(){}}};}
 test('arrived rider uses the authored interaction radius without forcing travel into an NPC hull',()=>{
  const point={x:-1059,z:210};
@@ -51,7 +51,7 @@ test('mounted touch input drags throttle relative to touchdown while steering wi
   const {start,move}=touchControlPoints({right:1,forward,scale:40,mounted:true,throttle});
   assert.equal(start.length,2);assert.equal(move.length,2);
   assert.equal(Math.sign(throttleFromSlider(move[1].y-start[1].y,throttle.height)),forward);
-  assert.equal(move[0].x-start[0].x,40);assert.equal(move[0].y,start[0].y);
+  assert.equal(joyVector(start[0].x,start[0].y,move[0].x,move[0].y).x,1);assert.equal(move[0].y,start[0].y);
  }
  assert.throws(()=>touchControlPoints({mounted:true}),/throttle is not visible/);
 });

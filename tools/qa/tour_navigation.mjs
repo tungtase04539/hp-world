@@ -6,7 +6,10 @@ export function withinInteractionRadius(position, point, radius){
 export function touchControlPoints({right,forward,scale,mounted,throttle,origin={x:95,y:600}}){
  const start=[{id:1,...origin}];
  if(mounted){if(!throttle)throw Error('Mounted touch throttle is not visible');start.push({id:2,x:throttle.x+throttle.width/2,y:throttle.y+throttle.height/2});}
- const move=[{id:1,x:origin.x+right*scale,y:origin.y-(mounted?0:forward*scale)}];
+ // Vehicle steering must reach the actual 60px joystick radius. The 40px
+ // pedestrian walking gesture otherwise requests only two-thirds steering.
+ const reach=mounted?60:scale;
+ const move=[{id:1,x:origin.x+right*reach,y:origin.y-(mounted?0:forward*reach)}];
  if(mounted)move.push({...start[1],y:start[1].y-forward*throttle.height*.42});
  return {start,move};
 }
