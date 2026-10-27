@@ -64,6 +64,10 @@ export async function verifyRealOptional({p,out,fixture}){
  await p.addLocatorHandler(p.locator('#demoFeedbackDialog[open]'), async () => {
   await p.evaluate(() => document.getElementById('demoFeedbackDialog')?.close());
  });
+ // A fresh optional-quest account can show the resident coach over the
+ // joystick. It is a normal player-facing "Later" action, so dismiss it
+ // through its real control before movement and whenever it reappears.
+ await p.addLocatorHandler(p.locator('#resident-coach [data-coach="resident.later"]:visible'), () => p.locator('#resident-coach [data-coach="resident.later"]:visible').first().tap());
  await p.addLocatorHandler(p.locator('.pc-save:not([hidden])'),()=>p.locator('.pc-save button').nth(1).tap());
  async function touch(right,forward,ms){
   const cdp=await p.context().newCDPSession(p),origin={x:95,y:754};
@@ -74,6 +78,8 @@ export async function verifyRealOptional({p,out,fixture}){
   }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
  }
  async function walk(point,attempt=0){
+  const later=p.locator('#resident-coach [data-coach="resident.later"]:visible');
+  if(await later.count())await later.first().tap();
   await close();
   const before=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
   const route=await p.evaluate(async point=>{
