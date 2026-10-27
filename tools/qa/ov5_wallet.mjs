@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import {capturePhoneNet} from './ov5_net.mjs';
 // Full game/phone, genuine HTTP receipts, independent fixture-funded account.
 export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
  const a=pages[1],peer=pages[0],account=fixture.tokens[1].account.id;
+ await capturePhoneNet(a);
  const evidence={scope:'Full release 3D game and phone, 2 PC/2 emulated phones present; fixture Auth and 20m capital; no income timing claim',transactions:[]};
  const save=()=>fs.writeFileSync(path.join(out,'world-wallet.json'),JSON.stringify(evidence,null,2));save();
  for(const p of pages)if(await p.evaluate(()=>!!__hp.interior.active))await p.getByRole('button',{name:'Ra phố',exact:true}).click();
@@ -58,9 +60,8 @@ export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
  await click('[data-coach="wallet.free-spin"] >> nth=0','spin','phuong');
  await click('[data-coach="wallet.action.spin.bien"]','spin','bien');
  await a.screenshot({path:path.join(out,'world-wallet-wheel.png')});
- const headers={authorization:'Bearer '+fixture.tokens[1].accessToken};
  for(const row of evidence.transactions){
-  const response=await a.request.post(fixture.game+'/v1/economy',{headers,data:row.request});assert.equal(response.status(),200);assert.deepEqual(await response.json(),row.result);
+  const response=await a.evaluate(request=>ov5FeatureNet.economy('POST',request),row.request);assert.equal(response.ok,true,JSON.stringify(response));assert.deepEqual(response.data,row.result);
  }
  evidence.replayedExactlyOnce=true;evidence.status='PASS';
  fs.writeFileSync(path.join(out,'world-wallet.json'),JSON.stringify(evidence,null,2));

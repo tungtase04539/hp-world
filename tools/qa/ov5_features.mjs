@@ -22,6 +22,7 @@ try{
    source=source.replace('fs.writeFileSync(compose,JSON.stringify(spec));',`Object.assign(env,{HP_VOICE_ENABLED:'true',HP_VOICE_LOCAL_TEST:'false',HP_VOICE_CREDENTIALS:'/run/secrets/hp_voice_realtime.json'});spec.services.game.volumes.push('${voiceFile}:/run/secrets/hp_voice_realtime.json:ro');result.voiceCredentialsReadOnlyMount=true;fs.writeFileSync(compose,JSON.stringify(spec));`);
   }
   if(name==='browser'){
+   source=source.replace("p.on('pageerror',e=>result.errors.push(e.message));", "p.on('pageerror',e=>result.errors.push(e.message));p.on('response',r=>{if(r.status()===404&&!new URL(r.url()).pathname.startsWith('/v1/'))result.errors.push('asset404:'+new URL(r.url()).pathname);});");
    source=source.replace('if(await later.isVisible())await later.click();',"if(await later.isVisible())await later.click();\n if(await p.locator('#rotateDismiss').isVisible())await p.locator('#rotateDismiss').click();");
    source=source.replace('viewport:{width:1280,height:850},serviceWorkers',"viewport:i>=2?{width:390,height:844}:{width:1280,height:850},isMobile:i>=2,hasTouch:i>=2,serviceWorkers");
    source=source.replace('timeout:120000','timeout:240000').replace('?quality=lite&qa=1&server=','?quality=lite&qa=1&assetsrc=pages&server=');
@@ -32,7 +33,7 @@ try{
     source=source.slice(0,start)+` for(const p of pages)await dismiss(p); ${call};assert.deepEqual(result.errors,[]);result.status='PASS';\n`+source.slice(end);
    }else{
     source=source.replace(" assert.equal(new Set(result.flows.map(x=>x.kind)).size,5);", " await (await import('./ov5_wallet.mjs')).verifyWorldWallet({pages,fixture:f,db,out,relocate});\n assert.equal(new Set(result.flows.map(x=>x.kind)).size,5);");
-    if(process.env.OV7A_PHONE_APPS==='1')source=source.replace(" assert.deepEqual(result.errors,[]);result.status='PASS';", " await (await import('./ov7a_apps.mjs')).verifyPhoneApps({pages,out});assert.deepEqual(result.errors,[]);result.status='PASS';");
+    if(process.env.OV7A_PHONE_APPS==='1')source=source.replace("assert.deepEqual(result.errors,[]);result.status='PASS';", "await (await import('./ov7a_apps.mjs')).verifyPhoneApps({pages,out});assert.deepEqual(result.errors,[]);result.status='PASS';");
    }
   }
   fs.writeFileSync(file,source);files.push(file);
