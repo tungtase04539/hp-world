@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import { openGame, args } from './launch.mjs';
 const a=args(), quality=a.get('quality','full'), out=a.get('out','../audio_qa/full');
-fs.mkdirSync(out,{recursive:true});const g=await openGame({port:a.get('port','12240'),quality,blockServiceWorkers:true,extra:'&time=8&timefreeze=1&weather=showers'});
+fs.mkdirSync(out,{recursive:true});const g=await openGame({port:a.get('port','12240'),quality,blockServiceWorkers:true,beforeNavigate:async page=>{
+  await page.route('https://play.phocang.app/**', route=>route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS'},body:'{}'}));
+},extra:'&time=8&timefreeze=1&weather=showers'});
 try {
   if (!g.hpReadyMs) throw Error('Game failed to boot');
   await g.pg.mouse.click(600,400);
