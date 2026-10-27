@@ -5,7 +5,8 @@ export function patchFeatureBrowser(source,mode){
  source="import {walkTouchTo} from './ov10a2_touch_walk.mjs';\n"+source.replace(old,'async function relocate(indices,point){for(const i of indices)if(pages[i])await walkTouchTo(pages[i],point,out);}');
  source=source.replace("viewport:i>=2?{width:390,height:844}:{width:1280,height:850},isMobile:i>=2,hasTouch:i>=2",'viewport:{width:390,height:844},isMobile:true,hasTouch:true');
  source=source.replace("const row={client:i+1};", "const row={client:i+1,mobile:true,input:'touch'};");
- source=source.replaceAll('.click(','.tap(');
+ // Locator taps are real touch; DOM startup controls still use HTMLElement.click.
+ source=source.replace(/(?<!\?)\.click\(/g,'.tap(');
  if(mode==='places'){
   // A2 needs four actual experiences, not B's protocol-only room load test.
   const loadStart=source.indexOf(' // Fill the first room'),loadEnd=source.indexOf(' const a=pages[0];',loadStart);
