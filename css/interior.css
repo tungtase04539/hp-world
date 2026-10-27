@@ -4,3 +4,11 @@ body.interiorInside #hud,body.interiorInside #joy,body.interiorInside #actBtn,bo
 
 body.interiorInside #dialogue{display:none!important}
 body.interiorInside #toast{z-index:10001}
+.interiorRoom.clubHqRoom .interiorControls{font-size:16px;max-width:min(600px,100%);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.clubHqRoom .interiorControls .pc-btn{min-width:44px;min-height:44px}
+.clubHqRoom .interiorControls .pc-input{color:#173d43;background:#fff3db;max-width:100%;box-sizing:border-box;font-size:16px}
+.clubHqRoom .interiorControls label{display:block;overflow-wrap:anywhere}
+.clubHqRoom .interiorControls p{overflow-wrap:anywhere}
+.clubInteriorBulletin{border-left:3px solid #168b88;padding-left:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+body.interiorInside:has(.clubHqRoom) #touchControls{display:none!important}
+body.interiorInside:has(.clubHqRoom) #phoneLauncher{top:max(12px,env(safe-area-inset-top));bottom:auto}
