@@ -525,7 +525,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   rules.signBaseline = parseSignBaseline(signBaseline);
   const errors = [];
   // Audio metadata lives on the code branch; approved recordings are copied from
-  // the same pinned storage tree as GLB assets when production is enabled.
+  // the independently pinned audio storage tree when production is enabled.
   let audioManifest = null;
   if (byPath.has('content/audio/manifest.json')) {
     audioManifest = JSON.parse(show('content/audio/manifest.json'));
@@ -605,9 +605,16 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       }
       if (audioManifest?.production === true) {
         const audioEntries = [];
+        let audioTree = null;
+        try {
+          const audioSha = gitText(repo, ['rev-parse', '--verify', audioManifest.storageSha + '^{commit}']);
+          audioTree = audioSha === aFull ? aTree : new Map(lsTree(repo, audioSha).map((e) => [e.path, e]));
+        } catch {
+          errors.push(`Audio storageSha ${audioManifest.storageSha} không có ở local`);
+        }
         for (const entry of audioManifest.entries || []) for (const variant of ['full', 'lite']) {
-          const meta = entry[variant], e = aTree.get(meta?.path);
-          if (!meta || !e) { errors.push(`Audio ${meta?.path || variant} thiếu ở ASSETS_SHA ${aSha}`); continue; }
+          const meta = entry[variant], e = audioTree?.get(meta?.path);
+          if (!meta || !e) { errors.push(`Audio ${meta?.path || variant} thiếu ở storageSha ${audioManifest.storageSha}`); continue; }
           if (e.size !== meta.bytes) { errors.push(`Audio size mismatch: ${meta.path}`); continue; }
           audioEntries.push({ path: meta.path, oid: e.oid, size: e.size, kind: 'audio', sha256: meta.sha256 });
         }
