@@ -851,6 +851,8 @@ Có hai cách; **khi khẩn cấp nên làm cả hai**.
 
 ### 18.7 Hạn giữ dữ liệu
 
+- **Chống gian lận (mặc định tắt):** vị trí TRONG GAME, hành động và vi phạm giữ **30 ngày**; đặc trưng/điểm giữ **180 ngày**. Xoá tài khoản xoá cả dữ liệu và tệp vệt qua hàng đợi xoá Storage. Chỉ quản trị xem; không ghi IP/chat/voice vào bộ thu này. Hướng dẫn bật và giới hạn ở **mục 21**.
+
 - **Nhật ký chat: 14 ngày** (trước là 30), tự xoá mỗi 6 giờ.
 - Báo cáo đã xử lý / đã bỏ qua: **30 ngày** thì mất phần chat chép kèm.
 - **Mọi báo cáo — kể cả đang chờ — mất phần chat chép kèm sau 90 ngày**; báo cáo **đã bỏ qua** xoá hẳn sau **90 ngày**;
@@ -1251,3 +1253,18 @@ Trước khi cài, sao chép `server/ops/reliable.example.json` ra vị trí ri�
 Watchdog ghi lần mất và phục hồi của health/tunnel vào tệp, giữ mốc bắt đầu qua cả lần khởi động lại watchdog. Khi game lên, trang đọc lại và hiện “Đã ngừng từ … tới …”. Import theo mã sự kiện duy nhất nên tải lại/khởi động lại không tăng số lặp hoặc mở lại việc đã xử lý. Sai số thời điểm khoảng một chu kỳ kiểm tra. Các tệp JSONL chỉ chứa mã loại, ID sự kiện và thời gian; ghi đồng bộ xuống đĩa, xoay ba tệp khoảng 1 MiB/tệp. Khi DB lỗi, game cũng ghi vào `<dataDir>/alert-spool.jsonl` rồi nhập lại khi DB phục hồi. Đó là bộ đệm có giới hạn: lỗi kéo dài tới mức ghi đè cả ba tệp có thể mất phần chưa nhập; cần khôi phục và kiểm tra nhật ký sớm. CSDL giữ lịch sử đã nhập. Tệp bị ghi dở không chặn sự kiện hợp lệ tiếp theo.
 
 Kiểm hồi quy cục bộ: `node --test server/test/alert_admin.test.js`; kiểm giao diện thực: `bash tools/qa/alert_admin.sh` (tự dùng gpulock, Chrome, server thử cổng 12282–12283, dọn trong finally). Gói mã này chưa cài tác vụ, chưa migrate production, không phát hành; khi áp dụng theo quy trình vận hành hiện có cần kiểm tra một khoảng mất/phục hồi thật và backup thật trên máy chủ.
+## 21. Nhật ký chống gian lận (chủ dự án, chưa bật mặc định)
+
+Công tắc `ANTICHEAT_LOG_ENABLED` mặc định `false`; chỉ đặt `true` sau khi Chính sách quyền riêng tư và Điều khoản VI/EN đã được duyệt. Máy chủ ghi bất đồng bộ vị trí trong game khoảng 2 giây/mẫu và các hành động/vi phạm đã xác minh. Vệt vị trí được gom theo tài khoản/giờ, delta + gzip rồi đưa vào bucket Supabase Storage riêng tư `ANTICHEAT_STORAGE_BUCKET`; Postgres chỉ giữ sự kiện gọn và đặc trưng. Hàng đợi payload nén có thử lại bền khi Storage lỗi.
+
+Gói Pro dùng ngưỡng cảnh báo mặc định DB 6 GB và Storage 80 GB (`ANTICHEAT_DB_WARN_BYTES`, `ANTICHEAT_STORAGE_WARN_BYTES`). Dữ liệu thô và vệt xoá sau 30 ngày; đặc trưng/điểm xoá sau 180 ngày. Xoá tài khoản xoá sự kiện, đặc trưng và vệt, đồng thời hàng đợi xoá blob retry. Tệp hành vi không có IP, không ghi chat/voice; phân tích dùng định danh rút gọn. Trang quản trị `/admin` → **Nghi gian lận** chỉ là gợi ý, xếp điểm + lý do, cho xem vệt 2D/dòng thời gian/đặc trưng và gọi hệ xử phạt hiện có; không tự cấm. Mỗi quyết định được ghi `admin_audit`.
+
+Kiểm tra vận hành: xem `anticheat_*` trong `/metrics`, nhật ký cảnh báo `anticheat_db_quota`/`anticheat_storage_quota`, và kiểm tra hàng đợi `anticheat_trace_queue` sau khi mạng phục hồi. Không đặt `DB_MIGRATE=true` trên runtime schema `game`; chạy migration 210 qua runner D14 rồi khởi động với `DB_MIGRATE=false`.
+
+Máy chủ nén bằng tác vụ zlib bất đồng bộ, cập nhật một tệp/tài khoản/giờ/mỗi lần khởi động. Checkpoint khoảng 30 giây giữ hàng đợi nén trong Supabase Postgres, xoá payload sau ACK Storage; khởi động lại dùng tên thế hệ khác để không ghi đè vệt cũ. Khi chỉ Storage mất mạng, payload đã vào DB và lịch thử lại vẫn tồn tại qua lần khởi động. Khi cả DB mất mạng, phần mới chỉ ở RAM có giới hạn; mất điện có thể mất phần chưa checkpoint. Không có tệp hành vi trên đĩa máy nhà. Không dùng dữ liệu có khoảng trống làm bằng chứng kết luận.
+
+`ANTICHEAT_QUEUE_MAX_BYTES` mặc định **256 MiB** giới hạn payload nén đang đợi trong DB; bộ đệm RAM giới hạn 10.000 sự kiện/250.000 mẫu và phát `anticheat_backlog` khi đầy. Cảnh báo Pro mặc định **6 GiB toàn DB / 80 GiB Storage toàn dự án** (hàm chỉ trả số byte từ `storage.objects`; thử cục bộ không có schema Storage thì cộng metadata vệt và hàng đợi xoá). Đây là ngưỡng cảnh báo, không tăng dung lượng gói và không tự xoá dữ liệu chưa hết hạn. Kiểm tra dashboard Supabase, gồm index/TOAST/ảnh/bucket khác và backup; không ngoại suy kích thước trang DB của một lượt thử ngắn thành chi phí tháng.
+
+Vào **Nghi gian lận**, chọn tài khoản, chọn khoảng tối đa 24 giờ để đọc lịch sử từ Storage bằng URL ký phía máy chủ hoặc từ payload đang chờ. Vệt có nền đường phố, ngắt khi mất mẫu/đổi khu/correction epoch. Dòng thời gian chỉ trả 200 sự kiện/lượt; thu hẹp khoảng khi cần. Xem đặc trưng và chuẩn các phiên **chưa gắn cờ**, không coi chuẩn này là danh sách đã xác nhận người thật. Lượt đọc vệt và quyết định khoá/cấm đều có `admin_audit`. Các heuristic có thể nhầm người chơi giỏi, tác vụ nhịp đều và mạng chậm; người trực phải kiểm tra bằng chứng. Chưa có nhãn người thật được hiệu chuẩn và chưa gắn cue máy chủ cho đặc trưng thời gian phản ứng (`null` khi chưa có bằng chứng).
+
+Trước khi bật: công bố thông báo VI/EN đã cập nhật, xử lý việc đồng ý lại theo chính sách hiện có, kiểm riêng tư bucket, thử PUT/retry/signed GET/DELETE trên môi trường staging được phép, rồi chạy soak tải mạng thật và đo hạn mức Pro. Gói thử này không tự bật cấu hình, không migrate production. Báo cáo nghiệm thu nằm ở `phaseD/qa/ANTICHEAT_LOG_REPORT.md` bên ngoài checkout; khi báo cáo còn NO-GO thì giữ công tắc tắt. Người dưới 18 dùng cùng chính sách giữ/xoá; không bỏ qua hạn giờ chơi/authority hiện có.

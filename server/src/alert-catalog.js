@@ -1,6 +1,9 @@
 // Only authored operational messages reach the durable journal: never player names,
 // report context, exception strings, URLs, request bodies or inherited credentials.
 export const ALERT_CATALOG = Object.freeze({
+  anticheat_db_quota: ['warning', 'DB chống gian lận gần ngưỡng dung lượng đã cấu hình.', 'Xem dung lượng toàn DB, hạn giữ 30/180 ngày và hàng đợi Storage; kiểm tra trước khi tăng hạn mức.'],
+  anticheat_storage_quota: ['warning', 'Storage chống gian lận gần ngưỡng dung lượng đã cấu hình.', 'Kiểm tra tệp hết hạn và hàng đợi xoá; đối chiếu tổng dung lượng dự án trong Supabase.'],
+  anticheat_backlog: ['warning', 'Hàng đợi chống gian lận bị đầy hoặc chưa ghi đủ dữ liệu.', 'Kiểm tra DB/Storage và metric anticheat_queue_dropped_total; không dùng dữ liệu thiếu để kết luận gian lận.'],
   db: ['critical', 'CSDL hoặc hàng đợi đồng bộ đang lỗi/tồn đọng.', 'Kiểm tra kết nối CSDL và hàng đợi xoá Auth/Storage; thử lại sau khi khôi phục.'],
   storage: ['warning', 'Dung lượng lưu trữ gần hoặc vượt hạn mức.', 'Kiểm tra dung lượng DB/Storage, dọn bản sao đã hết hạn; không xoá biên nhận chống lặp.'],
   disk: ['critical', 'Ổ đĩa sắp đầy hoặc không đọc được dung lượng.', 'Giải phóng dung lượng an toàn và kiểm tra ổ chứa dữ liệu/sao lưu.'],
