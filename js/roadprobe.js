@@ -114,10 +114,23 @@ export function createRoadProbe(roads, opts = {}) {
     // Store each bucket in the original row-major 3x3 tie order once. A road
     // vertex (common for navigation/accepted poses) can then stop at distance
     // zero without rescanning all crossing candidates to resolve ties.
+    const counts = new Int32Array(9), offsets = new Int32Array(9), scratch = [];
     for (const [key, arr] of grid) {
       const cz = Math.floor(key / (gw + 2)) - 1, cx = key % (gw + 2) - 1;
-      const first = si => Math.max(segCZ1[si], cz - 1) * gw + Math.max(segCX1[si], cx - 1);
-      arr.sort((a, b) => first(a) - first(b) || a - b);
+      // The first occupied cell is one of only nine neighbours. Stable
+      // counting sort avoids comparator closures and O(n log n) build work.
+      counts.fill(0);
+      for (let i = 0; i < arr.length; i++) {
+        const si = arr[i], rank = Math.max(segCZ1[si] - cz + 1, 0) * 3 + Math.max(segCX1[si] - cx + 1, 0);
+        counts[rank]++;
+      }
+      offsets[0] = 0;
+      for (let i = 1; i < 9; i++) offsets[i] = offsets[i - 1] + counts[i - 1];
+      for (let i = 0; i < arr.length; i++) {
+        const si = arr[i], rank = Math.max(segCZ1[si] - cz + 1, 0) * 3 + Math.max(segCX1[si] - cx + 1, 0);
+        scratch[offsets[rank]++] = si;
+      }
+      for (let i = 0; i < arr.length; i++) arr[i] = scratch[i];
     }
   }
 
