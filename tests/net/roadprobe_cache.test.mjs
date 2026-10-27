@@ -64,3 +64,20 @@ test('hole cache eviction preserves depths and never exposes cached storage', ()
   probe.at(50000, 0);
   assert.equal(result.kind, 'road');
 });
+
+test('query neighbourhood copies survive both cache evictions and distant coordinate aliases', () => {
+  const roads = [{ c: 'r', pts: [[-60000, 0], [60000, 0]] }];
+  const probe = createRoadProbe(roads);
+  const holes = [];
+  probe.potholesNear(-200, 0, 100, holes);
+  assert.ok(holes.length > 0);
+  const original = holes.map(h => probe.pothole(h.x, h.z));
+  // Evict hole geometry without touching query neighbourhoods. Cached offsets
+  // would now point at unrelated cells; copied coordinates must stay exact.
+  probe.potholesNear(10000, 0, 1600, []);
+  assert.deepEqual(holes.map(h => probe.pothole(h.x, h.z)), original);
+  // More than 4096 query cells forces the bounded neighbourhood cache to evict.
+  for (let x = -59996; x < 60000; x += 8) probe.pothole(x, 0);
+  assert.deepEqual(holes.map(h => probe.pothole(h.x, h.z)), original);
+  for (const h of holes) assert.equal(probe.pothole(h.x + 2 ** 35, h.z), 0);
+});

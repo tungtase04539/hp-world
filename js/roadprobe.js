@@ -216,20 +216,43 @@ export function createRoadProbe(roads, opts = {}) {
     return off;
   }
 
+  // A moving wheel repeatedly visits the same 8m cell. Cache its immutable
+  // 3x3 hole candidates too, instead of hashing/probing nine cells per wheel.
+  // Copy geometry, never offsets into the separately evictable hole cache.
+  // Fixed 4096 slots, at most nine holes each; complete coordinates disambiguate
+  // collisions even outside int32. Count+1 distinguishes an empty cached cell.
+  const querySlots = 4096, queryMask = querySlots - 1, queryStride = 9 * 4;
+  const queryState = new Uint8Array(querySlots);
+  const queryCX = new Float64Array(querySlots), queryCZ = new Float64Array(querySlots);
+  const queryHoles = new Float64Array(querySlots * queryStride);
+
   // Độ sâu ổ gà tại (x, z), mét. 0 khi không phải lòng phố nhỏ hoặc không có ổ.
   function pothole(x, z) {
     const here = nearest(x, z);
     if (here === null || here.d > segHW[here.si] || !segMinor[here.si]) return 0;
     const cx = Math.floor(x / PCELL), cz = Math.floor(z / PCELL);
-    let depth = 0;
-    // Tâm ổ có thể lệch sang ô bên (chiếu vào lòng phố) nên duyệt 3×3 ô như lưới đường.
-    for (let dz = -1; dz <= 1; dz++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const ph = potholeOfCell(cx + dx, cz + dz);
-        if (ph < 0 || holes[ph + 3] <= depth) continue;
-        const ex = x - holes[ph], ez = z - holes[ph + 1], r = holes[ph + 2];
-        if (ex * ex + ez * ez <= r * r) depth = holes[ph + 3];
+    const slot = hash2(cx, cz, 0x13a5b789) & queryMask, offset = slot * queryStride;
+    let count;
+    if (queryState[slot] && queryCX[slot] === cx && queryCZ[slot] === cz) count = queryState[slot] - 1;
+    else {
+      count = 0;
+      // Tâm ổ có thể lệch sang ô bên (chiếu vào lòng phố).
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const ph = potholeOfCell(cx + dx, cz + dz);
+          if (ph < 0) continue;
+          const dest = offset + count++ * 4;
+          for (let k = 0; k < 4; k++) queryHoles[dest + k] = holes[ph + k];
+        }
       }
+      queryCX[slot] = cx; queryCZ[slot] = cz; queryState[slot] = count + 1;
+    }
+    let depth = 0;
+    for (let i = 0; i < count; i++) {
+      const ph = offset + i * 4;
+      if (queryHoles[ph + 3] <= depth) continue;
+      const ex = x - queryHoles[ph], ez = z - queryHoles[ph + 1], r = queryHoles[ph + 2];
+      if (ex * ex + ez * ez <= r * r) depth = queryHoles[ph + 3];
     }
     return depth;
   }
