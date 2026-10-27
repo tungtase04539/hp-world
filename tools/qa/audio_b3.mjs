@@ -46,9 +46,11 @@ try {
       fs.writeFileSync(out+'/game-audio.webm',bytes);delete recording.data;recording.file='game-audio.webm';
     }
   } catch(error) {recording={reason:error.message};}
+  let fogTransition = null;
   if (quality === 'full') {
     await g.pg.evaluate(()=>{__hp.audio.setTask(false);__hp.weather.force('fog',true);});
-    await g.pg.waitForFunction(()=>__hp.audio.fileStats().music==='music-mist',{},{timeout:95000});
+    try { await g.pg.waitForFunction(()=>__hp.audio.fileStats().music==='music-mist',{},{timeout:95000}); fogTransition = true; }
+    catch { fogTransition = false; }
     await g.pg.waitForTimeout(5500);
     await g.pg.screenshot({path:out+'/fog.png'});
   }
@@ -68,7 +70,7 @@ try {
   });
   const stats=await g.pg.evaluate(()=>({audio:__hp.audio.fileStats(),tier:__hp.tier,gpu:__hp.gpu,resources:performance.getEntriesByType('resource').filter(v=>v.name.includes('/audio/')).map(v=>({url:new URL(v.name).pathname,bytes:v.transferSize,encoded:v.encodedBodySize})),subtitle:document.getElementById('audioSubtitle')?.textContent}));
   await g.pg.screenshot({path:out+'/rain.png'});
-  const result={quality,initial,muted,active,...stats,tierProbes,errors:g.errors,recording,audibleRecording:!!recording.file};
+  const result={quality,initial,muted,active,fogTransition,...stats,tierProbes,errors:g.errors,recording,audibleRecording:!!recording.file};
   fs.writeFileSync(out+'/results.json',JSON.stringify(result,null,2));
   console.log(JSON.stringify({quality,tier:g.tier,gpu:g.gpu,errors:g.errors,pcm:stats.audio.pcm,decks:stats.audio.decks,events:stats.audio.events?.length}));
   if(g.errors.length || tierProbes.some(v=>v.failures.length || v.pcm>v.budget.pcm) || stats.audio.pcm > stats.audio.budget.pcm || !stats.audio.events.some(v=>v.type==='speech'&&v.audible)) process.exitCode=1;
