@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 const out=path.resolve(process.env.OV9C_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/ov9c');
 const read=file=>JSON.parse(fs.readFileSync(path.join(out,file),'utf8').replace(/^\uFEFF/,''));
 const summary={at:new Date().toISOString(),scope:'C only: automatic gates, two-site assets, audio, admin journal, VI/EN guide/legal. Actual infrastructure is checked at opening.'};
@@ -16,8 +17,15 @@ try{
  summary.build=read('build/build-ov9c.json');assert.equal(summary.build.length,2);
  for(const row of summary.build)assert.deepEqual(row.errors,[]);
  const sha=summary.build[0].sha;assert.equal(summary.build[1].sha,sha);
- for(const row of gates)assert.equal(row.sourceSha,sha,'gate must run on the final code: '+row.name);
  const equivalence=read('product-equivalence.json');assert.deepEqual(equivalence.mismatches,[]);assert.deepEqual(equivalence.changedProductFilesSincePagesBuild,[]);
+ for(const row of gates)if(row.sourceSha!==sha){
+  // A UI-only correction does not change the running full server suite. Prove
+  // every image input, all server tests and its QA loader are byte-equivalent.
+  assert.equal(row.name,'server','gate must run on the final code: '+row.name);
+  const changed=execFileSync('git',['diff','--name-only',row.sourceSha,sha,'--',...Object.keys(equivalence.sourceFiles),'server','tools/qa/ov9c_ports.mjs','tools/qa/ov9c_gates.mjs'],{encoding:'utf8',windowsHide:true}).trim();
+  assert.equal(changed,'','all full-server inputs must match the final code');
+  summary.gateEquivalence={server:{testedSha:row.sourceSha,buildSha:sha,filesCompared:Object.keys(equivalence.sourceFiles).length,changedInputs:[]}};
+ }
  summary.image={id:equivalence.imageId,sourceFiles:Object.keys(equivalence.sourceFiles).length};
  const required=['scan-phocang','scan-haiphong3d','assets-solo','assets-compose','audio','guide','guide-haiphong3d','admin'];
  const exits=fs.readFileSync(path.join(out,'browser/exits.txt'),'utf8').trim().split(/\r?\n/).map(line=>line.split(' '));

@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 const out=path.resolve('C:/Users/Admin/hp-world-work/phaseD/qa/ov9c/build');
+const suffix=process.env.OV9C_BUILD_SUFFIX||'-ov9c';
+if(!/^-ov9c(?:-[a-z0-9]+)*$/.test(suffix))throw Error('Expected isolated OV9-C build suffix');
 fs.mkdirSync(out,{recursive:true});
 const sha=spawnSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).stdout.trim();
 const fd=fs.openSync(path.join(out,'docker-build.log'),'w');
@@ -12,5 +14,7 @@ fs.writeFileSync(path.join(out,'docker-build-result.json'),JSON.stringify(row,nu
 console.log(JSON.stringify(row));
 if(r.status!==0)process.exit(1);
 const log=fs.openSync(path.join(out,'pages-build.log'),'w');
-const pages=spawnSync(process.execPath,['tools/qa/online_verify_build.mjs'],{env:{...process.env,ONLINE_VERIFY_OUT:out,ONLINE_VERIFY_BUILD_SUFFIX:'-ov9c'},stdio:['ignore',log,log],windowsHide:true,timeout:900000});
-fs.closeSync(log);process.exitCode=pages.status===0?0:1;
+const pages=spawnSync(process.execPath,['tools/qa/online_verify_build.mjs'],{env:{...process.env,ONLINE_VERIFY_OUT:out,ONLINE_VERIFY_BUILD_SUFFIX:suffix},stdio:['ignore',log,log],windowsHide:true,timeout:900000});
+fs.closeSync(log);
+if(pages.status===0&&suffix!=='-ov9c')fs.copyFileSync(path.join(out,'build'+suffix+'.json'),path.join(out,'build-ov9c.json'));
+process.exitCode=pages.status===0?0:1;
