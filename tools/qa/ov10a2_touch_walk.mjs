@@ -1,19 +1,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {APPROACH_RADII,FINAL_WAYPOINT_TOLERANCE,assertQuestArrival} from './optional_touch_geometry.mjs';
+import {SAVE_REMINDER_SELECTOR} from './tour_overlay_policy.mjs';
+const preparedPages=new WeakSet();
 
 // Read-only navigation, actual Chrome touch controls and normal server STATE.
 // This replaces the older feature runner's accepted-position fixture.
 export async function walkTouchTo(page,point,out){
+ if(!preparedPages.has(page)){
+  await page.addLocatorHandler(page.locator(SAVE_REMINDER_SELECTOR),()=>page.locator('.pc-save button').nth(1).tap());
+  await page.addLocatorHandler(page.locator('#demoFeedbackDialog[open]'),()=>page.evaluate(()=>document.getElementById('demoFeedbackDialog')?.close()));
+  preparedPages.add(page);
+ }
  await page.route('**/tools/qa/tour_navigation.mjs',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(new URL('./tour_navigation.mjs',import.meta.url),'utf8')}));
  const dismiss=async()=>{
-  await page.evaluate(async()=>{
+  await page.evaluate(async saveSelector=>{
    (await import('/js/phone/registry.js')).closePhone();
    const visible=e=>e&&!e.hidden&&e.getClientRects().length;
    if(visible(document.getElementById('rotateHint')))document.getElementById('rotateDismiss')?.click();
    const later=[...document.querySelectorAll('#resident-coach [data-coach="resident.later"]')].find(visible);later?.click();
    const feedback=document.getElementById('demoFeedbackDialog');if(feedback?.open)feedback.close();
-  });
+   const save=document.querySelector(saveSelector);if(visible(save))save.querySelectorAll('button')[1]?.click();
+  },SAVE_REMINDER_SELECTOR);
  };
  await dismiss();
  const origin=await page.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
