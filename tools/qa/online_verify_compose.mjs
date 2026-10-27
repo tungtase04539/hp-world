@@ -42,6 +42,12 @@ async function identity(i,linked=false){
  const r=await post(s,'/v1/auth/supabase/session',{supabaseToken:token,deviceId:'fixture_device_'+i,birthYear:2000,nickname:'Nguoi'+i,gender:0,acceptTerms:true,policyVersion:POLICY_VERSION});
  assert.equal(r.status,200,JSON.stringify(r.body));return {...r.body,fixtureIdentityToken:token};
 }
+async function observeTourProgress(account){
+ return db.tx(async q=>{
+  await q.exec('SET TRANSACTION READ ONLY');
+  return readTourProgress(q,account);
+ });
+}
 try {
  cmd('up','-d','db');
  for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-U','postgres');break;}catch{}await sleep(500);}
@@ -74,35 +80,21 @@ try {
  fs.writeFileSync(path.join(out,'compose-interim.json'),JSON.stringify(result,null,2));
  if(process.env.ONLINE_VERIFY_BROWSER==='1'){
   const r=spawnSync(process.execPath,['tools/qa/online_verify_browser.mjs',path.join(scratch,'browser.json')],{env:process.env,stdio:'inherit',windowsHide:true,timeout:process.env.ONLINE_VERIFY_TOUR==='1'?2700000:300000});
-  if(process.env.ONLINE_VERIFY_TOUR==='1'){
-   const account=tokens[Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0)].account.id;
-   const readProgress=async()=>({
-    quests:(await db.query("SELECT quest_id,status,step_id FROM quest_progress WHERE account_id=$1 AND quest_id LIKE 'story.%' ORDER BY quest_id",[account])).rows,
-    stamps:(await db.query('SELECT stamp_id FROM tour_stamps WHERE account_id=$1 ORDER BY stamp_id',[account])).rows.map(row=>row.stamp_id)
-   });
-   const saved=await readProgress(),progress={readOnly:true,source:'Disposable Compose PostgreSQL on loopback',account,observedAt:new Date().toISOString(),...saved,complete:saved.quests.filter(q=>q.status==='claimed').length===18&&saved.stamps.length===7};
-   // Preserve incomplete evidence too; never make a driver failure look complete.
-   fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(progress,null,2));
-   if(progress.complete){
-    cmd('restart','game');await healthy();
-    assert.deepEqual(await readProgress(),saved,'complete TOUR must survive another real game restart');
-    progress.finalRestartPreserved=true;
-    fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(progress,null,2));
-   }
-  }
   assert.equal(r.status,0,'browser verification failed');
  }
  if(process.env.ONLINE_VERIFY_TOUR==='1'){
-  const account=tokens[Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0)].account.id;
-  const before=await readTourProgress(db,account);
+  const account=tokens[process.env.ONLINE_VERIFY_ONLY_TOUR==='1'?0:Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0)].account.id;
+  const before=await observeTourProgress(account);
   fs.writeFileSync(path.join(out,'progress-before-final-restart.json'),JSON.stringify(before,null,2));
   assert.equal(before.complete,true,'all 18 claimed scenes and 7 authored stamps must exist in PostgreSQL');
   cmd('restart','game');await healthy();
-  const after=await readTourProgress(db,account);
+  const after=await observeTourProgress(account);
   assert.deepEqual(after.quests,before.quests);assert.deepEqual(after.stamps,before.stamps);
   after.finalRestartPreserved=true;
   fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(after,null,2));
+  fs.writeFileSync(path.join(out,'progress-after-restart.json'),JSON.stringify(after,null,2));
   result.checks.tourProgressSurvivesFinalRestart=true;
+  result.checks.finalTourProgressSurvivesRestart=true;
  }
  if(process.env.ONLINE_VERIFY_DEMO16==='1'){
   const {verifyDemo16}=await import('./demo16_verify.mjs');
@@ -115,11 +107,13 @@ finally{
  if(db&&process.env.ONLINE_VERIFY_TOUR==='1')try{
   const actor=process.env.ONLINE_VERIFY_ONLY_TOUR==='1'?1:Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0)+1;
   const account='00000000-0000-4000-8000-'+String(actor).padStart(12,'0');
-  const progress=await readTourProgress(db,account);
-  if(!fs.existsSync(path.join(out,'progress-db.json')))fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(progress,null,2));
-  if(progress.complete&&!fs.existsSync(path.join(out,'progress-after-restart.json'))){
-   cmd('restart','game');await healthy();const after=await readTourProgress(db,account);
+  const progress=await observeTourProgress(account);
+  if(!result.checks.tourProgressSurvivesFinalRestart)fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(progress,null,2));
+  if(progress.complete&&!result.checks.finalTourProgressSurvivesRestart){
+   cmd('restart','game');await healthy();const after=await observeTourProgress(account);
    assert.deepEqual(after.quests,progress.quests);assert.deepEqual(after.stamps,progress.stamps);
+   after.finalRestartPreserved=true;
+   fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(after,null,2));
    fs.writeFileSync(path.join(out,'progress-after-restart.json'),JSON.stringify(after,null,2));
    result.checks.finalTourProgressSurvivesRestart=true;
   }
