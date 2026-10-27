@@ -7,7 +7,7 @@ fs.mkdirSync(out,{recursive:true});
 const g=await openGame({port:a.get('port','12248'),quality,mobile,start:false,blockServiceWorkers:true,
   beforeNavigate:page=>page.addInitScript(()=>performance.setResourceTimingBufferSize(10000)),
   viewport:mobile?{width:390,height:844}:{width:1280,height:720},
-  chromeArgs:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'],extra:'&time=8&timefreeze=1&weather=showers'});
+  chromeArgs:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'],extra:'&server=off&time=8&timefreeze=1&weather=showers'});
 const result={quality,mobile,scenarios:[],errors:g.errors};
 console.log(JSON.stringify({stage:'world-ready',quality,mobile,readyMs:g.hpReadyMs,tier:g.tier,gpu:g.gpu}));
 const stats=()=>g.pg.evaluate(()=>__hp.audio.fileStats());
@@ -27,7 +27,8 @@ try{
   // Pause the optional lesson through its own control before opening action UIs.
   // Its new-player card otherwise covers cooking/mic controls in portrait.
   const later=g.pg.locator('[data-coach="resident.later"]');
-  if(await later.isVisible())await later.click();
+   const pauseCoach=async()=>{if(await later.isVisible().catch(()=>false)){await later.click({force:true});await wait(300);}};
+   await pauseCoach();
   await g.pg.waitForFunction(()=>__hp.audio.fileStats().streams?.some(s=>!s.paused&&s.time>1),{},{timeout:25000});
   await wait(5000);result.started=await stats();
   assert.equal(result.started.contextState,'running');assert.ok(result.started.events.some(e=>e.type==='play'&&e.kind==='ambience'));
@@ -62,10 +63,12 @@ try{
   result.scenarios.push({name:'walk/action-SFX',pass:true,fixture:'W key; exact gameplay cue adapter calls for horn/mount/photo/stamp/cook/fish',played:sfx.events.filter(e=>e.type==='play'&&e.kind==='sfx').map(e=>e.id)});
 
   // Exercise the real camera and cooking UI as well as the cue adapters above.
+   await pauseCoach();
   await g.pg.evaluate(async()=>{const p=await import('/js/phone/registry.js');p.openPhone('photo');});
   await g.pg.getByRole('button',{name:/^Mở máy ảnh$|^Open camera$/}).click();
   await g.pg.locator('.d4-photo [data-coach="photo.camera"]').click();await wait(1000);
   await g.pg.locator('.d4-photo [data-coach="photo.back"]').click();
+   await pauseCoach();
   await g.pg.evaluate(async()=>{const m=await import('/js/minigame.js');m.openMinigame(()=>{});});
   for(let i=0;i<5;i++)await g.pg.locator('#mgGrid button').nth(i).click();
   await g.pg.locator('#mgCook').click();await wait(2000);
@@ -78,6 +81,36 @@ try{
   await g.pg.screenshot({path:out+'/voice.png'});
   await g.pg.evaluate(()=>__hp.audio.stopSpeech());await wait(2200);
   result.scenarios.push({name:'NPC-voice/subtitles/duck',pass:true,buses:voice.buses});
+  if(a.has('roles')){
+    const settings=(await stats()).settings;result.roles=[];
+    await g.pg.evaluate(()=>__hp.audio.audioSettings({music:0,sfx:0,ambience:0,voice:1,master:1}));
+    for(const role of ['V05','V06','V07','V08']){
+      const sample=await g.pg.evaluate(async role=>{
+        __hp.audio.stopSpeech();
+        const tap=__hp.audio.captureStream(),ctx=new AudioContext(),source=ctx.createMediaStreamSource(tap.stream),meter=ctx.createAnalyser();source.connect(meter);await ctx.resume();
+        try{
+          const played=await __hp.audio.say({role},null,'role-'+role,10);let peak=0;const data=new Float32Array(meter.fftSize);
+          for(let i=0;i<15;i++){await new Promise(r=>setTimeout(r,100));meter.getFloatTimeDomainData(data);for(const value of data)peak=Math.max(peak,Math.abs(value));}
+          return {role,played,peak,event:__hp.audio.fileStats().events.filter(e=>e.type==='speech').at(-1)};
+        }finally{source.disconnect();await ctx.close();tap.stop();__hp.audio.stopSpeech();}
+      },role);
+      assert.equal(sample.played,true);assert.equal(sample.event.audible,true);assert.ok(sample.peak>1e-7,'audible '+role);result.roles.push(sample);
+    }
+    await g.pg.evaluate(settings=>__hp.audio.audioSettings(settings),settings);
+    result.heldRoles=await g.pg.evaluate(async()=>{
+      const {productionEnabled}=await import('/js/audio_files.js');
+      const {catalog}=await import('/js/audio_catalog.js');
+      const rows=[];
+      for(const role of ['V13','V14']){
+        const entries=catalog.entries.filter(e=>e.kind==='voice'&&e.role===role);
+        const played=await __hp.audio.say({role},null,'held-'+role,10);
+        const requested=performance.getEntriesByType('resource').filter(r=>entries.some(e=>r.name.endsWith('/'+e.full.path)||r.name.endsWith('/'+e.lite.path))).length;
+        rows.push({role,enabled:productionEnabled('voice',role),played,requested,subtitles:entries.length>0&&entries.every(e=>e.subtitles.vi.length&&e.subtitles.en.length)});
+      }
+      return rows;
+    });
+    for(const held of result.heldRoles){assert.equal(held.enabled,false);assert.equal(held.played,false);assert.equal(held.requested,0);assert.equal(held.subtitles,true);}
+  }
 
   await g.pg.evaluate(async()=>{
     const ui=await import('/js/ui.js');
@@ -93,6 +126,7 @@ try{
 
   // Use the real phone mic test with Chrome's disclosed fake input device.
   await g.pg.evaluate(async()=>{const p=await import('/js/phone/registry.js');p.openPhone('settings');});
+   await pauseCoach();
   const mic=g.pg.getByRole('button',{name:/Hold to test mic|Giữ để thử mic/});
   await mic.scrollIntoViewIfNeeded();const micBox=await mic.boundingBox(),micPoint={x:micBox.x+micBox.width/2,y:micBox.y+micBox.height/2};
   const touch=mobile?await g.ctx.newCDPSession(g.pg):null;

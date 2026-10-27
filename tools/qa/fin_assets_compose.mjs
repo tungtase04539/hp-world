@@ -13,23 +13,25 @@ import {post,sleep} from '../../server/test/core_util.mjs';
 import {interiorPlaces} from '../../js/shared/interior.js';
 import {POLICY_VERSION} from '../../js/shared/policy.js';
 const out=path.resolve(process.env.FIN_ASSETS_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/fin-assets');
+const portBase=Number(process.env.FIN_ASSETS_PORT_BASE||12380),image=process.env.FIN_ASSETS_IMAGE||'hp-fin-assets:local';
+assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)),'owned asset ports');
 const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-fin-assets-')),project='hp-fin-assets-'+process.pid,compose=path.join(scratch,'compose.json');
-const result={started:new Date().toISOString(),capacity:100,ports:{game:12382,pg:12383},method:'Production image, PG17 restricted role; local signed Google identity and mall-door saved-spawn fixtures. No live identity/media services, fixture tokens retained only in TEMP and removed.'};
+const result={started:new Date().toISOString(),capacity:100,ports:{game:portBase+2,pg:portBase+3},method:'Production image, PG17 restricted role; local signed Google identity and mall-door saved-spawn fixtures. No live identity/media services, fixture tokens retained only in TEMP and removed.'};
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:180000});if(r.status!==0)throw Error(r.error?.message||r.stderr);return r.stdout.trim();};
-const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args),game='http://127.0.0.1:12382';let db;
+const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args),game=`http://127.0.0.1:${portBase+2}`;let db;
 const key=await generateKeyPair('ES256'),jwk=await exportJWK(key.publicKey);jwk.kid='fixture';
 fs.writeFileSync(path.join(scratch,'jwks.json'),JSON.stringify({keys:[jwk]}));
 fs.writeFileSync(path.join(scratch,'supabase.json'),JSON.stringify({url:'https://jenbqabgxlnefxaoxeoc.supabase.co',anonKey:'fixture-public-only'}));
 fs.copyFileSync('tools/qa/online_verify_fixture.mjs',path.join(scratch,'entry.mjs'));
 fs.writeFileSync(path.join(scratch,'runtime.env'),Object.entries(generateSecrets()).map(([k,v])=>`${k}=${v}`).join('\n'));
 const env={NODE_ENV:'production',GAME_HOST:'0.0.0.0',GAME_PORT:'9100',ADMIN_HOST:'127.0.0.1',ADMIN_PORT:'9101',DB_DRIVER:'pg',DB_SCHEMA:'game',DB_MIGRATE:'false',DB_URL:'postgres://hp_game@db:5432/hp',DB_POOL_MAX:'12',DATA_DIR:'/data',CAPACITY:'100',DEMO_PUBLIC:'true',INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000',WS_PER_IP:'200',TRUST_PROXY:'none',TURNSTILE_SITE_KEY:'1x00000000000000000000AA',TURNSTILE_SECRET:'1x0000000000000000000000000000000AA',QUEST3_ENABLED:'true',LIFE_ENABLED:'true',TUNNEL_TOKEN:'',SUPABASE_CONFIG_FILE:'/fixture/supabase.json'};
-fs.writeFileSync(compose,JSON.stringify({services:{db:{image:'postgres:17',environment:{POSTGRES_HOST_AUTH_METHOD:'trust',POSTGRES_DB:'hp'},ports:['127.0.0.1:12383:5432'],volumes:['dbdata:/var/lib/postgresql/data']},game:{image:'hp-fin-assets:local',env_file:[path.join(scratch,'runtime.env')],environment:env,command:['node','/fixture/entry.mjs'],ports:['127.0.0.1:12382:9100'],volumes:['gamedata:/data',`${scratch.replaceAll('\\','/')}:/fixture:ro`],read_only:true,tmpfs:['/tmp:size=64m'],cap_drop:['ALL'],security_opt:['no-new-privileges:true'],init:true,restart:'unless-stopped',mem_limit:'2g',pids_limit:256}},volumes:{dbdata:{},gamedata:{}}}));
+fs.writeFileSync(compose,JSON.stringify({services:{db:{image:'postgres:17',environment:{POSTGRES_HOST_AUTH_METHOD:'trust',POSTGRES_DB:'hp'},ports:[`127.0.0.1:${portBase+3}:5432`],volumes:['dbdata:/var/lib/postgresql/data']},game:{image,env_file:[path.join(scratch,'runtime.env')],environment:env,command:['node','/fixture/entry.mjs'],ports:[`127.0.0.1:${portBase+2}:9100`],volumes:['gamedata:/data',`${scratch.replaceAll('\\','/')}:/fixture:ro`],read_only:true,tmpfs:['/tmp:size=64m'],cap_drop:['ALL'],security_opt:['no-new-privileges:true'],init:true,restart:'unless-stopped',mem_limit:'2g',pids_limit:256}},volumes:{dbdata:{},gamedata:{}}}));
 fs.writeFileSync(path.join(out,'.active-compose.json'),JSON.stringify({project,compose}));
 async function healthy(){for(let i=0;i<120;i++){try{const r=await fetch(game+'/healthz');if(r.ok)return await r.json();}catch{}await sleep(500);}throw Error('Game readiness timeout');}
 try{
- result.image=docker('image','inspect','hp-fin-assets:local','--format','{{.Id}}');
+ result.image=docker('image','inspect',image,'--format','{{.Id}}');
  cmd('up','-d','db');for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-U','postgres');break;}catch{}await sleep(500);}
- db=await createDb({driver:'pg',url:'postgres://postgres@127.0.0.1:12383/hp',schema:'game',backgroundOnly:true,poolMax:1});
+ db=await createDb({driver:'pg',url:`postgres://postgres@127.0.0.1:${portBase+3}/hp`,schema:'game',backgroundOnly:true,poolMax:1});
  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game LOGIN; CREATE SCHEMA game; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');
  result.migrations=await migrate(db);cmd('up','-d','--no-deps','game');result.health=await healthy();result.runtime={nodeEnv:env.NODE_ENV,capacity:env.CAPACITY,role:'hp_game',pg:(await db.one('SHOW server_version')).server_version};
  const tokens=[],place=interiorPlaces().find(p=>p.kind==='mall');result.spawn=place.id;
