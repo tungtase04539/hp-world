@@ -36,6 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { collectGlbUrls, parseAssetsSha, parseIpRemoved, parseOversize, parseGlbPartBytes, splitPlan, GLB_PARTS_FILE, liteOf } from './asset_urls.mjs';
 import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
 import { assertProductionState } from './audio_production_gate.mjs';
+import { checkReleaseAssetRefs } from './release_asset_refs.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 export function siteNetworkSource(file, src, site) {
@@ -643,7 +644,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
 
   // 5. tham chiếu tương đối phải có trong bản dựng
   const all = new Set(plan.map((e) => e.path));
-  const text = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
+  const text = new Map(), assetText = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
   for (const e of plan) {
     if (e.kind === 'glb' || e.kind === 'hlod' || e.kind === 'audio') continue;
     if (e.kind === 'bin') {
@@ -679,6 +680,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (e.path === 'index.html') src = rewriteSiteUrls(src, site);
     if (src !== e.content) { e.content = src; e.size = Buffer.byteLength(src); check = src; }
     if (/\.(js|html)$/.test(e.path)) text.set(e.path, src);
+    if (/\.(js|json|css|html)$/.test(e.path)) assetText.set(e.path, src);
     // 6. lưới nội dung trên MỌI tệp không phải GLB (mã, css, json, tệp sinh)
     const c = checkContent(e.path, check, rules, e.kind === 'code' ? orig : null);
     errors.push(...c.errors);
@@ -689,11 +691,14 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // giới hạn + cấm trên TOÀN BỘ đầu ra (sau khi gỡ chú thích — cỡ tệp là cỡ phát hành)
   errors.push(...checkOutput(plan, rules));
   const refs = checkRefs(text, all);
+  const assetRefs = checkReleaseAssetRefs(assetText, all, { ipRemoved: ipRemoved || new Set(),
+    internalAudio: byPath.has('content/audio/manifest.json') && JSON.parse(show('content/audio/manifest.json')).production === false });
+  errors.push(...assetRefs.missing);
   errors.push(...refs.missing);
   // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
   const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
 
-  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules };
+  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules, assetRefs };
 }
 
 // Kiểm cách chia một blob GLB (Buffer) theo parts = splitPlan(…): các khoảng liền nhau từ 0, tổng = cỡ blob, mỗi phần ≤ maxBytes,
