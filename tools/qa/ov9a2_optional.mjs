@@ -77,10 +77,20 @@ export async function verifyRealOptional({p,out,fixture}){
    await p.waitForTimeout(ms);
   }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
  }
+ async function touchProbe(){
+  const cdp=await p.context().newCDPSession(p),origin={x:95,y:754};
+  try{
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...origin}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:origin.x,y:origin.y-60}]});
+   await p.waitForTimeout(400);
+   return await p.evaluate(()=>({input:{forward:__hp.input?.forward,right:__hp.input?.right,isTouch:__hp.input?.isTouch},pose:{x:__hp.pState.pos.x,z:__hp.pState.pos.z}}));
+  }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+ }
  async function walk(point,attempt=0){
   const later=p.locator('#resident-coach [data-coach="resident.later"]:visible');
   if(await later.count())await later.first().tap();
   await close();
+  if(!evidence.touchProbe){evidence.touchProbe=await touchProbe();save();}
   // NPC givers can publish the same point as a landmark. The point is
   // authoritative, but its centre may be inside the NPC collision hull.
   // Approach through a nearby free pose within the interaction radius while
