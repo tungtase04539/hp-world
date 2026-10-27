@@ -4,6 +4,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {PW_URL} from './pw.mjs';
 import {acquireGpu,gpuChromeArgs} from './gpulock.mjs';
+import {resumeSceneAction} from './tour_resume.mjs';
 const fixture=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const tourOnly=process.env.ONLINE_VERIFY_ONLY_TOUR==='1';
 const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'phaseD/qa/online-verify'),games=[],results=[];
@@ -93,8 +94,15 @@ try{
    // runRealTour's locator handlers dismiss feedback/rotation overlays during
    // this action. Clicking their dismiss buttons again races those handlers.
    await p.locator('.hud-objective-open').click({timeout:30000});
+   await p.waitForFunction(()=>!!document.querySelector('#story3-panel')?.dataset.questId,null,{timeout:30000});
+   const restored=await p.locator('#story3-panel').evaluate(el=>({...el.dataset}));
+   const resume=resumeSceneAction(restored,id);
+   if(resume){
+    const next=p.locator(`[data-story-action="${resume}"]`);
+    if(row.mobile)await next.tap();else await next.click();
+   }
    await p.waitForFunction(id=>document.querySelector('#story3-panel')?.dataset.questId===id,id,{timeout:30000});
-   row.midTourRestart={questId:id,reloaded:true};restarted=true;save();
+   row.midTourRestart={questId:id,reloaded:true,restoredQuest:restored.questId,resumeAction:resume};restarted=true;save();
    await p.screenshot({path:path.join(out,'mid-tour-restart.png')});return true;
   }});
  }
