@@ -1,0 +1,146 @@
+// Real touch movement and rendered actions; read-only catalog/geometry checks.
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {quest3PublicPoints} from '../../server/src/game/quest3_world.js';
+import {questNpcPublicPoints} from '../../js/quest_mapbridge.js';
+import {validateQuest} from '../../js/shared/quest3.js';
+import {capturePhoneNet} from './ov5_net.mjs';
+
+export function auditOptionalCatalog(){
+ const read=n=>JSON.parse(fs.readFileSync(`content/dot3q/${n}.json`,'utf8'));
+ const points=quest3PublicPoints(),actors=read('npcs').npcs;
+ const npcs=questNpcPublicPoints(actors,Object.fromEntries(points.map(p=>[p.id,p])));
+ const resolve=t=>t?.npcId?npcs[t.npcId]:points.find(p=>p.id===t?.landmarkId);
+ const rows=[];
+ for(const [family,count] of Object.entries({side:19,daily:30,weekly:8,season:6})){
+  const quests=read(family).quests;assert.equal(quests.length,count);
+  for(const q of quests){
+   assert.equal(q.status,'live',q.id);
+   assert.deepEqual(validateQuest(q,{npcIds:actors.map(n=>n.id),landmarkIds:points.map(p=>p.id)}),{ok:true,errors:[]},q.id);
+   const targets=[{role:'giver',target:q.giver},...q.steps.flatMap(s=>[s,...(s.anyOf||[])]).map(s=>({role:s.kind,target:s.target??q.giver}))];
+   for(const t of targets){const p=resolve(t.target);assert.ok(p?.public&&p.reachable,q.id+' reachable '+JSON.stringify(t));t.point=p;}
+   rows.push({id:q.id,family,repeat:q.repeat,targets,rewards:q.rewards,validation:'PASS'});
+  }
+ }
+ assert.equal(new Set(rows.map(r=>r.id)).size,63);
+ return {sourceSha:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).trim(),rows,points,npcs,status:'PASS'};
+}
+
+export async function verifyRealOptional({p,out}){
+ const audit=auditOptionalCatalog();
+ const evidence={started:new Date().toISOString(),method:'390x844 touch joystick, real continuous movement from normal spawn, rendered quest controls, genuine HTTP authority and rewards. Local signed Auth only. No position/progress/reward/clock fixtures.',quests:[],http:[],movement:[],errors:[]};
+ const save=()=>fs.writeFileSync(path.join(out,'optional-real.json'),JSON.stringify(evidence,null,2));save();
+ p.on('pageerror',e=>{evidence.errors.push(e.message);save();});
+ await p.route('**/tools/qa/tour_navigation.mjs',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(new URL('./tour_navigation.mjs',import.meta.url),'utf8')}));
+ await capturePhoneNet(p);
+ const resolve=t=>t?.npcId?audit.npcs[t.npcId]:audit.points.find(p=>p.id===t?.landmarkId);
+ const panel=p.locator('#story3-panel');
+ const state=async()=>{const r=await p.evaluate(()=>ov5FeatureNet.quest3.sync());assert.equal(r.ok,true);return r.data;};
+ const close=()=>p.evaluate(async()=>(await import('/js/phone/registry.js')).closePhone());
+ const open=async()=>{
+  await p.evaluate(async()=>(await import('/js/phone/registry.js')).openPhone('quests',{story:true}));
+  await panel.waitFor({state:'visible'});
+ };
+ await p.addLocatorHandler(p.locator('#rotateHint:visible'),()=>p.locator('#rotateDismiss').tap());
+ await p.addLocatorHandler(p.locator('#demoFeedbackDialog[open]'),()=>p.evaluate(()=>document.getElementById('demoFeedbackDialog').close()));
+ await p.addLocatorHandler(p.locator('.pc-save:not([hidden])'),()=>p.locator('.pc-save button').nth(1).tap());
+ async function touch(right,forward,ms){
+  const cdp=await p.context().newCDPSession(p),origin={x:95,y:754};
+  try{
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...origin}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:origin.x+right*60,y:origin.y-forward*60}]});
+   await p.waitForTimeout(ms);
+  }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+ }
+ async function walk(point,attempt=0){
+  await close();
+  const before=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
+  const route=await p.evaluate(async point=>{
+   const rough=(await import('/js/map2/index.js')).previewRoute(point)?.points;
+   const direct=Math.hypot(point.x-__hp.pState.pos.x,point.z-__hp.pState.pos.z)<120;
+   return (await import('/tools/qa/tour_navigation.mjs')).planWalkingRoute(direct?[point]:[...(rough||[]).map(v=>({x:v[0],z:v[1]})),point],__hp);
+  },point);
+  let stuck=0,last=Infinity;
+  for(const target of route){
+   for(let n=0;n<1800;n++){
+    const v=await p.evaluate(t=>({dx:t.x-__hp.pState.pos.x,dz:t.z-__hp.pState.pos.z,y:__hp.camYaw()}),target);
+    const distance=Math.hypot(v.dx,v.dz),final=Math.hypot(target.x-point.x,target.z-point.z)<3;
+    if(distance<(final?1.7:.45))break;
+    stuck=Math.abs(last-distance)<.04?stuck+1:0;last=distance;
+    if(stuck>32){if(attempt<6)return walk(point,attempt+1);throw Error('Touch route stuck '+JSON.stringify({point,target,v}));}
+    if(n===1799)throw Error('Touch route timeout '+JSON.stringify({point,target,v}));
+    const f=-Math.sin(v.y)*v.dx-Math.cos(v.y)*v.dz,r=Math.cos(v.y)*v.dx-Math.sin(v.y)*v.dz,m=Math.max(Math.abs(f),Math.abs(r));
+    await touch(r/m,f/m,distance<5?70:160);
+   }
+  }
+  await p.waitForTimeout(1600);
+  const after=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
+  assert.ok(Math.hypot(after.x-point.x,after.z-point.z)<3.8,'real arrival '+JSON.stringify({point,after}));
+  evidence.movement.push({before,target:point,after,input:'touch',replans:attempt});save();await open();
+ }
+ async function select(id){
+  await open();
+  for(let n=0;n<5;n++){
+   await panel.locator('[data-story-select="quest"]').selectOption(id);
+   await p.waitForTimeout(700);
+   if(await panel.getAttribute('data-quest-id')===id)return;
+  }
+  throw Error('Notebook cannot select '+id);
+ }
+ async function command(id,kind,option){
+  const l=panel.locator(`[data-story-action="${kind}"]${option?`[data-option-id="${option}"]`:''}:visible:enabled`).first();
+  const [r]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/v1/quest3/intent')&&r.request().postDataJSON()?.targetId===id&&r.request().postDataJSON()?.kind===kind,{timeout:20000}),l.tap({timeout:15000})]);
+  const body=await r.json();evidence.http.push({quest:id,kind,option,status:r.status(),data:body});save();assert.equal(r.status(),200,JSON.stringify(body));await p.waitForTimeout(700);return body;
+ }
+ try{
+  assert.deepEqual(p.viewportSize(),{width:390,height:844});
+  // Check every authored target against the actually rendered collision world.
+  const unique=new Map(audit.rows.flatMap(q=>q.targets).map(t=>[JSON.stringify(t.target),t.point]));
+  audit.geometry=await p.evaluate(async targets=>{
+   const {previewRoute}=await import('/js/map2/index.js');
+   return targets.map(([key,point])=>{
+    const free=(x,z)=>{if(__hp.gh(x,z)<.4||__hp.footprints.blocked(x,z))return false;const p={x,z};__hp.world.resolveCollisions(p,.65);return Math.hypot(p.x-x,p.z-z)<.1;};
+    let approach=null;
+    for(const radius of [0,1,2,3]){for(let n=0;n<16;n++){const a=n*Math.PI/8,x=point.x+Math.cos(a)*radius,z=point.z+Math.sin(a)*radius;if(free(x,z)){approach={x,z};break;}}if(approach)break;}
+    const route=approach&&previewRoute(approach)?.points;
+    return {target:JSON.parse(key),point,approach,mapRoutePoints:route?.length??0,reachable:!!approach&&!!route?.length};
+   });
+  },[...unique]);
+  fs.writeFileSync(path.join(out,'optional-catalog.json'),JSON.stringify(audit,null,2));
+  assert.ok(audit.geometry.every(t=>t.reachable),'catalog target geometry '+JSON.stringify(audit.geometry.filter(t=>!t.reachable)));
+  // Minimal real journeys cover all five objective kinds and day/week cycles.
+  const ids=['side.opera','side.d4.3','daily.d4.3','weekly.d4.3'];
+  for(const id of ids){
+   const q=JSON.parse(fs.readFileSync(`content/dot3q/${id.split('.')[0]}.json`)).quests.find(q=>q.id===id);
+   console.log('Real touch optional',id);await walk(resolve(q.giver));await select(id);await command(id,'start');
+   const row={id,objectives:[],started:new Date().toISOString()};evidence.quests.push(row);save();
+   let done=false;
+   for(let guard=0;guard<60;guard++){
+    const current=(await state()).progress.find(x=>x.questId===id&&x.status!=='claimed');assert.ok(current,id+' current');
+    if(current.status==='done'){done=true;break;}
+    const step=q.steps.find(s=>s.id===current.stepId);assert.ok(step,id+' step');
+    const dialogue=current.choices?.dialogue;
+    if(dialogue?.nodeId){
+     await walk(resolve(dialogue.target));await select(id);await command(id,'choice');continue;
+    }
+    const branch=step.anyOf?.find(b=>b.kind==='goto')??step;
+    await walk(resolve(branch.target??q.giver));await select(id);
+    const arrived=(await state()).progress.find(x=>x.questId===id&&x.status!=='claimed');
+    row.objectives.push({kind:branch.kind,step:step.id,arrival:await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z})),automatic:arrived?.stepId!==current.stepId||arrived?.status!==current.status});save();
+    if(arrived?.stepId!==current.stepId||arrived?.status!==current.status)continue;
+    const option=branch.kind==='photo'?'read_board':branch===step?undefined:`branch.${branch.id}`;
+    await command(id,branch.kind,option);
+   }
+   assert.ok(done,id+' complete');await p.screenshot({path:path.join(out,`real-${id}.png`)});
+   const paid=await command(id,'claim');assert.ok(paid.progress.some(x=>x.questId===id&&x.status==='claimed'));row.rewards=q.rewards;row.status='PASS';save();
+  }
+  const before=(await state()).progress.filter(q=>ids.includes(q.questId));
+  await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});await p.waitForFunction(()=>__hp.net.status().conn==='live',null,{timeout:60000});
+  await capturePhoneNet(p);const after=(await state()).progress.filter(q=>ids.includes(q.questId));
+  assert.deepEqual(after,before);await open();await select(ids.at(-1));await p.screenshot({path:path.join(out,'optional-reloaded.png')});
+  evidence.reloadPreservesClaims=true;assert.deepEqual(evidence.errors,[]);evidence.status='PASS';
+ }catch(e){evidence.status='FAIL';evidence.failure=e.stack;await p.screenshot({path:path.join(out,'optional-failure.png')}).catch(()=>{});throw e;}
+ finally{evidence.finished=new Date().toISOString();save();}
+}
