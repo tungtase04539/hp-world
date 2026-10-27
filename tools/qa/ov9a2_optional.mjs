@@ -52,7 +52,18 @@ export async function verifyRealOptional({p,out,fixture}){
   await panel.waitFor({state:'visible'});
  };
  await p.addLocatorHandler(p.locator('#rotateHint:visible'),()=>p.locator('#rotateDismiss').tap());
- await p.addLocatorHandler(p.locator('#demoFeedbackDialog[open]'),()=>p.evaluate(()=>document.getElementById('demoFeedbackDialog').close()));
+ // The demo feedback coach may reopen while a long touch walk is in flight.
+ // Keep the QA-only overlay dismissed between locator actions as well as when
+ // Playwright detects it; otherwise it can intercept the real quest controls.
+ await p.evaluate(() => {
+  window.__ov9a2DismissFeedback = setInterval(() => {
+   const dialog = document.getElementById('demoFeedbackDialog');
+   if (dialog?.open) dialog.close();
+  }, 100);
+ });
+ await p.addLocatorHandler(p.locator('#demoFeedbackDialog[open]'), async () => {
+  await p.evaluate(() => document.getElementById('demoFeedbackDialog')?.close());
+ });
  await p.addLocatorHandler(p.locator('.pc-save:not([hidden])'),()=>p.locator('.pc-save button').nth(1).tap());
  async function touch(right,forward,ms){
   const cdp=await p.context().newCDPSession(p),origin={x:95,y:754};
@@ -153,5 +164,5 @@ export async function verifyRealOptional({p,out,fixture}){
   assert.deepEqual(after,before);await open();await select(ids.at(-1));await p.screenshot({path:path.join(out,'optional-reloaded.png')});
   evidence.reloadPreservesClaims=true;evidence.finalDurable=await durable();assert.equal(evidence.finalDurable.rewards.reduce((sum,r)=>sum+Number(r.amount),0),7500);assert.deepEqual(evidence.errors,[]);evidence.status='PASS';
  }catch(e){evidence.status='FAIL';evidence.failure=e.stack;evidence.lastState=await panel.evaluate(e=>({...e.dataset,text:e.innerText})).catch(()=>null);evidence.pose=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z})).catch(()=>null);await p.screenshot({path:path.join(out,'optional-failure.png')}).catch(()=>{});throw e;}
- finally{await db.close();evidence.finished=new Date().toISOString();save();}
+ finally{await p.evaluate(() => { if (window.__ov9a2DismissFeedback) clearInterval(window.__ov9a2DismissFeedback); }).catch(() => {});await db.close();evidence.finished=new Date().toISOString();save();}
 }
