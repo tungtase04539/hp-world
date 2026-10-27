@@ -38,6 +38,13 @@ test('traffic route probes snapshot car hulls without invoking collision side ef
  verify(path,(x,z)=>[-1.5,0,1.5].some(o=>Math.hypot(x-5,z-o)<1.7));
  assert.deepEqual(hp.traffic.agents,before);
 });
+test('an authorized arrival inside a conservative NPC margin can leave without cutting through the NPC',()=>{
+ const hp=world(()=>false);hp.pState.pos={x:1.2,z:0};
+ hp.npc4={actors:[{namedRef:{data:{x:0,z:0},rig:{group:{visible:true}}}}]};
+ const before=structuredClone(hp.pState),path=planWalkingRoute([{x:5,z:0}],hp);
+ assert.ok(path.length);assert.deepEqual(path.at(-1),{x:5,z:0});assert.deepEqual(hp.pState,before);
+ assert.ok(path.every(p=>Math.hypot(p.x,p.z)>=1.2));
+});
 test('mounted touch input drags throttle relative to touchdown while steering with another finger',()=>{
  const throttle={x:300,y:400,width:60,height:300};
  for(const forward of [-1,1]){
