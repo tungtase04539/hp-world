@@ -56,7 +56,8 @@ try {
  result.migrations=await migrate(db);cmd('up','-d','--no-deps','game');await healthy();
  const auth=await identity(1);
  const file=path.join(scratch,'browser.json');fs.writeFileSync(file,JSON.stringify({tokens:[auth],game:s.game,compose}));
- const r=spawnSync(process.execPath,['tools/qa/fx_note_browser.mjs',file],{env:process.env,stdio:'inherit',windowsHide:true,timeout:3000000});
+ const browserEnv={...process.env,ONLINE_VERIFY_ONLY_TOUR:'1',ONLINE_VERIFY_TOUR:'1',ONLINE_VERIFY_TOUR_DEVICE:process.env.ONLINE_VERIFY_TOUR_DEVICE||'pc',ONLINE_VERIFY_PORT_BASE:String(port),ONLINE_VERIFY_OUT:out};
+ const r=spawnSync(process.execPath,['tools/qa/online_verify_browser.mjs',file],{env:browserEnv,stdio:'inherit',windowsHide:true,timeout:3000000});
  result.progress=await observeTourProgress(auth.account.id);
  fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(result.progress,null,2));
  assert.equal(r.status,0,'FX-NOTE browser regression');result.status='PASS';
