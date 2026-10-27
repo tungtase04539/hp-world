@@ -23,6 +23,7 @@ export async function walkTouchTo(page,point,out){
   throw Error('No free feature approach '+JSON.stringify(point));
  },{point,radii:APPROACH_RADII});
  const row={started:new Date().toISOString(),origin,target:point,goal,input:'touch',replans:0};
+ console.log('Real feature touch walk',JSON.stringify({origin,target:point,goal}));
  const log=path.join(out,'real-feature-walks.jsonl');
  for(let attempt=0;attempt<=6;attempt++){
   const route=await page.evaluate(async goal=>{
@@ -37,6 +38,10 @@ export async function walkTouchTo(page,point,out){
     await dismiss();
     const v=await page.evaluate(t=>({dx:t.x-__hp.pState.pos.x,dz:t.z-__hp.pState.pos.z,y:__hp.camYaw()}),target);
     const d=Math.hypot(v.dx,v.dz);
+    if(n%50===0){
+     fs.writeFileSync(path.join(out,'real-feature-active.json'),JSON.stringify({...row,attempt,waypoint:target,distance:d,pose:{x:target.x-v.dx,z:target.z-v.dz},observed:new Date().toISOString()},null,2));
+     console.log('touch waypoint',JSON.stringify({target,distance:d.toFixed(2),attempt}));
+    }
     if(d<(target===route.at(-1)?FINAL_WAYPOINT_TOLERANCE:.4))break;
     stuck=Math.abs(last-d)<.04?stuck+1:0;last=d;
     if(stuck>32||n===1799){blocked=true;break;}
