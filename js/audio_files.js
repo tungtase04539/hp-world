@@ -133,6 +133,7 @@ export class FileAudio {
     this.log('speech', { id: entry.id, speaker, priority, position, audible: !!this.voiceSource }); return true;
   }
   async music(id) {
+    if (typeof globalThis.Audio !== 'function') return;
     if (this.musicBusy || this.hidden || this.destroyed || id === this.musicId || this.clock() < (this.failed.get(id) || 0)) return;
     const entry = this.entries.find(v => v.id === id); if (!entry) return;
     this.musicBusy = true;

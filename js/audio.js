@@ -83,17 +83,19 @@ export function initAudio() {
   master.gain.value = muted ? 0 : 0.55;
   master.connect(ctx.destination);
   if (productionEnabled()) {
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .003; limiter.release.value = .15;
-    master.disconnect(); master.connect(limiter); limiter.connect(ctx.destination);
-    captureOutput = limiter;
+    const limiter = typeof ctx.createDynamicsCompressor === 'function' ? ctx.createDynamicsCompressor() : null;
+    if (limiter) {
+      limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .003; limiter.release.value = .15;
+      master.disconnect(); master.connect(limiter); limiter.connect(ctx.destination);
+    }
+    captureOutput = limiter || master;
     fileAudio = new FileAudio(ctx, master, fileTier);
     fileAudio.setDucking(externalDucking);
     muted = fileAudio.settings.muted;
     master.gain.value = muted ? 0 : .55 * fileAudio.settings.master;
     effectBus = ctx.createGain(); effectBus.connect(master);
     ambienceBus = ctx.createGain(); ambienceBus.connect(master);
-    globalThis.dispatchEvent(new CustomEvent('hp-audio-ready'));
+    globalThis.dispatchEvent?.(new CustomEvent('hp-audio-ready'));
   }
 
   // --- Sóng biển: nhiễu trắng lọc thấp ---
