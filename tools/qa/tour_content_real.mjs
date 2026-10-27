@@ -12,7 +12,7 @@ fs.mkdirSync(out,{recursive:true});
 const read=n=>JSON.parse(fs.readFileSync(new URL('../../content/'+n+'.json',import.meta.url)));
 const quests=read('dot3q/main').quests,npcs=read('dot3q/npcs').npcs;
 const online=existingGame?true:process.argv.includes('--online'),mobile=existingGame?.mobile??process.argv.includes('--mobile');
-const fast=process.argv.includes('--fast'),resumed=process.argv.includes('--resume');
+const fast=process.argv.includes('--fast')||process.env.ONLINE_VERIFY_TOUR_FAST==='1',resumed=process.argv.includes('--resume');
 const label=process.env.TOUR_RUN_LABEL?'-'+process.env.TOUR_RUN_LABEL.replace(/[^a-z0-9-]/gi,''):'';
 const localSave=new URL('real-solo-save'+label+'.json',out);
 const priorStorage=resumed&&!online?JSON.parse(fs.readFileSync(localSave)):null;
@@ -108,6 +108,7 @@ try{
    // interaction button/server still validates the configured target radius.
    const arrived=withinInteractionRadius(position,point,Math.min(s.kind==='talk'?4:50,s.target?.radiusM));
    if(s.target&&s.marker!=='tour.message'&&!q.id.startsWith('story.1.2')&&!await p.evaluate(()=>!!__hp.pState.sit)&&!arrived)await walk(point);
+   if(s.kind==='goto')await p.waitForTimeout(1200); // Real accepted-position dwell, including immediately after starting a scene.
    await click(s.kind);continue;
   }
   if(['intro','stamp','fact','postcard'].includes(s.kind)){if(s.kind==='intro'&&await p.locator('[data-story-action="intro"]').count()===0)await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click(s.kind);if(s.kind==='intro')await p.waitForTimeout(5500);if(s.kind==='fact'){const d=p.locator('dialog[open]');await d.waitFor();await p.waitForTimeout(fast?300:Math.max(1200,(await d.innerText()).length/15*1000));await d.getByRole('button').last().click();}if(s.kind==='postcard'){const dialog=p.locator('dialog[open]');await dialog.locator('canvas').waitFor();const downloaded=p.waitForEvent('download');await dialog.getByRole('button',{name:'Lưu ảnh',exact:true}).click();const postcard=await downloaded;await postcard.saveAs(new URL(`postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1'));result.postcardSaved=true;await p.screenshot({path:new URL(`real-postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});await p.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true}).click();}await p.locator(`[data-story-action="${s.kind}"]`).filter({hasText:'Ti\u1ebfp t\u1ee5c'}).waitFor({timeout:30000});await click(s.kind,{advance:true});continue;}

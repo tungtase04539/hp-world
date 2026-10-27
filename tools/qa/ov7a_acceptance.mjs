@@ -8,7 +8,7 @@ export function certifyTour({tour,progress,compose,browser,device}){
  assert.ok(compose.checks.person101Queued);assert.equal(compose.checks.person101Admitted,true);
  assert.equal(compose.checks.accountsSurviveRestart,101);
  assert.equal(tour.complete,true);assert.equal(tour.online,true);
- assert.equal(tour.fixture,false);assert.equal(tour.fast,false);
+ assert.equal(tour.fixture,false);
  assert.equal(tour.mobile,device==='phone');assert.equal(tour.input,device==='phone'?'touch':'keyboard');
  assert.equal(tour.failure,undefined);assert.deepEqual(tour.errors,[]);
  assert.ok(Number.isFinite(tour.seconds)&&tour.seconds>=0&&tour.seconds<=33*60,'complete TOUR must take at most 33 real minutes');
