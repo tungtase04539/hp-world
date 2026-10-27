@@ -79,7 +79,7 @@ try{
   await p.route('**/tools/qa/tour_navigation.mjs',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(new URL('./tour_navigation.mjs',import.meta.url),'utf8')}));
   process.env.TOUR_QA_OUT=out.replaceAll('\\','/');
   let restarted=false;
-  await (await import('./tour_content_real.mjs')).runRealTour({pg:p,mobile:row.mobile,publicEntry:false,tier:row.tier,gpu:row.gpu,errors:row.errors,onChapter:async id=>{
+  const tour=await (await import('./tour_content_real.mjs')).runRealTour({pg:p,mobile:row.mobile,publicEntry:false,tier:row.tier,gpu:row.gpu,errors:row.errors,onChapter:async id=>{
    await p.screenshot({path:path.join(out,`tour-${id}.png`)});
    if(id!=='story.3.1'||restarted)return false;
    const r=spawnSync('docker',['compose','-p',process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify','-f',fixture.compose,'restart','game'],{encoding:'utf8',windowsHide:true,timeout:120000});
@@ -105,6 +105,7 @@ try{
    row.midTourRestart={questId:id,reloaded:true,restoredQuest:restored.questId,resumeAction:resume};restarted=true;save();
    await p.screenshot({path:path.join(out,'mid-tour-restart.png')});return true;
   }});
+  await (await import('./tour_progress_snapshot.mjs')).captureTourProgress({port:Number(process.env.ONLINE_VERIFY_PORT_BASE||10920)+2,account:fixture.tokens[tourIndex].account.id,out,tour});
   if(process.env.TOUR_CAPTURE_ACTIVITIES==='1'){
    await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});
    await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});

@@ -245,6 +245,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   }
   const owned = (r, i) => i >= 0 && cells[i].owner === r;
   // dọn bản ghi người đã khuất lâu (≥ 600 khung) — mỗi 300 khung, không phải vòng nóng
+  // Reuse one callback: Map entry destructuring creates temporary pair arrays.
   function sweepRec(r, id) {
     if (r.seen < frameNo - 600) { releaseCells(r); recs.delete(id); r.name = ''; pool.push(r); }
   }

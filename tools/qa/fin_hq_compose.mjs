@@ -30,7 +30,7 @@ fs.writeFileSync(path.join(out,'.active-compose.json'),JSON.stringify({project,c
 async function healthy(){for(let i=0;i<120;i++){try{const r=await fetch(game+'/healthz');if(r.ok)return await r.json();}catch{}await sleep(500);}throw Error('Game readiness timeout');}
 try{
  result.commit=spawnSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).stdout.trim();result.image=docker('image','inspect','hp-fin-hq:local','--format','{{.Id}}');result.nodeEnv=env.NODE_ENV;
- cmd('up','-d','db');for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-U','postgres');break;}catch{}await sleep(500);}
+ cmd('up','-d','db');for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-h','127.0.0.1','-U','postgres');break;}catch{}await sleep(500);}
  db=await createDb({driver:'pg',url:'postgres://postgres@127.0.0.1:12322/hp',schema:'game',backgroundOnly:true,poolMax:1});
  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game LOGIN; CREATE SCHEMA game; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');
  result.migrations=await migrate(db);cmd('up','-d','--no-deps','game');result.health=await healthy();
