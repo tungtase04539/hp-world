@@ -48,8 +48,8 @@ run(){
  printf '%s %s\n' "$label" "$code" | tee -a "$out/exits.txt"
  if [[ "$code" != 0 ]]; then failed=1; fi
 }
-run scan-phocang node tools/qa/fin_assets_scan.mjs "$phocang" 13780 "$out/scan-phocang.json"
-run scan-haiphong3d node tools/qa/fin_assets_scan.mjs "$solo" 13781 "$out/scan-haiphong3d.json"
+node tools/qa/ov9c_scan.mjs "$phocang" "$solo" "$out" > "$out/scans-native.log" 2>&1
+if [[ "$?" != 0 ]]; then failed=1; fi
 export FIN_ASSETS_CASES=phocang-pc,phocang-phone,haiphong3d-pc,haiphong3d-phone
 run assets-solo gpu node tools/qa/fin_assets_browser.mjs
 export FIN_ASSETS_BARE_URL=1
