@@ -14,4 +14,4 @@ hp_http_pid=$!
 trap 'kill "$hp_http_pid" 2>/dev/null || true; wait "$hp_http_pid" 2>/dev/null || true' EXIT INT TERM
 sleep 2
 kill -0 "$hp_http_pid"
-node tools/qa/online_verify_compose.mjs > "$ONLINE_VERIFY_OUT/run.log" 2>&1
+node tools/qa/gpulock.mjs run -- node tools/qa/online_verify_compose.mjs > "$ONLINE_VERIFY_OUT/run.log" 2>&1

@@ -80,6 +80,7 @@ try {
  fs.writeFileSync(path.join(out,'compose-interim.json'),JSON.stringify(result,null,2));
  if(process.env.ONLINE_VERIFY_BROWSER==='1'){
   const r=spawnSync(process.execPath,['tools/qa/online_verify_browser.mjs',path.join(scratch,'browser.json')],{env:process.env,stdio:'inherit',windowsHide:true,timeout:process.env.ONLINE_VERIFY_TOUR==='1'?2700000:300000});
+  result.browserProcess={pid:r.pid,status:r.status,signal:r.signal,error:r.error?.message,finished:new Date().toISOString()};
   assert.equal(r.status,0,'browser verification failed');
  }
  if(process.env.ONLINE_VERIFY_TOUR==='1'){
