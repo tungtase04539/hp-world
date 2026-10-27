@@ -26,6 +26,11 @@ test('route clearance uses the actual mounted collision radius',()=>{
   assert.ok(radii.length);assert.ok(radii.every(r=>r===(mounted.r||(mounted.land?.8:1.6))));
  }
 });
+test('walking routes avoid visible named NPC collision hulls as well as static walls',()=>{
+ const hp=world(()=>false);hp.npc4={actors:[{namedRef:{data:{x:5,z:0},rig:{group:{visible:true}}}}]};
+ const path=planWalkingRoute([{x:10,z:0}],hp);
+ verify(path,(x,z)=>Math.hypot(x-5,z)<1.4);
+});
 test('mounted touch input drags throttle relative to touchdown while steering with another finger',()=>{
  const throttle={x:300,y:400,width:60,height:300};
  for(const forward of [-1,1]){

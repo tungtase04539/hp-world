@@ -61,7 +61,7 @@ async function walk(point,{run=fast}={}){
  let lastDistance=Infinity,stuck=0;
   for(let n=0;n<1200;n++){
    const v=await p.evaluate(t=>{const s=__hp.pState,y=__hp.camYaw();return {dx:t.x-s.pos.x,dz:t.z-s.pos.z,y,mounted:!!s.mounted,heading:s.mounted?.heading,speed:s.mounted?.vel};},target);
-   const distance=Math.hypot(v.dx,v.dz);if(!Number.isFinite(distance))throw Error('Invalid path');if(distance<(Math.hypot(target.x-point.x,target.z-point.z)<3?1.8:v.mounted?1.1:1.25))break;if(n%50===0)console.log('walk',target,distance.toFixed(1));
+   const distance=Math.hypot(v.dx,v.dz);if(!Number.isFinite(distance))throw Error('Invalid path');if(distance<(Math.hypot(target.x-point.x,target.z-point.z)<3?1.8:v.mounted?1.1:.4))break;if(n%50===0)console.log('walk',target,distance.toFixed(1));
    if(Math.abs(lastDistance-distance)<.04)stuck++;else stuck=0;lastDistance=distance;
    if(stuck>32){if(v.mounted&&recoveries++<5){console.log('Reverse around obstacle',recoveries);await control(['s'],2200);await control(['w',recoveries%2?'a':'d'],1200);stuck=0;continue;}throw Error('Walking collision at '+JSON.stringify({target,v}));}
    const f=-Math.sin(v.y)*v.dx-Math.cos(v.y)*v.dz,r=Math.cos(v.y)*v.dx-Math.sin(v.y)*v.dz;
