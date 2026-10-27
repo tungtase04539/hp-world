@@ -1,0 +1,66 @@
+{
+  "queriedAt": "2026-10-27",
+  "endpoint": "/v3/voices?provider=elevenlabs&search=northern&page_size=100",
+  "candidates": [
+    {
+      "voice_id": "elevenlabs_bgEAVlb0lL0mCSoVll8V",
+      "name": "Bob -  Deep & Calm Northern Vietnamese",
+      "language": "vi",
+      "locale": "vi-VN",
+      "gender": "male",
+      "age": "middle_aged",
+      "accent": "northern",
+      "description": "An inspiring podcast-style voiceover is ideal for videos that offer depth and a healing quality."
+    },
+    {
+      "voice_id": "elevenlabs_e71pPu7iHH7VarkDhDNk",
+      "name": "Minh Dang - Northern Vietnamese male",
+      "language": "vi",
+      "locale": "vi-VN",
+      "gender": "male",
+      "age": "middle_aged",
+      "accent": "northern",
+      "description": "Great Male Asian voice for Podcast or any use."
+    },
+    {
+      "voice_id": "elevenlabs_oeKUzII6QxB7vwV6fpNJ",
+      "name": "Hùng - Northern Accent",
+      "language": "vi",
+      "locale": "vi-VN",
+      "gender": "male",
+      "age": "middle_aged",
+      "accent": "northern",
+      "description": "My voice has a professional, clear, and expressive style, suitable for video narration, commercials, podcasts, audiobooks, and AI voice assistants. The tone is natural and warm while maintaining depth and credibility, creating an engaging and accessible listening experience. I can adapt emotions flexibly — from energetic and modern to calm and refined — to fit different contexts and creative needs."
+    },
+    {
+      "voice_id": "elevenlabs_Q7XJO40lrbzqrkrnlA7V",
+      "name": "An - Warm Storyteller",
+      "language": "vi",
+      "locale": "vi-VN",
+      "gender": "female",
+      "age": "middle_aged",
+      "accent": "northern",
+      "description": "A deep, mature & comforting Vietnamese female voice with a slow, resonant pace. Perfect for bedtime stories, audiobooks, mindfulness, and reflective narratives.\n\nRecommended: Stability 50%, Similarity 85%."
+    },
+    {
+      "voice_id": "elevenlabs_uvbatWHVYbcsrr3H6hIy",
+      "name": "Linh - Calm Northern Vietnamese",
+      "language": "vi",
+      "locale": "vi-VN",
+      "gender": "female",
+      "age": "middle_aged",
+      "accent": "northern",
+      "description": "Warm, clear female Vietnamese voice with a Northern accent. Neutral and steady tone, natural pacing. Well suited for narration, educational content, explainer videos and audiobooks."
+    },
+    {
+      "voice_id": "elevenlabs_LD1UihCXvSlUL4h8DOmk",
+      "name": "Nguyen Nhung - Hanoi Female",
+      "language": "vi",
+      "locale": "vi-VN",
+      "gender": "female",
+      "age": "middle_aged",
+      "accent": "northern",
+      "description": "A clear, warm, and highly expressive female voice with a standard Hanoi (Northern Vietnamese) accent. Perfect for audiobook narration and storytelling, featuring natural pacing, articulate pronunciation, and dynamic emotional flexibility across narrative text and character dialogues."
+    }
+  ]
+}

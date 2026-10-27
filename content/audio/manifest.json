@@ -1,7 +1,25 @@
 {
   "schema": 1,
-  "storageSha": "8cd29f12f2503e390b149874124ce0b7206f2b94",
+  "storageSha": "2a4e1d3905dfa22c0ab415e413c5ffbee2bf737e",
   "production": true,
+  "approvedKinds": [
+    "voice",
+    "music",
+    "sfx",
+    "ambience"
+  ],
+  "enabledKinds": [
+    "voice",
+    "music",
+    "sfx",
+    "ambience"
+  ],
+  "enabledRoles": [
+    "V05",
+    "V06",
+    "V07",
+    "V08"
+  ],
   "entries": [
     {
       "id": "music-dawn",
@@ -142,7 +160,7 @@
     {
       "id": "hp_voice_001",
       "kind": "voice",
-      "duration": 1.1365,
+      "duration": 0.937771,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -154,33 +172,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.13,
+            "end": 0.931,
             "text": "Ơ kìa!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.13,
+            "end": 0.931,
             "text": "Hey, watch out!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_001.ogg",
-        "bytes": 6159,
-        "sha256": "64cbde3172b09798dd424600fff524bc282fe121484a485173b909fe1cb86622"
+        "bytes": 4023,
+        "sha256": "586d561f1c363b9bd8a658eee3acf17bc8819c64045436c71c3824be1b1de1bd"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_001.ogg",
-        "bytes": 6159,
-        "sha256": "64cbde3172b09798dd424600fff524bc282fe121484a485173b909fe1cb86622"
+        "bytes": 4023,
+        "sha256": "586d561f1c363b9bd8a658eee3acf17bc8819c64045436c71c3824be1b1de1bd"
       }
     },
     {
       "id": "hp_voice_002",
       "kind": "voice",
-      "duration": 0.8665,
+      "duration": 0.843292,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -192,33 +210,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.86,
+            "end": 0.837,
             "text": "Chậm thôi!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.86,
+            "end": 0.837,
             "text": "Slow down!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_002.ogg",
-        "bytes": 3907,
-        "sha256": "8bb95936d635afadbd1e839f226ab65df5e21fbf7ffc1234ebd334b07684b7cb"
+        "bytes": 3611,
+        "sha256": "57e86d64c1ee4cb863fc30141e39a241d9d5c3bc3fbce6a1e0851dd62e10430e"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_002.ogg",
-        "bytes": 3907,
-        "sha256": "8bb95936d635afadbd1e839f226ab65df5e21fbf7ffc1234ebd334b07684b7cb"
+        "bytes": 3611,
+        "sha256": "57e86d64c1ee4cb863fc30141e39a241d9d5c3bc3fbce6a1e0851dd62e10430e"
       }
     },
     {
       "id": "hp_voice_003",
       "kind": "voice",
-      "duration": 0.8065,
+      "duration": 1.094521,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -230,33 +248,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.8,
+            "end": 1.088,
             "text": "Có sao không?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.8,
+            "end": 1.088,
             "text": "Are you hurt?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_003.ogg",
-        "bytes": 3444,
-        "sha256": "4f3341c3f34624ddeb13febe2c645a937b44b0f6ed0792fa8e35aa09d8965ff3"
+        "bytes": 4620,
+        "sha256": "73731f6717874c85d26ff0c74f91f6ea81de9351af60fa9d551dd6390336cf7e"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_003.ogg",
-        "bytes": 3444,
-        "sha256": "4f3341c3f34624ddeb13febe2c645a937b44b0f6ed0792fa8e35aa09d8965ff3"
+        "bytes": 4620,
+        "sha256": "73731f6717874c85d26ff0c74f91f6ea81de9351af60fa9d551dd6390336cf7e"
       }
     },
     {
       "id": "hp_voice_004",
       "kind": "voice",
-      "duration": 1.0465,
+      "duration": 1.225125,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -268,27 +286,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.04,
+            "end": 1.219,
             "text": "Người ổn chứ?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.04,
+            "end": 1.219,
             "text": "Are you all right?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_004.ogg",
-        "bytes": 4533,
-        "sha256": "89eddbf3ecd33dea7209d20c2d7048b25e1524991c78ce98d824a696a9ffe5b0"
+        "bytes": 5119,
+        "sha256": "8b5cec2ffca120a2204cc48e0b3e0eacf4db6166e507d976edb7f43b1c5e006c"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_004.ogg",
-        "bytes": 4533,
-        "sha256": "89eddbf3ecd33dea7209d20c2d7048b25e1524991c78ce98d824a696a9ffe5b0"
+        "bytes": 5119,
+        "sha256": "8b5cec2ffca120a2204cc48e0b3e0eacf4db6166e507d976edb7f43b1c5e006c"
       }
     },
     {
@@ -370,7 +388,7 @@
     {
       "id": "hp_voice_007",
       "kind": "voice",
-      "duration": 1.0065,
+      "duration": 1.026146,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -382,33 +400,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1,
+            "end": 1.02,
             "text": "Còi vừa thôi."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1,
+            "end": 1.02,
             "text": "Easy on the horn."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_007.ogg",
-        "bytes": 4325,
-        "sha256": "b5ab8220fb615d0b896383aed8976ef43a2c5197ec819781693a2dd90a1bb80c"
+        "bytes": 4383,
+        "sha256": "cb3adb9423f0c43154784a086a97bdda632c45425beb91d96ef6cd16ebdf8524"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_007.ogg",
-        "bytes": 4325,
-        "sha256": "b5ab8220fb615d0b896383aed8976ef43a2c5197ec819781693a2dd90a1bb80c"
+        "bytes": 4383,
+        "sha256": "cb3adb9423f0c43154784a086a97bdda632c45425beb91d96ef6cd16ebdf8524"
       }
     },
     {
       "id": "hp_voice_008",
       "kind": "voice",
-      "duration": 0.9665,
+      "duration": 1.0565,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -420,27 +438,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.96,
+            "end": 1.05,
             "text": "Nghe rồi mà."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.96,
+            "end": 1.05,
             "text": "I heard you."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_008.ogg",
-        "bytes": 4089,
-        "sha256": "03dbccffec6617f24fac4f7e43f62489252159af9d236017892b8954550052d3"
+        "bytes": 4404,
+        "sha256": "62bad9b1e90bd0e03afe78b50d93bb7f33ce2a80deaeeab3e1cd334ecf924364"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_008.ogg",
-        "bytes": 4089,
-        "sha256": "03dbccffec6617f24fac4f7e43f62489252159af9d236017892b8954550052d3"
+        "bytes": 4404,
+        "sha256": "62bad9b1e90bd0e03afe78b50d93bb7f33ce2a80deaeeab3e1cd334ecf924364"
       }
     },
     {
@@ -522,7 +540,7 @@
     {
       "id": "hp_voice_011",
       "kind": "voice",
-      "duration": 1.2165,
+      "duration": 1.287375,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -534,33 +552,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.21,
+            "end": 1.281,
             "text": "Phóng khiếp thế!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.21,
+            "end": 1.281,
             "text": "Going so fast!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_011.ogg",
-        "bytes": 5279,
-        "sha256": "fa20c4cf8a560588abf200332435fe7348ab72209c650874f6e3b9b48061fb37"
+        "bytes": 5409,
+        "sha256": "7c1d7e1cb0f62f7d91aa341d38c6dfe561cd35c2a007020a4bbe48405929006b"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_011.ogg",
-        "bytes": 5279,
-        "sha256": "fa20c4cf8a560588abf200332435fe7348ab72209c650874f6e3b9b48061fb37"
+        "bytes": 5409,
+        "sha256": "7c1d7e1cb0f62f7d91aa341d38c6dfe561cd35c2a007020a4bbe48405929006b"
       }
     },
     {
       "id": "hp_voice_012",
       "kind": "voice",
-      "duration": 1.1565,
+      "duration": 1.2265,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -572,33 +590,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.15,
+            "end": 1.22,
             "text": "Đừng còi nữa mà."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.15,
+            "end": 1.22,
             "text": "Please stop honking."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_012.ogg",
-        "bytes": 5885,
-        "sha256": "dc5890084bcc25d949f46272cb86a8d314b2822eb7b3e8ef5124abfd77565a07"
+        "bytes": 5468,
+        "sha256": "5e175c2bea1f54ca699d3681b08d628f358714cffdbb62dc6f8ad49bd44a15a4"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_012.ogg",
-        "bytes": 5885,
-        "sha256": "dc5890084bcc25d949f46272cb86a8d314b2822eb7b3e8ef5124abfd77565a07"
+        "bytes": 5468,
+        "sha256": "5e175c2bea1f54ca699d3681b08d628f358714cffdbb62dc6f8ad49bd44a15a4"
       }
     },
     {
       "id": "hp_voice_013",
       "kind": "voice",
-      "duration": 1.3065,
+      "duration": 1.329625,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -610,33 +628,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.3,
+            "end": 1.323,
             "text": "Nhường tôi một nối."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.3,
+            "end": 1.323,
             "text": "A little room for me."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_013.ogg",
-        "bytes": 5490,
-        "sha256": "894787616a78da86cc6dc3a182ed4ade717a486a805683475286ab4d4fcc7bac"
+        "bytes": 5596,
+        "sha256": "a7ffeae96c2453059fbacb36080923433972552e15844aa5970cdf0075250ac5"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_013.ogg",
-        "bytes": 5490,
-        "sha256": "894787616a78da86cc6dc3a182ed4ade717a486a805683475286ab4d4fcc7bac"
+        "bytes": 5596,
+        "sha256": "a7ffeae96c2453059fbacb36080923433972552e15844aa5970cdf0075250ac5"
       }
     },
     {
       "id": "hp_voice_014",
       "kind": "voice",
-      "duration": 0.8865,
+      "duration": 0.937771,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -648,27 +666,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.88,
+            "end": 0.931,
             "text": "Suýt nữa!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.88,
+            "end": 0.931,
             "text": "That was close!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_014.ogg",
-        "bytes": 3759,
-        "sha256": "6027c1c5b7a490105bced1982aeffa3c8d7e68fe403d1871e3180ad1a52e1df9"
+        "bytes": 4003,
+        "sha256": "83583884b8f555a3de1ff97b76856b13165fdd1712f463440325de6c6d311ffa"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_014.ogg",
-        "bytes": 3759,
-        "sha256": "6027c1c5b7a490105bced1982aeffa3c8d7e68fe403d1871e3180ad1a52e1df9"
+        "bytes": 4003,
+        "sha256": "83583884b8f555a3de1ff97b76856b13165fdd1712f463440325de6c6d311ffa"
       }
     },
     {
@@ -826,7 +844,7 @@
     {
       "id": "hp_voice_019",
       "kind": "voice",
-      "duration": 1.381854,
+      "duration": 1.669208,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -838,33 +856,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.375,
+            "end": 1.663,
             "text": "Giời ơi, xe!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.375,
+            "end": 1.663,
             "text": "Good heavens, a vehicle!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_019.ogg",
-        "bytes": 5928,
-        "sha256": "7edc967f3340da5dc8cd4b63bcd7b79e23bf4211529772875e31eaba7b9a40a4"
+        "bytes": 7048,
+        "sha256": "28fa5566d83e86e047d5069e5c361421e2b890046e8fa2ac38792d1bf28a372c"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_019.ogg",
-        "bytes": 5928,
-        "sha256": "7edc967f3340da5dc8cd4b63bcd7b79e23bf4211529772875e31eaba7b9a40a4"
+        "bytes": 7048,
+        "sha256": "28fa5566d83e86e047d5069e5c361421e2b890046e8fa2ac38792d1bf28a372c"
       }
     },
     {
       "id": "hp_voice_020",
       "kind": "voice",
-      "duration": 1.4565,
+      "duration": 1.626958,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -876,33 +894,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.45,
+            "end": 1.62,
             "text": "Phóng gì khiếp thế!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.45,
+            "end": 1.62,
             "text": "Why go so fast!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_020.ogg",
-        "bytes": 6386,
-        "sha256": "0631ea4b811a411e53cfc852675d295e06be297670a60f4ca2cca592032c60fc"
+        "bytes": 6860,
+        "sha256": "295ba2b5614a7bea1dbc6679a4230e56be39d22d46d14074477b349e3cee8f46"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_020.ogg",
-        "bytes": 6386,
-        "sha256": "0631ea4b811a411e53cfc852675d295e06be297670a60f4ca2cca592032c60fc"
+        "bytes": 6860,
+        "sha256": "295ba2b5614a7bea1dbc6679a4230e56be39d22d46d14074477b349e3cee8f46"
       }
     },
     {
       "id": "hp_voice_021",
       "kind": "voice",
-      "duration": 1.0765,
+      "duration": 1.042271,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -914,33 +932,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.07,
+            "end": 1.036,
             "text": "Đông thế lày."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.07,
+            "end": 1.036,
             "text": "So crowded here."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_021.ogg",
-        "bytes": 4553,
-        "sha256": "a4f6819ed7b4c753a265442fd95e14f431ce1c407fcc681eea29704738b0d070"
+        "bytes": 4459,
+        "sha256": "6765adaed65a858affcb569951de86eb7dbabbee5ba9efb00fc03c086ef1c2a1"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_021.ogg",
-        "bytes": 4553,
-        "sha256": "a4f6819ed7b4c753a265442fd95e14f431ce1c407fcc681eea29704738b0d070"
+        "bytes": 4459,
+        "sha256": "6765adaed65a858affcb569951de86eb7dbabbee5ba9efb00fc03c086ef1c2a1"
       }
     },
     {
       "id": "hp_voice_022",
       "kind": "voice",
-      "duration": 1.1865,
+      "duration": 1.370229,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -952,27 +970,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.18,
+            "end": 1.364,
             "text": "Kín cả lối rồi."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.18,
+            "end": 1.364,
             "text": "The way's blocked."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_022.ogg",
-        "bytes": 5049,
-        "sha256": "324c7b70fe5d4934681feed1047cafbc69bb163a5106ebd606a945ce1690a703"
+        "bytes": 5759,
+        "sha256": "975fe37343b1c435cdbed9ce88044bd01333a9d3450e70622134718b8636111a"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_022.ogg",
-        "bytes": 5049,
-        "sha256": "324c7b70fe5d4934681feed1047cafbc69bb163a5106ebd606a945ce1690a703"
+        "bytes": 5759,
+        "sha256": "975fe37343b1c435cdbed9ce88044bd01333a9d3450e70622134718b8636111a"
       }
     },
     {
@@ -1054,7 +1072,7 @@
     {
       "id": "hp_voice_025",
       "kind": "voice",
-      "duration": 1.0365,
+      "duration": 1.199,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -1066,33 +1084,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.03,
+            "end": 1.192,
             "text": "Sát lề nhá."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.03,
+            "end": 1.192,
             "text": "Pull in by the curb."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_025.ogg",
-        "bytes": 4436,
-        "sha256": "817cb71a0162b9c85e212a0696d8668e8f5d89662e3401c6060afc6f2518df15"
+        "bytes": 4988,
+        "sha256": "bf6584fa3591f265d25e22e93bc4c680f8ce00731ba5e98318a3ebcbb13abc35"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_025.ogg",
-        "bytes": 4436,
-        "sha256": "817cb71a0162b9c85e212a0696d8668e8f5d89662e3401c6060afc6f2518df15"
+        "bytes": 4988,
+        "sha256": "bf6584fa3591f265d25e22e93bc4c680f8ce00731ba5e98318a3ebcbb13abc35"
       }
     },
     {
       "id": "hp_voice_026",
       "kind": "voice",
-      "duration": 0.8065,
+      "duration": 1.202271,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -1104,27 +1122,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.8,
+            "end": 1.196,
             "text": "Tấp vào đây."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.8,
+            "end": 1.196,
             "text": "Pull in here."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_026.ogg",
-        "bytes": 3924,
-        "sha256": "6fc7a717bfbbe133bee567236190969e4c68b7676fcb4342149287ea86db2f14"
+        "bytes": 5097,
+        "sha256": "61dcaf8652f5a1af74d9c6c88c2263171ed10a391e148e48b8e9b66e88a70827"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_026.ogg",
-        "bytes": 3924,
-        "sha256": "6fc7a717bfbbe133bee567236190969e4c68b7676fcb4342149287ea86db2f14"
+        "bytes": 5097,
+        "sha256": "61dcaf8652f5a1af74d9c6c88c2263171ed10a391e148e48b8e9b66e88a70827"
       }
     },
     {
@@ -1206,7 +1224,7 @@
     {
       "id": "hp_voice_029",
       "kind": "voice",
-      "duration": 1.0165,
+      "duration": 0.990021,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -1218,33 +1236,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.01,
+            "end": 0.984,
             "text": "Khoan lùi!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.01,
+            "end": 0.984,
             "text": "Don't back up yet!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_029.ogg",
-        "bytes": 4521,
-        "sha256": "61c0b98f676c17f50d2d64621f494fcabd1b767df78242bdd40599c6b94bab57"
+        "bytes": 4230,
+        "sha256": "e3fa0a77266fc0508a8879bab0e7a17539a2e3ee8b34b2046cd4a856eabc717d"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_029.ogg",
-        "bytes": 4521,
-        "sha256": "61c0b98f676c17f50d2d64621f494fcabd1b767df78242bdd40599c6b94bab57"
+        "bytes": 4230,
+        "sha256": "e3fa0a77266fc0508a8879bab0e7a17539a2e3ee8b34b2046cd4a856eabc717d"
       }
     },
     {
       "id": "hp_voice_030",
       "kind": "voice",
-      "duration": 1.3465,
+      "duration": 1.460229,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -1256,33 +1274,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.34,
+            "end": 1.454,
             "text": "Đằng sau có người!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.34,
+            "end": 1.454,
             "text": "Someone's behind you!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_030.ogg",
-        "bytes": 6004,
-        "sha256": "ca332a821843187b4fab200371d949b61540c73437c1dd8530a05011405c3140"
+        "bytes": 6180,
+        "sha256": "20430c6850108d11de08770c569091f76ee97ee423aebd21f579bb32d766d92f"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_030.ogg",
-        "bytes": 6004,
-        "sha256": "ca332a821843187b4fab200371d949b61540c73437c1dd8530a05011405c3140"
+        "bytes": 6180,
+        "sha256": "20430c6850108d11de08770c569091f76ee97ee423aebd21f579bb32d766d92f"
       }
     },
     {
       "id": "hp_voice_031",
       "kind": "voice",
-      "duration": 0.5165,
+      "duration": 0.963896,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -1294,33 +1312,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.51,
+            "end": 0.957,
             "text": "Ui da!"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.51,
+            "end": 0.957,
             "text": "Ow!"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_031.ogg",
-        "bytes": 2314,
-        "sha256": "5a5dc15cc3c094841be9a593b53accef93e4cb60dbdfe2c55d3e89587b6b16a5"
+        "bytes": 4048,
+        "sha256": "3a63e9cd57d11793e490511f40569b0e4aeb1e9ef9d366de1752c220a8aa2d4b"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_031.ogg",
-        "bytes": 2314,
-        "sha256": "5a5dc15cc3c094841be9a593b53accef93e4cb60dbdfe2c55d3e89587b6b16a5"
+        "bytes": 4048,
+        "sha256": "3a63e9cd57d11793e490511f40569b0e4aeb1e9ef9d366de1752c220a8aa2d4b"
       }
     },
     {
       "id": "hp_voice_032",
       "kind": "voice",
-      "duration": 1.2465,
+      "duration": 1.0965,
       "channels": 1,
       "loop": false,
       "group": "traffic",
@@ -1332,27 +1350,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.24,
+            "end": 1.09,
             "text": "Đau chỗ lào không?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.24,
+            "end": 1.09,
             "text": "Does it hurt anywhere?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_032.ogg",
-        "bytes": 5311,
-        "sha256": "b251be850ea9ef6e47ba814a3c92ccc765c820ee7f8bda689e7512b6c88b6a57"
+        "bytes": 4642,
+        "sha256": "44f35adf8b1644d6e9602726ba4c9dd70c14b7bfffdf032427c8eda3077c2c54"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_032.ogg",
-        "bytes": 5311,
-        "sha256": "b251be850ea9ef6e47ba814a3c92ccc765c820ee7f8bda689e7512b6c88b6a57"
+        "bytes": 4642,
+        "sha256": "44f35adf8b1644d6e9602726ba4c9dd70c14b7bfffdf032427c8eda3077c2c54"
       }
     },
     {
@@ -1510,7 +1528,7 @@
     {
       "id": "hp_voice_037",
       "kind": "voice",
-      "duration": 1.4065,
+      "duration": 1.417979,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1522,33 +1540,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.4,
+            "end": 1.411,
             "text": "Nghỉ chân một nát nhé."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.4,
+            "end": 1.411,
             "text": "Rest your feet a moment."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_037.ogg",
-        "bytes": 6285,
-        "sha256": "935ec5a04295e74b2eba814e6153a477808f4450929e176b749dc66e976df1c9"
+        "bytes": 6009,
+        "sha256": "43e005083e3075ff9f493316146f5056c3a55b62549fb369ceccc3ff04106dc0"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_037.ogg",
-        "bytes": 6285,
-        "sha256": "935ec5a04295e74b2eba814e6153a477808f4450929e176b749dc66e976df1c9"
+        "bytes": 6009,
+        "sha256": "43e005083e3075ff9f493316146f5056c3a55b62549fb369ceccc3ff04106dc0"
       }
     },
     {
       "id": "hp_voice_038",
       "kind": "voice",
-      "duration": 2.0765,
+      "duration": 2.097167,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1560,33 +1578,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.07,
+            "end": 2.091,
             "text": "Nắng thế, không đội mũ à?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.07,
+            "end": 2.091,
             "text": "No hat in this sun?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_038.ogg",
-        "bytes": 9102,
-        "sha256": "0ab0d0ed7275e18a1e83605b709515f8c1e360c77a51bb24c32c9a708ea0cea9"
+        "bytes": 8789,
+        "sha256": "fa94b9659e5ce4554f6c5f3cd45ea5a94cf5c272c79fa329315cde66107fca05"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_038.ogg",
-        "bytes": 9102,
-        "sha256": "0ab0d0ed7275e18a1e83605b709515f8c1e360c77a51bb24c32c9a708ea0cea9"
+        "bytes": 8789,
+        "sha256": "fa94b9659e5ce4554f6c5f3cd45ea5a94cf5c272c79fa329315cde66107fca05"
       }
     },
     {
       "id": "hp_voice_039",
       "kind": "voice",
-      "duration": 1.3765,
+      "duration": 1.626958,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1598,33 +1616,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.37,
+            "end": 1.62,
             "text": "Ra sông hóng gió à?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.37,
+            "end": 1.62,
             "text": "Off to the river for a breeze?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_039.ogg",
-        "bytes": 5879,
-        "sha256": "59743c46f1d88e91859d2aec4ce52d4b6f8295d138e8b95e728a5bdf9a1de56a"
+        "bytes": 6825,
+        "sha256": "d6808f0809a8cd5cc69f80689acf1295e5f4083268f0239602906dab53587ff2"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_039.ogg",
-        "bytes": 5879,
-        "sha256": "59743c46f1d88e91859d2aec4ce52d4b6f8295d138e8b95e728a5bdf9a1de56a"
+        "bytes": 6825,
+        "sha256": "d6808f0809a8cd5cc69f80689acf1295e5f4083268f0239602906dab53587ff2"
       }
     },
     {
       "id": "hp_voice_040",
       "kind": "voice",
-      "duration": 1.2165,
+      "duration": 1.26125,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1636,27 +1654,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.21,
+            "end": 1.255,
             "text": "Đi chợ về đấy à?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.21,
+            "end": 1.255,
             "text": "Back from the market?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_040.ogg",
-        "bytes": 5312,
-        "sha256": "d6d8293389769b5d42daca6c1aa070e4bc52c26c17fd238f903afa9147c297f4"
+        "bytes": 5396,
+        "sha256": "98240e80d41df76948de9444b1225de3b53a01288fefd1f68620df9b136becd0"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_040.ogg",
-        "bytes": 5312,
-        "sha256": "d6d8293389769b5d42daca6c1aa070e4bc52c26c17fd238f903afa9147c297f4"
+        "bytes": 5396,
+        "sha256": "98240e80d41df76948de9444b1225de3b53a01288fefd1f68620df9b136becd0"
       }
     },
     {
@@ -1748,7 +1766,7 @@
     {
       "id": "hp_voice_043",
       "kind": "voice",
-      "duration": 1.0465,
+      "duration": 0.9265,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1760,33 +1778,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.04,
+            "end": 0.92,
             "text": "Vẫn khoẻ chứ?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.04,
+            "end": 0.92,
             "text": "Still keeping well?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_043.ogg",
-        "bytes": 4504,
-        "sha256": "9ff8849cf578d5b6a611f8b3e76a5c93f50dc6509d89e87b0b46ddf11c1bf111"
+        "bytes": 3981,
+        "sha256": "d6266043fe40e170596ccb1ceda4d6cad758cc62440c1a2b3a925bc1ad365637"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_043.ogg",
-        "bytes": 4504,
-        "sha256": "9ff8849cf578d5b6a611f8b3e76a5c93f50dc6509d89e87b0b46ddf11c1bf111"
+        "bytes": 3981,
+        "sha256": "d6266043fe40e170596ccb1ceda4d6cad758cc62440c1a2b3a925bc1ad365637"
       }
     },
     {
       "id": "hp_voice_044",
       "kind": "voice",
-      "duration": 1.4865,
+      "duration": 1.512479,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1798,27 +1816,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.48,
+            "end": 1.506,
             "text": "Lâu rồi mới gặp nhể."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.48,
+            "end": 1.506,
             "text": "Haven't seen you in a while."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_044.ogg",
-        "bytes": 6268,
-        "sha256": "054a4bbbfa4c2d6e0ca4dd7e6bd51d6d3df180dda8ca88f22d6ad53de2d370e3"
+        "bytes": 6368,
+        "sha256": "c817f7111c826b2c0df197a3786fa34d033a9aa4da0a0852b9c6512dac800e95"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_044.ogg",
-        "bytes": 6268,
-        "sha256": "054a4bbbfa4c2d6e0ca4dd7e6bd51d6d3df180dda8ca88f22d6ad53de2d370e3"
+        "bytes": 6368,
+        "sha256": "c817f7111c826b2c0df197a3786fa34d033a9aa4da0a0852b9c6512dac800e95"
       }
     },
     {
@@ -1910,7 +1928,7 @@
     {
       "id": "hp_voice_047",
       "kind": "voice",
-      "duration": 1.3665,
+      "duration": 1.1165,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1922,33 +1940,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.3599999999999999,
+            "end": 1.11,
             "text": "Ngồi nghỉ một tí nhé."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.3599999999999999,
+            "end": 1.11,
             "text": "Sit and rest a moment."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_047.ogg",
-        "bytes": 6134,
-        "sha256": "d9a0e89f52c7718dc39d98309d527b7032edcdaf901fca985da7805b3106b9c8"
+        "bytes": 4970,
+        "sha256": "a105fa9c992415bf5788f11e1ae9176b737cd8c77d2ec592a27f3cb1d8d4417f"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_047.ogg",
-        "bytes": 6134,
-        "sha256": "d9a0e89f52c7718dc39d98309d527b7032edcdaf901fca985da7805b3106b9c8"
+        "bytes": 4970,
+        "sha256": "a105fa9c992415bf5788f11e1ae9176b737cd8c77d2ec592a27f3cb1d8d4417f"
       }
     },
     {
       "id": "hp_voice_048",
       "kind": "voice",
-      "duration": 2.2865,
+      "duration": 2.489,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1960,33 +1978,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.2800000000000002,
+            "end": 2.482,
             "text": "Ghế trống đây, ngồi cho đỡ mỏi."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.2800000000000002,
+            "end": 2.482,
             "text": "Here's a free seat, rest your feet."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_048.ogg",
-        "bytes": 10767,
-        "sha256": "99302df0b19bd3e755eaaf97a28eda805bf50997c56b9e4c5f5d8e437d524c0d"
+        "bytes": 10444,
+        "sha256": "4e3b9bc46418563d7b4406496655c2a2d91d2b6e04368b17cec01f39c2a158f9"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_048.ogg",
-        "bytes": 10767,
-        "sha256": "99302df0b19bd3e755eaaf97a28eda805bf50997c56b9e4c5f5d8e437d524c0d"
+        "bytes": 10444,
+        "sha256": "4e3b9bc46418563d7b4406496655c2a2d91d2b6e04368b17cec01f39c2a158f9"
       }
     },
     {
       "id": "hp_voice_049",
       "kind": "voice",
-      "duration": 2.2365,
+      "duration": 1.8765,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -1998,33 +2016,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.23,
+            "end": 1.87,
             "text": "Nghe rồi nhá, đợi tôi một tí."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.23,
+            "end": 1.87,
             "text": "I heard you, give me a moment."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_049.ogg",
-        "bytes": 9348,
-        "sha256": "8f3f402e37c6c5e040ecfb0c364a67b0616a0985259971732b3d39058559b840"
+        "bytes": 7761,
+        "sha256": "3d26138f09ca0dbf250dd1e814601122d8d9663b17537597be499afcdf267cbc"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_049.ogg",
-        "bytes": 9348,
-        "sha256": "8f3f402e37c6c5e040ecfb0c364a67b0616a0985259971732b3d39058559b840"
+        "bytes": 7761,
+        "sha256": "3d26138f09ca0dbf250dd1e814601122d8d9663b17537597be499afcdf267cbc"
       }
     },
     {
       "id": "hp_voice_050",
       "kind": "voice",
-      "duration": 2.1765,
+      "duration": 2.933083,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2036,43 +2054,43 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.04,
+            "end": 1.49,
             "text": "À, ra thế."
           },
           {
-            "start": 1.04,
-            "end": 2.17,
+            "start": 1.49,
+            "end": 2.927,
             "text": "Để tôi xem nào."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.04,
+            "end": 1.49,
             "text": "Oh, I see."
           },
           {
-            "start": 1.04,
-            "end": 2.17,
+            "start": 1.49,
+            "end": 2.927,
             "text": "Let me have a look."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_050.ogg",
-        "bytes": 8892,
-        "sha256": "127ee8153352a7c5af56334c54985f9e5a8aad89ca71e897444f942a05006280"
+        "bytes": 11869,
+        "sha256": "0b36cea0b0f82d472f7483218e62c996fca4fdd048873afc18332904902e0dd2"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_050.ogg",
-        "bytes": 8892,
-        "sha256": "127ee8153352a7c5af56334c54985f9e5a8aad89ca71e897444f942a05006280"
+        "bytes": 11869,
+        "sha256": "0b36cea0b0f82d472f7483218e62c996fca4fdd048873afc18332904902e0dd2"
       }
     },
     {
       "id": "hp_voice_051",
       "kind": "voice",
-      "duration": 2.5965,
+      "duration": 2.661854,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2084,33 +2102,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.59,
+            "end": 2.655,
             "text": "Cứ xem thong thả, ưng cái nào chưa?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.59,
+            "end": 2.655,
             "text": "Take your time looking, found one you like?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_051.ogg",
-        "bytes": 12468,
-        "sha256": "d0caad332509816825f8b4b29fc048cf0a5b94729188c64c6eb5b1da0c8b0f55"
+        "bytes": 11131,
+        "sha256": "7246eb4b353fc504bfda2de51bd166d22e8c1804e16afeebc887f39f15d5d6ae"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_051.ogg",
-        "bytes": 12468,
-        "sha256": "d0caad332509816825f8b4b29fc048cf0a5b94729188c64c6eb5b1da0c8b0f55"
+        "bytes": 11131,
+        "sha256": "7246eb4b353fc504bfda2de51bd166d22e8c1804e16afeebc887f39f15d5d6ae"
       }
     },
     {
       "id": "hp_voice_052",
       "kind": "voice",
-      "duration": 2.2765,
+      "duration": 2.1165,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2122,33 +2140,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.27,
+            "end": 2.11,
             "text": "Chưa ưng thì xem thêm, tôi đợi được."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.27,
+            "end": 2.11,
             "text": "Keep looking if you like, I can wait."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_052.ogg",
-        "bytes": 9777,
-        "sha256": "b5e6a139ed73f79b06dfb6e9c754729caa8c1fc1a8ddeb8c792d05c212779f67"
+        "bytes": 9045,
+        "sha256": "deb679602f7d63d8eb00d6b31ad6ce00041ee0d96bc77554b2479ba36a2f7b51"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_052.ogg",
-        "bytes": 9777,
-        "sha256": "b5e6a139ed73f79b06dfb6e9c754729caa8c1fc1a8ddeb8c792d05c212779f67"
+        "bytes": 9045,
+        "sha256": "deb679602f7d63d8eb00d6b31ad6ce00041ee0d96bc77554b2479ba36a2f7b51"
       }
     },
     {
       "id": "hp_voice_053",
       "kind": "voice",
-      "duration": 2.1565,
+      "duration": 2.201667,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2160,33 +2178,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.15,
+            "end": 2.195,
             "text": "Mai nại ghé nhá, mình chuyện tiếp."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.15,
+            "end": 2.195,
             "text": "Come by again tomorrow, we'll chat some more."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_053.ogg",
-        "bytes": 9005,
-        "sha256": "e3b5cfe5d464ea0f93c6f9821c2d6fafaa13313a4ad3cb8ff0586bb35b398a30"
+        "bytes": 9116,
+        "sha256": "08f0ee39f6c93d3e6586345a8c7ee5c6c4dcff14dc03b051ad31505feb741aaa"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_053.ogg",
-        "bytes": 9005,
-        "sha256": "e3b5cfe5d464ea0f93c6f9821c2d6fafaa13313a4ad3cb8ff0586bb35b398a30"
+        "bytes": 9116,
+        "sha256": "08f0ee39f6c93d3e6586345a8c7ee5c6c4dcff14dc03b051ad31505feb741aaa"
       }
     },
     {
       "id": "hp_voice_054",
       "kind": "voice",
-      "duration": 2.2965,
+      "duration": 2.767979,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2198,37 +2216,37 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.18,
+            "end": 1.57,
             "text": "Ừ, về nhá."
           },
           {
-            "start": 1.18,
-            "end": 2.29,
+            "start": 1.57,
+            "end": 2.761,
             "text": "Đi đường cẩn thận."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.18,
+            "end": 1.57,
             "text": "All right, see you."
           },
           {
-            "start": 1.18,
-            "end": 2.29,
+            "start": 1.57,
+            "end": 2.761,
             "text": "Take care on the way."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_054.ogg",
-        "bytes": 9401,
-        "sha256": "1ff0ce696d484516f98ae3efe7fc49036d7fdb27451c8af337e86a7ad0c9e06d"
+        "bytes": 11313,
+        "sha256": "983a240fb6d0f808ad1a57546fa7f1fb9aec50c526f29b4a5430bebd635b9869"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_054.ogg",
-        "bytes": 9401,
-        "sha256": "1ff0ce696d484516f98ae3efe7fc49036d7fdb27451c8af337e86a7ad0c9e06d"
+        "bytes": 11313,
+        "sha256": "983a240fb6d0f808ad1a57546fa7f1fb9aec50c526f29b4a5430bebd635b9869"
       }
     },
     {
@@ -2320,7 +2338,7 @@
     {
       "id": "hp_voice_057",
       "kind": "voice",
-      "duration": 2.7965,
+      "duration": 2.350021,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2332,43 +2350,43 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.56,
+            "end": 1.07,
             "text": "Tìm người quen à?"
           },
           {
-            "start": 1.56,
-            "end": 2.79,
+            "start": 1.07,
+            "end": 2.344,
             "text": "Tôi gọi giúp cho."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.56,
+            "end": 1.07,
             "text": "Looking for someone?"
           },
           {
-            "start": 1.56,
-            "end": 2.79,
+            "start": 1.07,
+            "end": 2.344,
             "text": "I'll help call them."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_057.ogg",
-        "bytes": 11051,
-        "sha256": "30e4df69429e7a88fe09d200c69cc248a3dc4ce4f186ccb7b318441079506f83"
+        "bytes": 9700,
+        "sha256": "54616986613c68fcce511225df3dabdf8f7fd7cc0b5e3ead153d54d2d5be1e22"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_057.ogg",
-        "bytes": 11051,
-        "sha256": "30e4df69429e7a88fe09d200c69cc248a3dc4ce4f186ccb7b318441079506f83"
+        "bytes": 9700,
+        "sha256": "54616986613c68fcce511225df3dabdf8f7fd7cc0b5e3ead153d54d2d5be1e22"
       }
     },
     {
       "id": "hp_voice_058",
       "kind": "voice",
-      "duration": 2.3965,
+      "duration": 2.42675,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2380,37 +2398,37 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.11,
+            "end": 1.08,
             "text": "Tìm ai đấy?"
           },
           {
-            "start": 1.11,
-            "end": 2.39,
+            "start": 1.08,
+            "end": 2.42,
             "text": "Lói tôi nghe xem."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.11,
+            "end": 1.08,
             "text": "Who are you looking for?"
           },
           {
-            "start": 1.11,
-            "end": 2.39,
+            "start": 1.08,
+            "end": 2.42,
             "text": "Tell me."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_058.ogg",
-        "bytes": 9650,
-        "sha256": "4d30f3bfd0bb7e2564c6fd9aa01540bc2215869c4204a5f257c9692a662a0258"
+        "bytes": 9990,
+        "sha256": "6f9ea3a36b26567eb0f3ac8cff368d1ed404a0447c358b81c71def6e79f1c165"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_058.ogg",
-        "bytes": 9650,
-        "sha256": "4d30f3bfd0bb7e2564c6fd9aa01540bc2215869c4204a5f257c9692a662a0258"
+        "bytes": 9990,
+        "sha256": "6f9ea3a36b26567eb0f3ac8cff368d1ed404a0447c358b81c71def6e79f1c165"
       }
     },
     {
@@ -2502,7 +2520,7 @@
     {
       "id": "hp_voice_061",
       "kind": "voice",
-      "duration": 2.4465,
+      "duration": 2.316146,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2514,43 +2532,43 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.6099999999999999,
+            "end": 1.29,
             "text": "Bạn giúp đúng lúc đấy."
           },
           {
-            "start": 1.6099999999999999,
-            "end": 2.44,
+            "start": 1.29,
+            "end": 2.31,
             "text": "Cảm ơn nhá."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.6099999999999999,
+            "end": 1.29,
             "text": "You helped at just the right time."
           },
           {
-            "start": 1.6099999999999999,
-            "end": 2.44,
+            "start": 1.29,
+            "end": 2.31,
             "text": "Thank you."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_061.ogg",
-        "bytes": 10512,
-        "sha256": "ad2316c3e583bd6deea799299a1ea2c92b64ee9f54165162cefb22bcc39758f7"
+        "bytes": 9717,
+        "sha256": "1f924743e9764dfa38eb6c1ffe32ad01835b1a687701d1c515651f3816bbc661"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_061.ogg",
-        "bytes": 10512,
-        "sha256": "ad2316c3e583bd6deea799299a1ea2c92b64ee9f54165162cefb22bcc39758f7"
+        "bytes": 9717,
+        "sha256": "1f924743e9764dfa38eb6c1ffe32ad01835b1a687701d1c515651f3816bbc661"
       }
     },
     {
       "id": "hp_voice_062",
       "kind": "voice",
-      "duration": 2.3965,
+      "duration": 2.2365,
       "channels": 1,
       "loop": false,
       "group": "greeting",
@@ -2562,33 +2580,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.39,
+            "end": 2.23,
             "text": "Đỡ hẳn rồi, cảm ơn bạn nhiều."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.39,
+            "end": 2.23,
             "text": "That's a big help, thank you."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_062.ogg",
-        "bytes": 10295,
-        "sha256": "9eed03da3baec71aa3868d3b84fbdf01c6e5b53472bca3409057e73dc5476ce7"
+        "bytes": 9561,
+        "sha256": "6d47c7678d834f4835034167ca349cf92a67efe5ec94708473768d898e20e4a2"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_062.ogg",
-        "bytes": 10295,
-        "sha256": "9eed03da3baec71aa3868d3b84fbdf01c6e5b53472bca3409057e73dc5476ce7"
+        "bytes": 9561,
+        "sha256": "6d47c7678d834f4835034167ca349cf92a67efe5ec94708473768d898e20e4a2"
       }
     },
     {
       "id": "hp_voice_063",
       "kind": "voice",
-      "duration": 0.8665,
+      "duration": 1.0265,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -2600,33 +2618,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.86,
+            "end": 1.02,
             "text": "Trà lóng đây."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.86,
+            "end": 1.02,
             "text": "Hot tea here."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_063.ogg",
-        "bytes": 3846,
-        "sha256": "b573c18038a5c4e8921c3bf515ede2222767af6c2d5f09eb5c59b9158e11f147"
+        "bytes": 4431,
+        "sha256": "524f075f615aad764edeec51b6015e3ce50381eab1768b045086663ea3ee697c"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_063.ogg",
-        "bytes": 3846,
-        "sha256": "b573c18038a5c4e8921c3bf515ede2222767af6c2d5f09eb5c59b9158e11f147"
+        "bytes": 4431,
+        "sha256": "524f075f615aad764edeec51b6015e3ce50381eab1768b045086663ea3ee697c"
       }
     },
     {
       "id": "hp_voice_064",
       "kind": "voice",
-      "duration": 2.2665,
+      "duration": 2.243896,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -2638,33 +2656,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.26,
+            "end": 2.237,
             "text": "Trà vừa pha, mời vào ngồi."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.26,
+            "end": 2.237,
             "text": "Fresh tea, come sit down."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_064.ogg",
-        "bytes": 9318,
-        "sha256": "4c07d755b3ad3ea932b8d80051c317e0050a9cd6e3a32d67e83971f28a944df2"
+        "bytes": 9087,
+        "sha256": "f7898ad426ee43afdd702b925807791d38548b3ff8581e5c84f33f9ae9e05cc8"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_064.ogg",
-        "bytes": 9318,
-        "sha256": "4c07d755b3ad3ea932b8d80051c317e0050a9cd6e3a32d67e83971f28a944df2"
+        "bytes": 9087,
+        "sha256": "f7898ad426ee43afdd702b925807791d38548b3ff8581e5c84f33f9ae9e05cc8"
       }
     },
     {
       "id": "hp_voice_065",
       "kind": "voice",
-      "duration": 0.9065,
+      "duration": 1.104521,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -2676,33 +2694,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.9,
+            "end": 1.098,
             "text": "Phở mới đây."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.9,
+            "end": 1.098,
             "text": "Fresh pho here."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_065.ogg",
-        "bytes": 4124,
-        "sha256": "d1e4c814e4ccbeedfd69d4b44843aa00415fea6647f05565f2d9473230a88229"
+        "bytes": 4686,
+        "sha256": "dd0ab7ec21e1ef69f4e6ca4bdb1bea214df6db4e1240ab6ce27fb841d9f21d04"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_065.ogg",
-        "bytes": 4124,
-        "sha256": "d1e4c814e4ccbeedfd69d4b44843aa00415fea6647f05565f2d9473230a88229"
+        "bytes": 4686,
+        "sha256": "dd0ab7ec21e1ef69f4e6ca4bdb1bea214df6db4e1240ab6ce27fb841d9f21d04"
       }
     },
     {
       "id": "hp_voice_066",
       "kind": "voice",
-      "duration": 1.0365,
+      "duration": 0.9865,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -2714,33 +2732,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.03,
+            "end": 0.98,
             "text": "Phở lóng hổi đây."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.03,
+            "end": 0.98,
             "text": "Piping hot pho here."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_066.ogg",
-        "bytes": 4718,
-        "sha256": "76ea2a73ce69e2e2c46788032a08ad2b9a723d8754fcd9f39f96f110b7e045de"
+        "bytes": 4425,
+        "sha256": "eb72e612eb92b10c1d5347306956d7e496629d65339524421fe16e450c1f21c5"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_066.ogg",
-        "bytes": 4718,
-        "sha256": "76ea2a73ce69e2e2c46788032a08ad2b9a723d8754fcd9f39f96f110b7e045de"
+        "bytes": 4425,
+        "sha256": "eb72e612eb92b10c1d5347306956d7e496629d65339524421fe16e450c1f21c5"
       }
     },
     {
       "id": "hp_voice_067",
       "kind": "voice",
-      "duration": 1.6965,
+      "duration": 1.956563,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -2752,33 +2770,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.69,
+            "end": 1.95,
             "text": "Đi đâu, tôi chở cho."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.69,
+            "end": 1.95,
             "text": "Tell me where, I'll take you."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_067.ogg",
-        "bytes": 7003,
-        "sha256": "75b393b4d0bfb2759f61f33d0eb3a4ebbd354a64b54d3f78b37399825ce83d76"
+        "bytes": 8028,
+        "sha256": "bd79939dca36b0d4dd34204aad96be8bb8102474ad8684dae578b9cf952b0904"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_067.ogg",
-        "bytes": 7003,
-        "sha256": "75b393b4d0bfb2759f61f33d0eb3a4ebbd354a64b54d3f78b37399825ce83d76"
+        "bytes": 8028,
+        "sha256": "bd79939dca36b0d4dd34204aad96be8bb8102474ad8684dae578b9cf952b0904"
       }
     },
     {
       "id": "hp_voice_068",
       "kind": "voice",
-      "duration": 1.9065,
+      "duration": 1.695333,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -2790,27 +2808,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.9,
+            "end": 1.689,
             "text": "Cần xe thì gọi tôi nhá."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.9,
+            "end": 1.689,
             "text": "Call me if you need a ride."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_068.ogg",
-        "bytes": 8310,
-        "sha256": "b1de815a6e4813c2b2767111266337432a6e3dbe86abe9865f01a21e13a47e66"
+        "bytes": 7082,
+        "sha256": "c0a016073c9a4082b56bf15896642da30935063e78025aa50f0b5defc3a640da"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_068.ogg",
-        "bytes": 8310,
-        "sha256": "b1de815a6e4813c2b2767111266337432a6e3dbe86abe9865f01a21e13a47e66"
+        "bytes": 7082,
+        "sha256": "c0a016073c9a4082b56bf15896642da30935063e78025aa50f0b5defc3a640da"
       }
     },
     {
@@ -2892,7 +2910,7 @@
     {
       "id": "hp_voice_071",
       "kind": "voice",
-      "duration": 1.3565,
+      "duration": 1.833708,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -2904,33 +2922,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.35,
+            "end": 1.827,
             "text": "Góc lày chụp đẹp đấy."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.35,
+            "end": 1.827,
             "text": "This is a nice photo spot."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_071.ogg",
-        "bytes": 5836,
-        "sha256": "fe3abfee4cd37ac7000e3a09f692adc27eace157df0c2d0bea2f5ff659d67745"
+        "bytes": 7993,
+        "sha256": "85b4598d6d152495f0ab7b0ee117a78cb0d889c217143899270ea3c078e108d9"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_071.ogg",
-        "bytes": 5836,
-        "sha256": "fe3abfee4cd37ac7000e3a09f692adc27eace157df0c2d0bea2f5ff659d67745"
+        "bytes": 7993,
+        "sha256": "85b4598d6d152495f0ab7b0ee117a78cb0d889c217143899270ea3c078e108d9"
       }
     },
     {
       "id": "hp_voice_072",
       "kind": "voice",
-      "duration": 1.2065,
+      "duration": 1.3135,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -2942,27 +2960,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.2,
+            "end": 1.307,
             "text": "Tôi chụp giúp cho."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.2,
+            "end": 1.307,
             "text": "I'll take your photo."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_072.ogg",
-        "bytes": 5121,
-        "sha256": "9a8d5350c4458702028703c05b334896b9e375c4e629ee58235fc8dcba55b5f7"
+        "bytes": 5544,
+        "sha256": "551eb138ba58abb9c5c5ce6f71a4bb9370528fa8b0ace918fe902796139c11e2"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_072.ogg",
-        "bytes": 5121,
-        "sha256": "9a8d5350c4458702028703c05b334896b9e375c4e629ee58235fc8dcba55b5f7"
+        "bytes": 5544,
+        "sha256": "551eb138ba58abb9c5c5ce6f71a4bb9370528fa8b0ace918fe902796139c11e2"
       }
     },
     {
@@ -3054,7 +3072,7 @@
     {
       "id": "hp_voice_075",
       "kind": "voice",
-      "duration": 1.3965,
+      "duration": 1.0665,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -3066,33 +3084,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.3900000000000001,
+            "end": 1.06,
             "text": "Ghé nghỉ chân đã."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.3900000000000001,
+            "end": 1.06,
             "text": "Come rest your feet."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_075.ogg",
-        "bytes": 7577,
-        "sha256": "5510ac529b1091aa1fa42c5c0cc6e040174ea856f0609acd8724ca86a5864d88"
+        "bytes": 4741,
+        "sha256": "baf79732c25b8b305f294a659d0e7274df3226de624528878db6f6b664636326"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_075.ogg",
-        "bytes": 7577,
-        "sha256": "5510ac529b1091aa1fa42c5c0cc6e040174ea856f0609acd8724ca86a5864d88"
+        "bytes": 4741,
+        "sha256": "baf79732c25b8b305f294a659d0e7274df3226de624528878db6f6b664636326"
       }
     },
     {
       "id": "hp_voice_076",
       "kind": "voice",
-      "duration": 1.8565,
+      "duration": 1.799813,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -3104,33 +3122,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.85,
+            "end": 1.793,
             "text": "Có lước đây, mời ngồi."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.85,
+            "end": 1.793,
             "text": "Water here, come sit down."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_076.ogg",
-        "bytes": 8014,
-        "sha256": "8a598f390dc49d0ef24591144487ca375e81a4ea113edd1ffae3effc76f81be4"
+        "bytes": 7611,
+        "sha256": "f77842713d639a8fb9dd499472e0bf1a06ca9f93e46d5bcdf0dd44458ef4dda2"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_076.ogg",
-        "bytes": 8014,
-        "sha256": "8a598f390dc49d0ef24591144487ca375e81a4ea113edd1ffae3effc76f81be4"
+        "bytes": 7611,
+        "sha256": "f77842713d639a8fb9dd499472e0bf1a06ca9f93e46d5bcdf0dd44458ef4dda2"
       }
     },
     {
       "id": "hp_voice_077",
       "kind": "voice",
-      "duration": 1.3465,
+      "duration": 1.25125,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -3142,33 +3160,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.34,
+            "end": 1.245,
             "text": "Dây câu sẵn rồi."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.34,
+            "end": 1.245,
             "text": "The fishing line's ready."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_077.ogg",
-        "bytes": 5795,
-        "sha256": "12f080c6ee09f0964d95fd1a7ed7cf6385b994e96e2ecc395c164c1dff76644a"
+        "bytes": 5359,
+        "sha256": "883f2ba582b01750cb5674911a66ef3cdc8001c8fc7960bb292f2a402871f7c6"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_077.ogg",
-        "bytes": 5795,
-        "sha256": "12f080c6ee09f0964d95fd1a7ed7cf6385b994e96e2ecc395c164c1dff76644a"
+        "bytes": 5359,
+        "sha256": "883f2ba582b01750cb5674911a66ef3cdc8001c8fc7960bb292f2a402871f7c6"
       }
     },
     {
       "id": "hp_voice_078",
       "kind": "voice",
-      "duration": 1.4465,
+      "duration": 1.1865,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -3180,33 +3198,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.44,
+            "end": 1.18,
             "text": "Chỗ kia khô hơn đấy."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.44,
+            "end": 1.18,
             "text": "That spot is drier."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_078.ogg",
-        "bytes": 6091,
-        "sha256": "1f70eec31625bb424cb079986d79e49a0458f289959e5d6ff953dee86b917bdf"
+        "bytes": 5128,
+        "sha256": "bec3ee7e247db91e17ac6f36480da44da18acb0f4480ebf9491cfbbe22890544"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_078.ogg",
-        "bytes": 6091,
-        "sha256": "1f70eec31625bb424cb079986d79e49a0458f289959e5d6ff953dee86b917bdf"
+        "bytes": 5128,
+        "sha256": "bec3ee7e247db91e17ac6f36480da44da18acb0f4480ebf9491cfbbe22890544"
       }
     },
     {
       "id": "hp_voice_079",
       "kind": "voice",
-      "duration": 1.4465,
+      "duration": 1.538604,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -3218,33 +3236,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.44,
+            "end": 1.532,
             "text": "Nghe đàn một tí nhá."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.44,
+            "end": 1.532,
             "text": "Stay for a little tune."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_079.ogg",
-        "bytes": 6482,
-        "sha256": "e2d77b1902622c643338f5bd6bab4c3e649b43691a6f60978c3487574d6c5c64"
+        "bytes": 6344,
+        "sha256": "f4a5096797cbca57662e98b1b220a48a8ca397fb3d1c5e98d51fa12da29d4ca1"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_079.ogg",
-        "bytes": 6482,
-        "sha256": "e2d77b1902622c643338f5bd6bab4c3e649b43691a6f60978c3487574d6c5c64"
+        "bytes": 6344,
+        "sha256": "f4a5096797cbca57662e98b1b220a48a8ca397fb3d1c5e98d51fa12da29d4ca1"
       }
     },
     {
       "id": "hp_voice_080",
       "kind": "voice",
-      "duration": 2.1965,
+      "duration": 1.721458,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -3256,33 +3274,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.19,
+            "end": 1.715,
             "text": "Ngồi nghỉ, nghe đàn nhá."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.19,
+            "end": 1.715,
             "text": "Rest and listen to a tune."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_080.ogg",
-        "bytes": 9546,
-        "sha256": "7f661d5a1f3a5522bdd6c2b0f30de301219a1bec2d1deb027fcedc0cbce5e26d"
+        "bytes": 7325,
+        "sha256": "eee969b94f4db66b97a6ef251674a24cabef20eacf22bd299e368c4bfed407cc"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_080.ogg",
-        "bytes": 9546,
-        "sha256": "7f661d5a1f3a5522bdd6c2b0f30de301219a1bec2d1deb027fcedc0cbce5e26d"
+        "bytes": 7325,
+        "sha256": "eee969b94f4db66b97a6ef251674a24cabef20eacf22bd299e368c4bfed407cc"
       }
     },
     {
       "id": "hp_voice_081",
       "kind": "voice",
-      "duration": 1.3965,
+      "duration": 1.1265,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -3294,33 +3312,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.3900000000000001,
+            "end": 1.12,
             "text": "Xe về ga đây."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.3900000000000001,
+            "end": 1.12,
             "text": "Ride to the station here."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_081.ogg",
-        "bytes": 5934,
-        "sha256": "3778f0b170a05c6962127260605a85fe7d9bb4d59bf360caf0aebea26a37c172"
+        "bytes": 4826,
+        "sha256": "9d4500305a4f7b15b6608ccfa1ce270f69b25fc5edd76613d0fe3f52dd2197da"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_081.ogg",
-        "bytes": 5934,
-        "sha256": "3778f0b170a05c6962127260605a85fe7d9bb4d59bf360caf0aebea26a37c172"
+        "bytes": 4826,
+        "sha256": "9d4500305a4f7b15b6608ccfa1ce270f69b25fc5edd76613d0fe3f52dd2197da"
       }
     },
     {
       "id": "hp_voice_082",
       "kind": "voice",
-      "duration": 2.2165,
+      "duration": 2.370021,
       "channels": 1,
       "loop": false,
       "group": "hawker",
@@ -3332,37 +3350,37 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.3599999999999999,
+            "end": 1.19,
             "text": "Về ga à?"
           },
           {
-            "start": 1.3599999999999999,
-            "end": 2.21,
+            "start": 1.19,
+            "end": 2.364,
             "text": "Xe sẵn đây."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.3599999999999999,
+            "end": 1.19,
             "text": "Station?"
           },
           {
-            "start": 1.3599999999999999,
-            "end": 2.21,
+            "start": 1.19,
+            "end": 2.364,
             "text": "My ride is ready."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_082.ogg",
-        "bytes": 9590,
-        "sha256": "ef11e1d1cedcf96c4ec1012fa496547a0d38b4edd4ef66846a2f896914afc266"
+        "bytes": 9702,
+        "sha256": "a9e8e64ca304364f71c5a615fe0ccd89060bf34d3aafbf6f72c5c594e2f4f2cd"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_082.ogg",
-        "bytes": 9590,
-        "sha256": "ef11e1d1cedcf96c4ec1012fa496547a0d38b4edd4ef66846a2f896914afc266"
+        "bytes": 9702,
+        "sha256": "a9e8e64ca304364f71c5a615fe0ccd89060bf34d3aafbf6f72c5c594e2f4f2cd"
       }
     },
     {
@@ -3444,7 +3462,7 @@
     {
       "id": "hp_voice_085",
       "kind": "voice",
-      "duration": 1.0265,
+      "duration": 1.0765,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3456,33 +3474,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.02,
+            "end": 1.07,
             "text": "Lắng lên rồi."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.02,
+            "end": 1.07,
             "text": "The sun's out."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_085.ogg",
-        "bytes": 4378,
-        "sha256": "b1af04e8ad83ee8abbab148a70c31694476ae020faa54017ed1fc2314514c522"
+        "bytes": 4556,
+        "sha256": "5b914c207800cfe02d4d48d6a59d67b53699b7587f5362acf733f6eab7216b69"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_085.ogg",
-        "bytes": 4378,
-        "sha256": "b1af04e8ad83ee8abbab148a70c31694476ae020faa54017ed1fc2314514c522"
+        "bytes": 4556,
+        "sha256": "5b914c207800cfe02d4d48d6a59d67b53699b7587f5362acf733f6eab7216b69"
       }
     },
     {
       "id": "hp_voice_086",
       "kind": "voice",
-      "duration": 1.1065,
+      "duration": 1.3135,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3494,27 +3512,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.1,
+            "end": 1.307,
             "text": "Hửng rồi nhể."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.1,
+            "end": 1.307,
             "text": "It's clearing up."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_086.ogg",
-        "bytes": 4786,
-        "sha256": "eb743d63ed4b60660ce41fc49e74cd824c12153a4c31ff1c5c6565a187027aca"
+        "bytes": 5446,
+        "sha256": "81e21f2ff6f1c7ebd199d95d052e8f904a3cacb2b6fa070ad6f8eaf5829a5376"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_086.ogg",
-        "bytes": 4786,
-        "sha256": "eb743d63ed4b60660ce41fc49e74cd824c12153a4c31ff1c5c6565a187027aca"
+        "bytes": 5446,
+        "sha256": "81e21f2ff6f1c7ebd199d95d052e8f904a3cacb2b6fa070ad6f8eaf5829a5376"
       }
     },
     {
@@ -3596,7 +3614,7 @@
     {
       "id": "hp_voice_089",
       "kind": "voice",
-      "duration": 1.2565,
+      "duration": 1.14675,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3608,33 +3626,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.25,
+            "end": 1.14,
             "text": "Sương dày thế."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.25,
+            "end": 1.14,
             "text": "Such thick fog."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_089.ogg",
-        "bytes": 5465,
-        "sha256": "d9041e4d870f38ce6d65eb097048472041d1ba91259e4110a8d1161001284c43"
+        "bytes": 4913,
+        "sha256": "c4e2aa1bf57a07432e21b93f524b8be99da782ffd3b63ffe37a8ab631151eaa9"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_089.ogg",
-        "bytes": 5465,
-        "sha256": "d9041e4d870f38ce6d65eb097048472041d1ba91259e4110a8d1161001284c43"
+        "bytes": 4913,
+        "sha256": "c4e2aa1bf57a07432e21b93f524b8be99da782ffd3b63ffe37a8ab631151eaa9"
       }
     },
     {
       "id": "hp_voice_090",
       "kind": "voice",
-      "duration": 1.0065,
+      "duration": 1.172875,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3646,33 +3664,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1,
+            "end": 1.166,
             "text": "Thấy đường không đấy?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1,
+            "end": 1.166,
             "text": "Can you see the road?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_090.ogg",
-        "bytes": 4581,
-        "sha256": "603cf8a1a3241702d120ea2a92ad05caa19c1db3e1bea474e5f9230854154953"
+        "bytes": 5018,
+        "sha256": "5049113de48c4fc482b89a35a04d4a4c24ec3deb760cb0563e2c8d1d3ff31811"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_090.ogg",
-        "bytes": 4581,
-        "sha256": "603cf8a1a3241702d120ea2a92ad05caa19c1db3e1bea474e5f9230854154953"
+        "bytes": 5018,
+        "sha256": "5049113de48c4fc482b89a35a04d4a4c24ec3deb760cb0563e2c8d1d3ff31811"
       }
     },
     {
       "id": "hp_voice_091",
       "kind": "voice",
-      "duration": 0.8065,
+      "duration": 1.116146,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3684,33 +3702,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.8,
+            "end": 1.11,
             "text": "Nạnh quá."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.8,
+            "end": 1.11,
             "text": "So cold."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_091.ogg",
-        "bytes": 3519,
-        "sha256": "6ddf48f4e7f6b882927e6cc3499b933ac4e937379ad1f83e483b1bbfe7adc3f3"
+        "bytes": 4642,
+        "sha256": "41af83b01a591a0fd25166ad48427c9c6a95d3bf79007bf5459142e9494faa77"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_091.ogg",
-        "bytes": 3519,
-        "sha256": "6ddf48f4e7f6b882927e6cc3499b933ac4e937379ad1f83e483b1bbfe7adc3f3"
+        "bytes": 4642,
+        "sha256": "41af83b01a591a0fd25166ad48427c9c6a95d3bf79007bf5459142e9494faa77"
       }
     },
     {
       "id": "hp_voice_092",
       "kind": "voice",
-      "duration": 1.2465,
+      "duration": 1.225125,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3722,33 +3740,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.24,
+            "end": 1.219,
             "text": "Có mang áo không?"
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.24,
+            "end": 1.219,
             "text": "Did you bring a jacket?"
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_092.ogg",
-        "bytes": 5318,
-        "sha256": "b537bd9092c652c52f89e6e93e34251c13a594331a569d733dafb080371d4e9e"
+        "bytes": 5077,
+        "sha256": "19b70573f50c3b62a8e74346f3009121480486e0328ea045de64843d42b750fc"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_092.ogg",
-        "bytes": 5318,
-        "sha256": "b537bd9092c652c52f89e6e93e34251c13a594331a569d733dafb080371d4e9e"
+        "bytes": 5077,
+        "sha256": "19b70573f50c3b62a8e74346f3009121480486e0328ea045de64843d42b750fc"
       }
     },
     {
       "id": "hp_voice_093",
       "kind": "voice",
-      "duration": 0.8065,
+      "duration": 0.7665,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3760,33 +3778,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 0.8,
+            "end": 0.76,
             "text": "Nóng nhể."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 0.8,
+            "end": 0.76,
             "text": "Hot, isn't it."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_093.ogg",
-        "bytes": 3648,
-        "sha256": "aa443376995da3f3f2b0c7817b5607dfb7e56cfd51e8f7fd7d97cec4b8957653"
+        "bytes": 3369,
+        "sha256": "b5b5b39cb57cc43dd7f7f1de63fca53e2618b2380c4dc2c5f78bccdc73805f4f"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_093.ogg",
-        "bytes": 3648,
-        "sha256": "aa443376995da3f3f2b0c7817b5607dfb7e56cfd51e8f7fd7d97cec4b8957653"
+        "bytes": 3369,
+        "sha256": "b5b5b39cb57cc43dd7f7f1de63fca53e2618b2380c4dc2c5f78bccdc73805f4f"
       }
     },
     {
       "id": "hp_voice_094",
       "kind": "voice",
-      "duration": 2.1965,
+      "duration": 2.113292,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3798,33 +3816,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.19,
+            "end": 2.107,
             "text": "Oi quá, nghỉ một nát đã."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.19,
+            "end": 2.107,
             "text": "So muggy, let me rest."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_094.ogg",
-        "bytes": 9455,
-        "sha256": "eef192ca7ed6732a49fad3545cf3f734bb816fd162e7309fec0b4dcd3fb51d38"
+        "bytes": 8930,
+        "sha256": "4f5d5b3327bc6755ff3454d9fee915137cc2a581d10ae285543995fd1a004175"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_094.ogg",
-        "bytes": 9455,
-        "sha256": "eef192ca7ed6732a49fad3545cf3f734bb816fd162e7309fec0b4dcd3fb51d38"
+        "bytes": 8930,
+        "sha256": "4f5d5b3327bc6755ff3454d9fee915137cc2a581d10ae285543995fd1a004175"
       }
     },
     {
       "id": "hp_voice_095",
       "kind": "voice",
-      "duration": 1.3765,
+      "duration": 1.1865,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3836,33 +3854,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.37,
+            "end": 1.18,
             "text": "Phố nên đèn rồi."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.37,
+            "end": 1.18,
             "text": "The streetlights are on."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_095.ogg",
-        "bytes": 5846,
-        "sha256": "f93f41c6b018c1a7a9357f60d7b4f83c6c511c133f4c93ad6cd1767e6a761074"
+        "bytes": 5050,
+        "sha256": "9a5cf062f344b8b54ba3e460280338ae30f9efaeac66aa7206fc05effa3c9e67"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_095.ogg",
-        "bytes": 5846,
-        "sha256": "f93f41c6b018c1a7a9357f60d7b4f83c6c511c133f4c93ad6cd1767e6a761074"
+        "bytes": 5050,
+        "sha256": "9a5cf062f344b8b54ba3e460280338ae30f9efaeac66aa7206fc05effa3c9e67"
       }
     },
     {
       "id": "hp_voice_096",
       "kind": "voice",
-      "duration": 1.4265,
+      "duration": 1.434104,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3874,27 +3892,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.42,
+            "end": 1.428,
             "text": "Sáng đèn rồi nhể."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.42,
+            "end": 1.428,
             "text": "The lights are on now."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_096.ogg",
-        "bytes": 6121,
-        "sha256": "bb17a3e6a5996a34db2aa8a29e332972fa8415ad556763c8fe001f689688abbc"
+        "bytes": 6105,
+        "sha256": "ee7e999b8f3d068adb6b3b30395908ee64983711788b6889eb3f82fc95c89185"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_096.ogg",
-        "bytes": 6121,
-        "sha256": "bb17a3e6a5996a34db2aa8a29e332972fa8415ad556763c8fe001f689688abbc"
+        "bytes": 6105,
+        "sha256": "ee7e999b8f3d068adb6b3b30395908ee64983711788b6889eb3f82fc95c89185"
       }
     },
     {
@@ -3976,7 +3994,7 @@
     {
       "id": "hp_voice_099",
       "kind": "voice",
-      "duration": 2.0065,
+      "duration": 2.175542,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -3988,33 +4006,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2,
+            "end": 2.169,
             "text": "Ngớt rồi, dưng mà vẫn trơn."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2,
+            "end": 2.169,
             "text": "Easing off, but still slippery."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_099.ogg",
-        "bytes": 8352,
-        "sha256": "833c67e70d9eac4188bffe69a6a140f04712f8eabb9fd6fc4c9eaad32a189636"
+        "bytes": 9061,
+        "sha256": "c2925e90ff07e87a9877aa38fb81e3fb3ba72fc9a3589c6cbe27d684019a470f"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_099.ogg",
-        "bytes": 8352,
-        "sha256": "833c67e70d9eac4188bffe69a6a140f04712f8eabb9fd6fc4c9eaad32a189636"
+        "bytes": 9061,
+        "sha256": "c2925e90ff07e87a9877aa38fb81e3fb3ba72fc9a3589c6cbe27d684019a470f"
       }
     },
     {
       "id": "hp_voice_100",
       "kind": "voice",
-      "duration": 2.2265,
+      "duration": 2.392271,
       "channels": 1,
       "loop": false,
       "group": "weather",
@@ -4026,27 +4044,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.22,
+            "end": 2.386,
             "text": "Tạnh rồi, đường còn ướt đấy."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.22,
+            "end": 2.386,
             "text": "Rain's stopped, the road's still wet."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_100.ogg",
-        "bytes": 9137,
-        "sha256": "022be613f920fae221fbcaee518d59835ade2578a303575648fca764ccf03067"
+        "bytes": 10297,
+        "sha256": "59657da6e0e7833ee9b1b5860eb52a4ed360fe5c95775cdb1c95d0fed7c2c5ba"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_100.ogg",
-        "bytes": 9137,
-        "sha256": "022be613f920fae221fbcaee518d59835ade2578a303575648fca764ccf03067"
+        "bytes": 10297,
+        "sha256": "59657da6e0e7833ee9b1b5860eb52a4ed360fe5c95775cdb1c95d0fed7c2c5ba"
       }
     },
     {
@@ -4128,7 +4146,7 @@
     {
       "id": "hp_voice_103",
       "kind": "voice",
-      "duration": 3.2265,
+      "duration": 3.226563,
       "channels": 1,
       "loop": false,
       "group": "task",
@@ -4140,11 +4158,11 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.69,
+            "end": 1.54,
             "text": "Giúp tôi một chuyến nhá?"
           },
           {
-            "start": 1.69,
+            "start": 1.54,
             "end": 3.22,
             "text": "Mang gói này tới điểm hẹn."
           }
@@ -4152,11 +4170,11 @@
         "en": [
           {
             "start": 0,
-            "end": 1.69,
+            "end": 1.54,
             "text": "Help me with a delivery?"
           },
           {
-            "start": 1.69,
+            "start": 1.54,
             "end": 3.22,
             "text": "Take this parcel to the meeting point."
           }
@@ -4164,19 +4182,19 @@
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_103.ogg",
-        "bytes": 13718,
-        "sha256": "2a13d95e0ee11d3e20f43e5e5cb0ada53a05cc2ba4e34ba65532d6a82ff290bd"
+        "bytes": 13407,
+        "sha256": "70ac50bd2f64b612b1ffe6f9b3a83e5849391ebdfe331a6ba34f88a44533a61e"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_103.ogg",
-        "bytes": 13718,
-        "sha256": "2a13d95e0ee11d3e20f43e5e5cb0ada53a05cc2ba4e34ba65532d6a82ff290bd"
+        "bytes": 13407,
+        "sha256": "70ac50bd2f64b612b1ffe6f9b3a83e5849391ebdfe331a6ba34f88a44533a61e"
       }
     },
     {
       "id": "hp_voice_104",
       "kind": "voice",
-      "duration": 2.2965,
+      "duration": 2.191667,
       "channels": 1,
       "loop": false,
       "group": "task",
@@ -4188,33 +4206,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.29,
+            "end": 2.185,
             "text": "Nhờ bạn giao gói này tới điểm hẹn nhá."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.29,
+            "end": 2.185,
             "text": "Please take this parcel to the meeting point."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_104.ogg",
-        "bytes": 10172,
-        "sha256": "8ff059f3cebba58540b4dc58ba0de35d08d28daee2c62cd954cf91b50efc697a"
+        "bytes": 9397,
+        "sha256": "981b5291f627fa0915ebe1118771f029b81767be0f0a8bb088ea8bc1c6e76758"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_104.ogg",
-        "bytes": 10172,
-        "sha256": "8ff059f3cebba58540b4dc58ba0de35d08d28daee2c62cd954cf91b50efc697a"
+        "bytes": 9397,
+        "sha256": "981b5291f627fa0915ebe1118771f029b81767be0f0a8bb088ea8bc1c6e76758"
       }
     },
     {
       "id": "hp_voice_105",
       "kind": "voice",
-      "duration": 1.9165,
+      "duration": 2.0565,
       "channels": 1,
       "loop": false,
       "group": "task",
@@ -4226,33 +4244,33 @@
         "vi": [
           {
             "start": 0,
-            "end": 1.9100000000000001,
+            "end": 2.05,
             "text": "Đúng hàng rồi, cảm ơn bạn nhá."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 1.9100000000000001,
+            "end": 2.05,
             "text": "That's the right parcel, thank you."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_105.ogg",
-        "bytes": 8372,
-        "sha256": "43790e1f0db574996a8dbe3aecf458dea78fb0f6d3af0bb9bc8dafebeabba17f"
+        "bytes": 8808,
+        "sha256": "80d440d357ac967076bf123d43e1f0a800f40a7dff67bb78be091a01c7de3990"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_105.ogg",
-        "bytes": 8372,
-        "sha256": "43790e1f0db574996a8dbe3aecf458dea78fb0f6d3af0bb9bc8dafebeabba17f"
+        "bytes": 8808,
+        "sha256": "80d440d357ac967076bf123d43e1f0a800f40a7dff67bb78be091a01c7de3990"
       }
     },
     {
       "id": "hp_voice_106",
       "kind": "voice",
-      "duration": 2.0965,
+      "duration": 2.217771,
       "channels": 1,
       "loop": false,
       "group": "task",
@@ -4264,27 +4282,27 @@
         "vi": [
           {
             "start": 0,
-            "end": 2.09,
+            "end": 2.211,
             "text": "Tôi nhận đủ rồi, cảm ơn nhiều."
           }
         ],
         "en": [
           {
             "start": 0,
-            "end": 2.09,
+            "end": 2.211,
             "text": "I've got everything, thank you."
           }
         ]
       },
       "full": {
         "path": "assets/audio/voice/hp_voice_106.ogg",
-        "bytes": 9185,
-        "sha256": "4a63ce5058f526ae9e5e8e5f491b2161ed0006cfdf133cbaed45bc2a24a2af97"
+        "bytes": 9448,
+        "sha256": "7c8c8b639f799d3d73d664aa8d79c7eae3d31e2f2d4540200d5bd6f04ee939fd"
       },
       "lite": {
         "path": "assets_lite/audio/voice/hp_voice_106.ogg",
-        "bytes": 9185,
-        "sha256": "4a63ce5058f526ae9e5e8e5f491b2161ed0006cfdf133cbaed45bc2a24a2af97"
+        "bytes": 9448,
+        "sha256": "7c8c8b639f799d3d73d664aa8d79c7eae3d31e2f2d4540200d5bd6f04ee939fd"
       }
     },
     {
@@ -7188,17 +7206,5 @@
         "sha256": "447ecdcdaca2d2e0d9165a461b05aaa28fd4bf82d678d2311cb745d9e974e804"
       }
     }
-  ],
-  "approvedKinds": [
-    "voice",
-    "music",
-    "sfx",
-    "ambience"
-  ],
-  "enabledKinds": [
-    "voice",
-    "music",
-    "sfx",
-    "ambience"
   ]
 }
