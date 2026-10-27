@@ -603,13 +603,24 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
         }
       }
       if (audioManifest?.production === true) {
+        const audio=[];
         for (const entry of audioManifest.entries || []) for (const variant of ['full', 'lite']) {
           const meta = entry[variant], e = aTree.get(meta?.path);
           if (!meta || !e) { errors.push(`Audio ${meta?.path || variant} thiếu ở ASSETS_SHA ${aSha}`); continue; }
           if (e.size !== meta.bytes) { errors.push(`Audio size mismatch: ${meta.path}`); continue; }
-          const content = gitRun(repo, ['cat-file', 'blob', e.oid]);
-          if (createHash('sha256').update(content).digest('hex') !== meta.sha256) { errors.push(`Audio hash mismatch: ${meta.path}`); continue; }
-          glbs.push({ path: meta.path, oid: e.oid, size: e.size, kind: 'audio' });
+          audio.push({...meta,oid:e.oid,size:e.size,kind:'audio'});
+        }
+        // Read the 422 small audio blobs once, retaining verified bytes for output.
+        // Per-file git startups dominate release/Pages QA time on Windows.
+        if(audio.length){
+          const blobs=gitRun(repo,['cat-file','--batch'],{input:audio.map(e=>`${e.oid}\n`).join('')});let offset=0;
+          for(const e of audio){
+            const end=blobs.indexOf(10,offset),header=blobs.subarray(offset,end).toString(),match=header.match(/^([0-9a-f]+) blob (\d+)$/);
+            if(!match||match[1]!==e.oid||+match[2]!==e.size){errors.push(`Audio blob header mismatch: ${e.path}`);break;}
+            e.content=blobs.subarray(end+1,end+1+e.size);offset=end+e.size+2;
+            if(createHash('sha256').update(e.content).digest('hex')!==e.sha256){errors.push(`Audio hash mismatch: ${e.path}`);continue;}
+            glbs.push(e);
+          }
         }
       }
     }
@@ -752,7 +763,13 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
     try { fs.rmSync(out, { recursive: true, force: true }); }
     catch (e) { throw new Error(`Không xoá được bản cũ ${out} (${e.code}) — tắt chương trình đang dùng thư mục này (vd. http.server chạy trong dist; dùng: python -m http.server <cổng> --directory <dist>) rồi chạy lại. Bản mới nằm ở ${tmp}.`); }
   }
-  fs.renameSync(tmp, out);
+  // Windows scanner/indexer handles can briefly hold a newly written directory.
+  // Keep atomic publication and retry only transient sharing failures.
+  for(let attempt=0;;attempt++){
+    try{fs.renameSync(tmp,out);break;}
+    catch(error){if(process.platform!=='win32'||!['EPERM','EBUSY','EACCES'].includes(error.code)||attempt>=5)throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,100*2**attempt);}
+  }
   fs.rmSync(path.join(out, '.hpw_pages_tmp'));
   const summary = summarize(p.plan);
   fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, partBytes: p.partBytes, split: p.split, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));

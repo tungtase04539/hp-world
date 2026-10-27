@@ -131,6 +131,15 @@ try { execFileSync('git', ['-C', ROOT, 'cat-file', '-e', parseAssetsSha(assetsJs
 test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD', { skip: !haveAssets && 'thiếu ASSETS_SHA ở local (git fetch origin assets-storage)' }, () => {
   const p = planBuild({ repo: ROOT, commit: 'HEAD', manifest: MANIFEST });
   assert.deepEqual(p.errors, []);
+  const audioManifest=JSON.parse(fs.readFileSync(path.join(ROOT,'content/audio/manifest.json'),'utf8'));
+  const recordings=p.plan.filter(e=>e.kind==='audio');
+  assert.equal(recordings.length,audioManifest.production?audioManifest.entries.length*2:0);
+  for(const entry of audioManifest.entries)for(const variant of ['full','lite']){
+    if(!audioManifest.production)continue;
+    const meta=entry[variant],file=recordings.find(e=>e.path===meta.path);
+    assert.ok(file,meta.path);assert.equal(file.size,meta.bytes);
+    assert.equal(createHash('sha256').update(file.content).digest('hex'),meta.sha256);
+  }
   const releasedIndex = p.plan.find(e => e.path === 'index.html').content;
   assert.match(releasedIndex, /https:\/\/haiphong3d\.legendarytvst-d1d\.workers\.dev\//);
   assert.doesNotMatch(releasedIndex, /https:\/\/phocang\.app/);

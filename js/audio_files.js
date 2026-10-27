@@ -33,7 +33,7 @@ export class FileAudio {
       for (const work of this.pending.values()) work.controller.abort();
       for (const source of [...this.sources]) { source.stop(); source.onended?.(); }
       this.loops.clear();
-      for (const deck of this.decks) { if (this.hidden) deck.el.pause(); else deck.el.play().catch(() => {}); }
+      for (const deck of this.decks) { if (this.hidden || this.settings.muted || !this.settings.music) deck.el.pause(); else deck.el.play().catch(() => {}); }
       if (this.hidden) { this.cache.clear(); this.pcm = 0; this.encoded = 0; ctx.suspend?.().catch(() => {}); } else ctx.resume?.().catch(() => {});
     };
     globalThis.document?.addEventListener('visibilitychange', this.visibility);
@@ -229,7 +229,7 @@ export class FileAudio {
   }
   complete() {
     this.task = false;
-    if (this.speaking) { this.stingerPending = true; return; }
+    if (this.speaking || this.ducking) { this.stingerPending = true; return; }
     if (this.clock() < this.nextStinger) return;
     this.nextStinger = this.clock()+3;
     const entry = this.entries.find(v => v.id === 'music-complete');

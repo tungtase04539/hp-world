@@ -138,11 +138,11 @@ export function createQuanApp(){
      if(d.id==='banh_da_cua'&&ctx.game?.openFoodMinigame&&ctx.game.tourQuest!=='story.5.2'){
       ctx.close?.();ctx.game.openFoodMinigame(async won=>{if(!won)return;const body={requestId:crypto.randomUUID(),kind:'cook',quantity:1};
        if(pendingKey)try{localStorage.setItem(pendingKey,JSON.stringify(body));}catch{return;}
-       const r=await call(body);if(r.ok){ctx.game?.resident?.signal('quan:cooked');if(pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Bánh đa cua đã nấu xong.','Crab noodles are ready.')});}
+       const r=await call(body);if(r.ok){void audioEvent('quest.complete');ctx.game?.resident?.signal('quan:cooked');if(pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Bánh đa cua đã nấu xong.','Crab noodles are ready.')});}
        else{if(!['network','offline'].includes(r.error)&&pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:['network','offline'].includes(r.error)?tr('Mạng chập chờn. Mở Quán để gửi lại cùng lượt.','Connection uncertain. Open the stall app to retry the same request.'):message(r.error)});}
       });return;
      }
-     const stage=e('div',null,card,'quan-cook');e('p',tr('Nhẹ tay nhé: rửa rau → nêm nước → dọn bát.','Prepare: wash herbs → season broth → serve.'),stage);let i=0;const steps=[tr('Rửa rau','Wash herbs'),tr('Nêm nước','Season broth'),tr('Dọn bát','Serve')];const next=button(stage,steps[0],()=>{i++;if(i<steps.length)next.textContent=steps[i];else{stage.remove();act('cook',{quantity:1});}});next.dataset.coach='quan.prepare';
+     const stage=e('div',null,card,'quan-cook');e('p',tr('Nhẹ tay nhé: rửa rau → nêm nước → dọn bát.','Prepare: wash herbs → season broth → serve.'),stage);let i=0;const steps=[tr('Rửa rau','Wash herbs'),tr('Nêm nước','Season broth'),tr('Dọn bát','Serve')];const next=button(stage,steps[0],()=>{if(i===1)void audioEvent('job.tea.pour');i++;if(i<steps.length)next.textContent=steps[i];else{stage.remove();act('cook',{quantity:1});}});next.dataset.coach='quan.prepare';
     });cookButton.dataset.coach='quan.cook';cookButton.disabled=st.ingredients<1||st.stock>=40;
     button(card,tr('Mời khách NPC','Serve NPC guest'),()=>act('npc'));
     button(card,tr('Cất một phần vào túi','Pack one for later'),()=>act('take'));
