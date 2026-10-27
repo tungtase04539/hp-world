@@ -4,9 +4,12 @@ import path from 'node:path';
 import {capturePhoneNet} from './ov5_net.mjs';
 // Full game/phone, genuine HTTP receipts, independent fixture-funded account.
 export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
- const a=pages[1],peer=pages[0],account=fixture.tokens[1].account.id;
+ const actor=Number(process.env.ONLINE_VERIFY_WALLET_CLIENT||1);
+ assert.ok(Number.isInteger(actor)&&actor>=0&&actor<pages.length);
+ const a=pages[actor],peer=pages[actor===0?1:0],account=fixture.tokens[actor].account.id;
+ const mobile=actor>=2,press=l=>mobile?l.tap():l.click();
  await capturePhoneNet(a);
- const evidence={scope:'Full release 3D game and phone, 2 PC/2 emulated phones present; fixture Auth and 20m capital; no income timing claim',transactions:[]};
+ const evidence={scope:'Full release 3D game and phone, 2 PC/2 emulated phones present; fixture Auth and 20m capital; no income timing claim',client:actor+1,mobile,input:mobile?'touch':'mouse',transactions:[]};
  const save=()=>fs.writeFileSync(path.join(out,'world-wallet.json'),JSON.stringify(evidence,null,2));save();
  for(const p of pages)if(await p.evaluate(()=>!!__hp.interior.active))await p.getByRole('button',{name:'Ra phố',exact:true}).click();
  if(relocate)await relocate([0,1,2,3],{x:40,z:45});
@@ -29,7 +32,7 @@ export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
  await a.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/phone/registry.js')).openPhone('wallet');});
  const root=a.locator('.pc-wallet');await root.locator('article').first().waitFor();
  const click=async(selector,action,item)=>{
-  const [response]=await Promise.all([a.waitForResponse(r=>r.url().endsWith('/v1/economy')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action===action&&r.request().postDataJSON()?.item===item),root.locator(selector).click()]);
+  const [response]=await Promise.all([a.waitForResponse(r=>r.url().endsWith('/v1/economy')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action===action&&r.request().postDataJSON()?.item===item),press(root.locator(selector))]);
   const result=await response.json();assert.equal(response.status(),200,JSON.stringify(result));
   const request=response.request().postDataJSON();
   await a.waitForTimeout(700);
@@ -38,24 +41,24 @@ export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
   save();
  };
  await click('[data-coach="wallet.action.buy.n2_phuong_do"]','buy','n2_phuong_do');
- await root.locator('[data-coach="wallet.owned"]').click();
+ await press(root.locator('[data-coach="wallet.owned"]'));
  await click('[data-coach="wallet.action.equip.n2_phuong_do"]','equip','n2_phuong_do');
  await peer.waitForFunction(async()=>{const {roleplayOf}=await import('/js/shared/roleplay.js');return ov5Looks.some(m=>roleplayOf(new Uint8Array(m.bytes)).outfit===32);});
  evidence.peerReceivedOutfit32=true;
  await a.screenshot({path:path.join(out,'world-wallet-wardrobe.png')});
- await root.locator('[data-coach="wallet.garage"]').click();
+ await press(root.locator('[data-coach="wallet.garage"]'));
  await click('[data-coach="wallet.action.rent.port_car"]','rent','port_car');
  await click('[data-coach="wallet.action.buy.port_bike"]','buy','port_bike');
  for(let tier=1;tier<=3;tier++)await click('[data-coach="wallet.action.upgrade.port_bike"]','upgrade','port_bike');
  const car=root.locator('article').filter({has:a.getByText('Xe dạo cảng',{exact:true})});
- await car.getByRole('button',{name:'Lấy xe',exact:true}).click();
+ await press(car.getByRole('button',{name:'Lấy xe',exact:true}));
  await a.waitForFunction(()=>__hp.vehicles.some(v=>v.economyRights?.owned===false&&v.economyRights.rentUntil));
  const bike=root.locator('article').filter({has:a.getByText('Xe phố',{exact:true})});
- await bike.getByRole('button',{name:'Lấy xe',exact:true}).click();
+ await press(bike.getByRole('button',{name:'Lấy xe',exact:true}));
  await a.waitForFunction(()=>__hp.vehicles.some(v=>v.economyRights?.owned&&v.economyRights.tier===3));
  evidence.spawned=await a.evaluate(()=>__hp.vehicles.filter(v=>v.economyRights).map(v=>({type:v.type,rights:v.economyRights})));
  await a.screenshot({path:path.join(out,'world-wallet-garage.png')});
- await root.locator('[data-coach="wallet.wheel"]').click();
+ await press(root.locator('[data-coach="wallet.wheel"]'));
  assert.match(await root.innerText(),/98%/);assert.match(await root.innerText(),/2%/);assert.match(await root.innerText(),/50/);
  await click('[data-coach="wallet.free-spin"] >> nth=0','spin','phuong');
  await click('[data-coach="wallet.action.spin.bien"]','spin','bien');
