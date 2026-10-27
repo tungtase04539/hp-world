@@ -32,7 +32,9 @@ export async function verifyPhoneApps({pages,out}) {
   const p=await ctx.newPage(),origin=new URL(pages[0].url()).origin;
   await p.goto(origin+'/cam-nang/');
   const dist=process.env.ONLINE_VERIFY_DIST;
-  const asset=fs.readdirSync(dist,{recursive:true}).find(f=>f.endsWith('.bin')&&fs.statSync(path.join(dist,f)).size<1024*1024).replaceAll('\\','/');
+  const candidate=fs.readdirSync(dist,{recursive:true}).find(f=>f.endsWith('.glb')&&fs.statSync(path.join(dist,f)).size>0&&fs.statSync(path.join(dist,f)).size<1024*1024);
+  assert.ok(candidate,'a shipped immutable GLB for the service worker cache');
+  const asset=candidate.replaceAll('\\','/');
   await p.evaluate(async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;});
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
   const url=origin+'/'+asset;

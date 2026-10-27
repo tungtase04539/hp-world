@@ -22,7 +22,7 @@ export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
  await db.query("INSERT INTO game.wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',20000000,$3,$4)",[account,crypto.randomUUID(),Number(latest.balance)+20000000,Number(latest.balance_version)+1]);
  await peer.evaluate(async()=>{
   const registry=await import('/js/phone/registry.js');
-  const remove=registry.registerPhoneApp({id:'ov5-wallet-probe',title:{vi:'QA'},solo:false,mount(host,ctx){window.ov5Net=ctx.net;}});
+  const remove=registry.registerPhoneApp({id:'ov5-wallet-probe',title:{vi:'QA'},icon:'/assets/uikit/icons/quest.svg',solo:false,mount(host,ctx){window.ov5Net=ctx.net;}});
   registry.openPhone('ov5-wallet-probe');registry.closePhone();remove();
   window.ov5Looks=[];ov5Net.social.on('look',m=>ov5Looks.push({netId:m.netId,bytes:Array.from(m.bytes)}));
  });
