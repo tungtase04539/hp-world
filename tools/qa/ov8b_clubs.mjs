@@ -61,8 +61,9 @@ for(const name of names){
  check('touch guest loses network and socket, reloads and rejoins the same shared HQ with three people');
  `+needle);
   code=code.replace('result.unexpectedConsoleErrors=result.consoleErrors.filter(e=>',
-   `result.expectedOfflineTransport=result.consoleErrors.filter(e=>e.phase==='offline-fixture'&&/\\/v1\\//.test(e.url)&&/net::ERR_(INTERNET_DISCONNECTED|CONNECTION_RESET|CONNECTION_REFUSED|EMPTY_RESPONSE|FAILED)/.test(e.error));
+   `result.expectedOfflineTransport=result.consoleErrors.filter(e=>e.phase==='offline-fixture'&&[${JSON.stringify('http://127.0.0.1:'+ports[0])},${JSON.stringify('http://127.0.0.1:'+ports[1])}].includes(new URL(e.url).origin)&&/net::ERR_INTERNET_DISCONNECTED/.test(e.error));
  result.unexpectedConsoleErrors=result.consoleErrors.filter(e=>!result.expectedOfflineTransport.includes(e)&&`);
+  code=code.replace('auth\\/refresh|clubs)$','auth\\/refresh|clubs|interiors)$');
  }
  // The integrated tree assigned distinct migration numbers to HQ/tournaments.
  code=code.replaceAll('206_club_tournaments.sql','207_club_tournaments.sql');
