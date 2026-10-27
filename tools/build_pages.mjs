@@ -35,6 +35,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { collectGlbUrls, parseAssetsSha, parseIpRemoved, parseOversize, parseGlbPartBytes, splitPlan, GLB_PARTS_FILE, liteOf } from './asset_urls.mjs';
 import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
+import { assertProductionState } from './audio_production_gate.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 export function siteNetworkSource(file, src, site) {
@@ -522,23 +523,18 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   if (signBaseline === null) signBaseline = byPath.has(SIGN_BASELINE_PATH) ? JSON.parse(show(SIGN_BASELINE_PATH)) : { files: {} };
   rules.signBaseline = parseSignBaseline(signBaseline);
   const errors = [];
-  // Internal audio pilots stay out of release payloads until independently enabled.
+  // Audio metadata lives on the code branch; approved recordings are copied from
+  // the same pinned storage tree as GLB assets when production is enabled.
+  let audioManifest = null;
   if (byPath.has('content/audio/manifest.json')) {
-    const audio = JSON.parse(show('content/audio/manifest.json'));
-    if (audio.production !== false) errors.push('B3 audio production approval is not enabled');
+    audioManifest = JSON.parse(show('content/audio/manifest.json'));
+    const approval = byPath.has('content/audio/production_approval.json') ? JSON.parse(show('content/audio/production_approval.json')) : null;
+    try { assertProductionState(audioManifest, approval); } catch (e) { errors.push(e.message); }
     for (const e of tree) if (/^(?:assets|assets_lite)\/audio\/.+\.ogg$/.test(e.path)) errors.push(`Audio binary on code branch: ${e.path}`);
     if (byPath.has('js/audio_catalog.js')) {
       const generated = show('js/audio_catalog.js');
-      if (!generated.includes(JSON.stringify(audio))) errors.push('Audio manifest/catalog mismatch; run package_audio');
+      if (!generated.includes(JSON.stringify(audioManifest))) errors.push('Audio manifest/catalog mismatch; run package_audio');
     }
-  }
-
-  // Metadata stays local-pilot-only; heavy recordings belong on assets-storage.
-  if (byPath.has('content/audio/manifest.json')) {
-    const audio = JSON.parse(show('content/audio/manifest.json'));
-    if (audio.production !== false) errors.push('B3 audio production approval is not enabled');
-    for (const e of tree) if (/^(?:assets|assets_lite)\/audio\/.+\.ogg$/.test(e.path)) errors.push('Audio binary on code branch: '+e.path);
-    if (byPath.has('js/audio_catalog.js') && !show('js/audio_catalog.js').includes(JSON.stringify(audio))) errors.push('Audio manifest/catalog mismatch');
   }
 
   // 1. mã nguồn
@@ -606,6 +602,28 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
           glbs.push({ path: p, oid: e.oid, size: e.size, kind: 'glb' });
         }
       }
+      if (audioManifest?.production === true) {
+        const audioEntries = [];
+        for (const entry of audioManifest.entries || []) for (const variant of ['full', 'lite']) {
+          const meta = entry[variant], e = aTree.get(meta?.path);
+          if (!meta || !e) { errors.push(`Audio ${meta?.path || variant} thiếu ở ASSETS_SHA ${aSha}`); continue; }
+          if (e.size !== meta.bytes) { errors.push(`Audio size mismatch: ${meta.path}`); continue; }
+          audioEntries.push({ path: meta.path, oid: e.oid, size: e.size, kind: 'audio', sha256: meta.sha256 });
+        }
+        if (audioEntries.length) {
+          const blobs = gitRun(repo, ['cat-file', '--batch'], { input: audioEntries.map(e => `${e.oid}\n`).join('') });
+          let offset = 0;
+          for (const e of audioEntries) {
+            const end = blobs.indexOf(10, offset), header = blobs.subarray(offset, end).toString();
+            const match = header.match(/^([0-9a-f]+) blob (\d+)$/);
+            if (!match || match[1] !== e.oid || Number(match[2]) !== e.size) { errors.push(`Audio blob header mismatch: ${e.path}`); break; }
+            e.content = blobs.subarray(end + 1, end + 1 + e.size); offset = end + e.size + 2;
+            if (createHash('sha256').update(e.content).digest('hex') !== e.sha256) { errors.push(`Audio hash mismatch: ${e.path}`); continue; }
+            delete e.sha256;
+            glbs.push(e);
+          }
+        }
+      }
     }
   }
   plan.push(...glbs);
@@ -627,7 +645,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const all = new Set(plan.map((e) => e.path));
   const text = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
   for (const e of plan) {
-    if (e.kind === 'glb' || e.kind === 'hlod') continue;
+    if (e.kind === 'glb' || e.kind === 'hlod' || e.kind === 'audio') continue;
     if (e.kind === 'bin') {
       // không gán e.content (buildPages chép blob nguyên byte); lưới nội dung chạy trên latin1 (1 byte = 1 ký tự, không mất
       // byte nào) để chuỗi ASCII lộ trong tệp (siêu dữ liệu tEXt của PNG…) vẫn bị quét khoá / "Google" / C:/Users
