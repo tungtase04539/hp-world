@@ -153,6 +153,7 @@ try{
    await p.screenshot({path:path.join(out,'seven-stamps-reloaded.png')});
   }
  }
+ if(process.env.ONLINE_VERIFY_OPTIONAL_REAL==='1')await (await import('./ov9a2_optional.mjs')).verifyRealOptional({p:games[0].pg,out,fixture});
  assert.ok(journey.every(row=>row.pass),'One or more journey checks failed; see journey-checks.json');
 }catch(e){results.push({failure:e.stack});for(const [i,g] of games.entries()){results[i].lastState=await g.pg.evaluate(()=>({net:window.__hp?.net?.status(),tokens:window.ovTokens,text:document.body.innerText.slice(-5000)})).catch(()=>null);}for(const [i,g] of games.entries())await g.pg.screenshot({path:path.join(out,`failure-${i+1}.png`)}).catch(()=>{});throw e;}
 finally{save();await browser?.close();release();}

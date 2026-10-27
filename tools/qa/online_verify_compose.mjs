@@ -16,7 +16,7 @@ const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'phaseD/qa/online-verify')
 fs.mkdirSync(out,{recursive:true});
 const result={started:new Date().toISOString(),capacity:100,fixtureIdentity:true,checks:{}};
 const port=Number(process.env.ONLINE_VERIFY_PORT_BASE||10920),project=process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify';
-assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)||(port>=12180&&port<=12197)||(port>=12520&&port<=12527)||(port>=12540&&port<=12557)||(port>=13240&&port<=13257)||(port>=13260&&port<=13265)||(port>=13280&&port<=13297)||(port>=13720&&port<=13737)||port===13300),'verification ports must stay in an assigned loopback verification range');
+assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)||(port>=12180&&port<=12197)||(port>=12520&&port<=12527)||(port>=12540&&port<=12557)||(port>=13240&&port<=13257)||(port>=13260&&port<=13265)||(port>=13280&&port<=13297)||(port>=13720&&port<=13757)||port===13300),'verification ports must stay in an assigned loopback verification range');
 const compose=path.join(scratch,'compose.json'),clients=[];
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:120000});if(r.status!==0)throw new Error(r.error?.message||r.stderr);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
@@ -79,7 +79,7 @@ try {
  result.browserFixtureFile=path.join(scratch,'browser.json');
  fs.writeFileSync(path.join(out,'compose-interim.json'),JSON.stringify(result,null,2));
  if(process.env.ONLINE_VERIFY_BROWSER==='1'){
-  const r=spawnSync(process.execPath,['tools/qa/online_verify_browser.mjs',path.join(scratch,'browser.json')],{env:process.env,stdio:'inherit',windowsHide:true,timeout:process.env.ONLINE_VERIFY_TOUR==='1'?2700000:300000});
+  const r=spawnSync(process.execPath,['tools/qa/online_verify_browser.mjs',path.join(scratch,'browser.json')],{env:process.env,stdio:'inherit',windowsHide:true,timeout:process.env.ONLINE_VERIFY_TOUR==='1'?2700000:process.env.ONLINE_VERIFY_OPTIONAL_REAL==='1'?1800000:300000});
   result.browserProcess={pid:r.pid,status:r.status,signal:r.signal,error:r.error?.message,finished:new Date().toISOString()};
   assert.equal(r.status,0,'browser verification failed');
  }
