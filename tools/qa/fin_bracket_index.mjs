@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+const out='C:/Users/Admin/hp-world-work/phaseD/qa/fin-bracket';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const names=fs.readdirSync(out).filter(f=>f.endsWith('.png'));if(fs.existsSync(path.join(out,'relay')))names.push(...fs.readdirSync(path.join(out,'relay')).filter(f=>f.endsWith('.png')).map(f=>'relay/'+f));
+const shots=names.sort().map(name=>{const bytes=fs.readFileSync(path.join(out,name));return {name,width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20),sha256:createHash('sha256').update(bytes).digest('hex')};});
+const attempts=fs.readdirSync(out,{withFileTypes:true}).filter(d=>d.isDirectory()&&d.name.startsWith('attempt-')).map(d=>d.name);
+const report=path.join(out,'../FIN-BRACKET_REPORT.md'),status=fs.existsSync(report)?fs.readFileSync(report,'utf8').trim().split(/\r?\n/).at(-1):'Đang nghiệm thu';
+fs.writeFileSync(path.join(out,'screens.json'),JSON.stringify(shots,null,2));
+fs.writeFileSync(path.join(out,'index.html'),`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIN-BRACKET — 27/10/2026</title><style>body{margin:24px;font:16px system-ui;background:#092a2e;color:#fff3db}a{color:#ffd178}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}figure{margin:0}img{width:100%;max-height:650px;object-fit:contain}</style><h1>Giải Hội — bằng chứng</h1><p>${esc(status)}</p><p><a href="../FIN-BRACKET_REPORT.md">Báo cáo</a> · <a href="browser.json">Chrome</a> · <a href="compose-result.json">Compose</a> · <a href="relay/browser.json">Tiếp sức thật</a> · <a href="relay/compose-result.json">Compose tiếp sức</a> · <a href="ui-contract.json">UI contract</a> · <a href="pg-integration.log">PG17</a> · <a href="gates.json">Hồi quy</a> · <a href="gates-net-retry.json">Chạy lại bộ mạng</a> · <a href="roadprobe-isolated.log">Ca mặt đường riêng</a> · <a href="screens.json">SHA-256 ảnh</a></p><p>Lượt lỗi được giữ riêng: ${attempts.map(a=>`<a href="${esc(a)}/browser.json">${esc(a)}</a>`).join(' · ')}</p><main>${shots.map(s=>`<figure><a href="${esc(s.name)}"><img loading="lazy" src="${esc(s.name)}" alt="${esc(s.name)}"></a><figcaption>${esc(s.name)} · ${s.width}×${s.height}</figcaption></figure>`).join('')}</main></html>`);
+console.log(JSON.stringify({screens:shots.length,index:path.join(out,'index.html')}));

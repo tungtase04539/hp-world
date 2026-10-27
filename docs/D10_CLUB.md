@@ -2,7 +2,21 @@
 
 ## Nghiệm thu HOI-QA 27/10/2026
 
-Bản Hội hiện có **mặt tiền tụ họp ngoài phố**, trang trí bằng đồ đã đổi; chưa có nội thất để vào. Giao hữu có lịch và một Hội đối phương, chưa có chia bảng/nhánh đấu. Người chơi chưa có lệnh giải tán; Hội trưởng phải trao quyền trước khi rời. Xóa Hội trống khi xóa tài khoản là quy trình dữ liệu riêng, không thay thế nút giải tán. Vì vậy không coi D10 đã đáp ứng ba mục này trong yêu cầu mở toàn bộ Hội.
+Báo cáo HOI-QA ban đầu ghi nhận ba khoảng trống: nội thất, nhánh giao đấu và giải tán. FIN-BRACKET bổ sung giải đấu bên dưới; các gói FIN khác sở hữu nội thất và giải tán. Kết quả cũ không thay thế nghiệm thu từng gói mới.
+
+## FIN-BRACKET — giải giao đấu Hội
+
+App Hội → **Giải Hội / Tournaments**. Cán sự trở lên tạo giải cờ tướng, đá cầu hoặc tiếp sức giao hàng; chọn loại trực tiếp hoặc vòng tròn và giờ đóng đăng ký. Mỗi Hội cử một đại diện tự đăng ký bằng tài khoản đã liên kết. Tối đa 16 Hội mỗi bảng. Hạng Tân binh/Thạo nghề/Cao thủ dùng `rankFor` và sàn mùa của Thiên phú §7; hiệu ứng, điểm đã kiếm, phiên bản catalog và bảng được chụp lúc đăng ký. Lên cấp/đổi thiên phú giữa giải không thay luật trận của giải đó. Chủ giải chia nhánh sau giờ đóng; bảng chỉ có một Hội tiếp tục chờ, không nhận cúp miễn trận.
+
+Các cặp được xếp ổn định theo mã đăng ký. Loại trực tiếp có miễn vòng khi số Hội lẻ, hai đội thắng liền nhau gặp ở vòng sau. Vòng tròn dùng vòng quay, mỗi cặp gặp đúng một lần, không có hai trận cùng vòng cho một Hội; thắng 3, hòa 1 điểm. Đồng điểm xét số thắng rồi mã đăng ký ổn định. Mỗi vòng cách 30 phút, trận mới có ít nhất một phút chuẩn bị sau khi tiến nhánh. Lịch, đối thủ, điểm và bảng có trên PC/cảm ứng VI/EN; bàn cờ cuộn ngang trong khung riêng để giữ ô chạm ít nhất 44px.
+
+Cờ và đá cầu chơi qua nút **Chơi trận này tại sân Nhà hát** khi tới đúng sân LIFE. Phòng trận tách biệt, chỉ hai đại diện có thể vào, không NPC/gợi ý/máy đánh hộ. Cờ dùng đồng hồ máy chủ 180 giây, người có hiệu ứng sport.t3 khi đăng ký có 216 giây riêng. Đá cầu chuyền sau 1,6 giây; cửa sổ 240ms hoặc 300ms riêng theo snapshot, hụt nhịp thua. Rời bàn cờ ghi hòa; nhánh loại trực tiếp yêu cầu ván mới. Bàn tự đọc lượt/đồng hồ và có nút đóng, không bị poll Hội phá giữa trận.
+
+Tiếp sức dùng lịch **Tiếp sức giao hàng** có sẵn: đại diện chạy đúng thứ tự Ga → Nhà hát → Quán Hoa, tối đa một chuyến/phút, authority kiểm vị trí mới nhận/epoch/tốc độ. Đây là thể thức giao hàng của D10, mỗi Hội một đại diện, không phải nhiệm vụ bốn vai GROUP. Chỉ hai đại diện đã đăng ký vào lịch trận; chốt sau 20 phút rồi cập nhật nhánh. Nếu bằng điểm thì mở lịch đấu lại. Nút **Cập nhật kết quả thật / tiến nhánh** không nhận số điểm hoặc người thắng từ client; chỉ dùng dữ liệu LIFE/entry đã xác thực. Không có thưởng hoạt động phụ từ các chặng trong giải.
+
+Người vô địch có ít nhất một trận thắng thật nhận danh hiệu gắn tài khoản, có thể dùng trong Đồ hội, cùng tối đa 20 công trạng và 5 điểm Hội. Trần chung với GROUP là 24 công trạng/12 điểm mỗi ngày VN, và không vượt 10 lượt thưởng hoạt động/tuần. Không cấp tiền ví. Một claim bền/đại diện/giải; UUID lặp không nhân thưởng, đổi Hội/rời rồi vào lại không nhận thưởng. Bảng đơn không được thưởng. Xóa tài khoản xóa snapshot/khóa danh tính, FK nullable giữ khung lịch sử và kết quả.
+
+Migration **206**, API lệnh dùng receipt/transaction Hội hiện có: `tournament_create`, `tournament_register`, `tournament_draw`, `tournament_result`, `tournament_claim`. LIFE nhận `matchId` chỉ để chọn phòng authority; không nhận kết quả do client tự khai. QA cục bộ: `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/fin_bracket.sh`; ports12340–12359, Compose production/PG17/CAPACITY100. Test nguồn: `server/test/club_tournaments.test.js`; kết quả cuối và giới hạn ở `phaseD/qa/FIN-BRACKET_REPORT.md` ngoài Git.
 
 HOI-QA sửa tương phản huy hiệu/biển trụ sở, callback nhắc lịch, đích Maps, vòng đời app điện thoại, lỗi đọc mạng và mic503 khóa thao tác, VI/EN và điều kiện các nút theo luật máy chủ. Các chặng đêm nhạc đều ở Nhà hát. Sửa Maps chọn nhánh đường không nối mạng khi lái Quán Hoa → Ga: thử nút gần tương đương, giữ nguyên một chiều và đầu mút chính xác trên đường. Bổ sung kiểm tra Three compileAsync khi vật liệu bị hủy giữa các lần poll; không thay quy tắc điểm/tiền/quyền/vị trí/thời gian.
 

@@ -15,6 +15,7 @@ export function register(app) {
  const identityKey=async(q,id)=>app.has('clubIdentity')?app.get('clubIdentity').key(q,id):(await q.one("SELECT subject FROM identities WHERE account_id=$1 AND provider='google'",[id]))?.subject;
  const points=quest3PublicPoints();
  const clubs=createClubs({db:app.db,now,points,fronts:clubFronts(points),
+  rankSnapshot:async(q,id,discipline)=>{if(!app.has('talents'))throw Object.assign(Error('service_unavailable'),{status:503});const talent=app.get('talents'),s=await talent.stateInTransaction(q,id);return {catalogVersion:s.catalogVersion,nodes:s.nodes,earnedPoints:s.earnedPoints,modifiers:talent.rankModifiers(s,discipline),floor:s.rank[discipline]?.floor||'rookie'};},
   identity:identityKey,wallet:{entry:(...args)=>app.has('clubWallet')?app.get('clubWallet').entry(...args):ledger(...args),contributionBudget:(q,id)=>app.has('clubWallet')&&app.get('clubWallet').contributionBudget?app.get('clubWallet').contributionBudget(q,id):clubContributionBudget(q,id)},
   position:async id=>{
    const s=app.has('sessions')?app.get('sessions').byAccount.get(id):null;

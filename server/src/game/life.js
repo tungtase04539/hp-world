@@ -4,13 +4,14 @@ import { vnHour } from '../../../js/game_time.js';
 import { createEconomy } from './economy.js';
 import {randomUUID} from 'node:crypto';
 const fail=(m,status=409)=>{throw Object.assign(new Error(m),{status});};
-export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seated=()=>true}) {
+export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seated=()=>true,tournaments=()=>null}) {
   const walkers=new Map();
   const debit=createEconomy({db,now}).debitTx;
   const talentParameters=async(q,id,activity,base)=>db.talentHooks?.lifeParameters?db.talentHooks.lifeParameters(q,id,activity,base):base;
   async function chessClock(q,room,id,seat) {
     if(!room.baseClockMs)return;
-    const timing=await talentParameters(q,id,'chess',{clockMs:room.baseClockMs});
+    const frozen=room.tournament?.modifiers?.[id];
+    const timing=frozen?{clockMs:room.baseClockMs*(1+(frozen['sport.clock_pct']||0)/100)}:await talentParameters(q,id,'chess',{clockMs:room.baseClockMs});
     room.game.clock[seat]=timing.clockMs;
   }
   function observe(){
@@ -23,7 +24,8 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
   const achieve=async(q,id,key)=>q.query(`INSERT INTO life_achievements(account_id,achievement) VALUES($1,$2)
     ON CONFLICT(account_id,achievement) DO UPDATE SET value=life_achievements.value+1,updated_at=now()`,[id,key]);
   async function command(id,b) {
-    if(!b||Array.isArray(b)||!['poll','join','leave','drink','move','kick','beat','walk','exercise','resign'].includes(b.action)||!LIFE_POINTS.some(p=>p.id===b.point)||typeof b.requestId!=='string'||!/^[a-z0-9_-]{8,80}$/.test(b.requestId)||Object.keys(b).some(k=>!['action','point','requestId','item','from','to','npc','level','clock'].includes(k)))fail('bad_request',400);
+    if(!b||Array.isArray(b)||!['poll','join','leave','drink','move','kick','beat','walk','exercise','resign'].includes(b.action)||!LIFE_POINTS.some(p=>p.id===b.point)||typeof b.requestId!=='string'||!/^[a-z0-9_-]{8,80}$/.test(b.requestId)||Object.keys(b).some(k=>!['action','point','requestId','item','from','to','npc','level','clock','matchId'].includes(k)))fail('bad_request',400);
+    if(b.matchId!==undefined&&(typeof b.matchId!=='string'||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.matchId)))fail('bad_request',400);
     if(b.npc!==undefined&&typeof b.npc!=='boolean'||b.level!==undefined&&![1,2,3].includes(b.level)||b.clock!==undefined&&![0,180000,300000].includes(b.clock))fail('bad_request',400);
     const point=LIFE_POINTS.find(p=>p.id===b.point);
     return db.tx(async q=>{
@@ -39,12 +41,26 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       const t=now(),pos=position(id);
       if(!near(pos,point,b.action==='walk'?1800:8))fail('come_closer');
       const wantNpc=b.npc===true&&point.kind==='chess';
-      const key=point.id+':'+(pos.channel||1);
+      let binding=null;
+      if(b.matchId){
+        if(!tournaments())fail('service_unavailable',503);
+        const tm=await q.one('SELECT attempt FROM game.club_tournament_matches WHERE id=$1',[b.matchId]);if(!tm)fail('match_missing',404);
+        binding={attempt:tm.attempt};
+        if(b.npc)fail('not_eligible',403);
+        binding=await tournaments().validateLife(q,id,b.matchId,point);
+      }
+      const key=b.matchId?`${point.id}:tournament:${b.matchId}:${binding.attempt}`:point.id+':'+(pos.channel||1);
       let room=(await q.one('SELECT state FROM life_rooms WHERE id=$1',[key]))?.state||{players:[],seen:{},game:null,flight:null,hits:0};
       room.players=room.players.filter(p=>t-(room.seen[p]||0)<30000);
       room.seen=Object.fromEntries(room.players.map(p=>[p,room.seen[p]]));
       // An abandoned opponent forfeits a started online game, without awarding a free win.
-      if(room.game&&!room.game.winner&&room.seats?.some(p=>p&&p!=='npc'&&!room.players.includes(p))){room.game.winner='draw';room.game.reason='abandoned';}
+      if(room.game&&!room.game.winner&&(!room.tournament||room.tournamentStarted)&&room.seats?.some(p=>p&&p!=='npc'&&!room.players.includes(p))){room.game.winner='draw';room.game.reason='abandoned';}
+      if(b.matchId){
+        if(b.action==='join'&&!room.tournament)room.tournament=binding;
+        if(!room.tournament||![room.tournament.a,room.tournament.b].includes(id))fail('entry_required',403);
+        if((room.tournamentWinner||room.tournamentStarted&&room.game?.winner)&&b.action!=='poll')fail('game_over');
+        if(!room.tournamentStarted&&!['join','poll','leave'].includes(b.action))fail('waiting_opponent');
+      }
       if(room.players.includes(id))room.seen[id]=t;
       const p=(await q.one('SELECT state FROM life_progress WHERE account_id=$1',[id]))?.state||{};
       if(point.kind==='chess'&&room.game&&!room.talentMatch)room.talentMatch=randomUUID();
@@ -65,6 +81,11 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
           if(room.seats[1]&&room.seats[1]!=='npc')await chessClock(q,room,room.seats[1],1);
         }else if(point.kind==='chess'&&!room.seats[1]&&room.seats[0]!==id){room.seats[1]=id;room.game.at=t;await chessClock(q,room,id,1);}
         if(point.kind==='shuttle'&&!room.flight){room.flight={at:t,from:1,to:0};room.hits=0;}
+        if(room.tournament&&room.players.length===2&&!room.tournamentStarted){
+          room.players=[room.tournament.a,room.tournament.b];room.seats=[...room.players];room.tournamentStarted=true;
+          if(point.kind==='chess'){room.baseClockMs=180000;room.game=newGame(180000,t);await chessClock(q,room,room.seats[0],0);await chessClock(q,room,room.seats[1],1);}
+          else {room.flight={at:t,from:1,to:0};room.hits=0;}
+        }
       } else if(b.action==='leave') {room.players=room.players.filter(p=>p!==id);delete room.seen[id];if(room.seats?.includes(id)&&room.game&&!room.game.winner){room.game.winner='draw';room.game.reason='left';}}
       else if(b.action==='drink') {
         if(point.kind!=='cafe')fail('wrong_activity');member();if(!seated(id,point.id))fail('sit_first');const item=DRINKS.find(d=>d.id===b.item);if(!item)fail('bad_drink',400);
@@ -82,7 +103,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       }else if(b.action==='kick') {
         if(point.kind!=='shuttle')fail('wrong_activity');member();
         const f=room.flight,n=Math.max(2,room.players.length),index=room.players.indexOf(id);
-        const timing=await talentParameters(q,id,'shuttle',{shuttleWindowMs:240});
+        const frozen=room.tournament?.modifiers?.[id],timing=frozen?{shuttleWindowMs:240*(1+(frozen['sport.shuttle_window_pct']||0)/100)}:await talentParameters(q,id,'shuttle',{shuttleWindowMs:240});
         if(!f||f.to!==index||Math.abs(t-f.at-1600)>timing.shuttleWindowMs)fail('missed');
         room.hits++;room.flight={at:t,from:index,to:(index+1)%n};talentAction=true;
       }else if(b.action==='exercise') {
@@ -109,11 +130,15 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         talentAction=true;
         w.next++;w.at=t;if(w.next===LAP_POINTS.length){if(t-w.start<180000)fail('walk_slowly');await achieve(q,id,'lake_lap');p.walk=null;walkers.delete(id);}else p.walk=w;
       }
-      if(room.game){if(room.seats?.[1])room.game=expire(room.game,t);if(room.game.winner&&!room.rewarded){
+      if(point.kind==='chess'&&room.game){if(room.seats?.[1]&&(!room.tournament||room.tournamentStarted))room.game=expire(room.game,t);if(room.game.winner&&!room.rewarded){
         const winner=room.seats?.[room.game.winner==='red'?0:room.game.winner==='black'?1:-1];
         if(winner&&winner!=='npc')await achieve(q,winner,'garden_chess');room.rewarded=true;
       }}
-      if(point.kind==='shuttle'&&room.flight){const n=Math.max(2,room.players.length);
+      if(room.tournament&&point.kind==='shuttle'&&room.tournamentStarted&&!room.tournamentWinner){
+        if(room.players.length!==2)room.tournamentWinner='draw';
+        else {const receiver=room.players[room.flight.to],frozen=room.tournament.modifiers[receiver],timing={shuttleWindowMs:240*(1+(frozen['sport.shuttle_window_pct']||0)/100)};if(t>room.flight.at+1600+timing.shuttleWindowMs)room.tournamentWinner=room.flight.to===0?'black':'red';}
+      }
+      if(!room.tournament&&point.kind==='shuttle'&&room.flight){const n=Math.max(2,room.players.length);
         if(room.flight.to>=room.players.length&&t>=room.flight.at+1600&&t<room.flight.at+3000){room.flight={at:room.flight.at+1600,from:room.flight.to,to:0};room.hits++;}
         if(t>room.flight.at+1900){room.flight={at:t,from:(room.flight.to+1)%n,to:room.flight.to%n};room.hits=0;room.rallyAwarded=0;}
         const milestones=Math.floor(room.hits/10);
@@ -130,17 +155,18 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
           epoch:Number(pos.epoch)||0,opponentId,cursor:p.talentActivity
         });
       }
+      if(room.tournament&&room.tournamentStarted)await tournaments().recordLife(q,room,point.kind);
       await q.query(`INSERT INTO life_rooms(id,state) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET state=$2,updated_at=now()`,[key,room]);
       await q.query(`INSERT INTO life_progress(account_id,state) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET state=$2,updated_at=now()`,[id,p]);
       const achievements=(await q.query('SELECT achievement,value FROM life_achievements WHERE account_id=$1',[id])).rows;
-      const result={ok:true,serverAt:t,hour:hour(),point:point.id,players:room.players.length,you:room.players.indexOf(id),seat:room.seats?.indexOf(id)??-1,npc:room.seats?.[1]==='npc',game:room.game,flight:room.flight,hits:room.hits,progress:p,achievements};
+      const result={ok:true,serverAt:t,hour:hour(),point:point.id,players:room.players.length,you:room.players.indexOf(id),seat:room.seats?.indexOf(id)??-1,npc:room.seats?.[1]==='npc',game:room.game,tournamentWinner:room.tournamentWinner,flight:room.flight,hits:room.hits,progress:p,achievements};
       if(b.action!=='poll')await q.query('INSERT INTO life_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);
       return result;
     });
   }
   return {command,observe,async erase(q,id){
     walkers.delete(id);
-    await q.query("DELETE FROM life_rooms WHERE state->'players' ? $1::text OR state->'seats' ? $1::text",[id]);
+    await q.query("DELETE FROM life_rooms WHERE state->'players' ? $1::text OR state->'seats' ? $1::text OR state->'tournament'->>'a'=$1 OR state->'tournament'->>'b'=$1",[id]);
     for(const table of ['life_receipts','life_achievements','life_progress'])await q.query(`DELETE FROM ${table} WHERE account_id=$1`,[id]);
   }};
 }

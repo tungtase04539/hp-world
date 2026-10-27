@@ -36,6 +36,7 @@ export function clearClubPending(id,reqId,storage=globalThis.localStorage){
  storage?.removeItem(key(id));memory.delete(id);
 }
 export function clubItemLabel(id,en=false){
+ if(/^tournament-[a-f0-9-]+-title$/.test(id))return en?'Club tournament champion':'Vô địch giải Hội';
  const season=/^season-(\d+)-title$/.exec(id);
  return season?(en?`Season ${season[1]} title`:`Danh hiệu mùa ${season[1]}`):id;
 }
