@@ -1,6 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoadProbe } from '../../js/roadprobe.js';
+import fs from 'node:fs';
+
+test('published hole geometry remains bit-exact after hoisting segment math and hash salts', () => {
+  const golden = JSON.parse(fs.readFileSync(new URL('./fixtures/roadprobe_geometry.json', import.meta.url), 'utf8'));
+  for (const cell of [4, 8, 16, 32]) {
+    const probe = createRoadProbe(golden.roads, { cell });
+    for (const region of golden.regions) {
+      const holes = [];
+      assert.equal(probe.potholesNear(region.x, region.z, region.r, holes), region.holes.length);
+      assert.deepEqual(holes, region.holes);
+      assert.deepEqual(holes.map(hole => probe.pothole(hole.x, hole.z)), region.depths);
+    }
+  }
+});
 
 test('nearest keeps row-major cell priority at exact crossing ties', () => {
   const roads = [
