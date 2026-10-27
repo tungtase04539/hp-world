@@ -55,7 +55,7 @@ export function createClubTournaments({now=Date.now,rankSnapshot,linked,entry}={
    const tid=randomUUID();await q.query('INSERT INTO game.club_tournaments(id,club_id,name,discipline,format,starts_at) VALUES($1,$2,$3,$4,$5,$6)',[tid,c.id,b.name.trim(),b.discipline,b.format,new Date(at)]);return {ok:true,tournamentId:tid};
   }
   const match=b.matchId?await q.one('SELECT * FROM game.club_tournament_matches WHERE id=$1',[b.matchId]):null;
-  const t=await q.one('SELECT * FROM game.club_tournaments WHERE id=$1 FOR UPDATE',[b.tournamentId||match?.tournament_id]);need(t,'tournament_missing',404);
+  const t=await q.one('SELECT * FROM game.club_tournaments WHERE id=$1 FOR UPDATE',[b.tournamentId||match?.tournament_id]);need(t,'tournament_missing',404);need(t.state!=='cancelled','tournament_closed');
   if(b.kind==='tournament_register'){
    need(t.state==='registration'&&now()<+new Date(t.starts_at),'registration_closed');
    const key=await linked(q,id);need(key,'link_required',403);

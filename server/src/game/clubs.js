@@ -68,6 +68,8 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
  // A tombstone retains ledgers, entries, votes and other players' history.
  // Unfinished events involving this club close without revoking earned rewards.
  async function archive(q,c,actor) {
+  await q.query("UPDATE game.club_tournaments SET state='cancelled' WHERE state IN ('registration','active') AND (club_id=$1 OR id IN (SELECT tournament_id FROM game.club_tournament_entries WHERE club_id=$1))",[c.id]);
+  await q.query('DELETE FROM game.club_hq_guests WHERE club_id=$1',[c.id]);
   const events=(await q.query('SELECT id,club_id,opponent FROM game.club_events WHERE (club_id=$1 OR opponent=$1) AND NOT settled AND cancelled_at IS NULL ORDER BY id FOR UPDATE',[c.id])).rows;
   for(const e of events){
    const ended=await q.one('SELECT * FROM game.club_events WHERE id=$1',[e.id]);
@@ -104,7 +106,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
    requireThat(recent.n<40,'rate_limited',429);
    if(b.kind==='rent')await q.query('SELECT pg_advisory_xact_lock(901002)');
    // Prevent a friendly being scheduled against a club while it is archived.
-   if(['schedule','disband'].includes(b.kind))await q.query('SELECT pg_advisory_xact_lock(901004)');
+   if(['schedule','disband'].includes(b.kind)||Object.hasOwn(tournamentCommands,b.kind))await q.query('SELECT pg_advisory_xact_lock(901004)');
    let m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
    let clubId=m?.club_id ?? b.clubId;
    let c=clubId?await q.one('SELECT * FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[clubId]):null;

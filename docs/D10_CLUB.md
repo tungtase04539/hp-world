@@ -1,3 +1,7 @@
+## M-FIN integration
+
+Migration 206 gi? tr? s?, 207 ch?a gi?i ??u, 208 ch?a v?ng ??i v? 209 b? sung tr?ng th?i gi?i b? h?y. Gi?i t?n H?i thu h?i kh?ch tr? s? v? h?y gi?i ?ang ??ng k?/?ang ??u c? H?i tham gia, gi? l?ch s? v? ph?n th??ng ?? nh?n; kh?ng cho nh?n th??ng hay m? tr?n ti?p. C?c ch?ng nh?n FIN ri?ng b?n d??i ch? ?p d?ng ph?m vi ???c ghi.
+
 # D10 — Hội phố mình
 
 ## FIN-DISBAND — vòng đời Hội (27/10/2026)
@@ -31,7 +35,7 @@ Tiếp sức dùng lịch **Tiếp sức giao hàng** có sẵn: đại diện c
 
 Người vô địch có ít nhất một trận thắng thật nhận danh hiệu gắn tài khoản, có thể dùng trong Đồ hội, cùng tối đa 20 công trạng và 5 điểm Hội. Trần chung với GROUP là 24 công trạng/12 điểm mỗi ngày VN, và không vượt 10 lượt thưởng hoạt động/tuần. Không cấp tiền ví. Một claim bền/đại diện/giải; UUID lặp không nhân thưởng, đổi Hội/rời rồi vào lại không nhận thưởng. Bảng đơn không được thưởng. Xóa tài khoản xóa snapshot/khóa danh tính, FK nullable giữ khung lịch sử và kết quả.
 
-Migration **206**, API lệnh dùng receipt/transaction Hội hiện có: `tournament_create`, `tournament_register`, `tournament_draw`, `tournament_result`, `tournament_claim`. LIFE nhận `matchId` chỉ để chọn phòng authority; không nhận kết quả do client tự khai. QA cục bộ: `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/fin_bracket.sh`; ports12340–12359, Compose production/PG17/CAPACITY100. Test nguồn: `server/test/club_tournaments.test.js`; kết quả cuối và giới hạn ở `phaseD/qa/FIN-BRACKET_REPORT.md` ngoài Git.
+Migration **207**, API lệnh dùng receipt/transaction Hội hiện có: `tournament_create`, `tournament_register`, `tournament_draw`, `tournament_result`, `tournament_claim`. LIFE nhận `matchId` chỉ để chọn phòng authority; không nhận kết quả do client tự khai. QA cục bộ: `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/fin_bracket.sh`; ports12340–12359, Compose production/PG17/CAPACITY100. Test nguồn: `server/test/club_tournaments.test.js`; kết quả cuối và giới hạn ở `phaseD/qa/FIN-BRACKET_REPORT.md` ngoài Git.
 
 HOI-QA sửa tương phản huy hiệu/biển trụ sở, callback nhắc lịch, đích Maps, vòng đời app điện thoại, lỗi đọc mạng và mic503 khóa thao tác, VI/EN và điều kiện các nút theo luật máy chủ. Các chặng đêm nhạc đều ở Nhà hát. Sửa Maps chọn nhánh đường không nối mạng khi lái Quán Hoa → Ga: thử nút gần tương đương, giữ nguyên một chiều và đầu mút chính xác trên đường. Bổ sung kiểm tra Three compileAsync khi vật liệu bị hủy giữa các lần poll; không thay quy tắc điểm/tiền/quyền/vị trí/thời gian.
 
