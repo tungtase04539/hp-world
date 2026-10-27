@@ -8,6 +8,7 @@ import {questNpcPublicPoints} from '../../js/quest_mapbridge.js';
 import {validateQuest} from '../../js/shared/quest3.js';
 import {capturePhoneNet} from './ov5_net.mjs';
 import {createDb} from '../../server/src/db/db.js';
+import {APPROACH_RADII,FINAL_WAYPOINT_TOLERANCE,assertQuestArrival} from './optional_touch_geometry.mjs';
 
 export function auditOptionalCatalog(){
  const read=n=>JSON.parse(fs.readFileSync(`content/dot3q/${n}.json`,'utf8'));
@@ -33,7 +34,7 @@ export async function verifyRealOptional({p,out,fixture}){
  const audit=auditOptionalCatalog();
  const evidence={started:new Date().toISOString(),method:'390x844 touch joystick, real continuous movement from normal spawn, rendered quest controls, genuine HTTP authority and rewards. Local signed Auth only. No position/progress/reward/clock fixtures.',quests:[],http:[],movement:[],errors:[]};
  const save=()=>fs.writeFileSync(path.join(out,'optional-real.json'),JSON.stringify(evidence,null,2));save();
- const db=await createDb({driver:'pg',url:'postgres://postgres@127.0.0.1:13742/hp',schema:'game',backgroundOnly:true,poolMax:1});
+ const db=await createDb({driver:'pg',url:`postgres://postgres@127.0.0.1:${Number(process.env.ONLINE_VERIFY_PORT_BASE||13740)+2}/hp`,schema:'game',backgroundOnly:true,poolMax:1});
  const account=fixture.tokens[0].account.id;
  const durable=()=>db.tx(async q=>{
   await q.exec('SET TRANSACTION READ ONLY');
@@ -105,11 +106,11 @@ export async function verifyRealOptional({p,out,fixture}){
   // authoritative, but its centre may be inside the NPC collision hull.
   // Approach through a nearby free pose within the interaction radius while
   // retaining the original point for the arrival assertion.
-  const goal=await p.evaluate(point=>{
+  const goal=await p.evaluate(({point,radii})=>{
    const free=(x,z)=>{if(__hp.gh(x,z)<.4||__hp.footprints.blocked(x,z))return false;const q={x,z};__hp.world.resolveCollisions(q,.65);return Math.hypot(q.x-x,q.z-z)<.1;};
-   for(const radius of [3.2,2.6,2,1.4])for(let i=0;i<16;i++){const a=i*Math.PI/8,x=point.x+Math.cos(a)*radius,z=point.z+Math.sin(a)*radius;if(free(x,z))return {x,z};}
+   for(const radius of radii)for(let i=0;i<16;i++){const a=i*Math.PI/8,x=point.x+Math.cos(a)*radius,z=point.z+Math.sin(a)*radius;if(free(x,z))return {x,z};}
    return point;
-  },point);
+  },{point,radii:APPROACH_RADII});
   const before=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
   const route=await p.evaluate(async point=>{
    const rough=(await import('/js/map2/index.js')).previewRoute(point)?.points;
@@ -120,8 +121,8 @@ export async function verifyRealOptional({p,out,fixture}){
   for(const target of route){
    for(let n=0;n<1800;n++){
     const v=await p.evaluate(t=>({dx:t.x-__hp.pState.pos.x,dz:t.z-__hp.pState.pos.z,y:__hp.camYaw()}),target);
-    const distance=Math.hypot(v.dx,v.dz),final=Math.hypot(target.x-goal.x,target.z-goal.z)<3;
-    if(distance<(final?1.7:.45))break;
+    const distance=Math.hypot(v.dx,v.dz),final=target===route.at(-1);
+    if(distance<(final?FINAL_WAYPOINT_TOLERANCE:.45))break;
     stuck=Math.abs(last-distance)<.04?stuck+1:0;last=distance;
     if(stuck>32){if(attempt<6)return walk(point,attempt+1);throw Error('Touch route stuck '+JSON.stringify({point,target,v}));}
     if(n===1799)throw Error('Touch route timeout '+JSON.stringify({point,target,v}));
@@ -131,10 +132,9 @@ export async function verifyRealOptional({p,out,fixture}){
   }
   await p.waitForTimeout(1600);
   const after=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
-  // The server validates each quest target's authored radius. A pedestrian
-  // can stop a few centimetres outside the conservative local approach pose
-  // when an NPC hull pushes back, while still being inside that radius.
-  assert.ok(Math.hypot(after.x-point.x,after.z-point.z)<5,'real arrival '+JSON.stringify({point,after}));
+  // The trusted world adapter requires <=4m even when content authors a
+  // larger radius. Keep a strict margin; never relax server acceptance.
+  assertQuestArrival(point,after);
   // Allow the final real movement snapshots to reach the authority before
   // issuing the quest intent; otherwise a valid local pose can race the
   // server's accepted-position check.

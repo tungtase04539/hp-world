@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 const mode=process.env.OV5_FEATURE_MODE||'places';
 if(!['places','talents','wallet','clubs','content','apps'].includes(mode))throw Error('Unknown feature mode');
 const portBase=Number(process.env.ONLINE_VERIFY_FEATURE_PORT_BASE||10923);
-if(!Number.isInteger(portBase)||!((portBase>=10920&&portBase<=10927)||(portBase>=12520&&portBase<=12527)||(portBase>=13260&&portBase<=13265)||(portBase>=13740&&portBase<=13757)))throw Error('Feature ports must stay in an assigned browser range');
+if(!Number.isInteger(portBase)||!((portBase>=13020&&portBase<=13037)||(portBase>=10920&&portBase<=10927)||(portBase>=12520&&portBase<=12527)||(portBase>=13260&&portBase<=13265)||(portBase>=13740&&portBase<=13757)))throw Error('Feature ports must stay in an assigned browser range');
 const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/ov5/'+mode).replaceAll('\\','/');
 fs.mkdirSync(out,{recursive:true});
 const files=[];
