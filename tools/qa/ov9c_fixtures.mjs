@@ -14,5 +14,5 @@ for(const [revision,file]of [...files.map(f=>[sha,f]),['HEAD','audit/facade_fp.j
  if(!existed){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,blob);}
  rows.push({file,revision,existed,bytes:blob.length,sha256:createHash('sha256').update(blob).digest('hex')});
 }
-const out='C:/Users/Admin/hp-world-work/phaseD/qa/ov9c';fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'sparse-fixtures.json'),JSON.stringify(rows,null,2));
+const out=process.env.FINAL_REG1_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/ov9c';fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'sparse-fixtures.json'),JSON.stringify(rows,null,2));
 console.log('Restored '+rows.length+' exact Git blobs; no skip predicates or assertions changed.');

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawn,execFileSync} from 'node:child_process';
 await import('./ov9c_fixtures.mjs');
-const out='C:/Users/Admin/hp-world-work/phaseD/qa/ov9c/gates';fs.mkdirSync(out,{recursive:true});
+const out=process.env.FINAL_REG1_OUT?path.join(process.env.FINAL_REG1_OUT,'gates'):'C:/Users/Admin/hp-world-work/phaseD/qa/ov9c/gates';fs.mkdirSync(out,{recursive:true});
 const list=dir=>fs.readdirSync(dir,{recursive:true}).filter(f=>f.endsWith('.test.mjs')).map(f=>path.join(dir,f));
 const root=fs.readdirSync('tests').filter(f=>f.endsWith('.test.mjs')).map(f=>'tests/'+f);
 const dom=['d13_tier','ld_queue_client'].map(f=>'tests/'+f+'.test.mjs'),raw=['ld_queue_frontage','ld_queue_server'].map(f=>'tests/'+f+'.test.mjs');
@@ -30,7 +30,7 @@ if(selected){
 }
 async function run([name,args]){
  const row={name,args,sourceSha:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),started:new Date().toISOString()},fd=fs.openSync(path.join(out,name+'.log'),'w');
- const env={...process.env,PRE_C2B_STORAGE_PORT:'13798',PG_TEST_PORT:'13799',PG_TEST_PROJECT:'hp-ov9c-pg',PG_TEST_D14:'1',ESBUILD_WORKER_THREADS:'0'};
+ const env={...process.env,PRE_C2B_STORAGE_PORT:process.env.FINAL_REG1_OUT?'14438':'13798',PG_TEST_PORT:process.env.FINAL_REG1_OUT?'14439':'13799',PG_TEST_PROJECT:process.env.FINAL_REG1_OUT?'hp-final-reg1-pg':'hp-ov9c-pg',PG_TEST_D14:'1',ESBUILD_WORKER_THREADS:'0'};
  if(name==='pg')env.NODE_OPTIONS='--import='+new URL('./ov9c_ports.mjs',import.meta.url).href;
  try{row.exit=await new Promise((resolve,reject)=>{const p=spawn(process.execPath,args,{env,stdio:['ignore',fd,fd],windowsHide:true});p.once('error',reject);p.once('exit',resolve);});}
  catch(e){row.exit=1;row.error=e.message;}
