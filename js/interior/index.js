@@ -18,21 +18,36 @@ export function initInteriors(game){
  const button=(host,label,fn)=>{const b=e('button',label,host);b.className='pc-btn';b.type='button';b.onclick=()=>Promise.resolve().then(fn).catch(err=>game.ui.toast(friendly(err.message)));return b;};
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function fade(fn){document.body.classList.add('interiorFade');await wait(180);try{return await fn();}finally{document.body.classList.remove('interiorFade');}}
- async function call(body,path=''){if(!online)return null;const r=await game.net.interior(path,body,account);if(!r.ok)throw Error(r.error);return r.data;}
+ // Keep wire order across UI teardown/re-entry. A late leave must never delete
+ // a newer join, including when the caller does not await the exit animation.
+ let requests=Promise.resolve();
+ function request(body,path='',expectedAccount=account){const next=requests.catch(()=>{}).then(()=>game.net.interior(path,body,expectedAccount));requests=next;return next;}
+ async function call(body,path=''){if(!online)return null;const r=await request(body,path);if(!r.ok)throw Error(r.error);return r.data;}
  function prefetch(place){if(place.kind==='club')return;if(api.active||cache?.id===place.id)return;if(cache)cache.view.dispose();cache={id:place.id,view:createRoomScene(place,game.tier)};cachedAt=performance.now();}
  async function enter(place){
   if(api.active||busy)return;if(Math.hypot(game.pState.pos.x-place.x,game.pState.pos.z-place.z)>6){game.ui.toast('Đến gần cửa rồi bấm E để vào.');return;}busy=true;const token=++epoch,started=performance.now();online=!!game.net?.online;if(place.kind==='club'&&!online){busy=false;game.ui.toast(friendly('online_required'));return;}account=online?game.net.economyAccountId():null;try{pending=JSON.parse(sessionStorage.getItem('hp3d.interior.pending.'+(account||'solo')));}catch{pending=null;}
   try{const next=online?await call({action:'join',location:place.id}):{location:place.id,cell:0,shard:0,people:[{account_id:'solo',display_name:'Bạn',x:2,z:7,cell:0}],messages:[],phone:JSON.parse(localStorage.getItem('hp3d.interior.phone.solo.v1')||'null')};if(token!==epoch)return;
    await fade(()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();game.ui.closeDialogue?.();closePhone();room={...next,place:next.club?{...place,...next.club,id:place.id,label:next.club.name}:place};view=cache?.id===place.id&&place.kind!=='club'?cache.view:createRoomScene(room.place,game.tier);if(cache&&cache.view!==view)cache.view.dispose();cache=null;view.update(room);mount();document.body.classList.add('interiorInside');game.audio?.setInterior?.(true);});
    if(token!==epoch)return;window.dispatchEvent(new CustomEvent('hp3d:interior:entered',{detail:{place:place.id}}));api.enterMs=performance.now()-started;document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:place.id}}));if(!online||account===game.net?.economyAccountId?.())game.resident?.signal('interior:'+place.kind);if(online)timer=setInterval(poll,1500);
-  }catch(err){if(token===epoch){room=null;view?.dispose();view=null;panel?.remove();panel=null;document.body.classList.remove('interiorInside');game.audio?.setInterior?.(false);if(online)game.net?.interior('',{action:'leave'},account);}game.ui.toast(friendly(err.message));}finally{busy=false;}
+  }catch(err){if(token===epoch){room=null;view?.dispose();view=null;panel?.remove();panel=null;document.body.classList.remove('interiorInside');game.audio?.setInterior?.(false);if(online)await request({action:'leave'});}game.ui.toast(friendly(err.message));}finally{busy=false;}
  }
  async function leave(){
   if(external)return external.leave();game.tourInteriorSeated=false;delete api.tourSit;const leftPlace=room?.place.id;const wasOnline=online,oldAccount=account;++epoch;clearInterval(timer);timer=null;room=null;view?.dispose();view=null;panel?.remove();panel=null;document.body.classList.remove('interiorInside');game.audio?.setInterior?.(false);game.releaseKeys?.();
-  if(wasOnline)await game.net?.interior('',{action:'leave'},oldAccount);if(leftPlace)window.dispatchEvent(new CustomEvent('hp3d:interior:left',{detail:{place:leftPlace}}));
+  if(wasOnline)await request({action:'leave'},'',oldAccount);if(leftPlace)window.dispatchEvent(new CustomEvent('hp3d:interior:left',{detail:{place:leftPlace}}));
  }
  let polling=false;
- async function poll(){if(!room||polling)return;polling=true;const token=epoch;try{const next=await call({action:'poll'});if(token!==epoch||!room)return;const previous=JSON.stringify(room.club);room={...next,place:next.club?{...room.place,...next.club,id:room.place.id,label:next.club.name}:room.place};if(next.club&&previous!==JSON.stringify(next.club)){view?.dispose();view=createRoomScene(room.place,game.tier);}if(game.tourInteriorSeated){const seated=room.people.find(p=>p.account_id===(online?account:'solo'));if(seated)seated.seated=true;}view.update(room);if(JSON.stringify([room.items,room.club])!==itemSignature)mount();else refresh();}catch(err){if(token===epoch){game.ui.toast(friendly(err.message));await leave();}}finally{polling=false;}}
+ async function poll(){if(!room||polling)return;polling=true;const token=epoch;try{
+  if(account!==game.net?.economyAccountId?.())throw Error('account_changed');
+  let next;
+  try{next=await call({action:'poll'});}catch(err){
+   if(token!==epoch||!room)return;
+   // A transport outage can outlast the server lease. Rejoin the same place
+   // through normal authority (door distance, membership, capacity and blocks).
+   if(err.message!=='not_in_room')throw err;
+   next=await call({action:'join',location:room.place.id});
+  }
+  if(token!==epoch||!room)return;const previous=JSON.stringify(room.club);room={...next,place:next.club?{...room.place,...next.club,id:room.place.id,label:next.club.name}:room.place};if(next.club&&previous!==JSON.stringify(next.club)){view?.dispose();view=createRoomScene(room.place,game.tier);}if(game.tourInteriorSeated){const seated=room.people.find(p=>p.account_id===(online?account:'solo'));if(seated)seated.seated=true;}view.update(room);if(JSON.stringify([room.items,room.club])!==itemSignature)mount();else refresh();
+ }catch(err){if(token===epoch){if(['network','offline','service_unavailable','rate_limited'].includes(err.message))return;game.ui.toast(friendly(err.message));await leave();}}finally{polling=false;}}
  async function move(dx,dz,cell=room?.cell||0){if(!room||busy||game.tourInteriorSeated)return;busy=true;const token=epoch;try{const me=room.people.find(p=>p.account_id===(online?account:'solo')),x=Math.max(0,Math.min(23,me.x+dx)),z=Math.max(0,Math.min(15,me.z+dz));let next;
    if(online){
     // Walk through adjacent zones; the authority rejects skipping stairs.

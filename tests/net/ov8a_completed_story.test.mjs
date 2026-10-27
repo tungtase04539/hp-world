@@ -18,6 +18,11 @@ test('reloaded notebook can select a claimed TOUR scene and retain it across aut
   select.value='story.6.3';select.onchange();
   for(let i=0;i<3;i++){ui.render();assert.equal(ui.element.dataset.questId,'story.6.3');assert.equal(ui.element.dataset.status,'claimed');}
   ctx.mountStory(document.body);assert.equal(ui.element.dataset.questId,'story.6.3');
+  const next=ui.element.children.find(e=>e.dataset?.storyAction==='next');
+  assert.ok(next,'a completed TOUR can open an available side quest');
+  next.onclick({stopPropagation(){}});
+  for(let i=0;i<3;i++){ui.render();assert.equal(ui.element.dataset.questId,side.id,'explicit Next replaces the retained completed-scene request');}
+  ctx.mountStory(document.body);assert.equal(ui.element.dataset.questId,side.id);
   assert.equal(JSON.stringify(progress),before);
  }finally{ui.destroy();globalThis.window=priorWindow;}
 });
