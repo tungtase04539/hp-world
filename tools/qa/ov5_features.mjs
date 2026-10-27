@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 const mode=process.env.OV5_FEATURE_MODE||'places';
 if(!['places','talents','wallet','clubs','content','apps'].includes(mode))throw Error('Unknown feature mode');
 const portBase=Number(process.env.ONLINE_VERIFY_FEATURE_PORT_BASE||10923);
-if(!Number.isInteger(portBase)||!((portBase>=10920&&portBase<=10927)||(portBase>=12520&&portBase<=12527)))throw Error('Feature ports must stay in an assigned browser range');
+if(!Number.isInteger(portBase)||!((portBase>=10920&&portBase<=10927)||(portBase>=12520&&portBase<=12527)||(portBase>=13260&&portBase<=13265)))throw Error('Feature ports must stay in an assigned browser range');
 const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/ov5/'+mode).replaceAll('\\','/');
 fs.mkdirSync(out,{recursive:true});
 const files=[];
@@ -15,7 +15,7 @@ try{
   let source=fs.readFileSync(`tools/qa/g2_places_${name}.mjs`,'utf8')
    .replaceAll('C:/Users/Admin/hp-world-work/phaseD/c2/g2-places',out)
    .replaceAll('11640',String(portBase)).replaceAll('11641',String(portBase+1)).replaceAll('11642',String(portBase+2))
-   .replaceAll('hp-g2-places:local',process.env.ONLINE_VERIFY_IMAGE||'hp-ov5:local').replaceAll('hp-g2-places','hp-ov5-features');
+   .replaceAll('hp-g2-places:local',process.env.ONLINE_VERIFY_IMAGE||'hp-ov5:local').replaceAll('hp-g2-places',process.env.ONLINE_VERIFY_FEATURE_PROJECT||'hp-ov5-features');
   if(name==='compose')source=source.replaceAll('tools/qa/g2_places_browser.mjs',files[0]);
   if(name==='compose'&&process.env.ONLINE_VERIFY_VOICE_MOUNT==='1'){
    const voiceFile='C:/Users/Admin/.cloudflare/realtime.json';fs.accessSync(voiceFile,fs.constants.R_OK);

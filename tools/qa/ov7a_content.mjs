@@ -86,7 +86,7 @@ export async function verifyOptionalContent({pages,fixture,db,out,relocate}) {
  assert.equal(evidence.clients.reduce((n,c)=>n+c.quests.length,0),63);
  const query=()=>db.query("SELECT account_id,quest_id,status,step_id,choices FROM game.quest_progress WHERE quest_id LIKE 'side.%' OR quest_id LIKE 'daily.%' OR quest_id LIKE 'weekly.%' OR quest_id LIKE 'season.%' ORDER BY account_id,quest_id");
  const before=(await query()).rows;
- const r=spawnSync('docker',['compose','-p','hp-ov5-features','-f',path.join(fixture.scratch,'compose.json'),'restart','game'],{encoding:'utf8',windowsHide:true,timeout:120000});assert.equal(r.status,0,'content server restart');
+ const r=spawnSync('docker',['compose','-p',process.env.ONLINE_VERIFY_FEATURE_PROJECT||'hp-ov5-features','-f',path.join(fixture.scratch,'compose.json'),'restart','game'],{encoding:'utf8',windowsHide:true,timeout:120000});assert.equal(r.status,0,'content server restart');
  for(const p of pages)await p.waitForFunction(()=>__hp.net.status().conn==='live',null,{timeout:60000});
  assert.deepEqual((await query()).rows,before);
  evidence.restartPreservesAll63=true;evidence.status='PASS';save();

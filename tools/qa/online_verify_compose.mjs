@@ -15,7 +15,7 @@ const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'phaseD/qa/online-verify')
 fs.mkdirSync(out,{recursive:true});
 const result={started:new Date().toISOString(),capacity:100,fixtureIdentity:true,checks:{}};
 const port=Number(process.env.ONLINE_VERIFY_PORT_BASE||10920),project=process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify';
-assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)||(port>=12180&&port<=12197)||(port>=12520&&port<=12527)||(port>=12540&&port<=12557)),'verification ports must stay in an assigned loopback verification range');
+assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)||(port>=12180&&port<=12197)||(port>=12520&&port<=12527)||(port>=12540&&port<=12557)||(port>=13260&&port<=13265)),'verification ports must stay in an assigned loopback verification range');
 const compose=path.join(scratch,'compose.json'),clients=[];
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:120000});if(r.status!==0)throw new Error(r.error?.message||r.stderr);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
@@ -40,6 +40,17 @@ async function identity(i,linked=false){
  const token=await new SignJWT({role:'authenticated',is_anonymous:!linked,app_metadata:{providers:linked?['google']:['anonymous']}}).setProtectedHeader({alg:'ES256',kid:'fixture'}).setSubject(id).setAudience('authenticated').setIssuer('https://jenbqabgxlnefxaoxeoc.supabase.co/auth/v1').setIssuedAt().setExpirationTime('2h').sign(key.privateKey);
  const r=await post(s,'/v1/auth/supabase/session',{supabaseToken:token,deviceId:'fixture_device_'+i,birthYear:2000,nickname:'Nguoi'+i,gender:0,acceptTerms:true,policyVersion:POLICY_VERSION});
  assert.equal(r.status,200,JSON.stringify(r.body));return {...r.body,fixtureIdentityToken:token};
+}
+async function readTourProgress(){
+ const actor=process.env.ONLINE_VERIFY_ONLY_TOUR==='1'?1:Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0)+1;
+ const account='00000000-0000-4000-8000-'+String(actor).padStart(12,'0');
+ return db.tx(async q=>{
+  await q.exec('SET TRANSACTION READ ONLY');
+  const quests=(await q.query("SELECT quest_id,status,step_id FROM game.quest_progress WHERE account_id=$1 AND quest_id LIKE 'story.%' ORDER BY quest_id",[account])).rows;
+  const stamps=(await q.query('SELECT stamp_id FROM game.tour_stamps WHERE account_id=$1 ORDER BY stamp_id',[account])).rows.map(r=>r.stamp_id);
+  const complete=quests.filter(r=>r.status==='claimed').length===18&&stamps.length===7;
+  return {readOnly:true,source:'Disposable Compose PostgreSQL on loopback',account,observedAt:new Date().toISOString(),quests,stamps,complete};
+ });
 }
 try {
  cmd('up','-d','db');
@@ -82,6 +93,16 @@ try {
 }catch(e){result.status='FAIL';result.error=e.stack;process.exitCode=1;}
 finally{
  for(const c of clients)c.ws.terminate();
+ if(db&&process.env.ONLINE_VERIFY_TOUR==='1')try{
+  const progress=await readTourProgress();
+  fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(progress,null,2));
+  if(progress.complete){
+   cmd('restart','game');await healthy();const after=await readTourProgress();
+   assert.deepEqual(after.quests,progress.quests);assert.deepEqual(after.stamps,progress.stamps);
+   fs.writeFileSync(path.join(out,'progress-after-restart.json'),JSON.stringify(after,null,2));
+   result.checks.finalTourProgressSurvivesRestart=true;
+  }
+ }catch(e){result.progressError=e.stack;result.status='FAIL';process.exitCode=1;}
  try{fs.writeFileSync(path.join(out,'compose-game.log'),cmd('logs','--no-color','--tail','150','game'));}catch{}
  await db?.close();try{cmd('down','--volumes','--remove-orphans');result.cleaned=true;}catch(e){result.cleanupError=e.message;process.exitCode=1;}
  assert.equal(path.dirname(scratch),os.tmpdir());fs.rmSync(scratch,{recursive:true,force:true});delete result.browserFixtureFile;
