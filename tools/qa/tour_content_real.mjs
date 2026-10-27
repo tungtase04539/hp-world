@@ -57,12 +57,18 @@ async function walk(point,{run=fast,replans=0}={}){
  // Searching a single pedestrian grid across dense blocks can exhaust A*.
  const rough=Math.hypot(point.x-current.x,point.z-current.z)<120?[point]:[...(route||[]).map(v=>({x:v[0],z:v[1]})),point];
  const path=await p.evaluate(async rough=>{const {planWalkingRoute}=await import('./tools/qa/tour_navigation.mjs');return planWalkingRoute(rough,__hp);},rough);
+ const scene=await p.locator('#story3-panel').evaluate(el=>({...el.dataset}));
+ const clearance=await p.evaluate(()=>{const s=__hp.pState,r=s.mounted?(s.mounted.r||(s.mounted.land?.8:1.6)):.65,v={x:s.pos.x,z:s.pos.z};__hp.world.resolveCollisions(v,r);return {radius:r,originPush:Math.hypot(v.x-s.pos.x,v.z-s.pos.z)};});
+ const leg={point,from:current,mounted,replans,path,scene,clearance,startedSeconds:(Date.now()-journeyStart)/1000,samples:[]};
+ (result.legs??=[]).push(leg);save();
  let recoveries=0;
  for(const target of path){
  let lastDistance=Infinity,stuck=0;
   for(let n=0;n<1200;n++){
    const v=await p.evaluate(t=>{const s=__hp.pState,y=__hp.camYaw();return {dx:t.x-s.pos.x,dz:t.z-s.pos.z,y,mounted:!!s.mounted,heading:s.mounted?.heading,speed:s.mounted?.vel};},target);
    const distance=Math.hypot(v.dx,v.dz);if(!Number.isFinite(distance))throw Error('Invalid path');if(distance<(Math.hypot(target.x-point.x,target.z-point.z)<3?1.8:v.mounted?1.1:.4))break;if(n%50===0)console.log('walk',target,distance.toFixed(1));
+   if(n%25===0){leg.samples.push({seconds:(Date.now()-journeyStart)/1000,n,target,...v});save();}
+   if(n===100)await capture(`route-${result.legs.length}-stall`);
    if(Math.abs(lastDistance-distance)<.04)stuck++;else stuck=0;lastDistance=distance;
    if(stuck>32){if(v.mounted&&recoveries++<2){console.log('Reverse around obstacle',recoveries);await control(['s'],2200);await control(['w',recoveries%2?'a':'d'],1200);stuck=0;continue;}if(replans<6){console.log('Replan around moving traffic',replans+1);return walk(point,{run,replans:replans+1});}throw Error('Walking collision at '+JSON.stringify({target,v}));}
    const f=-Math.sin(v.y)*v.dx-Math.cos(v.y)*v.dz,r=Math.cos(v.y)*v.dx-Math.sin(v.y)*v.dz;
@@ -71,6 +77,7 @@ async function walk(point,{run=fast,replans=0}={}){
    if(n===1199)throw Error('Route timeout');
   }
  }
+ leg.seconds=(Date.now()-journeyStart)/1000-leg.startedSeconds;leg.arrived=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));save();
  await p.waitForTimeout(1200);await openStory();
 }
 async function indoor(x,z){await closePhone();for(let n=0;n<60;n++){const me=await p.evaluate(()=>{const s=__hp.interior.snapshot;return s?.people.find(p=>p.account_id==='solo')??s?.people.find(p=>p.account_id===__hp.net.status().account?.id)??s?.people[0];});if(!me)throw Error('No interior');if(me.x===x&&me.z===z)return;await p.getByRole('button',{name:me.x<x?'→':me.x>x?'←':me.z<z?'↓':'↑',exact:true}).click();await p.waitForTimeout(220);}throw Error('Interior movement timeout');}
