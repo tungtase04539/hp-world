@@ -52,10 +52,13 @@ run scan-phocang node tools/qa/fin_assets_scan.mjs "$phocang" 13780 "$out/scan-p
 run scan-haiphong3d node tools/qa/fin_assets_scan.mjs "$solo" 13781 "$out/scan-haiphong3d.json"
 export FIN_ASSETS_CASES=phocang-pc,phocang-phone,haiphong3d-pc,haiphong3d-phone
 run assets-solo gpu node tools/qa/fin_assets_browser.mjs
+export FIN_ASSETS_BARE_URL=1
 run assets-compose gpu node tools/qa/fin_assets_compose.mjs
 run audio gpu node tools/qa/audio_release.mjs --build "$phocang" --port 13784 --out "$out/audio" --roles
 export HPW_GUIDE_PORT=13785 HPW_GUIDE_ALL_VIEWPORTS=1 HPW_GUIDE_DIST="$phocang" HPW_GUIDE_OUT="$out/guide"
 run guide gpu node tools/qa/ld_guide_browser.mjs
+export HPW_GUIDE_DIST="$solo" HPW_GUIDE_OUT="$out/guide-haiphong3d"
+run guide-haiphong3d gpu node tools/qa/ld_guide_browser.mjs
 export ALERT_QA_PORT_BASE=13786 ALERT_QA_OUT="$out/admin" ALERT_QA_MODERATION=1
 run admin gpu node tools/qa/alert_admin.mjs
 exit "$failed"

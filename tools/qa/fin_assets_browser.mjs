@@ -9,17 +9,25 @@ const fixture=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2],'utf8')
 const rows=[], mode=fixture?'online':'solo',appsOnly=process.env.FIN_ASSETS_APPS_ONLY==='1';
 const save=()=>fs.writeFileSync(path.join(out,`browser-${mode}${appsOnly?'-apps':''}.json`),JSON.stringify(rows,null,2));
 const portBase=Number(process.env.FIN_ASSETS_PORT_BASE||12380);
+const bare=!!fixture&&process.env.FIN_ASSETS_BARE_URL==='1';
 assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)||portBase===13300||portBase===13780),'owned asset port range');
 const cases=(fixture?[['phocang',12380,false],['phocang',12380,true]]:[['phocang',12380,false],['phocang',12380,true],['haiphong3d',12381,false],['haiphong3d',12381,true]]).filter(c=>!process.env.FIN_ASSETS_CASES||process.env.FIN_ASSETS_CASES.split(',').includes(`${c[0]}-${c[2]?'phone':'pc'}`));
 for(const [site,originalPort,mobile] of cases){
  const port=portBase+originalPort-12380;
  const label=`${site}-${mode}-${mobile?'phone':'pc'}${appsOnly?'-apps':''}`,row={label,mobile,quality:mobile?'lite':'full',method:'Exact built Pages artifact; QA positions for asset coverage, real keyboard/touch and phone controls. No gameplay/performance certification.',apps:[],rooms:[],districts:[],http:[],pageErrors:[],requestFailures:[],screens:[]};rows.push(row);save();let g,browser;
  const storage={'hp3d.coach.enabled':'false','hp3d.lang':mobile?'en':'vi','hp3d.progress.v1':JSON.stringify({flowers:2,food:true,discovered:['opera']})};
- if(fixture){const auth=fixture.tokens[mobile?1:0];storage['hp3d.mp.v1']=JSON.stringify({[fixture.game]:{refreshToken:auth.refreshToken,account:auth.account}});storage['phocang.identity.v1']=JSON.stringify({access_token:auth.fixtureIdentityToken,refresh_token:'fixture-only',token_type:'bearer',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,user:{id:auth.account.id,aud:'authenticated',role:'authenticated',is_anonymous:false,app_metadata:{provider:'google',providers:['google']},user_metadata:{}}});}
+ if(fixture){const auth=fixture.tokens[mobile?1:0];storage['hp3d.mp.v1']=JSON.stringify({[bare?'https://play.phocang.app':fixture.game]:{refreshToken:auth.refreshToken,account:auth.account}});storage['phocang.identity.v1']=JSON.stringify({access_token:auth.fixtureIdentityToken,refresh_token:'fixture-only',token_type:'bearer',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,user:{id:auth.account.id,aud:'authenticated',role:'authenticated',is_anonymous:false,app_metadata:{provider:'google',providers:['google']},user_metadata:{}}});}
  const shot=async name=>{const file=`${label}-${name}.png`;await g.pg.screenshot({path:path.join(out,file)});row.screens.push(file);save();};
  try{
-  g=await openGame({port,quality:row.quality,mobile,viewport:mobile?{width:390,height:844}:{width:1366,height:768},software:process.env.FIN_ASSETS_SOFTWARE==='1',extra:'&assetsrc=pages&server='+encodeURIComponent(fixture?.game||'off'),initialStorage:storage,blockServiceWorkers:true,beforeNavigate:async pg=>{
+  g=await openGame({port,quality:row.quality,mobile,viewport:mobile?{width:390,height:844}:{width:1366,height:768},software:process.env.FIN_ASSETS_SOFTWARE==='1',extra:'&assetsrc=pages'+(bare?'':'&server='+encodeURIComponent(fixture?.game||'off')),initialStorage:storage,blockServiceWorkers:true,beforeNavigate:async pg=>{
    browser=pg.context().browser();
+   if(bare)await pg.addInitScript(localGame=>{
+    // Preserve the built production defaults; transport only is loopback.
+    window.ov9DefaultTargets=[];const fetch0=window.fetch,NativeSocket=window.WebSocket,NativeWorker=window.Worker;
+    window.fetch=(input,options)=>fetch0(typeof input==='string'&&input.startsWith('https://play.phocang.app/')?localGame+input.slice('https://play.phocang.app'.length):input,options);
+    window.WebSocket=class extends NativeSocket{constructor(url,protocols){super(String(url).startsWith('wss://play.phocang.app/')?localGame.replace('http:','ws:')+String(url).slice('wss://play.phocang.app'.length):url,protocols);}};
+    window.Worker=class extends NativeWorker{postMessage(message,transfer){if(message?.t==='connect'&&String(message.url).startsWith('wss://play.phocang.app/')){ov9DefaultTargets.push(message.url);message={...message,url:localGame.replace('http:','ws:')+message.url.slice('wss://play.phocang.app'.length)};}return transfer===undefined?super.postMessage(message):super.postMessage(message,transfer);}};
+   },fixture.game);
    pg.context().on('response',r=>{const u=new URL(r.url());if(/^https?:$/.test(u.protocol))row.http.push({path:u.pathname,host:u.host,status:r.status()});});
    pg.context().on('requestfailed',r=>{const u=new URL(r.url());row.requestFailures.push({path:u.pathname,error:r.failure()?.errorText});});
    pg.on('pageerror',e=>{row.pageErrors.push(e.message);(row.errorStacks??=[]).push(e.stack);});
@@ -29,7 +37,7 @@ for(const [site,originalPort,mobile] of cases){
   await p.addLocatorHandler(p.locator('#rotateHint:visible'),()=>p.locator('#rotateDismiss').click());
   await p.addLocatorHandler(p.locator('#demoFeedbackDialog[open]'),()=>p.evaluate(()=>document.getElementById('demoFeedbackDialog')?.close()));
   row.version=await p.evaluate(()=>fetch('/version.json').then(r=>r.json()));
-  if(fixture){await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:60000});row.connected=true;}
+  if(fixture){await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:60000});row.connected=true;if(bare){assert.equal(new URL(p.url()).searchParams.has('server'),false);const targets=await p.evaluate(()=>ov9DefaultTargets);assert.ok(targets.includes('wss://play.phocang.app/play'));row.bareUrl={online:true,defaultServer:'wss://play.phocang.app',transport:'QA loopback proxy',targets};}}
   // Resident/story extensions are deliberately installed asynchronously after
   // __hp appears. Wait for those public apps before freezing the inventory.
   await p.waitForFunction(async()=>{const apps=(await import('/js/phone/registry.js')).visiblePhoneApps();return ['resident-guide','story-messages'].every(id=>apps.some(a=>a.id===id));},null,{timeout:90000});
