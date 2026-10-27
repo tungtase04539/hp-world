@@ -1,4 +1,5 @@
 import { createCloudflareVoice } from './cloudflare.js';
+import { audioSettings } from '../audio.js';
 // Real microphone capture is opt-in. The game server alone grants peers and calls.
 export function opusLowDelay(sdp) {
   return String(sdp).replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec[^\r\n]*)/g, (_, id, v) =>
@@ -11,13 +12,17 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
   let lastConfig = 0;
   let proximity = false, dnd = false, held = false, automatic = false, activeCall = null, error = '', speaking = false, lastFrame = 0, ducked = false;
   const peers = new Map(), blocked = new Set(), volumes = new Map();
+  const syncOutput = () => {
+    const settings = audioSettings(), level = settings.muted ? 0 : settings.master * settings.voice;
+    for (const p of peers.values()) if (p.gain) p.gain.gain.value = level * (volumes.get(p.id) ?? 1);
+  };
   const notify = () => changed(api.snapshot());
   const allowed = () => !!(policy.available !== false && policy.enabled && (policy.proximity || policy.calls));
   const tx = m => send(m);
   const config = () => { lastConfig=performance.now(); tx({ type: 'voice.config', microphone: !!stream, proximity: proximity && !!policy.proximity && !activeCall, dnd }); };
   const closePeer = id => { const p = peers.get(id); if (!p) return; peers.delete(id); p.pc?.close(); if(p.audio){p.audio.pause();p.audio.srcObject=null;} if (p.sfu) sfu?.close(id); for (const n of [p.source,p.gain,p.pan,p.analyser,p.elementSource,p.pump]) { try { n?.disconnect(); } catch {} } };
   function silence() { held = false; speaking = false; voiceUntil = 0; if (outboundGain) outboundGain.gain.value = 0; if (ducked) { ducked = false; globalThis.dispatchEvent?.(new CustomEvent('hp:voice-speaking', { detail: false })); } }
-  function stop() { const hadMicrophone = !!stream; generation++; sfu?.stop(); sfu = null; silence(); for (const id of [...peers.keys()]) closePeer(id); for (const t of [...(stream?.getTracks() || []), ...(rawStream?.getTracks() || [])]) t.stop(); stream = rawStream = null; outboundGain = null; capture?.disconnect(); capture = null; context?.close().catch(() => {}); context = null; roster = []; activeCall = null; if (hadMicrophone) config(); notify(); }
+  function stop() { const hadMicrophone = !!stream; globalThis.removeEventListener?.('hp-audio-settings', syncOutput); generation++; sfu?.stop(); sfu = null; silence(); for (const id of [...peers.keys()]) closePeer(id); for (const t of [...(stream?.getTracks() || []), ...(rawStream?.getTracks() || [])]) t.stop(); stream = rawStream = null; outboundGain = null; capture?.disconnect(); capture = null; context?.close().catch(() => {}); context = null; roster = []; activeCall = null; if (hadMicrophone) config(); notify(); }
   function syncDucking() { const active=focused&&(speaking||[...peers.values()].some(p=>p.talking));if(active!==ducked){ducked=active;globalThis.dispatchEvent?.(new CustomEvent('hp:voice-speaking',{detail:ducked}));} }
   function gate() { const enabled = allowed() && !!stream && focused && (!activeCall || activeCall.action === 'accepted') && (held || (automatic && performance.now() < voiceUntil)); if (outboundGain) outboundGain.gain.value = enabled ? 1 : 0; speaking = enabled && rms(capture?.meter) > .015; syncDucking(); notify(); }
   async function enable() {
@@ -32,6 +37,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
     try {
       const captured = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, latency: .01 }, video: false });
       if (epoch !== generation || !allowed()) { captured.getTracks().forEach(t => t.stop()); return false; }
+      globalThis.addEventListener?.('hp-audio-settings', syncOutput);
       rawStream = captured; context = new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 }); await context.resume();
       capture = context.createMediaStreamSource(rawStream); outboundGain = context.createGain(); outboundGain.gain.value = 0; const destination = context.createMediaStreamDestination(); capture.connect(outboundGain); outboundGain.connect(destination); stream = destination.stream; const analyser = context.createAnalyser(); analyser.fftSize = 256; capture.connect(analyser); capture.meter = analyser;
       error = ''; config(); gate(); await sync(); return true;
@@ -49,6 +55,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
     p.pan.panningModel = 'HRTF'; p.pan.distanceModel = 'linear'; p.pan.refDistance = 15; p.pan.maxDistance = 25; p.pan.rolloffFactor = 1;
     p.analyser = context.createAnalyser(); p.analyser.fftSize = 256;
     p.source.connect(p.analyser); p.analyser.connect(p.gain); p.gain.connect(p.pan); p.pan.connect(context.destination);
+    syncOutput();
   }
   async function add(row) {
     const id = Number(row.id); if (peers.has(id) || blocked.has(id) || !stream) return;
@@ -115,7 +122,7 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
     async answer() { const call = activeCall; if (call && await enable() && activeCall?.callId === call.callId) tx({ type: 'voice.call', action: 'accept', callId: call.callId }); },
     async joinClub(result) { if(!result?.ok || result.provider!=='cloudflare' || !result.sfuOnly || !result.hideIp || policy.provider!=='cloudflare')throw Error('voice_unavailable');if(!await enable())throw Error('microphone'); },
     hangup() { if (activeCall) tx({ type: 'voice.call', action: activeCall.action === 'incoming' ? 'reject' : 'hangup', callId: activeCall.callId }); for (const [id,p] of peers) if (p.row.kind === 'call') closePeer(id); silence(); if (!proximity) stop(); notify(); },
-    volume(id,v) { volumes.set(Number(id),Math.max(0,Math.min(1,Number(v)||0))); notify(); },
+    volume(id,v) { volumes.set(Number(id),Math.max(0,Math.min(1,Number(v)||0))); syncOutput(); notify(); },
     block(id) { blocked.add(Number(id)); closePeer(Number(id)); notify(); },
     frame(position = {}, yaw = 0) {
       if (!context || performance.now()-lastFrame < 80) return; lastFrame = performance.now();
@@ -123,8 +130,8 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
       const l = context.listener; l.setPosition(position.x||0,position.y||0,position.z||0); l.setOrientation(-Math.sin(yaw),0,-Math.cos(yaw),0,1,0);
       if (rms(capture?.meter) > .015) voiceUntil = performance.now() + 180;
       let remoteTalking = false;
-      for (const p of peers.values()) { if (!p.pan) continue; const r = p.row; const call = r.kind === 'call'||r.kind === 'club'; p.pan.setPosition(call ? position.x||0 : r.x||0, call ? position.y||0 : r.y||0, call ? position.z||0 : r.z||0); p.gain.gain.value = volumes.get(p.id) ?? 1; p.talking = rms(p.analyser) > .015; remoteTalking ||= p.talking; }
-      gate();
+      for (const p of peers.values()) { if (!p.pan) continue; const r = p.row; const call = r.kind === 'call'||r.kind === 'club'; p.pan.setPosition(call ? position.x||0 : r.x||0, call ? position.y||0 : r.y||0, call ? position.z||0 : r.z||0); p.talking = rms(p.analyser) > .015; remoteTalking ||= p.talking; }
+      syncOutput(); gate();
       notify();
     },
     snapshot: () => ({ policy: { ...policy }, microphone: !!stream, proximity, dnd, automatic, held, speaking, call: activeCall && { ...activeCall }, error, peers: [...peers.values()].map(p => ({ id:p.id, name:nameOf(p.id), kind:p.row.kind, talking:p.talking, volume:volumes.get(p.id)??1, state:p.pc?.connectionState || 'connecting' })) }),

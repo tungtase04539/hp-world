@@ -1113,6 +1113,7 @@ function animate(ts) {
   if (gameCtx.interior?.active || gameCtx.home?.active) {
     net?.preFrame(dt);
     net?.frame(dt, camera.position);
+    audio.updateAudio(dt, { position:pState.pos });
     if (consumeEscape()) gameCtx.interior?.active ? gameCtx.interior.leave() : gameCtx.home.leave();
     gameCtx.interior?.active ? gameCtx.interior.render(renderer) : gameCtx.home.render(renderer);
     return;

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {openGame,args} from './launch.mjs';
+import {recordingBytes} from './audio_recording.mjs';
 const a=args(),quality=a.get('quality','full'),mobile=a.has('mobile'),out=a.get('out','../qa/audio-release/probe');
 fs.mkdirSync(out,{recursive:true});
 const g=await openGame({port:a.get('port','12248'),quality,mobile,start:false,blockServiceWorkers:true,
@@ -8,6 +9,7 @@ const g=await openGame({port:a.get('port','12248'),quality,mobile,start:false,bl
   viewport:mobile?{width:390,height:844}:{width:1280,height:720},
   chromeArgs:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'],extra:'&time=8&timefreeze=1&weather=showers'});
 const result={quality,mobile,scenarios:[],errors:g.errors};
+console.log(JSON.stringify({stage:'world-ready',quality,mobile,readyMs:g.hpReadyMs,tier:g.tier,gpu:g.gpu}));
 const stats=()=>g.pg.evaluate(()=>__hp.audio.fileStats());
 const wait=ms=>g.pg.waitForTimeout(ms);
 try{
@@ -22,6 +24,10 @@ try{
   await g.pg.waitForFunction(()=>document.getElementById('titleScreen').classList.contains('hidden'),{},{timeout:120000});
   const portrait=g.pg.getByRole('button',{name:/Vẫn chơi màn hình dọc|Play in portrait|Stay in portrait/});
   if(await portrait.isVisible())await portrait.click();
+  // Pause the optional lesson through its own control before opening action UIs.
+  // Its new-player card otherwise covers cooking/mic controls in portrait.
+  const later=g.pg.locator('[data-coach="resident.later"]');
+  if(await later.isVisible())await later.click();
   await g.pg.waitForFunction(()=>__hp.audio.fileStats().streams?.some(s=>!s.paused&&s.time>1),{},{timeout:25000});
   await wait(5000);result.started=await stats();
   assert.equal(result.started.contextState,'running');assert.ok(result.started.events.some(e=>e.type==='play'&&e.kind==='ambience'));
@@ -37,11 +43,15 @@ try{
     const chunks=[],rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:400000});
     rec.ondataavailable=e=>chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);rec.start();
     try{for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,100));meter.getFloatTimeDomainData(samples);for(const n of samples)peak=Math.max(peak,Math.abs(n));}rec.stop();await stopped;
-      const data=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(new Blob(chunks,{type:rec.mimeType}));});return {peak,data};
+      const blob=new Blob(chunks,{type:rec.mimeType});
+      return {peak,bytes:Array.from(new Uint8Array(await blob.arrayBuffer())),mimeType:rec.mimeType};
     }finally{source.disconnect();await meterCtx.close();video.getTracks().forEach(t=>t.stop());tap.stop();}
   });
   assert.ok(recorded.peak>.0001,'mixed output has audible samples');
-  fs.writeFileSync(out+'/playback.webm',Buffer.from(recorded.data.split(',')[1],'base64'));result.peak=recorded.peak;
+  const recording=recordingBytes(recorded);
+  fs.writeFileSync(out+'/playback.webm',recording);result.peak=recorded.peak;
+  result.recording={bytes:recording.length,mimeType:recorded.mimeType,container:'WebM/Opus',validated:true};
+  console.log(JSON.stringify({stage:'recorded',...result.recording,peak:recorded.peak}));
 
   await g.pg.keyboard.down('w');await wait(2600);await g.pg.keyboard.up('w');
   await g.pg.evaluate(async()=>{
@@ -69,13 +79,30 @@ try{
   await g.pg.evaluate(()=>__hp.audio.stopSpeech());await wait(2200);
   result.scenarios.push({name:'NPC-voice/subtitles/duck',pass:true,buses:voice.buses});
 
+  await g.pg.evaluate(async()=>{
+    const ui=await import('/js/ui.js');
+    while(ui.closeTopModal()){}
+    window.__audioReviewEnd=0;
+    ui.startDialogue({data:{id:'coba',name:{vi:'Quán',en:'Stall'},lines:[]},rig:{group:{position:{y:0}}}},()=>window.__audioReviewEnd++);
+  });
+  assert.equal((await stats()).ducking,true);
+  await g.pg.keyboard.press('Escape');await wait(300);
+  assert.equal((await stats()).ducking,false);
+  assert.equal(await g.pg.evaluate(()=>window.__audioReviewEnd),0);
+  result.dialogueEscape={pass:true,completionCalled:false};
+
   // Use the real phone mic test with Chrome's disclosed fake input device.
   await g.pg.evaluate(async()=>{const p=await import('/js/phone/registry.js');p.openPhone('settings');});
   const mic=g.pg.getByRole('button',{name:/Hold to test mic|Giữ để thử mic/});
-  await mic.scrollIntoViewIfNeeded();const micBox=await mic.boundingBox();await g.pg.mouse.move(micBox.x+micBox.width/2,micBox.y+micBox.height/2);await g.pg.mouse.down();await wait(1000);
+  await mic.scrollIntoViewIfNeeded();const micBox=await mic.boundingBox(),micPoint={x:micBox.x+micBox.width/2,y:micBox.y+micBox.height/2};
+  const touch=mobile?await g.ctx.newCDPSession(g.pg):null;
+  if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...micPoint,id:1}]});
+  else {await g.pg.mouse.move(micPoint.x,micPoint.y);await g.pg.mouse.down();}
+  await wait(1000);
   const duck=await stats();assert.equal(duck.ducking,true);assert.ok(duck.buses.music<duck.settings.music*.6);
-  await g.pg.mouse.up();await wait(2200);assert.equal((await stats()).ducking,false);
-  result.scenarios.push({name:'phone-mic/duck/recovery',pass:true,fixture:'Chrome fake microphone; no network voice call'});
+  if(touch){await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();}else await g.pg.mouse.up();
+  await wait(2200);assert.equal((await stats()).ducking,false);
+  result.scenarios.push({name:'phone-mic/duck/recovery',pass:true,fixture:`Chrome fake microphone; ${mobile?'CDP touch hold/release':'mouse hold/release'}; no network voice call`});
 
   for(const [key,value] of [['master',.55],['music',.4],['sfx',.6],['voice',.75],['ambience',.3]]){
     await g.pg.locator(`#phone [data-audio="${key}"]`).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
@@ -94,6 +121,31 @@ try{
   await g.pg.evaluate(()=>__hp.audio.setTask(false));
   await g.pg.waitForFunction(()=>__hp.audio.fileStats().music!=='music-quest',{},{timeout:12000});await wait(5500);
   result.scenarios.push({name:'task/weather-crossfade',pass:true,music:(await stats()).music});
+
+  // Real room entry must close the dialogue, keep the mixer ticking, and obey
+  // the same environment control as the outdoor bed.
+  await g.pg.evaluate(async()=>{
+    const ui=await import('/js/ui.js'),place=__hp.interior.places[0];
+    __hp.teleport(place.x,place.z);
+    ui.startDialogue({data:{id:'coba',name:{vi:'Quán',en:'Stall'},lines:[]},rig:{group:{position:{y:0}}}},()=>window.__audioReviewEnd++);
+    await __hp.interior.enter(place);
+  });
+  assert.equal(await g.pg.evaluate(()=>__hp.interior.active),true);
+  assert.equal((await stats()).ducking,false);
+  const savedMix=(await stats()).settings;
+  await g.pg.evaluate(()=>__hp.audio.audioSettings({music:0,sfx:0,voice:0,ambience:.8}));await wait(1000);
+  const roomPeak=()=>g.pg.evaluate(async()=>{
+    const tap=__hp.audio.captureStream(),ctx=new AudioContext(),source=ctx.createMediaStreamSource(tap.stream),meter=ctx.createAnalyser();
+    source.connect(meter);await ctx.resume();const samples=new Float32Array(meter.fftSize);let peak=0;
+    try{for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,50));meter.getFloatTimeDomainData(samples);for(const x of samples)peak=Math.max(peak,Math.abs(x));}return peak;}
+    finally{source.disconnect();await ctx.close();tap.stop();}
+  });
+  const on=await roomPeak();assert.ok(on>1e-7,'indoor ambience is audible');
+  await g.pg.evaluate(()=>__hp.audio.audioSettings({ambience:0}));await wait(1000);
+  const off=await roomPeak();assert.ok(off<1e-7,'environment slider silences indoor ambience and all outdoor sources');
+  await g.pg.evaluate(()=>__hp.audio.audioSettings({ambience:.8}));await wait(300);assert.ok(await roomPeak()>1e-7);
+  await g.pg.evaluate(async settings=>{__hp.audio.audioSettings(settings);await __hp.interior.leave();},savedMix);
+  result.indoor={pass:true,on,off,environmentRecovery:true};
   if(quality==='full'&&!mobile){
     await g.pg.evaluate(()=>__hp.weather.force('fog',true));
     await g.pg.waitForFunction(()=>__hp.audio.fileStats().music==='music-mist',{},{timeout:95000});await wait(5500);

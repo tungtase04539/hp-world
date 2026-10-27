@@ -123,6 +123,15 @@ export class FileAudio {
     globalThis.dispatchEvent?.(new CustomEvent('hp-subtitle', { detail: null }));
   }
   setDucking(active) { this.ducking = !!active; }
+  setInterior(active) {
+    this.interior = !!active;
+    this.footPosition = null;
+    this.footDistance = 0;
+    if (!this.interior) { this.region = null; return; }
+    this.wantedLoops = new Set();
+    for (const source of [...this.sources]) if (source.loop) { source.stop(); source.onended?.(); }
+    this.loops.clear();
+  }
   // Called synchronously from the start gesture. Reuse these two media elements
   // across crossfades so Safari keeps its per-element playback authorization.
   unlock() {
@@ -174,6 +183,7 @@ export class FileAudio {
     finally { clearTimeout(timeout); this.musicBusy = false; }
   }
   async ambience(id, level) {
+    if (this.interior) return;
     const existing = this.loops.get(id);
     if (existing) return;
     if (this.loopPending.has(id) || level <= .01) return;
@@ -193,7 +203,7 @@ export class FileAudio {
       if (key !== this.lastCue) { this.lastCue = key; globalThis.dispatchEvent?.(new CustomEvent('hp-subtitle', { detail: cue })); }
     } else if (this.speaking) this.cancelSpeech();
     const p = env.position;
-    if (p && env.grounded) {
+    if (p && env.grounded && !this.interior) {
       if (this.footPosition) {
         const distance = Math.hypot(p.x-this.footPosition.x,p.z-this.footPosition.z);
         if (distance < 3) this.footDistance = (this.footDistance || 0)+distance;
@@ -216,11 +226,11 @@ export class FileAudio {
     const region = env.region || 'street';
     if (region !== this.regionCandidate) { this.regionCandidate = region; this.regionSince = now; }
     if (!this.region || now-this.regionSince > 15) this.region = region;
-    this.wantedLoops = new Set([env.precipitation > .15 ? 'ambience-rain' : `ambience-${this.region}`]);
-    if (env.wetness > .5 && env.engine > .08) this.wantedLoops.add('sfx-wet-tires');
-    if (env.vehicleType === 'cyclo' && env.engine > .08) this.wantedLoops.add('sfx-cyclo');
-    if (env.precipitation > .15 && env.roofMaterial === 'tin') this.wantedLoops.add('sfx-rain-tin');
-    if (env.precipitation > .15 && env.umbrella) this.wantedLoops.add('sfx-rain-umbrella');
+    this.wantedLoops = new Set(this.interior ? [] : [env.precipitation > .15 ? 'ambience-rain' : `ambience-${this.region}`]);
+    if (!this.interior && env.wetness > .5 && env.engine > .08) this.wantedLoops.add('sfx-wet-tires');
+    if (!this.interior && env.vehicleType === 'cyclo' && env.engine > .08) this.wantedLoops.add('sfx-cyclo');
+    if (!this.interior && env.precipitation > .15 && env.roofMaterial === 'tin') this.wantedLoops.add('sfx-rain-tin');
+    if (!this.interior && env.precipitation > .15 && env.umbrella) this.wantedLoops.add('sfx-rain-umbrella');
     this.buses.ambience.gain.setTargetAtTime(this.settings.muted || !productionEnabled('ambience') ? 0 : this.settings.ambience * (env.precipitation > .15 ? Math.min(1,env.precipitation)*(env.shelter ? .4 : 1) : 1-.4*(env.night||0)), t, 1);
     for (const [id,source] of this.loops) if (!this.wantedLoops.has(id)) { source.fadeOut = now + 2; this.loops.delete(id); }
     for (const source of [...this.sources]) if (source.fadeOut) { source.level?.gain.setTargetAtTime(0,t,.4); if(now >= source.fadeOut) { source.stop(); source.onended?.(); } }

@@ -1,5 +1,10 @@
 import { FileAudio, pilotEnabled, productionEnabled } from './audio_files.js';
+import { settingsFrom } from './audio_policy.js';
 let fileAudio = null, fileTier = 1, effectBus = null, ambienceBus = null;
+let outdoorEffects = null, outdoorAmbience = null, lastEnvironment = {};
+let storedSettings;
+try { storedSettings = JSON.parse(globalThis.localStorage?.getItem('hp.audio.v1')); } catch {}
+let fallbackSettings = settingsFrom(storedSettings);
 let captureOutput = null;
 let externalDucking = false;
 const duckSources = new Set();
@@ -8,13 +13,16 @@ export function fileStats() { return fileAudio?.stats() || { enabled: false }; }
 export function audioSettings(patch) {
   if (patch) {
     fileAudio?.setSettings(patch);
-    if (fileAudio && Object.prototype.hasOwnProperty.call(patch, 'muted')) muted = !!fileAudio.settings.muted;
-    if (master && fileAudio) master.gain.value = muted ? 0 : .55 * fileAudio.settings.master;
+    fallbackSettings = fileAudio ? { ...fileAudio.settings } : settingsFrom({ ...fallbackSettings, ...patch });
+    muted = fallbackSettings.muted;
+    if (master) master.gain.value = muted ? 0 : .55 * fallbackSettings.master;
+    syncProceduralSettings();
+    try { globalThis.localStorage?.setItem('hp.audio.v1', JSON.stringify(fallbackSettings)); } catch {}
     const button=globalThis.document?.getElementById('btnSound');
     if(button){button.textContent=muted?'🔇':'🔊';button.setAttribute('aria-pressed',String(muted));}
-    globalThis.dispatchEvent?.(new CustomEvent('hp-audio-settings',{detail:{...fileAudio?.settings}}));
+    globalThis.dispatchEvent?.(new CustomEvent('hp-audio-settings',{detail:{...fallbackSettings}}));
   }
-  return fileAudio ? { ...fileAudio.settings } : null;
+  return { ...(fileAudio?.settings || fallbackSettings) };
 }
 export function setDucking(active, source = 'voice') { if(active)duckSources.add(source);else duckSources.delete(source); externalDucking=duckSources.size>0; fileAudio?.setDucking(externalDucking); }
 globalThis.addEventListener?.('hp:voice-speaking', event => setDucking(event.detail === true));
@@ -49,12 +57,23 @@ let ctx = null;
 let master = null, musicGain = null, waveGain = null;
 let humGain = null, buzzGain = null, buzzFilter = null, insectGain = null, windGain = null;
 let engOsc = null, engOsc2 = null, engGain = null, engFilter = null;
-let muted = false, interiorMode = false;
+let muted = fallbackSettings.muted, interiorMode = false;
 let indoorSource=null,indoorGain=null;
+function syncProceduralSettings() {
+  const settings = fileAudio?.settings || fallbackSettings;
+  if (effectBus) effectBus.gain.value = !fileAudio || productionEnabled('sfx') ? settings.sfx : 0;
+  if (ambienceBus) ambienceBus.gain.value = !fileAudio || productionEnabled('ambience') ? settings.ambience : 0;
+  if (indoorGain) indoorGain.gain.value = .035;
+}
 export function setInterior(active){
- interiorMode=!!active;if(master)master.gain.setTargetAtTime(muted?0:.55*(fileAudio?.settings.master??1),ctx.currentTime,.06);
+ interiorMode=!!active;
+ // Outdoor buses stay silent until the next fresh outdoor environment update.
+ if(outdoorEffects)outdoorEffects.gain.value=0;
+ if(outdoorAmbience)outdoorAmbience.gain.value=0;
+ if(interiorMode){for(const gain of [engGain,windGain,waveGain,humGain,buzzGain,insectGain,rainGain,weatherWindGain,_sqG])if(gain)gain.gain.value=0;setVehicleFeel(null);}
+ fileAudio?.setInterior(interiorMode);
  if(indoorSource){indoorSource.stop();indoorSource.disconnect();indoorSource=null;indoorGain.disconnect();indoorGain=null;}
- if(interiorMode&&ctx&&(!fileAudio||productionEnabled('ambience'))){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(Math.random()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=muted?0:.035*(fileAudio?.settings.ambience??1);indoorSource.connect(indoorGain);indoorGain.connect(master);indoorSource.start();}
+ if(interiorMode&&ctx&&(!fileAudio||productionEnabled('ambience'))){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(Math.random()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=.035;indoorSource.connect(indoorGain);indoorGain.connect(ambienceBus);indoorSource.start();}
 }
 let started = false;
 let rainGain = null, weatherWindGain = null;
@@ -84,7 +103,7 @@ export function initAudio() {
   started = true;
   try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; started = false; return; }
   master = ctx.createGain();
-  master.gain.value = muted ? 0 : 0.55;
+  master.gain.value = muted ? 0 : .55 * fallbackSettings.master;
   master.connect(ctx.destination);
   if (productionEnabled()) {
     const limiter = typeof ctx.createDynamicsCompressor === 'function' ? ctx.createDynamicsCompressor() : null;
@@ -98,17 +117,20 @@ export function initAudio() {
     fileAudio.setDucking(externalDucking);
     muted = fileAudio.settings.muted;
     master.gain.value = muted ? 0 : .55 * fileAudio.settings.master;
-    effectBus = ctx.createGain(); effectBus.connect(master);
-    ambienceBus = ctx.createGain(); ambienceBus.connect(master);
-    globalThis.dispatchEvent?.(new CustomEvent('hp-audio-ready'));
   }
+  effectBus = ctx.createGain(); effectBus.connect(master);
+  ambienceBus = ctx.createGain(); ambienceBus.connect(master);
+  outdoorEffects = ctx.createGain(); outdoorEffects.connect(effectBus);
+  outdoorAmbience = ctx.createGain(); outdoorAmbience.connect(ambienceBus);
+  syncProceduralSettings();
+  globalThis.dispatchEvent?.(new CustomEvent('hp-audio-ready'));
 
   // --- Sóng biển: nhiễu trắng lọc thấp ---
   noiseBuf = makeNoise(2, false);
   for (const kind of ["rain", "wind"]) {
     const src = loopSrc(noiseBuf), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
     filter.type = "lowpass"; filter.frequency.value = kind === "rain" ? 2400 : 420;
-    gain.gain.value = 0; src.connect(filter); filter.connect(gain); gain.connect(ambienceBus || master);
+    gain.gain.value = 0; src.connect(filter); filter.connect(gain); gain.connect(outdoorAmbience);
     if (kind === "rain") rainGain = gain; else weatherWindGain = gain;
   }
   const noise = loopSrc(noiseBuf);
@@ -120,23 +142,23 @@ export function initAudio() {
   lfoGain.gain.value = 180;
   lfo.connect(lfoGain); lfoGain.connect(lp.frequency);
   waveGain = ctx.createGain(); waveGain.gain.value = 0;
-  noise.connect(lp); lp.connect(waveGain); waveGain.connect(ambienceBus || master);
+  noise.connect(lp); lp.connect(waveGain); waveGain.connect(outdoorAmbience);
   lfo.start();
 
   // --- Ù phố: nhiễu nâu lọc thấp ---
   const brown = loopSrc(makeNoise(3, true));
   const hl = ctx.createBiquadFilter(); hl.type = 'lowpass'; hl.frequency.value = 300;
   humGain = ctx.createGain(); humGain.gain.value = 0;
-  brown.connect(hl); hl.connect(humGain); humGain.connect(ambienceBus || master);
+  brown.connect(hl); hl.connect(humGain); humGain.connect(outdoorAmbience);
   // --- Rì rì máy xe máy (nhiều xe xa gộp lại): nhiễu trắng qua bộ lọc dải, tần số trôi chậm ---
   const n2 = loopSrc(noiseBuf);
   buzzFilter = ctx.createBiquadFilter(); buzzFilter.type = 'bandpass'; buzzFilter.frequency.value = 700; buzzFilter.Q.value = 1.3;
   const bl = ctx.createOscillator(); bl.frequency.value = 0.07;
   const blg = ctx.createGain(); blg.gain.value = 160; bl.connect(blg); blg.connect(buzzFilter.frequency); bl.start();
   buzzGain = ctx.createGain(); buzzGain.gain.value = 0;
-  n2.connect(buzzFilter); buzzFilter.connect(buzzGain); buzzGain.connect(ambienceBus || master);
+  n2.connect(buzzFilter); buzzFilter.connect(buzzGain); buzzGain.connect(outdoorAmbience);
   // --- Dế đêm: 2 sóng sin ~4,4/4,9 kHz, điều biên xung 25-30 Hz (tiếng "rỉ rả") ---
-  insectGain = ctx.createGain(); insectGain.gain.value = 0; insectGain.connect(ambienceBus || master);
+  insectGain = ctx.createGain(); insectGain.gain.value = 0; insectGain.connect(outdoorAmbience);
   for (const [f, am, slow] of [[4400, 27, 0.55], [4920, 31, 0.37]]) {
     const o = ctx.createOscillator(); o.frequency.value = f;
     const g = ctx.createGain(); g.gain.value = 0;
@@ -150,7 +172,7 @@ export function initAudio() {
   const n3 = loopSrc(noiseBuf);
   const wh = ctx.createBiquadFilter(); wh.type = 'bandpass'; wh.frequency.value = 900; wh.Q.value = 0.5;
   windGain = ctx.createGain(); windGain.gain.value = 0;
-  n3.connect(wh); wh.connect(windGain); windGain.connect(effectBus || master);
+  n3.connect(wh); wh.connect(windGain); windGain.connect(outdoorEffects);
   // --- Máy xe máy người chơi: 2 răng cưa lệch nhẹ + lọc thấp ---
   engFilter = ctx.createBiquadFilter(); engFilter.type = 'lowpass'; engFilter.frequency.value = 520; engFilter.Q.value = 2;
   engGain = ctx.createGain(); engGain.gain.value = 0;
@@ -158,19 +180,17 @@ export function initAudio() {
   engOsc2 = ctx.createOscillator(); engOsc2.type = 'square'; engOsc2.frequency.value = 20.3;
   const e2g = ctx.createGain(); e2g.gain.value = 0.4;
   engOsc.connect(engFilter); engOsc2.connect(e2g); e2g.connect(engFilter);
-  engFilter.connect(engGain); engGain.connect(effectBus || master);
+  engFilter.connect(engGain); engGain.connect(outdoorEffects);
   engOsc.start(); engOsc2.start();
 
   // --- Nhạc nền: giai điệu ngũ cung nhẹ nhàng (nhỏ — nền cho tiếng phố) ---
   musicGain = ctx.createGain();
   musicGain.gain.value = 0.075;
   musicGain.connect(master);
+  if(interiorMode)setInterior(true);
 }
 
 export function setMuted(m) {
-  muted = m;
-  if(indoorGain)indoorGain.gain.value=m?0:.035*(fileAudio?.settings.ambience??1);
-  fileAudio?.setSettings({ muted: !!m });
   audioSettings({muted:!!m});
 }
 export function isMuted() { return muted; }
@@ -211,7 +231,7 @@ function proceduralHorn(when, vol, dur = 0.22, base = 430) {
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vol, when + 0.015);
   g.gain.setValueAtTime(vol, when + dur - 0.03); g.gain.linearRampToValueAtTime(0, when + dur);
-  bp.connect(g); g.connect(effectBus || master);
+  bp.connect(g); g.connect(outdoorEffects);
   for (const f of [base, base * 1.26]) {
     const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f;
     o.connect(bp); o.start(when); o.stop(when + dur + 0.02);
@@ -226,7 +246,7 @@ function birdCall(when, vol) {
     o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (1.25 + Math.random() * 0.4), t + 0.06);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-    o.connect(g); g.connect(effectBus || master); o.start(t); o.stop(t + 0.1);
+    o.connect(g); g.connect(outdoorEffects); o.start(t); o.stop(t + 0.1);
   }
 }
 
@@ -239,16 +259,20 @@ let _hornAt = 0, _birdAt = 0;
 const lerpTo = (param, v, k) => { param.value += (v - param.value) * k; };
 
 // env: {seaFactor 0..1, night 0..1, traffic 0..1, honk (số còi phát sinh), engine (0..1 | −1 không lái), green 0/1}
-export function updateAudio(dt, env) {
+export function updateAudio(dt, env = {}) {
   if (!ctx) return;
+  if (!interiorMode) lastEnvironment = env;
+  else env = { ...lastEnvironment, ...env, interior:true, grounded:false, engine:-1 };
   if (fileAudio) {
     fileAudio.rain = env.precipitation || 0;
     fileAudio.update(env);
-    effectBus.gain.value = productionEnabled('sfx') ? fileAudio.settings.sfx : 0;
-    ambienceBus.gain.value = productionEnabled('ambience') ? fileAudio.settings.ambience : 0;
     // Keep the procedural bed until each corresponding file actually starts.
     musicGain.gain.value = productionEnabled('music') && !fileAudio.decks.length ? .075 * fileAudio.settings.music * (fileAudio.speaking || fileAudio.ducking ? .35 : 1) : 0;
   }
+  syncProceduralSettings();
+  if (!fileAudio) musicGain.gain.value = .075 * fallbackSettings.music * (externalDucking ? .35 : 1);
+  if (interiorMode) return;
+  outdoorEffects.gain.value = outdoorAmbience.gain.value = 1;
   if (muted) return;
   const k = Math.min(1, dt * 2);
   const night = env.night || 0, traffic = env.traffic || 0, day = 1 - night;
@@ -400,11 +424,11 @@ export function stats() { return { engHz: _engHz, squeal: _sq, thuds: _thuds }; 
 function mkSq() {
   const n = loopSrc(noiseBuf), b = ctx.createBiquadFilter(), g = ctx.createGain();
   b.type = 'bandpass'; b.frequency.value = 2500; b.Q.value = 1.5;
-  n.connect(b); b.connect(g); g.connect(effectBus || master); _sqG = g;
+  n.connect(b); b.connect(g); g.connect(outdoorEffects); _sqG = g;
 }
 function thud(t) {
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.1);
   g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-  o.connect(g); g.connect(effectBus || master); o.start(t); o.stop(t + 0.12); _thuds++;
+  o.connect(g); g.connect(outdoorEffects); o.start(t); o.stop(t + 0.12); _thuds++;
 }
