@@ -81,7 +81,13 @@ try{
   let restarted=false;
   await (await import('./tour_content_real.mjs')).runRealTour({pg:p,mobile:row.mobile,publicEntry:false,tier:row.tier,gpu:row.gpu,errors:row.errors,onChapter:async id=>{
    await p.screenshot({path:path.join(out,`tour-${id}.png`)});
+   if(process.env.OV9A_ACCEPTANCE==='1'&&id==='story.2.1'){
+    row.newcomer=await (await import('./ov9a_journey.mjs')).verifyNewcomer(p,out);save();
+   }
    if(id!=='story.3.1'||restarted)return false;
+   if(process.env.OV9A_ACCEPTANCE==='1'){
+    row.midTourBefore=await (await import('./ov9a_journey.mjs')).observeNotebook(p);save();
+   }
    const r=spawnSync('docker',['compose','-p',process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify','-f',fixture.compose,'restart','game'],{encoding:'utf8',windowsHide:true,timeout:120000});
    assert.equal(r.status,0,'mid-tour restart failed');
    await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:60000});
@@ -103,6 +109,17 @@ try{
    }
    await p.waitForFunction(id=>document.querySelector('#story3-panel')?.dataset.questId===id,id,{timeout:30000});
    row.midTourRestart={questId:id,reloaded:true,restoredQuest:restored.questId,resumeAction:resume};restarted=true;save();
+   if(process.env.OV9A_ACCEPTANCE==='1'){
+    const {observeNotebook}=await import('./ov9a_journey.mjs');
+    row.midTourAfter=await observeNotebook(p);
+    assert.deepEqual(row.midTourAfter,row.midTourBefore,'reload/restart must retain every saved main-story step and exact stamps');
+    await p.evaluate(async()=>(await import('./js/phone/registry.js')).openPhone('tour-stamps'));
+    await p.waitForFunction(n=>document.querySelectorAll('.tour-stamp.collected').length===n,row.midTourBefore.stamps.length,{timeout:30000});
+    await p.screenshot({path:path.join(out,'mid-tour-stamps-reloaded.png')});
+    await p.locator('#phoneClose').click();await p.locator('.hud-objective-open').click();
+    await p.waitForFunction(()=>document.querySelector('#story3-panel')?.dataset.questId==='story.3.1',null,{timeout:30000});
+    row.midTourNotebookAndStampsPreserved=true;save();
+   }
    await p.screenshot({path:path.join(out,'mid-tour-restart.png')});return true;
   }});
   if(process.env.TOUR_CAPTURE_ACTIVITIES==='1'){
