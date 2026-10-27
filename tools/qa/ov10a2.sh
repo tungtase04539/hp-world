@@ -27,7 +27,7 @@ case "$mode" in
   node tools/qa/online_verify_compose.mjs > "$ONLINE_VERIFY_OUT/run.log" 2>&1
   ;;
  talents|places|apps|wallet)
-  export OV5_FEATURE_MODE="$mode" OV7A_PHONE_APPS=1
+  export OV5_FEATURE_MODE="$mode" OV7A_PHONE_APPS=1 OV10A2_REAL_WALK=1
   bash tools/qa/ov5_features.sh
   ;;
  *) echo 'Expected phone|optional|talents|places|apps|wallet' >&2; exit 2 ;;
