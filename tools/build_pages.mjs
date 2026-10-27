@@ -35,6 +35,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { collectGlbUrls, parseAssetsSha, parseIpRemoved, parseOversize, parseGlbPartBytes, splitPlan, GLB_PARTS_FILE, liteOf } from './asset_urls.mjs';
 import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
+import { checkReleaseAssetRefs } from './release_asset_refs.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 export function siteNetworkSource(file, src, site) {
@@ -671,11 +672,14 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // giới hạn + cấm trên TOÀN BỘ đầu ra (sau khi gỡ chú thích — cỡ tệp là cỡ phát hành)
   errors.push(...checkOutput(plan, rules));
   const refs = checkRefs(text, all);
+  const assetRefs = checkReleaseAssetRefs(text, all, { ipRemoved: ipRemoved || new Set(),
+    internalAudio: byPath.has('content/audio/manifest.json') && JSON.parse(show('content/audio/manifest.json')).production === false });
+  errors.push(...assetRefs.missing);
   errors.push(...refs.missing);
   // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
   const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
 
-  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules };
+  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules, assetRefs };
 }
 
 // Kiểm cách chia một blob GLB (Buffer) theo parts = splitPlan(…): các khoảng liền nhau từ 0, tổng = cỡ blob, mỗi phần ≤ maxBytes,
