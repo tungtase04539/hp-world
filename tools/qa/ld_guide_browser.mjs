@@ -8,7 +8,7 @@ import {gpuChromeArgs} from './gpulock.mjs';
 const port=Number(process.env.HPW_GUIDE_PORT||10120);
 const out=process.env.HPW_GUIDE_OUT||'C:/Users/Admin/hp-world-work/phaseD/ld/guide_review';
 fs.mkdirSync(out,{recursive:true});
-const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:['ignore',fs.openSync(out+'/server.log','w'),fs.openSync(out+'/server.log','a')]});
+const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1',...(process.env.HPW_GUIDE_DIST?['--directory',process.env.HPW_GUIDE_DIST]:[])],{stdio:['ignore',fs.openSync(out+'/server.log','w'),fs.openSync(out+'/server.log','a')]});
 let browser;
 const results=[];
 try{
@@ -23,6 +23,7 @@ try{
   const viewports=process.env.HPW_GUIDE_ALL_VIEWPORTS==='1'?[[1366,768,false],[390,844,true],[360,740,true],[844,390,true],[740,360,true]]:[[1366,768,false],[390,844,true]];
   for(const [width,height,mobile] of viewports)for(const lang of ['vi','en']){
     const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+    await ctx.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
     const page=await ctx.newPage();const errors=[],bad=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('response',r=>{if(r.status()>=400)bad.push(`${r.status()} ${r.url()}`);});
@@ -58,14 +59,18 @@ try{
     await ctx.close();
   }
   const landing=await browser.newPage();
+  await landing.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
   await landing.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded'});
   assert.equal(await landing.locator('#brandGuide').getAttribute('href'),'cam-nang/');
   assert.ok(await landing.locator('#brandGuide').isVisible());
   await landing.close();
   // PRE-C2C: the legal page must select the truthful solo copy or the online draft.
-  for(const kind of ['privacy','terms'])for(const lang of ['vi','en'])for(const online of [false,true]){
+  const siteOnline=process.env.HPW_GUIDE_DIST?!(await import('node:fs')).readFileSync(process.env.HPW_GUIDE_DIST+'/js/site_mode.js','utf8').includes('true'):false;
+  for(const kind of ['privacy','terms'])for(const lang of ['vi','en'])for(const onlineQuery of [false,true]){
+    const online=siteOnline||onlineQuery;
     const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(`http://127.0.0.1:${port}/${kind}.html?lang=${lang}${online?'&server=wss://example.invalid':''}`,{waitUntil:'networkidle'});
+    await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+    await page.goto(`http://127.0.0.1:${port}/${kind}.html?lang=${lang}${onlineQuery?'&server=wss://example.invalid':''}`,{waitUntil:'networkidle'});
     const text=await page.locator('main').innerText();
     if(online){
       assert.match(text,lang==='vi'?/Bản nháp/:/Draft/);

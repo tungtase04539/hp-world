@@ -36,7 +36,7 @@ async function startFixture(seed) {
       child.once('exit', code => { clearTimeout(timeout); reject(new Error('Fixture exited: ' + code)); });
       child.send({ type: 'start', overrides, seed });
     });
-    return { admin: 'http://127.0.0.1:12283', stop };
+    return { admin: `http://127.0.0.1:${Number(process.env.ALERT_QA_PORT_BASE||12282)+1}`, stop };
   } catch (error) { await stop(); throw error; }
 }
 try {
@@ -62,6 +62,23 @@ try {
     await until(async () => await page.locator('#alertsOverview table').count() > 0 || (await page.locator('#alertsOverview').innerText()).includes('Chưa có cảnh báo.'));
   };
   await login();
+  if(process.env.ALERT_QA_MODERATION==='1'){
+    await page.locator('[data-tab=reports]').click();await page.waitForSelector('#reportList .report');
+    check(await page.locator('#reportList .report').count()===3,'moderation queue seeded');
+    const card=page.locator('#reportList .report').filter({has:page.locator('.meta a').filter({hasText:'TrucQA#0701'})}).first();
+    check((await card.innerText()).includes('Nội dung giả lập để kiểm trực'),'server evidence rendered');
+    const applied=page.waitForResponse(r=>/\/admin\/api\/reports\/\d+\/action$/.test(r.url())&&r.request().method()==='POST');
+    await card.getByRole('button',{name:'Khoá chat 10 phút',exact:true}).click();check((await applied).ok(),'real moderation action');
+    await until(async()=>await page.locator('#reportList .report').count()===1);
+     check(await page.locator('#reportList .report').filter({has:page.locator('.meta a').filter({hasText:'TrucQA#0701'})}).count()===0,'one decision closes both target reports');
+    const dismissed=page.waitForResponse(r=>/\/admin\/api\/reports\/\d+\/action$/.test(r.url())&&r.request().method()==='POST');
+    await page.locator('#reportList').getByRole('button',{name:'Bỏ qua',exact:true}).click();check((await dismissed).ok(),'dismiss report');
+    await page.locator('#reportStatus').selectOption('actioned');await until(async()=>await page.locator('#reportList .report').count()===2);
+    await page.screenshot({path:path.join(out,'moderation.png'),fullPage:true});
+    const audit=await page.evaluate(async()=>{const r=await fetch('/admin/api/audit');return {ok:r.ok,text:await r.text()};});
+    check(audit.ok&&audit.text.includes('sanction'),'sanction audit exists');
+    await page.locator('[data-tab=overview]').click();
+  }
   for (const [kind, [, text, suggestion]] of Object.entries(ALERT_CATALOG)) {
     check(await page.locator('#alertsOverview').getByText(text, { exact: true }).count() > 0, 'visible category: ' + kind);
     check(await page.locator('#alertsOverview').getByText(suggestion, { exact: true }).count() > 0, 'visible next action: ' + kind);
@@ -109,11 +126,16 @@ try {
   backup = page.locator('#alertsOverview tr').filter({ hasText: backupText });
   check((await backup.innerText()).includes('Đã sửa sao lưu'), 'note persists after real server/DB restart');
   check((await backup.innerText()).includes('đã xử lý'), 'status persists after restart');
+  if(process.env.ALERT_QA_MODERATION==='1'){
+    await page.locator('[data-tab=reports]').click();await page.locator('#reportStatus').selectOption('actioned');
+    await until(async()=>await page.locator('#reportList .report').count()===2);check(true,'moderation survives process/DB restart');
+    await page.screenshot({path:path.join(out,'moderation-restart.png'),fullPage:true});await page.locator('[data-tab=overview]').click();
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   check(await page.locator('#alertsCounts').isVisible(), 'mobile counts visible');
   await page.screenshot({ path: path.join(out, 'mobile.png'), fullPage: true });
   check(errors.length === 0, 'no browser JS errors');
-  const report = { checks, errors, ports: [12282, 12283], categories: Object.keys(ALERT_CATALOG).length, restart: true, externalRequests: false };
+  const report = { checks, errors, ports: [Number(process.env.ALERT_QA_PORT_BASE||12282),Number(process.env.ALERT_QA_PORT_BASE||12282)+1], categories: Object.keys(ALERT_CATALOG).length, restart: true, externalRequests: false };
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report));
 } finally {

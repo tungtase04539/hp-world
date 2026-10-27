@@ -5,7 +5,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {args} from './launch.mjs';
 const a=args(),root=path.resolve(a.get('build','')),port=+a.get('port','12248'),out=path.resolve(a.get('out','../qa/audio-release'));
-if(port<12240||port>12259)throw Error('AUDIO-PROD port outside reserved range');
+if(!Number.isInteger(port)||!((port>=12240&&port<=12259)||(port>=12560&&port<=12579)))throw Error('AUDIO-PROD port outside reserved range');
 const mode=a.get('mode','all');
 if(!['all','full-pc','lite-pc','lite-mobile'].includes(mode))throw Error('Unknown AUDIO-PROD mode');
 const version=JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8'));
@@ -35,8 +35,8 @@ try{
   for(const [quality,mobile] of [['full',false],['lite',false],['lite',true]]){
     const name=quality+(mobile?'-mobile':'-pc');
     if(mode!=='all'&&mode!==name)continue;
-    codes.push(await run('tools/qa/audio_prod.mjs',['--quality',quality,'--sha',version.sha,'--out',path.join(out,name),...(mobile?['--mobile','1']:[])],name+'.log'));
+    codes.push(await run('tools/qa/audio_prod.mjs',['--quality',quality,'--sha',version.sha,'--out',path.join(out,name),...(a.has('roles')?['--roles']:[]),...(mobile?['--mobile','1']:[])],name+'.log'));
   }
-  if(mode==='all')for(const quality of ['full','lite'])codes.push(await run('tools/diag.mjs',['--quality',quality],`diag-${quality}.log`));
+  if(mode==='all')for(const quality of ['full','lite'])codes.push(await run('tools/diag.mjs',['--quality',quality,'--server','off'],`diag-${quality}.log`));
   process.exitCode=codes.some(c=>c!==0)?1:0;
 }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

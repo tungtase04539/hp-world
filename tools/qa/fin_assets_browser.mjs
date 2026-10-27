@@ -8,8 +8,11 @@ const out=path.resolve(process.env.FIN_ASSETS_OUT||'C:/Users/Admin/hp-world-work
 const fixture=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2],'utf8')):null;
 const rows=[], mode=fixture?'online':'solo',appsOnly=process.env.FIN_ASSETS_APPS_ONLY==='1';
 const save=()=>fs.writeFileSync(path.join(out,`browser-${mode}${appsOnly?'-apps':''}.json`),JSON.stringify(rows,null,2));
+const portBase=Number(process.env.FIN_ASSETS_PORT_BASE||12380);
+assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)),'owned asset port range');
 const cases=(fixture?[['phocang',12380,false],['phocang',12380,true]]:[['phocang',12380,false],['phocang',12380,true],['haiphong3d',12381,false],['haiphong3d',12381,true]]).filter(c=>!process.env.FIN_ASSETS_CASES||process.env.FIN_ASSETS_CASES.split(',').includes(`${c[0]}-${c[2]?'phone':'pc'}`));
-for(const [site,port,mobile] of cases){
+for(const [site,originalPort,mobile] of cases){
+ const port=portBase+originalPort-12380;
  const label=`${site}-${mode}-${mobile?'phone':'pc'}${appsOnly?'-apps':''}`,row={label,mobile,quality:mobile?'lite':'full',method:'Exact built Pages artifact; QA positions for asset coverage, real keyboard/touch and phone controls. No gameplay/performance certification.',apps:[],rooms:[],districts:[],http:[],pageErrors:[],requestFailures:[],screens:[]};rows.push(row);save();let g,browser;
  const storage={'hp3d.coach.enabled':'false','hp3d.lang':mobile?'en':'vi','hp3d.progress.v1':JSON.stringify({flowers:2,food:true,discovered:['opera']})};
  if(fixture){const auth=fixture.tokens[mobile?1:0];storage['hp3d.mp.v1']=JSON.stringify({[fixture.game]:{refreshToken:auth.refreshToken,account:auth.account}});storage['phocang.identity.v1']=JSON.stringify({access_token:auth.fixtureIdentityToken,refresh_token:'fixture-only',token_type:'bearer',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,user:{id:auth.account.id,aud:'authenticated',role:'authenticated',is_anonymous:false,app_metadata:{provider:'google',providers:['google']},user_metadata:{}}});}
@@ -19,7 +22,7 @@ for(const [site,port,mobile] of cases){
    browser=pg.context().browser();
    pg.context().on('response',r=>{const u=new URL(r.url());if(/^https?:$/.test(u.protocol))row.http.push({path:u.pathname,host:u.host,status:r.status()});});
    pg.context().on('requestfailed',r=>{const u=new URL(r.url());row.requestFailures.push({path:u.pathname,error:r.failure()?.errorText});});
-   pg.on('pageerror',e=>row.pageErrors.push(e.message));
+   pg.on('pageerror',e=>{row.pageErrors.push(e.message);(row.errorStacks??=[]).push(e.stack);});
   }});
   assert.ok(g.hpReadyMs,'world boot');row.tier=g.tier;row.gpu=g.gpu;
   const p=g.pg;
@@ -65,7 +68,7 @@ for(const [site,port,mobile] of cases){
    const points=await p.evaluate(async()=>{const {SPAWNS}=await import('/js/shared/spawns.js');const {LM}=await import('/js/mapdata.js');return [...SPAWNS,...Object.entries(LM).filter(([,p])=>Number.isFinite(p.x)&&Number.isFinite(p.z)).map(([id,p])=>({id,...p}))];});
    for(const point of points){await p.evaluate(q=>__hp.teleport(q.x,q.z,q.yaw||0,.3,18),point);await p.waitForTimeout(1800);row.districts.push(point.id);if(row.districts.length<=8)await shot('district-'+point.id);save();}
    const places=await p.evaluate(()=>__hp.interior.places.map(p=>({id:p.id,x:p.x,z:p.z,kind:p.kind})));
-   for(const place of places){await p.evaluate(async q=>{__hp.teleport(q.x,q.z);await __hp.interior.enter(__hp.interior.places.find(p=>p.id===q.id));},place);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>__hp.interior.snapshot?.place.id),place.id,'room '+place.id);row.rooms.push(place.id);
+   for(const place of places){await p.evaluate(async q=>{__hp.teleport(q.x,q.z);await __hp.interior.enter(__hp.interior.places.find(p=>p.id===q.id));},place);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>__hp.interior.snapshot?.place.id),place.id,'room '+place.id);row.rooms.push(place.id);if(process.env.FIN_ASSETS_FAIL_FAST==='1')assert.deepEqual(row.pageErrors,[],row.errorStacks?.join('\n'));
     if(place.kind==='mall'){const zones=p.locator('.interiorControls button').filter({hasText:/THỜI TRANG|SIÊU THỊ|KHU ẨM THỰC|KHU VUI CHƠI|SÂN KHẤU|ĐIỆN THOẠI/});for(let i=0;i<await zones.count();i++){if(mobile)await zones.nth(i).tap();else await zones.nth(i).click();await p.waitForTimeout(300);}await shot('mall');}
     if(row.rooms.length===1)await shot('interior');await p.evaluate(()=>__hp.interior.leave());save();
    }
