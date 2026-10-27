@@ -79,10 +79,10 @@ try{
   await p.route('**/tools/qa/tour_navigation.mjs',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(new URL('./tour_navigation.mjs',import.meta.url),'utf8')}));
   process.env.TOUR_QA_OUT=out.replaceAll('\\','/');
   let restarted=false;
-  const tour=await (await import('./tour_content_real.mjs')).runRealTour({pg:p,mobile:row.mobile,publicEntry:false,tier:row.tier,gpu:row.gpu,errors:row.errors,onChapter:async id=>{
+  const tour=await (await import('./tour_content_real.mjs')).runRealTour({pg:p,mobile:row.mobile,publicEntry:false,tier:row.tier,gpu:row.gpu,errors:row.errors,onChapter:async(id,controls)=>{
    await p.screenshot({path:path.join(out,`tour-${id}.png`)});
    if(process.env.OV9A_ACCEPTANCE==='1'&&id==='story.2.1'){
-    row.newcomer=await (await import('./ov9a_journey.mjs')).verifyNewcomer(p,out);save();
+    row.newcomer=await (await import('./ov9a_journey.mjs')).verifyNewcomer(p,out,controls);save();
    }
    if(id!=='story.3.1'||restarted)return false;
    if(process.env.OV9A_ACCEPTANCE==='1'){

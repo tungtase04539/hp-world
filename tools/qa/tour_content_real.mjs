@@ -91,7 +91,7 @@ try{
   const state=await p.locator('#story3-panel').evaluate(el=>({...el.dataset,text:el.innerText}));
   const q=quests.find(q=>q.id===state.questId),s=q.steps.find(s=>s.id===state.stepId);
   console.log(state.questId,state.stepId,state.nodeId,state.status);
-  if(previous!==q.id){result.chapters.push({id:q.id,seconds:(Date.now()-start)/1000});previous=q.id;save();if(await existingGame?.onChapter?.(q.id))continue;}
+  if(previous!==q.id){result.chapters.push({id:q.id,seconds:(Date.now()-start)/1000});previous=q.id;save();if(await existingGame?.onChapter?.(q.id,{walk,openStory,closePhone}))continue;}
   if(state.status==='claimed'){if(q.id==='story.6.3'){result.complete=true;break;}await click('next');continue;}
   if(state.status==='done'){await click('claim');continue;}
   const actor=npcs.find(n=>n.id===(s?.target?.npcId??q.giver.npcId));
