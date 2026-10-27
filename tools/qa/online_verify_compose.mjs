@@ -16,7 +16,7 @@ const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'phaseD/qa/online-verify')
 fs.mkdirSync(out,{recursive:true});
 const result={started:new Date().toISOString(),capacity:100,fixtureIdentity:true,checks:{}};
 const port=Number(process.env.ONLINE_VERIFY_PORT_BASE||10920),project=process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify';
-assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)||(port>=12180&&port<=12197)||(port>=12520&&port<=12527)||(port>=12540&&port<=12557)||(port>=13240&&port<=13257)||(port>=13260&&port<=13265)||port===13300||(port>=13740&&port<=13757)),'verification ports must stay in an assigned loopback verification range');
+assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)||(port>=12180&&port<=12197)||(port>=12520&&port<=12527)||(port>=12540&&port<=12557)||(port>=13240&&port<=13257)||(port>=13260&&port<=13265)||(port>=13280&&port<=13297)||port===13300||(port>=13740&&port<=13757)),'verification ports must stay in an assigned loopback verification range');
 const compose=path.join(scratch,'compose.json'),clients=[];
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:120000});if(r.status!==0)throw new Error(r.error?.message||r.stderr);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
@@ -50,7 +50,7 @@ async function observeTourProgress(account){
 }
 try {
  cmd('up','-d','db');
- for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-U','postgres');break;}catch{}await sleep(500);}
+ for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-h','127.0.0.1','-U','postgres');break;}catch{}await sleep(500);}
  db=await createDb({driver:'pg',url:`postgres://postgres@127.0.0.1:${port+2}/hp`,schema:'game',backgroundOnly:true,poolMax:1});
  for(let i=0;i<60;i++){try{await db.one('SELECT 1');break;}catch{await sleep(500);}}
  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game LOGIN; CREATE SCHEMA game; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');
