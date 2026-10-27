@@ -7,11 +7,14 @@ export function pilotEnabled(location = globalThis.location) {
 }
 // Release audio is controlled by the checked-in catalog and owner approval,
 // independently of host name or the old localhost pilot query flag.
-export function productionEnabled(kind = null) {
+export function productionEnabled(kind = null, role = null) {
   if (catalog.production !== true) return false;
   if (!kind) return true;
   const enabled = Array.isArray(catalog.enabledKinds) ? catalog.enabledKinds : catalog.approvedKinds;
-  return Array.isArray(catalog.approvedKinds) && catalog.approvedKinds.includes(kind) && Array.isArray(enabled) && enabled.includes(kind);
+  if (!(Array.isArray(catalog.approvedKinds) && catalog.approvedKinds.includes(kind) && Array.isArray(enabled) && enabled.includes(kind))) return false;
+  if (kind !== 'voice' || !role) return true;
+  const roles = Array.isArray(catalog.enabledRoles) ? catalog.enabledRoles : (catalog.approvedRoles || ['V05','V06','V07','V08','V13','V14']);
+  return roles.includes(role);
 }
 export class FileAudio {
   constructor(ctx, destination, tier = 1, options = {}) {
@@ -20,7 +23,7 @@ export class FileAudio {
     const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     this.decoder = this.tier < 2 && Offline ? new Offline(2,1,24000) : ctx;
     this.fetch = options.fetch || globalThis.fetch.bind(globalThis); this.clock = options.clock || (() => performance.now()/1000);
-    this.entries = catalog.entries.filter(entry => productionEnabled(entry.kind)); this.cache = new Map(); this.pending = new Map(); this.failed = new Map(); this.sources = new Set();
+    this.entries = catalog.entries.filter(entry => productionEnabled(entry.kind, entry.role)); this.cache = new Map(); this.pending = new Map(); this.failed = new Map(); this.sources = new Set();
     this.events = []; this.bytes = 0; this.pcm = 0; this.encoded = 0; this.reserved = 0; this.generation = 0;
     this.speech = new SpeechPolicy(); this.decks = []; this.loops = new Map(); this.loopPending = new Set(); this.musicId = null; this.candidate = null;
     this.task = false; this.hidden = false; this.destroyed = false; this.musicBusy = false; this.voiceToken = 0; this.nextStinger = 0; this.ducking = false;
@@ -57,7 +60,7 @@ export class FileAudio {
     return this.pcm + this.reserved + bytes <= this.budget.pcm && this.encoded + encoded <= this.budget.cache;
   }
   async load(entry) {
-    if (this.destroyed || this.hidden || !entry || !productionEnabled(entry.kind) || this.clock() < (this.failed.get(entry.id) || 0)) return null;
+    if (this.destroyed || this.hidden || !entry || !productionEnabled(entry.kind, entry.role) || this.clock() < (this.failed.get(entry.id) || 0)) return null;
     const cached = this.cache.get(entry.id);
     if (cached) { this.cache.delete(entry.id); this.cache.set(entry.id, cached); return cached.buffer; }
     if (this.pending.has(entry.id)) return this.pending.get(entry.id).promise;
@@ -88,7 +91,7 @@ export class FileAudio {
     this.pending.set(entry.id, { promise, controller }); return promise;
   }
   playBuffer(entry, buffer, position, loop = false) {
-    if (this.hidden || this.destroyed || !productionEnabled(entry.kind) || this.sources.size >= this.budget.sources + 2) return null;
+    if (this.hidden || this.destroyed || !productionEnabled(entry.kind, entry.role) || this.sources.size >= this.budget.sources + 2) return null;
     const source = this.ctx.createBufferSource(); source.buffer = buffer; source.loop = loop;
     let output = source, panner;
     if (position) {

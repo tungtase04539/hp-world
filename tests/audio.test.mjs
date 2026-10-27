@@ -29,6 +29,14 @@ test('production origins cannot enable internal pilot', () => {
   assert.equal(productionEnabled('sfx'),true);
   assert.equal(productionEnabled('ambience'),true);
 });
+test('role kill switch keeps V13/V14 subtitle-only while V05-V08 remain playable', () => {
+  const saved = catalog.enabledRoles;
+  try {
+    catalog.enabledRoles = ['V05','V06','V07','V08'];
+    assert.equal(productionEnabled('voice','V05'), true);
+    assert.equal(productionEnabled('voice','V14'), false);
+  } finally { catalog.enabledRoles = saved; }
+});
 class Param { constructor(){this.value=1;} setTargetAtTime(v){this.value=v;} }
 const node = () => ({gain:new Param(),connect(){},disconnect(){}});
 const context = () => ({sampleRate:48000,currentTime:0,createGain:node});
@@ -68,7 +76,7 @@ test('visibility clears buffers, stops sources and resumes only the context', ()
 test('HTTP failure backs off, in-flight loads deduplicate and memory stays bounded', async () => {
   let calls=0, release;
   const mixer = new FileAudio(context(),node(),0,{ clock:()=>10, fetch:()=> {calls++;return new Promise(r=>release=r);} });
-  const e=catalog.entries.find(v=>v.kind==='voice');
+  const e=catalog.entries.find(v=>v.kind==='voice' && v.role === 'V05');
   const a=mixer.load(e), b=mixer.load(e); assert.equal(calls,1);
   release({ok:false,status:404}); assert.equal(await a,null); assert.equal(await b,null);
   assert.equal(await mixer.load(e),null);assert.equal(calls,1);assert.equal(mixer.reserved,0);
