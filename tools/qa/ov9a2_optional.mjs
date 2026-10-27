@@ -148,6 +148,10 @@ export async function verifyRealOptional({p,out,fixture}){
  }
  async function command(id,kind,option){
   const l=panel.locator(`[data-story-action="${kind}"]${option?`[data-option-id="${option}"]`:''}:visible:enabled`).first();
+  // Arrival can advance a goto step on the server while the notebook is
+  // still rendering the next step. Let the caller resync instead of waiting
+  // on a button that has already disappeared.
+  if(!(await l.count())){await p.waitForTimeout(1000);return null;}
   const [r]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/v1/quest3/intent')&&r.request().postDataJSON()?.targetId===id&&r.request().postDataJSON()?.kind===kind,{timeout:20000}),l.tap({timeout:15000})]);
   const body=await r.json();evidence.http.push({quest:id,kind,option,status:r.status(),data:body});save();assert.equal(r.status(),200,JSON.stringify(body));await p.waitForTimeout(700);return body;
  }
