@@ -102,6 +102,9 @@ try{
    await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});
    await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});
    await p.locator('.hud-objective-open').click();
+   // After the main story is complete, the notebook normally selects the next
+   // available side quest. Read the completed scene through its real selector.
+   await p.locator('#story3-panel select').first().selectOption('story.6.3');
    await p.waitForFunction(()=>{const e=document.querySelector('#story3-panel');return e?.dataset.questId==='story.6.3'&&e?.dataset.status==='claimed';},null,{timeout:30000});
    row.postTourReload={questId:'story.6.3',status:'claimed'};save();
    await p.screenshot({path:path.join(out,'post-tour-reload.png')});
