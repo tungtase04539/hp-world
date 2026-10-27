@@ -30,10 +30,10 @@ export function renderClubTournaments({state,ctx,en,make,card,field,select,btn,a
     make('p',`${tr('Vòng','Round')} ${m.round} · ${new Date(m.starts_at).toLocaleString(en?'en':'vi')} · ${name(m.a)} — ${m.b?name(m.b):tr('Miễn vòng','Bye')}`,row);
     make('p',m.state==='scheduled'?tr('Chưa có kết quả','Awaiting result'):m.winner?`${tr('Thắng','Winner')}: ${name(m.winner)}${m.state==='bye'?' ('+tr('miễn vòng','bye')+')':''}`:tr('Hòa','Draw'),row);
     if(m.score_a!==null)make('p',`${m.score_a} : ${m.score_b}`,row);
-    if(m.state==='scheduled'){
+    if(m.state==='scheduled'&&t.state==='active'){
      const playing=own&&[m.a,m.b].includes(own.id);
      if(playing&&t.discipline!=='relay'){
-      btn(row,tr('Chơi trận này tại sân Nhà hát','Play this match at Nhà hát lớn'),()=>openMatch(m,t.discipline,row),now<Date.parse(m.starts_at));
+      btn(row,tr('Chơi trận này tại sân Nhà hát','Play this match at Nhà hát lớn'),()=>openMatch(m,t.discipline,row,t.id),now<Date.parse(m.starts_at));
       if(ctx.openApp)btn(row,tr('Chỉ đường tới sân','Directions to court'),()=>ctx.openApp('maps',{destination:t.discipline==='chess'?{x:-23.49,z:107.5}:{x:-9,z:102}}));
      }
      if(playing&&m.event_id)make('p',tr('Mở Đi chơi cùng, tham gia lịch Tiếp sức của trận này.','Open Activities and join this match’s Relay event.'),row);
@@ -44,8 +44,8 @@ export function renderClubTournaments({state,ctx,en,make,card,field,select,btn,a
   }
   if(own&&t.state==='completed')btn(r,own.claimed?tr('Đã nhận thưởng','Reward claimed'):tr('Nhận thưởng vô địch','Claim champion reward'),()=>act('tournament_claim',{tournamentId:t.id}),own.claimed);
  }
- async function openMatch(match,discipline,parent){
-  const panel=make('section','',parent);panel.className='club-match';let response=null,selected=null,busy=false;
+ async function openMatch(match,discipline,parent,tournamentId){
+  const panel=make('section','',parent);panel.className='club-match';panel.dataset.tournament=tournamentId;let response=null,selected=null,busy=false;
   const poll=()=>setTimeout(async()=>{if(!panel.isConnected)return;if(!response?.game?.winner&&!response?.tournamentWinner)await send('poll');if(panel.isConnected&&!response?.game?.winner&&!response?.tournamentWinner)poll();},discipline==='chess'?3000:600);
   async function send(action,extra={}){
    if(busy)return;busy=true;

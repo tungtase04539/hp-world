@@ -11,6 +11,7 @@ import {registerModal} from './ui.js';
 import {renderClubTournaments} from './club_tournament_ui.js';
 
 const errors={
+ tournament_closed:['Gi?i ?? ??ng ho?c b? h?y v? H?i gi?i t?n.','This tournament is closed or cancelled because a club dissolved.'],
  result_pending:['Trận chưa có kết quả xác thực. Tiếp sức cần chốt lịch sau khi hết giờ.','No verified result yet. Settle the relay event after closing.'],
  registration_open:['Chờ hết giờ đăng ký rồi chia nhánh nhé.','Wait for registration to close before drawing fixtures.'],
  not_enough_entries:['Cần ít nhất hai Hội cùng bảng để mở trận.','At least two clubs in the same bracket are required.'],
@@ -95,7 +96,8 @@ export function mountClub(container,ctx={}) {
  function renderOffline(){container.replaceChildren();make('h2',tr('Hội phố mình','Our street clubs'));make('p',tr('Vào máy chủ để gặp hội nhé. Tiến độ hội được giữ trên tài khoản.','Join a server to meet your club. Progress stays with your account.'));btn(container,tr('Thử lại','Retry'),refresh);}
  function render(){
   // A live match owns its board and polling until closed or the tab changes.
-  if(tab==='tournaments'&&container.querySelector('.club-match'))return;
+  const board=tab==='tournaments'&&container.querySelector('.club-match');
+  if(board&&state.member&&state.tournaments?.some(t=>t.id===board.dataset.tournament&&t.state==='active'&&t.entries.some(e=>e.account_id===state.accountId&&e.club_id===state.member.club_id)))return;
   const focus=container.contains(document.activeElement);if(focus&&document.activeElement.matches('input,select,textarea'))return;
   clearInterval(confirmTimer);container.replaceChildren();const h=make('header');h.className='club-header';h.append(icon('club'));make('h2',tr('Hội phố mình','Our street clubs'),h);
   if(pending){make('p',tr('Chưa biết lượt vừa rồi đã xong chưa. Bấm Gửi lại lượt này trước khi làm việc khác nhé.','We don’t know whether that action finished. Tap Retry this request before doing anything else.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);}
