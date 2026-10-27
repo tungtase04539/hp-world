@@ -8,7 +8,7 @@ const moduleUrl = new URL('../tools/qa/gpulock.mjs', import.meta.url).href;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 test('GPU slots: two holders, third waits, legacy slot, override, reentry and dead owner', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gpu2-test-'));
-  const env = {...process.env, TEMP:tmp, TMP:tmp, TMPDIR:tmp, LOCALAPPDATA:tmp, HPW_GPU_WAIT_POLL_MS:'250', HPW_GPU_SLOTS:'2', HPWORLD_GPU_LOCK:'', HPWORLD_GPU_LOCK_DGPU:''};
+  const env = {...process.env, TEMP:tmp, TMP:tmp, TMPDIR:tmp, LOCALAPPDATA:tmp, HPW_GPU:'igpu', HPW_GPU_WAIT_POLL_MS:'250', HPW_GPU_SLOTS:'2', HPWORLD_GPU_LOCK:'', HPWORLD_GPU_LOCK_DGPU:''};
   const children=[];
   function holder(name, extra={}) {
     const p=spawn(process.execPath, ['--input-type=module','-e', `import fs from 'node:fs'; import {acquireGpu} from ${JSON.stringify(moduleUrl)}; const r=await acquireGpu('test',10000); fs.writeFileSync(${JSON.stringify(path.join(tmp,name))},r.lockDir); setInterval(()=>{},1000);`], {env:{...env,...extra},stdio:['ignore','ignore','pipe']});
