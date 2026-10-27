@@ -94,7 +94,12 @@ try{
   if(state.status==='claimed'){if(q.id==='story.6.3'){result.complete=true;break;}await click('next');continue;}
   if(state.status==='done'){await click('claim');continue;}
   const actor=npcs.find(n=>n.id===(s?.target?.npcId??q.giver.npcId));
-  if(['available','locked'].includes(state.status)){if(!['intro','stamp','fact','postcard','event'].includes(q.steps[0].kind)&&q.steps[0].marker!=='tour.message')await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click('start');continue;}
+  if(['available','locked'].includes(state.status)){
+   const target=actor.sceneAnchors?.[q.id]??actor.publicPoint;
+   const position=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
+   if(!['intro','stamp','fact','postcard','event'].includes(q.steps[0].kind)&&q.steps[0].marker!=='tour.message'&&!withinInteractionRadius(position,target,Math.min(4,q.steps[0].target?.radiusM??4)))await walk(target);
+   await click('start');continue;
+  }
   if(state.nodeId){const text=await p.locator('[data-story-dialogue=line]').innerText();await p.waitForTimeout(fast?300:Math.max(700,text.length/15*1000));await click('choice');continue;}
   if(['talk','goto'].includes(s.kind)){
    const point=actor.sceneAnchors?.[q.id]??actor.publicPoint;
