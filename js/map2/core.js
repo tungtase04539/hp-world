@@ -50,6 +50,21 @@ export function route(graph, from, to, mode = 'walk') {
   const start = nearestNode(graph, from, mode), goal = nearestNode(graph, to, mode);
   const maxSnap = mode === 'boat' ? 40 : 220;
   if (start.id < 0 || goal.id < 0 || start.metres > maxSnap || goal.metres > maxSnap) return null;
+  const direct = snappedRoute(graph, from, to, mode, start, goal);
+  if (direct || mode !== 'drive') return direct;
+  // An off-road endpoint can be marginally closer to an isolated driveway or
+  // the wrong carriageway. Try similarly close nodes before reporting no route.
+  // Exact road endpoints stay exact; all searches still obey one-way edges.
+  const candidates = (point, nearest) => graph.nodes.map((n, id) => ({id,metres:Math.hypot(n.x-point.x,n.z-point.z)}))
+    .filter(v => v.metres <= Math.min(maxSnap, nearest.metres*1.25+1e-6) && graph.nodes[v.id].out.some(de => allows(graph.edges[de>>1],mode)))
+    .sort((a,b)=>a.metres-b.metres).slice(0,8);
+  for (const a of candidates(from,start)) for (const b of candidates(to,goal)) {
+    if(a.id===start.id&&b.id===goal.id)continue;
+    const alternative=snappedRoute(graph,from,to,mode,a,b);if(alternative)return alternative;
+  }
+  return null;
+}
+function snappedRoute(graph, from, to, mode, start, goal) {
   const N = graph.nodes.length, g = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1);
   const heap = new Heap(), h = (i) => Math.hypot(graph.nodes[i].x - graph.nodes[goal.id].x, graph.nodes[i].z - graph.nodes[goal.id].z);
   g[start.id] = 0; heap.push({ id: start.id, f: h(start.id) });

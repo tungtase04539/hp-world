@@ -48,6 +48,14 @@ test('xoay và thu phóng thuần giữ được toạ độ 1:1', () => {
   assert.equal(zoomBy(1000, 2), 500);
   assert.equal(zoomBy(1000, 100), 90);
 });
+test('off-road driving endpoints can use a similarly close connected street without jumping an exact road endpoint',()=>{
+  const g={nodes:[{x:0,z:0,out:[0]},{x:100,z:0,out:[1]},{x:100,z:10,out:[2]},{x:110,z:10,out:[3]}],edges:[
+    {a:0,b:1,L:100,c:'s',xs:[0,100],zs:[0,0]},
+    {a:2,b:3,L:10,c:'r',xs:[100,110],zs:[10,10]},
+  ]};
+  assert.deepEqual(route(g,{x:0,z:0},{x:100,z:70},'drive').steps,[0]);
+  assert.equal(route(g,{x:0,z:0},{x:100,z:10},'drive'),null);
+});
 test('xe không đi ngược chiều đường đôi; đi bộ được qua ngõ h', () => {
   const g = { nodes: [{ x: 0, z: 0, out: [0, 2] }, { x: 100, z: 0, out: [1, 4] }, { x: 0, z: 60, out: [3, 6] }, { x: 100, z: 60, out: [5, 7] }], edges: [
     { a: 0, b: 1, L: 100, c: 's', oneway: 2, xs: [0, 100], zs: [0, 0] },

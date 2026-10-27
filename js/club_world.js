@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clubCanvas } from './club_badge.js';
+import { clubCanvas, badgeInk } from './club_badge.js';
 // Decoration only: no colliders or ownership of public space. Three leases max.
 export function createClubWorld(ctx) {
  const root=new THREE.Group(),hqRoot=new THREE.Group(),flagRoot=new THREE.Group();root.name='club-frontages';root.add(hqRoot,flagRoot);ctx.scene.add(root);
@@ -15,7 +15,7 @@ export function createClubWorld(ctx) {
    const f=state.headquarters.find(f=>f.id===club.headquarters);if(!f)continue;
    const emblem=await clubCanvas(club.badge);if(dead||mine!==version)return;
    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=192;const g=canvas.getContext('2d');
-   g.fillStyle=club.badge.color;g.fillRect(0,0,512,192);g.drawImage(emblem,8,32,128,128);g.fillStyle='#fff5df';g.font='bold 28px sans-serif';g.fillText(club.name,145,72,355);g.font='20px sans-serif';g.fillText(club.notice||'Hội phố mình · Club gathering',145,112,355);g.fillText(`★ ${club.level}`,145,150);
+   g.fillStyle=club.badge.color;g.fillRect(0,0,512,192);g.drawImage(emblem,8,32,128,128);g.fillStyle=badgeInk(club.badge.color);g.font='bold 28px sans-serif';g.fillText(club.name,145,72,355);g.font='20px sans-serif';g.fillText(club.notice||'Hội phố mình · Club gathering',145,112,355);g.fillText(`★ ${club.level}`,145,150);
    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
    const group=new THREE.Group();group.position.set(f.x,ctx.surfaceY(f.x,f.z)+3,f.z);group.rotation.y=f.yaw??0;
    group.add(new THREE.Mesh(plane,new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,toneMapped:false})));

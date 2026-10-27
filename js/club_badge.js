@@ -8,10 +8,12 @@ const paths={
  camera:'M10 23H23L27 17H38L42 23H54V49H10ZM23 36a9 9 0 1 0 18 0a9 9 0 1 0-18 0',
  music:'M25 45V19L49 13V39M25 19V27L49 21M13 46a6 5 0 1 0 12 0a6 5 0 1 0-12 0M37 40a6 5 0 1 0 12 0a6 5 0 1 0-12 0',
 };
+// The gold and cream unlocks need dark ink on signs and badge glyphs.
+export const badgeInk=color=>['#e2aa46','#eee3cc'].includes(color)?'#092a2e':'#fff5df';
 export function badgeSVG(b={}) {
  const part=BADGE_PARTS.includes(b.part)?b.part:'flower',color=BADGE_COLORS.includes(b.color)?b.color:BADGE_COLORS[0];
  const glyph=part==='flower'?Array.from({length:5},(_,i)=>`<path d="${paths.flower}" transform="rotate(${i*72} 32 32)"/>`).join(''):`<path d="${paths[part]}"/>`;
- return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${color}"/><g fill="none" stroke="#fff5df" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${glyph}</g></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${color}"/><g fill="none" stroke="${badgeInk(color)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${glyph}</g></svg>`;
 }
 export function badgeURL(b) {return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(badgeSVG(b));}
 // Bounded atlas cache; callers reuse a texture for every banner of the same badge.

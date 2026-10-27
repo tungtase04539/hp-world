@@ -1,5 +1,15 @@
 # D10 — Hội phố mình
 
+## Nghiệm thu HOI-QA 27/10/2026
+
+Bản Hội hiện có **mặt tiền tụ họp ngoài phố**, trang trí bằng đồ đã đổi; chưa có nội thất để vào. Giao hữu có lịch và một Hội đối phương, chưa có chia bảng/nhánh đấu. Người chơi chưa có lệnh giải tán; Hội trưởng phải trao quyền trước khi rời. Xóa Hội trống khi xóa tài khoản là quy trình dữ liệu riêng, không thay thế nút giải tán. Vì vậy không coi D10 đã đáp ứng ba mục này trong yêu cầu mở toàn bộ Hội.
+
+HOI-QA sửa tương phản huy hiệu/biển trụ sở, callback nhắc lịch, đích Maps, vòng đời app điện thoại, lỗi đọc mạng và mic503 khóa thao tác, VI/EN và điều kiện các nút theo luật máy chủ. Các chặng đêm nhạc đều ở Nhà hát. Sửa Maps chọn nhánh đường không nối mạng khi lái Quán Hoa → Ga: thử nút gần tương đương, giữ nguyên một chiều và đầu mút chính xác trên đường. Bổ sung kiểm tra Three compileAsync khi vật liệu bị hủy giữa các lần poll; không thay quy tắc điểm/tiền/quyền/vị trí/thời gian.
+
+Chạy lại local: `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/hoi.sh`, rồi `hoi_finish.sh` dưới cùng cơ chế khóa. Production image/PG17/CAPACITY100, cổng12140–12142, bốn Chrome context PC/cảm ứng VI/EN. Auth/nguồn nghề/tiền kiếm được/spawn/ngày đóng sự kiện là fixture được công khai; di chuyển bằng điều khiển thật, không tiêm accepted pose hoặc kết quả. Chi tiết kết quả cuối và các giới hạn: `C:/Users/Admin/hp-world-work/phaseD/qa/HOI_QA_REPORT.md`; ảnh/index và JSON nằm trong `phaseD/qa/hoi-qa/` ngoài Git. Không dùng báo cáo này để chứng nhận Google/SFU/điện thoại vật lý hoặc hiệu năng.
+
+Worktree không chứa đủ asset lớn bị ignore. Static host `hoi_static.mjs` lấy tệp thiếu nguyên byte từ đối tượng Git tại `ASSETS_SHA` ghim, gồm GLB/texture/dữ liệu horizon, vào cache tạm; manifest ghi blob và kích thước. Wrapper đóng host qua endpoint QA loopback để Node dọn cache thật trên Windows, rồi kiểm tra cleanup. `hoi_durable.mjs` chạy song song vòng chính, chỉ đọc để xác nhận đủ11 kết quả/11 lần chốt và phiếu ảnh sau restart. App dò mạng tạm phải có icon hợp lệ, tránh tự tạo request `/undefined` khi registry vẽ lại màn hình.
+
 ## Chơi thử
 
 Hội dùng tài khoản máy chủ từ 16 tuổi. Trên PC/mobile, mở nút **Hội** khi online. App điện thoại có `id=club`, `solo=false`; C2 đăng ký bằng `registerClubPhone(registerPhoneApp)` từ `js/club_app.js`. Không cần build. Bản solo không tạo Hội hoặc lưu tiền/công trạng giả trên thiết bị.
