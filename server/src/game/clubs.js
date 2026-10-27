@@ -57,16 +57,34 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
   return p;
  }
  async function settle(q,e) {
-  if(e.settled)return;
+  if(e.settled||e.cancelled_at)return;
   const entries=(await q.query('SELECT * FROM game.club_entries WHERE event_id=$1 AND finished=true ORDER BY score DESC,account_id',[e.id])).rows;
   const totals=new Map();for(const r of entries)totals.set(r.club_id,(totals.get(r.club_id)??0)+r.score);
   if(e.ranked)for(const [cid,score]of [...totals].sort())await q.query('INSERT INTO game.club_seasons(season,club_id,score) VALUES($1,$2,$3) ON CONFLICT(season,club_id) DO UPDATE SET score=game.club_seasons.score+$3',[e.season,cid,score]);
   await q.query('UPDATE game.club_events SET settled=true WHERE id=$1',[e.id]);
  }
+ // A tombstone retains ledgers, entries, votes and other players' history.
+ // Unfinished events involving this club close without revoking earned rewards.
+ async function archive(q,c,actor) {
+  const events=(await q.query('SELECT id,club_id,opponent FROM game.club_events WHERE (club_id=$1 OR opponent=$1) AND NOT settled AND cancelled_at IS NULL ORDER BY id FOR UPDATE',[c.id])).rows;
+  for(const e of events){
+   const ended=await q.one('SELECT * FROM game.club_events WHERE id=$1',[e.id]);
+   if(now()>=+new Date(ended.ends_at))await settle(q,ended);
+   else {
+    await q.query('UPDATE game.club_events SET cancelled_at=$2 WHERE id=$1',[e.id,new Date(now())]);
+    for(const cid of new Set([e.club_id,e.opponent].filter(Boolean)))await q.query("INSERT INTO game.club_log(club_id,actor,action,detail) VALUES($1,$2,'event_cancelled',$3)",[cid,actor,json({eventId:e.id,clubId:c.id})]);
+   }
+  }
+  await q.query("INSERT INTO game.club_log(club_id,actor,action,detail) VALUES($1,$2,'disband',$3)",[c.id,actor,json({fund:c.fund,headquarters:c.headquarters,members:(await roster(q,c.id)).map(m=>m.account_id)})]);
+  await q.query('UPDATE game.clubs SET dissolved_at=$2,headquarters=NULL,lease_until=NULL WHERE id=$1',[c.id,new Date(now())]);
+  await q.query('DELETE FROM game.club_requests WHERE club_id=$1',[c.id]);
+  await q.query('DELETE FROM game.club_dissolution WHERE club_id=$1',[c.id]);
+  await q.query('DELETE FROM game.club_members WHERE club_id=$1',[c.id]);
+ }
  async function command(id,b) {
   asId(id); requireThat(b && typeof b==='object' && !Array.isArray(b),'bad_request'); asId(b.reqId);
   requireThat(typeof b.kind==='string','bad_request');
-  const allowed={create:['name','description','badge'],profile:['name','description','badge'],invite:['target'],apply:['clubId'],accept:['clubId'],approve:['target'],reject:['target'],leave:[],kick:['target'],role:['target','role'],transfer:['target'],succession:[],donate:['amount'],upgrade:[],rent:['front'],buy:['item'],equip:['item'],unequip:['slot'],notice:['text'],report:['clubId','text'],weekly:[],schedule:['activity','startsAt','ranked','opponent'],enter:['eventId'],step:['eventId','answer'],settle:['eventId'],vote:['eventId','target'],submit:['eventId','photoId'],chat:['text'],mic:[]};
+  const allowed={create:['name','description','badge'],profile:['name','description','badge'],invite:['target'],apply:['clubId'],accept:['clubId'],approve:['target'],reject:['target'],disband_prepare:[],disband_cancel:[],disband:['token','name'],leave:[],kick:['target'],role:['target','role'],transfer:['target'],succession:[],donate:['amount'],upgrade:[],rent:['front'],buy:['item'],equip:['item'],unequip:['slot'],notice:['text'],report:['clubId','text'],weekly:[],schedule:['activity','startsAt','ranked','opponent'],enter:['eventId'],step:['eventId','answer'],settle:['eventId'],vote:['eventId','target'],submit:['eventId','photoId'],chat:['text'],mic:[]};
   requireThat(Object.hasOwn(allowed,b.kind) && Object.keys(b).every(k=>['reqId','kind',...allowed[b.kind]].includes(k)),'bad_request');
   requireThat(allowed[b.kind].filter(k=>!['description','answer','opponent'].includes(k)).every(k=>Object.hasOwn(b,k)),'bad_request');
   if(Object.hasOwn(b,'target')) asId(b.target); if(Object.hasOwn(b,'clubId'))asId(b.clubId); if(Object.hasOwn(b,'eventId'))asId(b.eventId);
@@ -81,9 +99,14 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
    const recent=await q.one("SELECT count(*)::int AS n FROM game.club_receipts WHERE account_id=$1 AND created_at>now()-interval '1 minute'",[id]);
    requireThat(recent.n<40,'rate_limited',429);
    if(b.kind==='rent')await q.query('SELECT pg_advisory_xact_lock(901002)');
+   // Prevent a friendly being scheduled against a club while it is archived.
+   if(['schedule','disband'].includes(b.kind))await q.query('SELECT pg_advisory_xact_lock(901004)');
    let m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
    let clubId=m?.club_id ?? b.clubId;
    let c=clubId?await q.one('SELECT * FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[clubId]):null;
+   // Membership/role can change while waiting for the club lock. Never use the stale read.
+   if(m){m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);requireThat(m?.club_id===clubId,'membership_required',403);}
+   if(c?.dissolved_at)c=null;
    if(m) await q.query('UPDATE game.club_members SET active_at=$2 WHERE account_id=$1',[id,new Date(now())]);
    let result={ok:true};
    if(b.kind==='create') {
@@ -113,7 +136,23 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
     }
    } else {
     requireThat(m && c,'membership_required',403);
-    if(b.kind==='profile') {
+    if(b.kind==='disband_prepare') {
+     hasRole(m,'leader');
+     const token=randomUUID();
+     await q.query('INSERT INTO game.club_dissolution(club_id,actor,token,ready_at,expires_at) VALUES($1,$2,$3,$4,$5) ON CONFLICT(club_id) DO UPDATE SET actor=$2,token=$3,ready_at=$4,expires_at=$5',[c.id,id,token,new Date(now()+10000),new Date(now()+300000)]);
+     result={ok:true,token,readyAt:now()+10000,expiresAt:now()+300000};
+    } else if(b.kind==='disband_cancel') {
+     hasRole(m,'leader');await q.query('DELETE FROM game.club_dissolution WHERE club_id=$1',[c.id]);
+    } else if(b.kind==='disband') {
+     hasRole(m,'leader');
+     const challenge=await q.one('SELECT * FROM game.club_dissolution WHERE club_id=$1',[c.id]);
+     requireThat(challenge?.actor===id&&challenge.token===b.token&&now()<+new Date(challenge.expires_at),'confirmation_expired',409);
+     requireThat(now()>=+new Date(challenge.ready_at),'confirmation_wait',409);
+     requireThat(b.name===c.name,'confirmation_name',409);
+     const affected=(await roster(q,c.id)).map(x=>x.account_id);
+     await archive(q,c,id);
+     result={ok:true,dissolved:c.id,members:affected.length};
+    } else if(b.kind==='profile') {
      hasRole(m,'leader');
      requireThat(BADGE_COLORS.indexOf(b.badge?.color)<Math.min(c.level,6),'badge_color_locked',403);
      await q.query('UPDATE game.clubs SET name=$2,description=$3,badge=$4 WHERE id=$1',[c.id,text(b.name,32,true),b.description?text(b.description,240):'',json(badge(b.badge))]);
@@ -140,6 +179,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
      }
      if(b.kind==='transfer') {
       hasRole(m,'leader');
+      await q.query('DELETE FROM game.club_dissolution WHERE club_id=$1',[c.id]);
       await q.query("UPDATE game.club_members SET role='deputy' WHERE account_id=$1",[id]);
       await q.query("UPDATE game.club_members SET role='leader',active_at=$2 WHERE account_id=$1",[b.target,new Date(now())]);
      }
@@ -149,6 +189,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
      requireThat(!await position?.(leader.account_id),'leader_active',409);
      const eligible=members.filter(x=>x.role!=='leader' && now()-new Date(x.joined_at).getTime()>=7*DAY && now()-new Date(x.active_at).getTime()<7*DAY).sort((a,b)=>roles.indexOf(b.role)-roles.indexOf(a.role)||new Date(a.joined_at)-new Date(b.joined_at)||a.account_id.localeCompare(b.account_id));
      requireThat(eligible[0]?.account_id===id,'successor_required',403);
+     await q.query('DELETE FROM game.club_dissolution WHERE club_id=$1',[c.id]);
      await q.query("UPDATE game.club_members SET role='member' WHERE account_id=$1",[leader.account_id]);
      await q.query("UPDATE game.club_members SET role='leader' WHERE account_id=$1",[id]);
     } else if(b.kind==='leave') {
@@ -203,7 +244,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
      const count=await q.one('SELECT count(*)::int AS n FROM game.club_events WHERE club_id=$1 AND starts_at>$2',[c.id,new Date(now()-WEEK)]);requireThat(count.n<20,'schedule_limit',429);
      // One ranked race per club per calendar week. Others may schedule friendlies.
      if(ranked&&b.activity==='race')requireThat(!await q.one("SELECT 1 FROM game.club_events WHERE club_id=$1 AND kind='race' AND ranked AND starts_at>=$2 AND starts_at<$3",[c.id,new Date(CLUB_EPOCH+weekAt(start)*WEEK),new Date(CLUB_EPOCH+(weekAt(start)+1)*WEEK)]),'weekly_race_exists',409);
-     if(b.opponent){asId(b.opponent);requireThat(b.activity==='friendly'&&!ranked&&b.opponent!==c.id&&await q.one('SELECT 1 FROM game.clubs WHERE id=$1',[b.opponent]),'bad_opponent');}
+     if(b.opponent){asId(b.opponent);requireThat(b.activity==='friendly'&&!ranked&&b.opponent!==c.id&&await q.one('SELECT 1 FROM game.clubs WHERE id=$1 AND dissolved_at IS NULL',[b.opponent]),'bad_opponent');}
      const eid=randomUUID();await q.query('INSERT INTO game.club_events(id,club_id,kind,starts_at,ends_at,ranked,season,opponent) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[eid,c.id,b.activity,new Date(start),new Date(start+(b.activity==='contest'?DAY:20*60000)),ranked,seasonAt(start),b.opponent||null]);result.eventId=eid;
     } else if(['enter','step','settle','vote','submit'].includes(b.kind)) {
      const e=await q.one('SELECT * FROM game.club_events WHERE id=$1 FOR UPDATE',[b.eventId]);requireThat(e,'event_missing',404);
@@ -213,7 +254,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
       requireThat(ended,'event_running',409);
       await settle(q,e);
      } else {
-      requireThat(started&&!ended&&!e.settled,'event_closed',409);
+      requireThat(started&&!ended&&!e.settled&&!e.cancelled_at,'event_closed',409);
       const key=await linked(q,id); if(e.ranked)requireThat(key,'ranked_eligibility',403);
       if(b.kind==='enter') {
        const p=await near(id,e.kind==='music'?'opera':'station');
@@ -281,7 +322,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
      result={ok:true,voiceRoom:`club:${c.id}`};
     }
    }
-   if(c && !['chat','mic','step','vote'].includes(b.kind))await q.query('INSERT INTO game.club_log(club_id,actor,action,detail) VALUES($1,$2,$3,$4)',[c.id,id,b.kind,json({target:b.target??null,eventId:result.eventId??b.eventId??null})]);
+   if(c && !['chat','mic','step','vote','disband'].includes(b.kind))await q.query('INSERT INTO game.club_log(club_id,actor,action,detail) VALUES($1,$2,$3,$4)',[c.id,id,b.kind,json({target:b.target??null,eventId:result.eventId??b.eventId??null})]);
    await q.query('INSERT INTO game.club_receipts(account_id,request_id,fingerprint,result) VALUES($1,$2,$3,$4)',[id,b.reqId,fingerprint,json(result)]);
    return result;
   });
@@ -289,12 +330,12 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
  async function state(id) {
   const m=await db.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
   const [clubs,merit,items,invitations,ranking,leasedClubs]=await Promise.all([
-   db.query("SELECT c.*,EXISTS(SELECT 1 FROM game.club_loadout l JOIN game.club_members m USING(account_id) WHERE m.club_id=c.id AND l.slot='furniture') AS furnished FROM game.clubs c ORDER BY COALESCE(c.id=$1,false) DESC,EXISTS(SELECT 1 FROM game.club_requests r WHERE r.club_id=c.id AND r.account_id=$2 AND r.expires_at>$3) DESC,points DESC,id LIMIT 100",[m?.club_id??null,id,new Date(now())]),
+   db.query("SELECT c.*,EXISTS(SELECT 1 FROM game.club_loadout l JOIN game.club_members m USING(account_id) WHERE m.club_id=c.id AND l.slot='furniture') AS furnished FROM game.clubs c WHERE c.dissolved_at IS NULL ORDER BY COALESCE(c.id=$1,false) DESC,EXISTS(SELECT 1 FROM game.club_requests r WHERE r.club_id=c.id AND r.account_id=$2 AND r.expires_at>$3) DESC,points DESC,id LIMIT 100",[m?.club_id??null,id,new Date(now())]),
    db.one('SELECT balance FROM game.club_merit WHERE account_id=$1',[id]),
    db.query('SELECT * FROM game.club_items WHERE account_id=$1',[id]),
    db.query('SELECT * FROM game.club_requests WHERE account_id=$1 AND expires_at>$2 ORDER BY expires_at LIMIT 100',[id,new Date(now())]),
-   db.query('SELECT s.*,c.name,c.badge FROM game.club_seasons s JOIN game.clubs c ON c.id=s.club_id WHERE season=$1 ORDER BY score DESC,club_id LIMIT 100',[seasonAt(now())]),
-   db.query("SELECT c.*,EXISTS(SELECT 1 FROM game.club_loadout l JOIN game.club_members m USING(account_id) WHERE m.club_id=c.id AND l.slot='furniture') AS furnished FROM game.clubs c WHERE headquarters IS NOT NULL AND lease_until>$1 ORDER BY id LIMIT 3",[new Date(now())]),
+   db.query('SELECT s.*,c.name,c.badge FROM game.club_seasons s JOIN game.clubs c ON c.id=s.club_id WHERE season=$1 AND c.dissolved_at IS NULL ORDER BY score DESC,club_id LIMIT 100',[seasonAt(now())]),
+   db.query("SELECT c.*,EXISTS(SELECT 1 FROM game.club_loadout l JOIN game.club_members m USING(account_id) WHERE m.club_id=c.id AND l.slot='furniture') AS furnished FROM game.clubs c WHERE c.dissolved_at IS NULL AND headquarters IS NOT NULL AND lease_until>$1 ORDER BY id LIMIT 3",[new Date(now())]),
   ]);
   let members=[],events=[],log=[],requests=[],weekly={n:0};
   if(m)[members,events,log,requests,weekly]=await Promise.all([
@@ -307,16 +348,18 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
    db.query('SELECT l.slot,l.item_id,i.badge FROM game.club_loadout l JOIN game.club_items i USING(account_id,item_id) WHERE l.account_id=$1',[id]),
    db.query('SELECT en.* FROM game.club_entries en JOIN game.club_events ev ON ev.id=en.event_id WHERE en.account_id=$1 AND ev.ends_at>$2',[id,new Date(now()-WEEK)]),
    db.query('SELECT * FROM game.club_trophies ORDER BY season DESC LIMIT 100'),
-   db.query("SELECT en.club_id,c.name,c.badge,MAX((en.progress->>'next')::int) AS checkpoints FROM game.club_entries en JOIN game.club_events ev ON ev.id=en.event_id JOIN game.clubs c ON c.id=en.club_id WHERE ev.kind='reputation' AND ev.season=$1 GROUP BY en.club_id,c.name,c.badge ORDER BY en.club_id LIMIT 40",[seasonAt(now())]),
+   db.query("SELECT en.club_id,c.name,c.badge,MAX((en.progress->>'next')::int) AS checkpoints FROM game.club_entries en JOIN game.club_events ev ON ev.id=en.event_id JOIN game.clubs c ON c.id=en.club_id WHERE ev.kind='reputation' AND ev.season=$1 AND c.dissolved_at IS NULL AND ev.cancelled_at IS NULL GROUP BY en.club_id,c.name,c.badge ORDER BY en.club_id LIMIT 40",[seasonAt(now())]),
   ]);
+  const dissolution=m?.role==='leader'?await db.one('SELECT token,ready_at,expires_at FROM game.club_dissolution WHERE club_id=$1 AND actor=$2 AND expires_at>$3',[m.club_id,id,new Date(now())]):null;
+  const archived=await db.one("SELECT c.id,c.name,l.detail,l.created_at FROM game.club_log l JOIN game.clubs c ON c.id=l.club_id WHERE l.action='disband' AND l.detail->'members' ? $1 ORDER BY l.id DESC LIMIT 1",[id]);
   const flags=claims.rows.flatMap(r=>CLUB_CLUES.slice(0,r.checkpoints??0).flatMap(clue=>{const p=pointMap.get(clue.point);return p?[{clubId:r.club_id,name:r.name,badge:r.badge,point:p.id,x:p.x,z:p.z}]:[];}));
-  return {accountId:id,member:m,clubs:clubs.rows,leasedClubs:leasedClubs.rows,merit:merit?.balance??0,items:items.rows,loadout:loadout.rows,entries:entries.rows,trophies:trophies.rows,flags,invitations:invitations.rows,members,events,log,requests,weekly:{progress:Math.min(20,weekly.n),target:20},ranking:ranking.rows,season:seasonAt(now()),headquarters,catalog:CLUB_ITEMS,activities:CLUB_ACTIVITIES,serverAt:now()};
+  return {accountId:id,dissolution,archived:archived?{id:archived.id,name:archived.name,at:archived.created_at,fund:archived.detail.fund}:null,member:m,clubs:clubs.rows,leasedClubs:leasedClubs.rows,merit:merit?.balance??0,items:items.rows,loadout:loadout.rows,entries:entries.rows,trophies:trophies.rows,flags,invitations:invitations.rows,members,events,log,requests,weekly:{progress:Math.min(20,weekly.n),target:20},ranking:ranking.rows,season:seasonAt(now()),headquarters,catalog:CLUB_ITEMS,activities:CLUB_ACTIVITIES,serverAt:now()};
  }
  // Safe to run on a low-frequency maintenance timer; never the game tick.
  async function rewardSeasons() {
   return db.tx(async q=>{
    await q.query('SELECT pg_advisory_xact_lock(901001)');
-   const rows=(await q.query('SELECT s.* FROM game.club_seasons s WHERE season<$1 AND rewarded=false AND NOT EXISTS(SELECT 1 FROM game.club_events e WHERE e.season=s.season AND e.ranked AND NOT e.settled) ORDER BY season,club_id FOR UPDATE',[seasonAt(now())])).rows;
+   const rows=(await q.query('SELECT s.* FROM game.club_seasons s WHERE season<$1 AND rewarded=false AND EXISTS(SELECT 1 FROM game.clubs c WHERE c.id=s.club_id AND c.dissolved_at IS NULL) AND NOT EXISTS(SELECT 1 FROM game.club_events e WHERE e.season=s.season AND e.ranked AND NOT e.settled AND e.cancelled_at IS NULL) ORDER BY season,club_id FOR UPDATE',[seasonAt(now())])).rows;
    for(const s of rows){
     await q.query('INSERT INTO game.club_trophies VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[s.club_id,s.season,s.score]);
     const members=(await q.query('SELECT DISTINCT en.account_id FROM game.club_entries en JOIN game.club_events ev ON ev.id=en.event_id WHERE en.club_id=$1 AND ev.season=$2 AND en.finished=true',[s.club_id,s.season])).rows;
@@ -327,11 +370,12 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
    return rows.length;
   });
  }
- async function settleExpired(){return db.tx(async q=>{await q.query('SELECT pg_advisory_xact_lock(901003)');const expired=(await q.query('SELECT * FROM game.club_events WHERE ends_at<=$1 AND NOT settled ORDER BY ends_at,id LIMIT 100 FOR UPDATE',[new Date(now())])).rows;for(const e of expired)await settle(q,e);return expired.length;});}
+ async function settleExpired(){return db.tx(async q=>{await q.query('SELECT pg_advisory_xact_lock(901003)');const expired=(await q.query('SELECT * FROM game.club_events WHERE ends_at<=$1 AND NOT settled AND cancelled_at IS NULL ORDER BY ends_at,id LIMIT 100 FOR UPDATE',[new Date(now())])).rows;for(const e of expired)await settle(q,e);return expired.length;});}
  async function erase(q,id) {
   chatDigits.delete(id);
-  const m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
-  if(m)await q.one('SELECT id FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[m.club_id]);
+  await q.query('SELECT pg_advisory_xact_lock(901004)');
+  let m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
+  if(m){await q.one('SELECT id FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[m.club_id]);m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);}
   const affected=(await q.query('SELECT e.id,e.settled FROM game.club_events e WHERE EXISTS(SELECT 1 FROM game.club_entries en WHERE en.event_id=e.id AND en.account_id=$1) OR EXISTS(SELECT 1 FROM game.club_votes v WHERE v.event_id=e.id AND (v.account_id=$1 OR v.candidate=$1)) ORDER BY e.id FOR UPDATE',[id])).rows;
   const removed=(await q.query('DELETE FROM game.club_votes WHERE account_id=$1 OR candidate=$1 RETURNING event_id,candidate',[id])).rows;
   for(const e of affected.filter(e=>!e.settled))for(const candidate of new Set(removed.filter(v=>v.event_id===e.id).map(v=>v.candidate)))
@@ -341,13 +385,14 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
    if(m.role==='leader'){
     const members=(await roster(q,m.club_id)).sort((a,b)=>roles.indexOf(b.role)-roles.indexOf(a.role)||new Date(a.joined_at)-new Date(b.joined_at));
     if(members.length)await q.query("UPDATE game.club_members SET role='leader' WHERE account_id=$1",[members[0].account_id]);
-    else await q.query('DELETE FROM game.clubs WHERE id=$1',[m.club_id]);
+    else {const c=await q.one('SELECT * FROM game.clubs WHERE id=$1',[m.club_id]);await archive(q,c,id);}
    }
   }
   for(const table of ['club_requests','club_receipts','club_merit','club_items','club_entries','club_weekly'])await q.query(`DELETE FROM game.${table} WHERE account_id=$1`,[id]);
   await q.query("UPDATE game.club_ledger SET account_id=NULL,event_key='erased:'||id::text WHERE account_id=$1",[id]);
   await q.query("UPDATE game.club_log SET actor=NULL WHERE actor=$1",[id]);
   await q.query("UPDATE game.club_log SET detail=detail-'target' WHERE detail->>'target'=$1",[id]);
+  await q.query("UPDATE game.club_log SET detail=jsonb_set(detail,'{members}',(detail->'members')-$1) WHERE detail->'members' ? $1",[id]);
   await q.query('DELETE FROM game.club_reports WHERE reporter=$1',[id]);
  }
  return {command,state,rewardSeasons,settleExpired,headquarters,erase};

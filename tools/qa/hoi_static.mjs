@@ -11,7 +11,7 @@ import {pipeline} from 'node:stream/promises';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const sha=/export const ASSETS_SHA = '([a-f0-9]{40})'/.exec(fs.readFileSync(path.join(root,'js/assets.js'),'utf8'))[1];
 const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-hoi-assets-')),pending=new Map(),sources=[];
-const manifest='C:/Users/Admin/hp-world-work/phaseD/qa/hoi-qa/asset-source.json';
+const manifest=path.join(process.env.HOI_QA_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/hoi-qa','asset-source.json');
 const record=(cleaned=false)=>fs.writeFileSync(manifest,JSON.stringify({sha,scratch,cleaned,method:'Missing GLB files read byte-for-byte from pinned local Git objects; no CDN or product changes.',files:sources},null,2));record();
 async function assetFile(name,file){
  try{await fs.promises.access(file);return file;}catch{}

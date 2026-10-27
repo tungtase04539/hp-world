@@ -29,3 +29,4 @@ tools/qa/c2a_tests.sh text eol=lf
 tools/qa/ov3_places.sh text eol=lf
 tools/qa/ov3_diag.sh text eol=lf
 tools/qa/g3_group.sh text eol=lf
+tools/qa/fin_disband.sh text eol=lf

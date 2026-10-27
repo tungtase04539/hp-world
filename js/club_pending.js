@@ -1,6 +1,6 @@
 // Account-scoped unresolved commands survive phone unmount and page reload.
-// Only economic payloads enter storage; never tokens or player-authored text.
-const memory=new Map(),durable=new Set(['donate','rent','upgrade','buy']);
+// Economic/lifecycle retries retain their UUID across reload; never auth tokens or chat.
+const memory=new Map(),durable=new Set(['donate','rent','upgrade','buy','transfer','kick','leave','disband_prepare','disband_cancel','disband']);
 const key=id=>`hp3d.club.pending.v1:${id}`;
 // A temporary HTTP failure can arrive after the command committed. Keep its UUID.
 export async function settleClubRequest(body,send,clear){
@@ -25,7 +25,7 @@ export function saveClubPending(id,body,storage=globalThis.localStorage){
  if(durable.has(body.kind)){
   if(!storage)throw Error('pending_storage');
   // Whitelist fields; do not accidentally persist new command metadata.
-  const fields={donate:['amount'],rent:['front'],upgrade:[],buy:['item']}[body.kind];
+  const fields={donate:['amount'],rent:['front'],upgrade:[],buy:['item'],transfer:['target'],kick:['target'],leave:[],disband_prepare:[],disband_cancel:[],disband:['token','name']}[body.kind];
   body=Object.fromEntries(['reqId','kind',...fields].map(k=>[k,body[k]]));
   storage.setItem(key(id),JSON.stringify(body));
  }

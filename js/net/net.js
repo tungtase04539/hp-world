@@ -1922,13 +1922,19 @@ function build(deps) {
     },
     async club(body) {
       try {
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        const account=session.account?.id;
         const token = await session.accessToken();
         if (!token) return { ok:false,error:'unauthorized' };
+        if(account!==session.account?.id)return {ok:false,error:'account_changed'};
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
         const r = await fetch(cfg.http + '/v1/clubs' + (body ? '/command' : ''), {
           method:body?'POST':'GET', headers:{authorization:'Bearer '+token,'content-type':'application/json'},
           ...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000),
         });
-        return {...await r.json(),ok:r.ok,status:r.status};
+        const result=await r.json();
+        if(account!==session.account?.id)return {ok:false,error:'account_changed'};
+        return {...result,ok:r.ok,status:r.status};
       } catch { return {ok:false,error:'network'}; }
     },
     async demo(path, method = 'GET', body) {

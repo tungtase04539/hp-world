@@ -45,6 +45,17 @@ test('season rewards have Vietnamese and English labels',async()=>{
  assert.equal(clubItemLabel('season-2-title'),'Danh hiệu mùa 2');assert.equal(clubItemLabel('season-2-title',true),'Season 2 title');
 });
 
+test('destructive lifecycle commands retain exact confirmation and UUID after reload',async()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ const first=await import('../js/club_pending.js?lifecycle-first');
+ const body={kind:'disband',reqId:randomUUID(),token:randomUUID(),name:'Hoi Cang',accessToken:'never persist'};
+ const saved=first.saveClubPending('lifecycle',body,storage);
+ const reload=await import('../js/club_pending.js?lifecycle-reload');
+ assert.deepEqual(reload.clubPending('lifecycle',storage),saved);assert.equal(saved.token,body.token);assert.equal(saved.reqId,body.reqId);
+ assert.ok(![...data.values()][0].includes('accessToken'));
+ reload.clearClubPending('lifecycle',body.reqId,storage);assert.equal(data.size,0);
+});
+
 test('badge paths retain geometry and pass Pages sign checking without exemptions',async()=>{
  const fs=await import('node:fs');
  const {badgeSVG}=await import('../js/club_badge.js');

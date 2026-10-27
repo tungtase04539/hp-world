@@ -38,6 +38,14 @@ test('G2 group guild adapter: transaction rollback, durable dedupe, VN day cap a
  time=Date.UTC(2026,9,26,17); // midnight in Vietnam; independent cap on the next day
  const next=await mission(clubs[1],joined+1);
  assert.equal((await db.tx(q=>adapter().award(q,id,next))).merit,12);
+ const stale=await mission(clubs[1],joined+1);
+ const ledgerCount=(await db.one('SELECT count(*)::int n FROM game.club_ledger')).n;
+ await db.tx(async q=>{
+  const wrapped={...q,one:async(sql,args)=>{const r=await q.one(sql,args);if(sql.startsWith('SELECT id,dissolved_at FROM game.clubs'))await q.query('DELETE FROM game.club_members WHERE account_id=$1',[id]);return r;}};
+  assert.deepEqual(await adapter().award(wrapped,id,stale),{eligible:false});
+ });
+ assert.equal((await db.one('SELECT count(*)::int n FROM game.club_ledger')).n,ledgerCount);
+ await db.query("INSERT INTO game.club_members(account_id,club_id,role,joined_at) VALUES($1,$2,'member',$3)",[id,clubs[1],new Date(joined+1)]);
  await db.query("DELETE FROM identities WHERE account_id=$1 AND provider='google'",[id]);
  const anonymous=await mission(clubs[1],joined+1);
  assert.deepEqual(await db.tx(q=>adapter().award(q,id,anonymous)),{eligible:false});
