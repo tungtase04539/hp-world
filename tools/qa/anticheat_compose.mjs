@@ -9,7 +9,7 @@ import { spawnSync, spawn } from 'node:child_process';
 import { generateSecrets } from '../../server/src/config.js';
 import { createDb } from '../../server/src/db/db.js';
 import { migrate } from '../../server/src/db/migrate.js';
-const out = 'C:/Users/Admin/hp-world-work/phaseD/qa/anticheat-compose';
+const out = process.env.ANTICHEAT_COMPOSE_OUT || 'C:/Users/Admin/hp-world-work/phaseD/qa/anticheat-compose';
 fs.mkdirSync(out,{recursive:true});
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(),'hp-anticheat-compose-'));
 const compose = path.join(scratch,'compose.json'), project = 'hp-anticheat-'+process.pid;

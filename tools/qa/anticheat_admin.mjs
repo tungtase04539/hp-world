@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { fork } from 'node:child_process';
 import { PW_URL } from './pw.mjs';
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-anticheat-admin-'));
-const out = 'C:/Users/Admin/hp-world-work/phaseD/qa/anticheat-admin';
+const out = process.env.ANTICHEAT_ADMIN_OUT || 'C:/Users/Admin/hp-world-work/phaseD/qa/anticheat-admin';
 fs.mkdirSync(out, { recursive: true });
 const token = crypto.randomBytes(24).toString('hex'), errors = [];
 const child = fork(new URL('./anticheat_admin_server.mjs', import.meta.url), [], { silent: true, windowsHide: true });

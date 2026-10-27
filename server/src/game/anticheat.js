@@ -101,7 +101,7 @@ export function register(app, options = {}) {
   if (!storage && (app.config.storage?.configFile || app.config.storage?.s3File)) {
     try { storage = privateStorage({ ...app.config.storage, bucket: cfg.bucket, verifyBucket: true, allowedMimeTypes: ['application/gzip'], fileSizeLimit: 32 * 1024 * 1024 }); } catch (e) { log.warn('anti-cheat Storage unavailable', { err: e.message }); }
   }
-  const events = [], samples = new Map(), states = new Map(), traceJobs = [];
+  const events = [], samples = new Map(), states = new Map(), traceJobs = [], httpSessions = new Map();
   const bootId = uuid(), erased = new Set(), sessionKeys = new WeakMap();
   let draining = null, scheduled = false, stopped = false, sampleCount = 0;
   let storageReady = false, lastBacklogAlert = 0;
@@ -152,11 +152,15 @@ export function register(app, options = {}) {
   }
   async function drainOnce() {
     try {
+      // One batched lookup off the tick also detects direct SQL/Auth cascades,
+      // which do not emit the application's account:deleted bus event.
+      await reconcileAccounts();
       if (events.length) {
         // Match multi-account gameplay lock order (GROUP/economy authority).
         const batch = events.splice(0, 100).sort((a,b) => a.accountId.localeCompare(b.accountId));
         try { await app.db.tx(async q => { for (const e of batch) {
           const a = await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE", [e.accountId]);
+          if (!a) forget(e.accountId);
           if (!a || erased.has(e.accountId)) continue;
           await q.query(`INSERT INTO anticheat_events(event_id,account_id,session_key,event_type,kind,occurred_at,zone,object_id,result,detail) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(event_id) DO NOTHING`, [e.eventId, e.accountId, e.sessionKey, e.eventType, e.kind, new Date(e.at), e.zone, e.objectId, e.result, JSON.stringify(e.detail || {})]);
         } }); }
@@ -178,6 +182,7 @@ export function register(app, options = {}) {
             const previous = await q.one('SELECT octet_length(payload) AS bytes FROM anticheat_trace_queue WHERE storage_key=$1', [key]);
             if (Number(queued.bytes) - Number(previous?.bytes || 0) + payload.length > (cfg.queueMaxBytes || 256 * 1024 ** 2)) { backlog(); throw new Error('anticheat_queue_full'); }
             const a = await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE", [job.accountId]);
+            if (!a) forget(job.accountId);
             if (!a || erased.has(job.accountId)) return;
             await q.query(`INSERT INTO anticheat_traces(storage_key,account_id,hour,bytes) VALUES($1,$2,$3,$4) ON CONFLICT(storage_key) DO UPDATE SET bytes=EXCLUDED.bytes`, [key, job.accountId, new Date(job.hour), payload.length]);
             await q.query(`INSERT INTO anticheat_trace_queue(storage_key,account_id,payload) VALUES($1,$2,$3) ON CONFLICT(storage_key) DO UPDATE SET payload=EXCLUDED.payload, next_attempt=now()`, [key, job.accountId, payload]);
@@ -223,6 +228,7 @@ export function register(app, options = {}) {
     const out = scoreSession({ positions: s.positions, actions: s.actions, violations: s.violations, startedAt: s.startedAt, endedAt, earnings: Number(earned?.n || 0), incomeBaseline: cfg.incomeBaselinePerHour || 250000 });
     await app.db.tx(async q => {
       const a = await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE", [s.accountId]);
+      if (!a) forget(s.accountId);
       if (!a || erased.has(s.accountId)) return;
       await q.query(`INSERT INTO anticheat_features(account_id,session_key,started_at,ended_at,feature,score,category,reasons) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(account_id,session_key) DO UPDATE SET ended_at=EXCLUDED.ended_at,feature=EXCLUDED.feature,score=EXCLUDED.score,category=EXCLUDED.category,reasons=EXCLUDED.reasons`, [s.accountId, s.sessionKey, new Date(s.startedAt), new Date(endedAt), JSON.stringify(out.feature), out.score, out.category, JSON.stringify(out.reasons)]);
     });
@@ -237,10 +243,25 @@ export function register(app, options = {}) {
   }
   function forget(accountId) {
     erased.add(accountId);
+    httpSessions.delete(accountId);
     for (let i = events.length - 1; i >= 0; i--) if (events[i].accountId === accountId) events.splice(i, 1);
     for (let i = traceJobs.length - 1; i >= 0; i--) if (traceJobs[i].accountId === accountId) traceJobs.splice(i, 1);
     for (const key of [...states.keys()]) if (key.startsWith(`${accountId}:`)) states.delete(key);
     for (const [key, list] of samples) if (key.startsWith(`${accountId}:`)) { sampleCount -= list.length; samples.delete(key); }
+  }
+  async function activeAccount(accountId) {
+    if (erased.has(accountId)) return false;
+    const row = await app.db.one("SELECT id FROM accounts WHERE id=$1 AND status='active'", [accountId]);
+    if (!row) forget(accountId);
+    return !!row && !erased.has(accountId);
+  }
+  async function reconcileAccounts() {
+    const ids = [...new Set([...states.values()].map(s => s.accountId).concat(events.map(e => e.accountId), traceJobs.map(j => j.accountId),
+      [...samples.keys()].map(key => key.slice(0, key.lastIndexOf(':'))), [...httpSessions.keys()]))];
+    if (!ids.length) return;
+    const rows = await app.db.query("SELECT id FROM accounts WHERE id=ANY($1::uuid[]) AND status='active'", [ids]);
+    const active = new Set(rows.rows.map(row => row.id));
+    for (const id of ids) if (!active.has(id)) forget(id);
   }
   const service = {
     enabled, storage: () => storage,
@@ -314,15 +335,20 @@ export function register(app, options = {}) {
     },
     async suspects(limit = 100) { return (await app.db.query(`SELECT f.*,c.display_name FROM (SELECT DISTINCT ON (account_id) * FROM anticheat_features WHERE score>=20 AND ended_at>=now()-interval '180 days' ORDER BY account_id,score DESC,ended_at DESC) f LEFT JOIN characters c ON c.account_id=f.account_id ORDER BY f.score DESC,f.ended_at DESC LIMIT $1`, [Math.max(1, Math.min(500, limit))])).rows.map(row => ({ ...row, analysisId: shortId(row.account_id) })); },
     async account(accountId, { from, to, limit = 200 } = {}) {
+      const empty = () => ({ analysisId: shortId(accountId), features: [], events: [], traces: [], positions: [], baseline: null });
+      if (!await activeAccount(accountId)) return empty();
       const args = [accountId], where = ['account_id=$1']; if (from) { args.push(new Date(from)); where.push(`occurred_at >= $${args.length}`); } if (to) { args.push(new Date(to)); where.push(`occurred_at <= $${args.length}`); } args.push(Math.min(500, Math.max(1, limit)));
       const [features, events, traces] = await Promise.all([app.db.query('SELECT * FROM anticheat_features WHERE account_id=$1 ORDER BY ended_at DESC LIMIT $2', [accountId, args.at(-1)]), app.db.query(`SELECT * FROM anticheat_events WHERE ${where.join(' AND ')} ORDER BY occurred_at DESC LIMIT $${args.length}`, args), app.db.query('SELECT storage_key,hour,bytes,created_at FROM anticheat_traces WHERE account_id=$1 ORDER BY hour DESC LIMIT $2', [accountId, args.at(-1)])]);
       const live = [...states.values()].filter(s => s.accountId === accountId).flatMap(s => s.positions.slice(-200));
       const baseline = await app.db.one(`SELECT count(*) AS sessions,avg((feature->>'speedMean')::numeric) AS speed_mean,avg((feature->>'cadenceCv')::numeric) AS cadence_cv,avg((feature->>'incomePerHour')::numeric) AS income_per_hour FROM anticheat_features WHERE category='normal' AND ended_at>now()-interval '30 days' AND account_id<>$1`, [accountId]);
+      if (!await activeAccount(accountId)) return empty();
       return { analysisId: shortId(accountId), features: features.rows, events: events.rows, traces: traces.rows, positions: live, baseline };
     },
     async trail(accountId, from, to) {
       const start = new Date(from || Date.now() - HOUR), end = new Date(to || Date.now());
       if (!Number.isFinite(+start) || !Number.isFinite(+end) || +end < +start || +end - +start > 24 * HOUR) throw new Error('invalid_range');
+      const empty = () => ({ positions: [], truncated: false, unavailable: 0 });
+      if (!await activeAccount(accountId)) return empty();
       const rows = (await app.db.query(`SELECT t.storage_key,t.bytes,q.payload FROM anticheat_traces t LEFT JOIN anticheat_trace_queue q USING(storage_key) WHERE t.account_id=$1 AND t.hour >= $2 AND t.hour <= $3 ORDER BY t.hour,t.storage_key LIMIT 49`, [accountId, new Date(Math.floor(+start / HOUR) * HOUR), end])).rows;
       if (rows.length > 48) throw new Error('range_too_large');
       let points = [], unavailable = 0;
@@ -343,6 +369,7 @@ export function register(app, options = {}) {
           points.push(...await decodeTrace(bytes));
         } catch { unavailable++; }
       }
+      if (!await activeAccount(accountId)) return empty();
       points.push(...[...states.values()].filter(s => s.accountId === accountId).flatMap(s => s.positions));
       const unique = new Map();
       for (const point of points) if (point.at >= +start && point.at <= +end) unique.set(`${Math.round(point.at)}:${point.x.toFixed(2)}:${point.z.toFixed(2)}`, point);
@@ -355,17 +382,17 @@ export function register(app, options = {}) {
   // talents/groups, clubs and party changes. Never retain bodies or auth tokens
   // in evidence. The existing verifier authenticates attribution asynchronously.
   let pendingHttp = 0;
-  const httpSessions = new Map();
   if (enabled && app.http?.observe) app.http.observe((req, response) => {
     if (!['POST','PUT','PATCH','DELETE'].includes(req.method) ||
-        !/^\/v1\/(quest3|jobs3|economy|interiors|homes|life2?|quan|talents|clubs|resident|tour-stamps|platform)(\/|$)/.test(req.path) ||
-        /chat|message|voice|photo|feedback|push|profile/.test(req.path) ||
-        ['chat','mic','message'].includes(req.json?.kind || req.json?.action)) return;
+        !/^\/v1\/(quest3|jobs3|economy|interiors|homes|life2?|quan|talents|clubs|resident|tour\/stamps|platform)(\/|$)/.test(req.path) ||
+        /chat|message|voice|photo|feedback|push|profile/.test(req.path)) return;
     const token = /^Bearer (.{1,2048})$/.exec(req.headers.authorization || '')?.[1];
     if (!token || pendingHttp >= 100 || !app.has('auth')) return;
     const safeLabel = x => /^[A-Za-z0-9_.:-]{1,64}$/.test(String(x ?? '')) ? String(x) : null;
-    const type = safeLabel(req.json?.kind || req.json?.action || req.json?.type);
-    const objectId = safeLabel(req.json?.item || req.json?.offerId || req.json?.target || req.json?.instanceId || req.json?.roomId || req.json?.nodeId);
+    const type = safeLabel(req.json?.action || req.json?.kind || req.json?.type);
+    const objectId = safeLabel(req.anticheat?.objectId || req.json?.item || req.json?.offerId || req.json?.target || req.json?.instanceId || req.json?.roomId || req.json?.nodeId);
+    // Only trusted handler metadata may exempt a validated passive command.
+    const passive = req.anticheat?.passive === true;
     const requestId = safeLabel(req.json?.requestId || req.json?.reqId);
     const kind = req.path.replace(/^\/v1\//, '').replace(/\/[0-9a-f-]{36}/gi, '/:id').slice(0, 48);
     pendingHttp++;
@@ -379,7 +406,7 @@ export function register(app, options = {}) {
           session = httpSessions.get(claims.sub) || { accountId: claims.sub, joinedAt: Date.now() };
           httpSessions.set(claims.sub, session);
         }
-        if (response.status < 300 && !response.code) service.recordAction(session, type ? `${kind}:${type}` : kind, 'ok', { objectId, requestId, zone: String(session.entity?.cell ?? '') });
+        if (response.status < 300 && !response.code && !passive) service.recordAction(session, type ? `${kind}:${type}` : kind, 'ok', { objectId, requestId, zone: String(session.entity?.cell ?? '') });
         else if ([400,403,409,413,429].includes(response.status)) {
           const violation = response.status === 429 ? 'rate_limit' : /idempot|reus/.test(response.code || '') ? 'idempotency_reuse' : [400,413].includes(response.status) ? 'payload_invalid' : 'impossible';
           service.recordViolation(session, violation, { reason: safeLabel(response.code) || String(response.status) });
