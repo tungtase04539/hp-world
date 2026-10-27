@@ -6,7 +6,8 @@
     "destination": "E:/PhoCangBackups",
     "keyFile": "C:/PhoCangPrivate/backup.key"
   },
-  "alertFile": "",
+  "alertLog": "server/data/ops-alerts/events.jsonl",
+  "tunnelUrl": "",
   "intervalMs": 30000,
   "minFreeBytes": 5368709120,
   "test": false

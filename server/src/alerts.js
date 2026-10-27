@@ -1,20 +1,12 @@
-// alerts.js — OWNER: S3. Owner alerts via Telegram (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID in server/.env); a no-op
-// (logged only) when unset. Rate-limited so a flood of reports or a crash loop cannot spam the owner's phone.
-//
-// Service contract (FINAL): createAlerts({ config, log, fetch?, now? }) → alerts
-//   alerts.enabled                       boolean (Telegram configured)
-//   alerts.send(kind, text) → Promise<boolean>     true = delivered to Telegram now
-//     kind: 'report' | 'automute' | 'flag' | 'selfharm' | 'start' | 'stop' | 'crash' | 'degrade' | 'backup' | 'restart' | …
-//   alerts.recent() → last 50 alerts (also the suppressed ones) for the admin page
-//
-// Rate limits: per kind one message per KIND_GAP_MS (default 60 s; 'selfharm' 0 s), at most
-// MAX_PER_HOUR (30) overall. Crash/backup also use the default gap to suppress repeated operational failures.
-// Suppressed alerts are counted and summarised in the next message of that kind.
-// Wiring (register): bus 'alert' {kind, text} → send; 'start' → "máy chủ đã chạy" (+ "khởi động lại sau sự cố" when the
-// previous run did not stop cleanly: <dataDir>/run.marker); 'stop' → "máy chủ dừng"; 'degrade' {level ≥ 2} → alert.
+// Operational alerts persist to the admin journal; register() disables external delivery.
+// Direct createAlerts() callers retain the legacy opt-in Telegram transport for compatibility.
+// Durable catalog messages discard player/source text; recent() is a legacy RAM diagnostic.
 import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createAlertJournal } from './alert-journal.js';
+import { alertDefinition } from './alert-catalog.js';
+import { createOperationalCollector } from './operational-alerts.js';
 
 export const ALERT_POLICY = Object.freeze({
   KIND_GAP_MS: 60_000,
@@ -24,18 +16,18 @@ export const ALERT_POLICY = Object.freeze({
   MAX_TEXT: 1000,
 });
 
-export function createAlerts({ config, log, fetch: fetchFn = globalThis.fetch, now = () => Date.now(), policy = ALERT_POLICY } = {}) {
+export function createAlerts({ config, log, fetch: fetchFn = globalThis.fetch, now = () => Date.now(), policy = ALERT_POLICY, db, external = true } = {}) {
   const token = config?.secrets?.telegramBotToken || '';
   const chatId = config?.secrets?.telegramChatId || '';
-  const enabled = !!(token && chatId);
+  const enabled = external && !!(token && chatId);
   const lastByKind = new Map();
   const suppressed = new Map();
   const sentTimes = [];
   const history = [];
+  const journal = createAlertJournal({ db, config, log });
   const prefix = config?.env === 'production' ? '' : `[${config?.env || 'dev'}] `;
 
   const remember = (e) => { history.push(e); if (history.length > 50) history.shift(); };
-
   // In Docker the game has no Internet route (SEC-3): TELEGRAM_VIA=host:port sends the HTTPS request through the portal
   // container's fixed TCP forward to api.telegram.org:443. TLS stays end-to-end (SNI + certificate of api.telegram.org).
   const via = String(config?.extra?.TELEGRAM_VIA ?? process.env.TELEGRAM_VIA ?? '').trim();
@@ -68,14 +60,21 @@ export function createAlerts({ config, log, fetch: fetchFn = globalThis.fetch, n
 
   return {
     enabled,
+    ready: () => journal.importEvents(),
+    flush: () => journal.flush(),
     recent: () => history.slice().reverse(),
+    list: options => journal.list(options),
+    update: (id, status, note, actor) => journal.update(id, status, note, actor),
     async send(kind, text) {
       const t = now();
       kind = String(kind || 'info').slice(0, 32);
       text = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, policy.MAX_TEXT);
-      const entry = { at: new Date(t).toISOString(), kind, text, sent: false, reason: null };
+      const severity = alertDefinition(kind)[0];
+      const entry = { at: new Date(t).toISOString(), kind, severity, text, sent: false, reason: null, status: 'open', repeatCount: 1 };
       remember(entry);
-      if (!enabled) { entry.reason = 'disabled'; log?.info('alert (Telegram not configured)', { kind, text }); return false; }
+      try { await journal.record(kind, t); }
+      catch { entry.reason = 'journal_error'; log?.warn('Alert journal write failed'); return false; }
+      if (!enabled) { entry.reason = 'disabled'; log?.info('alert saved to admin journal', { kind }); return false; }
       const gap = policy.KIND_GAP_OVERRIDE[kind] ?? policy.KIND_GAP_MS;
       const last = lastByKind.get(kind);
       while (sentTimes.length && t - sentTimes[0] > 3_600_000) sentTimes.shift();
@@ -105,8 +104,10 @@ export function createAlerts({ config, log, fetch: fetchFn = globalThis.fetch, n
 
 export function register(app) {
   const log = app.log.child({ mod: 'alerts' });
-  const alerts = createAlerts({ config: app.config, log });
+  const alerts = createAlerts({ config: app.config, log, db: app.db, external: false });
   app.provide('alerts', alerts);
+  void alerts.ready().catch(() => log.warn('Alert journal import deferred'));
+  app.onStop(() => alerts.flush());
   const send = (k, t) => alerts.send(k, t).catch(() => {});
 
   // crash detection: a marker file lives while the server runs; still there at the next start = unclean stop
@@ -125,4 +126,11 @@ export function register(app) {
     if (level >= 2 && !(prev >= 2)) send('degrade', `Máy chủ quá tải: giảm chất lượng mức L${level}. Xem trang quản trị.`);
   });
   app.bus.on('alert', ({ kind, text } = {}) => send(kind || 'info', text || ''));
+  // Other collectors can report a probe result without knowing the delivery or storage details.
+  app.bus.on('ops-alert', ({ kind, text, severity } = {}) => send(kind || 'ops', text || severity || 'Operational check failed'));
+  if (app.db && app.timers) {
+    const collector = createOperationalCollector(app);
+    app.provide('operationalAlerts', collector);
+    app.bus.on('start', () => app.timers.every(60_000, 'operational_alerts', () => collector.sample()));
+  }
 }

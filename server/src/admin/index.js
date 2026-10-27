@@ -822,9 +822,32 @@ export function register(app) {
     }
     return netprobeSummary(app.db, { days });
   }, A);
-  r.get('/admin/api/alerts', () => {
+  r.get('/admin/api/alerts', async (req) => {
+    const q = req.queryObj;
+    if (q.severity && !['info', 'warning', 'critical'].includes(q.severity)) throw httpError(400, 'bad_severity');
+    if (q.status && !['open', 'acknowledged', 'resolved'].includes(q.status)) throw httpError(400, 'bad_status');
+    for (const key of ['from', 'to']) if (q[key]) {
+      const value = q[key];
+      if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value) || !Number.isFinite(Date.parse(value))) throw httpError(400, 'bad_date');
+      if (new Date(value.slice(0, 10) + 'T00:00:00Z').toISOString().slice(0, 10) !== value.slice(0, 10)) throw httpError(400, 'bad_date');
+    }
+    if (q.from && q.to && Date.parse(q.from) >= Date.parse(q.to)) throw httpError(400, 'bad_date');
+    if (q.before && !/^[1-9]\d{0,14}$/.test(q.before)) throw httpError(400, 'bad_cursor');
     const al = app.has('alerts') ? app.get('alerts') : null;
-    return { enabled: !!al?.enabled, recent: al?.recent ? al.recent() : [] };
+    if (!al) return { enabled: false, recent: [], rows: [], counts: {} };
+    const out = al.list ? await al.list({ severity: req.queryObj.severity, status: req.queryObj.status,
+      from: q.from, to: q.to, before: q.before, limit: intParam(q.limit, 100, 1, 500) }) : { rows: al.recent(), counts: {} };
+    return { enabled: !!al.enabled, channel: 'admin_journal', recent: out.rows || [], rows: out.rows || [], counts: out.counts || {}, nextBefore: out.nextBefore };
+  }, A);
+  r.post('/admin/api/alerts/:id', async (req) => {
+    const al = app.has('alerts') ? app.get('alerts') : null;
+    if (!al?.update) throw httpError(404, 'not_found');
+    const b = body(req), status = String(b.status || '');
+    if (!['open', 'acknowledged', 'resolved'].includes(status)) throw httpError(400, 'bad_status');
+    if (b.note != null && (typeof b.note !== 'string' || b.note.length > 500)) throw httpError(400, 'bad_note');
+    const out = await al.update(req.params.id, status, b.note, req.admin?.actor || 'owner');
+    if (!out) throw httpError(404, 'not_found');
+    return out;
   }, A);
   // ops scripts (backup failure, …) raise an owner alert through the admin API
   r.post('/admin/api/alert', async (req) => {
@@ -833,7 +856,7 @@ export function register(app) {
     const text = str(b.text, 500);
     if (!text) throw httpError(400, 'empty');
     const sent = app.has('alerts') ? await app.get('alerts').send(kind, text) : false;
-    await audit(req, 'alert', kind, { text, sent });
+    await audit(req, 'alert', kind, { sent });
     return { ok: true, sent };
   }, A);
 

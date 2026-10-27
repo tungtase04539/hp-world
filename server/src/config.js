@@ -261,6 +261,12 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     logLevel: g.oneOf('LOG_LEVEL', nodeEnv === 'test' ? 'warn' : 'info', ['debug', 'info', 'warn', 'error', 'silent']),
     logFormat: g.oneOf('LOG_FORMAT', 'json', ['json', 'pretty']),
     dataDir: g.str('DATA_DIR', path.join(SERVER_ROOT, 'data')),
+    alertJournal: {
+      opsLog: g.str('OPS_ALERT_LOG', ''),
+      durableSpool: g.bool('ALERT_DURABLE_SPOOL', nodeEnv !== 'test'),
+      storageMaxBytes: g.int('ALERT_STORAGE_MAX_BYTES', 10 * 1024 ** 3, 1, Number.MAX_SAFE_INTEGER),
+      dbMaxBytes: g.int('ALERT_DB_MAX_BYTES', 10 * 1024 ** 3, 1, Number.MAX_SAFE_INTEGER),
+    },
     voice: { enabled: g.bool('HP_VOICE_ENABLED', true), localTest: g.bool('HP_VOICE_LOCAL_TEST', false), credentialsFile: g.str('HP_VOICE_CREDENTIALS', '/run/secrets/hp_voice_realtime.json') },
     // Đợt 0 child-safety knobs (DOT0_SPEC §2.4). Later WPs add their keys to this same object.
     // Dev/test accept a 1-second limit so a test can cross it quickly; production's stricter minimums are the real

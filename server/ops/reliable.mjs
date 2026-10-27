@@ -6,6 +6,8 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
+import { createOutageRecorder, defaultAlertLog } from './alert-watchdog.mjs';
+import { opsEvent, appendOpsEvent } from '../src/ops-journal.js';
 import { parseEnv, SECRET_KEYS, OPTIONAL_SECRET_KEYS } from '../src/config.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const PG_IMAGE = 'postgres:17@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3';
@@ -98,14 +100,6 @@ export async function backup(c) {
   for (const n of files.slice(14)) await fs.unlink(path.join(dir, n));
   return { name, tables, bytes: encrypted.length };
 }
-export async function alert(c, message) {
-  // Read ONLY a file explicitly selected for this service. Never inherit existing .env tokens.
-  if (!c.alertFile || c.test) return;
-  const a = JSON.parse(await fs.readFile(c.alertFile, 'utf8'));
-  if (a.kind !== 'telegram' || !a.token || !a.chatId) throw new Error('Configure Telegram alertFile');
-  const r = await fetch(`https://api.telegram.org/bot${a.token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: a.chatId, text: '[Pho Cang] ' + message }), signal: AbortSignal.timeout(8000) });
-  if (!r.ok || !(await r.json()).ok) throw new Error('Alert delivery failed');
-}
 export async function withWatchAction(c, action) {
   const file = c.enabledFile + '.action.lock'; let lock;
   try { lock = await fs.open(file, 'wx', 0o600); }
@@ -128,6 +122,9 @@ export async function watchdog(c) {
   // Desired-state file: deleting it stops supervision; never resurrect an intentionally stopped server.
   let failures = 0, day = await fs.readFile(c.enabledFile + '.backup-day', 'utf8').catch(() => ''), nextBackup = 0, lastAlert = new Map();
   const logFile = c.logFile || c.enabledFile + '.log';
+  const alertLog = c.alertLog || defaultAlertLog;
+  const outage = createOutageRecorder(alertLog);
+  const recordAlert = kind => appendOpsEvent(alertLog, opsEvent(kind));
   const log = async text => {
     if ((await fs.stat(logFile).catch(() => ({ size: 0 }))).size > 1024 * 1024) {
       await fs.unlink(logFile + '.1').catch(e => { if (e.code !== 'ENOENT') throw e; });
@@ -139,13 +136,19 @@ export async function watchdog(c) {
   const notify = async text => {
     if (Date.now() - (lastAlert.get(text) || 0) < 900000) return;
     lastAlert.set(text, Date.now());
+    const kind = /backup restore verified/i.test(text) ? 'backup_ok' : /backup/i.test(text) ? 'backup' : /tunnel/i.test(text) ? 'tunnel' : /disk|quota|storage/i.test(text) ? 'storage' : /cpu|ram|overload/i.test(text) ? 'capacity' : /health|unhealthy/i.test(text) ? 'health' : 'ops';
+    recordAlert(kind);
     await log(text).catch(() => console.error('Cannot write local ops log'));
-    await alert(c, text).catch(() => log('Alert delivery failed').catch(() => console.error('Alert delivery failed')));
   };
   while (await fs.stat(c.enabledFile).then(() => true, () => false)) {
     if (!c.test) await fs.writeFile(path.join(os.tmpdir(), 'hpworld_server_live.txt'), 'Pho Cang watchdog live');
-    try { await probe(c.baseUrl); failures = 0; }
+    try {
+      await probe(c.baseUrl);
+      outage.observe('health', true);
+      failures = 0;
+    }
     catch {
+      outage.observe('health', false);
       if (++failures >= 3) {
         await withWatchAction(c, async () => {
         await notify('Game unhealthy; restarting');
@@ -172,7 +175,8 @@ export async function watchdog(c) {
       try {
         const id = await container(c, c.tunnelService);
         await run(['exec', id, 'cloudflared', 'tunnel', '--metrics', '127.0.0.1:20241', 'ready']);
-      } catch { await withWatchAction(c, async () => { await notify('Tunnel unhealthy; reconnecting'); await run([...compose(c), '--profile', c.tunnelService, 'restart', c.tunnelService]); }); }
+        outage.observe('tunnel', true);
+      } catch { outage.observe('tunnel', false); await withWatchAction(c, async () => { await notify('Tunnel unhealthy; reconnecting'); await run([...compose(c), '--profile', c.tunnelService, 'restart', c.tunnelService]); }); }
     }
     try {
       const space = await fs.statfs(c.diskPath || root);

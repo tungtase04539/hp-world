@@ -61,7 +61,7 @@ test('compose: every service is hardened (anchor), limited, and never privileged
   assert.ok(!/docker\.sock/.test(compose.replace(/#.*$/gm, '')));
 });
 
-test('compose: published ports are 127.0.0.1 only; only the game publishes; the only bind mount is data/backups', () => {
+test('compose: published ports are 127.0.0.1 only; only portal publishes; bind mounts are backup and read-only ops journal', () => {
   const svcs = serviceBlocks(compose);
   const ports = [...compose.matchAll(/^\s+- "([^"]+):(\d+)"\s*$/gm)].map((m) => m[1]);
   assert.ok(ports.length >= 2);
@@ -73,7 +73,8 @@ test('compose: published ports are 127.0.0.1 only; only the game publishes; the 
     const m = /\n {4}volumes:\n((?: {6}- .*\n?)+)/.exec(b + '\n');
     if (m) for (const x of m[1].matchAll(/- ([^:\s]+):/g)) if (/^[./]|^[A-Za-z]:/.test(x[1])) binds.push(x[1]);
   }
-  assert.deepEqual(binds, ['./data/backups']);
+  assert.deepEqual(binds, ['./data/ops-alerts', './data/backups']);
+  assert.match(svcs.game, /\.\/data\/ops-alerts:\/ops-alerts:ro/);
   assert.ok(svcs.backup.includes('./data/backups:/backups'));
 });
 

@@ -24,7 +24,7 @@
 #   - D3: unless-stopped phục hồi dịch vụ trước đó đang chạy; stop/down có chủ ý vẫn giữ trạng thái tắt.
 #     Cài watchdog khi đăng nhập Windows là thao tác chủ máy tự chạy; xem cai-tu-phuc-hoi.ps1.
 #   - Container: user không phải root, root FS chỉ đọc, tmpfs /tmp, no-new-privileges, cap_drop ALL, giới hạn CPU/RAM/PID,
-#     không docker.sock, không mount thư mục cá nhân. Bind mount DUY NHẤT: server/data/backups (dịch vụ backup ghi).
+#     không docker.sock, không mount thư mục cá nhân. Bind mount: data/backups (backup ghi), data/ops-alerts (game chỉ đọc).
 #   - Ảnh gốc ghim theo digest. Nhật ký Docker xoay vòng 10 MB × 5.
 
 name: hpworld
@@ -110,6 +110,7 @@ services:
       DB_POOL_MAX: "10"
       # volume riêng (không phải thư mục của máy): danh sách lọc chat anh sửa trên trang quản trị + run.marker (báo "crash")
       DATA_DIR: /data
+      OPS_ALERT_LOG: /ops-alerts/events.jsonl
       # chỉ tới được cổng game qua 127.0.0.1 hoặc qua tunnel → tin header CF-Connecting-IP của Cloudflare
       TRUST_PROXY: cloudflare
       # cổng admin từ chối mọi yêu cầu đến từ mạng edge (cloudflared) và backend
@@ -126,6 +127,7 @@ services:
     # KHÔNG publish cổng: portal giữ 127.0.0.1:9100/9101
     volumes:
       - gamedata:/data
+      - ./data/ops-alerts:/ops-alerts:ro
     tmpfs:
       - /tmp:size=64m,mode=1777
     networks:
