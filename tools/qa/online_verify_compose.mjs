@@ -11,11 +11,12 @@ import {migrate} from '../../server/src/db/migrate.js';
 import {Client,post,joinTicket,sleep} from '../../server/test/core_util.mjs';
 import {S2C} from '../../js/shared/protocol.js';
 import {POLICY_VERSION} from '../../js/shared/policy.js';
+import {readTourProgress} from './online_verify_progress.mjs';
 const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'phaseD/qa/online-verify'),scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-online-verify-'));
 fs.mkdirSync(out,{recursive:true});
 const result={started:new Date().toISOString(),capacity:100,fixtureIdentity:true,checks:{}};
 const port=Number(process.env.ONLINE_VERIFY_PORT_BASE||10920),project=process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify';
-assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)||(port>=12180&&port<=12197)||(port>=12520&&port<=12527)||(port>=12540&&port<=12557)),'verification ports must stay in an assigned loopback verification range');
+assert.ok(Number.isInteger(port)&&((port>=10920&&port<=10947)||(port>=11730&&port<=11747)||(port>=12180&&port<=12197)||(port>=12520&&port<=12527)||(port>=12540&&port<=12557)||(port>=13240&&port<=13257)),'verification ports must stay in an assigned loopback verification range');
 const compose=path.join(scratch,'compose.json'),clients=[];
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:120000});if(r.status!==0)throw new Error(r.error?.message||r.stderr);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args);
@@ -74,6 +75,18 @@ try {
  if(process.env.ONLINE_VERIFY_BROWSER==='1'){
   const r=spawnSync(process.execPath,['tools/qa/online_verify_browser.mjs',path.join(scratch,'browser.json')],{env:process.env,stdio:'inherit',windowsHide:true,timeout:process.env.ONLINE_VERIFY_TOUR==='1'?2700000:300000});assert.equal(r.status,0,'browser verification failed');
  }
+ if(process.env.ONLINE_VERIFY_TOUR==='1'){
+  const account=tokens[Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0)].account.id;
+  const before=await readTourProgress(db,account);
+  fs.writeFileSync(path.join(out,'progress-before-final-restart.json'),JSON.stringify(before,null,2));
+  assert.equal(before.complete,true,'all 18 claimed scenes and 7 authored stamps must exist in PostgreSQL');
+  cmd('restart','game');await healthy();
+  const after=await readTourProgress(db,account);
+  assert.deepEqual(after.quests,before.quests);assert.deepEqual(after.stamps,before.stamps);
+  after.finalRestartPreserved=true;
+  fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(after,null,2));
+  result.checks.tourProgressSurvivesFinalRestart=true;
+ }
  if(process.env.ONLINE_VERIFY_DEMO16==='1'){
   const {verifyDemo16}=await import('./demo16_verify.mjs');
   result.demo16=await verifyDemo16({db,s,auth:tokens[0],restart:async()=>{cmd('restart','game');await healthy();},out});
@@ -82,6 +95,9 @@ try {
 }catch(e){result.status='FAIL';result.error=e.stack;process.exitCode=1;}
 finally{
  for(const c of clients)c.ws.terminate();
+ if(db&&process.env.ONLINE_VERIFY_TOUR==='1'&&!fs.existsSync(path.join(out,'progress-db.json'))){
+  try{const account='00000000-0000-4000-8000-'+String(Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0)+1).padStart(12,'0');fs.writeFileSync(path.join(out,'progress-db.json'),JSON.stringify(await readTourProgress(db,account),null,2));}catch(e){result.progressReadError=e.message;}
+ }
  try{fs.writeFileSync(path.join(out,'compose-game.log'),cmd('logs','--no-color','--tail','150','game'));}catch{}
  await db?.close();try{cmd('down','--volumes','--remove-orphans');result.cleaned=true;}catch(e){result.cleanupError=e.message;process.exitCode=1;}
  assert.equal(path.dirname(scratch),os.tmpdir());fs.rmSync(scratch,{recursive:true,force:true});delete result.browserFixtureFile;

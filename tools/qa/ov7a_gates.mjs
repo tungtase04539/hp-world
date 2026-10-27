@@ -24,7 +24,7 @@ const jobs=[
 const results=[];
 for(const [name,args]of jobs){
  const row={name,args,started:new Date().toISOString()},fd=fs.openSync(path.join(out,name+'.log'),'w');
- const env={...process.env,PRE_C2B_STORAGE_PORT:'12538',PG_TEST_PORT:'12539',PG_TEST_PROJECT:'hp-ov7a-pg',PG_TEST_D14:'1'};
+ const env={...process.env,PRE_C2B_STORAGE_PORT:process.env.PRE_C2B_STORAGE_PORT||'12538',PG_TEST_PORT:process.env.PG_TEST_PORT||'12539',PG_TEST_PROJECT:process.env.PG_TEST_PROJECT||'hp-ov7a-pg',PG_TEST_D14:'1'};
  if(name==='pg')env.NODE_OPTIONS='--import='+new URL('./ov7a_ports.mjs',import.meta.url).href;
  try{row.exit=await new Promise((resolve,reject)=>{const p=spawn(process.execPath,args,{env,stdio:['ignore',fd,fd],windowsHide:true});p.once('error',reject);p.once('exit',resolve);});}
  catch(e){row.exit=1;row.error=e.message;}
