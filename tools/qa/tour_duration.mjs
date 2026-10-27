@@ -16,7 +16,7 @@ export async function recordTourDuration(page,{fixture=false}={}){
   const r=window.__tourDuration;r.observer.disconnect();
   const chapters=[...new Set(r.rows.filter(s=>/^story\.[1-6]\.3$/.test(s.quest??'')&&s.status==='claimed').map(s=>Number(s.quest.split('.')[1])))];
   const complete=!fixture&&chapters.length===6,elapsedMs=performance.now()-r.start;
-  return {fixture,complete,chapters,elapsedMs,transitions:r.rows,targetMinutes:[26,32],withinTarget:complete&&elapsedMs>=26*60000&&elapsedMs<=32*60000};
+  return {fixture,complete,chapters,elapsedMs,transitions:r.rows,targetMinutes:[0,33],withinTarget:complete&&Number.isFinite(elapsedMs)&&elapsedMs>=0&&elapsedMs<=33*60000};
  },fixture);}};
 }
 

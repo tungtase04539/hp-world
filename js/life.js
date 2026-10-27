@@ -17,11 +17,21 @@ Object.assign(errors,{sit_first:['Ngồi vào ghế trước nhé.','Sit down fi
 const reasons={timeout:'hết giờ',checkmate:'chiếu bí',stalemate:'hết nước',perpetual_check:'chiếu dai',repetition:'lặp thế',quiet:'120 nước không ăn quân',resign:'xin thua',left:'rời bàn',abandoned:'người chơi đã rời'};
 export function initLife(ctx) {
   const solo=createSoloLife({storage:localStorage,hour:()=>ctx.dayNight.activityHour(activityNow()),position:()=>({x:ctx.pState.pos.x,z:ctx.pState.pos.z,mode:ctx.pState.mounted?4:0})});
-  const states=new Map(),models=new Map();let active=null,joinedPoint=null,walking=false,options={npc:false,level:1,clock:0},pending=null,busy=false,seating=false,serverSkew=0;
+  const states=new Map(),models=new Map();let active=null,joinedPoint=null,walking=false,options={npc:false,level:1,clock:0},pending=null,busy=false,seating=false,serverSkew=0,inFlight=null,activeAction=null,queuedUser=false;
   const online=()=>!!ctx.net?.online;
   const activityNow=()=>Date.now()+(online()?serverSkew:0);
   async function command(point,action,extra={}) {
-    if(busy||(seating&&action!=='leave'))return null;
+    if(seating&&action!=='leave')return null;
+    if(busy){
+      if(action==='poll'||activeAction!=='poll'||queuedUser)return null;
+      const waitingAccount=online()?ctx.net.economyAccountId():null;
+      queuedUser=true;
+      try{
+        await inFlight;
+        if(waitingAccount!==(online()?ctx.net.economyAccountId():null))return {ok:false,error:'account_changed'};
+        return command(point,action,extra);
+      }finally{queuedUser=false;}
+    }
     const account=online()?ctx.net.economyAccountId():null;
     const pendingKey='hp3d.life.pending.'+(account||'solo');
     if(!pending||pending.account!==account){try{const saved=JSON.parse(sessionStorage.getItem(pendingKey));pending=saved?.account===account&&typeof saved.requestId==='string'&&saved.extra&&LIFE_POINTS.some(p=>p.id===saved.point)?saved:null;}catch{pending=null;}}
@@ -29,15 +39,16 @@ export function initLife(ctx) {
     if(pending&&(pending.point!==point.id||pending.action!==action||JSON.stringify(pending.extra)!==JSON.stringify(extra)))return {ok:false,error:'pending_request'};
     const request=pending||{point:point.id,action,requestId:crypto.randomUUID(),extra,options:point.kind==='chess'?{...options}:{},account};
     if(request.account!==account){pending=null;return {ok:false,error:'account_changed'};}
-    busy=true;let r;
+    busy=true;activeAction=action;let release,r;
+    inFlight=new Promise(resolve=>{release=resolve;});
     if(action!=='poll'){try{sessionStorage.setItem(pendingKey,JSON.stringify(request));}catch{}}
     try{const body={point:request.point,action:request.action,requestId:request.requestId,...request.extra,...request.options};
       r=online()?await ctx.net.life(body,account):await solo.command(body,point);
       if(r.ok){if(online())serverSkew=(r.serverNow??r.serverAt)-Date.now();states.set(point.id,r);pending=null;if(action==='join')joinedPoint=point;if(action==='leave')joinedPoint=null;}
-      else if(r.status>=500||['network','offline','service_unavailable','rate_limited'].includes(r.error))pending=request;else pending=null;
+      else if(action!=='poll'&&(r.status>=500||['network','offline','service_unavailable','rate_limited'].includes(r.error)))pending=request;else pending=null;
       if(!pending){try{sessionStorage.removeItem(pendingKey);}catch{}}
       return r;
-    }catch{pending=request;return {ok:false,error:'network'};}finally{busy=false;}
+    }catch{pending=action==='poll'?null:request;return {ok:false,error:'network'};}finally{busy=false;activeAction=null;inFlight=null;release();}
   }
   buildWorld();
   const api={points:LIFE_POINTS,states,command,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:point}}));openPhone('activities',{activity:'activities',point});},get active(){return active;}};

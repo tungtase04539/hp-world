@@ -10,13 +10,42 @@ const source=readFileSync(new URL('../js/life.js',import.meta.url),'utf8');
 const commandSource=source.slice(source.indexOf('  async function command('),source.indexOf('  buildWorld();'));
 function client(net,storage=new Map()) {
   const make=new Function('ctx','sessionStorage','LIFE_POINTS',`
-    let busy=false,seating=false,pending=null,options={},serverSkew=0,joinedPoint=null;
+    let busy=false,seating=false,pending=null,options={},serverSkew=0,joinedPoint=null,inFlight=null,activeAction=null,queuedUser=false;
     const states=new Map(),online=()=>ctx.net.online;
     ${commandSource}
     return command;
   `);
   return make({net},{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},LIFE_POINTS);
 }
+
+test('a click during background polling is retained once, including after a failed poll',async()=>{
+  for(const failure of [false,true]){
+    let release;const calls=[];
+    const command=client({online:true,economyAccountId:()=> 'account',life:async body=>{
+      calls.push(body.action);
+      if(body.action==='poll')await new Promise(resolve=>{release=resolve;});
+      if(body.action==='poll'&&failure)throw Error('poll disconnected');
+      return {ok:true,serverAt:Date.now()};
+    }});
+    const point=LIFE_POINTS[0],poll=command(point,'poll'),join=command(point,'join');
+    assert.equal(await command(point,'join'),null);
+    assert.deepEqual(calls,['poll']);release();await poll;
+    assert.equal((await join).ok,true);assert.deepEqual(calls,['poll','join']);
+  }
+});
+
+test('a queued click cannot cross an account change; overlapping mutations stay suppressed',async()=>{
+  let account='before',release;const calls=[];
+  const command=client({online:true,economyAccountId:()=>account,life:async body=>{
+    calls.push(body.action);await new Promise(resolve=>{release=resolve;});return {ok:true,serverAt:Date.now()};
+  }});
+  const point=LIFE_POINTS[0],poll=command(point,'poll'),join=command(point,'join');
+  account='after';release();await poll;
+  assert.equal((await join).error,'account_changed');assert.deepEqual(calls,['poll']);
+  const purchase=command(point,'drink',{item:'tea'});
+  assert.equal(await command(point,'drink',{item:'tea'}),null);
+  release();assert.equal((await purchase).ok,true);assert.deepEqual(calls,['poll','drink']);
+});
 test('lost purchase response, offline retry and reload preserve one request and one debit',async()=>{
   let stage=0,debits=0;const receipts=new Map(),storage=new Map(),requests=[];
   const net={online:true,economyAccountId:()=> 'account',life:async body=>{

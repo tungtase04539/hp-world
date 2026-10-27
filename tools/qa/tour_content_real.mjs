@@ -12,7 +12,7 @@ fs.mkdirSync(out,{recursive:true});
 const read=n=>JSON.parse(fs.readFileSync(new URL('../../content/'+n+'.json',import.meta.url)));
 const quests=read('dot3q/main').quests,npcs=read('dot3q/npcs').npcs;
 const online=existingGame?true:process.argv.includes('--online'),mobile=existingGame?.mobile??process.argv.includes('--mobile');
-const fast=process.argv.includes('--fast'),resumed=process.argv.includes('--resume');
+const fast=process.argv.includes('--fast')||process.env.ONLINE_VERIFY_TOUR_FAST==='1',resumed=process.argv.includes('--resume');
 const label=process.env.TOUR_RUN_LABEL?'-'+process.env.TOUR_RUN_LABEL.replace(/[^a-z0-9-]/gi,''):'';
 const localSave=new URL('real-solo-save'+label+'.json',out);
 const priorStorage=resumed&&!online?JSON.parse(fs.readFileSync(localSave)):null;
@@ -35,33 +35,35 @@ async function control(keys,ms,axes=null){
 async function openStory(){await p.waitForSelector('#story3-panel',{state:'attached'});if(await p.locator('#phone:not([hidden])').count())await p.locator('#phoneClose').click();if(await p.locator('.hud-objective-open').isVisible())await p.locator('.hud-objective-open').click();else await p.getByRole('button',{name:'\u0043\u00f4 \u004e\u1ee5 \u00b7 \u0054\u0069\u1ebf\u0070 \u0074\u1ee5\u0063 \u0074\u0072\u00f2 \u0063\u0068\u0075\u0079\u1ec7\u006e',exact:true}).click();await p.waitForSelector('#story3-panel:not([hidden])');}
 async function closePhone(){await p.evaluate(async()=>{(await import('./js/phone/registry.js')).closePhone();});}
 async function app(id){await p.evaluate(async id=>(await import('./js/phone/registry.js')).openPhone(id),id);}
-async function click(action){
+async function click(action,{advance=false}={}){
  const key=el=>JSON.stringify([el.dataset.questId,el.dataset.stepId,el.dataset.nodeId,el.dataset.status]);
  const b=p.locator(`[data-story-action="${action}"]`).first();await b.waitFor();
  const before=await p.locator('#story3-panel').evaluate(key);
  await b.click({timeout:10000});
- if(['start','talk','goto','choice','event','claim','next'].includes(action)){
+ if(advance||['start','talk','goto','choice','event','claim','next'].includes(action)){
   // Wait for the real asynchronous authority response/render. A fixed 300ms
   // pause could resend the previous talk/choice after its button had vanished.
   await p.waitForFunction(before=>{const el=document.querySelector('#story3-panel');return el&&JSON.stringify([el.dataset.questId,el.dataset.stepId,el.dataset.nodeId,el.dataset.status])!==before;},before,{timeout:20000});
  }
  await p.waitForTimeout(300);
 }
-async function walk(point,{run=fast}={}){
+async function walk(point,{run=fast,replans=0}={}){
  await closePhone();
  const route=await p.evaluate(async point=>(await import('./js/map2/index.js')).previewRoute(point)?.points,point);
  const current=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
  const mounted=await p.evaluate(()=>!!__hp.pState.mounted);
- const rough=mounted||Math.hypot(point.x-current.x,point.z-current.z)<120?[point]:[...(route||[]).map(v=>({x:v[0],z:v[1]})),point];
+ // Long motorcycle legs follow the same public street route as a player.
+ // Searching a single pedestrian grid across dense blocks can exhaust A*.
+ const rough=Math.hypot(point.x-current.x,point.z-current.z)<120?[point]:[...(route||[]).map(v=>({x:v[0],z:v[1]})),point];
  const path=await p.evaluate(async rough=>{const {planWalkingRoute}=await import('./tools/qa/tour_navigation.mjs');return planWalkingRoute(rough,__hp);},rough);
  let recoveries=0;
  for(const target of path){
  let lastDistance=Infinity,stuck=0;
   for(let n=0;n<1200;n++){
    const v=await p.evaluate(t=>{const s=__hp.pState,y=__hp.camYaw();return {dx:t.x-s.pos.x,dz:t.z-s.pos.z,y,mounted:!!s.mounted,heading:s.mounted?.heading,speed:s.mounted?.vel};},target);
-   const distance=Math.hypot(v.dx,v.dz);if(!Number.isFinite(distance))throw Error('Invalid path');if(distance<(Math.hypot(target.x-point.x,target.z-point.z)<3?1.8:v.mounted?1.1:1.25))break;if(n%50===0)console.log('walk',target,distance.toFixed(1));
+   const distance=Math.hypot(v.dx,v.dz);if(!Number.isFinite(distance))throw Error('Invalid path');if(distance<(Math.hypot(target.x-point.x,target.z-point.z)<3?1.8:v.mounted?1.1:.4))break;if(n%50===0)console.log('walk',target,distance.toFixed(1));
    if(Math.abs(lastDistance-distance)<.04)stuck++;else stuck=0;lastDistance=distance;
-   if(stuck>32){if(v.mounted&&recoveries++<5){console.log('Reverse around obstacle',recoveries);await control(['s'],2200);await control(['w',recoveries%2?'a':'d'],1200);stuck=0;continue;}throw Error('Walking collision at '+JSON.stringify({target,v}));}
+   if(stuck>32){if(v.mounted&&recoveries++<2){console.log('Reverse around obstacle',recoveries);await control(['s'],2200);await control(['w',recoveries%2?'a':'d'],1200);stuck=0;continue;}if(replans<6){console.log('Replan around moving traffic',replans+1);return walk(point,{run,replans:replans+1});}throw Error('Walking collision at '+JSON.stringify({target,v}));}
    const f=-Math.sin(v.y)*v.dx-Math.cos(v.y)*v.dz,r=Math.cos(v.y)*v.dx-Math.sin(v.y)*v.dz;
    const keys=[];if(v.mounted){const err=Math.atan2(Math.sin(Math.atan2(v.dx,v.dz)-v.heading),Math.cos(Math.atan2(v.dx,v.dz)-v.heading));keys.push(v.speed>(Math.abs(err)>.4||distance<8?2:7)?'s':'w');if(Math.abs(err)>.1)keys.push(err>0?'a':'d');}else{if(Math.abs(f)>.03)keys.push(f>0?'w':'s');if(Math.abs(r)>.03)keys.push(r>0?'d':'a');if(run)keys.push('Shift');}
    const magnitude=Math.max(Math.abs(f),Math.abs(r));await control(keys,distance<5?70:160,v.mounted?null:{forward:f/magnitude,right:r/magnitude});
@@ -92,7 +94,12 @@ try{
   if(state.status==='claimed'){if(q.id==='story.6.3'){result.complete=true;break;}await click('next');continue;}
   if(state.status==='done'){await click('claim');continue;}
   const actor=npcs.find(n=>n.id===(s?.target?.npcId??q.giver.npcId));
-  if(['available','locked'].includes(state.status)){if(!['intro','stamp','fact','postcard','event'].includes(q.steps[0].kind)&&q.steps[0].marker!=='tour.message')await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click('start');continue;}
+  if(['available','locked'].includes(state.status)){
+   const target=actor.sceneAnchors?.[q.id]??actor.publicPoint;
+   const position=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
+   if(!['intro','stamp','fact','postcard','event'].includes(q.steps[0].kind)&&q.steps[0].marker!=='tour.message'&&!withinInteractionRadius(position,target,Math.min(4,q.steps[0].target?.radiusM??4)))await walk(target);
+   await click('start');continue;
+  }
   if(state.nodeId){const text=await p.locator('[data-story-dialogue=line]').innerText();await p.waitForTimeout(fast?300:Math.max(700,text.length/15*1000));await click('choice');continue;}
   if(['talk','goto'].includes(s.kind)){
    const point=actor.sceneAnchors?.[q.id]??actor.publicPoint;
@@ -101,9 +108,10 @@ try{
    // interaction button/server still validates the configured target radius.
    const arrived=withinInteractionRadius(position,point,Math.min(s.kind==='talk'?4:50,s.target?.radiusM));
    if(s.target&&s.marker!=='tour.message'&&!q.id.startsWith('story.1.2')&&!await p.evaluate(()=>!!__hp.pState.sit)&&!arrived)await walk(point);
+   if(s.kind==='goto')await p.waitForTimeout(1200); // Real accepted-position dwell, including immediately after starting a scene.
    await click(s.kind);continue;
   }
-  if(['intro','stamp','fact','postcard'].includes(s.kind)){if(s.kind==='intro'&&await p.locator('[data-story-action="intro"]').count()===0)await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click(s.kind);if(s.kind==='intro')await p.waitForTimeout(5500);if(s.kind==='fact'){const d=p.locator('dialog[open]');await d.waitFor();await p.waitForTimeout(fast?300:Math.max(1200,(await d.innerText()).length/15*1000));await d.getByRole('button').last().click();}if(s.kind==='postcard'){const dialog=p.locator('dialog[open]');await dialog.locator('canvas').waitFor();const downloaded=p.waitForEvent('download');await dialog.getByRole('button',{name:'Lưu ảnh',exact:true}).click();const postcard=await downloaded;await postcard.saveAs(new URL(`postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1'));result.postcardSaved=true;await p.screenshot({path:new URL(`real-postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});await p.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true}).click();}await click(s.kind);continue;}
+  if(['intro','stamp','fact','postcard'].includes(s.kind)){if(s.kind==='intro'&&await p.locator('[data-story-action="intro"]').count()===0)await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click(s.kind);if(s.kind==='intro')await p.waitForTimeout(5500);if(s.kind==='fact'){const d=p.locator('dialog[open]');await d.waitFor();await p.waitForTimeout(fast?300:Math.max(1200,(await d.innerText()).length/15*1000));await d.getByRole('button').last().click();}if(s.kind==='postcard'){const dialog=p.locator('dialog[open]');await dialog.locator('canvas').waitFor();const downloaded=p.waitForEvent('download');await dialog.getByRole('button',{name:'Lưu ảnh',exact:true}).click();const postcard=await downloaded;await postcard.saveAs(new URL(`postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1'));result.postcardSaved=true;await p.screenshot({path:new URL(`real-postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});await p.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true}).click();}await p.locator(`[data-story-action="${s.kind}"]`).filter({hasText:'Ti\u1ebfp t\u1ee5c'}).waitFor({timeout:30000});await click(s.kind,{advance:true});continue;}
   const e=s.event,obs=s.match?.event;
   if(obs==='coach:camera'){await closePhone();if(mobile){const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:360,y:300}]});for(let x=360;x>=200;x-=10)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:300}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}else{await p.mouse.move(700,400);await p.mouse.down({button:'right'});await p.mouse.move(1050,400,{steps:20});await p.mouse.up({button:'right'});}await openStory();}
   else if(obs==='coach:walk')await walk(npcs.find(n=>n.id==='tour_toan').publicPoint);

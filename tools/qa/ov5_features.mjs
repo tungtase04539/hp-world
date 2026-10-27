@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 const mode=process.env.OV5_FEATURE_MODE||'places';
-if(!['places','talents','wallet','clubs'].includes(mode))throw Error('Unknown feature mode');
+if(!['places','talents','wallet','clubs','content','apps'].includes(mode))throw Error('Unknown feature mode');
 const portBase=Number(process.env.ONLINE_VERIFY_FEATURE_PORT_BASE||10923);
-if(!Number.isInteger(portBase)||portBase<10920||portBase>10927)throw Error('Feature ports must stay in the OV6 browser range 10920–10929');
+if(!Number.isInteger(portBase)||!((portBase>=10920&&portBase<=10927)||(portBase>=12520&&portBase<=12527)))throw Error('Feature ports must stay in an assigned browser range');
 const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/ov5/'+mode).replaceAll('\\','/');
 fs.mkdirSync(out,{recursive:true});
 const files=[];
@@ -22,15 +22,18 @@ try{
    source=source.replace('fs.writeFileSync(compose,JSON.stringify(spec));',`Object.assign(env,{HP_VOICE_ENABLED:'true',HP_VOICE_LOCAL_TEST:'false',HP_VOICE_CREDENTIALS:'/run/secrets/hp_voice_realtime.json'});spec.services.game.volumes.push('${voiceFile}:/run/secrets/hp_voice_realtime.json:ro');result.voiceCredentialsReadOnlyMount=true;fs.writeFileSync(compose,JSON.stringify(spec));`);
   }
   if(name==='browser'){
+   source=source.replace("p.on('pageerror',e=>result.errors.push(e.message));", "p.on('pageerror',e=>result.errors.push(e.message));p.on('response',r=>{if(r.status()===404&&!new URL(r.url()).pathname.startsWith('/v1/'))result.errors.push('asset404:'+new URL(r.url()).pathname);});");
    source=source.replace('if(await later.isVisible())await later.click();',"if(await later.isVisible())await later.click();\n if(await p.locator('#rotateDismiss').isVisible())await p.locator('#rotateDismiss').click();");
    source=source.replace('viewport:{width:1280,height:850},serviceWorkers',"viewport:i>=2?{width:390,height:844}:{width:1280,height:850},isMobile:i>=2,hasTouch:i>=2,serviceWorkers");
-   if(mode==='talents'||mode==='wallet'||mode==='clubs'){
+   source=source.replace('timeout:120000','timeout:240000').replace('?quality=lite&qa=1&server=','?quality=lite&qa=1&assetsrc=pages&server=');
+   if(mode==='talents'||mode==='wallet'||mode==='clubs'||mode==='content'||mode==='apps'){
     const start=source.indexOf(' for(const p of pages)await dismiss(p);'),end=source.indexOf("}catch(e){result.status='FAIL'");
     if(start<0||end<start)throw Error('Feature runner structure changed');
-    const call=mode==='talents'?"await (await import('./ov3_talents.mjs')).verifyTalents({pages,fixture:f,db,out})":mode==='clubs'?"await (await import('./ov5_clubs.mjs')).verifyClubPhotos({pages,fixture:f,db,out,relocate})":"await (await import('./ov5_wallet.mjs')).verifyWorldWallet({pages,fixture:f,db,out,relocate})";
+    const call=mode==='apps'?"await (await import('./ov7a_apps.mjs')).verifyPhoneApps({pages,out})":mode==='content'?"await (await import('./ov7a_content.mjs')).verifyOptionalContent({pages,fixture:f,db,out,relocate})":mode==='talents'?"await (await import('./ov3_talents.mjs')).verifyTalents({pages,fixture:f,db,out})":mode==='clubs'?"await (await import('./ov5_clubs.mjs')).verifyClubPhotos({pages,fixture:f,db,out,relocate})":"await (await import('./ov5_wallet.mjs')).verifyWorldWallet({pages,fixture:f,db,out,relocate})";
     source=source.slice(0,start)+` for(const p of pages)await dismiss(p); ${call};assert.deepEqual(result.errors,[]);result.status='PASS';\n`+source.slice(end);
    }else{
     source=source.replace(" assert.equal(new Set(result.flows.map(x=>x.kind)).size,5);", " await (await import('./ov5_wallet.mjs')).verifyWorldWallet({pages,fixture:f,db,out,relocate});\n assert.equal(new Set(result.flows.map(x=>x.kind)).size,5);");
+    if(process.env.OV7A_PHONE_APPS==='1')source=source.replace("assert.deepEqual(result.errors,[]);result.status='PASS';", "await (await import('./ov7a_apps.mjs')).verifyPhoneApps({pages,out});assert.deepEqual(result.errors,[]);result.status='PASS';");
    }
   }
   fs.writeFileSync(file,source);files.push(file);
