@@ -98,7 +98,7 @@ export function register(app, options = {}) {
   const cfg = app.config.anticheat || {};
   const enabled = cfg.enabled === true;
   let storage = options.storage || null;
-  if (enabled && !storage && (app.config.storage?.configFile || app.config.storage?.s3File)) {
+  if (!storage && (app.config.storage?.configFile || app.config.storage?.s3File)) {
     try { storage = privateStorage({ ...app.config.storage, bucket: cfg.bucket, verifyBucket: true, allowedMimeTypes: ['application/gzip'], fileSizeLimit: 32 * 1024 * 1024 }); } catch (e) { log.warn('anti-cheat Storage unavailable', { err: e.message }); }
   }
   const events = [], samples = new Map(), states = new Map(), traceJobs = [];
@@ -194,8 +194,8 @@ export function register(app, options = {}) {
       if (storageReady) await uploadDue();
     } finally { /* retry only on the bounded timer, never spin on a failed DB */ }
   }
-  async function uploadDue() {
-    const rows = (await app.db.query(`SELECT storage_key,payload FROM anticheat_trace_queue WHERE next_attempt<=now() ORDER BY created_at LIMIT 4`)).rows;
+  async function uploadDue(uploads = true) {
+    const rows = uploads ? (await app.db.query(`SELECT storage_key,payload FROM anticheat_trace_queue WHERE next_attempt<=now() ORDER BY created_at LIMIT 4`)).rows : [];
     for (const row of rows) {
       try {
         // Serialize remote writes with trace deletion. If erasure wins, no PUT;
@@ -244,6 +244,13 @@ export function register(app, options = {}) {
   }
   const service = {
     enabled, storage: () => storage,
+    async maintainDeletions() {
+      if (!storage) return;
+      const pending = await app.db.one('SELECT 1 FROM anticheat_storage_deletions WHERE next_attempt<=now() LIMIT 1');
+      if (!pending) return;
+      if (!storageReady) { await storage.ensureBucket(); storageReady = true; }
+      await uploadDue(false);
+    },
     async flush({ traces = false, scores = false } = {}) {
       if (!enabled) return;
       if (traces) rotate();
@@ -324,7 +331,9 @@ export function register(app, options = {}) {
         try {
           let bytes = row.payload;
           if (!bytes) {
-            if (!storageReady || row.bytes > 4 * 1024 ** 2) { unavailable++; continue; }
+            if (!storage || row.bytes > 4 * 1024 ** 2) { unavailable++; continue; }
+            // Historical review remains available with collection OFF.
+            if (!storageReady) { await storage.ensureBucket(); storageReady = true; }
             const url = await storage.signedNamed(row.storage_key);
             const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
             if (!response.ok) throw new Error('trace_unavailable');
@@ -387,7 +396,9 @@ export function register(app, options = {}) {
   app.bus.on('account:deleted', ({ accountId }) => forget(accountId));
   if (enabled) app.timers.every(1000, 'anticheat_drain', () => drain());
   if (enabled) app.timers.every(30000, 'anticheat_checkpoint', () => service.flush({ traces: true, scores: true }));
-  if (enabled) app.timers.every(3600000, 'anticheat_purge', () => service.purge().catch(e => log.warn('anti-cheat purge failed', { code: e.code || 'unavailable' })));
+  // Switching collection OFF never suspends retention or account erasure.
+  app.timers.every(3600000, 'anticheat_purge', () => service.purge().catch(e => log.warn('anti-cheat purge failed', { code: e.code || 'unavailable' })));
+  if (!enabled) app.timers.every(60000, 'anticheat_deletions', () => service.maintainDeletions().catch(e => log.warn('anti-cheat deletion failed', { code: e.code || 'unavailable' })));
   app.timers.every(60000, 'anticheat_quota', async () => {
     if (!enabled) return;
     try {

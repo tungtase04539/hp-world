@@ -120,3 +120,4 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   main { padding: 10px; } .top { padding: 8px 10px; } .tabs { padding: 6px 10px 0; }
   .brand { flex: 1; } .chips { order: 3; flex-basis: 100%; } .chip { font-size: .78rem; }
 }
+.anticheat-map { display: block; width: 100%; height: auto; border: 1px solid var(--muted); border-radius: 8px; }

@@ -13,6 +13,7 @@ CREATE TABLE anticheat_events (
   detail jsonb NOT NULL DEFAULT '{}'::jsonb
 );
 CREATE INDEX anticheat_events_account_time ON anticheat_events(account_id, occurred_at DESC);
+CREATE INDEX anticheat_events_retention ON anticheat_events USING brin(occurred_at);
 
 CREATE TABLE anticheat_features (
   id bigserial PRIMARY KEY,
@@ -29,6 +30,7 @@ CREATE TABLE anticheat_features (
 );
 CREATE INDEX anticheat_features_score ON anticheat_features(score DESC, ended_at DESC);
 CREATE INDEX anticheat_features_account_time ON anticheat_features(account_id, ended_at DESC);
+CREATE INDEX anticheat_features_retention ON anticheat_features USING brin(ended_at);
 
 CREATE TABLE anticheat_traces (
   storage_key text PRIMARY KEY,

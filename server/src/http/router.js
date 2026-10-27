@@ -73,9 +73,9 @@ export function createRouter({ log, metrics, name = 'http', allowedOrigins = [],
     const res = {
       get sent() { return tres.sent; },
       get aborted() { return tres.aborted; },
-      send: (status, headers, body) => tres.send(status, { ...base, ...(headers || {}) }, body),
-      json: (obj, code = 200, headers) => { status = code; responseCode = obj?.error || (obj?.ok === false ? obj?.code : null); return tres.send(code, { ...base, 'content-type': JSON_TYPE, 'cache-control': 'no-store', ...(headers || {}) }, JSON.stringify(obj)); },
-      text: (s, status = 200, type = 'text/plain; charset=utf-8', headers) => tres.send(status, { ...base, 'content-type': type, ...(headers || {}) }, s),
+      send: (code, headers, body) => { status = code; return tres.send(code, { ...base, ...(headers || {}) }, body); },
+      json: (obj, code = 200, headers) => { status = code; responseCode = obj?.error || (obj?.ok === false ? obj?.code || 'rejected' : null); return tres.send(code, { ...base, 'content-type': JSON_TYPE, 'cache-control': 'no-store', ...(headers || {}) }, JSON.stringify(obj)); },
+      text: (s, code = 200, type = 'text/plain; charset=utf-8', headers) => { status = code; return tres.send(code, { ...base, 'content-type': type, ...(headers || {}) }, s); },
       error: (status, code, extra) => res.json({ error: code, ...(extra || {}) }, status),
     };
     let status = 200;

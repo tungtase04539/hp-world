@@ -417,6 +417,66 @@ function reportCard(rep) {
 
 // ---- players ----------------------------------------------------------------------------------------------------
 loaders.players = async () => searchPlayers();
+loaders.anticheat = async () => {
+  try {
+    const r = await api('GET', '/admin/api/anticheat/suspects?limit=100');
+    const box = $('#anticheatList');
+    const paused = !r.enabled ? h('p', { class: 'muted' }, 'Đang tắt thu thập; vẫn có thể xem bằng chứng đã lưu.') : null;
+    if (!r.rows.length) return clear(box, paused, h('p', { class: 'muted' }, 'Chưa có phiên đáng ngờ.'));
+    clear(box, paused, r.rows.map(x => h('div', { class: 'prow', onclick: () => loadAnticheatAccount(x.account_id) },
+      h('span', {}, h('b', {}, x.display_name || x.account_id), ' ', h('span', { class: 'pill ' + (x.category === 'normal' ? 'ok' : 'bad') }, `${x.category} · ${x.score}`)),
+      h('span', { class: 'small muted' }, Array.isArray(x.reasons) ? x.reasons.join(' · ') : JSON.stringify(x.reasons || [])))));
+  } catch (e) { fail(e); }
+};
+async function loadAnticheatAccount(id) {
+  const box = $('#anticheatDetail'); clear(box, h('p', { class: 'muted' }, 'Đang tải…'));
+  try {
+    const base = '/admin/api/anticheat/accounts/' + encodeURIComponent(id);
+    const localTime = time => new Date(time - new Date(time).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const from = h('input', { type: 'datetime-local', id: 'anticheatFrom', value: localTime(Date.now() - 3600000) });
+    const to = h('input', { type: 'datetime-local', id: 'anticheatTo', value: localTime(Math.ceil(Date.now() / 60000) * 60000) });
+    const plot = h('canvas', { id: 'anticheatMap', width: 900, height: 500, class: 'anticheat-map', 'aria-label': 'Vệt di chuyển trên bản đồ đường phố 2D' });
+    const notice = h('p', { class: 'small muted', id: 'anticheatTrailStatus' });
+    const featureBox = h('div'), timeline = h('div', { class: 'scroll-x', id: 'anticheatTimeline' }), comparison = h('p', { id: 'anticheatComparison' });
+    const loadRange = async () => {
+      const start = new Date(from.value), end = new Date(to.value);
+      if (!Number.isFinite(+start) || !Number.isFinite(+end) || +end < +start || +end - +start > 86400000) return toast('Chọn khoảng tối đa 24 giờ.');
+      notice.textContent = 'Đang đọc vệt riêng tư…';
+      const query = '?from=' + encodeURIComponent(start.toISOString()) + '&to=' + encodeURIComponent(end.toISOString());
+      try {
+        const [r, trail] = await Promise.all([api('GET', base + query), api('GET', base + '/trail' + query)]);
+        drawAnticheatMap(plot, trail.positions);
+        notice.textContent = `${trail.positions.length} mẫu · ${trail.unavailable} tệp chưa đọc được${trail.truncated ? ' · đã giới hạn mẫu' : ''}. Xanh: bắt đầu; cam: kết thúc. Khoảng trống được ngắt nét.`;
+        clear(featureBox, r.features.map(f => h('div', {}, h('b', {}, `${f.category} · ${f.score}`), h('p', {}, (f.reasons || []).join(' · ')), h('pre', {}, JSON.stringify(f.feature, null, 2)))));
+        const b = r.baseline;
+        comparison.textContent = b?.sessions > 0 ? `So với ${b.sessions} phiên chưa gắn cờ trong 30 ngày (chưa xác nhận là người thật): tốc độ TB ${Number(b.speed_mean).toFixed(2)} m/s, CV nhịp ${Number(b.cadence_cv).toFixed(3)}, thu nhập/giờ ${Math.round(b.income_per_hour)}.` : 'Chưa đủ phiên chưa gắn cờ để so sánh; điểm chỉ là gợi ý.';
+        clear(timeline, h('table', {}, h('thead', {}, h('tr', {}, ['Lúc', 'Loại', 'Hành động / vi phạm', 'Khu', 'Đối tượng'].map(text => h('th', {}, text)))), h('tbody', {}, r.events.map(e => h('tr', {}, h('td', {}, dt(e.occurred_at)), h('td', {}, e.event_type), h('td', {}, e.kind), h('td', {}, e.zone || '—'), h('td', {}, e.object_id || e.detail?.reason || '—'))))), h('p', { class: 'muted small' }, 'Tối đa 200 sự kiện gần nhất trong khoảng; thu hẹp thời gian để xem thêm.'));
+      } catch (e) { notice.textContent = 'Không tải được vệt; hãy thu hẹp khoảng thời gian hoặc kiểm tra Storage.'; fail(e); }
+    };
+    clear(box, h('h3', {}, 'Tài khoản ', id), h('div', { class: 'toolbar' }, h('label', {}, 'Từ ', from), h('label', {}, 'Đến ', to), h('button', { id: 'anticheatRange', onclick: loadRange }, 'Xem khoảng')), plot, notice,
+      h('h3', {}, 'Đặc trưng / điểm'), comparison, featureBox, h('h3', {}, 'Dòng thời gian hành động và vi phạm'), timeline,
+      h('div', { class: 'actions' }, h('button', { class: 'danger', onclick: async () => { if (!confirm('Khoá chat tài khoản này?')) return; await api('POST', '/admin/api/anticheat/accounts/' + id + '/sanction', { action: 'mute24h' }); toast('Đã ghi quyết định'); } }, 'Khoá 24 giờ'), h('button', { class: 'danger', onclick: async () => { if (!confirm('Cấm tài khoản này?')) return; await api('POST', '/admin/api/anticheat/accounts/' + id + '/sanction', { action: 'ban', days: 7 }); toast('Đã ghi quyết định'); } }, 'Cấm 7 ngày')));
+    await loadRange();
+  } catch (e) { clear(box, h('p', { class: 'muted' }, 'Không tải được.')); fail(e); }
+}
+function drawAnticheatMap(plot, points = []) {
+  const g = plot.getContext('2d'), width = plot.width, height = plot.height;
+  const valid = points.filter(p => Number.isFinite(p.x) && Number.isFinite(p.z));
+  let minX = -1600, maxX = 1600, minZ = -1600, maxZ = 1600;
+  if (valid.length) { minX = Math.min(...valid.map(p => p.x)); maxX = Math.max(...valid.map(p => p.x)); minZ = Math.min(...valid.map(p => p.z)); maxZ = Math.max(...valid.map(p => p.z)); }
+  const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+  const scale = Math.min((width - 60) / Math.max(200, maxX - minX), (height - 60) / Math.max(200, maxZ - minZ));
+  const xy = p => [(p.x - cx) * scale + width / 2, (p.z - cz) * scale + height / 2];
+  g.fillStyle = '#17202b'; g.fillRect(0, 0, width, height); g.strokeStyle = '#526375'; g.lineWidth = 1;
+  g.beginPath();
+  for (const road of roads || []) for (let i = 0; i < (road.pts || []).length; i++) { const p = xy({ x: road.pts[i][0], z: road.pts[i][1] }); if (i === 0) g.moveTo(...p); else g.lineTo(...p); }
+  g.stroke(); g.strokeStyle = '#48baff'; g.lineWidth = 3; g.beginPath();
+  for (let i = 0; i < valid.length; i++) { const a = valid[i - 1], p = valid[i], pixel = xy(p); if (!a || p.at - a.at > 10000 || p.zone !== a.zone || p.epoch !== a.epoch) g.moveTo(...pixel); else g.lineTo(...pixel); }
+  g.stroke();
+  for (const [p, color] of [[valid[0], '#48de99'], [valid.at(-1), '#ffbc64']]) if (p) { g.fillStyle = color; g.beginPath(); g.arc(...xy(p), 5, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#ffffff'; g.font = '14px sans-serif'; g.fillText(`Bắc ↑ · ${Math.round(width / scale)} m ngang`, 12, 22);
+}
+$('#anticheatRefresh').addEventListener('click', () => loaders.anticheat());
 $('#playerSearch').addEventListener('submit', (e) => { e.preventDefault(); searchPlayers(); });
 async function searchPlayers() {
   try {

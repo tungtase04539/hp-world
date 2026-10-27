@@ -134,7 +134,12 @@ test('enabled collector persists/retries/rotates, isolates sessions and erases q
     db.tx = originalTx; await svc.flush({traces:true});
     assert.equal((await db.one('SELECT count(*) AS n FROM anticheat_traces')).n,1);
     assert.equal((await db.one('SELECT count(*) AS n FROM anticheat_events')).n,1);
-    http.post('/v1/economy',req=>{if(req.json.action==='reuse')throw httpError(409,'idempotency_conflict');return {ok:true};});
+    http.post('/v1/economy',(req,res)=>{
+      if(req.json.action==='reuse')throw httpError(409,'idempotency_conflict');
+      if(req.json.action==='badtext')return res.text('rejected',400);
+      if(req.json.action==='failed')return {ok:false};
+      return {ok:true};
+    });
     const call = async body => {
       let status;
       await http.handle({path:'/v1/economy',method:'POST',ip:'203.0.113.99',headers:{authorization:'Bearer '+otherId},body:async()=>Buffer.from(JSON.stringify(body))},{sent:false,send(code){this.sent=true;status=code;}});
@@ -142,10 +147,14 @@ test('enabled collector persists/retries/rotates, isolates sessions and erases q
     };
     assert.equal(await call({action:'buy',item:'hat',text:'never-record-chat',ip:'203.0.113.99'}),200);
     assert.equal(await call({action:'reuse'}),409);
+    assert.equal(await call({action:'badtext'}),400);
+    assert.equal(await call({action:'failed'}),200);
     await svc.flush();
     const recorded = (await db.query('SELECT * FROM anticheat_events')).rows;
     assert.ok(recorded.some(e=>e.kind==='economy:buy'&&e.object_id==='hat'));
     assert.ok(recorded.some(e=>e.kind==='idempotency_reuse'));
+    assert.ok(recorded.some(e=>e.kind==='payload_invalid'));
+    assert.ok(!recorded.some(e=>e.kind==='economy:failed'||e.kind==='economy:badtext'));
     assert.ok(!JSON.stringify(recorded).includes('never-record-chat'));
     assert.ok(!JSON.stringify(recorded).includes('203.0.113.99'));
   } finally { for (const fn of hooks.reverse()) await fn(); timers.clearAll(); metrics.stop(); await db.close(); }
@@ -172,4 +181,28 @@ test('migration creates private anti-cheat event, feature and durable trace queu
     for(const table of ['events','features','traces'])assert.equal((await db.one('SELECT count(*) AS n FROM anticheat_'+table)).n,0);
     assert.equal((await db.one('SELECT count(*) AS n FROM anticheat_storage_deletions')).n,2);
   } finally { await db.close(); }
+});
+
+test('turning collection off still purges expired rows and removes erased Storage objects', async () => {
+  const db=await createDb({driver:'pglite'}),metrics=createMetrics({processMetrics:false}),services=createServices(),hooks=[],periodic=new Map(),removed=[];
+  const oldFetch=globalThis.fetch;
+  try {
+    await migrate(db);
+    const id=(await db.one("INSERT INTO accounts(kind) VALUES('guest') RETURNING id")).id;
+    await db.query("INSERT INTO anticheat_traces(storage_key,account_id,hour,bytes) VALUES('expired',$1,now()-interval '31 days',5)",[id]);
+    let verified=0;
+    const storage={ensureBucket:async()=>{verified++;},removeNamed:async key=>removed.push(key),signedNamed:async key=>'https://fixture.invalid/'+key};
+    register({db,metrics,config:{anticheat:{enabled:false}},log:nullLogger,bus:createBus(nullLogger),timers:{every:(ms,name,fn)=>periodic.set(name,fn)},...services,onStop:fn=>hooks.push(fn)},{storage});
+    const svc=services.get('anticheat');svc.recordAction({accountId:id},'buy');
+    const hour=Math.floor(Date.now()/3600000)*3600000,at=hour+1000;
+    const payload=await encodeTrace(id,hour,[{at,x:12,z:34}]);
+    await db.query("INSERT INTO anticheat_traces(storage_key,account_id,hour,bytes) VALUES('historical',$1,$2,$3)",[id,new Date(hour),payload.length]);
+    globalThis.fetch=async()=>new Response(payload);
+    const trail=await svc.trail(id,hour,hour+2000);
+    assert.equal(verified,1);assert.equal(trail.unavailable,0);assert.equal(trail.positions[0].x,12);
+    await periodic.get('anticheat_purge')();await periodic.get('anticheat_deletions')();
+    assert.deepEqual(removed,['expired']);
+    assert.equal((await db.one('SELECT count(*) AS n FROM anticheat_events')).n,0);
+    assert.equal((await db.one('SELECT count(*) AS n FROM anticheat_storage_deletions')).n,0);
+  } finally{globalThis.fetch=oldFetch;for(const fn of hooks.reverse())await fn();metrics.stop();await db.close();}
 });
