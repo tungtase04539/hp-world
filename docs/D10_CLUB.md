@@ -2,7 +2,11 @@
 
 ## Nghiệm thu HOI-QA 27/10/2026
 
-Bản Hội hiện có **mặt tiền tụ họp ngoài phố**, trang trí bằng đồ đã đổi; chưa có nội thất để vào. Giao hữu có lịch và một Hội đối phương, chưa có chia bảng/nhánh đấu. Người chơi chưa có lệnh giải tán; Hội trưởng phải trao quyền trước khi rời. Xóa Hội trống khi xóa tài khoản là quy trình dữ liệu riêng, không thay thế nút giải tán. Vì vậy không coi D10 đã đáp ứng ba mục này trong yêu cầu mở toàn bộ Hội.
+Bản FIN-HQ bổ sung **phòng trụ sở riêng vào được** trên khung INTERIOR, ngoài mặt tiền tụ họp và đồ đã đổi. Giao hữu có lịch và một Hội đối phương; chia bảng/nhánh đấu và giải tán thuộc các việc FIN khác, không được chứng nhận bởi FIN-HQ. Xóa Hội trống khi xóa tài khoản là quy trình dữ liệu riêng, không thay thế nút giải tán.
+
+Trụ sở còn hạn thuê có cửa tương tác ngoài phố và nút **Vào trụ sở** trong app Hội. Máy chủ kiểm vị trí sát cửa, tuổi 16+, thành viên hoặc lời mời còn hạn. Cán sự trở lên bố trí tối đa 20 món, mở thêm một loại mỗi cấp 1–10, đổi màu và mời tối đa 10 khách trong 24 giờ. Giữ trống lối giữa phòng. Thành viên/khách xem bảng tin, thấy nhau di chuyển và dùng chat gần; không dùng NPC thay cho người thật. Toàn bộ Hội và khách chung một phòng (tối đa 60 ở cấp 10), không tự chia shard. Thu hồi lời mời, hết hạn thuê hoặc mất quyền sẽ chặn các lần poll/chat tiếp theo.
+
+Migration206 lưu `game.club_hq_layout` và `game.club_hq_guests`, RLS không cho client truy cập trực tiếp; FK dọn khách khi xóa tài khoản và dọn toàn bộ khi xóa Hội. Lệnh INTERIOR `hq_layout/hq_invite/hq_revoke` có UUID receipt trong transaction; revision chống ghi đè bố trí giữa hai cán sự. Client giữ lượt chưa rõ kết quả theo tài khoản trong sessionStorage để thử lại cùng UUID. Chứng nhận và giới hạn FIN-HQ: `C:/Users/Admin/hp-world-work/phaseD/qa/FIN-HQ_REPORT.md`; chạy lại bằng `tools/qa/fin_hq.sh` qua gpulock, cổng12320–12339.
 
 HOI-QA sửa tương phản huy hiệu/biển trụ sở, callback nhắc lịch, đích Maps, vòng đời app điện thoại, lỗi đọc mạng và mic503 khóa thao tác, VI/EN và điều kiện các nút theo luật máy chủ. Các chặng đêm nhạc đều ở Nhà hát. Sửa Maps chọn nhánh đường không nối mạng khi lái Quán Hoa → Ga: thử nút gần tương đương, giữ nguyên một chiều và đầu mút chính xác trên đường. Bổ sung kiểm tra Three compileAsync khi vật liệu bị hủy giữa các lần poll; không thay quy tắc điểm/tiền/quyền/vị trí/thời gian.
 
