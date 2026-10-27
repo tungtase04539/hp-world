@@ -10,3 +10,8 @@
 .club-app progress{width:100%}
 .club-dialog{width:min(680px,calc(100vw - 32px));max-height:86dvh;padding:0}
 .club-app .club-header{display:flex;align-items:center;gap:var(--pc-space-2);flex-wrap:wrap}
+.club-app .club-bracket {min-width:0;overflow-wrap:anywhere;}
+.club-app .club-chess {display:grid;grid-template-columns:repeat(9,minmax(44px,1fr));gap:1px;min-width:404px;max-width:540px;}
+.club-app .club-chess .pc-btn {padding:0;min-width:0;min-height:44px;font-size:clamp(16px,4vw,26px);}
+.club-app .club-chess [aria-pressed=true] {outline:3px solid var(--pc-color-focus,#ffe5a3);outline-offset:-3px;}
+.club-app .club-match {overflow-x:auto;max-width:100%;}

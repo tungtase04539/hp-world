@@ -2,6 +2,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { checkNickname, analyzeChat, isPhoneDigits } from '../../../js/shared/textfilter.js';
 import { CLUB_ITEMS, CLUB_ACTIVITIES, BADGE_PARTS, BADGE_COLORS, capacity, seasonAt, weekAt, WEEK, CLUB_EPOCH, CLUB_CLUES } from '../../../js/shared/club.js';
 import { ledger } from './quest3_store.js';
+import {createClubTournaments,tournamentCommands} from './club_tournaments.js';
 
 const DAY = 86400000;
 const UUID = /^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
@@ -26,7 +27,7 @@ export async function clubContributionBudget(q,id){return (await q.one("SELECT C
 // all target accounts in sorted order, preventing leave/invite/transfer races.
 // No DB work runs in the simulation tick. Integration adapters must use q for
 // wallet writes (same transaction), never a second connection/transaction.
-export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, position, points=[], fronts, chat, voice, photo}={}) {
+export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, position, points=[], fronts, chat, voice, photo, rankSnapshot}={}) {
  const chatDigits=new Map();
  const pointMap = new Map(points.map(p=>[p.id,p]));
  const headquarters = fronts??points.filter(p=>['opera','quanhoa','market'].includes(p.id)).map(p=>({id:`front-${p.id}`,point:p.id,x:p.x+12,z:p.z+8,price:10000}));
@@ -51,6 +52,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
   await q.query('INSERT INTO game.club_ledger(club_id,account_id,currency,amount,balance,source,event_key) VALUES($1,$2,$3,$4,$5,$6,$7)',[c.id,id,currency,amount,balance,source,key]);
  }
  async function roster(q,c) { return (await q.query('SELECT m.account_id,m.role,m.joined_at,GREATEST(m.active_at,a.last_seen) AS active_at,ch.display_name FROM game.club_members m JOIN accounts a ON a.id=m.account_id LEFT JOIN characters ch ON ch.account_id=m.account_id WHERE m.club_id=$1 ORDER BY m.joined_at,m.account_id',[c])).rows; }
+ const tournaments=createClubTournaments({now,rankSnapshot,linked,entry});
  async function near(id,target) {
   const p=await position?.(id), t=pointMap.get(target);
   requireThat(p && t && Number.isFinite(p.x) && Number.isFinite(p.z) && now()-p.at<=2000 && Math.hypot(p.x-t.x,p.z-t.z)<=18,'checkpoint_range',403);
@@ -67,9 +69,11 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
   asId(id); requireThat(b && typeof b==='object' && !Array.isArray(b),'bad_request'); asId(b.reqId);
   requireThat(typeof b.kind==='string','bad_request');
   const allowed={create:['name','description','badge'],profile:['name','description','badge'],invite:['target'],apply:['clubId'],accept:['clubId'],approve:['target'],reject:['target'],leave:[],kick:['target'],role:['target','role'],transfer:['target'],succession:[],donate:['amount'],upgrade:[],rent:['front'],buy:['item'],equip:['item'],unequip:['slot'],notice:['text'],report:['clubId','text'],weekly:[],schedule:['activity','startsAt','ranked','opponent'],enter:['eventId'],step:['eventId','answer'],settle:['eventId'],vote:['eventId','target'],submit:['eventId','photoId'],chat:['text'],mic:[]};
+  Object.assign(allowed,tournamentCommands);
   requireThat(Object.hasOwn(allowed,b.kind) && Object.keys(b).every(k=>['reqId','kind',...allowed[b.kind]].includes(k)),'bad_request');
   requireThat(allowed[b.kind].filter(k=>!['description','answer','opponent'].includes(k)).every(k=>Object.hasOwn(b,k)),'bad_request');
   if(Object.hasOwn(b,'target')) asId(b.target); if(Object.hasOwn(b,'clubId'))asId(b.clubId); if(Object.hasOwn(b,'eventId'))asId(b.eventId);
+  for(const key of ['tournamentId','matchId'])if(Object.hasOwn(b,key))asId(b[key]);
   const fingerprint=createHash('sha256').update(json(Object.fromEntries(Object.entries(b).sort()))).digest('hex');
   return db.tx(async q=>{
    for(const a of [...new Set([id,...(['invite','approve','kick','role','transfer','reject'].includes(b.kind)&&b.target?[b.target]:[])])].sort()) {
@@ -113,7 +117,10 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
     }
    } else {
     requireThat(m && c,'membership_required',403);
-    if(b.kind==='profile') {
+    if(Object.hasOwn(tournamentCommands,b.kind)) {
+     if(b.kind==='tournament_create')text(b.name,64);
+     result=await tournaments.command(q,id,b,m,c);
+    } else if(b.kind==='profile') {
      hasRole(m,'leader');
      requireThat(BADGE_COLORS.indexOf(b.badge?.color)<Math.min(c.level,6),'badge_color_locked',403);
      await q.query('UPDATE game.clubs SET name=$2,description=$3,badge=$4 WHERE id=$1',[c.id,text(b.name,32,true),b.description?text(b.description,240):'',json(badge(b.badge))]);
@@ -180,7 +187,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
     } else if(b.kind==='equip') {
      const owned=await q.one('SELECT item_id FROM game.club_items WHERE account_id=$1 AND item_id=$2',[id,b.item]);requireThat(owned,'item_not_owned',403);
      const slots={uniform:'uniform',decal:'vehicle',flag:'vehicle',paint:'vehicle',salute:'salute',frame:'frame',title:'title',season:'vehicle',furniture:'furniture'};
-     const slot=slots[b.item]||(b.item.startsWith('season-')?'title':null);requireThat(slot,'bad_item');
+     const slot=slots[b.item]||(/^(season-|tournament-)/.test(b.item)?'title':null);requireThat(slot,'bad_item');
      await q.query('INSERT INTO game.club_loadout(account_id,slot,item_id) VALUES($1,$2,$3) ON CONFLICT(account_id,slot) DO UPDATE SET item_id=$3',[id,slot,b.item]);
     } else if(b.kind==='weekly') {
      // Completed job rows, never client counters; only work after joining counts.
@@ -207,6 +214,12 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
      const eid=randomUUID();await q.query('INSERT INTO game.club_events(id,club_id,kind,starts_at,ends_at,ranked,season,opponent) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[eid,c.id,b.activity,new Date(start),new Date(start+(b.activity==='contest'?DAY:20*60000)),ranked,seasonAt(start),b.opponent||null]);result.eventId=eid;
     } else if(['enter','step','settle','vote','submit'].includes(b.kind)) {
      const e=await q.one('SELECT * FROM game.club_events WHERE id=$1 FOR UPDATE',[b.eventId]);requireThat(e,'event_missing',404);
+     if(e.tournament_match_id&&b.kind!=='settle'){
+      await tournaments.validateRelay(q,id,e.tournament_match_id);
+      const tm=await q.one('SELECT * FROM game.club_tournament_matches WHERE id=$1',[e.tournament_match_id]);
+      const te=await q.one('SELECT * FROM game.club_tournament_entries WHERE id IN ($1,$2) AND account_id=$3',[tm.a,tm.b,id]);
+      requireThat(tm.state==='scheduled'&&te?.club_id===c.id&&+new Date(te.joined_at)===+new Date(m.joined_at),'entry_required',403);
+     }
      requireThat(e.club_id===c.id || e.opponent===c.id || e.ranked,'event_private',403);
      const started=now()>=new Date(e.starts_at).getTime(), ended=now()>=new Date(e.ends_at).getTime();
      if(b.kind==='settle') {
@@ -250,9 +263,9 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
         }
         const score=finished?(e.kind==='relay'?(n+1)*10:e.kind==='race'?Math.max(1,1000-Math.floor((now()-(r.progress.raceStart??r.progress.start))/1000)):100):0;
         await q.query('UPDATE game.club_entries SET progress=$3,finished=$4,score=$5 WHERE event_id=$1 AND account_id=$2',[e.id,id,json({...r.progress,next:n+1,last:now(),x:p.x,z:p.z}),finished,score]);
-        if(finished&&(e.kind!=='relay'||n===0)) {
+        if(!e.tournament_match_id&&finished&&(e.kind!=='relay'||n===0)) {
          // Per-account weekly activity budget prevents schedule farming.
-         const budget=await q.one("SELECT count(*)::int AS n FROM game.club_ledger WHERE account_id=$1 AND source='activity' AND created_at>=$2",[id,new Date(CLUB_EPOCH+weekAt(now())*WEEK)]);
+         const budget=await q.one("SELECT count(*)::int AS n FROM game.club_ledger WHERE account_id=$1 AND source IN ('activity','tournament') AND currency='merit' AND created_at>=$2",[id,new Date(CLUB_EPOCH+weekAt(now())*WEEK)]);
          if(budget.n<10){await entry(q,c,id,'merit',20,'activity',`activity:${e.id}:${id}`);await entry(q,c,id,'points',5,'activity_points',`activity-points:${e.id}:${id}`);}
         }
         result={ok:true,next:n+1,finished,score};
@@ -310,7 +323,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
    db.query("SELECT en.club_id,c.name,c.badge,MAX((en.progress->>'next')::int) AS checkpoints FROM game.club_entries en JOIN game.club_events ev ON ev.id=en.event_id JOIN game.clubs c ON c.id=en.club_id WHERE ev.kind='reputation' AND ev.season=$1 GROUP BY en.club_id,c.name,c.badge ORDER BY en.club_id LIMIT 40",[seasonAt(now())]),
   ]);
   const flags=claims.rows.flatMap(r=>CLUB_CLUES.slice(0,r.checkpoints??0).flatMap(clue=>{const p=pointMap.get(clue.point);return p?[{clubId:r.club_id,name:r.name,badge:r.badge,point:p.id,x:p.x,z:p.z}]:[];}));
-  return {accountId:id,member:m,clubs:clubs.rows,leasedClubs:leasedClubs.rows,merit:merit?.balance??0,items:items.rows,loadout:loadout.rows,entries:entries.rows,trophies:trophies.rows,flags,invitations:invitations.rows,members,events,log,requests,weekly:{progress:Math.min(20,weekly.n),target:20},ranking:ranking.rows,season:seasonAt(now()),headquarters,catalog:CLUB_ITEMS,activities:CLUB_ACTIVITIES,serverAt:now()};
+  return {tournaments:await tournaments.state(db),accountId:id,member:m,clubs:clubs.rows,leasedClubs:leasedClubs.rows,merit:merit?.balance??0,items:items.rows,loadout:loadout.rows,entries:entries.rows,trophies:trophies.rows,flags,invitations:invitations.rows,members,events,log,requests,weekly:{progress:Math.min(20,weekly.n),target:20},ranking:ranking.rows,season:seasonAt(now()),headquarters,catalog:CLUB_ITEMS,activities:CLUB_ACTIVITIES,serverAt:now()};
  }
  // Safe to run on a low-frequency maintenance timer; never the game tick.
  async function rewardSeasons() {
@@ -330,6 +343,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
  async function settleExpired(){return db.tx(async q=>{await q.query('SELECT pg_advisory_xact_lock(901003)');const expired=(await q.query('SELECT * FROM game.club_events WHERE ends_at<=$1 AND NOT settled ORDER BY ends_at,id LIMIT 100 FOR UPDATE',[new Date(now())])).rows;for(const e of expired)await settle(q,e);return expired.length;});}
  async function erase(q,id) {
   chatDigits.delete(id);
+  await q.query("UPDATE game.club_tournament_entries SET snapshot='{}',identity_key=NULL WHERE account_id=$1",[id]);
   const m=await q.one('SELECT * FROM game.club_members WHERE account_id=$1',[id]);
   if(m)await q.one('SELECT id FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[m.club_id]);
   const affected=(await q.query('SELECT e.id,e.settled FROM game.club_events e WHERE EXISTS(SELECT 1 FROM game.club_entries en WHERE en.event_id=e.id AND en.account_id=$1) OR EXISTS(SELECT 1 FROM game.club_votes v WHERE v.event_id=e.id AND (v.account_id=$1 OR v.candidate=$1)) ORDER BY e.id FOR UPDATE',[id])).rows;
@@ -350,5 +364,5 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
   await q.query("UPDATE game.club_log SET detail=detail-'target' WHERE detail->>'target'=$1",[id]);
   await q.query('DELETE FROM game.club_reports WHERE reporter=$1',[id]);
  }
- return {command,state,rewardSeasons,settleExpired,headquarters,erase};
+ return {command,state,tournaments,rewardSeasons,settleExpired,headquarters,erase};
 }
