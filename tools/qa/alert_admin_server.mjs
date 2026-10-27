@@ -7,7 +7,7 @@ process.on('message', async message => {
   try {
     if (message.type === 'start') {
       const port=Number(process.env.ALERT_QA_PORT_BASE||12282);
-      if(!Number.isInteger(port)||!(port===12282||(port>=12560&&port<=12578)))throw Error('Owned alert QA ports required');
+      if(!Number.isInteger(port)||!(port===12282||(port>=12560&&port<=12578)||port===13306))throw Error('Owned alert QA ports required');
       server = await bootTestServer(message.overrides, { ports: { game: port, admin: port+1 } });
       if (message.seed) for (const kind of Object.keys(ALERT_CATALOG)) {
         await server.app.get('alerts').send(kind, 'PRIVATE Alice 0901234567');
