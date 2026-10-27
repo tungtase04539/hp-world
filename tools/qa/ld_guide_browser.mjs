@@ -65,9 +65,13 @@ try{
   assert.ok(await landing.locator('#brandGuide').isVisible());
   await landing.close();
   // PRE-C2C: the legal page must select the truthful solo copy or the online draft.
-  const siteOnline=process.env.HPW_GUIDE_DIST?!(await import('node:fs')).readFileSync(process.env.HPW_GUIDE_DIST+'/js/site_mode.js','utf8').includes('true'):false;
+  const built=!!process.env.HPW_GUIDE_DIST;
+  const publicSolo=built&&/PUBLIC_SOLO_SITE\s*=\s*true/.test(fs.readFileSync(process.env.HPW_GUIDE_DIST+'/js/site_mode.js','utf8'));
+  const siteOnline=built&&!publicSolo;
   for(const kind of ['privacy','terms'])for(const lang of ['vi','en'])for(const onlineQuery of [false,true]){
-    const online=siteOnline||onlineQuery;
+    // Public solo builds intentionally ignore a pasted server query, including
+    // legal copy. A query must not claim account/chat processing on that site.
+    const online=!publicSolo&&(siteOnline||onlineQuery);
     const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
     await page.goto(`http://127.0.0.1:${port}/${kind}.html?lang=${lang}${onlineQuery?'&server=wss://example.invalid':''}`,{waitUntil:'networkidle'});
