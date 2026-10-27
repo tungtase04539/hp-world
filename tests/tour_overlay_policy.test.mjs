@@ -11,14 +11,27 @@ test('save reminder waits behind cinematic and dismisses normally after ride wit
   await p.setContent(`<style>.pc-save{position:fixed;inset:0;z-index:2;background:white}[data-tutorial-ride]{position:fixed;inset:0;z-index:9;background:cyan}</style><button id="continue">Continue</button><div class="pc-save"><button id="later" onclick="this.parentElement.hidden=true">Later</button></div><section data-tutorial-ride="active"><button id="endRide" onclick="this.parentElement.remove()">End ride</button></section>`);
   const calls=[];
   await p.addLocatorHandler(p.locator(SAVE_REMINDER_SELECTOR),async()=>{
-   calls.push(await p.locator('[data-tutorial-ride]').count());
+   calls.push(await p.evaluate(()=>!!document.querySelector('[data-tutorial-ride], dialog[open], #tour-camera:not([hidden])')));
    await p.locator('#later').tap();
   });
   assert.equal(await p.locator(SAVE_REMINDER_SELECTOR).count(),0,'ride must exclude the lower reminder from hooks');
   await p.locator('#endRide').tap({timeout:5000});
   await p.locator('#continue').tap({timeout:5000});
-  assert.deepEqual(calls,[0],'only dismiss after cinematic unmounts');
+  assert.deepEqual(calls,[false],'only dismiss after cinematic unmounts');
   assert.equal(await p.locator('.pc-save').isVisible(),false);
   assert.equal(await p.locator(SAVE_REMINDER_SELECTOR).count(),0,'hidden reminder remains excluded');
+  await p.evaluate(()=>{
+   document.querySelector('.pc-save').hidden=false;
+   const d=document.createElement('dialog');d.innerHTML='<button id="closeFact">Close fact</button>';d.querySelector('button').onclick=()=>d.close();document.body.append(d);d.showModal();
+  });
+  assert.equal(await p.locator(SAVE_REMINDER_SELECTOR).count(),0,'native modal must exclude the lower reminder');
+  await p.locator('#closeFact').tap({timeout:5000});await p.locator('#continue').tap({timeout:5000});
+  await p.evaluate(()=>{
+   document.querySelector('.pc-save').hidden=false;
+   const c=document.createElement('div');c.id='tour-camera';c.style='position:fixed;inset:0;z-index:10;background:cyan';c.innerHTML='<button id="endCamera">End camera</button>';c.querySelector('button').onclick=()=>c.hidden=true;document.body.append(c);
+  });
+  assert.equal(await p.locator(SAVE_REMINDER_SELECTOR).count(),0,'intro camera must also exclude the reminder');
+  await p.locator('#endCamera').tap({timeout:5000});await p.locator('#continue').tap({timeout:5000});
+  assert.deepEqual(calls,[false,false,false]);
  }finally{await browser.close();}
 });
