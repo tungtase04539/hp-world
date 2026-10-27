@@ -258,7 +258,7 @@ function downscaleTexture(t, maxPx) {
 // (danh sách + bằng chứng: KNOWLEDGE §1 + ip_glb_audit.json trong thư mục làm việc ngoài repo). Chờ bản TỰ DỰNG thay thế.
 // Tệp vẫn giữ trên máy chủ dự án (ngoài repo phát hành) — chỉ không nạp, không phát hành.
 // lechan: chủ dự án 22/10/2026 cho DÙNG LẠI (chấp nhận rủi ro nguồn ảnh không rõ) — tượng GLB trên bệ tự dựng js/lm/lechan.js.
-export const IP_REMOVED = new Set(['baotang', 'dennghe', 'dentamky', 'dinhhk', 'moto', 'phuong_a', 'phuong_c', 'phuong_d',
+export const IP_REMOVED = new Set(['baotang', 'dennghe', 'dentamky', 'dinhhk', 'lechan', 'moto', 'phuong_a', 'phuong_c', 'phuong_d',
   'quanhoa', 'thptnq', 'trienlam', 'viettiep', 'viettiep_raw'].map((n) => 'assets/' + n + '.glb'));
 const PRELOAD_HINT = ['assets/nhahat.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/nhatho.glb', 'assets/buudien.glb',
   'assets/baotang.glb', 'assets/ga.glb', 'assets/thptnq.glb', 'assets/dennghe.glb', 'assets/nhnn.glb'];
