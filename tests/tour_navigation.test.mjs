@@ -45,6 +45,15 @@ test('an authorized arrival inside a conservative NPC margin can leave without c
  assert.ok(path.length);assert.deepEqual(path.at(-1),{x:5,z:0});assert.deepEqual(hp.pState,before);
  assert.ok(path.every(p=>Math.hypot(p.x,p.z)>=1.2));
 });
+test('replanning uses the current actual pose and a fresh traffic snapshot without moving either',()=>{
+ const hp=world(()=>false);hp.pState.mounted={land:true,r:.8};hp.pState.pos={x:2,z:0,y:2};
+ hp.traffic={agents:[]};assert.deepEqual(planWalkingRoute([{x:10,z:0}],hp),[{x:10,z:0}]);
+ hp.traffic.agents.push({type:'car',x:5,z:0,y:2,h:0});
+ const before=structuredClone({pose:hp.pState,agents:hp.traffic.agents}),path=planWalkingRoute([{x:10,z:0}],hp);
+ let previous=hp.pState.pos;
+ for(const point of path){const steps=Math.ceil(Math.hypot(point.x-previous.x,point.z-previous.z)/.1);for(let i=1;i<=steps;i++)for(const offset of [-1.5,0,1.5])assert.ok(Math.hypot(previous.x+(point.x-previous.x)*i/steps-5,previous.z+(point.z-previous.z)*i/steps-offset)>=1.84);previous=point;}
+ assert.deepEqual({pose:hp.pState,agents:hp.traffic.agents},before);
+});
 test('mounted touch input drags throttle relative to touchdown while steering with another finger',()=>{
  const throttle={x:300,y:400,width:60,height:300};
  for(const forward of [-1,1]){
