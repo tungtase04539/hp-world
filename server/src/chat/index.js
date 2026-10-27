@@ -122,6 +122,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const lastReport = new Map();   // reporter → at
   const digitBuf = new Map();     // accountId → [{d, at}] digits of recent digit-heavy lines (split phone numbers)
   const lastFlag = new Map();     // accountId → {at, id (open filter report), probe (personal-info hits), cats}
+  const flagWrites = new Map();   // accountId → in-flight filter evidence tail
   const shFlag = new Map();       // accountId → {at, id, hits, alerts, cats, idPromise (open self-harm report)}
   const lastSupportReject = new Map(); // accountId → at of the last gate-rejected self-harm line that was recorded/appended
   const escalating = new Map();   // targetId → tail of its serialized threshold checks (concurrent reports must not sanction twice)
@@ -488,10 +489,20 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     return state.idPromise;
   }
 
-  async function flagReport(session, line, f) {
+  function flagReport(session, line, f) {
+    const acc = session.accountId, t = now();
+    // handle() deliberately does not await moderation I/O. Serialize each
+    // account's evidence before the first context read/INSERT can yield, or a
+    // slow PostgreSQL insert lets the next line open another report.
+    const run = (flagWrites.get(acc) || Promise.resolve()).catch(() => {}).then(() => writeFlagReport(session, line, f, t));
+    flagWrites.set(acc, run);
+    run.finally(() => { if (flagWrites.get(acc) === run) flagWrites.delete(acc); }).catch(() => {});
+    return run;
+  }
+
+  async function writeFlagReport(session, line, f, t) {
     const acc = session.accountId;
     if (gone.has(acc)) return null;   // erased (D0-15): never open a filter report for a tombstoned account
-    const t = now();
     if (!db) return null;
     if (f.support) return selfHarmReport(session, line, f, t);
     const probe = f.reasons.includes('personal_info');
