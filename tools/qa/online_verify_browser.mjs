@@ -97,6 +97,18 @@ try{
    row.midTourRestart={questId:id,reloaded:true};restarted=true;save();
    await p.screenshot({path:path.join(out,'mid-tour-restart.png')});return true;
   }});
+  if(process.env.TOUR_CAPTURE_ACTIVITIES==='1'){
+   await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});
+   await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});
+   await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});
+   await p.locator('.hud-objective-open').click();
+   await p.waitForFunction(()=>{const e=document.querySelector('#story3-panel');return e?.dataset.questId==='story.6.3'&&e?.dataset.status==='claimed';},null,{timeout:30000});
+   row.postTourReload={questId:'story.6.3',status:'claimed'};save();
+   await p.screenshot({path:path.join(out,'post-tour-reload.png')});
+   await p.evaluate(async()=>(await import('./js/phone/registry.js')).openPhone('tour-stamps'));
+   await p.waitForFunction(()=>document.querySelectorAll('.tour-stamp.collected').length===7,null,{timeout:30000});
+   await p.screenshot({path:path.join(out,'seven-stamps-reloaded.png')});
+  }
  }
  assert.ok(journey.every(row=>row.pass),'One or more journey checks failed; see journey-checks.json');
 }catch(e){results.push({failure:e.stack});for(const [i,g] of games.entries()){results[i].lastState=await g.pg.evaluate(()=>({net:window.__hp?.net?.status(),tokens:window.ovTokens,text:document.body.innerText.slice(-5000)})).catch(()=>null);}for(const [i,g] of games.entries())await g.pg.screenshot({path:path.join(out,`failure-${i+1}.png`)}).catch(()=>{});throw e;}

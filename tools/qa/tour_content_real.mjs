@@ -20,6 +20,7 @@ const priorStorage=resumed&&!online?JSON.parse(fs.readFileSync(localSave)):null;
 const result={fixture:false,fast,resumed,online,mobile,publicEntry:existingGame?.publicEntry??true,input:mobile?'touch':'keyboard',chapters:[],errors:[],started:new Date().toISOString()};
 const file=new URL(`real-${online?'online':'solo'}-${mobile?'phone':'pc'}${label}.json`,out);
 const save=()=>fs.writeFileSync(file,JSON.stringify(result,null,2));
+const capture=async name=>{if(process.env.TOUR_CAPTURE_ACTIVITIES==='1')await p.screenshot({path:new URL(name+'.png',out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});};
 let server,game,p,journeyStart;
 async function control(keys,ms,axes=null){
  if(!mobile){const durations=keys.map(key=>({key,ms:axes&&'wasd'.includes(key)?ms*Math.abs('ws'.includes(key)?axes.forward:axes.right):ms})).sort((a,b)=>a.ms-b.ms);for(const {key} of durations)await p.keyboard.down(key);let elapsed=0;for(const entry of durations){await p.waitForTimeout(Math.max(0,entry.ms-elapsed));await p.keyboard.up(entry.key);elapsed=entry.ms;}return;}
@@ -111,7 +112,16 @@ try{
    if(s.kind==='goto')await p.waitForTimeout(1200); // Real accepted-position dwell, including immediately after starting a scene.
    await click(s.kind);continue;
   }
-  if(['intro','stamp','fact','postcard'].includes(s.kind)){if(s.kind==='intro'&&await p.locator('[data-story-action="intro"]').count()===0)await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);await click(s.kind);if(s.kind==='intro')await p.waitForTimeout(5500);if(s.kind==='fact'){const d=p.locator('dialog[open]');await d.waitFor();await p.waitForTimeout(fast?300:Math.max(1200,(await d.innerText()).length/15*1000));await d.getByRole('button').last().click();}if(s.kind==='postcard'){const dialog=p.locator('dialog[open]');await dialog.locator('canvas').waitFor();const downloaded=p.waitForEvent('download');await dialog.getByRole('button',{name:'Lưu ảnh',exact:true}).click();const postcard=await downloaded;await postcard.saveAs(new URL(`postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1'));result.postcardSaved=true;await p.screenshot({path:new URL(`real-postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});await p.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true}).click();}await p.locator(`[data-story-action="${s.kind}"]`).filter({hasText:'Ti\u1ebfp t\u1ee5c'}).waitFor({timeout:30000});await click(s.kind,{advance:true});continue;}
+  if(['intro','stamp','fact','postcard'].includes(s.kind)){
+   if(s.kind==='intro'&&await p.locator('[data-story-action="intro"]').count()===0)await walk(actor.sceneAnchors?.[q.id]??actor.publicPoint);
+   await click(s.kind);
+   if(s.kind==='intro'){await p.waitForTimeout(1000);await capture(`activity-${q.id}-${s.id}-intro`);await p.waitForTimeout(4500);}
+   if(s.kind==='fact'){const d=p.locator('dialog[open]');await d.waitFor();await capture(`activity-${q.id}-${s.id}-fact`);await p.waitForTimeout(fast?300:Math.max(1200,(await d.innerText()).length/15*1000));await d.getByRole('button').last().click();}
+   if(s.kind==='postcard'){const dialog=p.locator('dialog[open]');await dialog.locator('canvas').waitFor();const downloaded=p.waitForEvent('download');await dialog.getByRole('button',{name:'Lưu ảnh',exact:true}).click();const postcard=await downloaded;await postcard.saveAs(new URL(`postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1'));result.postcardSaved=true;await p.screenshot({path:new URL(`real-postcard${label}.png`,out).pathname.replace(/^\/([A-Za-z]:)/,'$1')});await p.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true}).click();}
+   await p.locator(`[data-story-action="${s.kind}"]`).filter({hasText:'Ti\u1ebfp t\u1ee5c'}).waitFor({timeout:30000});
+   (result.activities??=[]).push({questId:q.id,stepId:s.id,kind:s.kind,marker:s.marker,seconds:(Date.now()-start)/1000});save();
+   await click(s.kind,{advance:true});continue;
+  }
   const e=s.event,obs=s.match?.event;
   if(obs==='coach:camera'){await closePhone();if(mobile){const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:360,y:300}]});for(let x=360;x>=200;x-=10)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:300}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}else{await p.mouse.move(700,400);await p.mouse.down({button:'right'});await p.mouse.move(1050,400,{steps:20});await p.mouse.up({button:'right'});}await openStory();}
   else if(obs==='coach:walk')await walk(npcs.find(n=>n.id==='tour_toan').publicPoint);
