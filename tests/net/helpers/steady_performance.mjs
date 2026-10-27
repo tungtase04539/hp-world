@@ -5,6 +5,22 @@ import { setFlagsFromString } from 'node:v8';
 // synchronously in this test process; leave production V8 settings unchanged.
 setFlagsFromString('--no-concurrent-recompilation');
 
+// Node 24/V8 only: an iteration count cannot guarantee a particular tier. Ask
+// for the same optimized tier the allocation contract measures, execute the
+// real call, and verify compilation finished BEFORE enabling the heap sampler.
+// This never changes application code or excludes allocations from the profile.
+setFlagsFromString('--allow-natives-syntax');
+const requestOptimization = new Function('fn', '%PrepareFunctionForOptimization(fn); %OptimizeFunctionOnNextCall(fn);');
+const optimizationStatus = new Function('fn', 'return %GetOptimizationStatus(fn);');
+export function compileSteady(fn, exercise) {
+  requestOptimization(fn);
+  exercise();
+  const status = optimizationStatus(fn);
+  // kTurboFanned in the pinned Node 24 V8; a missing tier fails the gate.
+  if (!(status & 64)) throw new Error(`steady-state compilation incomplete: ${fn.name}, status=${status}`);
+  return status;
+}
+
 // Charge this thread's CPU, not time spent descheduled behind other QA jobs (or
 // their compiler/GC threads). Use long batches: Windows CPU accounting has an
 // approximately 16 ms quantum, so a single short vertex sweep is not sufficient.

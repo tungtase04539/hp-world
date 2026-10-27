@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 import { Session } from 'node:inspector/promises';
 import * as THREE from 'three';
 import { createNameTags } from '../../js/net/nametags.js';
-import { frameAllocations, measureCpu } from './helpers/steady_performance.mjs';
+import { compileSteady, frameAllocations, measureCpu } from './helpers/steady_performance.mjs';
+
+test('steady compilation verifies a completed optimized tier before any measurement', () => {
+  const values = new Float64Array(8);
+  function work() { for (let i = 0; i < values.length; i++) values[i] += Math.sqrt(i + 0.5); }
+  for (let i = 0; i < 100; i++) work();
+  assert.ok(compileSteady(work, work) & 64);
+  assert.ok(values.every(Number.isFinite));
+});
 
 test('CPU measurement excludes a real scheduler wait, while retaining its wall time', () => {
   const wait = new Int32Array(new SharedArrayBuffer(4));

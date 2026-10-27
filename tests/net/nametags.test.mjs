@@ -10,7 +10,7 @@ import { createRemoteAvatars, encodeAppearance } from '../../js/net/remote_avata
 import { createNameTags, DECLUTTER } from '../../js/net/nametags.js';
 import { MODE } from '../../js/shared/constants.js';
 import { packState } from '../../js/shared/quant.js';
-import { frameAllocations } from './helpers/steady_performance.mjs';
+import { compileSteady, frameAllocations } from './helpers/steady_performance.mjs';
 
 const W = 1280, H = 720;
 const fakeRenderer = { copyTextureToTexture() {} };   // "vẽ" mesh: ô mới chép lên GPU ngay (onBeforeRender → flush)
@@ -237,9 +237,12 @@ test('ưu tiên: bạn bè thắng người lạ gần hơn khi tranh cùng ch�
 });
 
 test('0 cấp phát mỗi khung ở vòng nóng (96 người đi trong đám đông dày) — nametags.js và remote_avatars.js', async (t) => {
-  const { ra } = setup(3);
+  const { ra, camera } = setup(3);
   const D = dense(ra);
   D.step(180);  // exercise >10,000 real frames: all tiers, atlas bands and per-record shapes; no wall-time sleep
+  const beginStatus = compileSteady(ra.tags.begin, () => ra.tags.begin(camera, ra.tags.args));
+  const frameStatus = compileSteady(ra.frame, () => D.step(1));
+  t.diagnostic(JSON.stringify({ beginStatus, frameStatus }));
   // bỏ: vẽ Ô MỚI vào canvas (chuỗi font — chỉ khi bảng đổi mức / hiện mới) và đường MẠNG (snapshot 10 Hz, không phải khung)
   const s = new Session(); s.connect();
   await s.post('HeapProfiler.enable');

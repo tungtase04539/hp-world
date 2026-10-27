@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRoadProbe } from '../../js/roadprobe.js';
 import { ROAD_HW, ROAD_TOP, SIDEWALK_TOP } from '../../js/xsection.js';
 import { ROADS_DT } from '../../js/mapdata.js';
-import { measureCpu } from './helpers/steady_performance.mjs';
+import { compileSteady, measureCpu } from './helpers/steady_performance.mjs';
 
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg ?? ''} ${a} ≉ ${b} (±${eps})`);
 const road = (c, pts, extra = {}) => ({ c, pts, ...extra });
@@ -200,6 +200,8 @@ test('ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố
     return sum;
   };
   sink += queryBatch(); // warm the same loop/call shape, before charging CPU
+  compileSteady(probe.at, () => probe.at(pts[0][0], pts[0][1]));
+  compileSteady(queryBatch, queryBatch);
   const query = measureCpu(queryBatch, queries);
   sink += query.value;
   const us = query.us;
@@ -221,6 +223,8 @@ test('ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố
     return sum;
   };
   sink2 += potholeBatch();
+  compileSteady(probe.pothole, () => probe.pothole(minorPts[0][0], minorPts[0][1]));
+  compileSteady(potholeBatch, potholeBatch);
   const pothole = measureCpu(potholeBatch, queries);
   sink2 += pothole.value;
   const usP = pothole.us;
