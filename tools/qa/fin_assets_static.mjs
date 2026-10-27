@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 const [directory, value, output] = process.argv.slice(2), root = path.resolve(directory), port = Number(value);
-if (!Number.isInteger(port) || !((port>=12380&&port<=12399)||(port>=12560&&port<=12579)||port===13300||port===13301||port===13780||port===13781) || !fs.existsSync(root + '.build.json')) throw Error('Expected owned release artifact and port');
+if (!Number.isInteger(port) || !((port>=12380&&port<=12399)||(port>=12560&&port<=12579)||port===13300||port===13301||port===13780||port===13781||port===14020) || !fs.existsSync(root + '.build.json')) throw Error('Expected owned release artifact and port');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ogg':'audio/ogg','.wasm':'application/wasm'};
 const requests=[];
 // Windows is case-insensitive; Pages is not. Reject wrong-case paths here too.

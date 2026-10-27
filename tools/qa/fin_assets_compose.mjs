@@ -14,9 +14,11 @@ import {interiorPlaces} from '../../js/shared/interior.js';
 import {POLICY_VERSION} from '../../js/shared/policy.js';
 const out=path.resolve(process.env.FIN_ASSETS_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/fin-assets');
 const portBase=Number(process.env.FIN_ASSETS_PORT_BASE||12380),image=process.env.FIN_ASSETS_IMAGE||'hp-fin-assets:local';
-assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)||portBase===13300||portBase===13780),'owned asset ports');
+assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)||portBase===13300||portBase===13780||portBase===14020),'owned asset ports');
 const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-fin-assets-')),project='hp-fin-assets-'+process.pid,compose=path.join(scratch,'compose.json');
 const result={started:new Date().toISOString(),capacity:100,ports:{game:portBase+2,pg:portBase+3},method:'Production image, PG17 restricted role; local signed Google identity and mall-door saved-spawn fixtures. No live identity/media services, fixture tokens retained only in TEMP and removed.'};
+result.savedSpawnFixture=process.env.FIN_ASSETS_SAVED_SPAWN!=='0';
+if(!result.savedSpawnFixture)result.method='Production image, PG17 restricted role; local signed identity only. Default server spawn and real browser input, no saved-position fixture. Tokens retained only in TEMP and removed.';
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:180000});if(r.status!==0)throw Error(r.error?.message||r.stderr);return r.stdout.trim();};
 const cmd=(...args)=>docker('compose','-p',project,'-f',compose,...args),game=`http://127.0.0.1:${portBase+2}`;let db;
 const key=await generateKeyPair('ES256'),jwk=await exportJWK(key.publicKey);jwk.kid='fixture';
@@ -32,6 +34,7 @@ try{
  result.image=docker('image','inspect',image,'--format','{{.Id}}');
  cmd('up','-d','db');for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-U','postgres');break;}catch{}await sleep(500);}
  db=await createDb({driver:'pg',url:`postgres://postgres@127.0.0.1:${portBase+3}/hp`,schema:'game',backgroundOnly:true,poolMax:1});
+ for(let i=0;;i++){try{await db.one('SELECT 1');break;}catch(e){if(i>=60)throw e;await sleep(500);}}
  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game LOGIN; CREATE SCHEMA game; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');
  result.migrations=await migrate(db);cmd('up','-d','--no-deps','game');result.health=await healthy();result.runtime={nodeEnv:env.NODE_ENV,capacity:env.CAPACITY,role:'hp_game',pg:(await db.one('SHOW server_version')).server_version};
  const tokens=[],place=interiorPlaces().find(p=>p.kind==='mall');result.spawn=place.id;
@@ -39,11 +42,11 @@ try{
   const id='00000000-0000-4000-8000-'+String(i).padStart(12,'0');await db.query('INSERT INTO auth.users(id) VALUES($1)',[id]);
   const token=await new SignJWT({role:'authenticated',is_anonymous:false,app_metadata:{providers:['google']}}).setProtectedHeader({alg:'ES256',kid:'fixture'}).setSubject(id).setAudience('authenticated').setIssuer('https://jenbqabgxlnefxaoxeoc.supabase.co/auth/v1').setIssuedAt().setExpirationTime('2h').sign(key.privateKey);
   const r=await post({game},'/v1/auth/supabase/session',{supabaseToken:token,deviceId:'fin_assets_'+i,birthYear:2000,nickname:'AssetsQA'+i,gender:0,acceptTerms:true,policyVersion:POLICY_VERSION});assert.equal(r.status,200,JSON.stringify(r.body));tokens.push({...r.body,fixtureIdentityToken:token});
-  await db.query('UPDATE characters SET pos_x=$2,pos_z=$3 WHERE account_id=$1',[r.body.account.id,place.x,place.z]);
+  if(process.env.FIN_ASSETS_SAVED_SPAWN!=='0')await db.query('UPDATE characters SET pos_x=$2,pos_z=$3 WHERE account_id=$1',[r.body.account.id,place.x,place.z]);
   await db.query("UPDATE accounts SET created_at=now()-interval '30 days',trust_since=now()-interval '30 days',play_seconds=10800,last_play_at=now() WHERE id=$1",[r.body.account.id]);
  }
  fs.writeFileSync(path.join(scratch,'browser.json'),JSON.stringify({tokens,game}));
- const browser=spawn(process.execPath,['tools/qa/fin_assets_browser.mjs',path.join(scratch,'browser.json')],{stdio:'inherit',windowsHide:true});
+ const browser=spawn(process.execPath,[process.env.FIN_ASSETS_BROWSER||'tools/qa/fin_assets_browser.mjs',path.join(scratch,'browser.json')],{stdio:'inherit',windowsHide:true});
  const code=await new Promise((resolve,reject)=>{browser.once('error',reject);browser.once('exit',resolve);});assert.equal(code,0,'Browser asset acceptance failed');result.status='PASS';
 }catch(e){result.status='FAIL';result.error=e.stack;process.exitCode=1;}
 finally{

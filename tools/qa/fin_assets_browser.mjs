@@ -10,7 +10,7 @@ const rows=[], mode=fixture?'online':'solo',appsOnly=process.env.FIN_ASSETS_APPS
 const save=()=>fs.writeFileSync(path.join(out,`browser-${mode}${appsOnly?'-apps':''}.json`),JSON.stringify(rows,null,2));
 const portBase=Number(process.env.FIN_ASSETS_PORT_BASE||12380);
 const bare=!!fixture&&process.env.FIN_ASSETS_BARE_URL==='1';
-assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)||portBase===13300||portBase===13780),'owned asset port range');
+assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)||portBase===13300||portBase===13780||portBase===14020),'owned asset port range');
 const cases=(fixture?[['phocang',12380,false],['phocang',12380,true]]:[['phocang',12380,false],['phocang',12380,true],['haiphong3d',12381,false],['haiphong3d',12381,true]]).filter(c=>!process.env.FIN_ASSETS_CASES||process.env.FIN_ASSETS_CASES.split(',').includes(`${c[0]}-${c[2]?'phone':'pc'}`));
 for(const [site,originalPort,mobile] of cases){
  const port=portBase+originalPort-12380;
