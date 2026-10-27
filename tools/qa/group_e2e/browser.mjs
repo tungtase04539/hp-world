@@ -40,7 +40,11 @@ async function command(i,kind,extra){
 function record(stage,value){fixture.checks??={};fixture.checks[stage]=value;save();console.log('GROUP stage',stage);fs.writeFileSync(path.join(out,'progress.json'),JSON.stringify({stage,checks:fixture.checks},null,2));}
 async function moveAll(targets){
   fs.writeFileSync(control,JSON.stringify({targets}));
-  const deadline=Date.now()+360000;
+  // The dinner mission's kitchen is ~1.7 km from the station.  At the
+  // authoritative road speed this can exceed six minutes; keep the movement
+  // wait longer than the mission's 12-minute minimum instead of reporting a
+  // false not_eligible/browser failure while the clients are still travelling.
+  const deadline=Date.now()+900000;
   while(Date.now()<deadline){
     await waitMs(500);let state;try{state=JSON.parse(fs.readFileSync(control,'utf8'));}catch{continue;}
     if(state.corrections?.length)throw Error('gateway correction: '+JSON.stringify(state.corrections));
