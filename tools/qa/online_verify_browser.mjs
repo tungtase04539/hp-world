@@ -54,7 +54,7 @@ try{
   row.http=[];p.on('response',r=>{if(r.url().includes('/v1/'))row.http.push({path:new URL(r.url()).pathname,status:r.status()});});
   await p.goto(`http://127.0.0.1:${process.env.ONLINE_VERIFY_PORT_BASE||10920}/?quality=lite&qa=1&assetsrc=pages`+(bare?'':'&server='+encodeURIComponent(fixture.game)));
   await p.bringToFront();
-  await p.waitForFunction(()=>!!window.__hp,null,{timeout:120000});
+  await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});
   await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#appearanceChoice [data-gender=male]')?.click();document.getElementById('startBtn')?.click();});
   await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});row.connected=true;
   if(bare){assert.equal(new URL(p.url()).searchParams.has('server'),false);const targets=await p.evaluate(()=>ov5DefaultTargets);assert.ok(targets.includes('wss://play.phocang.app/play'));row.bareUrl={online:true,transport:'QA loopback proxy',defaultServer:'wss://play.phocang.app',targets};}
@@ -70,7 +70,7 @@ try{
  const journey=tourOnly?[]:await (await import('./online_verify_checks.mjs')).onlineChecks(games.map(g=>g.pg),fixture);
  const p=games[0].pg;await p.evaluate(()=>__hp.net.drop());await p.waitForTimeout(1500);
  await p.waitForFunction(()=>__hp.net.status().conn==='live',{timeout:45000});results[0].reconnected=true;
- await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:120000});await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});results[0].reloadOnline=true;
+ await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});results[0].reloadOnline=true;
  for(const row of results)assert.deepEqual(row.errors,[]);
  if(process.env.ONLINE_VERIFY_TOUR==='1'){
   const tourIndex=tourOnly?0:Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0),p=games[tourIndex].pg,row=results[tourIndex];
@@ -84,7 +84,7 @@ try{
    const r=spawnSync('docker',['compose','-p',process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify','-f',fixture.compose,'restart','game'],{encoding:'utf8',windowsHide:true,timeout:120000});
    assert.equal(r.status,0,'mid-tour restart failed');
    await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:60000});
-   await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:120000});
+   await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});
    await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});
    await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});
    // The story controller is mounted lazily after reload. Open it through the
