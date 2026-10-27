@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 const out=path.resolve('C:/Users/Admin/hp-world-work/phaseD/qa/ov10a2');
-const read=f=>JSON.parse(fs.readFileSync(path.join(out,f),'utf8'));
+const read=f=>JSON.parse(fs.readFileSync(path.join(out,f),'utf8').replace(/^\uFEFF/,''));
 const expectPass=f=>{const r=read(f);assert.equal(r.status,'PASS',f);return r;};
 const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).trim();
 const build=read('build/build-ov10a2.json'),snapshot=read('product-equivalence.json');
@@ -71,7 +71,7 @@ const checks=[
 ].map(c=>({...c,status:'PASS'}));
 const result={at:new Date().toISOString(),head:sha,productBuildSha:build[0].sha,imageId:snapshot.imageId,scope:'A2 only',checks,status:'GO-ONLINE'};
 fs.writeFileSync(path.join(out,'certification.json'),JSON.stringify(result,null,2));
-const files=fs.readdirSync(out,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>path.join(e.parentPath,e.name)).filter(f=>!f.endsWith('EVIDENCE_INDEX.json'));
+const files=fs.readdirSync(out,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>path.join(e.parentPath,e.name)).filter(f=>!['EVIDENCE_INDEX.json','certification.log'].includes(path.basename(f)));
 const index=files.map(file=>({file:path.relative(out,file).replaceAll('\\','/'),bytes:fs.statSync(file).size,sha256:createHash('sha256').update(fs.readFileSync(file)).digest('hex')}));
 fs.writeFileSync(path.join(out,'EVIDENCE_INDEX.json'),JSON.stringify({at:result.at,files:index},null,2));
 const evidence=(file,label=file)=>`[${label}](ov10a2/${file})`;
@@ -98,6 +98,8 @@ TOUR: máy quay giới thiệu, thẻ Bạn có biết?, sổ tem và tải bưu
 Compose production image, PG17 disposable/schema game, CAPACITY=100, hàng chờ bật; người101 vào queue rồi vào khi có chỗ. Auth/JWKS/Google và Turnstile khóa thử; transport URL trần được proxy về loopback, không gọi game production. Voice bật với credential chỉ mount read-only, live SFU bị chặn theo phạm vi kiểm lúc mở. Cổng13020–13039 chỉ bind127.0.0.1.
 
 Riêng kiểm Thiên phú/Ví/Trải nghiệm dùng tài khoản cư dân thử có vốn (Ví20triệu), level/unlock và quán làm tiền điều kiện. Đây là dữ liệu kiểm tính năng, không là bằng chứng nhịp kiếm tiền hoặc mở khóa tự nhiên. Việc đi đường của các lượt mới vẫn dùng touch liên tục từ spawn; không dùng fixture vị trí. TOUR và nhiệm vụ phụ dùng tiến độ/thưởng thật độc lập, không dùng các dữ liệu tiền điều kiện này.
+
+Metadata scope của world-wallet.json kế thừa chuỗi “2PC/2emulated phones” từ helper cũ; contexts thực tế của lượt places-final là bốn điện thoại390×844 theo browser.json, các viewport và dữ liệu đi đường. Giao dịch Ví thực hiện trên client3 bằng tap. Không dùng chuỗi metadata cũ để khẳng định có PC trong lượt A2 này.
 
 ## 16 quyết định demo
 
