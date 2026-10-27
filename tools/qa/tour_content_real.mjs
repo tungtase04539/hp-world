@@ -6,6 +6,7 @@ import {bootTestServer} from '../../server/test/helpers/client.mjs';
 import {guest} from '../../server/test/core_util.mjs';
 import {touchControlPoints,withinInteractionRadius} from './tour_navigation.mjs';
 import {pathToFileURL} from 'node:url';
+import {SAVE_REMINDER_SELECTOR} from './tour_overlay_policy.mjs';
 export async function runRealTour(existingGame=null){
 const out=process.env.TOUR_QA_OUT?new URL('file:///'+process.env.TOUR_QA_OUT.replaceAll('\\','/')+'/'):new URL('../../../tour/TOUR-CONTENT/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});
@@ -90,7 +91,7 @@ try{
  await p.addLocatorHandler(p.locator('#demoFeedbackDialog[open]'),()=>p.evaluate(()=>document.getElementById('demoFeedbackDialog')?.close()));
  await p.addLocatorHandler(p.locator('#rotateHint:visible'),()=>p.locator('#rotateDismiss').click());
  // A real guest can snooze the milestone reminder when it overlaps a phone control.
- await p.addLocatorHandler(p.locator('.pc-save:not([hidden])'),async()=>{
+ await p.addLocatorHandler(p.locator(SAVE_REMINDER_SELECTOR),async()=>{
   await p.locator('.pc-save button').nth(1).click();
  });
  await openStory();const start=Date.now();journeyStart=start;let previous='';
