@@ -1,5 +1,5 @@
 ﻿# Owner runs this explicitly. Merely adding this script changes no Windows setting.
-param([Parameter(Mandatory=$true)][string]$Config, [switch]$Go, [switch]$Xem)
+param([Parameter(Mandatory=$true)][string]$Config, [switch]$Go, [switch]$Xem, [switch]$ChiNhatKy)
 . "$PSScriptRoot\chung.ps1"
 $ErrorActionPreference = 'Stop'
 try {
@@ -7,7 +7,7 @@ $taskName = 'PhoCang - Watchdog D3'
 if ($Go) { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false; exit }
 $configPath = (Resolve-Path -LiteralPath $Config).Path
 $node = (Get-Command node -ErrorAction Stop).Source
-$runner = Join-Path $PSScriptRoot 'reliable.mjs'
+$runner = Join-Path $PSScriptRoot $(if ($ChiNhatKy) { 'alert-watchdog.mjs' } else { 'reliable.mjs' })
 $cfg = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $cfg.enabledFile) { throw 'Missing enabledFile' }
 $argsText = '"' + $runner + '" watch "' + $configPath + '"'

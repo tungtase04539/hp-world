@@ -102,6 +102,7 @@ async function showApp() {
   loadChannels();                  // Đợt 2 D2-14 — the channel card on the overview tab
   loadBoot();                      // Đợt 2 D2-14 — the boot-time table
   loadQuest3History();
+  loadAlertsOverview();
 }
 $('#loginForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -172,6 +173,7 @@ async function tickLive() {
     const r = await api('GET', '/admin/api/live?since=' + seq);
     seq = r.seq;
     renderChips(r.stats, r.alerts);
+    if (currentTab === 'overview' && Date.now() - alertsLoadedAt > 30000) loadAlertsOverview();
     livePlayers = r.players || [];
     drawPlayers();
     appendFeed(r.chat || []);
@@ -180,7 +182,7 @@ async function tickLive() {
   } catch (e) { if (e.message !== 'unauthorized') renderChips(null); } finally { liveBusy = false; }
 }
 function chip(label, value, cls = '') { return h('span', { class: 'chip ' + cls }, label + ' ', h('b', {}, value)); }
-function renderChips(s, alertsOn) {
+function renderChips(s) {
   const c = $('#chips');
   if (!s) return clear(c, chip('Máy chủ', 'mất kết nối', 'bad'));
   const kb = (b) => (b == null ? '…' : (b / 1024).toFixed(1) + ' KB/s');
@@ -192,7 +194,7 @@ function renderChips(s, alertsOn) {
     chip('CPU', s.cpu == null ? '…' : Math.round(s.cpu) + ' %', s.cpu > 300 ? 'warn' : ''),
     chip('RAM', s.rssMB + ' MB', s.rssMB > 1400 ? 'bad' : s.rssMB > 1000 ? 'warn' : ''),
     chip('Trễ vòng lặp', s.loopP99 == null ? '…' : s.loopP99.toFixed(1) + ' ms', s.loopP99 > 50 ? 'warn' : ''),
-    chip('Telegram', alertsOn ? 'bật' : 'tắt'),
+    chip('Cảnh báo', 'nhật ký quản trị'),
   );
 }
 
@@ -825,21 +827,68 @@ async function loadQuest3History() {
   finally { button.disabled = false; }
 }
 $('#quest3Refresh').addEventListener('click', loadQuest3History);
-loaders.overview = () => { loadSocial(); loadChannels(); loadBoot(); loadQuest3History(); };
+let alertsBefore = null, alertsNext = null, alertsLoadVersion = 0, alertsLoadedAt = 0;
+async function loadAlertsOverview() {
+  const version = ++alertsLoadVersion;
+  try {
+    const q = new URLSearchParams();
+    if ($('#alertsSeverity')?.value) q.set('severity', $('#alertsSeverity').value);
+    if ($('#alertsStatus')?.value) q.set('status', $('#alertsStatus').value);
+    if ($('#alertsDay').value) {
+      const day = $('#alertsDay').value;
+      q.set('from', day + 'T00:00:00+07:00');
+      const end = new Date(day + 'T00:00:00+07:00'); end.setUTCDate(end.getUTCDate() + 1);
+      q.set('to', end.toISOString());
+    }
+    if (alertsBefore) q.set('before', alertsBefore);
+    q.set('limit', '100');
+    const r = await api('GET', '/admin/api/alerts?' + q);
+    if (version !== alertsLoadVersion) return;
+    alertsLoadedAt = Date.now(); alertsNext = r.nextBefore;
+    $('#alertsNext').hidden = !alertsNext;
+    const counts = $('#alertsCounts');
+    clear(counts,
+      h('span', { class: 'pill bad' }, `Đỏ chưa xem: ${r.counts?.critical || 0}`),
+      h('span', { class: 'pill warn' }, `Vàng chưa xem: ${r.counts?.warning || 0}`),
+      h('span', { class: 'pill' }, 'Nhật ký được lưu qua khởi động lại; không gửi ra ngoài.'));
+    const rows = r.rows || r.recent || [];
+    if (!rows.length) return clear($('#alertsOverview'), h('p', { class: 'muted small' }, 'Chưa có cảnh báo.'));
+    const sev = { critical: 'Đỏ', warning: 'Vàng', info: 'Xanh' };
+    clear($('#alertsOverview'), h('table', {},
+      h('tr', {}, ['Lúc', 'Mức', 'Nội dung', 'Lặp', 'Trạng thái', 'Thao tác'].map(x => h('th', {}, x))),
+      rows.map(a => h('tr', {},
+        h('td', {}, 'Gần nhất: ', dt(a.lastAt || a.at), h('p', { class: 'small' }, 'Đầu: ', dt(a.firstAt || a.at))), h('td', {}, h('span', { class: 'pill ' + (a.severity === 'critical' ? 'bad' : a.severity === 'warning' ? 'warn' : 'ok') }, sev[a.severity] || a.severity)),
+        h('td', {}, h('p', {}, a.text), h('p', { class: 'small' }, a.suggestion || ''),
+          a.outageFrom ? h('p', {}, `Đã ngừng từ ${new Date(a.outageFrom).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} tới ${a.outageTo ? new Date(a.outageTo).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'chưa phục hồi'}`) : null,
+          a.note ? h('p', { class: 'small' }, 'Ghi chú: ', a.note) : null),
+        h('td', { class: 'num' }, a.repeatCount || 1), h('td', {}, a.status === 'resolved' ? 'đã xử lý' : a.status === 'acknowledged' ? 'đã xem' : 'chưa xem',
+          a.acknowledgedAt ? h('p', { class: 'small' }, 'Đã xem: ', a.acknowledgedBy, ' · ', dt(a.acknowledgedAt)) : null,
+          a.resolvedAt ? h('p', { class: 'small' }, 'Đã xử lý: ', a.resolvedBy, ' · ', dt(a.resolvedAt)) : null),
+        h('td', {}, a.id == null ? '' : [
+          a.status === 'open' ? h('button', { onclick: () => updateAlert(a, 'acknowledged') }, 'Đã xem') : null,
+          a.status !== 'resolved' ? h('button', { onclick: () => updateAlert(a, 'resolved') }, 'Đã xử lý') : null,
+          a.status !== 'open' ? h('button', { onclick: () => updateAlert(a, 'open') }, 'Mở lại') : null,
+        ])))));
+  } catch (e) { if (version === alertsLoadVersion) clear($('#alertsOverview'), h('p', { role: 'alert' }, 'Không tải được nhật ký cảnh báo. Bấm Tải lại.')); fail(e); }
+}
+async function updateAlert(alert, status) {
+  const note = prompt(status === 'resolved' ? 'Ghi chú xử lý (tuỳ chọn):' : 'Ghi chú (tuỳ chọn):', alert.note || '');
+  if (note === null) return;
+  try { await api('POST', '/admin/api/alerts/' + encodeURIComponent(alert.id), { status, note }); await loadAlertsOverview(); }
+  catch (e) { fail(e); }
+}
+loaders.overview = () => { loadSocial(); loadChannels(); loadBoot(); loadQuest3History(); loadAlertsOverview(); };
 $('#socialRefresh').addEventListener('click', () => loadSocial());
 $('#channelsRefresh').addEventListener('click', () => loadChannels());
 $('#bootRefresh').addEventListener('click', () => loadBoot());
+const resetAlerts = () => { alertsBefore = null; loadAlertsOverview(); };
+$('#alertsOverviewRefresh').addEventListener('click', resetAlerts);
+$('#alertsSeverity').addEventListener('change', resetAlerts);
+$('#alertsStatus').addEventListener('change', resetAlerts);
+$('#alertsDay').addEventListener('change', resetAlerts);
+$('#alertsNext').addEventListener('click', () => { alertsBefore = alertsNext; loadAlertsOverview(); });
 
-loaders.notify = async () => {
-  loadSafetySwitch();
-  try {
-    const r = await api('GET', '/admin/api/alerts');
-    clear($('#alertsBox'),
-      h('p', {}, r.enabled ? 'Đang BẬT: cảnh báo được gửi về Telegram.' : 'Đang TẮT. Muốn nhận cảnh báo trên điện thoại: điền TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID trong server/.env rồi khởi động lại máy chủ.'),
-      r.recent.length ? h('div', { class: 'scroll-x' }, h('table', {}, r.recent.map((a) => h('tr', {}, h('td', {}, dt(a.at)), h('td', {}, a.kind), h('td', {}, a.text),
-        h('td', {}, a.sent ? h('span', { class: 'pill ok' }, 'đã gửi') : h('span', { class: 'pill' }, a.reason === 'rate_limited' ? 'gộp (chống spam)' : a.reason === 'disabled' ? 'chưa bật' : 'lỗi')))))) : h('p', { class: 'muted small' }, 'Chưa có cảnh báo nào.'));
-  } catch (e) { fail(e); }
-};
+loaders.notify = async () => { loadSafetySwitch(); };
 
 // ---- filter -----------------------------------------------------------------------------------------------------
 let filterData = null;

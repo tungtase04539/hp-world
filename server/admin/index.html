@@ -49,6 +49,18 @@
       <button id="demoRefresh">Làm mới</button><div id="demoSummary"></div><div id="demoDetail"></div>
     </section>
     <section id="tab-overview" class="tab active">
+      <div class="card" id="opsAlertsCard">
+        <div class="card-head"><h2>Cảnh báo vận hành</h2><button id="alertsOverviewRefresh">Tải lại</button></div>
+        <div id="alertsCounts" class="toolbar" aria-live="polite"></div>
+        <div class="toolbar">
+          <label class="small">Mức <select id="alertsSeverity"><option value="">Tất cả</option><option value="critical">Đỏ · nghiêm trọng</option><option value="warning">Vàng · cần xem</option><option value="info">Xanh · thông tin</option></select></label>
+          <label class="small">Trạng thái <select id="alertsStatus"><option value="">Tất cả</option><option value="open">Chưa xem</option><option value="acknowledged">Đã xem</option><option value="resolved">Đã xử lý</option></select></label>
+          <label class="small">Ngày (giờ Việt Nam) <input id="alertsDay" type="date"></label>
+        </div>
+        <p class="muted small alerts-scroll-hint">Vuốt ngang bảng để xem đủ nội dung và nút xử lý.</p>
+        <div id="alertsOverview" class="scroll-x"><p class="muted">Đang tải…</p></div>
+        <button id="alertsNext" hidden>Xem trang cũ hơn</button>
+      </div>
       <div class="overview">
         <div class="card map-card">
           <div class="card-head"><h2>Bản đồ người chơi</h2><span class="muted small" id="mapInfo">Lăn chuột để phóng to, kéo để di chuyển</span></div>
@@ -149,7 +161,6 @@
         <p class="muted small">Chỉ gửi lời báo. Việc tắt / bật máy chủ làm bằng script "tat-may-chu" / "mo-may-chu".</p>
       </form>
       <div class="card"><h2>Gõ chữ tự do</h2><div id="switchBox"></div></div>
-      <div class="card"><h2>Cảnh báo về điện thoại (Telegram)</h2><div id="alertsBox"></div></div>
     </section>
 
     <section id="tab-platform" class="tab pc-kit">
