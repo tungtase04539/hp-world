@@ -21,7 +21,9 @@ export function createGroupClubs({now=Date.now}={}) {
   if(!await q.one("SELECT 1 FROM identities WHERE account_id=$1 AND provider='google'",[id]))return {eligible:false};
   const current=await membership(q,id,now());
   if(!current||current.id!==m.clubAtStart?.id||current.joinedAt!==m.clubAtStart?.joinedAt||current.joinedAt>s.startedAt)return {eligible:false};
-  await q.one('SELECT id FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[current.id]);
+  const club=await q.one('SELECT id,dissolved_at FROM game.clubs WHERE id=$1 FOR NO KEY UPDATE',[current.id]);
+  const locked=await membership(q,id,now());
+  if(!club||club.dissolved_at||locked?.id!==current.id||locked.joinedAt!==current.joinedAt)return {eligible:false};
   const key='talent_group:'+sourceId;
   if(await q.one('SELECT 1 FROM game.club_ledger WHERE event_key=$1',[key+':merit']))return {duplicate:true};
   const start=new Date(vnDay(now())+'T00:00:00+07:00'),end=new Date(start.getTime()+86400000);

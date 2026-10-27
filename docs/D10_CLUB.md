@@ -1,5 +1,15 @@
 # D10 — Hội phố mình
 
+## FIN-DISBAND — vòng đời Hội (27/10/2026)
+
+Hội trưởng có thể giải tán từ tab Anh em: đọc hệ quả và chọn Tiếp tục, chờ đủ 10 giây theo đồng hồ máy chủ, nhập đúng tên Hội rồi xác nhận vĩnh viễn. Xác nhận hết hạn sau 5 phút; có thể hủy. Chuyển chủ/tiếp quản hủy xác nhận cũ. Mọi lệnh vẫn kiểm tra lại thành viên và chức vụ sau khi giành khóa Hội; UUID có biên nhận bền và được giữ qua reload nếu mất phản hồi.
+
+Giải tán lưu trữ Hội, quỹ và sổ cái, không chia/hoàn tiền. Trả trụ sở; xóa lời mời/đơn xin và cho toàn bộ thành viên rời Hội. Đồ, trang bị, công trạng, ví, phần thưởng đã nhận của từng tài khoản được giữ nguyên. Buổi do Hội tổ chức hoặc giao hữu đã hết giờ được chốt đúng một lần; buổi chưa kết thúc bị hủy, giữ nguyên bài dự thi/phiếu/kết quả để kiểm tra. Không sửa sự kiện độc lập của Hội khác; nhật ký Hội đối phương ghi việc hủy. Hội đã giải tán rời danh sách Hội, bảng xếp hạng và thế giới. Người từng ở Hội thấy thông báo lưu trữ khi mở lại app; quyền máy chủ bị thu hồi ngay, giao diện đang mở cập nhật ở lượt đọc định kỳ (15 giây; mặt tiền thế giới 30 giây).
+
+Chuyển chủ, rời Hội và mời thành viên ra đều có xác nhận UI. Chỉ Hội trưởng chuyển chủ; chỉ trưởng/phó mời người có chức vụ thấp hơn ra; trưởng phải trao quyền trước khi rời. Nhật ký hiển thị thời gian, người thực hiện, mục tiêu và tối đa 30 hành động gần nhất. Bản ghi lưu trữ tiếp tục chịu quy trình xóa dữ liệu tài khoản.
+
+Phần nghiệm thu HOI-QA bên dưới là mốc trước FIN; trạng thái giải tán mới được kiểm chứng riêng trong `FIN-DISBAND_REPORT.md` ngoài Git. Nội thất và nhánh giao đấu thuộc các gói FIN khác.
+
 ## Nghiệm thu HOI-QA 27/10/2026
 
 Bản FIN-HQ bổ sung **phòng trụ sở riêng vào được** trên khung INTERIOR, ngoài mặt tiền tụ họp và đồ đã đổi. Giao hữu có lịch và một Hội đối phương; chia bảng/nhánh đấu và giải tán thuộc các việc FIN khác, không được chứng nhận bởi FIN-HQ. Xóa Hội trống khi xóa tài khoản là quy trình dữ liệu riêng, không thay thế nút giải tán.
