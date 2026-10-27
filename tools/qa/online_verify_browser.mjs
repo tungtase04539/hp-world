@@ -69,9 +69,12 @@ try{
   await p.screenshot({path:path.join(out,`together-${i+1}.png`)});
  }
  const journey=tourOnly?[]:await (await import('./online_verify_checks.mjs')).onlineChecks(games.map(g=>g.pg),fixture);
- const p=games[0].pg;await p.evaluate(()=>__hp.net.drop());await p.waitForTimeout(1500);
+ const p=games[0].pg;
+ if(process.env.OV9A_ACCEPTANCE!=='1'){
+ await p.evaluate(()=>__hp.net.drop());await p.waitForTimeout(1500);
  await p.waitForFunction(()=>__hp.net.status().conn==='live',{timeout:45000});results[0].reconnected=true;
  await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});results[0].reloadOnline=true;
+ }else{results[0].coldEntryWithoutPreTourReload=true;save();}
  for(const row of results)assert.deepEqual(row.errors,[]);
  if(process.env.ONLINE_VERIFY_TOUR==='1'){
   const tourIndex=tourOnly?0:Number(process.env.ONLINE_VERIFY_TOUR_CLIENT||0),p=games[tourIndex].pg,row=results[tourIndex];
@@ -87,6 +90,8 @@ try{
    if(id!=='story.3.1'||restarted)return false;
    if(process.env.OV9A_ACCEPTANCE==='1'){
     row.midTourBefore=await (await import('./ov9a_journey.mjs')).observeNotebook(p);save();
+    await p.evaluate(()=>__hp.net.drop());await p.waitForTimeout(1500);
+    await p.waitForFunction(()=>__hp.net.status().conn==='live',null,{timeout:45000});row.reconnected=true;save();
    }
    const r=spawnSync('docker',['compose','-p',process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify','-f',fixture.compose,'restart','game'],{encoding:'utf8',windowsHide:true,timeout:120000});
    assert.equal(r.status,0,'mid-tour restart failed');
@@ -94,6 +99,7 @@ try{
    await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});
    await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});
    await p.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});
+   if(process.env.OV9A_ACCEPTANCE==='1'){row.reloadOnline=true;save();}
    // The story controller is mounted lazily after reload. Open it through the
    // player-facing HUD before inspecting its dataset; connecting alone does
    // not guarantee that a previously available scene has been rendered.

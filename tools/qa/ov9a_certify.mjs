@@ -27,6 +27,7 @@ check('mid-tour restart/reload retains progress, selected notebook and exact sta
 });
 check('fresh online account completes chapter 1 and opens its first Experience card',()=>{
  const b=read(journey,'browser.json')[0];assert.equal(b.connected,true);assert.equal(b.bareUrl.defaultServer,'wss://play.phocang.app');
+ assert.equal(b.coldEntryWithoutPreTourReload,true);
  assert.equal(b.newcomer.online,true);assert.equal(b.newcomer.chapter1Claimed,true);assert.ok(b.newcomer.details.includes('Chỉ đường'));
  assert.deepEqual(b.newcomer.activity,{point:'opera-tea',status:200,ok:true,tried:'cafe-opera'});
  assert.ok(fs.statSync(path.join(journey,'newcomer-first-activity.png')).size>0);

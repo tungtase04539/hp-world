@@ -236,7 +236,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
         },'ride');
       }
       const next = available.find(x => !done().includes(x.id));
-      if (next) button(tr('Cảnh tiếp theo', 'Next scene'), () => { selectedId = next.id; render(); }, 'next');
+      if (next) button(tr('Cảnh tiếp theo', 'Next scene'), () => { selectedId = next.id; requestedId = next.id; render(); }, 'next');
       return;
     }
     const step = q.steps.find(s => s.id === p?.stepId);
