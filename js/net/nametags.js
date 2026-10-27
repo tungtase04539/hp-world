@@ -245,11 +245,15 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   }
   const owned = (r, i) => i >= 0 && cells[i].owner === r;
   // dọn bản ghi người đã khuất lâu (≥ 600 khung) — mỗi 300 khung, không phải vòng nóng
-  function sweep() {
-    for (const [id, r] of recs) {
-      if (r.seen < frameNo - 600) { releaseCells(r); recs.delete(id); r.name = ''; pool.push(r); }
-    }
+  // Map destructuring (`for (const [id, r] of recs)`) allocates one pair
+  // array per entry in V8.  This runs from begin() every 300 frames, so the
+  // temporary arrays showed up as steady-state per-frame garbage in the
+  // nametag allocation gate.  Map.forEach passes the existing key/value
+  // directly and keeps the sweep allocation-free.
+  function sweepOne(r, id) {
+    if (r.seen < frameNo - 600) { releaseCells(r); recs.delete(id); r.name = ''; pool.push(r); }
   }
+  function sweep() { recs.forEach(sweepOne); }
 
   // ô cho (bản ghi, mức) — -1 nếu chưa sẵn sàng (vẽ ở khung sau / chờ tải lên)
   function cellFor(r, level) {
