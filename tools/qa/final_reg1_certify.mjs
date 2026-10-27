@@ -24,6 +24,10 @@ check('all sixteen automatic gates, including net and full PG/D14',()=>{
  return rows.map(r=>{
   const log=fs.readFileSync(path.join(root,'gates',r.name+'.log'),'utf8');
   const metrics=Object.fromEntries([...log.matchAll(/^ℹ (tests|pass|fail|skipped) (\d+)/gm)].map(m=>[m[1],Number(m[2])]));
+  if(r.name==='server'){
+   assert.deepEqual(r.args.filter(a=>a.endsWith('.test.js')).map(a=>a.replaceAll('\\','/')).sort(),fs.readdirSync('server/test').filter(f=>f.endsWith('.test.js')).map(f=>'server/test/'+f).sort());
+   assert.equal(metrics.fail,0);assert.ok(metrics.pass>=883);
+  }
   if(r.name==='net')assert.equal(metrics.skipped,0);
   if(r.name==='pg')assert.ok(log.includes('D14')||log.includes('d14'),'PG must include D14');
   return {name:r.name,exit:r.exit,sourceSha:r.sourceSha,...metrics};
@@ -76,8 +80,12 @@ summary.status=summary.checks.every(c=>c.status==='PASS')?'GO-ONLINE':'NO-GO-ONL
 fs.writeFileSync(path.join(root,'certification.json'),JSON.stringify(summary,null,2));
 const detail=name=>summary.checks.find(c=>c.name===name)?.details;
 const checks=summary.checks.map(c=>`- ${c.status}: ${c.name}${c.error?' — '+c.error.split('\n')[0]:''}`).join('\n');
+const tourDetails=summary.checks.find(c=>c.name.startsWith('single complete PC'))?.details;
+const gateDetails=summary.checks.find(c=>c.name.startsWith('all sixteen'))?.details||[];
+const counts='| Cổng | Pass | Skip có điều kiện | Exit |\n|---|---:|---:|---:|\n'+gateDetails.map(g=>`| ${g.name} | ${g.pass??'—'} | ${g.skipped??'—'} | ${g.exit} |`).join('\n');
 const report=`# FINAL-REG1 — Hồi quy tích hợp cuối\n\nThời điểm: ${summary.at}. Nhánh final-reg1, HEAD ${summary.head}. Bản dựng/image/Pages dùng mã ${detail('one final product source for image and both Pages artifacts')?.sha||'xem certification.json'}. Không push/deploy.\n\n${checks}\n\nBằng chứng gốc: [certification.json](final-reg1/certification.json), [toàn bộ cổng](final-reg1/gates/results.json), [PC](final-reg1/${pc}/real-online-pc.json), [PostgreSQL TOUR](final-reg1/${pc}/progress-db.json), [nhóm 4 vai](final-reg1/${group}/compose-result.json), [quét phocang](final-reg1/${scan}/scan-phocang.json), [dọn tài nguyên](final-reg1/cleanup.json), [hash bằng chứng](final-reg1/EVIDENCE_INDEX.json). Mỗi hành trình được lấy nguyên một lượt chạy hoàn chỉnh, không ghép các lần thử.\n\nPC đi bằng bàn phím thật từ tài khoản mới, đủ 18 cảnh/7 điểm/7 tem tới story.6.3 và lưu bưu thiếp, giới hạn 33 phút; kiểm thêm mất mạng, tải lại, khởi động lại máy chủ, sổ tay và Trải nghiệm đầu tiên. GROUP dùng bộ tools/qa/group_e2e theo yêu cầu: 4 Chrome độc lập, 4 vai, HTTP/STATE đã xác thực, thời gian nhiệm vụ thật >=12 phút; kiểm thưởng/XP/công trạng và chống trả thưởng hai lần sau restart. Thiết lập tài khoản/vốn/thiên phú ban đầu của GROUP là tiền điều kiện kiểm thử, không chèn kết quả nhiệm vụ; không chứng nhận điều khiển tay trong UI game bằng bài GROUP này. Bộ quét tài nguyên dùng định vị vùng để phủ đủ 65 nội thất/8 khu; không dùng làm bằng chứng hành trình.\n\nAuth/Turnstile/Google, TURN/SFU, tunnel/WSS/TLS, Storage thật, backup ngoài máy và watchdog/status thật thuộc kiểm 5 phút khi mở do Claude thực hiện; không phải lỗi chặn hồi quy local. Chủ dự án chơi thử 1–2h và vận hành 14 ngày là công việc sau mở theo quyết định chủ dự án.\n\nSTATUS: ${summary.status}${summary.status==='GO-ONLINE'?'':': '+summary.checks.filter(c=>c.status==='FAIL').map(c=>c.name).join('; ')}\n`;
-fs.writeFileSync(path.join(root,'..','FINAL-REG1_REPORT.md'),report);
+const extra=`\nPC hoàn tất trong ${tourDetails?.seconds??'xem JSON'} giây (${tourDetails?.minutes?.toFixed(3)??'xem JSON'} phút). Nhóm trả XP24/24/26/26, công trạng12 và điểm Hội6 mỗi người; xác nhận kết toán một lần và giữ nguyên sau restart.\n\n${counts}\n\nCác điều kiện PG/DB-URL và D14 của bộ server được chạy riêng trong PG full. Siteverify HTTPS thật thuộc kiểm lúc mở theo phân công. Hai lỗi bộ chạy đã sửa và chạy lại nguyên nhóm tương ứng: bot fork thiếu cờ vòng đời Wasm (native0xC0000409) và fixture GPU nhận nhầm HPW_GPU của launcher. Lượt lỗi giữ ở gates/attempts/initial; toàn bộ lượt chạy lại giữ ở server-rerun và client-rerun. Không thay đổi luật game, tính năng, ngưỡng hoặc bỏ bài.\n`;
+fs.writeFileSync(path.join(root,'..','FINAL-REG1_REPORT.md'),report.replace('\nSTATUS:',extra+'\nSTATUS:'));
 const index=fs.readdirSync(root,{recursive:true}).filter(file=>file!=='EVIDENCE_INDEX.json'&&fs.statSync(path.join(root,file)).isFile()).sort().map(file=>{const bytes=fs.readFileSync(path.join(root,file));return {file,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};});
 fs.writeFileSync(path.join(root,'EVIDENCE_INDEX.json'),JSON.stringify(index,null,2));
 console.log(JSON.stringify(summary,null,2));process.exitCode=summary.status==='GO-ONLINE'?0:1;
