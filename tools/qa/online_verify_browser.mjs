@@ -104,8 +104,19 @@ try{
    await p.locator('.hud-objective-open').click();
    // After the main story is complete, the notebook normally selects the next
    // available side quest. Read the completed scene through its real selector.
-   await p.locator('#story3-panel select').first().selectOption('story.6.3');
-   await p.waitForFunction(()=>{const e=document.querySelector('#story3-panel');return e?.dataset.questId==='story.6.3'&&e?.dataset.status==='claimed';},null,{timeout:30000});
+   row.postTourSelection=[];
+   for(let attempt=0;attempt<5;attempt++){
+    // The phone mounts the existing panel immediately, while openStory also
+    // refreshes its authoritative catalog asynchronously. Retry the read-only
+    // selection if that pending mount replaces it. Never write quest state.
+    await p.waitForTimeout(1500);
+    await p.locator('#story3-panel [data-story-select="quest"]').selectOption('story.6.3');
+    await p.waitForTimeout(1000);
+    const state=await p.locator('#story3-panel').evaluate(el=>({...el.dataset,selected:el.querySelector('select')?.value}));
+    row.postTourSelection.push(state);save();
+    if(state.questId==='story.6.3'&&state.status==='claimed')break;
+   }
+   await p.waitForFunction(()=>{const e=document.querySelector('#story3-panel');return e?.dataset.questId==='story.6.3'&&e?.dataset.status==='claimed';},null,{timeout:10000});
    row.postTourReload={questId:'story.6.3',status:'claimed'};save();
    await p.screenshot({path:path.join(out,'post-tour-reload.png')});
    await p.evaluate(async()=>(await import('./js/phone/registry.js')).openPhone('tour-stamps'));
