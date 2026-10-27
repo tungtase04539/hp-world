@@ -214,6 +214,6 @@ export class FileAudio {
     void this.load(entry).then(buffer => { if (buffer && generation === this.generation) this.playBuffer(entry, buffer); });
     this.task = false;
   }
-  stats() { return { tier: this.tier, production: catalog.production === true, approvedKinds: [...(catalog.approvedKinds || [])], music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, ducking: this.ducking, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
+  stats() { return { tier: this.tier, production: catalog.production === true, approvedKinds: [...(catalog.approvedKinds || [])], enabledKinds: [...(catalog.enabledKinds || catalog.approvedKinds || [])], music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, ducking: this.ducking, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
   dispose() { this.destroyed = true; this.generation++; this.cancelSpeech(); for (const v of this.pending.values()) v.controller.abort(); for (const s of this.sources) s.stop(); for (const d of this.decks) d.cleanup(); this.decks=[]; this.cache.clear(); this.pcm=0; this.encoded=0; for (const g of Object.values(this.buses)) g.disconnect(); globalThis.document?.removeEventListener('visibilitychange',this.visibility); }
 }

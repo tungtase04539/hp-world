@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import { openGame, args } from './launch.mjs';
 const a=args(), quality=a.get('quality','full'), out=a.get('out','../audio_qa/full');
-fs.mkdirSync(out,{recursive:true});
-  const g=await openGame({port:a.get('port','9934'),quality,extra:'&time=8&timefreeze=1&weather=showers'});
+fs.mkdirSync(out,{recursive:true});const g=await openGame({port:a.get('port','12240'),quality,extra:'&time=8&timefreeze=1&weather=showers'});
 try {
   if (!g.hpReadyMs) throw Error('Game failed to boot');
   await g.pg.mouse.click(600,400);
