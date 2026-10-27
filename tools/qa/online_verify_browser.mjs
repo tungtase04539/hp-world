@@ -78,7 +78,7 @@ try{
   await p.route('**/tools/qa/tour_navigation.mjs',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(new URL('./tour_navigation.mjs',import.meta.url),'utf8')}));
   process.env.TOUR_QA_OUT=out.replaceAll('\\','/');
   let restarted=false;
-  await (await import('./tour_content_real.mjs')).runRealTour({pg:p,mobile:row.mobile,publicEntry:false,tier:row.tier,gpu:row.gpu,errors:row.errors,onChapter:async id=>{
+  const tour=await (await import('./tour_content_real.mjs')).runRealTour({pg:p,mobile:row.mobile,publicEntry:false,tier:row.tier,gpu:row.gpu,errors:row.errors,onChapter:async id=>{
    await p.screenshot({path:path.join(out,`tour-${id}.png`)});
    if(id!=='story.3.1'||restarted)return false;
    const r=spawnSync('docker',['compose','-p',process.env.ONLINE_VERIFY_PROJECT||'hp-online-verify','-f',fixture.compose,'restart','game'],{encoding:'utf8',windowsHide:true,timeout:120000});
@@ -97,6 +97,7 @@ try{
    row.midTourRestart={questId:id,reloaded:true};restarted=true;save();
    await p.screenshot({path:path.join(out,'mid-tour-restart.png')});return true;
   }});
+  await (await import('./tour_progress_snapshot.mjs')).captureTourProgress({port:Number(process.env.ONLINE_VERIFY_PORT_BASE||10920)+2,account:fixture.tokens[tourIndex].account.id,out,tour});
  }
  assert.ok(journey.every(row=>row.pass),'One or more journey checks failed; see journey-checks.json');
 }catch(e){results.push({failure:e.stack});for(const [i,g] of games.entries()){results[i].lastState=await g.pg.evaluate(()=>({net:window.__hp?.net?.status(),tokens:window.ovTokens,text:document.body.innerText.slice(-5000)})).catch(()=>null);}for(const [i,g] of games.entries())await g.pg.screenshot({path:path.join(out,`failure-${i+1}.png`)}).catch(()=>{});throw e;}
