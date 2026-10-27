@@ -7,6 +7,7 @@ import {quest3PublicPoints} from '../../server/src/game/quest3_world.js';
 import {questNpcPublicPoints} from '../../js/quest_mapbridge.js';
 import {validateQuest} from '../../js/shared/quest3.js';
 import {capturePhoneNet} from './ov5_net.mjs';
+import {createDb} from '../../server/src/db/db.js';
 
 export function auditOptionalCatalog(){
  const read=n=>JSON.parse(fs.readFileSync(`content/dot3q/${n}.json`,'utf8'));
@@ -28,10 +29,17 @@ export function auditOptionalCatalog(){
  return {sourceSha:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).trim(),rows,points,npcs,status:'PASS'};
 }
 
-export async function verifyRealOptional({p,out}){
+export async function verifyRealOptional({p,out,fixture}){
  const audit=auditOptionalCatalog();
  const evidence={started:new Date().toISOString(),method:'390x844 touch joystick, real continuous movement from normal spawn, rendered quest controls, genuine HTTP authority and rewards. Local signed Auth only. No position/progress/reward/clock fixtures.',quests:[],http:[],movement:[],errors:[]};
  const save=()=>fs.writeFileSync(path.join(out,'optional-real.json'),JSON.stringify(evidence,null,2));save();
+ const db=await createDb({driver:'pg',url:'postgres://postgres@127.0.0.1:13742/hp',schema:'game',backgroundOnly:true,poolMax:1});
+ const account=fixture.tokens[0].account.id;
+ const durable=()=>db.tx(async q=>{
+  await q.exec('SET TRANSACTION READ ONLY');
+  return {claims:(await q.query("SELECT quest_id,status FROM game.quest_progress WHERE account_id=$1 AND quest_id NOT LIKE 'story.%' ORDER BY quest_id",[account])).rows,
+   rewards:(await q.query("SELECT idempotency_key,source,amount,balance FROM game.wallet_ledger WHERE account_id=$1 AND source='quest' ORDER BY id",[account])).rows};
+ });
  p.on('pageerror',e=>{evidence.errors.push(e.message);save();});
  await p.route('**/tools/qa/tour_navigation.mjs',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(new URL('./tour_navigation.mjs',import.meta.url),'utf8')}));
  await capturePhoneNet(p);
@@ -134,13 +142,16 @@ export async function verifyRealOptional({p,out}){
     await command(id,branch.kind,option);
    }
    assert.ok(done,id+' complete');await p.screenshot({path:path.join(out,`real-${id}.png`)});
-   const paid=await command(id,'claim');assert.ok(paid.progress.some(x=>x.questId===id&&x.status==='claimed'));row.rewards=q.rewards;row.status='PASS';save();
+   const paid=await command(id,'claim');assert.ok(paid.progress.some(x=>x.questId===id&&x.status==='claimed'));row.rewards=q.rewards;
+   row.durable=await durable();assert.ok(row.durable.claims.some(c=>c.quest_id===id&&c.status==='claimed'));
+   if(q.rewards.money)assert.equal(Number(row.durable.rewards.find(r=>r.idempotency_key.includes(':'+id+':'))?.amount),q.rewards.money);
+   row.status='PASS';save();
   }
   const before=(await state()).progress.filter(q=>ids.includes(q.questId));
   await p.reload();await p.waitForFunction(()=>!!window.__hp,null,{timeout:240000});await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('startBtn')?.click();});await p.waitForFunction(()=>__hp.net.status().conn==='live',null,{timeout:60000});
   await capturePhoneNet(p);const after=(await state()).progress.filter(q=>ids.includes(q.questId));
   assert.deepEqual(after,before);await open();await select(ids.at(-1));await p.screenshot({path:path.join(out,'optional-reloaded.png')});
-  evidence.reloadPreservesClaims=true;assert.deepEqual(evidence.errors,[]);evidence.status='PASS';
- }catch(e){evidence.status='FAIL';evidence.failure=e.stack;await p.screenshot({path:path.join(out,'optional-failure.png')}).catch(()=>{});throw e;}
- finally{evidence.finished=new Date().toISOString();save();}
+  evidence.reloadPreservesClaims=true;evidence.finalDurable=await durable();assert.equal(evidence.finalDurable.rewards.reduce((sum,r)=>sum+Number(r.amount),0),7500);assert.deepEqual(evidence.errors,[]);evidence.status='PASS';
+ }catch(e){evidence.status='FAIL';evidence.failure=e.stack;evidence.lastState=await panel.evaluate(e=>({...e.dataset,text:e.innerText})).catch(()=>null);evidence.pose=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z})).catch(()=>null);await p.screenshot({path:path.join(out,'optional-failure.png')}).catch(()=>{});throw e;}
+ finally{await db.close();evidence.finished=new Date().toISOString();save();}
 }
