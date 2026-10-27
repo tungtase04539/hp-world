@@ -3,6 +3,7 @@ import { on } from '../gamehooks.js';
 import { icon } from './port-kit.js';
 import { CONTENT4_COSMETICS } from '../shared/content4.js';
 import { rememberPhoto } from './tour-photos.js';
+import { event as audioEvent } from '../audio.js';
 
 // Camera always stays within a 12 m sphere around the live authoritative avatar.
 // GROUP uploads bind a server-issued capture ticket; the renderer supplies no
@@ -53,6 +54,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   });
   const offRender=on('rendered',()=>{
     if(!active||!pending)return;pending=false;const epoch=generation,photoLandmark=landmarkId,tags=tourTag?['tour']:[];
+    void audioEvent('job.photo.shutter');
     try {
       const source=ctx.renderer.domElement,canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
       const g=canvas.getContext('2d');g.filter=filters[filter];g.drawImage(source,0,0);g.filter='none';

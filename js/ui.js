@@ -58,7 +58,17 @@ const dlg = {
 };
 export function isDialogueOpen() { return dlg.open; }
 
+export function closeDialogue(completed = false) {
+  const npc = dlg.npc, end = dlg.onEnd;
+  document.getElementById('dialogue').classList.add('hidden');
+  audio.setDucking(false, 'dialogue');
+  audio.stopSpeech();
+  dlg.npc = null; dlg.onEnd = null; dlg.lines = []; dlg.idx = 0;
+  if (completed && npc && end) end(npc);
+}
+
 export function startDialogue(npc, onEnd) {
+  audio.setDucking(true,'dialogue');
   dlg.npc = npc; dlg.idx = 0; dlg.onEnd = onEnd || null;
   dlg.lines = [everydayTalk(npc.data.talkRole ?? npc.data.id, npc.data.id, { sameCohort:npc.data.sameCohort === true }), ...npc.data.lines];
   showLine();
@@ -81,12 +91,7 @@ export function advanceDialogue() {
   if (!dlg.open) return;
   dlg.idx++;
   if (dlg.idx >= dlg.lines.length) {
-    document.getElementById('dialogue').classList.add('hidden');
-    audio.stopSpeech();
-    const npc = dlg.npc, end = dlg.onEnd;
-    dlg.npc = null; dlg.onEnd = null; dlg.lines = [];
-    audio.stopSpeech();
-    if (end) end(npc);
+    closeDialogue(true);
   } else {
     showLine();
     audio.sfx('talk');
@@ -126,8 +131,7 @@ export function closeTopModal() {
   if (isInfoOpen()) { document.getElementById('infoPanel').classList.add('hidden'); return true; }
   if (!document.getElementById('minigame').classList.contains('hidden')) { document.getElementById('mgClose').click(); return true; }
   if (dlg.open) {   // Esc = bỏ qua phần còn lại của hội thoại (KHÔNG chạy onEnd — không tự mở trò nấu ăn)
-    document.getElementById('dialogue').classList.add('hidden');
-    dlg.npc = null; dlg.onEnd = null;
+    closeDialogue();
     return true;
   }
   return false;

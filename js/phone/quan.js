@@ -1,6 +1,7 @@
 import {placeById} from '../shared/interior.js';
 import * as THREE from 'three';
 import {DISHES,dish,cookingPreview,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../shared/quan.js';
+import {event as audioEvent} from '../audio.js';
 import {settleQuanRequest} from './quan_pending.js';
 const KEY='hp3d.quan.solo.v1';
 const visuals=new WeakMap();
@@ -100,7 +101,7 @@ export function createQuanApp(){
    if(!r.ok){if(b.kind==='npc'&&r.error==='daily_cap'&&ctx.game?.tourQuest==='story.5.2'){ctx.game.tourQuanCapped=true;window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{capped:true}}));}render();notify(message(r.error));return;}
    if(b.kind==='open')document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:'cho_sat'}}));
    if(b.kind==='open')ctx.game?.resident?.signal('quan:opened');
-   if(b.kind==='cook'){if(ctx.game?.tourQuest==='story.5.2')ctx.game.tourSaleReadyAt=Date.now()+30000;ctx.game?.resident?.signal('quan:cooked');}
+   if(b.kind==='cook'){void audioEvent('quest.complete');if(ctx.game?.tourQuest==='story.5.2')ctx.game.tourSaleReadyAt=Date.now()+30000;ctx.game?.resident?.signal('quan:cooked');}
    if(b.kind==='ingredients'&&b.quantity>=5)window.dispatchEvent(new CustomEvent('hp3d:quan:ingredients',{detail:{quantity:b.quantity}}));if(b.kind==='npc')window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{}}));if(b.kind==='eat')ctx.game?.completeFood?.();await refresh();
   }
   async function act(kind,args={}){
@@ -137,11 +138,11 @@ export function createQuanApp(){
      if(d.id==='banh_da_cua'&&ctx.game?.openFoodMinigame&&ctx.game.tourQuest!=='story.5.2'){
       ctx.close?.();ctx.game.openFoodMinigame(async won=>{if(!won)return;const body={requestId:crypto.randomUUID(),kind:'cook',quantity:1};
        if(pendingKey)try{localStorage.setItem(pendingKey,JSON.stringify(body));}catch{return;}
-       const r=await call(body);if(r.ok){ctx.game?.resident?.signal('quan:cooked');if(pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Bánh đa cua đã nấu xong.','Crab noodles are ready.')});}
+       const r=await call(body);if(r.ok){void audioEvent('quest.complete');ctx.game?.resident?.signal('quan:cooked');if(pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Bánh đa cua đã nấu xong.','Crab noodles are ready.')});}
        else{if(!['network','offline'].includes(r.error)&&pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:['network','offline'].includes(r.error)?tr('Mạng chập chờn. Mở Quán để gửi lại cùng lượt.','Connection uncertain. Open the stall app to retry the same request.'):message(r.error)});}
       });return;
      }
-     const stage=e('div',null,card,'quan-cook');e('p',tr('Nhẹ tay nhé: rửa rau → nêm nước → dọn bát.','Prepare: wash herbs → season broth → serve.'),stage);let i=0;const steps=[tr('Rửa rau','Wash herbs'),tr('Nêm nước','Season broth'),tr('Dọn bát','Serve')];const next=button(stage,steps[0],()=>{i++;if(i<steps.length)next.textContent=steps[i];else{stage.remove();act('cook',{quantity:1});}});next.dataset.coach='quan.prepare';
+     const stage=e('div',null,card,'quan-cook');e('p',tr('Nhẹ tay nhé: rửa rau → nêm nước → dọn bát.','Prepare: wash herbs → season broth → serve.'),stage);let i=0;const steps=[tr('Rửa rau','Wash herbs'),tr('Nêm nước','Season broth'),tr('Dọn bát','Serve')];const next=button(stage,steps[0],()=>{if(i===1)void audioEvent('job.tea.pour');i++;if(i<steps.length)next.textContent=steps[i];else{stage.remove();act('cook',{quantity:1});}});next.dataset.coach='quan.prepare';
     });cookButton.dataset.coach='quan.cook';cookButton.disabled=st.ingredients<1||st.stock>=40;
     button(card,tr('Mời khách NPC','Serve NPC guest'),()=>act('npc'));
     button(card,tr('Cất một phần vào túi','Pack one for later'),()=>act('take'));

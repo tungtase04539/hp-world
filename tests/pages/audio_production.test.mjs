@@ -40,7 +40,7 @@ test('Pages ships verified production audio and rejects incomplete committed app
     write('js/assets.js', `import './glbparts.js'; const ASSETS_SHA = '${storageSha}'; const OVERSIZE = new Set([]); export const IP_REMOVED = new Set([].map((n) => 'assets/' + n + '.glb')); export const U = [ASSETS_SHA, OVERSIZE];`);
     const variant = root => ({ path: `${root}/audio/voice/a.ogg`, bytes: audio.length, sha256: createHash('sha256').update(audio).digest('hex') });
     const catalog = { schema: 1, storageSha, production: true, entries: [{ id: 'a', kind: 'voice', role: 'V05', full: variant('assets'), lite: variant('assets_lite') }] };
-    const approval = { schema: 1, enabled: true, scope: 'roles', approvedRoles: ['V05'], approver: 'owner', approvedAt: '2026-10-27' };
+    const approval = { schema: 1, enabled: true, scope: 'roles', approvedRoles: ['V05'], approvedKinds: ['voice'], approver: 'owner', approvedAt: '2026-10-27' };
     const saveCatalog = () => {
       write('content/audio/manifest.json', JSON.stringify(catalog));
       write('js/audio_catalog.js', `export const catalog = ${JSON.stringify(catalog)};`);

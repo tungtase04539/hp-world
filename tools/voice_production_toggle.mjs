@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { NPC_ROLES } from './audio_production_gate.mjs';
+import { AUDIO_KINDS, NPC_ROLES } from './audio_production_gate.mjs';
 
 const root = new URL('../', import.meta.url);
 const manifestFile = new URL('content/audio/manifest.json', root);
@@ -8,19 +8,32 @@ const catalogFile = new URL('js/audio_catalog.js', root);
 const args = process.argv.slice(2);
 const enable = args.includes('--enable');
 const disable = args.includes('--disable');
+const enableKind = args.find((arg) => arg.startsWith('--enable-kind='))?.slice('--enable-kind='.length);
+const disableKind = args.find((arg) => arg.startsWith('--disable-kind='))?.slice('--disable-kind='.length);
 const rolesArg = args.find((arg) => arg.startsWith('--roles='))?.slice('--roles='.length);
 const approver = args.find((arg) => arg.startsWith('--approver='))?.slice('--approver='.length);
 const approvedAt = args.find((arg) => arg.startsWith('--date='))?.slice('--date='.length);
-if ((enable ? 1 : 0) + (disable ? 1 : 0) !== 1) throw new Error('Use exactly one of --enable or --disable');
+const kindSwitches = [enableKind ? 1 : 0, disableKind ? 1 : 0].reduce((a,b)=>a+b,0);
+if ((enable ? 1 : 0) + (disable ? 1 : 0) + kindSwitches !== 1) throw new Error('Use exactly one global or category switch');
 const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
 const approval = JSON.parse(fs.readFileSync(approvalFile, 'utf8'));
-if (disable) {
+if (enableKind || disableKind) {
+  const kind = enableKind || disableKind;
+  if (!AUDIO_KINDS.includes(kind)) throw new Error(`Unknown audio kind: ${kind}`);
+  if (!manifest.production || !approval.enabled) throw new Error('Enable global audio production before changing a category');
+  const approved = new Set(approval.approvedKinds || []);
+  if (!approved.has(kind)) throw new Error(`Audio kind is not owner-approved: ${kind}`);
+  const enabledKinds = new Set(manifest.enabledKinds || manifest.approvedKinds || [...approved]);
+  if (enableKind) enabledKinds.add(kind); else enabledKinds.delete(kind);
+  manifest.enabledKinds = AUDIO_KINDS.filter((entry) => enabledKinds.has(entry));
+} else if (disable) {
   manifest.production = false;
   approval.enabled = false;
   approval.approvedRoles = [];
   approval.approvedIds = [];
   approval.approver = '';
   approval.approvedAt = '';
+  manifest.enabledKinds = [];
 } else {
   const roles = (rolesArg || '').split(',').map((role) => role.trim()).filter(Boolean);
   if (!approver || !approvedAt) throw new Error('Enable requires --approver="..." and --date=YYYY-MM-DD');
@@ -34,14 +47,18 @@ if (disable) {
   approval.approver = approver;
   approval.approvedAt = approvedAt;
   manifest.production = true;
+  manifest.enabledKinds = AUDIO_KINDS.filter((kind) => (approval.approvedKinds || AUDIO_KINDS).includes(kind));
 }
 fs.writeFileSync(approvalFile, `${JSON.stringify(approval, null, 2)}\n`);
 fs.writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
 // Keep the generated runtime catalog in lockstep without rerunning the offline package job.
 if (fs.existsSync(catalogFile)) {
   const source = fs.readFileSync(catalogFile, 'utf8');
-  const updated = source.replace(/("production":)(true|false)/, `$1${manifest.production}`);
-  if (updated === source) throw new Error('Generated audio catalog has no production field');
-  fs.writeFileSync(catalogFile, updated);
+  const match = source.match(/export const catalog = ([\s\S]*);\s*$/);
+  if (!match) throw new Error('Generated audio catalog has no catalog export');
+  const catalog = JSON.parse(match[1]);
+  catalog.production = manifest.production;
+  catalog.enabledKinds = manifest.enabledKinds || [];
+  fs.writeFileSync(catalogFile, `${source.slice(0, match.index)}export const catalog = ${JSON.stringify(catalog)};\n`);
 }
 console.log(`${disable ? 'Disabled' : 'Enabled'} audio production; manifest.production=${manifest.production}`);

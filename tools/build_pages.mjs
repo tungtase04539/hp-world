@@ -769,7 +769,13 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
     try { fs.rmSync(out, { recursive: true, force: true }); }
     catch (e) { throw new Error(`Không xoá được bản cũ ${out} (${e.code}) — tắt chương trình đang dùng thư mục này (vd. http.server chạy trong dist; dùng: python -m http.server <cổng> --directory <dist>) rồi chạy lại. Bản mới nằm ở ${tmp}.`); }
   }
-  fs.renameSync(tmp, out);
+  // Windows scanner/indexer handles can briefly hold a newly written directory.
+  // Keep atomic publication and retry only transient sharing failures.
+  for(let attempt=0;;attempt++){
+    try{fs.renameSync(tmp,out);break;}
+    catch(error){if(process.platform!=='win32'||!['EPERM','EBUSY','EACCES'].includes(error.code)||attempt>=5)throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,100*2**attempt);}
+  }
   fs.rmSync(path.join(out, '.hpw_pages_tmp'));
   const summary = summarize(p.plan);
   fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, partBytes: p.partBytes, split: p.split, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));

@@ -1,8 +1,8 @@
 export const BUDGETS = [8, 16, 32, 48].map((pcm, tier) => ({ pcm: pcm * 1048576, sources: [2,3,5,8][tier], cache: [15,25,60,100][tier] * 1000000 }));
 export function settingsFrom(value) {
-  const defaults = { music: .65, voice: 1, sfx: .8, ambience: .6, muted: false, saveData: false };
+  const defaults = { master: .8, music: .65, voice: 1, sfx: .8, ambience: .6, muted: false, saveData: false };
   if (!value || typeof value !== 'object') return defaults;
-  for (const key of ['music','voice','sfx','ambience']) if (typeof value[key] === 'number' && Number.isFinite(value[key])) defaults[key] = Math.max(0, Math.min(1, value[key]));
+  for (const key of ['master','music','voice','sfx','ambience']) if (typeof value[key] === 'number' && Number.isFinite(value[key])) defaults[key] = Math.max(0, Math.min(1, value[key]));
   for (const key of ['muted','saveData']) if (typeof value[key] === 'boolean') defaults[key] = value[key];
   return defaults;
 }
