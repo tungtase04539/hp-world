@@ -81,17 +81,26 @@ export async function verifyRealOptional({p,out,fixture}){
   const later=p.locator('#resident-coach [data-coach="resident.later"]:visible');
   if(await later.count())await later.first().tap();
   await close();
+  // NPC givers can publish the same point as a landmark. The point is
+  // authoritative, but its centre may be inside the NPC collision hull.
+  // Approach through a nearby free pose within the interaction radius while
+  // retaining the original point for the arrival assertion.
+  const goal=await p.evaluate(point=>{
+   const free=(x,z)=>{if(__hp.gh(x,z)<.4||__hp.footprints.blocked(x,z))return false;const q={x,z};__hp.world.resolveCollisions(q,.65);return Math.hypot(q.x-x,q.z-z)<.1;};
+   for(const radius of [3.2,2.6,2,1.4])for(let i=0;i<16;i++){const a=i*Math.PI/8,x=point.x+Math.cos(a)*radius,z=point.z+Math.sin(a)*radius;if(free(x,z))return {x,z};}
+   return point;
+  },point);
   const before=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
   const route=await p.evaluate(async point=>{
    const rough=(await import('/js/map2/index.js')).previewRoute(point)?.points;
    const direct=Math.hypot(point.x-__hp.pState.pos.x,point.z-__hp.pState.pos.z)<120;
    return (await import('/tools/qa/tour_navigation.mjs')).planWalkingRoute(direct?[point]:[...(rough||[]).map(v=>({x:v[0],z:v[1]})),point],__hp);
-  },point);
+  },goal);
   let stuck=0,last=Infinity;
   for(const target of route){
    for(let n=0;n<1800;n++){
     const v=await p.evaluate(t=>({dx:t.x-__hp.pState.pos.x,dz:t.z-__hp.pState.pos.z,y:__hp.camYaw()}),target);
-    const distance=Math.hypot(v.dx,v.dz),final=Math.hypot(target.x-point.x,target.z-point.z)<3;
+    const distance=Math.hypot(v.dx,v.dz),final=Math.hypot(target.x-goal.x,target.z-goal.z)<3;
     if(distance<(final?1.7:.45))break;
     stuck=Math.abs(last-distance)<.04?stuck+1:0;last=distance;
     if(stuck>32){if(attempt<6)return walk(point,attempt+1);throw Error('Touch route stuck '+JSON.stringify({point,target,v}));}
