@@ -6,9 +6,17 @@ const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'C:/Users/Admin/hp-world-w
 const read=file=>JSON.parse(fs.readFileSync(path.join(out,file),'utf8'));
 const results=[];
 const check=(name,fn)=>{try{results.push({name,status:'PASS',details:fn()});}catch(e){results.push({name,status:'FAIL',error:e.message});}};
+check('both site builds, complete assets and production-image source match',()=>{
+ const builds=read('build/build-ov8a2.json');assert.deepEqual(builds.map(b=>b.project),['phocang','haiphong3d']);
+ assert.equal(builds[0].sha,builds[1].sha);
+ for(const site of ['phocang','haiphong3d']){const scan=read('scan-'+site+'.json');assert.equal(scan.sha,builds[0].sha);assert.deepEqual(scan.missing,[]);assert.deepEqual(scan.failed,[]);assert.equal(scan.deferred.length,0);}
+ const source=read('product-equivalence.json');assert.deepEqual(source.mismatches,[]);assert.deepEqual(source.changedProductFilesSincePagesBuild,[]);
+ return {sha:builds[0].sha,image:source.imageId,files:Object.keys(source.sourceFiles).length};
+});
 check('phone full TOUR, queue101, reconnect, restart and durable stamps',()=>{
  const compose=read('phone/compose-result.json');
  assert.equal(compose.checks.finalTourProgressSurvivesRestart,true);
+ assert.ok(read('phone/browser.json').some(c=>c.bareUrl?.online&&c.bareUrl.defaultServer==='wss://play.phocang.app'));
  return certifyTour({device:'phone',tour:read('phone/real-online-phone.json'),progress:read('phone/progress-after-restart.json'),compose,browser:read('phone/browser.json')});
 });
 check('talent immediate choose/learn/respec with real touch',()=>{
@@ -42,6 +50,9 @@ for(const mode of ['phone','talents','places','content'])check(mode+' Compose cl
 });
 check('all automated gates',()=>{
  const e=read('gates/results.json');assert.equal(e.length,14);for(const r of e)assert.equal(r.exit,0,r.name);return e.map(r=>({name:r.name,exit:r.exit}));
+});
+check('owned local resources cleaned',()=>{
+ const e=read('cleanup-final.json');assert.deepEqual(e.listeners,[]);assert.deepEqual(e.containers,[]);assert.deepEqual(e.remainingOwnedProcesses,[]);assert.equal(e.verified,true);return e;
 });
 const result={at:new Date().toISOString(),scope:'OV8-A2 local phone/content certification; other assigned sections have separate verdicts',results,status:results.every(r=>r.status==='PASS')?'GO-ONLINE':'NO-GO-ONLINE'};
 fs.writeFileSync(path.join(out,'certification.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));process.exitCode=result.status==='GO-ONLINE'?0:1;
