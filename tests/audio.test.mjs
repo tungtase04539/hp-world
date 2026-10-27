@@ -32,6 +32,39 @@ test('production origins cannot enable internal pilot', () => {
 class Param { constructor(){this.value=1;} setTargetAtTime(v){this.value=v;} }
 const node = () => ({gain:new Param(),connect(){},disconnect(){}});
 const context = () => ({sampleRate:48000,currentTime:0,createGain:node});
+
+test('mic ducking without NPC speech is safe and preserves per-bus volume', () => {
+  const mixer=new FileAudio(context(),node(),0,{clock:()=>100});
+  mixer.setSettings({master:.5,music:.8,ambience:0});
+  mixer.setDucking(true);assert.doesNotThrow(()=>mixer.update({hour:12}));
+  assert.ok(Math.abs(mixer.buses.music.gain.value-.28)<1e-9);
+  assert.equal(mixer.buses.voice.gain.value,1); // Master belongs to shared output.
+  mixer.setDucking(false);mixer.update({hour:12});assert.equal(mixer.buses.music.gain.value,.8);
+  mixer.setSettings({muted:true});mixer.update({});
+  assert.ok(Object.values(mixer.buses).every(bus=>bus.gain.value===0));mixer.dispose();
+});
+
+test('category kill switches cannot authorize unapproved categories or fetch disabled SFX', async () => {
+  const saved=catalog.enabledKinds,savedApproved=catalog.approvedKinds;let calls=0;
+  try {
+    catalog.enabledKinds=['voice'];
+    const mixer=new FileAudio(context(),node(),0,{fetch:async()=>{calls++;throw Error('disabled');}});
+    assert.equal(await mixer.effect('ui.button'),true);assert.equal(calls,0);assert.equal(productionEnabled('music'),false);mixer.dispose();
+    catalog.approvedKinds=['voice'];catalog.enabledKinds=['music'];assert.equal(productionEnabled('music'),false);
+  } finally {catalog.enabledKinds=saved;catalog.approvedKinds=savedApproved;}
+});
+
+test('visibility clears buffers, stops sources and resumes only the context', () => {
+  const original=globalThis.document;let hidden=true,stopped=0,suspended=0,resumed=0;
+  globalThis.document={get hidden(){return hidden;},addEventListener(){},removeEventListener(){}};
+  try {
+    const ctx={...context(),suspend:()=>{suspended++;return Promise.resolve();},resume:()=>{resumed++;return Promise.resolve();}};
+    const mixer=new FileAudio(ctx,node(),0);mixer.cache.set('x',{});mixer.pcm=10;
+    const src={stop(){stopped++;},onended(){mixer.sources.delete(src);}};mixer.sources.add(src);
+    mixer.visibility();assert.equal(mixer.pcm,0);assert.equal(mixer.sources.size,0);assert.equal(stopped,1);assert.equal(suspended,1);
+    hidden=false;mixer.visibility();assert.equal(resumed,1);mixer.dispose();
+  } finally {globalThis.document=original;}
+});
 test('HTTP failure backs off, in-flight loads deduplicate and memory stays bounded', async () => {
   let calls=0, release;
   const mixer = new FileAudio(context(),node(),0,{ clock:()=>10, fetch:()=> {calls++;return new Promise(r=>release=r);} });

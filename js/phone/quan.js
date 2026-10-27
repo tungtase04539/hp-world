@@ -1,6 +1,7 @@
 import {placeById} from '../shared/interior.js';
 import * as THREE from 'three';
 import {DISHES,dish,cookingPreview,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../shared/quan.js';
+import {event as audioEvent} from '../audio.js';
 import {settleQuanRequest} from './quan_pending.js';
 const KEY='hp3d.quan.solo.v1';
 const visuals=new WeakMap();
@@ -100,7 +101,7 @@ export function createQuanApp(){
    if(!r.ok){if(b.kind==='npc'&&r.error==='daily_cap'&&ctx.game?.tourQuest==='story.5.2'){ctx.game.tourQuanCapped=true;window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{capped:true}}));}render();notify(message(r.error));return;}
    if(b.kind==='open')document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:'cho_sat'}}));
    if(b.kind==='open')ctx.game?.resident?.signal('quan:opened');
-   if(b.kind==='cook'){if(ctx.game?.tourQuest==='story.5.2')ctx.game.tourSaleReadyAt=Date.now()+30000;ctx.game?.resident?.signal('quan:cooked');}
+   if(b.kind==='cook'){void audioEvent('quest.complete');if(ctx.game?.tourQuest==='story.5.2')ctx.game.tourSaleReadyAt=Date.now()+30000;ctx.game?.resident?.signal('quan:cooked');}
    if(b.kind==='ingredients'&&b.quantity>=5)window.dispatchEvent(new CustomEvent('hp3d:quan:ingredients',{detail:{quantity:b.quantity}}));if(b.kind==='npc')window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{}}));if(b.kind==='eat')ctx.game?.completeFood?.();await refresh();
   }
   async function act(kind,args={}){

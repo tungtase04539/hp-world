@@ -24,6 +24,7 @@ globalThis.addEventListener('hp-audio-ready', () => {
   for (const key of Object.keys(names)) {
     const row = document.createElement('label'), name = document.createElement('span'), input = document.createElement('input');
     row.style.cssText='display:flex;align-items:center;gap:8px;justify-content:space-between';
+    input.dataset.audio=key;
     input.type = key === 'saveData' || key === 'muted' ? 'checkbox' : 'range';
     if (key === 'saveData' || key === 'muted') input.checked=settings[key]; else { input.min=0; input.max=1; input.step=.05; input.value=settings[key]; }
     input.addEventListener('input', () => audioSettings({ [key]: key === 'saveData' || key === 'muted' ? input.checked : +input.value }));
@@ -33,3 +34,9 @@ globalThis.addEventListener('hp-audio-ready', () => {
   onLangChange(translate); translate(); document.body.append(panel);
 });
 globalThis.addEventListener('hp-subtitle', e => { cue=e.detail; renderCue(); });
+globalThis.addEventListener('hp-audio-settings', e => {
+  for(const input of document.querySelectorAll('[data-audio]')){
+    const value=e.detail?.[input.dataset.audio];
+    if(input.type==='checkbox')input.checked=!!value;else input.value=value;
+  }
+});

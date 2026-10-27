@@ -2,17 +2,21 @@ import { FileAudio, pilotEnabled, productionEnabled } from './audio_files.js';
 let fileAudio = null, fileTier = 1, effectBus = null, ambienceBus = null;
 let captureOutput = null;
 let externalDucking = false;
+const duckSources = new Set();
 export function configureFiles(tier) { fileTier = tier; }
 export function fileStats() { return fileAudio?.stats() || { enabled: false }; }
 export function audioSettings(patch) {
   if (patch) {
     fileAudio?.setSettings(patch);
     if (fileAudio && Object.prototype.hasOwnProperty.call(patch, 'muted')) muted = !!fileAudio.settings.muted;
-    if (master && fileAudio) master.gain.value = muted || interiorMode ? 0 : .55 * fileAudio.settings.master;
+    if (master && fileAudio) master.gain.value = muted ? 0 : .55 * fileAudio.settings.master;
+    const button=globalThis.document?.getElementById('btnSound');
+    if(button){button.textContent=muted?'🔇':'🔊';button.setAttribute('aria-pressed',String(muted));}
+    globalThis.dispatchEvent?.(new CustomEvent('hp-audio-settings',{detail:{...fileAudio?.settings}}));
   }
   return fileAudio ? { ...fileAudio.settings } : null;
 }
-export function setDucking(active) { externalDucking = !!active; fileAudio?.setDucking(externalDucking); }
+export function setDucking(active, source = 'voice') { if(active)duckSources.add(source);else duckSources.delete(source); externalDucking=duckSources.size>0; fileAudio?.setDucking(externalDucking); }
 globalThis.addEventListener?.('hp:voice-speaking', event => setDucking(event.detail === true));
 export function say(query, position, speaker, priority) { return fileAudio?.say(query, position, speaker, priority); }
 export function event(name, position) { return fileAudio?.effect(name, position); }
@@ -48,9 +52,9 @@ let engOsc = null, engOsc2 = null, engGain = null, engFilter = null;
 let muted = false, interiorMode = false;
 let indoorSource=null,indoorGain=null;
 export function setInterior(active){
- interiorMode=!!active;if(master)master.gain.setTargetAtTime(muted||interiorMode?0:.55*(fileAudio?.settings.master??1),ctx.currentTime,.06);
+ interiorMode=!!active;if(master)master.gain.setTargetAtTime(muted?0:.55*(fileAudio?.settings.master??1),ctx.currentTime,.06);
  if(indoorSource){indoorSource.stop();indoorSource.disconnect();indoorSource=null;indoorGain.disconnect();indoorGain=null;}
- if(interiorMode&&ctx&&(!fileAudio||productionEnabled('ambience'))){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(Math.random()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=muted?0:.035*(fileAudio?.settings.ambience??1);indoorSource.connect(indoorGain);indoorGain.connect(ctx.destination);indoorSource.start();}
+ if(interiorMode&&ctx&&(!fileAudio||productionEnabled('ambience'))){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(Math.random()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=muted?0:.035*(fileAudio?.settings.ambience??1);indoorSource.connect(indoorGain);indoorGain.connect(master);indoorSource.start();}
 }
 let started = false;
 let rainGain = null, weatherWindGain = null;
@@ -76,7 +80,7 @@ function makeNoise(seconds, brown) {
 function loopSrc(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
 
 export function initAudio() {
-  if (started) { ctx?.resume?.().catch(() => {}); return; }
+  if (started) { ctx?.resume?.().catch(() => {}); fileAudio?.unlock(); return; }
   started = true;
   try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; started = false; return; }
   master = ctx.createGain();
@@ -90,6 +94,7 @@ export function initAudio() {
     }
     captureOutput = limiter || master;
     fileAudio = new FileAudio(ctx, master, fileTier);
+    fileAudio.unlock();
     fileAudio.setDucking(externalDucking);
     muted = fileAudio.settings.muted;
     master.gain.value = muted ? 0 : .55 * fileAudio.settings.master;
@@ -166,7 +171,7 @@ export function setMuted(m) {
   muted = m;
   if(indoorGain)indoorGain.gain.value=m?0:.035*(fileAudio?.settings.ambience??1);
   fileAudio?.setSettings({ muted: !!m });
-  if (master) master.gain.value = m || interiorMode ? 0 : 0.55 * (fileAudio?.settings.master ?? 1);
+  audioSettings({muted:!!m});
 }
 export function isMuted() { return muted; }
 // Original club concert phrase, aligned to server UTC beats. Reuses the master
@@ -242,7 +247,7 @@ export function updateAudio(dt, env) {
     effectBus.gain.value = productionEnabled('sfx') ? fileAudio.settings.sfx : 0;
     ambienceBus.gain.value = productionEnabled('ambience') ? fileAudio.settings.ambience : 0;
     // Keep the procedural bed until each corresponding file actually starts.
-    musicGain.gain.value = productionEnabled('music') && !fileAudio.decks.length ? .075 * fileAudio.settings.music * fileAudio.settings.master * (fileAudio.speaking || fileAudio.ducking ? .35 : 1) : 0;
+    musicGain.gain.value = productionEnabled('music') && !fileAudio.decks.length ? .075 * fileAudio.settings.music * (fileAudio.speaking || fileAudio.ducking ? .35 : 1) : 0;
   }
   if (muted) return;
   const k = Math.min(1, dt * 2);

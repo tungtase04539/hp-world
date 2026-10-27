@@ -8,6 +8,7 @@ import { cdeImage } from '../ui/cde_art.js';
 import { callNearbyMoto } from './moto.js';
 import { loadTimeMode, saveTimeMode } from '../game_time.js';
 import {experienceSpots,experienceTried,experienceOptions,setExperienceOption} from '../discover.js';
+import {audioSettings,setDucking} from '../audio.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -22,7 +23,17 @@ const tr = (ctx,vi,en) => ctx.lang==='en' ? en : vi;
 let callHistory=[];
 let stopSettingsMic=()=>{};
 function settingsApp(host,ctx) {
+  const mix=audioSettings();
   host.replaceChildren();add(host,'h2',ctx.lang==='en'?'Phone settings':'Cài đặt điện thoại');
+  if(mix){
+    add(host,'h3',tr(ctx,'Âm thanh','Audio'));
+    for(const [key,vi,en] of [['master','Tổng','Master'],['music','Nhạc','Music'],['sfx','Hiệu ứng','Effects'],['voice','Giọng','Voice'],['ambience','Môi trường','Environment'],['muted','Tắt tiếng','Mute']]){
+      const row=add(host,'label',tr(ctx,vi,en),'pc-field'),input=add(row,'input');input.dataset.audio=key;
+      input.type=key==='muted'?'checkbox':'range';
+      if(key==='muted')input.checked=mix[key];else{input.min=0;input.max=1;input.step=.05;input.value=mix[key];}
+      input.oninput=()=>audioSettings({[key]:key==='muted'?input.checked:+input.value});
+    }
+  }
   const timeLabel=add(host,'label',ctx.lang==='en'?'Time mode / Chế độ giờ':'Chế độ giờ / Time mode','pc-field');
   const timeSelect=add(timeLabel,'select',null,'pc-input');
   for(const [value,vi,en] of [['vietnam','Giờ Việt Nam','Vietnam time'],['fast','Giờ game tăng tốc','Fast game time']]){
@@ -40,8 +51,8 @@ function settingsApp(host,ctx) {
   const mic=button(host,ctx.lang==='en'?'Hold to test mic':'Giữ để thử mic',()=>{});
   const status=add(host,'p',ctx.lang==='en'?'Local mic test; audio is not sent.':'Chỉ thử tại máy; âm thanh không được gửi.','phoneMuted');
   let held=false,stream;
-  stopSettingsMic=()=>{held=false;stream?.getTracks().forEach(t=>t.stop());stream=null;mic.removeAttribute('aria-pressed');};
-  mic.onpointerdown=async e=>{e.preventDefault();held=true;try{mic.setPointerCapture(e.pointerId);stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!held){stopSettingsMic();return;}mic.setAttribute('aria-pressed','true');status.textContent=ctx.lang==='en'?'Mic active (local only)':'Mic đang mở (chỉ tại máy)';}catch{stopSettingsMic();status.textContent=ctx.lang==='en'?'Microphone unavailable':'Không mở được mic';}};
+  stopSettingsMic=()=>{held=false;stream?.getTracks().forEach(t=>t.stop());stream=null;setDucking(false,'mic-test');mic.removeAttribute('aria-pressed');};
+  mic.onpointerdown=async e=>{e.preventDefault();held=true;try{mic.setPointerCapture(e.pointerId);stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!held){stopSettingsMic();return;}setDucking(true,'mic-test');mic.setAttribute('aria-pressed','true');status.textContent=ctx.lang==='en'?'Mic active (local only)':'Mic đang mở (chỉ tại máy)';}catch{stopSettingsMic();status.textContent=ctx.lang==='en'?'Microphone unavailable':'Không mở được mic';}};
   for(const event of ['pointerup','pointercancel','lostpointercapture'])mic.addEventListener(event,stopSettingsMic);
 }
 function knownNPCs(game) {

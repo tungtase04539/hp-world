@@ -1,6 +1,8 @@
 // Existing and later gameplay modules share these hooks; no simulated job progress.
 import { on } from './gamehooks.js';
 import * as audio from './audio.js';
+// Existing catalog cues accompany successful player actions; no new recordings.
+globalThis.addEventListener?.('hp3d:stamp-added',()=>audio.event('ui.map.marker'));
 on('audioEvent', ({ event, position, ideaId, speaker, priority = 1 } = {}) => {
   if (event) audio.event(event,position);
   if (ideaId) audio.narrative(ideaId,position,speaker,priority);

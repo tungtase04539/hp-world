@@ -59,6 +59,7 @@ const dlg = {
 export function isDialogueOpen() { return dlg.open; }
 
 export function startDialogue(npc, onEnd) {
+  audio.setDucking(true,'dialogue');
   dlg.npc = npc; dlg.idx = 0; dlg.onEnd = onEnd || null;
   dlg.lines = [everydayTalk(npc.data.talkRole ?? npc.data.id, npc.data.id, { sameCohort:npc.data.sameCohort === true }), ...npc.data.lines];
   showLine();
@@ -82,6 +83,7 @@ export function advanceDialogue() {
   dlg.idx++;
   if (dlg.idx >= dlg.lines.length) {
     document.getElementById('dialogue').classList.add('hidden');
+    audio.setDucking(false,'dialogue');
     audio.stopSpeech();
     const npc = dlg.npc, end = dlg.onEnd;
     dlg.npc = null; dlg.onEnd = null; dlg.lines = [];

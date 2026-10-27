@@ -19445,7 +19445,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   function placeGLB({ url, name, x, z, rot = 0, size = 26, bySide = 'max', sink = 0.55, preload = false, radius, fit = null, key = null }) {
     if (fit) { x = fit.cx; z = fit.cz; }
     if (lmReplaced(url)) return;   // (registerModel cũng chặn — ở đây để khỏi dựng closure)
-    if (world.lechanGLB) registerModel({
+    registerModel({
       url, name, x, z, preload, radius,
       place: (m) => {
         m.updateMatrixWorld(true);
