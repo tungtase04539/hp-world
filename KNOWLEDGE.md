@@ -1326,6 +1326,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     26/10 ~06h20 VN: CẢ 9 tài khoản Codex trong 9Router bị thu hồi token (401 "Encountered invalidated oauth token", token còn hạn tới 4/11, không phải hết hạn/refresh) ⇒ tác tử cx kẹt
     "Reconnecting 5/5" ~25 phút/lượt. /api/hp/quota khi đó trả testStatus 'unavailable' + session/weekly null — cx_quota cũ coi là khoẻ 100% (pacer đẩy trần 12). Sửa: coi 'unavailable'/không có số là lỗi;
     lanes.json cx_off=true tắt hẳn làn cx (oa_codex_retry). Lượt cx đang kẹt: taskkill cây tác tử → wrapper tự chạy tiếp trên làn chính thức. Bật lại: chủ dự án đăng nhập lại tài khoản trong 9Router rồi cx_off=false.
+    27/10: testStatus 'unavailable' của 9Router cũng xuất hiện khi tài khoản CHẠM TRẦN 5h (429 usage limit) và KHÔNG tự xoá sau khi khung 5h reset (bộ chọn tài khoản 9Router chỉ lọc theo modelLock nên vẫn dùng lại) ⇒ cx_quota chỉ coi 'unavailable' là lỗi khi KHÔNG có số liệu hạn mức.
     cx_pacer: chế độ đẩy (tuần còn > dự trữ 20%) dùng cap_5h = Σ%5h còn / 25 (trước /40); dưới dự trữ vẫn /40. Lượt cx chạm trần 5h giữa chừng → 9Router đổi tài khoản / oa_codex_retry chạy tiếp.
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
