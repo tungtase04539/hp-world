@@ -18,7 +18,7 @@ for(const [site,originalPort,mobile] of cases){
  if(fixture){const auth=fixture.tokens[mobile?1:0];storage['hp3d.mp.v1']=JSON.stringify({[fixture.game]:{refreshToken:auth.refreshToken,account:auth.account}});storage['phocang.identity.v1']=JSON.stringify({access_token:auth.fixtureIdentityToken,refresh_token:'fixture-only',token_type:'bearer',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,user:{id:auth.account.id,aud:'authenticated',role:'authenticated',is_anonymous:false,app_metadata:{provider:'google',providers:['google']},user_metadata:{}}});}
  const shot=async name=>{const file=`${label}-${name}.png`;await g.pg.screenshot({path:path.join(out,file)});row.screens.push(file);save();};
  try{
-  g=await openGame({port,quality:row.quality,mobile,viewport:mobile?{width:390,height:844}:{width:1366,height:768},extra:'&assetsrc=pages&server='+encodeURIComponent(fixture?.game||'off'),initialStorage:storage,blockServiceWorkers:true,beforeNavigate:async pg=>{
+  g=await openGame({port,quality:row.quality,mobile,viewport:mobile?{width:390,height:844}:{width:1366,height:768},software:process.env.FIN_ASSETS_SOFTWARE==='1',extra:'&assetsrc=pages&server='+encodeURIComponent(fixture?.game||'off'),initialStorage:storage,blockServiceWorkers:true,beforeNavigate:async pg=>{
    browser=pg.context().browser();
    pg.context().on('response',r=>{const u=new URL(r.url());if(/^https?:$/.test(u.protocol))row.http.push({path:u.pathname,host:u.host,status:r.status()});});
    pg.context().on('requestfailed',r=>{const u=new URL(r.url());row.requestFailures.push({path:u.pathname,error:r.failure()?.errorText});});

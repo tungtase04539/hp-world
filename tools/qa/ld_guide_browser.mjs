@@ -19,7 +19,7 @@ try{
     await delay(200);
   }
   assert.ok(ready,'guide server did not start');
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu',...gpuChromeArgs()]});
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:process.env.HPW_GUIDE_SOFTWARE==='1'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--use-angle=d3d11','--enable-gpu',...gpuChromeArgs()]});
   const viewports=process.env.HPW_GUIDE_ALL_VIEWPORTS==='1'?[[1366,768,false],[390,844,true],[360,740,true],[844,390,true],[740,360,true]]:[[1366,768,false],[390,844,true]];
   for(const [width,height,mobile] of viewports)for(const lang of ['vi','en']){
     const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
