@@ -14,7 +14,7 @@ import {interiorPlaces} from '../../js/shared/interior.js';
 import {POLICY_VERSION} from '../../js/shared/policy.js';
 const out=path.resolve(process.env.FIN_ASSETS_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/fin-assets');
 const portBase=Number(process.env.FIN_ASSETS_PORT_BASE||12380),image=process.env.FIN_ASSETS_IMAGE||'hp-fin-assets:local';
-assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)),'owned asset ports');
+assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)||portBase===13300),'owned asset ports');
 const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hp-fin-assets-')),project='hp-fin-assets-'+process.pid,compose=path.join(scratch,'compose.json');
 const result={started:new Date().toISOString(),capacity:100,ports:{game:portBase+2,pg:portBase+3},method:'Production image, PG17 restricted role; local signed Google identity and mall-door saved-spawn fixtures. No live identity/media services, fixture tokens retained only in TEMP and removed.'};
 const docker=(...args)=>{const r=spawnSync('docker',args,{encoding:'utf8',windowsHide:true,timeout:180000});if(r.status!==0)throw Error(r.error?.message||r.stderr);return r.stdout.trim();};

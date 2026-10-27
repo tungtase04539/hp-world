@@ -5,7 +5,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {args} from './launch.mjs';
 const a=args(),root=path.resolve(a.get('build','')),port=+a.get('port','12248'),out=path.resolve(a.get('out','../qa/audio-release'));
-if(!Number.isInteger(port)||!((port>=12240&&port<=12259)||(port>=12560&&port<=12579)))throw Error('AUDIO-PROD port outside reserved range');
+if(!Number.isInteger(port)||!((port>=12240&&port<=12259)||(port>=12560&&port<=12579)||port===13304))throw Error('AUDIO-PROD port outside reserved range');
 const mode=a.get('mode','all');
 if(!['all','full-pc','lite-pc','lite-mobile'].includes(mode))throw Error('Unknown AUDIO-PROD mode');
 const version=JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8'));

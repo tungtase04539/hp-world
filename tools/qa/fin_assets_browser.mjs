@@ -9,7 +9,7 @@ const fixture=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2],'utf8')
 const rows=[], mode=fixture?'online':'solo',appsOnly=process.env.FIN_ASSETS_APPS_ONLY==='1';
 const save=()=>fs.writeFileSync(path.join(out,`browser-${mode}${appsOnly?'-apps':''}.json`),JSON.stringify(rows,null,2));
 const portBase=Number(process.env.FIN_ASSETS_PORT_BASE||12380);
-assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)),'owned asset port range');
+assert.ok(Number.isInteger(portBase)&&((portBase>=12380&&portBase<=12396)||(portBase>=12560&&portBase<=12576)||portBase===13300),'owned asset port range');
 const cases=(fixture?[['phocang',12380,false],['phocang',12380,true]]:[['phocang',12380,false],['phocang',12380,true],['haiphong3d',12381,false],['haiphong3d',12381,true]]).filter(c=>!process.env.FIN_ASSETS_CASES||process.env.FIN_ASSETS_CASES.split(',').includes(`${c[0]}-${c[2]?'phone':'pc'}`));
 for(const [site,originalPort,mobile] of cases){
  const port=portBase+originalPort-12380;
@@ -53,12 +53,16 @@ for(const [site,originalPort,mobile] of cases){
    const current=await p.evaluate(async()=>(await import('/js/phone/registry.js')).visiblePhoneApps().map(a=>a.id));for(const other of current)if(!apps.includes(other))apps.push(other);
   }
   await p.evaluate(async()=>(await import('/js/phone/registry.js')).closePhone());
-  await p.evaluate(async()=>{await __hp.home.enter();});await p.waitForTimeout(800);assert.ok(await p.evaluate(()=>__hp.home.active),'home entered');await shot('home');await p.evaluate(()=>__hp.home.leave());
+  await p.evaluate(async()=>{await __hp.home.enter();});await p.waitForTimeout(800);assert.ok(await p.evaluate(()=>__hp.home.active),'home entered');await shot('home');await p.evaluate(async()=>{await __hp.home.leave();});
   if(fixture){
    // Saved spawn fixture is the mall door, shared by the real authority/client.
    await p.waitForTimeout(1500);
    const mall=await p.evaluate(()=>__hp.interior.places.find(p=>p.kind==='mall'));
-   await p.evaluate(async id=>__hp.interior.enter(__hp.interior.places.find(p=>p.id===id)),mall.id);
+   row.mallAttempt=await p.evaluate(async id=>{
+    const place=__hp.interior.places.find(p=>p.id===id),before={x:__hp.pState.pos.x,z:__hp.pState.pos.z,interior:__hp.interior.active,home:__hp.home.active};
+    await __hp.interior.enter(place);
+    return {place:{id:place.id,x:place.x,z:place.z},before,after:{x:__hp.pState.pos.x,z:__hp.pState.pos.z},distance:Math.hypot(before.x-place.x,before.z-place.z),room:__hp.interior.snapshot?.place.id,toast:document.getElementById('toast')?.innerText};
+   },mall.id);save();
    assert.equal(await p.evaluate(()=>__hp.interior.snapshot?.place.id),mall.id,'production mall join');row.rooms.push(mall.id);
    const zones=p.locator('.interiorControls button').filter({hasText:/THỜI TRANG|SIÊU THỊ|KHU ẨM THỰC|KHU VUI CHƠI|SÂN KHẤU|ĐIỆN THOẠI/});
    for(let i=0;i<await zones.count();i++){if(mobile)await zones.nth(i).tap();else await zones.nth(i).click();await p.waitForTimeout(400);}

@@ -42,13 +42,18 @@ try{
     await meterCtx.resume();const samples=new Float32Array(meter.fftSize);let peak=0;
     const stream=new MediaStream([...tap.stream.getAudioTracks(),...video.getVideoTracks()]);
     const chunks=[],rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:400000});
-    rec.ondataavailable=e=>chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);rec.start();
-    try{for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,100));meter.getFloatTimeDomainData(samples);for(const n of samples)peak=Math.max(peak,Math.abs(n));}rec.stop();await stopped;
+    rec.ondataavailable=e=>chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);rec.start(250);
+    // Wait for actual encoder output, bounded to ten seconds. A busy headless
+    // renderer can start its first video keyframe after the old fixed 3s stop.
+    try{for(let i=0;i<100;i++){await new Promise(r=>setTimeout(r,100));meter.getFloatTimeDomainData(samples);for(const n of samples)peak=Math.max(peak,Math.abs(n));if(i>=29&&chunks.some(chunk=>chunk.size>1024))break;}rec.stop();await stopped;
       const blob=new Blob(chunks,{type:rec.mimeType});
       return {peak,bytes:Array.from(new Uint8Array(await blob.arrayBuffer())),mimeType:rec.mimeType};
     }finally{source.disconnect();await meterCtx.close();video.getTracks().forEach(t=>t.stop());tap.stop();}
   });
   assert.ok(recorded.peak>.0001,'mixed output has audible samples');
+  // Keep the original bytes even when strict WebM/Opus validation fails.
+  fs.writeFileSync(out+'/playback.webm',Buffer.from(recorded.bytes));
+  result.peak=recorded.peak;result.recording={bytes:recorded.bytes.length,mimeType:recorded.mimeType,validated:false};
   const recording=recordingBytes(recorded);
   fs.writeFileSync(out+'/playback.webm',recording);result.peak=recorded.peak;
   result.recording={bytes:recording.length,mimeType:recorded.mimeType,container:'WebM/Opus',validated:true};
