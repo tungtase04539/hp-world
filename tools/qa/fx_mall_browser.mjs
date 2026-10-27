@@ -14,10 +14,20 @@ const record=async(label,p)=>{result.checks.push({label,at:new Date().toISOStrin
 const shot=async(label,p)=>{const name=label+'.png';await p.screenshot({path:path.join(out,name)});result.screens.push(name);save();};
 function storage(auth){return {'hp3d.coach.enabled':'false','hp3d.lang':'vi','hp3d.mp.v1':JSON.stringify({[fixture.game]:{refreshToken:auth.refreshToken,account:auth.account}}),'phocang.identity.v1':JSON.stringify({access_token:auth.fixtureIdentityToken,refresh_token:'fixture-only',token_type:'bearer',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,user:{id:auth.account.id,aud:'authenticated',role:'authenticated',is_anonymous:false,app_metadata:{provider:'google',providers:['google']},user_metadata:{}}})};}
 function observe(p,index){p.on('pageerror',e=>{result.pageErrors.push({client:index,error:e.message});save();});p.on('response',async r=>{const u=new URL(r.url());if(u.pathname==='/v1/interiors'||r.status()>=400){const entry={client:index,path:u.pathname,status:r.status()};if(u.pathname==='/v1/interiors'){entry.action=r.request().postDataJSON()?.action;entry.body=await r.json().catch(()=>null);}result.http.push(entry);save();}});}
-async function ready(p){await p.waitForFunction(()=>window.__hp?.home&&__hp.interior&&__hp.net?.status().conn==='live',null,{timeout:90000});await p.addLocatorHandler(p.locator('#rotateHint:visible'),()=>p.locator('#rotateDismiss').click());await p.addLocatorHandler(p.locator('#demoFeedbackDialog[open]'),()=>p.evaluate(()=>document.getElementById('demoFeedbackDialog')?.close()));await p.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/phone/registry.js')).closePhone();(await import('/js/ui.js')).closeDialogue();});}
+async function ready(p){await p.waitForFunction(()=>window.__hp?.home&&__hp.interior&&__hp.net?.status().conn==='live',null,{timeout:90000});await p.addLocatorHandler(p.locator('#rotateHint:visible'),()=>p.locator('#rotateDismiss').click());await p.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/phone/registry.js')).closePhone();(await import('/js/ui.js')).closeDialogue();});}
+async function dismissTravelFeedback(p){
+ // Consent can arrive after ready(). Playwright locator handlers do not run
+ // before keyboard.down(), so explicitly use the ordinary Close/Skip control.
+ const dialog=p.locator('#demoFeedbackDialog[open]');
+ if(await dialog.isVisible()){
+  await dialog.getByRole('button',{name:/^(Đóng|Close|Bỏ qua|Skip)$/}).first().click();
+  await record('closed feedback dialog through UI before keyboard travel',p);
+ }
+}
 async function walk(p,target){
  const start=Date.now();
  for(let attempt=0;attempt<8;attempt++){
+  await dismissTravelFeedback(p);
   const current=await p.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));if(Math.hypot(target.x-current.x,target.z-current.z)<3.2)return;
   const rough=await p.evaluate(async point=>{const s=__hp.pState.pos,route=Math.hypot(s.x-point.x,s.z-point.z)>120?(await import('/js/map2/index.js')).previewRoute(point)?.points:[];return [...(route||[]).map(v=>({x:v[0],z:v[1]})),point];},target);
   const points=await p.evaluate(({rough,source})=>(0,eval)('('+source+')')(rough,__hp),{rough,source:planWalkingRoute.toString()});
@@ -25,6 +35,7 @@ async function walk(p,target){
   let blocked=false;
   for(const point of points){let stale=0,best=Infinity;
    for(let n=0;n<1000;n++){
+    await dismissTravelFeedback(p);
     const v=await p.evaluate(t=>{const s=__hp.pState.pos;return {dx:t.x-s.x,dz:t.z-s.z,yaw:__hp.camYaw()};},point),d=Math.hypot(v.dx,v.dz);if(d<1.3)break;
     if(d<best-.12){best=d;stale=0;}else if(++stale>20){blocked=true;break;}
     const f=-Math.sin(v.yaw)*v.dx-Math.cos(v.yaw)*v.dz,r=Math.cos(v.yaw)*v.dx-Math.sin(v.yaw)*v.dz,keys=[];
