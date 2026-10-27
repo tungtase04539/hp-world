@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { settingsFrom, musicFor, SpeechPolicy, BUDGETS } from '../js/audio_policy.js';
-import { FileAudio, pilotEnabled } from '../js/audio_files.js';
+import { FileAudio, pilotEnabled, productionEnabled } from '../js/audio_files.js';
 import { catalog } from '../js/audio_catalog.js';
 import { createHash } from 'node:crypto';
 test('hour boundaries and task/weather precedence', () => {
@@ -10,9 +10,9 @@ test('hour boundaries and task/weather precedence', () => {
   assert.equal(musicFor({rain:1,fog:1}), 'music-rain');
   assert.equal(musicFor({fog:1}), 'music-mist');
 });
-test('settings reject invalid values and clamp each independent bus', () => {
+test('settings reject invalid values and clamp the master and independent buses', () => {
   assert.equal(settingsFrom(null).voice,1);
-  assert.deepEqual(settingsFrom({music:-1,voice:NaN,sfx:2,muted:'false'}), {music:0,voice:1,sfx:1,ambience:.6,muted:false,saveData:false});
+  assert.deepEqual(settingsFrom({master:-1,music:-1,voice:NaN,sfx:2,muted:'false'}), {master:0,music:0,voice:1,sfx:1,ambience:.6,muted:false,saveData:false});
 });
 test('street cooldown, priority protection, no immediately repeated variant', () => {
   const p = new SpeechPolicy(() => 0), pool=[{id:'a'},{id:'b'},{id:'c'}];
@@ -24,6 +24,10 @@ test('street cooldown, priority protection, no immediately repeated variant', ()
 test('production origins cannot enable internal pilot', () => {
   assert.equal(pilotEnabled({hostname:'example.com',search:'?audioPilot=1'}),false);
   assert.equal(pilotEnabled({hostname:'localhost',search:'?audioPilot=1'}),true);
+  assert.equal(productionEnabled('voice'),true);
+  assert.equal(productionEnabled('music'),true);
+  assert.equal(productionEnabled('sfx'),true);
+  assert.equal(productionEnabled('ambience'),true);
 });
 class Param { constructor(){this.value=1;} setTargetAtTime(v){this.value=v;} }
 const node = () => ({gain:new Param(),connect(){},disconnect(){}});

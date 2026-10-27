@@ -9,16 +9,16 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
   let initialized = false, rawStream = null, outboundGain = null, focused = true, voiceUntil = 0, enabling = null, defaultsApplied = false;
   let policy = {}, roster = [], stream = null, context = null, capture = null, generation = 0;
   let lastConfig = 0;
-  let proximity = false, dnd = false, held = false, automatic = false, activeCall = null, error = '', speaking = false, lastFrame = 0;
+  let proximity = false, dnd = false, held = false, automatic = false, activeCall = null, error = '', speaking = false, lastFrame = 0, ducked = false;
   const peers = new Map(), blocked = new Set(), volumes = new Map();
   const notify = () => changed(api.snapshot());
   const allowed = () => !!(policy.available !== false && policy.enabled && (policy.proximity || policy.calls));
   const tx = m => send(m);
   const config = () => { lastConfig=performance.now(); tx({ type: 'voice.config', microphone: !!stream, proximity: proximity && !!policy.proximity && !activeCall, dnd }); };
   const closePeer = id => { const p = peers.get(id); if (!p) return; peers.delete(id); p.pc?.close(); if(p.audio){p.audio.pause();p.audio.srcObject=null;} if (p.sfu) sfu?.close(id); for (const n of [p.source,p.gain,p.pan,p.analyser,p.elementSource,p.pump]) { try { n?.disconnect(); } catch {} } };
-  function silence() { held = false; speaking = false; voiceUntil = 0; if (outboundGain) outboundGain.gain.value = 0; }
+  function silence() { held = false; speaking = false; voiceUntil = 0; if (outboundGain) outboundGain.gain.value = 0; if (ducked) { ducked = false; globalThis.dispatchEvent?.(new CustomEvent('hp:voice-speaking', { detail: false })); } }
   function stop() { const hadMicrophone = !!stream; generation++; sfu?.stop(); sfu = null; silence(); for (const id of [...peers.keys()]) closePeer(id); for (const t of [...(stream?.getTracks() || []), ...(rawStream?.getTracks() || [])]) t.stop(); stream = rawStream = null; outboundGain = null; capture?.disconnect(); capture = null; context?.close().catch(() => {}); context = null; roster = []; activeCall = null; if (hadMicrophone) config(); notify(); }
-  function gate() { const enabled = allowed() && !!stream && focused && (!activeCall || activeCall.action === 'accepted') && (held || (automatic && performance.now() < voiceUntil)); if (outboundGain) outboundGain.gain.value = enabled ? 1 : 0; speaking = enabled && rms(capture?.meter) > .015; notify(); }
+  function gate() { const enabled = allowed() && !!stream && focused && (!activeCall || activeCall.action === 'accepted') && (held || (automatic && performance.now() < voiceUntil)); if (outboundGain) outboundGain.gain.value = enabled ? 1 : 0; speaking = enabled && rms(capture?.meter) > .015; if (speaking !== ducked) { ducked = speaking; globalThis.dispatchEvent?.(new CustomEvent('hp:voice-speaking', { detail: ducked })); } notify(); }
   async function enable() {
     if(enabling)return enabling;
     enabling=enableMicrophone().finally(()=>{enabling=null;});
@@ -122,7 +122,9 @@ export function createVoice({ send, changed = () => {}, nameOf = id => '#' + id,
       const l = context.listener; l.setPosition(position.x||0,position.y||0,position.z||0); l.setOrientation(-Math.sin(yaw),0,-Math.cos(yaw),0,1,0);
       if (rms(capture?.meter) > .015) voiceUntil = performance.now() + 180;
       gate();
-      for (const p of peers.values()) { if (!p.pan) continue; const r = p.row; const call = r.kind === 'call'||r.kind === 'club'; p.pan.setPosition(call ? position.x||0 : r.x||0, call ? position.y||0 : r.y||0, call ? position.z||0 : r.z||0); p.gain.gain.value = volumes.get(p.id) ?? 1; p.talking = rms(p.analyser) > .015; }
+      let remoteTalking = false;
+      for (const p of peers.values()) { if (!p.pan) continue; const r = p.row; const call = r.kind === 'call'||r.kind === 'club'; p.pan.setPosition(call ? position.x||0 : r.x||0, call ? position.y||0 : r.y||0, call ? position.z||0 : r.z||0); p.gain.gain.value = volumes.get(p.id) ?? 1; p.talking = rms(p.analyser) > .015; remoteTalking ||= p.talking; }
+      if (!speaking && remoteTalking !== ducked) { ducked = remoteTalking; globalThis.dispatchEvent?.(new CustomEvent('hp:voice-speaking', { detail: ducked })); }
       notify();
     },
     snapshot: () => ({ policy: { ...policy }, microphone: !!stream, proximity, dnd, automatic, held, speaking, call: activeCall && { ...activeCall }, error, peers: [...peers.values()].map(p => ({ id:p.id, name:nameOf(p.id), kind:p.row.kind, talking:p.talking, volume:volumes.get(p.id)??1, state:p.pc?.connectionState || 'connecting' })) }),

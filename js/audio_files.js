@@ -5,16 +5,24 @@ import { BUDGETS, settingsFrom, musicFor, SpeechPolicy } from './audio_policy.js
 export function pilotEnabled(location = globalThis.location) {
   return !!location && ['localhost','127.0.0.1','[::1]'].includes(location.hostname) && new URLSearchParams(location.search).get('audioPilot') === '1';
 }
+// Release audio is controlled by the checked-in catalog and owner approval,
+// independently of host name or the old localhost pilot query flag.
+export function productionEnabled(kind = null) {
+  if (catalog.production !== true) return false;
+  if (!kind) return true;
+  const enabled = Array.isArray(catalog.enabledKinds) ? catalog.enabledKinds : catalog.approvedKinds;
+  return Array.isArray(enabled) && enabled.includes(kind);
+}
 export class FileAudio {
   constructor(ctx, destination, tier = 1, options = {}) {
     this.ctx = ctx; this.tier = Math.max(0, Math.min(3, tier)); this.budget = BUDGETS[this.tier];
     // Short clips and beds can be decoded at 24 kHz on low tiers; music stays streamed.
     this.decoder = this.tier < 2 && globalThis.OfflineAudioContext ? new OfflineAudioContext(2,1,24000) : ctx;
     this.fetch = options.fetch || globalThis.fetch.bind(globalThis); this.clock = options.clock || (() => performance.now()/1000);
-    this.entries = catalog.entries; this.cache = new Map(); this.pending = new Map(); this.failed = new Map(); this.sources = new Set();
+    this.entries = catalog.entries.filter(entry => productionEnabled(entry.kind)); this.cache = new Map(); this.pending = new Map(); this.failed = new Map(); this.sources = new Set();
     this.events = []; this.bytes = 0; this.pcm = 0; this.encoded = 0; this.reserved = 0; this.generation = 0;
     this.speech = new SpeechPolicy(); this.decks = []; this.loops = new Map(); this.loopPending = new Set(); this.musicId = null; this.candidate = null;
-    this.task = false; this.hidden = false; this.destroyed = false; this.musicBusy = false; this.voiceToken = 0; this.nextStinger = 0;
+    this.task = false; this.hidden = false; this.destroyed = false; this.musicBusy = false; this.voiceToken = 0; this.nextStinger = 0; this.ducking = false;
     let stored; try { stored = JSON.parse(localStorage.getItem('hp.audio.v1')); } catch {}
     this.settings = settingsFrom(stored); this.buses = {};
     for (const kind of ['music','voice','sfx','ambience']) { const g = ctx.createGain(); g.connect(destination); this.buses[kind] = g; }
@@ -25,14 +33,14 @@ export class FileAudio {
       for (const source of this.sources) source.stop();
       this.loops.clear();
       for (const deck of this.decks) { if (this.hidden) deck.el.pause(); else deck.el.play().catch(() => {}); }
-      if (this.hidden) ctx.suspend?.(); else ctx.resume?.().catch(() => {});
+      if (this.hidden) { this.cache.clear(); this.pcm = 0; this.encoded = 0; ctx.suspend?.(); } else ctx.resume?.().catch(() => {});
     };
     globalThis.document?.addEventListener('visibilitychange', this.visibility);
   }
   log(type, data = {}) { const snapshot={...data}; if (data.position) snapshot.position={x:data.position.x,y:data.position.y || 1.5,z:data.position.z}; this.events.push({ at: this.clock(), type, ...snapshot }); if (this.events.length > 240) this.events.shift(); }
   setSettings(patch) {
     this.settings = settingsFrom({ ...this.settings, ...patch });
-    for (const kind of Object.keys(this.buses)) this.buses[kind].gain.setTargetAtTime(this.settings.muted ? 0 : this.settings[kind], this.ctx.currentTime, .08);
+    for (const kind of Object.keys(this.buses)) this.buses[kind].gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.master * this.settings[kind], this.ctx.currentTime, .08);
     for (const deck of this.decks) { if (this.settings.muted || !this.settings.music || this.hidden) deck.el.pause(); else deck.el.play().catch(() => {}); }
     try { localStorage.setItem('hp.audio.v1', JSON.stringify(this.settings)); } catch {}
   }
@@ -47,7 +55,7 @@ export class FileAudio {
     return this.pcm + this.reserved + bytes <= this.budget.pcm && this.encoded + encoded <= this.budget.cache;
   }
   async load(entry) {
-    if (this.destroyed || this.hidden || this.clock() < (this.failed.get(entry.id) || 0)) return null;
+    if (this.destroyed || this.hidden || !entry || !productionEnabled(entry.kind) || this.clock() < (this.failed.get(entry.id) || 0)) return null;
     const cached = this.cache.get(entry.id);
     if (cached) { this.cache.delete(entry.id); this.cache.set(entry.id, cached); return cached.buffer; }
     if (this.pending.has(entry.id)) return this.pending.get(entry.id).promise;
@@ -78,7 +86,7 @@ export class FileAudio {
     this.pending.set(entry.id, { promise, controller }); return promise;
   }
   playBuffer(entry, buffer, position, loop = false) {
-    if (this.hidden || this.destroyed || this.sources.size >= this.budget.sources + 2) return null;
+    if (this.hidden || this.destroyed || !productionEnabled(entry.kind) || this.sources.size >= this.budget.sources + 2) return null;
     const source = this.ctx.createBufferSource(); source.buffer = buffer; source.loop = loop;
     let output = source, panner;
     if (position) {
@@ -109,6 +117,7 @@ export class FileAudio {
     if (this.speech.active) this.speech.active.until = 0;
     globalThis.dispatchEvent?.(new CustomEvent('hp-subtitle', { detail: null }));
   }
+  setDucking(active) { this.ducking = !!active; }
   async say(query, position, speaker = 'street', priority = 0) {
     if (this.hidden || this.destroyed) return false;
     const pool = this.entries.filter(v => v.kind === 'voice' && Object.entries(query).every(([k,val]) => v[k] === val));
@@ -153,8 +162,8 @@ export class FileAudio {
   }
   update(env) {
     if (this.destroyed || this.hidden) return;
-    const now = this.clock(), t = this.ctx.currentTime, speaking = this.speaking && now < this.speaking.until;
-    this.buses.music.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.music*(speaking ? .398 : 1), t, speaking ? .1 : .8);
+    const now = this.clock(), t = this.ctx.currentTime, speaking = (this.speaking && now < this.speaking.until) || this.ducking;
+    this.buses.music.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.master * this.settings.music * (speaking ? .35 : 1), t, speaking ? .1 : .8);
     if (speaking) {
       const elapsed = now-this.speaking.start, subtitles = this.speaking.entry.subtitles;
       const cue = Object.fromEntries(['vi','en'].map(lang => [lang, subtitles[lang].find(v => elapsed >= v.start && elapsed < v.end)?.text || '']));
@@ -205,6 +214,6 @@ export class FileAudio {
     void this.load(entry).then(buffer => { if (buffer && generation === this.generation) this.playBuffer(entry, buffer); });
     this.task = false;
   }
-  stats() { return { tier: this.tier, music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
+  stats() { return { tier: this.tier, production: catalog.production === true, approvedKinds: [...(catalog.approvedKinds || [])], music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, ducking: this.ducking, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
   dispose() { this.destroyed = true; this.generation++; this.cancelSpeech(); for (const v of this.pending.values()) v.controller.abort(); for (const s of this.sources) s.stop(); for (const d of this.decks) d.cleanup(); this.decks=[]; this.cache.clear(); this.pcm=0; this.encoded=0; for (const g of Object.values(this.buses)) g.disconnect(); globalThis.document?.removeEventListener('visibilitychange',this.visibility); }
 }

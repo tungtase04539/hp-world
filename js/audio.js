@@ -1,9 +1,19 @@
-import { FileAudio, pilotEnabled } from './audio_files.js';
+import { FileAudio, pilotEnabled, productionEnabled } from './audio_files.js';
 let fileAudio = null, fileTier = 1, effectBus = null, ambienceBus = null;
 let captureOutput = null;
+let externalDucking = false;
 export function configureFiles(tier) { fileTier = tier; }
 export function fileStats() { return fileAudio?.stats() || { enabled: false }; }
-export function audioSettings(patch) { if (patch) fileAudio?.setSettings(patch); return fileAudio ? { ...fileAudio.settings } : null; }
+export function audioSettings(patch) {
+  if (patch) {
+    fileAudio?.setSettings(patch);
+    if (fileAudio && Object.prototype.hasOwnProperty.call(patch, 'muted')) muted = !!fileAudio.settings.muted;
+    if (master && fileAudio) master.gain.value = muted || interiorMode ? 0 : .55 * fileAudio.settings.master;
+  }
+  return fileAudio ? { ...fileAudio.settings } : null;
+}
+export function setDucking(active) { externalDucking = !!active; fileAudio?.setDucking(externalDucking); }
+globalThis.addEventListener?.('hp:voice-speaking', event => setDucking(event.detail === true));
 export function say(query, position, speaker, priority) { return fileAudio?.say(query, position, speaker, priority); }
 export function event(name, position) { return fileAudio?.effect(name, position); }
 // Future job/onboarding modules can emit exact catalog IDs without guessing task state.
@@ -15,7 +25,7 @@ export function isSpeaking(speaker) { return fileAudio?.speaking?.speaker === sp
 export function weatherVoice() { return fileAudio?.rain > .15; }
 export function disposeFiles() { fileAudio?.dispose(); fileAudio = null; }
 export function captureStream() {
-  if (!fileAudio || !pilotEnabled()) return null;
+  if (!fileAudio || !productionEnabled()) return null;
   const tap = ctx.createMediaStreamDestination();
   (captureOutput || master).connect(tap);
   return { stream:tap.stream, stop() { (captureOutput || master).disconnect(tap); for (const track of tap.stream.getTracks()) track.stop(); } };
@@ -38,9 +48,9 @@ let engOsc = null, engOsc2 = null, engGain = null, engFilter = null;
 let muted = false, interiorMode = false;
 let indoorSource=null,indoorGain=null;
 export function setInterior(active){
- interiorMode=!!active;if(master)master.gain.setTargetAtTime(muted||interiorMode?0:.55,ctx.currentTime,.06);
+ interiorMode=!!active;if(master)master.gain.setTargetAtTime(muted||interiorMode?0:.55*(fileAudio?.settings.master??1),ctx.currentTime,.06);
  if(indoorSource){indoorSource.stop();indoorSource.disconnect();indoorSource=null;indoorGain.disconnect();indoorGain=null;}
- if(interiorMode&&ctx){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(Math.random()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=muted?0:.035*(fileAudio?.settings.ambience??1);indoorSource.connect(indoorGain);indoorGain.connect(ctx.destination);indoorSource.start();}
+ if(interiorMode&&ctx&&(!fileAudio||productionEnabled('ambience'))){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(Math.random()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=muted?0:.035*(fileAudio?.settings.ambience??1);indoorSource.connect(indoorGain);indoorGain.connect(ctx.destination);indoorSource.start();}
 }
 let started = false;
 let rainGain = null, weatherWindGain = null;
@@ -72,14 +82,15 @@ export function initAudio() {
   master = ctx.createGain();
   master.gain.value = muted ? 0 : 0.55;
   master.connect(ctx.destination);
-  if (pilotEnabled()) {
+  if (productionEnabled()) {
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .003; limiter.release.value = .15;
     master.disconnect(); master.connect(limiter); limiter.connect(ctx.destination);
     captureOutput = limiter;
     fileAudio = new FileAudio(ctx, master, fileTier);
+    fileAudio.setDucking(externalDucking);
     muted = fileAudio.settings.muted;
-    master.gain.value = muted ? 0 : .55;
+    master.gain.value = muted ? 0 : .55 * fileAudio.settings.master;
     effectBus = ctx.createGain(); effectBus.connect(master);
     ambienceBus = ctx.createGain(); ambienceBus.connect(master);
     globalThis.dispatchEvent(new CustomEvent('hp-audio-ready'));
@@ -153,14 +164,14 @@ export function setMuted(m) {
   muted = m;
   if(indoorGain)indoorGain.gain.value=m?0:.035*(fileAudio?.settings.ambience??1);
   fileAudio?.setSettings({ muted: !!m });
-  if (master) master.gain.value = m || interiorMode ? 0 : 0.55;
+  if (master) master.gain.value = m || interiorMode ? 0 : 0.55 * (fileAudio?.settings.master ?? 1);
 }
 export function isMuted() { return muted; }
 // Original club concert phrase, aligned to server UTC beats. Reuses the master
 // bus and the player's music/mute choice; no recording or external audio source.
 let clubBeat=-1,clubMusicGain=null;
 export function clubMusic(serverAt) {
-  if(!ctx||!master||!started||muted||document.hidden||!Number.isFinite(serverAt))return;
+  if(!ctx||!master||!started||muted||document.hidden||!Number.isFinite(serverAt)||(fileAudio&&!productionEnabled('music')))return;
   const volume=fileAudio?.settings?.music??1;if(volume<=0)return;
   const beat=Math.floor(serverAt/500);if(beat===clubBeat)return;clubBeat=beat;
   if(!clubMusicGain){clubMusicGain=ctx.createGain();clubMusicGain.gain.value=.075;clubMusicGain.connect(master);}
@@ -184,6 +195,7 @@ function note(freq, when, dur, type = 'triangle', vol = 1, dest = null) {
 
 // Còi xe máy "bíp": 2 sóng vuông hợp âm ~ quãng 3 trưởng qua lọc dải (loa còi nhỏ)
 function horn(when, vol, dur = 0.22, base = 430) {
+  if (fileAudio && !productionEnabled('sfx')) return;
   if (fileAudio) { void fileAudio.effect('vehicle.horn:motorcycle').then(ok => { if (!ok && !muted) proceduralHorn(ctx.currentTime, vol, dur, base); }); return; }
   proceduralHorn(when, vol, dur, base);
 }
@@ -225,10 +237,10 @@ export function updateAudio(dt, env) {
   if (fileAudio) {
     fileAudio.rain = env.precipitation || 0;
     fileAudio.update(env);
-    effectBus.gain.value = fileAudio.settings.sfx;
-    ambienceBus.gain.value = fileAudio.settings.ambience;
+    effectBus.gain.value = productionEnabled('sfx') ? fileAudio.settings.sfx : 0;
+    ambienceBus.gain.value = productionEnabled('ambience') ? fileAudio.settings.ambience : 0;
     // Keep the procedural bed until each corresponding file actually starts.
-    musicGain.gain.value = fileAudio.decks.length ? 0 : .075 * fileAudio.settings.music;
+    musicGain.gain.value = productionEnabled('music') && !fileAudio.decks.length ? .075 * fileAudio.settings.music * fileAudio.settings.master * (fileAudio.speaking || fileAudio.ducking ? .35 : 1) : 0;
   }
   if (muted) return;
   const k = Math.min(1, dt * 2);
@@ -302,7 +314,7 @@ export function updateAudio(dt, env) {
 
 let lastHorn = -60;
 export function tryHorn(time, portFactor) {
-  if (!ctx || muted) return;
+  if (!ctx || muted || (fileAudio && !productionEnabled('sfx'))) return;
   if (portFactor > 0.15 && time - lastHorn > 34) {
     lastHorn = time;
     const vol = 0.35 * portFactor;
@@ -320,6 +332,7 @@ export function tryHorn(time, portFactor) {
 const FILE_EVENTS = { pickup: 'ui.map.marker', discover: 'ui.map.marker', quest: 'quest.complete', fanfare: 'player.levelup', talk: 'ui.button', click: 'ui.button', error: 'ui.notify', mount: 'vehicle.mount:start', horn: 'vehicle.horn:motorcycle', splash: 'player.footstep:puddle' };
 export function sfx(kind) {
   if (fileAudio && FILE_EVENTS[kind]) {
+    if (!productionEnabled('sfx')) return;
     if (kind === 'quest' || kind === 'fanfare') fileAudio.complete();
     void fileAudio.effect(FILE_EVENTS[kind]).then(ok => { if (!ok) proceduralSfx(kind); });
     return;

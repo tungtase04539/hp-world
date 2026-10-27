@@ -7188,5 +7188,17 @@
         "sha256": "447ecdcdaca2d2e0d9165a461b05aaa28fd4bf82d678d2311cb745d9e974e804"
       }
     }
+  ],
+  "approvedKinds": [
+    "voice",
+    "music",
+    "sfx",
+    "ambience"
+  ],
+  "enabledKinds": [
+    "voice",
+    "music",
+    "sfx",
+    "ambience"
   ]
 }
