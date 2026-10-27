@@ -115,8 +115,11 @@ try{
     assert.deepEqual(row.midTourAfter,row.midTourBefore,'reload/restart must retain every saved main-story step and exact stamps');
     await p.evaluate(async()=>(await import('./js/phone/registry.js')).openPhone('tour-stamps'));
     await p.waitForFunction(n=>document.querySelectorAll('.tour-stamp.collected').length===n,row.midTourBefore.stamps.length,{timeout:30000});
+    row.midTourRenderedStamps=await p.locator('.tour-stamp.collected').evaluateAll(els=>els.map(el=>el.dataset.stamp).sort());
+    assert.deepEqual(row.midTourRenderedStamps,row.midTourBefore.stamps);
     await p.screenshot({path:path.join(out,'mid-tour-stamps-reloaded.png')});
     await p.locator('#phoneClose').click();await p.locator('.hud-objective-open').click();
+    await p.waitForTimeout(1800);
     await p.waitForFunction(()=>document.querySelector('#story3-panel')?.dataset.questId==='story.3.1',null,{timeout:30000});
     row.midTourNotebookAndStampsPreserved=true;save();
    }
