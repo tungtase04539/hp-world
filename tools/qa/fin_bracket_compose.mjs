@@ -31,7 +31,7 @@ async function healthy(){for(let i=0;i<120;i++){try{const r=await fetch(game+'/h
 try{
  result.imageId=docker('image','inspect','hp-fin-bracket:local','--format','{{.Id}}');
  result.sourceHashes=Object.fromEntries(['server/src/game/clubs.js','server/src/game/club_tournaments.js','server/src/game/life.js','server/src/api/clubs.js','server/src/api/life.js','server/src/game/talent/group/clubs.js','server/src/db/migrations/206_club_tournaments.sql','js/shared/club_tournament.js','js/club_tournament_ui.js','js/club_app.js','js/club_pending.js','css/club.css'].map(f=>[f,createHash('sha256').update(fs.readFileSync(f)).digest('hex')]));
- cmd('up','-d','db');for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-U','postgres');break;}catch{}await sleep(500);}
+ cmd('up','-d','db');for(let i=0;i<60;i++){try{docker('exec',cmd('ps','-q','db'),'pg_isready','-h','127.0.0.1','-U','postgres');break;}catch{}await sleep(500);}
  db=await createDb({driver:'pg',url:'postgres://postgres@127.0.0.1:12342/hp',schema:'game',backgroundOnly:true,poolMax:1});
  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game LOGIN; CREATE SCHEMA game; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);');
  result.migrations=await migrate(db);
