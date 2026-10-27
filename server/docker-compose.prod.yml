@@ -1,0 +1,102 @@
+# Prepared production stack. No host ports, local database, frontend deploy or DNS mutation.
+name: phocang-prod
+x-hardening: &hardening
+  image: ${HPMP_IMAGE:?release image required}
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+  stop_grace_period: 45s
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: '3'}
+x-worker: &worker
+  <<: *hardening
+  environment:
+    NODE_ENV: production
+    DB_URL_FILE: /run/secrets/game_db_url
+    DB_CA_FILE: /run/secrets/db_ca.crt
+    SUPABASE_CONFIG_FILE: /run/secrets/supabase.json
+    SUPABASE_SERVICE_ROLE_FILE: /run/secrets/storage_key
+  volumes:
+    - ${HP_GAME_DB_FILE:?}:/run/secrets/game_db_url:ro
+    - ${HP_DB_CA_FILE:?}:/run/secrets/db_ca.crt:ro
+    - ${HP_SUPABASE_CONFIG_FILE:?}:/run/secrets/supabase.json:ro
+    - ${HP_STORAGE_KEY_FILE:?}:/run/secrets/storage_key:ro
+    - ${HP_PROD_TOOLS_DIR:?}/prod-worker.mjs:/app/server/ops/prod-worker.mjs:ro
+  tmpfs: [/tmp:uid=1000,gid=1000,mode=0700,size=16m]
+  depends_on:
+    game: {condition: service_healthy}
+  mem_limit: 256m
+  pids_limit: 64
+  healthcheck:
+    test: [CMD, node, -e, "const f=require('fs');process.exit(Date.now()-Number(f.readFileSync('/tmp/worker-ok','utf8'))<180000?0:1)"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 60s
+services:
+  game:
+    <<: *hardening
+    env_file: ${HP_RUNTIME_ENV:?}
+    environment:
+      NODE_ENV: production
+      HPMP_BUILD: ${HPMP_BUILD:?}
+      CAPACITY: '100'
+      INVITE_REQUIRED: 'false'
+      HP_VOICE_ENABLED: 'true'
+      HP_VOICE_LOCAL_TEST: 'false'
+      HP_VOICE_CREDENTIALS: /run/secrets/hp_voice_realtime.json
+      TRUST_PROXY: cloudflare
+      TUNNEL_TOKEN: ''
+      IN_DOCKER: 'true'
+      GAME_HOST: 0.0.0.0
+      GAME_PORT: '9100'
+      ADMIN_HOST: 127.0.0.1
+      ADMIN_PORT: '9101'
+      DB_DRIVER: pg
+      DB_SCHEMA: game
+      DB_MIGRATE: 'false'
+      DB_POOL_MAX: '8'
+      DB_URL_FILE: /run/secrets/game_db_url
+      DB_CA_FILE: /run/secrets/db_ca.crt
+      SUPABASE_CONFIG_FILE: /run/secrets/supabase.json
+      SUPABASE_SERVICE_ROLE_FILE: /run/secrets/storage_key
+      SUPABASE_PRIVATE_BUCKET: game-private
+      HP_PLATFORM_VAPID_FILE: /run/secrets/platform_vapid.json
+      DATA_DIR: /data
+      OPS_ALERT_LOG: /ops-alerts/events.jsonl
+      TELEGRAM_BOT_TOKEN: ''
+      TELEGRAM_CHAT_ID: ''
+    volumes:
+      - ${HP_GAME_DB_FILE:?}:/run/secrets/game_db_url:ro
+      - ${HP_DB_CA_FILE:?}:/run/secrets/db_ca.crt:ro
+      - ${HP_SUPABASE_CONFIG_FILE:?}:/run/secrets/supabase.json:ro
+      - ${HP_STORAGE_KEY_FILE:?}:/run/secrets/storage_key:ro
+      - ${HP_VAPID_KEY_FILE:?}:/run/secrets/platform_vapid.json:ro
+      - ${HP_VOICE_KEY_FILE:?}:/run/secrets/hp_voice_realtime.json:ro
+      - ${HP_OPS_ALERT_DIR:?}:/ops-alerts:ro
+      - gamedata:/data
+    tmpfs: [/tmp:mode=1777,size=64m]
+    mem_limit: 2g
+    pids_limit: 256
+  auth-worker:
+    <<: *worker
+    command: [node, /app/server/ops/prod-worker.mjs, auth]
+  storage-worker:
+    <<: *worker
+    command: [node, /app/server/ops/prod-worker.mjs, storage]
+  cloudflared:
+    <<: *hardening
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2026.7.2@sha256:4f6655284ab3d252b7f28fedb19fe6c8fc82ee5b1295c20ac74d475e5398a52d
+    command: [tunnel, --no-autoupdate, run, --token-file, /run/secrets/tunnel_token]
+    volumes:
+      - ${HP_TUNNEL_TOKEN_FILE:?}:/run/secrets/tunnel_token:ro
+    depends_on:
+      game: {condition: service_healthy}
+    mem_limit: 256m
+    pids_limit: 128
+volumes:
+  gamedata: {}

@@ -5,12 +5,22 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createDb } from '../src/db/db.js';
 import { migrate } from '../src/db/migrate.js';
+import { readMigrationPlan } from './migration-plan.mjs';
 
 const adminFile = process.env.DB_ADMIN_URL_FILE;
 const roleFile = process.env.DB_ROLE_URL_FILE;
 if (!adminFile || !roleFile || !process.env.DB_CA_FILE) throw new Error('Set DB_ADMIN_URL_FILE, DB_ROLE_URL_FILE, DB_CA_FILE');
 let db;
 try {
+  const args = process.argv.slice(2);
+  if (args.some(a => !['--dry-run', '--rotate-password'].includes(a)) || (args.includes('--dry-run') && args.includes('--rotate-password'))) throw new Error('Usage: supabase-provision.mjs [--dry-run | --rotate-password]');
+  if (args.includes('--dry-run')) {
+    // Branch BEFORE role creation/password rotation, schema setup or migrate().
+    db = await createDb({driver:'pg',urlFile:adminFile,caFile:process.env.DB_CA_FILE,schema:'game',poolMax:1,backgroundOnly:true});
+    const plan = await readMigrationPlan(db);
+    console.log(JSON.stringify(plan));
+    if (plan.conflicts.length || !plan.roleSafe || plan.tablesWithoutForcedRls) process.exitCode = 1;
+  } else {
   // File contains the ORIGINAL pooler URL; it is never copied into repository config.
   const url = new URL(fs.readFileSync(adminFile, 'utf8').trim());
   db = await createDb({ driver: 'pg', urlFile: adminFile, caFile: process.env.DB_CA_FILE, poolMax: 1 });
@@ -45,5 +55,6 @@ try {
   db = await createDb({ driver: 'pg', urlFile: adminFile, caFile: process.env.DB_CA_FILE, schema: 'game', poolMax: 1, backgroundOnly:true, statementTimeoutMs:0 });
   const result = await migrate(db);
   console.log(JSON.stringify({ applied: result.applied, current: result.current }));
+  }
 } catch (e) { console.error('Supabase provision failed:', e.code || e.name, String(e.message).replace(/postgres(?:ql)?:\/\/\S+/g, '[redacted]')); process.exitCode = 1; }
 finally { await db?.close(); }
