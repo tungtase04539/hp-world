@@ -8,6 +8,9 @@ export function patchFeatureBrowser(source,mode){
  // Locator taps are real touch; DOM startup controls still use HTMLElement.click.
  source=source.replace(/(?<!\?)\.click\(/g,'.tap(');
  if(mode==='places'){
+  const stale="await post(s,'/v1/interiors',{action:r.intent.action,...(r.intent.game?{game:r.intent.game}:{item:r.intent.item}),requestId:r.request_id},{authorization:'Bearer '+f.tokens[0].accessToken})";
+  assert.ok(source.includes(stale),'known initial-token replay must be replaced');
+  source="import {replayInteriorReceipt} from './ov10a2_feature_authority.mjs';\n"+source.replace(stale,'await replayInteriorReceipt(a,r,id)');
   // A2 needs four actual experiences, not B's protocol-only room load test.
   const loadStart=source.indexOf(' // Fill the first room'),loadEnd=source.indexOf(' const a=pages[0];',loadStart);
   assert.ok(loadStart>0&&loadEnd>loadStart);source=source.slice(0,loadStart)+source.slice(loadEnd);
