@@ -57,7 +57,9 @@ async function walk(point,{run=fast,replans=0}={}){
  // Searching a single pedestrian grid across dense blocks can exhaust A*.
  const rough=Math.hypot(point.x-current.x,point.z-current.z)<120?[point]:[...(route||[]).map(v=>({x:v[0],z:v[1]})),point];
  const path=await p.evaluate(async rough=>{const {planWalkingRoute}=await import('./tools/qa/tour_navigation.mjs');return planWalkingRoute(rough,__hp);},rough);
- const leg={point,from:current,mounted,replans,path,startedSeconds:(Date.now()-journeyStart)/1000,samples:[]};
+ const scene=await p.locator('#story3-panel').evaluate(el=>({...el.dataset}));
+ const clearance=await p.evaluate(()=>{const s=__hp.pState,r=s.mounted?(s.mounted.r||(s.mounted.land?.8:1.6)):.65,v={x:s.pos.x,z:s.pos.z};__hp.world.resolveCollisions(v,r);return {radius:r,originPush:Math.hypot(v.x-s.pos.x,v.z-s.pos.z)};});
+ const leg={point,from:current,mounted,replans,path,scene,clearance,startedSeconds:(Date.now()-journeyStart)/1000,samples:[]};
  (result.legs??=[]).push(leg);save();
  let recoveries=0;
  for(const target of path){

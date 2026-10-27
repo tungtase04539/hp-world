@@ -34,5 +34,14 @@ export function planWalkingRoute(rough,hp){
    for(let iteration=0;open.length&&iteration<40000;iteration++){let best=0;for(let i=1;i<open.length;i++)if(open[i].f<open[best].f)best=i;const a=open.splice(best,1)[0],pos={x:from.x+a.x*step,z:from.z+a.z*step};if(Math.hypot(pos.x-goal.x,pos.z-goal.z)<1.5){end=a;break;}
     for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=a.x+dx,z=a.z+dz,id=key(x,z),g=a.g+Math.hypot(dx,dz),p={x:from.x+x*step,z:from.z+z*step};if(seen.has(id)||Math.hypot(p.x-from.x,p.z-from.z)>Math.hypot(goal.x-from.x,goal.z-from.z)+100||!line(pos,p))continue;const b={x,z,g,f:g+Math.hypot(p.x-goal.x,p.z-goal.z)/step,parent:a};seen.set(id,b);open.push(b);}}
    if(!end)throw Error('No collision-free walking route '+JSON.stringify({from,goal,origin}));const nodes=[{x:from.x+end.x*step,z:from.z+end.z*step}];for(let a=end;a.parent;a=a.parent)nodes.unshift({x:from.x+a.x*step,z:from.z+a.z*step});let at=from;while(nodes.length){let i=nodes.length-1;while(i>0&&!line(at,nodes[i]))i--;at=nodes[i];out.push(at);nodes.splice(0,i+1);}from=at;
-  }return out.filter((point,i)=>!i||Math.hypot(point.x-out[i-1].x,point.z-out[i-1].z)>.05);
+  // Mounted steering has finite yaw and cannot make a stop-and-turn at every
+  // dense public-route sample. Remove redundant corners only when the direct
+  // segment remains collision-free; this changes bot input waypoints, never
+  // production collision or authored destinations.
+  const smooth=[];
+  for(const point of out){
+    if(smooth.length>=2&&line(smooth[smooth.length-2],point))smooth.pop();
+    if(!smooth.length||Math.hypot(point.x-smooth.at(-1).x,point.z-smooth.at(-1).z)>.05)smooth.push(point);
+  }
+  return smooth;
 }
