@@ -134,7 +134,7 @@ try{
   else if(obs==='coach:destination'){await click('tour-map');await openStory();}
   else if(obs==='coach:search'){await click('tour-map');await p.locator('#map2Search').fill('Lê Chân');await p.waitForTimeout(1000);await openStory();}
   else if(obs==='coach:follow')await walk(npcs.find(n=>n.id==='tour_hong').publicPoint);
-  else if(e==='hp3d:photo-taken'){await app('photo');await p.locator('[data-coach="photo.open"]').click();const saved=p.waitForEvent('download',{timeout:20000});await p.locator('[data-coach="photo.camera"]').click();await saved;await p.locator('[data-coach="photo.back"]').click();await openStory();}
+  else if(e==='hp3d:photo-taken'){await app('photo');await p.locator('[data-coach="photo.open"]').click();await Promise.all([p.waitForEvent('download',{timeout:20000}),p.locator('[data-coach="photo.camera"]').click({timeout:10000})]);await p.locator('[data-coach="photo.back"]').click();await openStory();}
   else if(e==='hp3d:stamp-added'){await click('tour-stamps');await p.locator('[data-stamp="stamp.quanhoa"] button').click();await openStory();}
   else if(e==='hp3d:tour-ride-done'){await click('tour-ride');await p.waitForSelector('[data-tutorial-ride]');await p.waitForSelector('[data-tutorial-ride]',{state:'detached',timeout:95000});await openStory();}
   else if(obs==='coach:motorbike'){await click('tour-motorbike');await p.waitForTimeout(1000);}
